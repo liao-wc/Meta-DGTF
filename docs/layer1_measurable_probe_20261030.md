@@ -563,6 +563,24 @@ preset Q 同配置（judgeable 最小圈数）+ caps 1024 实测：
 - **需充值后**继续：更长圈数（≥6–8）+ 多次复跑，或降低研究层新增子问题速度；
 - 证据：docs/cloud_layer1_attempt_20261101.json；预算台账已更新。
 
+
+## 7.38 云 API 层1 达成（V2.2.121，deepseek-flash + web on）
+
+- 配置：route 0,1；layer0 2 圈 + 层1 8 圈（judgeable target=8）；web on；
+- 结果：**层1 achieved** —— settle=1.000，最后三圈逐圈读数 0.5/0.5/0.5 连续不涨；
+- 花费：116 calls / 1,024,762 tokens（约 ¥1.75）；
+- 证据：docs/cloud_layer1_achieved_20261101.json。
+
+## 7.39 云 API both 尝试（8/12 圈，未达成）
+
+- both 8 圈：fuse trace 0.918/0/0.895/0.7/0.743/0.907/0.954/0.921 → 波动，not_achieved；
+- both 12 圈：fuse 0.63–0.87 继续波动，not_achieved；sem_stagnation 仅 0.079（不是受阻）；
+- 结论：both 需要「融合产出率连续不涨」的稳定读数；本地/0.5B 与当前云模型在 12 圈内都未稳定，
+  要达成需更强模型或更多轮次（预算允许时再试）。
+
+补充：引擎 CLI 的 -c/--config 默认值就是 dgtf_config.yaml；云冲刺显式用 preset Q 覆盖只为把
+min_rounds_judgeable_target 提到 8/12，主配置已同步 target=8。
+
 ## 8. 后续建议（需预算或明确方向）
 
 - 方案 A（有预算）：1 个 web on 的层1 小样本（单跑约与既有 A/B 同量级），验证能否产生 candidates>0；
