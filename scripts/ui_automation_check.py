@@ -77,8 +77,14 @@ def main():
         ck("退出后回到首屏", js("return document.body.classList.contains('stage-empty')") is True)
         # 读数台：不得显示读取失败，且关键读数正常渲染
         js("document.querySelector('[data-sheet=\"dash-stats\"]').click(); return true")
-        time.sleep(6.0)
-        dash_txt = str(js("return (document.querySelector('#stats-body')||{}).innerText||''"))
+        time.sleep(1.0)
+        dash_txt = ""
+        for _ in range(30):
+            dash_txt = str(js("return (document.querySelector('#stats-body')||{}).innerText||''"))
+            if dash_txt and "读取失败" not in dash_txt and (
+                    "深究轮次" in dash_txt or "累计调用" in dash_txt):
+                break
+            time.sleep(0.5)
         ck("读数台可打开", js("return (document.querySelector('.sheet-page.active')||{}).id") == "dash-stats",
            js("return (document.querySelector('.sheet-page.active')||{}).id"))
         ck("读数台内容正常", ("读取失败" not in dash_txt)
