@@ -1,5 +1,5 @@
 {
- "n_packs_with_trace": 204,
+ "n_packs_with_trace": 205,
  "n_fact": 174,
  "all_standard_true": 161,
  "waived_runs": 12,
@@ -1932,6 +1932,17 @@
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261101_125659_前三季度规上工业企业利润同比增长155.packed.json",
+   "qtype": "reasoning",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "all"
+   ],
    "audit_bad": 0,
    "audit_repaired": 0
   }
