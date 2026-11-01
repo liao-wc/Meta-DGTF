@@ -636,6 +636,15 @@ def main(argv=None) -> int:
     _QUESTION_OVERRIDE = _explicit_q
     global _CONFIG_SET
     _CONFIG_SET = list(args.config_set or [])
+    # ★ [V2.2.119] 本地链串行锁：probe 与验收/V2/App 检查并发会诱发超时与失败波动。
+    if not args.dry_run:
+        try:
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            from _serial_lock import acquire_serial_lock
+            _probe_lock = acquire_serial_lock("local_chain")  # noqa: F841
+            print("   🔒 已获取本地链串行锁（probe 独占执行）", flush=True)
+        except Exception as _exc:  # noqa: BLE001
+            print("   ⚠️ 串行锁获取失败（继续执行）：%s" % _exc, flush=True)
 
     eng_path = lga.latest_engine_path()
     want_version = "V%d.%d.%d" % tuple(lga.vtuple(eng_path.name))
