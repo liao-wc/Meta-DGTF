@@ -1,7 +1,7 @@
 {
- "n_packs_with_trace": 215,
- "n_fact": 184,
- "all_standard_true": 164,
+ "n_packs_with_trace": 219,
+ "n_fact": 186,
+ "all_standard_true": 166,
  "waived_runs": 12,
  "waived_unsettled": {
   "1": 9,
@@ -2051,6 +2051,42 @@
   },
   {
    "file": "20261101_212357_11月起这些医药健康新规将实施重点是什.packed.json",
+   "qtype": "fact",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261101_230718_全国睡眠医学领域盛会在成都举行说明了什.packed.json",
+   "qtype": "reasoning",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261101_231539_还有多久能够实现大同世界.packed.json",
+   "qtype": "reasoning",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261101_232812_下一个改变生活的科技是什么.packed.json",
+   "qtype": "fact",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261101_233620_记忆到底存储在大脑的哪里.packed.json",
    "qtype": "fact",
    "standard_all": true,
    "notes": {},

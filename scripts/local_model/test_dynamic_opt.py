@@ -163,7 +163,7 @@ ck("B15 route 进入 dynamic_opt 审计（为下一版 route 子集成本模型�
 # build_plan 缓存命中接线（monkeypatch 缓存预判）
 _orig_cache = DS.cache_prediction
 try:
-    DS.cache_prediction = lambda q, o=None: {"exact": True, "exact_from": "stub"}
+    DS.cache_prediction = lambda q, o=None, **k: {"exact": True, "exact_from": "stub"}
     _pc = DS.build_plan(FACT_Q, {}, requested="daosheng", is_mock=True,
                         balance_cny=1.0)
     _dc = _pc.get("dynamic_opt") or {}
@@ -522,6 +522,9 @@ ck("P3 apply_plan 透传 cache_max_age_h", float(_o_opt2.get("cache_max_age_h") 
 
 print("── Q 语义缓存命中预判（V2.2.41）──")
 _pres_q = DS._semantic_cache_probe
+# App 2.0.94 起 build_plan 在 is_mock 时 skip_semantic；Q1/Q2 专测语义 ROI，绕开 skip。
+_orig_cp_q = DS.cache_prediction
+DS.cache_prediction = lambda q, o=None, **k: _orig_cp_q(q, o, skip_semantic=False)
 try:
     DS._semantic_cache_probe = lambda q, o=None: {
         "hit": True, "similarity": 0.996,
@@ -552,6 +555,7 @@ try:
     _cp_q = DS.cache_prediction(REASON_Q, {"web": "off"})
 finally:
     DS._semantic_cache_probe = _pres_q2
+    DS.cache_prediction = _orig_cp_q
 ck("Q3 cache_prediction 语义命中带 similarity/from", 
    bool(_cp_q.get("semantic_hit")) is True
    and float(_cp_q.get("semantic_similarity") or 0) >= 0.98,
@@ -575,8 +579,16 @@ ck("S1 verified 候选清单缓存（两次同对象，TTL 300s）",
 # ★ [V2.2.121] 测试夹具：S2/S6 只测「缓存逻辑」，不依赖 outputs/ 里恰好有
 #   web=off 的 verified 产物（真实环境会被新产物/清理改变，导致假红）。
 _pres_cand_fn = DS._semantic_candidates
-DS._semantic_candidates = lambda: [
+_pres_embed_avail = DS._embed_service_available
+DS._embed_service_available = lambda *a, **k: True
+DS._semantic_candidates = lambda *a, **k: [
     ("outputs/__fixture_cache__.packed.json", "语义缓存夹具问题", False)]
+# 清掉跨进程 probe 缓存（120s TTL，会让 S2 的 embed 计数变成 0）
+try:
+    DS._SEM_PROBE_FILE.unlink()
+except Exception:  # noqa: BLE001
+    pass
+DS._SEM_PROBE_CACHE.clear()
 _pres_emb = DS._embed_batch
 _calls = {"n": 0}
 def _emb_count(texts):
@@ -635,6 +647,7 @@ ck("S6 预判结果跨进程落盘（清空内存后走磁盘，0 次新 embed�
    DS._SEM_PROBE_FILE.is_file() and _n1 >= 1 and _n2 == _n1,
    (_n1, _n2))
 DS._semantic_candidates = _pres_cand_fn  # 恢复真实实现
+DS._embed_service_available = _pres_embed_avail
 
 
 print("── V 语义阈值标定 + 题型选档建议（V2.2.49）──")
@@ -828,7 +841,7 @@ ck("K3 choice 省层风险：evidence 指向 choice JSON",
        .get("evidence") or "").endswith("route_subset_choice_ab_20261029.json"))
 
 print("── C build_plan 接线 ──")
-_p6 = DS.build_plan(FACT_Q, {}, requested="daosheng", is_mock=True, balance_cny=6.0)
+_p6 = DS.build_plan(FACT_Q, {}, requested="daosheng", is_mock=True, balance_cny=4.0)
 _d6 = _p6.get("dynamic_opt") or {}
 ck("C1 plan.dynamic_opt 落盘（schema/候选/chosen 可审计）",
    _d6.get("schema") == "metadgtf.dynamic_config.v1"

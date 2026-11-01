@@ -30,7 +30,7 @@
 
 from __future__ import annotations
 
-APP_VERSION = "2.0.94"
+APP_VERSION = "2.0.95"
 
 # ── [v1.23.64] 终端编码兜底：Windows 管道下默认 cp936，打印非 ASCII 会崩 ──
 import sys as _sys_utf8
@@ -6656,10 +6656,18 @@ def _v2_template_pareto(prefer="balanced", limit=2000):
             return qn - 0.15 * cn
         return qn - 0.35 * cn
     rec = max(pts, key=_score)
+    # ★ [App 2.0.95] x 轴自适应：旧实现 JS 固定 0–200k，当前模板均值最高 ~391k
+    #   会被挤到边缘，视觉前沿失真。上限按数据 max*1.05 取整到 10k（含全部点）。
+    _toks = [float(p["tokens"] or 0) for p in pts]
+    _max_tok = max(_toks) if _toks else 0.0
+    _x_max = max(50000.0, _max_tok * 1.05)
+    _x_max = float(int((_x_max + 9999.0) // 10000.0) * 10000.0)
+    _n_over = sum(1 for x in _toks if x > _x_max)
     return {"ok": True, "points": pts, "frontier": front,
             "recommended": rec, "prefer": prefer,
-            "metric_note": "quality 下界 vs tokens；真实 V2 模板聚合",
-            "n": len(pts)}
+            "metric_note": "quality 下界 vs tokens；真实 V2 模板聚合；观测先验，非能力结论",
+            "x_max": _x_max, "x_max_basis": "data_max*1.05 rounded 10k",
+            "n_over_cap": _n_over, "n": len(pts)}
 
 
 def _v2_apply_pareto(prefer="balanced", limit=2000):
@@ -8812,6 +8820,19 @@ class Handler(BaseHTTPRequestHandler):
                     limit=int((q.get("limit") or ["2000"])[0] or 2000)))
             except Exception as exc:
                 return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/schedule/capability/pareto":
+            try:
+                _fp = Path(__file__).resolve().parent.parent / "docs" / "capability_pareto_20261102.json"
+                if not _fp.is_file():
+                    return self._json({"ok": False,
+                                       "error": "能力帕累托证据缺失（docs/capability_pareto_20261102.json）"})
+                _d = json.loads(_fp.read_text(encoding="utf-8", errors="replace"))
+                if isinstance(_d, dict):
+                    _d["ok"] = True
+                    return self._json(_d)
+                return self._json({"ok": False, "error": "证据格式非 dict"})
+            except Exception as exc:
+                return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/schedule/v2/ab":
             try:
                 if str((q.get("paired") or [""])[0]) in ("1", "true", "yes"):
@@ -9117,6 +9138,14 @@ class Handler(BaseHTTPRequestHandler):
                 d["dsh_sessions"] = _list_dsh_sessions(20)
             except Exception:
                 d["dsh_sessions"] = []
+            # ★ [App 2.0.95] 读数台「Meta-DGTF 能力帕累托（受控 A/B）」数据
+            try:
+                _cfp = Path(__file__).resolve().parent.parent / "docs" / "capability_pareto_20261102.json"
+                d["capability_pareto"] = (json.loads(_cfp.read_text(encoding="utf-8",
+                                                                       errors="replace"))
+                                         if _cfp.is_file() else None)
+            except Exception:
+                d["capability_pareto"] = None
             return self._json(d)
 
         if p == "/api/tasks":

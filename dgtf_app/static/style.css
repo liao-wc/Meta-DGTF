@@ -1844,3 +1844,19 @@ body.stage-empty main.stage{padding-bottom:0}
 
 #prop-search{width:170px}
 #prop-filter{max-width:130px}
+
+/* ★ [App 2.0.95] 读数台帕累托图：宽度自适应容器、高度按 viewBox 等比；注释行不抢图高 */
+.agent-pareto-note{font-size:11.5px;color:var(--t3);margin:2px 0 0;line-height:1.5}
+.agent-cap-pareto{max-height:420px}
+@media (max-width:900px){
+  .agent-cap-pareto{max-height:340px}
+  .agent-pareto-svg{max-height:300px}
+}
+
+/* ★ [App 2.0.95] 读数台内的能力帕累托：占满内容宽度、随面板缩放；窄屏降高 */
+.dash-cap{padding:12px 0 4px;border-top:1px solid var(--hair);margin-top:10px}
+.dash-cap-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.dash-cap-note{font-size:11.5px;color:var(--t3);flex:1 1 auto;min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dash-cap .agent-pareto-svg{max-height:380px}
+@media (max-width:900px){ .dash-cap .agent-pareto-svg{max-height:300px} }

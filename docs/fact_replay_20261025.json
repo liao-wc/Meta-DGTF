@@ -4,13 +4,13 @@
  "today_gaps_cleared": 8,
  "today_numeric_before": 22,
  "today_numeric_after": 22,
- "n_fact_replayed": 167,
+ "n_fact_replayed": 169,
  "n_numeric": 91,
- "answered_now": 158,
+ "answered_now": 160,
  "gaps_cleared": 27,
  "numeric_answer_before": 58,
  "numeric_answer_after": 59,
- "official_now": 158,
+ "official_now": 160,
  "rows": [
   {
    "file": "20261022_091935_用一句话说明元DGTF的修行层作用.packed.json",
@@ -5088,6 +5088,80 @@
    ],
    "new_answer": "这些新规11月起正式实施 央广网北京11月1日消息（记者果君）11月起，一批新规陆续开始实施",
    "new_display": "这些新规11月起正式实施 央广网北京11月1日消息（记者果君）11月起，一批新规陆续开始实施",
+   "numeric_q": false,
+   "stored_answer_numeric": false,
+   "new_answer_numeric": false,
+   "gaps_cleared": false
+  },
+  {
+   "file": "20261101_232812_下一个改变生活的科技是什么.packed.json",
+   "question": "下一个改变生活的科技是什么",
+   "sparse": false,
+   "stored_status": "answered",
+   "stored_gaps": [
+    "uncovered:下一个改变生活的科技"
+   ],
+   "stored_official": [
+    "E5",
+    "E12",
+    "E21",
+    "E22",
+    "E23",
+    "E24"
+   ],
+   "stored_answer": "版本控制的史前时代 ·用存储介质拷贝代码 一代码相互覆盖，不知道哪个版本是正确的 一搞错了无法恢复，需要定期手工备份 diff&patch -1991~2002，Linux内核 一",
+   "new_status": "answered",
+   "new_gaps": [
+    "uncovered:下一个改变生活的科技"
+   ],
+   "new_official": [
+    "E5",
+    "E12",
+    "E21",
+    "E22",
+    "E23",
+    "E24"
+   ],
+   "new_answer": "版本控制的史前时代 ·用存储介质拷贝代码 一代码相互覆盖，不知道哪个版本是正确的 一搞错了无法恢复，需要定期手工备份 diff&patch -1991~2002，Linux内核 一",
+   "new_display": "版本控制的史前时代 ·用存储介质拷贝代码 一代码相互覆盖",
+   "numeric_q": false,
+   "stored_answer_numeric": false,
+   "new_answer_numeric": false,
+   "gaps_cleared": false
+  },
+  {
+   "file": "20261101_233620_记忆到底存储在大脑的哪里.packed.json",
+   "question": "记忆到底存储在大脑的哪里",
+   "sparse": false,
+   "stored_status": "answered",
+   "stored_gaps": [
+    "uncovered:记忆到底存储在大脑的"
+   ],
+   "stored_official": [
+    "E1",
+    "E2",
+    "E3",
+    "E4",
+    "E5",
+    "E21",
+    "E22"
+   ],
+   "stored_answer": "位于内侧颞叶的海马区是记忆加工的重要场所，这个海马状结构位于太阳穴向内几厘米，对短时记",
+   "new_status": "answered",
+   "new_gaps": [
+    "uncovered:记忆到底存储在大脑的"
+   ],
+   "new_official": [
+    "E1",
+    "E2",
+    "E3",
+    "E4",
+    "E5",
+    "E21",
+    "E22"
+   ],
+   "new_answer": "位于内侧颞叶的海马区是记忆加工的重要场所，这个海马状结构位于太阳穴向内几厘米，对短时记",
+   "new_display": "对短时记",
    "numeric_q": false,
    "stored_answer_numeric": false,
    "new_answer_numeric": false,

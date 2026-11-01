@@ -2673,6 +2673,13 @@ def main() -> int:
     check_r45_frontend(css, js, html, srv_src, lib_src)
     check_r46_frontend(js)
     check_r47_frontend(css, js, html, srv_src, lib_src)
+    check("★能力帕累托图：读数台(dashboard+dash-cap)含受控 A/B 图 + 观测图标注非能力评测 + x 轴自适应",
+          "capabilityParetoSvg" in js and "Meta-DGTF 能力帕累托" in js
+          and "d.capability_pareto" in js and "dash-cap" in js
+          and "非能力评测" in js and "x_max" in srv_src
+          and "/api/schedule/capability/pareto" in srv_src
+          and "capability_pareto" in srv_src,
+          "js/srv 字样检查")
     # ── 参数往返：列表型键不能被写成字符串 ─────────────────────────
     # ★ 这是「通过工作台发起的真跑全部 2–7 秒即崩」的根因：
     #   memory.channels 出厂是列表，经参数面板往返后变字符串 ⇒ 引擎

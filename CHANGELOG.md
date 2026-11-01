@@ -47,6 +47,11 @@ App 2.0.92（2026-11-01，PATCH · profile 预设继承主配置优化）】
 - 新增 params.build_profile_config()：preset 覆盖层叠到生效主配置；preset 显式键保留。
 - App selftest 460/0（新增继承判别）；fast_gate 28/28；一键验收 PASS。
 
+【App 2.0.95（2026-11-02，PATCH · 读数台能力帕累托图 + 观测图去能力化/自适应）】
+- 读数台新增「Meta-DGTF 能力帕累托（受控 A/B）」：质量均值±CI95 × tokens，自适应布局；
+  数据 docs/capability_pareto_20261102.json，接口 /api/schedule/capability/pareto。
+- V2 观测曲线改名「质量-成本观测前沿（非能力评测）」并加注观测先验；x 轴按数据自适应（原来固定 0–200k，391k 点被截）。
+- App selftest 461/0（新增读数台能力帕累托判别，含 dashboard 数据通路）；fast_gate/一键验收见最新证据。
 【V2.2.122（2026-11-01，PATCH · judgeable target 按端点动态；App 2.0.91
 
 【主题】修复 activity 轮询被 DSH 自动拉起阻塞。
@@ -690,24 +695,3 @@ App 2.0.85）】
 - 标签：V2.2.69 / engine-V2.2.69（app-V2.0.81 不变，不移动）。
 
 【V2.2.68（2026-10-30，PATCH · 层1 不可复现根因 + probe --isolate-eml；App 2.0.81 不变）】
-- 生产引擎：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.68.py（__version__=2.2.68；引擎侧零行为差）；
-  App 2.0.81 不变。
-- ★ 根因：同配置两次 GDP run 对比（packed）——llm_calls 44→27、candidates 3→0、
-  behavior_fusion arm fusion_full→v2_contract、playbook 应用条目不同、freeze 1→0、config_hash 变化；
-  即 EML/playbook 跨跑学习状态改变行为。
-- ★ 隔离实验：playbook off + 独立 dir 后候选恢复 2，但 settle 仍 0 ⇒ EML 是候选波动主因，
-  层1 可测还受候选可判定性影响。
-- ★ probe 新增 --isolate-eml（默认关；meta 记录 isolate_eml）。
-- 验收：fast_gate 18/18；V2 71/71（1208 checks）；App selftest 459/0；一键验收 PASS 30 /
-  SKIP 0 / FAIL 0；e2e 18/18；四层 probe 84/84（isolate）；发布流程门 pre/post-tag 全 PASS。零云 API。
-- 兼容性：只改 probe/证据；引擎零行为差；App 不变。
-- 标签：V2.2.68 / engine-V2.2.68（app-V2.0.81 不变，不移动）。
-
-【V2.2.67（2026-10-30，PATCH · 层1 可测：probe route 0,1 + 可生成候选题面；App 2.0.81 不变）】
-- 生产引擎：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.67.py（__version__=2.2.67；引擎侧零行为差）；
-  App 2.0.81 不变。
-- ★ 零成本定位：层1 需要上游层0（route=1 单跑 candidates=0）；原题面即使带上游也无候选；
-  GDP 题面 + route=0,1 可测（settle 有值）。
-- ★ probe case1：route "1"→"0,1"，per-case question 覆盖 GDP 题；支持 per-case rounds；
-  证据记录 requested_rounds/question。
-- 结果：probe 82/82 PASS；case1 0.000（valued，判据样本不足：2 圈不足 3 圈门槛，未硬凑）。

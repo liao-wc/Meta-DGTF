@@ -1,15 +1,15 @@
 {
  "schema": "dgtf.release_process.v1",
- "ts": 1793545388.7888982,
- "iso": "2026-11-01T23:03:08",
+ "ts": 1793556956.355236,
+ "iso": "2026-11-02T02:15:56",
  "engine": "dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.2.123.py",
  "engine_version": "2.2.123",
- "app_version": "2.0.92",
+ "app_version": "2.0.95",
  "pre_tag": true,
  "post_tag": false,
  "passed": 30,
  "failed": 0,
- "na": 3,
+ "na": 5,
  "checks": [
   {
    "name": "引擎动态发现",
@@ -79,32 +79,32 @@
   {
    "name": "状态快照含本版",
    "status": "PASS",
-   "detail": "项目状态快照_20261101.md"
+   "detail": "项目状态快照_20261102.md"
   },
   {
    "name": "App 版本一致性",
    "status": "PASS",
-   "detail": "App 2.0.92"
+   "detail": "App 2.0.95"
   },
   {
    "name": "fast_gate 证据新鲜且全绿",
    "status": "PASS",
-   "detail": "2026-11-01T22:52:59"
+   "detail": "2026-11-02T02:07:31"
   },
   {
    "name": "v2_tests 证据新鲜且全绿",
    "status": "PASS",
-   "detail": "2026-11-01T22:55:56"
+   "detail": "2026-11-02T02:10:24"
   },
   {
    "name": "app_selftest 证据新鲜且全绿",
    "status": "PASS",
-   "detail": "2026-11-01T22:57:54"
+   "detail": "2026-11-02T02:11:33"
   },
   {
    "name": "acceptance 证据新鲜且全绿",
    "status": "PASS",
-   "detail": "2026-11-01T23:02:58"
+   "detail": "2026-11-02T02:15:01"
   },
   {
    "name": "fast_gate 引擎版本",
@@ -144,7 +144,7 @@
   {
    "name": "git 标签可读",
    "status": "PASS",
-   "detail": "294 个标签"
+   "detail": "295 个标签"
   },
   {
    "name": "V2.2.123",
@@ -157,7 +157,7 @@
    "detail": "pre-tag 模式：尚未打（commit 后 --post-tag 复核）"
   },
   {
-   "name": "app-V2.0.92",
+   "name": "app-V2.0.95",
    "status": "N/A",
    "detail": "pre-tag 模式：App 标签待复核"
   },
@@ -174,7 +174,17 @@
   {
    "name": "dsh_loop_check PASS 项",
    "status": "PASS",
-   "detail": "6 项"
+   "detail": "5 项"
+  },
+  {
+   "name": "dsh_loop_check B.  最新真跑离线质量门预检  20261101_233620_",
+   "status": "N/A",
+   "detail": "最新生产真跑处于预算守卫降级档（余额低于预算阈值）⇒ fast 档 answer_quality=unverified；预算边界，非本版回归（预算降级标记=是）"
+  },
+  {
+   "name": "dsh_loop_check 退出码",
+   "status": "N/A",
+   "detail": "FAIL 项全部归为证据/环境边界（见上），退出码 1"
   }
  ],
  "ok": true

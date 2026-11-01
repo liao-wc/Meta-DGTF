@@ -2627,7 +2627,21 @@ function renderDash(d) {
   if (d.balance != null) {
     rows.push(statRow('账户余额', `¥${Number(d.balance).toFixed(2)}`));
   }
-  box.innerHTML = rows.join('');
+  let _capHtml = '';
+  const _cap = d.capability_pareto;
+  if (_cap && _cap.points && Object.keys(_cap.points).length) {
+    const _p2 = _cap.protocol || {};
+    _capHtml = '<div class="dash-cap">'
+      + '<div class="dash-cap-head"><span class="chip">Meta-DGTF 能力帕累托（受控 A/B）</span>'
+      + '<span class="dash-cap-note">' + esc(String(_p2.route || '0,1'))
+      + ' · rounds ' + esc(String(_p2.rounds || ''))
+      + ' · web ' + esc(String(_p2.web || ''))
+      + ' · ' + esc(String((_p2.questions || []).length)) + ' 题/臂 · 质量=受控复合指标</span></div>'
+      + '<div class="agent-pareto-note">质量均值 ± CI95 vs tokens 均值；点=臂，误差棒=题间方差；数据 docs/capability_pareto_20261102.json</div>'
+      + capabilityParetoSvg(_cap)
+      + '</div>';
+  }
+  box.innerHTML = rows.join('') + _capHtml;
   const asof = $('#stats-asof');
   if (asof) asof.textContent = new Date().toLocaleTimeString('zh-CN', { hour12: false });
 }
@@ -4544,6 +4558,7 @@ let agentV2 = null;
 let agentPareto = null;
 let agentV2AB = null;
 let agentV2Pareto = null;
+let agentCapPareto = null; /* Meta-DGTF 能力帕累托（受控 A/B） */
 let agentSchedulePolicy = null;
 let agentV2Online = null;
 let agentModel = null;
@@ -4975,7 +4990,7 @@ function agentV2ParetoSvg(d) {
   const pts = (d && d.points) || [];
   if (!pts.length) return '';
   const W = 1000, H = 270, L = 70, R = 26, T = 28, B = 54;
-  const XMIN = 0, XMAX = 200000;
+  const XMIN = 0, XMAX = (Number(d && d.x_max) > 0 ? Number(d.x_max) : 200000);
   const x0 = L, x1 = W - R, y0 = H - B, y1 = T;
   const clamp01 = function (v) { return Math.max(0, Math.min(1, Number(v) || 0)); };
   function X(p) { return x0 + ((Math.max(XMIN, Math.min(Number(p.tokens) || 0, XMAX)) - XMIN) / (XMAX - XMIN)) * (x1 - x0); }
@@ -4986,7 +5001,7 @@ function agentV2ParetoSvg(d) {
   const fr = (d.frontier || []).slice().sort(function (a, b) { return (a.tokens || 0) - (b.tokens || 0); });
   const over = pts.filter(function (p) { return (Number(p.tokens) || 0) > XMAX; }).length;
   const under = pts.filter(function (p) { return (Number(p.tokens) || 0) < XMIN; }).length;
-  let s = '<svg class="agent-pareto-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="V2 观测质量-成本图（未独立A/B）">';
+  let s = '<svg class="agent-pareto-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="V2 观测质量-成本前沿（非能力评测；x 轴按数据自适应）">';
   for (let i = 0; i <= 4; i++) {
     const tx = x0 + (x1 - x0) * i / 4;
     s += '<line x1="' + tx.toFixed(1) + '" y1="' + y1 + '" x2="' + tx.toFixed(1) + '" y2="' + y0 + '" stroke="currentColor" opacity=".08"/>';
@@ -5055,6 +5070,56 @@ function agentV2ParetoSvg(d) {
   });
   s += '<text x="' + x1 + '" y="' + (H - 6) + '" text-anchor="end" font-size="8.5" fill="currentColor" opacity=".55">非支配 ' + fr.length + ' / 总 ' + pts.length + '；X 范围 0–200k；虚线=分箱中位数趋势' + ((over || under) ? '，超出 ' + (over + under) + ' 点贴边（实际 ' + fmtT(Math.min.apply(null, pts.map(function (p) { return Number(p.tokens) || 0; }))) + '–' + fmtT(Math.max.apply(null, pts.map(function (p) { return Number(p.tokens) || 0; }))) + '）' : '') + '</text>';
   return s + '</svg>';
+}
+
+function capabilityParetoSvg(d) {
+  const P = (d && d.points) || {};
+  const arms = Object.keys(P);
+  if (!arms.length) return '';
+  const W = 1000, H = 320, L = 84, R = 30, T = 40, B = 66;
+  const xs = arms.map(function (a) { return Number((P[a] || {}).tokens_mean) || 0; });
+  const qs = arms.map(function (a) { return Number((P[a] || {}).quality_mean) || 0; });
+  const cis = arms.map(function (a) { return Math.abs(Number((P[a] || {}).quality_ci95) || 0); });
+  const xmax = Math.max(50000, Math.ceil((Math.max.apply(null, xs) * 1.12) / 10000) * 10000);
+  let lo = Math.min.apply(null, qs.map(function (q, i) { return q - cis[i]; }));
+  let hi = Math.max.apply(null, qs.map(function (q, i) { return q + cis[i]; }));
+  lo = Math.max(0, lo - 0.06); hi = Math.min(1.0, hi + 0.06);
+  if (hi - lo < 0.2) { const mid = (hi + lo) / 2; lo = Math.max(0, mid - 0.1); hi = Math.min(1, mid + 0.1); }
+  const x0 = L, x1 = W - R, y0 = H - B, y1 = T;
+  function X(v) { return x0 + Math.max(0, Math.min(1, (Number(v) || 0) / xmax)) * (x1 - x0); }
+  function Y(v) { return y0 - Math.max(0, Math.min(1, (Number(v) - lo) / (hi - lo || 1))) * (y0 - y1); }
+  function fmtT(v) { return v >= 1000 ? Math.round(v / 1000) + 'k' : String(Math.round(v)); }
+  function fmtQ(v) { return Number(v || 0).toFixed(2); }
+  const COLORS = ['var(--accent)', 'var(--accent-hi)', '#d08c2a', '#5a9e6f', '#9a6fd0'];
+  let s = '<svg class="agent-pareto-svg agent-cap-pareto" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Meta-DGTF 能力帕累托（受控 A/B；质量均值 CI95 vs tokens）">';
+  // grid
+  for (let i = 0; i <= 4; i++) {
+    const tx = x0 + (x1 - x0) * i / 4;
+    s += '<line x1="' + tx.toFixed(1) + '" y1="' + y1 + '" x2="' + tx.toFixed(1) + '" y2="' + y0 + '" stroke="currentColor" opacity=".08"/>';
+    s += '<text x="' + tx.toFixed(1) + '" y="' + (y0 + 15) + '" text-anchor="middle" font-size="9" fill="currentColor" opacity=".6">' + esc(fmtT(xmax * i / 4)) + '</text>';
+    const ty = y0 - (y0 - y1) * i / 4;
+    s += '<line x1="' + x0 + '" y1="' + ty.toFixed(1) + '" x2="' + x1 + '" y2="' + ty.toFixed(1) + '" stroke="currentColor" opacity=".08"/>';
+    s += '<text x="' + (x0 - 8) + '" y="' + (ty + 3.5).toFixed(1) + '" text-anchor="end" font-size="9" fill="currentColor" opacity=".6">' + esc(fmtQ(lo + (hi - lo) * i / 4)) + '</text>';
+  }
+  s += '<line x1="' + x0 + '" y1="' + y0 + '" x2="' + x1 + '" y2="' + y0 + '" stroke="currentColor" opacity=".4"/>';
+  s += '<line x1="' + x0 + '" y1="' + y1 + '" x2="' + x0 + '" y2="' + y0 + '" stroke="currentColor" opacity=".4"/>';
+  s += '<text x="' + ((x0 + x1) / 2) + '" y="' + (H - 24) + '" text-anchor="middle" font-size="9.5" fill="currentColor" opacity=".85">成本（tokens 均值，自适应上限 ' + esc(fmtT(xmax)) + '）</text>';
+  s += '<text x="16" y="' + ((y0 + y1) / 2) + '" transform="rotate(-90 20 ' + ((y0 + y1) / 2) + ')" text-anchor="middle" font-size="9.5" fill="currentColor" opacity=".85">质量（受控复合指标，均值 ± CI95）</text>';
+  arms.forEach(function (a, i) {
+    const p = P[a] || {};
+    const x = X(p.tokens_mean), y = Y(p.quality_mean);
+    const c = Number(p.quality_ci95) || 0;
+    const yl = Y((Number(p.quality_mean) || 0) - c), yh = Y((Number(p.quality_mean) || 0) + c);
+    const col = COLORS[i % COLORS.length];
+    s += '<line x1="' + x.toFixed(1) + '" y1="' + yh.toFixed(1) + '" x2="' + x.toFixed(1) + '" y2="' + yl.toFixed(1) + '" stroke="' + col + '" stroke-width="2" opacity=".55"/>';
+    s += '<line x1="' + (x - 5).toFixed(1) + '" y1="' + yh.toFixed(1) + '" x2="' + (x + 5).toFixed(1) + '" y2="' + yh.toFixed(1) + '" stroke="' + col + '" opacity=".55"/>';
+    s += '<line x1="' + (x - 5).toFixed(1) + '" y1="' + yl.toFixed(1) + '" x2="' + (x + 5).toFixed(1) + '" y2="' + yl.toFixed(1) + '" stroke="' + col + '" opacity=".55"/>';
+    s += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="5" fill="' + col + '"/>';
+    s += '<text x="' + (x + 9).toFixed(1) + '" y="' + (y - 8).toFixed(1) + '" font-size="10.5" fill="' + col + '">' + esc(String(a)) + ' · n=' + esc(String(p.n || 0)) + '</text>';
+    s += '<text x="' + (x + 9).toFixed(1) + '" y="' + (y + 4).toFixed(1) + '" font-size="9" fill="currentColor" opacity=".65">' + esc(fmtQ(p.quality_mean)) + ' ± ' + esc(fmtQ(c)) + '</text>';
+  });
+  s += '</svg>';
+  return s;
 }
 
 function agentRenderV2() {
@@ -5151,10 +5216,22 @@ function agentRenderV2() {
     html += '</div>';
   }
   if (agentV2Pareto && agentV2Pareto.points && agentV2Pareto.points.length) {
-    html += '<div class="agent-item"><div class="agent-row"><span class="chip">质量-成本观测前沿</span>'
+    html += '<div class="agent-item"><div class="agent-row"><span class="chip">质量-成本观测前沿（非能力评测）</span>'
       + '<span class="agent-t">' + esc(String(agentV2Pareto.metric_note || '质量下界 (low) 越高越好，tokens 越低越好'))
-      + ' · ' + esc(String((agentV2Pareto.points || []).length)) + ' 个模板点 · 虚线=分箱中位数趋势</span></div>'
+      + ' · ' + esc(String((agentV2Pareto.points || []).length)) + ' 个模板点 · x 轴按数据自适应（≤'
+      + esc(String(agentV2Pareto.x_max || '200k')) + '） · 虚线=分箱中位数趋势</span></div>'
+      + '<div class="agent-pareto-note">观测先验，用于调度选档；不代表 Meta-DGTF 能力结论（未独立 A/B）</div>'
       + agentV2ParetoSvg(agentV2Pareto) + '</div>';
+  }
+  if (agentCapPareto && agentCapPareto.points && Object.keys(agentCapPareto.points).length) {
+    const _proto = agentCapPareto.protocol || {};
+    html += '<div class="agent-item"><div class="agent-row"><span class="chip">Meta-DGTF 能力帕累托（受控 A/B）</span>'
+      + '<span class="agent-t">受控协议：' + esc(String(_proto.route || '0,1')) + ' · rounds '
+      + esc(String(_proto.rounds || '1')) + ' · web ' + esc(String(_proto.web || 'off'))
+      + ' · ' + esc(String((agentCapPareto.protocol && agentCapPareto.protocol.questions || []).length)) + ' 题 / 臂 · '
+      + '质量=受控复合指标；非外部评测</span></div>'
+      + '<div class="agent-pareto-note">质量均值 ± CI95 vs tokens 均值；点=臂，误差棒=题间方差</div>'
+      + capabilityParetoSvg(agentCapPareto) + '</div>';
   }
   (d.recent || []).slice().reverse().forEach(function (e) {
     html += '<div class="agent-item"><div class="agent-row">'
@@ -5421,14 +5498,16 @@ async function refreshV2Panel() {
   const active = document.querySelector('[data-agent-tab].on');
   if (!active || String(active.dataset.agentTab) !== '7') return;
   try {
-    const [v2, vab, vpar] = await Promise.all([
+    const [v2, vab, vpar, vcap] = await Promise.all([
       api('/api/schedule/v2').catch(function () { return agentV2 || {}; }),
       api('/api/schedule/v2/ab?all=1').catch(function () { return agentV2AB || {}; }),
       api('/api/schedule/v2/pareto').catch(function () { return agentV2Pareto || {}; }),
+      api('/api/schedule/capability/pareto').catch(function () { return agentCapPareto || {}; }),
     ]);
     agentV2 = v2 || agentV2;
     agentV2AB = vab || agentV2AB;
     agentV2Pareto = vpar || agentV2Pareto;
+    agentCapPareto = vcap || agentCapPareto;
     agentRenderV2();
   } catch (_) {}
 }

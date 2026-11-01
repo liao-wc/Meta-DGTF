@@ -1,0 +1,458 @@
+{
+ "schema": "metadgtf.capability_pareto.v1",
+ "ts": "2026-11-02 01:43",
+ "engine": "V2.2.123",
+ "protocol": {
+  "questions": [
+   "2025年全球主要经济体的GDP增速分别是多少？",
+   "为什么城市热岛效应在夜间比白天更明显？"
+  ],
+  "route": "0,1",
+  "rounds": 2,
+  "web": "off",
+  "arms": {
+   "cloud": "云生成+云自省",
+   "hybrid": "云生成+本地自省(local)",
+   "local": "本地链路(8773, 自动 local)"
+  },
+  "capability_metric": "0.5*answer_ready + 0.3*process_ready + 0.2*coverage",
+  "note": "受控：同题同参同引擎；2 题/臂；rounds=2；质量=内部口径复合，非外部评测"
+ },
+ "points": {
+  "cloud": {
+   "n": 2,
+   "quality_mean": 0.108,
+   "quality_ci95": 0.0034,
+   "tokens_mean": 246901.0,
+   "tokens_ci95": 49754.6
+  },
+  "hybrid": {
+   "n": 2,
+   "quality_mean": 0.177,
+   "quality_ci95": 0.0348,
+   "tokens_mean": 205456.0,
+   "tokens_ci95": 44648.8
+  },
+  "local": {
+   "n": 2,
+   "quality_mean": 0.0,
+   "quality_ci95": 0.0,
+   "tokens_mean": 55618.0,
+   "tokens_ci95": 5727.1
+  }
+ },
+ "runs": [
+  {
+   "arm": "cloud",
+   "question": "2025年全球主要经济体的GDP增速分别是多少？",
+   "wall_s": 804.8,
+   "rc": 0,
+   "tokens": 272286,
+   "llm_calls": 51,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "process_ready": false,
+   "coverage": 0.5308,
+   "capability": 0.1062,
+   "layer1_settle": 1.0,
+   "flags": 3
+  },
+  {
+   "arm": "hybrid",
+   "question": "2025年全球主要经济体的GDP增速分别是多少？",
+   "wall_s": 804.8,
+   "rc": 0,
+   "tokens": 228236,
+   "llm_calls": 50,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "process_ready": false,
+   "coverage": 0.9738,
+   "capability": 0.1948,
+   "layer1_settle": 1.0,
+   "flags": 4
+  },
+  {
+   "arm": "local",
+   "question": "2025年全球主要经济体的GDP增速分别是多少？",
+   "wall_s": 88.3,
+   "rc": 0,
+   "tokens": 52696,
+   "llm_calls": 41,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "process_ready": false,
+   "coverage": 0.0,
+   "capability": 0.0,
+   "layer1_settle": 0.0,
+   "flags": 5
+  },
+  {
+   "arm": "cloud",
+   "question": "为什么城市热岛效应在夜间比白天更明显？",
+   "wall_s": 546.2,
+   "rc": 0,
+   "tokens": 221516,
+   "llm_calls": 46,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "process_ready": false,
+   "coverage": 0.5486,
+   "capability": 0.1097,
+   "layer1_settle": 0.8,
+   "flags": 2
+  },
+  {
+   "arm": "hybrid",
+   "question": "为什么城市热岛效应在夜间比白天更明显？",
+   "wall_s": 546.2,
+   "rc": 0,
+   "tokens": 182676,
+   "llm_calls": 51,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "process_ready": false,
+   "coverage": 0.7964,
+   "capability": 0.1593,
+   "layer1_settle": 1.0,
+   "flags": 3
+  },
+  {
+   "arm": "local",
+   "question": "为什么城市热岛效应在夜间比白天更明显？",
+   "wall_s": 145.2,
+   "rc": 0,
+   "tokens": 58540,
+   "llm_calls": 46,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "process_ready": false,
+   "coverage": 0.0,
+   "capability": 0.0,
+   "layer1_settle": 0.0,
+   "flags": 9
+  }
+ ],
+ "depth1": {
+  "protocol": {
+   "questions": [
+    "2025年全球主要经济体的GDP增速分别是多少？",
+    "为什么城市热岛效应在夜间比白天更明显？",
+    "一个团队应该先做用户增长还是先做收入？"
+   ],
+   "route": "0,1",
+   "rounds": 1,
+   "web": "off",
+   "arms": {
+    "cloud": "云生成+云自省",
+    "hybrid": "云生成+本地自省(local)",
+    "local": "本地链路(8773, 自动 local)"
+   },
+   "capability_metric": "0.5*answer_ready + 0.3*process_ready + 0.2*coverage",
+   "note": "受控：同题同参同引擎；n=3 题/臂；质量=内部口径复合，非外部评测"
+  },
+  "points": {
+   "cloud": {
+    "n": 3,
+    "quality_mean": 0.0674,
+    "quality_ci95": 0.0429,
+    "tokens_mean": 121702.3,
+    "tokens_ci95": 18140.8
+   },
+   "hybrid": {
+    "n": 3,
+    "quality_mean": 0.0708,
+    "quality_ci95": 0.0164,
+    "tokens_mean": 117615.7,
+    "tokens_ci95": 17003.6
+   },
+   "local": {
+    "n": 3,
+    "quality_mean": 0.0,
+    "quality_ci95": 0.0,
+    "tokens_mean": 26612.3,
+    "tokens_ci95": 4489.0
+   }
+  },
+  "runs": [
+   {
+    "arm": "cloud",
+    "question": "2025年全球主要经济体的GDP增速分别是多少？",
+    "wall_s": 337.9,
+    "rc": 0,
+    "pack": "D:\\Meta-DGTF-道生三阶模型\\outputs\\20261102_003736_2025年全球主要经济体的GDP增速分别.packed.json",
+    "llm_calls": 25,
+    "tokens": 120122,
+    "answer_ready": false,
+    "answer_quality": "unverified",
+    "process_ready": false,
+    "coverage": 0.284,
+    "capability": 0.0568,
+    "layer1_settle": 0.6,
+    "flags": 3
+   },
+   {
+    "arm": "cloud",
+    "question": "为什么城市热岛效应在夜间比白天更明显？",
+    "wall_s": 250.7,
+    "rc": 0,
+    "pack": "D:\\Meta-DGTF-道生三阶模型\\outputs\\20261102_004147_为什么城市热岛效应在夜间比白天更明显.packed.json",
+    "llm_calls": 26,
+    "tokens": 106520,
+    "answer_ready": false,
+    "answer_quality": "unverified",
+    "process_ready": false,
+    "coverage": 0.5471,
+    "capability": 0.1094,
+    "layer1_settle": 1.0,
+    "flags": 2
+   },
+   {
+    "arm": "cloud",
+    "question": "一个团队应该先做用户增长还是先做收入？",
+    "wall_s": 420.0,
+    "rc": 0,
+    "pack": "D:\\Meta-DGTF-道生三阶模型\\outputs\\20261102_004847_一个团队应该先做用户增长还是先做收入.packed.json",
+    "llm_calls": 26,
+    "tokens": 138465,
+    "answer_ready": false,
+    "answer_quality": "unverified",
+    "process_ready": false,
+    "coverage": 0.1797,
+    "capability": 0.0359,
+    "layer1_settle": 0.5,
+    "flags": 3
+   },
+   {
+    "arm": "hybrid",
+    "question": "2025年全球主要经济体的GDP增速分别是多少？",
+    "wall_s": 542.7,
+    "rc": 0,
+    "pack": "D:\\Meta-DGTF-道生三阶模型\\outputs\\20261102_005750_2025年全球主要经济体的GDP增速分别.packed.json",
+    "llm_calls": 30,
+    "tokens": 131139,
+    "answer_ready": false,
+    "answer_quality": "unverified",
+    "process_ready": false,
+    "coverage": 0.3064,
+    "capability": 0.0613,
+    "layer1_settle": 0.6,
+    "flags": 5
+   },
+   {
+    "arm": "hybrid",
+    "question": "为什么城市热岛效应在夜间比白天更明显？",
+    "wall_s": 382.0,
+    "rc": 0,
+    "pack": "D:\\Meta-DGTF-道生三阶模型\\outputs\\20261102_010413_为什么城市热岛效应在夜间比白天更明显.packed.json",
+    "llm_calls": 29,
+    "tokens": 101440,
+    "answer_ready": false,
+    "answer_quality": "unverified",
+    "process_ready": false,
+    "coverage": 0.4375,
+    "capability": 0.0875,
+    "layer1_settle": 1.0,
+    "flags": 3
+   },
+   {
+    "arm": "hybrid",
+    "question": "一个团队应该先做用户增长还是先做收入？",
+    "wall_s": 521.5,
+    "rc": 0,
+    "pack": "D:\\Meta-DGTF-道生三阶模型\\outputs\\20261102_011254_一个团队应该先做用户增长还是先做收入.packed.json",
+    "llm_calls": 28,
+    "tokens": 120268,
+    "answer_ready": false,
+    "answer_quality": "unverified",
+    "process_ready": false,
+    "coverage": 0.3178,
+    "capability": 0.0636,
+    "layer1_settle": 0.6,
+    "flags": 3
+   },
+   {
+    "arm": "local",
+    "question": "2025年全球主要经济体的GDP增速分别是多少？",
+    "wall_s": 63.3,
+    "rc": 0,
+    "pack": "D:\\Meta-DGTF-道生三阶模型\\outputs\\20261102_011357_2025年全球主要经济体的GDP增速分别.packed.json",
+    "llm_calls": 21,
+    "tokens": 22956,
+    "answer_ready": false,
+    "answer_quality": "unverified",
+    "process_ready": false,
+    "coverage": 0.0,
+    "capability": 0.0,
+    "layer1_settle": 0.0,
+    "flags": 6
+   },
+   {
+    "arm": "local",
+    "question": "为什么城市热岛效应在夜间比白天更明显？",
+    "wall_s": 58.6,
+    "rc": 0,
+    "pack": "D:\\Meta-DGTF-道生三阶模型\\outputs\\20261102_011456_为什么城市热岛效应在夜间比白天更明显.packed.json",
+    "llm_calls": 22,
+    "tokens": 26051,
+    "answer_ready": false,
+    "answer_quality": "unverified",
+    "process_ready": false,
+    "coverage": 0.0,
+    "capability": 0.0,
+    "layer1_settle": 0.0,
+    "flags": 6
+   },
+   {
+    "arm": "local",
+    "question": "一个团队应该先做用户增长还是先做收入？",
+    "wall_s": 87.6,
+    "rc": 0,
+    "pack": "D:\\Meta-DGTF-道生三阶模型\\outputs\\20261102_011623_一个团队应该先做用户增长还是先做收入.packed.json",
+    "llm_calls": 28,
+    "tokens": 30830,
+    "answer_ready": false,
+    "answer_quality": "unverified",
+    "process_ready": false,
+    "coverage": 0.0,
+    "capability": 0.0,
+    "layer1_settle": 0.0,
+    "flags": 6
+   }
+  ]
+ },
+ "depth2": {
+  "protocol": {
+   "questions": [
+    "2025年全球主要经济体的GDP增速分别是多少？",
+    "为什么城市热岛效应在夜间比白天更明显？"
+   ],
+   "route": "0,1",
+   "rounds": 2,
+   "web": "off",
+   "arms": {
+    "cloud": "云生成+云自省",
+    "hybrid": "云生成+本地自省(local)",
+    "local": "本地链路(8773, 自动 local)"
+   },
+   "capability_metric": "0.5*answer_ready + 0.3*process_ready + 0.2*coverage",
+   "note": "受控：同题同参同引擎；2 题/臂；rounds=2；质量=内部口径复合，非外部评测"
+  },
+  "points": {
+   "cloud": {
+    "n": 2,
+    "quality_mean": 0.108,
+    "quality_ci95": 0.0034,
+    "tokens_mean": 246901.0,
+    "tokens_ci95": 0.0
+   },
+   "hybrid": {
+    "n": 2,
+    "quality_mean": 0.177,
+    "quality_ci95": 0.0348,
+    "tokens_mean": 205456.0,
+    "tokens_ci95": 0.0
+   },
+   "local": {
+    "n": 2,
+    "quality_mean": 0.0,
+    "quality_ci95": 0.0,
+    "tokens_mean": 55618.0,
+    "tokens_ci95": 0.0
+   }
+  },
+  "runs": [
+   {
+    "arm": "cloud",
+    "question": "2025年全球主要经济体的GDP增速分别是多少？",
+    "wall_s": 804.8,
+    "rc": 0,
+    "tokens": 272286,
+    "llm_calls": 51,
+    "answer_ready": false,
+    "answer_quality": "unverified",
+    "process_ready": false,
+    "coverage": 0.5308,
+    "capability": 0.1062,
+    "layer1_settle": 1.0,
+    "flags": 3
+   },
+   {
+    "arm": "hybrid",
+    "question": "2025年全球主要经济体的GDP增速分别是多少？",
+    "wall_s": 804.8,
+    "rc": 0,
+    "tokens": 228236,
+    "llm_calls": 50,
+    "answer_ready": false,
+    "answer_quality": "unverified",
+    "process_ready": false,
+    "coverage": 0.9738,
+    "capability": 0.1948,
+    "layer1_settle": 1.0,
+    "flags": 4
+   },
+   {
+    "arm": "local",
+    "question": "2025年全球主要经济体的GDP增速分别是多少？",
+    "wall_s": 88.3,
+    "rc": 0,
+    "tokens": 52696,
+    "llm_calls": 41,
+    "answer_ready": false,
+    "answer_quality": "unverified",
+    "process_ready": false,
+    "coverage": 0.0,
+    "capability": 0.0,
+    "layer1_settle": 0.0,
+    "flags": 5
+   },
+   {
+    "arm": "cloud",
+    "question": "为什么城市热岛效应在夜间比白天更明显？",
+    "wall_s": 546.2,
+    "rc": 0,
+    "tokens": 221516,
+    "llm_calls": 46,
+    "answer_ready": false,
+    "answer_quality": "unverified",
+    "process_ready": false,
+    "coverage": 0.5486,
+    "capability": 0.1097,
+    "layer1_settle": 0.8,
+    "flags": 2
+   },
+   {
+    "arm": "hybrid",
+    "question": "为什么城市热岛效应在夜间比白天更明显？",
+    "wall_s": 546.2,
+    "rc": 0,
+    "tokens": 182676,
+    "llm_calls": 51,
+    "answer_ready": false,
+    "answer_quality": "unverified",
+    "process_ready": false,
+    "coverage": 0.7964,
+    "capability": 0.1593,
+    "layer1_settle": 1.0,
+    "flags": 3
+   },
+   {
+    "arm": "local",
+    "question": "为什么城市热岛效应在夜间比白天更明显？",
+    "wall_s": 145.2,
+    "rc": 0,
+    "tokens": 58540,
+    "llm_calls": 46,
+    "answer_ready": false,
+    "answer_quality": "unverified",
+    "process_ready": false,
+    "coverage": 0.0,
+    "capability": 0.0,
+    "layer1_settle": 0.0,
+    "flags": 9
+   }
+  ]
+ },
+ "note": "主图=depth2（2 题 × 3 臂 × rounds=2）；depth1（3 题 × rounds=1）留作附录"
+}
