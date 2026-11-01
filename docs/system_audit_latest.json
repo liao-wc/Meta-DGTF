@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ts": 1793232296.8583837,
+ "ts": 1793507248.013854,
  "root": "D:\\Meta-DGTF-道生三阶模型",
  "checks": [
   {
@@ -51,7 +51,7 @@
   {
    "name": "磁盘剩余 >= 2GB",
    "ok": true,
-   "detail": "free=207.8GB"
+   "detail": "free=206.8GB"
   },
   {
    "name": "outputs 可写",
@@ -76,7 +76,7 @@
   {
    "name": "_app_out_8765.log < 10MB",
    "ok": true,
-   "detail": "size=7572B"
+   "detail": "size=3219B"
   },
   {
    "name": "_app_err_8765.log < 10MB",
@@ -86,33 +86,33 @@
   {
    "name": "_audit_tmp 大小 < 100MB",
    "ok": true,
-   "detail": "size=30399091B"
+   "detail": "size=51106637B"
   },
   {
    "name": "docs/app_audit_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=3s"
+   "detail": "age=13s"
   },
   {
    "name": "docs/outputs_audit_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=1s"
+   "detail": "age=3s"
   },
   {
    "name": "docs/proposals_reassess_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=1940s"
+   "detail": "age=3s"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.0.41-stallwatch"
+   "detail": "2.0.88-dshauto"
   }
  ],
  "fails": [],
  "warnings": [],
  "repairs": [],
- "free_gb": 207.8,
- "outputs_size_mb": 584.6,
- "memory_size_mb": 59.2
+ "free_gb": 206.8,
+ "outputs_size_mb": 886.7,
+ "memory_size_mb": 123.8
 }

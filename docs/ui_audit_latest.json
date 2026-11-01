@@ -14,7 +14,7 @@
   {
    "name": "Agent 就绪灯不为灰",
    "ok": true,
-   "detail": "dot ok active"
+   "detail": "dot ok"
   },
   {
    "name": "DSH 历史按钮已移除",
@@ -62,5 +62,5 @@
    "detail": "[]"
   }
  ],
- "ts": 1793233315.6803794
+ "ts": 1793507234.8334346
 }
