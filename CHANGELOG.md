@@ -9,7 +9,22 @@
 
 【验证】py_compile PASS；V2 tests PASS；fast_gate PASS。
 
-【App 2.0.93
+【App 2.0.94
+
+【主题】预算降级阈值由 ¥8 调整为 ¥5。
+
+【改动】
+- configs/道生专属模式.yaml：app_daosheng.budget.degrade_below_cny 8.0 → 5.0。
+- daosheng_mode.py：内置默认与兜底同步为 5.0；文档注释同步。
+- selftest：预算阈值断言同步为 5.0。
+- 新的判断：余额 ≥ ¥5 走质量档；¥4 ≤ 余额 < ¥5 降级 daosheng_fast；< ¥4 warn。
+
+【验证】
+- 余额边界测试：4.9 degrade；5.0/5.5/8.0 ok。
+- App selftest；App 全方位检查；版本一致性；fast_gate。
+- 静态缓存串：2.0.94-budget5。
+
+App 2.0.93
 
 【主题】优化标准/演练模式从输入框发送的延迟。
 

@@ -937,8 +937,8 @@ def check_t3_daosheng(base: str, srv_src: str, runner_src: str,
           and re.search(r"self_check_mode:\s*(llm|auto_narr|auto|local|off)", raw)
           and re.search(r"dual_judge_mode:\s*(llm|cache|auto)", raw),
           "parallel_mode=%r" % ('parallel_mode: "B"' in raw))
-    check("★T3 预设 budget_guard 阈值可审计（<8 降级 / <4 告警）",
-          float(ds["budget"]["degrade_below_cny"]) == 8.0
+    check("★T3 预设 budget_guard 阈值可审计（<5 降级 / <4 告警）",
+          float(ds["budget"]["degrade_below_cny"]) == 5.0
           and float(ds["budget"]["warn_below_cny"]) == 4.0,
           "degrade=%s warn=%s" % (ds["budget"].get("degrade_below_cny"),
                                   ds["budget"].get("warn_below_cny")))
@@ -1039,14 +1039,15 @@ def check_t3_daosheng(base: str, srv_src: str, runner_src: str,
     # ── ④ 预算守卫三档（Lead 决策 3）+ daosheng_fast ─────────
     p_ok = dm.build_plan(q_prj, requested="daosheng", is_mock=True,
                          balance_cny=10)
+    _deg_b = float(ds["budget"]["degrade_below_cny"])
     p_deg = dm.build_plan(q_prj, requested="daosheng", is_mock=True,
-                          balance_cny=6)
+                          balance_cny=max(0.0, _deg_b - 0.1))
     p_warn = dm.build_plan(q_prj, requested="daosheng", is_mock=True,
                            balance_cny=3)
-    check("★T3 预算守卫：余额 ¥10 ≥8 → ok + 质量档",
+    check("★T3 预算守卫：余额 ¥10 ≥5 → ok + 质量档",
           p_ok["budget_guard"]["decision"] == "ok"
           and p_ok["tier"] == "quality", p_ok["budget_guard"].get("reason"))
-    check("★T3 预算守卫：余额 ¥6 <8 → degrade + 自动降级 fast 档",
+    check("★T3 预算守卫：余额低于降级阈值 → degrade + 自动降级 fast 档",
           p_deg["budget_guard"]["decision"] == "degrade"
           and p_deg["tier"] == "fast" and p_deg["engine_mode"] == "fast",
           p_deg["mode_reason"])

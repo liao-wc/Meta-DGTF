@@ -359,13 +359,13 @@ _DSH_NA_PATTERNS = [
 def classify_dsh_fail(line: str, budget_degraded: bool = False):
     """把 dsh_loop_check 的 FAIL 行分类为 (FAIL|N/A, reason)。纯函数，可单测。
 
-    ★ 预算边界：最新生产真跑若处于 App 预算守卫的 degrade/warn 档（余额 < ¥8），
+    ★ 预算边界：最新生产真跑若处于 App 预算守卫的 degrade/warn 档（余额低于预算阈值），
       fast 成本档 answer_quality=unverified 是**预算决定的结果**，不是本版回归；
       这里把它归 N/A 并在原因里写清（N/A ≠ PASS，门回执仍可见）。
     """
     s = str(line or "")
     if budget_degraded and ("G5 质量门" in s or "answer_quality=unverified" in s):
-        return NA, ("最新生产真跑处于预算守卫降级档（余额 < ¥8）⇒ fast 档 "
+        return NA, ("最新生产真跑处于预算守卫降级档（余额低于预算阈值）⇒ fast 档 "
                     "answer_quality=unverified；预算边界，非本版回归")
     for pat, why in _DSH_NA_PATTERNS:
         if pat in s:
