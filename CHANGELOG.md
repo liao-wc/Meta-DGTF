@@ -1,4 +1,43 @@
-【V2.2.119（2026-10-31，PATCH · probe 本地链串行锁；App 2.0.86
+V2.2.120（2026-11-01，PATCH · 层1/both 零读数判「受阻」）
+
+【主题】层1/both 零读数判「受阻」，不再把“没答出产物”当“已达成”。
+
+【改动】
+- scripts/lead_layer_goal_audit.py：任何 layer 的「受阻」都一律标 blocked（此前只对 both 生效）。
+- 引擎 V2.2.120：1 层 settle=0 且非退化、both 融合率=0 且无新层面时，判定「受阻」，要求外部事实/更强模型推进。
+- dgtf_config.yaml 配置头同步 V2.2.120。
+
+【验证】
+- py_compile PASS；audit70 PASS；V2 tests PASS。
+
+【V2.2.119（2026-10-31，PATCH · probe 本地链串行锁；App 2.0.88
+
+【主题】DSH Web 自动拉起与端口自愈。
+
+【改动】
+- 新增 netstat + tasklist 发现 DeepSeek Harness 实际监听端口。
+- 发现失败时按需自动启动 DeepSeek Harness GUI（DGTF_DSH_AUTO_START 默认开）。
+- 启动后轮询端口，成功即写入 dgtf_memory/dsh_web_url.txt。
+- 常驻 DSH 端口守护线程：每 30s 探测并自愈端口（DGTF_DSH_PORT_WATCH 默认开）。
+- 保留原有 env/本地文件/旧端口回退与 5s 正缓存。
+
+【验证】
+- App 全方位检查；版本一致性；selftest；fast_gate。
+- 静态缓存串：2.0.88-dshauto。
+App 2.0.87
+
+【主题】长跑默认不限超时。
+
+【改动】
+- DGTF_TASK_TIMEOUT_S 默认保持 0：无总墙钟硬截断。
+- DGTF_TASK_STALL_S 默认 600 → 0：不再因日志暂停自动终止长跑。
+- 仅当显式设置 DGTF_TASK_TIMEOUT_S / DGTF_TASK_STALL_S 时才启用对应限制。
+- 保留超时/停滞归档字段，便于人工诊断。
+
+【验证】
+- App 全方位检查；版本一致性；selftest；fast_gate。
+- 静态缓存串：2.0.87-unlimited。
+App 2.0.86
 
 【主题】降低 App 首屏与轮询延迟。
 

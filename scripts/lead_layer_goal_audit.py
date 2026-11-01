@@ -202,7 +202,8 @@ def classify_target(L: str, goal, trace, eng, ran: bool) -> tuple:
     except Exception as e:  # noqa: BLE001
         return "no_reading", "停因判据异常：%s: %s" % (type(e).__name__, e)
     if hit:
-        if L == "both" and "受阻" in str(why):
+        # [V2.2.120] 任何 layer 的「受阻」都归 blocked（此前只对 both 生效）。
+        if "受阻" in str(why):
             return "blocked", str(why)
         return "achieved", str(why)
     # 未命中：区分「真没达标」与「判据结构不可达（样本不足）」——两回事。

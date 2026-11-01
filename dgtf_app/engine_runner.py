@@ -902,7 +902,7 @@ def _run(tid: str) -> None:
             #   （`proc.wait()` 期间不同步的话，崩溃那一刻日志就全丢了）。
             _deadline = (time.time() + float(task.get("timeout_s") or 0)
                          if float(task.get("timeout_s") or 0) > 0 else 0)
-            _stall_s = float(os.getenv("DGTF_TASK_STALL_S", "600") or 0)
+            _stall_s = float(os.getenv("DGTF_TASK_STALL_S", "0") or 0)
             _last_size = -1
             _last_growth = time.time()
             while True:

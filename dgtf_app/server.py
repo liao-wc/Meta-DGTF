@@ -30,7 +30,7 @@
 
 from __future__ import annotations
 
-APP_VERSION = "2.0.86"
+APP_VERSION = "2.0.88"
 
 # ── [v1.23.64] 终端编码兜底：Windows 管道下默认 cp936，打印非 ASCII 会崩 ──
 import sys as _sys_utf8
@@ -2192,6 +2192,134 @@ def _dsh_net_clause():
             "只允许通过 DeepSeek API 做本地推理。")
 
 
+
+_DSH_AUTO_LOCK = None
+_DSH_LAST_AUTOSTART = 0.0
+
+
+def _dsh_gui_candidates():
+    import os as _os
+    out = []
+    for k in ("DSH_GUI_EXE", "DGTF_DSH_GUI_EXE"):
+        v = _os.getenv(k)
+        if v:
+            out.append(v)
+    la = _os.getenv("LOCALAPPDATA") or ""
+    if la:
+        out.append(str(Path(la) / "Programs" / "DeepSeek Harness" / "DeepSeek Harness.exe"))
+    out.append(r"C:\Users\18432\AppData\Local\Programs\DeepSeek Harness\DeepSeek Harness.exe")
+    return [x for x in out if x and Path(x).is_file()]
+
+
+def _dsh_listener_ports():
+    """从 netstat + tasklist 找 DeepSeek Harness 的本地监听端口（只读、带超时）。"""
+    import csv, io, re, subprocess
+    try:
+        raw = subprocess.run(["netstat", "-ano"], capture_output=True,
+                             text=True, encoding="utf-8", errors="replace",
+                             timeout=4).stdout
+        tl = subprocess.run(["tasklist", "/FO", "CSV", "/NH"],
+                            capture_output=True, text=True,
+                            encoding="utf-8", errors="replace", timeout=4).stdout
+    except Exception:
+        return []
+    names = {}
+    try:
+        for row in csv.reader(io.StringIO(tl)):
+            if len(row) >= 2:
+                names[str(row[1]).strip()] = str(row[0]).strip()
+    except Exception:
+        pass
+    ports = []
+    for line in raw.splitlines():
+        parts = line.split()
+        if len(parts) < 5 or parts[0].upper() != "TCP":
+            continue
+        if parts[3].upper() != "LISTENING":
+            continue
+        addr, pid = parts[1], parts[4]
+        if not addr.startswith("127.0.0.1:") and not addr.startswith("0.0.0.0:"):
+            continue
+        name = names.get(pid, "")
+        if "deepseek harness" not in name.lower():
+            continue
+        try:
+            port = int(addr.rsplit(":", 1)[1])
+        except Exception:
+            continue
+        if port not in ports:
+            ports.append(port)
+    return ports
+
+
+def _dsh_probe_port(port, timeout=0.35):
+    import urllib.error, urllib.request
+    base = "http://127.0.0.1:%d" % int(port)
+    try:
+        with urllib.request.urlopen(base + "/", timeout=timeout) as r:
+            if 100 <= int(r.status) < 500:
+                return base
+    except urllib.error.HTTPError as e:
+        if 100 <= int(e.code) < 500:
+            return base
+    except Exception:
+        pass
+    return ""
+
+
+def _ensure_dsh_web_base(auto_start=True):
+    """发现当前 DSH Web；找不到时按需拉起 GUI，成功即持久化端口。"""
+    import os as _os
+    import time as _time
+    global _DSH_AUTO_LOCK, _DSH_LAST_AUTOSTART
+    if _DSH_AUTO_LOCK is None:
+        import threading as _th
+        _DSH_AUTO_LOCK = _th.Lock()
+    with _DSH_AUTO_LOCK:
+        for port in _dsh_listener_ports():
+            base = _dsh_probe_port(port)
+            if base:
+                _persist_dsh_web_base(base)
+                globals()["_DSH_WEB_BASE_CACHE"] = {"t": _time.time(), "base": base}
+                return base
+        if not auto_start or str(_os.getenv("DGTF_DSH_AUTO_START", "1")).lower() in (
+                "0", "false", "off", "no"):
+            return ""
+        if _time.time() - float(_DSH_LAST_AUTOSTART or 0) < 60:
+            return ""
+        exe = _dsh_gui_candidates()
+        if not exe:
+            return ""
+        try:
+            import subprocess
+            flags = 0x08000000 if _os.name == "nt" else 0
+            subprocess.Popen([exe[0]], cwd=str(Path(exe[0]).parent),
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                             creationflags=flags)
+            _DSH_LAST_AUTOSTART = _time.time()
+        except Exception:
+            return ""
+        for _ in range(30):
+            _time.sleep(0.5)
+            for port in _dsh_listener_ports():
+                base = _dsh_probe_port(port)
+                if base:
+                    _persist_dsh_web_base(base)
+                    globals()["_DSH_WEB_BASE_CACHE"] = {"t": _time.time(), "base": base}
+                    return base
+        return ""
+
+
+def _dsh_port_watchdog():
+    import time as _time
+    while True:
+        try:
+            _ensure_dsh_web_base(auto_start=True)
+        except Exception:
+            pass
+        _time.sleep(30)
+
+
 def _dsh_current_web_base() -> str:
     """定位当前 DSH Web GUI。
 
@@ -2201,6 +2329,10 @@ def _dsh_current_web_base() -> str:
     """
     import urllib.request as _url
     import urllib.error as _urlerr
+
+    _auto = _ensure_dsh_web_base(auto_start=True)
+    if _auto:
+        return _auto
 
     def _norm(base: str) -> str:
         base = str(base or "").strip().rstrip("/")
@@ -11021,6 +11153,17 @@ def main() -> int:
             print("  Autopilot：已启用（安全提案自动修复，高风险留人工）")
         except Exception as e:  # noqa: BLE001
             print(f"  Autopilot 启动失败（忽略）：{type(e).__name__}: {e}")
+
+    # DSH Web 端口守护：发现/拉起 GUI 并更新 dgtf_memory/dsh_web_url.txt。
+    try:
+        import threading as _th_dsh
+        if str(os.getenv("DGTF_DSH_PORT_WATCH", "1")).lower() not in (
+                "0", "false", "off", "no"):
+            _th_dsh.Thread(target=_dsh_port_watchdog, daemon=True,
+                           name="dsh-port-watchdog").start()
+            print("  DSH 端口守护：已启动（30s 探测/按需拉起）")
+    except Exception as _e:  # noqa: BLE001
+        print("  DSH 端口守护启动失败（忽略）：" + str(_e))
 
     print("  Ctrl+C 停止")
     try:
