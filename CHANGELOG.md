@@ -1,4 +1,23 @@
-【V2.2.119（2026-10-31，PATCH · probe 本地链串行锁；App 2.0.85）】
+【V2.2.119（2026-10-31，PATCH · probe 本地链串行锁；App 2.0.86
+
+【主题】降低 App 首屏与轮询延迟。
+
+【改动】
+- DSH Web 地址探测加入 5s 正缓存、0.45s 快速失败；避免错误/旧端口每次请求累计约 9s。
+- _dsh_current_asof 加入 2s 缓存；/api/status/activity 加入 2s 缓存。
+- dsh_web_url.txt 指向当前 DSH GUI 端口，修复 activity/current/messages 的 10061 长等待。
+- 清理并只保留一个 App server 进程，避免旧进程加载旧代码导致延迟补丁不生效。
+
+【实测】
+- /api/status/activity：9.3s → 0.02~0.27s
+- /api/dsh/current/messages：9.3s(502) → 0.57s(200)
+- /api/health：0.76s → 冷启动后走 TTL 缓存
+- /api/status/sidebar：约 0.18s
+
+【验证】
+- App 全方位检查；版本一致性；selftest；fast_gate；V2 tests。
+- 静态缓存串：2.0.86-latency。
+App 2.0.85）】
 - 生产引擎：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.119.py（__version__=2.2.119；引擎侧零行为差）。
 - ★ probe 真跑前获取 local_chain 串行锁（与验收/V2/App selftest 同锁），避免并发负载诱发方差；
   --dry-run 不取锁，取锁失败仅告警。

@@ -30,7 +30,7 @@
 
 from __future__ import annotations
 
-APP_VERSION = "2.0.85"
+APP_VERSION = "2.0.86"
 
 # ── [v1.23.64] 终端编码兜底：Windows 管道下默认 cp936，打印非 ASCII 会崩 ──
 import sys as _sys_utf8
@@ -2232,22 +2232,28 @@ def _dsh_current_web_base() -> str:
         "http://127.0.0.1:56632",
         "http://127.0.0.1:53665",
     ])
+    _cache = globals().get("_DSH_WEB_BASE_CACHE") or {}
+    if _cache.get("base") and time.time() - float(_cache.get("t") or 0) < 5.0:
+        return str(_cache["base"])
     seen = set()
     for base in candidates:
         if not base or base in seen:
             continue
         seen.add(base)
         try:
-            with _url.urlopen(base + "/", timeout=1.2) as resp:
+            with _url.urlopen(base + "/", timeout=0.45) as resp:
                 if 100 <= int(resp.status) < 500:
                     _persist_dsh_web_base(base)
+                    globals()["_DSH_WEB_BASE_CACHE"] = {"t": time.time(), "base": base}
                     return base
         except _urlerr.HTTPError as exc:
             if 100 <= int(exc.code) < 500:
                 _persist_dsh_web_base(base)
+                globals()["_DSH_WEB_BASE_CACHE"] = {"t": time.time(), "base": base}
                 return base
         except Exception:
             continue
+    globals()["_DSH_WEB_BASE_CACHE"] = {"t": time.time(), "base": "http://127.0.0.1:53664"}
     return "http://127.0.0.1:53664"
 
 
@@ -5095,17 +5101,24 @@ def _dsh_active_save(rec):
 
 def _dsh_current_asof(extra=None):
     import time as _t
+    _cache = globals().get("_DSH_ASOF_CACHE") or {}
+    if _cache.get("val") is not None and _t.time() - float(_cache.get("t") or 0) < 2.0:
+        return dict(_cache["val"])
     try:
         items = _dsh_current_rpc("session/list", {"_request": {}}).get("items") or []
         sid = _dsh_current_session_id()
         cur = next((x for x in items if str(x.get("sessionId") or "") == sid), {})
-        return {"sid": sid,
+        _out = {"sid": sid,
                 "as_of": int((cur.get("projections") or {}).get("asOfSeq") or 0),
                 "running": bool(cur.get("running")),
                 "updated_at": cur.get("updatedAt") or _t.time()}
+        globals()["_DSH_ASOF_CACHE"] = {"t": _t.time(), "val": dict(_out)}
+        return _out
     except Exception:
-        return {"sid": "", "as_of": int((extra or {}).get("as_of") or 0),
+        _out = {"sid": "", "as_of": int((extra or {}).get("as_of") or 0),
                 "running": bool((extra or {}).get("running")), "updated_at": _t.time()}
+        globals()["_DSH_ASOF_CACHE"] = {"t": _t.time(), "val": dict(_out)}
+        return _out
 
 
 def _finalize_active_current():
@@ -5869,6 +5882,9 @@ def _sidebar_llm_cached():
 
 _PRODUCT_ACTIVITY = {"initialized": False, "last_mtime": 0.0,
                       "last_count": 0, "until": 0.0, "last_file": ""}
+_ACTIVITY_CACHE = {"t": 0.0, "val": None}
+_DSH_ASOF_CACHE = {"t": 0.0, "val": None}
+_DSH_WEB_BASE_CACHE = {"t": 0.0, "base": ""}
 
 
 def _product_activity_probe():
@@ -8714,6 +8730,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/status/activity":
             try:
+                import time as _at
+                _ac = _ACTIVITY_CACHE
+                if _ac.get("val") is not None and _at.time() - float(_ac.get("t") or 0) < 2.0:
+                    return self._json(_ac["val"])
                 _ts = runner.list_tasks()
                 _run = [t for t in _ts if str(t.get("status")) in ("running", "queued", "starting", "pending")]
                 _web = False
@@ -8732,16 +8752,18 @@ class Handler(BaseHTTPRequestHandler):
                     _dsh_run = bool((_dsh_current_asof() or {}).get("running"))
                 except Exception:
                     _dsh_run = False
-                return self._json({"ok": True, "running": len(_run),
-                                   "flags": {"app": bool(_run), "engine": bool(_run),
-                                             "model": any(not (t.get("opts") or {}).get("mock") for t in _run),
-                                             "web": bool(_web), "local_llm": False,
-                                             "agent": bool(_run) or bool(_dsh_run),
-                                             "products": _product_activity_probe()},
-                                   "product_activity": {"last_mtime": _PRODUCT_ACTIVITY.get("last_mtime"),
-                                                        "last_file": _PRODUCT_ACTIVITY.get("last_file"),
-                                                        "last_count": _PRODUCT_ACTIVITY.get("last_count")},
-                                   "ts": __import__("time").time()})
+                _payload = {"ok": True, "running": len(_run),
+                            "flags": {"app": bool(_run), "engine": bool(_run),
+                                      "model": any(not (t.get("opts") or {}).get("mock") for t in _run),
+                                      "web": bool(_web), "local_llm": False,
+                                      "agent": bool(_run) or bool(_dsh_run),
+                                      "products": _product_activity_probe()},
+                            "product_activity": {"last_mtime": _PRODUCT_ACTIVITY.get("last_mtime"),
+                                                 "last_file": _PRODUCT_ACTIVITY.get("last_file"),
+                                                 "last_count": _PRODUCT_ACTIVITY.get("last_count")},
+                            "ts": _at.time()}
+                _ACTIVITY_CACHE["t"] = _at.time(); _ACTIVITY_CACHE["val"] = _payload
+                return self._json(_payload)
             except Exception as exc:
                 return self._json({"ok": False, "error": str(exc)}, 500)
         if p in ("/api/agent/hot-topics", "/api/dsh/hot-topics"):
