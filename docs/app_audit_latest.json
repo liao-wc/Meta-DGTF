@@ -1,7 +1,7 @@
 {
  "ok": true,
  "app": "https://127.0.0.1:8765",
- "ts": 1793507234.998583,
+ "ts": 1793514432.0476406,
  "n": 56,
  "fails": [],
  "warnings": [
@@ -16,72 +16,72 @@
   {
    "name": "GET /api/health",
    "ok": true,
-   "detail": "code=200 31ms"
+   "detail": "code=200 15ms"
   },
   {
    "name": "GET /api/config",
    "ok": true,
-   "detail": "code=200 5477ms"
+   "detail": "code=200 2622ms"
   },
   {
    "name": "GET /api/dashboard",
    "ok": true,
-   "detail": "code=200 469ms"
+   "detail": "code=200 2431ms"
   },
   {
    "name": "GET /api/tasks",
    "ok": true,
-   "detail": "code=200 7ms"
+   "detail": "code=200 24ms"
   },
   {
    "name": "GET /api/agent/knowledge",
    "ok": true,
-   "detail": "code=200 11ms"
+   "detail": "code=200 31ms"
   },
   {
    "name": "GET /api/agent/hot-topics",
    "ok": true,
-   "detail": "code=200 9ms"
+   "detail": "code=200 29ms"
   },
   {
    "name": "GET /api/status/activity",
    "ok": true,
-   "detail": "code=200 3447ms"
+   "detail": "code=200 1572ms"
   },
   {
    "name": "GET /api/status/sidebar",
    "ok": true,
-   "detail": "code=200 34ms"
+   "detail": "code=200 255ms"
   },
   {
    "name": "GET /api/schedule/v2",
    "ok": true,
-   "detail": "code=200 433ms"
+   "detail": "code=200 163ms"
   },
   {
    "name": "GET /api/schedule/v2/online",
    "ok": true,
-   "detail": "code=200 73ms"
+   "detail": "code=200 37ms"
   },
   {
    "name": "GET /api/schedule/v2/pareto",
    "ok": true,
-   "detail": "code=200 353ms"
+   "detail": "code=200 163ms"
   },
   {
    "name": "GET /api/schedule/policy",
    "ok": true,
-   "detail": "code=200 13ms"
+   "detail": "code=200 5ms"
   },
   {
    "name": "GET /api/dsh/guard",
    "ok": true,
-   "detail": "code=200 22ms"
+   "detail": "code=200 23ms"
   },
   {
    "name": "GET /api/dsh/proposals",
    "ok": true,
-   "detail": "code=200 690ms"
+   "detail": "code=200 287ms"
   },
   {
    "name": "静态缓存版本一致",
@@ -271,7 +271,7 @@
   {
    "name": "UI 自动化回归",
    "ok": true,
-   "detail": "e,\n   \"detail\": \"Meta-DGTF · 个人工作台\"\n  },\n  {\n   \"name\": \"侧边栏北斗七星\",\n   \"ok\": true,\n   \"detail\": \"7\"\n  },\n  {\n   \"name\": \"Agent 就绪灯不为灰\",\n   \"ok\": true,\n   \"detail\": \"dot ok\"\n  },\n  {\n   \"name\": \"DSH 历史按钮已移除\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"初始不是 DSH 对话\",\n   \"ok\": true,\n   \"detail\":"
+   "detail": "ue,\n   \"detail\": \"Meta-DGTF · 个人工作台\"\n  },\n  {\n   \"name\": \"侧边栏北斗七星\",\n   \"ok\": true,\n   \"detail\": \"7\"\n  },\n  {\n   \"name\": \"Agent 就绪灯不为灰\",\n   \"ok\": true,\n   \"detail\": \"dot ok\"\n  },\n  {\n   \"name\": \"DSH 历史按钮已移除\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"初始不是 DSH 对话\",\n   \"ok\": true,\n   \"detail\""
   },
   {
    "name": "_app_err_8765.log 无 Traceback",

@@ -4,13 +4,13 @@
  "today_gaps_cleared": 8,
  "today_numeric_before": 22,
  "today_numeric_after": 22,
- "n_fact_replayed": 164,
+ "n_fact_replayed": 165,
  "n_numeric": 90,
  "answered_now": 156,
  "gaps_cleared": 27,
  "numeric_answer_before": 58,
  "numeric_answer_after": 59,
- "official_now": 156,
+ "official_now": 157,
  "rows": [
   {
    "file": "20261022_091935_用一句话说明元DGTF的修行层作用.packed.json",
@@ -4999,6 +4999,45 @@
    ],
    "new_answer": "更改密码认证域的服务器和IP后的HTTP错误431 ... 问更改密码认证域的服务器和IP后的HTTP错误431 ... 提问于 2018-02-05 08:44: ... 我有测",
    "new_display": "更改密码认证域的服务器和IP后的HTTP错误431 ... 问更改密码认证域的服务器和IP后的HTTP错误431 ... 提问于 2018-02-05 08:44: ... 我有测",
+   "numeric_q": false,
+   "stored_answer_numeric": false,
+   "new_answer_numeric": false,
+   "gaps_cleared": false
+  },
+  {
+   "file": "20261101_143046_生态环境部发布中国应对气候变化的政策与.packed.json",
+   "question": "生态环境部发布《中国应对气候变化的政策与行动2026年度报告》，重点是什么？",
+   "sparse": false,
+   "stored_status": "conflict",
+   "stored_gaps": [
+    "conflict_unresolved"
+   ],
+   "stored_official": [
+    "E1",
+    "E2",
+    "E3",
+    "E5",
+    "E6",
+    "E20",
+    "E22"
+   ],
+   "stored_answer": "",
+   "new_status": "conflict",
+   "new_gaps": [
+    "conflict_unresolved"
+   ],
+   "new_official": [
+    "E1",
+    "E2",
+    "E3",
+    "E5",
+    "E6",
+    "E17",
+    "E20",
+    "E22"
+   ],
+   "new_answer": "",
+   "new_display": "",
    "numeric_q": false,
    "stored_answer_numeric": false,
    "new_answer_numeric": false,

@@ -1,7 +1,7 @@
 {
- "n_packs_with_trace": 205,
- "n_fact": 174,
- "all_standard_true": 161,
+ "n_packs_with_trace": 206,
+ "n_fact": 175,
+ "all_standard_true": 162,
  "waived_runs": 12,
  "waived_unsettled": {
   "1": 9,
@@ -1943,6 +1943,15 @@
    "layers_fail": [
     "all"
    ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261101_143046_生态环境部发布中国应对气候变化的政策与.packed.json",
+   "qtype": "fact",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
    "audit_bad": 0,
    "audit_repaired": 0
   }
