@@ -572,6 +572,11 @@ _c2 = DS._semantic_candidates()
 ck("S1 verified 候选清单缓存（两次同对象，TTL 300s）",
    _c1 is _c2 and isinstance(_c1, list)
    and float(DS._SEM_CAND_CACHE.get("ts") or 0) > 0)
+# ★ [V2.2.121] 测试夹具：S2/S6 只测「缓存逻辑」，不依赖 outputs/ 里恰好有
+#   web=off 的 verified 产物（真实环境会被新产物/清理改变，导致假红）。
+_pres_cand_fn = DS._semantic_candidates
+DS._semantic_candidates = lambda: [
+    ("outputs/__fixture_cache__.packed.json", "语义缓存夹具问题", False)]
 _pres_emb = DS._embed_batch
 _calls = {"n": 0}
 def _emb_count(texts):
@@ -629,6 +634,7 @@ finally:
 ck("S6 预判结果跨进程落盘（清空内存后走磁盘，0 次新 embed）",
    DS._SEM_PROBE_FILE.is_file() and _n1 >= 1 and _n2 == _n1,
    (_n1, _n2))
+DS._semantic_candidates = _pres_cand_fn  # 恢复真实实现
 
 
 print("── V 语义阈值标定 + 题型选档建议（V2.2.49）──")

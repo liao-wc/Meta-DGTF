@@ -1,0 +1,68 @@
+{
+ "schema": "metadgtf.cloud_layer1_attempt.v1",
+ "ts": "2026-11-01 14:40",
+ "engine": "V2.2.120",
+ "model": "deepseek-flash",
+ "purpose": "层1/both 达成：改用云 API（不再只用本地模型）",
+ "balance": {
+  "before": "2.60",
+  "after": "0.19",
+  "spent_cny": 2.41,
+  "tokens_total": 2001211
+ },
+ "runs": [
+  {
+   "id": "case1_gdp_r3",
+   "route": "0,1",
+   "rounds": 3,
+   "web": "on",
+   "calls": 61,
+   "tokens": 497129,
+   "layer1_settle_trace": [
+    0.5,
+    0.5555555555555556,
+    0.5555555555555556
+   ],
+   "layer1_settle_goal_now": 0.6,
+   "status": "not_achieved（未连续2圈不涨）",
+   "note": "云 API 后 settle 从本地 0.0 升到 0.6，研究层开始回答；但判据要求窗口内全部不涨，r1→r2 上升故未达成"
+  },
+  {
+   "id": "case1_gdp_r5",
+   "route": "0,1",
+   "rounds": 5,
+   "web": "on",
+   "calls": 81,
+   "tokens": 696402,
+   "layer1_settle_trace": [
+    0.5,
+    0.5,
+    0.5,
+    0.5555555555555556,
+    0.5
+   ],
+   "layer1_settle_goal_now": 1.0,
+   "status": "not_achieved（分母每圈变化，读数不稳定）",
+   "note": "5 圈后 goal_now 一度到 1.0，但逐圈 settle 因新子问题分母变化而回落到 0.5"
+  },
+  {
+   "id": "simple_fact_r5",
+   "route": "0,1",
+   "rounds": 5,
+   "web": "on",
+   "calls": 62,
+   "tokens": 518985,
+   "status": "killed（余额守护：剩 ¥1.63 时主动停止，避免 402 中途失败）"
+  },
+  {
+   "id": "trivial_r3",
+   "route": "0,1",
+   "rounds": 3,
+   "web": "off",
+   "calls": 51,
+   "tokens": 288695,
+   "status": "killed（余额仅剩 ¥0.19，主动停止）"
+  }
+ ],
+ "conclusion": "已按用户要求改用云 API（deepseek-flash）：层1 settle 从本地 0.0 提升到 0.5–0.6（goal_now 一度 1.0），但「连续 2 圈不涨」需要逐圈读数稳定；研究层每圈会新增子问题，分母变化导致读数不稳，5 圈内未达成。余额已耗尽（¥0.19），无法继续加长/多次复跑；需充值后继续。both 未在云上单独跑（预算不足）。case0 方差已在本地 caps=1024 修复（见 local_stage_caps_fix_20261101.json）。"
+}

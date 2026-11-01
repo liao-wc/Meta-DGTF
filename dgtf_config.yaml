@@ -1,5 +1,5 @@
 # ============================================================
-# Meta-DGTF-道生三阶模型 · V2.2.120 配置文件
+# Meta-DGTF-道生三阶模型 · V2.2.121 配置文件
 # ============================================================
 #
 #
@@ -1379,7 +1379,7 @@ api:
   # 【建议】≥ 180。
   #   reasoner 输出长，单次可能 60-120 秒。
   #   太小会导致频繁超时重试，反而更慢。
-  timeout: 240
+  timeout: 300
 
   # 【建议】
   #   网络稳定：3
@@ -1397,6 +1397,17 @@ api:
   #   只修格式、不改语义。默认 false（零行为差）；本机开 true，
   #   把「答了但答不成结构」救回来（成本计入 ops，不混进跑本身）。
   json_repair: true
+
+  # 【2026-11-01 最优设置同步】本地 judge/self_check 长度（对齐 gates caps ing/manifest=1024、dual_judge=512）
+  local_llm:
+    max_new_tokens: 1024
+    judge_max_new_tokens: 512
+
+  # 【2026-11-01 最优设置同步】失败熔断：连续 3 次尝试失败 ⇒ 60s 冷却
+  circuit_breaker:
+    enabled: true
+    fail_threshold: 3
+    cooldown_sec: 60
 
 
 # ------------------------------------------------------------
@@ -1609,7 +1620,7 @@ actions:
   #
   # 【CLI 覆盖】--parallel serial|A|B|C|D|E|F|G|H|auto
   # 【交互模式】会单独询问，回车用 auto
-  parallel_mode: "auto"
+  parallel_mode: "serial"
 
   # 【用途】一次展开里多个 job（阴/阳、&/线头）**并发**调 LLM。
   # 【建议】true —— 每层每圈省一次往返。
@@ -2238,7 +2249,7 @@ spiral:
   # 【用途】view 形状窗口化：> 0 ⇒ 每类只列最近 N 条（压 prompt token）。
   # 【建议】0（出厂=不限=逐字不变）；跑长螺旋想省钱可试 8。
   # 【依据】SOTA observation masking（保留最近 N、更老换结构化占位）。
-  shape_limit: 8
+  shape_limit: 0
 
   # ---------- 圈数控制 ----------
 
@@ -2246,6 +2257,11 @@ spiral:
   # 【建议】2（v1.23.17：3 → 2）。
   # 【注意】soft_max 必须 < hard_max 才能触发自然安住。
   soft_max: 2
+
+  # 【2026-11-01 最优设置同步】层1/both 可判定最小圈数（云实测 r3 不足、r5 接近）
+  min_rounds_judgeable: true
+  min_rounds_judgeable_target: 5
+  min_rounds_judgeable_layers: ["1", "both"]
 
   # 【用途】硬最大圈数：体力上限，走满即截断。
   # 【建议】
@@ -2944,3 +2960,4 @@ spiral:
 #   structure_saturation_every_n: 4  → 省 1 次/几圈
 #
 # ============================================================
+

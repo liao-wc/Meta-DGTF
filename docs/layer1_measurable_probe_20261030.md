@@ -545,6 +545,24 @@ preset Q 同配置（judgeable 最小圈数）+ caps 1024 实测：
 - 残余：full probe 的 both/all 仍有少量 view/dual_judge 截断记录，但不再影响 case0 读数；
 - 证据：docs/local_stage_caps_fix_20261101.json。
 
+
+## 7.37 云 API 实测（11-01，deepseek-flash，不再只用本地模型）
+
+用户要求改用云 API 后实测（余额 ¥2.60 → ¥0.19，花费 ¥2.41，约 2.0M tokens）：
+
+| 运行 | 配置 | calls | tokens | 层1 settle trace | 结果 |
+|---|---|---|---|---|---|
+| case1 GDP | route 0,1 · rounds 3 · web on | 61 | 497,129 | 0.500 / 0.556 / 0.556 | not_achieved |
+| case1 GDP | route 0,1 · rounds 5 · web on | 81 | 696,402 | 0.500 / 0.500 / 0.500 / 0.556 / 0.500 | not_achieved（goal_now 一度 1.0） |
+| 简单事实 | route 0,1 · rounds 5 · web on | 62 | 518,985 | — | 余额守护中断（剩 ¥1.63） |
+| 1+1 | route 0,1 · rounds 3 · web off | 51 | 288,695 | — | 余额耗尽中断（剩 ¥0.19） |
+
+结论：
+- 云 API 让研究层**开始回答问题**：settle 从本地 0.0 提升到 **0.5–0.6**（goal_now 一度 1.0）；
+- 但「连续 2 圈不涨」要求逐圈读数稳定；研究层每圈会新增子问题，分母变化 ⇒ settle 回落，5 圈内未达成；
+- **需充值后**继续：更长圈数（≥6–8）+ 多次复跑，或降低研究层新增子问题速度；
+- 证据：docs/cloud_layer1_attempt_20261101.json；预算台账已更新。
+
 ## 8. 后续建议（需预算或明确方向）
 
 - 方案 A（有预算）：1 个 web on 的层1 小样本（单跑约与既有 A/B 同量级），验证能否产生 candidates>0；
