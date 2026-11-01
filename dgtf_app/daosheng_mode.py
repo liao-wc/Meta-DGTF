@@ -752,7 +752,8 @@ def _rules_prediction(question: str, preset: dict | None = None) -> dict:
 
 def predict_route_rounds(question: str, preset: dict | None = None, *,
                          is_mock: bool = False,
-                         subprocess_predict=None) -> dict:
+                         subprocess_predict=None,
+                         budget_s: float | None = None) -> dict:
     """本地模型三级回退链：HTTP 8772 → 子进程 → 规则（fail-open，不阻塞）。"""
     ds = preset or load_preset()
     attempts: list[dict] = []
@@ -760,7 +761,7 @@ def predict_route_rounds(question: str, preset: dict | None = None, *,
         attempts.append({"source": "http", "ok": False,
                          "skipped": "mock 任务跳过本地模型探测（保证自检快）"})
     else:
-        http = local_llm_route(question, ds)
+        http = local_llm_route(question, ds, budget_s=budget_s)
         attempts.append({k: http.get(k) for k in
                          ("source", "ok", "available", "latency_ms", "error")})
         if http.get("ok"):
@@ -1520,6 +1521,26 @@ def _embed_batch(texts: list[str]):
         return None
 
 
+_EMBED_AVAIL_CACHE = {"t": 0.0, "ok": False}
+
+
+def _embed_service_available() -> bool:
+    """快速探测 8771（最多 150ms，30s 缓存）：不可用时不读候选、不发 embedding。"""
+    import socket as _s
+    import time as _t
+    now = _t.time()
+    if now - float(_EMBED_AVAIL_CACHE.get("t") or 0) < 30.0:
+        return bool(_EMBED_AVAIL_CACHE.get("ok"))
+    ok = False
+    try:
+        with _s.create_connection(("127.0.0.1", 8771), timeout=0.15):
+            ok = True
+    except Exception:
+        ok = False
+    _EMBED_AVAIL_CACHE.update(t=now, ok=ok)
+    return ok
+
+
 def _semantic_candidates():
     """verified 产物候选清单（按 mtime 倒序；缓存 300s，最多 40 条）。"""
     import time as _t
@@ -1623,6 +1644,9 @@ def _semantic_cache_probe(question: str, opts: dict | None = None):
                     return _pe[1]
         except Exception:  # noqa: BLE001
             pass
+        if not _embed_service_available():
+            _SEM_PROBE_CACHE[_key] = (now, None)
+            return None
         cand = []
         for _p, _dq, _web in _semantic_candidates():
             if want_web in ("on", "off") and _web != (want_web == "on"):
@@ -1681,7 +1705,8 @@ def warm_semantic_cache(max_wait_s: float = 12.0) -> dict:
         return {"ok": False, "why": str(_e)}
 
 
-def cache_prediction(question: str, opts: dict | None = None) -> dict:
+def cache_prediction(question: str, opts: dict | None = None, *,
+                     skip_semantic: bool = False) -> dict:
     """精确/语义缓存命中预判（只读本地状态，不触发 embedding）。"""
     opts = dict(opts or {})
     out = {"exact": False, "exact_from": "", "semantic_capable": False,
@@ -1707,7 +1732,7 @@ def cache_prediction(question: str, opts: dict | None = None) -> dict:
         out["semantic_capable"] = bool((MEMORY_DIR / "rag_index.json").is_file())
     except Exception:  # noqa: BLE001
         out["semantic_capable"] = False
-    if not out["exact"] and out["semantic_capable"]:
+    if not out["exact"] and out["semantic_capable"] and not skip_semantic:
         _probe = _semantic_cache_probe(question, opts)
         if _probe:
             out["semantic_hit"] = True
@@ -1782,8 +1807,10 @@ def build_plan(question: str, opts: dict | None = None, *,
                         % opts.get("profile"))
 
     history = read_history(ds)
+    # 发送路径优先：本地模型预测最多 0.45s，超时立即规则回退。
     local = predict_route_rounds(question, ds, is_mock=is_mock,
-                                 subprocess_predict=subprocess_predict)
+                                 subprocess_predict=subprocess_predict,
+                                 budget_s=0.45)
     m4 = m4_prediction(question, history, ds)
     engine_mode, mode_reason = _choose_engine_mode(tier, m4)
     # ★ [Round 26] 本地服务可观测性：busy 时若预设要求本地自省，本次回云端（fail-open）
@@ -1991,7 +2018,7 @@ def build_plan(question: str, opts: dict | None = None, *,
         warnings.append("选项题：A./B./C./D. ≥2 ⇒ 强制联网（引擎事实门需证据）")
 
     # ★ [V2.2.25] 缓存预判提前：动态配置需要知道"这次是否近似零成本"
-    cache = cache_prediction(question, opts)
+    cache = cache_prediction(question, opts, skip_semantic=bool(is_mock))
     # ★ [V2.2.24] 全链路动态配置：预算（余额/预留/层级）× 质量（场景下限）×
     #   成本（token 估算）多目标枚举，选可行解中质量最高、成本最低者。
     _require_web = bool(_sc1.get("require_web")
