@@ -16,9 +16,9 @@
 > 这份 README 只写能被验证的事；详细来源、能力、版本演化见 docs/history/。
 > **2026-11-01 收束同步（V2.2.123 / App 2.0.91）**
 > 
-> 一页看全「能力 ↔ 证据 ↔ 已知限制」：[docs/能力与证据矩阵_20261030.md](docs/能力与证据矩阵_20261030.md)。：V2 **73/73（1234 checks，SKIP 0）**；fast_gate **26/28**（动态选最高版引擎；含发布流程门自检；audit70 71/0）；
+> 一页看全「能力 ↔ 证据 ↔ 已知限制」：[docs/能力与证据矩阵_20261030.md](docs/能力与证据矩阵_20261030.md)。：V2 **73/73（1234 checks，SKIP 0）**；fast_gate **28/28**（动态选最高版引擎；含发布流程门自检；audit70 71/0）；
 > App selftest **459/0**（自动门）；一键验收 **PASS 30 / SKIP 0 / FAIL 0**；发布流程门 **PASS（N/A 项带原因）**；动态配置/优先成本 **132/132**、更优/route 安全门 **30/30**、全链路真跑 **25/25**、道生统一模式 **27/27**、自动模式真跑 **12/12**；服务适配器 self_check=v8b / self_check_min=v9b / dual_judge=judge_v3 / route=qwen05b_v1。
-| **四层目标探针**（route 0/1/0,1,both/0,1,all） | **82 / 82 PASS**（V2.2.123 复跑：4 case 共 404 calls，墙钟 336.8s；可复现模式 --fresh-playbook 两次逐项一致）；层0 达成（excavate=0.0，单次方差）/ **层1 valued 0.0（V2.2.90 拆解回退后首次可测；强制 3 圈口径可判定 not_achieved，3/3 复跑；V2.2.96/97/102 已补全回退路径；整跑状态稳定 valued（多轮连续复跑；main 取值随状态波动））** / both valued 0.0 / all 未达成（0.5） |
+| **四层目标探针**（route 0/1/0,1,both/0,1,all） | **82 / 82 PASS**（V2.2.123 复跑：4 case 共 365 calls，墙钟 2067.1s；可复现模式 --fresh-playbook 两次逐项一致）；层0 达成（excavate=0.0，单次方差）/ **层1 valued 0.0（V2.2.90 拆解回退后首次可测；强制 3 圈口径可判定 not_achieved，3/3 复跑；V2.2.96/97/102 已补全回退路径；整跑状态稳定 valued（多轮连续复跑；main 取值随状态波动））** / both valued 0.0 / all 未达成（0.5） |
 | **四层读数方差（刷新）** | 62 次历史复跑：case0 均值 **0.332**（0–1）/ both **0.024**（0–0.37）/ all **0.573**（0.5–0.75，从未到 1.0）| docs/probe_variance_20261030.json |
 > 四层目标逐层结论（**历史 V2.2.49 复跑**；最新读数见状态快照 §4）：层0 达成（excavate=0，读数在 0/0.25/0.5/1 间波动的单次方差已多轮记录）/ 层1 未测出（settlement.total=0）/ both 受阻（读数通道全通）/ all 未达成（0.5）。
 > 完整现状见 `docs/项目状态快照_20261101.md`。
@@ -151,7 +151,7 @@ python dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.123.py -c configs/方案Q-可�
 
 | 门 | 结果 |
 |---|---|
-| fast_gate | **26 / 28 PASS**（动态选最高版引擎 + engine_alignment + release_process_selftest；audit70 71/0） |
+| fast_gate | **28 / 28 PASS**（动态选最高版引擎 + engine_alignment + release_process_selftest；audit70 71/0） |
 | V2 tests_*.py | **73 / 73 PASS（1234 项检查，SKIP 0）** |
 | App selftest | **PASS 459 / FAIL 0**（含本地链路 11 项） |
 | 一键验收 `scripts/final_acceptance.py --with-service` | **PASS 30 / SKIP 0 / FAIL 0**（29+1 步；含 dynamic_opt、fused_optimal、fused_full_chain、daosheng_unified、auto_mode_local） |

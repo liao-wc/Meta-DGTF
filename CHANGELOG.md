@@ -1,4 +1,4 @@
-V2.2.123（2026-11-01，PATCH · api.local_llm 优先级修复）
+【V2.2.123（2026-11-01，PATCH · api.local_llm 优先级修复）】
 
 【主题】修正 output.local_llm 反向覆盖 api.local_llm。
 

@@ -23,8 +23,9 @@
 | `docs/ab_summary_20261027.md` | A/B 结果摘要（最新 rows=166 / questions=83 / verified=125） |
 | `docs/local_model_daosheng.md` | 本地模型文档（顶部 2026-10-27 同步段；历史轮次保留） |
 | `docs/产物问题审计_20261027.md` | 产物逐项审计（Round 128 历史快照，数字以最新快照为准） |
-| `docs/releases/` | 引擎发布说明（V2.2.122 … V2.2.3）+ App 版本发布说明（app-V2.0.2 … V2.0.44） |
-| `docs/releases/V2.2.122.md` | 本版发布说明（judgeable target 按端点动态） |
+| `docs/releases/` | 引擎发布说明（V2.2.123 … V2.2.3）+ App 版本发布说明（app-V2.0.2 … V2.0.44） |
+| `docs/releases/V2.2.123.md` | 本版发布说明（api.local_llm 优先级修复 + 本地参数调优） |
+| `docs/本地云端协同运行审计_20261101.md` | 本地模型 × 云 API 协同运行审计（机制 + A/B 实测 + 动态最优判断） |
 | `docs/releases/app-V2.0.85.md` | App 2.0.85（修正 2.0.84 未生效的冻结文案） |
 | `docs/release_workflow_20261031.md` | 发布流程 runbook（预同步 → 验收 → 后同步 → 门禁） |
 | `docs/patches/` | dual_judge local 补丁（已合并，历史证据） |
