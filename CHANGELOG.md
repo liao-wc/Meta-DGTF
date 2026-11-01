@@ -1,3 +1,13 @@
+【V2.2.120（2026-11-01，PATCH · 层1/both 受阻语义 + 本地 stage 长度上限；App 2.0.85）】
+- 生产引擎：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.120.py（__version__=2.2.120）。
+- ★ 层1/both 零读数（settle=0 且 non_degenerate=false / fuse=0 且 n_new=0）判「受阻」，
+  不再把「连续不涨」的平坦 0 误判为「达成」；classify_target 统一把「受阻」归 blocked。
+- ★ 本地 stage caps：ing/manifest 224→1024、dual_judge 224→512（重启 8773 shim 生效）；
+  修复长度截断引发的失败记录与 case0 excavate 0.5/1.0 翻转；实测 case0 两跑一致（achieved 0.0）。
+- 实测层1/both=blocked（0.5B 无外部事实/无融合）；层0 achieved；all not_achieved 0.5。
+- 验收：V2 73/73（1234 checks）；fast_gate 28/28；App selftest；一键验收；e2e 18/18；probe；发布流程门全 PASS。
+- 标签：V2.2.120 / engine-V2.2.120（app-V2.0.85 不变，不移动）。
+
 V2.2.120（2026-11-01，PATCH · 层1/both 零读数判「受阻」）
 
 【主题】层1/both 零读数判「受阻」，不再把“没答出产物”当“已达成”。
@@ -660,40 +670,3 @@ App 2.0.85）】
   ffc 缓存状态耦合（事实题 quality_retry + no_cache 继承）⇒ 主任务 no_cache、D 组非事实题；
   层1 未测出 = decidability=undecidable / settlement.total=0（非回归）。
 - ★ 状态快照增加「判据稳定性」条目，维护约定写入文档。
-- 验收：fast_gate 17/17；V2 71/71（1208 checks）；App selftest 457/0；一键验收 PASS 30 / SKIP 0 /
-  FAIL 0；e2e 18/18；四层 probe 82/82；发布流程门 pre/post-tag 全 PASS。零 API 花费。
-- 兼容性：纯文档/状态摘要；引擎零行为差；App 不变。
-- 标签：V2.2.61 / engine-V2.2.61（app-V2.0.80 不变，不移动）。
-
-【V2.2.60（2026-10-30，PATCH · 串行锁可重入 + 扩展到验收/V2/App selftest；App 2.0.80 不变）】
-- 生产引擎：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.60.py（__version__=2.2.60；引擎侧零行为差）；
-  App 2.0.80 不变。
-- ★ acquire_serial_lock 可重入：父进程持锁（DGTF_SERIAL_LOCK_HELD）⇒ 子进程跳过，避免死锁。
-- ★ final_acceptance / run_v2_tests / app_selftest_gate 启动取同一把 local_chain 锁，
-  与手动 fused_full_chain、probe 等互斥。
-- 验证：验收加锁 30/30 无死锁；并发验收+ffc ⇒ 验收 30/30、ffc 25/25（ffc wall 543.6s）。
-- 验收：fast_gate 17/17；V2 71/71（1208 checks）；App selftest 457/0；一键验收 PASS 30 / SKIP 0 /
-  FAIL 0；e2e 18/18；四层 probe 82/82；发布流程门 pre/post-tag 全 PASS。零 API 花费。
-- 兼容性：只改测试/验证工具；引擎零行为差；App 不变。
-- 标签：V2.2.60 / engine-V2.2.60（app-V2.0.80 不变，不移动）。
-
-【V2.2.59（2026-10-30，PATCH · 判据串行锁 + ffc 缓存稳健性；App 2.0.80 不变）】
-- 生产引擎：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.59.py（__version__=2.2.59；引擎侧零行为差）；
-  App 2.0.80 不变。
-- ★ 新增 scripts/local_model/_serial_lock.py（Windows msvcrt / POSIX flock）：7 个重资源判据
-  启动取同一把锁，消除临时 App server + 本地链路 + outputs 并发争用。并发 ffc+fo ⇒ 25/25 + 30/30。
-- ★ fused_full_chain 缓存稳健性：主任务 no_cache=True；D 组改用非事实题（热岛题）并去掉继承的
-  no_cache、显式 use_cache=True —— 修复预算收紧后 D 组失败（事实题强制 quality_retry 跳过缓存）。
-  ffc 串行 25/25。
-- 验收：fast_gate 17/17；V2 71/71（1208 checks）；App selftest 457/0；一键验收 PASS 30 / SKIP 0 /
-  FAIL 0；e2e 18/18；四层 probe 82/82；发布流程门 pre/post-tag 全 PASS。零 API 花费。
-- 兼容性：只改测试/验证工具；引擎零行为差；App 不变。
-- 标签：V2.2.59 / engine-V2.2.59（app-V2.0.80 不变，不移动）。
-
-【V2.2.58（2026-10-30，PATCH · 四层 probe 读数方差统计；App 2.0.80 不变）】
-- 生产引擎：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.58.py（__version__=2.2.58；引擎侧零行为差）；
-  App 2.0.80 不变。
-- ★ 新增 scripts/probe_variance_stats.py：从审计历史复跑表格抽取 case0/1/both/all 读数，
-  统计 n/均值/极差并落盘 docs/probe_variance_20261030.json。
-- ★ 结果（40 次历史）：case0 均值 0.415（0.0–1.0）/ both 0.017（0–0.37）/
-  all 0.594（0.5–0.75，从未到 1.0）。README 增「四层读数方差」行。

@@ -47,8 +47,8 @@ from dgtf_local_llm.gates import (  # noqa: E402
 
 check("A1 self_check 请求 2048 被压到 64（该 stage 训练长度）",
       cap_max_new("self_check", 2048) == 64, str(cap_max_new("self_check", 2048)))
-check("A2 dual_judge 请求 600 被压到 224",
-      cap_max_new("dual_judge", 600) == 224)
+check("A2 dual_judge 请求 600 被压到 512（V2.2.120 提高多候选判断上限）",
+      cap_max_new("dual_judge", 600) == 512)
 check("A3 route 请求 4096 被压到 96",
       cap_max_new("route", 4096) == 96)
 # ★ [V2.2.13b] 语义更新：引擎的全部 stage 字面量已登记进 gates 表
@@ -165,7 +165,7 @@ check("C2 stage 也正确传到上游（本地服务按 stage 选适配器）",
 _seen.clear()
 _ask("local:dual_judge", 1500)
 check("C3 换 stage 后上限随之变化（不是写死一个数）",
-      _seen and _seen[0].get("max_new_tokens") == 224,
+      _seen and _seen[0].get("max_new_tokens") == 512,
       "上游收到 %s" % (_seen[0].get("max_new_tokens") if _seen else "nothing"))
 
 _seen.clear()

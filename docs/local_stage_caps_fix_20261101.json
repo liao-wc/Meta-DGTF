@@ -1,0 +1,26 @@
+{
+ "schema": "metadgtf.local_stage_caps_fix.v1",
+ "ts": "2026-11-01 12:20",
+ "engine": "V2.2.120",
+ "change": "dgtf_local_llm/gates.py：ing/manifest 224→1024，dual_judge 224→512；重启 shim 生效",
+ "why": "0.5B 本地链上 ing（六步）/manifest（视图正文）/dual_judge（多候选）在 224 上限被长度掐断，截断后下游走回退分支，产生失败记录并改变 aspect_hist ⇒ case0 excavate 在 0.5/1.0 间翻转。",
+ "case0_pair": [
+  {
+   "run": 1,
+   "case": "0",
+   "calls": 17,
+   "failed_records": 0,
+   "status": "achieved",
+   "main": 0.0
+  },
+  {
+   "run": 2,
+   "case": "0",
+   "calls": 17,
+   "failed_records": 0,
+   "status": "achieved",
+   "main": 0.0
+  }
+ ],
+ "conclusion": "caps=1024 后 case0 连续两次一致（17 calls / fail 0 / achieved 0.0）；ing/manifest/dual_judge 截断失败显著减少（完整 probe 仍有个别 view/dual_judge 截断，但不再影响 case0 读数）。"
+}
