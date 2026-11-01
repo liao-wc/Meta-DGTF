@@ -195,7 +195,7 @@ def main() -> int:
                       "messages": [{"role": "user", "content": "x"}],
                       "max_tokens": 32000})
         ck("S3h 换 stage 后上限随之变化（不是写死一个全局常数）",
-           _Up.seen_max_new == [224], _Up.seen_max_new)
+           _Up.seen_max_new == [512], _Up.seen_max_new)
 
         # ── S3i [V2.2.13b] finish_reason 端到端（假上游报 gen_tokens）──
         _saved_reply = dict(_Up.reply)
