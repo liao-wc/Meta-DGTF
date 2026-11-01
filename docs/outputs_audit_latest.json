@@ -1,11 +1,11 @@
 {
  "ok": true,
- "generated_at": 1793539091.6938171,
+ "generated_at": 1793545391.7444546,
  "counts": {
-  "packed": 215,
-  "md": 807,
-  "run_json": 300,
-  "verified": 147,
+  "packed": 216,
+  "md": 818,
+  "run_json": 304,
+  "verified": 148,
   "needs_evidence": 26,
   "unverified": 39,
   "answer_ready_false": 92,
@@ -15,7 +15,7 @@
  "qualities": {
   "(missing)": 3,
   "needs_evidence": 26,
-  "verified": 147,
+  "verified": 148,
   "unverified": 39
  },
  "top_flags": [
@@ -92,35 +92,35 @@
    3
   ],
   [
-   "probe_link_dangling(3)",
-   2
+   "ing_rephrased_direct(54%)",
+   3
   ],
   [
-   "too_many_amp_candidates(67%)",
+   "probe_link_dangling(3)",
    2
   ]
  ],
  "top_stops": [],
  "routes": {
-  "0,1,both,all": 202,
+  "0,1,both,all": 203,
   "0": 3,
   "0,1": 9,
   "1": 1
  },
  "run_status": {
   "error": 6,
-  "done": 238,
+  "done": 242,
   "cancelled": 43,
   "interrupted": 12,
   "?": 1
  },
  "duplicate_questions": 52,
  "missing_md_n": 203,
- "missing_pack_n": 795,
+ "missing_pack_n": 805,
  "issues": [],
  "warnings": [
   "packed 无 md：203 条",
-  "md 无 packed：795 条",
+  "md 无 packed：805 条",
   "异常 run 状态：error=6, interrupted=12",
   "重复题目：52 组",
   "needs_evidence：26",

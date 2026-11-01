@@ -9,6 +9,11 @@
 
 【验证】py_compile PASS；V2 tests PASS；fast_gate PASS。
 
+【App 2.0.92（2026-11-01，PATCH · profile 预设继承主配置优化）】
+- 修复：profile/preset 直接作为 --config 导致 dgtf_config.yaml 最优项（timeout 300、熔断、local_llm、web_search）丢失。
+- 新增 params.build_profile_config()：preset 覆盖层叠到生效主配置；preset 显式键保留。
+- App selftest 460/0（新增继承判别）；fast_gate 28/28；一键验收 PASS。
+
 【V2.2.122（2026-11-01，PATCH · judgeable target 按端点动态；App 2.0.91
 
 【主题】修复 activity 轮询被 DSH 自动拉起阻塞。
@@ -673,34 +678,3 @@ App 2.0.85）】
 - ★ probe case1：route "1"→"0,1"，per-case question 覆盖 GDP 题；支持 per-case rounds；
   证据记录 requested_rounds/question。
 - 结果：probe 82/82 PASS；case1 0.000（valued，判据样本不足：2 圈不足 3 圈门槛，未硬凑）。
-- 验收：fast_gate 18/18；V2 71/71（1208 checks）；App selftest 459/0；一键验收 PASS 30 /
-  SKIP 0 / FAIL 0；e2e 18/18；四层 probe 82/82；发布流程门 pre/post-tag 全 PASS。零云 API。
-- 兼容性：只改测试/证据设计；引擎零行为差；App 不变。
-- 标签：V2.2.67 / engine-V2.2.67（app-V2.0.81 不变，不移动）。
-
-【V2.2.66（2026-10-30，PATCH · 发布门证据时序检查；App 2.0.81 不变）】
-- 生产引擎：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.66.py（__version__=2.2.66；引擎侧零行为差）；
-  App 2.0.81 不变。
-- ★ release_process_check 新增「证据时序（不早于当前引擎构件）」：V2/fast_gate/acceptance/
-  app_selftest 的 ts 与 probe 证据 mtime 均不得早于引擎 mtime-120s，违反即 FAIL 并列出落后秒数。
-- 实现后立刻抓到旧证据落后（V2 早 464s / acceptance 早 1285s / app_selftest 早 1540s），
-  随后按发布顺序重跑使证据变新。
-- 验收：fast_gate 18/18；V2 71/71（1208 checks）；App selftest 459/0；一键验收 PASS 30 /
-  SKIP 0 / FAIL 0；e2e 18/18；四层 probe 83/83；发布流程门 pre/post-tag 全 PASS。零 API。
-- 兼容性：只改发布工具；引擎零行为差；App 不变。
-- 标签：V2.2.66 / engine-V2.2.66（app-V2.0.81 不变，不移动）。
-
-【V2.2.65（2026-10-30，PATCH · probe 研究层未测出结构化归因；App 2.0.81 不变）】
-- 生产引擎：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.65.py（__version__=2.2.65；引擎侧零行为差）；
-  App 2.0.81 不变。
-- ★ probe 新增 P2g（82→83）：研究层未测出时落盘 settlement.total/answered/decidability/reason，
-  并断言 total=0 且原因指向「分母为 0」。
-- 修复记录：首版要求 decidability=undecidable，本轮 packed 无该字段（空），改为验证可指认原因。
-- 验收：fast_gate 18/18；V2 71/71（1208 checks）；App selftest 459/0；一键验收 PASS 30 /
-  SKIP 0 / FAIL 0；e2e 18/18；四层 probe 83/83；发布流程门 pre/post-tag 全 PASS。零 API。
-- 兼容性：只改进证据可诊断性；引擎零行为差；App 不变。
-- 标签：V2.2.65 / engine-V2.2.65（app-V2.0.81 不变，不移动）。
-
-【V2.2.64（2026-10-30，PATCH · stability_guard 扩展文档/README 断言；App 2.0.81 不变）】
-- 生产引擎：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.64.py（__version__=2.2.64；引擎侧零行为差）；
-  App 2.0.81 不变。

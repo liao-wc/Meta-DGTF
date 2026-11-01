@@ -765,7 +765,16 @@ def start_task(question: str, opts: dict | None = None,
         _pp = profile_path(str(_profile))
         if _pp is None:
             raise ValueError("未知调度 profile：%s" % _profile)
-        opts["_config"] = str(_pp)
+        # ★ [App 2.0.92] preset 作为覆盖层叠到**生效主配置**上，避免
+        #   dgtf_config.yaml 的最优项（timeout/熔断/local_llm）被绕过。
+        _merged = None
+        try:
+            import params as _PP
+            _merged = _PP.build_profile_config(
+                _pp, RUNS_DIR / ("%s_profile.yaml" % tid))
+        except Exception:  # noqa: BLE001
+            _merged = None
+        opts["_config"] = _merged or str(_pp)
     overrides = opts.pop("overrides", None)
     if isinstance(overrides, dict) and overrides:
         import params as _P
