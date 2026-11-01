@@ -518,6 +518,33 @@ probe 证据新增 failed_records / tristate_no_vote 后首跑（251 calls / 126
 - 与 §7.30（temp0 两跑不同）的差异在于：那两次运行期间有并发负载/其他进程。
 证据：docs/probe_stability_sample_20261031.json。
 
+
+## 7.35 层1/both 语义收束：受阻（V2.2.120，零 API）
+
+preset Q 同配置（judgeable 最小圈数）+ caps 1024 实测：
+
+| case | calls | failed_records | status | main |
+|---|---|---|---|---|
+| 0 | 17 | 0 | **achieved** | 0.000 |
+| 1 | 36 | 0 | **blocked** | 0.000 |
+| both | 108 | 7 | **blocked** | 0.000 |
+| all | 144 | 11 | not_achieved | 0.500 |
+
+- 层1/both 的 0.000 平坦此前会被「连续不涨 ⇒ 达成」误判；V2.2.120 起明确判 **blocked**：
+  研究层无已答产物（settle=0 且 non_degenerate=false）、对撞层无融合产物（fuse=0 且 n_new=0）；
+- **诚实结论**：0.5B 本地链没有外部事实、也融合不出新层面 ⇒ 不可能「达成」；
+  真正达成路径 = 开启联网/云 API（有预算）或换更强本地模型；
+- 证据：docs/layer1_blocked_20261101.json。
+
+## 7.36 case0 单次方差：根因与治理（V2.2.120，零 API）
+
+- 根因：ing/manifest/dual_judge 的默认生成长度上限 224 让输出被长度掐断；
+  截断后走回退分支，改变 aspect_hist ⇒ 层0 excavate 在 0.5/1.0 间翻转；
+- 修复：dgtf_local_llm/gates.py 中 ing/manifest 224→1024、dual_judge 224→512（重启 8773 shim 生效）；
+- 实测（--only 0 --fresh-playbook 连续两次）：**17 calls / failed_records=0 / achieved 0.000，逐项一致**；
+- 残余：full probe 的 both/all 仍有少量 view/dual_judge 截断记录，但不再影响 case0 读数；
+- 证据：docs/local_stage_caps_fix_20261101.json。
+
 ## 8. 后续建议（需预算或明确方向）
 
 - 方案 A（有预算）：1 个 web on 的层1 小样本（单跑约与既有 A/B 同量级），验证能否产生 candidates>0；
