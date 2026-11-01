@@ -1,18 +1,18 @@
 {
- "n_packs_with_trace": 206,
- "n_fact": 175,
- "all_standard_true": 162,
+ "n_packs_with_trace": 215,
+ "n_fact": 184,
+ "all_standard_true": 164,
  "waived_runs": 12,
  "waived_unsettled": {
   "1": 9,
   "2": 3
  },
  "fact_fail_layers": {
-  "1": 4,
-  "both": 4,
-  "all": 11
+  "1": 5,
+  "both": 11,
+  "all": 18
  },
- "audit_repaired_rows": 48,
+ "audit_repaired_rows": 49,
  "audit_unrepaired_rows": 0,
  "rows": [
   {
@@ -1948,6 +1948,109 @@
   },
   {
    "file": "20261101_143046_生态环境部发布中国应对气候变化的政策与.packed.json",
+   "qtype": "fact",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261101_203313_水的沸点在标准大气压下是多少摄氏度.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261101_204054_水的沸点在标准大气压下是多少摄氏度.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261101_204804_水的沸点在标准大气压下是多少摄氏度.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261101_204952_水的沸点在标准大气压下是多少摄氏度.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 1,
+   "audit_repaired": 1
+  },
+  {
+   "file": "20261101_205902_水的沸点在标准大气压下是多少摄氏度.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261101_210933_水的沸点在标准大气压下是多少摄氏度.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261101_210941_20261101版本探针33等于几.packed.json",
+   "qtype": "fact",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261101_211802_水的沸点在标准大气压下是多少摄氏度.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261101_212357_11月起这些医药健康新规将实施重点是什.packed.json",
    "qtype": "fact",
    "standard_all": true,
    "notes": {},

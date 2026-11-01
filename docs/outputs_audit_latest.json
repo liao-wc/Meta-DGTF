@@ -1,14 +1,14 @@
 {
  "ok": true,
- "generated_at": 1793514439.4803646,
+ "generated_at": 1793539091.6938171,
  "counts": {
-  "packed": 206,
-  "md": 784,
-  "run_json": 295,
+  "packed": 215,
+  "md": 807,
+  "run_json": 300,
   "verified": 147,
   "needs_evidence": 26,
-  "unverified": 30,
-  "answer_ready_false": 83,
+  "unverified": 39,
+  "answer_ready_false": 92,
   "missing_quality": 0,
   "stale_30d": 0
  },
@@ -16,16 +16,24 @@
   "(missing)": 3,
   "needs_evidence": 26,
   "verified": 147,
-  "unverified": 30
+  "unverified": 39
  },
  "top_flags": [
   [
    "duty_short",
-   155
+   161
   ],
   [
    "probe_no_target_covered",
-   60
+   65
+  ],
+  [
+   "all_closure_unavailable",
+   13
+  ],
+  [
+   "core_audit_gaps",
+   11
   ],
   [
    "polarity_all_same_structural(0)",
@@ -48,10 +56,6 @@
    7
   ],
   [
-   "all_closure_unavailable",
-   6
-  ],
-  [
    "unsaid_overused(3)",
    6
   ],
@@ -68,8 +72,8 @@
    5
   ],
   [
-   "core_audit_gaps",
-   4
+   "position_all_same_structural",
+   5
   ],
   [
    "unsaid_overused(6)",
@@ -94,37 +98,33 @@
   [
    "too_many_amp_candidates(67%)",
    2
-  ],
-  [
-   "candidates_backfilled(sc:5)",
-   2
   ]
  ],
  "top_stops": [],
  "routes": {
-  "0,1,both,all": 200,
+  "0,1,both,all": 202,
   "0": 3,
-  "0,1": 2,
+  "0,1": 9,
   "1": 1
  },
  "run_status": {
   "error": 6,
-  "done": 233,
+  "done": 238,
   "cancelled": 43,
   "interrupted": 12,
   "?": 1
  },
- "duplicate_questions": 51,
+ "duplicate_questions": 52,
  "missing_md_n": 203,
- "missing_pack_n": 781,
+ "missing_pack_n": 795,
  "issues": [],
  "warnings": [
   "packed 无 md：203 条",
-  "md 无 packed：781 条",
+  "md 无 packed：795 条",
   "异常 run 状态：error=6, interrupted=12",
-  "重复题目：51 组",
+  "重复题目：52 组",
   "needs_evidence：26",
-  "answer_ready=false：83"
+  "answer_ready=false：92"
  ],
  "recommendations": [
   "优先复核 needs_evidence：按官方源/联网策略补证，不要只改分类",

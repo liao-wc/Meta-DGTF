@@ -4,13 +4,13 @@
  "today_gaps_cleared": 8,
  "today_numeric_before": 22,
  "today_numeric_after": 22,
- "n_fact_replayed": 165,
- "n_numeric": 90,
- "answered_now": 156,
+ "n_fact_replayed": 167,
+ "n_numeric": 91,
+ "answered_now": 158,
  "gaps_cleared": 27,
  "numeric_answer_before": 58,
  "numeric_answer_after": 59,
- "official_now": 157,
+ "official_now": 158,
  "rows": [
   {
    "file": "20261022_091935_用一句话说明元DGTF的修行层作用.packed.json",
@@ -5038,6 +5038,56 @@
    ],
    "new_answer": "",
    "new_display": "",
+   "numeric_q": false,
+   "stored_answer_numeric": false,
+   "new_answer_numeric": false,
+   "gaps_cleared": false
+  },
+  {
+   "file": "20261101_210941_20261101版本探针33等于几.packed.json",
+   "question": "20261101 版本探针：3+3等于几？",
+   "sparse": false,
+   "stored_status": "unknown",
+   "stored_gaps": [
+    "question_token_not_in_evidence"
+   ],
+   "stored_official": [],
+   "stored_answer": "",
+   "new_status": "answered",
+   "new_gaps": [
+    "no_official_source",
+    "uncovered:版本探针",
+    "uncovered:3等于几"
+   ],
+   "new_official": [],
+   "new_answer": "[20261026-20261101]下周突变预告：无尽花火 ... 占用补给大于等于3的单位会额外附加等同于占用补给数量的的范围自爆。",
+   "new_display": "[20261026-20261101]下周突变预告：无尽花火 ... 占用补给大于等于3的单位会额外附加等同于占用补给数量的的范围自爆。",
+   "numeric_q": true,
+   "stored_answer_numeric": false,
+   "new_answer_numeric": false,
+   "gaps_cleared": false
+  },
+  {
+   "file": "20261101_212357_11月起这些医药健康新规将实施重点是什.packed.json",
+   "question": "11月起这些医药健康新规将实施，重点是什么？",
+   "sparse": false,
+   "stored_status": "answered",
+   "stored_gaps": [],
+   "stored_official": [
+    "E6",
+    "E24",
+    "E30"
+   ],
+   "stored_answer": "这些新规11月起正式实施 央广网北京11月1日消息（记者果君）11月起，一批新规陆续开始实施",
+   "new_status": "answered",
+   "new_gaps": [],
+   "new_official": [
+    "E6",
+    "E24",
+    "E30"
+   ],
+   "new_answer": "这些新规11月起正式实施 央广网北京11月1日消息（记者果君）11月起，一批新规陆续开始实施",
+   "new_display": "这些新规11月起正式实施 央广网北京11月1日消息（记者果君）11月起，一批新规陆续开始实施",
    "numeric_q": false,
    "stored_answer_numeric": false,
    "new_answer_numeric": false,
