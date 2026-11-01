@@ -1,7 +1,7 @@
 {
  "schema": "dgtf.release_process.v1",
- "ts": 1793499910.9846919,
- "iso": "2026-11-01T10:25:10",
+ "ts": 1793499972.2212846,
+ "iso": "2026-11-01T10:26:12",
  "engine": "dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.2.119.py",
  "engine_version": "2.2.119",
  "app_version": "2.0.85",
@@ -9,7 +9,7 @@
  "post_tag": false,
  "passed": 31,
  "failed": 0,
- "na": 4,
+ "na": 2,
  "checks": [
   {
    "name": "引擎动态发现",
@@ -89,7 +89,7 @@
   {
    "name": "fast_gate 证据新鲜且全绿",
    "status": "PASS",
-   "detail": "2026-10-31T17:22:56"
+   "detail": "2026-11-01T10:25:50"
   },
   {
    "name": "v2_tests 证据新鲜且全绿",
@@ -144,7 +144,7 @@
   {
    "name": "git 标签可读",
    "status": "PASS",
-   "detail": "278 个标签"
+   "detail": "280 个标签"
   },
   {
    "name": "V2.2.119",
@@ -174,17 +174,7 @@
   {
    "name": "dsh_loop_check PASS 项",
    "status": "PASS",
-   "detail": "5 项"
-  },
-  {
-   "name": "dsh_loop_check C.  App 运行态 + DSH 本对话 full=1 视图  ",
-   "status": "N/A",
-   "detail": "用户 App 实例不可达/超时（8765 为人工实例，非发版门）（预算降级标记=是）"
-  },
-  {
-   "name": "dsh_loop_check 退出码",
-   "status": "N/A",
-   "detail": "FAIL 项全部归为证据/环境边界（见上），退出码 1"
+   "detail": "6 项"
   }
  ],
  "ok": true
