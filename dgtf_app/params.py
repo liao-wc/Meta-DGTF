@@ -1050,3 +1050,84 @@ def build_temp_config(overrides: dict, out_path: Path) -> str | None:
         return str(out_path)
     except OSError:
         return None
+
+# ------------------------------------------------------------
+# App 预设（profile）→ 引擎配置：继承主配置的**基础设施优化键**
+# ------------------------------------------------------------
+# ★ [App 2.0.92] 原实现把 configs/<preset>.yaml 直接作为 --config 传给引擎，
+#   引擎只把它深合并到 DEFAULT_CONFIG ⇒ dgtf_config.yaml 里的最优项
+#   （timeout 300 / circuit_breaker / local_llm / 本地参数）全部丢失。
+#   这里在 preset 缺这些键时用**生效主配置**补齐；preset 显式写的键一律保留
+#   （实验 preset 的 parallel/rounds/cost_profile 语义不变）。
+_PROFILE_INHERIT_KEYS = (
+    "api.timeout", "api.max_retries", "api.retry_backoff", "api.json_repair",
+    "api.circuit_breaker", "api.local_llm",
+    "web_search.enabled", "web_search.backend", "web_search.api_key_env",
+)
+
+
+def _nested_from_flat(flat: dict) -> dict:
+    raw: dict = {}
+    for k, v in (flat or {}).items():
+        node = raw
+        parts = str(k).split(".")
+        for part in parts[:-1]:
+            nxt = node.get(part)
+            if not isinstance(nxt, dict):
+                nxt = {}
+                node[part] = nxt
+            node = nxt
+        node[parts[-1]] = v
+    return raw
+
+
+def _has_dotted(d: dict, dotted: str) -> bool:
+    cur = d
+    for part in str(dotted).split("."):
+        if not isinstance(cur, dict) or part not in cur:
+            return False
+        cur = cur[part]
+    return True
+
+
+def build_profile_config(profile_path, out_path) -> str | None:
+    """preset 文件 + 继承主配置基础设施键 → 临时配置路径（失败返回 None）。"""
+    try:
+        preset = yaml.safe_load(
+            Path(profile_path).read_text(encoding="utf-8", errors="replace")) or {}
+        if not isinstance(preset, dict):
+            return None
+        flat = effective_flat()
+
+        def _set_dotted(d, dotted, val):
+            node = d
+            parts = str(dotted).split(".")
+            for part in parts[:-1]:
+                nxt = node.get(part)
+                if not isinstance(nxt, dict):
+                    nxt = {}
+                    node[part] = nxt
+                node = nxt
+            node[parts[-1]] = val
+
+        for key in _PROFILE_INHERIT_KEYS:
+            if _has_dotted(preset, key):
+                continue
+            val = flat.get(key)
+            if val is not None:
+                _set_dotted(preset, key, val)
+                continue
+            # 整段键（如 api.circuit_breaker / api.local_llm）在 flat 里是
+            # 若干叶子：把它们逐个补进 preset。
+            prefix = str(key) + "."
+            for _fk, _fv in flat.items():
+                if str(_fk).startswith(prefix) and not _has_dotted(preset, _fk):
+                    _set_dotted(preset, _fk, _fv)
+        out = Path(out_path)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(yaml.safe_dump(preset, allow_unicode=True,
+                                      sort_keys=False),
+                       encoding="utf-8", newline="")
+        return str(out)
+    except Exception:  # noqa: BLE001
+        return None

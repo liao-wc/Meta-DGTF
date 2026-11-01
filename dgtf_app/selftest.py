@@ -2695,6 +2695,24 @@ def main() -> int:
     check("参数往返有判别力（单值 → ['self']，不是字符串 'self'）",
           _ch2 == ["self"] and not isinstance(_ch2, str), repr(_ch2))
 
+    # ── ★ App 2.0.92：profile preset 继承主配置基础设施优化键 ────────────
+    #   判别力：方案B preset 自己写 parallel_mode=auto，但没写 timeout；
+    #   合并后必须 timeout=300（主配置）且 parallel 仍是 preset 的 auto。
+    _preset = oi.PROJECT_ROOT / "configs" / "道生专属模式.yaml"
+    _pp = prm.build_profile_config(_preset, _tmpy.with_name("_selftest_profile.yaml"))
+    _pd = {}
+    if _pp:
+        try:
+            _pd = yaml.safe_load(Path(_pp).read_text(encoding="utf-8")) or {}
+        except Exception:  # noqa: BLE001
+            _pd = {}
+    _pt = ((_pd.get("api") or {}).get("timeout"))
+    _ppar = ((_pd.get("actions") or {}).get("parallel_mode"))
+    check("★profile 继承：preset 未写的 api.timeout 从主配置继承 300，"
+          "preset 自己的 parallel_mode 保留",
+          _pt == 300 and _ppar == "B",
+          "timeout=%r parallel=%r" % (_pt, _ppar))
+
     # ── ★ 参数**持久化写回**（用户报「参数填了保存不了」的根因）──────────
     #   判据分三层，且**不碰真配置**（把 prm.CFG 指到副本上再跑）：
     #     ① 值确实变了（语义）
