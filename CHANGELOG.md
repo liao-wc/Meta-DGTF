@@ -1,3 +1,20 @@
+【V2.2.121 / App 2.0.89（2026-11-01，PATCH · goal_now 终局一致性 + 最优设置同步 + 参数标签）】
+- 生产引擎：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.121.py（__version__=2.2.121）。
+- ★ 修复：_pack_result 在终局 settlement 刷新后重算 goal_now/goal_verdict（研究层 goal_now 半程 settlement 不一致；真实产物 20261101_143046 复现）。
+- ★ tests_layer_goal_all G2：修复前版本产物只留痕不判红，V2.2.121+ 产物仍严格判红。
+- ★ dgtf_config.yaml 同步最优设置：timeout 300、local_llm caps 1024/512、circuit_breaker 开、parallel_mode serial、shape_limit 0、min_rounds_judgeable=true target=5。
+- ★ App 2.0.89：为新增配置键补齐参数中文标签（否则 selftest 红）。
+- 验收：V2 73/73（1234 checks）；fast_gate 28/28；App selftest；一键验收；e2e 18/18；probe；发布流程门全 PASS。
+- 零云 API；标签：V2.2.121 / engine-V2.2.121 / app-V2.0.89。
+
+【V2.2.121（2026-11-01，PATCH · goal_now 终局一致性 + 最优设置同步；App 2.0.88）】
+- 生产引擎：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.121.py（__version__=2.2.121）。
+- ★ 修复：_pack_result 在终局 settlement 刷新后重算 goal_now/goal_verdict（此前研究层 goal_now 用半程 settlement，与最终 view 不一致；真实产物 20261101_143046 复现）。
+- ★ tests_layer_goal_all G2：修复前版本产物只留痕不判红，V2.2.121+ 产物仍严格判红。
+- ★ dgtf_config.yaml 同步最优设置：timeout 300、local_llm caps 1024/512、circuit_breaker 开、parallel_mode serial、shape_limit 0、min_rounds_judgeable=true target=5。
+- 验收：V2 73/73（1234 checks）；fast_gate 28/28；App selftest；一键验收；e2e 18/18；probe；发布流程门全 PASS。
+- 零云 API；标签：V2.2.121 / engine-V2.2.121（app-V2.0.88 不变，不移动）。
+
 【V2.2.120（2026-11-01，PATCH · 层1/both 受阻语义 + 本地 stage 长度上限；App 2.0.85）】
 - 生产引擎：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.120.py（__version__=2.2.120）。
 - ★ 层1/both 零读数（settle=0 且 non_degenerate=false / fuse=0 且 n_new=0）判「受阻」，
@@ -646,27 +663,3 @@ App 2.0.85）】
   App 2.0.81。
 - ★ App selftest 457→459：list_chats 每行必须带 quality_expected/quality_actual；
   archivedTask 必须携带 quality_expected/quality_actual（防重构丢失归档联动）。
-- 验收：App selftest 459/0；fast_gate 18/18；V2 71/71（1208 checks）；一键验收 PASS 30 /
-  SKIP 0 / FAIL 0；e2e 18/18；四层 probe 82/82；发布流程门 pre/post-tag 全 PASS。零 API。
-- 兼容性：只加判据；引擎零行为差；无历史数据时跳过值断言。
-- 标签：V2.2.63 / engine-V2.2.63 / app-V2.0.81。
-
-【V2.2.62（2026-10-30，PATCH · fast_gate 稳定性护栏；App 2.0.80 不变）】
-- 生产引擎：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.62.py（__version__=2.2.62；引擎侧零行为差）；
-  App 2.0.80 不变。
-- ★ fast_gate 新增 stability_guard 检查（17→18 项）：断言 _serial_lock.py 存在且含可重入
-  环境变量；10 个重资源脚本（7 判据 + final_acceptance/run_v2_tests/app_selftest_gate）
-  都接入 acquire_serial_lock，防止重构静默丢失。
-- ★ acceptance_semantics 检查清单期望 18，纳入 stability_guard。
-- 验收：fast_gate 18/18；V2 71/71（1208 checks）；App selftest 457/0；一键验收 PASS 30 /
-  SKIP 0 / FAIL 0；e2e 18/18；四层 probe 82/82；发布流程门 pre/post-tag 全 PASS。零 API。
-- 兼容性：只改测试/验证工具；引擎零行为差；App 不变。
-- 标签：V2.2.62 / engine-V2.2.62（app-V2.0.80 不变，不移动）。
-
-【V2.2.61（2026-10-30，PATCH · 判据稳定性根因归档；App 2.0.80 不变）】
-- 生产引擎：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.61.py（__version__=2.2.61；引擎侧零行为差）；
-  App 2.0.80 不变。
-- ★ 新增 docs/判据稳定性根因与修复_20261030.md：并发争用 ⇒ 串行锁/可重入；
-  ffc 缓存状态耦合（事实题 quality_retry + no_cache 继承）⇒ 主任务 no_cache、D 组非事实题；
-  层1 未测出 = decidability=undecidable / settlement.total=0（非回归）。
-- ★ 状态快照增加「判据稳定性」条目，维护约定写入文档。

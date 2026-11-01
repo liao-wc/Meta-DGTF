@@ -488,8 +488,13 @@ if _src_why and _why:
 
 # ===================== G. 真实产物回验（V2.2.12+） =====================
 V_GOALNOW = (2, 2, 12)
+#: ★ [V2.2.121] goal_now/verdict 未被终局 settlement 刷新的缺陷在 V2.2.121 修复。
+#:   修复前版本的产物里可能存在「goal_now 与离线复算不一致」——那是历史数据，
+#:   不是当前代码回归；这里只记数量，不判红。当前/更新版本的产物仍严格判红。
+V_FIXED_GOALNOW = (2, 2, 121)
 _pack_dirs = [str(ROOT / "outputs"), str(ROOT / "outputs" / "_e2e_local")]
 _new, _bad, _recent = [], [], []
+_bad_pre = []
 _zero_packs = []
 for pat in _pack_dirs:
     for f in glob.glob(str(pathlib.Path(pat) / "*.packed.json")):
@@ -527,11 +532,23 @@ for pat in _pack_dirs:
                 except Exception:  # noqa: BLE001
                     fresh = None
                 if fresh is not None and not _deep_same(gn, fresh):
-                    _bad.append("%s::%s goal_now 与离线复算不一致"
-                                % (name[:34], L))
+                    try:
+                        _pv_t = tuple(int(x) for x in m.groups())
+                    except Exception:  # noqa: BLE001
+                        _pv_t = (0, 0, 0)
+                    if _pv_t < V_FIXED_GOALNOW:
+                        # 修复前产物：历史数据，只留痕不判红。
+                        _bad_pre.append("%s::%s(engine=%s)"
+                                        % (name[:34], L, pv))
+                    else:
+                        _bad.append("%s::%s goal_now 与离线复算不一致"
+                                    % (name[:34], L))
 if _new:
     ck("G1 有牙自检：存在 V2.2.12+ 跑过层的产物（否则 G2 恒绿 = 没判据）",
        len(_new) >= 1, "%d 个层实例" % len(_new))
+    if _bad_pre:
+        print("· 修复前产物已知不一致 %d 处（V2.2.121 已修复，不计红）：%s"
+              % (len(_bad_pre), _bad_pre[:3]))
     ck("G2 ★ 真实产物：V2.2.12+ 跑过的层 verdict 恒非空、goal_now 恒落盘、"
        "未测出恒有原因、读数可离线复算", not _bad, _bad[:6])
 else:
