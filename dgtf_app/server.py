@@ -30,7 +30,7 @@
 
 from __future__ import annotations
 
-APP_VERSION = "2.0.90"
+APP_VERSION = "2.0.91"
 
 # ── [v1.23.64] 终端编码兜底：Windows 管道下默认 cp936，打印非 ASCII 会崩 ──
 import sys as _sys_utf8
@@ -2276,11 +2276,18 @@ def _ensure_dsh_web_base(auto_start=True):
         import threading as _th
         _DSH_AUTO_LOCK = _th.Lock()
     with _DSH_AUTO_LOCK:
-        for port in _dsh_listener_ports():
+        _pc = globals().get("_DSH_PROBE_CACHE") or {}
+        if _pc.get("t") and _time.time() - float(_pc["t"]) < 10.0:
+            return str(_pc.get("base") or "")
+        _ports = _dsh_listener_ports()
+        if not _ports:
+            globals()["_DSH_PROBE_CACHE"] = {"t": _time.time(), "base": ""}
+        for port in _ports:
             base = _dsh_probe_port(port)
             if base:
                 _persist_dsh_web_base(base)
                 globals()["_DSH_WEB_BASE_CACHE"] = {"t": _time.time(), "base": base}
+                globals()["_DSH_PROBE_CACHE"] = {"t": _time.time(), "base": base}
                 return base
         if not auto_start or str(_os.getenv("DGTF_DSH_AUTO_START", "1")).lower() in (
                 "0", "false", "off", "no"):
@@ -2330,7 +2337,7 @@ def _dsh_current_web_base() -> str:
     import urllib.request as _url
     import urllib.error as _urlerr
 
-    _auto = _ensure_dsh_web_base(auto_start=True)
+    _auto = _ensure_dsh_web_base(auto_start=False)
     if _auto:
         return _auto
 

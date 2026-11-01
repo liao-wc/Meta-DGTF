@@ -1,4 +1,33 @@
-【V2.2.122（2026-11-01，PATCH · judgeable target 按端点动态；App 2.0.90
+V2.2.123（2026-11-01，PATCH · api.local_llm 优先级修复）
+
+【主题】修正 output.local_llm 反向覆盖 api.local_llm。
+
+【改动】
+- 配置合并顺序改为 output 先、api 后。
+- 避免 DEFAULT_CONFIG 的 160 tokens/0.6 阈值覆盖 api.local_llm 的 1024/512。
+- dgtf_config.yaml 配置头同步 V2.2.123。
+
+【验证】py_compile PASS；V2 tests PASS；fast_gate PASS。
+
+【V2.2.122（2026-11-01，PATCH · judgeable target 按端点动态；App 2.0.91
+
+【主题】修复 activity 轮询被 DSH 自动拉起阻塞。
+
+【根因】
+- /api/status/activity 调用 _dsh_current_asof → _ensure_dsh_web_base(auto_start=True)。
+- 端口发现失败时会同步执行 GUI 自动拉起并等待最多 15s，请求被阻塞（实测 20s）。
+- 自动拉起应只在后台 watchdog 执行，不能阻塞 API。
+
+【改动】
+- 请求路径改为 _ensure_dsh_web_base(auto_start=False)。
+- 端口发现结果（含失败）缓存 10s，避免每次轮询都跑 netstat/tasklist。
+- 后台 dsh-port-watchdog 仍负责按需拉起 GUI。
+
+【验证】
+- App 全方位检查；版本一致性；selftest；fast_gate。
+- 静态缓存串：2.0.91-activityfast。
+
+App 2.0.90
 
 【主题】修复读数台不显示。
 
