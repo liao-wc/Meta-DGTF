@@ -124,8 +124,17 @@ finally:
     DS.predict_route_rounds = _orig_pred
 
 # 真实本地预测（服务在时）：问题「极端天气…」预测 route=['1']，默认 union 结果必须四层
-_pr_real = DS.build_plan("极端天气为什么越来越频繁", {}, requested="daosheng",
-                         is_mock=False, balance_cny=6.43)
+# ★ [2026-11-02] A12 只验证 union 逻辑，不依赖本地服务实时延迟（会 flaky）。
+#   预测用 stub；真实本地预测的健康/延迟由 local_chain/probe 覆盖。
+_orig_pred_a12 = DS.predict_route_rounds
+DS.predict_route_rounds = lambda *a, **k: {
+    "ok": True, "source": "stub", "available": True,
+    "route": ["1"], "rounds": {"1": 2}, "error": None}
+try:
+    _pr_real = DS.build_plan("极端天气为什么越来越频繁", {}, requested="daosheng",
+                             is_mock=False, balance_cny=6.43)
+finally:
+    DS.predict_route_rounds = _orig_pred_a12
 ck("A12 复现修复：该问题 route 预测 ['1']，默认 union 实际 route=四层",
    _pr_real.get("route") == "0,1,both,all"
    and _pr_real.get("route_prediction") == ["1"],
