@@ -1,0 +1,43 @@
+{
+ "schema": "metadgtf.layer1_blocked_20261101.v1",
+ "ts": "2026-11-01 12:20",
+ "engine": "V2.2.120",
+ "config": "spiral.min_rounds_judgeable=true（同 preset Q）+ caps 1024",
+ "pass": 82,
+ "fail": 0,
+ "cases": [
+  {
+   "case": "0",
+   "calls": 17,
+   "failed_records": 0,
+   "status": "achieved",
+   "main": 0.0,
+   "why": "修行目标已达成（层面边际新增率 0.000 < 0.10，Heaps 饱和 ⇒ 挖到不能再挖）"
+  },
+  {
+   "case": "1",
+   "calls": 36,
+   "failed_records": 0,
+   "status": "blocked",
+   "main": 0.0,
+   "why": "研究目标受阻（确定率 0.000 且非退化=false：本轮没有已答产物，没东西可收敛；需外部事实/更强模型才能推进）"
+  },
+  {
+   "case": "both",
+   "calls": 108,
+   "failed_records": 7,
+   "status": "blocked",
+   "main": 0.0,
+   "why": "对撞目标受阻（融合率 0.000 且新层面=0：没有融合产物可增长；需更强模型/更多上游材料）"
+  },
+  {
+   "case": "all",
+   "calls": 144,
+   "failed_records": 11,
+   "status": "not_achieved",
+   "main": 0.5,
+   "why": "crystallize=0.500 < 1.0（四件事留痕 2/4）"
+  }
+ ],
+ "conclusion": "层0 达成（0.0）；层1/both 判「受阻」（确定率/融合率 0.000 且非退化/新层面 0）：0.5B 本地链无外部事实、无融合产物 ⇒ 不可能真正「达成」；路径：开启联网/云 API（有预算）或换更强模型；语义修正已避免把“平坦 0”误判为“达成”。"
+}

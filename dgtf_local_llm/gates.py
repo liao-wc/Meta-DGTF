@@ -49,15 +49,15 @@ BASE_STAGE_REP_PEN = 1.2
 #:   ★ 有牙判据 `tests_stage_coverage.py` 扫引擎源码的全部 stage 字面量，
 #:     新增 stage 不登记就判红（否则又静默落 64 兜底）。
 DEFAULT_MAX_NEW = {"self_check": 64, "self_check_min": 64,
-                   "dual_judge": 224, "route": 96,
+                   "dual_judge": 512, "route": 96,
                    "expand_pair_merged": 224, "expand_pair_merged_fixup": 224,
                    # ---- 以下为 V2.2.13 登记（base model 通路，初始 224）----
-                   "expand_pair": 224, "json_repair": 224, "ing": 224,
+                   "expand_pair": 224, "json_repair": 224, "ing": 1024,
                    "assess_decidability": 224,
                    "assess_decidability_from_pool_view": 224,
                    "anchor_crosscheck": 224, "adjudicate_sub_tristate": 224,
                    "adjudicate_sub_tristate_multi": 224, "auto_plan": 224,
-                   "he_amps": 224, "manifest": 224, "re_evaluate_pool": 224,
+                   "he_amps": 224, "manifest": 1024, "re_evaluate_pool": 224,
                    "re_anchor": 224, "ask_missing_polarity": 224,
                    "check_input_sanity": 224,
                    "check_structure_saturation": 224,
