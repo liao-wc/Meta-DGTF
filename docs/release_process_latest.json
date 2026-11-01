@@ -1,7 +1,7 @@
 {
  "schema": "dgtf.release_process.v1",
- "ts": 1793509384.7218463,
- "iso": "2026-11-01T13:03:04",
+ "ts": 1793509456.5466163,
+ "iso": "2026-11-01T13:04:16",
  "engine": "dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.2.120.py",
  "engine_version": "2.2.120",
  "app_version": "2.0.88",
@@ -89,7 +89,7 @@
   {
    "name": "fast_gate 证据新鲜且全绿",
    "status": "PASS",
-   "detail": "2026-11-01T12:54:42"
+   "detail": "2026-11-01T13:03:44"
   },
   {
    "name": "v2_tests 证据新鲜且全绿",
@@ -144,7 +144,7 @@
   {
    "name": "git 标签可读",
    "status": "PASS",
-   "detail": "283 个标签"
+   "detail": "285 个标签"
   },
   {
    "name": "V2.2.120",
