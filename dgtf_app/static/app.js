@@ -2671,6 +2671,12 @@ function renderHistory(tasks, hist) {
       { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }) : '';
     const dur = (h.dur != null && h.dur !== '') ? fmtDur(Math.round(h.dur)) : '';
     /* ★ 中断/失败的任务把**原因**显示出来（用户要求「标注状态原因」）。 */
+    /* 质量标签：dashboard 历史项可能带 quality_actual；缺失时保持空。 */
+    const _qac = (h.quality_actual && typeof h.quality_actual === 'object')
+      ? h.quality_actual : {};
+    const _qt = _qac.answer_quality
+      ? '<span class="tag" title="实测 ' + esc(_qac.answer_quality) + '">'
+        + '实测 ' + esc(_qac.answer_quality) + '</span>' : '';
     const why = (h.err && (st === 'interrupted' || st === 'error'))
       ? `<span class="why" title="${esc(h.err)}">${esc(h.err)}</span>` : '';
     /* ★ R34：日期并到**标题行右侧**（原来是第二行），整条更矮 */

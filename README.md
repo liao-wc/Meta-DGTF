@@ -3,10 +3,10 @@
 一个**单文件四层螺旋推理引擎** + **V2 三平面核心** + **本地 Web 工作台**：
 修行 / 研究 / 对撞 / 元，跑出可审计、可回放、可融合的产物。
 
-- **当前版本**：V2.2.122（judgeable target 按端点动态：云 8 / 本地 5） / App 2.0.89（本地链路全生命周期守护 + health 读数 + 本地档预设；道生专属模式 + 三体动态计划 + 预算守卫）
+- **当前版本**：V2.2.122（judgeable target 按端点动态：云 8 / 本地 5） / App 2.0.90（本地链路全生命周期守护 + health 读数 + 本地档预设；道生专属模式 + 三体动态计划 + 预算守卫）
 - **生产引擎**：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.122.py
 - **V2 核心**：dgtf_engine/dgtf_v2/
-- **人用界面**：dgtf_app/（App 2.0.89，本地链路两段守护 + 道生专属模式 + DSH 本对话实时镜像 + 会话列表实时打开 + 健康读数缓存）
+- **人用界面**：dgtf_app/（App 2.0.90，本地链路两段守护 + 道生专属模式 + DSH 本对话实时镜像 + 会话列表实时打开 + 健康读数缓存）
 - **本地链路**：dgtf_local_llm/（8772 推理服务，fp32 底座 + CUDA graph 采样/复用）+ scripts/local_model/openai_shim.py（8773 OpenAI 适配层）
 - **融合实现**：单引擎内联（Meta-DGTF-V2.2.122.py）；V2.1 外部模块仅作回滚参考
 - **历史清单**：dgtf_engine/dgtf_v2/history_manifest.json
@@ -14,7 +14,7 @@
 - **历史归档**：元DGTF-V1历史归档-20261023.zip（V1.0 → V1.30.4）
 
 > 这份 README 只写能被验证的事；详细来源、能力、版本演化见 docs/history/。
-> **2026-11-01 收束同步（V2.2.122 / App 2.0.89）**
+> **2026-11-01 收束同步（V2.2.122 / App 2.0.90）**
 > 
 > 一页看全「能力 ↔ 证据 ↔ 已知限制」：[docs/能力与证据矩阵_20261030.md](docs/能力与证据矩阵_20261030.md)。：V2 **73/73（1234 checks，SKIP 0）**；fast_gate **28/28**（动态选最高版引擎；含发布流程门自检；audit70 71/0）；
 > App selftest **459/0**（自动门）；一键验收 **PASS 30 / SKIP 0 / FAIL 0**；发布流程门 **PASS（N/A 项带原因）**；动态配置/优先成本 **132/132**、更优/route 安全门 **30/30**、全链路真跑 **25/25**、道生统一模式 **27/27**、自动模式真跑 **12/12**；服务适配器 self_check=v8b / self_check_min=v9b / dual_judge=judge_v3 / route=qwen05b_v1。
@@ -323,12 +323,12 @@ local_model\envs\dgtf_llm_env\Scripts\python.exe -m pip check
 
 ## 九、当前收束
 
-- 版本：V2.2.122（App 2.0.89）
+- 版本：V2.2.122（App 2.0.90）
 - 历史版本：178 个快照（V1.0 → V2.0.0）
 - 能力轴：17 条，readiness=1.00
 - 行为臂：5 个（v1_spiral / v1_frontier / v2_contract / v2_pareto / fusion_full）
 - 收束报告：V2.2.122-收束报告.md
-- 发布说明：docs/releases/V2.2.122.md / docs/releases/V2.2.121.md / docs/releases/app-V2.0.89.md
+- 发布说明：docs/releases/V2.2.122.md / docs/releases/V2.2.121.md / docs/releases/app-V2.0.90.md
 - **优化交付（Round 1–83）**：`docs/最终交付说明-20261026.md`、
   `docs/验收总览-20261026.md`、`docs/ab_evidence_20261025.md`（§1–§78）
 - **本地模型默认**：v8b（mixed 配方，质量持平 v6、p50/p95 更快；训练/评测/切换全链证据）

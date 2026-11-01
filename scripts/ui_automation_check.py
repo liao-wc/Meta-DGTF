@@ -75,6 +75,14 @@ def main():
         time.sleep(0.5)
         ck("退出 DSH 模式", js("return !document.body.classList.contains('dsh-mode')") is True)
         ck("退出后回到首屏", js("return document.body.classList.contains('stage-empty')") is True)
+        # 读数台：不得显示读取失败，且关键读数正常渲染
+        js("document.querySelector('[data-sheet=\"dash-stats\"]').click(); return true")
+        time.sleep(6.0)
+        dash_txt = str(js("return (document.querySelector('#stats-body')||{}).innerText||''"))
+        ck("读数台可打开", js("return (document.querySelector('.sheet-page.active')||{}).id") == "dash-stats",
+           js("return (document.querySelector('.sheet-page.active')||{}).id"))
+        ck("读数台内容正常", ("读取失败" not in dash_txt)
+           and (("深究轮次" in dash_txt) or ("累计调用" in dash_txt)), dash_txt[:240])
         # 控制台错误
         try:
             logs = driver.get_log("browser")
