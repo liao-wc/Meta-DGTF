@@ -1,7 +1,7 @@
 {
  "ok": true,
  "app": "https://127.0.0.1:8765",
- "ts": 1793545384.626845,
+ "ts": 1793548119.9081469,
  "n": 56,
  "fails": [],
  "warnings": [
@@ -16,27 +16,27 @@
   {
    "name": "GET /api/health",
    "ok": true,
-   "detail": "code=200 15ms"
+   "detail": "code=200 625ms"
   },
   {
    "name": "GET /api/config",
    "ok": true,
-   "detail": "code=200 3486ms"
+   "detail": "code=200 2958ms"
   },
   {
    "name": "GET /api/dashboard",
    "ok": true,
-   "detail": "code=200 3121ms"
+   "detail": "code=200 2410ms"
   },
   {
    "name": "GET /api/tasks",
    "ok": true,
-   "detail": "code=200 6ms"
+   "detail": "code=200 24ms"
   },
   {
    "name": "GET /api/agent/knowledge",
    "ok": true,
-   "detail": "code=200 35ms"
+   "detail": "code=200 36ms"
   },
   {
    "name": "GET /api/agent/hot-topics",
@@ -46,47 +46,47 @@
   {
    "name": "GET /api/status/activity",
    "ok": true,
-   "detail": "code=200 1187ms"
+   "detail": "code=200 31ms"
   },
   {
    "name": "GET /api/status/sidebar",
    "ok": true,
-   "detail": "code=200 291ms"
+   "detail": "code=200 2490ms"
   },
   {
    "name": "GET /api/schedule/v2",
    "ok": true,
-   "detail": "code=200 209ms"
+   "detail": "code=200 141ms"
   },
   {
    "name": "GET /api/schedule/v2/online",
    "ok": true,
-   "detail": "code=200 20ms"
+   "detail": "code=200 35ms"
   },
   {
    "name": "GET /api/schedule/v2/pareto",
    "ok": true,
-   "detail": "code=200 190ms"
+   "detail": "code=200 151ms"
   },
   {
    "name": "GET /api/schedule/policy",
    "ok": true,
-   "detail": "code=200 18ms"
+   "detail": "code=200 14ms"
   },
   {
    "name": "GET /api/dsh/guard",
    "ok": true,
-   "detail": "code=200 11ms"
+   "detail": "code=200 6ms"
   },
   {
    "name": "GET /api/dsh/proposals",
    "ok": true,
-   "detail": "code=200 354ms"
+   "detail": "code=200 285ms"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.0.92-release"
+   "detail": "2.0.93-sendfast"
   },
   {
    "name": "GET /static/index.html",
@@ -266,12 +266,12 @@
   {
    "name": "App 版本一致性",
    "ok": true,
-   "detail": "静态查询串同版本\",\n   \"ok\": true,\n   \"detail\": \"['2.0.92-release']\"\n  },\n  {\n   \"name\": \"根 README 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.0.92\"\n  },\n  {\n   \"name\": \"App README 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.0.92\"\n  },\n  {\n   \"name\": \"PROJECT_LAYOUT 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.0.92\"\n  },\n  {\n "
+   "detail": "态查询串同版本\",\n   \"ok\": true,\n   \"detail\": \"['2.0.93-sendfast']\"\n  },\n  {\n   \"name\": \"根 README 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.0.93\"\n  },\n  {\n   \"name\": \"App README 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.0.93\"\n  },\n  {\n   \"name\": \"PROJECT_LAYOUT 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.0.93\"\n  },\n  {\n "
   },
   {
    "name": "UI 自动化回归",
    "ok": true,
-   "detail": "Error sending stats to Plausible: error sending request for url (https://plausible.io/api/event)\n"
+   "detail": ": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 模式开关已打开\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"点击后不自动切进 DSH 对话\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"点击后仍停留在首屏\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"历史按钮仍不存在\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \""
   },
   {
    "name": "_app_err_8765.log 无 Traceback",
