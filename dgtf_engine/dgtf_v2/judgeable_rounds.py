@@ -10,6 +10,17 @@ from __future__ import annotations
 
 DEFAULT_LAYERS = ("1", "both")
 DEFAULT_TARGET = 3
+#: [V2.2.122] 本地链路上限：0.5B 本地跑 8 圈太慢（probe case all 曾 900s 超时），
+#:   而云 API 实测 8 圈才能让层1 达成 ⇒ **按端点动态**：云 8、本地 5。
+LOCAL_TARGET_CAP = 5
+
+
+def _is_local_endpoint(config) -> bool:
+    """端点是否本地（127.0.0.1/localhost/8772/8773）。"""
+    api = dict((config or {}).get("api") or {})
+    llm = dict(api.get("local_llm") or {})
+    blob = " ".join(str(x) for x in (api.get("base_url"), llm.get("url")))
+    return any(k in blob for k in ("127.0.0.1", "localhost", "8772", "8773"))
 
 
 def _spiral(config) -> dict:
@@ -34,10 +45,14 @@ def layers(config) -> list:
 def target(config) -> int:
     sp = _spiral(config)
     try:
-        return max(1, int(sp.get("min_rounds_judgeable_target")
-                          or DEFAULT_TARGET))
+        tgt = max(1, int(sp.get("min_rounds_judgeable_target")
+                         or DEFAULT_TARGET))
     except (TypeError, ValueError):
-        return DEFAULT_TARGET
+        tgt = DEFAULT_TARGET
+    # ★ [V2.2.122] 本地端点动态降档：云 8 圈才达成，本地 8 圈会拖垮 probe/验收。
+    if _is_local_endpoint(config):
+        tgt = min(tgt, LOCAL_TARGET_CAP)
+    return max(1, tgt)
 
 
 def judgeable_rounds_plan(config, rounds_map) -> tuple[dict, bool]:

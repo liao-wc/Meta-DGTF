@@ -337,7 +337,8 @@ def check_target_layer(case: str, L: str, d: dict, pack_path: Path,
                          "spiral.min_rounds_judgeable=1")
                      for _kv in _CONFIG_SET)
         if _sp2.get("min_rounds_judgeable") or _cs_on:
-            _jt = int(_sp2.get("min_rounds_judgeable_target") or 3)
+            _jt = int(_sp2.get("min_rounds_judgeable_target_effective")
+                      or _sp2.get("min_rounds_judgeable_target") or 3)
             _layers2 = [str(x) for x in
                         (_sp2.get("min_rounds_judgeable_layers") or ["1", "both"])]
             if L in _layers2:

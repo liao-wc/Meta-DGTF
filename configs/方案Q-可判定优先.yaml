@@ -76,15 +76,16 @@ spiral:
   soft_max: 3
   all_extra_rounds: 1
 
-  # [opt-in] 可判定优先（默认关；本 preset 显式开启）
+  # [opt-in] 可判定优先（主配置现已默认开启 target=8；本 preset 保持一致）
+  #   本地端点会按 V2.2.122 动态降为 5（避免 0.5B 跑 8 圈超时）
   min_rounds_judgeable: true
   min_rounds_judgeable_layers: ["1", "both"]
-  min_rounds_judgeable_target: 3
+  min_rounds_judgeable_target: 8
 
   per_entry:
     "0":    {hard_max: 5, soft_max: 3}
-    "1":    {hard_max: 4, soft_max: 3}
-    "both": {hard_max: 6, soft_max: 5}
+    "1":    {hard_max: 8, soft_max: 3}
+    "both": {hard_max: 8, soft_max: 5}
     "all":  {hard_max: 4, soft_max: 3}          # 实际封顶 5
 
   # ★ quality 下 _lazy_every_n 原样返回（源码:8583），写几就是几 —— 没有 +1 的隐性偏移

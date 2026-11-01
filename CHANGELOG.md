@@ -1,3 +1,10 @@
+【V2.2.122（2026-11-01，PATCH · judgeable target 按端点动态；App 2.0.89）】
+- 生产引擎：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.122.py（__version__=2.2.122；行为在 judgeable_rounds 共享模块）。
+- ★ 审计发现：主配置 target=8 令本地默认 probe case all 900s 超时（rc=2），默认验证链路断。
+- ★ 修复：_is_local_endpoint + LOCAL_TARGET_CAP=5 ⇒ 云 8 / 本地 5；主配置仍写 8（云最优），本地动态降档。
+- 验收：默认 probe（本地 5 圈）82/82；V2 73/73；fast_gate 28/28；App selftest；一键验收。
+- 标签：V2.2.122 / engine-V2.2.122（app-V2.0.89 不变，不移动）。
+
 【V2.2.121 / App 2.0.89（2026-11-01，PATCH · goal_now 终局一致性 + 最优设置同步 + 参数标签）】
 - 生产引擎：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.121.py（__version__=2.2.121）。
 - ★ 修复：_pack_result 在终局 settlement 刷新后重算 goal_now/goal_verdict（研究层 goal_now 半程 settlement 不一致；真实产物 20261101_143046 复现）。
@@ -651,15 +658,3 @@ App 2.0.85）】
 【V2.2.64（2026-10-30，PATCH · stability_guard 扩展文档/README 断言；App 2.0.81 不变）】
 - 生产引擎：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.64.py（__version__=2.2.64；引擎侧零行为差）；
   App 2.0.81 不变。
-- ★ fast_gate stability_guard 扩展：稳定性根因文档必须存在且含关键词
-  （串行锁/ffc/未测出/DGTF_SERIAL_LOCK_HELD），README 必须链接该文档。
-- 验收：fast_gate 18/18；V2 71/71（1208 checks）；App selftest 459/0；一键验收 PASS 30 /
-  SKIP 0 / FAIL 0；e2e 18/18；四层 probe 82/82；发布流程门 pre/post-tag 全 PASS。零 API。
-- 兼容性：只改测试/验证工具；引擎零行为差；App 不变。
-- 标签：V2.2.64 / engine-V2.2.64（app-V2.0.81 不变，不移动）。
-
-【V2.2.63（2026-10-30，PATCH · 历史/归档 quality 联动护栏；同发 App 2.0.81）】
-- 生产引擎：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.63.py（__version__=2.2.63；引擎侧零行为差）；
-  App 2.0.81。
-- ★ App selftest 457→459：list_chats 每行必须带 quality_expected/quality_actual；
-  archivedTask 必须携带 quality_expected/quality_actual（防重构丢失归档联动）。
