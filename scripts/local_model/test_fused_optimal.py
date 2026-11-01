@@ -78,8 +78,8 @@ ck("A6 道生快档仍可显式选择（tier=fast/thinking off/rounds 锁定）"
    _pd.get("tier") == "fast" and _pd.get("engine_mode") == "fast"
    and _pd.get("thinking") == "off" and _pd.get("rounds_locked") is True,
    (_pd.get("tier"), _pd.get("engine_mode"), _pd.get("rounds_locked")))
-_pb = plan(REASON_Q, "daosheng", balance=6.0)
-ck("A7 预算守卫保留：余额 <8 → 自动降级 fast（决策可审计）",
+_pb = plan(REASON_Q, "daosheng", balance=4.0)
+ck("A7 预算守卫保留：余额 <5 → 自动降级 fast（决策可审计；阈值 App 2.0.94 起为 5）",
    _pb.get("tier") == "fast"
    and (_pb.get("budget_guard") or {}).get("decision") in ("degrade", "warn"),
    (_pb.get("tier"), (_pb.get("budget_guard") or {}).get("decision")))
