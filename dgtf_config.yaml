@@ -2260,7 +2260,9 @@ spiral:
 
   # 【2026-11-01 最优设置同步】层1/both 可判定最小圈数（云实测 r3 不足、r5 接近）
   min_rounds_judgeable: true
-  min_rounds_judgeable_target: 5
+  # 【2026-11-01 云实测修正】5 圈时 settle 仍抖（0.5/0.5/0.625/0.5）；8 圈时层1 达成
+  #   （settle=1.0，最后三圈 0.5/0.5/0.5 连续不涨，deepseek-flash + web on）。
+  min_rounds_judgeable_target: 8
   min_rounds_judgeable_layers: ["1", "both"]
 
   # 【用途】硬最大圈数：体力上限，走满即截断。
