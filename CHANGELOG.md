@@ -1,4 +1,21 @@
-【V2.2.122（2026-11-01，PATCH · judgeable target 按端点动态；App 2.0.89）】
+【V2.2.122（2026-11-01，PATCH · judgeable target 按端点动态；App 2.0.90
+
+【主题】修复读数台不显示。
+
+【根因】
+- 读数台 history 渲染引用未定义变量 _qt。
+- loadDash 先渲染统计、再渲染历史；_qt ReferenceError 被 catch，stats-body 被替换成“读取失败：_qt is not defined”。
+
+【改动】
+- 在读数台 renderHistory 中补 quality_actual/_qt 定义。
+- UI 自动化新增读数台回归：检查页面可打开、无“读取失败”、关键读数正常渲染。
+
+【验证】
+- UI 自动化 PASS（读数台 301 轮、累计调用 20,333、token 153.49M）。
+- App 全方位检查；版本一致性；selftest；fast_gate。
+- 静态缓存串：2.0.90-dashfix。
+
+App 2.0.89）】
 - 生产引擎：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.122.py（__version__=2.2.122；行为在 judgeable_rounds 共享模块）。
 - ★ 审计发现：主配置 target=8 令本地默认 probe case all 900s 超时（rc=2），默认验证链路断。
 - ★ 修复：_is_local_endpoint + LOCAL_TARGET_CAP=5 ⇒ 云 8 / 本地 5；主配置仍写 8（云最优），本地动态降档。
