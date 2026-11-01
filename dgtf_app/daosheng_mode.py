@@ -1866,6 +1866,45 @@ def build_plan(question: str, opts: dict | None = None, *,
     supports = (caps.get("supports") or {}) if isinstance(caps, dict) else {}
     supports_cfg = (caps.get("supports_config") or {}) if isinstance(caps, dict) else {}
 
+    # ★ [App 2.0.96] 受控 evidence 驱动的后端选择：cloud / hybrid / local。
+    #   只在真实任务、且用户没有显式 profile/机制覆盖时生效；默认安全回退 cloud。
+    _backend_route = {"backend": "cloud", "self_check_mode": "llm",
+                      "dual_judge_mode": "llm", "reason": "默认云主链",
+                      "evidence": "", "metrics": {}}
+    _explicit_mech = bool(opts.get("self_check_mode") or opts.get("dual_judge_mode")
+                          or opts.get("profile"))
+    import os as _os_br
+    _router_on = str(_os_br.environ.get("DGTF_BACKEND_ROUTER", "1")).strip().lower() \
+        not in ("0", "false", "off", "no", "disable", "disabled")
+    if not is_mock and not _explicit_mech and _router_on:
+        try:
+            import backend_router as _BR
+            _wall_budget = opts.get("max_seconds") or opts.get("wall_budget_s")
+            _backend_route = _BR.select_backend(
+                tier=tier, balance_cny=bg.get("balance_cny"),
+                local_ok=bool(_lm.get("ok")), local_busy=bool(_lm.get("busy")),
+                wall_budget_s=_wall_budget, quality_first=quality_first)
+            if str(_backend_route.get("backend")) == "hybrid":
+                _sup_ok = bool(supports.get("self_check_mode")
+                               or supports_cfg.get("self_check_mode"))
+                _sup_dj = bool(supports.get("dual_judge_mode")
+                               or supports_cfg.get("dual_judge_mode"))
+                if _sup_ok and _sup_dj:
+                    ds = dict(ds)
+                    ds["self_check_mode"] = "local"
+                    ds["dual_judge_mode"] = "local"
+                    warnings.append("动态后端=hybrid（%s）"
+                                    % str(_backend_route.get("reason") or ""))
+                else:
+                    _backend_route = dict(_backend_route)
+                    _backend_route.update({"backend": "cloud",
+                                           "reason": "引擎不支持 local 机制档 ⇒ 回退云"})
+        except Exception as _bre:  # noqa: BLE001
+            _backend_route = {"backend": "cloud", "self_check_mode": "llm",
+                              "dual_judge_mode": "llm",
+                              "reason": "backend_router 异常回退云：%s" % _bre,
+                              "evidence": "", "metrics": {}}
+
     def _mechanism_via(name: str):
         """新机制键生效通道：auto 走预设 config（--config 里有）；非 auto 才走 CLI flag。"""
         val = ds.get(name)
@@ -2428,6 +2467,7 @@ def build_plan(question: str, opts: dict | None = None, *,
         "effort": effort,
         "self_check_mode": scm,
         "self_check_mode_via": scm_via,
+        "backend_route": dict(_backend_route),
         "dual_judge_mode": (plan_extra_djm or djm),
         # ★ [V2.2.28] 预算 warn/critical 时的运行期 token 硬上限（0=不限）
         "max_tokens": budget_max_tokens,
