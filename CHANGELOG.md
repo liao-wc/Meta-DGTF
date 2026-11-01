@@ -6,6 +6,11 @@
 - 默认 probe：82/82 PASS（436 calls/928.1s）；case0/both achieved、case1 blocked、all not_achieved。
 - 验收：V2 73/73；fast_gate 28/28；App selftest 461/0；一键验收 PASS 30/0。
 - 标签：V2.2.124 / engine-V2.2.124（app-V2.0.95 不变，不移动）。
+【App 2.0.96（2026-11-02，PATCH · 默认链路动态后端路由）】
+- 新增 dgtf_app/backend_router.py：受控能力证据驱动的 cloud/hybrid/local 选择；build_plan 落 backend_route 审计字段。
+- 默认：质量档+本地健康+hybrid 质量/成本/墙钟达标 ⇒ hybrid；否则 cloud；本地 busy/不可用/低预算 fail-open。
+- 证据 n=5 V2.2.124：hybrid 质量 0.1294 vs cloud 0.1066、tokens −9.6%、墙钟 +18.5%。
+- App selftest 463/0；fast_gate/一键验收见最新证据。
 【V2.2.123（2026-11-01，PATCH · api.local_llm 优先级修复）】
 
 【主题】修正 output.local_llm 反向覆盖 api.local_llm。
@@ -684,14 +689,3 @@ App 2.0.85）】
   未固定温度则波动 ⇒ 温度固定保证确定性，可测性取决于 playbook 历史状态。
 - ★ 要「可复现+可测」需冻结/播种 playbook（后续工作）。
 - 验收：fast_gate 18/18；V2 71/71（1208 checks）；App selftest 459/0；一键验收 PASS 30 /
-  SKIP 0 / FAIL 0；e2e 18/18；四层 probe 84/84；发布流程门 pre/post-tag 全 PASS。零云 API。
-- 兼容性：默认 probe 行为不变；仅新增实验开关。
-- 标签：V2.2.70 / engine-V2.2.70（app-V2.0.81 不变，不移动）。
-
-【V2.2.69（2026-10-30，PATCH · api.temperature 可配 + probe --temperature；App 2.0.81 不变）】
-- 生产引擎：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.69.py（__version__=2.2.69）；
-  App 2.0.81 不变。
-- ★ 引擎 api.temperature（默认 None ⇒ 仍 0.6，零行为差）；LLM.call 显式 None 时读
-  temperature_default 再回落 0.6。
-- ★ probe 新增 --temperature 透传（meta 记录）；temp=0 后层1 两次复跑完全一致：
-  42 calls / candidates=3 / settle=3 / main=0.0 ⇒ 层1 可测且可复现。

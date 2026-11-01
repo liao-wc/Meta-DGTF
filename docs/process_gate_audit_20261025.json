@@ -1,6 +1,6 @@
 {
- "n_packs_with_trace": 228,
- "n_fact": 187,
+ "n_packs_with_trace": 221,
+ "n_fact": 186,
  "all_standard_true": 166,
  "waived_runs": 12,
  "waived_unsettled": {
@@ -9,8 +9,8 @@
  },
  "fact_fail_layers": {
   "1": 5,
-  "both": 12,
-  "all": 19
+  "both": 11,
+  "all": 18
  },
  "audit_repaired_rows": 49,
  "audit_unrepaired_rows": 0,
@@ -2095,43 +2095,7 @@
    "audit_repaired": 0
   },
   {
-   "file": "20261102_030842_城市轨道交通和公交优先哪个更适合人口五.packed.json",
-   "qtype": "boundary",
-   "standard_all": false,
-   "notes": {},
-   "layers_fail": [
-    "both",
-    "all"
-   ],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261102_030848_城市轨道交通和公交优先哪个更适合人口五.packed.json",
-   "qtype": "boundary",
-   "standard_all": false,
-   "notes": {},
-   "layers_fail": [
-    "both",
-    "all"
-   ],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261102_031111_城市轨道交通和公交优先哪个更适合人口五.packed.json",
-   "qtype": "boundary",
-   "standard_all": false,
-   "notes": {},
-   "layers_fail": [
-    "both",
-    "all"
-   ],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261102_031742_Meta-DGTF项目的层1目标为什么.packed.json",
+   "file": "20261102_052038_为什么城市热岛效应在夜间比白天更明显.packed.json",
    "qtype": "reasoning",
    "standard_all": false,
    "notes": {},
@@ -2143,57 +2107,8 @@
    "audit_repaired": 0
   },
   {
-   "file": "20261102_031757_Meta-DGTF项目的层1目标为什么.packed.json",
+   "file": "20261102_052403_Meta-DGTF 道生三阶模型的项目当.packed.json",
    "qtype": "reasoning",
-   "standard_all": false,
-   "notes": {},
-   "layers_fail": [
-    "both",
-    "all"
-   ],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261102_032004_Meta-DGTF项目的层1目标为什么.packed.json",
-   "qtype": "reasoning",
-   "standard_all": false,
-   "notes": {},
-   "layers_fail": [
-    "1",
-    "both",
-    "all"
-   ],
-   "audit_bad": 1,
-   "audit_repaired": 1
-  },
-  {
-   "file": "20261102_032838_为什么城市热岛效应在夜间比白天更明显.packed.json",
-   "qtype": "reasoning",
-   "standard_all": false,
-   "notes": {},
-   "layers_fail": [
-    "both",
-    "all"
-   ],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261102_034240_2025年全球主要经济体的GDP增速分别.packed.json",
-   "qtype": "fact",
-   "standard_all": false,
-   "notes": {},
-   "layers_fail": [
-    "both",
-    "all"
-   ],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261102_035028_城市轨道交通和公交优先哪个更适合人口五.packed.json",
-   "qtype": "boundary",
    "standard_all": false,
    "notes": {},
    "layers_fail": [

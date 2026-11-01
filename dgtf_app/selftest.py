@@ -2680,6 +2680,29 @@ def main() -> int:
           and "/api/schedule/capability/pareto" in srv_src
           and "capability_pareto" in srv_src,
           "js/srv 字样检查")
+    # ── 云/本地/混合后端选择器（受控 evidence 驱动，纯函数）────────────
+    try:
+        import backend_router as _BR
+        _pts = {
+            "cloud": {"quality_mean": 0.11, "tokens_mean": 227000, "wall_mean_s": 600},
+            "hybrid": {"quality_mean": 0.12, "tokens_mean": 209000, "wall_mean_s": 650},
+            "local": {"quality_mean": 0.03, "tokens_mean": 56000, "wall_mean_s": 200},
+        }
+        _s1 = _BR.select_backend("quality", 20.0, True, False,
+                                 quality_first=True, points=_pts)
+        _s2 = _BR.select_backend("quality", 20.0, False, False,
+                                 quality_first=True, points=_pts)
+        check("backend_router：本地健康+hybrid 质量不低/省 tokens ⇒ hybrid（模式 local）",
+              _s1.get("backend") == "hybrid"
+              and _s1.get("self_check_mode") == "local"
+              and _s1.get("dual_judge_mode") == "local",
+              repr(_s1))
+        check("backend_router：本地不健康 ⇒ 回退 cloud（模式 llm）",
+              _s2.get("backend") == "cloud"
+              and _s2.get("self_check_mode") == "llm",
+              repr(_s2))
+    except Exception as _bre:  # noqa: BLE001
+        check("backend_router：纯函数可用", False, repr(_bre))
     # ── 参数往返：列表型键不能被写成字符串 ─────────────────────────
     # ★ 这是「通过工作台发起的真跑全部 2–7 秒即崩」的根因：
     #   memory.channels 出厂是列表，经参数面板往返后变字符串 ⇒ 引擎

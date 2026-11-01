@@ -1,0 +1,122 @@
+# -*- coding: utf-8 -*-
+"""云/本地/混合后端选择器（受控能力证据驱动）。
+
+设计依据（docs/技术融合_云端本地协同_20261102.md）：
+- 级联/推迟：本地健康且质量风险可控时用 hybrid（云生成+本地自省）；
+- 验证器：本地不健康/busy 直接云；预算极低才考虑 local；
+- 证据驱动：阈值来自 capability 帕累托 JSON（受控 A/B），不是拍脑袋。
+
+本模块只做纯决策，不直接改引擎配置；调用方把返回的
+self_check_mode/dual_judge_mode 写进 opts / CLI。
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+EVIDENCE_CANDIDATES = (
+    "docs/capability_pareto_n5_v124_20261102.json",
+    "docs/capability_pareto_n5_20261102.json",
+    "docs/capability_pareto_20261102.json",
+)
+QUALITY_MARGIN = 0.03          # hybrid 质量允许比 cloud 低不超过 3pp
+TOKEN_MARGIN = 1.02            # hybrid tokens 不超过 cloud 的 102%
+WALL_RATIO_LIMIT = 1.15        # 非 quality_first 时 hybrid 墙钟不超过 cloud 的 115%
+LOW_BALANCE_LOCAL_ONLY = 2.0   # 余额极低 + 本地健康 ⇒ local-only 兜底
+
+
+def load_points() -> dict:
+    for rel in EVIDENCE_CANDIDATES:
+        p = PROJECT_ROOT / rel
+        if p.is_file():
+            try:
+                d = json.loads(p.read_text(encoding="utf-8", errors="replace"))
+                pts = d.get("points") or {}
+                if isinstance(pts, dict) and pts:
+                    return {"points": pts, "protocol": d.get("protocol") or {},
+                            "evidence": rel}
+            except Exception:  # noqa: BLE001
+                continue
+    return {"points": {}, "protocol": {}, "evidence": ""}
+
+
+def _num(d, k, default=0.0):
+    try:
+        return float((d or {}).get(k) or default)
+    except (TypeError, ValueError):
+        return default
+
+
+def select_backend(tier: str = "quality",
+                   balance_cny=None,
+                   local_ok: bool = True,
+                   local_busy: bool = False,
+                   wall_budget_s=None,
+                   quality_first: bool = False,
+                   points: dict | None = None) -> dict:
+    """返回 {backend, self_check_mode, dual_judge_mode, reason, evidence, metrics}。
+
+    backend ∈ {"cloud", "hybrid", "local"}；默认安全回退 cloud。
+    points 可注入（测试/证据隔离）；缺省读 capability JSON。
+    """
+    ev = load_points()
+    pts = points if isinstance(points, dict) and points else ev["points"]
+    cloud = pts.get("cloud") or {}
+    hyb = pts.get("hybrid") or {}
+    local = pts.get("local") or {}
+
+    def out(backend, scm, djm, reason, metrics=None):
+        return {"backend": backend, "self_check_mode": scm,
+                "dual_judge_mode": djm, "reason": reason,
+                "evidence": ev.get("evidence", ""),
+                "metrics": metrics or {}}
+
+    # 1) 本地不可用/忙 ⇒ 云
+    if not local_ok or local_busy:
+        return out("cloud", "llm", "llm",
+                   "本地不可用/busy ⇒ 云主链（fail-open）",
+                   {"local_ok": local_ok, "local_busy": local_busy})
+    # 2) 余额极低 ⇒ 本地兜底（仍在质量档下使用，避免完全无输出）
+    if isinstance(balance_cny, (int, float)) and float(balance_cny) < LOW_BALANCE_LOCAL_ONLY:
+        if _num(local, "quality_mean", 0) > 0:
+            return out("local", "local", "local",
+                       "余额 <¥%.1f ⇒ 本地兜底（仍有读数）" % LOW_BALANCE_LOCAL_ONLY,
+                       {"balance_cny": balance_cny, "local": local})
+        return out("cloud", "llm", "llm",
+                   "余额极低但本地无能力读数 ⇒ 仍云（质量优先）",
+                   {"balance_cny": balance_cny})
+    # 3) 只对质量档做 hybrid 升级
+    if str(tier) != "quality":
+        return out("cloud", "llm", "llm", "fast 档 ⇒ 云（墙钟/成本优先）")
+
+    if not cloud or not hyb:
+        return out("cloud", "llm", "llm", "无受控 evidence 点 ⇒ 云主链（保守）")
+
+    q_c, q_h = _num(cloud, "quality_mean"), _num(hyb, "quality_mean")
+    t_c, t_h = _num(cloud, "tokens_mean", 0), _num(hyb, "tokens_mean", 0)
+    w_c, w_h = _num(cloud, "wall_mean_s", 0), _num(hyb, "wall_mean_s", 0)
+
+    if q_h < q_c - QUALITY_MARGIN:
+        return out("cloud", "llm", "llm",
+                   "hybrid 质量低于 cloud 超 margin（%.3f vs %.3f）⇒ 云" % (q_h, q_c),
+                   {"cloud": cloud, "hybrid": hyb})
+    if t_c and t_h > t_c * TOKEN_MARGIN:
+        return out("cloud", "llm", "llm",
+                   "hybrid tokens 不省（%.0f vs %.0f）⇒ 云" % (t_h, t_c),
+                   {"cloud": cloud, "hybrid": hyb})
+    # 质量第一、效率第二：若 hybrid 质量有可见增益（≥1pp），允许更高墙钟上限。
+    _wall_limit = 1.35 if q_h >= q_c + 0.010 else WALL_RATIO_LIMIT
+    if (not quality_first and w_c and w_h > w_c * _wall_limit):
+        return out("cloud", "llm", "llm",
+                   "hybrid 墙钟超 cloud ×%.2f（%.0fs vs %.0fs）⇒ 云" %
+                   (_wall_limit, w_h, w_c),
+                   {"cloud": cloud, "hybrid": hyb, "wall_limit": _wall_limit})
+    if isinstance(wall_budget_s, (int, float)) and wall_budget_s > 0 and w_h > float(wall_budget_s):
+        return out("cloud", "llm", "llm",
+                   "hybrid 墙钟 %.0fs 超任务预算 %.0fs ⇒ 云" % (w_h, wall_budget_s),
+                   {"cloud": cloud, "hybrid": hyb})
+
+    return out("hybrid", "local", "local",
+               "质量档 + 本地健康 + hybrid 质量≥cloud−margin 且 tokens 更省 ⇒ hybrid",
+               {"cloud": cloud, "hybrid": hyb})
