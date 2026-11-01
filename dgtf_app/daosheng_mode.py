@@ -17,7 +17,7 @@
 - `read_history()` / `memory_summary()`：episodes.jsonl / playbook.jsonl /
   MEMORY.md 的相关性摘要（带 mtime 缓存与 1600 字上限；非项目题不注入）。
 - `budget_guard()`：余额 + 历史中位 tokens + 引擎 raw_max_tokens → 估算费用；
-  余额 < ¥8 → 降级 daosheng_fast；< ¥4 → 告警；查询失败 fail-open。
+  余额 < ¥5 → 降级 daosheng_fast；< ¥4 → 告警；查询失败 fail-open。
 
 一切决策都写进 plan 的显式字段，供 `/api/tasks` 响应回显与 selftest 判据使用。
 """
@@ -111,7 +111,7 @@ _BUILTIN_DS = {
     "quality_policy": {"project": "auto:verified",
                        "fact": "auto:web-retry",
                        "other": "auto:stable"},
-    "budget": {"cny_per_million_tokens": 2.0, "degrade_below_cny": 8.0,
+    "budget": {"cny_per_million_tokens": 2.0, "degrade_below_cny": 5.0,
                "warn_below_cny": 4.0, "est_tokens_default": 1300000,
                "raw_max_tokens_fallback": 2000000,
                # ★ [V2.2.24] 动态配置：预留比例/临界倍数/降档圈数模板
@@ -1041,7 +1041,7 @@ def budget_guard(history: dict, preset: dict | None = None, *,
             except Exception:  # noqa: BLE001
                 balance = None
     warn_b = float(cfg.get("warn_below_cny") or 4.0)
-    degrade_b = float(cfg.get("degrade_below_cny") or 8.0)
+    degrade_b = float(cfg.get("degrade_below_cny") or 5.0)
     out = {"balance_cny": (round(balance, 2) if isinstance(balance, (int, float))
                            else None),
            "balance_source": src, "est_tokens": int(est_tokens),

@@ -21,7 +21,7 @@
 # 成本取舍（重要）：
 #   · 质量档默认 rounds=auto（交给引擎自适应），**不硬编码高圈数**。
 #     基线实测：全量 B 模式一次约 1.27M tokens / 墙钟约 1064s / 约 ¥2~4；
-#     App 预算守卫在余额 < ¥8 时自动降级 daosheng_fast（低圈 + thinking off）。
+#     App 预算守卫在余额 < ¥5 时自动降级 daosheng_fast（低圈 + thinking off）。
 #   · 固定高圈 `rounds_quality` 只在「预算守卫 ok（余额 ≥ ¥8）且用户显式
 #     quality_first=true」时使用；否则它只是可审计的备选项。
 #   · `l0_v2_curate / l0_v2_mode / merge_expand / all_v2 / one_v2 / both_v2 /
@@ -79,7 +79,7 @@ app_daosheng:
     # deepseek-flash 混合单价估算（缓存未命中输入 $0.15/M + 输出 $0.6/M 的保守混合）。
     cny_per_million_tokens: 2.0
     # 余额 < 8 元：自动降级 daosheng_fast（plan.reason 写明原因）。
-    degrade_below_cny: 8.0
+    degrade_below_cny: 5.0
     # 余额 < 4 元：仍允许创建任务，但 plan 明确告警（decision=warn）。
     warn_below_cny: 4.0
     # 无历史读数时的估算 tokens（B 模式实测中位 ~1.3M）。
