@@ -2764,6 +2764,18 @@ def main() -> int:
         check("backend_router：余额<¥0.5 ⇒ 本地最后兜底",
               _s5.get("backend") == "local",
               repr(_s5))
+        _pts_ci = {
+            "cloud": {"quality_mean": 0.1094, "quality_ci95": 0.0174,
+                      "tokens_mean": 226647, "wall_mean_s": 567.0},
+            "hybrid": {"quality_mean": 0.1196, "quality_ci95": 0.0157,
+                       "tokens_mean": 204723, "wall_mean_s": 656.7},
+            "local": {"quality_mean": 0.0, "tokens_mean": 57035, "wall_mean_s": 446.7},
+        }
+        _s7 = _BR.select_backend("quality", 20.0, True, False,
+                                 quality_first=False, points=_pts_ci)
+        check("backend_router：hybrid 质量优势不显著 ⇒ 默认云（显著性子集）",
+              _s7.get("backend") == "cloud",
+              repr(_s7))
         _s6 = _BR.select_backend("quality", 20.0, True, False,
                                  quality_first=False, deep_plan=True, points=_pts)
         check("backend_router：深链路非 quality_first ⇒ 回 cloud（墙钟保护）",

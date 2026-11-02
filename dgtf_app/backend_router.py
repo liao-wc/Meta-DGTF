@@ -175,6 +175,15 @@ def select_backend(tier: str = "quality",
         return out("cloud", "llm", "llm",
                    "hybrid 质量低于 cloud 超 margin（%.3f vs %.3f）⇒ 云" % (q_h, q_c),
                    {"cloud": cloud, "hybrid": hyb})
+    # ★ [App 2.1.14] 质量显著性门：非 quality_first 时，只有 hybrid 质量 CI 下界
+    #   高于 cloud 均值（统计上可称“更好”）才愿意承担更高墙钟；否则默认选墙钟更低的 cloud。
+    if not quality_first:
+        _q_h_low = q_h - _num(hyb, "quality_ci95", 0.0)
+        if _q_h_low < q_c:
+            return out("cloud", "llm", "llm",
+                       "hybrid 质量优势不显著（CI 下界 %.4f < cloud %.4f）"
+                       "⇒ 云（质量第一：无显著优势时取低墙钟）" % (_q_h_low, q_c),
+                       {"cloud": cloud, "hybrid": hyb})
     if t_c and t_h > t_c * TOKEN_MARGIN:
         return out("cloud", "llm", "llm",
                    "hybrid tokens 不省（%.0f vs %.0f）⇒ 云" % (t_h, t_c),
