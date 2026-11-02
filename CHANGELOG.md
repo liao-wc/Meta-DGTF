@@ -107,6 +107,10 @@ App 2.1.08（2026-11-02，PATCH · 预算估算按任务形态分档）】
 【App 2.1.14（2026-11-02，PATCH · 质量显著性门）】
 - 非 quality_first：hybrid 质量 CI 下界 > cloud 均值才选 hybrid；n15 下界 0.1039 < 0.1094 ⇒ 默认 cloud。
 - quality_first=True 保留 hybrid 选择；深链路仍默认 cloud；App selftest 475/0。
+【App 2.1.15（2026-11-02，PATCH · 深链路 cloud 默认串行+墙钟预算例外）】
+- 方差研究：serial n=4 中位 cap .899/ready 3/4；B n=3 中位 .377/ready 1/3（墙钟 B 345–380s vs serial 640–730s）。
+- 质量第一 ⇒ 深链路 cloud 默认 serial；显式 wall_budget_s/max_seconds 时用 B。
+- App selftest 475/0。
 【V2.2.123（2026-11-01，PATCH · api.local_llm 优先级修复）】
 
 【主题】修正 output.local_llm 反向覆盖 api.local_llm。
@@ -694,6 +698,3 @@ App 2.0.85）】
 【V2.2.77（2026-10-30，PATCH · 修复 v2_online route/rounds 透传降质；App 2.0.82）】
 - 生产引擎：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.77.py（__version__=2.2.77；引擎侧零行为差）；
   App 2.0.82。
-- ★ 根因：v2_online 返回 route=list、rounds=dict，server 写入 opts，build_cmd 旧实现 str(v)
-  把 Python repr 传给引擎 ⇒ 四层全跳过、圈数全忽略、1 次 call、答案靠证据拼、质量门 blocked。
-- ★ 修复：engine_runner.cli_value（list→0,1,both,all；dict→0:2,1:2；空/auto→空）；
