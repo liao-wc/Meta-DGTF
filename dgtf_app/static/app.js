@@ -2647,7 +2647,10 @@ function renderDash(d) {
     _rHtml = '<div class="dash-router">'
       + '<div class="dash-cap-head"><span class="chip">动态后端路由</span>'
       + '<span class="dash-cap-note">证据 ' + esc(String(_r.evidence || '-'))
-      + ' · ' + esc(String(_r.ts || '')) + ' · 本地' + (_r.local_ok ? '健康' : '不可用')
+      + ' · ' + esc(String(_r.ts || ''))
+      + ' · n ' + esc(String((((_r.points || {}).cloud) || {}).n || '-'))
+      + '/' + esc(String((((_r.points || {}).hybrid) || {}).n || '-'))
+      + ' · 本地' + (_r.local_ok ? '健康' : '不可用')
       + (_r.local_busy ? '/忙' : '') + '</span></div>'
       + '<div class="stat-row"><span class="stat-k">深链路默认</span>'
       + '<span class="stat-v">' + esc(String((_r.deep || {}).backend || '-')) + '</span></div>'

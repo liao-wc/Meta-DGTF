@@ -2636,8 +2636,10 @@ def main() -> int:
     check("★动态后端路由 endpoint 可用（/api/router/status）",
           _rs_code == 200 and isinstance(_rs, dict) and _rs.get("ok") is True
           and isinstance(_rs.get("deep"), dict) and isinstance(_rs.get("shallow"), dict)
-          and str((_rs.get("deep") or {}).get("backend")) in ("cloud", "hybrid", "local"),
-          repr(_rs)[:200])
+          and str((_rs.get("deep") or {}).get("backend")) in ("cloud", "hybrid", "local")
+          and isinstance(_rs.get("points"), dict)
+          and int((((_rs.get("points") or {}).get("cloud") or {}).get("n") or 0)) >= 3,
+          repr(_rs)[:220])
     check("★/api/dashboard.router 与路由卡片数据契约",
           isinstance(db, dict) and isinstance(db.get("router"), dict)
           and "deep" in (db.get("router") or {}) and "shallow" in (db.get("router") or {}),

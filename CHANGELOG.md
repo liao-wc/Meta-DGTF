@@ -42,6 +42,10 @@
 【App 2.1.04（2026-11-02，PATCH · 动态后端路由 endpoint 功能门禁）】
 - /api/router/status 与 /api/dashboard.router 纳入 App selftest 真实 HTTP 校验（不再仅源码断言）。
 - App selftest 472/0；fast_gate/一键验收见最新证据。
+【App 2.1.05（2026-11-02，PATCH · 路由读数增强）】
+- /api/router/status 返回 evidence points；读数台显示 n cloud/hybrid；selftest 增加 points 合同。
+- 本轮紧凑提示实验 V2.2.125 未达稳定收益，未发布。
+- App selftest 472/0；probe V2.2.124 82/82（GPU 争用）。
 【V2.2.123（2026-11-01，PATCH · api.local_llm 优先级修复）】
 
 【主题】修正 output.local_llm 反向覆盖 api.local_llm。
@@ -682,6 +686,3 @@ App 2.0.85）】
   --check 报 variance rows updated xN，--write 自动修正。
 - ★ 46 次历史：case0 均值 0.36（0.0–1.0）/ both 0.021（0–0.37）/ all 0.582（0.5–0.75）。
 - 验收：fast_gate 18/18；V2 71/71（1208 checks）；App selftest 459/0；一键验收 PASS 30 /
-  SKIP 0 / FAIL 0；e2e 18/18；四层 probe 84/84；发布流程门 pre/post-tag 全 PASS。零云 API。
-- 兼容性：只改发布工具；引擎零行为差；App 不变。
-- 标签：V2.2.73 / engine-V2.2.73（app-V2.0.81 不变，不移动）。
