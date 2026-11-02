@@ -1,0 +1,31 @@
+{
+ "note": "本地自省紧凑提示 hybrid A/B（临时 V2.2.125 candidate vs V2.2.124；Q1 一对后因混合结果中止）",
+ "protocol": {
+  "config": "_audit_tmp/cfg_cap_hybrid.yaml",
+  "route": "0,1",
+  "rounds": 2,
+  "web": "off"
+ },
+ "runs": [
+  {
+   "label": "base",
+   "engine": "V2.2.124",
+   "q": "2025年全球主要经济体的GDP增速分别是多少？",
+   "wall_s": 765.9,
+   "tokens": 241913,
+   "capability": 0.0795,
+   "sc_fail": 5,
+   "sc_low": 0
+  },
+  {
+   "label": "compact",
+   "engine": "V2.2.125-candidate",
+   "q": "2025年全球主要经济体的GDP增速分别是多少？",
+   "wall_s": 931.3,
+   "tokens": 273816,
+   "capability": 0.0941,
+   "sc_fail": 4,
+   "sc_low": 0
+  }
+ ]
+}
