@@ -126,6 +126,9 @@ App 2.1.08（2026-11-02，PATCH · 预算估算按任务形态分档）】
 【App 2.1.19（2026-11-03，PATCH · 默认 dual_judge_mode=auto）】
 - 双判 auto 2 样本：cap .8806/.9274、ready 2/2、墙钟 625/670s；对比 llm 历史中位 .899、ready 3/4、640–730s。
 - 预设 output.dual_judge_mode=auto；self_check 保持 llm；本地链/主配置不变；App selftest 476/0。
+【App 2.1.20（2026-11-03，PATCH · 真实 App 质量方差读数）】
+- /api/dashboard.real_evidence：各形态 n/均值/中位/min-max/ready 率/墙钟；读数台新增卡片。
+- 质量方差与 ready 率默认可见；App selftest 477/0。
 【V2.2.123（2026-11-01，PATCH · api.local_llm 优先级修复）】
 
 【主题】修正 output.local_llm 反向覆盖 api.local_llm。
@@ -691,7 +694,3 @@ App 2.0.85）】
 - 生产引擎：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.79.py（__version__=2.2.79）；
   证据模块 dgtf_engine/dgtf_v2/evidence.py 增加语言匹配。
 - ★ 根因：answer_from_evidence 只看相关度/官方性，中文题会把含 404 字面的日文网页片段当答案。
-- ★ 修复：中文题下日文假名片段 -0.9 降权、中文证据 +0.25；仅 score>0 生效（保 relevance gate）；
-  日文题不降权日文证据；只改排序不改写原文。
-- ★ 新增 case_answer_language_preference；tests_evidence 22/22；无回归。
-- 验收：fast_gate 19/19；V2 71/71（1208 checks）；App selftest；一键验收；e2e 18/18；probe；

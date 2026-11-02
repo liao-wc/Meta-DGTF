@@ -2167,13 +2167,11 @@
    "audit_repaired": 0
   },
   {
-   "file": "20261103_010935_互联网之光博览会展示6G等前沿科技.packed.json",
-   "qtype": "reasoning",
-   "standard_all": false,
+   "file": "20261103_041007_AI科学家加速进化安全防线应如何升.packed.json",
+   "qtype": "decision",
+   "standard_all": true,
    "notes": {},
-   "layers_fail": [
-    "all"
-   ],
+   "layers_fail": [],
    "audit_bad": 0,
    "audit_repaired": 0
   }

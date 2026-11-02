@@ -1,0 +1,85 @@
+{
+ "note": "真实 App 质量方差证据索引（截至 2026-11-03）：caps/walls/tokens/ready 来自 docs/real_app_*.json",
+ "arms": {
+  "cloud_serial": {
+   "caps": [
+    0.9,
+    0.8975,
+    0.3968,
+    0.9056
+   ],
+   "walls": [
+    730.1,
+    645.1,
+    685.1,
+    640
+   ],
+   "tokens": [
+    382582,
+    413816,
+    424156,
+    416541
+   ],
+   "ready": [
+    true,
+    true,
+    false,
+    true
+   ]
+  },
+  "cloud_B": {
+   "caps": [
+    0.3482,
+    0.925,
+    0.3771
+   ],
+   "walls": [
+    345,
+    380,
+    380
+   ],
+   "tokens": [
+    334542,
+    366036,
+    352293
+   ],
+   "ready": [
+    false,
+    true,
+    false
+   ]
+  },
+  "dual_auto": {
+   "caps": [
+    0.8806,
+    0.9274
+   ],
+   "walls": [
+    625,
+    670
+   ],
+   "tokens": [
+    414782,
+    415766
+   ],
+   "ready": [
+    true,
+    true
+   ]
+  },
+  "fact_default_all": {
+   "caps": [
+    0.8557
+   ],
+   "walls": [
+    290
+   ],
+   "tokens": [
+    456514
+   ],
+   "ready": [
+    true
+   ]
+  }
+ }
+}
