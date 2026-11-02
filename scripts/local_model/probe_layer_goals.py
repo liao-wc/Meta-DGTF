@@ -838,7 +838,15 @@ def main(argv=None) -> int:
                          "shim_health": shim_h},
             "finished_at": time.strftime("%Y-%m-%d %H:%M:%S")}
     ev = Path(args.evidence) if args.evidence else EVIDENCE_DEFAULT
-    write_evidence(recs, ev, meta)
+    # ★ [2026-11-03] 只有全绿（无 FAIL、无 NOT_RUN）才覆盖 latest 证据；
+    #   超时/没跑通时写 *_partial.json，保留上一份有效 latest 供发布门禁使用。
+    if not FAIL and not NOT_RUN:
+        write_evidence(recs, ev, meta)
+    else:
+        _part = ev.with_name(ev.stem + "_partial.json")
+        write_evidence(recs, _part, meta)
+        print("\n⚠ 未全绿（FAIL=%d / NOT_RUN=%d）⇒ 已写 partial 证据，保留原 latest"
+              % (len(FAIL), len(NOT_RUN)))
 
     red = len(FAIL)
     not_run = len(NOT_RUN)
