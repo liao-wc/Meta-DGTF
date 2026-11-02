@@ -2519,7 +2519,11 @@ def build_plan(question: str, opts: dict | None = None, *,
         "effort": effort,
         "self_check_mode": scm,
         "self_check_mode_via": scm_via,
-        "backend_route": dict(_backend_route),
+        "backend_route": {**dict(_backend_route),
+                          "self_check_mode": (scm or _backend_route.get("self_check_mode")),
+                          "dual_judge_mode": (plan_extra_djm or djm
+                                             or _backend_route.get("dual_judge_mode")),
+                          "parallel": parallel},
         "dual_judge_mode": (plan_extra_djm or djm),
         # ★ [V2.2.28] 预算 warn/critical 时的运行期 token 硬上限（0=不限）
         "max_tokens": budget_max_tokens,

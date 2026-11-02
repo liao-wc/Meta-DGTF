@@ -1,5 +1,5 @@
 {
- "n_packs_with_trace": 227,
+ "n_packs_with_trace": 228,
  "n_fact": 188,
  "all_standard_true": 167,
  "waived_runs": 12,
@@ -2172,6 +2172,18 @@
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261103_060706_为什么城市热岛效应在夜间比白天更明显.packed.json",
+   "qtype": "reasoning",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "both",
+    "all"
+   ],
    "audit_bad": 0,
    "audit_repaired": 0
   }
