@@ -114,9 +114,12 @@ def select_backend(tier: str = "quality",
 
     # 1) 本地不可用/忙 ⇒ 云
     if not local_ok or local_busy:
+        # ★ [App 2.1.18] 本地 busy fail-open 时仍保留 deep_plan 标记，
+        #   让 build_plan 深链路 cloud 继续用 serial（质量第一），而不是退化为 B。
         return out("cloud", "llm", "llm",
                    "本地不可用/busy ⇒ 云主链（fail-open）",
-                   {"local_ok": local_ok, "local_busy": local_busy})
+                   {"local_ok": local_ok, "local_busy": local_busy,
+                    "deep_plan": bool(deep_plan)})
     # ★ [App 2.1.00] 证据健康门：缺证据/样本不足/过期 ⇒ 保守回云（质量优先）
     if points is None:
         _ok_ev, _why_ev = evidence_ok(ev)

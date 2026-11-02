@@ -119,6 +119,10 @@ App 2.1.08（2026-11-02，PATCH · 预算估算按任务形态分档）】
 - 显式墙钟预算+非 quality_first+本地健康 ⇒ 深链路 hybrid 串行（同墙钟质量更高、tokens 更少）。
 - 实测：B 预算路径 cap .102/345s/339k；hybrid .388/355s/301k。默认无预算仍 cloud serial。
 - App selftest 475/0。
+【App 2.1.18（2026-11-03，PATCH · busy fail-open 保留深链路 serial）】
+- 本地 busy fail-open 仍带 deep_plan 标记 ⇒ 深链路 cloud 继续 serial，不退化 B。
+- 撤销 App 2.1.17 墙钟预算 hybrid（实测 725s/451k/.399，不如 B 445–455s/370k/.37–.40）。
+- App selftest 476/0。
 【V2.2.123（2026-11-01，PATCH · api.local_llm 优先级修复）】
 
 【主题】修正 output.local_llm 反向覆盖 api.local_llm。
@@ -694,6 +698,3 @@ App 2.0.85）】
 【V2.2.78（2026-10-30，PATCH · tier_advice 证据驱动 + kind-aware；App 2.0.83）】
 - 生产引擎：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.78.py（__version__=2.2.78；引擎侧零行为差）；
   App 2.0.83。
-- ★ 真 API A/B：reasoning fast 省 ~3.6%、choice 省 ~2.3%、project fast 多 18.6%（只省墙钟）。
-- ★ tier_advice 改为只有 fast.tokens<=quality.tokens 才建议 fast；project 相关题按 project 证据判断，
-  建议 current 并写明理由；reasoning/choice 维持 fast。

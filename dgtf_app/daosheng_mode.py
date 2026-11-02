@@ -2063,32 +2063,18 @@ def build_plan(question: str, opts: dict | None = None, *,
         _backend_route = dict(_backend_route)
         _backend_route["parallel"] = "serial"
         warnings.append("hybrid 后端：采用串行（受控 A/B 显示质量/成本优于并行 B）")
-    elif (str(_backend_route.get("backend")) == "cloud"
+    elif (str(_backend_route.get("backend")) == "cloud" and tier == "quality"
           and bool((_backend_route.get("metrics") or {}).get("deep_plan"))):
-        # ★ [App 2.1.17] 墙钟预算模式：非 quality_first + 本地健康 ⇒ hybrid
-        #   Q2 实测 hybrid cap .388/355s/300.7k vs B .102/345s/339.4k。
-        if (_wall_budget and not quality_first
-                and bool(_lm.get("ok")) and not bool(_lm.get("busy"))):
-            ds = dict(ds)
-            ds["self_check_mode"] = "local"
-            ds["dual_judge_mode"] = "local"
-            engine_mode = "serial"
-            parallel = "serial"
-            _backend_route = dict(_backend_route)
-            _backend_route.update({
-                "backend": "hybrid", "self_check_mode": "local",
-                "dual_judge_mode": "local", "parallel": "serial",
-                "reason": "墙钟预算模式：hybrid 实测同墙钟质量更高/更省 tokens ⇒ hybrid",
-            })
-            warnings.append("墙钟预算模式：深链路切 hybrid（同墙钟质量更高）")
-        elif not _wall_budget:
-            # ★ [App 2.1.15] 深链路 cloud 默认串行（质量第一）。
+        if not _wall_budget:
+            # ★ [App 2.1.15] 默认（无墙钟预算）深链路 cloud 串行（质量第一）。
             engine_mode = "serial"
             parallel = "serial"
             _backend_route = dict(_backend_route)
             _backend_route["parallel"] = "serial"
-            warnings.append("深链路 cloud：默认串行（质量第一；显式墙钟预算时用 hybrid/B）")
+            warnings.append("深链路 cloud：默认串行（质量第一；显式墙钟预算时用并行 B）")
         else:
+            # ★ [App 2.1.18] 墙钟预算模式：实测 hybrid 墙钟 725s/451k、质量 .399，
+            #   不如 cloud B（345–455s/339–370k、质量 .10–.93）；效率档用 B，不再切 hybrid。
             warnings.append("深链路 cloud：显式墙钟预算 %s ⇒ 并行 B 换效率" % _wall_budget)
     if _unified_cfg:
         warnings.append(
