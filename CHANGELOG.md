@@ -39,6 +39,9 @@
 - 新增 /api/router/status：余额/证据/本地健康 + 深链路/浅链路默认决策与理由。
 - /api/dashboard.router 同步；读数台新增「动态后端路由」卡片。
 - App selftest 470/0。
+【App 2.1.04（2026-11-02，PATCH · 动态后端路由 endpoint 功能门禁）】
+- /api/router/status 与 /api/dashboard.router 纳入 App selftest 真实 HTTP 校验（不再仅源码断言）。
+- App selftest 472/0；fast_gate/一键验收见最新证据。
 【V2.2.123（2026-11-01，PATCH · api.local_llm 优先级修复）】
 
 【主题】修正 output.local_llm 反向覆盖 api.local_llm。
@@ -682,7 +685,3 @@ App 2.0.85）】
   SKIP 0 / FAIL 0；e2e 18/18；四层 probe 84/84；发布流程门 pre/post-tag 全 PASS。零云 API。
 - 兼容性：只改发布工具；引擎零行为差；App 不变。
 - 标签：V2.2.73 / engine-V2.2.73（app-V2.0.81 不变，不移动）。
-
-【V2.2.72（2026-10-30，PATCH · probe baseline 全目录复制；App 2.0.81 不变）】
-- 生产引擎：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.72.py（__version__=2.2.72；引擎侧零行为差）；
-  App 2.0.81 不变。

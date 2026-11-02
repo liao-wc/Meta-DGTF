@@ -1,10 +1,10 @@
 {
  "schema": "dgtf.release_process.v1",
- "ts": 1793599056.3614144,
- "iso": "2026-11-02T13:57:36",
+ "ts": 1793599814.9633,
+ "iso": "2026-11-02T14:10:14",
  "engine": "dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.2.124.py",
  "engine_version": "2.2.124",
- "app_version": "2.1.03",
+ "app_version": "2.1.04",
  "pre_tag": true,
  "post_tag": false,
  "passed": 30,
@@ -84,27 +84,27 @@
   {
    "name": "App 版本一致性",
    "status": "PASS",
-   "detail": "App 2.1.03"
+   "detail": "App 2.1.04"
   },
   {
    "name": "fast_gate 证据新鲜且全绿",
    "status": "PASS",
-   "detail": "2026-11-02T13:45:49"
+   "detail": "2026-11-02T14:01:46"
   },
   {
    "name": "v2_tests 证据新鲜且全绿",
    "status": "PASS",
-   "detail": "2026-11-02T13:49:01"
+   "detail": "2026-11-02T14:04:12"
   },
   {
    "name": "app_selftest 证据新鲜且全绿",
    "status": "PASS",
-   "detail": "2026-11-02T13:50:34"
+   "detail": "2026-11-02T14:06:04"
   },
   {
    "name": "acceptance 证据新鲜且全绿",
    "status": "PASS",
-   "detail": "2026-11-02T13:57:28"
+   "detail": "2026-11-02T14:10:07"
   },
   {
    "name": "fast_gate 引擎版本",
@@ -144,7 +144,7 @@
   {
    "name": "git 标签可读",
    "status": "PASS",
-   "detail": "305 个标签"
+   "detail": "306 个标签"
   },
   {
    "name": "V2.2.124",
@@ -157,7 +157,7 @@
    "detail": "pre-tag 模式：尚未打（commit 后 --post-tag 复核）"
   },
   {
-   "name": "app-V2.1.03",
+   "name": "app-V2.1.04",
    "status": "N/A",
    "detail": "pre-tag 模式：App 标签待复核"
   },
