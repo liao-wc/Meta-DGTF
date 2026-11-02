@@ -23,6 +23,10 @@
 - backend_router：balance<¥5 ⇒ cloud（不再选 hybrid 云调用）；<¥2 保留 local 兜底。
 - 与 App 2.0.94 预算降级阈值（¥5）对齐，避免低余额继续 hybrid 烧云。
 - App selftest 466/0；fast_gate/一键验收见最新证据。
+【App 2.1.00（2026-11-02，MINOR · 能力证据健康门 + 本地最后兜底）】
+- backend_router：证据每臂 n≥3、ts≤30 天，否则保守回 cloud；防止过期/小样本证据左右默认路由。
+- 余额<¥0.5 且本地健康 ⇒ local-only 最后兜底，避免完全失败。
+- App selftest 468/0；fast_gate/一键验收/默认 probe 见最新证据。
 【V2.2.123（2026-11-01，PATCH · api.local_llm 优先级修复）】
 
 【主题】修正 output.local_llm 反向覆盖 api.local_llm。
@@ -683,7 +687,3 @@ App 2.0.85）】
   App 2.0.81 不变。
 - ★ 引擎 playbook.readonly（默认 false）：跑后 EML 学习不落盘，基线不被改写。
 - ★ probe --baseline-playbook DIR（复制顶层文件到私有目录并只读）/ --readonly-playbook；
-  meta 记录 baseline_playbook/readonly_playbook。
-- ★ 实验：temp0+只读基线两次完全一致（32/32 calls、3/3 cand、0/0 settle，unmeasured）⇒
-  可复现性达成；但该基线不可测；可写状态曾 settle=3 但不可复现。
-- ★ 下一步：在只读基线中播种可判定候选状态，实现「可复现+可测」。

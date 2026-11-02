@@ -2714,6 +2714,17 @@ def main() -> int:
         check("backend_router：余额<¥5 ⇒ 不用 hybrid 云调用（预算守卫）",
               _s4.get("backend") == "cloud",
               repr(_s4))
+        _ok_ev, _why_ev = _BR.evidence_ok({"ts": "2020-01-01", "points": {
+            "cloud": {"n": 5}, "hybrid": {"n": 5}}})
+        _ok_ev2, _ = _BR.evidence_ok({"ts": "2026-11-02 06:28", "points": {
+            "cloud": {"n": 5}, "hybrid": {"n": 5}}})
+        check("backend_router：证据过期/样本不足 ⇒ 保守回云（证据健康门）",
+              _ok_ev is False and _ok_ev2 is True,
+              repr((_ok_ev, _why_ev, _ok_ev2)))
+        _s5 = _BR.select_backend("quality", 0.3, True, False, points=_pts)
+        check("backend_router：余额<¥0.5 ⇒ 本地最后兜底",
+              _s5.get("backend") == "local",
+              repr(_s5))
     except Exception as _bre:  # noqa: BLE001
         check("backend_router：纯函数可用", False, repr(_bre))
     # ── 参数往返：列表型键不能被写成字符串 ─────────────────────────
