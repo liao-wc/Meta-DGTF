@@ -1,5 +1,5 @@
 {
- "n_packs_with_trace": 226,
+ "n_packs_with_trace": 227,
  "n_fact": 188,
  "all_standard_true": 167,
  "waived_runs": 12,
@@ -2163,6 +2163,17 @@
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261103_010935_互联网之光博览会展示6G等前沿科技.packed.json",
+   "qtype": "reasoning",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "all"
+   ],
    "audit_bad": 0,
    "audit_repaired": 0
   }

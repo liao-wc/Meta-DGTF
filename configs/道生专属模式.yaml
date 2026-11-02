@@ -147,7 +147,7 @@ output:
   #    显著降质 ⇒ 道生专属模式（质量优先档）固定 llm。
   #    实验档（auto_narr/auto/local）只允许在显式 opt-in 的预算实验中使用。
   self_check_mode: llm
-  dual_judge_mode: llm
+  dual_judge_mode: auto
 
 # ---- V2 影子调度：只观察、不改变执行；让 V2 面板持续有真实事件 ----
 scheduler:
