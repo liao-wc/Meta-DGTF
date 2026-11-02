@@ -91,6 +91,11 @@ App 2.1.08（2026-11-02，PATCH · 预算估算按任务形态分档）】
 - fast/深链路+web ⇒ 420k 下限；深链路 ⇒ 330k；其余 300k；budget_guard 接 task_hint。
 - 实测：心率题 420k、热岛题 330k；降低低余额成本意外。
 - App selftest 474/0。
+【App 2.1.11（2026-11-02，PATCH · n=15 证据接入路由）】
+- n=15：cloud 0.1094±0.0174/226,647/567s；hybrid 0.1196±0.0157/204,723(−9.7%)/656.7s(+15.8%)。
+- 第三轮质量持平（0.1062 vs 0.1063）⇒ 不宣称稳定质量增益；tokens 稳定更省。
+- backend_router 优先读 n15 证据；深链路默认云理由更新（两真实样本 cloud 质量更高）。
+- App selftest 474/0。
 【V2.2.123（2026-11-01，PATCH · api.local_llm 优先级修复）】
 
 【主题】修正 output.local_llm 反向覆盖 api.local_llm。
@@ -694,27 +699,3 @@ App 2.0.85）】
   App 2.0.81 不变。
 - ★ audit_dynamic_matrix.py 抽出 detect_violations 纯函数 + self_test：3 个人为违法行必须被抓，
   否则脚本失败（防「永远 PASS」）。
-- ★ 自检 3/3 mutants caught；36 组合 0 违反。
-- 验收：fast_gate 19/19；V2 71/71（1208 checks）；App selftest 459/0；一键验收 PASS 30 /
-  SKIP 0 / FAIL 0；e2e 18/18；四层 probe 84/84；发布流程门 pre/post-tag 全 PASS。零云 API。
-- 兼容性：只改测试工具；引擎零行为差；App 不变。
-- 标签：V2.2.76 / engine-V2.2.76（app-V2.0.81 不变，不移动）。
-
-【V2.2.75（2026-10-30，PATCH · fast_gate 动态矩阵检查；App 2.0.81 不变）】
-- 生产引擎：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.75.py（__version__=2.2.75；引擎侧零行为差）；
-  App 2.0.81 不变。
-- ★ fast_gate 新增 dynamic_matrix 检查（18→19）：36 组合 0 违反才 PASS；
-  acceptance_semantics 期望 19。
-- ★ 防配置回归：<¥8 fast、≥¥8 quality/B、fact/choice web on、tier↔engine_mode 一致。
-- 验收：fast_gate 19/19；V2 71/71（1208 checks）；App selftest 459/0；一键验收 PASS 30 /
-  SKIP 0 / FAIL 0；e2e 18/18；四层 probe 84/84；发布流程门 pre/post-tag 全 PASS。零云 API。
-- 兼容性：只改测试/验证工具；引擎零行为差；App 不变。
-- 标签：V2.2.75 / engine-V2.2.75（app-V2.0.81 不变，不移动）。
-
-【V2.2.74（2026-10-30，PATCH · 动态配置决策矩阵审计；App 2.0.81 不变）】
-- 生产引擎：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.74.py（__version__=2.2.74；引擎侧零行为差）；
-  App 2.0.81 不变。
-- ★ 新增 scripts/local_model/audit_dynamic_matrix.py：4 题型 × 9 档余额 = 36 组合，
-  调用 build_plan 记录 tier/engine_mode/web/parallel 等并检查硬约束；证据
-  docs/dynamic_matrix_audit_20261030.json。
-- ★ 结果：0 违反；<¥8 一律 fast、≥¥8 quality/B；fact/choice 始终 web on；

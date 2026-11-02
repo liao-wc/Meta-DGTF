@@ -1,9 +1,9 @@
 {
   "ok": true,
   "question": "成年人正常心率是多少次每分钟",
-  "wall_sec": 47.0,
+  "wall_sec": 315.0,
   "exit": 0,
-  "packed": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_e2e_local\\20261102_171330_成年人正常心率是多少次每分钟.packed.json",
+  "packed": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_e2e_local\\20261102_194832_成年人正常心率是多少次每分钟.packed.json",
   "quality_keys": [
     "alert",
     "answer_gates",
@@ -63,52 +63,76 @@
   },
   "llm_by_stage": [
     {
+      "stage": "manifest",
+      "calls": 8,
+      "tokens": 10669,
+      "ms": 74563
+    },
+    {
       "stage": "expand_pair_merged",
       "calls": 5,
-      "tokens": 7607,
-      "ms": 77
+      "tokens": 8982,
+      "ms": 39588
     },
     {
       "stage": "expand_pair_merged_fixup",
-      "calls": 5,
-      "tokens": 7185,
-      "ms": 85
+      "calls": 4,
+      "tokens": 6678,
+      "ms": 22228
+    },
+    {
+      "stage": "he_amps",
+      "calls": 3,
+      "tokens": 6326,
+      "ms": 37203
     },
     {
       "stage": "re_anchor",
       "calls": 5,
-      "tokens": 5200,
-      "ms": 113
+      "tokens": 5555,
+      "ms": 18120
     },
     {
-      "stage": "manifest",
-      "calls": 5,
-      "tokens": 4635,
-      "ms": 88
+      "stage": "ing",
+      "calls": 3,
+      "tokens": 4643,
+      "ms": 28174
+    },
+    {
+      "stage": "dual_judge",
+      "calls": 3,
+      "tokens": 3463,
+      "ms": 30677
+    },
+    {
+      "stage": "self_check",
+      "calls": 3,
+      "tokens": 2991,
+      "ms": 21862
     },
     {
       "stage": "adjudicate_sub_tristate_multi",
       "calls": 3,
       "tokens": 1525,
-      "ms": 43
+      "ms": 51
     },
     {
       "stage": "check_input_sanity",
       "calls": 1,
       "tokens": 671,
-      "ms": 1070
+      "ms": 1045
     },
     {
       "stage": "assess_decidability",
       "calls": 1,
       "tokens": 599,
-      "ms": 19
+      "ms": 7
     },
     {
       "stage": "decompose_koan",
       "calls": 1,
       "tokens": 391,
-      "ms": 30
+      "ms": 6
     },
     {
       "stage": "json_repair",
@@ -117,7 +141,7 @@
       "ms": 0
     }
   ],
-  "llm_calls": 27,
+  "llm_calls": 41,
   "checks": 18,
   "fails": []
 }
