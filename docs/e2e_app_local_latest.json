@@ -1,9 +1,9 @@
 {
   "ok": true,
   "question": "成年人正常心率是多少次每分钟",
-  "wall_sec": 68.9,
+  "wall_sec": 26.1,
   "exit": 0,
-  "packed": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_e2e_local\\20261102_205158_成年人正常心率是多少次每分钟.packed.json",
+  "packed": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_e2e_local\\20261102_210928_成年人正常心率是多少次每分钟.packed.json",
   "quality_keys": [
     "alert",
     "answer_gates",
@@ -66,19 +66,19 @@
       "stage": "manifest",
       "calls": 8,
       "tokens": 10669,
-      "ms": 170
+      "ms": 147
     },
     {
       "stage": "expand_pair_merged",
       "calls": 5,
       "tokens": 8982,
-      "ms": 108
+      "ms": 95
     },
     {
       "stage": "expand_pair_merged_fixup",
       "calls": 4,
       "tokens": 6678,
-      "ms": 47
+      "ms": 73
     },
     {
       "stage": "he_amps",
@@ -90,19 +90,19 @@
       "stage": "re_anchor",
       "calls": 5,
       "tokens": 5555,
-      "ms": 83
+      "ms": 90
     },
     {
       "stage": "ing",
       "calls": 3,
       "tokens": 4643,
-      "ms": 65
+      "ms": 45
     },
     {
       "stage": "dual_judge",
       "calls": 3,
       "tokens": 3463,
-      "ms": 294
+      "ms": 287
     },
     {
       "stage": "self_check",
@@ -114,19 +114,19 @@
       "stage": "adjudicate_sub_tristate_multi",
       "calls": 3,
       "tokens": 1525,
-      "ms": 48
+      "ms": 46
     },
     {
       "stage": "check_input_sanity",
       "calls": 1,
       "tokens": 671,
-      "ms": 1016
+      "ms": 947
     },
     {
       "stage": "assess_decidability",
       "calls": 1,
       "tokens": 599,
-      "ms": 27
+      "ms": 18
     },
     {
       "stage": "decompose_koan",

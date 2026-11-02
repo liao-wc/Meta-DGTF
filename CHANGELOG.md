@@ -104,6 +104,9 @@ App 2.1.08（2026-11-02，PATCH · 预算估算按任务形态分档）】
 - 追加样本：B 可达 0.925/380s；串行第3样本 0.3968/685s，质量优势不稳健。
 - 撤销 App 2.1.12 深链路 cloud 串行化，恢复默认并行 B（质量无稳定损失，墙钟/tokens 更低）。
 - App selftest 474/0。
+【App 2.1.14（2026-11-02，PATCH · 质量显著性门）】
+- 非 quality_first：hybrid 质量 CI 下界 > cloud 均值才选 hybrid；n15 下界 0.1039 < 0.1094 ⇒ 默认 cloud。
+- quality_first=True 保留 hybrid 选择；深链路仍默认 cloud；App selftest 475/0。
 【V2.2.123（2026-11-01，PATCH · api.local_llm 优先级修复）】
 
 【主题】修正 output.local_llm 反向覆盖 api.local_llm。
@@ -694,6 +697,3 @@ App 2.0.85）】
 - ★ 根因：v2_online 返回 route=list、rounds=dict，server 写入 opts，build_cmd 旧实现 str(v)
   把 Python repr 传给引擎 ⇒ 四层全跳过、圈数全忽略、1 次 call、答案靠证据拼、质量门 blocked。
 - ★ 修复：engine_runner.cli_value（list→0,1,both,all；dict→0:2,1:2；空/auto→空）；
-  server 应用前规范化；test_dynamic_opt D2b/D2c 回归（134/134）。
-- ★ 端到端真 API 验证：calls 1→91、tokens 570→699,592、调度日志恢复 0 → 1 → both → all、
-  圈数 0:2,1:3,both:2,all:2、answer_quality needs_evidence→verified、answer_ready False→True。
