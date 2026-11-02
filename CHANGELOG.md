@@ -53,6 +53,10 @@
 【App 2.1.07（2026-11-02，PATCH · 预算估算下限校准）】
 - 预算 est_tokens 下限 50k→300k：真实 fast+web 439k、深链路 cloud 328k，旧下限严重低估。
 - 预算守卫/续航更保守，降低低余额成本意外；App selftest 473/0。
+【App 2.1.08（2026-11-02，PATCH · 预算估算按任务形态分档）】
+- fast/深链路+web ⇒ 420k 下限；深链路 ⇒ 330k；其余 300k；budget_guard 接 task_hint。
+- 实测：心率题 420k、热岛题 330k；降低低余额成本意外。
+- App selftest 474/0。
 【V2.2.123（2026-11-01，PATCH · api.local_llm 优先级修复）】
 
 【主题】修正 output.local_llm 反向覆盖 api.local_llm。
@@ -680,6 +684,3 @@ App 2.0.85）】
   调用 build_plan 记录 tier/engine_mode/web/parallel 等并检查硬约束；证据
   docs/dynamic_matrix_audit_20261030.json。
 - ★ 结果：0 违反；<¥8 一律 fast、≥¥8 quality/B；fact/choice 始终 web on；
-  reasoning/project fast 档 web off。
-- 验收：fast_gate 18/18；V2 71/71（1208 checks）；App selftest 459/0；一键验收 PASS 30 /
-  SKIP 0 / FAIL 0；e2e 18/18；四层 probe 84/84；发布流程门 pre/post-tag 全 PASS。零云 API。

@@ -19,13 +19,13 @@
 | 对象 | 命名 |
 |---|---|
 | 生产引擎 | dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.124.py |
-| App | 2.1.07（预算估算下限校准 + 预算档可见 + 路由读数 + endpoint 功能门禁） |
+| App | 2.1.08（预算估算按形态分档 + 预算档可见 + 路由读数 + endpoint 功能门禁） |
 | V2 核心 | dgtf_engine/dgtf_v2/ |
 | 融合实现 | Meta-DGTF-V2.2.124.py 内联（history + behavior；融合目标版本仍为 2.2.0 谱系） |
 | 历史清单 | dgtf_engine/dgtf_v2/history_manifest.json（数据） |
 | 单引擎融合判据 | dgtf_engine/dgtf_v2/tests_inline_fusion.py |
 | 主版本标签 | V2.2.124 |
-| App 发布标签 | app-V2.1.07 |
+| App 发布标签 | app-V2.1.08 |
 | Engine 发布标签 | engine-V2.2.124 |
 | 发布说明 | docs/releases/V2.2.124.md |
 | 收束报告 | V2.2.124-收束报告.md |

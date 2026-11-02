@@ -2705,6 +2705,14 @@ def main() -> int:
         check("预算估算下限校准：est_tokens>=300k（真实 fast+web/深链路量级）",
               int(_bgv.get("est_tokens") or 0) >= 300000,
               repr(_bgv)[:160])
+        _bg_fw = _DSB.budget_guard({"episodes": {}}, None, balance_cny=10.0,
+                                   is_mock=True, task_hint={"fast": True, "web": True})
+        _bg_dp = _DSB.budget_guard({"episodes": {}}, None, balance_cny=10.0,
+                                   is_mock=True, task_hint={"deep": True})
+        check("预算按形态分档：fast+web>=420k、深链路>=330k",
+              int(_bg_fw.get("est_tokens") or 0) >= 420000
+              and int(_bg_dp.get("est_tokens") or 0) >= 330000,
+              repr((_bg_fw.get("est_tokens"), _bg_dp.get("est_tokens"))))
     except Exception as _bge:  # noqa: BLE001
         check("预算估算下限校准：est_tokens>=300k（真实 fast+web/深链路量级）",
               False, repr(_bge))
