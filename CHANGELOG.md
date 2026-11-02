@@ -132,6 +132,10 @@ App 2.1.08（2026-11-02，PATCH · 预算估算按任务形态分档）】
 【App 2.1.21（2026-11-03，PATCH · backend_route 审计回显实际机制）】
 - 修复 fail-open 时 backend_route 固定 llm/llm 与实际 auto/serial 不一致；改为回显实际生效 scm/djm/parallel。
 - 实测 deep：cloud/auto/auto/serial；App selftest 477/0。
+【App 2.1.22（2026-11-03，PATCH · 撤销 dual_judge=auto 默认）】
+- dual auto 5 样本中位 .389/ready 2/5；llm/llm 5 样本中位 .8975/ready 4/5；同期 .3607/.3897 vs .8779。
+- 撤销 App 2.1.19 默认 auto，恢复 dual_judge=llm；self_check/深链路 serial 不变。
+- App selftest 477/0。
 【V2.2.123（2026-11-01，PATCH · api.local_llm 优先级修复）】
 
 【主题】修正 output.local_llm 反向覆盖 api.local_llm。
@@ -691,8 +695,3 @@ App 2.0.85）】
   锚点与语言两难如实记录；不翻译不改写。证据 docs/diag_answer_language_20261030.json。
 - 验收：fast_gate 19/19；V2 71/71（1210 checks）；App selftest；一键验收；e2e 18/18；probe；
   发布流程门 pre/post-tag 全 PASS。云 API 约 ¥2.7（余额 8.49→6.40）。
-- 标签：V2.2.80 / engine-V2.2.80（app-V2.0.83 不变，不移动）。
-
-【V2.2.79（2026-10-30，PATCH · 证据答案语言匹配；App 2.0.83）】
-- 生产引擎：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.79.py（__version__=2.2.79）；
-  证据模块 dgtf_engine/dgtf_v2/evidence.py 增加语言匹配。
