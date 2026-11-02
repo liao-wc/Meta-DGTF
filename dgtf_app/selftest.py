@@ -2701,6 +2701,11 @@ def main() -> int:
               _s2.get("backend") == "cloud"
               and _s2.get("self_check_mode") == "llm",
               repr(_s2))
+        _s3 = _BR.select_backend("quality", 20.0, True, False,
+                                 quality_first=True, project_related=True, points=_pts)
+        check("backend_router：project 题 ⇒ 回退 cloud（受控 A/B 项目题 hybrid 更差）",
+              _s3.get("backend") == "cloud",
+              repr(_s3))
     except Exception as _bre:  # noqa: BLE001
         check("backend_router：纯函数可用", False, repr(_bre))
     # ── 参数往返：列表型键不能被写成字符串 ─────────────────────────

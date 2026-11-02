@@ -1,7 +1,7 @@
 {
- "n_packs_with_trace": 221,
- "n_fact": 186,
- "all_standard_true": 166,
+ "n_packs_with_trace": 223,
+ "n_fact": 188,
+ "all_standard_true": 167,
  "waived_runs": 12,
  "waived_unsettled": {
   "1": 9,
@@ -9,8 +9,8 @@
  },
  "fact_fail_layers": {
   "1": 5,
-  "both": 11,
-  "all": 18
+  "both": 12,
+  "all": 19
  },
  "audit_repaired_rows": 49,
  "audit_unrepaired_rows": 0,
@@ -2115,6 +2115,27 @@
     "both",
     "all"
    ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261102_071359_2025年全球主要经济体的GDP增速分别.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261102_072050_11月起这些医药健康新规将实施重点是什.packed.json",
+   "qtype": "fact",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
    "audit_bad": 0,
    "audit_repaired": 0
   }
