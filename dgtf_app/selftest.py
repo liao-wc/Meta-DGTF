@@ -2777,6 +2777,13 @@ def main() -> int:
         check("backend_router：hybrid 质量优势不显著 ⇒ 默认云（显著性子集）",
               _s7.get("backend") == "cloud",
               repr(_s7))
+        _s8 = _BR.select_backend("quality", 20.0, True, True,
+                                 deep_plan=True, points=_pts)
+        check("backend_router：本地 busy fail-open 仍保留 deep_plan 标记（深链路转 serial）",
+              _s8.get("backend") == "cloud"
+              and bool((_s8.get("metrics") or {}).get("deep_plan")),
+              repr(_s8))
+
         _s6 = _BR.select_backend("quality", 20.0, True, False,
                                  quality_first=False, deep_plan=True, points=_pts)
         check("backend_router：深链路非 quality_first ⇒ 回 cloud（墙钟保护）",
