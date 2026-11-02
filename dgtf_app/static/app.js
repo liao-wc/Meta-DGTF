@@ -2650,6 +2650,7 @@ function renderDash(d) {
       + ' · ' + esc(String(_r.ts || ''))
       + ' · n ' + esc(String((((_r.points || {}).cloud) || {}).n || '-'))
       + '/' + esc(String((((_r.points || {}).hybrid) || {}).n || '-'))
+      + ' · 预算档 ' + esc(String(_r.budget_tier || '-'))
       + ' · 本地' + (_r.local_ok ? '健康' : '不可用')
       + (_r.local_busy ? '/忙' : '') + '</span></div>'
       + '<div class="stat-row"><span class="stat-k">深链路默认</span>'

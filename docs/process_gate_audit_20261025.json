@@ -1,7 +1,7 @@
 {
- "n_packs_with_trace": 227,
- "n_fact": 190,
- "all_standard_true": 167,
+ "n_packs_with_trace": 228,
+ "n_fact": 191,
+ "all_standard_true": 168,
  "waived_runs": 12,
  "waived_unsettled": {
   "1": 9,
@@ -12,7 +12,7 @@
   "both": 14,
   "all": 21
  },
- "audit_repaired_rows": 51,
+ "audit_repaired_rows": 52,
  "audit_unrepaired_rows": 0,
  "rows": [
   {
@@ -2189,6 +2189,15 @@
    ],
    "audit_bad": 0,
    "audit_repaired": 0
+  },
+  {
+   "file": "20261102_154301_成年人正常心率是多少次每分钟.packed.json",
+   "qtype": "fact",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 1,
+   "audit_repaired": 1
   }
  ]
 }

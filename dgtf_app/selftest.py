@@ -2638,8 +2638,10 @@ def main() -> int:
           and isinstance(_rs.get("deep"), dict) and isinstance(_rs.get("shallow"), dict)
           and str((_rs.get("deep") or {}).get("backend")) in ("cloud", "hybrid", "local")
           and isinstance(_rs.get("points"), dict)
-          and int((((_rs.get("points") or {}).get("cloud") or {}).get("n") or 0)) >= 3,
-          repr(_rs)[:220])
+          and int((((_rs.get("points") or {}).get("cloud") or {}).get("n") or 0)) >= 3
+          and str(_rs.get("budget_tier")) in ("quality", "fast_degraded",
+                                              "local_first", "local_last", "unknown"),
+          repr(_rs)[:240])
     check("★/api/dashboard.router 与路由卡片数据契约",
           isinstance(db, dict) and isinstance(db.get("router"), dict)
           and "deep" in (db.get("router") or {}) and "shallow" in (db.get("router") or {}),

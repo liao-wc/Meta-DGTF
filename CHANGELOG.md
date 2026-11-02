@@ -46,6 +46,10 @@
 - /api/router/status 返回 evidence points；读数台显示 n cloud/hybrid；selftest 增加 points 合同。
 - 本轮紧凑提示实验 V2.2.125 未达稳定收益，未发布。
 - App selftest 472/0；probe V2.2.124 82/82（GPU 争用）。
+【App 2.1.06（2026-11-02，PATCH · 预算档可见 + 低预算实测）】
+- /api/router/status 返回 budget_tier（quality/fast_degraded/local_first/local_last）；读数台显示预算档。
+- 低预算真实任务：tier=fast/web on/cloud，190s/439,109 tokens/cap 0.4505；tokens 明显高于预算估算。
+- 默认 probe 82/82（442 calls/1670.8s，GPU 争用；质量读数波动，不宣称稳定达成）。
 【V2.2.123（2026-11-01，PATCH · api.local_llm 优先级修复）】
 
 【主题】修正 output.local_llm 反向覆盖 api.local_llm。
@@ -682,7 +686,3 @@ App 2.0.85）】
 【V2.2.73（2026-10-30，PATCH · sync 方差行自动同步；App 2.0.81 不变）】
 - 生产引擎：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.73.py（__version__=2.2.73；引擎侧零行为差）；
   App 2.0.81 不变。
-- ★ sync_readme_numbers.py 接入四层读数方差两行（读取 variance JSON，按前缀整行重写）；
-  --check 报 variance rows updated xN，--write 自动修正。
-- ★ 46 次历史：case0 均值 0.36（0.0–1.0）/ both 0.021（0–0.37）/ all 0.582（0.5–0.75）。
-- 验收：fast_gate 18/18；V2 71/71（1208 checks）；App selftest 459/0；一键验收 PASS 30 /
