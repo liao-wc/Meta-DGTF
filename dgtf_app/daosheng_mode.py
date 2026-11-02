@@ -116,6 +116,10 @@ _BUILTIN_DS = {
                # ★ [App 2.1.07] 估算下限校准：真实 fast+web 439k、深链路 cloud 327k，
                #   旧 50k 下限严重低估 ⇒ 300k 下限（保守预算，不改变质量档策略）。
                "est_tokens_floor": 300000,
+               # ★ [App 2.1.08] 按任务形态分档估算下限（真实任务校准）：
+               #   fast+web 439k；深链路 cloud 328k；其余 300k。
+               "est_tokens_floor_fast_web": 420000,
+               "est_tokens_floor_deep": 330000,
                "raw_max_tokens_fallback": 2000000,
                # ★ [V2.2.24] 动态配置：预留比例/临界倍数/降档圈数模板
                "reserve_ratio": 0.5, "critical_est_mult": 1.2,
@@ -997,7 +1001,8 @@ def _latest_packed_raw_max() -> int:
 
 
 def budget_guard(history: dict, preset: dict | None = None, *,
-                 balance_cny=_UNSET, is_mock: bool = False) -> dict:
+                 balance_cny=_UNSET, is_mock: bool = False,
+                 task_hint: dict | None = None) -> dict:
     """预算守卫：余额 + 历史中位 tokens + 引擎预算上限 → ok|degrade|warn。
 
     fail-open：余额查询失败/未知时 decision=ok（继续），只写 warning。
@@ -1015,6 +1020,12 @@ def budget_guard(history: dict, preset: dict | None = None, *,
         cfg.get("est_tokens_default") or 1300000)
     # 引擎预算上限推断：历史中位与 raw_max 取小（超预算会硬停，估费用按实际可跑量）。
     _floor = int(cfg.get("est_tokens_floor") or 300000)
+    _hint = task_hint or {}
+    if _hint.get("web") and (_hint.get("fast") or _hint.get("deep")):
+        # 事实/联网任务即使当前仍处质量档（降级前）也按 fast+web 量级估。
+        _floor = max(_floor, int(cfg.get("est_tokens_floor_fast_web") or 420000))
+    elif _hint.get("deep"):
+        _floor = max(_floor, int(cfg.get("est_tokens_floor_deep") or 330000))
     est_tokens = max(_floor, min(est_tokens, int(raw_max * 0.97)))
     cny_per_m = float(cfg.get("cny_per_million_tokens") or 2.0)
     est_cost = round(est_tokens / 1_000_000.0 * cny_per_m, 2)
@@ -1825,7 +1836,16 @@ def build_plan(question: str, opts: dict | None = None, *,
         if _scm0 == "local":
             _busy_fallback = True
             warnings.append("本地服务忙（busy_now）→ 本次 self_check 改走云端 llm")
-    bg = budget_guard(history, ds, balance_cny=balance_cny, is_mock=is_mock)
+    _sc_bg = _scenario_of(m4)
+    _route_bg = [str(x) for x in (ds.get("route") or [])]
+    _hint_bg = {
+        "fast": tier == "fast",
+        "web": bool(_sc_bg.get("require_web") or str(_sc_bg.get("kind") or "") == "fact"),
+        "deep": bool(("both" in _route_bg) or ("all" in _route_bg)
+                     or str(ds.get("rounds") or "auto") == "auto"),
+    }
+    bg = budget_guard(history, ds, balance_cny=balance_cny, is_mock=is_mock,
+                      task_hint=_hint_bg)
     degrade_reason = ""
     if tier == "quality" and bg.get("decision") in ("degrade", "warn"):
         _sc0 = _scenario_of(m4)

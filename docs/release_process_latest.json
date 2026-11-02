@@ -1,15 +1,15 @@
 {
  "schema": "dgtf.release_process.v1",
- "ts": 1793607290.1276321,
- "iso": "2026-11-02T16:14:50",
+ "ts": 1793610844.8537908,
+ "iso": "2026-11-02T17:14:04",
  "engine": "dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.2.124.py",
  "engine_version": "2.2.124",
- "app_version": "2.1.07",
+ "app_version": "2.1.08",
  "pre_tag": true,
  "post_tag": false,
  "passed": 30,
  "failed": 0,
- "na": 5,
+ "na": 3,
  "checks": [
   {
    "name": "引擎动态发现",
@@ -84,27 +84,27 @@
   {
    "name": "App 版本一致性",
    "status": "PASS",
-   "detail": "App 2.1.07"
+   "detail": "App 2.1.08"
   },
   {
    "name": "fast_gate 证据新鲜且全绿",
    "status": "PASS",
-   "detail": "2026-11-02T16:07:30"
+   "detail": "2026-11-02T17:01:04"
   },
   {
    "name": "v2_tests 证据新鲜且全绿",
    "status": "PASS",
-   "detail": "2026-11-02T16:09:55"
+   "detail": "2026-11-02T17:04:10"
   },
   {
    "name": "app_selftest 证据新鲜且全绿",
    "status": "PASS",
-   "detail": "2026-11-02T16:10:53"
+   "detail": "2026-11-02T17:05:35"
   },
   {
    "name": "acceptance 证据新鲜且全绿",
    "status": "PASS",
-   "detail": "2026-11-02T16:14:41"
+   "detail": "2026-11-02T17:13:31"
   },
   {
    "name": "fast_gate 引擎版本",
@@ -144,7 +144,7 @@
   {
    "name": "git 标签可读",
    "status": "PASS",
-   "detail": "309 个标签"
+   "detail": "310 个标签"
   },
   {
    "name": "V2.2.124",
@@ -157,7 +157,7 @@
    "detail": "pre-tag 模式：尚未打（commit 后 --post-tag 复核）"
   },
   {
-   "name": "app-V2.1.07",
+   "name": "app-V2.1.08",
    "status": "N/A",
    "detail": "pre-tag 模式：App 标签待复核"
   },
@@ -174,17 +174,7 @@
   {
    "name": "dsh_loop_check PASS 项",
    "status": "PASS",
-   "detail": "5 项"
-  },
-  {
-   "name": "dsh_loop_check B.  最新真跑离线质量门预检  20261102_142116_",
-   "status": "N/A",
-   "detail": "最新生产真跑处于预算守卫降级档（余额低于预算阈值）⇒ fast 档 answer_quality=unverified；预算边界，非本版回归（预算降级标记=是）"
-  },
-  {
-   "name": "dsh_loop_check 退出码",
-   "status": "N/A",
-   "detail": "FAIL 项全部归为证据/环境边界（见上），退出码 1"
+   "detail": "6 项"
   }
  ],
  "ok": true
