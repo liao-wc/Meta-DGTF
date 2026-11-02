@@ -1,0 +1,28 @@
+{
+ "arm": "default_q3",
+ "tid": "20261103_015116_1cfb60",
+ "status": "done",
+ "wall_s": 240.0,
+ "tokens": 348416,
+ "output_name": "20261103_015512_一个团队应该先做用户增长还是先做收入.md",
+ "error": "",
+ "backend_route": {
+  "backend": "cloud",
+  "self_check_mode": "llm",
+  "dual_judge_mode": "llm",
+  "reason": "本地不可用/busy ⇒ 云主链（fail-open）",
+  "evidence": "docs/capability_pareto_n15_20261102.json",
+  "metrics": {
+   "local_ok": true,
+   "local_busy": true,
+   "deep_plan": true
+  },
+  "parallel": "serial"
+ },
+ "parallel": "serial",
+ "dual_judge_mode": "auto",
+ "capability": 0.4008,
+ "ready": false,
+ "quality": "unverified",
+ "cov": 0.5042
+}
