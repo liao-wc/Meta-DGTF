@@ -1,5 +1,5 @@
 {
- "n_packs_with_trace": 228,
+ "n_packs_with_trace": 230,
  "n_fact": 188,
  "all_standard_true": 167,
  "waived_runs": 12,
@@ -2176,7 +2176,20 @@
    "audit_repaired": 0
   },
   {
-   "file": "20261103_060706_为什么城市热岛效应在夜间比白天更明显.packed.json",
+   "file": "20261103_065359_为什么城市热岛效应在夜间比白天更明显.packed.json",
+   "qtype": "reasoning",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 2,
+   "audit_repaired": 2
+  },
+  {
+   "file": "20261103_070416_为什么城市热岛效应在夜间比白天更明显.packed.json",
    "qtype": "reasoning",
    "standard_all": false,
    "notes": {},
@@ -2184,6 +2197,15 @@
     "both",
     "all"
    ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261103_071430_11月3日火木伴月天象如何观测.packed.json",
+   "qtype": "decision",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
    "audit_bad": 0,
    "audit_repaired": 0
   }
