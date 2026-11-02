@@ -2063,6 +2063,15 @@ def build_plan(question: str, opts: dict | None = None, *,
         _backend_route = dict(_backend_route)
         _backend_route["parallel"] = "serial"
         warnings.append("hybrid 后端：采用串行（受控 A/B 显示质量/成本优于并行 B）")
+    elif (str(_backend_route.get("backend")) == "cloud"
+          and bool((_backend_route.get("metrics") or {}).get("deep_plan"))):
+        # ★ [App 2.1.12] 深链路 cloud 采用串行：真实 App 两样本 serial cloud 质量
+        #   0.900/0.8975（Q2），而默认并行 B 仅 0.3482；质量第一 ⇒ 深链路 quality 档串行。
+        engine_mode = "serial"
+        parallel = "serial"
+        _backend_route = dict(_backend_route)
+        _backend_route["parallel"] = "serial"
+        warnings.append("深链路 cloud：采用串行（真实 App 两样本质量显著高于并行 B）")
     if _unified_cfg:
         warnings.append(
             "统一模式配置：engine_mode=%s → parallel=%s/thinking=%s/effort=%s"

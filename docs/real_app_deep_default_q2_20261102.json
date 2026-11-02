@@ -1,0 +1,27 @@
+{
+ "arm": "default_deep_cloud_B",
+ "tid": "20261102_194948_360dfb",
+ "status": "done",
+ "wall_s": 345.0,
+ "tokens": 334542,
+ "output_name": "20261102_195532_为什么城市热岛效应在夜间比白天更明显.md",
+ "error": "",
+ "route": "0,1,both,all",
+ "rounds": "auto",
+ "parallel": "B",
+ "backend_route": {
+  "backend": "cloud",
+  "self_check_mode": "llm",
+  "dual_judge_mode": "llm",
+  "reason": "深链路（both/all/auto）真实 App 两样本 cloud 质量均更高（0.406 vs 0.399 / 0.900 vs 0.388）⇒ 云（质量第一）；墙钟可能高 1–2×（Q2 730s vs 355s），质量优先接受",
+  "evidence": "docs/capability_pareto_n15_20261102.json",
+  "metrics": {
+   "deep_plan": true
+  }
+ },
+ "capability": 0.3482,
+ "ready": false,
+ "quality": "verified",
+ "cov": 0.2409,
+ "archived": true
+}
