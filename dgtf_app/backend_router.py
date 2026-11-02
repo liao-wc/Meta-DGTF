@@ -129,3 +129,8 @@ def select_backend(tier: str = "quality",
     return out("hybrid", "local", "local",
                "质量档 + 本地健康 + hybrid 质量≥cloud−margin 且 tokens 更省 ⇒ hybrid",
                {"cloud": cloud, "hybrid": hyb})
+
+
+def parallel_for_backend(backend: str) -> str:
+    """hybrid 后端固定串行：受控 A/B 串行 hybrid 质量/成本优于并行 B。"""
+    return "serial" if str(backend) == "hybrid" else ""
