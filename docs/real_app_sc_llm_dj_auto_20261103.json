@@ -1,0 +1,13 @@
+{
+ "arm": "sc_llm_dj_auto",
+ "tid": "20261103_011532_df3740",
+ "status": "done",
+ "wall_s": 670.0,
+ "tokens": 415766,
+ "output_name": "20261103_012637_为什么城市热岛效应在夜间比白天更明显.md",
+ "error": "",
+ "capability": 0.9274,
+ "ready": true,
+ "quality": "verified",
+ "cov": 0.6368
+}

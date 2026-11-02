@@ -1,10 +1,10 @@
 {
  "ok": true,
- "generated_at": 1793628088.9517443,
+ "generated_at": 1793638894.734471,
  "counts": {
   "packed": 227,
-  "md": 926,
-  "run_json": 340,
+  "md": 959,
+  "run_json": 352,
   "verified": 155,
   "needs_evidence": 28,
   "unverified": 41,
@@ -109,18 +109,19 @@
  },
  "run_status": {
   "error": 6,
-  "done": 278,
+  "done": 289,
   "cancelled": 43,
   "interrupted": 12,
-  "?": 1
+  "?": 1,
+  "running": 1
  },
  "duplicate_questions": 53,
  "missing_md_n": 204,
- "missing_pack_n": 903,
+ "missing_pack_n": 936,
  "issues": [],
  "warnings": [
   "packed 无 md：204 条",
-  "md 无 packed：903 条",
+  "md 无 packed：936 条",
   "异常 run 状态：error=6, interrupted=12",
   "重复题目：53 组",
   "needs_evidence：28",
