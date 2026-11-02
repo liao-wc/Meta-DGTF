@@ -2703,8 +2703,8 @@ def main() -> int:
               repr(_s2))
         _s3 = _BR.select_backend("quality", 20.0, True, False,
                                  quality_first=True, project_related=True, points=_pts)
-        check("backend_router：project 题 ⇒ 回退 cloud（受控 A/B 项目题 hybrid 更差）",
-              _s3.get("backend") == "cloud",
+        check("backend_router：project 题不再硬切 cloud（n=10 复跑未支持题型例外）",
+              _s3.get("backend") == "hybrid",
               repr(_s3))
         check("backend_router：hybrid ⇒ 并行策略 serial（受控 A/B 质量/成本更优）",
               _BR.parallel_for_backend("hybrid") == "serial"
