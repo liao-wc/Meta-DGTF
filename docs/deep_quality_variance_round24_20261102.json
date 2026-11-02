@@ -1,0 +1,35 @@
+{
+ "question": "为什么城市热岛效应在夜间比白天更明显？",
+ "plan": {
+  "route": "0,1,both,all",
+  "rounds": "auto"
+ },
+ "runs": [
+  {
+   "arm": "B",
+   "tid": "20261102_211049_1ed955",
+   "status": "done",
+   "wall_s": 380.0,
+   "tokens": 352293,
+   "output_name": "20261102_211706_为什么城市热岛效应在夜间比白天更明显.md",
+   "error": "",
+   "capability": 0.3771,
+   "ready": false,
+   "quality": "verified",
+   "cov": 0.3857
+  },
+  {
+   "arm": "serial",
+   "tid": "20261102_211710_f2b088",
+   "status": "done",
+   "wall_s": 640.0,
+   "tokens": 416541,
+   "output_name": "20261102_212746_为什么城市热岛效应在夜间比白天更明显.md",
+   "error": "",
+   "capability": 0.9056,
+   "ready": true,
+   "quality": "verified",
+   "cov": 0.5278
+  }
+ ]
+}
