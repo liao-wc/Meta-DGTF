@@ -24,6 +24,9 @@ QUALITY_MARGIN = 0.03          # hybrid 质量允许比 cloud 低不超过 3pp
 TOKEN_MARGIN = 1.02            # hybrid tokens 不超过 cloud 的 102%
 WALL_RATIO_LIMIT = 1.15        # 非 quality_first 时 hybrid 墙钟不超过 cloud 的 115%
 LOW_BALANCE_LOCAL_ONLY = 2.0   # 余额极低 + 本地健康 ⇒ local-only 兜底
+LOCAL_LAST_RESORT_CNY = 0.5    # 余额 <¥0.5 ⇒ 本地最后兜底（不分质量，避免完全失败）
+MIN_EVIDENCE_N = 3             # 每臂最少样本数
+EVIDENCE_MAX_AGE_DAYS = 30     # 证据最大年龄（天）
 
 
 def load_points() -> dict:
@@ -35,7 +38,8 @@ def load_points() -> dict:
                 pts = d.get("points") or {}
                 if isinstance(pts, dict) and pts:
                     return {"points": pts, "protocol": d.get("protocol") or {},
-                            "evidence": rel}
+                            "evidence": rel, "ts": d.get("ts"),
+                            "engine": d.get("engine")}
             except Exception:  # noqa: BLE001
                 continue
     return {"points": {}, "protocol": {}, "evidence": ""}
@@ -46,6 +50,37 @@ def _num(d, k, default=0.0):
         return float((d or {}).get(k) or default)
     except (TypeError, ValueError):
         return default
+
+
+def _parse_ts(s):
+    from datetime import datetime
+    s = str(s or "").strip()
+    for fmt in ("%Y-%m-%d %H:%M", "%Y-%m-%d %H:%M:%S", "%Y-%m-%d"):
+        try:
+            return datetime.strptime(s, fmt)
+        except ValueError:
+            continue
+    return None
+
+
+def evidence_ok(ev: dict) -> tuple:
+    """证据可用性：每臂 n>=MIN_EVIDENCE_N 且 ts 在 EVIDENCE_MAX_AGE_DAYS 内。"""
+    from datetime import datetime
+    pts = (ev or {}).get("points") or {}
+    for arm in ("cloud", "hybrid"):
+        try:
+            n = int((pts.get(arm) or {}).get("n") or 0)
+        except (TypeError, ValueError):
+            n = 0
+        if n < MIN_EVIDENCE_N:
+            return False, "证据 %s 臂样本不足（n=%d < %d）" % (arm, n, MIN_EVIDENCE_N)
+    ts = _parse_ts((ev or {}).get("ts"))
+    if ts is None:
+        return False, "证据缺少可解析 ts"
+    age = (datetime.now() - ts).days
+    if age > EVIDENCE_MAX_AGE_DAYS:
+        return False, "证据过期（%d 天 > %d）" % (age, EVIDENCE_MAX_AGE_DAYS)
+    return True, ""
 
 
 def select_backend(tier: str = "quality",
@@ -79,6 +114,20 @@ def select_backend(tier: str = "quality",
         return out("cloud", "llm", "llm",
                    "本地不可用/busy ⇒ 云主链（fail-open）",
                    {"local_ok": local_ok, "local_busy": local_busy})
+    # ★ [App 2.1.00] 证据健康门：缺证据/样本不足/过期 ⇒ 保守回云（质量优先）
+    if points is None:
+        _ok_ev, _why_ev = evidence_ok(ev)
+        if not _ok_ev:
+            return out("cloud", "llm", "llm",
+                       "能力证据不可用（%s）⇒ 云（保守）" % _why_ev,
+                       {"evidence_ts": ev.get("ts")})
+
+    # ★ [App 2.1.00] 余额 <¥0.5 ⇒ 本地最后兜底（不分质量，避免完全失败）
+    if isinstance(balance_cny, (int, float)) and float(balance_cny) < LOCAL_LAST_RESORT_CNY:
+        return out("local", "local", "local",
+                   "余额 <¥%.1f ⇒ 本地最后兜底（避免完全无输出）" % LOCAL_LAST_RESORT_CNY,
+                   {"balance_cny": balance_cny, "local": local})
+
     # 2) 余额极低 ⇒ 本地兜底（仍在质量档下使用，避免完全无输出）
     if isinstance(balance_cny, (int, float)) and float(balance_cny) < LOW_BALANCE_LOCAL_ONLY:
         if _num(local, "quality_mean", 0) > 0:
