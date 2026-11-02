@@ -1,9 +1,9 @@
 {
   "ok": true,
   "question": "成年人正常心率是多少次每分钟",
-  "wall_sec": 198.6,
+  "wall_sec": 412.9,
   "exit": 0,
-  "packed": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_e2e_local\\20261102_130733_成年人正常心率是多少次每分钟.packed.json",
+  "packed": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_e2e_local\\20261102_134007_成年人正常心率是多少次每分钟.packed.json",
   "quality_keys": [
     "alert",
     "answer_gates",
@@ -65,44 +65,68 @@
     {
       "stage": "expand_pair_merged",
       "calls": 5,
-      "tokens": 7876,
-      "ms": 57644
+      "tokens": 8081,
+      "ms": 83500
     },
     {
       "stage": "expand_pair_merged_fixup",
       "calls": 5,
-      "tokens": 7304,
-      "ms": 43201
+      "tokens": 7491,
+      "ms": 78007
     },
     {
       "stage": "manifest",
       "calls": 5,
-      "tokens": 5535,
-      "ms": 15139
+      "tokens": 5419,
+      "ms": 1998
     },
     {
       "stage": "re_anchor",
       "calls": 5,
-      "tokens": 5325,
-      "ms": 16612
+      "tokens": 5200,
+      "ms": 1993
+    },
+    {
+      "stage": "dual_judge",
+      "calls": 2,
+      "tokens": 2794,
+      "ms": 39755
+    },
+    {
+      "stage": "he_amps",
+      "calls": 1,
+      "tokens": 2198,
+      "ms": 69582
     },
     {
       "stage": "adjudicate_sub_tristate_multi",
       "calls": 3,
       "tokens": 1488,
-      "ms": 25458
+      "ms": 57
+    },
+    {
+      "stage": "ing",
+      "calls": 1,
+      "tokens": 1452,
+      "ms": 23029
     },
     {
       "stage": "check_input_sanity",
       "calls": 1,
       "tokens": 671,
-      "ms": 11459
+      "ms": 874
+    },
+    {
+      "stage": "self_check",
+      "calls": 1,
+      "tokens": 653,
+      "ms": 3016
     },
     {
       "stage": "assess_decidability",
       "calls": 1,
-      "tokens": 600,
-      "ms": 5666
+      "tokens": 599,
+      "ms": 2547
     },
     {
       "stage": "json_repair",
@@ -114,10 +138,10 @@
       "stage": "decompose_koan",
       "calls": 1,
       "tokens": 338,
-      "ms": 2392
+      "ms": 4
     }
   ],
-  "llm_calls": 28,
+  "llm_calls": 33,
   "checks": 18,
   "fails": []
 }

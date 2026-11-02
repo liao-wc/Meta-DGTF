@@ -1,0 +1,15 @@
+{
+ "tid": "20261102_131623_c94c7e",
+ "status": "done",
+ "wall_s": 260.0,
+ "tokens": 327596,
+ "output_name": "20261102_132043_一个团队应该先做用户增长还是先做收入.md",
+ "error": "",
+ "arm": "cloud_llm_serial",
+ "route": "0,1,both,all",
+ "rounds": "auto",
+ "capability": 0.4058,
+ "ready": false,
+ "quality": "unverified",
+ "cov": 0.5292
+}

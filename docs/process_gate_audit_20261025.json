@@ -1,7 +1,7 @@
 {
- "n_packs_with_trace": 224,
- "n_fact": 188,
- "all_standard_true": 167,
+ "n_packs_with_trace": 226,
+ "n_fact": 190,
+ "all_standard_true": 169,
  "waived_runs": 12,
  "waived_unsettled": {
   "1": 9,
@@ -2148,6 +2148,24 @@
     "both",
     "all"
    ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261102_131552_一个团队应该先做用户增长还是先做收入.packed.json",
+   "qtype": "fact",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261102_132043_一个团队应该先做用户增长还是先做收入.packed.json",
+   "qtype": "fact",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
    "audit_bad": 0,
    "audit_repaired": 0
   }

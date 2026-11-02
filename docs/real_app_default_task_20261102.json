@@ -1,0 +1,40 @@
+{
+ "tid": "20261102_130911_f0a309",
+ "status": "done",
+ "wall_s": 405.0,
+ "tokens": 291916,
+ "output_name": "20261102_131552_一个团队应该先做用户增长还是先做收入.md",
+ "error": "",
+ "backend_route": {
+  "backend": "hybrid",
+  "self_check_mode": "local",
+  "dual_judge_mode": "local",
+  "reason": "质量档 + 本地健康 + hybrid 质量≥cloud−margin 且 tokens 更省 ⇒ hybrid",
+  "evidence": "docs/capability_pareto_n10_20261102.json",
+  "metrics": {
+   "cloud": {
+    "n": 10,
+    "quality_mean": 0.111,
+    "quality_ci95": 0.0254,
+    "tokens_mean": 228348.8,
+    "tokens_ci95": 17796.0,
+    "wall_mean_s": 574.1
+   },
+   "hybrid": {
+    "n": 10,
+    "quality_mean": 0.1262,
+    "quality_ci95": 0.02,
+    "tokens_mean": 201883.6,
+    "tokens_ci95": 15393.2,
+    "wall_mean_s": 668.8
+   }
+  },
+  "parallel": "serial"
+ },
+ "parallel": "serial",
+ "engine_mode": "serial",
+ "capability": 0.3991,
+ "ready": false,
+ "quality": "unverified",
+ "cov": 0.4955
+}

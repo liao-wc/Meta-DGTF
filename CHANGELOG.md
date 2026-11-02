@@ -31,6 +31,10 @@
 - n=10：cloud 0.1110±0.0254/228,349/574s；hybrid 0.1262±0.0200/201,884（−11.6%）/669s（+16.5%）。
 - project 题首轮“cloud 更好”不可复现（两轮均值≈持平）⇒ 取消 project 硬切 cloud，统一证据判定。
 - backend_router 优先读 n=10 证据；App selftest 468/0。
+【App 2.1.02（2026-11-02，PATCH · 深链路墙钟保护）】
+- 真实 App 同题同 plan：hybrid 0.3991/291,916/405s vs cloud 0.4058/327,596/260s（hybrid 墙钟 +56%、质量 −1.7pp）。
+- 非 quality_first 深链路（route 含 both/all 或 rounds=auto）默认回 cloud；浅链路保留 hybrid。
+- 证据 JSON 入库；App selftest 469/0。
 【V2.2.123（2026-11-01，PATCH · api.local_llm 优先级修复）】
 
 【主题】修正 output.local_llm 反向覆盖 api.local_llm。
@@ -681,9 +685,3 @@ App 2.0.85）】
 - ★ probe --baseline-playbook 升级为复制目录顶层全部文件（含 bandit/behavior/quality），仍只读。
 - ★ 复现性矩阵：默认温度不可复现；temp=0 可写状态 3 连跑稳定（30/30/30、2/2/2、0/0/0）；
   只读基线 2 连跑稳定（32/32、3/3、0/0）⇒ 可复现达成；可测仍取决于历史状态（历史仅一次 settle=3）。
-- 验收：fast_gate 18/18；V2 71/71（1208 checks）；App selftest 459/0；一键验收 PASS 30 /
-  SKIP 0 / FAIL 0；e2e 18/18；四层 probe 84/84；发布流程门 pre/post-tag 全 PASS。零云 API。
-- 兼容性：默认 probe/引擎行为不变。
-- 标签：V2.2.72 / engine-V2.2.72（app-V2.0.81 不变，不移动）。
-
-【V2.2.71（2026-10-30，PATCH · playbook 只读基线；App 2.0.81 不变）】

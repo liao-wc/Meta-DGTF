@@ -2725,6 +2725,11 @@ def main() -> int:
         check("backend_router：余额<¥0.5 ⇒ 本地最后兜底",
               _s5.get("backend") == "local",
               repr(_s5))
+        _s6 = _BR.select_backend("quality", 20.0, True, False,
+                                 quality_first=False, deep_plan=True, points=_pts)
+        check("backend_router：深链路非 quality_first ⇒ 回 cloud（墙钟保护）",
+              _s6.get("backend") == "cloud",
+              repr(_s6))
     except Exception as _bre:  # noqa: BLE001
         check("backend_router：纯函数可用", False, repr(_bre))
     # ── 参数往返：列表型键不能被写成字符串 ─────────────────────────
