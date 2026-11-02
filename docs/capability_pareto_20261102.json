@@ -23,20 +23,20 @@
  },
  "points": {
   "cloud": {
-   "n": 10,
-   "quality_mean": 0.111,
-   "quality_ci95": 0.0254,
-   "tokens_mean": 228348.8,
-   "tokens_ci95": 17796.0,
-   "wall_mean_s": 574.1
+   "n": 15,
+   "quality_mean": 0.1094,
+   "quality_ci95": 0.0174,
+   "tokens_mean": 226647.0,
+   "tokens_ci95": 14541.9,
+   "wall_mean_s": 567.0
   },
   "hybrid": {
-   "n": 10,
-   "quality_mean": 0.1262,
-   "quality_ci95": 0.02,
-   "tokens_mean": 201883.6,
-   "tokens_ci95": 15393.2,
-   "wall_mean_s": 668.8
+   "n": 15,
+   "quality_mean": 0.1196,
+   "quality_ci95": 0.0157,
+   "tokens_mean": 204723.3,
+   "tokens_ci95": 12218.0,
+   "wall_mean_s": 656.7
   },
   "local": {
    "n": 5,
@@ -425,6 +425,146 @@
    "coverage": 0.6355,
    "capability": 0.1271,
    "flags": 2
+  },
+  {
+   "arm": "cloud",
+   "question": "2025年全球主要经济体的GDP增速分别是多少？",
+   "wall_s": 743.1,
+   "rc": 0,
+   "tokens": 261263,
+   "llm_calls": 49,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "process_ready": false,
+   "coverage": 0.491,
+   "capability": 0.0982,
+   "flags": 3
+  },
+  {
+   "arm": "hybrid",
+   "question": "2025年全球主要经济体的GDP增速分别是多少？",
+   "wall_s": 743.0,
+   "rc": 0,
+   "tokens": 237788,
+   "llm_calls": 51,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "process_ready": false,
+   "coverage": 0.3234,
+   "capability": 0.0647,
+   "flags": 3
+  },
+  {
+   "arm": "cloud",
+   "question": "为什么城市热岛效应在夜间比白天更明显？",
+   "wall_s": 484.2,
+   "rc": 0,
+   "tokens": 213431,
+   "llm_calls": 46,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "process_ready": false,
+   "coverage": 0.5556,
+   "capability": 0.1111,
+   "flags": 2
+  },
+  {
+   "arm": "hybrid",
+   "question": "为什么城市热岛效应在夜间比白天更明显？",
+   "wall_s": 533.6,
+   "rc": 0,
+   "tokens": 203486,
+   "llm_calls": 51,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "process_ready": false,
+   "coverage": 0.5154,
+   "capability": 0.1031,
+   "flags": 2
+  },
+  {
+   "arm": "cloud",
+   "question": "一个团队应该先做用户增长还是先做收入？",
+   "wall_s": 714.9,
+   "rc": 0,
+   "tokens": 251771,
+   "llm_calls": 46,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "process_ready": false,
+   "coverage": 0.4941,
+   "capability": 0.0988,
+   "flags": 3
+  },
+  {
+   "arm": "hybrid",
+   "question": "一个团队应该先做用户增长还是先做收入？",
+   "wall_s": 762.3,
+   "rc": 0,
+   "tokens": 234250,
+   "llm_calls": 51,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "process_ready": false,
+   "coverage": 0.5322,
+   "capability": 0.1064,
+   "flags": 3
+  },
+  {
+   "arm": "cloud",
+   "question": "城市轨道交通和公交优先，哪个更适合人口密集城市？",
+   "wall_s": 429.3,
+   "rc": 0,
+   "tokens": 201527,
+   "llm_calls": 46,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "process_ready": false,
+   "coverage": 0.6774,
+   "capability": 0.1355,
+   "flags": 3
+  },
+  {
+   "arm": "hybrid",
+   "question": "城市轨道交通和公交优先，哪个更适合人口密集城市？",
+   "wall_s": 554.4,
+   "rc": 0,
+   "tokens": 191308,
+   "llm_calls": 52,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "process_ready": false,
+   "coverage": 0.6773,
+   "capability": 0.1355,
+   "flags": 2
+  },
+  {
+   "arm": "cloud",
+   "question": "Meta-DGTF 项目的层1目标为什么在本地模型上受阻？",
+   "wall_s": 393.3,
+   "rc": 0,
+   "tokens": 188225,
+   "llm_calls": 45,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "process_ready": false,
+   "coverage": 0.4366,
+   "capability": 0.0873,
+   "flags": 2
+  },
+  {
+   "arm": "hybrid",
+   "question": "Meta-DGTF 项目的层1目标为什么在本地模型上受阻？",
+   "wall_s": 568.6,
+   "rc": 0,
+   "tokens": 185182,
+   "llm_calls": 50,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "process_ready": false,
+   "coverage": 0.6083,
+   "capability": 0.1217,
+   "flags": 4
   }
  ],
  "depth1": {
@@ -748,7 +888,7 @@
    }
   ]
  },
- "note": "主图=n=10（V2.2.124，首轮+次轮 repeat2；cloud/hybrid n=10、local n=5）；旧 n5/depth 附录保留",
+ "note": "主图=n=15（V2.2.124，三轮重复；cloud/hybrid n=15、local n=5）；旧 n5/n10/depth 附录保留",
  "n5": {
   "protocol": {
    "questions": [
@@ -1350,6 +1490,41 @@
     "tokens_mean": 201883.6,
     "tokens_ci95": 15393.2,
     "wall_mean_s": 668.8
+   },
+   "local": {
+    "n": 5,
+    "quality_mean": 0.0,
+    "quality_ci95": 0.0,
+    "tokens_mean": 57035.2,
+    "tokens_ci95": 7498.5,
+    "wall_mean_s": 446.7
+   }
+  }
+ },
+ "n15": {
+  "protocol": {
+   "rounds": 2,
+   "route": "0,1",
+   "web": "off",
+   "n_questions": 5,
+   "repeats": 3
+  },
+  "points": {
+   "cloud": {
+    "n": 15,
+    "quality_mean": 0.1094,
+    "quality_ci95": 0.0174,
+    "tokens_mean": 226647.0,
+    "tokens_ci95": 14541.9,
+    "wall_mean_s": 567.0
+   },
+   "hybrid": {
+    "n": 15,
+    "quality_mean": 0.1196,
+    "quality_ci95": 0.0157,
+    "tokens_mean": 204723.3,
+    "tokens_ci95": 12218.0,
+    "wall_mean_s": 656.7
    },
    "local": {
     "n": 5,
