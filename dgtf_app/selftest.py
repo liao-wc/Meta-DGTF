@@ -2085,11 +2085,11 @@ def main() -> int:
           "color:#24272F" in _rule(css, ".corner-actions .icon-btn")
           and "color:#1F2229" in _rule(css, ".welcome"),
           "")
-    check("读数台：面板不铺色但读数区不透明；内容放大（clamp）；超一屏时从顶部开始",
+    check("读数台：保持 85% 半透明底色（不自己铺色）；内容放大；超一屏时从顶部开始",
           "background:transparent" in _rule(css, "#dash-stats")
+          and "background:" not in _rule(css, ".stats-body")
           and "justify-content:flex-start" in _rule(css, ".stats-body")
           and "justify-content:safecenter" in css.replace(" ", "")
-          and "background:rgba(8,9,10,.97)" in _rule(css, ".stats-body")
           and "clamp(" in _rule(css, ".stat-v"),
           "")
     check("日志**数字统一缩小一档**（`.92em`）且**不加粗**（400）+ 行内 em 间距自适应",
