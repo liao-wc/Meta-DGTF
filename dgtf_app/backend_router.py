@@ -92,6 +92,7 @@ def select_backend(tier: str = "quality",
                    quality_first: bool = False,
                    project_related: bool = False,
                    kind: str = "",
+                   deep_plan: bool = False,
                    points: dict | None = None) -> dict:
     """返回 {backend, self_check_mode, dual_judge_mode, reason, evidence, metrics}。
 
@@ -148,6 +149,15 @@ def select_backend(tier: str = "quality",
     # ★ [App 2.1.01] project 硬门取消：n=10 复跑（首轮+次轮）显示 project 题
     #   hybrid 与 cloud 质量基本持平（0.1138 vs 0.1135），首轮“cloud 更好”不可复现；
     #   因此不再按题型硬切，交回统一质量/成本/墙钟证据判定。
+    # ★ [App 2.1.02] 深链路墙钟保护：真实 App 默认深链路（route 含 both/all 或 rounds=auto）
+    #   hybrid 实测 405s vs cloud 260s（+56%）、质量 0.399 vs 0.406（无显著优势）；
+    #   质量第一、效率第二 ⇒ 非 quality_first 的深链路默认回 cloud。
+    if deep_plan and not quality_first:
+        return out("cloud", "llm", "llm",
+                   "深链路（both/all/auto）下 hybrid 墙钟实测 +56%（405s vs 260s）、"
+                   "质量无显著优势 ⇒ 云（质量第一/效率第二）",
+                   {"deep_plan": True})
+
     # 3) 只对质量档做 hybrid 升级
     if str(tier) != "quality":
         return out("cloud", "llm", "llm", "fast 档 ⇒ 云（墙钟/成本优先）")
