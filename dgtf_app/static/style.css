@@ -1278,8 +1278,13 @@ select:focus{border-color:var(--accent)}
 
 /* ── 读数台（R23 重设计：内容**变大**、整块**竖向居中**、间距 `clamp` 自适应）── */
 .stats-body{padding:clamp(14px,3.4vh,40px) 16px;overflow:auto;
-  display:flex;flex-direction:column;justify-content:center;
+  background:rgba(8,9,10,.97);border-radius:var(--r-md);
+  display:flex;flex-direction:column;justify-content:flex-start;
   gap:clamp(1px,.8vh,9px)}
+/* 内容超过一屏时不能被居中推到视口上方（原 justify-content:center 会裁掉前两行） */
+@supports (justify-content: safe center){
+  .stats-body{justify-content:safe center}
+}
 .stat-row{display:flex;align-items:baseline;gap:clamp(8px,1.6vh,14px);
   padding:clamp(6px,1.5vh,15px) 0;
   justify-content:center;flex-wrap:wrap;   /* ★ 内容整体居中自适应（用户要求） */

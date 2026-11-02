@@ -89,6 +89,12 @@ def main():
            js("return (document.querySelector('.sheet-page.active')||{}).id"))
         ck("读数台内容正常", ("读取失败" not in dash_txt)
            and (("深究轮次" in dash_txt) or ("累计调用" in dash_txt)), dash_txt[:240])
+        ck("读数台首行未被滚动容器裁掉", js("""
+            var b=document.querySelector('#stats-body');
+            var r=b&&b.querySelector('.stat-row');
+            if(!r) return false;
+            return r.getBoundingClientRect().top >= b.getBoundingClientRect().top - 1;
+        """) is True)
         # 控制台错误
         try:
             logs = driver.get_log("browser")
