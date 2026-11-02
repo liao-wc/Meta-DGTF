@@ -52,19 +52,23 @@
   "dual_auto": {
    "caps": [
     0.8806,
-    0.9274
+    0.9274,
+    0.3894
    ],
    "walls": [
     625,
-    670
+    670,
+    700
    ],
    "tokens": [
     414782,
-    415766
+    415766,
+    422231
    ],
    "ready": [
     true,
-    true
+    true,
+    false
    ]
   },
   "fact_default_all": {
@@ -79,6 +83,20 @@
    ],
    "ready": [
     true
+   ]
+  },
+  "reason_web_on": {
+   "caps": [
+    0.38
+   ],
+   "walls": [
+    645.1
+   ],
+   "tokens": [
+    525025
+   ],
+   "ready": [
+    false
    ]
   }
  }
