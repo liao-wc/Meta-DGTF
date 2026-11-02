@@ -1,0 +1,15 @@
+{
+ "arm": "cloud_serial_fixed_rounds",
+ "tid": "20261102_233353_2ba2f2",
+ "status": "done",
+ "wall_s": 1175.1,
+ "tokens": 851196,
+ "output_name": "20261102_235327_为什么城市热岛效应在夜间比白天更明显.md",
+ "error": "",
+ "rounds": "0:3,1:3,both:4,all:4",
+ "parallel": "serial",
+ "capability": 0.905,
+ "ready": true,
+ "quality": "verified",
+ "cov": 0.525
+}
