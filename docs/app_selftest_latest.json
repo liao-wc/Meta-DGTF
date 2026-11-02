@@ -1,16 +1,16 @@
 {
  "schema": "dgtf.app_selftest.v1",
- "ts": 1793598634.406645,
- "iso": "2026-11-02T13:50:34",
+ "ts": 1793599564.9549155,
+ "iso": "2026-11-02T14:06:04",
  "base": "http://127.0.0.1:8799",
  "port": 8799,
  "ok": true,
- "pass": 470,
+ "pass": 472,
  "fail": 0,
  "status": "pass",
  "reason": "",
  "rc": 0,
  "startup_msg": "V2 自动策略：冻结（自动策略冻结：层局部质量 layer_signals_v1 尚未通过整跑校准）",
  "startup_msg_ok": true,
- "tail": "  ✓ ★本地链路 D2 守护状态机在两段上都可重启（8772 服务 + 8773 适配层）  — 见 local_chain.py default_targets/service_start_cmd/shim_start_cmd\n\n结果：PASS 470 / FAIL 0"
+ "tail": "  ✓ ★本地链路 D2 守护状态机在两段上都可重启（8772 服务 + 8773 适配层）  — 见 local_chain.py default_targets/service_start_cmd/shim_start_cmd\n\n结果：PASS 472 / FAIL 0"
 }

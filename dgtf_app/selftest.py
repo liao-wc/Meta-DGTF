@@ -2632,6 +2632,16 @@ def main() -> int:
 
     # ── 个人工作台读数（/api/dashboard）────────────────────────────
     s, db = _get(base, "/api/dashboard")
+    _rs_code, _rs = _get(base, "/api/router/status")
+    check("★动态后端路由 endpoint 可用（/api/router/status）",
+          _rs_code == 200 and isinstance(_rs, dict) and _rs.get("ok") is True
+          and isinstance(_rs.get("deep"), dict) and isinstance(_rs.get("shallow"), dict)
+          and str((_rs.get("deep") or {}).get("backend")) in ("cloud", "hybrid", "local"),
+          repr(_rs)[:200])
+    check("★/api/dashboard.router 与路由卡片数据契约",
+          isinstance(db, dict) and isinstance(db.get("router"), dict)
+          and "deep" in (db.get("router") or {}) and "shallow" in (db.get("router") or {}),
+          repr((db.get("router") if isinstance(db, dict) else None))[:200])
     _c, _p, _st = db.get("counts") or {}, db.get("packed") or {}, db.get("stop") or {}
     check("工作台读数接口可用（轮次 / 累计 / 跑完浅跑 / 历史）",
           s == 200 and _c.get("main", 0) > 0
