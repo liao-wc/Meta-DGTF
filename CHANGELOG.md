@@ -53,7 +53,26 @@
 【App 2.1.07（2026-11-02，PATCH · 预算估算下限校准）】
 - 预算 est_tokens 下限 50k→300k：真实 fast+web 439k、深链路 cloud 328k，旧下限严重低估。
 - 预算守卫/续航更保守，降低低余额成本意外；App selftest 473/0。
-【App 2.1.08（2026-11-02，PATCH · 预算估算按任务形态分档）】
+【App 2.1.09
+
+【主题】修复读数台顶部内容被裁切。
+
+【根因】
+- .stats-body 使用 flex + justify-content:center。
+- 读数行 + 帕累托图总高超过容器时，flex 居中会把内容同时向上下溢出，顶部两行被裁到视口外，scrollTop 仍为 0。
+
+【修复】
+- 改为 justify-content:flex-start；
+- 支持 safe alignment 的浏览器使用 justify-content:safe center：内容短时居中，内容超一屏时从顶部开始并可滚动。
+- UI 自动化新增断言：读数台首行不能被滚动容器裁掉。
+- 读数区增加近不透明背景，避免首屏背景元素透出遮挡。
+
+【验证】
+- 浏览器实测：首行 top 从 -85px 恢复到容器顶部内；滚动可见全部内容。
+- App 全方位检查；selftest；版本一致性；fast_gate。
+- 静态缓存串：2.1.09-dashclip。
+
+App 2.1.08（2026-11-02，PATCH · 预算估算按任务形态分档）】
 - fast/深链路+web ⇒ 420k 下限；深链路 ⇒ 330k；其余 300k；budget_guard 接 task_hint。
 - 实测：心率题 420k、热岛题 330k；降低低余额成本意外。
 - App selftest 474/0。

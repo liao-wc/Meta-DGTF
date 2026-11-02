@@ -1,54 +1,54 @@
 {
  "ok": true,
- "version": "2.1.08",
+ "version": "2.1.09",
  "cache_tags": [
-  "2.1.08-release"
+  "2.1.09-dashclip"
  ],
  "checks": [
   {
    "name": "APP_VERSION 可读",
    "ok": true,
-   "detail": "2.1.08"
+   "detail": "2.1.09"
   },
   {
    "name": "静态查询串同版本",
    "ok": true,
-   "detail": "['2.1.08-release']"
+   "detail": "['2.1.09-dashclip']"
   },
   {
    "name": "根 README 当前版本",
    "ok": true,
-   "detail": "2.1.08"
+   "detail": "2.1.09"
   },
   {
    "name": "App README 当前版本",
    "ok": true,
-   "detail": "2.1.08"
+   "detail": "2.1.09"
   },
   {
    "name": "PROJECT_LAYOUT 当前版本",
    "ok": true,
-   "detail": "2.1.08"
+   "detail": "2.1.09"
   },
   {
    "name": "发布说明存在",
    "ok": true,
-   "detail": "2.1.08"
+   "detail": "2.1.09"
   },
   {
    "name": "CHANGELOG 含当前 App 版本",
    "ok": true,
-   "detail": "2.1.08"
+   "detail": "2.1.09"
   },
   {
    "name": "NAMING 当前 App 版本",
    "ok": true,
-   "detail": "2.1.08"
+   "detail": "2.1.09"
   },
   {
    "name": "NAMING App 发布标签",
    "ok": true,
-   "detail": "2.1.08"
+   "detail": "2.1.09"
   }
  ]
 }
