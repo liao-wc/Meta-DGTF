@@ -1,7 +1,7 @@
 {
  "schema": "dgtf.acceptance.v1",
- "ts": 1793599807.1424816,
- "iso": "2026-11-02T14:10:07",
+ "ts": 1793603435.334988,
+ "iso": "2026-11-02T15:10:35",
  "with_service": true,
  "skip_service": false,
  "require_all": false,
@@ -12,79 +12,79 @@
   {
    "name": "fast_gate",
    "status": "PASS",
-   "sec": 24.9,
+   "sec": 30.8,
    "reason": ""
   },
   {
    "name": "v2_tests",
    "status": "PASS",
-   "sec": 146.0,
+   "sec": 199.0,
    "reason": ""
   },
   {
    "name": "replay_guard",
    "status": "PASS",
-   "sec": 2.8,
+   "sec": 3.8,
    "reason": ""
   },
   {
    "name": "process_gate_guard",
    "status": "PASS",
-   "sec": 1.7,
+   "sec": 2.4,
    "reason": ""
   },
   {
    "name": "app_plan_matrix",
    "status": "PASS",
-   "sec": 0.4,
+   "sec": 0.6,
    "reason": ""
   },
   {
    "name": "app_dual_judge_guard",
    "status": "PASS",
-   "sec": 0.4,
+   "sec": 0.7,
    "reason": ""
   },
   {
    "name": "compare_eval_selftest",
    "status": "PASS",
-   "sec": 0.5,
+   "sec": 0.8,
    "reason": ""
   },
   {
    "name": "train_guard",
    "status": "PASS",
-   "sec": 18.8,
+   "sec": 26.1,
    "reason": ""
   },
   {
    "name": "app_cache_bypass",
    "status": "PASS",
-   "sec": 0.4,
+   "sec": 0.5,
    "reason": ""
   },
   {
    "name": "judge_fastfail",
    "status": "PASS",
-   "sec": 33.4,
+   "sec": 7.8,
    "reason": ""
   },
   {
    "name": "generate_batch",
    "status": "PASS",
-   "sec": 14.7,
+   "sec": 3.4,
    "reason": ""
   },
   {
    "name": "graph_decode",
    "status": "PASS",
-   "sec": 21.7,
+   "sec": 7.5,
    "reason": ""
   },
   {
    "name": "probe_cover_wide",
    "status": "PASS",
-   "sec": 2.7,
+   "sec": 3.7,
    "reason": ""
   },
   {
@@ -96,7 +96,7 @@
   {
    "name": "outputs_consistency",
    "status": "PASS",
-   "sec": 1.9,
+   "sec": 2.4,
    "reason": ""
   },
   {
@@ -120,7 +120,7 @@
   {
    "name": "graph_sampling",
    "status": "PASS",
-   "sec": 0.2,
+   "sec": 0.3,
    "reason": ""
   },
   {
@@ -132,61 +132,61 @@
   {
    "name": "mem_reclaim",
    "status": "PASS",
-   "sec": 8.8,
+   "sec": 12.4,
    "reason": ""
   },
   {
    "name": "max_new_cap",
    "status": "PASS",
-   "sec": 1.4,
+   "sec": 1.5,
    "reason": ""
   },
   {
    "name": "app_selftest",
    "status": "PASS",
-   "sec": 42.9,
+   "sec": 54.8,
    "reason": ""
   },
   {
    "name": "dynamic_opt",
    "status": "PASS",
-   "sec": 9.2,
+   "sec": 10.3,
    "reason": ""
   },
   {
    "name": "fused_optimal",
    "status": "PASS",
-   "sec": 2.3,
+   "sec": 3.4,
    "reason": ""
   },
   {
    "name": "fused_full_chain",
    "status": "PASS",
-   "sec": 151.0,
+   "sec": 158.1,
    "reason": ""
   },
   {
    "name": "daosheng_unified",
    "status": "PASS",
-   "sec": 0.5,
+   "sec": 0.7,
    "reason": ""
   },
   {
    "name": "auto_mode_local",
    "status": "PASS",
-   "sec": 13.2,
+   "sec": 15.0,
    "reason": ""
   },
   {
    "name": "e2e_app_local",
    "status": "PASS",
-   "sec": 22.8,
+   "sec": 154.6,
    "reason": ""
   },
   {
    "name": "local_service",
    "status": "PASS",
-   "sec": 0.4,
+   "sec": 2.8,
    "reason": ""
   }
  ],

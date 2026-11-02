@@ -1,9 +1,9 @@
 {
   "ok": true,
   "question": "成年人正常心率是多少次每分钟",
-  "wall_sec": 22.2,
+  "wall_sec": 154.0,
   "exit": 0,
-  "packed": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_e2e_local\\20261102_141006_成年人正常心率是多少次每分钟.packed.json",
+  "packed": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_e2e_local\\20261102_151031_成年人正常心率是多少次每分钟.packed.json",
   "quality_keys": [
     "alert",
     "answer_gates",
@@ -65,83 +65,83 @@
     {
       "stage": "expand_pair_merged",
       "calls": 5,
-      "tokens": 8081,
-      "ms": 94
+      "tokens": 7960,
+      "ms": 18867
     },
     {
       "stage": "expand_pair_merged_fixup",
       "calls": 5,
-      "tokens": 7491,
-      "ms": 108
-    },
-    {
-      "stage": "manifest",
-      "calls": 5,
-      "tokens": 5419,
-      "ms": 122
+      "tokens": 7506,
+      "ms": 19382
     },
     {
       "stage": "re_anchor",
       "calls": 5,
-      "tokens": 5200,
-      "ms": 105
+      "tokens": 5220,
+      "ms": 2165
+    },
+    {
+      "stage": "manifest",
+      "calls": 5,
+      "tokens": 5026,
+      "ms": 11329
+    },
+    {
+      "stage": "he_amps",
+      "calls": 2,
+      "tokens": 4291,
+      "ms": 11127
+    },
+    {
+      "stage": "ing",
+      "calls": 2,
+      "tokens": 2865,
+      "ms": 6659
     },
     {
       "stage": "dual_judge",
       "calls": 2,
-      "tokens": 2794,
-      "ms": 284
+      "tokens": 2482,
+      "ms": 15520
     },
     {
-      "stage": "he_amps",
-      "calls": 1,
-      "tokens": 2198,
-      "ms": 30
+      "stage": "self_check",
+      "calls": 2,
+      "tokens": 1593,
+      "ms": 4080
     },
     {
       "stage": "adjudicate_sub_tristate_multi",
       "calls": 3,
       "tokens": 1488,
-      "ms": 77
-    },
-    {
-      "stage": "ing",
-      "calls": 1,
-      "tokens": 1452,
-      "ms": 31
+      "ms": 6430
     },
     {
       "stage": "check_input_sanity",
       "calls": 1,
       "tokens": 671,
-      "ms": 818
-    },
-    {
-      "stage": "self_check",
-      "calls": 1,
-      "tokens": 653,
-      "ms": 0
+      "ms": 2767
     },
     {
       "stage": "assess_decidability",
       "calls": 1,
       "tokens": 599,
-      "ms": 21
+      "ms": 1544
     },
     {
       "stage": "json_repair",
-      "calls": 2,
-      "tokens": 412,
+      "calls": 3,
+      "tokens": 509,
       "ms": 0
     },
     {
       "stage": "decompose_koan",
       "calls": 1,
       "tokens": 338,
-      "ms": 15
+      "ms": 1585
     }
   ],
-  "llm_calls": 33,
+  "llm_calls": 37,
   "checks": 18,
   "fails": []
 }

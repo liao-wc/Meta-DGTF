@@ -30,7 +30,7 @@
 
 from __future__ import annotations
 
-APP_VERSION = "2.1.04"
+APP_VERSION = "2.1.05"
 
 # ── [v1.23.64] 终端编码兜底：Windows 管道下默认 cp936，打印非 ASCII 会崩 ──
 import sys as _sys_utf8
@@ -9134,9 +9134,11 @@ class Handler(BaseHTTPRequestHandler):
                 import daosheng_mode as _ds
                 _bal = runner.current_balance()
                 _lm = _ds.local_llm_metrics() or {}
+                _lp = _br.load_points()
                 _base = {"balance": _bal,
-                         "evidence": _br.load_points().get("evidence"),
-                         "ts": _br.load_points().get("ts"),
+                         "evidence": _lp.get("evidence"),
+                         "ts": _lp.get("ts"),
+                         "points": _lp.get("points") or {},
                          "local_ok": bool(_lm.get("ok")),
                          "local_busy": bool(_lm.get("busy"))}
                 _base["deep"] = _br.select_backend(

@@ -1,6 +1,6 @@
 {
- "n_packs_with_trace": 223,
- "n_fact": 188,
+ "n_packs_with_trace": 227,
+ "n_fact": 190,
  "all_standard_true": 167,
  "waived_runs": 12,
  "waived_unsettled": {
@@ -8,11 +8,11 @@
   "2": 3
  },
  "fact_fail_layers": {
-  "1": 5,
-  "both": 12,
-  "all": 19
+  "1": 6,
+  "both": 14,
+  "all": 21
  },
- "audit_repaired_rows": 49,
+ "audit_repaired_rows": 51,
  "audit_unrepaired_rows": 0,
  "rows": [
   {
@@ -2136,6 +2136,57 @@
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261102_141458_为什么城市热岛效应在夜间比白天更明显.packed.json",
+   "qtype": "reasoning",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 1,
+   "audit_repaired": 1
+  },
+  {
+   "file": "20261102_141700_为什么城市热岛效应在夜间比白天更明显.packed.json",
+   "qtype": "reasoning",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 1,
+   "audit_repaired": 1
+  },
+  {
+   "file": "20261102_141920_2025年全球主要经济体的GDP增速分别.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 2,
+   "audit_repaired": 2
+  },
+  {
+   "file": "20261102_142116_2025年全球主要经济体的GDP增速分别.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "both",
+    "all"
+   ],
    "audit_bad": 0,
    "audit_repaired": 0
   }
