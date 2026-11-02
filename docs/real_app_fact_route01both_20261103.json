@@ -1,0 +1,14 @@
+{
+ "arm": "fact_route01both_webon",
+ "tid": "20261103_022610_483a73",
+ "status": "done",
+ "wall_s": 190.0,
+ "tokens": 243978,
+ "output_name": "20261103_022916_2025年全球主要经济体的GDP增速分别.md",
+ "error": "",
+ "route": "0,1,both",
+ "capability": 0.0675,
+ "ready": false,
+ "quality": "verified",
+ "cov": 0.3375
+}

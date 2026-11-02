@@ -1,0 +1,15 @@
+{
+ "arm": "fact_default_all",
+ "tid": "20261103_022928_1174fd",
+ "status": "done",
+ "wall_s": 290.0,
+ "tokens": 456514,
+ "output_name": "20261103_023417_2025年全球主要经济体的GDP增速分别.md",
+ "error": "",
+ "parallel": "serial",
+ "backend": "cloud",
+ "capability": 0.8557,
+ "ready": true,
+ "quality": "verified",
+ "cov": 0.2786
+}
