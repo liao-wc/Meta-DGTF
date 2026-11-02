@@ -2641,6 +2641,7 @@ def main() -> int:
           and str((_rs.get("deep") or {}).get("backend")) in ("cloud", "hybrid", "local")
           and isinstance(_rs.get("points"), dict)
           and int((((_rs.get("points") or {}).get("cloud") or {}).get("n") or 0)) >= 3
+          and float((((_rs.get("points") or {}).get("cloud") or {}).get("quality_ci95") or 0)) > 0
           and str(_rs.get("budget_tier")) in ("quality", "fast_degraded",
                                               "local_first", "local_last", "unknown"),
           repr(_rs)[:240])

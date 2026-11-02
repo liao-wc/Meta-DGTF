@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ts": 1793617291.3292823,
+ "ts": 1793628092.810807,
  "root": "D:\\Meta-DGTF-道生三阶模型",
  "checks": [
   {
@@ -35,8 +35,8 @@
   },
   {
    "name": "BGE 8771 /health",
-   "ok": true,
-   "detail": "code=200 "
+   "ok": false,
+   "detail": "code=None URLError: <urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>"
   },
   {
    "name": "App 8765 监听",
@@ -76,7 +76,7 @@
   {
    "name": "_app_out_8765.log < 10MB",
    "ok": true,
-   "detail": "size=2868B"
+   "detail": "size=3266B"
   },
   {
    "name": "_app_err_8765.log < 10MB",
@@ -85,8 +85,8 @@
   },
   {
    "name": "_audit_tmp 大小 < 100MB",
-   "ok": true,
-   "detail": "size=101488609B"
+   "ok": false,
+   "detail": "size=108956194B"
   },
   {
    "name": "docs/app_audit_latest.json 新鲜(<2h)",
@@ -96,23 +96,26 @@
   {
    "name": "docs/outputs_audit_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=3s"
+   "detail": "age=4s"
   },
   {
    "name": "docs/proposals_reassess_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=3s"
+   "detail": "age=4s"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.1.10-translucent"
+   "detail": "2.1.15-release"
   }
  ],
  "fails": [],
- "warnings": [],
+ "warnings": [
+  "BGE 8771 /health: code=None URLError: <urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>",
+  "_audit_tmp 大小 < 100MB: size=108956194B"
+ ],
  "repairs": [],
  "free_gb": 206.5,
- "outputs_size_mb": 969.2,
- "memory_size_mb": 154.3
+ "outputs_size_mb": 983.8,
+ "memory_size_mb": 159.9
 }
