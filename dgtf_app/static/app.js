@@ -2663,7 +2663,24 @@ function renderDash(d) {
       + '<div class="agent-pareto-note">' + esc(String((_r.deep || {}).reason || '')) + '</div>'
       + '</div>';
   }
-  box.innerHTML = rows.join('') + _rHtml + _capHtml;
+  let _reHtml = '';
+  const _re = d.real_evidence;
+  if (_re && _re.arms) {
+    _reHtml = '<div class="dash-real">'
+      + '<div class="dash-cap-head"><span class="chip">真实 App 质量方差</span>'
+      + '<span class="dash-cap-note">cap 中位/均值 · ready 率 · 墙钟（证据索引）</span></div>';
+    Object.keys(_re.arms).forEach(function (k) {
+      const a = _re.arms[k] || {};
+      _reHtml += '<div class="stat-row"><span class="stat-k">' + esc(k)
+        + '</span><span class="stat-v">n ' + esc(String(a.n || 0))
+        + ' · 中位 ' + esc(String(a.median != null ? a.median : '-'))
+        + ' · 均值 ' + esc(String(a.mean != null ? a.mean : '-'))
+        + ' · ready ' + esc(String(a.ready_rate != null ? a.ready_rate : '-'))
+        + ' · ' + esc(String(a.wall_mean != null ? a.wall_mean : '-')) + 's</span></div>';
+    });
+    _reHtml += '</div>';
+  }
+  box.innerHTML = rows.join('') + _rHtml + _reHtml + _capHtml;
   const asof = $('#stats-asof');
   if (asof) asof.textContent = new Date().toLocaleTimeString('zh-CN', { hour12: false });
 }

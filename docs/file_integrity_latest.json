@@ -4,7 +4,7 @@
   {
    "file": "dgtf_app/server.py",
    "ok": true,
-   "size": 510388,
+   "size": 512035,
    "error": ""
   },
   {
@@ -16,13 +16,13 @@
   {
    "file": "dgtf_app/static/app.js",
    "ok": true,
-   "size": 368136,
+   "size": 369051,
    "error": ""
   },
   {
    "file": "dgtf_app/static/style.css",
    "ok": true,
-   "size": 128308,
+   "size": 128524,
    "error": ""
   },
   {

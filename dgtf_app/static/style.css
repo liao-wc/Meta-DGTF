@@ -1871,3 +1871,10 @@ body.stage-empty main.stage{padding-bottom:0}
   border-radius: 10px; padding: 10px 12px;
   background: rgba(20, 26, 36, .55);
 }
+
+/* App 2.1.20 读数台：真实 App 质量方差 */
+.dash-real {
+  margin-top: 10px; border: 1px solid var(--line, #2a3140);
+  border-radius: 10px; padding: 10px 12px;
+  background: rgba(20, 26, 36, .55);
+}

@@ -30,7 +30,7 @@
 
 from __future__ import annotations
 
-APP_VERSION = "2.1.19"
+APP_VERSION = "2.1.20"
 
 # ── [v1.23.64] 终端编码兜底：Windows 管道下默认 cp936，打印非 ASCII 会崩 ──
 import sys as _sys_utf8
@@ -9167,6 +9167,37 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _e:  # noqa: BLE001
                 return {"ok": False, "error": str(_e)}
 
+        def _real_evidence():
+            try:
+                _p = (Path(__file__).resolve().parent.parent / "docs"
+                      / "real_app_evidence_index_20261103.json")
+                if not _p.is_file():
+                    return None
+                _d = json.loads(_p.read_text(encoding="utf-8", errors="replace"))
+                _out = {"note": _d.get("note") or "", "arms": {}}
+                for _name, _a in (_d.get("arms") or {}).items():
+                    _caps = sorted(float(x) for x in (_a.get("caps") or []))
+                    if not _caps:
+                        continue
+                    _n = len(_caps)
+                    _med = (_caps[_n // 2] if _n % 2 else
+                            (_caps[_n // 2 - 1] + _caps[_n // 2]) / 2.0)
+                    _walls = [float(x) for x in (_a.get("walls") or [])]
+                    _ready = list(_a.get("ready") or [])
+                    _out["arms"][_name] = {
+                        "n": _n,
+                        "mean": round(sum(_caps) / _n, 4),
+                        "median": round(_med, 4),
+                        "min": round(_caps[0], 4),
+                        "max": round(_caps[-1], 4),
+                        "ready_rate": (round(sum(1 for x in _ready if x) / len(_ready), 3)
+                                       if _ready else None),
+                        "wall_mean": round(sum(_walls) / len(_walls), 1) if _walls else None,
+                    }
+                return _out
+            except Exception:  # noqa: BLE001
+                return None
+
         if p == "/api/router/status":
             return self._json(_router_status())
 
@@ -9177,6 +9208,7 @@ class Handler(BaseHTTPRequestHandler):
             d["balance"] = runner.current_balance()
             d["tasks"] = runner.list_tasks()
             d["router"] = _router_status()
+            d["real_evidence"] = _real_evidence()
             try:
                 d["dsh_sessions"] = _list_dsh_sessions(20)
             except Exception:

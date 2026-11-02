@@ -2697,6 +2697,11 @@ def main() -> int:
           and "/api/schedule/capability/pareto" in srv_src
           and "capability_pareto" in srv_src,
           "js/srv 字样检查")
+    check("★真实 App 质量方差读数：dashboard.real_evidence + 读数台卡片",
+          "real_evidence" in srv_src and "_real_evidence" in srv_src
+          and "dash-real" in js and "d.real_evidence" in js,
+          "server/js 字样检查")
+
     check("★动态后端路由读数：/api/router/status + dashboard.router + 读数台卡片",
           "/api/router/status" in srv_src and 'd["router"]' in srv_src
           and "dash-router" in js and "d.router" in js,
