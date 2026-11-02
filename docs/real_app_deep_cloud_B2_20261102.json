@@ -1,0 +1,14 @@
+{
+ "arm": "cloud_B_2",
+ "tid": "20261102_202904_725c0f",
+ "status": "done",
+ "wall_s": 380.0,
+ "tokens": 366036,
+ "output_name": "20261102_203520_为什么城市热岛效应在夜间比白天更明显.md",
+ "error": "",
+ "parallel": "B",
+ "capability": 0.925,
+ "ready": true,
+ "quality": "verified",
+ "cov": 0.625
+}
