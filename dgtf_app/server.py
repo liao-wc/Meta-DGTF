@@ -30,7 +30,7 @@
 
 from __future__ import annotations
 
-APP_VERSION = "2.1.05"
+APP_VERSION = "2.1.06"
 
 # ── [v1.23.64] 终端编码兜底：Windows 管道下默认 cp936，打印非 ASCII 会崩 ──
 import sys as _sys_utf8
@@ -9135,7 +9135,22 @@ class Handler(BaseHTTPRequestHandler):
                 _bal = runner.current_balance()
                 _lm = _ds.local_llm_metrics() or {}
                 _lp = _br.load_points()
-                _base = {"balance": _bal,
+                def _btier(_b):
+                    if _b is None:
+                        return "unknown"
+                    try:
+                        _b = float(_b)
+                    except (TypeError, ValueError):
+                        return "unknown"
+                    if _b < 0.5:
+                        return "local_last"
+                    if _b < 2.0:
+                        return "local_first"
+                    if _b < 5.0:
+                        return "fast_degraded"
+                    return "quality"
+
+                _base = {"balance": _bal, "budget_tier": _btier(_bal),
                          "evidence": _lp.get("evidence"),
                          "ts": _lp.get("ts"),
                          "points": _lp.get("points") or {},

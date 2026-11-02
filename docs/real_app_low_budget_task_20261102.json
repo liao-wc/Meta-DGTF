@@ -1,0 +1,25 @@
+{
+ "tid": "20261102_153954_ad5154",
+ "status": "done",
+ "wall_s": 190.0,
+ "tokens": 439109,
+ "output_name": "20261102_154301_成年人正常心率是多少次每分钟.md",
+ "error": "",
+ "tier": "fast",
+ "web": "on",
+ "backend_route": {
+  "backend": "cloud",
+  "self_check_mode": "llm",
+  "dual_judge_mode": "llm",
+  "reason": "余额极低但本地无能力读数 ⇒ 仍云（质量优先）",
+  "evidence": "docs/capability_pareto_n10_20261102.json",
+  "metrics": {
+   "balance_cny": 1.77
+  }
+ },
+ "rounds": "0:1,1:2,both:1,all:1",
+ "capability": 0.4505,
+ "ready": false,
+ "quality": "unverified",
+ "cov": 0.7524
+}

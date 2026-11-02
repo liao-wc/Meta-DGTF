@@ -4,13 +4,13 @@
  "today_gaps_cleared": 8,
  "today_numeric_before": 22,
  "today_numeric_after": 22,
- "n_fact_replayed": 171,
- "n_numeric": 92,
+ "n_fact_replayed": 172,
+ "n_numeric": 93,
  "answered_now": 162,
  "gaps_cleared": 27,
  "numeric_answer_before": 59,
  "numeric_answer_after": 60,
- "official_now": 162,
+ "official_now": 163,
  "rows": [
   {
    "file": "20261022_091935_用一句话说明元DGTF的修行层作用.packed.json",
@@ -5222,6 +5222,38 @@
    "new_answer": "这些新规11月起正式实施 央广网北京11月1日消息（记者果君）11月起，一批新规陆续开始实施",
    "new_display": "这些新规11月起正式实施 央广网北京11月1日消息（记者果君）11月起，一批新规陆续开始实施",
    "numeric_q": false,
+   "stored_answer_numeric": false,
+   "new_answer_numeric": false,
+   "gaps_cleared": false
+  },
+  {
+   "file": "20261102_154301_成年人正常心率是多少次每分钟.packed.json",
+   "question": "成年人正常心率是多少次每分钟？",
+   "sparse": false,
+   "stored_status": "unknown",
+   "stored_gaps": [
+    "insufficient_evidence"
+   ],
+   "stored_official": [
+    "E2",
+    "E3",
+    "E9",
+    "E25"
+   ],
+   "stored_answer": "",
+   "new_status": "unknown",
+   "new_gaps": [
+    "insufficient_evidence"
+   ],
+   "new_official": [
+    "E2",
+    "E3",
+    "E9",
+    "E25"
+   ],
+   "new_answer": "",
+   "new_display": "",
+   "numeric_q": true,
    "stored_answer_numeric": false,
    "new_answer_numeric": false,
    "gaps_cleared": false
