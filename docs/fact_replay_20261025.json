@@ -4,7 +4,7 @@
  "today_gaps_cleared": 8,
  "today_numeric_before": 22,
  "today_numeric_after": 22,
- "n_fact_replayed": 172,
+ "n_fact_replayed": 171,
  "n_numeric": 92,
  "answered_now": 162,
  "gaps_cleared": 27,
@@ -5221,29 +5221,6 @@
    ],
    "new_answer": "这些新规11月起正式实施 央广网北京11月1日消息（记者果君）11月起，一批新规陆续开始实施",
    "new_display": "这些新规11月起正式实施 央广网北京11月1日消息（记者果君）11月起，一批新规陆续开始实施",
-   "numeric_q": false,
-   "stored_answer_numeric": false,
-   "new_answer_numeric": false,
-   "gaps_cleared": false
-  },
-  {
-   "file": "20261102_220644_2026阳明心学大会在绍兴启幕心学的时.packed.json",
-   "question": "2026阳明心学大会在绍兴启幕，心学的时代价值是什么？",
-   "sparse": false,
-   "stored_status": "unknown",
-   "stored_gaps": [
-    "question_token_not_in_evidence"
-   ],
-   "stored_official": [],
-   "stored_answer": "",
-   "new_status": "unknown",
-   "new_gaps": [
-    "no_official_source",
-    "insufficient_evidence"
-   ],
-   "new_official": [],
-   "new_answer": "",
-   "new_display": "",
    "numeric_q": false,
    "stored_answer_numeric": false,
    "new_answer_numeric": false,

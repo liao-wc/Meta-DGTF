@@ -115,6 +115,10 @@ App 2.1.08（2026-11-02，PATCH · 预算估算按任务形态分档）】
 - 读数台「动态后端路由」显示 cloud/hybrid 质量 CI95，selftest 合同校验 CI>0。
 - 墙钟实验（judgeable off/target5）均失败：质量下降或 1.9ks/1.1M tokens，未采用。
 - App selftest 475/0。
+【App 2.1.17（2026-11-02，PATCH · 墙钟预算模式走 hybrid）】
+- 显式墙钟预算+非 quality_first+本地健康 ⇒ 深链路 hybrid 串行（同墙钟质量更高、tokens 更少）。
+- 实测：B 预算路径 cap .102/345s/339k；hybrid .388/355s/301k。默认无预算仍 cloud serial。
+- App selftest 475/0。
 【V2.2.123（2026-11-01，PATCH · api.local_llm 优先级修复）】
 
 【主题】修正 output.local_llm 反向覆盖 api.local_llm。
@@ -693,7 +697,3 @@ App 2.0.85）】
 - ★ 真 API A/B：reasoning fast 省 ~3.6%、choice 省 ~2.3%、project fast 多 18.6%（只省墙钟）。
 - ★ tier_advice 改为只有 fast.tokens<=quality.tokens 才建议 fast；project 相关题按 project 证据判断，
   建议 current 并写明理由；reasoning/choice 维持 fast。
-- ★ test_dynamic_opt 134→138 checks，全 PASS。
-- 验收：fast_gate 19/19；V2 71/71（1208 checks）；App selftest；一键验收 --with-service；
-  e2e 18/18；四层 probe 84/84；发布流程门 pre/post-tag 全 PASS。零云 API。
-- 兼容性：只改 advisory 字段，不改变执行。
