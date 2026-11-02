@@ -2657,6 +2657,9 @@ function renderDash(d) {
       + '<span class="stat-v">' + esc(String((_r.deep || {}).backend || '-')) + '</span></div>'
       + '<div class="stat-row"><span class="stat-k">浅链路</span>'
       + '<span class="stat-v">' + esc(String((_r.shallow || {}).backend || '-')) + '</span></div>'
+      + '<div class="stat-row"><span class="stat-k">质量 CI95</span>'
+      + '<span class="stat-v">cloud ±' + esc(String((((_r.points || {}).cloud) || {}).quality_ci95 || '-'))
+      + ' / hybrid ±' + esc(String((((_r.points || {}).hybrid) || {}).quality_ci95 || '-')) + '</span></div>'
       + '<div class="agent-pareto-note">' + esc(String((_r.deep || {}).reason || '')) + '</div>'
       + '</div>';
   }
