@@ -96,6 +96,10 @@ App 2.1.08（2026-11-02，PATCH · 预算估算按任务形态分档）】
 - 第三轮质量持平（0.1062 vs 0.1063）⇒ 不宣称稳定质量增益；tokens 稳定更省。
 - backend_router 优先读 n15 证据；深链路默认云理由更新（两真实样本 cloud 质量更高）。
 - App selftest 474/0。
+【App 2.1.12（2026-11-02，PATCH · 深链路 cloud 串行化）】
+- 默认 B 深链路 cloud cap 0.348/345s；serial 两样本 0.900/0.8975、645–730s、ready=true。
+- 质量第一 ⇒ 深链路 cloud（quality 档）强制 engine_mode/parallel=serial；fast 档不变。
+- App selftest 474/0。
 【V2.2.123（2026-11-01，PATCH · api.local_llm 优先级修复）】
 
 【主题】修正 output.local_llm 反向覆盖 api.local_llm。
@@ -693,9 +697,3 @@ App 2.0.85）】
 - 验收：fast_gate 19/19；V2 71/71（1208 checks）；App selftest；一键验收 --with-service；
   e2e 18/18；四层 probe 84/84；发布流程门 pre/post-tag 全 PASS。
 - 标签：V2.2.77 / engine-V2.2.77 / app-V2.0.82。
-
-【V2.2.76（2026-10-30，PATCH · 动态矩阵探测器自检；App 2.0.81 不变）】
-- 生产引擎：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.76.py（__version__=2.2.76；引擎侧零行为差）；
-  App 2.0.81 不变。
-- ★ audit_dynamic_matrix.py 抽出 detect_violations 纯函数 + self_test：3 个人为违法行必须被抓，
-  否则脚本失败（防「永远 PASS」）。
