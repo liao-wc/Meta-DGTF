@@ -88,6 +88,13 @@ def select_backend(tier: str = "quality",
         return out("cloud", "llm", "llm",
                    "余额极低但本地无能力读数 ⇒ 仍云（质量优先）",
                    {"balance_cny": balance_cny})
+    # ★ [App 2.0.99] 余额进入预算降级区（<¥5）⇒ 不用 hybrid 的云调用，
+    #   直接云 fast/常规（质量守卫已由 tier 降级处理），避免低预算下继续 hybrid 烧云。
+    if isinstance(balance_cny, (int, float)) and float(balance_cny) < 5.0:
+        return out("cloud", "llm", "llm",
+                   "余额 <¥5（预算降级区）⇒ 不用 hybrid 云调用",
+                   {"balance_cny": balance_cny})
+
     # ★ [App 2.0.97] project 题回云：受控 A/B（V2.2.124 n=5）显示同名 project 题
     #   hybrid 质量 0.1005 < cloud 0.1433、墙钟 +30% ⇒ 不用 hybrid（质量优先）。
     if project_related or str(kind) == "project":
