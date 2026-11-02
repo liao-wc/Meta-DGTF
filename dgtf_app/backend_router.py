@@ -54,6 +54,8 @@ def select_backend(tier: str = "quality",
                    local_busy: bool = False,
                    wall_budget_s=None,
                    quality_first: bool = False,
+                   project_related: bool = False,
+                   kind: str = "",
                    points: dict | None = None) -> dict:
     """返回 {backend, self_check_mode, dual_judge_mode, reason, evidence, metrics}。
 
@@ -86,6 +88,13 @@ def select_backend(tier: str = "quality",
         return out("cloud", "llm", "llm",
                    "余额极低但本地无能力读数 ⇒ 仍云（质量优先）",
                    {"balance_cny": balance_cny})
+    # ★ [App 2.0.97] project 题回云：受控 A/B（V2.2.124 n=5）显示同名 project 题
+    #   hybrid 质量 0.1005 < cloud 0.1433、墙钟 +30% ⇒ 不用 hybrid（质量优先）。
+    if project_related or str(kind) == "project":
+        return out("cloud", "llm", "llm",
+                   "project 题：受控 A/B 显示 hybrid 质量低于 cloud（0.100 vs 0.143）⇒ 云",
+                   {"project_related": bool(project_related), "kind": str(kind)})
+
     # 3) 只对质量档做 hybrid 升级
     if str(tier) != "quality":
         return out("cloud", "llm", "llm", "fast 档 ⇒ 云（墙钟/成本优先）")

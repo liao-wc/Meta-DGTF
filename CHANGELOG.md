@@ -11,6 +11,10 @@
 - 默认：质量档+本地健康+hybrid 质量/成本/墙钟达标 ⇒ hybrid；否则 cloud；本地 busy/不可用/低预算 fail-open。
 - 证据 n=5 V2.2.124：hybrid 质量 0.1294 vs cloud 0.1066、tokens −9.6%、墙钟 +18.5%。
 - App selftest 463/0；fast_gate/一键验收见最新证据。
+【App 2.0.97（2026-11-02，PATCH · 后端路由按题型精细化）】
+- backend_router 新增 project_related/kind：project 题回 cloud（受控 A/B 项目题 hybrid 质量更低）。
+- 其余质量档保留 hybrid 条件（质量/成本/墙钟）；backend_route 审计理由可查。
+- App selftest 464/0；fast_gate/一键验收见最新证据。
 【V2.2.123（2026-11-01，PATCH · api.local_llm 优先级修复）】
 
 【主题】修正 output.local_llm 反向覆盖 api.local_llm。
@@ -684,8 +688,3 @@ App 2.0.85）】
 - 生产引擎：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.70.py（__version__=2.2.70；引擎侧零行为差）；
   App 2.0.81 不变。
 - ★ probe --fresh-playbook：每次全新 playbook 目录（保留学习、隔离历史）；meta 记录 fresh_playbook。
-- ★ 实验（temp=0）：默认 playbook 状态 42/42 calls、cand 3/3、settle 3/3（可测、该状态稳定）；
-  fresh playbook 40/40 calls、cand 4/4、settle 0/0（unmeasured、稳定）；
-  未固定温度则波动 ⇒ 温度固定保证确定性，可测性取决于 playbook 历史状态。
-- ★ 要「可复现+可测」需冻结/播种 playbook（后续工作）。
-- 验收：fast_gate 18/18；V2 71/71（1208 checks）；App selftest 459/0；一键验收 PASS 30 /

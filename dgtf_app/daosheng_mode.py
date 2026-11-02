@@ -1880,10 +1880,12 @@ def build_plan(question: str, opts: dict | None = None, *,
         try:
             import backend_router as _BR
             _wall_budget = opts.get("max_seconds") or opts.get("wall_budget_s")
+            _kind_br = str((_scenario_of(m4) or {}).get("kind") or "")
             _backend_route = _BR.select_backend(
                 tier=tier, balance_cny=bg.get("balance_cny"),
                 local_ok=bool(_lm.get("ok")), local_busy=bool(_lm.get("busy")),
-                wall_budget_s=_wall_budget, quality_first=quality_first)
+                wall_budget_s=_wall_budget, quality_first=quality_first,
+                project_related=bool(_prj), kind=_kind_br)
             if str(_backend_route.get("backend")) == "hybrid":
                 _sup_ok = bool(supports.get("self_check_mode")
                                or supports_cfg.get("self_check_mode"))
