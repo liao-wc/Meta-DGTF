@@ -2706,6 +2706,9 @@ def main() -> int:
         check("backend_router：project 题 ⇒ 回退 cloud（受控 A/B 项目题 hybrid 更差）",
               _s3.get("backend") == "cloud",
               repr(_s3))
+        check("backend_router：hybrid ⇒ 并行策略 serial（受控 A/B 质量/成本更优）",
+              _BR.parallel_for_backend("hybrid") == "serial"
+              and _BR.parallel_for_backend("cloud") == "")
     except Exception as _bre:  # noqa: BLE001
         check("backend_router：纯函数可用", False, repr(_bre))
     # ── 参数往返：列表型键不能被写成字符串 ─────────────────────────

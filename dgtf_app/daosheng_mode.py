@@ -2026,6 +2026,15 @@ def build_plan(question: str, opts: dict | None = None, *,
         web = ds.get("web") or "auto"
     #: 显式 rounds（道生质量档/快档）已锁定圈数 ⇒ 运行期动态调整不改圈。
     rounds_locked = str(rounds) not in ("", "auto", "None")
+    # ★ [App 2.0.98] hybrid 后端采用串行：受控 A/B 对比（同题 hybrid）
+    #   串行 Q2 0.1773/193k tokens/524s vs 并行 B 0.1503/217k/514s ⇒ 串行质量更好且更省，
+    #   墙钟差 ~2%，按“质量第一、效率第二”取串行。
+    if str(_backend_route.get("backend")) == "hybrid":
+        engine_mode = "serial"
+        parallel = "serial"
+        _backend_route = dict(_backend_route)
+        _backend_route["parallel"] = "serial"
+        warnings.append("hybrid 后端：采用串行（受控 A/B 显示质量/成本优于并行 B）")
     if _unified_cfg:
         warnings.append(
             "统一模式配置：engine_mode=%s → parallel=%s/thinking=%s/effort=%s"

@@ -15,6 +15,10 @@
 - backend_router 新增 project_related/kind：project 题回 cloud（受控 A/B 项目题 hybrid 质量更低）。
 - 其余质量档保留 hybrid 条件（质量/成本/墙钟）；backend_route 审计理由可查。
 - App selftest 464/0；fast_gate/一键验收见最新证据。
+【App 2.0.98（2026-11-02，PATCH · hybrid 后端固定串行）】
+- 同题对比：串行 hybrid cap 0.1773/193k/524s vs 并行 B 0.1503/217k/514s ⇒ 串行质量更好且省 11% tokens。
+- backend_router 增加 parallel_for_backend；build_plan hybrid 覆盖 parallel=serial（可审计 backend_route.parallel）。
+- App selftest 465/0；fast_gate/一键验收见最新证据。
 【V2.2.123（2026-11-01，PATCH · api.local_llm 优先级修复）】
 
 【主题】修正 output.local_llm 反向覆盖 api.local_llm。
@@ -683,8 +687,3 @@ App 2.0.85）】
   SKIP 0 / FAIL 0；e2e 18/18；四层 probe 84/84；发布流程门 pre/post-tag 全 PASS。零云 API。
 - 兼容性：默认 playbook.readonly=false，生产行为不变。
 - 标签：V2.2.71 / engine-V2.2.71（app-V2.0.81 不变，不移动）。
-
-【V2.2.70（2026-10-30，PATCH · probe --fresh-playbook；App 2.0.81 不变）】
-- 生产引擎：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.70.py（__version__=2.2.70；引擎侧零行为差）；
-  App 2.0.81 不变。
-- ★ probe --fresh-playbook：每次全新 playbook 目录（保留学习、隔离历史）；meta 记录 fresh_playbook。
