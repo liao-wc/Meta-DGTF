@@ -1,0 +1,29 @@
+{
+ "note": "深链路 cloud serial 关闭 LLM 自省（auto/auto）两样本；质量/墙钟方差大",
+ "plan": {
+  "route": "0,1,both,all",
+  "parallel": "serial",
+  "sc": "auto",
+  "djm": "auto"
+ },
+ "runs": [
+  {
+   "arm": "auto1",
+   "wall_s": 515,
+   "tokens": 393485,
+   "capability": 0.8857,
+   "ready": true,
+   "quality": "verified",
+   "cov": 0.4286
+  },
+  {
+   "arm": "auto2",
+   "wall_s": 675,
+   "tokens": 424179,
+   "capability": 0.3858,
+   "ready": false,
+   "quality": "verified",
+   "cov": 0.4292
+  }
+ ]
+}
