@@ -50,6 +50,9 @@
 - /api/router/status 返回 budget_tier（quality/fast_degraded/local_first/local_last）；读数台显示预算档。
 - 低预算真实任务：tier=fast/web on/cloud，190s/439,109 tokens/cap 0.4505；tokens 明显高于预算估算。
 - 默认 probe 82/82（442 calls/1670.8s，GPU 争用；质量读数波动，不宣称稳定达成）。
+【App 2.1.07（2026-11-02，PATCH · 预算估算下限校准）】
+- 预算 est_tokens 下限 50k→300k：真实 fast+web 439k、深链路 cloud 328k，旧下限严重低估。
+- 预算守卫/续航更保守，降低低余额成本意外；App selftest 473/0。
 【V2.2.123（2026-11-01，PATCH · api.local_llm 优先级修复）】
 
 【主题】修正 output.local_llm 反向覆盖 api.local_llm。
@@ -680,9 +683,3 @@ App 2.0.85）】
   reasoning/project fast 档 web off。
 - 验收：fast_gate 18/18；V2 71/71（1208 checks）；App selftest 459/0；一键验收 PASS 30 /
   SKIP 0 / FAIL 0；e2e 18/18；四层 probe 84/84；发布流程门 pre/post-tag 全 PASS。零云 API。
-- 兼容性：纯审计脚本；引擎零行为差；App 不变。
-- 标签：V2.2.74 / engine-V2.2.74（app-V2.0.81 不变，不移动）。
-
-【V2.2.73（2026-10-30，PATCH · sync 方差行自动同步；App 2.0.81 不变）】
-- 生产引擎：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.73.py（__version__=2.2.73；引擎侧零行为差）；
-  App 2.0.81 不变。

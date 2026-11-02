@@ -113,6 +113,9 @@ _BUILTIN_DS = {
                        "other": "auto:stable"},
     "budget": {"cny_per_million_tokens": 2.0, "degrade_below_cny": 5.0,
                "warn_below_cny": 4.0, "est_tokens_default": 1300000,
+               # ★ [App 2.1.07] 估算下限校准：真实 fast+web 439k、深链路 cloud 327k，
+               #   旧 50k 下限严重低估 ⇒ 300k 下限（保守预算，不改变质量档策略）。
+               "est_tokens_floor": 300000,
                "raw_max_tokens_fallback": 2000000,
                # ★ [V2.2.24] 动态配置：预留比例/临界倍数/降档圈数模板
                "reserve_ratio": 0.5, "critical_est_mult": 1.2,
@@ -1011,7 +1014,8 @@ def budget_guard(history: dict, preset: dict | None = None, *,
     est_tokens = int(eps.get("tokens_med") or 0) or int(
         cfg.get("est_tokens_default") or 1300000)
     # 引擎预算上限推断：历史中位与 raw_max 取小（超预算会硬停，估费用按实际可跑量）。
-    est_tokens = max(50_000, min(est_tokens, int(raw_max * 0.97)))
+    _floor = int(cfg.get("est_tokens_floor") or 300000)
+    est_tokens = max(_floor, min(est_tokens, int(raw_max * 0.97)))
     cny_per_m = float(cfg.get("cny_per_million_tokens") or 2.0)
     est_cost = round(est_tokens / 1_000_000.0 * cny_per_m, 2)
     # 余额：显式传入 > 环境变量（可测） > runner.current_balance()（mock 跳过网络）

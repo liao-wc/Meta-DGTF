@@ -2699,6 +2699,16 @@ def main() -> int:
           and "dash-router" in js and "d.router" in js,
           "server/js 字样检查")
 
+    try:
+        import daosheng_mode as _DSB
+        _bgv = _DSB.budget_guard({"episodes": {}}, None, balance_cny=10.0, is_mock=True)
+        check("预算估算下限校准：est_tokens>=300k（真实 fast+web/深链路量级）",
+              int(_bgv.get("est_tokens") or 0) >= 300000,
+              repr(_bgv)[:160])
+    except Exception as _bge:  # noqa: BLE001
+        check("预算估算下限校准：est_tokens>=300k（真实 fast+web/深链路量级）",
+              False, repr(_bge))
+
     # ── 云/本地/混合后端选择器（受控 evidence 驱动，纯函数）────────────
     try:
         import backend_router as _BR
