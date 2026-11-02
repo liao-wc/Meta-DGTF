@@ -1,0 +1,25 @@
+{
+ "arm": "wallbudget_hybrid_run",
+ "tid": "20261102_235337_4aae3e",
+ "status": "done",
+ "wall_s": 455.0,
+ "tokens": 370205,
+ "output_name": "20261103_000112_为什么城市热岛效应在夜间比白天更明显.md",
+ "error": "",
+ "backend_route": {
+  "backend": "cloud",
+  "self_check_mode": "llm",
+  "dual_judge_mode": "llm",
+  "reason": "本地不可用/busy ⇒ 云主链（fail-open）",
+  "evidence": "docs/capability_pareto_n15_20261102.json",
+  "metrics": {
+   "local_ok": true,
+   "local_busy": true
+  }
+ },
+ "parallel": "B",
+ "capability": 0.3713,
+ "ready": false,
+ "quality": "verified",
+ "cov": 0.3563
+}
