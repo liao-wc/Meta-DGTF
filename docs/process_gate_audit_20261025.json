@@ -1,7 +1,7 @@
 {
- "n_packs_with_trace": 227,
- "n_fact": 189,
- "all_standard_true": 168,
+ "n_packs_with_trace": 226,
+ "n_fact": 188,
+ "all_standard_true": 167,
  "waived_runs": 12,
  "waived_unsettled": {
   "1": 9,
@@ -2160,15 +2160,6 @@
   {
    "file": "20261102_191805_考古工作“十五五”规划将重点推进哪些项目.packed.json",
    "qtype": "decision",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261102_220644_2026阳明心学大会在绍兴启幕心学的时.packed.json",
-   "qtype": "fact",
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
