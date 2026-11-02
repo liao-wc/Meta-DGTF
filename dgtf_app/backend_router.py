@@ -16,6 +16,7 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 EVIDENCE_CANDIDATES = (
+    "docs/capability_pareto_n15_20261102.json",
     "docs/capability_pareto_n10_20261102.json",
     "docs/capability_pareto_n5_v124_20261102.json",
     "docs/capability_pareto_n5_20261102.json",
@@ -154,8 +155,9 @@ def select_backend(tier: str = "quality",
     #   质量第一、效率第二 ⇒ 非 quality_first 的深链路默认回 cloud。
     if deep_plan and not quality_first:
         return out("cloud", "llm", "llm",
-                   "深链路（both/all/auto）下 hybrid 墙钟实测 +56%（405s vs 260s）、"
-                   "质量无显著优势 ⇒ 云（质量第一/效率第二）",
+                   "深链路（both/all/auto）真实 App 两样本 cloud 质量均更高"
+                   "（0.406 vs 0.399 / 0.900 vs 0.388）⇒ 云（质量第一）；"
+                   "墙钟可能高 1–2×（Q2 730s vs 355s），质量优先接受",
                    {"deep_plan": True})
 
     # 3) 只对质量档做 hybrid 升级
