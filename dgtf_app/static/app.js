@@ -2641,7 +2641,22 @@ function renderDash(d) {
       + capabilityParetoSvg(_cap)
       + '</div>';
   }
-  box.innerHTML = rows.join('') + _capHtml;
+  let _rHtml = '';
+  const _r = d.router;
+  if (_r && _r.deep) {
+    _rHtml = '<div class="dash-router">'
+      + '<div class="dash-cap-head"><span class="chip">动态后端路由</span>'
+      + '<span class="dash-cap-note">证据 ' + esc(String(_r.evidence || '-'))
+      + ' · ' + esc(String(_r.ts || '')) + ' · 本地' + (_r.local_ok ? '健康' : '不可用')
+      + (_r.local_busy ? '/忙' : '') + '</span></div>'
+      + '<div class="stat-row"><span class="stat-k">深链路默认</span>'
+      + '<span class="stat-v">' + esc(String((_r.deep || {}).backend || '-')) + '</span></div>'
+      + '<div class="stat-row"><span class="stat-k">浅链路</span>'
+      + '<span class="stat-v">' + esc(String((_r.shallow || {}).backend || '-')) + '</span></div>'
+      + '<div class="agent-pareto-note">' + esc(String((_r.deep || {}).reason || '')) + '</div>'
+      + '</div>';
+  }
+  box.innerHTML = rows.join('') + _rHtml + _capHtml;
   const asof = $('#stats-asof');
   if (asof) asof.textContent = new Date().toLocaleTimeString('zh-CN', { hour12: false });
 }

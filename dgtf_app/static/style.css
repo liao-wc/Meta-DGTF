@@ -1860,3 +1860,10 @@ body.stage-empty main.stage{padding-bottom:0}
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dash-cap .agent-pareto-svg{max-height:380px}
 @media (max-width:900px){ .dash-cap .agent-pareto-svg{max-height:300px} }
+
+/* App 2.1.03 读数台：动态后端路由 */
+.dash-router {
+  margin-top: 10px; border: 1px solid var(--line, #2a3140);
+  border-radius: 10px; padding: 10px 12px;
+  background: rgba(20, 26, 36, .55);
+}

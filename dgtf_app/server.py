@@ -30,7 +30,7 @@
 
 from __future__ import annotations
 
-APP_VERSION = "2.1.02"
+APP_VERSION = "2.1.03"
 
 # ── [v1.23.64] 终端编码兜底：Windows 管道下默认 cp936，打印非 ASCII 会崩 ──
 import sys as _sys_utf8
@@ -9128,12 +9128,38 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/chats":
             return self._json({"chats": dash.list_chats()})
 
+        def _router_status():
+            try:
+                import backend_router as _br
+                import daosheng_mode as _ds
+                _bal = runner.current_balance()
+                _lm = _ds.local_llm_metrics() or {}
+                _base = {"balance": _bal,
+                         "evidence": _br.load_points().get("evidence"),
+                         "ts": _br.load_points().get("ts"),
+                         "local_ok": bool(_lm.get("ok")),
+                         "local_busy": bool(_lm.get("busy"))}
+                _base["deep"] = _br.select_backend(
+                    "quality", _bal, _base["local_ok"], _base["local_busy"],
+                    deep_plan=True)
+                _base["shallow"] = _br.select_backend(
+                    "quality", _bal, _base["local_ok"], _base["local_busy"],
+                    deep_plan=False)
+                _base["ok"] = True
+                return _base
+            except Exception as _e:  # noqa: BLE001
+                return {"ok": False, "error": str(_e)}
+
+        if p == "/api/router/status":
+            return self._json(_router_status())
+
         if p == "/api/dashboard":
             d = dash.scan()
             d["engine"] = runner.find_engine().name
             d["creds"] = runner.credential_status()
             d["balance"] = runner.current_balance()
             d["tasks"] = runner.list_tasks()
+            d["router"] = _router_status()
             try:
                 d["dsh_sessions"] = _list_dsh_sessions(20)
             except Exception:

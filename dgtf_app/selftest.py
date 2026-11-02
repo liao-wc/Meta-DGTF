@@ -2680,6 +2680,11 @@ def main() -> int:
           and "/api/schedule/capability/pareto" in srv_src
           and "capability_pareto" in srv_src,
           "js/srv 字样检查")
+    check("★动态后端路由读数：/api/router/status + dashboard.router + 读数台卡片",
+          "/api/router/status" in srv_src and 'd["router"]' in srv_src
+          and "dash-router" in js and "d.router" in js,
+          "server/js 字样检查")
+
     # ── 云/本地/混合后端选择器（受控 evidence 驱动，纯函数）────────────
     try:
         import backend_router as _BR
