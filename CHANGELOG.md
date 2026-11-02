@@ -27,6 +27,10 @@
 - backend_router：证据每臂 n≥3、ts≤30 天，否则保守回 cloud；防止过期/小样本证据左右默认路由。
 - 余额<¥0.5 且本地健康 ⇒ local-only 最后兜底，避免完全失败。
 - App selftest 468/0；fast_gate/一键验收/默认 probe 见最新证据。
+【App 2.1.01（2026-11-02，PATCH · n=10 证据修正项目题路由）】
+- n=10：cloud 0.1110±0.0254/228,349/574s；hybrid 0.1262±0.0200/201,884（−11.6%）/669s（+16.5%）。
+- project 题首轮“cloud 更好”不可复现（两轮均值≈持平）⇒ 取消 project 硬切 cloud，统一证据判定。
+- backend_router 优先读 n=10 证据；App selftest 468/0。
 【V2.2.123（2026-11-01，PATCH · api.local_llm 优先级修复）】
 
 【主题】修正 output.local_llm 反向覆盖 api.local_llm。
@@ -683,7 +687,3 @@ App 2.0.85）】
 - 标签：V2.2.72 / engine-V2.2.72（app-V2.0.81 不变，不移动）。
 
 【V2.2.71（2026-10-30，PATCH · playbook 只读基线；App 2.0.81 不变）】
-- 生产引擎：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.71.py（__version__=2.2.71；默认零行为差）；
-  App 2.0.81 不变。
-- ★ 引擎 playbook.readonly（默认 false）：跑后 EML 学习不落盘，基线不被改写。
-- ★ probe --baseline-playbook DIR（复制顶层文件到私有目录并只读）/ --readonly-playbook；

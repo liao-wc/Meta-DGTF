@@ -16,6 +16,7 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 EVIDENCE_CANDIDATES = (
+    "docs/capability_pareto_n10_20261102.json",
     "docs/capability_pareto_n5_v124_20261102.json",
     "docs/capability_pareto_n5_20261102.json",
     "docs/capability_pareto_20261102.json",
@@ -144,13 +145,9 @@ def select_backend(tier: str = "quality",
                    "余额 <¥5（预算降级区）⇒ 不用 hybrid 云调用",
                    {"balance_cny": balance_cny})
 
-    # ★ [App 2.0.97] project 题回云：受控 A/B（V2.2.124 n=5）显示同名 project 题
-    #   hybrid 质量 0.1005 < cloud 0.1433、墙钟 +30% ⇒ 不用 hybrid（质量优先）。
-    if project_related or str(kind) == "project":
-        return out("cloud", "llm", "llm",
-                   "project 题：受控 A/B 显示 hybrid 质量低于 cloud（0.100 vs 0.143）⇒ 云",
-                   {"project_related": bool(project_related), "kind": str(kind)})
-
+    # ★ [App 2.1.01] project 硬门取消：n=10 复跑（首轮+次轮）显示 project 题
+    #   hybrid 与 cloud 质量基本持平（0.1138 vs 0.1135），首轮“cloud 更好”不可复现；
+    #   因此不再按题型硬切，交回统一质量/成本/墙钟证据判定。
     # 3) 只对质量档做 hybrid 升级
     if str(tier) != "quality":
         return out("cloud", "llm", "llm", "fast 档 ⇒ 云（墙钟/成本优先）")
