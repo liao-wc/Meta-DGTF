@@ -35,6 +35,10 @@
 - 真实 App 同题同 plan：hybrid 0.3991/291,916/405s vs cloud 0.4058/327,596/260s（hybrid 墙钟 +56%、质量 −1.7pp）。
 - 非 quality_first 深链路（route 含 both/all 或 rounds=auto）默认回 cloud；浅链路保留 hybrid。
 - 证据 JSON 入库；App selftest 469/0。
+【App 2.1.03（2026-11-02，PATCH · 动态后端路由可观测）】
+- 新增 /api/router/status：余额/证据/本地健康 + 深链路/浅链路默认决策与理由。
+- /api/dashboard.router 同步；读数台新增「动态后端路由」卡片。
+- App selftest 470/0。
 【V2.2.123（2026-11-01，PATCH · api.local_llm 优先级修复）】
 
 【主题】修正 output.local_llm 反向覆盖 api.local_llm。
@@ -682,6 +686,3 @@ App 2.0.85）】
 【V2.2.72（2026-10-30，PATCH · probe baseline 全目录复制；App 2.0.81 不变）】
 - 生产引擎：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.72.py（__version__=2.2.72；引擎侧零行为差）；
   App 2.0.81 不变。
-- ★ probe --baseline-playbook 升级为复制目录顶层全部文件（含 bandit/behavior/quality），仍只读。
-- ★ 复现性矩阵：默认温度不可复现；temp=0 可写状态 3 连跑稳定（30/30/30、2/2/2、0/0/0）；
-  只读基线 2 连跑稳定（32/32、3/3、0/0）⇒ 可复现达成；可测仍取决于历史状态（历史仅一次 settle=3）。
