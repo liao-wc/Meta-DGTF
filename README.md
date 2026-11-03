@@ -6,12 +6,13 @@
 - **当前版本**：V2.2.124（本地自省/双判 JSON 约束修复） / App 2.1.22（本地链路全生命周期守护 + health 读数 + 本地档预设；道生专属模式 + 三体动态计划 + 预算守卫）
 - **生产引擎**：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.124.py
 - **V2 核心**：dgtf_engine/dgtf_v2/
-- **人用界面**：dgtf_app/（App 2.1.22，本地链路两段守护 + 道生专属模式 + DSH 本对话实时镜像 + 会话列表实时打开 + 健康读数缓存）
+- **人用界面**：dgtf_app/（App 2.1.22，DSH Web 端口自愈 + 发送提速 + 读数台 + 本地链路两段守护 + 道生专属模式 + DSH 本对话实时镜像 + 健康读数缓存）
 - **本地链路**：dgtf_local_llm/（8772 推理服务，fp32 底座 + CUDA graph 采样/复用）+ scripts/local_model/openai_shim.py（8773 OpenAI 适配层）
 - **融合实现**：单引擎内联（Meta-DGTF-V2.2.124.py）；V2.1 外部模块仅作回滚参考
 - **历史清单**：dgtf_engine/dgtf_v2/history_manifest.json
 - **版本规范**：dgtf_engine/dgtf_v2/NAMING.md
 - **历史归档**：元DGTF-V1历史归档-20261023.zip（V1.0 → V1.30.4）
+- **App 能力与设计**：docs/App能力与功能设计_20261103.md（能力/功能/配置边界同步）
 
 > 这份 README 只写能被验证的事；详细来源、能力、版本演化见 docs/history/。
 > **2026-11-02 收束同步（V2.2.124 / App 2.1.22）**
@@ -164,7 +165,7 @@ python dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.124.py -c configs/方案Q-可�
 | **透传降质修复（V2.2.77）** | v2_online 结构化 route/rounds 被 str() 传给引擎 ⇒ 四层跳过/圈数忽略；修复后 calls 1→91、tokens 570→699,592、verified、ready=True |
 | 矩阵自检（V2.2.76） | detect_violations 自检 3/3 mutants caught |
 | 动态矩阵门禁（V2.2.75） | fast_gate dynamic_matrix（18→19），36 组合 0 违反才 PASS |
-| 动态配置矩阵（V2.2.74） | 36 组合 0 违反；<¥8 fast、≥¥8 quality/B；fact/choice web on |
+| 动态配置矩阵（V2.2.74） | 36 组合 0 违反；<¥5 fast、≥¥5 quality/B；fact/choice web on |
 | 方差行自动同步（V2.2.73） | sync 自动重写方差两行 |
 | 复现性矩阵（V2.2.72） | 默认温度不可复现；temp0 下可复现（可测❌） |
 | playbook 只读基线（V2.2.71） | temp0+只读基线可复现（见 V2.2.72 矩阵） |
@@ -328,7 +329,7 @@ local_model\envs\dgtf_llm_env\Scripts\python.exe -m pip check
 - 能力轴：17 条，readiness=1.00
 - 行为臂：5 个（v1_spiral / v1_frontier / v2_contract / v2_pareto / fusion_full）
 - 收束报告：V2.2.124-收束报告.md
-- 发布说明：docs/releases/V2.2.124.md / docs/releases/V2.2.123.md / docs/releases/app-V2.0.95.md
+- 发布说明：docs/releases/V2.2.124.md / docs/releases/V2.2.123.md / docs/releases/app-V2.1.22.md
 - **优化交付（Round 1–83）**：`docs/最终交付说明-20261026.md`、
   `docs/验收总览-20261026.md`、`docs/ab_evidence_20261025.md`（§1–§78）
 - **本地模型默认**：v8b（mixed 配方，质量持平 v6、p50/p95 更快；训练/评测/切换全链证据）
