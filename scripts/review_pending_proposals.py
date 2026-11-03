@@ -140,9 +140,11 @@ def main(argv=None) -> int:
             rec = json.loads(p.read_text(encoding="utf-8"))
         except Exception:
             continue
-        if str(rec.get("status")) != "pending":
+        _st = str(rec.get("status") or "")
+        _origin0 = str(rec.get("origin") or "")
+        if _st != "pending" and not (_st == "closed" and _origin0 == "agent_daemon_knowledge"):
             continue
-        origin = str(rec.get("origin") or "")
+        origin = _origin0
         row = know.get(str(rec.get("knowledge_key") or ""))
         if origin == "agent_daemon_knowledge" and row:
             review = _review_knowledge(rec, row)
@@ -162,7 +164,7 @@ def main(argv=None) -> int:
         _atomic_json(p, rec)
         props.append({"id": rec.get("id"),
                       "title": (rec.get("task") or {}).get("title") or "",
-                      "origin": origin,
+                      "origin": origin, "status": _st,
                       **review})
     counts = Counter(x.get("verdict") for x in props)
     risks = Counter(x.get("risk") for x in props)
@@ -171,6 +173,7 @@ def main(argv=None) -> int:
     summary = {
         "ok": True, "ts": time.time(),
         "pending": len(props),
+        "statuses": dict(Counter(x.get("status") for x in props)),
         "verdicts": dict(counts), "risks": dict(risks),
         "auto_fix_candidates": len(auto),
         "need_human": sum(1 for x in props if not x.get("auto_fix")),
@@ -188,7 +191,7 @@ def main(argv=None) -> int:
         "",
         "## 汇总",
         "",
-        "- pending：%d" % len(props),
+        "- 审查对象：%d（%s）" % (len(props), json.dumps(dict(Counter(x.get("status") for x in props)), ensure_ascii=False)),
         "- 自动修复候选：%d" % len(auto),
         "- 需人工确认：%d" % summary["need_human"],
         "- verdict：%s" % json.dumps(dict(counts), ensure_ascii=False),
@@ -208,8 +211,8 @@ def main(argv=None) -> int:
               "| ID | 来源 | triage | 风险 | 结论 | 自动修复 | 标题 |",
               "|---|---|---|---|---|---|---|"]
     for x in props:
-        lines.append("| %s | %s | %s | %s | %s | %s | %s |" % (
-            x.get("id"), x.get("source"), x.get("triage") or "-",
+        lines.append("| %s | %s | %s | %s | %s | %s | %s | %s |" % (
+            x.get("id"), x.get("status"), x.get("source"), x.get("triage") or "-",
             x.get("risk"), x.get("verdict"),
             "是" if x.get("auto_fix") else "否",
             _short(x.get("title"), 100)))
