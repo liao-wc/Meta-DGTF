@@ -184,6 +184,10 @@ App 2.1.27（2026-11-03，PATCH · quality 档默认 self_check=llm）】
 - quality self_check llm：cap .9060/ready=true/650s；auto 近期 .3894/.3607/.3897/ready=false。
 - quality 档强制 self_check_mode=llm；fast/低预算档保持 auto；只在 plan 内覆盖留痕。
 - App selftest 477/0。
+【App 2.1.29（2026-11-03，PATCH · 事实题质量重试守卫）】
+- 去重：已有 retry/启动状态不重复触发；低余额 <¥0.5 跳过并留痕。
+- 状态回显 watching/checking/not_needed/skipped/started/error；_watch_retry_outcome 回写重试质量，不替换父产物。
+- 只对事实题 unverified 触发；推理题不自动加跑。App selftest 478/0。
 【V2.2.123（2026-11-01，PATCH · api.local_llm 优先级修复）】
 
 【主题】修正 output.local_llm 反向覆盖 api.local_llm。
@@ -715,12 +719,3 @@ App 2.0.85）】
 【V2.2.82（2026-10-30，PATCH · v2 层质量一致性门禁；App 2.0.83）】
 - 生产引擎：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.82.py（__version__=2.2.82；引擎侧零行为差）；
   App 2.0.83 不变。
-- ★ 脚本巡检：6 个只读校验脚本全 rc=0（含 outputs_retention 3230 files/205 packs/221.4MB）。
-- ★ recompute_v2_layer_quality 增加 --check（只读对比层质量，差异 exit 1）；
-  fast_gate 新增 v2_quality_consistency（20→21）；acceptance_semantics 同步 21。
-- ★ 重算幂等验证：两次执行前后 v2_events SHA256 一致；本轮重算 431 条 schedule_outcome。
-- 验收：fast_gate 21/21；acceptance_semantics 45/45；V2 71/71；App selftest；一键验收；
-  e2e 18/18；probe 84/84；发布流程门 pre/post-tag 全 PASS。零云 API。
-- 标签：V2.2.82 / engine-V2.2.82（app-V2.0.83 不变，不移动）。
-
-【V2.2.81（2026-10-30，PATCH · fast_gate 产物一致性检查；App 2.0.83）】

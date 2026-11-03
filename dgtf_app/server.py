@@ -30,7 +30,7 @@
 
 from __future__ import annotations
 
-APP_VERSION = "2.1.28"
+APP_VERSION = "2.1.29"
 
 # ── [v1.23.64] 终端编码兜底：Windows 管道下默认 cp936，打印非 ASCII 会崩 ──
 import sys as _sys_utf8
@@ -11119,12 +11119,66 @@ def _find_cached_pack(question: str, opts: dict, prefix: str = "",
     return None
 
 
+def _watch_retry_outcome(parent_tid: str, rid: str) -> None:
+    """跟踪自动重试任务的结果，回写到父任务（不替换父产物）。"""
+    import json as _json
+    import time as _time
+    task = None
+    for _ in range(360):
+        _time.sleep(5)
+        task = runner.get_task(rid)
+        if not task:
+            return
+        if str(task.get("status")) in ("done", "error", "cancelled"):
+            break
+    if not task:
+        return
+    upd = {"quality_retry_task_status": str(task.get("status") or ""),
+           "quality_retry_state": "retry_" + str(task.get("status") or "unknown")}
+    name = str(task.get("output_name") or "")
+    if name:
+        pack = oi.OUTPUTS_DIR / ((name[:-3] + ".packed.json")
+                                if name.lower().endswith(".md")
+                                else (name + ".packed.json"))
+        try:
+            d = _json.loads(pack.read_text(encoding="utf-8"))
+            q = d.get("quality") or {}
+            upd["quality_retry_quality"] = q.get("answer_quality")
+            upd["quality_retry_ready"] = q.get("answer_ready")
+            upd["quality_retry_verified"] = (str(q.get("answer_quality") or "") == "verified")
+        except Exception:
+            pass
+    try:
+        with runner._tasks_lock:  # noqa: SLF001
+            cur = runner._tasks.get(parent_tid)
+            if cur is not None:
+                cur.update(upd)
+    except Exception:
+        pass
+
+
 def _watch_fact_quality_retry(tid: str, question: str, base_opts: dict,
                               mode_info: dict | None = None) -> None:
-    """事实题 web-retry：首次跑 needs_evidence/unverified 时自动补跑一次 web。"""
+    """事实题 web-retry：首次跑 needs_evidence/unverified 时自动补跑一次 web。
+
+    守卫（[App 2.1.29]）：
+      · 父任务已完成且产物确为 unverified 才触发；
+      · 已有 retry/正在重试/低余额 ⇒ 不重复启动；
+      · 启动成功/失败、重试结果都回写父任务，供任务页与审计读取。
+    """
     import json as _json
-    import threading as _th  # noqa: F401
     import time as _time
+
+    def _upd(**kw):
+        try:
+            with runner._tasks_lock:  # noqa: SLF001
+                cur = runner._tasks.get(tid)
+                if cur is not None:
+                    cur.update(kw)
+        except Exception:
+            pass
+
+    _upd(quality_retry_state="watching")
     task = None
     for _ in range(360):
         _time.sleep(5)
@@ -11134,9 +11188,17 @@ def _watch_fact_quality_retry(tid: str, question: str, base_opts: dict,
         if str(task.get("status")) in ("done", "error", "cancelled"):
             break
     if not task or str(task.get("status")) != "done" or task.get("cancelled"):
+        _upd(quality_retry_state="not_done")
         return
+    with runner._tasks_lock:  # noqa: SLF001
+        cur = runner._tasks.get(tid) or {}
+        if (cur.get("quality_retry") or cur.get("retry_task_id")
+                or cur.get("quality_retry_state") in ("started", "skipped")):
+            return
+        cur["quality_retry_state"] = "checking"
     name = str(task.get("output_name") or "")
     if not name:
+        _upd(quality_retry_state="no_output")
         return
     pack = oi.OUTPUTS_DIR / ((name[:-3] + ".packed.json")
                             if name.lower().endswith(".md")
@@ -11145,8 +11207,15 @@ def _watch_fact_quality_retry(tid: str, question: str, base_opts: dict,
         d = _json.loads(pack.read_text(encoding="utf-8"))
         aq = str(((d.get("quality") or {}).get("answer_quality")) or "")
     except Exception:
+        _upd(quality_retry_state="no_pack")
         return
     if aq in ("verified", ""):
+        _upd(quality_retry_state="not_needed")
+        return
+    bal = runner.current_balance()
+    if bal is not None and float(bal) < 0.5:
+        _upd(quality_retry="skipped:low_balance",
+             quality_retry_state="skipped", quality_retry_balance=float(bal))
         return
     try:
         retry_opts = dict(base_opts)
@@ -11156,14 +11225,16 @@ def _watch_fact_quality_retry(tid: str, question: str, base_opts: dict,
         retry_opts["web"] = "on"
         retry_opts["_retry_of"] = tid
         rid = runner.start_task(question, retry_opts, mode_info=mode_info)
-        with runner._tasks_lock:  # noqa: SLF001
-            cur = runner._tasks.get(tid)
-            if cur is not None:
-                cur["retry_task_id"] = rid
-                cur["quality_retry"] = "started:" + str(rid)
-    except Exception:
-        return
-
+        _upd(quality_retry="started:" + str(rid),
+             quality_retry_state="started", retry_task_id=rid,
+             quality_retry_started_at=_time.time())
+        import threading as _th
+        _th.Thread(target=_watch_retry_outcome, args=(tid, rid),
+                   daemon=True, name="fact-retry-outcome").start()
+    except Exception as e:  # noqa: BLE001
+        _upd(quality_retry="start_failed",
+             quality_retry_state="error",
+             quality_retry_error="%s: %s" % (type(e).__name__, e))
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Meta-DGTF 本地 Web 应用")
