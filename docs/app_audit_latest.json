@@ -1,7 +1,7 @@
 {
  "ok": true,
  "app": "https://127.0.0.1:8765",
- "ts": 1793685728.589377,
+ "ts": 1793686238.6736476,
  "n": 56,
  "fails": [],
  "warnings": [
@@ -16,27 +16,27 @@
   {
    "name": "GET /api/health",
    "ok": true,
-   "detail": "code=200 793ms"
+   "detail": "code=200 655ms"
   },
   {
    "name": "GET /api/config",
    "ok": true,
-   "detail": "code=200 124ms"
+   "detail": "code=200 159ms"
   },
   {
    "name": "GET /api/dashboard",
    "ok": true,
-   "detail": "code=200 284ms"
+   "detail": "code=200 360ms"
   },
   {
    "name": "GET /api/tasks",
    "ok": true,
-   "detail": "code=200 5ms"
+   "detail": "code=200 26ms"
   },
   {
    "name": "GET /api/agent/knowledge",
    "ok": true,
-   "detail": "code=200 10ms"
+   "detail": "code=200 20ms"
   },
   {
    "name": "GET /api/agent/hot-topics",
@@ -46,27 +46,27 @@
   {
    "name": "GET /api/status/activity",
    "ok": true,
-   "detail": "code=200 1095ms"
+   "detail": "code=200 1158ms"
   },
   {
    "name": "GET /api/status/sidebar",
    "ok": true,
-   "detail": "code=200 550ms"
+   "detail": "code=200 6ms"
   },
   {
    "name": "GET /api/schedule/v2",
    "ok": true,
-   "detail": "code=200 190ms"
+   "detail": "code=200 221ms"
   },
   {
    "name": "GET /api/schedule/v2/online",
    "ok": true,
-   "detail": "code=200 37ms"
+   "detail": "code=200 27ms"
   },
   {
    "name": "GET /api/schedule/v2/pareto",
    "ok": true,
-   "detail": "code=200 200ms"
+   "detail": "code=200 150ms"
   },
   {
    "name": "GET /api/schedule/policy",
@@ -76,17 +76,17 @@
   {
    "name": "GET /api/dsh/guard",
    "ok": true,
-   "detail": "code=200 341ms"
+   "detail": "code=200 441ms"
   },
   {
    "name": "GET /api/dsh/proposals",
    "ok": true,
-   "detail": "code=200 362ms"
+   "detail": "code=200 329ms"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.1.31-lazylib"
+   "detail": "2.1.32-screenshot"
   },
   {
    "name": "GET /static/index.html",
@@ -261,12 +261,12 @@
   {
    "name": "关键文件完整性",
    "ok": true,
-   "detail": ",\n \"files\": [\n  {\n   \"file\": \"dgtf_app/server.py\",\n   \"ok\": true,\n   \"size\": 520244,\n   \"error\": \"\"\n  },\n  {\n   \"file\": \"dgtf_app/engine_runner.py\",\n   \"ok\": true,\n   \"size\": 56422,\n   \"error\": \"\"\n  },\n  {\n   \"file\": \"dgtf_app/static/app.js\",\n   \"ok\": true,\n   \"size\": 370544,\n   \"error\": \"\"\n  },\n  {"
+   "detail": ",\n \"files\": [\n  {\n   \"file\": \"dgtf_app/server.py\",\n   \"ok\": true,\n   \"size\": 522596,\n   \"error\": \"\"\n  },\n  {\n   \"file\": \"dgtf_app/engine_runner.py\",\n   \"ok\": true,\n   \"size\": 56422,\n   \"error\": \"\"\n  },\n  {\n   \"file\": \"dgtf_app/static/app.js\",\n   \"ok\": true,\n   \"size\": 374324,\n   \"error\": \"\"\n  },\n  {"
   },
   {
    "name": "App 版本一致性",
    "ok": true,
-   "detail": "静态查询串同版本\",\n   \"ok\": true,\n   \"detail\": \"['2.1.31-lazylib']\"\n  },\n  {\n   \"name\": \"根 README 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.1.31\"\n  },\n  {\n   \"name\": \"App README 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.1.31\"\n  },\n  {\n   \"name\": \"PROJECT_LAYOUT 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.1.31\"\n  },\n  {\n "
+   "detail": "询串同版本\",\n   \"ok\": true,\n   \"detail\": \"['2.1.32-screenshot']\"\n  },\n  {\n   \"name\": \"根 README 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.1.32\"\n  },\n  {\n   \"name\": \"App README 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.1.32\"\n  },\n  {\n   \"name\": \"PROJECT_LAYOUT 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.1.32\"\n  },\n  {\n "
   },
   {
    "name": "UI 自动化回归",

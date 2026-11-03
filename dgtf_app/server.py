@@ -30,7 +30,7 @@
 
 from __future__ import annotations
 
-APP_VERSION = "2.1.30"
+APP_VERSION = "2.1.32"
 
 # ── [v1.23.64] 终端编码兜底：Windows 管道下默认 cp936，打印非 ASCII 会崩 ──
 import sys as _sys_utf8
@@ -101,6 +101,50 @@ def _safe_id(value, default="x"):
 def _safe_basename(value):
     """去掉目录部分，只保留文件名。"""
     return os.path.basename(str(value or "").replace("\\", "/"))
+
+
+def _capture_screenshot():
+    """用 Windows PowerShell/.NET 截全屏（无需 Pillow）；返回 data URL + 本地路径。"""
+    import base64
+    import subprocess
+    d = oi.OUTPUTS_DIR / "screenshots"
+    d.mkdir(parents=True, exist_ok=True)
+    stamp = time.strftime("%Y%m%d_%H%M%S") + "_" + str(int(time.time() * 1000) % 1000)
+    out = d / ("screenshot_" + stamp + ".png")
+    q = str(out).replace("'", "''")
+    ps = ("$ErrorActionPreference='Stop';"
+          "Add-Type -AssemblyName System.Windows.Forms;"
+          "Add-Type -AssemblyName System.Drawing;"
+          "$b=[System.Windows.Forms.SystemInformation]::VirtualScreen;"
+          "$bmp=New-Object System.Drawing.Bitmap $b.Width,$b.Height;"
+          "$g=[System.Drawing.Graphics]::FromImage($bmp);"
+          "$g.CopyFromScreen($b.Location,[System.Drawing.Point]::Empty,$b.Size);"
+          "$bmp.Save('" + q + "',[System.Drawing.Imaging.ImageFormat]::Png);"
+          "$g.Dispose();$bmp.Dispose();")
+    try:
+        r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive",
+                            "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden",
+                            "-Command", ps],
+                           capture_output=True, text=True, timeout=25)
+    except Exception as exc:  # noqa: BLE001
+        raise RuntimeError("PowerShell 截图失败：%s" % exc)
+    if not out.is_file() or out.stat().st_size < 1000:
+        detail = (r.stderr or r.stdout or "").strip()[-300:]
+        raise RuntimeError("截图生成失败：%s" % (detail or "no file"))
+    data = out.read_bytes()
+    try:
+        w = int.from_bytes(data[16:20], "big")
+        h = int.from_bytes(data[20:24], "big")
+    except Exception:
+        w = h = 0
+    b64 = base64.b64encode(data).decode("ascii")
+    try:
+        rel = str(out.relative_to(APP_DIR.parent)).replace("\\", "/")
+    except Exception:
+        rel = str(out)
+    return {"ok": True, "path": rel, "filename": out.name,
+            "width": w, "height": h,
+            "data_url": "data:image/png;base64," + b64}
 
 
 def _header_safe(value):
@@ -9595,7 +9639,14 @@ class Handler(BaseHTTPRequestHandler):
             self._post_body = b""
         self._post_body_read = True
 
+        if p == "/api/screenshot":
+            try:
+                return self._json(_capture_screenshot())
+            except Exception as _se:  # noqa: BLE001
+                return self._json({"error": "截图失败：%s" % _se}, 500)
+
         if p.startswith("/api/dsh/workbench/"):
+
             return self._dsh_workbench(p.rsplit("/", 1)[-1])
 
         # 本地资料库：导入 / 删除

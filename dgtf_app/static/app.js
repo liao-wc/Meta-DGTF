@@ -3634,6 +3634,82 @@ async function loadWeb() {
   }
 }
 
+/* ── Ctrl+Alt+A 截图（服务端截当前前台窗口，保存到 outputs/screenshots）── */
+let _shotBusy = false;
+
+function _shotOverlay(msg) {
+  let ov = document.getElementById('shot-overlay');
+  if (!ov) {
+    ov = document.createElement('div');
+    ov.id = 'shot-overlay';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:20000;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:24px;';
+    const card = document.createElement('div');
+    card.style.cssText = 'max-width:calc(100vw - 48px);max-height:calc(100vh - 48px);background:#16171c;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 80px rgba(0,0,0,.55);';
+    const body = document.createElement('div');
+    body.className = 'shot-body';
+    body.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:12px;overflow:auto;max-height:calc(100vh - 100px);';
+    card.appendChild(body);
+    ov.appendChild(card);
+    ov.addEventListener('click', function (e) { if (e.target === ov) ov.remove(); });
+    document.body.appendChild(ov);
+  }
+  const body = ov.querySelector('.shot-body');
+  body.textContent = msg;
+  return ov;
+}
+
+function _shotBtn(label, onclick) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = label;
+  b.style.cssText = 'padding:7px 14px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#eee;cursor:pointer;font-size:13px;';
+  b.addEventListener('click', onclick);
+  return b;
+}
+
+async function takeScreenshot() {
+  if (_shotBusy) return;
+  _shotBusy = true;
+  const ov = _shotOverlay('正在截图…');
+  try {
+    const r = await api('/api/screenshot', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{}'
+    });
+    const body = ov.querySelector('.shot-body');
+    body.innerHTML = '';
+    const img = document.createElement('img');
+    img.src = r.data_url;
+    img.alt = '截图';
+    img.style.cssText = 'max-width:calc(100vw - 96px);max-height:calc(100vh - 180px);border-radius:10px;display:block;box-shadow:0 12px 50px rgba(0,0,0,.5);';
+    const meta = document.createElement('div');
+    meta.style.cssText = 'font-size:12px;color:#9aa0aa;word-break:break-all;text-align:center;';
+    meta.textContent = '已保存：' + (r.path || '');
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;gap:8px;justify-content:center;flex-wrap:wrap;';
+    const dl = document.createElement('a');
+    dl.textContent = '下载';
+    dl.href = r.data_url;
+    dl.download = r.filename || 'screenshot.png';
+    dl.style.cssText = 'padding:7px 14px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#eee;text-decoration:none;font-size:13px;';
+    row.appendChild(dl);
+    row.appendChild(_shotBtn('关闭', function () { ov.remove(); }));
+    body.appendChild(img);
+    body.appendChild(meta);
+    body.appendChild(row);
+  } catch (e) {
+    const body = ov.querySelector('.shot-body');
+    body.textContent = '截图失败：' + (e && e.message ? e.message : String(e));
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;gap:8px;justify-content:center;';
+    row.appendChild(_shotBtn('关闭', function () { ov.remove(); }));
+    body.appendChild(row);
+  } finally {
+    _shotBusy = false;
+  }
+}
+
 async function loadFacets() {
   try {
     const f = await api('/api/outputs/facets');
@@ -7473,6 +7549,13 @@ function init() {
 
   // 键盘优先：⌘/Ctrl+Enter 提交 · / 聚焦搜索 · Esc 关闭浮层
   document.addEventListener('keydown', e => {
+    /* Ctrl+Alt+A：截图（App 内本地保存 + 预览） */
+    if (e.ctrlKey && e.altKey && (e.key === 'a' || e.key === 'A')) {
+      e.preventDefault();
+      e.stopPropagation();
+      takeScreenshot();
+      return;
+    }
     if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
       const _tg = (e.target && e.target.id === 'question');
       if (_tg) return;              /* 输入框内 Ctrl/Cmd+Enter = 换行 */
