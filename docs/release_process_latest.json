@@ -1,15 +1,15 @@
 {
  "schema": "dgtf.release_process.v1",
- "ts": 1793697882.5060134,
- "iso": "2026-11-03T17:24:42",
+ "ts": 1793697917.3912241,
+ "iso": "2026-11-03T17:25:17",
  "engine": "dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.2.126.py",
  "engine_version": "2.2.126",
  "app_version": "2.1.34",
- "pre_tag": true,
- "post_tag": false,
- "passed": 30,
+ "pre_tag": false,
+ "post_tag": true,
+ "passed": 33,
  "failed": 0,
- "na": 5,
+ "na": 0,
  "checks": [
   {
    "name": "引擎动态发现",
@@ -144,22 +144,22 @@
   {
    "name": "git 标签可读",
    "status": "PASS",
-   "detail": "326 个标签"
+   "detail": "329 个标签"
   },
   {
    "name": "V2.2.126",
-   "status": "N/A",
-   "detail": "pre-tag 模式：尚未打（commit 后 --post-tag 复核）"
+   "status": "PASS",
+   "detail": ""
   },
   {
    "name": "engine-V2.2.126",
-   "status": "N/A",
-   "detail": "pre-tag 模式：尚未打（commit 后 --post-tag 复核）"
+   "status": "PASS",
+   "detail": ""
   },
   {
    "name": "app-V2.1.34",
-   "status": "N/A",
-   "detail": "pre-tag 模式：App 标签待复核"
+   "status": "PASS",
+   "detail": "App 未变版时标签指向其发布提交，不移动"
   },
   {
    "name": "file_integrity",
@@ -174,17 +174,7 @@
   {
    "name": "dsh_loop_check PASS 项",
    "status": "PASS",
-   "detail": "5 项"
-  },
-  {
-   "name": "dsh_loop_check C.  App 运行态 + DSH 本对话 full=1 视图  ",
-   "status": "N/A",
-   "detail": "用户 App 实例不可达/超时（8765 为人工实例，非发版门）"
-  },
-  {
-   "name": "dsh_loop_check 退出码",
-   "status": "N/A",
-   "detail": "FAIL 项全部归为证据/环境边界（见上），退出码 1"
+   "detail": "6 项"
   }
  ],
  "ok": true

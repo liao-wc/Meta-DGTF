@@ -4,13 +4,13 @@
  "today_gaps_cleared": 8,
  "today_numeric_before": 22,
  "today_numeric_after": 22,
- "n_fact_replayed": 172,
- "n_numeric": 93,
- "answered_now": 163,
+ "n_fact_replayed": 175,
+ "n_numeric": 96,
+ "answered_now": 166,
  "gaps_cleared": 27,
  "numeric_answer_before": 60,
  "numeric_answer_after": 61,
- "official_now": 163,
+ "official_now": 166,
  "rows": [
   {
    "file": "20261022_091935_用一句话说明元DGTF的修行层作用.packed.json",
@@ -5256,6 +5256,90 @@
    "numeric_q": true,
    "stored_answer_numeric": true,
    "new_answer_numeric": true,
+   "gaps_cleared": false
+  },
+  {
+   "file": "20261103_134214_成本字段验证22等于几.packed.json",
+   "question": "成本字段验证：2+2等于几？",
+   "sparse": false,
+   "stored_status": "answered",
+   "stored_gaps": [
+    "uncovered:2等于几"
+   ],
+   "stored_official": [
+    "E28"
+   ],
+   "stored_answer": "2+2=4，这是算术恒等式，无需外部事实核实。所谓“成本字段验证”与“官方来源、发布日期、模型名”在此问题中无对应对象，我也不会为凑证据而编造来源。 证据清单： - 工具调用：无（",
+   "new_status": "answered",
+   "new_gaps": [
+    "uncovered:2等于几"
+   ],
+   "new_official": [
+    "E28"
+   ],
+   "new_answer": "2+2=4，这是算术恒等式，无需外部事实核实。所谓“成本字段验证”与“官方来源、发布日期、模型名”在此问题中无对应对象，我也不会为凑证据而编造来源。 证据清单： - 工具调用：无（",
+   "new_display": "2+2=4，这是算术恒等式，无需外部事实核实。所谓“成本字段验证”与“官方来源、发布日期、模型名”在此问题中无对应对象，我也不会为凑证据而编造来源。 证据清单： - 工具调用：无（",
+   "numeric_q": true,
+   "stored_answer_numeric": false,
+   "new_answer_numeric": false,
+   "gaps_cleared": false
+  },
+  {
+   "file": "20261103_145610_V22126自反馈信号验证22.packed.json",
+   "question": "V2.2.126 自反馈信号验证：2+2等于几？",
+   "sparse": false,
+   "stored_status": "answered",
+   "stored_gaps": [
+    "uncovered:自反馈信号验证"
+   ],
+   "stored_official": [
+    "E6",
+    "E29"
+   ],
+   "stored_answer": "我已用两轮工具检索核实，结论如下。 **核实结果** 1. **官方来源**：检索到的唯一一个名为 `v2.2.126` 的正式发布说明，来自 HOL Guard（hol.org/",
+   "new_status": "answered",
+   "new_gaps": [
+    "uncovered:自反馈信号验证"
+   ],
+   "new_official": [
+    "E6",
+    "E29"
+   ],
+   "new_answer": "我已用两轮工具检索核实，结论如下。 **核实结果** 1. **官方来源**：检索到的唯一一个名为 `v2.2.126` 的正式发布说明，来自 HOL Guard（hol.org/",
+   "new_display": "我已用两轮工具检索核实，结论如下。 **核实结果** 1. **官方来源**：检索到的唯一一个名为 `v2.2.126` 的正式发布说明，来自 HOL Guard（hol.org/",
+   "numeric_q": true,
+   "stored_answer_numeric": false,
+   "new_answer_numeric": false,
+   "gaps_cleared": false
+  },
+  {
+   "file": "20261103_151051_成年人的正常静息心率范围是多少.packed.json",
+   "question": "成年人的正常静息心率范围是多少？",
+   "sparse": false,
+   "stored_status": "answered",
+   "stored_gaps": [],
+   "stored_official": [
+    "E2",
+    "E3",
+    "E22",
+    "E27",
+    "E28"
+   ],
+   "stored_answer": "... 正常成人心率为60-100次/分，通常为70-80次/分，平均约72次/分",
+   "new_status": "answered",
+   "new_gaps": [],
+   "new_official": [
+    "E2",
+    "E3",
+    "E22",
+    "E27",
+    "E28"
+   ],
+   "new_answer": "... 正常成人心率为60-100次/分，通常为70-80次/分，平均约72次/分",
+   "new_display": "60-100次/分",
+   "numeric_q": true,
+   "stored_answer_numeric": false,
+   "new_answer_numeric": false,
    "gaps_cleared": false
   }
  ]
