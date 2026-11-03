@@ -30,7 +30,7 @@
 
 from __future__ import annotations
 
-APP_VERSION = "2.1.23"
+APP_VERSION = "2.1.24"
 
 # ── [v1.23.64] 终端编码兜底：Windows 管道下默认 cp936，打印非 ASCII 会崩 ──
 import sys as _sys_utf8
@@ -11363,6 +11363,18 @@ def main() -> int:
             print("  DSH 端口守护：已启动（30s 探测/按需拉起）")
     except Exception as _e:  # noqa: BLE001
         print("  DSH 端口守护启动失败（忽略）：" + str(_e))
+
+    # DSH 守护：App 启动时按持久化 enabled 状态自动恢复线程。
+    # 与 Autopilot 不同，DSH 守护只派发/监督巡检任务；不自动启用 Autopilot 常驻线程。
+    try:
+        _gr = _dsh_guard_load()
+        if _gr.get("enabled"):
+            _dsh_guard_ensure()
+            print("  DSH 守护：已恢复（enabled）")
+        else:
+            print("  DSH 守护：未启用")
+    except Exception as _e:  # noqa: BLE001
+        print("  DSH 守护恢复失败（忽略）：" + str(_e))
 
     print("  Ctrl+C 停止")
     try:
