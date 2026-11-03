@@ -30,7 +30,7 @@
 
 from __future__ import annotations
 
-APP_VERSION = "2.1.27"
+APP_VERSION = "2.1.28"
 
 # ── [v1.23.64] 终端编码兜底：Windows 管道下默认 cp936，打印非 ASCII 会崩 ──
 import sys as _sys_utf8
@@ -3381,6 +3381,8 @@ def _dsh_guard_loop(stop_event):
                     "官方/权威优先，必须联网核实来源与时效，保留 question/domain/source/url/fetched/confidence。"
                     "【本轮技术知识学习】每轮运行 python scripts/triage_tech_knowledge.py --check；"
                     "有可执行建议的写入技术知识库并提出集成/验证方案，已应用项不得重复提案。"
+                    "【提案逐条自审】每轮运行 python scripts/review_pending_proposals.py --json-out docs/proposals_self_review_latest.json；"
+                    "自动修复安全项，高风险列人工确认，逐条分析结论写入巡检报告。"
                     "【本轮真跑轮换】读取 dgtf_memory/patrol_state.json 的下一领域，执行一次真实全链路运行，"
                     "记录质量分、token、调用数、墙钟、成本窗口与产物，并更新轮换状态。"
                     "【巡检报告留存】本轮结束前写入 docs/reports/patrol_<时间>_<领域>.md，"

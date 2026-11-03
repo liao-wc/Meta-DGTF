@@ -67,3 +67,12 @@
 - 余额剩余约 ¥4.84，低于 ¥5 降级阈值
 - 产物质量/配对/重复题仍需人工确认
 - 未执行 git push
+
+## 提案逐条自审（本轮）
+
+- 审查对象：43 条知识提案（pending/closed 快照）
+- 自动修复候选：0；需人工确认：43
+- 风险：high 1 / medium 7 / low 35
+- 高风险/中风险 8 条已重开为 pending，等待人工确认
+- 详细报告：docs/reports/proposals_self_review_20261103_1041.md
+- 逐条结果：docs/proposals_self_review_latest.json
