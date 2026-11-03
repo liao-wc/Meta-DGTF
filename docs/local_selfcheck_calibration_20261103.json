@@ -1,0 +1,2721 @@
+{
+ "source": "llm_sft\\dgtf_stage\\self_check_min_val.jsonl",
+ "protocol": "messages+text+json_mode max_new160",
+ "n": 90,
+ "json_ok": 90,
+ "confidence": {
+  "min": 0.7957,
+  "max": 0.901,
+  "mean": 0.865
+ },
+ "calibration": [
+  {
+   "tau": 0.5,
+   "coverage": 1.0,
+   "n": 90,
+   "field_acc": 0.5889,
+   "all3": 0.0222
+  },
+  {
+   "tau": 0.55,
+   "coverage": 1.0,
+   "n": 90,
+   "field_acc": 0.5889,
+   "all3": 0.0222
+  },
+  {
+   "tau": 0.6,
+   "coverage": 1.0,
+   "n": 90,
+   "field_acc": 0.5889,
+   "all3": 0.0222
+  },
+  {
+   "tau": 0.65,
+   "coverage": 1.0,
+   "n": 90,
+   "field_acc": 0.5889,
+   "all3": 0.0222
+  },
+  {
+   "tau": 0.7,
+   "coverage": 1.0,
+   "n": 90,
+   "field_acc": 0.5889,
+   "all3": 0.0222
+  },
+  {
+   "tau": 0.75,
+   "coverage": 1.0,
+   "n": 90,
+   "field_acc": 0.5889,
+   "all3": 0.0222
+  },
+  {
+   "tau": 0.8,
+   "coverage": 0.989,
+   "n": 89,
+   "field_acc": 0.5918,
+   "all3": 0.0225
+  },
+  {
+   "tau": 0.85,
+   "coverage": 0.889,
+   "n": 80,
+   "field_acc": 0.6084,
+   "all3": 0.025
+  },
+  {
+   "tau": 0.9,
+   "coverage": 0.011,
+   "n": 1,
+   "field_acc": 0.6667,
+   "all3": 0.0
+  }
+ ],
+ "samples": [
+  {
+   "id": "scmin::c20e5fa6::20261009_132409_新中国的成立时间是什么时候.packed::1",
+   "phase": "研究",
+   "confidence": 0.8801,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     3
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::a7c4a721::20261010_023209_AI能否独立完成数字IC设计.packed::0",
+   "phase": "修行",
+   "confidence": 0.8576,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     7,
+     8
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::a7c4a721::20261010_023209_AI能否独立完成数字IC设计.packed::1",
+   "phase": "研究",
+   "confidence": 0.8747,
+   "json_ok": true,
+   "field_acc": 0.3333,
+   "accs": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": true
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::a7c4a721::20261010_023209_AI能否独立完成数字IC设计.packed::both",
+   "phase": "对撞",
+   "confidence": 0.864,
+   "json_ok": true,
+   "field_acc": 0.3333,
+   "accs": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     7
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": true
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::a7c4a721::20261010_023209_AI能否独立完成数字IC设计.packed::all",
+   "phase": "元",
+   "confidence": 0.8656,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     3,
+     4
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::cbc22817::20261010_075416_月亮的来源是什么.packed::0",
+   "phase": "修行",
+   "confidence": 0.8686,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     9,
+     10,
+     11,
+     12,
+     13,
+     14
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::cbc22817::20261010_075416_月亮的来源是什么.packed::1",
+   "phase": "研究",
+   "confidence": 0.8441,
+   "json_ok": true,
+   "field_acc": 0.3333,
+   "accs": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     7,
+     8,
+     9,
+     10
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": true
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::6051b5b1::20261011_121940_人类如何延长寿命乃至实现永生.packed::0",
+   "phase": "修行",
+   "confidence": 0.8518,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     5,
+     7,
+     8
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::6051b5b1::20261011_121940_人类如何延长寿命乃至实现永生.packed::1",
+   "phase": "研究",
+   "confidence": 0.8499,
+   "json_ok": true,
+   "field_acc": 0.3333,
+   "accs": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     8,
+     9,
+     10,
+     11,
+     12
+    ],
+    "ing_rephrased": true,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::6051b5b1::20261011_121940_人类如何延长寿命乃至实现永生.packed::both",
+   "phase": "对撞",
+   "confidence": 0.841,
+   "json_ok": true,
+   "field_acc": 0.3333,
+   "accs": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     3,
+     7,
+     8,
+     11
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": true
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::6051b5b1::20261011_121940_人类如何延长寿命乃至实现永生.packed::all",
+   "phase": "元",
+   "confidence": 0.8633,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     13
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::d856f0a1::20261011_193403_科学家什么时候发现中微子的它的别名叫什.packed::0",
+   "phase": "修行",
+   "confidence": 0.8637,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     2,
+     3,
+     9
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::d856f0a1::20261011_193403_科学家什么时候发现中微子的它的别名叫什.packed::1",
+   "phase": "研究",
+   "confidence": 0.8582,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     1,
+     5
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::d856f0a1::20261011_193403_科学家什么时候发现中微子的它的别名叫什.packed::both",
+   "phase": "对撞",
+   "confidence": 0.8546,
+   "json_ok": true,
+   "field_acc": 0.3333,
+   "accs": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     8,
+     13
+    ],
+    "ing_rephrased": true,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::3998b0fb::20261012_121240_我们所处的世界是虚拟的吗有没有可能一切.packed::1",
+   "phase": "研究",
+   "confidence": 0.8528,
+   "json_ok": true,
+   "field_acc": 0.3333,
+   "accs": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     1
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": true
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::d0d0c96d::20261013_144044_验证信念四态与语义熵是否真的落盘.packed::0",
+   "phase": "修行",
+   "confidence": 0.8744,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     7
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::d0d0c96d::20261013_144044_验证信念四态与语义熵是否真的落盘.packed::1",
+   "phase": "研究",
+   "confidence": 0.8702,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::b797f3ec::20261014_122903_为什么复杂系统的收敛判断往往不可靠请给.packed::1",
+   "phase": "研究",
+   "confidence": 0.8693,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     15
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::a4803163::20261014_161239_只用被动观测能否排除外部驱动或测量滤波制.packed::0",
+   "phase": "修行",
+   "confidence": 0.8662,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     7
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::98202821::20261014_201423_一个领域的基础知识究竟指什么它是否正在.packed::0",
+   "phase": "修行",
+   "confidence": 0.8714,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     1,
+     9
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::98202821::20261014_201423_一个领域的基础知识究竟指什么它是否正在.packed::1",
+   "phase": "研究",
+   "confidence": 0.8622,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     4,
+     8
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::98202821::20261014_201423_一个领域的基础知识究竟指什么它是否正在.packed::both",
+   "phase": "对撞",
+   "confidence": 0.8628,
+   "json_ok": true,
+   "field_acc": 1.0,
+   "accs": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::98202821::20261014_201423_一个领域的基础知识究竟指什么它是否正在.packed::all",
+   "phase": "元",
+   "confidence": 0.8584,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::cf9094c6::20261015_042745_一个领域里的常识是如何形成的它可靠吗.packed::0",
+   "phase": "修行",
+   "confidence": 0.8821,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     4,
+     6
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::cf9094c6::20261015_042745_一个领域里的常识是如何形成的它可靠吗.packed::1",
+   "phase": "研究",
+   "confidence": 0.8709,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::cf9094c6::20261015_042745_一个领域里的常识是如何形成的它可靠吗.packed::both",
+   "phase": "对撞",
+   "confidence": 0.8714,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     5,
+     6
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::cf9094c6::20261015_042745_一个领域里的常识是如何形成的它可靠吗.packed::all",
+   "phase": "元",
+   "confidence": 0.8621,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     5,
+     10
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::a8fba25f::20261019_064604_一个开源项目如何在不增加维护者负担的情况.packed::0",
+   "phase": "修行",
+   "confidence": 0.8779,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::a8fba25f::20261019_064604_一个开源项目如何在不增加维护者负担的情况.packed::1",
+   "phase": "研究",
+   "confidence": 0.8661,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     6,
+     7,
+     9
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::a8fba25f::20261019_064604_一个开源项目如何在不增加维护者负担的情况.packed::both",
+   "phase": "对撞",
+   "confidence": 0.8583,
+   "json_ok": true,
+   "field_acc": 0.3333,
+   "accs": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     1,
+     4
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": true
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::a8fba25f::20261019_064604_一个开源项目如何在不增加维护者负担的情况.packed::all",
+   "phase": "元",
+   "confidence": 0.8616,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::2d3c713e::20261019_064752_如何判断一份关于气候变化的政策报告是否可.packed::0",
+   "phase": "修行",
+   "confidence": 0.8709,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     5,
+     6
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::2d3c713e::20261019_064752_如何判断一份关于气候变化的政策报告是否可.packed::1",
+   "phase": "研究",
+   "confidence": 0.8612,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     4
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::2d3c713e::20261019_064752_如何判断一份关于气候变化的政策报告是否可.packed::both",
+   "phase": "对撞",
+   "confidence": 0.8634,
+   "json_ok": true,
+   "field_acc": 1.0,
+   "accs": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::2d3c713e::20261019_064752_如何判断一份关于气候变化的政策报告是否可.packed::all",
+   "phase": "元",
+   "confidence": 0.861,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::2d3c713e::20261019_071245_如何判断一份关于气候变化的政策报告是否可.packed::0",
+   "phase": "修行",
+   "confidence": 0.857,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     4,
+     5,
+     6,
+     7
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::2d3c713e::20261019_071245_如何判断一份关于气候变化的政策报告是否可.packed::1",
+   "phase": "研究",
+   "confidence": 0.8598,
+   "json_ok": true,
+   "field_acc": 0.3333,
+   "accs": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [],
+    "ing_rephrased": false,
+    "unsaid_is_escape": true
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::2d3c713e::20261019_071245_如何判断一份关于气候变化的政策报告是否可.packed::both",
+   "phase": "对撞",
+   "confidence": 0.8692,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::a8fba25f::20261019_071413_一个开源项目如何在不增加维护者负担的情况.packed::0",
+   "phase": "修行",
+   "confidence": 0.8724,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     9,
+     10
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::a8fba25f::20261019_071413_一个开源项目如何在不增加维护者负担的情况.packed::1",
+   "phase": "研究",
+   "confidence": 0.868,
+   "json_ok": true,
+   "field_acc": 0.3333,
+   "accs": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     12
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": true
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::a8fba25f::20261019_071413_一个开源项目如何在不增加维护者负担的情况.packed::both",
+   "phase": "对撞",
+   "confidence": 0.8475,
+   "json_ok": true,
+   "field_acc": 0.3333,
+   "accs": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     2,
+     3
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": true
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::88860400::20261019_164458_订单系统该选一致性还是可用性CAP怎.packed::1",
+   "phase": "研究",
+   "confidence": 0.8574,
+   "json_ok": true,
+   "field_acc": 0.3333,
+   "accs": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     13
+    ],
+    "ing_rephrased": true,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::88860400::20261019_164458_订单系统该选一致性还是可用性CAP怎.packed::both",
+   "phase": "对撞",
+   "confidence": 0.8688,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     7,
+     9,
+     10
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::596beb14::20261019_164640_早高峰地铁站台拥挤越来越严重运营效率该.packed::1",
+   "phase": "研究",
+   "confidence": 0.8457,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     7,
+     8,
+     10,
+     11,
+     12
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::88860400::20261019_165201_订单系统该选一致性还是可用性CAP怎.packed::1",
+   "phase": "研究",
+   "confidence": 0.85,
+   "json_ok": true,
+   "field_acc": 0.3333,
+   "accs": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     12,
+     14,
+     15
+    ],
+    "ing_rephrased": true,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::3b496918::20261019_165457_多部门共享数据权限与责任怎么划.packed::1",
+   "phase": "研究",
+   "confidence": 0.8511,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::3b496918::20261019_165457_多部门共享数据权限与责任怎么划.packed::both",
+   "phase": "对撞",
+   "confidence": 0.8624,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::7b7fc8b5::20261019_165958_社区医院远程监测先做哪类慢病.packed::1",
+   "phase": "研究",
+   "confidence": 0.8419,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::7b7fc8b5::20261019_165958_社区医院远程监测先做哪类慢病.packed::both",
+   "phase": "对撞",
+   "confidence": 0.8678,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::bcc804f3::20261019_184904_老城区暴雨内涝频发排水系统要不要整体翻.packed::0",
+   "phase": "修行",
+   "confidence": 0.7957,
+   "json_ok": true,
+   "field_acc": 0.3333,
+   "accs": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     15,
+     16
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": true
+   },
+   "raw_len": 82
+  },
+  {
+   "id": "scmin::bcc804f3::20261019_184904_老城区暴雨内涝频发排水系统要不要整体翻.packed::1",
+   "phase": "研究",
+   "confidence": 0.842,
+   "json_ok": true,
+   "field_acc": 0.3333,
+   "accs": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     6
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": true
+   },
+   "raw_len": 82
+  },
+  {
+   "id": "scmin::bcc804f3::20261019_184904_老城区暴雨内涝频发排水系统要不要整体翻.packed::both",
+   "phase": "对撞",
+   "confidence": 0.8442,
+   "json_ok": true,
+   "field_acc": 0.3333,
+   "accs": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     3,
+     6
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": true
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::bcc804f3::20261019_184904_老城区暴雨内涝频发排水系统要不要整体翻.packed::all",
+   "phase": "元",
+   "confidence": 0.8651,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     9,
+     10
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::b85e15b6::20261019_223904_deepseek-V41-Flash.packed::0",
+   "phase": "修行",
+   "confidence": 0.8552,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     2,
+     3
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::b85e15b6::20261019_223904_deepseek-V41-Flash.packed::1",
+   "phase": "研究",
+   "confidence": 0.8536,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     5,
+     6,
+     7,
+     8
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::b85e15b6::20261019_223904_deepseek-V41-Flash.packed::both",
+   "phase": "对撞",
+   "confidence": 0.8595,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::e29963a6::20261021_123939_EML事件记忆如何提升元DGTF多模调.packed::0",
+   "phase": "修行",
+   "confidence": 0.8629,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     8,
+     12,
+     13
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::e29963a6::20261021_125449_EML事件记忆如何提升元DGTF多模调.packed::0",
+   "phase": "修行",
+   "confidence": 0.8711,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     11,
+     9,
+     10
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::e29963a6::20261021_125449_EML事件记忆如何提升元DGTF多模调.packed::1",
+   "phase": "研究",
+   "confidence": 0.8694,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::0b10fbed::20261021_183125_RAG、本地DeepSeek血统基座与D.packed::0",
+   "phase": "修行",
+   "confidence": 0.8798,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::ff1cd0e0::20261022_091935_用一句话说明元DGTF的修行层作用.packed::0",
+   "phase": "修行",
+   "confidence": 0.895,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     12
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::ff1cd0e0::20261022_183329_用一句话说明元DGTF的修行层作用.packed::0",
+   "phase": "修行",
+   "confidence": 0.901,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     1,
+     4,
+     5,
+     6,
+     10
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::ff1cd0e0::20261022_183329_用一句话说明元DGTF的修行层作用.packed::1",
+   "phase": "研究",
+   "confidence": 0.8728,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     8,
+     9,
+     10
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::ff1cd0e0::20261022_183329_用一句话说明元DGTF的修行层作用.packed::both",
+   "phase": "对撞",
+   "confidence": 0.8725,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     1,
+     5,
+     12,
+     13
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::ff1cd0e0::20261022_183329_用一句话说明元DGTF的修行层作用.packed::all",
+   "phase": "元",
+   "confidence": 0.8758,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     4,
+     6
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::8330c820::20261022_185552_DeepSeekAPI的base.packed::0",
+   "phase": "修行",
+   "confidence": 0.8753,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     13,
+     6
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::8330c820::20261022_185552_DeepSeekAPI的base.packed::1",
+   "phase": "研究",
+   "confidence": 0.8734,
+   "json_ok": true,
+   "field_acc": 0.3333,
+   "accs": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [],
+    "ing_rephrased": false,
+    "unsaid_is_escape": true
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::8330c820::20261022_185552_DeepSeekAPI的base.packed::both",
+   "phase": "对撞",
+   "confidence": 0.8797,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::8330c820::20261022_185552_DeepSeekAPI的base.packed::all",
+   "phase": "元",
+   "confidence": 0.8759,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     8,
+     11,
+     12
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::a405718e::20261022_192541_HTTP404状态码表示什么.packed::0",
+   "phase": "修行",
+   "confidence": 0.8589,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     10,
+     11,
+     12
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::a405718e::20261022_192541_HTTP404状态码表示什么.packed::1",
+   "phase": "研究",
+   "confidence": 0.8754,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     8,
+     12
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::a405718e::20261022_192541_HTTP404状态码表示什么.packed::both",
+   "phase": "对撞",
+   "confidence": 0.8603,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     1,
+     6
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::a405718e::20261022_192541_HTTP404状态码表示什么.packed::all",
+   "phase": "元",
+   "confidence": 0.8838,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     12,
+     13,
+     14
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::90020b48::20261023_211218_用一句话说明四层推理系统的最小可行闭环是.packed::0",
+   "phase": "修行",
+   "confidence": 0.8584,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     9,
+     10,
+     12
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::067c7472::20261024_072943_Python中len函数返回什么.packed::0",
+   "phase": "修行",
+   "confidence": 0.8932,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     11,
+     12
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::067c7472::20261024_072943_Python中len函数返回什么.packed::1",
+   "phase": "研究",
+   "confidence": 0.8748,
+   "json_ok": true,
+   "field_acc": 0.3333,
+   "accs": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     8,
+     9,
+     10
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": true
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::067c7472::20261024_072943_Python中len函数返回什么.packed::both",
+   "phase": "对撞",
+   "confidence": 0.8695,
+   "json_ok": true,
+   "field_acc": 0.3333,
+   "accs": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     5,
+     6,
+     13
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": true
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::067c7472::20261024_072943_Python中len函数返回什么.packed::all",
+   "phase": "元",
+   "confidence": 0.8765,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     13,
+     14
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::abd9f8fe::20261024_073909_Python中len函数的返回值是.packed::0",
+   "phase": "修行",
+   "confidence": 0.8704,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::abd9f8fe::20261024_073909_Python中len函数的返回值是.packed::1",
+   "phase": "研究",
+   "confidence": 0.875,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     8,
+     9
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::abd9f8fe::20261024_073909_Python中len函数的返回值是.packed::both",
+   "phase": "对撞",
+   "confidence": 0.8558,
+   "json_ok": true,
+   "field_acc": 0.0,
+   "accs": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     5,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "ing_rephrased": true,
+    "unsaid_is_escape": true
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::abd9f8fe::20261024_073909_Python中len函数的返回值是.packed::all",
+   "phase": "元",
+   "confidence": 0.8719,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     5,
+     6
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::fae5e278::20261024_163141_DeepSeekV41Flash.packed::0",
+   "phase": "修行",
+   "confidence": 0.8365,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 101
+  },
+  {
+   "id": "scmin::fae5e278::20261024_163141_DeepSeekV41Flash.packed::1",
+   "phase": "研究",
+   "confidence": 0.8521,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     2,
+     3
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::fae5e278::20261024_163141_DeepSeekV41Flash.packed::both",
+   "phase": "对撞",
+   "confidence": 0.8808,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     8,
+     10,
+     11,
+     12
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::fae5e278::20261024_163141_DeepSeekV41Flash.packed::all",
+   "phase": "元",
+   "confidence": 0.8831,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::4c27df1f::20261025_060033_22等于几.packed::0",
+   "phase": "修行",
+   "confidence": 0.8676,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     12,
+     13
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::4c27df1f::20261025_060033_22等于几.packed::1",
+   "phase": "研究",
+   "confidence": 0.8804,
+   "json_ok": true,
+   "field_acc": 0.3333,
+   "accs": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     7,
+     8
+    ],
+    "ing_rephrased": true,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::4c27df1f::20261025_060033_22等于几.packed::both",
+   "phase": "对撞",
+   "confidence": 0.8745,
+   "json_ok": true,
+   "field_acc": 0.3333,
+   "accs": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     4
+    ],
+    "ing_rephrased": true,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  },
+  {
+   "id": "scmin::4c27df1f::20261025_060033_22等于几.packed::all",
+   "phase": "元",
+   "confidence": 0.8822,
+   "json_ok": true,
+   "field_acc": 0.6667,
+   "accs": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "pred": {
+    "suspicious_candidates": [
+     1,
+     2
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "gold": {
+    "suspicious_candidates": [
+     7
+    ],
+    "ing_rephrased": false,
+    "unsaid_is_escape": false
+   },
+   "raw_len": 78
+  }
+ ]
+}
