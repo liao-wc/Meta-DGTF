@@ -5,11 +5,10 @@ Meta-DGTF-道生三阶模型 · V2.2.125
 
 单文件多模并行推理引擎：四层 0/1/both/all × 螺旋跑圈，三通道 content/context/self。
 
-★ V2.2.125 补丁（官方成本 usage 明细：记录 prompt/completion 与缓存命中/未命中 token，
-  写入 packed.api_usage；仅计量，不改推理行为）
-
-完整版本补丁历史已移出源码，见 docs/releases/ENGINE_PATCH_HISTORY.md。
-本版发布说明见 docs/releases/V2.2.125.md。
+变更记录不在源码中维护：
+- docs/releases/ENGINE_PATCH_HISTORY.md
+- docs/releases/V2.2.125.md
+- CHANGELOG.md
 """
 from __future__ import annotations
 
