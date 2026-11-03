@@ -198,7 +198,13 @@ App 2.1.27（2026-11-03，PATCH · quality 档默认 self_check=llm）】
 - 去重：已有 retry/启动状态不重复触发；低余额 <¥0.5 跳过并留痕。
 - 状态回显 watching/checking/not_needed/skipped/started/error；_watch_retry_outcome 回写重试质量，不替换父产物。
 - 只对事实题 unverified 触发；推理题不自动加跑。App selftest 478/0。
-【App 2.1.30（2026-11-03，PATCH · 任务头质量重试状态）】
+【App 2.1.31
+
+【主题】大库按需加载，修复产物库/联网检索库超时。
+【改动】首屏不再并发拉三个大库；打开面板才加载；大库前端超时60s；提示可重试。
+【验证】首屏无 outputs/library 请求；两库约3s显示。
+
+App 2.1.30（2026-11-03，PATCH · 任务头质量重试状态）】
 - 任务头 chip 显示 watching/checking/not_needed/skipped/started/error/retry_* 及重试质量。
 - tooltip 带 retry_task_id；自动重试策略默认可见。App selftest 479/0。
 【V2.2.123（2026-11-01，PATCH · api.local_llm 优先级修复）】
