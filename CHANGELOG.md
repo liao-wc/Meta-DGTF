@@ -198,7 +198,12 @@ App 2.1.27（2026-11-03，PATCH · quality 档默认 self_check=llm）】
 - 去重：已有 retry/启动状态不重复触发；低余额 <¥0.5 跳过并留痕。
 - 状态回显 watching/checking/not_needed/skipped/started/error；_watch_retry_outcome 回写重试质量，不替换父产物。
 - 只对事实题 unverified 触发；推理题不自动加跑。App selftest 478/0。
-【App 2.1.33
+【App 2.1.34
+
+【主题】Ctrl+Alt+A 直接全屏选区，仅截选区并复制剪贴板。
+【改动】透明选区层→屏幕坐标区域截图→剪贴板；不先截全屏；CSP data URL 修复。
+
+App 2.1.33
 
 【主题】Ctrl+Alt+A 选区截图并复制到剪贴板。
 【改动】全屏截图→选区→剪贴板；不落盘；剪贴板不可用时下载；接口支持 save:false。
