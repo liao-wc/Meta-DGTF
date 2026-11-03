@@ -1,4 +1,5 @@
 【V2.2.125（2026-11-03，PATCH · 官方成本 usage 明细）
+（补丁历史：docs/releases/ENGINE_PATCH_HISTORY.md）
 
 【主题】记录官方计费所需 token 分项。
 
