@@ -1,4 +1,9 @@
-【V2.2.125（2026-11-03，PATCH · 官方成本 usage 明细）
+【V2.2.126（2026-11-03，PATCH · 自反馈扩展信号）
+
+【主题】把质量/预算/EML效果/claim gaps/证据/上下文等既有读数接入自反馈与EML候选。
+【改动】collect_feedback 新增 quality/budget/eml/claim_gaps/evidence/context/probes/cache/goal_readings；层增加 rounds/stop/cut/goal；新增7类候选。
+
+V2.2.125（2026-11-03，PATCH · 官方成本 usage 明细）
 （补丁历史：docs/releases/ENGINE_PATCH_HISTORY.md）
 
 【主题】记录官方计费所需 token 分项。

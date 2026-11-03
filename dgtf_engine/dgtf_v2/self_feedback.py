@@ -24,6 +24,7 @@ def collect_feedback(packed: dict) -> dict:
         for _sq in (_v0.get("sub_questions") or []):
             _cites += len(_sq.get("citations") or _sq.get("evidence") or [])
         _cites += len(_v0.get("provenance") or [])
+        _stop = str(_v0.get("stop_reason") or "")
         layers[_e] = {
             "entered": bool(_v0),
             "candidates": len(_v0.get("candidates") or []),
@@ -34,6 +35,12 @@ def collect_feedback(packed: dict) -> dict:
                      if isinstance(_v0.get("duty"), dict) else None),
             "actions": len(_v0.get("actions") or []),
             "flags": list(_v0.get("quality_flags") or []),
+            "rounds_run": int(_v0.get("rounds_run") or 0),
+            "rounds_cap": int(_v0.get("rounds_cap") or 0),
+            "stop_reason": _stop,
+            "cut": ("体力耗尽" in _stop),
+            "goal_now": _v0.get("goal_now"),
+            "goal_verdict": _v0.get("goal_verdict"),
         }
     _content = sum(v["candidates"] + v["amps"] for v in layers.values())
     _context = (sum(v["citations"] for v in layers.values())
@@ -45,7 +52,103 @@ def collect_feedback(packed: dict) -> dict:
                 "self": {"score": len(_self_flags),
                          "noisy": len(_self_flags) > 0,
                          "flags": _self_flags[:8]}}
+    q = packed.get("quality") or {}
+    pb = packed.get("playbook") or {}
+    ea = packed.get("external_anchor") or {}
+    cg = packed.get("claim_gaps") or {}
+    bud = packed.get("budget") or {}
+    api = packed.get("api_usage") or {}
+    _used = pb.get("used") if isinstance(pb.get("used"), list) else []
+    _applied = pb.get("applied") if isinstance(pb.get("applied"), list) else []
+    _gates = q.get("answer_gates") or {}
+    if not isinstance(_gates, dict):
+        _gates = {}
+    _rel = _gates.get("relevance") or {}
+    _agr = _gates.get("agreement") or {}
+    _rel_v = _rel.get("verdict") if isinstance(_rel, dict) else str(_rel)
+    _agr_v = _agr.get("verdict") if isinstance(_agr, dict) else str(_agr)
+    _sum = ea.get("summary") or {}
+    _flags = list(q.get("flags") or flags)
+    quality = {
+        "answer_ready": q.get("answer_ready"),
+        "process_ready": q.get("process_ready"),
+        "answer_quality": str(q.get("answer_quality") or ""),
+        "coverage": q.get("coverage"),
+        "tri_ratio": q.get("tri_ratio"),
+        "decision_actions": q.get("decision_actions"),
+        "not_do": q.get("not_do"),
+        "answer_ready_reason": str(q.get("answer_ready_reason") or "")[:160],
+        "answer_gates": {
+            "verdict": str(_gates.get("verdict") or ""),
+            "relevance": str(_rel_v or ""),
+            "agreement": str(_agr_v or ""),
+            "qtype": str(_gates.get("qtype") or ""),
+        },
+        "flags": _flags,
+        "verification": dict(q.get("verification") or {}),
+    }
+    budget = {
+        "used_tokens": int(bud.get("used_tokens") or q.get("used_tokens") or 0),
+        "hard_hit": bool(bud.get("hard_hit")),
+        "effective_stop": int(bud.get("effective_stop") or 0),
+        "tokens": int(packed.get("llm_tokens") or 0),
+        "calls": int(packed.get("llm_calls") or 0),
+        "wall_s": packed.get("duration_sec"),
+    }
+    eml = {
+        "mode": str(pb.get("mode") or ""),
+        "used_n": len(_used),
+        "applied_n": len(_applied),
+        "applied_keys": [str((x.get("action") or {}).get("key") or "")
+                         for x in _applied][:12],
+        "gated_out_n": len(pb.get("gated_out") or []),
+        "promoted_n": len(pb.get("promoted") or []),
+        "retired_n": len(pb.get("retired") or []),
+        "strengthen": dict(pb.get("strengthen") or {}),
+    }
+    claim_gaps = {
+        "resolved": int(cg.get("resolved") or 0)
+        if not isinstance(cg.get("resolved"), list) else len(cg.get("resolved") or []),
+        "unresolved": int(cg.get("unresolved") or 0)
+        if not isinstance(cg.get("unresolved"), list) else len(cg.get("unresolved") or []),
+    }
+    evidence = {
+        "anchors": int(ea.get("anchors") or 0),
+        "anchor_claims": int(ea.get("claims") or 0),
+        "supported": int(_sum.get("supported") or 0),
+        "conflicted": int(_sum.get("conflicted") or 0),
+        "unmatched": int(_sum.get("unmatched") or 0),
+        "anchor_error": str(ea.get("error") or "")[:160],
+        "web_results": len(((packed.get("pools") or {}).get("1") or {}).get("web_results") or []),
+        "search_calls": int(api.get("search_calls") or 0),
+        "fetch_calls": int(api.get("fetch_calls") or 0),
+        "fetch_fails": int(api.get("fetch_fails") or 0),
+    }
+    context = {
+        "route": list(packed.get("route") or []),
+        "mode": str((packed.get("dispatch") or {}).get("_parallel_mode") or ""),
+        "question_type": str((packed.get("decision_trace") or {}).get("question_type") or ""),
+        "rounds": dict(packed.get("rounds") or {}),
+    }
+    probes = {
+        "probe_skipped": sum(int((_v0 or {}).get("probe_skipped") or 0)
+                             for _v0 in (_v(packed, e) for e in ("0", "1", "both", "all"))),
+        "probe_flags": [f for f in _flags if "probe" in str(f).lower()],
+    }
+    cache = dict(packed.get("cache") or packed.get("cache_prediction") or {})
+    goal_readings = {e: {"goal_now": layers[e].get("goal_now"),
+                         "goal_verdict": layers[e].get("goal_verdict")}
+                     for e in ("0", "1", "both", "all")}
     return {
+        "quality": quality,
+        "budget": budget,
+        "eml": eml,
+        "claim_gaps": claim_gaps,
+        "evidence": evidence,
+        "context": context,
+        "probes": probes,
+        "cache": cache,
+        "goal_readings": goal_readings,
         "both": {
             "threads": len(bt), "adjudications": len(ba),
             "third": bool(b.get("collision") or b.get("manifest")),
@@ -269,6 +372,82 @@ def candidates(packed: dict) -> list:
                     "readings": {"before": {"flags": _l1.get("flags")[:6]},
                                  "after": {"flags": "期望下降"}},
                     "why": "1 层裁决/可判定噪声 ⇒ 加深该环节思考"})
+    # ── 质量闭环 / 成本 / 证据 / claim gaps / EML 效果信号 → 候选 ──
+    _q = s.get("quality") or {}
+    if _q.get("answer_ready") is False or _q.get("process_ready") is False:
+        out.append({"kind": "guard",
+                    "cond": {"issue": "answer_not_ready"},
+                    "action": {"key": "thinking_hint",
+                               "stages": ["self_check", "manifest"],
+                               "value": "enabled"},
+                    "readings": {"before": {"answer_ready": _q.get("answer_ready"),
+                                            "process_ready": _q.get("process_ready")},
+                                 "after": {"answer_ready": "期望 true"}},
+                    "why": "答案未就绪或过程合同未达标 ⇒ 加深自检/清单"})
+    if _q.get("tri_ratio") is not None and float(_q.get("tri_ratio")) < 0.33:
+        out.append({"kind": "probe",
+                    "cond": {"issue": "tri_ratio_unstable_quality"},
+                    "action": {"key": "thinking_hint",
+                               "stages": ["adjudicate_sub_tristate",
+                                          "assess_decidability"],
+                               "value": "enabled"},
+                    "readings": {"before": {"tri_ratio": _q.get("tri_ratio")},
+                                 "after": {"tri_ratio": "期望上升"}},
+                    "why": "质量三态一致率低 ⇒ 加深裁决/可判定思考"})
+    _ag = _q.get("answer_gates") or {}
+    if _ag.get("verdict") in ("block", "caveat") or _ag.get("relevance") == "fail":
+        out.append({"kind": "guard",
+                    "cond": {"issue": "answer_gate_caveat",
+                             "verdict": _ag.get("verdict")},
+                    "action": {"key": "thinking_hint",
+                               "stages": ["self_check", "manifest"],
+                               "value": "enabled"},
+                    "readings": {"before": {"answer_gate": _ag.get("verdict"),
+                                            "relevance": _ag.get("relevance")},
+                                 "after": {"answer_gate": "期望 ok"}},
+                    "why": "答案门控提示相关不足/需保留 ⇒ 下一跑先补自检"})
+    _bud = s.get("budget") or {}
+    if _bud.get("hard_hit"):
+        out.append({"kind": "guard",
+                    "cond": {"issue": "budget_hard_hit"},
+                    "action": {"key": "note_cost_no_gain",
+                               "tokens": _bud.get("used_tokens")},
+                    "readings": {"before": {"hard_hit": True,
+                                            "used_tokens": _bud.get("used_tokens")},
+                                 "after": {"hard_hit": "期望 false"}},
+                    "why": "token 预算硬停 ⇒ 下一跑降圈/降本，避免半程样本"})
+    _cg = s.get("claim_gaps") or {}
+    if int(_cg.get("unresolved") or 0) > 0:
+        out.append({"kind": "probe",
+                    "cond": {"issue": "claim_gaps_unresolved"},
+                    "action": {"key": "thinking_hint",
+                               "stages": ["decompose_normal",
+                                          "assess_decidability"],
+                               "value": "enabled"},
+                    "readings": {"before": {"unresolved": _cg.get("unresolved")},
+                                 "after": {"unresolved": "期望下降"}},
+                    "why": "存在未解决 claim gaps ⇒ 下一跑先补分解/可判定"})
+    _ev = s.get("evidence") or {}
+    if int(_ev.get("conflicted") or 0) > 0:
+        out.append({"kind": "guard",
+                    "cond": {"issue": "external_evidence_conflict"},
+                    "action": {"key": "web_hint",
+                               "stages": ["research_evidence", "duel_arbitration"],
+                               "value": True},
+                    "readings": {"before": {"conflicted": _ev.get("conflicted")},
+                                 "after": {"conflicted": "期望下降"}},
+                    "why": "外部锚点与主张冲突 ⇒ 下一跑优先补证据/仲裁"})
+    _pr = s.get("probes") or {}
+    if int(_pr.get("probe_skipped") or 0) > 0 or _pr.get("probe_flags"):
+        out.append({"kind": "guard",
+                    "cond": {"issue": "probe_unobserved"},
+                    "action": {"key": "thinking_hint",
+                               "stages": ["self_check", "phase_probe"],
+                               "value": "enabled"},
+                    "readings": {"before": {"probe_skipped": _pr.get("probe_skipped"),
+                                            "probe_flags": _pr.get("probe_flags")},
+                                 "after": {"probe": "期望有读数"}},
+                    "why": "探针被跳过/有探针 flag ⇒ 下一跑先把过程读数补齐"})
     try:
         from .frontier_feedback import rank_candidates
         out = rank_candidates(out)
