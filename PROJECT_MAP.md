@@ -7,11 +7,28 @@
 | V2 生产入口 | dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.126.py | 单文件生产引擎（V2.2.14 及更早只读保留），App 自动选用最高版本 |
 | 引擎总目录 | dgtf_engine/ | 统一存放 dgtf_v1/ 与 dgtf_v2/ |
 | V2 核心 | dgtf_engine/dgtf_v2/ | EML / Scheduler / 四层契约 / 证据与决策 |
-| V2 发布说明 | V2.2.126-发布报告.md、V2.2.126-收束报告.md、docs/releases/V2.2.126.md（历史 V2.2.123 保留） | 发布、验证、边界 |
+| V2 发布说明 | 根 `V2.2.126-发布报告.md` / `V2.2.126-收束报告.md`、`docs/releases/V2.2.126.md`；历史报告在 `docs/releases/history/`（索引 `history/INDEX.md`） | 发布、验证、边界 |
 | 融合实现 | Meta-DGTF-V2.2.126.py 内联（history + behavior + self_check/dual_judge） | 单引擎文件：历史谱系、5 个 arm、auto 调度融合、outcome UCB |
 | 历史清单 | dgtf_engine/dgtf_v2/history_manifest.json | 178 个历史快照数据；仅文档/审计参考 |
 | 历史文档 | docs/history/ | 来源、定义、版本演化、能力矩阵 |
 | V2 门户 | docs/index.html | GitHub Pages 静态入口 |
+
+## 根目录文件分类与迁移（2026-11-03：345 → 27 个 tracked 文件）
+
+| 类别 | 数量 | 物理位置 | 处置 |
+|---|---:|---|---|
+| 当前版本发布/收束报告 | 2 | 根 `V2.2.126-发布报告.md` / `V2.2.126-收束报告.md` | **留根**（`release_process_check` P2 硬要求）；每版更新 |
+| 历史发布/收束报告 | 234 | `docs/releases/history/`（tracked，`INDEX.md` 索引，118 个版本） | 已从根目录迁入，保留公开可追溯 |
+| 探针脚本 | 3 | 根 `_probe_*.py` | `_probe_v1232_audit.py` **留根**（fast_gate audit70 / smoke_test / tests_acceptance_semantics 硬引用）；另 2 个历史探针 |
+| 运行/分析脚本 | 2 | 根 `_run_v1230_w6.py`、`_w6_analyze.py` | 被 audit70 探针引用，保持 |
+| 本地配置临时 | 2 | 根 `_local_run.yaml`、`_mk_local_config.py` | 被 docs 引用，保持 |
+| 门禁/验收入口 | 2 | 根 `fast_gate.py`、`smoke_test.py` | 不动 |
+| 标准文件/配置/依赖 | 16 | 根 README/CHANGELOG/PROJECT_*/requirements*/dgtf_config.yaml 等 | 常驻根目录 |
+| 过程补丁脚本 | 71 | `archive/temp_scripts/v2_2026-11/patches/` | 本地归档（不入库），一次性改码留档 |
+| 诊断/提交说明/审计脚本 | 13 | `archive/temp_scripts/v2_2026-11/{diag,commitmsg,audit}/` | 本地归档（不入库），零引用 |
+
+> 逻辑分类清单：`.github/repo_manifest.json`（v3）；机器报告：`reports/repo_classification.md`。
+> 详细口径与迁移依据见 `PROJECT_LAYOUT.md` 同名章节。
 
 ## V1 归档层
 

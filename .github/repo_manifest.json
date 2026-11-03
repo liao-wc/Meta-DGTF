@@ -1,7 +1,42 @@
 {
-  "version": 1,
-  "description": "DSH repository classification. Paths are logical; physical layout preserved to avoid breaking imports.",
+  "version": 3,
+  "description": "DSH repository classification. Paths are logical; physical layout preserved to avoid breaking imports. v3 (2026-11-03): 历史发布报告迁 docs/releases/history；根目录过程脚本本地归档 archive/temp_scripts。",
   "categories": {
+    "release_history": [
+      "V*-发布报告.md",
+      "V*-收束报告.md",
+      "docs/releases/history/V*-发布报告.md",
+      "docs/releases/history/V*-收束报告.md",
+      "docs/releases/history/INDEX.md"
+    ],
+    "scratch": [
+      "_patch_*",
+      "_diag_*",
+      "_probe_*",
+      "_commitmsg*",
+      "_local_run*",
+      "_mk_local_config*",
+      "_run_v1230*",
+      "_w6_analyze*",
+      "_audit_stage*"
+    ],
+    "dgtf_v2": [
+      "dgtf_engine/dgtf_v2/",
+      "dgtf_engine/dgtf_v2/engine/",
+      "dgtf_engine/dgtf_v2/engine/Meta-DGTF-V",
+      "dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.2.py"
+    ],
+    "dgtf_v1": [
+      "dgtf_engine/dgtf_v1/",
+      "dgtf_engine/dgtf_v1/engine/",
+      "dgtf_engine/dgtf_v1/reports/",
+      "dgtf_engine/dgtf_v1/scripts/",
+      "dgtf_engine/dgtf_v1/fixtures/",
+      "dgtf_engine/dgtf_v1/legacy/"
+    ],
+    "dgtf_engine": [
+      "dgtf_engine/"
+    ],
     "runtime": [
       "dgtf_memory/"
     ],
@@ -16,42 +51,15 @@
       "scripts/create_fast_shortcut",
       "scripts/build_app_icon"
     ],
-    "local_model": [
-      "local_model/",
-      "llm_sft/",
-      "models/",
-      "*lora*",
-      "*qwen*",
-      "*ridge*",
-      "local_model",
-      "scheduler_model",
-      "local_model/MODEL_CHECKSUMS.md",
-      "scripts/local_model/"
-    ],
-    "engine": [
-      "bench/",
-      "configs/",
-      "Meta-DGTF-V",
-      "fast_gate.py",
-      "smoke_test.py",
-      "dgtf_config.yaml",
-      "_probe_v130",
-      "_verify",
-      "engine",
-      "dgtf_engine/dgtf_v2/engine/Meta-DGTF-V",
-      "dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.2.py"
-    ],
     "docs": [
       "docs/",
       "reports/",
       "audits/",
+      "*.md",
       "README.md",
       "CHANGELOG.md",
-      "v13",
       "PROJECT_MAP.md",
       "PROJECT_LAYOUT.md",
-      "V2.2.2-发布报告.md",
-      "V2.2.2-收束报告.md",
       "docs/releases/",
       "docs/queue_closeout_20261024.md",
       "docs/dependency_update_20261023.md",
@@ -67,10 +75,35 @@
       "install_repo_hooks",
       "deploy_github",
       ".github/",
-      "requirements.txt",
-      "requirements-local-model.txt",
+      ".githooks/",
+      "requirements*",
       ".gitattributes",
       ".gitignore"
+    ],
+    "local_model": [
+      "local_model/",
+      "llm_sft/",
+      "models/",
+      "dgtf_local_llm/",
+      "scripts/local_model/",
+      "*lora*",
+      "*qwen*",
+      "scheduler_model",
+      "*.pkl",
+      "*.safetensors"
+    ],
+    "engine": [
+      "bench/",
+      "configs/",
+      "Meta-DGTF-V",
+      "fast_gate.py",
+      "smoke_test.py",
+      "dgtf_config.yaml",
+      "_probe_v130",
+      "_verify",
+      "engine",
+      "dgtf_engine/dgtf_v2/engine/Meta-DGTF-V",
+      "dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.2.py"
     ],
     "archive": [
       "archive/",
@@ -87,26 +120,9 @@
       "_runs_tmp/"
     ],
     "legacy": [
-      "_"
+      "_*"
     ],
-    "other": [],
-    "dgtf_engine": [
-      "dgtf_engine/"
-    ],
-    "dgtf_v2": [
-      "dgtf_engine/dgtf_v2/",
-      "dgtf_engine/dgtf_v2/engine/",
-      "dgtf_engine/dgtf_v2/engine/Meta-DGTF-V",
-      "dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.2.py"
-    ],
-    "dgtf_v1": [
-      "dgtf_engine/dgtf_v1/",
-      "dgtf_engine/dgtf_v1/engine/",
-      "dgtf_engine/dgtf_v1/reports/",
-      "dgtf_engine/dgtf_v1/scripts/",
-      "dgtf_engine/dgtf_v1/fixtures/",
-      "dgtf_engine/dgtf_v1/legacy/"
-    ]
+    "other": []
   },
   "order": [
     "dgtf_v2",
@@ -114,10 +130,12 @@
     "dgtf_engine",
     "runtime",
     "app",
+    "release_history",
+    "ops",
+    "scratch",
+    "docs",
     "local_model",
     "engine",
-    "docs",
-    "ops",
     "archive",
     "legacy",
     "other"

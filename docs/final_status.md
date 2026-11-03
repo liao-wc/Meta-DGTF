@@ -44,7 +44,7 @@
 - App：2.1.0
 - 历史融合：178 个版本 / 17 条能力轴 / readiness 1.00
 - 门禁：fast_gate 12/0、V2 tests 33/33、App selftest 371/0、pip check 0 broken
-- 文档：docs/history/、docs/releases/V2.1.0.md、V2.1.0-收束报告.md
+- 文档：docs/history/、docs/releases/V2.1.0.md、docs/releases/history/V2.1.0-收束报告.md
 - 历史仓库名：GitHub 仓库名仅 ASCII，使用 Meta-DGTF；完整中文名用于描述和文档
 
 ---
@@ -56,7 +56,7 @@
 - 行为 arm：5 个（v1_spiral / v1_frontier / v2_contract / v2_pareto / fusion_full）
 - 行为融合：auto mode/rounds/stop/thinking/effort；显式 CLI 优先
 - 判据：V2 tests 34/34、单引擎内联融合 13/13（含 history + behavior）
-- 文档：docs/history/行为级融合、V2.2.0-收束报告
+- 文档：docs/history/行为级融合、docs/releases/history/V2.2.0-收束报告
 
 ---
 
@@ -80,7 +80,7 @@
 - 成本：本轮未新增真跑；新增离线质量门预检（scripts/precheck_quality.py）验收既有产物；
   4 份历史真跑正负对照 4/4 符合预期（FAIL/FAIL/FAIL/PASS）
 - 队列：7 条高严重度项核验关闭（docs/queue_closeout_20261024.md），high 归零
-- 文档：docs/releases/V2.2.1.md、V2.2.1-发布报告.md、V2.2.1-收束报告.md、CHANGELOG.md
+- 文档：docs/releases/V2.2.1.md、docs/releases/history/V2.2.1-发布报告.md、docs/releases/history/V2.2.1-收束报告.md、CHANGELOG.md
 
 
 ---
@@ -93,4 +93,4 @@
 - 门禁：fast_gate 12/0、V2 tests 39/39（534 项检查）、App selftest 371/0、pip check 0 broken
 - 真实跑复核：20261024_160020 官方联网 search=11/fetch=4；20261024_163455 成本档 quality=0.99、flags=0、997,457 tokens/107 calls；20261024_171058 均衡档 quality=0.951、flags=0、1,210,815 tokens（被成本档支配）；20261024_190707 3层负结果不可行（all 元层未执行，归档 outputs/negative_runs）；20261024_193452 关思考成本档 quality=0.930/816,983 tokens/wall=782.6s（墙钟前沿）
 - 帕累托：scripts/pareto_flow.py（预算选档/联动快照）+ scripts/local_model_bench.py；基线 docs/pareto_flow_v1.md
-- 文档：docs/releases/V2.2.2.md、V2.2.2-发布报告.md、V2.2.2-收束报告.md、docs/releases/app-V2.0.3.md
+- 文档：docs/releases/V2.2.2.md、docs/releases/history/V2.2.2-发布报告.md、docs/releases/history/V2.2.2-收束报告.md、docs/releases/app-V2.0.3.md
