@@ -3634,7 +3634,7 @@ async function loadWeb() {
   }
 }
 
-/* ── Ctrl+Alt+A 选区截图并复制到剪贴板 ───────────────────────── */
+/* ── Ctrl+Alt+A 全屏选区后直接截取选区并复制到剪贴板 ───────── */
 let _shotBusy = false;
 let _shotCleanup = null;
 
@@ -3643,31 +3643,6 @@ function _shotEl(tag, css, text) {
   el.style.cssText = css;
   if (text != null) el.textContent = text;
   return el;
-}
-
-function _shotOverlay(msg) {
-  const ov = _shotEl('div',
-    'position:fixed;inset:0;z-index:20000;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:24px;');
-  ov.id = 'shot-overlay';
-  const card = _shotEl('div',
-    'max-width:calc(100vw - 48px);max-height:calc(100vh - 48px);background:#16171c;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 80px rgba(0,0,0,.55);');
-  const body = _shotEl('div',
-    'display:flex;flex-direction:column;align-items:center;gap:12px;overflow:auto;max-height:calc(100vh - 100px);',
-    msg);
-  body.className = 'shot-body';
-  card.appendChild(body);
-  ov.appendChild(card);
-  document.body.appendChild(ov);
-  return ov;
-}
-
-function _shotBtn(label, onclick) {
-  const b = _shotEl('button',
-    'padding:7px 14px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#eee;cursor:pointer;font-size:13px;',
-    label);
-  b.type = 'button';
-  b.addEventListener('click', onclick);
-  return b;
 }
 
 function _shotToast(msg) {
@@ -3689,6 +3664,15 @@ function _shotDownload(blob, name) {
   setTimeout(function () { URL.revokeObjectURL(u); }, 3000);
 }
 
+function _shotDataUrlBlob(dataUrl) {
+  const parts = String(dataUrl || '').split(',');
+  const m = /;base64/i.test(parts[0] || '');
+  const raw = m ? atob(parts[1] || '') : decodeURIComponent(parts[1] || '');
+  const arr = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i += 1) arr[i] = raw.charCodeAt(i);
+  return new Blob([arr], { type: 'image/png' });
+}
+
 async function _shotCopyBlob(blob) {
   if (navigator.clipboard && window.ClipboardItem) {
     try {
@@ -3704,36 +3688,23 @@ function _shotClose() {
     const fn = _shotCleanup;
     _shotCleanup = null;
     fn();
-  } else {
-    const ov = document.getElementById('shot-overlay');
-    if (ov) ov.remove();
   }
   _shotBusy = false;
 }
 
-function _shotSelect(ov, r) {
-  const body = ov.querySelector('.shot-body');
-  const card = body.parentElement;
-  /* 选区层铺满视口：用户直接在当前 App 画面上拖框，不再套一层弹窗卡片。 */
-  ov.style.background = '#000';
-  ov.style.padding = '0';
-  if (card) {
-    card.style.cssText = 'width:100vw;height:100vh;max-width:none;max-height:none;background:#000;border:0;border-radius:0;padding:0;display:flex;align-items:center;justify-content:center;box-shadow:none;';
-  }
-  body.innerHTML = '';
-  body.style.cssText = 'position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;width:100vw;height:100vh;max-height:none;';
-  const img = document.createElement('img');
-  img.src = r.data_url;
-  img.alt = '截图选区';
-  img.draggable = false;
-  img.style.cssText = 'max-width:100vw;max-height:100vh;display:block;user-select:none;pointer-events:none;';
-  body.appendChild(img);
+/* 全屏透明选区层：不先截图，直接在当前 App 画面上拖框；
+   松开后只请求选区坐标，由服务端截取该屏幕区域。 */
+function _shotLiveSelect() {
+  const ov = _shotEl('div',
+    'position:fixed;inset:0;z-index:20000;background:rgba(0,0,0,.04);cursor:crosshair;user-select:none;');
+  ov.id = 'shot-overlay';
+  document.body.appendChild(ov);
   const tip = _shotEl('div',
     'position:fixed;left:50%;top:22px;transform:translateX(-50%);z-index:20003;background:rgba(20,22,28,.92);color:#ddd;border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:7px 14px;font-size:13px;pointer-events:none;',
-    '拖拽选择截图区域 · Esc 取消');
+    '拖拽选择屏幕区域 · 松开即截取并复制 · Esc 取消');
   document.body.appendChild(tip);
   const sel = _shotEl('div',
-    'position:fixed;border:2px solid #6cf;background:rgba(80,180,255,.18);pointer-events:none;display:none;z-index:20002;');
+    'position:fixed;border:2px solid #6cf;background:rgba(80,180,255,.16);pointer-events:none;display:none;z-index:20002;');
   document.body.appendChild(sel);
   let sx = 0, sy = 0, dragging = false;
   function cleanup() {
@@ -3745,11 +3716,8 @@ function _shotSelect(ov, r) {
   _shotCleanup = cleanup;
   function onMove(e) {
     if (!dragging) return;
-    const b = img.getBoundingClientRect();
-    const x1 = Math.max(b.left, Math.min(b.right, Math.min(sx, e.clientX)));
-    const x2 = Math.max(b.left, Math.min(b.right, Math.max(sx, e.clientX)));
-    const y1 = Math.max(b.top, Math.min(b.bottom, Math.min(sy, e.clientY)));
-    const y2 = Math.max(b.top, Math.min(b.bottom, Math.max(sy, e.clientY)));
+    const x1 = Math.min(sx, e.clientX), x2 = Math.max(sx, e.clientX);
+    const y1 = Math.min(sy, e.clientY), y2 = Math.max(sy, e.clientY);
     sel.style.display = 'block';
     sel.style.left = x1 + 'px';
     sel.style.top = y1 + 'px';
@@ -3761,52 +3729,50 @@ function _shotSelect(ov, r) {
     dragging = false;
     window.removeEventListener('mousemove', onMove);
     window.removeEventListener('mouseup', onUp);
-    const b = img.getBoundingClientRect();
-    const x1 = Math.max(b.left, Math.min(b.right, Math.min(sx, e.clientX)));
-    const x2 = Math.max(b.left, Math.min(b.right, Math.max(sx, e.clientX)));
-    const y1 = Math.max(b.top, Math.min(b.bottom, Math.min(sy, e.clientY)));
-    const y2 = Math.max(b.top, Math.min(b.bottom, Math.max(sy, e.clientY)));
+    const x1 = Math.max(0, Math.min(window.innerWidth, Math.min(sx, e.clientX)));
+    const x2 = Math.max(0, Math.min(window.innerWidth, Math.max(sx, e.clientX)));
+    const y1 = Math.max(0, Math.min(window.innerHeight, Math.min(sy, e.clientY)));
+    const y2 = Math.max(0, Math.min(window.innerHeight, Math.max(sy, e.clientY)));
     const w = x2 - x1, h = y2 - y1;
     sel.remove();
     if (w < 8 || h < 8) {
-      tip.textContent = '选区太小，请重新按 Ctrl+Alt+A';
-      setTimeout(function () { try { tip.remove(); } catch (_) {} }, 1200);
-      _shotCleanup = null;
-      ov.remove();
-      _shotBusy = false;
+      cleanup();
+      _shotToast('选区太小，请重新按 Ctrl+Alt+A');
       return;
     }
-    const sxN = img.naturalWidth / b.width;
-    const syN = img.naturalHeight / b.height;
-    const cx = Math.max(0, Math.round((x1 - b.left) * sxN));
-    const cy = Math.max(0, Math.round((y1 - b.top) * syN));
-    const cw = Math.max(1, Math.round(w * sxN));
-    const ch = Math.max(1, Math.round(h * syN));
-    const canvas = document.createElement('canvas');
-    canvas.width = cw;
-    canvas.height = ch;
-    const ctx = canvas.getContext('2d');
-    ctx.drawImage(img, cx, cy, cw, ch, 0, 0, cw, ch);
-    canvas.toBlob(async function (blob) {
-      if (!blob) {
-        _shotToast('截图失败：无法生成选区图片');
-        cleanup();
-        return;
-      }
+    // 浏览器视口坐标 → 屏幕物理像素坐标
+    const dpr = Number(window.devicePixelRatio) || 1;
+    const chromeX = Math.max(0, ((window.outerWidth || window.innerWidth) - window.innerWidth) / 2);
+    const chromeY = Math.max(0, (window.outerHeight || window.innerHeight) - window.innerHeight);
+    const px = Math.round(((window.screenX || 0) + chromeX + x1) * dpr);
+    const py = Math.round(((window.screenY || 0) + chromeY + y1) * dpr);
+    const pw = Math.max(1, Math.round(w * dpr));
+    const ph = Math.max(1, Math.round(h * dpr));
+    cleanup();
+    _shotBusy = true;
+    _shotToast('正在截取选区…');
+    try {
+      const r = await api('/api/screenshot/region', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ x: px, y: py, w: pw, h: ph })
+      });
+      const blob = _shotDataUrlBlob(r.data_url);
       const ok = await _shotCopyBlob(blob);
-      cleanup();
       if (ok) {
-        _shotToast('已复制到剪贴板 · ' + cw + '×' + ch);
+        _shotToast('已复制到剪贴板 · ' + r.width + '×' + r.height);
       } else {
         _shotDownload(blob, 'screenshot_' + Date.now() + '.png');
         _shotToast('剪贴板不可用，已下载选区图片');
       }
-    }, 'image/png');
+    } catch (err) {
+      _shotToast('选区截图失败：' + (err && err.message ? err.message : String(err)));
+    } finally {
+      _shotBusy = false;
+    }
   }
   function onDown(e) {
     if (e.button !== 0) return;
-    const b = img.getBoundingClientRect();
-    if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) return;
     e.preventDefault();
     sx = e.clientX; sy = e.clientY; dragging = true;
     sel.style.display = 'block';
@@ -3817,39 +3783,14 @@ function _shotSelect(ov, r) {
     window.addEventListener('mousemove', onMove);
     window.addEventListener('mouseup', onUp);
   }
-  body.addEventListener('mousedown', onDown);
-  ov.addEventListener('click', function (e) {
-    if (e.target === ov) cleanup();
-  });
+  ov.addEventListener('mousedown', onDown);
+  ov.addEventListener('contextmenu', function (e) { e.preventDefault(); cleanup(); });
 }
 
 async function takeScreenshot() {
   if (_shotBusy) return;
   _shotBusy = true;
-  const ov = _shotOverlay('正在截取屏幕…');
-  _shotCleanup = function () {
-    try { ov.remove(); } catch (_) {}
-    _shotBusy = false;
-  };
-  let r;
-  try {
-    r = await api('/api/screenshot', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ save: false })
-    });
-  } catch (e) {
-    const body = ov.querySelector('.shot-body');
-    body.textContent = '截图失败：' + (e && e.message ? e.message : String(e));
-    const row = document.createElement('div');
-    row.style.cssText = 'display:flex;gap:8px;justify-content:center;';
-    row.appendChild(_shotBtn('关闭', _shotClose));
-    body.appendChild(row);
-    _shotBusy = false;
-    return;
-  }
-  _shotBusy = false;
-  _shotSelect(ov, r);
+  _shotLiveSelect();
 }
 
 async function loadFacets() {

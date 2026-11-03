@@ -30,7 +30,7 @@
 
 from __future__ import annotations
 
-APP_VERSION = "2.1.33"
+APP_VERSION = "2.1.34"
 
 # ── [v1.23.64] 终端编码兜底：Windows 管道下默认 cp936，打印非 ASCII 会崩 ──
 import sys as _sys_utf8
@@ -151,6 +151,46 @@ def _capture_screenshot(save=True):
     return {"ok": True, "path": rel, "filename": out.name,
             "width": w, "height": h,
             "data_url": "data:image/png;base64," + b64}
+
+
+def _capture_region(x, y, w, h):
+    """直接截取屏幕上的一个物理像素区域（不先截全屏），返回 PNG data URL。"""
+    import base64
+    import subprocess
+    x = max(0, int(x)); y = max(0, int(y))
+    w = max(1, int(w)); h = max(1, int(h))
+    if w > 10000 or h > 10000:
+        raise RuntimeError("选区尺寸过大")
+    d = oi.OUTPUTS_DIR / "screenshots"
+    d.mkdir(parents=True, exist_ok=True)
+    out = d / ("_region_" + str(int(time.time() * 1000)) + ".png")
+    q = str(out).replace("'", "''")
+    ps = ("$ErrorActionPreference='Stop';"
+          "Add-Type -AssemblyName System.Drawing;"
+          "$bmp=New-Object System.Drawing.Bitmap " + str(w) + "," + str(h) + ";"
+          "$g=[System.Drawing.Graphics]::FromImage($bmp);"
+          "$g.CopyFromScreen(" + str(x) + "," + str(y) + ",0,0,"
+          "(New-Object System.Drawing.Size(" + str(w) + "," + str(h) + ")));"
+          "$bmp.Save('" + q + "',[System.Drawing.Imaging.ImageFormat]::Png);"
+          "$g.Dispose();$bmp.Dispose();")
+    try:
+        r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive",
+                            "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden",
+                            "-Command", ps],
+                           capture_output=True, text=True, timeout=20)
+    except Exception as exc:  # noqa: BLE001
+        raise RuntimeError("PowerShell 区域截图失败：%s" % exc)
+    if not out.is_file() or out.stat().st_size < 100:
+        detail = (r.stderr or r.stdout or "").strip()[-300:]
+        raise RuntimeError("区域截图失败：%s" % (detail or "no file"))
+    data = out.read_bytes()
+    try:
+        out.unlink()
+    except OSError:
+        pass
+    return {"ok": True, "width": w, "height": h,
+            "data_url": "data:image/png;base64," +
+                        base64.b64encode(data).decode("ascii")}
 
 
 def _header_safe(value):
@@ -9651,6 +9691,15 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_capture_screenshot(save=bool(_data.get("save", True))))
             except Exception as _se:  # noqa: BLE001
                 return self._json({"error": "截图失败：%s" % _se}, 500)
+
+        if p == "/api/screenshot/region":
+            try:
+                _d = self._read_json() or {}
+                return self._json(_capture_region(
+                    _d.get("x", 0), _d.get("y", 0),
+                    _d.get("w", 0), _d.get("h", 0)))
+            except Exception as _rse:  # noqa: BLE001
+                return self._json({"error": "区域截图失败：%s" % _rse}, 500)
 
         if p.startswith("/api/dsh/workbench/"):
 
