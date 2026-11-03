@@ -1,5 +1,5 @@
 {
- "n_packs_with_trace": 230,
+ "n_packs_with_trace": 231,
  "n_fact": 188,
  "all_standard_true": 167,
  "waived_runs": 12,
@@ -2203,6 +2203,15 @@
   {
    "file": "20261103_071430_11月3日火木伴月天象如何观测.packed.json",
    "qtype": "decision",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261103_102540_央行开展证券基金保险公司互换便利操作.packed.json",
+   "qtype": "reasoning",
    "standard_all": true,
    "notes": {},
    "layers_fail": [],

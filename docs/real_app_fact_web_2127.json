@@ -1,0 +1,16 @@
+{
+ "arm": "fact_web_2127",
+ "tid": "20261103_103514_311cb6",
+ "status": "done",
+ "wall_s": 285.0,
+ "tokens": 436097,
+ "output_name": "20261103_103959_成年人正常心率是多少次每分钟.md",
+ "error": "",
+ "capability": 0.8667,
+ "ready": true,
+ "quality": "verified",
+ "web_enabled": true,
+ "search_calls": 11,
+ "fetch_calls": 6,
+ "cov": 0.3333
+}

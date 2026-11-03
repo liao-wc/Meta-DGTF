@@ -1945,6 +1945,12 @@ def build_plan(question: str, opts: dict | None = None, *,
             return "cli", val
         return None, None
 
+    # ★ [App 2.1.27] 质量档默认 self_check=llm（真实样本：llm 云自省质量显著高于 auto；
+    #   auto 仅保留给 fast/低预算档）。
+    if tier == "quality" and str(ds.get("self_check_mode") or "auto") != "llm":
+        ds = dict(ds)
+        ds["self_check_mode"] = "llm"
+        warnings.append("质量档 self_check_mode=llm（真实样本质量优先；auto 仅 fast 档）")
     scm_via, scm = _mechanism_via("self_check_mode")
     if _busy_fallback:
         scm_via, scm = "busy-fallback", "llm"
