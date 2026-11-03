@@ -19,13 +19,13 @@
 | 对象 | 命名 |
 |---|---|
 | 生产引擎 | dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.3.0.py |
-| App | 2.1.34（质量重试状态可见 + 事实题重试守卫） |
+| App | 2.3.0（质量重试状态可见 + 事实题重试守卫） |
 | V2 核心 | dgtf_engine/dgtf_v2/ |
 | 融合实现 | Meta-DGTF-V2.3.0.py 内联（history + behavior；融合目标版本仍为 2.2.0 谱系） |
 | 历史清单 | dgtf_engine/dgtf_v2/history_manifest.json（数据） |
 | 单引擎融合判据 | dgtf_engine/dgtf_v2/tests_inline_fusion.py |
 | 主版本标签 | V2.3.0 |
-| App 发布标签 | app-V2.1.34 |
+| App 发布标签 | app-V2.3.0 |
 | Engine 发布标签 | engine-V2.3.0 |
 | 发布说明 | docs/releases/V2.3.0.md |
 | 收束报告 | V2.3.0-收束报告.md |

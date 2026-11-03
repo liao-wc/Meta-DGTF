@@ -209,7 +209,13 @@ App 2.1.27（2026-11-03，PATCH · quality 档默认 self_check=llm）】
 - 去重：已有 retry/启动状态不重复触发；低余额 <¥0.5 跳过并留痕。
 - 状态回显 watching/checking/not_needed/skipped/started/error；_watch_retry_outcome 回写重试质量，不替换父产物。
 - 只对事实题 unverified 触发；推理题不自动加跑。App selftest 478/0。
-【App 2.1.34
+【App 2.3.0（2026-11-03）
+
+【主题】App 与引擎统一到 V2.3.0；App/DSH 守护入口写入项目初衷。
+【改动】APP_VERSION 2.3.0；server 头部与 DGTF_CHARTER；DSH 守护派发前缀。
+【行为】仅版本/文本，不改变推理。
+
+App 2.1.34
 
 【主题】Ctrl+Alt+A 直接全屏选区，仅截选区并复制剪贴板。
 【改动】透明选区层→屏幕坐标区域截图→剪贴板；不先截全屏；CSP data URL 修复。
