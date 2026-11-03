@@ -1,24 +1,56 @@
-﻿# Meta-DGTF-道生三阶模型 项目文件分类
+# Meta-DGTF-道生三阶模型 项目文件分类
+
+> 本文件回答两件事：**仓库顶层怎么放**（物理结构）与**根目录文件各属于哪一类、已迁移到哪**
+> （分类口径）。逻辑分类清单见 `.github/repo_manifest.json`，机器报告见 `reports/repo_classification.md`。
 
 ## 顶层结构
 
-    app/            dgtf_app/        本地 Web 工作台
-    dgtf_engine/    V1/V2 引擎总目录
-      dgtf_v1/      V1 引擎/报告/脚本/夹具/备份
-      dgtf_v2/      V2 三平面核心
-        engine/     V2 生产入口：Meta-DGTF-V2.2.126.py
-    docs/           设计与发布文档（含 docs/index.html 静态门户）
-    requirements.txt / requirements-local-model.txt  运行与本地模型依赖
-    reports/        安全、迁移、验收报告
-    audits/         审计证据
-    bench/          评测与基准
-    configs/        配置预设
-    scripts/        启动、同步、部署、安全
-    .github/        CI / Pages / Release / 安全
-    local_model/    权重、环境、模型说明
-    llm_sft/        LoRA 微调
-    scripts/local_model/  本地模型训练/评估/合并
-    archive/        本地归档（忽略）
+    dgtf_app/        本地 Web 工作台
+    dgtf_engine/     V1/V2 引擎总目录
+      dgtf_v1/       V1 引擎/报告/脚本/夹具/备份
+      dgtf_v2/       V2 三平面核心
+        engine/      V2 生产入口：Meta-DGTF-V2.2.126.py
+    docs/            设计与发布文档（含 docs/index.html 静态门户、docs/releases/ 发布说明）
+      releases/      每版公开发布说明 V<版本>.md + App 发布说明
+      releases/history/  历史发布/收束报告（118 个版本 / 234 份，INDEX.md 为索引）
+    reports/         安全、迁移、验收报告 + repo_classification.* 机器分类报告
+    audits/          审计证据
+    bench/           评测与基准
+    configs/         配置预设
+    scripts/         启动、同步、部署、安全、发布门、仓库分类
+    dgtf_local_llm/  本地模型 OpenAI 兼容层（8773 适配层）
+    llm_sft/         LoRA 微调
+    local_model/     权重、环境、模型说明（权重/环境不入库）
+    .github/         CI / Pages / Release / 安全 / 分类
+    archive/         本地归档（不入库）：logs/、temp_scripts/、legacy_root/、screenshots/ 等
+    _archive/        更早的 DSH 临时归档（不入库）
+    requirements.txt / requirements-local-model.txt / requirements-ui.txt   运行与依赖
+
+## 根目录分类（2026-11-03 迁移后：27 个 tracked 文件）
+
+| 类别 | 数量 | 位置 | 说明 |
+|---|---:|---|---|
+| 当前版本发布/收束报告 | 2 | 根 `V2.2.126-发布报告.md` / `V2.2.126-收束报告.md` | `scripts/release_process_check.py` P2 硬性要求**必须留根**；每版发布时更新 |
+| 探针脚本 | 3 | 根 `_probe_v1232_audit.py`、`_probe_answer_relevance.py`、`_probe_output_quality.py` | `_probe_v1232_audit.py` 被 `fast_gate.py` audit70 / `smoke_test.py` / `scripts/tests_acceptance_semantics.py` 三处硬编码，**必须留根**；另两个为历史探针 |
+| 运行/分析脚本 | 2 | 根 `_run_v1230_w6.py`、`_w6_analyze.py` | 被 `_probe_v1232_audit.py` 的消费者清单引用 |
+| 本地配置临时 | 2 | 根 `_local_run.yaml`、`_mk_local_config.py` | 被 `docs/local_model_daosheng.md` 引用 |
+| 门禁/验收入口 | 2 | 根 `fast_gate.py`、`smoke_test.py` | 根目录门禁入口，不动 |
+| 标准文件/配置/依赖 | 16 | README/CHANGELOG/CONTRIBUTING/SECURITY/LICENSE/NOTICE/CODE_OF_CONDUCT/THIRD_PARTY_NOTICES/PROJECT_*/dgtf_config.yaml/requirements*/./.gitattributes/.gitignore/.env（.env 本地不入库） | 根目录常驻 |
+
+## 已迁移内容（2026-11-03）
+
+| 内容 | 数量 | 迁移到 | 处置 |
+|---|---:|---|---|
+| 历史发布/收束报告（V2.0.0 – V2.2.125） | 234 | `docs/releases/history/`（tracked，索引 `history/INDEX.md`） | 保留公开可追溯；当前版本两份留根（见上） |
+| 过程补丁脚本 `_patch_*.py` | 71 | `archive/temp_scripts/v2_2026-11/patches/`（本地归档、不入库） | 一次性改码过程留档，无 tracked 引用 |
+| 诊断/分析脚本 `_diag_*.py` | 7 | `archive/temp_scripts/v2_2026-11/diag/` | 历史诊断，零引用 |
+| 提交说明临时文件 `_commitmsg_*.txt` | 5 | `archive/temp_scripts/v2_2026-11/commitmsg/` | 历史提交说明 |
+| 审计脚本 `_audit_stage_tags.py` | 1 | `archive/temp_scripts/v2_2026-11/audit/` | 零引用 |
+
+> 迁移后根目录从 345 个 tracked 文件降到 27 个。历史报告迁移前已做全仓引用扫描：仅
+> `docs/final_status.md`、`docs/releases/V2.2.3.md`、`.github/repo_manifest.json` 与同目录报告互引，
+> 已同步更新为 `docs/releases/history/...`；`_patch_v22xx_engine_docs.py` 内部的历史根路径引用随脚本
+> 一起归档（不再执行，仅留档）。
 
 ## 版本边界
 
@@ -35,8 +67,27 @@
     outputs/
     runs/
     cache/
-    archive/
+    archive/            （本地归档，含 archive/logs/abrun/ 的 A/B 过程日志、archive/temp_scripts/ 的过程脚本）
+    _archive/           （更早的 DSH 临时归档）
     dgtf_app/runs/
+    docs/abrun_*.log    （A/B 过程日志，数值已汇总进 docs/ab_results.jsonl）
+    docs/probe_*.json   （探针过程读数，tracked 的白名单除外）
+    _audit_tmp/
+    _app_out_*.log / _app_err_*.log
+
+## 整理记录
+
+### 2026-11-03（DSH 轮）
+- 盘点根目录 345 个 tracked 文件并分类：236 发布史 + 96 过程脚本 + 13 标准/门禁/配置/依赖。
+- 逻辑分类清单升级 `.github/repo_manifest.json` v3：新增 `release_history`、`scratch`，收紧
+  `docs`/`ops`/`local_model`/`engine` 匹配；重生成 `reports/repo_classification.*`。
+- **迁移**：历史发布/收束报告 234 份 → `docs/releases/history/`（含 `INDEX.md`）；过程补丁/诊断/
+  提交说明/审计脚本共 84 个 → `archive/temp_scripts/v2_2026-11/`（本地归档、不入库）。
+- **运行态清理**（gitignored、零 git 影响）：`docs/abrun_*.log` 168 个 → `archive/logs/abrun/`；
+  `_audit_tmp/` 再建产物 → `_archive/audit_tmp_20261103/`；`_app_err_8765.log` → `archive/logs/`
+  （`_app_out_8765.log` 为运行中 App 的活跃日志，保留原地）；清理 `__pycache__/`。
+- **门禁**：`fast_gate` PASS 29/29；`release_process_check --pre-tag --no-scripts` PASS 29 / FAIL 0 / N/A 3；
+  `audit_snapshot_numbers` 23/0；`app_version_check` ok；`dsh_repo_classify check` OK。
 
 ## 状态
 
@@ -50,4 +101,3 @@
 - V2 命名：见 dgtf_engine/dgtf_v2/NAMING.md
 - fast_gate：15 / 15 PASS（动态选最高版引擎）
 - selftest：455 / 455 PASS（含本地链路 11 项）
-

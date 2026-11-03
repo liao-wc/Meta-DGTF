@@ -1,4 +1,4 @@
-﻿# Meta-DGTF-道生三阶模型
+# Meta-DGTF-道生三阶模型
 
 一个**单文件四层螺旋推理引擎** + **V2 三平面核心** + **本地 Web 工作台**：
 修行 / 研究 / 对撞 / 元，跑出可审计、可回放、可融合的产物。
@@ -291,7 +291,7 @@ local_model\envs\dgtf_llm_env\Scripts\python.exe -m pip check
 1. 复制上一版引擎，升 __version__（只在新版上改）；
 2. 新增/更新判据：V2 `tests_*.py`（自动进 run_v2_tests）；必要时 `scripts/local_model/test_*.py`（进 final_acceptance）；
 3. 跑门并**留证据**：`fast_gate.py` → `docs/fast_gate_latest.json`；`scripts/run_v2_tests.py` → `docs/v2_tests_latest.json`；`scripts/app_selftest_gate.py`（自动起临时 App server）→ `docs/app_selftest_latest.json`；`scripts/final_acceptance.py --with-service` → `docs/acceptance_latest.json`；两套 python 的依赖检查；
-4. 写 CHANGELOG、`docs/releases/V<版本>.md`、根 `V<版本>-发布报告.md` / `V<版本>-收束报告.md`；
+4. 写 CHANGELOG、`docs/releases/V<版本>.md`、根 `V<版本>-发布报告.md` / `V<版本>-收束报告.md`（历史版本的发布/收束报告已归档在 `docs/releases/history/`，索引见 `history/INDEX.md`）；
 5. 更新 README / PROJECT_MAP / PROJECT_LAYOUT / NAMING / Pages(`docs/index.html`) / `docs/README.md` 索引 / `docs/项目状态快照_<日期>.md`；
 6. 提交后打 `V<版本>`、`engine-V<版本>`；App 有变更时打 `app-V<App版本>`（未变则沿用已发布标签、不移动）；最后跑 `scripts/release_process_check.py --pre-tag`（提交前）/ `--post-tag`（打标签后）作为发版回执。
 
