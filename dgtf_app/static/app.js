@@ -3713,13 +3713,20 @@ function _shotClose() {
 
 function _shotSelect(ov, r) {
   const body = ov.querySelector('.shot-body');
+  const card = body.parentElement;
+  /* 选区层铺满视口：用户直接在当前 App 画面上拖框，不再套一层弹窗卡片。 */
+  ov.style.background = '#000';
+  ov.style.padding = '0';
+  if (card) {
+    card.style.cssText = 'width:100vw;height:100vh;max-width:none;max-height:none;background:#000;border:0;border-radius:0;padding:0;display:flex;align-items:center;justify-content:center;box-shadow:none;';
+  }
   body.innerHTML = '';
-  body.style.cssText = 'position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;';
+  body.style.cssText = 'position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;width:100vw;height:100vh;max-height:none;';
   const img = document.createElement('img');
   img.src = r.data_url;
   img.alt = '截图选区';
   img.draggable = false;
-  img.style.cssText = 'max-width:92vw;max-height:82vh;display:block;user-select:none;pointer-events:none;border-radius:6px;';
+  img.style.cssText = 'max-width:100vw;max-height:100vh;display:block;user-select:none;pointer-events:none;';
   body.appendChild(img);
   const tip = _shotEl('div',
     'position:fixed;left:50%;top:22px;transform:translateX(-50%);z-index:20003;background:rgba(20,22,28,.92);color:#ddd;border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:7px 14px;font-size:13px;pointer-events:none;',
