@@ -91,7 +91,12 @@ def main() -> int:
     ck("无 running/queued 任务", not running, "running=%d" % len(running), hard=False)
     props = (payloads.get("/api/dsh/proposals") or {}).get("proposals") or []
     pending = [p for p in props if str(p.get("status")) in ("pending", "high", "confirmed")]
-    ck("无 pending 提案", not pending, "pending=%d" % len(pending), hard=False)
+    # 知识追踪提案是 agent_daemon 的预期待复评项，不应当作 App 异常。
+    pending_kn = [p for p in pending
+                  if str(p.get("origin") or "") == "agent_daemon_knowledge"]
+    pending_other = [p for p in pending if p not in pending_kn]
+    ck("无待处理提案（知识复评除外）", not pending_other,
+       "pending=%d knowledge=%d" % (len(pending_other), len(pending_kn)), hard=False)
     # 6 local service
     code, body, ms = _req(LOCAL + "/health", timeout=3)
     ck("本地模型服务 /health", code == 200, "code=%s" % code, hard=False)

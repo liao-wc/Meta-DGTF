@@ -30,7 +30,7 @@
 
 from __future__ import annotations
 
-APP_VERSION = "2.1.24"
+APP_VERSION = "2.1.26"
 
 # ── [v1.23.64] 终端编码兜底：Windows 管道下默认 cp936，打印非 ASCII 会崩 ──
 import sys as _sys_utf8
@@ -9037,17 +9037,24 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as exc:
                 return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/config":
+            # 5s 缓存：oi.stats() 要扫几千份产物，避免 App 检查/页面首屏反复阻塞。
+            import time as _t
+            _cc = globals().get("_CONFIG_PAYLOAD_CACHE") or {}
+            if _cc.get("payload") is not None and _t.time() - float(_cc.get("t") or 0) < 5.0:
+                return self._json(_cc["payload"])
             try:
                 oi.reap_mock()          # 顺手回收过期的演练/验收产物
             except Exception:  # noqa: BLE001
                 pass
-            return self._json({
+            payload = {
                 "engine": runner.find_engine().name,
                 "mock_default": os.environ.get("DGTF_APP_MOCK") == "1",
                 "creds": runner.credential_status(),
                 "outputs": oi.stats(),
                 "max_concurrent": runner.MAX_CONCURRENT,
-            })
+            }
+            globals()["_CONFIG_PAYLOAD_CACHE"] = {"t": _t.time(), "payload": payload}
+            return self._json(payload)
 
         if p == "/api/agent/knowledge/pdf":
             name = _safe_basename(str((q.get("name") or [""])[0]))
@@ -11331,7 +11338,8 @@ def main() -> int:
     # ★ 常驻 Agent：app 启动即确保 agent_daemon 在跑（已有实例则复用）。
     #   只消费本地队列、写提案；不联网、不调 LLM。可用 --no-agent-daemon 关闭。
     daemon_started = None
-    if not args.no_agent_daemon and _autopilot_cfg_load().get("enabled", True):
+    # agent_daemon 独立于 Autopilot 开关：只消费队列/追踪知识，不自动改源码。
+    if not args.no_agent_daemon:
         try:
             st = start_agent_daemon(args.agent_interval,
                                     args.agent_knowledge_every)
@@ -11345,13 +11353,16 @@ def main() -> int:
                 daemon_started = st
             else:
                 print(f"  Agent 守护未启动：{st.get('error')}")
-        except Exception as e:  # noqa: BLE001    守护起不来不该拖垮 app
-            print(f"  Agent 守护启动失败（忽略）：{type(e).__name__}: {e}")
-        try:
-            _autopilot_start(start_daemon=False)
-            print("  Autopilot：已启用（安全提案自动修复，高风险留人工）")
         except Exception as e:  # noqa: BLE001
-            print(f"  Autopilot 启动失败（忽略）：{type(e).__name__}: {e}")
+            print(f"  Agent 守护启动失败（忽略）：{type(e).__name__}: {e}")
+        if _autopilot_cfg_load().get("enabled", True):
+            try:
+                _autopilot_start(start_daemon=False)
+                print("  Autopilot：已启用（安全提案自动修复，高风险留人工）")
+            except Exception as e:  # noqa: BLE001
+                print(f"  Autopilot 启动失败（忽略）：{type(e).__name__}: {e}")
+        else:
+            print("  Autopilot：未启用（agent_daemon 仍运行）")
 
     # DSH Web 端口守护：发现/拉起 GUI 并更新 dgtf_memory/dsh_web_url.txt。
     try:
