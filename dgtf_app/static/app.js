@@ -7568,6 +7568,8 @@ function init() {
       return;
     }
     if (e.key === 'Escape') {
+      const _shotOv = document.getElementById('shot-overlay');
+      if (_shotOv) { _shotOv.remove(); return; }
       /* ★ 一次只关**最上层那一个还开着的**（按层级从上到下试），不要一口气全关。
          顺序：下拉菜单 → 详情浮层 → 搜索浮层 → 全屏面板 → 抽屉。 */
       if (document.querySelector('.dd-menu.show')) { closeDDs(); return; }
