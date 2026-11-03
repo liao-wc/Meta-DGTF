@@ -1,4 +1,13 @@
-【V2.2.124（2026-11-02，PATCH · 本地自省/双判显式 JSON 约束；App 2.0.95）】
+【V2.2.125（2026-11-03，PATCH · 官方成本 usage 明细）
+
+【主题】记录官方计费所需 token 分项。
+
+【改动】
+- packed.api_usage 新增 prompt/completion/cache hit/miss 与 usage_has_cache_fields。
+- 新增 official_cost.py：官方单价 + 高峰/空闲 + Search/Fetch。
+- 仅计量，推理行为不变。
+
+V2.2.124（2026-11-02，PATCH · 本地自省/双判显式 JSON 约束；App 2.0.95）】
 - 生产引擎：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.124.py（__version__=2.2.124）。
 - ★ 修复：本地 8772 的 self_check/dual_judge 请求加 json_mode=True；首 token `{`、闭合即停；
   修 0.5B 非 JSON 输出导致的回退；云请求不受影响。
