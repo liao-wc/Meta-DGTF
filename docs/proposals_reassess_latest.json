@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ts": 1793672463.2183053,
+ "ts": 1793682141.5327463,
  "reviewed": 0,
  "updated": 0,
  "closed": 0,
@@ -8,27 +8,11 @@
  "skipped": 4,
  "details": [],
  "knowledge": {
-  "reviewed": 43,
-  "updated": 43,
+  "reviewed": 8,
+  "updated": 8,
   "closed": 0,
-  "skipped": 1,
+  "skipped": 36,
   "details": [
-   {
-    "id": "prop-kn-0202fe4c3f3dd620",
-    "triage": "observe"
-   },
-   {
-    "id": "prop-kn-0defd489ecbadb84",
-    "triage": "observe"
-   },
-   {
-    "id": "prop-kn-118fa57825571856",
-    "triage": "observe"
-   },
-   {
-    "id": "prop-kn-1563db8c4702c4a9",
-    "triage": "observe"
-   },
    {
     "id": "prop-kn-1791d1e464187552",
     "triage": "evaluate"
@@ -38,152 +22,28 @@
     "triage": "evaluate"
    },
    {
-    "id": "prop-kn-25cfcb9e48c16c84",
-    "triage": "observe"
-   },
-   {
-    "id": "prop-kn-3161b465d3cd9c31",
-    "triage": "observe"
-   },
-   {
     "id": "prop-kn-3b989c995a0cebcf",
     "triage": "actionable"
-   },
-   {
-    "id": "prop-kn-40a9137e98fabc44",
-    "triage": "observe"
-   },
-   {
-    "id": "prop-kn-40d834ab47676d14",
-    "triage": "observe"
-   },
-   {
-    "id": "prop-kn-452d72c0428d12c9",
-    "triage": "observe"
-   },
-   {
-    "id": "prop-kn-4909846a4d7535a4",
-    "triage": "observe"
-   },
-   {
-    "id": "prop-kn-51a3cf80cc4e2259",
-    "triage": "observe"
-   },
-   {
-    "id": "prop-kn-5fdd0a5cd62b94f3",
-    "triage": "observe"
    },
    {
     "id": "prop-kn-6388904186a31fbf",
     "triage": "evaluate"
    },
    {
-    "id": "prop-kn-66080eeb11e5ad74",
-    "triage": "observe"
-   },
-   {
-    "id": "prop-kn-67c134b0f6d09501",
-    "triage": "observe"
-   },
-   {
-    "id": "prop-kn-6b7853eb8320f3cc",
-    "triage": "observe"
-   },
-   {
-    "id": "prop-kn-6f9b7426c959757b",
-    "triage": "observe"
-   },
-   {
-    "id": "prop-kn-75b78bf87aa636ef",
-    "triage": "observe"
-   },
-   {
     "id": "prop-kn-7f311ef921e1df28",
     "triage": "evaluate"
-   },
-   {
-    "id": "prop-kn-87e5979dd1511f26",
-    "triage": "observe"
-   },
-   {
-    "id": "prop-kn-8831bf2a81bcc48d",
-    "triage": "observe"
    },
    {
     "id": "prop-kn-8fb1fa6a2720218f",
     "triage": "evaluate"
    },
    {
-    "id": "prop-kn-96ae0a076b05ee6f",
-    "triage": "observe"
-   },
-   {
-    "id": "prop-kn-ab2ced24c185e4cf",
-    "triage": "observe"
-   },
-   {
-    "id": "prop-kn-b2bfa71e0e54fa40",
-    "triage": "observe"
-   },
-   {
-    "id": "prop-kn-bb1fa2fda262b654",
-    "triage": "observe"
-   },
-   {
-    "id": "prop-kn-bd128df06c563233",
-    "triage": "observe"
-   },
-   {
-    "id": "prop-kn-c00284e7220add45",
-    "triage": "observe"
-   },
-   {
     "id": "prop-kn-c482b4f65d2526a5",
     "triage": "evaluate"
    },
    {
-    "id": "prop-kn-cb23c8592d64c9c9",
-    "triage": "observe"
-   },
-   {
-    "id": "prop-kn-d32b3d1af731c5a7",
-    "triage": "observe"
-   },
-   {
-    "id": "prop-kn-d45b8dc5286f80fc",
-    "triage": "observe"
-   },
-   {
-    "id": "prop-kn-d4e6a97088f2a37c",
-    "triage": "observe"
-   },
-   {
     "id": "prop-kn-d72eebd3d96950d5",
     "triage": "evaluate"
-   },
-   {
-    "id": "prop-kn-f2bbe476dd03fe70",
-    "triage": "observe"
-   },
-   {
-    "id": "prop-kn-f31adb3857a69154",
-    "triage": "observe"
-   },
-   {
-    "id": "prop-kn-f52cf2caf36722ce",
-    "triage": "observe"
-   },
-   {
-    "id": "prop-kn-f6c21fba67f87acf",
-    "triage": "observe"
-   },
-   {
-    "id": "prop-kn-fb8000f4edccba93",
-    "triage": "observe"
-   },
-   {
-    "id": "prop-kn-fcd20262b0c00860",
-    "triage": "observe"
    }
   ]
  }

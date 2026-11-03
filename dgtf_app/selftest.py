@@ -2702,6 +2702,11 @@ def main() -> int:
           and "dash-real" in js and "d.real_evidence" in js,
           "server/js 字样检查")
 
+    check("★事实题质量重试守卫：去重/低余额/结果回写",
+          "quality_retry_state" in srv_src and "_watch_retry_outcome" in srv_src
+          and "skipped:low_balance" in srv_src,
+          "server 字样检查")
+
     check("★动态后端路由读数：/api/router/status + dashboard.router + 读数台卡片",
           "/api/router/status" in srv_src and 'd["router"]' in srv_src
           and "dash-router" in js and "d.router" in js,

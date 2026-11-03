@@ -1,7 +1,7 @@
 {
- "n_packs_with_trace": 231,
- "n_fact": 188,
- "all_standard_true": 167,
+ "n_packs_with_trace": 232,
+ "n_fact": 189,
+ "all_standard_true": 168,
  "waived_runs": 12,
  "waived_unsettled": {
   "1": 9,
@@ -2212,6 +2212,15 @@
   {
    "file": "20261103_102540_央行开展证券基金保险公司互换便利操作.packed.json",
    "qtype": "reasoning",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261103_103959_成年人正常心率是多少次每分钟.packed.json",
+   "qtype": "fact",
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
