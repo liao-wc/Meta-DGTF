@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ts": 1793660500.4081361,
+ "ts": 1793671334.72855,
  "root": "D:\\Meta-DGTF-道生三阶模型",
  "checks": [
   {
@@ -70,13 +70,13 @@
   },
   {
    "name": "提案 pending <= 20",
-   "ok": true,
-   "detail": "pending=0"
+   "ok": false,
+   "detail": "pending=43"
   },
   {
    "name": "_app_out_8765.log < 10MB",
    "ok": true,
-   "detail": "size=4363B"
+   "detail": "size=1203B"
   },
   {
    "name": "_app_err_8765.log < 10MB",
@@ -86,36 +86,37 @@
   {
    "name": "_audit_tmp 大小 < 100MB",
    "ok": false,
-   "detail": "size=133055984B"
+   "detail": "size=135140505B"
   },
   {
    "name": "docs/app_audit_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=12s"
+   "detail": "age=21s"
   },
   {
    "name": "docs/outputs_audit_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=5s"
+   "detail": "age=6s"
   },
   {
    "name": "docs/proposals_reassess_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=5s"
+   "detail": "age=6s"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.1.21-release"
+   "detail": "2.1.26-knproposals"
   }
  ],
  "fails": [],
  "warnings": [
   "BGE 8771 /health: code=None URLError: <urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>",
-  "_audit_tmp 大小 < 100MB: size=133055984B"
+  "提案 pending <= 20: pending=43",
+  "_audit_tmp 大小 < 100MB: size=135140505B"
  ],
  "repairs": [],
  "free_gb": 206.4,
- "outputs_size_mb": 1016.8,
- "memory_size_mb": 167.0
+ "outputs_size_mb": 1029.6,
+ "memory_size_mb": 175.7
 }
