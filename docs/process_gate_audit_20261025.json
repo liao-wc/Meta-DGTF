@@ -1,7 +1,7 @@
 {
- "n_packs_with_trace": 234,
- "n_fact": 190,
- "all_standard_true": 169,
+ "n_packs_with_trace": 237,
+ "n_fact": 193,
+ "all_standard_true": 172,
  "waived_runs": 12,
  "waived_unsettled": {
   "1": 9,
@@ -12,7 +12,7 @@
   "both": 12,
   "all": 19
  },
- "audit_repaired_rows": 49,
+ "audit_repaired_rows": 50,
  "audit_unrepaired_rows": 0,
  "rows": [
   {
@@ -2239,6 +2239,33 @@
   {
    "file": "20261103_132333_多部门研判11月自然灾害风险重点要防范.packed.json",
    "qtype": "boundary",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261103_134214_成本字段验证22等于几.packed.json",
+   "qtype": "fact",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261103_145610_V22126自反馈信号验证22.packed.json",
+   "qtype": "fact",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 1,
+   "audit_repaired": 1
+  },
+  {
+   "file": "20261103_151051_成年人的正常静息心率范围是多少.packed.json",
+   "qtype": "fact",
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
