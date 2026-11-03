@@ -1,7 +1,7 @@
 {
- "n_packs_with_trace": 232,
- "n_fact": 189,
- "all_standard_true": 168,
+ "n_packs_with_trace": 234,
+ "n_fact": 190,
+ "all_standard_true": 169,
  "waived_runs": 12,
  "waived_unsettled": {
   "1": 9,
@@ -2221,6 +2221,24 @@
   {
    "file": "20261103_103959_成年人正常心率是多少次每分钟.packed.json",
    "qtype": "fact",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261103_130938_最具有价值的AI应用场景有哪些.packed.json",
+   "qtype": "fact",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261103_132333_多部门研判11月自然灾害风险重点要防范.packed.json",
+   "qtype": "boundary",
    "standard_all": true,
    "notes": {},
    "layers_fail": [],

@@ -1294,6 +1294,28 @@ function renderMeta() {
       _hint = (_hint ? _hint + "；" : "") + _qt0;
       bits.push('<span class="rl-qf" data-qf="' + esc(_qt0) + '" title="' + esc(_qt0) + '">' + esc(_qt0) + '</span>');
     }
+    /* ★ [App 2.1.30] 自动质量重试状态（事实题 web-retry 守卫回写） */
+    const _qrState = String(t.quality_retry_state || "");
+    const _qrRaw = String(t.quality_retry || "");
+    if (_qrState || _qrRaw) {
+      const _qrMap = { watching: "重试监视中", checking: "重试检查中",
+        not_needed: "无需重试", skipped: "重试已跳过",
+        started: "已启动自动重试", error: "重试启动失败" };
+      let _qrLabel = _qrMap[_qrState] || _qrRaw || "自动重试";
+      if (_qrState.indexOf("retry_") === 0) {
+        _qrLabel = "重试" + _qrState.slice(6);
+      }
+      if (t.quality_retry_verified) _qrLabel += " · 已 verified";
+      else if (t.quality_retry_quality) _qrLabel += " · " + String(t.quality_retry_quality);
+      bits.push('<span class="rl-qr" data-qr="' + esc(_qrState || _qrRaw)
+        + '" title="' + esc(JSON.stringify({
+          state: _qrState, retry: _qrRaw,
+          task: t.retry_task_id || "",
+          quality: t.quality_retry_quality || "",
+          ready: t.quality_retry_ready,
+          verified: t.quality_retry_verified
+        })) + '">' + esc("质量重试 · " + _qrLabel) + '</span>');
+    }
     bits.push(`<span class="rl-mode" data-mode="${esc(_mode.id)}" title="${esc(_hint)}">`
       + `模式 · ${esc(_label)}${_eng ? ' / ' + esc(_eng) : ''}</span>`);
   }

@@ -1,0 +1,48 @@
+{
+  "source": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+  "fetched_at": "2026-11-03T13:29:00+08:00",
+  "currency": "CNY",
+  "unit": "per_1m_tokens",
+  "models": {
+    "deepseek-flash": {
+      "input_cache_hit": {
+        "peak": 0.04,
+        "offpeak": 0.02
+      },
+      "input_cache_miss": {
+        "peak": 2,
+        "offpeak": 1
+      },
+      "output": {
+        "peak": 8,
+        "offpeak": 4
+      }
+    },
+    "deepseek-v4-pro": {
+      "input_cache_hit": {
+        "peak": 0.3,
+        "offpeak": 0.15
+      },
+      "input_cache_miss": {
+        "peak": 9,
+        "offpeak": 4.5
+      },
+      "output": {
+        "peak": 27,
+        "offpeak": 13.5
+      }
+    }
+  },
+  "search": {
+    "per_1000_success": 5
+  },
+  "fetch": {
+    "per_1000_success": 5
+  },
+  "peak_windows_beijing": [
+    "09:00-12:00",
+    "14:00-18:00"
+  ],
+  "peak_days": "周一至周五，不含中国法定节假日",
+  "note": "官方按输入缓存命中/未命中与输出分别计价；Search/Fetch 按成功请求次数计费。"
+}
