@@ -132,7 +132,16 @@ App 2.1.08（2026-11-02，PATCH · 预算估算按任务形态分档）】
 【App 2.1.21（2026-11-03，PATCH · backend_route 审计回显实际机制）】
 - 修复 fail-open 时 backend_route 固定 llm/llm 与实际 auto/serial 不一致；改为回显实际生效 scm/djm/parallel。
 - 实测 deep：cloud/auto/auto/serial；App selftest 477/0。
-【App 2.1.23
+【App 2.1.24
+
+【主题】App 启动自动恢复 DSH 守护。
+
+【改动】
+- main 启动后按 dsh_guard.json 的 enabled 状态恢复守护线程。
+- 启动日志显示 DSH 守护已恢复/未启用。
+- 不自动启动独立 Autopilot 常驻线程。
+
+App 2.1.23
 
 【主题】DSH 守护与 Autopilot 联动。
 
