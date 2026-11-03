@@ -298,6 +298,9 @@ def build_checks(engine=None) -> list:
         # [V2.2.106] 各门禁最新证据必须处于 PASS 状态（防失败证据被后续沿用）
         ("evidence_health", [sys.executable,
          str(ROOT / "scripts" / "local_model" / "audit_evidence_health.py")]),
+        # [V2.2.125] 源码头部不得写补丁/变更日志（只留版本/用途/文档入口）
+        ("engine_header_clean", [sys.executable,
+         str(ROOT / "scripts" / "engine_header_check.py")]),
     ]
     return checks
 

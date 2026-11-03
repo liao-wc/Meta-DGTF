@@ -82,3 +82,9 @@ final_acceptance.py 在首步 fast_gate 之前会自动跑：
 因此「sync → fg → sync → acceptance」里的第二次 sync 可省略；
 但仍建议 gate 之后、commit 之前再跑一次 preflight 同步（发布证据收口）。
 `--list-steps` 或 `DGTF_ACCEPTANCE_NO_EVIDENCE=1` 时不触发 pre-sync。
+
+## 源码头部规则
+
+- 生产引擎 docstring 只保留版本/用途/文档入口。
+- 补丁日志只进 CHANGELOG.md 与 docs/releases/。
+- fast_gate `engine_header_clean` 强制检查。
