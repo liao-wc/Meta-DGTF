@@ -1,0 +1,1073 @@
+{
+ "source": "held-out self_check_min val 90",
+ "n": 26,
+ "det_susp_exact_acc": 0.0,
+ "adapter_susp_exact_acc": 0.0,
+ "det_mean_f1": 0.0737,
+ "adapter_mean_f1": 0.043,
+ "rows": [
+  {
+   "id": "scmin::c20e5fa6::20261009_132409_新中国的成立时间是什么时候.packed::1",
+   "packed": "outputs\\20261009_132409_新中国的成立时间是什么时候.packed.json",
+   "entry": "1",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::a7c4a721::20261010_023209_AI能否独立完成数字IC设计.packed::0",
+   "packed": "outputs\\20261010_023209_AI能否独立完成数字IC设计.packed.json",
+   "entry": "0",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::a7c4a721::20261010_023209_AI能否独立完成数字IC设计.packed::1",
+   "packed": "outputs\\20261010_023209_AI能否独立完成数字IC设计.packed.json",
+   "entry": "1",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::a7c4a721::20261010_023209_AI能否独立完成数字IC设计.packed::both",
+   "packed": "outputs\\20261010_023209_AI能否独立完成数字IC设计.packed.json",
+   "entry": "both",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::a7c4a721::20261010_023209_AI能否独立完成数字IC设计.packed::all",
+   "packed": "outputs\\20261010_023209_AI能否独立完成数字IC设计.packed.json",
+   "entry": "all",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::cbc22817::20261010_075416_月亮的来源是什么.packed::0",
+   "packed": "outputs\\20261010_075416_月亮的来源是什么.packed.json",
+   "entry": "0",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::cbc22817::20261010_075416_月亮的来源是什么.packed::1",
+   "packed": "outputs\\20261010_075416_月亮的来源是什么.packed.json",
+   "entry": "1",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::6051b5b1::20261011_121940_人类如何延长寿命乃至实现永生.packed::0",
+   "packed": "outputs\\20261011_121940_人类如何延长寿命乃至实现永生.packed.json",
+   "entry": "0",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::6051b5b1::20261011_121940_人类如何延长寿命乃至实现永生.packed::1",
+   "packed": "outputs\\20261011_121940_人类如何延长寿命乃至实现永生.packed.json",
+   "entry": "1",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::6051b5b1::20261011_121940_人类如何延长寿命乃至实现永生.packed::both",
+   "packed": "outputs\\20261011_121940_人类如何延长寿命乃至实现永生.packed.json",
+   "entry": "both",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::6051b5b1::20261011_121940_人类如何延长寿命乃至实现永生.packed::all",
+   "packed": "outputs\\20261011_121940_人类如何延长寿命乃至实现永生.packed.json",
+   "entry": "all",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::d856f0a1::20261011_193403_科学家什么时候发现中微子的它的别名叫什.packed::0",
+   "packed": "outputs\\20261011_193403_科学家什么时候发现中微子的它的别名叫什.packed.json",
+   "entry": "0",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::d856f0a1::20261011_193403_科学家什么时候发现中微子的它的别名叫什.packed::1",
+   "packed": "outputs\\20261011_193403_科学家什么时候发现中微子的它的别名叫什.packed.json",
+   "entry": "1",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::d856f0a1::20261011_193403_科学家什么时候发现中微子的它的别名叫什.packed::both",
+   "packed": "outputs\\20261011_193403_科学家什么时候发现中微子的它的别名叫什.packed.json",
+   "entry": "both",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::3998b0fb::20261012_121240_我们所处的世界是虚拟的吗有没有可能一切.packed::1",
+   "packed": "outputs\\20261012_121240_我们所处的世界是虚拟的吗有没有可能一切.packed.json",
+   "entry": "1",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::d0d0c96d::20261013_144044_验证信念四态与语义熵是否真的落盘.packed::0",
+   "packed": "outputs\\20261013_144044_验证信念四态与语义熵是否真的落盘.packed.json",
+   "entry": "0",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::d0d0c96d::20261013_144044_验证信念四态与语义熵是否真的落盘.packed::1",
+   "packed": "outputs\\20261013_144044_验证信念四态与语义熵是否真的落盘.packed.json",
+   "entry": "1",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::b797f3ec::20261014_122903_为什么复杂系统的收敛判断往往不可靠请给.packed::1",
+   "packed": "outputs\\20261014_122903_为什么复杂系统的收敛判断往往不可靠请给.packed.json",
+   "entry": "1",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::a4803163::20261014_161239_只用被动观测能否排除外部驱动或测量滤波制.packed::0",
+   "packed": "outputs\\20261014_161239_只用被动观测能否排除外部驱动或测量滤波制.packed.json",
+   "entry": "0",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::98202821::20261014_201423_一个领域的基础知识究竟指什么它是否正在.packed::0",
+   "packed": "outputs\\20261014_201423_一个领域的基础知识究竟指什么它是否正在.packed.json",
+   "entry": "0",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::98202821::20261014_201423_一个领域的基础知识究竟指什么它是否正在.packed::1",
+   "packed": "outputs\\20261014_201423_一个领域的基础知识究竟指什么它是否正在.packed.json",
+   "entry": "1",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::98202821::20261014_201423_一个领域的基础知识究竟指什么它是否正在.packed::both",
+   "packed": "outputs\\20261014_201423_一个领域的基础知识究竟指什么它是否正在.packed.json",
+   "entry": "both",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::98202821::20261014_201423_一个领域的基础知识究竟指什么它是否正在.packed::all",
+   "packed": "outputs\\20261014_201423_一个领域的基础知识究竟指什么它是否正在.packed.json",
+   "entry": "all",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::cf9094c6::20261015_042745_一个领域里的常识是如何形成的它可靠吗.packed::0",
+   "packed": "outputs\\20261015_042745_一个领域里的常识是如何形成的它可靠吗.packed.json",
+   "entry": "0",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::cf9094c6::20261015_042745_一个领域里的常识是如何形成的它可靠吗.packed::1",
+   "packed": "outputs\\20261015_042745_一个领域里的常识是如何形成的它可靠吗.packed.json",
+   "entry": "1",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::cf9094c6::20261015_042745_一个领域里的常识是如何形成的它可靠吗.packed::both",
+   "packed": "outputs\\20261015_042745_一个领域里的常识是如何形成的它可靠吗.packed.json",
+   "entry": "both",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::cf9094c6::20261015_042745_一个领域里的常识是如何形成的它可靠吗.packed::all",
+   "packed": "outputs\\20261015_042745_一个领域里的常识是如何形成的它可靠吗.packed.json",
+   "entry": "all",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::a8fba25f::20261019_064604_一个开源项目如何在不增加维护者负担的情况.packed::0",
+   "packed": "outputs\\20261019_064604_一个开源项目如何在不增加维护者负担的情况.packed.json",
+   "entry": "0",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::a8fba25f::20261019_064604_一个开源项目如何在不增加维护者负担的情况.packed::1",
+   "packed": "outputs\\20261019_064604_一个开源项目如何在不增加维护者负担的情况.packed.json",
+   "entry": "1",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::a8fba25f::20261019_064604_一个开源项目如何在不增加维护者负担的情况.packed::both",
+   "packed": "outputs\\20261019_064604_一个开源项目如何在不增加维护者负担的情况.packed.json",
+   "entry": "both",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::a8fba25f::20261019_064604_一个开源项目如何在不增加维护者负担的情况.packed::all",
+   "packed": "outputs\\20261019_064604_一个开源项目如何在不增加维护者负担的情况.packed.json",
+   "entry": "all",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::2d3c713e::20261019_064752_如何判断一份关于气候变化的政策报告是否可.packed::0",
+   "packed": "outputs\\20261019_064752_如何判断一份关于气候变化的政策报告是否可.packed.json",
+   "entry": "0",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::2d3c713e::20261019_064752_如何判断一份关于气候变化的政策报告是否可.packed::1",
+   "packed": "outputs\\20261019_064752_如何判断一份关于气候变化的政策报告是否可.packed.json",
+   "entry": "1",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::2d3c713e::20261019_064752_如何判断一份关于气候变化的政策报告是否可.packed::both",
+   "packed": "outputs\\20261019_064752_如何判断一份关于气候变化的政策报告是否可.packed.json",
+   "entry": "both",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::2d3c713e::20261019_064752_如何判断一份关于气候变化的政策报告是否可.packed::all",
+   "packed": "outputs\\20261019_064752_如何判断一份关于气候变化的政策报告是否可.packed.json",
+   "entry": "all",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::2d3c713e::20261019_071245_如何判断一份关于气候变化的政策报告是否可.packed::0",
+   "packed": "outputs\\20261019_071245_如何判断一份关于气候变化的政策报告是否可.packed.json",
+   "entry": "0",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::2d3c713e::20261019_071245_如何判断一份关于气候变化的政策报告是否可.packed::1",
+   "packed": "outputs\\20261019_071245_如何判断一份关于气候变化的政策报告是否可.packed.json",
+   "entry": "1",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::2d3c713e::20261019_071245_如何判断一份关于气候变化的政策报告是否可.packed::both",
+   "packed": "outputs\\20261019_071245_如何判断一份关于气候变化的政策报告是否可.packed.json",
+   "entry": "both",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::a8fba25f::20261019_071413_一个开源项目如何在不增加维护者负担的情况.packed::0",
+   "packed": "outputs\\20261019_071413_一个开源项目如何在不增加维护者负担的情况.packed.json",
+   "entry": "0",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::a8fba25f::20261019_071413_一个开源项目如何在不增加维护者负担的情况.packed::1",
+   "packed": "outputs\\20261019_071413_一个开源项目如何在不增加维护者负担的情况.packed.json",
+   "entry": "1",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::a8fba25f::20261019_071413_一个开源项目如何在不增加维护者负担的情况.packed::both",
+   "packed": "outputs\\20261019_071413_一个开源项目如何在不增加维护者负担的情况.packed.json",
+   "entry": "both",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::88860400::20261019_164458_订单系统该选一致性还是可用性CAP怎.packed::1",
+   "packed": "outputs\\20261019_164458_订单系统该选一致性还是可用性CAP怎.packed.json",
+   "entry": "1",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::88860400::20261019_164458_订单系统该选一致性还是可用性CAP怎.packed::both",
+   "packed": "outputs\\20261019_164458_订单系统该选一致性还是可用性CAP怎.packed.json",
+   "entry": "both",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::596beb14::20261019_164640_早高峰地铁站台拥挤越来越严重运营效率该.packed::1",
+   "packed": "outputs\\20261019_164640_早高峰地铁站台拥挤越来越严重运营效率该.packed.json",
+   "entry": "1",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::88860400::20261019_165201_订单系统该选一致性还是可用性CAP怎.packed::1",
+   "packed": "outputs\\20261019_165201_订单系统该选一致性还是可用性CAP怎.packed.json",
+   "entry": "1",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::3b496918::20261019_165457_多部门共享数据权限与责任怎么划.packed::1",
+   "packed": "outputs\\20261019_165457_多部门共享数据权限与责任怎么划.packed.json",
+   "entry": "1",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::3b496918::20261019_165457_多部门共享数据权限与责任怎么划.packed::both",
+   "packed": "outputs\\20261019_165457_多部门共享数据权限与责任怎么划.packed.json",
+   "entry": "both",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::7b7fc8b5::20261019_165958_社区医院远程监测先做哪类慢病.packed::1",
+   "packed": "outputs\\20261019_165958_社区医院远程监测先做哪类慢病.packed.json",
+   "entry": "1",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::7b7fc8b5::20261019_165958_社区医院远程监测先做哪类慢病.packed::both",
+   "packed": "outputs\\20261019_165958_社区医院远程监测先做哪类慢病.packed.json",
+   "entry": "both",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::bcc804f3::20261019_184904_老城区暴雨内涝频发排水系统要不要整体翻.packed::0",
+   "packed": "outputs\\20261019_184904_老城区暴雨内涝频发排水系统要不要整体翻.packed.json",
+   "entry": "0",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::bcc804f3::20261019_184904_老城区暴雨内涝频发排水系统要不要整体翻.packed::1",
+   "packed": "outputs\\20261019_184904_老城区暴雨内涝频发排水系统要不要整体翻.packed.json",
+   "entry": "1",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::bcc804f3::20261019_184904_老城区暴雨内涝频发排水系统要不要整体翻.packed::both",
+   "packed": "outputs\\20261019_184904_老城区暴雨内涝频发排水系统要不要整体翻.packed.json",
+   "entry": "both",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::bcc804f3::20261019_184904_老城区暴雨内涝频发排水系统要不要整体翻.packed::all",
+   "packed": "outputs\\20261019_184904_老城区暴雨内涝频发排水系统要不要整体翻.packed.json",
+   "entry": "all",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::b85e15b6::20261019_223904_deepseek-V41-Flash.packed::0",
+   "packed": "outputs\\20261019_223904_deepseek-V41-Flash.packed.json",
+   "entry": "0",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::b85e15b6::20261019_223904_deepseek-V41-Flash.packed::1",
+   "packed": "outputs\\20261019_223904_deepseek-V41-Flash.packed.json",
+   "entry": "1",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::b85e15b6::20261019_223904_deepseek-V41-Flash.packed::both",
+   "packed": "outputs\\20261019_223904_deepseek-V41-Flash.packed.json",
+   "entry": "both",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::e29963a6::20261021_123939_EML事件记忆如何提升元DGTF多模调.packed::0",
+   "packed": "outputs\\20261021_123939_EML事件记忆如何提升元DGTF多模调.packed.json",
+   "entry": "0",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::e29963a6::20261021_125449_EML事件记忆如何提升元DGTF多模调.packed::0",
+   "packed": "outputs\\20261021_125449_EML事件记忆如何提升元DGTF多模调.packed.json",
+   "entry": "0",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::e29963a6::20261021_125449_EML事件记忆如何提升元DGTF多模调.packed::1",
+   "packed": "outputs\\20261021_125449_EML事件记忆如何提升元DGTF多模调.packed.json",
+   "entry": "1",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::0b10fbed::20261021_183125_RAG、本地DeepSeek血统基座与D.packed::0",
+   "packed": "outputs\\20261021_183125_RAG、本地DeepSeek血统基座与D.packed.json",
+   "entry": "0",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::ff1cd0e0::20261022_091935_用一句话说明元DGTF的修行层作用.packed::0",
+   "packed": "outputs\\20261022_091935_用一句话说明元DGTF的修行层作用.packed.json",
+   "entry": "0",
+   "gold": [
+    12
+   ],
+   "det": [
+    10,
+    11,
+    12
+   ],
+   "adapter": [
+    1,
+    2
+   ],
+   "det_ok": false,
+   "adapter_ok": false,
+   "both_ok": false,
+   "det_f1": 0.5,
+   "adapter_f1": 0.0
+  },
+  {
+   "id": "scmin::ff1cd0e0::20261022_183329_用一句话说明元DGTF的修行层作用.packed::0",
+   "packed": "outputs\\20261022_183329_用一句话说明元DGTF的修行层作用.packed.json",
+   "entry": "0",
+   "gold": [
+    1,
+    4,
+    5,
+    6,
+    10
+   ],
+   "det": [
+    9,
+    10,
+    11
+   ],
+   "adapter": [
+    1,
+    2
+   ],
+   "det_ok": false,
+   "adapter_ok": false,
+   "both_ok": false,
+   "det_f1": 0.25,
+   "adapter_f1": 0.286
+  },
+  {
+   "id": "scmin::ff1cd0e0::20261022_183329_用一句话说明元DGTF的修行层作用.packed::1",
+   "packed": "outputs\\20261022_183329_用一句话说明元DGTF的修行层作用.packed.json",
+   "entry": "1",
+   "gold": [
+    8,
+    9,
+    10
+   ],
+   "det": [
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25
+   ],
+   "adapter": [
+    1,
+    2
+   ],
+   "det_ok": false,
+   "adapter_ok": false,
+   "both_ok": false,
+   "det_f1": 0.0,
+   "adapter_f1": 0.0
+  },
+  {
+   "id": "scmin::ff1cd0e0::20261022_183329_用一句话说明元DGTF的修行层作用.packed::both",
+   "packed": "outputs\\20261022_183329_用一句话说明元DGTF的修行层作用.packed.json",
+   "entry": "both",
+   "gold": [
+    1,
+    5,
+    12,
+    13
+   ],
+   "det": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "adapter": [
+    1,
+    2
+   ],
+   "det_ok": false,
+   "adapter_ok": false,
+   "both_ok": false,
+   "det_f1": 0.5,
+   "adapter_f1": 0.333
+  },
+  {
+   "id": "scmin::ff1cd0e0::20261022_183329_用一句话说明元DGTF的修行层作用.packed::all",
+   "packed": "outputs\\20261022_183329_用一句话说明元DGTF的修行层作用.packed.json",
+   "entry": "all",
+   "gold": [
+    4,
+    6
+   ],
+   "det": [
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38
+   ],
+   "adapter": [
+    1,
+    2
+   ],
+   "det_ok": false,
+   "adapter_ok": false,
+   "both_ok": false,
+   "det_f1": 0.0,
+   "adapter_f1": 0.0
+  },
+  {
+   "id": "scmin::8330c820::20261022_185552_DeepSeekAPI的base.packed::0",
+   "packed": "outputs\\20261022_185552_DeepSeekAPI的base.packed.json",
+   "entry": "0",
+   "gold": [
+    6,
+    13
+   ],
+   "det": [
+    13
+   ],
+   "adapter": [
+    1,
+    2
+   ],
+   "det_ok": false,
+   "adapter_ok": false,
+   "both_ok": false,
+   "det_f1": 0.667,
+   "adapter_f1": 0.0
+  },
+  {
+   "id": "scmin::8330c820::20261022_185552_DeepSeekAPI的base.packed::1",
+   "packed": "outputs\\20261022_185552_DeepSeekAPI的base.packed.json",
+   "entry": "1",
+   "gold": [],
+   "det": [
+    20,
+    21,
+    22,
+    23,
+    24
+   ],
+   "adapter": [
+    1,
+    2
+   ],
+   "det_ok": false,
+   "adapter_ok": false,
+   "both_ok": false,
+   "det_f1": 0.0,
+   "adapter_f1": 0.0
+  },
+  {
+   "id": "scmin::8330c820::20261022_185552_DeepSeekAPI的base.packed::both",
+   "packed": "outputs\\20261022_185552_DeepSeekAPI的base.packed.json",
+   "entry": "both",
+   "gold": [],
+   "det": [
+    10,
+    11,
+    12
+   ],
+   "adapter": [
+    1,
+    2
+   ],
+   "det_ok": false,
+   "adapter_ok": false,
+   "both_ok": false,
+   "det_f1": 0.0,
+   "adapter_f1": 0.0
+  },
+  {
+   "id": "scmin::8330c820::20261022_185552_DeepSeekAPI的base.packed::all",
+   "packed": "outputs\\20261022_185552_DeepSeekAPI的base.packed.json",
+   "entry": "all",
+   "gold": [
+    8,
+    11,
+    12
+   ],
+   "det": [
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42
+   ],
+   "adapter": [
+    1,
+    2
+   ],
+   "det_ok": false,
+   "adapter_ok": false,
+   "both_ok": false,
+   "det_f1": 0.0,
+   "adapter_f1": 0.0
+  },
+  {
+   "id": "scmin::a405718e::20261022_192541_HTTP404状态码表示什么.packed::0",
+   "packed": "outputs\\20261022_192541_HTTP404状态码表示什么.packed.json",
+   "entry": "0",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::a405718e::20261022_192541_HTTP404状态码表示什么.packed::1",
+   "packed": "outputs\\20261022_192541_HTTP404状态码表示什么.packed.json",
+   "entry": "1",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::a405718e::20261022_192541_HTTP404状态码表示什么.packed::both",
+   "packed": "outputs\\20261022_192541_HTTP404状态码表示什么.packed.json",
+   "entry": "both",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::a405718e::20261022_192541_HTTP404状态码表示什么.packed::all",
+   "packed": "outputs\\20261022_192541_HTTP404状态码表示什么.packed.json",
+   "entry": "all",
+   "error": "pack missing"
+  },
+  {
+   "id": "scmin::90020b48::20261023_211218_用一句话说明四层推理系统的最小可行闭环是.packed::0",
+   "packed": "outputs\\20261023_211218_用一句话说明四层推理系统的最小可行闭环是.packed.json",
+   "entry": "0",
+   "gold": [
+    9,
+    10,
+    12
+   ],
+   "det": [
+    17,
+    18,
+    19,
+    20,
+    21,
+    22
+   ],
+   "adapter": [
+    1,
+    2
+   ],
+   "det_ok": false,
+   "adapter_ok": false,
+   "both_ok": false,
+   "det_f1": 0.0,
+   "adapter_f1": 0.0
+  },
+  {
+   "id": "scmin::067c7472::20261024_072943_Python中len函数返回什么.packed::0",
+   "packed": "outputs\\20261024_072943_Python中len函数返回什么.packed.json",
+   "entry": "0",
+   "gold": [
+    11,
+    12
+   ],
+   "det": [
+    17,
+    19,
+    20
+   ],
+   "adapter": [
+    1,
+    2
+   ],
+   "det_ok": false,
+   "adapter_ok": false,
+   "both_ok": false,
+   "det_f1": 0.0,
+   "adapter_f1": 0.0
+  },
+  {
+   "id": "scmin::067c7472::20261024_072943_Python中len函数返回什么.packed::1",
+   "packed": "outputs\\20261024_072943_Python中len函数返回什么.packed.json",
+   "entry": "1",
+   "gold": [
+    8,
+    9,
+    10
+   ],
+   "det": [
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26
+   ],
+   "adapter": [
+    1,
+    2
+   ],
+   "det_ok": false,
+   "adapter_ok": false,
+   "both_ok": false,
+   "det_f1": 0.0,
+   "adapter_f1": 0.0
+  },
+  {
+   "id": "scmin::067c7472::20261024_072943_Python中len函数返回什么.packed::both",
+   "packed": "outputs\\20261024_072943_Python中len函数返回什么.packed.json",
+   "entry": "both",
+   "gold": [
+    5,
+    6,
+    13
+   ],
+   "det": [
+    8,
+    11,
+    12,
+    22,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29
+   ],
+   "adapter": [
+    1,
+    2
+   ],
+   "det_ok": false,
+   "adapter_ok": false,
+   "both_ok": false,
+   "det_f1": 0.0,
+   "adapter_f1": 0.0
+  },
+  {
+   "id": "scmin::067c7472::20261024_072943_Python中len函数返回什么.packed::all",
+   "packed": "outputs\\20261024_072943_Python中len函数返回什么.packed.json",
+   "entry": "all",
+   "gold": [
+    13,
+    14
+   ],
+   "det": [
+    3,
+    4,
+    8,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28
+   ],
+   "adapter": [
+    1,
+    2
+   ],
+   "det_ok": false,
+   "adapter_ok": false,
+   "both_ok": false,
+   "det_f1": 0.0,
+   "adapter_f1": 0.0
+  },
+  {
+   "id": "scmin::abd9f8fe::20261024_073909_Python中len函数的返回值是.packed::0",
+   "packed": "outputs\\20261024_073909_Python中len函数的返回值是.packed.json",
+   "entry": "0",
+   "gold": [],
+   "det": [
+    18,
+    20,
+    22,
+    23
+   ],
+   "adapter": [
+    1,
+    2
+   ],
+   "det_ok": false,
+   "adapter_ok": false,
+   "both_ok": false,
+   "det_f1": 0.0,
+   "adapter_f1": 0.0
+  },
+  {
+   "id": "scmin::abd9f8fe::20261024_073909_Python中len函数的返回值是.packed::1",
+   "packed": "outputs\\20261024_073909_Python中len函数的返回值是.packed.json",
+   "entry": "1",
+   "gold": [
+    8,
+    9
+   ],
+   "det": [
+    20,
+    21,
+    23,
+    24,
+    25,
+    26
+   ],
+   "adapter": [
+    1,
+    2
+   ],
+   "det_ok": false,
+   "adapter_ok": false,
+   "both_ok": false,
+   "det_f1": 0.0,
+   "adapter_f1": 0.0
+  },
+  {
+   "id": "scmin::abd9f8fe::20261024_073909_Python中len函数的返回值是.packed::both",
+   "packed": "outputs\\20261024_073909_Python中len函数的返回值是.packed.json",
+   "entry": "both",
+   "gold": [
+    5,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "det": [
+    19,
+    20,
+    24,
+    25
+   ],
+   "adapter": [
+    1,
+    2
+   ],
+   "det_ok": false,
+   "adapter_ok": false,
+   "both_ok": false,
+   "det_f1": 0.0,
+   "adapter_f1": 0.0
+  },
+  {
+   "id": "scmin::abd9f8fe::20261024_073909_Python中len函数的返回值是.packed::all",
+   "packed": "outputs\\20261024_073909_Python中len函数的返回值是.packed.json",
+   "entry": "all",
+   "gold": [
+    5,
+    6
+   ],
+   "det": [
+    18,
+    19,
+    20,
+    21,
+    22
+   ],
+   "adapter": [
+    1,
+    2
+   ],
+   "det_ok": false,
+   "adapter_ok": false,
+   "both_ok": false,
+   "det_f1": 0.0,
+   "adapter_f1": 0.0
+  },
+  {
+   "id": "scmin::fae5e278::20261024_163141_DeepSeekV41Flash.packed::0",
+   "packed": "outputs\\20261024_163141_DeepSeekV41Flash.packed.json",
+   "entry": "0",
+   "gold": [],
+   "det": [
+    23,
+    26,
+    27,
+    28,
+    30
+   ],
+   "adapter": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "det_ok": false,
+   "adapter_ok": false,
+   "both_ok": false,
+   "det_f1": 0.0,
+   "adapter_f1": 0.0
+  },
+  {
+   "id": "scmin::fae5e278::20261024_163141_DeepSeekV41Flash.packed::1",
+   "packed": "outputs\\20261024_163141_DeepSeekV41Flash.packed.json",
+   "entry": "1",
+   "gold": [
+    2,
+    3
+   ],
+   "det": [
+    19,
+    21,
+    23,
+    24,
+    25
+   ],
+   "adapter": [
+    1,
+    2
+   ],
+   "det_ok": false,
+   "adapter_ok": false,
+   "both_ok": false,
+   "det_f1": 0.0,
+   "adapter_f1": 0.5
+  },
+  {
+   "id": "scmin::fae5e278::20261024_163141_DeepSeekV41Flash.packed::both",
+   "packed": "outputs\\20261024_163141_DeepSeekV41Flash.packed.json",
+   "entry": "both",
+   "gold": [
+    8,
+    10,
+    11,
+    12
+   ],
+   "det": [
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26
+   ],
+   "adapter": [
+    1,
+    2
+   ],
+   "det_ok": false,
+   "adapter_ok": false,
+   "both_ok": false,
+   "det_f1": 0.0,
+   "adapter_f1": 0.0
+  },
+  {
+   "id": "scmin::fae5e278::20261024_163141_DeepSeekV41Flash.packed::all",
+   "packed": "outputs\\20261024_163141_DeepSeekV41Flash.packed.json",
+   "entry": "all",
+   "gold": [],
+   "det": [
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    41
+   ],
+   "adapter": [
+    1,
+    2
+   ],
+   "det_ok": false,
+   "adapter_ok": false,
+   "both_ok": false,
+   "det_f1": 0.0,
+   "adapter_f1": 0.0
+  },
+  {
+   "id": "scmin::4c27df1f::20261025_060033_22等于几.packed::0",
+   "packed": "outputs\\20261025_060033_22等于几.packed.json",
+   "entry": "0",
+   "gold": [
+    12,
+    13
+   ],
+   "det": [
+    21,
+    22,
+    23,
+    24,
+    25
+   ],
+   "adapter": [
+    1,
+    2
+   ],
+   "det_ok": false,
+   "adapter_ok": false,
+   "both_ok": false,
+   "det_f1": 0.0,
+   "adapter_f1": 0.0
+  },
+  {
+   "id": "scmin::4c27df1f::20261025_060033_22等于几.packed::1",
+   "packed": "outputs\\20261025_060033_22等于几.packed.json",
+   "entry": "1",
+   "gold": [
+    7,
+    8
+   ],
+   "det": [
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28
+   ],
+   "adapter": [
+    1,
+    2
+   ],
+   "det_ok": false,
+   "adapter_ok": false,
+   "both_ok": false,
+   "det_f1": 0.0,
+   "adapter_f1": 0.0
+  },
+  {
+   "id": "scmin::4c27df1f::20261025_060033_22等于几.packed::both",
+   "packed": "outputs\\20261025_060033_22等于几.packed.json",
+   "entry": "both",
+   "gold": [
+    4
+   ],
+   "det": [
+    17,
+    18,
+    19,
+    20,
+    21,
+    22
+   ],
+   "adapter": [
+    1,
+    2
+   ],
+   "det_ok": false,
+   "adapter_ok": false,
+   "both_ok": false,
+   "det_f1": 0.0,
+   "adapter_f1": 0.0
+  },
+  {
+   "id": "scmin::4c27df1f::20261025_060033_22等于几.packed::all",
+   "packed": "outputs\\20261025_060033_22等于几.packed.json",
+   "entry": "all",
+   "gold": [
+    7
+   ],
+   "det": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "adapter": [
+    1,
+    2
+   ],
+   "det_ok": false,
+   "adapter_ok": false,
+   "both_ok": false,
+   "det_f1": 0.0,
+   "adapter_f1": 0.0
+  }
+ ]
+}
