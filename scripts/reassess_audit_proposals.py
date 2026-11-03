@@ -1,13 +1,15 @@
 # -*- coding: utf-8 -*-
 """每轮巡回复核 audit 提案：更新证据；指标归零则自动关闭。"""
 from __future__ import annotations
-import json, time, sys
+import hashlib, json, time, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 AUDIT = ROOT / "docs" / "outputs_audit_latest.json"
 PDIR = ROOT / "dgtf_memory" / "dsh_proposals"
 REPORT = ROOT / "docs" / "proposals_reassess_latest.json"
+KNOWLEDGE = ROOT / "dgtf_memory" / "agent_knowledge.jsonl"
+KN_TARGET = ("actionable", "evaluate", "observe")
 
 
 def _load(path, default):
@@ -68,6 +70,73 @@ def _live_title(d: dict, cat: str, cur: int) -> str:
     return ""
 
 
+
+
+def _kn_key(row: dict) -> str:
+    raw = "|".join(str(row.get(k) or "") for k in ("title", "url", "query"))
+    return hashlib.sha1(raw.encode("utf-8")).hexdigest()
+
+
+def _kn_fp(row: dict) -> str:
+    raw = "|".join([_kn_key(row), str(row.get("triage") or ""),
+                    str(row.get("action") or ""),
+                    str(row.get("applicability") or "")])
+    return hashlib.sha1(raw.encode("utf-8")).hexdigest()
+
+
+def _review_knowledge() -> dict:
+    """复核 prop-kn-*：知识条目消失/移出观察集合/内容变化则 supersede。"""
+    rows = {}
+    try:
+        for ln in KNOWLEDGE.read_text(encoding="utf-8", errors="replace").splitlines():
+            try:
+                r = json.loads(ln)
+            except Exception:
+                continue
+            if isinstance(r, dict):
+                rows[_kn_key(r)] = r
+    except OSError:
+        return {"reviewed": 0, "updated": 0, "closed": 0, "skipped": 0}
+    reviewed = updated = closed = skipped = 0
+    details = []
+    for p in sorted(PDIR.glob("prop-kn-*.json")):
+        try:
+            rec = json.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        if str(rec.get("status")) != "pending":
+            skipped += 1
+            continue
+        key = str(rec.get("knowledge_key") or "")
+        cur = rows.get(key)
+        if cur is None or str(cur.get("triage") or "") not in KN_TARGET:
+            rec["status"] = "superseded"
+            rec["resolved_at"] = time.time()
+            rec["resolution_reason"] = "知识条目已移除或 triage 已离开可复评集合"
+            _save(p, rec)
+            closed += 1
+            continue
+        reviewed += 1
+        fp = _kn_fp(cur)
+        if fp != str(rec.get("knowledge_fingerprint") or ""):
+            rec["status"] = "superseded"
+            rec["resolved_at"] = time.time()
+            rec["resolution_reason"] = "知识条目内容已更新，等待新指纹提案"
+            _save(p, rec)
+            closed += 1
+            continue
+        hist = list(rec.get("reassessments") or [])
+        hist.append({"ts": time.time(), "metric": "knowledge",
+                     "current": str(cur.get("triage") or ""),
+                     "verdict": "unchanged"})
+        rec["reassessments"] = hist[-12:]
+        rec["reviewed_at"] = time.time()
+        _save(p, rec)
+        updated += 1
+        details.append({"id": rec.get("id"), "triage": cur.get("triage")})
+    return {"reviewed": reviewed, "updated": updated, "closed": closed,
+            "skipped": skipped, "details": details}
+
 def main() -> int:
     d = _load(AUDIT, {})
     if not d:
@@ -114,9 +183,13 @@ def main() -> int:
         else:
             updated += 1
         _save(p, rec)
+    try:
+        kn = _review_knowledge()
+    except Exception as _ke:  # noqa: BLE001
+        kn = {"error": str(_ke)}
     out = {"ok": True, "ts": time.time(), "reviewed": reviewed,
            "updated": updated, "closed": closed, "still_pending": updated,
-           "skipped": skipped, "details": details}
+           "skipped": skipped, "details": details, "knowledge": kn}
     print(json.dumps(out, ensure_ascii=False, indent=1))
     REPORT.parent.mkdir(parents=True, exist_ok=True)
     REPORT.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")

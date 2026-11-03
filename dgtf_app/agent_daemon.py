@@ -36,6 +36,7 @@ for _p in (str(_HERE), str(_ROOT), str(_ROOT / "dgtf_engine")):
         sys.path.insert(0, _p)
 
 from dgtf_v2 import agent_worker  # noqa: E402
+from agent_knowledge_sync import sync as sync_knowledge_proposals  # noqa: E402
 
 DEFAULT_QUEUE = agent_worker.DEFAULT_QUEUE          # dgtf_memory/agent_tasks.jsonl
 DEFAULT_RESULTS = agent_worker.DEFAULT_RESULTS      # dgtf_memory/agent_results.jsonl
@@ -61,6 +62,7 @@ class DaemonConfig:
     limit: int = DEFAULT_LIMIT
     once: bool = False
     knowledge_every: int = 0   # >0：每 N 轮 Search+Fetch 刷新技术知识
+    knowledge_limit: int = 5   # 每轮最多新增技术知识提案数
 
     def to_dict(self) -> dict:
         return {"queue": self.queue, "results": self.results,
@@ -69,7 +71,8 @@ class DaemonConfig:
                 "interval": round(float(self.interval), 3),
                 "max_runs": int(self.max_runs), "limit": int(self.limit),
                 "once": bool(self.once),
-                "knowledge_every": int(self.knowledge_every)}
+                "knowledge_every": int(self.knowledge_every),
+        "knowledge_limit": int(self.knowledge_limit)}
 
 
 def build_config(argv=None) -> DaemonConfig:
@@ -95,6 +98,8 @@ def build_config(argv=None) -> DaemonConfig:
                     help="每轮最多读多少条任务（默认 %(default)s）")
     ap.add_argument("--knowledge-every", type=int, default=0,
                     help="每 N 轮 Search+Fetch 刷新技术知识；0=关（默认）")
+    ap.add_argument("--knowledge-limit", type=int, default=5,
+                    help="每轮最多新增技术知识提案数（默认 %(default)s）")
     a = ap.parse_args(argv)
     return DaemonConfig(
         queue=str(a.queue), results=str(a.results),
@@ -102,7 +107,8 @@ def build_config(argv=None) -> DaemonConfig:
         stop_file=str(a.stop_file), interval=float(a.interval),
         max_runs=max(0, int(a.max_runs)), limit=max(1, int(a.limit)),
         once=bool(a.once),
-        knowledge_every=max(0, int(a.knowledge_every)))
+        knowledge_every=max(0, int(a.knowledge_every)),
+        knowledge_limit=max(0, int(a.knowledge_limit)))
 
 
 # ============================================================ 日志 / 停止判定
@@ -157,11 +163,18 @@ def run_cycle(cfg: DaemonConfig, cycle: int = 1) -> dict:
         triaged = int((res or {}).get("triaged") or 0)
         prop = agent_worker.write_proposals(cfg.queue, cfg.proposals)
         n_prop = int((prop or {}).get("n") or 0)
+        knowledge = {}
+        try:
+            knowledge = sync_knowledge_proposals(cfg.knowledge_limit)
+        except Exception as _ke:  # noqa: BLE001
+            knowledge = {"error": "%s: %s" % (type(_ke).__name__, _ke)}
         elapsed = round(time.time() - started, 3)
         log_event(cfg, "INFO", "cycle", cycle=cycle, triaged=triaged,
-                  proposals=n_prop, elapsed_s=elapsed)
+                  proposals=n_prop, knowledge=knowledge.get("created", 0),
+                  elapsed_s=elapsed)
         return {"ok": True, "cycle": int(cycle), "triaged": triaged,
-                "proposals": n_prop, "elapsed_s": elapsed, "error": ""}
+                "proposals": n_prop, "knowledge": knowledge,
+                "elapsed_s": elapsed, "error": ""}
     except Exception as e:  # noqa: BLE001 —— 失败留痕，不中断循环
         elapsed = round(time.time() - started, 3)
         log_event(cfg, "ERROR", "cycle_error", cycle=cycle,

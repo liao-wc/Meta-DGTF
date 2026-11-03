@@ -157,6 +157,20 @@ App 2.1.22（2026-11-03，PATCH · 撤销 dual_judge=auto 默认）】
 - dual auto 5 样本中位 .389/ready 2/5；llm/llm 5 样本中位 .8975/ready 4/5；同期 .3607/.3897 vs .8779。
 - 撤销 App 2.1.19 默认 auto，恢复 dual_judge=llm；self_check/深链路 serial 不变。
 - App selftest 477/0。
+【App 2.1.26
+
+【主题】agent_daemon 常驻 + 技术知识持续追踪提案。
+
+【改动】
+- agent_daemon 独立于 Autopilot 启动；对应 quality flag 队列继续消费。
+- 新增技术知识 -> 可复评提案同步（actionable/evaluate/observe）。
+- 每轮最多 5 条，条目变化自动 supersede 旧提案。
+- reassess_audit_proposals.py 支持知识提案复评。
+
+App 2.1.25（2026-11-03，PATCH · quality 档默认 self_check=llm）】
+- quality self_check llm：cap .9060/ready=true/650s；auto 近期 .3894/.3607/.3897/ready=false。
+- quality 档强制 self_check_mode=llm；fast/低预算档保持 auto；只在 plan 内覆盖留痕。
+- App selftest 477/0。
 【V2.2.123（2026-11-01，PATCH · api.local_llm 优先级修复）】
 
 【主题】修正 output.local_llm 反向覆盖 api.local_llm。
@@ -704,15 +718,3 @@ App 2.0.85）】
   flags_normalized 即 FAIL；历史包只记录不改写；acceptance_semantics 期望同步 20。
 - 验收：fast_gate 20/20；acceptance_semantics 45/45；V2 71/71；App selftest；一键验收；
   e2e 18/18；probe 84/84；发布流程门 pre/post-tag 全 PASS。零云 API。
-- 标签：V2.2.81 / engine-V2.2.81（app-V2.0.83 不变，不移动）。
-
-【V2.2.80（2026-10-30，PATCH · 证据答案关键数字锚优先；App 2.0.83）】
-- 生产引擎：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.80.py（__version__=2.2.80）；
-  evidence.py 增加关键数字锚优先。
-- ★ 背景：V2.2.79 语言降权后 404 题改中文泛定义、数字锚缺失、质量门 blocked。
-- ★ 修复：含题面数字锚（404/2023）的候选优先；语言偏好保留为同锚点内排序；
-  新增 case_answer_key_anchor_preference；tests_evidence 23/23。
-- ★ 真 API 复验：日文→中文泛定义(blocked)→英文含404(verified/ready True)；
-  锚点与语言两难如实记录；不翻译不改写。证据 docs/diag_answer_language_20261030.json。
-- 验收：fast_gate 19/19；V2 71/71（1210 checks）；App selftest；一键验收；e2e 18/18；probe；
-  发布流程门 pre/post-tag 全 PASS。云 API 约 ¥2.7（余额 8.49→6.40）。

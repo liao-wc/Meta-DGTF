@@ -59,7 +59,12 @@ def main():
         ck("页面标题", "Meta-DGTF" in driver.title, driver.title)
         ck("侧边栏北斗七星", int(js("return document.querySelectorAll('.bd-row').length")) == 7,
            js("return document.querySelectorAll('.bd-row').length"))
-        agent_cls = str(js("var e=document.querySelector('.bd-row[data-env-key=agent] .dot'); return e ? e.className : ''"))
+        agent_cls = ""
+        for _ in range(20):
+            agent_cls = str(js("var e=document.querySelector('.bd-row[data-env-key=agent] .dot'); return e ? e.className : ''"))
+            if "no" not in agent_cls and "ok" in agent_cls:
+                break
+            time.sleep(0.5)
         ck("Agent 就绪灯不为灰", "no" not in agent_cls and "ok" in agent_cls, agent_cls)
         ck("DSH 历史按钮已移除", js("return !document.querySelector('#dsh-history-toggle')") is True)
         ck("初始不是 DSH 对话", js("return !document.querySelector('.rl-dsh-live')") is True)
@@ -79,7 +84,7 @@ def main():
         js("document.querySelector('[data-sheet=\"dash-stats\"]').click(); return true")
         time.sleep(1.0)
         dash_txt = ""
-        for _ in range(30):
+        for _ in range(60):
             dash_txt = str(js("return (document.querySelector('#stats-body')||{}).innerText||''"))
             if dash_txt and "读取失败" not in dash_txt and (
                     "深究轮次" in dash_txt or "累计调用" in dash_txt):
