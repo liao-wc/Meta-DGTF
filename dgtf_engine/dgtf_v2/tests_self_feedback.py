@@ -35,5 +35,26 @@ def test():
  ck("0 carve",any(x["action"].get("key")=="carve_first" and "0" in (x["action"].get("layers") or []) for x in c01))
  ck("0 thinking",any(x["action"].get("key")=="thinking_hint" for x in c01))
  ck("1 rounds",any(x["action"].get("key")=="rounds_delta" and x["action"].get("layer")=="1" for x in c01))
+ # [扩展信号] 质量/预算/EML/claim/证据 必须真实进 signals
+ pe=pack(); pe.update({"quality":{"answer_ready":False,"process_ready":False,
+  "answer_quality":"unverified","coverage":0.2,"tri_ratio":0.1,
+  "decision_actions":0,"not_do":0,"answer_gates":{"verdict":"caveat",
+  "relevance":"ok","agreement":"low"},"flags":["all_candidate_drift"]},
+  "budget":{"used_tokens":12345,"hard_hit":True},
+  "playbook":{"mode":"on","used":[{"id":"x"}],"applied":[{"id":"x","action":{"key":"rounds_delta"}}],
+   "gated_out":[],"promoted":[],"retired":[],"strengthen":{"strengthened":1,"negative":0}},
+  "claim_gaps":{"resolved":1,"unresolved":2},
+  "external_anchor":{"anchors":3,"claims":2,"summary":{"supported":1,"conflicted":1,"unmatched":0}}})
+ se=collect_feedback(pe)
+ ck("signals quality",se["quality"]["answer_ready"] is False)
+ ck("signals budget",se["budget"]["hard_hit"] is True)
+ ck("signals eml",se["eml"]["applied_n"]==1)
+ ck("signals claim",se["claim_gaps"]["unresolved"]==2)
+ ck("signals evidence",se["evidence"]["conflicted"]==1)
+ ce=candidates(pe)
+ ck("answer not ready candidate",any(x["cond"].get("issue")=="answer_not_ready" for x in ce),ce)
+ ck("budget hard hit candidate",any(x["cond"].get("issue")=="budget_hard_hit" for x in ce),ce)
+ ck("claim gaps candidate",any(x["cond"].get("issue")=="claim_gaps_unresolved" for x in ce),ce)
+ ck("evidence conflict candidate",any(x["cond"].get("issue")=="external_evidence_conflict" for x in ce),ce)
  print();print("PASS %d / FAIL %d"%(len(P),len(F)));return 1 if F else 0
 if __name__=="__main__": raise SystemExit(test())
