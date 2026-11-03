@@ -267,6 +267,8 @@ class LocalEngine:
                   "batch_graph_generations": 0,
                   "graph_capture_keys": [],
                   "json_forced_generations": 0,
+                  # ★ [2026-11-03] JSON 合法率 / 置信度分布（本地自省标定用）
+                  "json_by_stage": {},
                       "last_ms": 0.0, "last_stage": "", "last_adapter": ""}
         # ★ [Round 65] 延迟分位数滑动窗口（最近 50 次真实生成耗时）
         import collections as _collections
@@ -770,6 +772,31 @@ class LocalEngine:
             raise job["err"]
         return job["result"] or {"ok": True, "batch": True, "results": []}
 
+    def _note_json_quality(self, stage: str, parsed, confidence) -> None:
+        """记录每个 stage 的 JSON 合法率 / 置信度均值 / 分桶（线程安全）。"""
+        import time as _t
+        _key = str(stage or "?")
+        try:
+            _c = None if confidence is None else float(confidence)
+        except (TypeError, ValueError):
+            _c = None
+        with self._stats_lock:
+            _d = self.stats.setdefault("json_by_stage", {}).setdefault(
+                _key, {"ok": 0, "bad": 0, "conf_sum": 0.0, "conf_n": 0,
+                       "hist": [0, 0, 0, 0, 0], "last_ts": 0.0})
+            if parsed is not None:
+                _d["ok"] += 1
+            else:
+                _d["bad"] += 1
+            if _c is not None:
+                _c = max(0.0, min(1.0, _c))
+                _d["conf_sum"] += _c
+                _d["conf_n"] += 1
+                _i = (0 if _c < 0.3 else 1 if _c < 0.5 else 2 if _c < 0.6
+                      else 3 if _c < 0.8 else 4)
+                _d["hist"][_i] += 1
+            _d["last_ts"] = _t.time()
+
     def _worker(self) -> None:
         while True:
             job = self.q.get()
@@ -1113,6 +1140,7 @@ class LocalEngine:
         if parsed is None:
             parsed = salvage_stage_json(stage, text)
             salvaged = parsed is not None
+        self._note_json_quality(stage, parsed, out.get("confidence"))
         res = {"ok": True, "stage": stage, "salvaged": salvaged,
                "text": text, "json": parsed,
                "ms": round((time.time() - t0) * 1000, 1),
