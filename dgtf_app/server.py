@@ -30,7 +30,7 @@
 
 from __future__ import annotations
 
-APP_VERSION = "2.1.32"
+APP_VERSION = "2.1.33"
 
 # ── [v1.23.64] 终端编码兜底：Windows 管道下默认 cp936，打印非 ASCII 会崩 ──
 import sys as _sys_utf8
@@ -103,7 +103,7 @@ def _safe_basename(value):
     return os.path.basename(str(value or "").replace("\\", "/"))
 
 
-def _capture_screenshot():
+def _capture_screenshot(save=True):
     """用 Windows PowerShell/.NET 截全屏（无需 Pillow）；返回 data URL + 本地路径。"""
     import base64
     import subprocess
@@ -142,6 +142,12 @@ def _capture_screenshot():
         rel = str(out.relative_to(APP_DIR.parent)).replace("\\", "/")
     except Exception:
         rel = str(out)
+    if not save:
+        try:
+            out.unlink()
+        except OSError:
+            pass
+        rel = ""
     return {"ok": True, "path": rel, "filename": out.name,
             "width": w, "height": h,
             "data_url": "data:image/png;base64," + b64}
@@ -9641,7 +9647,8 @@ class Handler(BaseHTTPRequestHandler):
 
         if p == "/api/screenshot":
             try:
-                return self._json(_capture_screenshot())
+                _data = self._read_json() or {}
+                return self._json(_capture_screenshot(save=bool(_data.get("save", True))))
             except Exception as _se:  # noqa: BLE001
                 return self._json({"error": "截图失败：%s" % _se}, 500)
 

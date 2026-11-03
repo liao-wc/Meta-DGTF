@@ -3634,80 +3634,215 @@ async function loadWeb() {
   }
 }
 
-/* ── Ctrl+Alt+A 截图（服务端截当前前台窗口，保存到 outputs/screenshots）── */
+/* ── Ctrl+Alt+A 选区截图并复制到剪贴板 ───────────────────────── */
 let _shotBusy = false;
+let _shotCleanup = null;
+
+function _shotEl(tag, css, text) {
+  const el = document.createElement(tag);
+  el.style.cssText = css;
+  if (text != null) el.textContent = text;
+  return el;
+}
 
 function _shotOverlay(msg) {
-  let ov = document.getElementById('shot-overlay');
-  if (!ov) {
-    ov = document.createElement('div');
-    ov.id = 'shot-overlay';
-    ov.style.cssText = 'position:fixed;inset:0;z-index:20000;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:24px;';
-    const card = document.createElement('div');
-    card.style.cssText = 'max-width:calc(100vw - 48px);max-height:calc(100vh - 48px);background:#16171c;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 80px rgba(0,0,0,.55);';
-    const body = document.createElement('div');
-    body.className = 'shot-body';
-    body.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:12px;overflow:auto;max-height:calc(100vh - 100px);';
-    card.appendChild(body);
-    ov.appendChild(card);
-    ov.addEventListener('click', function (e) { if (e.target === ov) ov.remove(); });
-    document.body.appendChild(ov);
-  }
-  const body = ov.querySelector('.shot-body');
-  body.textContent = msg;
+  const ov = _shotEl('div',
+    'position:fixed;inset:0;z-index:20000;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:24px;');
+  ov.id = 'shot-overlay';
+  const card = _shotEl('div',
+    'max-width:calc(100vw - 48px);max-height:calc(100vh - 48px);background:#16171c;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 80px rgba(0,0,0,.55);');
+  const body = _shotEl('div',
+    'display:flex;flex-direction:column;align-items:center;gap:12px;overflow:auto;max-height:calc(100vh - 100px);',
+    msg);
+  body.className = 'shot-body';
+  card.appendChild(body);
+  ov.appendChild(card);
+  document.body.appendChild(ov);
   return ov;
 }
 
 function _shotBtn(label, onclick) {
-  const b = document.createElement('button');
+  const b = _shotEl('button',
+    'padding:7px 14px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#eee;cursor:pointer;font-size:13px;',
+    label);
   b.type = 'button';
-  b.textContent = label;
-  b.style.cssText = 'padding:7px 14px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#eee;cursor:pointer;font-size:13px;';
   b.addEventListener('click', onclick);
   return b;
+}
+
+function _shotToast(msg) {
+  const el = _shotEl('div',
+    'position:fixed;left:50%;bottom:44px;transform:translateX(-50%);z-index:21000;background:#1e2028;color:#eee;border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:10px 16px;font-size:13px;box-shadow:0 10px 40px rgba(0,0,0,.45);',
+    msg);
+  document.body.appendChild(el);
+  setTimeout(function () { try { el.remove(); } catch (_) {} }, 3200);
+}
+
+function _shotDownload(blob, name) {
+  const u = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = u;
+  a.download = name || 'screenshot.png';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function () { URL.revokeObjectURL(u); }, 3000);
+}
+
+async function _shotCopyBlob(blob) {
+  if (navigator.clipboard && window.ClipboardItem) {
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      return true;
+    } catch (_) {}
+  }
+  return false;
+}
+
+function _shotClose() {
+  if (typeof _shotCleanup === 'function') {
+    const fn = _shotCleanup;
+    _shotCleanup = null;
+    fn();
+  } else {
+    const ov = document.getElementById('shot-overlay');
+    if (ov) ov.remove();
+  }
+  _shotBusy = false;
+}
+
+function _shotSelect(ov, r) {
+  const body = ov.querySelector('.shot-body');
+  body.innerHTML = '';
+  body.style.cssText = 'position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;';
+  const img = document.createElement('img');
+  img.src = r.data_url;
+  img.alt = '截图选区';
+  img.draggable = false;
+  img.style.cssText = 'max-width:92vw;max-height:82vh;display:block;user-select:none;pointer-events:none;border-radius:6px;';
+  body.appendChild(img);
+  const tip = _shotEl('div',
+    'position:fixed;left:50%;top:22px;transform:translateX(-50%);z-index:20003;background:rgba(20,22,28,.92);color:#ddd;border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:7px 14px;font-size:13px;pointer-events:none;',
+    '拖拽选择截图区域 · Esc 取消');
+  document.body.appendChild(tip);
+  const sel = _shotEl('div',
+    'position:fixed;border:2px solid #6cf;background:rgba(80,180,255,.18);pointer-events:none;display:none;z-index:20002;');
+  document.body.appendChild(sel);
+  let sx = 0, sy = 0, dragging = false;
+  function cleanup() {
+    try { sel.remove(); } catch (_) {}
+    try { tip.remove(); } catch (_) {}
+    try { ov.remove(); } catch (_) {}
+    _shotBusy = false;
+  }
+  _shotCleanup = cleanup;
+  function onMove(e) {
+    if (!dragging) return;
+    const b = img.getBoundingClientRect();
+    const x1 = Math.max(b.left, Math.min(b.right, Math.min(sx, e.clientX)));
+    const x2 = Math.max(b.left, Math.min(b.right, Math.max(sx, e.clientX)));
+    const y1 = Math.max(b.top, Math.min(b.bottom, Math.min(sy, e.clientY)));
+    const y2 = Math.max(b.top, Math.min(b.bottom, Math.max(sy, e.clientY)));
+    sel.style.display = 'block';
+    sel.style.left = x1 + 'px';
+    sel.style.top = y1 + 'px';
+    sel.style.width = (x2 - x1) + 'px';
+    sel.style.height = (y2 - y1) + 'px';
+  }
+  async function onUp(e) {
+    if (!dragging) return;
+    dragging = false;
+    window.removeEventListener('mousemove', onMove);
+    window.removeEventListener('mouseup', onUp);
+    const b = img.getBoundingClientRect();
+    const x1 = Math.max(b.left, Math.min(b.right, Math.min(sx, e.clientX)));
+    const x2 = Math.max(b.left, Math.min(b.right, Math.max(sx, e.clientX)));
+    const y1 = Math.max(b.top, Math.min(b.bottom, Math.min(sy, e.clientY)));
+    const y2 = Math.max(b.top, Math.min(b.bottom, Math.max(sy, e.clientY)));
+    const w = x2 - x1, h = y2 - y1;
+    sel.remove();
+    if (w < 8 || h < 8) {
+      tip.textContent = '选区太小，请重新按 Ctrl+Alt+A';
+      setTimeout(function () { try { tip.remove(); } catch (_) {} }, 1200);
+      _shotCleanup = null;
+      ov.remove();
+      _shotBusy = false;
+      return;
+    }
+    const sxN = img.naturalWidth / b.width;
+    const syN = img.naturalHeight / b.height;
+    const cx = Math.max(0, Math.round((x1 - b.left) * sxN));
+    const cy = Math.max(0, Math.round((y1 - b.top) * syN));
+    const cw = Math.max(1, Math.round(w * sxN));
+    const ch = Math.max(1, Math.round(h * syN));
+    const canvas = document.createElement('canvas');
+    canvas.width = cw;
+    canvas.height = ch;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, cx, cy, cw, ch, 0, 0, cw, ch);
+    canvas.toBlob(async function (blob) {
+      if (!blob) {
+        _shotToast('截图失败：无法生成选区图片');
+        cleanup();
+        return;
+      }
+      const ok = await _shotCopyBlob(blob);
+      cleanup();
+      if (ok) {
+        _shotToast('已复制到剪贴板 · ' + cw + '×' + ch);
+      } else {
+        _shotDownload(blob, 'screenshot_' + Date.now() + '.png');
+        _shotToast('剪贴板不可用，已下载选区图片');
+      }
+    }, 'image/png');
+  }
+  function onDown(e) {
+    if (e.button !== 0) return;
+    const b = img.getBoundingClientRect();
+    if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) return;
+    e.preventDefault();
+    sx = e.clientX; sy = e.clientY; dragging = true;
+    sel.style.display = 'block';
+    sel.style.left = sx + 'px';
+    sel.style.top = sy + 'px';
+    sel.style.width = '0px';
+    sel.style.height = '0px';
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+  }
+  body.addEventListener('mousedown', onDown);
+  ov.addEventListener('click', function (e) {
+    if (e.target === ov) cleanup();
+  });
 }
 
 async function takeScreenshot() {
   if (_shotBusy) return;
   _shotBusy = true;
-  const ov = _shotOverlay('正在截图…');
+  const ov = _shotOverlay('正在截取屏幕…');
+  _shotCleanup = function () {
+    try { ov.remove(); } catch (_) {}
+    _shotBusy = false;
+  };
+  let r;
   try {
-    const r = await api('/api/screenshot', {
+    r = await api('/api/screenshot', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: '{}'
+      body: JSON.stringify({ save: false })
     });
-    const body = ov.querySelector('.shot-body');
-    body.innerHTML = '';
-    const img = document.createElement('img');
-    img.src = r.data_url;
-    img.alt = '截图';
-    img.style.cssText = 'max-width:calc(100vw - 96px);max-height:calc(100vh - 180px);border-radius:10px;display:block;box-shadow:0 12px 50px rgba(0,0,0,.5);';
-    const meta = document.createElement('div');
-    meta.style.cssText = 'font-size:12px;color:#9aa0aa;word-break:break-all;text-align:center;';
-    meta.textContent = '已保存：' + (r.path || '');
-    const row = document.createElement('div');
-    row.style.cssText = 'display:flex;gap:8px;justify-content:center;flex-wrap:wrap;';
-    const dl = document.createElement('a');
-    dl.textContent = '下载';
-    dl.href = r.data_url;
-    dl.download = r.filename || 'screenshot.png';
-    dl.style.cssText = 'padding:7px 14px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#eee;text-decoration:none;font-size:13px;';
-    row.appendChild(dl);
-    row.appendChild(_shotBtn('关闭', function () { ov.remove(); }));
-    body.appendChild(img);
-    body.appendChild(meta);
-    body.appendChild(row);
   } catch (e) {
     const body = ov.querySelector('.shot-body');
     body.textContent = '截图失败：' + (e && e.message ? e.message : String(e));
     const row = document.createElement('div');
     row.style.cssText = 'display:flex;gap:8px;justify-content:center;';
-    row.appendChild(_shotBtn('关闭', function () { ov.remove(); }));
+    row.appendChild(_shotBtn('关闭', _shotClose));
     body.appendChild(row);
-  } finally {
     _shotBusy = false;
+    return;
   }
+  _shotBusy = false;
+  _shotSelect(ov, r);
 }
 
 async function loadFacets() {
@@ -7569,7 +7704,7 @@ function init() {
     }
     if (e.key === 'Escape') {
       const _shotOv = document.getElementById('shot-overlay');
-      if (_shotOv) { _shotOv.remove(); return; }
+      if (_shotOv) { _shotClose(); return; }
       /* ★ 一次只关**最上层那一个还开着的**（按层级从上到下试），不要一口气全关。
          顺序：下拉菜单 → 详情浮层 → 搜索浮层 → 全屏面板 → 抽屉。 */
       if (document.querySelector('.dd-menu.show')) { closeDDs(); return; }
