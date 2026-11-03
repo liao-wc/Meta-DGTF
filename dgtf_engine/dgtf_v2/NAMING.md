@@ -1,6 +1,6 @@
 # Meta-DGTF-道生三阶模型 · 版本命名与迭代规范
 
-当前版本：**V2.2.126**（V2.2.14 本地档 few-shot/端点降档 + stage 登记闭环 + 本地链路提速 3.3x；默认行为不变；App 2.1.10）
+当前版本：**V2.3.0**（V2.2.14 本地档 few-shot/端点降档 + stage 登记闭环 + 本地链路提速 3.3x；默认行为不变；App 2.1.10）
 上一基线：V2.1.0（历史谱系融合）
 历史归档：V1.x（dgtf_engine/dgtf_v1/ 与 V1 历史归档）
 
@@ -14,21 +14,21 @@
 
 版本号只增不减；旧版本文件与标签保留，不覆盖历史。
 
-## 2. 当前映射（V2.2.126）
+## 2. 当前映射（V2.3.0）
 
 | 对象 | 命名 |
 |---|---|
-| 生产引擎 | dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.126.py |
+| 生产引擎 | dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.3.0.py |
 | App | 2.1.34（质量重试状态可见 + 事实题重试守卫） |
 | V2 核心 | dgtf_engine/dgtf_v2/ |
-| 融合实现 | Meta-DGTF-V2.2.126.py 内联（history + behavior；融合目标版本仍为 2.2.0 谱系） |
+| 融合实现 | Meta-DGTF-V2.3.0.py 内联（history + behavior；融合目标版本仍为 2.2.0 谱系） |
 | 历史清单 | dgtf_engine/dgtf_v2/history_manifest.json（数据） |
 | 单引擎融合判据 | dgtf_engine/dgtf_v2/tests_inline_fusion.py |
-| 主版本标签 | V2.2.126 |
+| 主版本标签 | V2.3.0 |
 | App 发布标签 | app-V2.1.34 |
-| Engine 发布标签 | engine-V2.2.126 |
-| 发布说明 | docs/releases/V2.2.126.md |
-| 收束报告 | V2.2.126-收束报告.md |
+| Engine 发布标签 | engine-V2.3.0 |
+| 发布说明 | docs/releases/V2.3.0.md |
+| 收束报告 | V2.3.0-收束报告.md |
 
 ## 3. 迭代流程
 
@@ -48,3 +48,5 @@
 4. 版本标签一旦发布不移动、不重写；内容变化用新版本。
 5. 行为融合只作用于调度/阈值，不生成或改写答案。
 6. 任何“融合”不得改变历史版本的只读归档事实。
+
+- 源码头部允许保留项目初衷/命名宪章；补丁/变更日志仍不得写入源码（fast_gate engine_header_clean 强制）。

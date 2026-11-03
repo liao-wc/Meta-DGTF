@@ -1,4 +1,10 @@
-【V2.2.126（2026-11-03，PATCH · 自反馈扩展信号）
+【V2.3.0（2026-11-03，MINOR · 项目初衷写回代码头部）
+
+【主题】开启 V2.3.0，把 DGTF 原始命名、0-1-ing 公式、可道之道与反教条说明写回生产引擎头部。
+【改动】生产引擎升级 V2.3.0；头部加入项目初衷全文；变更日志仍不写入源码。
+【行为】仅版本号与注释变化，推理行为不变。
+
+V2.2.126（2026-11-03，PATCH · 自反馈扩展信号）
 
 【主题】把质量/预算/EML效果/claim gaps/证据/上下文等既有读数接入自反馈与EML候选。
 【改动】collect_feedback 新增 quality/budget/eml/claim_gaps/evidence/context/probes/cache/goal_readings；层增加 rounds/stop/cut/goal；新增7类候选。
