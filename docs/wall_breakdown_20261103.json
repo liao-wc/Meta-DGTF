@@ -1,0 +1,1094 @@
+{
+ "generated_at": "2026-11-03 13:43:31",
+ "packs": [
+  {
+   "pack": "20261103_134214_成本字段验证22等于几.packed.json",
+   "mtime": "2026-11-03 13:42:14",
+   "question": "成本字段验证：2+2等于几？",
+   "wall_sec": null,
+   "stage_ms_sum_sec": 336.1,
+   "overhead_sec": null,
+   "llm_calls": 98,
+   "llm_tokens": 765062,
+   "stages": [
+    {
+     "stage": "ing",
+     "ms": 75612.0,
+     "sec": 75.6,
+     "calls": 9,
+     "tokens": 85531,
+     "ms_per_call": 8401.3,
+     "pct": 22.5
+    },
+    {
+     "stage": "manifest",
+     "ms": 75605.0,
+     "sec": 75.6,
+     "calls": 9,
+     "tokens": 77879,
+     "ms_per_call": 8400.6,
+     "pct": 22.5
+    },
+    {
+     "stage": "expand_pair",
+     "ms": 47399.0,
+     "sec": 47.4,
+     "calls": 18,
+     "tokens": 251896,
+     "ms_per_call": 2633.3,
+     "pct": 14.1
+    },
+    {
+     "stage": "he_amps",
+     "ms": 28496.0,
+     "sec": 28.5,
+     "calls": 9,
+     "tokens": 67514,
+     "ms_per_call": 3166.2,
+     "pct": 8.5
+    },
+    {
+     "stage": "dual_judge",
+     "ms": 21345.0,
+     "sec": 21.3,
+     "calls": 9,
+     "tokens": 82457,
+     "ms_per_call": 2371.7,
+     "pct": 6.4
+    },
+    {
+     "stage": "self_check",
+     "ms": 17872.0,
+     "sec": 17.9,
+     "calls": 9,
+     "tokens": 85933,
+     "ms_per_call": 1985.8,
+     "pct": 5.3
+    },
+    {
+     "stage": "re_evaluate_pool",
+     "ms": 12392.0,
+     "sec": 12.4,
+     "calls": 9,
+     "tokens": 7673,
+     "ms_per_call": 1376.9,
+     "pct": 3.7
+    },
+    {
+     "stage": "probe_meta",
+     "ms": 8577.0,
+     "sec": 8.6,
+     "calls": 3,
+     "tokens": 26338,
+     "ms_per_call": 2859.0,
+     "pct": 2.6
+    },
+    {
+     "stage": "adjudicate_sub_tristate_multi",
+     "ms": 7599.0,
+     "sec": 7.6,
+     "calls": 3,
+     "tokens": 3273,
+     "ms_per_call": 2533.0,
+     "pct": 2.3
+    },
+    {
+     "stage": "probe_research",
+     "ms": 7211.0,
+     "sec": 7.2,
+     "calls": 2,
+     "tokens": 16418,
+     "ms_per_call": 3605.5,
+     "pct": 2.1
+    },
+    {
+     "stage": "probe_duel",
+     "ms": 7118.0,
+     "sec": 7.1,
+     "calls": 2,
+     "tokens": 14751,
+     "ms_per_call": 3559.0,
+     "pct": 2.1
+    },
+    {
+     "stage": "phase_probe",
+     "ms": 6329.0,
+     "sec": 6.3,
+     "calls": 2,
+     "tokens": 12692,
+     "ms_per_call": 3164.5,
+     "pct": 1.9
+    },
+    {
+     "stage": "re_anchor",
+     "ms": 5375.0,
+     "sec": 5.4,
+     "calls": 4,
+     "tokens": 21075,
+     "ms_per_call": 1343.8,
+     "pct": 1.6
+    },
+    {
+     "stage": "check_structure_saturation",
+     "ms": 4330.0,
+     "sec": 4.3,
+     "calls": 4,
+     "tokens": 2507,
+     "ms_per_call": 1082.5,
+     "pct": 1.3
+    },
+    {
+     "stage": "decompose_from_pool",
+     "ms": 2820.0,
+     "sec": 2.8,
+     "calls": 1,
+     "tokens": 3533,
+     "ms_per_call": 2820.0,
+     "pct": 0.8
+    },
+    {
+     "stage": "tool_preflight",
+     "ms": 2568.0,
+     "sec": 2.6,
+     "calls": 1,
+     "tokens": 528,
+     "ms_per_call": 2568.0,
+     "pct": 0.8
+    },
+    {
+     "stage": "assess_decidability_from_pool_view",
+     "ms": 2301.0,
+     "sec": 2.3,
+     "calls": 1,
+     "tokens": 3249,
+     "ms_per_call": 2301.0,
+     "pct": 0.7
+    },
+    {
+     "stage": "settle_research",
+     "ms": 1342.0,
+     "sec": 1.3,
+     "calls": 1,
+     "tokens": 640,
+     "ms_per_call": 1342.0,
+     "pct": 0.4
+    },
+    {
+     "stage": "assess_decidability",
+     "ms": 972.0,
+     "sec": 1.0,
+     "calls": 1,
+     "tokens": 610,
+     "ms_per_call": 972.0,
+     "pct": 0.3
+    },
+    {
+     "stage": "check_input_sanity",
+     "ms": 850.0,
+     "sec": 0.8,
+     "calls": 1,
+     "tokens": 565,
+     "ms_per_call": 850.0,
+     "pct": 0.3
+    }
+   ]
+  },
+  {
+   "pack": "20261103_132333_多部门研判11月自然灾害风险重点要防范.packed.json",
+   "mtime": "2026-11-03 13:23:33",
+   "question": "多部门研判11月自然灾害风险，重点要防范什么？",
+   "wall_sec": null,
+   "stage_ms_sum_sec": 1100.5,
+   "overhead_sec": null,
+   "llm_calls": 114,
+   "llm_tokens": 803552,
+   "stages": [
+    {
+     "stage": "ing",
+     "ms": 340763.0,
+     "sec": 340.8,
+     "calls": 10,
+     "tokens": 108910,
+     "ms_per_call": 34076.3,
+     "pct": 31.0
+    },
+    {
+     "stage": "manifest",
+     "ms": 266840.0,
+     "sec": 266.8,
+     "calls": 11,
+     "tokens": 98077,
+     "ms_per_call": 24258.2,
+     "pct": 24.2
+    },
+    {
+     "stage": "dual_judge",
+     "ms": 197882.0,
+     "sec": 197.9,
+     "calls": 11,
+     "tokens": 107212,
+     "ms_per_call": 17989.3,
+     "pct": 18.0
+    },
+    {
+     "stage": "re_evaluate_pool",
+     "ms": 89158.0,
+     "sec": 89.2,
+     "calls": 11,
+     "tokens": 24090,
+     "ms_per_call": 8105.3,
+     "pct": 8.1
+    },
+    {
+     "stage": "expand_pair",
+     "ms": 66001.0,
+     "sec": 66.0,
+     "calls": 22,
+     "tokens": 232330,
+     "ms_per_call": 3000.0,
+     "pct": 6.0
+    },
+    {
+     "stage": "he_amps",
+     "ms": 44729.0,
+     "sec": 44.7,
+     "calls": 10,
+     "tokens": 59204,
+     "ms_per_call": 4472.9,
+     "pct": 4.1
+    },
+    {
+     "stage": "self_check",
+     "ms": 19951.0,
+     "sec": 20.0,
+     "calls": 10,
+     "tokens": 78623,
+     "ms_per_call": 1995.1,
+     "pct": 1.8
+    },
+    {
+     "stage": "probe_research",
+     "ms": 10232.0,
+     "sec": 10.2,
+     "calls": 3,
+     "tokens": 19665,
+     "ms_per_call": 3410.7,
+     "pct": 0.9
+    },
+    {
+     "stage": "phase_probe",
+     "ms": 9134.0,
+     "sec": 9.1,
+     "calls": 3,
+     "tokens": 12316,
+     "ms_per_call": 3044.7,
+     "pct": 0.8
+    },
+    {
+     "stage": "re_anchor",
+     "ms": 8882.0,
+     "sec": 8.9,
+     "calls": 6,
+     "tokens": 19722,
+     "ms_per_call": 1480.3,
+     "pct": 0.8
+    },
+    {
+     "stage": "probe_duel",
+     "ms": 8534.0,
+     "sec": 8.5,
+     "calls": 3,
+     "tokens": 15581,
+     "ms_per_call": 2844.7,
+     "pct": 0.8
+    },
+    {
+     "stage": "adjudicate_sub_tristate_multi",
+     "ms": 7931.0,
+     "sec": 7.9,
+     "calls": 3,
+     "tokens": 3243,
+     "ms_per_call": 2643.7,
+     "pct": 0.7
+    },
+    {
+     "stage": "assess_decidability_from_pool_view",
+     "ms": 7056.0,
+     "sec": 7.1,
+     "calls": 1,
+     "tokens": 3323,
+     "ms_per_call": 7056.0,
+     "pct": 0.6
+    },
+    {
+     "stage": "probe_meta",
+     "ms": 6055.0,
+     "sec": 6.1,
+     "calls": 2,
+     "tokens": 13463,
+     "ms_per_call": 3027.5,
+     "pct": 0.6
+    },
+    {
+     "stage": "assess_decidability",
+     "ms": 5348.0,
+     "sec": 5.3,
+     "calls": 1,
+     "tokens": 1265,
+     "ms_per_call": 5348.0,
+     "pct": 0.5
+    },
+    {
+     "stage": "check_structure_saturation",
+     "ms": 4130.0,
+     "sec": 4.1,
+     "calls": 4,
+     "tokens": 2532,
+     "ms_per_call": 1032.5,
+     "pct": 0.4
+    },
+    {
+     "stage": "check_input_sanity",
+     "ms": 3934.0,
+     "sec": 3.9,
+     "calls": 1,
+     "tokens": 570,
+     "ms_per_call": 3934.0,
+     "pct": 0.4
+    },
+    {
+     "stage": "decompose_from_pool",
+     "ms": 2875.0,
+     "sec": 2.9,
+     "calls": 1,
+     "tokens": 2972,
+     "ms_per_call": 2875.0,
+     "pct": 0.3
+    },
+    {
+     "stage": "settle_research",
+     "ms": 1073.0,
+     "sec": 1.1,
+     "calls": 1,
+     "tokens": 454,
+     "ms_per_call": 1073.0,
+     "pct": 0.1
+    }
+   ]
+  },
+  {
+   "pack": "20261103_131905_为什么城市热岛效应在夜间比白天更明显.packed.json",
+   "mtime": "2026-11-03 13:19:05",
+   "question": "为什么城市热岛效应在夜间比白天更明显？",
+   "wall_sec": null,
+   "stage_ms_sum_sec": 201.3,
+   "overhead_sec": null,
+   "llm_calls": 56,
+   "llm_tokens": 80283,
+   "stages": [
+    {
+     "stage": "manifest",
+     "ms": 51711.0,
+     "sec": 51.7,
+     "calls": 8,
+     "tokens": 13696,
+     "ms_per_call": 6463.9,
+     "pct": 25.7
+    },
+    {
+     "stage": "ing",
+     "ms": 51531.0,
+     "sec": 51.5,
+     "calls": 8,
+     "tokens": 15249,
+     "ms_per_call": 6441.4,
+     "pct": 25.6
+    },
+    {
+     "stage": "he_amps",
+     "ms": 17534.0,
+     "sec": 17.5,
+     "calls": 4,
+     "tokens": 7284,
+     "ms_per_call": 4383.5,
+     "pct": 8.7
+    },
+    {
+     "stage": "dual_judge",
+     "ms": 15702.0,
+     "sec": 15.7,
+     "calls": 4,
+     "tokens": 5678,
+     "ms_per_call": 3925.5,
+     "pct": 7.8
+    },
+    {
+     "stage": "expand_pair_merged_fixup",
+     "ms": 12476.0,
+     "sec": 12.5,
+     "calls": 3,
+     "tokens": 5444,
+     "ms_per_call": 4158.7,
+     "pct": 6.2
+    },
+    {
+     "stage": "adjudicate_sub_tristate_multi",
+     "ms": 11443.0,
+     "sec": 11.4,
+     "calls": 3,
+     "tokens": 1715,
+     "ms_per_call": 3814.3,
+     "pct": 5.7
+    },
+    {
+     "stage": "phase_probe",
+     "ms": 8662.0,
+     "sec": 8.7,
+     "calls": 2,
+     "tokens": 3940,
+     "ms_per_call": 4331.0,
+     "pct": 4.3
+    },
+    {
+     "stage": "self_check",
+     "ms": 5933.0,
+     "sec": 5.9,
+     "calls": 4,
+     "tokens": 5263,
+     "ms_per_call": 1483.2,
+     "pct": 2.9
+    },
+    {
+     "stage": "expand_pair_merged",
+     "ms": 5003.0,
+     "sec": 5.0,
+     "calls": 4,
+     "tokens": 7061,
+     "ms_per_call": 1250.8,
+     "pct": 2.5
+    },
+    {
+     "stage": "re_anchor",
+     "ms": 4468.0,
+     "sec": 4.5,
+     "calls": 4,
+     "tokens": 4655,
+     "ms_per_call": 1117.0,
+     "pct": 2.2
+    },
+    {
+     "stage": "assess_decidability_from_pool_view",
+     "ms": 3455.0,
+     "sec": 3.5,
+     "calls": 1,
+     "tokens": 1702,
+     "ms_per_call": 3455.0,
+     "pct": 1.7
+    },
+    {
+     "stage": "assess_decidability",
+     "ms": 3124.0,
+     "sec": 3.1,
+     "calls": 1,
+     "tokens": 653,
+     "ms_per_call": 3124.0,
+     "pct": 1.6
+    },
+    {
+     "stage": "decompose_from_pool",
+     "ms": 2998.0,
+     "sec": 3.0,
+     "calls": 1,
+     "tokens": 1323,
+     "ms_per_call": 2998.0,
+     "pct": 1.5
+    },
+    {
+     "stage": "check_input_sanity",
+     "ms": 2646.0,
+     "sec": 2.6,
+     "calls": 1,
+     "tokens": 667,
+     "ms_per_call": 2646.0,
+     "pct": 1.3
+    },
+    {
+     "stage": "probe_research",
+     "ms": 2380.0,
+     "sec": 2.4,
+     "calls": 2,
+     "tokens": 4101,
+     "ms_per_call": 1190.0,
+     "pct": 1.2
+    },
+    {
+     "stage": "re_evaluate_pool",
+     "ms": 2230.0,
+     "sec": 2.2,
+     "calls": 2,
+     "tokens": 821,
+     "ms_per_call": 1115.0,
+     "pct": 1.1
+    },
+    {
+     "stage": "json_repair",
+     "ms": 0.0,
+     "sec": 0.0,
+     "calls": 4,
+     "tokens": 1031,
+     "ms_per_call": 0.0,
+     "pct": 0.0
+    }
+   ]
+  },
+  {
+   "pack": "20261103_130938_最具有价值的AI应用场景有哪些.packed.json",
+   "mtime": "2026-11-03 13:09:38",
+   "question": "最具有价值的AI应用场景有哪些",
+   "wall_sec": null,
+   "stage_ms_sum_sec": 361.4,
+   "overhead_sec": null,
+   "llm_calls": 97,
+   "llm_tokens": 629865,
+   "stages": [
+    {
+     "stage": "ing",
+     "ms": 80734.0,
+     "sec": 80.7,
+     "calls": 9,
+     "tokens": 70065,
+     "ms_per_call": 8970.4,
+     "pct": 22.3
+    },
+    {
+     "stage": "manifest",
+     "ms": 79466.0,
+     "sec": 79.5,
+     "calls": 9,
+     "tokens": 61647,
+     "ms_per_call": 8829.6,
+     "pct": 22.0
+    },
+    {
+     "stage": "expand_pair",
+     "ms": 56156.0,
+     "sec": 56.2,
+     "calls": 18,
+     "tokens": 214892,
+     "ms_per_call": 3119.8,
+     "pct": 15.5
+    },
+    {
+     "stage": "he_amps",
+     "ms": 36391.0,
+     "sec": 36.4,
+     "calls": 9,
+     "tokens": 52645,
+     "ms_per_call": 4043.4,
+     "pct": 10.1
+    },
+    {
+     "stage": "dual_judge",
+     "ms": 19696.0,
+     "sec": 19.7,
+     "calls": 10,
+     "tokens": 75714,
+     "ms_per_call": 1969.6,
+     "pct": 5.4
+    },
+    {
+     "stage": "self_check",
+     "ms": 18723.0,
+     "sec": 18.7,
+     "calls": 9,
+     "tokens": 69908,
+     "ms_per_call": 2080.3,
+     "pct": 5.2
+    },
+    {
+     "stage": "re_evaluate_pool",
+     "ms": 14300.0,
+     "sec": 14.3,
+     "calls": 9,
+     "tokens": 7749,
+     "ms_per_call": 1588.9,
+     "pct": 4.0
+    },
+    {
+     "stage": "probe_meta",
+     "ms": 8882.0,
+     "sec": 8.9,
+     "calls": 3,
+     "tokens": 19440,
+     "ms_per_call": 2960.7,
+     "pct": 2.5
+    },
+    {
+     "stage": "adjudicate_sub_tristate_multi",
+     "ms": 8103.0,
+     "sec": 8.1,
+     "calls": 3,
+     "tokens": 3032,
+     "ms_per_call": 2701.0,
+     "pct": 2.2
+    },
+    {
+     "stage": "probe_duel",
+     "ms": 6766.0,
+     "sec": 6.8,
+     "calls": 2,
+     "tokens": 10561,
+     "ms_per_call": 3383.0,
+     "pct": 1.9
+    },
+    {
+     "stage": "probe_research",
+     "ms": 6482.0,
+     "sec": 6.5,
+     "calls": 2,
+     "tokens": 11817,
+     "ms_per_call": 3241.0,
+     "pct": 1.8
+    },
+    {
+     "stage": "phase_probe",
+     "ms": 5979.0,
+     "sec": 6.0,
+     "calls": 2,
+     "tokens": 9022,
+     "ms_per_call": 2989.5,
+     "pct": 1.7
+    },
+    {
+     "stage": "re_anchor",
+     "ms": 5845.0,
+     "sec": 5.8,
+     "calls": 4,
+     "tokens": 12466,
+     "ms_per_call": 1461.2,
+     "pct": 1.6
+    },
+    {
+     "stage": "check_structure_saturation",
+     "ms": 4339.0,
+     "sec": 4.3,
+     "calls": 4,
+     "tokens": 2431,
+     "ms_per_call": 1084.8,
+     "pct": 1.2
+    },
+    {
+     "stage": "assess_decidability_from_pool_view",
+     "ms": 3320.0,
+     "sec": 3.3,
+     "calls": 1,
+     "tokens": 3711,
+     "ms_per_call": 3320.0,
+     "pct": 0.9
+    },
+    {
+     "stage": "decompose_from_pool",
+     "ms": 2701.0,
+     "sec": 2.7,
+     "calls": 1,
+     "tokens": 3507,
+     "ms_per_call": 2701.0,
+     "pct": 0.7
+    },
+    {
+     "stage": "check_input_sanity",
+     "ms": 1985.0,
+     "sec": 2.0,
+     "calls": 1,
+     "tokens": 565,
+     "ms_per_call": 1985.0,
+     "pct": 0.5
+    },
+    {
+     "stage": "assess_decidability",
+     "ms": 1555.0,
+     "sec": 1.6,
+     "calls": 1,
+     "tokens": 693,
+     "ms_per_call": 1555.0,
+     "pct": 0.4
+    }
+   ]
+  },
+  {
+   "pack": "20261103_103959_成年人正常心率是多少次每分钟.packed.json",
+   "mtime": "2026-11-03 10:39:59",
+   "question": "成年人正常心率是多少次每分钟？",
+   "wall_sec": null,
+   "stage_ms_sum_sec": 207.8,
+   "overhead_sec": null,
+   "llm_calls": 58,
+   "llm_tokens": 436097,
+   "stages": [
+    {
+     "stage": "ing",
+     "ms": 42279.0,
+     "sec": 42.3,
+     "calls": 5,
+     "tokens": 51921,
+     "ms_per_call": 8455.8,
+     "pct": 20.3
+    },
+    {
+     "stage": "manifest",
+     "ms": 38067.0,
+     "sec": 38.1,
+     "calls": 5,
+     "tokens": 46762,
+     "ms_per_call": 7613.4,
+     "pct": 18.3
+    },
+    {
+     "stage": "expand_pair",
+     "ms": 35914.0,
+     "sec": 35.9,
+     "calls": 10,
+     "tokens": 128805,
+     "ms_per_call": 3591.4,
+     "pct": 17.3
+    },
+    {
+     "stage": "he_amps",
+     "ms": 19574.0,
+     "sec": 19.6,
+     "calls": 5,
+     "tokens": 39952,
+     "ms_per_call": 3914.8,
+     "pct": 9.4
+    },
+    {
+     "stage": "dual_judge",
+     "ms": 14084.0,
+     "sec": 14.1,
+     "calls": 5,
+     "tokens": 48058,
+     "ms_per_call": 2816.8,
+     "pct": 6.8
+    },
+    {
+     "stage": "self_check",
+     "ms": 11290.0,
+     "sec": 11.3,
+     "calls": 5,
+     "tokens": 48916,
+     "ms_per_call": 2258.0,
+     "pct": 5.4
+    },
+    {
+     "stage": "re_evaluate_pool",
+     "ms": 7470.0,
+     "sec": 7.5,
+     "calls": 5,
+     "tokens": 3938,
+     "ms_per_call": 1494.0,
+     "pct": 3.6
+    },
+    {
+     "stage": "adjudicate_sub_tristate_multi",
+     "ms": 7156.0,
+     "sec": 7.2,
+     "calls": 3,
+     "tokens": 3165,
+     "ms_per_call": 2385.3,
+     "pct": 3.4
+    },
+    {
+     "stage": "probe_meta",
+     "ms": 6019.0,
+     "sec": 6.0,
+     "calls": 2,
+     "tokens": 18413,
+     "ms_per_call": 3009.5,
+     "pct": 2.9
+    },
+    {
+     "stage": "probe_research",
+     "ms": 3840.0,
+     "sec": 3.8,
+     "calls": 1,
+     "tokens": 8235,
+     "ms_per_call": 3840.0,
+     "pct": 1.8
+    },
+    {
+     "stage": "re_anchor",
+     "ms": 3164.0,
+     "sec": 3.2,
+     "calls": 2,
+     "tokens": 11664,
+     "ms_per_call": 1582.0,
+     "pct": 1.5
+    },
+    {
+     "stage": "decompose_from_pool",
+     "ms": 3102.0,
+     "sec": 3.1,
+     "calls": 1,
+     "tokens": 3371,
+     "ms_per_call": 3102.0,
+     "pct": 1.5
+    },
+    {
+     "stage": "tool_preflight",
+     "ms": 3071.0,
+     "sec": 3.1,
+     "calls": 2,
+     "tokens": 2162,
+     "ms_per_call": 1535.5,
+     "pct": 1.5
+    },
+    {
+     "stage": "probe_duel",
+     "ms": 3040.0,
+     "sec": 3.0,
+     "calls": 1,
+     "tokens": 7578,
+     "ms_per_call": 3040.0,
+     "pct": 1.5
+    },
+    {
+     "stage": "phase_probe",
+     "ms": 2969.0,
+     "sec": 3.0,
+     "calls": 1,
+     "tokens": 7877,
+     "ms_per_call": 2969.0,
+     "pct": 1.4
+    },
+    {
+     "stage": "assess_decidability_from_pool_view",
+     "ms": 2413.0,
+     "sec": 2.4,
+     "calls": 1,
+     "tokens": 3019,
+     "ms_per_call": 2413.0,
+     "pct": 1.2
+    },
+    {
+     "stage": "check_structure_saturation",
+     "ms": 1302.0,
+     "sec": 1.3,
+     "calls": 1,
+     "tokens": 617,
+     "ms_per_call": 1302.0,
+     "pct": 0.6
+    },
+    {
+     "stage": "assess_decidability",
+     "ms": 1246.0,
+     "sec": 1.2,
+     "calls": 1,
+     "tokens": 612,
+     "ms_per_call": 1246.0,
+     "pct": 0.6
+    },
+    {
+     "stage": "settle_research",
+     "ms": 896.0,
+     "sec": 0.9,
+     "calls": 1,
+     "tokens": 469,
+     "ms_per_call": 896.0,
+     "pct": 0.4
+    },
+    {
+     "stage": "check_input_sanity",
+     "ms": 895.0,
+     "sec": 0.9,
+     "calls": 1,
+     "tokens": 563,
+     "ms_per_call": 895.0,
+     "pct": 0.4
+    }
+   ]
+  },
+  {
+   "pack": "20261103_102540_央行开展证券基金保险公司互换便利操作.packed.json",
+   "mtime": "2026-11-03 10:25:40",
+   "question": "央行开展证券、基金、保险公司互换便利操作意味着什么？",
+   "wall_sec": null,
+   "stage_ms_sum_sec": 1265.0,
+   "overhead_sec": null,
+   "llm_calls": 116,
+   "llm_tokens": 913605,
+   "stages": [
+    {
+     "stage": "ing",
+     "ms": 373457.0,
+     "sec": 373.5,
+     "calls": 10,
+     "tokens": 120071,
+     "ms_per_call": 37345.7,
+     "pct": 29.5
+    },
+    {
+     "stage": "manifest",
+     "ms": 281466.0,
+     "sec": 281.5,
+     "calls": 10,
+     "tokens": 96798,
+     "ms_per_call": 28146.6,
+     "pct": 22.2
+    },
+    {
+     "stage": "dual_judge",
+     "ms": 254937.0,
+     "sec": 254.9,
+     "calls": 19,
+     "tokens": 183792,
+     "ms_per_call": 13417.7,
+     "pct": 20.2
+    },
+    {
+     "stage": "re_evaluate_pool",
+     "ms": 127115.0,
+     "sec": 127.1,
+     "calls": 10,
+     "tokens": 30026,
+     "ms_per_call": 12711.5,
+     "pct": 10.0
+    },
+    {
+     "stage": "expand_pair",
+     "ms": 66835.0,
+     "sec": 66.8,
+     "calls": 20,
+     "tokens": 248875,
+     "ms_per_call": 3341.8,
+     "pct": 5.3
+    },
+    {
+     "stage": "he_amps",
+     "ms": 45689.0,
+     "sec": 45.7,
+     "calls": 10,
+     "tokens": 58353,
+     "ms_per_call": 4568.9,
+     "pct": 3.6
+    },
+    {
+     "stage": "assess_decidability_from_pool_view",
+     "ms": 26312.0,
+     "sec": 26.3,
+     "calls": 1,
+     "tokens": 7389,
+     "ms_per_call": 26312.0,
+     "pct": 2.1
+    },
+    {
+     "stage": "self_check",
+     "ms": 20560.0,
+     "sec": 20.6,
+     "calls": 10,
+     "tokens": 77194,
+     "ms_per_call": 2056.0,
+     "pct": 1.6
+    },
+    {
+     "stage": "probe_research",
+     "ms": 11720.0,
+     "sec": 11.7,
+     "calls": 3,
+     "tokens": 20608,
+     "ms_per_call": 3906.7,
+     "pct": 0.9
+    },
+    {
+     "stage": "probe_meta",
+     "ms": 8611.0,
+     "sec": 8.6,
+     "calls": 3,
+     "tokens": 21654,
+     "ms_per_call": 2870.3,
+     "pct": 0.7
+    },
+    {
+     "stage": "re_anchor",
+     "ms": 8093.0,
+     "sec": 8.1,
+     "calls": 5,
+     "tokens": 16220,
+     "ms_per_call": 1618.6,
+     "pct": 0.6
+    },
+    {
+     "stage": "adjudicate_sub_tristate_multi",
+     "ms": 7739.0,
+     "sec": 7.7,
+     "calls": 3,
+     "tokens": 3152,
+     "ms_per_call": 2579.7,
+     "pct": 0.6
+    },
+    {
+     "stage": "probe_duel",
+     "ms": 7707.0,
+     "sec": 7.7,
+     "calls": 2,
+     "tokens": 11995,
+     "ms_per_call": 3853.5,
+     "pct": 0.6
+    },
+    {
+     "stage": "check_input_sanity",
+     "ms": 6434.0,
+     "sec": 6.4,
+     "calls": 1,
+     "tokens": 574,
+     "ms_per_call": 6434.0,
+     "pct": 0.5
+    },
+    {
+     "stage": "phase_probe",
+     "ms": 5837.0,
+     "sec": 5.8,
+     "calls": 2,
+     "tokens": 9067,
+     "ms_per_call": 2918.5,
+     "pct": 0.5
+    },
+    {
+     "stage": "check_structure_saturation",
+     "ms": 4446.0,
+     "sec": 4.4,
+     "calls": 4,
+     "tokens": 2604,
+     "ms_per_call": 1111.5,
+     "pct": 0.4
+    },
+    {
+     "stage": "assess_decidability",
+     "ms": 4242.0,
+     "sec": 4.2,
+     "calls": 1,
+     "tokens": 1064,
+     "ms_per_call": 4242.0,
+     "pct": 0.3
+    },
+    {
+     "stage": "decompose_from_pool",
+     "ms": 2958.0,
+     "sec": 3.0,
+     "calls": 1,
+     "tokens": 3717,
+     "ms_per_call": 2958.0,
+     "pct": 0.2
+    },
+    {
+     "stage": "settle_research",
+     "ms": 892.0,
+     "sec": 0.9,
+     "calls": 1,
+     "tokens": 452,
+     "ms_per_call": 892.0,
+     "pct": 0.1
+    }
+   ]
+  }
+ ]
+}
