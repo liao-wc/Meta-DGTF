@@ -52,18 +52,29 @@ def main(argv=None) -> int:
     total = 0
     search = 0
     fetch = 0
+    fetch_fails = 0
     if a.packed:
         d = json.loads(Path(a.packed).read_text(encoding="utf-8", errors="replace"))
         total = int(d.get("llm_tokens") or 0)
         au = d.get("api_usage") or {}
         search = int(au.get("search_calls") or 0)
         fetch = int(au.get("fetch_calls") or 0)
+        fetch_fails = int(au.get("fetch_fails") or 0)
+        # V2.2.125+ 已记录官方分项；旧 packed 只有总量。
+        if a.cache_hit is None and au.get("prompt_cache_hit_tokens") is not None:
+            a.cache_hit = int(au.get("prompt_cache_hit_tokens") or 0)
+        if a.cache_miss is None and au.get("prompt_cache_miss_tokens") is not None:
+            a.cache_miss = int(au.get("prompt_cache_miss_tokens") or 0)
+        if a.output_tokens is None and au.get("completion_tokens") is not None:
+            a.output_tokens = int(au.get("completion_tokens") or 0)
     if a.search_calls is not None:
         search = a.search_calls
     if a.fetch_calls is not None:
         fetch = a.fetch_calls
-    search_cost = search / 1000.0 * 5.0
-    fetch_cost = fetch / 1000.0 * 5.0
+    search_success = max(0, search)
+    fetch_success = max(0, fetch - fetch_fails)
+    search_cost = search_success / 1000.0 * 5.0
+    fetch_cost = fetch_success / 1000.0 * 5.0
     split = (a.cache_hit is not None or a.cache_miss is not None
              or a.output_tokens is not None)
     if split:
@@ -82,7 +93,9 @@ def main(argv=None) -> int:
             "tokens": {"cache_hit": hit, "cache_miss": miss, "output": out,
                        "total": total},
             "token_cost_cny": round(token_cost, 4),
-            "search_calls": search, "fetch_calls": fetch,
+            "search_calls": search, "search_success": search_success,
+            "fetch_calls": fetch, "fetch_fails": fetch_fails,
+            "fetch_success": fetch_success,
             "search_cost_cny": round(search_cost, 4),
             "fetch_cost_cny": round(fetch_cost, 4),
             "total_cost_cny": round(token_cost + search_cost + fetch_cost, 4),
@@ -96,7 +109,9 @@ def main(argv=None) -> int:
             "exact": False, "peak": peak, "at": at.isoformat(),
             "tokens_total": total,
             "token_cost_range_cny": [round(lo, 4), round(hi, 4)],
-            "search_calls": search, "fetch_calls": fetch,
+            "search_calls": search, "search_success": search_success,
+            "fetch_calls": fetch, "fetch_fails": fetch_fails,
+            "fetch_success": fetch_success,
             "search_cost_cny": round(search_cost, 4),
             "fetch_cost_cny": round(fetch_cost, 4),
             "total_cost_range_cny": [round(lo + search_cost + fetch_cost, 4),
