@@ -105,7 +105,8 @@ async function api(path, opts) {
   // DSH 整段会话读取可能较慢，给 90s；Abort 时换成可读提示，避免暴露
   // 浏览器原始 "signal is aborted without reason"。
   const _slowRead = /\/api\/dsh\/current\/(events|messages)/.test(path);
-  const _timeoutMs = _slowRead ? 90000 : 30000;
+  const _libraryRead = /\/api\/(library\/web|outputs)(\?|$)/.test(path);
+  const _timeoutMs = _slowRead ? 90000 : (_libraryRead ? 60000 : 30000);
   const _ctrl = new AbortController();
   const _timer = setTimeout(function () { _ctrl.abort(); }, _timeoutMs);
   if (!opts.signal) opts = Object.assign({}, opts, { signal: _ctrl.signal });
@@ -115,7 +116,7 @@ async function api(path, opts) {
       r = await fetch(path, opts);
     } catch (e) {
       if (e && (e.name === 'AbortError' || /aborted/i.test(String(e.message || '')))) {
-        throw new Error('读取超时（DSH 会话较大或后端忙），正在自动重试…');
+        throw new Error('读取超时（本地库较大或后端忙），请点刷新重试');
       }
       throw e;
     }
@@ -4398,6 +4399,10 @@ function openSheet(key) {
   syncAdvBar(key);
   /* ★ R44：切到「读数台」立刻拉一次（不用等下一个 5s 周期） */
   if (key === 'dash-stats') loadDash();
+  /* 大库按需加载：避免首屏同时拉产物/资料/联网三个大响应导致超时。 */
+  if (key === 'view-lib') loadLib();
+  if (key === 'view-local') loadLocal();
+  if (key === 'view-web') loadWeb();
   /* Agent 面板：每次切进来都拉一次最新任务/结果/知识（只读接口，失败不阻断） */
   if (key === 'view-agent') { loadAgent(); loadGitStatus(); }
   // 高级参数默认展开 —— 不然点进来只看到一行标题
@@ -6728,7 +6733,6 @@ function init() {
   setInterval(() => { if (document.visibilityState !== 'hidden') loadConfig(); }, 30000);
   loadFacets();
   loadExistingTasks();
-  loadLib();
   loadDash();
   /* ★ R44：读数台**实时更新** —— 5 秒一轮，且只在「读数台」这一页可见、页面不在后台时拉。
      接口侧不用怕：`dashboard.scan()` 有**目录签名缓存**，余额自带 **15s 缓存** ⇒ 不会打爆。 */
@@ -6737,8 +6741,6 @@ function init() {
     if (p && p.classList.contains('active') && document.visibilityState !== 'hidden') loadDash();
   }, 5000);
   loadChats();
-  loadLocal();
-  loadWeb();
 
   paintWelcome();                    // ★ R40：首屏欢迎语按时段写一次
   refreshHotTopics();                // ★ DSH Agent 追踪分析热门领域
