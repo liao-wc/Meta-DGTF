@@ -171,7 +171,16 @@ App 2.1.25（2026-11-03，PATCH · quality 档默认 self_check=llm）】
 - quality self_check llm：cap .9060/ready=true/650s；auto 近期 .3894/.3607/.3897/ready=false。
 - quality 档强制 self_check_mode=llm；fast/低预算档保持 auto；只在 plan 内覆盖留痕。
 - App selftest 477/0。
-【App 2.1.27（2026-11-03，PATCH · quality 档默认 self_check=llm）】
+【App 2.1.28
+
+【主题】DSH 守卫 pending 提案逐条自审/复评/风险分级/落地判断。
+
+【改动】
+- 新增 review_pending_proposals.py：逐条 self_review、风险分级、自动修复候选判断。
+- 高风险/需人工项重开 pending；低风险观察项保留 closed 记录。
+- 输出 JSON + Markdown 详细报告；守卫 prompt 每轮调用。
+
+App 2.1.27（2026-11-03，PATCH · quality 档默认 self_check=llm）】
 - quality self_check llm：cap .9060/ready=true/650s；auto 近期 .3894/.3607/.3897/ready=false。
 - quality 档强制 self_check_mode=llm；fast/低预算档保持 auto；只在 plan 内覆盖留痕。
 - App selftest 477/0。
