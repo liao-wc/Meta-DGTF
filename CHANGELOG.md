@@ -132,7 +132,19 @@ App 2.1.08（2026-11-02，PATCH · 预算估算按任务形态分档）】
 【App 2.1.21（2026-11-03，PATCH · backend_route 审计回显实际机制）】
 - 修复 fail-open 时 backend_route 固定 llm/llm 与实际 auto/serial 不一致；改为回显实际生效 scm/djm/parallel。
 - 实测 deep：cloud/auto/auto/serial；App selftest 477/0。
-【App 2.1.22（2026-11-03，PATCH · 撤销 dual_judge=auto 默认）】
+【App 2.1.23
+
+【主题】DSH 守护与 Autopilot 联动。
+
+【改动】
+- 守卫巡检派发前自动修复安全提案；高风险仍保留人工。
+- 复用 _autofix_workflow 的安全分类、fast_gate、针对性验收。
+- /api/dsh/guard 增加 autofix 状态字段。
+- Agent 面板守护提示同步。
+
+【验证】无提案跳过；模拟安全提案调用成功；App 检查/ selftest / fast_gate。
+
+App 2.1.22（2026-11-03，PATCH · 撤销 dual_judge=auto 默认）】
 - dual auto 5 样本中位 .389/ready 2/5；llm/llm 5 样本中位 .8975/ready 4/5；同期 .3607/.3897 vs .8779。
 - 撤销 App 2.1.19 默认 auto，恢复 dual_judge=llm；self_check/深链路 serial 不变。
 - App selftest 477/0。

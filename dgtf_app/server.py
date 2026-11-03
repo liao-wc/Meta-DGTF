@@ -30,7 +30,7 @@
 
 from __future__ import annotations
 
-APP_VERSION = "2.1.22"
+APP_VERSION = "2.1.23"
 
 # ── [v1.23.64] 终端编码兜底：Windows 管道下默认 cp936，打印非 ASCII 会崩 ──
 import sys as _sys_utf8
@@ -3184,6 +3184,78 @@ def _dsh_guard_save(rec):
         pass
 
 
+_GUARD_AUTOFIX_LOCK = None
+_GUARD_AUTOFIX_STATE = {"running": False, "last_at": 0.0, "status": "", "result": "", "fixed": 0, "pending": 0, "manual": 0}
+
+
+def _guard_autofix_lock():
+    global _GUARD_AUTOFIX_LOCK
+    if _GUARD_AUTOFIX_LOCK is None:
+        import threading as _th
+        _GUARD_AUTOFIX_LOCK = _th.Lock()
+    return _GUARD_AUTOFIX_LOCK
+
+
+def _guard_autofix_scan():
+    """守卫联动：只统计 pending/confirmed 中 Autopilot 判为安全的提案。"""
+    props = [p for p in _list_proposals(300)
+             if str(p.get("status")) in ("pending", "confirmed")]
+    safe = []
+    manual = 0
+    for p in props:
+        auto, reason = _autopilot_decision(p)
+        if auto:
+            safe.append({"id": p.get("id"), "reason": reason,
+                         "status": p.get("status")})
+        else:
+            manual += 1
+    return {"pending": len(props), "safe": safe, "manual": manual}
+
+
+def _guard_autofix_run():
+    """DSH 守护联动 Autopilot：先安全修提案，再派发 DSH 巡检。"""
+    import time as _t
+    rec = _dsh_guard_load()
+    takeover = _dsh_takeover_load()
+    if not takeover.get("allow_proposal_autofix", True):
+        return {"ok": False, "skipped": "takeover.allow_proposal_autofix=false"}
+    scan = _guard_autofix_scan()
+    if not scan.get("safe"):
+        _GUARD_AUTOFIX_STATE.update(running=False, last_at=_t.time(),
+                                    status="skipped", result="no safe proposal",
+                                    fixed=0, pending=scan.get("pending", 0),
+                                    manual=scan.get("manual", 0))
+        return {"ok": True, "skipped": "no safe proposal", **scan}
+    lk = _guard_autofix_lock()
+    if not lk.acquire(blocking=False):
+        return {"ok": False, "skipped": "guard autofix already running"}
+    _GUARD_AUTOFIX_STATE.update(running=True, last_at=_t.time(), status="running",
+                                result="", fixed=0, pending=scan.get("pending", 0),
+                                manual=scan.get("manual", 0))
+    try:
+        _autofix_workflow({"autopilot": True, "model": "deepseek-flash"},
+                          lambda _ev: None)
+        _GUARD_AUTOFIX_STATE.update(running=False, status="done",
+                                    result="autofix workflow completed")
+        return {"ok": True, "status": "done", **scan}
+    except Exception as exc:
+        _GUARD_AUTOFIX_STATE.update(running=False, status="error",
+                                    result="%s: %s" % (type(exc).__name__, exc))
+        return {"ok": False, "error": _GUARD_AUTOFIX_STATE["result"], **scan}
+    finally:
+        _GUARD_AUTOFIX_STATE["last_at"] = _t.time()
+        lk.release()
+
+
+def _guard_autofix_status():
+    out = dict(_GUARD_AUTOFIX_STATE)
+    try:
+        out["scan"] = _guard_autofix_scan()
+    except Exception as exc:
+        out["scan"] = {"error": str(exc)}
+    return out
+
+
 def _dsh_guard_loop(stop_event):
     import time as _t
     delay = 20
@@ -3280,6 +3352,17 @@ def _dsh_guard_loop(stop_event):
                 _dsh_guard_save(rec)
                 delay = 60
                 continue
+            # ★ DSH守卫 ↔ Autopilot 联动：先自动修复安全提案，再派发 DSH 巡检。
+            try:
+                _af = _guard_autofix_run()
+                rec["last_autofix_at"] = _t.time()
+                rec["last_autofix"] = _af
+                if _af.get("skipped") or _af.get("error"):
+                    rec["last_result"] = "AutoPilot 联动：" + str(_af.get("skipped") or _af.get("error"))
+            except Exception as _afe:
+                rec["last_autofix_at"] = _t.time()
+                rec["last_autofix"] = {"ok": False, "error": str(_afe)}
+
             dispatch_id = "guard-" + _t.strftime("%Y%m%d_%H%M%S")
             task = ("[DSH守护自动巡检] 请检查Meta-DGTF当前状态：最近日志、任务队列、提案、"
                     "依赖/门禁与工作区变更。当前为完全接管模式：允许在本项目内修改源码/文档/配置/测试、"
@@ -3370,6 +3453,11 @@ def _dsh_guard_status():
         pass
     rec["thread_running"] = bool(_DSH_GUARD_THREAD and _DSH_GUARD_THREAD.is_alive())
     rec["takeover"] = _dsh_takeover_load()
+    rec["autofix"] = _guard_autofix_status()
+    try:
+        rec["autopilot"] = _autopilot_status()
+    except Exception:
+        rec["autopilot"] = {}
     _rc = _dsh_guard_receipt_load()
     rec["receipt"] = _rc
     _disp = str(rec.get("pending_dispatch") or "")

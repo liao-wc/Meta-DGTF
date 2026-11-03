@@ -7081,9 +7081,9 @@ function init() {
       refreshDshLibraries();
       const msg = $('#agent-msg');
       if (msg) msg.textContent = enable
-        ? ('DSH守护已开启：当前 DSH 对话将按 ' + ivMin + ' 分钟周期巡检；间隔可在「DSH 配置」里改；高风险留人工')
+        ? ('DSH守护已开启：按 ' + ivMin + ' 分钟周期巡检；安全提案由 Autopilot 联动自动修复，高风险留人工')
         : 'DSH守护已关闭';
-      agentLogAction('DSH守护', enable ? ('已开启（' + ivMin + ' 分钟自动巡检）') : '已关闭', true);
+      agentLogAction('DSH守护', enable ? ('已开启（' + ivMin + ' 分钟巡检 + 安全提案自动修复）') : '已关闭', true);
     } catch (e) {
       const msg = $('#agent-msg');
       if (msg) msg.textContent = 'DSH守护切换失败：' + e.message;
