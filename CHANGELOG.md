@@ -188,6 +188,9 @@ App 2.1.27（2026-11-03，PATCH · quality 档默认 self_check=llm）】
 - 去重：已有 retry/启动状态不重复触发；低余额 <¥0.5 跳过并留痕。
 - 状态回显 watching/checking/not_needed/skipped/started/error；_watch_retry_outcome 回写重试质量，不替换父产物。
 - 只对事实题 unverified 触发；推理题不自动加跑。App selftest 478/0。
+【App 2.1.30（2026-11-03，PATCH · 任务头质量重试状态）】
+- 任务头 chip 显示 watching/checking/not_needed/skipped/started/error/retry_* 及重试质量。
+- tooltip 带 retry_task_id；自动重试策略默认可见。App selftest 479/0。
 【V2.2.123（2026-11-01，PATCH · api.local_llm 优先级修复）】
 
 【主题】修正 output.local_llm 反向覆盖 api.local_llm。
@@ -714,8 +717,3 @@ App 2.0.85）】
 - ★ 修复：重算尊重截断口径；截断产物判 N/A（预算边界不计失败）；正常产物仍 PASS 5/5。
 - 验证：截断产物 PASS 4/0/N/A1；正常 verified 产物 PASS 5/0/0；V2 71/71（1210）；fast_gate 21/21。
 - 验收：App selftest；一键验收；e2e 18/18；probe 84/84；发布流程门 pre/post-tag 全 PASS。零云 API。
-- 标签：V2.2.83 / engine-V2.2.83（app-V2.0.83 不变，不移动）。
-
-【V2.2.82（2026-10-30，PATCH · v2 层质量一致性门禁；App 2.0.83）】
-- 生产引擎：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.82.py（__version__=2.2.82；引擎侧零行为差）；
-  App 2.0.83 不变。

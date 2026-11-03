@@ -1878,3 +1878,9 @@ body.stage-empty main.stage{padding-bottom:0}
   border-radius: 10px; padding: 10px 12px;
   background: rgba(20, 26, 36, .55);
 }
+
+/* App 2.1.30 任务头：自动质量重试状态 */
+.rl-qr {
+  margin-left: 6px; padding: 1px 6px; border-radius: 8px;
+  background: rgba(200, 140, 40, .14); color: #8a5a12; font-size: 11px;
+}

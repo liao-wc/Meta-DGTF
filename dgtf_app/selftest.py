@@ -2707,6 +2707,11 @@ def main() -> int:
           and "skipped:low_balance" in srv_src,
           "server 字样检查")
 
+    check("★任务头质量重试状态回显（watching/started/retry_*）",
+          "rl-qr" in js and "quality_retry_state" in js
+          and "quality_retry_verified" in js,
+          "app.js 字样检查")
+
     check("★动态后端路由读数：/api/router/status + dashboard.router + 读数台卡片",
           "/api/router/status" in srv_src and 'd["router"]' in srv_src
           and "dash-router" in js and "d.router" in js,
