@@ -1,0 +1,14 @@
+{
+ "reviewer": "fresh-blind-standalone-v3",
+ "blind_package": "docs/blind_standalone_v3/answer.md",
+ "scores": {
+  "directness": 4,
+  "substance": 3,
+  "falsifiability": 4,
+  "tension": 3,
+  "novelty": 4,
+  "overall": 3
+ },
+ "biggest_defect": "以定义代替论证：先把『收据』定义为只证明发生、不证明内容，再把『秩序』未加说明地等同于记录系统，于是『秩序只确认发生与凭据、不替创造的内容签字』只是定义的复述；『创造』『秩序』本身未定义，『第四样材料』悬空，读者得到的是内部自洽的概念约定而非对创造—秩序关系的解释。",
+ "note": "独立 fresh 评审；只读一段外部综合答案；未做外部核验"
+}
