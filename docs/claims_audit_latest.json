@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 315,
+ "n": 316,
  "counts": {
-  "mechanism": 175,
+  "mechanism": 176,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -3222,6 +3222,16 @@
    "status": "mechanism",
    "paths": [
     "docs/ontology/readout_catalog_20261105.md"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C317",
+   "status": "mechanism",
+   "paths": [
+    "docs/readout_api_live_latest.json"
    ],
    "exists": 1,
    "missing": [],
