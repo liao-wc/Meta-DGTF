@@ -1,0 +1,41 @@
+{
+ "schema": "dgtf.answer_available_real.v0",
+ "rows": [
+  {
+   "pack": "20261104_220240_如何理解创造与秩序的关系.packed.json",
+   "answer_available": false,
+   "quality": "unverified",
+   "ready": false,
+   "answer_len": 0
+  },
+  {
+   "pack": "20261104_220429_如何理解创造与秩序的关系.packed.json",
+   "answer_available": false,
+   "quality": "unverified",
+   "ready": false,
+   "answer_len": 0
+  },
+  {
+   "pack": "20261104_221704_如何理解创造与秩序的关系.packed.json",
+   "answer_available": false,
+   "quality": "unverified",
+   "ready": false,
+   "answer_len": 0
+  },
+  {
+   "pack": "20261104_222934_如何理解创造与秩序的关系.packed.json",
+   "answer_available": false,
+   "quality": "unverified",
+   "ready": false,
+   "answer_len": 0
+  },
+  {
+   "pack": "20261104_224947_如何理解创造与秩序的关系.packed.json",
+   "answer_available": false,
+   "quality": "unverified",
+   "ready": false,
+   "answer_len": 0
+  }
+ ],
+ "note": "最近 5 份真实同题产物；answer_available 只看文本存在"
+}

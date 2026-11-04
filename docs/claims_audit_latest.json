@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 148,
+ "n": 150,
  "counts": {
-  "mechanism": 86,
+  "mechanism": 87,
   "speculative": 4,
   "metaphor": 1,
   "partial": 7,
-  "refuted": 50
+  "refuted": 51
  },
  "missing": [],
  "bad": [],
@@ -1536,6 +1536,27 @@
     "docs/ontology/answer_available_20261104.md"
    ],
    "exists": 2,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C149",
+   "status": "mechanism",
+   "paths": [
+    "docs/answer_available_real_latest.json",
+    "scripts/test_answer_available_real.py"
+   ],
+   "exists": 2,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C150",
+   "status": "refuted",
+   "paths": [
+    "docs/answer_available_real_latest.json"
+   ],
+   "exists": 1,
    "missing": [],
    "ok": true
   }
