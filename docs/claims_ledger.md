@@ -294,3 +294,5 @@
 | C280 | App packed 卡片显示 per-task 实际层调度路线 | app.js | scripts/test_app_route_visibility.py | mechanism |
 | C281 | policy 跳转会排队并在引擎落到目标起点层 | policy jump | scripts/test_policy_jumps.py | mechanism |
 | C282 | policy 跳转只是改名、不影响层执行 | 代码审计 | docs/ontology/state_driven_arbitrary_jumps_20261105.md | refuted |
+| C283 | DGTF_POLICY_PLAN 可排队任意 policy 并逐层落点 | policy plan | scripts/test_policy_jumps.py | mechanism |
+| C284 | policy plan 已真云验证 | 真跑审计 | docs/ontology/state_driven_arbitrary_jumps_20261105.md（尚未） | refuted |

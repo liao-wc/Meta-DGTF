@@ -31,3 +31,14 @@
 - ascend → 0；
 - dialectic → 0；
 引擎会清目标层快照、标 forced、插入当前位置；不是只改标签。
+
+## policy 计划
+- `DGTF_POLICY_PLAN=descend,dialectic,ascend`；
+- 逐层消费；每次跳到目标 policy 的起点层（descend→1，ascend→0，dialectic→0）；
+- 目标层标 forced、清快照；
+- trace 记录 policy_queued / jump_policy。
+
+## 真跑边界
+- 任意层顺序已真云验证 both→0→1；
+- policy plan 尚未真云跑；
+- 默认自动跳转可关闭。

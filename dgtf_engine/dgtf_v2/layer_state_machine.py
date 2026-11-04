@@ -302,6 +302,18 @@ class LayerScheduler:
         self.pending_policy_jumps.append({"target": t, "why": _why})
         return self.jump_policy(t, _why)
 
+    def queue_policy(self, target: str, why: str = "") -> dict:
+        """只排队 policy 跳转，不立即改 current；由引擎取用时再落。"""
+        t = _valid_policy(target)
+        rec = {"target": t, "why": why or "policy plan", "queued": True}
+        self.pending_policy_jumps.append(rec)
+        self.trace.append({"layer": None, "action": "policy_queued",
+                           "to": t, "why": rec["why"],
+                           "entry_policy": self.entry_policy,
+                           "enforced": self.enforce,
+                           "shadow": not self.enforce})
+        return rec
+
     def take_policy_jump(self) -> dict:
         return (self.pending_policy_jumps.pop(0)
                 if self.pending_policy_jumps else {})
