@@ -1,0 +1,57 @@
+{
+ "schema": "dgtf.nested_policy_dry.v1",
+ "pack": "20261105_073959_如何理解创造与秩序的关系.packed.json",
+ "push": [
+  {
+   "layer": null,
+   "action": "policy_frame_push",
+   "policy": "descend",
+   "end": "0",
+   "parent": "ascend",
+   "depth": 2,
+   "cleared": [
+    "1",
+    "0"
+   ]
+  },
+  {
+   "layer": null,
+   "action": "policy_frame_push",
+   "policy": "ascend",
+   "end": "1",
+   "parent": "descend",
+   "depth": 3,
+   "cleared": [
+    "1"
+   ]
+  }
+ ],
+ "return": [
+  {
+   "layer": null,
+   "action": "policy_frame_return",
+   "policy": "ascend",
+   "end": "1",
+   "depth": 2
+  },
+  {
+   "layer": null,
+   "action": "policy_frame_return",
+   "policy": "descend",
+   "end": "0",
+   "depth": 1
+  }
+ ],
+ "executed": [
+  "0",
+  "1",
+  "1",
+  "0",
+  "1",
+  "0",
+  "both",
+  "all"
+ ],
+ "tokens": 1275,
+ "dry_layers": true
+}

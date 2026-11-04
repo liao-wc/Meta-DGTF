@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 308,
+ "n": 310,
  "counts": {
-  "mechanism": 170,
+  "mechanism": 171,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
-  "refuted": 123
+  "refuted": 124
  },
  "missing": [],
  "bad": [],
@@ -3158,6 +3158,24 @@
     "docs/release_readiness_latest.json"
    ],
    "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C310",
+   "status": "mechanism",
+   "paths": [
+    "docs/nested_policy_dry_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C311",
+   "status": "refuted",
+   "paths": [],
+   "exists": 0,
    "missing": [],
    "ok": true
   }
