@@ -9,7 +9,7 @@ f=max((ROOT/'_audit_tmp'/'ls_real_artifacts').glob('*.packed.json'), key=lambda 
 d=json.loads(f.read_text(encoding='utf-8',errors='replace'))
 r=build_report(d); sem=r.get('semantic_state') or {}
 assert sem.get('schema')=='dgtf.semantic_state.v0', sem
-assert sem['zero']['kind'] in ('unclassified','evidence_gap','honest_unknown','process_cut'), sem
+assert sem['zero']['kind'] in ('unclassified','evidence_gap','honest_unknown','process_cut','no_answer','off_target'), sem
 assert sem['tension']['kind'] in ('semantic_tension','structural_only','none'), sem
 assert sem['need_both'] is True, sem
 print('semantic', json.dumps({k:sem[k] for k in ('qtype','zero','tension','decision','need_both','need_all')}, ensure_ascii=False))

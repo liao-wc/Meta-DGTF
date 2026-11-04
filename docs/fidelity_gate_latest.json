@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.fidelity_gate.v1",
- "ts": "2026-11-04 20:35:48",
+ "ts": "2026-11-04 20:37:03",
  "checks": [
   {
    "name": "trace_invariants",
@@ -34,7 +34,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/claims_audit.py --json docs/claims_audit_latest.json",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 98,\n \"counts\": {\n  \"mechanism\": 56,\n  \"speculative\": 4,\n  \"metaphor\": 1,\n  \"partial\": 7,\n  \"refuted\": 30\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 4,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
+    "stdout_tail": "{\n \"n\": 99,\n \"counts\": {\n  \"mechanism\": 57,\n  \"speculative\": 4,\n  \"metaphor\": 1,\n  \"partial\": 7,\n  \"refuted\": 30\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 4,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
     "stderr_tail": ""
    }
   },
@@ -115,7 +115,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_dao_eml_ab.py",
     "rc": 0,
-    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"both\": 1,\n   \"all\": 1,\n   \"1\": 0,\n   \"0\": 0\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"both\": 1,\n   \"0\": 0,\n   \"1\": 0,\n   \"all\": 1\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -214,7 +214,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_state_signals.py",
     "rc": 0,
-    "stdout_tail": "semantic {\"qtype\": \"fact\", \"zero\": {\"answer_ready\": false, \"kind\": \"process_cut\", \"reason\": \"答案未针对本题（答案为空）\"}, \"tension\": {\"threads\": 2, \"duels\": 3, \"amps0\": 0, \"semantic\": true, \"kind\": \"semantic_tension\"}, \"decision\": {\"decision\": true, \"actions\": 0, \"residual\": 0, \"all_entered\": true}, \"need_both\": true, \"need_all\": true}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "semantic {\"qtype\": \"fact\", \"zero\": {\"answer_ready\": false, \"kind\": \"no_answer\", \"reason\": \"答案未针对本题（答案为空）\"}, \"tension\": {\"threads\": 2, \"duels\": 3, \"amps0\": 0, \"semantic\": true, \"kind\": \"semantic_tension\"}, \"decision\": {\"decision\": true, \"actions\": 0, \"residual\": 0, \"all_entered\": true}, \"need_both\": true, \"need_all\": true}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -370,6 +370,15 @@
     "stdout_tail": "hema\": \"dgtf.traversal_policy_ab.v0\",\n \"n\": 3,\n \"rows\": [\n  {\n   \"policy\": \"descend\",\n   \"question\": \"现有框架应继续默认优先吗？\",\n   \"goal\": {\n    \"policy\": \"descend\",\n    \"start\": \"1\",\n    \"end\": \"0\",\n    \"started\": true,\n    \"reached_end\": true,\n    \"traversed\": [\n     \"1\",\n     \"0\"\n    ],\n    \"can_stop\": true\n   },\n   \"views\": [\n    \"1\",\n    \"0\"\n   ],\n   \"tokens\": 69906,\n   \"calls\": 56,\n   \"zero\": [\n    \"unclassified_zero\"\n   ],\n   \"tension_kept\": 0,\n   \"integration\": \"closure_candidate\",\n   \"generativity\": {\n    \"new_probes\": 1,\n    \"new_threads\": 0,\n    \"meta_notes\": 3,\n    \"events_total\": 4,\n    \"note\": \"只记生成事件数量，不声称“创造性分数”\"\n   },\n   \"falsifiability\": false\n  },\n  {\n   \"policy\": \"ascend\",\n   \"question\": \"请从零解释什么是涌现\",\n   \"goal\": {\n    \"policy\": \"ascend\",\n    \"start\": \"0\",\n    \"end\": \"1\",\n    \"started\": true,\n    \"reached_end\": true,\n    \"traversed\": [\n     \"0\",\n     \"1\"\n    ],\n    \"can_stop\": true\n   },\n   \"views\": [\n    \"0\",\n    \"1\"\n   ],\n   \"tokens\": 80566,\n   \"calls\": 60,\n   \"zero\": [\n    \"unclassified_zero\"\n   ],\n   \"tension_kept\": 0,\n   \"integration\": \"closure_candidate\",\n   \"generativity\": {\n    \"new_probes\": 5,\n    \"new_threads\": 0,\n    \"meta_notes\": 0,\n    \"events_total\": 5,\n    \"note\": \"只记生成事件数量，不声称“创造性分数”\"\n   },\n   \"falsifiability\": false\n  },\n  {\n   \"policy\": \"dialectic\",\n   \"question\": \"如何理解创造与秩序的关系？\",\n   \"goal\": {\n    \"policy\": \"dialectic\",\n    \"start\": \"descend|ascend\",\n    \"end\": \"all\",\n    \"started\": true,\n    \"reached_end\": true,\n    \"traversed\": [\n     \"0\",\n     \"1\",\n     \"both\",\n     \"all\"\n    ],\n    \"can_stop\": true\n   },\n   \"views\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"tokens\": 216906,\n   \"calls\": 152,\n   \"zero\": [\n    \"unclassified_zero\"\n   ],\n   \"tension_kept\": 0,\n   \"integration\": \"reconstruction\",\n   \"generativity\": {\n    \"new_probes\": 5,\n    \"new_threads\": 2,\n    \"meta_notes\": 4,\n    \"events_total\": 11,\n    \"note\": \"只记生成事件数量，不声称“创造性分数”\"\n   },\n   \"falsifiability\": true\n  }\n ],\n \"note\": \"不同问题上的过程读数对比；不是同题质量 A/B，不能证明优劣\"\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
+  },
+  {
+   "name": "zero_categories",
+   "result": {
+    "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_zero_categories.py",
+    "rc": 0,
+    "stdout_tail": "TOTAL 0 FAIL {'answer_ready': False, 'kind': 'no_answer', 'reason': '答案未针对本题（答案为空）'}\n",
+    "stderr_tail": ""
+   }
   }
  ],
  "blind_evidence": {
@@ -388,7 +397,7 @@
  },
  "claims_ledger": true,
  "claims_has_speculative": true,
- "pass": 41,
+ "pass": 42,
  "fail": 0,
  "ok": true
 }
