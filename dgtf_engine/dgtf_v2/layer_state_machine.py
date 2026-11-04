@@ -8,6 +8,9 @@
 """
 from __future__ import annotations
 
+import json
+from pathlib import Path as _Path
+
 try:
     from .traversal_plan import PASSES as _PASSES
 except Exception:  # noqa: BLE001
@@ -34,6 +37,19 @@ def _view_dict(x) -> dict:
     return {}
 
 
+def default_guard_path() -> _Path:
+    return _Path.cwd() / "dgtf_memory" / "layer_scheduler_guard.json"
+
+
+def load_guard(path=None) -> dict:
+    p = _Path(path) if path else default_guard_path()
+    try:
+        d = json.loads(p.read_text(encoding="utf-8", errors="replace"))
+        return d if isinstance(d, dict) else {}
+    except Exception:  # noqa: BLE001
+        return {}
+
+
 def infer_qtype(question: str) -> str:
     q = str(question or "")
     if any(k in q for k in ("是否必须", "二选一", "冲突", "矛盾", "张力", "对立")):
@@ -49,13 +65,16 @@ def infer_qtype(question: str) -> str:
 
 class LayerScheduler:
     def __init__(self, question: str = "", route=None, enforce: bool = False,
-                 entry_policy: str = "ascend", qtype: str = ""):
+                 entry_policy: str = "ascend", qtype: str = "",
+                 guard: dict | None = None, guard_path=None):
         self.question = str(question or "")
         self.route = [str(x) for x in (route or [])]
         self.entry_policy = str(entry_policy or "ascend")
         self.qtype = str(qtype or infer_qtype(question))
         self.entry_route = self._entry_route(self.entry_policy)
         self.enforce = bool(enforce)
+        self.guard_path = _Path(guard_path) if guard_path else default_guard_path()
+        self.guard = dict(guard if guard is not None else load_guard(self.guard_path))
         self.trace = []
         self.state = {
             "unknown_n": 0, "candidates0": 0, "amps0": 0,
@@ -102,8 +121,13 @@ class LayerScheduler:
 
     def before_layer(self, entry: str, results: dict | None = None) -> dict:
         self._update_from_results(results or {})
-        why = self._skip_reason(entry)
-        action = "skip" if why else "run"
+        _key = "%s:%s" % (self.qtype, entry)
+        _guarded = _key in self.guard
+        if _guarded:
+            why = "guard：上次跳过 %s 时丢了信号（%s）" % (entry, self.guard.get(_key))
+        else:
+            why = self._skip_reason(entry)
+        action = "run" if _guarded else ("skip" if why else "run")
         rec = {"layer": entry, "action": action, "why": why,
                "entry_policy": self.entry_policy,
                "enforced": self.enforce, "shadow": not self.enforce}
@@ -138,12 +162,44 @@ class LayerScheduler:
             self.state["amps0"] or self.state["threads_both"]
             or self._tension_hint())
 
+    def _view_signals(self, v: dict) -> list:
+        sig = []
+        for k in ("threads", "duel_suspensions", "adjudications", "actions",
+                  "residual_risks", "not_do", "candidates", "amps"):
+            if _l(v.get(k)):
+                sig.append("%s=%d" % (k, len(_l(v.get(k)))))
+        if str(v.get("decision") or "").strip():
+            sig.append("decision")
+        return sig
+
+    def finalize(self, views: dict | None = None) -> dict:
+        """shadow 后对账：若 planned skip 的层实际有信号，写入 guard，未来不再跳过。"""
+        vs = views or {}
+        learned = {}
+        for rec in self.trace:
+            if rec.get("action") != "skip":
+                continue
+            e = str(rec.get("layer") or "")
+            sig = self._view_signals(_view_dict(vs.get(e)))
+            if sig:
+                key = "%s:%s" % (self.qtype, e)
+                self.guard[key] = ",".join(sig)
+                learned[e] = sig
+        if learned:
+            try:
+                self.guard_path.parent.mkdir(parents=True, exist_ok=True)
+                self.guard_path.write_text(json.dumps(self.guard, ensure_ascii=False, indent=1),
+                                          encoding="utf-8")
+            except Exception:  # noqa: BLE001
+                pass
+        return learned
+
     def snapshot(self) -> dict:
         return {"schema": "dgtf.layer_scheduler.v0", "entry_policy": self.entry_policy,
                 "qtype": self.qtype,
                 "entry_route": list(self.entry_route), "route": list(self.route),
                 "enforce": self.enforce, "shadow": not self.enforce,
-                "state": dict(self.state),
+                "state": dict(self.state), "guard": dict(self.guard),
                 "trace": list(self.trace),
-                "note": "三公式是默认入口路线；状态机只在运行中动态选层，不重写公式"}
+                "note": "三公式是默认入口路线；状态机只在运行中动态选层；skip guard 自学习"}
 

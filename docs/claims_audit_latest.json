@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 61,
+ "n": 63,
  "counts": {
-  "mechanism": 33,
+  "mechanism": 34,
   "speculative": 4,
   "metaphor": 1,
   "partial": 7,
-  "refuted": 16
+  "refuted": 17
  },
  "missing": [],
  "bad": [],
@@ -620,6 +620,27 @@
     "dgtf_engine/dgtf_v2/ontology.py"
    ],
    "exists": 2,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C62",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_layer_scheduler_guard.py",
+    "dgtf_engine/dgtf_v2/layer_state_machine.py"
+   ],
+   "exists": 2,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C63",
+   "status": "refuted",
+   "paths": [
+    "docs/layer_scheduler_replay_latest.json"
+   ],
+   "exists": 1,
    "missing": [],
    "ok": true
   }

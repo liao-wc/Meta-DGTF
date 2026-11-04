@@ -24802,6 +24802,14 @@ class MetaDGTF:
                         _lg_unmeasured_why(str(_e), _fr))
             except Exception:
                 pass
+        try:
+            if getattr(self, "_layer_sched", None) is not None:
+                _vs = {}
+                for _k, _v in (self._results or {}).items():
+                    _vs[_k] = _v.to_dict() if hasattr(_v, "to_dict") else _v
+                self._layer_sched.finalize(_vs)
+        except Exception:  # noqa: BLE001
+            pass
         _pack = {
             "question": question,
             "route": route,
