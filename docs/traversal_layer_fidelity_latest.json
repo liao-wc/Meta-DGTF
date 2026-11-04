@@ -1,0 +1,225 @@
+{
+ "schema": "dgtf.traversal_layer_fidelity.v0",
+ "n": 7,
+ "ok": true,
+ "known_bad_n": 1,
+ "rows": [
+  {
+   "source": "ls_real_artifacts",
+   "pack": "20261104_190244_水的沸点是多少.packed.json",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "layers": {
+    "0": {
+     "view": true,
+     "contract_key": "zero_contract",
+     "contract": true
+    },
+    "1": {
+     "view": true,
+     "contract_key": "one_contract",
+     "contract": true
+    },
+    "both": {
+     "view": true,
+     "contract_key": "both_argument",
+     "contract": true
+    },
+    "all": {
+     "view": true,
+     "contract_key": "all_closure",
+     "contract": true
+    }
+   },
+   "global_fidelity": 1.0,
+   "hard": [],
+   "independent_ok": true,
+   "known_bad": false
+  },
+  {
+   "source": "ls_real_artifacts",
+   "pack": "20261104_190523_水的沸点是多少.packed.json",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "layers": {
+    "0": {
+     "view": true,
+     "contract_key": "zero_contract",
+     "contract": true
+    },
+    "1": {
+     "view": true,
+     "contract_key": "one_contract",
+     "contract": true
+    },
+    "both": {
+     "view": true,
+     "contract_key": "both_argument",
+     "contract": true
+    },
+    "all": {
+     "view": true,
+     "contract_key": "all_closure",
+     "contract": true
+    }
+   },
+   "global_fidelity": 1.0,
+   "hard": [],
+   "independent_ok": true,
+   "known_bad": false
+  },
+  {
+   "source": "ls_descend_artifacts",
+   "pack": "20261104_200302_请综合给出最终决策.packed.json",
+   "route": [
+    "0",
+    "1"
+   ],
+   "layers": {
+    "0": {
+     "view": true,
+     "contract_key": "zero_contract",
+     "contract": true
+    },
+    "1": {
+     "view": true,
+     "contract_key": "one_contract",
+     "contract": true
+    }
+   },
+   "global_fidelity": 1.0,
+   "hard": [],
+   "independent_ok": true,
+   "known_bad": false
+  },
+  {
+   "source": "ls_descend_artifacts",
+   "pack": "20261104_200926_现有框架应继续默认优先吗.packed.json",
+   "route": [
+    "0",
+    "1"
+   ],
+   "layers": {
+    "0": {
+     "view": true,
+     "contract_key": "zero_contract",
+     "contract": true
+    },
+    "1": {
+     "view": true,
+     "contract_key": "one_contract",
+     "contract": true
+    }
+   },
+   "global_fidelity": 1.0,
+   "hard": [],
+   "independent_ok": true,
+   "known_bad": false
+  },
+  {
+   "source": "ls_ascend_artifacts",
+   "pack": "20261104_201423_请从零解释什么是涌现.packed.json",
+   "route": [
+    "0",
+    "1"
+   ],
+   "layers": {
+    "0": {
+     "view": true,
+     "contract_key": "zero_contract",
+     "contract": true
+    },
+    "1": {
+     "view": true,
+     "contract_key": "one_contract",
+     "contract": true
+    }
+   },
+   "global_fidelity": 1.0,
+   "hard": [],
+   "independent_ok": true,
+   "known_bad": false
+  },
+  {
+   "source": "ls_dialectic_artifacts",
+   "pack": "20261104_201928_如何理解创造与秩序的关系.packed.json",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "layers": {
+    "0": {
+     "view": true,
+     "contract_key": "zero_contract",
+     "contract": true
+    },
+    "1": {
+     "view": true,
+     "contract_key": "one_contract",
+     "contract": true
+    },
+    "both": {
+     "view": false,
+     "contract_key": "both_argument",
+     "contract": true
+    },
+    "all": {
+     "view": false,
+     "contract_key": "all_closure",
+     "contract": false
+    }
+   },
+   "global_fidelity": 1.0,
+   "hard": [],
+   "independent_ok": false,
+   "known_bad": true
+  },
+  {
+   "source": "ls_dialectic_artifacts",
+   "pack": "20261104_202650_如何理解创造与秩序的关系.packed.json",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "layers": {
+    "0": {
+     "view": true,
+     "contract_key": "zero_contract",
+     "contract": true
+    },
+    "1": {
+     "view": true,
+     "contract_key": "one_contract",
+     "contract": true
+    },
+    "both": {
+     "view": true,
+     "contract_key": "both_argument",
+     "contract": true
+    },
+    "all": {
+     "view": true,
+     "contract_key": "all_closure",
+     "contract": true
+    }
+   },
+   "global_fidelity": 1.0,
+   "hard": [],
+   "independent_ok": true,
+   "known_bad": false
+  }
+ ],
+ "note": "逐层 view+contract 独立存在；不等于质量"
+}
