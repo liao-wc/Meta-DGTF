@@ -51,6 +51,14 @@ def main() -> int:
         bd = json.loads(blind.read_text(encoding="utf-8", errors="replace"))
         out["blind_evidence"] = {"n": bd.get("n"), "pass": bd.get("pass"),
                                  "fail": bd.get("fail"), "ok": bd.get("fail") == 0}
+    review = ROOT / "docs" / "blind_review_v1" / "scores_summary.json"
+    out["external_review"] = None
+    if review.is_file():
+        rd = json.loads(review.read_text(encoding="utf-8", errors="replace"))
+        out["external_review"] = {"status": "scored", "n": rd.get("n"),
+                                   "mean": rd.get("mean")}
+    else:
+        out["external_review"] = {"status": "pending", "reason": "no scores.csv"}
     claims = ROOT / "docs" / "claims_ledger.md"
     out["claims_ledger"] = claims.is_file()
     out["claims_has_speculative"] = bool(
@@ -65,6 +73,7 @@ def main() -> int:
                       "claims_ledger": out["claims_ledger"],
                       "claims_has_speculative": out["claims_has_speculative"],
                       "blind_evidence": out.get("blind_evidence"),
+                      "external_review": out.get("external_review"),
                       "ok": out["ok"]}, ensure_ascii=False, indent=1))
     for c in out["checks"]:
         print(c["name"], "rc=", c["result"]["rc"], "|", c["result"]["stdout_tail"].splitlines()[-1] if c["result"]["stdout_tail"] else "")

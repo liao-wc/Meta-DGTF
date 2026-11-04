@@ -16,7 +16,8 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def collect() -> dict:
     out = {"schema": "dgtf.fidelity_status.v1", "intent": None,
-           "trace": None, "blind": None, "claims": {}}
+           "trace": None, "blind": None, "gate": None,
+           "claims_audit": None, "review": None, "claims": {}}
     pi = ROOT / "docs" / "intent_fidelity_v1.json"
     if pi.is_file():
         d = json.loads(pi.read_text(encoding="utf-8", errors="replace"))
@@ -36,6 +37,24 @@ def collect() -> dict:
     if pb.is_file():
         d = json.loads(pb.read_text(encoding="utf-8", errors="replace"))
         out["blind"] = {"n": d.get("n"), "pass": d.get("pass"), "fail": d.get("fail")}
+    pg = ROOT / "docs" / "fidelity_gate_latest.json"
+    if pg.is_file():
+        d = json.loads(pg.read_text(encoding="utf-8", errors="replace"))
+        out["gate"] = {"ts": d.get("ts"), "ok": d.get("ok"),
+                       "pass": d.get("pass"), "fail": d.get("fail"),
+                       "checks": [c.get("name") for c in (d.get("checks") or [])]}
+    pa = ROOT / "docs" / "claims_audit_latest.json"
+    if pa.is_file():
+        d = json.loads(pa.read_text(encoding="utf-8", errors="replace"))
+        out["claims_audit"] = {"n": d.get("n"), "ok": d.get("ok"),
+                               "counts": d.get("counts") or {}}
+    pr = ROOT / "docs" / "blind_review_v1" / "scores_summary.json"
+    if pr.is_file():
+        d = json.loads(pr.read_text(encoding="utf-8", errors="replace"))
+        out["review"] = {"status": "scored", "n": d.get("n"),
+                         "mean": d.get("mean")}
+    else:
+        out["review"] = {"status": "pending", "reason": "no external scores"}
     pc = ROOT / "docs" / "claims_ledger.md"
     if pc.is_file():
         counts = {}
