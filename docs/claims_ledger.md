@@ -29,3 +29,4 @@
 | C15 | 外部盲评包可导出 | 匿名样本+rubric+评分模板 | docs/blind_review_v1/review_sheet.jsonl（8 条） | mechanism |
 | C16 | 过程保真与语义质量可分离 | 同批样本的过程分与语义 proxy 分 | docs/blind_review_v1/scores_summary_cloud_groups.json（盲测 1.33 / 生产 3.71）、blind_cloud_contrast_20261104.json（BL-03 local 1 vs cloud 3） | mechanism |
 | C17 | 提高 effort/rounds 可让 BL-03 ready | 同题 effort/rounds 对照 | docs/blind_budget_study_20261104.md（仍 false，成本更高） | refuted |
+| C18 | answer_quality=verified 就代表 ready | 全量产物审计 | docs/truncation_audit_latest.json（37 份 verified 但未 ready；停因预算截断） | refuted |
