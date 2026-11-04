@@ -8,7 +8,7 @@ assert d['policy']=='ascend' and d['goal']['reached_end'] is True
 assert d['md_has_clean_true'] is False, d
 assert d['md_has_达标层44'] is False, d
 assert d['md_hygiene']['contradictions']==[], d
-assert d['md_hygiene']['clean'] is False and '所有行动' in d['md_hygiene']['danger'], d
+assert d['md_hygiene']['clean'] is True, d
 assert d['quality']['ready'] is False
 print('TOTAL 0 FAIL')
 

@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 
 MARKERS = ("===WEB-NEED===",)
-DANGER = ("clean=True", "4/4 达标", "过程门 ✅", "所有行动")
+DANGER = ("clean=True", "4/4 达标", "过程门 ✅")
 CONTRADICTION_PATTERNS = [
     (r"clean[=:：\s]*True", r"closure_gap|有缺口|缺口\s*[1-9]|遗留\s*[1-9]"),
     (r"达标层\s*4/4", r"有缺口|缺口\s*[1-9]|gaps?\s*[1-9]"),

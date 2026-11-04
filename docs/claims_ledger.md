@@ -145,3 +145,5 @@
 | C131 | 改达标层口径即修复缺口语义 | 语义复查 | docs/ontology/layer_label_20261104.md（缺口事实未修） | refuted |
 | C132 | 新口径真实产物已无 clean=True/达标层 4/4 矛盾 | 同题 ascend 重跑 | docs/after_label_fix_real_latest.json；scripts/test_after_label_fix.py | mechanism |
 | C133 | 新口径产物已完全干净 | 真实 md 扫描 | docs/after_label_fix_real_latest.json（仍有“所有行动”） | refuted |
+| C134 | “所有行动”不应作为卫生泄漏标记 | 误报复查 | docs/ontology/remove_all_actions_false_positive_20261104.md；scripts/test_after_label_fix.py | mechanism |
+| C135 | 卫生检测 clean 等于答案可用 | 语义复查 | docs/after_label_fix_real_latest.json（ready=false, unverified） | refuted |
