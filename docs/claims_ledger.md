@@ -24,7 +24,7 @@
 2. 不允许把 mechanism 写成 validated；
 3. 每次提升状态必须引用可复现证据路径；
 4. C4–C7 若要推进，必须另立预注册实验，不能用户评审替代。
-| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（61/61 + blind 4/4） | mechanism |
+| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（62/62 + blind 4/4） | mechanism |
 | C14 | 预注册盲题可运行 | 新问题+运行前写定期望 | docs/blind_v1_results.json（4/4）；仍非外部盲评 | mechanism |
 | C15 | 外部盲评包可导出 | 匿名样本+rubric+评分模板 | docs/blind_review_v1/review_sheet.jsonl（8 条） | mechanism |
 | C16 | 过程保真与语义质量可分离 | 同批样本的过程分与语义 proxy 分 | docs/blind_review_v1/scores_summary_cloud_groups.json（盲测 1.33 / 生产 3.71）、blind_cloud_contrast_20261104.json（BL-03 local 1 vs cloud 3） | mechanism |
@@ -143,3 +143,5 @@
 | C129 | 改 clean 口径即修复语义矛盾 | 语义复查 | docs/clean_label_preview_latest.json（4/4 vs 缺口仍在） | refuted |
 | C130 | 过程层达标口径明确化可消除 4/4-vs-gap 误判 | 文本口径 + 测试 | scripts/test_layer_label.py；docs/ontology/layer_label_20261104.md | mechanism |
 | C131 | 改达标层口径即修复缺口语义 | 语义复查 | docs/ontology/layer_label_20261104.md（缺口事实未修） | refuted |
+| C132 | 新口径真实产物已无 clean=True/达标层 4/4 矛盾 | 同题 ascend 重跑 | docs/after_label_fix_real_latest.json；scripts/test_after_label_fix.py | mechanism |
+| C133 | 新口径产物已完全干净 | 真实 md 扫描 | docs/after_label_fix_real_latest.json（仍有“所有行动”） | refuted |
