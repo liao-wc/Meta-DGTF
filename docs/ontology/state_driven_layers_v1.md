@@ -30,12 +30,29 @@
 - **尚未成为默认**：route_policy=state 为 opt-in；App/引擎默认仍多跑共同骨架；
 - 接入前必须做同题 A/B（质量、生成性、ready、成本），避免“少跑层=降质”。
 
+## 3.0 三公式 = 默认入口路线（不变）
+
+- 1/ing... 0...&...0 → descend 入口；
+- 0/ing... 1...&...1 → ascend 入口；
+- 1/ing...0/ing...1...(all) → dialectic 入口；
+- 三公式作为默认入口路线**不被状态机改写**；
+- 状态机只在运行中按状态动态调整实际选层/跳过，不改公式本身。
+
 ## 3.1 App plan 接入（WIP）
 
 - build_plan 现在记录 state_selection（selected/execution/why）；
 - 新增 route_policy=state：实际 route 使用状态执行路线；
 - 默认仍是 union/preset，route_policy=state 尚未成为默认；
 - 这是 opt-in，不是“默认已改”。
+
+## 3.02 引擎调度层融合（WIP）
+
+- 引擎 dispatch 循环已接入 LayerScheduler：
+  - 每个 entry 运行前 before_layer，运行后 after_layer；
+  - 默认 shadow，只记录“计划跳过”；
+  - DGTF_LAYER_SCHEDULER=on 才实际 skip；
+  - pack 写入 layer_scheduler.snapshot（entry_policy/entry_route/trace）；
+- 三公式入口由 entry_policy 保留，状态机不重写公式。
 
 ## 3.2 离线审计
 

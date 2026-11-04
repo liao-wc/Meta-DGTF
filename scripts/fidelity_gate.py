@@ -67,6 +67,10 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_dao_eml_ab.py"])})
     out["checks"].append({"name": "state_route_ab",
                           "result": _run([PY, "scripts/test_state_route_ab.py"])})
+    out["checks"].append({"name": "layer_state_machine",
+                          "result": _run([PY, "scripts/test_layer_state_machine.py"])})
+    out["checks"].append({"name": "layer_scheduler_policy",
+                          "result": _run([PY, "scripts/test_layer_state_machine_policy.py"])})
     blind = ROOT / "docs" / "blind_v1_results.json"
     out["blind_evidence"] = None
     if blind.is_file():
