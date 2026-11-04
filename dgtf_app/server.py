@@ -9484,7 +9484,10 @@ class Handler(BaseHTTPRequestHandler):
                                            "scheduler": {"present": _ls0.get("present"),
                                                          "entry_policy": _ls0.get("entry_policy"),
                                                          "shadow": _ls0.get("shadow"),
-                                                         "planned_skips": _ls0.get("planned_skips") or []}}
+                                                         "planned_skips": _ls0.get("planned_skips") or [],
+                                                         "goal": _ls0.get("goal") or {},
+                                                         "policy_path": _ls0.get("policy_path") or [],
+                                                         "added": _ls0.get("added") or []}}
                 pdao = root / "docs" / "dao_audit" / "dao_audit_latest.json"
                 if pdao.is_file():
                     d = json.loads(pdao.read_text(encoding="utf-8", errors="replace"))
