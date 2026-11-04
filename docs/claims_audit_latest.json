@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 238,
+ "n": 241,
  "counts": {
-  "mechanism": 125,
+  "mechanism": 127,
   "speculative": 4,
   "metaphor": 1,
   "partial": 8,
-  "refuted": 100
+  "refuted": 101
  },
  "missing": [],
  "bad": [],
@@ -2454,6 +2454,36 @@
     "docs/ascend_ready_simulation2_latest.json"
    ],
    "exists": 2,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C240",
+   "status": "mechanism",
+   "paths": [
+    "docs/ascend_real_final_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C241",
+   "status": "refuted",
+   "paths": [
+    "docs/ascend_real_final_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C242",
+   "status": "mechanism",
+   "paths": [
+    "docs/ascend_real_final_latest.json"
+   ],
+   "exists": 1,
    "missing": [],
    "ok": true
   }

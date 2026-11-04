@@ -265,6 +265,8 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_ascend_ready_simulation.py"])})
     out["checks"].append({"name": "ascend_ready_simulation2",
                           "result": _run([PY, "scripts/test_ascend_ready_simulation2.py"])})
+    out["checks"].append({"name": "ascend_real_final",
+                          "result": _run([PY, "scripts/test_ascend_real_final.py"])})
     blind = ROOT / "docs" / "blind_v1_results.json"
     out["blind_evidence"] = None
     if blind.is_file():

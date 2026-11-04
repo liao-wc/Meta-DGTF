@@ -9,6 +9,14 @@
  "guard_n": 1,
  "rows": [
   {
+   "pack": "20261105_025521_如何理解创造与秩序的关系.packed.json",
+   "source": "outputs",
+   "qtype": "decision",
+   "planned_skips": [],
+   "learned": {},
+   "guard_n_after": 0
+  },
+  {
    "pack": "20261105_023906_如何理解创造与秩序的关系.packed.json",
    "source": "outputs",
    "qtype": "decision",
@@ -154,14 +162,6 @@
   },
   {
    "pack": "20261104_031339_App是否应内置本地模型下载与校验.packed.json",
-   "source": "outputs",
-   "qtype": "boundary",
-   "planned_skips": [],
-   "learned": {},
-   "guard_n_after": 0
-  },
-  {
-   "pack": "20261104_030135_probe失败是否应默认降档而不是重试.packed.json",
    "source": "outputs",
    "qtype": "boundary",
    "planned_skips": [],

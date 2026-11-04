@@ -1,0 +1,17 @@
+{
+ "schema": "dgtf.ascend_real_final.v1",
+ "pack": "20261105_025521_如何理解创造与秩序的关系.packed.json",
+ "process_standard": {
+  "policy": "ascend",
+  "endpoint_layer": "1",
+  "endpoint_standard_ok": true,
+  "all_standard_ok": false,
+  "note": "ascend/descend 以终点层标准为准；dialectic 以 all 为准"
+ },
+ "process_ready": true,
+ "answer_ready": false,
+ "answer_quality": "unverified",
+ "reason": "答案未针对本题（答案为空）；跨视角一致性不足（α=-0.500 < 0.667（低于 Krippendorff 下限））",
+ "tokens": 342884,
+ "calls": 58
+}
