@@ -24,7 +24,7 @@
 2. 不允许把 mechanism 写成 validated；
 3. 每次提升状态必须引用可复现证据路径；
 4. C4–C7 若要推进，必须另立预注册实验，不能用户评审替代。
-| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（119/119 + blind 20/20） | mechanism |
+| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（120/120 + blind 20/20） | mechanism |
 | C14 | 预注册盲题可运行 | 新问题+运行前写定期望 | docs/blind_v1_results.json（4/4）；仍非外部盲评 | mechanism |
 | C15 | 外部盲评包可导出 | 匿名样本+rubric+评分模板 | docs/blind_review_v1/review_sheet.jsonl（8 条） | mechanism |
 | C16 | 过程保真与语义质量可分离 | 同批样本的过程分与语义 proxy 分 | docs/blind_review_v1/scores_summary_cloud_groups.json（盲测 1.33 / 生产 3.71）、blind_cloud_contrast_20261104.json（BL-03 local 1 vs cloud 3） | mechanism |
@@ -267,3 +267,6 @@
 | C253 | 发版就绪审计纳入新 policy 盲评 blocker | release_readiness | docs/release_readiness_latest.json | mechanism |
 | C254 | 候选 vs 正式答案的 A 类矛盾可被模式识别 | candidate conflict | scripts/test_candidate_vs_answer_conflict.py；docs/candidate_vs_answer_conflict_latest.json | mechanism |
 | C255 | 保存时冲突会把三处 ready 出口一起改 | 代码审计 | scripts/test_candidate_vs_answer_conflict.py；engine patch | mechanism |
+| C256 | 关系问题若答案只是子问题清单，focus 门 blocked | 回放 A/B | scripts/test_relation_focus_gate.py；docs/ontology/relation_focus_gate_20261105.md | mechanism |
+| C257 | 引擎会将 blocked focus 降级 ready | answer_gates + engine config | docs/ontology/relation_focus_gate_20261105.md | mechanism |
+| C258 | focus 门能提升答案语义质量 | 审计 | docs/ontology/relation_focus_gate_20261105.md（只阻未综合，不生成综合） | refuted |
