@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 278,
+ "n": 279,
  "counts": {
-  "mechanism": 153,
+  "mechanism": 154,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -2862,6 +2862,16 @@
    "status": "refuted",
    "paths": [
     "docs/arbitrary_real_run_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C280",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_app_route_visibility.py"
    ],
    "exists": 1,
    "missing": [],

@@ -293,6 +293,8 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_arbitrary_state_jumps.py"])})
     out["checks"].append({"name": "arbitrary_real_run",
                           "result": _run([PY, "scripts/test_arbitrary_real_run.py"])})
+    out["checks"].append({"name": "app_route_visibility",
+                          "result": _run([PY, "scripts/test_app_route_visibility.py"])})
     blind = ROOT / "docs" / "blind_v1_results.json"
     out["blind_evidence"] = None
     if blind.is_file():
