@@ -2731,6 +2731,13 @@ function renderDash(d) {
         + esc(String(_fidOnt.policy)) + ' · 张力 '
         + esc(String(_fidOnt.tension_kept != null ? _fidOnt.tension_kept : '-'))
         + ' · ' + esc(String(_fidOnt.integration || '-'));
+      const _fidSch = _fidOnt.scheduler || {};
+      if (_fidSch.present) {
+        _fidLine += ' · 层调度 ' + esc(String(_fidSch.entry_policy || '-'))
+          + (Array.isArray(_fidSch.planned_skips) && _fidSch.planned_skips.length
+            ? ' 计划跳过 ' + esc(_fidSch.planned_skips.join(',')) : '')
+          + (_fidSch.shadow ? '（shadow）' : '');
+      }
     }
     const _fidDao = _fid.dao_audit || {};
     if (_fidDao.verdict) {

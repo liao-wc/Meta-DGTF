@@ -147,6 +147,16 @@ def build_report(packed: dict) -> dict:
            "traversal": traversal(packed),
            "dao": {"audited": False, "status": "pending_human",
                    "note": "道审不由模型自评完成"}}
+    _ls = packed.get("layer_scheduler") if isinstance(packed.get("layer_scheduler"), dict) else {}
+    rep["layer_scheduler"] = {
+        "present": bool(_ls),
+        "entry_policy": _ls.get("entry_policy"),
+        "shadow": _ls.get("shadow"),
+        "enforce": _ls.get("enforce"),
+        "planned_skips": [t.get("layer") for t in (_ls.get("trace") or [])
+                          if isinstance(t, dict) and t.get("action") == "skip"],
+        "note": "实时层状态机：三公式入口保留；默认 shadow",
+    }
     rep["audit"] = audit_report(rep)
     return rep
 
