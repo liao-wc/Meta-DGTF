@@ -1,0 +1,20 @@
+{
+ "schema": "dgtf.clean_label_preview.v0",
+ "before": [
+  {
+   "claim": "clean[=:：\\s]*True",
+   "conflict": "closure_gap|有缺口|缺口\\s*[1-9]|遗留\\s*[1-9]"
+  },
+  {
+   "claim": "达标层\\s*4/4",
+   "conflict": "有缺口|缺口\\s*[1-9]|gaps?\\s*[1-9]"
+  }
+ ],
+ "after": [
+  {
+   "claim": "达标层\\s*4/4",
+   "conflict": "有缺口|缺口\\s*[1-9]|gaps?\\s*[1-9]"
+  }
+ ],
+ "note": "只改措辞（过程 clean 明确化），不修语义；旧矛盾计数应下降"
+}

@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 127,
+ "n": 129,
  "counts": {
-  "mechanism": 74,
+  "mechanism": 75,
   "speculative": 4,
   "metaphor": 1,
   "partial": 7,
-  "refuted": 41
+  "refuted": 42
  },
  "missing": [],
  "bad": [],
@@ -1313,6 +1313,27 @@
     "docs/ontology/answer_hygiene_contradictions_20261104.md"
    ],
    "exists": 2,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C128",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_clean_label.py",
+    "docs/clean_label_preview_latest.json"
+   ],
+   "exists": 2,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C129",
+   "status": "refuted",
+   "paths": [
+    "docs/clean_label_preview_latest.json"
+   ],
+   "exists": 1,
    "missing": [],
    "ok": true
   }
