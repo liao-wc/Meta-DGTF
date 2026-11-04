@@ -1,0 +1,163 @@
+{
+ "schema": "dgtf.i6_quarantine.v1",
+ "n": 26,
+ "policy": "历史产物不改写；仅隔离，不计入当前 readiness 声明；若重新进入 outputs 则判红。",
+ "packs": [
+  {
+   "pack": "20261022_185552_DeepSeekAPI的base.packed.json",
+   "qtype": "fact",
+   "ready_reason": "",
+   "i6": "FAIL"
+  },
+  {
+   "pack": "20261022_202654_Python中len函数的作用.packed.json",
+   "qtype": "fact",
+   "ready_reason": "",
+   "i6": "FAIL"
+  },
+  {
+   "pack": "20261023_082429_Python中len函数的作用.packed.json",
+   "qtype": "fact",
+   "ready_reason": "",
+   "i6": "FAIL"
+  },
+  {
+   "pack": "20261023_V2.2.0_full_baseline_replay.packed.json",
+   "qtype": "fact",
+   "ready_reason": "",
+   "i6": "FAIL"
+  },
+  {
+   "pack": "20261024_075807_如何决定一个四层推理系统先优化哪一层.packed.json",
+   "qtype": "decision",
+   "ready_reason": "",
+   "i6": "FAIL"
+  },
+  {
+   "pack": "20261024_082341_Python中len函数的作用是什.packed.json",
+   "qtype": "fact",
+   "ready_reason": "",
+   "i6": "FAIL"
+  },
+  {
+   "pack": "20261024_083648_Python中len函数的作用是什.packed.json",
+   "qtype": "fact",
+   "ready_reason": "",
+   "i6": "FAIL"
+  },
+  {
+   "pack": "20261024_163141_DeepSeekV41Flash.packed.json",
+   "qtype": "fact",
+   "ready_reason": "",
+   "i6": "FAIL"
+  },
+  {
+   "pack": "20261025_041804_为什么城市热岛效应在夜间比白天更明显.packed.json",
+   "qtype": "reasoning",
+   "ready_reason": "",
+   "i6": "FAIL"
+  },
+  {
+   "pack": "20261025_050504_11等于几.packed.json",
+   "qtype": "fact",
+   "ready_reason": "",
+   "i6": "FAIL"
+  },
+  {
+   "pack": "20261025_051705_11等于几.packed.json",
+   "qtype": "fact",
+   "ready_reason": "",
+   "i6": "FAIL"
+  },
+  {
+   "pack": "20261025_105951_为什么城市热岛效应在夜间比白天更明显.packed.json",
+   "qtype": "reasoning",
+   "ready_reason": "",
+   "i6": "FAIL"
+  },
+  {
+   "pack": "20261025_124928_在城市热岛研究中应该优先补观测还是优先.packed.json",
+   "qtype": "decision",
+   "ready_reason": "",
+   "i6": "FAIL"
+  },
+  {
+   "pack": "20261025_125104_光在水中传播的速度是多少.packed.json",
+   "qtype": "fact",
+   "ready_reason": "",
+   "i6": "FAIL"
+  },
+  {
+   "pack": "20261025_135045_在城市热岛研究中应该优先补观测还是优先.packed.json",
+   "qtype": "decision",
+   "ready_reason": "",
+   "i6": "FAIL"
+  },
+  {
+   "pack": "20261025_135055_为什么冬天的静电现象比夏天更常见.packed.json",
+   "qtype": "reasoning",
+   "ready_reason": "",
+   "i6": "FAIL"
+  },
+  {
+   "pack": "20261025_150956_为什么飞机在起飞前要除冰.packed.json",
+   "qtype": "reasoning",
+   "ready_reason": "",
+   "i6": "FAIL"
+  },
+  {
+   "pack": "20261025_151003_在选择保温材料时应该优先考虑导热系数还是.packed.json",
+   "qtype": "decision",
+   "ready_reason": "",
+   "i6": "FAIL"
+  },
+  {
+   "pack": "20261025_161052_长江的长度是多少千米.packed.json",
+   "qtype": "fact",
+   "ready_reason": "",
+   "i6": "FAIL"
+  },
+  {
+   "pack": "20261025_161055_珠穆朗玛峰的海拔是多少米.packed.json",
+   "qtype": "fact",
+   "ready_reason": "",
+   "i6": "FAIL"
+  },
+  {
+   "pack": "20261025_202810_为什么冬天的静电现象比夏天更常见.packed.json",
+   "qtype": "reasoning",
+   "ready_reason": "",
+   "i6": "FAIL"
+  },
+  {
+   "pack": "20261026_005148_扩内需与新质生产力会改变哪些行业.packed.json",
+   "qtype": "reasoning",
+   "ready_reason": "",
+   "i6": "FAIL"
+  },
+  {
+   "pack": "20261026_071039_为什么在高原上煮饭更容易夹生.packed.json",
+   "qtype": "reasoning",
+   "ready_reason": "",
+   "i6": "FAIL"
+  },
+  {
+   "pack": "20261026_080125_为什么海水是咸的.packed.json",
+   "qtype": "reasoning",
+   "ready_reason": "",
+   "i6": "FAIL"
+  },
+  {
+   "pack": "20261026_100307_AIAgent会先取代哪类工作.packed.json",
+   "qtype": "reasoning",
+   "ready_reason": "",
+   "i6": "FAIL"
+  },
+  {
+   "pack": "20261026_170458_部分血液蛋白水平与前列腺癌风险相关，这项.packed.json",
+   "qtype": "reasoning",
+   "ready_reason": "",
+   "i6": "FAIL"
+  }
+ ]
+}
