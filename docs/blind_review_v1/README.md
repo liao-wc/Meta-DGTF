@@ -11,6 +11,8 @@
 
 ## 组成
 
+- review_sheet.jsonl 含 readiness（answer_ready/quality/reason/flags），评审者据此判断截断/未完成；
+
 - 4 条预注册盲测（local 链，过程保真 4/4）；
 - 4 条已验证生产答案（verified production）；
 - 全部去除引擎/App/模型身份，只保留问题、答案、过程签名。
