@@ -1,10 +1,12 @@
 {
  "schema": "dgtf.self_defeat_guard_real.v1",
- "pack": "20261105_021125_如何理解创造与秩序的关系.packed.json",
+ "pack": "20261105_005909_如何理解创造与秩序的关系.packed.json",
  "raw_ready": true,
  "guarded_ready": false,
- "reason": "答案自陈换题/伪合，禁止 ready：没有正面回答",
+ "reason": "答案自陈换题/伪合，禁止 ready：伪合,换题,原问题.{0,12}(仍|没有).{0,8}(悬|答|回答)",
  "self_defeat": [
-  "没有正面回答"
+  "伪合",
+  "换题",
+  "原问题.{0,12}(仍|没有).{0,8}(悬|答|回答)"
  ]
 }

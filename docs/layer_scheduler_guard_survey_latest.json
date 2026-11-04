@@ -9,6 +9,14 @@
  "guard_n": 1,
  "rows": [
   {
+   "pack": "20261105_023906_如何理解创造与秩序的关系.packed.json",
+   "source": "outputs",
+   "qtype": "decision",
+   "planned_skips": [],
+   "learned": {},
+   "guard_n_after": 0
+  },
+  {
    "pack": "20261105_021125_如何理解创造与秩序的关系.packed.json",
    "source": "outputs",
    "qtype": "decision",
@@ -156,14 +164,6 @@
    "pack": "20261104_030135_probe失败是否应默认降档而不是重试.packed.json",
    "source": "outputs",
    "qtype": "boundary",
-   "planned_skips": [],
-   "learned": {},
-   "guard_n_after": 0
-  },
-  {
-   "pack": "20261104_025316_远程访问默认开放还是显式白名单.packed.json",
-   "source": "outputs",
-   "qtype": "fact",
    "planned_skips": [],
    "learned": {},
    "guard_n_after": 0

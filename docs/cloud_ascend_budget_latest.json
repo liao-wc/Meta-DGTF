@@ -1,0 +1,192 @@
+{
+ "schema": "dgtf.cloud_ascend_budget.v1",
+ "pack": "20261105_023906_如何理解创造与秩序的关系.packed.json",
+ "goal": {
+  "policy": "ascend",
+  "start": "0",
+  "end": "1",
+  "started": true,
+  "reached_end": true,
+  "traversed": [
+   "0",
+   "1",
+   "both"
+  ],
+  "can_stop": true
+ },
+ "tokens": 847971,
+ "calls": 110,
+ "quality": {
+  "coverage": 1.0,
+  "coverage_basis": "decidable_weighted",
+  "answered": 3,
+  "answerable_total": 3,
+  "tri_state": [
+   0,
+   0
+  ],
+  "tri_ratio": null,
+  "tri_ratio_kind": "raw_agreement",
+  "tri_ratio_note": "",
+  "tri_agreement_raw": null,
+  "tri_consistency": null,
+  "tri_agreement": null,
+  "tri_alpha": -0.19999999999999996,
+  "tri_kappa": 0.0,
+  "tri_alpha_units": 6,
+  "tri_alpha_verdict": "不可靠（α<0.667，Krippendorff 下限）",
+  "tri_alpha_kind": "inter_perspective",
+  "tri_test_retest_alpha": null,
+  "tri_test_retest_units": 0,
+  "tri_quality": "unmeasured",
+  "tri_reliable": false,
+  "tri_unreliable": true,
+  "tri_distribution": {
+   "decidable": 1,
+   "partial": 2,
+   "undecidable": 3
+  },
+  "decision_actions": 3,
+  "not_do": 2,
+  "flags": [
+   "duty_short",
+   "probe_no_target_covered",
+   "all_closure_unavailable",
+   "core_audit_gaps"
+  ],
+  "layers": [
+   {
+    "entry": "0",
+    "rounds": 2,
+    "stop": "修行目标已达成（层面边际新增率 0.000 < 0.10，Heaps 饱和 ⇒ ",
+    "flags": [
+     "duty_short"
+    ],
+    "quality": "duty_short",
+    "divergence": ""
+   },
+   {
+    "entry": "1",
+    "rounds": 5,
+    "stop": "研究目标已达成（确定率连续 2 圈不涨 = 0.556，各层面已有答案）",
+    "flags": [
+     "probe_no_target_covered",
+     "duty_short"
+    ],
+    "quality": "probe_no_target_covered、duty_short",
+    "divergence": "平稳"
+   },
+   {
+    "entry": "both",
+    "rounds": 4,
+    "stop": "",
+    "flags": [
+     "duty_short"
+    ],
+    "quality": "duty_short",
+    "divergence": "收敛"
+   }
+  ],
+  "flags_normalized": [
+   "duty_short",
+   "probe_no_target_covered",
+   "all_closure_unavailable",
+   "core_audit_gaps"
+  ],
+  "flags_info": {
+   "process": [
+    "duty_short"
+   ],
+   "coverage": [
+    "probe_no_target_covered",
+    "all_closure_unavailable"
+   ],
+   "other": [
+    "core_audit_gaps"
+   ]
+  },
+  "process_flags": [
+   "duty_short"
+  ],
+  "answer_ready": false,
+  "raw_answer_ready": false,
+  "process_ready": false,
+  "answer_quality": "unverified",
+  "answer_summary": {
+   "question_type": "decision",
+   "answer": "子问题1：撤回的条件是追认方发现出手与已存规则或预期不符；撤回后刀痕保留，因为撤回是新增一次改计数，日志/状态变更不擦除。子问题2：推理与上下文两项可被独立基准测出（如推理基准、长上下文基准），成本与延迟需运行时测量；公开页未给具体基准，但可设计对照实验。子问题5：三条材料时间相邻不能构成因果，因为各自时间尺子不同（发布节奏、工程判断、学术评价），落刀判定需按各自尺子分别核对。",
+   "evidence_ids": [],
+   "official_evidence_ids": [],
+   "gaps": [],
+   "consistency": {
+    "status": "not_comp",
+    "retrieval_dates": [],
+    "reasoning_dates": []
+   },
+   "answer_ready": false,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_quality": "unverified",
+   "stop_reason": "",
+   "depth": {
+    "structured_chars": 3534,
+    "citations": 2,
+    "layers": 4,
+    "layers_standard": 3,
+    "claims": 4,
+    "claim_gaps": []
+   },
+   "answer_ready_reason": "未就绪：过程合同=未通过，原始就绪=否，答案质量=unverified，题型=decision",
+   "verification": {
+    "answer_correctness_verified": false,
+    "process_contract_verified": false,
+    "evidence_basis": "none",
+    "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+   }
+  },
+  "depth": {
+   "structured_chars": 3534,
+   "citations": 2,
+   "layers": 4,
+   "layers_standard": 3,
+   "claims": 4,
+   "claim_gaps": []
+  },
+  "answer_gates": {
+   "schema": "dgtf.answer_gates.v1",
+   "verdict": "caveat",
+   "relevance": {
+    "verdict": "weak",
+    "reason": "中文锚 '如何理解' 未命中答案（弱判据，未命中不放行降级）",
+    "anchor": "如何理解",
+    "kind": "unknown"
+   },
+   "agreement": {
+    "verdict": "low",
+    "reason": "α=-0.200 < 0.667（低于 Krippendorff 下限）",
+    "alpha": -0.19999999999999996
+   },
+   "qtype": "decision"
+  },
+  "answer_ready_reason": "未就绪：过程合同=未通过，原始就绪=否，答案质量=unverified，题型=decision",
+  "verification": {
+   "answer_correctness_verified": false,
+   "process_contract_verified": false,
+   "evidence_basis": "none",
+   "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+  },
+  "alert": {
+   "block": [
+    "core_audit_gaps"
+   ],
+   "warn": [
+    "all_closure_unavailable"
+   ],
+   "info": [
+    "duty_short",
+    "probe_no_target_covered"
+   ],
+   "max_level": "block"
+  }
+ }
+}

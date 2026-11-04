@@ -1,9 +1,29 @@
 {
  "schema": "dgtf.state_route_ab.v0",
  "n": 20,
- "skipped_layers_total": 8,
+ "skipped_layers_total": 7,
  "risk_rows": 0,
  "rows": [
+  {
+   "pack": "20261105_023906_如何理解创造与秩序的关系.packed.json",
+   "qtype": "decision",
+   "actual": [
+    "0",
+    "1"
+   ],
+   "selected": [
+    "both",
+    "all"
+   ],
+   "execution": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "skipped": [],
+   "risks": []
+  },
   {
    "pack": "20261105_021125_如何理解创造与秩序的关系.packed.json",
    "qtype": "decision",
@@ -423,29 +443,6 @@
     "all"
    ],
    "skipped": [],
-   "risks": []
-  },
-  {
-   "pack": "20261104_025316_远程访问默认开放还是显式白名单.packed.json",
-   "qtype": "fact",
-   "actual": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "selected": [
-    "1",
-    "both"
-   ],
-   "execution": [
-    "0",
-    "1",
-    "both"
-   ],
-   "skipped": [
-    "all"
-   ],
    "risks": []
   }
  ],

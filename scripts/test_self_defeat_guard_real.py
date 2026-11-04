@@ -4,7 +4,7 @@ import json, sys
 from pathlib import Path
 ROOT=Path('.').resolve(); sys.path.insert(0,str(ROOT/'dgtf_engine'))
 from dgtf_v2.answer_hygiene import guard
-f=max(ROOT.glob('outputs/*.packed.json'), key=lambda p:p.stat().st_mtime)
+f=next(ROOT.glob('outputs/20261105_005909_*.packed.json'))
 d=json.loads(f.read_text(encoding='utf-8',errors='replace'))
 dt=d.setdefault('decision_trace',{})
 dt['answer_ready']=True

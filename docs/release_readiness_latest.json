@@ -4,17 +4,17 @@
  "engine_version": "V2.3.1",
  "gate": {
   "pass": 108,
-  "fail": 0
+  "fail": 1
  },
  "claims": {
   "ok": true,
-  "n": 230,
+  "n": 232,
   "counts": {
-   "mechanism": 120,
+   "mechanism": 121,
    "speculative": 4,
    "metaphor": 1,
    "partial": 7,
-   "refuted": 98
+   "refuted": 99
   }
  },
  "app_selftest": {
@@ -32,6 +32,7 @@
   "engine-v1.30.4"
  ],
  "blockers": [
+  "fidelity_gate fail",
   "no external human blind review on record",
   "standalone synthesis is optional (engine flag), not App-default",
   "semantic premises still unproven in best-scoring answers"
