@@ -24,7 +24,7 @@
 2. 不允许把 mechanism 写成 validated；
 3. 每次提升状态必须引用可复现证据路径；
 4. C4–C7 若要推进，必须另立预注册实验，不能用户评审替代。
-| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（106/106 + blind 19/19） | mechanism |
+| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（107/107 + blind 19/19） | mechanism |
 | C14 | 预注册盲题可运行 | 新问题+运行前写定期望 | docs/blind_v1_results.json（4/4）；仍非外部盲评 | mechanism |
 | C15 | 外部盲评包可导出 | 匿名样本+rubric+评分模板 | docs/blind_review_v1/review_sheet.jsonl（8 条） | mechanism |
 | C16 | 过程保真与语义质量可分离 | 同批样本的过程分与语义 proxy 分 | docs/blind_review_v1/scores_summary_cloud_groups.json（盲测 1.33 / 生产 3.71）、blind_cloud_contrast_20261104.json（BL-03 local 1 vs cloud 3） | mechanism |
@@ -236,3 +236,6 @@
 | C222 | 引擎可选 --standalone-answer 集成外部综合且不改 ready | engine flag | scripts/test_standalone_engine_flag.py；docs/ontology/standalone_engine_flag_20261105.md | mechanism |
 | C223 | 外部综合默认开启 | 默认路径 | docs/ontology/standalone_engine_flag_20261105.md（默认关） | refuted |
 | C224 | 外部综合会改变 answer_ready/verified | 代码审计 | docs/ontology/standalone_engine_flag_20261105.md（不改） | refuted |
+| C225 | App API 可显式透传 --standalone-answer | engine_runner bool flag | scripts/test_app_standalone_opt.py；docs/ontology/app_standalone_opt_20261105.md | mechanism |
+| C226 | App 默认开启外部综合 | 默认路径 | docs/ontology/app_standalone_opt_20261105.md（默认不传） | refuted |
+| C227 | App UI 已有外部综合开关 | 代码检查 | docs/ontology/app_standalone_opt_20261105.md（无 UI） | refuted |

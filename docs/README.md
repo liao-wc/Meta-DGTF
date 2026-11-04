@@ -22,6 +22,7 @@
 | `docs/ontology/answer_hygiene_20261104.md` | **答案卫生**：真实 pack 仍含 WEB-NEED；仅检测未阻断 |
 | `docs/ontology/answer_integrity_audit_20261104.md` | **答案完整性**：3/3 模板泄漏；clean_n=0 |
 | `docs/ontology/resume_ckpt_cli_20261105.md` | **续跑 CLI**：--resume-ckpt；预算需大于累计消耗 |
+| `docs/ontology/app_standalone_opt_20261105.md` | **App API opt-in**：显式透传；无 UI/默认 |
 | `docs/ontology/standalone_engine_flag_20261105.md` | **引擎可选 flag**：默认关；外部综合不改 ready |
 | `docs/ontology/standalone_cli2_blind_20261105.md` | **护栏 CLI**：overall 仍 4；支点仍是定义展开 |
 | `docs/ontology/standalone_cli_blind_20261105.md` | **CLI 真跑**：overall 4；依赖未证观察 |
