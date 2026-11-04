@@ -8,6 +8,13 @@ from pathlib import Path
 
 MARKERS = ("===WEB-NEED===",)
 DANGER = ("clean=True", "4/4 达标", "过程门 ✅")
+SELF_DEFEAT_PATTERNS = [
+    r"伪合",
+    r"换题",
+    r"答非所问",
+    r"没有正面回答",
+    r"原问题.{0,12}(仍|没有).{0,8}(悬|答|回答)",
+]
 CONTRADICTION_PATTERNS = [
     (r"clean[=:：\s]*True", r"closure_gap|有缺口|缺口\s*[1-9]|遗留\s*[1-9]"),
     (r"达标层\s*4/4", r"有缺口|缺口\s*[1-9]|gaps?\s*[1-9]"),
@@ -21,8 +28,10 @@ def scan(text: str) -> dict:
     contra = [{"claim": a, "conflict": b}
               for a, b in CONTRADICTION_PATTERNS
               if re.search(a, t) and re.search(b, t)]
+    self_defeat = [pat for pat in SELF_DEFEAT_PATTERNS if re.search(pat, t)]
     return {"markers": found, "danger_claims": danger,
             "contradictions": contra,
+            "self_defeat": self_defeat,
             "clean": (not found) and (not danger) and (not contra),
             "chars": len(t)}
 
@@ -52,6 +61,11 @@ def guard(packed: dict, answer_text: str = "") -> dict:
     rep["note"] = "只检测，不自动改答案语义"
     packed["answer_hygiene"] = rep
     dt = packed.get("decision_trace") or {}
+    if rep.get("self_defeat") and dt.get("answer_ready"):
+        dt["raw_answer_ready"] = bool(dt.get("raw_answer_ready") or True)
+        dt["answer_ready"] = False
+        dt["answer_ready_reason"] = (
+            "答案自陈换题/伪合，禁止 ready：" + ",".join(rep["self_defeat"])[:120])
     if (not rep.get("clean")) and dt.get("answer_ready"):
         dt["raw_answer_ready"] = bool(dt.get("raw_answer_ready") or True)
         dt["answer_ready"] = False

@@ -24,7 +24,7 @@
 2. 不允许把 mechanism 写成 validated；
 3. 每次提升状态必须引用可复现证据路径；
 4. C4–C7 若要推进，必须另立预注册实验，不能用户评审替代。
-| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（78/78 + blind 4/4） | mechanism |
+| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（80/80 + blind 5/5） | mechanism |
 | C14 | 预注册盲题可运行 | 新问题+运行前写定期望 | docs/blind_v1_results.json（4/4）；仍非外部盲评 | mechanism |
 | C15 | 外部盲评包可导出 | 匿名样本+rubric+评分模板 | docs/blind_review_v1/review_sheet.jsonl（8 条） | mechanism |
 | C16 | 过程保真与语义质量可分离 | 同批样本的过程分与语义 proxy 分 | docs/blind_review_v1/scores_summary_cloud_groups.json（盲测 1.33 / 生产 3.71）、blind_cloud_contrast_20261104.json（BL-03 local 1 vs cloud 3） | mechanism |
@@ -176,3 +176,6 @@
 | C162 | 续跑预算低于快照累计消耗仍可继续 | 云续跑实验 | docs/ontology/resume_ckpt_cli_20261105.md（立即 token 预算到点） | refuted |
 | C163 | 云 dialectic 可四层到 all 且 verified+ready=true | 真云完整跑 | docs/cloud_dialectic_final_latest.json；scripts/test_cloud_dialectic_final.py | mechanism |
 | C164 | 云 dialectic 成本可忽略 | 成本读数 | docs/cloud_dialectic_final_latest.json（146 calls / 1,197,680 tokens） | refuted |
+| C165 | 云 ready 答案通过独立语义盲评 | 独立 blind review | docs/blind_cloud_final/scores_reviewer.json（overall 2, directness 1） | refuted |
+| C166 | answer_ready=true 意味着正面回答原问题 | 盲评 + 账本自陈 | docs/ontology/cloud_ready_blind_review_20261105.md | refuted |
+| C167 | answer_hygiene 能拦住自陈换题/伪合 | self_defeat guard | scripts/test_self_defeat_guard_real.py；docs/self_defeat_guard_latest.json | mechanism |
