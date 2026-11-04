@@ -24,7 +24,7 @@
 2. 不允许把 mechanism 写成 validated；
 3. 每次提升状态必须引用可复现证据路径；
 4. C4–C7 若要推进，必须另立预注册实验，不能用户评审替代。
-| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（98/98 + blind 16/16） | mechanism |
+| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（99/99 + blind 17/17） | mechanism |
 | C14 | 预注册盲题可运行 | 新问题+运行前写定期望 | docs/blind_v1_results.json（4/4）；仍非外部盲评 | mechanism |
 | C15 | 外部盲评包可导出 | 匿名样本+rubric+评分模板 | docs/blind_review_v1/review_sheet.jsonl（8 条） | mechanism |
 | C16 | 过程保真与语义质量可分离 | 同批样本的过程分与语义 proxy 分 | docs/blind_review_v1/scores_summary_cloud_groups.json（盲测 1.33 / 生产 3.71）、blind_cloud_contrast_20261104.json（BL-03 local 1 vs cloud 3） | mechanism |
@@ -219,3 +219,6 @@
 | C205 | 两种构成的关系是独立论证而非定义合成 | 第十二次盲评 | docs/blind_standalone_v9/scores_reviewer.json（定义合成） | refuted |
 | C206 | PR 三情形提供了独立证据 | 第十二次盲评 | docs/blind_standalone_v9/scores_reviewer.json（按时序复述定义） | refuted |
 | C207 | v9 的可反驳条件不是定义检验 | 第十二次盲评 | docs/blind_standalone_v9/scores_reviewer.json（定义检验） | refuted |
+| C208 | v10 可重回 overall 5 | 第十三次盲评 | docs/blind_standalone_v10/scores_reviewer.json（overall 5） | mechanism |
+| C209 | v10 的两个锚点是独立证据而非按结论裁剪 | 第十三次盲评 | docs/blind_standalone_v10/scores_reviewer.json（按结论裁剪） | refuted |
+| C210 | 数学锚点前提已获独立理由 | 第十三次盲评 | docs/blind_standalone_v10/scores_reviewer.json（未提供） | refuted |
