@@ -24,7 +24,7 @@
 2. 不允许把 mechanism 写成 validated；
 3. 每次提升状态必须引用可复现证据路径；
 4. C4–C7 若要推进，必须另立预注册实验，不能用户评审替代。
-| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（135/135 + blind 21/21） | mechanism |
+| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（136/136 + blind 21/21） | mechanism |
 | C14 | 预注册盲题可运行 | 新问题+运行前写定期望 | docs/blind_v1_results.json（4/4）；仍非外部盲评 | mechanism |
 | C15 | 外部盲评包可导出 | 匿名样本+rubric+评分模板 | docs/blind_review_v1/review_sheet.jsonl（8 条） | mechanism |
 | C16 | 过程保真与语义质量可分离 | 同批样本的过程分与语义 proxy 分 | docs/blind_review_v1/scores_summary_cloud_groups.json（盲测 1.33 / 生产 3.71）、blind_cloud_contrast_20261104.json（BL-03 local 1 vs cloud 3） | mechanism |
@@ -315,3 +315,6 @@
 | C301 | 子 policy 压栈后会清父快照并重跑（而非直接复用） | 代码审计 | docs/policy_force_rerun_latest.json | mechanism |
 | C302 | 子 policy 压栈后会强制重跑其路线（不再直接复用快照） | 真跑 | docs/policy_force_rerun_latest.json | mechanism |
 | C303 | 强制重跑子 policy 已完整到达终点并返回父路线 | 真跑 | docs/policy_force_rerun_latest.json（预算截断） | refuted |
+| C304 | 跳 policy 后完成子终点再返回父路线的路由语义 | 零成本 dry run | docs/frame_routing_dry_latest.json | mechanism |
+| C305 | 子 policy 清父快照后重跑并完整返回（dry 路由） | 零成本 dry run | docs/frame_routing_dry_latest.json | mechanism |
+| C306 | 子 policy 完整返回已真云验证 | 真跑 | docs/policy_force_rerun_latest.json（预算截断） | refuted |

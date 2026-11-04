@@ -1,10 +1,52 @@
 {
  "schema": "dgtf.layer_scheduler_replay.v0",
  "n": 20,
- "entries": 56,
+ "entries": 52,
  "planned_skips": 0,
  "risk_rows": 0,
  "rows": [
+  {
+   "route": [
+    "0",
+    "1"
+   ],
+   "planned_skips": [],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    }
+   ],
+   "pack": "20261105_073101_如何理解创造与秩序的关系.packed.json"
+  },
+  {
+   "route": [
+    "0",
+    "1"
+   ],
+   "planned_skips": [],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    }
+   ],
+   "pack": "20261105_073025_如何理解创造与秩序的关系.packed.json"
+  },
   {
    "route": [
     "0",
@@ -454,72 +496,6 @@
     }
    ],
    "pack": "20261104_233819_如何理解创造与秩序的关系.packed.json"
-  },
-  {
-   "route": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "1",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "both",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "all",
-     "planned": "run",
-     "why": ""
-    }
-   ],
-   "pack": "20261104_233453_如何理解创造与秩序的关系.packed.json"
-  },
-  {
-   "route": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "1",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "both",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "all",
-     "planned": "run",
-     "why": ""
-    }
-   ],
-   "pack": "20261104_233432_濡備綍鐞嗚В鍒涢犱笌绉簭鐨勫叧绯伙紵.packed.json"
   }
  ],
  "guard": {},
