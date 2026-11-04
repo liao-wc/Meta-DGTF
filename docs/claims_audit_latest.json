@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 156,
+ "n": 159,
  "counts": {
-  "mechanism": 90,
+  "mechanism": 91,
   "speculative": 4,
   "metaphor": 1,
   "partial": 7,
-  "refuted": 54
+  "refuted": 56
  },
  "missing": [],
  "bad": [],
@@ -1617,6 +1617,37 @@
    "status": "refuted",
    "paths": [
     "docs/ontology/answer_capability_plan_20261104.md"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C157",
+   "status": "mechanism",
+   "paths": [
+    "docs/cloud_dialectic_full_latest.json",
+    "scripts/test_cloud_dialectic_full.py"
+   ],
+   "exists": 2,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C158",
+   "status": "refuted",
+   "paths": [
+    "docs/cloud_dialectic_full_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C159",
+   "status": "refuted",
+   "paths": [
+    "docs/cloud_dialectic_full_latest.json"
    ],
    "exists": 1,
    "missing": [],

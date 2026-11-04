@@ -1,10 +1,97 @@
 {
  "schema": "dgtf.layer_scheduler_replay.v0",
  "n": 20,
- "entries": 80,
+ "entries": 78,
  "planned_skips": 0,
  "risk_rows": 0,
  "rows": [
+  {
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "planned_skips": [],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "both",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "all",
+     "planned": "run",
+     "why": ""
+    }
+   ],
+   "pack": "20261104_233453_如何理解创造与秩序的关系.packed.json"
+  },
+  {
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "planned_skips": [],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "both",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "all",
+     "planned": "run",
+     "why": ""
+    }
+   ],
+   "pack": "20261104_233432_濡備綍鐞嗚В鍒涢犱笌绉簭鐨勫叧绯伙紵.packed.json"
+  },
+  {
+   "route": [
+    "0",
+    "1"
+   ],
+   "planned_skips": [],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    }
+   ],
+   "pack": "20261104_230252_如何理解创造与秩序的关系.packed.json"
+  },
   {
    "route": [
     "0",
@@ -565,105 +652,6 @@
     }
    ],
    "pack": "20261104_020648_产物索引继续签名缓存还是改为增量索引.packed.json"
-  },
-  {
-   "route": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "1",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "both",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "all",
-     "planned": "run",
-     "why": ""
-    }
-   ],
-   "pack": "20261104_020109_知识库是否接入外部搜索.packed.json"
-  },
-  {
-   "route": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "1",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "both",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "all",
-     "planned": "run",
-     "why": ""
-    }
-   ],
-   "pack": "20261104_014942_EML的元认知记忆是否应影响laye.packed.json"
-  },
-  {
-   "route": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "1",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "both",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "all",
-     "planned": "run",
-     "why": ""
-    }
-   ],
-   "pack": "20261104_013824_DSH守护是否应自动关闭低风险提案.packed.json"
   }
  ],
  "guard": {},
