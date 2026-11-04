@@ -24,7 +24,7 @@
 2. 不允许把 mechanism 写成 validated；
 3. 每次提升状态必须引用可复现证据路径；
 4. C4–C7 若要推进，必须另立预注册实验，不能用户评审替代。
-| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（65/65 + blind 4/4） | mechanism |
+| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（66/66 + blind 4/4） | mechanism |
 | C14 | 预注册盲题可运行 | 新问题+运行前写定期望 | docs/blind_v1_results.json（4/4）；仍非外部盲评 | mechanism |
 | C15 | 外部盲评包可导出 | 匿名样本+rubric+评分模板 | docs/blind_review_v1/review_sheet.jsonl（8 条） | mechanism |
 | C16 | 过程保真与语义质量可分离 | 同批样本的过程分与语义 proxy 分 | docs/blind_review_v1/scores_summary_cloud_groups.json（盲测 1.33 / 生产 3.71）、blind_cloud_contrast_20261104.json（BL-03 local 1 vs cloud 3） | mechanism |
@@ -150,3 +150,5 @@
 | C136 | 引擎残余 clean 标签已全部改为过程口径 | 源码测试 | scripts/test_engine_clean_labels.py；docs/ontology/dialectic_residual_20261104.md | mechanism |
 | C137 | 当前 dialectic 真实产物已无 clean=True | 补丁后 dialectic 真跑 | docs/after_residual_dialectic_real_latest.json；scripts/test_after_residual_dialectic.py | mechanism |
 | C138 | 卫生检测 clean 等于 dialectic 答案可用 | 补丁后真跑 | docs/after_residual_dialectic_real_latest.json（ready=false, unverified） | refuted |
+| C139 | 三 policy 已完成第二轮匿名独立 AI 盲评 | blind v2 | docs/ontology/policy_blind_review_v2_20261104.md；docs/blind_policy_v2/scores_reviewer.json | mechanism |
+| C140 | 标签/卫生修复提升了盲评语义分 | blind v1 vs v2 | docs/blind_policy_v2/scores_reviewer.json（overall A=2,B=2,C=2） | refuted |
