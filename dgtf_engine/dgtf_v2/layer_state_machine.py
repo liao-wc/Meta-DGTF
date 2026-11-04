@@ -12,6 +12,10 @@ import json
 from pathlib import Path as _Path
 
 try:
+    from .traversal_goal import goal_status as _goal_status
+except Exception:  # noqa: BLE001
+    _goal_status = lambda *a, **k: {}
+try:
     from .traversal_plan import PASSES as _PASSES
 except Exception:  # noqa: BLE001
     _PASSES = {}
@@ -73,6 +77,8 @@ class LayerScheduler:
         self.entry_policy = str(entry_policy or "ascend")
         self.qtype = str(qtype or infer_qtype(question))
         self.entry_route = self._entry_route(self.entry_policy)
+        self.traversed = []
+        self.goal = _goal_status(self.entry_policy, self.traversed)
         self.enforce = bool(enforce)
         self.guard_path = _Path(guard_path) if guard_path else default_guard_path()
         self.guard = dict(guard if guard is not None else load_guard(self.guard_path))
@@ -155,6 +161,9 @@ class LayerScheduler:
         elif entry == "all":
             self.state["actions_all"] = len(_l(v.get("actions")))
             self.state["residual_all"] = len(_l(v.get("residual_risks")))
+        if entry not in self.traversed:
+            self.traversed.append(entry)
+        self.goal = _goal_status(self.entry_policy, self.traversed)
         if self.state["threads_both"] > 0 or self.state["amps0"] > 0:
             self.state["tension_seen"] = True
         added = []
@@ -219,8 +228,12 @@ class LayerScheduler:
                 pass
         return learned
 
+    def should_stop(self) -> bool:
+        return bool((self.goal or {}).get("can_stop"))
+
     def snapshot(self) -> dict:
-        return {"schema": "dgtf.layer_scheduler.v0", "entry_policy": self.entry_policy,
+        return {"schema": "dgtf.layer_scheduler.v0",
+                "goal": dict(self.goal or {}), "entry_policy": self.entry_policy,
                 "qtype": self.qtype, "allow_relaxed": self.allow_relaxed,
                 "entry_route": list(self.entry_route), "route": list(self.route),
                 "enforce": self.enforce, "shadow": not self.enforce,
