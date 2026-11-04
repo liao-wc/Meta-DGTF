@@ -2,11 +2,25 @@
  "schema": "dgtf.traversal_policy_route_audit.v0",
  "n": 20,
  "counts": {
-  "descend": 3,
-  "ascend": 17,
+  "descend": 2,
+  "ascend": 18,
   "dialectic": 0
  },
  "rows": [
+  {
+   "pack": "20261105_023906_如何理解创造与秩序的关系.packed.json",
+   "policy": "ascend",
+   "why": "新领域/构造",
+   "suggested_layers": [
+    "0",
+    "1"
+   ],
+   "cost_ref": 86830,
+   "actual_route": [
+    "0",
+    "1"
+   ]
+  },
   {
    "pack": "20261105_021125_如何理解创造与秩序的关系.packed.json",
    "policy": "ascend",
@@ -304,26 +318,10 @@
     "both",
     "all"
    ]
-  },
-  {
-   "pack": "20261104_025316_远程访问默认开放还是显式白名单.packed.json",
-   "policy": "descend",
-   "why": "已有框架需被打破",
-   "suggested_layers": [
-    "1",
-    "0"
-   ],
-   "cost_ref": 81002,
-   "actual_route": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ]
   }
  ],
  "cost_if_all_dialectic": 4338120,
- "cost_if_suggested": 1719116,
- "estimated_saving_ratio": 0.604,
+ "cost_if_suggested": 1724944,
+ "estimated_saving_ratio": 0.602,
  "note": "成本参考来自同题真跑；不是质量保证；建议未执行"
 }

@@ -44,6 +44,7 @@
 | `docs/ontology/answer_candidate_conflicts_20261105.md` | **候选冲突**：签字位置 vs 产量问题；冲突拒 ready |
 | `docs/ontology/answer_candidates_blind_20261105.md` | **候选答案盲评**：directness 1→2，overall 仍 2；内部矛盾 |
 | `docs/ontology/cloud_ready_blind_review_20261105.md` | **ready 答案盲评 2 分**：偷换论题；自陈换题护栏 |
+| `docs/ontology/cloud_ascend_budget_20261105.md` | **加倍预算仍不 ready**：848k tokens；unverified |
 | `docs/ontology/cloud_ascend_descend_20261105.md` | **云 ascend/descend 终点**：均 reached_end；ready=false |
 | `docs/ontology/cloud_dialectic_final_20261105.md` | **云 dialectic 完整 ready**：4 层、verified、ready=true、1.2M tokens |
 | `docs/ontology/cloud_dialectic_resume2_20261104.md` | **云 dialectic 到 all**：verified，但 ready=false（预算截断） |
