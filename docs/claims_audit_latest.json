@@ -1,16 +1,19 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 14,
+ "n": 15,
  "counts": {
-  "mechanism": 6,
+  "mechanism": 7,
   "speculative": 4,
   "metaphor": 1,
   "partial": 3
  },
- "missing": [],
+ "missing": [
+  "id",
+  "missing"
+ ],
  "bad": [],
  "speculative": 4,
- "ok": true,
+ "ok": false,
  "rows": [
   {
    "id": "C1",
@@ -107,8 +110,10 @@
   {
    "id": "C12",
    "status": "partial",
-   "paths": [],
-   "exists": 0,
+   "paths": [
+    "docs/blind_review_v1/README.md"
+   ],
+   "exists": 1,
    "missing": [],
    "ok": true
   },
@@ -130,6 +135,18 @@
    ],
    "exists": 1,
    "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C15",
+   "status": "mechanism",
+   "paths": [
+    "docs/blind_review_v1/review_sheet.json"
+   ],
+   "exists": 0,
+   "missing": [
+    "docs/blind_review_v1/review_sheet.json"
+   ],
    "ok": true
   }
  ]
