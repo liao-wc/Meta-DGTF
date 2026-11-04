@@ -52,6 +52,7 @@
 | C38 | 引擎已执行 descend/dialectic | 引擎 pass 调度 | docs/ontology/traversal_engine_design_v1.md（engine_supported=false） | refuted |
 | C39 | App→本地/云/引擎→pack→ontology→trace→道审→议程全链路可离线串通 | 9 stage 全链路审计 | docs/fullchain_audit_20261104.md；docs/fullchain_latest.json | mechanism |
 | C40 | 可按状态选择 0/1/both/all 并区分执行前提 | 选层纯函数 + 事实/冲突/决策/边界测试 | docs/ontology/state_driven_layers_v1.md；scripts/test_state_selector.py | mechanism |
-| C41 | 引擎/App 已按状态选层执行 | 默认 route 已改 | docs/ontology/state_driven_layers_v1.md（尚未接入，仍共同骨架） | refuted |
+| C41 | 引擎/App 已按状态选层执行 | 默认 route 已改 + A/B | docs/ontology/state_driven_layers_v1.md（App 已有 route_policy=state opt-in；默认未改） | partial |
 | C42 | 道审已进入自反馈/EML 并改变行为 | feedback/EML 行为 A/B | docs/目标重理解_v2.md（目标；当前未接入，C42 refuted） | refuted |
 | C43 | 本地模型已明确为辅助、不抢主力 | 默认主路径/本地质量对照 | docs/目标重理解_v2.md（目标；默认云，但本地 profile 仍可抢跑，partial） | partial |
+| C44 | App plan 可按状态选层（opt-in） | state_selection + route_policy=state | docs/ontology/state_driven_layers_v1.md；daosheng_mode.build_plan | mechanism |

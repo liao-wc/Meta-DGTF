@@ -27,8 +27,15 @@
 
 - `dgtf_engine/dgtf_v2/state_selector.py`：纯函数选层 + 执行前提；
 - `scripts/test_state_selector.py`：事实/冲突/决策/边界/本地辅助标记；
-- **尚未接入引擎默认 route**：App/引擎当前仍多跑共同骨架；
+- **尚未成为默认**：route_policy=state 为 opt-in；App/引擎默认仍多跑共同骨架；
 - 接入前必须做同题 A/B（质量、生成性、ready、成本），避免“少跑层=降质”。
+
+## 3.1 App plan 接入（WIP）
+
+- build_plan 现在记录 state_selection（selected/execution/why）；
+- 新增 route_policy=state：实际 route 使用状态执行路线；
+- 默认仍是 union/preset，route_policy=state 尚未成为默认；
+- 这是 opt-in，不是“默认已改”。
 
 ## 4. 边界
 
