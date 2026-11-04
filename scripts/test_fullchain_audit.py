@@ -10,7 +10,7 @@ p=ROOT/'docs/fullchain_latest.json'
 d=json.loads(p.read_text(encoding='utf-8'))
 stages={s['stage']:s['ok'] for s in d.get('stages',[])}
 assert rc==0, rc
-for k in ('find_pack','app_sidecar','dgtf_trace','dao_semantic','research_agenda','sidecar_trace_contract'):
+for k in ('find_pack','local_service','cloud_credential','engine_selection','app_sidecar','dgtf_trace','dao_semantic','research_agenda','sidecar_trace_contract'):
     assert stages.get(k) is True, (k, stages)
 print('TOTAL 0 FAIL')
 

@@ -50,4 +50,4 @@
 | C36 | 语义告警可自动否决 | 自动语义 veto | docs/dao_audit/dao_audit_latest.json（semantic_veto_ready 仅标记） | refuted |
 | C37 | traversal 已有 pass 级可测试设计 | ascend/descend/dialectic pass 计划 + 未支持标记 | dgtf_engine/dgtf_v2/traversal_plan.py；scripts/test_traversal_plan.py | mechanism |
 | C38 | 引擎已执行 descend/dialectic | 引擎 pass 调度 | docs/ontology/traversal_engine_design_v1.md（engine_supported=false） | refuted |
-| C39 | App→pack→ontology→trace→道审→议程全链路可离线串通 | 6 stage 全链路审计 | docs/fullchain_audit_20261104.md；docs/fullchain_latest.json | mechanism |
+| C39 | App→本地/云/引擎→pack→ontology→trace→道审→议程全链路可离线串通 | 9 stage 全链路审计 | docs/fullchain_audit_20261104.md；docs/fullchain_latest.json | mechanism |
