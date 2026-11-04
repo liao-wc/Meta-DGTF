@@ -1,0 +1,94 @@
+{
+ "schema": "dgtf.traversal_policy_same_question_ab.v0",
+ "question": "如何理解创造与秩序的关系？",
+ "n": 3,
+ "rows": [
+  {
+   "policy": "descend",
+   "pack": "20261104_204210_如何理解创造与秩序的关系.packed.json",
+   "tokens": 81002,
+   "calls": 61,
+   "views": [
+    "1",
+    "0"
+   ],
+   "goal": {
+    "policy": "descend",
+    "start": "1",
+    "end": "0",
+    "started": true,
+    "reached_end": true,
+    "traversed": [
+     "1",
+     "0"
+    ],
+    "can_stop": true
+   },
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "integration": "closure_candidate",
+   "generativity": 6,
+   "falsifiability": false
+  },
+  {
+   "policy": "ascend",
+   "pack": "20261104_204241_如何理解创造与秩序的关系.packed.json",
+   "tokens": 86830,
+   "calls": 70,
+   "views": [
+    "0",
+    "1"
+   ],
+   "goal": {
+    "policy": "ascend",
+    "start": "0",
+    "end": "1",
+    "started": true,
+    "reached_end": true,
+    "traversed": [
+     "0",
+     "1"
+    ],
+    "can_stop": true
+   },
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "integration": "closure_candidate",
+   "generativity": 7,
+   "falsifiability": false
+  },
+  {
+   "policy": "dialectic",
+   "pack": "20261104_202650_如何理解创造与秩序的关系.packed.json",
+   "tokens": 216906,
+   "calls": 152,
+   "views": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "goal": {
+    "policy": "dialectic",
+    "start": "descend|ascend",
+    "end": "all",
+    "started": true,
+    "reached_end": true,
+    "traversed": [
+     "0",
+     "1",
+     "both",
+     "all"
+    ],
+    "can_stop": true
+   },
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "integration": "reconstruction",
+   "generativity": 11,
+   "falsifiability": true
+  }
+ ],
+ "quality_comparable": false,
+ "note": "同题真实跑；若全 unverified，则质量不可比较，只能比过程/成本"
+}

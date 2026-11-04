@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.fidelity_gate.v1",
- "ts": "2026-11-04 20:37:03",
+ "ts": "2026-11-04 20:43:26",
  "checks": [
   {
    "name": "trace_invariants",
@@ -34,7 +34,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/claims_audit.py --json docs/claims_audit_latest.json",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 99,\n \"counts\": {\n  \"mechanism\": 57,\n  \"speculative\": 4,\n  \"metaphor\": 1,\n  \"partial\": 7,\n  \"refuted\": 30\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 4,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
+    "stdout_tail": "{\n \"n\": 101,\n \"counts\": {\n  \"mechanism\": 58,\n  \"speculative\": 4,\n  \"metaphor\": 1,\n  \"partial\": 7,\n  \"refuted\": 31\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 4,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
     "stderr_tail": ""
    }
   },
@@ -115,7 +115,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_dao_eml_ab.py",
     "rc": 0,
-    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"both\": 1,\n   \"0\": 0,\n   \"1\": 0,\n   \"all\": 1\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"0\": 0,\n   \"1\": 0,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -379,6 +379,15 @@
     "stdout_tail": "TOTAL 0 FAIL {'answer_ready': False, 'kind': 'no_answer', 'reason': '答案未针对本题（答案为空）'}\n",
     "stderr_tail": ""
    }
+  },
+  {
+   "name": "traversal_policy_same_question_ab",
+   "result": {
+    "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_traversal_policy_same_question_ab.py",
+    "rc": 0,
+    "stdout_tail": "{\n \"schema\": \"dgtf.traversal_policy_same_question_ab.v0\",\n \"question\": \"如何理解创造与秩序的关系？\",\n \"n\": 3,\n \"rows\": [\n  {\n   \"policy\": \"descend\",\n   \"pack\": \"20261104_204210_如何理解创造与秩序的关系.packed.json\",\n   \"tokens\": 81002,\n   \"calls\": 61,\n   \"views\": [\n    \"1\",\n    \"0\"\n   ],\n   \"goal\": {\n    \"policy\": \"descend\",\n    \"start\": \"1\",\n    \"end\": \"0\",\n    \"started\": true,\n    \"reached_end\": true,\n    \"traversed\": [\n     \"1\",\n     \"0\"\n    ],\n    \"can_stop\": true\n   },\n   \"answer_ready\": false,\n   \"answer_quality\": \"unverified\",\n   \"integration\": \"closure_candidate\",\n   \"generativity\": 6,\n   \"falsifiability\": false\n  },\n  {\n   \"policy\": \"ascend\",\n   \"pack\": \"20261104_204241_如何理解创造与秩序的关系.packed.json\",\n   \"tokens\": 86830,\n   \"calls\": 70,\n   \"views\": [\n    \"0\",\n    \"1\"\n   ],\n   \"goal\": {\n    \"policy\": \"ascend\",\n    \"start\": \"0\",\n    \"end\": \"1\",\n    \"started\": true,\n    \"reached_end\": true,\n    \"traversed\": [\n     \"0\",\n     \"1\"\n    ],\n    \"can_stop\": true\n   },\n   \"answer_ready\": false,\n   \"answer_quality\": \"unverified\",\n   \"integration\": \"closure_candidate\",\n   \"generativity\": 7,\n   \"falsifiability\": false\n  },\n  {\n   \"policy\": \"dialectic\",\n   \"pack\": \"20261104_202650_如何理解创造与秩序的关系.packed.json\",\n   \"tokens\": 216906,\n   \"calls\": 152,\n   \"views\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"goal\": {\n    \"policy\": \"dialectic\",\n    \"start\": \"descend|ascend\",\n    \"end\": \"all\",\n    \"started\": true,\n    \"reached_end\": true,\n    \"traversed\": [\n     \"0\",\n     \"1\",\n     \"both\",\n     \"all\"\n    ],\n    \"can_stop\": true\n   },\n   \"answer_ready\": false,\n   \"answer_quality\": \"unverified\",\n   \"integration\": \"reconstruction\",\n   \"generativity\": 11,\n   \"falsifiability\": true\n  }\n ],\n \"quality_comparable\": false,\n \"note\": \"同题真实跑；若全 unverified，则质量不可比较，只能比过程/成本\"\n}\nTOTAL 0 FAIL\n",
+    "stderr_tail": ""
+   }
   }
  ],
  "blind_evidence": {
@@ -397,7 +406,7 @@
  },
  "claims_ledger": true,
  "claims_has_speculative": true,
- "pass": 42,
+ "pass": 43,
  "fail": 0,
  "ok": true
 }
