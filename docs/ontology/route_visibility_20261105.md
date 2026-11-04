@@ -36,3 +36,12 @@
 **层调度（实际）**: 入口 ascend 0→1｜traversed 0→1→both｜reached_end=True；已申请未执行 all
 
 证明实际路线已进入 md，而不是只留在 JSON。
+
+## App 可见
+App packed 卡片已读取 per-task layer_scheduler，显示：
+- 入口 policy、start→end；
+- traversed；
+- executed；
+- reached_end；
+- 已申请未执行层；
+- policy 跳转。

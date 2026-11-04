@@ -3944,6 +3944,24 @@ async function renderPackedCard(name) {
       + '<td>' + esc((v.deps || []).join('、')) + '</td></tr>').join('');
     const aud = d.decidability_audit || {};
     const rec = d.recall || {};
+    const _ls = d.layer_scheduler || {};
+    const _lg = _ls.goal || {};
+    const _tr = (_lg.traversed || []).join('→') || '—';
+    const _ex = (_ls.executed_layers || []).join('→') || '—';
+    const _add = (_ls.trace || []).filter(x => x && x.action === 'add').map(x => x.layer);
+    const _notRun = _add.filter(x => !( _ls.executed_layers || []).includes(x));
+    const _jumps = (_ls.trace || []).filter(x => x && x.action === 'jump_policy')
+      .map(x => (x.from || '?') + '→' + (x.to || '?'));
+    const _route = _ls.entry_policy
+      ? ('<div class="muted" style="margin:6px 0 10px"><b>层调度（实际）</b>　'
+         + esc(_ls.entry_policy) + ' ' + esc(_lg.start || '?') + '→' + esc(_lg.end || '?')
+         + '　traversed <b>' + esc(_tr) + '</b>'
+         + '　executed ' + esc(_ex)
+         + '　reached_end=' + esc(String(_lg.reached_end))
+         + (_notRun.length ? '　已申请未执行 ' + esc(_notRun.join('、')) : '')
+         + (_jumps.length ? '　policy 跳转 ' + esc(_jumps.join('；')) : '')
+         + '</div>')
+      : '';
     return '<div class="muted" style="margin:10px 0 16px">'
       + '<b>Meta-DGTF 过程账本</b>　'
       + '四层标准：' + (pl.standard_all ? '✅' : '⚠') + '　'
@@ -3952,6 +3970,7 @@ async function renderPackedCard(name) {
       + '侧面 ' + esc(JSON.stringify(soul.facets || {})) + '　'
       + '历史回声 ' + esc((soul.recall || {}).n || 0) + '　'
       + '研究审计：' + esc(aud.status || '未测') + '/bad=' + esc(aud.bad || 0)
+      + _route
       + '<table style="width:100%;margin-top:8px;border-collapse:collapse">'
       + '<thead><tr><th>层</th><th>圈</th><th>标准</th><th>事实</th><th>依赖</th></tr></thead>'
       + '<tbody>' + rows + '</tbody></table>'
