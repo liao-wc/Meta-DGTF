@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 23,
+ "n": 24,
  "counts": {
-  "mechanism": 11,
+  "mechanism": 12,
   "speculative": 4,
   "metaphor": 1,
   "partial": 3,
@@ -220,6 +220,16 @@
    "status": "mechanism",
    "paths": [
     "docs/stop_criteria_audit_20261104.md"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C24",
+   "status": "mechanism",
+   "paths": [
+    "docs/stop_scope_analysis_20261104.md"
    ],
    "exists": 1,
    "missing": [],
