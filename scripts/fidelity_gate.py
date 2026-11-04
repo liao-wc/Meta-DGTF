@@ -41,6 +41,10 @@ def main() -> int:
                                           "--cases",
                                           "benchmarks/intent_fidelity_v1/cases_holdout.json",
                                           "--strict"])})
+    out["checks"].append({"name": "claims_audit",
+                          "result": _run([PY, "scripts/claims_audit.py",
+                                          "--json",
+                                          "docs/claims_audit_latest.json"])})
     blind = ROOT / "docs" / "blind_v1_results.json"
     out["blind_evidence"] = None
     if blind.is_file():

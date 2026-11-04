@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.fidelity_gate.v1",
- "ts": "2026-11-04 11:11:23",
+ "ts": "2026-11-04 11:13:58",
  "checks": [
   {
    "name": "trace_invariants",
@@ -28,6 +28,15 @@
     "stdout_tail": "case     suite           result failed checks\nHC-01    holdout         PASS   -\nHC-02    holdout         PASS   -\nHC-03    holdout         PASS   -\nHC-04    holdout         PASS   -\nHC-05    holdout         PASS   -\nHC-06    holdout         PASS   -\nHC-07    holdout         PASS   -\nHC-08    holdout         PASS   -\nHC-09    holdout         PASS   -\nHC-10    holdout         PASS   -\nINTENT FIDELITY: PASS 10 / FAIL 0\n",
     "stderr_tail": ""
    }
+  },
+  {
+   "name": "claims_audit",
+   "result": {
+    "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/claims_audit.py --json docs/claims_audit_latest.json",
+    "rc": 0,
+    "stdout_tail": "{\n \"n\": 14,\n \"counts\": {\n  \"mechanism\": 6,\n  \"speculative\": 4,\n  \"metaphor\": 1,\n  \"partial\": 3\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 4,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
+    "stderr_tail": ""
+   }
   }
  ],
  "blind_evidence": {
@@ -38,7 +47,7 @@
  },
  "claims_ledger": true,
  "claims_has_speculative": true,
- "pass": 3,
+ "pass": 4,
  "fail": 0,
  "ok": true
 }
