@@ -5,6 +5,9 @@
 ## 链路
 
 1. 找最新 packed；
+1a. 本地 8772 服务 health；
+1b. 云凭证存在性（只查配置，不发请求）；
+1c. App find_engine 选择；
 2. App `engine_runner.write_ontology_sidecar` 写 `<pack>.ontology.json`；
 3. DGTF-Core `build_trace` / `validate_pack` 读 ontology，硬违规必须 0；
 4. 道审 `_semantic_signals` 检查过早 all/张力压平；
@@ -13,10 +16,11 @@
 
 ## 当前结果
 
-- 全部 6 个 stage ok（本机最新产物）；
+- 全部 9 个 stage ok（本机最新产物：local/cloud/engine/app/trace/dao/agenda/contract）；
 - 不启动 HTTP、不调云；
 - 证据：docs/fullchain_latest.json；
 - 工具：scripts/fullchain_audit.py；自测 scripts/test_fullchain_audit.py。
+- 注意：本地服务 health=ready，但单次生成仍可能 110s 超时（503），这是本地模型性能边界，不是链路断。
 
 ## 边界
 

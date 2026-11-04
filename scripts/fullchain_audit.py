@@ -35,6 +35,43 @@ def main() -> int:
         _write(out); return 1
     d = json.loads(pk.read_text(encoding="utf-8", errors="replace"))
 
+    # 0a) 本地推理服务（只读 health；不启动/不重启）
+    try:
+        import urllib.request
+        with urllib.request.urlopen("http://127.0.0.1:8772/health", timeout=3) as resp:
+            h = json.loads(resp.read().decode("utf-8", errors="replace"))
+        ok = bool(h.get("ok")) and h.get("status") == "ready"
+        stages.append({"stage": "local_service", "ok": ok,
+                       "detail": {"status": h.get("status"),
+                                  "model": Path(str(h.get("model") or "")).name,
+                                  "queue_depth": h.get("queue_depth")}})
+    except Exception as e:  # noqa: BLE001
+        stages.append({"stage": "local_service", "ok": False, "detail": repr(e)[:160]})
+
+    # 0b) 云凭证（只查配置存在，不发请求/不花钱）
+    try:
+        env = {}
+        ep = ROOT / ".env"
+        if ep.is_file():
+            for ln in ep.read_text(encoding="utf-8", errors="replace").splitlines():
+                if "=" in ln and not ln.strip().startswith("#"):
+                    k, v = ln.split("=", 1)
+                    env[k.strip()] = v.strip()
+        ok = bool(env.get("DGTF_API_KEY"))
+        stages.append({"stage": "cloud_credential", "ok": ok,
+                       "detail": {"configured": ok, "network_called": False}})
+    except Exception as e:  # noqa: BLE001
+        stages.append({"stage": "cloud_credential", "ok": False, "detail": repr(e)[:160]})
+
+    # 0c) App 引擎选择
+    try:
+        import engine_runner as ER  # type: ignore
+        eng = ER.find_engine()
+        stages.append({"stage": "engine_selection", "ok": bool(eng),
+                       "detail": {"engine": Path(eng).name if eng else ""}})
+    except Exception as e:  # noqa: BLE001
+        stages.append({"stage": "engine_selection", "ok": False, "detail": repr(e)[:160]})
+
     # 1) App 侧 sidecar
     try:
         import engine_runner as ER  # type: ignore
