@@ -31168,6 +31168,26 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
                 logger.warning("输入自检出口闸：仍有否定断言，已强制中性化")
     except Exception as _is_e:
         logger.warning("保存前输入自检对账失败（不阻断）：%s", _is_e)
+    # ★ [可选外部综合] 默认关；只加答案，不改 verified/ready。
+    if (os.getenv("DGTF_STANDALONE_ANSWER", "") == "1"
+            and not result.get("standalone_answer")):
+        try:
+            from dgtf_v2.standalone_synthesis import synthesize as _sa_syn
+            _sa_mats = result.get("answer_candidates") or []
+            if not _sa_mats:
+                try:
+                    from dgtf_v2.answer_candidates import extract as _sa_ex
+                    _sa_mats = _sa_ex(result.get("question") or "",
+                                      result.get("views") or {},
+                                      str(((result.get("answer_summary") or {})
+                                           .get("answer")) or ""))
+                except Exception:
+                    _sa_mats = []
+            _sa = _sa_syn(result.get("question") or "", _sa_mats)
+            if _sa.get("ok"):
+                result["standalone_answer"] = _sa
+        except Exception as _sa_e:  # noqa: BLE001
+            logger.warning("外部综合失败（不阻断）：%s", _sa_e)
     ts = datetime.now().strftime("%Y%m%d_%H%M%S")
     # [B4] 原来允许「，。？」和空格进文件名 —— 中文标点在部分文件系统
     # /工具链下会出问题，尾部的空格和点在 Windows 上会被静默吃掉。
@@ -31243,6 +31263,12 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
                         f.write("> " + str(_ac_res["selected"])[:500] + "\n\n")
                         f.write("- 来源：" + str(_ac_res.get("source") or "meta") + "\n")
                         f.write("- 证伪条件：" + str(_ac_res.get("falsifier") or "—") + "\n\n")
+            _sa_out = result.get("standalone_answer") or {}
+            if _sa_out.get("ok") and _sa_out.get("answer"):
+                f.write("### 外部综合答案（不标 verified）\n\n")
+                f.write("> " + str(_sa_out["answer"])[:4000] + "\n\n")
+                f.write("> provenance: " + str(_sa_out.get("provenance") or "")
+                        + "；caveat: " + str(_sa_out.get("caveat") or "") + "\n\n")
             _fc = _dt.get("fact_card") or {}
             if (_fc.get("status") == "answered" and _fc.get("answer")
                     and _dt.get("answer_quality") == "verified"):
@@ -33619,6 +33645,8 @@ def main():
                         help="墙钟预算（分钟）；到点优雅停/层间动态降档 fast，0=不限")
     parser.add_argument("--resume-ckpt", default="",
                         help="从 outputs/_run_ckpt/*.json 续跑已完成层")
+    parser.add_argument("--standalone-answer", action="store_true",
+                        help="可选：落盘前做一次外部综合答案（真云；不改变 verified）")
     parser.add_argument("--max-tokens", type=int, default=0,
                         help="令牌预算（0=不限；层间动态降档 fast，质量下限允许时）")
     parser.add_argument("--quiet", action="store_true")
@@ -33655,6 +33683,8 @@ def main():
                         choices=["auto", "on", "off"],
                         help="行为级融合：auto/on/off（默认 auto；只作用于调度/阈值）")
     args = parser.parse_args()
+    if getattr(args, "standalone_answer", False):
+        os.environ["DGTF_STANDALONE_ANSWER"] = "1"
 
     for _attr in ("route", "rounds", "channels", "keep"):
         _v = getattr(args, _attr, None)

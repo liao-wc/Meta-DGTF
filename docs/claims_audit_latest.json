@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 220,
+ "n": 223,
  "counts": {
-  "mechanism": 115,
+  "mechanism": 116,
   "speculative": 4,
   "metaphor": 1,
   "partial": 7,
-  "refuted": 93
+  "refuted": 95
  },
  "missing": [],
  "bad": [],
@@ -2268,6 +2268,37 @@
     "docs/release_readiness_latest.json"
    ],
    "exists": 2,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C222",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_standalone_engine_flag.py",
+    "docs/ontology/standalone_engine_flag_20261105.md"
+   ],
+   "exists": 2,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C223",
+   "status": "refuted",
+   "paths": [
+    "docs/ontology/standalone_engine_flag_20261105.md"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C224",
+   "status": "refuted",
+   "paths": [
+    "docs/ontology/standalone_engine_flag_20261105.md"
+   ],
+   "exists": 1,
    "missing": [],
    "ok": true
   }
