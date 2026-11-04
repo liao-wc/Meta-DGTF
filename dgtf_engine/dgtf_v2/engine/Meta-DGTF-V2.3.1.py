@@ -28444,8 +28444,10 @@ def _render_landing_decision(res: dict) -> str:
     if _nf:
         out.append(f"- ⚠️ {len(_nf)} 条行动**没有回退**："
                    + "、".join(a.get("id", "?") for a in _nf) + "\n")
-    else:
+    elif actions:
         out.append("- 所有行动都带回退路径。\n")
+    else:
+        out.append("- 本次没有可执行行动，因此没有行动回退可谈。\n")
     # ★ [FMEA 可检测性] 不可检测的失败最危险 —— 它不会出现在任何读数里。
     #   本节原有「有没有回退」，缺「这个失败**能不能被发现**」。
     #   ★ 口径：**无条件输出**（没有可标注项也要写 —— 「没输出」会被读成
