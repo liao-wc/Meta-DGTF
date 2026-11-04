@@ -4,21 +4,21 @@
  "engine_version": "V2.3.1",
  "gate": {
   "pass": 126,
-  "fail": 0
+  "fail": 1
  },
  "claims": {
   "ok": true,
-  "n": 275,
+  "n": 278,
   "counts": {
-   "mechanism": 151,
+   "mechanism": 153,
    "speculative": 5,
    "metaphor": 1,
    "partial": 9,
-   "refuted": 109
+   "refuted": 110
   }
  },
  "app_selftest": {
-  "file": "_audit_tmp\\selftest_round133.out",
+  "file": "_audit_tmp\\selftest_round151.out",
   "pass": true,
   "line": "PASS app_selftest: PASS 481 / FAIL 0（rc=0）"
  },
@@ -32,6 +32,7 @@
   "engine-v1.30.4"
  ],
  "blockers": [
+  "fidelity_gate fail",
   "newest policy blind overall <4 (A=3/B=2)",
   "external synthesis blind overall <4 (C=3)",
   "no external human blind review on record",

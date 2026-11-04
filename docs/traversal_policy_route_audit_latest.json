@@ -2,11 +2,39 @@
  "schema": "dgtf.traversal_policy_route_audit.v0",
  "n": 20,
  "counts": {
-  "descend": 1,
-  "ascend": 19,
+  "descend": 0,
+  "ascend": 20,
   "dialectic": 0
  },
  "rows": [
+  {
+   "pack": "20261105_055659_如何理解创造与秩序的关系.packed.json",
+   "policy": "ascend",
+   "why": "新领域/构造",
+   "suggested_layers": [
+    "0",
+    "1"
+   ],
+   "cost_ref": 86830,
+   "actual_route": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "pack": "20261105_054144_如何理解创造与秩序的关系.packed.json",
+   "policy": "ascend",
+   "why": "新领域/构造",
+   "suggested_layers": [
+    "0",
+    "1"
+   ],
+   "cost_ref": 86830,
+   "actual_route": [
+    "0",
+    "1"
+   ]
+  },
   {
    "pack": "20261105_032732_如何理解创造与秩序的关系.packed.json",
    "policy": "ascend",
@@ -280,42 +308,10 @@
     "both",
     "all"
    ]
-  },
-  {
-   "pack": "20261104_033929_默认是否启用外部联网检索.packed.json",
-   "policy": "descend",
-   "why": "已有框架需被打破",
-   "suggested_layers": [
-    "1",
-    "0"
-   ],
-   "cost_ref": 81002,
-   "actual_route": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ]
-  },
-  {
-   "pack": "20261104_032953_App静态资源应使用构建产物还是手工维.packed.json",
-   "policy": "ascend",
-   "why": "默认保守",
-   "suggested_layers": [
-    "0",
-    "1"
-   ],
-   "cost_ref": 86830,
-   "actual_route": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ]
   }
  ],
  "cost_if_all_dialectic": 4338120,
- "cost_if_suggested": 1730772,
- "estimated_saving_ratio": 0.601,
+ "cost_if_suggested": 1736600,
+ "estimated_saving_ratio": 0.6,
  "note": "成本参考来自同题真跑；不是质量保证；建议未执行"
 }

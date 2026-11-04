@@ -27919,6 +27919,8 @@ class MetaDGTF:
                 _ls_queue = _jp_close(
                     _jp_parse(_jump_plan),
                     (getattr(self._layer_sched, "entry_policy", "") or "ascend"))
+                for _p in _ls_queue:
+                    self._layer_sched.mark_forced(_p)
                 self.vp("   ↪ [layer-sched] 任意跳转计划：" + "→".join(_ls_queue))
             except Exception as _jpe:  # noqa: BLE001
                 logger.warning("任意跳转计划无效，回退默认队列：%s", _jpe)
@@ -28010,7 +28012,12 @@ class MetaDGTF:
             pass
         packed = self._pack_result(question, route, keep, rounds,
                                    self._results)
-        packed["dispatch"] = self._dispatch_for_pack("serial")
+        try:
+            _disp = self._dispatch_for_pack("serial")
+            _disp.update(dispatch)
+            packed["dispatch"] = _disp
+        except Exception:
+            packed["dispatch"] = self._dispatch_for_pack("serial")
         return packed
 
 
