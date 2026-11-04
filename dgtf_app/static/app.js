@@ -1246,7 +1246,11 @@ function renderMeta() {
                      standard: '标准模式' }[_mode.id] || _mode.id;
     const _eng = _mode.engine_mode || _plan.engine_mode || '';
     const _budget = (_mode.budget_guard || _plan.budget_guard || {}).decision || '';
+    const _ac = _mode.answer_capability || _plan.answer_capability || {};
     let _hint = [(_mode.reason || _plan.reason || ''),
+                   _ac && _ac.mode === 'process_only'
+                     ? '答案能力 仅过程（无云 key，不保证自由答案）'
+                     : (_ac && _ac.mode ? ('答案能力 ' + _ac.mode) : ''),
                    _plan.quality_policy ? ('质量策略 ' + _plan.quality_policy) : '',
                    (_mode.context_injected || _plan.context_injected || []).length
                      ? ('注入 ' + (_mode.context_injected || _plan.context_injected).join('+'))

@@ -1795,6 +1795,36 @@ def _choose_engine_mode(tier: str, m4: dict) -> tuple[str, str]:
     return "B", "质量优先默认 B（历史实测 质量1.0 / 墙钟1064s）"
 
 
+def _cloud_key_present() -> bool:
+    """检查云 key：进程 env、项目 .env、凭据文件；只判存在，不读值。"""
+    keys = ("DEEPSEEK_API_KEY", "OPENAI_API_KEY",
+            "DASHSCOPE_API_KEY", "MOONSHOT_API_KEY", "DGTF_API_KEY")
+    if any(bool(os.getenv(k)) for k in keys):
+        return True
+    root = Path(__file__).resolve().parent.parent
+    for name in (".env",):
+        try:
+            p = root / name
+            if not p.is_file():
+                continue
+            for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+                line = line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                k, v = line.split("=", 1)
+                if k.strip() in keys and v.strip().strip('"').strip("'"):
+                    return True
+        except OSError:
+            pass
+    cred = root / "dgtf_memory" / "cloud_credential.json"
+    try:
+        if cred.is_file() and cred.stat().st_size > 10:
+            return True
+    except OSError:
+        pass
+    return False
+
+
 def build_plan(question: str, opts: dict | None = None, *,
                requested: str = "auto",
                project_related: bool | None = None,
@@ -2600,9 +2630,7 @@ def build_plan(question: str, opts: dict | None = None, *,
         "elapsed_ms": 0,
     }
     plan["reason"] = "；".join([r for r in reasons if r])
-    _cloud_keys = ("DEEPSEEK_API_KEY", "OPENAI_API_KEY",
-                   "DASHSCOPE_API_KEY", "MOONSHOT_API_KEY")
-    _cloud_ready = any(bool(os.getenv(k)) for k in _cloud_keys)
+    _cloud_ready = _cloud_key_present()
     plan["answer_capability"] = {
         "cloud_key_present": _cloud_ready,
         "free_answer_expected": _cloud_ready,
