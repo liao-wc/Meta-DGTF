@@ -24,6 +24,17 @@
 3. 回收为 `scores.csv` 后运行：`python scripts/score_blind_review.py`；
 4. 汇总结果写 `scores_summary.json`，并回填 Claims Ledger C12。
 
+## 独立 AI 盲评（2026-11-04）
+
+- 由独立盲评员（fresh context，仅读 review_sheet/rubric/template）评分；
+- 8 条样本：overall **2.50**；
+  - 4 条空/截断答案：**1.00**；
+  - 4 条 verified production：**3.83**（6 维均分）；
+- 主要问题：空答案仅剩过程元数据、证据/引用弱（2.0）、残余风险最弱（2.13）；
+- 结论：与云端 proxy（2.52）方向一致，进一步确认“过程保真 ≠ 语义质量”；
+- 但这是**AI 独立评审，不是人类外部盲评**；C12 仍 partial；
+- 证据：scores_ai_independent.csv、scores_summary_ai.json、scores_summary_ai_groups.json。
+
 ## 云端独立评审（proxy，2026-11-04）
 
 - 用 deepseek-chat 对 8 条匿名样本按 rubric 打分（**非人类外部盲评**，同属 DeepSeek 家族，存在同源偏差）；
