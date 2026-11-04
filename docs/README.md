@@ -7,6 +7,7 @@
 | 文档 | 用途 |
 |---|---|
 | `docs/research/README.md` | **可证伪研究议程 v0**：宇宙/文明/创造/命运四条线；全部 not_started，不冒充结果 |
+| `docs/灵魂完成度报告_v2_20261104.md` | **灵魂完成度 v2**：已完成的 policy/状态机/独立保真/全链；未完成与发布前置条件 |
 | `docs/目标重理解_v2.md` | **重新理解目标**：状态选层/目标路线/道审进 EML/本地辅助；先对齐再实现 |
 | `docs/ontology/layer_scheduler_guard_survey_20261104.md` | **Guard survey**：20 outputs+1 targeted；仅 1 次试探 skip 且被 guard 标不可跳 |
 | `docs/ontology/layer_scheduler_guard_replay_20261104.md` | **skip guard 学习闭环**：relaxed 试探→finalize→guard→下一轮不跳 |
