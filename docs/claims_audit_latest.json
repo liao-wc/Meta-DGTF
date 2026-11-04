@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 102,
+ "n": 104,
  "counts": {
-  "mechanism": 59,
+  "mechanism": 60,
   "speculative": 4,
   "metaphor": 1,
   "partial": 7,
-  "refuted": 31
+  "refuted": 32
  },
  "missing": [],
  "bad": [],
@@ -1050,6 +1050,26 @@
     "dgtf_engine/dgtf_v2/ontology.py"
    ],
    "exists": 2,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C103",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_traversal_policy_select.py"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C104",
+   "status": "refuted",
+   "paths": [
+    "docs/ontology/state_driven_layers_v1.md"
+   ],
+   "exists": 1,
    "missing": [],
    "ok": true
   }

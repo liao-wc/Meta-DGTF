@@ -1984,10 +1984,12 @@ def build_plan(question: str, opts: dict | None = None, *,
     _state_sel = {}
     try:
         from dgtf_v2.state_selector import select as _select_state
+        from dgtf_v2.traversal_goal import select_policy as _select_policy
         _sc_state = _scenario_of(m4)
         _kind_state = str((_sc_state or {}).get("kind") or "")
         _q_state = {"fact": "fact", "boundary": "boundary",
                     "choice": "decision"}.get(_kind_state, "open")
+        _policy_sel = _select_policy(question)
         _state_sel = _select_state(question, {
             "qtype": _q_state,
             "evidence_ready": bool(_kind_state == "fact"),
@@ -1997,6 +1999,7 @@ def build_plan(question: str, opts: dict | None = None, *,
         })
     except Exception as _se:  # noqa: BLE001
         _state_sel = {"error": repr(_se)[:160]}
+        _policy_sel = {"error": repr(_se)[:160]}
 
     _route_preset = _norm_route(ds.get("route"))
     _route_pred = [str(x) for x in (local.get("route") or []) if str(x)]
@@ -2537,6 +2540,7 @@ def build_plan(question: str, opts: dict | None = None, *,
         "route_source": _route_source,
         "route_prediction": list(_route_pred),
         "state_selection": _state_sel,
+        "traversal_policy_suggestion": _policy_sel,
         # [V2.2.24] 动态依赖调整 + 动态配置优化
         "route_dependency_added": list(_route_added),
         "dynamic_opt": dyn,
