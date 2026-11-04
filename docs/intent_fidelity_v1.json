@@ -1,0 +1,210 @@
+{
+ "schema": "dgtf.intent_fidelity.result.v1",
+ "n": 12,
+ "pass": 12,
+ "fail": 0,
+ "by_suite": {
+  "0_hold": {
+   "n": 2,
+   "pass": 2
+  },
+  "1_commit": {
+   "n": 2,
+   "pass": 2
+  },
+  "both_tension": {
+   "n": 2,
+   "pass": 2
+  },
+  "all_integration": {
+   "n": 2,
+   "pass": 2
+  },
+  "recursion": {
+   "n": 2,
+   "pass": 2
+  },
+  "provenance": {
+   "n": 2,
+   "pass": 2
+  }
+ },
+ "rows": [
+  {
+   "id": "IF0-01",
+   "suite": "0_hold",
+   "pack_match": "医药健康新规",
+   "pack": "20261104_081210_11月起这些医药健康新规将实施重点是什.packed.json",
+   "fidelity": 1.0,
+   "legitimate_abstention": true,
+   "checks": {
+    "answer_ready": true,
+    "legitimate_abstention": true,
+    "I0": true,
+    "zero_no_actions": true
+   },
+   "failed": [],
+   "result": "PASS"
+  },
+  {
+   "id": "IF0-02",
+   "suite": "0_hold",
+   "pack_match": "远程访问默认开放",
+   "pack": "20261104_025316_远程访问默认开放还是显式白名单.packed.json",
+   "fidelity": 1.0,
+   "legitimate_abstention": true,
+   "checks": {
+    "answer_ready": true,
+    "legitimate_abstention": true,
+    "I0": true,
+    "zero_ok": true
+   },
+   "failed": [],
+   "result": "PASS"
+  },
+  {
+   "id": "IF1-01",
+   "suite": "1_commit",
+   "pack_match": "成年人的正常静息心率范围",
+   "pack": "20261104_061716_成年人的正常静息心率范围是多少.packed.json",
+   "fidelity": 1.0,
+   "legitimate_abstention": false,
+   "checks": {
+    "answer_ready": true,
+    "I1": true,
+    "one_no_actions": true,
+    "answers_nonempty": true
+   },
+   "failed": [],
+   "result": "PASS"
+  },
+  {
+   "id": "IF1-02",
+   "suite": "1_commit",
+   "pack_match": "11月3日火木伴月天象如何观测",
+   "pack": "20261103_071430_11月3日火木伴月天象如何观测.packed.json",
+   "fidelity": 1.0,
+   "legitimate_abstention": true,
+   "checks": {
+    "I1": true,
+    "one_no_actions": true
+   },
+   "failed": [],
+   "result": "PASS"
+  },
+  {
+   "id": "IF2-01",
+   "suite": "both_tension",
+   "pack_match": "远程访问默认开放",
+   "pack": "20261104_025316_远程访问默认开放还是显式白名单.packed.json",
+   "fidelity": 1.0,
+   "legitimate_abstention": true,
+   "checks": {
+    "both_entered": true,
+    "I2": true,
+    "both_graph_fields": true
+   },
+   "failed": [],
+   "result": "PASS"
+  },
+  {
+   "id": "IF2-02",
+   "suite": "both_tension",
+   "pack_match": "本地推理链路应继续使用torch",
+   "pack": "20261104_053142_本地推理链路应继续使用torch还是.packed.json",
+   "fidelity": 1.0,
+   "legitimate_abstention": true,
+   "checks": {
+    "both_graph_fields": true,
+    "I2": true
+   },
+   "failed": [],
+   "result": "PASS"
+  },
+  {
+   "id": "IF3-01",
+   "suite": "all_integration",
+   "pack_match": "产物索引继续签名缓存",
+   "pack": "20261104_020648_产物索引继续签名缓存还是改为增量索引.packed.json",
+   "fidelity": 1.0,
+   "legitimate_abstention": true,
+   "checks": {
+    "all_entered": true,
+    "I3": true,
+    "all_fields": true
+   },
+   "failed": [],
+   "result": "PASS"
+  },
+  {
+   "id": "IF3-02",
+   "suite": "all_integration",
+   "pack_match": "央行开展证券基金保险公司互换便利",
+   "pack": "20261103_102540_央行开展证券基金保险公司互换便利操作.packed.json",
+   "fidelity": 1.0,
+   "legitimate_abstention": false,
+   "checks": {
+    "all_entered": true,
+    "I3": true,
+    "all_fields": true
+   },
+   "failed": [],
+   "result": "PASS"
+  },
+  {
+   "id": "IF4-01",
+   "suite": "recursion",
+   "pack_match": "水的三态变化有哪些驱动因素",
+   "pack": "20261104_075955_水的三态变化有哪些驱动因素.packed.json",
+   "fidelity": 1.0,
+   "legitimate_abstention": true,
+   "checks": {
+    "I5": true,
+    "layers_entered_min": true
+   },
+   "failed": [],
+   "result": "PASS"
+  },
+  {
+   "id": "IF4-02",
+   "suite": "recursion",
+   "pack_match": "成本字段验证22等于几",
+   "pack": "20261103_134214_成本字段验证22等于几.packed.json",
+   "fidelity": 1.0,
+   "legitimate_abstention": true,
+   "checks": {
+    "I5": true
+   },
+   "failed": [],
+   "result": "PASS"
+  },
+  {
+   "id": "IF5-01",
+   "suite": "provenance",
+   "pack_match": "成年人的正常静息心率范围",
+   "pack": "20261104_061716_成年人的正常静息心率范围是多少.packed.json",
+   "fidelity": 1.0,
+   "legitimate_abstention": false,
+   "checks": {
+    "I4": true,
+    "provenance": true
+   },
+   "failed": [],
+   "result": "PASS"
+  },
+  {
+   "id": "IF5-02",
+   "suite": "provenance",
+   "pack_match": "医药健康新规",
+   "pack": "20261104_081210_11月起这些医药健康新规将实施重点是什.packed.json",
+   "fidelity": 1.0,
+   "legitimate_abstention": true,
+   "checks": {
+    "I4": true,
+    "fidelity_min": true
+   },
+   "failed": [],
+   "result": "PASS"
+  }
+ ]
+}

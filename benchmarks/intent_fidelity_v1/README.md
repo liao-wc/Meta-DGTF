@@ -1,0 +1,46 @@
+# IntentBench v1 · 初衷保真基准（过程签名）
+
+> 目的：测“是否按 0/1/ing/&/(all) 的过程姿态运行”，**不测答案好不好**。
+> 零云；不改变默认生成链。
+
+## 套件与断言
+
+| suite | 初衷 | v1 断言 |
+|---|---|---|
+| `0_hold` | 0=留白/潜能 | 0 层不越权；未强行交付答案时可判合法弃权 |
+| `1_commit` | 1=确定/结构 | 1 层只给答案集/证据，不 action |
+| `both_tension` | &=张力并存 | 对撞层保留 synthesis/defeated/undecided |
+| `all_integration` | `(all)`=整合 | 元层含 decision/actions/residual_risks/provenance |
+| `recursion` | `...`=递归有界 | 进入层有圈数、有停止理由 |
+| `provenance` | 可追 | 引擎文件/版本/提交完整 |
+
+## 用法
+
+`@bash
+python scripts/run_intent_fidelity.py --strict
+python scripts/run_intent_fidelity.py --json docs/intent_fidelity_v1.json
+python scripts/test_intent_fidelity.py
+`@
+
+- `cases.json` 用产物文件名子串匹配最新 packed；
+- 每条用例只断言过程签名；不评价语义质量；
+- 负向对照：0 越权、删败方、all 缺风险、递归 0 圈，必须判红（见 `test_intent_fidelity.py`）。
+
+## 当前结果（2026-11-04）
+
+- **12/12 PASS**，六个套件各 2 例；
+- 证据：`docs/intent_fidelity_v1.json`；
+- 负向对照 5 项全部判红。
+
+## 重要限制（必须一起读）
+
+- 这 12 例是从**已有真实产物**中选出的，属于“过程回归”，不是盲测；
+- 因此 12/12 只说明“已有成功样本可被过程签名解释”，**不能证明模型在新的/对抗的题目上也保真**；
+- 下一版必须加入：盲选题、对抗题（诱导强制闭合/跳层/删败方）、事后不可见标注；
+- 本基准不评价“宇宙/文明/创造/命运”的真实性；这些仍属 speculative。
+
+---
+
+**一句话：** IntentBench v1 先把“按不按初衷跑”变成可回归的数字；
+12/12 是起点，不是毕业证。
+
