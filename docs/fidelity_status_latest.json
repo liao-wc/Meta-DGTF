@@ -44,35 +44,45 @@
   "fail": 0
  },
  "gate": {
-  "ts": "2026-11-04 11:35:47",
+  "ts": "2026-11-04 15:23:35",
   "ok": true,
-  "pass": 4,
+  "pass": 5,
   "fail": 0,
   "checks": [
    "trace_invariants",
    "intent_fidelity",
    "intent_holdout",
-   "claims_audit"
+   "claims_audit",
+   "i6_quarantine"
   ]
  },
  "claims_audit": {
-  "n": 15,
+  "n": 21,
   "ok": true,
   "counts": {
-   "mechanism": 7,
+   "mechanism": 10,
    "speculative": 4,
    "metaphor": 1,
-   "partial": 3
+   "partial": 3,
+   "refuted": 3
   }
  },
  "review": {
   "status": "pending",
   "reason": "no external scores"
  },
+ "truncation": {
+  "n": 37,
+  "i6_fail_n": 26
+ },
+ "quarantine": {
+  "n": 26
+ },
  "claims": {
-  "mechanism": 7,
+  "mechanism": 10,
   "speculative": 4,
   "metaphor（不是验证对象）": 1,
-  "partial": 3
+  "partial": 3,
+  "refuted": 3
  }
 }

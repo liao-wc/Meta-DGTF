@@ -62,6 +62,11 @@ def main() -> int:
                                    "mean": rd.get("mean")}
     else:
         out["external_review"] = {"status": "pending", "reason": "no scores.csv"}
+    tr = ROOT / "docs" / "truncation_audit_latest.json"
+    out["truncation_audit"] = None
+    if tr.is_file():
+        td = json.loads(tr.read_text(encoding="utf-8", errors="replace"))
+        out["truncation_audit"] = {"n": td.get("n"), "i6_fail_n": td.get("i6_fail_n")}
     claims = ROOT / "docs" / "claims_ledger.md"
     out["claims_ledger"] = claims.is_file()
     out["claims_has_speculative"] = bool(
@@ -77,6 +82,7 @@ def main() -> int:
                       "claims_has_speculative": out["claims_has_speculative"],
                       "blind_evidence": out.get("blind_evidence"),
                       "external_review": out.get("external_review"),
+                      "truncation_audit": out.get("truncation_audit"),
                       "ok": out["ok"]}, ensure_ascii=False, indent=1))
     for c in out["checks"]:
         print(c["name"], "rc=", c["result"]["rc"], "|", c["result"]["stdout_tail"].splitlines()[-1] if c["result"]["stdout_tail"] else "")
