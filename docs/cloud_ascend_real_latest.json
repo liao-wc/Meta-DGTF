@@ -1,0 +1,49 @@
+{
+ "schema": "dgtf.cloud_ascend_real.v1",
+ "pack": "20261104_230252_如何理解创造与秩序的关系.packed.json",
+ "policy": "ascend",
+ "source": "explicit",
+ "goal": {
+  "policy": "ascend",
+  "start": "0",
+  "end": "1",
+  "started": true,
+  "reached_end": true,
+  "traversed": [
+   "0",
+   "1"
+  ],
+  "can_stop": true
+ },
+ "views": [
+  "0",
+  "1"
+ ],
+ "tokens": 60351,
+ "calls": 18,
+ "quality": {
+  "ready": false,
+  "quality": "unverified"
+ },
+ "answer_summary": "",
+ "reasoning_answer": "",
+ "answer_available": false,
+ "md_has_answer_section": true,
+ "md_hygiene": {
+  "markers": [],
+  "danger_claims": [],
+  "contradictions": [],
+  "clean": true,
+  "chars": 16773
+ },
+ "answer_hygiene": {
+  "markers": [],
+  "danger_claims": [],
+  "contradictions": [],
+  "clean": true,
+  "chars": 31733,
+  "schema": "dgtf.answer_hygiene.v0",
+  "note": "只检测，不自动改答案语义"
+ },
+ "note": "首次真云 ascend 运行；真实 DeepSeek API"
+}
