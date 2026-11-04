@@ -1,0 +1,49 @@
+{
+ "schema": "dgtf.after_residual_dialectic_real.v1",
+ "pack": "20261104_220429_如何理解创造与秩序的关系.packed.json",
+ "policy": "dialectic",
+ "goal": {
+  "policy": "dialectic",
+  "start": "descend|ascend",
+  "end": "all",
+  "started": true,
+  "reached_end": true,
+  "traversed": [
+   "0",
+   "1",
+   "both",
+   "all"
+  ],
+  "can_stop": true
+ },
+ "views": [
+  "0",
+  "1",
+  "both",
+  "all"
+ ],
+ "tokens": 216395,
+ "calls": 149,
+ "quality": {
+  "ready": false,
+  "quality": "unverified"
+ },
+ "md_has_clean_true": false,
+ "md_has_达标层44": false,
+ "md_hygiene": {
+  "markers": [],
+  "danger": [],
+  "contradictions": [],
+  "clean": true
+ },
+ "answer_hygiene": {
+  "markers": [],
+  "danger_claims": [],
+  "contradictions": [],
+  "clean": true,
+  "chars": 56557,
+  "schema": "dgtf.answer_hygiene.v0",
+  "note": "只检测，不自动改答案语义"
+ },
+ "note": "补丁后 dialectic 真实跑；验证标签/卫生，不证明质量"
+}

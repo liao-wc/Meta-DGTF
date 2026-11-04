@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 137,
+ "n": 138,
  "counts": {
-  "mechanism": 79,
+  "mechanism": 80,
   "speculative": 4,
   "metaphor": 1,
   "partial": 7,
@@ -1413,9 +1413,20 @@
   },
   {
    "id": "C137",
+   "status": "mechanism",
+   "paths": [
+    "docs/after_residual_dialectic_real_latest.json",
+    "scripts/test_after_residual_dialectic.py"
+   ],
+   "exists": 2,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C138",
    "status": "refuted",
    "paths": [
-    "docs/dialectic_residual_latest.json"
+    "docs/after_residual_dialectic_real_latest.json"
    ],
    "exists": 1,
    "missing": [],
