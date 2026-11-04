@@ -1,0 +1,33 @@
+{
+ "schema": "dgtf.traversal_execution_test.v1",
+ "ts": "2026-11-04 17:09",
+ "question": "现有框架是否应继续默认优先？",
+ "policy_requested": "descend",
+ "route_requested": [
+  "1",
+  "0",
+  "both",
+  "all"
+ ],
+ "dispatch_order": [
+  "0",
+  "1",
+  "both",
+  "all"
+ ],
+ "dispatch_ran": [
+  "0",
+  "1",
+  "both",
+  "all"
+ ],
+ "layers": {
+  "0": "体力耗尽（1 圈走满，未触发任何停止判据，是被截断不是自然停止）\n  近阈读数：末圈：无新& 1 / 无线头 1 / 停滞 1",
+  "1": "连续 5 轮无新 &（沉淀完了）",
+  "both": "对撞目标受阻（融合率 0.000 且新层面=0：没有融合产物可增长；需更强模型/更多上游材料）",
+  "all": "连续 2 轮无新 &（沉淀完了）"
+ },
+ "fidelity": 1.0,
+ "hard_failures": [],
+ "conclusion": "engine 把 route 当集合，实际 dispatch 顺序仍为 0→1→both→all；descend 未真实执行"
+}
