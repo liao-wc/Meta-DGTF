@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 140,
+ "n": 142,
  "counts": {
-  "mechanism": 81,
+  "mechanism": 82,
   "speculative": 4,
   "metaphor": 1,
   "partial": 7,
-  "refuted": 47
+  "refuted": 48
  },
  "missing": [],
  "bad": [],
@@ -1448,6 +1448,27 @@
    "status": "refuted",
    "paths": [
     "docs/blind_policy_v2/scores_reviewer.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C141",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_route_display.py",
+    "docs/ontology/route_display_20261104.md"
+   ],
+   "exists": 2,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C142",
+   "status": "refuted",
+   "paths": [
+    "docs/ontology/route_display_20261104.md"
    ],
    "exists": 1,
    "missing": [],

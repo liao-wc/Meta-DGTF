@@ -28038,9 +28038,13 @@ def render_manifestation(res: dict) -> str:
     _order = disp.get("order") or []
     _requested = disp.get("requested") or []
     _skipped = disp.get("skipped") or []
+    _ls0 = res.get("layer_scheduler") or {}
+    _ls_goal0 = _ls0.get("goal") or {}
+    _actual0 = [str(x) for x in (_ls_goal0.get("traversed") or [])]
+    _shown = _actual0 or _order
     out.append(f"- 🛣 **路由选择**："
-               f"route={' → '.join(_order) or '（空）'}"
-               f"（请求 {' → '.join(_requested) or '（空）'}）")
+               f"route={' → '.join(map(str, _shown)) or '（空）'}"
+               f"（实走；请求 {' → '.join(map(str, _requested)) or '（空）'}）")
     if _skipped:
         _sk_list = "、".join(s.get("entry", "?") for s in _skipped)
         out.append(f"，跳过了 {_sk_list}")
