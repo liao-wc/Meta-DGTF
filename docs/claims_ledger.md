@@ -24,7 +24,7 @@
 2. 不允许把 mechanism 写成 validated；
 3. 每次提升状态必须引用可复现证据路径；
 4. C4–C7 若要推进，必须另立预注册实验，不能用户评审替代。
-| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（86/86 + blind 6/6） | mechanism |
+| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（89/89 + blind 7/7） | mechanism |
 | C14 | 预注册盲题可运行 | 新问题+运行前写定期望 | docs/blind_v1_results.json（4/4）；仍非外部盲评 | mechanism |
 | C15 | 外部盲评包可导出 | 匿名样本+rubric+评分模板 | docs/blind_review_v1/review_sheet.jsonl（8 条） | mechanism |
 | C16 | 过程保真与语义质量可分离 | 同批样本的过程分与语义 proxy 分 | docs/blind_review_v1/scores_summary_cloud_groups.json（盲测 1.33 / 生产 3.71）、blind_cloud_contrast_20261104.json（BL-03 local 1 vs cloud 3） | mechanism |
@@ -184,3 +184,6 @@
 | C170 | 候选答案与元层最终结论一致 | 盲评引文 | docs/blind_cloud_candidates/scores_reviewer.json（签字位置 vs 产量问题） | refuted |
 | C171 | 引擎能检出候选答案与元层结论冲突并拒 ready | conflict guard | scripts/test_answer_candidate_conflicts_real.py；docs/candidate_conflicts_latest.json | mechanism |
 | C172 | 云账本候选答案彼此/与元层一致 | 真实云账本 | docs/candidate_conflicts_latest.json（签字位置 vs 产量问题） | refuted |
+| C173 | 冲突后暂定结论能提升 substance/falsifiability/tension | 第三次盲评 | docs/blind_cloud_resolution/scores_reviewer.json（2→3,2→3,3→4） | mechanism |
+| C174 | 冲突后暂定结论能让 overall 通过 | 第三次盲评 | docs/blind_cloud_resolution/scores_reviewer.json（overall 仍 2） | refuted |
+| C175 | 暂定结论可离开账本独立理解 | 第三次盲评 | docs/blind_cloud_resolution/scores_reviewer.json（「产量问题」离开账本不可解释） | refuted |
