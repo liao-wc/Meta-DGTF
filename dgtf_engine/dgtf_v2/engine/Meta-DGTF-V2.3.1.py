@@ -31199,6 +31199,18 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
                 f.write("## 答案性内容\n\n"
                         "本次未给出可用答案（answer_ready=false）。"
                         "以下为过程账本，不应读作对问题的回答。\n\n")
+            # ★ [候选答案] 从账本里抽出对原问题的直接论断，供人/下一轮复核。
+            try:
+                from dgtf_v2.answer_candidates import extract as _ac_extract
+                _acs = _ac_extract(result.get("question") or "",
+                                   result.get("views") or {}, _ans_export)
+                result["answer_candidates"] = _acs
+                if _acs:
+                    f.write("### 账本中的候选答案（未经人工确认）\n\n")
+                    for _c in _acs:
+                        f.write("- " + str(_c)[:400] + "\n\n")
+            except Exception as _ac_e:  # noqa: BLE001
+                logger.warning("候选答案提取失败（不阻断）：%s", _ac_e)
             _fc = _dt.get("fact_card") or {}
             if (_fc.get("status") == "answered" and _fc.get("answer")
                     and _dt.get("answer_quality") == "verified"):

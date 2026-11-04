@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 167,
+ "n": 170,
  "counts": {
-  "mechanism": 97,
+  "mechanism": 98,
   "speculative": 4,
   "metaphor": 1,
   "partial": 7,
-  "refuted": 58
+  "refuted": 60
  },
  "missing": [],
  "bad": [],
@@ -1733,6 +1733,36 @@
     "docs/self_defeat_guard_latest.json"
    ],
    "exists": 2,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C168",
+   "status": "mechanism",
+   "paths": [
+    "docs/blind_cloud_candidates/scores_reviewer.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C169",
+   "status": "refuted",
+   "paths": [
+    "docs/blind_cloud_candidates/scores_reviewer.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C170",
+   "status": "refuted",
+   "paths": [
+    "docs/blind_cloud_candidates/scores_reviewer.json"
+   ],
+   "exists": 1,
    "missing": [],
    "ok": true
   }

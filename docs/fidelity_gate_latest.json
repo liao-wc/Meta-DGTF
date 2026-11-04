@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.fidelity_gate.v1",
- "ts": "2026-11-05 01:07:40",
+ "ts": "2026-11-05 01:12:59",
  "checks": [
   {
    "name": "trace_invariants",
@@ -34,7 +34,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/claims_audit.py --json docs/claims_audit_latest.json",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 167,\n \"counts\": {\n  \"mechanism\": 97,\n  \"speculative\": 4,\n  \"metaphor\": 1,\n  \"partial\": 7,\n  \"refuted\": 58\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 4,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
+    "stdout_tail": "{\n \"n\": 170,\n \"counts\": {\n  \"mechanism\": 98,\n  \"speculative\": 4,\n  \"metaphor\": 1,\n  \"partial\": 7,\n  \"refuted\": 60\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 4,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
     "stderr_tail": ""
    }
   },
@@ -115,7 +115,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_dao_eml_ab.py",
     "rc": 0,
-    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"all\": 1,\n   \"1\": 0,\n   \"0\": 0,\n   \"both\": 1\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"1\": 0,\n   \"both\": 1,\n   \"0\": 0,\n   \"all\": 1\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -721,6 +721,33 @@
     "stdout_tail": "TOTAL 0 FAIL 答案自陈换题/伪合，禁止 ready：伪合,换题,原问题.{0,12}(仍|没有).{0,8}(悬|答|回答)\n",
     "stderr_tail": ""
    }
+  },
+  {
+   "name": "answer_candidates",
+   "result": {
+    "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_answer_candidates.py",
+    "rc": 0,
+    "stdout_tail": "- 创造与秩序的关系，不是谁先谁后，也不是数复用次数，是签字位置怎么摆：开头签（编号加日期），结尾不签（没有“已被取代”字段），中间被使用的那一段没有任何位置替创造签字\n- 创造与秩序的关系，本层能说的是：这个问题被三样东西卡住，而三样都是秩序签发的\n- 对立那一支的实质不是\"谁先谁后\"，而是创造必然违规、秩序必然压制违规\n- 当下要处理：把「创造与秩序的关系」收拢到「被用旧」的三个动作（反复引用、被检索命中、被判过时）能否在保管链上分开观察，支点在「被判过时」——它有没有保管者\n- 创造与秩序的关系在本层被当作一个可摊开的关系题，摊开后落在三条候选线上：先后、对立、互相生成，三者互不排斥但各有代价\nTOTAL 0 FAIL 5\n",
+    "stderr_tail": ""
+   }
+  },
+  {
+   "name": "answer_candidates_integration",
+   "result": {
+    "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_answer_candidates_integration.py",
+    "rc": 0,
+    "stdout_tail": "TOTAL 0 FAIL\n",
+    "stderr_tail": ""
+   }
+  },
+  {
+   "name": "blind_cloud_candidates",
+   "result": {
+    "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_blind_cloud_candidates.py",
+    "rc": 0,
+    "stdout_tail": "TOTAL 0 FAIL\n",
+    "stderr_tail": ""
+   }
   }
  ],
  "blind_evidence": {
@@ -739,7 +766,7 @@
  },
  "claims_ledger": true,
  "claims_has_speculative": true,
- "pass": 80,
+ "pass": 83,
  "fail": 0,
  "ok": true
 }
