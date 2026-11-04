@@ -24,7 +24,7 @@
 2. 不允许把 mechanism 写成 validated；
 3. 每次提升状态必须引用可复现证据路径；
 4. C4–C7 若要推进，必须另立预注册实验，不能用户评审替代。
-| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（90/90 + blind 8/8） | mechanism |
+| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（91/91 + blind 9/9） | mechanism |
 | C14 | 预注册盲题可运行 | 新问题+运行前写定期望 | docs/blind_v1_results.json（4/4）；仍非外部盲评 | mechanism |
 | C15 | 外部盲评包可导出 | 匿名样本+rubric+评分模板 | docs/blind_review_v1/review_sheet.jsonl（8 条） | mechanism |
 | C16 | 过程保真与语义质量可分离 | 同批样本的过程分与语义 proxy 分 | docs/blind_review_v1/scores_summary_cloud_groups.json（盲测 1.33 / 生产 3.71）、blind_cloud_contrast_20261104.json（BL-03 local 1 vs cloud 3） | mechanism |
@@ -190,3 +190,6 @@
 | C176 | 外部综合能把 directness 提到 3 | 第四次盲评 | docs/blind_standalone/scores_reviewer.json（directness 2→3） | mechanism |
 | C177 | “不是时间/位置，所以是产量”是穷尽划分 | 第四次盲评 | docs/blind_standalone/scores_reviewer.json（伪三难推理） | refuted |
 | C178 | “产量”在答案中有定义 | 第四次盲评 | docs/blind_standalone/scores_reviewer.json（全篇无定义） | refuted |
+| C179 | 正面「入口签发」综合可达 overall 3 | 第五次盲评 | docs/blind_standalone_v2/scores_reviewer.json（overall 3, directness 4） | mechanism |
+| C180 | 「签字/收据」隐喻已被定义清楚 | 第五次盲评 | docs/blind_standalone_v2/scores_reviewer.json（未定义隐喻） | refuted |
+| C181 | 外部综合 alone 足以发版 | 第五次盲评 | docs/blind_standalone_v2/scores_reviewer.json（overall 3 但命题未说清） | refuted |
