@@ -236,6 +236,14 @@ class LayerScheduler:
             sig.append("decision")
         return sig
 
+    def mark_executed(self, entry: str, rounds: int = 0) -> None:
+        """真实执行完一层后落一条 executed；与 before_layer 的 run 计划区分。"""
+        self.trace.append({"layer": str(entry), "action": "executed",
+                           "rounds": int(rounds or 0),
+                           "entry_policy": self.entry_policy,
+                           "enforced": self.enforce,
+                           "shadow": not self.enforce})
+
     def finalize(self, views: dict | None = None) -> dict:
         """shadow 后对账：若 planned skip 的层实际有信号，写入 guard，未来不再跳过。"""
         vs = views or {}
@@ -303,6 +311,9 @@ class LayerScheduler:
                 "state": dict(self.state), "guard": dict(self.guard),
                 "added": list(self.added_layers),
                 "max_added": self.max_added,
+                "executed_layers": [str(x.get("layer")) for x in self.trace
+                                    if isinstance(x, dict)
+                                    and x.get("action") == "executed"],
                 "trace": list(self.trace),
                 "note": "三公式是默认入口路线；状态机只在运行中动态选层；skip guard 自学习"}
 
