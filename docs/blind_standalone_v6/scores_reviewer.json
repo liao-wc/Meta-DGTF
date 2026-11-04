@@ -1,0 +1,14 @@
+{
+ "reviewer": "fresh-blind-standalone-v6",
+ "blind_package": "docs/blind_standalone_v6/answer.md",
+ "scores": {
+  "directness": 5,
+  "substance": 4,
+  "falsifiability": 4,
+  "tension": 5,
+  "novelty": 4,
+  "overall": 4
+ },
+ "biggest_defect": "判定『创造何时重写秩序』的核心判据既未界定清楚也未论证：『边界改写』与『被吸收（只增允许样式、边界不变）』的界线在『秩序＝可能变换的约束集』定义下不明；三条件在正文中同时被当作必要条件（『只有……才可能』）与充分条件（『满足时局部重写』／『三条件足以改写边界』）使用，却无为何必要或充分的论证，可反驳条件也只检验充分性。",
+ "note": "独立 fresh 评审；只读一段外部综合答案；未做外部核验"
+}
