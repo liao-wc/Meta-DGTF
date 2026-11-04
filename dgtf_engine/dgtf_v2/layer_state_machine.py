@@ -20,6 +20,16 @@ try:
 except Exception:  # noqa: BLE001
     _PASSES = {}
 
+try:
+    from .state_jumps import ALLOWED_LAYERS as _JL, ALLOWED_POLICIES as _JP
+    from .state_jumps import valid_layer as _valid_layer
+    from .state_jumps import valid_policy as _valid_policy
+except Exception:  # noqa: BLE001
+    _JL = ("0", "1", "both", "all")
+    _JP = ("descend", "ascend", "dialectic")
+    _valid_layer = lambda x: str(x)
+    _valid_policy = lambda x: str(x)
+
 
 def _d(x) -> dict:
     return x if isinstance(x, dict) else {}
@@ -93,6 +103,9 @@ class LayerScheduler:
         self.allow_relaxed = bool(allow_relaxed)
         self.max_added = max(0, int(max_added))
         self.added_layers = []
+        self.pending_jumps = []
+        self.jump_count = 0
+        self.max_jumps = max(0, int(max_added or 0) * 4)
         self.trace = []
         self.state = {
             "unknown_n": 0, "candidates0": 0, "amps0": 0,
@@ -216,6 +229,32 @@ class LayerScheduler:
             pass
         return _newly
 
+    def request_jump(self, target: str, why: str = "") -> dict:
+        """状态机请求下一层任意跳转；不假设顺序、允许回跳。"""
+        t = _valid_layer(target)
+        if self.jump_count >= self.max_jumps:
+            self.trace.append({"layer": t, "action": "jump_blocked",
+                               "why": "达到 max_jumps 上限",
+                               "entry_policy": self.entry_policy,
+                               "enforced": self.enforce,
+                               "shadow": not self.enforce})
+            return {"target": "", "blocked": True}
+        self.jump_count += 1
+        rec = {"layer": t, "action": "jump_request", "why": why or "状态机任意跳层",
+               "entry_policy": self.entry_policy,
+               "enforced": self.enforce, "shadow": not self.enforce}
+        self.trace.append(rec)
+        self.pending_jumps.append({"target": t, "why": rec["why"]})
+        return {"target": t, "blocked": False}
+
+    def take_jump(self) -> dict:
+        return self.pending_jumps.pop(0) if self.pending_jumps else {}
+
+    def request_policy(self, target: str, why: str = "") -> dict:
+        """任意 policy 跳转；终点仍按入口 policy 兑现。"""
+        t = _valid_policy(target)
+        return self.jump_policy(t, why or "状态机任意跳 policy")
+
     def _update_from_results(self, results: dict) -> None:
         v0 = _view_dict(results.get("0")); v1 = _view_dict(results.get("1"))
         vb = _view_dict(results.get("both"))
@@ -311,6 +350,8 @@ class LayerScheduler:
                 "state": dict(self.state), "guard": dict(self.guard),
                 "added": list(self.added_layers),
                 "max_added": self.max_added,
+                "jump_count": int(self.jump_count),
+                "pending_jumps": list(self.pending_jumps),
                 "executed_layers": [str(x.get("layer")) for x in self.trace
                                     if isinstance(x, dict)
                                     and x.get("action") == "executed"],

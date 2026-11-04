@@ -24,7 +24,7 @@
 2. 不允许把 mechanism 写成 validated；
 3. 每次提升状态必须引用可复现证据路径；
 4. C4–C7 若要推进，必须另立预注册实验，不能用户评审替代。
-| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（124/124 + blind 21/21） | mechanism |
+| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（125/125 + blind 21/21） | mechanism |
 | C14 | 预注册盲题可运行 | 新问题+运行前写定期望 | docs/blind_v1_results.json（4/4）；仍非外部盲评 | mechanism |
 | C15 | 外部盲评包可导出 | 匿名样本+rubric+评分模板 | docs/blind_review_v1/review_sheet.jsonl（8 条） | mechanism |
 | C16 | 过程保真与语义质量可分离 | 同批样本的过程分与语义 proxy 分 | docs/blind_review_v1/scores_summary_cloud_groups.json（盲测 1.33 / 生产 3.71）、blind_cloud_contrast_20261104.json（BL-03 local 1 vs cloud 3） | mechanism |
@@ -281,3 +281,7 @@
 | C267 | executed 与 planned run 已区分 | scheduler trace | scripts/test_layer_scheduler_visibility.py | mechanism |
 | C268 | ascend 的 all 是已申请未执行，而非已执行 | 回放 | docs/route_view_latest.json（added_not_executed=[all]） | mechanism |
 | C269 | md 已渲染实际层调度路线与未执行层 | route_view + save_result | docs/ontology/route_visibility_20261105.md | mechanism |
+| C270 | 层跳转可任意顺序/回跳/重复，不限于 0→1→both→all | state_jumps + scheduler | scripts/test_arbitrary_jumps.py | mechanism |
+| C271 | policy 跳转可任意 ascend/descend/dialectic | scheduler.request_policy | scripts/test_arbitrary_jumps.py | mechanism |
+| C272 | 引擎可执行 DGTF_JUMP_PLAN 任意层序并补终点 | engine jump hook | scripts/test_arbitrary_jumps.py | mechanism |
+| C273 | 默认自动调度已完全任意跳转 | 代码审计 | docs/ontology/arbitrary_jumps_20261105.md（默认仍只做状态增层） | partial |

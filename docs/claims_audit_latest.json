@@ -1,11 +1,11 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 268,
+ "n": 272,
  "counts": {
-  "mechanism": 146,
+  "mechanism": 149,
   "speculative": 5,
   "metaphor": 1,
-  "partial": 8,
+  "partial": 9,
   "refuted": 108
  },
  "missing": [],
@@ -2762,6 +2762,46 @@
    "status": "mechanism",
    "paths": [
     "docs/ontology/route_visibility_20261105.md"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C270",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_arbitrary_jumps.py"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C271",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_arbitrary_jumps.py"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C272",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_arbitrary_jumps.py"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C273",
+   "status": "partial",
+   "paths": [
+    "docs/ontology/arbitrary_jumps_20261105.md"
    ],
    "exists": 1,
    "missing": [],
