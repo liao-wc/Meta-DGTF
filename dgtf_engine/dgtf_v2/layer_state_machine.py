@@ -24,10 +24,11 @@ def _l(x) -> list:
 
 class LayerScheduler:
     def __init__(self, question: str = "", route=None, enforce: bool = False,
-                 entry_policy: str = "ascend"):
+                 entry_policy: str = "ascend", qtype: str = ""):
         self.question = str(question or "")
         self.route = [str(x) for x in (route or [])]
         self.entry_policy = str(entry_policy or "ascend")
+        self.qtype = str(qtype or "")
         self.entry_route = self._entry_route(self.entry_policy)
         self.enforce = bool(enforce)
         self.trace = []
@@ -37,6 +38,7 @@ class LayerScheduler:
             "threads_both": 0, "adjudications": 0,
             "actions_all": 0, "residual_all": 0,
             "tension_seen": False, "decision_goal": self._decision_goal(),
+            "fact_goal": self._fact_goal(),
         }
 
     def _entry_route(self, policy: str) -> list:
@@ -51,8 +53,14 @@ class LayerScheduler:
 
     def _decision_goal(self) -> bool:
         q = self.question
-        return any(k in q for k in ("综合", "整合", "最终决策", "部署决策",
-                                    "残余风险", "未解决"))
+        return self.qtype in ("decision",) or any(
+            k in q for k in ("综合", "整合", "最终决策", "部署决策",
+                             "残余风险", "未解决"))
+
+    def _fact_goal(self) -> bool:
+        q = self.question
+        return any(k in q for k in ("是多少", "多少", "哪一年", "是谁",
+                                    "等于几", "正常范围", "什么标准"))
 
     def _tension_hint(self) -> bool:
         q = self.question
@@ -63,7 +71,7 @@ class LayerScheduler:
                 and not self._tension_hint():
             return "无张力信号（0/1 无 threads/amps，题面无冲突）"
         if entry == "all" and not self.state["decision_goal"] \
-                and not self.state["tension_seen"]:
+                and not self._tension_hint():
             return "无整合/决策目标（题面不要求 all）"
         return ""
 
@@ -107,6 +115,7 @@ class LayerScheduler:
 
     def snapshot(self) -> dict:
         return {"schema": "dgtf.layer_scheduler.v0", "entry_policy": self.entry_policy,
+                "qtype": self.qtype,
                 "entry_route": list(self.entry_route), "route": list(self.route),
                 "enforce": self.enforce, "shadow": not self.enforce,
                 "state": dict(self.state),

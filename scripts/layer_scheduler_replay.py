@@ -19,7 +19,8 @@ def replay_pack(d: dict) -> dict:
     route = [str(x) for x in (d.get("route") or [])]
     views = d.get("views") or {}
     sch = LayerScheduler(str(d.get("question") or ""), route,
-                         enforce=False, entry_policy="ascend")
+                         enforce=False, entry_policy="ascend",
+                         qtype=str((d.get("decision_trace") or {}).get("question_type") or ""))
     results = {}
     trace = []
     for e in route:
@@ -36,7 +37,7 @@ def replay_pack(d: dict) -> dict:
     risks = []
     if "both" in skipped and threads > 0:
         risks.append("skip_both_with_threads")
-    if "all" in skipped and str((d.get("decision_trace") or {}).get("question_type") or "") in ("decision", "boundary"):
+    if "all" in skipped and str((d.get("decision_trace") or {}).get("question_type") or "") == "decision":
         risks.append("skip_all_with_decision")
     return {"route": route, "planned_skips": skipped, "risks": risks,
             "trace": trace}

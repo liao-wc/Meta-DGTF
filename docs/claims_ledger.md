@@ -64,4 +64,5 @@
 | C50 | 引擎调度层已接入实时层状态机（shadow） | 运行中 before/after layer 决策记录 | dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.3.1.py；dgtf_engine/dgtf_v2/layer_state_machine.py | mechanism |
 | C51 | 实时状态机默认强制选层 | DGTF_LAYER_SCHEDULER=on 默认 | docs/ontology/state_driven_layers_v1.md（默认 shadow，enforce=off） | refuted |
 | C52 | 状态机可零成本 runtime replay | 20 份产物/80 entry 重放 | docs/ontology/layer_scheduler_replay_20261104.md；docs/layer_scheduler_replay_latest.json | mechanism |
-| C53 | v0 状态机 runtime shadow 已在省层 | replay planned_skips | docs/layer_scheduler_replay_latest.json（0/80，规则过保守） | refuted |
+| C53 | v0 状态机 runtime shadow 已在省层 | 真实 runtime trace | docs/ontology/layer_scheduler_replay_20261104.md（仅 replay 19/80，非在线） | refuted |
+| C54 | qtype-aware replay 可 skip 19 且 risk=0 | 20 份/80 entry 重放 | docs/layer_scheduler_replay_latest.json | mechanism |
