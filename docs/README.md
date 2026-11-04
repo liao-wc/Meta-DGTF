@@ -44,6 +44,7 @@
 | `docs/ontology/answer_candidate_conflicts_20261105.md` | **候选冲突**：签字位置 vs 产量问题；冲突拒 ready |
 | `docs/ontology/answer_candidates_blind_20261105.md` | **候选答案盲评**：directness 1→2，overall 仍 2；内部矛盾 |
 | `docs/ontology/cloud_ready_blind_review_20261105.md` | **ready 答案盲评 2 分**：偷换论题；自陈换题护栏 |
+| `docs/ontology/ascend_real_final_20261105.md` | **真跑确认**：process_ready=true；答案为空仍阻断 |
 | `docs/ontology/ascend_ready_simulation2_20261105.md` | **第二产物模拟 ready**：两个独立 ascend 均通过 |
 | `docs/ontology/ascend_ready_simulation_20261105.md` | **全流程模拟**：新标准下 ascend 可 ready；未真跑 |
 | `docs/ontology/ascend_policy_standard_audit_20261105.md` | **终点标准回放**：过程门可过；答案门仍拦 |
