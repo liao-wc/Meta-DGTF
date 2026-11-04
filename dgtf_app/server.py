@@ -9488,6 +9488,7 @@ class Handler(BaseHTTPRequestHandler):
                                                          "shadow": _ls0.get("shadow"),
                                                          "planned_skips": _ls0.get("planned_skips") or [],
                                                          "goal": _ls0.get("goal") or {},
+                                                         "policy_source": _ls0.get("policy_source") or "",
                                                          "policy_path": _ls0.get("policy_path") or [],
                                                          "added": _ls0.get("added") or []}}
                 pdao = root / "docs" / "dao_audit" / "dao_audit_latest.json"

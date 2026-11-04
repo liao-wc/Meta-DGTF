@@ -71,10 +71,12 @@ class LayerScheduler:
     def __init__(self, question: str = "", route=None, enforce: bool = False,
                  entry_policy: str = "ascend", qtype: str = "",
                  guard: dict | None = None, guard_path=None,
-                 allow_relaxed: bool = False, max_added: int = 2):
+                 allow_relaxed: bool = False, max_added: int = 2,
+                 policy_source: str = "explicit"):
         self.question = str(question or "")
         self.route = [str(x) for x in (route or [])]
         self.entry_policy = str(entry_policy or "ascend")
+        self.policy_source = str(policy_source or "explicit")
         self.qtype = str(qtype or infer_qtype(question))
         self.entry_route = self._entry_route(self.entry_policy)
         self.traversed = []
@@ -292,6 +294,7 @@ class LayerScheduler:
     def snapshot(self) -> dict:
         return {"schema": "dgtf.layer_scheduler.v0",
                 "goal": dict(self.goal or {}),
+                "policy_source": self.policy_source,
                 "current_policy": self.current_policy,
                 "policy_path": list(self.policy_path), "entry_policy": self.entry_policy,
                 "qtype": self.qtype, "allow_relaxed": self.allow_relaxed,
