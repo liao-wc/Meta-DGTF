@@ -32430,6 +32430,11 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
     try:
         _dtxt = md.read_text(encoding="utf-8")
         _d = dedupe_markdown(_dtxt)
+        try:
+            from dgtf_v2.answer_hygiene import strip_template_leaks as _strip0
+            _d = _strip0(_d)
+        except Exception:  # noqa: BLE001
+            pass
         if _d != _dtxt:
             md.write_text(_d, encoding="utf-8")
     except Exception:

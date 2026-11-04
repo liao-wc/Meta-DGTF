@@ -1,0 +1,32 @@
+{
+ "schema": "dgtf.template_strip_preview.v0",
+ "src": "C.md",
+ "dst": "C.cleaned.md",
+ "before": {
+  "markers": [
+   "===WEB-NEED===",
+   "显化说明",
+   "模板"
+  ],
+  "danger_claims": [
+   "clean=True",
+   "所有行动"
+  ],
+  "clean": false,
+  "chars": 22787
+ },
+ "after": {
+  "markers": [
+   "显化说明",
+   "模板"
+  ],
+  "danger_claims": [
+   "clean=True",
+   "所有行动"
+  ],
+  "clean": false,
+  "chars": 22757
+ },
+ "removed_web_need": true,
+ "note": "只验证 WEB-NEED 标记剥离；显化说明/模板仍保留，语义矛盾未修"
+}

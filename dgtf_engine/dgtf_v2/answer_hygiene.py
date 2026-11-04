@@ -51,3 +51,13 @@ def guard(packed: dict, answer_text: str = "") -> dict:
             + ",".join((rep.get("markers") or [])
                        + (rep.get("danger_claims") or []))[:120])
     return rep
+
+
+def strip_template_leaks(text: str) -> str:
+    """去掉最终 md 里的 WEB-NEED 协议标记（不改其它语义）。"""
+    out = []
+    for line in str(text or "").splitlines():
+        if line.strip().startswith("===WEB-NEED==="):
+            continue
+        out.append(line.replace("===WEB-NEED===", ""))
+    return "\n".join(out)
