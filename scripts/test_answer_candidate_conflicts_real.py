@@ -5,7 +5,7 @@ from pathlib import Path
 ROOT=Path('.').resolve(); sys.path.insert(0,str(ROOT/'dgtf_engine'))
 from dgtf_v2.answer_candidates import extract
 from dgtf_v2.answer_candidate_conflicts import detect_conflicts
-f=max(ROOT.glob('outputs/*.packed.json'), key=lambda p:p.stat().st_mtime)
+f=next(ROOT.glob('outputs/20261105_005909_*.packed.json'))
 d=json.loads(f.read_text(encoding='utf-8',errors='replace'))
 ans=str(((d.get('answer_summary') or {}).get('answer')) or '')
 cs=extract(d.get('question') or '', d.get('views') or {}, ans)

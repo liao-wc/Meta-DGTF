@@ -8,6 +8,34 @@
  },
  "rows": [
   {
+   "pack": "20261105_021125_如何理解创造与秩序的关系.packed.json",
+   "policy": "ascend",
+   "why": "新领域/构造",
+   "suggested_layers": [
+    "0",
+    "1"
+   ],
+   "cost_ref": 86830,
+   "actual_route": [
+    "1",
+    "0"
+   ]
+  },
+  {
+   "pack": "20261105_020043_如何理解创造与秩序的关系.packed.json",
+   "policy": "ascend",
+   "why": "新领域/构造",
+   "suggested_layers": [
+    "0",
+    "1"
+   ],
+   "cost_ref": 86830,
+   "actual_route": [
+    "0",
+    "1"
+   ]
+  },
+  {
    "pack": "20261105_005909_如何理解创造与秩序的关系.packed.json",
    "policy": "ascend",
    "why": "新领域/构造",
@@ -286,38 +314,6 @@
     "0"
    ],
    "cost_ref": 81002,
-   "actual_route": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ]
-  },
-  {
-   "pack": "20261104_024853_EML应继续学习调度策略还是扩展到认.packed.json",
-   "policy": "ascend",
-   "why": "默认保守",
-   "suggested_layers": [
-    "0",
-    "1"
-   ],
-   "cost_ref": 86830,
-   "actual_route": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ]
-  },
-  {
-   "pack": "20261104_024312_自反馈信号是否应进入下一轮prompt.packed.json",
-   "policy": "ascend",
-   "why": "默认保守",
-   "suggested_layers": [
-    "0",
-    "1"
-   ],
-   "cost_ref": 86830,
    "actual_route": [
     "0",
     "1",

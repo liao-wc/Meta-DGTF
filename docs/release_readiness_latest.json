@@ -3,22 +3,22 @@
  "app_version": "2.3.4",
  "engine_version": "V2.3.1",
  "gate": {
-  "pass": 106,
+  "pass": 108,
   "fail": 0
  },
  "claims": {
   "ok": true,
-  "n": 226,
+  "n": 229,
   "counts": {
-   "mechanism": 117,
+   "mechanism": 119,
    "speculative": 4,
    "metaphor": 1,
    "partial": 7,
-   "refuted": 97
+   "refuted": 98
   }
  },
  "app_selftest": {
-  "file": "_audit_tmp\\selftest_round131.out",
+  "file": "_audit_tmp\\selftest_round133.out",
   "pass": true,
   "line": "PASS app_selftest: PASS 481 / FAIL 0（rc=0）"
  },
