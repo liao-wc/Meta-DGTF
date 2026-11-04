@@ -15,6 +15,11 @@ sa=LayerScheduler('q',['0','1','both','all'],enforce=True,entry_policy='ascend')
 sd=LayerScheduler('q',['0','1','both','all'],enforce=True,entry_policy='descend'); assert sd.entry_route[:2]==['1','0'],sd.entry_route
 sx=LayerScheduler('q',['0','1','both','all'],enforce=True,entry_policy='dialectic'); assert sx.entry_route[:3]==['1','0','1'],sx.entry_route
 sy=LayerScheduler('q',['0','1','both','all'],enforce=True,entry_policy='dialectic',dialectic_entry='ascend'); assert sy.entry_route[:3]==['0','1','0'],sy.entry_route
+for _e in ('1','0'):
+    sx.mark_executed(_e)
+assert sx.start_complete() is False, sx.trace
+sx.mark_executed('1')
+assert sx.start_complete() is True, sx.trace
 g=goal_status('dialectic',['1','0','1','both','all']); assert g['start_completed'] is True and g['reached_end'] is True,g
 h=goal_status('dialectic',['0','1','0','both','all'],'ascend'); assert h['start_completed'] is True and h['reached_end'] is True,h
 engine=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.3.1.py').read_text(encoding='utf-8')

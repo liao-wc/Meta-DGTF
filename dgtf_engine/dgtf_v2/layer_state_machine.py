@@ -215,7 +215,12 @@ class LayerScheduler:
             self.state["residual_all"] = len(_l(v.get("residual_risks")))
         if entry not in self.traversed:
             self.traversed.append(entry)
-        self.goal = _goal_status(self.entry_policy, self.traversed)
+        self.goal = _goal_status(self.entry_policy, self.traversed,
+                                 self.dialectic_entry)
+        try:
+            self.goal["start_completed"] = self.start_complete()
+        except Exception:  # noqa: BLE001
+            pass
         if self.state["threads_both"] > 0 or self.state["amps0"] > 0:
             self.state["tension_seen"] = True
         added = []
@@ -275,9 +280,15 @@ class LayerScheduler:
         prefix = list((self.goal or {}).get("start_layers") or [])
         if not prefix:
             return True
-        seen = {str(x.get("layer")) for x in self.trace
-                if isinstance(x, dict) and x.get("action") == "executed"}
-        return all(x in seen for x in prefix)
+        seq = [str(x.get("layer")) for x in self.trace
+               if isinstance(x, dict) and x.get("action") == "executed"]
+        pos = 0
+        for p in prefix:
+            try:
+                pos = seq.index(p, pos) + 1
+            except ValueError:
+                return False
+        return True
 
     def take_jump(self) -> dict:
         return self.pending_jumps.pop(0) if self.pending_jumps else {}
@@ -419,6 +430,10 @@ class LayerScheduler:
                            "entry_policy": self.entry_policy,
                            "enforced": self.enforce,
                            "shadow": not self.enforce})
+        try:
+            self.goal["start_completed"] = self.start_complete()
+        except Exception:  # noqa: BLE001
+            pass
 
     def finalize(self, views: dict | None = None) -> dict:
         """shadow 后对账：若 planned skip 的层实际有信号，写入 guard，未来不再跳过。"""
@@ -461,6 +476,8 @@ class LayerScheduler:
     def auto_jump(self, entry: str) -> str:
         """dialectic 中间自动在 ascend/descend 间跳；其他 policy 暂不自动跳。"""
         if self.entry_policy != "dialectic":
+            return ""
+        if not self.start_complete():
             return ""
         if (self.goal or {}).get("can_stop"):
             return ""

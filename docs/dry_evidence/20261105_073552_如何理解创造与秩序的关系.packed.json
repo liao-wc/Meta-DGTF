@@ -1,0 +1,9122 @@
+{
+ "question": "如何理解创造与秩序的关系？",
+ "route": [
+  "0",
+  "1",
+  "both",
+  "all"
+ ],
+ "keep": {
+  "0": "all",
+  "1": "all",
+  "both": "all",
+  "all": "all"
+ },
+ "rounds": {
+  "0": 1,
+  "1": 1,
+  "both": 1,
+  "all": 1
+ },
+ "dispatch": {
+  "requested": [
+   "0",
+   "1",
+   "both",
+   "all"
+  ],
+  "order": [
+   "0",
+   "1",
+   "both",
+   "all"
+  ],
+  "ran": [
+   "0",
+   "1",
+   "0",
+   "both",
+   "all"
+  ],
+  "missing": [],
+  "failed": {},
+  "skipped": [],
+  "_parallel_mode": "serial",
+  "effective_order": [
+   "0",
+   "1",
+   "0",
+   "both",
+   "all"
+  ]
+ },
+ "layer_scheduler": {
+  "schema": "dgtf.layer_scheduler.v0",
+  "goal": {
+   "policy": "dialectic",
+   "start": "0",
+   "start_layers": [
+    "0",
+    "1",
+    "0"
+   ],
+   "start_policies": [
+    "ascend",
+    "descend"
+   ],
+   "start_completed": true,
+   "end": "all",
+   "started": true,
+   "reached_end": true,
+   "traversed": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "can_stop": true
+  },
+  "policy_source": "explicit",
+  "current_policy": "ascend",
+  "policy_path": [
+   "dialectic",
+   "ascend"
+  ],
+  "entry_policy": "dialectic",
+  "dialectic_entry": "ascend",
+  "qtype": "open",
+  "allow_relaxed": false,
+  "entry_route": [
+   "0",
+   "1",
+   "0",
+   "both",
+   "all"
+  ],
+  "route": [
+   "0",
+   "1",
+   "both",
+   "all"
+  ],
+  "enforce": true,
+  "shadow": false,
+  "state": {
+   "unknown_n": 0,
+   "candidates0": 0,
+   "amps0": 0,
+   "answers1": 0,
+   "citations1": 0,
+   "threads_both": 0,
+   "adjudications": 0,
+   "actions_all": 0,
+   "residual_all": 0,
+   "tension_seen": false,
+   "decision_goal": false,
+   "fact_goal": false
+  },
+  "guard": {
+   "fact:both": "threads=2,duel_suspensions=3,candidates=15,amps=1"
+  },
+  "added": [],
+  "max_added": 2,
+  "jump_count": 0,
+  "pending_jumps": [],
+  "pending_policy_jumps": [],
+  "pending_entry_jumps": [],
+  "executed_layers": [
+   "0",
+   "1",
+   "0",
+   "both",
+   "all"
+  ],
+  "trace": [
+   {
+    "layer": "0",
+    "action": "run",
+    "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+    "entry_policy": "dialectic",
+    "enforced": true,
+    "shadow": false
+   },
+   {
+    "layer": "0",
+    "action": "executed",
+    "rounds": 1,
+    "entry_policy": "dialectic",
+    "enforced": true,
+    "shadow": false
+   },
+   {
+    "layer": "1",
+    "action": "run",
+    "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+    "entry_policy": "dialectic",
+    "enforced": true,
+    "shadow": false
+   },
+   {
+    "layer": "1",
+    "action": "executed",
+    "rounds": 5,
+    "entry_policy": "dialectic",
+    "enforced": true,
+    "shadow": false
+   },
+   {
+    "layer": "0",
+    "action": "run",
+    "why": "",
+    "entry_policy": "dialectic",
+    "enforced": true,
+    "shadow": false
+   },
+   {
+    "layer": "0",
+    "action": "executed",
+    "rounds": 1,
+    "entry_policy": "dialectic",
+    "enforced": true,
+    "shadow": false
+   },
+   {
+    "layer": "both",
+    "action": "run",
+    "why": "",
+    "entry_policy": "dialectic",
+    "enforced": true,
+    "shadow": false
+   },
+   {
+    "layer": "both",
+    "action": "executed",
+    "rounds": 5,
+    "entry_policy": "dialectic",
+    "enforced": true,
+    "shadow": false
+   },
+   {
+    "layer": "all",
+    "action": "run",
+    "why": "",
+    "entry_policy": "dialectic",
+    "enforced": true,
+    "shadow": false
+   },
+   {
+    "layer": "all",
+    "action": "executed",
+    "rounds": 1,
+    "entry_policy": "dialectic",
+    "enforced": true,
+    "shadow": false
+   }
+  ],
+  "note": "三公式是默认入口路线；状态机只在运行中动态选层；skip guard 自学习"
+ },
+ "channels": [
+  "content",
+  "context",
+  "self"
+ ],
+ "self_text": [
+  "【0层侧面清单】此前的模型版本；相对前版的改动；新功能/能力。0 层必须逐侧面扩展，不得只重复日期；已确定事实之外仍要挖未显形层面。",
+  "【0层侧面清单】此前的模型版本；相对前版的改动；新功能/能力。0 层必须逐侧面扩展，不得只重复日期；已确定事实之外仍要挖未显形层面。",
+  "【0层侧面清单】此前的模型版本；相对前版的改动；新功能/能力。0 层必须逐侧面扩展，不得只重复日期；已确定事实之外仍要挖未显形层面。",
+  "【0层侧面清单】此前的模型版本；相对前版的改动；新功能/能力。0 层必须逐侧面扩展，不得只重复日期；已确定事实之外仍要挖未显形层面。",
+  "【Agent知识回声】DeepSeek-V4.1-Flash-1017 https://baike.baidu.com/item/DeepSeek%20V4.1%20Flash-1017/69444174?bst=1793141788.5f605f1722dd6f37#1：DeepSeek推出的优化版\n\n# DeepSeek-V4.1-Flash-1017\n\n同义词DeepSeek V4.1 Flash-1017（DeepSeek的模型版本）一般指DeepSeek-V4.1-Flash-1017\n\nDeepSeek-V4.1-Flash-1017是DeepSeek于2026年10月17日；DeepSeek，重大发布！ https://hb.dzwww.com/p/p6gB9SxFxf.html：## DeepSeek，重大发布！\n\n··\n\nDeepSeek发布Super-agent架构！\n\n10月31日晚，DeepSeek Harness团队发表技术文章，详细介绍了他们正在探索的Super-agent架构。据悉，基于这套架构构建的内部实例已在持续运行，团队成员在群聊中反馈软件问题时，即使无人@AI，系统也能自；Chronos: Temporal-Aware Conversational Agents with Structured Event Retrieval for Long-Term Memory https://hub-assets-cache.baai.ac.cn/paper/604259f8-a166-41c9-8deb-f74f99fc54a2#other_highlights：活动\n论文\n知识树\n风云榜\n专栏\n项目\n社交\n更多\n登录/注册\nChronos: Temporal-Aware Conversational Agents with Structured Event Retrieval for Long-Term Memory\nSahil Sen\n,\nElias Lumer\n,\nAnm。这些是 Agent 实时检索知识，引用须带 URL。",
+  "【Agent知识回声】DeepSeek-V4.1-Flash-1017 https://baike.baidu.com/item/DeepSeek%20V4.1%20Flash-1017/69444174?bst=1793141788.5f605f1722dd6f37#1：DeepSeek推出的优化版\n\n# DeepSeek-V4.1-Flash-1017\n\n同义词DeepSeek V4.1 Flash-1017（DeepSeek的模型版本）一般指DeepSeek-V4.1-Flash-1017\n\nDeepSeek-V4.1-Flash-1017是DeepSeek于2026年10月17日；DeepSeek，重大发布！ https://hb.dzwww.com/p/p6gB9SxFxf.html：## DeepSeek，重大发布！\n\n··\n\nDeepSeek发布Super-agent架构！\n\n10月31日晚，DeepSeek Harness团队发表技术文章，详细介绍了他们正在探索的Super-agent架构。据悉，基于这套架构构建的内部实例已在持续运行，团队成员在群聊中反馈软件问题时，即使无人@AI，系统也能自；Chronos: Temporal-Aware Conversational Agents with Structured Event Retrieval for Long-Term Memory https://hub-assets-cache.baai.ac.cn/paper/604259f8-a166-41c9-8deb-f74f99fc54a2#other_highlights：活动\n论文\n知识树\n风云榜\n专栏\n项目\n社交\n更多\n登录/注册\nChronos: Temporal-Aware Conversational Agents with Structured Event Retrieval for Long-Term Memory\nSahil Sen\n,\nElias Lumer\n,\nAnm。这些是 Agent 实时检索知识，引用须带 URL。",
+  "【Agent知识回声】DeepSeek-V4.1-Flash-1017 https://baike.baidu.com/item/DeepSeek%20V4.1%20Flash-1017/69444174?bst=1793141788.5f605f1722dd6f37#1：DeepSeek推出的优化版\n\n# DeepSeek-V4.1-Flash-1017\n\n同义词DeepSeek V4.1 Flash-1017（DeepSeek的模型版本）一般指DeepSeek-V4.1-Flash-1017\n\nDeepSeek-V4.1-Flash-1017是DeepSeek于2026年10月17日；DeepSeek，重大发布！ https://hb.dzwww.com/p/p6gB9SxFxf.html：## DeepSeek，重大发布！\n\n··\n\nDeepSeek发布Super-agent架构！\n\n10月31日晚，DeepSeek Harness团队发表技术文章，详细介绍了他们正在探索的Super-agent架构。据悉，基于这套架构构建的内部实例已在持续运行，团队成员在群聊中反馈软件问题时，即使无人@AI，系统也能自；Chronos: Temporal-Aware Conversational Agents with Structured Event Retrieval for Long-Term Memory https://hub-assets-cache.baai.ac.cn/paper/604259f8-a166-41c9-8deb-f74f99fc54a2#other_highlights：活动\n论文\n知识树\n风云榜\n专栏\n项目\n社交\n更多\n登录/注册\nChronos: Temporal-Aware Conversational Agents with Structured Event Retrieval for Long-Term Memory\nSahil Sen\n,\nElias Lumer\n,\nAnm。这些是 Agent 实时检索知识，引用须带 URL。",
+  "【Agent知识回声】DeepSeek-V4.1-Flash-1017 https://baike.baidu.com/item/DeepSeek%20V4.1%20Flash-1017/69444174?bst=1793141788.5f605f1722dd6f37#1：DeepSeek推出的优化版\n\n# DeepSeek-V4.1-Flash-1017\n\n同义词DeepSeek V4.1 Flash-1017（DeepSeek的模型版本）一般指DeepSeek-V4.1-Flash-1017\n\nDeepSeek-V4.1-Flash-1017是DeepSeek于2026年10月17日；DeepSeek，重大发布！ https://hb.dzwww.com/p/p6gB9SxFxf.html：## DeepSeek，重大发布！\n\n··\n\nDeepSeek发布Super-agent架构！\n\n10月31日晚，DeepSeek Harness团队发表技术文章，详细介绍了他们正在探索的Super-agent架构。据悉，基于这套架构构建的内部实例已在持续运行，团队成员在群聊中反馈软件问题时，即使无人@AI，系统也能自；Chronos: Temporal-Aware Conversational Agents with Structured Event Retrieval for Long-Term Memory https://hub-assets-cache.baai.ac.cn/paper/604259f8-a166-41c9-8deb-f74f99fc54a2#other_highlights：活动\n论文\n知识树\n风云榜\n专栏\n项目\n社交\n更多\n登录/注册\nChronos: Temporal-Aware Conversational Agents with Structured Event Retrieval for Long-Term Memory\nSahil Sen\n,\nElias Lumer\n,\nAnm。这些是 Agent 实时检索知识，引用须带 URL。"
+ ],
+ "decidability": {
+  "decidability": "partial",
+  "reason": "创造与秩序的关系涉及哲学本体论和定义分歧，部分可操作化讨论，但核心是价值判断，无法判决实验。",
+  "features": [
+   "本体论判断",
+   "无法设计判决实验",
+   "定义分歧"
+  ],
+  "decidable_aspects": [
+   "可分析创造与秩序在具体学科（如物理学、生物学）中的操作化定义",
+   "可考察历史上关于创造与秩序关系的典型理论模型",
+   "可讨论概念间的逻辑关系（如对立、互补）"
+  ],
+  "undecidable_aspects": [
+   "创造与秩序何者更根本的本体论问题",
+   "无法通过判决实验确定二者关系的终极答案",
+   "涉及价值判断的规范性结论"
+  ],
+  "_original_status": "partial",
+  "anchor_refs": [],
+  "_anchors_given": 0,
+  "_source": "external",
+  "_divergent": false,
+  "_pool_status": "partial",
+  "_und_untraced": []
+ },
+ "views": {
+  "1": {
+   "entry": "1",
+   "anchor": "",
+   "candidates": [],
+   "collision": "",
+   "amps": [],
+   "threads": [],
+   "probes": [],
+   "meta": [],
+   "l0_v2": {},
+   "decidable_product": {
+    "verification": {
+     "status": "unverified",
+     "ok": 0,
+     "bad": 1
+    }
+   },
+   "undecidable_product": {},
+   "distance_to_question": null,
+   "covered_aspects": [],
+   "uncovered_aspects": [],
+   "untouched": [],
+   "suspensions": [],
+   "engagements": [],
+   "refinements": [],
+   "reconfirmations": [],
+   "revocations": [],
+   "deferrals": [],
+   "resolutions": [],
+   "escalations": [],
+   "reclassifications": [],
+   "settlement": {
+    "snapshot_coverage": null,
+    "coverage": null,
+    "answered": 0,
+    "total": 0,
+    "clean": true,
+    "leftover": 0
+   },
+   "adjudications": [],
+   "both_quota": {},
+   "carry": [],
+   "carry_check": {},
+   "carry_checks": [],
+   "carry_dropped": [],
+   "carry_dropped_all": [],
+   "rephrase_ratio": null,
+   "probe_skipped": false,
+   "rounds_cap": 1,
+   "duel_suspensions": [],
+   "meta_closure": {},
+   "stop_reason": "dry-layer",
+   "rounds_run": 1,
+   "roles_run": [],
+   "closure_reason": "",
+   "round_log": [],
+   "rehashed": [],
+   "idle": false,
+   "rendered": "",
+   "manifest": "",
+   "duty": {
+    "C": 0.0,
+    "R": 0.0,
+    "S": 0.0,
+    "missing_core": [
+     "如何理解创造与秩序的关系"
+    ],
+    "n_asp": 1,
+    "n_seg": 0,
+    "seg_direct": 0,
+    "seg_useful": 0,
+    "seg_useless": 0,
+    "entry": "1",
+    "core_total": 1,
+    "short": true,
+    "floor": 0.15,
+    "round": 1
+   },
+   "duty_trace": [],
+   "goal_trace": [],
+   "quant_readings": {},
+   "trace_log": [],
+   "duty_verdict": "",
+   "goal_verdict": "本层目标（研究·收敛）：settle=未测出（无可判定子问题（settlement.total=0）：确定率分母为 0）",
+   "goal_now": {
+    "settle": null,
+    "non_degenerate": null,
+    "belief_resolved_rate": null,
+    "conv_state": "",
+    "converging": false,
+    "pseudo_convergence": false
+   },
+   "stop_primary": "",
+   "cut_two_way": {},
+   "divergence": {},
+   "best_round": null,
+   "anytime": {},
+   "csd": {},
+   "duty_remedy_used": 0,
+   "delivery_share": null,
+   "quality_flags": [
+    "duty_short"
+   ],
+   "structural_diversity": {},
+   "structural_resample": {},
+   "amp_diag": {},
+   "amp_calibration": {},
+   "quality_verdict": "",
+   "self_check": {},
+   "errors": [],
+   "anchor_touched": [],
+   "ing_structured": {},
+   "aspect_units": [],
+   "aspect_hist": [],
+   "upstream_layers": 0,
+   "upstream_texts": [],
+   "sem_stagnation": null,
+   "belief_items": [],
+   "touch_rate": 0.0,
+   "decidability_audit": {
+    "status": "unverified",
+    "n": 1,
+    "ok": 0,
+    "bad": 1,
+    "rows": [
+     {
+      "id": "research_product",
+      "before": "empty",
+      "after": "empty",
+      "issue": "empty_product",
+      "citations": 0,
+      "evidence_term_hit": false
+     }
+    ],
+    "evidence_n": 0
+   }
+  },
+  "0": {
+   "entry": "0",
+   "anchor": "",
+   "candidates": [],
+   "collision": "",
+   "amps": [],
+   "threads": [],
+   "probes": [
+    {
+     "id": "P1",
+     "question": "围绕「如何理解创造与秩序的关系」还需要验证什么边界、反例或证据？",
+     "aspect": "如何理解创造与秩序的关系",
+     "priority": 1
+    }
+   ],
+   "meta": [],
+   "l0_v2": {},
+   "decidable_product": {},
+   "undecidable_product": {},
+   "distance_to_question": null,
+   "covered_aspects": [],
+   "uncovered_aspects": [],
+   "untouched": [],
+   "suspensions": [
+    {
+     "id": "S1",
+     "status": "active",
+     "question": "如何理解创造与秩序的关系？",
+     "reason": "问题包含未决/判断词，等待证据与边界"
+    }
+   ],
+   "engagements": [],
+   "refinements": [],
+   "reconfirmations": [],
+   "revocations": [],
+   "deferrals": [],
+   "resolutions": [],
+   "escalations": [],
+   "reclassifications": [],
+   "settlement": {},
+   "adjudications": [],
+   "both_quota": {},
+   "carry": [],
+   "carry_check": {},
+   "carry_checks": [],
+   "carry_dropped": [],
+   "carry_dropped_all": [],
+   "rephrase_ratio": null,
+   "probe_skipped": false,
+   "rounds_cap": 1,
+   "duel_suspensions": [],
+   "meta_closure": {},
+   "stop_reason": "dry-layer",
+   "rounds_run": 1,
+   "roles_run": [],
+   "closure_reason": "",
+   "round_log": [],
+   "rehashed": [],
+   "idle": false,
+   "rendered": "",
+   "manifest": "",
+   "duty": {
+    "C": 0.0,
+    "R": 0.0,
+    "S": 0.0,
+    "missing_core": [
+     "如何理解创造与秩序的关系"
+    ],
+    "n_asp": 1,
+    "n_seg": 0,
+    "seg_direct": 0,
+    "seg_useful": 0,
+    "seg_useless": 0,
+    "entry": "0",
+    "core_total": 1,
+    "short": true,
+    "floor": 0.15,
+    "round": 1
+   },
+   "duty_trace": [],
+   "goal_trace": [],
+   "quant_readings": {},
+   "trace_log": [],
+   "duty_verdict": "",
+   "goal_verdict": "本层目标（修行·挖尽）：excavate=未测出（逐圈累计序列只有 0 点，无增益信息可估边际（至少 2 点））",
+   "goal_now": {
+    "excavate": null,
+    "excavate_closed": null,
+    "excavate_basis": null,
+    "n_hist": 0,
+    "n_aspects": 0,
+    "rounds_run": 1,
+    "conv_state": "",
+    "converging": false
+   },
+   "stop_primary": "",
+   "cut_two_way": {},
+   "divergence": {},
+   "best_round": null,
+   "anytime": {},
+   "csd": {},
+   "duty_remedy_used": 0,
+   "delivery_share": null,
+   "quality_flags": [
+    "duty_short"
+   ],
+   "structural_diversity": {},
+   "structural_resample": {},
+   "amp_diag": {},
+   "amp_calibration": {},
+   "quality_verdict": "",
+   "self_check": {},
+   "errors": [],
+   "anchor_touched": [],
+   "ing_structured": {},
+   "aspect_units": [],
+   "aspect_hist": [],
+   "upstream_layers": 0,
+   "upstream_texts": [],
+   "sem_stagnation": null,
+   "belief_items": [],
+   "touch_rate": 0.0,
+   "aspect_map": [
+    {
+     "id": "A1",
+     "aspect": "如何理解创造与秩序的关系",
+     "polarity": "both",
+     "source": "f5_generated",
+     "novelty": 0.083
+    }
+   ],
+   "novelty_curve": [
+    {
+     "round": 0,
+     "novelty": 0.083,
+     "aspect": "如何理解创造与秩序的关系"
+    }
+   ],
+   "zero_generation": "f5",
+   "deferred": false
+  },
+  "both": {
+   "entry": "both",
+   "anchor": "",
+   "candidates": [],
+   "collision": "",
+   "amps": [],
+   "threads": [],
+   "probes": [],
+   "meta": [],
+   "l0_v2": {},
+   "decidable_product": {},
+   "undecidable_product": {},
+   "distance_to_question": null,
+   "covered_aspects": [],
+   "uncovered_aspects": [],
+   "untouched": [],
+   "suspensions": [],
+   "engagements": [],
+   "refinements": [],
+   "reconfirmations": [],
+   "revocations": [],
+   "deferrals": [],
+   "resolutions": [],
+   "escalations": [],
+   "reclassifications": [],
+   "settlement": {},
+   "adjudications": [],
+   "both_quota": {},
+   "carry": [],
+   "carry_check": {},
+   "carry_checks": [],
+   "carry_dropped": [],
+   "carry_dropped_all": [],
+   "rephrase_ratio": null,
+   "probe_skipped": false,
+   "rounds_cap": 1,
+   "duel_suspensions": [],
+   "meta_closure": {},
+   "stop_reason": "dry-layer",
+   "rounds_run": 1,
+   "roles_run": [],
+   "closure_reason": "",
+   "round_log": [],
+   "rehashed": [],
+   "idle": false,
+   "rendered": "",
+   "manifest": "",
+   "duty": {
+    "C": 0.0,
+    "R": 0.0,
+    "S": 0.0,
+    "missing_core": [
+     "如何理解创造与秩序的关系"
+    ],
+    "n_asp": 1,
+    "n_seg": 0,
+    "seg_direct": 0,
+    "seg_useful": 0,
+    "seg_useless": 0,
+    "entry": "both",
+    "core_total": 1,
+    "short": true,
+    "floor": 0.15,
+    "round": 1
+   },
+   "duty_trace": [],
+   "goal_trace": [],
+   "quant_readings": {},
+   "trace_log": [],
+   "duty_verdict": "",
+   "goal_verdict": "本层目标（对撞·融合）：fuse=未测出（上游层面=0、新层面=0（融合率分母或分子为 0））",
+   "goal_now": {
+    "fuse_raw": null,
+    "fuse": null,
+    "sem_stagnation": null,
+    "n_new": 0,
+    "n_upstream": 0
+   },
+   "stop_primary": "",
+   "cut_two_way": {},
+   "divergence": {},
+   "best_round": null,
+   "anytime": {},
+   "csd": {},
+   "duty_remedy_used": 0,
+   "delivery_share": null,
+   "quality_flags": [
+    "duty_short"
+   ],
+   "structural_diversity": {},
+   "structural_resample": {},
+   "amp_diag": {},
+   "amp_calibration": {},
+   "quality_verdict": "",
+   "self_check": {},
+   "errors": [],
+   "anchor_touched": [],
+   "ing_structured": {},
+   "aspect_units": [],
+   "aspect_hist": [],
+   "upstream_layers": 0,
+   "upstream_texts": [],
+   "sem_stagnation": null,
+   "belief_items": [],
+   "touch_rate": 0.0
+  },
+  "all": {
+   "entry": "all",
+   "anchor": "",
+   "candidates": [],
+   "collision": "",
+   "amps": [],
+   "threads": [],
+   "probes": [],
+   "meta": [],
+   "l0_v2": {},
+   "decidable_product": {},
+   "undecidable_product": {},
+   "distance_to_question": null,
+   "covered_aspects": [],
+   "uncovered_aspects": [],
+   "untouched": [],
+   "suspensions": [],
+   "engagements": [],
+   "refinements": [],
+   "reconfirmations": [],
+   "revocations": [],
+   "deferrals": [],
+   "resolutions": [],
+   "escalations": [],
+   "reclassifications": [],
+   "settlement": {},
+   "adjudications": [],
+   "both_quota": {},
+   "carry": [],
+   "carry_check": {},
+   "carry_checks": [],
+   "carry_dropped": [],
+   "carry_dropped_all": [],
+   "rephrase_ratio": null,
+   "probe_skipped": false,
+   "rounds_cap": 1,
+   "duel_suspensions": [],
+   "meta_closure": {
+    "clean": true,
+    "unsettled": 0,
+    "total": 0,
+    "uncovered": [],
+    "closed": 0,
+    "duel_total": 0,
+    "by_id": 0,
+    "covered_ids": 0,
+    "by_id_inactive": 0,
+    "by_id_unknown": 0
+   },
+   "stop_reason": "dry-layer",
+   "rounds_run": 1,
+   "roles_run": [],
+   "closure_reason": "",
+   "round_log": [],
+   "rehashed": [],
+   "idle": false,
+   "rendered": "",
+   "manifest": "",
+   "duty": {
+    "C": 0.0,
+    "R": 0.0,
+    "S": 0.0,
+    "missing_core": [
+     "如何理解创造与秩序的关系"
+    ],
+    "n_asp": 1,
+    "n_seg": 0,
+    "seg_direct": 0,
+    "seg_useful": 0,
+    "seg_useless": 0,
+    "entry": "all",
+    "core_total": 1,
+    "short": true,
+    "floor": 0.15,
+    "round": 1,
+    "duty_mode": "closure",
+    "closure_delivered": false
+   },
+   "duty_trace": [],
+   "goal_trace": [],
+   "quant_readings": {},
+   "trace_log": [],
+   "duty_verdict": "",
+   "goal_verdict": "本层目标（元·结晶）：crystallize=0.500",
+   "goal_now": {
+    "crystallize": 0.5,
+    "n_hits": 2,
+    "meta_clean": true,
+    "crystallize_detail": {
+     "closure": true,
+     "lookback_items": 0.0,
+     "engagements": 0,
+     "suspensions": 0
+    }
+   },
+   "stop_primary": "",
+   "cut_two_way": {},
+   "divergence": {},
+   "best_round": null,
+   "anytime": {},
+   "csd": {},
+   "duty_remedy_used": 0,
+   "delivery_share": null,
+   "quality_flags": [
+    "duty_short"
+   ],
+   "structural_diversity": {},
+   "structural_resample": {},
+   "amp_diag": {},
+   "amp_calibration": {},
+   "quality_verdict": "",
+   "self_check": {},
+   "errors": [],
+   "anchor_touched": [],
+   "ing_structured": {},
+   "aspect_units": [],
+   "aspect_hist": [],
+   "upstream_layers": 0,
+   "upstream_texts": [],
+   "sem_stagnation": null,
+   "belief_items": [],
+   "touch_rate": 0.0,
+   "actions": [],
+   "not_do": [],
+   "decision": "",
+   "residual_risks": [],
+   "provenance": [
+    "v1:packed"
+   ]
+  }
+ },
+ "pools": {
+  "0": {
+   "amps": [],
+   "threads": [],
+   "probes": [],
+   "meta": [],
+   "suspensions": [],
+   "sub_questions": [],
+   "deferrals": [],
+   "escalations": [],
+   "decidability_log": [],
+   "duel_suspensions": [],
+   "duel_alignment": {},
+   "engagements": [],
+   "refinements": [],
+   "decidable_channel": {},
+   "undecidable_channel": {},
+   "revoke_sources": 2,
+   "sem_entropy_thr": 0.3,
+   "merge_semantic": true,
+   "merge_log": [],
+   "merge_sim": 0.85
+  },
+  "1": {
+   "amps": [],
+   "threads": [],
+   "probes": [],
+   "meta": [
+    "[W-SKIP] assess_decidability：web_search 未启用（默认关）",
+    "[W-SKIP] check_input_sanity：web_search 未启用（默认关）",
+    "[W-SKIP] playbook_llm_feedback：web_search 未启用（默认关）"
+   ],
+   "suspensions": [],
+   "sub_questions": [],
+   "deferrals": [],
+   "escalations": [],
+   "decidability_log": [],
+   "duel_suspensions": [],
+   "duel_alignment": {},
+   "engagements": [],
+   "refinements": [],
+   "decidable_channel": {},
+   "undecidable_channel": {},
+   "revoke_sources": 2,
+   "sem_entropy_thr": 0.3,
+   "merge_semantic": true,
+   "merge_log": [],
+   "merge_sim": 0.85
+  },
+  "both": {
+   "amps": [],
+   "threads": [],
+   "probes": [],
+   "meta": [],
+   "suspensions": [],
+   "sub_questions": [],
+   "deferrals": [],
+   "escalations": [],
+   "decidability_log": [],
+   "duel_suspensions": [],
+   "duel_alignment": {},
+   "engagements": [],
+   "refinements": [],
+   "decidable_channel": {},
+   "undecidable_channel": {},
+   "revoke_sources": 2,
+   "sem_entropy_thr": 0.3,
+   "merge_semantic": true,
+   "merge_log": [],
+   "merge_sim": 0.85
+  },
+  "all": {
+   "amps": [],
+   "threads": [],
+   "probes": [],
+   "meta": [],
+   "suspensions": [],
+   "sub_questions": [],
+   "deferrals": [],
+   "escalations": [],
+   "decidability_log": [],
+   "duel_suspensions": [],
+   "duel_alignment": {},
+   "engagements": [],
+   "refinements": [],
+   "decidable_channel": {},
+   "undecidable_channel": {},
+   "revoke_sources": 2,
+   "sem_entropy_thr": 0.3,
+   "merge_semantic": true,
+   "merge_log": [],
+   "merge_sim": 0.85
+  }
+ },
+ "llm_calls": 2,
+ "llm_tokens": 1256,
+ "llm_bad_json": 0,
+ "tri_state": [
+  0,
+  0
+ ],
+ "layer_contribution": {
+  "1": {
+   "rounds": 1,
+   "stop": "dry-layer",
+   "idle": false
+  },
+  "0": {
+   "rounds": 1,
+   "stop": "dry-layer",
+   "idle": false
+  },
+  "both": {
+   "rounds": 1,
+   "stop": "dry-layer",
+   "idle": false
+  },
+  "all": {
+   "rounds": 1,
+   "stop": "dry-layer",
+   "idle": false
+  }
+ },
+ "orientation": "decision",
+ "_auto_plan_used": {},
+ "_auto_dispatch": {
+  "_features": {
+   "len": 13,
+   "blank": false,
+   "why": false,
+   "forecast": false,
+   "interpret": false,
+   "fact": false,
+   "meta": false,
+   "multi": false,
+   "choice": false,
+   "how": true,
+   "what": false,
+   "short": true
+  },
+  "_history": {
+   "n": 1308,
+   "sources": {
+    "packed": 800,
+    "md": 508
+   },
+   "calls_med": 32,
+   "calls_p75": 58,
+   "tokens_med": 40250,
+   "tokens_p75": 120912,
+   "tri_n": 25,
+   "tri_rate": 0.1667,
+   "tri_p10": 0.0,
+   "stop_n": 2546,
+   "cut_rate": 0.42851531814611155,
+   "layer_rounds": {
+    "0": 2,
+    "1": 2,
+    "both": 2,
+    "all": 2
+   },
+   "cap_rounds": {
+    "0": 1,
+    "1": 2,
+    "both": 2,
+    "all": 2
+   },
+   "layer_rounds_n": {
+    "0": 696,
+    "1": 494,
+    "both": 245,
+    "all": 144
+   },
+   "cap_rounds_n": {
+    "0": 1144,
+    "1": 769,
+    "both": 388,
+    "all": 256
+   },
+   "modes": {
+    "serial": 597,
+    "B": 394,
+    "严格串行": 317
+   },
+   "profiles": {
+    "balanced": 800
+   },
+   "orientations": {
+    "decision": 59,
+    "boundary": 1249
+   },
+   "web_hit": 1293,
+   "web_fail": 0,
+   "web_empty": 0,
+   "web_runs": 31,
+   "mismatch": 0,
+   "_limit_per_type": 200,
+   "_half_life_days": 14.0,
+   "by_type": {
+    "fact": {
+     "n": 200,
+     "sources": {
+      "packed": 200
+     },
+     "calls_med": 25,
+     "calls_p75": 56,
+     "tokens_med": 29367,
+     "tokens_p75": 92634,
+     "tri_n": 8,
+     "tri_rate": 0.1667,
+     "tri_p10": 0.0,
+     "stop_n": 329,
+     "cut_rate": 0.49848024316109424,
+     "layer_rounds": {
+      "0": 1,
+      "1": 5,
+      "both": 2,
+      "all": 2
+     },
+     "cap_rounds": {
+      "0": 1,
+      "1": 5,
+      "both": 2,
+      "all": 2
+     },
+     "layer_rounds_n": {
+      "0": 159,
+      "1": 100,
+      "both": 41,
+      "all": 29
+     },
+     "cap_rounds_n": {
+      "0": 159,
+      "1": 100,
+      "both": 41,
+      "all": 29
+     },
+     "modes": {
+      "serial": 134,
+      "B": 66
+     },
+     "profiles": {
+      "balanced": 200
+     },
+     "orientations": {
+      "boundary": 200
+     },
+     "web_hit": 247,
+     "web_fail": 0,
+     "web_empty": 0,
+     "web_runs": 6,
+     "mismatch": 0
+    },
+    "nonfact": {
+     "n": 112,
+     "sources": {
+      "packed": 50,
+      "md": 62
+     },
+     "calls_med": 57,
+     "calls_p75": 60,
+     "tokens_med": 314382,
+     "tokens_p75": 415192,
+     "tri_n": 4,
+     "tri_rate": 0.3596,
+     "tri_p10": 0.1667,
+     "stop_n": 361,
+     "cut_rate": 0.6454293628808865,
+     "layer_rounds": {
+      "0": 1,
+      "1": 3,
+      "both": 1,
+      "all": 2
+     },
+     "cap_rounds": {
+      "0": 1,
+      "1": 1,
+      "both": 1,
+      "all": 2
+     },
+     "layer_rounds_n": {
+      "0": 46,
+      "1": 48,
+      "both": 31,
+      "all": 25
+     },
+     "cap_rounds_n": {
+      "0": 108,
+      "1": 110,
+      "both": 80,
+      "all": 74
+     },
+     "modes": {
+      "serial": 47,
+      "B": 3,
+      "严格串行": 62
+     },
+     "profiles": {
+      "balanced": 50
+     },
+     "orientations": {
+      "decision": 59,
+      "boundary": 53
+     },
+     "web_hit": 0,
+     "web_fail": 0,
+     "web_empty": 0,
+     "web_runs": 0,
+     "mismatch": 0
+    }
+   }
+  },
+  "_items": {
+   "route": {
+    "value": [
+     "0",
+     "1",
+     "both",
+     "all"
+    ],
+    "source": "explicit",
+    "reason": "auto 固定全四层：不砍层，只砍圈",
+    "auto_value": [
+     "0",
+     "1",
+     "both",
+     "all"
+    ]
+   },
+   "mode": {
+    "value": "serial",
+    "source": "config",
+    "reason": "规则拿不准，交 LLM 决策",
+    "auto_value": "llm"
+   },
+   "rounds": {
+    "value": "1",
+    "source": "explicit",
+    "reason": "按层：修行=4(实际停圈(n=696)，原始 3 被钳)、研究=4(实际停圈(n=494)，原始 3 被钳)、对撞=4(实际停圈(n=245)，原始 3 被钳)、元=5(实际停圈(n=144)，原始 3 被钳)（实际停圈需 ≥3 份样本才采用）",
+    "auto_value": {
+     "0": 4,
+     "1": 4,
+     "both": 4,
+     "all": 5
+    }
+   },
+   "orientation": {
+    "value": "decision",
+    "source": "auto",
+    "reason": "含元层/过程/选择：要可落地方案",
+    "auto_value": "decision"
+   },
+   "web": {
+    "value": false,
+    "source": "explicit",
+    "reason": "含元层/过程：需要外部标准与先例",
+    "auto_value": true
+   },
+   "thinking": {
+    "value": null,
+    "source": "default",
+    "reason": "auto 不表态（无明确信号），不覆盖配置",
+    "auto_value": null
+   },
+   "effort": {
+    "value": "low",
+    "source": "auto",
+    "reason": "行为融合 v2_pareto：effort",
+    "auto_value": "high",
+    "behavior_arm": true
+   },
+   "stop": {
+    "value": {
+     "round_stall_limit": 3,
+     "round_idle_limit": 2
+    },
+    "source": "auto",
+    "reason": "行为融合 v2_pareto：stop",
+    "auto_value": {},
+    "behavior_arm": true
+   },
+   "web_downgrade": {
+    "value": {
+     "auto_disable_after_failures": 4,
+     "quota": {
+      "per_run_total": 30,
+      "per_stage_total": 8,
+      "per_stage_round": 2
+     }
+    },
+    "source": "auto",
+    "reason": "历史联网失败 0 条 ⇒ 连败阈值 4",
+    "auto_value": {
+     "auto_disable_after_failures": 4,
+     "quota": {
+      "per_run_total": 30,
+      "per_stage_total": 8,
+      "per_stage_round": 2
+     }
+    }
+   },
+   "decidability": {
+    "value": true,
+    "source": "auto",
+    "reason": "需要按可判定性决定砍层",
+    "auto_value": true
+   },
+   "landing": {
+    "value": "decision",
+    "source": "auto",
+    "reason": "含元层/过程/选择：要可落地方案",
+    "auto_value": "decision"
+   }
+  },
+  "_auto_on": true,
+  "route": [
+   "0",
+   "1",
+   "both",
+   "all"
+  ],
+  "mode": "serial",
+  "rounds": "1",
+  "orientation": "decision",
+  "web": false,
+  "thinking": null,
+  "effort": "low",
+  "stop": {
+   "round_stall_limit": 3,
+   "round_idle_limit": 2
+  },
+  "web_downgrade": {
+   "auto_disable_after_failures": 4,
+   "quota": {
+    "per_run_total": 30,
+    "per_stage_total": 8,
+    "per_stage_round": 2
+   }
+  },
+  "decidability": true,
+  "landing": "decision"
+ },
+ "_anchor_tier_warning": "",
+ "_config": {
+  "actions": {
+   "assess_decidability": true,
+   "decompose_question": true,
+   "decidability_source": "pool",
+   "decompose_source": "pool",
+   "parallel_mode": "serial",
+   "parallel_warmup_rounds": 3,
+   "pipeline_gate_timeout": 900,
+   "parallel_expand": true,
+   "merge_expand": true,
+   "l0_v2_curate": true,
+   "l0_v2_mode": "archive",
+   "all_v2": true,
+   "one_v2": true,
+   "both_v2": true,
+   "zero_v2": true,
+   "tri_test_retest": false,
+   "input_sanity": true,
+   "tri_multi_vote": true,
+   "tri_vote_retry_empty": 1,
+   "landing_decision": true,
+   "re_anchor": true,
+   "expand_yin": true,
+   "expand_yang": true,
+   "dual_judge": true,
+   "ing": true,
+   "he": true,
+   "phase_probe": true,
+   "manifest": true,
+   "self_check": true,
+   "re_evaluate_pool": true,
+   "settle_research": true
+  },
+  "spiral": {
+   "shape_limit": 0,
+   "soft_max": 2,
+   "hard_max": 12,
+   "stop_similarity": 0.7,
+   "stable_need": 3,
+   "stable_layers": 2,
+   "batch_similarity": 0.7,
+   "meta_cover_similarity": 0.7,
+   "idle_limit": 2,
+   "round_idle_limit": 2,
+   "new_item_similarity": 0.7,
+   "new_item_overlap": 0.7,
+   "thread_new_similarity": 0.7,
+   "thread_new_overlap": 0.7,
+   "structure_saturation_enabled": true,
+   "structure_saturation_every_n": 2,
+   "round_stall_limit": 3,
+   "rehash_similarity": 0.7,
+   "stall_streak_limit": 2,
+   "min_distance_improvement": 0.03,
+   "unsaid_escape_limit": 2,
+   "convergence_window": 2,
+   "all_extra_rounds": 1,
+   "escalate_starve_rounds": 3,
+   "no_push_when_idle": 2,
+   "budget_per_round_floor": 10,
+   "budget_per_round_cap": 12,
+   "both_quota": {
+    "enabled": true,
+    "max_ratio": 0.7,
+    "min_items": 2
+   },
+   "both_tighten_ratio": 0.5,
+   "amp_ratio_max": 0.75,
+   "amp_ratio_max_by_entry": {
+    "0": 0.75,
+    "1": 0.75,
+    "both": 0.65,
+    "all": 0.75
+   },
+   "alignment_similarity": 0.7,
+   "alignment_containment": 0.7,
+   "dedup_candidate_overlap": 0.7,
+   "dedup_candidate_similarity": 0.7,
+   "dedup_amp_overlap": 0.7,
+   "dedup_amp_similarity": 0.7,
+   "qc_rephrase_ratio": 0.7,
+   "qc_both_ratio": 0.7,
+   "structural_resample": true,
+   "structural_resample_max": 1,
+   "all_drift_threshold": 0.7,
+   "all_selfref_threshold": 0.7,
+   "re_eval_every_n": 1,
+   "re_eval_recent_k": 10,
+   "min_rounds": {
+    "0": 0,
+    "1": 0,
+    "both": 0,
+    "all": 0
+   },
+   "min_rounds_judgeable": true,
+   "min_rounds_judgeable_target": 8,
+   "min_rounds_judgeable_layers": [
+    "1",
+    "both"
+   ],
+   "min_rounds_judgeable_target_effective": 5
+  }
+ },
+ "_runtime": {
+  "requested": {
+   "live_checkpoint": true,
+   "ckpt_interval": 30.0,
+   "web": "off",
+   "thinking": "auto",
+   "effort": "low"
+  },
+  "web_enabled": false,
+  "thinking_default": "enabled",
+  "thinking_stages_enabled": [
+   "adjudicate_sub_tristate",
+   "auto_plan",
+   "decompose_normal",
+   "dual_judge",
+   "ing",
+   "manifest",
+   "phase_probe",
+   "plan_orientation",
+   "plan_resources",
+   "self_check"
+  ],
+  "thinking_stages_off_n": 23,
+  "effort": "low"
+ },
+ "actions": [],
+ "not_do": [],
+ "all_closure": {
+  "decision": "",
+  "actions": [],
+  "not_do": [],
+  "residual_risks": [],
+  "provenance": [
+   "v1:packed"
+  ],
+  "confidence": 0.0,
+  "confidence_source": "none",
+  "orientation": "decision",
+  "actions_expected": true,
+  "actions_origin": "all",
+  "not_do_origin": "all",
+  "gaps": [
+   "缺 decision",
+   "缺 actions",
+   "缺 not_do",
+   "缺 residual_risks",
+   "缺 confidence",
+   "六件套不全 0.17"
+  ],
+  "action_quality": {
+   "total": 0,
+   "complete": 0,
+   "missing": {}
+  },
+  "closure_completeness": 0.1667,
+  "risk_transparency": 0.0,
+  "ok": false
+ },
+ "one_contract": {
+  "answers": [
+   {
+    "id": "dp",
+    "question": "decidable_product",
+    "label": "partial",
+    "answer": "",
+    "citations": [],
+    "citations_source": ""
+   }
+  ],
+  "coverage": 1.0,
+  "tri_distribution": {
+   "decidable": 0,
+   "partial": 1,
+   "undecidable": 0
+  },
+  "citations_ok": true,
+  "no_actions": true,
+  "gaps": [],
+  "contract_completeness": 1.0,
+  "ok": true
+ },
+ "both_argument": {
+  "argument_graph": {
+   "synthesis": "",
+   "defeated": [],
+   "undecided": [],
+   "conflict_resolution": {
+    "snapshot_coverage": null,
+    "coverage": null,
+    "answered": 0,
+    "total": 0,
+    "clean": true,
+    "leftover": 0
+   }
+  },
+  "native": false,
+  "synthesis_origin": "partial",
+  "gaps": [
+   "缺 synthesis",
+   "缺 defeated",
+   "缺 undecided"
+  ],
+  "contract_completeness": 0.0,
+  "ok": false
+ },
+ "zero_generation": "f5",
+ "zero_generated": true,
+ "zero_contract": {
+  "aspects": 1,
+  "probes": 1,
+  "suspensions": 1,
+  "novelty_curve": [
+   0.083
+  ],
+  "novelty_measured": true,
+  "no_actions": true,
+  "gaps": [],
+  "contract_completeness": 1.0,
+  "ok": true,
+  "deferred": false
+ },
+ "tri_alpha": {},
+ "auto_mode": {
+  "plan": null,
+  "adjustments": []
+ },
+ "llm_ops_calls": 1,
+ "llm_ops_tokens": 566,
+ "llm_eval_calls": 1,
+ "llm_eval_tokens": 690,
+ "llm_by_stage": [
+  {
+   "stage": "assess_decidability",
+   "calls": 1,
+   "tokens": 690,
+   "ms": 2300
+  },
+  {
+   "stage": "check_input_sanity",
+   "calls": 1,
+   "tokens": 566,
+   "ms": 813
+  }
+ ],
+ "llm_prompt_diet": {
+  "applied": 0,
+  "chars_before": 0,
+  "chars_after": 0,
+  "lines_removed": 0,
+  "blocks_truncated": 0
+ },
+ "llm_json_repaired": 0,
+ "llm_json_repair_failed": 0,
+ "llm_cb_opened": 0,
+ "llm_cb_skipped": 0,
+ "quality": {
+  "coverage": null,
+  "coverage_basis": "no_decidable_channel",
+  "answered": 0,
+  "answerable_total": 0,
+  "tri_state": [
+   0,
+   0
+  ],
+  "tri_ratio": null,
+  "tri_ratio_kind": "raw_agreement",
+  "tri_ratio_note": "",
+  "tri_agreement_raw": null,
+  "tri_consistency": null,
+  "tri_agreement": null,
+  "tri_alpha": null,
+  "tri_kappa": null,
+  "tri_alpha_units": 0,
+  "tri_alpha_verdict": "",
+  "tri_alpha_kind": "inter_perspective",
+  "tri_test_retest_alpha": null,
+  "tri_test_retest_units": 0,
+  "tri_quality": "unmeasured",
+  "tri_reliable": false,
+  "tri_unreliable": false,
+  "tri_distribution": {},
+  "decision_actions": 0,
+  "not_do": 0,
+  "flags": [
+   "duty_short",
+   "all_closure_gaps",
+   "core_audit_gaps"
+  ],
+  "layers": [
+   {
+    "entry": "0",
+    "rounds": 1,
+    "stop": "",
+    "flags": [
+     "duty_short"
+    ],
+    "quality": "",
+    "divergence": ""
+   },
+   {
+    "entry": "1",
+    "rounds": 1,
+    "stop": "",
+    "flags": [
+     "duty_short"
+    ],
+    "quality": "",
+    "divergence": ""
+   },
+   {
+    "entry": "both",
+    "rounds": 1,
+    "stop": "",
+    "flags": [
+     "duty_short"
+    ],
+    "quality": "",
+    "divergence": ""
+   },
+   {
+    "entry": "all",
+    "rounds": 1,
+    "stop": "",
+    "flags": [
+     "duty_short"
+    ],
+    "quality": "",
+    "divergence": ""
+   }
+  ],
+  "flags_normalized": [
+   "duty_short",
+   "all_closure_gaps",
+   "core_audit_gaps"
+  ],
+  "flags_info": {
+   "process": [
+    "duty_short"
+   ],
+   "coverage": [
+    "all_closure_gaps"
+   ],
+   "other": [
+    "core_audit_gaps"
+   ]
+  },
+  "process_flags": [
+   "duty_short"
+  ],
+  "answer_ready": false,
+  "raw_answer_ready": false,
+  "process_ready": false,
+  "answer_quality": "unverified",
+  "answer_summary": {
+   "question_type": "decision",
+   "answer": "",
+   "evidence_ids": [],
+   "official_evidence_ids": [],
+   "gaps": [],
+   "consistency": {
+    "status": "not_comp",
+    "retrieval_dates": [],
+    "reasoning_dates": []
+   },
+   "answer_ready": false,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_quality": "unverified",
+   "stop_reason": "dry-layer",
+   "depth": {
+    "structured_chars": 0,
+    "citations": 0,
+    "layers": 4,
+    "layers_standard": 0,
+    "claims": 4,
+    "claim_gaps": []
+   },
+   "answer_ready_reason": "答案未针对本题（答案为空）",
+   "verification": {
+    "answer_correctness_verified": false,
+    "process_contract_verified": false,
+    "evidence_basis": "none",
+    "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+   }
+  },
+  "depth": {
+   "structured_chars": 0,
+   "citations": 0,
+   "layers": 4,
+   "layers_standard": 0,
+   "claims": 4,
+   "claim_gaps": []
+  },
+  "answer_gates": {
+   "schema": "dgtf.answer_gates.v1",
+   "verdict": "blocked",
+   "relevance": {
+    "verdict": "empty",
+    "reason": "答案为空",
+    "anchor": "",
+    "kind": "unknown"
+   },
+   "agreement": {
+    "verdict": "unknown",
+    "reason": "无 α 读数",
+    "alpha": null
+   },
+   "focus": {
+    "verdict": "ok",
+    "reason": "未命中子问题清单形态"
+   },
+   "qtype": "decision"
+  },
+  "answer_ready_reason": "答案未针对本题（答案为空）",
+  "verification": {
+   "answer_correctness_verified": false,
+   "process_contract_verified": false,
+   "evidence_basis": "none",
+   "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+  },
+  "alert": {
+   "block": [
+    "core_audit_gaps"
+   ],
+   "warn": [
+    "all_closure_gaps"
+   ],
+   "info": [
+    "duty_short"
+   ],
+   "max_level": "block"
+  }
+ },
+ "history_fusion": {
+  "schema": "metadgtf.history_fusion.v1",
+  "target": "2.2.0",
+  "total_versions": 178,
+  "readiness": 1.0,
+  "continuity_ok": true,
+  "profile": "contract-first",
+  "profile_reason": "decision-shaped -> 契约优先",
+  "axes_covered": 17,
+  "axes_total": 17,
+  "route": [
+   "0",
+   "1",
+   "both",
+   "all"
+  ],
+  "views_present": [
+   "0",
+   "1",
+   "both",
+   "all"
+  ],
+  "archive": "元DGTF-V1历史归档-20261023.zip",
+  "generated_at": "2026-10-23"
+ },
+ "behavior_fusion": {
+  "schema": "metadgtf.behavior_fusion.v1",
+  "target": "2.2.0",
+  "arm": "v2_pareto",
+  "arm_name": "V2 帕累托",
+  "era": "V1.23.65-V2.0",
+  "profile": "exploration-first",
+  "capabilities_total": 3,
+  "history_versions": 178,
+  "history_readiness": 1.0,
+  "history_continuity_ok": true,
+  "behavior_changes": [
+   "stop",
+   "effort=low"
+  ],
+  "route": [
+   "0",
+   "1",
+   "both",
+   "all"
+  ],
+  "views_present": [
+   "0",
+   "1",
+   "both",
+   "all"
+  ],
+  "full_route": true,
+  "quality_score": 0.12,
+  "answer_quality": "",
+  "answer_ready": false,
+  "process_ready": false
+ },
+ "tri_consensus": [],
+ "freeze": {
+  "signature": "65de76ecb71b40e067214b749b3096d92486d29b11c0a05907f1ad5fe09e31d5",
+  "layer": 1,
+  "n": 0,
+  "frozen_at": "2026-11-05T07:35:43.550082",
+  "items": []
+ },
+ "calibration_queue": [],
+ "external_anchor": {
+  "enabled": true,
+  "anchors": 0,
+  "source_file": "",
+  "retrieved_at": "",
+  "retriever": "",
+  "answers_all_missing": false,
+  "answers_filtered": "",
+  "pooled": 0,
+  "unconfigured": true,
+  "retriever_mode": "snapshot",
+  "as_evidence": "gate",
+  "anchor_calls": 0,
+  "claims": 0,
+  "items": [],
+  "summary": {
+   "claims": 0,
+   "supported": 0,
+   "conflicted": 0,
+   "unmatched": 0,
+   "anchor_used": 0
+  },
+  "error": ""
+ },
+ "compact": {
+  "inner_share": 0.9999,
+  "budget": 0.6,
+  "over": true,
+  "verdict": "内部面超预算 ⇒ 本轮**索引化**（不删内容，正文回退到索引 + 指向 packed 全量）"
+ },
+ "belief_staleness": {
+  "n": 0,
+  "stale_n": 0,
+  "max_age": 0,
+  "items": []
+ },
+ "diversity": {
+  "layers": 4,
+  "channels": 3,
+  "mode": "serial",
+  "combos": 12,
+  "note": "组合数 = 层数 × 通道数（模式另计）；低于「层×通道满配」时，结论的可迁移性受限"
+ },
+ "cost_profile": "balanced",
+ "input_sanity": {
+  "issues": [],
+  "note": "无悬空符号，问题为常规哲学表述。",
+  "checked": true,
+  "rule_flags": [],
+  "negative_guard": {
+   "rule": "否定断言需证据",
+   "rewritten": 0
+  },
+  "negative_gate": {
+   "rule": "否定断言需证据",
+   "ok": true,
+   "negative_n": 0,
+   "fact_known": false,
+   "official_n": 0,
+   "fact_answer_hit": false,
+   "checked_after_retrieval": false
+  }
+ },
+ "id": "20261105_073538",
+ "playbook": {
+  "mode": "on",
+  "used": [
+   {
+    "id": "L0434",
+    "kind": "guard",
+    "score": 0.874639,
+    "action": {
+     "key": "thinking_hint",
+     "stages": [
+      "self_check",
+      "phase_probe"
+     ],
+     "value": "enabled"
+    },
+    "applied": true
+   },
+   {
+    "id": "L0021",
+    "kind": "guard",
+    "score": 0.82499,
+    "action": {
+     "key": "thinking_hint",
+     "stages": [
+      "self_check",
+      "phase_probe"
+     ],
+     "value": "enabled"
+    },
+    "applied": false
+   },
+   {
+    "id": "L0017",
+    "kind": "guard",
+    "score": 0.599993,
+    "action": {
+     "key": "thinking_hint",
+     "stages": [
+      "self_check",
+      "manifest"
+     ],
+     "value": "enabled"
+    },
+    "applied": true
+   },
+   {
+    "id": "L0014",
+    "kind": "schedule",
+    "score": 0.272269,
+    "action": {
+     "key": "rounds_delta",
+     "layer": "both",
+     "delta": 1
+    },
+    "applied": true
+   },
+   {
+    "id": "L0019",
+    "kind": "probe",
+    "score": 0.262497,
+    "action": {
+     "key": "carve_first",
+     "layers": [
+      "0"
+     ]
+    },
+    "applied": true
+   },
+   {
+    "id": "L0015",
+    "kind": "probe",
+    "score": 0.260715,
+    "action": {
+     "key": "thinking_hint",
+     "stages": [
+      "ing",
+      "adjudicate_sub_tristate"
+     ],
+     "value": "enabled"
+    },
+    "applied": true
+   },
+   {
+    "id": "L0016",
+    "kind": "probe",
+    "score": 0.260715,
+    "action": {
+     "key": "carve_first",
+     "layers": [
+      "all"
+     ]
+    },
+    "applied": true
+   },
+   {
+    "id": "L0018",
+    "kind": "schedule",
+    "score": 0.149998,
+    "action": {
+     "key": "rounds_delta",
+     "layer": "1",
+     "delta": 1
+    },
+    "applied": true
+   },
+   {
+    "id": "L0026",
+    "kind": "schedule",
+    "score": 0.149998,
+    "action": {
+     "key": "rounds_delta",
+     "layer": "all",
+     "delta": 1
+    },
+    "applied": true
+   }
+  ],
+  "applied": [
+   {
+    "id": "L0434",
+    "key": "thinking_hint",
+    "thinking": [
+     "self_check",
+     "phase_probe"
+    ],
+    "value": "enabled"
+   },
+   {
+    "id": "L0017",
+    "key": "thinking_hint",
+    "thinking": [
+     "manifest"
+    ],
+    "value": "enabled"
+   },
+   {
+    "id": "L0014",
+    "key": "rounds_delta",
+    "layer": "both",
+    "rounds": "1→2"
+   },
+   {
+    "id": "L0019",
+    "key": "carve_first",
+    "layers": [
+     "0:1→2"
+    ]
+   },
+   {
+    "id": "L0015",
+    "key": "thinking_hint",
+    "thinking": [
+     "ing",
+     "adjudicate_sub_tristate"
+    ],
+    "value": "enabled"
+   },
+   {
+    "id": "L0016",
+    "key": "carve_first",
+    "layers": [
+     "all:1→2"
+    ]
+   },
+   {
+    "id": "L0018",
+    "key": "rounds_delta",
+    "layer": "1",
+    "rounds": "1→2"
+   },
+   {
+    "id": "L0026",
+    "key": "rounds_delta",
+    "layer": "all",
+    "rounds": "2→3"
+   },
+   {
+    "id": "v2-prior",
+    "key": "v2_prior_rounds",
+    "layer": "0",
+    "rounds": "2→3"
+   },
+   {
+    "id": "v2-prior",
+    "key": "v2_prior_rounds",
+    "layer": "1",
+    "rounds": "2→3"
+   },
+   {
+    "id": "v2-prior",
+    "key": "v2_prior_rounds",
+    "layer": "both",
+    "rounds": "2→3"
+   }
+  ],
+  "candidates": [
+   {
+    "key": "carve_first",
+    "layers": [
+     "0",
+     "1",
+     "all",
+     "both"
+    ]
+   },
+   {
+    "key": "rounds_delta",
+    "layer": "all",
+    "delta": 1
+   },
+   {
+    "key": "thinking_hint",
+    "stages": [
+     "self_check",
+     "manifest"
+    ],
+    "value": "enabled"
+   },
+   {
+    "key": "carve_first",
+    "layers": [
+     "0"
+    ]
+   },
+   {
+    "key": "carve_first",
+    "layers": [
+     "1"
+    ]
+   },
+   {
+    "key": "rounds_delta",
+    "layer": "1",
+    "delta": 1
+   },
+   {
+    "key": "rounds_delta",
+    "layer": "0",
+    "delta": 1
+   },
+   {
+    "key": "thinking_hint",
+    "stages": [
+     "self_check",
+     "phase_probe"
+    ],
+    "value": "enabled"
+   },
+   {
+    "key": "thinking_hint",
+    "stages": [
+     "assess_decidability",
+     "adjudicate_sub_tristate"
+    ],
+    "value": "enabled"
+   },
+   {
+    "key": "rounds_delta",
+    "layer": "0",
+    "delta": 1
+   },
+   {
+    "key": "config_hint",
+    "key_name": "external_input.facet_queries",
+    "value": 4
+   }
+  ],
+  "gated_out": [],
+  "merged": [
+   "L0007",
+   "L0026",
+   "L0017",
+   "L0019",
+   "L0020",
+   "L0018",
+   "L0127",
+   "L0021",
+   "L0022",
+   "L0128",
+   "L0024"
+  ],
+  "promoted": [],
+  "retired": [],
+  "parents": [],
+  "promote_trace": {
+   "eff_n": 3,
+   "promote_n": 3,
+   "adaptive": false,
+   "n_lib": 465,
+   "cold_lib": 20,
+   "shadow": [
+    {
+     "id": "L0002",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0005",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0029",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0032",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0033",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0034",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0035",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0036",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0037",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0038",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0039",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0040",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0042",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0043",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0044",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0045",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0046",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0047",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0048",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0049",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0050",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0051",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0052",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0053",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0054",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0055",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0056",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0057",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0058",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0060",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0062",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0063",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0064",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0065",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0066",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0067",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0068",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0069",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0070",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0071",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0072",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0073",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0074",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0076",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0077",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0078",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0079",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0080",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0081",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0082",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0083",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0084",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0085",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0086",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0087",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0088",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0089",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0090",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0091",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0092",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0093",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0095",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0096",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0097",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0098",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0099",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0100",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0101",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0102",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0103",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0104",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0105",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0106",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0107",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0109",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0110",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0111",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0112",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0113",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0114",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0115",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0116",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0117",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0118",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0119",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0120",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0121",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0122",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0123",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0124",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0125",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0126",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0129",
+     "n_evidence": 2,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0130",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0131",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0132",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0133",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0134",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0135",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0136",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0137",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0138",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0139",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0140",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0141",
+     "n_evidence": 2,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0143",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0144",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0145",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0146",
+     "n_evidence": 2,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0147",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0148",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0149",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0150",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0151",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0152",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0153",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0154",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0155",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0156",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0157",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0158",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0159",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0160",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0161",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0162",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0163",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0164",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0165",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0166",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0168",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0169",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0170",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0171",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0172",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0173",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0174",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0175",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0176",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0177",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0178",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0179",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0180",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0181",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0182",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0183",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0184",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0185",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0186",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0187",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0188",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0189",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0190",
+     "n_evidence": 2,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0191",
+     "n_evidence": 2,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0192",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0193",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0194",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0195",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0196",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0197",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0198",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0199",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0200",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0201",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0202",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0203",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0204",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0205",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0206",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0207",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0208",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0209",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0210",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0213",
+     "n_evidence": 2,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0215",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0216",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0217",
+     "n_evidence": 2,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0218",
+     "n_evidence": 2,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0219",
+     "n_evidence": 2,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0220",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0221",
+     "n_evidence": 2,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0222",
+     "n_evidence": 2,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0224",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0226",
+     "n_evidence": 2,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0231",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0232",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0233",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0234",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0235",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0236",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0237",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0238",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0239",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0240",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0241",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0243",
+     "n_evidence": 2,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0244",
+     "n_evidence": 2,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0245",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0246",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0247",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0248",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0249",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0250",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0251",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0252",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0253",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0254",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0255",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0256",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0257",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0258",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0259",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0260",
+     "n_evidence": 2,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0261",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0262",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0263",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0265",
+     "n_evidence": 2,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0266",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0267",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0268",
+     "n_evidence": 2,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0269",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0270",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0271",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0272",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0273",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0274",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0275",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0276",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0277",
+     "n_evidence": 2,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0278",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0279",
+     "n_evidence": 2,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0280",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0281",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0282",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0285",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0286",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0287",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0288",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0292",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0294",
+     "n_evidence": 2,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0295",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0296",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0297",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0298",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0299",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0300",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0301",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0302",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0305",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0306",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0307",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0310",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0311",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0312",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0313",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0314",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0315",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0316",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0317",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0318",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0319",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0320",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0321",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0322",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0323",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0324",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0325",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0326",
+     "n_evidence": 2,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0327",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0328",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0329",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0330",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0331",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0332",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0333",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0334",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0335",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0336",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0337",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0338",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0339",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0340",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0341",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0342",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0343",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0344",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0345",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0346",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0347",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0348",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0349",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0350",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0351",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0352",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0353",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0354",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0355",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0356",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0357",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0358",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0359",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0360",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0361",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0362",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0363",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0364",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0365",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0366",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0367",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0368",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0369",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0370",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0371",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0372",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0373",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0374",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0375",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0376",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0377",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0378",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0379",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0380",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0381",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0382",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0383",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0384",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0385",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0386",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0387",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0388",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0389",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0390",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0391",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0392",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0393",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0394",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0395",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0396",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0397",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0398",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0399",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0400",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0401",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0402",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0403",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0404",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0405",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0406",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0407",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0408",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0409",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0410",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0411",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0412",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0413",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0414",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0415",
+     "n_evidence": 2,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0416",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0417",
+     "n_evidence": 2,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0419",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0420",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0421",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0422",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0423",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0424",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0425",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0426",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0427",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0428",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0429",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0430",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0431",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0432",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0433",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0435",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0436",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0437",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0438",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0439",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0440",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0441",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0442",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0443",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0444",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0445",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0446",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0447",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0448",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0449",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0450",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0451",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0452",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0453",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0454",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0455",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0456",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0457",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0458",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0459",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0460",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0461",
+     "n_evidence": 2,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0462",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0463",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0464",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    },
+    {
+     "id": "L0465",
+     "n_evidence": 1,
+     "contra": 0,
+     "quality_delta": 0.0,
+     "cost_delta": 0.0,
+     "verdict": "n_short"
+    }
+   ],
+   "shadow_verdicts": {
+    "n_short": 404
+   }
+  },
+  "argumentation": {
+   "semantics": "grounded",
+   "n_args": 465,
+   "n_attacks": 182756,
+   "grounded": [
+    "L0001",
+    "L0003",
+    "L0004",
+    "L0006",
+    "L0007",
+    "L0008",
+    "L0009",
+    "L0010",
+    "L0011",
+    "L0012",
+    "L0013",
+    "L0014",
+    "L0015",
+    "L0016",
+    "L0017",
+    "L0018",
+    "L0019",
+    "L0020",
+    "L0021",
+    "L0022",
+    "L0023",
+    "L0024",
+    "L0025",
+    "L0026",
+    "L0027",
+    "L0028",
+    "L0030",
+    "L0031",
+    "L0041",
+    "L0059",
+    "L0061",
+    "L0075",
+    "L0094",
+    "L0108",
+    "L0127",
+    "L0128",
+    "L0434"
+   ],
+   "winners": [
+    "L0214"
+   ],
+   "defeated": [
+    "L0002",
+    "L0005",
+    "L0029",
+    "L0032",
+    "L0033",
+    "L0034",
+    "L0035",
+    "L0036",
+    "L0037",
+    "L0038",
+    "L0039",
+    "L0040",
+    "L0042",
+    "L0043",
+    "L0044",
+    "L0045",
+    "L0046",
+    "L0047",
+    "L0048",
+    "L0049",
+    "L0050",
+    "L0051",
+    "L0052",
+    "L0053",
+    "L0054",
+    "L0055",
+    "L0056",
+    "L0057",
+    "L0058",
+    "L0060",
+    "L0062",
+    "L0063",
+    "L0064",
+    "L0065",
+    "L0066",
+    "L0067",
+    "L0068",
+    "L0069",
+    "L0070",
+    "L0071",
+    "L0072",
+    "L0073",
+    "L0074",
+    "L0076",
+    "L0077",
+    "L0078",
+    "L0079",
+    "L0080",
+    "L0081",
+    "L0082",
+    "L0083",
+    "L0084",
+    "L0085",
+    "L0086",
+    "L0087",
+    "L0088",
+    "L0089",
+    "L0090",
+    "L0091",
+    "L0092",
+    "L0093",
+    "L0095",
+    "L0096",
+    "L0097",
+    "L0098",
+    "L0099",
+    "L0100",
+    "L0101",
+    "L0102",
+    "L0103",
+    "L0104",
+    "L0105",
+    "L0106",
+    "L0107",
+    "L0109",
+    "L0110",
+    "L0111",
+    "L0112",
+    "L0113",
+    "L0114",
+    "L0115",
+    "L0116",
+    "L0117",
+    "L0118",
+    "L0119",
+    "L0120",
+    "L0121",
+    "L0122",
+    "L0123",
+    "L0124",
+    "L0125",
+    "L0126",
+    "L0129",
+    "L0130",
+    "L0131",
+    "L0132",
+    "L0133",
+    "L0134",
+    "L0135",
+    "L0136",
+    "L0137",
+    "L0138",
+    "L0139",
+    "L0140",
+    "L0141",
+    "L0142",
+    "L0143",
+    "L0144",
+    "L0145",
+    "L0146",
+    "L0147",
+    "L0148",
+    "L0149",
+    "L0150",
+    "L0151",
+    "L0152",
+    "L0153",
+    "L0154",
+    "L0155",
+    "L0156",
+    "L0157",
+    "L0158",
+    "L0159",
+    "L0160",
+    "L0161",
+    "L0162",
+    "L0163",
+    "L0164",
+    "L0165",
+    "L0166",
+    "L0167",
+    "L0168",
+    "L0169",
+    "L0170",
+    "L0171",
+    "L0172",
+    "L0173",
+    "L0174",
+    "L0175",
+    "L0176",
+    "L0177",
+    "L0178",
+    "L0179",
+    "L0180",
+    "L0181",
+    "L0182",
+    "L0183",
+    "L0184",
+    "L0185",
+    "L0186",
+    "L0187",
+    "L0188",
+    "L0189",
+    "L0190",
+    "L0191",
+    "L0192",
+    "L0193",
+    "L0194",
+    "L0195",
+    "L0196",
+    "L0197",
+    "L0198",
+    "L0199",
+    "L0200",
+    "L0201",
+    "L0202",
+    "L0203",
+    "L0204",
+    "L0205",
+    "L0206",
+    "L0207",
+    "L0208",
+    "L0209",
+    "L0210",
+    "L0211",
+    "L0212",
+    "L0213",
+    "L0215",
+    "L0216",
+    "L0217",
+    "L0218",
+    "L0219",
+    "L0220",
+    "L0221",
+    "L0222",
+    "L0223",
+    "L0224",
+    "L0225",
+    "L0226",
+    "L0227",
+    "L0228",
+    "L0229",
+    "L0230",
+    "L0231",
+    "L0232",
+    "L0233",
+    "L0234",
+    "L0235",
+    "L0236",
+    "L0237",
+    "L0238",
+    "L0239",
+    "L0240",
+    "L0241",
+    "L0242",
+    "L0243",
+    "L0244",
+    "L0245",
+    "L0246",
+    "L0247",
+    "L0248",
+    "L0249",
+    "L0250",
+    "L0251",
+    "L0252",
+    "L0253",
+    "L0254",
+    "L0255",
+    "L0256",
+    "L0257",
+    "L0258",
+    "L0259",
+    "L0260",
+    "L0261",
+    "L0262",
+    "L0263",
+    "L0264",
+    "L0265",
+    "L0266",
+    "L0267",
+    "L0268",
+    "L0269",
+    "L0270",
+    "L0271",
+    "L0272",
+    "L0273",
+    "L0274",
+    "L0275",
+    "L0276",
+    "L0277",
+    "L0278",
+    "L0279",
+    "L0280",
+    "L0281",
+    "L0282",
+    "L0283",
+    "L0284",
+    "L0285",
+    "L0286",
+    "L0287",
+    "L0288",
+    "L0289",
+    "L0290",
+    "L0291",
+    "L0292",
+    "L0293",
+    "L0294",
+    "L0295",
+    "L0296",
+    "L0297",
+    "L0298",
+    "L0299",
+    "L0300",
+    "L0301",
+    "L0302",
+    "L0303",
+    "L0304",
+    "L0305",
+    "L0306",
+    "L0307",
+    "L0308",
+    "L0309",
+    "L0310",
+    "L0311",
+    "L0312",
+    "L0313",
+    "L0314",
+    "L0315",
+    "L0316",
+    "L0317",
+    "L0318",
+    "L0319",
+    "L0320",
+    "L0321",
+    "L0322",
+    "L0323",
+    "L0324",
+    "L0325",
+    "L0326",
+    "L0327",
+    "L0328",
+    "L0329",
+    "L0330",
+    "L0331",
+    "L0332",
+    "L0333",
+    "L0334",
+    "L0335",
+    "L0336",
+    "L0337",
+    "L0338",
+    "L0339",
+    "L0340",
+    "L0341",
+    "L0342",
+    "L0343",
+    "L0344",
+    "L0345",
+    "L0346",
+    "L0347",
+    "L0348",
+    "L0349",
+    "L0350",
+    "L0351",
+    "L0352",
+    "L0353",
+    "L0354",
+    "L0355",
+    "L0356",
+    "L0357",
+    "L0358",
+    "L0359",
+    "L0360",
+    "L0361",
+    "L0362",
+    "L0363",
+    "L0364",
+    "L0365",
+    "L0366",
+    "L0367",
+    "L0368",
+    "L0369",
+    "L0370",
+    "L0371",
+    "L0372",
+    "L0373",
+    "L0374",
+    "L0375",
+    "L0376",
+    "L0377",
+    "L0378",
+    "L0379",
+    "L0380",
+    "L0381",
+    "L0382",
+    "L0383",
+    "L0384",
+    "L0385",
+    "L0386",
+    "L0387",
+    "L0388",
+    "L0389",
+    "L0390",
+    "L0391",
+    "L0392",
+    "L0393",
+    "L0394",
+    "L0395",
+    "L0396",
+    "L0397",
+    "L0398",
+    "L0399",
+    "L0400",
+    "L0401",
+    "L0402",
+    "L0403",
+    "L0404",
+    "L0405",
+    "L0406",
+    "L0407",
+    "L0408",
+    "L0409",
+    "L0410",
+    "L0411",
+    "L0412",
+    "L0413",
+    "L0414",
+    "L0415",
+    "L0416",
+    "L0417",
+    "L0418",
+    "L0419",
+    "L0420",
+    "L0421",
+    "L0422",
+    "L0423",
+    "L0424",
+    "L0425",
+    "L0426",
+    "L0427",
+    "L0428",
+    "L0429",
+    "L0430",
+    "L0431",
+    "L0432",
+    "L0433",
+    "L0435",
+    "L0436",
+    "L0437",
+    "L0438",
+    "L0439",
+    "L0440",
+    "L0441",
+    "L0442",
+    "L0443",
+    "L0444",
+    "L0445",
+    "L0446",
+    "L0447",
+    "L0448",
+    "L0449",
+    "L0450",
+    "L0451",
+    "L0452",
+    "L0453",
+    "L0454",
+    "L0455",
+    "L0456",
+    "L0457",
+    "L0458",
+    "L0459",
+    "L0460",
+    "L0461",
+    "L0462",
+    "L0463",
+    "L0464",
+    "L0465"
+   ],
+   "undecided": [],
+   "components": [
+    [
+     "L0002",
+     "L0005",
+     "L0029",
+     "L0032",
+     "L0033",
+     "L0034",
+     "L0035",
+     "L0036",
+     "L0037",
+     "L0038",
+     "L0039",
+     "L0040",
+     "L0042",
+     "L0043",
+     "L0044",
+     "L0045",
+     "L0046",
+     "L0047",
+     "L0048",
+     "L0049",
+     "L0050",
+     "L0051",
+     "L0052",
+     "L0053",
+     "L0054",
+     "L0055",
+     "L0056",
+     "L0057",
+     "L0058",
+     "L0060",
+     "L0062",
+     "L0063",
+     "L0064",
+     "L0065",
+     "L0066",
+     "L0067",
+     "L0068",
+     "L0069",
+     "L0070",
+     "L0071",
+     "L0072",
+     "L0073",
+     "L0074",
+     "L0076",
+     "L0077",
+     "L0078",
+     "L0079",
+     "L0080",
+     "L0081",
+     "L0082",
+     "L0083",
+     "L0084",
+     "L0085",
+     "L0086",
+     "L0087",
+     "L0088",
+     "L0089",
+     "L0090",
+     "L0091",
+     "L0092",
+     "L0093",
+     "L0095",
+     "L0096",
+     "L0097",
+     "L0098",
+     "L0099",
+     "L0100",
+     "L0101",
+     "L0102",
+     "L0103",
+     "L0104",
+     "L0105",
+     "L0106",
+     "L0107",
+     "L0109",
+     "L0110",
+     "L0111",
+     "L0112",
+     "L0113",
+     "L0114",
+     "L0115",
+     "L0116",
+     "L0117",
+     "L0118",
+     "L0119",
+     "L0120",
+     "L0121",
+     "L0122",
+     "L0123",
+     "L0124",
+     "L0125",
+     "L0126",
+     "L0129",
+     "L0130",
+     "L0131",
+     "L0132",
+     "L0133",
+     "L0134",
+     "L0135",
+     "L0136",
+     "L0137",
+     "L0138",
+     "L0139",
+     "L0140",
+     "L0141",
+     "L0142",
+     "L0143",
+     "L0144",
+     "L0145",
+     "L0146",
+     "L0147",
+     "L0148",
+     "L0149",
+     "L0150",
+     "L0151",
+     "L0152",
+     "L0153",
+     "L0154",
+     "L0155",
+     "L0156",
+     "L0157",
+     "L0158",
+     "L0159",
+     "L0160",
+     "L0161",
+     "L0162",
+     "L0163",
+     "L0164",
+     "L0165",
+     "L0166",
+     "L0167",
+     "L0168",
+     "L0169",
+     "L0170",
+     "L0171",
+     "L0172",
+     "L0173",
+     "L0174",
+     "L0175",
+     "L0176",
+     "L0177",
+     "L0178",
+     "L0179",
+     "L0180",
+     "L0181",
+     "L0182",
+     "L0183",
+     "L0184",
+     "L0185",
+     "L0186",
+     "L0187",
+     "L0188",
+     "L0189",
+     "L0190",
+     "L0191",
+     "L0192",
+     "L0193",
+     "L0194",
+     "L0195",
+     "L0196",
+     "L0197",
+     "L0198",
+     "L0199",
+     "L0200",
+     "L0201",
+     "L0202",
+     "L0203",
+     "L0204",
+     "L0205",
+     "L0206",
+     "L0207",
+     "L0208",
+     "L0209",
+     "L0210",
+     "L0211",
+     "L0212",
+     "L0213",
+     "L0214",
+     "L0215",
+     "L0216",
+     "L0217",
+     "L0218",
+     "L0219",
+     "L0220",
+     "L0221",
+     "L0222",
+     "L0223",
+     "L0224",
+     "L0225",
+     "L0226",
+     "L0227",
+     "L0228",
+     "L0229",
+     "L0230",
+     "L0231",
+     "L0232",
+     "L0233",
+     "L0234",
+     "L0235",
+     "L0236",
+     "L0237",
+     "L0238",
+     "L0239",
+     "L0240",
+     "L0241",
+     "L0242",
+     "L0243",
+     "L0244",
+     "L0245",
+     "L0246",
+     "L0247",
+     "L0248",
+     "L0249",
+     "L0250",
+     "L0251",
+     "L0252",
+     "L0253",
+     "L0254",
+     "L0255",
+     "L0256",
+     "L0257",
+     "L0258",
+     "L0259",
+     "L0260",
+     "L0261",
+     "L0262",
+     "L0263",
+     "L0264",
+     "L0265",
+     "L0266",
+     "L0267",
+     "L0268",
+     "L0269",
+     "L0270",
+     "L0271",
+     "L0272",
+     "L0273",
+     "L0274",
+     "L0275",
+     "L0276",
+     "L0277",
+     "L0278",
+     "L0279",
+     "L0280",
+     "L0281",
+     "L0282",
+     "L0283",
+     "L0284",
+     "L0285",
+     "L0286",
+     "L0287",
+     "L0288",
+     "L0289",
+     "L0290",
+     "L0291",
+     "L0292",
+     "L0293",
+     "L0294",
+     "L0295",
+     "L0296",
+     "L0297",
+     "L0298",
+     "L0299",
+     "L0300",
+     "L0301",
+     "L0302",
+     "L0303",
+     "L0304",
+     "L0305",
+     "L0306",
+     "L0307",
+     "L0308",
+     "L0309",
+     "L0310",
+     "L0311",
+     "L0312",
+     "L0313",
+     "L0314",
+     "L0315",
+     "L0316",
+     "L0317",
+     "L0318",
+     "L0319",
+     "L0320",
+     "L0321",
+     "L0322",
+     "L0323",
+     "L0324",
+     "L0325",
+     "L0326",
+     "L0327",
+     "L0328",
+     "L0329",
+     "L0330",
+     "L0331",
+     "L0332",
+     "L0333",
+     "L0334",
+     "L0335",
+     "L0336",
+     "L0337",
+     "L0338",
+     "L0339",
+     "L0340",
+     "L0341",
+     "L0342",
+     "L0343",
+     "L0344",
+     "L0345",
+     "L0346",
+     "L0347",
+     "L0348",
+     "L0349",
+     "L0350",
+     "L0351",
+     "L0352",
+     "L0353",
+     "L0354",
+     "L0355",
+     "L0356",
+     "L0357",
+     "L0358",
+     "L0359",
+     "L0360",
+     "L0361",
+     "L0362",
+     "L0363",
+     "L0364",
+     "L0365",
+     "L0366",
+     "L0367",
+     "L0368",
+     "L0369",
+     "L0370",
+     "L0371",
+     "L0372",
+     "L0373",
+     "L0374",
+     "L0375",
+     "L0376",
+     "L0377",
+     "L0378",
+     "L0379",
+     "L0380",
+     "L0381",
+     "L0382",
+     "L0383",
+     "L0384",
+     "L0385",
+     "L0386",
+     "L0387",
+     "L0388",
+     "L0389",
+     "L0390",
+     "L0391",
+     "L0392",
+     "L0393",
+     "L0394",
+     "L0395",
+     "L0396",
+     "L0397",
+     "L0398",
+     "L0399",
+     "L0400",
+     "L0401",
+     "L0402",
+     "L0403",
+     "L0404",
+     "L0405",
+     "L0406",
+     "L0407",
+     "L0408",
+     "L0409",
+     "L0410",
+     "L0411",
+     "L0412",
+     "L0413",
+     "L0414",
+     "L0415",
+     "L0416",
+     "L0417",
+     "L0418",
+     "L0419",
+     "L0420",
+     "L0421",
+     "L0422",
+     "L0423",
+     "L0424",
+     "L0425",
+     "L0426",
+     "L0427",
+     "L0428",
+     "L0429",
+     "L0430",
+     "L0431",
+     "L0432",
+     "L0433",
+     "L0435",
+     "L0436",
+     "L0437",
+     "L0438",
+     "L0439",
+     "L0440",
+     "L0441",
+     "L0442",
+     "L0443",
+     "L0444",
+     "L0445",
+     "L0446",
+     "L0447",
+     "L0448",
+     "L0449",
+     "L0450",
+     "L0451",
+     "L0452",
+     "L0453",
+     "L0454",
+     "L0455",
+     "L0456",
+     "L0457",
+     "L0458",
+     "L0459",
+     "L0460",
+     "L0461",
+     "L0462",
+     "L0463",
+     "L0464",
+     "L0465"
+    ]
+   ]
+  },
+  "strengthen": {
+   "strengthened": 0,
+   "negative": 8,
+   "duty_med": 0.0
+  },
+  "n_playbook": 465
+ },
+ "readings_table": "| 层 | 圈 | 候选 | & | 线头 | 悬置 | 保真 | 分歧 | 密度 | 候选率 | 职责S | trace | 停止 |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n| 0 | 1 | 0 | 0 | 0 | 0 | — | — | — | — | 0.0 | 0 | dry-layer |\n| 1 | 1 | 0 | 0 | 0 | 0 | — | — | — | — | 0.0 | 0 | dry-layer |\n| both | 1 | 0 | 0 | 0 | 0 | — | — | — | — | 0.0 | 0 | dry-layer |\n| all | 1 | 0 | 0 | 0 | 0 | — | — | — | — | 0.0 | 0 | dry-layer |",
+ "v2_takeover": {
+  "mode": "joint",
+  "action": "joint_fallback_v1",
+  "policy": "joint_v1_only",
+  "changed": false,
+  "order": [
+   "0",
+   "1",
+   "both",
+   "all"
+  ],
+  "rounds": {
+   "0": 1,
+   "1": 1,
+   "both": 1,
+   "all": 1
+  },
+  "stop": "",
+  "vetoes": [
+   {
+    "code": "safe_anon_run",
+    "detail": "run_id=''",
+    "severity": "hard"
+   }
+  ]
+ },
+ "v2_policy": {
+  "version": "decision_policy/v1",
+  "mode": "joint",
+  "route": [
+   "0",
+   "1",
+   "both",
+   "all"
+  ],
+  "rounds_cap": {},
+  "max_total_rounds": null,
+  "allow_anon": false,
+  "fallback_limit": 2,
+  "token_budget": 2000000,
+  "calls_budget": null,
+  "rolled_back": false,
+  "fallback_streak": 0,
+  "stats": {
+   "decisions": 1,
+   "by_action": {
+    "joint_fallback_v1": 1
+   },
+   "fallbacks": 1,
+   "rollbacks": 0,
+   "rolled_back": false,
+   "fallback_streak": 0
+  },
+  "incidents": [
+   {
+    "seq": 1,
+    "mode": "joint",
+    "policy": "joint_v1_only",
+    "action": "joint_fallback_v1",
+    "reason": "V2 提案被否决 ⇒ joint 只用 V1（safe_anon_run）",
+    "veto_codes": [
+     "safe_anon_run"
+    ],
+    "order": [
+     "0",
+     "1",
+     "both",
+     "all"
+    ],
+    "rounds": {
+     "0": 1,
+     "1": 1,
+     "both": 1,
+     "all": 1
+    },
+    "stop": "",
+    "ts": null
+   }
+  ],
+  "contains_content": false
+ },
+ "v2_shadow": {
+  "enabled": true,
+  "mode": "serial",
+  "at_start": {
+   "actual_first": "0",
+   "v2_first": "0",
+   "agreement": true,
+   "score": 0.0789,
+   "alternatives": [
+    {
+     "action": "0:r1",
+     "score": 0.0789,
+     "evoi": 0.891
+    },
+    {
+     "action": "0:r2",
+     "score": 0.0455,
+     "evoi": 0.891
+    }
+   ]
+  },
+  "at_end": {
+   "v2_next": null,
+   "score": null,
+   "reason": "已闭合/无合法动作"
+  },
+  "eml": {
+   "enabled": true,
+   "events": 8,
+   "path": "dgtf_memory/v2_events.jsonl",
+   "coverage": 0.0,
+   "tri_ratio": 0.0,
+   "answered": 0,
+   "answerable_total": 0
+  },
+  "priors": {
+   "version": "unified_memory/v1",
+   "source": "unified",
+   "templates": {
+    "0:r1": {
+     "mean_success": 1.0,
+     "n": 1106,
+     "mean_calls": 1.0,
+     "mean_tokens": 21310.209,
+     "mean_quality": 0.0136,
+     "sources": [
+      "v2"
+     ]
+    },
+    "0:r2": {
+     "mean_success": 1.0,
+     "n": 1002,
+     "mean_calls": 1.0,
+     "mean_tokens": 57573.587,
+     "mean_quality": 0.0662,
+     "sources": [
+      "v2"
+     ]
+    },
+    "0:r3": {
+     "mean_success": 1.0,
+     "n": 64,
+     "mean_calls": 1.0,
+     "mean_tokens": 200291.812,
+     "mean_quality": 0.2494,
+     "sources": [
+      "v2"
+     ]
+    },
+    "0:r4": {
+     "mean_success": 1.0,
+     "n": 9,
+     "mean_calls": 1.0,
+     "mean_tokens": 317366.222,
+     "mean_quality": 0.383,
+     "sources": [
+      "v2"
+     ]
+    },
+    "0:r5": {
+     "mean_success": 1.0,
+     "n": 8,
+     "mean_calls": 1.0,
+     "mean_tokens": 253040.875,
+     "mean_quality": 0.3198,
+     "sources": [
+      "v2"
+     ]
+    },
+    "0:r6": {
+     "mean_success": 1.0,
+     "n": 7,
+     "mean_calls": 1.0,
+     "mean_tokens": 176416.429,
+     "mean_quality": 0.2016,
+     "sources": [
+      "v2"
+     ]
+    },
+    "0:r7": {
+     "mean_success": 1.0,
+     "n": 4,
+     "mean_calls": 1.0,
+     "mean_tokens": 158585.25,
+     "mean_quality": 0.4731,
+     "sources": [
+      "v2"
+     ]
+    },
+    "0:r8": {
+     "mean_success": 1.0,
+     "n": 2,
+     "mean_calls": 1.0,
+     "mean_tokens": 148154.5,
+     "mean_quality": 0.3281,
+     "sources": [
+      "v2"
+     ]
+    },
+    "1:r1": {
+     "mean_success": 1.0,
+     "n": 321,
+     "mean_calls": 1.0,
+     "mean_tokens": 39535.548,
+     "mean_quality": 0.0427,
+     "sources": [
+      "v2"
+     ]
+    },
+    "1:r2": {
+     "mean_success": 1.0,
+     "n": 828,
+     "mean_calls": 1.0,
+     "mean_tokens": 62840.13,
+     "mean_quality": 0.0878,
+     "sources": [
+      "v2"
+     ]
+    },
+    "1:r3": {
+     "mean_success": 1.0,
+     "n": 35,
+     "mean_calls": 1.0,
+     "mean_tokens": 213765.686,
+     "mean_quality": 0.3422,
+     "sources": [
+      "v2"
+     ]
+    },
+    "1:r4": {
+     "mean_success": 1.0,
+     "n": 21,
+     "mean_calls": 1.0,
+     "mean_tokens": 318368.476,
+     "mean_quality": 0.3771,
+     "sources": [
+      "v2"
+     ]
+    },
+    "1:r5": {
+     "mean_success": 1.0,
+     "n": 4,
+     "mean_calls": 1.0,
+     "mean_tokens": 333301.75,
+     "mean_quality": 0.525,
+     "sources": [
+      "v2"
+     ]
+    },
+    "1:r6": {
+     "mean_success": 1.0,
+     "n": 5,
+     "mean_calls": 1.0,
+     "mean_tokens": 243398.8,
+     "mean_quality": 0.3419,
+     "sources": [
+      "v2"
+     ]
+    },
+    "1:r7": {
+     "mean_success": 1.0,
+     "n": 6,
+     "mean_calls": 1.0,
+     "mean_tokens": 203807.167,
+     "mean_quality": 0.4594,
+     "sources": [
+      "v2"
+     ]
+    },
+    "1:r8": {
+     "mean_success": 1.0,
+     "n": 7,
+     "mean_calls": 1.0,
+     "mean_tokens": 228235.0,
+     "mean_quality": 0.3241,
+     "sources": [
+      "v2"
+     ]
+    },
+    "all:r1": {
+     "mean_success": 1.0,
+     "n": 89,
+     "mean_calls": 1.0,
+     "mean_tokens": 86943.022,
+     "mean_quality": 0.143,
+     "sources": [
+      "v2"
+     ]
+    },
+    "all:r2": {
+     "mean_success": 1.0,
+     "n": 291,
+     "mean_calls": 1.0,
+     "mean_tokens": 99899.34,
+     "mean_quality": 0.1444,
+     "sources": [
+      "v2"
+     ]
+    },
+    "all:r3": {
+     "mean_success": 1.0,
+     "n": 18,
+     "mean_calls": 1.0,
+     "mean_tokens": 293881.111,
+     "mean_quality": 0.367,
+     "sources": [
+      "v2"
+     ]
+    },
+    "all:r4": {
+     "mean_success": 1.0,
+     "n": 3,
+     "mean_calls": 1.0,
+     "mean_tokens": 382094.0,
+     "mean_quality": 0.081,
+     "sources": [
+      "v2"
+     ]
+    },
+    "all:r5": {
+     "mean_success": 1.0,
+     "n": 12,
+     "mean_calls": 1.0,
+     "mean_tokens": 325778.417,
+     "mean_quality": 0.3309,
+     "sources": [
+      "v2"
+     ]
+    },
+    "all:r6": {
+     "mean_success": 1.0,
+     "n": 8,
+     "mean_calls": 1.0,
+     "mean_tokens": 368799.875,
+     "mean_quality": 0.4835,
+     "sources": [
+      "v2"
+     ]
+    },
+    "all:r7": {
+     "mean_success": 1.0,
+     "n": 2,
+     "mean_calls": 1.0,
+     "mean_tokens": 318368.0,
+     "mean_quality": 0.3932,
+     "sources": [
+      "v2"
+     ]
+    },
+    "both:r1": {
+     "mean_success": 1.0,
+     "n": 76,
+     "mean_calls": 1.0,
+     "mean_tokens": 79390.921,
+     "mean_quality": 0.1057,
+     "sources": [
+      "v2"
+     ]
+    },
+    "both:r2": {
+     "mean_success": 1.0,
+     "n": 502,
+     "mean_calls": 1.0,
+     "mean_tokens": 89656.803,
+     "mean_quality": 0.1178,
+     "sources": [
+      "v2"
+     ]
+    },
+    "both:r3": {
+     "mean_success": 1.0,
+     "n": 5,
+     "mean_calls": 1.0,
+     "mean_tokens": 352504.4,
+     "mean_quality": 0.3195,
+     "sources": [
+      "v2"
+     ]
+    },
+    "both:r4": {
+     "mean_success": 1.0,
+     "n": 10,
+     "mean_calls": 1.0,
+     "mean_tokens": 344294.8,
+     "mean_quality": 0.3993,
+     "sources": [
+      "v2"
+     ]
+    },
+    "both:r5": {
+     "mean_success": 1.0,
+     "n": 7,
+     "mean_calls": 1.0,
+     "mean_tokens": 391547.429,
+     "mean_quality": 0.5334,
+     "sources": [
+      "v2"
+     ]
+    },
+    "both:r6": {
+     "mean_success": 1.0,
+     "n": 5,
+     "mean_calls": 1.0,
+     "mean_tokens": 125682.0,
+     "mean_quality": 0.3649,
+     "sources": [
+      "v2"
+     ]
+    },
+    "both:r7": {
+     "mean_success": 1.0,
+     "n": 2,
+     "mean_calls": 1.0,
+     "mean_tokens": 159168.0,
+     "mean_quality": 0.3461,
+     "sources": [
+      "v2"
+     ]
+    }
+   },
+   "playbook": {},
+   "sources": {
+    "v2_events": 9030,
+    "v1_playbook": 0,
+    "v1_active": 0,
+    "outcomes_raw": 4515
+   },
+   "dedup": {
+    "rows_raw": 4515,
+    "rows_deduped": 4459,
+    "duplicates_dropped": 56,
+    "conflicts": 56
+   },
+   "n_events": 9030,
+   "contains_content": false,
+   "enabled": true
+  },
+  "core": {
+   "layers": {
+    "0": {
+     "ok": false,
+     "aspects": 0,
+     "probes": 1,
+     "suspensions": 1
+    },
+    "1": {
+     "ok": false,
+     "subs": 0,
+     "decidable": 0,
+     "cited": 0,
+     "layer_evidence": 0
+    },
+    "both": {
+     "ok": false,
+     "adjudications": 0,
+     "threads": 0
+    },
+    "all": {
+     "ok": false,
+     "required": {
+      "decision": false,
+      "residual_risks": false,
+      "provenance": true,
+      "actions": false,
+      "not_do": false
+     },
+     "actions_expected": true,
+     "actions": 0,
+     "not_do": 0
+    }
+   },
+   "gaps": [
+    "0: aspect/probe/suspension 核心不足",
+    "1: 无子问题",
+    "both: 无综合/张力",
+    "all: 缺 decision",
+    "all: 缺 residual_risks",
+    "all: 缺 actions",
+    "all: 缺 not_do"
+   ],
+   "overreach": [],
+   "repairs": [],
+   "ok": false
+  },
+  "contracts": {
+   "gate": "warn",
+   "violations": {
+    "0": [
+     "0 层的 aspect_map 不能为空"
+    ],
+    "both": [
+     "both 层缺 synthesis"
+    ],
+    "all": [
+     "all 层 actions 不能为空"
+    ]
+   },
+   "checked": [
+    "0",
+    "1",
+    "all",
+    "both"
+   ],
+   "ok": false
+  },
+  "hypothetical": {
+   "decisions": [],
+   "stop": "无合法动作（依赖/预算/层状态阻断）",
+   "quality": 0.2,
+   "closure": false,
+   "note": "mock 参考轨迹；不是真实输出质量"
+  },
+  "note": "影子模式：未改变 V1 执行；hypothetical 为 mock 参考"
+ },
+ "core_ok": false,
+ "decidability_audit": {
+  "status": "unverified",
+  "n": 1,
+  "ok": 0,
+  "bad": 1,
+  "rows": [
+   {
+    "id": "research_product",
+    "before": "empty",
+    "after": "empty",
+    "issue": "empty_product",
+    "citations": 0,
+    "evidence_term_hit": false
+   }
+  ],
+  "evidence_n": 0
+ },
+ "decision_trace": {
+  "question_type": "decision",
+  "route": [
+   "0",
+   "1",
+   "both",
+   "all"
+  ],
+  "rounds": {
+   "0": 1,
+   "1": 1,
+   "both": 1,
+   "all": 1
+  },
+  "layers": {
+   "0": {
+    "entered": true,
+    "rounds": 1,
+    "stop": "dry-layer",
+    "product": "candidates=0, amps=0, threads=0"
+   },
+   "1": {
+    "entered": true,
+    "rounds": 1,
+    "stop": "dry-layer",
+    "product": ""
+   },
+   "both": {
+    "entered": true,
+    "rounds": 1,
+    "stop": "dry-layer",
+    "product": ""
+   },
+   "all": {
+    "entered": true,
+    "rounds": 1,
+    "stop": "dry-layer",
+    "product": ""
+   }
+  },
+  "retrieval": {
+   "n": 0,
+   "official": 0,
+   "dates": [],
+   "answer": "",
+   "urls": []
+  },
+  "reasoning": {
+   "answer": "",
+   "dates": [],
+   "layer": ""
+  },
+  "consistency": {
+   "status": "not_comp",
+   "retrieval_dates": [],
+   "reasoning_dates": []
+  },
+  "answer_ready": false,
+  "stop_reason": "dry-layer",
+  "artifacts": {
+   "run_id": "20261105_073538"
+  },
+  "raw_answer_ready": false,
+  "process_ready": false,
+  "answer_quality": "unverified",
+  "answer_summary": {
+   "question_type": "decision",
+   "answer": "",
+   "evidence_ids": [],
+   "official_evidence_ids": [],
+   "gaps": [],
+   "consistency": {
+    "status": "not_comp",
+    "retrieval_dates": [],
+    "reasoning_dates": []
+   },
+   "answer_ready": false,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_quality": "unverified",
+   "stop_reason": "dry-layer",
+   "depth": {
+    "structured_chars": 0,
+    "citations": 0,
+    "layers": 4,
+    "layers_standard": 0,
+    "claims": 4,
+    "claim_gaps": []
+   },
+   "answer_ready_reason": "答案未针对本题（答案为空）",
+   "verification": {
+    "answer_correctness_verified": false,
+    "process_contract_verified": false,
+    "evidence_basis": "none",
+    "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+   }
+  },
+  "answer_ready_reason": "答案未针对本题（答案为空）",
+  "verification": {
+   "answer_correctness_verified": false,
+   "process_contract_verified": false,
+   "evidence_basis": "none",
+   "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+  }
+ },
+ "process_ledger": {
+  "layers": {
+   "0": {
+    "rounds": 1,
+    "product_chars": 0,
+    "product": "",
+    "standard_ok": false,
+    "fact_ok": true,
+    "citations": 0,
+    "decidability": null,
+    "decidability_bad": 0,
+    "external_refs": 0,
+    "external_reference": 0,
+    "evidence_ids": [],
+    "deps": [
+     "external_facets"
+    ],
+    "inputs": [
+     "external_facets"
+    ]
+   },
+   "1": {
+    "rounds": 1,
+    "product_chars": 0,
+    "product": "",
+    "standard_ok": false,
+    "fact_ok": true,
+    "citations": 0,
+    "decidability": "unverified",
+    "decidability_bad": 1,
+    "external_refs": 0,
+    "external_reference": 0,
+    "evidence_ids": [],
+    "deps": [
+     "0",
+     "external_facets"
+    ],
+    "inputs": [
+     "0",
+     "external_facets"
+    ]
+   },
+   "both": {
+    "rounds": 1,
+    "product_chars": 0,
+    "product": "",
+    "standard_ok": false,
+    "fact_ok": true,
+    "citations": 0,
+    "decidability": null,
+    "decidability_bad": 0,
+    "external_refs": 0,
+    "external_reference": 0,
+    "evidence_ids": [],
+    "deps": [
+     "0",
+     "1"
+    ],
+    "inputs": [
+     "0",
+     "1"
+    ]
+   },
+   "all": {
+    "rounds": 1,
+    "product_chars": 0,
+    "product": "",
+    "standard_ok": false,
+    "fact_ok": true,
+    "citations": 0,
+    "decidability": null,
+    "decidability_bad": 0,
+    "external_refs": 0,
+    "external_reference": 0,
+    "evidence_ids": [],
+    "deps": [
+     "0",
+     "1",
+     "both"
+    ],
+    "inputs": [
+     "0",
+     "1",
+     "both"
+    ]
+   }
+  },
+  "soul": {
+   "identity": "元DGTF",
+   "spiral": {
+    "0": 1,
+    "1": 1,
+    "both": 1,
+    "all": 1
+   },
+   "dependencies": {
+    "0": [
+     "external_facets"
+    ],
+    "1": [
+     "0",
+     "external_facets"
+    ],
+    "both": [
+     "0",
+     "1"
+    ],
+    "all": [
+     "0",
+     "1",
+     "both"
+    ]
+   },
+   "input_shape": {
+    "question": "如何理解创造与秩序的关系？",
+    "route": [
+     "0",
+     "1",
+     "both",
+     "all"
+    ],
+    "evidence_n": 0
+   },
+   "output_shape": {
+    "layers": [
+     "0",
+     "1",
+     "both",
+     "all"
+    ],
+    "answer_ready": false
+   },
+   "standard_all": false,
+   "facets": {},
+   "external_official": 0,
+   "external_reference": 0,
+   "external_confidence_avg": 0.0,
+   "recall": {
+    "n": 3,
+    "hits": [
+     {
+      "source": "prior_run",
+      "run_id": "20261105_073452",
+      "file": "20261105_073509_如何理解创造与秩序的关系.packed.json",
+      "question": "如何理解创造与秩序的关系？",
+      "answer": "",
+      "fact_status": "",
+      "score": 2.0,
+      "tokens": [
+       "如何理解创造与秩序的关系"
+      ]
+     },
+     {
+      "source": "prior_run",
+      "run_id": "20261105_073413",
+      "file": "20261105_073434_如何理解创造与秩序的关系.packed.json",
+      "question": "如何理解创造与秩序的关系？",
+      "answer": "",
+      "fact_status": "",
+      "score": 2.0,
+      "tokens": [
+       "如何理解创造与秩序的关系"
+      ]
+     },
+     {
+      "source": "prior_run",
+      "run_id": "20261105_073342",
+      "file": "20261105_073357_如何理解创造与秩序的关系.packed.json",
+      "question": "如何理解创造与秩序的关系？",
+      "answer": "",
+      "fact_status": "",
+      "score": 2.0,
+      "tokens": [
+       "如何理解创造与秩序的关系"
+      ]
+     }
+    ],
+    "source": "prior_outputs"
+   }
+  },
+  "notes": {},
+  "standard_all": false
+ },
+ "api_capabilities": {
+  "n": 14,
+  "counts": {
+   "used": 8,
+   "auto": 1,
+   "adapted": 1,
+   "n/a": 4
+  },
+  "matrix": [
+   {
+    "feature": "Chat Completions",
+    "stages": "全部四层/EML/预检",
+    "status": "used",
+    "why": "所有推理调用的基础协议"
+   },
+   {
+    "feature": "Thinking",
+    "stages": "逐环节 24 档",
+    "status": "used",
+    "why": "api.thinking.stages + EML thinking_hint"
+   },
+   {
+    "feature": "JSON Output",
+    "stages": "结构化产物/裁决",
+    "status": "used",
+    "why": "json_mode + 本地修复 + bad_json 留痕"
+   },
+   {
+    "feature": "Vision",
+    "stages": "预检 -> 四层",
+    "status": "used",
+    "why": "vision_input 图片描述一次，作为证据入池"
+   },
+   {
+    "feature": "Search",
+    "stages": "全部授权联网环节",
+    "status": "used",
+    "why": "/v1/tools/search；三档配额"
+   },
+   {
+    "feature": "Fetch",
+    "stages": "预检 + _web_search 主路径",
+    "status": "used",
+    "why": "/v1/tools/fetch；每跑上限，失败留痕"
+   },
+   {
+    "feature": "Context Disk Cache",
+    "stages": "全部调用",
+    "status": "auto",
+    "why": "服务端自动缓存，客户端不显式开关"
+   },
+   {
+    "feature": "Multi-turn",
+    "stages": "适配器可用",
+    "status": "adapted",
+    "why": "LLM.call(history=...)/run_turns 已通；默认层循环仍一跑一呼"
+   },
+   {
+    "feature": "Tool Calls",
+    "stages": "事实预检",
+    "status": "used",
+    "why": "_tool_preflight 真跑 tools_calls=4"
+   },
+   {
+    "feature": "Files API",
+    "stages": "视觉大图/复用",
+    "status": "used",
+    "why": "files_api upload/delete/list；file_id 进 vision blocks"
+   },
+   {
+    "feature": "FIM Completion",
+    "stages": "不适用",
+    "status": "n/a",
+    "why": "四层是推理/证据闭环，不是代码补全"
+   },
+   {
+    "feature": "Chat Prefix Completion",
+    "stages": "不适用",
+    "status": "n/a",
+    "why": "会破坏层间独立性与可审计性"
+   },
+   {
+    "feature": "Responses API",
+    "stages": "协议替代",
+    "status": "n/a",
+    "why": "引擎统一使用 Chat Completions"
+   },
+   {
+    "feature": "Anthropic API",
+    "stages": "协议替代",
+    "status": "n/a",
+    "why": "引擎统一使用 OpenAI 兼容协议"
+   }
+  ]
+ },
+ "recall": {
+  "n": 3,
+  "hits": [
+   {
+    "source": "prior_run",
+    "run_id": "20261105_073452",
+    "file": "20261105_073509_如何理解创造与秩序的关系.packed.json",
+    "question": "如何理解创造与秩序的关系？",
+    "answer": "",
+    "fact_status": "",
+    "score": 2.0,
+    "tokens": [
+     "如何理解创造与秩序的关系"
+    ]
+   },
+   {
+    "source": "prior_run",
+    "run_id": "20261105_073413",
+    "file": "20261105_073434_如何理解创造与秩序的关系.packed.json",
+    "question": "如何理解创造与秩序的关系？",
+    "answer": "",
+    "fact_status": "",
+    "score": 2.0,
+    "tokens": [
+     "如何理解创造与秩序的关系"
+    ]
+   },
+   {
+    "source": "prior_run",
+    "run_id": "20261105_073342",
+    "file": "20261105_073357_如何理解创造与秩序的关系.packed.json",
+    "question": "如何理解创造与秩序的关系？",
+    "answer": "",
+    "fact_status": "",
+    "score": 2.0,
+    "tokens": [
+     "如何理解创造与秩序的关系"
+    ]
+   }
+  ],
+  "source": "prior_outputs"
+ },
+ "process_standard": {
+  "policy": "dialectic",
+  "endpoint_layer": "all",
+  "endpoint_standard_ok": false,
+  "all_standard_ok": false,
+  "note": "ascend/descend 以终点层标准为准；dialectic 以 all 为准"
+ },
+ "answer_hygiene": {
+  "markers": [],
+  "danger_claims": [],
+  "contradictions": [],
+  "self_defeat": [],
+  "clean": true,
+  "chars": 8929,
+  "schema": "dgtf.answer_hygiene.v0",
+  "note": "只检测，不自动改答案语义"
+ },
+ "answer_summary": {
+  "question_type": "decision",
+  "answer": "",
+  "evidence_ids": [],
+  "official_evidence_ids": [],
+  "gaps": [],
+  "consistency": {
+   "status": "not_comp",
+   "retrieval_dates": [],
+   "reasoning_dates": []
+  },
+  "answer_ready": false,
+  "raw_answer_ready": false,
+  "process_ready": false,
+  "answer_quality": "unverified",
+  "stop_reason": "dry-layer",
+  "depth": {
+   "structured_chars": 0,
+   "citations": 0,
+   "layers": 4,
+   "layers_standard": 0,
+   "claims": 4,
+   "claim_gaps": []
+  },
+  "answer_ready_reason": "答案未针对本题（答案为空）",
+  "verification": {
+   "answer_correctness_verified": false,
+   "process_contract_verified": false,
+   "evidence_basis": "none",
+   "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+  }
+ },
+ "provenance": {
+  "schema": 1,
+  "engine_file": "dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.3.1.py",
+  "engine_version": "V2.3.1",
+  "git_sha": "19a5b26",
+  "app_version": "2.3.4",
+  "python": "3.13.15",
+  "platform": "Windows",
+  "config_hash": "0b3072617565c802"
+ },
+ "question_hash": "4989f6f48e1cc767",
+ "reference_memory": {
+  "version": "reference_memory/v1",
+  "n": 11571,
+  "layers": [
+   "0",
+   "1",
+   "all",
+   "both"
+  ],
+  "contains_content": false,
+  "no_copy": true
+ },
+ "budget": {
+  "raw_max_tokens": 100000,
+  "effective_stop": 40000,
+  "used_tokens": 1256,
+  "hard_hit": false
+ },
+ "api_usage": {
+  "search_calls": 0,
+  "fetch_calls": 0,
+  "fetch_fails": 0,
+  "fetch_used": 0,
+  "vision": false,
+  "tools_calls": 0,
+  "tools_text": false,
+  "web_enabled": false,
+  "prompt_tokens": 1065,
+  "completion_tokens": 191,
+  "prompt_cache_hit_tokens": 768,
+  "prompt_cache_miss_tokens": 297,
+  "usage_has_cache_fields": true
+ },
+ "knowledge_echo": {
+  "n": 3,
+  "hits": [
+   {
+    "query": "DeepSeek 官方 最新发布 技术博客 模型 2026",
+    "title": "DeepSeek-V4.1-Flash-1017",
+    "url": "https://baike.baidu.com/item/DeepSeek%20V4.1%20Flash-1017/69444174?bst=1793141788.5f605f1722dd6f37#1",
+    "claim": "DeepSeek的模型版本\n\n# DeepSeek V4.1 Flash-1017\n\nDeepSeek V4.1 Flash-1017是DeepSeek于2026年10月17日发布的模型版本 [1] [9]，技术报告将该版本定义为“一次小幅更新” [2] [4]。\n\n该版本相比上一版DeepSeek V4.1 Flash，在推理、编程、智能体任务及视觉基准测试等方面有所提升，任务运行时间与输出长度缩短，技术报告将其描述为“性能—费用的帕累托改进” [2] [4]。新模型通过基于自反馈的强化学习（RL）训练技术，提升了从零开始构建完整项目的能力，可支持编程任务及项目开发请求 [4-5]。发布后，官方网页端、APP与API模型同步变更为新版本 [3-4]，DeepSeek API新增对Search与Fetch接口的支持 [4] [6]，模型权重延续V4.1 Flash以MIT许可证开源的策略开放下载 [10]。\n\n外文名\n...\n开发公司\n...\n## 研发背景\n\nDeepSeek V4.1 Flash-1017是DeepSeek在V4.1 Flash基础上更新的版本，官方在技术报告中将该",
+    "content": "DeepSeek推出的优化版\n\n# DeepSeek-V4.1-Flash-1017\n\n同义词DeepSeek V4.1 Flash-1017（DeepSeek的模型版本）一般指DeepSeek-V4.1-Flash-1017\n\nDeepSeek-V4.1-Flash-1017是DeepSeek于2026年10月17日推出的轻量级模型迭代版本，网页端、APP与API已同步切换。其前身为2026年9月10日正式发布的V4.1 Flash模型。 [1]\n\n官方在技术报告中将本次更新定义为“一次小幅更新”。 [4]相比上一版本V4.1 Flash，新模型在各项基准测试中取得提升，代码、Agent任务等能力有所增强，同时缩短了任务运行时间与输出长度。 [2]新模型通过基于自反馈的强化学习训练技术，提升了在游戏开发、3D建模等方面从零开始构建完整项目的能力，支持通过自然语言描述生成程序。 [3]本次发布同步开放自研Search与Fetch API接口。 [6]模型权重已在Hugging Face和ModelScope开放下载，并采用MIT许可证开放。 [8] [10]2026年10月19日至25日，DeepSeek V4.1-Flash-1017全球AI大模型周调用量为33.6万亿Token。 [12]在Artificial Analysis发布的Intelligence Index v5中，DeepSeek-V4.1-Flash-1017（max）在FrontierCode 2.0上为28%，Intelligence Index v5综合得分为32分，与GLM-5.3并列。 [13]\n\n外文名\n    DeepSeek-V4.1-Flash-1017\n\n开发商\n    DeepSeek [1]\n\n## 目录\n\n  1. 1研发背景\n  2. 2发展历程\n  3. 3产品特性\n  4. 4运营模式\n  5. 5行业影响\n\n## 研发背景\n\nDeepSeek-V4.1-Flash-1017是DeepSeek于2026年10月17日在V4.1 Flash基础上推出的更新版本，官方在技术报告中将本次更新定义为“一次小幅更新”，主要实现在推理、编程、智能体任务及视觉基准测试等方面的提升，同时缩短任务运行时间和输出长度，使用户能够以更低成本、更快速度完成任务。 [4]\n\n官方表示，新版本通过基于自反馈的强化学习（RL）训练技术，增强了从零开始构建完整项目的能力，推动“许愿式编程”落地，支持在游戏开发、3D建模等场景中，以较少提示词和素材参考、极短的交互轮次完成项目开发请求。 [3]\n\n## 发展历程\n\nDeepSeek-V4.1-Flash-1017是DeepSeek推出的轻量级模型迭代版本，其前身为2026年9月10日正式发布的V4.1 Flash模型。 [1]\n\n2026年10月17日，DeepSeek官方宣布V4.1 Flash更新至V4.1-Flash-1017版本，官方网页端、APP与API模型同步变更为新模型。 [2]版本号中的“1017”对应10月17日，官方在技术报告中将此次更新定义为“一次小幅更新”。 [7]\n\n伴随本次更新，DeepSeek Harness同步升级至0.2.1版本，官方建议将DeepSeek Harness升级至0.2.1-rc.1及以上版本以完整使用新能力。 [2]\n\nAPI接入方面，开发者无需修改调用方式，继续通过deepseek-flash接口即可调用新模型，API单价保持不变。 [11]deepseek-flash接口返回的系统指纹由“aeb56401ca74e127821c4f9126dcb669”变为“e72d3c7f663d3e1383b00b3884cb4501”，表明后台服务的模型版本或部署配置已更新。 [4]\n\n本次发布中，DeepSeek API新增对Search与Fetch接口的支持，自研Search与Fetch接口首次对公众开放。 [6]\n\n## 产品特性\n\n各项基准测试较上代提升：Terminal-Bench 4.0从31.2分升至42.3分，ProgramBench从20.3分升至29.1分，DeepSWEv1.1通过率从74.2%升至77.0%。 [5]\n\n在Artificial Analysis发布的Intelligence Index v5中，DeepSeek-V4.1-Flash-1017（max）在FrontierCode 2.0上获得28%的得分；Intelligence Index v5综合得分上，其与GLM-5.3同为32分，低于Claude Opus 5.5的58分和Claude Haiku 5.5的36分。 [13]\n\n自主编程能力：用户说明需求后，模型可完成规划、编写代码、运行、检查和修改，可用于游戏开发、3D建模等场景，所需提示词和交互轮次较少；该能力基于自反馈的强化学习训练技术。 [9]\n\n框架适配：针对DeepSeek Harness、腾讯CodeBuddy、WorkBuddy等平台框架优化；要完整使用相关能力，DeepSeek Harness需升级到0.2.1-rc.1及以上版本。 [2]\n\n搜索API开放：自研Search与Fetch接口对公众开放；Search用于搜索网页，支持限定网站、语言和发布时间；Fetch用于抓取网页正文并转为Markdown供模型分析。 [6]\n\n开放权重：模型权重以MIT许可证开放下载。 [8]\n\n## 运营模式\n\n模型权重采用MIT许可证开放，延续DeepSeek的开源开放策略。 [8]\n\nAPI入口保持不变，开发者继续通过deepseek-flash调用新模型，无需修改。 [10]\n\nSearch与Fetch接口作为可计费API开放，按成功请求次数计费，请求失败、搜索无结果或超时不收费。 [2]\n\n## 行业影响\n\nDeepSeek-V4.1-Flash-1017发布后，《新京报》等媒体对此进行了报道。 [7]有媒体关注该版本通过基于自反馈的强化学习所实现的“许愿式编程”能力。 [2]相关报道援引评测称，该版本在Terminal-Bench、ProgramBench、DeepSWE等基准测试中较上一代获得提升，并根据报告预估，单个DeepSWE评测任务平均开销从约0.49美元降至约0.20美元，降幅约六成。 [5]\n\n第三方评测机构Artificial Analysis于2026年10月28日发布的Intelligence Index v5显示，DeepSeek-V4.1-Flash-1017综合得分为32分，与GLM-5.3并列，低于排名首位的Claude Opus 5.5（58分）26分，也低于Claude Haiku 5.5（36分）；该版本在FrontierCode 2.0上得分28%，在该口径下为已发布权重模型中得分最高。 [13]\n\n据OpenRouter数据，2026年10月19日至25日当周，DeepSeek-V4.1-Flash-1017全球AI大模型周调用量达33.6万亿Token，环比增长801%，在该统计周期位列第一；当周全球AI大模型总调用量为188万亿Token，中国AI大模型周调用量达93.54万亿Token，连续二十六周超过美国，全球调用量排名前五均为中国AI大模型。 [12]\n\n另有分析将该版本的价格性能比优势归因于性能、价格、开放权重和工具链的组合，并认为其是否全面超越所有竞争模型仍需更多独立测试验证。 [8]\n\n参考资料\n\n  * 1DeepSeek-V4.1-Flash-1017．AI工具集 [引用日期2026-10-19]\n  * 2许愿式编程成真!DeepSeek V4.1-Flash-1017发布,性能涨了费用降了．百家号．2026-10-17\n  * 3DeepSeek官宣:“许愿式编程”成为现实．百家号．2026-10-17\n  * 4突发!DeepSeek新模型发布,超级性价比斩杀一切．百家号．2026-10-17\n  * 5DeepSeek没有“小”更新|实测DeepSeek新模型“许愿式编程”．百家号．2026-10-19\n  * 6DeepSeek更新模型了,还对外开放了搜索引擎．百家号．2026-10-17\n  * 7DeepSeek V4.1 Flash新版本发布．百家号．2026-10-17\n  * 8DeepSeek发布V4.1-Flash-1017模型,性价比极高．虎嗅网．2026-10-17\n  * 9DeepSeek V4.1 Flash新版本发布 许愿式编程一键成真．百家号．2026-10-17\n  * 10DeepSeek V4.1F新版本来了,主打「许愿式编程」．百家号．2026-10-17\n  * 11DeepSeek V4.1 再更新:性能直逼Opus5.5,单价不变,真正的看点是什么?．百家号．2026-10-18\n  * 12DeepSeek一款大模型单周调用量，登顶全球第一．百家号．2026-10-26\n  * 13Artificial Analysis发布Intelligence Index v5基准．百家号．2026-10-29",
+    "fetched": true,
+    "pdf_url": "",
+    "zh_note": "**1. 核心贡献/结论**\nDeepSeek-V4.1-Flash-1017为轻量级小幅迭代：基准提升（Terminal-Bench 4.0 31.2→42.3，ProgramBench 20.3→29.1，DeepSWE 74.2%→77.0%），缩短运行时间与输出长度；基于自反馈强化学习（RL）实现“许愿式编程”，少提示词完成游戏开发、3D建模等完整项目；开放自研Search/Fetch API与MIT权重；单任务成本约降六成。\n\n**2. 可迁移点**\n- 多智能体：Agent任务与框架适配（Harness/CodeBuddy）表明工具链协同可放大单体能力。\n- 自进化：自反馈RL闭环（规划—编码—运行—检查—修改）可作自改进范式。\n- 知识管理：Search限定站点/语言/时间，Fetch转Markdown，利于结构化知识入库。\n- 检索增强：检索与抓取API化、按成功计费，可作RAG外部工具层。\n\n**3. 风险/局限**\nIntelligence Index v5仅32分，落后Claude Opus 5.5（58）与Haiku 5.5（36）；FrontierCode 2.0仅28%；“小幅更新”定位与调用量激增（33.6万亿Token，环比+801%）需独立验证；自反馈RL存在奖励偏差与项目质量不稳风险；Search/Fetch依赖外部网页质量与时效。",
+    "published": "2026-10-27T16:00:00+00:00",
+    "authority": 3,
+    "score": 39,
+    "source_type": "other",
+    "confidence": 0.72,
+    "retrieved_at": 1793617155.2372904,
+    "fetched_at": 1793617233.1145093,
+    "applicability": "medium",
+    "action": "评估模型升级对质量/成本的影响，不在质量收口期切换",
+    "applied": false,
+    "triage": "evaluate"
+   },
+   {
+    "query": "DeepSeek 官方 最新发布 技术博客 模型 2026",
+    "title": "DeepSeek，重大发布！",
+    "url": "https://hb.dzwww.com/p/p6gB9SxFxf.html",
+    "claim": "## DeepSeek，重大发布！\n\n··\n\nDeepSeek发布Super-agent架构！\n\n10月31日晚，DeepSeek Harness团队发表技术文章，详细介绍了他们正在探索的Super-agent架构。据悉，基于这套架构构建的内部实例已在持续运行，团队成员在群聊中反馈软件问题时，即使无人@AI，系统也能自主识别缺陷，在后台复现问题并寻找修复方案。\n\n架构披露前不久，DeepSeek刚完成第二轮融资1055亿元，投后估值6155亿元。10月中下旬以来，DeepSeek V4.1-Flash、MiniMax M3.1 Flash、Kimi K3.1 Pro等国产模型密集迭代，Agent能力与推理效率同步跃迁。\n\nDeepSeek“全新”发布\n\n10月31日晚，DeepSeek Harness 团队在官方公众号发表技术文章《Super-agent 设计探索：迈向更自主的Agent系统》。\n\nDeepSeek表示，模型能力提升催生了新的应用形态，个人助手（Personal Agent）开始集中涌现。然而，现有主流 Agent设计还难以在多任务和团队协作的规模上支撑这一模式，多任务",
+    "content": "## DeepSeek，重大发布！\n\n··\n\nDeepSeek发布Super-agent架构！\n\n10月31日晚，DeepSeek Harness团队发表技术文章，详细介绍了他们正在探索的Super-agent架构。据悉，基于这套架构构建的内部实例已在持续运行，团队成员在群聊中反馈软件问题时，即使无人@AI，系统也能自主识别缺陷，在后台复现问题并寻找修复方案。\n\n架构披露前不久，DeepSeek刚完成第二轮融资1055亿元，投后估值6155亿元。10月中下旬以来，DeepSeek V4.1-Flash、MiniMax M3.1 Flash、Kimi K3.1 Pro等国产模型密集迭代，Agent能力与推理效率同步跃迁。\n\nDeepSeek“全新”发布\n\n10月31日晚，DeepSeek Harness 团队在官方公众号发表技术文章《Super-agent 设计探索：迈向更自主的Agent系统》。\n\nDeepSeek表示，模型能力提升催生了新的应用形态，个人助手（Personal Agent）开始集中涌现。然而，现有主流 Agent设计还难以在多任务和团队协作的规模上支撑这一模式，多任务上限取决于人的注意力。通过双层架构、事件驱动、异步多信道交互、存算分离与外部 Watchdog等思路，DeepSeek团队突破了这些限制，系统在底层接管了繁琐的会话管理与上下文同步，使人类得以从具体的执行细节进一步上移到更高层的决策与验收。\n\nDeepSeek把这种Agent形态及其系统架构称为 Super-agent，文章提到，目前，基于这套思路构建的内部Super-agent实例已经在持续运行，日常参与问题复现与修复、代码审查响应与DeepSeek Harness自身的迭代。当团队成员在群聊中反馈软件问题时，即使没有人主动@AI，它也能识别潜在缺陷，在后台尝试复现问题、寻找修复方案。\n\nDeepSeek已完成千亿元融资\n\n据21世纪经济报道近期报道，DeepSeek近期完成第二轮融资，共吸引近30家投资者，募集资金1055亿元人民币（约合158亿美元），投后估值为6155亿元人民币（约合860亿美元）。\n\n据报道，众多产业资本参与本轮融资。其中，腾讯、宁德时代仍是本轮的两大主要投资方。腾讯在两轮融资中均出资100亿元，宁德时代体系在两轮中分别出资50亿元和100亿元。内存芯片制造商长鑫存储及其董事长朱一明，以及国有晶圆代工厂中芯国际也参与本轮融资，不过具体投资金额尚未披露。其他产业投资者还包括vivo、美团、吉利汽车、美的集团、立讯精密、携程和小红书等，单家投资金额在10亿元至30亿元之间。\n\n国有资本方面，国家人工智能产业投资基金本轮出资10亿元，与首轮金额相同。中国移动、中国电信、中金公司、中信证券、中国人寿等机构也参与了本轮投资，单家投资金额在20亿元至80亿元之间。VC机构方面，北京砺思资本在两轮融资中分别出资30亿元和75亿元；IDG资本两轮累计投资65亿元；博裕资本在第二轮出资35亿元。\n\n大模型密集上新\n\n近期，海内外大模型密集上新。\n\n10月24日凌晨，国产AI独角兽月之暗面发布新一代开源模型Kimi K3.1 Pro。这是K3.1系列的首款模型，总参数2.8T，MoE活跃参数1040亿，支持100万Token（词元）上下文，蝉联全球参数规模最大的开源模型。官方称其在代码、3D创作、金融研究及长程Agent能力上提升显著，完整模型权重将于11月4日前发布。\n\n10月19日晚，MiniMax正式发布新一代Flash模型M3.1 Flash。作为新一代 Flash 模型，M3.1 Flash 在 Agentic 任务、编程、Computer Use 及网络安全能力等方面实现了代际的提升，同时线上推理速度提升了近 3 倍，使用成本降低了 70%。\n\n10月17日，DeepSeek发布V4.1-Flash-1017，更新重点是从零完成完整项目的能力。官方介绍，新版本通过带有自反馈的强化学习，改善端到端项目开发表现，并展示了故宫三维建模、网页赛车游戏等案例。这一更新延续了V4.1-Flash同时改善能力与推理效率的方向。\n\n海外方面，10月28日，谷歌正式发布新一代世界模型Genie 4。谷歌方面称，这是该系列迄今真实度与交互能力最强的一代产品。Genie 4与普通文生视频模型的不同之处在于，它能够持续模拟环境变化，并按照用户指令实时生成后续画面。使用者可以进入虚拟场景完成交互，而不只是观看固定生成的视频片段。此次升级将最长连续模拟时长提升至约2分钟，为前代Genie 3的两倍；同时首次实现音视频同步生成，可同步输出环境音效、背景音乐与动态交互对话。\n\n方正证券认为，国产大模型竞争转向任务交付，Agent能力与推理效率同步跃迁。建议关注三大方向：一是算力产业链，模型参数与推理需求同步跃升，训练、推理算力需求长期刚性扩张。二是模型层，国产模型打开全球需求天花板，商业化加速。三是网络安全，Agent规模化部署与数据流转推升安全防护需求。\n\n万联证券近期指出，海内外大模型厂商的产品加速迭代，市场竞争加剧，建议关注更具性价比、渠道生态更优、商业化进程提速的大模型厂商。算力产业，建议关注算力合同的履行进度以及受益于应用端算力需求增长的云厂商、AI数据中心及算力租赁企业。对于光模块、光器件环节，随着头部模型厂商加大长期算力投入、深度参与基础设施建设，AI硬件采购主体及算力生态有望进一步多元化，叠加GPU与ASIC并行发展及集群网络带宽升级，有望持续拉动高速光模块、光芯片及精密光器件需求增长。（证券时报网）\n\n责编：宋玉\n\n网友评论\n\n全部评论",
+    "fetched": true,
+    "pdf_url": "",
+    "zh_note": "**1. 核心贡献/结论**\nDeepSeek Harness团队提出Super-agent架构：双层架构、事件驱动、异步多信道交互、存算分离、外部Watchdog，突破多任务受限于人的注意力这一瓶颈；系统底层接管会话管理与上下文同步，人上移至决策与验收。内部实例已持续运行，可无人@自主识别群聊缺陷、后台复现并寻修复，参与代码审查与自身迭代。\n\n**2. 可迁移点**\n- 多智能体：事件驱动+异步多信道，支持多任务并行与团队协作规模扩展。\n- 自进化：Agent参与自身代码审查与迭代，形成闭环改进。\n- 知识管理：存算分离，上下文同步由系统统一接管。\n- 检索增强：Watchdog外部监控，主动感知问题触发检索与复现。\n\n**3. 风险/局限**\n多任务上限仍受人类注意力约束的残余；自主识别缺陷可能误报或越权操作；后台复现与修复缺乏人工审核存在安全风险；架构细节披露有限，泛化性待验证；算力与推理成本随规模刚性扩张。",
+    "published": "2026-11-01T16:00:00+00:00",
+    "authority": 3,
+    "score": 39,
+    "source_type": "other",
+    "confidence": 0.72,
+    "retrieved_at": 1793617238.6280994,
+    "fetched_at": 1793617273.0859714,
+    "applicability": "medium",
+    "action": "评估模型升级对质量/成本的影响，不在质量收口期切换",
+    "applied": false,
+    "triage": "evaluate"
+   },
+   {
+    "query": "LLM agent RAG event memory scheduling 2026 official",
+    "title": "Chronos: Temporal-Aware Conversational Agents with Structured Event Retrieval for Long-Term Memory",
+    "url": "https://hub-assets-cache.baai.ac.cn/paper/604259f8-a166-41c9-8deb-f74f99fc54a2#other_highlights",
+    "claim": "Chronos: Temporal-Aware Conversational Agents with Structured Event Retrieval for Long-Term Memory\nSahil Sen\n,\nElias Lumer\n,\nAnmol Gulati\n,\nVamse Kumar Subbiah\n...\n检索增强生成\nRAG\n动态上下文检索策略\n...\n长短期记忆与知识获取\nAgent Memory\n根据论文相关帖子在国内外社交媒体讨论量计算得出，仅供参考\n40\n2026年03月17日\n...\n近期大语言模型（LLMs）的快速发展，已使对话式人工智能代理能够开展持续数周乃至数月的长周期多轮交互。然而，现有记忆系统在处理随数月交互而动态演变的时间锚定事实与用户偏好方面仍显乏力，且缺乏针对长对话历史中多跳、时间敏感型查询的有效检索策略。为此，我们提出Chronos——一种全新的时序感知记忆框架：该框架将原始对话分解为带有时序范围解析与实体别名消歧的“主语–谓语–宾语”事件三元组，并将其分别索引至结构化的“事件日历”（Event Calendar）与保留完整对话上下文的",
+    "content": "活动\n论文\n知识树\n风云榜\n专栏\n项目\n社交\n更多\n登录/注册\nChronos: Temporal-Aware Conversational Agents with Structured Event Retrieval for Long-Term Memory\nSahil Sen\n,\nElias Lumer\n,\nAnmol Gulati\n,\nVamse Kumar Subbiah\n自然语言处理\nNLP\n检索增强生成\nRAG\n动态上下文检索策略\nDCRS\n跨段落/多步检索推理\nCPMSRR\n智能体\nAgent\n长短期记忆与知识获取\nAgent Memory\n根据论文相关帖子在国内外社交媒体讨论量计算得出，仅供参考\n40\n2026年03月18日\n摘要\n作者讲解\n平台从活动与专栏文章寻找与论文相关的视频和文章\n解读\n(4)\n向作者提问\n近期大语言模型（LLMs）的快速发展，已使对话式人工智能代理能够开展持续数周乃至数月的长周期多轮交互。然而，现有记忆系统在处理随数月交互而动态演变的时间锚定事实与用户偏好方面仍显乏力，且缺乏针对长对话历史中多跳、时间敏感型查询的有效检索策略。为此，我们提出Chronos——一种全新的时序感知记忆框架：该框架将原始对话分解为带有时序范围解析与实体别名消歧的“主语–谓语–宾语”事件三元组，并将其分别索引至结构化的“事件日历”（Event Calendar）与保留完整对话上下文的“轮次日历”（Turn Calendar）中。在查询阶段，Chronos通过动态提示（dynamic prompting）为每个问题生成定制化的检索指引，明确指示代理应检索哪些内容、如何按时间范围进行筛选，以及如何借助在两个日历上迭代调用工具的循环机制，完成多跳推理。我们在LongMemEvalS基准测试集上对Chronos进行了评估；该基准包含500道题目，覆盖六类对话历史任务，实验中使用了8种开源与闭源大语言模型。其中，Chronos Low版本准确率达92.60%，Chronos High版本达95.60%，刷新了该任务的最高性能纪录，较此前最优系统提升7.67个百分点。消融实验结果表明，“事件日历”组件单独贡献了相较基线58.9%的性能增益，其余各模块则分别带来15.5%至22.3%不等的提升。尤为值得注意的是，仅采用轻量级配置的Chronos Low，在其自身设定下所取得的效果，已超越此前所有方法在其各自最强模型配置下的表现。\nRecent advances in Large Language Models (LLMs) have enabled conversational AI agents to engage in extended multi-turn interactions spanning weeks or months. However, existing memory systems struggle to reason over temporally grounded facts and preferences that evolve across months of interaction and lack effective retrieval strategies for multi-hop, time-sensitive queries over long dialogue histories. We introduce Chronos, a novel temporal-aware memory framework that decomposes raw dialogue into subject-verb-object event tuples with resolved datetime ranges and entity aliases, indexing them in a structured event calendar alongside a turn calendar that preserves full conversational context. At query time, Chronos applies dynamic prompting to generate tailored retrieval guidance for each question, directing the agent on what to retrieve, how to filter across time ranges, and how to approach multi-hop reasoning through an iterative tool-calling loop over both calendars. We evaluate Chronos with 8 LLMs, both open-source and closed-source, on the LongMemEvalS benchmark comprising 500 questions spanning six categories of dialogue history tasks. Chronos Low achieves 92.60% and Chronos High scores 95.60% accuracy, setting a new state of the art with an improvement of 7.67% over the best prior system. Ablation results reveal the events calendar accounts for a 58.9% gain on the baseline while all other components yield improvements between 15.5% and 22.3%. Notably, Chronos Low alone surpasses prior approaches evaluated under their strongest model configurations.\n许愿\n已成功许愿\n社区会每周邀请许愿量TOP的论文作者，来社区直播开讲。为提升邀请成功率，你可分享给同行小伙伴，一起来许愿~\n分享许愿\n取消许愿\nPDF\n原文\n收藏\n点赞\n分享到Link\n知识树 · 10月科研月报上新\n我知道了\n查看【】的搜索结果\nNetwork Error",
+    "fetched": true,
+    "pdf_url": "",
+    "zh_note": "**1. 核心贡献/结论**\nChronos提出时序感知记忆框架：将原始对话分解为带时间范围解析与实体别名消歧的SVO事件三元组，分别索引至Event Calendar（结构化事件）与Turn Calendar（保留完整上下文）。查询时用dynamic prompting生成定制检索指引，通过双日历迭代工具调用完成多跳时间敏感推理。LongMemEvalS上Chronos Low达92.60%、High达95.60%，较此前最优提升7.67个百分点；消融显示Event Calendar单独贡献58.9%增益。\n\n**2. 可迁移点**\n- 多智能体：双日历+迭代工具调用循环可作为检索型Agent的标准记忆-推理架构。\n- 自进化：动态提示按问题生成检索策略，可扩展为策略自优化。\n- 知识管理：SVO三元组+时间锚定+别名消歧的结构化索引范式。\n- 检索增强：时间范围过滤与多跳迭代检索结合，弥补向量RAG对时序事实的不足。\n\n**3. 风险/局限**\n依赖LLM完成三元组抽取与时间解析，存在抽取误差累积；基准仅500题、六类任务，泛化性待验证；双日历索引带来存储与工具调用开销；动态提示质量受模型能力制约。",
+    "published": "2026-03-17T16:00:00+00:00",
+    "authority": 3,
+    "score": 26,
+    "source_type": "other",
+    "confidence": 0.72,
+    "retrieved_at": 1793617239.0663757,
+    "fetched_at": 1793617343.8803236,
+    "applicability": "low",
+    "action": "",
+    "applied": false,
+    "triage": "observe"
+   }
+  ],
+  "stats": {
+   "n": 53,
+   "fetched": 26,
+   "domains": {
+    "api-docs.deepseek.com": 6,
+    "xplorestaging.ieee.org": 1,
+    "ojs.aaai.org": 1,
+    "ieeexplore.ieee.org": 4,
+    "www.semanticscholar.org": 6,
+    "ar5iv.labs.arxiv.org": 1,
+    "github.com": 2,
+    "aihub.caict.ac.cn": 1,
+    "m.cnstock.com": 1,
+    "www.deepseek.com": 1,
+    "www.zgcsb.com": 1,
+    "www.zhiding.cn": 1,
+    "layerlens.ai": 1,
+    "browse-export.arxiv.org": 7,
+    "export.arxiv.org": 7,
+    "developers.googleblog.com": 1,
+    "": 1,
+    "pandaily.com": 1,
+    "search.arxiv.org": 1,
+    "dl.acm.org": 1,
+    "hub-assets-cache.baai.ac.cn": 2,
+    "news.qiniu.com": 1,
+    "cq.people.com.cn": 1,
+    "news.cnr.cn": 1,
+    "baike.baidu.com": 1,
+    "hb.dzwww.com": 1
+   },
+   "last_url": "https://hub-assets-cache.baai.ac.cn/paper/604259f8-a166-41c9-8deb-f74f99fc54a2#other_highlights"
+  }
+ },
+ "self_feedback": {
+  "signals": {
+   "quality": {
+    "answer_ready": false,
+    "process_ready": false,
+    "answer_quality": "unverified",
+    "coverage": null,
+    "tri_ratio": null,
+    "decision_actions": 0,
+    "not_do": 0,
+    "answer_ready_reason": "答案未针对本题（答案为空）",
+    "answer_gates": {
+     "verdict": "blocked",
+     "relevance": "empty",
+     "agreement": "unknown",
+     "qtype": "decision"
+    },
+    "flags": [
+     "duty_short",
+     "all_closure_gaps",
+     "core_audit_gaps"
+    ],
+    "verification": {
+     "answer_correctness_verified": false,
+     "process_contract_verified": false,
+     "evidence_basis": "none",
+     "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+    }
+   },
+   "budget": {
+    "used_tokens": 1256,
+    "hard_hit": false,
+    "effective_stop": 40000,
+    "tokens": 1256,
+    "calls": 2,
+    "wall_s": null
+   },
+   "eml": {
+    "mode": "on",
+    "used_n": 9,
+    "applied_n": 11,
+    "applied_keys": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "gated_out_n": 0,
+    "promoted_n": 0,
+    "retired_n": 0,
+    "strengthen": {
+     "strengthened": 0,
+     "negative": 8,
+     "duty_med": 0.0
+    }
+   },
+   "claim_gaps": {
+    "resolved": 0,
+    "unresolved": 0
+   },
+   "evidence": {
+    "anchors": 0,
+    "anchor_claims": 0,
+    "supported": 0,
+    "conflicted": 0,
+    "unmatched": 0,
+    "anchor_error": "",
+    "web_results": 0,
+    "search_calls": 0,
+    "fetch_calls": 0,
+    "fetch_fails": 0
+   },
+   "context": {
+    "route": [
+     "0",
+     "1",
+     "both",
+     "all"
+    ],
+    "mode": "serial",
+    "question_type": "decision",
+    "rounds": {
+     "0": 1,
+     "1": 1,
+     "both": 1,
+     "all": 1
+    }
+   },
+   "probes": {
+    "probe_skipped": 0,
+    "probe_flags": []
+   },
+   "cache": {},
+   "goal_readings": {
+    "0": {
+     "goal_now": {
+      "excavate": null,
+      "excavate_closed": null,
+      "excavate_basis": null,
+      "n_hist": 0,
+      "n_aspects": 0,
+      "rounds_run": 1,
+      "conv_state": "",
+      "converging": false
+     },
+     "goal_verdict": "本层目标（修行·挖尽）：excavate=未测出（逐圈累计序列只有 0 点，无增益信息可估边际（至少 2 点））"
+    },
+    "1": {
+     "goal_now": {
+      "settle": null,
+      "non_degenerate": null,
+      "belief_resolved_rate": null,
+      "conv_state": "",
+      "converging": false,
+      "pseudo_convergence": false
+     },
+     "goal_verdict": "本层目标（研究·收敛）：settle=未测出（无可判定子问题（settlement.total=0）：确定率分母为 0）"
+    },
+    "both": {
+     "goal_now": {
+      "fuse_raw": null,
+      "fuse": null,
+      "sem_stagnation": null,
+      "n_new": 0,
+      "n_upstream": 0
+     },
+     "goal_verdict": "本层目标（对撞·融合）：fuse=未测出（上游层面=0、新层面=0（融合率分母或分子为 0））"
+    },
+    "all": {
+     "goal_now": {
+      "crystallize": 0.5,
+      "n_hits": 2,
+      "meta_clean": true,
+      "crystallize_detail": {
+       "closure": true,
+       "lookback_items": 0.0,
+       "engagements": 0,
+       "suspensions": 0
+      }
+     },
+     "goal_verdict": "本层目标（元·结晶）：crystallize=0.500"
+    }
+   },
+   "both": {
+    "threads": 0,
+    "adjudications": 0,
+    "third": false,
+    "duel_suspensions": 0,
+    "unstable_suspensions": 0,
+    "structural_saturation": false
+   },
+   "all": {
+    "clean": true,
+    "leftover": 0,
+    "residual": 0,
+    "provenance": 1,
+    "actions": 0,
+    "decision": false,
+    "closure_gap": true,
+    "core_gap": true
+   },
+   "flags": [
+    "duty_short",
+    "all_closure_gaps",
+    "core_audit_gaps"
+   ],
+   "layers": {
+    "0": {
+     "entered": true,
+     "candidates": 0,
+     "amps": 0,
+     "threads": 0,
+     "citations": 0,
+     "duty": 0.0,
+     "actions": 0,
+     "flags": [
+      "duty_short"
+     ],
+     "rounds_run": 1,
+     "rounds_cap": 1,
+     "stop_reason": "dry-layer",
+     "cut": false,
+     "goal_now": {
+      "excavate": null,
+      "excavate_closed": null,
+      "excavate_basis": null,
+      "n_hist": 0,
+      "n_aspects": 0,
+      "rounds_run": 1,
+      "conv_state": "",
+      "converging": false
+     },
+     "goal_verdict": "本层目标（修行·挖尽）：excavate=未测出（逐圈累计序列只有 0 点，无增益信息可估边际（至少 2 点））"
+    },
+    "1": {
+     "entered": true,
+     "candidates": 0,
+     "amps": 0,
+     "threads": 0,
+     "citations": 0,
+     "duty": 0.0,
+     "actions": 0,
+     "flags": [
+      "duty_short"
+     ],
+     "rounds_run": 1,
+     "rounds_cap": 1,
+     "stop_reason": "dry-layer",
+     "cut": false,
+     "goal_now": {
+      "settle": null,
+      "non_degenerate": null,
+      "belief_resolved_rate": null,
+      "conv_state": "",
+      "converging": false,
+      "pseudo_convergence": false
+     },
+     "goal_verdict": "本层目标（研究·收敛）：settle=未测出（无可判定子问题（settlement.total=0）：确定率分母为 0）"
+    },
+    "both": {
+     "entered": true,
+     "candidates": 0,
+     "amps": 0,
+     "threads": 0,
+     "citations": 0,
+     "duty": 0.0,
+     "actions": 0,
+     "flags": [
+      "duty_short"
+     ],
+     "rounds_run": 1,
+     "rounds_cap": 1,
+     "stop_reason": "dry-layer",
+     "cut": false,
+     "goal_now": {
+      "fuse_raw": null,
+      "fuse": null,
+      "sem_stagnation": null,
+      "n_new": 0,
+      "n_upstream": 0
+     },
+     "goal_verdict": "本层目标（对撞·融合）：fuse=未测出（上游层面=0、新层面=0（融合率分母或分子为 0））"
+    },
+    "all": {
+     "entered": true,
+     "candidates": 0,
+     "amps": 0,
+     "threads": 0,
+     "citations": 1,
+     "duty": 0.0,
+     "actions": 0,
+     "flags": [
+      "duty_short"
+     ],
+     "rounds_run": 1,
+     "rounds_cap": 1,
+     "stop_reason": "dry-layer",
+     "cut": false,
+     "goal_now": {
+      "crystallize": 0.5,
+      "n_hits": 2,
+      "meta_clean": true,
+      "crystallize_detail": {
+       "closure": true,
+       "lookback_items": 0.0,
+       "engagements": 0,
+       "suspensions": 0
+      }
+     },
+     "goal_verdict": "本层目标（元·结晶）：crystallize=0.500"
+    }
+   },
+   "channels": {
+    "content": {
+     "score": 0,
+     "weak": true
+    },
+    "context": {
+     "score": 1,
+     "weak": false
+    },
+    "self": {
+     "score": 1,
+     "noisy": true,
+     "flags": [
+      "duty_short"
+     ]
+    }
+   },
+   "research_audit": {
+    "status": "unverified",
+    "n": 1,
+    "ok": 0,
+    "bad": 1,
+    "rows": [
+     {
+      "id": "research_product",
+      "before": "empty",
+      "after": "empty",
+      "issue": "empty_product",
+      "citations": 0,
+      "evidence_term_hit": false
+     }
+    ],
+    "evidence_n": 0
+   },
+   "facets": {},
+   "recall_n": 3,
+   "process_standard": false,
+   "process_ledger": {
+    "layers": {
+     "0": {
+      "rounds": 1,
+      "product_chars": 0,
+      "product": "",
+      "standard_ok": false,
+      "fact_ok": true,
+      "citations": 0,
+      "decidability": null,
+      "decidability_bad": 0,
+      "external_refs": 0,
+      "external_reference": 0,
+      "evidence_ids": [],
+      "deps": [
+       "external_facets"
+      ],
+      "inputs": [
+       "external_facets"
+      ]
+     },
+     "1": {
+      "rounds": 1,
+      "product_chars": 0,
+      "product": "",
+      "standard_ok": false,
+      "fact_ok": true,
+      "citations": 0,
+      "decidability": "unverified",
+      "decidability_bad": 1,
+      "external_refs": 0,
+      "external_reference": 0,
+      "evidence_ids": [],
+      "deps": [
+       "0",
+       "external_facets"
+      ],
+      "inputs": [
+       "0",
+       "external_facets"
+      ]
+     },
+     "both": {
+      "rounds": 1,
+      "product_chars": 0,
+      "product": "",
+      "standard_ok": false,
+      "fact_ok": true,
+      "citations": 0,
+      "decidability": null,
+      "decidability_bad": 0,
+      "external_refs": 0,
+      "external_reference": 0,
+      "evidence_ids": [],
+      "deps": [
+       "0",
+       "1"
+      ],
+      "inputs": [
+       "0",
+       "1"
+      ]
+     },
+     "all": {
+      "rounds": 1,
+      "product_chars": 0,
+      "product": "",
+      "standard_ok": false,
+      "fact_ok": true,
+      "citations": 0,
+      "decidability": null,
+      "decidability_bad": 0,
+      "external_refs": 0,
+      "external_reference": 0,
+      "evidence_ids": [],
+      "deps": [
+       "0",
+       "1",
+       "both"
+      ],
+      "inputs": [
+       "0",
+       "1",
+       "both"
+      ]
+     }
+    },
+    "soul": {
+     "identity": "元DGTF",
+     "spiral": {
+      "0": 1,
+      "1": 1,
+      "both": 1,
+      "all": 1
+     },
+     "dependencies": {
+      "0": [
+       "external_facets"
+      ],
+      "1": [
+       "0",
+       "external_facets"
+      ],
+      "both": [
+       "0",
+       "1"
+      ],
+      "all": [
+       "0",
+       "1",
+       "both"
+      ]
+     },
+     "input_shape": {
+      "question": "如何理解创造与秩序的关系？",
+      "route": [
+       "0",
+       "1",
+       "both",
+       "all"
+      ],
+      "evidence_n": 0
+     },
+     "output_shape": {
+      "layers": [
+       "0",
+       "1",
+       "both",
+       "all"
+      ],
+      "answer_ready": false
+     },
+     "standard_all": false,
+     "facets": {},
+     "external_official": 0,
+     "external_reference": 0,
+     "external_confidence_avg": 0.0,
+     "recall": {
+      "n": 3,
+      "hits": [
+       {
+        "source": "prior_run",
+        "run_id": "20261105_073452",
+        "file": "20261105_073509_如何理解创造与秩序的关系.packed.json",
+        "question": "如何理解创造与秩序的关系？",
+        "answer": "",
+        "fact_status": "",
+        "score": 2.0,
+        "tokens": [
+         "如何理解创造与秩序的关系"
+        ]
+       },
+       {
+        "source": "prior_run",
+        "run_id": "20261105_073413",
+        "file": "20261105_073434_如何理解创造与秩序的关系.packed.json",
+        "question": "如何理解创造与秩序的关系？",
+        "answer": "",
+        "fact_status": "",
+        "score": 2.0,
+        "tokens": [
+         "如何理解创造与秩序的关系"
+        ]
+       },
+       {
+        "source": "prior_run",
+        "run_id": "20261105_073342",
+        "file": "20261105_073357_如何理解创造与秩序的关系.packed.json",
+        "question": "如何理解创造与秩序的关系？",
+        "answer": "",
+        "fact_status": "",
+        "score": 2.0,
+        "tokens": [
+         "如何理解创造与秩序的关系"
+        ]
+       }
+      ],
+      "source": "prior_outputs"
+     }
+    },
+    "notes": {},
+    "standard_all": false
+   },
+   "api_usage": {
+    "search_calls": 0,
+    "fetch_calls": 0,
+    "fetch_fails": 0,
+    "fetch_used": 0,
+    "vision": false,
+    "tools_calls": 0,
+    "tools_text": false,
+    "web_enabled": false,
+    "prompt_tokens": 1065,
+    "completion_tokens": 191,
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 297,
+    "usage_has_cache_fields": true
+   },
+   "knowledge": {
+    "n": 53,
+    "fetched": 26,
+    "domains": {
+     "api-docs.deepseek.com": 6,
+     "xplorestaging.ieee.org": 1,
+     "ojs.aaai.org": 1,
+     "ieeexplore.ieee.org": 4,
+     "www.semanticscholar.org": 6,
+     "ar5iv.labs.arxiv.org": 1,
+     "github.com": 2,
+     "aihub.caict.ac.cn": 1,
+     "m.cnstock.com": 1,
+     "www.deepseek.com": 1,
+     "www.zgcsb.com": 1,
+     "www.zhiding.cn": 1,
+     "layerlens.ai": 1,
+     "browse-export.arxiv.org": 7,
+     "export.arxiv.org": 7,
+     "developers.googleblog.com": 1,
+     "": 1,
+     "pandaily.com": 1,
+     "search.arxiv.org": 1,
+     "dl.acm.org": 1,
+     "hub-assets-cache.baai.ac.cn": 2,
+     "news.qiniu.com": 1,
+     "cq.people.com.cn": 1,
+     "news.cnr.cn": 1,
+     "baike.baidu.com": 1,
+     "hb.dzwww.com": 1
+    },
+    "last_url": "https://hub-assets-cache.baai.ac.cn/paper/604259f8-a166-41c9-8deb-f74f99fc54a2#other_highlights"
+   },
+   "dao": {
+    "signals": [],
+    "threads": 0,
+    "adjudications": 0,
+    "residual_risks": 0,
+    "not_do": 0,
+    "actions": 0,
+    "answer_ready": false,
+    "ready_reason": "答案未针对本题（答案为空）",
+    "note": "启发式；只进反馈候选，不自动否决"
+   }
+  },
+  "eml_candidates": [
+   {
+    "kind": "schedule",
+    "cond": {
+     "issue": "all_closure_gap"
+    },
+    "action": {
+     "key": "rounds_delta",
+     "layer": "all",
+     "delta": 1
+    },
+    "readings": {
+     "before": {
+      "clean": true,
+      "leftover": 0,
+      "closure_gap": true
+     },
+     "after": {
+      "clean": "期望 true"
+     }
+    },
+    "why": "all 闭环不干净/有遗留",
+    "confidence": 0.3413,
+    "evidence": [
+     "20261105_073538"
+    ],
+    "source": "engine/both-all"
+   },
+   {
+    "kind": "probe",
+    "cond": {
+     "issue": "all_residual"
+    },
+    "action": {
+     "key": "carve_first",
+     "layers": [
+      "all"
+     ]
+    },
+    "readings": {
+     "before": {
+      "residual": 0,
+      "core_gap": true
+     },
+     "after": {
+      "residual": "期望下降"
+     }
+    },
+    "why": "all 有残余风险/核心缺口",
+    "confidence": 0.2777,
+    "evidence": [
+     "20261105_073538"
+    ],
+    "source": "engine/both-all"
+   },
+   {
+    "kind": "guard",
+    "cond": {
+     "issue": "process_standard_gap"
+    },
+    "action": {
+     "key": "thinking_hint",
+     "stages": [
+      "self_check",
+      "manifest"
+     ],
+     "value": "enabled"
+    },
+    "readings": {
+     "before": {
+      "layers": [
+       "0",
+       "1",
+       "both",
+       "all"
+      ]
+     },
+     "after": {
+      "standard_all": "期望 true"
+     }
+    },
+    "why": "过程账本有层未达标 ⇒ 加深自检/清单，先补结构",
+    "confidence": 0.2565,
+    "evidence": [
+     "20261105_073538"
+    ],
+    "source": "engine/both-all"
+   },
+   {
+    "kind": "guard",
+    "cond": {
+     "issue": "self_channel_noisy"
+    },
+    "action": {
+     "key": "thinking_hint",
+     "stages": [
+      "self_check",
+      "manifest"
+     ],
+     "value": "enabled"
+    },
+    "readings": {
+     "before": {
+      "self_flags": [
+       "duty_short"
+      ]
+     },
+     "after": {
+      "flags": "期望下降"
+     }
+    },
+    "why": "self 通道出现复述/职责/停滞线索 ⇒ 加深自检与清单",
+    "confidence": 0.2454,
+    "evidence": [
+     "20261105_073538"
+    ],
+    "source": "engine/both-all"
+   },
+   {
+    "kind": "probe",
+    "cond": {
+     "issue": "layer0_duty_short"
+    },
+    "action": {
+     "key": "carve_first",
+     "layers": [
+      "0"
+     ]
+    },
+    "readings": {
+     "before": {
+      "duty_S": 0.0
+     },
+     "after": {
+      "duty_S": "期望上升"
+     }
+    },
+    "why": "0 层职责不足 ⇒ 优先雕修行层",
+    "confidence": 0.2362,
+    "evidence": [
+     "20261105_073538"
+    ],
+    "source": "engine/both-all"
+   },
+   {
+    "kind": "probe",
+    "cond": {
+     "issue": "layer1_citation_low"
+    },
+    "action": {
+     "key": "carve_first",
+     "layers": [
+      "1"
+     ]
+    },
+    "readings": {
+     "before": {
+      "citations": 0
+     },
+     "after": {
+      "citations": "期望上升"
+     }
+    },
+    "why": "1 层子问题无引用 ⇒ 研究层优先补证",
+    "confidence": 0.2362,
+    "evidence": [
+     "20261105_073538"
+    ],
+    "source": "engine/both-all"
+   },
+   {
+    "kind": "schedule",
+    "cond": {
+     "issue": "layer1_duty_short"
+    },
+    "action": {
+     "key": "rounds_delta",
+     "layer": "1",
+     "delta": 1
+    },
+    "readings": {
+     "before": {
+      "duty_S": 0.0
+     },
+     "after": {
+      "duty_S": "期望上升"
+     }
+    },
+    "why": "1 层职责不足 ⇒ 研究层多一圈逼近",
+    "confidence": 0.2362,
+    "evidence": [
+     "20261105_073538"
+    ],
+    "source": "engine/both-all"
+   },
+   {
+    "kind": "schedule",
+    "cond": {
+     "issue": "layer0_yield_low"
+    },
+    "action": {
+     "key": "rounds_delta",
+     "layer": "0",
+     "delta": 1
+    },
+    "readings": {
+     "before": {
+      "candidates": 0,
+      "amps": 0
+     },
+     "after": {
+      "candidates": "期望上升"
+     }
+    },
+    "why": "0 层候选/& 过少 ⇒ 修行层多一圈显形",
+    "confidence": 0.2205,
+    "evidence": [
+     "20261105_073538"
+    ],
+    "source": "engine/both-all"
+   },
+   {
+    "kind": "guard",
+    "cond": {
+     "issue": "research_decidability_unverified"
+    },
+    "action": {
+     "key": "thinking_hint",
+     "stages": [
+      "assess_decidability",
+      "adjudicate_sub_tristate"
+     ],
+     "value": "enabled"
+    },
+    "readings": {
+     "before": {
+      "bad": 1,
+      "n": 1
+     },
+     "after": {
+      "bad": "期望下降"
+     }
+    },
+    "why": "研究层有未证判定 ⇒ 加深可判定性与裁决思考",
+    "confidence": 0.2194,
+    "evidence": [
+     "20261105_073538"
+    ],
+    "source": "engine/both-all"
+   },
+   {
+    "kind": "guard",
+    "cond": {
+     "issue": "layer0_self_noise"
+    },
+    "action": {
+     "key": "thinking_hint",
+     "stages": [
+      "self_check",
+      "phase_probe"
+     ],
+     "value": "enabled"
+    },
+    "readings": {
+     "before": {
+      "flags": [
+       "duty_short"
+      ]
+     },
+     "after": {
+      "flags": "期望下降"
+     }
+    },
+    "why": "0 层自检/复述线索 ⇒ 加深自检与阶段探针",
+    "confidence": 0.2008,
+    "evidence": [
+     "20261105_073538"
+    ],
+    "source": "engine/both-all"
+   },
+   {
+    "kind": "guard",
+    "cond": {
+     "issue": "layer1_adjudication_noise"
+    },
+    "action": {
+     "key": "thinking_hint",
+     "stages": [
+      "assess_decidability",
+      "adjudicate_sub_tristate"
+     ],
+     "value": "enabled"
+    },
+    "readings": {
+     "before": {
+      "flags": [
+       "duty_short"
+      ]
+     },
+     "after": {
+      "flags": "期望下降"
+     }
+    },
+    "why": "1 层裁决/可判定噪声 ⇒ 加深该环节思考",
+    "confidence": 0.2008,
+    "evidence": [
+     "20261105_073538"
+    ],
+    "source": "engine/both-all"
+   },
+   {
+    "kind": "schedule",
+    "cond": {
+     "issue": "content_channel_weak"
+    },
+    "action": {
+     "key": "rounds_delta",
+     "layer": "0",
+     "delta": 1
+    },
+    "readings": {
+     "before": {
+      "content_score": 0
+     },
+     "after": {
+      "content": "期望上升"
+     }
+    },
+    "why": "content 通道产物过少 ⇒ 修行层多一圈",
+    "confidence": 0.189,
+    "evidence": [
+     "20261105_073538"
+    ],
+    "source": "engine/both-all"
+   },
+   {
+    "kind": "guard",
+    "cond": {
+     "issue": "answer_not_ready"
+    },
+    "action": {
+     "key": "thinking_hint",
+     "stages": [
+      "self_check",
+      "manifest"
+     ],
+     "value": "enabled"
+    },
+    "readings": {
+     "before": {
+      "answer_ready": false,
+      "process_ready": false
+     },
+     "after": {
+      "answer_ready": "期望 true"
+     }
+    },
+    "why": "答案未就绪或过程合同未达标 ⇒ 加深自检/清单",
+    "confidence": 0.1823,
+    "evidence": [
+     "20261105_073538"
+    ],
+    "source": "engine/both-all"
+   },
+   {
+    "kind": "probe",
+    "cond": {
+     "issue": "facet_empty"
+    },
+    "action": {
+     "key": "config_hint",
+     "key_name": "external_input.facet_queries",
+     "value": 4
+    },
+    "readings": {
+     "before": {
+      "facets": 0
+     },
+     "after": {
+      "facets": "期望 >0"
+     }
+    },
+    "why": "0 层侧面为空 ⇒ 下一跑提高侧面检索数",
+    "confidence": 0.1823,
+    "evidence": [
+     "20261105_073538"
+    ],
+    "source": "engine/both-all"
+   }
+  ],
+  "llm_feedback": {
+   "enabled": true,
+   "candidates": [
+    {
+     "kind": "schedule",
+     "cond": {
+      "issue": "decision 题四层均为 0 候选、1 圈即 dry-layer，答案为空且 answer_ready=false"
+     },
+     "action": {
+      "key": "rounds_delta",
+      "delta": 1,
+      "carve_first": true
+     },
+     "readings": {
+      "before": {
+       "rounds_run": 1,
+       "candidates": 0,
+       "answer_ready": false,
+       "stop_reason": "dry-layer"
+      },
+      "after": {
+       "rounds_run": 2,
+       "candidates_min": 1,
+       "answer_ready_expected": true
+      }
+     },
+     "why": "层内无候选就 dry-layer 停止，应先增加一圈并强制先切出至少一个候选，避免空层空答案。",
+     "source": "llm"
+    },
+    {
+     "kind": "probe",
+     "cond": {
+      "issue": "qtype=decision 但 decision_actions=0、not_do=0，缺少决策过程结构"
+     },
+     "action": {
+      "key": "thinking_hint",
+      "hint": "先界定决策问题、可选方案、评价标准与 not-do 清单，再据此产出候选并收敛"
+     },
+     "readings": {
+      "before": {
+       "decision_actions": 0,
+       "not_do": 0,
+       "answer_quality": "unverified"
+      },
+      "after": {
+       "decision_actions_min": 1,
+       "not_do_min": 1,
+       "answer_ready_expected": true
+      }
+     },
+     "why": "决策题空答案更像未形成决策结构而非事实不足；应先补决策框架提示，避免直接检索或空转。",
+     "source": "llm"
+    },
+    {
+     "kind": "guard",
+     "cond": {
+      "issue": "all_closure_gaps=true、core_audit_gaps=true，且 closure_gap/core_gap 未闭合"
+     },
+     "action": {
+      "key": "action_hint",
+      "hint": "收口前补齐四层过程合同：每层至少 1 个候选/动作记录，明确证据锚点或声明无外部事实需求，并给出可交付答案"
+     },
+     "readings": {
+      "before": {
+       "closure_gap": true,
+       "core_gap": true,
+       "answer_ready": false
+      },
+      "after": {
+       "closure_gap": false,
+       "core_gap": false,
+       "answer_ready_expected": true
+      }
+     },
+     "why": "当前是过程合同与审计缺口，不是预算耗尽；需在收口守卫处要求补齐候选、动作和答案闭环。",
+     "source": "llm"
+    }
+   ],
+   "n": 3,
+   "digest": {
+    "run_id": "20261105_073538",
+    "question_type": "decision",
+    "layers": {
+     "0": {
+      "duty": 0.0,
+      "candidates": 0,
+      "threads": 0,
+      "rounds": 1
+     },
+     "1": {
+      "duty": 0.0,
+      "candidates": 0,
+      "threads": 0,
+      "rounds": 1
+     },
+     "both": {
+      "duty": 0.0,
+      "candidates": 0,
+      "threads": 0,
+      "rounds": 1
+     },
+     "all": {
+      "duty": 0.0,
+      "candidates": 0,
+      "threads": 0,
+      "rounds": 1
+     }
+    },
+    "self_signals": {
+     "quality": {
+      "answer_ready": false,
+      "process_ready": false,
+      "answer_quality": "unverified",
+      "coverage": null,
+      "tri_ratio": null,
+      "decision_actions": 0,
+      "not_do": 0,
+      "answer_ready_reason": "答案未针对本题（答案为空）",
+      "answer_gates": {
+       "verdict": "blocked",
+       "relevance": "empty",
+       "agreement": "unknown",
+       "qtype": "decision"
+      },
+      "flags": [
+       "duty_short",
+       "all_closure_gaps",
+       "core_audit_gaps"
+      ],
+      "verification": {
+       "answer_correctness_verified": false,
+       "process_contract_verified": false,
+       "evidence_basis": "none",
+       "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+      }
+     },
+     "budget": {
+      "used_tokens": 1256,
+      "hard_hit": false,
+      "effective_stop": 40000,
+      "tokens": 1256,
+      "calls": 2,
+      "wall_s": null
+     },
+     "eml": {
+      "mode": "on",
+      "used_n": 9,
+      "applied_n": 11,
+      "applied_keys": [
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "gated_out_n": 0,
+      "promoted_n": 0,
+      "retired_n": 0,
+      "strengthen": {
+       "strengthened": 0,
+       "negative": 8,
+       "duty_med": 0.0
+      }
+     },
+     "claim_gaps": {
+      "resolved": 0,
+      "unresolved": 0
+     },
+     "evidence": {
+      "anchors": 0,
+      "anchor_claims": 0,
+      "supported": 0,
+      "conflicted": 0,
+      "unmatched": 0,
+      "anchor_error": "",
+      "web_results": 0,
+      "search_calls": 0,
+      "fetch_calls": 0,
+      "fetch_fails": 0
+     },
+     "context": {
+      "route": [
+       "0",
+       "1",
+       "both",
+       "all"
+      ],
+      "mode": "serial",
+      "question_type": "decision",
+      "rounds": {
+       "0": 1,
+       "1": 1,
+       "both": 1,
+       "all": 1
+      }
+     },
+     "probes": {
+      "probe_skipped": 0,
+      "probe_flags": []
+     },
+     "cache": {},
+     "goal_readings": {
+      "0": {
+       "goal_now": {
+        "excavate": null,
+        "excavate_closed": null,
+        "excavate_basis": null,
+        "n_hist": 0,
+        "n_aspects": 0,
+        "rounds_run": 1,
+        "conv_state": "",
+        "converging": false
+       },
+       "goal_verdict": "本层目标（修行·挖尽）：excavate=未测出（逐圈累计序列只有 0 点，无增益信息可估边际（至少 2 点））"
+      },
+      "1": {
+       "goal_now": {
+        "settle": null,
+        "non_degenerate": null,
+        "belief_resolved_rate": null,
+        "conv_state": "",
+        "converging": false,
+        "pseudo_convergence": false
+       },
+       "goal_verdict": "本层目标（研究·收敛）：settle=未测出（无可判定子问题（settlement.total=0）：确定率分母为 0）"
+      },
+      "both": {
+       "goal_now": {
+        "fuse_raw": null,
+        "fuse": null,
+        "sem_stagnation": null,
+        "n_new": 0,
+        "n_upstream": 0
+       },
+       "goal_verdict": "本层目标（对撞·融合）：fuse=未测出（上游层面=0、新层面=0（融合率分母或分子为 0））"
+      },
+      "all": {
+       "goal_now": {
+        "crystallize": 0.5,
+        "n_hits": 2,
+        "meta_clean": true,
+        "crystallize_detail": {
+         "closure": true,
+         "lookback_items": 0.0,
+         "engagements": 0,
+         "suspensions": 0
+        }
+       },
+       "goal_verdict": "本层目标（元·结晶）：crystallize=0.500"
+      }
+     },
+     "both": {
+      "threads": 0,
+      "adjudications": 0,
+      "third": false,
+      "duel_suspensions": 0,
+      "unstable_suspensions": 0,
+      "structural_saturation": false
+     },
+     "all": {
+      "clean": true,
+      "leftover": 0,
+      "residual": 0,
+      "provenance": 1,
+      "actions": 0,
+      "decision": false,
+      "closure_gap": true,
+      "core_gap": true
+     },
+     "flags": [
+      "duty_short",
+      "all_closure_gaps",
+      "core_audit_gaps"
+     ],
+     "layers": {
+      "0": {
+       "entered": true,
+       "candidates": 0,
+       "amps": 0,
+       "threads": 0,
+       "citations": 0,
+       "duty": 0.0,
+       "actions": 0,
+       "flags": [
+        "duty_short"
+       ],
+       "rounds_run": 1,
+       "rounds_cap": 1,
+       "stop_reason": "dry-layer",
+       "cut": false,
+       "goal_now": {
+        "excavate": null,
+        "excavate_closed": null,
+        "excavate_basis": null,
+        "n_hist": 0,
+        "n_aspects": 0,
+        "rounds_run": 1,
+        "conv_state": "",
+        "converging": false
+       },
+       "goal_verdict": "本层目标（修行·挖尽）：excavate=未测出（逐圈累计序列只有 0 点，无增益信息可估边际（至少 2 点））"
+      },
+      "1": {
+       "entered": true,
+       "candidates": 0,
+       "amps": 0,
+       "threads": 0,
+       "citations": 0,
+       "duty": 0.0,
+       "actions": 0,
+       "flags": [
+        "duty_short"
+       ],
+       "rounds_run": 1,
+       "rounds_cap": 1,
+       "stop_reason": "dry-layer",
+       "cut": false,
+       "goal_now": {
+        "settle": null,
+        "non_degenerate": null,
+        "belief_resolved_rate": null,
+        "conv_state": "",
+        "converging": false,
+        "pseudo_convergence": false
+       },
+       "goal_verdict": "本层目标（研究·收敛）：settle=未测出（无可判定子问题（settlement.total=0）：确定率分母为 0）"
+      },
+      "both": {
+       "entered": true,
+       "candidates": 0,
+       "amps": 0,
+       "threads": 0,
+       "citations": 0,
+       "duty": 0.0,
+       "actions": 0,
+       "flags": [
+        "duty_short"
+       ],
+       "rounds_run": 1,
+       "rounds_cap": 1,
+       "stop_reason": "dry-layer",
+       "cut": false,
+       "goal_now": {
+        "fuse_raw": null,
+        "fuse": null,
+        "sem_stagnation": null,
+        "n_new": 0,
+        "n_upstream": 0
+       },
+       "goal_verdict": "本层目标（对撞·融合）：fuse=未测出（上游层面=0、新层面=0（融合率分母或分子为 0））"
+      },
+      "all": {
+       "entered": true,
+       "candidates": 0,
+       "amps": 0,
+       "threads": 0,
+       "citations": 1,
+       "duty": 0.0,
+       "actions": 0,
+       "flags": [
+        "duty_short"
+       ],
+       "rounds_run": 1,
+       "rounds_cap": 1,
+       "stop_reason": "dry-layer",
+       "cut": false,
+       "goal_now": {
+        "crystallize": 0.5,
+        "n_hits": 2,
+        "meta_clean": true,
+        "crystallize_detail": {
+         "closure": true,
+         "lookback_items": 0.0,
+         "engagements": 0,
+         "suspensions": 0
+        }
+       },
+       "goal_verdict": "本层目标（元·结晶）：crystallize=0.500"
+      }
+     },
+     "channels": {
+      "content": {
+       "score": 0,
+       "weak": true
+      },
+      "context": {
+       "score": 1,
+       "weak": false
+      },
+      "self": {
+       "score": 1,
+       "noisy": true,
+       "flags": [
+        "duty_short"
+       ]
+      }
+     },
+     "research_audit": {
+      "status": "unverified",
+      "n": 1,
+      "ok": 0,
+      "bad": 1,
+      "rows": [
+       {
+        "id": "research_product",
+        "before": "empty",
+        "after": "empty",
+        "issue": "empty_product",
+        "citations": 0,
+        "evidence_term_hit": false
+       }
+      ],
+      "evidence_n": 0
+     },
+     "facets": {},
+     "recall_n": 3,
+     "process_standard": false,
+     "process_ledger": {
+      "layers": {
+       "0": {
+        "rounds": 1,
+        "product_chars": 0,
+        "product": "",
+        "standard_ok": false,
+        "fact_ok": true,
+        "citations": 0,
+        "decidability": null,
+        "decidability_bad": 0,
+        "external_refs": 0,
+        "external_reference": 0,
+        "evidence_ids": [],
+        "deps": [
+         "external_facets"
+        ],
+        "inputs": [
+         "external_facets"
+        ]
+       },
+       "1": {
+        "rounds": 1,
+        "product_chars": 0,
+        "product": "",
+        "standard_ok": false,
+        "fact_ok": true,
+        "citations": 0,
+        "decidability": "unverified",
+        "decidability_bad": 1,
+        "external_refs": 0,
+        "external_reference": 0,
+        "evidence_ids": [],
+        "deps": [
+         "0",
+         "external_facets"
+        ],
+        "inputs": [
+         "0",
+         "external_facets"
+        ]
+       },
+       "both": {
+        "rounds": 1,
+        "product_chars": 0,
+        "product": "",
+        "standard_ok": false,
+        "fact_ok": true,
+        "citations": 0,
+        "decidability": null,
+        "decidability_bad": 0,
+        "external_refs": 0,
+        "external_reference": 0,
+        "evidence_ids": [],
+        "deps": [
+         "0",
+         "1"
+        ],
+        "inputs": [
+         "0",
+         "1"
+        ]
+       },
+       "all": {
+        "rounds": 1,
+        "product_chars": 0,
+        "product": "",
+        "standard_ok": false,
+        "fact_ok": true,
+        "citations": 0,
+        "decidability": null,
+        "decidability_bad": 0,
+        "external_refs": 0,
+        "external_reference": 0,
+        "evidence_ids": [],
+        "deps": [
+         "0",
+         "1",
+         "both"
+        ],
+        "inputs": [
+         "0",
+         "1",
+         "both"
+        ]
+       }
+      },
+      "soul": {
+       "identity": "元DGTF",
+       "spiral": {
+        "0": 1,
+        "1": 1,
+        "both": 1,
+        "all": 1
+       },
+       "dependencies": {
+        "0": [
+         "external_facets"
+        ],
+        "1": [
+         "0",
+         "external_facets"
+        ],
+        "both": [
+         "0",
+         "1"
+        ],
+        "all": [
+         "0",
+         "1",
+         "both"
+        ]
+       },
+       "input_shape": {
+        "question": "如何理解创造与秩序的关系？",
+        "route": [
+         "0",
+         "1",
+         "both",
+         "all"
+        ],
+        "evidence_n": 0
+       },
+       "output_shape": {
+        "layers": [
+         "0",
+         "1",
+         "both",
+         "all"
+        ],
+        "answer_ready": false
+       },
+       "standard_all": false,
+       "facets": {},
+       "external_official": 0,
+       "external_reference": 0,
+       "external_confidence_avg": 0.0,
+       "recall": {
+        "n": 3,
+        "hits": [
+         {
+          "source": "prior_run",
+          "run_id": "20261105_073452",
+          "file": "20261105_073509_如何理解创造与秩序的关系.packed.json",
+          "question": "如何理解创造与秩序的关系？",
+          "answer": "",
+          "fact_status": "",
+          "score": 2.0,
+          "tokens": [
+           "如何理解创造与秩序的关系"
+          ]
+         },
+         {
+          "source": "prior_run",
+          "run_id": "20261105_073413",
+          "file": "20261105_073434_如何理解创造与秩序的关系.packed.json",
+          "question": "如何理解创造与秩序的关系？",
+          "answer": "",
+          "fact_status": "",
+          "score": 2.0,
+          "tokens": [
+           "如何理解创造与秩序的关系"
+          ]
+         },
+         {
+          "source": "prior_run",
+          "run_id": "20261105_073342",
+          "file": "20261105_073357_如何理解创造与秩序的关系.packed.json",
+          "question": "如何理解创造与秩序的关系？",
+          "answer": "",
+          "fact_status": "",
+          "score": 2.0,
+          "tokens": [
+           "如何理解创造与秩序的关系"
+          ]
+         }
+        ],
+        "source": "prior_outputs"
+       }
+      },
+      "notes": {},
+      "standard_all": false
+     },
+     "api_usage": {
+      "search_calls": 0,
+      "fetch_calls": 0,
+      "fetch_fails": 0,
+      "fetch_used": 0,
+      "vision": false,
+      "tools_calls": 0,
+      "tools_text": false,
+      "web_enabled": false,
+      "prompt_tokens": 1065,
+      "completion_tokens": 191,
+      "prompt_cache_hit_tokens": 768,
+      "prompt_cache_miss_tokens": 297,
+      "usage_has_cache_fields": true
+     },
+     "knowledge": {
+      "n": 53,
+      "fetched": 26,
+      "domains": {
+       "api-docs.deepseek.com": 6,
+       "xplorestaging.ieee.org": 1,
+       "ojs.aaai.org": 1,
+       "ieeexplore.ieee.org": 4,
+       "www.semanticscholar.org": 6,
+       "ar5iv.labs.arxiv.org": 1,
+       "github.com": 2,
+       "aihub.caict.ac.cn": 1,
+       "m.cnstock.com": 1,
+       "www.deepseek.com": 1,
+       "www.zgcsb.com": 1,
+       "www.zhiding.cn": 1,
+       "layerlens.ai": 1,
+       "browse-export.arxiv.org": 7,
+       "export.arxiv.org": 7,
+       "developers.googleblog.com": 1,
+       "": 1,
+       "pandaily.com": 1,
+       "search.arxiv.org": 1,
+       "dl.acm.org": 1,
+       "hub-assets-cache.baai.ac.cn": 2,
+       "news.qiniu.com": 1,
+       "cq.people.com.cn": 1,
+       "news.cnr.cn": 1,
+       "baike.baidu.com": 1,
+       "hb.dzwww.com": 1
+      },
+      "last_url": "https://hub-assets-cache.baai.ac.cn/paper/604259f8-a166-41c9-8deb-f74f99fc54a2#other_highlights"
+     },
+     "dao": {
+      "signals": [],
+      "threads": 0,
+      "adjudications": 0,
+      "residual_risks": 0,
+      "not_do": 0,
+      "actions": 0,
+      "answer_ready": false,
+      "ready_reason": "答案未针对本题（答案为空）",
+      "note": "启发式；只进反馈候选，不自动否决"
+     }
+    },
+    "claim_gaps": {
+     "resolved": null,
+     "unresolved": null
+    },
+    "quality_flags": [
+     "duty_short",
+     "all_closure_gaps",
+     "core_audit_gaps"
+    ],
+    "tokens": 1256
+   },
+   "raw_len": 1201
+  },
+  "llm_candidates": [
+   {
+    "kind": "schedule",
+    "cond": {
+     "issue": "decision 题四层均为 0 候选、1 圈即 dry-layer，答案为空且 answer_ready=false"
+    },
+    "action": {
+     "key": "rounds_delta",
+     "delta": 1,
+     "carve_first": true
+    },
+    "readings": {
+     "before": {
+      "rounds_run": 1,
+      "candidates": 0,
+      "answer_ready": false,
+      "stop_reason": "dry-layer"
+     },
+     "after": {
+      "rounds_run": 2,
+      "candidates_min": 1,
+      "answer_ready_expected": true
+     }
+    },
+    "why": "层内无候选就 dry-layer 停止，应先增加一圈并强制先切出至少一个候选，避免空层空答案。",
+    "source": "llm"
+   },
+   {
+    "kind": "probe",
+    "cond": {
+     "issue": "qtype=decision 但 decision_actions=0、not_do=0，缺少决策过程结构"
+    },
+    "action": {
+     "key": "thinking_hint",
+     "hint": "先界定决策问题、可选方案、评价标准与 not-do 清单，再据此产出候选并收敛"
+    },
+    "readings": {
+     "before": {
+      "decision_actions": 0,
+      "not_do": 0,
+      "answer_quality": "unverified"
+     },
+     "after": {
+      "decision_actions_min": 1,
+      "not_do_min": 1,
+      "answer_ready_expected": true
+     }
+    },
+    "why": "决策题空答案更像未形成决策结构而非事实不足；应先补决策框架提示，避免直接检索或空转。",
+    "source": "llm"
+   },
+   {
+    "kind": "guard",
+    "cond": {
+     "issue": "all_closure_gaps=true、core_audit_gaps=true，且 closure_gap/core_gap 未闭合"
+    },
+    "action": {
+     "key": "action_hint",
+     "hint": "收口前补齐四层过程合同：每层至少 1 个候选/动作记录，明确证据锚点或声明无外部事实需求，并给出可交付答案"
+    },
+    "readings": {
+     "before": {
+      "closure_gap": true,
+      "core_gap": true,
+      "answer_ready": false
+     },
+     "after": {
+      "closure_gap": false,
+      "core_gap": false,
+      "answer_ready_expected": true
+     }
+    },
+    "why": "当前是过程合同与审计缺口，不是预算耗尽；需在收口守卫处要求补齐候选、动作和答案闭环。",
+    "source": "llm"
+   }
+  ]
+ },
+ "channel_memory": {
+  "metrics": {
+   "content": {
+    "candidates": 0,
+    "amps": 0,
+    "threads": 0,
+    "score": 0
+   },
+   "context": {
+    "citations": 1,
+    "web_results": 0,
+    "score": 1
+   },
+   "self": {
+    "flags": [
+     "duty_short"
+    ],
+    "score": 1
+   }
+  },
+  "contains_content": false
+ },
+ "agent_queue": {
+  "added": 0,
+  "path": "dgtf_memory\\agent_tasks.jsonl",
+  "task_ids": []
+ },
+ "answer_candidates": [],
+ "answer_candidate_conflicts": [],
+ "answer_candidate_resolution": {
+  "status": "no_conflict",
+  "selected": "",
+  "source": "candidate"
+ }
+}

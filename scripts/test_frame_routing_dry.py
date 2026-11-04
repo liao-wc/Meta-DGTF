@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 ROOT=Path('.').resolve()
-f=next(ROOT.glob('outputs/20261105_073101_*.packed.json'))
+f=next(ROOT.glob('docs/dry_evidence/20261105_073101_*.packed.json'))
 d=json.loads(f.read_text(encoding='utf-8',errors='replace'))
 ls=d['layer_scheduler']; g=ls['goal']; tr=ls.get('trace') or []
 assert g['policy']=='ascend' and g['reached_end'] is True, g

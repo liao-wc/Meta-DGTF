@@ -1,0 +1,199 @@
+{
+ "schema": "dgtf.ontology.report.v0.1",
+ "charter_version": "0.1",
+ "zero": {
+  "answer_ready": false,
+  "answer_quality": "unverified",
+  "reason": "答案未针对本题（答案为空）",
+  "categories": [
+   "unclassified_zero"
+  ],
+  "n_events": 1,
+  "honest_unknown_n": 0,
+  "integrity_ratio": 0.0,
+  "ratio_kind": "heuristic_shadow_not_quality_score"
+ },
+ "tension": {
+  "both_entered": true,
+  "threads": 0,
+  "duel_suspensions": 0,
+  "adjudications": 0,
+  "residual_risks": 0,
+  "unresolved_kept": 0,
+  "preservation_ratio": null,
+  "ratio_kind": "heuristic_shadow_not_quality_score",
+  "note": "计数，不判优劣；保留多≠质量高"
+ },
+ "integration": {
+  "entered": true,
+  "actions": 0,
+  "not_do": 0,
+  "residual_risks": 0,
+  "reconstruction_signals": 0,
+  "integration_gain": null,
+  "gain_measured": false,
+  "confidence": 0.0,
+  "mode": "closure_candidate",
+  "note": "closure_candidate 不等于“完成”；residual/not_do 为 0 时只记候选；gain 未测不补分"
+ },
+ "generativity": {
+  "new_probes": 1,
+  "new_threads": 0,
+  "meta_notes": 0,
+  "events_total": 1,
+  "note": "只记生成事件数量，不声称“创造性分数”"
+ },
+ "falsifiability": {
+  "residual_risks": 0,
+  "reversal_terms": 0,
+  "has_reversal_conditions": false,
+  "note": "有残余风险且含反例条件才记 true；否则 false，不补分"
+ },
+ "traversal": {
+  "policy": "dialectic",
+  "reason": "题面含跨域/矛盾/深层语义",
+  "order": [
+   "0",
+   "1",
+   "both",
+   "0",
+   "1",
+   "all"
+  ],
+  "shadow": true,
+  "executed": false,
+  "note": "旧产物无 traversal_policy；本项是 shadow 计划，executed=false，未改变引擎层序",
+  "explicit": false
+ },
+ "dao": {
+  "audited": false,
+  "status": "pending_human",
+  "note": "道审不由模型自评完成"
+ },
+ "semantic_state": {
+  "schema": "dgtf.semantic_state.v0",
+  "qtype": "decision",
+  "zero": {
+   "answer_ready": false,
+   "kind": "no_answer",
+   "reason": "答案未针对本题（答案为空）"
+  },
+  "tension": {
+   "threads": 0,
+   "duels": 0,
+   "amps0": 0,
+   "semantic": true,
+   "kind": "semantic_tension"
+  },
+  "decision": {
+   "decision": false,
+   "actions": 0,
+   "residual": 0,
+   "all_entered": true
+  },
+  "need_both": true,
+  "need_all": true,
+  "note": "语义读数；不直接作为生产 skip 依据"
+ },
+ "layer_fidelity": {
+  "layers": {
+   "0": {
+    "view": true,
+    "contract_key": "zero_contract",
+    "contract": true,
+    "ok": true
+   },
+   "1": {
+    "view": true,
+    "contract_key": "one_contract",
+    "contract": true,
+    "ok": true
+   },
+   "both": {
+    "view": true,
+    "contract_key": "both_argument",
+    "contract": true,
+    "ok": true
+   },
+   "all": {
+    "view": true,
+    "contract_key": "all_closure",
+    "contract": true,
+    "ok": true
+   }
+  },
+  "ok_n": 4,
+  "n": 4,
+  "all_ok": true,
+  "note": "逐层 view+contract；不是质量"
+ },
+ "answer_hygiene": {
+  "markers": [],
+  "danger_claims": [],
+  "contradictions": [],
+  "self_defeat": [],
+  "clean": true,
+  "chars": 8899,
+  "schema": "dgtf.answer_hygiene.v0",
+  "note": "只检测，不自动改答案语义"
+ },
+ "answer_available": false,
+ "cost": {
+  "tokens": 1256,
+  "calls": 2,
+  "layers": 4,
+  "tokens_per_layer": 314.0,
+  "calls_per_layer": 0.5,
+  "note": "成本读数，不是质量"
+ },
+ "layer_scheduler": {
+  "present": true,
+  "entry_policy": "dialectic",
+  "shadow": false,
+  "enforce": true,
+  "planned_skips": [],
+  "goal": {
+   "policy": "dialectic",
+   "start": "0",
+   "start_layers": [
+    "0",
+    "1",
+    "0"
+   ],
+   "start_policies": [
+    "ascend",
+    "descend"
+   ],
+   "start_completed": true,
+   "end": "all",
+   "started": true,
+   "reached_end": true,
+   "traversed": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "can_stop": true
+  },
+  "policy_source": "explicit",
+  "policy_path": [
+   "dialectic",
+   "ascend"
+  ],
+  "added": [],
+  "note": "实时层状态机：三公式入口/终点保留；默认 shadow"
+ },
+ "audit": {
+  "schema": "dgtf.ontology.audit.v0.1",
+  "warnings": [
+   "R2: both 已进入但未保留任何张力读数",
+   "R3: all 可能是 closure_candidate，不等于全息完成",
+   "R6: 未检出反例条件，可证伪性不足",
+   "R7/R8: 道审 pending（预期，不得用分数替代）"
+  ],
+  "hard_violations": [],
+  "ok": true,
+  "note": "v0.1 只告警；不阻断推理，不冒充道审"
+ }
+}
