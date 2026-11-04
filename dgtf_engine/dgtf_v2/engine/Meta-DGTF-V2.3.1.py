@@ -27909,19 +27909,14 @@ class MetaDGTF:
         while _ls_i < len(_ls_queue):
             entry = _ls_queue[_ls_i]
             _ls_i += 1
-            if getattr(self, "_layer_sched", None) is not None:
-                _dec = self._layer_sched.before_layer(entry, self._results)
-                if _dec.get("action") == "skip":
-                    if self._layer_sched.enforce:
-                        self.vp(f"   ⏭ [layer-sched] 跳过 {entry}：{_dec.get('why')}")
-                        continue
-                    self.vp(f"   ◌ [layer-sched shadow] 计划跳过 {entry}：{_dec.get('why')}")
-            # ★ [断点续跑] 已完成的层直接跳过（不重跑）。
+            # ★ [断点续跑] 已完成的层直接跳过（不重跑）；先于 before_layer，
+            #   避免把「复用快照」误记成一次新的 run。
             if entry in self._results:
                 self.vp(f"\n{'═'*60}\n【{entry}】{_LAYER_LABEL[entry]}"
                         f" —— ♻️ 复用快照（已完成，**不重跑**）\n{'═'*60}")
                 continue
-            # ★ [墙钟预算] 层间守卫：超预算 ⇒ 优雅停（不启新层）。
+            # ★ [墙钟预算] 层间守卫：超预算 ⇒ 优雅停（不启新层）；
+            #   先于 before_layer，避免把「预算拦下」误记成 run。
             _mx = float(getattr(self, "_max_minutes", 0.0) or 0.0)
             _wc = self._wall_clock_over()
             _tk = self._token_budget_over()
@@ -27940,6 +27935,13 @@ class MetaDGTF:
                         f"{sorted(self._results)}，待续 {self._paused_rest}"
                         f"（用 resume_ckpt 接着跑）")
                 break
+            if getattr(self, "_layer_sched", None) is not None:
+                _dec = self._layer_sched.before_layer(entry, self._results)
+                if _dec.get("action") == "skip":
+                    if self._layer_sched.enforce:
+                        self.vp(f"   ⏭ [layer-sched] 跳过 {entry}：{_dec.get('why')}")
+                        continue
+                    self.vp(f"   ◌ [layer-sched shadow] 计划跳过 {entry}：{_dec.get('why')}")
             self._auto_mode_tick("serial", len(self._results),
                                  len(dispatch["order"]))
             try:
@@ -27950,6 +27952,8 @@ class MetaDGTF:
                 if getattr(self, "_layer_sched", None) is not None:
                     _ls_added = self._layer_sched.after_layer(
                         entry, self._results.get(entry))
+                    self._layer_sched.mark_executed(
+                        entry, int(self._rounds.get(entry, 0) or 0))
                     if _ls_added and self._layer_sched.enforce:
                         for _a in _ls_added:
                             if _a not in _ls_queue:
@@ -27969,6 +27973,11 @@ class MetaDGTF:
             self._refresh_all_meta_closure()
         self._merge_self_text()
 
+        try:
+            dispatch["effective_order"] = list(_ls_queue)
+            dispatch["ran"] = [e for e in _ls_queue if e in self._results]
+        except Exception:
+            pass
         packed = self._pack_result(question, route, keep, rounds,
                                    self._results)
         packed["dispatch"] = self._dispatch_for_pack("serial")
@@ -31257,6 +31266,13 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
             logger.warning("候选答案预检失败（不阻断）：%s", _ac_e)
         if _dt and not _dt.get("error"):
             f.write("## 结论摘要\n\n")
+            try:
+                from dgtf_v2.route_view import render as _route_render
+                _rl = _route_render(result)
+                if _rl:
+                    f.write(_rl + "\n")
+            except Exception:
+                pass
             f.write(f"**问题类型**: {_dt.get('question_type', '—')}\n\n")
             f.write(f"**答案质量**: {_dt.get('answer_quality', '—')}"
                     f"｜过程门: {'✅' if _dt.get('process_ready') else '⚠'}"

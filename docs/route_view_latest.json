@@ -1,0 +1,108 @@
+{
+ "ascend": {
+  "schema": "dgtf.route_view.v1",
+  "entry_policy": "ascend",
+  "current_policy": "ascend",
+  "policy_path": [
+   "ascend"
+  ],
+  "start": "0",
+  "end": "1",
+  "reached_end": true,
+  "traversed": [
+   "0",
+   "1",
+   "both"
+  ],
+  "executed": [
+   "0",
+   "1",
+   "both"
+  ],
+  "views": [
+   "0",
+   "1",
+   "both"
+  ],
+  "added": [
+   "both",
+   "all"
+  ],
+  "added_not_executed": [
+   "all"
+  ],
+  "jumps": [],
+  "enforce": true,
+  "shadow": false
+ },
+ "descend": {
+  "schema": "dgtf.route_view.v1",
+  "entry_policy": "descend",
+  "current_policy": "descend",
+  "policy_path": [
+   "descend"
+  ],
+  "start": "1",
+  "end": "0",
+  "reached_end": true,
+  "traversed": [
+   "1",
+   "0"
+  ],
+  "executed": [
+   "1",
+   "0"
+  ],
+  "views": [
+   "1",
+   "0"
+  ],
+  "added": [],
+  "added_not_executed": [],
+  "jumps": [],
+  "enforce": true,
+  "shadow": false
+ },
+ "dialectic": {
+  "schema": "dgtf.route_view.v1",
+  "entry_policy": "dialectic",
+  "current_policy": "descend",
+  "policy_path": [
+   "dialectic",
+   "ascend",
+   "descend"
+  ],
+  "start": "descend|ascend",
+  "end": "all",
+  "reached_end": true,
+  "traversed": [
+   "0",
+   "1",
+   "both",
+   "all"
+  ],
+  "executed": [
+   "0",
+   "1",
+   "both",
+   "all"
+  ],
+  "views": [
+   "0",
+   "1",
+   "both",
+   "all"
+  ],
+  "added": [],
+  "added_not_executed": [],
+  "jumps": [
+   {
+    "from": "ascend",
+    "to": "descend",
+    "why": "dialectic：到达 1 后转 descend 回看"
+   }
+  ],
+  "enforce": true,
+  "shadow": false
+ }
+}
