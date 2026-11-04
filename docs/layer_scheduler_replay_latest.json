@@ -36,6 +36,72 @@
      "why": ""
     }
    ],
+   "pack": "20261105_005909_如何理解创造与秩序的关系.packed.json"
+  },
+  {
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "planned_skips": [],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "both",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "all",
+     "planned": "run",
+     "why": ""
+    }
+   ],
+   "pack": "20261105_002408_如何理解创造与秩序的关系.packed.json"
+  },
+  {
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "planned_skips": [],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "both",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "all",
+     "planned": "run",
+     "why": ""
+    }
+   ],
    "pack": "20261104_235953_如何理解创造与秩序的关系.packed.json"
   },
   {
@@ -586,72 +652,6 @@
     }
    ],
    "pack": "20261104_024312_自反馈信号是否应进入下一轮prompt.packed.json"
-  },
-  {
-   "route": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "1",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "both",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "all",
-     "planned": "run",
-     "why": ""
-    }
-   ],
-   "pack": "20261104_023254_DSH守护巡检间隔应固定还是自适应.packed.json"
-  },
-  {
-   "route": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "1",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "both",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "all",
-     "planned": "run",
-     "why": ""
-    }
-   ],
-   "pack": "20261104_022830_本地推理不可用时是否自动回退云主链.packed.json"
   }
  ],
  "guard": {},

@@ -1,0 +1,49 @@
+{
+ "schema": "dgtf.cloud_dialectic_resume3.v1",
+ "pack": "20261105_002408_如何理解创造与秩序的关系.packed.json",
+ "policy": "dialectic",
+ "goal": {
+  "policy": "dialectic",
+  "start": "descend|ascend",
+  "end": "all",
+  "started": true,
+  "reached_end": true,
+  "traversed": [
+   "both",
+   "all"
+  ],
+  "can_stop": true
+ },
+ "views": [
+  "0",
+  "1",
+  "both",
+  "all"
+ ],
+ "tokens": 670223,
+ "calls": 69,
+ "quality": {
+  "ready": false,
+  "quality": "verified",
+  "reason": "体力耗尽（预算截断），不视为 ready"
+ },
+ "answer_available": true,
+ "answer_summary": "在开源软件协作中，维持可辨识性的规则（版本记录、diff、提案编号）与保住既得位置的规则（合并权、署名权）由同一条规则执行：合并即署名。被并入既有条目的提案在版本历史中可被单独指认，但未单列署名时，其「创造」身份不被记录系统承认。因此「限制是功能性的」在此场景先失去支持：合并规则既维持可辨识性（记录改动），又压制未署名提案的独立身份。创造的操作定义可收窄为「同一改动在记录中可被单独指认」，但该判据在未单列署名时失效，需以版本历史中的独立 diff 为实物判据。",
+ "md_hygiene": {
+  "markers": [],
+  "danger_claims": [],
+  "contradictions": [],
+  "clean": true,
+  "chars": 56425
+ },
+ "answer_hygiene": {
+  "markers": [],
+  "danger_claims": [],
+  "contradictions": [],
+  "clean": true,
+  "chars": 189211,
+  "schema": "dgtf.answer_hygiene.v0",
+  "note": "只检测，不自动改答案语义"
+ },
+ "note": "真云 resume3：0/1 复用，both/all 自然2圈；69 calls 670223 tokens"
+}
