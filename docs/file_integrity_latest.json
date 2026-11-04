@@ -4,19 +4,19 @@
   {
    "file": "dgtf_app/server.py",
    "ok": true,
-   "size": 531717,
+   "size": 533124,
    "error": ""
   },
   {
    "file": "dgtf_app/engine_runner.py",
    "ok": true,
-   "size": 56422,
+   "size": 57545,
    "error": ""
   },
   {
    "file": "dgtf_app/static/app.js",
    "ok": true,
-   "size": 379811,
+   "size": 380548,
    "error": ""
   },
   {
