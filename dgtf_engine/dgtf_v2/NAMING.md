@@ -19,13 +19,13 @@
 | 对象 | 命名 |
 |---|---|
 | 生产引擎 | dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.3.0.py |
-| App | 2.3.3（读数台门禁/盲评状态 + 初衷保真） |
+| App | 2.3.4（读数台 5/5 门禁 + I6 隔离 + 初衷保真） |
 | V2 核心 | dgtf_engine/dgtf_v2/ |
 | 融合实现 | Meta-DGTF-V2.3.0.py 内联（history + behavior；融合目标版本仍为 2.2.0 谱系） |
 | 历史清单 | dgtf_engine/dgtf_v2/history_manifest.json（数据） |
 | 单引擎融合判据 | dgtf_engine/dgtf_v2/tests_inline_fusion.py |
 | 主版本标签 | V2.3.0 |
-| App 发布标签 | app-V2.3.3 |
+| App 发布标签 | app-V2.3.4 |
 | Engine 发布标签 | engine-V2.3.0 |
 | 发布说明 | docs/releases/V2.3.0.md |
 | 收束报告 | V2.3.0-收束报告.md |

@@ -2720,6 +2720,11 @@ function renderDash(d) {
       _fidLine += (_fidLine ? ' · ' : '') + '盲评 '
         + esc(String(_fidReview.status === 'pending' ? 'pending' : (String(_fidReview.n || 0) + ' 条 · mean ' + String(_fidReview.mean != null ? _fidReview.mean : '-'))));
     }
+    const _fidQ = _fid.quarantine || {};
+    if (_fidQ.n != null) {
+      _fidLine += (_fidLine ? ' · ' : '') + 'I6 隔离 '
+        + esc(String(_fidQ.n)) + ' 条（历史，不进入最近窗口）';
+    }
     let _fidRows = '';
     const _cr = _fid.claims_rows || [];
     if (_cr.length) {
