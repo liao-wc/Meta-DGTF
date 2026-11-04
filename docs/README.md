@@ -28,6 +28,7 @@
 | `docs/ontology/standalone_cli_blind_20261105.md` | **CLI 真跑**：overall 4；依赖未证观察 |
 | `docs/ontology/standalone_synthesis_module_20261105.md` | **独立综合模块/CLI**：默认 dry-run，未自动接入 |
 | `docs/ontology/release_readiness_cloud_20261105.md` | **就绪审计云终点**：三 policy 均 reached_end |
+| `docs/ontology/release_readiness_blind_20261105.md` | **就绪审计加盲评 blocker**：A3/B2 |
 | `docs/release_readiness_latest.json` | **发版就绪审计**：release_allowed=false，3 blockers |
 | `docs/灵魂完成度报告_v3_20261105.md` | **总报告 v3**：工程部分完成；哲学目标未完成；不发版 |
 | `docs/ontology/standalone_v10_blind_20261105.md` | **v10 overall 5**：两个锚点仍按结论裁剪 |
@@ -44,6 +45,7 @@
 | `docs/ontology/answer_candidate_conflicts_20261105.md` | **候选冲突**：签字位置 vs 产量问题；冲突拒 ready |
 | `docs/ontology/answer_candidates_blind_20261105.md` | **候选答案盲评**：directness 1→2，overall 仍 2；内部矛盾 |
 | `docs/ontology/cloud_ready_blind_review_20261105.md` | **ready 答案盲评 2 分**：偷换论题；自陈换题护栏 |
+| `docs/ontology/blind_ascend_descend_20261105.md` | **新两跑盲评**：A3/B2；均不合格 ready |
 | `docs/ontology/descend_real_ready_20261105.md` | **descend 真跑 ready**：438k tokens；verified/ready=true |
 | `docs/ontology/ascend_real_ready_20261105.md` | **ascend 真跑 ready**：552k tokens；verified/ready=true |
 | `docs/ontology/ascend_real_final_20261105.md` | **真跑确认**：process_ready=true；答案为空仍阻断 |

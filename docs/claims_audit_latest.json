@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 247,
+ "n": 252,
  "counts": {
-  "mechanism": 132,
+  "mechanism": 135,
   "speculative": 4,
   "metaphor": 1,
   "partial": 8,
-  "refuted": 102
+  "refuted": 104
  },
  "missing": [],
  "bad": [],
@@ -2549,6 +2549,57 @@
     "docs/blind_standalone_v10/scores_reviewer.json"
    ],
    "exists": 2,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C249",
+   "status": "mechanism",
+   "paths": [
+    "docs/blind_ascend_descend/scores_reviewer.json",
+    "docs/ontology/blind_ascend_descend_20261105.md"
+   ],
+   "exists": 2,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C250",
+   "status": "refuted",
+   "paths": [
+    "docs/blind_ascend_descend/scores_reviewer.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C251",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_self_defeat_guard_substitution.py"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C252",
+   "status": "refuted",
+   "paths": [
+    "docs/ontology/blind_ascend_descend_20261105.md"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C253",
+   "status": "mechanism",
+   "paths": [
+    "docs/release_readiness_latest.json"
+   ],
+   "exists": 1,
    "missing": [],
    "ok": true
   }

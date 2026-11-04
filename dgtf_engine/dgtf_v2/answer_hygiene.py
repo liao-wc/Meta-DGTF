@@ -14,6 +14,8 @@ SELF_DEFEAT_PATTERNS = [
     r"答非所问",
     r"没有正面回答",
     r"原问题.{0,12}(仍|没有).{0,8}(悬|答|回答)",
+    # 自陈「换对象」并明说不是逼近答案：方法替换，不能 ready。
+    r"换对象.{0,24}并非.{0,12}逼近",
 ]
 CONTRADICTION_PATTERNS = [
     (r"clean[=:：\s]*True", r"closure_gap|有缺口|缺口\s*[1-9]|遗留\s*[1-9]"),
