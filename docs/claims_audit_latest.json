@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 41,
+ "n": 43,
  "counts": {
   "mechanism": 21,
   "speculative": 4,
   "metaphor": 1,
-  "partial": 4,
-  "refuted": 11
+  "partial": 5,
+  "refuted": 12
  },
  "missing": [],
  "bad": [],
@@ -409,6 +409,26 @@
    "status": "refuted",
    "paths": [
     "docs/ontology/state_driven_layers_v1.md"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C42",
+   "status": "refuted",
+   "paths": [
+    "docs/目标重理解_v2.md"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C43",
+   "status": "partial",
+   "paths": [
+    "docs/目标重理解_v2.md"
    ],
    "exists": 1,
    "missing": [],
