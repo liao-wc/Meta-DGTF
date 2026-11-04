@@ -24,7 +24,7 @@
 2. 不允许把 mechanism 写成 validated；
 3. 每次提升状态必须引用可复现证据路径；
 4. C4–C7 若要推进，必须另立预注册实验，不能用户评审替代。
-| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（18/18 + blind 4/4） | mechanism |
+| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（19/19 + blind 4/4） | mechanism |
 | C14 | 预注册盲题可运行 | 新问题+运行前写定期望 | docs/blind_v1_results.json（4/4）；仍非外部盲评 | mechanism |
 | C15 | 外部盲评包可导出 | 匿名样本+rubric+评分模板 | docs/blind_review_v1/review_sheet.jsonl（8 条） | mechanism |
 | C16 | 过程保真与语义质量可分离 | 同批样本的过程分与语义 proxy 分 | docs/blind_review_v1/scores_summary_cloud_groups.json（盲测 1.33 / 生产 3.71）、blind_cloud_contrast_20261104.json（BL-03 local 1 vs cloud 3） | mechanism |
@@ -68,3 +68,5 @@
 | C54 | qtype-aware replay 可 skip 19 且 risk=0 | 20 份/80 entry 重放 | docs/layer_scheduler_replay_latest.json | mechanism |
 | C55 | 引擎真实运行可写出 layer_scheduler trace | 本地真跑 pack | docs/ontology/layer_scheduler_real_20261104.md；docs/layer_scheduler_real_20261104.json | mechanism |
 | C56 | 运行时状态机已按状态实际跳过层 | dispatch 少层 | docs/layer_scheduler_real_20261104.json（dispatch=0,1,both,all，shadow） | refuted |
+| C57 | 可零成本审计 enforce 的结构损失 | shadow pack 裁剪模拟 | docs/ontology/layer_scheduler_enforce_loss_20261104.md；docs/layer_scheduler_enforce_loss_latest.json | mechanism |
+| C58 | enforce 省层是安全/质量中性的 | 真实质量 A/B | docs/layer_scheduler_enforce_loss_latest.json（丢 both threads/duels、all decision；quality 未测） | refuted |
