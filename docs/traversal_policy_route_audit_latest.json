@@ -8,6 +8,38 @@
  },
  "rows": [
   {
+   "pack": "20261104_235953_如何理解创造与秩序的关系.packed.json",
+   "policy": "ascend",
+   "why": "新领域/构造",
+   "suggested_layers": [
+    "0",
+    "1"
+   ],
+   "cost_ref": 86830,
+   "actual_route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ]
+  },
+  {
+   "pack": "20261104_233819_如何理解创造与秩序的关系.packed.json",
+   "policy": "ascend",
+   "why": "新领域/构造",
+   "suggested_layers": [
+    "0",
+    "1"
+   ],
+   "cost_ref": 86830,
+   "actual_route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ]
+  },
+  {
    "pack": "20261104_233453_如何理解创造与秩序的关系.packed.json",
    "policy": "ascend",
    "why": "新领域/构造",
@@ -279,38 +311,6 @@
   },
   {
    "pack": "20261104_022830_本地推理不可用时是否自动回退云主链.packed.json",
-   "policy": "ascend",
-   "why": "默认保守",
-   "suggested_layers": [
-    "0",
-    "1"
-   ],
-   "cost_ref": 86830,
-   "actual_route": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ]
-  },
-  {
-   "pack": "20261104_021533_本地LoRA适配器是否应继续与主模型.packed.json",
-   "policy": "ascend",
-   "why": "默认保守",
-   "suggested_layers": [
-    "0",
-    "1"
-   ],
-   "cost_ref": 86830,
-   "actual_route": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ]
-  },
-  {
-   "pack": "20261104_020648_产物索引继续签名缓存还是改为增量索引.packed.json",
    "policy": "ascend",
    "why": "默认保守",
    "suggested_layers": [

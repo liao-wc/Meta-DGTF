@@ -1,9 +1,52 @@
 {
  "schema": "dgtf.state_route_ab.v0",
  "n": 20,
- "skipped_layers_total": 11,
+ "skipped_layers_total": 10,
  "risk_rows": 0,
  "rows": [
+  {
+   "pack": "20261104_235953_如何理解创造与秩序的关系.packed.json",
+   "qtype": "decision",
+   "actual": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "selected": [
+    "both",
+    "all"
+   ],
+   "execution": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "skipped": [],
+   "risks": []
+  },
+  {
+   "pack": "20261104_233819_如何理解创造与秩序的关系.packed.json",
+   "qtype": "decision",
+   "actual": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "selected": [
+    "all"
+   ],
+   "execution": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "skipped": [],
+   "risks": []
+  },
   {
    "pack": "20261104_233453_如何理解创造与秩序的关系.packed.json",
    "qtype": "decision",
@@ -414,53 +457,6 @@
     "all"
    ],
    "skipped": [],
-   "risks": []
-  },
-  {
-   "pack": "20261104_021533_本地LoRA适配器是否应继续与主模型.packed.json",
-   "qtype": "boundary",
-   "actual": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "selected": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "execution": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "skipped": [],
-   "risks": []
-  },
-  {
-   "pack": "20261104_020648_产物索引继续签名缓存还是改为增量索引.packed.json",
-   "qtype": "fact",
-   "actual": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "selected": [
-    "1",
-    "both"
-   ],
-   "execution": [
-    "0",
-    "1",
-    "both"
-   ],
-   "skipped": [
-    "all"
-   ],
    "risks": []
   }
  ],

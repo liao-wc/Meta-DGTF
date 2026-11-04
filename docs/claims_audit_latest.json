@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 159,
+ "n": 162,
  "counts": {
-  "mechanism": 91,
+  "mechanism": 94,
   "speculative": 4,
   "metaphor": 1,
   "partial": 7,
@@ -1635,9 +1635,9 @@
   },
   {
    "id": "C158",
-   "status": "refuted",
+   "status": "mechanism",
    "paths": [
-    "docs/cloud_dialectic_full_latest.json"
+    "docs/cloud_dialectic_resume2_latest.json"
    ],
    "exists": 1,
    "missing": [],
@@ -1647,7 +1647,38 @@
    "id": "C159",
    "status": "refuted",
    "paths": [
-    "docs/cloud_dialectic_full_latest.json"
+    "docs/cloud_dialectic_resume2_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C160",
+   "status": "mechanism",
+   "paths": [
+    "docs/cloud_dialectic_resume2_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C161",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_resume_ckpt_cli.py",
+    "docs/ontology/resume_ckpt_cli_20261105.md"
+   ],
+   "exists": 2,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C162",
+   "status": "refuted",
+   "paths": [
+    "docs/ontology/resume_ckpt_cli_20261105.md"
    ],
    "exists": 1,
    "missing": [],

@@ -33573,6 +33573,8 @@ def main():
     # ★ [V2.2.22] 预算配置全流程可达：run() 早已支持，此前 main 不传 ⇒ 死路径。
     parser.add_argument("--max-minutes", type=float, default=0.0,
                         help="墙钟预算（分钟）；到点优雅停/层间动态降档 fast，0=不限")
+    parser.add_argument("--resume-ckpt", default="",
+                        help="从 outputs/_run_ckpt/*.json 续跑已完成层")
     parser.add_argument("--max-tokens", type=int, default=0,
                         help="令牌预算（0=不限；层间动态降档 fast，质量下限允许时）")
     parser.add_argument("--quiet", action="store_true")
@@ -33918,7 +33920,8 @@ def main():
                       run_id=_run_id,
                       # ★ [V2.2.22] 预算接通：墙钟/令牌两种预算都能驱动运行期动态降档
                       max_minutes=float(getattr(args, "max_minutes", 0) or 0),
-                      max_tokens=float(getattr(args, "max_tokens", 0) or 0))
+                      max_tokens=float(getattr(args, "max_tokens", 0) or 0),
+                      resume_ckpt=str(getattr(args, "resume_ckpt", "") or ""))
 
     print(f"\n{'═'*60}")
     try:
