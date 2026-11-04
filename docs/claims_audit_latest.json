@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 236,
+ "n": 237,
  "counts": {
-  "mechanism": 123,
+  "mechanism": 124,
   "speculative": 4,
   "metaphor": 1,
-  "partial": 7,
-  "refuted": 101
+  "partial": 8,
+  "refuted": 100
  },
  "missing": [],
  "bad": [],
@@ -2428,9 +2428,19 @@
   },
   {
    "id": "C237",
-   "status": "refuted",
+   "status": "partial",
    "paths": [
-    "docs/ascend_policy_standard_audit_latest.json"
+    "docs/ascend_ready_simulation_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C238",
+   "status": "mechanism",
+   "paths": [
+    "docs/ascend_ready_simulation_latest.json"
    ],
    "exists": 1,
    "missing": [],

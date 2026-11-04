@@ -1,0 +1,28 @@
+{
+ "schema": "dgtf.ascend_ready_simulation.v1",
+ "process_ok": true,
+ "qtype": "decision",
+ "answer_len": 190,
+ "display_gate": [
+  null,
+  ""
+ ],
+ "answer_gates": {
+  "schema": "dgtf.answer_gates.v1",
+  "verdict": "caveat",
+  "relevance": {
+   "verdict": "weak",
+   "reason": "中文锚 '如何理解' 未命中答案（弱判据，未命中不放行降级）",
+   "anchor": "如何理解",
+   "kind": "unknown"
+  },
+  "agreement": {
+   "verdict": "low",
+   "reason": "α=-0.200 < 0.667（低于 Krippendorff 下限）",
+   "alpha": -0.19999999999999996
+  },
+  "qtype": "decision"
+ },
+ "block_cfg": true,
+ "simulated_answer_ready": true
+}
