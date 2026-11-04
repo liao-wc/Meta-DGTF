@@ -24,7 +24,7 @@
 2. 不允许把 mechanism 写成 validated；
 3. 每次提升状态必须引用可复现证据路径；
 4. C4–C7 若要推进，必须另立预注册实验，不能用户评审替代。
-| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（121/121 + blind 20/20） | mechanism |
+| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（122/122 + blind 21/21） | mechanism |
 | C14 | 预注册盲题可运行 | 新问题+运行前写定期望 | docs/blind_v1_results.json（4/4）；仍非外部盲评 | mechanism |
 | C15 | 外部盲评包可导出 | 匿名样本+rubric+评分模板 | docs/blind_review_v1/review_sheet.jsonl（8 条） | mechanism |
 | C16 | 过程保真与语义质量可分离 | 同批样本的过程分与语义 proxy 分 | docs/blind_review_v1/scores_summary_cloud_groups.json（盲测 1.33 / 生产 3.71）、blind_cloud_contrast_20261104.json（BL-03 local 1 vs cloud 3） | mechanism |
@@ -274,3 +274,6 @@
 | C260 | 关系综合候选会改变 answer_ready | 代码审计 | docs/ontology/relation_synthesis_20261105.md（明确不改） | refuted |
 | C261 | 关系综合候选能提升盲评 overall | 审计 | docs/ontology/relation_synthesis_20261105.md（未盲评） | speculative |
 | C262 | 灵魂完成度 v4 报告已形成：三路线真云 ready，语义未过盲评 | 报告 | docs/灵魂完成度报告_v4_20261105.md | mechanism |
+| C263 | 新 ascend 外部综合 directness=5 | 盲评 C | docs/blind_ascend_new_synthesis/scores_reviewer.json | mechanism |
+| C264 | 外部综合解决独立论证/经验锚点问题 | 盲评 C | docs/blind_ascend_new_synthesis/scores_reviewer.json（定义展开根本性，overall3） | refuted |
+| C265 | 外部综合是 DGTF 原生答案 | provenance 审计 | docs/standalone_ascend_new.md（external_synthesis） | refuted |
