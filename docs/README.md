@@ -7,6 +7,7 @@
 | 文档 | 用途 |
 |---|---|
 | `docs/research/README.md` | **可证伪研究议程 v0**：宇宙/文明/创造/命运四条线；全部 not_started，不冒充结果 |
+| `docs/ontology/after_residual_dialectic_real_20261104.md` | **补丁后 dialectic**：无 clean=True；卫生 clean；仍 unverified |
 | `docs/ontology/dialectic_residual_20261104.md` | **dialectic 残余**：补丁前真实产物仍有 clean=True；未重跑 |
 | `docs/ontology/remove_all_actions_false_positive_20261104.md` | **误报移除**：所有行动不是泄漏；检测 clean≠答案可用 |
 | `docs/ontology/after_label_fix_real_20261104.md` | **新口径真实复盘**：clean/4/4 矛盾消失，但仍有“所有行动” |
