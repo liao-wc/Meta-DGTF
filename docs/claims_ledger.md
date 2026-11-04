@@ -231,3 +231,4 @@
 | C217 | prompt 护栏能阻止未证材料观察充当核心支点 | guarded CLI | docs/ontology/standalone_cli2_blind_20261105.md；scripts/test_standalone_prompt_guard.py | mechanism |
 | C218 | 加护栏后 CLI 可达 overall 5 | 第十五次盲评 | docs/blind_cli2/scores_reviewer.json（overall 4） | refuted |
 | C219 | guarded CLI 提供了定义之外的独立证据 | 第十五次盲评 | docs/blind_cli2/scores_reviewer.json（支点仍是定义展开） | refuted |
+| C220 | 当前总完成度/发版判断已形成 v3 报告 | docs/灵魂完成度报告_v3_20261105.md | mechanism |
