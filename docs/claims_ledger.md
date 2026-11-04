@@ -24,7 +24,7 @@
 2. 不允许把 mechanism 写成 validated；
 3. 每次提升状态必须引用可复现证据路径；
 4. C4–C7 若要推进，必须另立预注册实验，不能用户评审替代。
-| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（43/43 + blind 4/4） | mechanism |
+| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（44/44 + blind 4/4） | mechanism |
 | C14 | 预注册盲题可运行 | 新问题+运行前写定期望 | docs/blind_v1_results.json（4/4）；仍非外部盲评 | mechanism |
 | C15 | 外部盲评包可导出 | 匿名样本+rubric+评分模板 | docs/blind_review_v1/review_sheet.jsonl（8 条） | mechanism |
 | C16 | 过程保真与语义质量可分离 | 同批样本的过程分与语义 proxy 分 | docs/blind_review_v1/scores_summary_cloud_groups.json（盲测 1.33 / 生产 3.71）、blind_cloud_contrast_20261104.json（BL-03 local 1 vs cloud 3） | mechanism |
@@ -113,3 +113,4 @@
 | C99 | 0 可区分为 no_answer/off_target/evidence_gap/honest_unknown/process_cut | state_signals 分类 | scripts/test_zero_categories.py；dgtf_engine/dgtf_v2/state_signals.py | mechanism |
 | C100 | 三 policy 已有同题真实过程/成本 A/B | 同题本地真跑 | docs/ontology/traversal_policy_same_question_ab_20261104.md；docs/traversal_policy_same_question_ab_latest.json | mechanism |
 | C101 | 同题 A/B 已证明三 policy 质量差异 | 同题质量对照 | docs/traversal_policy_same_question_ab_latest.json（全 unverified，质量不可比） | refuted |
+| C102 | 本体/App 可观测 tokens/calls/每层成本 | build_report cost + UI | scripts/test_ontology_cost.py；dgtf_engine/dgtf_v2/ontology.py | mechanism |

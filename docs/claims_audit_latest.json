@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 101,
+ "n": 102,
  "counts": {
-  "mechanism": 58,
+  "mechanism": 59,
   "speculative": 4,
   "metaphor": 1,
   "partial": 7,
@@ -1039,6 +1039,17 @@
     "docs/traversal_policy_same_question_ab_latest.json"
    ],
    "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C102",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_ontology_cost.py",
+    "dgtf_engine/dgtf_v2/ontology.py"
+   ],
+   "exists": 2,
    "missing": [],
    "ok": true
   }

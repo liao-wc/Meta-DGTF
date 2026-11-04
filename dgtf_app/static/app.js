@@ -2731,6 +2731,11 @@ function renderDash(d) {
         + esc(String(_fidOnt.policy)) + ' · 张力 '
         + esc(String(_fidOnt.tension_kept != null ? _fidOnt.tension_kept : '-'))
         + ' · ' + esc(String(_fidOnt.integration || '-'));
+      const _fidCost = _fidOnt.cost || {};
+      if (_fidCost.tokens != null) {
+        _fidLine += ' · 成本 ' + esc(String(_fidCost.tokens)) + ' tok'
+          + (_fidCost.tokens_per_layer != null ? '/' + esc(String(_fidCost.tokens_per_layer)) + ' 每层' : '');
+      }
       const _fidLF = _fidOnt.layer_fidelity || {};
       if (_fidLF.n) {
         _fidLine += ' · 独立保真 ' + esc(String(_fidLF.ok_n || 0)) + '/' + esc(String(_fidLF.n));
