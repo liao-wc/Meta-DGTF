@@ -22,13 +22,26 @@ def _l(x) -> list:
     return x if isinstance(x, list) else []
 
 
+def infer_qtype(question: str) -> str:
+    q = str(question or "")
+    if any(k in q for k in ("是否必须", "二选一", "冲突", "矛盾", "张力", "对立")):
+        return "conflict"
+    if any(k in q for k in ("综合", "整合", "最终决策", "部署决策", "残余风险", "未解决")):
+        return "decision"
+    if any(k in q for k in ("是多少", "多少", "哪一年", "是谁", "等于几", "正常范围")):
+        return "fact"
+    if any(k in q for k in ("未知", "证据不足", "不确定", "留白", "边界")):
+        return "boundary"
+    return "open"
+
+
 class LayerScheduler:
     def __init__(self, question: str = "", route=None, enforce: bool = False,
                  entry_policy: str = "ascend", qtype: str = ""):
         self.question = str(question or "")
         self.route = [str(x) for x in (route or [])]
         self.entry_policy = str(entry_policy or "ascend")
-        self.qtype = str(qtype or "")
+        self.qtype = str(qtype or infer_qtype(question))
         self.entry_route = self._entry_route(self.entry_policy)
         self.enforce = bool(enforce)
         self.trace = []
