@@ -246,6 +246,9 @@ App 2.1.30（2026-11-03，PATCH · 任务头质量重试状态）】
 【App 2.3.2（2026-11-04，PATCH · 读数台主张明细）】
 - /api/dashboard.fidelity.claims_rows + 读数台可展开“主张明细”；状态/证据逐条可见。
 - App selftest 481/0；预检含 fidelity_gate。
+【App 2.3.3（2026-11-04，PATCH · 读数台门禁/盲评状态）】
+- /api/dashboard.fidelity 新增 gate/review；读数台显示门禁 4/4 PASS、时间、盲评 pending。
+- App selftest 481/0；预检含 fidelity_gate + P4c。
 【V2.2.123（2026-11-01，PATCH · api.local_llm 优先级修复）】
 
 【主题】修正 output.local_llm 反向覆盖 api.local_llm。
@@ -735,6 +738,3 @@ App 2.0.85）】
 - ★ fast_gate 新增 flag_alignment（23→24）；acceptance_semantics 同步 24。
 - 验收：24 flags violations 0；fast_gate 24/24；acceptance_semantics 45/45；V2 71/71（1210）；
   App selftest；一键验收；e2e 18/18；probe 84/84；发布流程门。零云 API。
-- 标签：V2.2.87 / engine-V2.2.87（app-V2.0.83 不变，不移动）。
-
-【V2.2.86（2026-10-30，PATCH · 计划→opts→CLI 全链路契约门禁；App 2.0.83）】
