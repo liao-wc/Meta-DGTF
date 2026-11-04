@@ -1,0 +1,47 @@
+{
+ "schema": "dgtf.fidelity_status.v1",
+ "intent": {
+  "n": 12,
+  "pass": 12,
+  "fail": 0,
+  "by_suite": {
+   "0_hold": {
+    "n": 2,
+    "pass": 2
+   },
+   "1_commit": {
+    "n": 2,
+    "pass": 2
+   },
+   "both_tension": {
+    "n": 2,
+    "pass": 2
+   },
+   "all_integration": {
+    "n": 2,
+    "pass": 2
+   },
+   "recursion": {
+    "n": 2,
+    "pass": 2
+   },
+   "provenance": {
+    "n": 2,
+    "pass": 2
+   }
+  }
+ },
+ "trace": {
+  "n": 30,
+  "hard_failures": 0,
+  "legitimate_abstentions": 19,
+  "fidelity_mean": 1.0,
+  "fidelity_min": 1.0
+ },
+ "claims": {
+  "mechanism": 4,
+  "speculative": 4,
+  "metaphor（不是验证对象）": 1,
+  "partial": 3
+ }
+}
