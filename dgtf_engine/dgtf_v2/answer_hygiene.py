@@ -3,18 +3,27 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 MARKERS = ("===WEB-NEED===",)
 DANGER = ("clean=True", "4/4 达标", "过程门 ✅", "所有行动")
+CONTRADICTION_PATTERNS = [
+    (r"clean[=:：\s]*True", r"closure_gap|有缺口|缺口\s*[1-9]|遗留\s*[1-9]"),
+    (r"达标层\s*4/4", r"有缺口|缺口\s*[1-9]|gaps?\s*[1-9]"),
+]
 
 
 def scan(text: str) -> dict:
     t = str(text or "")
     found = [m for m in MARKERS if m in t]
     danger = [d for d in DANGER if d in t]
+    contra = [{"claim": a, "conflict": b}
+              for a, b in CONTRADICTION_PATTERNS
+              if re.search(a, t) and re.search(b, t)]
     return {"markers": found, "danger_claims": danger,
-            "clean": not found and not danger,
+            "contradictions": contra,
+            "clean": (not found) and (not danger) and (not contra),
             "chars": len(t)}
 
 
