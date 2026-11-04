@@ -16,7 +16,7 @@
 | C9 | `(all)` 是全息整合 | 整体性/不重写/全层可追 | 目前只验证到闭合字段 | partial |
 | C10 | 形式语义完整 | 可执行不变量+过程基准 | v1 仅安全不变量 | partial |
 | C11 | IntentBench 能回归过程保真 | 主集 12 + holdout 10 + 盲测 4 + 对抗 6 | docs/intent_fidelity_v1.json、intent_fidelity_holdout_v1.json、blind_v1_results.json；负向 6/6 判红 | mechanism |
-| C12 | IntentBench 已外部盲评/语义验证 | 外部盲评+语义 rubric | docs/blind_review_v1/README.md（包 8 条；cloud proxy mean 2.52，非外部人类） | partial |
+| C12 | IntentBench 已外部盲评/语义验证 | 外部盲评+语义 rubric | docs/blind_review_v1/README.md（包 8 条；cloud proxy 2.52 + 独立 AI 2.50，均非人类外部） | partial |
 
 ## 使用约定
 

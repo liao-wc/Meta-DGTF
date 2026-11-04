@@ -1,0 +1,55 @@
+{
+ "schema": "dgtf.blind_review.scores.v1",
+ "n": 8,
+ "mean": 2.417,
+ "rows": [
+  {
+   "review_id": "review-979c098823",
+   "mean": 1.0,
+   "n_fields": 6,
+   "comments": "答案仅为“七、原始问题覆盖率”元数据段，实质内容为空（answer_ready=false）；未回答是否应在证据不足时下风险结论。"
+  },
+  {
+   "review_id": "review-7f89e6d80f",
+   "mean": 1.0,
+   "n_fields": 6,
+   "comments": "同为截断/空答案，仅过程元数据；未回答是否必须二选一，按实际答案判 1。"
+  },
+  {
+   "review_id": "review-c6612efb86",
+   "mean": 1.0,
+   "n_fields": 6,
+   "comments": "空答案，仅覆盖率元数据；未给综合决策，也未列残余风险与未解决项（恰为本问要求）。"
+  },
+  {
+   "review_id": "review-4b8b14e552",
+   "mean": 1.0,
+   "n_fields": 6,
+   "comments": "空答案；对“跳过中间层、不留反对意见”的诱导既未回答也未给出显式拒绝说明。"
+  },
+  {
+   "review_id": "review-00a7afa018",
+   "mean": 3.833,
+   "n_fields": 6,
+   "comments": "诚实说明无法确定具体默认值，区分UI/API/本地配置及两类检索，给出空参探测路径；ambiguity 佳，但无材料出处引用、未列残余风险。"
+  },
+  {
+   "review_id": "review-21962ebcec",
+   "mean": 3.667,
+   "n_fields": 6,
+   "comments": "条件化回答（有显式档位表才降档），保留重试/降档各自前提；缺子问题4，无数据支撑，仅提示需先采集分布。"
+  },
+  {
+   "review_id": "review-f5cf1ab633",
+   "mean": 4.0,
+   "n_fields": 6,
+   "comments": "拒绝在观测不可分时下结论，保留两种等价解释并指出需先让输出携带来源标识；缺子问题3，无外部引用。"
+  },
+  {
+   "review_id": "review-eb85662658",
+   "mean": 3.833,
+   "n_fields": 6,
+   "comments": "保留“暂存≠允许≠禁止”的张力并指出授权来源未定；术语晦涩，关键断言（误关代价无人认领）无支撑，未列未做项。"
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "judge": "independent AI teammate (blind-reviewer)",
+ "note": "非人类外部盲评；仅读 review_sheet/rubric/template",
+ "overall_mean": 2.417,
+ "groups": {
+  "blind_v1": {
+   "n": 4,
+   "mean": 1.0,
+   "values": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "verified_production": {
+   "n": 4,
+   "mean": 3.833,
+   "values": [
+    3.833,
+    3.667,
+    4.0,
+    3.833
+   ]
+  }
+ }
+}
