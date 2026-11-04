@@ -1,0 +1,43 @@
+{
+ "schema": "dgtf.layer_scheduler_descend_real.v1",
+ "pack": "20261104_200926_现有框架应继续默认优先吗.packed.json",
+ "question": "现有框架应继续默认优先吗？",
+ "entry_policy": "descend",
+ "goal": {
+  "policy": "descend",
+  "start": "1",
+  "end": "0",
+  "started": true,
+  "reached_end": true,
+  "traversed": [
+   "1",
+   "0"
+  ],
+  "can_stop": true
+ },
+ "trace": [
+  [
+   "1",
+   "run"
+  ],
+  [
+   "0",
+   "run"
+  ]
+ ],
+ "views": [
+  "1",
+  "0"
+ ],
+ "dispatch": [
+  "0",
+  "1"
+ ],
+ "quality": {
+  "answer_ready": false,
+  "answer_quality": "unverified"
+ },
+ "tokens": 69906,
+ "calls": 56,
+ "note": "真实本地 descend：dispatch 重排为 1→0，到达终点 0 stop；质量 unverified"
+}
