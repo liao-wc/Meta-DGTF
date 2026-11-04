@@ -60,6 +60,12 @@
 - 仍非在线 runtime；
 - 证据：layer_scheduler_replay_latest.json；C53 refuted。
 
+## 3.18 protected-layer 复测
+
+- View 对象读取修复；
+- 保护规则下 planned_skips=0；
+- enforce 继续关闭。
+
 ## 3.2 离线审计
 
 - 最近 20 份：跳过层 10、风险行 0；
