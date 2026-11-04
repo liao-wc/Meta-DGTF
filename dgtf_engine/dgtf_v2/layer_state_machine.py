@@ -186,6 +186,10 @@ class LayerScheduler:
                                "entry_policy": self.entry_policy,
                                "enforced": self.enforce,
                                "shadow": not self.enforce})
+        try:
+            self.auto_jump(entry)
+        except Exception:  # noqa: BLE001
+            pass
         return added
 
     def _update_from_results(self, results: dict) -> None:
@@ -245,6 +249,20 @@ class LayerScheduler:
                 self.policy_path.append(target)
         return {"from": self.policy_path[-2] if len(self.policy_path) > 1 else self.entry_policy,
                 "to": target, "path": list(self.policy_path)}
+
+    def auto_jump(self, entry: str) -> str:
+        """dialectic 中间自动在 ascend/descend 间跳；其他 policy 暂不自动跳。"""
+        if self.entry_policy != "dialectic":
+            return ""
+        if (self.goal or {}).get("can_stop"):
+            return ""
+        if entry == "1" and self.current_policy == "ascend":
+            self.jump_policy("descend", "dialectic：到达 1 后转 descend 回看")
+            return "descend"
+        if entry == "0" and self.current_policy == "descend":
+            self.jump_policy("ascend", "dialectic：到达 0 后转 ascend 重建")
+            return "ascend"
+        return ""
 
     def should_stop(self) -> bool:
         return bool((self.goal or {}).get("can_stop"))
