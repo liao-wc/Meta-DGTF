@@ -21,3 +21,10 @@
 - 保护规则有效阻止了“丢张力/决策”的跳过；
 - 但代价是省层收益归零；
 - 这不是失败：它证明 v0 需要更强的语义状态信号，而不是硬省层。
+
+## skip guard（自学习）
+
+- finalize(views) 对账 shadow planned skip；
+- 若被跳过的层实际有 threads/duels/decision/actions 等信号 → 写入 guard；
+- 下一轮同 qtype/layer 直接 run，不再 skip；
+- 单测通过；但 protected 规则下 replay 0 skip，guard 尚未被真实触发（C63 refuted）。
