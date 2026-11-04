@@ -1,7 +1,7 @@
 {
- "n_packs_with_trace": 262,
- "n_fact": 205,
- "all_standard_true": 183,
+ "n_packs_with_trace": 261,
+ "n_fact": 204,
+ "all_standard_true": 182,
  "waived_runs": 12,
  "waived_unsettled": {
   "1": 9,
@@ -2486,15 +2486,6 @@
   },
   {
    "file": "20261104_061716_成年人的正常静息心率范围是多少.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261104_111702_缓解社交焦虑AI效果接近人类治疗师这.packed.json",
    "qtype": "fact",
    "standard_all": true,
    "notes": {},

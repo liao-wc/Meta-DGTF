@@ -2708,6 +2708,18 @@ function renderDash(d) {
       _fidLine += (_fidLine ? ' · ' : '') + '主张 '
         + _fcKeys.map(function (k) { return k + ' ' + _fc[k]; }).join(' / ');
     }
+    const _fidGate = _fid.gate || {};
+    if (_fidGate.pass != null) {
+      _fidLine += (_fidLine ? ' · ' : '') + '门禁 '
+        + esc(String(_fidGate.pass)) + '/' + esc(String((Number(_fidGate.pass) || 0) + (Number(_fidGate.fail) || 0)))
+        + ( _fidGate.ok ? ' PASS' : ' FAIL')
+        + (_fidGate.ts ? ' · ' + esc(String(_fidGate.ts)) : '');
+    }
+    const _fidReview = _fid.review || {};
+    if (_fidReview.status) {
+      _fidLine += (_fidLine ? ' · ' : '') + '盲评 '
+        + esc(String(_fidReview.status === 'pending' ? 'pending' : (String(_fidReview.n || 0) + ' 条 · mean ' + String(_fidReview.mean != null ? _fidReview.mean : '-'))));
+    }
     let _fidRows = '';
     const _cr = _fid.claims_rows || [];
     if (_cr.length) {

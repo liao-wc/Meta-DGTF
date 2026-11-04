@@ -1,15 +1,15 @@
 {
  "schema": "dgtf.release_process.v1",
- "ts": 1793763258.51575,
- "iso": "2026-11-04T11:34:18",
+ "ts": 1793764122.6089675,
+ "iso": "2026-11-04T11:48:42",
  "engine": "dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.3.0.py",
  "engine_version": "2.3.0",
- "app_version": "2.3.2",
+ "app_version": "2.3.3",
  "pre_tag": true,
  "post_tag": false,
- "passed": 32,
+ "passed": 31,
  "failed": 0,
- "na": 2,
+ "na": 5,
  "checks": [
   {
    "name": "引擎动态发现",
@@ -84,27 +84,27 @@
   {
    "name": "App 版本一致性",
    "status": "PASS",
-   "detail": "App 2.3.2"
+   "detail": "App 2.3.3"
   },
   {
    "name": "fast_gate 证据新鲜且全绿",
    "status": "PASS",
-   "detail": "2026-11-04T11:34:12"
+   "detail": "2026-11-04T11:41:50"
   },
   {
    "name": "v2_tests 证据新鲜且全绿",
    "status": "PASS",
-   "detail": "2026-11-04T11:24:25"
+   "detail": "2026-11-04T11:44:54"
   },
   {
    "name": "app_selftest 证据新鲜且全绿",
    "status": "PASS",
-   "detail": "2026-11-04T11:25:46"
+   "detail": "2026-11-04T11:46:13"
   },
   {
    "name": "acceptance 证据新鲜且全绿",
    "status": "PASS",
-   "detail": "2026-11-04T11:31:08"
+   "detail": "2026-11-04T11:48:34"
   },
   {
    "name": "fast_gate 引擎版本",
@@ -119,7 +119,7 @@
   {
    "name": "四层初衷保真门禁证据",
    "status": "PASS",
-   "detail": "2026-11-04 11:31:28"
+   "detail": "2026-11-04 11:48:40"
   },
   {
    "name": "README ↔ v2_tests 数字",
@@ -162,9 +162,9 @@
    "detail": "pre-tag 模式：尚未打（commit 后 --post-tag 复核）"
   },
   {
-   "name": "app-V2.3.2",
-   "status": "PASS",
-   "detail": "App 未变版时标签指向其发布提交，不移动"
+   "name": "app-V2.3.3",
+   "status": "N/A",
+   "detail": "pre-tag 模式：App 标签待复核"
   },
   {
    "name": "file_integrity",
@@ -179,7 +179,17 @@
   {
    "name": "dsh_loop_check PASS 项",
    "status": "PASS",
-   "detail": "6 项"
+   "detail": "5 项"
+  },
+  {
+   "name": "dsh_loop_check C.  App 运行态 + DSH 本对话 full=1 视图  ",
+   "status": "N/A",
+   "detail": "用户 App 实例不可达/超时（8765 为人工实例，非发版门）"
+  },
+  {
+   "name": "dsh_loop_check 退出码",
+   "status": "N/A",
+   "detail": "FAIL 项全部归为证据/环境边界（见上），退出码 1"
   }
  ],
  "ok": true
