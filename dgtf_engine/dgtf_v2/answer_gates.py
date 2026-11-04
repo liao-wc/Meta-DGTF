@@ -139,6 +139,26 @@ def relevance(question: str, answer: str) -> Dict[str, Any]:
     return {"verdict": "weak", "reason": "题面无可用锚", "anchor": "", "kind": kind}
 
 
+_REL_Q = re.compile(r"关系|如何理解|本质")
+_REL_SUBQ = re.compile(r"^\s*子问题\s*\d+\s*[：:]")
+
+
+def relation_focus(question: str, answer: str) -> Dict[str, Any]:
+    """关系类问题是否给出了综合答案，而不是子问题清单。
+
+    只抓明确形态：题目问关系/如何理解，答案却以「子问题N：」开头。
+    这是盲评实测的 A/B 缺陷；不判语义对错。
+    """
+    q = str(question or "")
+    a = str(answer or "")
+    if not _REL_Q.search(q):
+        return {"verdict": "n/a", "reason": "非关系类问题"}
+    if _REL_SUBQ.search(a):
+        return {"verdict": "blocked",
+                "reason": "答案是子问题清单，不是关系综合答案"}
+    return {"verdict": "ok", "reason": "未命中子问题清单形态"}
+
+
 def agreement(tri_alpha: Optional[float]) -> Dict[str, Any]:
     """跨视角一致性够不够格。返回 {verdict, reason, alpha}。
 
@@ -181,7 +201,10 @@ def evaluate(question: str, answer: str, tri_alpha: Optional[float] = None,
     """
     rel = relevance(question, answer)
     agr = agreement(tri_alpha)
+    focus = relation_focus(question, answer)
     if rel["verdict"] in ("suspect", "empty"):
+        verdict = "blocked"
+    elif focus["verdict"] == "blocked":
         verdict = "blocked"
     elif rel["verdict"] == "weak" or agr["verdict"] in ("low", "tentative",
                                                         "unknown"):
@@ -193,6 +216,7 @@ def evaluate(question: str, answer: str, tri_alpha: Optional[float] = None,
         "verdict": verdict,
         "relevance": rel,
         "agreement": agr,
+        "focus": focus,
         "qtype": qtype or "",
     }
 
@@ -210,6 +234,9 @@ def block_reason(gates: Dict[str, Any]) -> str:
     parts = []
     if rel.get("verdict") in ("suspect", "empty"):
         parts.append("答案未针对本题（%s）" % rel.get("reason", ""))
+    _focus = g.get("focus") or {}
+    if _focus.get("verdict") == "blocked":
+        parts.append(str(_focus.get("reason") or "关系答案未综合"))
     if agr.get("verdict") == "low":
         parts.append("跨视角一致性不足（%s）" % agr.get("reason", ""))
     return "；".join(parts) or "答案门未通过"

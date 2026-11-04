@@ -3,18 +3,18 @@
  "app_version": "2.3.4",
  "engine_version": "V2.3.1",
  "gate": {
-  "pass": 118,
-  "fail": 1
+  "pass": 119,
+  "fail": 0
  },
  "claims": {
   "ok": true,
-  "n": 254,
+  "n": 257,
   "counts": {
-   "mechanism": 137,
+   "mechanism": 139,
    "speculative": 4,
    "metaphor": 1,
    "partial": 8,
-   "refuted": 104
+   "refuted": 105
   }
  },
  "app_selftest": {
@@ -32,7 +32,6 @@
   "engine-v1.30.4"
  ],
  "blockers": [
-  "fidelity_gate fail",
   "newest policy blind overall <4 (A=3/B=2)",
   "no external human blind review on record",
   "standalone synthesis is optional (engine flag), not App-default",

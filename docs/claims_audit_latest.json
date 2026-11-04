@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 254,
+ "n": 257,
  "counts": {
-  "mechanism": 137,
+  "mechanism": 139,
   "speculative": 4,
   "metaphor": 1,
   "partial": 8,
-  "refuted": 104
+  "refuted": 105
  },
  "missing": [],
  "bad": [],
@@ -2619,6 +2619,37 @@
    "status": "mechanism",
    "paths": [
     "scripts/test_candidate_vs_answer_conflict.py"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C256",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_relation_focus_gate.py",
+    "docs/ontology/relation_focus_gate_20261105.md"
+   ],
+   "exists": 2,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C257",
+   "status": "mechanism",
+   "paths": [
+    "docs/ontology/relation_focus_gate_20261105.md"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C258",
+   "status": "refuted",
+   "paths": [
+    "docs/ontology/relation_focus_gate_20261105.md"
    ],
    "exists": 1,
    "missing": [],
