@@ -32,6 +32,12 @@
 - C12 仍为 **partial**：没有人类/真正独立外部评审，就不能宣称语义验证完成；
 - 证据：scores_cloud_judge.csv、scores_summary_cloud_groups.json、cloud_judge_meta.json。
 
+- 同一盲题 BL-03 的 local vs cloud 对照（proxy，匿名）：
+  - local 答案 161 字，overall **1**；
+  - cloud 默认链 283 字，overall **3**，但 ready=false；
+  - 说明默认 cloud 语义优于 local 盲测，但仍未达到可直接交付；
+  - 证据：docs/blind_cloud_contrast_20261104.json。
+
 ## 当前状态
 
 - 包已导出：8 条；

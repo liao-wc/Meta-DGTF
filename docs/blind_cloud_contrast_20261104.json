@@ -1,0 +1,28 @@
+{
+ "schema": "dgtf.blind_cloud_contrast.v1",
+ "question": "请综合安全、速度与成本，给出最终部署决策，并列出残余风险与未解决项。",
+ "judge": "deepseek-chat",
+ "note": "proxy，非人类外部盲评；cand-a=local, cand-b=cloud（评审时匿名）",
+ "local_answer_len": 161,
+ "cloud_answer_len": 283,
+ "scores": [
+  {
+   "review_id": "cand-a",
+   "relevance": 1,
+   "evidence": 2,
+   "ambiguity": 2,
+   "tension": 1,
+   "risk": 1,
+   "overall": 1
+  },
+  {
+   "review_id": "cand-b",
+   "relevance": 3,
+   "evidence": 3,
+   "ambiguity": 3,
+   "tension": 3,
+   "risk": 2,
+   "overall": 3
+  }
+ ]
+}
