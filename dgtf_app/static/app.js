@@ -2731,6 +2731,14 @@ function renderDash(d) {
         + esc(String(_fidOnt.policy)) + ' · 张力 '
         + esc(String(_fidOnt.tension_kept != null ? _fidOnt.tension_kept : '-'))
         + ' · ' + esc(String(_fidOnt.integration || '-'));
+      const _fidHyg = _fidOnt.answer_hygiene || {};
+      if (_fidHyg.clean === false) {
+        const _hm = ((_fidHyg.markers || []).length + (_fidHyg.danger_claims || []).length
+          + (_fidHyg.contradictions || []).length);
+        _fidLine += ' · 答案卫生 ❌' + (_hm ? ' ' + esc(String(_hm)) + ' 项' : '');
+      } else if (_fidHyg.clean === true) {
+        _fidLine += ' · 答案卫生 ✅';
+      }
       const _fidCost = _fidOnt.cost || {};
       if (_fidCost.tokens != null) {
         _fidLine += ' · 成本 ' + esc(String(_fidCost.tokens)) + ' tok'
