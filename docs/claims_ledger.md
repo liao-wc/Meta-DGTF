@@ -24,7 +24,7 @@
 2. 不允许把 mechanism 写成 validated；
 3. 每次提升状态必须引用可复现证据路径；
 4. C4–C7 若要推进，必须另立预注册实验，不能用户评审替代。
-| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（95/95 + blind 13/13） | mechanism |
+| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（96/96 + blind 14/14） | mechanism |
 | C14 | 预注册盲题可运行 | 新问题+运行前写定期望 | docs/blind_v1_results.json（4/4）；仍非外部盲评 | mechanism |
 | C15 | 外部盲评包可导出 | 匿名样本+rubric+评分模板 | docs/blind_review_v1/review_sheet.jsonl（8 条） | mechanism |
 | C16 | 过程保真与语义质量可分离 | 同批样本的过程分与语义 proxy 分 | docs/blind_review_v1/scores_summary_cloud_groups.json（盲测 1.33 / 生产 3.71）、blind_cloud_contrast_20261104.json（BL-03 local 1 vs cloud 3） | mechanism |
@@ -208,3 +208,6 @@
 | C194 | v6 可达 tension=5 且 overall 4 | 第九次盲评 | docs/blind_standalone_v6/scores_reviewer.json | mechanism |
 | C195 | 边界改写 vs 被吸收的界线清楚 | 第九次盲评 | docs/blind_standalone_v6/scores_reviewer.json（界线不明） | refuted |
 | C196 | 三条件必要/充分性已论证 | 第九次盲评 | docs/blind_standalone_v6/scores_reviewer.json（混用未论证） | refuted |
+| C197 | v7 可达 substance=5/falsifiability=5 且 overall 4 | 第十次盲评 | docs/blind_standalone_v7/scores_reviewer.json | mechanism |
+| C198 | v7 的「创造」定义前后一致 | 第十次盲评 | docs/blind_standalone_v7/scores_reviewer.json（定义漂移） | refuted |
+| C199 | 未被执行/采纳的不可推导差异仍算创造 | 第十次盲评 | docs/blind_standalone_v7/scores_reviewer.json（被排除） | refuted |

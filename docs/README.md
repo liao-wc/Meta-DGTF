@@ -22,6 +22,7 @@
 | `docs/ontology/answer_hygiene_20261104.md` | **答案卫生**：真实 pack 仍含 WEB-NEED；仅检测未阻断 |
 | `docs/ontology/answer_integrity_audit_20261104.md` | **答案完整性**：3/3 模板泄漏；clean_n=0 |
 | `docs/ontology/resume_ckpt_cli_20261105.md` | **续跑 CLI**：--resume-ckpt；预算需大于累计消耗 |
+| `docs/ontology/standalone_v7_blind_20261105.md` | **v7 substance/falsifiability 5**：创造定义漂移 |
 | `docs/ontology/standalone_v6_blind_20261105.md` | **v6 tension=5, overall 4**：边界改写判据未论证 |
 | `docs/ontology/standalone_v5_blind_20261105.md` | **v5 directness=5, overall 4**：定义循环消失；动态命题未论证 |
 | `docs/ontology/standalone_v4_blind_20261105.md` | **首次 overall 4**：自然/符号秩序区分；但定义循环未破 |
