@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 133,
+ "n": 135,
  "counts": {
-  "mechanism": 77,
+  "mechanism": 78,
   "speculative": 4,
   "metaphor": 1,
   "partial": 7,
-  "refuted": 44
+  "refuted": 45
  },
  "missing": [],
  "bad": [],
@@ -1371,6 +1371,27 @@
   },
   {
    "id": "C133",
+   "status": "refuted",
+   "paths": [
+    "docs/after_label_fix_real_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C134",
+   "status": "mechanism",
+   "paths": [
+    "docs/ontology/remove_all_actions_false_positive_20261104.md",
+    "scripts/test_after_label_fix.py"
+   ],
+   "exists": 2,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C135",
    "status": "refuted",
    "paths": [
     "docs/after_label_fix_real_latest.json"

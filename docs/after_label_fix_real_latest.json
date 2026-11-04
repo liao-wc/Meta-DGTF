@@ -29,11 +29,9 @@
  "md_has_过程层达标44": false,
  "md_hygiene": {
   "markers": [],
-  "danger": [
-   "所有行动"
-  ],
+  "danger": [],
   "contradictions": [],
-  "clean": false
+  "clean": true
  },
  "answer_hygiene": {
   "markers": [],

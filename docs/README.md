@@ -7,6 +7,7 @@
 | 文档 | 用途 |
 |---|---|
 | `docs/research/README.md` | **可证伪研究议程 v0**：宇宙/文明/创造/命运四条线；全部 not_started，不冒充结果 |
+| `docs/ontology/remove_all_actions_false_positive_20261104.md` | **误报移除**：所有行动不是泄漏；检测 clean≠答案可用 |
 | `docs/ontology/after_label_fix_real_20261104.md` | **新口径真实复盘**：clean/4/4 矛盾消失，但仍有“所有行动” |
 | `docs/ontology/layer_label_20261104.md` | **过程层达标口径**：4/4 不再被误读为答案无缺口 |
 | `docs/ontology/clean_label_20261104.md` | **clean 口径**：过程 clean 明确化；语义矛盾未全修 |
