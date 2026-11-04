@@ -1,0 +1,61 @@
+{
+ "schema": "dgtf.layer_scheduler_dialectic_real.v1",
+ "pack": "20261104_202650_如何理解创造与秩序的关系.packed.json",
+ "question": "如何理解创造与秩序的关系？",
+ "entry_policy": "dialectic",
+ "goal": {
+  "policy": "dialectic",
+  "start": "descend|ascend",
+  "end": "all",
+  "started": true,
+  "reached_end": true,
+  "traversed": [
+   "0",
+   "1",
+   "both",
+   "all"
+  ],
+  "can_stop": true
+ },
+ "policy_path": [
+  "dialectic",
+  "ascend",
+  "descend"
+ ],
+ "current_policy": "descend",
+ "trace": [
+  [
+   "0",
+   "run"
+  ],
+  [
+   "1",
+   "run"
+  ],
+  [
+   null,
+   "jump_policy"
+  ],
+  [
+   "both",
+   "run"
+  ],
+  [
+   "all",
+   "run"
+  ]
+ ],
+ "views": [
+  "0",
+  "1",
+  "both",
+  "all"
+ ],
+ "quality": {
+  "answer_ready": false,
+  "answer_quality": "unverified"
+ },
+ "tokens": 216906,
+ "calls": 152,
+ "note": "真实 dialectic：0→1→both→all 到 all 停；中间 auto jump ascend→descend；质量 unverified"
+}

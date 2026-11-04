@@ -80,6 +80,10 @@ class LayerScheduler:
         self.traversed = []
         self.current_policy = self.entry_policy
         self.policy_path = [self.entry_policy]
+        if self.entry_policy == "dialectic":
+            # dialectic 可从 ascend/descend 进入；默认 ascend 入口
+            self.current_policy = "ascend"
+            self.policy_path = ["dialectic", "ascend"]
         self.goal = _goal_status(self.entry_policy, self.traversed)
         self.enforce = bool(enforce)
         self.guard_path = _Path(guard_path) if guard_path else default_guard_path()
@@ -121,6 +125,12 @@ class LayerScheduler:
         return any(k in q for k in ("冲突", "矛盾", "张力", "对立", "二选一", "是否必须"))
 
     def _skip_reason(self, entry: str) -> str:
+        # 终点层不可跳过：否则 policy 终点永远无法兑现
+        _end = str((self.goal or {}).get("end") or "")
+        if entry and entry == _end:
+            return ""
+        if _end == "all" and entry in ("both", "all"):
+            return ""
         if self.allow_relaxed and self.qtype == "fact" \
                 and not self.state["tension_seen"] \
                 and int(self.state.get("answers1") or 0) > 0:

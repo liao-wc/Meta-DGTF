@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 87,
+ "n": 90,
  "counts": {
-  "mechanism": 48,
+  "mechanism": 50,
   "speculative": 4,
   "metaphor": 1,
   "partial": 7,
-  "refuted": 27
+  "refuted": 28
  },
  "missing": [],
  "bad": [],
@@ -889,6 +889,36 @@
    "status": "mechanism",
    "paths": [
     "docs/layer_scheduler_ascend_real_20261104.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C88",
+   "status": "mechanism",
+   "paths": [
+    "docs/layer_scheduler_dialectic_real_20261104.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C89",
+   "status": "refuted",
+   "paths": [
+    "docs/layer_scheduler_dialectic_real_20261104.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C90",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_traversal_end_protection.py"
    ],
    "exists": 1,
    "missing": [],
