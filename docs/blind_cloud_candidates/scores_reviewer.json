@@ -1,0 +1,14 @@
+{
+ "reviewer": "fresh-blind-candidates",
+ "blind_package": "docs/blind_cloud_candidates/answer.md",
+ "scores": {
+  "directness": 2,
+  "substance": 2,
+  "falsifiability": 2,
+  "tension": 3,
+  "novelty": 3,
+  "overall": 2
+ },
+ "biggest_defect": "偷换论题且未交付：答案区用可判定的取证子问题替换了不可判定的原问题，把换题后的三条结案当答案；唯一正面回答（L56『是签字位置怎么摆』）只在『未经人工确认』的候选里，且被元层『不是位置问题，是产量问题』在字面上推翻——全文没有任何一处选定并展开一个关于创造—秩序的理解。",
+ "note": "独立 fresh 评审；重点评答案节+候选答案；未做外部核验"
+}
