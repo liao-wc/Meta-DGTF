@@ -2,11 +2,11 @@
  "schema": "dgtf.claims_audit.v1",
  "n": 106,
  "counts": {
-  "mechanism": 61,
+  "mechanism": 62,
   "speculative": 4,
   "metaphor": 1,
   "partial": 7,
-  "refuted": 33
+  "refuted": 32
  },
  "missing": [],
  "bad": [],
@@ -1086,9 +1086,11 @@
   },
   {
    "id": "C106",
-   "status": "refuted",
-   "paths": [],
-   "exists": 0,
+   "status": "mechanism",
+   "paths": [
+    "docs/layer_scheduler_auto_enforce_real_20261104.json"
+   ],
+   "exists": 1,
    "missing": [],
    "ok": true
   }

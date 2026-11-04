@@ -1,0 +1,42 @@
+{
+ "schema": "dgtf.layer_scheduler_auto_enforce_real.v1",
+ "pack": "20261104_210840_现有框架应继续默认优先吗.packed.json",
+ "question": "现有框架应继续默认优先吗？",
+ "entry_policy": "descend",
+ "policy_source": "auto_suggest",
+ "enforce": true,
+ "shadow": false,
+ "goal": {
+  "policy": "descend",
+  "start": "1",
+  "end": "0",
+  "started": true,
+  "reached_end": true,
+  "traversed": [
+   "1",
+   "0"
+  ],
+  "can_stop": true
+ },
+ "trace": [
+  [
+   "1",
+   "run"
+  ],
+  [
+   "0",
+   "run"
+  ]
+ ],
+ "views": [
+  "1",
+  "0"
+ ],
+ "tokens": 77220,
+ "calls": 61,
+ "quality": {
+  "answer_ready": false,
+  "answer_quality": "unverified"
+ },
+ "note": "真实 enforce：auto_suggest 选中 descend，起点 1→终点 0；App/默认仍不自动"
+}
