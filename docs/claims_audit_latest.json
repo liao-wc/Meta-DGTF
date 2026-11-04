@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 18,
+ "n": 19,
  "counts": {
-  "mechanism": 8,
+  "mechanism": 9,
   "speculative": 4,
   "metaphor": 1,
   "partial": 3,
@@ -170,6 +170,16 @@
    "status": "refuted",
    "paths": [
     "docs/truncation_audit_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C19",
+   "status": "mechanism",
+   "paths": [
+    "docs/formal/道生三阶-形式语义与不变量_v1.md"
    ],
    "exists": 1,
    "missing": [],

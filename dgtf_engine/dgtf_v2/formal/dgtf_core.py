@@ -28,6 +28,8 @@ INVARIANTS = [
      "text": "可追到引擎版本/文件/提交，产物不是无源文本"},
     {"id": "I5", "name": "递归有界留痕", "contract": "rounds",
      "text": "进入的层必须有圈数与停止理由，不得无记录空转"},
+    {"id": "I6", "name": "verified 不冒充 ready", "contract": "readiness",
+     "text": "answer_quality=verified 但 answer_ready=false 时，必须写明截断/未完成原因"},
 ]
 
 
@@ -80,7 +82,8 @@ def build_trace(pack: dict | None) -> dict:
         "contracts": contracts,
         "provenance": p.get("provenance"),
         "quality": {"answer_ready": q.get("answer_ready"),
-                    "answer_quality": q.get("answer_quality")},
+                    "answer_quality": q.get("answer_quality"),
+                    "answer_ready_reason": q.get("answer_ready_reason")},
         "packed": bool(p),
     }
 
@@ -207,9 +210,27 @@ def _check_rounds(trace: dict) -> dict:
                {"entered": entered})
 
 
+def _check_readiness_honesty(trace: dict) -> dict:
+    i = INVARIANTS[6]
+    q = _d(trace.get("quality"))
+    aq = str(q.get("answer_quality") or "")
+    ar = q.get("answer_ready")
+    if not aq:
+        return _mk(i, "NA", "无 answer_quality 读数")
+    if aq == "verified" and ar is False:
+        reason = _s(q.get("answer_ready_reason")).strip()
+        if not reason:
+            return _mk(i, "FAIL", "verified 但未 ready，且无原因说明")
+        return _mk(i, "PASS", "verified 但未 ready，已明确原因",
+                   {"reason": reason[:160]})
+    return _mk(i, "PASS", "ready/verified 状态无需截断说明",
+               {"answer_ready": ar, "answer_quality": aq})
+
+
 def validate_trace(trace: dict) -> dict:
     checks = [_check_zero(trace), _check_one(trace), _check_both(trace),
-              _check_all(trace), _check_provenance(trace), _check_rounds(trace)]
+              _check_all(trace), _check_provenance(trace), _check_rounds(trace),
+              _check_readiness_honesty(trace)]
     passed = sum(1 for c in checks if c["status"] == "PASS")
     failed = [c for c in checks if c["status"] == "FAIL"]
     na = [c for c in checks if c["status"] == "NA"]
