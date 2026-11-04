@@ -24808,6 +24808,9 @@ class MetaDGTF:
             "keep": keep,
             "rounds": rounds,
             "dispatch": {},
+            "layer_scheduler": (getattr(self, "_layer_sched", None).snapshot()
+                                if getattr(self, "_layer_sched", None) is not None
+                                else {"schema": "dgtf.layer_scheduler.v0", "enabled": False}),
             "channels": list(self.channels),
             "self_text": self.self_text,
             "decidability": self.decidability_result,
@@ -27828,6 +27831,17 @@ class MetaDGTF:
             order_wo0 = [e for e in dispatch["order"] if e != "0"]
             dispatch["order"] = ["0"] + order_wo0
 
+        self._layer_sched = None
+        try:
+            from dgtf_v2.layer_state_machine import LayerScheduler
+            _ls_enforce = str(__import__("os").environ.get("DGTF_LAYER_SCHEDULER", "")).strip().lower() in ("1", "on", "true", "yes")
+            _ls_policy = str((self.config.get("actions") or {}).get("traversal_policy") or __import__("os").environ.get("DGTF_TRAVERSAL_POLICY") or "ascend")
+            self._layer_sched = LayerScheduler(
+                str(getattr(self, "_question", "") or ""),
+                list(dispatch["order"]), enforce=_ls_enforce,
+                entry_policy=_ls_policy)
+        except Exception:  # noqa: BLE001
+            self._layer_sched = None
         self.vp(f"\n{'─'*60}\n🎛 调度："
                 f"{' → '.join(_LAYER_LABEL[e] for e in dispatch['order']) or '（空）'}"
                 f"　圈数上限 "
@@ -27846,6 +27860,13 @@ class MetaDGTF:
             self.vp(f"   ⚠️ 跳过 {sk['entry']}：{sk['reason']}")
 
         for entry in dispatch["order"]:
+            if getattr(self, "_layer_sched", None) is not None:
+                _dec = self._layer_sched.before_layer(entry, self._results)
+                if _dec.get("action") == "skip":
+                    if self._layer_sched.enforce:
+                        self.vp(f"   ⏭ [layer-sched] 跳过 {entry}：{_dec.get('why')}")
+                        continue
+                    self.vp(f"   ◌ [layer-sched shadow] 计划跳过 {entry}：{_dec.get('why')}")
             # ★ [断点续跑] 已完成的层直接跳过（不重跑）。
             if entry in self._results:
                 self.vp(f"\n{'═'*60}\n【{entry}】{_LAYER_LABEL[entry]}"
@@ -27877,6 +27898,8 @@ class MetaDGTF:
                         f"（螺旋上限 {rounds[entry]} 圈）\n{'═'*60}")
                 self._results[entry] = self._run_layer(
                     entry, self._rounds.get(entry, 0))
+                if getattr(self, "_layer_sched", None) is not None:
+                    self._layer_sched.after_layer(entry, self._results.get(entry))
             except Exception as exc:
                 logger.error("串行 %s 失败: %s", entry, exc, exc_info=True)
                 reason = self._note_layer_failure(entry, exc)

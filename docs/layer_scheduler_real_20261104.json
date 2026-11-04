@@ -1,0 +1,90 @@
+{
+ "schema": "dgtf.layer_scheduler_real.v1",
+ "pack": "20261104_190523_水的沸点是多少.packed.json",
+ "question": "水的沸点是多少",
+ "route": [
+  "0",
+  "1",
+  "both",
+  "all"
+ ],
+ "dispatch": [
+  "0",
+  "1",
+  "both",
+  "all"
+ ],
+ "layer_scheduler": {
+  "schema": "dgtf.layer_scheduler.v0",
+  "entry_policy": "ascend",
+  "qtype": "fact",
+  "entry_route": [
+   "0",
+   "1",
+   "both",
+   "all"
+  ],
+  "route": [
+   "0",
+   "1",
+   "both",
+   "all"
+  ],
+  "enforce": false,
+  "shadow": true,
+  "state": {
+   "unknown_n": 0,
+   "candidates0": 0,
+   "amps0": 0,
+   "answers1": 0,
+   "citations1": 0,
+   "threads_both": 0,
+   "adjudications": 0,
+   "actions_all": 0,
+   "residual_all": 0,
+   "tension_seen": false,
+   "decision_goal": false,
+   "fact_goal": true
+  },
+  "trace": [
+   {
+    "layer": "0",
+    "action": "run",
+    "why": "",
+    "entry_policy": "ascend",
+    "enforced": false,
+    "shadow": true
+   },
+   {
+    "layer": "1",
+    "action": "run",
+    "why": "",
+    "entry_policy": "ascend",
+    "enforced": false,
+    "shadow": true
+   },
+   {
+    "layer": "both",
+    "action": "skip",
+    "why": "无张力信号（0/1 无 threads/amps，题面无冲突）",
+    "entry_policy": "ascend",
+    "enforced": false,
+    "shadow": true
+   },
+   {
+    "layer": "all",
+    "action": "skip",
+    "why": "无整合/决策目标（题面不要求 all）",
+    "entry_policy": "ascend",
+    "enforced": false,
+    "shadow": true
+   }
+  ],
+  "note": "三公式是默认入口路线；状态机只在运行中动态选层，不重写公式"
+ },
+ "quality": {
+  "answer_ready": false,
+  "answer_quality": "unverified"
+ },
+ "note": "真实本地跑一次；state machine default shadow，planned skip both/all 但实际 dispatch 仍全跑"
+}

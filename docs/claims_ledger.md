@@ -24,7 +24,7 @@
 2. 不允许把 mechanism 写成 validated；
 3. 每次提升状态必须引用可复现证据路径；
 4. C4–C7 若要推进，必须另立预注册实验，不能用户评审替代。
-| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（17/17 + blind 4/4） | mechanism |
+| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（18/18 + blind 4/4） | mechanism |
 | C14 | 预注册盲题可运行 | 新问题+运行前写定期望 | docs/blind_v1_results.json（4/4）；仍非外部盲评 | mechanism |
 | C15 | 外部盲评包可导出 | 匿名样本+rubric+评分模板 | docs/blind_review_v1/review_sheet.jsonl（8 条） | mechanism |
 | C16 | 过程保真与语义质量可分离 | 同批样本的过程分与语义 proxy 分 | docs/blind_review_v1/scores_summary_cloud_groups.json（盲测 1.33 / 生产 3.71）、blind_cloud_contrast_20261104.json（BL-03 local 1 vs cloud 3） | mechanism |
@@ -64,5 +64,7 @@
 | C50 | 引擎调度层已接入实时层状态机（shadow） | 运行中 before/after layer 决策记录 | dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.3.1.py；dgtf_engine/dgtf_v2/layer_state_machine.py | mechanism |
 | C51 | 实时状态机默认强制选层 | DGTF_LAYER_SCHEDULER=on 默认 | docs/ontology/state_driven_layers_v1.md（默认 shadow，enforce=off） | refuted |
 | C52 | 状态机可零成本 runtime replay | 20 份产物/80 entry 重放 | docs/ontology/layer_scheduler_replay_20261104.md；docs/layer_scheduler_replay_latest.json | mechanism |
-| C53 | v0 状态机 runtime shadow 已在省层 | 真实 runtime trace | docs/ontology/layer_scheduler_replay_20261104.md（仅 replay 19/80，非在线） | refuted |
+| C53 | v0 状态机 runtime 已实际省层 | 真实 dispatch 跳层 | docs/ontology/layer_scheduler_real_20261104.md（planned skip both/all，但 dispatch 全跑） | refuted |
 | C54 | qtype-aware replay 可 skip 19 且 risk=0 | 20 份/80 entry 重放 | docs/layer_scheduler_replay_latest.json | mechanism |
+| C55 | 引擎真实运行可写出 layer_scheduler trace | 本地真跑 pack | docs/ontology/layer_scheduler_real_20261104.md；docs/layer_scheduler_real_20261104.json | mechanism |
+| C56 | 运行时状态机已按状态实际跳过层 | dispatch 少层 | docs/layer_scheduler_real_20261104.json（dispatch=0,1,both,all，shadow） | refuted |
