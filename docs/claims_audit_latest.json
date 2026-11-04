@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 305,
+ "n": 308,
  "counts": {
-  "mechanism": 168,
+  "mechanism": 170,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
-  "refuted": 122
+  "refuted": 123
  },
  "missing": [],
  "bad": [],
@@ -3126,6 +3126,36 @@
    "status": "refuted",
    "paths": [
     "docs/policy_force_rerun_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C307",
+   "status": "mechanism",
+   "paths": [
+    "docs/dialectic_entries_dry_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C308",
+   "status": "mechanism",
+   "paths": [
+    "docs/dialectic_entries_dry_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C309",
+   "status": "refuted",
+   "paths": [
+    "docs/release_readiness_latest.json"
    ],
    "exists": 1,
    "missing": [],

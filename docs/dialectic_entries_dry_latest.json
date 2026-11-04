@@ -1,0 +1,74 @@
+{
+ "schema": "dgtf.dialectic_entries_dry.v1",
+ "descend": {
+  "pack": "20261105_073357_如何理解创造与秩序的关系.packed.json",
+  "goal": {
+   "policy": "dialectic",
+   "start": "1",
+   "start_layers": [
+    "1",
+    "0",
+    "1"
+   ],
+   "start_policies": [
+    "descend",
+    "ascend"
+   ],
+   "start_completed": true,
+   "end": "all",
+   "started": true,
+   "reached_end": true,
+   "traversed": [
+    "1",
+    "0",
+    "both",
+    "all"
+   ],
+   "can_stop": true
+  },
+  "executed": [
+   "1",
+   "0",
+   "1",
+   "both",
+   "all"
+  ],
+  "tokens": 1257
+ },
+ "ascend": {
+  "pack": "20261105_073552_如何理解创造与秩序的关系.packed.json",
+  "goal": {
+   "policy": "dialectic",
+   "start": "0",
+   "start_layers": [
+    "0",
+    "1",
+    "0"
+   ],
+   "start_policies": [
+    "ascend",
+    "descend"
+   ],
+   "start_completed": true,
+   "end": "all",
+   "started": true,
+   "reached_end": true,
+   "traversed": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "can_stop": true
+  },
+  "executed": [
+   "0",
+   "1",
+   "0",
+   "both",
+   "all"
+  ],
+  "tokens": 1256
+ },
+ "dry_layers": true
+}

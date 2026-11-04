@@ -27882,8 +27882,8 @@ class MetaDGTF:
                 "DGTF_JUMP_AUTO", "on")).strip().lower() not in (
                     "0", "off", "false", "no")
             _ls_dial = str(
-                (self.config.get("actions") or {}).get("dialectic_entry")
-                or __import__("os").environ.get("DGTF_DIALECTIC_ENTRY")
+                __import__("os").environ.get("DGTF_DIALECTIC_ENTRY")
+                or (self.config.get("actions") or {}).get("dialectic_entry")
                 or "descend")
             self._layer_sched = LayerScheduler(
                 str(getattr(self, "_question", "") or ""),
@@ -27956,13 +27956,19 @@ class MetaDGTF:
         try:
             _ls_entry = str(getattr(self._layer_sched, "entry_policy", "") or "ascend")
             _ls_root_end = str(((self._layer_sched.goal or {}).get("end") or ""))
+            _ls_start_prefix = list(
+                (self._layer_sched.goal or {}).get("start_layers") or [])
+            for _sp0 in _ls_start_prefix:
+                self._layer_sched.mark_forced(_sp0)
             _ls_frames = [{"queue": list(_ls_queue), "i": 0,
                            "executed": [], "end": _ls_root_end,
                            "policy": _ls_entry, "parent": None}]
         except Exception:
+            _ls_start_prefix = []
             _ls_frames = [{"queue": list(_ls_queue), "i": 0,
                            "executed": [], "end": "", "policy": "",
                            "parent": None}]
+        _ls_start_pos = 0
         while True:
             if _ls_i >= len(_ls_queue):
                 if len(_ls_frames) > 1:
@@ -27975,6 +27981,14 @@ class MetaDGTF:
                 break
             entry = _ls_queue[_ls_i]
             _ls_i += 1
+            _is_start_next = bool(
+                len(_ls_frames) == 1
+                and _ls_start_pos < len(_ls_start_prefix)
+                and str(entry) == str(_ls_start_prefix[_ls_start_pos]))
+            if _is_start_next and entry in self._results:
+                self._results.pop(entry, None)
+                self.vp(f"   ↻ [layer-sched] 固定入口前缀 {_ls_start_pos + 1}/"
+                        f"{len(_ls_start_prefix)}：强制重执行 {entry}")
             # ★ [断点续跑] 已完成的层直接跳过（不重跑）；先于 before_layer，
             #   避免把「复用快照」误记成一次新的 run。
             if entry in self._results:
@@ -28041,6 +28055,10 @@ class MetaDGTF:
                         entry, self._results.get(entry))
                     self._layer_sched.mark_executed(
                         entry, int(self._rounds.get(entry, 0) or 0))
+                    if (len(_ls_frames) == 1
+                            and _ls_start_pos < len(_ls_start_prefix)
+                            and str(entry) == str(_ls_start_prefix[_ls_start_pos])):
+                        _ls_start_pos += 1
                     if _ls_added and self._layer_sched.enforce:
                         for _a in _ls_added:
                             if _a not in _ls_queue:

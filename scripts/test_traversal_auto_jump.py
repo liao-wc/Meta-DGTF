@@ -9,7 +9,9 @@ def ck(n,c,d=""):
     print(("PASS " if c else "FAIL ")+n+(("  "+str(d)) if (not c and d) else ""))
     if not c: fails.append(n)
 s=LayerScheduler('辩证整合',['0','1','both','all'],enforce=False,entry_policy='dialectic',qtype='conflict')
-# 初始 current_policy=dialectic，不自动拼；先手动设成 ascend
+# 先完成固定前缀 1→0→1（新定义），自动跳才允许发生
+for _e in ('1','0','1'):
+    s.mark_executed(_e)
 s.current_policy='ascend'; s.policy_path=['dialectic','ascend']
 s.after_layer('1',{'candidates':[1],'threads':[1]})
 ck('dialectic 1 后跳 descend', s.current_policy=='descend',s.current_policy)
