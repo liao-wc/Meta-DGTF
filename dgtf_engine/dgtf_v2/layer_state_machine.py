@@ -82,7 +82,7 @@ class LayerScheduler:
                  entry_policy: str = "ascend", qtype: str = "",
                  guard: dict | None = None, guard_path=None,
                  allow_relaxed: bool = False, max_added: int = 2,
-                 policy_source: str = "explicit"):
+                 policy_source: str = "explicit", auto_jump: bool = False):
         self.question = str(question or "")
         self.route = [str(x) for x in (route or [])]
         self.entry_policy = str(entry_policy or "ascend")
@@ -98,6 +98,7 @@ class LayerScheduler:
             self.policy_path = ["dialectic", "ascend"]
         self.goal = _goal_status(self.entry_policy, self.traversed)
         self.enforce = bool(enforce)
+        self.auto_jump_enabled = bool(auto_jump)
         self.guard_path = _Path(guard_path) if guard_path else default_guard_path()
         self.guard = dict(guard if guard is not None else load_guard(self.guard_path))
         self.allow_relaxed = bool(allow_relaxed)
@@ -249,6 +250,42 @@ class LayerScheduler:
 
     def take_jump(self) -> dict:
         return self.pending_jumps.pop(0) if self.pending_jumps else {}
+
+    def auto_request(self, entry: str) -> dict:
+        """状态驱动任意下一层：不按 0→1→both→all 顺序，按当前信号选。
+
+        只在显式开启 DGTF_JUMP_AUTO=on 时由引擎调用；
+        不是固定序列，允许 1→0 回跳、0→both 跨层、all→0 回看。
+        """
+        if not self.auto_jump_enabled:
+            return {}
+        executed = [str(r.get("layer")) for r in self.trace
+                    if isinstance(r, dict) and r.get("action") == "executed"]
+        executed_set = set(executed)
+        end = str((self.goal or {}).get("end") or "")
+        cand = []
+        # 0：未判定/悬置信号；已跑过 all/both 仍可回跳 0
+        if int(self.state.get("unknown_n") or 0) > 0 and (
+                "0" not in executed_set or entry in ("both", "all")):
+            cand.append(("0", 4 + int(self.state.get("unknown_n") or 0)))
+        # 1：还没有答案；可跨过 both 先补 1
+        if int(self.state.get("answers1") or 0) == 0 and "1" not in executed_set:
+            cand.append(("1", 3))
+        # both：张力信号；可跳过 1 直接进 both
+        if self.state.get("tension_seen") and "both" not in executed_set:
+            cand.append(("both", 5))
+        # all：已有张力线/裁决/决策目标；可跳过中间层
+        if int(self.state.get("threads_both") or 0) > 0 and "all" not in executed_set:
+            cand.append(("all", 6 + int(self.state.get("threads_both") or 0)))
+        if self.state.get("decision_goal") and "all" not in executed_set:
+            cand.append(("all", 6))
+        # 终点兜底：所有信号层都跑过仍没收束，直接跳终点
+        if not cand and end and end not in executed_set:
+            cand.append((end, 1))
+        if not cand:
+            return {}
+        target, _score = max(cand, key=lambda x: x[1])
+        return self.request_jump(target, "状态任意跳：%s 信号选中 %s" % (entry, target))
 
     def request_policy(self, target: str, why: str = "") -> dict:
         """任意 policy 跳转；终点仍按入口 policy 兑现。"""

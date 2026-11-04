@@ -24,7 +24,7 @@
 2. 不允许把 mechanism 写成 validated；
 3. 每次提升状态必须引用可复现证据路径；
 4. C4–C7 若要推进，必须另立预注册实验，不能用户评审替代。
-| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（125/125 + blind 21/21） | mechanism |
+| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（126/126 + blind 21/21） | mechanism |
 | C14 | 预注册盲题可运行 | 新问题+运行前写定期望 | docs/blind_v1_results.json（4/4）；仍非外部盲评 | mechanism |
 | C15 | 外部盲评包可导出 | 匿名样本+rubric+评分模板 | docs/blind_review_v1/review_sheet.jsonl（8 条） | mechanism |
 | C16 | 过程保真与语义质量可分离 | 同批样本的过程分与语义 proxy 分 | docs/blind_review_v1/scores_summary_cloud_groups.json（盲测 1.33 / 生产 3.71）、blind_cloud_contrast_20261104.json（BL-03 local 1 vs cloud 3） | mechanism |
@@ -285,3 +285,6 @@
 | C271 | policy 跳转可任意 ascend/descend/dialectic | scheduler.request_policy | scripts/test_arbitrary_jumps.py | mechanism |
 | C272 | 引擎可执行 DGTF_JUMP_PLAN 任意层序并补终点 | engine jump hook | scripts/test_arbitrary_jumps.py | mechanism |
 | C273 | 默认自动调度已完全任意跳转 | 代码审计 | docs/ontology/arbitrary_jumps_20261105.md（默认仍只做状态增层） | partial |
+| C274 | 状态信号可驱动非顺序跳转（0→both→all→1，all→0） | auto_request | scripts/test_arbitrary_state_jumps.py | mechanism |
+| C275 | 任意跳转默认开启 | 代码审计 | docs/ontology/state_driven_arbitrary_jumps_20261105.md（enforce 时默认 on，可 off） | mechanism |
+| C276 | 任意顺序组合已真云验证 | 真跑审计 | docs/ontology/state_driven_arbitrary_jumps_20261105.md（尚未） | refuted |
