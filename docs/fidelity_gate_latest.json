@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.fidelity_gate.v1",
- "ts": "2026-11-04 17:50:59",
+ "ts": "2026-11-04 17:52:27",
  "checks": [
   {
    "name": "trace_invariants",
@@ -34,7 +34,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/claims_audit.py --json docs/claims_audit_latest.json",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 38,\n \"counts\": {\n  \"mechanism\": 19,\n  \"speculative\": 4,\n  \"metaphor\": 1,\n  \"partial\": 4,\n  \"refuted\": 10\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 4,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
+    "stdout_tail": "{\n \"n\": 39,\n \"counts\": {\n  \"mechanism\": 20,\n  \"speculative\": 4,\n  \"metaphor\": 1,\n  \"partial\": 4,\n  \"refuted\": 10\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 4,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
     "stderr_tail": ""
    }
   },
@@ -82,6 +82,15 @@
     "stdout_tail": "PASS ascend 层序\nPASS descend 首 pass 是 1\nPASS descend 第二 pass 是 0\nPASS descend 引擎未支持\nPASS dialectic 有重访\nPASS dialectic 引擎未支持\nPASS unknown policy 安全\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
+  },
+  {
+   "name": "fullchain_audit",
+   "result": {
+    "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_fullchain_audit.py",
+    "rc": 0,
+    "stdout_tail": "out -> D:\\Meta-DGTF-道生三阶模型\\docs\\fullchain_latest.json\n{\n \"ok\": true,\n \"pack\": \"20261104_061716_成年人的正常静息心率范围是多少.packed.json\",\n \"stages\": [\n  {\n   \"stage\": \"find_pack\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"app_sidecar\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"dgtf_trace\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"dao_semantic\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"research_agenda\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"sidecar_trace_contract\",\n   \"ok\": true\n  }\n ]\n}\nTOTAL 0 FAIL\n",
+    "stderr_tail": ""
+   }
   }
  ],
  "blind_evidence": {
@@ -100,7 +109,7 @@
  },
  "claims_ledger": true,
  "claims_has_speculative": true,
- "pass": 9,
+ "pass": 10,
  "fail": 0,
  "ok": true
 }
