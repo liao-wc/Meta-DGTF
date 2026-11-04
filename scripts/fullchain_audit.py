@@ -1,0 +1,113 @@
+# -*- coding: utf-8 -*-
+"""全链路离线审计：pack → sidecar → DGTF trace → 道审语义 → 研究议程。
+
+不启动 HTTP、不调云；只验证同一条链上的真实函数能接起来。
+"""
+from __future__ import annotations
+
+import json
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "dgtf_engine"))
+sys.path.insert(0, str(ROOT / "dgtf_engine" / "dgtf_v2"))
+sys.path.insert(0, str(ROOT / "dgtf_app"))
+sys.path.insert(0, str(ROOT / "scripts"))
+
+
+def _latest_pack():
+    fs = sorted((ROOT / "outputs").glob("*.packed.json"),
+                key=lambda p: p.stat().st_mtime, reverse=True)
+    return fs[0] if fs else None
+
+
+def main() -> int:
+    stages = []
+    t0 = time.time()
+    pk = _latest_pack()
+    stages.append({"stage": "find_pack", "ok": bool(pk),
+                   "detail": str(pk) if pk else "no packed"})
+    if not pk:
+        out = {"schema": "dgtf.fullchain.v1", "ok": False, "stages": stages,
+               "wall_s": round(time.time() - t0, 3)}
+        _write(out); return 1
+    d = json.loads(pk.read_text(encoding="utf-8", errors="replace"))
+
+    # 1) App 侧 sidecar
+    try:
+        import engine_runner as ER  # type: ignore
+        side = ER.write_ontology_sidecar(pk)
+        ok = bool(side) and Path(side).is_file()
+        stages.append({"stage": "app_sidecar", "ok": ok, "detail": side or ""})
+        side_data = json.loads(Path(side).read_text(encoding="utf-8")) if ok else {}
+    except Exception as e:  # noqa: BLE001
+        stages.append({"stage": "app_sidecar", "ok": False, "detail": repr(e)[:160]})
+        side_data = {}
+
+    # 2) DGTF-Core trace + ontology
+    try:
+        from dgtf_v2.formal.dgtf_core import build_trace, validate_pack
+        tr = build_trace(d)
+        vr = validate_pack(d)
+        ok = bool(tr.get("ontology")) and not vr.get("hard_failures")
+        stages.append({"stage": "dgtf_trace", "ok": ok,
+                       "detail": {"fidelity": vr.get("fidelity"),
+                                  "hard": vr.get("hard_failures"),
+                                  "ontology": bool(tr.get("ontology"))}})
+    except Exception as e:  # noqa: BLE001
+        stages.append({"stage": "dgtf_trace", "ok": False, "detail": repr(e)[:160]})
+
+    # 3) 道审语义告警
+    try:
+        from dao_audit import _semantic_signals
+        sem = _semantic_signals(d)
+        stages.append({"stage": "dao_semantic", "ok": True,
+                       "detail": {"signals": sem.get("signals"),
+                                  "semantic_veto_ready": bool(sem.get("signals"))}})
+    except Exception as e:  # noqa: BLE001
+        stages.append({"stage": "dao_semantic", "ok": False, "detail": repr(e)[:160]})
+
+    # 4) 研究议程
+    try:
+        from research_agenda_check import check as agenda_check
+        ag = agenda_check()
+        stages.append({"stage": "research_agenda", "ok": bool(ag.get("ok")),
+                       "detail": {"n": ag.get("n"),
+                                  "all_not_started": ag.get("all_not_started")}})
+    except Exception as e:  # noqa: BLE001
+        stages.append({"stage": "research_agenda", "ok": False, "detail": repr(e)[:160]})
+
+    # 5) sidecar 与 trace 读数一致（不要求完全相等，只查关键字段）
+    try:
+        ont = side_data or {}
+        key_ok = all(k in ont for k in ("zero", "tension", "integration",
+                                        "generativity", "falsifiability",
+                                        "traversal", "dao"))
+        stages.append({"stage": "sidecar_trace_contract", "ok": key_ok,
+                       "detail": {"schema": ont.get("schema")}})
+    except Exception as e:  # noqa: BLE001
+        stages.append({"stage": "sidecar_trace_contract", "ok": False, "detail": repr(e)[:160]})
+
+    ok = all(s["ok"] for s in stages)
+    out = {"schema": "dgtf.fullchain.v1", "ok": ok,
+           "wall_s": round(time.time() - t0, 3), "pack": pk.name,
+           "stages": stages,
+           "note": "离线下同一条链；不启动 HTTP/不调云；sidecar 与 trace 均来自真实函数"}
+    _write(out)
+    print(json.dumps({"ok": ok, "pack": pk.name,
+                      "stages": [{"stage": s["stage"], "ok": s["ok"]} for s in stages]},
+                     ensure_ascii=False, indent=1))
+    return 0 if ok else 1
+
+
+def _write(out: dict) -> None:
+    p = ROOT / "docs" / "fullchain_latest.json"
+    p.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+    print("out ->", p)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+

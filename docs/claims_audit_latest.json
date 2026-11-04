@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 38,
+ "n": 39,
  "counts": {
-  "mechanism": 19,
+  "mechanism": 20,
   "speculative": 4,
   "metaphor": 1,
   "partial": 4,
@@ -379,6 +379,17 @@
     "docs/ontology/traversal_engine_design_v1.md"
    ],
    "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C39",
+   "status": "mechanism",
+   "paths": [
+    "docs/fullchain_audit_20261104.md",
+    "docs/fullchain_latest.json"
+   ],
+   "exists": 2,
    "missing": [],
    "ok": true
   }
