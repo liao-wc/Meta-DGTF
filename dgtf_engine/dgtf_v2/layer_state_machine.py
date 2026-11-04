@@ -66,7 +66,8 @@ def infer_qtype(question: str) -> str:
 class LayerScheduler:
     def __init__(self, question: str = "", route=None, enforce: bool = False,
                  entry_policy: str = "ascend", qtype: str = "",
-                 guard: dict | None = None, guard_path=None):
+                 guard: dict | None = None, guard_path=None,
+                 allow_relaxed: bool = False):
         self.question = str(question or "")
         self.route = [str(x) for x in (route or [])]
         self.entry_policy = str(entry_policy or "ascend")
@@ -75,6 +76,7 @@ class LayerScheduler:
         self.enforce = bool(enforce)
         self.guard_path = _Path(guard_path) if guard_path else default_guard_path()
         self.guard = dict(guard if guard is not None else load_guard(self.guard_path))
+        self.allow_relaxed = bool(allow_relaxed)
         self.trace = []
         self.state = {
             "unknown_n": 0, "candidates0": 0, "amps0": 0,
@@ -111,6 +113,10 @@ class LayerScheduler:
         return any(k in q for k in ("冲突", "矛盾", "张力", "对立", "二选一", "是否必须"))
 
     def _skip_reason(self, entry: str) -> str:
+        if self.allow_relaxed and self.qtype == "fact" \
+                and not self.state["tension_seen"] \
+                and int(self.state.get("answers1") or 0) > 0:
+            return "relaxed 实验：fact 已有 1 层候选且无张力，试探跳过"
         if entry == "both" and not self.state["tension_seen"] \
                 and not self._tension_hint() and not self.state["decision_goal"]:
             return "无张力信号（0/1 无 threads/amps，题面无冲突）"
@@ -196,7 +202,7 @@ class LayerScheduler:
 
     def snapshot(self) -> dict:
         return {"schema": "dgtf.layer_scheduler.v0", "entry_policy": self.entry_policy,
-                "qtype": self.qtype,
+                "qtype": self.qtype, "allow_relaxed": self.allow_relaxed,
                 "entry_route": list(self.entry_route), "route": list(self.route),
                 "enforce": self.enforce, "shadow": not self.enforce,
                 "state": dict(self.state), "guard": dict(self.guard),
