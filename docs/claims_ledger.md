@@ -24,7 +24,7 @@
 2. 不允许把 mechanism 写成 validated；
 3. 每次提升状态必须引用可复现证据路径；
 4. C4–C7 若要推进，必须另立预注册实验，不能用户评审替代。
-| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（102/102 + blind 18/18） | mechanism |
+| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（104/104 + blind 19/19） | mechanism |
 | C14 | 预注册盲题可运行 | 新问题+运行前写定期望 | docs/blind_v1_results.json（4/4）；仍非外部盲评 | mechanism |
 | C15 | 外部盲评包可导出 | 匿名样本+rubric+评分模板 | docs/blind_review_v1/review_sheet.jsonl（8 条） | mechanism |
 | C16 | 过程保真与语义质量可分离 | 同批样本的过程分与语义 proxy 分 | docs/blind_review_v1/scores_summary_cloud_groups.json（盲测 1.33 / 生产 3.71）、blind_cloud_contrast_20261104.json（BL-03 local 1 vs cloud 3） | mechanism |
@@ -228,3 +228,6 @@
 | C214 | 独立综合 CLI 可端到端真云运行并写产物 | CLI --run | docs/blind_cli/answer.md；docs/ontology/standalone_cli_blind_20261105.md | mechanism |
 | C215 | CLI 输出可达 overall 5 | 第十四次盲评 | docs/blind_cli/scores_reviewer.json（overall 4） | refuted |
 | C216 | CLI 输出不依赖未证观察 | 第十四次盲评 | docs/blind_cli/scores_reviewer.json（依赖未证签字观察） | refuted |
+| C217 | prompt 护栏能阻止未证材料观察充当核心支点 | guarded CLI | docs/ontology/standalone_cli2_blind_20261105.md；scripts/test_standalone_prompt_guard.py | mechanism |
+| C218 | 加护栏后 CLI 可达 overall 5 | 第十五次盲评 | docs/blind_cli2/scores_reviewer.json（overall 4） | refuted |
+| C219 | guarded CLI 提供了定义之外的独立证据 | 第十五次盲评 | docs/blind_cli2/scores_reviewer.json（支点仍是定义展开） | refuted |
