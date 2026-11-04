@@ -27843,11 +27843,19 @@ class MetaDGTF:
         try:
             from dgtf_v2.layer_state_machine import LayerScheduler
             _ls_enforce = str(__import__("os").environ.get("DGTF_LAYER_SCHEDULER", "")).strip().lower() in ("1", "on", "true", "yes")
-            _ls_policy = str((self.config.get("actions") or {}).get("traversal_policy") or __import__("os").environ.get("DGTF_TRAVERSAL_POLICY") or "ascend")
+            _ls_policy = str(
+                (self.config.get("actions") or {}).get("traversal_policy")
+                or __import__("os").environ.get("DGTF_TRAVERSAL_POLICY") or "")
+            _ls_policy_source = "explicit" if _ls_policy else "auto_suggest"
+            if not _ls_policy:
+                from dgtf_v2.traversal_goal import select_policy as _select_policy
+                _ls_policy = (_select_policy(str(getattr(self, "_question", "") or ""))
+                              or {}).get("policy") or "ascend"
             self._layer_sched = LayerScheduler(
                 str(getattr(self, "_question", "") or ""),
                 list(dispatch["order"]), enforce=_ls_enforce,
-                entry_policy=_ls_policy)
+                entry_policy=_ls_policy,
+                policy_source=_ls_policy_source)
         except Exception:  # noqa: BLE001
             self._layer_sched = None
         self.vp(f"\n{'─'*60}\n🎛 调度："
