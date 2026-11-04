@@ -2600,6 +2600,17 @@ def build_plan(question: str, opts: dict | None = None, *,
         "elapsed_ms": 0,
     }
     plan["reason"] = "；".join([r for r in reasons if r])
+    _cloud_keys = ("DEEPSEEK_API_KEY", "OPENAI_API_KEY",
+                   "DASHSCOPE_API_KEY", "MOONSHOT_API_KEY")
+    _cloud_ready = any(bool(os.getenv(k)) for k in _cloud_keys)
+    plan["answer_capability"] = {
+        "cloud_key_present": _cloud_ready,
+        "free_answer_expected": _cloud_ready,
+        "mode": "cloud_available" if _cloud_ready else "process_only",
+        "reason": ("有云 key：可期望自由答案"
+                   if _cloud_ready else
+                   "无云 key 且本地 shim 只产任务 JSON：只能给过程，不保证答案"),
+    }
     plan["elapsed_ms"] = round((time.perf_counter() - t_begin) * 1000, 1)
     plan["applied_opts"] = {}
     return plan
@@ -2658,6 +2669,7 @@ def mode_summary(plan: dict | None) -> dict:
             "engine_mode": plan.get("engine_mode") or "",
             "scenario": _sc.get("kind") or "",
             "quality_policy": plan.get("quality_policy") or "",
+            "answer_capability": plan.get("answer_capability") or {},
             "budget_decision": bg.get("decision") or "",
             "budget_level": bg.get("budget_level") or "",
             "dynamic": {k: v for k, v in
