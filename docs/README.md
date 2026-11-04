@@ -30,6 +30,7 @@
 | `docs/ontology/release_readiness_cloud_20261105.md` | **就绪审计云终点**：三 policy 均 reached_end |
 | `docs/ontology/release_readiness_blind_20261105.md` | **就绪审计加盲评 blocker**：A3/B2 |
 | `docs/release_readiness_latest.json` | **发版就绪审计**：release_allowed=false，3 blockers |
+| `docs/灵魂完成度报告_v4_20261105.md` | **总报告 v4**：三路线真云 ready；语义 A3/B2；不发版 |
 | `docs/灵魂完成度报告_v3_20261105.md` | **总报告 v3**：工程部分完成；哲学目标未完成；不发版 |
 | `docs/ontology/standalone_v10_blind_20261105.md` | **v10 overall 5**：两个锚点仍按结论裁剪 |
 | `docs/ontology/standalone_v9_blind_20261105.md` | **v9 over all 4**：修复独立性但退回定义合成 |
