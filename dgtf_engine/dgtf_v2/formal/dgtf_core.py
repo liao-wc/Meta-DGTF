@@ -78,6 +78,11 @@ def build_trace(pack: dict | None) -> dict:
         ontology = _ontology_report(p)
     except Exception:  # noqa: BLE001
         ontology = None
+    _pf_trace = _l(_d(p.get("layer_scheduler")).get("trace"))
+    _pf_push = sum(1 for x in _pf_trace
+                   if _d(x).get("action") == "policy_frame_push")
+    _pf_ret = sum(1 for x in _pf_trace
+                  if _d(x).get("action") == "policy_frame_return")
     return {
         "schema": TRACE_SCHEMA,
         "question_type": dt.get("question_type") or q.get("qtype"),
@@ -90,6 +95,10 @@ def build_trace(pack: dict | None) -> dict:
                     "answer_quality": q.get("answer_quality"),
                     "answer_ready_reason": q.get("answer_ready_reason")},
         "goal": _d(_d(p.get("layer_scheduler")).get("goal")),
+        "policy_frames": {
+            "push": _pf_push,
+            "return": _pf_ret,
+            "open": max(0, _pf_push - _pf_ret)},
         "packed": bool(p),
         "ontology": ontology,
     }
@@ -204,6 +213,11 @@ def _check_rounds(trace: dict) -> dict:
     if not entered:
         return _mk(i, "NA", "无层进入记录")
     _g = trace.get("goal") or {}
+    _pf = trace.get("policy_frames") or {}
+    if _pf.get("open"):
+        return _mk(i, "NA", "policy 子帧未返回（预算截断），未进入正式层循环",
+                   {"open_frames": _pf.get("open"), "push": _pf.get("push"),
+                    "return": _pf.get("return")})
     if _g and not _g.get("start_completed", True):
         return _mk(i, "NA", "入口前缀未完成/截断，未进入正式层循环",
                    {"start_layers": _g.get("start_layers"),
