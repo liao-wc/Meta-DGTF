@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 44,
+ "n": 45,
  "counts": {
-  "mechanism": 22,
+  "mechanism": 23,
   "speculative": 4,
   "metaphor": 1,
-  "partial": 6,
-  "refuted": 11
+  "partial": 7,
+  "refuted": 10
  },
  "missing": [],
  "bad": [],
@@ -416,9 +416,9 @@
   },
   {
    "id": "C42",
-   "status": "refuted",
+   "status": "partial",
    "paths": [
-    "docs/目标重理解_v2.md"
+    "dgtf_engine/dgtf_v2/dao_feedback.py"
    ],
    "exists": 1,
    "missing": [],
@@ -441,6 +441,17 @@
     "docs/ontology/state_driven_layers_v1.md"
    ],
    "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C45",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_dao_feedback.py",
+    "dgtf_engine/dgtf_v2/dao_feedback.py"
+   ],
+   "exists": 2,
    "missing": [],
    "ok": true
   }

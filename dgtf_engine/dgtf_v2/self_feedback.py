@@ -3,6 +3,8 @@
 from __future__ import annotations
 import json
 
+from .dao_feedback import analyze as dao_analyze, candidates as dao_candidates
+
 
 def _v(packed, layer):
     return ((packed.get("views") or {}).get(layer) or {})
@@ -179,6 +181,7 @@ def collect_feedback(packed: dict) -> dict:
         "api_usage": dict(packed.get("api_usage") or {}),
         "knowledge": dict((packed.get("knowledge_echo") or {}).get("stats")
                           or {}),
+        "dao": dao_analyze(packed),
     }
 
 
@@ -448,6 +451,8 @@ def candidates(packed: dict) -> list:
                                             "probe_flags": _pr.get("probe_flags")},
                                  "after": {"probe": "期望有读数"}},
                     "why": "探针被跳过/有探针 flag ⇒ 下一跑先把过程读数补齐"})
+    # 道审 → EML 候选（只使用已支持动作键）
+    out.extend(dao_candidates(packed))
     try:
         from .frontier_feedback import rank_candidates
         out = rank_candidates(out)
@@ -455,7 +460,8 @@ def candidates(packed: dict) -> list:
         pass
     for c in out:
         c["evidence"] = [rid] if rid else []
-        c["source"] = "engine/both-all"
+        _issue = str((c.get("cond") or {}).get("issue") or "")
+        c["source"] = "engine/dao" if _issue.startswith("dao_") else "engine/both-all"
     return out
 
 

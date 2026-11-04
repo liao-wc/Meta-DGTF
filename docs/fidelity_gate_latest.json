@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.fidelity_gate.v1",
- "ts": "2026-11-04 18:14:06",
+ "ts": "2026-11-04 18:22:37",
  "checks": [
   {
    "name": "trace_invariants",
@@ -34,7 +34,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/claims_audit.py --json docs/claims_audit_latest.json",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 41,\n \"counts\": {\n  \"mechanism\": 21,\n  \"speculative\": 4,\n  \"metaphor\": 1,\n  \"partial\": 4,\n  \"refuted\": 11\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 4,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
+    "stdout_tail": "{\n \"n\": 45,\n \"counts\": {\n  \"mechanism\": 23,\n  \"speculative\": 4,\n  \"metaphor\": 1,\n  \"partial\": 7,\n  \"refuted\": 10\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 4,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
     "stderr_tail": ""
    }
   },
@@ -100,6 +100,15 @@
     "stdout_tail": "PASS 已知事实只选 1\nPASS 事实执行前提补 0\nPASS 冲突选 both\nPASS 冲突不凭空造 all\nPASS 决策选 all\nPASS 决策执行补 0/1/both\nPASS 边界保留 0\nPASS 本地辅助标记\nPASS 不是固定路线\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
+  },
+  {
+   "name": "dao_feedback",
+   "result": {
+    "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_dao_feedback.py",
+    "rc": 0,
+    "stdout_tail": "PASS 三种信号齐全\nPASS collect_feedback 含 dao\nPASS dao 候选进入 EML\nPASS 只用已支持动作键\nPASS 有 residual 不报 premature\nTOTAL 0 FAIL\n",
+    "stderr_tail": ""
+   }
   }
  ],
  "blind_evidence": {
@@ -118,7 +127,7 @@
  },
  "claims_ledger": true,
  "claims_has_speculative": true,
- "pass": 11,
+ "pass": 12,
  "fail": 0,
  "ok": true
 }
