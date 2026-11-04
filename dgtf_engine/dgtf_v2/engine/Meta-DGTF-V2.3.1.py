@@ -31254,7 +31254,7 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
             if _dth:
                 f.write(f"**深度读数**: 结构化字符 {_dth.get('structured_chars', 0)}"
                         f"｜引用 {_dth.get('citations', 0)}"
-                        f"｜达标层 {_dth.get('layers_standard', 0)}/{_dth.get('layers', 0)}\n\n")
+                        f"｜过程层达标 {_dth.get('layers_standard', 0)}/{_dth.get('layers', 0)}（不等于答案无缺口）\n\n")
             f.write(f"**停止判据**: {_dt.get('stop_reason') or '—'}"
                     f"｜answer_ready={_dt.get('answer_ready')}\n\n")
         _pl = result.get("process_ledger") or {}
