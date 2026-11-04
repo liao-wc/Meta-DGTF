@@ -180,6 +180,10 @@ def build_report(packed: dict) -> dict:
     _tok = int(packed.get("llm_tokens") or 0)
     _calls = int(packed.get("llm_calls") or 0)
     _routes = len([x for x in (packed.get("route") or []) if str(x)])
+    _ans_av = str(((packed.get("answer_summary") or {}).get("answer"))
+                  or ((packed.get("decision_trace") or {}).get("answer"))
+                  or "").strip()
+    rep["answer_available"] = bool(_ans_av)
     rep["cost"] = {"tokens": _tok, "calls": _calls,
                    "layers": _routes,
                    "tokens_per_layer": round(_tok / _routes, 1) if _routes else None,

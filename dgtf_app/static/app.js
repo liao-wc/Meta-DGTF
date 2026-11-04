@@ -2731,6 +2731,11 @@ function renderDash(d) {
         + esc(String(_fidOnt.policy)) + ' · 张力 '
         + esc(String(_fidOnt.tension_kept != null ? _fidOnt.tension_kept : '-'))
         + ' · ' + esc(String(_fidOnt.integration || '-'));
+      if (_fidOnt.answer_available === false) {
+        _fidLine += ' · 无答案';
+      } else if (_fidOnt.answer_available === true) {
+        _fidLine += ' · 有答案';
+      }
       const _fidHyg = _fidOnt.answer_hygiene || {};
       if (_fidHyg.clean === false) {
         const _hm = ((_fidHyg.markers || []).length + (_fidHyg.danger_claims || []).length
