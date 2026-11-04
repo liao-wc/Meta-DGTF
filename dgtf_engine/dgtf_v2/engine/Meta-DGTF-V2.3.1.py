@@ -31189,6 +31189,16 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
             f.write(f"**答案质量**: {_dt.get('answer_quality', '—')}"
                     f"｜过程门: {'✅' if _dt.get('process_ready') else '⚠'}"
                     f"｜对外 ready: {'✅' if _dt.get('answer_ready') else '❌'}\n\n")
+            _ans_export = str(
+                ((result.get("answer_summary") or {}).get("answer"))
+                or ((_dt.get("reasoning") or {}).get("answer"))
+                or "").strip()
+            if _ans_export:
+                f.write("## 答案性内容\n\n" + _ans_export[:4000] + "\n\n")
+            else:
+                f.write("## 答案性内容\n\n"
+                        "本次未给出可用答案（answer_ready=false）。"
+                        "以下为过程账本，不应读作对问题的回答。\n\n")
             _fc = _dt.get("fact_card") or {}
             if (_fc.get("status") == "answered" and _fc.get("answer")
                     and _dt.get("answer_quality") == "verified"):
