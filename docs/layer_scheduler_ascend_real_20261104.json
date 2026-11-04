@@ -1,0 +1,46 @@
+{
+ "schema": "dgtf.layer_scheduler_ascend_real.v1",
+ "pack": "20261104_201423_请从零解释什么是涌现.packed.json",
+ "question": "请从零解释什么是涌现",
+ "entry_policy": "ascend",
+ "goal": {
+  "policy": "ascend",
+  "start": "0",
+  "end": "1",
+  "started": true,
+  "reached_end": true,
+  "traversed": [
+   "0",
+   "1"
+  ],
+  "can_stop": true
+ },
+ "policy_path": [
+  "ascend"
+ ],
+ "trace": [
+  [
+   "0",
+   "run"
+  ],
+  [
+   "1",
+   "run"
+  ]
+ ],
+ "views": [
+  "0",
+  "1"
+ ],
+ "dispatch": [
+  "0",
+  "1"
+ ],
+ "quality": {
+  "answer_ready": false,
+  "answer_quality": "unverified"
+ },
+ "tokens": 80566,
+ "calls": 60,
+ "note": "真实 ascend：0→1 到达终点 1 停；质量 unverified"
+}

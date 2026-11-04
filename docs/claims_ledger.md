@@ -24,7 +24,7 @@
 2. 不允许把 mechanism 写成 validated；
 3. 每次提升状态必须引用可复现证据路径；
 4. C4–C7 若要推进，必须另立预注册实验，不能用户评审替代。
-| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（32/32 + blind 4/4） | mechanism |
+| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（34/34 + blind 4/4） | mechanism |
 | C14 | 预注册盲题可运行 | 新问题+运行前写定期望 | docs/blind_v1_results.json（4/4）；仍非外部盲评 | mechanism |
 | C15 | 外部盲评包可导出 | 匿名样本+rubric+评分模板 | docs/blind_review_v1/review_sheet.jsonl（8 条） | mechanism |
 | C16 | 过程保真与语义质量可分离 | 同批样本的过程分与语义 proxy 分 | docs/blind_review_v1/scores_summary_cloud_groups.json（盲测 1.33 / 生产 3.71）、blind_cloud_contrast_20261104.json（BL-03 local 1 vs cloud 3） | mechanism |
@@ -96,3 +96,6 @@
 | C82 | 引擎 1 先跑不依赖 0 层实现 | descend 真实运行 | docs/layer_scheduler_descend_real_20261104.json（1→0 成功；质量 unverified） | mechanism |
 | C83 | 中间过程可跳 policy 且终点不变 | jump_policy + 单测 | scripts/test_traversal_policy_jump.py；dgtf_engine/dgtf_v2/layer_state_machine.py | mechanism |
 | C84 | 引擎已自动按状态跳 policy | 真实 policy jump | docs/ontology/traversal_descend_real_20261104.md（仅 API，无自动规则） | refuted |
+| C85 | dialectic 自动 policy 跳转 API | auto_jump + 单测 | scripts/test_traversal_auto_jump.py；dgtf_engine/dgtf_v2/layer_state_machine.py | mechanism |
+| C86 | 引擎已自动执行 policy 跳转后的层 | 真实 policy jump dispatch | docs/ontology/traversal_ascend_real_20261104.md（只记录） | refuted |
+| C87 | ascend 真实 0→1 并到终点停 | 本地 enforce | docs/layer_scheduler_ascend_real_20261104.json | mechanism |
