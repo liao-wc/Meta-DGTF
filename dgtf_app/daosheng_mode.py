@@ -1980,12 +1980,33 @@ def build_plan(question: str, opts: dict | None = None, *,
     #     union（默认）: 预设 route ∪ 预测 route（预设为四层时结果恒四层，预测仅供审计/补充）
     #     preset       : 完全忽略预测（纯预设）
     #     predict      : 旧行为（预测非空即采用，可砍层；用于显式省层实验）
+    # ★ [目标重理解 v2] 状态选层（先 shadow 记录；route_policy=state 时才改实际 route）
+    _state_sel = {}
+    try:
+        from dgtf_v2.state_selector import select as _select_state
+        _sc_state = _scenario_of(m4)
+        _kind_state = str((_sc_state or {}).get("kind") or "")
+        _q_state = {"fact": "fact", "boundary": "boundary",
+                    "choice": "decision"}.get(_kind_state, "open")
+        _state_sel = _select_state(question, {
+            "qtype": _q_state,
+            "evidence_ready": bool(_kind_state == "fact"),
+            "tension": bool(_kind_state in ("choice", "boundary")),
+            "decision_needed": bool(_kind_state in ("choice", "decision")),
+            "integration_needed": bool(_kind_state in ("choice", "decision")),
+        })
+    except Exception as _se:  # noqa: BLE001
+        _state_sel = {"error": repr(_se)[:160]}
+
     _route_preset = _norm_route(ds.get("route"))
     _route_pred = [str(x) for x in (local.get("route") or []) if str(x)]
     _route_policy = str(ds.get("route_policy") or "union").strip().lower()
-    if _route_policy not in ("union", "preset", "predict"):
+    if _route_policy not in ("union", "preset", "predict", "state"):
         _route_policy = "union"
-    if _route_policy == "predict":
+    if _route_policy == "state":
+        _route_list = list((_state_sel or {}).get("execution_route") or _route_preset)
+        _route_source = "state"
+    elif _route_policy == "predict":
         _route_list = _route_pred or _route_preset
         _route_source = "predict" if _route_pred else "preset"
     elif _route_policy == "preset":
@@ -2515,6 +2536,7 @@ def build_plan(question: str, opts: dict | None = None, *,
         "route_policy": _route_policy,
         "route_source": _route_source,
         "route_prediction": list(_route_pred),
+        "state_selection": _state_sel,
         # [V2.2.24] 动态依赖调整 + 动态配置优化
         "route_dependency_added": list(_route_added),
         "dynamic_opt": dyn,
