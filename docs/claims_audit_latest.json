@@ -1,11 +1,12 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 16,
+ "n": 17,
  "counts": {
   "mechanism": 8,
   "speculative": 4,
   "metaphor": 1,
-  "partial": 3
+  "partial": 3,
+  "refuted": 1
  },
  "missing": [],
  "bad": [],
@@ -149,6 +150,16 @@
    "status": "mechanism",
    "paths": [
     "docs/blind_review_v1/scores_summary_cloud_groups.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C17",
+   "status": "refuted",
+   "paths": [
+    "docs/blind_budget_study_20261104.md"
    ],
    "exists": 1,
    "missing": [],
