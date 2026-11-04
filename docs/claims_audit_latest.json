@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 189,
+ "n": 193,
  "counts": {
-  "mechanism": 104,
+  "mechanism": 106,
   "speculative": 4,
   "metaphor": 1,
   "partial": 7,
-  "refuted": 73
+  "refuted": 75
  },
  "missing": [],
  "bad": [],
@@ -1952,6 +1952,46 @@
    "status": "refuted",
    "paths": [
     "docs/blind_standalone_v4/scores_reviewer.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C190",
+   "status": "mechanism",
+   "paths": [
+    "docs/blind_standalone_v5/scores_reviewer.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C191",
+   "status": "mechanism",
+   "paths": [
+    "docs/blind_standalone_v5/scores_reviewer.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C192",
+   "status": "refuted",
+   "paths": [
+    "docs/blind_standalone_v5/scores_reviewer.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C193",
+   "status": "refuted",
+   "paths": [
+    "docs/blind_standalone_v5/scores_reviewer.json"
    ],
    "exists": 1,
    "missing": [],
