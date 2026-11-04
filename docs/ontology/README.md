@@ -10,6 +10,11 @@
 - DGTF-Core trace 已带 `ontology` 块（引擎 packed 产物尚未内嵌，当前由 formal trace 附加）；
 - `scripts/test_ontology.py`：宪章/字段/道审禁止打分等自测。
 
+## 状态驱动选层
+
+- 四层按状态选择，不再固定全跑；设计与测试见 state_driven_layers_v1.md；
+- 选层尚未接入引擎默认 route（C41 refuted）。
+
 ## 关键约束
 
 - 0 不是失败：分成 honest_unknown / budget_truncation / process_failure / unclassified；

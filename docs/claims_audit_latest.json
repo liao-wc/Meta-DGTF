@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 39,
+ "n": 41,
  "counts": {
-  "mechanism": 20,
+  "mechanism": 21,
   "speculative": 4,
   "metaphor": 1,
   "partial": 4,
-  "refuted": 10
+  "refuted": 11
  },
  "missing": [],
  "bad": [],
@@ -390,6 +390,27 @@
     "docs/fullchain_latest.json"
    ],
    "exists": 2,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C40",
+   "status": "mechanism",
+   "paths": [
+    "docs/ontology/state_driven_layers_v1.md",
+    "scripts/test_state_selector.py"
+   ],
+   "exists": 2,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C41",
+   "status": "refuted",
+   "paths": [
+    "docs/ontology/state_driven_layers_v1.md"
+   ],
+   "exists": 1,
    "missing": [],
    "ok": true
   }

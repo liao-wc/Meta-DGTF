@@ -24,7 +24,7 @@
 2. 不允许把 mechanism 写成 validated；
 3. 每次提升状态必须引用可复现证据路径；
 4. C4–C7 若要推进，必须另立预注册实验，不能用户评审替代。
-| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（10/10 + blind 4/4） | mechanism |
+| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（11/11 + blind 4/4） | mechanism |
 | C14 | 预注册盲题可运行 | 新问题+运行前写定期望 | docs/blind_v1_results.json（4/4）；仍非外部盲评 | mechanism |
 | C15 | 外部盲评包可导出 | 匿名样本+rubric+评分模板 | docs/blind_review_v1/review_sheet.jsonl（8 条） | mechanism |
 | C16 | 过程保真与语义质量可分离 | 同批样本的过程分与语义 proxy 分 | docs/blind_review_v1/scores_summary_cloud_groups.json（盲测 1.33 / 生产 3.71）、blind_cloud_contrast_20261104.json（BL-03 local 1 vs cloud 3） | mechanism |
@@ -51,3 +51,5 @@
 | C37 | traversal 已有 pass 级可测试设计 | ascend/descend/dialectic pass 计划 + 未支持标记 | dgtf_engine/dgtf_v2/traversal_plan.py；scripts/test_traversal_plan.py | mechanism |
 | C38 | 引擎已执行 descend/dialectic | 引擎 pass 调度 | docs/ontology/traversal_engine_design_v1.md（engine_supported=false） | refuted |
 | C39 | App→本地/云/引擎→pack→ontology→trace→道审→议程全链路可离线串通 | 9 stage 全链路审计 | docs/fullchain_audit_20261104.md；docs/fullchain_latest.json | mechanism |
+| C40 | 可按状态选择 0/1/both/all 并区分执行前提 | 选层纯函数 + 事实/冲突/决策/边界测试 | docs/ontology/state_driven_layers_v1.md；scripts/test_state_selector.py | mechanism |
+| C41 | 引擎/App 已按状态选层执行 | 默认 route 已改 | docs/ontology/state_driven_layers_v1.md（尚未接入，仍共同骨架） | refuted |
