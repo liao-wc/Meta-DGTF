@@ -7,6 +7,7 @@
 - `dgtf_engine/dgtf_v2/charter.py`：符号→工程状态、8 条宪章规则、charter hash（只读）；
 - `dgtf_engine/dgtf_v2/ontology.py`：把 packed 翻译成 zero/tension/integration/generativity/falsifiability/traversal/dao 读数；
 - `scripts/ontology_report.py`：批量生成 `docs/ontology/latest.json`；
+- DGTF-Core trace 已带 `ontology` 块（引擎 packed 产物尚未内嵌，当前由 formal trace 附加）；
 - `scripts/test_ontology.py`：宪章/字段/道审禁止打分等自测。
 
 ## 关键约束
@@ -21,7 +22,7 @@
 
 - 三种 traversal policy（descend/ascend/dialectic）尚未进入引擎；当前全部产物为 legacy_common；
 - 负能力指标仍只在 shadow 报告，不参与默认评分；
-- 道审尚无制度性否决权（只有 pending 标记与 warnings）。
+- 道审 v0 已可硬否**结构性违规**（dao_score/charter 不一致），但“否决过早 all/保留张力”的语义否决仍 pending。
 
 ## 验收（Phase 0）
 

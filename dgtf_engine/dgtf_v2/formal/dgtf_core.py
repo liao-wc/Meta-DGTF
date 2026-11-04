@@ -73,6 +73,11 @@ def build_trace(pack: dict | None) -> dict:
         "both_argument": p.get("both_argument"),
         "all_closure": p.get("all_closure"),
     }
+    try:
+        from ..ontology import build_report as _ontology_report
+        ontology = _ontology_report(p)
+    except Exception:  # noqa: BLE001
+        ontology = None
     return {
         "schema": TRACE_SCHEMA,
         "question_type": dt.get("question_type") or q.get("qtype"),
@@ -85,6 +90,7 @@ def build_trace(pack: dict | None) -> dict:
                     "answer_quality": q.get("answer_quality"),
                     "answer_ready_reason": q.get("answer_ready_reason")},
         "packed": bool(p),
+        "ontology": ontology,
     }
 
 
