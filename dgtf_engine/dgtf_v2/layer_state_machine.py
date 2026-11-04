@@ -78,6 +78,8 @@ class LayerScheduler:
         self.qtype = str(qtype or infer_qtype(question))
         self.entry_route = self._entry_route(self.entry_policy)
         self.traversed = []
+        self.current_policy = self.entry_policy
+        self.policy_path = [self.entry_policy]
         self.goal = _goal_status(self.entry_policy, self.traversed)
         self.enforce = bool(enforce)
         self.guard_path = _Path(guard_path) if guard_path else default_guard_path()
@@ -228,12 +230,30 @@ class LayerScheduler:
                 pass
         return learned
 
+    def jump_policy(self, target: str, why: str = "") -> dict:
+        """中间过程可跳 policy；终点仍按入口 policy 兑现。"""
+        target = str(target or "").strip()
+        self.trace.append({"layer": None, "action": "jump_policy",
+                           "from": self.current_policy, "to": target,
+                           "why": why or "状态机中途跳 policy",
+                           "entry_policy": self.entry_policy,
+                           "enforced": self.enforce,
+                           "shadow": not self.enforce})
+        if target:
+            self.current_policy = target
+            if not self.policy_path or self.policy_path[-1] != target:
+                self.policy_path.append(target)
+        return {"from": self.policy_path[-2] if len(self.policy_path) > 1 else self.entry_policy,
+                "to": target, "path": list(self.policy_path)}
+
     def should_stop(self) -> bool:
         return bool((self.goal or {}).get("can_stop"))
 
     def snapshot(self) -> dict:
         return {"schema": "dgtf.layer_scheduler.v0",
-                "goal": dict(self.goal or {}), "entry_policy": self.entry_policy,
+                "goal": dict(self.goal or {}),
+                "current_policy": self.current_policy,
+                "policy_path": list(self.policy_path), "entry_policy": self.entry_policy,
                 "qtype": self.qtype, "allow_relaxed": self.allow_relaxed,
                 "entry_route": list(self.entry_route), "route": list(self.route),
                 "enforce": self.enforce, "shadow": not self.enforce,

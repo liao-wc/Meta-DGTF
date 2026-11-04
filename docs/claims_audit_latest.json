@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 80,
+ "n": 84,
  "counts": {
-  "mechanism": 43,
+  "mechanism": 46,
   "speculative": 4,
   "metaphor": 1,
   "partial": 7,
-  "refuted": 25
+  "refuted": 26
  },
  "missing": [],
  "bad": [],
@@ -816,6 +816,48 @@
    "status": "refuted",
    "paths": [
     "docs/ontology/traversal_goal_20261104.md"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C81",
+   "status": "mechanism",
+   "paths": [
+    "docs/ontology/traversal_start_audit_20261104.md",
+    "docs/traversal_start_audit_latest.json"
+   ],
+   "exists": 2,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C82",
+   "status": "mechanism",
+   "paths": [
+    "docs/layer_scheduler_descend_real_20261104.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C83",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_traversal_policy_jump.py",
+    "dgtf_engine/dgtf_v2/layer_state_machine.py"
+   ],
+   "exists": 2,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C84",
+   "status": "refuted",
+   "paths": [
+    "docs/ontology/traversal_descend_real_20261104.md"
    ],
    "exists": 1,
    "missing": [],

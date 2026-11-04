@@ -1,0 +1,64 @@
+{
+ "schema": "dgtf.traversal_start_audit.v0",
+ "n": 4,
+ "rows": [
+  {
+   "policy": "ascend",
+   "entry": "ascend",
+   "start": "0",
+   "end": "1",
+   "order": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "risks": [],
+   "dependencies_ok": true
+  },
+  {
+   "policy": "descend",
+   "entry": "ascend",
+   "start": "1",
+   "end": "0",
+   "order": [
+    "1",
+    "0",
+    "both",
+    "all"
+   ],
+   "risks": [],
+   "dependencies_ok": true
+  },
+  {
+   "policy": "dialectic",
+   "entry": "ascend",
+   "start": "0",
+   "end": "all",
+   "order": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "risks": [],
+   "dependencies_ok": true
+  },
+  {
+   "policy": "dialectic",
+   "entry": "descend",
+   "start": "1",
+   "end": "all",
+   "order": [
+    "1",
+    "0",
+    "both",
+    "all"
+   ],
+   "risks": [],
+   "dependencies_ok": true
+  }
+ ],
+ "ok": true,
+ "note": "只审起点/层依赖；不保证 1 先跑不依赖 0 的具体引擎实现"
+}

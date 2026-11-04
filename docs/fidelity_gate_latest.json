@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.fidelity_gate.v1",
- "ts": "2026-11-04 20:05:19",
+ "ts": "2026-11-04 20:09:59",
  "checks": [
   {
    "name": "trace_invariants",
@@ -34,7 +34,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/claims_audit.py --json docs/claims_audit_latest.json",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 80,\n \"counts\": {\n  \"mechanism\": 43,\n  \"speculative\": 4,\n  \"metaphor\": 1,\n  \"partial\": 7,\n  \"refuted\": 25\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 4,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
+    "stdout_tail": "{\n \"n\": 84,\n \"counts\": {\n  \"mechanism\": 46,\n  \"speculative\": 4,\n  \"metaphor\": 1,\n  \"partial\": 7,\n  \"refuted\": 26\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 4,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
     "stderr_tail": ""
    }
   },
@@ -115,7 +115,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_dao_eml_ab.py",
     "rc": 0,
-    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"all\": 1,\n   \"both\": 1,\n   \"1\": 0,\n   \"0\": 0\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"1\": 0,\n   \"0\": 0,\n   \"all\": 1,\n   \"both\": 1\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -262,6 +262,33 @@
     "stdout_tail": "PASS ascend 0 起\nPASS descend 1 起\nPASS dialectic descend 入口 1 起\nPASS dialectic ascend 入口 0 起\nPASS descend 无 1 不变\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
+  },
+  {
+   "name": "traversal_start_audit",
+   "result": {
+    "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_traversal_start_audit.py",
+    "rc": 0,
+    "stdout_tail": "{\n \"schema\": \"dgtf.traversal_start_audit.v0\",\n \"n\": 4,\n \"rows\": [\n  {\n   \"policy\": \"ascend\",\n   \"entry\": \"ascend\",\n   \"start\": \"0\",\n   \"end\": \"1\",\n   \"order\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"risks\": [],\n   \"dependencies_ok\": true\n  },\n  {\n   \"policy\": \"descend\",\n   \"entry\": \"ascend\",\n   \"start\": \"1\",\n   \"end\": \"0\",\n   \"order\": [\n    \"1\",\n    \"0\",\n    \"both\",\n    \"all\"\n   ],\n   \"risks\": [],\n   \"dependencies_ok\": true\n  },\n  {\n   \"policy\": \"dialectic\",\n   \"entry\": \"ascend\",\n   \"start\": \"0\",\n   \"end\": \"all\",\n   \"order\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"risks\": [],\n   \"dependencies_ok\": true\n  },\n  {\n   \"policy\": \"dialectic\",\n   \"entry\": \"descend\",\n   \"start\": \"1\",\n   \"end\": \"all\",\n   \"order\": [\n    \"1\",\n    \"0\",\n    \"both\",\n    \"all\"\n   ],\n   \"risks\": [],\n   \"dependencies_ok\": true\n  }\n ],\n \"ok\": true,\n \"note\": \"只审起点/层依赖；不保证 1 先跑不依赖 0 的具体引擎实现\"\n}\nTOTAL 0 FAIL\n",
+    "stderr_tail": ""
+   }
+  },
+  {
+   "name": "traversal_policy_jump",
+   "result": {
+    "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_traversal_policy_jump.py",
+    "rc": 0,
+    "stdout_tail": "PASS jump 记录 from/to\nPASS policy_path 累积\nPASS 终点仍按入口 descend=0\nPASS jump trace 存在\nTOTAL 0 FAIL\n",
+    "stderr_tail": ""
+   }
+  },
+  {
+   "name": "layer_scheduler_descend_real",
+   "result": {
+    "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_layer_scheduler_descend_real.py",
+    "rc": 0,
+    "stdout_tail": "TOTAL 0 FAIL\n",
+    "stderr_tail": ""
+   }
   }
  ],
  "blind_evidence": {
@@ -280,7 +307,7 @@
  },
  "claims_ledger": true,
  "claims_has_speculative": true,
- "pass": 29,
+ "pass": 32,
  "fail": 0,
  "ok": true
 }
