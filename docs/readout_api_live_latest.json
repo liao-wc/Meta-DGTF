@@ -1,0 +1,282 @@
+﻿{
+    "name":  "20261105_072501_如何理解创造与秩序的关系.md",
+    "readout":  {
+                    "schema":  "dgtf.readout.v1",
+                    "ok":  true,
+                    "n_categories":  7,
+                    "categories":  [
+                                       {
+                                           "id":  "route",
+                                           "title":  "路线 / 跳转 / 帧",
+                                           "source":  "layer_scheduler",
+                                           "items":  [
+                                                         {
+                                                             "key":  "policy",
+                                                             "label":  "入口 policy",
+                                                             "value":  "ascend",
+                                                             "source":  "layer_scheduler.entry_policy"
+                                                         },
+                                                         {
+                                                             "key":  "dialectic_entry",
+                                                             "label":  "dialectic 入口",
+                                                             "value":  "descend",
+                                                             "source":  "layer_scheduler.dialectic_entry"
+                                                         },
+                                                         {
+                                                             "key":  "start_end",
+                                                             "label":  "起点→终点",
+                                                             "value":  "0→1",
+                                                             "source":  "layer_scheduler.goal"
+                                                         },
+                                                         {
+                                                             "key":  "traversed",
+                                                             "label":  "实际经过",
+                                                             "value":  "0→1",
+                                                             "source":  "layer_scheduler.goal.traversed"
+                                                         },
+                                                         {
+                                                             "key":  "executed",
+                                                             "label":  "实际执行",
+                                                             "value":  "0→1→1",
+                                                             "source":  "layer_scheduler.executed_layers"
+                                                         },
+                                                         {
+                                                             "key":  "start_completed",
+                                                             "label":  "入口前缀完成",
+                                                             "value":  "是",
+                                                             "source":  "layer_scheduler.goal.start_completed"
+                                                         },
+                                                         {
+                                                             "key":  "reached_end",
+                                                             "label":  "到达终点",
+                                                             "value":  "是",
+                                                             "source":  "layer_scheduler.goal.reached_end"
+                                                         },
+                                                         {
+                                                             "key":  "added",
+                                                             "label":  "状态增加层",
+                                                             "value":  "both",
+                                                             "source":  "layer_scheduler.trace.add"
+                                                         },
+                                                         {
+                                                             "key":  "policy_jumps",
+                                                             "label":  "policy 跳转",
+                                                             "value":  "ascend→descend",
+                                                             "source":  "layer_scheduler.trace.jump_policy"
+                                                         },
+                                                         {
+                                                             "key":  "policy_frames",
+                                                             "label":  "policy 帧 push/return/深度",
+                                                             "value":  "1/0/2",
+                                                             "source":  "layer_scheduler.trace.policy_frame_*"
+                                                         }
+                                                     ]
+                                       },
+                                       {
+                                           "id":  "process",
+                                           "title":  "四层过程账本",
+                                           "source":  "process_ledger",
+                                           "items":  [
+                                                         {
+                                                             "key":  "standard_all",
+                                                             "label":  "四层标准",
+                                                             "value":  "否",
+                                                             "source":  "process_ledger.standard_all"
+                                                         },
+                                                         {
+                                                             "key":  "layer_0",
+                                                             "label":  "0 层",
+                                                             "value":  "圈=0 标准=⚠ 事实=✅",
+                                                             "source":  "process_ledger.layers.0"
+                                                         },
+                                                         {
+                                                             "key":  "layer_1",
+                                                             "label":  "1 层",
+                                                             "value":  "圈=3 标准=✅ 事实=✅",
+                                                             "source":  "process_ledger.layers.1"
+                                                         },
+                                                         {
+                                                             "key":  "layer_both",
+                                                             "label":  "both 层",
+                                                             "value":  "圈=0 标准=⚠ 事实=✅",
+                                                             "source":  "process_ledger.layers.both"
+                                                         },
+                                                         {
+                                                             "key":  "layer_all",
+                                                             "label":  "all 层",
+                                                             "value":  "圈=0 标准=⚠ 事实=✅",
+                                                             "source":  "process_ledger.layers.all"
+                                                         }
+                                                     ]
+                                       },
+                                       {
+                                           "id":  "quality",
+                                           "title":  "答案与质量",
+                                           "source":  "quality",
+                                           "items":  [
+                                                         {
+                                                             "key":  "answer_ready",
+                                                             "label":  "答案就绪",
+                                                             "value":  "否",
+                                                             "source":  "quality.answer_ready"
+                                                         },
+                                                         {
+                                                             "key":  "answer_quality",
+                                                             "label":  "答案质量",
+                                                             "value":  "verified",
+                                                             "source":  "quality.answer_quality"
+                                                         },
+                                                         {
+                                                             "key":  "ready_reason",
+                                                             "label":  "就绪/降级原因",
+                                                             "value":  "答案是子问题清单，不是关系综合答案；跨视角一致性不足（α=-0.200 \u003c 0.667（低于 Krippendorff 下限））",
+                                                             "source":  "quality.answer_ready_reason"
+                                                         },
+                                                         {
+                                                             "key":  "coverage",
+                                                             "label":  "覆盖",
+                                                             "value":  "1.0",
+                                                             "source":  "quality.coverage"
+                                                         },
+                                                         {
+                                                             "key":  "verified",
+                                                             "label":  "验证",
+                                                             "value":  "—",
+                                                             "source":  "quality.verified"
+                                                         }
+                                                     ]
+                                       },
+                                       {
+                                           "id":  "tension",
+                                           "title":  "张力 / 悬置 / 裁决",
+                                           "source":  "both/all",
+                                           "items":  [
+                                                         {
+                                                             "key":  "threads",
+                                                             "label":  "both 线头",
+                                                             "value":  "0",
+                                                             "source":  "both_argument.threads"
+                                                         },
+                                                         {
+                                                             "key":  "suspensions",
+                                                             "label":  "悬置",
+                                                             "value":  "0",
+                                                             "source":  "both_argument.suspensions"
+                                                         },
+                                                         {
+                                                             "key":  "adjudications",
+                                                             "label":  "裁决",
+                                                             "value":  "0",
+                                                             "source":  "both_argument.adjudications"
+                                                         },
+                                                         {
+                                                             "key":  "residual",
+                                                             "label":  "残余风险",
+                                                             "value":  "0",
+                                                             "source":  "all_closure.residual_risks"
+                                                         }
+                                                     ]
+                                       },
+                                       {
+                                           "id":  "zero",
+                                           "title":  "0 的留白与可判定",
+                                           "source":  "contracts/audit",
+                                           "items":  [
+                                                         {
+                                                             "key":  "zero_contract",
+                                                             "label":  "0 层契约",
+                                                             "value":  "是",
+                                                             "source":  "zero_contract.ok"
+                                                         },
+                                                         {
+                                                             "key":  "one_contract",
+                                                             "label":  "1 层契约",
+                                                             "value":  "是",
+                                                             "source":  "one_contract.ok"
+                                                         },
+                                                         {
+                                                             "key":  "decidability",
+                                                             "label":  "可判定性审计",
+                                                             "value":  "verified/bad=0",
+                                                             "source":  "decidability_audit"
+                                                         },
+                                                         {
+                                                             "key":  "unverified",
+                                                             "label":  "未证项",
+                                                             "value":  "0",
+                                                             "source":  "decidability_audit.bad_items"
+                                                         }
+                                                     ]
+                                       },
+                                       {
+                                           "id":  "cost",
+                                           "title":  "成本 / 墙钟",
+                                           "source":  "packed",
+                                           "items":  [
+                                                         {
+                                                             "key":  "tokens",
+                                                             "label":  "LLM tokens",
+                                                             "value":  "543317",
+                                                             "source":  "llm_tokens"
+                                                         },
+                                                         {
+                                                             "key":  "calls",
+                                                             "label":  "LLM calls",
+                                                             "value":  "83",
+                                                             "source":  "llm_calls"
+                                                         },
+                                                         {
+                                                             "key":  "wall",
+                                                             "label":  "墙钟秒",
+                                                             "value":  "—",
+                                                             "source":  "wall_seconds"
+                                                         },
+                                                         {
+                                                             "key":  "web",
+                                                             "label":  "联网检索",
+                                                             "value":  "—",
+                                                             "source":  "web_queries"
+                                                         }
+                                                     ]
+                                       },
+                                       {
+                                           "id":  "provenance",
+                                           "title":  "溯源",
+                                           "source":  "provenance",
+                                           "items":  [
+                                                         {
+                                                             "key":  "engine",
+                                                             "label":  "引擎",
+                                                             "value":  "—",
+                                                             "source":  "engine_version"
+                                                         },
+                                                         {
+                                                             "key":  "model",
+                                                             "label":  "模型",
+                                                             "value":  "—",
+                                                             "source":  "model"
+                                                         },
+                                                         {
+                                                             "key":  "question",
+                                                             "label":  "问题",
+                                                             "value":  "如何理解创造与秩序的关系？",
+                                                             "source":  "question"
+                                                         },
+                                                         {
+                                                             "key":  "qtype",
+                                                             "label":  "题型",
+                                                             "value":  "decision",
+                                                             "source":  "decision_trace.question_type"
+                                                         },
+                                                         {
+                                                             "key":  "commit",
+                                                             "label":  "提交",
+                                                             "value":  "—",
+                                                             "source":  "provenance"
+                                                         }
+                                                     ]
+                                       }
+                                   ],
+                    "note":  "读数是可追溯投影，不是道本身；空值不伪造。"
+                }
+}

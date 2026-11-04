@@ -3,14 +3,14 @@
  "app_version": "2.3.4",
  "engine_version": "V2.3.1",
  "gate": {
-  "pass": 139,
+  "pass": 140,
   "fail": 0
  },
  "claims": {
   "ok": true,
-  "n": 315,
+  "n": 316,
   "counts": {
-   "mechanism": 175,
+   "mechanism": 176,
    "speculative": 5,
    "metaphor": 1,
    "partial": 9,
@@ -18,7 +18,7 @@
   }
  },
  "app_selftest": {
-  "file": "_audit_tmp\\selftest_round165.out",
+  "file": "_audit_tmp\\selftest_round166.out",
   "pass": true,
   "line": "PASS app_selftest: PASS 481 / FAIL 0（rc=0）"
  },

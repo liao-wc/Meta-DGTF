@@ -32,3 +32,8 @@
 - 未在浏览器逐项点验。
 
 证据：scripts/test_readout_catalog.py。
+
+## HTTP 实测
+- mock App server 8799；
+- GET /api/outputs/<name>/readout 返回 200；
+- 7 类；route 含 executed/policy_frames。
