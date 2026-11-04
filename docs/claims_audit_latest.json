@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 232,
+ "n": 234,
  "counts": {
-  "mechanism": 121,
+  "mechanism": 122,
   "speculative": 4,
   "metaphor": 1,
   "partial": 7,
-  "refuted": 99
+  "refuted": 100
  },
  "missing": [],
  "bad": [],
@@ -2390,6 +2390,27 @@
    "status": "mechanism",
    "paths": [
     "docs/cloud_ascend_budget_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C234",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_traversal_endpoint_standard.py",
+    "docs/ontology/traversal_endpoint_standard_20261105.md"
+   ],
+   "exists": 2,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C235",
+   "status": "refuted",
+   "paths": [
+    "docs/traversal_endpoint_standard_latest.json"
    ],
    "exists": 1,
    "missing": [],
