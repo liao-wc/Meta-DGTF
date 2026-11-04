@@ -27,6 +27,7 @@
 | `docs/ontology/standalone_cli2_blind_20261105.md` | **护栏 CLI**：overall 仍 4；支点仍是定义展开 |
 | `docs/ontology/standalone_cli_blind_20261105.md` | **CLI 真跑**：overall 4；依赖未证观察 |
 | `docs/ontology/standalone_synthesis_module_20261105.md` | **独立综合模块/CLI**：默认 dry-run，未自动接入 |
+| `docs/ontology/release_readiness_cloud_20261105.md` | **就绪审计云终点**：三 policy 均 reached_end |
 | `docs/release_readiness_latest.json` | **发版就绪审计**：release_allowed=false，3 blockers |
 | `docs/灵魂完成度报告_v3_20261105.md` | **总报告 v3**：工程部分完成；哲学目标未完成；不发版 |
 | `docs/ontology/standalone_v10_blind_20261105.md` | **v10 overall 5**：两个锚点仍按结论裁剪 |

@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 229,
+ "n": 230,
  "counts": {
-  "mechanism": 119,
+  "mechanism": 120,
   "speculative": 4,
   "metaphor": 1,
   "partial": 7,
@@ -2361,6 +2361,17 @@
     "docs/cloud_endpoints_ascend_descend_latest.json"
    ],
    "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C231",
+   "status": "mechanism",
+   "paths": [
+    "docs/release_readiness_latest.json",
+    "scripts/test_release_readiness.py"
+   ],
+   "exists": 2,
    "missing": [],
    "ok": true
   }
