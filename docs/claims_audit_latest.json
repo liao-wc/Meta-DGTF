@@ -1,0 +1,136 @@
+{
+ "schema": "dgtf.claims_audit.v1",
+ "n": 14,
+ "counts": {
+  "mechanism": 6,
+  "speculative": 4,
+  "metaphor": 1,
+  "partial": 3
+ },
+ "missing": [],
+ "bad": [],
+ "speculative": 4,
+ "ok": true,
+ "rows": [
+  {
+   "id": "C1",
+   "status": "mechanism",
+   "paths": [],
+   "exists": 0,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C2",
+   "status": "mechanism",
+   "paths": [
+    "docs/dgtf_fidelity_30.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C3",
+   "status": "mechanism",
+   "paths": [],
+   "exists": 0,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C4",
+   "status": "speculative",
+   "paths": [],
+   "exists": 0,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C5",
+   "status": "speculative",
+   "paths": [],
+   "exists": 0,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C6",
+   "status": "speculative",
+   "paths": [],
+   "exists": 0,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C7",
+   "status": "speculative",
+   "paths": [],
+   "exists": 0,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C8",
+   "status": "metaphor",
+   "paths": [],
+   "exists": 0,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C9",
+   "status": "partial",
+   "paths": [],
+   "exists": 0,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C10",
+   "status": "partial",
+   "paths": [],
+   "exists": 0,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C11",
+   "status": "mechanism",
+   "paths": [
+    "docs/intent_fidelity_v1.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C12",
+   "status": "partial",
+   "paths": [],
+   "exists": 0,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C13",
+   "status": "mechanism",
+   "paths": [
+    "docs/fidelity_gate_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C14",
+   "status": "mechanism",
+   "paths": [
+    "docs/blind_v1_results.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  }
+ ]
+}
