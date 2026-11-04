@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 94,
+ "n": 95,
  "counts": {
-  "mechanism": 53,
+  "mechanism": 54,
   "speculative": 4,
   "metaphor": 1,
   "partial": 7,
@@ -962,6 +962,17 @@
    "paths": [
     "scripts/test_ontology_layer_fidelity.py",
     "dgtf_engine/dgtf_v2/ontology.py"
+   ],
+   "exists": 2,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C95",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_layer_scheduler_max_added.py",
+    "docs/ontology/layer_scheduler_max_added_20261104.md"
    ],
    "exists": 2,
    "missing": [],
