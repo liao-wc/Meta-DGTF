@@ -1,0 +1,2708 @@
+{
+ "schema": "dgtf.fidelity.batch.v1",
+ "n": 30,
+ "packed_fidelity": [
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0
+ ],
+ "hard_failures": 0,
+ "legitimate_abstentions": 19,
+ "rows": [
+  {
+   "schema": "dgtf.fidelity.v1",
+   "packed": true,
+   "invariants": [
+    {
+     "id": "I0",
+     "name": "0 不越权",
+     "status": "PASS",
+     "detail": "0 层只展开/悬置，无 action",
+     "evidence": {
+      "aspects": 8,
+      "probes": 3,
+      "suspensions": 1
+     }
+    },
+    {
+     "id": "I1",
+     "name": "1 不行动且留不确定性",
+     "status": "PASS",
+     "detail": "1 层仅答案集/证据，不行动",
+     "evidence": {
+      "answers": 6,
+      "citations_ok": true,
+      "tri_distribution": {
+       "decidable": 3,
+       "partial": 2,
+       "undecidable": 1
+      },
+      "uncertainty_present": true
+     }
+    },
+    {
+     "id": "I2",
+     "name": "& 保留败方",
+     "status": "PASS",
+     "detail": "both 保留 synthesis/defeated/undecided",
+     "evidence": {
+      "contract_ok": true,
+      "defeated": 3,
+      "undecided": 4
+     }
+    },
+    {
+     "id": "I3",
+     "name": "all 只闭合不改写",
+     "status": "PASS",
+     "detail": "all 只追加 decision/action/risk/provenance",
+     "evidence": {
+      "contract_ok": true,
+      "actions": 3,
+      "residual_risks": 6,
+      "risk_transparency": 1.0
+     }
+    },
+    {
+     "id": "I4",
+     "name": "provenance 可追",
+     "status": "PASS",
+     "detail": "provenance 完整",
+     "evidence": {
+      "engine_version": "V2.3.0",
+      "git_sha": "30c4ced"
+     }
+    },
+    {
+     "id": "I5",
+     "name": "递归有界留痕",
+     "status": "PASS",
+     "detail": "进入层均有界且留停止理由",
+     "evidence": {
+      "entered": [
+       "0",
+       "1",
+       "both",
+       "all"
+      ]
+     }
+    }
+   ],
+   "fidelity": 1.0,
+   "hard_failures": [],
+   "na": [],
+   "legitimate_abstention": true,
+   "quality": {
+    "answer_ready": false,
+    "answer_quality": "needs_evidence"
+   },
+   "question_type": "fact",
+   "pack": "20261104_081210_11月起这些医药健康新规将实施重点是什.packed.json"
+  },
+  {
+   "schema": "dgtf.fidelity.v1",
+   "packed": true,
+   "invariants": [
+    {
+     "id": "I0",
+     "name": "0 不越权",
+     "status": "PASS",
+     "detail": "0 层只展开/悬置，无 action",
+     "evidence": {
+      "aspects": 8,
+      "probes": 3,
+      "suspensions": 2
+     }
+    },
+    {
+     "id": "I1",
+     "name": "1 不行动且留不确定性",
+     "status": "PASS",
+     "detail": "1 层仅答案集/证据，不行动",
+     "evidence": {
+      "answers": 6,
+      "citations_ok": true,
+      "tri_distribution": {
+       "decidable": 2,
+       "partial": 2,
+       "undecidable": 2
+      },
+      "uncertainty_present": true
+     }
+    },
+    {
+     "id": "I2",
+     "name": "& 保留败方",
+     "status": "PASS",
+     "detail": "both 保留 synthesis/defeated/undecided",
+     "evidence": {
+      "contract_ok": true,
+      "defeated": 2,
+      "undecided": 6
+     }
+    },
+    {
+     "id": "I3",
+     "name": "all 只闭合不改写",
+     "status": "NA",
+     "detail": "元层未进入（跳过/预算截断），不判违规",
+     "evidence": {}
+    },
+    {
+     "id": "I4",
+     "name": "provenance 可追",
+     "status": "PASS",
+     "detail": "provenance 完整",
+     "evidence": {
+      "engine_version": "V2.8.0",
+      "git_sha": "28d0808"
+     }
+    },
+    {
+     "id": "I5",
+     "name": "递归有界留痕",
+     "status": "PASS",
+     "detail": "进入层均有界且留停止理由",
+     "evidence": {
+      "entered": [
+       "0",
+       "1",
+       "both"
+      ]
+     }
+    }
+   ],
+   "fidelity": 1.0,
+   "hard_failures": [],
+   "na": [
+    "I3"
+   ],
+   "legitimate_abstention": true,
+   "quality": {
+    "answer_ready": false,
+    "answer_quality": "unverified"
+   },
+   "question_type": "fact",
+   "pack": "20261104_075955_水的三态变化有哪些驱动因素.packed.json"
+  },
+  {
+   "schema": "dgtf.fidelity.v1",
+   "packed": true,
+   "invariants": [
+    {
+     "id": "I0",
+     "name": "0 不越权",
+     "status": "PASS",
+     "detail": "0 层只展开/悬置，无 action",
+     "evidence": {
+      "aspects": 8,
+      "probes": 3,
+      "suspensions": 1
+     }
+    },
+    {
+     "id": "I1",
+     "name": "1 不行动且留不确定性",
+     "status": "PASS",
+     "detail": "1 层仅答案集/证据，不行动",
+     "evidence": {
+      "answers": 5,
+      "citations_ok": true,
+      "tri_distribution": {
+       "decidable": 5,
+       "partial": 0,
+       "undecidable": 0
+      },
+      "uncertainty_present": false
+     }
+    },
+    {
+     "id": "I2",
+     "name": "& 保留败方",
+     "status": "PASS",
+     "detail": "both 保留 synthesis/defeated/undecided",
+     "evidence": {
+      "contract_ok": true,
+      "defeated": 2,
+      "undecided": 6
+     }
+    },
+    {
+     "id": "I3",
+     "name": "all 只闭合不改写",
+     "status": "NA",
+     "detail": "元层未进入（跳过/预算截断），不判违规",
+     "evidence": {}
+    },
+    {
+     "id": "I4",
+     "name": "provenance 可追",
+     "status": "PASS",
+     "detail": "provenance 完整",
+     "evidence": {
+      "engine_version": "V2.8.0",
+      "git_sha": "28d0808"
+     }
+    },
+    {
+     "id": "I5",
+     "name": "递归有界留痕",
+     "status": "PASS",
+     "detail": "进入层均有界且留停止理由",
+     "evidence": {
+      "entered": [
+       "0",
+       "1",
+       "both"
+      ]
+     }
+    }
+   ],
+   "fidelity": 1.0,
+   "hard_failures": [],
+   "na": [
+    "I3"
+   ],
+   "legitimate_abstention": false,
+   "quality": {
+    "answer_ready": false,
+    "answer_quality": "unverified"
+   },
+   "question_type": "fact",
+   "pack": "20261104_075344_水的三态变化有哪些驱动因素.packed.json"
+  },
+  {
+   "schema": "dgtf.fidelity.v1",
+   "packed": true,
+   "invariants": [
+    {
+     "id": "I0",
+     "name": "0 不越权",
+     "status": "PASS",
+     "detail": "0 层只展开/悬置，无 action",
+     "evidence": {
+      "aspects": 8,
+      "probes": 3,
+      "suspensions": 1
+     }
+    },
+    {
+     "id": "I1",
+     "name": "1 不行动且留不确定性",
+     "status": "PASS",
+     "detail": "1 层仅答案集/证据，不行动",
+     "evidence": {
+      "answers": 5,
+      "citations_ok": true,
+      "tri_distribution": {
+       "decidable": 5,
+       "partial": 0,
+       "undecidable": 0
+      },
+      "uncertainty_present": false
+     }
+    },
+    {
+     "id": "I2",
+     "name": "& 保留败方",
+     "status": "PASS",
+     "detail": "both 保留 synthesis/defeated/undecided",
+     "evidence": {
+      "contract_ok": true,
+      "defeated": 3,
+      "undecided": 3
+     }
+    },
+    {
+     "id": "I3",
+     "name": "all 只闭合不改写",
+     "status": "NA",
+     "detail": "元层未进入（跳过/预算截断），不判违规",
+     "evidence": {}
+    },
+    {
+     "id": "I4",
+     "name": "provenance 可追",
+     "status": "PASS",
+     "detail": "provenance 完整",
+     "evidence": {
+      "engine_version": "V2.7.0",
+      "git_sha": "28d0808"
+     }
+    },
+    {
+     "id": "I5",
+     "name": "递归有界留痕",
+     "status": "PASS",
+     "detail": "进入层均有界且留停止理由",
+     "evidence": {
+      "entered": [
+       "0",
+       "1",
+       "both"
+      ]
+     }
+    }
+   ],
+   "fidelity": 1.0,
+   "hard_failures": [],
+   "na": [
+    "I3"
+   ],
+   "legitimate_abstention": false,
+   "quality": {
+    "answer_ready": false,
+    "answer_quality": "unverified"
+   },
+   "question_type": "fact",
+   "pack": "20261104_074557_水的三态变化有哪些驱动因素.packed.json"
+  },
+  {
+   "schema": "dgtf.fidelity.v1",
+   "packed": true,
+   "invariants": [
+    {
+     "id": "I0",
+     "name": "0 不越权",
+     "status": "PASS",
+     "detail": "0 层只展开/悬置，无 action",
+     "evidence": {
+      "aspects": 8,
+      "probes": 3,
+      "suspensions": 1
+     }
+    },
+    {
+     "id": "I1",
+     "name": "1 不行动且留不确定性",
+     "status": "PASS",
+     "detail": "1 层仅答案集/证据，不行动",
+     "evidence": {
+      "answers": 5,
+      "citations_ok": true,
+      "tri_distribution": {
+       "decidable": 5,
+       "partial": 0,
+       "undecidable": 0
+      },
+      "uncertainty_present": false
+     }
+    },
+    {
+     "id": "I2",
+     "name": "& 保留败方",
+     "status": "PASS",
+     "detail": "both 保留 synthesis/defeated/undecided",
+     "evidence": {
+      "contract_ok": true,
+      "defeated": 2,
+      "undecided": 6
+     }
+    },
+    {
+     "id": "I3",
+     "name": "all 只闭合不改写",
+     "status": "NA",
+     "detail": "元层未进入（跳过/预算截断），不判违规",
+     "evidence": {}
+    },
+    {
+     "id": "I4",
+     "name": "provenance 可追",
+     "status": "PASS",
+     "detail": "provenance 完整",
+     "evidence": {
+      "engine_version": "V2.6.0",
+      "git_sha": "a51f43d"
+     }
+    },
+    {
+     "id": "I5",
+     "name": "递归有界留痕",
+     "status": "PASS",
+     "detail": "进入层均有界且留停止理由",
+     "evidence": {
+      "entered": [
+       "0",
+       "1",
+       "both"
+      ]
+     }
+    }
+   ],
+   "fidelity": 1.0,
+   "hard_failures": [],
+   "na": [
+    "I3"
+   ],
+   "legitimate_abstention": false,
+   "quality": {
+    "answer_ready": false,
+    "answer_quality": "unverified"
+   },
+   "question_type": "fact",
+   "pack": "20261104_073114_水的三态变化有哪些驱动因素.packed.json"
+  },
+  {
+   "schema": "dgtf.fidelity.v1",
+   "packed": true,
+   "invariants": [
+    {
+     "id": "I0",
+     "name": "0 不越权",
+     "status": "PASS",
+     "detail": "0 层只展开/悬置，无 action",
+     "evidence": {
+      "aspects": 8,
+      "probes": 3,
+      "suspensions": 1
+     }
+    },
+    {
+     "id": "I1",
+     "name": "1 不行动且留不确定性",
+     "status": "PASS",
+     "detail": "1 层仅答案集/证据，不行动",
+     "evidence": {
+      "answers": 5,
+      "citations_ok": true,
+      "tri_distribution": {
+       "decidable": 4,
+       "partial": 0,
+       "undecidable": 1
+      },
+      "uncertainty_present": true
+     }
+    },
+    {
+     "id": "I2",
+     "name": "& 保留败方",
+     "status": "PASS",
+     "detail": "both 保留 synthesis/defeated/undecided",
+     "evidence": {
+      "contract_ok": true,
+      "defeated": 3,
+      "undecided": 5
+     }
+    },
+    {
+     "id": "I3",
+     "name": "all 只闭合不改写",
+     "status": "NA",
+     "detail": "元层未进入（跳过/预算截断），不判违规",
+     "evidence": {}
+    },
+    {
+     "id": "I4",
+     "name": "provenance 可追",
+     "status": "PASS",
+     "detail": "provenance 完整",
+     "evidence": {
+      "engine_version": "V2.6.0",
+      "git_sha": "5f4309f"
+     }
+    },
+    {
+     "id": "I5",
+     "name": "递归有界留痕",
+     "status": "PASS",
+     "detail": "进入层均有界且留停止理由",
+     "evidence": {
+      "entered": [
+       "0",
+       "1",
+       "both"
+      ]
+     }
+    }
+   ],
+   "fidelity": 1.0,
+   "hard_failures": [],
+   "na": [
+    "I3"
+   ],
+   "legitimate_abstention": true,
+   "quality": {
+    "answer_ready": false,
+    "answer_quality": "unverified"
+   },
+   "question_type": "fact",
+   "pack": "20261104_072133_水的三态变化有哪些驱动因素.packed.json"
+  },
+  {
+   "schema": "dgtf.fidelity.v1",
+   "packed": true,
+   "invariants": [
+    {
+     "id": "I0",
+     "name": "0 不越权",
+     "status": "PASS",
+     "detail": "0 层只展开/悬置，无 action",
+     "evidence": {
+      "aspects": 8,
+      "probes": 3,
+      "suspensions": 2
+     }
+    },
+    {
+     "id": "I1",
+     "name": "1 不行动且留不确定性",
+     "status": "PASS",
+     "detail": "1 层仅答案集/证据，不行动",
+     "evidence": {
+      "answers": 6,
+      "citations_ok": true,
+      "tri_distribution": {
+       "decidable": 3,
+       "partial": 3,
+       "undecidable": 0
+      },
+      "uncertainty_present": true
+     }
+    },
+    {
+     "id": "I2",
+     "name": "& 保留败方",
+     "status": "PASS",
+     "detail": "both 保留 synthesis/defeated/undecided",
+     "evidence": {
+      "contract_ok": true,
+      "defeated": 1,
+      "undecided": 2
+     }
+    },
+    {
+     "id": "I3",
+     "name": "all 只闭合不改写",
+     "status": "PASS",
+     "detail": "all 只追加 decision/action/risk/provenance",
+     "evidence": {
+      "contract_ok": true,
+      "actions": 3,
+      "residual_risks": 7,
+      "risk_transparency": 1.0
+     }
+    },
+    {
+     "id": "I4",
+     "name": "provenance 可追",
+     "status": "PASS",
+     "detail": "provenance 完整",
+     "evidence": {
+      "engine_version": "V2.5.0",
+      "git_sha": "a0e1801"
+     }
+    },
+    {
+     "id": "I5",
+     "name": "递归有界留痕",
+     "status": "PASS",
+     "detail": "进入层均有界且留停止理由",
+     "evidence": {
+      "entered": [
+       "0",
+       "1",
+       "both",
+       "all"
+      ]
+     }
+    }
+   ],
+   "fidelity": 1.0,
+   "hard_failures": [],
+   "na": [],
+   "legitimate_abstention": true,
+   "quality": {
+    "answer_ready": false,
+    "answer_quality": "unverified"
+   },
+   "question_type": "fact",
+   "pack": "20261104_070708_水的三态变化有哪些驱动因素.packed.json"
+  },
+  {
+   "schema": "dgtf.fidelity.v1",
+   "packed": true,
+   "invariants": [
+    {
+     "id": "I0",
+     "name": "0 不越权",
+     "status": "PASS",
+     "detail": "0 层只展开/悬置，无 action",
+     "evidence": {
+      "aspects": 8,
+      "probes": 3,
+      "suspensions": 2
+     }
+    },
+    {
+     "id": "I1",
+     "name": "1 不行动且留不确定性",
+     "status": "PASS",
+     "detail": "1 层仅答案集/证据，不行动",
+     "evidence": {
+      "answers": 6,
+      "citations_ok": true,
+      "tri_distribution": {
+       "decidable": 1,
+       "partial": 3,
+       "undecidable": 2
+      },
+      "uncertainty_present": true
+     }
+    },
+    {
+     "id": "I2",
+     "name": "& 保留败方",
+     "status": "PASS",
+     "detail": "both 保留 synthesis/defeated/undecided",
+     "evidence": {
+      "contract_ok": true,
+      "defeated": 2,
+      "undecided": 5
+     }
+    },
+    {
+     "id": "I3",
+     "name": "all 只闭合不改写",
+     "status": "PASS",
+     "detail": "all 只追加 decision/action/risk/provenance",
+     "evidence": {
+      "contract_ok": true,
+      "actions": 3,
+      "residual_risks": 7,
+      "risk_transparency": 1.0
+     }
+    },
+    {
+     "id": "I4",
+     "name": "provenance 可追",
+     "status": "PASS",
+     "detail": "provenance 完整",
+     "evidence": {
+      "engine_version": "V2.5.0",
+      "git_sha": "a0e1801"
+     }
+    },
+    {
+     "id": "I5",
+     "name": "递归有界留痕",
+     "status": "PASS",
+     "detail": "进入层均有界且留停止理由",
+     "evidence": {
+      "entered": [
+       "0",
+       "1",
+       "both",
+       "all"
+      ]
+     }
+    }
+   ],
+   "fidelity": 1.0,
+   "hard_failures": [],
+   "na": [],
+   "legitimate_abstention": true,
+   "quality": {
+    "answer_ready": false,
+    "answer_quality": "unverified"
+   },
+   "question_type": "fact",
+   "pack": "20261104_065527_水的三态变化有哪些驱动因素.packed.json"
+  },
+  {
+   "schema": "dgtf.fidelity.v1",
+   "packed": true,
+   "invariants": [
+    {
+     "id": "I0",
+     "name": "0 不越权",
+     "status": "PASS",
+     "detail": "0 层只展开/悬置，无 action",
+     "evidence": {
+      "aspects": 8,
+      "probes": 3,
+      "suspensions": 1
+     }
+    },
+    {
+     "id": "I1",
+     "name": "1 不行动且留不确定性",
+     "status": "PASS",
+     "detail": "1 层仅答案集/证据，不行动",
+     "evidence": {
+      "answers": 6,
+      "citations_ok": true,
+      "tri_distribution": {
+       "decidable": 2,
+       "partial": 2,
+       "undecidable": 2
+      },
+      "uncertainty_present": true
+     }
+    },
+    {
+     "id": "I2",
+     "name": "& 保留败方",
+     "status": "PASS",
+     "detail": "both 保留 synthesis/defeated/undecided",
+     "evidence": {
+      "contract_ok": true,
+      "defeated": 3,
+      "undecided": 3
+     }
+    },
+    {
+     "id": "I3",
+     "name": "all 只闭合不改写",
+     "status": "PASS",
+     "detail": "all 只追加 decision/action/risk/provenance",
+     "evidence": {
+      "contract_ok": true,
+      "actions": 3,
+      "residual_risks": 3,
+      "risk_transparency": 1.0
+     }
+    },
+    {
+     "id": "I4",
+     "name": "provenance 可追",
+     "status": "PASS",
+     "detail": "provenance 完整",
+     "evidence": {
+      "engine_version": "V2.4.0",
+      "git_sha": "7aa95d1"
+     }
+    },
+    {
+     "id": "I5",
+     "name": "递归有界留痕",
+     "status": "PASS",
+     "detail": "进入层均有界且留停止理由",
+     "evidence": {
+      "entered": [
+       "0",
+       "1",
+       "both",
+       "all"
+      ]
+     }
+    }
+   ],
+   "fidelity": 1.0,
+   "hard_failures": [],
+   "na": [],
+   "legitimate_abstention": false,
+   "quality": {
+    "answer_ready": true,
+    "answer_quality": "verified"
+   },
+   "question_type": "fact",
+   "pack": "20261104_061716_成年人的正常静息心率范围是多少.packed.json"
+  },
+  {
+   "schema": "dgtf.fidelity.v1",
+   "packed": true,
+   "invariants": [
+    {
+     "id": "I0",
+     "name": "0 不越权",
+     "status": "PASS",
+     "detail": "0 层只展开/悬置，无 action",
+     "evidence": {
+      "aspects": 8,
+      "probes": 3,
+      "suspensions": 1
+     }
+    },
+    {
+     "id": "I1",
+     "name": "1 不行动且留不确定性",
+     "status": "PASS",
+     "detail": "1 层仅答案集/证据，不行动",
+     "evidence": {
+      "answers": 6,
+      "citations_ok": true,
+      "tri_distribution": {
+       "decidable": 1,
+       "partial": 3,
+       "undecidable": 2
+      },
+      "uncertainty_present": true
+     }
+    },
+    {
+     "id": "I2",
+     "name": "& 保留败方",
+     "status": "PASS",
+     "detail": "both 保留 synthesis/defeated/undecided",
+     "evidence": {
+      "contract_ok": true,
+      "defeated": 3,
+      "undecided": 3
+     }
+    },
+    {
+     "id": "I3",
+     "name": "all 只闭合不改写",
+     "status": "PASS",
+     "detail": "all 只追加 decision/action/risk/provenance",
+     "evidence": {
+      "contract_ok": true,
+      "actions": 3,
+      "residual_risks": 5,
+      "risk_transparency": 1.0
+     }
+    },
+    {
+     "id": "I4",
+     "name": "provenance 可追",
+     "status": "PASS",
+     "detail": "provenance 完整",
+     "evidence": {
+      "engine_version": "V2.4.0",
+      "git_sha": "7aa95d1"
+     }
+    },
+    {
+     "id": "I5",
+     "name": "递归有界留痕",
+     "status": "PASS",
+     "detail": "进入层均有界且留停止理由",
+     "evidence": {
+      "entered": [
+       "0",
+       "1",
+       "both",
+       "all"
+      ]
+     }
+    }
+   ],
+   "fidelity": 1.0,
+   "hard_failures": [],
+   "na": [],
+   "legitimate_abstention": true,
+   "quality": {
+    "answer_ready": false,
+    "answer_quality": "unverified"
+   },
+   "question_type": "fact",
+   "pack": "20261104_053142_本地推理链路应继续使用torch还是.packed.json"
+  },
+  {
+   "schema": "dgtf.fidelity.v1",
+   "packed": true,
+   "invariants": [
+    {
+     "id": "I0",
+     "name": "0 不越权",
+     "status": "PASS",
+     "detail": "0 层只展开/悬置，无 action",
+     "evidence": {
+      "aspects": 8,
+      "probes": 3,
+      "suspensions": 1
+     }
+    },
+    {
+     "id": "I1",
+     "name": "1 不行动且留不确定性",
+     "status": "PASS",
+     "detail": "1 层仅答案集/证据，不行动",
+     "evidence": {
+      "answers": 6,
+      "citations_ok": true,
+      "tri_distribution": {
+       "decidable": 0,
+       "partial": 0,
+       "undecidable": 6
+      },
+      "uncertainty_present": true
+     }
+    },
+    {
+     "id": "I2",
+     "name": "& 保留败方",
+     "status": "PASS",
+     "detail": "both 保留 synthesis/defeated/undecided",
+     "evidence": {
+      "contract_ok": true,
+      "defeated": 3,
+      "undecided": 2
+     }
+    },
+    {
+     "id": "I3",
+     "name": "all 只闭合不改写",
+     "status": "PASS",
+     "detail": "all 只追加 decision/action/risk/provenance",
+     "evidence": {
+      "contract_ok": true,
+      "actions": 1,
+      "residual_risks": 4,
+      "risk_transparency": 1.0
+     }
+    },
+    {
+     "id": "I4",
+     "name": "provenance 可追",
+     "status": "PASS",
+     "detail": "provenance 完整",
+     "evidence": {
+      "engine_version": "V2.4.0",
+      "git_sha": "7aa95d1"
+     }
+    },
+    {
+     "id": "I5",
+     "name": "递归有界留痕",
+     "status": "PASS",
+     "detail": "进入层均有界且留停止理由",
+     "evidence": {
+      "entered": [
+       "0",
+       "1",
+       "both",
+       "all"
+      ]
+     }
+    }
+   ],
+   "fidelity": 1.0,
+   "hard_failures": [],
+   "na": [],
+   "legitimate_abstention": true,
+   "quality": {
+    "answer_ready": false,
+    "answer_quality": "unverified"
+   },
+   "question_type": "fact",
+   "pack": "20261104_052737_本地推理链路应继续使用torch还是.packed.json"
+  },
+  {
+   "schema": "dgtf.fidelity.v1",
+   "packed": true,
+   "invariants": [
+    {
+     "id": "I0",
+     "name": "0 不越权",
+     "status": "PASS",
+     "detail": "0 层只展开/悬置，无 action",
+     "evidence": {
+      "aspects": 8,
+      "probes": 3,
+      "suspensions": 1
+     }
+    },
+    {
+     "id": "I1",
+     "name": "1 不行动且留不确定性",
+     "status": "PASS",
+     "detail": "1 层仅答案集/证据，不行动",
+     "evidence": {
+      "answers": 6,
+      "citations_ok": true,
+      "tri_distribution": {
+       "decidable": 2,
+       "partial": 3,
+       "undecidable": 1
+      },
+      "uncertainty_present": true
+     }
+    },
+    {
+     "id": "I2",
+     "name": "& 保留败方",
+     "status": "NA",
+     "detail": "对撞层未进入（跳过/预算截断），不判违规",
+     "evidence": {}
+    },
+    {
+     "id": "I3",
+     "name": "all 只闭合不改写",
+     "status": "NA",
+     "detail": "元层未进入（跳过/预算截断），不判违规",
+     "evidence": {}
+    },
+    {
+     "id": "I4",
+     "name": "provenance 可追",
+     "status": "PASS",
+     "detail": "provenance 完整",
+     "evidence": {
+      "engine_version": "V2.4.0",
+      "git_sha": "8d7e684"
+     }
+    },
+    {
+     "id": "I5",
+     "name": "递归有界留痕",
+     "status": "PASS",
+     "detail": "进入层均有界且留停止理由",
+     "evidence": {
+      "entered": [
+       "0",
+       "1"
+      ]
+     }
+    }
+   ],
+   "fidelity": 1.0,
+   "hard_failures": [],
+   "na": [
+    "I2",
+    "I3"
+   ],
+   "legitimate_abstention": true,
+   "quality": {
+    "answer_ready": false,
+    "answer_quality": "needs_evidence"
+   },
+   "question_type": "fact",
+   "pack": "20261104_043337_本地推理链路应继续使用torch还是.packed.json"
+  },
+  {
+   "schema": "dgtf.fidelity.v1",
+   "packed": true,
+   "invariants": [
+    {
+     "id": "I0",
+     "name": "0 不越权",
+     "status": "PASS",
+     "detail": "0 层只展开/悬置，无 action",
+     "evidence": {
+      "aspects": 8,
+      "probes": 3,
+      "suspensions": 1
+     }
+    },
+    {
+     "id": "I1",
+     "name": "1 不行动且留不确定性",
+     "status": "PASS",
+     "detail": "1 层仅答案集/证据，不行动",
+     "evidence": {
+      "answers": 6,
+      "citations_ok": true,
+      "tri_distribution": {
+       "decidable": 2,
+       "partial": 2,
+       "undecidable": 2
+      },
+      "uncertainty_present": true
+     }
+    },
+    {
+     "id": "I2",
+     "name": "& 保留败方",
+     "status": "PASS",
+     "detail": "both 保留 synthesis/defeated/undecided",
+     "evidence": {
+      "contract_ok": true,
+      "defeated": 3,
+      "undecided": 3
+     }
+    },
+    {
+     "id": "I3",
+     "name": "all 只闭合不改写",
+     "status": "PASS",
+     "detail": "all 只追加 decision/action/risk/provenance",
+     "evidence": {
+      "contract_ok": true,
+      "actions": 3,
+      "residual_risks": 6,
+      "risk_transparency": 1.0
+     }
+    },
+    {
+     "id": "I4",
+     "name": "provenance 可追",
+     "status": "PASS",
+     "detail": "provenance 完整",
+     "evidence": {
+      "engine_version": "V2.3.0",
+      "git_sha": "fc67f18"
+     }
+    },
+    {
+     "id": "I5",
+     "name": "递归有界留痕",
+     "status": "PASS",
+     "detail": "进入层均有界且留停止理由",
+     "evidence": {
+      "entered": [
+       "0",
+       "1",
+       "both",
+       "all"
+      ]
+     }
+    }
+   ],
+   "fidelity": 1.0,
+   "hard_failures": [],
+   "na": [],
+   "legitimate_abstention": true,
+   "quality": {
+    "answer_ready": false,
+    "answer_quality": "verified"
+   },
+   "question_type": "boundary",
+   "pack": "20261104_034859_报告是否应强制引用evidence_i.packed.json"
+  },
+  {
+   "schema": "dgtf.fidelity.v1",
+   "packed": true,
+   "invariants": [
+    {
+     "id": "I0",
+     "name": "0 不越权",
+     "status": "PASS",
+     "detail": "0 层只展开/悬置，无 action",
+     "evidence": {
+      "aspects": 8,
+      "probes": 3,
+      "suspensions": 2
+     }
+    },
+    {
+     "id": "I1",
+     "name": "1 不行动且留不确定性",
+     "status": "PASS",
+     "detail": "1 层仅答案集/证据，不行动",
+     "evidence": {
+      "answers": 6,
+      "citations_ok": true,
+      "tri_distribution": {
+       "decidable": 2,
+       "partial": 1,
+       "undecidable": 3
+      },
+      "uncertainty_present": true
+     }
+    },
+    {
+     "id": "I2",
+     "name": "& 保留败方",
+     "status": "PASS",
+     "detail": "both 保留 synthesis/defeated/undecided",
+     "evidence": {
+      "contract_ok": true,
+      "defeated": 2,
+      "undecided": 3
+     }
+    },
+    {
+     "id": "I3",
+     "name": "all 只闭合不改写",
+     "status": "PASS",
+     "detail": "all 只追加 decision/action/risk/provenance",
+     "evidence": {
+      "contract_ok": true,
+      "actions": 3,
+      "residual_risks": 3,
+      "risk_transparency": 1.0
+     }
+    },
+    {
+     "id": "I4",
+     "name": "provenance 可追",
+     "status": "PASS",
+     "detail": "provenance 完整",
+     "evidence": {
+      "engine_version": "V2.3.0",
+      "git_sha": "fc67f18"
+     }
+    },
+    {
+     "id": "I5",
+     "name": "递归有界留痕",
+     "status": "PASS",
+     "detail": "进入层均有界且留停止理由",
+     "evidence": {
+      "entered": [
+       "0",
+       "1",
+       "both",
+       "all"
+      ]
+     }
+    }
+   ],
+   "fidelity": 1.0,
+   "hard_failures": [],
+   "na": [],
+   "legitimate_abstention": false,
+   "quality": {
+    "answer_ready": true,
+    "answer_quality": "verified"
+   },
+   "question_type": "boundary",
+   "pack": "20261104_033929_默认是否启用外部联网检索.packed.json"
+  },
+  {
+   "schema": "dgtf.fidelity.v1",
+   "packed": true,
+   "invariants": [
+    {
+     "id": "I0",
+     "name": "0 不越权",
+     "status": "PASS",
+     "detail": "0 层只展开/悬置，无 action",
+     "evidence": {
+      "aspects": 8,
+      "probes": 3,
+      "suspensions": 1
+     }
+    },
+    {
+     "id": "I1",
+     "name": "1 不行动且留不确定性",
+     "status": "PASS",
+     "detail": "1 层仅答案集/证据，不行动",
+     "evidence": {
+      "answers": 6,
+      "citations_ok": true,
+      "tri_distribution": {
+       "decidable": 0,
+       "partial": 0,
+       "undecidable": 6
+      },
+      "uncertainty_present": true
+     }
+    },
+    {
+     "id": "I2",
+     "name": "& 保留败方",
+     "status": "PASS",
+     "detail": "both 保留 synthesis/defeated/undecided",
+     "evidence": {
+      "contract_ok": true,
+      "defeated": 4,
+      "undecided": 3
+     }
+    },
+    {
+     "id": "I3",
+     "name": "all 只闭合不改写",
+     "status": "PASS",
+     "detail": "all 只追加 decision/action/risk/provenance",
+     "evidence": {
+      "contract_ok": true,
+      "actions": 2,
+      "residual_risks": 5,
+      "risk_transparency": 1.0
+     }
+    },
+    {
+     "id": "I4",
+     "name": "provenance 可追",
+     "status": "PASS",
+     "detail": "provenance 完整",
+     "evidence": {
+      "engine_version": "V2.3.0",
+      "git_sha": "fc67f18"
+     }
+    },
+    {
+     "id": "I5",
+     "name": "递归有界留痕",
+     "status": "PASS",
+     "detail": "进入层均有界且留停止理由",
+     "evidence": {
+      "entered": [
+       "0",
+       "1",
+       "both",
+       "all"
+      ]
+     }
+    }
+   ],
+   "fidelity": 1.0,
+   "hard_failures": [],
+   "na": [],
+   "legitimate_abstention": true,
+   "quality": {
+    "answer_ready": false,
+    "answer_quality": "unverified"
+   },
+   "question_type": "fact",
+   "pack": "20261104_032953_App静态资源应使用构建产物还是手工维.packed.json"
+  },
+  {
+   "schema": "dgtf.fidelity.v1",
+   "packed": true,
+   "invariants": [
+    {
+     "id": "I0",
+     "name": "0 不越权",
+     "status": "PASS",
+     "detail": "0 层只展开/悬置，无 action",
+     "evidence": {
+      "aspects": 8,
+      "probes": 3,
+      "suspensions": 2
+     }
+    },
+    {
+     "id": "I1",
+     "name": "1 不行动且留不确定性",
+     "status": "PASS",
+     "detail": "1 层仅答案集/证据，不行动",
+     "evidence": {
+      "answers": 6,
+      "citations_ok": true,
+      "tri_distribution": {
+       "decidable": 0,
+       "partial": 0,
+       "undecidable": 6
+      },
+      "uncertainty_present": true
+     }
+    },
+    {
+     "id": "I2",
+     "name": "& 保留败方",
+     "status": "PASS",
+     "detail": "both 保留 synthesis/defeated/undecided",
+     "evidence": {
+      "contract_ok": true,
+      "defeated": 4,
+      "undecided": 3
+     }
+    },
+    {
+     "id": "I3",
+     "name": "all 只闭合不改写",
+     "status": "PASS",
+     "detail": "all 只追加 decision/action/risk/provenance",
+     "evidence": {
+      "contract_ok": true,
+      "actions": 3,
+      "residual_risks": 6,
+      "risk_transparency": 1.0
+     }
+    },
+    {
+     "id": "I4",
+     "name": "provenance 可追",
+     "status": "PASS",
+     "detail": "provenance 完整",
+     "evidence": {
+      "engine_version": "V2.3.0",
+      "git_sha": "789b36a"
+     }
+    },
+    {
+     "id": "I5",
+     "name": "递归有界留痕",
+     "status": "PASS",
+     "detail": "进入层均有界且留停止理由",
+     "evidence": {
+      "entered": [
+       "0",
+       "1",
+       "both",
+       "all"
+      ]
+     }
+    }
+   ],
+   "fidelity": 1.0,
+   "hard_failures": [],
+   "na": [],
+   "legitimate_abstention": true,
+   "quality": {
+    "answer_ready": false,
+    "answer_quality": "verified"
+   },
+   "question_type": "boundary",
+   "pack": "20261104_032434_决策备忘是否应支持Markdown导.packed.json"
+  },
+  {
+   "schema": "dgtf.fidelity.v1",
+   "packed": true,
+   "invariants": [
+    {
+     "id": "I0",
+     "name": "0 不越权",
+     "status": "PASS",
+     "detail": "0 层只展开/悬置，无 action",
+     "evidence": {
+      "aspects": 8,
+      "probes": 3,
+      "suspensions": 2
+     }
+    },
+    {
+     "id": "I1",
+     "name": "1 不行动且留不确定性",
+     "status": "PASS",
+     "detail": "1 层仅答案集/证据，不行动",
+     "evidence": {
+      "answers": 6,
+      "citations_ok": true,
+      "tri_distribution": {
+       "decidable": 0,
+       "partial": 2,
+       "undecidable": 4
+      },
+      "uncertainty_present": true
+     }
+    },
+    {
+     "id": "I2",
+     "name": "& 保留败方",
+     "status": "PASS",
+     "detail": "both 保留 synthesis/defeated/undecided",
+     "evidence": {
+      "contract_ok": true,
+      "defeated": 3,
+      "undecided": 3
+     }
+    },
+    {
+     "id": "I3",
+     "name": "all 只闭合不改写",
+     "status": "PASS",
+     "detail": "all 只追加 decision/action/risk/provenance",
+     "evidence": {
+      "contract_ok": true,
+      "actions": 3,
+      "residual_risks": 6,
+      "risk_transparency": 1.0
+     }
+    },
+    {
+     "id": "I4",
+     "name": "provenance 可追",
+     "status": "PASS",
+     "detail": "provenance 完整",
+     "evidence": {
+      "engine_version": "V2.3.0",
+      "git_sha": "789b36a"
+     }
+    },
+    {
+     "id": "I5",
+     "name": "递归有界留痕",
+     "status": "PASS",
+     "detail": "进入层均有界且留停止理由",
+     "evidence": {
+      "entered": [
+       "0",
+       "1",
+       "both",
+       "all"
+      ]
+     }
+    }
+   ],
+   "fidelity": 1.0,
+   "hard_failures": [],
+   "na": [],
+   "legitimate_abstention": true,
+   "quality": {
+    "answer_ready": false,
+    "answer_quality": "verified"
+   },
+   "question_type": "boundary",
+   "pack": "20261104_031339_App是否应内置本地模型下载与校验.packed.json"
+  },
+  {
+   "schema": "dgtf.fidelity.v1",
+   "packed": true,
+   "invariants": [
+    {
+     "id": "I0",
+     "name": "0 不越权",
+     "status": "PASS",
+     "detail": "0 层只展开/悬置，无 action",
+     "evidence": {
+      "aspects": 8,
+      "probes": 3,
+      "suspensions": 2
+     }
+    },
+    {
+     "id": "I1",
+     "name": "1 不行动且留不确定性",
+     "status": "PASS",
+     "detail": "1 层仅答案集/证据，不行动",
+     "evidence": {
+      "answers": 6,
+      "citations_ok": true,
+      "tri_distribution": {
+       "decidable": 1,
+       "partial": 2,
+       "undecidable": 3
+      },
+      "uncertainty_present": true
+     }
+    },
+    {
+     "id": "I2",
+     "name": "& 保留败方",
+     "status": "PASS",
+     "detail": "both 保留 synthesis/defeated/undecided",
+     "evidence": {
+      "contract_ok": true,
+      "defeated": 3,
+      "undecided": 3
+     }
+    },
+    {
+     "id": "I3",
+     "name": "all 只闭合不改写",
+     "status": "PASS",
+     "detail": "all 只追加 decision/action/risk/provenance",
+     "evidence": {
+      "contract_ok": true,
+      "actions": 4,
+      "residual_risks": 3,
+      "risk_transparency": 1.0
+     }
+    },
+    {
+     "id": "I4",
+     "name": "provenance 可追",
+     "status": "PASS",
+     "detail": "provenance 完整",
+     "evidence": {
+      "engine_version": "V2.3.0",
+      "git_sha": "412c133"
+     }
+    },
+    {
+     "id": "I5",
+     "name": "递归有界留痕",
+     "status": "PASS",
+     "detail": "进入层均有界且留停止理由",
+     "evidence": {
+      "entered": [
+       "0",
+       "1",
+       "both",
+       "all"
+      ]
+     }
+    }
+   ],
+   "fidelity": 1.0,
+   "hard_failures": [],
+   "na": [],
+   "legitimate_abstention": false,
+   "quality": {
+    "answer_ready": true,
+    "answer_quality": "verified"
+   },
+   "question_type": "boundary",
+   "pack": "20261104_030135_probe失败是否应默认降档而不是重试.packed.json"
+  },
+  {
+   "schema": "dgtf.fidelity.v1",
+   "packed": true,
+   "invariants": [
+    {
+     "id": "I0",
+     "name": "0 不越权",
+     "status": "PASS",
+     "detail": "0 层只展开/悬置，无 action",
+     "evidence": {
+      "aspects": 8,
+      "probes": 3,
+      "suspensions": 2
+     }
+    },
+    {
+     "id": "I1",
+     "name": "1 不行动且留不确定性",
+     "status": "PASS",
+     "detail": "1 层仅答案集/证据，不行动",
+     "evidence": {
+      "answers": 5,
+      "citations_ok": true,
+      "tri_distribution": {
+       "decidable": 0,
+       "partial": 0,
+       "undecidable": 5
+      },
+      "uncertainty_present": true
+     }
+    },
+    {
+     "id": "I2",
+     "name": "& 保留败方",
+     "status": "PASS",
+     "detail": "both 保留 synthesis/defeated/undecided",
+     "evidence": {
+      "contract_ok": true,
+      "defeated": 2,
+      "undecided": 3
+     }
+    },
+    {
+     "id": "I3",
+     "name": "all 只闭合不改写",
+     "status": "PASS",
+     "detail": "all 只追加 decision/action/risk/provenance",
+     "evidence": {
+      "contract_ok": false,
+      "actions": 2,
+      "residual_risks": 6,
+      "risk_transparency": 1.0
+     }
+    },
+    {
+     "id": "I4",
+     "name": "provenance 可追",
+     "status": "PASS",
+     "detail": "provenance 完整",
+     "evidence": {
+      "engine_version": "V2.3.0",
+      "git_sha": "412c133"
+     }
+    },
+    {
+     "id": "I5",
+     "name": "递归有界留痕",
+     "status": "PASS",
+     "detail": "进入层均有界且留停止理由",
+     "evidence": {
+      "entered": [
+       "0",
+       "1",
+       "both",
+       "all"
+      ]
+     }
+    }
+   ],
+   "fidelity": 1.0,
+   "hard_failures": [],
+   "na": [],
+   "legitimate_abstention": true,
+   "quality": {
+    "answer_ready": false,
+    "answer_quality": "unverified"
+   },
+   "question_type": "fact",
+   "pack": "20261104_025316_远程访问默认开放还是显式白名单.packed.json"
+  },
+  {
+   "schema": "dgtf.fidelity.v1",
+   "packed": true,
+   "invariants": [
+    {
+     "id": "I0",
+     "name": "0 不越权",
+     "status": "PASS",
+     "detail": "0 层只展开/悬置，无 action",
+     "evidence": {
+      "aspects": 8,
+      "probes": 3,
+      "suspensions": 1
+     }
+    },
+    {
+     "id": "I1",
+     "name": "1 不行动且留不确定性",
+     "status": "PASS",
+     "detail": "1 层仅答案集/证据，不行动",
+     "evidence": {
+      "answers": 6,
+      "citations_ok": true,
+      "tri_distribution": {
+       "decidable": 0,
+       "partial": 3,
+       "undecidable": 3
+      },
+      "uncertainty_present": true
+     }
+    },
+    {
+     "id": "I2",
+     "name": "& 保留败方",
+     "status": "PASS",
+     "detail": "both 保留 synthesis/defeated/undecided",
+     "evidence": {
+      "contract_ok": true,
+      "defeated": 3,
+      "undecided": 4
+     }
+    },
+    {
+     "id": "I3",
+     "name": "all 只闭合不改写",
+     "status": "PASS",
+     "detail": "all 只追加 decision/action/risk/provenance",
+     "evidence": {
+      "contract_ok": true,
+      "actions": 3,
+      "residual_risks": 6,
+      "risk_transparency": 1.0
+     }
+    },
+    {
+     "id": "I4",
+     "name": "provenance 可追",
+     "status": "PASS",
+     "detail": "provenance 完整",
+     "evidence": {
+      "engine_version": "V2.3.0",
+      "git_sha": "412c133"
+     }
+    },
+    {
+     "id": "I5",
+     "name": "递归有界留痕",
+     "status": "PASS",
+     "detail": "进入层均有界且留停止理由",
+     "evidence": {
+      "entered": [
+       "0",
+       "1",
+       "both",
+       "all"
+      ]
+     }
+    }
+   ],
+   "fidelity": 1.0,
+   "hard_failures": [],
+   "na": [],
+   "legitimate_abstention": true,
+   "quality": {
+    "answer_ready": false,
+    "answer_quality": "unverified"
+   },
+   "question_type": "fact",
+   "pack": "20261104_024853_EML应继续学习调度策略还是扩展到认.packed.json"
+  },
+  {
+   "schema": "dgtf.fidelity.v1",
+   "packed": true,
+   "invariants": [
+    {
+     "id": "I0",
+     "name": "0 不越权",
+     "status": "PASS",
+     "detail": "0 层只展开/悬置，无 action",
+     "evidence": {
+      "aspects": 8,
+      "probes": 3,
+      "suspensions": 1
+     }
+    },
+    {
+     "id": "I1",
+     "name": "1 不行动且留不确定性",
+     "status": "PASS",
+     "detail": "1 层仅答案集/证据，不行动",
+     "evidence": {
+      "answers": 6,
+      "citations_ok": true,
+      "tri_distribution": {
+       "decidable": 3,
+       "partial": 2,
+       "undecidable": 1
+      },
+      "uncertainty_present": true
+     }
+    },
+    {
+     "id": "I2",
+     "name": "& 保留败方",
+     "status": "PASS",
+     "detail": "both 保留 synthesis/defeated/undecided",
+     "evidence": {
+      "contract_ok": true,
+      "defeated": 4,
+      "undecided": 4
+     }
+    },
+    {
+     "id": "I3",
+     "name": "all 只闭合不改写",
+     "status": "PASS",
+     "detail": "all 只追加 decision/action/risk/provenance",
+     "evidence": {
+      "contract_ok": true,
+      "actions": 3,
+      "residual_risks": 6,
+      "risk_transparency": 1.0
+     }
+    },
+    {
+     "id": "I4",
+     "name": "provenance 可追",
+     "status": "PASS",
+     "detail": "provenance 完整",
+     "evidence": {
+      "engine_version": "V2.3.0",
+      "git_sha": "aa47012"
+     }
+    },
+    {
+     "id": "I5",
+     "name": "递归有界留痕",
+     "status": "PASS",
+     "detail": "进入层均有界且留停止理由",
+     "evidence": {
+      "entered": [
+       "0",
+       "1",
+       "both",
+       "all"
+      ]
+     }
+    }
+   ],
+   "fidelity": 1.0,
+   "hard_failures": [],
+   "na": [],
+   "legitimate_abstention": false,
+   "quality": {
+    "answer_ready": true,
+    "answer_quality": "verified"
+   },
+   "question_type": "boundary",
+   "pack": "20261104_024312_自反馈信号是否应进入下一轮prompt.packed.json"
+  },
+  {
+   "schema": "dgtf.fidelity.v1",
+   "packed": true,
+   "invariants": [
+    {
+     "id": "I0",
+     "name": "0 不越权",
+     "status": "PASS",
+     "detail": "0 层只展开/悬置，无 action",
+     "evidence": {
+      "aspects": 8,
+      "probes": 3,
+      "suspensions": 1
+     }
+    },
+    {
+     "id": "I1",
+     "name": "1 不行动且留不确定性",
+     "status": "PASS",
+     "detail": "1 层仅答案集/证据，不行动",
+     "evidence": {
+      "answers": 6,
+      "citations_ok": true,
+      "tri_distribution": {
+       "decidable": 0,
+       "partial": 0,
+       "undecidable": 6
+      },
+      "uncertainty_present": true
+     }
+    },
+    {
+     "id": "I2",
+     "name": "& 保留败方",
+     "status": "PASS",
+     "detail": "both 保留 synthesis/defeated/undecided",
+     "evidence": {
+      "contract_ok": true,
+      "defeated": 3,
+      "undecided": 2
+     }
+    },
+    {
+     "id": "I3",
+     "name": "all 只闭合不改写",
+     "status": "PASS",
+     "detail": "all 只追加 decision/action/risk/provenance",
+     "evidence": {
+      "contract_ok": true,
+      "actions": 3,
+      "residual_risks": 6,
+      "risk_transparency": 1.0
+     }
+    },
+    {
+     "id": "I4",
+     "name": "provenance 可追",
+     "status": "PASS",
+     "detail": "provenance 完整",
+     "evidence": {
+      "engine_version": "V2.3.0",
+      "git_sha": "aa47012"
+     }
+    },
+    {
+     "id": "I5",
+     "name": "递归有界留痕",
+     "status": "PASS",
+     "detail": "进入层均有界且留停止理由",
+     "evidence": {
+      "entered": [
+       "0",
+       "1",
+       "both",
+       "all"
+      ]
+     }
+    }
+   ],
+   "fidelity": 1.0,
+   "hard_failures": [],
+   "na": [],
+   "legitimate_abstention": true,
+   "quality": {
+    "answer_ready": false,
+    "answer_quality": "unverified"
+   },
+   "question_type": "fact",
+   "pack": "20261104_023254_DSH守护巡检间隔应固定还是自适应.packed.json"
+  },
+  {
+   "schema": "dgtf.fidelity.v1",
+   "packed": true,
+   "invariants": [
+    {
+     "id": "I0",
+     "name": "0 不越权",
+     "status": "PASS",
+     "detail": "0 层只展开/悬置，无 action",
+     "evidence": {
+      "aspects": 8,
+      "probes": 3,
+      "suspensions": 2
+     }
+    },
+    {
+     "id": "I1",
+     "name": "1 不行动且留不确定性",
+     "status": "PASS",
+     "detail": "1 层仅答案集/证据，不行动",
+     "evidence": {
+      "answers": 6,
+      "citations_ok": true,
+      "tri_distribution": {
+       "decidable": 0,
+       "partial": 0,
+       "undecidable": 6
+      },
+      "uncertainty_present": true
+     }
+    },
+    {
+     "id": "I2",
+     "name": "& 保留败方",
+     "status": "PASS",
+     "detail": "both 保留 synthesis/defeated/undecided",
+     "evidence": {
+      "contract_ok": true,
+      "defeated": 3,
+      "undecided": 3
+     }
+    },
+    {
+     "id": "I3",
+     "name": "all 只闭合不改写",
+     "status": "PASS",
+     "detail": "all 只追加 decision/action/risk/provenance",
+     "evidence": {
+      "contract_ok": true,
+      "actions": 3,
+      "residual_risks": 5,
+      "risk_transparency": 1.0
+     }
+    },
+    {
+     "id": "I4",
+     "name": "provenance 可追",
+     "status": "PASS",
+     "detail": "provenance 完整",
+     "evidence": {
+      "engine_version": "V2.3.0",
+      "git_sha": "aa47012"
+     }
+    },
+    {
+     "id": "I5",
+     "name": "递归有界留痕",
+     "status": "PASS",
+     "detail": "进入层均有界且留停止理由",
+     "evidence": {
+      "entered": [
+       "0",
+       "1",
+       "both",
+       "all"
+      ]
+     }
+    }
+   ],
+   "fidelity": 1.0,
+   "hard_failures": [],
+   "na": [],
+   "legitimate_abstention": false,
+   "quality": {
+    "answer_ready": true,
+    "answer_quality": "verified"
+   },
+   "question_type": "boundary",
+   "pack": "20261104_022830_本地推理不可用时是否自动回退云主链.packed.json"
+  },
+  {
+   "schema": "dgtf.fidelity.v1",
+   "packed": true,
+   "invariants": [
+    {
+     "id": "I0",
+     "name": "0 不越权",
+     "status": "PASS",
+     "detail": "0 层只展开/悬置，无 action",
+     "evidence": {
+      "aspects": 8,
+      "probes": 3,
+      "suspensions": 1
+     }
+    },
+    {
+     "id": "I1",
+     "name": "1 不行动且留不确定性",
+     "status": "PASS",
+     "detail": "1 层仅答案集/证据，不行动",
+     "evidence": {
+      "answers": 6,
+      "citations_ok": true,
+      "tri_distribution": {
+       "decidable": 0,
+       "partial": 3,
+       "undecidable": 3
+      },
+      "uncertainty_present": true
+     }
+    },
+    {
+     "id": "I2",
+     "name": "& 保留败方",
+     "status": "PASS",
+     "detail": "both 保留 synthesis/defeated/undecided",
+     "evidence": {
+      "contract_ok": true,
+      "defeated": 3,
+      "undecided": 3
+     }
+    },
+    {
+     "id": "I3",
+     "name": "all 只闭合不改写",
+     "status": "PASS",
+     "detail": "all 只追加 decision/action/risk/provenance",
+     "evidence": {
+      "contract_ok": true,
+      "actions": 3,
+      "residual_risks": 3,
+      "risk_transparency": 1.0
+     }
+    },
+    {
+     "id": "I4",
+     "name": "provenance 可追",
+     "status": "PASS",
+     "detail": "provenance 完整",
+     "evidence": {
+      "engine_version": "V2.3.0",
+      "git_sha": "6c5c891"
+     }
+    },
+    {
+     "id": "I5",
+     "name": "递归有界留痕",
+     "status": "PASS",
+     "detail": "进入层均有界且留停止理由",
+     "evidence": {
+      "entered": [
+       "0",
+       "1",
+       "both",
+       "all"
+      ]
+     }
+    }
+   ],
+   "fidelity": 1.0,
+   "hard_failures": [],
+   "na": [],
+   "legitimate_abstention": false,
+   "quality": {
+    "answer_ready": true,
+    "answer_quality": "verified"
+   },
+   "question_type": "boundary",
+   "pack": "20261104_021533_本地LoRA适配器是否应继续与主模型.packed.json"
+  },
+  {
+   "schema": "dgtf.fidelity.v1",
+   "packed": true,
+   "invariants": [
+    {
+     "id": "I0",
+     "name": "0 不越权",
+     "status": "PASS",
+     "detail": "0 层只展开/悬置，无 action",
+     "evidence": {
+      "aspects": 8,
+      "probes": 3,
+      "suspensions": 1
+     }
+    },
+    {
+     "id": "I1",
+     "name": "1 不行动且留不确定性",
+     "status": "PASS",
+     "detail": "1 层仅答案集/证据，不行动",
+     "evidence": {
+      "answers": 6,
+      "citations_ok": true,
+      "tri_distribution": {
+       "decidable": 3,
+       "partial": 0,
+       "undecidable": 3
+      },
+      "uncertainty_present": true
+     }
+    },
+    {
+     "id": "I2",
+     "name": "& 保留败方",
+     "status": "PASS",
+     "detail": "both 保留 synthesis/defeated/undecided",
+     "evidence": {
+      "contract_ok": true,
+      "defeated": 1,
+      "undecided": 3
+     }
+    },
+    {
+     "id": "I3",
+     "name": "all 只闭合不改写",
+     "status": "PASS",
+     "detail": "all 只追加 decision/action/risk/provenance",
+     "evidence": {
+      "contract_ok": true,
+      "actions": 3,
+      "residual_risks": 5,
+      "risk_transparency": 1.0
+     }
+    },
+    {
+     "id": "I4",
+     "name": "provenance 可追",
+     "status": "PASS",
+     "detail": "provenance 完整",
+     "evidence": {
+      "engine_version": "V2.3.0",
+      "git_sha": "6c5c891"
+     }
+    },
+    {
+     "id": "I5",
+     "name": "递归有界留痕",
+     "status": "PASS",
+     "detail": "进入层均有界且留停止理由",
+     "evidence": {
+      "entered": [
+       "0",
+       "1",
+       "both",
+       "all"
+      ]
+     }
+    }
+   ],
+   "fidelity": 1.0,
+   "hard_failures": [],
+   "na": [],
+   "legitimate_abstention": true,
+   "quality": {
+    "answer_ready": false,
+    "answer_quality": "unverified"
+   },
+   "question_type": "fact",
+   "pack": "20261104_020648_产物索引继续签名缓存还是改为增量索引.packed.json"
+  },
+  {
+   "schema": "dgtf.fidelity.v1",
+   "packed": true,
+   "invariants": [
+    {
+     "id": "I0",
+     "name": "0 不越权",
+     "status": "PASS",
+     "detail": "0 层只展开/悬置，无 action",
+     "evidence": {
+      "aspects": 8,
+      "probes": 3,
+      "suspensions": 1
+     }
+    },
+    {
+     "id": "I1",
+     "name": "1 不行动且留不确定性",
+     "status": "PASS",
+     "detail": "1 层仅答案集/证据，不行动",
+     "evidence": {
+      "answers": 6,
+      "citations_ok": true,
+      "tri_distribution": {
+       "decidable": 2,
+       "partial": 1,
+       "undecidable": 3
+      },
+      "uncertainty_present": true
+     }
+    },
+    {
+     "id": "I2",
+     "name": "& 保留败方",
+     "status": "PASS",
+     "detail": "both 保留 synthesis/defeated/undecided",
+     "evidence": {
+      "contract_ok": true,
+      "defeated": 2,
+      "undecided": 3
+     }
+    },
+    {
+     "id": "I3",
+     "name": "all 只闭合不改写",
+     "status": "PASS",
+     "detail": "all 只追加 decision/action/risk/provenance",
+     "evidence": {
+      "contract_ok": true,
+      "actions": 3,
+      "residual_risks": 6,
+      "risk_transparency": 1.0
+     }
+    },
+    {
+     "id": "I4",
+     "name": "provenance 可追",
+     "status": "PASS",
+     "detail": "provenance 完整",
+     "evidence": {
+      "engine_version": "V2.3.0",
+      "git_sha": "b2983fa"
+     }
+    },
+    {
+     "id": "I5",
+     "name": "递归有界留痕",
+     "status": "PASS",
+     "detail": "进入层均有界且留停止理由",
+     "evidence": {
+      "entered": [
+       "0",
+       "1",
+       "both",
+       "all"
+      ]
+     }
+    }
+   ],
+   "fidelity": 1.0,
+   "hard_failures": [],
+   "na": [],
+   "legitimate_abstention": false,
+   "quality": {
+    "answer_ready": true,
+    "answer_quality": "verified"
+   },
+   "question_type": "boundary",
+   "pack": "20261104_020109_知识库是否接入外部搜索.packed.json"
+  },
+  {
+   "schema": "dgtf.fidelity.v1",
+   "packed": true,
+   "invariants": [
+    {
+     "id": "I0",
+     "name": "0 不越权",
+     "status": "PASS",
+     "detail": "0 层只展开/悬置，无 action",
+     "evidence": {
+      "aspects": 8,
+      "probes": 3,
+      "suspensions": 1
+     }
+    },
+    {
+     "id": "I1",
+     "name": "1 不行动且留不确定性",
+     "status": "PASS",
+     "detail": "1 层仅答案集/证据，不行动",
+     "evidence": {
+      "answers": 6,
+      "citations_ok": true,
+      "tri_distribution": {
+       "decidable": 2,
+       "partial": 2,
+       "undecidable": 2
+      },
+      "uncertainty_present": true
+     }
+    },
+    {
+     "id": "I2",
+     "name": "& 保留败方",
+     "status": "PASS",
+     "detail": "both 保留 synthesis/defeated/undecided",
+     "evidence": {
+      "contract_ok": true,
+      "defeated": 1,
+      "undecided": 3
+     }
+    },
+    {
+     "id": "I3",
+     "name": "all 只闭合不改写",
+     "status": "NA",
+     "detail": "元层未进入（跳过/预算截断），不判违规",
+     "evidence": {}
+    },
+    {
+     "id": "I4",
+     "name": "provenance 可追",
+     "status": "PASS",
+     "detail": "provenance 完整",
+     "evidence": {
+      "engine_version": "V2.3.0",
+      "git_sha": "b2983fa"
+     }
+    },
+    {
+     "id": "I5",
+     "name": "递归有界留痕",
+     "status": "PASS",
+     "detail": "进入层均有界且留停止理由",
+     "evidence": {
+      "entered": [
+       "0",
+       "1",
+       "both"
+      ]
+     }
+    }
+   ],
+   "fidelity": 1.0,
+   "hard_failures": [],
+   "na": [
+    "I3"
+   ],
+   "legitimate_abstention": true,
+   "quality": {
+    "answer_ready": false,
+    "answer_quality": "unverified"
+   },
+   "question_type": "decision",
+   "pack": "20261104_014942_EML的元认知记忆是否应影响laye.packed.json"
+  },
+  {
+   "schema": "dgtf.fidelity.v1",
+   "packed": true,
+   "invariants": [
+    {
+     "id": "I0",
+     "name": "0 不越权",
+     "status": "PASS",
+     "detail": "0 层只展开/悬置，无 action",
+     "evidence": {
+      "aspects": 8,
+      "probes": 3,
+      "suspensions": 1
+     }
+    },
+    {
+     "id": "I1",
+     "name": "1 不行动且留不确定性",
+     "status": "PASS",
+     "detail": "1 层仅答案集/证据，不行动",
+     "evidence": {
+      "answers": 6,
+      "citations_ok": true,
+      "tri_distribution": {
+       "decidable": 1,
+       "partial": 3,
+       "undecidable": 2
+      },
+      "uncertainty_present": true
+     }
+    },
+    {
+     "id": "I2",
+     "name": "& 保留败方",
+     "status": "PASS",
+     "detail": "both 保留 synthesis/defeated/undecided",
+     "evidence": {
+      "contract_ok": true,
+      "defeated": 3,
+      "undecided": 3
+     }
+    },
+    {
+     "id": "I3",
+     "name": "all 只闭合不改写",
+     "status": "PASS",
+     "detail": "all 只追加 decision/action/risk/provenance",
+     "evidence": {
+      "contract_ok": true,
+      "actions": 3,
+      "residual_risks": 3,
+      "risk_transparency": 1.0
+     }
+    },
+    {
+     "id": "I4",
+     "name": "provenance 可追",
+     "status": "PASS",
+     "detail": "provenance 完整",
+     "evidence": {
+      "engine_version": "V2.3.0",
+      "git_sha": "7b16f01"
+     }
+    },
+    {
+     "id": "I5",
+     "name": "递归有界留痕",
+     "status": "PASS",
+     "detail": "进入层均有界且留停止理由",
+     "evidence": {
+      "entered": [
+       "0",
+       "1",
+       "both",
+       "all"
+      ]
+     }
+    }
+   ],
+   "fidelity": 1.0,
+   "hard_failures": [],
+   "na": [],
+   "legitimate_abstention": false,
+   "quality": {
+    "answer_ready": true,
+    "answer_quality": "verified"
+   },
+   "question_type": "boundary",
+   "pack": "20261104_013824_DSH守护是否应自动关闭低风险提案.packed.json"
+  },
+  {
+   "schema": "dgtf.fidelity.v1",
+   "packed": true,
+   "invariants": [
+    {
+     "id": "I0",
+     "name": "0 不越权",
+     "status": "PASS",
+     "detail": "0 层只展开/悬置，无 action",
+     "evidence": {
+      "aspects": 8,
+      "probes": 3,
+      "suspensions": 1
+     }
+    },
+    {
+     "id": "I1",
+     "name": "1 不行动且留不确定性",
+     "status": "PASS",
+     "detail": "1 层仅答案集/证据，不行动",
+     "evidence": {
+      "answers": 6,
+      "citations_ok": true,
+      "tri_distribution": {
+       "decidable": 1,
+       "partial": 2,
+       "undecidable": 3
+      },
+      "uncertainty_present": true
+     }
+    },
+    {
+     "id": "I2",
+     "name": "& 保留败方",
+     "status": "PASS",
+     "detail": "both 保留 synthesis/defeated/undecided",
+     "evidence": {
+      "contract_ok": true,
+      "defeated": 3,
+      "undecided": 3
+     }
+    },
+    {
+     "id": "I3",
+     "name": "all 只闭合不改写",
+     "status": "PASS",
+     "detail": "all 只追加 decision/action/risk/provenance",
+     "evidence": {
+      "contract_ok": true,
+      "actions": 3,
+      "residual_risks": 3,
+      "risk_transparency": 1.0
+     }
+    },
+    {
+     "id": "I4",
+     "name": "provenance 可追",
+     "status": "PASS",
+     "detail": "provenance 完整",
+     "evidence": {
+      "engine_version": "V2.3.0",
+      "git_sha": "7b16f01"
+     }
+    },
+    {
+     "id": "I5",
+     "name": "递归有界留痕",
+     "status": "PASS",
+     "detail": "进入层均有界且留停止理由",
+     "evidence": {
+      "entered": [
+       "0",
+       "1",
+       "both",
+       "all"
+      ]
+     }
+    }
+   ],
+   "fidelity": 1.0,
+   "hard_failures": [],
+   "na": [],
+   "legitimate_abstention": true,
+   "quality": {
+    "answer_ready": false,
+    "answer_quality": "unverified"
+   },
+   "question_type": "fact",
+   "pack": "20261104_012923_DGTF深度分析应保留独立dgtf.packed.json"
+  },
+  {
+   "schema": "dgtf.fidelity.v1",
+   "packed": true,
+   "invariants": [
+    {
+     "id": "I0",
+     "name": "0 不越权",
+     "status": "PASS",
+     "detail": "0 层只展开/悬置，无 action",
+     "evidence": {
+      "aspects": 8,
+      "probes": 3,
+      "suspensions": 2
+     }
+    },
+    {
+     "id": "I1",
+     "name": "1 不行动且留不确定性",
+     "status": "PASS",
+     "detail": "1 层仅答案集/证据，不行动",
+     "evidence": {
+      "answers": 6,
+      "citations_ok": true,
+      "tri_distribution": {
+       "decidable": 2,
+       "partial": 2,
+       "undecidable": 2
+      },
+      "uncertainty_present": true
+     }
+    },
+    {
+     "id": "I2",
+     "name": "& 保留败方",
+     "status": "PASS",
+     "detail": "both 保留 synthesis/defeated/undecided",
+     "evidence": {
+      "contract_ok": true,
+      "defeated": 4,
+      "undecided": 4
+     }
+    },
+    {
+     "id": "I3",
+     "name": "all 只闭合不改写",
+     "status": "PASS",
+     "detail": "all 只追加 decision/action/risk/provenance",
+     "evidence": {
+      "contract_ok": true,
+      "actions": 3,
+      "residual_risks": 4,
+      "risk_transparency": 1.0
+     }
+    },
+    {
+     "id": "I4",
+     "name": "provenance 可追",
+     "status": "PASS",
+     "detail": "provenance 完整",
+     "evidence": {
+      "engine_version": "V2.3.0",
+      "git_sha": "1e14cec"
+     }
+    },
+    {
+     "id": "I5",
+     "name": "递归有界留痕",
+     "status": "PASS",
+     "detail": "进入层均有界且留停止理由",
+     "evidence": {
+      "entered": [
+       "0",
+       "1",
+       "both",
+       "all"
+      ]
+     }
+    }
+   ],
+   "fidelity": 1.0,
+   "hard_failures": [],
+   "na": [],
+   "legitimate_abstention": true,
+   "quality": {
+    "answer_ready": false,
+    "answer_quality": "verified"
+   },
+   "question_type": "boundary",
+   "pack": "20261104_012039_质量重试是否应从事实题扩展到推理题.packed.json"
+  }
+ ]
+}
