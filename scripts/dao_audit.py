@@ -22,6 +22,9 @@ sys.path.insert(0, str(ROOT / "dgtf_engine" / "dgtf_v2"))
 from dgtf_v2.charter import charter_hash, load as charter_load  # noqa: E402
 from dgtf_v2.ontology import build_report  # noqa: E402
 
+sys.path.insert(0, str(ROOT / "scripts"))
+from dao_veto import active_packs  # noqa: E402
+
 OUT = ROOT / "docs" / "dao_audit"
 
 
@@ -91,12 +94,15 @@ def main() -> int:
     for r in reports:
         for v in _hard_violations(r, charter):
             violations.append({"pack": r.get("pack"), "violation": v})
-    veto = bool(violations)
+    active = active_packs()
+    vetoed_latest = [p for p in packs if p in active]
+    veto = bool(violations) or bool(vetoed_latest)
     qs = _questions(reports)
     out = {"schema": "dgtf.dao_audit.v0", "ts": time.strftime("%Y-%m-%d %H:%M:%S"),
            "charter_hash": charter_hash(), "charter_version": charter["version"],
            "n": len(reports), "packs": packs,
            "questions": qs, "hard_violations": violations,
+           "active_vetoes": sorted(active), "vetoed_latest": vetoed_latest,
            "veto": veto,
            "verdict": ("VETO" if veto else "NO_HARD_VETO"),
            "note": "v0 只能结构性命否；语义性“过早闭合/张力压平”仅告警，待人类复核"}
@@ -113,6 +119,7 @@ def main() -> int:
     md += ["", "## 边界", "", out["note"], ""]
     (OUT / "dao_audit_latest.md").write_text("\n".join(md), encoding="utf-8")
     print(json.dumps({"n": len(reports), "veto": veto, "vetdict": out["verdict"],
+                      "vetoed_latest": vetoed_latest,
                       "hard_violations": violations[:3],
                       "questions": [q["answer"] for q in qs]},
                      ensure_ascii=False, indent=1)[:3000])

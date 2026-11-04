@@ -13,6 +13,8 @@ sys.path.insert(0, str(ROOT / "dgtf_engine" / "dgtf_v2"))
 
 from dgtf_v2.charter import load as charter_load  # noqa: E402
 from dgtf_v2.ontology import build_report  # noqa: E402
+sys.path.insert(0, str(ROOT / "scripts"))
+from dao_veto import add as veto_add, active_packs, clear as veto_clear  # noqa: E402
 
 fails = []
 
@@ -39,6 +41,12 @@ def main() -> int:
         bad2 = json.loads(json.dumps(r))
         bad2["charter_version"] = "0.0"
         ck("charter_version 不一致必须硬否", bool(_hard_violations(bad2, charter_load())))
+    tmp = ROOT / "_audit_tmp" / "veto_unit_test.json"
+    if tmp.is_file():
+        tmp.unlink()
+    v = veto_add("unit-demo.packed.json", "unit test", "test", tmp)
+    ck("veto 可登记", v.get("active") is True and "unit-demo.packed.json" in active_packs(tmp))
+    ck("veto 可解除", veto_clear(v["id"], tmp) and "unit-demo.packed.json" not in active_packs(tmp))
     print("TOTAL", len(fails), "FAIL")
     return 0 if not fails else 1
 

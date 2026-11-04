@@ -42,3 +42,4 @@
 | C28 | 道审 v0 可硬否结构违规 | dao_score/charter 不一致必须 VETO | docs/dao_audit/dao_audit_latest.json；scripts/test_dao_audit.py | mechanism |
 | C29 | 三种 traversal 可 shadow 规划 | 规则选择 + 层序计划 + executed=false | docs/ontology/latest.json；scripts/test_ontology.py | mechanism |
 | C30 | 三种 traversal 已实际执行 | 引擎层序切换/AB | docs/ontology/latest.json（executed=false） | refuted |
+| C31 | 道审否决可登记/解除并命中最近产物 | veto registry + 自测 | docs/dao_audit/README.md；scripts/test_dao_audit.py | mechanism |
