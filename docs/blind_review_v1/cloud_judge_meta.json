@@ -1,0 +1,6 @@
+{
+ "schema": "dgtf.blind_review.cloud_proxy.v1",
+ "judge": "deepseek-chat",
+ "n": 8,
+ "note": "云端独立模型评分，非人类外部盲评；C12 仍 partial，不冒充外部验证。"
+}

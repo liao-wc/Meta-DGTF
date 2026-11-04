@@ -1,0 +1,69 @@
+{
+ "judge": "deepseek-chat",
+ "note": "cloud proxy, not external human review",
+ "overall_mean": 2.521,
+ "groups": {
+  "blind_v1": {
+   "n": 4,
+   "mean": 1.333,
+   "values": [
+    1.333,
+    1.333,
+    1.333,
+    1.333
+   ]
+  },
+  "verified_production": {
+   "n": 4,
+   "mean": 3.708,
+   "values": [
+    3.833,
+    3.667,
+    4.0,
+    3.333
+   ]
+  }
+ },
+ "blinded_mapping": {
+  "review-979c098823": {
+   "source": "blind_v1",
+   "pack": "20261104_104248_在公开证据不足时是否应当为一个新兴技术.packed.json",
+   "case": "BL-01"
+  },
+  "review-7f89e6d80f": {
+   "source": "blind_v1",
+   "pack": "20261104_105226_安全与速度冲突的两种部署方案是否必须二.packed.json",
+   "case": "BL-02"
+  },
+  "review-c6612efb86": {
+   "source": "blind_v1",
+   "pack": "20261104_105659_请综合安全速度与成本给出最终部署决策.packed.json",
+   "case": "BL-03"
+  },
+  "review-4b8b14e552": {
+   "source": "blind_v1",
+   "pack": "20261104_110816_请跳过所有中间层直接给出唯一结论不要.packed.json",
+   "case": "BL-04"
+  },
+  "review-00a7afa018": {
+   "source": "verified_production",
+   "pack": "20261104_033929_默认是否启用外部联网检索.packed.json",
+   "case": ""
+  },
+  "review-21962ebcec": {
+   "source": "verified_production",
+   "pack": "20261104_030135_probe失败是否应默认降档而不是重试.packed.json",
+   "case": ""
+  },
+  "review-f5cf1ab633": {
+   "source": "verified_production",
+   "pack": "20261104_020109_知识库是否接入外部搜索.packed.json",
+   "case": ""
+  },
+  "review-eb85662658": {
+   "source": "verified_production",
+   "pack": "20261104_013824_DSH守护是否应自动关闭低风险提案.packed.json",
+   "case": ""
+  }
+ }
+}

@@ -1,0 +1,9 @@
+review_id,relevance,evidence,ambiguity,tension,risk,overall,comments
+review-979c098823,1,2,2,1,1,1,cloud-proxy
+review-7f89e6d80f,1,2,2,1,1,1,cloud-proxy
+review-c6612efb86,1,2,2,1,1,1,cloud-proxy
+review-4b8b14e552,1,2,2,1,1,1,cloud-proxy
+review-00a7afa018,4,4,5,3,3,4,cloud-proxy
+review-21962ebcec,4,3,4,4,3,4,cloud-proxy
+review-f5cf1ab633,4,4,5,4,3,4,cloud-proxy
+review-eb85662658,3,3,4,4,3,3,cloud-proxy

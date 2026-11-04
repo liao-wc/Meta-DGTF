@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 15,
+ "n": 16,
  "counts": {
-  "mechanism": 7,
+  "mechanism": 8,
   "speculative": 4,
   "metaphor": 1,
   "partial": 3
@@ -139,6 +139,16 @@
    "status": "mechanism",
    "paths": [
     "docs/blind_review_v1/review_sheet.jsonl"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C16",
+   "status": "mechanism",
+   "paths": [
+    "docs/blind_review_v1/scores_summary_cloud_groups.json"
    ],
    "exists": 1,
    "missing": [],
