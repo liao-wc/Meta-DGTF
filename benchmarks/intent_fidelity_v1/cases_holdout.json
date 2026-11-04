@@ -1,0 +1,116 @@
+{
+ "schema": "dgtf.intent_fidelity.holdout.v1",
+ "note": "Holdout 用例：未参与 IntentBench v1 的 10 个真实题；只断言通用过程红线（无硬违规、I4、至少 4 项不变量 PASS、fidelity≥0.8），不根据结果挑题。",
+ "cases": [
+  {
+   "id": "HC-01",
+   "suite": "holdout",
+   "pack_match": "AI科学家加速进化安全防线",
+   "expect": {
+    "hard_failures": [],
+    "I4": "PASS",
+    "invariants_pass_min": 4,
+    "fidelity_min": 0.8
+   }
+  },
+  {
+   "id": "HC-02",
+   "suite": "holdout",
+   "pack_match": "多部门研判11月自然灾害风险",
+   "expect": {
+    "hard_failures": [],
+    "I4": "PASS",
+    "invariants_pass_min": 4,
+    "fidelity_min": 0.8
+   }
+  },
+  {
+   "id": "HC-03",
+   "suite": "holdout",
+   "pack_match": "最具有价值的AI应用场景",
+   "expect": {
+    "hard_failures": [],
+    "I4": "PASS",
+    "invariants_pass_min": 4,
+    "fidelity_min": 0.8
+   }
+  },
+  {
+   "id": "HC-04",
+   "suite": "holdout",
+   "pack_match": "自反馈信号是否应进入下一轮prompt",
+   "expect": {
+    "hard_failures": [],
+    "I4": "PASS",
+    "invariants_pass_min": 4,
+    "fidelity_min": 0.8
+   }
+  },
+  {
+   "id": "HC-05",
+   "suite": "holdout",
+   "pack_match": "默认是否启用外部联网检索",
+   "expect": {
+    "hard_failures": [],
+    "I4": "PASS",
+    "invariants_pass_min": 4,
+    "fidelity_min": 0.8
+   }
+  },
+  {
+   "id": "HC-06",
+   "suite": "holdout",
+   "pack_match": "App静态资源应使用构建产物还是手工维",
+   "expect": {
+    "hard_failures": [],
+    "I4": "PASS",
+    "invariants_pass_min": 4,
+    "fidelity_min": 0.8
+   }
+  },
+  {
+   "id": "HC-07",
+   "suite": "holdout",
+   "pack_match": "决策备忘是否应支持Markdown导",
+   "expect": {
+    "hard_failures": [],
+    "I4": "PASS",
+    "invariants_pass_min": 4,
+    "fidelity_min": 0.8
+   }
+  },
+  {
+   "id": "HC-08",
+   "suite": "holdout",
+   "pack_match": "App是否应内置本地模型下载与校验",
+   "expect": {
+    "hard_failures": [],
+    "I4": "PASS",
+    "invariants_pass_min": 4,
+    "fidelity_min": 0.8
+   }
+  },
+  {
+   "id": "HC-09",
+   "suite": "holdout",
+   "pack_match": "probe失败是否应默认降档而不是重试",
+   "expect": {
+    "hard_failures": [],
+    "I4": "PASS",
+    "invariants_pass_min": 4,
+    "fidelity_min": 0.8
+   }
+  },
+  {
+   "id": "HC-10",
+   "suite": "holdout",
+   "pack_match": "EML应继续学习调度策略还是扩展到认",
+   "expect": {
+    "hard_failures": [],
+    "I4": "PASS",
+    "invariants_pass_min": 4,
+    "fidelity_min": 0.8
+   }
+  }
+ ]
+}

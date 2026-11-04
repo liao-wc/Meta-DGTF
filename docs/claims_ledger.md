@@ -15,7 +15,7 @@
 | C8 | “道”就是调度/Pareto | — | 只是功能类比 | metaphor（不是验证对象） |
 | C9 | `(all)` 是全息整合 | 整体性/不重写/全层可追 | 目前只验证到闭合字段 | partial |
 | C10 | 形式语义完整 | 可执行不变量+过程基准 | v1 仅安全不变量 | partial |
-| C11 | IntentBench v1 能回归过程保真 | 6 套件/12 例/负向对照 | docs/intent_fidelity_v1.json（12/12），负向 5/5 判红 | mechanism |
+| C11 | IntentBench 能回归过程保真 | 主集 12 + holdout 10 + 对抗 6 | docs/intent_fidelity_v1.json、intent_fidelity_holdout_v1.json；负向 6/6 判红 | mechanism |
 | C12 | IntentBench 已盲测/对抗验证 | 盲选题+对抗题+盲评 | 尚未 | partial |
 
 ## 使用约定
@@ -24,4 +24,4 @@
 2. 不允许把 mechanism 写成 validated；
 3. 每次提升状态必须引用可复现证据路径；
 4. C4–C7 若要推进，必须另立预注册实验，不能用户评审替代。
-
+| C13 | 保真门禁可执行 | trace+主集+holdout 一键检查 | docs/fidelity_gate_latest.json（3/3 PASS） | mechanism |
