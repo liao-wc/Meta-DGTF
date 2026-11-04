@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.dao_audit.v0",
- "ts": "2026-11-04 17:30:26",
+ "ts": "2026-11-04 17:31:54",
  "charter_hash": "34bab8ceb08b90e581d90a49f36a0cb404dacc6d835f3b42d5e088404aa8c1f6",
  "charter_version": "0.1",
  "n": 10,
@@ -69,6 +69,8 @@
   }
  ],
  "hard_violations": [],
+ "semantic_signals": [],
+ "semantic_veto_ready": false,
  "active_vetoes": [],
  "vetoed_latest": [],
  "veto": false,

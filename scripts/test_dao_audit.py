@@ -26,7 +26,7 @@ def ck(name, cond, detail=""):
 
 
 def main() -> int:
-    from scripts.dao_audit import _hard_violations  # type: ignore
+    from scripts.dao_audit import _hard_violations, _semantic_signals  # type: ignore
     fs = sorted(glob.glob(str(ROOT / "outputs" / "*.packed.json")),
                 key=lambda p: Path(p).stat().st_mtime, reverse=True)
     ck("有真实产物", bool(fs), len(fs))
@@ -47,6 +47,18 @@ def main() -> int:
     v = veto_add("unit-demo.packed.json", "unit test", "test", tmp)
     ck("veto 可登记", v.get("active") is True and "unit-demo.packed.json" in active_packs(tmp))
     ck("veto 可解除", veto_clear(v["id"], tmp) and "unit-demo.packed.json" not in active_packs(tmp))
+    pack = {"views": {"both": {"entered": True, "threads": [{"desc": "t"}],
+                                "adjudications": []}},
+            "all_closure": {"decision": "done", "actions": [{"a": 1}],
+                            "residual_risks": [], "not_do": []}}
+    sem = _semantic_signals(pack)
+    ck("语义告警：过早 all", "premature_all_candidate" in sem["signals"])
+    ck("语义告警：张力压平", "tension_flattened_candidate" in sem["signals"])
+    clean = {"views": {"both": {"entered": True, "threads": [{"desc": "t"}],
+                                 "adjudications": []}},
+             "all_closure": {"decision": "done", "actions": [{"a": 1}],
+                             "residual_risks": ["r"], "not_do": []}}
+    ck("有残余风险不告警过早 all", "premature_all_candidate" not in _semantic_signals(clean)["signals"])
     print("TOTAL", len(fails), "FAIL")
     return 0 if not fails else 1
 

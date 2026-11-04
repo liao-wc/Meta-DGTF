@@ -16,6 +16,12 @@
 - v0 只否决“结构性强违规/人工明确否决”，还不能自动判断“过早 all”；
 - 否决不是分数，不能用它给“道”打分。
 
+## 语义告警（v0）
+
+- premature_all_candidate：both 有张力、无裁决、all 无 residual/not_do 却已有 actions；
+- tension_flattened_candidate：both 有张力、all 有 decision、但无 residual/not_do/裁决；
+- 只告警，不自动否决；是否 veto 由人/道审决定。
+
 ## 验收
 
 - 自测：可登记、可解除；

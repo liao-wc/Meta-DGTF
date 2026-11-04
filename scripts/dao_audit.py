@@ -43,6 +43,29 @@ def _hard_violations(rep: dict, charter: dict) -> list:
     return v
 
 
+def _semantic_signals(pack: dict) -> dict:
+    """语义告警（v0）：过早 all / 张力被压平。只告警，不自动否。"""
+    views = _d(pack.get("views"))
+    both = _d(views.get("both"))
+    threads = len(both.get("threads") or [])
+    adj = len(both.get("adjudications") or [])
+    ac = _d(pack.get("all_closure"))
+    residual = len(ac.get("residual_risks") or [])
+    not_do = len(ac.get("not_do") or [])
+    actions = len(ac.get("actions") or [])
+    decision = bool(str(ac.get("decision") or "").strip())
+    sig = []
+    if both.get("entered") and threads > 0 and adj == 0 and residual == 0 \
+            and not_do == 0 and actions > 0:
+        sig.append("premature_all_candidate")
+    if both.get("entered") and threads > 0 and decision and residual == 0 \
+            and not_do == 0 and adj == 0:
+        sig.append("tension_flattened_candidate")
+    return {"signals": sig, "threads": threads, "adjudications": adj,
+            "residual_risks": residual, "not_do": not_do, "actions": actions,
+            "note": "启发式告警；是否否决由人/道审决定"}
+
+
 def _questions(reports: list) -> list:
     zero_unclassified = sum(1 for r in reports if "unclassified_zero" in
                             _d(r.get("zero")).get("categories", []))
@@ -90,6 +113,7 @@ def main() -> int:
         r["pack"] = Path(f).name
         reports.append(r)
         packs.append(Path(f).name)
+        r["semantic_signals"] = _semantic_signals(d)
     violations = []
     for r in reports:
         for v in _hard_violations(r, charter):
@@ -98,10 +122,14 @@ def main() -> int:
     vetoed_latest = [p for p in packs if p in active]
     veto = bool(violations) or bool(vetoed_latest)
     qs = _questions(reports)
+    sem = [{"pack": r.get("pack"), **r.get("semantic_signals", {})}
+           for r in reports if (r.get("semantic_signals") or {}).get("signals")]
     out = {"schema": "dgtf.dao_audit.v0", "ts": time.strftime("%Y-%m-%d %H:%M:%S"),
            "charter_hash": charter_hash(), "charter_version": charter["version"],
            "n": len(reports), "packs": packs,
            "questions": qs, "hard_violations": violations,
+           "semantic_signals": sem,
+           "semantic_veto_ready": bool(sem),
            "active_vetoes": sorted(active), "vetoed_latest": vetoed_latest,
            "veto": veto,
            "verdict": ("VETO" if veto else "NO_HARD_VETO"),
@@ -120,6 +148,7 @@ def main() -> int:
     (OUT / "dao_audit_latest.md").write_text("\n".join(md), encoding="utf-8")
     print(json.dumps({"n": len(reports), "veto": veto, "vetdict": out["verdict"],
                       "vetoed_latest": vetoed_latest,
+                      "semantic_signals_n": len(sem),
                       "hard_violations": violations[:3],
                       "questions": [q["answer"] for q in qs]},
                      ensure_ascii=False, indent=1)[:3000])
