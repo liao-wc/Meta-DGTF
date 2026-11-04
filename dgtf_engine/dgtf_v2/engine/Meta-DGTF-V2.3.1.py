@@ -31183,6 +31183,31 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
         f.write(f"# 元 DGTF · {result['question']}\n\n")
         f.write(f"**时间**: {datetime.now().isoformat()}\n\n")
         _dt = result.get("decision_trace") or {}
+        # ★ [候选答案/冲突] 先于摘要计算：候选与元层结论冲突时不许 ready。
+        _acs = []
+        _ac_conf = []
+        try:
+            from dgtf_v2.answer_candidates import extract as _ac_extract
+            from dgtf_v2.answer_candidate_conflicts import detect_conflicts as _ac_conflicts
+            _ans_pre = str(
+                ((result.get("answer_summary") or {}).get("answer"))
+                or ((_dt.get("reasoning") or {}).get("answer"))
+                or "").strip()
+            _acs = _ac_extract(result.get("question") or "",
+                               result.get("views") or {}, _ans_pre)
+            _ac_conf = _ac_conflicts(
+                _acs, json.dumps(result.get("views") or {}, ensure_ascii=False))
+            result["answer_candidates"] = _acs
+            result["answer_candidate_conflicts"] = _ac_conf
+            if _ac_conf and _dt.get("answer_ready"):
+                _dt["raw_answer_ready"] = bool(_dt.get("raw_answer_ready") or True)
+                _dt["answer_ready"] = False
+                _dt["answer_ready_reason"] = (
+                    "候选答案与元层结论冲突，需人工选定后再判 ready")
+                if isinstance(result.get("quality"), dict):
+                    result["quality"]["answer_ready"] = False
+        except Exception as _ac_e:  # noqa: BLE001
+            logger.warning("候选答案预检失败（不阻断）：%s", _ac_e)
         if _dt and not _dt.get("error"):
             f.write("## 结论摘要\n\n")
             f.write(f"**问题类型**: {_dt.get('question_type', '—')}\n\n")
@@ -31200,17 +31225,13 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
                         "本次未给出可用答案（answer_ready=false）。"
                         "以下为过程账本，不应读作对问题的回答。\n\n")
             # ★ [候选答案] 从账本里抽出对原问题的直接论断，供人/下一轮复核。
-            try:
-                from dgtf_v2.answer_candidates import extract as _ac_extract
-                _acs = _ac_extract(result.get("question") or "",
-                                   result.get("views") or {}, _ans_export)
-                result["answer_candidates"] = _acs
-                if _acs:
-                    f.write("### 账本中的候选答案（未经人工确认）\n\n")
-                    for _c in _acs:
-                        f.write("- " + str(_c)[:400] + "\n\n")
-            except Exception as _ac_e:  # noqa: BLE001
-                logger.warning("候选答案提取失败（不阻断）：%s", _ac_e)
+            if _acs:
+                f.write("### 账本中的候选答案（未经人工确认）\n\n")
+                for _c in _acs:
+                    f.write("- " + str(_c)[:400] + "\n\n")
+                if _ac_conf:
+                    f.write("⚠️ 候选与元层结论存在冲突，候选不能直接当作答案；"
+                            "需人工选定。\n\n")
             _fc = _dt.get("fact_card") or {}
             if (_fc.get("status") == "answered" and _fc.get("answer")
                     and _dt.get("answer_quality") == "verified"):

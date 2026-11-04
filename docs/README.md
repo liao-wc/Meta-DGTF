@@ -22,6 +22,7 @@
 | `docs/ontology/answer_hygiene_20261104.md` | **答案卫生**：真实 pack 仍含 WEB-NEED；仅检测未阻断 |
 | `docs/ontology/answer_integrity_audit_20261104.md` | **答案完整性**：3/3 模板泄漏；clean_n=0 |
 | `docs/ontology/resume_ckpt_cli_20261105.md` | **续跑 CLI**：--resume-ckpt；预算需大于累计消耗 |
+| `docs/ontology/answer_candidate_conflicts_20261105.md` | **候选冲突**：签字位置 vs 产量问题；冲突拒 ready |
 | `docs/ontology/answer_candidates_blind_20261105.md` | **候选答案盲评**：directness 1→2，overall 仍 2；内部矛盾 |
 | `docs/ontology/cloud_ready_blind_review_20261105.md` | **ready 答案盲评 2 分**：偷换论题；自陈换题护栏 |
 | `docs/ontology/cloud_dialectic_final_20261105.md` | **云 dialectic 完整 ready**：4 层、verified、ready=true、1.2M tokens |
