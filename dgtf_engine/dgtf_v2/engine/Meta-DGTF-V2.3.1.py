@@ -20483,6 +20483,12 @@ class MetaDGTF:
             return None
 
     def _run_layer(self, entry: str, n_rounds: int = 0) -> View:
+        # ★ 零成本路由验证：只跑调度/跳转/返回栈，不调 LLM。
+        if str(__import__("os").environ.get("DGTF_DRY_LAYERS", "")).strip().lower() in (
+                "1", "on", "true", "yes"):
+            self.vp(f"   🧪 [dry-layer] {entry} 仅路由验证，不调 LLM")
+            return View(entry=entry, stop_reason="dry-layer",
+                        rounds_run=1, rounds_cap=1)
         question = self._question
         key_terms = self._key_terms
         results = self._results
