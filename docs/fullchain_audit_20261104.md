@@ -27,3 +27,5 @@
 - 这是函数级全链路，不等于 App HTTP 全链路（后者由 App selftest 覆盖）；
 - sidecar 写盘成功不代表语义正确；
 - 道审语义仍只告警，不自动否。
+
+- 新增 stage traversal_policies：检查 descend 1→0、ascend 0→1、dialectic →all 的真实 goal 证据。
