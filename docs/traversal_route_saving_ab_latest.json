@@ -1,0 +1,26 @@
+{
+ "schema": "dgtf.traversal_route_saving_ab.v0",
+ "question": "如何理解创造与秩序的关系？",
+ "suggested_policy": "ascend",
+ "suggested_tokens": 86830,
+ "full_policy": "dialectic",
+ "full_tokens": 216906,
+ "token_saving_ratio": 0.6,
+ "quality_comparable": false,
+ "process_diff": {
+  "integration": [
+   "closure_candidate",
+   "reconstruction"
+  ],
+  "generativity": [
+   7,
+   11
+  ],
+  "falsifiability": [
+   false,
+   true
+  ]
+ },
+ "verdict": "省成本成立；质量不降未证；过程读数不同",
+ "note": "同题本地真跑；不是质量分"
+}

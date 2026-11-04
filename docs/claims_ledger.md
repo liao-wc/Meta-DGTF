@@ -24,7 +24,7 @@
 2. 不允许把 mechanism 写成 validated；
 3. 每次提升状态必须引用可复现证据路径；
 4. C4–C7 若要推进，必须另立预注册实验，不能用户评审替代。
-| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（49/49 + blind 4/4） | mechanism |
+| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（50/50 + blind 4/4） | mechanism |
 | C14 | 预注册盲题可运行 | 新问题+运行前写定期望 | docs/blind_v1_results.json（4/4）；仍非外部盲评 | mechanism |
 | C15 | 外部盲评包可导出 | 匿名样本+rubric+评分模板 | docs/blind_review_v1/review_sheet.jsonl（8 条） | mechanism |
 | C16 | 过程保真与语义质量可分离 | 同批样本的过程分与语义 proxy 分 | docs/blind_review_v1/scores_summary_cloud_groups.json（盲测 1.33 / 生产 3.71）、blind_cloud_contrast_20261104.json（BL-03 local 1 vs cloud 3） | mechanism |
@@ -119,4 +119,6 @@
 | C105 | 引擎默认用 policy 建议（shadow）且可观测来源 | select_policy + policy_source + 真实 shadow | docs/layer_scheduler_auto_suggest_real_20261104.json；scripts/test_layer_scheduler_auto_source.py | mechanism |
 | C106 | 引擎已自动切换并执行 policy 建议 | enforce 下 auto_suggest | docs/layer_scheduler_auto_enforce_real_20261104.json（descend 1→0；默认仍 shadow） | mechanism |
 | C107 | policy 建议可估算层子集成本 | 20 份路由审计 | docs/ontology/traversal_policy_route_audit_20261104.md；docs/traversal_policy_route_audit_latest.json | mechanism |
-| C108 | 按建议路由可省成本且质量不降 | 同题执行 A/B | docs/ontology/traversal_policy_route_audit_20261104.md（仅估算，未执行） | refuted |
+| C108 | 按建议路由可省成本且质量不降 | 同题执行 A/B | docs/ontology/traversal_route_saving_ab_20261104.md（省成本成立；质量不降未证） | refuted |
+| C109 | 同题建议 ascend 路由比全 dialectic 省 60% tokens | 同题真跑对比 | docs/ontology/traversal_route_saving_ab_20261104.md；docs/traversal_route_saving_ab_latest.json | mechanism |
+| C110 | 建议路由与全 dialectic 过程读数相同 | 过程对比 | docs/traversal_route_saving_ab_latest.json（closure vs reconstruction；falsifiability false vs true） | refuted |

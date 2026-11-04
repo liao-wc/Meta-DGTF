@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.fidelity_gate.v1",
- "ts": "2026-11-04 21:09:49",
+ "ts": "2026-11-04 21:10:32",
  "checks": [
   {
    "name": "trace_invariants",
@@ -34,7 +34,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/claims_audit.py --json docs/claims_audit_latest.json",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 108,\n \"counts\": {\n  \"mechanism\": 63,\n  \"speculative\": 4,\n  \"metaphor\": 1,\n  \"partial\": 7,\n  \"refuted\": 33\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 4,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
+    "stdout_tail": "{\n \"n\": 110,\n \"counts\": {\n  \"mechanism\": 64,\n  \"speculative\": 4,\n  \"metaphor\": 1,\n  \"partial\": 7,\n  \"refuted\": 34\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 4,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
     "stderr_tail": ""
    }
   },
@@ -115,7 +115,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_dao_eml_ab.py",
     "rc": 0,
-    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"both\": 1,\n   \"1\": 0,\n   \"all\": 1,\n   \"0\": 0\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"0\": 0,\n   \"1\": 0,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -442,6 +442,15 @@
     "stdout_tail": "{\n \"n\": 20,\n \"counts\": {\n  \"descend\": 3,\n  \"ascend\": 17,\n  \"dialectic\": 0\n },\n \"cost_if_all_dialectic\": 4338120,\n \"cost_if_suggested\": 1719116,\n \"estimated_saving_ratio\": 0.604\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
+  },
+  {
+   "name": "traversal_route_saving_ab",
+   "result": {
+    "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_traversal_route_saving_ab.py",
+    "rc": 0,
+    "stdout_tail": "{\n \"schema\": \"dgtf.traversal_route_saving_ab.v0\",\n \"question\": \"如何理解创造与秩序的关系？\",\n \"suggested_policy\": \"ascend\",\n \"suggested_tokens\": 86830,\n \"full_policy\": \"dialectic\",\n \"full_tokens\": 216906,\n \"token_saving_ratio\": 0.6,\n \"quality_comparable\": false,\n \"process_diff\": {\n  \"integration\": [\n   \"closure_candidate\",\n   \"reconstruction\"\n  ],\n  \"generativity\": [\n   7,\n   11\n  ],\n  \"falsifiability\": [\n   false,\n   true\n  ]\n },\n \"verdict\": \"省成本成立；质量不降未证；过程读数不同\",\n \"note\": \"同题本地真跑；不是质量分\"\n}\nTOTAL 0 FAIL\n",
+    "stderr_tail": ""
+   }
   }
  ],
  "blind_evidence": {
@@ -460,7 +469,7 @@
  },
  "claims_ledger": true,
  "claims_has_speculative": true,
- "pass": 49,
+ "pass": 50,
  "fail": 0,
  "ok": true
 }
