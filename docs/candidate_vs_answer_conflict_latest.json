@@ -1,0 +1,11 @@
+{
+ "schema": "dgtf.candidate_vs_answer_conflict.v1",
+ "pack": "outputs/20261105_031147_如何理解创造与秩序的关系.packed.json",
+ "conflicts": [
+  {
+   "candidate": "登记.{0,16}(成形|构成创造)",
+   "meta_conflict": "(判据|标记|记录).{0,16}(只|仅).{0,8}(标记|记录).{0,24}(不判|不构成|不是).{0,8}创造",
+   "kind": "candidate_vs_answer"
+  }
+ ]
+}

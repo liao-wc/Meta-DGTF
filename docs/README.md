@@ -45,6 +45,7 @@
 | `docs/ontology/answer_candidate_conflicts_20261105.md` | **候选冲突**：签字位置 vs 产量问题；冲突拒 ready |
 | `docs/ontology/answer_candidates_blind_20261105.md` | **候选答案盲评**：directness 1→2，overall 仍 2；内部矛盾 |
 | `docs/ontology/cloud_ready_blind_review_20261105.md` | **ready 答案盲评 2 分**：偷换论题；自陈换题护栏 |
+| `docs/ontology/candidate_vs_answer_conflict_20261105.md` | **候选 vs 答案冲突**：A 类矛盾可识别 |
 | `docs/ontology/blind_ascend_descend_20261105.md` | **新两跑盲评**：A3/B2；均不合格 ready |
 | `docs/ontology/descend_real_ready_20261105.md` | **descend 真跑 ready**：438k tokens；verified/ready=true |
 | `docs/ontology/ascend_real_ready_20261105.md` | **ascend 真跑 ready**：552k tokens；verified/ready=true |

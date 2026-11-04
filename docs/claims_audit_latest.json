@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 252,
+ "n": 254,
  "counts": {
-  "mechanism": 135,
+  "mechanism": 137,
   "speculative": 4,
   "metaphor": 1,
   "partial": 8,
@@ -2598,6 +2598,27 @@
    "status": "mechanism",
    "paths": [
     "docs/release_readiness_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C254",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_candidate_vs_answer_conflict.py",
+    "docs/candidate_vs_answer_conflict_latest.json"
+   ],
+   "exists": 2,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C255",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_candidate_vs_answer_conflict.py"
    ],
    "exists": 1,
    "missing": [],
