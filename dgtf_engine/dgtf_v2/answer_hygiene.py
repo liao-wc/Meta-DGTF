@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-MARKERS = ("===WEB-NEED===", "显化说明", "模板", "SQL", "python")
+MARKERS = ("===WEB-NEED===",)
 DANGER = ("clean=True", "4/4 达标", "过程门 ✅", "所有行动")
 
 

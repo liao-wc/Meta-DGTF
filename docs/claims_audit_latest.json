@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 122,
+ "n": 124,
  "counts": {
-  "mechanism": 71,
+  "mechanism": 72,
   "speculative": 4,
   "metaphor": 1,
   "partial": 7,
-  "refuted": 39
+  "refuted": 40
  },
  "missing": [],
  "bad": [],
@@ -1258,6 +1258,27 @@
    "status": "refuted",
    "paths": [
     "docs/template_strip_preview_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C123",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_answer_hygiene_markers.py",
+    "docs/ontology/answer_hygiene_markers_20261104.md"
+   ],
+   "exists": 2,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C124",
+   "status": "refuted",
+   "paths": [
+    "docs/ontology/answer_hygiene_markers_20261104.md"
    ],
    "exists": 1,
    "missing": [],
