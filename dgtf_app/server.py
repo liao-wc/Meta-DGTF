@@ -9480,6 +9480,7 @@ class Handler(BaseHTTPRequestHandler):
                                            "tension_kept": (r0.get("tension") or {}).get("unresolved_kept"),
                                            "integration": (r0.get("integration") or {}).get("mode"),
                                            "dao": (r0.get("dao") or {}).get("status"),
+                                           "semantic": r0.get("semantic_state") or {},
                                            "scheduler": {"present": _ls0.get("present"),
                                                          "entry_policy": _ls0.get("entry_policy"),
                                                          "shadow": _ls0.get("shadow"),
