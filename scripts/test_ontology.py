@@ -13,6 +13,7 @@ sys.path.insert(0, str(ROOT / "dgtf_engine" / "dgtf_v2"))
 
 from dgtf_v2.charter import CHARTER_RULES, SYMBOLS, charter_hash, load  # noqa: E402
 from dgtf_v2.ontology import build_report  # noqa: E402
+from dgtf_v2.traversal import select_policy  # noqa: E402
 
 fails = []
 
@@ -43,6 +44,12 @@ def main() -> int:
         ck("道审必须是 pending_human", r["dao"].get("status") == "pending_human")
         ck("道审无分数", "score" not in r["dao"])
         ck("v0.1 不硬阻断", r["audit"].get("hard_violations") == [])
+    ck("traversal 跨域→dialectic", select_policy("宇宙的生成与文明的演化有何矛盾")["policy"] == "dialectic")
+    ck("traversal 新概念→ascend", select_policy("什么是新的生成概念")["policy"] == "ascend")
+    ck("traversal 现有框架→descend", select_policy("现有框架是否应继续默认优先")["policy"] == "descend")
+    a = select_policy("宇宙的生成")
+    ck("traversal shadow 不执行", a["shadow"] is True and a["executed"] is False)
+    ck("traversal 有层序计划", bool(a.get("order")))
     print("TOTAL", len(fails), "FAIL")
     return 0 if not fails else 1
 

@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 28,
+ "n": 30,
  "counts": {
-  "mechanism": 13,
+  "mechanism": 14,
   "speculative": 4,
   "metaphor": 1,
   "partial": 4,
-  "refuted": 6
+  "refuted": 7
  },
  "missing": [],
  "bad": [],
@@ -274,6 +274,27 @@
     "scripts/test_dao_audit.py"
    ],
    "exists": 2,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C29",
+   "status": "mechanism",
+   "paths": [
+    "docs/ontology/latest.json",
+    "scripts/test_ontology.py"
+   ],
+   "exists": 2,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C30",
+   "status": "refuted",
+   "paths": [
+    "docs/ontology/latest.json"
+   ],
+   "exists": 1,
    "missing": [],
    "ok": true
   }

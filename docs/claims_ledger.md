@@ -40,3 +40,5 @@
 | C26 | 三种 traversal policy 已进入引擎 | descend/ascend/dialectic 实跑 | docs/ontology/latest.json（全部 legacy_common） | refuted |
 | C27 | 道审已制度化并可否决语义决策 | 可否决过早 all/压平张力 | docs/dao_audit/dao_audit_latest.json（v0 只硬否结构违规，语义仍 pending） | partial |
 | C28 | 道审 v0 可硬否结构违规 | dao_score/charter 不一致必须 VETO | docs/dao_audit/dao_audit_latest.json；scripts/test_dao_audit.py | mechanism |
+| C29 | 三种 traversal 可 shadow 规划 | 规则选择 + 层序计划 + executed=false | docs/ontology/latest.json；scripts/test_ontology.py | mechanism |
+| C30 | 三种 traversal 已实际执行 | 引擎层序切换/AB | docs/ontology/latest.json（executed=false） | refuted |
