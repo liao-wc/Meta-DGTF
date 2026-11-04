@@ -7,6 +7,7 @@
 | 文档 | 用途 |
 |---|---|
 | `docs/research/README.md` | **可证伪研究议程 v0**：宇宙/文明/创造/命运四条线；全部 not_started，不冒充结果 |
+| `docs/ontology/clean_label_20261104.md` | **clean 口径**：过程 clean 明确化；语义矛盾未全修 |
 | `docs/ontology/answer_hygiene_contradictions_20261104.md` | **卫生门纳入矛盾**：clean vs 缺口可阻断 ready |
 | `docs/ontology/answer_contradiction_detection_20261104.md` | **矛盾可检测**：A/B/C 均 clean=True vs 缺口 |
 | `docs/ontology/answer_hygiene_markers_20261104.md` | **卫生误报修正**：只把 WEB-NEED 当泄漏 |

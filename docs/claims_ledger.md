@@ -24,7 +24,7 @@
 2. 不允许把 mechanism 写成 validated；
 3. 每次提升状态必须引用可复现证据路径；
 4. C4–C7 若要推进，必须另立预注册实验，不能用户评审替代。
-| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（59/59 + blind 4/4） | mechanism |
+| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（60/60 + blind 4/4） | mechanism |
 | C14 | 预注册盲题可运行 | 新问题+运行前写定期望 | docs/blind_v1_results.json（4/4）；仍非外部盲评 | mechanism |
 | C15 | 外部盲评包可导出 | 匿名样本+rubric+评分模板 | docs/blind_review_v1/review_sheet.jsonl（8 条） | mechanism |
 | C16 | 过程保真与语义质量可分离 | 同批样本的过程分与语义 proxy 分 | docs/blind_review_v1/scores_summary_cloud_groups.json（盲测 1.33 / 生产 3.71）、blind_cloud_contrast_20261104.json（BL-03 local 1 vs cloud 3） | mechanism |
@@ -139,3 +139,5 @@
 | C125 | 可检测答案中 clean=True 与缺口/closure_gap 的矛盾 | 矛盾审计 | scripts/test_answer_integrity_contradictions.py；docs/answer_integrity_audit_latest.json | mechanism |
 | C126 | 三份同题答案内部无自相矛盾 | 矛盾审计 | docs/answer_integrity_audit_latest.json（A/B/C 均命中） | refuted |
 | C127 | 卫生门可检测矛盾并阻断 ready | 卫生 guard + 矛盾模式 | scripts/test_answer_hygiene_contradictions.py；docs/ontology/answer_hygiene_contradictions_20261104.md | mechanism |
+| C128 | 过程 clean 口径明确化可减少 clean-vs-gap 误判 | 文本口径 + 预览 | scripts/test_clean_label.py；docs/clean_label_preview_latest.json | mechanism |
+| C129 | 改 clean 口径即修复语义矛盾 | 语义复查 | docs/clean_label_preview_latest.json（4/4 vs 缺口仍在） | refuted |

@@ -16894,7 +16894,7 @@ class DGTF:
                 for e in view.reclassifications))
         if view.settlement:
             parts.append("【终局清算】\n"
-                         f"  clean={view.settlement.get('clean')}，"
+                         f"  过程 clean(过程)={view.settlement.get('clean')}，"
                          f"遗留 {view.settlement.get('leftover', 0)} 项")
         if view.adjudications:
             parts.append("【这一层裁决的张力】\n" + "\n".join(
@@ -16908,7 +16908,7 @@ class DGTF:
                 for s in view.duel_suspensions))
         if view.meta_closure:
             parts.append("【闭环清算】\n"
-                         f"  clean={view.meta_closure.get('clean')}，"
+                         f"  过程 clean(过程)={view.meta_closure.get('clean')}，"
                          f"未交代 {view.meta_closure.get('unsettled', 0)} 类张力")
         if view.decidable_product and view.decidable_product.get("answer"):
             parts.append("【📗 可判定通道产物】\n"
@@ -17141,7 +17141,7 @@ class DGTF:
         if view.meta_closure:
             clo = view.meta_closure
             lines += ["", "【闭环清算】",
-                      f"  clean={clo.get('clean')}，"
+                      f"  过程 clean(过程)={clo.get('clean')}，"
                       f"对撞张力 {clo.get('total', 0)} 类，"
                       f"未交代 {clo.get('unsettled', 0)} 类"]
             for u in (clo.get("uncovered") or []):
@@ -28988,12 +28988,12 @@ def _render_landing_boundary(res: dict) -> str:
             _cov = stl.get("coverage")
             _cov_s = f"{_cov:.0%}" if isinstance(_cov, (int, float)) else "N/A"
             out.append(f"- 终局清算〔{_LAYER_LABEL.get(e, e)}〕："
-                       f"clean={stl.get('clean')}，遗留 {stl.get('leftover', 0)} 项，"
+                       f"过程 clean(过程)={stl.get('clean')}，遗留 {stl.get('leftover', 0)} 项，"
                        f"可判定覆盖率 {_cov_s}\n")
         clo = v.get("meta_closure") or {}
         if clo:
             out.append(f"- 闭环清算〔{_LAYER_LABEL.get(e, e)}〕："
-                       f"clean={clo.get('clean')}，"
+                       f"过程 clean(过程)={clo.get('clean')}，"
                        f"未交代 {clo.get('unsettled', 0)} 类\n")
 
     out.append("\n### 七、外部锚点（两条通道分开记账）\n")
