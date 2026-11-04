@@ -74,6 +74,12 @@ def _checks(case: dict, pack: dict, res: dict) -> dict:
             out[k] = bool(pack.get("provenance"))
         elif k == "fidelity_min":
             out[k] = (float(res.get("fidelity") or 0) >= float(want))
+        elif k == "hard_failures":
+            out[k] = (list(res.get("hard_failures") or []) == list(want))
+        elif k == "invariants_pass_min":
+            n = sum(1 for c in (res.get("invariants") or [])
+                    if c.get("status") == "PASS")
+            out[k] = (n >= int(want))
         elif k == "layers_entered_min":
             n = sum(1 for v in layers.values() if v.get("entered"))
             out[k] = (n >= int(want))
@@ -84,10 +90,11 @@ def _checks(case: dict, pack: dict, res: dict) -> dict:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
+    ap.add_argument("--cases", default=str(CASES))
     ap.add_argument("--strict", action="store_true")
     ap.add_argument("--json", default="")
     args = ap.parse_args()
-    spec = json.loads(CASES.read_text(encoding="utf-8"))
+    spec = json.loads(Path(args.cases).read_text(encoding="utf-8"))
     rows = []
     print("%-8s %-15s %-6s %s" % ("case", "suite", "result", "failed checks"))
     for case in spec.get("cases") or []:

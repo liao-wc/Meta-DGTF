@@ -1,0 +1,68 @@
+# -*- coding: utf-8 -*-
+"""初衷保真门禁：trace 不变量 + IntentBench（主集 + holdout）+ 主张账本存在。
+
+用法：
+  python scripts/fidelity_gate.py
+  python scripts/fidelity_gate.py --json docs/fidelity_gate_latest.json
+退出码：0 = 全绿；1 = 任一硬失败。
+"""
+from __future__ import annotations
+import argparse, json, subprocess, sys, time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PY = sys.executable
+
+
+def _run(args):
+    p = subprocess.run(args, cwd=str(ROOT), capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", timeout=600)
+    return {"cmd": " ".join(args), "rc": p.returncode,
+            "stdout_tail": (p.stdout or "")[-2000:],
+            "stderr_tail": (p.stderr or "")[-1000:]}
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--json", default="")
+    ap.add_argument("--latest", type=int, default=20)
+    args = ap.parse_args()
+    ts = time.strftime("%Y-%m-%d %H:%M:%S")
+    out = {"schema": "dgtf.fidelity_gate.v1", "ts": ts, "checks": []}
+    out["checks"].append({"name": "trace_invariants",
+                          "result": _run([PY, "scripts/dgtf_trace_check.py",
+                                          "--latest", str(args.latest),
+                                          "--strict"])})
+    out["checks"].append({"name": "intent_fidelity",
+                          "result": _run([PY, "scripts/run_intent_fidelity.py",
+                                          "--strict"])})
+    out["checks"].append({"name": "intent_holdout",
+                          "result": _run([PY, "scripts/run_intent_fidelity.py",
+                                          "--cases",
+                                          "benchmarks/intent_fidelity_v1/cases_holdout.json",
+                                          "--strict"])})
+    claims = ROOT / "docs" / "claims_ledger.md"
+    out["claims_ledger"] = claims.is_file()
+    out["claims_has_speculative"] = bool(
+        claims.is_file() and "speculative" in claims.read_text(encoding="utf-8", errors="replace"))
+    bad = [c for c in out["checks"] if c["result"]["rc"] != 0]
+    out["pass"] = len(out["checks"]) - len(bad)
+    out["fail"] = len(bad)
+    out["ok"] = (not bad) and out["claims_ledger"] and out["claims_has_speculative"]
+    print(json.dumps({"ts": ts, "pass": out["pass"], "fail": out["fail"],
+                      "claims_ledger": out["claims_ledger"],
+                      "claims_has_speculative": out["claims_has_speculative"],
+                      "ok": out["ok"]}, ensure_ascii=False, indent=1))
+    for c in out["checks"]:
+        print(c["name"], "rc=", c["result"]["rc"], "|", c["result"]["stdout_tail"].splitlines()[-1] if c["result"]["stdout_tail"] else "")
+    if args.json:
+        p = ROOT / args.json
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+        print("out ->", p)
+    return 0 if out["ok"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+

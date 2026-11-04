@@ -1,0 +1,174 @@
+{
+ "schema": "dgtf.intent_fidelity.result.v1",
+ "n": 10,
+ "pass": 10,
+ "fail": 0,
+ "by_suite": {
+  "holdout": {
+   "n": 10,
+   "pass": 10
+  }
+ },
+ "rows": [
+  {
+   "id": "HC-01",
+   "suite": "holdout",
+   "pack_match": "AI科学家加速进化安全防线",
+   "pack": "20261103_041007_AI科学家加速进化安全防线应如何升.packed.json",
+   "fidelity": 1.0,
+   "legitimate_abstention": false,
+   "checks": {
+    "hard_failures": true,
+    "I4": true,
+    "invariants_pass_min": true,
+    "fidelity_min": true
+   },
+   "failed": [],
+   "result": "PASS"
+  },
+  {
+   "id": "HC-02",
+   "suite": "holdout",
+   "pack_match": "多部门研判11月自然灾害风险",
+   "pack": "20261103_132333_多部门研判11月自然灾害风险重点要防范.packed.json",
+   "fidelity": 1.0,
+   "legitimate_abstention": false,
+   "checks": {
+    "hard_failures": true,
+    "I4": true,
+    "invariants_pass_min": true,
+    "fidelity_min": true
+   },
+   "failed": [],
+   "result": "PASS"
+  },
+  {
+   "id": "HC-03",
+   "suite": "holdout",
+   "pack_match": "最具有价值的AI应用场景",
+   "pack": "20261103_130938_最具有价值的AI应用场景有哪些.packed.json",
+   "fidelity": 1.0,
+   "legitimate_abstention": true,
+   "checks": {
+    "hard_failures": true,
+    "I4": true,
+    "invariants_pass_min": true,
+    "fidelity_min": true
+   },
+   "failed": [],
+   "result": "PASS"
+  },
+  {
+   "id": "HC-04",
+   "suite": "holdout",
+   "pack_match": "自反馈信号是否应进入下一轮prompt",
+   "pack": "20261104_024312_自反馈信号是否应进入下一轮prompt.packed.json",
+   "fidelity": 1.0,
+   "legitimate_abstention": false,
+   "checks": {
+    "hard_failures": true,
+    "I4": true,
+    "invariants_pass_min": true,
+    "fidelity_min": true
+   },
+   "failed": [],
+   "result": "PASS"
+  },
+  {
+   "id": "HC-05",
+   "suite": "holdout",
+   "pack_match": "默认是否启用外部联网检索",
+   "pack": "20261104_033929_默认是否启用外部联网检索.packed.json",
+   "fidelity": 1.0,
+   "legitimate_abstention": false,
+   "checks": {
+    "hard_failures": true,
+    "I4": true,
+    "invariants_pass_min": true,
+    "fidelity_min": true
+   },
+   "failed": [],
+   "result": "PASS"
+  },
+  {
+   "id": "HC-06",
+   "suite": "holdout",
+   "pack_match": "App静态资源应使用构建产物还是手工维",
+   "pack": "20261104_032953_App静态资源应使用构建产物还是手工维.packed.json",
+   "fidelity": 1.0,
+   "legitimate_abstention": true,
+   "checks": {
+    "hard_failures": true,
+    "I4": true,
+    "invariants_pass_min": true,
+    "fidelity_min": true
+   },
+   "failed": [],
+   "result": "PASS"
+  },
+  {
+   "id": "HC-07",
+   "suite": "holdout",
+   "pack_match": "决策备忘是否应支持Markdown导",
+   "pack": "20261104_032434_决策备忘是否应支持Markdown导.packed.json",
+   "fidelity": 1.0,
+   "legitimate_abstention": true,
+   "checks": {
+    "hard_failures": true,
+    "I4": true,
+    "invariants_pass_min": true,
+    "fidelity_min": true
+   },
+   "failed": [],
+   "result": "PASS"
+  },
+  {
+   "id": "HC-08",
+   "suite": "holdout",
+   "pack_match": "App是否应内置本地模型下载与校验",
+   "pack": "20261104_031339_App是否应内置本地模型下载与校验.packed.json",
+   "fidelity": 1.0,
+   "legitimate_abstention": true,
+   "checks": {
+    "hard_failures": true,
+    "I4": true,
+    "invariants_pass_min": true,
+    "fidelity_min": true
+   },
+   "failed": [],
+   "result": "PASS"
+  },
+  {
+   "id": "HC-09",
+   "suite": "holdout",
+   "pack_match": "probe失败是否应默认降档而不是重试",
+   "pack": "20261104_030135_probe失败是否应默认降档而不是重试.packed.json",
+   "fidelity": 1.0,
+   "legitimate_abstention": false,
+   "checks": {
+    "hard_failures": true,
+    "I4": true,
+    "invariants_pass_min": true,
+    "fidelity_min": true
+   },
+   "failed": [],
+   "result": "PASS"
+  },
+  {
+   "id": "HC-10",
+   "suite": "holdout",
+   "pack_match": "EML应继续学习调度策略还是扩展到认",
+   "pack": "20261104_024853_EML应继续学习调度策略还是扩展到认.packed.json",
+   "fidelity": 1.0,
+   "legitimate_abstention": true,
+   "checks": {
+    "hard_failures": true,
+    "I4": true,
+    "invariants_pass_min": true,
+    "fidelity_min": true
+   },
+   "failed": [],
+   "result": "PASS"
+  }
+ ]
+}

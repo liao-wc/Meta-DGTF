@@ -41,6 +41,15 @@ python scripts/test_intent_fidelity.py
 
 ---
 
+## Holdout 与对抗扩展（v1.1）
+
+- `cases_holdout.json`：10 个未参与 v1 选择的真实题，只断言通用流程红线；结果 **10/10 PASS**（`docs/intent_fidelity_holdout_v1.json`）；
+- `test_intent_adversarial.py`：对 I0–I5 逐条注入违规，**6/6 判红**；
+- `scripts/fidelity_gate.py`：把 trace 不变量（最近 20 份）+ 主集 + holdout 合成一个零云门禁；当前 **3/3 PASS**（`docs/fidelity_gate_latest.json`）。
+
+> Holdout 仍是从已产出的真实运行中按题目列表选取的，不是“模型从未见过的新题”；
+> 下一阶段才做真正的盲选题与对抗诱导。
+
 **一句话：** IntentBench v1 先把“按不按初衷跑”变成可回归的数字；
 12/12 是起点，不是毕业证。
 
