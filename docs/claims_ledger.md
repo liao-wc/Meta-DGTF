@@ -24,7 +24,7 @@
 2. 不允许把 mechanism 写成 validated；
 3. 每次提升状态必须引用可复现证据路径；
 4. C4–C7 若要推进，必须另立预注册实验，不能用户评审替代。
-| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（92/92 + blind 10/10） | mechanism |
+| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（93/93 + blind 11/11） | mechanism |
 | C14 | 预注册盲题可运行 | 新问题+运行前写定期望 | docs/blind_v1_results.json（4/4）；仍非外部盲评 | mechanism |
 | C15 | 外部盲评包可导出 | 匿名样本+rubric+评分模板 | docs/blind_review_v1/review_sheet.jsonl（8 条） | mechanism |
 | C16 | 过程保真与语义质量可分离 | 同批样本的过程分与语义 proxy 分 | docs/blind_review_v1/scores_summary_cloud_groups.json（盲测 1.33 / 生产 3.71）、blind_cloud_contrast_20261104.json（BL-03 local 1 vs cloud 3） | mechanism |
@@ -197,3 +197,7 @@
 | C183 | 定义即解释（定义复述足以说明关系） | 第六次盲评 | docs/blind_standalone_v3/scores_reviewer.json（以定义代替论证） | refuted |
 | C184 | 「秩序=记录系统」已获论证 | 第六次盲评 | docs/blind_standalone_v3/scores_reviewer.json（未加说明的等同） | refuted |
 | C185 | 「创造」「秩序」已被定义 | 第六次盲评 | docs/blind_standalone_v3/scores_reviewer.json（本身未定义） | refuted |
+| C186 | v4 综合可达 overall 4 | 第七次盲评 | docs/blind_standalone_v4/scores_reviewer.json（overall 4, substance 4） | mechanism |
+| C187 | v4 已脱离定义循环 | 第七次盲评 | docs/blind_standalone_v4/scores_reviewer.json（近乎定义循环） | refuted |
+| C188 | v4 给出了具体记录链 | 第七次盲评 | docs/blind_standalone_v4/scores_reviewer.json（记录—识别中介自认缺失） | refuted |
+| C189 | overall 4 即可发版 | 发版判据 | docs/blind_standalone_v4/scores_reviewer.json（核心命题仍定义循环） | refuted |
