@@ -7,13 +7,10 @@
   "metaphor": 1,
   "partial": 3
  },
- "missing": [
-  "id",
-  "missing"
- ],
+ "missing": [],
  "bad": [],
  "speculative": 4,
- "ok": false,
+ "ok": true,
  "rows": [
   {
    "id": "C1",
@@ -141,12 +138,10 @@
    "id": "C15",
    "status": "mechanism",
    "paths": [
-    "docs/blind_review_v1/review_sheet.json"
+    "docs/blind_review_v1/review_sheet.jsonl"
    ],
-   "exists": 0,
-   "missing": [
-    "docs/blind_review_v1/review_sheet.json"
-   ],
+   "exists": 1,
+   "missing": [],
    "ok": true
   }
  ]

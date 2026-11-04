@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 LEDGER = ROOT / "docs" / "claims_ledger.md"
 ALLOWED = {"mechanism", "validated", "partial", "speculative", "metaphor", "refuted"}
-PATH_RE = re.compile(r"((?:docs|scripts|dgtf_engine|benchmarks)/[\w\u4e00-\u9fff./_-]+\.(?:json|md|py))")
+PATH_RE = re.compile(r"((?:docs|scripts|dgtf_engine|benchmarks)/[\w\u4e00-\u9fff./_-]+\.(?:jsonl|json|md|py)(?![A-Za-z]))")
 
 
 def audit() -> dict:
