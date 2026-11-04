@@ -11,11 +11,21 @@ from __future__ import annotations
 
 POLICIES = {
     "descend": {"start": "1", "end": "0", "start_desc": "从确定进入未知",
+                "start_layers": ["1", "0"], "start_policies": ["descend"],
                 "end_desc": "回到 0（未知/留白）", "entry_variants": []},
     "ascend": {"start": "0", "end": "1", "start_desc": "从空无构造确定",
+               "start_layers": ["0", "1"], "start_policies": ["ascend"],
                "end_desc": "到达 1（结构/可交付）", "entry_variants": []},
     "dialectic": {"start": "descend|ascend", "end": "all",
-                  "start_desc": "从 descend 或 ascend 进入",
+                  "start_desc": "固定先执行 descend→ascend 或 ascend→descend",
+                  "start_layers": ["1", "0", "1"],
+                  "start_policies": ["descend", "ascend"],
+                  "start_layers_by_entry": {
+                      "descend": ["1", "0", "1"],
+                      "ascend": ["0", "1", "0"]},
+                  "start_policies_by_entry": {
+                      "descend": ["descend", "ascend"],
+                      "ascend": ["ascend", "descend"]},
                   "end_desc": "到达 all（全息整合）",
                   "entry_variants": ["descend", "ascend"]},
 }
@@ -55,29 +65,58 @@ def select_policy(question: str, state: dict | None = None) -> dict:
     return {"policy": "ascend", "why": "默认保守", "auto": False}
 
 
-def start_order(policy: str, route, dialectic_entry: str = "ascend") -> dict:
-    """按 policy 起点重排 dispatch；终点由 should_stop 判断，不强行改后半。"""
+def start_order(policy: str, route, dialectic_entry: str = "descend") -> dict:
+    """强制入口前缀；中间仍可按状态机跳转。
+
+    - ascend 固定先 0→1；
+    - descend 固定先 1→0；
+    - dialectic 按入口：
+      - descend 入口固定先 descend→ascend（层 1→0→1）；
+      - ascend 入口固定先 ascend→descend（层 0→1→0）。
+    """
     p = POLICIES.get(str(policy)) or {}
     r = [str(x) for x in (route or []) if str(x)]
-    start = str(p.get("start") or "")
-    picked = ""
-    if str(policy) == "dialectic":
-        picked = str(dialectic_entry or "ascend")
-        if picked not in ("ascend", "descend"):
-            picked = "ascend"
-        start = "0" if picked == "ascend" else "1"
-    if start in r:
-        r = [start] + [x for x in r if x != start]
-    return {"policy": str(policy), "start": start,
+    picked = str(dialectic_entry or "descend") if str(policy) == "dialectic" else ""
+    if str(policy) == "dialectic" and picked not in ("descend", "ascend"):
+        picked = "descend"
+    if picked:
+        prefix = [str(x) for x in
+                  ((p.get("start_layers_by_entry") or {}).get(picked) or [])]
+        start_policies = list(
+            (p.get("start_policies_by_entry") or {}).get(picked) or [])
+    else:
+        prefix = [str(x) for x in (p.get("start_layers") or [])]
+        start_policies = list(p.get("start_policies") or [])
+    rest = [x for x in r if x not in prefix]
+    order = prefix + rest
+    return {"policy": str(policy), "start": (prefix[0] if prefix else ""),
+            "start_layers": prefix,
+            "start_policies": start_policies,
             "dialectic_entry": picked or None,
-            "order": r, "changed": r != [str(x) for x in (route or [])]}
+            "order": order,
+            "changed": order != [str(x) for x in (route or [])]}
 
 
-def goal_status(policy: str, traversed) -> dict:
+def goal_status(policy: str, traversed,
+                dialectic_entry: str = "descend") -> dict:
     p = POLICIES.get(str(policy)) or {}
     seen = [str(x) for x in (traversed or [])]
     end = str(p.get("end") or "")
-    return {"policy": str(policy), "start": p.get("start"), "end": end,
+    picked = str(dialectic_entry or "descend") if str(policy) == "dialectic" else ""
+    if picked:
+        prefix = [str(x) for x in
+                  ((p.get("start_layers_by_entry") or {}).get(picked) or [])]
+        start_policies = list(
+            (p.get("start_policies_by_entry") or {}).get(picked) or [])
+    else:
+        prefix = [str(x) for x in (p.get("start_layers") or [])]
+        start_policies = list(p.get("start_policies") or [])
+    return {"policy": str(policy), "start": (prefix[0] if prefix else
+                                              p.get("start")),
+            "start_layers": prefix,
+            "start_policies": start_policies,
+            "start_completed": all(x in seen for x in prefix),
+            "end": end,
             "started": bool(seen), "reached_end": end in seen,
             "traversed": seen,
             "can_stop": bool(end and end in seen)}

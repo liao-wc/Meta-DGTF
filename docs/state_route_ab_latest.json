@@ -5,6 +5,25 @@
  "risk_rows": 0,
  "rows": [
   {
+   "pack": "20261105_061402_如何理解创造与秩序的关系.packed.json",
+   "qtype": "decision",
+   "actual": [
+    "0",
+    "1"
+   ],
+   "selected": [
+    "all"
+   ],
+   "execution": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "skipped": [],
+   "risks": []
+  },
+  {
    "pack": "20261105_055659_如何理解创造与秩序的关系.packed.json",
    "qtype": "decision",
    "actual": [
@@ -402,29 +421,6 @@
     "both",
     "all"
    ],
-   "risks": []
-  },
-  {
-   "pack": "20261104_034859_报告是否应强制引用evidence_i.packed.json",
-   "qtype": "boundary",
-   "actual": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "selected": [
-    "0",
-    "both",
-    "all"
-   ],
-   "execution": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "skipped": [],
    "risks": []
   }
  ],

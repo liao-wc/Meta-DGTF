@@ -49,6 +49,7 @@
 | `docs/ontology/relation_synthesis_20261105.md` | **关系综合候选**：tentative；不改 ready |
 | `docs/ontology/relation_focus_gate_20261105.md` | **关系聚焦门**：子问题清单不得 ready |
 | `docs/ontology/candidate_vs_answer_conflict_20261105.md` | **候选 vs 答案冲突**：A 类矛盾可识别 |
+| `docs/ontology/policy_start_redefinition_20261105.md` | **入口重定义**：ascend 0→1 / descend 1→0 / dialectic 1→0→1 |
 | `docs/ontology/arbitrary_real_run_20261105.md` | **任意顺序真跑**：both→0→1；终点 1 |
 | `docs/ontology/state_driven_arbitrary_jumps_20261105.md` | **状态任意跳**：0→both→all→1，all→0 回跳 |
 | `docs/ontology/arbitrary_jumps_20261105.md` | **任意跳转**：层/policy 可任意顺序、回跳 |

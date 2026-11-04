@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 283,
+ "n": 290,
  "counts": {
-  "mechanism": 156,
+  "mechanism": 159,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
-  "refuted": 112
+  "refuted": 116
  },
  "missing": [],
  "bad": [],
@@ -2912,6 +2912,72 @@
    "status": "refuted",
    "paths": [
     "docs/ontology/state_driven_arbitrary_jumps_20261105.md"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C285",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_policy_start_prefix.py"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C286",
+   "status": "refuted",
+   "paths": [],
+   "exists": 0,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C287",
+   "status": "refuted",
+   "paths": [],
+   "exists": 0,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C288",
+   "status": "mechanism",
+   "paths": [
+    "docs/release_readiness_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C289",
+   "status": "refuted",
+   "paths": [
+    "docs/release_readiness_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C290",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_policy_start_prefix.py"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C291",
+   "status": "refuted",
+   "paths": [
+    "docs/release_readiness_latest.json"
    ],
    "exists": 1,
    "missing": [],

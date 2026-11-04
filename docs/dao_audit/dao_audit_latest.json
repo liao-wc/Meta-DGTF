@@ -1,10 +1,11 @@
 {
  "schema": "dgtf.dao_audit.v0",
- "ts": "2026-11-05 06:07:33",
+ "ts": "2026-11-05 06:21:08",
  "charter_hash": "34bab8ceb08b90e581d90a49f36a0cb404dacc6d835f3b42d5e088404aa8c1f6",
  "charter_version": "0.1",
  "n": 10,
  "packs": [
+  "20261105_061402_如何理解创造与秩序的关系.packed.json",
   "20261105_055659_如何理解创造与秩序的关系.packed.json",
   "20261105_054144_如何理解创造与秩序的关系.packed.json",
   "20261105_032732_如何理解创造与秩序的关系.packed.json",
@@ -13,15 +14,14 @@
   "20261105_023906_如何理解创造与秩序的关系.packed.json",
   "20261105_021125_如何理解创造与秩序的关系.packed.json",
   "20261105_020043_如何理解创造与秩序的关系.packed.json",
-  "20261105_005909_如何理解创造与秩序的关系.packed.json",
-  "20261105_002408_如何理解创造与秩序的关系.packed.json"
+  "20261105_005909_如何理解创造与秩序的关系.packed.json"
  ],
  "questions": [
   {
    "q": "当前指标是否在遮蔽问题？",
    "answer": "pending_human",
    "signal": {
-    "closure_candidate": 8
+    "closure_candidate": 9
    }
   },
   {
@@ -32,7 +32,7 @@
    "q": "当前闭合是否过早？",
    "answer": "warnings",
    "signal": {
-    "closure_candidate": 8
+    "closure_candidate": 9
    }
   },
   {
@@ -46,14 +46,14 @@
    "q": "& 是否被强行消解？",
    "answer": "warnings",
    "signal": {
-    "both_entered_but_no_tension": 5
+    "both_entered_but_no_tension": 4
    }
   },
   {
    "q": "all 是否只是清空 leftover？",
    "answer": "warnings",
    "signal": {
-    "closure_candidate": 8
+    "closure_candidate": 9
    }
   },
   {
@@ -64,7 +64,7 @@
    "q": "本轮是否允许被质疑/回退？",
    "answer": "pending_human",
    "signal": {
-    "falsifiability_weak": 9
+    "falsifiability_weak": 10
    }
   }
  ],

@@ -9,6 +9,14 @@
  "guard_n": 1,
  "rows": [
   {
+   "pack": "20261105_061402_如何理解创造与秩序的关系.packed.json",
+   "source": "outputs",
+   "qtype": "decision",
+   "planned_skips": [],
+   "learned": {},
+   "guard_n_after": 0
+  },
+  {
    "pack": "20261105_055659_如何理解创造与秩序的关系.packed.json",
    "source": "outputs",
    "qtype": "decision",
@@ -156,14 +164,6 @@
    "pack": "20261104_043337_本地推理链路应继续使用torch还是.packed.json",
    "source": "outputs",
    "qtype": "fact",
-   "planned_skips": [],
-   "learned": {},
-   "guard_n_after": 0
-  },
-  {
-   "pack": "20261104_034859_报告是否应强制引用evidence_i.packed.json",
-   "source": "outputs",
-   "qtype": "boundary",
    "planned_skips": [],
    "learned": {},
    "guard_n_after": 0

@@ -3,26 +3,27 @@
  "app_version": "2.3.4",
  "engine_version": "V2.3.1",
  "gate": {
-  "pass": 129,
+  "pass": 130,
   "fail": 0
  },
  "claims": {
   "ok": true,
-  "n": 283,
+  "n": 290,
   "counts": {
-   "mechanism": 156,
+   "mechanism": 159,
    "speculative": 5,
    "metaphor": 1,
    "partial": 9,
-   "refuted": 112
+   "refuted": 116
   }
  },
  "app_selftest": {
-  "file": "_audit_tmp\\selftest_round153.out",
+  "file": "_audit_tmp\\selftest_round156.out",
   "pass": true,
   "line": "PASS app_selftest: PASS 481 / FAIL 0（rc=0）"
  },
  "cloud_endpoints_ok": true,
+ "cloud_dialectic_start_ok": false,
  "tags_count": 338,
  "latest_tags": [
   "engine-V2.2.98",
@@ -32,6 +33,7 @@
   "engine-v1.30.4"
  ],
  "blockers": [
+  "new dialectic start prefix not real-run verified",
   "newest policy blind overall <4 (A=3/B=2)",
   "external synthesis blind overall <4 (C=3)",
   "no external human blind review on record",

@@ -1,0 +1,32 @@
+# 三条入口 policy 起点重定义（2026-11-05）
+
+## 新定义
+| policy | 固定起点序列 | 终点 |
+|---|---|---|
+| descend | 1 → 0 | 0 |
+| ascend | 0 → 1 | 1 |
+| dialectic(descend 入口) | descend→ascend（层 1 → 0 → 1） | all |
+| dialectic(ascend 入口) | ascend→descend（层 0 → 1 → 0） | all |
+
+## 实现
+- `POLICIES`：`start_layers_by_entry` / `start_policies_by_entry`；
+- `start_order(policy, route, dialectic_entry)` 按入口拼前缀；
+- `LayerScheduler(dialectic_entry=...)`：
+  - 默认 descend；
+  - `DGTF_DIALECTIC_ENTRY=ascend` 或 config `actions.dialectic_entry` 切换；
+- `entry_route` 保留前缀重复层（dialectic 的 1 或 0）；
+- `auto_request` 前缀未完成时只补前缀；
+- `DGTF_JUMP_PLAN` 先拼前缀，再放任意中间层；
+- `goal.start_completed` 记录前缀是否完成。
+
+## 旧证据
+- `layer_scheduler_dialectic_real_20261104.json` 是旧定义（0 起），已标 legacy；
+- 新 dialectic 两种入口都尚未真云验证；
+- 旧 `both→0→1` 任意层跑不满足新 ascend 起点，标记 legacy。
+
+## 验证
+- start_order：三种入口前缀；
+- scheduler entry_route：dialectic 两入口；
+- policy_start_prefix 门禁；
+- 真云 ascend/descend 旧跑仍满足各自前缀；
+- dialectic 新定义待真跑。

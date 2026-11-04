@@ -24,7 +24,7 @@
 2. 不允许把 mechanism 写成 validated；
 3. 每次提升状态必须引用可复现证据路径；
 4. C4–C7 若要推进，必须另立预注册实验，不能用户评审替代。
-| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（129/129 + blind 21/21） | mechanism |
+| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（130/130 + blind 21/21） | mechanism |
 | C14 | 预注册盲题可运行 | 新问题+运行前写定期望 | docs/blind_v1_results.json（4/4）；仍非外部盲评 | mechanism |
 | C15 | 外部盲评包可导出 | 匿名样本+rubric+评分模板 | docs/blind_review_v1/review_sheet.jsonl（8 条） | mechanism |
 | C16 | 过程保真与语义质量可分离 | 同批样本的过程分与语义 proxy 分 | docs/blind_review_v1/scores_summary_cloud_groups.json（盲测 1.33 / 生产 3.71）、blind_cloud_contrast_20261104.json（BL-03 local 1 vs cloud 3） | mechanism |
@@ -296,3 +296,10 @@
 | C282 | policy 跳转只是改名、不影响层执行 | 代码审计 | docs/ontology/state_driven_arbitrary_jumps_20261105.md | refuted |
 | C283 | DGTF_POLICY_PLAN 可排队任意 policy 并逐层落点 | policy plan | scripts/test_policy_jumps.py | mechanism |
 | C284 | policy plan 已真云验证 | 真跑审计 | docs/ontology/state_driven_arbitrary_jumps_20261105.md（尚未） | refuted |
+| C285 | 新入口定义：ascend 0→1、descend 1→0、dialectic 1→0→1 | 宪章 | scripts/test_policy_start_prefix.py | mechanism |
+| C286 | 旧 dialectic 0 起证据仍符合新定义 | 审计 | layer_scheduler_dialectic_real_20261104.json（legacy） | refuted |
+| C287 | 新 dialectic 1→0→1 已真云验证 | 真跑审计 | 新定义后尚未跑 | refuted |
+| C288 | 发版就绪审计包含新 dialectic 起点前缀 blocker | release_readiness | docs/release_readiness_latest.json | mechanism |
+| C289 | 新 dialectic 1→0→1 已真云验证 | 真跑审计 | docs/release_readiness_latest.json（cloud_dialectic_start_ok=false） | refuted |
+| C290 | dialectic 支持 descend/ascend 两入口固定前缀 | 宪章 | scripts/test_policy_start_prefix.py | mechanism |
+| C291 | 新 dialectic 两入口均已真云验证 | 真跑审计 | docs/release_readiness_latest.json（cloud_dialectic_start_ok=false） | refuted |
