@@ -1,0 +1,14 @@
+{
+ "reviewer": "fresh-blind-standalone-v9",
+ "blind_package": "docs/blind_standalone_v9/answer.md",
+ "scores": {
+  "directness": 5,
+  "substance": 5,
+  "falsifiability": 4,
+  "tension": 4,
+  "novelty": 4,
+  "overall": 4
+ },
+ "biggest_defect": "中心判断『创造与秩序是构成性关系』主要是定义的合成：秩序＝约束集使创造₁天然是『参照性构成』，创造₂的定义（通过选择—执行—资源层并改变边界）使秩序天然是『制度性构成』；『PR 三情形』只是把定义按时序复述，两条可反驳条件一条近乎定义上不可能、一条仍是定义检验，答案缺少独立于自身约定的支撑。",
+ "note": "独立 fresh 评审；只读一段外部综合答案；未做外部核验"
+}
