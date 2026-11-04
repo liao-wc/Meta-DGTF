@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.fidelity_gate.v1",
- "ts": "2026-11-04 17:09:33",
+ "ts": "2026-11-04 17:10:12",
  "checks": [
   {
    "name": "trace_invariants",
@@ -34,7 +34,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/claims_audit.py --json docs/claims_audit_latest.json",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 32,\n \"counts\": {\n  \"mechanism\": 15,\n  \"speculative\": 4,\n  \"metaphor\": 1,\n  \"partial\": 4,\n  \"refuted\": 8\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 4,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
+    "stdout_tail": "{\n \"n\": 33,\n \"counts\": {\n  \"mechanism\": 16,\n  \"speculative\": 4,\n  \"metaphor\": 1,\n  \"partial\": 4,\n  \"refuted\": 8\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 4,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
     "stderr_tail": ""
    }
   },
@@ -64,6 +64,15 @@
     "stdout_tail": "{\n \"n\": 10,\n \"veto\": false,\n \"vetdict\": \"NO_HARD_VETO\",\n \"vetoed_latest\": [],\n \"hard_violations\": [],\n \"questions\": [\n  \"pending_human\",\n  \"pending_human\",\n  \"warnings\",\n  \"warnings\",\n  \"warnings\",\n  \"warnings\",\n  \"pending_human\",\n  \"pending_human\"\n ]\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\dao_audit\\dao_audit_latest.json\n",
     "stderr_tail": ""
    }
+  },
+  {
+   "name": "research_agenda",
+   "result": {
+    "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/research_agenda_check.py",
+    "rc": 0,
+    "stdout_tail": "{\n \"schema\": \"dgtf.research_agenda.v0\",\n \"n\": 4,\n \"all_not_started\": true,\n \"bad\": [],\n \"ok\": true,\n \"note\": \"结构可证伪 ≠ 已有实证结论；四条线全部 not_started\"\n}\n",
+    "stderr_tail": ""
+   }
   }
  ],
  "blind_evidence": {
@@ -82,7 +91,7 @@
  },
  "claims_ledger": true,
  "claims_has_speculative": true,
- "pass": 7,
+ "pass": 8,
  "fail": 0,
  "ok": true
 }

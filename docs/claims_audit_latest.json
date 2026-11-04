@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 32,
+ "n": 33,
  "counts": {
-  "mechanism": 15,
+  "mechanism": 16,
   "speculative": 4,
   "metaphor": 1,
   "partial": 4,
@@ -314,6 +314,16 @@
    "status": "refuted",
    "paths": [
     "docs/traversal_execution_test_20261104.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C33",
+   "status": "mechanism",
+   "paths": [
+    "docs/research/README.md"
    ],
    "exists": 1,
    "missing": [],
