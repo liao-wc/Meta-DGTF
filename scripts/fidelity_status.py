@@ -17,7 +17,8 @@ ROOT = Path(__file__).resolve().parent.parent
 def collect() -> dict:
     out = {"schema": "dgtf.fidelity_status.v1", "intent": None,
            "trace": None, "blind": None, "gate": None,
-           "claims_audit": None, "review": None, "claims": {}}
+           "claims_audit": None, "review": None,
+           "truncation": None, "quarantine": None, "claims": {}}
     pi = ROOT / "docs" / "intent_fidelity_v1.json"
     if pi.is_file():
         d = json.loads(pi.read_text(encoding="utf-8", errors="replace"))
@@ -55,6 +56,14 @@ def collect() -> dict:
                          "mean": d.get("mean")}
     else:
         out["review"] = {"status": "pending", "reason": "no external scores"}
+    pt = ROOT / "docs" / "truncation_audit_latest.json"
+    if pt.is_file():
+        d = json.loads(pt.read_text(encoding="utf-8", errors="replace"))
+        out["truncation"] = {"n": d.get("n"), "i6_fail_n": d.get("i6_fail_n")}
+    pq = ROOT / "docs" / "i6_quarantine_latest.json"
+    if pq.is_file():
+        d = json.loads(pq.read_text(encoding="utf-8", errors="replace"))
+        out["quarantine"] = {"n": d.get("n")}
     pc = ROOT / "docs" / "claims_ledger.md"
     if pc.is_file():
         counts = {}
