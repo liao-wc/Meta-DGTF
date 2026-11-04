@@ -88,6 +88,11 @@
 - 默认 shadow 只记录 add，不执行；
 - enforce 才 append 到队列并补 rounds。
 
+## 3.22 起点/终点可观测
+
+- ontology sidecar/App 显示 policy、起点→终点、planned skips、added、policy_path；
+- 仅读数，不改变执行。
+
 ## 3.2 离线审计
 
 - 最近 20 份：跳过层 10、风险行 0；

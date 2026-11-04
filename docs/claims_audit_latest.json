@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 90,
+ "n": 91,
  "counts": {
-  "mechanism": 50,
+  "mechanism": 51,
   "speculative": 4,
   "metaphor": 1,
   "partial": 7,
@@ -921,6 +921,17 @@
     "scripts/test_traversal_end_protection.py"
    ],
    "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C91",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_ontology_scheduler_goal.py",
+    "dgtf_engine/dgtf_v2/ontology.py"
+   ],
+   "exists": 2,
    "missing": [],
    "ok": true
   }

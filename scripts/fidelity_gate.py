@@ -111,6 +111,8 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_traversal_end_protection.py"])})
     out["checks"].append({"name": "layer_scheduler_dialectic_real",
                           "result": _run([PY, "scripts/test_layer_scheduler_dialectic_real.py"])})
+    out["checks"].append({"name": "ontology_scheduler_goal",
+                          "result": _run([PY, "scripts/test_ontology_scheduler_goal.py"])})
     blind = ROOT / "docs" / "blind_v1_results.json"
     out["blind_evidence"] = None
     if blind.is_file():

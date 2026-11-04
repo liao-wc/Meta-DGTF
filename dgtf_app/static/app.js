@@ -2738,9 +2738,13 @@ function renderDash(d) {
       }
       const _fidSch = _fidOnt.scheduler || {};
       if (_fidSch.present) {
+        const _fidGoal = _fidSch.goal || {};
         _fidLine += ' · 层调度 ' + esc(String(_fidSch.entry_policy || '-'))
+          + (_fidGoal.start ? ' ' + esc(String(_fidGoal.start)) + '→' + esc(String(_fidGoal.end || '-')) : '')
           + (Array.isArray(_fidSch.planned_skips) && _fidSch.planned_skips.length
             ? ' 计划跳过 ' + esc(_fidSch.planned_skips.join(',')) : '')
+          + (Array.isArray(_fidSch.added) && _fidSch.added.length
+            ? ' 增加 ' + esc(_fidSch.added.join(',')) : '')
           + (_fidSch.shadow ? '（shadow）' : '');
       }
     }

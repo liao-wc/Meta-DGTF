@@ -158,7 +158,10 @@ def build_report(packed: dict) -> dict:
         "enforce": _ls.get("enforce"),
         "planned_skips": [t.get("layer") for t in (_ls.get("trace") or [])
                           if isinstance(t, dict) and t.get("action") == "skip"],
-        "note": "实时层状态机：三公式入口保留；默认 shadow",
+        "goal": _ls.get("goal") or {},
+        "policy_path": _ls.get("policy_path") or [],
+        "added": _ls.get("added") or [],
+        "note": "实时层状态机：三公式入口/终点保留；默认 shadow",
     }
     rep["audit"] = audit_report(rep)
     return rep
