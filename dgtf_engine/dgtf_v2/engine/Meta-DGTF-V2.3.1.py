@@ -26821,6 +26821,22 @@ class MetaDGTF:
                         "体力耗尽（预算截断），不视为 ready")
             except Exception:  # noqa: BLE001
                 pass
+            # ★ [Round 86] 答案卫生门：模板泄漏/危险成功标记 -> 不得 ready
+            try:
+                from dgtf_v2.answer_hygiene import scan as _hyg_scan
+                _hyg_txt = str(_ans0 or "") + "\n" + str(
+                    (packed.get("views") or {}))
+                _hyg0 = _hyg_scan(_hyg_txt)
+                packed["answer_hygiene"] = _hyg0
+                if (not _hyg0.get("clean")) and _dt0.get("answer_ready"):
+                    _dt0["raw_answer_ready"] = True
+                    _dt0["answer_ready"] = False
+                    _dt0["answer_ready_reason"] = (
+                        "答案卫生未过：模板泄漏/危险成功标记 "
+                        + ",".join((_hyg0.get("markers") or [])
+                                   + (_hyg0.get("danger_claims") or []))[:120])
+            except Exception:  # noqa: BLE001
+                pass
             _asum0 = {
                 "question_type": _dt0.get("question_type"),
                 "answer": _ans0[:2000],

@@ -129,3 +129,5 @@
 | C115 | 三份同题答案完整、无模板泄漏 | 完整性审计 | docs/answer_integrity_audit_latest.json（3/3 含模板标记；clean_n=0） | refuted |
 | C116 | 本体可检测答案模板泄漏与危险成功标记 | answer_hygiene | scripts/test_answer_hygiene.py；dgtf_engine/dgtf_v2/answer_hygiene.py | mechanism |
 | C117 | 真实答案已无模板泄漏 | 真实 pack 扫描 | docs/ontology/answer_hygiene_20261104.md（dialectic 仍有 WEB-NEED） | refuted |
+| C118 | 引擎卫生门可把模板泄漏答案压成非 ready | 卫生门 + 扫描单测 | docs/ontology/answer_hygiene_gate_20261104.md；dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.3.1.py | mechanism |
+| C119 | 已观察到卫生门实际拦下一次本可 ready 的答案 | 真实反例 | docs/ontology/answer_hygiene_gate_20261104.md（无样本） | refuted |
