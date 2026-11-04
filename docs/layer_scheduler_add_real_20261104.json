@@ -1,0 +1,61 @@
+{
+ "schema": "dgtf.layer_scheduler_add_real.v1",
+ "pack": "20261104_195635_请综合给出最终决策.packed.json",
+ "question": "请综合给出最终决策",
+ "initial_dispatch": [
+  "0",
+  "1"
+ ],
+ "added": [
+  "both",
+  "all"
+ ],
+ "final_route": [
+  "0",
+  "1",
+  "both",
+  "all"
+ ],
+ "trace": [
+  [
+   "0",
+   "run"
+  ],
+  [
+   "1",
+   "run"
+  ],
+  [
+   "both",
+   "add"
+  ],
+  [
+   "both",
+   "run"
+  ],
+  [
+   "all",
+   "add"
+  ],
+  [
+   "all",
+   "run"
+  ]
+ ],
+ "views": [
+  "0",
+  "1",
+  "both",
+  "all"
+ ],
+ "enforce": true,
+ "quality": {
+  "answer_ready": false,
+  "answer_quality": "unverified",
+  "reason": "答案未针对本题（答案为空）"
+ },
+ "tokens": 103310,
+ "calls": 73,
+ "bad_json": 16,
+ "note": "真实本地 enforce：route 0,1 → 按状态 add both/all 并实际执行；质量未提升（本地 503/空答案）"
+}

@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.fidelity_gate.v1",
- "ts": "2026-11-04 19:18:35",
+ "ts": "2026-11-04 19:56:56",
  "checks": [
   {
    "name": "trace_invariants",
@@ -34,7 +34,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/claims_audit.py --json docs/claims_audit_latest.json",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 73,\n \"counts\": {\n  \"mechanism\": 39,\n  \"speculative\": 4,\n  \"metaphor\": 1,\n  \"partial\": 7,\n  \"refuted\": 22\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 4,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
+    "stdout_tail": "{\n \"n\": 74,\n \"counts\": {\n  \"mechanism\": 40,\n  \"speculative\": 4,\n  \"metaphor\": 1,\n  \"partial\": 7,\n  \"refuted\": 22\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 4,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
     "stderr_tail": ""
    }
   },
@@ -235,6 +235,15 @@
     "stdout_tail": "{\n \"schema\": \"dgtf.layer_scheduler_add_audit.v0\",\n \"question\": \"请综合给出最终决策\",\n \"checks\": {\n  \"add_order\": [\n   \"both\",\n   \"all\"\n  ],\n  \"final_route\": [\n   \"0\",\n   \"1\",\n   \"both\",\n   \"all\"\n  ],\n  \"ran\": [\n   \"0\",\n   \"1\",\n   \"both\",\n   \"all\"\n  ],\n  \"both_after_0_1\": true,\n  \"all_after_both\": true,\n  \"no_duplicate\": true,\n  \"rounds_default\": 1\n },\n \"token_cost_note\": \"add 层会额外消耗 tokens；本审计只验依赖/顺序，不估成本\",\n \"note\": \"enforce 模拟；未真实跑引擎\"\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
+  },
+  {
+   "name": "layer_scheduler_add_real",
+   "result": {
+    "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_layer_scheduler_add_real.py",
+    "rc": 0,
+    "stdout_tail": "TOTAL 0 FAIL\n",
+    "stderr_tail": ""
+   }
   }
  ],
  "blind_evidence": {
@@ -253,7 +262,7 @@
  },
  "claims_ledger": true,
  "claims_has_speculative": true,
- "pass": 26,
+ "pass": 27,
  "fail": 0,
  "ok": true
 }
