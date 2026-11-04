@@ -24,7 +24,7 @@
 2. 不允许把 mechanism 写成 validated；
 3. 每次提升状态必须引用可复现证据路径；
 4. C4–C7 若要推进，必须另立预注册实验，不能用户评审替代。
-| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（52/52 + blind 4/4） | mechanism |
+| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（53/53 + blind 4/4） | mechanism |
 | C14 | 预注册盲题可运行 | 新问题+运行前写定期望 | docs/blind_v1_results.json（4/4）；仍非外部盲评 | mechanism |
 | C15 | 外部盲评包可导出 | 匿名样本+rubric+评分模板 | docs/blind_review_v1/review_sheet.jsonl（8 条） | mechanism |
 | C16 | 过程保真与语义质量可分离 | 同批样本的过程分与语义 proxy 分 | docs/blind_review_v1/scores_summary_cloud_groups.json（盲测 1.33 / 生产 3.71）、blind_cloud_contrast_20261104.json（BL-03 local 1 vs cloud 3） | mechanism |
@@ -125,3 +125,5 @@
 | C111 | 三 policy 真实证据与宪章契约一致 | 4 份证据 start/end/终点点审计 | docs/ontology/traversal_contract_audit_20261104.md；docs/traversal_contract_audit_latest.json | mechanism |
 | C112 | 三 policy 已完成匿名独立 AI 盲评 | blind reviewer | docs/ontology/policy_blind_review_v1_20261104.md；docs/blind_policy_v1/scores_reviewer.json | mechanism |
 | C113 | dialectic 语义质量优于 descend/ascend | 匿名盲评 | docs/blind_policy_v1/scores_reviewer.json（overall A=2,B=1,C=2；无 dialectic 优势） | refuted |
+| C114 | 可自动检测答案模板泄漏与部分矛盾 | 启发式审计 | docs/ontology/answer_integrity_audit_20261104.md；docs/answer_integrity_audit_latest.json | mechanism |
+| C115 | 三份同题答案完整、无模板泄漏 | 完整性审计 | docs/answer_integrity_audit_latest.json（3/3 含模板标记；clean_n=0） | refuted |

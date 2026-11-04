@@ -7,6 +7,7 @@
 | 文档 | 用途 |
 |---|---|
 | `docs/research/README.md` | **可证伪研究议程 v0**：宇宙/文明/创造/命运四条线；全部 not_started，不冒充结果 |
+| `docs/ontology/answer_integrity_audit_20261104.md` | **答案完整性**：3/3 模板泄漏；clean_n=0 |
 | `docs/ontology/policy_blind_review_v1_20261104.md` | **匿名独立 AI 盲评**：A=2/B=1/C=2；dialectic 无质量优势 |
 | `docs/灵魂完成度报告_v2_20261104.md` | **灵魂完成度 v2**：已完成的 policy/状态机/独立保真/全链；未完成与发布前置条件 |
 | `docs/目标重理解_v2.md` | **重新理解目标**：状态选层/目标路线/道审进 EML/本地辅助；先对齐再实现 |
