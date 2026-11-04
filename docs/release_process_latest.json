@@ -1,15 +1,15 @@
 {
  "schema": "dgtf.release_process.v1",
- "ts": 1793763093.9574654,
- "iso": "2026-11-04T11:31:33",
+ "ts": 1793763258.51575,
+ "iso": "2026-11-04T11:34:18",
  "engine": "dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.3.0.py",
  "engine_version": "2.3.0",
  "app_version": "2.3.2",
  "pre_tag": true,
  "post_tag": false,
- "passed": 30,
+ "passed": 32,
  "failed": 0,
- "na": 3,
+ "na": 2,
  "checks": [
   {
    "name": "引擎动态发现",
@@ -89,7 +89,7 @@
   {
    "name": "fast_gate 证据新鲜且全绿",
    "status": "PASS",
-   "detail": "2026-11-04T11:21:21"
+   "detail": "2026-11-04T11:34:12"
   },
   {
    "name": "v2_tests 证据新鲜且全绿",
@@ -115,6 +115,11 @@
    "name": "证据时序（不早于当前引擎构件）",
    "status": "PASS",
    "detail": ""
+  },
+  {
+   "name": "四层初衷保真门禁证据",
+   "status": "PASS",
+   "detail": "2026-11-04 11:31:28"
   },
   {
    "name": "README ↔ v2_tests 数字",
@@ -144,7 +149,7 @@
   {
    "name": "git 标签可读",
    "status": "PASS",
-   "detail": "333 个标签"
+   "detail": "334 个标签"
   },
   {
    "name": "V2.3.0",
@@ -158,8 +163,8 @@
   },
   {
    "name": "app-V2.3.2",
-   "status": "N/A",
-   "detail": "pre-tag 模式：App 标签待复核"
+   "status": "PASS",
+   "detail": "App 未变版时标签指向其发布提交，不移动"
   },
   {
    "name": "file_integrity",
