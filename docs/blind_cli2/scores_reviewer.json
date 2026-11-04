@@ -1,0 +1,14 @@
+{
+ "reviewer": "fresh-blind-cli2",
+ "blind_package": "docs/blind_cli2/answer.md",
+ "scores": {
+  "directness": 5,
+  "substance": 4,
+  "falsifiability": 4,
+  "tension": 3,
+  "novelty": 3,
+  "overall": 4
+ },
+ "biggest_defect": "两个『支点』都是定义内部的展开而非独立论证：支点一由创造₁定义直接推出『秩序必为参照性构成』，支点二由创造₂定义推出『须有制度性安排』；没有定义之外的理由、案例或观察，而结尾又承认约束集可给定、不可推导可操作化、边界改变可观察等核心前提未证——正面判断只是『按这套定义如此』，不是对创造与秩序关系的实质解释。",
+ "note": "独立 fresh 评审；只读 guarded CLI 外部综合答案；未做外部核验"
+}
