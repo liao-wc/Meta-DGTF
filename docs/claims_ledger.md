@@ -24,7 +24,7 @@
 2. 不允许把 mechanism 写成 validated；
 3. 每次提升状态必须引用可复现证据路径；
 4. C4–C7 若要推进，必须另立预注册实验，不能用户评审替代。
-| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（62/62 + blind 4/4） | mechanism |
+| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（64/64 + blind 4/4） | mechanism |
 | C14 | 预注册盲题可运行 | 新问题+运行前写定期望 | docs/blind_v1_results.json（4/4）；仍非外部盲评 | mechanism |
 | C15 | 外部盲评包可导出 | 匿名样本+rubric+评分模板 | docs/blind_review_v1/review_sheet.jsonl（8 条） | mechanism |
 | C16 | 过程保真与语义质量可分离 | 同批样本的过程分与语义 proxy 分 | docs/blind_review_v1/scores_summary_cloud_groups.json（盲测 1.33 / 生产 3.71）、blind_cloud_contrast_20261104.json（BL-03 local 1 vs cloud 3） | mechanism |
@@ -147,3 +147,5 @@
 | C133 | 新口径产物已完全干净 | 真实 md 扫描 | docs/after_label_fix_real_latest.json（仍有“所有行动”） | refuted |
 | C134 | “所有行动”不应作为卫生泄漏标记 | 误报复查 | docs/ontology/remove_all_actions_false_positive_20261104.md；scripts/test_after_label_fix.py | mechanism |
 | C135 | 卫生检测 clean 等于答案可用 | 语义复查 | docs/after_label_fix_real_latest.json（ready=false, unverified） | refuted |
+| C136 | 引擎残余 clean 标签已全部改为过程口径 | 源码测试 | scripts/test_engine_clean_labels.py；docs/ontology/dialectic_residual_20261104.md | mechanism |
+| C137 | 当前 dialectic 真实产物已无 clean=True | dialectic 真实跑 | docs/dialectic_residual_latest.json（补丁前产物仍有） | refuted |

@@ -29379,7 +29379,7 @@ def _layer_objective_lines(result=None) -> List[str]:
         _clo = _pa.get("meta_closure") or {}
         out_c.append(
             f"  - 元层（闭环清算 · objective=closure）："
-            f"clean {_clo.get('clean')} · "
+            f"过程 clean(过程) {_clo.get('clean')} · "
             f"未交代 {_clo.get('unsettled', 0)} 类")
         return out_c
 
@@ -31994,7 +31994,7 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
                                 f"（{s.get('reason_type','')}）\n")
                 if v.get("meta_closure"):
                     clo = v["meta_closure"]
-                    f.write(f"\n**闭环清算**：clean={clo.get('clean')}，"
+                    f.write(f"\n**闭环清算**：过程 clean(过程)={clo.get('clean')}，"
                             f"对撞张力 {clo.get('total', 0)} 类，"
                             f"未交代 {clo.get('unsettled', 0)} 类"
                             f"（编号对账：命中 {clo.get('by_id', 0)} 条 / "
