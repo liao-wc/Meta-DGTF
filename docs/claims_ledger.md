@@ -34,3 +34,4 @@
 | C20 | 历史 verified-not-ready 都满足 I6 | 37 份历史截断审计 | docs/truncation_audit_latest.json（26/37 FAIL，原因是空） | refuted |
 | C21 | 历史 I6 缺口被隔离且不进入最近窗口 | I6 隔离清单 + 最近 30 窗口检查 | docs/i6_quarantine_latest.json（26 条；最近 30 无交集） | mechanism |
 | C22 | rounds=2 可让 BL-03 ready | rounds=2 逐层复核 | docs/blind_budget_study_20261104.md（仍 false；all 层仍截断） | refuted |
+| C23 | 结构饱和度被推迟是自然停缺失的主因 | 36 份停止判据审计 | docs/stop_criteria_audit_20261104.md；stop_criteria_audit_latest.json | mechanism |
