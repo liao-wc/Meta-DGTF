@@ -24,7 +24,7 @@
 2. 不允许把 mechanism 写成 validated；
 3. 每次提升状态必须引用可复现证据路径；
 4. C4–C7 若要推进，必须另立预注册实验，不能用户评审替代。
-| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（5/5 + blind 4/4） | mechanism |
+| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（6/6 + blind 4/4） | mechanism |
 | C14 | 预注册盲题可运行 | 新问题+运行前写定期望 | docs/blind_v1_results.json（4/4）；仍非外部盲评 | mechanism |
 | C15 | 外部盲评包可导出 | 匿名样本+rubric+评分模板 | docs/blind_review_v1/review_sheet.jsonl（8 条） | mechanism |
 | C16 | 过程保真与语义质量可分离 | 同批样本的过程分与语义 proxy 分 | docs/blind_review_v1/scores_summary_cloud_groups.json（盲测 1.33 / 生产 3.71）、blind_cloud_contrast_20261104.json（BL-03 local 1 vs cloud 3） | mechanism |
@@ -36,3 +36,6 @@
 | C22 | rounds=2 可让 BL-03 ready | rounds=2 逐层复核 | docs/blind_budget_study_20261104.md（仍 false；all 层仍截断） | refuted |
 | C23 | 结构饱和度被推迟是自然停缺失的主因 | 36 份停止判据审计 | docs/stop_criteria_audit_20261104.md；stop_criteria_audit_latest.json | mechanism |
 | C24 | 范围感知可安全自然停 | 两种离线启发式交叉复核 | docs/stop_scope_analysis_20261104.md（bigram 27/36 vs jieba 3/36，差异过大，不可执行） | refuted |
+| C25 | DGTF 宪章/本体映射可加载 | 只读 charter + ontology 报告 + 自测 | docs/ontology/README.md；docs/ontology/latest.json | mechanism |
+| C26 | 三种 traversal policy 已进入引擎 | descend/ascend/dialectic 实跑 | docs/ontology/latest.json（全部 legacy_common） | refuted |
+| C27 | 道审已制度化并可否决 | 道审报告/否决权 | docs/ontology/README.md（仅 pending+warnings，无否决权） | partial |

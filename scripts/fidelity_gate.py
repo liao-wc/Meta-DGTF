@@ -48,6 +48,8 @@ def main() -> int:
     out["checks"].append({"name": "i6_quarantine",
                           "result": _run([PY, "scripts/i6_quarantine.py",
                                           "--check"])})
+    out["checks"].append({"name": "ontology_contract",
+                          "result": _run([PY, "scripts/test_ontology.py"])})
     blind = ROOT / "docs" / "blind_v1_results.json"
     out["blind_evidence"] = None
     if blind.is_file():
