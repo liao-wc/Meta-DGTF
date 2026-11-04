@@ -7,6 +7,7 @@
 | 文档 | 用途 |
 |---|---|
 | `docs/research/README.md` | **可证伪研究议程 v0**：宇宙/文明/创造/命运四条线；全部 not_started，不冒充结果 |
+| `docs/目标重理解_v2.md` | **重新理解目标**：状态选层/目标路线/道审进 EML/本地辅助；先对齐再实现 |
 | `docs/ontology/state_driven_layers_v1.md` | **状态驱动选层**：按状态选 0/1/both/all，再补执行前提；本地模型仅辅助 |
 | `docs/fullchain_audit_20261104.md` | **全链路离线审计**：App sidecar→DGTF trace→道审→研究议程 6 stage 接通 |
 | `docs/ontology/traversal_engine_design_v1.md` | **traversal 引擎级调度设计**：pass 序列/依赖/重访/验收；执行未实现 |
