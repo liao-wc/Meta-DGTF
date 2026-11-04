@@ -32,7 +32,11 @@ def classify(packed: dict) -> dict:
         "reason": reason[:160],
     }
     if ready is False:
-        if any(k in reason for k in ("证据", "未覆盖", "needs_evidence")):
+        if any(k in reason for k in ("答案为空", "空答案", "无答案")):
+            zero["kind"] = "no_answer"
+        elif any(k in reason for k in ("未针对本题", "跑题", "偏题")):
+            zero["kind"] = "off_target"
+        elif any(k in reason for k in ("证据", "未覆盖", "needs_evidence")):
             zero["kind"] = "evidence_gap"
         elif any(k in reason for k in ("不可判定", "未知", "留白", "边界")):
             zero["kind"] = "honest_unknown"

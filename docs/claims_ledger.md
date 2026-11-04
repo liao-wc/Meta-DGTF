@@ -24,7 +24,7 @@
 2. 不允许把 mechanism 写成 validated；
 3. 每次提升状态必须引用可复现证据路径；
 4. C4–C7 若要推进，必须另立预注册实验，不能用户评审替代。
-| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（41/41 + blind 4/4） | mechanism |
+| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（42/42 + blind 4/4） | mechanism |
 | C14 | 预注册盲题可运行 | 新问题+运行前写定期望 | docs/blind_v1_results.json（4/4）；仍非外部盲评 | mechanism |
 | C15 | 外部盲评包可导出 | 匿名样本+rubric+评分模板 | docs/blind_review_v1/review_sheet.jsonl（8 条） | mechanism |
 | C16 | 过程保真与语义质量可分离 | 同批样本的过程分与语义 proxy 分 | docs/blind_review_v1/scores_summary_cloud_groups.json（盲测 1.33 / 生产 3.71）、blind_cloud_contrast_20261104.json（BL-03 local 1 vs cloud 3） | mechanism |
@@ -110,3 +110,4 @@
 | C96 | fullchain 覆盖三 traversal policy 起终点证据 | fullchain stage | scripts/fullchain_audit.py；docs/fullchain_latest.json | mechanism |
 | C97 | 三 policy 可做过程读数对比 | 真实 pack 过程表 | docs/ontology/traversal_policy_ab_20261104.md；docs/traversal_policy_ab_latest.json | mechanism |
 | C98 | 三 policy 已有同题质量 A/B | 同题对照 | docs/ontology/traversal_policy_ab_20261104.md（不同问题，不能比质量） | refuted |
+| C99 | 0 可区分为 no_answer/off_target/evidence_gap/honest_unknown/process_cut | state_signals 分类 | scripts/test_zero_categories.py；dgtf_engine/dgtf_v2/state_signals.py | mechanism |

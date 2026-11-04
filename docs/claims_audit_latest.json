@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 98,
+ "n": 99,
  "counts": {
-  "mechanism": 56,
+  "mechanism": 57,
   "speculative": 4,
   "metaphor": 1,
   "partial": 7,
@@ -1007,6 +1007,17 @@
     "docs/ontology/traversal_policy_ab_20261104.md"
    ],
    "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C99",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_zero_categories.py",
+    "dgtf_engine/dgtf_v2/state_signals.py"
+   ],
+   "exists": 2,
    "missing": [],
    "ok": true
   }
