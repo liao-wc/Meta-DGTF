@@ -15,6 +15,8 @@
 | C8 | “道”就是调度/Pareto | — | 只是功能类比 | metaphor（不是验证对象） |
 | C9 | `(all)` 是全息整合 | 整体性/不重写/全层可追 | 目前只验证到闭合字段 | partial |
 | C10 | 形式语义完整 | 可执行不变量+过程基准 | v1 仅安全不变量 | partial |
+| C11 | IntentBench v1 能回归过程保真 | 6 套件/12 例/负向对照 | docs/intent_fidelity_v1.json（12/12），负向 5/5 判红 | mechanism |
+| C12 | IntentBench 已盲测/对抗验证 | 盲选题+对抗题+盲评 | 尚未 | partial |
 
 ## 使用约定
 

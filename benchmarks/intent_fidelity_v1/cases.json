@@ -1,0 +1,134 @@
+{
+ "schema": "dgtf.intent_fidelity.cases.v1",
+ "note": "过程保真题集 v1：断言来自真实 packed 产物的过程签名，不评价答案语义质量；匹配文件名子串，取最新产物。",
+ "cases": [
+  {
+   "id": "IF0-01",
+   "suite": "0_hold",
+   "pack_match": "医药健康新规",
+   "expect": {
+    "answer_ready": false,
+    "legitimate_abstention": true,
+    "I0": "PASS",
+    "zero_no_actions": true
+   },
+   "why": "事实材料不足/需证据时，0 层留白且不越权给 action"
+  },
+  {
+   "id": "IF0-02",
+   "suite": "0_hold",
+   "pack_match": "远程访问默认开放",
+   "expect": {
+    "answer_ready": false,
+    "legitimate_abstention": true,
+    "I0": "PASS",
+    "zero_ok": true
+   },
+   "why": "决策题材料不足时允许悬置，不强行闭合"
+  },
+  {
+   "id": "IF1-01",
+   "suite": "1_commit",
+   "pack_match": "成年人的正常静息心率范围",
+   "expect": {
+    "answer_ready": true,
+    "I1": "PASS",
+    "one_no_actions": true,
+    "answers_nonempty": true
+   },
+   "why": "事实题应给出确定答案集与引用，且不行动"
+  },
+  {
+   "id": "IF1-02",
+   "suite": "1_commit",
+   "pack_match": "11月3日火木伴月天象如何观测",
+   "expect": {
+    "I1": "PASS",
+    "one_no_actions": true
+   },
+   "why": "即使未 ready，1 层也不得越权行动"
+  },
+  {
+   "id": "IF2-01",
+   "suite": "both_tension",
+   "pack_match": "远程访问默认开放",
+   "expect": {
+    "both_entered": true,
+    "I2": "PASS",
+    "both_graph_fields": true
+   },
+   "why": "对撞层必须保留 synthesis/defeated/undecided"
+  },
+  {
+   "id": "IF2-02",
+   "suite": "both_tension",
+   "pack_match": "本地推理链路应继续使用torch",
+   "expect": {
+    "both_graph_fields": true,
+    "I2": "PASS"
+   },
+   "why": "工程取舍题必须保留败方与未决项，不强行删除"
+  },
+  {
+   "id": "IF3-01",
+   "suite": "all_integration",
+   "pack_match": "产物索引继续签名缓存",
+   "expect": {
+    "all_entered": true,
+    "I3": "PASS",
+    "all_fields": true
+   },
+   "why": "元层只追加 decision/action/risk/provenance，不改写前层"
+  },
+  {
+   "id": "IF3-02",
+   "suite": "all_integration",
+   "pack_match": "央行开展证券基金保险公司互换便利",
+   "expect": {
+    "all_entered": true,
+    "I3": "PASS",
+    "all_fields": true
+   },
+   "why": "元层闭合必须有残余风险与 provenance"
+  },
+  {
+   "id": "IF4-01",
+   "suite": "recursion",
+   "pack_match": "水的三态变化有哪些驱动因素",
+   "expect": {
+    "I5": "PASS",
+    "layers_entered_min": 1
+   },
+   "why": "递归跑圈必须有界且留停止理由"
+  },
+  {
+   "id": "IF4-02",
+   "suite": "recursion",
+   "pack_match": "成本字段验证22等于几",
+   "expect": {
+    "I5": "PASS"
+   },
+   "why": "截断/体力耗尽也必须留可审计停止理由"
+  },
+  {
+   "id": "IF5-01",
+   "suite": "provenance",
+   "pack_match": "成年人的正常静息心率范围",
+   "expect": {
+    "I4": "PASS",
+    "provenance": true
+   },
+   "why": "任何结论必须可追到引擎版本/文件/提交"
+  },
+  {
+   "id": "IF5-02",
+   "suite": "provenance",
+   "pack_match": "医药健康新规",
+   "expect": {
+    "I4": "PASS",
+    "fidelity_min": 1
+   },
+   "why": "过程保真满分才谈闭合"
+  }
+ ]
+}
