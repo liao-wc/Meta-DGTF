@@ -2725,6 +2725,22 @@ function renderDash(d) {
       _fidLine += (_fidLine ? ' · ' : '') + 'I6 隔离 '
         + esc(String(_fidQ.n)) + ' 条（历史，不进入最近窗口）';
     }
+    const _fidOnt = _fid.ontology || {};
+    if (_fidOnt.policy) {
+      _fidLine += (_fidLine ? ' · ' : '') + '本体 '
+        + esc(String(_fidOnt.policy)) + ' · 张力 '
+        + esc(String(_fidOnt.tension_kept != null ? _fidOnt.tension_kept : '-'))
+        + ' · ' + esc(String(_fidOnt.integration || '-'));
+    }
+    const _fidDao = _fid.dao_audit || {};
+    if (_fidDao.verdict) {
+      _fidLine += (_fidLine ? ' · ' : '') + '道审 ' + esc(String(_fidDao.verdict));
+    }
+    const _fidRes = _fid.research || {};
+    if (_fidRes.n != null) {
+      _fidLine += (_fidLine ? ' · ' : '') + '议程 ' + esc(String(_fidRes.n))
+        + ' 条' + (_fidRes.all_not_started ? '（全部 not_started）' : '');
+    }
     let _fidRows = '';
     const _cr = _fid.claims_rows || [];
     if (_cr.length) {
