@@ -8,9 +8,9 @@
  },
  "claims": {
   "ok": true,
-  "n": 229,
+  "n": 230,
   "counts": {
-   "mechanism": 119,
+   "mechanism": 120,
    "speculative": 4,
    "metaphor": 1,
    "partial": 7,
@@ -22,6 +22,7 @@
   "pass": true,
   "line": "PASS app_selftest: PASS 481 / FAIL 0（rc=0）"
  },
+ "cloud_endpoints_ok": true,
  "tags_count": 338,
  "latest_tags": [
   "engine-V2.2.98",

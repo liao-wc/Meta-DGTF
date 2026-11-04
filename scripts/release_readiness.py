@@ -41,6 +41,8 @@ def audit() -> dict:
     v8 = _read_json(ROOT / "docs/blind_standalone_v8/scores_reviewer.json")
     v10 = _read_json(ROOT / "docs/blind_standalone_v10/scores_reviewer.json")
     cli = _read_json(ROOT / "docs/blind_cli2/scores_reviewer.json")
+    cloud_ep = _read_json(ROOT / "docs/cloud_endpoints_ascend_descend_latest.json")
+    cloud_dial = _read_json(ROOT / "docs/cloud_dialectic_final_latest.json")
     st = _selftest()
     try:
         tags = subprocess.run(["git", "tag"], cwd=str(ROOT),
@@ -62,6 +64,11 @@ def audit() -> dict:
             blockers.append("independent blind overall <5")
     else:
         blockers.append("no independent blind evidence")
+    _ep_ok = bool((cloud_ep.get("ascend") or {}).get("goal", {}).get("reached_end")
+                  and (cloud_ep.get("descend") or {}).get("goal", {}).get("reached_end")
+                  and (cloud_dial.get("goal") or {}).get("reached_end"))
+    if not _ep_ok:
+        blockers.append("cloud endpoint evidence incomplete (ascend/descend/all)")
     blockers.append("no external human blind review on record")
     blockers.append("standalone synthesis is optional (engine flag), not App-default")
     blockers.append("semantic premises still unproven in best-scoring answers")
@@ -77,6 +84,7 @@ def audit() -> dict:
         "claims": {"ok": claims.get("ok"), "n": claims.get("n"),
                    "counts": claims.get("counts")},
         "app_selftest": st,
+        "cloud_endpoints_ok": _ep_ok,
         "tags_count": len(_tag_list),
         "latest_tags": _tag_list[-5:],
         "blockers": blockers,

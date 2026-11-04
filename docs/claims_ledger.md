@@ -242,3 +242,4 @@
 | C228 | 云 ascend 可达终点 1 | 真云 ascend | docs/cloud_endpoints_ascend_descend_latest.json；docs/ontology/cloud_ascend_descend_20261105.md | mechanism |
 | C229 | 云 descend 可达终点 0 | 真云 descend | docs/cloud_endpoints_ascend_descend_latest.json | mechanism |
 | C230 | 云 ascend/descend 答案 ready | 真云两跑 | docs/cloud_endpoints_ascend_descend_latest.json（均 unverified/ready=false） | refuted |
+| C231 | 发版就绪审计纳入三 policy 云终点检查 | release_readiness | docs/release_readiness_latest.json；scripts/test_release_readiness.py | mechanism |

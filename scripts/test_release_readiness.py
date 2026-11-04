@@ -8,6 +8,7 @@ d=audit()
 assert d['release_allowed'] is False, d
 assert d['gate']['fail'] is not None, d
 assert d['app_selftest']['pass'] is True, d
+assert d['cloud_endpoints_ok'] is True, d
 assert d['blockers'], d
 out=ROOT/'docs/release_readiness_latest.json'
 out.write_text(json.dumps(d,ensure_ascii=False,indent=1),encoding='utf-8')
