@@ -24,7 +24,7 @@
 2. 不允许把 mechanism 写成 validated；
 3. 每次提升状态必须引用可复现证据路径；
 4. C4–C7 若要推进，必须另立预注册实验，不能用户评审替代。
-| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（132/132 + blind 21/21） | mechanism |
+| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（133/133 + blind 21/21） | mechanism |
 | C14 | 预注册盲题可运行 | 新问题+运行前写定期望 | docs/blind_v1_results.json（4/4）；仍非外部盲评 | mechanism |
 | C15 | 外部盲评包可导出 | 匿名样本+rubric+评分模板 | docs/blind_review_v1/review_sheet.jsonl（8 条） | mechanism |
 | C16 | 过程保真与语义质量可分离 | 同批样本的过程分与语义 proxy 分 | docs/blind_review_v1/scores_summary_cloud_groups.json（盲测 1.33 / 生产 3.71）、blind_cloud_contrast_20261104.json（BL-03 local 1 vs cloud 3） | mechanism |
@@ -309,3 +309,5 @@
 | C295 | 新 dialectic 完整前缀 1→0→1 已真云验证 | 真云部分跑 | docs/dialectic_start_real_latest.json（start_completed=false） | refuted |
 | C296 | 240k 预算足够跑完 dialectic 新前缀 | 真云部分跑 | docs/dialectic_start_real_latest.json（预算截断） | refuted |
 | C297 | 入口前缀未完成时 I5 应记 NA 而非硬失败 | formal trace | scripts/dgtf_trace_check.py；dgtf_core._check_rounds | mechanism |
+| C298 | 跳层/跳 policy 的调用栈语义已实现为纯状态机 | jump stack | scripts/test_jump_stack.py | mechanism |
+| C299 | 引擎主循环已按跳转调用栈执行 | 代码审计 | docs/ontology/jump_stack_semantics_20261105.md（尚未接入） | refuted |
