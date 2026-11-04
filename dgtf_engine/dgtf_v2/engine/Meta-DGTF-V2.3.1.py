@@ -27875,12 +27875,17 @@ class MetaDGTF:
             _ls_auto = str(__import__("os").environ.get(
                 "DGTF_JUMP_AUTO", "on")).strip().lower() not in (
                     "0", "off", "false", "no")
+            _ls_dial = str(
+                (self.config.get("actions") or {}).get("dialectic_entry")
+                or __import__("os").environ.get("DGTF_DIALECTIC_ENTRY")
+                or "descend")
             self._layer_sched = LayerScheduler(
                 str(getattr(self, "_question", "") or ""),
                 list(dispatch["order"]), enforce=_ls_enforce,
                 entry_policy=_ls_policy,
                 policy_source=_ls_policy_source,
-                auto_jump=_ls_auto)
+                auto_jump=_ls_auto,
+                dialectic_entry=_ls_dial)
             _pp = str(__import__("os").environ.get("DGTF_POLICY_PLAN", "") or "")
             if _pp and _ls_enforce:
                 from dgtf_v2.state_jumps import parse_policy_plan as _pp_parse
@@ -27911,7 +27916,9 @@ class MetaDGTF:
         try:
             if getattr(self, "_layer_sched", None) is not None and self._layer_sched.enforce:
                 from dgtf_v2.traversal_goal import start_order as _ls_start_order
-                _ls_order = _ls_start_order(self._layer_sched.entry_policy, _ls_queue)
+                _ls_order = _ls_start_order(
+                    self._layer_sched.entry_policy, _ls_queue,
+                    self._layer_sched.dialectic_entry)
                 _ls_queue = list(_ls_order.get("order") or _ls_queue)
                 self.vp(f"   🚩 [layer-sched] {self._layer_sched.entry_policy} 起点：{_ls_queue[0] if _ls_queue else '-'}")
         except Exception:  # noqa: BLE001
@@ -27923,9 +27930,16 @@ class MetaDGTF:
             try:
                 from dgtf_v2.state_jumps import parse_plan as _jp_parse
                 from dgtf_v2.state_jumps import close_plan as _jp_close
-                _ls_queue = _jp_close(
-                    _jp_parse(_jump_plan),
-                    (getattr(self._layer_sched, "entry_policy", "") or "ascend"))
+                _jp_policy = (getattr(self._layer_sched, "entry_policy", "")
+                              or "ascend")
+                from dgtf_v2.traversal_goal import start_order as _jp_start
+                _jp_so = _jp_start(
+                    _jp_policy, ["0", "1", "both", "all"],
+                    getattr(self._layer_sched, "dialectic_entry", "descend"))
+                _jp_prefix = list(_jp_so.get("start_layers") or [])
+                _jp_mid = [x for x in _jp_parse(_jump_plan)
+                           if x not in _jp_prefix]
+                _ls_queue = _jp_close(_jp_prefix + _jp_mid, _jp_policy)
                 for _p in _ls_queue:
                     self._layer_sched.mark_forced(_p)
                 self.vp("   ↪ [layer-sched] 任意跳转计划：" + "→".join(_ls_queue))
@@ -28000,7 +28014,8 @@ class MetaDGTF:
                                 self.vp(f"   ↻ [layer-sched] 回跳 {_lt}：清快照后重跑")
                             _ls_queue.insert(_ls_i, _lt)
                             self.vp(f"   ↪ [layer-sched] 任意跳转 → {_lt}：{_lj.get('why', '')}")
-                    _pj = self._layer_sched.take_policy_jump()
+                    _pj = (self._layer_sched.take_policy_jump()
+                           if self._layer_sched.start_complete() else {})
                     if _pj and self._layer_sched.enforce:
                         _pt = str(_pj.get("target") or "")
                         if _pj.get("queued"):

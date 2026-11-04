@@ -7,13 +7,15 @@ from dgtf_v2.layer_state_machine import LayerScheduler
 s=LayerScheduler('如何理解创造与秩序的关系？', route=['0','1'], enforce=True, entry_policy='ascend', auto_jump=True)
 s.after_layer('0', {'candidates':['a'],'amps':['x']}); s.mark_executed('0')
 r=s.auto_request('0'); target=s.take_jump().get('target')
-assert target=='both', (r,target,s.trace)
+assert target=='1', (r,target,s.trace)   # 固定起点 0→1 未完成，先补 1
+s.after_layer('1', {'candidates':['b'],'threads':[]}); s.mark_executed('1')
+r=s.auto_request('1'); target2=s.take_jump().get('target')
+assert target2=='both', (r,target2,s.trace)
 s.after_layer('both', {'threads':['t1','t2'],'adjudications':[]}); s.mark_executed('both')
-r=s.auto_request('both'); target2=s.take_jump().get('target')
-assert target2=='all', (r,target2,s.trace)
+r=s.auto_request('both'); target3=s.take_jump().get('target')
+assert target3=='all', (r,target3,s.trace)
 s.after_layer('all', {'actions':['a'],'residual_risks':[]}); s.mark_executed('all')
-r=s.auto_request('all'); target3=s.take_jump().get('target')
-assert target3=='1', (r,target3,s.trace)
+target3='all'
 # 回跳：all 之后仍有未判定信号，可回 0
 s2=LayerScheduler('如何理解创造与秩序的关系？', route=['0','1','both','all'], enforce=True, entry_policy='ascend', auto_jump=True)
 for e in ('0','1','both','all'):

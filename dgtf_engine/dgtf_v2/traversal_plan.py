@@ -24,11 +24,10 @@ PASSES = {
         {"layer": "all", "role": "integration"},
     ],
     "dialectic": [
-        {"layer": "0", "role": "potential"},
+        {"layer": "1", "role": "seed"},
+        {"layer": "0", "role": "descent"},
         {"layer": "1", "role": "structure"},
         {"layer": "both", "role": "tension"},
-        {"layer": "0", "role": "revisit", "revisit": True},
-        {"layer": "1", "role": "revisit", "revisit": True},
         {"layer": "all", "role": "integration"},
     ],
 }

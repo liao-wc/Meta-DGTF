@@ -12,6 +12,8 @@
     "reached": true,
     "end_in_views": true
    },
+   "legacy": false,
+   "legacy_why": "",
    "ok": true
   },
   {
@@ -23,6 +25,8 @@
     "reached": true,
     "end_in_views": true
    },
+   "legacy": false,
+   "legacy_why": "",
    "ok": true
   },
   {
@@ -34,6 +38,8 @@
     "reached": true,
     "end_in_views": true
    },
+   "legacy": true,
+   "legacy_why": "旧定义 ascend 入口；新定义固定 descend，待新真跑",
    "ok": true
   },
   {
@@ -45,6 +51,8 @@
     "reached": true,
     "end_in_views": true
    },
+   "legacy": false,
+   "legacy_why": "",
    "ok": true
   }
  ],

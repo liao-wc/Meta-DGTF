@@ -13,8 +13,10 @@ from pathlib import Path as _Path
 
 try:
     from .traversal_goal import goal_status as _goal_status
+    from .traversal_goal import POLICIES as _POLICIES
 except Exception:  # noqa: BLE001
     _goal_status = lambda *a, **k: {}
+    _POLICIES = {}
 try:
     from .traversal_plan import PASSES as _PASSES
 except Exception:  # noqa: BLE001
@@ -82,10 +84,14 @@ class LayerScheduler:
                  entry_policy: str = "ascend", qtype: str = "",
                  guard: dict | None = None, guard_path=None,
                  allow_relaxed: bool = False, max_added: int = 2,
-                 policy_source: str = "explicit", auto_jump: bool = False):
+                 policy_source: str = "explicit", auto_jump: bool = False,
+                 dialectic_entry: str = "descend"):
         self.question = str(question or "")
         self.route = [str(x) for x in (route or [])]
         self.entry_policy = str(entry_policy or "ascend")
+        self.dialectic_entry = str(dialectic_entry or "descend")
+        if self.dialectic_entry not in ("descend", "ascend"):
+            self.dialectic_entry = "descend"
         self.policy_source = str(policy_source or "explicit")
         self.qtype = str(qtype or infer_qtype(question))
         self.entry_route = self._entry_route(self.entry_policy)
@@ -93,10 +99,11 @@ class LayerScheduler:
         self.current_policy = self.entry_policy
         self.policy_path = [self.entry_policy]
         if self.entry_policy == "dialectic":
-            # dialectic 可从 ascend/descend 进入；默认 ascend 入口
-            self.current_policy = "ascend"
-            self.policy_path = ["dialectic", "ascend"]
-        self.goal = _goal_status(self.entry_policy, self.traversed)
+            # 新定义：入口可为 descend 或 ascend；固定先执行入口 policy 再另一条
+            self.current_policy = self.dialectic_entry
+            self.policy_path = ["dialectic", self.dialectic_entry]
+        self.goal = _goal_status(self.entry_policy, self.traversed,
+                                  self.dialectic_entry)
         self.enforce = bool(enforce)
         self.auto_jump_enabled = bool(auto_jump)
         self.guard_path = _Path(guard_path) if guard_path else default_guard_path()
@@ -120,9 +127,16 @@ class LayerScheduler:
         }
 
     def _entry_route(self, policy: str) -> list:
-        """三公式是默认入口路线，不由状态机改写；这里只读取其层序。"""
+        """入口前缀必须保真：ascend 0→1，descend 1→0，dialectic 1→0→1。"""
+        _pd = _POLICIES.get(str(policy)) or {}
+        if str(policy) == "dialectic":
+            prefix = [str(x) for x in
+                      ((_pd.get("start_layers_by_entry") or {})
+                       .get(self.dialectic_entry) or [])]
+        else:
+            prefix = [str(x) for x in (_pd.get("start_layers") or [])]
         passes = _PASSES.get(policy) or []
-        out = []
+        out = list(prefix)
         for p in passes:
             e = str(p.get("layer") or "")
             if e and e not in out:
@@ -256,6 +270,14 @@ class LayerScheduler:
         self.forced_layers.add(t)
         return {"target": t, "blocked": False}
 
+    def start_complete(self) -> bool:
+        prefix = list((self.goal or {}).get("start_layers") or [])
+        if not prefix:
+            return True
+        seen = {str(x.get("layer")) for x in self.trace
+                if isinstance(x, dict) and x.get("action") == "executed"}
+        return all(x in seen for x in prefix)
+
     def take_jump(self) -> dict:
         return self.pending_jumps.pop(0) if self.pending_jumps else {}
 
@@ -270,6 +292,12 @@ class LayerScheduler:
         executed = [str(r.get("layer")) for r in self.trace
                     if isinstance(r, dict) and r.get("action") == "executed"]
         executed_set = set(executed)
+        if not self.start_complete():
+            for _s in list((self.goal or {}).get("start_layers") or []):
+                if _s not in executed_set:
+                    return self.request_jump(
+                        _s, "强制入口前缀：%s 未完，先补 %s" % (self.entry_policy, _s))
+            return {}
         end = str((self.goal or {}).get("end") or "")
         cand = []
         # 0：未判定/悬置信号；已跑过 all/both 仍可回跳 0
@@ -416,6 +444,7 @@ class LayerScheduler:
                 "policy_source": self.policy_source,
                 "current_policy": self.current_policy,
                 "policy_path": list(self.policy_path), "entry_policy": self.entry_policy,
+                "dialectic_entry": self.dialectic_entry,
                 "qtype": self.qtype, "allow_relaxed": self.allow_relaxed,
                 "entry_route": list(self.entry_route), "route": list(self.route),
                 "enforce": self.enforce, "shadow": not self.enforce,

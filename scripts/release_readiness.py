@@ -69,6 +69,12 @@ def audit() -> dict:
                   and (cloud_dial.get("goal") or {}).get("reached_end"))
     if not _ep_ok:
         blockers.append("cloud endpoint evidence incomplete (ascend/descend/all)")
+    _dg = cloud_dial.get("goal") or {}
+    _dstart = str(_dg.get("start") or "")
+    _dprefix = [str(x) for x in (_dg.get("start_layers") or [])]
+    _dial_start_ok = (_dstart == "descend" or _dprefix[:3] == ["1", "0", "1"])
+    if not _dial_start_ok:
+        blockers.append("new dialectic start prefix not real-run verified")
     _pol_blind = _read_json(ROOT / "docs/blind_ascend_descend/scores_reviewer.json")
     if _pol_blind:
         _best = 0
@@ -102,6 +108,7 @@ def audit() -> dict:
                    "counts": claims.get("counts")},
         "app_selftest": st,
         "cloud_endpoints_ok": _ep_ok,
+        "cloud_dialectic_start_ok": _dial_start_ok,
         "tags_count": len(_tag_list),
         "latest_tags": _tag_list[-5:],
         "blockers": blockers,
