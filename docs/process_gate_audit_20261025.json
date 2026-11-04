@@ -1,7 +1,7 @@
 {
- "n_packs_with_trace": 269,
- "n_fact": 212,
- "all_standard_true": 185,
+ "n_packs_with_trace": 262,
+ "n_fact": 205,
+ "all_standard_true": 183,
  "waived_runs": 12,
  "waived_unsettled": {
   "1": 9,
@@ -10,7 +10,7 @@
  "fact_fail_layers": {
   "1": 5,
   "both": 13,
-  "all": 25
+  "all": 20
  },
  "audit_repaired_rows": 50,
  "audit_unrepaired_rows": 0,
@@ -2494,80 +2494,7 @@
    "audit_repaired": 0
   },
   {
-   "file": "20261104_065527_水的三态变化有哪些驱动因素.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261104_070708_水的三态变化有哪些驱动因素.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261104_072133_水的三态变化有哪些驱动因素.packed.json",
-   "qtype": "fact",
-   "standard_all": false,
-   "notes": {},
-   "layers_fail": [
-    "all"
-   ],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261104_073114_水的三态变化有哪些驱动因素.packed.json",
-   "qtype": "fact",
-   "standard_all": false,
-   "notes": {},
-   "layers_fail": [
-    "all"
-   ],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261104_074557_水的三态变化有哪些驱动因素.packed.json",
-   "qtype": "fact",
-   "standard_all": false,
-   "notes": {},
-   "layers_fail": [
-    "all"
-   ],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261104_075344_水的三态变化有哪些驱动因素.packed.json",
-   "qtype": "fact",
-   "standard_all": false,
-   "notes": {},
-   "layers_fail": [
-    "all"
-   ],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261104_075955_水的三态变化有哪些驱动因素.packed.json",
-   "qtype": "fact",
-   "standard_all": false,
-   "notes": {},
-   "layers_fail": [
-    "all"
-   ],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261104_081210_11月起这些医药健康新规将实施重点是什.packed.json",
+   "file": "20261104_111702_缓解社交焦虑AI效果接近人类治疗师这.packed.json",
    "qtype": "fact",
    "standard_all": true,
    "notes": {},

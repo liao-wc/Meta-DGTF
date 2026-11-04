@@ -2652,7 +2652,8 @@ def main() -> int:
     check("★/api/dashboard.fidelity 数据契约（IntentBench + trace + claims）",
           isinstance(db, dict) and isinstance(db.get("fidelity"), dict)
           and isinstance((db.get("fidelity") or {}).get("intent"), dict)
-          and isinstance((db.get("fidelity") or {}).get("trace"), dict),
+          and isinstance((db.get("fidelity") or {}).get("trace"), dict)
+          and isinstance((db.get("fidelity") or {}).get("claims_rows"), list),
           repr((db.get("fidelity") if isinstance(db, dict) else None))[:240])
     _c, _p, _st = db.get("counts") or {}, db.get("packed") or {}, db.get("stop") or {}
     check("工作台读数接口可用（轮次 / 累计 / 跑完浅跑 / 历史）",
