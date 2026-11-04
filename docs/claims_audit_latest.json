@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 106,
+ "n": 108,
  "counts": {
-  "mechanism": 62,
+  "mechanism": 63,
   "speculative": 4,
   "metaphor": 1,
   "partial": 7,
-  "refuted": 32
+  "refuted": 33
  },
  "missing": [],
  "bad": [],
@@ -1089,6 +1089,27 @@
    "status": "mechanism",
    "paths": [
     "docs/layer_scheduler_auto_enforce_real_20261104.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C107",
+   "status": "mechanism",
+   "paths": [
+    "docs/ontology/traversal_policy_route_audit_20261104.md",
+    "docs/traversal_policy_route_audit_latest.json"
+   ],
+   "exists": 2,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C108",
+   "status": "refuted",
+   "paths": [
+    "docs/ontology/traversal_policy_route_audit_20261104.md"
    ],
    "exists": 1,
    "missing": [],
