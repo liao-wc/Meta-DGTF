@@ -4,6 +4,9 @@
 > 源码头部只保留当前版本摘要与索引；完整历史以本文件 + CHANGELOG.md + docs/releases/ 为准。
 
 ```text
+★ V2.3.1 补丁（引擎版本同步：仅 docstring 版本/发布说明索引/__version__ 3 行变化，
+  推理/停止/readiness 行为与 V2.3.0 相同；App 2.3.4 自动选最高版）
+
 ★ V2.2.125 补丁（官方成本 usage 明细：记录 prompt/completion 与缓存命中/未命中 token，
   写入 packed.api_usage；仅计量，不改推理行为）
 

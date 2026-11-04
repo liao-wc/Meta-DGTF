@@ -7,7 +7,7 @@
 | 文档 | 用途 |
 |---|---|
 | `docs/灵魂完成度报告_20261104.md` | **机制完成度与未完成边界**：I0–I6/IntentBench/盲测/claims/门禁/外部盲评 pending |
-| `docs/项目状态快照_20261104.md` | **一页看全**：验收/运行态/成果/边界/复跑命令（最新 **V2.3.0 / App 2.3.1**） |
+| `docs/项目状态快照_20261104.md` | **一页看全**：验收/运行态/成果/边界/复跑命令（最新 **V2.3.1 / App 2.3.4**） |
 | `docs/App能力与功能设计_20261103.md` | **App 能力与功能设计同步**：任务/DSH/发送/读数台/配置边界 |
 | `docs/项目状态快照_20261029.md` | 历史：一页看全（V2.2.19） |
 | `docs/四层目标读数审计_20261028.md` | **四层目标逐层回答**：跑了没跑/读数有没有/够不够目标 + 真跑探针 81/81 + 缺陷清单 |
@@ -25,8 +25,8 @@
 | `docs/ab_summary_20261027.md` | A/B 结果摘要（最新 rows=166 / questions=83 / verified=125） |
 | `docs/local_model_daosheng.md` | 本地模型文档（顶部 2026-10-27 同步段；历史轮次保留） |
 | `docs/产物问题审计_20261027.md` | 产物逐项审计（Round 128 历史快照，数字以最新快照为准） |
-| `docs/releases/` | 引擎发布说明（V2.3.0 … V2.2.3）+ App 版本发布说明（app-V2.0.2 … V2.1.24） |
-| `docs/releases/history/` | **历史发布/收束报告**（118 个版本、234 份，2026-11-03 从根目录迁入；索引 `history/INDEX.md`；当前 V2.3.0 两份仍在根） |
+| `docs/releases/` | 引擎发布说明（V2.3.1 … V2.2.3）+ App 版本发布说明（app-V2.0.2 … V2.3.4）；本版：`docs/releases/V2.3.1.md` |
+| `docs/releases/history/` | **历史发布/收束报告**（118 个版本、234 份，2026-11-03 从根目录迁入；索引 `history/INDEX.md`；当前 V2.3.1 两份仍在根） |
 | `reports/repo_classification.md` | **仓库文件分类报告**（`scripts/dsh_repo_classify.py classify` 生成，口径见 `.github/repo_manifest.json`） |
 | `docs/releases/V2.3.0.md` | 本版发布说明（本地自省/双判 JSON 约束修复） |
 | `docs/本地云端协同运行审计_20261101.md` | 本地模型 × 云 API 协同运行审计（机制 + A/B 实测 + 动态最优判断） |
