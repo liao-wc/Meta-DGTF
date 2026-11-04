@@ -5,18 +5,19 @@
 ## 结果
 
 - 最近 20 份产物，80 个 entry；
-- **planned_skips = 0**；
+- qtype-aware 规则：**planned_skips = 19**；
 - risk_rows = 0；
 - 证据：docs/layer_scheduler_replay_latest.json。
 
 ## 解释
 
-- 这不代表状态机无效，而是 **v0 规则过于保守**：
+- 第一版 v0 规则 0 skip（过保守）；
+- 加入 qtype（decision）后：19 skip / 0 risk；
   - 任一层出现 amps/threads 就把 tension_seen 置真；
   - all 又只在“无 tension 且非决策”才跳过；
   - 结果几乎全部 run。
 - 所以不能宣称“运行时 shadow 已在省层”；
-- 下一步应基于题型/目标路线细化 need_both/need_all，而不是只看已有 amps。
+- 下一步：把 qtype 作为运行时状态传入引擎 hook；再做在线 shadow。
 
 ## 边界
 

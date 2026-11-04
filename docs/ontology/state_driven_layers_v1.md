@@ -56,8 +56,8 @@
 
 ## 3.15 runtime replay（零成本）
 
-- 20 份/80 entry：planned_skips=0；
-- v0 规则过保守，不能宣称已在省层；
+- 20 份/80 entry：qtype-aware 后 planned_skips=19、risk=0（replay）；
+- 仍非在线 runtime；
 - 证据：layer_scheduler_replay_latest.json；C53 refuted。
 
 ## 3.2 离线审计
