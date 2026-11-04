@@ -1,0 +1,30 @@
+{
+ "schema": "dgtf.ascend_ready_simulation2.v1",
+ "pack": "20261105_020043_如何理解创造与秩序的关系.packed.json",
+ "endpoint_standard": true,
+ "endpoint_layer": "1",
+ "qtype": "decision",
+ "answer_len": 443,
+ "display_gate": [
+  null,
+  ""
+ ],
+ "answer_gates": {
+  "schema": "dgtf.answer_gates.v1",
+  "verdict": "caveat",
+  "relevance": {
+   "verdict": "weak",
+   "reason": "中文锚 '如何理解' 未命中答案（弱判据，未命中不放行降级）",
+   "anchor": "如何理解",
+   "kind": "unknown"
+  },
+  "agreement": {
+   "verdict": "low",
+   "reason": "α=-0.200 < 0.667（低于 Krippendorff 下限）",
+   "alpha": -0.19999999999999996
+  },
+  "qtype": "decision"
+ },
+ "simulated_answer_ready": true,
+ "hygiene_clean": true
+}
