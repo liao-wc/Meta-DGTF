@@ -25,10 +25,10 @@
  },
  "diff": {
   "rounds": {
-   "all": 1,
-   "0": 0,
    "both": 1,
-   "1": 0
+   "all": 1,
+   "1": 0,
+   "0": 0
   },
   "thinking_stages_added": [
    "assess_decidability",

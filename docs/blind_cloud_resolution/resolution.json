@@ -1,0 +1,31 @@
+{
+ "conflicts": [
+  {
+   "candidate": "位置",
+   "meta_conflict": "不是位置问题.{0,40}(产量|材料)",
+   "kind": "candidate_vs_meta"
+  },
+  {
+   "candidate": "签字",
+   "meta_conflict": "不是位置问题",
+   "kind": "candidate_vs_meta"
+  },
+  {
+   "candidate": "先后",
+   "meta_conflict": "不是谁先谁后",
+   "kind": "candidate_vs_meta"
+  },
+  {
+   "candidate": "计数|复用次数",
+   "meta_conflict": "不是数复用次数",
+   "kind": "candidate_vs_meta"
+  }
+ ],
+ "resolution": {
+  "status": "tentative_meta_resolution",
+  "selected": "不是时间问题（先后不可观察，已裁），不是位置问题（viewboth 要的元位置同样不在材料里），是产量问题",
+  "source": "meta_layer",
+  "falsifier": "若出现可指认的「设位置」材料或第四类记录，此暂定结论失效。",
+  "ready": false
+ }
+}

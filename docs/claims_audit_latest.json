@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 172,
+ "n": 175,
  "counts": {
-  "mechanism": 99,
+  "mechanism": 100,
   "speculative": 4,
   "metaphor": 1,
   "partial": 7,
-  "refuted": 61
+  "refuted": 63
  },
  "missing": [],
  "bad": [],
@@ -1782,6 +1782,36 @@
    "status": "refuted",
    "paths": [
     "docs/candidate_conflicts_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C173",
+   "status": "mechanism",
+   "paths": [
+    "docs/blind_cloud_resolution/scores_reviewer.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C174",
+   "status": "refuted",
+   "paths": [
+    "docs/blind_cloud_resolution/scores_reviewer.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C175",
+   "status": "refuted",
+   "paths": [
+    "docs/blind_cloud_resolution/scores_reviewer.json"
    ],
    "exists": 1,
    "missing": [],

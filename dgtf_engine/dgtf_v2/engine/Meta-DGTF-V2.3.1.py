@@ -31189,16 +31189,20 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
         try:
             from dgtf_v2.answer_candidates import extract as _ac_extract
             from dgtf_v2.answer_candidate_conflicts import detect_conflicts as _ac_conflicts
+            from dgtf_v2.answer_candidate_resolution import resolve as _ac_resolve
+            from dgtf_v2.answer_candidates import _walk as _ac_walk
             _ans_pre = str(
                 ((result.get("answer_summary") or {}).get("answer"))
                 or ((_dt.get("reasoning") or {}).get("answer"))
                 or "").strip()
             _acs = _ac_extract(result.get("question") or "",
                                result.get("views") or {}, _ans_pre)
-            _ac_conf = _ac_conflicts(
-                _acs, json.dumps(result.get("views") or {}, ensure_ascii=False))
+            _ac_text = "\n".join(_ac_walk(result.get("views") or {}))
+            _ac_conf = _ac_conflicts(_acs, _ac_text)
+            _ac_res = _ac_resolve(_acs, _ac_conf, _ac_text)
             result["answer_candidates"] = _acs
             result["answer_candidate_conflicts"] = _ac_conf
+            result["answer_candidate_resolution"] = _ac_res
             if _ac_conf and _dt.get("answer_ready"):
                 _dt["raw_answer_ready"] = bool(_dt.get("raw_answer_ready") or True)
                 _dt["answer_ready"] = False
@@ -31232,6 +31236,13 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
                 if _ac_conf:
                     f.write("⚠️ 候选与元层结论存在冲突，候选不能直接当作答案；"
                             "需人工选定。\n\n")
+                    _ac_res = result.get("answer_candidate_resolution") or {}
+                    if (_ac_res.get("status") == "tentative_meta_resolution"
+                            and _ac_res.get("selected")):
+                        f.write("### 冲突后的暂定结论（人工确认前不 ready）\n\n")
+                        f.write("> " + str(_ac_res["selected"])[:500] + "\n\n")
+                        f.write("- 来源：" + str(_ac_res.get("source") or "meta") + "\n")
+                        f.write("- 证伪条件：" + str(_ac_res.get("falsifier") or "—") + "\n\n")
             _fc = _dt.get("fact_card") or {}
             if (_fc.get("status") == "answered" and _fc.get("answer")
                     and _dt.get("answer_quality") == "verified"):
