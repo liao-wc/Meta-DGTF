@@ -71,7 +71,7 @@ class LayerScheduler:
     def __init__(self, question: str = "", route=None, enforce: bool = False,
                  entry_policy: str = "ascend", qtype: str = "",
                  guard: dict | None = None, guard_path=None,
-                 allow_relaxed: bool = False):
+                 allow_relaxed: bool = False, max_added: int = 2):
         self.question = str(question or "")
         self.route = [str(x) for x in (route or [])]
         self.entry_policy = str(entry_policy or "ascend")
@@ -89,6 +89,8 @@ class LayerScheduler:
         self.guard_path = _Path(guard_path) if guard_path else default_guard_path()
         self.guard = dict(guard if guard is not None else load_guard(self.guard_path))
         self.allow_relaxed = bool(allow_relaxed)
+        self.max_added = max(0, int(max_added))
+        self.added_layers = []
         self.trace = []
         self.state = {
             "unknown_n": 0, "candidates0": 0, "amps0": 0,
@@ -188,7 +190,15 @@ class LayerScheduler:
                 and (self.state["decision_goal"] or self.state["actions_all"] > 0
                      or self.state["threads_both"] > 0):
             added.append("all")
+        _newly = []
         for _a in added:
+            if len(self.added_layers) >= self.max_added:
+                self.trace.append({"layer": _a, "action": "add_blocked",
+                                   "why": "达到 max_added 上限",
+                                   "entry_policy": self.entry_policy,
+                                   "enforced": self.enforce,
+                                   "shadow": not self.enforce})
+                continue
             if _a not in self.route:
                 self.route.append(_a)
             self.trace.append({"layer": _a, "action": "add",
@@ -196,11 +206,13 @@ class LayerScheduler:
                                "entry_policy": self.entry_policy,
                                "enforced": self.enforce,
                                "shadow": not self.enforce})
+            self.added_layers.append(_a)
+            _newly.append(_a)
         try:
             self.auto_jump(entry)
         except Exception:  # noqa: BLE001
             pass
-        return added
+        return _newly
 
     def _update_from_results(self, results: dict) -> None:
         v0 = _view_dict(results.get("0")); v1 = _view_dict(results.get("1"))
@@ -286,7 +298,8 @@ class LayerScheduler:
                 "entry_route": list(self.entry_route), "route": list(self.route),
                 "enforce": self.enforce, "shadow": not self.enforce,
                 "state": dict(self.state), "guard": dict(self.guard),
-                "added": [t.get("layer") for t in self.trace if t.get("action") == "add"],
+                "added": list(self.added_layers),
+                "max_added": self.max_added,
                 "trace": list(self.trace),
                 "note": "三公式是默认入口路线；状态机只在运行中动态选层；skip guard 自学习"}
 

@@ -24,7 +24,7 @@
 2. 不允许把 mechanism 写成 validated；
 3. 每次提升状态必须引用可复现证据路径；
 4. C4–C7 若要推进，必须另立预注册实验，不能用户评审替代。
-| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（39/39 + blind 4/4） | mechanism |
+| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（40/40 + blind 4/4） | mechanism |
 | C14 | 预注册盲题可运行 | 新问题+运行前写定期望 | docs/blind_v1_results.json（4/4）；仍非外部盲评 | mechanism |
 | C15 | 外部盲评包可导出 | 匿名样本+rubric+评分模板 | docs/blind_review_v1/review_sheet.jsonl（8 条） | mechanism |
 | C16 | 过程保真与语义质量可分离 | 同批样本的过程分与语义 proxy 分 | docs/blind_review_v1/scores_summary_cloud_groups.json（盲测 1.33 / 生产 3.71）、blind_cloud_contrast_20261104.json（BL-03 local 1 vs cloud 3） | mechanism |
@@ -106,3 +106,4 @@
 | C92 | 0/1/both/all 独立保真可审计 | 逐层 view+contract | docs/ontology/traversal_layer_fidelity_20261104.md；docs/traversal_layer_fidelity_latest.json | mechanism |
 | C93 | 所有真实 pack 都四层独立保真 | current packs | docs/traversal_layer_fidelity_latest.json（known_bad=1 旧 dialectic 跑） | refuted |
 | C94 | 本体/App 可观测逐层独立保真 | layer_fidelity + fidelity/UI | scripts/test_ontology_layer_fidelity.py；dgtf_engine/dgtf_v2/ontology.py；dgtf_app/server.py | mechanism |
+| C95 | add 有上限且 blocked 不会进入 dispatch | max_added + 单测 | scripts/test_layer_scheduler_max_added.py；docs/ontology/layer_scheduler_max_added_20261104.md | mechanism |
