@@ -26,8 +26,8 @@
  "diff": {
   "rounds": {
    "both": 1,
-   "0": 0,
    "1": 0,
+   "0": 0,
    "all": 1
   },
   "thinking_stages_added": [
