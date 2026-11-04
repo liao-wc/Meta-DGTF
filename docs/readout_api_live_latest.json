@@ -3,7 +3,7 @@
     "readout":  {
                     "schema":  "dgtf.readout.v1",
                     "ok":  true,
-                    "n_categories":  11,
+                    "n_categories":  12,
                     "categories":  [
                                        {
                                            "id":  "route",
@@ -354,6 +354,61 @@
                                                              "label":  "used_tokens",
                                                              "value":  "543317",
                                                              "source":  "budget.used_tokens"
+                                                         }
+                                                     ]
+                                       },
+                                       {
+                                           "id":  "diagnostics",
+                                           "title":  "诊断 / 失败 / 告警",
+                                           "source":  "packed.diagnostics",
+                                           "items":  [
+                                                         {
+                                                             "key":  "core_ok",
+                                                             "label":  "核心审计",
+                                                             "value":  "否",
+                                                             "source":  "core_ok"
+                                                         },
+                                                         {
+                                                             "key":  "not_do",
+                                                             "label":  "未做清单",
+                                                             "value":  "2",
+                                                             "source":  "not_do"
+                                                         },
+                                                         {
+                                                             "key":  "llm_bad_json",
+                                                             "label":  "LLM 坏 JSON",
+                                                             "value":  "0",
+                                                             "source":  "llm_bad_json"
+                                                         },
+                                                         {
+                                                             "key":  "llm_json_repaired",
+                                                             "label":  "JSON 修复",
+                                                             "value":  "0",
+                                                             "source":  "llm_json_repaired"
+                                                         },
+                                                         {
+                                                             "key":  "llm_cb_opened",
+                                                             "label":  "熔断打开",
+                                                             "value":  "0",
+                                                             "source":  "llm_cb_opened"
+                                                         },
+                                                         {
+                                                             "key":  "llm_cb_skipped",
+                                                             "label":  "熔断跳过",
+                                                             "value":  "0",
+                                                             "source":  "llm_cb_skipped"
+                                                         },
+                                                         {
+                                                             "key":  "input_sanity",
+                                                             "label":  "输入 sanity",
+                                                             "value":  "—",
+                                                             "source":  "input_sanity"
+                                                         },
+                                                         {
+                                                             "key":  "anchor_warning",
+                                                             "label":  "锚点告警",
+                                                             "value":  "—",
+                                                             "source":  "_anchor_tier_warning"
                                                          }
                                                      ]
                                        },

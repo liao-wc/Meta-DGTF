@@ -16,6 +16,7 @@
 | evidence | 历史回声、锚点、知识回声、参考记忆 | recall/echo/anchor |
 | feedback | 自反馈信号、EML 候选、LLM 反馈、动作 | self_feedback/actions |
 | budget | 预算/用量/停止原因 | budget |
+| diagnostics | 核心审计、未做清单、LLM 坏 JSON/修复/熔断、输入 sanity、锚点告警 | packed.diagnostics |
 | readings | 读数总表 | readings_table |
 | dgtf | 0 分类/0 完整度、未消解张力/保持率、整合模式、生成事件、可证伪、道审状态 | dgtf_v2.ontology |
 | ontology | dgtf_ontology 读数（可选） | dgtf_ontology |
@@ -42,4 +43,4 @@
 ## HTTP 实测
 - mock App server 8799；
 - GET /api/outputs/<name>/readout 返回 200；
-- 11 类；route 含 executed/policy_frames；含 evidence/feedback/budget/dgtf 负能力读数。
+- 12 类；route 含 executed/policy_frames；含 evidence/feedback/budget/diagnostics/dgtf 负能力读数。

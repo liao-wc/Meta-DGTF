@@ -249,6 +249,24 @@ def build_readout(packed: dict | None) -> dict:
                   "max_minutes", "used_minutes", "stop_reason"):
             if k in b:
                 budget_items.append(_item(k, k, b.get(k), "budget." + k))
+    diag_items = [
+        _item("core_ok", "核心审计", p.get("core_ok"), "core_ok"),
+        _item("not_do", "未做清单", len(_l(p.get("not_do"))), "not_do"),
+        _item("llm_bad_json", "LLM 坏 JSON", p.get("llm_bad_json"),
+              "llm_bad_json"),
+        _item("llm_json_repaired", "JSON 修复", p.get("llm_json_repaired"),
+              "llm_json_repaired"),
+        _item("llm_cb_opened", "熔断打开", p.get("llm_cb_opened"),
+              "llm_cb_opened"),
+        _item("llm_cb_skipped", "熔断跳过", p.get("llm_cb_skipped"),
+              "llm_cb_skipped"),
+        _item("input_sanity", "输入 sanity",
+              _d(p.get("input_sanity")).get("status")
+              or _d(p.get("input_sanity")).get("ok"),
+              "input_sanity"),
+        _item("anchor_warning", "锚点告警", p.get("_anchor_tier_warning"),
+              "_anchor_tier_warning"),
+    ]
     table_items = []
     rt = _d(p.get("readings_table"))
     if rt:
@@ -266,6 +284,7 @@ def build_readout(packed: dict | None) -> dict:
         _cat("evidence", "证据 / 回声 / 锚点", evidence_items, "recall/echo/anchor"),
         _cat("feedback", "自反馈 / EML", feedback_items, "self_feedback/actions"),
         _cat("budget", "预算读数", budget_items, "budget"),
+        _cat("diagnostics", "诊断 / 失败 / 告警", diag_items, "packed.diagnostics"),
         _cat("readings", "读数总表", table_items, "readings_table"),
         _cat("dgtf", "DGTF 本体读数（负能力）", dgtf_items, "dgtf_v2.ontology"),
         _cat("ontology", "DGTF 本体读数", onto_items, "dgtf_ontology"),
