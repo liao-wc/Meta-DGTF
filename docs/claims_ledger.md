@@ -24,7 +24,7 @@
 2. 不允许把 mechanism 写成 validated；
 3. 每次提升状态必须引用可复现证据路径；
 4. C4–C7 若要推进，必须另立预注册实验，不能用户评审替代。
-| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（27/27 + blind 4/4） | mechanism |
+| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（28/28 + blind 4/4） | mechanism |
 | C14 | 预注册盲题可运行 | 新问题+运行前写定期望 | docs/blind_v1_results.json（4/4）；仍非外部盲评 | mechanism |
 | C15 | 外部盲评包可导出 | 匿名样本+rubric+评分模板 | docs/blind_review_v1/review_sheet.jsonl（8 条） | mechanism |
 | C16 | 过程保真与语义质量可分离 | 同批样本的过程分与语义 proxy 分 | docs/blind_review_v1/scores_summary_cloud_groups.json（盲测 1.33 / 生产 3.71）、blind_cloud_contrast_20261104.json（BL-03 local 1 vs cloud 3） | mechanism |
@@ -88,3 +88,5 @@
 | C74 | add 层可提升质量 | add 前后真实质量 A/B | docs/ontology/layer_scheduler_add_real_20261104.md（answer_ready=false，bad_json=16） | refuted |
 | C75 | 本地 2048 prompt + 1024 max 不再因 graph cache 503 | graph max_new 收口 | docs/local_graph_cap_fix_20261104.md | mechanism |
 | C76 | graph 长度修复提升本地答案质量 | 同题质量 A/B | docs/local_graph_cap_fix_20261104.md（只修 503，质量未测） | refuted |
+| C77 | 三 policy 入口/终点契约可执行审计 | contract + should_stop | docs/ontology/traversal_goal_20261104.md；scripts/test_traversal_goal.py | mechanism |
+| C78 | 引擎默认 dispatch 已按 formula 起点/终点执行 | 真实 dispatch 顺序 | docs/ontology/traversal_goal_20261104.md（默认仍 0 起；仅 enforce 终点 break） | refuted |
