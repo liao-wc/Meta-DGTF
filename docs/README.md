@@ -21,6 +21,7 @@
 | `docs/ontology/answer_hygiene_gate_20261104.md` | **卫生门**：模板泄漏强制非 ready；尚无真实拦截样本 |
 | `docs/ontology/answer_hygiene_20261104.md` | **答案卫生**：真实 pack 仍含 WEB-NEED；仅检测未阻断 |
 | `docs/ontology/answer_integrity_audit_20261104.md` | **答案完整性**：3/3 模板泄漏；clean_n=0 |
+| `docs/ontology/answer_available_20261104.md` | **答案可用性**：有答案/无答案与 ready 分开 |
 | `docs/ontology/answer_section_20261104.md` | **答案性内容区**：无答案时明确说明；不等于答案变好 |
 | `docs/ontology/descend_after_routefix_20261104.md` | **descend 真跑**：route 1→0、空行动句生效；质量仍 unverified |
 | `docs/ontology/empty_actions_fallback_20261104.md` | **空行动回退句**：无行动不再称“所有行动有回退” |

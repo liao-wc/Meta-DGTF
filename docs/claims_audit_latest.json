@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 147,
+ "n": 148,
  "counts": {
-  "mechanism": 85,
+  "mechanism": 86,
   "speculative": 4,
   "metaphor": 1,
   "partial": 7,
@@ -1525,6 +1525,17 @@
     "docs/answer_section_real_latest.json"
    ],
    "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C148",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_answer_available.py",
+    "docs/ontology/answer_available_20261104.md"
+   ],
+   "exists": 2,
    "missing": [],
    "ok": true
   }
