@@ -1,0 +1,39 @@
+{
+ "schema": "dgtf.dao_eml_ab.v0",
+ "changed": true,
+ "dao_candidates_n": 3,
+ "baseline": {
+  "rounds": {
+   "0": 1,
+   "1": 1,
+   "both": 1,
+   "all": 1
+  },
+  "thinking_stages": []
+ },
+ "with_dao": {
+  "rounds": {
+   "0": 1,
+   "1": 1,
+   "both": 2,
+   "all": 2
+  },
+  "thinking_stages": [
+   "assess_decidability",
+   "adjudicate_sub_tristate"
+  ]
+ },
+ "diff": {
+  "rounds": {
+   "1": 0,
+   "all": 1,
+   "0": 0,
+   "both": 1
+  },
+  "thinking_stages_added": [
+   "assess_decidability",
+   "adjudicate_sub_tristate"
+  ]
+ },
+ "note": "确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial"
+}

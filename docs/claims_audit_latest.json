@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 45,
+ "n": 46,
  "counts": {
-  "mechanism": 23,
+  "mechanism": 24,
   "speculative": 4,
   "metaphor": 1,
   "partial": 7,
@@ -452,6 +452,16 @@
     "dgtf_engine/dgtf_v2/dao_feedback.py"
    ],
    "exists": 2,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C46",
+   "status": "mechanism",
+   "paths": [
+    "docs/dao_eml_ab_latest.json"
+   ],
+   "exists": 1,
    "missing": [],
    "ok": true
   }
