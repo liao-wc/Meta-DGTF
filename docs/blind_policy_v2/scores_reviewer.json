@@ -1,0 +1,36 @@
+{
+  "schema": "dgtf.policy_blind_review.v0",
+  "scores": {
+    "A": {
+      "correctness_or_evidence": 2,
+      "coherence": 2,
+      "tension_preservation": 2,
+      "integration_depth": 1,
+      "falsifiability": 1,
+      "generativity": 1,
+      "overall": 2,
+      "notes": "过程账本本身留痕较全（候选数、圈数、停止判据、职责 S、达标矩阵等机械读数可核），且如实标注答案 unverified、answer_ready=False、引用 0；但全文没有任何针对『创造与秩序』的实质论证。研究层 view 内容与问题无关（超参数、Super-agent 架构、性能提升），落地层主结论与行动清单为空。给出的『无法操作化 → 该问题在世界里没有客观答案 → 需要外部事实』属未支撑的强断言，且自身前后不自洽。对撞层、元层 0 圈未执行，却被算作四层产物的一部分。路线/圈数表述存在不一致（shape route ['1','0']、请求顺序 1→0、显化说明 route=0 → 1；显化说明称研究1圈而实际跑5圈）。uncertain：未读 packed 全量，无法逐项核验过程读数与是否存在未渲染的实质内容。"
+    },
+    "B": {
+      "correctness_or_evidence": 2,
+      "coherence": 3,
+      "tension_preservation": 3,
+      "integration_depth": 1,
+      "falsifiability": 2,
+      "generativity": 2,
+      "overall": 2,
+      "notes": "与 A 同型的渲染账本，但自我限定更诚实：显式标出『两路判定分叉（池=partial / 外=undecidable）』且注明分歧理由未被展开，登记了『这份产物没有显化的』项，并留下 5 条未回收的探针对照；可判定性证据仍是自指式（aspect '[0×1] [&候选]'，对撞层实际未跑），不构成外部可检验依据。研究层 view 依然与问题无关（模型版本、Chronos 论文、Agent 知识回声），引用 0、无结论、无行动。模板仍有自相矛盾处（没有抽取出任何行动却写『所有行动都带回退路径』；显化说明圈数与实际停圈不符）。uncertain：未读 packed 全量，机械读数未核验。"
+    },
+    "C": {
+      "correctness_or_evidence": 2,
+      "coherence": 2,
+      "tension_preservation": 3,
+      "integration_depth": 2,
+      "falsifiability": 3,
+      "generativity": 2,
+      "overall": 2,
+      "notes": "三份中唯一走完四层（both 5 圈、all 2 圈，过程门 ✅，对撞职责 S=0.45），并明确记录负结果：『对撞目标受阻（融合率 0.000 且新层面=0；需更强模型/更多上游材料）』，还给出『决定不消解』与『需要外部事实才能判断』——相对最能说明自己在什么条件下会失效，故 falsifiability 给到 3。但内容层污染严重：对撞候选含大量无关项（英国语言学史、沉浸式学习、MOD 段子等），元层 view 是一段与创造/秩序无关的 DeepSeek-V4.1 / super-agent 架构文字，元反思仅『...』；『过程 clean=True』与 signals 中 closure_gap=True、缺 actions/residual_risks 及质量线索 action_incomplete 相互矛盾；落地层同样无结论、无行动。uncertain：未读 packed 全量，元层未渲染字段是否另有实质内容无法判断。"
+    }
+  },
+  "reviewer_note": "独立盲评：仅读取 docs/blind_policy_v2 下 A.md、B.md、C.md 三份渲染产物，未读 _private_mapping.json，未读 packed 全量或仓库其他策略/映射/日志，未尝试识别来源路线或策略。三份都基本是四层过程账本（answer_ready=False、引用 0、无外部锚点），均未产出对『如何理解创造与秩序的关系』的实质回答；差异主要在过程透明度、自限诚实度与内容污染程度，故 overall 均为 2，且按规则未因篇幅长短加减分。所有分数是评审判断而非测量值；主要 uncertain：①未读 packed 全量，账本中的机械读数（候选数、覆盖率、职责 S 等）无法逐项核验；②渲染层可能省略了未渲染字段中的实质论证，若 packed 中确有，本评分对 B/C 可能偏低；③三份文件均未给出可据以推翻其结论的条件，因此 falsifiability 评定基于其是否交代失效前提而非是否有答案。"
+}

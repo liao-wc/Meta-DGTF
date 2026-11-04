@@ -21,6 +21,7 @@
 | `docs/ontology/answer_hygiene_gate_20261104.md` | **卫生门**：模板泄漏强制非 ready；尚无真实拦截样本 |
 | `docs/ontology/answer_hygiene_20261104.md` | **答案卫生**：真实 pack 仍含 WEB-NEED；仅检测未阻断 |
 | `docs/ontology/answer_integrity_audit_20261104.md` | **答案完整性**：3/3 模板泄漏；clean_n=0 |
+| `docs/ontology/policy_blind_review_v2_20261104.md` | **第二轮盲评**：A/B/C overall 均 2；卫生修复未提升语义 |
 | `docs/ontology/policy_blind_review_v1_20261104.md` | **匿名独立 AI 盲评**：A=2/B=1/C=2；dialectic 无质量优势 |
 | `docs/灵魂完成度报告_v2_20261104.md` | **灵魂完成度 v2**：已完成的 policy/状态机/独立保真/全链；未完成与发布前置条件 |
 | `docs/目标重理解_v2.md` | **重新理解目标**：状态选层/目标路线/道审进 EML/本地辅助；先对齐再实现 |
