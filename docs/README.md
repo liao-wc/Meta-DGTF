@@ -7,6 +7,7 @@
 | 文档 | 用途 |
 |---|---|
 | `docs/research/README.md` | **可证伪研究议程 v0**：宇宙/文明/创造/命运四条线；全部 not_started，不冒充结果 |
+| `docs/ontology/answer_hygiene_guard_20261104.md` | **卫生门拦截**：合成“本可 ready+模板”被压成 false |
 | `docs/ontology/answer_hygiene_gate_20261104.md` | **卫生门**：模板泄漏强制非 ready；尚无真实拦截样本 |
 | `docs/ontology/answer_hygiene_20261104.md` | **答案卫生**：真实 pack 仍含 WEB-NEED；仅检测未阻断 |
 | `docs/ontology/answer_integrity_audit_20261104.md` | **答案完整性**：3/3 模板泄漏；clean_n=0 |

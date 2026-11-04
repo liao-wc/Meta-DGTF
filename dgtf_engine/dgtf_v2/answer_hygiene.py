@@ -29,3 +29,25 @@ def report(packed: dict) -> dict:
     res["schema"] = "dgtf.answer_hygiene.v0"
     res["note"] = "只检测，不自动改答案语义"
     return res
+
+
+def guard(packed: dict, answer_text: str = "") -> dict:
+    """卫生门：模板泄漏/危险标记存在时强制 answer_ready=False。"""
+    try:
+        views_txt = json.dumps(packed.get("views") or {}, ensure_ascii=False,
+                               default=str)
+    except Exception:  # noqa: BLE001
+        views_txt = str(packed.get("views") or {})
+    rep = scan(str(answer_text or "") + "\n" + views_txt)
+    rep["schema"] = "dgtf.answer_hygiene.v0"
+    rep["note"] = "只检测，不自动改答案语义"
+    packed["answer_hygiene"] = rep
+    dt = packed.get("decision_trace") or {}
+    if (not rep.get("clean")) and dt.get("answer_ready"):
+        dt["raw_answer_ready"] = bool(dt.get("raw_answer_ready") or True)
+        dt["answer_ready"] = False
+        dt["answer_ready_reason"] = (
+            "答案卫生未过：模板泄漏/危险成功标记 "
+            + ",".join((rep.get("markers") or [])
+                       + (rep.get("danger_claims") or []))[:120])
+    return rep
