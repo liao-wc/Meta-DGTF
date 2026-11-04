@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 144,
+ "n": 145,
  "counts": {
-  "mechanism": 83,
+  "mechanism": 84,
   "speculative": 4,
   "metaphor": 1,
   "partial": 7,
@@ -1492,6 +1492,17 @@
     "docs/ontology/empty_actions_fallback_20261104.md"
    ],
    "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C145",
+   "status": "mechanism",
+   "paths": [
+    "docs/descend_after_routefix_latest.json",
+    "scripts/test_descend_after_routefix.py"
+   ],
+   "exists": 2,
    "missing": [],
    "ok": true
   }
