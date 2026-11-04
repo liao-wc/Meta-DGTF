@@ -18,6 +18,14 @@
 - 道审固定 pending_human，**没有 dao_score**；
 - v0.1 只告警，不阻断推理。
 
+## Phase 1 shadow 读数（已记录，不参与默认评分）
+
+- zero_integrity：honest_unknown_n / n_events / integrity_ratio（None 不补分）；
+- tension_preservation：unresolved_kept / adjudications / preservation_ratio；
+- integration_gain：**固定 None + gain_measured=false**（未测不补分）；
+- generativity：events_total（probes+threads+meta）；
+- 全部标 ratio_kind=heuristic_shadow_not_quality_score。
+
 ## 尚未落地
 
 - 三种 traversal policy（descend/ascend/dialectic）尚未进入引擎；当前全部产物为 legacy_common；

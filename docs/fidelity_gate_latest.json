@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.fidelity_gate.v1",
- "ts": "2026-11-04 17:10:12",
+ "ts": "2026-11-04 17:30:23",
  "checks": [
   {
    "name": "trace_invariants",
@@ -34,7 +34,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/claims_audit.py --json docs/claims_audit_latest.json",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 33,\n \"counts\": {\n  \"mechanism\": 16,\n  \"speculative\": 4,\n  \"metaphor\": 1,\n  \"partial\": 4,\n  \"refuted\": 8\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 4,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
+    "stdout_tail": "{\n \"n\": 34,\n \"counts\": {\n  \"mechanism\": 17,\n  \"speculative\": 4,\n  \"metaphor\": 1,\n  \"partial\": 4,\n  \"refuted\": 8\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 4,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
     "stderr_tail": ""
    }
   },
@@ -52,7 +52,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_ontology.py",
     "rc": 0,
-    "stdout_tail": "PASS charter hash 稳定\nPASS charter 符号齐全\nPASS charter 八条规则\nPASS dao 不得有分数\nPASS 有真实产物可翻译\nPASS report schema\nPASS report 字段 zero\nPASS report 字段 tension\nPASS report 字段 integration\nPASS report 字段 generativity\nPASS report 字段 falsifiability\nPASS report 字段 traversal\nPASS report 字段 dao\nPASS report 字段 audit\nPASS 道审必须是 pending_human\nPASS 道审无分数\nPASS v0.1 不硬阻断\nPASS traversal 跨域→dialectic\nPASS traversal 新概念→ascend\nPASS traversal 现有框架→descend\nPASS traversal shadow 不执行\nPASS traversal 有层序计划\nTOTAL 0 FAIL\n",
+    "stdout_tail": "PASS charter hash 稳定\nPASS charter 符号齐全\nPASS charter 八条规则\nPASS dao 不得有分数\nPASS 有真实产物可翻译\nPASS report schema\nPASS report 字段 zero\nPASS report 字段 tension\nPASS report 字段 integration\nPASS report 字段 generativity\nPASS report 字段 falsifiability\nPASS report 字段 traversal\nPASS report 字段 dao\nPASS report 字段 audit\nPASS 零完整性含 shadow 比率\nPASS 张力含保留率\nPASS 整合 gain 未测不补分\nPASS 生成性含事件总数\nPASS 道审必须是 pending_human\nPASS 道审无分数\nPASS v0.1 不硬阻断\nPASS traversal 跨域→dialectic\nPASS traversal 新概念→ascend\nPASS traversal 现有框架→descend\nPASS traversal shadow 不执行\nPASS traversal 有层序计划\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },

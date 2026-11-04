@@ -45,3 +45,4 @@
 | C31 | 道审否决可登记/解除并命中最近产物 | veto registry + 自测 | docs/dao_audit/README.md；scripts/test_dao_audit.py | mechanism |
 | C32 | 改 route 顺序即可执行 descend | --route 1,0,both,all 实测 | docs/traversal_execution_test_20261104.json（dispatch 仍 0,1,both,all） | refuted |
 | C33 | 原初问题已转成可证伪议程结构 | 假设/观测/预测/反例/最小实验五字段校验 | docs/research/README.md；agenda_latest.json（4 条全部 not_started） | mechanism |
+| C34 | 负能力指标已 shadow 记录 | zero/tension/integration/generativity 读数 | docs/ontology/README.md；docs/ontology/latest.json | mechanism |

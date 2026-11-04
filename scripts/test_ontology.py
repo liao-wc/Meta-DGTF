@@ -41,6 +41,10 @@ def main() -> int:
         for k in ("zero", "tension", "integration", "generativity",
                   "falsifiability", "traversal", "dao", "audit"):
             ck("report 字段 " + k, k in r)
+        ck("零完整性含 shadow 比率", "integrity_ratio" in r["zero"])
+        ck("张力含保留率", "preservation_ratio" in r["tension"])
+        ck("整合 gain 未测不补分", r["integration"].get("gain_measured") is False and r["integration"].get("integration_gain") is None)
+        ck("生成性含事件总数", "events_total" in r["generativity"])
         ck("道审必须是 pending_human", r["dao"].get("status") == "pending_human")
         ck("道审无分数", "score" not in r["dao"])
         ck("v0.1 不硬阻断", r["audit"].get("hard_violations") == [])
