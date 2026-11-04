@@ -27867,7 +27867,11 @@ class MetaDGTF:
         for sk in dispatch["skipped"]:
             self.vp(f"   ⚠️ 跳过 {sk['entry']}：{sk['reason']}")
 
-        for entry in dispatch["order"]:
+        _ls_queue = list(dispatch["order"])
+        _ls_i = 0
+        while _ls_i < len(_ls_queue):
+            entry = _ls_queue[_ls_i]
+            _ls_i += 1
             if getattr(self, "_layer_sched", None) is not None:
                 _dec = self._layer_sched.before_layer(entry, self._results)
                 if _dec.get("action") == "skip":
@@ -27907,7 +27911,15 @@ class MetaDGTF:
                 self._results[entry] = self._run_layer(
                     entry, self._rounds.get(entry, 0))
                 if getattr(self, "_layer_sched", None) is not None:
-                    self._layer_sched.after_layer(entry, self._results.get(entry))
+                    _ls_added = self._layer_sched.after_layer(
+                        entry, self._results.get(entry))
+                    if _ls_added and self._layer_sched.enforce:
+                        for _a in _ls_added:
+                            if _a not in _ls_queue:
+                                _ls_queue.append(_a)
+                                self._rounds.setdefault(_a, 1)
+                                rounds.setdefault(_a, 1)
+                                self.vp(f"   ➕ [layer-sched] 按状态增加 {_a}")
             except Exception as exc:
                 logger.error("串行 %s 失败: %s", entry, exc, exc_info=True)
                 reason = self._note_layer_failure(entry, exc)
