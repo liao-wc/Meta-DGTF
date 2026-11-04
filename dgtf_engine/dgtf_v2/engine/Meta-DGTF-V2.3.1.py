@@ -31958,7 +31958,7 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
                         _warn = ("  ⚠️ 分母仅 "
                                  f"{_y} 条，分辨率 ≥{int(100 / _y)}pt，"
                                  "这个百分比只能当有无看，不能当程度看")
-                    f.write(f"\n**终局清算**：clean={stl.get('clean')}，"
+                    f.write(f"\n**终局清算**：过程 clean(过程)={stl.get('clean')}，"
                             f"遗留 {stl.get('leftover', 0)} 项，"
                             f"可判定覆盖率 {_xy}（{_cov_s}）{_warn}\n")
                     # ★ 快照 vs 终局：两个数不一样就说明后半程确实补回了
