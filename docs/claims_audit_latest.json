@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 219,
+ "n": 220,
  "counts": {
-  "mechanism": 114,
+  "mechanism": 115,
   "speculative": 4,
   "metaphor": 1,
   "partial": 7,
@@ -2257,6 +2257,17 @@
     "docs/blind_cli2/scores_reviewer.json"
    ],
    "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C221",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_release_readiness.py",
+    "docs/release_readiness_latest.json"
+   ],
+   "exists": 2,
    "missing": [],
    "ok": true
   }

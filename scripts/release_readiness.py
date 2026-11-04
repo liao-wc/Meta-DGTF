@@ -1,0 +1,92 @@
+# -*- coding: utf-8 -*-
+"""发版就绪审计：只读现有证据，零云、零行为修改。"""
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def _read_json(p):
+    try:
+        return json.loads(Path(p).read_text(encoding="utf-8", errors="replace"))
+    except Exception:
+        return {}
+
+
+def _read_text_any(p) -> str:
+    b = Path(p).read_bytes()
+    if b"\x00" in b[:200]:
+        return b.decode("utf-16", errors="replace")
+    return b.decode("utf-8", errors="replace")
+
+
+def _selftest():
+    for p in sorted(ROOT.glob("_audit_tmp/selftest_*.out"),
+                    key=lambda x: x.stat().st_mtime, reverse=True):
+        t = _read_text_any(p)
+        if "PASS app_selftest: PASS" in t:
+            return {"file": str(p.relative_to(ROOT)),
+                    "pass": "FAIL 0" in t,
+                    "line": t.strip().splitlines()[-1][:200]}
+    return {"file": "", "pass": False, "line": "no selftest evidence"}
+
+
+def audit() -> dict:
+    gate = _read_json(ROOT / "docs/fidelity_gate_latest.json")
+    claims = _read_json(ROOT / "docs/claims_audit_latest.json")
+    v8 = _read_json(ROOT / "docs/blind_standalone_v8/scores_reviewer.json")
+    v10 = _read_json(ROOT / "docs/blind_standalone_v10/scores_reviewer.json")
+    cli = _read_json(ROOT / "docs/blind_cli2/scores_reviewer.json")
+    st = _selftest()
+    try:
+        tags = subprocess.run(["git", "tag"], cwd=str(ROOT),
+                              capture_output=True, text=True).stdout.strip()
+    except Exception:
+        tags = ""
+    blockers = []
+    if int(gate.get("fail") or 0) != 0:
+        blockers.append("fidelity_gate fail")
+    if not st.get("pass"):
+        blockers.append("app_selftest not passing")
+    if not claims.get("ok"):
+        blockers.append("claims_audit not ok")
+    if v8 or v10 or cli:
+        best = max(int((v8.get("scores") or {}).get("overall") or 0),
+                   int((v10.get("scores") or {}).get("overall") or 0),
+                   int((cli.get("scores") or {}).get("overall") or 0))
+        if best < 5:
+            blockers.append("independent blind overall <5")
+    else:
+        blockers.append("no independent blind evidence")
+    blockers.append("no external human blind review on record")
+    blockers.append("standalone synthesis is CLI-only, not auto-integrated")
+    blockers.append("semantic premises still unproven in best-scoring answers")
+    _srv = (ROOT / "dgtf_app/server.py")
+    _m = re.search(r'APP_VERSION\s*=\s*"([^"]+)"',
+                   _srv.read_text(encoding="utf-8", errors="replace")) if _srv.is_file() else None
+    _tag_list = [x for x in tags.splitlines() if x.strip()]
+    return {
+        "schema": "dgtf.release_readiness.v1",
+        "app_version": (_m.group(1) if _m else ""),
+        "engine_version": "V2.3.1",
+        "gate": {"pass": gate.get("pass"), "fail": gate.get("fail")},
+        "claims": {"ok": claims.get("ok"), "n": claims.get("n"),
+                   "counts": claims.get("counts")},
+        "app_selftest": st,
+        "tags_count": len(_tag_list),
+        "latest_tags": _tag_list[-5:],
+        "blockers": blockers,
+        "release_allowed": False,
+        "reason": "语义/外部评审/自动接入仍不过；按报告 v3 不发版",
+    }
+
+
+if __name__ == "__main__":
+    d = audit()
+    out = ROOT / "docs/release_readiness_latest.json"
+    out.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(json.dumps(d, ensure_ascii=False, indent=1)[:4000])

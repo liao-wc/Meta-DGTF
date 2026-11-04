@@ -1,0 +1,40 @@
+{
+ "schema": "dgtf.release_readiness.v1",
+ "app_version": "2.3.4",
+ "engine_version": "V2.3.1",
+ "gate": {
+  "pass": 104,
+  "fail": 0
+ },
+ "claims": {
+  "ok": true,
+  "n": 220,
+  "counts": {
+   "mechanism": 115,
+   "speculative": 4,
+   "metaphor": 1,
+   "partial": 7,
+   "refuted": 93
+  }
+ },
+ "app_selftest": {
+  "file": "_audit_tmp\\selftest_round131.out",
+  "pass": true,
+  "line": "PASS app_selftest: PASS 481 / FAIL 0（rc=0）"
+ },
+ "tags_count": 338,
+ "latest_tags": [
+  "engine-V2.2.98",
+  "engine-V2.2.99",
+  "engine-V2.3.0",
+  "engine-V2.3.1",
+  "engine-v1.30.4"
+ ],
+ "blockers": [
+  "no external human blind review on record",
+  "standalone synthesis is CLI-only, not auto-integrated",
+  "semantic premises still unproven in best-scoring answers"
+ ],
+ "release_allowed": false,
+ "reason": "语义/外部评审/自动接入仍不过；按报告 v3 不发版"
+}
