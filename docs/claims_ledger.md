@@ -24,7 +24,7 @@
 2. 不允许把 mechanism 写成 validated；
 3. 每次提升状态必须引用可复现证据路径；
 4. C4–C7 若要推进，必须另立预注册实验，不能用户评审替代。
-| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（46/46 + blind 4/4） | mechanism |
+| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（47/47 + blind 4/4） | mechanism |
 | C14 | 预注册盲题可运行 | 新问题+运行前写定期望 | docs/blind_v1_results.json（4/4）；仍非外部盲评 | mechanism |
 | C15 | 外部盲评包可导出 | 匿名样本+rubric+评分模板 | docs/blind_review_v1/review_sheet.jsonl（8 条） | mechanism |
 | C16 | 过程保真与语义质量可分离 | 同批样本的过程分与语义 proxy 分 | docs/blind_review_v1/scores_summary_cloud_groups.json（盲测 1.33 / 生产 3.71）、blind_cloud_contrast_20261104.json（BL-03 local 1 vs cloud 3） | mechanism |
@@ -116,5 +116,5 @@
 | C102 | 本体/App 可观测 tokens/calls/每层成本 | build_report cost + UI | scripts/test_ontology_cost.py；dgtf_engine/dgtf_v2/ontology.py | mechanism |
 | C103 | 可按题面给出 policy 建议并进 plan | select_policy + plan 字段 | scripts/test_traversal_policy_select.py；dgtf_app/daosheng_mode.py | mechanism |
 | C104 | 引擎/App 已自动按建议切换 policy | 默认执行 | docs/ontology/state_driven_layers_v1.md（仅建议，不自动） | refuted |
-| C105 | 引擎默认用 policy 建议（shadow）且可观测来源 | select_policy + policy_source | scripts/test_traversal_policy_select.py；scripts/test_ontology_policy_source.py | mechanism |
+| C105 | 引擎默认用 policy 建议（shadow）且可观测来源 | select_policy + policy_source + 真实 shadow | docs/layer_scheduler_auto_suggest_real_20261104.json；scripts/test_layer_scheduler_auto_source.py | mechanism |
 | C106 | 引擎已自动切换并执行 policy 建议 | 默认执行 | 仅 shadow 显示来源，未自动执行（C104 仍 refuted） | refuted |
