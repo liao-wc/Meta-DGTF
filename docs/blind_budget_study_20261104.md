@@ -13,3 +13,10 @@
 - 「预算截断」不是 token/effort 不足，而是停止语义/readiness 判据的问题；
 - 默认 cloud auto 保持不变；后续应改收敛/readiness 判定，而不是暴力加预算；
 - 证据：docs/blind_cloud_one_result.json、blind_cloud_effort_high_20261104.json、blind_cloud_rounds2_20261104.json。
+
+## 扩展审计：verified 但截断
+
+- 扫描全部历史/归档产物：**37 份**产物满足 answer_quality=verified 且 answer_ready=false，且停因含体力耗尽/预算/截断；
+- 证据：docs/truncation_audit_latest.json；
+- 说明「verified 不代表 ready」是系统性口径问题，不是 BL-03 孤例；
+- 新增 C18（verified ⇒ ready）状态 refuted。
