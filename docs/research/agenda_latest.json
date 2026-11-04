@@ -1,0 +1,8 @@
+{
+ "schema": "dgtf.research_agenda.v0",
+ "n": 4,
+ "all_not_started": true,
+ "bad": [],
+ "ok": true,
+ "note": "结构可证伪 ≠ 已有实证结论；四条线全部 not_started"
+}

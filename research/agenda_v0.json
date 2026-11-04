@@ -1,0 +1,46 @@
+{
+ "schema": "dgtf.research_agenda.v0",
+ "note": "可证伪研究议程 v0：只登记假设/观测/预测/反例/最小实验；全部 not_started，不冒充已有结果。",
+ "lines": [
+  {
+   "id": "R-UNIVERSE",
+   "question": "宇宙的生成：DGTF 的 0/1/ing/&/all 是否对应可检验的生成动力学？",
+   "working_hypothesis": "DGTF 四层生成过程可映射为一个玩具生成系统，并给出基线之外的预测。",
+   "observable": "玩具系统的状态转移、吸引子/临界性、对初始条件的依赖。",
+   "prediction": "在指定参数区间，DGTF 映射应比随机/线性基线更准确预测下一状态。",
+   "falsifier": "若预测准确率不高于基线，或映射无法给出可区分观测，则该假设被证伪。",
+   "minimal_experiment": "实现一个最小 DGTF 元胞/图生成玩具模型，做预测与消融对照。",
+   "status": "not_started"
+  },
+  {
+   "id": "R-CIVILIZATION",
+   "question": "文明的演化：制度/科学/语言变迁是否呈现可比较的 0→1/ing/&/all 转变模式？",
+   "working_hypothesis": "跨文明历史转变中，可用 DGTF 状态序列编码出可迁移的模式。",
+   "observable": "可公开获取的文明史/制度/科学变迁事件序列。",
+   "prediction": "DGTF 编码在留出文明/时段上的转变预测优于朴素频率基线。",
+   "falsifier": "若留出预测无增益，或编码对专家标注不一致，则该假设被证伪。",
+   "minimal_experiment": "选 2–3 个公开历史数据集，做小规模编码与留出预测。",
+   "status": "not_started"
+  },
+  {
+   "id": "R-CREATIVITY",
+   "question": "创造的本质：系统是否产生“新问题/新连接/旧框架失效”，而不只是答案更稳？",
+   "working_hypothesis": "可定义生成性指标，使创造性输出与高质量重复输出可区分。",
+   "observable": "新问题数、跨域连接、旧框架失效标记；盲评者评分。",
+   "prediction": "生成性指标与盲评创造性评分正相关，且不被 answer_ready 完全解释。",
+   "falsifier": "若指标与盲评不相关，或完全由长度/质量分解释，则该指标无效。",
+   "minimal_experiment": "构造基线/生成两组输出，做盲评与指标相关性检验。",
+   "status": "not_started"
+  },
+  {
+   "id": "R-FATE",
+   "question": "命运是否确定/可预测：DGTF 能否区分可预测、混沌与开放系统？",
+   "working_hypothesis": "DGTF 的 decidability/uncertainty 读数可对应可预测性实验的差异。",
+   "observable": "不同系统（周期/混沌/随机）的预测误差随预测步长的变化。",
+   "prediction": "DGTF 读数能区分三类系统，并预测误差增长形态。",
+   "falsifier": "若三类系统读数无差异，或预测误差形态与基线不可区分，则假设被证伪。",
+   "minimal_experiment": "在周期/混沌/随机三类合成系统上做预测误差曲线对照。",
+   "status": "not_started"
+  }
+ ]
+}
