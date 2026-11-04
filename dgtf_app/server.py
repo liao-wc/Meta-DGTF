@@ -9483,6 +9483,7 @@ class Handler(BaseHTTPRequestHandler):
                                            "semantic": r0.get("semantic_state") or {},
                                            "layer_fidelity": r0.get("layer_fidelity") or {},
                                            "cost": r0.get("cost") or {},
+                                           "answer_hygiene": r0.get("answer_hygiene") or {},
                                            "scheduler": {"present": _ls0.get("present"),
                                                          "entry_policy": _ls0.get("entry_policy"),
                                                          "shadow": _ls0.get("shadow"),
