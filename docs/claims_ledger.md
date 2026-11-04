@@ -24,7 +24,7 @@
 2. 不允许把 mechanism 写成 validated；
 3. 每次提升状态必须引用可复现证据路径；
 4. C4–C7 若要推进，必须另立预注册实验，不能用户评审替代。
-| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（77/77 + blind 4/4） | mechanism |
+| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（78/78 + blind 4/4） | mechanism |
 | C14 | 预注册盲题可运行 | 新问题+运行前写定期望 | docs/blind_v1_results.json（4/4）；仍非外部盲评 | mechanism |
 | C15 | 外部盲评包可导出 | 匿名样本+rubric+评分模板 | docs/blind_review_v1/review_sheet.jsonl（8 条） | mechanism |
 | C16 | 过程保真与语义质量可分离 | 同批样本的过程分与语义 proxy 分 | docs/blind_review_v1/scores_summary_cloud_groups.json（盲测 1.33 / 生产 3.71）、blind_cloud_contrast_20261104.json（BL-03 local 1 vs cloud 3） | mechanism |
@@ -170,7 +170,9 @@
 | C156 | 只用进程 env 判定“无云 key”是正确的 | 环境复查 | docs/ontology/answer_capability_plan_20261104.md（.env 中有 DGTF_API_KEY） | refuted |
 | C157 | 云 API 真跑可产出答案文本 | 真云 dialectic | docs/cloud_dialectic_full_latest.json；scripts/test_cloud_dialectic_full.py | mechanism |
 | C158 | 云 dialectic 可达 all 终点 | 云完整+续跑 | docs/cloud_dialectic_resume2_latest.json（views 全四层，reached_end=true） | mechanism |
-| C159 | 云答案 ready | 真云 dialectic | docs/cloud_dialectic_resume2_latest.json（verified 但 ready=false，预算截断） | refuted |
+| C159 | 云答案 ready | 真云完整 dialectic | docs/cloud_dialectic_final_latest.json（verified, ready=true） | mechanism |
 | C160 | 云答案可达 verified | 真云续跑 | docs/cloud_dialectic_resume2_latest.json（quality=verified） | mechanism |
 | C161 | CLI 支持 resume_ckpt 续跑已完成层 | --resume-ckpt | scripts/test_resume_ckpt_cli.py；docs/ontology/resume_ckpt_cli_20261105.md | mechanism |
 | C162 | 续跑预算低于快照累计消耗仍可继续 | 云续跑实验 | docs/ontology/resume_ckpt_cli_20261105.md（立即 token 预算到点） | refuted |
+| C163 | 云 dialectic 可四层到 all 且 verified+ready=true | 真云完整跑 | docs/cloud_dialectic_final_latest.json；scripts/test_cloud_dialectic_final.py | mechanism |
+| C164 | 云 dialectic 成本可忽略 | 成本读数 | docs/cloud_dialectic_final_latest.json（146 calls / 1,197,680 tokens） | refuted |

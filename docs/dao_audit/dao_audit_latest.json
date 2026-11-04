@@ -1,10 +1,12 @@
 {
  "schema": "dgtf.dao_audit.v0",
- "ts": "2026-11-05 00:02:58",
+ "ts": "2026-11-05 01:03:21",
  "charter_hash": "34bab8ceb08b90e581d90a49f36a0cb404dacc6d835f3b42d5e088404aa8c1f6",
  "charter_version": "0.1",
  "n": 10,
  "packs": [
+  "20261105_005909_如何理解创造与秩序的关系.packed.json",
+  "20261105_002408_如何理解创造与秩序的关系.packed.json",
   "20261104_235953_如何理解创造与秩序的关系.packed.json",
   "20261104_233819_如何理解创造与秩序的关系.packed.json",
   "20261104_233453_如何理解创造与秩序的关系.packed.json",
@@ -12,16 +14,14 @@
   "20261104_230252_如何理解创造与秩序的关系.packed.json",
   "20261104_061716_成年人的正常静息心率范围是多少.packed.json",
   "20261104_053142_本地推理链路应继续使用torch还是.packed.json",
-  "20261104_052737_本地推理链路应继续使用torch还是.packed.json",
-  "20261104_043337_本地推理链路应继续使用torch还是.packed.json",
-  "20261104_034859_报告是否应强制引用evidence_i.packed.json"
+  "20261104_052737_本地推理链路应继续使用torch还是.packed.json"
  ],
  "questions": [
   {
    "q": "当前指标是否在遮蔽问题？",
    "answer": "pending_human",
    "signal": {
-    "closure_candidate": 5
+    "closure_candidate": 4
    }
   },
   {
@@ -32,7 +32,7 @@
    "q": "当前闭合是否过早？",
    "answer": "warnings",
    "signal": {
-    "closure_candidate": 5
+    "closure_candidate": 4
    }
   },
   {
@@ -46,14 +46,14 @@
    "q": "& 是否被强行消解？",
    "answer": "warnings",
    "signal": {
-    "both_entered_but_no_tension": 7
+    "both_entered_but_no_tension": 8
    }
   },
   {
    "q": "all 是否只是清空 leftover？",
    "answer": "warnings",
    "signal": {
-    "closure_candidate": 5
+    "closure_candidate": 4
    }
   },
   {
@@ -64,7 +64,7 @@
    "q": "本轮是否允许被质疑/回退？",
    "answer": "pending_human",
    "signal": {
-    "falsifiability_weak": 8
+    "falsifiability_weak": 7
    }
   }
  ],

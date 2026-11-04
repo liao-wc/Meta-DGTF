@@ -1,0 +1,52 @@
+{
+ "schema": "dgtf.cloud_dialectic_final.v1",
+ "pack": "20261105_005909_如何理解创造与秩序的关系.packed.json",
+ "policy": "dialectic",
+ "goal": {
+  "policy": "dialectic",
+  "start": "descend|ascend",
+  "end": "all",
+  "started": true,
+  "reached_end": true,
+  "traversed": [
+   "0",
+   "1",
+   "both",
+   "all"
+  ],
+  "can_stop": true
+ },
+ "views": [
+  "0",
+  "1",
+  "both",
+  "all"
+ ],
+ "tokens": 1197680,
+ "calls": 146,
+ "quality": {
+  "ready": true,
+  "quality": "verified",
+  "reason": "非事实题：四层过程合同全达标且答案非空"
+ },
+ "answer_available": true,
+ "answer_summary": "子问题2：对于一段具体代码或接口，其第二次、第三次被非官方引用的日期在现有公开平台上不可查——引用文本不登记引用次序，检索日志不公开，因此无法与10月31日发布方补充解释的日期比较早晚。子问题4：本对话反复将版本号作为证据引用，这一行为已构成「被用旧」的可观察动作，属于「反复引用」类，因为每次引用都有引用者（第二人）在场，且引用文本落在对话记录中。子问题5：不能为「互相生成」的每一圈推进给出具体触发条件；尺度作为变量在现有材料下只是事后叙述的补丁，因为触发事件（如规则改写、命名决策）没有留下可指认的记录。",
+ "md_has_answer_section": true,
+ "md_hygiene": {
+  "markers": [],
+  "danger_claims": [],
+  "contradictions": [],
+  "clean": true,
+  "chars": 63307
+ },
+ "answer_hygiene": {
+  "markers": [],
+  "danger_claims": [],
+  "contradictions": [],
+  "clean": true,
+  "chars": 205323,
+  "schema": "dgtf.answer_hygiene.v0",
+  "note": "只检测，不自动改答案语义"
+ },
+ "note": "真云完整 dialectic：146 calls 1197680 tokens；all 3圈体力耗尽"
+}
