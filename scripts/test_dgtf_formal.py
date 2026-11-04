@@ -49,6 +49,14 @@ lay["entered"] = True; lay["rounds"] = 0; lay["stop"] = ""
 r = validate_trace(build_trace(bad))
 ck("I5 能判红：进入层圈数为 0", "I5" in r["hard_failures"], r["hard_failures"])
 
+
+# I6：verified 但未 ready 且无原因 ⇒ 判红
+bad = copy.deepcopy(pack)
+q = bad.setdefault("quality", {})
+q["answer_quality"] = "verified"; q["answer_ready"] = False; q["answer_ready_reason"] = ""
+r = validate_trace(build_trace(bad))
+ck("I6 能判红：verified 未 ready 且无原因", "I6" in r["hard_failures"], r["hard_failures"])
+
 print("TOTAL", len(fails), "FAIL")
 raise SystemExit(1 if fails else 0)
 
