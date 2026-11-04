@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 296,
+ "n": 298,
  "counts": {
-  "mechanism": 162,
+  "mechanism": 163,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
-  "refuted": 119
+  "refuted": 120
  },
  "missing": [],
  "bad": [],
@@ -3036,6 +3036,26 @@
    "status": "mechanism",
    "paths": [
     "scripts/dgtf_trace_check.py"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C298",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_jump_stack.py"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C299",
+   "status": "refuted",
+   "paths": [
+    "docs/ontology/jump_stack_semantics_20261105.md"
    ],
    "exists": 1,
    "missing": [],
