@@ -101,11 +101,21 @@ def falsifiability(packed: dict) -> dict:
 def traversal(packed: dict) -> dict:
     raw = str(packed.get("traversal_policy") or
               _d(packed.get("dgtf_ontology")).get("traversal") or "")
-    if not raw:
+    if raw:
+        return {"policy": raw if raw in TRAVERSALS else "unknown",
+                "explicit": True, "executed": True, "raw": raw}
+    try:
+        from .traversal import select_policy
+        plan = select_policy(str(packed.get("question") or ""),
+                             packed.get("route"))
+        plan["explicit"] = False
+        plan["note"] = ("旧产物无 traversal_policy；本项是 shadow 计划，"
+                        "executed=false，未改变引擎层序")
+        return plan
+    except Exception:  # noqa: BLE001
         return {"policy": "legacy_common", "explicit": False,
+                "executed": False,
                 "note": "旧产物无 traversal_policy；共同骨架，不是三种路径"}
-    return {"policy": raw if raw in TRAVERSALS else "unknown",
-            "explicit": True, "raw": raw}
 
 
 def build_report(packed: dict) -> dict:

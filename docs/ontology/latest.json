@@ -193,9 +193,20 @@
     "note": "有残余风险且含反例条件才记 true；否则 false，不补分"
    },
    "traversal": {
-    "policy": "legacy_common",
-    "explicit": false,
-    "note": "旧产物无 traversal_policy；共同骨架，不是三种路径"
+    "policy": "dialectic",
+    "reason": "未命中规则，按交替生成保守规划",
+    "order": [
+     "0",
+     "1",
+     "both",
+     "0",
+     "1",
+     "all"
+    ],
+    "shadow": true,
+    "executed": false,
+    "note": "旧产物无 traversal_policy；本项是 shadow 计划，executed=false，未改变引擎层序",
+    "explicit": false
    },
    "dao": {
     "audited": false,
@@ -256,9 +267,18 @@
     "note": "有残余风险且含反例条件才记 true；否则 false，不补分"
    },
    "traversal": {
-    "policy": "legacy_common",
-    "explicit": false,
-    "note": "旧产物无 traversal_policy；共同骨架，不是三种路径"
+    "policy": "descend",
+    "reason": "题面已有框架/默认/去留判断",
+    "order": [
+     "1",
+     "0",
+     "both",
+     "all"
+    ],
+    "shadow": true,
+    "executed": false,
+    "note": "旧产物无 traversal_policy；本项是 shadow 计划，executed=false，未改变引擎层序",
+    "explicit": false
    },
    "dao": {
     "audited": false,
@@ -319,9 +339,18 @@
     "note": "有残余风险且含反例条件才记 true；否则 false，不补分"
    },
    "traversal": {
-    "policy": "legacy_common",
-    "explicit": false,
-    "note": "旧产物无 traversal_policy；共同骨架，不是三种路径"
+    "policy": "descend",
+    "reason": "题面已有框架/默认/去留判断",
+    "order": [
+     "1",
+     "0",
+     "both",
+     "all"
+    ],
+    "shadow": true,
+    "executed": false,
+    "note": "旧产物无 traversal_policy；本项是 shadow 计划，executed=false，未改变引擎层序",
+    "explicit": false
    },
    "dao": {
     "audited": false,
@@ -381,9 +410,18 @@
     "note": "有残余风险且含反例条件才记 true；否则 false，不补分"
    },
    "traversal": {
-    "policy": "legacy_common",
-    "explicit": false,
-    "note": "旧产物无 traversal_policy；共同骨架，不是三种路径"
+    "policy": "descend",
+    "reason": "题面已有框架/默认/去留判断",
+    "order": [
+     "1",
+     "0",
+     "both",
+     "all"
+    ],
+    "shadow": true,
+    "executed": false,
+    "note": "旧产物无 traversal_policy；本项是 shadow 计划，executed=false，未改变引擎层序",
+    "explicit": false
    },
    "dao": {
     "audited": false,
@@ -444,9 +482,18 @@
     "note": "有残余风险且含反例条件才记 true；否则 false，不补分"
    },
    "traversal": {
-    "policy": "legacy_common",
-    "explicit": false,
-    "note": "旧产物无 traversal_policy；共同骨架，不是三种路径"
+    "policy": "descend",
+    "reason": "题面已有框架/默认/去留判断",
+    "order": [
+     "1",
+     "0",
+     "both",
+     "all"
+    ],
+    "shadow": true,
+    "executed": false,
+    "note": "旧产物无 traversal_policy；本项是 shadow 计划，executed=false，未改变引擎层序",
+    "explicit": false
    },
    "dao": {
     "audited": false,
