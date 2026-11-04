@@ -11,3 +11,5 @@
 - overall：整体语义质量（不评文风）。
 
 评分写入 scores_template.csv 的对应 review_id 行；不要新增/删除行。
+
+> 样本含 readiness 字段（answer_ready/quality/reason/flags）；若答案被预算截断或未 ready，按实际答案评分，不按“潜力”评分。

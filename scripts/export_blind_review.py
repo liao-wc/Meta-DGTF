@@ -52,8 +52,14 @@ for r in (blind.get("rows") or []):
         continue
     d = json.loads(pk.read_text(encoding="utf-8", errors="replace"))
     rid = "review-" + hashlib.sha256(pk.name.encode("utf-8")).hexdigest()[:10]
+    _q = d.get("quality") or {}
+    _ready = {"answer_ready": _q.get("answer_ready"),
+              "answer_quality": _q.get("answer_quality"),
+              "reason": str(_q.get("answer_ready_reason") or "")[:160],
+              "flags": list(_q.get("flags") or [])[:8]}
     rows.append({"review_id": rid, "question": str(d.get("question") or ""),
-                 "answer": _answer(d), "process_signature": _sig(d)})
+                 "answer": _answer(d), "process_signature": _sig(d),
+                 "readiness": _ready})
     mapping[rid] = {"source": "blind_v1", "pack": pk.name, "case": r.get("id")}
 
 for f in sorted((ROOT / "outputs").glob("*.packed.json"),
@@ -67,8 +73,14 @@ for f in sorted((ROOT / "outputs").glob("*.packed.json"),
     rid = "review-" + hashlib.sha256(f.name.encode("utf-8")).hexdigest()[:10]
     if any(x["review_id"] == rid for x in rows):
         continue
+    _q = d.get("quality") or {}
+    _ready = {"answer_ready": _q.get("answer_ready"),
+              "answer_quality": _q.get("answer_quality"),
+              "reason": str(_q.get("answer_ready_reason") or "")[:160],
+              "flags": list(_q.get("flags") or [])[:8]}
     rows.append({"review_id": rid, "question": str(d.get("question") or ""),
-                 "answer": _answer(d), "process_signature": _sig(d)})
+                 "answer": _answer(d), "process_signature": _sig(d),
+                 "readiness": _ready})
     mapping[rid] = {"source": "verified_production", "pack": f.name, "case": ""}
     if sum(1 for x in mapping.values() if x["source"] == "verified_production") >= 4:
         break
