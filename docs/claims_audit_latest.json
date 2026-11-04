@@ -1077,8 +1077,8 @@
    "id": "C105",
    "status": "mechanism",
    "paths": [
-    "scripts/test_traversal_policy_select.py",
-    "scripts/test_ontology_policy_source.py"
+    "docs/layer_scheduler_auto_suggest_real_20261104.json",
+    "scripts/test_layer_scheduler_auto_source.py"
    ],
    "exists": 2,
    "missing": [],

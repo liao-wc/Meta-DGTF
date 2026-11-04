@@ -1,0 +1,31 @@
+{
+ "schema": "dgtf.layer_scheduler_auto_suggest_real.v1",
+ "pack": "20261104_205744_水的沸点是多少.packed.json",
+ "question": "水的沸点是多少",
+ "entry_policy": "ascend",
+ "policy_source": "auto_suggest",
+ "shadow": true,
+ "goal": {
+  "policy": "ascend",
+  "start": "0",
+  "end": "1",
+  "started": true,
+  "reached_end": true,
+  "traversed": [
+   "0",
+   "1"
+  ],
+  "can_stop": true
+ },
+ "views": [
+  "0",
+  "1"
+ ],
+ "tokens": 77012,
+ "calls": 59,
+ "quality": {
+  "answer_ready": false,
+  "answer_quality": "unverified"
+ },
+ "note": "真实 shadow：未设 env/config policy，引擎 auto_suggest 选中 ascend；只记录不执行"
+}
