@@ -43,3 +43,4 @@
 | C29 | 三种 traversal 可 shadow 规划 | 规则选择 + 层序计划 + executed=false | docs/ontology/latest.json；scripts/test_ontology.py | mechanism |
 | C30 | 三种 traversal 已实际执行 | 引擎层序切换/AB | docs/ontology/latest.json（executed=false） | refuted |
 | C31 | 道审否决可登记/解除并命中最近产物 | veto registry + 自测 | docs/dao_audit/README.md；scripts/test_dao_audit.py | mechanism |
+| C32 | 改 route 顺序即可执行 descend | --route 1,0,both,all 实测 | docs/traversal_execution_test_20261104.json（dispatch 仍 0,1,both,all） | refuted |

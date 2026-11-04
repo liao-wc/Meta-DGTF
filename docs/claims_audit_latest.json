@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 31,
+ "n": 32,
  "counts": {
   "mechanism": 15,
   "speculative": 4,
   "metaphor": 1,
   "partial": 4,
-  "refuted": 7
+  "refuted": 8
  },
  "missing": [],
  "bad": [],
@@ -306,6 +306,16 @@
     "scripts/test_dao_audit.py"
    ],
    "exists": 2,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C32",
+   "status": "refuted",
+   "paths": [
+    "docs/traversal_execution_test_20261104.json"
+   ],
+   "exists": 1,
    "missing": [],
    "ok": true
   }
