@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.fidelity_gate.v1",
- "ts": "2026-11-04 16:43:47",
+ "ts": "2026-11-04 16:46:34",
  "checks": [
   {
    "name": "trace_invariants",
@@ -34,7 +34,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/claims_audit.py --json docs/claims_audit_latest.json",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 27,\n \"counts\": {\n  \"mechanism\": 12,\n  \"speculative\": 4,\n  \"metaphor\": 1,\n  \"partial\": 4,\n  \"refuted\": 6\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 4,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
+    "stdout_tail": "{\n \"n\": 28,\n \"counts\": {\n  \"mechanism\": 13,\n  \"speculative\": 4,\n  \"metaphor\": 1,\n  \"partial\": 4,\n  \"refuted\": 6\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 4,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
     "stderr_tail": ""
    }
   },
@@ -55,6 +55,15 @@
     "stdout_tail": "PASS charter hash 稳定\nPASS charter 符号齐全\nPASS charter 八条规则\nPASS dao 不得有分数\nPASS 有真实产物可翻译\nPASS report schema\nPASS report 字段 zero\nPASS report 字段 tension\nPASS report 字段 integration\nPASS report 字段 generativity\nPASS report 字段 falsifiability\nPASS report 字段 traversal\nPASS report 字段 dao\nPASS report 字段 audit\nPASS 道审必须是 pending_human\nPASS 道审无分数\nPASS v0.1 不硬阻断\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
+  },
+  {
+   "name": "dao_audit",
+   "result": {
+    "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/dao_audit.py --latest 10 --check",
+    "rc": 0,
+    "stdout_tail": "{\n \"n\": 10,\n \"veto\": false,\n \"vetdict\": \"NO_HARD_VETO\",\n \"hard_violations\": [],\n \"questions\": [\n  \"pending_human\",\n  \"pending_human\",\n  \"warnings\",\n  \"warnings\",\n  \"warnings\",\n  \"warnings\",\n  \"pending_human\",\n  \"pending_human\"\n ]\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\dao_audit\\dao_audit_latest.json\n",
+    "stderr_tail": ""
+   }
   }
  ],
  "blind_evidence": {
@@ -73,7 +82,7 @@
  },
  "claims_ledger": true,
  "claims_has_speculative": true,
- "pass": 6,
+ "pass": 7,
  "fail": 0,
  "ok": true
 }

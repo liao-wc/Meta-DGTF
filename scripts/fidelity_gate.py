@@ -50,6 +50,9 @@ def main() -> int:
                                           "--check"])})
     out["checks"].append({"name": "ontology_contract",
                           "result": _run([PY, "scripts/test_ontology.py"])})
+    out["checks"].append({"name": "dao_audit",
+                          "result": _run([PY, "scripts/dao_audit.py",
+                                          "--latest", "10", "--check"])})
     blind = ROOT / "docs" / "blind_v1_results.json"
     out["blind_evidence"] = None
     if blind.is_file():
