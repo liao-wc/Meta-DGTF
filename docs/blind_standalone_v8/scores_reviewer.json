@@ -1,0 +1,14 @@
+{
+ "reviewer": "fresh-blind-standalone-v8",
+ "blind_package": "docs/blind_standalone_v8/answer.md",
+ "scores": {
+  "directness": 5,
+  "substance": 5,
+  "falsifiability": 5,
+  "tension": 5,
+  "novelty": 4,
+  "overall": 5
+ },
+ "biggest_defect": "『创造₁独立于秩序』这一枢轴只被断言、未被论证：创造₁被定义为『相对既有约束集不可推导的差异』，而不可推导性只有在给定约束集（即秩序）时才成立，故秩序至少是其关系性前提；答案用『参照边界』与『构成条件』的区分挡开这一点，却未论证为何参照不算构成，也未交代没有任何约束集可参照时『本体论创造』是否还存在。",
+ "note": "独立 fresh 评审；只读一段外部综合答案；未做外部核验"
+}
