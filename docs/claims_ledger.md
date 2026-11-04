@@ -24,7 +24,7 @@
 2. 不允许把 mechanism 写成 validated；
 3. 每次提升状态必须引用可复现证据路径；
 4. C4–C7 若要推进，必须另立预注册实验，不能用户评审替代。
-| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（66/66 + blind 4/4） | mechanism |
+| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（67/67 + blind 4/4） | mechanism |
 | C14 | 预注册盲题可运行 | 新问题+运行前写定期望 | docs/blind_v1_results.json（4/4）；仍非外部盲评 | mechanism |
 | C15 | 外部盲评包可导出 | 匿名样本+rubric+评分模板 | docs/blind_review_v1/review_sheet.jsonl（8 条） | mechanism |
 | C16 | 过程保真与语义质量可分离 | 同批样本的过程分与语义 proxy 分 | docs/blind_review_v1/scores_summary_cloud_groups.json（盲测 1.33 / 生产 3.71）、blind_cloud_contrast_20261104.json（BL-03 local 1 vs cloud 3） | mechanism |
@@ -152,3 +152,5 @@
 | C138 | 卫生检测 clean 等于 dialectic 答案可用 | 补丁后真跑 | docs/after_residual_dialectic_real_latest.json（ready=false, unverified） | refuted |
 | C139 | 三 policy 已完成第二轮匿名独立 AI 盲评 | blind v2 | docs/ontology/policy_blind_review_v2_20261104.md；docs/blind_policy_v2/scores_reviewer.json | mechanism |
 | C140 | 标签/卫生修复提升了盲评语义分 | blind v1 vs v2 | docs/blind_policy_v2/scores_reviewer.json（overall A=2,B=2,C=2） | refuted |
+| C141 | 显化说明 route 优先显示实走顺序 | route display fix | scripts/test_route_display.py；docs/ontology/route_display_20261104.md | mechanism |
+| C142 | 旧 descend 产物的 route 显示已一致 | 真实旧产物 | docs/ontology/route_display_20261104.md（旧产物未重写） | refuted |
