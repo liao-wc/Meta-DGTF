@@ -9481,6 +9481,7 @@ class Handler(BaseHTTPRequestHandler):
                                            "integration": (r0.get("integration") or {}).get("mode"),
                                            "dao": (r0.get("dao") or {}).get("status"),
                                            "semantic": r0.get("semantic_state") or {},
+                                           "layer_fidelity": r0.get("layer_fidelity") or {},
                                            "scheduler": {"present": _ls0.get("present"),
                                                          "entry_policy": _ls0.get("entry_policy"),
                                                          "shadow": _ls0.get("shadow"),

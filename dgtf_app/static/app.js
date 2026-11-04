@@ -2731,6 +2731,10 @@ function renderDash(d) {
         + esc(String(_fidOnt.policy)) + ' · 张力 '
         + esc(String(_fidOnt.tension_kept != null ? _fidOnt.tension_kept : '-'))
         + ' · ' + esc(String(_fidOnt.integration || '-'));
+      const _fidLF = _fidOnt.layer_fidelity || {};
+      if (_fidLF.n) {
+        _fidLine += ' · 独立保真 ' + esc(String(_fidLF.ok_n || 0)) + '/' + esc(String(_fidLF.n));
+      }
       const _fidSem = _fidOnt.semantic || {};
       if (_fidSem.zero && _fidSem.zero.kind) {
         _fidLine += ' · 语义 0=' + esc(String(_fidSem.zero.kind))
