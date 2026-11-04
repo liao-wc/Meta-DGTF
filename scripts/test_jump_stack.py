@@ -34,4 +34,7 @@ assert s2.depth()==2, s2.trace
 assert s2.next_layer()=='0'
 s2.on_executed('0')
 assert s2.depth()==1, s2.trace
+engine=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.3.1.py').read_text(encoding='utf-8')
+assert '_ls_frames' in engine and '子路线，终点' in engine
+assert '返回父路线' in engine
 print('TOTAL 0 FAIL')

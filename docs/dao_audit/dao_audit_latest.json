@@ -1,10 +1,12 @@
 {
  "schema": "dgtf.dao_audit.v0",
- "ts": "2026-11-05 06:48:33",
+ "ts": "2026-11-05 07:02:37",
  "charter_hash": "34bab8ceb08b90e581d90a49f36a0cb404dacc6d835f3b42d5e088404aa8c1f6",
  "charter_version": "0.1",
  "n": 10,
  "packs": [
+  "20261105_065710_如何理解创造与秩序的关系.packed.json",
+  "20261105_065645_如何理解创造与秩序的关系.packed.json",
   "20261105_062957_如何理解创造与秩序的关系.packed.json",
   "20261105_061402_如何理解创造与秩序的关系.packed.json",
   "20261105_055659_如何理解创造与秩序的关系.packed.json",
@@ -12,9 +14,7 @@
   "20261105_032732_如何理解创造与秩序的关系.packed.json",
   "20261105_031147_如何理解创造与秩序的关系.packed.json",
   "20261105_025521_如何理解创造与秩序的关系.packed.json",
-  "20261105_023906_如何理解创造与秩序的关系.packed.json",
-  "20261105_021125_如何理解创造与秩序的关系.packed.json",
-  "20261105_020043_如何理解创造与秩序的关系.packed.json"
+  "20261105_023906_如何理解创造与秩序的关系.packed.json"
  ],
  "questions": [
   {
@@ -39,14 +39,14 @@
    "q": "0 是否被当成失败？",
    "answer": "warnings",
    "signal": {
-    "unclassified_zero": 4
+    "unclassified_zero": 3
    }
   },
   {
    "q": "& 是否被强行消解？",
    "answer": "warnings",
    "signal": {
-    "both_entered_but_no_tension": 3
+    "both_entered_but_no_tension": 4
    }
   },
   {

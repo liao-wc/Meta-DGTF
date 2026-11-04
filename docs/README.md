@@ -49,6 +49,7 @@
 | `docs/ontology/relation_synthesis_20261105.md` | **关系综合候选**：tentative；不改 ready |
 | `docs/ontology/relation_focus_gate_20261105.md` | **关系聚焦门**：子问题清单不得 ready |
 | `docs/ontology/candidate_vs_answer_conflict_20261105.md` | **候选 vs 答案冲突**：A 类矛盾可识别 |
+| `docs/ontology/policy_frame_return_20261105.md` | **子帧返回真跑**：快照复用返回父路线 |
 | `docs/ontology/jump_stack_semantics_20261105.md` | **跳转调用栈**：子目标完成再返回父目标 |
 | `docs/ontology/dialectic_start_real_20261105.md` | **新 dialectic 部分真跑**：第一层 1；前缀未跑完 |
 | `docs/ontology/policy_start_redefinition_20261105.md` | **入口重定义**：ascend 0→1 / descend 1→0 / dialectic 1→0→1 |

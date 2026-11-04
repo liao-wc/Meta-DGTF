@@ -24,7 +24,8 @@ qj=q.take_policy_jump()
 assert qj.get('target')=='descend' and qj.get('queued') is True, qj
 engine=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.3.1.py').read_text(encoding='utf-8')
 assert 'take_policy_jump' in engine
-assert 'policy_start' in engine
+assert '_ls_frames' in engine
+assert '子路线，终点' in engine
 assert 'DGTF_POLICY_PLAN' in engine
 assert 'queue_policy' in engine
 print('TOTAL 0 FAIL', seq)

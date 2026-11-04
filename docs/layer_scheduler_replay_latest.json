@@ -1,10 +1,64 @@
 {
  "schema": "dgtf.layer_scheduler_replay.v0",
  "n": 20,
- "entries": 60,
+ "entries": 58,
  "planned_skips": 0,
  "risk_rows": 0,
  "rows": [
+  {
+   "route": [
+    "0",
+    "1"
+   ],
+   "planned_skips": [],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    }
+   ],
+   "pack": "20261105_065710_如何理解创造与秩序的关系.packed.json"
+  },
+  {
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "planned_skips": [],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "both",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "all",
+     "planned": "run",
+     "why": ""
+    }
+   ],
+   "pack": "20261105_065645_如何理解创造与秩序的关系.packed.json"
+  },
   {
    "route": [
     "0",
@@ -478,72 +532,6 @@
     }
    ],
    "pack": "20261104_061716_成年人的正常静息心率范围是多少.packed.json"
-  },
-  {
-   "route": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "1",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "both",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "all",
-     "planned": "run",
-     "why": ""
-    }
-   ],
-   "pack": "20261104_053142_本地推理链路应继续使用torch还是.packed.json"
-  },
-  {
-   "route": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "1",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "both",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "all",
-     "planned": "run",
-     "why": ""
-    }
-   ],
-   "pack": "20261104_052737_本地推理链路应继续使用torch还是.packed.json"
   }
  ],
  "guard": {},

@@ -1,0 +1,29 @@
+{
+ "schema": "dgtf.policy_frame_return.v1",
+ "pack": "20261105_065710_如何理解创造与秩序的关系.packed.json",
+ "goal": {
+  "policy": "ascend",
+  "start": "0",
+  "start_layers": [
+   "0",
+   "1"
+  ],
+  "start_policies": [
+   "ascend"
+  ],
+  "start_completed": true,
+  "end": "1",
+  "started": true,
+  "reached_end": true,
+  "traversed": [
+   "0",
+   "1"
+  ],
+  "can_stop": true
+ },
+ "jump_policy": true,
+ "return_observed": true,
+ "via": "snapshot",
+ "tokens": 197375,
+ "calls": 39
+}
