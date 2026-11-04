@@ -22,6 +22,16 @@
 3. 回收为 `scores.csv` 后运行：`python scripts/score_blind_review.py`；
 4. 汇总结果写 `scores_summary.json`，并回填 Claims Ledger C12。
 
+## 云端独立评审（proxy，2026-11-04）
+
+- 用 deepseek-chat 对 8 条匿名样本按 rubric 打分（**非人类外部盲评**，同属 DeepSeek 家族，存在同源偏差）；
+- 总体 mean **2.52**；
+  - 4 条 blind_v1（local 链）：mean **1.33**；
+  - 4 条 verified production：mean **3.71**；
+- 结论：**过程保真 ≠ 语义质量**；本轮 local 盲测过程 4/4 保真，但语义代理分很低；
+- C12 仍为 **partial**：没有人类/真正独立外部评审，就不能宣称语义验证完成；
+- 证据：scores_cloud_judge.csv、scores_summary_cloud_groups.json、cloud_judge_meta.json。
+
 ## 当前状态
 
 - 包已导出：8 条；

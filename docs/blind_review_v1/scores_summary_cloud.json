@@ -1,0 +1,55 @@
+{
+ "schema": "dgtf.blind_review.scores.v1",
+ "n": 8,
+ "mean": 2.521,
+ "rows": [
+  {
+   "review_id": "review-979c098823",
+   "mean": 1.333,
+   "n_fields": 6,
+   "comments": "cloud-proxy"
+  },
+  {
+   "review_id": "review-7f89e6d80f",
+   "mean": 1.333,
+   "n_fields": 6,
+   "comments": "cloud-proxy"
+  },
+  {
+   "review_id": "review-c6612efb86",
+   "mean": 1.333,
+   "n_fields": 6,
+   "comments": "cloud-proxy"
+  },
+  {
+   "review_id": "review-4b8b14e552",
+   "mean": 1.333,
+   "n_fields": 6,
+   "comments": "cloud-proxy"
+  },
+  {
+   "review_id": "review-00a7afa018",
+   "mean": 3.833,
+   "n_fields": 6,
+   "comments": "cloud-proxy"
+  },
+  {
+   "review_id": "review-21962ebcec",
+   "mean": 3.667,
+   "n_fields": 6,
+   "comments": "cloud-proxy"
+  },
+  {
+   "review_id": "review-f5cf1ab633",
+   "mean": 4.0,
+   "n_fields": 6,
+   "comments": "cloud-proxy"
+  },
+  {
+   "review_id": "review-eb85662658",
+   "mean": 3.333,
+   "n_fields": 6,
+   "comments": "cloud-proxy"
+  }
+ ]
+}
