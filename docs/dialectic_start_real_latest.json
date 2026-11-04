@@ -1,0 +1,28 @@
+{
+ "schema": "dgtf.dialectic_start_real.v1",
+ "pack": "20261105_062957_如何理解创造与秩序的关系.packed.json",
+ "goal": {
+  "policy": "dialectic",
+  "start": "1",
+  "start_layers": [
+   "1",
+   "0",
+   "1"
+  ],
+  "start_policies": [
+   "descend",
+   "ascend"
+  ],
+  "start_completed": false,
+  "end": "all",
+  "started": true,
+  "reached_end": false,
+  "traversed": [
+   "1"
+  ],
+  "can_stop": false
+ },
+ "tokens": 240107,
+ "calls": 46,
+ "partial": true
+}

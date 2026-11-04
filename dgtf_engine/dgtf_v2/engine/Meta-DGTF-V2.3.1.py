@@ -28029,6 +28029,17 @@ class MetaDGTF:
                             _ls_queue.insert(_ls_i, _ps)
                             self._layer_sched.mark_forced(_ps)
                             self.vp(f"   ↪ [layer-sched] policy 跳转 → {_pt}，落点 {_ps}：{_pj.get('why', '')}")
+                    _ej = self._layer_sched.take_entry_jump()
+                    if _ej and self._layer_sched.enforce:
+                        _et = str(_ej.get("target") or "")
+                        _en = self._layer_sched.next_start_layer()
+                        if _en:
+                            if _en in self._results:
+                                self._results.pop(_en, None)
+                                self.vp(f"   ↻ [layer-sched] 入口变体 {_et}：清 {_en} 快照")
+                            _ls_queue.insert(_ls_i, _en)
+                            self._layer_sched.mark_forced(_en)
+                            self.vp(f"   ↪ [layer-sched] dialectic 入口 {_et}，落点 {_en}：{_ej.get('why', '')}")
             except Exception as exc:
                 logger.error("串行 %s 失败: %s", entry, exc, exc_info=True)
                 reason = self._note_layer_failure(entry, exc)
