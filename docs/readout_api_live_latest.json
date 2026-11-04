@@ -3,7 +3,7 @@
     "readout":  {
                     "schema":  "dgtf.readout.v1",
                     "ok":  true,
-                    "n_categories":  10,
+                    "n_categories":  11,
                     "categories":  [
                                        {
                                            "id":  "route",
@@ -354,6 +354,61 @@
                                                              "label":  "used_tokens",
                                                              "value":  "543317",
                                                              "source":  "budget.used_tokens"
+                                                         }
+                                                     ]
+                                       },
+                                       {
+                                           "id":  "dgtf",
+                                           "title":  "DGTF 本体读数（负能力）",
+                                           "source":  "dgtf_v2.ontology",
+                                           "items":  [
+                                                         {
+                                                             "key":  "zero_kind",
+                                                             "label":  "0 的分类",
+                                                             "value":  "honest_unknown",
+                                                             "source":  "ontology.zero.categories"
+                                                         },
+                                                         {
+                                                             "key":  "zero_integrity",
+                                                             "label":  "0 完整度（shadow）",
+                                                             "value":  "1.0",
+                                                             "source":  "ontology.zero.integrity_ratio"
+                                                         },
+                                                         {
+                                                             "key":  "tension_kept",
+                                                             "label":  "未消解张力",
+                                                             "value":  "0",
+                                                             "source":  "ontology.tension.unresolved_kept"
+                                                         },
+                                                         {
+                                                             "key":  "tension_ratio",
+                                                             "label":  "张力保持率（shadow）",
+                                                             "value":  "—",
+                                                             "source":  "ontology.tension.preservation_ratio"
+                                                         },
+                                                         {
+                                                             "key":  "integration_mode",
+                                                             "label":  "整合模式",
+                                                             "value":  "closure_candidate",
+                                                             "source":  "ontology.integration.mode"
+                                                         },
+                                                         {
+                                                             "key":  "generativity",
+                                                             "label":  "生成事件",
+                                                             "value":  "12",
+                                                             "source":  "ontology.generativity.events_total"
+                                                         },
+                                                         {
+                                                             "key":  "falsifiable",
+                                                             "label":  "可证伪条件",
+                                                             "value":  "否",
+                                                             "source":  "ontology.falsifiability.has_reversal_conditions"
+                                                         },
+                                                         {
+                                                             "key":  "dao",
+                                                             "label":  "道审",
+                                                             "value":  "pending_human",
+                                                             "source":  "ontology.dao"
                                                          }
                                                      ]
                                        }

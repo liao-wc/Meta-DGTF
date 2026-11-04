@@ -64,6 +64,11 @@ def build_readout(packed: dict | None) -> dict:
     zc = _d(p.get("zero_contract"))
     oc = _d(p.get("one_contract"))
     onto = _d(p.get("dgtf_ontology"))
+    try:
+        from dgtf_v2.ontology import build_report as _onto_build
+        _orep = _onto_build(p)
+    except Exception:  # noqa: BLE001
+        _orep = {}
     provenance = _d(p.get("provenance"))
 
     route_items = [
@@ -174,6 +179,33 @@ def build_readout(packed: dict | None) -> dict:
         _item("commit", "提交", provenance.get("commit") or provenance.get("git"),
               "provenance"),
     ]
+    dgtf_items = []
+    if _orep:
+        z = _d(_orep.get("zero"))
+        t = _d(_orep.get("tension"))
+        ig = _d(_orep.get("integration"))
+        ge = _d(_orep.get("generativity"))
+        fa = _d(_orep.get("falsifiability"))
+        dgtf_items = [
+            _item("zero_kind", "0 的分类",
+                  "、".join(_l(z.get("categories"))) or "—",
+                  "ontology.zero.categories"),
+            _item("zero_integrity", "0 完整度（shadow）",
+                  z.get("integrity_ratio"), "ontology.zero.integrity_ratio"),
+            _item("tension_kept", "未消解张力",
+                  t.get("unresolved_kept"), "ontology.tension.unresolved_kept"),
+            _item("tension_ratio", "张力保持率（shadow）",
+                  t.get("preservation_ratio"),
+                  "ontology.tension.preservation_ratio"),
+            _item("integration_mode", "整合模式", ig.get("mode"),
+                  "ontology.integration.mode"),
+            _item("generativity", "生成事件", ge.get("events_total"),
+                  "ontology.generativity.events_total"),
+            _item("falsifiable", "可证伪条件", fa.get("has_reversal_conditions"),
+                  "ontology.falsifiability.has_reversal_conditions"),
+            _item("dao", "道审", _d(_orep.get("dao")).get("status"),
+                  "ontology.dao"),
+        ]
     onto_items = []
     if onto:
         for k in ("traversal", "zero_integrity", "tension_preservation",
@@ -235,6 +267,7 @@ def build_readout(packed: dict | None) -> dict:
         _cat("feedback", "自反馈 / EML", feedback_items, "self_feedback/actions"),
         _cat("budget", "预算读数", budget_items, "budget"),
         _cat("readings", "读数总表", table_items, "readings_table"),
+        _cat("dgtf", "DGTF 本体读数（负能力）", dgtf_items, "dgtf_v2.ontology"),
         _cat("ontology", "DGTF 本体读数", onto_items, "dgtf_ontology"),
     ]
     cats = [c for c in cats if c]
