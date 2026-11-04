@@ -1,0 +1,37 @@
+{
+ "schema": "dgtf.layer_scheduler_enforce_loss.v0",
+ "pack": "20261104_190523_水的沸点是多少.packed.json",
+ "actual_route": [
+  "0",
+  "1",
+  "both",
+  "all"
+ ],
+ "planned_skips": [
+  "both",
+  "all"
+ ],
+ "sim_route": [
+  "0",
+  "1"
+ ],
+ "actual": {
+  "layers": 4,
+  "fidelity": 1.0,
+  "hard": []
+ },
+ "sim": {
+  "layers": 2,
+  "fidelity": 1.0,
+  "hard": []
+ },
+ "lost": {
+  "both_threads": 2,
+  "both_duels": 3,
+  "all_actions": 0,
+  "all_not_do": 0,
+  "all_residual": 0,
+  "all_decision": true
+ },
+ "note": "零成本结构损失；sim quality 不可测；不能据此判定 enforce 安全/不安全"
+}
