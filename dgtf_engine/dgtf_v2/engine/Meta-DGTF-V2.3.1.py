@@ -27946,7 +27946,27 @@ class MetaDGTF:
             except Exception as _jpe:  # noqa: BLE001
                 logger.warning("任意跳转计划无效，回退默认队列：%s", _jpe)
         _ls_i = 0
-        while _ls_i < len(_ls_queue):
+        _ls_frames = []
+        try:
+            _ls_entry = str(getattr(self._layer_sched, "entry_policy", "") or "ascend")
+            _ls_root_end = str(((self._layer_sched.goal or {}).get("end") or ""))
+            _ls_frames = [{"queue": list(_ls_queue), "i": 0,
+                           "executed": [], "end": _ls_root_end,
+                           "policy": _ls_entry, "parent": None}]
+        except Exception:
+            _ls_frames = [{"queue": list(_ls_queue), "i": 0,
+                           "executed": [], "end": "", "policy": "",
+                           "parent": None}]
+        while True:
+            if _ls_i >= len(_ls_queue):
+                if len(_ls_frames) > 1:
+                    _ls_frames.pop()
+                    _fr = _ls_frames[-1]
+                    _ls_queue = list(_fr.get("queue") or [])
+                    _ls_i = int(_fr.get("i") or 0)
+                    self.vp("   ↩ [layer-sched] 子路线结束，返回父路线")
+                    continue
+                break
             entry = _ls_queue[_ls_i]
             _ls_i += 1
             # ★ [断点续跑] 已完成的层直接跳过（不重跑）；先于 before_layer，
@@ -27954,6 +27974,24 @@ class MetaDGTF:
             if entry in self._results:
                 self.vp(f"\n{'═'*60}\n【{entry}】{_LAYER_LABEL[entry]}"
                         f" —— ♻️ 复用快照（已完成，**不重跑**）\n{'═'*60}")
+                if _ls_frames:
+                    _cf = _ls_frames[-1]
+                    if entry not in _cf["executed"]:
+                        _cf["executed"].append(entry)
+                    if _cf.get("end") and _cf["end"] in _cf["executed"]:
+                        if len(_ls_frames) > 1:
+                            _ls_frames.pop()
+                            _pf = _ls_frames[-1]
+                            _ls_queue = list(_pf.get("queue") or [])
+                            _ls_i = int(_pf.get("i") or 0)
+                            self._layer_sched.trace.append({
+                                "layer": None, "action": "policy_frame_return",
+                                "policy": str(_cf.get("policy") or ""),
+                                "end": str(_cf.get("end") or ""),
+                                "depth": len(_ls_frames), "via": "snapshot"})
+                            self.vp("   ↩ [layer-sched] 子 policy 终点已达（快照），返回父路线")
+                            continue
+                        break
                 continue
             # ★ [墙钟预算] 层间守卫：超预算 ⇒ 优雅停（不启新层）；
             #   先于 before_layer，避免把「预算拦下」误记成 run。
@@ -28021,14 +28059,30 @@ class MetaDGTF:
                         if _pj.get("queued"):
                             self._layer_sched.jump_policy(
                                 _pt, str(_pj.get("why") or "policy plan"))
-                        _ps = self._layer_sched.policy_start(_pt)
-                        if _ps:
-                            if _ps in self._results:
-                                self._results.pop(_ps, None)
-                                self.vp(f"   ↻ [layer-sched] policy 跳转 {_pt}：清 {_ps} 快照")
-                            _ls_queue.insert(_ls_i, _ps)
-                            self._layer_sched.mark_forced(_ps)
-                            self.vp(f"   ↪ [layer-sched] policy 跳转 → {_pt}，落点 {_ps}：{_pj.get('why', '')}")
+                        from dgtf_v2.traversal_goal import POLICIES as _POL
+                        from dgtf_v2.traversal_goal import start_order as _pstart
+                        _pe = _POL.get(_pt) or {}
+                        _pr = list(_pstart(
+                            _pt, ["0", "1", "both", "all"],
+                            getattr(self._layer_sched, "dialectic_entry",
+                                    "descend")).get("order") or [])
+                        if _pr and _ls_frames:
+                            _ls_frames[-1]["i"] = _ls_i
+                            _ls_frames.append({
+                                "queue": list(_pr), "i": 0, "executed": [],
+                                "end": str(_pe.get("end") or ""),
+                                "policy": _pt, "parent": _ls_frames[-1]})
+                            _ls_queue = list(_pr)
+                            _ls_i = 0
+                            self._layer_sched.trace.append({
+                                "layer": None, "action": "policy_frame_push",
+                                "policy": _pt, "end": str(_pe.get("end") or ""),
+                                "parent": str((_ls_frames[-2] or {}).get("policy") or ""),
+                                "depth": len(_ls_frames)})
+                            for _p in _pr:
+                                self._layer_sched.mark_forced(_p)
+                            self.vp(f"   ↪ [layer-sched] policy 跳转 → {_pt}（子路线，终点 {_pe.get('end')}）：{_pj.get('why', '')}")
+                            continue
                     _ej = self._layer_sched.take_entry_jump()
                     if _ej and self._layer_sched.enforce:
                         _et = str(_ej.get("target") or "")
@@ -28040,6 +28094,24 @@ class MetaDGTF:
                             _ls_queue.insert(_ls_i, _en)
                             self._layer_sched.mark_forced(_en)
                             self.vp(f"   ↪ [layer-sched] dialectic 入口 {_et}，落点 {_en}：{_ej.get('why', '')}")
+                    if _ls_frames:
+                        _cf = _ls_frames[-1]
+                        if entry not in _cf["executed"]:
+                            _cf["executed"].append(entry)
+                        if _cf.get("end") and _cf["end"] in _cf["executed"]:
+                            if len(_ls_frames) > 1:
+                                _ls_frames.pop()
+                                _pf = _ls_frames[-1]
+                                _ls_queue = list(_pf.get("queue") or [])
+                                _ls_i = int(_pf.get("i") or 0)
+                                self._layer_sched.trace.append({
+                                    "layer": None, "action": "policy_frame_return",
+                                    "policy": str(_cf.get("policy") or ""),
+                                    "end": str(_cf.get("end") or ""),
+                                    "depth": len(_ls_frames)})
+                                self.vp("   ↩ [layer-sched] 子 policy 终点到达，返回父路线")
+                                continue
+                            break
             except Exception as exc:
                 logger.error("串行 %s 失败: %s", entry, exc, exc_info=True)
                 reason = self._note_layer_failure(entry, exc)

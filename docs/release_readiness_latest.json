@@ -3,18 +3,18 @@
  "app_version": "2.3.4",
  "engine_version": "V2.3.1",
  "gate": {
-  "pass": 132,
+  "pass": 133,
   "fail": 0
  },
  "claims": {
   "ok": true,
-  "n": 298,
+  "n": 300,
   "counts": {
-   "mechanism": 163,
+   "mechanism": 164,
    "speculative": 5,
    "metaphor": 1,
    "partial": 9,
-   "refuted": 120
+   "refuted": 121
   }
  },
  "app_selftest": {
