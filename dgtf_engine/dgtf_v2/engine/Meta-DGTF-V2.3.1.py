@@ -27872,11 +27872,15 @@ class MetaDGTF:
                 from dgtf_v2.traversal_goal import select_policy as _select_policy
                 _ls_policy = (_select_policy(str(getattr(self, "_question", "") or ""))
                               or {}).get("policy") or "ascend"
+            _ls_auto = str(__import__("os").environ.get(
+                "DGTF_JUMP_AUTO", "on")).strip().lower() not in (
+                    "0", "off", "false", "no")
             self._layer_sched = LayerScheduler(
                 str(getattr(self, "_question", "") or ""),
                 list(dispatch["order"]), enforce=_ls_enforce,
                 entry_policy=_ls_policy,
-                policy_source=_ls_policy_source)
+                policy_source=_ls_policy_source,
+                auto_jump=_ls_auto)
         except Exception:  # noqa: BLE001
             self._layer_sched = None
         self.vp(f"\n{'─'*60}\n🎛 调度："
@@ -27975,6 +27979,10 @@ class MetaDGTF:
                                 rounds.setdefault(_a, 1)
                                 self.vp(f"   ➕ [layer-sched] 按状态增加 {_a}")
                     _lj = self._layer_sched.take_jump()
+                    if (not _lj and getattr(self._layer_sched,
+                                            "auto_jump_enabled", False)):
+                        self._layer_sched.auto_request(entry)
+                        _lj = self._layer_sched.take_jump()
                     if _lj and self._layer_sched.enforce:
                         _lt = str(_lj.get("target") or "")
                         if _lt:
