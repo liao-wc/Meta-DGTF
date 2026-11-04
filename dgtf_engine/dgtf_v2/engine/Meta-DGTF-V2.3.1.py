@@ -27868,6 +27868,14 @@ class MetaDGTF:
             self.vp(f"   ⚠️ 跳过 {sk['entry']}：{sk['reason']}")
 
         _ls_queue = list(dispatch["order"])
+        try:
+            if getattr(self, "_layer_sched", None) is not None and self._layer_sched.enforce:
+                from dgtf_v2.traversal_goal import start_order as _ls_start_order
+                _ls_order = _ls_start_order(self._layer_sched.entry_policy, _ls_queue)
+                _ls_queue = list(_ls_order.get("order") or _ls_queue)
+                self.vp(f"   🚩 [layer-sched] {self._layer_sched.entry_policy} 起点：{_ls_queue[0] if _ls_queue else '-'}")
+        except Exception:  # noqa: BLE001
+            pass
         _ls_i = 0
         while _ls_i < len(_ls_queue):
             entry = _ls_queue[_ls_i]

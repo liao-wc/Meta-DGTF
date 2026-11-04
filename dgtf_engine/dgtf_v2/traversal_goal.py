@@ -40,6 +40,24 @@ def contract(policy: str) -> dict:
             "note": "中间过程可随状态机跳转；终点点必须兑现"}
 
 
+def start_order(policy: str, route, dialectic_entry: str = "ascend") -> dict:
+    """按 policy 起点重排 dispatch；终点由 should_stop 判断，不强行改后半。"""
+    p = POLICIES.get(str(policy)) or {}
+    r = [str(x) for x in (route or []) if str(x)]
+    start = str(p.get("start") or "")
+    picked = ""
+    if str(policy) == "dialectic":
+        picked = str(dialectic_entry or "ascend")
+        if picked not in ("ascend", "descend"):
+            picked = "ascend"
+        start = "0" if picked == "ascend" else "1"
+    if start in r:
+        r = [start] + [x for x in r if x != start]
+    return {"policy": str(policy), "start": start,
+            "dialectic_entry": picked or None,
+            "order": r, "changed": r != [str(x) for x in (route or [])]}
+
+
 def goal_status(policy: str, traversed) -> dict:
     p = POLICIES.get(str(policy)) or {}
     seen = [str(x) for x in (traversed or [])]
