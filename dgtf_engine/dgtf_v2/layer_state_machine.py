@@ -105,6 +105,7 @@ class LayerScheduler:
         self.max_added = max(0, int(max_added))
         self.added_layers = []
         self.pending_jumps = []
+        self.pending_policy_jumps = []
         self.forced_layers = set()
         self.jump_count = 0
         self.max_jumps = max(0, int(max_added or 0) * 4)
@@ -297,7 +298,18 @@ class LayerScheduler:
     def request_policy(self, target: str, why: str = "") -> dict:
         """任意 policy 跳转；终点仍按入口 policy 兑现。"""
         t = _valid_policy(target)
-        return self.jump_policy(t, why or "状态机任意跳 policy")
+        _why = why or "状态机任意跳 policy"
+        self.pending_policy_jumps.append({"target": t, "why": _why})
+        return self.jump_policy(t, _why)
+
+    def take_policy_jump(self) -> dict:
+        return (self.pending_policy_jumps.pop(0)
+                if self.pending_policy_jumps else {})
+
+    def policy_start(self, policy: str) -> str:
+        """policy 跳转后的第一个落点；不是完整路线。"""
+        return {"ascend": "0", "descend": "1", "dialectic": "0"}.get(
+            str(policy or ""), "")
 
     def mark_forced(self, target: str) -> None:
         """外部跳转计划：该层即使被启发式判定 skip 也必须真实执行。"""
@@ -400,6 +412,7 @@ class LayerScheduler:
                 "max_added": self.max_added,
                 "jump_count": int(self.jump_count),
                 "pending_jumps": list(self.pending_jumps),
+                "pending_policy_jumps": list(self.pending_policy_jumps),
                 "executed_layers": [str(x.get("layer")) for x in self.trace
                                     if isinstance(x, dict)
                                     and x.get("action") == "executed"],

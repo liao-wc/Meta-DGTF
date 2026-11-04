@@ -25,3 +25,9 @@
 - 这是机制与单元验证，不是语义质量验证。
 
 证据：scripts/test_arbitrary_state_jumps.py。
+
+## policy 跳转落点
+- descend → 1；
+- ascend → 0；
+- dialectic → 0；
+引擎会清目标层快照、标 forced、插入当前位置；不是只改标签。

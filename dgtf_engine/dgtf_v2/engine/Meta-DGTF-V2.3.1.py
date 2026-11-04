@@ -27993,6 +27993,17 @@ class MetaDGTF:
                                 self.vp(f"   ↻ [layer-sched] 回跳 {_lt}：清快照后重跑")
                             _ls_queue.insert(_ls_i, _lt)
                             self.vp(f"   ↪ [layer-sched] 任意跳转 → {_lt}：{_lj.get('why', '')}")
+                    _pj = self._layer_sched.take_policy_jump()
+                    if _pj and self._layer_sched.enforce:
+                        _pt = str(_pj.get("target") or "")
+                        _ps = self._layer_sched.policy_start(_pt)
+                        if _ps:
+                            if _ps in self._results:
+                                self._results.pop(_ps, None)
+                                self.vp(f"   ↻ [layer-sched] policy 跳转 {_pt}：清 {_ps} 快照")
+                            _ls_queue.insert(_ls_i, _ps)
+                            self._layer_sched.mark_forced(_ps)
+                            self.vp(f"   ↪ [layer-sched] policy 跳转 → {_pt}，落点 {_ps}：{_pj.get('why', '')}")
             except Exception as exc:
                 logger.error("串行 %s 失败: %s", entry, exc, exc_info=True)
                 reason = self._note_layer_failure(entry, exc)
