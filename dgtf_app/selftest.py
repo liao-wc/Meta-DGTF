@@ -2656,7 +2656,10 @@ def main() -> int:
           and isinstance((db.get("fidelity") or {}).get("claims_rows"), list)
           and isinstance((db.get("fidelity") or {}).get("gate"), dict)
           and isinstance((db.get("fidelity") or {}).get("review"), dict)
-          and isinstance((db.get("fidelity") or {}).get("quarantine"), dict),
+          and isinstance((db.get("fidelity") or {}).get("quarantine"), dict)
+          and isinstance((db.get("fidelity") or {}).get("ontology"), dict)
+          and isinstance((db.get("fidelity") or {}).get("dao_audit"), dict)
+          and isinstance((db.get("fidelity") or {}).get("research"), dict),
           repr((db.get("fidelity") if isinstance(db, dict) else None))[:240])
     _c, _p, _st = db.get("counts") or {}, db.get("packed") or {}, db.get("stop") or {}
     check("工作台读数接口可用（轮次 / 累计 / 跑完浅跑 / 历史）",

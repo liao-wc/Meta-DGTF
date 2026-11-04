@@ -871,6 +871,28 @@ def start_cached_task(question: str, opts: dict | None = None,
     return tid
 
 
+def write_ontology_sidecar(pack_path) -> str:
+    """任务完成后写 dgtf_ontology sidecar；失败静默，不影响任务。"""
+    try:
+        import json as _json
+        import sys as _sys
+        from pathlib import Path as _Path
+        pp = _Path(pack_path)
+        if not pp.is_file():
+            return ""
+        _root = _Path(__file__).resolve().parent.parent
+        _sys.path.insert(0, str(_root / "dgtf_engine"))
+        from dgtf_v2.ontology import build_report  # noqa: WPS433
+        d = _json.loads(pp.read_text(encoding="utf-8", errors="replace"))
+        rep = build_report(d)
+        out = _Path(str(pp).replace(".packed.json", ".ontology.json"))
+        out.write_text(_json.dumps(rep, ensure_ascii=False, indent=1),
+                       encoding="utf-8")
+        return str(out)
+    except Exception:  # noqa: BLE001
+        return ""
+
+
 def _run(tid: str) -> None:
     with _tasks_lock:
         task = _tasks.get(tid)
@@ -995,6 +1017,12 @@ def _run(tid: str) -> None:
         if not task["error"]:
             task["error"] = f"引擎退出码 {code}"
     _finalize(task, final)
+    try:
+        if task.get("output_name"):
+            _pk = oi.OUTPUTS_DIR / str(task["output_name"]).replace(".md", ".packed.json")
+            write_ontology_sidecar(_pk)
+    except Exception:  # noqa: BLE001
+        pass
 
 
 def _finalize(task: dict, final: str) -> None:

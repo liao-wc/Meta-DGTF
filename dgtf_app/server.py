@@ -9468,6 +9468,25 @@ class Handler(BaseHTTPRequestHandler):
                     d = json.loads(pq.read_text(encoding="utf-8", errors="replace"))
                     out["quarantine"] = {"n": d.get("n"),
                                          "policy": d.get("policy")}
+                po = root / "docs" / "ontology" / "latest.json"
+                if po.is_file():
+                    d = json.loads(po.read_text(encoding="utf-8", errors="replace"))
+                    rows = d.get("rows") or []
+                    if rows:
+                        r0 = rows[0]
+                        out["ontology"] = {"policy": (r0.get("traversal") or {}).get("policy"),
+                                           "zero": (r0.get("zero") or {}).get("categories") or [],
+                                           "tension_kept": (r0.get("tension") or {}).get("unresolved_kept"),
+                                           "integration": (r0.get("integration") or {}).get("mode"),
+                                           "dao": (r0.get("dao") or {}).get("status")}
+                pdao = root / "docs" / "dao_audit" / "dao_audit_latest.json"
+                if pdao.is_file():
+                    d = json.loads(pdao.read_text(encoding="utf-8", errors="replace"))
+                    out["dao_audit"] = {"verdict": d.get("verdict"), "veto": d.get("veto"), "n": d.get("n")}
+                pag = root / "docs" / "research" / "agenda_latest.json"
+                if pag.is_file():
+                    d = json.loads(pag.read_text(encoding="utf-8", errors="replace"))
+                    out["research"] = {"n": d.get("n"), "all_not_started": d.get("all_not_started")}
                 pr = root / "docs" / "blind_review_v1" / "scores_summary.json"
                 if pr.is_file():
                     d = json.loads(pr.read_text(encoding="utf-8", errors="replace"))
