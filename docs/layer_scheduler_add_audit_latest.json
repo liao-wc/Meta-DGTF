@@ -1,0 +1,28 @@
+{
+ "schema": "dgtf.layer_scheduler_add_audit.v0",
+ "question": "请综合给出最终决策",
+ "checks": {
+  "add_order": [
+   "both",
+   "all"
+  ],
+  "final_route": [
+   "0",
+   "1",
+   "both",
+   "all"
+  ],
+  "ran": [
+   "0",
+   "1",
+   "both",
+   "all"
+  ],
+  "both_after_0_1": true,
+  "all_after_both": true,
+  "no_duplicate": true,
+  "rounds_default": 1
+ },
+ "token_cost_note": "add 层会额外消耗 tokens；本审计只验依赖/顺序，不估成本",
+ "note": "enforce 模拟；未真实跑引擎"
+}

@@ -159,7 +159,7 @@ class LayerScheduler:
             self.state["tension_seen"] = True
         added = []
         # 按状态“增加”缺失层：不是只跳过
-        if entry in ("0", "1") and "both" not in self.route \
+        if entry == "1" and "both" not in self.route \
                 and (self.state["tension_seen"] or self._tension_hint()
                      or self.state["decision_goal"]):
             added.append("both")
