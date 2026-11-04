@@ -1,0 +1,30 @@
+# DGTF 本体映射 v0.1（Phase 0）
+
+> 原框架是宪章；本目录只是**翻译与审计层**，不替换原框架。
+
+## 已落地
+
+- `dgtf_engine/dgtf_v2/charter.py`：符号→工程状态、8 条宪章规则、charter hash（只读）；
+- `dgtf_engine/dgtf_v2/ontology.py`：把 packed 翻译成 zero/tension/integration/generativity/falsifiability/traversal/dao 读数；
+- `scripts/ontology_report.py`：批量生成 `docs/ontology/latest.json`；
+- `scripts/test_ontology.py`：宪章/字段/道审禁止打分等自测。
+
+## 关键约束
+
+- 0 不是失败：分成 honest_unknown / budget_truncation / process_failure / unclassified；
+- & 只记录保留的张力计数，不奖励“消解干净”；
+- all 区分 closure_candidate 与 reconstruction；
+- 道审固定 pending_human，**没有 dao_score**；
+- v0.1 只告警，不阻断推理。
+
+## 尚未落地
+
+- 三种 traversal policy（descend/ascend/dialectic）尚未进入引擎；当前全部产物为 legacy_common；
+- 负能力指标仍只在 shadow 报告，不参与默认评分；
+- 道审尚无制度性否决权（只有 pending 标记与 warnings）。
+
+## 验收（Phase 0）
+
+- 每个符号都有工程对象；
+- 每条读数都标“计数/候选/ pending”，不冒充真理或道；
+- 产物可离线复算，零云。

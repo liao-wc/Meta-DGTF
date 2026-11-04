@@ -1,0 +1,470 @@
+{
+ "schema": "dgtf.ontology.batch.v0.1",
+ "charter": {
+  "version": "0.1",
+  "hash": "34bab8ceb08b90e581d90a49f36a0cb404dacc6d835f3b42d5e088404aa8c1f6",
+  "symbols": {
+   "0": {
+    "name": "空无/未知/潜能/留白",
+    "engineering_states": [
+     "undecidable",
+     "unverified",
+     "unmeasured",
+     "needs_evidence",
+     "boundary",
+     "empty_pool",
+     "uncovered_aspect"
+    ],
+    "forbidden": [
+     "treat_all_zero_as_failure"
+    ]
+   },
+   "1": {
+    "name": "确定/存在/结构/肯定",
+    "engineering_states": [
+     "answer_ready",
+     "process_ready",
+     "verified",
+     "decision",
+     "action",
+     "manifest",
+     "provenance"
+    ],
+    "forbidden": [
+     "claim_verified_is_truth"
+    ]
+   },
+   "ing": {
+    "name": "进行态/过程/生成/变化",
+    "engineering_states": [
+     "spiral_rounds",
+     "self_check",
+     "probe",
+     "adjudicate",
+     "re_anchor",
+     "paused",
+     "pending"
+    ],
+    "forbidden": [
+     "reduce_ing_to_round_count"
+    ]
+   },
+   "/": {
+    "name": "进入转化",
+    "engineering_states": [
+     "route_closure",
+     "layer_transition",
+     "task_state_transition",
+     "proposal_transition"
+    ],
+    "forbidden": [
+     "skip_transition_trace"
+    ]
+   },
+   "...": {
+    "name": "递归展开与未完成",
+    "engineering_states": [
+     "recursive_rounds",
+     "partial",
+     "paused",
+     "pending",
+     "resume_checkpoint",
+     "unfinished"
+    ],
+    "forbidden": [
+     "force_completion"
+    ]
+   },
+   "&": {
+    "name": "矛盾并存/张力共存",
+    "engineering_states": [
+     "both_threads",
+     "duel_suspensions",
+     "residual_risks",
+     "unresolved_tensions",
+     "adjudications"
+    ],
+    "forbidden": [
+     "force_resolve_all_tensions"
+    ]
+   },
+   "(all)": {
+    "name": "全息整合/整体收敛",
+    "engineering_states": [
+     "meta_closure",
+     "provenance",
+     "actions",
+     "not_do",
+     "decision",
+     "crystallize"
+    ],
+    "forbidden": [
+     "treat_leftover_zero_as_all"
+    ]
+   },
+   "dao": {
+    "name": "驱动过程的力量（不可完全形式化）",
+    "engineering_states": [
+     "human_review",
+     "dao_audit",
+     "metric_revision",
+     "goal_rewrite",
+     "model_rollback"
+    ],
+    "forbidden": [
+     "dao_score",
+     "claim_system_has_dao"
+    ]
+   }
+  },
+  "rules": [
+   {
+    "id": "R1",
+    "text": "0 不得被无条件判为失败"
+   },
+   {
+    "id": "R2",
+    "text": "& 不得被强制全部消解"
+   },
+   {
+    "id": "R3",
+    "text": "all 不得被等同于清空 leftover"
+   },
+   {
+    "id": "R4",
+    "text": "ing 不得被简化为圈数"
+   },
+   {
+    "id": "R5",
+    "text": "任何质量分不得冒充真理"
+   },
+   {
+    "id": "R6",
+    "text": "模型必须允许被证伪"
+   },
+   {
+    "id": "R7",
+    "text": "“道”不得被写成可优化分数"
+   },
+   {
+    "id": "R8",
+    "text": "工程版本可替换，原框架不可改写"
+   }
+  ]
+ },
+ "n": 5,
+ "rows": [
+  {
+   "schema": "dgtf.ontology.report.v0.1",
+   "charter_version": "0.1",
+   "zero": {
+    "answer_ready": true,
+    "answer_quality": "verified",
+    "reason": "官方事实卡 answered + 四层全进入",
+    "categories": []
+   },
+   "tension": {
+    "both_entered": true,
+    "threads": 0,
+    "duel_suspensions": 0,
+    "residual_risks": 3,
+    "unresolved_kept": 0,
+    "note": "计数，不判优劣；保留多≠质量高"
+   },
+   "integration": {
+    "entered": true,
+    "actions": 3,
+    "not_do": 2,
+    "residual_risks": 3,
+    "confidence": 0.1968,
+    "mode": "reconstruction",
+    "note": "closure_candidate 不等于“完成”；residual/not_do 为 0 时只记候选"
+   },
+   "generativity": {
+    "new_probes": 12,
+    "new_threads": 10,
+    "meta_notes": 14,
+    "note": "只记生成事件数量，不声称“创造性分数”"
+   },
+   "falsifiability": {
+    "residual_risks": 3,
+    "reversal_terms": 0,
+    "has_reversal_conditions": false,
+    "note": "有残余风险且含反例条件才记 true；否则 false，不补分"
+   },
+   "traversal": {
+    "policy": "legacy_common",
+    "explicit": false,
+    "note": "旧产物无 traversal_policy；共同骨架，不是三种路径"
+   },
+   "dao": {
+    "audited": false,
+    "status": "pending_human",
+    "note": "道审不由模型自评完成"
+   },
+   "audit": {
+    "schema": "dgtf.ontology.audit.v0.1",
+    "warnings": [
+     "R2: both 已进入但未保留任何张力读数",
+     "R6: 未检出反例条件，可证伪性不足",
+     "R7/R8: 道审 pending（预期，不得用分数替代）"
+    ],
+    "hard_violations": [],
+    "ok": true,
+    "note": "v0.1 只告警；不阻断推理，不冒充道审"
+   },
+   "pack": "20261104_061716_成年人的正常静息心率范围是多少.packed.json"
+  },
+  {
+   "schema": "dgtf.ontology.report.v0.1",
+   "charter_version": "0.1",
+   "zero": {
+    "answer_ready": false,
+    "answer_quality": "unverified",
+    "reason": "未就绪：过程合同=通过，原始就绪=否，答案质量=unverified，题型=fact",
+    "categories": [
+     "unclassified_zero"
+    ]
+   },
+   "tension": {
+    "both_entered": true,
+    "threads": 0,
+    "duel_suspensions": 0,
+    "residual_risks": 5,
+    "unresolved_kept": 0,
+    "note": "计数，不判优劣；保留多≠质量高"
+   },
+   "integration": {
+    "entered": true,
+    "actions": 3,
+    "not_do": 2,
+    "residual_risks": 5,
+    "confidence": 0.4281,
+    "mode": "reconstruction",
+    "note": "closure_candidate 不等于“完成”；residual/not_do 为 0 时只记候选"
+   },
+   "generativity": {
+    "new_probes": 12,
+    "new_threads": 15,
+    "meta_notes": 13,
+    "note": "只记生成事件数量，不声称“创造性分数”"
+   },
+   "falsifiability": {
+    "residual_risks": 5,
+    "reversal_terms": 0,
+    "has_reversal_conditions": false,
+    "note": "有残余风险且含反例条件才记 true；否则 false，不补分"
+   },
+   "traversal": {
+    "policy": "legacy_common",
+    "explicit": false,
+    "note": "旧产物无 traversal_policy；共同骨架，不是三种路径"
+   },
+   "dao": {
+    "audited": false,
+    "status": "pending_human",
+    "note": "道审不由模型自评完成"
+   },
+   "audit": {
+    "schema": "dgtf.ontology.audit.v0.1",
+    "warnings": [
+     "R2: both 已进入但未保留任何张力读数",
+     "R6: 未检出反例条件，可证伪性不足",
+     "R7/R8: 道审 pending（预期，不得用分数替代）"
+    ],
+    "hard_violations": [],
+    "ok": true,
+    "note": "v0.1 只告警；不阻断推理，不冒充道审"
+   },
+   "pack": "20261104_053142_本地推理链路应继续使用torch还是.packed.json"
+  },
+  {
+   "schema": "dgtf.ontology.report.v0.1",
+   "charter_version": "0.1",
+   "zero": {
+    "answer_ready": false,
+    "answer_quality": "unverified",
+    "reason": "未就绪：过程合同=通过，原始就绪=否，答案质量=unverified，题型=fact",
+    "categories": [
+     "unclassified_zero"
+    ]
+   },
+   "tension": {
+    "both_entered": true,
+    "threads": 0,
+    "duel_suspensions": 0,
+    "residual_risks": 4,
+    "unresolved_kept": 0,
+    "note": "计数，不判优劣；保留多≠质量高"
+   },
+   "integration": {
+    "entered": true,
+    "actions": 1,
+    "not_do": 1,
+    "residual_risks": 4,
+    "confidence": 0.3333,
+    "mode": "reconstruction",
+    "note": "closure_candidate 不等于“完成”；residual/not_do 为 0 时只记候选"
+   },
+   "generativity": {
+    "new_probes": 12,
+    "new_threads": 12,
+    "meta_notes": 12,
+    "note": "只记生成事件数量，不声称“创造性分数”"
+   },
+   "falsifiability": {
+    "residual_risks": 4,
+    "reversal_terms": 1,
+    "has_reversal_conditions": true,
+    "note": "有残余风险且含反例条件才记 true；否则 false，不补分"
+   },
+   "traversal": {
+    "policy": "legacy_common",
+    "explicit": false,
+    "note": "旧产物无 traversal_policy；共同骨架，不是三种路径"
+   },
+   "dao": {
+    "audited": false,
+    "status": "pending_human",
+    "note": "道审不由模型自评完成"
+   },
+   "audit": {
+    "schema": "dgtf.ontology.audit.v0.1",
+    "warnings": [
+     "R2: both 已进入但未保留任何张力读数",
+     "R7/R8: 道审 pending（预期，不得用分数替代）"
+    ],
+    "hard_violations": [],
+    "ok": true,
+    "note": "v0.1 只告警；不阻断推理，不冒充道审"
+   },
+   "pack": "20261104_052737_本地推理链路应继续使用torch还是.packed.json"
+  },
+  {
+   "schema": "dgtf.ontology.report.v0.1",
+   "charter_version": "0.1",
+   "zero": {
+    "answer_ready": false,
+    "answer_quality": "needs_evidence",
+    "reason": "答案未针对本题（答案为空）；跨视角一致性不足（α=-0.263 < 0.667（低于 Krippendorff 下限））",
+    "categories": [
+     "honest_unknown"
+    ]
+   },
+   "tension": {
+    "both_entered": false,
+    "threads": 0,
+    "duel_suspensions": 0,
+    "residual_risks": 0,
+    "unresolved_kept": 0,
+    "note": "计数，不判优劣；保留多≠质量高"
+   },
+   "integration": {
+    "entered": false,
+    "actions": 0,
+    "not_do": 0,
+    "residual_risks": 0,
+    "confidence": null,
+    "mode": "closure_candidate",
+    "note": "closure_candidate 不等于“完成”；residual/not_do 为 0 时只记候选"
+   },
+   "generativity": {
+    "new_probes": 6,
+    "new_threads": 8,
+    "meta_notes": 6,
+    "note": "只记生成事件数量，不声称“创造性分数”"
+   },
+   "falsifiability": {
+    "residual_risks": 0,
+    "reversal_terms": 0,
+    "has_reversal_conditions": false,
+    "note": "有残余风险且含反例条件才记 true；否则 false，不补分"
+   },
+   "traversal": {
+    "policy": "legacy_common",
+    "explicit": false,
+    "note": "旧产物无 traversal_policy；共同骨架，不是三种路径"
+   },
+   "dao": {
+    "audited": false,
+    "status": "pending_human",
+    "note": "道审不由模型自评完成"
+   },
+   "audit": {
+    "schema": "dgtf.ontology.audit.v0.1",
+    "warnings": [
+     "R3: all 可能是 closure_candidate，不等于全息完成",
+     "R6: 未检出反例条件，可证伪性不足",
+     "R7/R8: 道审 pending（预期，不得用分数替代）"
+    ],
+    "hard_violations": [],
+    "ok": true,
+    "note": "v0.1 只告警；不阻断推理，不冒充道审"
+   },
+   "pack": "20261104_043337_本地推理链路应继续使用torch还是.packed.json"
+  },
+  {
+   "schema": "dgtf.ontology.report.v0.1",
+   "charter_version": "0.1",
+   "zero": {
+    "answer_ready": false,
+    "answer_quality": "verified",
+    "reason": "体力耗尽（预算截断），不视为 ready",
+    "categories": [
+     "budget_truncation"
+    ]
+   },
+   "tension": {
+    "both_entered": true,
+    "threads": 0,
+    "duel_suspensions": 0,
+    "residual_risks": 6,
+    "unresolved_kept": 0,
+    "note": "计数，不判优劣；保留多≠质量高"
+   },
+   "integration": {
+    "entered": true,
+    "actions": 3,
+    "not_do": 2,
+    "residual_risks": 6,
+    "confidence": 0.3952,
+    "mode": "reconstruction",
+    "note": "closure_candidate 不等于“完成”；residual/not_do 为 0 时只记候选"
+   },
+   "generativity": {
+    "new_probes": 12,
+    "new_threads": 14,
+    "meta_notes": 12,
+    "note": "只记生成事件数量，不声称“创造性分数”"
+   },
+   "falsifiability": {
+    "residual_risks": 6,
+    "reversal_terms": 0,
+    "has_reversal_conditions": false,
+    "note": "有残余风险且含反例条件才记 true；否则 false，不补分"
+   },
+   "traversal": {
+    "policy": "legacy_common",
+    "explicit": false,
+    "note": "旧产物无 traversal_policy；共同骨架，不是三种路径"
+   },
+   "dao": {
+    "audited": false,
+    "status": "pending_human",
+    "note": "道审不由模型自评完成"
+   },
+   "audit": {
+    "schema": "dgtf.ontology.audit.v0.1",
+    "warnings": [
+     "R2: both 已进入但未保留任何张力读数",
+     "R6: 未检出反例条件，可证伪性不足",
+     "R7/R8: 道审 pending（预期，不得用分数替代）"
+    ],
+    "hard_violations": [],
+    "ok": true,
+    "note": "v0.1 只告警；不阻断推理，不冒充道审"
+   },
+   "pack": "20261104_034859_报告是否应强制引用evidence_i.packed.json"
+  }
+ ]
+}

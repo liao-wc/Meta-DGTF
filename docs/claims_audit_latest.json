@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 24,
+ "n": 27,
  "counts": {
-  "mechanism": 11,
+  "mechanism": 12,
   "speculative": 4,
   "metaphor": 1,
-  "partial": 3,
-  "refuted": 5
+  "partial": 4,
+  "refuted": 6
  },
  "missing": [],
  "bad": [],
@@ -230,6 +230,37 @@
    "status": "refuted",
    "paths": [
     "docs/stop_scope_analysis_20261104.md"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C25",
+   "status": "mechanism",
+   "paths": [
+    "docs/ontology/README.md",
+    "docs/ontology/latest.json"
+   ],
+   "exists": 2,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C26",
+   "status": "refuted",
+   "paths": [
+    "docs/ontology/latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C27",
+   "status": "partial",
+   "paths": [
+    "docs/ontology/README.md"
    ],
    "exists": 1,
    "missing": [],
