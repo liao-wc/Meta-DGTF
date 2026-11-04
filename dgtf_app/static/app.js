@@ -3950,9 +3950,27 @@ async function renderReadout(name) {
     return '<details style="margin:8px 0 14px"><summary style="cursor:pointer;font-weight:600">'
       + '📊 统一读数台 · ' + esc(cats.length) + ' 类（可追溯投影，不是道本身）</summary>'
       + '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">' + cards + '</div>'
+      + '<div style="margin-top:8px"><button type="button" class="readout-dl" data-name="'
+      + esc(name) + '" style="cursor:pointer">下载读数 JSON</button></div>'
       + '<div style="color:#999;font-size:11px;margin-top:6px">' + esc(d.note || '') + '</div></details>';
   } catch (_) { return ''; }
 }
+
+document.addEventListener('click', async function (e) {
+  const b = e.target && e.target.closest ? e.target.closest('.readout-dl') : null;
+  if (!b) return;
+  const name = b.getAttribute('data-name') || '';
+  if (!name) return;
+  try {
+    const r = await api('/api/outputs/' + encodeURIComponent(name) + '/readout');
+    const blob = new Blob([JSON.stringify(r, null, 2)], { type: 'application/json;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name.replace(/\.[^.]+$/, '') + '.readout.json';
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  } catch (err) { alert('读数下载失败：' + (err && err.message ? err.message : err)); }
+});
 
 async function renderPackedCard(name) {
   try {
