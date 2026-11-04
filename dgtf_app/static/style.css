@@ -1884,3 +1884,10 @@ body.stage-empty main.stage{padding-bottom:0}
   margin-left: 6px; padding: 1px 6px; border-radius: 8px;
   background: rgba(200, 140, 40, .14); color: #8a5a12; font-size: 11px;
 }
+
+/* App 2.3.1 读数台：初衷保真 */
+.dash-fidelity {
+  margin-top: 10px; border: 1px solid var(--line, #2a3140);
+  border-radius: 10px; padding: 10px 12px;
+  background: rgba(24, 32, 44, .55);
+}

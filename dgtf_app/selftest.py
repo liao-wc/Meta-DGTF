@@ -2649,6 +2649,11 @@ def main() -> int:
           isinstance(db, dict) and isinstance(db.get("router"), dict)
           and "deep" in (db.get("router") or {}) and "shallow" in (db.get("router") or {}),
           repr((db.get("router") if isinstance(db, dict) else None))[:200])
+    check("★/api/dashboard.fidelity 数据契约（IntentBench + trace + claims）",
+          isinstance(db, dict) and isinstance(db.get("fidelity"), dict)
+          and isinstance((db.get("fidelity") or {}).get("intent"), dict)
+          and isinstance((db.get("fidelity") or {}).get("trace"), dict),
+          repr((db.get("fidelity") if isinstance(db, dict) else None))[:240])
     _c, _p, _st = db.get("counts") or {}, db.get("packed") or {}, db.get("stop") or {}
     check("工作台读数接口可用（轮次 / 累计 / 跑完浅跑 / 历史）",
           s == 200 and _c.get("main", 0) > 0
@@ -2711,6 +2716,11 @@ def main() -> int:
           "rl-qr" in js and "quality_retry_state" in js
           and "quality_retry_verified" in js,
           "app.js 字样检查")
+
+    check("★初衷保真读数：dashboard.fidelity + 读数台卡片",
+          "_fidelity_status" in srv_src and "d.fidelity" in js
+          and "dash-fidelity" in js,
+          "server/js 字样检查")
 
     check("★动态后端路由读数：/api/router/status + dashboard.router + 读数台卡片",
           "/api/router/status" in srv_src and 'd["router"]' in srv_src

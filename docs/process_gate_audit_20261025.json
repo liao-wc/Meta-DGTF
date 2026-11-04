@@ -1,7 +1,7 @@
 {
- "n_packs_with_trace": 237,
- "n_fact": 193,
- "all_standard_true": 172,
+ "n_packs_with_trace": 269,
+ "n_fact": 212,
+ "all_standard_true": 185,
  "waived_runs": 12,
  "waived_unsettled": {
   "1": 9,
@@ -9,8 +9,8 @@
  },
  "fact_fail_layers": {
   "1": 5,
-  "both": 12,
-  "all": 19
+  "both": 13,
+  "all": 25
  },
  "audit_repaired_rows": 50,
  "audit_unrepaired_rows": 0,
@@ -2265,6 +2265,309 @@
   },
   {
    "file": "20261103_151051_成年人的正常静息心率范围是多少.packed.json",
+   "qtype": "fact",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261104_001226_本地推理链路应继续使用torch还是.packed.json",
+   "qtype": "fact",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261104_010923_研发是否允许使用外部云API处理非敏.packed.json",
+   "qtype": "boundary",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 2,
+   "audit_repaired": 2
+  },
+  {
+   "file": "20261104_012039_质量重试是否应从事实题扩展到推理题.packed.json",
+   "qtype": "boundary",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261104_012923_DGTF深度分析应保留独立dgtf.packed.json",
+   "qtype": "fact",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261104_013824_DSH守护是否应自动关闭低风险提案.packed.json",
+   "qtype": "boundary",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261104_014942_EML的元认知记忆是否应影响laye.packed.json",
+   "qtype": "decision",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261104_020109_知识库是否接入外部搜索.packed.json",
+   "qtype": "boundary",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261104_020648_产物索引继续签名缓存还是改为增量索引.packed.json",
+   "qtype": "fact",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261104_021533_本地LoRA适配器是否应继续与主模型.packed.json",
+   "qtype": "boundary",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261104_022830_本地推理不可用时是否自动回退云主链.packed.json",
+   "qtype": "boundary",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261104_023254_DSH守护巡检间隔应固定还是自适应.packed.json",
+   "qtype": "fact",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261104_024312_自反馈信号是否应进入下一轮prompt.packed.json",
+   "qtype": "boundary",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261104_024853_EML应继续学习调度策略还是扩展到认.packed.json",
+   "qtype": "fact",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261104_025316_远程访问默认开放还是显式白名单.packed.json",
+   "qtype": "fact",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261104_030135_probe失败是否应默认降档而不是重试.packed.json",
+   "qtype": "boundary",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261104_031339_App是否应内置本地模型下载与校验.packed.json",
+   "qtype": "boundary",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261104_032434_决策备忘是否应支持Markdown导.packed.json",
+   "qtype": "boundary",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261104_032953_App静态资源应使用构建产物还是手工维.packed.json",
+   "qtype": "fact",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261104_033929_默认是否启用外部联网检索.packed.json",
+   "qtype": "boundary",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261104_034859_报告是否应强制引用evidence_i.packed.json",
+   "qtype": "boundary",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261104_043337_本地推理链路应继续使用torch还是.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261104_052737_本地推理链路应继续使用torch还是.packed.json",
+   "qtype": "fact",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261104_053142_本地推理链路应继续使用torch还是.packed.json",
+   "qtype": "fact",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261104_061716_成年人的正常静息心率范围是多少.packed.json",
+   "qtype": "fact",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261104_065527_水的三态变化有哪些驱动因素.packed.json",
+   "qtype": "fact",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261104_070708_水的三态变化有哪些驱动因素.packed.json",
+   "qtype": "fact",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261104_072133_水的三态变化有哪些驱动因素.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261104_073114_水的三态变化有哪些驱动因素.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261104_074557_水的三态变化有哪些驱动因素.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261104_075344_水的三态变化有哪些驱动因素.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261104_075955_水的三态变化有哪些驱动因素.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261104_081210_11月起这些医药健康新规将实施重点是什.packed.json",
    "qtype": "fact",
    "standard_all": true,
    "notes": {},
