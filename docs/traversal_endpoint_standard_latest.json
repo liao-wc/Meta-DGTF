@@ -1,0 +1,16 @@
+{
+ "schema": "dgtf.traversal_endpoint_standard.v1",
+ "pack": "20261105_023906_如何理解创造与秩序的关系.packed.json",
+ "ascend": [
+  true,
+  "1"
+ ],
+ "descend": [
+  true,
+  "0"
+ ],
+ "dialectic": [
+  false,
+  "all"
+ ]
+}

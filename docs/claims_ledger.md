@@ -24,7 +24,7 @@
 2. 不允许把 mechanism 写成 validated；
 3. 每次提升状态必须引用可复现证据路径；
 4. C4–C7 若要推进，必须另立预注册实验，不能用户评审替代。
-| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（109/109 + blind 19/19） | mechanism |
+| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（110/110 + blind 19/19） | mechanism |
 | C14 | 预注册盲题可运行 | 新问题+运行前写定期望 | docs/blind_v1_results.json（4/4）；仍非外部盲评 | mechanism |
 | C15 | 外部盲评包可导出 | 匿名样本+rubric+评分模板 | docs/blind_review_v1/review_sheet.jsonl（8 条） | mechanism |
 | C16 | 过程保真与语义质量可分离 | 同批样本的过程分与语义 proxy 分 | docs/blind_review_v1/scores_summary_cloud_groups.json（盲测 1.33 / 生产 3.71）、blind_cloud_contrast_20261104.json（BL-03 local 1 vs cloud 3） | mechanism |
@@ -245,3 +245,5 @@
 | C231 | 发版就绪审计纳入三 policy 云终点检查 | release_readiness | docs/release_readiness_latest.json；scripts/test_release_readiness.py | mechanism |
 | C232 | 加倍预算可使云 ascend 变 ready | 真云 ascend | docs/cloud_ascend_budget_latest.json（848k tokens 仍 unverified/ready=false） | refuted |
 | C233 | 云 ascend 状态机可加入 both 层 | 真云 ascend | docs/cloud_ascend_budget_latest.json（traversed=[0,1,both]） | mechanism |
+| C234 | process_ready 按 policy 终点层判定，而非一律 all | traversal_standards | scripts/test_traversal_endpoint_standard.py；docs/ontology/traversal_endpoint_standard_20261105.md | mechanism |
+| C235 | ascend/descend 必须通过 all 才 ready | 规则审计 | docs/traversal_endpoint_standard_latest.json（终点层 standard_ok 即可） | refuted |

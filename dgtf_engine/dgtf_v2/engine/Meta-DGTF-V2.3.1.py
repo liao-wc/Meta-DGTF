@@ -26749,6 +26749,21 @@ class MetaDGTF:
             # answer_ready 都不能对外为 true；同时保留 raw 便于审计。
             _dt0 = packed.get("decision_trace") or {}
             _process_ok = bool(packed["process_ledger"].get("standard_all"))
+            try:
+                from dgtf_v2.traversal_standards import endpoint_standard
+                _pol0 = str((((packed.get("layer_scheduler") or {})
+                             .get("goal") or {}).get("policy") or ""))
+                _eps, _eplayer = endpoint_standard(_pol0, packed["process_ledger"])
+                packed["process_standard"] = {
+                    "policy": _pol0, "endpoint_layer": _eplayer,
+                    "endpoint_standard_ok": bool(_eps),
+                    "all_standard_ok": bool(packed["process_ledger"].get("standard_all")),
+                    "note": "ascend/descend 以终点层标准为准；dialectic 以 all 为准",
+                }
+                if _pol0 in ("ascend", "descend"):
+                    _process_ok = bool(_eps)
+            except Exception as _tse:
+                logger.warning("终点标准计算失败（回退 all）：%s", _tse)
             _dt0["raw_answer_ready"] = bool(_dt0.get("answer_ready"))
             _dt0["process_ready"] = _process_ok
             _card0 = _dt0.get("fact_card") or {}
