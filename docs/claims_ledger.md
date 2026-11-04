@@ -24,7 +24,7 @@
 2. 不允许把 mechanism 写成 validated；
 3. 每次提升状态必须引用可复现证据路径；
 4. C4–C7 若要推进，必须另立预注册实验，不能用户评审替代。
-| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（73/73 + blind 4/4） | mechanism |
+| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（74/74 + blind 4/4） | mechanism |
 | C14 | 预注册盲题可运行 | 新问题+运行前写定期望 | docs/blind_v1_results.json（4/4）；仍非外部盲评 | mechanism |
 | C15 | 外部盲评包可导出 | 匿名样本+rubric+评分模板 | docs/blind_review_v1/review_sheet.jsonl（8 条） | mechanism |
 | C16 | 过程保真与语义质量可分离 | 同批样本的过程分与语义 proxy 分 | docs/blind_review_v1/scores_summary_cloud_groups.json（盲测 1.33 / 生产 3.71）、blind_cloud_contrast_20261104.json（BL-03 local 1 vs cloud 3） | mechanism |
@@ -162,3 +162,5 @@
 | C148 | 本体/App 可观测 answer_available | answer_available | scripts/test_answer_available.py；docs/ontology/answer_available_20261104.md | mechanism |
 | C149 | answer_available 与真实空答案一致 | 5 份真实产物 | docs/answer_available_real_latest.json；scripts/test_answer_available_real.py | mechanism |
 | C150 | 三 policy 真实跑已产出答案文本 | 真实产物 | docs/answer_available_real_latest.json（5/5 空答案） | refuted |
+| C151 | 本地 8773 可生成自由答案文本 | 直接 prompt 探测 | docs/local_answer_probe_latest.json（返回任务 JSON） | refuted |
+| C152 | 空答案主因是本地模型协议/能力边界 | 本地探测 + 空答案证据 | docs/ontology/local_answer_probe_20261104.md；docs/answer_available_real_latest.json | mechanism |
