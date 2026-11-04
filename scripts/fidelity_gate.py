@@ -71,6 +71,8 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_layer_state_machine.py"])})
     out["checks"].append({"name": "layer_scheduler_policy",
                           "result": _run([PY, "scripts/test_layer_state_machine_policy.py"])})
+    out["checks"].append({"name": "layer_scheduler_replay",
+                          "result": _run([PY, "scripts/test_layer_scheduler_replay.py"])})
     blind = ROOT / "docs" / "blind_v1_results.json"
     out["blind_evidence"] = None
     if blind.is_file():

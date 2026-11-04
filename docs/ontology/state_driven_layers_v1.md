@@ -54,6 +54,12 @@
   - pack 写入 layer_scheduler.snapshot（entry_policy/entry_route/trace）；
 - 三公式入口由 entry_policy 保留，状态机不重写公式。
 
+## 3.15 runtime replay（零成本）
+
+- 20 份/80 entry：planned_skips=0；
+- v0 规则过保守，不能宣称已在省层；
+- 证据：layer_scheduler_replay_latest.json；C53 refuted。
+
 ## 3.2 离线审计
 
 - 最近 20 份：跳过层 10、风险行 0；
