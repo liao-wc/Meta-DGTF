@@ -9474,11 +9474,16 @@ class Handler(BaseHTTPRequestHandler):
                     rows = d.get("rows") or []
                     if rows:
                         r0 = rows[0]
+                        _ls0 = r0.get("layer_scheduler") or {}
                         out["ontology"] = {"policy": (r0.get("traversal") or {}).get("policy"),
                                            "zero": (r0.get("zero") or {}).get("categories") or [],
                                            "tension_kept": (r0.get("tension") or {}).get("unresolved_kept"),
                                            "integration": (r0.get("integration") or {}).get("mode"),
-                                           "dao": (r0.get("dao") or {}).get("status")}
+                                           "dao": (r0.get("dao") or {}).get("status"),
+                                           "scheduler": {"present": _ls0.get("present"),
+                                                         "entry_policy": _ls0.get("entry_policy"),
+                                                         "shadow": _ls0.get("shadow"),
+                                                         "planned_skips": _ls0.get("planned_skips") or []}}
                 pdao = root / "docs" / "dao_audit" / "dao_audit_latest.json"
                 if pdao.is_file():
                     d = json.loads(pdao.read_text(encoding="utf-8", errors="replace"))

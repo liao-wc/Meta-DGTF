@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 60,
+ "n": 61,
  "counts": {
-  "mechanism": 32,
+  "mechanism": 33,
   "speculative": 4,
   "metaphor": 1,
   "partial": 7,
@@ -609,6 +609,17 @@
     "docs/ontology/layer_scheduler_protected_20261104.md"
    ],
    "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C61",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_ontology_scheduler.py",
+    "dgtf_engine/dgtf_v2/ontology.py"
+   ],
+   "exists": 2,
    "missing": [],
    "ok": true
   }

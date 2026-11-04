@@ -66,6 +66,12 @@
 - 保护规则下 planned_skips=0；
 - enforce 继续关闭。
 
+## 3.19 App 可观测
+
+- build_report 输出 layer_scheduler；
+- App fidelity 显示 entry_policy/planned_skips/shadow；
+- 仅读数，不改变执行。
+
 ## 3.2 离线审计
 
 - 最近 20 份：跳过层 10、风险行 0；

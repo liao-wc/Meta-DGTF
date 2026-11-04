@@ -24,7 +24,7 @@
 2. 不允许把 mechanism 写成 validated；
 3. 每次提升状态必须引用可复现证据路径；
 4. C4–C7 若要推进，必须另立预注册实验，不能用户评审替代。
-| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（19/19 + blind 4/4） | mechanism |
+| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（20/20 + blind 4/4） | mechanism |
 | C14 | 预注册盲题可运行 | 新问题+运行前写定期望 | docs/blind_v1_results.json（4/4）；仍非外部盲评 | mechanism |
 | C15 | 外部盲评包可导出 | 匿名样本+rubric+评分模板 | docs/blind_review_v1/review_sheet.jsonl（8 条） | mechanism |
 | C16 | 过程保真与语义质量可分离 | 同批样本的过程分与语义 proxy 分 | docs/blind_review_v1/scores_summary_cloud_groups.json（盲测 1.33 / 生产 3.71）、blind_cloud_contrast_20261104.json（BL-03 local 1 vs cloud 3） | mechanism |
@@ -72,3 +72,4 @@
 | C58 | enforce 省层是安全/质量中性的 | 真实质量 A/B | docs/layer_scheduler_enforce_loss_latest.json（丢 both threads/duels、all decision；quality 未测） | refuted |
 | C59 | 保护规则可阻止丢张力/决策的跳过 | view dict 修复 + tension 保护 | dgtf_engine/dgtf_v2/layer_state_machine.py；docs/ontology/layer_scheduler_protected_20261104.md | mechanism |
 | C60 | 保护规则下仍能省层 | replay planned_skips | docs/ontology/layer_scheduler_protected_20261104.md（0/80） | refuted |
+| C61 | 本体/侧车/App 可观测层调度 | build_report + fidelity + UI | scripts/test_ontology_scheduler.py；dgtf_engine/dgtf_v2/ontology.py；dgtf_app/server.py；dgtf_app/static/app.js | mechanism |
