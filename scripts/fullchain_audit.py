@@ -127,6 +127,25 @@ def main() -> int:
     except Exception as e:  # noqa: BLE001
         stages.append({"stage": "sidecar_trace_contract", "ok": False, "detail": repr(e)[:160]})
 
+    # 6) 三 traversal policy 真实起点/终点证据
+    try:
+        _want = {"descend": ("1", "0"), "ascend": ("0", "1"),
+                 "dialectic": ("descend|ascend", "all")}
+        _files = {"descend": "layer_scheduler_descend_real_20261104.json",
+                  "ascend": "layer_scheduler_ascend_real_20261104.json",
+                  "dialectic": "layer_scheduler_dialectic_real_20261104.json"}
+        _checks = {}
+        for _p, (_st, _en) in _want.items():
+            _d = json.loads((ROOT / "docs" / _files[_p]).read_text(encoding="utf-8"))
+            _g = _d.get("goal") or {}
+            _checks[_p] = bool(_g.get("reached_end") is True
+                               and str(_g.get("start")) == _st
+                               and str(_g.get("end")) == _en)
+        stages.append({"stage": "traversal_policies", "ok": all(_checks.values()),
+                       "detail": _checks})
+    except Exception as e:  # noqa: BLE001
+        stages.append({"stage": "traversal_policies", "ok": False, "detail": repr(e)[:160]})
+
     ok = all(s["ok"] for s in stages)
     out = {"schema": "dgtf.fullchain.v1", "ok": ok,
            "wall_s": round(time.time() - t0, 3), "pack": pk.name,

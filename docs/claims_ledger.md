@@ -107,3 +107,4 @@
 | C93 | 所有真实 pack 都四层独立保真 | current packs | docs/traversal_layer_fidelity_latest.json（known_bad=1 旧 dialectic 跑） | refuted |
 | C94 | 本体/App 可观测逐层独立保真 | layer_fidelity + fidelity/UI | scripts/test_ontology_layer_fidelity.py；dgtf_engine/dgtf_v2/ontology.py；dgtf_app/server.py | mechanism |
 | C95 | add 有上限且 blocked 不会进入 dispatch | max_added + 单测 | scripts/test_layer_scheduler_max_added.py；docs/ontology/layer_scheduler_max_added_20261104.md | mechanism |
+| C96 | fullchain 覆盖三 traversal policy 起终点证据 | fullchain stage | scripts/fullchain_audit.py；docs/fullchain_latest.json | mechanism |
