@@ -49,6 +49,7 @@
 | `docs/ontology/relation_synthesis_20261105.md` | **关系综合候选**：tentative；不改 ready |
 | `docs/ontology/relation_focus_gate_20261105.md` | **关系聚焦门**：子问题清单不得 ready |
 | `docs/ontology/candidate_vs_answer_conflict_20261105.md` | **候选 vs 答案冲突**：A 类矛盾可识别 |
+| `docs/ontology/arbitrary_jumps_20261105.md` | **任意跳转**：层/policy 可任意顺序、回跳 |
 | `docs/ontology/route_visibility_20261105.md` | **状态跳转与路线可见性**：ascend 增 both；all 未执行 |
 | `docs/ontology/blind_ascend_new_synthesis_20261105.md` | **外部综合盲评 C=3**：directness5，定义展开 |
 | `docs/ontology/blind_ascend_descend_20261105.md` | **新两跑盲评**：A3/B2；均不合格 ready |

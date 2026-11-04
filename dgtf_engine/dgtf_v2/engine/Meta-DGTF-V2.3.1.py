@@ -27905,6 +27905,19 @@ class MetaDGTF:
                 self.vp(f"   🚩 [layer-sched] {self._layer_sched.entry_policy} 起点：{_ls_queue[0] if _ls_queue else '-'}")
         except Exception:  # noqa: BLE001
             pass
+        # ★ 任意跳转测试/驱动入口：DGTF_JUMP_PLAN=all,0,both,1
+        #   只改变中间顺序；入口 policy 终点若缺失会自动补终点。
+        _jump_plan = str(__import__("os").environ.get("DGTF_JUMP_PLAN", "") or "")
+        if _jump_plan:
+            try:
+                from dgtf_v2.state_jumps import parse_plan as _jp_parse
+                from dgtf_v2.state_jumps import close_plan as _jp_close
+                _ls_queue = _jp_close(
+                    _jp_parse(_jump_plan),
+                    (getattr(self._layer_sched, "entry_policy", "") or "ascend"))
+                self.vp("   ↪ [layer-sched] 任意跳转计划：" + "→".join(_ls_queue))
+            except Exception as _jpe:  # noqa: BLE001
+                logger.warning("任意跳转计划无效，回退默认队列：%s", _jpe)
         _ls_i = 0
         while _ls_i < len(_ls_queue):
             entry = _ls_queue[_ls_i]
@@ -27961,6 +27974,15 @@ class MetaDGTF:
                                 self._rounds.setdefault(_a, 1)
                                 rounds.setdefault(_a, 1)
                                 self.vp(f"   ➕ [layer-sched] 按状态增加 {_a}")
+                    _lj = self._layer_sched.take_jump()
+                    if _lj and self._layer_sched.enforce:
+                        _lt = str(_lj.get("target") or "")
+                        if _lt:
+                            if _lt in self._results:
+                                self._results.pop(_lt, None)
+                                self.vp(f"   ↻ [layer-sched] 回跳 {_lt}：清快照后重跑")
+                            _ls_queue.insert(_ls_i, _lt)
+                            self.vp(f"   ↪ [layer-sched] 任意跳转 → {_lt}：{_lj.get('why', '')}")
             except Exception as exc:
                 logger.error("串行 %s 失败: %s", entry, exc, exc_info=True)
                 reason = self._note_layer_failure(entry, exc)
