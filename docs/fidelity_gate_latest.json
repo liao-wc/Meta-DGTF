@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.fidelity_gate.v1",
- "ts": "2026-11-04 11:35:47",
+ "ts": "2026-11-04 11:36:19",
  "checks": [
   {
    "name": "trace_invariants",
@@ -44,6 +44,10 @@
   "pass": 4,
   "fail": 0,
   "ok": true
+ },
+ "external_review": {
+  "status": "pending",
+  "reason": "no scores.csv"
  },
  "claims_ledger": true,
  "claims_has_speculative": true,
