@@ -5,8 +5,9 @@
 把 runbook 的「预同步」步骤固化为一键：
 1. sync_readme_numbers --write / --check
 2. sync_snapshot_numbers --write / --check
-3. release_process_check --pre-tag（快速门 + 发布门自检）
-4. git 工作区提醒（只警告，不阻塞）
+3. fidelity_gate（过程不变量 + IntentBench + claims audit）
+4. release_process_check --pre-tag（快速门 + 发布门自检）
+5. git 工作区提醒（只警告，不阻塞）
 
 用法：
   python scripts/release_preflight.py            # 同步 + 预检
@@ -87,6 +88,8 @@ def main(argv=None) -> int:
     if not args.check:
         bad += _run(["scripts/sync_readme_numbers.py", "--check"])
         bad += _run(["scripts/sync_snapshot_numbers.py", "--check"])
+    # 2a) 初衷保真门禁（trace 不变量 + IntentBench + claims audit；零云）
+    bad += _run(["scripts/fidelity_gate.py", "--json", "docs/fidelity_gate_latest.json"])
     # 2) 发布门预检（含状态快照含本版/证据新鲜度等）
     bad += _run(["scripts/release_process_check.py", "--pre-tag"])
     # 3) git 提醒

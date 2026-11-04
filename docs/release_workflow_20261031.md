@@ -17,7 +17,7 @@ git status --porcelain
 python scripts/local_model/probe_layer_goals.py
 python scripts/run_v2_tests.py --timeout 240
 python scripts/app_selftest_gate.py
-python scripts/release_preflight.py --check
+python scripts/release_preflight.py --check   # 已含 fidelity_gate（trace/IntentBench/claims）
 python fast_gate.py
 python scripts/sync_readme_numbers.py --write
 python scripts/sync_snapshot_numbers.py --write
