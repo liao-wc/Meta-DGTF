@@ -3,7 +3,7 @@
     "readout":  {
                     "schema":  "dgtf.readout.v1",
                     "ok":  true,
-                    "n_categories":  7,
+                    "n_categories":  10,
                     "categories":  [
                                        {
                                            "id":  "route",
@@ -273,6 +273,87 @@
                                                              "label":  "提交",
                                                              "value":  "—",
                                                              "source":  "provenance"
+                                                         }
+                                                     ]
+                                       },
+                                       {
+                                           "id":  "evidence",
+                                           "title":  "证据 / 回声 / 锚点",
+                                           "source":  "recall/echo/anchor",
+                                           "items":  [
+                                                         {
+                                                             "key":  "recall_n",
+                                                             "label":  "历史回声",
+                                                             "value":  "3",
+                                                             "source":  "recall.n"
+                                                         },
+                                                         {
+                                                             "key":  "recall_hits",
+                                                             "label":  "回声命中",
+                                                             "value":  "20261105_070529：；20261105_065153：；20261105_063712：",
+                                                             "source":  "recall.hits"
+                                                         },
+                                                         {
+                                                             "key":  "anchor",
+                                                             "label":  "外部锚点",
+                                                             "value":  "—",
+                                                             "source":  "external_anchor"
+                                                         },
+                                                         {
+                                                             "key":  "knowledge",
+                                                             "label":  "知识回声",
+                                                             "value":  "3",
+                                                             "source":  "knowledge_echo.hits"
+                                                         },
+                                                         {
+                                                             "key":  "reference",
+                                                             "label":  "参考记忆",
+                                                             "value":  "0",
+                                                             "source":  "reference_memory.hits"
+                                                         }
+                                                     ]
+                                       },
+                                       {
+                                           "id":  "feedback",
+                                           "title":  "自反馈 / EML",
+                                           "source":  "self_feedback/actions",
+                                           "items":  [
+                                                         {
+                                                             "key":  "signals",
+                                                             "label":  "自反馈信号",
+                                                             "value":  "0",
+                                                             "source":  "self_feedback.signals"
+                                                         },
+                                                         {
+                                                             "key":  "eml_candidates",
+                                                             "label":  "EML 候选",
+                                                             "value":  "14",
+                                                             "source":  "self_feedback.eml_candidates"
+                                                         },
+                                                         {
+                                                             "key":  "llm_feedback",
+                                                             "label":  "LLM 反馈",
+                                                             "value":  "0",
+                                                             "source":  "self_feedback.llm_feedback"
+                                                         },
+                                                         {
+                                                             "key":  "actions",
+                                                             "label":  "EML 动作",
+                                                             "value":  "3",
+                                                             "source":  "actions"
+                                                         }
+                                                     ]
+                                       },
+                                       {
+                                           "id":  "budget",
+                                           "title":  "预算读数",
+                                           "source":  "budget",
+                                           "items":  [
+                                                         {
+                                                             "key":  "used_tokens",
+                                                             "label":  "used_tokens",
+                                                             "value":  "543317",
+                                                             "source":  "budget.used_tokens"
                                                          }
                                                      ]
                                        }

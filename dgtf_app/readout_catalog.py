@@ -180,6 +180,49 @@ def build_readout(packed: dict | None) -> dict:
                   "integration_gain", "generativity", "falsifiability", "dao_audit"):
             if k in onto:
                 onto_items.append(_item(k, k, onto.get(k), "dgtf_ontology." + k))
+    evidence_items = [
+        _item("recall_n", "历史回声", _d(p.get("recall")).get("n"), "recall.n"),
+        _item("recall_hits", "回声命中",
+              "；".join(str(h.get("run_id")) + "：" + str(h.get("answer"))[:60]
+                        for h in _l(_d(p.get("recall")).get("hits"))[:5]),
+              "recall.hits"),
+        _item("anchor", "外部锚点",
+              _d(p.get("external_anchor")).get("status")
+              or _d(p.get("external_anchor")).get("path"),
+              "external_anchor"),
+        _item("knowledge", "知识回声",
+              len(_l(_d(p.get("knowledge_echo")).get("hits"))),
+              "knowledge_echo.hits"),
+        _item("reference", "参考记忆",
+              len(_l(_d(p.get("reference_memory")).get("hits"))),
+              "reference_memory.hits"),
+    ]
+    feedback_items = [
+        _item("signals", "自反馈信号",
+              len(_l(_d(p.get("self_feedback")).get("signals"))),
+              "self_feedback.signals"),
+        _item("eml_candidates", "EML 候选",
+              len(_l(_d(p.get("self_feedback")).get("eml_candidates"))),
+              "self_feedback.eml_candidates"),
+        _item("llm_feedback", "LLM 反馈",
+              len(_l(_d(p.get("self_feedback")).get("llm_feedback"))),
+              "self_feedback.llm_feedback"),
+        _item("actions", "EML 动作",
+              len(_l(p.get("actions"))), "actions"),
+    ]
+    budget_items = []
+    b = _d(p.get("budget"))
+    if b:
+        for k in ("max_tokens", "used_tokens", "remaining_tokens",
+                  "max_minutes", "used_minutes", "stop_reason"):
+            if k in b:
+                budget_items.append(_item(k, k, b.get(k), "budget." + k))
+    table_items = []
+    rt = _d(p.get("readings_table"))
+    if rt:
+        for k in ("rows", "columns", "summary"):
+            if k in rt:
+                table_items.append(_item(k, k, rt.get(k), "readings_table." + k))
     cats = [
         _cat("route", "路线 / 跳转 / 帧", route_items, "layer_scheduler"),
         _cat("process", "四层过程账本", process_items, "process_ledger"),
@@ -188,6 +231,10 @@ def build_readout(packed: dict | None) -> dict:
         _cat("zero", "0 的留白与可判定", zero_items, "contracts/audit"),
         _cat("cost", "成本 / 墙钟", cost_items, "packed"),
         _cat("provenance", "溯源", prov_items, "provenance"),
+        _cat("evidence", "证据 / 回声 / 锚点", evidence_items, "recall/echo/anchor"),
+        _cat("feedback", "自反馈 / EML", feedback_items, "self_feedback/actions"),
+        _cat("budget", "预算读数", budget_items, "budget"),
+        _cat("readings", "读数总表", table_items, "readings_table"),
         _cat("ontology", "DGTF 本体读数", onto_items, "dgtf_ontology"),
     ]
     cats = [c for c in cats if c]

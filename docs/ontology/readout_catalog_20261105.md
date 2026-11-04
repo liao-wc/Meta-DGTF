@@ -13,7 +13,11 @@
 | zero | 0/1 契约、可判定性审计、未证项 | contracts/audit |
 | cost | tokens、calls、墙钟、联网 | packed |
 | provenance | 引擎、模型、问题、题型、提交 | packed/provenance |
-| ontology | dgtf_ontology 读数 | dgtf_ontology |
+| evidence | 历史回声、锚点、知识回声、参考记忆 | recall/echo/anchor |
+| feedback | 自反馈信号、EML 候选、LLM 反馈、动作 | self_feedback/actions |
+| budget | 预算/用量/停止原因 | budget |
+| readings | 读数总表 | readings_table |
+| ontology | dgtf_ontology 读数（可选） | dgtf_ontology |
 
 ## 接口
 - `GET /api/outputs/<name>/readout` → `{name, readout}`；
@@ -36,4 +40,4 @@
 ## HTTP 实测
 - mock App server 8799；
 - GET /api/outputs/<name>/readout 返回 200；
-- 7 类；route 含 executed/policy_frames。
+- 10 类；route 含 executed/policy_frames；含 evidence/feedback/budget。

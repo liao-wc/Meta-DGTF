@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.readout_catalog_test.v1",
- "n_categories": 7,
+ "n_categories": 10,
  "categories": [
   "route",
   "process",
@@ -8,6 +8,9 @@
   "tension",
   "zero",
   "cost",
-  "provenance"
+  "provenance",
+  "evidence",
+  "feedback",
+  "budget"
  ]
 }
