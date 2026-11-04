@@ -22,7 +22,17 @@ for e in ('0','1','both','all'):
 s2.state['unknown_n']=3; s2.state['answers1']=2; s2.state['threads_both']=2; s2.state['tension_seen']=True
 r=s2.auto_request('all'); back=s2.take_jump().get('target')
 assert back=='0', (r,back,s2.trace)
+forced=LayerScheduler('如何理解创造与秩序的关系？', route=['0','1'], enforce=True, entry_policy='ascend', auto_jump=True)
+forced.request_jump('both')
+dec=forced.before_layer('both', {})
+assert dec['action']=='run', dec
+assert '强制' in dec['why'], dec
+forced2=LayerScheduler('如何理解创造与秩序的关系？', route=['0','1'], enforce=True, entry_policy='ascend')
+forced2.mark_forced('both')
+dec2=forced2.before_layer('both', {})
+assert dec2['action']=='run', dec2
 engine=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.3.1.py').read_text(encoding='utf-8')
 assert 'auto_request(entry)' in engine
+assert 'mark_forced(_p)' in engine
 assert 'DGTF_JUMP_AUTO' in engine
 print('TOTAL 0 FAIL', target, target2, target3, back)

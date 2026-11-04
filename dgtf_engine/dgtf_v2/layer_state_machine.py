@@ -105,6 +105,7 @@ class LayerScheduler:
         self.max_added = max(0, int(max_added))
         self.added_layers = []
         self.pending_jumps = []
+        self.forced_layers = set()
         self.jump_count = 0
         self.max_jumps = max(0, int(max_added or 0) * 4)
         self.trace = []
@@ -163,13 +164,18 @@ class LayerScheduler:
 
     def before_layer(self, entry: str, results: dict | None = None) -> dict:
         self._update_from_results(results or {})
-        _key = "%s:%s" % (self.qtype, entry)
-        _guarded = _key in self.guard
-        if _guarded:
-            why = "guard：上次跳过 %s 时丢了信号（%s）" % (entry, self.guard.get(_key))
+        if entry in self.forced_layers:
+            self.forced_layers.discard(entry)
+            why = "显式跳转强制：任意跳转目标不因启发式 skip 被拦"
+            action = "run"
         else:
-            why = self._skip_reason(entry)
-        action = "run" if _guarded else ("skip" if why else "run")
+            _key = "%s:%s" % (self.qtype, entry)
+            _guarded = _key in self.guard
+            if _guarded:
+                why = "guard：上次跳过 %s 时丢了信号（%s）" % (entry, self.guard.get(_key))
+            else:
+                why = self._skip_reason(entry)
+            action = "run" if _guarded else ("skip" if why else "run")
         rec = {"layer": entry, "action": action, "why": why,
                "entry_policy": self.entry_policy,
                "enforced": self.enforce, "shadow": not self.enforce}
@@ -246,6 +252,7 @@ class LayerScheduler:
                "enforced": self.enforce, "shadow": not self.enforce}
         self.trace.append(rec)
         self.pending_jumps.append({"target": t, "why": rec["why"]})
+        self.forced_layers.add(t)
         return {"target": t, "blocked": False}
 
     def take_jump(self) -> dict:
@@ -291,6 +298,10 @@ class LayerScheduler:
         """任意 policy 跳转；终点仍按入口 policy 兑现。"""
         t = _valid_policy(target)
         return self.jump_policy(t, why or "状态机任意跳 policy")
+
+    def mark_forced(self, target: str) -> None:
+        """外部跳转计划：该层即使被启发式判定 skip 也必须真实执行。"""
+        self.forced_layers.add(_valid_layer(target))
 
     def _update_from_results(self, results: dict) -> None:
         v0 = _view_dict(results.get("0")); v1 = _view_dict(results.get("1"))

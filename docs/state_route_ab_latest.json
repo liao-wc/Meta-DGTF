@@ -1,9 +1,48 @@
 {
  "schema": "dgtf.state_route_ab.v0",
  "n": 20,
- "skipped_layers_total": 7,
+ "skipped_layers_total": 6,
  "risk_rows": 0,
  "rows": [
+  {
+   "pack": "20261105_055659_如何理解创造与秩序的关系.packed.json",
+   "qtype": "decision",
+   "actual": [
+    "0",
+    "1"
+   ],
+   "selected": [
+    "both",
+    "all"
+   ],
+   "execution": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "skipped": [],
+   "risks": []
+  },
+  {
+   "pack": "20261105_054144_如何理解创造与秩序的关系.packed.json",
+   "qtype": "decision",
+   "actual": [
+    "0",
+    "1"
+   ],
+   "selected": [
+    "all"
+   ],
+   "execution": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "skipped": [],
+   "risks": []
+  },
   {
    "pack": "20261105_032732_如何理解创造与秩序的关系.packed.json",
    "qtype": "decision",
@@ -386,53 +425,6 @@
     "all"
    ],
    "skipped": [],
-   "risks": []
-  },
-  {
-   "pack": "20261104_033929_默认是否启用外部联网检索.packed.json",
-   "qtype": "boundary",
-   "actual": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "selected": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "execution": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "skipped": [],
-   "risks": []
-  },
-  {
-   "pack": "20261104_032953_App静态资源应使用构建产物还是手工维.packed.json",
-   "qtype": "fact",
-   "actual": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "selected": [
-    "1",
-    "both"
-   ],
-   "execution": [
-    "0",
-    "1",
-    "both"
-   ],
-   "skipped": [
-    "all"
-   ],
    "risks": []
   }
  ],

@@ -1,0 +1,43 @@
+{
+ "schema": "dgtf.arbitrary_real_run.v1",
+ "pack": "20261105_055659_如何理解创造与秩序的关系.packed.json",
+ "route": {
+  "schema": "dgtf.route_view.v1",
+  "entry_policy": "ascend",
+  "current_policy": "ascend",
+  "policy_path": [
+   "ascend"
+  ],
+  "start": "0",
+  "end": "1",
+  "reached_end": true,
+  "traversed": [
+   "both",
+   "0",
+   "1"
+  ],
+  "executed": [
+   "both",
+   "0",
+   "1"
+  ],
+  "views": [
+   "both",
+   "0",
+   "1"
+  ],
+  "added": [
+   "all",
+   "both"
+  ],
+  "added_not_executed": [
+   "all"
+  ],
+  "jumps": [],
+  "enforce": true,
+  "shadow": false
+ },
+ "ready": false,
+ "tokens": 342153,
+ "calls": 65
+}
