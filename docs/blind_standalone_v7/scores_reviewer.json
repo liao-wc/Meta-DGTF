@@ -1,0 +1,14 @@
+{
+ "reviewer": "fresh-blind-standalone-v7",
+ "blind_package": "docs/blind_standalone_v7/answer.md",
+ "scores": {
+  "directness": 5,
+  "substance": 5,
+  "falsifiability": 5,
+  "tension": 4,
+  "novelty": 4,
+  "overall": 4
+ },
+ "biggest_defect": "『创造』定义前后不一致，使中心命题有定义化之嫌：先定义创造＝相对既有约束集不可推导的差异（answer.md:5），紧接着又说差异能否成为创造取决于能否重写秩序边界，于是『创造重写秩序』成了定义演绎；而必要项又引入选择—执行链、可重复传播、权限等社会采纳标准，把未被执行或未被采纳的不可推导差异排除在创造之外——答案始终未澄清创造究竟是哪一种概念。",
+ "note": "独立 fresh 评审；只读一段外部综合答案；未做外部核验"
+}
