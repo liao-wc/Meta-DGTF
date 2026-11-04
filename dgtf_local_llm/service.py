@@ -1122,7 +1122,14 @@ class LocalEngine:
         #   temp>0 与 rep_pen 都支持（这是本地链墙钟的大头）。
         if int(ids.shape[0]) == 1:
             try:
-                out = self.generate_graph(stage, ids, max_new, deadline,
+                # ★ [Round 60] graph cache 上限 3072：prompt 截到 2048 时
+                #   prompt+max_new+2 可能 =3074（如 max_new=1024），旧版直接
+                #   RuntimeError 再回慢路径 ⇒ 慢路径超时 503。
+                #   这里把 graph 的 max_new 收到 cache 内（最多少 2 token），
+                #   慢路径仍保留原 max_new，避免整请求失败。
+                _gmax = min(int(max_new), max(1, int(self._GRAPH_TOTAL)
+                                              - int(ids.shape[1]) - 2))
+                out = self.generate_graph(stage, ids, _gmax, deadline,
                                           temperature=temp, rep_pen=rep_pen,
                                           json_mode=json_mode)
             except TimeoutError:
