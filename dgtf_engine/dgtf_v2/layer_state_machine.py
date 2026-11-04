@@ -1,0 +1,115 @@
+# -*- coding: utf-8 -*-
+"""实时层状态机 v0：与引擎调度层融合的 shadow/可开调度器。
+
+原则：
+- 0/1/both/all 不是固定序列；每个 entry 运行前按当前状态决定 run/skip；
+- v0 默认 shadow（只记录，不改变执行）；DGTF_LAYER_SCHEDULER=on 才实际 skip；
+- 状态来自已跑层的结果，不预判全部。
+"""
+from __future__ import annotations
+
+try:
+    from .traversal_plan import PASSES as _PASSES
+except Exception:  # noqa: BLE001
+    _PASSES = {}
+
+
+def _d(x) -> dict:
+    return x if isinstance(x, dict) else {}
+
+
+def _l(x) -> list:
+    return x if isinstance(x, list) else []
+
+
+class LayerScheduler:
+    def __init__(self, question: str = "", route=None, enforce: bool = False,
+                 entry_policy: str = "ascend"):
+        self.question = str(question or "")
+        self.route = [str(x) for x in (route or [])]
+        self.entry_policy = str(entry_policy or "ascend")
+        self.entry_route = self._entry_route(self.entry_policy)
+        self.enforce = bool(enforce)
+        self.trace = []
+        self.state = {
+            "unknown_n": 0, "candidates0": 0, "amps0": 0,
+            "answers1": 0, "citations1": 0,
+            "threads_both": 0, "adjudications": 0,
+            "actions_all": 0, "residual_all": 0,
+            "tension_seen": False, "decision_goal": self._decision_goal(),
+        }
+
+    def _entry_route(self, policy: str) -> list:
+        """三公式是默认入口路线，不由状态机改写；这里只读取其层序。"""
+        passes = _PASSES.get(policy) or []
+        out = []
+        for p in passes:
+            e = str(p.get("layer") or "")
+            if e and e not in out:
+                out.append(e)
+        return out or ["0", "1", "both", "all"]
+
+    def _decision_goal(self) -> bool:
+        q = self.question
+        return any(k in q for k in ("综合", "整合", "最终决策", "部署决策",
+                                    "残余风险", "未解决"))
+
+    def _tension_hint(self) -> bool:
+        q = self.question
+        return any(k in q for k in ("冲突", "矛盾", "张力", "对立", "二选一", "是否必须"))
+
+    def _skip_reason(self, entry: str) -> str:
+        if entry == "both" and not self.state["tension_seen"] \
+                and not self._tension_hint():
+            return "无张力信号（0/1 无 threads/amps，题面无冲突）"
+        if entry == "all" and not self.state["decision_goal"] \
+                and not self.state["tension_seen"]:
+            return "无整合/决策目标（题面不要求 all）"
+        return ""
+
+    def before_layer(self, entry: str, results: dict | None = None) -> dict:
+        self._update_from_results(results or {})
+        why = self._skip_reason(entry)
+        action = "skip" if why else "run"
+        rec = {"layer": entry, "action": action, "why": why,
+               "entry_policy": self.entry_policy,
+               "enforced": self.enforce, "shadow": not self.enforce}
+        self.trace.append(rec)
+        return rec
+
+    def after_layer(self, entry: str, view) -> None:
+        v = _d(view)
+        if entry == "0":
+            self.state["candidates0"] = len(_l(v.get("candidates")))
+            self.state["amps0"] = len(_l(v.get("amps")))
+            self.state["unknown_n"] = len(_l(v.get("suspensions"))) + 0
+        elif entry == "1":
+            self.state["answers1"] = len(_l(v.get("candidates")))
+            self.state["citations1"] = len(_l(v.get("provenance")))
+        elif entry == "both":
+            self.state["threads_both"] = len(_l(v.get("threads")))
+            self.state["adjudications"] = len(_l(v.get("adjudications")))
+        elif entry == "all":
+            self.state["actions_all"] = len(_l(v.get("actions")))
+            self.state["residual_all"] = len(_l(v.get("residual_risks")))
+        if self.state["threads_both"] > 0 or self.state["amps0"] > 0:
+            self.state["tension_seen"] = True
+
+    def _update_from_results(self, results: dict) -> None:
+        v0 = _d(results.get("0")); v1 = _d(results.get("1"))
+        vb = _d(results.get("both"))
+        self.state["candidates0"] = len(_l(v0.get("candidates")))
+        self.state["amps0"] = len(_l(v0.get("amps")))
+        self.state["threads_both"] = len(_l(vb.get("threads")))
+        self.state["tension_seen"] = bool(
+            self.state["amps0"] or self.state["threads_both"]
+            or self._tension_hint())
+
+    def snapshot(self) -> dict:
+        return {"schema": "dgtf.layer_scheduler.v0", "entry_policy": self.entry_policy,
+                "entry_route": list(self.entry_route), "route": list(self.route),
+                "enforce": self.enforce, "shadow": not self.enforce,
+                "state": dict(self.state),
+                "trace": list(self.trace),
+                "note": "三公式是默认入口路线；状态机只在运行中动态选层，不重写公式"}
+
