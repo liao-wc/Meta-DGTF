@@ -63,7 +63,7 @@ def audit() -> dict:
     else:
         blockers.append("no independent blind evidence")
     blockers.append("no external human blind review on record")
-    blockers.append("standalone synthesis is CLI-only, not auto-integrated")
+    blockers.append("standalone synthesis is optional (engine flag), not App-default")
     blockers.append("semantic premises still unproven in best-scoring answers")
     _srv = (ROOT / "dgtf_app/server.py")
     _m = re.search(r'APP_VERSION\s*=\s*"([^"]+)"',

@@ -3,18 +3,18 @@
  "app_version": "2.3.4",
  "engine_version": "V2.3.1",
  "gate": {
-  "pass": 104,
+  "pass": 105,
   "fail": 0
  },
  "claims": {
   "ok": true,
-  "n": 220,
+  "n": 223,
   "counts": {
-   "mechanism": 115,
+   "mechanism": 116,
    "speculative": 4,
    "metaphor": 1,
    "partial": 7,
-   "refuted": 93
+   "refuted": 95
   }
  },
  "app_selftest": {
@@ -32,7 +32,7 @@
  ],
  "blockers": [
   "no external human blind review on record",
-  "standalone synthesis is CLI-only, not auto-integrated",
+  "standalone synthesis is optional (engine flag), not App-default",
   "semantic premises still unproven in best-scoring answers"
  ],
  "release_allowed": false,
