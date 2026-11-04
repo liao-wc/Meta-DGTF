@@ -22,6 +22,15 @@
 - tension_flattened_candidate：both 有张力、all 有 decision、但无 residual/not_do/裁决；
 - 只告警，不自动否决；是否 veto 由人/道审决定。
 
+## 进入自反馈/EML（v0.2）
+
+- dgtf_engine/dgtf_v2/dao_feedback.py：把道审信号转成 EML 候选；
+- 只使用引擎已支持动作键：rounds_delta / thinking_hint；
+- premature_all → all 多一圈（更晚闭合）；
+- tension_flattened → both 多一圈（保留张力）；
+- zero_unclassified → 补可判定/三态裁决思考；
+- 是否应用仍由 EML 门槛决定；行为 A/B 未做，C42 保持 partial。
+
 ## 验收
 
 - 自测：可登记、可解除；
