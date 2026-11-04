@@ -8,6 +8,7 @@
 |---|---|
 | `docs/research/README.md` | **可证伪研究议程 v0**：宇宙/文明/创造/命运四条线；全部 not_started，不冒充结果 |
 | `docs/目标重理解_v2.md` | **重新理解目标**：状态选层/目标路线/道审进 EML/本地辅助；先对齐再实现 |
+| `docs/ontology/layer_scheduler_protected_20261104.md` | **Protected-layer 复测**：view 修复后保护规则使 skip=0；不丢张力但不省层 |
 | `docs/ontology/layer_scheduler_enforce_loss_20261104.md` | **Enforce-loss 审计**：强制跳过会丢张力/对撞/all 决策；不默认 enforce |
 | `docs/ontology/layer_scheduler_real_20261104.md` | **LayerScheduler 真实 runtime 验证**：trace 已写入，shadow planned skip；实际未省层 |
 | `docs/ontology/state_driven_layers_v1.md` | **状态驱动选层**：按状态选 0/1/both/all，再补执行前提；本地模型仅辅助 |

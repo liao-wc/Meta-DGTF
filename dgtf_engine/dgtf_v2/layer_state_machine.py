@@ -22,6 +22,18 @@ def _l(x) -> list:
     return x if isinstance(x, list) else []
 
 
+def _view_dict(x) -> dict:
+    if isinstance(x, dict):
+        return x
+    fn = getattr(x, "to_dict", None)
+    if callable(fn):
+        try:
+            return fn() or {}
+        except Exception:  # noqa: BLE001
+            return {}
+    return {}
+
+
 def infer_qtype(question: str) -> str:
     q = str(question or "")
     if any(k in q for k in ("是否必须", "二选一", "冲突", "矛盾", "张力", "对立")):
@@ -81,11 +93,11 @@ class LayerScheduler:
 
     def _skip_reason(self, entry: str) -> str:
         if entry == "both" and not self.state["tension_seen"] \
-                and not self._tension_hint():
+                and not self._tension_hint() and not self.state["decision_goal"]:
             return "无张力信号（0/1 无 threads/amps，题面无冲突）"
         if entry == "all" and not self.state["decision_goal"] \
-                and not self._tension_hint():
-            return "无整合/决策目标（题面不要求 all）"
+                and not self.state["tension_seen"]:
+            return "无整合/决策目标且无已观测张力（不跳过 all）"
         return ""
 
     def before_layer(self, entry: str, results: dict | None = None) -> dict:
@@ -99,7 +111,7 @@ class LayerScheduler:
         return rec
 
     def after_layer(self, entry: str, view) -> None:
-        v = _d(view)
+        v = _view_dict(view)
         if entry == "0":
             self.state["candidates0"] = len(_l(v.get("candidates")))
             self.state["amps0"] = len(_l(v.get("amps")))
@@ -117,8 +129,8 @@ class LayerScheduler:
             self.state["tension_seen"] = True
 
     def _update_from_results(self, results: dict) -> None:
-        v0 = _d(results.get("0")); v1 = _d(results.get("1"))
-        vb = _d(results.get("both"))
+        v0 = _view_dict(results.get("0")); v1 = _view_dict(results.get("1"))
+        vb = _view_dict(results.get("both"))
         self.state["candidates0"] = len(_l(v0.get("candidates")))
         self.state["amps0"] = len(_l(v0.get("amps")))
         self.state["threads_both"] = len(_l(vb.get("threads")))

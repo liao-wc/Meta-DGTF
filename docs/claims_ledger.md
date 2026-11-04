@@ -70,3 +70,5 @@
 | C56 | 运行时状态机已按状态实际跳过层 | dispatch 少层 | docs/layer_scheduler_real_20261104.json（dispatch=0,1,both,all，shadow） | refuted |
 | C57 | 可零成本审计 enforce 的结构损失 | shadow pack 裁剪模拟 | docs/ontology/layer_scheduler_enforce_loss_20261104.md；docs/layer_scheduler_enforce_loss_latest.json | mechanism |
 | C58 | enforce 省层是安全/质量中性的 | 真实质量 A/B | docs/layer_scheduler_enforce_loss_latest.json（丢 both threads/duels、all decision；quality 未测） | refuted |
+| C59 | 保护规则可阻止丢张力/决策的跳过 | view dict 修复 + tension 保护 | dgtf_engine/dgtf_v2/layer_state_machine.py；docs/ontology/layer_scheduler_protected_20261104.md | mechanism |
+| C60 | 保护规则下仍能省层 | replay planned_skips | docs/ontology/layer_scheduler_protected_20261104.md（0/80） | refuted |
