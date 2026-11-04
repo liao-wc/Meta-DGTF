@@ -20,3 +20,10 @@
 - 证据：docs/truncation_audit_latest.json；
 - 说明「verified 不代表 ready」是系统性口径问题，不是 BL-03 孤例；
 - 新增 C18（verified ⇒ ready）状态 refuted。
+
+### I6 回放（历史审计）
+
+- 对 37 份截断产物跑 I6：**26/37 FAIL**（verified 未 ready 且原因为空）；
+- 这些是历史产物，**不静默补写/不篡改**；只作为“I6 有牙齿”的证据；
+- 最近 30 份产物 I6 全 PASS（新产物已带原因）；
+- 证据：docs/truncation_audit_latest.json。
