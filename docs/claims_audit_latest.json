@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 65,
+ "n": 67,
  "counts": {
-  "mechanism": 35,
+  "mechanism": 36,
   "speculative": 4,
   "metaphor": 1,
   "partial": 7,
-  "refuted": 18
+  "refuted": 19
  },
  "missing": [],
  "bad": [],
@@ -660,6 +660,27 @@
    "status": "refuted",
    "paths": [
     "docs/layer_scheduler_replay_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C66",
+   "status": "mechanism",
+   "paths": [
+    "docs/ontology/layer_scheduler_guard_survey_20261104.md",
+    "docs/layer_scheduler_guard_survey_latest.json"
+   ],
+   "exists": 2,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C67",
+   "status": "refuted",
+   "paths": [
+    "docs/layer_scheduler_guard_survey_latest.json"
    ],
    "exists": 1,
    "missing": [],

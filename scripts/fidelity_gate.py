@@ -83,6 +83,8 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_layer_scheduler_guard.py"])})
     out["checks"].append({"name": "layer_scheduler_guard_replay",
                           "result": _run([PY, "scripts/test_layer_scheduler_guard_replay.py"])})
+    out["checks"].append({"name": "layer_scheduler_guard_survey",
+                          "result": _run([PY, "scripts/test_layer_scheduler_guard_survey.py"])})
     blind = ROOT / "docs" / "blind_v1_results.json"
     out["blind_evidence"] = None
     if blind.is_file():
