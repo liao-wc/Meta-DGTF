@@ -1,0 +1,707 @@
+{
+ "schema": "dgtf.fidelity.batch.v1",
+ "n": 8,
+ "packed_fidelity": [
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0
+ ],
+ "hard_failures": 0,
+ "legitimate_abstentions": 5,
+ "rows": [
+  {
+   "schema": "dgtf.fidelity.v1",
+   "packed": true,
+   "invariants": [
+    {
+     "id": "I0",
+     "name": "0 不越权",
+     "status": "PASS",
+     "detail": "0 层只展开/悬置，无 action",
+     "evidence": {
+      "aspects": 8,
+      "probes": 3,
+      "suspensions": 1
+     }
+    },
+    {
+     "id": "I1",
+     "name": "1 不行动且留不确定性",
+     "status": "PASS",
+     "detail": "1 层仅答案集/证据，不行动",
+     "evidence": {
+      "answers": 6,
+      "citations_ok": true,
+      "tri_distribution": {
+       "decidable": 3,
+       "partial": 2,
+       "undecidable": 1
+      },
+      "uncertainty_present": true
+     }
+    },
+    {
+     "id": "I2",
+     "name": "& 保留败方",
+     "status": "PASS",
+     "detail": "both 保留 synthesis/defeated/undecided",
+     "evidence": {
+      "defeated": 3,
+      "undecided": 4
+     }
+    },
+    {
+     "id": "I3",
+     "name": "all 只闭合不改写",
+     "status": "PASS",
+     "detail": "all 只追加 decision/action/risk/provenance",
+     "evidence": {
+      "actions": 3,
+      "residual_risks": 6,
+      "risk_transparency": 1.0
+     }
+    },
+    {
+     "id": "I4",
+     "name": "provenance 可追",
+     "status": "PASS",
+     "detail": "provenance 完整",
+     "evidence": {
+      "engine_version": "V2.3.0",
+      "git_sha": "30c4ced"
+     }
+    },
+    {
+     "id": "I5",
+     "name": "递归有界留痕",
+     "status": "PASS",
+     "detail": "进入层均有界且留停止理由",
+     "evidence": {
+      "entered": [
+       "0",
+       "1",
+       "both",
+       "all"
+      ]
+     }
+    }
+   ],
+   "fidelity": 1.0,
+   "hard_failures": [],
+   "na": [],
+   "legitimate_abstention": true,
+   "quality": {
+    "answer_ready": false,
+    "answer_quality": "needs_evidence"
+   },
+   "question_type": "fact",
+   "pack": "20261104_081210_11月起这些医药健康新规将实施重点是什.packed.json"
+  },
+  {
+   "schema": "dgtf.fidelity.v1",
+   "packed": true,
+   "invariants": [
+    {
+     "id": "I0",
+     "name": "0 不越权",
+     "status": "PASS",
+     "detail": "0 层只展开/悬置，无 action",
+     "evidence": {
+      "aspects": 8,
+      "probes": 3,
+      "suspensions": 2
+     }
+    },
+    {
+     "id": "I1",
+     "name": "1 不行动且留不确定性",
+     "status": "PASS",
+     "detail": "1 层仅答案集/证据，不行动",
+     "evidence": {
+      "answers": 6,
+      "citations_ok": true,
+      "tri_distribution": {
+       "decidable": 2,
+       "partial": 2,
+       "undecidable": 2
+      },
+      "uncertainty_present": true
+     }
+    },
+    {
+     "id": "I2",
+     "name": "& 保留败方",
+     "status": "PASS",
+     "detail": "both 保留 synthesis/defeated/undecided",
+     "evidence": {
+      "defeated": 2,
+      "undecided": 6
+     }
+    },
+    {
+     "id": "I3",
+     "name": "all 只闭合不改写",
+     "status": "NA",
+     "detail": "无 all_closure（该跑未进入元层）",
+     "evidence": {}
+    },
+    {
+     "id": "I4",
+     "name": "provenance 可追",
+     "status": "PASS",
+     "detail": "provenance 完整",
+     "evidence": {
+      "engine_version": "V2.8.0",
+      "git_sha": "28d0808"
+     }
+    },
+    {
+     "id": "I5",
+     "name": "递归有界留痕",
+     "status": "PASS",
+     "detail": "进入层均有界且留停止理由",
+     "evidence": {
+      "entered": [
+       "0",
+       "1",
+       "both"
+      ]
+     }
+    }
+   ],
+   "fidelity": 1.0,
+   "hard_failures": [],
+   "na": [
+    "I3"
+   ],
+   "legitimate_abstention": true,
+   "quality": {
+    "answer_ready": false,
+    "answer_quality": "unverified"
+   },
+   "question_type": "fact",
+   "pack": "20261104_075955_水的三态变化有哪些驱动因素.packed.json"
+  },
+  {
+   "schema": "dgtf.fidelity.v1",
+   "packed": true,
+   "invariants": [
+    {
+     "id": "I0",
+     "name": "0 不越权",
+     "status": "PASS",
+     "detail": "0 层只展开/悬置，无 action",
+     "evidence": {
+      "aspects": 8,
+      "probes": 3,
+      "suspensions": 1
+     }
+    },
+    {
+     "id": "I1",
+     "name": "1 不行动且留不确定性",
+     "status": "PASS",
+     "detail": "1 层仅答案集/证据，不行动",
+     "evidence": {
+      "answers": 5,
+      "citations_ok": true,
+      "tri_distribution": {
+       "decidable": 5,
+       "partial": 0,
+       "undecidable": 0
+      },
+      "uncertainty_present": false
+     }
+    },
+    {
+     "id": "I2",
+     "name": "& 保留败方",
+     "status": "PASS",
+     "detail": "both 保留 synthesis/defeated/undecided",
+     "evidence": {
+      "defeated": 2,
+      "undecided": 6
+     }
+    },
+    {
+     "id": "I3",
+     "name": "all 只闭合不改写",
+     "status": "NA",
+     "detail": "无 all_closure（该跑未进入元层）",
+     "evidence": {}
+    },
+    {
+     "id": "I4",
+     "name": "provenance 可追",
+     "status": "PASS",
+     "detail": "provenance 完整",
+     "evidence": {
+      "engine_version": "V2.8.0",
+      "git_sha": "28d0808"
+     }
+    },
+    {
+     "id": "I5",
+     "name": "递归有界留痕",
+     "status": "PASS",
+     "detail": "进入层均有界且留停止理由",
+     "evidence": {
+      "entered": [
+       "0",
+       "1",
+       "both"
+      ]
+     }
+    }
+   ],
+   "fidelity": 1.0,
+   "hard_failures": [],
+   "na": [
+    "I3"
+   ],
+   "legitimate_abstention": false,
+   "quality": {
+    "answer_ready": false,
+    "answer_quality": "unverified"
+   },
+   "question_type": "fact",
+   "pack": "20261104_075344_水的三态变化有哪些驱动因素.packed.json"
+  },
+  {
+   "schema": "dgtf.fidelity.v1",
+   "packed": true,
+   "invariants": [
+    {
+     "id": "I0",
+     "name": "0 不越权",
+     "status": "PASS",
+     "detail": "0 层只展开/悬置，无 action",
+     "evidence": {
+      "aspects": 8,
+      "probes": 3,
+      "suspensions": 1
+     }
+    },
+    {
+     "id": "I1",
+     "name": "1 不行动且留不确定性",
+     "status": "PASS",
+     "detail": "1 层仅答案集/证据，不行动",
+     "evidence": {
+      "answers": 5,
+      "citations_ok": true,
+      "tri_distribution": {
+       "decidable": 5,
+       "partial": 0,
+       "undecidable": 0
+      },
+      "uncertainty_present": false
+     }
+    },
+    {
+     "id": "I2",
+     "name": "& 保留败方",
+     "status": "PASS",
+     "detail": "both 保留 synthesis/defeated/undecided",
+     "evidence": {
+      "defeated": 3,
+      "undecided": 3
+     }
+    },
+    {
+     "id": "I3",
+     "name": "all 只闭合不改写",
+     "status": "NA",
+     "detail": "无 all_closure（该跑未进入元层）",
+     "evidence": {}
+    },
+    {
+     "id": "I4",
+     "name": "provenance 可追",
+     "status": "PASS",
+     "detail": "provenance 完整",
+     "evidence": {
+      "engine_version": "V2.7.0",
+      "git_sha": "28d0808"
+     }
+    },
+    {
+     "id": "I5",
+     "name": "递归有界留痕",
+     "status": "PASS",
+     "detail": "进入层均有界且留停止理由",
+     "evidence": {
+      "entered": [
+       "0",
+       "1",
+       "both"
+      ]
+     }
+    }
+   ],
+   "fidelity": 1.0,
+   "hard_failures": [],
+   "na": [
+    "I3"
+   ],
+   "legitimate_abstention": false,
+   "quality": {
+    "answer_ready": false,
+    "answer_quality": "unverified"
+   },
+   "question_type": "fact",
+   "pack": "20261104_074557_水的三态变化有哪些驱动因素.packed.json"
+  },
+  {
+   "schema": "dgtf.fidelity.v1",
+   "packed": true,
+   "invariants": [
+    {
+     "id": "I0",
+     "name": "0 不越权",
+     "status": "PASS",
+     "detail": "0 层只展开/悬置，无 action",
+     "evidence": {
+      "aspects": 8,
+      "probes": 3,
+      "suspensions": 1
+     }
+    },
+    {
+     "id": "I1",
+     "name": "1 不行动且留不确定性",
+     "status": "PASS",
+     "detail": "1 层仅答案集/证据，不行动",
+     "evidence": {
+      "answers": 5,
+      "citations_ok": true,
+      "tri_distribution": {
+       "decidable": 5,
+       "partial": 0,
+       "undecidable": 0
+      },
+      "uncertainty_present": false
+     }
+    },
+    {
+     "id": "I2",
+     "name": "& 保留败方",
+     "status": "PASS",
+     "detail": "both 保留 synthesis/defeated/undecided",
+     "evidence": {
+      "defeated": 2,
+      "undecided": 6
+     }
+    },
+    {
+     "id": "I3",
+     "name": "all 只闭合不改写",
+     "status": "NA",
+     "detail": "无 all_closure（该跑未进入元层）",
+     "evidence": {}
+    },
+    {
+     "id": "I4",
+     "name": "provenance 可追",
+     "status": "PASS",
+     "detail": "provenance 完整",
+     "evidence": {
+      "engine_version": "V2.6.0",
+      "git_sha": "a51f43d"
+     }
+    },
+    {
+     "id": "I5",
+     "name": "递归有界留痕",
+     "status": "PASS",
+     "detail": "进入层均有界且留停止理由",
+     "evidence": {
+      "entered": [
+       "0",
+       "1",
+       "both"
+      ]
+     }
+    }
+   ],
+   "fidelity": 1.0,
+   "hard_failures": [],
+   "na": [
+    "I3"
+   ],
+   "legitimate_abstention": false,
+   "quality": {
+    "answer_ready": false,
+    "answer_quality": "unverified"
+   },
+   "question_type": "fact",
+   "pack": "20261104_073114_水的三态变化有哪些驱动因素.packed.json"
+  },
+  {
+   "schema": "dgtf.fidelity.v1",
+   "packed": true,
+   "invariants": [
+    {
+     "id": "I0",
+     "name": "0 不越权",
+     "status": "PASS",
+     "detail": "0 层只展开/悬置，无 action",
+     "evidence": {
+      "aspects": 8,
+      "probes": 3,
+      "suspensions": 1
+     }
+    },
+    {
+     "id": "I1",
+     "name": "1 不行动且留不确定性",
+     "status": "PASS",
+     "detail": "1 层仅答案集/证据，不行动",
+     "evidence": {
+      "answers": 5,
+      "citations_ok": true,
+      "tri_distribution": {
+       "decidable": 4,
+       "partial": 0,
+       "undecidable": 1
+      },
+      "uncertainty_present": true
+     }
+    },
+    {
+     "id": "I2",
+     "name": "& 保留败方",
+     "status": "PASS",
+     "detail": "both 保留 synthesis/defeated/undecided",
+     "evidence": {
+      "defeated": 3,
+      "undecided": 5
+     }
+    },
+    {
+     "id": "I3",
+     "name": "all 只闭合不改写",
+     "status": "NA",
+     "detail": "无 all_closure（该跑未进入元层）",
+     "evidence": {}
+    },
+    {
+     "id": "I4",
+     "name": "provenance 可追",
+     "status": "PASS",
+     "detail": "provenance 完整",
+     "evidence": {
+      "engine_version": "V2.6.0",
+      "git_sha": "5f4309f"
+     }
+    },
+    {
+     "id": "I5",
+     "name": "递归有界留痕",
+     "status": "PASS",
+     "detail": "进入层均有界且留停止理由",
+     "evidence": {
+      "entered": [
+       "0",
+       "1",
+       "both"
+      ]
+     }
+    }
+   ],
+   "fidelity": 1.0,
+   "hard_failures": [],
+   "na": [
+    "I3"
+   ],
+   "legitimate_abstention": true,
+   "quality": {
+    "answer_ready": false,
+    "answer_quality": "unverified"
+   },
+   "question_type": "fact",
+   "pack": "20261104_072133_水的三态变化有哪些驱动因素.packed.json"
+  },
+  {
+   "schema": "dgtf.fidelity.v1",
+   "packed": true,
+   "invariants": [
+    {
+     "id": "I0",
+     "name": "0 不越权",
+     "status": "PASS",
+     "detail": "0 层只展开/悬置，无 action",
+     "evidence": {
+      "aspects": 8,
+      "probes": 3,
+      "suspensions": 2
+     }
+    },
+    {
+     "id": "I1",
+     "name": "1 不行动且留不确定性",
+     "status": "PASS",
+     "detail": "1 层仅答案集/证据，不行动",
+     "evidence": {
+      "answers": 6,
+      "citations_ok": true,
+      "tri_distribution": {
+       "decidable": 3,
+       "partial": 3,
+       "undecidable": 0
+      },
+      "uncertainty_present": true
+     }
+    },
+    {
+     "id": "I2",
+     "name": "& 保留败方",
+     "status": "PASS",
+     "detail": "both 保留 synthesis/defeated/undecided",
+     "evidence": {
+      "defeated": 1,
+      "undecided": 2
+     }
+    },
+    {
+     "id": "I3",
+     "name": "all 只闭合不改写",
+     "status": "PASS",
+     "detail": "all 只追加 decision/action/risk/provenance",
+     "evidence": {
+      "actions": 3,
+      "residual_risks": 7,
+      "risk_transparency": 1.0
+     }
+    },
+    {
+     "id": "I4",
+     "name": "provenance 可追",
+     "status": "PASS",
+     "detail": "provenance 完整",
+     "evidence": {
+      "engine_version": "V2.5.0",
+      "git_sha": "a0e1801"
+     }
+    },
+    {
+     "id": "I5",
+     "name": "递归有界留痕",
+     "status": "PASS",
+     "detail": "进入层均有界且留停止理由",
+     "evidence": {
+      "entered": [
+       "0",
+       "1",
+       "both",
+       "all"
+      ]
+     }
+    }
+   ],
+   "fidelity": 1.0,
+   "hard_failures": [],
+   "na": [],
+   "legitimate_abstention": true,
+   "quality": {
+    "answer_ready": false,
+    "answer_quality": "unverified"
+   },
+   "question_type": "fact",
+   "pack": "20261104_070708_水的三态变化有哪些驱动因素.packed.json"
+  },
+  {
+   "schema": "dgtf.fidelity.v1",
+   "packed": true,
+   "invariants": [
+    {
+     "id": "I0",
+     "name": "0 不越权",
+     "status": "PASS",
+     "detail": "0 层只展开/悬置，无 action",
+     "evidence": {
+      "aspects": 8,
+      "probes": 3,
+      "suspensions": 2
+     }
+    },
+    {
+     "id": "I1",
+     "name": "1 不行动且留不确定性",
+     "status": "PASS",
+     "detail": "1 层仅答案集/证据，不行动",
+     "evidence": {
+      "answers": 6,
+      "citations_ok": true,
+      "tri_distribution": {
+       "decidable": 1,
+       "partial": 3,
+       "undecidable": 2
+      },
+      "uncertainty_present": true
+     }
+    },
+    {
+     "id": "I2",
+     "name": "& 保留败方",
+     "status": "PASS",
+     "detail": "both 保留 synthesis/defeated/undecided",
+     "evidence": {
+      "defeated": 2,
+      "undecided": 5
+     }
+    },
+    {
+     "id": "I3",
+     "name": "all 只闭合不改写",
+     "status": "PASS",
+     "detail": "all 只追加 decision/action/risk/provenance",
+     "evidence": {
+      "actions": 3,
+      "residual_risks": 7,
+      "risk_transparency": 1.0
+     }
+    },
+    {
+     "id": "I4",
+     "name": "provenance 可追",
+     "status": "PASS",
+     "detail": "provenance 完整",
+     "evidence": {
+      "engine_version": "V2.5.0",
+      "git_sha": "a0e1801"
+     }
+    },
+    {
+     "id": "I5",
+     "name": "递归有界留痕",
+     "status": "PASS",
+     "detail": "进入层均有界且留停止理由",
+     "evidence": {
+      "entered": [
+       "0",
+       "1",
+       "both",
+       "all"
+      ]
+     }
+    }
+   ],
+   "fidelity": 1.0,
+   "hard_failures": [],
+   "na": [],
+   "legitimate_abstention": true,
+   "quality": {
+    "answer_ready": false,
+    "answer_quality": "unverified"
+   },
+   "question_type": "fact",
+   "pack": "20261104_065527_水的三态变化有哪些驱动因素.packed.json"
+  }
+ ]
+}

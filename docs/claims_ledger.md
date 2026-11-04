@@ -1,0 +1,25 @@
+# 道生三阶 · 主张账本（Claims Ledger）
+
+> 目的：区分“已实现机制”“已验证效果”“仍属思辨”，避免把工程完整误认为道已抵达。
+> 规则：没有操作化定义与证据的，只能标 speculative；工程门禁通过只能标 mechanism。
+
+| ID | 主张 | 操作化定义 | 当前证据 | 状态 |
+|---|---|---|---|---|
+| C1 | 四层契约存在且可执行 | 0/1/both/all 产物契约字段与越权拒绝 | 架构文档、V2.3.0 产物、DGTF-Core v1 | mechanism |
+| C2 | 0/1/&/all 的过程红线可检查 | I0–I5 不变量在真实产物上 0 违规 | docs/dgtf_fidelity_30.json（30/30） | mechanism |
+| C3 | 合法弃权可作为一等结果 | legitimate_abstention 指标 | 30 份中 19 份识别为合法弃权 | mechanism |
+| C4 | 模型能解释宇宙生成 | 可检验预测/回测 | 无 | speculative |
+| C5 | 模型能解释文明演化 | 文明动力学回测 | 无 | speculative |
+| C6 | 模型能解释创造本质 | 盲评新颖×有用 | 无外部盲评 | speculative |
+| C7 | 命运可预测 | 预注册预测校准 | 无 | speculative |
+| C8 | “道”就是调度/Pareto | — | 只是功能类比 | metaphor（不是验证对象） |
+| C9 | `(all)` 是全息整合 | 整体性/不重写/全层可追 | 目前只验证到闭合字段 | partial |
+| C10 | 形式语义完整 | 可执行不变量+过程基准 | v1 仅安全不变量 | partial |
+
+## 使用约定
+
+1. 发布报告必须列出状态为 speculative/partial 的条目；
+2. 不允许把 mechanism 写成 validated；
+3. 每次提升状态必须引用可复现证据路径；
+4. C4–C7 若要推进，必须另立预注册实验，不能用户评审替代。
+
