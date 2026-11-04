@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 99,
+ "n": 101,
  "counts": {
-  "mechanism": 57,
+  "mechanism": 58,
   "speculative": 4,
   "metaphor": 1,
   "partial": 7,
-  "refuted": 30
+  "refuted": 31
  },
  "missing": [],
  "bad": [],
@@ -1018,6 +1018,27 @@
     "dgtf_engine/dgtf_v2/state_signals.py"
    ],
    "exists": 2,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C100",
+   "status": "mechanism",
+   "paths": [
+    "docs/ontology/traversal_policy_same_question_ab_20261104.md",
+    "docs/traversal_policy_same_question_ab_latest.json"
+   ],
+   "exists": 2,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C101",
+   "status": "refuted",
+   "paths": [
+    "docs/traversal_policy_same_question_ab_latest.json"
+   ],
+   "exists": 1,
    "missing": [],
    "ok": true
   }
