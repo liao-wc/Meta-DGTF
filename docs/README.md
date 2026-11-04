@@ -44,6 +44,7 @@
 | `docs/ontology/answer_candidate_conflicts_20261105.md` | **候选冲突**：签字位置 vs 产量问题；冲突拒 ready |
 | `docs/ontology/answer_candidates_blind_20261105.md` | **候选答案盲评**：directness 1→2，overall 仍 2；内部矛盾 |
 | `docs/ontology/cloud_ready_blind_review_20261105.md` | **ready 答案盲评 2 分**：偷换论题；自陈换题护栏 |
+| `docs/ontology/ascend_policy_standard_audit_20261105.md` | **终点标准回放**：过程门可过；答案门仍拦 |
 | `docs/ontology/traversal_endpoint_standard_20261105.md` | **终点标准修正**：ascend→1, descend→0, dialectic→all |
 | `docs/ontology/cloud_ascend_budget_20261105.md` | **加倍预算仍不 ready**：848k tokens；unverified |
 | `docs/ontology/cloud_ascend_descend_20261105.md` | **云 ascend/descend 终点**：均 reached_end；ready=false |
