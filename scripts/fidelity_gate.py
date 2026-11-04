@@ -159,6 +159,8 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_answer_hygiene_contradictions.py"])})
     out["checks"].append({"name": "clean_label",
                           "result": _run([PY, "scripts/test_clean_label.py"])})
+    out["checks"].append({"name": "layer_label",
+                          "result": _run([PY, "scripts/test_layer_label.py"])})
     blind = ROOT / "docs" / "blind_v1_results.json"
     out["blind_evidence"] = None
     if blind.is_file():
