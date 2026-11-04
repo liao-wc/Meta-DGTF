@@ -1,0 +1,15 @@
+# BL-03 预算/努力对照（2026-11-04，关键单样本）
+
+> 问题：请综合安全、速度与成本，给出最终部署决策，并列出残余风险与未解决项。
+
+| 方案 | 墙钟 | tokens | ready | quality | 停止原因 |
+|---|---|---|---|---|---|
+| 默认（cloud serial，effort auto，rounds auto） | 625.1s | — | false | verified | 体力耗尽（预算截断） |
+| effort=high + thinking=on | 990.1s | 613,271 | false | verified | 体力耗尽（预算截断） |
+| rounds=2 | 1120.1s | 984,115 | false | verified | 体力耗尽（预算截断） |
+
+结论：
+- 加 effort/thinking 或加圈数都没有把 BL-03 变成 ready，只增加墙钟与 tokens；
+- 「预算截断」不是 token/effort 不足，而是停止语义/readiness 判据的问题；
+- 默认 cloud auto 保持不变；后续应改收敛/readiness 判定，而不是暴力加预算；
+- 证据：docs/blind_cloud_one_result.json、blind_cloud_effort_high_20261104.json、blind_cloud_rounds2_20261104.json。
