@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def collect() -> dict:
     out = {"schema": "dgtf.fidelity_status.v1", "intent": None,
-           "trace": None, "claims": {}}
+           "trace": None, "blind": None, "claims": {}}
     pi = ROOT / "docs" / "intent_fidelity_v1.json"
     if pi.is_file():
         d = json.loads(pi.read_text(encoding="utf-8", errors="replace"))
@@ -32,6 +32,10 @@ def collect() -> dict:
                         "legitimate_abstentions": d.get("legitimate_abstentions"),
                         "fidelity_mean": round(sum(vals) / len(vals), 4) if vals else None,
                         "fidelity_min": round(min(vals), 4) if vals else None}
+    pb = ROOT / "docs" / "blind_v1_results.json"
+    if pb.is_file():
+        d = json.loads(pb.read_text(encoding="utf-8", errors="replace"))
+        out["blind"] = {"n": d.get("n"), "pass": d.get("pass"), "fail": d.get("fail")}
     pc = ROOT / "docs" / "claims_ledger.md"
     if pc.is_file():
         counts = {}

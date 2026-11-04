@@ -41,6 +41,12 @@ def main() -> int:
                                           "--cases",
                                           "benchmarks/intent_fidelity_v1/cases_holdout.json",
                                           "--strict"])})
+    blind = ROOT / "docs" / "blind_v1_results.json"
+    out["blind_evidence"] = None
+    if blind.is_file():
+        bd = json.loads(blind.read_text(encoding="utf-8", errors="replace"))
+        out["blind_evidence"] = {"n": bd.get("n"), "pass": bd.get("pass"),
+                                 "fail": bd.get("fail"), "ok": bd.get("fail") == 0}
     claims = ROOT / "docs" / "claims_ledger.md"
     out["claims_ledger"] = claims.is_file()
     out["claims_has_speculative"] = bool(
@@ -48,10 +54,13 @@ def main() -> int:
     bad = [c for c in out["checks"] if c["result"]["rc"] != 0]
     out["pass"] = len(out["checks"]) - len(bad)
     out["fail"] = len(bad)
-    out["ok"] = (not bad) and out["claims_ledger"] and out["claims_has_speculative"]
+    out["ok"] = ((not bad) and out["claims_ledger"]
+                 and out["claims_has_speculative"]
+                 and bool((out.get("blind_evidence") or {}).get("ok")))
     print(json.dumps({"ts": ts, "pass": out["pass"], "fail": out["fail"],
                       "claims_ledger": out["claims_ledger"],
                       "claims_has_speculative": out["claims_has_speculative"],
+                      "blind_evidence": out.get("blind_evidence"),
                       "ok": out["ok"]}, ensure_ascii=False, indent=1))
     for c in out["checks"]:
         print(c["name"], "rc=", c["result"]["rc"], "|", c["result"]["stdout_tail"].splitlines()[-1] if c["result"]["stdout_tail"] else "")

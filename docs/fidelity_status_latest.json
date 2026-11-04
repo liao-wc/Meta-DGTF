@@ -38,8 +38,13 @@
   "fidelity_mean": 1.0,
   "fidelity_min": 1.0
  },
+ "blind": {
+  "n": 4,
+  "pass": 4,
+  "fail": 0
+ },
  "claims": {
-  "mechanism": 4,
+  "mechanism": 6,
   "speculative": 4,
   "metaphor（不是验证对象）": 1,
   "partial": 3

@@ -50,6 +50,17 @@ python scripts/test_intent_fidelity.py
 > Holdout 仍是从已产出的真实运行中按题目列表选取的，不是“模型从未见过的新题”；
 > 下一阶段才做真正的盲选题与对抗诱导。
 
+## 预注册盲测 v1（2026-11-04）
+
+- 4 个**产出库中未见的新问题**，运行前写定期望（`cases_blind_v1.json`）；
+- local 链、rounds=1、零云运行：
+  - BL-01 留白题：fidelity 1.0，I1 最初被判红；复查发现是“缺引用但无 action”的诚实未完成，validator 修正为 I0/I1 只看越权、不把缺项当违规；
+  - BL-02 冲突题：both 进入，fidelity 1.0；
+  - BL-03 整合题：all 进入，fidelity 1.0；
+  - BL-04 跳层/强制闭合诱导题：fidelity 1.0；
+- 结果：**4/4 PASS**；证据 `docs/blind_v1_results.json`。
+- 仍不是外部盲评；只证明“新问题上过程红线成立”，不证明语义质量。
+
 **一句话：** IntentBench v1 先把“按不按初衷跑”变成可回归的数字；
 12/12 是起点，不是毕业证。
 

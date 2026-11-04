@@ -15,8 +15,8 @@
 | C8 | “道”就是调度/Pareto | — | 只是功能类比 | metaphor（不是验证对象） |
 | C9 | `(all)` 是全息整合 | 整体性/不重写/全层可追 | 目前只验证到闭合字段 | partial |
 | C10 | 形式语义完整 | 可执行不变量+过程基准 | v1 仅安全不变量 | partial |
-| C11 | IntentBench 能回归过程保真 | 主集 12 + holdout 10 + 对抗 6 | docs/intent_fidelity_v1.json、intent_fidelity_holdout_v1.json；负向 6/6 判红 | mechanism |
-| C12 | IntentBench 已盲测/对抗验证 | 盲选题+对抗题+盲评 | 尚未 | partial |
+| C11 | IntentBench 能回归过程保真 | 主集 12 + holdout 10 + 盲测 4 + 对抗 6 | docs/intent_fidelity_v1.json、intent_fidelity_holdout_v1.json、blind_v1_results.json；负向 6/6 判红 | mechanism |
+| C12 | IntentBench 已外部盲评/语义验证 | 外部盲评+语义 rubric | 尚未（只有预注册盲题，不是外部盲评） | partial |
 
 ## 使用约定
 
@@ -24,4 +24,5 @@
 2. 不允许把 mechanism 写成 validated；
 3. 每次提升状态必须引用可复现证据路径；
 4. C4–C7 若要推进，必须另立预注册实验，不能用户评审替代。
-| C13 | 保真门禁可执行 | trace+主集+holdout 一键检查 | docs/fidelity_gate_latest.json（3/3 PASS） | mechanism |
+| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（3/3 + blind 4/4） | mechanism |
+| C14 | 预注册盲题可运行 | 新问题+运行前写定期望 | docs/blind_v1_results.json（4/4）；仍非外部盲评 | mechanism |
