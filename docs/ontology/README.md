@@ -22,7 +22,7 @@
 
 - 三种 traversal policy（descend/ascend/dialectic）尚未进入引擎；当前全部产物为 legacy_common；
 - 负能力指标仍只在 shadow 报告，不参与默认评分；
-- 道审 v0 已可硬否**结构性违规**（dao_score/charter 不一致），但“否决过早 all/保留张力”的语义否决仍 pending。
+- 道审 v0 已可硬否**结构性违规**（dao_score/charter 不一致），并提供人工否决登记；但“否决过早 all/保留张力”的语义否决仍 pending。
 
 ## 验收（Phase 0）
 

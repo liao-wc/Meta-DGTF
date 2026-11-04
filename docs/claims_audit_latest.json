@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 30,
+ "n": 31,
  "counts": {
-  "mechanism": 14,
+  "mechanism": 15,
   "speculative": 4,
   "metaphor": 1,
   "partial": 4,
@@ -295,6 +295,17 @@
     "docs/ontology/latest.json"
    ],
    "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C31",
+   "status": "mechanism",
+   "paths": [
+    "docs/dao_audit/README.md",
+    "scripts/test_dao_audit.py"
+   ],
+   "exists": 2,
    "missing": [],
    "ok": true
   }

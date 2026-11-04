@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.fidelity_gate.v1",
- "ts": "2026-11-04 16:48:41",
+ "ts": "2026-11-04 16:50:21",
  "checks": [
   {
    "name": "trace_invariants",
@@ -34,7 +34,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/claims_audit.py --json docs/claims_audit_latest.json",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 30,\n \"counts\": {\n  \"mechanism\": 14,\n  \"speculative\": 4,\n  \"metaphor\": 1,\n  \"partial\": 4,\n  \"refuted\": 7\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 4,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
+    "stdout_tail": "{\n \"n\": 31,\n \"counts\": {\n  \"mechanism\": 15,\n  \"speculative\": 4,\n  \"metaphor\": 1,\n  \"partial\": 4,\n  \"refuted\": 7\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 4,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
     "stderr_tail": ""
    }
   },
@@ -61,7 +61,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/dao_audit.py --latest 10 --check",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 10,\n \"veto\": false,\n \"vetdict\": \"NO_HARD_VETO\",\n \"hard_violations\": [],\n \"questions\": [\n  \"pending_human\",\n  \"pending_human\",\n  \"warnings\",\n  \"warnings\",\n  \"warnings\",\n  \"warnings\",\n  \"pending_human\",\n  \"pending_human\"\n ]\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\dao_audit\\dao_audit_latest.json\n",
+    "stdout_tail": "{\n \"n\": 10,\n \"veto\": false,\n \"vetdict\": \"NO_HARD_VETO\",\n \"vetoed_latest\": [],\n \"hard_violations\": [],\n \"questions\": [\n  \"pending_human\",\n  \"pending_human\",\n  \"warnings\",\n  \"warnings\",\n  \"warnings\",\n  \"warnings\",\n  \"pending_human\",\n  \"pending_human\"\n ]\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\dao_audit\\dao_audit_latest.json\n",
     "stderr_tail": ""
    }
   }
