@@ -5,6 +5,27 @@
  "risk_rows": 0,
  "rows": [
   {
+   "pack": "20261105_031147_如何理解创造与秩序的关系.packed.json",
+   "qtype": "decision",
+   "actual": [
+    "0",
+    "1"
+   ],
+   "selected": [
+    "1",
+    "both",
+    "all"
+   ],
+   "execution": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "skipped": [],
+   "risks": []
+  },
+  {
    "pack": "20261105_025521_如何理解创造与秩序的关系.packed.json",
    "qtype": "decision",
    "actual": [
@@ -396,29 +417,6 @@
   },
   {
    "pack": "20261104_032434_决策备忘是否应支持Markdown导.packed.json",
-   "qtype": "boundary",
-   "actual": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "selected": [
-    "0",
-    "both",
-    "all"
-   ],
-   "execution": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "skipped": [],
-   "risks": []
-  },
-  {
-   "pack": "20261104_031339_App是否应内置本地模型下载与校验.packed.json",
    "qtype": "boundary",
    "actual": [
     "0",

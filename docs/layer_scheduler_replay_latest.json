@@ -1,10 +1,31 @@
 {
  "schema": "dgtf.layer_scheduler_replay.v0",
  "n": 20,
- "entries": 70,
+ "entries": 68,
  "planned_skips": 0,
  "risk_rows": 0,
  "rows": [
+  {
+   "route": [
+    "0",
+    "1"
+   ],
+   "planned_skips": [],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    }
+   ],
+   "pack": "20261105_031147_如何理解创造与秩序的关系.packed.json"
+  },
   {
    "route": [
     "0",
@@ -571,39 +592,6 @@
     }
    ],
    "pack": "20261104_032434_决策备忘是否应支持Markdown导.packed.json"
-  },
-  {
-   "route": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "1",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "both",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "all",
-     "planned": "run",
-     "why": ""
-    }
-   ],
-   "pack": "20261104_031339_App是否应内置本地模型下载与校验.packed.json"
   }
  ],
  "guard": {},

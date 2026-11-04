@@ -1,0 +1,30 @@
+{
+ "schema": "dgtf.ascend_real_ready.v1",
+ "pack": "20261105_031147_如何理解创造与秩序的关系.packed.json",
+ "goal": {
+  "policy": "ascend",
+  "start": "0",
+  "end": "1",
+  "started": true,
+  "reached_end": true,
+  "traversed": [
+   "0",
+   "1",
+   "both"
+  ],
+  "can_stop": true
+ },
+ "process_standard": {
+  "policy": "ascend",
+  "endpoint_layer": "1",
+  "endpoint_standard_ok": true,
+  "all_standard_ok": false,
+  "note": "ascend/descend 以终点层标准为准；dialectic 以 all 为准"
+ },
+ "process_ready": true,
+ "answer_ready": true,
+ "answer_quality": "verified",
+ "answer_len": 258,
+ "tokens": 552531,
+ "calls": 85
+}
