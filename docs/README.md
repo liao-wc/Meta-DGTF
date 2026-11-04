@@ -7,6 +7,7 @@
 | 文档 | 用途 |
 |---|---|
 | `docs/research/README.md` | **可证伪研究议程 v0**：宇宙/文明/创造/命运四条线；全部 not_started，不冒充结果 |
+| `docs/ontology/traversal_engine_design_v1.md` | **traversal 引擎级调度设计**：pass 序列/依赖/重访/验收；执行未实现 |
 | `docs/ontology/README.md` | **DGTF 本体映射 v0.1**：宪章/符号→工程状态/负能力读数；traversal 与道审仍 pending |
 | `docs/灵魂完成度报告_20261104.md` | **机制完成度与未完成边界**：I0–I6/IntentBench/盲测/claims/门禁/外部盲评 pending |
 | `docs/项目状态快照_20261104.md` | **一页看全**：验收/运行态/成果/边界/复跑命令（最新 **V2.3.1 / App 2.3.4**） |

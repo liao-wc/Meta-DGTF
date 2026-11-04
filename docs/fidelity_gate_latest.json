@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.fidelity_gate.v1",
- "ts": "2026-11-04 17:31:52",
+ "ts": "2026-11-04 17:50:59",
  "checks": [
   {
    "name": "trace_invariants",
@@ -34,7 +34,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/claims_audit.py --json docs/claims_audit_latest.json",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 36,\n \"counts\": {\n  \"mechanism\": 18,\n  \"speculative\": 4,\n  \"metaphor\": 1,\n  \"partial\": 4,\n  \"refuted\": 9\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 4,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
+    "stdout_tail": "{\n \"n\": 38,\n \"counts\": {\n  \"mechanism\": 19,\n  \"speculative\": 4,\n  \"metaphor\": 1,\n  \"partial\": 4,\n  \"refuted\": 10\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 4,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
     "stderr_tail": ""
    }
   },
@@ -73,6 +73,15 @@
     "stdout_tail": "{\n \"schema\": \"dgtf.research_agenda.v0\",\n \"n\": 4,\n \"all_not_started\": true,\n \"bad\": [],\n \"ok\": true,\n \"note\": \"结构可证伪 ≠ 已有实证结论；四条线全部 not_started\"\n}\n",
     "stderr_tail": ""
    }
+  },
+  {
+   "name": "traversal_plan",
+   "result": {
+    "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_traversal_plan.py",
+    "rc": 0,
+    "stdout_tail": "PASS ascend 层序\nPASS descend 首 pass 是 1\nPASS descend 第二 pass 是 0\nPASS descend 引擎未支持\nPASS dialectic 有重访\nPASS dialectic 引擎未支持\nPASS unknown policy 安全\nTOTAL 0 FAIL\n",
+    "stderr_tail": ""
+   }
   }
  ],
  "blind_evidence": {
@@ -91,7 +100,7 @@
  },
  "claims_ledger": true,
  "claims_has_speculative": true,
- "pass": 8,
+ "pass": 9,
  "fail": 0,
  "ok": true
 }
