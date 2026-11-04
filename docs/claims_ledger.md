@@ -24,7 +24,7 @@
 2. 不允许把 mechanism 写成 validated；
 3. 每次提升状态必须引用可复现证据路径；
 4. C4–C7 若要推进，必须另立预注册实验，不能用户评审替代。
-| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（93/93 + blind 11/11） | mechanism |
+| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（94/94 + blind 12/12） | mechanism |
 | C14 | 预注册盲题可运行 | 新问题+运行前写定期望 | docs/blind_v1_results.json（4/4）；仍非外部盲评 | mechanism |
 | C15 | 外部盲评包可导出 | 匿名样本+rubric+评分模板 | docs/blind_review_v1/review_sheet.jsonl（8 条） | mechanism |
 | C16 | 过程保真与语义质量可分离 | 同批样本的过程分与语义 proxy 分 | docs/blind_review_v1/scores_summary_cloud_groups.json（盲测 1.33 / 生产 3.71）、blind_cloud_contrast_20261104.json（BL-03 local 1 vs cloud 3） | mechanism |
@@ -201,3 +201,7 @@
 | C187 | v4 已脱离定义循环 | 第七次盲评 | docs/blind_standalone_v4/scores_reviewer.json（近乎定义循环） | refuted |
 | C188 | v4 给出了具体记录链 | 第七次盲评 | docs/blind_standalone_v4/scores_reviewer.json（记录—识别中介自认缺失） | refuted |
 | C189 | overall 4 即可发版 | 发版判据 | docs/blind_standalone_v4/scores_reviewer.json（核心命题仍定义循环） | refuted |
+| C190 | v5 可达 directness=5 且 overall 4 | 第八次盲评 | docs/blind_standalone_v5/scores_reviewer.json | mechanism |
+| C191 | v5 已脱离定义循环 | 第八次盲评 | docs/blind_standalone_v5/scores_reviewer.json（缺陷转为动态命题未论证） | mechanism |
+| C192 | 创造必然改写约束边界 | 第八次盲评 | docs/blind_standalone_v5/scores_reviewer.json（拒绝/吸收反例未讨论） | refuted |
+| C193 | v5 已讨论失败/被吸收的创造 | 第八次盲评 | docs/blind_standalone_v5/scores_reviewer.json（未讨论） | refuted |
