@@ -9487,6 +9487,14 @@ class Handler(BaseHTTPRequestHandler):
                 if pag.is_file():
                     d = json.loads(pag.read_text(encoding="utf-8", errors="replace"))
                     out["research"] = {"n": d.get("n"), "all_not_started": d.get("all_not_started")}
+                pf = root / "docs" / "fullchain_latest.json"
+                if pf.is_file():
+                    d = json.loads(pf.read_text(encoding="utf-8", errors="replace"))
+                    st = d.get("stages") or []
+                    out["fullchain"] = {"ok": d.get("ok"),
+                                        "ok_n": sum(1 for x in st if x.get("ok")),
+                                        "stages": len(st),
+                                        "pack": d.get("pack")}
                 pr = root / "docs" / "blind_review_v1" / "scores_summary.json"
                 if pr.is_file():
                     d = json.loads(pr.read_text(encoding="utf-8", errors="replace"))

@@ -2741,6 +2741,12 @@ function renderDash(d) {
       _fidLine += (_fidLine ? ' · ' : '') + '议程 ' + esc(String(_fidRes.n))
         + ' 条' + (_fidRes.all_not_started ? '（全部 not_started）' : '');
     }
+    const _fidFc = _fid.fullchain || {};
+    if (_fidFc.stages != null) {
+      _fidLine += (_fidLine ? ' · ' : '') + '全链 '
+        + esc(String(_fidFc.ok_n || 0)) + '/' + esc(String(_fidFc.stages))
+        + (_fidFc.ok ? ' ok' : ' FAIL');
+    }
     let _fidRows = '';
     const _cr = _fid.claims_rows || [];
     if (_cr.length) {
