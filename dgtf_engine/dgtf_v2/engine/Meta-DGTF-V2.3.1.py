@@ -31242,9 +31242,17 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
                 _dt["raw_answer_ready"] = bool(_dt.get("raw_answer_ready") or True)
                 _dt["answer_ready"] = False
                 _dt["answer_ready_reason"] = (
-                    "候选答案与元层结论冲突，需人工选定后再判 ready")
-                if isinstance(result.get("quality"), dict):
-                    result["quality"]["answer_ready"] = False
+                    "候选答案与答案/元层结论冲突，需人工选定后再判 ready")
+                _asum_conf = result.get("answer_summary")
+                if isinstance(_asum_conf, dict):
+                    _asum_conf["raw_answer_ready"] = True
+                    _asum_conf["answer_ready"] = False
+                    _asum_conf["answer_ready_reason"] = _dt["answer_ready_reason"]
+                _q_conf = result.get("quality")
+                if isinstance(_q_conf, dict):
+                    _q_conf["answer_ready"] = False
+                    _q_conf["raw_answer_ready"] = True
+                    _q_conf["answer_ready_reason"] = _dt["answer_ready_reason"]
         except Exception as _ac_e:  # noqa: BLE001
             logger.warning("候选答案预检失败（不阻断）：%s", _ac_e)
         if _dt and not _dt.get("error"):

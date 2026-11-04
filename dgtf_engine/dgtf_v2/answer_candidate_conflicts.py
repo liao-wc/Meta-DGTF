@@ -12,6 +12,13 @@ _PAIRS = (
     (r"计数|复用次数", r"不是数复用次数"),
 )
 
+#: 候选 vs 正式答案的正面冲突（不是候选 vs 元层文本）。
+#: A 的实例：候选说「创造只在被登记那一刻才成形」，答案说「判据只标记…不判创造本身」。
+_CAND_TEXT_PAIRS = (
+    (r"登记.{0,16}(成形|构成创造)",
+     r"(判据|标记|记录).{0,16}(只|仅).{0,8}(标记|记录).{0,24}(不判|不构成|不是).{0,8}创造"),
+)
+
 
 def detect_conflicts(candidates: Iterable[str], text: str) -> list:
     """返回候选与账本元层结论之间的模式冲突；启发式，不是语义判断。"""
@@ -26,4 +33,9 @@ def detect_conflicts(candidates: Iterable[str], text: str) -> list:
             out.append({"candidate": pat_a,
                         "meta_conflict": pat_b,
                         "kind": "candidate_vs_meta"})
+    for pat_a, pat_b in _CAND_TEXT_PAIRS:
+        if any(re.search(pat_a, c) for c in cs) and re.search(pat_b, t):
+            out.append({"candidate": pat_a,
+                        "meta_conflict": pat_b,
+                        "kind": "candidate_vs_answer"})
     return out
