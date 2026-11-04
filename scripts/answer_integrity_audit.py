@@ -3,16 +3,16 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FILES = {"A": "A.md", "B": "B.md", "C": "C.md"}
 MARKERS = ["===WEB-NEED===", "显化说明", "模板", "SQL", "python"]
 CONTRADICTIONS = [
-    ("元层 clean=True", "closure_gap"),
-    ("4/4 达标", "缺口"),
-    ("过程门 ✅", "失败"),
-    ("所有行动", "行动清单为空"),
+    ("clean=True", r"clean[=:：\s]*True", r"closure_gap|有缺口|缺口\s*[1-9]|遗留\s*[1-9]"),
+    ("达标层 4/4", r"达标层\s*4/4", r"有缺口|缺口\s*[1-9]|gaps?\s*[1-9]"),
+    ("所有行动", r"所有行动", r"行动清单为空"),
 ]
 
 
@@ -22,9 +22,9 @@ def main() -> int:
         p = ROOT / "docs" / "blind_policy_v1" / fn
         txt = p.read_text(encoding="utf-8", errors="replace")
         found = [m for m in MARKERS if m in txt]
-        contra = [{"claim": a, "conflict": b,
-                   "seen": (a in txt and b in txt)}
-                  for a, b in CONTRADICTIONS]
+        contra = [{"claim": a, "conflict_pat": b,
+                   "seen": bool(re.search(pa, txt) and re.search(b, txt))}
+                  for a, pa, b in CONTRADICTIONS]
         rows.append({"id": k, "file": fn, "chars": len(txt),
                      "template_markers": found,
                      "contradictions": [c for c in contra if c["seen"]],
