@@ -166,3 +166,5 @@
 | C152 | 空答案主因是本地模型协议/能力边界 | 本地探测 + 空答案证据 | docs/ontology/local_answer_probe_20261104.md；docs/answer_available_real_latest.json | mechanism |
 | C153 | App plan 明确声明答案能力 process_only/cloud_available | answer_capability | scripts/test_answer_capability.py；docs/ontology/answer_capability_plan_20261104.md | mechanism |
 | C154 | process_only 声明能阻止空答案 | 真跑复查 | docs/ontology/answer_capability_plan_20261104.md（只是声明） | refuted |
+| C155 | App plan 会读 .env 判断云 key，而不只看进程 env | dotenv 检测 | scripts/test_answer_capability.py | mechanism |
+| C156 | 只用进程 env 判定“无云 key”是正确的 | 环境复查 | docs/ontology/answer_capability_plan_20261104.md（.env 中有 DGTF_API_KEY） | refuted |

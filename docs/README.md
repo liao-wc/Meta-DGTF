@@ -21,7 +21,7 @@
 | `docs/ontology/answer_hygiene_gate_20261104.md` | **卫生门**：模板泄漏强制非 ready；尚无真实拦截样本 |
 | `docs/ontology/answer_hygiene_20261104.md` | **答案卫生**：真实 pack 仍含 WEB-NEED；仅检测未阻断 |
 | `docs/ontology/answer_integrity_audit_20261104.md` | **答案完整性**：3/3 模板泄漏；clean_n=0 |
-| `docs/ontology/answer_capability_plan_20261104.md` | **答案能力声明**：无云 key 时 process_only |
+| `docs/ontology/answer_capability_plan_20261104.md` | **答案能力声明**：读 env/.env；无 key 才 process_only |
 | `docs/ontology/local_answer_probe_20261104.md` | **本地答案探测**：8773 返回任务 JSON，不是自由答案 |
 | `docs/ontology/answer_available_real_20261104.md` | **真实核验**：5/5 空答案；answer_available=false |
 | `docs/ontology/answer_available_20261104.md` | **答案可用性**：有答案/无答案与 ready 分开 |
