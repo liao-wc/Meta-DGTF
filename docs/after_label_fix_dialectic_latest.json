@@ -1,0 +1,57 @@
+{
+ "schema": "dgtf.after_label_fix_dialectic.v1",
+ "pack": "20261104_220240_如何理解创造与秩序的关系.packed.json",
+ "policy": "dialectic",
+ "source": "explicit",
+ "goal": {
+  "policy": "dialectic",
+  "start": "descend|ascend",
+  "end": "all",
+  "started": true,
+  "reached_end": true,
+  "traversed": [
+   "0",
+   "1",
+   "both",
+   "all"
+  ],
+  "can_stop": true
+ },
+ "views": [
+  "0",
+  "1",
+  "both",
+  "all"
+ ],
+ "tokens": 216395,
+ "calls": 149,
+ "quality": {
+  "ready": false,
+  "quality": "unverified"
+ },
+ "md_has_clean_true": true,
+ "md_has_达标层44": false,
+ "md_hygiene": {
+  "markers": [],
+  "danger": [
+   "clean=True"
+  ],
+  "contradictions": [
+   {
+    "claim": "clean[=:：\\s]*True",
+    "conflict": "closure_gap|有缺口|缺口\\s*[1-9]|遗留\\s*[1-9]"
+   }
+  ],
+  "clean": false
+ },
+ "answer_hygiene": {
+  "markers": [],
+  "danger_claims": [],
+  "contradictions": [],
+  "clean": true,
+  "chars": 56557,
+  "schema": "dgtf.answer_hygiene.v0",
+  "note": "只检测，不自动改答案语义"
+ },
+ "note": "新口径 dialectic 真实跑；只验证措辞/卫生，不证明质量"
+}

@@ -1,0 +1,27 @@
+{
+ "schema": "dgtf.dialectic_residual.v1",
+ "run_pack": "20261104_220240_如何理解创造与秩序的关系.packed.json",
+ "current_md_has_clean_true": true,
+ "current_scan": {
+  "markers": [],
+  "danger_claims": [
+   "clean=True"
+  ],
+  "contradictions": [
+   {
+    "claim": "clean[=:：\\s]*True",
+    "conflict": "closure_gap|有缺口|缺口\\s*[1-9]|遗留\\s*[1-9]"
+   }
+  ],
+  "clean": false,
+  "chars": 20910
+ },
+ "simulated_after_patch_scan": {
+  "markers": [],
+  "danger_claims": [],
+  "contradictions": [],
+  "clean": true,
+  "chars": 20924
+ },
+ "note": "当前 dialectic 跑来自补丁前源码；模拟替换后矛盾消失，但未重跑"
+}
