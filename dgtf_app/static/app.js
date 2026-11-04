@@ -2686,6 +2686,34 @@ function renderDash(d) {
       + '<div class="agent-pareto-note">' + esc(String((_r.deep || {}).reason || '')) + '</div>'
       + '</div>';
   }
+  let _fidHtml = '';
+  const _fid = d.fidelity;
+  if (_fid) {
+    const _fi = _fid.intent || {};
+    const _ft = _fid.trace || {};
+    let _fidLine = '';
+    if (_fi.n != null) {
+      _fidLine += 'IntentBench ' + esc(String(_fi.pass || 0)) + '/' + esc(String(_fi.n || 0));
+    }
+    if (_ft.n != null) {
+      _fidLine += (_fidLine ? ' · ' : '')
+        + 'trace ' + esc(String(_ft.n)) + ' 份 · 硬违规 '
+        + esc(String(_ft.hard_failures != null ? _ft.hard_failures : '-'))
+        + ' · 合法弃权 '
+        + esc(String(_ft.legitimate_abstentions != null ? _ft.legitimate_abstentions : '-'));
+    }
+    const _fc = _fid.claims || {};
+    const _fcKeys = Object.keys(_fc);
+    if (_fcKeys.length) {
+      _fidLine += (_fidLine ? ' · ' : '') + '主张 '
+        + _fcKeys.map(function (k) { return k + ' ' + _fc[k]; }).join(' / ');
+    }
+    _fidHtml = '<div class="dash-fidelity">'
+      + '<div class="dash-cap-head"><span class="chip">初衷保真</span>'
+      + '<span class="dash-cap-note">过程不变量 · IntentBench · 主张账本（零云）</span></div>'
+      + '<div class="stat-row"><span class="stat-v">' + esc(_fidLine || '暂无读数') + '</span></div>'
+      + '</div>';
+  }
   let _reHtml = '';
   const _re = d.real_evidence;
   if (_re && _re.arms) {
@@ -2703,7 +2731,7 @@ function renderDash(d) {
     });
     _reHtml += '</div>';
   }
-  box.innerHTML = rows.join('') + _rHtml + _reHtml + _capHtml;
+  box.innerHTML = rows.join('') + _rHtml + _fidHtml + _reHtml + _capHtml;
   const asof = $('#stats-asof');
   if (asof) asof.textContent = new Date().toLocaleTimeString('zh-CN', { hour12: false });
 }

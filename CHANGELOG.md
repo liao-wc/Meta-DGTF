@@ -239,6 +239,10 @@ App 2.1.31
 App 2.1.30（2026-11-03，PATCH · 任务头质量重试状态）】
 - 任务头 chip 显示 watching/checking/not_needed/skipped/started/error/retry_* 及重试质量。
 - tooltip 带 retry_task_id；自动重试策略默认可见。App selftest 479/0。
+【App 2.3.1（2026-11-04，PATCH · 读数台初衷保真卡）】
+- /api/dashboard.fidelity：IntentBench、DGTF-Core trace、Claims 状态计数。
+- 读数台新增“初衷保真”卡；App selftest 481/0；probe V2.3.0 82/82。
+
 【V2.2.123（2026-11-01，PATCH · api.local_llm 优先级修复）】
 
 【主题】修正 output.local_llm 反向覆盖 api.local_llm。

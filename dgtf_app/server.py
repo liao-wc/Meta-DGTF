@@ -58,7 +58,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.3.0"
+APP_VERSION = "2.3.1"
 
 # 项目初衷（App / DSH 守护入口共享；不得与补丁/变更日志混写）
 DGTF_CHARTER = """就如何理解宇宙的生成、文明的演化、创造的本质以及命运是否确定或是否可预测等跨学科的深层问题，来自于灵感自洽提出并命名为：
@@ -9437,6 +9437,40 @@ class Handler(BaseHTTPRequestHandler):
             except Exception:  # noqa: BLE001
                 return None
 
+        def _fidelity_status():
+            """初衷保真读数：IntentBench + DGTF-Core trace + 主张账本。"""
+            try:
+                root = Path(__file__).resolve().parent.parent
+                out = {"intent": None, "trace": None, "claims": {}}
+                pi = root / "docs" / "intent_fidelity_v1.json"
+                if pi.is_file():
+                    d = json.loads(pi.read_text(encoding="utf-8", errors="replace"))
+                    out["intent"] = {"n": d.get("n"), "pass": d.get("pass"),
+                                     "fail": d.get("fail"),
+                                     "by_suite": d.get("by_suite") or {}}
+                pt = root / "docs" / "dgtf_fidelity_30.json"
+                if pt.is_file():
+                    d = json.loads(pt.read_text(encoding="utf-8", errors="replace"))
+                    vals = [float(x) for x in (d.get("packed_fidelity") or []) if x is not None]
+                    out["trace"] = {"n": d.get("n"),
+                                    "hard_failures": d.get("hard_failures"),
+                                    "legitimate_abstentions": d.get("legitimate_abstentions"),
+                                    "fidelity_mean": (round(sum(vals) / len(vals), 4) if vals else None),
+                                    "fidelity_min": (round(min(vals), 4) if vals else None)}
+                pc = root / "docs" / "claims_ledger.md"
+                if pc.is_file():
+                    counts = {}
+                    for line in pc.read_text(encoding="utf-8", errors="replace").splitlines():
+                        parts = [x.strip() for x in line.strip().strip("|").split("|")]
+                        if len(parts) >= 5 and parts[0].startswith("C"):
+                            st = parts[-1].split()[0].strip("*").strip()
+                            if st:
+                                counts[st] = counts.get(st, 0) + 1
+                    out["claims"] = counts
+                return out
+            except Exception:  # noqa: BLE001
+                return None
+
         if p == "/api/router/status":
             return self._json(_router_status())
 
@@ -9448,6 +9482,7 @@ class Handler(BaseHTTPRequestHandler):
             d["tasks"] = runner.list_tasks()
             d["router"] = _router_status()
             d["real_evidence"] = _real_evidence()
+            d["fidelity"] = _fidelity_status()
             try:
                 d["dsh_sessions"] = _list_dsh_sessions(20)
             except Exception:
