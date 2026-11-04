@@ -1,0 +1,196 @@
+# -*- coding: utf-8 -*-
+"""App 统一读数台：把 packed 中可展示/可追溯的数据分类映射。
+
+设计：
+- 只读 packed，不改产物；
+- 每项标明来源，避免“读数脱离证据”；
+- 空值不伪造，显示为 —；
+- 读数是投影，不是道本身。
+"""
+from __future__ import annotations
+
+SCHEMA = "dgtf.readout.v1"
+
+
+def _d(v):
+    return v if isinstance(v, dict) else {}
+
+
+def _l(v):
+    return v if isinstance(v, list) else []
+
+
+def _s(v, n=240):
+    if v is None:
+        return "—"
+    if isinstance(v, bool):
+        return "是" if v else "否"
+    if isinstance(v, (dict, list)):
+        try:
+            import json
+            t = json.dumps(v, ensure_ascii=False, default=str)
+        except Exception:  # noqa: BLE001
+            t = str(v)
+    else:
+        t = str(v)
+    t = t.strip()
+    if not t:
+        return "—"
+    return t if len(t) <= n else t[:n - 1] + "…"
+
+
+def _item(key, label, value, source):
+    return {"key": str(key), "label": str(label),
+            "value": _s(value), "source": str(source)}
+
+
+def _cat(cid, title, items, source):
+    items = [x for x in items if x]
+    return {"id": cid, "title": title, "source": source,
+            "items": items} if items else None
+
+
+def build_readout(packed: dict | None) -> dict:
+    p = _d(packed)
+    dt = _d(p.get("decision_trace"))
+    q = _d(p.get("quality"))
+    pl = _d(p.get("process_ledger"))
+    ls = _d(p.get("layer_scheduler"))
+    g = _d(ls.get("goal"))
+    tr = _l(ls.get("trace"))
+    aud = _d(p.get("decidability_audit"))
+    both = _d(p.get("both_argument"))
+    allc = _d(p.get("all_closure"))
+    zc = _d(p.get("zero_contract"))
+    oc = _d(p.get("one_contract"))
+    onto = _d(p.get("dgtf_ontology"))
+    provenance = _d(p.get("provenance"))
+
+    route_items = [
+        _item("policy", "入口 policy", ls.get("entry_policy"),
+              "layer_scheduler.entry_policy"),
+        _item("dialectic_entry", "dialectic 入口", ls.get("dialectic_entry"),
+              "layer_scheduler.dialectic_entry"),
+        _item("start_end", "起点→终点",
+              (str(g.get("start") or "?") + "→" + str(g.get("end") or "?")),
+              "layer_scheduler.goal"),
+        _item("traversed", "实际经过", "→".join(_l(g.get("traversed"))),
+              "layer_scheduler.goal.traversed"),
+        _item("executed", "实际执行", "→".join(_l(ls.get("executed_layers"))),
+              "layer_scheduler.executed_layers"),
+        _item("start_completed", "入口前缀完成", g.get("start_completed"),
+              "layer_scheduler.goal.start_completed"),
+        _item("reached_end", "到达终点", g.get("reached_end"),
+              "layer_scheduler.goal.reached_end"),
+    ]
+    added = [r.get("layer") for r in tr
+             if isinstance(r, dict) and r.get("action") == "add"]
+    if added:
+        route_items.append(_item("added", "状态增加层", "、".join(map(str, added)),
+                                 "layer_scheduler.trace.add"))
+    pol_jumps = [str(r.get("from") or "?") + "→" + str(r.get("to") or "?")
+                 for r in tr if isinstance(r, dict)
+                 and r.get("action") == "jump_policy"]
+    if pol_jumps:
+        route_items.append(_item("policy_jumps", "policy 跳转",
+                                 "；".join(pol_jumps), "layer_scheduler.trace.jump_policy"))
+    ent_jumps = [str(r.get("from") or "?") + "⇄" + str(r.get("to") or "?")
+                 for r in tr if isinstance(r, dict)
+                 and r.get("action") == "jump_entry_variant"]
+    if ent_jumps:
+        route_items.append(_item("entry_jumps", "入口切换", "；".join(ent_jumps),
+                                 "layer_scheduler.trace.jump_entry_variant"))
+    pushes = [r for r in tr if isinstance(r, dict)
+              and r.get("action") == "policy_frame_push"]
+    rets = [r for r in tr if isinstance(r, dict)
+            and r.get("action") == "policy_frame_return"]
+    if pushes or rets:
+        depth = max([int(r.get("depth") or 0) for r in pushes + rets] or [0])
+        route_items.append(_item("policy_frames", "policy 帧 push/return/深度",
+                                 "%d/%d/%d" % (len(pushes), len(rets), depth),
+                                 "layer_scheduler.trace.policy_frame_*"))
+
+    process_items = []
+    if pl:
+        process_items += [
+            _item("standard_all", "四层标准", pl.get("standard_all"),
+                  "process_ledger.standard_all"),
+        ]
+        layers = _d(pl.get("layers"))
+        for k in ("0", "1", "both", "all"):
+            v = _d(layers.get(k))
+            if v:
+                process_items.append(_item(
+                    "layer_" + k, k + " 层",
+                    "圈=%s 标准=%s 事实=%s" % (
+                        v.get("rounds"), "✅" if v.get("standard_ok") else "⚠",
+                        "✅" if v.get("fact_ok") else "⚠"),
+                    "process_ledger.layers." + k))
+    quality_items = [
+        _item("answer_ready", "答案就绪", q.get("answer_ready"),
+              "quality.answer_ready"),
+        _item("answer_quality", "答案质量", q.get("answer_quality"),
+              "quality.answer_quality"),
+        _item("ready_reason", "就绪/降级原因", q.get("answer_ready_reason"),
+              "quality.answer_ready_reason"),
+        _item("coverage", "覆盖", q.get("coverage"), "quality.coverage"),
+        _item("verified", "验证", q.get("verified"), "quality.verified"),
+    ]
+    tension_items = [
+        _item("threads", "both 线头", len(_l(both.get("threads"))),
+              "both_argument.threads"),
+        _item("suspensions", "悬置", len(_l(both.get("suspensions"))),
+              "both_argument.suspensions"),
+        _item("adjudications", "裁决", len(_l(both.get("adjudications"))),
+              "both_argument.adjudications"),
+        _item("residual", "残余风险", len(_l(allc.get("residual_risks"))),
+              "all_closure.residual_risks"),
+    ]
+    zero_items = [
+        _item("zero_contract", "0 层契约", zc.get("ok"), "zero_contract.ok"),
+        _item("one_contract", "1 层契约", oc.get("ok"), "one_contract.ok"),
+        _item("decidability", "可判定性审计",
+              str(aud.get("status") or "未测") + "/bad=" + str(aud.get("bad") or 0),
+              "decidability_audit"),
+        _item("unverified", "未证项", len(_l(aud.get("bad_items"))),
+              "decidability_audit.bad_items"),
+    ]
+    cost_items = [
+        _item("tokens", "LLM tokens", p.get("llm_tokens"), "llm_tokens"),
+        _item("calls", "LLM calls", p.get("llm_calls"), "llm_calls"),
+        _item("wall", "墙钟秒", p.get("wall_seconds") or p.get("elapsed_seconds"),
+              "wall_seconds"),
+        _item("web", "联网检索", p.get("web_queries") or p.get("search_calls"),
+              "web_queries"),
+    ]
+    prov_items = [
+        _item("engine", "引擎", p.get("engine_version") or p.get("version"),
+              "engine_version"),
+        _item("model", "模型", p.get("model") or provenance.get("model"),
+              "model"),
+        _item("question", "问题", p.get("question"), "question"),
+        _item("qtype", "题型", dt.get("question_type") or q.get("qtype"),
+              "decision_trace.question_type"),
+        _item("commit", "提交", provenance.get("commit") or provenance.get("git"),
+              "provenance"),
+    ]
+    onto_items = []
+    if onto:
+        for k in ("traversal", "zero_integrity", "tension_preservation",
+                  "integration_gain", "generativity", "falsifiability", "dao_audit"):
+            if k in onto:
+                onto_items.append(_item(k, k, onto.get(k), "dgtf_ontology." + k))
+    cats = [
+        _cat("route", "路线 / 跳转 / 帧", route_items, "layer_scheduler"),
+        _cat("process", "四层过程账本", process_items, "process_ledger"),
+        _cat("quality", "答案与质量", quality_items, "quality"),
+        _cat("tension", "张力 / 悬置 / 裁决", tension_items, "both/all"),
+        _cat("zero", "0 的留白与可判定", zero_items, "contracts/audit"),
+        _cat("cost", "成本 / 墙钟", cost_items, "packed"),
+        _cat("provenance", "溯源", prov_items, "provenance"),
+        _cat("ontology", "DGTF 本体读数", onto_items, "dgtf_ontology"),
+    ]
+    cats = [c for c in cats if c]
+    return {"schema": SCHEMA, "ok": bool(p), "n_categories": len(cats),
+            "categories": cats,
+            "note": "读数是可追溯投影，不是道本身；空值不伪造。"}

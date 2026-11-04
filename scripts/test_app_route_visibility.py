@@ -2,10 +2,13 @@
 from __future__ import annotations
 from pathlib import Path
 s=Path('dgtf_app/static/app.js').read_text(encoding='utf-8')
+sv=Path('dgtf_app/server.py').read_text(encoding='utf-8')
+assert '/readout$' in sv and 'roc.build_readout' in sv
 assert '层调度（实际）' in s
 assert 'executed_layers' in s
 assert '已申请未执行' in s
 assert 'policy 跳转' in s
 assert 'dialectic 入口切换' in s
 assert '帧 push/return' in s
+assert '统一读数台' in s and '/readout' in s and 'renderReadout' in s
 print('TOTAL 0 FAIL')

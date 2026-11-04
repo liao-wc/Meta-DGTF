@@ -1,0 +1,13 @@
+{
+ "schema": "dgtf.readout_catalog_test.v1",
+ "n_categories": 7,
+ "categories": [
+  "route",
+  "process",
+  "quality",
+  "tension",
+  "zero",
+  "cost",
+  "provenance"
+ ]
+}
