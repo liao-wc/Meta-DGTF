@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 281,
+ "n": 283,
  "counts": {
-  "mechanism": 155,
+  "mechanism": 156,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
-  "refuted": 111
+  "refuted": 112
  },
  "missing": [],
  "bad": [],
@@ -2889,6 +2889,26 @@
   },
   {
    "id": "C282",
+   "status": "refuted",
+   "paths": [
+    "docs/ontology/state_driven_arbitrary_jumps_20261105.md"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C283",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_policy_jumps.py"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C284",
    "status": "refuted",
    "paths": [
     "docs/ontology/state_driven_arbitrary_jumps_20261105.md"

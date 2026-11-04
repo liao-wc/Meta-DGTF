@@ -35,6 +35,15 @@ def parse_plan(text: str) -> list:
     return out
 
 
+def parse_policy_plan(text: str) -> list:
+    out = []
+    for part in str(text or "").replace(">", ",").split(","):
+        p = part.strip()
+        if p:
+            out.append(valid_policy(p))
+    return out
+
+
 def close_plan(plan, entry_policy: str) -> list:
     """终点必须兑现：若最后不是入口 policy 的终点，补一次终点。"""
     seq = list(plan or [])

@@ -27881,6 +27881,13 @@ class MetaDGTF:
                 entry_policy=_ls_policy,
                 policy_source=_ls_policy_source,
                 auto_jump=_ls_auto)
+            _pp = str(__import__("os").environ.get("DGTF_POLICY_PLAN", "") or "")
+            if _pp and _ls_enforce:
+                from dgtf_v2.state_jumps import parse_policy_plan as _pp_parse
+                for _pp_one in _pp_parse(_pp):
+                    self._layer_sched.queue_policy(
+                        _pp_one, "DGTF_POLICY_PLAN")
+                self.vp("   ↪ [layer-sched] policy 跳转计划：" + _pp)
         except Exception:  # noqa: BLE001
             self._layer_sched = None
         self.vp(f"\n{'─'*60}\n🎛 调度："
@@ -27996,6 +28003,9 @@ class MetaDGTF:
                     _pj = self._layer_sched.take_policy_jump()
                     if _pj and self._layer_sched.enforce:
                         _pt = str(_pj.get("target") or "")
+                        if _pj.get("queued"):
+                            self._layer_sched.jump_policy(
+                                _pt, str(_pj.get("why") or "policy plan"))
                         _ps = self._layer_sched.policy_start(_pt)
                         if _ps:
                             if _ps in self._results:
