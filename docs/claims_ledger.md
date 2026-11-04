@@ -24,7 +24,7 @@
 2. 不允许把 mechanism 写成 validated；
 3. 每次提升状态必须引用可复现证据路径；
 4. C4–C7 若要推进，必须另立预注册实验，不能用户评审替代。
-| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（23/23 + blind 4/4） | mechanism |
+| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（25/25 + blind 4/4） | mechanism |
 | C14 | 预注册盲题可运行 | 新问题+运行前写定期望 | docs/blind_v1_results.json（4/4）；仍非外部盲评 | mechanism |
 | C15 | 外部盲评包可导出 | 匿名样本+rubric+评分模板 | docs/blind_review_v1/review_sheet.jsonl（8 条） | mechanism |
 | C16 | 过程保真与语义质量可分离 | 同批样本的过程分与语义 proxy 分 | docs/blind_review_v1/scores_summary_cloud_groups.json（盲测 1.33 / 生产 3.71）、blind_cloud_contrast_20261104.json（BL-03 local 1 vs cloud 3） | mechanism |
@@ -79,3 +79,7 @@
 | C65 | guard 学习已在生产默认规则下触发 | 生产 replay guard 非空 | docs/layer_scheduler_replay_latest.json（guard={}；protected 0 skip） | refuted |
 | C66 | guard survey 可统计不可跳层 | 20 outputs + 1 targeted real | docs/ontology/layer_scheduler_guard_survey_20261104.md；docs/layer_scheduler_guard_survey_latest.json | mechanism |
 | C67 | 当前产物中存在可安全跳过的层 | guard survey planned skips | docs/layer_scheduler_guard_survey_latest.json（0/20 outputs；唯一触发被 guard 标不可跳） | refuted |
+| C68 | 可从 packed 分类语义 0/&/决策状态 | state_signals + ontology + App | scripts/test_state_signals.py；dgtf_engine/dgtf_v2/state_signals.py | mechanism |
+| C69 | 语义状态可直接支持安全 skip | strict A/B | docs/ontology/state_driven_layers_v1.md（仅读数，未作为 skip 依据） | refuted |
+| C70 | 状态机不只 skip，还能 add 缺失层 | after_layer 产出 add + 单测 | scripts/test_layer_scheduler_add.py；dgtf_engine/dgtf_v2/layer_state_machine.py | mechanism |
+| C71 | enforce 已真实按状态增加层 | 真实 dispatch 增加层 | docs/ontology/state_driven_layers_v1.md（默认 shadow；enforce 未真跑） | refuted |

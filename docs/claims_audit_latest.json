@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 67,
+ "n": 71,
  "counts": {
-  "mechanism": 36,
+  "mechanism": 38,
   "speculative": 4,
   "metaphor": 1,
   "partial": 7,
-  "refuted": 19
+  "refuted": 21
  },
  "missing": [],
  "bad": [],
@@ -681,6 +681,48 @@
    "status": "refuted",
    "paths": [
     "docs/layer_scheduler_guard_survey_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C68",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_state_signals.py",
+    "dgtf_engine/dgtf_v2/state_signals.py"
+   ],
+   "exists": 2,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C69",
+   "status": "refuted",
+   "paths": [
+    "docs/ontology/state_driven_layers_v1.md"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C70",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_layer_scheduler_add.py",
+    "dgtf_engine/dgtf_v2/layer_state_machine.py"
+   ],
+   "exists": 2,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C71",
+   "status": "refuted",
+   "paths": [
+    "docs/ontology/state_driven_layers_v1.md"
    ],
    "exists": 1,
    "missing": [],

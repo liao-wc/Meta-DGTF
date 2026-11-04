@@ -9,6 +9,8 @@
 """
 from __future__ import annotations
 
+from .state_signals import classify as classify_semantic
+
 import json
 import re
 from pathlib import Path
@@ -148,6 +150,7 @@ def build_report(packed: dict) -> dict:
            "dao": {"audited": False, "status": "pending_human",
                    "note": "道审不由模型自评完成"}}
     _ls = packed.get("layer_scheduler") if isinstance(packed.get("layer_scheduler"), dict) else {}
+    rep["semantic_state"] = classify_semantic(packed)
     rep["layer_scheduler"] = {
         "present": bool(_ls),
         "entry_policy": _ls.get("entry_policy"),

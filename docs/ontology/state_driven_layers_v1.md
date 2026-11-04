@@ -72,6 +72,22 @@
 - App fidelity 显示 entry_policy/planned_skips/shadow；
 - 仅读数，不改变执行。
 
+## 3.20 语义状态信号
+
+- state_signals 分类 0（evidence_gap/honest_unknown/process_cut/unclassified）；
+- & 区分 semantic_tension / structural_only；
+- all 记录 decision/actions/residual；
+- 只读数，不直接支持安全 skip（C69 refuted）。
+
+## 3.21 状态机可增加层
+
+- after_layer 可按状态返回 add：
+  - 有张力/决策且缺 both → add both；
+  - both 有张力/决策且缺 all → add all；
+- 引擎 dispatch 改为队列；
+- 默认 shadow 只记录 add，不执行；
+- enforce 才 append 到队列并补 rounds。
+
 ## 3.2 离线审计
 
 - 最近 20 份：跳过层 10、风险行 0；

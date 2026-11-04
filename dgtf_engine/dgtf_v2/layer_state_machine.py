@@ -140,7 +140,7 @@ class LayerScheduler:
         self.trace.append(rec)
         return rec
 
-    def after_layer(self, entry: str, view) -> None:
+    def after_layer(self, entry: str, view):
         v = _view_dict(view)
         if entry == "0":
             self.state["candidates0"] = len(_l(v.get("candidates")))
@@ -157,6 +157,25 @@ class LayerScheduler:
             self.state["residual_all"] = len(_l(v.get("residual_risks")))
         if self.state["threads_both"] > 0 or self.state["amps0"] > 0:
             self.state["tension_seen"] = True
+        added = []
+        # 按状态“增加”缺失层：不是只跳过
+        if entry in ("0", "1") and "both" not in self.route \
+                and (self.state["tension_seen"] or self._tension_hint()
+                     or self.state["decision_goal"]):
+            added.append("both")
+        if entry in ("both",) and "all" not in self.route \
+                and (self.state["decision_goal"] or self.state["actions_all"] > 0
+                     or self.state["threads_both"] > 0):
+            added.append("all")
+        for _a in added:
+            if _a not in self.route:
+                self.route.append(_a)
+            self.trace.append({"layer": _a, "action": "add",
+                               "why": "状态要求增加缺失层",
+                               "entry_policy": self.entry_policy,
+                               "enforced": self.enforce,
+                               "shadow": not self.enforce})
+        return added
 
     def _update_from_results(self, results: dict) -> None:
         v0 = _view_dict(results.get("0")); v1 = _view_dict(results.get("1"))
@@ -206,6 +225,7 @@ class LayerScheduler:
                 "entry_route": list(self.entry_route), "route": list(self.route),
                 "enforce": self.enforce, "shadow": not self.enforce,
                 "state": dict(self.state), "guard": dict(self.guard),
+                "added": [t.get("layer") for t in self.trace if t.get("action") == "add"],
                 "trace": list(self.trace),
                 "note": "三公式是默认入口路线；状态机只在运行中动态选层；skip guard 自学习"}
 

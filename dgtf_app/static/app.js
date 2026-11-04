@@ -2731,6 +2731,11 @@ function renderDash(d) {
         + esc(String(_fidOnt.policy)) + ' · 张力 '
         + esc(String(_fidOnt.tension_kept != null ? _fidOnt.tension_kept : '-'))
         + ' · ' + esc(String(_fidOnt.integration || '-'));
+      const _fidSem = _fidOnt.semantic || {};
+      if (_fidSem.zero && _fidSem.zero.kind) {
+        _fidLine += ' · 语义 0=' + esc(String(_fidSem.zero.kind))
+          + ' &=' + esc(String((_fidSem.tension || {}).kind || '-'));
+      }
       const _fidSch = _fidOnt.scheduler || {};
       if (_fidSch.present) {
         _fidLine += ' · 层调度 ' + esc(String(_fidSch.entry_policy || '-'))
