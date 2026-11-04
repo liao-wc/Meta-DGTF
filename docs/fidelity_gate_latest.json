@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.fidelity_gate.v1",
- "ts": "2026-11-04 19:13:00",
+ "ts": "2026-11-04 19:14:23",
  "checks": [
   {
    "name": "trace_invariants",
@@ -34,7 +34,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/claims_audit.py --json docs/claims_audit_latest.json",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 63,\n \"counts\": {\n  \"mechanism\": 34,\n  \"speculative\": 4,\n  \"metaphor\": 1,\n  \"partial\": 7,\n  \"refuted\": 17\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 4,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
+    "stdout_tail": "{\n \"n\": 65,\n \"counts\": {\n  \"mechanism\": 35,\n  \"speculative\": 4,\n  \"metaphor\": 1,\n  \"partial\": 7,\n  \"refuted\": 18\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 4,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
     "stderr_tail": ""
    }
   },
@@ -190,6 +190,15 @@
     "stdout_tail": "PASS 首轮可计划 skip\nPASS finalize 学到 unsafe\nPASS guard 文件写入\nPASS 下一轮 guard 阻止 skip\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
+  },
+  {
+   "name": "layer_scheduler_guard_replay",
+   "result": {
+    "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_layer_scheduler_guard_replay.py",
+    "rc": 0,
+    "stdout_tail": "{\n \"schema\": \"dgtf.layer_scheduler_guard_replay.v0\",\n \"pack\": \"20261104_190523_水的沸点是多少.packed.json\",\n \"before\": {\n  \"planned_skips\": [\n   \"both\"\n  ],\n  \"learned\": {\n   \"both\": [\n    \"threads=2\",\n    \"duel_suspensions=3\",\n    \"candidates=15\",\n    \"amps=1\"\n   ]\n  }\n },\n \"after\": {\n  \"planned_skips\": [],\n  \"guard\": {\n   \"fact:both\": \"threads=2,duel_suspensions=3,candidates=15,amps=1\"\n  }\n },\n \"learned_n\": 1,\n \"note\": \"relaxed 是实验开关，不是生产默认\"\n}\nTOTAL 0 FAIL\n",
+    "stderr_tail": ""
+   }
   }
  ],
  "blind_evidence": {
@@ -208,7 +217,7 @@
  },
  "claims_ledger": true,
  "claims_has_speculative": true,
- "pass": 21,
+ "pass": 22,
  "fail": 0,
  "ok": true
 }

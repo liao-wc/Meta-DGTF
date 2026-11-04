@@ -24,7 +24,7 @@
 2. 不允许把 mechanism 写成 validated；
 3. 每次提升状态必须引用可复现证据路径；
 4. C4–C7 若要推进，必须另立预注册实验，不能用户评审替代。
-| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（21/21 + blind 4/4） | mechanism |
+| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（22/22 + blind 4/4） | mechanism |
 | C14 | 预注册盲题可运行 | 新问题+运行前写定期望 | docs/blind_v1_results.json（4/4）；仍非外部盲评 | mechanism |
 | C15 | 外部盲评包可导出 | 匿名样本+rubric+评分模板 | docs/blind_review_v1/review_sheet.jsonl（8 条） | mechanism |
 | C16 | 过程保真与语义质量可分离 | 同批样本的过程分与语义 proxy 分 | docs/blind_review_v1/scores_summary_cloud_groups.json（盲测 1.33 / 生产 3.71）、blind_cloud_contrast_20261104.json（BL-03 local 1 vs cloud 3） | mechanism |
@@ -75,3 +75,5 @@
 | C61 | 本体/侧车/App 可观测层调度 | build_report + fidelity + UI | scripts/test_ontology_scheduler.py；dgtf_engine/dgtf_v2/ontology.py；dgtf_app/server.py；dgtf_app/static/app.js | mechanism |
 | C62 | skip guard 可从 shadow 误跳过中学习并影响后续计划 | finalize + guard 单测 | scripts/test_layer_scheduler_guard.py；dgtf_engine/dgtf_v2/layer_state_machine.py | mechanism |
 | C63 | 当前 replay 已触发 guard 学习 | guard 非空 | docs/layer_scheduler_replay_latest.json（guard={}；protected 规则 0 skip） | refuted |
+| C64 | guard 学习闭环可把误跳过转成未来不跳过 | relaxed replay + finalize + guard | docs/ontology/layer_scheduler_guard_replay_20261104.md；docs/layer_scheduler_guard_replay_latest.json | mechanism |
+| C65 | guard 学习已在生产默认规则下触发 | 生产 replay guard 非空 | docs/layer_scheduler_replay_latest.json（guard={}；protected 0 skip） | refuted |
