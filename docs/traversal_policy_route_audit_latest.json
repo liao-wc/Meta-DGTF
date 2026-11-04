@@ -8,6 +8,22 @@
  },
  "rows": [
   {
+   "pack": "20261105_062957_如何理解创造与秩序的关系.packed.json",
+   "policy": "ascend",
+   "why": "新领域/构造",
+   "suggested_layers": [
+    "0",
+    "1"
+   ],
+   "cost_ref": 86830,
+   "actual_route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ]
+  },
+  {
    "pack": "20261105_061402_如何理解创造与秩序的关系.packed.json",
    "policy": "ascend",
    "why": "新领域/构造",
@@ -277,22 +293,6 @@
   },
   {
    "pack": "20261104_052737_本地推理链路应继续使用torch还是.packed.json",
-   "policy": "ascend",
-   "why": "默认保守",
-   "suggested_layers": [
-    "0",
-    "1"
-   ],
-   "cost_ref": 86830,
-   "actual_route": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ]
-  },
-  {
-   "pack": "20261104_043337_本地推理链路应继续使用torch还是.packed.json",
    "policy": "ascend",
    "why": "默认保守",
    "suggested_layers": [

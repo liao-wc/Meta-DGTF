@@ -1,9 +1,30 @@
 {
  "schema": "dgtf.state_route_ab.v0",
  "n": 20,
- "skipped_layers_total": 6,
+ "skipped_layers_total": 4,
  "risk_rows": 0,
  "rows": [
+  {
+   "pack": "20261105_062957_如何理解创造与秩序的关系.packed.json",
+   "qtype": "decision",
+   "actual": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "selected": [
+    "all"
+   ],
+   "execution": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "skipped": [],
+   "risks": []
+  },
   {
    "pack": "20261105_061402_如何理解创造与秩序的关系.packed.json",
    "qtype": "decision",
@@ -397,28 +418,6 @@
     "both"
    ],
    "skipped": [
-    "all"
-   ],
-   "risks": []
-  },
-  {
-   "pack": "20261104_043337_本地推理链路应继续使用torch还是.packed.json",
-   "qtype": "fact",
-   "actual": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "selected": [
-    "1"
-   ],
-   "execution": [
-    "0",
-    "1"
-   ],
-   "skipped": [
-    "both",
     "all"
    ],
    "risks": []

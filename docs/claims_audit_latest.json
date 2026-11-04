@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 290,
+ "n": 296,
  "counts": {
-  "mechanism": 159,
+  "mechanism": 162,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
-  "refuted": 116
+  "refuted": 119
  },
  "missing": [],
  "bad": [],
@@ -2978,6 +2978,64 @@
    "status": "refuted",
    "paths": [
     "docs/release_readiness_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C292",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_entry_variant_jumps.py"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C293",
+   "status": "refuted",
+   "paths": [],
+   "exists": 0,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C294",
+   "status": "mechanism",
+   "paths": [
+    "docs/dialectic_start_real_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C295",
+   "status": "refuted",
+   "paths": [
+    "docs/dialectic_start_real_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C296",
+   "status": "refuted",
+   "paths": [
+    "docs/dialectic_start_real_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C297",
+   "status": "mechanism",
+   "paths": [
+    "scripts/dgtf_trace_check.py"
    ],
    "exists": 1,
    "missing": [],

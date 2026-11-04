@@ -89,6 +89,7 @@ def build_trace(pack: dict | None) -> dict:
         "quality": {"answer_ready": q.get("answer_ready"),
                     "answer_quality": q.get("answer_quality"),
                     "answer_ready_reason": q.get("answer_ready_reason")},
+        "goal": _d(_d(p.get("layer_scheduler")).get("goal")),
         "packed": bool(p),
         "ontology": ontology,
     }
@@ -202,6 +203,11 @@ def _check_rounds(trace: dict) -> dict:
     entered = [k for k, v in layers.items() if v.get("entered")]
     if not entered:
         return _mk(i, "NA", "无层进入记录")
+    _g = trace.get("goal") or {}
+    if _g and not _g.get("start_completed", True):
+        return _mk(i, "NA", "入口前缀未完成/截断，未进入正式层循环",
+                   {"start_layers": _g.get("start_layers"),
+                    "traversed": _g.get("traversed")})
     bad = []
     for k in entered:
         v = layers[k]

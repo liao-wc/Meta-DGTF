@@ -113,6 +113,7 @@ class LayerScheduler:
         self.added_layers = []
         self.pending_jumps = []
         self.pending_policy_jumps = []
+        self.pending_entry_jumps = []
         self.forced_layers = set()
         self.jump_count = 0
         self.max_jumps = max(0, int(max_added or 0) * 4)
@@ -346,6 +347,42 @@ class LayerScheduler:
         return (self.pending_policy_jumps.pop(0)
                 if self.pending_policy_jumps else {})
 
+    def request_entry_variant(self, target: str, why: str = "") -> dict:
+        """dialectic 入口变体之间任意跳转：descend ⇄ ascend。"""
+        if self.entry_policy != "dialectic":
+            return {"target": "", "blocked": True,
+                    "why": "只有 dialectic 支持入口变体"}
+        t = str(target or "").strip()
+        if t not in ("descend", "ascend"):
+            return {"target": "", "blocked": True, "why": "非法入口变体"}
+        _from = self.dialectic_entry
+        self.trace.append({"layer": None, "action": "jump_entry_variant",
+                           "from": _from, "to": t,
+                           "why": why or "状态机任意跳 dialectic 入口",
+                           "entry_policy": self.entry_policy,
+                           "enforced": self.enforce,
+                           "shadow": not self.enforce})
+        self.pending_entry_jumps.append(
+            {"target": t, "why": why or "状态机任意跳 dialectic 入口"})
+        self.dialectic_entry = t
+        self.entry_route = self._entry_route(self.entry_policy)
+        self.goal = _goal_status(self.entry_policy, self.traversed,
+                                  self.dialectic_entry)
+        return {"from": _from, "to": t, "blocked": False}
+
+    def take_entry_jump(self) -> dict:
+        return (self.pending_entry_jumps.pop(0)
+                if self.pending_entry_jumps else {})
+
+    def next_start_layer(self) -> str:
+        prefix = [str(x) for x in ((self.goal or {}).get("start_layers") or [])]
+        executed = {str(x.get("layer")) for x in self.trace
+                    if isinstance(x, dict) and x.get("action") == "executed"}
+        for x in prefix:
+            if x not in executed:
+                return x
+        return ""
+
     def policy_start(self, policy: str) -> str:
         """policy 跳转后的第一个落点；不是完整路线。"""
         return {"ascend": "0", "descend": "1", "dialectic": "0"}.get(
@@ -454,6 +491,7 @@ class LayerScheduler:
                 "jump_count": int(self.jump_count),
                 "pending_jumps": list(self.pending_jumps),
                 "pending_policy_jumps": list(self.pending_policy_jumps),
+                "pending_entry_jumps": list(self.pending_entry_jumps),
                 "executed_layers": [str(x.get("layer")) for x in self.trace
                                     if isinstance(x, dict)
                                     and x.get("action") == "executed"],
