@@ -1,16 +1,16 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 257,
+ "n": 260,
  "counts": {
-  "mechanism": 139,
-  "speculative": 4,
+  "mechanism": 140,
+  "speculative": 5,
   "metaphor": 1,
   "partial": 8,
-  "refuted": 105
+  "refuted": 106
  },
  "missing": [],
  "bad": [],
- "speculative": 4,
+ "speculative": 5,
  "ok": true,
  "rows": [
   {
@@ -2650,6 +2650,37 @@
    "status": "refuted",
    "paths": [
     "docs/ontology/relation_focus_gate_20261105.md"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C259",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_relation_synthesis.py",
+    "docs/relation_synthesis_latest.json"
+   ],
+   "exists": 2,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C260",
+   "status": "refuted",
+   "paths": [
+    "docs/ontology/relation_synthesis_20261105.md"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C261",
+   "status": "speculative",
+   "paths": [
+    "docs/ontology/relation_synthesis_20261105.md"
    ],
    "exists": 1,
    "missing": [],
