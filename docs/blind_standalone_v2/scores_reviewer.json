@@ -1,0 +1,14 @@
+{
+ "reviewer": "fresh-blind-standalone-v2",
+ "blind_package": "docs/blind_standalone_v2/answer.md",
+ "scores": {
+  "directness": 4,
+  "substance": 3,
+  "falsifiability": 4,
+  "tension": 4,
+  "novelty": 4,
+  "overall": 3
+ },
+ "biggest_defect": "核心正面判断建立在未定义的『签字/收据』隐喻与读者不可见的『材料』之上：『开头签、结尾不签、中间使用段无位置替创造签字』如何推出『秩序确认的是创造的发生与凭据、而非替创造的内容签字』缺一步论证；可反驳条件虽好，但它保护的是一个尚未被说清楚的正面命题。",
+ "note": "独立 fresh 评审；只读一段外部综合答案；未做外部核验"
+}
