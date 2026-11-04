@@ -27899,6 +27899,13 @@ class MetaDGTF:
                     self._layer_sched.queue_policy(
                         _pp_one, "DGTF_POLICY_PLAN")
                 self.vp("   ↪ [layer-sched] policy 跳转计划：" + _pp)
+            _ep = str(__import__("os").environ.get("DGTF_ENTRY_PLAN", "") or "")
+            if _ep and _ls_enforce and _ls_policy == "dialectic":
+                for _ep_one in [x.strip() for x in _ep.replace(">", ",").split(",")
+                                if x.strip()]:
+                    self._layer_sched.queue_entry_variant(
+                        _ep_one, "DGTF_ENTRY_PLAN")
+                self.vp("   ↪ [layer-sched] dialectic 入口计划：" + _ep)
         except Exception:  # noqa: BLE001
             self._layer_sched = None
         self.vp(f"\n{'─'*60}\n🎛 调度："
@@ -28119,17 +28126,30 @@ class MetaDGTF:
                                 self._layer_sched.mark_forced(_p)
                             self.vp(f"   ↪ [layer-sched] policy 跳转 → {_pt}（子路线，终点 {_pe.get('end')}）：{_pj.get('why', '')}")
                             continue
-                    _ej = self._layer_sched.take_entry_jump()
+                    _ej = (self._layer_sched.take_entry_jump()
+                           if (self._layer_sched.start_complete()
+                               and len(_ls_frames) == 1) else {})
                     if _ej and self._layer_sched.enforce:
                         _et = str(_ej.get("target") or "")
-                        _en = self._layer_sched.next_start_layer()
-                        if _en:
-                            if _en in self._results:
-                                self._results.pop(_en, None)
-                                self.vp(f"   ↻ [layer-sched] 入口变体 {_et}：清 {_en} 快照")
-                            _ls_queue.insert(_ls_i, _en)
-                            self._layer_sched.mark_forced(_en)
-                            self.vp(f"   ↪ [layer-sched] dialectic 入口 {_et}，落点 {_en}：{_ej.get('why', '')}")
+                        if _ej.get("queued") and not _ej.get("applied"):
+                            self._layer_sched.apply_entry_variant(
+                                _et, str(_ej.get("why") or "DGTF_ENTRY_PLAN"))
+                        from dgtf_v2.traversal_goal import start_order as _estart
+                        _er = list(_estart(
+                            self._layer_sched.entry_policy,
+                            ["0", "1", "both", "all"], _et).get("order") or [])
+                        _ls_start_prefix = list(
+                            ((self._layer_sched.goal or {}).get("start_layers") or []))
+                        _ls_start_pos = 0
+                        _ls_queue = _er
+                        _ls_i = 0
+                        if _ls_frames:
+                            _ls_frames[0]["queue"] = list(_er)
+                            _ls_frames[0]["i"] = 0
+                        for _p in _er:
+                            self._layer_sched.mark_forced(_p)
+                        self.vp(f"   ↪ [layer-sched] dialectic 入口切到 {_et}，重排前缀 {_ls_start_prefix}：{_ej.get('why', '')}")
+                        continue
                     if _ls_frames:
                         _cf = _ls_frames[-1]
                         if entry not in _cf["executed"]:
