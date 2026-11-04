@@ -2708,10 +2708,24 @@ function renderDash(d) {
       _fidLine += (_fidLine ? ' · ' : '') + '主张 '
         + _fcKeys.map(function (k) { return k + ' ' + _fc[k]; }).join(' / ');
     }
+    let _fidRows = '';
+    const _cr = _fid.claims_rows || [];
+    if (_cr.length) {
+      _fidRows = '<details class="dash-fid-details"><summary>主张明细 · '
+        + esc(String(_cr.length)) + ' 条（机制/部分/思辨）</summary><div>';
+      _cr.forEach(function (r) {
+        _fidRows += '<div class="stat-row"><span class="stat-k">'
+          + esc(String(r.id || '') + ' · ' + String(r.status || ''))
+          + '</span><span class="stat-v">' + esc(String(r.claim || ''))
+          + '</span></div>';
+      });
+      _fidRows += '</div></details>';
+    }
     _fidHtml = '<div class="dash-fidelity">'
       + '<div class="dash-cap-head"><span class="chip">初衷保真</span>'
       + '<span class="dash-cap-note">过程不变量 · IntentBench · 主张账本（零云）</span></div>'
       + '<div class="stat-row"><span class="stat-v">' + esc(_fidLine || '暂无读数') + '</span></div>'
+      + _fidRows
       + '</div>';
   }
   let _reHtml = '';

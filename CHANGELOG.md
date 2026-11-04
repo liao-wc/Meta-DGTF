@@ -243,6 +243,9 @@ App 2.1.30（2026-11-03，PATCH · 任务头质量重试状态）】
 - /api/dashboard.fidelity：IntentBench、DGTF-Core trace、Claims 状态计数。
 - 读数台新增“初衷保真”卡；App selftest 481/0；probe V2.3.0 82/82。
 
+【App 2.3.2（2026-11-04，PATCH · 读数台主张明细）】
+- /api/dashboard.fidelity.claims_rows + 读数台可展开“主张明细”；状态/证据逐条可见。
+- App selftest 481/0；预检含 fidelity_gate。
 【V2.2.123（2026-11-01，PATCH · api.local_llm 优先级修复）】
 
 【主题】修正 output.local_llm 反向覆盖 api.local_llm。
@@ -735,37 +738,3 @@ App 2.0.85）】
 - 标签：V2.2.87 / engine-V2.2.87（app-V2.0.83 不变，不移动）。
 
 【V2.2.86（2026-10-30，PATCH · 计划→opts→CLI 全链路契约门禁；App 2.0.83）】
-- 生产引擎：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.86.py（__version__=2.2.86；引擎侧零行为差）；
-  App 2.0.83 不变。
-- ★ 新增 audit_plan_pipeline：4 题型 × 4 档 = 16 组合，校验 route/rounds/web、
-  profile→--config、结构化值注入后 CLI 非空；violations 0。
-- ★ fast_gate 新增 plan_pipeline_contract（22→23）；acceptance_semantics 同步 23。
-- 验收：V2 71/71（1210）；App selftest；一键验收；e2e 18/18；probe 84/84；发布流程门。零云 API。
-- 标签：V2.2.86 / engine-V2.2.86（app-V2.0.83 不变，不移动）。
-
-【V2.2.85（2026-10-30，PATCH · v2_online 契约门禁；App 2.0.83）】
-- 生产引擎：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.85.py（__version__=2.2.85；引擎侧零行为差）；
-  App 2.0.83 不变。
-- ★ 新增 audit_v2_online：ARMS/choose 输出的 route/rounds 必须合法，且经 cli_value 无损转 CLI 串；
-  fast_gate 新增 v2_online_contract（21→22）；acceptance_semantics 同步 22。
-- ★ 验证：3 臂 + 3 题 choice 全部 OK，violations 0；fast_gate 22/22；acceptance_semantics 45/45。
-- 验收：V2 71/71（1210）；App selftest；一键验收；e2e 18/18；probe 84/84；发布流程门。零云 API。
-- 标签：V2.2.85 / engine-V2.2.85（app-V2.0.83 不变，不移动）。
-
-【V2.2.84（2026-10-30，PATCH · 动态矩阵预算层级不变式；App 2.0.83）】
-- 生产引擎：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.84.py（__version__=2.2.84；引擎侧零行为差）；
-  App 2.0.83 不变。
-- ★ audit_dynamic_matrix 新增两条不变式：紧预算（warn/degrade/critical）必须 fast；
-  ok 默认 quality（除非 opt-in prefer_cost）；自检 3→5 个变异体。
-- ★ 验证：5/5 mutants caught；36 组合 0 违反；fast_gate 21/21。
-- 验收：V2 71/71（1210）；App selftest；一键验收；e2e 18/18；probe 84/84；
-  发布流程门 pre/post-tag 全 PASS。零云 API。
-- 标签：V2.2.84 / engine-V2.2.84（app-V2.0.83 不变，不移动）。
-
-【V2.2.83（2026-10-30，PATCH · 离线质量门预检预算截断口径；App 2.0.83）】
-- 生产引擎：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.83.py（__version__=2.2.83；引擎侧零行为差）；
-  App 2.0.83 不变。
-- ★ 发现：precheck_quality 的 G5 重算不认「体力耗尽（预算截断）」口径，把正确存证误判不一致。
-- ★ 修复：重算尊重截断口径；截断产物判 N/A（预算边界不计失败）；正常产物仍 PASS 5/5。
-- 验证：截断产物 PASS 4/0/N/A1；正常 verified 产物 PASS 5/0/0；V2 71/71（1210）；fast_gate 21/21。
-- 验收：App selftest；一键验收；e2e 18/18；probe 84/84；发布流程门 pre/post-tag 全 PASS。零云 API。

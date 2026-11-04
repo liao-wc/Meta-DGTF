@@ -4,13 +4,13 @@
  "today_gaps_cleared": 8,
  "today_numeric_before": 22,
  "today_numeric_after": 22,
- "n_fact_replayed": 178,
+ "n_fact_replayed": 177,
  "n_numeric": 97,
- "answered_now": 169,
+ "answered_now": 168,
  "gaps_cleared": 27,
  "numeric_answer_before": 60,
  "numeric_answer_after": 61,
- "official_now": 169,
+ "official_now": 168,
  "rows": [
   {
    "file": "20261022_091935_用一句话说明元DGTF的修行层作用.packed.json",
@@ -5392,48 +5392,6 @@
    "new_answer": "... 正常成人心率为60-100次/分，通常为70-80次/分，平均约72次/分",
    "new_display": "60-100次/分",
    "numeric_q": true,
-   "stored_answer_numeric": false,
-   "new_answer_numeric": false,
-   "gaps_cleared": false
-  },
-  {
-   "file": "20261104_081210_11月起这些医药健康新规将实施重点是什.packed.json",
-   "question": "11月起这些医药健康新规将实施，重点是什么？",
-   "sparse": false,
-   "stored_status": "answered",
-   "stored_gaps": [
-    "uncovered:11月起这些医药健康新规将实施",
-    "uncovered:重点"
-   ],
-   "stored_official": [
-    "E6",
-    "E17",
-    "E18",
-    "E19",
-    "E22",
-    "E26",
-    "E27",
-    "E28"
-   ],
-   "stored_answer": "11月新规，来了 发布时间：2026-11-03 14:41 来源：新华网 字体：【大中小】 11月起，一批新规将正式实施",
-   "new_status": "answered",
-   "new_gaps": [
-    "uncovered:11月起这些医药健康新规将实施",
-    "uncovered:重点"
-   ],
-   "new_official": [
-    "E6",
-    "E17",
-    "E18",
-    "E19",
-    "E22",
-    "E26",
-    "E27",
-    "E28"
-   ],
-   "new_answer": "11月新规，来了 发布时间：2026-11-03 14:41 来源：新华网 字体：【大中小】 11月起，一批新规将正式实施",
-   "new_display": "11月新规",
-   "numeric_q": false,
    "stored_answer_numeric": false,
    "new_answer_numeric": false,
    "gaps_cleared": false

@@ -58,7 +58,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.3.1"
+APP_VERSION = "2.3.2"
 
 # 项目初衷（App / DSH 守护入口共享；不得与补丁/变更日志混写）
 DGTF_CHARTER = """就如何理解宇宙的生成、文明的演化、创造的本质以及命运是否确定或是否可预测等跨学科的深层问题，来自于灵感自洽提出并命名为：
@@ -9460,13 +9460,19 @@ class Handler(BaseHTTPRequestHandler):
                 pc = root / "docs" / "claims_ledger.md"
                 if pc.is_file():
                     counts = {}
+                    rows = []
                     for line in pc.read_text(encoding="utf-8", errors="replace").splitlines():
                         parts = [x.strip() for x in line.strip().strip("|").split("|")]
                         if len(parts) >= 5 and parts[0].startswith("C"):
                             st = parts[-1].split()[0].strip("*").strip()
+                            st = st.split("（")[0].strip()
                             if st:
                                 counts[st] = counts.get(st, 0) + 1
+                            rows.append({"id": parts[0], "claim": parts[1],
+                                         "op": parts[2], "evidence": parts[3],
+                                         "status": st})
                     out["claims"] = counts
+                    out["claims_rows"] = rows
                 return out
             except Exception:  # noqa: BLE001
                 return None

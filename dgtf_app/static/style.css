@@ -1891,3 +1891,8 @@ body.stage-empty main.stage{padding-bottom:0}
   border-radius: 10px; padding: 10px 12px;
   background: rgba(24, 32, 44, .55);
 }
+
+/* App 2.3.2 读数台：主张明细 */
+.dash-fid-details { margin-top: 6px; font-size: 12px; }
+.dash-fid-details summary { cursor: pointer; opacity: .85; }
+.dash-fid-details .stat-row { margin-top: 3px; }
