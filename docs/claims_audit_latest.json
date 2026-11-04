@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 36,
+ "n": 38,
  "counts": {
-  "mechanism": 18,
+  "mechanism": 19,
   "speculative": 4,
   "metaphor": 1,
   "partial": 4,
-  "refuted": 9
+  "refuted": 10
  },
  "missing": [],
  "bad": [],
@@ -356,6 +356,27 @@
    "status": "refuted",
    "paths": [
     "docs/dao_audit/dao_audit_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C37",
+   "status": "mechanism",
+   "paths": [
+    "dgtf_engine/dgtf_v2/traversal_plan.py",
+    "scripts/test_traversal_plan.py"
+   ],
+   "exists": 2,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C38",
+   "status": "refuted",
+   "paths": [
+    "docs/ontology/traversal_engine_design_v1.md"
    ],
    "exists": 1,
    "missing": [],
