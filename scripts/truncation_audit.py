@@ -1,9 +1,11 @@
 # -*- coding: utf-8 -*-
 """截断审计：找出「过程 verified 但 answer_ready=false 且停因为体力耗尽/预算」的产物。"""
 from __future__ import annotations
-import argparse, glob, json
+import argparse, glob, json, sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent.parent
+sys.path.insert(0,str(ROOT/"dgtf_engine"))
+from dgtf_v2.formal.dgtf_core import validate_pack
 
 def main() -> int:
     ap=argparse.ArgumentParser()
@@ -30,13 +32,21 @@ def main() -> int:
                 if any(k in sr for k in ("体力耗尽","预算用尽","截断")):
                     reasons.append(sr[:160])
         if reasons:
+            try:
+                vr=validate_pack(d)
+                i6={c["id"]:c["status"] for c in (vr.get("invariants") or [])}.get("I6")
+            except Exception:
+                i6="NA"
             rows.append({"pack":Path(f).name,"qtype":(d.get("decision_trace") or {}).get("question_type"),
                          "ready_reason":str(q.get("answer_ready_reason") or "")[:120],
-                         "stops":reasons[:2]})
-    out={"schema":"dgtf.truncation_audit.v1","n":len(rows),"rows":rows}
+                         "i6":i6,"stops":reasons[:2]})
+    i6_fail=[r for r in rows if r.get("i6")!="PASS"]
+    out={"schema":"dgtf.truncation_audit.v1","n":len(rows),
+         "i6_fail_n":len(i6_fail),"i6_fail":[r["pack"] for r in i6_fail],"rows":rows}
     p=ROOT/args.json; p.parent.mkdir(parents=True,exist_ok=True)
     p.write_text(json.dumps(out,ensure_ascii=False,indent=1),encoding="utf-8")
-    print(json.dumps({"n":len(rows),"examples":rows[:5]},ensure_ascii=False,indent=1))
+    print(json.dumps({"n":len(rows),"i6_fail_n":len(i6_fail),
+                      "i6_fail":out["i6_fail"],"examples":rows[:5]},ensure_ascii=False,indent=1)[:3000])
     print("out ->",p)
     return 0
 
