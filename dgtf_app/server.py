@@ -137,6 +137,7 @@ import engine_runner as runner  # noqa: E402
 import library as lib  # noqa: E402
 import local_chain as lchain  # noqa: E402  ★ 本地链路守护（8772 推理 + 8773 适配）
 import outputs_index as oi  # noqa: E402
+import readout_catalog as roc  # noqa: E402  ★ 统一读数台
 import params as prm  # noqa: E402
 import v2_online  # noqa: E402
 
@@ -9771,6 +9772,13 @@ class Handler(BaseHTTPRequestHandler):
                                   "text/markdown; charset=utf-8",
                                   "Meta-DGTF_联网检索库_%s.md" % ts)
 
+        m = re.match(r"^/api/outputs/(.+)/readout$", p)
+        if m:
+            name = unquote(m.group(1))
+            d = oi.read_packed(name)
+            return (self._json({"name": Path(name).name,
+                                "readout": roc.build_readout(d)})
+                    if d else self._json({"error": "not found"}, 404))
         m = re.match(r"^/api/outputs/(.+)/packed$", p)
         if m:
             name = unquote(m.group(1))

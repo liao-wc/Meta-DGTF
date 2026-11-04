@@ -1,0 +1,34 @@
+# App 统一读数台（2026-11-05）
+
+## 目的
+把 packed 中可展示、可追溯、需要留痕的读数分类映射到 App，避免读数散落。
+
+## 分类
+| 分类 | 内容 | 来源 |
+|---|---|---|
+| route | 入口 policy、dialectic 入口、起点/终点、traversed/executed、入口前缀完成、到达终点、状态增加层、policy 跳转、入口切换、帧 push/return/深度 | layer_scheduler |
+| process | 四层标准、各层圈数/标准/事实 | process_ledger |
+| quality | answer_ready、answer_quality、降级原因、coverage、verified | quality |
+| tension | both 线头、悬置、裁决、残余风险 | both_argument/all_closure |
+| zero | 0/1 契约、可判定性审计、未证项 | contracts/audit |
+| cost | tokens、calls、墙钟、联网 | packed |
+| provenance | 引擎、模型、问题、题型、提交 | packed/provenance |
+| ontology | dgtf_ontology 读数 | dgtf_ontology |
+
+## 接口
+- `GET /api/outputs/<name>/readout` → `{name, readout}`；
+- `readout.schema = dgtf.readout.v1`；
+- 每项含 `key/label/value/source`；
+- 空值显示 `—`，不伪造。
+
+## App
+- 产物卡新增「📊 统一读数台」折叠区；
+- 显示分类、读数、来源；
+- 保留原过程账本与路线行。
+
+## 边界
+- 读数是投影，不是道本身；
+- 读数多不等于语义正确；
+- 未在浏览器逐项点验。
+
+证据：scripts/test_readout_catalog.py。

@@ -3930,6 +3930,30 @@ async function loadFacets() {
   } catch (_) { /* 忽略 */ }
 }
 
+async function renderReadout(name) {
+  try {
+    const r = await api('/api/outputs/' + encodeURIComponent(name) + '/readout');
+    const d = (r && r.readout) || {};
+    const cats = d.categories || [];
+    if (!cats.length) return '';
+    const cards = cats.map(c => {
+      const rows = (c.items || []).map(it =>
+        '<div style="display:flex;gap:8px;border-bottom:1px solid #eee;padding:3px 0">'
+        + '<span style="color:#666;min-width:120px">' + esc(it.label) + '</span>'
+        + '<span style="flex:1;white-space:pre-wrap">' + esc(it.value) + '</span>'
+        + '<span style="color:#aaa;font-size:11px">' + esc(it.source) + '</span></div>').join('');
+      return '<div style="border:1px solid #ddd;border-radius:6px;padding:8px;min-width:280px;flex:1">'
+        + '<div style="font-weight:600;margin-bottom:4px">' + esc(c.title) + '</div>'
+        + '<div style="font-size:11px;color:#999;margin-bottom:4px">来源：' + esc(c.source) + '</div>'
+        + rows + '</div>';
+    }).join('');
+    return '<details style="margin:8px 0 14px"><summary style="cursor:pointer;font-weight:600">'
+      + '📊 统一读数台 · ' + esc(cats.length) + ' 类（可追溯投影，不是道本身）</summary>'
+      + '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">' + cards + '</div>'
+      + '<div style="color:#999;font-size:11px;margin-top:6px">' + esc(d.note || '') + '</div></details>';
+  } catch (_) { return ''; }
+}
+
 async function renderPackedCard(name) {
   try {
     const r = await api('/api/outputs/' + encodeURIComponent(name) + '/packed');
@@ -3957,6 +3981,7 @@ async function renderPackedCard(name) {
     const _frames = (_ls.trace || []).filter(x => x && (x.action === 'policy_frame_push'
       || x.action === 'policy_frame_return'));
     const _maxDepth = _frames.reduce((m, x) => Math.max(m, Number(x.depth) || 0), 0);
+    const _readout = await renderReadout(name);
     const _route = _ls.entry_policy
       ? ('<div class="muted" style="margin:6px 0 10px"><b>层调度（实际）</b>　'
          + esc(_ls.entry_policy) + ' ' + esc(_lg.start || '?') + '→' + esc(_lg.end || '?')
@@ -3979,6 +4004,7 @@ async function renderPackedCard(name) {
       + '历史回声 ' + esc((soul.recall || {}).n || 0) + '　'
       + '研究审计：' + esc(aud.status || '未测') + '/bad=' + esc(aud.bad || 0)
       + _route
+      + _readout
       + '<table style="width:100%;margin-top:8px;border-collapse:collapse">'
       + '<thead><tr><th>层</th><th>圈</th><th>标准</th><th>事实</th><th>依赖</th></tr></thead>'
       + '<tbody>' + rows + '</tbody></table>'

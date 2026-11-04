@@ -24,7 +24,7 @@
 2. 不允许把 mechanism 写成 validated；
 3. 每次提升状态必须引用可复现证据路径；
 4. C4–C7 若要推进，必须另立预注册实验，不能用户评审替代。
-| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（139/139 + blind 21/21） | mechanism |
+| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（140/140 + blind 21/21） | mechanism |
 | C14 | 预注册盲题可运行 | 新问题+运行前写定期望 | docs/blind_v1_results.json（4/4）；仍非外部盲评 | mechanism |
 | C15 | 外部盲评包可导出 | 匿名样本+rubric+评分模板 | docs/blind_review_v1/review_sheet.jsonl（8 条） | mechanism |
 | C16 | 过程保真与语义质量可分离 | 同批样本的过程分与语义 proxy 分 | docs/blind_review_v1/scores_summary_cloud_groups.json（盲测 1.33 / 生产 3.71）、blind_cloud_contrast_20261104.json（BL-03 local 1 vs cloud 3） | mechanism |
@@ -326,3 +326,5 @@
 | C312 | dialectic 入口可在中间切换并重执行新前缀（dry 路由） | 零成本 dry run | docs/entry_switch_dry_latest.json | mechanism |
 | C313 | 入口中途切换已真云验证 | 真跑 | 尚无 | refuted |
 | C314 | App 产物卡显示入口切换与 policy 帧 push/return | App | scripts/test_app_route_visibility.py | mechanism |
+| C315 | packed 读数统一分类为 readout.v1（含来源） | readout catalog | scripts/test_readout_catalog.py | mechanism |
+| C316 | App 产物卡显示统一读数台 | App | docs/ontology/readout_catalog_20261105.md | mechanism |
