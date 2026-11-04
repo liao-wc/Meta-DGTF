@@ -1,0 +1,85 @@
+# -*- coding: utf-8 -*-
+"""独立答案综合（外部综合器）：把账本材料写成不依赖账本的答案。
+
+注意：这是**外部综合**，不是 DGTF 原生答案；输出必须带 provenance 与 caveat。
+"""
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+
+SYSTEM = "你是回答者，不是流程记录员。"
+
+def build_prompt(question: str, material: list, anchors: bool = True) -> str:
+    mats = "\n- ".join(str(x)[:220] for x in (material or [])[:5])
+    p = (
+        "问题：" + str(question) + "\n\n"
+        "材料：\n- " + mats + "\n\n"
+        "要求：\n"
+        "1. 定义秩序 = 对可能变换的约束集；创造₁ = 相对给定约束集不可推导的差异；"
+        "创造₂ = 创造₁通过选择—执行—资源层并实际改变约束边界。\n"
+        "2. 承认创造₁是关系性概念，秩序是它的参照性构成前提。\n"
+        "3. 区分参照性构成与制度性构成；不得只靠定义合成。\n"
+        "4. 给一个正面判断，并给可反驳条件。\n"
+        "5. 不得提账本、子问题、流程、DGTF；不得使用未定义的『产量』。\n"
+        "6. 300–600字。\n"
+    )
+    if anchors:
+        p += (
+            "7. 若使用经验锚点（如未被接受的数学证明、被关闭的 PR），必须说明："
+            "该锚点的前提是否独立于结论；若不能说明，明确标为未证前提。\n"
+        )
+    return p
+
+
+def synthesize(question: str, material: list, config: dict | None = None) -> dict:
+    try:
+        from dotenv import load_dotenv
+        load_dotenv(ROOT / ".env")
+    except Exception:
+        pass
+    import openai
+    import yaml
+    cfg = config or {}
+    if not cfg:
+        try:
+            cfg = yaml.safe_load((ROOT / "dgtf_config.yaml").read_text(encoding="utf-8")) or {}
+        except Exception:
+            cfg = {}
+    api = cfg.get("api") or {}
+    key = (os.getenv("DGTF_API_KEY") or os.getenv("OPENAI_API_KEY")
+           or str(api.get("key") or "")).strip()
+    if not key:
+        return {"ok": False, "error": "no api key"}
+    base = (os.getenv("DGTF_BASE_URL") or api.get("base_url")
+            or "https://api.deepseek.com/v1").strip()
+    model = (os.getenv("DGTF_MODEL") or api.get("default_model")
+             or "deepseek-chat").strip()
+    client = openai.OpenAI(api_key=key, base_url=base, timeout=120)
+    r = client.chat.completions.create(
+        model=model,
+        messages=[{"role": "system", "content": SYSTEM},
+                  {"role": "user", "content": build_prompt(question, material)}],
+        temperature=0.35, max_tokens=6000)
+    ans = (r.choices[0].message.content or "").strip()
+    usage = {"prompt_tokens": getattr(r.usage, "prompt_tokens", None),
+             "completion_tokens": getattr(r.usage, "completion_tokens", None),
+             "total_tokens": getattr(r.usage, "total_tokens", None)}
+    return {"ok": bool(ans), "answer": ans, "usage": usage, "model": model,
+            "provenance": "external_synthesis",
+            "caveat": "外部综合，不是 DGTF 原生答案；锚点前提仍可能未证。"}
+
+
+def write_markdown(path, question: str, packet: dict) -> Path:
+    p = Path(path)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(
+        "# 独立答案（外部综合，不是过程账本）\n\n问题：" + str(question)
+        + "\n\n" + str(packet.get("answer") or "") + "\n\n"
+        + "> provenance: " + str(packet.get("provenance") or "")
+        + "；caveat: " + str(packet.get("caveat") or "") + "\n",
+        encoding="utf-8")
+    return p
