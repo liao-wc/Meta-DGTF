@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 126,
+ "n": 127,
  "counts": {
-  "mechanism": 73,
+  "mechanism": 74,
   "speculative": 4,
   "metaphor": 1,
   "partial": 7,
@@ -1302,6 +1302,17 @@
     "docs/answer_integrity_audit_latest.json"
    ],
    "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C127",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_answer_hygiene_contradictions.py",
+    "docs/ontology/answer_hygiene_contradictions_20261104.md"
+   ],
+   "exists": 2,
    "missing": [],
    "ok": true
   }
