@@ -63,6 +63,9 @@ FILES = {
     "docs/fast_gate_latest.json": json.dumps({
         "ts": NOW, "iso": "x", "engine_version": VER, "total": 16,
         "passed": 16, "failed": 0, "ok": True}),
+    "docs/fidelity_gate_latest.json": json.dumps({
+        "ts": NOW, "iso": "x", "ok": True,
+        "blind_evidence": {"ok": True, "n": 4, "pass": 4, "fail": 0}}),
     "docs/v2_tests_latest.json": json.dumps({
         "ts": NOW, "files": 70, "passed": 70, "failed": 0, "skips": 0,
         "checks": 1163, "ok": True}),

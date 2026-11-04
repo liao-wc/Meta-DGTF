@@ -8,7 +8,7 @@
   P2 发布产物存在：根 V<v>-发布报告.md / V<v>-收束报告.md / docs/releases/V<v>.md/
      CHANGELOG 首段 / docs/README 索引登记。
   P3 App 版本：app_version_check 通过（或 app_version_latest.json ok）。
-  P4 证据新鲜度 + 数字一致：fast_gate / v2_tests / app_selftest / acceptance 的
+  P4 证据新鲜度 + 数字一致（并含初衷保真门禁证据）：fast_gate / v2_tests / app_selftest / acceptance 的
      latest 证据存在、<MAX_AGE 小时、ok；且 README「当前版本实测」里的数字与证据
      逐项一致（防文档漂移）。四层 probe 证据全绿且 provenance=当前引擎。
   P5 标签：V<v> / engine-V<v>（--pre-tag 时记「待打」=N/A）；app-V<app> 必须存在
@@ -226,6 +226,30 @@ def _evidence(root: Path, version: str, max_age_h: float) -> list:
     elif fg:
         out.append(("fast_gate 引擎版本", PASS, str(fg.get("engine_version"))))
     return out, evs
+
+
+def _fidelity_evidence(root: Path, max_age_h: float) -> list:
+    """P4c：初衷保真门禁证据必须存在、全绿、新鲜（零云）。"""
+    rel = "docs/fidelity_gate_latest.json"
+    p = root / rel
+    if not p.is_file():
+        return [("四层初衷保真门禁证据", FAIL, "缺失：" + rel)]
+    try:
+        d = _load_json(root, rel)
+    except Exception:  # noqa: BLE001
+        d = None
+    if not isinstance(d, dict):
+        return [("四层初衷保真门禁证据", FAIL, "不可读：" + rel)]
+    age = time.time() - float(p.stat().st_mtime)
+    if age < 0 or age > max_age_h * 3600:
+        return [("四层初衷保真门禁证据", FAIL,
+                 "过旧（%.1fh > %.0fh）：%s" % (age / 3600.0, max_age_h, rel))]
+    if d.get("ok") is not True:
+        return [("四层初衷保真门禁证据", FAIL, "ok!=true")]
+    bd = d.get("blind_evidence") or {}
+    if bd and bd.get("ok") is not True:
+        return [("四层初衷保真门禁证据", FAIL, "blind_evidence ok!=true")]
+    return [("四层初衷保真门禁证据", PASS, d.get("ts") or "")]
 
 
 def _readme_sync(root: Path, evs: dict, version: str) -> list:
@@ -490,6 +514,7 @@ def run_checks(root: Path, pre_tag: bool = False, post_tag: bool = False,
     ev_checks, evs = _evidence(root, version, max_age_h)
     checks += ev_checks
     checks += _evidence_order(root, evs, engine, version)
+    checks += _fidelity_evidence(root, max_age_h)
     checks += _readme_sync(root, evs, version)
     appver = ""
     try:
