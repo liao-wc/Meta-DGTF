@@ -24,7 +24,7 @@
 2. 不允许把 mechanism 写成 validated；
 3. 每次提升状态必须引用可复现证据路径；
 4. C4–C7 若要推进，必须另立预注册实验，不能用户评审替代。
-| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（69/69 + blind 4/4） | mechanism |
+| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（71/71 + blind 4/4） | mechanism |
 | C14 | 预注册盲题可运行 | 新问题+运行前写定期望 | docs/blind_v1_results.json（4/4）；仍非外部盲评 | mechanism |
 | C15 | 外部盲评包可导出 | 匿名样本+rubric+评分模板 | docs/blind_review_v1/review_sheet.jsonl（8 条） | mechanism |
 | C16 | 过程保真与语义质量可分离 | 同批样本的过程分与语义 proxy 分 | docs/blind_review_v1/scores_summary_cloud_groups.json（盲测 1.33 / 生产 3.71）、blind_cloud_contrast_20261104.json（BL-03 local 1 vs cloud 3） | mechanism |
@@ -157,3 +157,5 @@
 | C143 | 无行动时不再宣称所有行动都有回退 | 空行动分支 | scripts/test_no_actions_fallback_text.py；docs/ontology/empty_actions_fallback_20261104.md | mechanism |
 | C144 | 旧 B 产物没有“无行动却称有回退” | 旧产物复查 | docs/ontology/empty_actions_fallback_20261104.md（旧产物未重写） | refuted |
 | C145 | route 实走顺序与空行动回退句修正在真实产物中生效 | descend 真跑 | docs/descend_after_routefix_latest.json；scripts/test_descend_after_routefix.py | mechanism |
+| C146 | md 有显式“答案性内容”区，无答案时明确说明 | answer section | scripts/test_answer_section.py；scripts/test_answer_section_real.py；docs/answer_section_real_latest.json | mechanism |
+| C147 | 加答案性内容区提升了答案语义质量 | 真跑复查 | docs/answer_section_real_latest.json（ready=false, unverified） | refuted |

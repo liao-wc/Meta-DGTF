@@ -1,0 +1,43 @@
+{
+ "schema": "dgtf.answer_section_real.v1",
+ "pack": "20261104_224947_如何理解创造与秩序的关系.packed.json",
+ "policy": "ascend",
+ "goal": {
+  "policy": "ascend",
+  "start": "0",
+  "end": "1",
+  "started": true,
+  "reached_end": true,
+  "traversed": [
+   "0",
+   "1"
+  ],
+  "can_stop": true
+ },
+ "views": [
+  "0",
+  "1"
+ ],
+ "tokens": 81503,
+ "calls": 61,
+ "quality": {
+  "ready": false,
+  "quality": "unverified"
+ },
+ "answer_section": [
+  "## 答案性内容",
+  "",
+  "本次未给出可用答案（answer_ready=false）。以下为过程账本，不应读作对问题的回答。",
+  "",
+  "**检索结论**: 无官方直接答案（官方源 0/0 条）",
+  ""
+ ],
+ "md_hygiene": {
+  "markers": [],
+  "danger_claims": [],
+  "contradictions": [],
+  "clean": true,
+  "chars": 13580
+ },
+ "note": "答案性内容 section 真实 ascend 跑；不证明质量"
+}

@@ -177,6 +177,10 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_no_actions_fallback_text.py"])})
     out["checks"].append({"name": "descend_after_routefix",
                           "result": _run([PY, "scripts/test_descend_after_routefix.py"])})
+    out["checks"].append({"name": "answer_section",
+                          "result": _run([PY, "scripts/test_answer_section.py"])})
+    out["checks"].append({"name": "answer_section_real",
+                          "result": _run([PY, "scripts/test_answer_section_real.py"])})
     blind = ROOT / "docs" / "blind_v1_results.json"
     out["blind_evidence"] = None
     if blind.is_file():

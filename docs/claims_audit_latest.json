@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 145,
+ "n": 147,
  "counts": {
-  "mechanism": 84,
+  "mechanism": 85,
   "speculative": 4,
   "metaphor": 1,
   "partial": 7,
-  "refuted": 49
+  "refuted": 50
  },
  "missing": [],
  "bad": [],
@@ -1503,6 +1503,28 @@
     "scripts/test_descend_after_routefix.py"
    ],
    "exists": 2,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C146",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_answer_section.py",
+    "scripts/test_answer_section_real.py",
+    "docs/answer_section_real_latest.json"
+   ],
+   "exists": 3,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C147",
+   "status": "refuted",
+   "paths": [
+    "docs/answer_section_real_latest.json"
+   ],
+   "exists": 1,
    "missing": [],
    "ok": true
   }
