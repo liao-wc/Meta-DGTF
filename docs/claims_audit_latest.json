@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 260,
+ "n": 261,
  "counts": {
-  "mechanism": 140,
+  "mechanism": 141,
   "speculative": 5,
   "metaphor": 1,
   "partial": 8,
@@ -2681,6 +2681,16 @@
    "status": "speculative",
    "paths": [
     "docs/ontology/relation_synthesis_20261105.md"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C262",
+   "status": "mechanism",
+   "paths": [
+    "docs/灵魂完成度报告_v4_20261105.md"
    ],
    "exists": 1,
    "missing": [],

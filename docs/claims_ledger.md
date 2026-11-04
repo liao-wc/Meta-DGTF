@@ -273,3 +273,4 @@
 | C259 | 关系综合候选可从候选中生成并标 tentative | relation synthesis | scripts/test_relation_synthesis.py；docs/relation_synthesis_latest.json | mechanism |
 | C260 | 关系综合候选会改变 answer_ready | 代码审计 | docs/ontology/relation_synthesis_20261105.md（明确不改） | refuted |
 | C261 | 关系综合候选能提升盲评 overall | 审计 | docs/ontology/relation_synthesis_20261105.md（未盲评） | speculative |
+| C262 | 灵魂完成度 v4 报告已形成：三路线真云 ready，语义未过盲评 | 报告 | docs/灵魂完成度报告_v4_20261105.md | mechanism |
