@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 74,
+ "n": 76,
  "counts": {
-  "mechanism": 40,
+  "mechanism": 41,
   "speculative": 4,
   "metaphor": 1,
   "partial": 7,
-  "refuted": 22
+  "refuted": 23
  },
  "missing": [],
  "bad": [],
@@ -754,6 +754,26 @@
    "status": "refuted",
    "paths": [
     "docs/ontology/layer_scheduler_add_real_20261104.md"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C75",
+   "status": "mechanism",
+   "paths": [
+    "docs/local_graph_cap_fix_20261104.md"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C76",
+   "status": "refuted",
+   "paths": [
+    "docs/local_graph_cap_fix_20261104.md"
    ],
    "exists": 1,
    "missing": [],

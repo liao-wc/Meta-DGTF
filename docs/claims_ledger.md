@@ -86,3 +86,5 @@
 | C72 | add 层依赖顺序可零成本审计 | 模拟 add both/all | docs/ontology/layer_scheduler_add_audit_20261104.md；docs/layer_scheduler_add_audit_latest.json | mechanism |
 | C73 | add 层的 rounds/成本已校准 | rounds=1 占位 | docs/layer_scheduler_add_audit_latest.json（rounds_default=1，未估成本） | refuted |
 | C74 | add 层可提升质量 | add 前后真实质量 A/B | docs/ontology/layer_scheduler_add_real_20261104.md（answer_ready=false，bad_json=16） | refuted |
+| C75 | 本地 2048 prompt + 1024 max 不再因 graph cache 503 | graph max_new 收口 | docs/local_graph_cap_fix_20261104.md | mechanism |
+| C76 | graph 长度修复提升本地答案质量 | 同题质量 A/B | docs/local_graph_cap_fix_20261104.md（只修 503，质量未测） | refuted |
