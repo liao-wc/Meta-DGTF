@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.fidelity_gate.v1",
- "ts": "2026-11-04 20:31:01",
+ "ts": "2026-11-04 20:31:41",
  "checks": [
   {
    "name": "trace_invariants",
@@ -34,7 +34,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/claims_audit.py --json docs/claims_audit_latest.json",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 93,\n \"counts\": {\n  \"mechanism\": 52,\n  \"speculative\": 4,\n  \"metaphor\": 1,\n  \"partial\": 7,\n  \"refuted\": 29\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 4,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
+    "stdout_tail": "{\n \"n\": 94,\n \"counts\": {\n  \"mechanism\": 53,\n  \"speculative\": 4,\n  \"metaphor\": 1,\n  \"partial\": 7,\n  \"refuted\": 29\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 4,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
     "stderr_tail": ""
    }
   },
@@ -115,7 +115,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_dao_eml_ab.py",
     "rc": 0,
-    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"0\": 0,\n   \"1\": 0,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"0\": 0,\n   \"both\": 1,\n   \"1\": 0,\n   \"all\": 1\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -343,6 +343,15 @@
     "stdout_tail": "{\n \"n\": 7,\n \"ok\": true,\n \"rows\": [\n  {\n   \"pack\": \"20261104_190244_水的沸点是多少.packed.json\",\n   \"route\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"independent_ok\": true,\n   \"global_fidelity\": 1.0\n  },\n  {\n   \"pack\": \"20261104_190523_水的沸点是多少.packed.json\",\n   \"route\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"independent_ok\": true,\n   \"global_fidelity\": 1.0\n  },\n  {\n   \"pack\": \"20261104_200302_请综合给出最终决策.packed.json\",\n   \"route\": [\n    \"0\",\n    \"1\"\n   ],\n   \"independent_ok\": true,\n   \"global_fidelity\": 1.0\n  },\n  {\n   \"pack\": \"20261104_200926_现有框架应继续默认优先吗.packed.json\",\n   \"route\": [\n    \"0\",\n    \"1\"\n   ],\n   \"independent_ok\": true,\n   \"global_fidelity\": 1.0\n  },\n  {\n   \"pack\": \"20261104_201423_请从零解释什么是涌现.packed.json\",\n   \"route\": [\n    \"0\",\n    \"1\"\n   ],\n   \"independent_ok\": true,\n   \"global_fidelity\": 1.0\n  },\n  {\n   \"pack\": \"20261104_201928_如何理解创造与秩序的关系.packed.json\",\n   \"route\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"independent_ok\": false,\n   \"global_fidelity\": 1.0\n  },\n  {\n   \"pack\": \"20261104_202650_如何理解创造与秩序的关系.packed.json\",\n   \"route\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"independent_ok\": true,\n   \"global_fidelity\": 1.0\n  }\n ]\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
+  },
+  {
+   "name": "ontology_layer_fidelity",
+   "result": {
+    "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_ontology_layer_fidelity.py",
+    "rc": 0,
+    "stdout_tail": "TOTAL 0 FAIL\n",
+    "stderr_tail": ""
+   }
   }
  ],
  "blind_evidence": {
@@ -361,7 +370,7 @@
  },
  "claims_ledger": true,
  "claims_has_speculative": true,
- "pass": 38,
+ "pass": 39,
  "fail": 0,
  "ok": true
 }

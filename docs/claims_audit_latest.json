@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 93,
+ "n": 94,
  "counts": {
-  "mechanism": 52,
+  "mechanism": 53,
   "speculative": 4,
   "metaphor": 1,
   "partial": 7,
@@ -953,6 +953,17 @@
     "docs/traversal_layer_fidelity_latest.json"
    ],
    "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C94",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_ontology_layer_fidelity.py",
+    "dgtf_engine/dgtf_v2/ontology.py"
+   ],
+   "exists": 2,
    "missing": [],
    "ok": true
   }

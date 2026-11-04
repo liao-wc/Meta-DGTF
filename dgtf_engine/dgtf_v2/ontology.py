@@ -137,6 +137,25 @@ def traversal(packed: dict) -> dict:
                 "note": "旧产物无 traversal_policy；共同骨架，不是三种路径"}
 
 
+_LAYER_CONTRACT = {"0": "zero_contract", "1": "one_contract",
+                   "both": "both_argument", "all": "all_closure"}
+
+
+def layer_fidelity(packed: dict) -> dict:
+    views = _d(packed.get("views"))
+    route = [str(x) for x in (packed.get("route") or [])]
+    rows = {}
+    for e in route:
+        ck = _LAYER_CONTRACT.get(e, "")
+        rows[e] = {"view": bool(_d(views.get(e))),
+                   "contract_key": ck,
+                   "contract": bool(packed.get(ck)) if ck else False}
+        rows[e]["ok"] = bool(rows[e]["view"] and rows[e]["contract"])
+    return {"layers": rows, "ok_n": sum(1 for r in rows.values() if r["ok"]),
+            "n": len(rows), "all_ok": bool(rows) and all(r["ok"] for r in rows.values()),
+            "note": "逐层 view+contract；不是质量"}
+
+
 def build_report(packed: dict) -> dict:
     z = classify_zero(packed)
     t = tension_preservation(packed)
@@ -151,6 +170,7 @@ def build_report(packed: dict) -> dict:
                    "note": "道审不由模型自评完成"}}
     _ls = packed.get("layer_scheduler") if isinstance(packed.get("layer_scheduler"), dict) else {}
     rep["semantic_state"] = classify_semantic(packed)
+    rep["layer_fidelity"] = layer_fidelity(packed)
     rep["layer_scheduler"] = {
         "present": bool(_ls),
         "entry_policy": _ls.get("entry_policy"),

@@ -93,6 +93,11 @@
 - ontology sidecar/App 显示 policy、起点→终点、planned skips、added、policy_path；
 - 仅读数，不改变执行。
 
+## 3.23 独立保真可观测
+
+- ontology/App 显示逐层 view+contract 的 ok_n/n；
+- 不做质量推断。
+
 ## 3.2 离线审计
 
 - 最近 20 份：跳过层 10、风险行 0；
