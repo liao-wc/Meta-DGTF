@@ -3,18 +3,18 @@
  "app_version": "2.3.4",
  "engine_version": "V2.3.1",
  "gate": {
-  "pass": 115,
+  "pass": 118,
   "fail": 0
  },
  "claims": {
   "ok": true,
-  "n": 247,
+  "n": 251,
   "counts": {
-   "mechanism": 132,
+   "mechanism": 134,
    "speculative": 4,
    "metaphor": 1,
    "partial": 8,
-   "refuted": 102
+   "refuted": 104
   }
  },
  "app_selftest": {
@@ -32,6 +32,7 @@
   "engine-v1.30.4"
  ],
  "blockers": [
+  "newest policy blind overall <4 (A=3/B=2)",
   "no external human blind review on record",
   "standalone synthesis is optional (engine flag), not App-default",
   "semantic premises still unproven in best-scoring answers"

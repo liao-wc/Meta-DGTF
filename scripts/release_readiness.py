@@ -69,6 +69,16 @@ def audit() -> dict:
                   and (cloud_dial.get("goal") or {}).get("reached_end"))
     if not _ep_ok:
         blockers.append("cloud endpoint evidence incomplete (ascend/descend/all)")
+    _pol_blind = _read_json(ROOT / "docs/blind_ascend_descend/scores_reviewer.json")
+    if _pol_blind:
+        _best = 0
+        for _s in ((_pol_blind.get("samples") or {}).values()):
+            try:
+                _best = max(_best, int(((_s.get("scores") or {}).get("overall") or 0)))
+            except Exception:
+                pass
+        if _best < 4:
+            blockers.append("newest policy blind overall <4 (A=3/B=2)")
     blockers.append("no external human blind review on record")
     blockers.append("standalone synthesis is optional (engine flag), not App-default")
     blockers.append("semantic premises still unproven in best-scoring answers")
