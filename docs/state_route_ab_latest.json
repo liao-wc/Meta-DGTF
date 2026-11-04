@@ -1,9 +1,47 @@
 {
  "schema": "dgtf.state_route_ab.v0",
  "n": 20,
- "skipped_layers_total": 2,
+ "skipped_layers_total": 1,
  "risk_rows": 0,
  "rows": [
+  {
+   "pack": "20261105_072501_如何理解创造与秩序的关系.packed.json",
+   "qtype": "decision",
+   "actual": [
+    "0",
+    "1"
+   ],
+   "selected": [
+    "all"
+   ],
+   "execution": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "skipped": [],
+   "risks": []
+  },
+  {
+   "pack": "20261105_071026_如何理解创造与秩序的关系.packed.json",
+   "qtype": "decision",
+   "actual": [
+    "0",
+    "1"
+   ],
+   "selected": [
+    "all"
+   ],
+   "execution": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "skipped": [],
+   "risks": []
+  },
   {
    "pack": "20261105_065710_如何理解创造与秩序的关系.packed.json",
    "qtype": "decision",
@@ -354,48 +392,6 @@
   },
   {
    "pack": "20261104_233432_濡備綍鐞嗚В鍒涢犱笌绉簭鐨勫叧绯伙紵.packed.json",
-   "qtype": "fact",
-   "actual": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "selected": [
-    "1",
-    "both"
-   ],
-   "execution": [
-    "0",
-    "1",
-    "both"
-   ],
-   "skipped": [
-    "all"
-   ],
-   "risks": []
-  },
-  {
-   "pack": "20261104_230252_如何理解创造与秩序的关系.packed.json",
-   "qtype": "decision",
-   "actual": [
-    "0",
-    "1"
-   ],
-   "selected": [
-    "all"
-   ],
-   "execution": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "skipped": [],
-   "risks": []
-  },
-  {
-   "pack": "20261104_061716_成年人的正常静息心率范围是多少.packed.json",
    "qtype": "fact",
    "actual": [
     "0",

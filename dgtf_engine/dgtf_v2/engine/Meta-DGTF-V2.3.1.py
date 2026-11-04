@@ -27980,7 +27980,10 @@ class MetaDGTF:
                         _cf["executed"].append(entry)
                     if _cf.get("end") and _cf["end"] in _cf["executed"]:
                         if len(_ls_frames) > 1:
+                            _ret_results = _cf.get("saved_results")
                             _ls_frames.pop()
+                            if _ret_results is not None:
+                                self._results = dict(_ret_results)
                             _pf = _ls_frames[-1]
                             _ls_queue = list(_pf.get("queue") or [])
                             _ls_i = int(_pf.get("i") or 0)
@@ -28068,17 +28071,26 @@ class MetaDGTF:
                                     "descend")).get("order") or [])
                         if _pr and _ls_frames:
                             _ls_frames[-1]["i"] = _ls_i
+                            _saved = dict(self._results)
+                            _cleared = []
+                            for _p in _pr:
+                                if _p in self._results:
+                                    self._results.pop(_p, None)
+                                    _cleared.append(_p)
                             _ls_frames.append({
                                 "queue": list(_pr), "i": 0, "executed": [],
                                 "end": str(_pe.get("end") or ""),
-                                "policy": _pt, "parent": _ls_frames[-1]})
+                                "policy": _pt, "parent": _ls_frames[-1],
+                                "saved_results": _saved,
+                                "cleared": list(_cleared)})
                             _ls_queue = list(_pr)
                             _ls_i = 0
                             self._layer_sched.trace.append({
                                 "layer": None, "action": "policy_frame_push",
                                 "policy": _pt, "end": str(_pe.get("end") or ""),
                                 "parent": str((_ls_frames[-2] or {}).get("policy") or ""),
-                                "depth": len(_ls_frames)})
+                                "depth": len(_ls_frames),
+                                "cleared": list(_cleared)})
                             for _p in _pr:
                                 self._layer_sched.mark_forced(_p)
                             self.vp(f"   ↪ [layer-sched] policy 跳转 → {_pt}（子路线，终点 {_pe.get('end')}）：{_pj.get('why', '')}")
@@ -28100,7 +28112,10 @@ class MetaDGTF:
                             _cf["executed"].append(entry)
                         if _cf.get("end") and _cf["end"] in _cf["executed"]:
                             if len(_ls_frames) > 1:
+                                _ret_results = _cf.get("saved_results")
                                 _ls_frames.pop()
+                                if _ret_results is not None:
+                                    self._results = dict(_ret_results)
                                 _pf = _ls_frames[-1]
                                 _ls_queue = list(_pf.get("queue") or [])
                                 _ls_i = int(_pf.get("i") or 0)
