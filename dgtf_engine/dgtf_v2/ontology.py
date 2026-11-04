@@ -171,6 +171,14 @@ def build_report(packed: dict) -> dict:
     _ls = packed.get("layer_scheduler") if isinstance(packed.get("layer_scheduler"), dict) else {}
     rep["semantic_state"] = classify_semantic(packed)
     rep["layer_fidelity"] = layer_fidelity(packed)
+    _tok = int(packed.get("llm_tokens") or 0)
+    _calls = int(packed.get("llm_calls") or 0)
+    _routes = len([x for x in (packed.get("route") or []) if str(x)])
+    rep["cost"] = {"tokens": _tok, "calls": _calls,
+                   "layers": _routes,
+                   "tokens_per_layer": round(_tok / _routes, 1) if _routes else None,
+                   "calls_per_layer": round(_calls / _routes, 2) if _routes else None,
+                   "note": "成本读数，不是质量"}
     rep["layer_scheduler"] = {
         "present": bool(_ls),
         "entry_policy": _ls.get("entry_policy"),
