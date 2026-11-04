@@ -27,3 +27,13 @@
 - 这些是历史产物，**不静默补写/不篡改**；只作为“I6 有牙齿”的证据；
 - 最近 30 份产物 I6 全 PASS（新产物已带原因）；
 - 证据：docs/truncation_audit_latest.json。
+## 复核：rounds=2 仍未 ready（逐层）
+
+- 默认/effort high：0/1/both 各 1 圈即截断，all 2 圈截断；
+- rounds=2：
+  - 0 层自然达成；
+  - 1/both 层“连续 2 圈点名同一批问题未消化（层内空转）”；
+  - all 层 3 圈仍被截断；
+  - answer_ready 仍 false。
+- 结论：加圈数只把截断从 0/1/both 推后，all 仍不自然停；**readiness 要求所有进入层自然停**，所以加预算/圈数仍无效。
+- 新增 C22：rounds=2 可让 BL-03 ready → refuted。
