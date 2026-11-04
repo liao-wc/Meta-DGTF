@@ -1,50 +1,54 @@
 {
  "ok": true,
- "generated_at": 1793682141.364774,
+ "generated_at": 1793750680.5719697,
  "counts": {
-  "packed": 233,
-  "md": 1039,
-  "run_json": 380,
-  "verified": 159,
-  "needs_evidence": 28,
-  "unverified": 43,
-  "answer_ready_false": 102,
+  "packed": 269,
+  "md": 1214,
+  "run_json": 421,
+  "verified": 173,
+  "needs_evidence": 31,
+  "unverified": 62,
+  "answer_ready_false": 128,
   "missing_quality": 0,
   "stale_30d": 0
  },
  "qualities": {
   "(missing)": 3,
-  "needs_evidence": 28,
-  "verified": 159,
-  "unverified": 43
+  "needs_evidence": 31,
+  "verified": 173,
+  "unverified": 62
  },
  "top_flags": [
   [
    "duty_short",
-   172
+   197
   ],
   [
    "probe_no_target_covered",
-   67
+   72
   ],
   [
    "all_closure_unavailable",
-   18
+   25
   ],
   [
    "core_audit_gaps",
-   16
+   17
+  ],
+  [
+   "ing_rephrased_direct(50%)",
+   12
+  ],
+  [
+   "unsaid_overused(4)",
+   11
   ],
   [
    "polarity_all_same_structural(0)",
    10
   ],
   [
-   "unsaid_overused(4)",
-   10
-  ],
-  [
-   "ing_rephrased_direct(50%)",
+   "position_all_same_structural",
    10
   ],
   [
@@ -60,8 +64,8 @@
    7
   ],
   [
-   "position_all_same_structural",
-   7
+   "expand_imbalanced_benign",
+   6
   ],
   [
    "candidates_backfilled(sc:6)",
@@ -76,6 +80,14 @@
    5
   ],
   [
+   "candidates_backfilled(sc:8)",
+   5
+  ],
+  [
+   "too_many_amp_candidates(67%)",
+   3
+  ],
+  [
    "unsaid_overused(6)",
    3
   ],
@@ -86,45 +98,35 @@
   [
    "ing_rephrased_direct(53%)",
    3
-  ],
-  [
-   "candidates_backfilled(sc:8)",
-   3
-  ],
-  [
-   "ing_rephrased_direct(52%)",
-   3
-  ],
-  [
-   "ing_rephrased_direct(54%)",
-   3
   ]
  ],
  "top_stops": [],
  "routes": {
-  "0,1,both,all": 215,
+  "0,1,both,all": 246,
   "0": 3,
   "0,1": 14,
-  "1": 1
+  "1": 1,
+  "1,0,both": 4,
+  "0,1,both": 1
  },
  "run_status": {
   "error": 6,
-  "done": 318,
-  "cancelled": 43,
-  "interrupted": 12,
+  "done": 357,
+  "cancelled": 44,
+  "interrupted": 13,
   "?": 1
  },
- "duplicate_questions": 53,
+ "duplicate_questions": 56,
  "missing_md_n": 204,
- "missing_pack_n": 1010,
+ "missing_pack_n": 1149,
  "issues": [],
  "warnings": [
   "packed 无 md：204 条",
-  "md 无 packed：1010 条",
-  "异常 run 状态：error=6, interrupted=12",
-  "重复题目：53 组",
-  "needs_evidence：28",
-  "answer_ready=false：102"
+  "md 无 packed：1149 条",
+  "异常 run 状态：error=6, interrupted=13",
+  "重复题目：56 组",
+  "needs_evidence：31",
+  "answer_ready=false：128"
  ],
  "recommendations": [
   "优先复核 needs_evidence：按官方源/联网策略补证，不要只改分类",
