@@ -35,4 +35,4 @@
 | C21 | 历史 I6 缺口被隔离且不进入最近窗口 | I6 隔离清单 + 最近 30 窗口检查 | docs/i6_quarantine_latest.json（26 条；最近 30 无交集） | mechanism |
 | C22 | rounds=2 可让 BL-03 ready | rounds=2 逐层复核 | docs/blind_budget_study_20261104.md（仍 false；all 层仍截断） | refuted |
 | C23 | 结构饱和度被推迟是自然停缺失的主因 | 36 份停止判据审计 | docs/stop_criteria_audit_20261104.md；stop_criteria_audit_latest.json | mechanism |
-| C24 | 范围感知可将 27/36 截断样本安全自然停 | 离线 bigram+关键词分析 | docs/stop_scope_analysis_20261104.md；stop_scope_analysis_latest.json | mechanism |
+| C24 | 范围感知可安全自然停 | 两种离线启发式交叉复核 | docs/stop_scope_analysis_20261104.md（bigram 27/36 vs jieba 3/36，差异过大，不可执行） | refuted |
