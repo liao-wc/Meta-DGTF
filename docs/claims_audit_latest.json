@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 33,
+ "n": 34,
  "counts": {
-  "mechanism": 16,
+  "mechanism": 17,
   "speculative": 4,
   "metaphor": 1,
   "partial": 4,
@@ -326,6 +326,17 @@
     "docs/research/README.md"
    ],
    "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C34",
+   "status": "mechanism",
+   "paths": [
+    "docs/ontology/README.md",
+    "docs/ontology/latest.json"
+   ],
+   "exists": 2,
    "missing": [],
    "ok": true
   }

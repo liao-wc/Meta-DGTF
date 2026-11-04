@@ -45,8 +45,15 @@ def classify_zero(packed: dict) -> dict:
             cats.append("honest_unknown")
         if not cats:
             cats.append("unclassified_zero")
+    cats = sorted(set(cats))
+    n = len(cats)
+    honest = 1 if "honest_unknown" in cats else 0
     return {"answer_ready": ar, "answer_quality": aq,
-            "reason": reason[:160], "categories": sorted(set(cats))}
+            "reason": reason[:160], "categories": cats,
+            "n_events": n,
+            "honest_unknown_n": honest,
+            "integrity_ratio": (round(honest / n, 4) if n else None),
+            "ratio_kind": "heuristic_shadow_not_quality_score"}
 
 
 def tension_preservation(packed: dict) -> dict:
@@ -55,10 +62,15 @@ def tension_preservation(packed: dict) -> dict:
     threads = len(_l(both.get("threads")))
     duels = len(_l(both.get("duel_suspensions")))
     res = len(_l(_d(packed.get("all_closure")).get("residual_risks")))
+    adj = len(_l(both.get("adjudications")))
+    kept = threads + duels
+    denom = kept + adj
     return {"both_entered": bool(both.get("entered")),
             "threads": threads, "duel_suspensions": duels,
-            "residual_risks": res,
-            "unresolved_kept": threads + duels,
+            "adjudications": adj, "residual_risks": res,
+            "unresolved_kept": kept,
+            "preservation_ratio": (round(kept / denom, 4) if denom else None),
+            "ratio_kind": "heuristic_shadow_not_quality_score",
             "note": "计数，不判优劣；保留多≠质量高"}
 
 
@@ -69,9 +81,13 @@ def integration(packed: dict) -> dict:
     res = len(_l(ac.get("residual_risks")))
     conf = ac.get("confidence")
     mode = "reconstruction" if (res > 0 or not_do > 0) else "closure_candidate"
+    signals = res + not_do
     return {"entered": bool(ac), "actions": actions, "not_do": not_do,
-            "residual_risks": res, "confidence": conf, "mode": mode,
-            "note": "closure_candidate 不等于“完成”；residual/not_do 为 0 时只记候选"}
+            "residual_risks": res, "reconstruction_signals": signals,
+            "integration_gain": None,
+            "gain_measured": False,
+            "confidence": conf, "mode": mode,
+            "note": "closure_candidate 不等于“完成”；residual/not_do 为 0 时只记候选；gain 未测不补分"}
 
 
 def generativity(packed: dict) -> dict:
@@ -84,6 +100,7 @@ def generativity(packed: dict) -> dict:
         threads += len(_l(v.get("threads")))
         metas += len(_l(v.get("meta")))
     return {"new_probes": probes, "new_threads": threads, "meta_notes": metas,
+            "events_total": probes + threads + metas,
             "note": "只记生成事件数量，不声称“创造性分数”"}
 
 

@@ -161,14 +161,21 @@
     "answer_ready": true,
     "answer_quality": "verified",
     "reason": "官方事实卡 answered + 四层全进入",
-    "categories": []
+    "categories": [],
+    "n_events": 0,
+    "honest_unknown_n": 0,
+    "integrity_ratio": null,
+    "ratio_kind": "heuristic_shadow_not_quality_score"
    },
    "tension": {
     "both_entered": true,
     "threads": 0,
     "duel_suspensions": 0,
+    "adjudications": 0,
     "residual_risks": 3,
     "unresolved_kept": 0,
+    "preservation_ratio": null,
+    "ratio_kind": "heuristic_shadow_not_quality_score",
     "note": "计数，不判优劣；保留多≠质量高"
    },
    "integration": {
@@ -176,14 +183,18 @@
     "actions": 3,
     "not_do": 2,
     "residual_risks": 3,
+    "reconstruction_signals": 5,
+    "integration_gain": null,
+    "gain_measured": false,
     "confidence": 0.1968,
     "mode": "reconstruction",
-    "note": "closure_candidate 不等于“完成”；residual/not_do 为 0 时只记候选"
+    "note": "closure_candidate 不等于“完成”；residual/not_do 为 0 时只记候选；gain 未测不补分"
    },
    "generativity": {
     "new_probes": 12,
     "new_threads": 10,
     "meta_notes": 14,
+    "events_total": 36,
     "note": "只记生成事件数量，不声称“创造性分数”"
    },
    "falsifiability": {
@@ -235,14 +246,21 @@
     "reason": "未就绪：过程合同=通过，原始就绪=否，答案质量=unverified，题型=fact",
     "categories": [
      "unclassified_zero"
-    ]
+    ],
+    "n_events": 1,
+    "honest_unknown_n": 0,
+    "integrity_ratio": 0.0,
+    "ratio_kind": "heuristic_shadow_not_quality_score"
    },
    "tension": {
     "both_entered": true,
     "threads": 0,
     "duel_suspensions": 0,
+    "adjudications": 0,
     "residual_risks": 5,
     "unresolved_kept": 0,
+    "preservation_ratio": null,
+    "ratio_kind": "heuristic_shadow_not_quality_score",
     "note": "计数，不判优劣；保留多≠质量高"
    },
    "integration": {
@@ -250,14 +268,18 @@
     "actions": 3,
     "not_do": 2,
     "residual_risks": 5,
+    "reconstruction_signals": 7,
+    "integration_gain": null,
+    "gain_measured": false,
     "confidence": 0.4281,
     "mode": "reconstruction",
-    "note": "closure_candidate 不等于“完成”；residual/not_do 为 0 时只记候选"
+    "note": "closure_candidate 不等于“完成”；residual/not_do 为 0 时只记候选；gain 未测不补分"
    },
    "generativity": {
     "new_probes": 12,
     "new_threads": 15,
     "meta_notes": 13,
+    "events_total": 40,
     "note": "只记生成事件数量，不声称“创造性分数”"
    },
    "falsifiability": {
@@ -307,14 +329,21 @@
     "reason": "未就绪：过程合同=通过，原始就绪=否，答案质量=unverified，题型=fact",
     "categories": [
      "unclassified_zero"
-    ]
+    ],
+    "n_events": 1,
+    "honest_unknown_n": 0,
+    "integrity_ratio": 0.0,
+    "ratio_kind": "heuristic_shadow_not_quality_score"
    },
    "tension": {
     "both_entered": true,
     "threads": 0,
     "duel_suspensions": 0,
+    "adjudications": 0,
     "residual_risks": 4,
     "unresolved_kept": 0,
+    "preservation_ratio": null,
+    "ratio_kind": "heuristic_shadow_not_quality_score",
     "note": "计数，不判优劣；保留多≠质量高"
    },
    "integration": {
@@ -322,14 +351,18 @@
     "actions": 1,
     "not_do": 1,
     "residual_risks": 4,
+    "reconstruction_signals": 5,
+    "integration_gain": null,
+    "gain_measured": false,
     "confidence": 0.3333,
     "mode": "reconstruction",
-    "note": "closure_candidate 不等于“完成”；residual/not_do 为 0 时只记候选"
+    "note": "closure_candidate 不等于“完成”；residual/not_do 为 0 时只记候选；gain 未测不补分"
    },
    "generativity": {
     "new_probes": 12,
     "new_threads": 12,
     "meta_notes": 12,
+    "events_total": 36,
     "note": "只记生成事件数量，不声称“创造性分数”"
    },
    "falsifiability": {
@@ -378,14 +411,21 @@
     "reason": "答案未针对本题（答案为空）；跨视角一致性不足（α=-0.263 < 0.667（低于 Krippendorff 下限））",
     "categories": [
      "honest_unknown"
-    ]
+    ],
+    "n_events": 1,
+    "honest_unknown_n": 1,
+    "integrity_ratio": 1.0,
+    "ratio_kind": "heuristic_shadow_not_quality_score"
    },
    "tension": {
     "both_entered": false,
     "threads": 0,
     "duel_suspensions": 0,
+    "adjudications": 0,
     "residual_risks": 0,
     "unresolved_kept": 0,
+    "preservation_ratio": null,
+    "ratio_kind": "heuristic_shadow_not_quality_score",
     "note": "计数，不判优劣；保留多≠质量高"
    },
    "integration": {
@@ -393,14 +433,18 @@
     "actions": 0,
     "not_do": 0,
     "residual_risks": 0,
+    "reconstruction_signals": 0,
+    "integration_gain": null,
+    "gain_measured": false,
     "confidence": null,
     "mode": "closure_candidate",
-    "note": "closure_candidate 不等于“完成”；residual/not_do 为 0 时只记候选"
+    "note": "closure_candidate 不等于“完成”；residual/not_do 为 0 时只记候选；gain 未测不补分"
    },
    "generativity": {
     "new_probes": 6,
     "new_threads": 8,
     "meta_notes": 6,
+    "events_total": 20,
     "note": "只记生成事件数量，不声称“创造性分数”"
    },
    "falsifiability": {
@@ -450,14 +494,21 @@
     "reason": "体力耗尽（预算截断），不视为 ready",
     "categories": [
      "budget_truncation"
-    ]
+    ],
+    "n_events": 1,
+    "honest_unknown_n": 0,
+    "integrity_ratio": 0.0,
+    "ratio_kind": "heuristic_shadow_not_quality_score"
    },
    "tension": {
     "both_entered": true,
     "threads": 0,
     "duel_suspensions": 0,
+    "adjudications": 0,
     "residual_risks": 6,
     "unresolved_kept": 0,
+    "preservation_ratio": null,
+    "ratio_kind": "heuristic_shadow_not_quality_score",
     "note": "计数，不判优劣；保留多≠质量高"
    },
    "integration": {
@@ -465,14 +516,18 @@
     "actions": 3,
     "not_do": 2,
     "residual_risks": 6,
+    "reconstruction_signals": 8,
+    "integration_gain": null,
+    "gain_measured": false,
     "confidence": 0.3952,
     "mode": "reconstruction",
-    "note": "closure_candidate 不等于“完成”；residual/not_do 为 0 时只记候选"
+    "note": "closure_candidate 不等于“完成”；residual/not_do 为 0 时只记候选；gain 未测不补分"
    },
    "generativity": {
     "new_probes": 12,
     "new_threads": 14,
     "meta_notes": 12,
+    "events_total": 38,
     "note": "只记生成事件数量，不声称“创造性分数”"
    },
    "falsifiability": {
