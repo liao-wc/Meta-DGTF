@@ -22,6 +22,7 @@
 | `docs/ontology/answer_hygiene_20261104.md` | **答案卫生**：真实 pack 仍含 WEB-NEED；仅检测未阻断 |
 | `docs/ontology/answer_integrity_audit_20261104.md` | **答案完整性**：3/3 模板泄漏；clean_n=0 |
 | `docs/ontology/resume_ckpt_cli_20261105.md` | **续跑 CLI**：--resume-ckpt；预算需大于累计消耗 |
+| `docs/ontology/standalone_v3_blind_20261105.md` | **v3 仍 overall 3**：定义代替论证；秩序=记录系统未论证 |
 | `docs/ontology/standalone_v2_blind_20261105.md` | **首次 overall 3**：入口签发；签字隐喻未定义 |
 | `docs/ontology/standalone_answer_blind_20261105.md` | **外部综合盲评**：directness 3，overall 仍 2；伪三难 |
 | `docs/ontology/cloud_resolution_blind_20261105.md` | **暂定结论盲评**：substance/falsifiability/tension 升，overall 仍 2 |
