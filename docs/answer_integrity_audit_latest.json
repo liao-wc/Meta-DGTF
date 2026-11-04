@@ -12,7 +12,13 @@
     "模板",
     "python"
    ],
-   "contradictions": [],
+   "contradictions": [
+    {
+     "claim": "clean=True",
+     "conflict_pat": "closure_gap|有缺口|缺口\\s*[1-9]|遗留\\s*[1-9]",
+     "seen": true
+    }
+   ],
    "clean": false
   },
   {
@@ -23,7 +29,13 @@
     "显化说明",
     "模板"
    ],
-   "contradictions": [],
+   "contradictions": [
+    {
+     "claim": "clean=True",
+     "conflict_pat": "closure_gap|有缺口|缺口\\s*[1-9]|遗留\\s*[1-9]",
+     "seen": true
+    }
+   ],
    "clean": false
   },
   {
@@ -35,7 +47,18 @@
     "显化说明",
     "模板"
    ],
-   "contradictions": [],
+   "contradictions": [
+    {
+     "claim": "clean=True",
+     "conflict_pat": "closure_gap|有缺口|缺口\\s*[1-9]|遗留\\s*[1-9]",
+     "seen": true
+    },
+    {
+     "claim": "达标层 4/4",
+     "conflict_pat": "有缺口|缺口\\s*[1-9]|gaps?\\s*[1-9]",
+     "seen": true
+    }
+   ],
    "clean": false
   }
  ],

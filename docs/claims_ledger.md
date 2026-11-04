@@ -24,7 +24,7 @@
 2. 不允许把 mechanism 写成 validated；
 3. 每次提升状态必须引用可复现证据路径；
 4. C4–C7 若要推进，必须另立预注册实验，不能用户评审替代。
-| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（57/57 + blind 4/4） | mechanism |
+| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（58/58 + blind 4/4） | mechanism |
 | C14 | 预注册盲题可运行 | 新问题+运行前写定期望 | docs/blind_v1_results.json（4/4）；仍非外部盲评 | mechanism |
 | C15 | 外部盲评包可导出 | 匿名样本+rubric+评分模板 | docs/blind_review_v1/review_sheet.jsonl（8 条） | mechanism |
 | C16 | 过程保真与语义质量可分离 | 同批样本的过程分与语义 proxy 分 | docs/blind_review_v1/scores_summary_cloud_groups.json（盲测 1.33 / 生产 3.71）、blind_cloud_contrast_20261104.json（BL-03 local 1 vs cloud 3） | mechanism |
@@ -136,3 +136,5 @@
 | C122 | 模板泄漏已全部清理 | 清理预览 | docs/template_strip_preview_latest.json（仅 WEB-NEED 消失；clean 仍 false） | refuted |
 | C123 | 卫生扫描只把 WEB-NEED 当泄漏，不误伤显化说明/技术词 | markers 收窄 | scripts/test_answer_hygiene_markers.py；docs/ontology/answer_hygiene_markers_20261104.md | mechanism |
 | C124 | 原宽标记集对真实答案无误报 | 误报复查 | docs/ontology/answer_hygiene_markers_20261104.md（显化说明/模板被误报） | refuted |
+| C125 | 可检测答案中 clean=True 与缺口/closure_gap 的矛盾 | 矛盾审计 | scripts/test_answer_integrity_contradictions.py；docs/answer_integrity_audit_latest.json | mechanism |
+| C126 | 三份同题答案内部无自相矛盾 | 矛盾审计 | docs/answer_integrity_audit_latest.json（A/B/C 均命中） | refuted |
