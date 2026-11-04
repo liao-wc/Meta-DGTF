@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 261,
+ "n": 264,
  "counts": {
-  "mechanism": 141,
+  "mechanism": 142,
   "speculative": 5,
   "metaphor": 1,
   "partial": 8,
-  "refuted": 106
+  "refuted": 108
  },
  "missing": [],
  "bad": [],
@@ -2691,6 +2691,36 @@
    "status": "mechanism",
    "paths": [
     "docs/灵魂完成度报告_v4_20261105.md"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C263",
+   "status": "mechanism",
+   "paths": [
+    "docs/blind_ascend_new_synthesis/scores_reviewer.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C264",
+   "status": "refuted",
+   "paths": [
+    "docs/blind_ascend_new_synthesis/scores_reviewer.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C265",
+   "status": "refuted",
+   "paths": [
+    "docs/standalone_ascend_new.md"
    ],
    "exists": 1,
    "missing": [],

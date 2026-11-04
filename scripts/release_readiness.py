@@ -79,6 +79,13 @@ def audit() -> dict:
                 pass
         if _best < 4:
             blockers.append("newest policy blind overall <4 (A=3/B=2)")
+    _syn_blind = _read_json(ROOT / "docs/blind_ascend_new_synthesis/scores_reviewer.json")
+    if _syn_blind:
+        try:
+            if int((_syn_blind.get("scores") or {}).get("overall") or 0) < 4:
+                blockers.append("external synthesis blind overall <4 (C=3)")
+        except Exception:
+            pass
     blockers.append("no external human blind review on record")
     blockers.append("standalone synthesis is optional (engine flag), not App-default")
     blockers.append("semantic premises still unproven in best-scoring answers")
