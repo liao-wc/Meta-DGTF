@@ -6,4 +6,6 @@ assert '层调度（实际）' in s
 assert 'executed_layers' in s
 assert '已申请未执行' in s
 assert 'policy 跳转' in s
+assert 'dialectic 入口切换' in s
+assert '帧 push/return' in s
 print('TOTAL 0 FAIL')

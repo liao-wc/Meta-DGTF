@@ -44,4 +44,6 @@ App packed 卡片已读取 per-task layer_scheduler，显示：
 - executed；
 - reached_end；
 - 已申请未执行层；
-- policy 跳转。
+- policy 跳转；
+- dialectic 入口切换；
+- policy 帧 push/return 数量与最大深度。

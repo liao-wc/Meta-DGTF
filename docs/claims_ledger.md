@@ -325,3 +325,4 @@
 | C311 | 嵌套 policy 返回已真云验证 | 真跑 | 尚无 | refuted |
 | C312 | dialectic 入口可在中间切换并重执行新前缀（dry 路由） | 零成本 dry run | docs/entry_switch_dry_latest.json | mechanism |
 | C313 | 入口中途切换已真云验证 | 真跑 | 尚无 | refuted |
+| C314 | App 产物卡显示入口切换与 policy 帧 push/return | App | scripts/test_app_route_visibility.py | mechanism |

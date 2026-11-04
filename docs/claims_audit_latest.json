@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 312,
+ "n": 313,
  "counts": {
-  "mechanism": 172,
+  "mechanism": 173,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -3194,6 +3194,16 @@
    "status": "refuted",
    "paths": [],
    "exists": 0,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C314",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_app_route_visibility.py"
+   ],
+   "exists": 1,
    "missing": [],
    "ok": true
   }

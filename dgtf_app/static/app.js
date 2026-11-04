@@ -3952,6 +3952,11 @@ async function renderPackedCard(name) {
     const _notRun = _add.filter(x => !( _ls.executed_layers || []).includes(x));
     const _jumps = (_ls.trace || []).filter(x => x && x.action === 'jump_policy')
       .map(x => (x.from || '?') + '→' + (x.to || '?'));
+    const _entryJumps = (_ls.trace || []).filter(x => x && x.action === 'jump_entry_variant')
+      .map(x => (x.from || '?') + '⇄' + (x.to || '?'));
+    const _frames = (_ls.trace || []).filter(x => x && (x.action === 'policy_frame_push'
+      || x.action === 'policy_frame_return'));
+    const _maxDepth = _frames.reduce((m, x) => Math.max(m, Number(x.depth) || 0), 0);
     const _route = _ls.entry_policy
       ? ('<div class="muted" style="margin:6px 0 10px"><b>层调度（实际）</b>　'
          + esc(_ls.entry_policy) + ' ' + esc(_lg.start || '?') + '→' + esc(_lg.end || '?')
@@ -3960,6 +3965,9 @@ async function renderPackedCard(name) {
          + '　reached_end=' + esc(String(_lg.reached_end))
          + (_notRun.length ? '　已申请未执行 ' + esc(_notRun.join('、')) : '')
          + (_jumps.length ? '　policy 跳转 ' + esc(_jumps.join('；')) : '')
+         + (_entryJumps.length ? '　dialectic 入口切换 ' + esc(_entryJumps.join('；')) : '')
+         + (_ls.dialectic_entry ? '　dialectic 入口=' + esc(_ls.dialectic_entry) : '')
+         + (_frames.length ? '　帧 push/return=' + esc(_frames.length) + '/最大深度=' + esc(_maxDepth) : '')
          + '</div>')
       : '';
     return '<div class="muted" style="margin:10px 0 16px">'
