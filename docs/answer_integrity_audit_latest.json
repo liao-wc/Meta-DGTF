@@ -1,0 +1,44 @@
+{
+ "schema": "dgtf.answer_integrity_audit.v0",
+ "n": 3,
+ "rows": [
+  {
+   "id": "A",
+   "file": "A.md",
+   "chars": 16138,
+   "template_markers": [
+    "===WEB-NEED===",
+    "显化说明",
+    "模板",
+    "python"
+   ],
+   "contradictions": [],
+   "clean": false
+  },
+  {
+   "id": "B",
+   "file": "B.md",
+   "chars": 13997,
+   "template_markers": [
+    "显化说明",
+    "模板"
+   ],
+   "contradictions": [],
+   "clean": false
+  },
+  {
+   "id": "C",
+   "file": "C.md",
+   "chars": 22787,
+   "template_markers": [
+    "===WEB-NEED===",
+    "显化说明",
+    "模板"
+   ],
+   "contradictions": [],
+   "clean": false
+  }
+ ],
+ "clean_n": 0,
+ "note": "启发式审计；不是语义评审"
+}

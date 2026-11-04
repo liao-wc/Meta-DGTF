@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.fidelity_gate.v1",
- "ts": "2026-11-04 21:15:49",
+ "ts": "2026-11-04 21:17:03",
  "checks": [
   {
    "name": "trace_invariants",
@@ -34,7 +34,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/claims_audit.py --json docs/claims_audit_latest.json",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 113,\n \"counts\": {\n  \"mechanism\": 66,\n  \"speculative\": 4,\n  \"metaphor\": 1,\n  \"partial\": 7,\n  \"refuted\": 35\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 4,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
+    "stdout_tail": "{\n \"n\": 115,\n \"counts\": {\n  \"mechanism\": 67,\n  \"speculative\": 4,\n  \"metaphor\": 1,\n  \"partial\": 7,\n  \"refuted\": 36\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 4,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
     "stderr_tail": ""
    }
   },
@@ -115,7 +115,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_dao_eml_ab.py",
     "rc": 0,
-    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"both\": 1,\n   \"1\": 0,\n   \"0\": 0,\n   \"all\": 1\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"both\": 1,\n   \"0\": 0,\n   \"all\": 1,\n   \"1\": 0\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -469,6 +469,15 @@
     "stdout_tail": "TOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
+  },
+  {
+   "name": "answer_integrity_audit",
+   "result": {
+    "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_answer_integrity_audit.py",
+    "rc": 0,
+    "stdout_tail": "{\n \"schema\": \"dgtf.answer_integrity_audit.v0\",\n \"n\": 3,\n \"rows\": [\n  {\n   \"id\": \"A\",\n   \"file\": \"A.md\",\n   \"chars\": 16138,\n   \"template_markers\": [\n    \"===WEB-NEED===\",\n    \"显化说明\",\n    \"模板\",\n    \"python\"\n   ],\n   \"contradictions\": [],\n   \"clean\": false\n  },\n  {\n   \"id\": \"B\",\n   \"file\": \"B.md\",\n   \"chars\": 13997,\n   \"template_markers\": [\n    \"显化说明\",\n    \"模板\"\n   ],\n   \"contradictions\": [],\n   \"clean\": false\n  },\n  {\n   \"id\": \"C\",\n   \"file\": \"C.md\",\n   \"chars\": 22787,\n   \"template_markers\": [\n    \"===WEB-NEED===\",\n    \"显化说明\",\n    \"模板\"\n   ],\n   \"contradictions\": [],\n   \"clean\": false\n  }\n ],\n \"clean_n\": 0,\n \"note\": \"启发式审计；不是语义评审\"\n}\nTOTAL 0 FAIL\n",
+    "stderr_tail": ""
+   }
   }
  ],
  "blind_evidence": {
@@ -487,7 +496,7 @@
  },
  "claims_ledger": true,
  "claims_has_speculative": true,
- "pass": 52,
+ "pass": 53,
  "fail": 0,
  "ok": true
 }
