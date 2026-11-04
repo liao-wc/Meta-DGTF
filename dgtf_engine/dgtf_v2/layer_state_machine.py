@@ -358,8 +358,23 @@ class LayerScheduler:
         return (self.pending_policy_jumps.pop(0)
                 if self.pending_policy_jumps else {})
 
-    def request_entry_variant(self, target: str, why: str = "") -> dict:
-        """dialectic 入口变体之间任意跳转：descend ⇄ ascend。"""
+    def queue_entry_variant(self, target: str, why: str = "") -> dict:
+        if self.entry_policy != "dialectic":
+            return {"target": "", "blocked": True,
+                    "why": "只有 dialectic 支持入口变体"}
+        t = str(target or "").strip()
+        if t not in ("descend", "ascend"):
+            return {"target": "", "blocked": True, "why": "非法入口变体"}
+        rec = {"target": t, "why": why or "entry plan", "queued": True}
+        self.pending_entry_jumps.append(rec)
+        self.trace.append({"layer": None, "action": "entry_queued",
+                           "to": t, "why": rec["why"],
+                           "entry_policy": self.entry_policy,
+                           "enforced": self.enforce,
+                           "shadow": not self.enforce})
+        return rec
+
+    def apply_entry_variant(self, target: str, why: str = "") -> dict:
         if self.entry_policy != "dialectic":
             return {"target": "", "blocked": True,
                     "why": "只有 dialectic 支持入口变体"}
@@ -367,19 +382,26 @@ class LayerScheduler:
         if t not in ("descend", "ascend"):
             return {"target": "", "blocked": True, "why": "非法入口变体"}
         _from = self.dialectic_entry
+        self.dialectic_entry = t
+        self.entry_route = self._entry_route(self.entry_policy)
+        self.goal = _goal_status(self.entry_policy, self.traversed,
+                                  self.dialectic_entry)
         self.trace.append({"layer": None, "action": "jump_entry_variant",
                            "from": _from, "to": t,
                            "why": why or "状态机任意跳 dialectic 入口",
                            "entry_policy": self.entry_policy,
                            "enforced": self.enforce,
                            "shadow": not self.enforce})
-        self.pending_entry_jumps.append(
-            {"target": t, "why": why or "状态机任意跳 dialectic 入口"})
-        self.dialectic_entry = t
-        self.entry_route = self._entry_route(self.entry_policy)
-        self.goal = _goal_status(self.entry_policy, self.traversed,
-                                  self.dialectic_entry)
         return {"from": _from, "to": t, "blocked": False}
+
+    def request_entry_variant(self, target: str, why: str = "") -> dict:
+        """dialectic 入口变体之间任意跳转：descend ⇄ ascend。"""
+        rec = self.queue_entry_variant(target, why)
+        if rec.get("blocked"):
+            return rec
+        out = self.apply_entry_variant(rec["target"], why)
+        rec["applied"] = True
+        return out
 
     def take_entry_jump(self) -> dict:
         return (self.pending_entry_jumps.pop(0)

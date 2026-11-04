@@ -1,0 +1,22 @@
+{
+ "schema": "dgtf.entry_switch_dry.v1",
+ "pack": "20261105_074153_如何理解创造与秩序的关系.packed.json",
+ "entry": "ascend",
+ "executed": [
+  "1",
+  "0",
+  "1",
+  "0",
+  "1",
+  "0",
+  "both",
+  "all"
+ ],
+ "start_layers": [
+  "0",
+  "1",
+  "0"
+ ],
+ "tokens": 1272,
+ "dry_layers": true
+}

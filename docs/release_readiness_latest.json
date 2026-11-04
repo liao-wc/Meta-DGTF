@@ -3,18 +3,18 @@
  "app_version": "2.3.4",
  "engine_version": "V2.3.1",
  "gate": {
-  "pass": 137,
-  "fail": 0
+  "pass": 138,
+  "fail": 1
  },
  "claims": {
   "ok": true,
-  "n": 310,
+  "n": 312,
   "counts": {
-   "mechanism": 171,
+   "mechanism": 172,
    "speculative": 5,
    "metaphor": 1,
    "partial": 9,
-   "refuted": 124
+   "refuted": 125
   }
  },
  "app_selftest": {
@@ -33,6 +33,7 @@
   "engine-v1.30.4"
  ],
  "blockers": [
+  "fidelity_gate fail",
   "new dialectic start prefix not real-run verified",
   "newest policy blind overall <4 (A=3/B=2)",
   "external synthesis blind overall <4 (C=3)",

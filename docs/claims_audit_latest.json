@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 310,
+ "n": 312,
  "counts": {
-  "mechanism": 171,
+  "mechanism": 172,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
-  "refuted": 124
+  "refuted": 125
  },
  "missing": [],
  "bad": [],
@@ -3173,6 +3173,24 @@
   },
   {
    "id": "C311",
+   "status": "refuted",
+   "paths": [],
+   "exists": 0,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C312",
+   "status": "mechanism",
+   "paths": [
+    "docs/entry_switch_dry_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C313",
    "status": "refuted",
    "paths": [],
    "exists": 0,
