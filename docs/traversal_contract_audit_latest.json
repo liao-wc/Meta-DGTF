@@ -1,0 +1,52 @@
+{
+ "schema": "dgtf.traversal_contract_audit.v0",
+ "n": 4,
+ "ok": true,
+ "rows": [
+  {
+   "policy": "descend",
+   "file": "layer_scheduler_descend_real_20261104.json",
+   "checks": {
+    "start": true,
+    "end": true,
+    "reached": true,
+    "end_in_views": true
+   },
+   "ok": true
+  },
+  {
+   "policy": "ascend",
+   "file": "layer_scheduler_ascend_real_20261104.json",
+   "checks": {
+    "start": true,
+    "end": true,
+    "reached": true,
+    "end_in_views": true
+   },
+   "ok": true
+  },
+  {
+   "policy": "dialectic",
+   "file": "layer_scheduler_dialectic_real_20261104.json",
+   "checks": {
+    "start": true,
+    "end": true,
+    "reached": true,
+    "end_in_views": true
+   },
+   "ok": true
+  },
+  {
+   "policy": "descend",
+   "file": "layer_scheduler_auto_enforce_real_20261104.json",
+   "checks": {
+    "start": true,
+    "end": true,
+    "reached": true,
+    "end_in_views": true
+   },
+   "ok": true
+  }
+ ],
+ "note": "只审计已记录证据，不重新跑"
+}
