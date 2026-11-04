@@ -8,17 +8,17 @@
  },
  "claims": {
   "ok": true,
-  "n": 308,
+  "n": 310,
   "counts": {
-   "mechanism": 170,
+   "mechanism": 171,
    "speculative": 5,
    "metaphor": 1,
    "partial": 9,
-   "refuted": 123
+   "refuted": 124
   }
  },
  "app_selftest": {
-  "file": "_audit_tmp\\selftest_round160.out",
+  "file": "_audit_tmp\\selftest_round162.out",
   "pass": true,
   "line": "PASS app_selftest: PASS 481 / FAIL 0（rc=0）"
  },
