@@ -171,6 +171,12 @@ def build_report(packed: dict) -> dict:
     _ls = packed.get("layer_scheduler") if isinstance(packed.get("layer_scheduler"), dict) else {}
     rep["semantic_state"] = classify_semantic(packed)
     rep["layer_fidelity"] = layer_fidelity(packed)
+    try:
+        from dgtf_v2.answer_hygiene import report as _hyg
+        rep["answer_hygiene"] = _hyg(packed)
+    except Exception:  # noqa: BLE001
+        rep["answer_hygiene"] = {"schema": "dgtf.answer_hygiene.v0",
+                                 "clean": False, "error": "unavailable"}
     _tok = int(packed.get("llm_tokens") or 0)
     _calls = int(packed.get("llm_calls") or 0)
     _routes = len([x for x in (packed.get("route") or []) if str(x)])
