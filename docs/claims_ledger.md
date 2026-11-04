@@ -24,7 +24,7 @@
 2. 不允许把 mechanism 写成 validated；
 3. 每次提升状态必须引用可复现证据路径；
 4. C4–C7 若要推进，必须另立预注册实验，不能用户评审替代。
-| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（55/55 + blind 4/4） | mechanism |
+| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（56/56 + blind 4/4） | mechanism |
 | C14 | 预注册盲题可运行 | 新问题+运行前写定期望 | docs/blind_v1_results.json（4/4）；仍非外部盲评 | mechanism |
 | C15 | 外部盲评包可导出 | 匿名样本+rubric+评分模板 | docs/blind_review_v1/review_sheet.jsonl（8 条） | mechanism |
 | C16 | 过程保真与语义质量可分离 | 同批样本的过程分与语义 proxy 分 | docs/blind_review_v1/scores_summary_cloud_groups.json（盲测 1.33 / 生产 3.71）、blind_cloud_contrast_20261104.json（BL-03 local 1 vs cloud 3） | mechanism |
@@ -132,3 +132,5 @@
 | C118 | 引擎卫生门可把模板泄漏答案压成非 ready | 卫生门 + 扫描单测 | docs/ontology/answer_hygiene_gate_20261104.md；dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.3.1.py | mechanism |
 | C119 | 已观察到卫生门实际拦下一次本可 ready 的答案 | 真实反例 | docs/ontology/answer_hygiene_gate_20261104.md（无样本） | refuted |
 | C120 | 卫生门能拦下“本可 ready + 模板”的合成样本 | guard 单测 | scripts/test_answer_hygiene_guard.py；docs/ontology/answer_hygiene_guard_20261104.md | mechanism |
+| C121 | 引擎可剥离最终 md 的 WEB-NEED 协议标记 | strip_template_leaks | scripts/test_answer_hygiene_strip.py；docs/template_strip_preview_latest.json | mechanism |
+| C122 | 模板泄漏已全部清理 | 清理预览 | docs/template_strip_preview_latest.json（仅 WEB-NEED 消失；clean 仍 false） | refuted |
