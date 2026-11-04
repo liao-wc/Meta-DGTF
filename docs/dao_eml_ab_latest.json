@@ -27,8 +27,8 @@
   "rounds": {
    "all": 1,
    "both": 1,
-   "1": 0,
-   "0": 0
+   "0": 0,
+   "1": 0
   },
   "thinking_stages_added": [
    "assess_decidability",

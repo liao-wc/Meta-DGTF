@@ -24,7 +24,7 @@
 2. 不允许把 mechanism 写成 validated；
 3. 每次提升状态必须引用可复现证据路径；
 4. C4–C7 若要推进，必须另立预注册实验，不能用户评审替代。
-| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（115/115 + blind 19/19） | mechanism |
+| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（116/116 + blind 19/19） | mechanism |
 | C14 | 预注册盲题可运行 | 新问题+运行前写定期望 | docs/blind_v1_results.json（4/4）；仍非外部盲评 | mechanism |
 | C15 | 外部盲评包可导出 | 匿名样本+rubric+评分模板 | docs/blind_review_v1/review_sheet.jsonl（8 条） | mechanism |
 | C16 | 过程保真与语义质量可分离 | 同批样本的过程分与语义 proxy 分 | docs/blind_review_v1/scores_summary_cloud_groups.json（盲测 1.33 / 生产 3.71）、blind_cloud_contrast_20261104.json（BL-03 local 1 vs cloud 3） | mechanism |
@@ -256,3 +256,7 @@
 | C242 | 答案为空是当前 ready 的直接阻断 | 真云 ascend | docs/ascend_real_final_latest.json | mechanism |
 | C243 | 新代码 ascend 真跑可达 ready=true/verified | 真云 ascend 552k | docs/ascend_real_ready_latest.json | mechanism |
 | C244 | 342k ascend 答案为空说明 process 修复无效 | 真云两跑对比 | docs/ascend_real_ready_latest.json；docs/ascend_real_final_latest.json（预算不足 vs 足够） | refuted |
+| C245 | 新代码 descend 真跑可达 ready=true/verified | 真云 descend 438k | docs/descend_real_ready_latest.json | mechanism |
+| C246 | ascend 与 descend 均已在真云 ready | 两跑 | docs/ascend_real_ready_latest.json；docs/descend_real_ready_latest.json | mechanism |
+| C247 | 三 policy 均已有真云 ready/verified 证据 | 三跑 | docs/ascend_real_ready_latest.json；docs/descend_real_ready_latest.json；docs/cloud_dialectic_final_latest.json | mechanism |
+| C248 | 三 policy ready 等于语义质量已验证 | 审计 | docs/blind_standalone_v8/scores_reviewer.json；docs/blind_standalone_v10/scores_reviewer.json（未证前提仍在） | refuted |

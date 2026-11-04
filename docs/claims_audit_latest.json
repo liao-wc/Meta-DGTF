@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 243,
+ "n": 247,
  "counts": {
-  "mechanism": 129,
+  "mechanism": 132,
   "speculative": 4,
   "metaphor": 1,
   "partial": 8,
-  "refuted": 101
+  "refuted": 102
  },
  "missing": [],
  "bad": [],
@@ -2503,6 +2503,50 @@
    "paths": [
     "docs/ascend_real_ready_latest.json",
     "docs/ascend_real_final_latest.json"
+   ],
+   "exists": 2,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C245",
+   "status": "mechanism",
+   "paths": [
+    "docs/descend_real_ready_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C246",
+   "status": "mechanism",
+   "paths": [
+    "docs/ascend_real_ready_latest.json",
+    "docs/descend_real_ready_latest.json"
+   ],
+   "exists": 2,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C247",
+   "status": "mechanism",
+   "paths": [
+    "docs/ascend_real_ready_latest.json",
+    "docs/descend_real_ready_latest.json",
+    "docs/cloud_dialectic_final_latest.json"
+   ],
+   "exists": 3,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C248",
+   "status": "refuted",
+   "paths": [
+    "docs/blind_standalone_v8/scores_reviewer.json",
+    "docs/blind_standalone_v10/scores_reviewer.json"
    ],
    "exists": 2,
    "missing": [],
