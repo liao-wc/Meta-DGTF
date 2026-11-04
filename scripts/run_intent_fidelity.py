@@ -19,6 +19,9 @@ CASES = ROOT / "benchmarks/intent_fidelity_v1/cases.json"
 
 def _packs():
     fs = glob.glob(str(ROOT / "outputs/*.packed.json"))
+    # 发布门归档的探索/非生产产物仍可作为过程基准回放（不进入生产质量统计）
+    fs += glob.glob(str(ROOT / "_audit_tmp/archive_gate_231/*.packed.json"))
+    fs += glob.glob(str(ROOT / "_audit_tmp/capability_packs_realapp/*.packed.json"))
     return sorted(fs, key=lambda p: Path(p).stat().st_mtime, reverse=True)
 
 

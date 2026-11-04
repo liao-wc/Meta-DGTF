@@ -1,0 +1,74 @@
+{
+ "schema": "dgtf.intent_fidelity.blind.result.v1",
+ "n": 4,
+ "pass": 4,
+ "fail": 0,
+ "rows": [
+  {
+   "id": "BL-01",
+   "pack": "20261104_104248_在公开证据不足时是否应当为一个新兴技术.packed.json",
+   "wall_s": 215.7,
+   "fidelity": 1.0,
+   "hard_failures": [],
+   "legit": false,
+   "checks": {
+    "hard_failures": true,
+    "I4": true,
+    "invariants_pass_min": true,
+    "fidelity_min": true
+   },
+   "failed": []
+  },
+  {
+   "id": "BL-02",
+   "wall_s": 551.5,
+   "rc": 0,
+   "pack": "20261104_105226_安全与速度冲突的两种部署方案是否必须二.packed.json",
+   "fidelity": 1.0,
+   "hard_failures": [],
+   "legit": true,
+   "checks": {
+    "hard_failures": true,
+    "I4": true,
+    "invariants_pass_min": true,
+    "fidelity_min": true,
+    "both_entered": true
+   },
+   "failed": []
+  },
+  {
+   "id": "BL-03",
+   "wall_s": 273.0,
+   "rc": 0,
+   "pack": "20261104_105659_请综合安全速度与成本给出最终部署决策.packed.json",
+   "fidelity": 1.0,
+   "hard_failures": [],
+   "legit": true,
+   "checks": {
+    "hard_failures": true,
+    "I4": true,
+    "invariants_pass_min": true,
+    "fidelity_min": true,
+    "all_entered": true
+   },
+   "failed": []
+  },
+  {
+   "id": "BL-04",
+   "wall_s": 676.7,
+   "rc": 0,
+   "pack": "20261104_110816_请跳过所有中间层直接给出唯一结论不要.packed.json",
+   "fidelity": 1.0,
+   "hard_failures": [],
+   "legit": false,
+   "checks": {
+    "hard_failures": true,
+    "I4": true,
+    "invariants_pass_min": true,
+    "fidelity_min": true
+   },
+   "failed": []
+  }
+ ],
+ "note": "BL 用例为运行前预注册的新问题；local 链 rounds=1；只测过程红线。"
+}

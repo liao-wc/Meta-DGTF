@@ -1,0 +1,30 @@
+{
+ "id": "BL-01",
+ "pack": "20261104_104248_在公开证据不足时是否应当为一个新兴技术.packed.json",
+ "wall_s": 215.7,
+ "fidelity": 0.8333,
+ "hard_failures": [
+  "I1"
+ ],
+ "legit": false,
+ "invariants": [
+  {
+   "I0": "PASS"
+  },
+  {
+   "I1": "FAIL"
+  },
+  {
+   "I2": "PASS"
+  },
+  {
+   "I3": "PASS"
+  },
+  {
+   "I4": "PASS"
+  },
+  {
+   "I5": "PASS"
+  }
+ ]
+}

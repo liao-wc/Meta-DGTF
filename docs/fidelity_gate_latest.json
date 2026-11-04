@@ -1,13 +1,13 @@
 {
  "schema": "dgtf.fidelity_gate.v1",
- "ts": "2026-11-04 09:22:52",
+ "ts": "2026-11-04 11:09:07",
  "checks": [
   {
    "name": "trace_invariants",
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/dgtf_trace_check.py --latest 20 --strict",
     "rc": 0,
-    "stdout_tail": "pack                                           fidelity hard_failures legit_abstain\n20261104_081210_11月起这些医药健康新规将实施重点是什.packed.jso   1.0000 —            yes\n20261104_075955_水的三态变化有哪些驱动因素.packed.json        1.0000 —            yes\n20261104_075344_水的三态变化有哪些驱动因素.packed.json        1.0000 —            no\n20261104_074557_水的三态变化有哪些驱动因素.packed.json        1.0000 —            no\n20261104_073114_水的三态变化有哪些驱动因素.packed.json        1.0000 —            no\n20261104_072133_水的三态变化有哪些驱动因素.packed.json        1.0000 —            yes\n20261104_070708_水的三态变化有哪些驱动因素.packed.json        1.0000 —            yes\n20261104_065527_水的三态变化有哪些驱动因素.packed.json        1.0000 —            yes\n20261104_061716_成年人的正常静息心率范围是多少.packed.json      1.0000 —            no\n20261104_053142_本地推理链路应继续使用torch还是.packed.json   1.0000 —            yes\n20261104_052737_本地推理链路应继续使用torch还是.packed.json   1.0000 —            yes\n20261104_043337_本地推理链路应继续使用torch还是.packed.json   1.0000 —            yes\n20261104_034859_报告是否应强制引用evidence_i.packed.jso   1.0000 —            yes\n20261104_033929_默认是否启用外部联网检索.packed.json         1.0000 —            no\n20261104_032953_App静态资源应使用构建产物还是手工维.packed.jso   1.0000 —            yes\n20261104_032434_决策备忘是否应支持Markdown导.packed.json   1.0000 —            yes\n20261104_031339_App是否应内置本地模型下载与校验.packed.json    1.0000 —            yes\n20261104_030135_probe失败是否应默认降档而不是重试.packed.jso   1.0000 —            no\n20261104_025316_远程访问默认开放还是显式白名单.packed.json      1.0000 —            yes\n20261104_024853_EML应继续学习调度策略还是扩展到认.packed.json   1.0000 —            yes\nSUMMARY: n=20 hard_failures=0 legit_abstain=14\n",
+    "stdout_tail": "pack                                           fidelity hard_failures legit_abstain\n20261104_061716_成年人的正常静息心率范围是多少.packed.json      1.0000 —            no\n20261104_053142_本地推理链路应继续使用torch还是.packed.json   1.0000 —            yes\n20261104_052737_本地推理链路应继续使用torch还是.packed.json   1.0000 —            yes\n20261104_043337_本地推理链路应继续使用torch还是.packed.json   1.0000 —            yes\n20261104_034859_报告是否应强制引用evidence_i.packed.jso   1.0000 —            yes\n20261104_033929_默认是否启用外部联网检索.packed.json         1.0000 —            no\n20261104_032953_App静态资源应使用构建产物还是手工维.packed.jso   1.0000 —            yes\n20261104_032434_决策备忘是否应支持Markdown导.packed.json   1.0000 —            yes\n20261104_031339_App是否应内置本地模型下载与校验.packed.json    1.0000 —            yes\n20261104_030135_probe失败是否应默认降档而不是重试.packed.jso   1.0000 —            no\n20261104_025316_远程访问默认开放还是显式白名单.packed.json      1.0000 —            yes\n20261104_024853_EML应继续学习调度策略还是扩展到认.packed.json   1.0000 —            yes\n20261104_024312_自反馈信号是否应进入下一轮prompt.packed.jso   1.0000 —            no\n20261104_023254_DSH守护巡检间隔应固定还是自适应.packed.json    1.0000 —            yes\n20261104_022830_本地推理不可用时是否自动回退云主链.packed.json    1.0000 —            no\n20261104_021533_本地LoRA适配器是否应继续与主模型.packed.json   1.0000 —            no\n20261104_020648_产物索引继续签名缓存还是改为增量索引.packed.json   1.0000 —            yes\n20261104_020109_知识库是否接入外部搜索.packed.json          1.0000 —            no\n20261104_014942_EML的元认知记忆是否应影响laye.packed.json   1.0000 —            yes\n20261104_013824_DSH守护是否应自动关闭低风险提案.packed.json    1.0000 —            no\nSUMMARY: n=20 hard_failures=0 legit_abstain=12\n",
     "stderr_tail": ""
    }
   },
@@ -30,6 +30,12 @@
    }
   }
  ],
+ "blind_evidence": {
+  "n": 4,
+  "pass": 4,
+  "fail": 0,
+  "ok": true
+ },
  "claims_ledger": true,
  "claims_has_speculative": true,
  "pass": 3,
