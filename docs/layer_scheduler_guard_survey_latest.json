@@ -9,6 +9,14 @@
  "guard_n": 1,
  "rows": [
   {
+   "pack": "20261105_032732_如何理解创造与秩序的关系.packed.json",
+   "source": "outputs",
+   "qtype": "decision",
+   "planned_skips": [],
+   "learned": {},
+   "guard_n_after": 0
+  },
+  {
    "pack": "20261105_031147_如何理解创造与秩序的关系.packed.json",
    "source": "outputs",
    "qtype": "decision",
@@ -156,14 +164,6 @@
    "pack": "20261104_032953_App静态资源应使用构建产物还是手工维.packed.json",
    "source": "outputs",
    "qtype": "fact",
-   "planned_skips": [],
-   "learned": {},
-   "guard_n_after": 0
-  },
-  {
-   "pack": "20261104_032434_决策备忘是否应支持Markdown导.packed.json",
-   "source": "outputs",
-   "qtype": "boundary",
    "planned_skips": [],
    "learned": {},
    "guard_n_after": 0
