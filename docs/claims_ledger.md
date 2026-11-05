@@ -407,3 +407,4 @@
 | C395 | 真实 pack：最终预算停，但自然停因“修行目标已达成”在 deferred_stop_reason 保留 | real cloud | docs/real_deferred_stop_latest.json | mechanism |
 | C396 | 真实自然停：layer0 2/3圈，最终 stop_reason=修行目标已达成（非预算） | real cloud | docs/real_natural_stop_latest.json | mechanism |
 | C397 | 真实多轮续跑：3 次同路线 descend，resume_of=1/2，未换路 | real cloud | docs/big_spiral_multiresume_real_latest.json | mechanism |
+| C398 | P6：到终点+截断+无 ckpt → 不作 resume，按检查点换路（checkpoint_only） | replay | docs/real_p6_fallback_latest.json | mechanism |

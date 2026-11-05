@@ -49,7 +49,8 @@ def run_engine(cand, question, dry=True, max_tokens=20000, max_minutes=3, resume
     ans=str((q.get('answer_summary') or {}).get('answer') or '')
     d=decide_stop(pack.get('route_answer_audit'),pack.get('thesis_audit'),ans,
                   bool(q.get('answer_ready')),False,bool(g.get('reached_end')),
-                  bool(pack.get('paused')),bool((pack.get('budget') or {}).get('hard_hit')))
+                  bool(pack.get('paused')),bool((pack.get('budget') or {}).get('hard_hit')),
+                  bool(pack.get('_resume_ckpt')))
     pack['solve_decision']=d
     return {'pack':pack,'rc':rc,'decision':d,'question':question,'route':cand['route']}
 

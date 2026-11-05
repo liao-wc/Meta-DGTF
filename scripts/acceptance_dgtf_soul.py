@@ -64,6 +64,7 @@ CHECKS = [
     ('deferred_real', ['scripts/test_deferred_real.py']),
     ('natural_real', ['scripts/test_natural_real.py']),
     ('multiresume_real', ['scripts/test_multiresume_real.py']),
+    ('p6_fallback', ['scripts/test_p6_fallback.py']),
     ('big_spiral_selector_real', ['scripts/test_big_spiral_selector_real.py']),
     ('readout_repair', ['scripts/test_readout_repair.py']),
     ('blind_review_repair', ['scripts/test_blind_review_repair.py']),
