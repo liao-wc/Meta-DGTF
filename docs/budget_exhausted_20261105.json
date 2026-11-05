@@ -1,0 +1,13 @@
+{
+  "schema": "dgtf.budget_exhausted.v1",
+  "ts": "2026-11-05 12:17:15",
+  "provider": "deepseek",
+  "http_status": 402,
+  "error_type": "insufficient_balance_error",
+  "observed_in": "_audit_tmp/cloud_descend_final.out",
+  "run": "descend one-round short",
+  "tokens": 70914,
+  "calls": 18,
+  "effect": "circuit breaker opened after repeated 402; descend endpoint 0 not reached",
+  "note": "No API keys or tokens recorded here."
+}
