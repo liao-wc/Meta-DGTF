@@ -42,3 +42,9 @@
 - layer 1：rounds_run=1 / rounds_cap=1；
 - 预算停在前缀完成前；
 - 证据：docs/layer_one_round_real_latest.json。
+
+## 路线级重复访问（dry）
+- 同一层可由路线/跳转多次访问；
+- dry 证据：1,0,1,0,1,0,both,all；
+- 每次访问各层 rounds_run=1/rounds_cap=1；
+- 不靠层内多圈。
