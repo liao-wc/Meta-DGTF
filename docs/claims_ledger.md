@@ -422,3 +422,4 @@
 | C410 | 真实目标导向：0有新增→重复0两次；无新增→探索both；both有新增→重复both | real cloud | docs/real_goal_jump_latest.json | mechanism |
 | C411 | 真实目标导向终局：重复0/both、停滞探索both；未到all但契约1.0+命题收敛→stop | real cloud | docs/real_goal_result_latest.json | mechanism |
 | C412 | 策略层动态平衡：meta63.73% > progress50.84/coverage35.44；子目标提示使策略逼近 oracle81% | simulation | docs/meta_strategy_simulation_latest.json | mechanism |
+| C413 | 子目标信号从问题文本推断（关系→dialectic，设计→ascend），接入选路评分 | unit | scripts/test_subgoal_signal.py | mechanism |

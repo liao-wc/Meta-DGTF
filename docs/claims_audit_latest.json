@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 409,
+ "n": 410,
  "counts": {
-  "mechanism": 269,
+  "mechanism": 270,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -4158,6 +4158,16 @@
    "status": "mechanism",
    "paths": [
     "docs/meta_strategy_simulation_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C413",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_subgoal_signal.py"
    ],
    "exists": 1,
    "missing": [],
