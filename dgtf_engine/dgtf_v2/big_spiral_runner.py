@@ -25,18 +25,28 @@ class BigSpiralRunner:
 
     def run(self, question: str) -> dict[str, Any]:
         attempts = []
-        for i in range(1, self.max_attempts + 1):
-            # 有 selector 时按当前状态选；没有时保留固定循环（兼容旧测试）。
-            if i == 1 or self.selector is None:
-                cand = self.candidates[(i - 1) % len(self.candidates)]
+        pack = {}
+        cand = None
+        resume_ck = ""
+        i = 0
+        while i < self.max_attempts:
+            i += 1
+            if resume_ck:
+                # 同一路线续跑，不换候选。
+                cand = {**(cand or {}), "resume_ckpt": resume_ck, "resume": True}
+                runner = self.resume_route or self.run_route
             else:
-                cand = self.selector(pack, attempts, self.candidates) or \
-                    self.candidates[(i - 1) % len(self.candidates)]
-            pack = self.run_route({**cand, "question": question, "attempt": i}) or {}
+                if i == 1 or self.selector is None:
+                    cand = self.candidates[(i - 1) % len(self.candidates)]
+                else:
+                    cand = self.selector(pack, attempts, self.candidates) or \
+                        self.candidates[(i - 1) % len(self.candidates)]
+                runner = self.run_route
+            pack = runner({**cand, "question": question, "attempt": i}) or {}
             decision = pack.get("solve_decision") or {}
             stop = bool(decision.get("stop"))
             paused = bool(decision.get("paused"))
-            attempts.append({
+            rec = {
                 "attempt": i,
                 "route": cand.get("route"),
                 "policy": cand.get("policy"),
@@ -44,31 +54,20 @@ class BigSpiralRunner:
                 "solve_decision": decision,
                 "stop": stop,
                 "paused": paused,
-            })
+            }
+            if resume_ck:
+                rec["resume_of"] = i - 1
+            attempts.append(rec)
             if paused and not stop:
                 ck = pack.get("_resume_ckpt") or pack.get("resume_ckpt")
                 if self.resume_route and ck and i < self.max_attempts:
-                    rp = self.resume_route({**cand, "question": question,
-                                            "attempt": i + 1,
-                                            "resume_ckpt": ck, "resume": True}) or {}
-                    rd = rp.get("solve_decision") or {}
-                    rec = {"attempt": i + 1, "route": cand.get("route"),
-                           "policy": cand.get("policy"), "entry": cand.get("entry"),
-                           "solve_decision": rd, "stop": bool(rd.get("stop")),
-                           "paused": bool(rd.get("paused")), "resume_of": i}
-                    attempts.append(rec)
-                    if rec["stop"]:
-                        return {"schema": "dgtf.big_spiral_runner.v1", "stop": True,
-                                "attempts": i + 1, "reason": rd.get("reason") or "resume 后停止",
-                                "tried": attempts, "final": rec}
-                    return {"schema": "dgtf.big_spiral_runner.v1", "stop": False,
-                            "paused": True, "action": "resume", "attempts": i + 1,
-                            "reason": "resume 后仍截断/未解决", "tried": attempts,
-                            "final": rec}
+                    resume_ck = ck
+                    continue
                 return {"schema": "dgtf.big_spiral_runner.v1", "stop": False,
                         "paused": True, "action": "resume", "attempts": i,
                         "reason": "预算截断：恢复原路线，不换路",
                         "tried": attempts, "final": attempts[-1]}
+            resume_ck = ""
             if stop:
                 return {"schema": "dgtf.big_spiral_runner.v1", "stop": True,
                         "attempts": i, "reason": decision.get("reason") or "solve/stop",

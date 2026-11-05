@@ -31,4 +31,17 @@ r2=BigSpiralRunner(
     max_attempts=4, resume_route=fake_resume).run('q')
 assert r2['stop'] is True and r2['attempts']==2, r2
 assert len(rcalls)==1 and rcalls[0].get('resume_ckpt')=='ckpt.json', rcalls
-print('TOTAL 0 FAIL paused resume: same route resumes, never switches; resume success stops')
+# 5) 连续两次截断后第三次成功：多轮 resume 同路线
+n={'v':0}
+def fake_first(c):
+    return {'solve_decision':{'stop':False,'paused':True},'_resume_ckpt':'ckpt.json'}
+def fake_resume_multi(c):
+    n['v']+=1
+    if n['v']==1:
+        return {'solve_decision':{'stop':False,'paused':True},'_resume_ckpt':'ckpt.json'}
+    return {'solve_decision':{'stop':True,'reason':'第二次 resume 后收敛'}}
+r3=BigSpiralRunner(fake_first,max_attempts=5,resume_route=fake_resume_multi).run('q')
+assert r3['stop'] is True and r3['attempts']==3, r3
+assert [x['route'] for x in r3['tried']]==['descend','descend','descend'], r3
+assert r3['tried'][1].get('resume_of')==1 and r3['tried'][2].get('resume_of')==2, r3
+print('TOTAL 0 FAIL paused resume: multi-pause loop stays on same route, stops at resume 2')
