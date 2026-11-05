@@ -2827,7 +2827,8 @@ function renderDash(d) {
     });
     _reHtml += '</div>';
   }
-  box.innerHTML = rows.join('') + _rHtml + _fidHtml + _reHtml + _capHtml;
+  box.innerHTML = rows.join('') + _rHtml + _fidHtml
+    + '<div id="dash-live-readout"></div>' + _reHtml + _capHtml;
   const asof = $('#stats-asof');
   if (asof) asof.textContent = new Date().toLocaleTimeString('zh-CN', { hour12: false });
 }
@@ -2910,17 +2911,15 @@ function fmtReadoutVal(v) {
 }
 
 async function loadLatestReadout() {
-  const box = document.getElementById('stats-body');
+  const box = document.getElementById('dash-live-readout');
   if (!box) return;
-  const old = box.querySelector('.dash-readout');
-  if (old) old.remove();
   try {
     const d = await api('/api/readout/latest');
     if (!d || !d.ok) return;
     const r = d.readout || {};
     const cats = r.categories || [];
     let html = '<div class="dash-readout">'
-      + '<div class="dash-cap-head"><span class="chip">最新产物统一读数</span>'
+      + '<div class="dash-cap-head"><span class="chip">Live 读数 · 14 类</span>'
       + '<span class="dash-cap-note">' + esc(String(d.name || '')) + ' · '
       + esc(String(r.n_categories || cats.length)) + ' 类</span>'
       + '<button type="button" class="readout-refresh">刷新</button></div>';
@@ -2932,7 +2931,7 @@ async function loadLatestReadout() {
         + '</span><span class="stat-v">' + items + '</span></div>';
     });
     html += '</div>';
-    box.insertAdjacentHTML('afterbegin', html);
+    box.innerHTML = html;
   } catch (_) { /* 读数失败不拖垮读数台 */ }
 }
 
