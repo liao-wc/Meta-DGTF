@@ -9,7 +9,7 @@ ROOT=Path(__file__).resolve().parent.parent
 sys.path.insert(0,str(ROOT/'dgtf_engine'))
 from dgtf_v2.big_spiral_runner import BigSpiralRunner
 from dgtf_v2.route_selector import (select_next_route, select_confident_portfolio,
-                               select_dgtf_oracle)
+                               select_dgtf_oracle, select_dgtf_oracle_fused)
 from dgtf_v2.solve_contract import decide_stop
 
 CANDIDATES=[
@@ -63,7 +63,7 @@ def main():
     ap.add_argument('--max-tokens',type=int,default=0)
     ap.add_argument('--max-minutes',type=float,default=0)
     ap.add_argument('--out',default='')
-    ap.add_argument('--selector',choices=['heuristic','dgtf_oracle','portfolio'],default='heuristic')
+    ap.add_argument('--selector',choices=['heuristic','dgtf_oracle','dgtf_oracle_fused','portfolio'],default='heuristic')
     ap.add_argument('--resume-max-tokens',type=int,default=600000)
     ap.add_argument('--resume-max-minutes',type=float,default=10)
     ap.add_argument('--first-max-tokens',type=int,default=0)
@@ -85,6 +85,7 @@ def main():
     def resume(cand):
         return call(cand)
     _sel = {'heuristic':select_next_route,'dgtf_oracle':select_dgtf_oracle,
+            'dgtf_oracle_fused':select_dgtf_oracle_fused,
             'portfolio':select_confident_portfolio}[a.selector]
     runner=BigSpiralRunner(call,CANDIDATES,max_attempts=a.max_attempts,
                            selector=_sel,resume_route=resume)

@@ -18,6 +18,26 @@ class DGTFOracle:
     def infer(self, pack: dict) -> dict[str, Any]:
         return infer_from_pack(pack)
 
+    def infer_fused(self, pack: dict) -> dict[str, Any]:
+        try:
+            from dgtf_v2.oracle_sources import fuse_oracle_sources
+            return fuse_oracle_sources(pack)
+        except Exception:  # noqa: BLE001
+            return self.infer(pack)
+
+    def choose_fused(self, pack: dict, candidates: list[dict] | None = None) -> dict[str, Any]:
+        """按可靠性校准来源融合选路；与单源 choose 并存，默认不切换。"""
+        self.calls += 1
+        sg = self.infer_fused(pack)
+        cands = list(candidates or DEFAULT_CANDIDATES)
+        family = "dialectic" if sg.get("need") in ("integration", "complete") else ("descend" if sg.get("need") == "unknown" else "ascend")
+        matching = [c for c in cands if str(c.get("route") or "").startswith(family)]
+        pick = matching[0] if matching else cands[0]
+        return {"schema": "dgtf.oracle_choice.v1", "route": pick["route"],
+                "family": family, "subgoal": sg,
+                "confidence": sg.get("confidence", 0.0),
+                "basis": "calibrated source fusion → need → family"}
+
     def choose(self, pack: dict, candidates: list[dict] | None = None) -> dict[str, Any]:
         self.calls += 1
         cands = list(candidates or DEFAULT_CANDIDATES)

@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 423,
+ "n": 424,
  "counts": {
-  "mechanism": 283,
+  "mechanism": 284,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -4298,6 +4298,16 @@
    "status": "mechanism",
    "paths": [
     "docs/oracle_sources_calibrated_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C427",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_dgtf_oracle_fused.py"
    ],
    "exists": 1,
    "missing": [],
