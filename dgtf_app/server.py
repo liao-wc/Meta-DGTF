@@ -9612,8 +9612,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_lr, 404)
             return self._json(_lr)
         if p == "/api/dashboard":
-            if str((q.get("fresh") or [""])[0]) in ("1", "true", "yes"):
-                dash.invalidate()
+            # scan() 自带目录签名缓存：产物变了会自动重扫，没变就复用；
+            # 不再对 fresh=1 强制 invalidate，避免每次打开读数台都全库扫描。
             d = dash.scan()
             d["live_readout"] = _latest_readout_payload()
             d["engine"] = runner.find_engine().name
