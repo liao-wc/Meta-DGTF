@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 420,
+ "n": 421,
  "counts": {
-  "mechanism": 280,
+  "mechanism": 281,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -4268,6 +4268,16 @@
    "status": "mechanism",
    "paths": [
     "scripts/test_view_metadata.py"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C424",
+   "status": "mechanism",
+   "paths": [
+    "docs/real_oracle_jumps_i5_pass_latest.json"
    ],
    "exists": 1,
    "missing": [],
