@@ -1,13 +1,13 @@
 {
  "schema": "dgtf.fullchain.v1",
  "ok": true,
- "wall_s": 0.517,
- "pack": "20261105_093802_如何理解创造与秩序的关系.packed.json",
+ "wall_s": 0.511,
+ "pack": "20261105_105758_考古工作“十五五”规划将重点推进哪些项目.packed.json",
  "stages": [
   {
    "stage": "find_pack",
    "ok": true,
-   "detail": "D:\\Meta-DGTF-道生三阶模型\\outputs\\20261105_093802_如何理解创造与秩序的关系.packed.json"
+   "detail": "D:\\Meta-DGTF-道生三阶模型\\outputs\\20261105_105758_考古工作“十五五”规划将重点推进哪些项目.packed.json"
   },
   {
    "stage": "local_service",
@@ -36,7 +36,7 @@
   {
    "stage": "app_sidecar",
    "ok": true,
-   "detail": "D:\\Meta-DGTF-道生三阶模型\\outputs\\20261105_093802_如何理解创造与秩序的关系.ontology.json"
+   "detail": "D:\\Meta-DGTF-道生三阶模型\\outputs\\20261105_105758_考古工作“十五五”规划将重点推进哪些项目.ontology.json"
   },
   {
    "stage": "dgtf_trace",
