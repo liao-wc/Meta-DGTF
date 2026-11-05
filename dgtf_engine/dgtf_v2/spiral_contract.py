@@ -16,6 +16,25 @@ SMALL_MAX = 3
 BIG_ROUTE_CANDIDATES = ("descend", "ascend", "dialectic_descend", "dialectic_ascend")
 
 
+def audit_small_spiral(views: dict | None) -> dict:
+    """从 views 提取小螺旋 unfinished；供大螺旋选路使用。"""
+    rows = {}
+    unfinished = []
+    for k, v in (views or {}).items():
+        if not isinstance(v, dict):
+            continue
+        rr = int(v.get("rounds_run") or 0)
+        cap = int(v.get("rounds_cap") or 0)
+        stop = str(v.get("stop_reason") or "")
+        unf = bool(cap and rr >= cap and "体力耗尽" in stop)
+        rows[str(k)] = {"rounds": rr, "cap": cap, "unfinished": unf}
+        if unf:
+            unfinished.append(str(k))
+    return {"schema": "dgtf.small_spiral_audit.v1",
+            "layers": rows, "unfinished_layers": unfinished,
+            "has_unfinished": bool(unfinished)}
+
+
 def small_spiral_decision(layer: str, rounds: int, done: bool,
                           max_rounds: int = SMALL_MAX) -> dict[str, Any]:
     rounds = max(1, int(rounds or 1))

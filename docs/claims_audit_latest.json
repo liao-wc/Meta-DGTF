@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 387,
+ "n": 388,
  "counts": {
-  "mechanism": 247,
+  "mechanism": 248,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -3938,6 +3938,16 @@
    "status": "mechanism",
    "paths": [
     "scripts/test_ckpt_binding.py"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C391",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_small_spiral_unfinished.py"
    ],
    "exists": 1,
    "missing": [],

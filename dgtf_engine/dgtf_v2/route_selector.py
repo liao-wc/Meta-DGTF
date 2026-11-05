@@ -20,6 +20,8 @@ def score_routes(pack: dict, history: list[dict], candidates: Iterable[dict]) ->
     has_ans = bool(str((q.get("answer_summary") or {}).get("answer") or "").strip())
     thesis = bool(th.get("converged"))
     end = bool(goal.get("reached_end"))
+    _sp = pack.get("small_spiral_audit") or {}
+    unfinished = bool(_sp.get("has_unfinished"))
     counts = {}
     for h in history:
         r = str(h.get("route") or "")
@@ -42,6 +44,9 @@ def score_routes(pack: dict, history: list[dict], candidates: Iterable[dict]) ->
         # 未到终点：优先完成当前同路线，但不锁死
         if not end and r == str((history[-1] if history else {}).get("route") or ""):
             s += 2.0
+        # 小螺旋未完成：优先整合(dialectic)，不要把 unfinished 当完成
+        if unfinished:
+            s += 2.0 if r.startswith("dialectic") else -0.5
         # 重复惩罚（状态仍可压过）
         s -= 0.8 * counts.get(r, 0)
         out.append({"route": r, "score": round(s, 3), "candidate": c})

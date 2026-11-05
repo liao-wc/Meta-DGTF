@@ -32984,6 +32984,11 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
                 from dgtf_v2.thesis_contract import audit_thesis as _at_final
                 result["thesis_audit"] = _at_final(
                     _ans_final, str(result.get("question") or ""))
+                try:
+                    from dgtf_v2.spiral_contract import audit_small_spiral as _as_final
+                    result["small_spiral_audit"] = _as_final(result.get("views"))
+                except Exception:  # noqa: BLE001
+                    pass
                 from dgtf_v2.solve_contract import decide_stop as _ds_final
                 _qx2 = result.get("quality") or {}
                 _bud2 = result.get("budget") or {}
