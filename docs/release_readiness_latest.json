@@ -3,7 +3,7 @@
  "app_version": "2.3.10",
  "engine_version": "V2.3.1",
  "gate": {
-  "pass": 143,
+  "pass": 144,
   "fail": 0
  },
  "claims": {
@@ -18,7 +18,7 @@
   }
  },
  "app_selftest": {
-  "file": "_audit_tmp\\selftest_14cats.out",
+  "file": "_audit_tmp\\selftest_dash.out",
   "pass": true,
   "line": "PASS app_selftest: PASS 481 / FAIL 0（rc=0）"
  },
