@@ -1,0 +1,13 @@
+{
+  "schema": "dgtf.real_deferred_stop.v1",
+  "source": "20261105_234247_规则如何影响创新.packed.json",
+  "rounds_run": 2,
+  "rounds_cap": 3,
+  "stop_reason": "Token 预算到点（第 3 圈截断，续跑会重跑这一层）\n  本轮显形：& 0 / 线头 0 / 悬置 0 / 探针 0\n  未生质量：lazy",
+  "deferred_stop_reason": "修行目标已达成（层面边际新增率 0.083 < 0.10，Heaps 饱和 ⇒ 挖到不能再挖）",
+  "deferred_stop_reasons": [
+    "修行目标已达成（层面边际新增率 0.083 < 0.10，Heaps 饱和 ⇒ 挖到不能再挖）"
+  ],
+  "paused": true,
+  "note": "自然停因被 uncovered gate 推迟；最终预算停，但候选停因已落盘"
+}
