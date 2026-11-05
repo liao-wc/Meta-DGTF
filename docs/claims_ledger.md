@@ -24,7 +24,7 @@
 2. 不允许把 mechanism 写成 validated；
 3. 每次提升状态必须引用可复现证据路径；
 4. C4–C7 若要推进，必须另立预注册实验，不能用户评审替代。
-| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（141/141 + blind 21/21） | mechanism |
+| C13 | 保真门禁可执行 | trace+主集+holdout+盲测证据 一键检查 | docs/fidelity_gate_latest.json（142/142 + blind 21/21） | mechanism |
 | C14 | 预注册盲题可运行 | 新问题+运行前写定期望 | docs/blind_v1_results.json（4/4）；仍非外部盲评 | mechanism |
 | C15 | 外部盲评包可导出 | 匿名样本+rubric+评分模板 | docs/blind_review_v1/review_sheet.jsonl（8 条） | mechanism |
 | C16 | 过程保真与语义质量可分离 | 同批样本的过程分与语义 proxy 分 | docs/blind_review_v1/scores_summary_cloud_groups.json（盲测 1.33 / 生产 3.71）、blind_cloud_contrast_20261104.json（BL-03 local 1 vs cloud 3） | mechanism |
@@ -330,3 +330,4 @@
 | C316 | App 产物卡显示统一读数台 | App | docs/ontology/readout_catalog_20261105.md | mechanism |
 | C317 | App readout API 实际 HTTP 返回 13 类读数 | live API | docs/readout_api_live_latest.json | mechanism |
 | C318 | App 读数台可下载 readout JSON | App | scripts/test_app_route_visibility.py | mechanism |
+| C320 | App 2.3.8 侧边栏新版本入口 live 返回/资产齐全 | live App | docs/app_version_entry_live_latest.json | mechanism |

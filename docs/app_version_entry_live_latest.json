@@ -1,0 +1,9 @@
+﻿{
+    "app_version":  "2.3.8",
+    "latest":  "2.3.8",
+    "available":  false,
+    "cache_tag":  "2.3.8-version-entry",
+    "has_sidebar_button":  true,
+    "has_version_check":  true,
+    "has_enter_handler":  true
+}

@@ -45,3 +45,8 @@
 - mock App server 8799；
 - GET /api/outputs/<name>/readout 返回 200；
 - 13 类；route 含 executed/policy_frames；含 timeline/evidence/feedback/budget/diagnostics/dgtf 负能力读数。
+
+## 版本入口
+- 侧边栏底部「进入新版本」；
+- GET /api/app/version；
+- live 证据：docs/app_version_entry_live_latest.json。

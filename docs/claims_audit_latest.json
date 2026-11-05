@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 317,
+ "n": 318,
  "counts": {
-  "mechanism": 177,
+  "mechanism": 178,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -3242,6 +3242,16 @@
    "status": "mechanism",
    "paths": [
     "scripts/test_app_route_visibility.py"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C320",
+   "status": "mechanism",
+   "paths": [
+    "docs/app_version_entry_live_latest.json"
    ],
    "exists": 1,
    "missing": [],
