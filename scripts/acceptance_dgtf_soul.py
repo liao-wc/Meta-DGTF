@@ -25,6 +25,7 @@ CHECKS = [
     ('real_repair_full_dialectic', ['scripts/test_real_repair_full_dialectic.py']),
     ('real_multiround_attempt', ['scripts/test_real_multiround_attempt.py']),
     ('cross_model_review', ['scripts/test_cross_model_review.py']),
+    ('cross_review_committed', ['scripts/test_cross_review_committed.py']),
     ('readout_repair', ['scripts/test_readout_repair.py']),
     ('blind_review_repair', ['scripts/test_blind_review_repair.py']),
     ('blind_review_direct', ['scripts/test_blind_review_direct.py']),
