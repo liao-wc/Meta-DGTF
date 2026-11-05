@@ -1,3 +1,9 @@
+【App 2.3.6（2026-11-05，PATCH · 读数台筛选）】
+
+【主题】App 2.3.5 → 2.3.6：读数台支持筛选，timeline/诊断分类同步。
+【改动】readout-filter 前端筛选；data-readout-row/card；无命中分类隐藏。
+【验证】App selftest 481/0；fidelity 141/141；live readout 200/13 类。
+
 【App 2.3.5（2026-11-05，PATCH · 统一读数台与帧路线可见）】
 
 【主题】App 2.3.4 → 2.3.5：读数统一映射、帧/入口切换可见、读数 JSON 导出。
