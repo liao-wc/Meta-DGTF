@@ -1,0 +1,103 @@
+{
+  "schema": "dgtf.real_contract_repair_full_dialectic.v1",
+  "source": "20261105_154533_如何理解创造与秩序的关系.packed.json",
+  "route": {
+    "policy": "dialectic",
+    "start": "0",
+    "end": "all",
+    "start_completed": true,
+    "reached_end": true
+  },
+  "executed": [
+    "0",
+    "1",
+    "0",
+    "both",
+    "all"
+  ],
+  "rounds": {
+    "1": [
+      1,
+      1
+    ],
+    "0": [
+      1,
+      1
+    ],
+    "both": [
+      1,
+      1
+    ],
+    "all": [
+      1,
+      1
+    ]
+  },
+  "repair": {
+    "schema": "dgtf.answer_contract_repair.v1",
+    "missing_before": [
+      "整合后的回答",
+      "保留的张力/未判定",
+      "残余风险",
+      "证伪条件"
+    ],
+    "missing_after": [],
+    "coverage_before": 0.0,
+    "coverage_after": 1.0,
+    "attempts": 1,
+    "llm_stage": "contract_repair"
+  },
+  "audit": {
+    "schema": "dgtf.answer_contract_audit.v1",
+    "policy": "dialectic",
+    "groups": {
+      "整合后的回答": {
+        "ok": true,
+        "hit": "整合",
+        "keywords": [
+          "整合",
+          "整体",
+          "收束",
+          "归纳"
+        ]
+      },
+      "保留的张力/未判定": {
+        "ok": true,
+        "hit": "张力",
+        "keywords": [
+          "张力",
+          "悬置",
+          "未判定",
+          "未知"
+        ]
+      },
+      "残余风险": {
+        "ok": true,
+        "hit": "残余",
+        "keywords": [
+          "残余",
+          "风险",
+          "未交代"
+        ]
+      },
+      "证伪条件": {
+        "ok": true,
+        "hit": "证伪",
+        "keywords": [
+          "证伪",
+          "反例",
+          "推翻"
+        ]
+      }
+    },
+    "coverage": 1.0,
+    "missing": [],
+    "checked_chars": 1046,
+    "note": "契约覆盖审计；不证明答案真实/正确"
+  },
+  "answer_ready": false,
+  "answer_quality": "unverified",
+  "answer_chars": 1046,
+  "tokens": 373240,
+  "calls": 53
+}

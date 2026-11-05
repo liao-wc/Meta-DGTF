@@ -364,3 +364,4 @@
 | C351 | App→引擎→云 API 全链路真跑任务 done，产物 46,235 字符 md，读数台 14 类 | app e2e | docs/app_cloud_e2e_latest.json | mechanism |
 | C352 | dialectic ascend 真云修复：0→all，契约 0.0→0.75，仍缺“整合后的回答”，answer_ready=false | real cloud | docs/real_answer_contract_repair_dialectic_latest.json | mechanism |
 | C353 | dialectic 二修探针：真实 LLM 补出“整合后的回答”542 字，含证伪/残余/未判定 | real cloud probe | docs/dialectic_contract_repair2_probe.json | mechanism |
+| C354 | 完整 dialectic 真云修复：0→all，契约 0.0→1.0，missing_after=[]，answer_ready=false | real cloud | docs/real_contract_repair_full_dialectic_latest.json | mechanism |
