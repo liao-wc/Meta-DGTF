@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 350,
+ "n": 351,
  "counts": {
-  "mechanism": 210,
+  "mechanism": 211,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -3568,6 +3568,16 @@
    "status": "mechanism",
    "paths": [
     "docs/real_answer_contract_repair_dialectic_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C353",
+   "status": "mechanism",
+   "paths": [
+    "docs/dialectic_contract_repair2_probe.json"
    ],
    "exists": 1,
    "missing": [],
