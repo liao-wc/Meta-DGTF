@@ -21075,12 +21075,13 @@ class MetaDGTF:
                         "1", "on", "true", "yes")
             except Exception:  # noqa: BLE001
                 _mins_on = False
-            if (_mins_on and not stop_reasons and layer_no >= 2
+            if (_mins_on and not stop_reasons
                     and len(getattr(view, "round_log", []) or []) >= 2):
                 try:
                     from dgtf_v2.minimal_spiral import decide_from_round_log as _mdec
                     _md = _mdec(view.round_log, max_rounds=rounds_n, min_gain=0.10)
-                    if _md.get("stop") and int(_md.get("rounds") or 0) <= layer_no:
+                    if (_md.get("stop")
+                            and int(_md.get("rounds") or 0) <= len(view.round_log)):
                         stop_reasons.append(
                             "最少圈数策略：边际新增不足（<0.10），提前停")
                 except Exception:  # noqa: BLE001
@@ -22683,6 +22684,25 @@ class MetaDGTF:
                         reasons.append("连续空转")
             elif not view.idle:
                 idles = 0
+
+        # ★ [P2] 最少圈数 opt-in：在唯一停止判据内接管，串行/并行两条路都生效。
+        try:
+            _mins_on2 = str(__import__("os").environ.get(
+                "DGTF_MINIMAL_SPIRAL", "off")).strip().lower() in (
+                    "1", "on", "true", "yes")
+        except Exception:  # noqa: BLE001
+            _mins_on2 = False
+        if (_mins_on2 and not reasons and rounds_n > 1
+                and len(getattr(view, "round_log", []) or []) >= 2):
+            try:
+                from dgtf_v2.minimal_spiral import decide_from_round_log as _mdec2
+                _md2 = _mdec2(view.round_log, max_rounds=rounds_n, min_gain=0.10)
+                if (_md2.get("stop")
+                        and int(_md2.get("rounds") or 0) <= len(view.round_log)):
+                    reasons.append(
+                        "最少圈数策略：边际新增不足（<0.10），提前停")
+            except Exception:  # noqa: BLE001
+                pass
 
         # ★ [停因级联 · 吸收 SHP]
         #   把全部停因按**优先级**排序（判定/收敛 > 熵收敛 > 无信息增益 > 硬上限），
