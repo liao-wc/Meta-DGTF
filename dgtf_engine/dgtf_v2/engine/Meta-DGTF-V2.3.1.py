@@ -20511,12 +20511,12 @@ class MetaDGTF:
             self.vp(f"   🧪 [dry-layer] {entry} 仅路由验证，不调 LLM")
             return View(entry=entry, stop_reason="dry-layer",
                         rounds_run=1, rounds_cap=1)
-        # ★ 三入口路线语义：每次状态跳转到达的层**只跑一圈**。
-        #   如果需要同一层再跑，必须由入口路线/状态机再次跳回该层；
-        #   不再在层内做 0/1/both/all 的多圈螺旋。
-        #   env DGTF_LAYER_ONE_ROUND=0 可恢复旧的多圈行为（仅调试）。
+        # ★ 两层螺旋：
+        #   - 默认恢复层内小螺旋（0/1/both/all 各自最多 3 圈），
+        #     完成该次访问的小目标即停；上限到则带 unfinished 返回。
+        #   - env DGTF_LAYER_ONE_ROUND=1 可退回“每访问一层只跑一圈”的旧边界。
         _one_round = str(__import__("os").environ.get(
-            "DGTF_LAYER_ONE_ROUND", "1")).strip().lower() not in (
+            "DGTF_LAYER_ONE_ROUND", "0")).strip().lower() not in (
                 "0", "off", "false", "no")
         question = self._question
         key_terms = self._key_terms
@@ -20546,8 +20546,13 @@ class MetaDGTF:
             else:
                 rounds_n = 1
         else:
-            rounds_n = max(1, int(n_rounds or 0)
-                           or int(sp.get("hard_max", 6)))
+            # 小螺旋默认最多 3 圈；完成小目标由停止判据提前退出。
+            try:
+                _small_max = max(1, int(__import__("os").environ.get(
+                    "DGTF_SMALL_SPIRAL_MAX", "3") or 3))
+            except Exception:  # noqa: BLE001
+                _small_max = 3
+            rounds_n = max(1, min(_small_max, int(n_rounds or 0) or _small_max))
         _extra_rounds = 0
         if entry == "all" and not _one_round:
             _extra_rounds = int(sp.get("all_extra_rounds", 1))
