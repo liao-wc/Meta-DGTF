@@ -50,3 +50,8 @@
 - 侧边栏底部「进入新版本」；
 - GET /api/app/version；
 - live 证据：docs/app_version_entry_live_latest.json。
+
+## 读数台页面
+- GET /api/readout/latest：自动选最近有 executed_layers 的产物；
+- 读数台打开时显示 14 类；
+- live 证据：docs/dashboard_readout_live_latest.json。

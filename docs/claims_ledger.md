@@ -334,3 +334,4 @@
 | C321 | 新版本入口区分 backend_changed/frontend_changed：仅后端改动时重启 | live App | docs/app_version_entry_live_latest.json；手动 mtime 注入 | mechanism |
 | C322 | 新 dialectic 起点前缀 1,0,1 已真云完成；预算停在 both，未到 all | real cloud | docs/cloud_dialectic_start_real_latest.json | mechanism |
 | C323 | App live 读数台固定 14 类，ontology 入列；打开读数台强制 fresh | live API/static | docs/readout_api_live_latest.json；dgtf_app/readout_catalog.py | mechanism |
+| C324 | 读数台页面可显示最新成功产物 14 类统一读数 | live API | docs/dashboard_readout_live_latest.json | mechanism |
