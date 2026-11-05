@@ -391,3 +391,4 @@
 | C378 | 自动大螺旋外层仿真：10000 场景，平均 1.522 次路线尝试，0 次未解决即停 | simulation | docs/minimal_big_spiral_simulation_latest.json | mechanism |
 | C379 | 大螺旋外层跑器仿真：5000 场景，平均 2.2 次尝试，4776 停止，0 错误停止 | simulation | docs/big_spiral_runner_simulation_latest.json | mechanism |
 | C380 | 大螺旋外层 CLI dry：4 条路线依次尝试，均 checkpoint，达到上限未停 | simulation | docs/big_spiral_cli_latest.json | mechanism |
+| C381 | 真实多路线外层：descend 第一尝试即收敛，外层 attempt1 停止（契约1+命题收敛） | real cloud | docs/big_spiral_real_latest.json | mechanism |
