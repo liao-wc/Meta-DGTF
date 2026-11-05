@@ -7955,6 +7955,10 @@ async function enterNewVersion() {
       const q = await api('/api/app/restart', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}'
       });
+      if (q && q.busy) {
+        alert('有 ' + (q.active || 0) + ' 个任务运行中，暂不重启；请等任务结束或取消后再试。');
+        return;
+      }
       restarted = !!(q && q.ok);
     } catch (_) { restarted = false; }
     alert(restarted ? '服务重启中，稍后自动载入新版本…' : '服务重启请求失败，仅载入新缓存页面。');
