@@ -25249,12 +25249,17 @@ class MetaDGTF:
             _pack["diversity"] = {}
         # ★ 路线回答契约审计：不判断真假，只检查回答是否包含未知/张力/残余/证伪。
         try:
-            from dgtf_v2.visit_contract import audit_answer_text
+            from dgtf_v2.visit_contract import audit_answer_text, route_answer_contract
             _gx = ((_pack.get("layer_scheduler") or {}).get("goal") or {})
             _polx = str(_gx.get("policy") or "dialectic")
             _ansx = str((((_pack.get("quality") or {}).get("answer_summary")
                           or {}).get("answer")) or "")
             _pack["route_answer_audit"] = audit_answer_text(_polx, _ansx)
+            try:
+                _pack["route_answer_contract"] = route_answer_contract(
+                    _polx, self._question)
+            except Exception:  # noqa: BLE001
+                _pack["route_answer_contract"] = {"falsifier_required": True}
             # ★ 回答契约不完整时，不得把 answer_ready 保持为 true（契约门）。
             if _pack["route_answer_audit"].get("missing"):
                 _qx = _pack.setdefault("quality", {})
