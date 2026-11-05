@@ -20510,8 +20510,19 @@ class MetaDGTF:
         sim_thr = float(sp.get("stop_similarity", 0.8))
         stable_need = int(sp.get("stable_need", 2))
         idle_limit = int(sp.get("idle_limit", 2))
+        _visit_goal = str(getattr(self, "_visit_subgoal", "") or "").strip()
         if _one_round:
-            rounds_n = 1
+            if _visit_goal:
+                # 为本次访问的小目标/小问题，允许层内多圈；
+                # 解决后由停止判据/上限退出，回到目标路线。
+                try:
+                    _submax = max(1, int(__import__("os").environ.get(
+                        "DGTF_LAYER_SUBGOAL_MAX", "3") or 3))
+                except Exception:  # noqa: BLE001
+                    _submax = 3
+                rounds_n = max(1, min(_submax, int(n_rounds or 0) or _submax))
+            else:
+                rounds_n = 1
         else:
             rounds_n = max(1, int(n_rounds or 0)
                            or int(sp.get("hard_max", 6)))
@@ -25847,6 +25858,8 @@ class MetaDGTF:
         self._max_minutes = float(max_minutes or 0.0)
         self._resume_path = str(resume_ckpt or "")
         self._resume = {"views": {}, "pools": {}}
+        # 本次层访问要解决的小目标/小问题；为空时默认只跑 1 圈。
+        self._visit_subgoal = ""
         # ★ [跨窗口累计] 续跑时的记账基线；不续跑就是 0（数值与旧版逐字相同）。
         self._ck_base = {"calls": 0, "tokens": 0}
         # 总 token 软预算：参数优先，其次配置，0 = 不设限。
@@ -28067,6 +28080,7 @@ class MetaDGTF:
                         f"（螺旋上限 {rounds[entry]} 圈）\n{'═'*60}")
                 self._results[entry] = self._run_layer(
                     entry, self._rounds.get(entry, 0))
+                self._visit_subgoal = ""
                 if getattr(self, "_layer_sched", None) is not None:
                     _ls_added = self._layer_sched.after_layer(
                         entry, self._results.get(entry))
@@ -28091,6 +28105,7 @@ class MetaDGTF:
                     if _lj and self._layer_sched.enforce:
                         _lt = str(_lj.get("target") or "")
                         if _lt:
+                            self._visit_subgoal = str(_lj.get("why") or "本次层访问小目标")
                             if _lt in self._results:
                                 self._results.pop(_lt, None)
                                 self.vp(f"   ↻ [layer-sched] 回跳 {_lt}：清快照后重跑")
@@ -28100,6 +28115,7 @@ class MetaDGTF:
                            if self._layer_sched.start_complete() else {})
                     if _pj and self._layer_sched.enforce:
                         _pt = str(_pj.get("target") or "")
+                        self._visit_subgoal = str(_pj.get("why") or "policy 子路线小目标")
                         if _pj.get("queued"):
                             self._layer_sched.jump_policy(
                                 _pt, str(_pj.get("why") or "policy plan"))
@@ -28141,6 +28157,7 @@ class MetaDGTF:
                                and len(_ls_frames) == 1) else {})
                     if _ej and self._layer_sched.enforce:
                         _et = str(_ej.get("target") or "")
+                        self._visit_subgoal = str(_ej.get("why") or "入口切换小目标")
                         if _ej.get("queued") and not _ej.get("applied"):
                             self._layer_sched.apply_entry_variant(
                                 _et, str(_ej.get("why") or "DGTF_ENTRY_PLAN"))
