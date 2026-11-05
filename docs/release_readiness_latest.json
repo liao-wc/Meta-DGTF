@@ -18,7 +18,7 @@
   }
  },
  "app_selftest": {
-  "file": "_audit_tmp\\selftest_236.out",
+  "file": "_audit_tmp\\selftest_237.out",
   "pass": true,
   "line": "PASS app_selftest: PASS 481 / FAIL 0（rc=0）"
  },
