@@ -1,0 +1,108 @@
+{
+  "schema": "dgtf.soul_acceptance.v1",
+  "ts": "2026-11-05 12:26:11",
+  "ok": true,
+  "checks": [
+    {
+      "name": "layer_one_round_source",
+      "cmd": [
+        "scripts/test_layer_one_round_visit.py"
+      ],
+      "rc": 0,
+      "stdout_tail": "TOTAL 0 FAIL one-round-per-visit\n",
+      "stderr_tail": "",
+      "ok": true
+    },
+    {
+      "name": "revisit_one_round_dry",
+      "cmd": [
+        "scripts/test_revisit_one_round_dry.py"
+      ],
+      "rc": 0,
+      "stdout_tail": "TOTAL 0 FAIL repeated layer visits each one round (dry)\n",
+      "stderr_tail": "",
+      "ok": true
+    },
+    {
+      "name": "nested_policy_one_round_dry",
+      "cmd": [
+        "scripts/test_nested_policy_one_round_dry.py"
+      ],
+      "rc": 0,
+      "stdout_tail": "TOTAL 0 FAIL nested policy one-round-per-visit (dry)\n",
+      "stderr_tail": "",
+      "ok": true
+    },
+    {
+      "name": "one_round_full_real_evidence",
+      "cmd": [
+        "scripts/test_one_round_full_real.py"
+      ],
+      "rc": 0,
+      "stdout_tail": "TOTAL 0 FAIL full one-round dialectic real 1,0,1,both,all\n",
+      "stderr_tail": "",
+      "ok": true
+    },
+    {
+      "name": "layer_one_round_real_evidence",
+      "cmd": [
+        "scripts/test_layer_one_round_real.py"
+      ],
+      "rc": 0,
+      "stdout_tail": "TOTAL 0 FAIL one-round real layer1\n",
+      "stderr_tail": "",
+      "ok": true
+    },
+    {
+      "name": "app_version_entry_live",
+      "cmd": [
+        "scripts/test_app_version_entry_live.py"
+      ],
+      "rc": 0,
+      "stdout_tail": "TOTAL 0 FAIL live App version entry\n",
+      "stderr_tail": "",
+      "ok": true
+    },
+    {
+      "name": "dashboard_readout_live",
+      "cmd": [
+        "scripts/test_dashboard_readout_live.py"
+      ],
+      "rc": 0,
+      "stdout_tail": "TOTAL 0 FAIL dashboard readout live 14\n",
+      "stderr_tail": "",
+      "ok": true
+    },
+    {
+      "name": "readout_api_evidence",
+      "cmd": [
+        "scripts/test_readout_api_evidence.py"
+      ],
+      "rc": 0,
+      "stdout_tail": "TOTAL 0 FAIL live readout API\n",
+      "stderr_tail": "",
+      "ok": true
+    },
+    {
+      "name": "route_visibility",
+      "cmd": [
+        "scripts/test_app_route_visibility.py"
+      ],
+      "rc": 0,
+      "stdout_tail": "TOTAL 0 FAIL\n",
+      "stderr_tail": "",
+      "ok": true
+    }
+  ],
+  "static": {
+    "DGTF_LAYER_ONE_ROUND": true,
+    "DGTF_LAYER_SUBGOAL_MAX": true,
+    "_visit_subgoal": true,
+    "subgoal_why_jump": true,
+    "dialectic_start_contract": true,
+    "app_version": "2.3.15",
+    "app_version_ok": true
+  },
+  "real_api": "not run (DeepSeek 402 insufficient balance)",
+  "philosophical_goal": "unproven; engineering runtime only"
+}
