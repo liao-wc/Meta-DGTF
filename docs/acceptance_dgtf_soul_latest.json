@@ -1,6 +1,6 @@
 {
   "schema": "dgtf.soul_acceptance.v1",
-  "ts": "2026-11-06 07:22:52",
+  "ts": "2026-11-06 07:24:30",
   "ok": true,
   "checks": [
     {
@@ -784,6 +784,16 @@
       "ok": true
     },
     {
+      "name": "oracle_sources",
+      "cmd": [
+        "scripts/test_oracle_sources.py"
+      ],
+      "rc": 0,
+      "stdout_tail": "TOTAL 0 FAIL oracle sources honest negative: naive fusion 66.6% below best single 77.6%\n",
+      "stderr_tail": "",
+      "ok": true
+    },
+    {
       "name": "dgtf_oracle_cli",
       "cmd": [
         "scripts/test_dgtf_oracle_cli.py"
@@ -899,7 +909,7 @@
         "scripts/test_zero_cloud_e2e.py"
       ],
       "rc": 0,
-      "stdout_tail": "wall_s\": 5.36, \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.3.15\", \"live_name\": \"20261106_071932_规则如何影响创新.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
+      "stdout_tail": "wall_s\": 4.99, \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.3.15\", \"live_name\": \"20261106_071932_规则如何影响创新.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
       "stderr_tail": "",
       "ok": true
     },

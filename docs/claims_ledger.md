@@ -434,3 +434,4 @@
 | C422 | 真实 dgtf_oracle 中间跳转：integration→both→all，四层到达，契约1.0+收敛 stop | real cloud | docs/real_oracle_jumps_latest.json | mechanism |
 | C423 | I5 元数据补全：oracle跳转后空 view0 补 rounds_run/cap/stop_reason，标记 reconstructed | unit | scripts/test_view_metadata.py | mechanism |
 | C424 | 新真跑 oracle 跳转包严格 I5 通过：fidelity1.0、hard_failures=0、0→1→0→both→all | real cloud | docs/real_oracle_jumps_i5_pass_latest.json | mechanism |
+| C425 | 多来源 oracle 融合负结果：朴素融合66.6%，低于最佳单源77.6%；融合需校准 | simulation | docs/oracle_sources_simulation_latest.json | mechanism |

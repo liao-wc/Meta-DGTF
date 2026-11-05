@@ -1,0 +1,11 @@
+{
+  "schema": "dgtf.oracle_sources_simulation.v1",
+  "n": 20000,
+  "single": {
+    "question": 0.7331,
+    "decidability": 0.7755,
+    "runtime": 0.697
+  },
+  "fused": 0.6664,
+  "note": "三种来源各有噪声；融合目标接近 oracle 标签"
+}
