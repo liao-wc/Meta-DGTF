@@ -1,0 +1,114 @@
+{
+  "schema": "dgtf.visit_contract_dry.v1",
+  "source": "20261105_125307_访问契约验收2.packed.json",
+  "contracts": [
+    {
+      "layer": "1",
+      "action": "visit_contract",
+      "policy": "dialectic",
+      "subgoal": "把问题拆成可检验命题/子问题，给出证据链或明确证据缺口",
+      "needs": [
+        "subquestions",
+        "claims",
+        "evidence",
+        "decidability",
+        "prefix_contrast",
+        "tension_preserved",
+        "all_integration"
+      ],
+      "done_when": [
+        "至少一个可检验命题或子问题",
+        "证据/缺口二选一明确"
+      ],
+      "max_rounds": 1,
+      "route_end": "all"
+    },
+    {
+      "layer": "0",
+      "action": "visit_contract",
+      "policy": "dialectic",
+      "subgoal": "强制入口前缀：dialectic 未完，先补 0",
+      "needs": [
+        "unknown_kinds",
+        "boundary",
+        "falsifiers",
+        "retained_zero",
+        "prefix_contrast",
+        "tension_preserved",
+        "all_integration"
+      ],
+      "done_when": [
+        "至少一类未知被命名",
+        "给出边界/不可判定理由"
+      ],
+      "max_rounds": 3,
+      "route_end": "all"
+    },
+    {
+      "layer": "1",
+      "action": "visit_contract",
+      "policy": "dialectic",
+      "subgoal": "把问题拆成可检验命题/子问题，给出证据链或明确证据缺口",
+      "needs": [
+        "subquestions",
+        "claims",
+        "evidence",
+        "decidability",
+        "prefix_contrast",
+        "tension_preserved",
+        "all_integration"
+      ],
+      "done_when": [
+        "至少一个可检验命题或子问题",
+        "证据/缺口二选一明确"
+      ],
+      "max_rounds": 1,
+      "route_end": "all"
+    },
+    {
+      "layer": "all",
+      "action": "visit_contract",
+      "policy": "dialectic",
+      "subgoal": "状态任意跳：1 信号选中 all",
+      "needs": [
+        "answer",
+        "decision",
+        "integration_mode",
+        "residual_risks",
+        "provenance",
+        "falsifiers",
+        "prefix_contrast",
+        "tension_preserved",
+        "all_integration"
+      ],
+      "done_when": [
+        "回答直接回应用户问题",
+        "残余风险/边界被记录",
+        "区分 closure/reconstruction"
+      ],
+      "max_rounds": 3,
+      "route_end": "all"
+    }
+  ],
+  "route_answer_contract": {
+    "schema": "dgtf.route_answer_contract.v1",
+    "user_question": "如何理解创造与秩序的关系？",
+    "route_policy": "dialectic",
+    "route_start": "descend|ascend",
+    "route_end": "all",
+    "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+    "answer_must_include": [
+      "整合后的回答",
+      "保留的张力/未判定",
+      "残余风险",
+      "证伪条件"
+    ],
+    "must_not": [
+      "不得只报告流程已完成",
+      "不得把质量分/门禁当作用户问题已解决",
+      "不得隐藏未判定与残余风险"
+    ],
+    "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+  },
+  "note": "dry route; visit contract audit; no API"
+}
