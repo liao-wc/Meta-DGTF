@@ -360,3 +360,4 @@
 | C347 | 真云回答契约修复：descend 1→0，coverage 0.25→1.0，missing_after=[]，答案仍 unverified/false | real cloud | docs/real_answer_contract_repair_latest.json | mechanism |
 | C348 | App route 类显示回答契约修复：coverage_before→after、missing_before→after | App readout | scripts/test_readout_repair.py | mechanism |
 | C349 | 同模型盲评修复答案：direct_answer=2、falsifier=4、residual=4、unknowns=5、process_not_answer=2；非独立人类盲评 | review | docs/blind_review_repair_latest.json | mechanism |
+| C350 | 直接回答修复后同模型盲评：direct 5、falsifier 5、process_not_answer 4（此前 2/4/2） | review | docs/blind_review_direct_latest.json | mechanism |

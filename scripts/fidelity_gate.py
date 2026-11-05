@@ -345,6 +345,8 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_readout_repair.py"])})
     out["checks"].append({"name": "blind_review_repair",
                           "result": _run([PY, "scripts/test_blind_review_repair.py"])})
+    out["checks"].append({"name": "blind_review_direct",
+                          "result": _run([PY, "scripts/test_blind_review_direct.py"])})
     out["checks"].append({"name": "soul_acceptance",
                           "result": _run([PY, "scripts/acceptance_dgtf_soul.py"])})
     out["checks"].append({"name": "route_matrix_dry",
