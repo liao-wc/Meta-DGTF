@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 425,
+ "n": 426,
  "counts": {
-  "mechanism": 285,
+  "mechanism": 286,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -4318,6 +4318,16 @@
    "status": "mechanism",
    "paths": [
     "docs/big_spiral_oracle_fused_real_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C429",
+   "status": "mechanism",
+   "paths": [
+    "docs/real_oracle_case_matrix_latest.json"
    ],
    "exists": 1,
    "missing": [],

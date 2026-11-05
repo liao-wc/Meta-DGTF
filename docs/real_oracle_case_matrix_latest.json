@@ -1,0 +1,75 @@
+{
+  "schema": "dgtf.real_oracle_case_matrix.v1",
+  "n": 4,
+  "all_stop": true,
+  "all_two_attempts": true,
+  "route_sets": {
+    "heuristic_p3": [
+      "descend",
+      "dialectic_descend"
+    ],
+    "single_oracle": [
+      "descend",
+      "dialectic_descend"
+    ],
+    "subgoal_selector": [
+      "descend",
+      "dialectic_ascend"
+    ],
+    "fused_oracle": [
+      "descend",
+      "ascend"
+    ]
+  },
+  "cases": [
+    {
+      "case": "heuristic_p3",
+      "source": "docs/real_p3_switch_converge_latest.json",
+      "attempts": 2,
+      "routes": [
+        "descend",
+        "dialectic_descend"
+      ],
+      "stop": true,
+      "wall_s": 739.404,
+      "paused": false
+    },
+    {
+      "case": "single_oracle",
+      "source": "docs/big_spiral_dgtf_oracle_real_latest.json",
+      "attempts": 2,
+      "routes": [
+        "descend",
+        "dialectic_descend"
+      ],
+      "stop": true,
+      "wall_s": 822.078,
+      "paused": false
+    },
+    {
+      "case": "subgoal_selector",
+      "source": "docs/big_spiral_subgoal_real_latest.json",
+      "attempts": 2,
+      "routes": [
+        "descend",
+        "dialectic_ascend"
+      ],
+      "stop": true,
+      "wall_s": 690.852,
+      "paused": false
+    },
+    {
+      "case": "fused_oracle",
+      "source": "docs/big_spiral_oracle_fused_real_latest.json",
+      "attempts": 2,
+      "routes": [
+        "descend",
+        "ascend"
+      ],
+      "stop": true,
+      "wall_s": 411.494,
+      "paused": false
+    }
+  ],
+  "note": "4 个真实案例全部 2 次尝试收敛；路线不同；n=4 不足以证明优劣"
+}
