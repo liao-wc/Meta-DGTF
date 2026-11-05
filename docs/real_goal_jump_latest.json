@@ -1,0 +1,54 @@
+{
+  "schema": "dgtf.real_goal_jump.v1",
+  "source": "20261106_044500_规则如何影响创新.packed.json",
+  "executed": [
+    "0",
+    "1",
+    "0",
+    "0",
+    "0",
+    "both"
+  ],
+  "goal_jumps": [
+    {
+      "layer": "0",
+      "action": "jump_request",
+      "why": "目标导向：上圈有新增，重复本层（剩 1）",
+      "entry_policy": "dialectic",
+      "enforced": true,
+      "shadow": false
+    },
+    {
+      "layer": "0",
+      "action": "jump_request",
+      "why": "目标导向：上圈有新增，重复本层（剩 0）",
+      "entry_policy": "dialectic",
+      "enforced": true,
+      "shadow": false
+    },
+    {
+      "layer": "both",
+      "action": "jump_request",
+      "why": "目标导向：无新增，探索未覆盖层 both",
+      "entry_policy": "dialectic",
+      "enforced": true,
+      "shadow": false
+    },
+    {
+      "layer": "both",
+      "action": "jump_request",
+      "why": "目标导向：上圈有新增，重复本层（剩 1）",
+      "entry_policy": "dialectic",
+      "enforced": true,
+      "shadow": false
+    }
+  ],
+  "paused": true,
+  "budget": {
+    "raw_max_tokens": 600000,
+    "effective_stop": 540000,
+    "used_tokens": 547988,
+    "hard_hit": true
+  },
+  "note": "真实目标导向：0有新增→重复0两次；0无新增→探索both；both有新增→重复both；预算截断"
+}
