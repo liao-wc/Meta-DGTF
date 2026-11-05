@@ -6,7 +6,8 @@
 - `/api/dashboard` 前端超时从 30s 提升到 90s；
 - dashboard `fresh=1` 不再强制全库重扫，使用目录签名缓存；
 - Live 读数启动同步预热 + 15s 缓存；
-- 即使 `live_readout` 暂时未返回，页面也先渲染「Live 读数 · 14 类 / 加载中…」占位。
+- 即使 `live_readout` 暂时未返回，页面也先渲染「Live 读数 · 14 类 / 加载中…」占位；
+- 读数台保持打开时，每 30 秒自动刷新一次 Live 区块。
 
 ## 2. 验证
 - App selftest 481/0；
