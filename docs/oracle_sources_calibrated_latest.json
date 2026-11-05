@@ -1,0 +1,16 @@
+{
+  "schema": "dgtf.oracle_sources_calibrated.v1",
+  "n": 20000,
+  "weights": {
+    "question": 1.01,
+    "decidability": 1.24,
+    "runtime": 0.833
+  },
+  "best_single": {
+    "source": "decidability",
+    "accuracy": 0.7755,
+    "hit": 0.8314
+  },
+  "calibrated_fusion": 0.9198,
+  "note": "按 log-odds 校准来源权重；对比最佳单源"
+}

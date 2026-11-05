@@ -5,6 +5,23 @@ from typing import Any
 from dgtf_v2.subgoal import infer_from_pack
 
 
+def fuse_hints(hints: dict[str, str], weights: dict[str, float],
+               fallback: str = "integration") -> dict[str, Any]:
+    """按来源可靠性加权融合；票数不足时回退。"""
+    votes: dict[str, float] = {}
+    for src, need in (hints or {}).items():
+        w = float((weights or {}).get(src, 1.0))
+        votes[need] = votes.get(need, 0.0) + w
+    if not votes:
+        return {"schema": "dgtf.oracle_fusion.v1", "need": fallback,
+                "confidence": 0.0, "votes": {}, "fallback": True}
+    need = max(votes, key=votes.get)
+    total = sum(votes.values()) or 1.0
+    return {"schema": "dgtf.oracle_fusion.v1", "need": need,
+            "confidence": round(votes[need] / total, 3), "votes": votes,
+            "fallback": False}
+
+
 def fuse_oracle_sources(pack: dict) -> dict[str, Any]:
     votes: dict[str, float] = {}
     srcs = []
