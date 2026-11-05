@@ -9575,6 +9575,24 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/router/status":
             return self._json(_router_status())
 
+        if p == "/api/readout/latest":
+            try:
+                _recs = sorted(oi.scan(force=True),
+                               key=lambda r: float(r.get("mtime") or 0), reverse=True)
+                _name, _packed = "", {}
+                for _r in _recs:
+                    if str(_r.get("kind") or "") != "md" or not _r.get("has_packed"):
+                        continue
+                    _p = oi.read_packed(str(_r.get("name") or ""))
+                    if ((_p.get("layer_scheduler") or {}).get("executed_layers")):
+                        _name, _packed = str(_r.get("name") or ""), _p
+                        break
+                if not _name:
+                    return self._json({"ok": False, "error": "没有可读的最近产物"}, 404)
+                return self._json({"ok": True, "name": _name,
+                                   "readout": roc.build_readout(_packed)})
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/dashboard":
             if str((q.get("fresh") or [""])[0]) in ("1", "true", "yes"):
                 dash.invalidate()

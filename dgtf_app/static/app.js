@@ -2902,12 +2902,44 @@ function renderHistory(tasks, hist) {
   }).join('') || '<div class="muted empty" style="padding:14px">还没有通过工作台跑过。</div>';
 }
 
+function fmtReadoutVal(v) {
+  if (v == null) return '';
+  if (Array.isArray(v)) return v.map(fmtReadoutVal).join(' / ');
+  if (typeof v === 'object') { try { return JSON.stringify(v); } catch (_) { return String(v); } }
+  return String(v);
+}
+
+async function loadLatestReadout() {
+  const box = document.getElementById('stats-body');
+  if (!box) return;
+  try {
+    const d = await api('/api/readout/latest');
+    if (!d || !d.ok) return;
+    const r = d.readout || {};
+    const cats = r.categories || [];
+    let html = '<div class="dash-readout">'
+      + '<div class="dash-cap-head"><span class="chip">最新产物统一读数</span>'
+      + '<span class="dash-cap-note">' + esc(String(d.name || '')) + ' · '
+      + esc(String(r.n_categories || cats.length)) + ' 类</span></div>';
+    cats.forEach(function (c) {
+      const items = (c.items || []).map(function (i) {
+        return esc(String(i.label || i.key || '')) + '：' + esc(fmtReadoutVal(i.value));
+      }).join(' · ');
+      html += '<div class="stat-row"><span class="stat-k">' + esc(String(c.label || c.id || ''))
+        + '</span><span class="stat-v">' + items + '</span></div>';
+    });
+    html += '</div>';
+    box.insertAdjacentHTML('beforeend', html);
+  } catch (_) { /* 读数失败不拖垮读数台 */ }
+}
+
 async function loadDash() {
   try {
     const d = await api('/api/dashboard?fresh=1');
     dashData = d;
     renderDash(d);
     renderHistory(d.tasks, d.history);
+    loadLatestReadout();
   } catch (e) {
     const box = $('#stats-body');
     if (box) box.innerHTML = `<div class="muted">读取失败：${esc(e.message)}</div>`;
