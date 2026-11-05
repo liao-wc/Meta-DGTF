@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 416,
+ "n": 418,
  "counts": {
-  "mechanism": 276,
+  "mechanism": 278,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -4228,6 +4228,26 @@
    "status": "mechanism",
    "paths": [
     "docs/real_dgtf_oracle_p3_replay_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C420",
+   "status": "mechanism",
+   "paths": [
+    "docs/dgtf_oracle_accuracy_sweep_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C421",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_dgtf_oracle_jump.py"
    ],
    "exists": 1,
    "missing": [],

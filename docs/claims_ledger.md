@@ -429,3 +429,5 @@
 | C417 | dgtf_oracle 作为 CLI selector：descend→dialectic_descend 连选，跳固定 cycle | dry | docs/big_spiral_dgtf_oracle_dry_latest.json | mechanism |
 | C418 | 真实 dgtf_oracle CLI：descend检查点→dialectic_descend收敛 stop；822s | real cloud | docs/big_spiral_dgtf_oracle_real_latest.json | mechanism |
 | C419 | dgtf_oracle 同族方向校准：真实P3检查点包选 dialectic_ascend，精确命中真实第二条 | replay | docs/real_dgtf_oracle_p3_replay_latest.json | mechanism |
+| C420 | dgtf_oracle 标签准确率扫描：50%→68.9%，80%→87.1%，100%→100% oracle | simulation | docs/dgtf_oracle_accuracy_sweep_latest.json | mechanism |
+| C421 | dgtf_oracle 中间跳转：construct→1/ascend，integration→both/dialectic；engine DGTF_ORACLE_JUMPS opt-in | unit | scripts/test_dgtf_oracle_jump.py | mechanism |

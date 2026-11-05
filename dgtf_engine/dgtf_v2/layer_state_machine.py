@@ -323,6 +323,26 @@ class LayerScheduler:
                     _miss, "强制入口前缀：%s 未完，先补 %s" % (self.entry_policy, _miss))
             return {}
         end = str((self.goal or {}).get("end") or "")
+        # ★ [dgtf_oracle jumps] opt-in：中间状态跳转也由 oracle 决定。
+        try:
+            _orj = str(__import__("os").environ.get(
+                "DGTF_ORACLE_JUMPS", "off")).strip().lower() in (
+                    "1", "on", "true", "yes")
+        except Exception:  # noqa: BLE001
+            _orj = False
+        if _orj:
+            try:
+                from dgtf_v2.dgtf_oracle import DGTFOracle
+                _op = {"question": str(getattr(self, "question", "") or ""),
+                       "layer_scheduler": {"goal": self.goal or {},
+                                           "state": self.state,
+                                           "trace": self.trace}}
+                _oj = DGTFOracle().choose_jump(_op)
+                _ol = str(_oj.get("layer") or "")
+                if _ol and _ol not in executed_set and _ol != end:
+                    return self.request_jump(_ol, str(_oj.get("why") or "dgtf_oracle 跳转"))
+            except Exception:  # noqa: BLE001
+                pass
         # ★ [goal-directed] opt-in：有新增先重复（重复收益）；无新增再探索。
         #   与 coverage 探索不同：不为覆盖而覆盖，只为终局推进。
         try:
