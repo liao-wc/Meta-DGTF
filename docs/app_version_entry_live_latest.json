@@ -1,12 +1,13 @@
 ﻿{
-    "app_version":  "2.3.9",
-    "latest":  "2.3.9",
+    "app_version":  "2.3.10",
+    "latest":  "2.3.10",
     "available":  false,
     "backend_changed":  false,
     "frontend_changed":  false,
-    "cache_tag":  "2.3.9-restart-entry",
+    "cache_tag":  "2.3.10-safe-restart",
     "has_sidebar_button":  true,
     "has_version_check":  true,
     "has_enter_handler":  true,
-    "has_restart_handler":  true
+    "has_restart_handler":  true,
+    "has_busy_guard":  true
 }
