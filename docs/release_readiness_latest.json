@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.release_readiness.v1",
- "app_version": "2.3.11",
+ "app_version": "2.3.12",
  "engine_version": "V2.3.1",
  "gate": {
   "pass": 144,
