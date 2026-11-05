@@ -398,3 +398,4 @@
 | C386 | 截断语义：paused/budget_hit → stop=false、action=resume；runner 不换路不误停 | unit | scripts/test_paused_resume.py | mechanism |
 | C387 | 真实截断：低预算 attempt1 paused/budget_hit → resume，外层不换路 | real cloud | docs/big_spiral_paused_real_latest.json | mechanism |
 | C388 | 真实暂停自动续跑：attempt1 paused → attempt2 同路线 descend（resume_of=1），未换路；仍截断 | real cloud | docs/big_spiral_resume_real_latest.json | mechanism |
+| C389 | 真实暂停→同路线续跑→收敛停止：attempt1 descend paused；attempt2 descend resume_of1，契约1、命题收敛、stop | real cloud | docs/big_spiral_resume_complete_real_latest.json | mechanism |
