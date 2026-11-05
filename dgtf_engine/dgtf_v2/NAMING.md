@@ -1,6 +1,6 @@
-# Meta-DGTF-道生三阶模型 · 版本命名与迭代规范
+﻿# Meta-DGTF-道生三阶模型 · 版本命名与迭代规范
 
-当前版本：**V2.3.1**（版本同步，行为同 V2.3.0；App 2.3.4）
+当前版本：**V2.3.1**（版本同步，行为同 V2.3.0；App 2.3.5）
 上一基线：V2.1.0（历史谱系融合）
 历史归档：V1.x（dgtf_engine/dgtf_v1/ 与 V1 历史归档）
 
@@ -19,13 +19,13 @@
 | 对象 | 命名 |
 |---|---|
 | 生产引擎 | dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.3.1.py |
-| App | 2.3.4（读数台 5/5 门禁 + I6 隔离 + 初衷保真） |
+| App | 2.3.5（统一读数台 13 类 + 帧/入口可见 + 读数导出） |
 | V2 核心 | dgtf_engine/dgtf_v2/ |
 | 融合实现 | Meta-DGTF-V2.3.1.py 内联（history + behavior；融合目标版本仍为 2.2.0 谱系） |
 | 历史清单 | dgtf_engine/dgtf_v2/history_manifest.json（数据） |
 | 单引擎融合判据 | dgtf_engine/dgtf_v2/tests_inline_fusion.py |
 | 主版本标签 | V2.3.1 |
-| App 发布标签 | app-V2.3.4 |
+| App 发布标签 | app-V2.3.5 |
 | Engine 发布标签 | engine-V2.3.1 |
 | 发布说明 | docs/releases/V2.3.1.md |
 | 收束报告 | V2.3.1-收束报告.md |

@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.readout_catalog_test.v1",
- "n_categories": 12,
+ "n_categories": 13,
  "categories": [
   "route",
   "process",
@@ -12,6 +12,7 @@
   "evidence",
   "feedback",
   "budget",
+  "timeline",
   "diagnostics",
   "dgtf"
  ]

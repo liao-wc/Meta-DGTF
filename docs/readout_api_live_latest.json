@@ -3,7 +3,7 @@
     "readout":  {
                     "schema":  "dgtf.readout.v1",
                     "ok":  true,
-                    "n_categories":  12,
+                    "n_categories":  13,
                     "categories":  [
                                        {
                                            "id":  "route",
@@ -354,6 +354,73 @@
                                                              "label":  "used_tokens",
                                                              "value":  "543317",
                                                              "source":  "budget.used_tokens"
+                                                         }
+                                                     ]
+                                       },
+                                       {
+                                           "id":  "timeline",
+                                           "title":  "事件时间线",
+                                           "source":  "layer_scheduler.trace",
+                                           "items":  [
+                                                         {
+                                                             "key":  "ev_00",
+                                                             "label":  "policy 排队",
+                                                             "value":  "→descend",
+                                                             "source":  "layer_scheduler.trace[0]"
+                                                         },
+                                                         {
+                                                             "key":  "ev_01",
+                                                             "label":  "计划执行",
+                                                             "value":  "0",
+                                                             "source":  "layer_scheduler.trace[1]"
+                                                         },
+                                                         {
+                                                             "key":  "ev_02",
+                                                             "label":  "执行完成",
+                                                             "value":  "0（1 圈）",
+                                                             "source":  "layer_scheduler.trace[2]"
+                                                         },
+                                                         {
+                                                             "key":  "ev_03",
+                                                             "label":  "计划执行",
+                                                             "value":  "1",
+                                                             "source":  "layer_scheduler.trace[3]"
+                                                         },
+                                                         {
+                                                             "key":  "ev_04",
+                                                             "label":  "状态增层",
+                                                             "value":  "both：状态要求增加缺失层",
+                                                             "source":  "layer_scheduler.trace[4]"
+                                                         },
+                                                         {
+                                                             "key":  "ev_05",
+                                                             "label":  "执行完成",
+                                                             "value":  "1（5 圈）",
+                                                             "source":  "layer_scheduler.trace[5]"
+                                                         },
+                                                         {
+                                                             "key":  "ev_06",
+                                                             "label":  "跳 policy",
+                                                             "value":  "ascend→descend",
+                                                             "source":  "layer_scheduler.trace[6]"
+                                                         },
+                                                         {
+                                                             "key":  "ev_07",
+                                                             "label":  "policy 帧压入",
+                                                             "value":  "policy=descend end=0 depth=2",
+                                                             "source":  "layer_scheduler.trace[7]"
+                                                         },
+                                                         {
+                                                             "key":  "ev_08",
+                                                             "label":  "计划执行",
+                                                             "value":  "1",
+                                                             "source":  "layer_scheduler.trace[8]"
+                                                         },
+                                                         {
+                                                             "key":  "ev_09",
+                                                             "label":  "执行完成",
+                                                             "value":  "1（5 圈）",
+                                                             "source":  "layer_scheduler.trace[9]"
                                                          }
                                                      ]
                                        },
