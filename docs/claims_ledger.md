@@ -332,3 +332,4 @@
 | C318 | App 读数台可下载 readout JSON | App | scripts/test_app_route_visibility.py | mechanism |
 | C320 | App 2.3.8 侧边栏新版本入口 live 返回/资产齐全 | live App | docs/app_version_entry_live_latest.json | mechanism |
 | C321 | 新版本入口区分 backend_changed/frontend_changed：仅后端改动时重启 | live App | docs/app_version_entry_live_latest.json；手动 mtime 注入 | mechanism |
+| C322 | 新 dialectic 起点前缀 1,0,1 已真云完成；预算停在 both，未到 all | real cloud | docs/cloud_dialectic_start_real_latest.json | mechanism |

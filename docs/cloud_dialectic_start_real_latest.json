@@ -1,0 +1,41 @@
+{
+  "schema": "dgtf.cloud_dialectic_start_real.v1",
+  "source": "20261105_084911_如何理解创造与秩序的关系.packed.json",
+  "policy": "dialectic",
+  "entry": "dialectic",
+  "dialectic_entry": "descend",
+  "goal": {
+    "policy": "dialectic",
+    "start": "1",
+    "start_layers": [
+      "1",
+      "0",
+      "1"
+    ],
+    "start_policies": [
+      "descend",
+      "ascend"
+    ],
+    "start_completed": true,
+    "end": "all",
+    "started": true,
+    "reached_end": false,
+    "traversed": [
+      "1",
+      "0",
+      "both"
+    ],
+    "can_stop": false
+  },
+  "executed_layers": [
+    "1",
+    "0",
+    "1",
+    "both"
+  ],
+  "tokens": 1141897,
+  "calls": 144,
+  "answer_ready": false,
+  "answer_quality": "unverified",
+  "note": "new dialectic start prefix 1,0,1 real-run complete; budget stopped at both; not to all"
+}

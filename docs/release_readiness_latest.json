@@ -8,9 +8,9 @@
  },
  "claims": {
   "ok": true,
-  "n": 319,
+  "n": 320,
   "counts": {
-   "mechanism": 179,
+   "mechanism": 180,
    "speculative": 5,
    "metaphor": 1,
    "partial": 9,
@@ -23,7 +23,7 @@
   "line": "PASS app_selftest: PASS 481 / FAIL 0（rc=0）"
  },
  "cloud_endpoints_ok": true,
- "cloud_dialectic_start_ok": false,
+ "cloud_dialectic_start_ok": true,
  "tags_count": 338,
  "latest_tags": [
   "engine-V2.2.98",
@@ -33,7 +33,6 @@
   "engine-v1.30.4"
  ],
  "blockers": [
-  "new dialectic start prefix not real-run verified",
   "newest policy blind overall <4 (A=3/B=2)",
   "external synthesis blind overall <4 (C=3)",
   "no external human blind review on record",
