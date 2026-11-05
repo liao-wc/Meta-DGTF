@@ -341,3 +341,4 @@
 | C328 | dry 嵌套 policy：0/1/0/1/both/all 多次访问，每次 rounds_run=1，policy 帧可返回 | dry route | docs/dry_evidence/20261105_073959_*.packed.json | mechanism |
 | C329 | 真云 dialectic descend one-round 完整到达 all：1,0,1,both,all，各层 rounds_run=1/rounds_cap=1 | real cloud | docs/cloud_dialectic_one_round_full_latest.json | mechanism |
 | C330 | 层访问默认 1 圈；带小目标/小问题的跳转访问可在层内多圈（上限 DGTF_LAYER_SUBGOAL_MAX，默认3），解决后回路线 | engine source | dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.3.1.py | mechanism |
+| C331 | 离线灵魂验收 9/9：三入口/单圈/小目标/App读数台/真跑证据 | acceptance | docs/acceptance_dgtf_soul_latest.json | mechanism |

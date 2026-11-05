@@ -1,0 +1,77 @@
+# -*- coding: utf-8 -*-
+"""DGTF soul acceptance (offline/no API).
+
+验收目标：三入口路线、层一圈默认、小目标多圈、App 读数台、版本入口、
+以及已有真跑证据。真实 API 不在本验收内，避免余额不足时误触发。
+"""
+from __future__ import annotations
+import json, subprocess, sys, time
+from pathlib import Path
+
+ROOT = Path('.').resolve()
+PY = sys.executable
+
+CHECKS = [
+    ('layer_one_round_source', ['scripts/test_layer_one_round_visit.py']),
+    ('revisit_one_round_dry', ['scripts/test_revisit_one_round_dry.py']),
+    ('nested_policy_one_round_dry', ['scripts/test_nested_policy_one_round_dry.py']),
+    ('one_round_full_real_evidence', ['scripts/test_one_round_full_real.py']),
+    ('layer_one_round_real_evidence', ['scripts/test_layer_one_round_real.py']),
+    ('app_version_entry_live', ['scripts/test_app_version_entry_live.py']),
+    ('dashboard_readout_live', ['scripts/test_dashboard_readout_live.py']),
+    ('readout_api_evidence', ['scripts/test_readout_api_evidence.py']),
+    ('route_visibility', ['scripts/test_app_route_visibility.py']),
+]
+
+def run(cmd):
+    p = subprocess.run([PY] + cmd, cwd=str(ROOT), text=True,
+                       capture_output=True, encoding='utf-8', errors='replace')
+    return {'cmd': cmd, 'rc': p.returncode,
+            'stdout_tail': (p.stdout or '')[-500:],
+            'stderr_tail': (p.stderr or '')[-500:], 'ok': p.returncode == 0}
+
+def main():
+    results = []
+    for name, cmd in CHECKS:
+        r = run(cmd)
+        results.append({'name': name, **r})
+    engine = ROOT / 'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.3.1.py'
+    src = engine.read_text(encoding='utf-8', errors='replace')
+    static = {
+        'DGTF_LAYER_ONE_ROUND': 'DGTF_LAYER_ONE_ROUND' in src,
+        'DGTF_LAYER_SUBGOAL_MAX': 'DGTF_LAYER_SUBGOAL_MAX' in src,
+        '_visit_subgoal': '_visit_subgoal' in src,
+        'subgoal_why_jump': '本次层访问小目标' in src,
+        'dialectic_start_contract': (lambda t: 'start_layers' in t and 'reached_end' in t)((ROOT / 'dgtf_engine/dgtf_v2/traversal_goal.py').read_text(encoding='utf-8', errors='replace')),
+    }
+    app = ROOT / 'dgtf_app/server.py'
+    app_src = app.read_text(encoding='utf-8', errors='replace')
+    import re
+    m = re.search(r'APP_VERSION\s*=\s*"([^"]+)"', app_src)
+    app_version = m.group(1) if m else ''
+    static['app_version'] = app_version
+    static['app_version_ok'] = app_version >= '2.3.15'
+    ok = all(r['ok'] for r in results) and all(v for k, v in static.items()
+             if k not in ('app_version',))
+    out = {
+        'schema': 'dgtf.soul_acceptance.v1',
+        'ts': time.strftime('%Y-%m-%d %H:%M:%S'),
+        'ok': bool(ok),
+        'checks': results,
+        'static': static,
+        'real_api': 'not run (DeepSeek 402 insufficient balance)',
+        'philosophical_goal': 'unproven; engineering runtime only',
+    }
+    p = ROOT / 'docs/acceptance_dgtf_soul_latest.json'
+    p.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding='utf-8')
+    print(json.dumps({'ok': ok, 'passed': sum(1 for r in results if r['ok']),
+                      'total': len(results), 'static': static}, ensure_ascii=False))
+    for r in results:
+        print(('PASS' if r['ok'] else 'FAIL'), r['name'])
+        if not r['ok']:
+            print(r['stdout_tail'])
+            print(r['stderr_tail'])
+    return 0 if ok else 1
+
+if __name__ == '__main__':
+    raise SystemExit(main())
