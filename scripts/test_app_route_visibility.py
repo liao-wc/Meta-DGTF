@@ -12,4 +12,5 @@ assert 'dialectic 入口切换' in s
 assert '帧 push/return' in s
 assert '统一读数台' in s and '/readout' in s and 'renderReadout' in s
 assert 'readout-dl' in s and '下载读数 JSON' in s
+assert 'readout-filter' in s and 'data-readout-row' in s
 print('TOTAL 0 FAIL')

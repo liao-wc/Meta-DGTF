@@ -3938,17 +3938,18 @@ async function renderReadout(name) {
     if (!cats.length) return '';
     const cards = cats.map(c => {
       const rows = (c.items || []).map(it =>
-        '<div style="display:flex;gap:8px;border-bottom:1px solid #eee;padding:3px 0">'
+        '<div data-readout-row="1" style="display:flex;gap:8px;border-bottom:1px solid #eee;padding:3px 0">'
         + '<span style="color:#666;min-width:120px">' + esc(it.label) + '</span>'
         + '<span style="flex:1;white-space:pre-wrap">' + esc(it.value) + '</span>'
         + '<span style="color:#aaa;font-size:11px">' + esc(it.source) + '</span></div>').join('');
-      return '<div style="border:1px solid #ddd;border-radius:6px;padding:8px;min-width:280px;flex:1">'
+      return '<div data-readout-card="1" style="border:1px solid #ddd;border-radius:6px;padding:8px;min-width:280px;flex:1">'
         + '<div style="font-weight:600;margin-bottom:4px">' + esc(c.title) + '</div>'
         + '<div style="font-size:11px;color:#999;margin-bottom:4px">来源：' + esc(c.source) + '</div>'
         + rows + '</div>';
     }).join('');
     return '<details style="margin:8px 0 14px"><summary style="cursor:pointer;font-weight:600">'
       + '📊 统一读数台 · ' + esc(cats.length) + ' 类（可追溯投影，不是道本身）</summary>'
+      + '<div style="margin-top:8px"><input type="text" class="readout-filter" placeholder="筛选读数 / 来源…" style="width:100%;padding:5px"></div>'
       + '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">' + cards + '</div>'
       + '<div style="margin-top:8px"><button type="button" class="readout-dl" data-name="'
       + esc(name) + '" style="cursor:pointer">下载读数 JSON</button></div>'
@@ -3970,6 +3971,23 @@ document.addEventListener('click', async function (e) {
     document.body.appendChild(a); a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   } catch (err) { alert('读数下载失败：' + (err && err.message ? err.message : err)); }
+});
+
+document.addEventListener('input', function (e) {
+  const inp = e.target && e.target.classList && e.target.classList.contains('readout-filter') ? e.target : null;
+  if (!inp) return;
+  const root = inp.closest('details');
+  if (!root) return;
+  const q = String(inp.value || '').trim().toLowerCase();
+  root.querySelectorAll('[data-readout-card]').forEach(function (card) {
+    let any = false;
+    card.querySelectorAll('[data-readout-row]').forEach(function (row) {
+      const hit = !q || String(row.textContent || '').toLowerCase().indexOf(q) >= 0;
+      row.style.display = hit ? '' : 'none';
+      if (hit) any = true;
+    });
+    card.style.display = any ? '' : 'none';
+  });
 });
 
 async function renderPackedCard(name) {
