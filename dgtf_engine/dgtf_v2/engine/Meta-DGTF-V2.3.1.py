@@ -25321,6 +25321,28 @@ class MetaDGTF:
                 return packed
             summ["answer"] = new_text
             new_audit = audit_answer_text(policy, new_text)
+            _attempts = 1
+            # ★ 二修：若第一次仍缺“整合后的回答”，单独补一段整合，不改写全文。
+            if new_audit.get("missing"):
+                try:
+                    _missing2 = "、".join(map(str, new_audit.get("missing") or []))
+                    _sys2 = ("你是整合补充器。只输出一段，不要重复全文、不要解释过程。\n"
+                             "把四层结果整合成对原问题的直接回答，并保留未判定、残余风险与证伪条件。")
+                    _user2 = ("【原问题】\n" + str(packed.get("question") or "") + "\n\n"
+                              "【当前答案】\n" + new_text[:5000] + "\n\n"
+                              "【仍缺】" + _missing2 + "\n\n"
+                              "请只输出一段“整合后的回答”，必须包含“整合”二字，直接回应原问题。")
+                    _extra = self.llm.call(_sys2, _user2, 0.2, 1200,
+                                           stage="contract_repair2",
+                                           cost_stage="contract_repair2")
+                    _extra = str(_extra or "").strip()
+                    if _extra:
+                        new_text = (new_text + "\n\n【整合后的回答（二次修复）】\n" + _extra).strip()
+                        summ["answer"] = new_text
+                        new_audit = audit_answer_text(policy, new_text)
+                        _attempts = 2
+                except Exception:  # noqa: BLE001
+                    pass
             packed["route_answer_audit"] = new_audit
             q["answer_contract_missing"] = list(new_audit.get("missing") or [])
             q["answer_ready"] = False
@@ -25334,7 +25356,8 @@ class MetaDGTF:
                 "missing_after": list(new_audit.get("missing") or []),
                 "coverage_before": audit.get("coverage"),
                 "coverage_after": new_audit.get("coverage"),
-                "llm_stage": "contract_repair",
+                "attempts": _attempts,
+                "llm_stage": "contract_repair" if _attempts == 1 else "contract_repair+2",
             }
             try:
                 packed["llm_calls"] = int(getattr(self.llm, "total_calls", 0) or packed.get("llm_calls") or 0)
