@@ -4,12 +4,12 @@ import json
 from pathlib import Path
 ROOT=Path('.').resolve()
 d=json.loads((ROOT/'docs/app_version_entry_live_latest.json').read_text(encoding='utf-8-sig'))
-assert d.get('app_version')=='2.3.13', d
-assert d.get('latest')=='2.3.13', d
+assert d.get('app_version')=='2.3.15', d
+assert d.get('latest')=='2.3.15', d
 assert d.get('available') is False, d
 assert d.get('backend_changed') is False, d
 assert d.get('frontend_changed') is False, d
-assert d.get('cache_tag')=='2.3.13-version-entry', d
+assert d.get('cache_tag')=='2.3.15-dsh-title', d
 assert d.get('has_busy_guard') is True, d
 assert d.get('button_hidden_default') is True, d
 assert d.get('has_hide_logic') is True, d
