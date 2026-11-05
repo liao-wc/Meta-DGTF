@@ -17,6 +17,7 @@ assert 'c.outputs && c.outputs.count != null' in s
 assert 'position:absolute;right:10px;bottom:9px' in css and 'max-width:104px' in css and '.version-hint{display:none' in css
 assert '/api/readout/latest' in s and 'dash-readout' in s and 'dash-live-readout' in s
 assert 'Live 读数 · 14 类' in s and '加载中…' in s
+assert '_liveReadoutTimer' in s and 'setInterval' in s
 assert '_dashboardRead' in s
 assert '/api/readout/latest' in sv and 'roc.build_readout' in sv
 assert 'backend_changed' in sv and 'runner.list_tasks' in sv

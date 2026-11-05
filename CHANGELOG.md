@@ -1,7 +1,7 @@
 【App 2.3.12（2026-11-05，PATCH · 读数台稳定性）】
 
 【主题】App 2.3.11 → 2.3.12：dashboard 90s 超时 + Live 占位，避免读数台超时丢区块。
-【改动】前端 dashboard 90s；Live 占位；缓存串 2.3.12。
+【改动】前端 dashboard 90s；Live 占位；30s 自动刷新；缓存串 2.3.12。
 【验证】App selftest 481/0；fidelity 144/144；首次 4.4s / 预热 0.2s。
 
 【App 2.3.11（2026-11-05，PATCH · 读数台 Live 14 类同步区块）】

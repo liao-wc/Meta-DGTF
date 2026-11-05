@@ -2951,6 +2951,11 @@ async function loadDash() {
     renderDash(d);
     renderHistory(d.tasks, d.history);
     if (!d.live_readout || !d.live_readout.ok) loadLatestReadout();
+    if (window._liveReadoutTimer) clearInterval(window._liveReadoutTimer);
+    window._liveReadoutTimer = setInterval(function () {
+      const panel = document.getElementById('dash-stats');
+      if (panel && panel.classList.contains('active')) loadLatestReadout();
+    }, 30000);
   } catch (e) {
     const box = $('#stats-body');
     if (box) box.innerHTML = `<div class="muted">读取失败：${esc(e.message)}</div>`;
