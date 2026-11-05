@@ -41,10 +41,10 @@ def run_engine(cand, question, dry=True, max_tokens=20000, max_minutes=3, resume
     if packs:
         pack=json.loads(packs[0].read_text(encoding='utf-8'))
     if pack.get('paused'):
-        cks=sorted((ROOT/'outputs/_run_ckpt').glob('*.json'),
-                   key=lambda p:p.stat().st_mtime,reverse=True)
-        if cks:
-            pack['_resume_ckpt']=str(cks[0])
+        from dgtf_v2.ckpt_binding import bind_resume_ckpt
+        _ck=bind_resume_ckpt(pack,ROOT/'outputs/_run_ckpt')
+        if _ck:
+            pack['_resume_ckpt']=_ck
     q=pack.get('quality') or {}; g=(pack.get('layer_scheduler') or {}).get('goal') or {}
     ans=str((q.get('answer_summary') or {}).get('answer') or '')
     d=decide_stop(pack.get('route_answer_audit'),pack.get('thesis_audit'),ans,
@@ -61,13 +61,19 @@ def main():
     ap.add_argument('--max-tokens',type=int,default=0)
     ap.add_argument('--max-minutes',type=float,default=0)
     ap.add_argument('--out',default='')
+    ap.add_argument('--resume-max-tokens',type=int,default=600000)
+    ap.add_argument('--resume-max-minutes',type=float,default=10)
     a=ap.parse_args()
     dry=not a.real
     _mt=a.max_tokens or (20000 if dry else 400000)
     _mm=a.max_minutes or (3 if dry else 8)
     started=time.time()
     def call(cand):
-        return run_engine(cand,cand['question'],dry=dry,max_tokens=_mt,max_minutes=_mm,
+        mt=_mt; mm=_mm
+        if cand.get('resume'):
+            mt=max(_mt,int(a.resume_max_tokens or 0))
+            mm=max(_mm,float(a.resume_max_minutes or 0))
+        return run_engine(cand,cand['question'],dry=dry,max_tokens=mt,max_minutes=mm,
                           resume_ckpt=cand.get('resume_ckpt',''))['pack']
     def resume(cand):
         return call(cand)
