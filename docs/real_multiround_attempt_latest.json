@@ -1,0 +1,42 @@
+{
+  "schema": "dgtf.real_multiround_attempt.v1",
+  "source": "20261105_160417_规则如何影响创新.packed.json",
+  "goal": {
+    "policy": "dialectic",
+    "start": "1",
+    "start_layers": [
+      "1",
+      "0",
+      "1"
+    ],
+    "start_policies": [
+      "descend",
+      "ascend"
+    ],
+    "start_completed": true,
+    "end": "all",
+    "started": true,
+    "reached_end": false,
+    "traversed": [
+      "1",
+      "0"
+    ],
+    "can_stop": false
+  },
+  "executed": [
+    "1",
+    "0",
+    "1"
+  ],
+  "views": {
+    "0": {
+      "rounds_run": null,
+      "rounds_cap": null,
+      "stop_reason": null
+    }
+  },
+  "paused": true,
+  "tokens": 491621,
+  "calls": 84,
+  "note": "DGTF_LAYER_ONE_ROUND=0 + rounds=2 + policy_plan 尝试；15 分钟墙钟到，暂停待续；未观测到完成的多圈"
+}

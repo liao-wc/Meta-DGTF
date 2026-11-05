@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 352,
+ "n": 353,
  "counts": {
-  "mechanism": 212,
+  "mechanism": 213,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -3588,6 +3588,16 @@
    "status": "mechanism",
    "paths": [
     "docs/real_contract_repair_full_dialectic_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C355",
+   "status": "mechanism",
+   "paths": [
+    "docs/real_multiround_attempt_latest.json"
    ],
    "exists": 1,
    "missing": [],

@@ -23,6 +23,7 @@ CHECKS = [
     ('real_contract_repair_dialectic', ['scripts/test_real_contract_repair_dialectic.py']),
     ('contract_repair2_probe', ['scripts/test_contract_repair2_probe.py']),
     ('real_repair_full_dialectic', ['scripts/test_real_repair_full_dialectic.py']),
+    ('real_multiround_attempt', ['scripts/test_real_multiround_attempt.py']),
     ('readout_repair', ['scripts/test_readout_repair.py']),
     ('blind_review_repair', ['scripts/test_blind_review_repair.py']),
     ('blind_review_direct', ['scripts/test_blind_review_direct.py']),
