@@ -369,3 +369,9 @@
 | C356 | 跨模型（同供应商）盲评完整 dialectic 答案：direct 3、falsifier 4、process_not_answer 4；非独立 | review | docs/cross_model_review_latest.json | mechanism |
 | C357 | 明确判断收敛探针：跨模型盲评 direct 3→4、falsifier 5，仍非独立 | review | docs/cross_model_review_committed_latest.json | mechanism |
 | C358 | Qwen 独立外部盲评：qwen-plus，independent=true，direct 4、falsifier 5、process 5；答案 SHA256 校验通过 | external review | docs/external_blind_review_latest.json | mechanism |
+| C359 | 状态驱动跳层仿真 2000 场景：全部发生跳转、全部到终点、0 死路 | simulation | docs/state_driven_jump_simulation_latest.json | mechanism |
+| C360 | 层内多圈螺旋仿真 10000 场景：默认1圈、小目标最多3圈、0 违规 | simulation | docs/layer_spiral_simulation_latest.json | mechanism |
+| C361 | 整体命题收敛仿真实测：候选答案 theorem audit coverage 1.0 | simulation | docs/thesis_convergence_simulation_latest.json | mechanism |
+| C362 | 真云状态驱动跳层：0→1→0→both→all；状态请求 both/all；层1/both 各3圈；终点 reached_end | real cloud | docs/real_state_driven_jump_latest.json | mechanism |
+| C363 | 真云整体命题收敛：thesis_repair 0.75→1.0，答案 1637 字，ascend 0→1 | real cloud | docs/real_thesis_convergence_latest.json | mechanism |
+| C364 | App 读数台 route 类显示整体命题收敛 | App readout | scripts/test_readout_thesis.py | mechanism |

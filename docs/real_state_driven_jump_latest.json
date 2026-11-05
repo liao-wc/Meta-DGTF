@@ -1,0 +1,262 @@
+{
+  "schema": "dgtf.real_state_driven_jump.v1",
+  "source": "_audit_tmp/evidence/20261105_172148_如何理解创造与秩序的关系.packed.json",
+  "goal": {
+    "policy": "dialectic",
+    "start": "0",
+    "start_layers": [
+      "0",
+      "1",
+      "0"
+    ],
+    "start_policies": [
+      "ascend",
+      "descend"
+    ],
+    "start_completed": true,
+    "end": "all",
+    "started": true,
+    "reached_end": true,
+    "traversed": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "can_stop": true
+  },
+  "executed": [
+    "0",
+    "1",
+    "0",
+    "both",
+    "all"
+  ],
+  "rounds": {
+    "1": {
+      "rounds_run": 3,
+      "rounds_cap": 3
+    },
+    "both": {
+      "rounds_run": 3,
+      "rounds_cap": 3
+    },
+    "all": {
+      "rounds_run": 1,
+      "rounds_cap": 1
+    },
+    "0": {
+      "rounds_run": null,
+      "rounds_cap": null
+    }
+  },
+  "trace": [
+    {
+      "layer": "0",
+      "action": "visit_contract",
+      "policy": "dialectic",
+      "subgoal": "识别未知、未判定、证据缺口与不可判定边界，保留诚实的 0",
+      "needs": [
+        "unknown_kinds",
+        "boundary",
+        "falsifiers",
+        "retained_zero",
+        "prefix_contrast",
+        "tension_preserved",
+        "all_integration"
+      ],
+      "done_when": [
+        "至少一类未知被命名",
+        "给出边界/不可判定理由"
+      ],
+      "max_rounds": 1,
+      "route_end": "all"
+    },
+    {
+      "layer": "0",
+      "action": "executed",
+      "rounds": 1,
+      "entry_policy": "dialectic",
+      "enforced": true,
+      "shadow": false
+    },
+    {
+      "layer": "1",
+      "action": "jump_request",
+      "why": "强制入口前缀：dialectic 未完，先补 1",
+      "entry_policy": "dialectic",
+      "enforced": true,
+      "shadow": false
+    },
+    {
+      "layer": "1",
+      "action": "visit_contract",
+      "policy": "dialectic",
+      "subgoal": "强制入口前缀：dialectic 未完，先补 1",
+      "needs": [
+        "subquestions",
+        "claims",
+        "evidence",
+        "decidability",
+        "prefix_contrast",
+        "tension_preserved",
+        "all_integration"
+      ],
+      "done_when": [
+        "至少一个可检验命题或子问题",
+        "证据/缺口二选一明确"
+      ],
+      "max_rounds": 3,
+      "route_end": "all"
+    },
+    {
+      "layer": "both",
+      "action": "add",
+      "why": "状态要求增加缺失层",
+      "entry_policy": "dialectic",
+      "enforced": true,
+      "shadow": false
+    },
+    {
+      "layer": "1",
+      "action": "executed",
+      "rounds": 5,
+      "entry_policy": "dialectic",
+      "enforced": true,
+      "shadow": false
+    },
+    {
+      "layer": "0",
+      "action": "jump_request",
+      "why": "强制入口前缀：dialectic 未完，先补 0",
+      "entry_policy": "dialectic",
+      "enforced": true,
+      "shadow": false
+    },
+    {
+      "layer": "0",
+      "action": "visit_contract",
+      "policy": "dialectic",
+      "subgoal": "强制入口前缀：dialectic 未完，先补 0",
+      "needs": [
+        "unknown_kinds",
+        "boundary",
+        "falsifiers",
+        "retained_zero",
+        "prefix_contrast",
+        "tension_preserved",
+        "all_integration"
+      ],
+      "done_when": [
+        "至少一类未知被命名",
+        "给出边界/不可判定理由"
+      ],
+      "max_rounds": 3,
+      "route_end": "all"
+    },
+    {
+      "layer": "0",
+      "action": "executed",
+      "rounds": 1,
+      "entry_policy": "dialectic",
+      "enforced": true,
+      "shadow": false
+    },
+    {
+      "layer": "both",
+      "action": "jump_request",
+      "why": "状态任意跳：0 信号选中 both",
+      "entry_policy": "dialectic",
+      "enforced": true,
+      "shadow": false
+    },
+    {
+      "layer": "both",
+      "action": "visit_contract",
+      "policy": "dialectic",
+      "subgoal": "状态任意跳：0 信号选中 both",
+      "needs": [
+        "tensions",
+        "third_candidate",
+        "suspensions",
+        "premature_closures",
+        "prefix_contrast",
+        "tension_preserved",
+        "all_integration"
+      ],
+      "done_when": [
+        "至少一条张力被保留或裁决理由成立",
+        "记录是否过早闭合"
+      ],
+      "max_rounds": 3,
+      "route_end": "all"
+    },
+    {
+      "layer": "all",
+      "action": "add",
+      "why": "状态要求增加缺失层",
+      "entry_policy": "dialectic",
+      "enforced": true,
+      "shadow": false
+    },
+    {
+      "layer": "both",
+      "action": "executed",
+      "rounds": 5,
+      "entry_policy": "dialectic",
+      "enforced": true,
+      "shadow": false
+    },
+    {
+      "layer": "all",
+      "action": "jump_request",
+      "why": "状态任意跳：both 信号选中 all",
+      "entry_policy": "dialectic",
+      "enforced": true,
+      "shadow": false
+    },
+    {
+      "layer": "all",
+      "action": "visit_contract",
+      "policy": "dialectic",
+      "subgoal": "状态任意跳：both 信号选中 all",
+      "needs": [
+        "answer",
+        "decision",
+        "integration_mode",
+        "residual_risks",
+        "provenance",
+        "falsifiers",
+        "prefix_contrast",
+        "tension_preserved",
+        "all_integration"
+      ],
+      "done_when": [
+        "回答直接回应用户问题",
+        "残余风险/边界被记录",
+        "区分 closure/reconstruction"
+      ],
+      "max_rounds": 3,
+      "route_end": "all"
+    },
+    {
+      "layer": "all",
+      "action": "executed",
+      "rounds": 1,
+      "entry_policy": "dialectic",
+      "enforced": true,
+      "shadow": false
+    },
+    {
+      "layer": "0",
+      "action": "jump_request",
+      "why": "状态任意跳：all 信号选中 0",
+      "entry_policy": "dialectic",
+      "enforced": true,
+      "shadow": false
+    }
+  ],
+  "tokens": 738237,
+  "calls": 89,
+  "note": "真云：状态请求跳层 0→1→0→both→all；层1/both 各跑3圈；最后 all 后状态请求回0但终点已达；该 pack 的 view0 缺 rounds 元数据，严格 I5 会失败，故归档不参与默认 latest 门禁"
+}

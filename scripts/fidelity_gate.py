@@ -357,6 +357,18 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_cross_review_committed.py"])})
     out["checks"].append({"name": "external_blind_review",
                           "result": _run([PY, "scripts/test_external_blind_review.py"])})
+    out["checks"].append({"name": "state_driven_jump_simulation",
+                          "result": _run([PY, "scripts/test_state_driven_jump_simulation.py"])})
+    out["checks"].append({"name": "layer_spiral_simulation",
+                          "result": _run([PY, "scripts/test_layer_spiral_simulation.py"])})
+    out["checks"].append({"name": "thesis_convergence",
+                          "result": _run([PY, "scripts/test_thesis_convergence.py"])})
+    out["checks"].append({"name": "real_state_driven_jump",
+                          "result": _run([PY, "scripts/test_real_state_driven_jump.py"])})
+    out["checks"].append({"name": "real_thesis_convergence",
+                          "result": _run([PY, "scripts/test_real_thesis_convergence.py"])})
+    out["checks"].append({"name": "readout_thesis",
+                          "result": _run([PY, "scripts/test_readout_thesis.py"])})
     out["checks"].append({"name": "readout_repair",
                           "result": _run([PY, "scripts/test_readout_repair.py"])})
     out["checks"].append({"name": "blind_review_repair",
