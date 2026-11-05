@@ -1,0 +1,100 @@
+{
+  "schema": "dgtf.real_goal_result.v1",
+  "source": "20261106_051104_规则如何影响创新.packed.json",
+  "executed": [
+    "0",
+    "1",
+    "0",
+    "0",
+    "0",
+    "both",
+    "both"
+  ],
+  "goal": {
+    "policy": "dialectic",
+    "start": "0",
+    "start_layers": [
+      "0",
+      "1",
+      "0"
+    ],
+    "start_policies": [
+      "ascend",
+      "descend"
+    ],
+    "start_completed": true,
+    "end": "all",
+    "started": true,
+    "reached_end": false,
+    "traversed": [
+      "0",
+      "1",
+      "both"
+    ],
+    "can_stop": false
+  },
+  "goal_jumps": [
+    {
+      "layer": "0",
+      "action": "jump_request",
+      "why": "目标导向：上圈有新增，重复本层（剩 1）",
+      "entry_policy": "dialectic",
+      "enforced": true,
+      "shadow": false
+    },
+    {
+      "layer": "0",
+      "action": "jump_request",
+      "why": "目标导向：上圈有新增，重复本层（剩 0）",
+      "entry_policy": "dialectic",
+      "enforced": true,
+      "shadow": false
+    },
+    {
+      "layer": "both",
+      "action": "jump_request",
+      "why": "目标导向：无新增，探索未覆盖层 both",
+      "entry_policy": "dialectic",
+      "enforced": true,
+      "shadow": false
+    },
+    {
+      "layer": "both",
+      "action": "jump_request",
+      "why": "目标导向：上圈有新增，重复本层（剩 1）",
+      "entry_policy": "dialectic",
+      "enforced": true,
+      "shadow": false
+    },
+    {
+      "layer": "both",
+      "action": "jump_request",
+      "why": "目标导向：上圈有新增，重复本层（剩 0）",
+      "entry_policy": "dialectic",
+      "enforced": true,
+      "shadow": false
+    }
+  ],
+  "solve_decision": {
+    "schema": "dgtf.solve_decision.v1",
+    "stop": true,
+    "solve_stop": false,
+    "converge_stop": true,
+    "paused": false,
+    "p6_no_ckpt_checkpoint": false,
+    "budget_hit": false,
+    "action": "stop",
+    "checkpoint_only": false,
+    "route_end_reached": false,
+    "answer_contract_coverage": 1.0,
+    "thesis_converged": true,
+    "has_answer": true,
+    "reason": "命题收敛且回答契约完整",
+    "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+  },
+  "answer_contract": 1.0,
+  "thesis_converged": true,
+  "tokens": 888069,
+  "calls": 107,
+  "note": "目标导向：有进步重复0/both，无进步探索both；未到all但命题收敛+契约1.0→stop"
+}
