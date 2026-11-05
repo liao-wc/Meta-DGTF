@@ -44,6 +44,7 @@ CHECKS = [
     ('readout_solve_stop', ['scripts/test_readout_solve_stop.py']),
     ('two_level_spiral_simulation', ['scripts/test_two_level_spiral_simulation.py']),
     ('small_spiral_default', ['scripts/test_small_spiral_default.py']),
+    ('real_small_spiral', ['scripts/test_real_small_spiral.py']),
     ('readout_repair', ['scripts/test_readout_repair.py']),
     ('blind_review_repair', ['scripts/test_blind_review_repair.py']),
     ('blind_review_direct', ['scripts/test_blind_review_direct.py']),

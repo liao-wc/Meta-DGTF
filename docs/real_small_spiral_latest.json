@@ -1,0 +1,61 @@
+{
+  "schema": "dgtf.real_small_spiral.v1",
+  "source": "20261105_201303_规则如何影响创新.packed.json",
+  "goal": {
+    "policy": "dialectic",
+    "start": "0",
+    "start_layers": [
+      "0",
+      "1",
+      "0"
+    ],
+    "start_policies": [
+      "ascend",
+      "descend"
+    ],
+    "start_completed": true,
+    "end": "all",
+    "started": true,
+    "reached_end": false,
+    "traversed": [
+      "0",
+      "1"
+    ],
+    "can_stop": false
+  },
+  "executed": [
+    "0",
+    "1",
+    "0"
+  ],
+  "views": {
+    "1": {
+      "rounds_run": 3,
+      "rounds_cap": 3,
+      "stop_reason": "体力耗尽（3 圈走满，未触发任何停止判据，是被截断不是自然停止）\n  近阈读数：末圈：无新& 0 / 无线头 0 / 停滞 0"
+    },
+    "0": {
+      "rounds_run": 3,
+      "rounds_cap": 3,
+      "stop_reason": "修行目标已达成（层面边际新增率 0.000 < 0.10，Heaps 饱和 ⇒ 挖到不能再挖），螺旋停止\n  本轮显形：& 4 / 线头 4 / 悬置 2 / 探针 3\n  未生质量：real"
+    }
+  },
+  "solve_decision": {
+    "schema": "dgtf.solve_decision.v1",
+    "stop": true,
+    "solve_stop": false,
+    "converge_stop": true,
+    "checkpoint_only": false,
+    "route_end_reached": false,
+    "answer_contract_coverage": 1.0,
+    "thesis_converged": true,
+    "has_answer": true,
+    "reason": "命题收敛且回答契约完整",
+    "note": "到达路线终点不是硬停；只有解决或收敛才停"
+  },
+  "answer_contract": 1.0,
+  "thesis": true,
+  "tokens": 578524,
+  "calls": 96,
+  "note": "真云小螺旋：0 层3圈由修行目标达成停止；1层3圈上限未完成；大螺旋未到 all，但命题收敛+契约1.0 触发 stop"
+}
