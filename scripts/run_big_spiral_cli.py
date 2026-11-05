@@ -8,6 +8,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parent.parent
 sys.path.insert(0,str(ROOT/'dgtf_engine'))
 from dgtf_v2.big_spiral_runner import BigSpiralRunner
+from dgtf_v2.route_selector import select_next_route
 from dgtf_v2.solve_contract import decide_stop
 
 CANDIDATES=[
@@ -58,7 +59,7 @@ def main():
     started=time.time()
     def call(cand):
         return run_engine(cand,cand['question'],dry=dry,max_tokens=_mt,max_minutes=_mm)['pack']
-    runner=BigSpiralRunner(call,CANDIDATES,max_attempts=a.max_attempts)
+    runner=BigSpiralRunner(call,CANDIDATES,max_attempts=a.max_attempts,selector=select_next_route)
     res=runner.run(a.question)
     out={'schema':'dgtf.big_spiral_cli.v1','dry':dry,'result':res,
          'wall_s':round(time.time()-started,3),

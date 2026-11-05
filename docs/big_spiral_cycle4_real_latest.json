@@ -1,0 +1,114 @@
+{
+  "schema": "dgtf.big_spiral_cli.v1",
+  "dry": false,
+  "result": {
+    "schema": "dgtf.big_spiral_runner.v1",
+    "stop": false,
+    "attempts": 4,
+    "reason": "外层尝试上限未解决",
+    "tried": [
+      {
+        "attempt": 1,
+        "route": "descend",
+        "policy": "descend",
+        "entry": "1",
+        "solve_decision": {
+          "schema": "dgtf.solve_decision.v1",
+          "stop": false,
+          "solve_stop": false,
+          "converge_stop": false,
+          "checkpoint_only": false,
+          "route_end_reached": false,
+          "answer_contract_coverage": 0.0,
+          "thesis_converged": false,
+          "has_answer": true,
+          "reason": "尚未到终点，继续",
+          "note": "到达路线终点不是硬停；只有解决或收敛才停"
+        },
+        "stop": false
+      },
+      {
+        "attempt": 2,
+        "route": "ascend",
+        "policy": "ascend",
+        "entry": "0",
+        "solve_decision": {
+          "schema": "dgtf.solve_decision.v1",
+          "stop": false,
+          "solve_stop": false,
+          "converge_stop": false,
+          "checkpoint_only": false,
+          "route_end_reached": false,
+          "answer_contract_coverage": 0.0,
+          "thesis_converged": false,
+          "has_answer": false,
+          "reason": "尚未到终点，继续",
+          "note": "到达路线终点不是硬停；只有解决或收敛才停"
+        },
+        "stop": false
+      },
+      {
+        "attempt": 3,
+        "route": "dialectic_descend",
+        "policy": "dialectic",
+        "entry": "descend",
+        "solve_decision": {
+          "schema": "dgtf.solve_decision.v1",
+          "stop": false,
+          "solve_stop": false,
+          "converge_stop": false,
+          "checkpoint_only": false,
+          "route_end_reached": false,
+          "answer_contract_coverage": 0.25,
+          "thesis_converged": false,
+          "has_answer": true,
+          "reason": "尚未到终点，继续",
+          "note": "到达路线终点不是硬停；只有解决或收敛才停"
+        },
+        "stop": false
+      },
+      {
+        "attempt": 4,
+        "route": "dialectic_ascend",
+        "policy": "dialectic",
+        "entry": "ascend",
+        "solve_decision": {
+          "schema": "dgtf.solve_decision.v1",
+          "stop": false,
+          "solve_stop": false,
+          "converge_stop": false,
+          "checkpoint_only": false,
+          "route_end_reached": false,
+          "answer_contract_coverage": 0.0,
+          "thesis_converged": false,
+          "has_answer": false,
+          "reason": "尚未到终点，继续",
+          "note": "到达路线终点不是硬停；只有解决或收敛才停"
+        },
+        "stop": false
+      }
+    ],
+    "final": {
+      "attempt": 4,
+      "route": "dialectic_ascend",
+      "policy": "dialectic",
+      "entry": "ascend",
+      "solve_decision": {
+        "schema": "dgtf.solve_decision.v1",
+        "stop": false,
+        "solve_stop": false,
+        "converge_stop": false,
+        "checkpoint_only": false,
+        "route_end_reached": false,
+        "answer_contract_coverage": 0.0,
+        "thesis_converged": false,
+        "has_answer": false,
+        "reason": "尚未到终点，继续",
+        "note": "到达路线终点不是硬停；只有解决或收敛才停"
+      },
+      "stop": false
+    }
+  },
+  "wall_s": 452.576,
+  "note": "外层换路；checkpoint 继续；solve/converged 停止"
+}
