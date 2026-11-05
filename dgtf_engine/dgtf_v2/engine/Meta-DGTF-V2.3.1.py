@@ -22692,11 +22692,22 @@ class MetaDGTF:
                     "1", "on", "true", "yes")
         except Exception:  # noqa: BLE001
             _mins_on2 = False
+        try:
+            _mdbg = str(__import__("os").environ.get(
+                "DGTF_MINIMAL_SPIRAL_DEBUG", "off")).strip().lower() in (
+                    "1", "on", "true", "yes")
+        except Exception:  # noqa: BLE001
+            _mdbg = False
+        if _mdbg:
+            print("[MIN-DBG] rounds_n=%s log_len=%s reasons=%s" % (
+                rounds_n, len(getattr(view, "round_log", []) or []), reasons))
         if (_mins_on2 and not reasons and rounds_n > 1
                 and len(getattr(view, "round_log", []) or []) >= 2):
             try:
                 from dgtf_v2.minimal_spiral import decide_from_round_log as _mdec2
                 _md2 = _mdec2(view.round_log, max_rounds=rounds_n, min_gain=0.10)
+                if _mdbg:
+                    print("[MIN-DBG] decision=%s" % json.dumps(_md2, ensure_ascii=False)[:300])
                 if (_md2.get("stop")
                         and int(_md2.get("rounds") or 0) <= len(view.round_log)):
                     reasons.append(
