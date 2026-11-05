@@ -1877,7 +1877,7 @@ body.stage-empty main.stage{padding-bottom:0}
 @media (max-width:900px){ .dash-cap .agent-pareto-svg{max-height:300px} }
 
 /* App 2.1.03 读数台：动态后端路由 */
-.dash-readout{margin:0 0 12px;padding:10px 12px;border:1px solid var(--hair);border-radius:10px;background:rgba(255,255,255,.03)}
+.dash-readout{margin:0 0 12px;padding:10px 12px;border:1px solid var(--hair);border-radius:10px;background:rgba(24,32,44,.55)}
 .readout-refresh{appearance:none;border:1px solid var(--hair-2);background:transparent;color:#fff;font:inherit;font-size:11px;padding:2px 7px;border-radius:6px;cursor:pointer;margin-left:auto}
 .readout-refresh:hover{background:var(--s2)}
 .dash-router {
