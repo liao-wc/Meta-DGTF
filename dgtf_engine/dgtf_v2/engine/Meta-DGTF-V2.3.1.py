@@ -33102,6 +33102,11 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
                    if isinstance(x, dict) and x.get("action") == "executed"]
             _pjx = [x for x in (_lsx.get("trace") or [])
                     if isinstance(x, dict) and x.get("action") == "jump_policy"]
+            try:
+                from dgtf_v2.view_metadata import fill_missing_view_metadata as _fv
+                result = _fv(result)
+            except Exception:  # noqa: BLE001
+                pass
             result["deferred_stop_audit"] = {
                 "schema": "dgtf.deferred_stop_audit.v1",
                 "by_layer": getattr(self, "_deferred_by_layer", {}) or {},
