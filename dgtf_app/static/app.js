@@ -7979,6 +7979,7 @@ async function checkAppVersion(silent) {
       if (hint) { hint.hidden = true; hint.textContent = ''; }
       btn.setAttribute('data-latest', r.latest || '');
       btn.setAttribute('data-url', r.url || '/');
+      btn.setAttribute('data-backend', r.backend_changed ? '1' : '0');
       if (!silent) alert('发现新版本 ' + r.latest + '，点击「进入新版本」载入。');
     } else {
       btn.hidden = true;
@@ -7990,6 +7991,7 @@ async function checkAppVersion(silent) {
       if (hint) { hint.hidden = true; hint.textContent = ''; }
       btn.setAttribute('data-latest', '');
       btn.setAttribute('data-url', r.url || '/');
+      btn.setAttribute('data-backend', '0');
       if (!silent) alert('已是最新版本：' + (r.current || ''));
     }
     return r;
@@ -7999,13 +8001,28 @@ async function checkAppVersion(silent) {
 async function enterNewVersion() {
   const btn = document.getElementById('btn-new-version');
   if (!btn) return;
-  const r = await checkAppVersion(true);
-  if (!r || !r.available) { alert('已是最新版本' + (r && r.current ? '：' + r.current : '')); return; }
-  const needRestart = !!r.backend_changed;
+  // 使用上次版本检查缓存的可用版本；不要在这里重新检查并隐藏按钮，
+  // 否则点击瞬间 checkAppVersion 可能把按钮设为 hidden，用户会看到入口消失。
+  let latest = btn.getAttribute('data-latest') || '';
+  let url = btn.getAttribute('data-url') || '/';
+  let needRestart = btn.getAttribute('data-backend') === '1';
+  if (!latest) {
+    const r = await checkAppVersion(true);
+    if (!r || !r.available) {
+      alert('已是最新版本' + (r && r.current ? '：' + r.current : ''));
+      return;
+    }
+    latest = r.latest || '';
+    url = r.url || '/';
+    needRestart = !!r.backend_changed;
+  }
   const _msg = needRestart
-    ? '发现新版本 ' + r.latest + '（含后端改动），载入并重启服务？'
+    ? '发现新版本 ' + latest + '（含后端改动），载入并重启服务？'
     : '发现新前端缓存，载入新页面？';
   if (!confirm(_msg)) return;
+  btn.hidden = false;
+  btn.disabled = true;
+  btn.textContent = '正在进入新版本…';
   let restarted = false;
   if (needRestart) {
     try {
@@ -8013,6 +8030,8 @@ async function enterNewVersion() {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}'
       });
       if (q && q.busy) {
+        btn.disabled = false;
+        btn.textContent = '进入新版本';
         alert('有 ' + (q.active || 0) + ' 个任务运行中，暂不重启；请等任务结束或取消后再试。');
         return;
       }
@@ -8022,7 +8041,7 @@ async function enterNewVersion() {
   } else {
     alert('载入新缓存页面…');
   }
-  setTimeout(function () { location.replace(r.url || '/'); }, restarted ? 2600 : 300);
+  setTimeout(function () { location.replace(url || '/'); }, restarted ? 2600 : 300);
 }
 
 document.addEventListener('DOMContentLoaded', function () {

@@ -5,6 +5,49 @@
  "risk_rows": 0,
  "rows": [
   {
+   "pack": "20261105_105758_考古工作“十五五”规划将重点推进哪些项目.packed.json",
+   "qtype": "decision",
+   "actual": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "selected": [
+    "both",
+    "all"
+   ],
+   "execution": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "skipped": [],
+   "risks": []
+  },
+  {
+   "pack": "20261105_102606_如何理解创造与秩序的关系.packed.json",
+   "qtype": "decision",
+   "actual": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "selected": [
+    "all"
+   ],
+   "execution": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "skipped": [],
+   "risks": []
+  },
+  {
    "pack": "20261105_093802_如何理解创造与秩序的关系.packed.json",
    "qtype": "decision",
    "actual": [
@@ -355,50 +398,6 @@
    ],
    "selected": [
     "1",
-    "both",
-    "all"
-   ],
-   "execution": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "skipped": [],
-   "risks": []
-  },
-  {
-   "pack": "20261105_002408_如何理解创造与秩序的关系.packed.json",
-   "qtype": "decision",
-   "actual": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "selected": [
-    "both",
-    "all"
-   ],
-   "execution": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "skipped": [],
-   "risks": []
-  },
-  {
-   "pack": "20261104_235953_如何理解创造与秩序的关系.packed.json",
-   "qtype": "decision",
-   "actual": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "selected": [
     "both",
     "all"
    ],

@@ -4,31 +4,31 @@
   {
    "file": "dgtf_app/server.py",
    "ok": true,
-   "size": 534723,
+   "size": 541631,
    "error": ""
   },
   {
    "file": "dgtf_app/engine_runner.py",
    "ok": true,
-   "size": 57545,
+   "size": 57628,
    "error": ""
   },
   {
    "file": "dgtf_app/static/app.js",
    "ok": true,
-   "size": 382281,
+   "size": 395755,
    "error": ""
   },
   {
    "file": "dgtf_app/static/style.css",
    "ok": true,
-   "size": 129147,
+   "size": 130266,
    "error": ""
   },
   {
    "file": "dgtf_app/static/index.html",
    "ok": true,
-   "size": 35068,
+   "size": 35368,
    "error": ""
   },
   {

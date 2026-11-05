@@ -58,7 +58,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.3.12"
+APP_VERSION = "2.3.13"
 
 # 项目初衷（App / DSH 守护入口共享；不得与补丁/变更日志混写）
 DGTF_CHARTER = """就如何理解宇宙的生成、文明的演化、创造的本质以及命运是否确定或是否可预测等跨学科的深层问题，来自于灵感自洽提出并命名为：
@@ -2651,6 +2651,35 @@ def _dsh_session_is_subagent(item) -> bool:
             or bool(item.get("parentSessionId")))
 
 
+def _dsh_pin_file() -> Path:
+    return Path(__file__).resolve().parent.parent / "dgtf_memory" / "dsh_current_pin.json"
+
+
+def _dsh_pin_get() -> str:
+    import json as _json
+    try:
+        d = _json.loads(_dsh_pin_file().read_text(encoding="utf-8"))
+        return str(d.get("session_id") or "").strip()
+    except Exception:
+        return ""
+
+
+def _dsh_pin_set(sid: str) -> None:
+    import json as _json
+    import time as _time
+    sid = str(sid or "").strip()
+    if not sid:
+        return
+    payload = {"session_id": sid, "pinned_at": _time.time(),
+               "pinned_at_iso": _time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+               "reason": "APP DSH 入口固定当前会话"}
+    try:
+        _atomic_write_text(_dsh_pin_file(),
+                           _json.dumps(payload, ensure_ascii=False, indent=1))
+    except Exception:
+        pass
+
+
 def _dsh_pick_session(items) -> str:
     """从 session/list 里选出「DSH GUI 当前对话」的会话 id。
 
@@ -2671,6 +2700,15 @@ def _dsh_pick_session(items) -> str:
             if not _dsh_session_is_subagent(item):
                 return env
             break
+    # 固定当前会话：一旦 App 的 DSH 入口使用过某个会话，后续入口/视图都锁定它，
+    # 不再按 updatedAt 选最新，避免队友/新会话把「本对话」抢走。
+    pinned = _dsh_pin_get()
+    if pinned:
+        for item in items:
+            if str(item.get("sessionId") or "") == pinned:
+                if not _dsh_session_is_subagent(item):
+                    return pinned
+                break
     root = str(Path(__file__).resolve().parent.parent)
 
     def _newest(pred):
@@ -2692,7 +2730,10 @@ def _dsh_pick_session(items) -> str:
 
 
 def _dsh_current_session_id() -> str:
-    return _dsh_pick_session(_dsh_current_rpc("session/list", {"_request": {}}).get("items") or [])
+    sid = _dsh_pick_session(_dsh_current_rpc("session/list", {"_request": {}}).get("items") or [])
+    if sid and not _dsh_pin_get():
+        _dsh_pin_set(sid)
+    return sid
 
 
 def _dsh_current_session_item():
