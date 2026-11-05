@@ -54,3 +54,11 @@
 - 每次访问 rounds_run=1；
 - policy_frame_push/return 与 jump_policy 存在；
 - 说明不同 policy/层可多次跳转，层内不多圈。
+
+## 真云完整 one-round（2026-11-05）
+- dialectic descend：1,0,1,both,all；
+- start_completed=true，reached_end=true；
+- 各层 rounds_run=1/rounds_cap=1；
+- 341,658 tokens / 47 calls；
+- 答案 unverified；
+- 证据：docs/cloud_dialectic_one_round_full_latest.json。

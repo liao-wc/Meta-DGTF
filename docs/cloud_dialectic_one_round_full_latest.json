@@ -1,0 +1,62 @@
+{
+  "schema": "dgtf.cloud_dialectic_one_round_full.v1",
+  "source": "20261105_115823_如何理解创造与秩序的关系.packed.json",
+  "goal": {
+    "policy": "dialectic",
+    "start": "1",
+    "start_layers": [
+      "1",
+      "0",
+      "1"
+    ],
+    "start_policies": [
+      "descend",
+      "ascend"
+    ],
+    "start_completed": true,
+    "end": "all",
+    "started": true,
+    "reached_end": true,
+    "traversed": [
+      "1",
+      "0",
+      "both",
+      "all"
+    ],
+    "can_stop": true
+  },
+  "executed_layers": [
+    "1",
+    "0",
+    "1",
+    "both",
+    "all"
+  ],
+  "views": {
+    "0": {
+      "rounds_run": 1,
+      "rounds_cap": 1,
+      "stop_reason": "体力耗尽（1 圈走满，未触发任何停止判据，是被截断不是自然停止）\n  近阈读数：末圈：无新& 0 / 无线头 0 / 停滞 0\n  本轮显形：& 4 / 线头 4 / 悬置 1 / 探针 3\n  未生质量：real"
+    },
+    "1": {
+      "rounds_run": 1,
+      "rounds_cap": 1,
+      "stop_reason": "体力耗尽（1 圈走满，未触发任何停止判据，是被截断不是自然停止）\n  近阈读数：末圈：无新& 0 / 无线头 0 / 停滞 0"
+    },
+    "both": {
+      "rounds_run": 1,
+      "rounds_cap": 1,
+      "stop_reason": "体力耗尽（1 圈走满，未触发任何停止判据，是被截断不是自然停止）\n  近阈读数：末圈：无新& 0 / 无线头 0 / 停滞 0"
+    },
+    "all": {
+      "rounds_run": 1,
+      "rounds_cap": 1,
+      "stop_reason": "体力耗尽（1 圈走满，未触发任何停止判据，是被截断不是自然停止）\n  近阈读数：末圈：无新& 0 / 无线头 0 / 停滞 1"
+    }
+  },
+  "tokens": 341658,
+  "calls": 47,
+  "answer_ready": false,
+  "answer_quality": "unverified",
+  "note": "real dialectic descend: 1,0,1,both,all; every visited layer rounds_run=1/rounds_cap=1; reached_end=true"
+}
