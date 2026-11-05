@@ -1,10 +1,10 @@
 ﻿{
-    "app_version":  "2.3.10",
-    "latest":  "2.3.10",
+    "app_version":  "2.3.11",
+    "latest":  "2.3.11",
     "available":  false,
     "backend_changed":  false,
     "frontend_changed":  false,
-    "cache_tag":  "2.3.10-safe-restart",
+    "cache_tag":  "2.3.11-live-readout",
     "has_sidebar_button":  true,
     "button_hidden_default":  true,
     "footer_button_absolute":  true,
@@ -16,5 +16,6 @@
     "has_busy_guard":  true,
     "has_hide_logic":  true,
     "has_hover_title":  true,
-    "has_fresh_dashboard":  true
+    "has_fresh_dashboard":  true,
+    "has_sync_live_readout":  true
 }

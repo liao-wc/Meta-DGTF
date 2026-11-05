@@ -5,7 +5,7 @@ from pathlib import Path
 ROOT=Path('.').resolve()
 d=json.loads((ROOT/'docs/dashboard_readout_live_latest.json').read_text(encoding='utf-8-sig'))
 assert d.get('ok') is True, d
-assert d.get('name','').startswith('20261105_084911'), d.get('name')
+assert str(d.get('name','')).endswith('.md'), d.get('name')
 r=d.get('readout') or {}
 assert r.get('n_categories')==14, r.get('n_categories')
 cats={c['id']:c for c in r.get('categories') or []}

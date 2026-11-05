@@ -2827,8 +2827,10 @@ function renderDash(d) {
     });
     _reHtml += '</div>';
   }
+  const _lr = d.live_readout;
+  const _liveHtml = (_lr && _lr.ok) ? liveReadoutHtml(_lr) : '';
   box.innerHTML = rows.join('') + _rHtml + _fidHtml
-    + '<div id="dash-live-readout"></div>' + _reHtml + _capHtml;
+    + '<div id="dash-live-readout">' + _liveHtml + '</div>' + _reHtml + _capHtml;
   const asof = $('#stats-asof');
   if (asof) asof.textContent = new Date().toLocaleTimeString('zh-CN', { hour12: false });
 }
@@ -2910,28 +2912,31 @@ function fmtReadoutVal(v) {
   return String(v);
 }
 
+function liveReadoutHtml(d) {
+  if (!d || !d.ok) return '';
+  const r = d.readout || {};
+  const cats = r.categories || [];
+  let html = '<div class="dash-readout">'
+    + '<div class="dash-cap-head"><span class="chip">Live 读数 · 14 类</span>'
+    + '<span class="dash-cap-note">' + esc(String(d.name || '')) + ' · '
+    + esc(String(r.n_categories || cats.length)) + ' 类</span>'
+    + '<button type="button" class="readout-refresh">刷新</button></div>';
+  cats.forEach(function (c) {
+    const items = (c.items || []).map(function (i) {
+      return esc(String(i.label || i.key || '')) + '：' + esc(fmtReadoutVal(i.value));
+    }).join(' · ');
+    html += '<div class="stat-row"><span class="stat-k">' + esc(String(c.label || c.id || ''))
+      + '</span><span class="stat-v">' + items + '</span></div>';
+  });
+  return html + '</div>';
+}
+
 async function loadLatestReadout() {
   const box = document.getElementById('dash-live-readout');
   if (!box) return;
   try {
     const d = await api('/api/readout/latest');
-    if (!d || !d.ok) return;
-    const r = d.readout || {};
-    const cats = r.categories || [];
-    let html = '<div class="dash-readout">'
-      + '<div class="dash-cap-head"><span class="chip">Live 读数 · 14 类</span>'
-      + '<span class="dash-cap-note">' + esc(String(d.name || '')) + ' · '
-      + esc(String(r.n_categories || cats.length)) + ' 类</span>'
-      + '<button type="button" class="readout-refresh">刷新</button></div>';
-    cats.forEach(function (c) {
-      const items = (c.items || []).map(function (i) {
-        return esc(String(i.label || i.key || '')) + '：' + esc(fmtReadoutVal(i.value));
-      }).join(' · ');
-      html += '<div class="stat-row"><span class="stat-k">' + esc(String(c.label || c.id || ''))
-        + '</span><span class="stat-v">' + items + '</span></div>';
-    });
-    html += '</div>';
-    box.innerHTML = html;
+    box.innerHTML = liveReadoutHtml(d);
   } catch (_) { /* 读数失败不拖垮读数台 */ }
 }
 
@@ -2941,7 +2946,7 @@ async function loadDash() {
     dashData = d;
     renderDash(d);
     renderHistory(d.tasks, d.history);
-    loadLatestReadout();
+    if (!d.live_readout || !d.live_readout.ok) loadLatestReadout();
   } catch (e) {
     const box = $('#stats-body');
     if (box) box.innerHTML = `<div class="muted">读取失败：${esc(e.message)}</div>`;
