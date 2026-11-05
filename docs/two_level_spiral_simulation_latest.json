@@ -1,0 +1,54 @@
+{
+  "schema": "dgtf.two_level_spiral_simulation.v1",
+  "n_small": 10000,
+  "n_big": 10000,
+  "small_unfinished_at_cap": 2511,
+  "small_avg_rounds": 2.25,
+  "small_bad": 0,
+  "big_stop": 3633,
+  "big_checkpoint_continue": 3463,
+  "big_bad_checkpoint_stop": 0,
+  "samples": {
+    "small": [
+      {
+        "done_round": 2,
+        "rounds": 2,
+        "unfinished": false,
+        "max": 3
+      },
+      {
+        "done_round": 4,
+        "rounds": 3,
+        "unfinished": true,
+        "max": 3
+      },
+      {
+        "done_round": 4,
+        "rounds": 3,
+        "unfinished": true,
+        "max": 3
+      }
+    ],
+    "big": [
+      {
+        "checkpoint": false,
+        "solved": false,
+        "conv": false,
+        "stop": false
+      },
+      {
+        "checkpoint": true,
+        "solved": true,
+        "conv": false,
+        "stop": true
+      },
+      {
+        "checkpoint": true,
+        "solved": false,
+        "conv": true,
+        "stop": true
+      }
+    ]
+  },
+  "note": "小螺旋完成即停/上限带unfinished；大螺旋checkpoint不硬停"
+}

@@ -384,3 +384,5 @@
 | C371 | 解决停止仿真 10000 场景：到终点不停止，解决/收敛才停止，0 误停 | simulation | docs/solve_stop_simulation_latest.json | mechanism |
 | C372 | 真实 pack 停止判定：2 停止（契约1+命题收敛）、1 检查点（到终点未收敛）、1 继续 | real cloud | docs/real_solve_stop_latest.json | mechanism |
 | C373 | App 读数台显示停止/检查点原因 | App readout | scripts/test_readout_solve_stop.py | mechanism |
+| C374 | 两层螺旋仿真：小螺旋 10000、大螺旋 10000；小螺旋完成即停/上限 unfinished，大螺旋 checkpoint 不硬停 | simulation | docs/two_level_spiral_simulation_latest.json | mechanism |
+| C375 | 引擎默认恢复层内小螺旋（DGTF_LAYER_ONE_ROUND=0，DGTF_SMALL_SPIRAL_MAX=3） | engine | scripts/test_small_spiral_default.py | mechanism |
