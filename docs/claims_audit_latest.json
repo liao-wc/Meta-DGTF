@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 389,
+ "n": 390,
  "counts": {
-  "mechanism": 249,
+  "mechanism": 250,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -3958,6 +3958,16 @@
    "status": "mechanism",
    "paths": [
     "docs/big_spiral_switch_converge_replay_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C393",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_minimal_engine_wiring.py"
    ],
    "exists": 1,
    "missing": [],

@@ -402,3 +402,4 @@
 | C390 | ckpt 按 pack id+question 绑定，拒绝错问题/缺 id；不按 mtime 猜 | unit | scripts/test_ckpt_binding.py | mechanism |
 | C391 | 小螺旋 unfinished 写入 pack 并影响大螺旋选路：未完成时优先 dialectic 整合 | unit | scripts/test_small_spiral_unfinished.py | mechanism |
 | C392 | 真实 pack 回放：descend checkpoint → 状态选 dialectic_descend → 收敛 stop | replay | docs/big_spiral_switch_converge_replay_latest.json | mechanism |
+| C393 | minimal_spiral opt-in 接入引擎 round_log：边际不足提前停，默认 off | unit | scripts/test_minimal_engine_wiring.py | mechanism |

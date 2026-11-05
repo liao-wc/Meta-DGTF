@@ -29,6 +29,17 @@ def choose_rounds(gains: Iterable[float], max_rounds: int = 3,
             "gain": gs[-1], "unfinished": False}
 
 
+def decide_from_round_log(round_log, max_rounds: int = 3,
+                         min_gain: float = 0.10) -> dict[str, Any]:
+    """引擎逐圈日志 → 最少圈数决策（opt-in，不默认改行为）。"""
+    gains = []
+    for row in (round_log or []):
+        a = float(row.get("new_amps", 0) or 0)
+        b = float(row.get("new_threads", 0) or 0)
+        gains.append((a + b) / max(1.0, 1.0 + a + b))
+    return choose_rounds(gains, max_rounds=max_rounds, min_gain=min_gain)
+
+
 def plan_spiral(done_round: int, max_rounds: int = 3,
                 min_gain: float = 0.10) -> dict[str, Any]:
     """按“目标完成轮次”生成最小计划；只用于仿真/设计。"""

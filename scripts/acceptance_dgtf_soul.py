@@ -59,6 +59,7 @@ CHECKS = [
     ('ckpt_binding', ['scripts/test_ckpt_binding.py']),
     ('small_spiral_unfinished', ['scripts/test_small_spiral_unfinished.py']),
     ('switch_converge_replay', ['scripts/test_switch_converge_replay.py']),
+    ('minimal_engine_wiring', ['scripts/test_minimal_engine_wiring.py']),
     ('big_spiral_selector_real', ['scripts/test_big_spiral_selector_real.py']),
     ('readout_repair', ['scripts/test_readout_repair.py']),
     ('blind_review_repair', ['scripts/test_blind_review_repair.py']),
