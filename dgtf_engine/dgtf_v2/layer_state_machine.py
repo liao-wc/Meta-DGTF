@@ -119,6 +119,10 @@ class LayerScheduler:
         self.max_jumps = max(0, int(max_added or 0) * 4)
         # 状态驱动自动 policy 跳转的上限：避免 policy 子帧来回振荡。
         self.auto_policy_left = 2
+        # ★ 目标导向跳转：上圈是否有新产物 / 剩余重复次数
+        self.last_yield = 0
+        self.last_layer = ""
+        self.goal_repeat_left = 2
         self.trace = []
         self.state = {
             "unknown_n": 0, "candidates0": 0, "amps0": 0,
@@ -215,6 +219,9 @@ class LayerScheduler:
         elif entry == "all":
             self.state["actions_all"] = len(_l(v.get("actions")))
             self.state["residual_all"] = len(_l(v.get("residual_risks")))
+        self.last_layer = entry
+        self.last_yield = (len(_l(v.get("amps"))) + len(_l(v.get("threads")))
+                           + len(_l(v.get("candidates"))) + len(_l(v.get("actions"))))
         if entry not in self.traversed:
             self.traversed.append(entry)
         self.goal = _goal_status(self.entry_policy, self.traversed,
@@ -316,6 +323,33 @@ class LayerScheduler:
                     _miss, "强制入口前缀：%s 未完，先补 %s" % (self.entry_policy, _miss))
             return {}
         end = str((self.goal or {}).get("end") or "")
+        # ★ [goal-directed] opt-in：有新增先重复（重复收益）；无新增再探索。
+        #   与 coverage 探索不同：不为覆盖而覆盖，只为终局推进。
+        try:
+            _goaljump = str(__import__("os").environ.get(
+                "DGTF_STATE_JUMP_GOAL", "off")).strip().lower() in (
+                    "1", "on", "true", "yes")
+        except Exception:  # noqa: BLE001
+            _goaljump = False
+        if _goaljump:
+            if (self.last_yield > 0 and self.last_layer == entry
+                    and entry != end and self.goal_repeat_left > 0):
+                self.goal_repeat_left -= 1
+                return self.request_jump(
+                    entry, "目标导向：上圈有新增，重复本层（剩 %d）" % self.goal_repeat_left)
+            self.goal_repeat_left = 2
+            try:
+                from dgtf_v2.state_jump_policy import choose_layer as _clg
+                _gst = {"unknown": self.state.get("unknown_n", 0),
+                        "answers": self.state.get("answers1", 0),
+                        "tension": self.state.get("threads_both", 0),
+                        "residual": self.state.get("residual_all", 0)}
+                _gp = _clg(_gst, executed)["layer"]
+                if _gp not in executed_set:
+                    return self.request_jump(
+                        _gp, "目标导向：无新增，探索未覆盖层 %s" % _gp)
+            except Exception:  # noqa: BLE001
+                pass
         # ★ [state explore] opt-in：强未访问探索，保证四层覆盖；
         #   不开时完全保持既有 auto_request 行为。
         try:
@@ -550,6 +584,14 @@ class LayerScheduler:
 
         条件只在 start_complete 后成立；最多 auto_policy_left 次，避免振荡。
         """
+        try:
+            _ap_off = str(__import__("os").environ.get(
+                "DGTF_AUTO_POLICY", "on")).strip().lower() in (
+                    "0", "off", "false", "no")
+        except Exception:  # noqa: BLE001
+            _ap_off = False
+        if _ap_off:
+            return {}
         if not self.auto_jump_enabled or self.auto_policy_left <= 0:
             return {}
         if not self.start_complete():

@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 405,
+ "n": 406,
  "counts": {
-  "mechanism": 265,
+  "mechanism": 266,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -4118,6 +4118,16 @@
    "status": "mechanism",
    "paths": [
     "docs/goal_directed_simulation_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C409",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_goal_jump_engine.py"
    ],
    "exists": 1,
    "missing": [],
