@@ -339,3 +339,4 @@
 | C326 | 真实 dialectic 运行中 layer 1 每次访问 rounds_run=1/rounds_cap=1 | real cloud | docs/layer_one_round_real_latest.json | mechanism |
 | C327 | dry 路线中 1/0/both/all 可被多次访问；每次访问各层 rounds_run=1/rounds_cap=1 | dry route | docs/dry_evidence/20261105_074153_*.packed.json | mechanism |
 | C328 | dry 嵌套 policy：0/1/0/1/both/all 多次访问，每次 rounds_run=1，policy 帧可返回 | dry route | docs/dry_evidence/20261105_073959_*.packed.json | mechanism |
+| C329 | 真云 dialectic descend one-round 完整到达 all：1,0,1,both,all，各层 rounds_run=1/rounds_cap=1 | real cloud | docs/cloud_dialectic_one_round_full_latest.json | mechanism |
