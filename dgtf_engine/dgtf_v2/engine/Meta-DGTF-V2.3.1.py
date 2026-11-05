@@ -21058,7 +21058,7 @@ class MetaDGTF:
                 view=view, idles=idles, diag=False,
                 duty_streak=_duty_streak,
                 goal_hit=_goal_hit, goal_why=_goal_why,
-                anytime_ok=_any_ok)
+                anytime_ok=_any_ok, round_log=round_log)
             if stop_reasons and rounds_n > 1:
                 (stop_reasons, uncovered_streak, _prev_missed_n,
                  _def_note) = self._uncovered_gate(
@@ -22527,7 +22527,8 @@ class MetaDGTF:
                       duty_streak: int = 0,
                       goal_hit: bool = False,
                       goal_why: str = "",
-                      anytime_ok: bool = False):
+                      anytime_ok: bool = False,
+                      round_log: Optional[List[dict]] = None):
         """★ 停止理由的**唯一实现**（串行 `_run_layer` 与并行 `_b_check_stop` 共用）。
 
         [v1.21.60] 以前这两处各写一份：`_run_layer` 里 92 行（局部变量载体）、
@@ -22698,14 +22699,15 @@ class MetaDGTF:
                     "1", "on", "true", "yes")
         except Exception:  # noqa: BLE001
             _mdbg = False
+        _rl2 = round_log if round_log is not None else getattr(view, "round_log", [])
         if _mdbg:
             print("[MIN-DBG] rounds_n=%s log_len=%s reasons=%s" % (
-                rounds_n, len(getattr(view, "round_log", []) or []), reasons))
+                rounds_n, len(_rl2 or []), reasons))
         if (_mins_on2 and not reasons and rounds_n > 1
-                and len(getattr(view, "round_log", []) or []) >= 2):
+                and len(_rl2 or []) >= 2):
             try:
                 from dgtf_v2.minimal_spiral import decide_from_round_log as _mdec2
-                _md2 = _mdec2(view.round_log, max_rounds=rounds_n, min_gain=0.10)
+                _md2 = _mdec2(_rl2, max_rounds=rounds_n, min_gain=0.10)
                 if _mdbg:
                     print("[MIN-DBG] decision=%s" % json.dumps(_md2, ensure_ascii=False)[:300])
                 if (_md2.get("stop")
