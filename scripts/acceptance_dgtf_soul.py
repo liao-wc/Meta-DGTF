@@ -75,6 +75,7 @@ CHECKS = [
     ('state_jump_engine', ['scripts/test_state_jump_engine.py']),
     ('state_explore_real', ['scripts/test_state_explore_real.py']),
     ('goal_directed', ['scripts/test_goal_directed.py']),
+    ('goal_jump_engine', ['scripts/test_goal_jump_engine.py']),
     ('big_spiral_selector_real', ['scripts/test_big_spiral_selector_real.py']),
     ('readout_repair', ['scripts/test_readout_repair.py']),
     ('blind_review_repair', ['scripts/test_blind_review_repair.py']),

@@ -418,3 +418,4 @@
 | C406 | state_jump_policy 以 DGTF_STATE_JUMP_EXPLORE 接入 LayerScheduler.auto_request，默认 off | engine | scripts/test_state_jump_engine.py | mechanism |
 | C407 | 真实状态探索请求未访问层 both；预算在到达前截断，未完成覆盖 | real cloud | docs/real_state_explore_latest.json | mechanism |
 | C408 | 目标导向：goal 49.86% > coverage34.06%/random33.47%，avg actions6.4<7.03；有进展时重复 | simulation | docs/goal_directed_simulation_latest.json | mechanism |
+| C409 | 目标导向层跳 opt-in：有新增重复本层、无新增探索未覆盖层；默认 off | engine | scripts/test_goal_jump_engine.py | mechanism |
