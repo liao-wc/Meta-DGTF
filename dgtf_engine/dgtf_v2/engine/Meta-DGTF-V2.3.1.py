@@ -21067,6 +21067,25 @@ class MetaDGTF:
                 if _def_note:
                     deferred_notes.append(_def_note)
 
+            # ★ [P2] opt-in 最少圈数：逐圈日志 → minimal_spiral 决策。
+            #   默认关闭；DGTF_MINIMAL_SPIRAL=on 才接管“边际不足”的提前停。
+            try:
+                _mins_on = str(__import__("os").environ.get(
+                    "DGTF_MINIMAL_SPIRAL", "off")).strip().lower() in (
+                        "1", "on", "true", "yes")
+            except Exception:  # noqa: BLE001
+                _mins_on = False
+            if (_mins_on and not stop_reasons and layer_no >= 2
+                    and len(getattr(view, "round_log", []) or []) >= 2):
+                try:
+                    from dgtf_v2.minimal_spiral import decide_from_round_log as _mdec
+                    _md = _mdec(view.round_log, max_rounds=rounds_n, min_gain=0.10)
+                    if _md.get("stop") and int(_md.get("rounds") or 0) <= layer_no:
+                        stop_reasons.append(
+                            "最少圈数策略：边际新增不足（<0.10），提前停")
+                except Exception:  # noqa: BLE001
+                    pass
+
             stop = ""
             if stop_reasons:
                 stop = " + ".join(stop_reasons) + "，螺旋停止"
