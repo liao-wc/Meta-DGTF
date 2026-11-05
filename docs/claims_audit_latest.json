@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 399,
+ "n": 400,
  "counts": {
-  "mechanism": 259,
+  "mechanism": 260,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -4058,6 +4058,16 @@
    "status": "mechanism",
    "paths": [
     "docs/boundary_evidence_matrix.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C403",
+   "status": "mechanism",
+   "paths": [
+    "docs/state_jump_policy_simulation_latest.json"
    ],
    "exists": 1,
    "missing": [],

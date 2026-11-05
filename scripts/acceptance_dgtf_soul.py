@@ -69,6 +69,7 @@ CHECKS = [
     ('boundary_matrix', ['scripts/test_boundary_matrix.py']),
     ('p5_package', ['scripts/test_p5_package.py']),
     ('granular_evidence', ['scripts/test_granular_evidence.py']),
+    ('state_jump_policy', ['scripts/test_state_jump_policy.py']),
     ('big_spiral_selector_real', ['scripts/test_big_spiral_selector_real.py']),
     ('readout_repair', ['scripts/test_readout_repair.py']),
     ('blind_review_repair', ['scripts/test_blind_review_repair.py']),

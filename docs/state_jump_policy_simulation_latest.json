@@ -1,0 +1,25 @@
+{
+  "schema": "dgtf.state_jump_policy_simulation.v1",
+  "n": 30000,
+  "by_policy": {
+    "old": {
+      "n": 10000,
+      "success": 5028,
+      "success_rate": 0.5028,
+      "avg_visits": 4.103
+    },
+    "explore": {
+      "n": 10000,
+      "success": 10000,
+      "success_rate": 1.0,
+      "avg_visits": 2.49
+    },
+    "random": {
+      "n": 10000,
+      "success": 8170,
+      "success_rate": 0.817,
+      "avg_visits": 3.285
+    }
+  },
+  "note": "探索型层跳：信号推断 + 未访问层加成"
+}
