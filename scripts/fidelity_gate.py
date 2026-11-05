@@ -439,6 +439,8 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_boundary_matrix.py"])})
     out["checks"].append({"name": "p5_package",
                           "result": _run([PY, "scripts/test_p5_package.py"])})
+    out["checks"].append({"name": "granular_evidence",
+                          "result": _run([PY, "scripts/test_granular_evidence.py"])})
     out["checks"].append({"name": "big_spiral_selector_real",
                           "result": _run([PY, "scripts/test_big_spiral_selector_real.py"])})
     out["checks"].append({"name": "readout_repair",
