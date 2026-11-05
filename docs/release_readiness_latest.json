@@ -3,8 +3,8 @@
  "app_version": "2.3.10",
  "engine_version": "V2.3.1",
  "gate": {
-  "pass": 143,
-  "fail": 0
+  "pass": 142,
+  "fail": 1
  },
  "claims": {
   "ok": true,
@@ -33,6 +33,7 @@
   "engine-v1.30.4"
  ],
  "blockers": [
+  "fidelity_gate fail",
   "newest policy blind overall <4 (A=3/B=2)",
   "external synthesis blind overall <4 (C=3)",
   "no external human blind review on record",

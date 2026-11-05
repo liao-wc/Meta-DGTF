@@ -109,11 +109,10 @@ def build_readout(packed: dict | None) -> dict:
               and r.get("action") == "policy_frame_push"]
     rets = [r for r in tr if isinstance(r, dict)
             and r.get("action") == "policy_frame_return"]
-    if pushes or rets:
-        depth = max([int(r.get("depth") or 0) for r in pushes + rets] or [0])
-        route_items.append(_item("policy_frames", "policy 帧 push/return/深度",
-                                 "%d/%d/%d" % (len(pushes), len(rets), depth),
-                                 "layer_scheduler.trace.policy_frame_*"))
+    depth = max([int(r.get("depth") or 0) for r in pushes + rets] or [0])
+    route_items.append(_item("policy_frames", "policy 帧 push/return/深度",
+                             "%d/%d/%d" % (len(pushes), len(rets), depth),
+                             "layer_scheduler.trace.policy_frame_*"))
 
     process_items = []
     if pl:

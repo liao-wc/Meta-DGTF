@@ -7921,16 +7921,18 @@ async function checkAppVersion(silent) {
     const r = await api('/api/app/version');
     if (!r || !r.ok) return null;
     if (r.available) {
+      btn.hidden = false;
       btn.classList.add('has-new');
       btn.textContent = '进入新版本 ' + r.latest;
-      if (hint) hint.textContent = r.backend_changed ? '新版本可用（含后端）' : '新前端缓存可用';
+      if (hint) { hint.hidden = false; hint.textContent = r.backend_changed ? '新版本可用（含后端）' : '新前端缓存可用'; }
       btn.setAttribute('data-latest', r.latest || '');
       btn.setAttribute('data-url', r.url || '/');
       if (!silent) alert('发现新版本 ' + r.latest + '，点击「进入新版本」载入。');
     } else {
+      btn.hidden = true;
       btn.classList.remove('has-new');
       btn.textContent = '进入新版本';
-      if (hint) hint.textContent = '已是最新 ' + (r.current || '');
+      if (hint) { hint.hidden = true; hint.textContent = ''; }
       btn.setAttribute('data-latest', '');
       btn.setAttribute('data-url', r.url || '/');
       if (!silent) alert('已是最新版本：' + (r.current || ''));
