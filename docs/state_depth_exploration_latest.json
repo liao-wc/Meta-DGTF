@@ -1,0 +1,43 @@
+{
+  "schema": "dgtf.state_depth_exploration.v1",
+  "route": {
+    "fixed": {
+      "n": 4000,
+      "success": 3790,
+      "success_rate": 0.9475,
+      "avg_attempts": 2.257
+    },
+    "random": {
+      "n": 4000,
+      "success": 3682,
+      "success_rate": 0.9205,
+      "avg_attempts": 2.239
+    },
+    "old": {
+      "n": 4000,
+      "success": 3428,
+      "success_rate": 0.857,
+      "avg_attempts": 2.298
+    },
+    "new": {
+      "n": 4000,
+      "success": 3470,
+      "success_rate": 0.8675,
+      "avg_attempts": 2.249
+    },
+    "oracle": {
+      "n": 4000,
+      "success": 3994,
+      "success_rate": 0.9985,
+      "avg_attempts": 1.387
+    }
+  },
+  "route_n_total": 20000,
+  "layer": {
+    "n": 10000,
+    "success": 2464,
+    "success_rate": 0.2464,
+    "avg_visits": 4.768
+  },
+  "note": "状态选路策略对比 + 层跳转状态策略；new 使用 unknown/tension/answers/unfinished"
+}

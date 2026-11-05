@@ -412,3 +412,4 @@
 | C400 | 边界矩阵 10000：stop/resume/checkpoint 组合全合法，0 错误 | simulation | docs/boundary_matrix_simulation_latest.json | mechanism |
 | C401 | P5 人工评审包已准备，明确 AI 不代签 | doc | docs/P5_human_review_package.md | mechanism |
 | C402 | 细粒度证据矩阵：P0/P1/P2/P3/P4/P6 逐项证据+观测值；P3 活真跑字段齐全 | doc+test | docs/boundary_evidence_matrix.json | mechanism |
+| C403 | 状态层跳探索策略：100% 覆盖、avg 2.49 访问；旧策略 50.3% | simulation | docs/state_jump_policy_simulation_latest.json | mechanism |

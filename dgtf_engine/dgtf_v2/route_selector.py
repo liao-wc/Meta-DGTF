@@ -22,6 +22,23 @@ def score_routes(pack: dict, history: list[dict], candidates: Iterable[dict]) ->
     end = bool(goal.get("reached_end"))
     _sp = pack.get("small_spiral_audit") or {}
     unfinished = bool(_sp.get("has_unfinished"))
+    st = g.get("state") or {}
+    unknown_n = _num(st.get("unknown_n"), 0.0)
+    tension = _num(st.get("threads_both"), 0.0)
+    amps0 = _num(st.get("amps0"), 0.0)
+    answers1 = _num(st.get("answers1"), 0.0)
+    residual = _num(st.get("residual_all"), 0.0)
+    # 状态推断主需求 → 路线类别；这是“深探索”的显式状态映射。
+    if tension > 0 or residual > 0 or unfinished:
+        inferred = "dialectic"
+    elif unknown_n > 0 and answers1 <= 1:
+        inferred = "descend"
+    elif answers1 > 0 and not has_ans:
+        inferred = "ascend"
+    elif cov >= 0.75 and not thesis:
+        inferred = "dialectic"
+    else:
+        inferred = "explore"
     counts = {}
     for h in history:
         r = str(h.get("route") or "")
@@ -30,6 +47,14 @@ def score_routes(pack: dict, history: list[dict], candidates: Iterable[dict]) ->
     for c in candidates:
         r = str(c.get("route") or "")
         s = 1.0
+        if inferred == "descend" and r in ("descend", "dialectic_descend"):
+            s += 4.0
+        elif inferred == "ascend" and r in ("ascend", "dialectic_ascend"):
+            s += 4.0
+        elif inferred == "dialectic" and r.startswith("dialectic"):
+            s += 4.0
+        elif inferred == "explore":
+            s += 1.0 if counts.get(r, 0) == 0 else 0.0
         # 缺整合/命题：优先 dialectic
         if (not thesis or cov < 1.0) and r.startswith("dialectic"):
             s += 4.0 * (1.0 - cov) + (2.0 if not thesis else 0.0)
@@ -47,6 +72,17 @@ def score_routes(pack: dict, history: list[dict], candidates: Iterable[dict]) ->
         # 小螺旋未完成：优先整合(dialectic)，不要把 unfinished 当完成
         if unfinished:
             s += 2.0 if r.startswith("dialectic") else -0.5
+        # 深层状态信号：未判定/张力/阴面证据/阳面候选/剩余风险
+        if unknown_n > 0 or amps0 > 0:
+            if r in ("descend", "dialectic_descend"):
+                s += 1.2 * (1.0 + min(unknown_n, 3.0) / 3.0)
+        if tension > 0 or residual > 0:
+            if r.startswith("dialectic"):
+                s += 1.0 + min(tension + residual, 4.0) / 4.0
+        if answers1 > 0 and r in ("ascend", "dialectic_ascend"):
+            s += 1.0
+        # 历史失败过的路线轻微降权；深度状态仍可压过
+        s -= 0.25 * counts.get(r, 0)
         # 重复惩罚（状态仍可压过）
         s -= 0.8 * counts.get(r, 0)
         out.append({"route": r, "score": round(s, 3), "candidate": c})
