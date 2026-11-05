@@ -1,0 +1,66 @@
+# -*- coding: utf-8 -*-
+"""自动大螺旋外层换路 CLI：dry/real 两种模式。
+
+一次尝试 = 一个引擎子进程；读 solve_decision；checkpoint 后换路。
+"""
+import argparse, json, os, subprocess, sys, time
+from pathlib import Path
+ROOT=Path(__file__).resolve().parent.parent
+sys.path.insert(0,str(ROOT/'dgtf_engine'))
+from dgtf_v2.big_spiral_runner import BigSpiralRunner
+from dgtf_v2.solve_contract import decide_stop
+
+CANDIDATES=[
+ {'route':'descend','policy':'descend','entry':'1','cli':'1,0'},
+ {'route':'ascend','policy':'ascend','entry':'0','cli':'0,1'},
+ {'route':'dialectic_descend','policy':'dialectic','entry':'descend','cli':'1,0,1,both,all'},
+ {'route':'dialectic_ascend','policy':'dialectic','entry':'ascend','cli':'0,1,0,both,all'},
+]
+
+def run_engine(cand, question, dry=True):
+    env=dict(os.environ)
+    env.update({'PYTHONUTF8':'1','PYTHONIOENCODING':'utf-8',
+                'PYTHONPATH':str(ROOT)+os.pathsep+str(ROOT/'dgtf_engine'),
+                'DGTF_LAYER_SCHEDULER':'on','DGTF_TRAVERSAL_POLICY':cand['policy'],
+                'DGTF_DIALECTIC_ENTRY':cand['entry'],'DGTF_JUMP_AUTO':'off',
+                'DGTF_LAYER_ONE_ROUND':'1'})
+    if dry:
+        env['DGTF_DRY_LAYERS']='1'
+    log=ROOT/'_audit_tmp'/('big_spiral_'+cand['route']+'.out')
+    cmd=[sys.executable,'-u',str(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.3.1.py'),
+         question,'--config','dgtf_config.yaml','--route',cand['cli'],
+         '--rounds','1','--web','off','--max-tokens','20000','--max-minutes','3']
+    with open(log,'w',encoding='utf-8',errors='replace') as f:
+        rc=subprocess.call(cmd,cwd=str(ROOT),env=env,stdout=f,stderr=subprocess.STDOUT)
+    # 找最新 pack（按文件名时间，避免误选）
+    packs=sorted((ROOT/'outputs').glob('*.packed.json'),key=lambda p:p.stat().st_mtime,reverse=True)
+    pack={}
+    if packs:
+        pack=json.loads(packs[0].read_text(encoding='utf-8'))
+    q=pack.get('quality') or {}; g=(pack.get('layer_scheduler') or {}).get('goal') or {}
+    ans=str((q.get('answer_summary') or {}).get('answer') or '')
+    d=decide_stop(pack.get('route_answer_audit'),pack.get('thesis_audit'),ans,
+                  bool(q.get('answer_ready')),False,bool(g.get('reached_end')))
+    pack['solve_decision']=d
+    return {'pack':pack,'rc':rc,'decision':d,'question':question,'route':cand['route']}
+
+def main():
+    ap=argparse.ArgumentParser()
+    ap.add_argument('--question',default='大螺旋外层零成本验证')
+    ap.add_argument('--max-attempts',type=int,default=4)
+    ap.add_argument('--real',action='store_true')
+    a=ap.parse_args()
+    dry=not a.real
+    started=time.time()
+    def call(cand):
+        return run_engine(cand,cand['question'],dry=dry)['pack']
+    runner=BigSpiralRunner(call,CANDIDATES,max_attempts=a.max_attempts)
+    res=runner.run(a.question)
+    out={'schema':'dgtf.big_spiral_cli.v1','dry':dry,'result':res,
+         'wall_s':round(time.time()-started,3),
+         'note':'外层换路；checkpoint 继续；solve/converged 停止'}
+    (ROOT/'docs/big_spiral_cli_latest.json').write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding='utf-8')
+    print(json.dumps({k:out[k] for k in ('dry','wall_s')},ensure_ascii=False))
+    print(json.dumps(res,ensure_ascii=False)[:2500])
+
+if __name__=='__main__': main()

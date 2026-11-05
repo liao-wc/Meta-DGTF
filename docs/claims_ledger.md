@@ -390,3 +390,4 @@
 | C377 | 最少圈数策略仿真：10000 场景，平均计划 2.25→自适应 1.847，0 越界 | simulation | docs/minimal_big_spiral_simulation_latest.json | mechanism |
 | C378 | 自动大螺旋外层仿真：10000 场景，平均 1.522 次路线尝试，0 次未解决即停 | simulation | docs/minimal_big_spiral_simulation_latest.json | mechanism |
 | C379 | 大螺旋外层跑器仿真：5000 场景，平均 2.2 次尝试，4776 停止，0 错误停止 | simulation | docs/big_spiral_runner_simulation_latest.json | mechanism |
+| C380 | 大螺旋外层 CLI dry：4 条路线依次尝试，均 checkpoint，达到上限未停 | simulation | docs/big_spiral_cli_latest.json | mechanism |
