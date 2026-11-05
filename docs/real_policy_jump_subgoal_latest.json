@@ -1,0 +1,251 @@
+{
+  "schema": "dgtf.real_policy_jump_subgoal.v1",
+  "source": "20261105_143316_如何理解创造与秩序的关系.packed.json",
+  "goal": {
+    "policy": "dialectic",
+    "start": "1",
+    "start_layers": [
+      "1",
+      "0",
+      "1"
+    ],
+    "start_policies": [
+      "descend",
+      "ascend"
+    ],
+    "start_completed": true,
+    "end": "all",
+    "started": true,
+    "reached_end": true,
+    "traversed": [
+      "1",
+      "0",
+      "both",
+      "all"
+    ],
+    "can_stop": true
+  },
+  "executed": [
+    "1",
+    "0",
+    "1",
+    "0",
+    "1",
+    "both",
+    "all"
+  ],
+  "views": {
+    "0": [
+      1,
+      1
+    ],
+    "1": [
+      1,
+      1
+    ],
+    "both": [
+      1,
+      1
+    ],
+    "all": [
+      1,
+      1
+    ]
+  },
+  "visit_contracts": [
+    {
+      "layer": "1",
+      "action": "visit_contract",
+      "policy": "dialectic",
+      "subgoal": "把问题拆成可检验命题/子问题，给出证据链或明确证据缺口",
+      "needs": [
+        "subquestions",
+        "claims",
+        "evidence",
+        "decidability",
+        "prefix_contrast",
+        "tension_preserved",
+        "all_integration"
+      ],
+      "done_when": [
+        "至少一个可检验命题或子问题",
+        "证据/缺口二选一明确"
+      ],
+      "max_rounds": 1,
+      "route_end": "all"
+    },
+    {
+      "layer": "0",
+      "action": "visit_contract",
+      "policy": "dialectic",
+      "subgoal": "识别未知、未判定、证据缺口与不可判定边界，保留诚实的 0",
+      "needs": [
+        "unknown_kinds",
+        "boundary",
+        "falsifiers",
+        "retained_zero",
+        "prefix_contrast",
+        "tension_preserved",
+        "all_integration"
+      ],
+      "done_when": [
+        "至少一类未知被命名",
+        "给出边界/不可判定理由"
+      ],
+      "max_rounds": 1,
+      "route_end": "all"
+    },
+    {
+      "layer": "1",
+      "action": "visit_contract",
+      "policy": "dialectic",
+      "subgoal": "把问题拆成可检验命题/子问题，给出证据链或明确证据缺口",
+      "needs": [
+        "subquestions",
+        "claims",
+        "evidence",
+        "decidability",
+        "prefix_contrast",
+        "tension_preserved",
+        "all_integration"
+      ],
+      "done_when": [
+        "至少一个可检验命题或子问题",
+        "证据/缺口二选一明确"
+      ],
+      "max_rounds": 1,
+      "route_end": "all"
+    },
+    {
+      "layer": "0",
+      "action": "visit_contract",
+      "policy": "dialectic",
+      "subgoal": "DGTF_POLICY_PLAN",
+      "needs": [
+        "unknown_kinds",
+        "boundary",
+        "falsifiers",
+        "retained_zero",
+        "prefix_contrast",
+        "tension_preserved",
+        "all_integration"
+      ],
+      "done_when": [
+        "至少一类未知被命名",
+        "给出边界/不可判定理由"
+      ],
+      "max_rounds": 3,
+      "route_end": "all"
+    },
+    {
+      "layer": "1",
+      "action": "visit_contract",
+      "policy": "dialectic",
+      "subgoal": "把问题拆成可检验命题/子问题，给出证据链或明确证据缺口",
+      "needs": [
+        "subquestions",
+        "claims",
+        "evidence",
+        "decidability",
+        "prefix_contrast",
+        "tension_preserved",
+        "all_integration"
+      ],
+      "done_when": [
+        "至少一个可检验命题或子问题",
+        "证据/缺口二选一明确"
+      ],
+      "max_rounds": 1,
+      "route_end": "all"
+    },
+    {
+      "layer": "both",
+      "action": "visit_contract",
+      "policy": "dialectic",
+      "subgoal": "让冲突并置，保留未裁决张力，并尝试生成第三候选/悬置",
+      "needs": [
+        "tensions",
+        "third_candidate",
+        "suspensions",
+        "premature_closures",
+        "prefix_contrast",
+        "tension_preserved",
+        "all_integration"
+      ],
+      "done_when": [
+        "至少一条张力被保留或裁决理由成立",
+        "记录是否过早闭合"
+      ],
+      "max_rounds": 1,
+      "route_end": "all"
+    },
+    {
+      "layer": "all",
+      "action": "visit_contract",
+      "policy": "dialectic",
+      "subgoal": "把四层结果整合成对用户问题的回答，保留残余风险/未判定，并标注重构还是闭合",
+      "needs": [
+        "answer",
+        "decision",
+        "integration_mode",
+        "residual_risks",
+        "provenance",
+        "falsifiers",
+        "prefix_contrast",
+        "tension_preserved",
+        "all_integration"
+      ],
+      "done_when": [
+        "回答直接回应用户问题",
+        "残余风险/边界被记录",
+        "区分 closure/reconstruction"
+      ],
+      "max_rounds": 1,
+      "route_end": "all"
+    }
+  ],
+  "policy_trace": [
+    {
+      "layer": null,
+      "action": "jump_policy",
+      "from": "descend",
+      "to": "ascend",
+      "why": "DGTF_POLICY_PLAN",
+      "entry_policy": "dialectic",
+      "enforced": true,
+      "shadow": false
+    },
+    {
+      "layer": null,
+      "action": "policy_frame_push",
+      "policy": "ascend",
+      "end": "1",
+      "parent": "dialectic",
+      "depth": 2,
+      "cleared": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "layer": null,
+      "action": "jump_policy",
+      "from": "ascend",
+      "to": "descend",
+      "why": "dialectic：到达 1 后转 descend 回看",
+      "entry_policy": "dialectic",
+      "enforced": true,
+      "shadow": false
+    },
+    {
+      "layer": null,
+      "action": "policy_frame_return",
+      "policy": "ascend",
+      "end": "1",
+      "depth": 1
+    }
+  ],
+  "tokens": 576610,
+  "calls": 72,
+  "note": "真实 policy 跳转 + subgoal 契约；max_rounds=3 已记录，但本次目标一轮完成，未观测到实际多圈"
+}

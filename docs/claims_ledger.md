@@ -356,3 +356,4 @@
 | C343 | 18,000 次任务场景全部产出 route_answer_contract 且 falsifier_required=true | simulation | docs/task_scenario_simulation_latest.json | mechanism |
 | C344 | 任务场景扩展到 106 类 × 300 seeds = 31,800 次，0 失败，全部 falsifier_required | simulation | docs/task_scenario_simulation_latest.json | mechanism |
 | C345 | 充值后真云路线矩阵：descend 1→0、ascend 0→1、dialectic descend 1,0,1,both,all、dialectic ascend 0,1,0,both,all 均 start_completed/reached_end，各层一圈 | real cloud | docs/real_route_matrix_after_recharge_latest.json | mechanism |
+| C346 | 真云 policy 跳转：dialectic→ascend 子帧→回 dialectic，executed 1,0,1,0,1,both,all；subgoal 契约 max_rounds=3 已记录 | real cloud | docs/real_policy_jump_subgoal_latest.json | mechanism |
