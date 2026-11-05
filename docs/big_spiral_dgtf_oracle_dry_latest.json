@@ -1,0 +1,139 @@
+{
+  "schema": "dgtf.big_spiral_cli.v1",
+  "dry": true,
+  "result": {
+    "schema": "dgtf.big_spiral_runner.v1",
+    "stop": false,
+    "attempts": 4,
+    "reason": "外层尝试上限未解决",
+    "tried": [
+      {
+        "attempt": 1,
+        "route": "descend",
+        "policy": "descend",
+        "entry": "1",
+        "solve_decision": {
+          "schema": "dgtf.solve_decision.v1",
+          "stop": false,
+          "solve_stop": false,
+          "converge_stop": false,
+          "paused": false,
+          "p6_no_ckpt_checkpoint": false,
+          "budget_hit": false,
+          "action": "continue",
+          "checkpoint_only": true,
+          "route_end_reached": true,
+          "answer_contract_coverage": 0.0,
+          "thesis_converged": false,
+          "has_answer": false,
+          "reason": "仅到路线终点，未收敛/未解决",
+          "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+        },
+        "stop": false,
+        "paused": false
+      },
+      {
+        "attempt": 2,
+        "route": "dialectic_descend",
+        "policy": "dialectic",
+        "entry": "descend",
+        "solve_decision": {
+          "schema": "dgtf.solve_decision.v1",
+          "stop": false,
+          "solve_stop": false,
+          "converge_stop": false,
+          "paused": false,
+          "p6_no_ckpt_checkpoint": false,
+          "budget_hit": false,
+          "action": "continue",
+          "checkpoint_only": true,
+          "route_end_reached": true,
+          "answer_contract_coverage": 0.0,
+          "thesis_converged": false,
+          "has_answer": false,
+          "reason": "仅到路线终点，未收敛/未解决",
+          "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+        },
+        "stop": false,
+        "paused": false
+      },
+      {
+        "attempt": 3,
+        "route": "dialectic_descend",
+        "policy": "dialectic",
+        "entry": "descend",
+        "solve_decision": {
+          "schema": "dgtf.solve_decision.v1",
+          "stop": false,
+          "solve_stop": false,
+          "converge_stop": false,
+          "paused": false,
+          "p6_no_ckpt_checkpoint": false,
+          "budget_hit": false,
+          "action": "continue",
+          "checkpoint_only": true,
+          "route_end_reached": true,
+          "answer_contract_coverage": 0.0,
+          "thesis_converged": false,
+          "has_answer": false,
+          "reason": "仅到路线终点，未收敛/未解决",
+          "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+        },
+        "stop": false,
+        "paused": false
+      },
+      {
+        "attempt": 4,
+        "route": "dialectic_descend",
+        "policy": "dialectic",
+        "entry": "descend",
+        "solve_decision": {
+          "schema": "dgtf.solve_decision.v1",
+          "stop": false,
+          "solve_stop": false,
+          "converge_stop": false,
+          "paused": false,
+          "p6_no_ckpt_checkpoint": false,
+          "budget_hit": false,
+          "action": "continue",
+          "checkpoint_only": true,
+          "route_end_reached": true,
+          "answer_contract_coverage": 0.0,
+          "thesis_converged": false,
+          "has_answer": false,
+          "reason": "仅到路线终点，未收敛/未解决",
+          "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+        },
+        "stop": false,
+        "paused": false
+      }
+    ],
+    "final": {
+      "attempt": 4,
+      "route": "dialectic_descend",
+      "policy": "dialectic",
+      "entry": "descend",
+      "solve_decision": {
+        "schema": "dgtf.solve_decision.v1",
+        "stop": false,
+        "solve_stop": false,
+        "converge_stop": false,
+        "paused": false,
+        "p6_no_ckpt_checkpoint": false,
+        "budget_hit": false,
+        "action": "continue",
+        "checkpoint_only": true,
+        "route_end_reached": true,
+        "answer_contract_coverage": 0.0,
+        "thesis_converged": false,
+        "has_answer": false,
+        "reason": "仅到路线终点，未收敛/未解决",
+        "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+      },
+      "stop": false,
+      "paused": false
+    }
+  },
+  "wall_s": 112.508,
+  "note": "外层换路；checkpoint 继续；solve/converged 停止"
+}

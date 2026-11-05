@@ -107,9 +107,13 @@ def select_dgtf_oracle(pack: dict, history: list[dict],
     """把 dgtf_oracle 当作可选路线策略。"""
     try:
         from dgtf_v2.dgtf_oracle import DGTFOracle
-        return DGTFOracle().choose(pack, candidates)
+        ch = DGTFOracle().choose(pack, candidates)
+        for c in candidates:
+            if c.get("route") == ch.get("route"):
+                return {**c, "oracle_family": ch.get("family")}
     except Exception:  # noqa: BLE001
-        return candidates[0] if candidates else None
+        pass
+    return candidates[0] if candidates else None
 
 
 def select_confident_portfolio(pack: dict, history: list[dict],
