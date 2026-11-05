@@ -379,3 +379,5 @@
 | C366 | App 读数台显示固定入口/起点/终点契约审计 | App readout | scripts/test_readout_route_contract.py | mechanism |
 | C367 | 状态驱动自动 policy 选择仿真 5000 场景：2089 次自动 policy 跳，0 违规 | simulation | docs/policy_auto_simulation_latest.json | mechanism |
 | C368 | 真云自动 policy 触发：ascend→descend→ascend，2 次 policy_frame_push；20 分钟墙钟暂停，未到 all | real cloud | docs/real_policy_auto_attempt_latest.json | mechanism |
+| C369 | policy 子帧返回仿真 10000 场景：4123 次 policy 跳、8233 push/return、0 违规、0 未返回 | simulation | docs/policy_frame_return_simulation_latest.json | mechanism |
+| C370 | 真云自动 policy 完整：2 次 push、2 次 return，reached_end=all；终点后仍有 3 层泄漏已单列 | real cloud | docs/real_policy_auto_complete_latest.json | mechanism |

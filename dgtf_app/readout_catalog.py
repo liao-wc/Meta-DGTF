@@ -130,8 +130,10 @@ def build_readout(packed: dict | None) -> dict:
     if isinstance(_rc, dict) and _rc.get("schema"):
         route_items.append(_item(
             "route_contract", "固定入口/起点/终点",
-            "%s；%s" % ("通过" if _rc.get("ok") else "失败",
-                         "、".join(map(str, _rc.get("violations") or [])) or "中间任意跳"),
+            "%s；%s%s" % ("通过" if _rc.get("ok") else "失败",
+                           "、".join(map(str, _rc.get("violations") or [])) or "中间任意跳",
+                           ("；终点后泄漏：" + "、".join(map(str, _rc.get("post_end_layers") or [])))
+                           if _rc.get("post_end_layers") else ""),
             "route_contract_audit"))
     _th = p.get("thesis_audit") if isinstance(p, dict) else {}
     if isinstance(_th, dict) and _th.get("schema"):

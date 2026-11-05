@@ -1,6 +1,6 @@
 {
   "schema": "dgtf.soul_acceptance.v1",
-  "ts": "2026-11-05 18:27:50",
+  "ts": "2026-11-05 19:12:17",
   "ok": true,
   "checks": [
     {
@@ -254,6 +254,26 @@
       "ok": true
     },
     {
+      "name": "policy_frame_return_simulation",
+      "cmd": [
+        "scripts/test_policy_frame_return_simulation.py"
+      ],
+      "rc": 0,
+      "stdout_tail": "TOTAL 0 FAIL policy frame return simulation 10000, push==return, 0 bad\n",
+      "stderr_tail": "",
+      "ok": true
+    },
+    {
+      "name": "real_policy_auto_complete",
+      "cmd": [
+        "scripts/test_real_policy_auto_complete.py"
+      ],
+      "rc": 0,
+      "stdout_tail": "TOTAL 0 FAIL real auto-policy frames push/return + fixed end all (post_end exposed)\n",
+      "stderr_tail": "",
+      "ok": true
+    },
+    {
       "name": "readout_repair",
       "cmd": [
         "scripts/test_readout_repair.py"
@@ -349,7 +369,7 @@
         "scripts/test_zero_cloud_e2e.py"
       ],
       "rc": 0,
-      "stdout_tail": "_s\": 5.33, \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.3.15\", \"live_name\": \"20261105_182308_如何理解创造与秩序的关系.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
+      "stdout_tail": "\"wall_s\": 3.9, \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.3.15\", \"live_name\": \"20261105_190800_规则如何影响创新.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
       "stderr_tail": "",
       "ok": true
     },

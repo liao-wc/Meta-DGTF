@@ -37,6 +37,8 @@ CHECKS = [
     ('readout_route_contract', ['scripts/test_readout_route_contract.py']),
     ('policy_auto_simulation', ['scripts/test_policy_auto_simulation.py']),
     ('real_policy_auto_attempt', ['scripts/test_real_policy_auto_attempt.py']),
+    ('policy_frame_return_simulation', ['scripts/test_policy_frame_return_simulation.py']),
+    ('real_policy_auto_complete', ['scripts/test_real_policy_auto_complete.py']),
     ('readout_repair', ['scripts/test_readout_repair.py']),
     ('blind_review_repair', ['scripts/test_blind_review_repair.py']),
     ('blind_review_direct', ['scripts/test_blind_review_direct.py']),

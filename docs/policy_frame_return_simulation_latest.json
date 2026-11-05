@@ -1,0 +1,86 @@
+{
+  "schema": "dgtf.policy_frame_return_simulation.v1",
+  "n_scenarios": 10000,
+  "n_with_policy_jump": 4123,
+  "n_with_return": 4123,
+  "policy_pushes_total": 8233,
+  "policy_returns_total": 8233,
+  "auto_req_total": 8233,
+  "n_bad": 0,
+  "samples": [
+    {
+      "seed": 0,
+      "route": "dialectic_ascend",
+      "entry": "ascend",
+      "executed": [
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "1",
+        "0",
+        "0",
+        "all"
+      ],
+      "policy_jumps": [
+        {
+          "from": "ascend",
+          "to": "descend",
+          "why": "状态选 policy：未判定/悬置 2 条 → descend"
+        },
+        {
+          "from": "descend",
+          "to": "ascend",
+          "why": "状态选 policy：已有答案候选 1 条 → ascend"
+        }
+      ],
+      "pushes": [
+        "descend",
+        "ascend"
+      ],
+      "returns": [
+        "ascend",
+        "descend"
+      ],
+      "auto_req": 2,
+      "n_frames_open": 0,
+      "valid": true,
+      "violations": []
+    },
+    {
+      "seed": 1,
+      "route": "ascend",
+      "entry": "ascend",
+      "executed": [
+        "0",
+        "1"
+      ],
+      "policy_jumps": [],
+      "pushes": [],
+      "returns": [],
+      "auto_req": 0,
+      "n_frames_open": 0,
+      "valid": true,
+      "violations": []
+    },
+    {
+      "seed": 2,
+      "route": "descend",
+      "entry": "descend",
+      "executed": [
+        "1",
+        "0"
+      ],
+      "policy_jumps": [],
+      "pushes": [],
+      "returns": [],
+      "auto_req": 0,
+      "n_frames_open": 0,
+      "valid": true,
+      "violations": []
+    }
+  ],
+  "note": "镜像引擎 policy 子帧 push/pop；验证返回父路线并兑现固定终点"
+}
