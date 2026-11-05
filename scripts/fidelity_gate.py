@@ -447,6 +447,8 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_route_bandit.py"])})
     out["checks"].append({"name": "route_portfolio",
                           "result": _run([PY, "scripts/test_route_portfolio.py"])})
+    out["checks"].append({"name": "state_jump_engine",
+                          "result": _run([PY, "scripts/test_state_jump_engine.py"])})
     out["checks"].append({"name": "big_spiral_selector_real",
                           "result": _run([PY, "scripts/test_big_spiral_selector_real.py"])})
     out["checks"].append({"name": "readout_repair",

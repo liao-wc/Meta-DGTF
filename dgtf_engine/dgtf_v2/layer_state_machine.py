@@ -316,6 +316,27 @@ class LayerScheduler:
                     _miss, "强制入口前缀：%s 未完，先补 %s" % (self.entry_policy, _miss))
             return {}
         end = str((self.goal or {}).get("end") or "")
+        # ★ [state explore] opt-in：强未访问探索，保证四层覆盖；
+        #   不开时完全保持既有 auto_request 行为。
+        try:
+            _explore = str(__import__("os").environ.get(
+                "DGTF_STATE_JUMP_EXPLORE", "off")).strip().lower() in (
+                    "1", "on", "true", "yes")
+        except Exception:  # noqa: BLE001
+            _explore = False
+        if _explore:
+            try:
+                from dgtf_v2.state_jump_policy import choose_layer as _cl
+                _pst = {"unknown": self.state.get("unknown_n", 0),
+                        "answers": self.state.get("answers1", 0),
+                        "tension": self.state.get("threads_both", 0),
+                        "residual": self.state.get("residual_all", 0)}
+                _pick = _cl(_pst, executed)["layer"]
+                if _pick not in executed_set:
+                    return self.request_jump(
+                        _pick, "状态探索：未访问层 %s（信号推断）" % _pick)
+            except Exception:  # noqa: BLE001
+                pass
         cand = []
         # 0：未判定/悬置信号；已跑过 all/both 仍可回跳 0
         if int(self.state.get("unknown_n") or 0) > 0 and (

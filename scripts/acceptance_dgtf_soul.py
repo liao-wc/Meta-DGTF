@@ -72,6 +72,7 @@ CHECKS = [
     ('state_jump_policy', ['scripts/test_state_jump_policy.py']),
     ('route_bandit', ['scripts/test_route_bandit.py']),
     ('route_portfolio', ['scripts/test_route_portfolio.py']),
+    ('state_jump_engine', ['scripts/test_state_jump_engine.py']),
     ('big_spiral_selector_real', ['scripts/test_big_spiral_selector_real.py']),
     ('readout_repair', ['scripts/test_readout_repair.py']),
     ('blind_review_repair', ['scripts/test_blind_review_repair.py']),
