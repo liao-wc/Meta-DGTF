@@ -48,6 +48,7 @@ CHECKS = [
     ('minimal_big_spiral_simulation', ['scripts/test_minimal_big_spiral_simulation.py']),
     ('big_spiral_runner', ['scripts/test_big_spiral_runner.py']),
     ('big_spiral_cli', ['scripts/test_big_spiral_cli.py']),
+    ('big_spiral_real', ['scripts/test_big_spiral_real.py']),
     ('readout_repair', ['scripts/test_readout_repair.py']),
     ('blind_review_repair', ['scripts/test_blind_review_repair.py']),
     ('blind_review_direct', ['scripts/test_blind_review_direct.py']),
