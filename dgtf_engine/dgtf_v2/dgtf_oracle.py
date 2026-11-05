@@ -39,6 +39,26 @@ class DGTFOracle:
                 "family": family, "subgoal": sg, "confidence": conf,
                 "basis": "problem/sub_questions → need → family → state direction"}
 
+    def choose_jump(self, pack: dict) -> dict[str, Any]:
+        """把 oracle 用于中间状态跳转：总问题/子目标→目标层/策略。"""
+        sg = self.infer(pack)
+        need = str(sg.get("need") or "integration")
+        g = (pack.get("layer_scheduler") or {}).get("goal") or {}
+        executed = set((g.get("traversed") or []))
+        for tr in ((pack.get("layer_scheduler") or {}).get("trace") or []):
+            if isinstance(tr, dict) and tr.get("action") == "executed":
+                executed.add(str(tr.get("layer")))
+        pref = {"unknown": "0", "construct": "1",
+                "integration": "both", "complete": "all"}.get(need, "both")
+        order = [pref] + [x for x in ("0", "1", "both", "all") if x != pref]
+        target = next((x for x in order if x not in executed), "")
+        policy = {"unknown": "descend", "construct": "ascend",
+                  "integration": "dialectic", "complete": "dialectic"}.get(need, "dialectic")
+        return {"schema": "dgtf.oracle_jump.v1", "need": need,
+                "layer": target, "policy": policy,
+                "why": "dgtf_oracle：%s→%s" % (need, target or "已覆盖"),
+                "basis": sg}
+
     def verify(self, expected_route: str, pack: dict) -> dict[str, Any]:
         got = self.choose(pack)["route"]
         ok = str(got) == str(expected_route)
