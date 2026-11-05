@@ -62,6 +62,7 @@ CHECKS = [
     ('minimal_engine_wiring', ['scripts/test_minimal_engine_wiring.py']),
     ('deferred_stop_reason', ['scripts/test_deferred_stop_reason.py']),
     ('deferred_real', ['scripts/test_deferred_real.py']),
+    ('natural_real', ['scripts/test_natural_real.py']),
     ('big_spiral_selector_real', ['scripts/test_big_spiral_selector_real.py']),
     ('readout_repair', ['scripts/test_readout_repair.py']),
     ('blind_review_repair', ['scripts/test_blind_review_repair.py']),
