@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.fidelity_gate.v1",
- "ts": "2026-11-06 07:23:40",
+ "ts": "2026-11-06 07:25:14",
  "checks": [
   {
    "name": "trace_invariants",
@@ -34,7 +34,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/claims_audit.py --json docs/claims_audit_latest.json",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 422,\n \"counts\": {\n  \"mechanism\": 282,\n  \"speculative\": 5,\n  \"metaphor\": 1,\n  \"partial\": 9,\n  \"refuted\": 125\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 5,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
+    "stdout_tail": "{\n \"n\": 423,\n \"counts\": {\n  \"mechanism\": 283,\n  \"speculative\": 5,\n  \"metaphor\": 1,\n  \"partial\": 9,\n  \"refuted\": 125\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 5,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
     "stderr_tail": ""
    }
   },
@@ -115,7 +115,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_dao_eml_ab.py",
     "rc": 0,
-    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"0\": 0,\n   \"1\": 0,\n   \"all\": 1,\n   \"both\": 1\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"both\": 1,\n   \"0\": 0,\n   \"all\": 1,\n   \"1\": 0\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -2010,6 +2010,15 @@
    }
   },
   {
+   "name": "oracle_sources_calibrated",
+   "result": {
+    "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_oracle_sources_calibrated.py",
+    "rc": 0,
+    "stdout_tail": "TOTAL 0 FAIL calibrated fusion 91.98% > best single 83.14%\n",
+    "stderr_tail": ""
+   }
+  },
+  {
    "name": "dgtf_oracle_cli",
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_dgtf_oracle_cli.py",
@@ -2059,7 +2068,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/acceptance_dgtf_soul.py",
     "rc": 0,
-    "stdout_tail": "ion\nPASS thesis_convergence\nPASS real_state_driven_jump\nPASS real_thesis_convergence\nPASS readout_thesis\nPASS route_contract_simulation\nPASS readout_route_contract\nPASS policy_auto_simulation\nPASS real_policy_auto_attempt\nPASS policy_frame_return_simulation\nPASS real_policy_auto_complete\nPASS solve_stop_simulation\nPASS real_solve_stop\nPASS readout_solve_stop\nPASS two_level_spiral_simulation\nPASS small_spiral_default\nPASS real_small_spiral\nPASS minimal_big_spiral_simulation\nPASS big_spiral_runner\nPASS big_spiral_cli\nPASS big_spiral_real\nPASS big_spiral_switch_real\nPASS big_spiral_cycle\nPASS route_selector\nPASS paused_resume\nPASS paused_real\nPASS resume_real\nPASS resume_complete_real\nPASS ckpt_binding\nPASS small_spiral_unfinished\nPASS switch_converge_replay\nPASS minimal_engine_wiring\nPASS deferred_stop_reason\nPASS deferred_real\nPASS natural_real\nPASS multiresume_real\nPASS p6_fallback\nPASS p3_live_switch_converge\nPASS boundary_matrix\nPASS p5_package\nPASS granular_evidence\nPASS state_jump_policy\nPASS route_bandit\nPASS route_portfolio\nPASS state_jump_engine\nPASS state_explore_real\nPASS goal_directed\nPASS goal_jump_engine\nPASS goal_jump_real\nPASS goal_result_real\nPASS meta_strategy\nPASS subgoal_signal\nPASS subgoal_pack\nPASS subgoal_selector_real\nPASS dgtf_oracle\nPASS dgtf_oracle_real\nPASS dgtf_oracle_p3\nPASS dgtf_oracle_sweep\nPASS dgtf_oracle_jump\nPASS oracle_jumps_real\nPASS view_metadata\nPASS oracle_jumps_i5_pass\nPASS oracle_sources\nPASS dgtf_oracle_cli\nPASS big_spiral_selector_real\nPASS readout_repair\nPASS blind_review_repair\nPASS blind_review_direct\nPASS layer_one_round_real_evidence\nPASS app_version_entry_live\nPASS dashboard_readout_live\nPASS readout_api_evidence\nPASS route_visibility\nPASS route_matrix_dry\nPASS zero_cloud_e2e\nPASS visit_contract_dry\nPASS visit_contract_unit\nPASS state_machine_simulation\nPASS layer_instances_present\nPASS task_scenario_simulation\nPASS readout_visit_contract\nPASS answer_contract_audit\nPASS answer_contract_gate\nPASS falsifier_requirement\n",
+    "stdout_tail": "S real_state_driven_jump\nPASS real_thesis_convergence\nPASS readout_thesis\nPASS route_contract_simulation\nPASS readout_route_contract\nPASS policy_auto_simulation\nPASS real_policy_auto_attempt\nPASS policy_frame_return_simulation\nPASS real_policy_auto_complete\nPASS solve_stop_simulation\nPASS real_solve_stop\nPASS readout_solve_stop\nPASS two_level_spiral_simulation\nPASS small_spiral_default\nPASS real_small_spiral\nPASS minimal_big_spiral_simulation\nPASS big_spiral_runner\nPASS big_spiral_cli\nPASS big_spiral_real\nPASS big_spiral_switch_real\nPASS big_spiral_cycle\nPASS route_selector\nPASS paused_resume\nPASS paused_real\nPASS resume_real\nPASS resume_complete_real\nPASS ckpt_binding\nPASS small_spiral_unfinished\nPASS switch_converge_replay\nPASS minimal_engine_wiring\nPASS deferred_stop_reason\nPASS deferred_real\nPASS natural_real\nPASS multiresume_real\nPASS p6_fallback\nPASS p3_live_switch_converge\nPASS boundary_matrix\nPASS p5_package\nPASS granular_evidence\nPASS state_jump_policy\nPASS route_bandit\nPASS route_portfolio\nPASS state_jump_engine\nPASS state_explore_real\nPASS goal_directed\nPASS goal_jump_engine\nPASS goal_jump_real\nPASS goal_result_real\nPASS meta_strategy\nPASS subgoal_signal\nPASS subgoal_pack\nPASS subgoal_selector_real\nPASS dgtf_oracle\nPASS dgtf_oracle_real\nPASS dgtf_oracle_p3\nPASS dgtf_oracle_sweep\nPASS dgtf_oracle_jump\nPASS oracle_jumps_real\nPASS view_metadata\nPASS oracle_jumps_i5_pass\nPASS oracle_sources\nPASS oracle_sources_calibrated\nPASS dgtf_oracle_cli\nPASS big_spiral_selector_real\nPASS readout_repair\nPASS blind_review_repair\nPASS blind_review_direct\nPASS layer_one_round_real_evidence\nPASS app_version_entry_live\nPASS dashboard_readout_live\nPASS readout_api_evidence\nPASS route_visibility\nPASS route_matrix_dry\nPASS zero_cloud_e2e\nPASS visit_contract_dry\nPASS visit_contract_unit\nPASS state_machine_simulation\nPASS layer_instances_present\nPASS task_scenario_simulation\nPASS readout_visit_contract\nPASS answer_contract_audit\nPASS answer_contract_gate\nPASS falsifier_requirement\n",
     "stderr_tail": ""
    }
   },
@@ -2077,7 +2086,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_zero_cloud_e2e.py",
     "rc": 0,
-    "stdout_tail": "{\"schema\": \"dgtf.zero_cloud_e2e.v1\", \"ts\": \"2026-11-06 07:24:31\", \"ok\": true, \"wall_s\": 0.7, \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.3.15\", \"live_name\": \"20261106_071932_规则如何影响创新.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
+    "stdout_tail": "{\"schema\": \"dgtf.zero_cloud_e2e.v1\", \"ts\": \"2026-11-06 07:26:07\", \"ok\": true, \"wall_s\": 0.68, \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.3.15\", \"live_name\": \"20261106_071932_规则如何影响创新.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
     "stderr_tail": ""
    }
   },
@@ -2179,7 +2188,7 @@
  },
  "claims_ledger": true,
  "claims_has_speculative": true,
- "pass": 240,
+ "pass": 241,
  "fail": 0,
  "ok": true
 }
