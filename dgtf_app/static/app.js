@@ -3952,7 +3952,9 @@ async function renderReadout(name) {
       + '<div style="margin-top:8px"><input type="text" class="readout-filter" placeholder="筛选读数 / 来源…" style="width:100%;padding:5px"></div>'
       + '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">' + cards + '</div>'
       + '<div style="margin-top:8px"><button type="button" class="readout-dl" data-name="'
-      + esc(name) + '" style="cursor:pointer">下载读数 JSON</button></div>'
+      + esc(name) + '" style="cursor:pointer">下载读数 JSON</button> '
+      + '<button type="button" class="readout-shot" style="cursor:pointer">记录当前画面</button>'
+      + '<span class="readout-shot-result" style="margin-left:8px;color:#666;font-size:12px"></span></div>'
       + '<div style="color:#999;font-size:11px;margin-top:6px">' + esc(d.note || '') + '</div></details>';
   } catch (_) { return ''; }
 }
@@ -3988,6 +3990,17 @@ document.addEventListener('input', function (e) {
     });
     card.style.display = any ? '' : 'none';
   });
+});
+
+document.addEventListener('click', async function (e) {
+  const b = e.target && e.target.closest ? e.target.closest('.readout-shot') : null;
+  if (!b) return;
+  const box = b.parentElement ? b.parentElement.querySelector('.readout-shot-result') : null;
+  if (box) box.textContent = '截图中…';
+  try {
+    const r = await api('/api/screenshot', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ save: true }) });
+    if (box) box.textContent = r && r.ok ? ('已保存：' + (r.path || r.filename || '')) : ('失败：' + ((r && r.error) || '未知'));
+  } catch (err) { if (box) box.textContent = '截图失败：' + (err && err.message ? err.message : err); }
 });
 
 async function renderPackedCard(name) {
