@@ -1,35 +1,35 @@
 {
   "schema": "dgtf.task_scenario_simulation.v1",
-  "ts": "2026-11-05 13:14:16",
+  "ts": "2026-11-05 13:23:38",
   "ok": true,
-  "n_tasks": 30,
+  "n_tasks": 60,
   "seeds_per_task": 300,
-  "n_simulations": 9000,
+  "n_simulations": 18000,
   "failed": 0,
-  "wall_s": 0.337,
+  "wall_s": 0.709,
   "kinds": {
-    "philosophical": 1200,
-    "historical": 900,
-    "predictive": 600,
-    "factual": 600,
-    "policy": 1800,
-    "engineering": 900,
-    "risk": 1500,
-    "creative": 900,
-    "mathematical": 300,
-    "ethical": 300
+    "philosophical": 3000,
+    "historical": 2400,
+    "predictive": 1200,
+    "factual": 1500,
+    "policy": 3900,
+    "engineering": 1200,
+    "risk": 2100,
+    "creative": 1500,
+    "mathematical": 600,
+    "ethical": 600
   },
   "kind_pass": {
-    "philosophical": 1200,
-    "historical": 900,
-    "predictive": 600,
-    "factual": 600,
-    "policy": 1800,
-    "engineering": 900,
-    "risk": 1500,
-    "creative": 900,
-    "mathematical": 300,
-    "ethical": 300
+    "philosophical": 3000,
+    "historical": 2400,
+    "predictive": 1200,
+    "factual": 1500,
+    "policy": 3900,
+    "engineering": 1200,
+    "risk": 2100,
+    "creative": 1500,
+    "mathematical": 600,
+    "ethical": 600
   },
   "routes": {
     "descend": 2,
@@ -38,6 +38,6 @@
     "dialectic_ascend": 5
   },
   "max_visits": 10,
-  "answer_contracts": 9000,
+  "answer_contracts": 18000,
   "failures": []
 }
