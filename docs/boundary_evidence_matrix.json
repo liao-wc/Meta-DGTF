@@ -1,0 +1,107 @@
+{
+  "schema": "dgtf.boundary_evidence_matrix.v1",
+  "granularity": "per-boundary",
+  "acceptance": {
+    "passed": 76,
+    "total": 76
+  },
+  "gate": {
+    "pass": 216,
+    "fail": 0
+  },
+  "matrix_rows": [
+    {
+      "id": "P0",
+      "name": "ckpt 与 pack 绑定",
+      "evidence": "scripts/test_ckpt_binding.py",
+      "assertion": "pack.id+question 精确匹配；错问题/缺 id 拒绝",
+      "status": "pass",
+      "kind": "unit"
+    },
+    {
+      "id": "P1",
+      "name": "连续多轮 resume",
+      "evidence": "docs/big_spiral_multiresume_real_latest.json",
+      "assertion": "3 次同路线 descend，resume_of=1/2，未换路",
+      "observed": {
+        "attempts": 3,
+        "routes": [
+          "descend",
+          "descend",
+          "descend"
+        ],
+        "resume_of": [
+          null,
+          1,
+          2
+        ],
+        "paused": true
+      },
+      "status": "pass",
+      "kind": "real"
+    },
+    {
+      "id": "P2",
+      "name": "自然停最终落盘",
+      "evidence": "docs/real_natural_stop_latest.json",
+      "assertion": "rounds_run < rounds_cap；stop_reason 为自然停因，不是预算",
+      "observed": {
+        "rounds_run": 2,
+        "rounds_cap": 3,
+        "stop_has_natural": true,
+        "stop_has_budget": false
+      },
+      "status": "pass",
+      "kind": "real"
+    },
+    {
+      "id": "P3",
+      "name": "活真跑换路后收敛",
+      "evidence": "docs/real_p3_switch_converge_latest.json",
+      "assertion": "attempt1 检查点不停止；attempt2 状态换路并收敛停止",
+      "observed": {
+        "attempts": 2,
+        "routes": [
+          "descend",
+          "dialectic_descend"
+        ],
+        "stop": true,
+        "attempt1_checkpoint": true,
+        "attempt2_contract": 1.0,
+        "attempt2_thesis": true
+      },
+      "status": "pass",
+      "kind": "live"
+    },
+    {
+      "id": "P4",
+      "name": "小螺旋 unfinished 处置",
+      "evidence": "scripts/test_small_spiral_unfinished.py",
+      "assertion": "unfinished_layers 写入；选路优先 dialectic",
+      "status": "pass",
+      "kind": "unit"
+    },
+    {
+      "id": "P6",
+      "name": "到终点+截断+无快照",
+      "evidence": "docs/real_p6_fallback_latest.json",
+      "assertion": "P6 不 resume，转 checkpoint_only 换路",
+      "observed": {
+        "action": "continue",
+        "p6": true,
+        "checkpoint_only": true
+      },
+      "status": "pass",
+      "kind": "replay"
+    }
+  ],
+  "combined_simulation": {
+    "schema": "dgtf.boundary_matrix_simulation.v1",
+    "n": 10000,
+    "n_bad": 0,
+    "n_stop": 3628,
+    "n_resume": 1663,
+    "n_checkpoint": 4709
+  },
+  "note": "每项边界单独列证据与观测值，不用总数代替"
+}
