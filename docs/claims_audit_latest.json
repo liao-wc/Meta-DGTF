@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 330,
+ "n": 331,
  "counts": {
-  "mechanism": 190,
+  "mechanism": 191,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -3368,6 +3368,16 @@
    "status": "mechanism",
    "paths": [
     "docs/route_matrix_dry_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C333",
+   "status": "mechanism",
+   "paths": [
+    "docs/zero_cloud_e2e_latest.json"
    ],
    "exists": 1,
    "missing": [],
