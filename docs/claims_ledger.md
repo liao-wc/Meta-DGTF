@@ -347,3 +347,4 @@
 | C334 | 每次层访问有结构契约：小目标/needs/done_when/max_rounds/跳转规则，并记录于 trace | visit_contract | docs/visit_contract_dry_latest.json | mechanism |
 | C335 | 状态机/访问契约 4 路线 × 5000 seeds = 20000 次仿真，0 非法跳转/0 未终止，均到路线终点 | simulation | docs/state_machine_simulation_latest.json | mechanism |
 | C336 | 四层池实例与层视图仍在：pools/views 均含 0/1/both/all | engine source + dry pack | scripts/test_layer_instances_present.py | mechanism |
+| C337 | 30 类任务 × 300 seeds = 9000 次场景仿真，10 类任务压力，0 未终止，全部产出 route_answer_contract | simulation | docs/task_scenario_simulation_latest.json | mechanism |

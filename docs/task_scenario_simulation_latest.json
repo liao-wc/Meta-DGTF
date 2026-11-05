@@ -1,0 +1,43 @@
+{
+  "schema": "dgtf.task_scenario_simulation.v1",
+  "ts": "2026-11-05 13:14:16",
+  "ok": true,
+  "n_tasks": 30,
+  "seeds_per_task": 300,
+  "n_simulations": 9000,
+  "failed": 0,
+  "wall_s": 0.337,
+  "kinds": {
+    "philosophical": 1200,
+    "historical": 900,
+    "predictive": 600,
+    "factual": 600,
+    "policy": 1800,
+    "engineering": 900,
+    "risk": 1500,
+    "creative": 900,
+    "mathematical": 300,
+    "ethical": 300
+  },
+  "kind_pass": {
+    "philosophical": 1200,
+    "historical": 900,
+    "predictive": 600,
+    "factual": 600,
+    "policy": 1800,
+    "engineering": 900,
+    "risk": 1500,
+    "creative": 900,
+    "mathematical": 300,
+    "ethical": 300
+  },
+  "routes": {
+    "descend": 2,
+    "ascend": 2,
+    "dialectic_descend": 5,
+    "dialectic_ascend": 5
+  },
+  "max_visits": 10,
+  "answer_contracts": 9000,
+  "failures": []
+}

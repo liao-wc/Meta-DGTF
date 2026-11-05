@@ -1,0 +1,153 @@
+# -*- coding: utf-8 -*-
+"""多任务场景仿真：不同问题类型 × 目标路线 × 观测分布。
+
+目的：在零云条件下压测“状态机跳转 + 访问契约 + 路线终点”，
+并产出阶段性验收报告所需统计。不调用 API。
+"""
+from __future__ import annotations
+import json, random, sys, time
+from pathlib import Path
+ROOT = Path('.').resolve()
+sys.path.insert(0, str(ROOT / 'dgtf_engine'))
+from dgtf_v2.visit_contract import (  # noqa: E402
+    LAYERS, make_visit_contract, route_answer_contract, decide_next,
+)
+
+ROUTES = {
+    'descend': ['1', '0'],
+    'ascend': ['0', '1'],
+    'dialectic_descend': ['1', '0', '1', 'both', 'all'],
+    'dialectic_ascend': ['0', '1', '0', 'both', 'all'],
+}
+
+# 任务类型 → 主要观测压力
+OBS = {
+    'factual': ['done', 'missing_evidence', 'no_unknown'],
+    'philosophical': ['contradiction', 'unresolved_tension', 'done', 'cannot_integrate'],
+    'engineering': ['missing_evidence', 'needs_structure', 'done', 'over_closure'],
+    'predictive': ['missing_evidence', 'no_unknown', 'done'],
+    'creative': ['no_tension', 'contradiction', 'done'],
+    'policy': ['contradiction', 'over_closure', 'done', 'missing_answer'],
+    'historical': ['missing_evidence', 'done', 'no_unknown'],
+    'ethical': ['contradiction', 'unresolved_tension', 'done'],
+    'mathematical': ['needs_structure', 'missing_evidence', 'done'],
+    'risk': ['missing_answer', 'cannot_integrate', 'done'],
+}
+
+CASES = [
+    ('cosmology', '宇宙为什么会从无生成有？', 'philosophical', 'dialectic_descend'),
+    ('civilization', '文明演化的主要驱动力是什么？', 'historical', 'dialectic_ascend'),
+    ('creativity', '创造的本质是什么？', 'philosophical', 'dialectic_descend'),
+    ('determinism', '命运是否确定或可预测？', 'predictive', 'dialectic_ascend'),
+    ('fact_check', '这份公开数据的统计口径是否可靠？', 'factual', 'ascend'),
+    ('policy', '如何制定一项可执行的人工智能治理政策？', 'policy', 'dialectic_descend'),
+    ('architecture', '如何设计一个可审计的分布式系统？', 'engineering', 'descend'),
+    ('law', '这条合同条款在争议中应如何解释？', 'policy', 'descend'),
+    ('medicine', '这种症状组合最可能的诊断路径是什么？', 'risk', 'ascend'),
+    ('business', '新市场进入策略应如何取舍？', 'risk', 'descend'),
+    ('education', '怎样设计一套能检验创造力的课程？', 'creative', 'dialectic_descend'),
+    ('environment', '如何在增长与减排之间做长期权衡？', 'policy', 'dialectic_ascend'),
+    ('security', '这条供应链的薄弱环节在哪里？', 'engineering', 'descend'),
+    ('math', '这个命题需要哪些必要条件才能证明？', 'mathematical', 'ascend'),
+    ('science', '这个实验结果支持还是否证原假设？', 'factual', 'ascend'),
+    ('art', '一件作品为什么会被认为有创造性？', 'creative', 'dialectic_descend'),
+    ('ethics', '自动驾驶的两难场景应如何裁决？', 'ethical', 'dialectic_ascend'),
+    ('psychology', '如何区分真实改变与短期迎合？', 'philosophical', 'dialectic_descend'),
+    ('economics', '通胀与就业的短期关系能否预测？', 'predictive', 'ascend'),
+    ('language', '一个不可译词应如何在目标语言中保留？', 'creative', 'dialectic_ascend'),
+    ('supply', '关键原材料的断供风险如何量化？', 'risk', 'descend'),
+    ('energy', '能源转型的最优路径是什么？', 'policy', 'dialectic_descend'),
+    ('public_health', '如何评估一项公共健康干预的净收益？', 'risk', 'ascend'),
+    ('ai_governance', '模型能力评估应如何避免自我欺骗？', 'policy', 'dialectic_ascend'),
+    ('archaeology', '没有文字证据时如何推断社会结构？', 'historical', 'ascend'),
+    ('venture', '这个早期项目最该验证的假设是什么？', 'risk', 'ascend'),
+    ('city', '城市更新如何兼顾效率与公平？', 'policy', 'dialectic_descend'),
+    ('engineering_safety', '安全关键系统的失效边界如何证明？', 'engineering', 'descend'),
+    ('scientific_revolution', '科学范式更替是连续还是断裂？', 'historical', 'dialectic_ascend'),
+    ('personal_decision', '面对不确定选择，怎样保留退路？', 'philosophical', 'dialectic_descend'),
+]
+
+def obs_for(rng, kind, step):
+    pool = OBS.get(kind, OBS['factual'])
+    if step == 0 and rng.random() < 0.25:
+        return {'status': rng.choice(pool)}
+    if rng.random() < 0.55:
+        return {'status': 'done'}
+    return {'status': rng.choice(pool)}
+
+def simulate(case, seed):
+    name, q, kind, route_name = case
+    policy = 'dialectic' if route_name.startswith('dialectic') else route_name
+    route = ROUTES[route_name]
+    rng = random.Random(seed)
+    idx = 0; layer = route[0]; visits = []; jump_count = 0; last_target = ''
+    for step in range(80):
+        c = make_visit_contract(q, policy, layer, why='任务小目标' if step else '',
+                                subgoal=bool(step))
+        obs = obs_for(rng, kind, step)
+        dec = decide_next(c, obs, {'jump_count': jump_count, 'last_target': last_target,
+                                   'max_jumps': 12})
+        visits.append({'step': step, 'layer': layer, 'obs': obs,
+                       'action': dec['action'], 'target': dec.get('target')})
+        if dec['action'] in ('advance', 'complete'):
+            idx += 1
+            if idx >= len(route):
+                ans = route_answer_contract(policy, q)
+                return {'name': name, 'kind': kind, 'policy': policy,
+                        'ok': True, 'visits': len(visits), 'final_layer': layer,
+                        'route_end': route[-1], 'answer_contract': ans}
+            layer = route[idx]; continue
+        if dec['action'] == 'jump':
+            t = dec.get('target')
+            if t not in LAYERS:
+                return {'name': name, 'ok': False, 'error': 'illegal_target:%r' % t,
+                        'visits': len(visits)}
+            jump_count += 1
+            if jump_count > 12:
+                return {'name': name, 'ok': False, 'error': 'jump_budget', 'visits': len(visits)}
+            last_target = t; layer = t; continue
+        if dec['action'] == 'stay':
+            idx += 1
+            if idx >= len(route):
+                return {'name': name, 'ok': True, 'visits': len(visits),
+                        'final_layer': layer, 'route_end': route[-1],
+                        'answer_contract': route_answer_contract(policy, q)}
+            layer = route[idx]; continue
+        return {'name': name, 'ok': False, 'error': 'unknown_action:%r' % dec['action'],
+                'visits': len(visits)}
+    return {'name': name, 'ok': False, 'error': 'not_terminated', 'visits': len(visits)}
+
+def main():
+    t0 = time.time(); seeds = 300; rows = []
+    for case in CASES:
+        for seed in range(seeds):
+            rows.append(simulate(case, seed))
+    bad = [r for r in rows if not r.get('ok')]
+    by_kind = {}
+    for r in rows:
+        by_kind.setdefault(r.get('kind'), [0, 0])
+        by_kind[r['kind']][0] += 1
+        if r.get('ok'):
+            by_kind[r['kind']][1] += 1
+    out = {
+        'schema': 'dgtf.task_scenario_simulation.v1',
+        'ts': time.strftime('%Y-%m-%d %H:%M:%S'),
+        'ok': not bad,
+        'n_tasks': len(CASES), 'seeds_per_task': seeds,
+        'n_simulations': len(rows), 'failed': len(bad),
+        'wall_s': round(time.time() - t0, 3),
+        'kinds': {k: v[0] for k, v in by_kind.items()},
+        'kind_pass': {k: v[1] for k, v in by_kind.items()},
+        'routes': {k: len(v) for k, v in ROUTES.items()},
+        'max_visits': max(r.get('visits', 0) for r in rows),
+        'answer_contracts': sum(1 for r in rows if r.get('ok')),
+        'failures': [{'name': r['name'], 'error': r.get('error')} for r in bad[:10]],
+    }
+    (ROOT / 'docs/task_scenario_simulation_latest.json').write_text(
+        json.dumps(out, ensure_ascii=False, indent=2), encoding='utf-8')
+    print(json.dumps(out, ensure_ascii=False))
+    for r in bad[:5]: print('FAIL', r)
+    return 0 if not bad else 1
+
+if __name__ == '__main__':
+    raise SystemExit(main())

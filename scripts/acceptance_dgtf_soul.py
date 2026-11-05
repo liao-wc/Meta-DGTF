@@ -27,6 +27,7 @@ CHECKS = [
     ('visit_contract_unit', ['scripts/test_visit_contract.py']),
     ('state_machine_simulation', ['scripts/test_state_machine_simulation.py']),
     ('layer_instances_present', ['scripts/test_layer_instances_present.py']),
+    ('task_scenario_simulation', ['scripts/test_task_scenario_simulation.py']),
 ]
 
 def run(cmd):
