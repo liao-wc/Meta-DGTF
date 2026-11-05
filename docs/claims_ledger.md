@@ -375,3 +375,5 @@
 | C362 | 真云状态驱动跳层：0→1→0→both→all；状态请求 both/all；层1/both 各3圈；终点 reached_end | real cloud | docs/real_state_driven_jump_latest.json | mechanism |
 | C363 | 真云整体命题收敛：thesis_repair 0.75→1.0，答案 1637 字，ascend 0→1 | real cloud | docs/real_thesis_convergence_latest.json | mechanism |
 | C364 | App 读数台 route 类显示整体命题收敛 | App readout | scripts/test_readout_thesis.py | mechanism |
+| C365 | 路线契约仿真 10000 场景：固定入口/起点/终点/前缀、中间任意层与 policy 跳，0 违规 | simulation | docs/route_contract_simulation_latest.json | mechanism |
+| C366 | App 读数台显示固定入口/起点/终点契约审计 | App readout | scripts/test_readout_route_contract.py | mechanism |

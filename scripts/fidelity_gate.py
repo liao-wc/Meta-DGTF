@@ -369,6 +369,10 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_real_thesis_convergence.py"])})
     out["checks"].append({"name": "readout_thesis",
                           "result": _run([PY, "scripts/test_readout_thesis.py"])})
+    out["checks"].append({"name": "route_contract_simulation",
+                          "result": _run([PY, "scripts/test_route_contract_simulation.py"])})
+    out["checks"].append({"name": "readout_route_contract",
+                          "result": _run([PY, "scripts/test_readout_route_contract.py"])})
     out["checks"].append({"name": "readout_repair",
                           "result": _run([PY, "scripts/test_readout_repair.py"])})
     out["checks"].append({"name": "blind_review_repair",
