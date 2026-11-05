@@ -26,6 +26,7 @@ CHECKS = [
     ('real_multiround_attempt', ['scripts/test_real_multiround_attempt.py']),
     ('cross_model_review', ['scripts/test_cross_model_review.py']),
     ('cross_review_committed', ['scripts/test_cross_review_committed.py']),
+    ('external_blind_review', ['scripts/test_external_blind_review.py']),
     ('readout_repair', ['scripts/test_readout_repair.py']),
     ('blind_review_repair', ['scripts/test_blind_review_repair.py']),
     ('blind_review_direct', ['scripts/test_blind_review_direct.py']),

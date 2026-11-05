@@ -355,6 +355,8 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_cross_model_review.py"])})
     out["checks"].append({"name": "cross_review_committed",
                           "result": _run([PY, "scripts/test_cross_review_committed.py"])})
+    out["checks"].append({"name": "external_blind_review",
+                          "result": _run([PY, "scripts/test_external_blind_review.py"])})
     out["checks"].append({"name": "readout_repair",
                           "result": _run([PY, "scripts/test_readout_repair.py"])})
     out["checks"].append({"name": "blind_review_repair",

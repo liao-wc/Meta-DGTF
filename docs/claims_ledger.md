@@ -368,3 +368,4 @@
 | C355 | 真实多圈尝试：executed 1,0,1，15 分钟墙钟暂停，未观测到完成多圈；不得宣称多圈已验证 | real cloud | docs/real_multiround_attempt_latest.json | mechanism |
 | C356 | 跨模型（同供应商）盲评完整 dialectic 答案：direct 3、falsifier 4、process_not_answer 4；非独立 | review | docs/cross_model_review_latest.json | mechanism |
 | C357 | 明确判断收敛探针：跨模型盲评 direct 3→4、falsifier 5，仍非独立 | review | docs/cross_model_review_committed_latest.json | mechanism |
+| C358 | Qwen 独立外部盲评：qwen-plus，independent=true，direct 4、falsifier 5、process 5；答案 SHA256 校验通过 | external review | docs/external_blind_review_latest.json | mechanism |
