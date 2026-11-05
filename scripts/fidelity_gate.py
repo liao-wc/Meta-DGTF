@@ -375,6 +375,8 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_readout_route_contract.py"])})
     out["checks"].append({"name": "policy_auto_simulation",
                           "result": _run([PY, "scripts/test_policy_auto_simulation.py"])})
+    out["checks"].append({"name": "real_policy_auto_attempt",
+                          "result": _run([PY, "scripts/test_real_policy_auto_attempt.py"])})
     out["checks"].append({"name": "readout_repair",
                           "result": _run([PY, "scripts/test_readout_repair.py"])})
     out["checks"].append({"name": "blind_review_repair",

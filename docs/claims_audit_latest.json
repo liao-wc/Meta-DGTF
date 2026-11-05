@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 365,
+ "n": 366,
  "counts": {
-  "mechanism": 225,
+  "mechanism": 226,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -3718,6 +3718,16 @@
    "status": "mechanism",
    "paths": [
     "docs/policy_auto_simulation_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C368",
+   "status": "mechanism",
+   "paths": [
+    "docs/real_policy_auto_attempt_latest.json"
    ],
    "exists": 1,
    "missing": [],
