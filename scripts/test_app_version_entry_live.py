@@ -14,6 +14,10 @@ assert d.get('has_busy_guard') is True, d
 assert d.get('button_hidden_default') is True, d
 assert d.get('has_hide_logic') is True, d
 assert d.get('has_fresh_dashboard') is True, d
+assert d.get('footer_button_absolute') is True, d
+assert d.get('button_small') is True, d
+assert d.get('hint_hidden') is True, d
+assert d.get('has_hover_title') is True, d
 assert d.get('has_sidebar_button') is True, d
 assert d.get('has_version_check') is True, d
 assert d.get('has_enter_handler') is True, d

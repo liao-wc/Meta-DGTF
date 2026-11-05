@@ -1,10 +1,11 @@
 {
  "schema": "dgtf.dao_audit.v0",
- "ts": "2026-11-05 09:27:08",
+ "ts": "2026-11-05 09:40:40",
  "charter_hash": "34bab8ceb08b90e581d90a49f36a0cb404dacc6d835f3b42d5e088404aa8c1f6",
  "charter_version": "0.1",
  "n": 10,
  "packs": [
+  "20261105_093802_如何理解创造与秩序的关系.packed.json",
   "20261105_090731_如何理解创造与秩序的关系.packed.json",
   "20261105_084911_如何理解创造与秩序的关系.packed.json",
   "20261105_072501_如何理解创造与秩序的关系.packed.json",
@@ -13,8 +14,7 @@
   "20261105_065645_如何理解创造与秩序的关系.packed.json",
   "20261105_062957_如何理解创造与秩序的关系.packed.json",
   "20261105_061402_如何理解创造与秩序的关系.packed.json",
-  "20261105_055659_如何理解创造与秩序的关系.packed.json",
-  "20261105_054144_如何理解创造与秩序的关系.packed.json"
+  "20261105_055659_如何理解创造与秩序的关系.packed.json"
  ],
  "questions": [
   {
@@ -39,7 +39,7 @@
    "q": "0 是否被当成失败？",
    "answer": "warnings",
    "signal": {
-    "unclassified_zero": 3
+    "unclassified_zero": 4
    }
   },
   {
