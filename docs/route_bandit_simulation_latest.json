@@ -1,0 +1,25 @@
+{
+  "schema": "dgtf.route_bandit_simulation.v1",
+  "bandit": {
+    "n": 20000,
+    "success_rate": 0.8628,
+    "avg_attempts": 2.304,
+    "late_success_rate": 0.8623
+  },
+  "controls": {
+    "fixed": {
+      "success_rate": 0.9465,
+      "avg_attempts": 2.336
+    },
+    "random": {
+      "success_rate": 0.9172,
+      "avg_attempts": 2.308
+    },
+    "old": {
+      "success_rate": 0.8559,
+      "avg_attempts": 2.315
+    }
+  },
+  "n_total": 20000,
+  "note": "上下文 bandit 在线学习；与固定/随机/旧启发式对比"
+}

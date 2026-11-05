@@ -443,6 +443,8 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_granular_evidence.py"])})
     out["checks"].append({"name": "state_jump_policy",
                           "result": _run([PY, "scripts/test_state_jump_policy.py"])})
+    out["checks"].append({"name": "route_bandit",
+                          "result": _run([PY, "scripts/test_route_bandit.py"])})
     out["checks"].append({"name": "big_spiral_selector_real",
                           "result": _run([PY, "scripts/test_big_spiral_selector_real.py"])})
     out["checks"].append({"name": "readout_repair",

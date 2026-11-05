@@ -413,3 +413,4 @@
 | C401 | P5 人工评审包已准备，明确 AI 不代签 | doc | docs/P5_human_review_package.md | mechanism |
 | C402 | 细粒度证据矩阵：P0/P1/P2/P3/P4/P6 逐项证据+观测值；P3 活真跑字段齐全 | doc+test | docs/boundary_evidence_matrix.json | mechanism |
 | C403 | 状态层跳探索策略：100% 覆盖、avg 2.49 访问；旧策略 50.3% | simulation | docs/state_jump_policy_simulation_latest.json | mechanism |
+| C404 | 路线 bandit 20k：86.28% 仍低于固定循环94.65%；上下文信号不足，负结果 | simulation | docs/route_bandit_simulation_latest.json | mechanism |
