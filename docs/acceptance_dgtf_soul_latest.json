@@ -1,6 +1,6 @@
 {
   "schema": "dgtf.soul_acceptance.v1",
-  "ts": "2026-11-05 14:35:53",
+  "ts": "2026-11-05 14:41:51",
   "ok": true,
   "checks": [
     {
@@ -60,6 +60,16 @@
       ],
       "rc": 0,
       "stdout_tail": "TOTAL 0 FAIL real policy jump + subgoal contract 7 visits\n",
+      "stderr_tail": "",
+      "ok": true
+    },
+    {
+      "name": "real_answer_contract_repair",
+      "cmd": [
+        "scripts/test_real_answer_contract_repair.py"
+      ],
+      "rc": 0,
+      "stdout_tail": "TOTAL 0 FAIL real answer contract repair coverage 0.25 -> 1.0\n",
       "stderr_tail": "",
       "ok": true
     },
@@ -129,7 +139,7 @@
         "scripts/test_zero_cloud_e2e.py"
       ],
       "rc": 0,
-      "stdout_tail": "s\": 25.33, \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.3.15\", \"live_name\": \"20261105_143316_如何理解创造与秩序的关系.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
+      "stdout_tail": "_s\": 4.88, \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.3.15\", \"live_name\": \"20261105_144039_如何理解创造与秩序的关系.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
       "stderr_tail": "",
       "ok": true
     },

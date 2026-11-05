@@ -25275,6 +25275,72 @@ class MetaDGTF:
                                            "error": "audit_failed"}
         return _pack
 
+    def repair_answer_contract(self, packed: dict) -> dict:
+        """回答契约修复：缺证伪/残余/未判定时，单独一次 LLM 重写答案。
+
+        只修复表达与契约字段，不改变事实判定，也不把答案标成 verified。
+        """
+        try:
+            from dgtf_v2.visit_contract import audit_answer_text, route_answer_contract
+            q = packed.setdefault("quality", {})
+            summ = q.setdefault("answer_summary", {})
+            ans = str(summ.get("answer") or "").strip()
+            goal = ((packed.get("layer_scheduler") or {}).get("goal") or {})
+            policy = str(goal.get("policy") or "dialectic")
+            audit = audit_answer_text(policy, ans)
+            packed["route_answer_audit"] = audit
+            if not ans or not audit.get("missing"):
+                return packed
+            contract = route_answer_contract(policy, str(packed.get("question") or ""))
+            need = "、".join(map(str, audit.get("missing") or []))
+            system = (
+                "你是 DGTF 回答契约修复器。只输出重写后的答案正文，不要解释过程。\n"
+                "硬约束：不新增未经证据支持的事实；保留原答案的判断与边界；\n"
+                "必须补齐缺失项，并明确区分已确定、未判定、残余风险。")
+            user = (
+                "【原问题】\n" + str(packed.get("question") or "") + "\n\n"
+                "【原答案】\n" + ans[:5000] + "\n\n"
+                "【路线终点】" + str(contract.get("route_end")) + "\n"
+                "【缺失契约项】" + need + "\n\n"
+                "请重写答案，必须包含：\n"
+                "1. 对原问题的直接回答；\n"
+                "2. 已确定的部分；\n"
+                "3. 未判定/仍然空白的部分；\n"
+                "4. 残余风险；\n"
+                "5. 证伪条件：在什么可观察条件下这个回答会被推翻；\n"
+                "6. 保留的张力/悬置（若有）。")
+            new_text = self.llm.call(system, user, 0.2, 2200,
+                                     stage="contract_repair",
+                                     cost_stage="contract_repair")
+            new_text = str(new_text or "").strip()
+            if not new_text:
+                return packed
+            summ["answer"] = new_text
+            new_audit = audit_answer_text(policy, new_text)
+            packed["route_answer_audit"] = new_audit
+            q["answer_contract_missing"] = list(new_audit.get("missing") or [])
+            q["answer_ready"] = False
+            q["answer_quality"] = "unverified"
+            q["answer_ready_reason"] = (
+                "回答契约修复后仍缺失：" + "、".join(map(str, q["answer_contract_missing"]))
+                if q["answer_contract_missing"] else "回答契约已补齐；内容仍需外部验证")
+            packed["route_answer_repair"] = {
+                "schema": "dgtf.answer_contract_repair.v1",
+                "missing_before": list(audit.get("missing") or []),
+                "missing_after": list(new_audit.get("missing") or []),
+                "coverage_before": audit.get("coverage"),
+                "coverage_after": new_audit.get("coverage"),
+                "llm_stage": "contract_repair",
+            }
+            try:
+                packed["llm_calls"] = int(getattr(self.llm, "total_calls", 0) or packed.get("llm_calls") or 0)
+                packed["llm_tokens"] = int(getattr(self.llm, "total_tokens", 0) or packed.get("llm_tokens") or 0)
+            except Exception:  # noqa: BLE001
+                pass
+        except Exception as exc:  # noqa: BLE001
+            packed.setdefault("route_answer_repair", {"error": type(exc).__name__})
+        return packed
+
     # ============================================================
     # 分发方法：run
     # ============================================================
@@ -33919,6 +33985,7 @@ def _interactive_run(cfg):
             print(f"⚠️  {n_err} 条失败记录（已写入输出）")
         print(f"{'═'*60}")
         try:
+            result = meta.repair_answer_contract(result)
             save_result(result, run_cfg["output"]["save_dir"])
         except Exception as e:
             print(f"⚠️ 保存失败：{type(e).__name__}: {e}")
@@ -34378,6 +34445,7 @@ def main():
     print(f"{'═'*60}")
 
     try:
+        result = meta.repair_answer_contract(result)
         save_result(result, cfg["output"]["save_dir"])
     except Exception as e:
         print(f"\n⚠️  保存失败：{type(e).__name__}: {e}")
