@@ -41,7 +41,8 @@ def run_engine(cand, question, dry=True, max_tokens=20000, max_minutes=3):
     q=pack.get('quality') or {}; g=(pack.get('layer_scheduler') or {}).get('goal') or {}
     ans=str((q.get('answer_summary') or {}).get('answer') or '')
     d=decide_stop(pack.get('route_answer_audit'),pack.get('thesis_audit'),ans,
-                  bool(q.get('answer_ready')),False,bool(g.get('reached_end')))
+                  bool(q.get('answer_ready')),False,bool(g.get('reached_end')),
+                  bool(pack.get('paused')),bool((pack.get('budget') or {}).get('hard_hit')))
     pack['solve_decision']=d
     return {'pack':pack,'rc':rc,'decision':d,'question':question,'route':cand['route']}
 
@@ -52,6 +53,7 @@ def main():
     ap.add_argument('--real',action='store_true')
     ap.add_argument('--max-tokens',type=int,default=0)
     ap.add_argument('--max-minutes',type=float,default=0)
+    ap.add_argument('--out',default='')
     a=ap.parse_args()
     dry=not a.real
     _mt=a.max_tokens or (20000 if dry else 400000)
@@ -64,8 +66,9 @@ def main():
     out={'schema':'dgtf.big_spiral_cli.v1','dry':dry,'result':res,
          'wall_s':round(time.time()-started,3),
          'note':'外层换路；checkpoint 继续；solve/converged 停止'}
-    _doc = 'big_spiral_cli_latest.json' if dry else 'big_spiral_real_latest.json'
-    (ROOT/'docs'/ _doc).write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding='utf-8')
+    _doc = a.out or ('big_spiral_cli_latest.json' if dry else 'big_spiral_real_latest.json')
+    _p = ROOT/'docs'/ _doc
+    _p.write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding='utf-8')
     print(json.dumps({k:out[k] for k in ('dry','wall_s')},ensure_ascii=False))
     print(json.dumps(res,ensure_ascii=False)[:2500])
 

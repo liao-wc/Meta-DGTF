@@ -33,6 +33,7 @@ class BigSpiralRunner:
             pack = self.run_route({**cand, "question": question, "attempt": i}) or {}
             decision = pack.get("solve_decision") or {}
             stop = bool(decision.get("stop"))
+            paused = bool(decision.get("paused"))
             attempts.append({
                 "attempt": i,
                 "route": cand.get("route"),
@@ -40,7 +41,13 @@ class BigSpiralRunner:
                 "entry": cand.get("entry"),
                 "solve_decision": decision,
                 "stop": stop,
+                "paused": paused,
             })
+            if paused and not stop:
+                return {"schema": "dgtf.big_spiral_runner.v1", "stop": False,
+                        "paused": True, "action": "resume", "attempts": i,
+                        "reason": "预算截断：恢复原路线，不换路",
+                        "tried": attempts, "final": attempts[-1]}
             if stop:
                 return {"schema": "dgtf.big_spiral_runner.v1", "stop": True,
                         "attempts": i, "reason": decision.get("reason") or "solve/stop",
