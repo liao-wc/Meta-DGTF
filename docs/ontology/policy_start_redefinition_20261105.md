@@ -30,3 +30,9 @@
 - policy_start_prefix 门禁；
 - 真云 ascend/descend 旧跑仍满足各自前缀；
 - dialectic 新定义待真跑。
+
+## 层访问语义（2026-11-05）
+- 每次状态机跳转到达的层只跑 1 圈；
+- 不再在层内做多圈 0/1/both/all 螺旋；
+- 若需同层多圈，由入口路线/状态机再次跳回该层；
+- 环境变量 DGTF_LAYER_ONE_ROUND=0 仅用于旧行为调试。

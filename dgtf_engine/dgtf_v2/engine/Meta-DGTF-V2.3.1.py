@@ -20489,6 +20489,13 @@ class MetaDGTF:
             self.vp(f"   🧪 [dry-layer] {entry} 仅路由验证，不调 LLM")
             return View(entry=entry, stop_reason="dry-layer",
                         rounds_run=1, rounds_cap=1)
+        # ★ 三入口路线语义：每次状态跳转到达的层**只跑一圈**。
+        #   如果需要同一层再跑，必须由入口路线/状态机再次跳回该层；
+        #   不再在层内做 0/1/both/all 的多圈螺旋。
+        #   env DGTF_LAYER_ONE_ROUND=0 可恢复旧的多圈行为（仅调试）。
+        _one_round = str(__import__("os").environ.get(
+            "DGTF_LAYER_ONE_ROUND", "1")).strip().lower() not in (
+                "0", "off", "false", "no")
         question = self._question
         key_terms = self._key_terms
         results = self._results
@@ -20503,10 +20510,13 @@ class MetaDGTF:
         sim_thr = float(sp.get("stop_similarity", 0.8))
         stable_need = int(sp.get("stable_need", 2))
         idle_limit = int(sp.get("idle_limit", 2))
-        rounds_n = max(1, int(n_rounds or 0)
-                       or int(sp.get("hard_max", 6)))
+        if _one_round:
+            rounds_n = 1
+        else:
+            rounds_n = max(1, int(n_rounds or 0)
+                           or int(sp.get("hard_max", 6)))
         _extra_rounds = 0
-        if entry == "all":
+        if entry == "all" and not _one_round:
             _extra_rounds = int(sp.get("all_extra_rounds", 1))
         _total_rounds = rounds_n + _extra_rounds
         # [P2-9] 真正的圈数上限是含 all_extra_rounds 的 _total_rounds。
