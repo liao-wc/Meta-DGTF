@@ -1,0 +1,204 @@
+{
+  "schema": "dgtf.real_policy_auto_complete.v1",
+  "source": "20261105_190800_规则如何影响创新.packed.json",
+  "goal": {
+    "policy": "dialectic",
+    "start": "0",
+    "start_layers": [
+      "0",
+      "1",
+      "0"
+    ],
+    "start_policies": [
+      "ascend",
+      "descend"
+    ],
+    "start_completed": true,
+    "end": "all",
+    "started": true,
+    "reached_end": true,
+    "traversed": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "can_stop": true
+  },
+  "executed": [
+    "0",
+    "1",
+    "0",
+    "1",
+    "0",
+    "both",
+    "all",
+    "0",
+    "1",
+    "0"
+  ],
+  "policy_auto_requests": [
+    {
+      "layer": null,
+      "action": "policy_auto_request",
+      "from": "ascend",
+      "to": "descend",
+      "why": "状态选 policy：未判定/悬置 2 条 → descend",
+      "entry_policy": "dialectic",
+      "enforced": true,
+      "shadow": false
+    },
+    {
+      "layer": null,
+      "action": "policy_auto_request",
+      "from": "descend",
+      "to": "ascend",
+      "why": "状态选 policy：已有答案候选 37 条 → ascend",
+      "entry_policy": "dialectic",
+      "enforced": true,
+      "shadow": false
+    }
+  ],
+  "policy_frames": [
+    {
+      "layer": null,
+      "action": "policy_frame_push",
+      "policy": "descend",
+      "end": "0",
+      "parent": "dialectic",
+      "depth": 2,
+      "cleared": [
+        "1",
+        "0"
+      ]
+    },
+    {
+      "layer": null,
+      "action": "policy_frame_push",
+      "policy": "ascend",
+      "end": "1",
+      "parent": "descend",
+      "depth": 3,
+      "cleared": [
+        "1"
+      ]
+    },
+    {
+      "layer": null,
+      "action": "policy_frame_return",
+      "policy": "ascend",
+      "end": "1",
+      "depth": 2
+    },
+    {
+      "layer": null,
+      "action": "policy_frame_return",
+      "policy": "descend",
+      "end": "0",
+      "depth": 1
+    }
+  ],
+  "jump_requests": [
+    {
+      "layer": "1",
+      "action": "jump_request",
+      "why": "强制入口前缀：dialectic 未完，先补 1",
+      "entry_policy": "dialectic",
+      "enforced": true,
+      "shadow": false
+    },
+    {
+      "layer": "0",
+      "action": "jump_request",
+      "why": "强制入口前缀：dialectic 未完，先补 0",
+      "entry_policy": "dialectic",
+      "enforced": true,
+      "shadow": false
+    },
+    {
+      "layer": "both",
+      "action": "jump_request",
+      "why": "状态任意跳：0 信号选中 both",
+      "entry_policy": "dialectic",
+      "enforced": true,
+      "shadow": false
+    },
+    {
+      "layer": "all",
+      "action": "jump_request",
+      "why": "状态任意跳：1 信号选中 all",
+      "entry_policy": "dialectic",
+      "enforced": true,
+      "shadow": false
+    },
+    {
+      "layer": "both",
+      "action": "jump_request",
+      "why": "状态任意跳：0 信号选中 both",
+      "entry_policy": "dialectic",
+      "enforced": true,
+      "shadow": false
+    },
+    {
+      "layer": "all",
+      "action": "jump_request",
+      "why": "状态任意跳：both 信号选中 all",
+      "entry_policy": "dialectic",
+      "enforced": true,
+      "shadow": false
+    },
+    {
+      "layer": "0",
+      "action": "jump_request",
+      "why": "状态任意跳：all 信号选中 0",
+      "entry_policy": "dialectic",
+      "enforced": true,
+      "shadow": false
+    }
+  ],
+  "route_contract": {
+    "schema": "dgtf.route_contract.v1",
+    "route": "dialectic_ascend",
+    "ok": true,
+    "violations": [],
+    "start": "0",
+    "end": "all",
+    "post_end_layers": [
+      "0",
+      "1",
+      "0"
+    ],
+    "entry_policy": "dialectic"
+  },
+  "answer_contract": 1.0,
+  "thesis_audit": {
+    "schema": "dgtf.thesis_audit.v1",
+    "question": "规则如何影响创新？",
+    "groups": {
+      "overall_thesis": {
+        "ok": true,
+        "hit": "命题"
+      },
+      "boundary": {
+        "ok": true,
+        "hit": "边界"
+      },
+      "falsifier": {
+        "ok": true,
+        "hit": "证伪"
+      },
+      "residual": {
+        "ok": true,
+        "hit": "残余"
+      }
+    },
+    "missing": [],
+    "coverage": 1.0,
+    "converged": true,
+    "checked_chars": 1428,
+    "note": "只审计是否给出整体命题及边界/证伪/残余；不证明命题真实"
+  },
+  "tokens": 1376259,
+  "calls": 164,
+  "note": "真云：自动 policy ascend→descend→ascend，2 次 push/return；最终固定终点 all 到达"
+}

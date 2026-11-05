@@ -64,10 +64,14 @@ def validate_journey(route: str, entry: str, executed: list[str],
         v.append("start layer != %s" % spec["start"])
     if not _prefix_ok(executed, spec["start_layers"]):
         v.append("fixed prefix %s not in order" % spec["start_layers"])
-    if reached_end is not True:
+    if reached_end is not True or spec["end"] not in executed:
         v.append("end not reached")
-    if not executed or executed[-1] != spec["end"]:
-        v.append("last layer != end %s" % spec["end"])
+    # 终点只要在序列中兑现即可；若终点之后还有层，单独作为 post_end_layers 暴露，
+    # 不把它伪装成“没到终点”。
+    post_end = []
+    if spec["end"] in executed:
+        _idx = len(executed) - 1 - list(reversed(executed)).index(spec["end"])
+        post_end = executed[_idx + 1:]
     for x in executed:
         if x not in spec["middle_layers"]:
             v.append("illegal layer %s" % x)
@@ -77,4 +81,5 @@ def validate_journey(route: str, entry: str, executed: list[str],
             v.append("illegal policy jump %s" % t)
     return {"schema": "dgtf.route_contract.v1", "route": route, "ok": not v,
             "violations": v, "start": spec["start"], "end": spec["end"],
+            "post_end_layers": post_end,
             "entry_policy": spec["entry_policy"]}

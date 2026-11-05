@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 366,
+ "n": 368,
  "counts": {
-  "mechanism": 226,
+  "mechanism": 228,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -3728,6 +3728,26 @@
    "status": "mechanism",
    "paths": [
     "docs/real_policy_auto_attempt_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C369",
+   "status": "mechanism",
+   "paths": [
+    "docs/policy_frame_return_simulation_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C370",
+   "status": "mechanism",
+   "paths": [
+    "docs/real_policy_auto_complete_latest.json"
    ],
    "exists": 1,
    "missing": [],
