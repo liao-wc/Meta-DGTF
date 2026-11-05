@@ -1,0 +1,49 @@
+{
+  "schema": "dgtf.meta_strategy_simulation.v1",
+  "n_total": 50000,
+  "by_policy": {
+    "meta": {
+      "n": 20000,
+      "success_rate": 0.6373,
+      "avg_actions": 5.472,
+      "avg_coverage": 1.079
+    },
+    "coverage": {
+      "n": 5000,
+      "success_rate": 0.3544,
+      "avg_actions": 6.94,
+      "avg_coverage": 3.893
+    },
+    "repeat": {
+      "n": 5000,
+      "success_rate": 0.2576,
+      "avg_actions": 6.986,
+      "avg_coverage": 1.0
+    },
+    "fixed": {
+      "n": 5000,
+      "success_rate": 0.3444,
+      "avg_actions": 7.007,
+      "avg_coverage": 3.898
+    },
+    "signal": {
+      "n": 5000,
+      "success_rate": 0.3748,
+      "avg_actions": 6.523,
+      "avg_coverage": 1.0
+    },
+    "progress": {
+      "n": 5000,
+      "success_rate": 0.5084,
+      "avg_actions": 6.344,
+      "avg_coverage": 3.504
+    },
+    "subgoal": {
+      "n": 5000,
+      "success_rate": 0.6576,
+      "avg_actions": 5.391,
+      "avg_coverage": 1.0
+    }
+  },
+  "note": "策略本身按状态跳：meta 在策略层 UCB；oracle 仍为隐藏需求全知上界"
+}
