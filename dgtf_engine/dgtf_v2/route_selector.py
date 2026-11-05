@@ -40,8 +40,8 @@ def score_routes(pack: dict, history: list[dict], candidates: Iterable[dict]) ->
     else:
         inferred = "explore"
     try:
-        from dgtf_v2.subgoal import infer_subgoal as _isg
-        _sg = _isg(str(pack.get("question") or ""), st)
+        from dgtf_v2.subgoal import infer_from_pack as _isg
+        _sg = _isg(pack)
         _family = str(_sg.get("route_family") or "")
     except Exception:  # noqa: BLE001
         _family = ""
@@ -100,6 +100,16 @@ def score_routes(pack: dict, history: list[dict], candidates: Iterable[dict]) ->
 def select_next_route(pack: dict, history: list[dict], candidates: list[dict]) -> dict | None:
     ranked = score_routes(pack, history, candidates)
     return ranked[0]["candidate"] if ranked else None
+
+
+def select_dgtf_oracle(pack: dict, history: list[dict],
+                       candidates: list[dict]) -> dict | None:
+    """把 dgtf_oracle 当作可选路线策略。"""
+    try:
+        from dgtf_v2.dgtf_oracle import DGTFOracle
+        return DGTFOracle().choose(pack, candidates)
+    except Exception:  # noqa: BLE001
+        return candidates[0] if candidates else None
 
 
 def select_confident_portfolio(pack: dict, history: list[dict],
