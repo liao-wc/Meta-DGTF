@@ -21068,6 +21068,15 @@ class MetaDGTF:
                 duty_streak=_duty_streak,
                 goal_hit=_goal_hit, goal_why=_goal_why,
                 anytime_ok=_any_ok, round_log=round_log)
+            try:
+                _dbg2 = str(__import__("os").environ.get(
+                    "DGTF_MINIMAL_SPIRAL_DEBUG", "off")).strip().lower() in (
+                        "1", "on", "true", "yes")
+            except Exception:  # noqa: BLE001
+                _dbg2 = False
+            if _dbg2:
+                print("[MIN-DBG] after_stop_reasons=%s" % stop_reasons)
+            _def_note = ""
             if stop_reasons and rounds_n > 1:
                 view.deferred_stop_reasons = list(stop_reasons)
                 view.deferred_stop_reason = " + ".join(stop_reasons)
@@ -21077,6 +21086,8 @@ class MetaDGTF:
                     is_last_round=(layer_no >= _total_rounds), sp=sp)
                 if _def_note:
                     deferred_notes.append(_def_note)
+            if _dbg2:
+                print("[MIN-DBG] after_gate=%s def=%s" % (stop_reasons, _def_note))
 
             # ★ [P2] opt-in 最少圈数：逐圈日志 → minimal_spiral 决策。
             #   默认关闭；DGTF_MINIMAL_SPIRAL=on 才接管“边际不足”的提前停。
@@ -21106,6 +21117,8 @@ class MetaDGTF:
             if getattr(self, "_budget_stop_note", ""):
                 stop = (stop + "；" if stop else "") \
                     + self._budget_stop_note + "，提前收尾"
+            if _dbg2:
+                print("[MIN-DBG] stop_before_view=%r" % stop)
 
             if entry == "both" and r == 0:
                 self.pools["both"].duel_alignment["consumed"] = True
@@ -21144,6 +21157,8 @@ class MetaDGTF:
                                 f"不再推迟停止")
             if stop:
                 view.stop_reason = stop
+                if _dbg2:
+                    print("[MIN-DBG] view_stop=%r" % view.stop_reason)
                 self.vp(f"   ⏹ 螺旋停止（第 {layer_no} 圈）：{stop}")
                 break
         # 走满预算的交代不再写在这里——已挪进 _finalize_layer_common，
