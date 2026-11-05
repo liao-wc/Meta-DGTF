@@ -381,6 +381,12 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_policy_frame_return_simulation.py"])})
     out["checks"].append({"name": "real_policy_auto_complete",
                           "result": _run([PY, "scripts/test_real_policy_auto_complete.py"])})
+    out["checks"].append({"name": "solve_stop_simulation",
+                          "result": _run([PY, "scripts/test_solve_stop_simulation.py"])})
+    out["checks"].append({"name": "real_solve_stop",
+                          "result": _run([PY, "scripts/test_real_solve_stop.py"])})
+    out["checks"].append({"name": "readout_solve_stop",
+                          "result": _run([PY, "scripts/test_readout_solve_stop.py"])})
     out["checks"].append({"name": "readout_repair",
                           "result": _run([PY, "scripts/test_readout_repair.py"])})
     out["checks"].append({"name": "blind_review_repair",

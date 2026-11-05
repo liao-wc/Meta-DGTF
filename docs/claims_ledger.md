@@ -381,3 +381,6 @@
 | C368 | 真云自动 policy 触发：ascend→descend→ascend，2 次 policy_frame_push；20 分钟墙钟暂停，未到 all | real cloud | docs/real_policy_auto_attempt_latest.json | mechanism |
 | C369 | policy 子帧返回仿真 10000 场景：4123 次 policy 跳、8233 push/return、0 违规、0 未返回 | simulation | docs/policy_frame_return_simulation_latest.json | mechanism |
 | C370 | 真云自动 policy 完整：2 次 push、2 次 return，reached_end=all；终点后仍有 3 层泄漏已单列 | real cloud | docs/real_policy_auto_complete_latest.json | mechanism |
+| C371 | 解决停止仿真 10000 场景：到终点不停止，解决/收敛才停止，0 误停 | simulation | docs/solve_stop_simulation_latest.json | mechanism |
+| C372 | 真实 pack 停止判定：2 停止（契约1+命题收敛）、1 检查点（到终点未收敛）、1 继续 | real cloud | docs/real_solve_stop_latest.json | mechanism |
+| C373 | App 读数台显示停止/检查点原因 | App readout | scripts/test_readout_solve_stop.py | mechanism |

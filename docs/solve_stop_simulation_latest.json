@@ -1,0 +1,43 @@
+{
+  "schema": "dgtf.solve_stop_simulation.v1",
+  "n_scenarios": 10000,
+  "n_stop": 1823,
+  "n_checkpoint_continue": 5752,
+  "n_end_but_stop_without_solve": 0,
+  "samples": [
+    {
+      "end": true,
+      "cov": 0.25,
+      "conv": false,
+      "has": true,
+      "ready": false,
+      "solved": false,
+      "stop": false,
+      "checkpoint": true,
+      "reason": "仅到路线终点，未收敛/未解决"
+    },
+    {
+      "end": true,
+      "cov": 0.5,
+      "conv": false,
+      "has": true,
+      "ready": false,
+      "solved": false,
+      "stop": false,
+      "checkpoint": true,
+      "reason": "仅到路线终点，未收敛/未解决"
+    },
+    {
+      "end": false,
+      "cov": 0.25,
+      "conv": false,
+      "has": true,
+      "ready": false,
+      "solved": false,
+      "stop": false,
+      "checkpoint": false,
+      "reason": "尚未到终点，继续"
+    }
+  ],
+  "note": "只到终点不停止；解决或命题收敛才停止"
+}
