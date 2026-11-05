@@ -1,0 +1,134 @@
+{
+  "schema": "dgtf.real_policy_auto_attempt.v1",
+  "source": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+  "goal": {
+    "policy": "dialectic",
+    "start": "0",
+    "start_layers": [
+      "0",
+      "1",
+      "0"
+    ],
+    "start_policies": [
+      "ascend",
+      "descend"
+    ],
+    "start_completed": true,
+    "end": "all",
+    "started": true,
+    "reached_end": false,
+    "traversed": [
+      "0",
+      "1",
+      "both"
+    ],
+    "can_stop": false
+  },
+  "executed": [
+    "0",
+    "1",
+    "0",
+    "1",
+    "0",
+    "both"
+  ],
+  "policy_auto_requests": [
+    {
+      "layer": null,
+      "action": "policy_auto_request",
+      "from": "ascend",
+      "to": "descend",
+      "why": "状态选 policy：未判定/悬置 3 条 → descend",
+      "entry_policy": "dialectic",
+      "enforced": true,
+      "shadow": false
+    },
+    {
+      "layer": null,
+      "action": "policy_auto_request",
+      "from": "descend",
+      "to": "ascend",
+      "why": "状态选 policy：已有答案候选 46 条 → ascend",
+      "entry_policy": "dialectic",
+      "enforced": true,
+      "shadow": false
+    }
+  ],
+  "policy_frames": [
+    {
+      "layer": null,
+      "action": "policy_frame_push",
+      "policy": "descend",
+      "end": "0",
+      "parent": "dialectic",
+      "depth": 2,
+      "cleared": [
+        "1",
+        "0"
+      ]
+    },
+    {
+      "layer": null,
+      "action": "policy_frame_push",
+      "policy": "ascend",
+      "end": "1",
+      "parent": "descend",
+      "depth": 3,
+      "cleared": [
+        "1"
+      ]
+    }
+  ],
+  "jump_requests": [
+    {
+      "layer": "1",
+      "action": "jump_request",
+      "why": "强制入口前缀：dialectic 未完，先补 1",
+      "entry_policy": "dialectic",
+      "enforced": true,
+      "shadow": false
+    },
+    {
+      "layer": "0",
+      "action": "jump_request",
+      "why": "强制入口前缀：dialectic 未完，先补 0",
+      "entry_policy": "dialectic",
+      "enforced": true,
+      "shadow": false
+    },
+    {
+      "layer": "both",
+      "action": "jump_request",
+      "why": "状态任意跳：0 信号选中 both",
+      "entry_policy": "dialectic",
+      "enforced": true,
+      "shadow": false
+    },
+    {
+      "layer": "all",
+      "action": "jump_request",
+      "why": "状态任意跳：1 信号选中 all",
+      "entry_policy": "dialectic",
+      "enforced": true,
+      "shadow": false
+    },
+    {
+      "layer": "both",
+      "action": "jump_request",
+      "why": "状态任意跳：0 信号选中 both",
+      "entry_policy": "dialectic",
+      "enforced": true,
+      "shadow": false
+    },
+    {
+      "layer": "all",
+      "action": "jump_request",
+      "why": "状态任意跳：both 信号选中 all",
+      "entry_policy": "dialectic",
+      "enforced": true,
+      "shadow": false
+    }
+  ],
+  "paused": true,
+  "note": "真云自动 policy 已触发 ascend→descend→ascend，但 20 分钟墙钟到，暂停待续，未到 all；不能宣称完整 policy 子帧返回验收"
+}
