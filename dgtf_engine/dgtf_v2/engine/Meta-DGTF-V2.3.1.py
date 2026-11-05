@@ -28256,6 +28256,10 @@ class MetaDGTF:
                         entry, self._results.get(entry))
                     self._layer_sched.mark_executed(
                         entry, int(self._rounds.get(entry, 0) or 0))
+                    # ★ 状态驱动自动 policy：必须在 mark_executed 之后（
+                    #   否则 prefix 刚完成时 start_complete 仍为 False）。
+                    if getattr(self._layer_sched, "auto_jump_enabled", False):
+                        self._layer_sched.auto_policy_request(entry)
                     if (len(_ls_frames) == 1
                             and _ls_start_pos < len(_ls_start_prefix)
                             and str(entry) == str(_ls_start_prefix[_ls_start_pos])):

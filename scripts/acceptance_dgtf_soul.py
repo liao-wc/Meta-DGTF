@@ -35,6 +35,7 @@ CHECKS = [
     ('readout_thesis', ['scripts/test_readout_thesis.py']),
     ('route_contract_simulation', ['scripts/test_route_contract_simulation.py']),
     ('readout_route_contract', ['scripts/test_readout_route_contract.py']),
+    ('policy_auto_simulation', ['scripts/test_policy_auto_simulation.py']),
     ('readout_repair', ['scripts/test_readout_repair.py']),
     ('blind_review_repair', ['scripts/test_blind_review_repair.py']),
     ('blind_review_direct', ['scripts/test_blind_review_direct.py']),

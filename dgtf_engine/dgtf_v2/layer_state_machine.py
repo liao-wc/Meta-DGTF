@@ -117,6 +117,8 @@ class LayerScheduler:
         self.forced_layers = set()
         self.jump_count = 0
         self.max_jumps = max(0, int(max_added or 0) * 4)
+        # 状态驱动自动 policy 跳转的上限：避免 policy 子帧来回振荡。
+        self.auto_policy_left = 2
         self.trace = []
         self.state = {
             "unknown_n": 0, "candidates0": 0, "amps0": 0,
@@ -521,6 +523,39 @@ class LayerScheduler:
             self.jump_policy("ascend", "dialectic：到达 0 后转 ascend 重建")
             return "ascend"
         return ""
+
+    def auto_policy_request(self, entry: str) -> dict:
+        """按运行状态选下一个 policy；只排队，不改入口/终点/前缀。
+
+        条件只在 start_complete 后成立；最多 auto_policy_left 次，避免振荡。
+        """
+        if not self.auto_jump_enabled or self.auto_policy_left <= 0:
+            return {}
+        if not self.start_complete():
+            return {}
+        if (self.goal or {}).get("can_stop"):
+            return {}
+        target = ""
+        why = ""
+        if int(self.state.get("unknown_n") or 0) > 0 and self.current_policy != "descend":
+            target = "descend"
+            why = "状态选 policy：未判定/悬置 %d 条 → descend" % int(self.state["unknown_n"])
+        elif int(self.state.get("answers1") or 0) > 0 and self.current_policy != "ascend":
+            target = "ascend"
+            why = "状态选 policy：已有答案候选 %d 条 → ascend" % int(self.state["answers1"])
+        elif bool(self.state.get("tension_seen")) and self.current_policy != "dialectic":
+            target = "dialectic"
+            why = "状态选 policy：出现张力线 → dialectic"
+        if not target:
+            return {}
+        if _valid_policy(target) != target:
+            return {}
+        self.auto_policy_left -= 1
+        self.trace.append({"layer": None, "action": "policy_auto_request",
+                           "from": self.current_policy, "to": target,
+                           "why": why, "entry_policy": self.entry_policy,
+                           "enforced": self.enforce, "shadow": not self.enforce})
+        return self.queue_policy(target, why)
 
     def should_stop(self) -> bool:
         return bool((self.goal or {}).get("can_stop"))
