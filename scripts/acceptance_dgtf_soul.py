@@ -31,6 +31,7 @@ CHECKS = [
     ('readout_visit_contract', ['scripts/test_readout_visit_contract.py']),
     ('answer_contract_audit', ['scripts/test_answer_contract_audit.py']),
     ('answer_contract_gate', ['scripts/test_answer_contract_gate.py']),
+    ('falsifier_requirement', ['scripts/test_falsifier_requirement.py']),
 ]
 
 def run(cmd):

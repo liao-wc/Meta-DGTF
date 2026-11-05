@@ -355,6 +355,8 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_answer_contract_audit.py"])})
     out["checks"].append({"name": "answer_contract_gate",
                           "result": _run([PY, "scripts/test_answer_contract_gate.py"])})
+    out["checks"].append({"name": "falsifier_requirement",
+                          "result": _run([PY, "scripts/test_falsifier_requirement.py"])})
     out["checks"].append({"name": "dialectic_start_real",
                           "result": _run([PY, "scripts/test_dialectic_start_real.py"])})
     blind = ROOT / "docs" / "blind_v1_results.json"

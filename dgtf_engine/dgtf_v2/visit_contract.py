@@ -172,6 +172,8 @@ def route_answer_contract(policy: str, question: str) -> dict[str, Any]:
             "不得把质量分/门禁当作用户问题已解决",
             "不得隐藏未判定与残余风险",
         ],
+        "falsifier_required": True,
+        "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
         "end_rule": ps["end_rule"],
     }
 
