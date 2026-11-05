@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.3.7-readout-shot">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.3.7-readout-shot">
-<link rel="stylesheet" href="/static/style.css?v=2.3.7-readout-shot">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.3.8-version-entry">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.3.8-version-entry">
+<link rel="stylesheet" href="/static/style.css?v=2.3.8-version-entry">
 </head>
 <body class="stage-empty">
 
@@ -114,7 +114,11 @@
       </button>
 </nav>
   </div>
-  <div class="drawer-foot">个人工作台</div>
+  <div class="drawer-foot">
+    <span class="drawer-foot-label">个人工作台</span>
+    <button id="btn-new-version" class="version-btn" type="button" data-tip="检查新版本；发现后点击载入">进入新版本</button>
+    <span id="app-version-hint" class="version-hint"></span>
+  </div>
 </aside>
 
 <!-- 全屏面板层：点抽屉里的按钮后，对应面板**铺满整页**，背景半透明、透出底下首屏 -->
@@ -549,6 +553,6 @@
 
 
 
-<script src="/static/app.js?v=2.3.7-readout-shot"></script>
+<script src="/static/app.js?v=2.3.8-version-entry"></script>
 </body>
 </html>
