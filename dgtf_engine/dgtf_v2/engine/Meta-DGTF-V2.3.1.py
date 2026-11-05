@@ -20069,7 +20069,12 @@ class MetaDGTF:
             return stop_reasons, uncovered_streak, n, ""
 
         uncovered_streak += 1
-        max_push = int(sp.get("max_uncovered_pushes", 1))
+        try:
+            _mp_env = __import__("os").environ.get("DGTF_UNCOVERED_MAX_PUSH")
+            max_push = int(_mp_env) if _mp_env not in (None, "") \
+                else int(sp.get("max_uncovered_pushes", 1))
+        except Exception:  # noqa: BLE001
+            max_push = int(sp.get("max_uncovered_pushes", 1))
         first_time = prev_missed_n is None
         decreasing = True if first_time else (n < prev_missed_n)
         within_budget = uncovered_streak <= max_push
