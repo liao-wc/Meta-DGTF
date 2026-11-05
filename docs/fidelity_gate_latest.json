@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.fidelity_gate.v1",
- "ts": "2026-11-05 13:03:35",
+ "ts": "2026-11-05 13:09:02",
  "checks": [
   {
    "name": "trace_invariants",
@@ -34,7 +34,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/claims_audit.py --json docs/claims_audit_latest.json",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 333,\n \"counts\": {\n  \"mechanism\": 193,\n  \"speculative\": 5,\n  \"metaphor\": 1,\n  \"partial\": 9,\n  \"refuted\": 125\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 5,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
+    "stdout_tail": "{\n \"n\": 334,\n \"counts\": {\n  \"mechanism\": 194,\n  \"speculative\": 5,\n  \"metaphor\": 1,\n  \"partial\": 9,\n  \"refuted\": 125\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 5,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
     "stderr_tail": ""
    }
   },
@@ -115,7 +115,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_dao_eml_ab.py",
     "rc": 0,
-    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"all\": 1,\n   \"1\": 0,\n   \"both\": 1,\n   \"0\": 0\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"1\": 0,\n   \"both\": 1,\n   \"0\": 0,\n   \"all\": 1\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -1339,7 +1339,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/acceptance_dgtf_soul.py",
     "rc": 0,
-    "stdout_tail": "{\"ok\": true, \"passed\": 14, \"total\": 14, \"static\": {\"DGTF_LAYER_ONE_ROUND\": true, \"DGTF_LAYER_SUBGOAL_MAX\": true, \"_visit_subgoal\": true, \"subgoal_why_jump\": true, \"dialectic_start_contract\": true, \"app_version\": \"2.3.15\", \"app_version_ok\": true}}\nPASS layer_one_round_source\nPASS revisit_one_round_dry\nPASS nested_policy_one_round_dry\nPASS one_round_full_real_evidence\nPASS layer_one_round_real_evidence\nPASS app_version_entry_live\nPASS dashboard_readout_live\nPASS readout_api_evidence\nPASS route_visibility\nPASS route_matrix_dry\nPASS zero_cloud_e2e\nPASS visit_contract_dry\nPASS visit_contract_unit\nPASS state_machine_simulation\n",
+    "stdout_tail": "{\"ok\": true, \"passed\": 15, \"total\": 15, \"static\": {\"DGTF_LAYER_ONE_ROUND\": true, \"DGTF_LAYER_SUBGOAL_MAX\": true, \"_visit_subgoal\": true, \"subgoal_why_jump\": true, \"dialectic_start_contract\": true, \"app_version\": \"2.3.15\", \"app_version_ok\": true}}\nPASS layer_one_round_source\nPASS revisit_one_round_dry\nPASS nested_policy_one_round_dry\nPASS one_round_full_real_evidence\nPASS layer_one_round_real_evidence\nPASS app_version_entry_live\nPASS dashboard_readout_live\nPASS readout_api_evidence\nPASS route_visibility\nPASS route_matrix_dry\nPASS zero_cloud_e2e\nPASS visit_contract_dry\nPASS visit_contract_unit\nPASS state_machine_simulation\nPASS layer_instances_present\n",
     "stderr_tail": ""
    }
   },
@@ -1357,7 +1357,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_zero_cloud_e2e.py",
     "rc": 0,
-    "stdout_tail": "{\"schema\": \"dgtf.zero_cloud_e2e.v1\", \"ts\": \"2026-11-05 13:04:01\", \"ok\": true, \"wall_s\": 0.67, \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.3.15\", \"live_name\": \"20261105_125307_访问契约验收2.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
+    "stdout_tail": "{\"schema\": \"dgtf.zero_cloud_e2e.v1\", \"ts\": \"2026-11-05 13:09:31\", \"ok\": true, \"wall_s\": 0.62, \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.3.15\", \"live_name\": \"20261105_125307_访问契约验收2.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
     "stderr_tail": ""
    }
   },
@@ -1376,6 +1376,15 @@
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_state_machine_simulation.py",
     "rc": 0,
     "stdout_tail": "TOTAL 0 FAIL state machine simulation 20000/20000\n",
+    "stderr_tail": ""
+   }
+  },
+  {
+   "name": "layer_instances_present",
+   "result": {
+    "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_layer_instances_present.py",
+    "rc": 0,
+    "stdout_tail": "TOTAL 0 FAIL layer instances/pools 0,1,both,all present\n",
     "stderr_tail": ""
    }
   },
@@ -1405,7 +1414,7 @@
  },
  "claims_ledger": true,
  "claims_has_speculative": true,
- "pass": 154,
+ "pass": 155,
  "fail": 0,
  "ok": true
 }

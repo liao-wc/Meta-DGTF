@@ -1,6 +1,6 @@
 {
   "schema": "dgtf.soul_acceptance.v1",
-  "ts": "2026-11-05 13:04:00",
+  "ts": "2026-11-05 13:09:31",
   "ok": true,
   "checks": [
     {
@@ -109,7 +109,7 @@
         "scripts/test_zero_cloud_e2e.py"
       ],
       "rc": 0,
-      "stdout_tail": "\"wall_s\": 4.75, \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.3.15\", \"live_name\": \"20261105_125307_访问契约验收2.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
+      "stdout_tail": "\"wall_s\": 5.68, \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.3.15\", \"live_name\": \"20261105_125307_访问契约验收2.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
       "stderr_tail": "",
       "ok": true
     },
@@ -140,6 +140,16 @@
       ],
       "rc": 0,
       "stdout_tail": "TOTAL 0 FAIL state machine simulation 20000/20000\n",
+      "stderr_tail": "",
+      "ok": true
+    },
+    {
+      "name": "layer_instances_present",
+      "cmd": [
+        "scripts/test_layer_instances_present.py"
+      ],
+      "rc": 0,
+      "stdout_tail": "TOTAL 0 FAIL layer instances/pools 0,1,both,all present\n",
       "stderr_tail": "",
       "ok": true
     }
