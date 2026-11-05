@@ -336,3 +336,4 @@
 | C323 | App live 读数台固定 14 类，ontology 入列；打开读数台强制 fresh | live API/static | docs/readout_api_live_latest.json；dgtf_app/readout_catalog.py | mechanism |
 | C324 | 读数台页面可显示最新成功产物 14 类统一读数 | live API | docs/dashboard_readout_live_latest.json | mechanism |
 | C325 | 三入口路线每次跳转访问的层只跑一圈；多圈只能由路线再次跳回 | engine source | dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.3.1.py | mechanism |
+| C326 | 真实 dialectic 运行中 layer 1 每次访问 rounds_run=1/rounds_cap=1 | real cloud | docs/layer_one_round_real_latest.json | mechanism |

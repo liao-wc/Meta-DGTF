@@ -36,3 +36,9 @@
 - 不再在层内做多圈 0/1/both/all 螺旋；
 - 若需同层多圈，由入口路线/状态机再次跳回该层；
 - 环境变量 DGTF_LAYER_ONE_ROUND=0 仅用于旧行为调试。
+
+## 真实一轮证据（2026-11-05）
+- outputs/20261105_114707；
+- layer 1：rounds_run=1 / rounds_cap=1；
+- 预算停在前缀完成前；
+- 证据：docs/layer_one_round_real_latest.json。
