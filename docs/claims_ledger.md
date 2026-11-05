@@ -387,3 +387,5 @@
 | C374 | 两层螺旋仿真：小螺旋 10000、大螺旋 10000；小螺旋完成即停/上限 unfinished，大螺旋 checkpoint 不硬停 | simulation | docs/two_level_spiral_simulation_latest.json | mechanism |
 | C375 | 引擎默认恢复层内小螺旋（DGTF_LAYER_ONE_ROUND=0，DGTF_SMALL_SPIRAL_MAX=3） | engine | scripts/test_small_spiral_default.py | mechanism |
 | C376 | 真云小螺旋：0层3圈目标达成停止、1层3圈上限；未到 all 但命题收敛+契约1.0 触发 stop | real cloud | docs/real_small_spiral_latest.json | mechanism |
+| C377 | 最少圈数策略仿真：10000 场景，平均计划 2.25→自适应 1.847，0 越界 | simulation | docs/minimal_big_spiral_simulation_latest.json | mechanism |
+| C378 | 自动大螺旋外层仿真：10000 场景，平均 1.522 次路线尝试，0 次未解决即停 | simulation | docs/minimal_big_spiral_simulation_latest.json | mechanism |

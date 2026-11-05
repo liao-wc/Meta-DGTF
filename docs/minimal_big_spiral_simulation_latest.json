@@ -1,0 +1,63 @@
+{
+  "schema": "dgtf.minimal_big_spiral_simulation.v1",
+  "small": {
+    "n": 10000,
+    "avg_planned": 2.25,
+    "avg_adaptive": 1.847,
+    "unfinished": 2469,
+    "done_within": 7531,
+    "bad": 0
+  },
+  "big": {
+    "n": 10000,
+    "n_stop": 7784,
+    "avg_attempts": 1.522,
+    "bad_stop": 0
+  },
+  "samples": {
+    "small": [
+      {
+        "done_round": 2,
+        "planned": 2,
+        "adaptive": 2,
+        "unfinished": false,
+        "done_within": true
+      },
+      {
+        "done_round": 1,
+        "planned": 1,
+        "adaptive": 1,
+        "unfinished": false,
+        "done_within": true
+      },
+      {
+        "done_round": 2,
+        "planned": 2,
+        "adaptive": 2,
+        "unfinished": false,
+        "done_within": true
+      }
+    ],
+    "big": [
+      {
+        "n": 1,
+        "stop": true,
+        "attempts": 1,
+        "stopped_ok": true
+      },
+      {
+        "n": 1,
+        "stop": true,
+        "attempts": 1,
+        "stopped_ok": true
+      },
+      {
+        "n": 3,
+        "stop": true,
+        "attempts": 2,
+        "stopped_ok": true
+      }
+    ]
+  },
+  "note": "最小圈数策略只减少空转；大外层只有解决/收敛才停"
+}
