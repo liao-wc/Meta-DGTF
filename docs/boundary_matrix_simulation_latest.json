@@ -1,0 +1,44 @@
+{
+  "schema": "dgtf.boundary_matrix_simulation.v1",
+  "n": 10000,
+  "n_stop": 3628,
+  "n_resume": 1663,
+  "n_checkpoint": 4709,
+  "n_bad": 0,
+  "samples": [
+    {
+      "seed": 0,
+      "end": true,
+      "paused": true,
+      "ck": true,
+      "solved": false,
+      "conv": false,
+      "action": "resume",
+      "stop": false,
+      "ok": true
+    },
+    {
+      "seed": 1,
+      "end": true,
+      "paused": true,
+      "ck": true,
+      "solved": false,
+      "conv": true,
+      "action": "stop",
+      "stop": true,
+      "ok": true
+    },
+    {
+      "seed": 2,
+      "end": true,
+      "paused": true,
+      "ck": false,
+      "solved": true,
+      "conv": false,
+      "action": "stop",
+      "stop": true,
+      "ok": true
+    }
+  ],
+  "note": "解决/收敛才 stop；无 ckpt 的终点截断按检查点；暂停有 ckpt 才 resume"
+}

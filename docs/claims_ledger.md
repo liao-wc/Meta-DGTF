@@ -409,3 +409,5 @@
 | C397 | 真实多轮续跑：3 次同路线 descend，resume_of=1/2，未换路 | real cloud | docs/big_spiral_multiresume_real_latest.json | mechanism |
 | C398 | P6：到终点+截断+无 ckpt → 不作 resume，按检查点换路（checkpoint_only） | replay | docs/real_p6_fallback_latest.json | mechanism |
 | C399 | 活真跑 P3：descend 终点未收敛→P6检查点→状态选 dialectic_descend→收敛 stop | real cloud | docs/real_p3_switch_converge_latest.json | mechanism |
+| C400 | 边界矩阵 10000：stop/resume/checkpoint 组合全合法，0 错误 | simulation | docs/boundary_matrix_simulation_latest.json | mechanism |
+| C401 | P5 人工评审包已准备，明确 AI 不代签 | doc | docs/P5_human_review_package.md | mechanism |

@@ -66,6 +66,8 @@ CHECKS = [
     ('multiresume_real', ['scripts/test_multiresume_real.py']),
     ('p6_fallback', ['scripts/test_p6_fallback.py']),
     ('p3_live_switch_converge', ['scripts/test_p3_live_switch_converge.py']),
+    ('boundary_matrix', ['scripts/test_boundary_matrix.py']),
+    ('p5_package', ['scripts/test_p5_package.py']),
     ('big_spiral_selector_real', ['scripts/test_big_spiral_selector_real.py']),
     ('readout_repair', ['scripts/test_readout_repair.py']),
     ('blind_review_repair', ['scripts/test_blind_review_repair.py']),
