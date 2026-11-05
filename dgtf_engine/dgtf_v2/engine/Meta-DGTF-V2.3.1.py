@@ -32986,10 +32986,12 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
                     _ans_final, str(result.get("question") or ""))
                 from dgtf_v2.solve_contract import decide_stop as _ds_final
                 _qx2 = result.get("quality") or {}
+                _bud2 = result.get("budget") or {}
                 result["solve_decision"] = _ds_final(
                     result.get("route_answer_audit"), result.get("thesis_audit"),
                     _ans_final, bool(_qx2.get("answer_ready")), False,
-                    bool(((result.get("layer_scheduler") or {}).get("goal") or {}).get("reached_end")))
+                    bool(((result.get("layer_scheduler") or {}).get("goal") or {}).get("reached_end")),
+                    bool(result.get("paused")), bool(_bud2.get("hard_hit")))
             except Exception:  # noqa: BLE001
                 result["thesis_audit"] = {"schema": "dgtf.thesis_audit.v1",
                                           "error": "audit_failed"}

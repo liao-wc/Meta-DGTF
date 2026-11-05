@@ -407,6 +407,10 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_big_spiral_cycle.py"])})
     out["checks"].append({"name": "route_selector",
                           "result": _run([PY, "scripts/test_route_selector.py"])})
+    out["checks"].append({"name": "paused_resume",
+                          "result": _run([PY, "scripts/test_paused_resume.py"])})
+    out["checks"].append({"name": "paused_real",
+                          "result": _run([PY, "scripts/test_paused_real.py"])})
     out["checks"].append({"name": "big_spiral_selector_real",
                           "result": _run([PY, "scripts/test_big_spiral_selector_real.py"])})
     out["checks"].append({"name": "readout_repair",

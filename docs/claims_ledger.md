@@ -395,3 +395,5 @@
 | C382 | 真实检查点换路：descend 未到终点→ascend 到终点未收敛→上限退出；0 误停 | real cloud | docs/big_spiral_switch_real_latest.json | mechanism |
 | C384 | 外层按状态选路线：10000 场景；终点未收敛 100% 选 dialectic；无答案 0 次选 descend；非固定循环 | simulation | docs/route_selector_simulation_latest.json | mechanism |
 | C385 | 真实状态选路：descend→dialectic_descend 并重复 dialectic_descend，4 次未收敛；非固定 ascend 循环 | real cloud | docs/big_spiral_selector_real_latest.json | mechanism |
+| C386 | 截断语义：paused/budget_hit → stop=false、action=resume；runner 不换路不误停 | unit | scripts/test_paused_resume.py | mechanism |
+| C387 | 真实截断：低预算 attempt1 paused/budget_hit → resume，外层不换路 | real cloud | docs/big_spiral_paused_real_latest.json | mechanism |

@@ -1,18 +1,22 @@
 # -*- coding: utf-8 -*-
-"""收敛/解决停止契约：终点只是检查点，不是硬停。
+"""收敛/解决/截断三态停止契约：终点只是检查点，截断不是路线失败。
 
-停止条件（满足任一）：
-1. 回答契约覆盖 1.0 且整体命题 converged；
-2. 答案就绪且问题已解决（problem_solved=True）。
+停止：
+1. problem_solved；
+2. answer_ready + 契约 1.0 + 有答案；
+3. answer_contract 1.0 + thesis converged + 有答案。
 
-仅到达路线终点：不停止，记为 checkpoint。
+截断：
+- paused / budget_hit 且未解决/收敛
+→ stop=False, paused=True, action="resume"（不得换路线、不得误停）。
 """
 from typing import Any
 
 
 def decide_stop(answer_contract: dict | None, thesis_audit: dict | None,
                 answer_text: str = "", answer_ready: bool = False,
-                problem_solved: bool = False, route_end_reached: bool = False) -> dict:
+                problem_solved: bool = False, route_end_reached: bool = False,
+                paused: bool = False, budget_hit: bool = False) -> dict:
     ac = answer_contract or {}
     th = thesis_audit or {}
     coverage = ac.get("coverage")
@@ -21,22 +25,30 @@ def decide_stop(answer_contract: dict | None, thesis_audit: dict | None,
     solved = bool(problem_solved) or (bool(answer_ready) and has_answer
                                      and coverage == 1.0)
     converged = bool(conv) and coverage == 1.0 and has_answer
-    stop = bool(solved or converged)
-    reason = (
-        "问题已解决" if solved else
-        "命题收敛且回答契约完整" if converged else
-        "仅到路线终点，未收敛/未解决" if route_end_reached else
-        "尚未到终点，继续")
+    cut = bool(paused or budget_hit) and not (solved or converged)
+    if solved:
+        reason = "问题已解决"
+    elif converged:
+        reason = "命题收敛且回答契约完整"
+    elif cut:
+        reason = "预算截断，路线尚未走完；应 resume 原路线"
+    elif route_end_reached:
+        reason = "仅到路线终点，未收敛/未解决"
+    else:
+        reason = "尚未到终点，继续"
     return {
         "schema": "dgtf.solve_decision.v1",
-        "stop": stop,
+        "stop": bool(solved or converged),
         "solve_stop": solved,
         "converge_stop": converged,
-        "checkpoint_only": bool(route_end_reached and not stop),
+        "paused": cut,
+        "budget_hit": bool(budget_hit),
+        "action": "resume" if cut else ("stop" if (solved or converged) else "continue"),
+        "checkpoint_only": bool(route_end_reached and not (solved or converged) and not cut),
         "route_end_reached": bool(route_end_reached),
         "answer_contract_coverage": coverage,
         "thesis_converged": bool(conv),
         "has_answer": has_answer,
         "reason": reason,
-        "note": "到达路线终点不是硬停；只有解决或收敛才停",
+        "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停",
     }
