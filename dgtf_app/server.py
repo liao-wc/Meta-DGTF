@@ -58,7 +58,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.3.8"
+APP_VERSION = "2.3.9"
 
 # 项目初衷（App / DSH 守护入口共享；不得与补丁/变更日志混写）
 DGTF_CHARTER = """就如何理解宇宙的生成、文明的演化、创造的本质以及命运是否确定或是否可预测等跨学科的深层问题，来自于灵感自洽提出并命名为：
@@ -140,6 +140,16 @@ import outputs_index as oi  # noqa: E402
 import readout_catalog as roc  # noqa: E402  ★ 统一读数台
 import params as prm  # noqa: E402
 import v2_online  # noqa: E402
+
+_APP_STARTED_AT = time.time()
+
+
+def _file_mtime(path: Path) -> float:
+    try:
+        return float(path.stat().st_mtime)
+    except Exception:  # noqa: BLE001
+        return 0.0
+
 
 _FACETS = ("decidability", "orientation", "parallel", "stop", "kind", "layer")
 
@@ -9107,9 +9117,19 @@ class Handler(BaseHTTPRequestHandler):
                     encoding="utf-8", errors="replace")
                 _tags = re.findall(r'\?v=([^"\'&]+)', _idx)
                 _tag = _tags[0] if _tags else ""
-                _avail = (_latest != APP_VERSION)
+                _cut = float(_APP_STARTED_AT) + 0.5
+                _backend_changed = bool(
+                    _latest != APP_VERSION
+                    or _file_mtime(Path(__file__)) > _cut)
+                _frontend_changed = any(_file_mtime(p) > _cut for p in (
+                    Path(__file__).parent / "static" / "index.html",
+                    Path(__file__).parent / "static" / "app.js",
+                    Path(__file__).parent / "static" / "style.css"))
+                _avail = bool(_backend_changed or _frontend_changed)
                 return self._json({"ok": True, "current": APP_VERSION,
-                                   "latest": _latest, "available": bool(_avail),
+                                   "latest": _latest, "available": _avail,
+                                   "backend_changed": _backend_changed,
+                                   "frontend_changed": _frontend_changed,
                                    "cache_tag": _tag,
                                    "url": ("/?v=" + _tag) if _tag else "/"})
             except Exception as exc:  # noqa: BLE001
@@ -9860,6 +9880,17 @@ class Handler(BaseHTTPRequestHandler):
             self._post_body = b""
         self._post_body_read = True
 
+        if p == "/api/app/restart":
+            try:
+                import threading as _th
+                import time as _tm
+                def _do_restart():
+                    _tm.sleep(0.8)
+                    os.execv(sys.executable, [sys.executable] + sys.argv)
+                _th.Thread(target=_do_restart, daemon=True).start()
+                return self._json({"ok": True, "restarting": True})
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/screenshot":
             try:
                 _data = self._read_json() or {}

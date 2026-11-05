@@ -7923,7 +7923,7 @@ async function checkAppVersion(silent) {
     if (r.available) {
       btn.classList.add('has-new');
       btn.textContent = '进入新版本 ' + r.latest;
-      if (hint) hint.textContent = '新版本可用';
+      if (hint) hint.textContent = r.backend_changed ? '新版本可用（含后端）' : '新前端缓存可用';
       btn.setAttribute('data-latest', r.latest || '');
       btn.setAttribute('data-url', r.url || '/');
       if (!silent) alert('发现新版本 ' + r.latest + '，点击「进入新版本」载入。');
@@ -7944,9 +7944,24 @@ async function enterNewVersion() {
   if (!btn) return;
   const r = await checkAppVersion(true);
   if (!r || !r.available) { alert('已是最新版本' + (r && r.current ? '：' + r.current : '')); return; }
-  if (confirm('发现新版本 ' + r.latest + '，是否载入？')) {
-    location.replace(r.url || '/');
+  const needRestart = !!r.backend_changed;
+  const _msg = needRestart
+    ? '发现新版本 ' + r.latest + '（含后端改动），载入并重启服务？'
+    : '发现新前端缓存，载入新页面？';
+  if (!confirm(_msg)) return;
+  let restarted = false;
+  if (needRestart) {
+    try {
+      const q = await api('/api/app/restart', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}'
+      });
+      restarted = !!(q && q.ok);
+    } catch (_) { restarted = false; }
+    alert(restarted ? '服务重启中，稍后自动载入新版本…' : '服务重启请求失败，仅载入新缓存页面。');
+  } else {
+    alert('载入新缓存页面…');
   }
+  setTimeout(function () { location.replace(r.url || '/'); }, restarted ? 2600 : 300);
 }
 
 document.addEventListener('DOMContentLoaded', function () {

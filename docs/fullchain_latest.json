@@ -1,13 +1,13 @@
 {
  "schema": "dgtf.fullchain.v1",
  "ok": true,
- "wall_s": 0.361,
- "pack": "20261105_072501_如何理解创造与秩序的关系.packed.json",
+ "wall_s": 0.312,
+ "pack": "20261105_084911_如何理解创造与秩序的关系.packed.json",
  "stages": [
   {
    "stage": "find_pack",
    "ok": true,
-   "detail": "D:\\Meta-DGTF-道生三阶模型\\outputs\\20261105_072501_如何理解创造与秩序的关系.packed.json"
+   "detail": "D:\\Meta-DGTF-道生三阶模型\\outputs\\20261105_084911_如何理解创造与秩序的关系.packed.json"
   },
   {
    "stage": "local_service",
@@ -36,7 +36,7 @@
   {
    "stage": "app_sidecar",
    "ok": true,
-   "detail": "D:\\Meta-DGTF-道生三阶模型\\outputs\\20261105_072501_如何理解创造与秩序的关系.ontology.json"
+   "detail": "D:\\Meta-DGTF-道生三阶模型\\outputs\\20261105_084911_如何理解创造与秩序的关系.ontology.json"
   },
   {
    "stage": "dgtf_trace",
