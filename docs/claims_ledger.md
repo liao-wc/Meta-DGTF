@@ -366,3 +366,4 @@
 | C353 | dialectic 二修探针：真实 LLM 补出“整合后的回答”542 字，含证伪/残余/未判定 | real cloud probe | docs/dialectic_contract_repair2_probe.json | mechanism |
 | C354 | 完整 dialectic 真云修复：0→all，契约 0.0→1.0，missing_after=[]，answer_ready=false | real cloud | docs/real_contract_repair_full_dialectic_latest.json | mechanism |
 | C355 | 真实多圈尝试：executed 1,0,1，15 分钟墙钟暂停，未观测到完成多圈；不得宣称多圈已验证 | real cloud | docs/real_multiround_attempt_latest.json | mechanism |
+| C356 | 跨模型（同供应商）盲评完整 dialectic 答案：direct 3、falsifier 4、process_not_answer 4；非独立 | review | docs/cross_model_review_latest.json | mechanism |
