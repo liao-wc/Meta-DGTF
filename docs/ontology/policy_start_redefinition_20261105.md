@@ -48,3 +48,9 @@
 - dry 证据：1,0,1,0,1,0,both,all；
 - 每次访问各层 rounds_run=1/rounds_cap=1；
 - 不靠层内多圈。
+
+## 嵌套 policy 一轮证据（dry）
+- 0,1,1,0,1,0,both,all；
+- 每次访问 rounds_run=1；
+- policy_frame_push/return 与 jump_policy 存在；
+- 说明不同 policy/层可多次跳转，层内不多圈。
