@@ -267,6 +267,35 @@ def build_readout(packed: dict | None) -> dict:
         _item("anchor_warning", "锚点告警", p.get("_anchor_tier_warning"),
               "_anchor_tier_warning"),
     ]
+    _trace_labels = {
+        "run": "计划执行", "executed": "执行完成", "add": "状态增层",
+        "skip": "跳过", "jump_layer": "跳层", "jump_policy": "跳 policy",
+        "jump_entry_variant": "入口切换", "policy_queued": "policy 排队",
+        "entry_queued": "入口排队", "policy_frame_push": "policy 帧压入",
+        "policy_frame_return": "policy 帧返回",
+    }
+    timeline_items = []
+    for _i, _ev in enumerate(_l(tr)[-24:]):
+        if not isinstance(_ev, dict):
+            continue
+        _act = str(_ev.get("action") or "")
+        if _act in ("run", "executed", "add", "skip"):
+            _val = str(_ev.get("layer") or "")
+            if _act == "executed" and _ev.get("rounds") is not None:
+                _val += "（%s 圈）" % _ev.get("rounds")
+            if _act in ("add", "skip") and _ev.get("why"):
+                _val += "：" + str(_ev.get("why"))[:80]
+        elif _act in ("jump_policy", "jump_entry_variant"):
+            _val = str(_ev.get("from") or "?") + "→" + str(_ev.get("to") or "?")
+        elif _act in ("policy_queued", "entry_queued"):
+            _val = "→" + str(_ev.get("to") or "?")
+        elif _act in ("policy_frame_push", "policy_frame_return"):
+            _val = "policy=" + str(_ev.get("policy") or "?") + " end=" + str(_ev.get("end") or "?") + " depth=" + str(_ev.get("depth") or "?")
+        else:
+            _val = _s(_ev, 100)
+        timeline_items.append(_item(
+            "ev_%02d" % _i, _trace_labels.get(_act, _act) or _act,
+            _val, "layer_scheduler.trace[%d]" % _i))
     table_items = []
     rt = _d(p.get("readings_table"))
     if rt:
@@ -284,6 +313,7 @@ def build_readout(packed: dict | None) -> dict:
         _cat("evidence", "证据 / 回声 / 锚点", evidence_items, "recall/echo/anchor"),
         _cat("feedback", "自反馈 / EML", feedback_items, "self_feedback/actions"),
         _cat("budget", "预算读数", budget_items, "budget"),
+        _cat("timeline", "事件时间线", timeline_items, "layer_scheduler.trace"),
         _cat("diagnostics", "诊断 / 失败 / 告警", diag_items, "packed.diagnostics"),
         _cat("readings", "读数总表", table_items, "readings_table"),
         _cat("dgtf", "DGTF 本体读数（负能力）", dgtf_items, "dgtf_v2.ontology"),

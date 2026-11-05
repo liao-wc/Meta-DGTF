@@ -328,5 +328,5 @@
 | C314 | App 产物卡显示入口切换与 policy 帧 push/return | App | scripts/test_app_route_visibility.py | mechanism |
 | C315 | packed 读数统一分类为 readout.v1（含来源） | readout catalog | scripts/test_readout_catalog.py | mechanism |
 | C316 | App 产物卡显示统一读数台 | App | docs/ontology/readout_catalog_20261105.md | mechanism |
-| C317 | App readout API 实际 HTTP 返回 12 类读数 | live API | docs/readout_api_live_latest.json | mechanism |
+| C317 | App readout API 实际 HTTP 返回 13 类读数 | live API | docs/readout_api_live_latest.json | mechanism |
 | C318 | App 读数台可下载 readout JSON | App | scripts/test_app_route_visibility.py | mechanism |
