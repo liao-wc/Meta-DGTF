@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.fidelity_gate.v1",
- "ts": "2026-11-05 22:44:40",
+ "ts": "2026-11-05 23:13:29",
  "checks": [
   {
    "name": "trace_invariants",
@@ -115,7 +115,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_dao_eml_ab.py",
     "rc": 0,
-    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"both\": 1,\n   \"all\": 1,\n   \"1\": 0,\n   \"0\": 0\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"1\": 0,\n   \"both\": 1,\n   \"all\": 1,\n   \"0\": 0\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -124,7 +124,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_state_route_ab.py",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 20,\n \"skipped_layers_total\": 34,\n \"risk_rows\": 0,\n \"examples\": [\n  {\n   \"pack\": \"20261105_223631_宇宙为什么存在.packed.json\",\n   \"qtype\": \"open\",\n   \"actual\": [\n    \"1\",\n    \"0\"\n   ],\n   \"selected\": [\n    \"0\"\n   ],\n   \"execution\": [\n    \"0\"\n   ],\n   \"skipped\": [\n    \"1\"\n   ],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"20261105_221716_宇宙为什么存在.packed.json\",\n   \"qtype\": \"open\",\n   \"actual\": [\n    \"1\",\n    \"0\"\n   ],\n   \"selected\": [\n    \"0\"\n   ],\n   \"execution\": [\n    \"0\"\n   ],\n   \"skipped\": [\n    \"1\"\n   ],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"20261105_221329_宇宙为什么存在.packed.json\",\n   \"qtype\": \"open\",\n   \"actual\": [\n    \"1\",\n    \"0\"\n   ],\n   \"selected\": [\n    \"0\"\n   ],\n   \"execution\": [\n    \"0\"\n   ],\n   \"skipped\": [\n    \"1\"\n   ],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"20261105_220820_宇宙为什么存在.packed.json\",\n   \"qtype\": \"open\",\n   \"actual\": [\n    \"1\",\n    \"0\"\n   ],\n   \"selected\": [\n    \"0\"\n   ],\n   \"execution\": [\n    \"0\"\n   ],\n   \"skipped\": [\n    \"1\"\n   ],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"20261105_220753_宇宙为什么存在.packed.json\",\n   \"qtype\": \"open\",\n   \"actual\": [\n    \"1\",\n    \"0\"\n   ],\n   \"selected\": [\n    \"0\"\n   ],\n   \"execution\": [\n    \"0\"\n   ],\n   \"skipped\": [\n    \"1\"\n   ],\n   \"risks\": []\n  }\n ]\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"n\": 20,\n \"skipped_layers_total\": 30,\n \"risk_rows\": 0,\n \"examples\": [\n  {\n   \"pack\": \"20261105_230951_规则如何影响创新.packed.json\",\n   \"qtype\": \"decision\",\n   \"actual\": [\n    \"1\"\n   ],\n   \"selected\": [\n    \"0\",\n    \"all\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"20261105_230419_规则如何影响创新.packed.json\",\n   \"qtype\": \"decision\",\n   \"actual\": [\n    \"1\"\n   ],\n   \"selected\": [\n    \"0\",\n    \"all\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"20261105_225829_规则如何影响创新.packed.json\",\n   \"qtype\": \"decision\",\n   \"actual\": [\n    \"1\"\n   ],\n   \"selected\": [\n    \"0\",\n    \"all\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"20261105_225500_规则如何影响创新.packed.json\",\n   \"qtype\": \"decision\",\n   \"actual\": [\n    \"0\",\n    \"1\"\n   ],\n   \"selected\": [\n    \"all\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"20261105_223631_宇宙为什么存在.packed.json\",\n   \"qtype\": \"open\",\n   \"actual\": [\n    \"1\",\n    \"0\"\n   ],\n   \"selected\": [\n    \"0\"\n   ],\n   \"execution\": [\n    \"0\"\n   ],\n   \"skipped\": [\n    \"1\"\n   ],\n   \"risks\": []\n  }\n ]\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -151,7 +151,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_layer_scheduler_replay.py",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 20,\n \"entries\": 61,\n \"planned_skips\": 14,\n \"risk_rows\": 0,\n \"guard\": {},\n \"examples\": [\n  {\n   \"route\": [\n    \"1\",\n    \"0\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"20261105_223631_宇宙为什么存在.packed.json\"\n  },\n  {\n   \"route\": [\n    \"1\",\n    \"0\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"20261105_221716_宇宙为什么存在.packed.json\"\n  },\n  {\n   \"route\": [\n    \"1\",\n    \"0\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"20261105_221329_宇宙为什么存在.packed.json\"\n  },\n  {\n   \"route\": [\n    \"1\",\n    \"0\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"20261105_220820_宇宙为什么存在.packed.json\"\n  }\n ]\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"n\": 20,\n \"entries\": 52,\n \"planned_skips\": 10,\n \"risk_rows\": 0,\n \"guard\": {},\n \"examples\": [\n  {\n   \"route\": [\n    \"1\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"20261105_230951_规则如何影响创新.packed.json\"\n  },\n  {\n   \"route\": [\n    \"1\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"20261105_230419_规则如何影响创新.packed.json\"\n  },\n  {\n   \"route\": [\n    \"1\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"20261105_225829_规则如何影响创新.packed.json\"\n  },\n  {\n   \"route\": [\n    \"0\",\n    \"1\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"20261105_225500_规则如何影响创新.packed.json\"\n  }\n ]\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -205,7 +205,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_layer_scheduler_guard_survey.py",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 21,\n \"planned_skips_total\": 15,\n \"learned_total\": 1,\n \"guard_n\": 1,\n \"guard\": {\n  \"fact:both\": \"threads=2,duel_suspensions=3,candidates=15,amps=1\"\n }\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"n\": 21,\n \"planned_skips_total\": 11,\n \"learned_total\": 1,\n \"guard_n\": 1,\n \"guard\": {\n  \"fact:both\": \"threads=2,duel_suspensions=3,candidates=15,amps=1\"\n }\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -1789,7 +1789,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_zero_cloud_e2e.py",
     "rc": 0,
-    "stdout_tail": "{\"schema\": \"dgtf.zero_cloud_e2e.v1\", \"ts\": \"2026-11-05 22:45:18\", \"ok\": true, \"wall_s\": 0.68, \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.3.15\", \"live_name\": \"20261105_223631_宇宙为什么存在.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
+    "stdout_tail": "{\"schema\": \"dgtf.zero_cloud_e2e.v1\", \"ts\": \"2026-11-05 23:14:12\", \"ok\": true, \"wall_s\": 0.63, \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.3.15\", \"live_name\": \"20261105_230951_规则如何影响创新.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
     "stderr_tail": ""
    }
   },
