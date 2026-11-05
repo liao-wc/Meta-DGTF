@@ -423,6 +423,8 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_switch_converge_replay.py"])})
     out["checks"].append({"name": "minimal_engine_wiring",
                           "result": _run([PY, "scripts/test_minimal_engine_wiring.py"])})
+    out["checks"].append({"name": "deferred_stop_reason",
+                          "result": _run([PY, "scripts/test_deferred_stop_reason.py"])})
     out["checks"].append({"name": "big_spiral_selector_real",
                           "result": _run([PY, "scripts/test_big_spiral_selector_real.py"])})
     out["checks"].append({"name": "readout_repair",
