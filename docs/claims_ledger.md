@@ -439,3 +439,4 @@
 | C427 | 校准融合接入 dgtf_oracle（choose_fused/CLI selector）：construct→ascend，integration→dialectic | unit | scripts/test_dgtf_oracle_fused.py | mechanism |
 | C428 | 真实融合 oracle：descend检查点→fused选ascend→收敛 stop；411s | real cloud | docs/big_spiral_oracle_fused_real_latest.json | mechanism |
 | C429 | 真实 oracle 案例矩阵：4/4 两次尝试收敛；4 种路线组合；n=4 不宣称优劣 | real cloud | docs/real_oracle_case_matrix_latest.json | mechanism |
+| C430 | n=4 真实统计：4/4成功、Wilson CI 0.51–1.0、bootstrap p=0.593，不宣称融合显著更优 | real cloud | docs/oracle_stats_n4_latest.json | mechanism |
