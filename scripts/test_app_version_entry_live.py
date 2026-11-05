@@ -11,6 +11,8 @@ assert d.get('backend_changed') is False, d
 assert d.get('frontend_changed') is False, d
 assert d.get('cache_tag')=='2.3.10-safe-restart', d
 assert d.get('has_busy_guard') is True, d
+assert d.get('button_hidden_default') is True, d
+assert d.get('has_hide_logic') is True, d
 assert d.get('has_sidebar_button') is True, d
 assert d.get('has_version_check') is True, d
 assert d.get('has_enter_handler') is True, d

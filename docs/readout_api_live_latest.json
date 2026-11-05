@@ -1,5 +1,5 @@
 ﻿{
-    "name":  "20261105_072501_如何理解创造与秩序的关系.md",
+    "name":  "20261105_084911_如何理解创造与秩序的关系.md",
     "readout":  {
                     "schema":  "dgtf.readout.v1",
                     "ok":  true,
@@ -13,7 +13,7 @@
                                                          {
                                                              "key":  "policy",
                                                              "label":  "入口 policy",
-                                                             "value":  "ascend",
+                                                             "value":  "dialectic",
                                                              "source":  "layer_scheduler.entry_policy"
                                                          },
                                                          {
@@ -25,19 +25,19 @@
                                                          {
                                                              "key":  "start_end",
                                                              "label":  "起点→终点",
-                                                             "value":  "0→1",
+                                                             "value":  "1→all",
                                                              "source":  "layer_scheduler.goal"
                                                          },
                                                          {
                                                              "key":  "traversed",
                                                              "label":  "实际经过",
-                                                             "value":  "0→1",
+                                                             "value":  "1→0→both",
                                                              "source":  "layer_scheduler.goal.traversed"
                                                          },
                                                          {
                                                              "key":  "executed",
                                                              "label":  "实际执行",
-                                                             "value":  "0→1→1",
+                                                             "value":  "1→0→1→both",
                                                              "source":  "layer_scheduler.executed_layers"
                                                          },
                                                          {
@@ -49,25 +49,13 @@
                                                          {
                                                              "key":  "reached_end",
                                                              "label":  "到达终点",
-                                                             "value":  "是",
+                                                             "value":  "否",
                                                              "source":  "layer_scheduler.goal.reached_end"
-                                                         },
-                                                         {
-                                                             "key":  "added",
-                                                             "label":  "状态增加层",
-                                                             "value":  "both",
-                                                             "source":  "layer_scheduler.trace.add"
-                                                         },
-                                                         {
-                                                             "key":  "policy_jumps",
-                                                             "label":  "policy 跳转",
-                                                             "value":  "ascend→descend",
-                                                             "source":  "layer_scheduler.trace.jump_policy"
                                                          },
                                                          {
                                                              "key":  "policy_frames",
                                                              "label":  "policy 帧 push/return/深度",
-                                                             "value":  "1/0/2",
+                                                             "value":  "0/0/0",
                                                              "source":  "layer_scheduler.trace.policy_frame_*"
                                                          }
                                                      ]
@@ -86,19 +74,19 @@
                                                          {
                                                              "key":  "layer_0",
                                                              "label":  "0 层",
-                                                             "value":  "圈=0 标准=⚠ 事实=✅",
+                                                             "value":  "圈=1 标准=✅ 事实=✅",
                                                              "source":  "process_ledger.layers.0"
                                                          },
                                                          {
                                                              "key":  "layer_1",
                                                              "label":  "1 层",
-                                                             "value":  "圈=3 标准=✅ 事实=✅",
+                                                             "value":  "圈=5 标准=✅ 事实=✅",
                                                              "source":  "process_ledger.layers.1"
                                                          },
                                                          {
                                                              "key":  "layer_both",
                                                              "label":  "both 层",
-                                                             "value":  "圈=0 标准=⚠ 事实=✅",
+                                                             "value":  "圈=4 标准=✅ 事实=✅",
                                                              "source":  "process_ledger.layers.both"
                                                          },
                                                          {
@@ -123,19 +111,19 @@
                                                          {
                                                              "key":  "answer_quality",
                                                              "label":  "答案质量",
-                                                             "value":  "verified",
+                                                             "value":  "unverified",
                                                              "source":  "quality.answer_quality"
                                                          },
                                                          {
                                                              "key":  "ready_reason",
                                                              "label":  "就绪/降级原因",
-                                                             "value":  "答案是子问题清单，不是关系综合答案；跨视角一致性不足（α=-0.200 \u003c 0.667（低于 Krippendorff 下限））",
+                                                             "value":  "答案是子问题清单，不是关系综合答案；跨视角一致性不足（α=0.202 \u003c 0.667（低于 Krippendorff 下限））",
                                                              "source":  "quality.answer_ready_reason"
                                                          },
                                                          {
                                                              "key":  "coverage",
                                                              "label":  "覆盖",
-                                                             "value":  "1.0",
+                                                             "value":  "0.825",
                                                              "source":  "quality.coverage"
                                                          },
                                                          {
@@ -216,13 +204,13 @@
                                                          {
                                                              "key":  "tokens",
                                                              "label":  "LLM tokens",
-                                                             "value":  "543317",
+                                                             "value":  "1141897",
                                                              "source":  "llm_tokens"
                                                          },
                                                          {
                                                              "key":  "calls",
                                                              "label":  "LLM calls",
-                                                             "value":  "83",
+                                                             "value":  "144",
                                                              "source":  "llm_calls"
                                                          },
                                                          {
@@ -290,7 +278,7 @@
                                                          {
                                                              "key":  "recall_hits",
                                                              "label":  "回声命中",
-                                                             "value":  "20261105_070529：；20261105_065153：；20261105_063712：",
+                                                             "value":  "20261105_071044：；20261105_070529：；20261105_065153：",
                                                              "source":  "recall.hits"
                                                          },
                                                          {
@@ -327,7 +315,7 @@
                                                          {
                                                              "key":  "eml_candidates",
                                                              "label":  "EML 候选",
-                                                             "value":  "14",
+                                                             "value":  "12",
                                                              "source":  "self_feedback.eml_candidates"
                                                          },
                                                          {
@@ -352,7 +340,7 @@
                                                          {
                                                              "key":  "used_tokens",
                                                              "label":  "used_tokens",
-                                                             "value":  "543317",
+                                                             "value":  "1141897",
                                                              "source":  "budget.used_tokens"
                                                          }
                                                      ]
@@ -364,32 +352,32 @@
                                            "items":  [
                                                          {
                                                              "key":  "ev_00",
-                                                             "label":  "policy 排队",
-                                                             "value":  "→descend",
+                                                             "label":  "计划执行",
+                                                             "value":  "1",
                                                              "source":  "layer_scheduler.trace[0]"
                                                          },
                                                          {
                                                              "key":  "ev_01",
-                                                             "label":  "计划执行",
-                                                             "value":  "0",
+                                                             "label":  "执行完成",
+                                                             "value":  "1（5 圈）",
                                                              "source":  "layer_scheduler.trace[1]"
                                                          },
                                                          {
                                                              "key":  "ev_02",
-                                                             "label":  "执行完成",
-                                                             "value":  "0（1 圈）",
+                                                             "label":  "计划执行",
+                                                             "value":  "0",
                                                              "source":  "layer_scheduler.trace[2]"
                                                          },
                                                          {
                                                              "key":  "ev_03",
-                                                             "label":  "计划执行",
-                                                             "value":  "1",
+                                                             "label":  "执行完成",
+                                                             "value":  "0（1 圈）",
                                                              "source":  "layer_scheduler.trace[3]"
                                                          },
                                                          {
                                                              "key":  "ev_04",
-                                                             "label":  "状态增层",
-                                                             "value":  "both：状态要求增加缺失层",
+                                                             "label":  "计划执行",
+                                                             "value":  "1",
                                                              "source":  "layer_scheduler.trace[4]"
                                                          },
                                                          {
@@ -400,27 +388,15 @@
                                                          },
                                                          {
                                                              "key":  "ev_06",
-                                                             "label":  "跳 policy",
-                                                             "value":  "ascend→descend",
+                                                             "label":  "计划执行",
+                                                             "value":  "both",
                                                              "source":  "layer_scheduler.trace[6]"
                                                          },
                                                          {
                                                              "key":  "ev_07",
-                                                             "label":  "policy 帧压入",
-                                                             "value":  "policy=descend end=0 depth=2",
-                                                             "source":  "layer_scheduler.trace[7]"
-                                                         },
-                                                         {
-                                                             "key":  "ev_08",
-                                                             "label":  "计划执行",
-                                                             "value":  "1",
-                                                             "source":  "layer_scheduler.trace[8]"
-                                                         },
-                                                         {
-                                                             "key":  "ev_09",
                                                              "label":  "执行完成",
-                                                             "value":  "1（5 圈）",
-                                                             "source":  "layer_scheduler.trace[9]"
+                                                             "value":  "both（5 圈）",
+                                                             "source":  "layer_scheduler.trace[7]"
                                                          }
                                                      ]
                                        },
@@ -517,7 +493,7 @@
                                                          {
                                                              "key":  "generativity",
                                                              "label":  "生成事件",
-                                                             "value":  "12",
+                                                             "value":  "45",
                                                              "source":  "ontology.generativity.events_total"
                                                          },
                                                          {

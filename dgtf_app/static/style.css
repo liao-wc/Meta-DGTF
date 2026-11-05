@@ -310,6 +310,7 @@ h1,h2,h3,.task-q,.item .t,.md p{text-wrap:pretty}
 .drawer-foot-label{opacity:.85}
 .version-btn{appearance:none;border:1px solid var(--hair-2);background:transparent;color:#fff;
   font:inherit;letter-spacing:.08em;padding:5px 9px;border-radius:6px;cursor:pointer;white-space:nowrap}
+.version-btn[hidden]{display:none!important}
 .version-btn:hover{background:var(--s2);border-color:var(--s3)}
 .version-btn.has-new{background:#2b5cff;border-color:#2b5cff;box-shadow:0 0 0 3px rgba(43,92,255,.18)}
 .version-hint{font-size:10px;letter-spacing:0;color:#9aa4b2;white-space:nowrap}

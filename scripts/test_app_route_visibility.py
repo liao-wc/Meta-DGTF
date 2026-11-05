@@ -5,11 +5,12 @@ s=Path('dgtf_app/static/app.js').read_text(encoding='utf-8')
 sv=Path('dgtf_app/server.py').read_text(encoding='utf-8')
 assert '/readout$' in sv and 'roc.build_readout' in sv
 idx=Path('dgtf_app/static/index.html').read_text(encoding='utf-8')
-assert 'btn-new-version' in idx
+assert 'btn-new-version' in idx and 'hidden' in idx.split('btn-new-version')[1][:200]
 assert '/api/app/version' in s and 'enterNewVersion' in s
 assert '/api/app/restart' in s and 'restarted' in s
 assert 'backend_changed' in s and 'needRestart' in s
 assert 'busy' in s
+assert 'btn.hidden = true' in s and 'btn.hidden = false' in s
 assert 'backend_changed' in sv and 'runner.list_tasks' in sv
 assert '/api/app/version' in sv and '/api/app/restart' in sv
 assert '层调度（实际）' in s
