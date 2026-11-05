@@ -328,8 +328,9 @@
 | C314 | App 产物卡显示入口切换与 policy 帧 push/return | App | scripts/test_app_route_visibility.py | mechanism |
 | C315 | packed 读数统一分类为 readout.v1（含来源） | readout catalog | scripts/test_readout_catalog.py | mechanism |
 | C316 | App 产物卡显示统一读数台 | App | docs/ontology/readout_catalog_20261105.md | mechanism |
-| C317 | App readout API 实际 HTTP 返回 13 类读数 | live API | docs/readout_api_live_latest.json | mechanism |
+| C317 | App readout API 实际 HTTP 返回 14 类读数 | live API | docs/readout_api_live_latest.json | mechanism |
 | C318 | App 读数台可下载 readout JSON | App | scripts/test_app_route_visibility.py | mechanism |
 | C320 | App 2.3.8 侧边栏新版本入口 live 返回/资产齐全 | live App | docs/app_version_entry_live_latest.json | mechanism |
 | C321 | 新版本入口区分 backend_changed/frontend_changed：仅后端改动时重启 | live App | docs/app_version_entry_live_latest.json；手动 mtime 注入 | mechanism |
 | C322 | 新 dialectic 起点前缀 1,0,1 已真云完成；预算停在 both，未到 all | real cloud | docs/cloud_dialectic_start_real_latest.json | mechanism |
+| C323 | App live 读数台固定 14 类，ontology 入列；打开读数台强制 fresh | live API/static | docs/readout_api_live_latest.json；dgtf_app/readout_catalog.py | mechanism |

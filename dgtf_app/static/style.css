@@ -306,8 +306,8 @@ h1,h2,h3,.task-q,.item .t,.md p{text-wrap:pretty}
   font-family:var(--f-display);font-size:12px;font-weight:500;letter-spacing:.16em;
   padding:clamp(8px,1.8vh,16px) 14px clamp(12px,2.4vh,24px);
   border-top:1px solid var(--hair);
-  display:flex;align-items:center;justify-content:space-between;gap:8px}
-.drawer-foot-label{opacity:.85}
+  display:flex;align-items:center;justify-content:center;text-align:center;gap:8px}
+.drawer-foot-label{color:#fff;opacity:1}
 .version-btn{appearance:none;border:1px solid var(--hair-2);background:transparent;color:#fff;
   font:inherit;letter-spacing:.08em;padding:5px 9px;border-radius:6px;cursor:pointer;white-space:nowrap}
 .version-btn[hidden]{display:none!important}

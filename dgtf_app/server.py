@@ -9576,6 +9576,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(_router_status())
 
         if p == "/api/dashboard":
+            if str((q.get("fresh") or [""])[0]) in ("1", "true", "yes"):
+                dash.invalidate()
             d = dash.scan()
             d["engine"] = runner.find_engine().name
             d["creds"] = runner.credential_status()

@@ -69,6 +69,8 @@ def build_readout(packed: dict | None) -> dict:
         _orep = _onto_build(p)
     except Exception:  # noqa: BLE001
         _orep = {}
+    if not onto and isinstance(_orep, dict) and _orep:
+        onto = _orep
     provenance = _d(p.get("provenance"))
 
     route_items = [
@@ -211,6 +213,9 @@ def build_readout(packed: dict | None) -> dict:
                   "integration_gain", "generativity", "falsifiability", "dao_audit"):
             if k in onto:
                 onto_items.append(_item(k, k, onto.get(k), "dgtf_ontology." + k))
+    if not onto_items:
+        onto_items.append(_item("ontology_status", "本体报告", "unavailable",
+                                "dgtf_v2.ontology"))
     evidence_items = [
         _item("recall_n", "历史回声", _d(p.get("recall")).get("n"), "recall.n"),
         _item("recall_hits", "回声命中",

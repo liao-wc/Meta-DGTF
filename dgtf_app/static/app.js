@@ -2904,7 +2904,7 @@ function renderHistory(tasks, hist) {
 
 async function loadDash() {
   try {
-    const d = await api('/api/dashboard');
+    const d = await api('/api/dashboard?fresh=1');
     dashData = d;
     renderDash(d);
     renderHistory(d.tasks, d.history);
