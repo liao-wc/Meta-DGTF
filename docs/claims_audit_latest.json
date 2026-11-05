@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 346,
+ "n": 347,
  "counts": {
-  "mechanism": 206,
+  "mechanism": 207,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -3528,6 +3528,16 @@
    "status": "mechanism",
    "paths": [
     "scripts/test_readout_repair.py"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C349",
+   "status": "mechanism",
+   "paths": [
+    "docs/blind_review_repair_latest.json"
    ],
    "exists": 1,
    "missing": [],

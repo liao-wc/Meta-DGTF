@@ -1,0 +1,19 @@
+{
+  "schema": "dgtf.blind_review.v1",
+  "source": "20261105_144039_如何理解创造与秩序的关系.packed.json",
+  "blind": true,
+  "independent": false,
+  "reviewer": "DeepSeek chat completion；同模型、无系统身份，非独立人类盲评",
+  "question": "如何理解创造与秩序的关系？",
+  "answer_chars": 1334,
+  "review": {
+    "direct_answer": 2,
+    "falsifier_specific": 4,
+    "residual_risks": 4,
+    "unknowns_marked": 5,
+    "process_not_answer": 2,
+    "verdict": "答案明确悬置实质判断，给出可检验框架与具体证伪条件，但未直接回答创造与秩序的关系，偏重过程而非结论。",
+    "falsifier_quote": "若存在场域在缺少处置记录或追认记录之一时，仍能对“容错度—创新产出”关系提供判决性证据，则“必须同时采集两类记录”的必要条件判断被推翻。"
+  },
+  "raw": "{\"direct_answer\":2,\"falsifier_specific\":4,\"residual_risks\":4,\"unknowns_marked\":5,\"process_not_answer\":2,\"verdict\":\"答案明确悬置实质判断，给出可检验框架与具体证伪条件，但未直接回答创造与秩序的关系，偏重过程而非结论。\",\"falsifier_quote\":\"若存在场域在缺少处置记录或追认记录之一时，仍能对“容错度—创新产出”关系提供判决性证据，则“必须同时采集两类记录”的必要条件判断被推翻。\"}"
+}
