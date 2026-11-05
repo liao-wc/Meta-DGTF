@@ -23,6 +23,8 @@ CHECKS = [
     ('route_visibility', ['scripts/test_app_route_visibility.py']),
     ('route_matrix_dry', ['scripts/test_route_matrix_dry.py']),
     ('zero_cloud_e2e', ['scripts/test_zero_cloud_e2e.py']),
+    ('visit_contract_dry', ['scripts/test_visit_contract_dry.py']),
+    ('visit_contract_unit', ['scripts/test_visit_contract.py']),
 ]
 
 def run(cmd):

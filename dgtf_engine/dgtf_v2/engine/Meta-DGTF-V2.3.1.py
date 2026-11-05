@@ -20483,6 +20483,28 @@ class MetaDGTF:
             return None
 
     def _run_layer(self, entry: str, n_rounds: int = 0) -> View:
+        # ★ 每次访问都有契约：本次要完成什么、该层/路线需要交出什么、
+        #   满足什么算完成、允许跳到哪。契约进入 layer_scheduler.trace，供 App 审计。
+        try:
+            from dgtf_v2.visit_contract import make_visit_contract
+            _lsx = getattr(self, "_layer_sched", None)
+            _polx = str(getattr(_lsx, "entry_policy", "") or "dialectic")
+            _vcx = make_visit_contract(
+                self._question, _polx, entry,
+                why=str(getattr(self, "_visit_subgoal", "") or ""),
+                subgoal=bool(getattr(self, "_visit_subgoal", "")))
+            self._visit_contract = _vcx
+            if _lsx is not None:
+                _lsx.trace.append({
+                    "layer": entry, "action": "visit_contract",
+                    "policy": _polx, "subgoal": _vcx.get("subgoal"),
+                    "needs": _vcx.get("needs"),
+                    "done_when": _vcx.get("done_when"),
+                    "max_rounds": _vcx.get("max_rounds"),
+                    "route_end": _vcx.get("route_end"),
+                })
+        except Exception:  # noqa: BLE001
+            pass
         # ★ 零成本路由验证：只跑调度/跳转/返回栈，不调 LLM。
         if str(__import__("os").environ.get("DGTF_DRY_LAYERS", "")).strip().lower() in (
                 "1", "on", "true", "yes"):
