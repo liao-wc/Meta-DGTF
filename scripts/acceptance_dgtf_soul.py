@@ -84,6 +84,7 @@ CHECKS = [
     ('subgoal_selector_real', ['scripts/test_subgoal_selector_real.py']),
     ('dgtf_oracle', ['scripts/test_dgtf_oracle.py']),
     ('dgtf_oracle_real', ['scripts/test_dgtf_oracle_real.py']),
+    ('dgtf_oracle_p3', ['scripts/test_dgtf_oracle_p3.py']),
     ('dgtf_oracle_cli', ['scripts/test_dgtf_oracle_cli.py']),
     ('big_spiral_selector_real', ['scripts/test_big_spiral_selector_real.py']),
     ('readout_repair', ['scripts/test_readout_repair.py']),
