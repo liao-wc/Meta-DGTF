@@ -1,0 +1,43 @@
+{
+  "schema": "dgtf.layer_one_round_real.v1",
+  "source": "20261105_114707_如何理解创造与秩序的关系.packed.json",
+  "goal": {
+    "policy": "dialectic",
+    "start": "1",
+    "start_layers": [
+      "1",
+      "0",
+      "1"
+    ],
+    "start_policies": [
+      "descend",
+      "ascend"
+    ],
+    "start_completed": false,
+    "end": "all",
+    "started": true,
+    "reached_end": false,
+    "traversed": [
+      "1"
+    ],
+    "can_stop": false
+  },
+  "executed_layers": [
+    "1"
+  ],
+  "views": {
+    "1": {
+      "rounds_run": 1,
+      "rounds_cap": 1,
+      "stop_reason": "体力耗尽（1 圈走满，未触发任何停止判据，是被截断不是自然停止）\n  近阈读数：末圈：无新& 0 / 无线头 0 / 停滞 0"
+    },
+    "0": {
+      "rounds_run": null,
+      "rounds_cap": null,
+      "stop_reason": null
+    }
+  },
+  "tokens": 55444,
+  "calls": 14,
+  "note": "one-round-per-visit real run: layer 1 rounds_run=1/rounds_cap=1; budget stopped before prefix completion"
+}
