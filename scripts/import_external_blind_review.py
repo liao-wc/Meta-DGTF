@@ -8,7 +8,10 @@ import hashlib, json, sys
 from pathlib import Path
 
 ROOT = Path('.').resolve()
-ANS = ROOT / 'outputs/20261105_150202_如何理解创造与秩序的关系.packed.json'
+DEFAULT_ANS = ROOT / 'outputs/20261105_150202_如何理解创造与秩序的关系.packed.json'
+ANS = Path(sys.argv[2]) if len(sys.argv) > 2 else DEFAULT_ANS
+if not ANS.is_absolute():
+    ANS = ROOT / ANS
 
 
 def main() -> int:
