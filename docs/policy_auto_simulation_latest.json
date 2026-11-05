@@ -1,0 +1,60 @@
+{
+  "schema": "dgtf.policy_auto_simulation.v1",
+  "n_scenarios": 5000,
+  "n_with_policy_jump": 2089,
+  "policy_jumps_total": 2089,
+  "n_bad": 0,
+  "samples": [
+    {
+      "seed": 0,
+      "route": "dialectic_ascend",
+      "entry": "ascend",
+      "executed": [
+        "0",
+        "1",
+        "0",
+        "all"
+      ],
+      "policy_jumps": [
+        {
+          "from": "ascend",
+          "to": "descend",
+          "why": "状态选 policy：未判定/悬置 2 条 → descend"
+        }
+      ],
+      "valid": true,
+      "violations": [],
+      "policy_auto": 1
+    },
+    {
+      "seed": 1,
+      "route": "ascend",
+      "entry": "ascend",
+      "executed": [
+        "0",
+        "all",
+        "1",
+        "1"
+      ],
+      "policy_jumps": [],
+      "valid": true,
+      "violations": [],
+      "policy_auto": 0
+    },
+    {
+      "seed": 2,
+      "route": "descend",
+      "entry": "descend",
+      "executed": [
+        "1",
+        "1",
+        "0"
+      ],
+      "policy_jumps": [],
+      "valid": true,
+      "violations": [],
+      "policy_auto": 0
+    }
+  ],
+  "note": "状态选 policy；只排队/应用 policy 跳，最终固定终点仍校验"
+}

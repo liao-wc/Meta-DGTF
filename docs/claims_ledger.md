@@ -377,3 +377,4 @@
 | C364 | App 读数台 route 类显示整体命题收敛 | App readout | scripts/test_readout_thesis.py | mechanism |
 | C365 | 路线契约仿真 10000 场景：固定入口/起点/终点/前缀、中间任意层与 policy 跳，0 违规 | simulation | docs/route_contract_simulation_latest.json | mechanism |
 | C366 | App 读数台显示固定入口/起点/终点契约审计 | App readout | scripts/test_readout_route_contract.py | mechanism |
+| C367 | 状态驱动自动 policy 选择仿真 5000 场景：2089 次自动 policy 跳，0 违规 | simulation | docs/policy_auto_simulation_latest.json | mechanism |
