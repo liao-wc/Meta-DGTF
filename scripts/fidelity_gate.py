@@ -349,6 +349,8 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_contract_repair2_probe.py"])})
     out["checks"].append({"name": "real_repair_full_dialectic",
                           "result": _run([PY, "scripts/test_real_repair_full_dialectic.py"])})
+    out["checks"].append({"name": "real_multiround_attempt",
+                          "result": _run([PY, "scripts/test_real_multiround_attempt.py"])})
     out["checks"].append({"name": "readout_repair",
                           "result": _run([PY, "scripts/test_readout_repair.py"])})
     out["checks"].append({"name": "blind_review_repair",
