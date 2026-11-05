@@ -1,0 +1,58 @@
+{
+  "schema": "dgtf.real_dgtf_oracle_p3_replay.v1",
+  "source": "20261106_003439_宇宙为什么存在.packed.json",
+  "choice": {
+    "schema": "dgtf.oracle_choice.v1",
+    "route": "dialectic_ascend",
+    "family": "dialectic",
+    "subgoal": {
+      "schema": "dgtf.subgoal_signal.v1",
+      "need": "integration",
+      "hint": "integration",
+      "route_family": "dialectic",
+      "vote_weights": {
+        "integration": 1.0
+      },
+      "subgoals": [
+        {
+          "question": "宇宙存在这一事实能否作为经验前提被观测证据支持？",
+          "need": "integration"
+        },
+        {
+          "question": "宇宙学模型能否描述宇宙的演化与初始条件？",
+          "need": "integration"
+        },
+        {
+          "question": "「宇宙如何存在」与「宇宙为何存在」能否被清晰区分？",
+          "need": "integration"
+        },
+        {
+          "question": "宇宙存在的终极原因是否可被任何经验或逻辑方法判定？",
+          "need": "integration"
+        },
+        {
+          "question": "「为何有物存在而非无物」是否有可判定的答案？",
+          "need": "integration"
+        },
+        {
+          "question": "宇宙之外是否存在可观测或可推理的参照系？",
+          "need": "integration"
+        }
+      ],
+      "source": "sub_questions"
+    },
+    "confidence": 1.0,
+    "basis": "problem/sub_questions → need → family → state direction"
+  },
+  "verify": {
+    "schema": "dgtf.oracle_verify.v1",
+    "expected": "dialectic_ascend",
+    "got": "dialectic_ascend",
+    "agree": true,
+    "family": "dialectic",
+    "family_agree": true,
+    "calls": 2,
+    "agreements": 1
+  },
+  "note": "真实 P3 attempt1 检查点包；校准后 dgtf_oracle 选 dialectic_ascend，与真实第二条一致"
+}

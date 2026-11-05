@@ -25,10 +25,19 @@ class DGTFOracle:
         family = str(sg.get("route_family") or "dialectic")
         matching = [c for c in cands if str(c.get("route") or "").startswith(family)]
         pick = matching[0] if matching else cands[0]
+        # 同族内用状态选方向：答案多→ascend，未知多→descend。
+        st = ((pack.get("layer_scheduler") or {}).get("state") or {})
+        if family == "dialectic" and len(matching) > 1:
+            ans = float(st.get("answers1") or 0)
+            unk = float(st.get("unknown_n") or 0)
+            want = "dialectic_ascend" if ans > unk else "dialectic_descend"
+            pick = next((c for c in matching if c.get("route") == want), pick)
+        votes = sg.get("vote_weights") or {}
+        dominant = max(votes.values()) if votes else 1.0
+        conf = round(dominant / max(1.0, sum(votes.values())), 3)
         return {"schema": "dgtf.oracle_choice.v1", "route": pick["route"],
-                "family": family, "subgoal": sg,
-                "confidence": round(min(1.0, sum((sg.get("vote_weights") or {}).values()) or 1.0) / 6.0, 3),
-                "basis": "problem/sub_questions → need → route family"}
+                "family": family, "subgoal": sg, "confidence": conf,
+                "basis": "problem/sub_questions → need → family → state direction"}
 
     def verify(self, expected_route: str, pack: dict) -> dict[str, Any]:
         got = self.choose(pack)["route"]
