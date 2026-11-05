@@ -175,10 +175,22 @@ def route_answer_contract(policy: str, question: str) -> dict[str, Any]:
         "end_rule": ps["end_rule"],
     }
 
-def decide_next(contract: dict, observed: dict | None = None) -> dict[str, Any]:
-    """根据访问结果，给出状态机下一步建议；纯函数，方便审计/测试。"""
+def decide_next(contract: dict, observed: dict | None = None,
+               context: dict | None = None) -> dict[str, Any]:
+    """根据访问结果，给出状态机下一步建议；纯函数，方便审计/测试。
+
+    context 可带 jump_count/max_jumps/last_target，用于防止同向跳转死循环。
+    """
     obs = observed or {}
+    ctx = context or {}
     status = str(obs.get("status") or "").strip()
+    try:
+        _jc = int(ctx.get("jump_count") or 0)
+        _mj = max(1, int(ctx.get("max_jumps") or 8))
+    except Exception:  # noqa: BLE001
+        _jc, _mj = 0, 8
+    if _jc >= _mj:
+        return {"action": "advance", "target": "", "why": "跳转预算耗尽，强制沿路线前进"}
     jump_rules = contract.get("jump_rules") or {}
     if status == "done":
         return {"action": "advance", "why": "该访问目标已完成", "target": ""}
