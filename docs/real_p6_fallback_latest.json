@@ -1,0 +1,28 @@
+{
+  "schema": "dgtf.real_p6_fallback.v1",
+  "source": "docs/big_spiral_live_p3b_latest.json",
+  "input": {
+    "route_end_reached": true,
+    "paused": true,
+    "budget_hit": true,
+    "resume_available": false
+  },
+  "decision": {
+    "schema": "dgtf.solve_decision.v1",
+    "stop": false,
+    "solve_stop": false,
+    "converge_stop": false,
+    "paused": false,
+    "p6_no_ckpt_checkpoint": true,
+    "budget_hit": true,
+    "action": "continue",
+    "checkpoint_only": true,
+    "route_end_reached": true,
+    "answer_contract_coverage": 0.0,
+    "thesis_converged": false,
+    "has_answer": false,
+    "reason": "已到终点但契约未完成，预算截断且无快照；按检查点换路",
+    "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+  },
+  "note": "真实 P6：到终点+截断+无 ckpt；按检查点换路，不再卡死"
+}

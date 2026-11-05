@@ -16,7 +16,8 @@ from typing import Any
 def decide_stop(answer_contract: dict | None, thesis_audit: dict | None,
                 answer_text: str = "", answer_ready: bool = False,
                 problem_solved: bool = False, route_end_reached: bool = False,
-                paused: bool = False, budget_hit: bool = False) -> dict:
+                paused: bool = False, budget_hit: bool = False,
+                resume_available: bool = True) -> dict:
     ac = answer_contract or {}
     th = thesis_audit or {}
     coverage = ac.get("coverage")
@@ -25,11 +26,16 @@ def decide_stop(answer_contract: dict | None, thesis_audit: dict | None,
     solved = bool(problem_solved) or (bool(answer_ready) and has_answer
                                      and coverage == 1.0)
     converged = bool(conv) and coverage == 1.0 and has_answer
-    cut = bool(paused or budget_hit) and not (solved or converged)
+    _cut_signal = bool(paused or budget_hit) and not (solved or converged)
+    # P6：已到终点、但无 ckpt 可续 → 不能 resume；按检查点放行换路。
+    _p6 = bool(_cut_signal and route_end_reached and not resume_available)
+    cut = bool(_cut_signal and not _p6)
     if solved:
         reason = "问题已解决"
     elif converged:
         reason = "命题收敛且回答契约完整"
+    elif _p6:
+        reason = "已到终点但契约未完成，预算截断且无快照；按检查点换路"
     elif cut:
         reason = "预算截断，路线尚未走完；应 resume 原路线"
     elif route_end_reached:
@@ -42,6 +48,7 @@ def decide_stop(answer_contract: dict | None, thesis_audit: dict | None,
         "solve_stop": solved,
         "converge_stop": converged,
         "paused": cut,
+        "p6_no_ckpt_checkpoint": _p6,
         "budget_hit": bool(budget_hit),
         "action": "resume" if cut else ("stop" if (solved or converged) else "continue"),
         "checkpoint_only": bool(route_end_reached and not (solved or converged) and not cut),

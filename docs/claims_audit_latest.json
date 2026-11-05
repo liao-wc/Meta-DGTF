@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 394,
+ "n": 395,
  "counts": {
-  "mechanism": 254,
+  "mechanism": 255,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -4008,6 +4008,16 @@
    "status": "mechanism",
    "paths": [
     "docs/big_spiral_multiresume_real_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C398",
+   "status": "mechanism",
+   "paths": [
+    "docs/real_p6_fallback_latest.json"
    ],
    "exists": 1,
    "missing": [],
