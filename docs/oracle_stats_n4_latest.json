@@ -1,0 +1,20 @@
+{
+  "schema": "dgtf.oracle_stats_n4.v1",
+  "n": 4,
+  "success": 4,
+  "success_rate": 1.0,
+  "wilson_ci95": [
+    0.51,
+    1.0
+  ],
+  "walls": [
+    739.404,
+    822.078,
+    690.852,
+    411.494
+  ],
+  "fused_wall": 411.494,
+  "others_mean": 750.78,
+  "bootstrap_p_fused_faster": 0.5926,
+  "note": "n=4；融合墙钟快，但置换概率不低于0.05，不能宣称显著更优"
+}

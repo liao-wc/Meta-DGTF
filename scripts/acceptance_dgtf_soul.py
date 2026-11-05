@@ -95,6 +95,7 @@ CHECKS = [
     ('dgtf_oracle_fused', ['scripts/test_dgtf_oracle_fused.py']),
     ('oracle_fused_real', ['scripts/test_oracle_fused_real.py']),
     ('oracle_case_matrix', ['scripts/test_oracle_case_matrix.py']),
+    ('oracle_stats_n4', ['scripts/test_oracle_stats_n4.py']),
     ('dgtf_oracle_cli', ['scripts/test_dgtf_oracle_cli.py']),
     ('big_spiral_selector_real', ['scripts/test_big_spiral_selector_real.py']),
     ('readout_repair', ['scripts/test_readout_repair.py']),
