@@ -432,3 +432,4 @@
 | C420 | dgtf_oracle 标签准确率扫描：50%→68.9%，80%→87.1%，100%→100% oracle | simulation | docs/dgtf_oracle_accuracy_sweep_latest.json | mechanism |
 | C421 | dgtf_oracle 中间跳转：construct→1/ascend，integration→both/dialectic；engine DGTF_ORACLE_JUMPS opt-in | unit | scripts/test_dgtf_oracle_jump.py | mechanism |
 | C422 | 真实 dgtf_oracle 中间跳转：integration→both→all，四层到达，契约1.0+收敛 stop | real cloud | docs/real_oracle_jumps_latest.json | mechanism |
+| C423 | I5 元数据补全：oracle跳转后空 view0 补 rounds_run/cap/stop_reason，标记 reconstructed | unit | scripts/test_view_metadata.py | mechanism |
