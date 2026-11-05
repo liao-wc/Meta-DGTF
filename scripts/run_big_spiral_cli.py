@@ -63,6 +63,8 @@ def main():
     ap.add_argument('--out',default='')
     ap.add_argument('--resume-max-tokens',type=int,default=600000)
     ap.add_argument('--resume-max-minutes',type=float,default=10)
+    ap.add_argument('--first-max-tokens',type=int,default=0)
+    ap.add_argument('--first-max-minutes',type=float,default=0)
     a=ap.parse_args()
     dry=not a.real
     _mt=a.max_tokens or (20000 if dry else 400000)
@@ -70,6 +72,8 @@ def main():
     started=time.time()
     def call(cand):
         mt=_mt; mm=_mm
+        if cand.get('attempt')==1 and a.first_max_tokens:
+            mt=int(a.first_max_tokens); mm=float(a.first_max_minutes or _mm)
         if cand.get('resume'):
             mt=max(_mt,int(a.resume_max_tokens or 0))
             mm=max(_mm,float(a.resume_max_minutes or 0))
