@@ -331,3 +331,4 @@
 | C317 | App readout API 实际 HTTP 返回 13 类读数 | live API | docs/readout_api_live_latest.json | mechanism |
 | C318 | App 读数台可下载 readout JSON | App | scripts/test_app_route_visibility.py | mechanism |
 | C320 | App 2.3.8 侧边栏新版本入口 live 返回/资产齐全 | live App | docs/app_version_entry_live_latest.json | mechanism |
+| C321 | 新版本入口区分 backend_changed/frontend_changed：仅后端改动时重启 | live App | docs/app_version_entry_live_latest.json；手动 mtime 注入 | mechanism |

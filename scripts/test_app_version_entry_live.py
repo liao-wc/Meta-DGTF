@@ -4,10 +4,12 @@ import json
 from pathlib import Path
 ROOT=Path('.').resolve()
 d=json.loads((ROOT/'docs/app_version_entry_live_latest.json').read_text(encoding='utf-8-sig'))
-assert d.get('app_version')=='2.3.8', d
-assert d.get('latest')=='2.3.8', d
+assert d.get('app_version')=='2.3.9', d
+assert d.get('latest')=='2.3.9', d
 assert d.get('available') is False, d
-assert d.get('cache_tag')=='2.3.8-version-entry', d
+assert d.get('backend_changed') is False, d
+assert d.get('frontend_changed') is False, d
+assert d.get('cache_tag')=='2.3.9-restart-entry', d
 assert d.get('has_sidebar_button') is True, d
 assert d.get('has_version_check') is True, d
 assert d.get('has_enter_handler') is True, d

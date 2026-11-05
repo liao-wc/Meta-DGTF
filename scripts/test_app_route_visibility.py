@@ -7,7 +7,10 @@ assert '/readout$' in sv and 'roc.build_readout' in sv
 idx=Path('dgtf_app/static/index.html').read_text(encoding='utf-8')
 assert 'btn-new-version' in idx
 assert '/api/app/version' in s and 'enterNewVersion' in s
-assert '/api/app/version' in sv
+assert '/api/app/restart' in s and 'restarted' in s
+assert 'backend_changed' in s and 'needRestart' in s
+assert 'backend_changed' in sv
+assert '/api/app/version' in sv and '/api/app/restart' in sv
 assert '层调度（实际）' in s
 assert 'executed_layers' in s
 assert '已申请未执行' in s
