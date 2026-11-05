@@ -1,12 +1,12 @@
 {
   "schema": "dgtf.task_scenario_simulation.v1",
-  "ts": "2026-11-05 13:23:38",
+  "ts": "2026-11-05 13:26:42",
   "ok": true,
   "n_tasks": 60,
   "seeds_per_task": 300,
   "n_simulations": 18000,
   "failed": 0,
-  "wall_s": 0.709,
+  "wall_s": 0.729,
   "kinds": {
     "philosophical": 3000,
     "historical": 2400,
@@ -39,5 +39,6 @@
   },
   "max_visits": 10,
   "answer_contracts": 18000,
+  "falsifier_required_answers": 18000,
   "failures": []
 }
