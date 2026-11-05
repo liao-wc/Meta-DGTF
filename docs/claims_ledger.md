@@ -440,3 +440,4 @@
 | C428 | 真实融合 oracle：descend检查点→fused选ascend→收敛 stop；411s | real cloud | docs/big_spiral_oracle_fused_real_latest.json | mechanism |
 | C429 | 真实 oracle 案例矩阵：4/4 两次尝试收敛；4 种路线组合；n=4 不宣称优劣 | real cloud | docs/real_oracle_case_matrix_latest.json | mechanism |
 | C430 | n=4 真实统计：4/4成功、Wilson CI 0.51–1.0、bootstrap p=0.593，不宣称融合显著更优 | real cloud | docs/oracle_stats_n4_latest.json | mechanism |
+| C431 | oracle 默认切换规则：n>=20、配对CI、墙钟>=20%、family>=0.8、严格I5、人类签署；n=4不满足 | doc | docs/oracle_switch_decision_rule.md | mechanism |
