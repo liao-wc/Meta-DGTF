@@ -1,0 +1,58 @@
+{
+  "schema": "dgtf.real_dgtf_oracle_replay.v1",
+  "source": "20261105_190800_规则如何影响创新.packed.json",
+  "choice": {
+    "schema": "dgtf.oracle_choice.v1",
+    "route": "dialectic_descend",
+    "family": "dialectic",
+    "subgoal": {
+      "schema": "dgtf.subgoal_signal.v1",
+      "need": "integration",
+      "hint": "integration",
+      "route_family": "dialectic",
+      "vote_weights": {
+        "integration": 4.7
+      },
+      "subgoals": [
+        {
+          "question": "在规则生成史中，能否找到具体条文由创新做法追认而来的案例，并测量追认的滞后时间？",
+          "need": "integration"
+        },
+        {
+          "question": "禁令式、义务式、激励式条文分别切出什么形状的空白，这种形状差异能否解释促创与抑创的差别？",
+          "need": "integration"
+        },
+        {
+          "question": "约束在位者与约束进入者两种规则，是否产生可区分的创新形态（如绕路式创新 vs 关门式抑制）？",
+          "need": "integration"
+        },
+        {
+          "question": "规则执行的一致性（同一文本时紧时松）与规则文本本身相比，哪个对创新投入的影响更大？",
+          "need": "integration"
+        },
+        {
+          "question": "无人@即介入的触发规则，其边界能否被明确写下而不立即失效成可钻的空子？",
+          "need": "integration"
+        },
+        {
+          "question": "规则内化程度能否被测量，还是测量本身被规则塑形导致断路？",
+          "need": "integration"
+        }
+      ],
+      "source": "sub_questions"
+    },
+    "confidence": 0.167,
+    "basis": "problem/sub_questions → need → route family"
+  },
+  "verify": {
+    "schema": "dgtf.oracle_verify.v1",
+    "expected": "dialectic_ascend",
+    "got": "dialectic_descend",
+    "agree": false,
+    "family": "dialectic",
+    "family_agree": true,
+    "calls": 20002,
+    "agreements": 1
+  },
+  "note": "真实 pack 子问题→dgtf_oracle→选路；与真实 P3 第二条 dialectic_ascend 对照"
+}

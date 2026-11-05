@@ -1,0 +1,6 @@
+{
+  "schema": "dgtf.dgtf_oracle_simulation.v1",
+  "n": 20000,
+  "success_rate": 0.4576,
+  "note": "dgtf_oracle 由子问题信号构造，非隐藏标签；单次尝试成功率"
+}
