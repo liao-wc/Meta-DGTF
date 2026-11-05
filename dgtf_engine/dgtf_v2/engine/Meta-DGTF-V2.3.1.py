@@ -22736,6 +22736,19 @@ class MetaDGTF:
             except Exception:
                 pass
 
+        # ★ [P2] 候选停因在唯一判据内落笔：不论串行/并行、是否被 uncovered
+        #   gate 推迟，最终 view 上都能看到“本来可停”的原因。
+        if reasons:
+            try:
+                view.deferred_stop_reasons = list(reasons)
+                view.deferred_stop_reason = " + ".join(reasons)
+                self._last_deferred_stop_reason = " + ".join(reasons)
+                _d = getattr(self, "_deferred_by_layer", None)
+                if _d is None:
+                    _d = {}; self._deferred_by_layer = _d
+                _d[str(entry)] = list(reasons)
+            except Exception:  # noqa: BLE001
+                pass
         return reasons, idles
 
     def _b_check_stop(self, entry, view, r, state, st,
@@ -33069,6 +33082,10 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
                    if isinstance(x, dict) and x.get("action") == "executed"]
             _pjx = [x for x in (_lsx.get("trace") or [])
                     if isinstance(x, dict) and x.get("action") == "jump_policy"]
+            result["deferred_stop_audit"] = {
+                "schema": "dgtf.deferred_stop_audit.v1",
+                "by_layer": getattr(self, "_deferred_by_layer", {}) or {},
+                "last": str(getattr(self, "_last_deferred_stop_reason", "") or "")}
             result["route_contract_audit"] = _vj(
                 _routex, str(_lsx.get("dialectic_entry") or _polx),
                 _ex, _pjx, bool(_gx.get("reached_end")))
