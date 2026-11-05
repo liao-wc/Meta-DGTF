@@ -353,3 +353,4 @@
 | C340 | 回答契约缺失时 answer_ready 强制 false，并写 quality.answer_contract_missing；md 带契约审计 | engine | scripts/test_answer_contract_gate.py | mechanism |
 | C341 | 任务场景扩展到 60 类 × 300 seeds = 18000 次，10 类压力，0 失败 | simulation | docs/task_scenario_simulation_latest.json | mechanism |
 | C342 | 路线回答契约强制 falsifier_required，pack 含 route_answer_contract；缺失证伪条件进入 missing | engine | scripts/test_falsifier_requirement.py | mechanism |
+| C343 | 18,000 次任务场景全部产出 route_answer_contract 且 falsifier_required=true | simulation | docs/task_scenario_simulation_latest.json | mechanism |

@@ -159,6 +159,7 @@ def main():
         by_kind[r['kind']][0] += 1
         if r.get('ok'):
             by_kind[r['kind']][1] += 1
+    falsifier_ok = sum(1 for r in rows if (r.get('answer_contract') or {}).get('falsifier_required') is True)
     out = {
         'schema': 'dgtf.task_scenario_simulation.v1',
         'ts': time.strftime('%Y-%m-%d %H:%M:%S'),
@@ -171,6 +172,7 @@ def main():
         'routes': {k: len(v) for k, v in ROUTES.items()},
         'max_visits': max(r.get('visits', 0) for r in rows),
         'answer_contracts': sum(1 for r in rows if r.get('ok')),
+        'falsifier_required_answers': falsifier_ok,
         'failures': [{'name': r['name'], 'error': r.get('error')} for r in bad[:10]],
     }
     (ROOT / 'docs/task_scenario_simulation_latest.json').write_text(
