@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 407,
+ "n": 408,
  "counts": {
-  "mechanism": 267,
+  "mechanism": 268,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -4138,6 +4138,16 @@
    "status": "mechanism",
    "paths": [
     "docs/real_goal_jump_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C411",
+   "status": "mechanism",
+   "paths": [
+    "docs/real_goal_result_latest.json"
    ],
    "exists": 1,
    "missing": [],
