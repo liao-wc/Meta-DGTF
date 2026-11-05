@@ -427,3 +427,4 @@
 | C415 | 真实子目标选路：descend 检查点→dialectic_ascend 收敛 stop，非固定候选 | real cloud | docs/real_subgoal_selector_latest.json | mechanism |
 | C416 | dgtf_oracle：由问题/子问题构造的可应用机制；20k 单次45.76%；真实回放 dialectic 族一致 | simulation+replay | docs/dgtf_oracle_simulation_latest.json | mechanism |
 | C417 | dgtf_oracle 作为 CLI selector：descend→dialectic_descend 连选，跳固定 cycle | dry | docs/big_spiral_dgtf_oracle_dry_latest.json | mechanism |
+| C418 | 真实 dgtf_oracle CLI：descend检查点→dialectic_descend收敛 stop；822s | real cloud | docs/big_spiral_dgtf_oracle_real_latest.json | mechanism |

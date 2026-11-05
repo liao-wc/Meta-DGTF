@@ -469,6 +469,8 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_subgoal_selector_real.py"])})
     out["checks"].append({"name": "dgtf_oracle",
                           "result": _run([PY, "scripts/test_dgtf_oracle.py"])})
+    out["checks"].append({"name": "dgtf_oracle_real",
+                          "result": _run([PY, "scripts/test_dgtf_oracle_real.py"])})
     out["checks"].append({"name": "dgtf_oracle_cli",
                           "result": _run([PY, "scripts/test_dgtf_oracle_cli.py"])})
     out["checks"].append({"name": "big_spiral_selector_real",
