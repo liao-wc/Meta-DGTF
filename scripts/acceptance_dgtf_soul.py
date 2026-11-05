@@ -21,6 +21,7 @@ CHECKS = [
     ('real_answer_contract_repair', ['scripts/test_real_answer_contract_repair.py']),
     ('readout_repair', ['scripts/test_readout_repair.py']),
     ('blind_review_repair', ['scripts/test_blind_review_repair.py']),
+    ('blind_review_direct', ['scripts/test_blind_review_direct.py']),
     ('layer_one_round_real_evidence', ['scripts/test_layer_one_round_real.py']),
     ('app_version_entry_live', ['scripts/test_app_version_entry_live.py']),
     ('dashboard_readout_live', ['scripts/test_dashboard_readout_live.py']),
