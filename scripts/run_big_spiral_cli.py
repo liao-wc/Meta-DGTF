@@ -63,7 +63,8 @@ def main():
     out={'schema':'dgtf.big_spiral_cli.v1','dry':dry,'result':res,
          'wall_s':round(time.time()-started,3),
          'note':'外层换路；checkpoint 继续；solve/converged 停止'}
-    (ROOT/'docs/big_spiral_cli_latest.json').write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding='utf-8')
+    _doc = 'big_spiral_cli_latest.json' if dry else 'big_spiral_real_latest.json'
+    (ROOT/'docs'/ _doc).write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding='utf-8')
     print(json.dumps({k:out[k] for k in ('dry','wall_s')},ensure_ascii=False))
     print(json.dumps(res,ensure_ascii=False)[:2500])
 

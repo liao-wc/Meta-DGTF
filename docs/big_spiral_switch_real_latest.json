@@ -1,0 +1,78 @@
+{
+  "schema": "dgtf.big_spiral_switch_real.v1",
+  "dry": false,
+  "wall_s": 234.971,
+  "result": {
+    "schema": "dgtf.big_spiral_runner.v1",
+    "stop": false,
+    "attempts": 2,
+    "reason": "外层尝试上限未解决",
+    "tried": [
+      {
+        "attempt": 1,
+        "route": "descend",
+        "policy": "descend",
+        "entry": "1",
+        "solve_decision": {
+          "schema": "dgtf.solve_decision.v1",
+          "stop": false,
+          "solve_stop": false,
+          "converge_stop": false,
+          "checkpoint_only": false,
+          "route_end_reached": false,
+          "answer_contract_coverage": 0.0,
+          "thesis_converged": false,
+          "has_answer": true,
+          "reason": "尚未到终点，继续",
+          "note": "到达路线终点不是硬停；只有解决或收敛才停"
+        },
+        "stop": false
+      },
+      {
+        "attempt": 2,
+        "route": "ascend",
+        "policy": "ascend",
+        "entry": "0",
+        "solve_decision": {
+          "schema": "dgtf.solve_decision.v1",
+          "stop": false,
+          "solve_stop": false,
+          "converge_stop": false,
+          "checkpoint_only": true,
+          "route_end_reached": true,
+          "answer_contract_coverage": 0.0,
+          "thesis_converged": false,
+          "has_answer": false,
+          "reason": "仅到路线终点，未收敛/未解决",
+          "note": "到达路线终点不是硬停；只有解决或收敛才停"
+        },
+        "stop": false
+      }
+    ],
+    "final": {
+      "attempt": 2,
+      "route": "ascend",
+      "policy": "ascend",
+      "entry": "0",
+      "solve_decision": {
+        "schema": "dgtf.solve_decision.v1",
+        "stop": false,
+        "solve_stop": false,
+        "converge_stop": false,
+        "checkpoint_only": true,
+        "route_end_reached": true,
+        "answer_contract_coverage": 0.0,
+        "thesis_converged": false,
+        "has_answer": false,
+        "reason": "仅到路线终点，未收敛/未解决",
+        "note": "到达路线终点不是硬停；只有解决或收敛才停"
+      },
+      "stop": false
+    }
+  },
+  "sources": [
+    "20261105_210056_宇宙为什么存在.packed.json",
+    "20261105_205913_宇宙为什么存在.packed.json"
+  ],
+  "note": "真实换路：descend 未到终点/未收敛 → 外层继续 ascend；ascend 到终点但未收敛 → 上限退出"
+}
