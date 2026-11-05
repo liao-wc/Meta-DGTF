@@ -400,3 +400,4 @@
 | C388 | 真实暂停自动续跑：attempt1 paused → attempt2 同路线 descend（resume_of=1），未换路；仍截断 | real cloud | docs/big_spiral_resume_real_latest.json | mechanism |
 | C389 | 真实暂停→同路线续跑→收敛停止：attempt1 descend paused；attempt2 descend resume_of1，契约1、命题收敛、stop | real cloud | docs/big_spiral_resume_complete_real_latest.json | mechanism |
 | C390 | ckpt 按 pack id+question 绑定，拒绝错问题/缺 id；不按 mtime 猜 | unit | scripts/test_ckpt_binding.py | mechanism |
+| C391 | 小螺旋 unfinished 写入 pack 并影响大螺旋选路：未完成时优先 dialectic 整合 | unit | scripts/test_small_spiral_unfinished.py | mechanism |

@@ -57,6 +57,7 @@ CHECKS = [
     ('resume_real', ['scripts/test_resume_real.py']),
     ('resume_complete_real', ['scripts/test_resume_complete_real.py']),
     ('ckpt_binding', ['scripts/test_ckpt_binding.py']),
+    ('small_spiral_unfinished', ['scripts/test_small_spiral_unfinished.py']),
     ('big_spiral_selector_real', ['scripts/test_big_spiral_selector_real.py']),
     ('readout_repair', ['scripts/test_readout_repair.py']),
     ('blind_review_repair', ['scripts/test_blind_review_repair.py']),
