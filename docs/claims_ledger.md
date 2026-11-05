@@ -354,3 +354,4 @@
 | C341 | 任务场景扩展到 60 类 × 300 seeds = 18000 次，10 类压力，0 失败 | simulation | docs/task_scenario_simulation_latest.json | mechanism |
 | C342 | 路线回答契约强制 falsifier_required，pack 含 route_answer_contract；缺失证伪条件进入 missing | engine | scripts/test_falsifier_requirement.py | mechanism |
 | C343 | 18,000 次任务场景全部产出 route_answer_contract 且 falsifier_required=true | simulation | docs/task_scenario_simulation_latest.json | mechanism |
+| C344 | 任务场景扩展到 106 类 × 300 seeds = 31,800 次，0 失败，全部 falsifier_required | simulation | docs/task_scenario_simulation_latest.json | mechanism |

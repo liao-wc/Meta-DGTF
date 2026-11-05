@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 341,
+ "n": 342,
  "counts": {
-  "mechanism": 201,
+  "mechanism": 202,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -3475,6 +3475,16 @@
   },
   {
    "id": "C343",
+   "status": "mechanism",
+   "paths": [
+    "docs/task_scenario_simulation_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C344",
    "status": "mechanism",
    "paths": [
     "docs/task_scenario_simulation_latest.json"
