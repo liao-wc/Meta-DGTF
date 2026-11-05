@@ -25255,6 +25255,16 @@ class MetaDGTF:
             _ansx = str((((_pack.get("quality") or {}).get("answer_summary")
                           or {}).get("answer")) or "")
             _pack["route_answer_audit"] = audit_answer_text(_polx, _ansx)
+            # ★ 回答契约不完整时，不得把 answer_ready 保持为 true（契约门）。
+            if _pack["route_answer_audit"].get("missing"):
+                _qx = _pack.setdefault("quality", {})
+                _qx["answer_contract_missing"] = list(
+                    _pack["route_answer_audit"].get("missing") or [])
+                if _qx.get("answer_ready"):
+                    _qx["answer_ready"] = False
+                    _qx["answer_ready_reason"] = (
+                        "路线回答契约缺失：" + "、".join(
+                            map(str, _qx["answer_contract_missing"])))
         except Exception:  # noqa: BLE001
             _pack["route_answer_audit"] = {"schema": "dgtf.answer_contract_audit.v1",
                                            "error": "audit_failed"}
@@ -31562,6 +31572,18 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
                 f.write("## 答案性内容\n\n"
                         "本次未给出可用答案（answer_ready=false）。"
                         "以下为过程账本，不应读作对问题的回答。\n\n")
+            try:
+                from dgtf_v2.visit_contract import audit_answer_text as _aat
+                _pmd = str(_dt.get("traversal_policy")
+                           or ((_dt.get("goal") or {}).get("policy"))
+                           or "dialectic")
+                _amd = _aat(_pmd, _ans_export)
+                f.write("## 路线回答契约审计\n\n"
+                        "覆盖：%s；缺失：%s\n\n" % (
+                            _amd.get("coverage"),
+                            "、".join(map(str, _amd.get("missing") or [])) or "无"))
+            except Exception:  # noqa: BLE001
+                pass
             # ★ [候选答案] 从账本里抽出对原问题的直接论断，供人/下一轮复核。
             if _acs:
                 f.write("### 账本中的候选答案（未经人工确认）\n\n")
