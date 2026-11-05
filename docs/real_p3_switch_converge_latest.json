@@ -1,0 +1,89 @@
+{
+  "schema": "dgtf.real_p3_switch_converge.v1",
+  "dry": false,
+  "wall_s": 739.404,
+  "result": {
+    "schema": "dgtf.big_spiral_runner.v1",
+    "stop": true,
+    "attempts": 2,
+    "reason": "命题收敛且回答契约完整",
+    "tried": [
+      {
+        "attempt": 1,
+        "route": "descend",
+        "policy": "descend",
+        "entry": "1",
+        "solve_decision": {
+          "schema": "dgtf.solve_decision.v1",
+          "stop": false,
+          "solve_stop": false,
+          "converge_stop": false,
+          "paused": false,
+          "p6_no_ckpt_checkpoint": true,
+          "budget_hit": true,
+          "action": "continue",
+          "checkpoint_only": true,
+          "route_end_reached": true,
+          "answer_contract_coverage": 0.0,
+          "thesis_converged": false,
+          "has_answer": true,
+          "reason": "已到终点但契约未完成，预算截断且无快照；按检查点换路",
+          "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+        },
+        "stop": false,
+        "paused": false
+      },
+      {
+        "attempt": 2,
+        "route": "dialectic_descend",
+        "policy": "dialectic",
+        "entry": "descend",
+        "solve_decision": {
+          "schema": "dgtf.solve_decision.v1",
+          "stop": true,
+          "solve_stop": false,
+          "converge_stop": true,
+          "paused": false,
+          "p6_no_ckpt_checkpoint": false,
+          "budget_hit": false,
+          "action": "stop",
+          "checkpoint_only": false,
+          "route_end_reached": true,
+          "answer_contract_coverage": 1.0,
+          "thesis_converged": true,
+          "has_answer": true,
+          "reason": "命题收敛且回答契约完整",
+          "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+        },
+        "stop": true,
+        "paused": false
+      }
+    ],
+    "final": {
+      "attempt": 2,
+      "route": "dialectic_descend",
+      "policy": "dialectic",
+      "entry": "descend",
+      "solve_decision": {
+        "schema": "dgtf.solve_decision.v1",
+        "stop": true,
+        "solve_stop": false,
+        "converge_stop": true,
+        "paused": false,
+        "p6_no_ckpt_checkpoint": false,
+        "budget_hit": false,
+        "action": "stop",
+        "checkpoint_only": false,
+        "route_end_reached": true,
+        "answer_contract_coverage": 1.0,
+        "thesis_converged": true,
+        "has_answer": true,
+        "reason": "命题收敛且回答契约完整",
+        "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+      },
+      "stop": true,
+      "paused": false
+    }
+  },
+  "note": "活真跑：attempt1 descend 到终点但契约0/无快照→P6检查点；attempt2 状态选 dialectic_descend→收敛 stop"
+}

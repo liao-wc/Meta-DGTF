@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 395,
+ "n": 396,
  "counts": {
-  "mechanism": 255,
+  "mechanism": 256,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -4018,6 +4018,16 @@
    "status": "mechanism",
    "paths": [
     "docs/real_p6_fallback_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C399",
+   "status": "mechanism",
+   "paths": [
+    "docs/real_p3_switch_converge_latest.json"
    ],
    "exists": 1,
    "missing": [],
