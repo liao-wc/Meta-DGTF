@@ -5326,7 +5326,7 @@ function agentRenderDsh() {
         (st === 'error' ? '失败' : (st === 'queued' ? '排队' : '完成')));
     return '<div class="agent-item agent-dsh-item" data-dsh-chat="' + esc(x.id || '') + '">'
       + '<div class="agent-row"><span class="chip">' + (x.external === 'dsh-current' ? '当前对话' : 'DSH') + '</span>'
-      + (x.system ? '<span class="chip">系统</span>' : '')
+      + (x.system ? '<span class="chip" title="系统任务：自动巡检/入口包装消息，不是用户自然对话">系统任务</span>' : '')
       + '<span class="chip' + (x.running ? ' gh-bad' : '') + '">' + esc(label) + '</span>'
       + '<span class="agent-t">' + esc(x.title || x.last_task || x.id) + '</span></div>'
       + '<div class="agent-meta"><span>' + esc(x.id || '') + '</span>'

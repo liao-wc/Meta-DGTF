@@ -58,7 +58,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.3.14"
+APP_VERSION = "2.3.15"
 
 # 项目初衷（App / DSH 守护入口共享；不得与补丁/变更日志混写）
 DGTF_CHARTER = """就如何理解宇宙的生成、文明的演化、创造的本质以及命运是否确定或是否可预测等跨学科的深层问题，来自于灵感自洽提出并命名为：
@@ -1631,6 +1631,30 @@ def _dsh_clean_title(text: str, limit: int = 60) -> str:
     return t[:limit]
 
 
+def _dsh_loose_title(text: str, limit: int = 60) -> str:
+    """兜底标题：只跳过 DSH 入口包装行，保留用户原文第一行。
+
+    与 _dsh_clean_title 不同：不把“你好/继续/收到”等看成空标题，
+    避免会话列表只剩“DSH 会话 · 时间”。
+    """
+    raw = str(text or "").strip()
+    if not raw:
+        return ""
+    lines = [x.strip() for x in raw.splitlines()]
+    for line in lines:
+        if not line:
+            continue
+        if line.startswith("来自Meta-DGTF app 的“DSH 本对话”入口任务"):
+            continue
+        if line.startswith("【粘贴附件】") or line.startswith("- image.png"):
+            continue
+        if any(line.startswith(x) for x in ("<goal_round>", "<path>", "<type>",
+                                            "background job", "pwsh:", "powerShell")):
+            continue
+        return line[:limit]
+    return ""
+
+
 def _dsh_is_system_task(text) -> bool:
     t = str(text or "").strip()
     return any(t.startswith(x) for x in ("<goal_round>", "<path>", "<type>",
@@ -1646,6 +1670,10 @@ def _dsh_title_from_record(rec, fallback: str = "") -> str:
     cands.append(rec.get("text"))
     for c in cands:
         v = _dsh_clean_title(c)
+        if v:
+            return v
+    for c in cands:
+        v = _dsh_loose_title(c)
         if v:
             return v
     return fallback
@@ -5439,7 +5467,9 @@ def _conv_list(limit=50):
             stale = False if _external == "dsh-current" else bool(_busy and not _active)
             last = turns[-1] if turns else {}
             _title = _dsh_title_from_record(c, fallback=_dsh_fallback_title("DSH 会话", c.get("updated_at") or c.get("created_at")))
-            _system = bool(turns) and all(_dsh_is_system_task(t.get("task")) or not _dsh_clean_title(t.get("task")) for t in turns if isinstance(t, dict))
+            _system = bool(turns) and all(
+                _dsh_is_system_task(t.get("task"))
+                for t in turns if isinstance(t, dict))
             rows.append({"id": c.get("id") or p.stem,
                          "title": _title,
                          "system": _system,
