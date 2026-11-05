@@ -58,7 +58,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.3.10"
+APP_VERSION = "2.3.11"
 
 # 项目初衷（App / DSH 守护入口共享；不得与补丁/变更日志混写）
 DGTF_CHARTER = """就如何理解宇宙的生成、文明的演化、创造的本质以及命运是否确定或是否可预测等跨学科的深层问题，来自于灵感自洽提出并命名为：
@@ -149,6 +149,23 @@ def _file_mtime(path: Path) -> float:
         return float(path.stat().st_mtime)
     except Exception:  # noqa: BLE001
         return 0.0
+
+
+def _latest_readout_payload() -> dict:
+    """最近一个真正执行过层的产物的 14 类统一读数；供 API 与 dashboard 共用。"""
+    try:
+        recs = sorted(oi.scan(force=True),
+                      key=lambda r: float(r.get("mtime") or 0), reverse=True)
+        for r in recs:
+            if str(r.get("kind") or "") != "md" or not r.get("has_packed"):
+                continue
+            packed = oi.read_packed(str(r.get("name") or ""))
+            if ((packed.get("layer_scheduler") or {}).get("executed_layers")):
+                return {"ok": True, "name": str(r.get("name") or ""),
+                        "readout": roc.build_readout(packed)}
+        return {"ok": False, "error": "没有可读的最近产物"}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)}
 
 
 _FACETS = ("decidability", "orientation", "parallel", "stop", "kind", "layer")
@@ -9576,27 +9593,15 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(_router_status())
 
         if p == "/api/readout/latest":
-            try:
-                _recs = sorted(oi.scan(force=True),
-                               key=lambda r: float(r.get("mtime") or 0), reverse=True)
-                _name, _packed = "", {}
-                for _r in _recs:
-                    if str(_r.get("kind") or "") != "md" or not _r.get("has_packed"):
-                        continue
-                    _p = oi.read_packed(str(_r.get("name") or ""))
-                    if ((_p.get("layer_scheduler") or {}).get("executed_layers")):
-                        _name, _packed = str(_r.get("name") or ""), _p
-                        break
-                if not _name:
-                    return self._json({"ok": False, "error": "没有可读的最近产物"}, 404)
-                return self._json({"ok": True, "name": _name,
-                                   "readout": roc.build_readout(_packed)})
-            except Exception as exc:  # noqa: BLE001
-                return self._json({"ok": False, "error": str(exc)}, 500)
+            _lr = _latest_readout_payload()
+            if not _lr.get("ok"):
+                return self._json(_lr, 404)
+            return self._json(_lr)
         if p == "/api/dashboard":
             if str((q.get("fresh") or [""])[0]) in ("1", "true", "yes"):
                 dash.invalidate()
             d = dash.scan()
+            d["live_readout"] = _latest_readout_payload()
             d["engine"] = runner.find_engine().name
             d["creds"] = runner.credential_status()
             d["balance"] = runner.current_balance()
