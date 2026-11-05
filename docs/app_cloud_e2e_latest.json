@@ -1,0 +1,105 @@
+{
+  "schema": "dgtf.app_cloud_e2e.v1",
+  "task_id": "20261105_150509_1f63da",
+  "status": "done",
+  "question": "App 全链路真跑：规则如何影响创新？",
+  "opts": {
+    "route": "1,0",
+    "rounds": "1",
+    "max_tokens": "600000",
+    "max_minutes": "15",
+    "timeout_s": 0,
+    "_prompt_prefix": "【Meta-DGTF-道生三阶模型 项目权威背景（内置，本地文档+资料库注入）】\nMeta-DGTF 是一个本地四层螺旋推理引擎，版本 dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.2.py / 2.2.2。四层固定为：0 修行（展开/候选/锚点）、1 研究（证据/子问题/收敛）、both 对撞（裁决/冲突/线头）、all 元（闭环/决策/停止）。EML 是事件溯源记忆与自学习反馈层，含 V1 playbook 与 V2 schedule_outcome；DSH 是本机 DeepSeek Harness headless Agent，用于自动闭环、提案与源码修复。app 通过 dgtf_app/server.py 调用引擎子进程，提供任务、分层日志、调度策略、V2/EML/自洽审计、LLM LoRA 调度建议等接口。当前边界：本地 LLM 仅做 route/rounds 调度建议；四层深度推理仍走 DeepSeek API；项目知识需要显式注入，模型参数本身不含Meta-DGTF事实。\n[S1] README.md: > 这份 README 只写能被验证的事；详细来源、能力、版本演化见 docs/history/。\n> **2026-11-02 收束同步（V2.3.1 / App 2.3.15）**\n> \n> 一页看全「能力 ↔ 证据 ↔ 已知限制」：[docs/能力与证据矩阵_20261030.md](docs/能力与证据矩阵_20261030.md)。：V2 **73/73（1243 checks，SKIP 0）**；fast_gate **29/29**（动态选最高版引擎；含发布流程门自检；audit70 71/0）；\n> App selftest **481/0**（自动门）；一键验收 **PASS 30 / SKIP 0 / FAIL 0**；发布流程门 **PASS（N/A 项带原因）**；动态配置/优先成本 **132/132**、更优/route 安全门 **30/30**、全链路真跑 **25/25**、道生统一模式 **27/27**、自动模式真跑 **12/12**；服务适配器 self_check=v8b / self_check_min=v9b / dual_judge=judge_v3 / route=qwen05b_v1。\n| **四层目标探针**（route 0/1/0,1,both/0,1,all） | **82 / 82 PASS**（V2.3.1 复跑：4 case 共 287 calls，墙钟 1032.3s；可复现模式 --fresh-playbook 两次逐项一致）；层0 达成（excavate=0.0，单次方差）/ **层1 valued 0.0（V2.2.90 拆解回退后首次可测；强制 3 圈口径可判定 not_achieved，3/3 复跑；V2.2.96/97/102 已补全回退路径；整跑状态稳定 valued（多轮连续复跑；main 取值随状态波动））** / both valued 0.0 / all 未达成（0.5） |\n| **四层读数方差（刷新）** | 62 次历史复跑：case0 均值 **0.332**（0–1）/ both **0.024**（0–0.37）/ all **0.573**（0.5–0.75，从未到 1.0）| docs/probe_variance_20261030.json |\n> 四层目标逐层结论（**历史 V2.2.49 复跑**；最新读数见状态快照 §4）：层0 达成（excavate=0，读数在 0/0.25/0.5/1 间波动的单次方差已多轮记录）/ 层1 未测出（settlement.total=0）/ both 受阻（读数通道全通）/ all 未达成（0.5）。\n> 完整现状见 `docs/项目状态快照_20261104.md`。\n[S2] README.md: python dgtf_app/server.py\npython dgtf_app/selftest.py\n[S3] docs/app_engine_mapping.md: 生成时间：2026-10-20（goal round 1）\n引擎：`Meta-DGTF-V1.30.0.py`（__version__ = 1.30.0）\napp：`dgtf_app/`，入口 `server.py --port 8765`\n[S4] docs/app_engine_mapping.md: ```text\nengine Meta-DGTF-V1.30.0.py\n  → dgtf_v2.layers_*/orchestrator\n  → self_feedback / llm_feedback / online_adapt\n  → packed 产物\n  → dgtf_app.engine_runner / outputs_index / layers\n  → server.py /api/*\n  → static app.js UI\n```\n[S5] README.md: - **当前版本**：V2.3.1（版本同步；行为与 V2.3.0 相同） / App 2.3.15（本地链路全生命周期守护 + health 读数 + 本地档预设；道生专属模式 + 三体动态计划 + 预算守卫）\n- **生产引擎**：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.3.1.py\n- **V2 核心**：dgtf_engine/dgtf_v2/\n- **人用界面**：dgtf_app/（App 2.3.15，DSH Web 端口自愈 + 发送提速 + 读数台 + 本地链路两段守护 + 道生专属模式 + DSH 本对话实时镜像 + 健康读数缓存）\n- **本地链路**：dgtf_local_llm/（8772 推理服务，fp32 底座 + CUDA graph 采样/复用）+ scripts/local_model/openai_shim.py（8773 OpenAI 适配层）\n- **融合实现**：单引擎内联（Meta-DGTF-V2.3.1.py）；V2.1 外部模块仅作回滚参考\n- **历史清单**：dgtf_engine/dgtf_v2/history_manifest.json\n- **版本规范**：dgtf_engine/dgtf_v2/NAMING.md\n- **历史归档**：元DGTF-V1历史归档-20261023.zip（V1.0 → V1.30.4）\n- **App 能力与设计**：docs/App能力与功能设计_20261103.md（能力/功能/配置边界同步）\n[S6] README.md: 1. 复制上一版引擎，升 __version__（只在新版上改）；\n2. 新增/更新判据：V2 `tests_*.py`（自动进 run_v2_tests）；必要时 `scripts/local_model/test_*.py`（进 final_acceptance）；\n3. 跑门并**留证据**：`fast_gate.py` → `docs/fast_gate_latest.json`；`scripts/run_v2_tests.py` → `docs/v2_tests_latest.json`；`scripts/app_selftest_gate.py`（自动起临时 App server）→ `docs/app_selftest_latest.json`；`scripts/final_acceptance.py --with-service` → `docs/acceptance_latest.json`；两套 python 的依赖检查；\n4. 写 CHANGELOG、`docs/releases/V<版本>.md`、根 `V<版本>-发布报告.md` / `V<版本>-收束报告.md`（历史版本的发布/收束报告已归档在 `docs/releases/history/`，索引见 `history/INDEX.md`）；\n5. 更新 README / PROJECT_MAP / PROJECT_LAYOUT / NAMING / Pages(`docs/index.html`) / `docs/README.md` 索引 / `docs/项目状态快照_<日期>.md`；\n6. 提交后打 `V<版本>`、`engine-V<版本>`；App 有变更时打 `app-V<App版本>`（未变则沿用已发布标签、不移动）；最后跑 `scripts/release_process_check.py --pre-tag`（提交前）/ `--post-tag`（打标签后）作为发版回执。\n【本地资料库（导入/检索）】\n- [K1] DeepSeek-V4.1-Flash-1017: Wish-Driven Programming Made Real | DeepSeek API Docs | # DeepSeek-V4.1-Flash-1017: Wish-Driven Programming Made Real\n\n## 🚀 DeepSeek-V4.1-Flash-1017 is here!\n\nStronger benchmark performance, faster task completion, and shorter outputs than the previous version—a Pareto improvement in performance and cost. Now live on our website, app, and API.\n\n🛠️ Optimized for DeepSeek Harness, Tencent CodeBuddy, WorkBuddy, and more. Upgrade to DeepSeek Harness v0.2.1 | https://api-docs.deepseek.com/news/news261017/?ref=aisecret.us\n- [K2] DeepSeek V4.1 Flash 新版本：许愿式编程一键成真 | DeepSeek API Docs | Search / Fetch API 已上线，使用自研搜索引擎，支持网页搜索与抓取，点此查看使用指南。\n\n# DeepSeek V4.1 Flash 新版本：许愿式编程一键成真\n\nDeepSeek V4.1 Flash 现已更新至 V4.1-Flash-1017 版本，官方网页端、APP 与 API 模型已同步变更为新模型。\n\n## 性能–费用的帕累托改进\n\n相比上一版本的 DeepSeek V4.1 Flash，新模型在各方面的基准测试中取得了长足的提升。\n\n# Benchmarks\n\n| | DeepSeek V4.1-Flash-1017 | DeepSeek V4.1-Flash | Kimi K3 | GLM 5.3 | GPT 5.6-Sol | Claude Opus 5 |\n\n| HLE (w/o tools) | 42.6/44.0* | 36.8/39.1* | 43. | https://api-docs.deepseek.com/zh-cn/news/news261017/\n- [K3] DeepSeek更新模型了，还对外开放了搜索引擎 | ### DeepSeek更新模型了，还对外开放了搜索引擎\n\n2026年10月19日 17:03:05 第一财经刘晓洁\n\n距离上一次模型发布仅一个多月，DeepSeek又迭代新模型了，这次还对外开放自研搜索API，针对SEO（搜索引擎优化）作弊、GEO（生成引擎优化）操纵和低质AIGC进行了过滤。\n\n10月17日下午，DeepSeek官方宣布，V4.1 Flash已更新至V4.1-Flash-1017 版本，官方网页端、APP 与 API 模型已同步变更为新模型。V4.1 Flash模型是DeepSeek在9月10日才正式发布的模型。\n\n值得注意的是，DeepSeek宣布开放自研搜索API。具体来看，新版本发布DeepSeek API 新增对Search与 Fetch 接口的支持，相关能力正式向公众开放，两个接口价格均为5元/千次。\n\n官方提到，DeepSeek搜索是AI原生的通用搜索引擎，支持多语言搜索，实时返回高相关、权威以及高时效的结果。针对SEO作弊、GEO操纵和低质AIGC，会通过严格识别机制对其进行过滤，确保向用户与大模型呈现权威可信的信息。\n\nDeepSeek还表示，Dee | https://www.zgcsb.com/news/shouYe/2026-10/19/ma_696392.html\n- [K4] LLM Judge Reliability: Why Self-Agreement Misleads (LayerLens) | 原始自一致率会高估 LLM judge 可靠性：85% raw agreement 仅对应 Cohen's kappa≈0.48；质量读数必须用 chance-corrected 指标（κ/α）与 test-retest 复测。 | https://layerlens.ai/blog/llm-judge-reliability-kappa-position-bias\n【语义检索（BGE 本地）】\n[E1] docs/real_run_20261021.md: - 真跑产物已回放：V2 事件 2204，配对 62 对 / nonzero 33 / identifiable=true。\n- 本地调度模型重训：385 行 / 122 runs；quality 留出 MAE 0.112，基线 0.180，R² 0.293。\n- token 模型 R² 为负，应用时仍用经验成本。\n[E2] docs/full_loop.md: - 全流程默认 mock；\n- 真跑必须显式 mock=false；\n- 建议真跑带 overrides.max_tokens，并在网络不稳时用 --web off。\n[E3] docs/full_loop.md: | 入口 | stage | 做什么 | 不做什么 |\n|---|---|---|---|\n| DSH 全流程闭环 | full | 知识刷新 → 引擎跑次（默认 mock）→ 任务/消费者 → 自审提案 | 不自动付费真跑（需显式 mock=false） |\n[E4] README.md: - 知识面 EML v2：双时态事件溯源 + AGM/TMS + 混合检索 + 只给数值先验。\n- 控制面 Scheduler v2：MAPE-K + EVOI + 有限视界 MPC + Pareto + 安全盾。\n- 执行面四层契约：0 发散 / 1 收敛 / both 辩证 / all 闭合；越权直接 ContractViolation。\n- 参考实现 dgtf_v2/：41 项判据；真实 packed 回放 20 份。\n- **V2 已接 Phase 1–4**：影子建议 + 双写 + 契约 warn；takeover 默认 false，开启才接管串行初始排程（层内仍是 V1）。\n- **5 对真跑 pilot**：V2 5/5 闭合，calls −24%、tokens −16%，研究覆盖 90% vs 86%，三态 .633 vs .447；推荐 preset：configs/方案G-V2接管.yaml（2M）。\n- **2M 追加**：V2 89 calls / 528k 闭合；V1 到 128 calls / 882k 仍卡在 both（手动停止）。\n- **Phase 5 完成**：F2/F3/F4/F5 契约层全接、默认开；F3/F4 四层 full-4 通过；F5 只开只读审计，生成机制延期；L0-v2 archive 只读默认恢复。\n- **职责修复**：actions/not_do 从 views.1 迁到 all/顶层；1 层不再越权；core_duty 审计 20 份历史 packed（18 份错位、4 份 all 缺项）；新跑 114408 已通过（all 四件套原生、core_ok=true、repairs=[]）。\n- **F2 放行并默认开**：四层真跑 5/5（成本 5/5 在 600k）；boundary profile 支持无 actions；三态仅诊断。\n- **F3 通过并默认开**：分层 5/5 + 四层 full-4 204700；one_co\n\n【项目自进化记忆（EML · 相关性摘要）】\n- 经验索引：active 40 条（guard×5/probe×21/schedule×14）；最高证据 L0020 [probe] {\"issue\": \"layer1_citation_low\"} ⇒ `{\"key\": \"carve_first\", \"layers\": [\"1\"]}`（证据 2233，反向 422）\n- 玩法库：80 条（active 2 / shadow 78；本题未命中词面相关条目）\n- 近 80 次跑次：模式 B×3/serial×77；tokens 中位 80k；被砍层比例 61%；web 比例 4%；圈数上限中位 {\"0\": 1.0, \"1\": 1.0, \"both\": 1.0, \"all\": 1.0}\n- 最近跑次 20261105_145810（serial，111k tokens）\n\n【用户问题】\n",
+    "mode": "serial",
+    "parallel": "serial",
+    "self_check_mode": "llm",
+    "dual_judge_mode": "llm",
+    "allow_unverified_cache": false,
+    "cache_max_age_h": 0.0,
+    "_mode_request": "auto",
+    "_mode_id": "daosheng",
+    "_config": "D:\\Meta-DGTF-道生三阶模型\\dgtf_app\\runs\\20261105_150509_1f63da_profile.yaml"
+  },
+  "result_name": "20261105_151418_App 全链路真跑：规则如何影响创新？.md",
+  "result_chars": 46235,
+  "result_head": "# 元 DGTF · 【Meta-DGTF-道生三阶模型 项目权威背景（内置，本地文档+资料库注入）】\nMeta-DGTF 是一个本地四层螺旋推理引擎，版本 dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.2.py / 2.2.2。四层固定为：0 修行（展开/候选/锚点）、1 研究（证据/子问题/收敛）、both 对撞（裁决/冲突/线头）、all 元（闭环/决策/停止）。EML 是事件溯源记忆与自学习反馈层，含 V1 playbook 与 V2 schedule_outcome；DSH 是本机 DeepSeek Harness headless Agent，用于自动闭环、提案与源码修复。app 通过 dgtf_app/server.py 调用引擎子进程，提供任务、分层日志、调度策略、V2/EML/自洽审计、LLM LoRA 调度建议等接口。当前边界：本地 LLM 仅做 route/rounds 调度建议；四层深度推理仍走 DeepSeek API；项目知识需要显式注入，模型参数本身不含Meta-DGTF事实。\n[S1] README.md: > 这份 README 只写能被验证的事；详细来源、能力、版本演化见 docs/history/。\n> **2026-11-02 收束同步（V2.3.1 / App 2.3.15）**\n> \n> 一页看全「能力 ↔ 证据 ↔ 已知限制」：[docs/能力与证据矩阵_20261030.md](docs/能力与证据矩阵_20261030.md)。：V2 **73/73（1243 checks，SKIP 0）**；fast_gate **29/29**（动态选最高版引擎；含发布流程门自检；audit70 71/0）；\n> App selftest **481/0**（自动门）；一键验收 **PASS 30 / SKIP 0 / FAIL 0**；发布流程门 **PASS（N/A 项带原因）**；动态配置/优先成本 **132/132**、更优/route 安全门 **30/30**、全链路真跑 **25/25**、道生统一模式 **27/27**、自动模式真跑 **12/12**；服务适配器 self_check=v8b / self_check_min=v9b / dual_judge=judge_v3 / route=qwen05b_v1。\n| **四层目标探针**（route 0/1/0,1,both/0,1,all） | **82 / 82 PASS**（V2.3.1 复跑：4 case 共 287 calls，墙钟 1032.3s；可复现模式 --fresh-playbook 两次逐项一致）；层0 达成（excavate=0.0，单次方差）/ **层1 valued 0.0（V2.",
+  "readout": {
+    "source": null,
+    "n_categories": 14,
+    "route_items": [
+      {
+        "key": "policy",
+        "label": "入口 policy",
+        "value": "dialectic",
+        "source": "layer_scheduler.entry_policy"
+      },
+      {
+        "key": "dialectic_entry",
+        "label": "dialectic 入口",
+        "value": "descend",
+        "source": "layer_scheduler.dialectic_entry"
+      },
+      {
+        "key": "start_end",
+        "label": "起点→终点",
+        "value": "1→all",
+        "source": "layer_scheduler.goal"
+      },
+      {
+        "key": "traversed",
+        "label": "实际经过",
+        "value": "0→1",
+        "source": "layer_scheduler.goal.traversed"
+      },
+      {
+        "key": "executed",
+        "label": "实际执行",
+        "value": "0→1",
+        "source": "layer_scheduler.executed_layers"
+      },
+      {
+        "key": "start_completed",
+        "label": "入口前缀完成",
+        "value": "否",
+        "source": "layer_scheduler.goal.start_completed"
+      },
+      {
+        "key": "reached_end",
+        "label": "到达终点",
+        "value": "否",
+        "source": "layer_scheduler.goal.reached_end"
+      },
+      {
+        "key": "added",
+        "label": "状态增加层",
+        "value": "both",
+        "source": "layer_scheduler.trace.add"
+      },
+      {
+        "key": "policy_frames",
+        "label": "policy 帧 push/return/深度",
+        "value": "0/0/0",
+        "source": "layer_scheduler.trace.policy_frame_*"
+      },
+      {
+        "key": "visit_contracts",
+        "label": "访问契约（层:小目标/圈数）",
+        "value": "0:识别未知、未判定、证据缺口与不可判定边界，保留诚(1圈)；1:把问题拆成可检验命题/子问题，给出证据链或明确证(1圈)",
+        "source": "layer_scheduler.trace.visit_contract"
+      },
+      {
+        "key": "answer_repair",
+        "label": "回答契约修复",
+        "value": "0.0→0.75；缺项 整合后的回答、保留的张力/未判定、残余风险、证伪条件→整合后的回答",
+        "source": "route_answer_repair"
+      },
+      {
+        "key": "answer_contract",
+        "label": "路线回答契约覆盖",
+        "value": "0.75；缺失：整合后的回答",
+        "source": "route_answer_audit"
+      }
+    ]
+  },
+  "note": "App 子进程真跑；任务注入项目背景前缀；route=1,0；自动调度；云端 API"
+}
