@@ -15,11 +15,13 @@ class BigSpiralRunner:
     def __init__(self, run_route: Callable[[dict], dict],
                  candidates: list[dict] | None = None,
                  max_attempts: int = 4,
-                 selector: Callable[[dict, list, list], dict | None] | None = None):
+                 selector: Callable[[dict, list, list], dict | None] | None = None,
+                 resume_route: Callable[[dict], dict] | None = None):
         self.run_route = run_route
         self.candidates = list(candidates or DEFAULT_CANDIDATES)
         self.max_attempts = max(1, int(max_attempts or 1))
         self.selector = selector
+        self.resume_route = resume_route
 
     def run(self, question: str) -> dict[str, Any]:
         attempts = []
@@ -44,6 +46,25 @@ class BigSpiralRunner:
                 "paused": paused,
             })
             if paused and not stop:
+                ck = pack.get("_resume_ckpt") or pack.get("resume_ckpt")
+                if self.resume_route and ck and i < self.max_attempts:
+                    rp = self.resume_route({**cand, "question": question,
+                                            "attempt": i + 1,
+                                            "resume_ckpt": ck, "resume": True}) or {}
+                    rd = rp.get("solve_decision") or {}
+                    rec = {"attempt": i + 1, "route": cand.get("route"),
+                           "policy": cand.get("policy"), "entry": cand.get("entry"),
+                           "solve_decision": rd, "stop": bool(rd.get("stop")),
+                           "paused": bool(rd.get("paused")), "resume_of": i}
+                    attempts.append(rec)
+                    if rec["stop"]:
+                        return {"schema": "dgtf.big_spiral_runner.v1", "stop": True,
+                                "attempts": i + 1, "reason": rd.get("reason") or "resume 后停止",
+                                "tried": attempts, "final": rec}
+                    return {"schema": "dgtf.big_spiral_runner.v1", "stop": False,
+                            "paused": True, "action": "resume", "attempts": i + 1,
+                            "reason": "resume 后仍截断/未解决", "tried": attempts,
+                            "final": rec}
                 return {"schema": "dgtf.big_spiral_runner.v1", "stop": False,
                         "paused": True, "action": "resume", "attempts": i,
                         "reason": "预算截断：恢复原路线，不换路",

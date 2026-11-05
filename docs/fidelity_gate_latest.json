@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.fidelity_gate.v1",
- "ts": "2026-11-05 22:01:53",
+ "ts": "2026-11-05 22:08:44",
  "checks": [
   {
    "name": "trace_invariants",
@@ -34,7 +34,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/claims_audit.py --json docs/claims_audit_latest.json",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 384,\n \"counts\": {\n  \"mechanism\": 244,\n  \"speculative\": 5,\n  \"metaphor\": 1,\n  \"partial\": 9,\n  \"refuted\": 125\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 5,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
+    "stdout_tail": "{\n \"n\": 385,\n \"counts\": {\n  \"mechanism\": 245,\n  \"speculative\": 5,\n  \"metaphor\": 1,\n  \"partial\": 9,\n  \"refuted\": 125\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 5,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
     "stderr_tail": ""
    }
   },
@@ -115,7 +115,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_dao_eml_ab.py",
     "rc": 0,
-    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"all\": 1,\n   \"1\": 0,\n   \"0\": 0,\n   \"both\": 1\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"all\": 1,\n   \"1\": 0,\n   \"both\": 1,\n   \"0\": 0\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -124,7 +124,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_state_route_ab.py",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 20,\n \"skipped_layers_total\": 33,\n \"risk_rows\": 0,\n \"examples\": [\n  {\n   \"pack\": \"20261105_220018_宇宙为什么存在.packed.json\",\n   \"qtype\": \"open\",\n   \"actual\": [\n    \"1\",\n    \"0\"\n   ],\n   \"selected\": [\n    \"0\"\n   ],\n   \"execution\": [\n    \"0\"\n   ],\n   \"skipped\": [\n    \"1\"\n   ],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"20261105_214146_宇宙为什么存在.packed.json\",\n   \"qtype\": \"open\",\n   \"actual\": [\n    \"1\",\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"selected\": [\n    \"0\"\n   ],\n   \"execution\": [\n    \"0\"\n   ],\n   \"skipped\": [\n    \"1\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"20261105_213941_宇宙为什么存在.packed.json\",\n   \"qtype\": \"open\",\n   \"actual\": [\n    \"1\",\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"selected\": [\n    \"0\"\n   ],\n   \"execution\": [\n    \"0\"\n   ],\n   \"skipped\": [\n    \"1\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"20261105_213740_宇宙为什么存在.packed.json\",\n   \"qtype\": \"open\",\n   \"actual\": [\n    \"1\",\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"selected\": [\n    \"0\"\n   ],\n   \"execution\": [\n    \"0\"\n   ],\n   \"skipped\": [\n    \"1\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"20261105_213533_宇宙为什么存在.packed.json\",\n   \"qtype\": \"open\",\n   \"actual\": [\n    \"1\",\n    \"0\"\n   ],\n   \"selected\": [\n    \"0\"\n   ],\n   \"execution\": [\n    \"0\"\n   ],\n   \"skipped\": [\n    \"1\"\n   ],\n   \"risks\": []\n  }\n ]\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"n\": 20,\n \"skipped_layers_total\": 35,\n \"risk_rows\": 0,\n \"examples\": [\n  {\n   \"pack\": \"20261105_220820_宇宙为什么存在.packed.json\",\n   \"qtype\": \"open\",\n   \"actual\": [\n    \"1\",\n    \"0\"\n   ],\n   \"selected\": [\n    \"0\"\n   ],\n   \"execution\": [\n    \"0\"\n   ],\n   \"skipped\": [\n    \"1\"\n   ],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"20261105_220753_宇宙为什么存在.packed.json\",\n   \"qtype\": \"open\",\n   \"actual\": [\n    \"1\",\n    \"0\"\n   ],\n   \"selected\": [\n    \"0\"\n   ],\n   \"execution\": [\n    \"0\"\n   ],\n   \"skipped\": [\n    \"1\"\n   ],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"20261105_220018_宇宙为什么存在.packed.json\",\n   \"qtype\": \"open\",\n   \"actual\": [\n    \"1\",\n    \"0\"\n   ],\n   \"selected\": [\n    \"0\"\n   ],\n   \"execution\": [\n    \"0\"\n   ],\n   \"skipped\": [\n    \"1\"\n   ],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"20261105_214146_宇宙为什么存在.packed.json\",\n   \"qtype\": \"open\",\n   \"actual\": [\n    \"1\",\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"selected\": [\n    \"0\"\n   ],\n   \"execution\": [\n    \"0\"\n   ],\n   \"skipped\": [\n    \"1\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"20261105_213941_宇宙为什么存在.packed.json\",\n   \"qtype\": \"open\",\n   \"actual\": [\n    \"1\",\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"selected\": [\n    \"0\"\n   ],\n   \"execution\": [\n    \"0\"\n   ],\n   \"skipped\": [\n    \"1\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"risks\": []\n  }\n ]\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -151,7 +151,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_layer_scheduler_replay.py",
     "rc": 0,
-    "stdout_tail": ": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"20261105_220018_宇宙为什么存在.packed.json\"\n  },\n  {\n   \"route\": [\n    \"1\",\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"planned_skips\": [\n    \"both\",\n    \"all\"\n   ],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"both\",\n     \"planned\": \"skip\",\n     \"why\": \"无张力信号（0/1 无 threads/amps，题面无冲突）\"\n    },\n    {\n     \"layer\": \"all\",\n     \"planned\": \"skip\",\n     \"why\": \"无整合/决策目标且无已观测张力（不跳过 all）\"\n    }\n   ],\n   \"pack\": \"20261105_214146_宇宙为什么存在.packed.json\"\n  },\n  {\n   \"route\": [\n    \"1\",\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"planned_skips\": [\n    \"both\",\n    \"all\"\n   ],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"both\",\n     \"planned\": \"skip\",\n     \"why\": \"无张力信号（0/1 无 threads/amps，题面无冲突）\"\n    },\n    {\n     \"layer\": \"all\",\n     \"planned\": \"skip\",\n     \"why\": \"无整合/决策目标且无已观测张力（不跳过 all）\"\n    }\n   ],\n   \"pack\": \"20261105_213941_宇宙为什么存在.packed.json\"\n  },\n  {\n   \"route\": [\n    \"1\",\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"planned_skips\": [\n    \"both\",\n    \"all\"\n   ],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"both\",\n     \"planned\": \"skip\",\n     \"why\": \"无张力信号（0/1 无 threads/amps，题面无冲突）\"\n    },\n    {\n     \"layer\": \"all\",\n     \"planned\": \"skip\",\n     \"why\": \"无整合/决策目标且无已观测张力（不跳过 all）\"\n    }\n   ],\n   \"pack\": \"20261105_213740_宇宙为什么存在.packed.json\"\n  }\n ]\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"n\": 20,\n \"entries\": 67,\n \"planned_skips\": 18,\n \"risk_rows\": 0,\n \"guard\": {},\n \"examples\": [\n  {\n   \"route\": [\n    \"1\",\n    \"0\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"20261105_220820_宇宙为什么存在.packed.json\"\n  },\n  {\n   \"route\": [\n    \"1\",\n    \"0\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"20261105_220753_宇宙为什么存在.packed.json\"\n  },\n  {\n   \"route\": [\n    \"1\",\n    \"0\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"20261105_220018_宇宙为什么存在.packed.json\"\n  },\n  {\n   \"route\": [\n    \"1\",\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"planned_skips\": [\n    \"both\",\n    \"all\"\n   ],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"both\",\n     \"planned\": \"skip\",\n     \"why\": \"无张力信号（0/1 无 threads/amps，题面无冲突）\"\n    },\n    {\n     \"layer\": \"all\",\n     \"planned\": \"skip\",\n     \"why\": \"无整合/决策目标且无已观测张力（不跳过 all）\"\n    }\n   ],\n   \"pack\": \"20261105_214146_宇宙为什么存在.packed.json\"\n  }\n ]\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -943,7 +943,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_release_readiness.py",
     "rc": 0,
-    "stdout_tail": "TOTAL 0 FAIL 6\n",
+    "stdout_tail": "TOTAL 0 FAIL 5\n",
     "stderr_tail": ""
    }
   },
@@ -1663,7 +1663,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_paused_resume.py",
     "rc": 0,
-    "stdout_tail": "TOTAL 0 FAIL paused/budget truncation resumes same route, never switches or stops\n",
+    "stdout_tail": "TOTAL 0 FAIL paused resume: same route resumes, never switches; resume success stops\n",
     "stderr_tail": ""
    }
   },
@@ -1673,6 +1673,15 @@
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_paused_real.py",
     "rc": 0,
     "stdout_tail": "TOTAL 0 FAIL real truncation: attempt1 paused, resume, no route switch\n",
+    "stderr_tail": ""
+   }
+  },
+  {
+   "name": "resume_real",
+   "result": {
+    "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_resume_real.py",
+    "rc": 0,
+    "stdout_tail": "TOTAL 0 FAIL real paused auto-resume same route descend (not switch)\n",
     "stderr_tail": ""
    }
   },
@@ -1717,7 +1726,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/acceptance_dgtf_soul.py",
     "rc": 0,
-    "stdout_tail": "{\"ok\": true, \"passed\": 62, \"total\": 62, \"static\": {\"DGTF_LAYER_ONE_ROUND\": true, \"DGTF_LAYER_SUBGOAL_MAX\": true, \"_visit_subgoal\": true, \"subgoal_why_jump\": true, \"dialectic_start_contract\": true, \"app_version\": \"2.3.15\", \"app_version_ok\": true}}\nPASS layer_one_round_source\nPASS revisit_one_round_dry\nPASS nested_policy_one_round_dry\nPASS one_round_full_real_evidence\nPASS real_route_matrix_after_recharge\nPASS app_cloud_e2e\nPASS real_policy_jump_subgoal\nPASS real_answer_contract_repair\nPASS real_contract_repair_dialectic\nPASS contract_repair2_probe\nPASS real_repair_full_dialectic\nPASS real_multiround_attempt\nPASS cross_model_review\nPASS cross_review_committed\nPASS external_blind_review\nPASS state_driven_jump_simulation\nPASS layer_spiral_simulation\nPASS thesis_convergence\nPASS real_state_driven_jump\nPASS real_thesis_convergence\nPASS readout_thesis\nPASS route_contract_simulation\nPASS readout_route_contract\nPASS policy_auto_simulation\nPASS real_policy_auto_attempt\nPASS policy_frame_return_simulation\nPASS real_policy_auto_complete\nPASS solve_stop_simulation\nPASS real_solve_stop\nPASS readout_solve_stop\nPASS two_level_spiral_simulation\nPASS small_spiral_default\nPASS real_small_spiral\nPASS minimal_big_spiral_simulation\nPASS big_spiral_runner\nPASS big_spiral_cli\nPASS big_spiral_real\nPASS big_spiral_switch_real\nPASS big_spiral_cycle\nPASS route_selector\nPASS paused_resume\nPASS paused_real\nPASS big_spiral_selector_real\nPASS readout_repair\nPASS blind_review_repair\nPASS blind_review_direct\nPASS layer_one_round_real_evidence\nPASS app_version_entry_live\nPASS dashboard_readout_live\nPASS readout_api_evidence\nPASS route_visibility\nPASS route_matrix_dry\nPASS zero_cloud_e2e\nPASS visit_contract_dry\nPASS visit_contract_unit\nPASS state_machine_simulation\nPASS layer_instances_present\nPASS task_scenario_simulation\nPASS readout_visit_contract\nPASS answer_contract_audit\nPASS answer_contract_gate\nPASS falsifier_requirement\n",
+    "stdout_tail": "{\"ok\": true, \"passed\": 63, \"total\": 63, \"static\": {\"DGTF_LAYER_ONE_ROUND\": true, \"DGTF_LAYER_SUBGOAL_MAX\": true, \"_visit_subgoal\": true, \"subgoal_why_jump\": true, \"dialectic_start_contract\": true, \"app_version\": \"2.3.15\", \"app_version_ok\": true}}\nPASS layer_one_round_source\nPASS revisit_one_round_dry\nPASS nested_policy_one_round_dry\nPASS one_round_full_real_evidence\nPASS real_route_matrix_after_recharge\nPASS app_cloud_e2e\nPASS real_policy_jump_subgoal\nPASS real_answer_contract_repair\nPASS real_contract_repair_dialectic\nPASS contract_repair2_probe\nPASS real_repair_full_dialectic\nPASS real_multiround_attempt\nPASS cross_model_review\nPASS cross_review_committed\nPASS external_blind_review\nPASS state_driven_jump_simulation\nPASS layer_spiral_simulation\nPASS thesis_convergence\nPASS real_state_driven_jump\nPASS real_thesis_convergence\nPASS readout_thesis\nPASS route_contract_simulation\nPASS readout_route_contract\nPASS policy_auto_simulation\nPASS real_policy_auto_attempt\nPASS policy_frame_return_simulation\nPASS real_policy_auto_complete\nPASS solve_stop_simulation\nPASS real_solve_stop\nPASS readout_solve_stop\nPASS two_level_spiral_simulation\nPASS small_spiral_default\nPASS real_small_spiral\nPASS minimal_big_spiral_simulation\nPASS big_spiral_runner\nPASS big_spiral_cli\nPASS big_spiral_real\nPASS big_spiral_switch_real\nPASS big_spiral_cycle\nPASS route_selector\nPASS paused_resume\nPASS paused_real\nPASS resume_real\nPASS big_spiral_selector_real\nPASS readout_repair\nPASS blind_review_repair\nPASS blind_review_direct\nPASS layer_one_round_real_evidence\nPASS app_version_entry_live\nPASS dashboard_readout_live\nPASS readout_api_evidence\nPASS route_visibility\nPASS route_matrix_dry\nPASS zero_cloud_e2e\nPASS visit_contract_dry\nPASS visit_contract_unit\nPASS state_machine_simulation\nPASS layer_instances_present\nPASS task_scenario_simulation\nPASS readout_visit_contract\nPASS answer_contract_audit\nPASS answer_contract_gate\nPASS falsifier_requirement\n",
     "stderr_tail": ""
    }
   },
@@ -1735,7 +1744,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_zero_cloud_e2e.py",
     "rc": 0,
-    "stdout_tail": "{\"schema\": \"dgtf.zero_cloud_e2e.v1\", \"ts\": \"2026-11-05 22:02:34\", \"ok\": true, \"wall_s\": 0.67, \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.3.15\", \"live_name\": \"20261105_220018_宇宙为什么存在.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
+    "stdout_tail": "{\"schema\": \"dgtf.zero_cloud_e2e.v1\", \"ts\": \"2026-11-05 22:09:28\", \"ok\": true, \"wall_s\": 0.72, \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.3.15\", \"live_name\": \"20261105_220753_宇宙为什么存在.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
     "stderr_tail": ""
    }
   },
@@ -1837,7 +1846,7 @@
  },
  "claims_ledger": true,
  "claims_has_speculative": true,
- "pass": 202,
+ "pass": 203,
  "fail": 0,
  "ok": true
 }

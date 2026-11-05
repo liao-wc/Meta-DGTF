@@ -54,6 +54,7 @@ CHECKS = [
     ('route_selector', ['scripts/test_route_selector.py']),
     ('paused_resume', ['scripts/test_paused_resume.py']),
     ('paused_real', ['scripts/test_paused_real.py']),
+    ('resume_real', ['scripts/test_resume_real.py']),
     ('big_spiral_selector_real', ['scripts/test_big_spiral_selector_real.py']),
     ('readout_repair', ['scripts/test_readout_repair.py']),
     ('blind_review_repair', ['scripts/test_blind_review_repair.py']),
