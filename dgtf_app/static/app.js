@@ -4262,8 +4262,8 @@ function renderEnvInfo(c, h, l, g) {
       meaning: '斗柄最亮；代表本地可用的近端能力' },
     { star: '开阳', label: 'Agent', value: esc(agentText.replace(/ /g, '')), short: dshOk ? (guardOn ? '守护中' : '就绪') : '未就绪', ok: agentOk,
       meaning: '开阳为双星/辅星系统；对应 Agent 协作' },
-    { star: '摇光', label: '产物', value: esc((c.outputs ? c.outputs.count : '—') + '份'
-      + (c.outputs ? c.outputs.total_mb : '—') + 'MB'), short: (c.outputs ? String(c.outputs.count) : '—') + '/' + (c.outputs ? String(c.outputs.total_mb) : '—') + 'M', ok: !!(c.outputs && c.outputs.count > 0),
+    { star: '摇光', label: '产物', value: esc((c.outputs && c.outputs.count != null ? c.outputs.count : '—') + '份'
+      + (c.outputs && c.outputs.total_mb != null ? c.outputs.total_mb : '—') + 'MB'), short: (c.outputs && c.outputs.count != null ? String(c.outputs.count) : '—') + '/' + (c.outputs && c.outputs.total_mb != null ? String(c.outputs.total_mb) : '—') + 'M', ok: !!(c.outputs && c.outputs.count > 0),
       meaning: '斗柄末端；对应最终产物' }
   ];
   /* 上下压缩约 8%，连线仍连灯心 */
