@@ -350,3 +350,4 @@
 | C337 | 30 类任务 × 300 seeds = 9000 次场景仿真，10 类任务压力，0 未终止，全部产出 route_answer_contract | simulation | docs/task_scenario_simulation_latest.json | mechanism |
 | C338 | App 读数台 route 类新增访问契约与路线回答契约覆盖读数 | readout | scripts/test_readout_visit_contract.py | mechanism |
 | C339 | 真实回答契约审计：20 份完成回答，平均覆盖 0.938，15 份全覆盖，5 份缺证伪条件 | audit | docs/answer_contract_audit_latest.json | mechanism |
+| C340 | 回答契约缺失时 answer_ready 强制 false，并写 quality.answer_contract_missing；md 带契约审计 | engine | scripts/test_answer_contract_gate.py | mechanism |

@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 337,
+ "n": 338,
  "counts": {
-  "mechanism": 197,
+  "mechanism": 198,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -3438,6 +3438,16 @@
    "status": "mechanism",
    "paths": [
     "docs/answer_contract_audit_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C340",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_answer_contract_gate.py"
    ],
    "exists": 1,
    "missing": [],
