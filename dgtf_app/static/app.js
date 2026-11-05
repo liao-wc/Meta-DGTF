@@ -2929,7 +2929,7 @@ async function loadLatestReadout() {
         + '</span><span class="stat-v">' + items + '</span></div>';
     });
     html += '</div>';
-    box.insertAdjacentHTML('beforeend', html);
+    box.insertAdjacentHTML('afterbegin', html);
   } catch (_) { /* 读数失败不拖垮读数台 */ }
 }
 

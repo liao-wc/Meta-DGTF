@@ -13,7 +13,7 @@ assert 'busy' in s
 assert 'btn.hidden = true' in s and 'btn.hidden = false' in s
 css=Path('dgtf_app/static/style.css').read_text(encoding='utf-8')
 assert '/api/dashboard?fresh=1' in s and 'justify-content:center;text-align:center' in css
-assert '/api/readout/latest' in s and 'dash-readout' in s
+assert '/api/readout/latest' in s and 'dash-readout' in s and "insertAdjacentHTML('afterbegin'" in s
 assert '/api/readout/latest' in sv and 'roc.build_readout' in sv
 assert 'backend_changed' in sv and 'runner.list_tasks' in sv
 assert '/api/app/version' in sv and '/api/app/restart' in sv
