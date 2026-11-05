@@ -1,7 +1,7 @@
 【App 2.3.11（2026-11-05，PATCH · 读数台 Live 14 类同步区块）】
 
 【主题】App 2.3.10 → 2.3.11：读数台在初衷保真后同步渲染 14 类 Live 读数。
-【改动】dashboard.live_readout；initial render；缓存串 2.3.11；侧栏底部与按钮布局。
+【改动】dashboard.live_readout；15s 缓存 + 启动预热；initial render；缓存串 2.3.11；侧栏底部与按钮布局。
 【验证】App selftest 481/0；fidelity 144/144。
 
 【App 2.3.10（2026-11-05，PATCH · 重启前任务保护）】
