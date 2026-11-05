@@ -1,6 +1,6 @@
 {
   "schema": "dgtf.soul_acceptance.v1",
-  "ts": "2026-11-05 23:46:09",
+  "ts": "2026-11-06 00:00:45",
   "ok": true,
   "checks": [
     {
@@ -504,6 +504,16 @@
       "ok": true
     },
     {
+      "name": "natural_real",
+      "cmd": [
+        "scripts/test_natural_real.py"
+      ],
+      "rc": 0,
+      "stdout_tail": "TOTAL 0 FAIL real natural stop at 2/3, final stop reason is natural\n",
+      "stderr_tail": "",
+      "ok": true
+    },
+    {
       "name": "big_spiral_selector_real",
       "cmd": [
         "scripts/test_big_spiral_selector_real.py"
@@ -609,7 +619,7 @@
         "scripts/test_zero_cloud_e2e.py"
       ],
       "rc": 0,
-      "stdout_tail": "wall_s\": 4.74, \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.3.15\", \"live_name\": \"20261105_234247_规则如何影响创新.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
+      "stdout_tail": "\"wall_s\": 5.0, \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.3.15\", \"live_name\": \"20261105_235817_规则如何影响创新.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
       "stderr_tail": "",
       "ok": true
     },

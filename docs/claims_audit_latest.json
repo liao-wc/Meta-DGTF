@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 392,
+ "n": 393,
  "counts": {
-  "mechanism": 252,
+  "mechanism": 253,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -3988,6 +3988,16 @@
    "status": "mechanism",
    "paths": [
     "docs/real_deferred_stop_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C396",
+   "status": "mechanism",
+   "paths": [
+    "docs/real_natural_stop_latest.json"
    ],
    "exists": 1,
    "missing": [],
