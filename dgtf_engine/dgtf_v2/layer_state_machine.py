@@ -305,10 +305,13 @@ class LayerScheduler:
                     if isinstance(r, dict) and r.get("action") == "executed"]
         executed_set = set(executed)
         if not self.start_complete():
-            for _s in list((self.goal or {}).get("start_layers") or []):
-                if _s not in executed_set:
-                    return self.request_jump(
-                        _s, "强制入口前缀：%s 未完，先补 %s" % (self.entry_policy, _s))
+            # ★ 按“序列位置”找缺失前缀，不能用 set：
+            #   例如 dialectic descend 前缀 1,0,1，已执行 0,1,1 时 set 认为
+            #   0/1 都在，但顺序不成立，会误判“无需补”，路线死在中途。
+            _miss = self.next_start_layer()
+            if _miss:
+                return self.request_jump(
+                    _miss, "强制入口前缀：%s 未完，先补 %s" % (self.entry_policy, _miss))
             return {}
         end = str((self.goal or {}).get("end") or "")
         cand = []
@@ -408,11 +411,19 @@ class LayerScheduler:
                 if self.pending_entry_jumps else {})
 
     def next_start_layer(self) -> str:
+        """返回入口前缀中“按顺序”第一个还没兑现的层。
+
+        必须按 trace 的 executed 序列扫描，不能看 set：前缀 1,0,1 遇到
+        0,1,1 时 set 会误判已完成，实际顺序未兑现，需要重跑 0。
+        """
         prefix = [str(x) for x in ((self.goal or {}).get("start_layers") or [])]
-        executed = {str(x.get("layer")) for x in self.trace
-                    if isinstance(x, dict) and x.get("action") == "executed"}
+        seq = [str(x.get("layer")) for x in self.trace
+               if isinstance(x, dict) and x.get("action") == "executed"]
+        pos = 0
         for x in prefix:
-            if x not in executed:
+            try:
+                pos = seq.index(x, pos) + 1
+            except ValueError:
                 return x
         return ""
 

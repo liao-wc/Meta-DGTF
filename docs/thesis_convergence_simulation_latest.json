@@ -1,0 +1,106 @@
+{
+  "schema": "dgtf.thesis_convergence_simulation.v1",
+  "n_scenarios": 5000,
+  "n_converged": 1112,
+  "coverage_avg": 0.6627,
+  "real": {
+    "final_answer_candidate.json": {
+      "schema": "dgtf.thesis_audit.v1",
+      "question": "如何理解创造与秩序的关系？",
+      "groups": {
+        "overall_thesis": {
+          "ok": true,
+          "hit": "命题"
+        },
+        "boundary": {
+          "ok": true,
+          "hit": "边界"
+        },
+        "falsifier": {
+          "ok": true,
+          "hit": "证伪"
+        },
+        "residual": {
+          "ok": true,
+          "hit": "残余"
+        }
+      },
+      "missing": [],
+      "coverage": 1.0,
+      "converged": true,
+      "checked_chars": 846,
+      "note": "只审计是否给出整体命题及边界/证伪/残余；不证明命题真实"
+    },
+    "committed_answer_probe.json": {
+      "schema": "dgtf.thesis_audit.v1",
+      "question": "如何理解创造与秩序的关系？",
+      "groups": {
+        "overall_thesis": {
+          "ok": true,
+          "hit": "判断"
+        },
+        "boundary": {
+          "ok": true,
+          "hit": "未判定"
+        },
+        "falsifier": {
+          "ok": true,
+          "hit": "证伪"
+        },
+        "residual": {
+          "ok": true,
+          "hit": "残余"
+        }
+      },
+      "missing": [],
+      "coverage": 1.0,
+      "converged": true,
+      "checked_chars": 785,
+      "note": "只审计是否给出整体命题及边界/证伪/残余；不证明命题真实"
+    }
+  },
+  "samples": [
+    {
+      "keep": [
+        "thesis",
+        "falsifier"
+      ],
+      "coverage": 0.5,
+      "converged": false
+    },
+    {
+      "keep": [
+        "thesis",
+        "falsifier"
+      ],
+      "coverage": 0.5,
+      "converged": false
+    },
+    {
+      "keep": [
+        "thesis",
+        "residual"
+      ],
+      "coverage": 0.5,
+      "converged": false
+    },
+    {
+      "keep": [
+        "boundary",
+        "falsifier",
+        "residual"
+      ],
+      "coverage": 1.0,
+      "converged": true
+    },
+    {
+      "keep": [
+        "falsifier",
+        "residual"
+      ],
+      "coverage": 0.75,
+      "converged": false
+    }
+  ],
+  "note": "结构仿真；不证明命题真实"
+}

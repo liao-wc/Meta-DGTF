@@ -25350,6 +25350,35 @@ class MetaDGTF:
             q["answer_ready_reason"] = (
                 "回答契约修复后仍缺失：" + "、".join(map(str, q["answer_contract_missing"]))
                 if q["answer_contract_missing"] else "回答契约已补齐；内容仍需外部验证")
+            # ★ 整体命题修复：若答案仍没有整体命题，单独补一句，不改写全文。
+            try:
+                from dgtf_v2.thesis_contract import audit_thesis as _at
+                _th_before = _at(new_text, str(packed.get("question") or ""))
+                if not _th_before.get("converged"):
+                    _tsys = ("你是整体命题收敛器。只输出一句话：直接回答原问题，给出一个\n"
+                             "保守但明确的整体判断/假设；不得只说不能判定；不要解释。")
+                    _tuser = ("【原问题】\n" + str(packed.get("question") or "") + "\n\n"
+                              "【答案摘要】\n" + new_text[:3000] + "\n\n"
+                              "请只输出一句整体命题。")
+                    _thesis = self.llm.call(_tsys, _tuser, 0.2, 500,
+                                            stage="thesis_repair",
+                                            cost_stage="thesis_repair")
+                    _thesis = str(_thesis or "").strip()
+                    if _thesis:
+                        new_text = ("【整体命题】" + _thesis + "\n\n" + new_text).strip()
+                        summ["answer"] = new_text
+                        new_audit = audit_answer_text(policy, new_text)
+                        packed["route_answer_audit"] = new_audit
+                        _th_after = _at(new_text, str(packed.get("question") or ""))
+                        packed["thesis_audit"] = _th_after
+                        packed["thesis_repair"] = {
+                            "schema": "dgtf.thesis_repair.v1",
+                            "before": _th_before,
+                            "after": _th_after,
+                            "thesis": _thesis[:500],
+                        }
+            except Exception:  # noqa: BLE001
+                pass
             packed["route_answer_repair"] = {
                 "schema": "dgtf.answer_contract_repair.v1",
                 "missing_before": list(audit.get("missing") or []),
@@ -32942,6 +32971,13 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
         _ans_final = str(((result.get("quality") or {}).get("answer_summary") or {}).get("answer") or "")
         if _ans_final:
             result["route_answer_audit"] = _aat_final(_pol_final, _ans_final)
+            try:
+                from dgtf_v2.thesis_contract import audit_thesis as _at_final
+                result["thesis_audit"] = _at_final(
+                    _ans_final, str(result.get("question") or ""))
+            except Exception:  # noqa: BLE001
+                result["thesis_audit"] = {"schema": "dgtf.thesis_audit.v1",
+                                          "error": "audit_failed"}
         _ra_final = result.get("route_answer_audit") or {}
         if _ra_final.get("missing"):
             _q_final = result.setdefault("quality", {})

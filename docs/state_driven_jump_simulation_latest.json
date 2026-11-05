@@ -1,0 +1,196 @@
+{
+  "schema": "dgtf.state_driven_jump_simulation.v1",
+  "n_scenarios": 2000,
+  "n_with_jumps": 2000,
+  "n_reached_end": 2000,
+  "n_bad": 0,
+  "max_executed": 11,
+  "samples": [
+    {
+      "seed": 0,
+      "policy": "ascend",
+      "entry": "ascend",
+      "initial_route": [
+        "both",
+        "0"
+      ],
+      "executed": [
+        "both",
+        "0",
+        "1",
+        "0"
+      ],
+      "jumps": [
+        {
+          "from": "both",
+          "to": "0",
+          "why": "强制入口前缀：ascend 未完，先补 0"
+        },
+        {
+          "from": "0",
+          "to": "1",
+          "why": "强制入口前缀：ascend 未完，先补 1"
+        }
+      ],
+      "skipped": 1,
+      "reached_end": true,
+      "start_completed": true,
+      "jump_count": 2,
+      "terminated": true
+    },
+    {
+      "seed": 1,
+      "policy": "descend",
+      "entry": "descend",
+      "initial_route": [
+        "0",
+        "1"
+      ],
+      "executed": [
+        "0",
+        "1",
+        "0",
+        "1"
+      ],
+      "jumps": [
+        {
+          "from": "0",
+          "to": "1",
+          "why": "强制入口前缀：descend 未完，先补 1"
+        },
+        {
+          "from": "1",
+          "to": "0",
+          "why": "强制入口前缀：descend 未完，先补 0"
+        }
+      ],
+      "skipped": 0,
+      "reached_end": true,
+      "start_completed": true,
+      "jump_count": 2,
+      "terminated": true
+    },
+    {
+      "seed": 2,
+      "policy": "descend",
+      "entry": "descend",
+      "initial_route": [
+        "both",
+        "0"
+      ],
+      "executed": [
+        "both",
+        "1",
+        "0",
+        "0"
+      ],
+      "jumps": [
+        {
+          "from": "both",
+          "to": "1",
+          "why": "强制入口前缀：descend 未完，先补 1"
+        },
+        {
+          "from": "1",
+          "to": "0",
+          "why": "强制入口前缀：descend 未完，先补 0"
+        }
+      ],
+      "skipped": 1,
+      "reached_end": true,
+      "start_completed": true,
+      "jump_count": 2,
+      "terminated": true
+    },
+    {
+      "seed": 3,
+      "policy": "descend",
+      "entry": "descend",
+      "initial_route": [
+        "all",
+        "both",
+        "0"
+      ],
+      "executed": [
+        "all",
+        "1",
+        "0",
+        "both",
+        "0",
+        "0"
+      ],
+      "jumps": [
+        {
+          "from": "all",
+          "to": "1",
+          "why": "强制入口前缀：descend 未完，先补 1"
+        },
+        {
+          "from": "1",
+          "to": "0",
+          "why": "强制入口前缀：descend 未完，先补 0"
+        },
+        {
+          "from": "0",
+          "to": "both",
+          "why": "状态任意跳：0 信号选中 both"
+        },
+        {
+          "from": "both",
+          "to": "0",
+          "why": "状态任意跳：both 信号选中 0"
+        }
+      ],
+      "skipped": 1,
+      "reached_end": true,
+      "start_completed": true,
+      "jump_count": 4,
+      "terminated": true
+    },
+    {
+      "seed": 4,
+      "policy": "descend",
+      "entry": "ascend",
+      "initial_route": [
+        "all",
+        "0"
+      ],
+      "executed": [
+        "all",
+        "1",
+        "0",
+        "both",
+        "0",
+        "0"
+      ],
+      "jumps": [
+        {
+          "from": "all",
+          "to": "1",
+          "why": "强制入口前缀：descend 未完，先补 1"
+        },
+        {
+          "from": "1",
+          "to": "0",
+          "why": "强制入口前缀：descend 未完，先补 0"
+        },
+        {
+          "from": "0",
+          "to": "both",
+          "why": "状态任意跳：0 信号选中 both"
+        },
+        {
+          "from": "both",
+          "to": "0",
+          "why": "状态任意跳：both 信号选中 0"
+        }
+      ],
+      "skipped": 0,
+      "reached_end": true,
+      "start_completed": true,
+      "jump_count": 4,
+      "terminated": true
+    }
+  ],
+  "note": "真实 LayerScheduler + 合成 view；不调 LLM；验证状态信号可改变执行序列"
+}

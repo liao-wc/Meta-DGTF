@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 356,
+ "n": 362,
  "counts": {
-  "mechanism": 216,
+  "mechanism": 222,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -3628,6 +3628,66 @@
    "status": "mechanism",
    "paths": [
     "docs/external_blind_review_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C359",
+   "status": "mechanism",
+   "paths": [
+    "docs/state_driven_jump_simulation_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C360",
+   "status": "mechanism",
+   "paths": [
+    "docs/layer_spiral_simulation_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C361",
+   "status": "mechanism",
+   "paths": [
+    "docs/thesis_convergence_simulation_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C362",
+   "status": "mechanism",
+   "paths": [
+    "docs/real_state_driven_jump_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C363",
+   "status": "mechanism",
+   "paths": [
+    "docs/real_thesis_convergence_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C364",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_readout_thesis.py"
    ],
    "exists": 1,
    "missing": [],

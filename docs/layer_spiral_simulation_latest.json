@@ -1,0 +1,99 @@
+{
+  "schema": "dgtf.layer_spiral_simulation.v1",
+  "n_scenarios": 10000,
+  "default_one_round": 22677,
+  "subgoal_visits": 12257,
+  "multi_round_visits": 8192,
+  "max_rounds": 3,
+  "n_bad": 0,
+  "samples": [
+    {
+      "seed": 0,
+      "route": "dialectic_ascend",
+      "visits": [
+        {
+          "layer": "0",
+          "subgoal": false,
+          "rounds": 1,
+          "cap": 1
+        },
+        {
+          "layer": "1",
+          "subgoal": true,
+          "rounds": 3,
+          "cap": 3
+        },
+        {
+          "layer": "0",
+          "subgoal": false,
+          "rounds": 1,
+          "cap": 1
+        },
+        {
+          "layer": "both",
+          "subgoal": false,
+          "rounds": 1,
+          "cap": 1
+        },
+        {
+          "layer": "all",
+          "subgoal": false,
+          "rounds": 1,
+          "cap": 1
+        }
+      ],
+      "end": "all",
+      "max_rounds": 3,
+      "multi_round_visits": 1,
+      "subgoal_visits": 1,
+      "end_matches": true
+    },
+    {
+      "seed": 1,
+      "route": "ascend",
+      "visits": [
+        {
+          "layer": "0",
+          "subgoal": false,
+          "rounds": 1,
+          "cap": 1
+        },
+        {
+          "layer": "1",
+          "subgoal": true,
+          "rounds": 2,
+          "cap": 3
+        }
+      ],
+      "end": "1",
+      "max_rounds": 2,
+      "multi_round_visits": 1,
+      "subgoal_visits": 1,
+      "end_matches": true
+    },
+    {
+      "seed": 2,
+      "route": "descend",
+      "visits": [
+        {
+          "layer": "1",
+          "subgoal": true,
+          "rounds": 2,
+          "cap": 3
+        },
+        {
+          "layer": "0",
+          "subgoal": false,
+          "rounds": 1,
+          "cap": 1
+        }
+      ],
+      "end": "0",
+      "max_rounds": 2,
+      "multi_round_visits": 1,
+      "subgoal_visits": 1,
+      "end_matches": true
+    }
+  ],
+  "note": "默认一层一圈；带小目标访问最多3圈；路线终点不变"
+}
