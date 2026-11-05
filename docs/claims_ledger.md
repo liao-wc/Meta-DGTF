@@ -431,3 +431,4 @@
 | C419 | dgtf_oracle 同族方向校准：真实P3检查点包选 dialectic_ascend，精确命中真实第二条 | replay | docs/real_dgtf_oracle_p3_replay_latest.json | mechanism |
 | C420 | dgtf_oracle 标签准确率扫描：50%→68.9%，80%→87.1%，100%→100% oracle | simulation | docs/dgtf_oracle_accuracy_sweep_latest.json | mechanism |
 | C421 | dgtf_oracle 中间跳转：construct→1/ascend，integration→both/dialectic；engine DGTF_ORACLE_JUMPS opt-in | unit | scripts/test_dgtf_oracle_jump.py | mechanism |
+| C422 | 真实 dgtf_oracle 中间跳转：integration→both→all，四层到达，契约1.0+收敛 stop | real cloud | docs/real_oracle_jumps_latest.json | mechanism |
