@@ -175,6 +175,48 @@ def route_answer_contract(policy: str, question: str) -> dict[str, Any]:
         "end_rule": ps["end_rule"],
     }
 
+GROUPS = {
+    'descend': {
+        '确定的部分': ['确定', '已知', '已证'],
+        '被打破/失效的部分': ['打破', '失效', '不成立', '推翻'],
+        '退回 0 的残余': ['未知', '留白', '未判定', '残余'],
+        '证伪条件': ['证伪', '反例', '推翻'],
+    },
+    'ascend': {
+        '构造出的结构': ['构造', '结构', '机制'],
+        '证据/可检验动作': ['证据', '实验', '检验', '动作'],
+        '仍然空白的部分': ['空白', '未知', '未测', '缺口'],
+        '证伪条件': ['证伪', '反例', '推翻'],
+    },
+    'dialectic': {
+        '整合后的回答': ['整合', '整体', '收束', '归纳'],
+        '保留的张力/未判定': ['张力', '悬置', '未判定', '未知'],
+        '残余风险': ['残余', '风险', '未交代'],
+        '证伪条件': ['证伪', '反例', '推翻'],
+    },
+}
+
+
+def audit_answer_text(policy: str, text: str) -> dict[str, Any]:
+    """审计回答文本是否覆盖路线答案契约；不是判断答案真假。"""
+    groups = GROUPS.get(policy) or GROUPS['dialectic']
+    present, missing = {}, []
+    for name, kws in groups.items():
+        hit = next((k for k in kws if k in str(text or '')), '')
+        present[name] = {'ok': bool(hit), 'hit': hit, 'keywords': kws}
+        if not hit:
+            missing.append(name)
+    return {
+        'schema': 'dgtf.answer_contract_audit.v1',
+        'policy': policy,
+        'groups': present,
+        'coverage': round((len(groups) - len(missing)) / len(groups), 3),
+        'missing': missing,
+        'checked_chars': len(str(text or '')),
+        'note': '契约覆盖审计；不证明答案真实/正确',
+    }
+
+
 def decide_next(contract: dict, observed: dict | None = None,
                context: dict | None = None) -> dict[str, Any]:
     """根据访问结果，给出状态机下一步建议；纯函数，方便审计/测试。

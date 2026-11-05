@@ -1,0 +1,1502 @@
+{
+  "schema": "dgtf.answer_contract_audit_batch.v1",
+  "n_answers": 20,
+  "coverage_avg": 0.938,
+  "full_coverage": 15,
+  "missing_counts": {
+    "证伪条件": 5
+  },
+  "answers": [
+    {
+      "schema": "dgtf.answer_contract_audit.v1",
+      "policy": "descend",
+      "groups": {
+        "确定的部分": {
+          "ok": true,
+          "hit": "确定",
+          "keywords": [
+            "确定",
+            "已知",
+            "已证"
+          ]
+        },
+        "被打破/失效的部分": {
+          "ok": true,
+          "hit": "失效",
+          "keywords": [
+            "打破",
+            "失效",
+            "不成立",
+            "推翻"
+          ]
+        },
+        "退回 0 的残余": {
+          "ok": true,
+          "hit": "残余",
+          "keywords": [
+            "未知",
+            "留白",
+            "未判定",
+            "残余"
+          ]
+        },
+        "证伪条件": {
+          "ok": true,
+          "hit": "证伪",
+          "keywords": [
+            "证伪",
+            "反例",
+            "推翻"
+          ]
+        }
+      },
+      "coverage": 1.0,
+      "missing": [],
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "",
+        "route_policy": "descend",
+        "route_start": "1",
+        "route_end": "0",
+        "route_goal": "从确定出发，主动进入未知，最终把不能确定的部分带回 0",
+        "answer_must_include": [
+          "已经确定的部分",
+          "被打破/不能确定的部分",
+          "退回 0 的残余问题",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "end_rule": "0 是终点：必须保留未知，不得假装全部确定"
+      },
+      "source": "20261105_121210_如何理解创造与秩序的关系.packed.json",
+      "md": "20261105_121210_如何理解创造与秩序的关系.md",
+      "answer_chars": 26273,
+      "goal": {
+        "start": "1",
+        "end": "0",
+        "reached_end": true
+      }
+    },
+    {
+      "schema": "dgtf.answer_contract_audit.v1",
+      "policy": "descend",
+      "groups": {
+        "确定的部分": {
+          "ok": true,
+          "hit": "确定",
+          "keywords": [
+            "确定",
+            "已知",
+            "已证"
+          ]
+        },
+        "被打破/失效的部分": {
+          "ok": true,
+          "hit": "失效",
+          "keywords": [
+            "打破",
+            "失效",
+            "不成立",
+            "推翻"
+          ]
+        },
+        "退回 0 的残余": {
+          "ok": true,
+          "hit": "残余",
+          "keywords": [
+            "未知",
+            "留白",
+            "未判定",
+            "残余"
+          ]
+        },
+        "证伪条件": {
+          "ok": false,
+          "hit": "",
+          "keywords": [
+            "证伪",
+            "反例",
+            "推翻"
+          ]
+        }
+      },
+      "coverage": 0.75,
+      "missing": [
+        "证伪条件"
+      ],
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "",
+        "route_policy": "descend",
+        "route_start": "1",
+        "route_end": "0",
+        "route_goal": "从确定出发，主动进入未知，最终把不能确定的部分带回 0",
+        "answer_must_include": [
+          "已经确定的部分",
+          "被打破/不能确定的部分",
+          "退回 0 的残余问题",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "end_rule": "0 是终点：必须保留未知，不得假装全部确定"
+      },
+      "source": "20261105_120726_如何理解创造与秩序的关系.packed.json",
+      "md": "20261105_120726_如何理解创造与秩序的关系.md",
+      "answer_chars": 27779,
+      "goal": {
+        "start": "1",
+        "end": "0",
+        "reached_end": true
+      }
+    },
+    {
+      "schema": "dgtf.answer_contract_audit.v1",
+      "policy": "dialectic",
+      "groups": {
+        "整合后的回答": {
+          "ok": true,
+          "hit": "整体",
+          "keywords": [
+            "整合",
+            "整体",
+            "收束",
+            "归纳"
+          ]
+        },
+        "保留的张力/未判定": {
+          "ok": true,
+          "hit": "张力",
+          "keywords": [
+            "张力",
+            "悬置",
+            "未判定",
+            "未知"
+          ]
+        },
+        "残余风险": {
+          "ok": true,
+          "hit": "残余",
+          "keywords": [
+            "残余",
+            "风险",
+            "未交代"
+          ]
+        },
+        "证伪条件": {
+          "ok": false,
+          "hit": "",
+          "keywords": [
+            "证伪",
+            "反例",
+            "推翻"
+          ]
+        }
+      },
+      "coverage": 0.75,
+      "missing": [
+        "证伪条件"
+      ],
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "",
+        "route_policy": "dialectic",
+        "route_start": "descend|ascend",
+        "route_end": "all",
+        "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+        "answer_must_include": [
+          "整合后的回答",
+          "保留的张力/未判定",
+          "残余风险",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+      },
+      "source": "20261105_120643_如何理解创造与秩序的关系.packed.json",
+      "md": "20261105_120643_如何理解创造与秩序的关系.md",
+      "answer_chars": 43770,
+      "goal": {
+        "start": "1",
+        "end": "all",
+        "reached_end": true
+      }
+    },
+    {
+      "schema": "dgtf.answer_contract_audit.v1",
+      "policy": "dialectic",
+      "groups": {
+        "整合后的回答": {
+          "ok": true,
+          "hit": "整体",
+          "keywords": [
+            "整合",
+            "整体",
+            "收束",
+            "归纳"
+          ]
+        },
+        "保留的张力/未判定": {
+          "ok": true,
+          "hit": "张力",
+          "keywords": [
+            "张力",
+            "悬置",
+            "未判定",
+            "未知"
+          ]
+        },
+        "残余风险": {
+          "ok": true,
+          "hit": "残余",
+          "keywords": [
+            "残余",
+            "风险",
+            "未交代"
+          ]
+        },
+        "证伪条件": {
+          "ok": true,
+          "hit": "证伪",
+          "keywords": [
+            "证伪",
+            "反例",
+            "推翻"
+          ]
+        }
+      },
+      "coverage": 1.0,
+      "missing": [],
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "",
+        "route_policy": "dialectic",
+        "route_start": "descend|ascend",
+        "route_end": "all",
+        "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+        "answer_must_include": [
+          "整合后的回答",
+          "保留的张力/未判定",
+          "残余风险",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+      },
+      "source": "20261105_120128_如何理解创造与秩序的关系.packed.json",
+      "md": "20261105_120128_如何理解创造与秩序的关系.md",
+      "answer_chars": 62087,
+      "goal": {
+        "start": "1",
+        "end": "all",
+        "reached_end": true
+      }
+    },
+    {
+      "schema": "dgtf.answer_contract_audit.v1",
+      "policy": "dialectic",
+      "groups": {
+        "整合后的回答": {
+          "ok": true,
+          "hit": "整体",
+          "keywords": [
+            "整合",
+            "整体",
+            "收束",
+            "归纳"
+          ]
+        },
+        "保留的张力/未判定": {
+          "ok": true,
+          "hit": "张力",
+          "keywords": [
+            "张力",
+            "悬置",
+            "未判定",
+            "未知"
+          ]
+        },
+        "残余风险": {
+          "ok": true,
+          "hit": "残余",
+          "keywords": [
+            "残余",
+            "风险",
+            "未交代"
+          ]
+        },
+        "证伪条件": {
+          "ok": true,
+          "hit": "推翻",
+          "keywords": [
+            "证伪",
+            "反例",
+            "推翻"
+          ]
+        }
+      },
+      "coverage": 1.0,
+      "missing": [],
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "",
+        "route_policy": "dialectic",
+        "route_start": "descend|ascend",
+        "route_end": "all",
+        "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+        "answer_must_include": [
+          "整合后的回答",
+          "保留的张力/未判定",
+          "残余风险",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+      },
+      "source": "20261105_115823_如何理解创造与秩序的关系.packed.json",
+      "md": "20261105_115823_如何理解创造与秩序的关系.md",
+      "answer_chars": 42869,
+      "goal": {
+        "start": "1",
+        "end": "all",
+        "reached_end": true
+      }
+    },
+    {
+      "schema": "dgtf.answer_contract_audit.v1",
+      "policy": "ascend",
+      "groups": {
+        "构造出的结构": {
+          "ok": true,
+          "hit": "构造",
+          "keywords": [
+            "构造",
+            "结构",
+            "机制"
+          ]
+        },
+        "证据/可检验动作": {
+          "ok": true,
+          "hit": "证据",
+          "keywords": [
+            "证据",
+            "实验",
+            "检验",
+            "动作"
+          ]
+        },
+        "仍然空白的部分": {
+          "ok": true,
+          "hit": "缺口",
+          "keywords": [
+            "空白",
+            "未知",
+            "未测",
+            "缺口"
+          ]
+        },
+        "证伪条件": {
+          "ok": true,
+          "hit": "证伪",
+          "keywords": [
+            "证伪",
+            "反例",
+            "推翻"
+          ]
+        }
+      },
+      "coverage": 1.0,
+      "missing": [],
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "",
+        "route_policy": "ascend",
+        "route_start": "0",
+        "route_end": "1",
+        "route_goal": "从空无/潜能出发，逐步构造可检验的结构、证据或行动",
+        "answer_must_include": [
+          "从 0 构造出的结构",
+          "证据/可检验动作",
+          "仍然空白的部分",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "end_rule": "1 是终点：必须交付结构或明确证据缺口，不得用叙事代替结构"
+      },
+      "source": "20261105_072501_如何理解创造与秩序的关系.packed.json",
+      "md": "20261105_072501_如何理解创造与秩序的关系.md",
+      "answer_chars": 21091,
+      "goal": {
+        "start": "0",
+        "end": "1",
+        "reached_end": true
+      }
+    },
+    {
+      "schema": "dgtf.answer_contract_audit.v1",
+      "policy": "ascend",
+      "groups": {
+        "构造出的结构": {
+          "ok": true,
+          "hit": "结构",
+          "keywords": [
+            "构造",
+            "结构",
+            "机制"
+          ]
+        },
+        "证据/可检验动作": {
+          "ok": true,
+          "hit": "证据",
+          "keywords": [
+            "证据",
+            "实验",
+            "检验",
+            "动作"
+          ]
+        },
+        "仍然空白的部分": {
+          "ok": true,
+          "hit": "缺口",
+          "keywords": [
+            "空白",
+            "未知",
+            "未测",
+            "缺口"
+          ]
+        },
+        "证伪条件": {
+          "ok": true,
+          "hit": "反例",
+          "keywords": [
+            "证伪",
+            "反例",
+            "推翻"
+          ]
+        }
+      },
+      "coverage": 1.0,
+      "missing": [],
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "",
+        "route_policy": "ascend",
+        "route_start": "0",
+        "route_end": "1",
+        "route_goal": "从空无/潜能出发，逐步构造可检验的结构、证据或行动",
+        "answer_must_include": [
+          "从 0 构造出的结构",
+          "证据/可检验动作",
+          "仍然空白的部分",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "end_rule": "1 是终点：必须交付结构或明确证据缺口，不得用叙事代替结构"
+      },
+      "source": "20261105_071026_如何理解创造与秩序的关系.packed.json",
+      "md": "20261105_071026_如何理解创造与秩序的关系.md",
+      "answer_chars": 10060,
+      "goal": {
+        "start": "0",
+        "end": "1",
+        "reached_end": true
+      }
+    },
+    {
+      "schema": "dgtf.answer_contract_audit.v1",
+      "policy": "ascend",
+      "groups": {
+        "构造出的结构": {
+          "ok": true,
+          "hit": "结构",
+          "keywords": [
+            "构造",
+            "结构",
+            "机制"
+          ]
+        },
+        "证据/可检验动作": {
+          "ok": true,
+          "hit": "证据",
+          "keywords": [
+            "证据",
+            "实验",
+            "检验",
+            "动作"
+          ]
+        },
+        "仍然空白的部分": {
+          "ok": true,
+          "hit": "缺口",
+          "keywords": [
+            "空白",
+            "未知",
+            "未测",
+            "缺口"
+          ]
+        },
+        "证伪条件": {
+          "ok": true,
+          "hit": "推翻",
+          "keywords": [
+            "证伪",
+            "反例",
+            "推翻"
+          ]
+        }
+      },
+      "coverage": 1.0,
+      "missing": [],
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "",
+        "route_policy": "ascend",
+        "route_start": "0",
+        "route_end": "1",
+        "route_goal": "从空无/潜能出发，逐步构造可检验的结构、证据或行动",
+        "answer_must_include": [
+          "从 0 构造出的结构",
+          "证据/可检验动作",
+          "仍然空白的部分",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "end_rule": "1 是终点：必须交付结构或明确证据缺口，不得用叙事代替结构"
+      },
+      "source": "20261105_065710_如何理解创造与秩序的关系.packed.json",
+      "md": "20261105_065710_如何理解创造与秩序的关系.md",
+      "answer_chars": 23491,
+      "goal": {
+        "start": "0",
+        "end": "1",
+        "reached_end": true
+      }
+    },
+    {
+      "schema": "dgtf.answer_contract_audit.v1",
+      "policy": "ascend",
+      "groups": {
+        "构造出的结构": {
+          "ok": true,
+          "hit": "结构",
+          "keywords": [
+            "构造",
+            "结构",
+            "机制"
+          ]
+        },
+        "证据/可检验动作": {
+          "ok": true,
+          "hit": "证据",
+          "keywords": [
+            "证据",
+            "实验",
+            "检验",
+            "动作"
+          ]
+        },
+        "仍然空白的部分": {
+          "ok": true,
+          "hit": "缺口",
+          "keywords": [
+            "空白",
+            "未知",
+            "未测",
+            "缺口"
+          ]
+        },
+        "证伪条件": {
+          "ok": true,
+          "hit": "推翻",
+          "keywords": [
+            "证伪",
+            "反例",
+            "推翻"
+          ]
+        }
+      },
+      "coverage": 1.0,
+      "missing": [],
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "",
+        "route_policy": "ascend",
+        "route_start": "0",
+        "route_end": "1",
+        "route_goal": "从空无/潜能出发，逐步构造可检验的结构、证据或行动",
+        "answer_must_include": [
+          "从 0 构造出的结构",
+          "证据/可检验动作",
+          "仍然空白的部分",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "end_rule": "1 是终点：必须交付结构或明确证据缺口，不得用叙事代替结构"
+      },
+      "source": "20261105_061402_如何理解创造与秩序的关系.packed.json",
+      "md": "20261105_061402_如何理解创造与秩序的关系.md",
+      "answer_chars": 29299,
+      "goal": {
+        "start": "0",
+        "end": "1",
+        "reached_end": true
+      }
+    },
+    {
+      "schema": "dgtf.answer_contract_audit.v1",
+      "policy": "ascend",
+      "groups": {
+        "构造出的结构": {
+          "ok": true,
+          "hit": "结构",
+          "keywords": [
+            "构造",
+            "结构",
+            "机制"
+          ]
+        },
+        "证据/可检验动作": {
+          "ok": true,
+          "hit": "证据",
+          "keywords": [
+            "证据",
+            "实验",
+            "检验",
+            "动作"
+          ]
+        },
+        "仍然空白的部分": {
+          "ok": true,
+          "hit": "空白",
+          "keywords": [
+            "空白",
+            "未知",
+            "未测",
+            "缺口"
+          ]
+        },
+        "证伪条件": {
+          "ok": false,
+          "hit": "",
+          "keywords": [
+            "证伪",
+            "反例",
+            "推翻"
+          ]
+        }
+      },
+      "coverage": 0.75,
+      "missing": [
+        "证伪条件"
+      ],
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "",
+        "route_policy": "ascend",
+        "route_start": "0",
+        "route_end": "1",
+        "route_goal": "从空无/潜能出发，逐步构造可检验的结构、证据或行动",
+        "answer_must_include": [
+          "从 0 构造出的结构",
+          "证据/可检验动作",
+          "仍然空白的部分",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "end_rule": "1 是终点：必须交付结构或明确证据缺口，不得用叙事代替结构"
+      },
+      "source": "20261105_055659_如何理解创造与秩序的关系.packed.json",
+      "md": "20261105_055659_如何理解创造与秩序的关系.md",
+      "answer_chars": 33306,
+      "goal": {
+        "start": "0",
+        "end": "1",
+        "reached_end": true
+      }
+    },
+    {
+      "schema": "dgtf.answer_contract_audit.v1",
+      "policy": "ascend",
+      "groups": {
+        "构造出的结构": {
+          "ok": true,
+          "hit": "结构",
+          "keywords": [
+            "构造",
+            "结构",
+            "机制"
+          ]
+        },
+        "证据/可检验动作": {
+          "ok": true,
+          "hit": "证据",
+          "keywords": [
+            "证据",
+            "实验",
+            "检验",
+            "动作"
+          ]
+        },
+        "仍然空白的部分": {
+          "ok": true,
+          "hit": "缺口",
+          "keywords": [
+            "空白",
+            "未知",
+            "未测",
+            "缺口"
+          ]
+        },
+        "证伪条件": {
+          "ok": false,
+          "hit": "",
+          "keywords": [
+            "证伪",
+            "反例",
+            "推翻"
+          ]
+        }
+      },
+      "coverage": 0.75,
+      "missing": [
+        "证伪条件"
+      ],
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "",
+        "route_policy": "ascend",
+        "route_start": "0",
+        "route_end": "1",
+        "route_goal": "从空无/潜能出发，逐步构造可检验的结构、证据或行动",
+        "answer_must_include": [
+          "从 0 构造出的结构",
+          "证据/可检验动作",
+          "仍然空白的部分",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "end_rule": "1 是终点：必须交付结构或明确证据缺口，不得用叙事代替结构"
+      },
+      "source": "20261105_054144_如何理解创造与秩序的关系.packed.json",
+      "md": "20261105_054144_如何理解创造与秩序的关系.md",
+      "answer_chars": 31223,
+      "goal": {
+        "start": "0",
+        "end": "1",
+        "reached_end": true
+      }
+    },
+    {
+      "schema": "dgtf.answer_contract_audit.v1",
+      "policy": "descend",
+      "groups": {
+        "确定的部分": {
+          "ok": true,
+          "hit": "确定",
+          "keywords": [
+            "确定",
+            "已知",
+            "已证"
+          ]
+        },
+        "被打破/失效的部分": {
+          "ok": true,
+          "hit": "不成立",
+          "keywords": [
+            "打破",
+            "失效",
+            "不成立",
+            "推翻"
+          ]
+        },
+        "退回 0 的残余": {
+          "ok": true,
+          "hit": "未知",
+          "keywords": [
+            "未知",
+            "留白",
+            "未判定",
+            "残余"
+          ]
+        },
+        "证伪条件": {
+          "ok": true,
+          "hit": "推翻",
+          "keywords": [
+            "证伪",
+            "反例",
+            "推翻"
+          ]
+        }
+      },
+      "coverage": 1.0,
+      "missing": [],
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "",
+        "route_policy": "descend",
+        "route_start": "1",
+        "route_end": "0",
+        "route_goal": "从确定出发，主动进入未知，最终把不能确定的部分带回 0",
+        "answer_must_include": [
+          "已经确定的部分",
+          "被打破/不能确定的部分",
+          "退回 0 的残余问题",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "end_rule": "0 是终点：必须保留未知，不得假装全部确定"
+      },
+      "source": "20261105_032732_如何理解创造与秩序的关系.packed.json",
+      "md": "20261105_032732_如何理解创造与秩序的关系.md",
+      "answer_chars": 36988,
+      "goal": {
+        "start": "1",
+        "end": "0",
+        "reached_end": true
+      }
+    },
+    {
+      "schema": "dgtf.answer_contract_audit.v1",
+      "policy": "ascend",
+      "groups": {
+        "构造出的结构": {
+          "ok": true,
+          "hit": "结构",
+          "keywords": [
+            "构造",
+            "结构",
+            "机制"
+          ]
+        },
+        "证据/可检验动作": {
+          "ok": true,
+          "hit": "证据",
+          "keywords": [
+            "证据",
+            "实验",
+            "检验",
+            "动作"
+          ]
+        },
+        "仍然空白的部分": {
+          "ok": true,
+          "hit": "未知",
+          "keywords": [
+            "空白",
+            "未知",
+            "未测",
+            "缺口"
+          ]
+        },
+        "证伪条件": {
+          "ok": true,
+          "hit": "证伪",
+          "keywords": [
+            "证伪",
+            "反例",
+            "推翻"
+          ]
+        }
+      },
+      "coverage": 1.0,
+      "missing": [],
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "",
+        "route_policy": "ascend",
+        "route_start": "0",
+        "route_end": "1",
+        "route_goal": "从空无/潜能出发，逐步构造可检验的结构、证据或行动",
+        "answer_must_include": [
+          "从 0 构造出的结构",
+          "证据/可检验动作",
+          "仍然空白的部分",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "end_rule": "1 是终点：必须交付结构或明确证据缺口，不得用叙事代替结构"
+      },
+      "source": "20261105_031147_如何理解创造与秩序的关系.packed.json",
+      "md": "20261105_031147_如何理解创造与秩序的关系.md",
+      "answer_chars": 42900,
+      "goal": {
+        "start": "0",
+        "end": "1",
+        "reached_end": true
+      }
+    },
+    {
+      "schema": "dgtf.answer_contract_audit.v1",
+      "policy": "ascend",
+      "groups": {
+        "构造出的结构": {
+          "ok": true,
+          "hit": "结构",
+          "keywords": [
+            "构造",
+            "结构",
+            "机制"
+          ]
+        },
+        "证据/可检验动作": {
+          "ok": true,
+          "hit": "证据",
+          "keywords": [
+            "证据",
+            "实验",
+            "检验",
+            "动作"
+          ]
+        },
+        "仍然空白的部分": {
+          "ok": true,
+          "hit": "空白",
+          "keywords": [
+            "空白",
+            "未知",
+            "未测",
+            "缺口"
+          ]
+        },
+        "证伪条件": {
+          "ok": false,
+          "hit": "",
+          "keywords": [
+            "证伪",
+            "反例",
+            "推翻"
+          ]
+        }
+      },
+      "coverage": 0.75,
+      "missing": [
+        "证伪条件"
+      ],
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "",
+        "route_policy": "ascend",
+        "route_start": "0",
+        "route_end": "1",
+        "route_goal": "从空无/潜能出发，逐步构造可检验的结构、证据或行动",
+        "answer_must_include": [
+          "从 0 构造出的结构",
+          "证据/可检验动作",
+          "仍然空白的部分",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "end_rule": "1 是终点：必须交付结构或明确证据缺口，不得用叙事代替结构"
+      },
+      "source": "20261105_025521_如何理解创造与秩序的关系.packed.json",
+      "md": "20261105_025521_如何理解创造与秩序的关系.md",
+      "answer_chars": 29321,
+      "goal": {
+        "start": "0",
+        "end": "1",
+        "reached_end": true
+      }
+    },
+    {
+      "schema": "dgtf.answer_contract_audit.v1",
+      "policy": "ascend",
+      "groups": {
+        "构造出的结构": {
+          "ok": true,
+          "hit": "构造",
+          "keywords": [
+            "构造",
+            "结构",
+            "机制"
+          ]
+        },
+        "证据/可检验动作": {
+          "ok": true,
+          "hit": "证据",
+          "keywords": [
+            "证据",
+            "实验",
+            "检验",
+            "动作"
+          ]
+        },
+        "仍然空白的部分": {
+          "ok": true,
+          "hit": "缺口",
+          "keywords": [
+            "空白",
+            "未知",
+            "未测",
+            "缺口"
+          ]
+        },
+        "证伪条件": {
+          "ok": true,
+          "hit": "证伪",
+          "keywords": [
+            "证伪",
+            "反例",
+            "推翻"
+          ]
+        }
+      },
+      "coverage": 1.0,
+      "missing": [],
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "",
+        "route_policy": "ascend",
+        "route_start": "0",
+        "route_end": "1",
+        "route_goal": "从空无/潜能出发，逐步构造可检验的结构、证据或行动",
+        "answer_must_include": [
+          "从 0 构造出的结构",
+          "证据/可检验动作",
+          "仍然空白的部分",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "end_rule": "1 是终点：必须交付结构或明确证据缺口，不得用叙事代替结构"
+      },
+      "source": "20261105_023906_如何理解创造与秩序的关系.packed.json",
+      "md": "20261105_023906_如何理解创造与秩序的关系.md",
+      "answer_chars": 50431,
+      "goal": {
+        "start": "0",
+        "end": "1",
+        "reached_end": true
+      }
+    },
+    {
+      "schema": "dgtf.answer_contract_audit.v1",
+      "policy": "descend",
+      "groups": {
+        "确定的部分": {
+          "ok": true,
+          "hit": "确定",
+          "keywords": [
+            "确定",
+            "已知",
+            "已证"
+          ]
+        },
+        "被打破/失效的部分": {
+          "ok": true,
+          "hit": "打破",
+          "keywords": [
+            "打破",
+            "失效",
+            "不成立",
+            "推翻"
+          ]
+        },
+        "退回 0 的残余": {
+          "ok": true,
+          "hit": "残余",
+          "keywords": [
+            "未知",
+            "留白",
+            "未判定",
+            "残余"
+          ]
+        },
+        "证伪条件": {
+          "ok": true,
+          "hit": "反例",
+          "keywords": [
+            "证伪",
+            "反例",
+            "推翻"
+          ]
+        }
+      },
+      "coverage": 1.0,
+      "missing": [],
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "",
+        "route_policy": "descend",
+        "route_start": "1",
+        "route_end": "0",
+        "route_goal": "从确定出发，主动进入未知，最终把不能确定的部分带回 0",
+        "answer_must_include": [
+          "已经确定的部分",
+          "被打破/不能确定的部分",
+          "退回 0 的残余问题",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "end_rule": "0 是终点：必须保留未知，不得假装全部确定"
+      },
+      "source": "20261105_021125_如何理解创造与秩序的关系.packed.json",
+      "md": "20261105_021125_如何理解创造与秩序的关系.md",
+      "answer_chars": 30619,
+      "goal": {
+        "start": "1",
+        "end": "0",
+        "reached_end": true
+      }
+    },
+    {
+      "schema": "dgtf.answer_contract_audit.v1",
+      "policy": "ascend",
+      "groups": {
+        "构造出的结构": {
+          "ok": true,
+          "hit": "构造",
+          "keywords": [
+            "构造",
+            "结构",
+            "机制"
+          ]
+        },
+        "证据/可检验动作": {
+          "ok": true,
+          "hit": "证据",
+          "keywords": [
+            "证据",
+            "实验",
+            "检验",
+            "动作"
+          ]
+        },
+        "仍然空白的部分": {
+          "ok": true,
+          "hit": "缺口",
+          "keywords": [
+            "空白",
+            "未知",
+            "未测",
+            "缺口"
+          ]
+        },
+        "证伪条件": {
+          "ok": true,
+          "hit": "反例",
+          "keywords": [
+            "证伪",
+            "反例",
+            "推翻"
+          ]
+        }
+      },
+      "coverage": 1.0,
+      "missing": [],
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "",
+        "route_policy": "ascend",
+        "route_start": "0",
+        "route_end": "1",
+        "route_goal": "从空无/潜能出发，逐步构造可检验的结构、证据或行动",
+        "answer_must_include": [
+          "从 0 构造出的结构",
+          "证据/可检验动作",
+          "仍然空白的部分",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "end_rule": "1 是终点：必须交付结构或明确证据缺口，不得用叙事代替结构"
+      },
+      "source": "20261105_020043_如何理解创造与秩序的关系.packed.json",
+      "md": "20261105_020043_如何理解创造与秩序的关系.md",
+      "answer_chars": 34664,
+      "goal": {
+        "start": "0",
+        "end": "1",
+        "reached_end": true
+      }
+    },
+    {
+      "schema": "dgtf.answer_contract_audit.v1",
+      "policy": "dialectic",
+      "groups": {
+        "整合后的回答": {
+          "ok": true,
+          "hit": "整体",
+          "keywords": [
+            "整合",
+            "整体",
+            "收束",
+            "归纳"
+          ]
+        },
+        "保留的张力/未判定": {
+          "ok": true,
+          "hit": "张力",
+          "keywords": [
+            "张力",
+            "悬置",
+            "未判定",
+            "未知"
+          ]
+        },
+        "残余风险": {
+          "ok": true,
+          "hit": "残余",
+          "keywords": [
+            "残余",
+            "风险",
+            "未交代"
+          ]
+        },
+        "证伪条件": {
+          "ok": true,
+          "hit": "证伪",
+          "keywords": [
+            "证伪",
+            "反例",
+            "推翻"
+          ]
+        }
+      },
+      "coverage": 1.0,
+      "missing": [],
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "",
+        "route_policy": "dialectic",
+        "route_start": "descend|ascend",
+        "route_end": "all",
+        "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+        "answer_must_include": [
+          "整合后的回答",
+          "保留的张力/未判定",
+          "残余风险",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+      },
+      "source": "20261105_005909_如何理解创造与秩序的关系.packed.json",
+      "md": "20261105_005909_如何理解创造与秩序的关系.md",
+      "answer_chars": 63307,
+      "goal": {
+        "start": "descend|ascend",
+        "end": "all",
+        "reached_end": true
+      }
+    },
+    {
+      "schema": "dgtf.answer_contract_audit.v1",
+      "policy": "dialectic",
+      "groups": {
+        "整合后的回答": {
+          "ok": true,
+          "hit": "整体",
+          "keywords": [
+            "整合",
+            "整体",
+            "收束",
+            "归纳"
+          ]
+        },
+        "保留的张力/未判定": {
+          "ok": true,
+          "hit": "张力",
+          "keywords": [
+            "张力",
+            "悬置",
+            "未判定",
+            "未知"
+          ]
+        },
+        "残余风险": {
+          "ok": true,
+          "hit": "残余",
+          "keywords": [
+            "残余",
+            "风险",
+            "未交代"
+          ]
+        },
+        "证伪条件": {
+          "ok": true,
+          "hit": "证伪",
+          "keywords": [
+            "证伪",
+            "反例",
+            "推翻"
+          ]
+        }
+      },
+      "coverage": 1.0,
+      "missing": [],
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "",
+        "route_policy": "dialectic",
+        "route_start": "descend|ascend",
+        "route_end": "all",
+        "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+        "answer_must_include": [
+          "整合后的回答",
+          "保留的张力/未判定",
+          "残余风险",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+      },
+      "source": "20261105_002408_如何理解创造与秩序的关系.packed.json",
+      "md": "20261105_002408_如何理解创造与秩序的关系.md",
+      "answer_chars": 56425,
+      "goal": {
+        "start": "descend|ascend",
+        "end": "all",
+        "reached_end": true
+      }
+    },
+    {
+      "schema": "dgtf.answer_contract_audit.v1",
+      "policy": "dialectic",
+      "groups": {
+        "整合后的回答": {
+          "ok": true,
+          "hit": "整体",
+          "keywords": [
+            "整合",
+            "整体",
+            "收束",
+            "归纳"
+          ]
+        },
+        "保留的张力/未判定": {
+          "ok": true,
+          "hit": "张力",
+          "keywords": [
+            "张力",
+            "悬置",
+            "未判定",
+            "未知"
+          ]
+        },
+        "残余风险": {
+          "ok": true,
+          "hit": "残余",
+          "keywords": [
+            "残余",
+            "风险",
+            "未交代"
+          ]
+        },
+        "证伪条件": {
+          "ok": true,
+          "hit": "证伪",
+          "keywords": [
+            "证伪",
+            "反例",
+            "推翻"
+          ]
+        }
+      },
+      "coverage": 1.0,
+      "missing": [],
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "",
+        "route_policy": "dialectic",
+        "route_start": "descend|ascend",
+        "route_end": "all",
+        "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+        "answer_must_include": [
+          "整合后的回答",
+          "保留的张力/未判定",
+          "残余风险",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+      },
+      "source": "20261104_235953_如何理解创造与秩序的关系.packed.json",
+      "md": "20261104_235953_如何理解创造与秩序的关系.md",
+      "answer_chars": 57813,
+      "goal": {
+        "start": "descend|ascend",
+        "end": "all",
+        "reached_end": true
+      }
+    }
+  ],
+  "note": "real completed answers; no API; contract is not proof of truth"
+}

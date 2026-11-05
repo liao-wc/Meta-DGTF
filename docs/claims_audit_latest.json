@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 335,
+ "n": 337,
  "counts": {
-  "mechanism": 195,
+  "mechanism": 197,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -3418,6 +3418,26 @@
    "status": "mechanism",
    "paths": [
     "docs/task_scenario_simulation_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C338",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_readout_visit_contract.py"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C339",
+   "status": "mechanism",
+   "paths": [
+    "docs/answer_contract_audit_latest.json"
    ],
    "exists": 1,
    "missing": [],
