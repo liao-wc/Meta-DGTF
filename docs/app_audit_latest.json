@@ -1,7 +1,7 @@
 {
  "ok": true,
  "app": "https://127.0.0.1:8765",
- "ts": 1793847643.4806523,
+ "ts": 1793848438.7145545,
  "n": 56,
  "fails": [],
  "warnings": [
@@ -16,22 +16,22 @@
   {
    "name": "GET /api/health",
    "ok": true,
-   "detail": "code=200 1021ms"
+   "detail": "code=200 866ms"
   },
   {
    "name": "GET /api/config",
    "ok": true,
-   "detail": "code=200 5879ms"
+   "detail": "code=200 917ms"
   },
   {
    "name": "GET /api/dashboard",
    "ok": true,
-   "detail": "code=200 6390ms"
+   "detail": "code=200 570ms"
   },
   {
    "name": "GET /api/tasks",
    "ok": true,
-   "detail": "code=200 22ms"
+   "detail": "code=200 24ms"
   },
   {
    "name": "GET /api/agent/knowledge",
@@ -41,52 +41,52 @@
   {
    "name": "GET /api/agent/hot-topics",
    "ok": true,
-   "detail": "code=200 13ms"
+   "detail": "code=200 33ms"
   },
   {
    "name": "GET /api/status/activity",
    "ok": true,
-   "detail": "code=200 1519ms"
+   "detail": "code=200 2204ms"
   },
   {
    "name": "GET /api/status/sidebar",
    "ok": true,
-   "detail": "code=200 986ms"
+   "detail": "code=200 789ms"
   },
   {
    "name": "GET /api/schedule/v2",
    "ok": true,
-   "detail": "code=200 241ms"
+   "detail": "code=200 223ms"
   },
   {
    "name": "GET /api/schedule/v2/online",
    "ok": true,
-   "detail": "code=200 54ms"
+   "detail": "code=200 46ms"
   },
   {
    "name": "GET /api/schedule/v2/pareto",
    "ok": true,
-   "detail": "code=200 265ms"
+   "detail": "code=200 220ms"
   },
   {
    "name": "GET /api/schedule/policy",
    "ok": true,
-   "detail": "code=200 6ms"
+   "detail": "code=200 21ms"
   },
   {
    "name": "GET /api/dsh/guard",
    "ok": true,
-   "detail": "code=200 426ms"
+   "detail": "code=200 362ms"
   },
   {
    "name": "GET /api/dsh/proposals",
    "ok": true,
-   "detail": "code=200 412ms"
+   "detail": "code=200 374ms"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.3.13-version-entry"
+   "detail": "2.3.14-live-bg"
   },
   {
    "name": "GET /static/index.html",
@@ -266,7 +266,7 @@
   {
    "name": "App 版本一致性",
    "ok": true,
-   "detail": "版本\",\n   \"ok\": true,\n   \"detail\": \"['2.3.13-version-entry']\"\n  },\n  {\n   \"name\": \"根 README 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.3.13\"\n  },\n  {\n   \"name\": \"App README 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.3.13\"\n  },\n  {\n   \"name\": \"PROJECT_LAYOUT 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.3.13\"\n  },\n  {\n "
+   "detail": "静态查询串同版本\",\n   \"ok\": true,\n   \"detail\": \"['2.3.14-live-bg']\"\n  },\n  {\n   \"name\": \"根 README 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.3.14\"\n  },\n  {\n   \"name\": \"App README 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.3.14\"\n  },\n  {\n   \"name\": \"PROJECT_LAYOUT 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.3.14\"\n  },\n  {\n "
   },
   {
    "name": "UI 自动化回归",
