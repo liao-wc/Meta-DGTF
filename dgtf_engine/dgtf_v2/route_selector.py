@@ -102,6 +102,19 @@ def select_next_route(pack: dict, history: list[dict], candidates: list[dict]) -
     return ranked[0]["candidate"] if ranked else None
 
 
+def select_dgtf_oracle_fused(pack: dict, history: list[dict],
+                             candidates: list[dict]) -> dict | None:
+    try:
+        from dgtf_v2.dgtf_oracle import DGTFOracle
+        ch = DGTFOracle().choose_fused(pack, candidates)
+        for c in candidates:
+            if c.get("route") == ch.get("route"):
+                return {**c, "oracle_family": ch.get("family")}
+    except Exception:  # noqa: BLE001
+        pass
+    return candidates[0] if candidates else None
+
+
 def select_dgtf_oracle(pack: dict, history: list[dict],
                        candidates: list[dict]) -> dict | None:
     """把 dgtf_oracle 当作可选路线策略。"""

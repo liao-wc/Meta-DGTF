@@ -92,6 +92,7 @@ CHECKS = [
     ('oracle_jumps_i5_pass', ['scripts/test_oracle_jumps_i5_pass.py']),
     ('oracle_sources', ['scripts/test_oracle_sources.py']),
     ('oracle_sources_calibrated', ['scripts/test_oracle_sources_calibrated.py']),
+    ('dgtf_oracle_fused', ['scripts/test_dgtf_oracle_fused.py']),
     ('dgtf_oracle_cli', ['scripts/test_dgtf_oracle_cli.py']),
     ('big_spiral_selector_real', ['scripts/test_big_spiral_selector_real.py']),
     ('readout_repair', ['scripts/test_readout_repair.py']),
