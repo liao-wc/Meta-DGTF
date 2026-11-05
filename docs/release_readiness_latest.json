@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.release_readiness.v1",
- "app_version": "2.3.9",
+ "app_version": "2.3.10",
  "engine_version": "V2.3.1",
  "gate": {
   "pass": 142,
@@ -18,7 +18,7 @@
   }
  },
  "app_selftest": {
-  "file": "_audit_tmp\\selftest_239b.out",
+  "file": "_audit_tmp\\selftest_2310.out",
   "pass": true,
   "line": "PASS app_selftest: PASS 481 / FAIL 0（rc=0）"
  },

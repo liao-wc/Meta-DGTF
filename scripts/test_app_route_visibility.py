@@ -9,7 +9,8 @@ assert 'btn-new-version' in idx
 assert '/api/app/version' in s and 'enterNewVersion' in s
 assert '/api/app/restart' in s and 'restarted' in s
 assert 'backend_changed' in s and 'needRestart' in s
-assert 'backend_changed' in sv
+assert 'busy' in s
+assert 'backend_changed' in sv and 'runner.list_tasks' in sv
 assert '/api/app/version' in sv and '/api/app/restart' in sv
 assert '层调度（实际）' in s
 assert 'executed_layers' in s
