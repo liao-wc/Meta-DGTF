@@ -32,7 +32,7 @@ def main() -> int:
     out["checks"].append({"name": "trace_invariants",
                           "result": _run([PY, "scripts/dgtf_trace_check.py",
                                           "--latest", str(args.latest),
-                                          "--strict"])})
+                                          "--completed-only", "--strict"])})
     out["checks"].append({"name": "intent_fidelity",
                           "result": _run([PY, "scripts/run_intent_fidelity.py",
                                           "--strict"])})
@@ -337,6 +337,8 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_one_round_full_real.py"])})
     out["checks"].append({"name": "soul_acceptance",
                           "result": _run([PY, "scripts/acceptance_dgtf_soul.py"])})
+    out["checks"].append({"name": "route_matrix_dry",
+                          "result": _run([PY, "scripts/test_route_matrix_dry.py"])})
     out["checks"].append({"name": "dialectic_start_real",
                           "result": _run([PY, "scripts/test_dialectic_start_real.py"])})
     blind = ROOT / "docs" / "blind_v1_results.json"

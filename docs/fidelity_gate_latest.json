@@ -1,13 +1,13 @@
 {
  "schema": "dgtf.fidelity_gate.v1",
- "ts": "2026-11-05 12:25:51",
+ "ts": "2026-11-05 12:32:54",
  "checks": [
   {
    "name": "trace_invariants",
    "result": {
-    "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/dgtf_trace_check.py --latest 20 --strict",
+    "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/dgtf_trace_check.py --latest 20 --completed-only --strict",
     "rc": 0,
-    "stdout_tail": "pack                                           fidelity hard_failures legit_abstain\n20261105_121210_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261105_120726_如何理解创造与秩序的关系.packed.json         1.0000 —            no\n20261105_120643_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261105_120128_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261105_115823_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261105_114707_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261105_111508_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261105_105758_考古工作“十五五”规划将重点推进哪些项目.packed.js   1.0000 —            yes\n20261105_102606_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261105_093802_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261105_090731_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261105_084911_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261105_072501_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261105_071026_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261105_065710_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261105_065645_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261105_062957_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261105_061402_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261105_055659_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261105_054144_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\nSUMMARY: n=20 hard_failures=0 legit_abstain=19\n",
+    "stdout_tail": "pack                                           fidelity hard_failures legit_abstain\n20261105_121210_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261105_120726_如何理解创造与秩序的关系.packed.json         1.0000 —            no\n20261105_120643_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261105_120128_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261105_115823_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261105_072501_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261105_071026_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261105_065710_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261105_061402_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261105_055659_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261105_054144_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261105_032732_如何理解创造与秩序的关系.packed.json         1.0000 —            no\n20261105_031147_如何理解创造与秩序的关系.packed.json         1.0000 —            no\n20261105_025521_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261105_023906_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261105_021125_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261105_020043_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261105_005909_如何理解创造与秩序的关系.packed.json         1.0000 —            no\n20261105_002408_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261104_235953_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\nSUMMARY: n=20 hard_failures=0 legit_abstain=16\n",
     "stderr_tail": ""
    }
   },
@@ -34,7 +34,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/claims_audit.py --json docs/claims_audit_latest.json",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 329,\n \"counts\": {\n  \"mechanism\": 189,\n  \"speculative\": 5,\n  \"metaphor\": 1,\n  \"partial\": 9,\n  \"refuted\": 125\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 5,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
+    "stdout_tail": "{\n \"n\": 330,\n \"counts\": {\n  \"mechanism\": 190,\n  \"speculative\": 5,\n  \"metaphor\": 1,\n  \"partial\": 9,\n  \"refuted\": 125\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 5,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
     "stderr_tail": ""
    }
   },
@@ -115,7 +115,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_dao_eml_ab.py",
     "rc": 0,
-    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"0\": 0,\n   \"all\": 1,\n   \"both\": 1,\n   \"1\": 0\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"0\": 0,\n   \"1\": 0,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -124,7 +124,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_state_route_ab.py",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 20,\n \"skipped_layers_total\": 0,\n \"risk_rows\": 0,\n \"examples\": [\n  {\n   \"pack\": \"20261105_121210_如何理解创造与秩序的关系.packed.json\",\n   \"qtype\": \"decision\",\n   \"actual\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"selected\": [\n    \"all\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"20261105_120726_如何理解创造与秩序的关系.packed.json\",\n   \"qtype\": \"decision\",\n   \"actual\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"selected\": [\n    \"1\",\n    \"all\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"20261105_120643_如何理解创造与秩序的关系.packed.json\",\n   \"qtype\": \"decision\",\n   \"actual\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"selected\": [\n    \"both\",\n    \"all\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"20261105_120128_如何理解创造与秩序的关系.packed.json\",\n   \"qtype\": \"decision\",\n   \"actual\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"selected\": [\n    \"both\",\n    \"all\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"20261105_115823_如何理解创造与秩序的关系.packed.json\",\n   \"qtype\": \"decision\",\n   \"actual\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"selected\": [\n    \"both\",\n    \"all\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  }\n ]\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"n\": 20,\n \"skipped_layers_total\": 14,\n \"risk_rows\": 0,\n \"examples\": [\n  {\n   \"pack\": \"20261105_123043_路由矩阵验收-dialectic_des.packed.json\",\n   \"qtype\": \"fact\",\n   \"actual\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"selected\": [\n    \"1\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\"\n   ],\n   \"skipped\": [\n    \"both\",\n    \"all\"\n   ],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"20261105_123010_路由矩阵验收-ascend.packed.json\",\n   \"qtype\": \"fact\",\n   \"actual\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"selected\": [\n    \"1\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\"\n   ],\n   \"skipped\": [\n    \"both\",\n    \"all\"\n   ],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"20261105_122941_路由矩阵验收-descend.packed.json\",\n   \"qtype\": \"fact\",\n   \"actual\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"selected\": [\n    \"1\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\"\n   ],\n   \"skipped\": [\n    \"both\",\n    \"all\"\n   ],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"20261105_122901_路由矩阵验收-dialectic_asc.packed.json\",\n   \"qtype\": \"fact\",\n   \"actual\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"selected\": [\n    \"1\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\"\n   ],\n   \"skipped\": [\n    \"both\",\n    \"all\"\n   ],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"20261105_122832_路由矩阵验收-dialectic_des.packed.json\",\n   \"qtype\": \"fact\",\n   \"actual\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"selected\": [\n    \"1\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\"\n   ],\n   \"skipped\": [\n    \"both\",\n    \"all\"\n   ],\n   \"risks\": []\n  }\n ]\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -151,7 +151,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_layer_scheduler_replay.py",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 20,\n \"entries\": 68,\n \"planned_skips\": 0,\n \"risk_rows\": 0,\n \"guard\": {},\n \"examples\": [\n  {\n   \"route\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"both\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"all\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"20261105_121210_如何理解创造与秩序的关系.packed.json\"\n  },\n  {\n   \"route\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"both\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"all\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"20261105_120726_如何理解创造与秩序的关系.packed.json\"\n  },\n  {\n   \"route\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"both\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"all\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"20261105_120643_如何理解创造与秩序的关系.packed.json\"\n  },\n  {\n   \"route\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"both\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"all\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"20261105_120128_如何理解创造与秩序的关系.packed.json\"\n  }\n ]\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"both\",\n     \"planned\": \"skip\",\n     \"why\": \"无张力信号（0/1 无 threads/amps，题面无冲突）\"\n    },\n    {\n     \"layer\": \"all\",\n     \"planned\": \"skip\",\n     \"why\": \"无整合/决策目标且无已观测张力（不跳过 all）\"\n    }\n   ],\n   \"pack\": \"20261105_123043_路由矩阵验收-dialectic_des.packed.json\"\n  },\n  {\n   \"route\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"planned_skips\": [\n    \"both\",\n    \"all\"\n   ],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"both\",\n     \"planned\": \"skip\",\n     \"why\": \"无张力信号（0/1 无 threads/amps，题面无冲突）\"\n    },\n    {\n     \"layer\": \"all\",\n     \"planned\": \"skip\",\n     \"why\": \"无整合/决策目标且无已观测张力（不跳过 all）\"\n    }\n   ],\n   \"pack\": \"20261105_123010_路由矩阵验收-ascend.packed.json\"\n  },\n  {\n   \"route\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"planned_skips\": [\n    \"both\",\n    \"all\"\n   ],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"both\",\n     \"planned\": \"skip\",\n     \"why\": \"无张力信号（0/1 无 threads/amps，题面无冲突）\"\n    },\n    {\n     \"layer\": \"all\",\n     \"planned\": \"skip\",\n     \"why\": \"无整合/决策目标且无已观测张力（不跳过 all）\"\n    }\n   ],\n   \"pack\": \"20261105_122941_路由矩阵验收-descend.packed.json\"\n  },\n  {\n   \"route\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"planned_skips\": [\n    \"both\",\n    \"all\"\n   ],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"both\",\n     \"planned\": \"skip\",\n     \"why\": \"无张力信号（0/1 无 threads/amps，题面无冲突）\"\n    },\n    {\n     \"layer\": \"all\",\n     \"planned\": \"skip\",\n     \"why\": \"无整合/决策目标且无已观测张力（不跳过 all）\"\n    }\n   ],\n   \"pack\": \"20261105_122901_路由矩阵验收-dialectic_asc.packed.json\"\n  }\n ]\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -205,7 +205,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_layer_scheduler_guard_survey.py",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 21,\n \"planned_skips_total\": 1,\n \"learned_total\": 1,\n \"guard_n\": 1,\n \"guard\": {\n  \"fact:both\": \"threads=2,duel_suspensions=3,candidates=15,amps=1\"\n }\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"n\": 21,\n \"planned_skips_total\": 15,\n \"learned_total\": 1,\n \"guard_n\": 1,\n \"guard\": {\n  \"fact:both\": \"threads=2,duel_suspensions=3,candidates=15,amps=1\"\n }\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -943,7 +943,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_release_readiness.py",
     "rc": 0,
-    "stdout_tail": "TOTAL 0 FAIL 5\n",
+    "stdout_tail": "TOTAL 0 FAIL 6\n",
     "stderr_tail": ""
    }
   },
@@ -1339,7 +1339,16 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/acceptance_dgtf_soul.py",
     "rc": 0,
-    "stdout_tail": "{\"ok\": true, \"passed\": 9, \"total\": 9, \"static\": {\"DGTF_LAYER_ONE_ROUND\": true, \"DGTF_LAYER_SUBGOAL_MAX\": true, \"_visit_subgoal\": true, \"subgoal_why_jump\": true, \"dialectic_start_contract\": true, \"app_version\": \"2.3.15\", \"app_version_ok\": true}}\nPASS layer_one_round_source\nPASS revisit_one_round_dry\nPASS nested_policy_one_round_dry\nPASS one_round_full_real_evidence\nPASS layer_one_round_real_evidence\nPASS app_version_entry_live\nPASS dashboard_readout_live\nPASS readout_api_evidence\nPASS route_visibility\n",
+    "stdout_tail": "{\"ok\": true, \"passed\": 10, \"total\": 10, \"static\": {\"DGTF_LAYER_ONE_ROUND\": true, \"DGTF_LAYER_SUBGOAL_MAX\": true, \"_visit_subgoal\": true, \"subgoal_why_jump\": true, \"dialectic_start_contract\": true, \"app_version\": \"2.3.15\", \"app_version_ok\": true}}\nPASS layer_one_round_source\nPASS revisit_one_round_dry\nPASS nested_policy_one_round_dry\nPASS one_round_full_real_evidence\nPASS layer_one_round_real_evidence\nPASS app_version_entry_live\nPASS dashboard_readout_live\nPASS readout_api_evidence\nPASS route_visibility\nPASS route_matrix_dry\n",
+    "stderr_tail": ""
+   }
+  },
+  {
+   "name": "route_matrix_dry",
+   "result": {
+    "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_route_matrix_dry.py",
+    "rc": 0,
+    "stdout_tail": "TOTAL 0 FAIL dry route matrix 4/4\n",
     "stderr_tail": ""
    }
   },
@@ -1369,7 +1378,7 @@
  },
  "claims_ledger": true,
  "claims_has_speculative": true,
- "pass": 150,
+ "pass": 151,
  "fail": 0,
  "ok": true
 }

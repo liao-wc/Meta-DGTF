@@ -21,6 +21,7 @@ CHECKS = [
     ('dashboard_readout_live', ['scripts/test_dashboard_readout_live.py']),
     ('readout_api_evidence', ['scripts/test_readout_api_evidence.py']),
     ('route_visibility', ['scripts/test_app_route_visibility.py']),
+    ('route_matrix_dry', ['scripts/test_route_matrix_dry.py']),
 ]
 
 def run(cmd):

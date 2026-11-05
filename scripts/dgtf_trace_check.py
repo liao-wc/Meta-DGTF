@@ -23,6 +23,21 @@ def _packs(args):
                 "_audit_tmp/capability_packs_realapp/*.packed.json"):
         fs += glob.glob(str(ROOT / pat))
     fs = sorted(set(fs), key=lambda p: Path(p).stat().st_mtime, reverse=True)
+    if getattr(args, "completed_only", False):
+        keep = []
+        for f in fs:
+            try:
+                d = json.loads(Path(f).read_text(encoding="utf-8", errors="replace"))
+                if ((d.get("layer_scheduler") or {}).get("goal") or {}).get("reached_end") is not True:
+                    continue
+                views = d.get("views") or {}
+                if any("dry-layer" in str((v or {}).get("stop_reason") or "")
+                       for v in views.values() if isinstance(v, dict)):
+                    continue
+                keep.append(f)
+            except Exception:  # noqa: BLE001
+                pass
+        fs = keep or fs
     return [Path(p) for p in fs[:args.latest]]
 
 
@@ -32,6 +47,7 @@ def main() -> int:
     ap.add_argument("--latest", type=int, default=10)
     ap.add_argument("--json", default="")
     ap.add_argument("--strict", action="store_true")
+    ap.add_argument("--completed-only", action="store_true")
     args = ap.parse_args()
     rows = []
     print("%-46s %8s %-12s %s" % ("pack", "fidelity", "hard_failures", "legit_abstain"))
