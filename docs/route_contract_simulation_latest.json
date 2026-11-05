@@ -1,0 +1,86 @@
+{
+  "schema": "dgtf.route_contract_simulation.v1",
+  "n_scenarios": 10000,
+  "n_valid": 10000,
+  "n_bad": 0,
+  "negative_caught": 8,
+  "negative_total": 8,
+  "samples": [
+    {
+      "seed": 0,
+      "route": "dialectic_ascend",
+      "entry": "ascend",
+      "executed": [
+        "0",
+        "1",
+        "0",
+        "all",
+        "0",
+        "both",
+        "all",
+        "all",
+        "both",
+        "all"
+      ],
+      "policy_jumps": [
+        {
+          "from": "ascend",
+          "to": "dialectic"
+        },
+        {
+          "from": "descend",
+          "to": "dialectic"
+        },
+        {
+          "from": "descend",
+          "to": "ascend"
+        }
+      ],
+      "valid": true,
+      "violations": []
+    },
+    {
+      "seed": 1,
+      "route": "ascend",
+      "entry": "ascend",
+      "executed": [
+        "0",
+        "1",
+        "0",
+        "both",
+        "0",
+        "all",
+        "1"
+      ],
+      "policy_jumps": [
+        {
+          "from": "ascend",
+          "to": "dialectic"
+        },
+        {
+          "from": "ascend",
+          "to": "descend"
+        },
+        {
+          "from": "descend",
+          "to": "ascend"
+        }
+      ],
+      "valid": true,
+      "violations": []
+    },
+    {
+      "seed": 2,
+      "route": "descend",
+      "entry": "descend",
+      "executed": [
+        "1",
+        "0"
+      ],
+      "policy_jumps": [],
+      "valid": true,
+      "violations": []
+    }
+  ],
+  "note": "固定入口/起点/终点/前缀；中间任意层与 policy 跳；负例必须被抓"
+}

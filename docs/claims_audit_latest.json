@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 362,
+ "n": 364,
  "counts": {
-  "mechanism": 222,
+  "mechanism": 224,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -3688,6 +3688,26 @@
    "status": "mechanism",
    "paths": [
     "scripts/test_readout_thesis.py"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C365",
+   "status": "mechanism",
+   "paths": [
+    "docs/route_contract_simulation_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C366",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_readout_route_contract.py"
    ],
    "exists": 1,
    "missing": [],

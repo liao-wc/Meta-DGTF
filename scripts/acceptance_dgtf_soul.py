@@ -33,6 +33,8 @@ CHECKS = [
     ('real_state_driven_jump', ['scripts/test_real_state_driven_jump.py']),
     ('real_thesis_convergence', ['scripts/test_real_thesis_convergence.py']),
     ('readout_thesis', ['scripts/test_readout_thesis.py']),
+    ('route_contract_simulation', ['scripts/test_route_contract_simulation.py']),
+    ('readout_route_contract', ['scripts/test_readout_route_contract.py']),
     ('readout_repair', ['scripts/test_readout_repair.py']),
     ('blind_review_repair', ['scripts/test_blind_review_repair.py']),
     ('blind_review_direct', ['scripts/test_blind_review_direct.py']),

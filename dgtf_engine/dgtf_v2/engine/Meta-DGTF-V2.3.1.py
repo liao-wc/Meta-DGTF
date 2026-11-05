@@ -32978,6 +32978,23 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
             except Exception:  # noqa: BLE001
                 result["thesis_audit"] = {"schema": "dgtf.thesis_audit.v1",
                                           "error": "audit_failed"}
+        try:
+            from dgtf_v2.route_contract import validate_journey as _vj
+            _lsx = result.get("layer_scheduler") or {}
+            _gx = _lsx.get("goal") or {}
+            _polx = str(_gx.get("policy") or "dialectic")
+            _routex = (_polx if _polx != "dialectic" else
+                       "dialectic_" + str(_lsx.get("dialectic_entry") or "descend"))
+            _ex = [str(x.get("layer")) for x in (_lsx.get("trace") or [])
+                   if isinstance(x, dict) and x.get("action") == "executed"]
+            _pjx = [x for x in (_lsx.get("trace") or [])
+                    if isinstance(x, dict) and x.get("action") == "jump_policy"]
+            result["route_contract_audit"] = _vj(
+                _routex, str(_lsx.get("dialectic_entry") or _polx),
+                _ex, _pjx, bool(_gx.get("reached_end")))
+        except Exception:  # noqa: BLE001
+            result["route_contract_audit"] = {"schema": "dgtf.route_contract.v1",
+                                               "error": "audit_failed"}
         _ra_final = result.get("route_answer_audit") or {}
         if _ra_final.get("missing"):
             _q_final = result.setdefault("quality", {})
