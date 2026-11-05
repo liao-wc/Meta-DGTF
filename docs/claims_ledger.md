@@ -424,3 +424,4 @@
 | C412 | 策略层动态平衡：meta63.73% > progress50.84/coverage35.44；子目标提示使策略逼近 oracle81% | simulation | docs/meta_strategy_simulation_latest.json | mechanism |
 | C413 | 子目标信号从问题文本推断（关系→dialectic，设计→ascend），接入选路评分 | unit | scripts/test_subgoal_signal.py | mechanism |
 | C414 | 真实子问题聚合 orcale 需求：190800 六个子问题→integration，选路 dialectic_descend | replay | docs/real_subgoal_route_replay_latest.json | mechanism |
+| C415 | 真实子目标选路：descend 检查点→dialectic_ascend 收敛 stop，非固定候选 | real cloud | docs/real_subgoal_selector_latest.json | mechanism |

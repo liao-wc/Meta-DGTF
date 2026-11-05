@@ -81,6 +81,7 @@ CHECKS = [
     ('meta_strategy', ['scripts/test_meta_strategy.py']),
     ('subgoal_signal', ['scripts/test_subgoal_signal.py']),
     ('subgoal_pack', ['scripts/test_subgoal_pack.py']),
+    ('subgoal_selector_real', ['scripts/test_subgoal_selector_real.py']),
     ('big_spiral_selector_real', ['scripts/test_big_spiral_selector_real.py']),
     ('readout_repair', ['scripts/test_readout_repair.py']),
     ('blind_review_repair', ['scripts/test_blind_review_repair.py']),

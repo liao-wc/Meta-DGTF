@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 411,
+ "n": 412,
  "counts": {
-  "mechanism": 271,
+  "mechanism": 272,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -4178,6 +4178,16 @@
    "status": "mechanism",
    "paths": [
     "docs/real_subgoal_route_replay_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C415",
+   "status": "mechanism",
+   "paths": [
+    "docs/real_subgoal_selector_latest.json"
    ],
    "exists": 1,
    "missing": [],
