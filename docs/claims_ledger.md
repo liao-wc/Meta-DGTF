@@ -401,3 +401,4 @@
 | C389 | 真实暂停→同路线续跑→收敛停止：attempt1 descend paused；attempt2 descend resume_of1，契约1、命题收敛、stop | real cloud | docs/big_spiral_resume_complete_real_latest.json | mechanism |
 | C390 | ckpt 按 pack id+question 绑定，拒绝错问题/缺 id；不按 mtime 猜 | unit | scripts/test_ckpt_binding.py | mechanism |
 | C391 | 小螺旋 unfinished 写入 pack 并影响大螺旋选路：未完成时优先 dialectic 整合 | unit | scripts/test_small_spiral_unfinished.py | mechanism |
+| C392 | 真实 pack 回放：descend checkpoint → 状态选 dialectic_descend → 收敛 stop | replay | docs/big_spiral_switch_converge_replay_latest.json | mechanism |
