@@ -115,6 +115,26 @@ def build_readout(packed: dict | None) -> dict:
     route_items.append(_item("policy_frames", "policy 帧 push/return/深度",
                              "%d/%d/%d" % (len(pushes), len(rets), depth),
                              "layer_scheduler.trace.policy_frame_*"))
+    visits = [r for r in tr if isinstance(r, dict)
+              and r.get("action") == "visit_contract"]
+    if visits:
+        _vs = []
+        for _r in visits[:8]:
+            _vs.append("%s:%s(%s圈)" % (_r.get("layer"),
+                                       str(_r.get("subgoal") or "")[:24],
+                                       _r.get("max_rounds")))
+        route_items.append(_item("visit_contracts", "访问契约（层:小目标/圈数）",
+                                 "；".join(_vs),
+                                 "layer_scheduler.trace.visit_contract"))
+    _aa = p.get("route_answer_audit") if isinstance(p, dict) else {}
+    if isinstance(_aa, dict) and _aa.get("schema"):
+        _cov = _aa.get("coverage")
+        _miss = _aa.get("missing") or []
+        route_items.append(_item(
+            "answer_contract", "路线回答契约覆盖",
+            (("%s" % _cov) if _cov is not None else "?") +
+            ("；缺失：" + "、".join(map(str, _miss)) if _miss else "；无缺失"),
+            "route_answer_audit"))
 
     process_items = []
     if pl:

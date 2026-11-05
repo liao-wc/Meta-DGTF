@@ -349,6 +349,10 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_layer_instances_present.py"])})
     out["checks"].append({"name": "task_scenario_simulation",
                           "result": _run([PY, "scripts/test_task_scenario_simulation.py"])})
+    out["checks"].append({"name": "readout_visit_contract",
+                          "result": _run([PY, "scripts/test_readout_visit_contract.py"])})
+    out["checks"].append({"name": "answer_contract_audit",
+                          "result": _run([PY, "scripts/test_answer_contract_audit.py"])})
     out["checks"].append({"name": "dialectic_start_real",
                           "result": _run([PY, "scripts/test_dialectic_start_real.py"])})
     blind = ROOT / "docs" / "blind_v1_results.json"
