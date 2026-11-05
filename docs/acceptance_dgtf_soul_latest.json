@@ -1,6 +1,6 @@
 {
   "schema": "dgtf.soul_acceptance.v1",
-  "ts": "2026-11-05 21:07:14",
+  "ts": "2026-11-05 21:29:40",
   "ok": true,
   "checks": [
     {
@@ -384,6 +384,26 @@
       "ok": true
     },
     {
+      "name": "big_spiral_cycle",
+      "cmd": [
+        "scripts/test_big_spiral_cycle.py"
+      ],
+      "rc": 0,
+      "stdout_tail": "TOTAL 0 FAIL outer runner cycles 4 routes and stops at later repeated attempt\n",
+      "stderr_tail": "",
+      "ok": true
+    },
+    {
+      "name": "route_selector",
+      "cmd": [
+        "scripts/test_route_selector.py"
+      ],
+      "rc": 0,
+      "stdout_tail": "TOTAL 0 FAIL route selector state-driven, not fixed cycle\n",
+      "stderr_tail": "",
+      "ok": true
+    },
+    {
       "name": "readout_repair",
       "cmd": [
         "scripts/test_readout_repair.py"
@@ -479,7 +499,7 @@
         "scripts/test_zero_cloud_e2e.py"
       ],
       "rc": 0,
-      "stdout_tail": "\"wall_s\": 0.86, \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.3.15\", \"live_name\": \"20261105_210056_宇宙为什么存在.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
+      "stdout_tail": "\"wall_s\": 5.49, \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.3.15\", \"live_name\": \"20261105_212622_宇宙为什么存在.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
       "stderr_tail": "",
       "ok": true
     },

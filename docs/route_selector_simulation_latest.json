@@ -1,0 +1,42 @@
+{
+  "schema": "dgtf.route_selector_simulation.v1",
+  "n": 10000,
+  "route_counts": {
+    "descend": 380,
+    "ascend": 242,
+    "dialectic_descend": 7114,
+    "dialectic_ascend": 2264
+  },
+  "end_nothesis_n": 6460,
+  "end_nothesis_dialectic": 6460,
+  "no_answer_n": 1979,
+  "no_answer_descend": 0,
+  "runner_state_routes": [
+    "descend",
+    "dialectic_descend"
+  ],
+  "samples": [
+    {
+      "cov": 0.25,
+      "thesis": false,
+      "end": false,
+      "ans": false,
+      "route": "dialectic_descend"
+    },
+    {
+      "cov": 0.75,
+      "thesis": false,
+      "end": true,
+      "ans": false,
+      "route": "dialectic_descend"
+    },
+    {
+      "cov": 1.0,
+      "thesis": false,
+      "end": true,
+      "ans": true,
+      "route": "dialectic_ascend"
+    }
+  ],
+  "note": "选择随状态变化；不是固定循环"
+}

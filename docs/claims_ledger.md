@@ -393,3 +393,4 @@
 | C380 | 大螺旋外层 CLI dry：4 条路线依次尝试，均 checkpoint，达到上限未停 | simulation | docs/big_spiral_cli_latest.json | mechanism |
 | C381 | 真实多路线外层：descend 第一尝试即收敛，外层 attempt1 停止（契约1+命题收敛） | real cloud | docs/big_spiral_real_latest.json | mechanism |
 | C382 | 真实检查点换路：descend 未到终点→ascend 到终点未收敛→上限退出；0 误停 | real cloud | docs/big_spiral_switch_real_latest.json | mechanism |
+| C384 | 外层按状态选路线：10000 场景；终点未收敛 100% 选 dialectic；无答案 0 次选 descend；非固定循环 | simulation | docs/route_selector_simulation_latest.json | mechanism |
