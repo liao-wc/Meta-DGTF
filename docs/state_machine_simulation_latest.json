@@ -1,0 +1,17 @@
+{
+  "schema": "dgtf.state_machine_simulation.v1",
+  "ts": "2026-11-05 13:03:26",
+  "ok": true,
+  "n": 20000,
+  "failed": 0,
+  "contracts": 12,
+  "wall_s": 0.712,
+  "routes": {
+    "descend": 2,
+    "ascend": 2,
+    "dialectic_descend": 5,
+    "dialectic_ascend": 5
+  },
+  "failures": [],
+  "max_visits": 11
+}

@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 332,
+ "n": 333,
  "counts": {
-  "mechanism": 192,
+  "mechanism": 193,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -3388,6 +3388,16 @@
    "status": "mechanism",
    "paths": [
     "docs/visit_contract_dry_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C335",
+   "status": "mechanism",
+   "paths": [
+    "docs/state_machine_simulation_latest.json"
    ],
    "exists": 1,
    "missing": [],
