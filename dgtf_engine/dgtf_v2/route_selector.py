@@ -92,3 +92,24 @@ def score_routes(pack: dict, history: list[dict], candidates: Iterable[dict]) ->
 def select_next_route(pack: dict, history: list[dict], candidates: list[dict]) -> dict | None:
     ranked = score_routes(pack, history, candidates)
     return ranked[0]["candidate"] if ranked else None
+
+
+def select_confident_portfolio(pack: dict, history: list[dict],
+                               candidates: list[dict]) -> dict | None:
+    """强信号才用信号路线；弱信号下选“最少尝试 + 信号序”。"""
+    if not candidates:
+        return None
+    g = (pack.get("layer_scheduler") or {})
+    st = g.get("state") or {}
+    vals = sorted([_num(st.get("unknown_n")), _num(st.get("threads_both")),
+                   _num(st.get("answers1"))], reverse=True)
+    ranked = score_routes(pack, history, candidates)
+    order = {x["route"]: i for i, x in enumerate(ranked)}
+    counts = {}
+    for h in history:
+        r = str(h.get("route") or "")
+        counts[r] = counts.get(r, 0) + 1
+    if not history and vals and vals[0] >= 2 and vals[1] <= 1:
+        return ranked[0]["candidate"] if ranked else candidates[0]
+    return min(candidates, key=lambda c: (counts.get(str(c.get("route") or ""), 0),
+                                          order.get(str(c.get("route") or ""), 99)))

@@ -1,0 +1,31 @@
+{
+  "schema": "dgtf.route_portfolio_simulation.v1",
+  "n_total": 120000,
+  "by_policy": {
+    "fixed": {
+      "success_rate": 0.9442,
+      "avg_attempts": 2.335
+    },
+    "random": {
+      "success_rate": 0.9195,
+      "avg_attempts": 2.279
+    },
+    "signal": {
+      "success_rate": 0.8582,
+      "avg_attempts": 2.281
+    },
+    "least": {
+      "success_rate": 0.9428,
+      "avg_attempts": 2.207
+    },
+    "portfolio": {
+      "success_rate": 0.9426,
+      "avg_attempts": 2.072
+    },
+    "confidence": {
+      "success_rate": 0.9441,
+      "avg_attempts": 2.083
+    }
+  },
+  "note": "信号首跳+最少尝试组合；目标超过固定循环94.65%"
+}

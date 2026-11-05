@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 401,
+ "n": 402,
  "counts": {
-  "mechanism": 261,
+  "mechanism": 262,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -4078,6 +4078,16 @@
    "status": "mechanism",
    "paths": [
     "docs/route_bandit_simulation_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C405",
+   "status": "mechanism",
+   "paths": [
+    "docs/route_portfolio_simulation_latest.json"
    ],
    "exists": 1,
    "missing": [],
