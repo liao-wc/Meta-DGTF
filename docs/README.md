@@ -50,7 +50,7 @@
 | `docs/ontology/relation_focus_gate_20261105.md` | **关系聚焦门**：子问题清单不得 ready |
 | `docs/ontology/candidate_vs_answer_conflict_20261105.md` | **候选 vs 答案冲突**：A 类矛盾可识别 |
 | `docs/项目状态快照_20261105.md` | **当前状态快照**：版本、证据、blockers |
-| `docs/ontology/readout_catalog_20261105.md` | **App 统一读数台**：13 类读数（ontology 存在时第 14 类）、带来源 |
+| `docs/ontology/readout_catalog_20261105.md` | **App 统一读数台**：14 类读数（ontology 固定入列）、带来源 |
 | `docs/ontology/entry_switch_dry_20261105.md` | **入口切换零成本**：descend→ascend 重执行前缀 |
 | `docs/ontology/nested_policy_dry_20261105.md` | **嵌套 policy 零成本**：子帧逐层返回 |
 | `docs/ontology/dialectic_entries_dry_20261105.md` | **dialectic 两入口零成本**：1→0→1 / 0→1→0 到 all |

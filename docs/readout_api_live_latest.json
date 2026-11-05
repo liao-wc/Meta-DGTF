@@ -3,7 +3,7 @@
     "readout":  {
                     "schema":  "dgtf.readout.v1",
                     "ok":  true,
-                    "n_categories":  13,
+                    "n_categories":  14,
                     "categories":  [
                                        {
                                            "id":  "route",
@@ -507,6 +507,31 @@
                                                              "label":  "道审",
                                                              "value":  "pending_human",
                                                              "source":  "ontology.dao"
+                                                         }
+                                                     ]
+                                       },
+                                       {
+                                           "id":  "ontology",
+                                           "title":  "DGTF 本体读数",
+                                           "source":  "dgtf_ontology",
+                                           "items":  [
+                                                         {
+                                                             "key":  "traversal",
+                                                             "label":  "traversal",
+                                                             "value":  "{\"policy\": \"dialectic\", \"reason\": \"题面含跨域/矛盾/深层语义\", \"order\": [\"0\", \"1\", \"both\", \"0\", \"1\", \"all\"], \"shadow\": true, \"executed\": false, \"note\": \"旧产物无 traversal_policy；本项是 shadow 计划，executed=false，未改变引擎层序\", \"explicit\": false}",
+                                                             "source":  "dgtf_ontology.traversal"
+                                                         },
+                                                         {
+                                                             "key":  "generativity",
+                                                             "label":  "generativity",
+                                                             "value":  "{\"new_probes\": 8, \"new_threads\": 26, \"meta_notes\": 11, \"events_total\": 45, \"note\": \"只记生成事件数量，不声称“创造性分数”\"}",
+                                                             "source":  "dgtf_ontology.generativity"
+                                                         },
+                                                         {
+                                                             "key":  "falsifiability",
+                                                             "label":  "falsifiability",
+                                                             "value":  "{\"residual_risks\": 0, \"reversal_terms\": 0, \"has_reversal_conditions\": false, \"note\": \"有残余风险且含反例条件才记 true；否则 false，不补分\"}",
+                                                             "source":  "dgtf_ontology.falsifiability"
                                                          }
                                                      ]
                                        }

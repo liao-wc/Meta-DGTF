@@ -5,6 +5,27 @@
  "risk_rows": 0,
  "rows": [
   {
+   "pack": "20261105_090731_如何理解创造与秩序的关系.packed.json",
+   "qtype": "decision",
+   "actual": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "selected": [
+    "all"
+   ],
+   "execution": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "skipped": [],
+   "risks": []
+  },
+  {
    "pack": "20261105_084911_如何理解创造与秩序的关系.packed.json",
    "qtype": "decision",
    "actual": [
@@ -379,28 +400,6 @@
     "all"
    ],
    "selected": [
-    "all"
-   ],
-   "execution": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "skipped": [],
-   "risks": []
-  },
-  {
-   "pack": "20261104_233453_如何理解创造与秩序的关系.packed.json",
-   "qtype": "decision",
-   "actual": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "selected": [
-    "both",
     "all"
    ],
    "execution": [
