@@ -39,6 +39,12 @@ def score_routes(pack: dict, history: list[dict], candidates: Iterable[dict]) ->
         inferred = "dialectic"
     else:
         inferred = "explore"
+    try:
+        from dgtf_v2.subgoal import infer_subgoal as _isg
+        _sg = _isg(str(pack.get("question") or ""), st)
+        _family = str(_sg.get("route_family") or "")
+    except Exception:  # noqa: BLE001
+        _family = ""
     counts = {}
     for h in history:
         r = str(h.get("route") or "")
@@ -47,6 +53,8 @@ def score_routes(pack: dict, history: list[dict], candidates: Iterable[dict]) ->
     for c in candidates:
         r = str(c.get("route") or "")
         s = 1.0
+        if _family and r.startswith(_family):
+            s += 2.5
         if inferred == "descend" and r in ("descend", "dialectic_descend"):
             s += 4.0
         elif inferred == "ascend" and r in ("ascend", "dialectic_ascend"):
