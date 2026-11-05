@@ -438,3 +438,4 @@
 | C426 | 可靠性校准融合：91.98% > 最佳单源83.14%；log-odds 权重 question1.01/dec1.24/runtime0.833 | simulation | docs/oracle_sources_calibrated_latest.json | mechanism |
 | C427 | 校准融合接入 dgtf_oracle（choose_fused/CLI selector）：construct→ascend，integration→dialectic | unit | scripts/test_dgtf_oracle_fused.py | mechanism |
 | C428 | 真实融合 oracle：descend检查点→fused选ascend→收敛 stop；411s | real cloud | docs/big_spiral_oracle_fused_real_latest.json | mechanism |
+| C429 | 真实 oracle 案例矩阵：4/4 两次尝试收敛；4 种路线组合；n=4 不宣称优劣 | real cloud | docs/real_oracle_case_matrix_latest.json | mechanism |
