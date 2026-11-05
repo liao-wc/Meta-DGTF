@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 343,
+ "n": 344,
  "counts": {
-  "mechanism": 203,
+  "mechanism": 204,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -3498,6 +3498,16 @@
    "status": "mechanism",
    "paths": [
     "docs/real_route_matrix_after_recharge_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C346",
+   "status": "mechanism",
+   "paths": [
+    "docs/real_policy_jump_subgoal_latest.json"
    ],
    "exists": 1,
    "missing": [],
