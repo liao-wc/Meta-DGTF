@@ -437,3 +437,4 @@
 | C425 | 多来源 oracle 融合负结果：朴素融合66.6%，低于最佳单源77.6%；融合需校准 | simulation | docs/oracle_sources_simulation_latest.json | mechanism |
 | C426 | 可靠性校准融合：91.98% > 最佳单源83.14%；log-odds 权重 question1.01/dec1.24/runtime0.833 | simulation | docs/oracle_sources_calibrated_latest.json | mechanism |
 | C427 | 校准融合接入 dgtf_oracle（choose_fused/CLI selector）：construct→ascend，integration→dialectic | unit | scripts/test_dgtf_oracle_fused.py | mechanism |
+| C428 | 真实融合 oracle：descend检查点→fused选ascend→收敛 stop；411s | real cloud | docs/big_spiral_oracle_fused_real_latest.json | mechanism |
