@@ -7,10 +7,14 @@
     "cache_tag":  "2.3.10-safe-restart",
     "has_sidebar_button":  true,
     "button_hidden_default":  true,
+    "footer_button_absolute":  true,
+    "button_small":  true,
+    "hint_hidden":  true,
     "has_version_check":  true,
     "has_enter_handler":  true,
     "has_restart_handler":  true,
     "has_busy_guard":  true,
     "has_hide_logic":  true,
+    "has_hover_title":  true,
     "has_fresh_dashboard":  true
 }

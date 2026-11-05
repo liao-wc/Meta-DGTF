@@ -2912,6 +2912,8 @@ function fmtReadoutVal(v) {
 async function loadLatestReadout() {
   const box = document.getElementById('stats-body');
   if (!box) return;
+  const old = box.querySelector('.dash-readout');
+  if (old) old.remove();
   try {
     const d = await api('/api/readout/latest');
     if (!d || !d.ok) return;
@@ -2920,7 +2922,8 @@ async function loadLatestReadout() {
     let html = '<div class="dash-readout">'
       + '<div class="dash-cap-head"><span class="chip">最新产物统一读数</span>'
       + '<span class="dash-cap-note">' + esc(String(d.name || '')) + ' · '
-      + esc(String(r.n_categories || cats.length)) + ' 类</span></div>';
+      + esc(String(r.n_categories || cats.length)) + ' 类</span>'
+      + '<button type="button" class="readout-refresh">刷新</button></div>';
     cats.forEach(function (c) {
       const items = (c.items || []).map(function (i) {
         return esc(String(i.label || i.key || '')) + '：' + esc(fmtReadoutVal(i.value));
@@ -7955,8 +7958,12 @@ async function checkAppVersion(silent) {
     if (r.available) {
       btn.hidden = false;
       btn.classList.add('has-new');
-      btn.textContent = '进入新版本 ' + r.latest;
-      if (hint) { hint.hidden = false; hint.textContent = r.backend_changed ? '新版本可用（含后端）' : '新前端缓存可用'; }
+      btn.textContent = '进入新版本';
+      const _kind = r.backend_changed ? '含后端改动，点击后自动重启服务再载入' : '仅前端缓存变化，点击后直接载入';
+      btn.title = '发现新版本 ' + (r.latest || '') + '：' + _kind;
+      btn.setAttribute('aria-label', btn.title);
+      btn.setAttribute('data-tip', btn.title);
+      if (hint) { hint.hidden = true; hint.textContent = ''; }
       btn.setAttribute('data-latest', r.latest || '');
       btn.setAttribute('data-url', r.url || '/');
       if (!silent) alert('发现新版本 ' + r.latest + '，点击「进入新版本」载入。');
@@ -7964,6 +7971,9 @@ async function checkAppVersion(silent) {
       btn.hidden = true;
       btn.classList.remove('has-new');
       btn.textContent = '进入新版本';
+      btn.title = '已是最新版本：' + (r.current || '');
+      btn.setAttribute('aria-label', btn.title);
+      btn.setAttribute('data-tip', btn.title);
       if (hint) { hint.hidden = true; hint.textContent = ''; }
       btn.setAttribute('data-latest', '');
       btn.setAttribute('data-url', r.url || '/');
@@ -8006,6 +8016,13 @@ document.addEventListener('DOMContentLoaded', function () {
   const btn = document.getElementById('btn-new-version');
   if (btn) btn.addEventListener('click', enterNewVersion);
   setTimeout(function () { checkAppVersion(true); }, 1600);
+});
+
+document.addEventListener('click', async function (e) {
+  const b = e.target && e.target.closest ? e.target.closest('.readout-refresh') : null;
+  if (!b) return;
+  b.disabled = true;
+  try { await loadLatestReadout(); } finally { b.disabled = false; }
 });
 
 document.addEventListener('DOMContentLoaded', init);
