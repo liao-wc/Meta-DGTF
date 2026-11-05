@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 379,
+ "n": 380,
  "counts": {
-  "mechanism": 239,
+  "mechanism": 240,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -3858,6 +3858,16 @@
    "status": "mechanism",
    "paths": [
     "docs/big_spiral_real_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C382",
+   "status": "mechanism",
+   "paths": [
+    "docs/big_spiral_switch_real_latest.json"
    ],
    "exists": 1,
    "missing": [],
