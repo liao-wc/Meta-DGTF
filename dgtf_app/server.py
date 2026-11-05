@@ -151,18 +151,31 @@ def _file_mtime(path: Path) -> float:
         return 0.0
 
 
-def _latest_readout_payload() -> dict:
-    """最近一个真正执行过层的产物的 14 类统一读数；供 API 与 dashboard 共用。"""
+_LR_CACHE = {"ts": 0.0, "payload": None}
+_LR_TTL = 15.0
+
+
+def _latest_readout_payload(force: bool = False) -> dict:
+    """最近一个真正执行过层的产物的 14 类统一读数；带 15s 缓存，供 API 与 dashboard 共用。"""
+    now = time.time()
+    cached = _LR_CACHE.get("payload")
+    if (not force and isinstance(cached, dict)
+            and (now - float(_LR_CACHE.get("ts") or 0.0)) < _LR_TTL):
+        return cached
     try:
-        recs = sorted(oi.scan(force=True),
+        # 不强制重建 outputs 索引：dashboard 打开时不能再做一次全库扫描。
+        recs = sorted(oi.scan(force=force),
                       key=lambda r: float(r.get("mtime") or 0), reverse=True)
         for r in recs:
             if str(r.get("kind") or "") != "md" or not r.get("has_packed"):
                 continue
             packed = oi.read_packed(str(r.get("name") or ""))
             if ((packed.get("layer_scheduler") or {}).get("executed_layers")):
-                return {"ok": True, "name": str(r.get("name") or ""),
-                        "readout": roc.build_readout(packed)}
+                out = {"ok": True, "name": str(r.get("name") or ""),
+                       "readout": roc.build_readout(packed)}
+                _LR_CACHE["ts"] = now
+                _LR_CACHE["payload"] = out
+                return out
         return {"ok": False, "error": "没有可读的最近产物"}
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": str(exc)}
@@ -9593,7 +9606,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(_router_status())
 
         if p == "/api/readout/latest":
-            _lr = _latest_readout_payload()
+            _lr = _latest_readout_payload(
+                force=str((q.get("fresh") or [""])[0]) in ("1", "true", "yes"))
             if not _lr.get("ok"):
                 return self._json(_lr, 404)
             return self._json(_lr)
@@ -11805,6 +11819,11 @@ def main() -> int:
         print("  DSH 守护恢复失败（忽略）：" + str(_e))
 
     print("  Ctrl+C 停止")
+    try:
+        import threading as _th
+        _th.Thread(target=_latest_readout_payload, daemon=True).start()
+    except Exception:  # noqa: BLE001
+        pass
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
