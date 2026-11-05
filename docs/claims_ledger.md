@@ -342,3 +342,4 @@
 | C329 | 真云 dialectic descend one-round 完整到达 all：1,0,1,both,all，各层 rounds_run=1/rounds_cap=1 | real cloud | docs/cloud_dialectic_one_round_full_latest.json | mechanism |
 | C330 | 层访问默认 1 圈；带小目标/小问题的跳转访问可在层内多圈（上限 DGTF_LAYER_SUBGOAL_MAX，默认3），解决后回路线 | engine source | dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.3.1.py | mechanism |
 | C331 | 离线灵魂验收 9/9：三入口/单圈/小目标/App读数台/真跑证据 | acceptance | docs/acceptance_dgtf_soul_latest.json | mechanism |
+| C332 | dry 路由矩阵 4/4：descend 1→0、ascend 0→1、dialectic descend 1,0,1,both,all、dialectic ascend 0,1,0,both,all，均 reached_end 且各层一圈 | dry route | docs/route_matrix_dry_latest.json | mechanism |

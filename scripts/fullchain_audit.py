@@ -20,6 +20,26 @@ sys.path.insert(0, str(ROOT / "scripts"))
 def _latest_pack():
     fs = sorted((ROOT / "outputs").glob("*.packed.json"),
                 key=lambda p: p.stat().st_mtime, reverse=True)
+    for p in fs:
+        try:
+            d = json.loads(p.read_text(encoding="utf-8", errors="replace"))
+            if ((d.get("layer_scheduler") or {}).get("goal") or {}).get("reached_end") is not True:
+                continue
+            views = d.get("views") or {}
+            if any("dry-layer" in str((v or {}).get("stop_reason") or "")
+                   for v in views.values() if isinstance(v, dict)):
+                continue
+            return p
+        except Exception:  # noqa: BLE001
+            continue
+    # 没有 completed 时退回最近一个真正执行过层的产物
+    for p in fs:
+        try:
+            d = json.loads(p.read_text(encoding="utf-8", errors="replace"))
+            if (d.get("layer_scheduler") or {}).get("executed_layers"):
+                return p
+        except Exception:  # noqa: BLE001
+            continue
     return fs[0] if fs else None
 
 

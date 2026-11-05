@@ -1,0 +1,148 @@
+{
+  "schema": "dgtf.route_matrix_dry.v1",
+  "ts": "2026-11-05 12:29:02",
+  "ok": true,
+  "cases": [
+    {
+      "name": "descend",
+      "rc": 0,
+      "pack": "20261105_122730_路由矩阵验收-descend.packed.json",
+      "policy": "descend",
+      "start": "1",
+      "end": "0",
+      "start_layers": [
+        "1",
+        "0"
+      ],
+      "start_completed": true,
+      "reached_end": true,
+      "executed": [
+        "1",
+        "0"
+      ],
+      "rounds": {
+        "1": [
+          1,
+          1
+        ],
+        "0": [
+          1,
+          1
+        ]
+      },
+      "ok": true
+    },
+    {
+      "name": "ascend",
+      "rc": 0,
+      "pack": "20261105_122801_路由矩阵验收-ascend.packed.json",
+      "policy": "ascend",
+      "start": "0",
+      "end": "1",
+      "start_layers": [
+        "0",
+        "1"
+      ],
+      "start_completed": true,
+      "reached_end": true,
+      "executed": [
+        "0",
+        "1"
+      ],
+      "rounds": {
+        "0": [
+          1,
+          1
+        ],
+        "1": [
+          1,
+          1
+        ]
+      },
+      "ok": true
+    },
+    {
+      "name": "dialectic_descend",
+      "rc": 0,
+      "pack": "20261105_122832_路由矩阵验收-dialectic_des.packed.json",
+      "policy": "dialectic",
+      "start": "1",
+      "end": "all",
+      "start_layers": [
+        "1",
+        "0",
+        "1"
+      ],
+      "start_completed": true,
+      "reached_end": true,
+      "executed": [
+        "1",
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "rounds": {
+        "0": [
+          1,
+          1
+        ],
+        "1": [
+          1,
+          1
+        ],
+        "both": [
+          1,
+          1
+        ],
+        "all": [
+          1,
+          1
+        ]
+      },
+      "ok": true
+    },
+    {
+      "name": "dialectic_ascend",
+      "rc": 0,
+      "pack": "20261105_122901_路由矩阵验收-dialectic_asc.packed.json",
+      "policy": "dialectic",
+      "start": "0",
+      "end": "all",
+      "start_layers": [
+        "0",
+        "1",
+        "0"
+      ],
+      "start_completed": true,
+      "reached_end": true,
+      "executed": [
+        "0",
+        "1",
+        "0",
+        "both",
+        "all"
+      ],
+      "rounds": {
+        "1": [
+          1,
+          1
+        ],
+        "0": [
+          1,
+          1
+        ],
+        "both": [
+          1,
+          1
+        ],
+        "all": [
+          1,
+          1
+        ]
+      },
+      "ok": true
+    }
+  ],
+  "note": "zero-API dry route matrix; real API not used"
+}

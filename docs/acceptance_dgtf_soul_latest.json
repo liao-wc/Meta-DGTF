@@ -1,6 +1,6 @@
 {
   "schema": "dgtf.soul_acceptance.v1",
-  "ts": "2026-11-05 12:26:11",
+  "ts": "2026-11-05 12:33:26",
   "ok": true,
   "checks": [
     {
@@ -90,6 +90,16 @@
       ],
       "rc": 0,
       "stdout_tail": "TOTAL 0 FAIL\n",
+      "stderr_tail": "",
+      "ok": true
+    },
+    {
+      "name": "route_matrix_dry",
+      "cmd": [
+        "scripts/test_route_matrix_dry.py"
+      ],
+      "rc": 0,
+      "stdout_tail": "TOTAL 0 FAIL dry route matrix 4/4\n",
       "stderr_tail": "",
       "ok": true
     }
