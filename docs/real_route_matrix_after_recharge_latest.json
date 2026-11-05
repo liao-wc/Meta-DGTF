@@ -1,0 +1,189 @@
+{
+  "schema": "dgtf.real_route_matrix_after_recharge.v1",
+  "routes": {
+    "descend": {
+      "source": "20261105_134530_如何理解创造与秩序的关系.packed.json",
+      "policy": "descend",
+      "start": "1",
+      "start_layers": [
+        "1",
+        "0"
+      ],
+      "start_completed": true,
+      "end": "0",
+      "reached_end": true,
+      "executed": [
+        "1",
+        "0"
+      ],
+      "rounds": {
+        "1": [
+          1,
+          1
+        ],
+        "0": [
+          1,
+          1
+        ]
+      },
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "contract_missing": [
+        "确定的部分",
+        "被打破/失效的部分",
+        "退回 0 的残余",
+        "证伪条件"
+      ],
+      "audit_coverage": 0.0,
+      "audit_missing": [
+        "确定的部分",
+        "被打破/失效的部分",
+        "退回 0 的残余",
+        "证伪条件"
+      ],
+      "tokens": 107873,
+      "calls": 25
+    },
+    "ascend": {
+      "source": "20261105_135421_如何理解创造与秩序的关系.packed.json",
+      "policy": "ascend",
+      "start": "0",
+      "start_layers": [
+        "0",
+        "1"
+      ],
+      "start_completed": true,
+      "end": "1",
+      "reached_end": true,
+      "executed": [
+        "0",
+        "1"
+      ],
+      "rounds": {
+        "0": [
+          1,
+          1
+        ],
+        "1": [
+          1,
+          1
+        ]
+      },
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "contract_missing": [
+        "仍然空白的部分",
+        "证伪条件"
+      ],
+      "audit_coverage": 0.5,
+      "audit_missing": [
+        "仍然空白的部分",
+        "证伪条件"
+      ],
+      "tokens": 115299,
+      "calls": 26
+    },
+    "dialectic_ascend": {
+      "source": "20261105_140529_如何理解创造与秩序的关系.packed.json",
+      "policy": "dialectic",
+      "start": "0",
+      "start_layers": [
+        "0",
+        "1",
+        "0"
+      ],
+      "start_completed": true,
+      "end": "all",
+      "reached_end": true,
+      "executed": [
+        "0",
+        "1",
+        "0",
+        "both",
+        "all"
+      ],
+      "rounds": {
+        "1": [
+          1,
+          1
+        ],
+        "0": [
+          1,
+          1
+        ],
+        "both": [
+          1,
+          1
+        ],
+        "all": [
+          1,
+          1
+        ]
+      },
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "contract_missing": [
+        "整合后的回答",
+        "保留的张力/未判定",
+        "残余风险",
+        "证伪条件"
+      ],
+      "audit_coverage": 0.0,
+      "audit_missing": [
+        "整合后的回答",
+        "保留的张力/未判定",
+        "残余风险",
+        "证伪条件"
+      ],
+      "tokens": 377012,
+      "calls": 51
+    },
+    "dialectic_descend": {
+      "source": "20261105_115823_如何理解创造与秩序的关系.packed.json",
+      "policy": "dialectic",
+      "start": "1",
+      "start_layers": [
+        "1",
+        "0",
+        "1"
+      ],
+      "start_completed": true,
+      "end": "all",
+      "reached_end": true,
+      "executed": [
+        "1",
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "rounds": {
+        "0": [
+          1,
+          1
+        ],
+        "1": [
+          1,
+          1
+        ],
+        "both": [
+          1,
+          1
+        ],
+        "all": [
+          1,
+          1
+        ]
+      },
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "contract_missing": null,
+      "audit_coverage": null,
+      "audit_missing": null,
+      "tokens": 341658,
+      "calls": 47
+    }
+  },
+  "note": "真云路线矩阵；回答契约仍不完整",
+  "ok": true
+}

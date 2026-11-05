@@ -1,6 +1,6 @@
 {
   "schema": "dgtf.soul_acceptance.v1",
-  "ts": "2026-11-05 13:26:10",
+  "ts": "2026-11-05 14:18:52",
   "ok": true,
   "checks": [
     {
@@ -40,6 +40,16 @@
       ],
       "rc": 0,
       "stdout_tail": "TOTAL 0 FAIL full one-round dialectic real 1,0,1,both,all\n",
+      "stderr_tail": "",
+      "ok": true
+    },
+    {
+      "name": "real_route_matrix_after_recharge",
+      "cmd": [
+        "scripts/test_real_route_matrix_after_recharge.py"
+      ],
+      "rc": 0,
+      "stdout_tail": "TOTAL 0 FAIL real route matrix after recharge 4/4\n",
       "stderr_tail": "",
       "ok": true
     },
@@ -109,7 +119,7 @@
         "scripts/test_zero_cloud_e2e.py"
       ],
       "rc": 0,
-      "stdout_tail": " \"wall_s\": 4.75, \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.3.15\", \"live_name\": \"20261105_132522_证伪要求验收.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
+      "stdout_tail": "_s\": 5.07, \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.3.15\", \"live_name\": \"20261105_141541_如何理解创造与秩序的关系.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
       "stderr_tail": "",
       "ok": true
     },
@@ -159,7 +169,7 @@
         "scripts/test_task_scenario_simulation.py"
       ],
       "rc": 0,
-      "stdout_tail": "TOTAL 0 FAIL task scenario simulation 18000/18000\n",
+      "stdout_tail": "TOTAL 0 FAIL task scenario simulation 31800/31800\n",
       "stderr_tail": "",
       "ok": true
     },

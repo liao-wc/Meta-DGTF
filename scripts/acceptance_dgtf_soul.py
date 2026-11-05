@@ -16,6 +16,7 @@ CHECKS = [
     ('revisit_one_round_dry', ['scripts/test_revisit_one_round_dry.py']),
     ('nested_policy_one_round_dry', ['scripts/test_nested_policy_one_round_dry.py']),
     ('one_round_full_real_evidence', ['scripts/test_one_round_full_real.py']),
+    ('real_route_matrix_after_recharge', ['scripts/test_real_route_matrix_after_recharge.py']),
     ('layer_one_round_real_evidence', ['scripts/test_layer_one_round_real.py']),
     ('app_version_entry_live', ['scripts/test_app_version_entry_live.py']),
     ('dashboard_readout_live', ['scripts/test_dashboard_readout_live.py']),
