@@ -1,0 +1,27 @@
+{
+  "schema": "dgtf.real_state_explore.v1",
+  "source": "20261106_040757_规则如何影响创新.packed.json",
+  "executed": [
+    "0",
+    "1",
+    "0"
+  ],
+  "state_explore_jumps": [
+    {
+      "layer": "both",
+      "action": "jump_request",
+      "why": "状态探索：未访问层 both（信号推断）",
+      "entry_policy": "dialectic",
+      "enforced": true,
+      "shadow": false
+    }
+  ],
+  "paused": true,
+  "budget": {
+    "raw_max_tokens": 300000,
+    "effective_stop": 240000,
+    "used_tokens": 243984,
+    "hard_hit": true
+  },
+  "note": "真实状态探索已请求未访问层 both；但预算/policy 帧在到达前截断，未完成四层覆盖"
+}
