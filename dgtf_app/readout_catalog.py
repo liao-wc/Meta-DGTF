@@ -126,6 +126,12 @@ def build_readout(packed: dict | None) -> dict:
         route_items.append(_item("visit_contracts", "访问契约（层:小目标/圈数）",
                                  "；".join(_vs),
                                  "layer_scheduler.trace.visit_contract"))
+    _sd = p.get("solve_decision") if isinstance(p, dict) else {}
+    if isinstance(_sd, dict) and _sd.get("schema"):
+        route_items.append(_item(
+            "solve_stop", "停止/检查点",
+            ("停止：" if _sd.get("stop") else "不停：") + str(_sd.get("reason") or ""),
+            "solve_decision"))
     _rc = p.get("route_contract_audit") if isinstance(p, dict) else {}
     if isinstance(_rc, dict) and _rc.get("schema"):
         route_items.append(_item(

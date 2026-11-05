@@ -1,0 +1,89 @@
+{
+  "schema": "dgtf.real_solve_stop.v1",
+  "rows": [
+    {
+      "source": "outputs/20261105_190800_规则如何影响创新.packed.json",
+      "reached_end": true,
+      "coverage": 1.0,
+      "thesis": true,
+      "answer_ready": false,
+      "decision": {
+        "schema": "dgtf.solve_decision.v1",
+        "stop": true,
+        "solve_stop": false,
+        "converge_stop": true,
+        "checkpoint_only": false,
+        "route_end_reached": true,
+        "answer_contract_coverage": 1.0,
+        "thesis_converged": true,
+        "has_answer": true,
+        "reason": "命题收敛且回答契约完整",
+        "note": "到达路线终点不是硬停；只有解决或收敛才停"
+      }
+    },
+    {
+      "source": "outputs/20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "reached_end": false,
+      "coverage": 0.0,
+      "thesis": null,
+      "answer_ready": false,
+      "decision": {
+        "schema": "dgtf.solve_decision.v1",
+        "stop": false,
+        "solve_stop": false,
+        "converge_stop": false,
+        "checkpoint_only": false,
+        "route_end_reached": false,
+        "answer_contract_coverage": 0.0,
+        "thesis_converged": false,
+        "has_answer": false,
+        "reason": "尚未到终点，继续",
+        "note": "到达路线终点不是硬停；只有解决或收敛才停"
+      }
+    },
+    {
+      "source": "outputs/20261105_173812_如何理解创造与秩序的关系.packed.json",
+      "reached_end": true,
+      "coverage": 1.0,
+      "thesis": true,
+      "answer_ready": false,
+      "decision": {
+        "schema": "dgtf.solve_decision.v1",
+        "stop": true,
+        "solve_stop": false,
+        "converge_stop": true,
+        "checkpoint_only": false,
+        "route_end_reached": true,
+        "answer_contract_coverage": 1.0,
+        "thesis_converged": true,
+        "has_answer": true,
+        "reason": "命题收敛且回答契约完整",
+        "note": "到达路线终点不是硬停；只有解决或收敛才停"
+      }
+    },
+    {
+      "source": "_audit_tmp/evidence/20261105_172148_如何理解创造与秩序的关系.packed.json",
+      "reached_end": true,
+      "coverage": 1.0,
+      "thesis": null,
+      "answer_ready": false,
+      "decision": {
+        "schema": "dgtf.solve_decision.v1",
+        "stop": false,
+        "solve_stop": false,
+        "converge_stop": false,
+        "checkpoint_only": true,
+        "route_end_reached": true,
+        "answer_contract_coverage": 1.0,
+        "thesis_converged": false,
+        "has_answer": true,
+        "reason": "仅到路线终点，未收敛/未解决",
+        "note": "到达路线终点不是硬停；只有解决或收敛才停"
+      }
+    }
+  ],
+  "n": 4,
+  "n_stop": 2,
+  "n_checkpoint": 1,
+  "note": "真实 pack 的停止/检查点判定；到终点不等于停"
+}
