@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 396,
+ "n": 398,
  "counts": {
-  "mechanism": 256,
+  "mechanism": 258,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -4028,6 +4028,26 @@
    "status": "mechanism",
    "paths": [
     "docs/real_p3_switch_converge_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C400",
+   "status": "mechanism",
+   "paths": [
+    "docs/boundary_matrix_simulation_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C401",
+   "status": "mechanism",
+   "paths": [
+    "docs/P5_human_review_package.md"
    ],
    "exists": 1,
    "missing": [],
