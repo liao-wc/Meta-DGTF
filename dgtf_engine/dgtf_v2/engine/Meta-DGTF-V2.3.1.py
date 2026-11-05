@@ -32842,6 +32842,28 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
                 f.write(f"**view 显形**：\n\n{conf['manifest']}\n\n")
             f.write("---\n\n")
 
+    # ★ 最终保存前再执行一次回答契约门，防止后续 quality 重算把 answer_ready 翻回 true。
+    try:
+        from dgtf_v2.visit_contract import audit_answer_text as _aat_final
+        _pol_final = str(((result.get("layer_scheduler") or {}).get("goal") or {}).get("policy") or "dialectic")
+        _ans_final = str(((result.get("quality") or {}).get("answer_summary") or {}).get("answer") or "")
+        if _ans_final:
+            result["route_answer_audit"] = _aat_final(_pol_final, _ans_final)
+        _ra_final = result.get("route_answer_audit") or {}
+        if _ra_final.get("missing"):
+            _q_final = result.setdefault("quality", {})
+            _q_final["answer_contract_missing"] = list(_ra_final.get("missing") or [])
+            _q_final["answer_ready"] = False
+            _q_final["answer_quality"] = "unverified"
+            _q_final["answer_ready_reason"] = (
+                "路线回答契约缺失：" + "、".join(
+                    map(str, _q_final["answer_contract_missing"])))
+            for _ak in ("answer_summary",):
+                _as = result.get(_ak)
+                if isinstance(_as, dict):
+                    _as["answer_ready"] = False
+    except Exception:  # noqa: BLE001
+        pass
     try:
         _md_so_far = md.read_text(encoding="utf-8")
         with open(md, "a", encoding="utf-8") as _fa:
