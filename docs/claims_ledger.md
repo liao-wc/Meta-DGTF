@@ -416,3 +416,4 @@
 | C404 | 路线 bandit 20k：86.28% 仍低于固定循环94.65%；上下文信号不足，负结果 | simulation | docs/route_bandit_simulation_latest.json | mechanism |
 | C405 | 信心组合选路：成功94.41%≈固定94.42%，平均尝试2.083<2.335 | simulation | docs/route_portfolio_simulation_latest.json | mechanism |
 | C406 | state_jump_policy 以 DGTF_STATE_JUMP_EXPLORE 接入 LayerScheduler.auto_request，默认 off | engine | scripts/test_state_jump_engine.py | mechanism |
+| C407 | 真实状态探索请求未访问层 both；预算在到达前截断，未完成覆盖 | real cloud | docs/real_state_explore_latest.json | mechanism |
