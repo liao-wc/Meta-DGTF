@@ -126,6 +126,15 @@ def build_readout(packed: dict | None) -> dict:
         route_items.append(_item("visit_contracts", "访问契约（层:小目标/圈数）",
                                  "；".join(_vs),
                                  "layer_scheduler.trace.visit_contract"))
+    _rep = p.get("route_answer_repair") if isinstance(p, dict) else {}
+    if isinstance(_rep, dict) and _rep.get("schema"):
+        route_items.append(_item(
+            "answer_repair", "回答契约修复",
+            "%s→%s；缺项 %s→%s" % (
+                _rep.get("coverage_before"), _rep.get("coverage_after"),
+                "、".join(map(str, _rep.get("missing_before") or [])) or "无",
+                "、".join(map(str, _rep.get("missing_after") or [])) or "无"),
+            "route_answer_repair"))
     _aa = p.get("route_answer_audit") if isinstance(p, dict) else {}
     if isinstance(_aa, dict) and _aa.get("schema"):
         _cov = _aa.get("coverage")
