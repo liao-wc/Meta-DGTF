@@ -106,7 +106,8 @@ async function api(path, opts) {
   // 浏览器原始 "signal is aborted without reason"。
   const _slowRead = /\/api\/dsh\/current\/(events|messages)/.test(path);
   const _libraryRead = /\/api\/(library\/web|outputs)(\?|$)/.test(path);
-  const _timeoutMs = _slowRead ? 90000 : (_libraryRead ? 60000 : 30000);
+  const _dashboardRead = /\/api\/dashboard(\?|$)/.test(path);
+  const _timeoutMs = (_slowRead || _dashboardRead) ? 90000 : (_libraryRead ? 60000 : 30000);
   const _ctrl = new AbortController();
   const _timer = setTimeout(function () { _ctrl.abort(); }, _timeoutMs);
   if (!opts.signal) opts = Object.assign({}, opts, { signal: _ctrl.signal });
@@ -2828,7 +2829,10 @@ function renderDash(d) {
     _reHtml += '</div>';
   }
   const _lr = d.live_readout;
-  const _liveHtml = (_lr && _lr.ok) ? liveReadoutHtml(_lr) : '';
+  const _liveHtml = (_lr && _lr.ok) ? liveReadoutHtml(_lr)
+    : '<div class="dash-readout"><div class="dash-cap-head">'
+      + '<span class="chip">Live 读数 · 14 类</span>'
+      + '<span class="dash-cap-note">加载中…</span></div></div>';
   box.innerHTML = rows.join('') + _rHtml + _fidHtml
     + '<div id="dash-live-readout">' + _liveHtml + '</div>' + _reHtml + _capHtml;
   const asof = $('#stats-asof');
