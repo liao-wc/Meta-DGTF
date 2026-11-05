@@ -1,0 +1,31 @@
+{
+  "schema": "dgtf.big_spiral_runner_simulation.v1",
+  "n": 5000,
+  "n_stop": 4776,
+  "n_bad": 0,
+  "avg_calls": 2.2,
+  "samples": [
+    {
+      "n": 2,
+      "success": 3,
+      "calls": 3,
+      "stop": true,
+      "ok": true
+    },
+    {
+      "n": 1,
+      "success": 2,
+      "calls": 2,
+      "stop": true,
+      "ok": true
+    },
+    {
+      "n": 2,
+      "success": 2,
+      "calls": 2,
+      "stop": true,
+      "ok": true
+    }
+  ],
+  "note": "checkpoint 后换路；解决/收敛即停"
+}

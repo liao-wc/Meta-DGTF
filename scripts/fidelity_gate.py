@@ -395,6 +395,8 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_real_small_spiral.py"])})
     out["checks"].append({"name": "minimal_big_spiral_simulation",
                           "result": _run([PY, "scripts/test_minimal_big_spiral_simulation.py"])})
+    out["checks"].append({"name": "big_spiral_runner",
+                          "result": _run([PY, "scripts/test_big_spiral_runner.py"])})
     out["checks"].append({"name": "readout_repair",
                           "result": _run([PY, "scripts/test_readout_repair.py"])})
     out["checks"].append({"name": "blind_review_repair",
