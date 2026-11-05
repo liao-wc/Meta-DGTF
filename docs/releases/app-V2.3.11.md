@@ -4,7 +4,7 @@
 
 ## 1. Live 读数
 - `/api/dashboard` 直接返回 `live_readout`；
-- `live_readout` 带 15 秒缓存，服务启动时后台预热，避免 dashboard 打开时再全库扫描；
+- `live_readout` 带 15 秒缓存，服务启动时**同步预热**，避免 dashboard 首次打开再全库扫描；
 - `/api/readout/latest` 支持 `?fresh=1` 强制刷新；
 - 读数台在「初衷保真」后同步渲染 14 类 Live 读数，不再依赖二次异步请求；
 - 仍保留 `/api/readout/latest` 和「刷新」按钮作为回退；

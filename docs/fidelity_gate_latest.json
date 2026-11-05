@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.fidelity_gate.v1",
- "ts": "2026-11-05 10:06:01",
+ "ts": "2026-11-05 10:12:29",
  "checks": [
   {
    "name": "trace_invariants",

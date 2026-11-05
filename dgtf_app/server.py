@@ -11820,10 +11820,10 @@ def main() -> int:
 
     print("  Ctrl+C 停止")
     try:
-        import threading as _th
-        _th.Thread(target=_latest_readout_payload, daemon=True).start()
-    except Exception:  # noqa: BLE001
-        pass
+        print("  预热读数台 Live 读数…", flush=True)
+        _latest_readout_payload()
+    except Exception as _e:  # noqa: BLE001
+        print("  读数台预热失败（忽略）：%s" % _e, flush=True)
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
