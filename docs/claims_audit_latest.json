@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 390,
+ "n": 391,
  "counts": {
-  "mechanism": 250,
+  "mechanism": 251,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -3968,6 +3968,16 @@
    "status": "mechanism",
    "paths": [
     "scripts/test_minimal_engine_wiring.py"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C394",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_deferred_stop_reason.py"
    ],
    "exists": 1,
    "missing": [],

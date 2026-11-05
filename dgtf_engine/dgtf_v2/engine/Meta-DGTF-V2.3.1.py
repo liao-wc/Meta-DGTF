@@ -8664,6 +8664,10 @@ class View:
     #: [停因级联] 主因（最高优先级的那条）—— ★ 不变量：它必须出现在
     #:   `stop_reason` 里（报告的原因不能是「没触发的那个」）。
     stop_primary: str = ""
+    #: [停因候选] 被 uncovered gate 推迟的自然停因；最终主因可能是预算，
+    #: 但“本可停”的原因不能丢。
+    deferred_stop_reason: str = ""
+    deferred_stop_reasons: List[str] = field(default_factory=list)
     #: [截断两向记账] 省了多少圈 / 丢了几个 core 问项（**两面分开报**）。
     cut_two_way: dict = field(default_factory=dict)
     #: [发散三态 / 回滚指针] 收敛/停滞/发散 + 历史最佳圈的指针。
@@ -21060,6 +21064,8 @@ class MetaDGTF:
                 goal_hit=_goal_hit, goal_why=_goal_why,
                 anytime_ok=_any_ok, round_log=round_log)
             if stop_reasons and rounds_n > 1:
+                view.deferred_stop_reasons = list(stop_reasons)
+                view.deferred_stop_reason = " + ".join(stop_reasons)
                 (stop_reasons, uncovered_streak, _prev_missed_n,
                  _def_note) = self._uncovered_gate(
                     view, stop_reasons, uncovered_streak, _prev_missed_n,
