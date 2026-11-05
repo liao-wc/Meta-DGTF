@@ -20,6 +20,7 @@ CHECKS = [
     ('app_cloud_e2e', ['scripts/test_app_cloud_e2e.py']),
     ('real_policy_jump_subgoal', ['scripts/test_real_policy_jump_subgoal.py']),
     ('real_answer_contract_repair', ['scripts/test_real_answer_contract_repair.py']),
+    ('real_contract_repair_dialectic', ['scripts/test_real_contract_repair_dialectic.py']),
     ('readout_repair', ['scripts/test_readout_repair.py']),
     ('blind_review_repair', ['scripts/test_blind_review_repair.py']),
     ('blind_review_direct', ['scripts/test_blind_review_direct.py']),

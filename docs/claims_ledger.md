@@ -362,3 +362,4 @@
 | C349 | 同模型盲评修复答案：direct_answer=2、falsifier=4、residual=4、unknowns=5、process_not_answer=2；非独立人类盲评 | review | docs/blind_review_repair_latest.json | mechanism |
 | C350 | 直接回答修复后同模型盲评：direct 5、falsifier 5、process_not_answer 4（此前 2/4/2） | review | docs/blind_review_direct_latest.json | mechanism |
 | C351 | App→引擎→云 API 全链路真跑任务 done，产物 46,235 字符 md，读数台 14 类 | app e2e | docs/app_cloud_e2e_latest.json | mechanism |
+| C352 | dialectic ascend 真云修复：0→all，契约 0.0→0.75，仍缺“整合后的回答”，answer_ready=false | real cloud | docs/real_answer_contract_repair_dialectic_latest.json | mechanism |
