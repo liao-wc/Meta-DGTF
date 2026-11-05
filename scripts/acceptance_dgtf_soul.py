@@ -25,6 +25,7 @@ CHECKS = [
     ('zero_cloud_e2e', ['scripts/test_zero_cloud_e2e.py']),
     ('visit_contract_dry', ['scripts/test_visit_contract_dry.py']),
     ('visit_contract_unit', ['scripts/test_visit_contract.py']),
+    ('state_machine_simulation', ['scripts/test_state_machine_simulation.py']),
 ]
 
 def run(cmd):

@@ -345,3 +345,4 @@
 | C332 | dry 路由矩阵 4/4：descend 1→0、ascend 0→1、dialectic descend 1,0,1,both,all、dialectic ascend 0,1,0,both,all，均 reached_end 且各层一圈 | dry route | docs/route_matrix_dry_latest.json | mechanism |
 | C333 | 零云端到端 1/1：三入口 dry 矩阵 + App Live 14 类读数，0 次云 API | zero-cloud | docs/zero_cloud_e2e_latest.json | mechanism |
 | C334 | 每次层访问有结构契约：小目标/needs/done_when/max_rounds/跳转规则，并记录于 trace | visit_contract | docs/visit_contract_dry_latest.json | mechanism |
+| C335 | 状态机/访问契约 4 路线 × 5000 seeds = 20000 次仿真，0 非法跳转/0 未终止，均到路线终点 | simulation | docs/state_machine_simulation_latest.json | mechanism |
