@@ -22,6 +22,7 @@ CHECKS = [
     ('readout_api_evidence', ['scripts/test_readout_api_evidence.py']),
     ('route_visibility', ['scripts/test_app_route_visibility.py']),
     ('route_matrix_dry', ['scripts/test_route_matrix_dry.py']),
+    ('zero_cloud_e2e', ['scripts/test_zero_cloud_e2e.py']),
 ]
 
 def run(cmd):
