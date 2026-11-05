@@ -58,7 +58,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.3.7"
+APP_VERSION = "2.3.8"
 
 # 项目初衷（App / DSH 守护入口共享；不得与补丁/变更日志混写）
 DGTF_CHARTER = """就如何理解宇宙的生成、文明的演化、创造的本质以及命运是否确定或是否可预测等跨学科的深层问题，来自于灵感自洽提出并命名为：
@@ -9097,6 +9097,22 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 return self._json(_app_health_cached())
             except Exception as exc:
+                return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/app/version":
+            try:
+                _src = Path(__file__).read_text(encoding="utf-8", errors="replace")
+                _m = re.search(r'APP_VERSION\s*=\s*"([^"]+)"', _src)
+                _latest = _m.group(1) if _m else APP_VERSION
+                _idx = (Path(__file__).parent / "static" / "index.html").read_text(
+                    encoding="utf-8", errors="replace")
+                _tags = re.findall(r'\?v=([^"\'&]+)', _idx)
+                _tag = _tags[0] if _tags else ""
+                _avail = (_latest != APP_VERSION)
+                return self._json({"ok": True, "current": APP_VERSION,
+                                   "latest": _latest, "available": bool(_avail),
+                                   "cache_tag": _tag,
+                                   "url": ("/?v=" + _tag) if _tag else "/"})
+            except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/mode-fusion":
             try:

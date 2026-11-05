@@ -7913,4 +7913,46 @@ function init() {
   });
 }
 
+async function checkAppVersion(silent) {
+  const btn = document.getElementById('btn-new-version');
+  const hint = document.getElementById('app-version-hint');
+  if (!btn) return null;
+  try {
+    const r = await api('/api/app/version');
+    if (!r || !r.ok) return null;
+    if (r.available) {
+      btn.classList.add('has-new');
+      btn.textContent = '进入新版本 ' + r.latest;
+      if (hint) hint.textContent = '新版本可用';
+      btn.setAttribute('data-latest', r.latest || '');
+      btn.setAttribute('data-url', r.url || '/');
+      if (!silent) alert('发现新版本 ' + r.latest + '，点击「进入新版本」载入。');
+    } else {
+      btn.classList.remove('has-new');
+      btn.textContent = '进入新版本';
+      if (hint) hint.textContent = '已是最新 ' + (r.current || '');
+      btn.setAttribute('data-latest', '');
+      btn.setAttribute('data-url', r.url || '/');
+      if (!silent) alert('已是最新版本：' + (r.current || ''));
+    }
+    return r;
+  } catch (_) { return null; }
+}
+
+async function enterNewVersion() {
+  const btn = document.getElementById('btn-new-version');
+  if (!btn) return;
+  const r = await checkAppVersion(true);
+  if (!r || !r.available) { alert('已是最新版本' + (r && r.current ? '：' + r.current : '')); return; }
+  if (confirm('发现新版本 ' + r.latest + '，是否载入？')) {
+    location.replace(r.url || '/');
+  }
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+  const btn = document.getElementById('btn-new-version');
+  if (btn) btn.addEventListener('click', enterNewVersion);
+  setTimeout(function () { checkAppVersion(true); }, 1600);
+});
+
 document.addEventListener('DOMContentLoaded', init);

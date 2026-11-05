@@ -302,10 +302,17 @@ h1,h2,h3,.task-q,.item .t,.md p{text-wrap:pretty}
 .drawer-body{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;
   gap:clamp(9px,2.2vh,24px);padding:clamp(10px,2.2vh,20px) 14px 8px}
 /* ★ R25：底部落款（原来跟在品牌后面，现移到最底） */
-.drawer-foot{flex:0 0 auto;text-align:center;color:#fff;
+.drawer-foot{flex:0 0 auto;color:#fff;
   font-family:var(--f-display);font-size:12px;font-weight:500;letter-spacing:.16em;
   padding:clamp(8px,1.8vh,16px) 14px clamp(12px,2.4vh,24px);
-  border-top:1px solid var(--hair)}
+  border-top:1px solid var(--hair);
+  display:flex;align-items:center;justify-content:space-between;gap:8px}
+.drawer-foot-label{opacity:.85}
+.version-btn{appearance:none;border:1px solid var(--hair-2);background:transparent;color:#fff;
+  font:inherit;letter-spacing:.08em;padding:5px 9px;border-radius:6px;cursor:pointer;white-space:nowrap}
+.version-btn:hover{background:var(--s2);border-color:var(--s3)}
+.version-btn.has-new{background:#2b5cff;border-color:#2b5cff;box-shadow:0 0 0 3px rgba(43,92,255,.18)}
+.version-hint{font-size:10px;letter-spacing:0;color:#9aa4b2;white-space:nowrap}
 .drawer-mask{position:fixed;inset:0;z-index:55;background:rgba(2,3,4,.56);
   opacity:0;pointer-events:none;transition:opacity .24s var(--ease)}
 .drawer-mask.show{opacity:1;pointer-events:auto}
