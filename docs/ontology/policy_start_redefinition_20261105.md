@@ -62,3 +62,10 @@
 - 341,658 tokens / 47 calls；
 - 答案 unverified；
 - 证据：docs/cloud_dialectic_one_round_full_latest.json。
+
+## 小目标多圈（2026-11-05）
+- 默认层访问仍为 1 圈；
+- 每次跳转/跳 policy/入口切换带 why 小目标；
+- 带小目标的本次访问可层内多圈，上限 DGTF_LAYER_SUBGOAL_MAX（默认 3）；
+- 小目标解决后停止并回到目标路线；
+- 无小目标的默认访问仍只跑 1 圈。
