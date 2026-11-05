@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 319,
+ "n": 320,
  "counts": {
-  "mechanism": 179,
+  "mechanism": 180,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -3262,6 +3262,16 @@
    "status": "mechanism",
    "paths": [
     "docs/app_version_entry_live_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C322",
+   "status": "mechanism",
+   "paths": [
+    "docs/cloud_dialectic_start_real_latest.json"
    ],
    "exists": 1,
    "missing": [],

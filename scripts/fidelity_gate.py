@@ -321,6 +321,8 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_readout_api_evidence.py"])})
     out["checks"].append({"name": "app_version_entry_live",
                           "result": _run([PY, "scripts/test_app_version_entry_live.py"])})
+    out["checks"].append({"name": "cloud_dialectic_start_real",
+                          "result": _run([PY, "scripts/test_cloud_dialectic_start_real.py"])})
     out["checks"].append({"name": "dialectic_start_real",
                           "result": _run([PY, "scripts/test_dialectic_start_real.py"])})
     blind = ROOT / "docs" / "blind_v1_results.json"

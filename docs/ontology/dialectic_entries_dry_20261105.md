@@ -19,3 +19,10 @@
 - 不能把 dry 结果当成真云证据。
 
 证据：docs/dialectic_entries_dry_latest.json。
+
+## 真云起点证据（2026-11-05）
+- 运行：outputs/20261105_084911_如何理解创造与秩序的关系.packed.json
+- 起点前缀：1→0→1，start_completed=true；
+- 实际遍历：1,0,both；未到 all；
+- 预算：1,141,897 tokens / 144 calls；
+- 答案：unverified。

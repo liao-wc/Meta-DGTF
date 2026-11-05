@@ -69,7 +69,8 @@ def audit() -> dict:
                   and (cloud_dial.get("goal") or {}).get("reached_end"))
     if not _ep_ok:
         blockers.append("cloud endpoint evidence incomplete (ascend/descend/all)")
-    _dg = cloud_dial.get("goal") or {}
+    _dial_start_ev = _read_json(ROOT / "docs/cloud_dialectic_start_real_latest.json")
+    _dg = (_dial_start_ev.get("goal") or cloud_dial.get("goal") or {})
     _dstart = str(_dg.get("start") or "")
     _dprefix = [str(x) for x in (_dg.get("start_layers") or [])]
     _dial_start_ok = (_dstart == "descend" or _dprefix[:3] == ["1", "0", "1"])
