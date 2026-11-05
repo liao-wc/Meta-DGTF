@@ -397,3 +397,4 @@
 | C385 | 真实状态选路：descend→dialectic_descend 并重复 dialectic_descend，4 次未收敛；非固定 ascend 循环 | real cloud | docs/big_spiral_selector_real_latest.json | mechanism |
 | C386 | 截断语义：paused/budget_hit → stop=false、action=resume；runner 不换路不误停 | unit | scripts/test_paused_resume.py | mechanism |
 | C387 | 真实截断：低预算 attempt1 paused/budget_hit → resume，外层不换路 | real cloud | docs/big_spiral_paused_real_latest.json | mechanism |
+| C388 | 真实暂停自动续跑：attempt1 paused → attempt2 同路线 descend（resume_of=1），未换路；仍截断 | real cloud | docs/big_spiral_resume_real_latest.json | mechanism |

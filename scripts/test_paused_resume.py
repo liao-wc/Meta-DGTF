@@ -20,4 +20,15 @@ def fake(c):
 r=BigSpiralRunner(fake,max_attempts=4).run('q')
 assert r['stop'] is False and r.get('paused') is True, r
 assert r['attempts']==1 and len(calls)==1, r
-print('TOTAL 0 FAIL paused/budget truncation resumes same route, never switches or stops')
+# 4) 有 resume callback 时：同一路线续跑，续跑成功即停
+rcalls=[]
+def fake_resume(c):
+    rcalls.append(c)
+    return {'solve_decision':{'stop':True,'reason':'resume 后收敛'}}
+r2=BigSpiralRunner(
+    lambda c: {'solve_decision':{'stop':False,'paused':True},
+               '_resume_ckpt':'ckpt.json'},
+    max_attempts=4, resume_route=fake_resume).run('q')
+assert r2['stop'] is True and r2['attempts']==2, r2
+assert len(rcalls)==1 and rcalls[0].get('resume_ckpt')=='ckpt.json', rcalls
+print('TOTAL 0 FAIL paused resume: same route resumes, never switches; resume success stops')

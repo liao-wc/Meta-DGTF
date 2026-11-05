@@ -18,7 +18,7 @@ CANDIDATES=[
  {'route':'dialectic_ascend','policy':'dialectic','entry':'ascend','cli':'0,1,0,both,all'},
 ]
 
-def run_engine(cand, question, dry=True, max_tokens=20000, max_minutes=3):
+def run_engine(cand, question, dry=True, max_tokens=20000, max_minutes=3, resume_ckpt=''):
     env=dict(os.environ)
     env.update({'PYTHONUTF8':'1','PYTHONIOENCODING':'utf-8',
                 'PYTHONPATH':str(ROOT)+os.pathsep+str(ROOT/'dgtf_engine'),
@@ -31,6 +31,8 @@ def run_engine(cand, question, dry=True, max_tokens=20000, max_minutes=3):
     cmd=[sys.executable,'-u',str(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.3.1.py'),
          question,'--config','dgtf_config.yaml','--route',cand['cli'],
          '--rounds','1','--web','off','--max-tokens',str(max_tokens),'--max-minutes',str(max_minutes)]
+    if resume_ckpt:
+        cmd += ['--resume-ckpt',str(resume_ckpt)]
     with open(log,'w',encoding='utf-8',errors='replace') as f:
         rc=subprocess.call(cmd,cwd=str(ROOT),env=env,stdout=f,stderr=subprocess.STDOUT)
     # 找最新 pack（按文件名时间，避免误选）
@@ -38,6 +40,11 @@ def run_engine(cand, question, dry=True, max_tokens=20000, max_minutes=3):
     pack={}
     if packs:
         pack=json.loads(packs[0].read_text(encoding='utf-8'))
+    if pack.get('paused'):
+        cks=sorted((ROOT/'outputs/_run_ckpt').glob('*.json'),
+                   key=lambda p:p.stat().st_mtime,reverse=True)
+        if cks:
+            pack['_resume_ckpt']=str(cks[0])
     q=pack.get('quality') or {}; g=(pack.get('layer_scheduler') or {}).get('goal') or {}
     ans=str((q.get('answer_summary') or {}).get('answer') or '')
     d=decide_stop(pack.get('route_answer_audit'),pack.get('thesis_audit'),ans,
@@ -60,8 +67,12 @@ def main():
     _mm=a.max_minutes or (3 if dry else 8)
     started=time.time()
     def call(cand):
-        return run_engine(cand,cand['question'],dry=dry,max_tokens=_mt,max_minutes=_mm)['pack']
-    runner=BigSpiralRunner(call,CANDIDATES,max_attempts=a.max_attempts,selector=select_next_route)
+        return run_engine(cand,cand['question'],dry=dry,max_tokens=_mt,max_minutes=_mm,
+                          resume_ckpt=cand.get('resume_ckpt',''))['pack']
+    def resume(cand):
+        return call(cand)
+    runner=BigSpiralRunner(call,CANDIDATES,max_attempts=a.max_attempts,
+                           selector=select_next_route,resume_route=resume)
     res=runner.run(a.question)
     out={'schema':'dgtf.big_spiral_cli.v1','dry':dry,'result':res,
          'wall_s':round(time.time()-started,3),
