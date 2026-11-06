@@ -31722,6 +31722,11 @@ def _polish_md_layers(md) -> None:
         pass
 
 def save_result(result: dict, save_dir: str = "outputs") -> Path:
+    try:
+        from dgtf_v2.engine_bridge import enrich_oracle_panel as _eop
+        _eop(result)
+    except Exception:  # noqa: BLE001
+        pass
     _ap_mode = str(((result.get("_config") or {}).get("actions") or {})
                    .get("appendix_mode") or "file").strip().lower()
     if _ap_mode not in ("inline", "file"):
@@ -33258,6 +33263,11 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
     except Exception:
         pass
     _polish_md_layers(md)
+    try:
+        from dgtf_v2.engine_bridge import learn_from_result as _learn
+        _learn(result)
+    except Exception:  # noqa: BLE001
+        pass
     # ★ v2 报告：作为主 md；旧版全文保留为 .legacy.md
     try:
         from dgtf_v2.report_v2 import render_report_v2 as _rr2

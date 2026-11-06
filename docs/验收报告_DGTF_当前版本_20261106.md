@@ -904,3 +904,18 @@ final jump_stack depth=1 / frames=1 / root_done=True
 证据：docs/jump_stack_final_verify_latest.json
 
 验收134/134，门禁278/278。
+
+
+## 7.109 引擎集成桥（2026-11-06 13:47）
+
+新增 engine_bridge：
+
+```text
+budget_limits(tier) → low/medium/high
+enrich_oracle_panel(result) → task/state/action/policy/path 审计字段
+learn_from_result(result) → 幂等在线学习（按 pack id 去重）
+```
+
+接入：save_result 保存前 enrich，保存后 learn；App oracle 面板显示 action/policy。
+
+测试通过；验收134/134，门禁279/279。

@@ -311,6 +311,8 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_jump_stack_settle.py"])})
     out["checks"].append({"name": "jump_stack_final_verify",
                           "result": _run([PY, "scripts/test_jump_stack_final_verify.py"])})
+    out["checks"].append({"name": "engine_bridge",
+                          "result": _run([PY, "scripts/test_engine_bridge.py"])})
     out["checks"].append({"name": "policy_frame_return",
                           "result": _run([PY, "scripts/test_policy_frame_return.py"])})
     out["checks"].append({"name": "policy_force_rerun",
