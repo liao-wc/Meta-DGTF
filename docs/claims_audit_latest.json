@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 453,
+ "n": 454,
  "counts": {
-  "mechanism": 313,
+  "mechanism": 314,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -4598,6 +4598,16 @@
    "status": "mechanism",
    "paths": [
     "scripts/test_oracle_jump_consistency.py"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C458",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_jump_stack_integration.py"
    ],
    "exists": 1,
    "missing": [],

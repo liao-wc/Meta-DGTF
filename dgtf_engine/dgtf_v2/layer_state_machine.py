@@ -124,6 +124,13 @@ class LayerScheduler:
         self.last_layer = ""
         self.goal_repeat_left = 2
         self.trace = []
+        # ★ JumpStack 正式接入主状态机：跳层/跳 policy 都压调用栈，子帧完成回父帧。
+        try:
+            from .jump_stack import JumpStack as _JS
+            self.jump_stack = _JS(self.entry_policy, self.entry_route,
+                                  self.dialectic_entry, max_depth=8)
+        except Exception:  # noqa: BLE001
+            self.jump_stack = None
         self.state = {
             "unknown_n": 0, "candidates0": 0, "amps0": 0,
             "answers1": 0, "citations1": 0,
@@ -282,6 +289,11 @@ class LayerScheduler:
                "enforced": self.enforce, "shadow": not self.enforce}
         self.trace.append(rec)
         self.pending_jumps.append({"target": t, "why": rec["why"]})
+        try:
+            if self.jump_stack is not None:
+                self.jump_stack.jump_layer(t, rec["why"])
+        except Exception:  # noqa: BLE001
+            pass
         self.forced_layers.add(t)
         return {"target": t, "blocked": False}
 
@@ -545,6 +557,11 @@ class LayerScheduler:
 
     def mark_executed(self, entry: str, rounds: int = 0) -> None:
         """真实执行完一层后落一条 executed；与 before_layer 的 run 计划区分。"""
+        try:
+            if self.jump_stack is not None:
+                self.jump_stack.on_executed(str(entry))
+        except Exception:  # noqa: BLE001
+            pass
         self.trace.append({"layer": str(entry), "action": "executed",
                            "rounds": int(rounds or 0),
                            "entry_policy": self.entry_policy,
@@ -578,6 +595,11 @@ class LayerScheduler:
         return learned
 
     def jump_policy(self, target: str, why: str = "") -> dict:
+        try:
+            if self.jump_stack is not None:
+                self.jump_stack.jump_policy(str(target), self.dialectic_entry, why)
+        except Exception:  # noqa: BLE001
+            pass
         """中间过程可跳 policy；终点仍按入口 policy 兑现。"""
         target = str(target or "").strip()
         self.trace.append({"layer": None, "action": "jump_policy",
@@ -674,5 +696,15 @@ class LayerScheduler:
                                     if isinstance(x, dict)
                                     and x.get("action") == "executed"],
                 "trace": list(self.trace),
+                "jump_stack": ({"depth": self.jump_stack.depth(),
+                                 "root_done": self.jump_stack.root_done(),
+                                 "current": {k: (self.jump_stack.current() or {}).get(k)
+                                             for k in ("id", "kind", "layer", "policy")},
+                                 "frames": [{"id": f.get("id"), "kind": f.get("kind"),
+                                             "layer": f.get("layer"), "policy": f.get("policy"),
+                                             "endpoint": f.get("endpoint"), "done": f.get("done")}
+                                            for f in self.jump_stack.stack],
+                                 "trace": list(self.jump_stack.trace[-20:])}
+                                if self.jump_stack is not None else None),
                 "note": "三公式是默认入口路线；状态机只在运行中动态选层；skip guard 自学习"}
 

@@ -466,3 +466,4 @@
 | C455 | 任意四层跳转：任务need+当前状态评分，允许回跳/重访，记录from→path；v2 schema | test | scripts/test_oracle_jump_arbitrary.py | mechanism |
 | C456 | 跳转policy也由任务+状态决定：descend/ascend/dialectic评分，不写死映射 | test | scripts/test_oracle_jump_policy.py | mechanism |
 | C457 | oracle跳转与状态机一致：任意层/回跳+policy queue；不再只限未访问层 | test | scripts/test_oracle_jump_consistency.py | mechanism |
+| C458 | JumpStack正式接入LayerScheduler：request_jump压栈/执行弹栈/policy压栈/snapshot保留帧 | test | scripts/test_jump_stack_integration.py | mechanism |
