@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 435,
+ "n": 436,
  "counts": {
-  "mechanism": 295,
+  "mechanism": 296,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -4418,6 +4418,16 @@
    "status": "mechanism",
    "paths": [
     "docs/real_dual_concurrency_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C439",
+   "status": "mechanism",
+   "paths": [
+    "docs/real_dual_concurrency_converged_latest.json"
    ],
    "exists": 1,
    "missing": [],
