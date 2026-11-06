@@ -31670,6 +31670,42 @@ def _emergency_dump(result: dict, save_dir: str) -> str:
         return ""
 
 
+
+def _polish_md_layers(md) -> None:
+    """当前版本 md 分层渲染：标题、导航、章节编号、分隔线。"""
+    try:
+        text = Path(md).read_text(encoding="utf-8")
+        if text.startswith("# Meta-DGTF"):
+            nav = ("> **版本化产物报告** · 分层阅读\n>\n"
+                   "> 0 运行档案 → 1 结论 → 2 路线契约 → 3 过程账本 → "
+                   "4 能力矩阵 → 5 四层读数 → 6 自反馈 → 7 显化 → "
+                   "8 落地 → 9 明细 → 10 身份 → 11 池 → 12 悬置 → 13 附录\n")
+            head, rest = text.split("\n\n", 1)
+            text = head + "\n\n" + nav + "\n" + rest
+        mapping = [
+            ("## 当前版本运行摘要", "## 0. 运行档案"),
+            ("## 结论摘要", "## 1. 本次结论"),
+            ("## 答案性内容", "### 1.1 答案性内容"),
+            ("## 路线回答契约审计", "## 2. 路线与契约"),
+            ("### 四层产物", "### 2.1 四层产物"),
+            ("## Meta-DGTF 过程账本", "## 3. 过程账本"),
+            ("## API 能力矩阵", "## 4. 能力矩阵"),
+            ("## 读数总表（四层）", "## 5. 四层读数"),
+            ("## 自反馈 → EML", "## 6. 自反馈"),
+            ("## 显化说明", "## 7. 显化说明"),
+            ("## 落地层", "## 8. 落地层"),
+            ("## 附：逐层明细", "## 9. 逐层明细"),
+            ("## 这一次我是谁（索引）", "## 10. 身份索引"),
+            ("## 池", "## 11. 池"),
+            ("## 悬置总览", "## 12. 悬置总览"),
+            ("## 附录 · 全量字段（packed 原文）", "## 13. 附录 · 全量字段"),
+        ]
+        for old, new in mapping:
+            text = text.replace("\n" + old + "\n", "\n---\n" + new + "\n")
+        Path(md).write_text(text, encoding="utf-8")
+    except Exception:  # noqa: BLE001
+        pass
+
 def save_result(result: dict, save_dir: str = "outputs") -> Path:
     _ap_mode = str(((result.get("_config") or {}).get("actions") or {})
                    .get("appendix_mode") or "file").strip().lower()
@@ -31737,7 +31773,7 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
     md = d / f"{ts}_{safe_q}.md"
 
     with open(md, "w", encoding="utf-8") as f:
-        f.write(f"# 元 DGTF · {result['question']}\n\n")
+        f.write(f"# Meta-DGTF · {result['question']}\n\n")
         f.write(f"**时间**: {datetime.now().isoformat()}\n\n")
         # ★ 当前版本运行摘要：oracle/停止/预算/追溯，一眼可读
         try:
@@ -33206,6 +33242,7 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
             md.write_text(_d, encoding="utf-8")
     except Exception:
         pass
+    _polish_md_layers(md)
     print(f"📁 已保存: {md}")
     return md
 
