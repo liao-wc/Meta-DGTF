@@ -969,3 +969,19 @@ probe(refresh=True, fetcher=...)：无本地证据时先抓新证据
 测试用注入 fetcher 验证新证据回读；验收134/134，门禁283/283。
 
 边界：默认 HTTP fetcher 需要 DGTF_API_KEY；本次未真实联网跑。
+
+
+## 7.114 真实联网探针（2026-11-06 14:04）
+
+```text
+query: DeepSeek Harness 是什么？
+Search/Fetch → 2 条知识
+URL: deepseek.com/harness/ 等
+probe hits=2（knowledge）
+```
+
+这是真实联网刷新后 probe 回读命中，不再只是注入测试 fetcher。
+
+证据：docs/oracle_probe_live_refresh_latest.json
+
+验收134/134，门禁284/284。
