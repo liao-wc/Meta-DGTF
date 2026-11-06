@@ -26,8 +26,8 @@
 当前验收：
 
 ```text
-离线验收：120/120 PASS
-保真门禁：260/260 PASS
+离线验收：121/121 PASS
+保真门禁：261/261 PASS
 Claims Audit：PASS
 ```
 
@@ -429,8 +429,8 @@ selector / need / family / solve_stop
 ## 7. 验收与门禁
 
 ```text
-验收：120/120 PASS
-门禁：260/260 PASS
+验收：121/121 PASS
+门禁：261/261 PASS
 Claims Audit：PASS
 App：2.3.15
 引擎：2.3.1
@@ -504,8 +504,8 @@ ccef202  App paused low-budget E2E + resume；预算守卫；117/117，257/257
 真实运行：完成阶段性验证
 并发：真实双任务收敛
 App paused：真实闭环
-验收：120/120
-门禁：260/260
+验收：121/121
+门禁：261/261
 人类签署：未做（按用户要求排除）
 统计优越性：未证实
 ```
@@ -554,3 +554,25 @@ converge feedback updates persisted source state and fused choice
 
 
 验收 120/120，门禁 260/260。
+
+
+## 7.90 对抗来源下的可信门控（2026-11-06 10:43）
+
+当 runtime 来源长期恶意/漂移（准确率 10%）时：
+
+| 策略 | 命中率 |
+|---|---:|
+| 静态全源融合 | 82.92% |
+| 在线全源融合 | 80.92% |
+| 在线 + 可信过滤 | **83.36%** |
+
+规则：来源观测后准确率 < 0.5 时，不再给投票权。
+
+结论：
+
+text
+在线校准不能无条件信任所有来源
+低可靠来源必须被门控排除
+
+
+证据：docs/oracle_confidence_gate_latest.json

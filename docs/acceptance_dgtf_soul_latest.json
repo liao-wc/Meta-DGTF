@@ -1,6 +1,6 @@
 {
   "schema": "dgtf.soul_acceptance.v1",
-  "ts": "2026-11-06 10:42:12",
+  "ts": "2026-11-06 10:43:59",
   "ok": true,
   "checks": [
     {
@@ -990,6 +990,16 @@
       ],
       "rc": 0,
       "stdout_tail": "TOTAL 0 FAIL online oracle integration: converge feedback updates persisted source state and fused choice\n",
+      "stderr_tail": "",
+      "ok": true
+    },
+    {
+      "name": "confidence_gate",
+      "cmd": [
+        "scripts/test_oracle_confidence_gate.py"
+      ],
+      "rc": 0,
+      "stdout_tail": "TOTAL 0 FAIL trusted source gate excludes adversarial runtime: 83.36% > static82.92%\n",
       "stderr_tail": "",
       "ok": true
     },

@@ -1,0 +1,10 @@
+{
+  "schema": "dgtf.oracle_confidence_gate.v1",
+  "n": 20000,
+  "static_accuracy": 0.8292,
+  "online_accuracy": 0.8336,
+  "gated_accuracy": 0.8291,
+  "trusted_accuracy": 0.8336,
+  "runtime_weight": -0.744,
+  "note": "runtime为恶意/漂移源；低置信时回退静态"
+}
