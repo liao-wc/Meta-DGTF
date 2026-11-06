@@ -1002,7 +1002,8 @@ def _latest_packed_raw_max() -> int:
 
 def budget_guard(history: dict, preset: dict | None = None, *,
                  balance_cny=_UNSET, is_mock: bool = False,
-                 task_hint: dict | None = None) -> dict:
+                 task_hint: dict | None = None,
+                 max_tokens_hint: int = 0) -> dict:
     """预算守卫：余额 + 历史中位 tokens + 引擎预算上限 → ok|degrade|warn。
 
     fail-open：余额查询失败/未知时 decision=ok（继续），只写 warning。
@@ -1021,6 +1022,10 @@ def budget_guard(history: dict, preset: dict | None = None, *,
     # 引擎预算上限推断：历史中位与 raw_max 取小（超预算会硬停，估费用按实际可跑量）。
     _floor = int(cfg.get("est_tokens_floor") or 300000)
     _hint = task_hint or {}
+    _explicit_max = int(max_tokens_hint or _hint.get("max_tokens") or 0)
+    if _explicit_max > 0:
+        raw_max = min(raw_max, _explicit_max)
+        _floor = min(_floor, max(1, int(raw_max * 0.90)))
     if _hint.get("web") and (_hint.get("fast") or _hint.get("deep")):
         # 事实/联网任务即使当前仍处质量档（降级前）也按 fast+web 量级估。
         _floor = max(_floor, int(cfg.get("est_tokens_floor_fast_web") or 420000))
@@ -1869,6 +1874,7 @@ def build_plan(question: str, opts: dict | None = None, *,
     _sc_bg = _scenario_of(m4)
     _route_bg = [str(x) for x in (ds.get("route") or [])]
     _hint_bg = {
+        "max_tokens": int((opts or {}).get("max_tokens") or 0),
         "fast": tier == "fast",
         "web": bool(_sc_bg.get("require_web") or str(_sc_bg.get("kind") or "") == "fact"),
         "deep": bool(("both" in _route_bg) or ("all" in _route_bg)
