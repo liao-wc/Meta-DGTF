@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 469,
+ "n": 470,
  "counts": {
-  "mechanism": 329,
+  "mechanism": 330,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -4758,6 +4758,16 @@
    "status": "mechanism",
    "paths": [
     "scripts/test_label_protocol.py"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C474",
+   "status": "mechanism",
+   "paths": [
+    "docs/joint_label_review_latest.json"
    ],
    "exists": 1,
    "missing": [],

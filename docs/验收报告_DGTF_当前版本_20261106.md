@@ -1084,3 +1084,29 @@ C: docs/标签与验证协议_v1.md（事实/开放题判据，代理标签边�
 统计器：solved=1/partial=0.5/unsolved=0，配对 bootstrap CI/p。
 
 等待人工评分或外部基准填入；验收134/134，门禁291/291。
+
+
+## 7.122 DSH+Qwen双盲评（2026-11-06 14:58）
+
+```text
+评审：deepseek-chat（DSH）+ qwen-plus（Qwen）
+范围：20组×2答案=40
+一致：22/40（55%）
+分歧：18/40，采用保守联合标签
+```
+
+配对统计：
+
+| 指标 | 值 |
+|---|---:|
+| fused solved率 | 0.525 |
+| heuristic solved率 | 0.600 |
+| diff | -0.075 |
+| 95% CI | [-0.25, 0.10] |
+| p_le0 | 0.844 |
+
+结论：AI双评审下 fused 不优于 heuristic；且这不是人类/外部真值。
+
+证据：docs/joint_label_review_latest.json、docs/answer_review_pack_joint.csv、docs/label_validation_latest.json
+
+验收134/134，门禁292/292。
