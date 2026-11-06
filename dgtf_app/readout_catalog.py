@@ -173,10 +173,13 @@ def build_readout(packed: dict | None) -> dict:
         _sg = _op.get("subgoal") or {}
         route_items.append(_item(
             "oracle_panel", "oracle 选择器/子目标",
-            "%s；need=%s；family=%s；action=%s；policy=%s；stop=%s" % (
+            "%s；need=%s；family=%s；action=%s；policy=%s；probe=%s/%s；stop=%s" % (
                 _op.get("selector"), _sg.get("need"),
                 _sg.get("route_family"), _op.get("action"),
-                _op.get("policy"), _op.get("solve_stop")),
+                _op.get("policy"),
+                ((_op.get("probe") or {}).get("n")),
+                ((_op.get("probe") or {}).get("refreshed")),
+                _op.get("solve_stop")),
             "oracle_panel"))
 
     process_items = []
