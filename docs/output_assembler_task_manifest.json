@@ -1,0 +1,70 @@
+{
+  "schema": "dgtf.output_assembler_task.v1",
+  "name": "输出装配器自动化任务",
+  "goal": "把过程内容重新装配为可验证的最终答案，提升过程→输出保留率与子问题覆盖，不新增 oracle 机制。",
+  "baseline": {
+    "n": 20,
+    "process_chars_mean": 3793,
+    "final_chars_mean": 1327.8,
+    "retention_mean": 0.355,
+    "subq_coverage_mean": 0.406
+  },
+  "stages": [
+    {
+      "id": "M0",
+      "name": "诊断基线",
+      "status": "done",
+      "command": "python scripts/diagnose_output_loss.py",
+      "output": "docs/output_loss_diagnosis_latest.json"
+    },
+    {
+      "id": "M1",
+      "name": "装配器v1离线",
+      "status": "pending",
+      "command": "python scripts/eval_output_assembly.py --mode offline",
+      "output": "docs/output_assembly_eval_latest.json"
+    },
+    {
+      "id": "M2",
+      "name": "引擎接入",
+      "status": "pending",
+      "command": "python scripts/test_output_assembler_engine.py",
+      "output": "docs/output_assembler_engine_latest.json"
+    },
+    {
+      "id": "M3",
+      "name": "20题A/B对比",
+      "status": "pending",
+      "command": "python scripts/eval_output_assembly.py --mode ab",
+      "output": "docs/output_assembly_ab_latest.json"
+    },
+    {
+      "id": "M4",
+      "name": "人工10题确认",
+      "status": "pending",
+      "command": "human",
+      "output": "docs/answer_review_pack.csv"
+    }
+  ],
+  "acceptance": {
+    "retention_min": 0.6,
+    "subq_coverage_min": 0.7,
+    "ai_solved_no_decrease": true,
+    "gate": "python scripts/fidelity_gate.py --json docs/fidelity_gate_latest.json",
+    "rollback": "若任一指标下降，回滚 answer_assembler 接入，保留旧输出"
+  },
+  "constraints": [
+    "不得只取 answer_summary",
+    "不得伪造证据/引用",
+    "不得把 partial 标成 solved",
+    "M1-M3 离线，不新增云调用",
+    "不修改 oracle 选路逻辑"
+  ],
+  "artifacts": {
+    "assembler": "dgtf_engine/dgtf_v2/answer_assembler.py",
+    "eval": "scripts/eval_output_assembly.py",
+    "engine_test": "scripts/test_output_assembler_engine.py",
+    "task_doc": "docs/输出装配器_自动化任务_v1.md",
+    "manifest": "docs/output_assembler_task_manifest.json"
+  }
+}

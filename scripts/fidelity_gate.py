@@ -325,6 +325,8 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_joint_label_review.py"])})
     out["checks"].append({"name": "output_loss",
                           "result": _run([PY, "scripts/test_output_loss.py"])})
+    out["checks"].append({"name": "output_assembler_task",
+                          "result": _run([PY, "scripts/test_output_assembler_task.py"])})
     out["checks"].append({"name": "validate_labels",
                           "result": _run([PY, "scripts/test_validate_labels.py"])})
     out["checks"].append({"name": "engine_locked_budget",
