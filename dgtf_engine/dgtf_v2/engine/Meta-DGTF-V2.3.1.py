@@ -28192,7 +28192,8 @@ class MetaDGTF:
                 dialectic_entry=_ls_dial)
             _js_resume = (getattr(self, "_resume", None) or {}).get("layer_scheduler") or {}
             if isinstance(_js_resume, dict) and _js_resume.get("jump_stack"):
-                if self._layer_sched.restore_jump_stack(_js_resume["jump_stack"]):
+                _completed = list((getattr(self, "_resume", None) or {}).get("views", {}).keys())
+                if self._layer_sched.restore_jump_stack(_js_resume["jump_stack"], _completed):
                     self.vp("   ↪ [jump-stack] 已从 ckpt 恢复父子帧栈")
             _pp = str(__import__("os").environ.get("DGTF_POLICY_PLAN", "") or "")
             if _pp and _ls_enforce:

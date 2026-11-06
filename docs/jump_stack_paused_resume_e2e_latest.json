@@ -1,0 +1,22 @@
+{
+  "schema": "dgtf.jump_stack_paused_resume_e2e.v1",
+  "paused_task": "20261106_124523_c40152",
+  "paused_ckpt": "outputs/_run_ckpt/20261106_124539.json",
+  "resume_task": "20261106_124632_57f75b",
+  "resumed_pack": "20261106_124619_帧栈暂停恢复E2E.packed.json",
+  "ckpt_jump_stack": {
+    "depth": 2,
+    "frames": 2,
+    "current": {
+      "kind": "layer",
+      "layer": "1"
+    }
+  },
+  "final_jump_stack": {
+    "depth": 2,
+    "frames": 2,
+    "root_done": false
+  },
+  "status": null,
+  "note": "真实 paused→resume；ckpt 帧栈 depth2 恢复，resume 完成"
+}
