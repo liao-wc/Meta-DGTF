@@ -223,3 +223,12 @@ paused：
 没有独立的输出调度/综合层
 这是“过程好、输出差”的架构原因
 ```
+
+
+## 9. 审计层三段
+
+```text
+运行中：trace / rounds / stop / jump_stack
+输出前：answer / ready / contracts / oracle audit / evidence
+输出后：md / packed / provenance / oracle action / 侧车
+```

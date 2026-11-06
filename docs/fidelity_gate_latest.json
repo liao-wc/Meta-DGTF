@@ -1,13 +1,13 @@
 {
  "schema": "dgtf.fidelity_gate.v1",
- "ts": "2026-11-06 18:24:23",
+ "ts": "2026-11-07 07:46:21",
  "checks": [
   {
    "name": "trace_invariants",
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/dgtf_trace_check.py --latest 20 --completed-only --strict",
     "rc": 0,
-    "stdout_tail": "pack                                           fidelity hard_failures legit_abstain\njs_final_verify_规则如何影响创新.packed.json             1.0000 —            yes\njs_resume_final_规则如何影响创新.packed.json             1.0000 —            yes\n20261106_130100_帧栈修复后E2E.packed.json             1.0000 —            yes\n20261106_124839_帧栈暂停恢复E2E.packed.json            1.0000 —            yes\nrun_20261106_113616_25928_2d1c1e7e_如何平衡探索与利用.p   1.0000 —            yes\nrun_20261106_113616_25664_ac6a88a7_如何减少认知偏差.pa   1.0000 —            yes\nrun_20261106_113616_13152_bdff1cd0_如何设计有效的反馈循环   1.0000 —            yes\nrun_20261106_113616_28092_cad59f88_如何衡量一个社会的信任   1.0000 —            yes\nrun_20261106_113616_26736_8c32de29_城市热岛效应为何夜间更   1.0000 —            yes\nrun_20261106_113616_9168_947afda5_为什么制度会僵化.pac   1.0000 —            yes\nrun_20261106_113616_28512_b54bddbc_如何管理复杂项目的风险   1.0000 —            yes\nrun_20261106_113003_4352_6ec6c605_科学理论如何被证伪.pa   1.0000 —            yes\nrun_20261106_113003_6056_8de055c1_如何判断理论是否可证伪.   1.0000 —            yes\nrun_20261106_113003_23380_1294212c_组织如何平衡探索与利用   1.0000 —            yes\nrun_20261106_113003_3840_9d613075_如何在不确定中决策.pa   1.0000 —            yes\nrun_20261106_113003_13916_85cabc72_如何设计公平的分配机制   1.0000 —            yes\nrun_20261106_113003_26204_8a08b837_如何设计可恢复的工作流   1.0000 —            yes\nrun_20261106_113003_5512_50ebfb49_如何管理长期项目的风险.   1.0000 —            yes\nrun_20261106_112344_14268_d3c79eaf_规则如何影响创新.pa   1.0000 —            yes\nrun_20261106_112344_21900_edfb4aa5_为什么会出现群体极化.   1.0000 —            yes\nSUMMARY: n=20 hard_failures=0 legit_abstain=20\n",
+    "stdout_tail": "pack                                           fidelity hard_failures legit_abstain\n20261106_183417_宇宙为什么存在.packed.json              1.0000 —            yes\njs_final_verify_规则如何影响创新.packed.json             1.0000 —            yes\njs_resume_final_规则如何影响创新.packed.json             1.0000 —            yes\n20261106_130100_帧栈修复后E2E.packed.json             1.0000 —            yes\n20261106_124839_帧栈暂停恢复E2E.packed.json            1.0000 —            yes\nrun_20261106_113616_25928_2d1c1e7e_如何平衡探索与利用.p   1.0000 —            yes\nrun_20261106_113616_25664_ac6a88a7_如何减少认知偏差.pa   1.0000 —            yes\nrun_20261106_113616_13152_bdff1cd0_如何设计有效的反馈循环   1.0000 —            yes\nrun_20261106_113616_28092_cad59f88_如何衡量一个社会的信任   1.0000 —            yes\nrun_20261106_113616_26736_8c32de29_城市热岛效应为何夜间更   1.0000 —            yes\nrun_20261106_113616_9168_947afda5_为什么制度会僵化.pac   1.0000 —            yes\nrun_20261106_113616_28512_b54bddbc_如何管理复杂项目的风险   1.0000 —            yes\nrun_20261106_113003_4352_6ec6c605_科学理论如何被证伪.pa   1.0000 —            yes\nrun_20261106_113003_6056_8de055c1_如何判断理论是否可证伪.   1.0000 —            yes\nrun_20261106_113003_23380_1294212c_组织如何平衡探索与利用   1.0000 —            yes\nrun_20261106_113003_3840_9d613075_如何在不确定中决策.pa   1.0000 —            yes\nrun_20261106_113003_13916_85cabc72_如何设计公平的分配机制   1.0000 —            yes\nrun_20261106_113003_26204_8a08b837_如何设计可恢复的工作流   1.0000 —            yes\nrun_20261106_113003_5512_50ebfb49_如何管理长期项目的风险.   1.0000 —            yes\nrun_20261106_112344_14268_d3c79eaf_规则如何影响创新.pa   1.0000 —            yes\nSUMMARY: n=20 hard_failures=0 legit_abstain=20\n",
     "stderr_tail": ""
    }
   },
@@ -34,7 +34,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/claims_audit.py --json docs/claims_audit_latest.json",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 471,\n \"counts\": {\n  \"mechanism\": 331,\n  \"speculative\": 5,\n  \"metaphor\": 1,\n  \"partial\": 9,\n  \"refuted\": 125\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 5,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
+    "stdout_tail": "{\n \"n\": 472,\n \"counts\": {\n  \"mechanism\": 332,\n  \"speculative\": 5,\n  \"metaphor\": 1,\n  \"partial\": 9,\n  \"refuted\": 125\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 5,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
     "stderr_tail": ""
    }
   },
@@ -88,7 +88,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_fullchain_audit.py",
     "rc": 0,
-    "stdout_tail": "out -> D:\\Meta-DGTF-道生三阶模型\\docs\\fullchain_latest.json\n{\n \"ok\": true,\n \"pack\": \"js_final_verify_规则如何影响创新.packed.json\",\n \"stages\": [\n  {\n   \"stage\": \"find_pack\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"local_service\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"cloud_credential\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"engine_selection\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"app_sidecar\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"dgtf_trace\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"dao_semantic\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"research_agenda\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"sidecar_trace_contract\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"traversal_policies\",\n   \"ok\": true\n  }\n ]\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "out -> D:\\Meta-DGTF-道生三阶模型\\docs\\fullchain_latest.json\n{\n \"ok\": true,\n \"pack\": \"20261106_183417_宇宙为什么存在.packed.json\",\n \"stages\": [\n  {\n   \"stage\": \"find_pack\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"local_service\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"cloud_credential\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"engine_selection\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"app_sidecar\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"dgtf_trace\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"dao_semantic\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"research_agenda\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"sidecar_trace_contract\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"traversal_policies\",\n   \"ok\": true\n  }\n ]\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -115,7 +115,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_dao_eml_ab.py",
     "rc": 0,
-    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"both\": 1,\n   \"all\": 1,\n   \"1\": 0,\n   \"0\": 0\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"1\": 0,\n   \"all\": 1,\n   \"0\": 0,\n   \"both\": 1\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -124,7 +124,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_state_route_ab.py",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 20,\n \"skipped_layers_total\": 8,\n \"risk_rows\": 0,\n \"examples\": [\n  {\n   \"pack\": \"run_20261106_142147_25292_f7e94740_桥接验证2.packed.json\",\n   \"qtype\": \"fact\",\n   \"actual\": [\n    \"1\",\n    \"0\"\n   ],\n   \"selected\": [\n    \"1\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"run_20261106_142101_4784_7bd8bfb7_桥接验证.packed.json\",\n   \"qtype\": \"fact\",\n   \"actual\": [\n    \"1\",\n    \"0\"\n   ],\n   \"selected\": [\n    \"1\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"run_20261106_141708_24476_deaae367_如何设计DeepSeekHarnes.packed.json\",\n   \"qtype\": \"decision\",\n   \"actual\": [\n    \"0\",\n    \"1\"\n   ],\n   \"selected\": [\n    \"0\",\n    \"all\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"run_20261106_141631_24476_249b0760_如何设计DeepSeekHarnes.packed.json\",\n   \"qtype\": \"decision\",\n   \"actual\": [\n    \"1\",\n    \"0\"\n   ],\n   \"selected\": [\n    \"all\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"run_20261106_141559_6460_41900621_如何设计DeepSeekHarnes.packed.json\",\n   \"qtype\": \"decision\",\n   \"actual\": [\n    \"1\",\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"selected\": [\n    \"all\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  }\n ]\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"n\": 20,\n \"skipped_layers_total\": 11,\n \"risk_rows\": 0,\n \"examples\": [\n  {\n   \"pack\": \"20261106_183417_宇宙为什么存在.packed.json\",\n   \"qtype\": \"open\",\n   \"actual\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"selected\": [\n    \"0\"\n   ],\n   \"execution\": [\n    \"0\"\n   ],\n   \"skipped\": [\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"run_20261106_142147_25292_f7e94740_桥接验证2.packed.json\",\n   \"qtype\": \"fact\",\n   \"actual\": [\n    \"1\",\n    \"0\"\n   ],\n   \"selected\": [\n    \"1\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"run_20261106_142101_4784_7bd8bfb7_桥接验证.packed.json\",\n   \"qtype\": \"fact\",\n   \"actual\": [\n    \"1\",\n    \"0\"\n   ],\n   \"selected\": [\n    \"1\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"run_20261106_141708_24476_deaae367_如何设计DeepSeekHarnes.packed.json\",\n   \"qtype\": \"decision\",\n   \"actual\": [\n    \"0\",\n    \"1\"\n   ],\n   \"selected\": [\n    \"0\",\n    \"all\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"run_20261106_141631_24476_249b0760_如何设计DeepSeekHarnes.packed.json\",\n   \"qtype\": \"decision\",\n   \"actual\": [\n    \"1\",\n    \"0\"\n   ],\n   \"selected\": [\n    \"all\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  }\n ]\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -151,7 +151,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_layer_scheduler_replay.py",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 20,\n \"entries\": 58,\n \"planned_skips\": 8,\n \"risk_rows\": 0,\n \"guard\": {},\n \"examples\": [\n  {\n   \"route\": [\n    \"1\",\n    \"0\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"run_20261106_142147_25292_f7e94740_桥接验证2.packed.json\"\n  },\n  {\n   \"route\": [\n    \"1\",\n    \"0\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"run_20261106_142101_4784_7bd8bfb7_桥接验证.packed.json\"\n  },\n  {\n   \"route\": [\n    \"0\",\n    \"1\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"run_20261106_141708_24476_deaae367_如何设计DeepSeekHarnes.packed.json\"\n  },\n  {\n   \"route\": [\n    \"1\",\n    \"0\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"run_20261106_141631_24476_249b0760_如何设计DeepSeekHarnes.packed.json\"\n  }\n ]\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"n\": 20,\n \"entries\": 60,\n \"planned_skips\": 8,\n \"risk_rows\": 0,\n \"guard\": {},\n \"examples\": [\n  {\n   \"route\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"both\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"all\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"20261106_183417_宇宙为什么存在.packed.json\"\n  },\n  {\n   \"route\": [\n    \"1\",\n    \"0\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"run_20261106_142147_25292_f7e94740_桥接验证2.packed.json\"\n  },\n  {\n   \"route\": [\n    \"1\",\n    \"0\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"run_20261106_142101_4784_7bd8bfb7_桥接验证.packed.json\"\n  },\n  {\n   \"route\": [\n    \"0\",\n    \"1\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"run_20261106_141708_24476_deaae367_如何设计DeepSeekHarnes.packed.json\"\n  }\n ]\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -943,7 +943,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_release_readiness.py",
     "rc": 0,
-    "stdout_tail": "TOTAL 0 FAIL 6\n",
+    "stdout_tail": "TOTAL 0 FAIL 5\n",
     "stderr_tail": ""
    }
   },
@@ -1277,6 +1277,15 @@
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_joint_label_review.py",
     "rc": 0,
     "stdout_tail": "TOTAL 0 FAIL joint DSH+Qwen labels: 22/40 agree, fused52.5 vs heuristic60, no superiority\n",
+    "stderr_tail": ""
+   }
+  },
+  {
+   "name": "audit_stages",
+   "result": {
+    "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_audit_stages.py",
+    "rc": 0,
+    "stdout_tail": "TOTAL 0 FAIL audit stages: runtime/pre/post checks and missing-file fail\n",
     "stderr_tail": ""
    }
   },
@@ -2554,7 +2563,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_zero_cloud_e2e.py",
     "rc": 0,
-    "stdout_tail": "{\"schema\": \"dgtf.zero_cloud_e2e.v1\", \"ts\": \"2026-11-06 18:25:16\", \"ok\": true, \"wall_s\": 0.69, \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.3.15\", \"live_name\": \"run_20261106_142147_25292_f7e94740_桥接验证2.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
+    "stdout_tail": "{\"schema\": \"dgtf.zero_cloud_e2e.v1\", \"ts\": \"2026-11-07 07:47:26\", \"ok\": true, \"wall_s\": 0.64, \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.3.15\", \"live_name\": \"20261106_183417_宇宙为什么存在.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
     "stderr_tail": ""
    }
   },
@@ -2656,7 +2665,7 @@
  },
  "claims_ledger": true,
  "claims_has_speculative": true,
- "pass": 293,
+ "pass": 294,
  "fail": 0,
  "ok": true
 }

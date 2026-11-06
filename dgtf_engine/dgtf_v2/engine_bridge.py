@@ -41,6 +41,9 @@ def enrich_oracle_panel(result: dict) -> dict:
         result["oracle_panel"] = op
         result["oracle_decision_audit"] = ch
         result["oracle_jump_audit"] = jump
+        from dgtf_v2.audit_stages import audit_runtime, audit_pre_output
+        result["audit_stages"] = {"runtime": audit_runtime(result),
+                                 "pre_output": audit_pre_output(result)}
     except Exception:  # noqa: BLE001
         pass
     return result
