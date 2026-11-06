@@ -1,0 +1,116 @@
+{
+  "schema": "dgtf.real_dual_converged.v1",
+  "n": 2,
+  "unique_ids": true,
+  "all_stop": true,
+  "total_tokens": 239947,
+  "packs": [
+    {
+      "file": "run_20261106_085514_18256_ede5430e_规则如何影响创新.packed.json",
+      "id": "run_20261106_085514_18256_ede5430e",
+      "question": "规则如何影响创新？",
+      "paused": null,
+      "tokens": 120774,
+      "calls": 26,
+      "stop": true,
+      "route_end": true,
+      "contract": 1.0,
+      "thesis": true,
+      "oracle_panel": {
+        "selector": "dgtf_oracle_fused",
+        "subgoal": {
+          "schema": "dgtf.subgoal_signal.v1",
+          "need": "integration",
+          "hint": "integration",
+          "route_family": "dialectic",
+          "vote_weights": {
+            "integration": 0.8,
+            "unknown": 0.2
+          },
+          "subgoals": [
+            {
+              "question": "知识产权保护强度变化如何改变企业研发投入的预期收益？",
+              "need": "integration"
+            },
+            {
+              "question": "合规成本与审批时限对产品上市速度的量化影响是多少？",
+              "need": "unknown"
+            },
+            {
+              "question": "在未指定具体规则类型和适用场景时，能否给出规则对创新的统一因果方向？",
+              "need": "integration"
+            },
+            {
+              "question": "同一规则对突破性创新与渐进式创新的净效应是否可仅凭问题描述判定？",
+              "need": "integration"
+            },
+            {
+              "question": "监管沙盒在特定行业中降低试错成本的效果需要哪些外部数据才能评估？",
+              "need": "integration"
+            }
+          ],
+          "source": "sub_questions"
+        },
+        "start_route": [
+          "1",
+          "0"
+        ],
+        "solve_stop": true
+      }
+    },
+    {
+      "file": "run_20261106_085514_23648_93c9aac6_如何保留退路.packed.json",
+      "id": "run_20261106_085514_23648_93c9aac6",
+      "question": "如何保留退路？",
+      "paused": null,
+      "tokens": 119173,
+      "calls": 28,
+      "stop": true,
+      "route_end": true,
+      "contract": 1.0,
+      "thesis": true,
+      "oracle_panel": {
+        "selector": "dgtf_oracle_fused",
+        "subgoal": {
+          "schema": "dgtf.subgoal_signal.v1",
+          "need": "unknown",
+          "hint": "unknown",
+          "route_family": "descend",
+          "vote_weights": {
+            "construct": 0.35,
+            "unknown": 0.65
+          },
+          "subgoals": [
+            {
+              "question": "“保留退路”在决策论中可操作化为哪些可检验的条件（如保留资源、备选方案数量、决策可逆性）？",
+              "need": "construct"
+            },
+            {
+              "question": "在给定资源约束下，保留退路与集中投入之间的通用权衡逻辑是什么？",
+              "need": "unknown"
+            },
+            {
+              "question": "提问者当前面临的具体情境（职业、财务、关系等）是什么？",
+              "need": "unknown"
+            },
+            {
+              "question": "提问者的风险偏好、时间窗口与可接受损失上限是多少？",
+              "need": "unknown"
+            },
+            {
+              "question": "在未提供个人事实的情况下，能否设计判决实验来判定哪种退路方案最优？",
+              "need": "construct"
+            }
+          ],
+          "source": "sub_questions"
+        },
+        "start_route": [
+          "1",
+          "0"
+        ],
+        "solve_stop": true
+      }
+    }
+  ],
+  "note": "两个真实云进程 medium 档并发；均契约1.0+命题收敛 stop"
+}
