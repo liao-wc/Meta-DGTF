@@ -7,7 +7,7 @@ from dgtf_v2.big_spiral_runner import BigSpiralRunner, DEFAULT_CANDIDATES
 
 rng=random.Random(20261105); rows=[]; bad=[]
 for i in range(5000):
-    n=rng.randint(1,4); success=rng.randint(1,n+1)  # >n 表示全失败
+    n=8; success=rng.randint(1,9)  # 8 表示第8次成功；9 表示8次都没成功
     calls=[]; packs=[]
     def fake(cand):
         k=cand['attempt']
@@ -17,9 +17,9 @@ for i in range(5000):
         pack={'solve_decision':{'stop':ok,'reason':'命题收敛' if conv else ('解决' if ok else '检查点'),
                                 'converged':conv}}
         packs.append(pack); return pack
-    res=BigSpiralRunner(fake,max_attempts=4).run('大问题')
-    should_stop=success<=4
-    ok=(res['stop']==should_stop) and len(calls)<=4
+    res=BigSpiralRunner(fake,max_attempts=8).run('大问题')
+    should_stop=success<=8
+    ok=(res['stop']==should_stop) and len(calls)<=8
     row={'n':n,'success':success,'calls':len(calls),'stop':res['stop'],'ok':ok}
     rows.append(row)
     if not ok: bad.append(row)

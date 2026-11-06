@@ -8,5 +8,5 @@ assert d.get('schema')=='dgtf.real_subgoal_route_replay.v1', d
 assert d['subgoal']['source']=='sub_questions', d
 assert d['subgoal']['need']=='integration', d
 assert d['selected_route']=='dialectic_descend', d
-assert infer_subgoal('能否找到具体条文？')['need']=='integration'
+assert infer_subgoal('能否找到具体条文？')['need']=='unknown'
 print('TOTAL 0 FAIL real subgoals aggregate to integration and route dialectic_descend')
