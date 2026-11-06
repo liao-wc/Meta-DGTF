@@ -482,3 +482,4 @@
 | C471 | App oracle面板显示probe n/refreshed/action/policy | test | scripts/test_app_oracle_probe.py | mechanism |
 | C472 | v2产物报告显示oracle action/policy/path/probe审计 | test | scripts/test_report_v2_probe.py | mechanism |
 | C473 | 标签验证协议 v1：20行评分包（空标签）+外部基准schema+配对统计器 | docs | scripts/test_label_protocol.py | mechanism |
+| C474 | DSH+Qwen双盲评20组：22/40同意；fused52.5 vs heuristic60，p0.844；非人类/外部真值 | AI review | docs/joint_label_review_latest.json | mechanism |

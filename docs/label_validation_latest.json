@@ -1,0 +1,157 @@
+{
+  "schema": "dgtf.label_validation.v1",
+  "status": "ok",
+  "n": 20,
+  "fused_rate": 0.525,
+  "heuristic_rate": 0.6,
+  "diff_mean": -0.075,
+  "diff_ci95": [
+    -0.25,
+    0.1
+  ],
+  "p_le0": 0.8442,
+  "paired": [
+    {
+      "case_id": "C01",
+      "fused": 0.5,
+      "heuristic": 0.5,
+      "source": "dsh+qwen",
+      "question": "规则如何影响创新？"
+    },
+    {
+      "case_id": "C02",
+      "fused": 0.5,
+      "heuristic": 0.5,
+      "source": "dsh+qwen",
+      "question": "如何保留退路？"
+    },
+    {
+      "case_id": "C03",
+      "fused": 1.0,
+      "heuristic": 0.5,
+      "source": "dsh+qwen",
+      "question": "规则与创新如何相互塑造？"
+    },
+    {
+      "case_id": "C04",
+      "fused": 0.5,
+      "heuristic": 0.5,
+      "source": "dsh+qwen",
+      "question": "为什么会出现群体极化？"
+    },
+    {
+      "case_id": "C05",
+      "fused": 0.5,
+      "heuristic": 0.5,
+      "source": "dsh+qwen",
+      "question": "如何降低复杂系统风险？"
+    },
+    {
+      "case_id": "C06",
+      "fused": 1.0,
+      "heuristic": 0.5,
+      "source": "dsh+qwen",
+      "question": "如何评估一个方案是否可行？"
+    },
+    {
+      "case_id": "C07",
+      "fused": 0.5,
+      "heuristic": 0.5,
+      "source": "dsh+qwen",
+      "question": "如何设计公平的分配机制？"
+    },
+    {
+      "case_id": "C08",
+      "fused": 0.5,
+      "heuristic": 0.5,
+      "source": "dsh+qwen",
+      "question": "组织如何平衡探索与利用？"
+    },
+    {
+      "case_id": "C09",
+      "fused": 0.5,
+      "heuristic": 0.5,
+      "source": "dsh+qwen",
+      "question": "如何在不确定中决策？"
+    },
+    {
+      "case_id": "C10",
+      "fused": 1.0,
+      "heuristic": 0.5,
+      "source": "dsh+qwen",
+      "question": "如何判断理论是否可证伪？"
+    },
+    {
+      "case_id": "C11",
+      "fused": 0.5,
+      "heuristic": 1.0,
+      "source": "dsh+qwen",
+      "question": "如何设计可恢复的工作流？"
+    },
+    {
+      "case_id": "C12",
+      "fused": 0.5,
+      "heuristic": 0.5,
+      "source": "dsh+qwen",
+      "question": "如何平衡探索与利用？"
+    },
+    {
+      "case_id": "C13",
+      "fused": 0.5,
+      "heuristic": 1.0,
+      "source": "dsh+qwen",
+      "question": "如何管理长期项目的风险？"
+    },
+    {
+      "case_id": "C14",
+      "fused": 1.0,
+      "heuristic": 0.5,
+      "source": "dsh+qwen",
+      "question": "科学理论如何被证伪？"
+    },
+    {
+      "case_id": "C15",
+      "fused": 0.0,
+      "heuristic": 1.0,
+      "source": "dsh+qwen",
+      "question": "城市热岛效应为何夜间更强？"
+    },
+    {
+      "case_id": "C16",
+      "fused": 0.0,
+      "heuristic": 0.5,
+      "source": "dsh+qwen",
+      "question": "规则如何影响创新？"
+    },
+    {
+      "case_id": "C17",
+      "fused": 0.5,
+      "heuristic": 0.5,
+      "source": "dsh+qwen",
+      "question": "如何减少认知偏差？"
+    },
+    {
+      "case_id": "C18",
+      "fused": 0.0,
+      "heuristic": 0.5,
+      "source": "dsh+qwen",
+      "question": "为什么制度会僵化？"
+    },
+    {
+      "case_id": "C19",
+      "fused": 0.5,
+      "heuristic": 1.0,
+      "source": "dsh+qwen",
+      "question": "如何衡量一个社会的信任水平？"
+    },
+    {
+      "case_id": "C20",
+      "fused": 0.5,
+      "heuristic": 0.5,
+      "source": "dsh+qwen",
+      "question": "如何设计有效的反馈循环？"
+    }
+  ],
+  "note": "标签来源=human/external；0/partial/1 计分",
+  "labels_file": "docs/answer_review_pack_joint.csv"
+}

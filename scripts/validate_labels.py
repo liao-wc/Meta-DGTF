@@ -21,7 +21,10 @@ def _read_rows(path):
 def _label(row, side):
     lab = str(row.get(side + "_label") or "").strip().lower()
     if lab in LABELS:
-        return LABELS[lab], "human"
+        _src = str(row.get("verdict") or row.get("reviewer") or "").strip()
+        if not _src or _src.lower() in ("human", "manual"):
+            _src = "human"
+        return LABELS[lab], _src
     # 外部基准：verdict/label/expected 三选一
     for k in ("verdict", "label", "expected_label"):
         v = str(row.get(k) or "").strip().lower()
