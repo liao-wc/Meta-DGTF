@@ -24961,6 +24961,7 @@ class MetaDGTF:
                 for _k, _v in (self._results or {}).items():
                     _vs[_k] = _v.to_dict() if hasattr(_v, "to_dict") else _v
                 self._layer_sched.finalize(_vs)
+                self._layer_sched.settle_jump_stack(list(_vs.keys()))
         except Exception:  # noqa: BLE001
             pass
         _pack = {
