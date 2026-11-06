@@ -33108,6 +33108,17 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
                 result = _fv(result)
             except Exception:  # noqa: BLE001
                 pass
+            try:
+                from dgtf_v2.subgoal import infer_from_pack as _ifp
+                result["oracle_panel"] = {
+                    "selector": str(__import__("os").environ.get(
+                        "DGTF_SELECTOR", "default_fused")),
+                    "subgoal": _ifp(result),
+                    "start_route": result.get("route"),
+                    "solve_stop": bool((result.get("solve_decision") or {}).get("stop")),
+                }
+            except Exception:  # noqa: BLE001
+                pass
             result["deferred_stop_audit"] = {
                 "schema": "dgtf.deferred_stop_audit.v1",
                 "by_layer": getattr(self, "_deferred_by_layer", {}) or {},

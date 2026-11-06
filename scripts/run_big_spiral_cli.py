@@ -25,6 +25,7 @@ def run_engine(cand, question, dry=True, max_tokens=20000, max_minutes=3, resume
                                 uuid.uuid4().hex[:8])
     env=dict(os.environ)
     env['DGTF_RUN_ID']=_rid
+    env['DGTF_SELECTOR']=str(os.environ.get('DGTF_SELECTOR') or 'dgtf_oracle_fused')
     env.update({'PYTHONUTF8':'1','PYTHONIOENCODING':'utf-8',
                 'PYTHONPATH':str(ROOT)+os.pathsep+str(ROOT/'dgtf_engine'),
                 'DGTF_LAYER_SCHEDULER':'on','DGTF_TRAVERSAL_POLICY':cand['policy'],
@@ -75,10 +76,15 @@ def main():
     ap.add_argument('--selector',choices=['heuristic','dgtf_oracle','dgtf_oracle_fused','portfolio'],default='dgtf_oracle_fused')
     ap.add_argument('--resume-max-tokens',type=int,default=600000)
     ap.add_argument('--resume-max-minutes',type=float,default=10)
+    ap.add_argument('--budget-tier',choices=['low','medium','high'],default='medium')
     ap.add_argument('--first-max-tokens',type=int,default=0)
     ap.add_argument('--first-max-minutes',type=float,default=0)
     a=ap.parse_args()
     dry=not a.real
+    os.environ['DGTF_SELECTOR']=a.selector
+    _tier={'low':(120000,5),'medium':(400000,10),'high':(900000,20)}[a.budget_tier]
+    if not a.max_tokens: a.max_tokens=_tier[0]
+    if not a.max_minutes: a.max_minutes=_tier[1]
     _mt=a.max_tokens or (20000 if dry else 400000)
     _mm=a.max_minutes or (3 if dry else 8)
     started=time.time()

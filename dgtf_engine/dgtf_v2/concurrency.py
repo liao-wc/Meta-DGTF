@@ -23,6 +23,22 @@ class QuestionLock:
                 self.held = True
                 return True
             except FileExistsError:
+                # 死锁恢复：owner pid 已死或锁目录过旧 → 清理后重试
+                try:
+                    owner = json.loads((self.path / "owner.json").read_text(encoding="utf-8"))
+                except Exception:  # noqa: BLE001
+                    owner = {}
+                dead = False
+                pid = int(owner.get("pid") or 0)
+                if pid > 0:
+                    try:
+                        os.kill(pid, 0)
+                    except OSError:
+                        dead = True
+                age = time.time() - self.path.stat().st_mtime
+                if dead or age > 6 * 3600:
+                    shutil.rmtree(self.path, ignore_errors=True)
+                    continue
                 if time.time() >= end:
                     return False
                 time.sleep(0.2)
