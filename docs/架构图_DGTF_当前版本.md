@@ -206,3 +206,20 @@ paused：
 → 产物层留下 md/packed/ckpt
 → 审计层验证可追溯性
 ```
+
+
+## 8. 输出调度层（补充）
+
+```text
+引擎过程内容
+→ 输出调度层：collect / select / synthesize / constrain / verify / render / dispatch / audit
+→ 最终 md / packed / App / 归档
+```
+
+说明：
+
+```text
+当前 report_v2 只是渲染层
+没有独立的输出调度/综合层
+这是“过程好、输出差”的架构原因
+```
