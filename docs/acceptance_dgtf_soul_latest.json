@@ -1,6 +1,6 @@
 {
   "schema": "dgtf.soul_acceptance.v1",
-  "ts": "2026-11-06 11:48:39",
+  "ts": "2026-11-06 12:07:41",
   "ok": true,
   "checks": [
     {
@@ -810,6 +810,16 @@
       ],
       "rc": 0,
       "stdout_tail": "TOTAL 0 FAIL calibrated fusion oracle selects construct->ascend, integration->dialectic\n",
+      "stderr_tail": "",
+      "ok": true
+    },
+    {
+      "name": "oracle_task_state",
+      "cmd": [
+        "scripts/test_oracle_task_state.py"
+      ],
+      "rc": 0,
+      "stdout_tail": "TOTAL 0 FAIL oracle decision = task-need + state; agree select, conflict probe\n",
       "stderr_tail": "",
       "ok": true
     },

@@ -69,18 +69,54 @@ class DGTFOracle:
         except Exception:  # noqa: BLE001
             return self.infer(pack)
 
+    def _state_family(self, pack: dict) -> str:
+        st = ((pack.get("layer_scheduler") or {}).get("state") or {})
+        unknown = float(st.get("unknown_n") or 0)
+        answers = float(st.get("answers1") or 0)
+        threads = float(st.get("threads_both") or 0)
+        if threads > 0:
+            return "dialectic", "对撞线头尚未闭合"
+        if answers > unknown * 1.5:
+            return "ascend", "答案侧明显多于未知"
+        if unknown > answers * 1.5:
+            return "descend", "未知明显多于答案"
+        return "dialectic", "答案/未知接近，先整合"
+
     def choose_fused(self, pack: dict, candidates: list[dict] | None = None) -> dict[str, Any]:
-        """按可靠性校准来源融合选路；与单源 choose 并存，默认不切换。"""
+        """任务需求驱动 + 当前状态驱动；冲突时拿不准就 probe。"""
         self.calls += 1
         sg = self.infer_fused(pack)
         cands = list(candidates or DEFAULT_CANDIDATES)
-        family = "dialectic" if sg.get("need") in ("integration", "complete") else ("descend" if sg.get("need") == "unknown" else "ascend")
+        need = str(sg.get("need") or "integration")
+        task_family = ("dialectic" if need in ("integration", "complete")
+                       else ("descend" if need == "unknown" else "ascend"))
+        state_family, state_why = self._state_family(pack)
+        task_w, state_w = 0.6, 0.4
+        if task_family == state_family:
+            family, agreement = task_family, True
+            action = "select"
+        elif "dialectic" in (task_family, state_family):
+            family, agreement = "dialectic", False
+            action = "probe"
+        else:
+            family, agreement = task_family, False
+            action = "probe"
         matching = [c for c in cands if str(c.get("route") or "").startswith(family)]
         pick = matching[0] if matching else cands[0]
+        st = ((pack.get("layer_scheduler") or {}).get("state") or {})
+        if family == "dialectic" and len(matching) > 1:
+            want = ("dialectic_ascend"
+                    if float(st.get("answers1") or 0) > float(st.get("unknown_n") or 0)
+                    else "dialectic_descend")
+            pick = next((c for c in matching if c.get("route") == want), pick)
+        conf = (task_w if task_family == family else state_w) if agreement else 0.5
         return {"schema": "dgtf.oracle_choice.v1", "route": pick["route"],
                 "family": family, "subgoal": sg,
-                "confidence": sg.get("confidence", 0.0),
-                "basis": "calibrated source fusion → need → family"}
+                "confidence": round(conf, 3), "action": action,
+                "agreement": agreement,
+                "task_family": task_family, "state_family": state_family,
+                "state_why": state_why, "weights": {"task": task_w, "state": state_w},
+                "basis": "task-need + current-state; conflict→probe"}
 
     def observe_result(self, result: dict, label_need: str | None = None) -> dict[str, Any]:
         """收敛结果作为弱反馈：按最终成功 need 更新来源权重。"""
