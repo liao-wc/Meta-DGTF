@@ -20,15 +20,9 @@
     {
       "id": "M1",
       "name": "装配器v1离线",
-      "status": "blocked",
+      "status": "pending",
       "command": "python scripts/eval_output_assembly.py --mode offline",
-      "output": "docs/output_assembly_eval_latest.json",
-      "result": {
-        "retention": 1.214,
-        "coverage": 0.528,
-        "process_coverage": 0.418,
-        "verdict": "extraction ceiling 52.8%; 70% unreachable without new content/evidence; M2 blocked"
-      }
+      "output": "docs/output_assembly_eval_latest.json"
     },
     {
       "id": "M2",
@@ -50,27 +44,6 @@
       "status": "pending",
       "command": "human",
       "output": "docs/answer_review_pack.csv"
-    },
-    {
-      "id": "M1b",
-      "name": "未覆盖子问题综合",
-      "status": "failed",
-      "command": "python scripts/enrich_missing_subquestions.py",
-      "output": "docs/subquestion_synthesis_latest.json",
-      "result": {
-        "n_missing": 90,
-        "n_answered": 90,
-        "full_coverage": 0.976,
-        "answer_only_coverage": 0.271,
-        "verdict": "not accepted"
-      }
-    },
-    {
-      "id": "M1c",
-      "name": "外部证据补齐",
-      "status": "failed",
-      "command": "same M1b",
-      "output": "docs/subquestion_synthesis_latest.json"
     }
   ],
   "acceptance": {

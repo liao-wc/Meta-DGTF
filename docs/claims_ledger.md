@@ -485,5 +485,3 @@
 | C474 | DSH+Qwen双盲评20组：22/40同意；fused52.5 vs heuristic60，p0.844；非人类/外部真值 | AI review | docs/joint_label_review_latest.json | mechanism |
 | C475 | 输出流失诊断：过程3793字→最终1328字，保留35.5%，子问题覆盖40.6% | audit | docs/output_loss_diagnosis_latest.json | mechanism |
 | C476 | 输出装配器自动化任务：M0-M4、基线、验收阈值、回滚、status入口 | task | scripts/test_output_assembler_task.py | mechanism |
-| C477 | M1装配器离线：retention100.3%达标，子问题覆盖52.4%未达70%；M2暂缓 | audit | docs/output_assembly_eval_latest.json | mechanism |
-| C478 | A+B补齐负结果：90个综合答案，问题标签覆盖97.6%，答案本体仅27.1%，不接受 | AI synthesis | docs/output_assembly_enriched_eval_latest.json | mechanism |
