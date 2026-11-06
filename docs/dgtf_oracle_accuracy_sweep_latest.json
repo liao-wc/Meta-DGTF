@@ -1,0 +1,32 @@
+{
+  "schema": "dgtf.dgtf_oracle_accuracy_sweep.v1",
+  "n_per_point": 10000,
+  "oracle_upper_bound": 1.0,
+  "curve": [
+    {
+      "hint_accuracy": 0.5,
+      "success_rate": 0.689
+    },
+    {
+      "hint_accuracy": 0.6,
+      "success_rate": 0.745
+    },
+    {
+      "hint_accuracy": 0.7,
+      "success_rate": 0.8107
+    },
+    {
+      "hint_accuracy": 0.8,
+      "success_rate": 0.8707
+    },
+    {
+      "hint_accuracy": 0.9,
+      "success_rate": 0.9381
+    },
+    {
+      "hint_accuracy": 1.0,
+      "success_rate": 1.0
+    }
+  ],
+  "note": "oracle 标签=问题/子目标；标签越准，dgtf_oracle 越接近 oracle"
+}

@@ -1,366 +1,30 @@
 {
  "schema": "dgtf.layer_scheduler_replay.v0",
  "n": 20,
- "entries": 56,
- "planned_skips": 0,
+ "entries": 58,
+ "planned_skips": 8,
  "risk_rows": 0,
  "rows": [
   {
    "route": [
-    "0",
     "1",
-    "both",
-    "all"
+    "0"
    ],
    "planned_skips": [],
    "risks": [],
    "trace": [
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    },
     {
      "layer": "1",
      "planned": "run",
      "why": ""
     },
     {
-     "layer": "both",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "all",
-     "planned": "run",
-     "why": ""
-    }
-   ],
-   "pack": "20261105_105758_考古工作“十五五”规划将重点推进哪些项目.packed.json"
-  },
-  {
-   "route": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [
-    {
      "layer": "0",
      "planned": "run",
      "why": ""
-    },
-    {
-     "layer": "1",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "both",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "all",
-     "planned": "run",
-     "why": ""
     }
    ],
-   "pack": "20261105_102606_如何理解创造与秩序的关系.packed.json"
-  },
-  {
-   "route": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "1",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "both",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "all",
-     "planned": "run",
-     "why": ""
-    }
-   ],
-   "pack": "20261105_093802_如何理解创造与秩序的关系.packed.json"
-  },
-  {
-   "route": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "1",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "both",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "all",
-     "planned": "run",
-     "why": ""
-    }
-   ],
-   "pack": "20261105_090731_如何理解创造与秩序的关系.packed.json"
-  },
-  {
-   "route": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "1",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "both",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "all",
-     "planned": "run",
-     "why": ""
-    }
-   ],
-   "pack": "20261105_084911_如何理解创造与秩序的关系.packed.json"
-  },
-  {
-   "route": [
-    "0",
-    "1"
-   ],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "1",
-     "planned": "run",
-     "why": ""
-    }
-   ],
-   "pack": "20261105_072501_如何理解创造与秩序的关系.packed.json"
-  },
-  {
-   "route": [
-    "0",
-    "1"
-   ],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "1",
-     "planned": "run",
-     "why": ""
-    }
-   ],
-   "pack": "20261105_071026_如何理解创造与秩序的关系.packed.json"
-  },
-  {
-   "route": [
-    "0",
-    "1"
-   ],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "1",
-     "planned": "run",
-     "why": ""
-    }
-   ],
-   "pack": "20261105_065710_如何理解创造与秩序的关系.packed.json"
-  },
-  {
-   "route": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "1",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "both",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "all",
-     "planned": "run",
-     "why": ""
-    }
-   ],
-   "pack": "20261105_065645_如何理解创造与秩序的关系.packed.json"
-  },
-  {
-   "route": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "1",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "both",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "all",
-     "planned": "run",
-     "why": ""
-    }
-   ],
-   "pack": "20261105_062957_如何理解创造与秩序的关系.packed.json"
-  },
-  {
-   "route": [
-    "0",
-    "1"
-   ],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "1",
-     "planned": "run",
-     "why": ""
-    }
-   ],
-   "pack": "20261105_061402_如何理解创造与秩序的关系.packed.json"
-  },
-  {
-   "route": [
-    "0",
-    "1"
-   ],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "1",
-     "planned": "run",
-     "why": ""
-    }
-   ],
-   "pack": "20261105_055659_如何理解创造与秩序的关系.packed.json"
-  },
-  {
-   "route": [
-    "0",
-    "1"
-   ],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "1",
-     "planned": "run",
-     "why": ""
-    }
-   ],
-   "pack": "20261105_054144_如何理解创造与秩序的关系.packed.json"
+   "pack": "run_20261106_142147_25292_f7e94740_桥接验证2.packed.json"
   },
   {
    "route": [
@@ -381,7 +45,7 @@
      "why": ""
     }
    ],
-   "pack": "20261105_032732_如何理解创造与秩序的关系.packed.json"
+   "pack": "run_20261106_142101_4784_7bd8bfb7_桥接验证.packed.json"
   },
   {
    "route": [
@@ -402,49 +66,7 @@
      "why": ""
     }
    ],
-   "pack": "20261105_031147_如何理解创造与秩序的关系.packed.json"
-  },
-  {
-   "route": [
-    "0",
-    "1"
-   ],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "1",
-     "planned": "run",
-     "why": ""
-    }
-   ],
-   "pack": "20261105_025521_如何理解创造与秩序的关系.packed.json"
-  },
-  {
-   "route": [
-    "0",
-    "1"
-   ],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "1",
-     "planned": "run",
-     "why": ""
-    }
-   ],
-   "pack": "20261105_023906_如何理解创造与秩序的关系.packed.json"
+   "pack": "run_20261106_141708_24476_deaae367_如何设计DeepSeekHarnes.packed.json"
   },
   {
    "route": [
@@ -465,31 +87,11 @@
      "why": ""
     }
    ],
-   "pack": "20261105_021125_如何理解创造与秩序的关系.packed.json"
+   "pack": "run_20261106_141631_24476_249b0760_如何设计DeepSeekHarnes.packed.json"
   },
   {
    "route": [
-    "0",
-    "1"
-   ],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "1",
-     "planned": "run",
-     "why": ""
-    }
-   ],
-   "pack": "20261105_020043_如何理解创造与秩序的关系.packed.json"
-  },
-  {
-   "route": [
+    "1",
     "0",
     "1",
     "both",
@@ -498,6 +100,11 @@
    "planned_skips": [],
    "risks": [],
    "trace": [
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
     {
      "layer": "0",
      "planned": "run",
@@ -519,7 +126,424 @@
      "why": ""
     }
    ],
-   "pack": "20261105_005909_如何理解创造与秩序的关系.packed.json"
+   "pack": "run_20261106_141559_6460_41900621_如何设计DeepSeekHarnes.packed.json"
+  },
+  {
+   "route": [
+    "1",
+    "0"
+   ],
+   "planned_skips": [],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    }
+   ],
+   "pack": "run_20261106_141514_6460_c256a2ef_如何设计DeepSeekHarnes.packed.json"
+  },
+  {
+   "route": [
+    "1",
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "planned_skips": [],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "both",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "all",
+     "planned": "run",
+     "why": ""
+    }
+   ],
+   "pack": "run_20261106_141420_17640_b25d200e_如何设计DeepSeekHarnes.packed.json"
+  },
+  {
+   "route": [
+    "1",
+    "0"
+   ],
+   "planned_skips": [],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    }
+   ],
+   "pack": "run_20261106_141315_17640_5ac61ca2_如何设计DeepSeekHarnes.packed.json"
+  },
+  {
+   "route": [
+    "1",
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "planned_skips": [
+    "both",
+    "all"
+   ],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "both",
+     "planned": "skip",
+     "why": "无张力信号（0/1 无 threads/amps，题面无冲突）"
+    },
+    {
+     "layer": "all",
+     "planned": "skip",
+     "why": "无整合/决策目标且无已观测张力（不跳过 all）"
+    }
+   ],
+   "pack": "run_20261106_141212_15872_cf19efd2_DeepSeekHarness是什么.packed.json"
+  },
+  {
+   "route": [
+    "1",
+    "0"
+   ],
+   "planned_skips": [],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    }
+   ],
+   "pack": "run_20261106_141124_15872_cbc40b2d_DeepSeekHarness是什么.packed.json"
+  },
+  {
+   "route": [
+    "1",
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "planned_skips": [
+    "both",
+    "all"
+   ],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "both",
+     "planned": "skip",
+     "why": "无张力信号（0/1 无 threads/amps，题面无冲突）"
+    },
+    {
+     "layer": "all",
+     "planned": "skip",
+     "why": "无整合/决策目标且无已观测张力（不跳过 all）"
+    }
+   ],
+   "pack": "run_20261106_141031_23076_0465a09e_DeepSeekHarness是什么.packed.json"
+  },
+  {
+   "route": [
+    "1",
+    "0"
+   ],
+   "planned_skips": [],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    }
+   ],
+   "pack": "run_20261106_140944_23076_b7dba9ee_DeepSeekHarness是什么.packed.json"
+  },
+  {
+   "route": [
+    "1",
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "planned_skips": [
+    "both",
+    "all"
+   ],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "both",
+     "planned": "skip",
+     "why": "无张力信号（0/1 无 threads/amps，题面无冲突）"
+    },
+    {
+     "layer": "all",
+     "planned": "skip",
+     "why": "无整合/决策目标且无已观测张力（不跳过 all）"
+    }
+   ],
+   "pack": "run_20261106_140857_23332_e37dc20a_DeepSeekHarness是什么.packed.json"
+  },
+  {
+   "route": [
+    "1",
+    "0"
+   ],
+   "planned_skips": [],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    }
+   ],
+   "pack": "run_20261106_140830_23332_ab38aafa_DeepSeekHarness是什么.packed.json"
+  },
+  {
+   "route": [
+    "1",
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "planned_skips": [
+    "both",
+    "all"
+   ],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "both",
+     "planned": "skip",
+     "why": "无张力信号（0/1 无 threads/amps，题面无冲突）"
+    },
+    {
+     "layer": "all",
+     "planned": "skip",
+     "why": "无整合/决策目标且无已观测张力（不跳过 all）"
+    }
+   ],
+   "pack": "run_20261106_140749_7520_9df78703_DeepSeekHarness是什么.packed.json"
+  },
+  {
+   "route": [
+    "1",
+    "0"
+   ],
+   "planned_skips": [],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    }
+   ],
+   "pack": "run_20261106_140718_7520_753d2c8f_DeepSeekHarness是什么.packed.json"
+  },
+  {
+   "route": [
+    "1",
+    "0"
+   ],
+   "planned_skips": [],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    }
+   ],
+   "pack": "js_final_verify_规则如何影响创新.packed.json"
+  },
+  {
+   "route": [
+    "1",
+    "0"
+   ],
+   "planned_skips": [],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    }
+   ],
+   "pack": "run_20261106_132010_11372_5b69df85_规则如何影响创新.packed.json"
+  },
+  {
+   "route": [
+    "1",
+    "0"
+   ],
+   "planned_skips": [],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    }
+   ],
+   "pack": "js_resume_final_规则如何影响创新.packed.json"
+  },
+  {
+   "route": [
+    "1",
+    "0"
+   ],
+   "planned_skips": [],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    }
+   ],
+   "pack": "run_20261106_130706_26072_d054f441_规则如何影响创新.packed.json"
   }
  ],
  "guard": {},
