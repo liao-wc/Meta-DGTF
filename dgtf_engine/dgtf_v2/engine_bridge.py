@@ -1,0 +1,74 @@
+# -*- coding: utf-8 -*-
+"""引擎内集成桥：统一 oracle 决策审计、在线校准、预算档与运行锁入口。"""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+
+BUDGET_TIERS = {"low": (120000, 5.0), "medium": (400000, 10.0),
+                "high": (900000, 20.0)}
+
+
+def budget_limits(tier: str | None = None) -> dict:
+    t = str(tier or os.environ.get("DGTF_BUDGET_TIER") or "medium").lower()
+    tokens, minutes = BUDGET_TIERS.get(t, BUDGET_TIERS["medium"])
+    return {"tier": t if t in BUDGET_TIERS else "medium",
+            "max_tokens": tokens, "max_minutes": minutes}
+
+
+def enrich_oracle_panel(result: dict) -> dict:
+    """把任务+状态决策写进 pack.oracle_panel，便于审计。"""
+    if not isinstance(result, dict):
+        return result
+    try:
+        from dgtf_v2.dgtf_oracle import DGTFOracle
+        o = DGTFOracle()
+        ch = o.choose_fused(result)
+        jump = o.choose_jump(result)
+        op = result.get("oracle_panel") or {}
+        op.update({"task_family": ch.get("task_family"),
+                   "state_family": ch.get("state_family"),
+                   "agreement": ch.get("agreement"),
+                   "action": ch.get("action"),
+                   "chosen_family": ch.get("family"),
+                   "policy": jump.get("policy"),
+                   "path": jump.get("path"),
+                   "subgoal": ch.get("subgoal") or {},
+                   "need": (ch.get("subgoal") or {}).get("need")})
+        result["oracle_panel"] = op
+        result["oracle_decision_audit"] = ch
+        result["oracle_jump_audit"] = jump
+    except Exception:  # noqa: BLE001
+        pass
+    return result
+
+
+def learn_from_result(result: dict) -> dict:
+    """收敛结果作为弱反馈更新在线权重；幂等按 pack id。"""
+    if not isinstance(result, dict):
+        return {"updated": False}
+    try:
+        from dgtf_v2.dgtf_oracle import DGTFOracle
+        o = DGTFOracle()
+        sig = str(result.get("id") or result.get("question") or "")[:200]
+        p = o.state_path
+        try:
+            import json
+            old = json.loads(p.read_text(encoding="utf-8")) if p.is_file() else {}
+        except Exception:  # noqa: BLE001
+            old = {}
+        if sig and old.get("last_sig") == sig:
+            return {"updated": False, "reason": "duplicate"}
+        out = o.observe_result(result)
+        if out.get("updated"):
+            try:
+                import json
+                st = json.loads(p.read_text(encoding="utf-8"))
+                st["last_sig"] = sig
+                p.write_text(json.dumps(st, ensure_ascii=False, indent=2), encoding="utf-8")
+            except Exception:  # noqa: BLE001
+                pass
+        return out
+    except Exception as e:  # noqa: BLE001
+        return {"updated": False, "error": str(e)}
