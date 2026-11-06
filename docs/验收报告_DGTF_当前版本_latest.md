@@ -1012,3 +1012,20 @@ attempt2: oracle_action=probe, refreshed=true
 隔离调用 refresh_knowledge_http 可返回2条，说明是 CLI 集成路径未把结果落库/回读。
 
 未宣称闭环；下一步查 CLI 进程内 fetcher/知识路径。
+
+
+## 7.117 真实引擎+实时联网probe端到端闭环（2026-11-06 14:18）
+
+```text
+问题：如何设计 DeepSeek Harness 的可恢复工作流？
+真实 CLI 引擎 2 次 attempt
+attempt1 descend
+probe 实时 Search/Fetch → 3 条知识
+attempt2 ascend（select）
+```
+
+修复：默认 fetcher 之前忽略 DGTF_KNOWLEDGE_PATH，写到默认库；现在显式传 path。
+
+证据：docs/probe_engine_real_e2e_latest.json
+
+验收134/134，门禁286/286。
