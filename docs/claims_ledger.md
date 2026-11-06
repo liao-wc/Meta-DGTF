@@ -468,3 +468,4 @@
 | C457 | oracle跳转与状态机一致：任意层/回跳+policy queue；不再只限未访问层 | test | scripts/test_oracle_jump_consistency.py | mechanism |
 | C458 | JumpStack正式接入LayerScheduler：request_jump压栈/执行弹栈/policy压栈/snapshot保留帧 | test | scripts/test_jump_stack_integration.py | mechanism |
 | C459 | 帧栈resume：真实paused→resume depth2；恢复后已完成层帧回收；旧ckpt空恢复兼容；pending单触发 | test | scripts/test_jump_stack_resume_guard.py | mechanism |
+| C460 | 落盘前settle帧栈：回收已完成层帧，解决真实resume final depth2残留 | test | scripts/test_jump_stack_settle.py | mechanism |

@@ -848,3 +848,23 @@ resume 20261106_124632_57f75b → done
 测试通过；验收134/134，门禁276/276。
 
 边界：修复后的真实 paused→resume 未二次重跑。
+
+
+## 7.106 帧栈修复后E2E与final settle（2026-11-06 13:02）
+
+第二次真实 paused→resume：
+
+```text
+paused 20261106_125756_e20a75
+resume 20261106_125846_f7d489 → done
+ckpt depth=2 current layer1
+最终 pack 仍 depth=2 current both
+```
+
+发现：final 落盘时已完成层帧尚未回收。
+
+修复：保存前 settle_jump_stack(completed_layers)，回收已完成层帧。
+
+证据：docs/jump_stack_paused_resume_fix_e2e_latest.json
+
+边界：settle 修复后的真实 E2E 未再重跑；单测通过。验收134/134，门禁277/277。

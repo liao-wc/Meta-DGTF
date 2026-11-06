@@ -314,6 +314,19 @@ class LayerScheduler:
     def take_jump(self) -> dict:
         return self.pending_jumps.pop(0) if self.pending_jumps else {}
 
+    def settle_jump_stack(self, completed_layers=None) -> int:
+        """落盘前回收已完成层帧，避免 final 栈残留已完成子帧。"""
+        n = 0
+        try:
+            for layer in (completed_layers or []):
+                while any(f.get("kind") == "layer" and f.get("layer") == str(layer)
+                          for f in list(self.jump_stack.stack)):
+                    self.jump_stack.on_executed(str(layer))
+                    n += 1
+        except Exception:  # noqa: BLE001
+            pass
+        return n
+
     def restore_jump_stack(self, data: dict, completed_layers=None) -> bool:
         """从 ckpt 恢复父子帧栈；已完成层对应帧立即回收。"""
         try:

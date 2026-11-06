@@ -1,0 +1,23 @@
+{
+  "schema": "dgtf.jump_stack_paused_resume_fix_e2e.v1",
+  "paused_task": "20261106_125756_e20a75",
+  "resume_task": "20261106_125846_f7d489",
+  "resumed_pack": "20261106_125838_帧栈修复后E2E.packed.json",
+  "ckpt_stack": {
+    "depth": 2,
+    "frames": 2,
+    "current": {
+      "id": 2,
+      "kind": "layer",
+      "layer": "1",
+      "policy": null
+    }
+  },
+  "final_stack": {
+    "depth": 2,
+    "frames": 2,
+    "root_done": false
+  },
+  "final_status": "done",
+  "note": "修复后真实paused→resume；期望已完成层帧被回收"
+}
