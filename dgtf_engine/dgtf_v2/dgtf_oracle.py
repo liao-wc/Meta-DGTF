@@ -159,6 +159,49 @@ class DGTFOracle:
                 "family": family, "subgoal": sg, "confidence": conf,
                 "basis": "problem/sub_questions → need → family → state direction"}
 
+    def probe(self, pack: dict) -> dict[str, Any]:
+        """从已有池/检索中取证，不新发 LLM 调用。"""
+        p = pack or {}
+        hits = []
+        pools = p.get("pools") or {}
+        ret = p.get("retrieval") or {}
+        base_answer = str(ret.get("answer") or "").strip()
+        for layer, pool in pools.items():
+            if not isinstance(pool, dict):
+                continue
+            for sq in (pool.get("sub_questions") or []):
+                if not isinstance(sq, dict):
+                    continue
+                dec = str(sq.get("decidability") or "")
+                if dec not in ("undecidable", "partial"):
+                    continue
+                ev = (sq.get("evidence") or sq.get("answers")
+                      or pool.get("answers") or pool.get("evidence") or base_answer)
+                if ev:
+                    hits.append({"layer": str(layer),
+                                 "question": str(sq.get("question") or "")[:120],
+                                 "evidence": str(ev)[:200]})
+        return {"schema": "dgtf.oracle_probe.v1", "hits": hits,
+                "n": len(hits), "source": "existing_pools_retrieval"}
+
+    def choose_fused_with_probe(self, pack: dict, candidates=None) -> dict[str, Any]:
+        ch = self.choose_fused(pack, candidates)
+        if ch.get("action") != "probe":
+            return ch
+        pr = self.probe(pack)
+        if not pr.get("n"):
+            ch = dict(ch); ch["probe"] = pr; return ch
+        # 有证据 ⇒ 注入状态后重新判断
+        p2 = dict(pack or {})
+        st = dict(((p2.get("layer_scheduler") or {}).get("state") or {}))
+        st["answers1"] = float(st.get("answers1") or 0) + pr["n"]
+        st["unknown_n"] = max(0.0, float(st.get("unknown_n") or 0) - pr["n"])
+        p2["layer_scheduler"] = dict(p2.get("layer_scheduler") or {})
+        p2["layer_scheduler"]["state"] = st
+        ch2 = self.choose_fused(p2, candidates)
+        ch2 = dict(ch2); ch2["probe"] = pr; ch2["probe_applied"] = True
+        return ch2
+
     def choose_jump(self, pack: dict) -> dict[str, Any]:
         """当前任务需求 + 当前状态决定任意层跳转与路径。"""
         sg = self.infer(pack)

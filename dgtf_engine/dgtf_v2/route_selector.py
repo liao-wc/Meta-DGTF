@@ -106,10 +106,12 @@ def select_dgtf_oracle_fused(pack: dict, history: list[dict],
                              candidates: list[dict]) -> dict | None:
     try:
         from dgtf_v2.dgtf_oracle import DGTFOracle
-        ch = DGTFOracle().choose_fused(pack, candidates)
+        ch = DGTFOracle().choose_fused_with_probe(pack, candidates)
         for c in candidates:
             if c.get("route") == ch.get("route"):
-                return {**c, "oracle_family": ch.get("family")}
+                return {**c, "oracle_family": ch.get("family"),
+                        "oracle_action": ch.get("action"),
+                        "oracle_probe": ch.get("probe") or {}}
     except Exception:  # noqa: BLE001
         pass
     return candidates[0] if candidates else None

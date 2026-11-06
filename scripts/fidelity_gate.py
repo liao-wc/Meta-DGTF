@@ -315,6 +315,8 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_engine_bridge.py"])})
     out["checks"].append({"name": "engine_locked_budget",
                           "result": _run([PY, "scripts/test_engine_locked_budget.py"])})
+    out["checks"].append({"name": "oracle_probe_exec",
+                          "result": _run([PY, "scripts/test_oracle_probe_exec.py"])})
     out["checks"].append({"name": "policy_frame_return",
                           "result": _run([PY, "scripts/test_policy_frame_return.py"])})
     out["checks"].append({"name": "policy_force_rerun",
