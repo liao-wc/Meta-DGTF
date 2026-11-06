@@ -476,3 +476,4 @@
 | C465 | 探针新证据源：读取 agent_knowledge.jsonl（Search/Fetch沉淀），命中后注入状态 | test | scripts/test_oracle_probe_knowledge.py | mechanism |
 | C466 | 主动探针refresh：无证据时调用注入fetcher抓新证据并回读知识库 | test | scripts/test_oracle_probe_refresh.py | mechanism |
 | C467 | 真实探针联网：DeepSeek Harness查询→2条知识→probe hits2(knowledge) | real web | docs/oracle_probe_live_refresh_latest.json | mechanism |
+| C468 | BigSpiralRunner端到端：probe命中5条知识→路线descend→dialectic_ascend | simulation | docs/probe_route_change_latest.json | mechanism |

@@ -54,6 +54,9 @@ class BigSpiralRunner:
                 "solve_decision": decision,
                 "stop": stop,
                 "paused": paused,
+                "oracle_family": cand.get("oracle_family"),
+                "oracle_action": cand.get("oracle_action"),
+                "oracle_probe": cand.get("oracle_probe") or {},
             }
             if resume_ck:
                 rec["resume_of"] = i - 1

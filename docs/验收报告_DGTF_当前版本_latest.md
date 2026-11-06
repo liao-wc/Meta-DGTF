@@ -985,3 +985,17 @@ probe hits=2（knowledge）
 证据：docs/oracle_probe_live_refresh_latest.json
 
 验收134/134，门禁284/284。
+
+
+## 7.115 探针改变路线端到端（2026-11-06 14:06）
+
+```text
+BigSpiralRunner：attempt1 descend
+probe 命中 5 条知识
+注入 answers/unknown 后重决策
+attempt2 dialectic_ascend
+```
+
+这是 runner 端到端证据：probe 不只是命中，而是改变最终路线。
+
+测试通过；验收134/134，门禁285/285。
