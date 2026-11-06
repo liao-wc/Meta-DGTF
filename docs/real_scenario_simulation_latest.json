@@ -1,0 +1,32 @@
+{
+  "schema": "dgtf.real_scenario_simulation.v1",
+  "n": 10000,
+  "base_packs": 395,
+  "policies": {
+    "fixed": {
+      "success_rate": 0.9527,
+      "avg_attempts": 2.464
+    },
+    "heuristic": {
+      "success_rate": 0.9129,
+      "avg_attempts": 1.935
+    },
+    "single": {
+      "success_rate": 0.9187,
+      "avg_attempts": 1.908
+    },
+    "fused": {
+      "success_rate": 0.9982,
+      "avg_attempts": 1.386
+    }
+  },
+  "paired_fused_minus_heuristic": {
+    "mean": 0.0854,
+    "ci95": [
+      0.0798,
+      0.091
+    ],
+    "p_le0": 0.0
+  },
+  "note": "真实pack特征采样；配对同一场景；成功率非真实云端结果"
+}
