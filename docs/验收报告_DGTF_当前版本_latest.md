@@ -800,3 +800,18 @@ layer_state_machine 消费 choose_jump：
 修复前：只允许未访问层、policy 被忽略。
 
 测试通过；验收134/134，门禁274/274。
+
+
+## 7.103 JumpStack 正式接入（2026-11-06 12:38）
+
+```text
+LayerScheduler.__init__ 创建 JumpStack
+request_jump → jump_layer 压帧
+mark_executed → on_executed 弹层帧/回父帧
+jump_policy → jump_policy 压policy帧
+snapshot → 保存 depth/current/frames/trace
+```
+
+父子调用栈不再只是旁路模块；主状态机开始维护帧栈。
+
+测试通过：request_jump push/execute pop/policy push/snapshot。验收134/134，门禁275/275。
