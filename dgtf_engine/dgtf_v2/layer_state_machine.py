@@ -314,11 +314,15 @@ class LayerScheduler:
     def take_jump(self) -> dict:
         return self.pending_jumps.pop(0) if self.pending_jumps else {}
 
-    def restore_jump_stack(self, data: dict) -> bool:
-        """从 ckpt.layer_scheduler.jump_stack 恢复父子帧栈。"""
+    def restore_jump_stack(self, data: dict, completed_layers=None) -> bool:
+        """从 ckpt 恢复父子帧栈；已完成层对应帧立即回收。"""
         try:
             if self.jump_stack is not None and data:
                 self.jump_stack.load_stack(data)
+                for layer in (completed_layers or []):
+                    if any(f.get("kind") == "layer" and f.get("layer") == str(layer)
+                           for f in list(self.jump_stack.stack)):
+                        self.jump_stack.on_executed(str(layer))
                 return True
         except Exception:  # noqa: BLE001
             pass

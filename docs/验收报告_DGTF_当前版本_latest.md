@@ -829,3 +829,22 @@ run() 创建调度器后 restore_jump_stack()
 帧栈现在可以随 paused ckpt 保存并恢复；测试覆盖 snapshot→restore→当前帧。
 
 验收134/134，门禁275/275。
+
+
+## 7.105 帧栈真实 paused→resume E2E（2026-11-06 12:49）
+
+真实任务：
+
+```text
+paused 20261106_124523_c40152
+ckpt 20261106_124539.json：jump_stack depth=2 frames=2 current=layer/1
+resume 20261106_124632_57f75b → done
+```
+
+发现并修复：恢复后已完成层的帧未回收 → restore 时按 completed_layers 回收。
+
+兼容/去重：旧 ckpt 无 layer_scheduler → 空恢复不报错；pending_jumps 为唯一触发源，JumpStack 只维护父子帧。
+
+测试通过；验收134/134，门禁276/276。
+
+边界：修复后的真实 paused→resume 未二次重跑。

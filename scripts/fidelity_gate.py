@@ -305,6 +305,8 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_jump_stack.py"])})
     out["checks"].append({"name": "jump_stack_integration",
                           "result": _run([PY, "scripts/test_jump_stack_integration.py"])})
+    out["checks"].append({"name": "jump_stack_resume_guard",
+                          "result": _run([PY, "scripts/test_jump_stack_resume_guard.py"])})
     out["checks"].append({"name": "policy_frame_return",
                           "result": _run([PY, "scripts/test_policy_frame_return.py"])})
     out["checks"].append({"name": "policy_force_rerun",
