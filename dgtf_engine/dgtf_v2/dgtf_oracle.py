@@ -211,12 +211,39 @@ class DGTFOracle:
         target = max(scores, key=scores.get)
         # 任意路径：允许直接跳到任意层；记录 from→to
         path = [x for x in (current, target) if x]
-        policy = {"unknown": "descend", "construct": "ascend",
-                  "integration": "dialectic", "complete": "dialectic"}.get(need, "dialectic")
+        # ★ policy 也由任务+状态决定，不写死；允许任意三条 policy。
+        pref_policy = {"unknown": "descend", "construct": "ascend",
+                       "integration": "dialectic", "complete": "dialectic"}.get(need, "dialectic")
+        target_policy = {"0": "descend", "1": "ascend",
+                         "both": "dialectic", "all": "dialectic"}.get(target, "dialectic")
+        cur_policy = str((g.get("policy") or (ls.get("route_contract") or {}).get("policy") or ""))
+        policy_scores = {}
+        policy_why = {}
+        for pol in ("descend", "ascend", "dialectic"):
+            ps = 0.5
+            if pol == pref_policy:
+                ps += 2.0
+            if pol == target_policy:
+                ps += 1.8
+            if threads > 0 and pol == "dialectic":
+                ps += 1.5
+            if unknown > answers and pol == "descend":
+                ps += min(1.5, unknown - answers)
+            if answers > unknown and pol == "ascend":
+                ps += min(1.5, answers - unknown)
+            if residual > 0 and pol == "dialectic":
+                ps += 1.0
+            if cur_policy and pol == cur_policy:
+                ps -= 0.3
+            policy_scores[pol] = round(ps, 3)
+            policy_why[pol] = {"pref": pref_policy, "target_policy": target_policy,
+                               "current": cur_policy}
+        policy = max(policy_scores, key=policy_scores.get)
         return {"schema": "dgtf.oracle_jump.v2", "need": need,
                 "layer": target, "from": current, "path": path,
-                "policy": policy, "scores": scores,
-                "why": "dgtf_oracle：任务need=%s + 当前状态→%s（任意跳转）" % (need, target),
+                "policy": policy, "policy_scores": policy_scores,
+                "policy_why": policy_why, "scores": scores,
+                "why": "dgtf_oracle：任务need=%s + 当前状态→%s/policy=%s" % (need, target, policy),
                 "basis": sg, "state": why_state}
 
     def verify(self, expected_route: str, pack: dict) -> dict[str, Any]:

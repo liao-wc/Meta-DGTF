@@ -26,8 +26,8 @@
 当前验收：
 
 ```text
-离线验收：132/132 PASS
-保真门禁：272/272 PASS
+离线验收：133/133 PASS
+保真门禁：273/273 PASS
 Claims Audit：PASS
 ```
 
@@ -429,8 +429,8 @@ selector / need / family / solve_stop
 ## 7. 验收与门禁
 
 ```text
-验收：132/132 PASS
-门禁：272/272 PASS
+验收：133/133 PASS
+门禁：273/273 PASS
 Claims Audit：PASS
 App：2.3.15
 引擎：2.3.1
@@ -504,8 +504,8 @@ ccef202  App paused low-budget E2E + resume；预算守卫；117/117，257/257
 真实运行：完成阶段性验证
 并发：真实双任务收敛
 App paused：真实闭环
-验收：132/132
-门禁：272/272
+验收：133/133
+门禁：273/273
 人类签署：未做（按用户要求排除）
 统计优越性：未证实
 ```
@@ -771,3 +771,17 @@ choose_jump = 任务need + 当前状态评分
 评分：task preference + unknown/answers/threads/residual + visited/current 惩罚。
 
 测试：integration→both（0→both）；unknown 从 all 回跳 0。验收132/132，门禁272/272。
+
+
+## 7.101 跳转policy也由任务+状态决定（2026-11-06 12:15）
+
+```text
+pref_policy = need → descend/ascend/dialectic
+target_policy = 目标层 → descend/ascend/dialectic
+state = threads/unknown/answers/residual/current
+→ 对三条policy评分
+```
+
+允许任意 policy，不写死映射；返回 policy_scores/policy_why。
+
+测试：both→dialectic，0→descend，1→ascend。验收133/133，门禁273/273。
