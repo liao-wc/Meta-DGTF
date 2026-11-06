@@ -464,3 +464,4 @@
 | C453 | 配对质量代理分：fused0.776 vs heuristic0.780，几乎相等；非外部真值 | real cloud | docs/real_paired_quality_proxy_latest.json | mechanism |
 | C454 | oracle决策改为任务需求+当前状态：一致select；冲突probe；dialectic桥接 | test | scripts/test_oracle_task_state.py | mechanism |
 | C455 | 任意四层跳转：任务need+当前状态评分，允许回跳/重访，记录from→path；v2 schema | test | scripts/test_oracle_jump_arbitrary.py | mechanism |
+| C456 | 跳转policy也由任务+状态决定：descend/ascend/dialectic评分，不写死映射 | test | scripts/test_oracle_jump_policy.py | mechanism |

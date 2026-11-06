@@ -1,6 +1,6 @@
 {
   "schema": "dgtf.soul_acceptance.v1",
-  "ts": "2026-11-06 12:13:12",
+  "ts": "2026-11-06 12:16:26",
   "ok": true,
   "checks": [
     {
@@ -830,6 +830,16 @@
       ],
       "rc": 0,
       "stdout_tail": "TOTAL 0 FAIL oracle arbitrary jumps: integration→both from0; unknown revisits 0 from all\n",
+      "stderr_tail": "",
+      "ok": true
+    },
+    {
+      "name": "oracle_jump_policy",
+      "cmd": [
+        "scripts/test_oracle_jump_policy.py"
+      ],
+      "rc": 0,
+      "stdout_tail": "TOTAL 0 FAIL oracle jump policy dynamic: both→dialectic, 0→descend, 1→ascend\n",
       "stderr_tail": "",
       "ok": true
     },
