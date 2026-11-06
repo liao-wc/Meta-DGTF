@@ -1051,3 +1051,12 @@ oracle_panel 写入 probe/{n,applied,error,queries}
 实测新产物字段：selector/subgoal/start_route/solve_stop/task_family/state_family/agreement/action/chosen_family/policy/path/probe/probe_applied/need。
 
 验收134/134，门禁287/287。
+
+
+## 7.119 App oracle面板探针字段（2026-11-06 14:24）
+
+```text
+oracle_panel 显示：selector/need/family/action/policy/probe(n,refreshed)/stop
+```
+
+测试通过；验收134/134，门禁288/288。
