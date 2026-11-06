@@ -275,37 +275,34 @@ save_result(result)
 - packed：全量结构化字段；
 - 两者由同一次运行写出。
 
-### 4.2 产物 md 的当前版本摘要
+### 4.2 v2 产物报告模板
 
-引擎写出的 md 标题为：
+主 md 由 v2 模板生成：
 
 ```text
 # Meta-DGTF · 问题
+
+> v2 产物报告 · 结论先行 · 细节后置
+
+0 一页摘要
+1 运行档案
+2 路线与停止决策
+3 四层发现
+4 张力与未决
+5 落地
+6 质量与审计
+7 追溯
 ```
 
-标题下是分层导航，再进入编号章节：
+特点：
 
-```text
-0 运行档案 → 1 本次结论 → 2 路线与契约 → 3 过程账本
-→ 4 能力矩阵 → 5 四层读数 → 6 自反馈 → 7 显化说明
-→ 8 落地层 → 9 逐层明细 → 10 身份索引 → 11 池
-→ 12 悬置总览 → 13 附录 · 全量字段
-```
+- 一页摘要先给问题、结论、停止、收敛、质量、路线、选择器；
+- 四层发现只放每层摘要，全文在 legacy/packed；
+- 张力、落地、审计、追溯各自成节；
+- 旧版全文保留为同名 `.legacy.md`；
+- 全量字段仍为同名 `.packed.json`。
 
-顶部运行档案固定包含：
-
-```text
-run_id
-selector / need / family
-route / executed_layers
-stop / action / paused / solve / converge / budget_hit
-answer_contract_coverage / quality / ready
-llm_tokens / llm_calls
-engine_version / git_sha
-packed=同名 .packed.json
-```
-
-这样单看 md 就能定位本次运行的选择器、停止状态、预算与 packed 追溯入口。
+这样 md 是阅读层，legacy 是旧全文，packed 是权威结构化层。
 
 ### 4.3 追溯链
 

@@ -33243,6 +33243,18 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
     except Exception:
         pass
     _polish_md_layers(md)
+    # ★ v2 报告：作为主 md；旧版全文保留为 .legacy.md
+    try:
+        from dgtf_v2.report_v2 import render_report_v2 as _rr2
+        _v2 = _rr2(result)
+        if _v2 and _v2.strip():
+            _legacy = md.with_name(md.stem + ".legacy.md")
+            _old_md = md.read_text(encoding="utf-8")
+            if not _legacy.exists():
+                _legacy.write_text(_old_md, encoding="utf-8")
+            md.write_text(_v2, encoding="utf-8")
+    except Exception:  # noqa: BLE001
+        pass
     print(f"📁 已保存: {md}")
     return md
 
