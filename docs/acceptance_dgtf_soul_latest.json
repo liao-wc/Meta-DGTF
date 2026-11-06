@@ -1,6 +1,6 @@
 {
   "schema": "dgtf.soul_acceptance.v1",
-  "ts": "2026-11-06 09:04:38",
+  "ts": "2026-11-06 09:17:58",
   "ok": true,
   "checks": [
     {
@@ -930,6 +930,16 @@
       ],
       "rc": 0,
       "stdout_tail": "TOTAL 0 FAIL real cloud dual concurrency converged: 2 unique packs, contract1.0/thesis, ~240k tokens\n",
+      "stderr_tail": "",
+      "ok": true
+    },
+    {
+      "name": "paused_ui",
+      "cmd": [
+        "scripts/test_paused_ui.py"
+      ],
+      "rc": 0,
+      "stdout_tail": "TOTAL 0 FAIL paused task UI/API: button pause state, resume endpoint, ckpt resume\n",
       "stderr_tail": "",
       "ok": true
     },

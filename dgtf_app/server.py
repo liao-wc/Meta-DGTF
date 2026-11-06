@@ -10830,6 +10830,16 @@ class Handler(BaseHTTPRequestHandler):
             ok = runner.cancel_task(m.group(1))
             return self._json({"ok": ok}, 200 if ok else 409)
 
+        # ★ paused 任务恢复：用 ckpt 续跑，返回新任务
+        m = re.match(r"^/api/tasks/([^/]+)/resume$", p)
+        if m:
+            _tid = m.group(1)
+            _nid = runner.resume_task(_tid)
+            if not _nid:
+                return self._json({"error": "任务不可恢复（需 paused 且有 ckpt）"}, 409)
+            return self._json({"ok": True, "id": _nid,
+                               "task": runner.get_task(_nid)}, 200)
+
         # ★ 任务重试：只允许 error / cancelled（原 question + opts 原样开新任务）；
         #   不存在 404、状态不允许 409。返回的新任务是 list_tasks() 里的那份
         #   （若它此刻排在 queued，会带 queue_pos）。

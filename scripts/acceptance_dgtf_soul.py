@@ -105,6 +105,7 @@ CHECKS = [
     ('ops_panel', ['scripts/test_ops_panel.py']),
     ('real_dual', ['scripts/test_real_dual.py']),
     ('real_dual_converged', ['scripts/test_real_dual_converged.py']),
+    ('paused_ui', ['scripts/test_paused_ui.py']),
     ('dgtf_oracle_cli', ['scripts/test_dgtf_oracle_cli.py']),
     ('big_spiral_selector_real', ['scripts/test_big_spiral_selector_real.py']),
     ('readout_repair', ['scripts/test_readout_repair.py']),

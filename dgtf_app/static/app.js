@@ -1102,12 +1102,13 @@ function renderTasks() {
     return;
   }
   const running = !arch && (t.status === 'running' || t.status === 'queued');
+  const paused = !arch && t.status === 'paused';
   /* ★ R23：运行中 ⇒ 输入框轮换「引擎已启动」寄语；跑完/中止 ⇒ 恢复默认占位 */
   if (running) { if (!whisperTimer) startWhisper(); } else stopWhisper();
   /* 运行中 ⇒ 发送键变终止键。**已经点过终止的那条**在真正停下来之前别再翻回终止。
      看历史会话时不该能「终止」，键回到发送态。 */
   if (!running) stopRequested = null;
-  setRunBtn((running && stopRequested !== tid) ? 'stop' : 'send');
+  setRunBtn(paused ? 'pause' : ((running && stopRequested !== tid) ? 'stop' : 'send'));
   const stamp = (t.output_name && t.output_name.endsWith('.md'))
     ? t.output_name.slice(0, -3) : '';
 
@@ -1433,10 +1434,12 @@ function setRunBtn(mode) {
   if (!b || runMode === mode) return;
   runMode = mode;
   const stop = mode === 'stop';
+  const paused = mode === 'pause';
   b.classList.toggle('stop', stop);
-  b.title = stop ? '终止运行（已跑到的部分会存下来）' : '开始深究';
-  b.setAttribute('aria-label', stop ? '终止运行' : '开始深究');
-  b.innerHTML = stop ? _SVG_STOP : _SVG_SEND;
+  b.classList.toggle('pause', paused);
+  b.title = paused ? '任务已暂停，点击恢复' : (stop ? '终止运行（已跑到的部分会存下来）' : '开始深究');
+  b.setAttribute('aria-label', paused ? '恢复暂停任务' : (stop ? '终止运行' : '开始深究'));
+  b.innerHTML = paused ? '⏸' : (stop ? _SVG_STOP : _SVG_SEND);
 }
 
 /* 当前运行日志面板展示的那条任务（最新一条）—— 按键形态跟着它走 */
@@ -1507,6 +1510,7 @@ async function stopDsh() {
 }
 
 function onRunBtn() {
+  if (runMode === 'pause') { resumePausedTask(); return; }
   if (runMode === 'stop') {
     const text = ($('#question') && $('#question').value.trim()) || '';
     if (dshMode && text) { startRun(); return; }   // 运行中再次发送 = 插入对话
@@ -1514,6 +1518,20 @@ function onRunBtn() {
     stopRun(); return;
   }
   startRun();
+}
+
+async function resumePausedTask() {
+  const tid = currentTaskId();
+  if (!tid) return;
+  try {
+    const r = await api('/api/tasks/' + encodeURIComponent(tid) + '/resume', {method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+    if (!r || !r.ok || !r.id) throw new Error((r && r.error) || '恢复失败');
+    setRunBtn('stop');
+    loadDash();
+    pollTask(r.id);
+  } catch (e) {
+    alert('恢复失败：' + (e && e.message ? e.message : e));
+  }
 }
 
 async function stopRun() {
