@@ -515,6 +515,10 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_real_dual_converged.py"])})
     out["checks"].append({"name": "paused_ui",
                           "result": _run([PY, "scripts/test_paused_ui.py"])})
+    out["checks"].append({"name": "budget_guard",
+                          "result": _run([PY, "scripts/test_budget_guard.py"])})
+    out["checks"].append({"name": "paused_e2e",
+                          "result": _run([PY, "scripts/test_paused_e2e.py"])})
     out["checks"].append({"name": "dgtf_oracle_cli",
                           "result": _run([PY, "scripts/test_dgtf_oracle_cli.py"])})
     out["checks"].append({"name": "big_spiral_selector_real",
