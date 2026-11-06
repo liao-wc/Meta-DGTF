@@ -319,6 +319,10 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_app_oracle_probe.py"])})
     out["checks"].append({"name": "report_v2_probe",
                           "result": _run([PY, "scripts/test_report_v2_probe.py"])})
+    out["checks"].append({"name": "label_protocol",
+                          "result": _run([PY, "scripts/test_label_protocol.py"])})
+    out["checks"].append({"name": "validate_labels",
+                          "result": _run([PY, "scripts/test_validate_labels.py"])})
     out["checks"].append({"name": "engine_locked_budget",
                           "result": _run([PY, "scripts/test_engine_locked_budget.py"])})
     out["checks"].append({"name": "oracle_probe_exec",

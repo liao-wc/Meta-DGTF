@@ -1071,3 +1071,16 @@ probe n/refreshed/applied
 ```
 
 测试通过；验收134/134，门禁289/289。
+
+
+## 7.121 A/B/C标签验证基础设施（2026-11-06 14:48）
+
+```text
+A: docs/answer_review_pack.csv 20组，标签空
+B: docs/external_benchmark_schema.json + validate_labels --benchmark
+C: docs/标签与验证协议_v1.md（事实/开放题判据，代理标签边界）
+```
+
+统计器：solved=1/partial=0.5/unsolved=0，配对 bootstrap CI/p。
+
+等待人工评分或外部基准填入；验收134/134，门禁291/291。
