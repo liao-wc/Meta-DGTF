@@ -232,3 +232,10 @@ paused：
 输出前：answer / ready / contracts / oracle audit / evidence
 输出后：md / packed / provenance / oracle action / 侧车
 ```
+
+
+## 10. 审计层五段
+
+```text
+输入前 → 输入后 → 运行中 → 输出前 → 输出后
+```

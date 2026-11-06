@@ -20,6 +20,39 @@ def _findings(checks):
             "checks": checks}
 
 
+def audit_pre_input(payload: dict) -> dict:
+    """输入前：问题/预算/路线/格式基本合法性。"""
+    p = _d(payload); checks = []
+    q = str(p.get("question") or "")
+    checks.append({"id": "input.question", "status": "pass" if 2 <= len(q) <= 20000 else "fail",
+                   "detail": "len=%d" % len(q)})
+    checks.append({"id": "input.route",
+                   "status": "pass" if p.get("route") or p.get("mode") else "warn",
+                   "detail": "route=%s mode=%s" % (p.get("route"), p.get("mode"))})
+    checks.append({"id": "input.budget",
+                   "status": "pass" if p.get("max_tokens") is not None or p.get("max_minutes") is not None else "warn",
+                   "detail": "tokens=%s minutes=%s" % (p.get("max_tokens"), p.get("max_minutes"))})
+    return _findings(checks)
+
+
+def audit_post_input(payload: dict) -> dict:
+    """输入后：规范化字段/子问题/配置是否可执行。"""
+    p = _d(payload); checks = []
+    checks.append({"id": "input.normalized_question",
+                   "status": "pass" if str(p.get("question") or "").strip() else "fail",
+                   "detail": "question_ok"})
+    checks.append({"id": "input.plan",
+                   "status": "pass" if p.get("route") or p.get("entry") or p.get("mode") else "warn",
+                   "detail": "route_or_mode"})
+    checks.append({"id": "input.subquestions",
+                   "status": "pass" if p.get("sub_questions") or p.get("pools") else "warn",
+                   "detail": "subq=%s" % bool(p.get("sub_questions") or p.get("pools"))})
+    checks.append({"id": "input.config",
+                   "status": "pass" if p.get("config") or p.get("mode") else "warn",
+                   "detail": "config_present"})
+    return _findings(checks)
+
+
 def audit_runtime(result: dict) -> dict:
     """运行中：层/圈/停/跳转栈/契约留痕。"""
     r = _d(result); ls = _d(r.get("layer_scheduler")); sd = _d(r.get("solve_decision"))
