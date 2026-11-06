@@ -1,6 +1,6 @@
 {
   "schema": "dgtf.soul_acceptance.v1",
-  "ts": "2026-11-06 10:55:52",
+  "ts": "2026-11-06 11:01:54",
   "ok": true,
   "checks": [
     {
@@ -1014,6 +1014,16 @@
       "ok": true
     },
     {
+      "name": "real_batch_low",
+      "cmd": [
+        "scripts/test_real_batch_low.py"
+      ],
+      "rc": 0,
+      "stdout_tail": "TOTAL 0 FAIL real low-tier batch 4/4 paused, no false convergence claim\n",
+      "stderr_tail": "",
+      "ok": true
+    },
+    {
       "name": "confidence_gate",
       "cmd": [
         "scripts/test_oracle_confidence_gate.py"
@@ -1159,7 +1169,7 @@
         "scripts/test_zero_cloud_e2e.py"
       ],
       "rc": 0,
-      "stdout_tail": "x_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.3.15\", \"live_name\": \"run_20261106_104754_9084_21459f0b_规则与创新如何相互塑造.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
+      "stdout_tail": "cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.3.15\", \"live_name\": \"run_20261106_105619_25224_eb2506aa_城市热岛效应为何夜间更强.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
       "stderr_tail": "",
       "ok": true
     },

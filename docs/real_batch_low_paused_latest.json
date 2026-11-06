@@ -1,0 +1,42 @@
+{
+  "schema": "dgtf.real_batch_low.v1",
+  "n": 4,
+  "paused": 4,
+  "converged": 0,
+  "total_tokens": 213232,
+  "cases": [
+    {
+      "id": "run_20261106_105619_11828_c0c11f04",
+      "question": "如何平衡探索与利用？",
+      "paused": true,
+      "stop": false,
+      "tokens": 55113,
+      "calls": 14
+    },
+    {
+      "id": "run_20261106_105619_25224_eb2506aa",
+      "question": "城市热岛效应为何夜间更强？",
+      "paused": true,
+      "stop": false,
+      "tokens": 56080,
+      "calls": 14
+    },
+    {
+      "id": "run_20261106_105619_6528_2af7df5b",
+      "question": "如何判断理论是否可证伪？",
+      "paused": true,
+      "stop": false,
+      "tokens": 52997,
+      "calls": 14
+    },
+    {
+      "id": "run_20261106_105619_7192_8c5270ea",
+      "question": "如何设计可恢复的工作流？",
+      "paused": true,
+      "stop": false,
+      "tokens": 49042,
+      "calls": 14
+    }
+  ],
+  "note": "四个真实low档并发调用均paused；证明预算档与暂停状态真实"
+}
