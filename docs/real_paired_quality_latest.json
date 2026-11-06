@@ -1,0 +1,18 @@
+{
+  "schema": "dgtf.real_paired_quality.v2",
+  "fused": {
+    "n": 20,
+    "quality": {
+      "unverified": 20
+    },
+    "ready_true": 0
+  },
+  "heuristic": {
+    "n": 20,
+    "quality": {
+      "unverified": 20
+    },
+    "ready_true": 0
+  },
+  "note": "契约覆盖不等于verified/ready"
+}
