@@ -523,6 +523,8 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_md_design.py"])})
     out["checks"].append({"name": "oracle_online",
                           "result": _run([PY, "scripts/test_oracle_online_calibration.py"])})
+    out["checks"].append({"name": "online_oracle_integration",
+                          "result": _run([PY, "scripts/test_online_oracle_integration.py"])})
     out["checks"].append({"name": "dgtf_oracle_cli",
                           "result": _run([PY, "scripts/test_dgtf_oracle_cli.py"])})
     out["checks"].append({"name": "big_spiral_selector_real",
