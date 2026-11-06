@@ -1156,3 +1156,14 @@ assembled retention 1.003 / coverage 0.524
 证据：docs/output_assembly_eval_latest.json
 
 验收134/134，门禁295/295。
+
+
+## 7.126 M1.5覆盖上限（2026-11-06 16:36）
+
+```text
+process coverage 0.418
+assembled coverage 0.528
+retention 1.214
+```
+
+结论：纯抽取装配的覆盖上限约52.8%，70%目标不可达；需要新增综合/证据，M2阻塞。验收134/134，门禁295/295。

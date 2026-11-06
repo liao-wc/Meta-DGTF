@@ -26,6 +26,7 @@ for c in cases:
     cur=_existing_answer(d)
     asm=assemble(d)['answer']
     rows.append({'id':c['id'],'question':d.get('question') or c.get('question'),
+                 'process_coverage':cov(proc,d),
                  'process_chars':len(proc),'current_chars':len(cur),'assembled_chars':len(asm),
                  'current_retention':round(len(cur)/max(1,len(proc)),3),
                  'assembled_retention':round(len(asm)/max(1,len(proc)),3),
@@ -35,6 +36,7 @@ out={'schema':'dgtf.output_assembly_eval.v1','n':len(rows),
      'assembled_chars_mean':round(statistics.mean(r['assembled_chars'] for r in rows),1),
      'current_retention_mean':round(statistics.mean(r['current_retention'] for r in rows),3),
      'assembled_retention_mean':round(statistics.mean(r['assembled_retention'] for r in rows),3),
+     'process_coverage_mean':round(statistics.mean(r['process_coverage'] for r in rows),3),
      'current_coverage_mean':round(statistics.mean(r['current_coverage'] for r in rows),3),
      'assembled_coverage_mean':round(statistics.mean(r['assembled_coverage'] for r in rows),3),
      'rows':rows,'note':'装配=抽取views/layers+证据；不是新生成，也未验证真值'}

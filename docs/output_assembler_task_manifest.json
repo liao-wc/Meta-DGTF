@@ -20,13 +20,14 @@
     {
       "id": "M1",
       "name": "装配器v1离线",
-      "status": "partial",
+      "status": "blocked",
       "command": "python scripts/eval_output_assembly.py --mode offline",
       "output": "docs/output_assembly_eval_latest.json",
       "result": {
-        "retention": 1.003,
-        "coverage": 0.524,
-        "verdict": "retention pass, coverage fail (<0.70); M2 blocked"
+        "retention": 1.214,
+        "coverage": 0.528,
+        "process_coverage": 0.418,
+        "verdict": "extraction ceiling 52.8%; 70% unreachable without new content/evidence; M2 blocked"
       }
     },
     {
