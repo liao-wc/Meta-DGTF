@@ -26,8 +26,8 @@
 当前验收：
 
 ```text
-离线验收：128/128 PASS
-保真门禁：268/268 PASS
+离线验收：129/129 PASS
+保真门禁：269/269 PASS
 Claims Audit：PASS
 ```
 
@@ -429,8 +429,8 @@ selector / need / family / solve_stop
 ## 7. 验收与门禁
 
 ```text
-验收：128/128 PASS
-门禁：268/268 PASS
+验收：129/129 PASS
+门禁：269/269 PASS
 Claims Audit：PASS
 App：2.3.15
 引擎：2.3.1
@@ -504,8 +504,8 @@ ccef202  App paused low-budget E2E + resume；预算守卫；117/117，257/257
 真实运行：完成阶段性验证
 并发：真实双任务收敛
 App paused：真实闭环
-验收：128/128
-门禁：268/268
+验收：129/129
+门禁：269/269
 人类签署：未做（按用户要求排除）
 统计优越性：未证实
 ```
@@ -704,3 +704,24 @@ token 均值差约 912（0.76%），不足以证明优越
 结论：配对比较已完成，但没有证明 fused 更好。默认切换依据是用户授权 + 仿真，不是本配对显著性。
 
 证据：docs/real_paired_fused_vs_heuristic_latest.json
+
+
+## 7.97 配对质量审计（2026-11-06 11:45）
+
+对 fused / heuristic 各 20 个真实案例读取 quality：
+
+| 策略 | answer_quality | answer_ready |
+|---|---:|---:|
+| fused | unverified 20/20 | false 20/20 |
+| heuristic | unverified 20/20 | false 20/20 |
+
+关键：
+
+
+契约覆盖 1.0 ≠ verified 答案
+收敛 stop ≠ answer_ready
+
+
+所以此前“20/20 收敛契约1.0”只能说明流程完成，不能说明答案质量已验证。
+
+证据：docs/real_paired_quality_latest.json

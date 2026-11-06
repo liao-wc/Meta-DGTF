@@ -460,3 +460,4 @@
 | C448 | 真实包一致性审计：119包中oracle预测family与实际路线仅42.86%一致，标记为标签/执行错位边界 | audit | docs/oracle_real_consistency_latest.json | mechanism |
 | C450 | 真实n=20 fused medium：20/20 stop+契约1.0，总tokens约234万；非配对比较 | real cloud | docs/real_n20_success_matrix_latest.json | mechanism |
 | C451 | 真实配对fused vs heuristic n20：均20/20收敛契约1.0；token均值119508 vs120420，无显著优越 | real cloud | docs/real_paired_fused_vs_heuristic_latest.json | mechanism |
+| C452 | 配对质量审计：fused/heuristic各20均unverified、ready0；契约覆盖1.0不等于verified答案 | real cloud | docs/real_paired_quality_latest.json | mechanism |
