@@ -50,6 +50,27 @@
       "status": "pending",
       "command": "human",
       "output": "docs/answer_review_pack.csv"
+    },
+    {
+      "id": "M1b",
+      "name": "未覆盖子问题综合",
+      "status": "failed",
+      "command": "python scripts/enrich_missing_subquestions.py",
+      "output": "docs/subquestion_synthesis_latest.json",
+      "result": {
+        "n_missing": 90,
+        "n_answered": 90,
+        "full_coverage": 0.976,
+        "answer_only_coverage": 0.271,
+        "verdict": "not accepted"
+      }
+    },
+    {
+      "id": "M1c",
+      "name": "外部证据补齐",
+      "status": "failed",
+      "command": "same M1b",
+      "output": "docs/subquestion_synthesis_latest.json"
     }
   ],
   "acceptance": {
