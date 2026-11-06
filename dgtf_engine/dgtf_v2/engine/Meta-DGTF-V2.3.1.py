@@ -34766,6 +34766,18 @@ def main():
                 args.max_minutes = float(_lim["max_minutes"])
         except Exception:  # noqa: BLE001
             pass
+    # ★ 输入前/输入后审计（在主运行前落 stage，运行后并入 result）
+    _pre_input_audit = None
+    _post_input_audit = None
+    try:
+        from dgtf_v2.audit_stages import audit_pre_input as _api, audit_post_input as _apoi
+        _audit_payload = {"question": question, "route": route, "entry": _dispatch.get("entry"),
+                          "mode": _pm, "max_tokens": getattr(args, "max_tokens", 0),
+                          "max_minutes": getattr(args, "max_minutes", 0), "config": True}
+        _pre_input_audit = _api(_audit_payload)
+        _post_input_audit = _apoi(_audit_payload)
+    except Exception:  # noqa: BLE001
+        pass
     # ★ 引擎级并发锁：外层 CLI 已持锁则跳过（DGTF_OUTER_LOCK=1）。
     _engine_lock = None
     if str(__import__("os").environ.get("DGTF_OUTER_LOCK") or "") not in ("1", "true", "on"):
@@ -34789,6 +34801,14 @@ def main():
                       max_minutes=float(getattr(args, "max_minutes", 0) or 0),
                       max_tokens=float(getattr(args, "max_tokens", 0) or 0),
                       resume_ckpt=str(getattr(args, "resume_ckpt", "") or ""))
+        try:
+            _st = result.setdefault("audit_stages", {})
+            if _pre_input_audit is not None:
+                _st["pre_input"] = _pre_input_audit
+            if _post_input_audit is not None:
+                _st["post_input"] = _post_input_audit
+        except Exception:  # noqa: BLE001
+            pass
     finally:
         if _engine_lock is not None:
             _engine_lock.release()
