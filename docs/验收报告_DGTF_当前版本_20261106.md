@@ -26,8 +26,8 @@
 当前验收：
 
 ```text
-离线验收：123/123 PASS
-保真门禁：263/263 PASS
+离线验收：125/125 PASS
+保真门禁：265/265 PASS
 Claims Audit：PASS
 ```
 
@@ -429,8 +429,8 @@ selector / need / family / solve_stop
 ## 7. 验收与门禁
 
 ```text
-验收：123/123 PASS
-门禁：263/263 PASS
+验收：125/125 PASS
+门禁：265/265 PASS
 Claims Audit：PASS
 App：2.3.15
 引擎：2.3.1
@@ -504,8 +504,8 @@ ccef202  App paused low-budget E2E + resume；预算守卫；117/117，257/257
 真实运行：完成阶段性验证
 并发：真实双任务收敛
 App paused：真实闭环
-验收：123/123
-门禁：263/263
+验收：125/125
+门禁：265/265
 人类签署：未做（按用户要求排除）
 统计优越性：未证实
 ```
@@ -620,3 +620,25 @@ oracle 的真实标签仍需独立任务成功判定
 ```
 
 证据：docs/oracle_real_consistency_latest.json
+
+
+## 7.93 在线oracle真实单跑与防单例污染（2026-11-06 10:53）
+
+真实 medium 单跑：
+
+text
+route=descend；attempts=1
+contract=1.0；thesis=True；stop=True
+tokens=113,956；wall=242s
+
+
+发现：单次收敛会把 decidability/runtime 权重一次压到负值。
+
+修复：
+
+text
+每源至少 3 次观测，才允许替换静态权重
+单次反馈只记录，不立即生效
+
+
+证据：docs/real_online_oracle_latest.json

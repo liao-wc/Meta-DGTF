@@ -1,6 +1,6 @@
 {
   "schema": "dgtf.soul_acceptance.v1",
-  "ts": "2026-11-06 10:47:24",
+  "ts": "2026-11-06 10:55:52",
   "ok": true,
   "checks": [
     {
@@ -994,6 +994,26 @@
       "ok": true
     },
     {
+      "name": "online_guard",
+      "cmd": [
+        "scripts/test_online_oracle_guard.py"
+      ],
+      "rc": 0,
+      "stdout_tail": "TOTAL 0 FAIL online oracle requires 3 observations before replacing static weights\n",
+      "stderr_tail": "",
+      "ok": true
+    },
+    {
+      "name": "real_online_oracle",
+      "cmd": [
+        "scripts/test_real_online_oracle.py"
+      ],
+      "rc": 0,
+      "stdout_tail": "TOTAL 0 FAIL real online oracle single run converged contract1.0 thesis, 113956 tokens\n",
+      "stderr_tail": "",
+      "ok": true
+    },
+    {
       "name": "confidence_gate",
       "cmd": [
         "scripts/test_oracle_confidence_gate.py"
@@ -1139,7 +1159,7 @@
         "scripts/test_zero_cloud_e2e.py"
       ],
       "rc": 0,
-      "stdout_tail": "trix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.3.15\", \"live_name\": \"run_20261106_100243_11400_4fcff7ab_V2报告验证2.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
+      "stdout_tail": "x_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.3.15\", \"live_name\": \"run_20261106_104754_9084_21459f0b_规则与创新如何相互塑造.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
       "stderr_tail": "",
       "ok": true
     },

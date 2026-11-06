@@ -525,6 +525,10 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_oracle_online_calibration.py"])})
     out["checks"].append({"name": "online_oracle_integration",
                           "result": _run([PY, "scripts/test_online_oracle_integration.py"])})
+    out["checks"].append({"name": "online_guard",
+                          "result": _run([PY, "scripts/test_online_oracle_guard.py"])})
+    out["checks"].append({"name": "real_online_oracle",
+                          "result": _run([PY, "scripts/test_real_online_oracle.py"])})
     out["checks"].append({"name": "confidence_gate",
                           "result": _run([PY, "scripts/test_oracle_confidence_gate.py"])})
     out["checks"].append({"name": "active_probe",

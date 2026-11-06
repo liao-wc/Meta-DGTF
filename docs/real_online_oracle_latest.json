@@ -1,0 +1,72 @@
+{
+  "schema": "dgtf.real_online_oracle.v1",
+  "pack": "run_20261106_104754_9084_21459f0b_规则与创新如何相互塑造.packed.json",
+  "id": "run_20261106_104754_9084_21459f0b",
+  "question": "规则与创新如何相互塑造？",
+  "stop": true,
+  "contract": 1.0,
+  "thesis": true,
+  "attempts": 1,
+  "wall_s": 242.132,
+  "tokens": 113956,
+  "calls": 27,
+  "oracle_panel": {
+    "selector": "dgtf_oracle_fused",
+    "subgoal": {
+      "schema": "dgtf.subgoal_signal.v1",
+      "need": "integration",
+      "hint": "integration",
+      "route_family": "dialectic",
+      "vote_weights": {
+        "integration": 0.85,
+        "unknown": 0.15
+      },
+      "subgoals": [
+        {
+          "question": "在特定制度场景（如专利制度、行业准入）下，规则变量（产权强度、准入门槛、监管密度）与创新产出指标（专利数、研发投入、新产品收入）之间是否存在可测量的相关或因果效应？",
+          "need": "integration"
+        },
+        {
+          "question": "技术标准更新或法律修订在时间上是否滞后于相关技术创新，且该滞后是否可被操作化为可比较的时滞指标？",
+          "need": "integration"
+        },
+        {
+          "question": "在给定数据与识别策略下，规则变化对创新的净效应与创新对规则变化的反馈效应能否被分别估计并赋予稳定权重？",
+          "need": "integration"
+        },
+        {
+          "question": "“规则”与“创新”的总体本质关系是否存在一个被广泛接受的定义，使得“相互塑造”这一命题可被统一裁决？",
+          "need": "unknown"
+        },
+        {
+          "question": "是否存在一个总判决实验或全局模型，能够同时裁决所有语境下规则与创新相互塑造的因果方向与权重？",
+          "need": "integration"
+        }
+      ],
+      "source": "sub_questions"
+    },
+    "start_route": [
+      "1",
+      "0"
+    ],
+    "solve_stop": true
+  },
+  "online_state": {
+    "weights": {
+      "question": 1.551,
+      "decidability": -0.731,
+      "runtime": -0.731
+    },
+    "accuracy": {
+      "question": 0.825,
+      "decidability": 0.325,
+      "runtime": 0.325
+    },
+    "n": {
+      "question": 1,
+      "decidability": 1,
+      "runtime": 1
+    }
+  },
+  "note": "在线oracle状态存在的真实单跑；收敛成功"
+}
