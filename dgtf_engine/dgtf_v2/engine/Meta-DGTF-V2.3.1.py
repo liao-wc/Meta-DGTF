@@ -31739,6 +31739,44 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
     with open(md, "w", encoding="utf-8") as f:
         f.write(f"# 元 DGTF · {result['question']}\n\n")
         f.write(f"**时间**: {datetime.now().isoformat()}\n\n")
+        # ★ 当前版本运行摘要：oracle/停止/预算/追溯，一眼可读
+        try:
+            _op_md = result.get("oracle_panel") or {}
+            if not _op_md.get("selector"):
+                from dgtf_v2.subgoal import infer_from_pack as _ifp_md
+                _op_md = {"selector": str(__import__("os").environ.get(
+                    "DGTF_SELECTOR", "default_fused")),
+                    "subgoal": _ifp_md(result),
+                    "start_route": result.get("route"),
+                    "solve_stop": bool((result.get("solve_decision") or {}).get("stop"))}
+            _sd_md = result.get("solve_decision") or {}
+            _q_md = result.get("quality") or {}
+            _sg_md = _op_md.get("subgoal") or {}
+            _ls_md = result.get("layer_scheduler") or {}
+            _pv_md = result.get("provenance") or {}
+            _rid_md = str(result.get("id") or __import__("os").environ.get(
+                "DGTF_RUN_ID") or "")
+            f.write("## 当前版本运行摘要\n\n")
+            f.write("- run_id：`%s`\n" % (_rid_md or "-"))
+            f.write("- 选择器：`%s`；need=%s；family=%s\n" % (
+                _op_md.get("selector") or "-", _sg_md.get("need") or "-",
+                _sg_md.get("route_family") or "-"))
+            f.write("- 路线：%s；已执行层：%s\n" % (
+                result.get("route") or "-",
+                _ls_md.get("executed_layers") or "-"))
+            f.write("- 停止：stop=%s；action=%s；paused=%s；solve=%s；converge=%s；budget_hit=%s\n" % (
+                _sd_md.get("stop"), _sd_md.get("action"), _sd_md.get("paused"),
+                _sd_md.get("solve_stop"), _sd_md.get("converge_stop"),
+                _sd_md.get("budget_hit")))
+            f.write("- 回答契约覆盖：%s；质量：%s / ready=%s\n" % (
+                _sd_md.get("answer_contract_coverage"),
+                _q_md.get("answer_quality"), _q_md.get("answer_ready")))
+            f.write("- 预算：tokens=%s；calls=%s\n" % (
+                result.get("llm_tokens"), result.get("llm_calls")))
+            f.write("- 追溯：engine=%s；git=%s；packed=同名 `.packed.json`\n\n" % (
+                _pv_md.get("engine_version") or "-", _pv_md.get("git_sha") or "-"))
+        except Exception:  # noqa: BLE001
+            pass
         _dt = result.get("decision_trace") or {}
         # ★ [候选答案/冲突] 先于摘要计算：候选与元层结论冲突时不许 ready。
         _acs = []

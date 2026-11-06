@@ -26,8 +26,8 @@
 当前验收：
 
 ```text
-离线验收：117/117 PASS
-保真门禁：257/257 PASS
+离线验收：118/118 PASS
+保真门禁：258/258 PASS
 Claims Audit：PASS
 ```
 
@@ -275,7 +275,24 @@ save_result(result)
 - packed：全量结构化字段；
 - 两者由同一次运行写出。
 
-### 4.2 追溯链
+### 4.2 产物 md 的当前版本摘要
+
+引擎写出的 md 顶部现在固定包含：
+
+```text
+run_id
+selector / need / family
+route / executed_layers
+stop / action / paused / solve / converge / budget_hit
+answer_contract_coverage / quality / ready
+llm_tokens / llm_calls
+engine_version / git_sha
+packed=同名 .packed.json
+```
+
+这样单看 md 就能定位本次运行的选择器、停止状态、预算与 packed 追溯入口。
+
+### 4.3 追溯链
 
 ```text
 md 段落
@@ -284,7 +301,7 @@ md 段落
 → 严格门禁
 ```
 
-### 4.3 例外
+### 4.4 例外
 
 ```text
 partial.md        App 取消后从日志重建，单独标记
@@ -400,8 +417,8 @@ selector / need / family / solve_stop
 ## 7. 验收与门禁
 
 ```text
-验收：117/117 PASS
-门禁：257/257 PASS
+验收：118/118 PASS
+门禁：258/258 PASS
 Claims Audit：PASS
 App：2.3.15
 引擎：2.3.1
@@ -475,8 +492,8 @@ ccef202  App paused low-budget E2E + resume；预算守卫；117/117，257/257
 真实运行：完成阶段性验证
 并发：真实双任务收敛
 App paused：真实闭环
-验收：117/117
-门禁：257/257
+验收：118/118
+门禁：258/258
 人类签署：未做（按用户要求排除）
 统计优越性：未证实
 ```

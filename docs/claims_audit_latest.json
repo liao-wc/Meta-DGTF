@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 439,
+ "n": 440,
  "counts": {
-  "mechanism": 299,
+  "mechanism": 300,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -4458,6 +4458,16 @@
    "status": "mechanism",
    "paths": [
     "docs/real_paused_ui_e2e_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C443",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_md_design.py"
    ],
    "exists": 1,
    "missing": [],
