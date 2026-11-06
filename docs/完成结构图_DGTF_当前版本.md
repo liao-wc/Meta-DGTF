@@ -156,3 +156,13 @@ subgoal 关键词改动：已回滚
 不是一个已被外部真值证明的 oracle，
 也不是对宇宙/文明/创造/命运的已验证解释。
 ```
+
+
+## 8. 输出调度层状态
+
+```text
+设计：已补充 docs/输出调度层_设计.md
+实现：未独立实现
+当前只有：report_v2 渲染 + save_result 落盘
+缺失：collect/select/synthesize/verify/dispatch
+```
