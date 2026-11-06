@@ -441,3 +441,4 @@
 | C429 | 真实 oracle 案例矩阵：4/4 两次尝试收敛；4 种路线组合；n=4 不宣称优劣 | real cloud | docs/real_oracle_case_matrix_latest.json | mechanism |
 | C430 | n=4 真实统计：4/4成功、Wilson CI 0.51–1.0、bootstrap p=0.593，不宣称融合显著更优 | real cloud | docs/oracle_stats_n4_latest.json | mechanism |
 | C431 | oracle 默认切换规则：n>=20、配对CI、墙钟>=20%、family>=0.8、严格I5、人类签署；n=4不满足 | doc | docs/oracle_switch_decision_rule.md | mechanism |
+| C432 | 真实场景批量仿真：395 pack→10k；fused99.82% vs heuristic91.29%，配对+8.54pt CI>0 | simulation | docs/real_scenario_simulation_latest.json | mechanism |

@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 428,
+ "n": 429,
  "counts": {
-  "mechanism": 288,
+  "mechanism": 289,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -4348,6 +4348,16 @@
    "status": "mechanism",
    "paths": [
     "docs/oracle_switch_decision_rule.md"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C432",
+   "status": "mechanism",
+   "paths": [
+    "docs/real_scenario_simulation_latest.json"
    ],
    "exists": 1,
    "missing": [],
