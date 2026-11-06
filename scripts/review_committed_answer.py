@@ -1,0 +1,30 @@
+# -*- coding: utf-8 -*-
+import json, os
+from pathlib import Path
+root=Path('.').resolve()
+for f in (root/'.env',):
+    if f.is_file():
+        for ln in f.read_text(encoding='utf-8',errors='replace').splitlines():
+            if '=' in ln and not ln.strip().startswith('#'):
+                k,v=ln.split('=',1); os.environ.setdefault(k.strip(),v.strip())
+import openai
+key=os.getenv('DGTF_API_KEY') or os.getenv('OPENAI_API_KEY'); assert key
+c=openai.OpenAI(api_key=key, base_url=os.getenv('DGTF_BASE_URL') or 'https://api.deepseek.com/v1')
+d=json.loads((root/'docs/committed_answer_probe.json').read_text(encoding='utf-8'))
+q=d['question']; ans=d['answer']
+system=("你是独立评审。你不知道答案来自哪个系统、哪条路线；只按规则评审答案文本。"
+        "不要复述答案，不要评文风。严格输出 JSON："
+        '{"direct_answer":1-5,"falsifier_specific":1-5,"residual_risks":1-5,'
+        '"unknowns_marked":1-5,"process_not_answer":1-5,"verdict":"一句话",'
+        '"falsifier_quote":"答案中的证伪条件原文"}')
+user="【问题】\n"+q+"\n\n【答案文本】\n"+ans[:8000]+"\n\n请只输出 JSON。"
+r=c.chat.completions.create(model="deepseek-reasoner",messages=[{'role':'system','content':system},{'role':'user','content':user}],max_tokens=2000)
+txt=(r.choices[0].message.content or '').strip()
+try: data=json.loads(txt)
+except Exception:
+    import re
+    m=re.search(r'\{.*\}',txt,re.S); data=json.loads(m.group(0)) if m else {'raw':txt}
+out={'schema':'dgtf.cross_model_review.v1','source':'committed_answer_probe.json','reviewer':'deepseek-reasoner',
+ 'same_provider':True,'independent':False,'review':data,'raw':txt[:3000]}
+(root/'docs/cross_model_review_committed_latest.json').write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding='utf-8')
+print(json.dumps(out,ensure_ascii=False)[:2500])

@@ -1,20 +1,20 @@
 {
  "schema": "dgtf.dao_audit.v0",
- "ts": "2026-11-05 10:59:12",
+ "ts": "2026-11-06 18:24:28",
  "charter_hash": "34bab8ceb08b90e581d90a49f36a0cb404dacc6d835f3b42d5e088404aa8c1f6",
  "charter_version": "0.1",
  "n": 10,
  "packs": [
-  "20261105_105758_考古工作“十五五”规划将重点推进哪些项目.packed.json",
-  "20261105_102606_如何理解创造与秩序的关系.packed.json",
-  "20261105_093802_如何理解创造与秩序的关系.packed.json",
-  "20261105_090731_如何理解创造与秩序的关系.packed.json",
-  "20261105_084911_如何理解创造与秩序的关系.packed.json",
-  "20261105_072501_如何理解创造与秩序的关系.packed.json",
-  "20261105_071026_如何理解创造与秩序的关系.packed.json",
-  "20261105_065710_如何理解创造与秩序的关系.packed.json",
-  "20261105_065645_如何理解创造与秩序的关系.packed.json",
-  "20261105_062957_如何理解创造与秩序的关系.packed.json"
+  "run_20261106_142147_25292_f7e94740_桥接验证2.packed.json",
+  "run_20261106_142101_4784_7bd8bfb7_桥接验证.packed.json",
+  "run_20261106_141708_24476_deaae367_如何设计DeepSeekHarnes.packed.json",
+  "run_20261106_141631_24476_249b0760_如何设计DeepSeekHarnes.packed.json",
+  "run_20261106_141559_6460_41900621_如何设计DeepSeekHarnes.packed.json",
+  "run_20261106_141514_6460_c256a2ef_如何设计DeepSeekHarnes.packed.json",
+  "run_20261106_141420_17640_b25d200e_如何设计DeepSeekHarnes.packed.json",
+  "run_20261106_141315_17640_5ac61ca2_如何设计DeepSeekHarnes.packed.json",
+  "run_20261106_141212_15872_cf19efd2_DeepSeekHarness是什么.packed.json",
+  "run_20261106_141124_15872_cbc40b2d_DeepSeekHarness是什么.packed.json"
  ],
  "questions": [
   {
@@ -39,7 +39,7 @@
    "q": "0 是否被当成失败？",
    "answer": "warnings",
    "signal": {
-    "unclassified_zero": 6
+    "unclassified_zero": 9
    }
   },
   {

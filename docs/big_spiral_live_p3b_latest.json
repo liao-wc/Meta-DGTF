@@ -1,0 +1,64 @@
+{
+  "schema": "dgtf.big_spiral_cli.v1",
+  "dry": false,
+  "result": {
+    "schema": "dgtf.big_spiral_runner.v1",
+    "stop": false,
+    "paused": true,
+    "action": "resume",
+    "attempts": 1,
+    "reason": "预算截断：恢复原路线，不换路",
+    "tried": [
+      {
+        "attempt": 1,
+        "route": "descend",
+        "policy": "descend",
+        "entry": "1",
+        "solve_decision": {
+          "schema": "dgtf.solve_decision.v1",
+          "stop": false,
+          "solve_stop": false,
+          "converge_stop": false,
+          "paused": true,
+          "budget_hit": true,
+          "action": "resume",
+          "checkpoint_only": false,
+          "route_end_reached": true,
+          "answer_contract_coverage": 0.0,
+          "thesis_converged": false,
+          "has_answer": true,
+          "reason": "预算截断，路线尚未走完；应 resume 原路线",
+          "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+        },
+        "stop": false,
+        "paused": true
+      }
+    ],
+    "final": {
+      "attempt": 1,
+      "route": "descend",
+      "policy": "descend",
+      "entry": "1",
+      "solve_decision": {
+        "schema": "dgtf.solve_decision.v1",
+        "stop": false,
+        "solve_stop": false,
+        "converge_stop": false,
+        "paused": true,
+        "budget_hit": true,
+        "action": "resume",
+        "checkpoint_only": false,
+        "route_end_reached": true,
+        "answer_contract_coverage": 0.0,
+        "thesis_converged": false,
+        "has_answer": true,
+        "reason": "预算截断，路线尚未走完；应 resume 原路线",
+        "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+      },
+      "stop": false,
+      "paused": true
+    }
+  },
+  "wall_s": 141.795,
+  "note": "外层换路；checkpoint 继续；solve/converged 停止"
+}
