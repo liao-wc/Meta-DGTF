@@ -42,4 +42,12 @@ class SourceCalibrator:
     def snapshot(self):
         return {"weights": self.weights(),
                 "accuracy": {s: round(self.accuracy(s), 3) for s in self.sources},
-                "n": dict(self.total)}
+                "n": dict(self.total),
+                "correct": dict(self.correct), "total": dict(self.total)}
+
+    def load_snapshot(self, state):
+        st = state or {}
+        for s in self.sources:
+            self.correct[s] = int((st.get("correct") or {}).get(s) or 0)
+            self.total[s] = int((st.get("total") or {}).get(s) or 0)
+        return self

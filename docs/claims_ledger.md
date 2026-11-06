@@ -454,3 +454,4 @@
 | C442 | App真实paused E2E：low任务status=paused→resume新任务running | real app | docs/real_paused_ui_e2e_latest.json | mechanism |
 | C443 | 产物md新设计：顶部当前版本运行摘要（run_id/选择器/need/路线/停止/契约/预算/provenance/packed追溯） | engine | scripts/test_md_design.py | mechanism |
 | C444 | 在线来源校准：来源漂移下adaptive86.19% > static77.04% > best single79.34%；权重随反馈更新 | simulation | docs/oracle_online_calibration_latest.json | mechanism |
+| C445 | 在线校准接入DGTFOracle：收敛结果弱反馈更新来源权重并持久化，choose_fused使用在线权重 | test | scripts/test_online_oracle_integration.py | mechanism |

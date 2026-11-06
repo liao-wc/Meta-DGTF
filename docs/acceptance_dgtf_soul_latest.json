@@ -1,6 +1,6 @@
 {
   "schema": "dgtf.soul_acceptance.v1",
-  "ts": "2026-11-06 10:40:08",
+  "ts": "2026-11-06 10:42:12",
   "ok": true,
   "checks": [
     {
@@ -980,6 +980,16 @@
       ],
       "rc": 0,
       "stdout_tail": "TOTAL 0 FAIL online oracle calibration 86.19% > static77.04% under source drift\n",
+      "stderr_tail": "",
+      "ok": true
+    },
+    {
+      "name": "online_oracle_integration",
+      "cmd": [
+        "scripts/test_online_oracle_integration.py"
+      ],
+      "rc": 0,
+      "stdout_tail": "TOTAL 0 FAIL online oracle integration: converge feedback updates persisted source state and fused choice\n",
       "stderr_tail": "",
       "ok": true
     },

@@ -51,6 +51,12 @@ def run_engine(cand, question, dry=True, max_tokens=20000, max_minutes=3, resume
             pack=_d; break
     if not pack and packs:
         pack=json.loads(packs[0].read_text(encoding='utf-8'))
+    if pack:
+        try:
+            from dgtf_v2.dgtf_oracle import DGTFOracle
+            DGTFOracle().observe_result(pack)
+        except Exception:
+            pass
     if pack.get('paused'):
         from dgtf_v2.ckpt_binding import bind_resume_ckpt
         _ck=bind_resume_ckpt(pack,ROOT/'outputs/_run_ckpt')

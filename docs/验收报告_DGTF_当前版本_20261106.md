@@ -26,8 +26,8 @@
 当前验收：
 
 ```text
-离线验收：119/119 PASS
-保真门禁：259/259 PASS
+离线验收：120/120 PASS
+保真门禁：260/260 PASS
 Claims Audit：PASS
 ```
 
@@ -429,8 +429,8 @@ selector / need / family / solve_stop
 ## 7. 验收与门禁
 
 ```text
-验收：119/119 PASS
-门禁：259/259 PASS
+验收：120/120 PASS
+门禁：260/260 PASS
 Claims Audit：PASS
 App：2.3.15
 引擎：2.3.1
@@ -504,8 +504,8 @@ ccef202  App paused low-budget E2E + resume；预算守卫；117/117，257/257
 真实运行：完成阶段性验证
 并发：真实双任务收敛
 App paused：真实闭环
-验收：119/119
-门禁：259/259
+验收：120/120
+门禁：260/260
 人类签署：未做（按用户要求排除）
 统计优越性：未证实
 ```
@@ -530,3 +530,27 @@ runtime=0.828
 ```
 
 证据：docs/oracle_online_calibration_latest.json
+
+
+## 7.89 在线校准接入 oracle（2026-11-06 10:41）
+
+DGTFOracle 现在支持：
+
+text
+observe_result(result)
+  收敛/解决结果作为弱反馈
+  更新 question/decidability/runtime 权重
+  持久化到 outputs/_oracle_calibration_state.json
+choose_fused() 使用在线权重
+
+
+CLI 在找到自己的 pack 后调用 observe_result；未收敛不更新。
+
+测试通过：
+
+text
+TOTAL 0 FAIL online oracle integration:
+converge feedback updates persisted source state and fused choice
+
+
+验收 120/120，门禁 260/260。
