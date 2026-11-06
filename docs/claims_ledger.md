@@ -474,3 +474,4 @@
 | C463 | 引擎级预算档--budget-tier + 引擎直跑QuestionLock；CLI持锁时DGTF_OUTER_LOCK跳过 | test | scripts/test_engine_locked_budget.py | mechanism |
 | C464 | 主动探针执行：从已有pools/retrieval取证，注入answers/unknown后重决策 | test | scripts/test_oracle_probe_exec.py | mechanism |
 | C465 | 探针新证据源：读取 agent_knowledge.jsonl（Search/Fetch沉淀），命中后注入状态 | test | scripts/test_oracle_probe_knowledge.py | mechanism |
+| C466 | 主动探针refresh：无证据时调用注入fetcher抓新证据并回读知识库 | test | scripts/test_oracle_probe_refresh.py | mechanism |

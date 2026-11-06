@@ -159,8 +159,8 @@ class DGTFOracle:
                 "family": family, "subgoal": sg, "confidence": conf,
                 "basis": "problem/sub_questions → need → family → state direction"}
 
-    def probe(self, pack: dict) -> dict[str, Any]:
-        """从已有池/检索中取证，不新发 LLM 调用。"""
+    def probe(self, pack: dict, refresh=None, fetcher=None) -> dict[str, Any]:
+        """从已有池/检索/知识库取证；refresh 时主动抓取新证据。"""
         p = pack or {}
         hits = []
         pools = p.get("pools") or {}
@@ -205,14 +205,35 @@ class DGTFOracle:
                                      "evidence": txt[:200], "url": it.get("url") or ""})
         except Exception:  # noqa: BLE001
             pass
+        if refresh is None:
+            refresh = str(os.environ.get("DGTF_PROBE_REFRESH", "")).lower() in ("1", "on", "true", "yes")
+        _refreshed = False
+        if refresh and not hits:
+            qs = []
+            for _, pool in pools.items():
+                if isinstance(pool, dict):
+                    for sq in (pool.get("sub_questions") or []):
+                        if isinstance(sq, dict) and sq.get("question"):
+                            qs.append(str(sq["question"])[:120])
+            try:
+                if fetcher is None:
+                    from dgtf_v2.agent_bridge import refresh_knowledge_http as _rk
+                    fetcher = _rk
+                fetcher(qs[:4])
+                _refreshed = True
+                hits += self.probe(pack, refresh=False).get("hits") or []
+            except Exception:  # noqa: BLE001
+                pass
         return {"schema": "dgtf.oracle_probe.v1", "hits": hits,
-                "n": len(hits), "source": "pools_retrieval_knowledge"}
+                "n": len(hits), "source": "pools_retrieval_knowledge",
+                "refreshed": _refreshed}
 
-    def choose_fused_with_probe(self, pack: dict, candidates=None) -> dict[str, Any]:
+    def choose_fused_with_probe(self, pack: dict, candidates=None,
+                                refresh=None, fetcher=None) -> dict[str, Any]:
         ch = self.choose_fused(pack, candidates)
         if ch.get("action") != "probe":
             return ch
-        pr = self.probe(pack)
+        pr = self.probe(pack, refresh=refresh, fetcher=fetcher)
         if not pr.get("n"):
             ch = dict(ch); ch["probe"] = pr; return ch
         # 有证据 ⇒ 注入状态后重新判断
