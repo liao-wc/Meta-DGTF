@@ -3,13 +3,14 @@
 
 一次尝试 = 一个引擎子进程；读 solve_decision；checkpoint 后换路。
 """
-import argparse, json, os, subprocess, sys, time
+import argparse, json, os, subprocess, sys, time, uuid
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent.parent
 sys.path.insert(0,str(ROOT/'dgtf_engine'))
 from dgtf_v2.big_spiral_runner import BigSpiralRunner
 from dgtf_v2.route_selector import (select_next_route, select_confident_portfolio,
                                select_dgtf_oracle, select_dgtf_oracle_fused)
+from dgtf_v2.concurrency import QuestionLock
 from dgtf_v2.solve_contract import decide_stop
 
 CANDIDATES=[
@@ -20,7 +21,10 @@ CANDIDATES=[
 ]
 
 def run_engine(cand, question, dry=True, max_tokens=20000, max_minutes=3, resume_ckpt=''):
+    _rid = 'run_%s_%s_%s' % (time.strftime('%Y%m%d_%H%M%S'), os.getpid(),
+                                uuid.uuid4().hex[:8])
     env=dict(os.environ)
+    env['DGTF_RUN_ID']=_rid
     env.update({'PYTHONUTF8':'1','PYTHONIOENCODING':'utf-8',
                 'PYTHONPATH':str(ROOT)+os.pathsep+str(ROOT/'dgtf_engine'),
                 'DGTF_LAYER_SCHEDULER':'on','DGTF_TRAVERSAL_POLICY':cand['policy'],
@@ -36,10 +40,15 @@ def run_engine(cand, question, dry=True, max_tokens=20000, max_minutes=3, resume
         cmd += ['--resume-ckpt',str(resume_ckpt)]
     with open(log,'w',encoding='utf-8',errors='replace') as f:
         rc=subprocess.call(cmd,cwd=str(ROOT),env=env,stdout=f,stderr=subprocess.STDOUT)
-    # 找最新 pack（按文件名时间，避免误选）
+    # 按本次 DGTF_RUN_ID 找自己的包，避免并发抢 latest。
     packs=sorted((ROOT/'outputs').glob('*.packed.json'),key=lambda p:p.stat().st_mtime,reverse=True)
     pack={}
-    if packs:
+    for _p in packs:
+        try: _d=json.loads(_p.read_text(encoding='utf-8'))
+        except Exception: continue
+        if str(_d.get('id') or '')==_rid:
+            pack=_d; break
+    if not pack and packs:
         pack=json.loads(packs[0].read_text(encoding='utf-8'))
     if pack.get('paused'):
         from dgtf_v2.ckpt_binding import bind_resume_ckpt
@@ -89,7 +98,14 @@ def main():
             'portfolio':select_confident_portfolio}[a.selector]
     runner=BigSpiralRunner(call,CANDIDATES,max_attempts=a.max_attempts,
                            selector=_sel,resume_route=resume)
-    res=runner.run(a.question)
+    _lock=QuestionLock(ROOT/'outputs/_locks',a.question,timeout=0)
+    if not _lock.acquire():
+        print(json.dumps({'error':'question_lock_busy','question':a.question},ensure_ascii=False))
+        return
+    try:
+        res=runner.run(a.question)
+    finally:
+        _lock.release()
     out={'schema':'dgtf.big_spiral_cli.v1','dry':dry,'result':res,
          'wall_s':round(time.time()-started,3),
          'note':'外层换路；checkpoint 继续；solve/converged 停止'}

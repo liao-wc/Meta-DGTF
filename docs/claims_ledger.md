@@ -445,3 +445,4 @@
 | C433 | 全历史I5审计：395包，347 clean/48 fail（含I5/I6），不静默冒充全通过 | audit | docs/historical_i5_audit_latest.json | mechanism |
 | C434 | CLI 默认切换 dgtf_oracle_fused：用户明确授权（仿真10k+真实4例） | engine | scripts/test_default_fused.py | mechanism |
 | C435 | 历史48失败包修复：30可修（I5/I6），18个I2/I3不可伪造修复，保留原始 | audit | docs/history_repair_audit_latest.json | mechanism |
+| C436 | 并发锁：同问题互斥、不同问题并行；DGTF_RUN_ID + 自有 pack 绑定；双 dry 任务隔离 | test | scripts/test_concurrency.py | mechanism |
