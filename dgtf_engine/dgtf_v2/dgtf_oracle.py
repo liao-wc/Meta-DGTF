@@ -194,6 +194,9 @@ class DGTFOracle:
                             if isinstance(sq, dict):
                                 kws += [str(sq.get("question") or "")[i:i+2]
                                         for i in range(0, min(24, len(str(sq.get("question") or ""))), 2)]
+                if not kws:
+                    _q0 = str(p.get("question") or "")[:40]
+                    kws = [_q0[i:i+2] for i in range(0, len(_q0), 2)]
                 for ln in lines:
                     try:
                         it = json.loads(ln)
@@ -215,6 +218,8 @@ class DGTFOracle:
                     for sq in (pool.get("sub_questions") or []):
                         if isinstance(sq, dict) and sq.get("question"):
                             qs.append(str(sq["question"])[:120])
+            if not qs and p.get("question"):
+                qs = [str(p.get("question"))[:120]]
             try:
                 if fetcher is None:
                     from dgtf_v2.agent_bridge import refresh_knowledge_http as _rk

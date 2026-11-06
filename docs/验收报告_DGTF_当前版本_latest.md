@@ -999,3 +999,16 @@ attempt2 dialectic_ascend
 这是 runner 端到端证据：probe 不只是命中，而是改变最终路线。
 
 测试通过；验收134/134，门禁285/285。
+
+
+## 7.116 引擎端到端探针负结果（2026-11-06 14:11）
+
+```text
+真实 BigSpiral CLI dry 两次尝试
+attempt2: oracle_action=probe, refreshed=true
+但 probe n=0，未生成知识文件，路线未改变
+```
+
+隔离调用 refresh_knowledge_http 可返回2条，说明是 CLI 集成路径未把结果落库/回读。
+
+未宣称闭环；下一步查 CLI 进程内 fetcher/知识路径。
