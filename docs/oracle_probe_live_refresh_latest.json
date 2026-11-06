@@ -1,0 +1,20 @@
+{
+  "schema": "dgtf.oracle_probe_live_refresh.v1",
+  "query": "DeepSeek Harness 是什么？",
+  "knowledge_items": 2,
+  "urls": [
+    "https://www.deepseek.com/harness/",
+    "https://developer.aliyun.com/article/1779161"
+  ],
+  "titles": [
+    "DeepSeek Harness｜共探智能上限",
+    "绷不住,DeepSeek Super-agent: Router动嘴，Worker干活"
+  ],
+  "probe_hits": 2,
+  "probe_sources": [
+    "knowledge",
+    "knowledge"
+  ],
+  "key_loaded": true,
+  "note": "真实 Search/Fetch 尝试；不记录密钥"
+}
