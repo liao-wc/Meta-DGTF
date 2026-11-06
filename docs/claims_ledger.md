@@ -481,3 +481,4 @@
 | C470 | 引擎pack.oracle_panel记录probe审计（probe/n/applied），不重复联网 | test | scripts/test_engine_probe_audit.py | mechanism |
 | C471 | App oracle面板显示probe n/refreshed/action/policy | test | scripts/test_app_oracle_probe.py | mechanism |
 | C472 | v2产物报告显示oracle action/policy/path/probe审计 | test | scripts/test_report_v2_probe.py | mechanism |
+| C473 | 标签验证协议 v1：20行评分包（空标签）+外部基准schema+配对统计器 | docs | scripts/test_label_protocol.py | mechanism |

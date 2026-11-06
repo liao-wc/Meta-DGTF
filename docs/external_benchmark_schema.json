@@ -1,0 +1,15 @@
+{
+  "schema": "dgtf.external_benchmark.v1",
+  "description": "外部基准标签文件；每行 question + fused_label/heuristic_label 或统一 verdict",
+  "fields": {
+    "question": "string，与 answer_review_pack.csv 的 question 匹配",
+    "fused_label": "solved|partial|unsolved（可选）",
+    "heuristic_label": "solved|partial|unsolved（可选）",
+    "verdict": "solved|partial|unsolved（可选，双策略共用）",
+    "source": "string，外部基准名称"
+  },
+  "rules": [
+    "至少提供 fused_label/heuristic_label 或 verdict 之一",
+    "标签必须来自外部或不含引擎的内部人工评分"
+  ]
+}
