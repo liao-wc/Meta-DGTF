@@ -101,6 +101,7 @@ CHECKS = [
     ('historical_i5', ['scripts/test_historical_i5.py']),
     ('default_fused', ['scripts/test_default_fused.py']),
     ('history_repair', ['scripts/test_history_repair.py']),
+    ('concurrency', ['scripts/test_concurrency.py']),
     ('dgtf_oracle_cli', ['scripts/test_dgtf_oracle_cli.py']),
     ('big_spiral_selector_real', ['scripts/test_big_spiral_selector_real.py']),
     ('readout_repair', ['scripts/test_readout_repair.py']),

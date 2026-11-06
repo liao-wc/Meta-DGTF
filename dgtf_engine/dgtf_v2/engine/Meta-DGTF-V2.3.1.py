@@ -31724,7 +31724,8 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
                 result["standalone_answer"] = _sa
         except Exception as _sa_e:  # noqa: BLE001
             logger.warning("外部综合失败（不阻断）：%s", _sa_e)
-    ts = datetime.now().strftime("%Y%m%d_%H%M%S")
+    ts = str(__import__("os").environ.get("DGTF_RUN_ID")
+             or datetime.now().strftime("%Y%m%d_%H%M%S"))
     # [B4] 原来允许「，。？」和空格进文件名 —— 中文标点在部分文件系统
     # /工具链下会出问题，尾部的空格和点在 Windows 上会被静默吃掉。
     # 只留字母数字、中日韩文字、连字符和下划线，空格转下划线。
@@ -34618,7 +34619,8 @@ def main():
     #   不加这行，`run()` 拿不到 id ⇒ 撞「无 id 一律不写库」闸 ⇒ **跨跑学习
     #   对真实路径整体失效**（真跑逮到过：`anon_skipped: true`）。测试直接调
     #   `run()` 不给 id ⇒ 仍走匿名跳过 ⇒ 测试隔离不破。
-    _run_id = datetime.now().strftime("%Y%m%d_%H%M%S")
+    _run_id = str(__import__("os").environ.get("DGTF_RUN_ID")
+                  or datetime.now().strftime("%Y%m%d_%H%M%S"))
     result = meta.run(question, route=route, keep=keep,
                       rounds=args.rounds or _dispatch.get("rounds") or 0,
                       channels=channels, parallel_mode=_pm,
