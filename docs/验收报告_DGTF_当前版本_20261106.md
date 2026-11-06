@@ -956,3 +956,16 @@ probe 新来源：dgtf_memory/agent_knowledge.jsonl
 ```
 
 测试隔离知识库后通过；验收134/134，门禁282/282。
+
+
+## 7.113 探针主动刷新（2026-11-06 14:02）
+
+```text
+probe(refresh=True, fetcher=...)：无本地证据时先抓新证据
+默认 fetcher = agent_bridge.refresh_knowledge_http
+抓取后回读 agent_knowledge.jsonl 再注入状态
+```
+
+测试用注入 fetcher 验证新证据回读；验收134/134，门禁283/283。
+
+边界：默认 HTTP fetcher 需要 DGTF_API_KEY；本次未真实联网跑。
