@@ -919,3 +919,15 @@ learn_from_result(result) → 幂等在线学习（按 pack id 去重）
 接入：save_result 保存前 enrich，保存后 learn；App oracle 面板显示 action/policy。
 
 测试通过；验收134/134，门禁279/279。
+
+
+## 7.110 引擎级预算档与并发锁（2026-11-06 13:51）
+
+```text
+引擎新增 --budget-tier low/medium/high
+显式 max-tokens/max-minutes 优先
+引擎直跑自取 QuestionLock
+CLI 外层持锁时 DGTF_OUTER_LOCK=1 跳过
+```
+
+验收134/134，门禁280/280。

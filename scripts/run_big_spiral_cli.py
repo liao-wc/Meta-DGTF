@@ -25,6 +25,7 @@ def run_engine(cand, question, dry=True, max_tokens=20000, max_minutes=3, resume
                                 uuid.uuid4().hex[:8])
     env=dict(os.environ)
     env['DGTF_RUN_ID']=_rid
+    env['DGTF_OUTER_LOCK']='1'
     env['DGTF_SELECTOR']=str(os.environ.get('DGTF_SELECTOR') or 'dgtf_oracle_fused')
     env.update({'PYTHONUTF8':'1','PYTHONIOENCODING':'utf-8',
                 'PYTHONPATH':str(ROOT)+os.pathsep+str(ROOT/'dgtf_engine'),

@@ -34405,6 +34405,8 @@ def main():
                         help="可选：落盘前做一次外部综合答案（真云；不改变 verified）")
     parser.add_argument("--max-tokens", type=int, default=0,
                         help="令牌预算（0=不限；层间动态降档 fast，质量下限允许时）")
+    parser.add_argument("--budget-tier", choices=["low", "medium", "high"], default="",
+                        help="成本预算档：low/medium/high（显式 max-tokens/minutes 优先）")
     parser.add_argument("--quiet", action="store_true")
     parser.add_argument("--debug", action="store_true")
     parser.add_argument("--show-ing", action="store_true",
@@ -34744,7 +34746,32 @@ def main():
     #   `run()` 不给 id ⇒ 仍走匿名跳过 ⇒ 测试隔离不破。
     _run_id = str(__import__("os").environ.get("DGTF_RUN_ID")
                   or datetime.now().strftime("%Y%m%d_%H%M%S"))
-    result = meta.run(question, route=route, keep=keep,
+    # ★ 预算档下沉到引擎：显式 max-* 优先，否则按 tier 映射。
+    if getattr(args, "budget_tier", ""):
+        try:
+            from dgtf_v2.engine_bridge import budget_limits as _bl
+            _lim = _bl(args.budget_tier)
+            if not getattr(args, "max_tokens", 0):
+                args.max_tokens = int(_lim["max_tokens"])
+            if not getattr(args, "max_minutes", 0):
+                args.max_minutes = float(_lim["max_minutes"])
+        except Exception:  # noqa: BLE001
+            pass
+    # ★ 引擎级并发锁：外层 CLI 已持锁则跳过（DGTF_OUTER_LOCK=1）。
+    _engine_lock = None
+    if str(__import__("os").environ.get("DGTF_OUTER_LOCK") or "") not in ("1", "true", "on"):
+        try:
+            from dgtf_v2.concurrency import QuestionLock as _QL
+            _engine_lock = _QL("outputs/_locks", question, timeout=0)
+            if not _engine_lock.acquire():
+                print("❌ 同一问题已有引擎在跑（并发锁忙）")
+                raise SystemExit(2)
+        except SystemExit:
+            raise
+        except Exception:  # noqa: BLE001
+            _engine_lock = None
+    try:
+        result = meta.run(question, route=route, keep=keep,
                       rounds=args.rounds or _dispatch.get("rounds") or 0,
                       channels=channels, parallel_mode=_pm,
                       orientation=args.orientation, auto_plan=_dispatch,
@@ -34753,6 +34780,9 @@ def main():
                       max_minutes=float(getattr(args, "max_minutes", 0) or 0),
                       max_tokens=float(getattr(args, "max_tokens", 0) or 0),
                       resume_ckpt=str(getattr(args, "resume_ckpt", "") or ""))
+    finally:
+        if _engine_lock is not None:
+            _engine_lock.release()
 
     print(f"\n{'═'*60}")
     try:
