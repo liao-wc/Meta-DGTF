@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 465,
+ "n": 466,
  "counts": {
-  "mechanism": 325,
+  "mechanism": 326,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -4718,6 +4718,16 @@
    "status": "mechanism",
    "paths": [
     "docs/probe_engine_real_e2e_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C470",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_engine_probe_audit.py"
    ],
    "exists": 1,
    "missing": [],
