@@ -1,0 +1,16 @@
+{
+  "schema": "dgtf.real_paired_fused_vs_heuristic.v1",
+  "n_fused": 20,
+  "n_heuristic": 20,
+  "fused": {
+    "stop": 20,
+    "contract1": 20,
+    "mean_tokens": 119508.1
+  },
+  "heuristic": {
+    "stop": 20,
+    "contract1": 20,
+    "mean_tokens": 120419.6
+  },
+  "note": "同20问题、同medium预算、单attempt；比较收敛与token；未做墙钟配对"
+}
