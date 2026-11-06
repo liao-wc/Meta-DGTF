@@ -458,3 +458,4 @@
 | C446 | 对抗来源下可信门控：排除acc<0.5来源，83.36% > static82.92% | simulation | docs/oracle_confidence_gate_latest.json | mechanism |
 | C447 | 主动探针：低置信先取证，92.51% vs 被动86.22%，探针率10.3% | simulation | docs/oracle_active_probe_latest.json | mechanism |
 | C448 | 真实包一致性审计：119包中oracle预测family与实际路线仅42.86%一致，标记为标签/执行错位边界 | audit | docs/oracle_real_consistency_latest.json | mechanism |
+| C450 | 真实n=20 fused medium：20/20 stop+契约1.0，总tokens约234万；非配对比较 | real cloud | docs/real_n20_success_matrix_latest.json | mechanism |

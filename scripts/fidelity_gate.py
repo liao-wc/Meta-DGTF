@@ -531,6 +531,8 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_real_online_oracle.py"])})
     out["checks"].append({"name": "real_batch_low",
                           "result": _run([PY, "scripts/test_real_batch_low.py"])})
+    out["checks"].append({"name": "real_n20",
+                          "result": _run([PY, "scripts/test_real_n20.py"])})
     out["checks"].append({"name": "confidence_gate",
                           "result": _run([PY, "scripts/test_oracle_confidence_gate.py"])})
     out["checks"].append({"name": "active_probe",
