@@ -211,6 +211,8 @@ class DGTFOracle:
         if refresh is None:
             refresh = str(os.environ.get("DGTF_PROBE_REFRESH", "")).lower() in ("1", "on", "true", "yes")
         _refreshed = False
+        _refresh_error = ""
+        _refresh_out = None
         if refresh and not hits:
             qs = []
             for _, pool in pools.items():
@@ -222,16 +224,21 @@ class DGTFOracle:
                 qs = [str(p.get("question"))[:120]]
             try:
                 if fetcher is None:
-                    from dgtf_v2.agent_bridge import refresh_knowledge_http as _rk
-                    fetcher = _rk
-                fetcher(qs[:4])
+                    from dgtf_v2.agent_bridge import (refresh_knowledge_http as _rk,
+                                                      DEFAULT_KNOWLEDGE as _DK)
+                    _kpath = os.environ.get("DGTF_KNOWLEDGE_PATH") or _DK
+                    fetcher = lambda qs: _rk(qs, path=_kpath)
+                _refresh_out = fetcher(qs[:4])
                 _refreshed = True
                 hits += self.probe(pack, refresh=False).get("hits") or []
-            except Exception:  # noqa: BLE001
-                pass
+            except Exception as _fe:  # noqa: BLE001
+                _refresh_error = "%s: %s" % (type(_fe).__name__, _fe)
         return {"schema": "dgtf.oracle_probe.v1", "hits": hits,
                 "n": len(hits), "source": "pools_retrieval_knowledge",
-                "refreshed": _refreshed}
+                "refreshed": _refreshed, "refresh_error": _refresh_error,
+                "refresh_queries": (qs[:4] if refresh else []),
+                "refresh_out_n": (len(_refresh_out.get("items") or [])
+                                  if isinstance(_refresh_out, dict) else None)}
 
     def choose_fused_with_probe(self, pack: dict, candidates=None,
                                 refresh=None, fetcher=None) -> dict[str, Any]:

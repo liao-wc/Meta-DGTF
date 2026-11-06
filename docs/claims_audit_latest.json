@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 464,
+ "n": 465,
  "counts": {
-  "mechanism": 324,
+  "mechanism": 325,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -4708,6 +4708,16 @@
    "status": "mechanism",
    "paths": [
     "docs/probe_route_change_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C469",
+   "status": "mechanism",
+   "paths": [
+    "docs/probe_engine_real_e2e_latest.json"
    ],
    "exists": 1,
    "missing": [],
