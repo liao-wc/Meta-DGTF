@@ -160,24 +160,64 @@ class DGTFOracle:
                 "basis": "problem/sub_questions → need → family → state direction"}
 
     def choose_jump(self, pack: dict) -> dict[str, Any]:
-        """把 oracle 用于中间状态跳转：总问题/子目标→目标层/策略。"""
+        """当前任务需求 + 当前状态决定任意层跳转与路径。"""
         sg = self.infer(pack)
         need = str(sg.get("need") or "integration")
-        g = (pack.get("layer_scheduler") or {}).get("goal") or {}
-        executed = set((g.get("traversed") or []))
-        for tr in ((pack.get("layer_scheduler") or {}).get("trace") or []):
+        ls = pack.get("layer_scheduler") or {}
+        g = ls.get("goal") or {}
+        st = ls.get("state") or {}
+        executed = [str(x) for x in (g.get("traversed") or [])]
+        for tr in (ls.get("trace") or []):
             if isinstance(tr, dict) and tr.get("action") == "executed":
-                executed.add(str(tr.get("layer")))
+                executed.append(str(tr.get("layer")))
+        visited = set(executed)
+        current = str(g.get("current_layer") or (executed[-1] if executed else ""))
+        unknown = float(st.get("unknown_n") or st.get("unknown") or 0)
+        answers = float(st.get("answers1") or st.get("answers") or 0)
+        threads = float(st.get("threads_both") or st.get("tension") or 0)
+        residual = float(st.get("residual") or 0)
         pref = {"unknown": "0", "construct": "1",
                 "integration": "both", "complete": "all"}.get(need, "both")
-        order = [pref] + [x for x in ("0", "1", "both", "all") if x != pref]
-        target = next((x for x in order if x not in executed), "")
+        scores = {}
+        why_state = {}
+        for layer in ("0", "1", "both", "all"):
+            s = 0.5
+            if layer == pref:
+                s += 2.0
+            if layer == "0":
+                s += min(2.0, unknown)
+                if unknown > answers:
+                    s += 0.8
+            elif layer == "1":
+                s += min(2.0, answers)
+                if answers > unknown:
+                    s += 0.8
+            elif layer == "both":
+                s += min(2.0, threads)
+                if threads > 0:
+                    s += 0.8
+            elif layer == "all":
+                if residual > 0:
+                    s += min(2.0, residual)
+                if need == "complete":
+                    s += 1.0
+            if layer in visited:
+                s -= 0.4
+            if layer == current:
+                s -= 0.6
+            scores[layer] = round(s, 3)
+            why_state[layer] = {"unknown": unknown, "answers": answers,
+                               "threads": threads, "visited": layer in visited}
+        target = max(scores, key=scores.get)
+        # 任意路径：允许直接跳到任意层；记录 from→to
+        path = [x for x in (current, target) if x]
         policy = {"unknown": "descend", "construct": "ascend",
                   "integration": "dialectic", "complete": "dialectic"}.get(need, "dialectic")
-        return {"schema": "dgtf.oracle_jump.v1", "need": need,
-                "layer": target, "policy": policy,
-                "why": "dgtf_oracle：%s→%s" % (need, target or "已覆盖"),
-                "basis": sg}
+        return {"schema": "dgtf.oracle_jump.v2", "need": need,
+                "layer": target, "from": current, "path": path,
+                "policy": policy, "scores": scores,
+                "why": "dgtf_oracle：任务need=%s + 当前状态→%s（任意跳转）" % (need, target),
+                "basis": sg, "state": why_state}
 
     def verify(self, expected_route: str, pack: dict) -> dict[str, Any]:
         got = self.choose(pack)["route"]

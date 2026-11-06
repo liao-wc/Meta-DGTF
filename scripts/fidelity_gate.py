@@ -491,6 +491,8 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_dgtf_oracle_fused.py"])})
     out["checks"].append({"name": "oracle_task_state",
                           "result": _run([PY, "scripts/test_oracle_task_state.py"])})
+    out["checks"].append({"name": "oracle_jump_arbitrary",
+                          "result": _run([PY, "scripts/test_oracle_jump_arbitrary.py"])})
     out["checks"].append({"name": "oracle_fused_real",
                           "result": _run([PY, "scripts/test_oracle_fused_real.py"])})
     out["checks"].append({"name": "oracle_case_matrix",
