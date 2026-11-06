@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 448,
+ "n": 449,
  "counts": {
-  "mechanism": 308,
+  "mechanism": 309,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -4548,6 +4548,16 @@
    "status": "mechanism",
    "paths": [
     "docs/real_paired_quality_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C453",
+   "status": "mechanism",
+   "paths": [
+    "docs/real_paired_quality_proxy_latest.json"
    ],
    "exists": 1,
    "missing": [],

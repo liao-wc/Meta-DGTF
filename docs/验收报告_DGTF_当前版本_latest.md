@@ -26,8 +26,8 @@
 当前验收：
 
 ```text
-离线验收：129/129 PASS
-保真门禁：269/269 PASS
+离线验收：130/130 PASS
+保真门禁：270/270 PASS
 Claims Audit：PASS
 ```
 
@@ -429,8 +429,8 @@ selector / need / family / solve_stop
 ## 7. 验收与门禁
 
 ```text
-验收：129/129 PASS
-门禁：269/269 PASS
+验收：130/130 PASS
+门禁：270/270 PASS
 Claims Audit：PASS
 App：2.3.15
 引擎：2.3.1
@@ -504,8 +504,8 @@ ccef202  App paused low-budget E2E + resume；预算守卫；117/117，257/257
 真实运行：完成阶段性验证
 并发：真实双任务收敛
 App paused：真实闭环
-验收：129/129
-门禁：269/269
+验收：130/130
+门禁：270/270
 人类签署：未做（按用户要求排除）
 统计优越性：未证实
 ```
@@ -725,3 +725,20 @@ token 均值差约 912（0.76%），不足以证明优越
 所以此前“20/20 收敛契约1.0”只能说明流程完成，不能说明答案质量已验证。
 
 证据：docs/real_paired_quality_latest.json
+
+
+## 7.98 配对质量代理分（2026-11-06 11:47）
+
+由于 answer_quality 全部 unverified，构造结构化代理分（契约/命题/引用/结构化字/答案长度/缺口）。
+
+| 策略 | 平均代理分 | 中位 |
+|---|---:|---:|
+| fused | 0.776 | 0.800 |
+| heuristic | 0.780 | 0.804 |
+
+```text
+fused 与 heuristic 质量代理分几乎相等
+差异不足以支持 oracle 优越性
+```
+
+证据：docs/real_paired_quality_proxy_latest.json
