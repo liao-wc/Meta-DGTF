@@ -815,3 +815,17 @@ snapshot → 保存 depth/current/frames/trace
 父子调用栈不再只是旁路模块；主状态机开始维护帧栈。
 
 测试通过：request_jump push/execute pop/policy push/snapshot。验收134/134，门禁275/275。
+
+
+## 7.104 JumpStack 快照与 ckpt 恢复（2026-11-06 12:42）
+
+```text
+LayerScheduler.snapshot() → jump_stack depth/current/frames/trace
+_ckpt_snapshot() → layer_scheduler 快照
+load_resume_snapshot() → layer_scheduler
+run() 创建调度器后 restore_jump_stack()
+```
+
+帧栈现在可以随 paused ckpt 保存并恢复；测试覆盖 snapshot→restore→当前帧。
+
+验收134/134，门禁275/275。

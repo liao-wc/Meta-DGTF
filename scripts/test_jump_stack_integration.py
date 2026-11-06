@@ -13,4 +13,7 @@ m.jump_policy('descend','test policy')
 assert m.jump_stack.current().get('kind')=='policy' and m.jump_stack.depth()==2
 snap=m.snapshot()
 assert snap['jump_stack']['depth']==2 and len(snap['jump_stack']['frames'])==2
-print('TOTAL 0 FAIL JumpStack wired: request_jump push/execute pop/policy push/snapshot')
+n=LayerScheduler('JumpStack集成测试',['0','1'],enforce=True,entry_policy='ascend')
+assert n.restore_jump_stack(snap['jump_stack']) is True
+assert n.jump_stack.depth()==2 and n.jump_stack.current().get('policy')=='descend'
+print('TOTAL 0 FAIL JumpStack wired+restore: push/pop/policy/snapshot/load')

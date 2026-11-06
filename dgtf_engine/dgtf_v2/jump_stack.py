@@ -128,5 +128,25 @@ class JumpStack:
         return {"depth": self.depth(), "done": bool(self.stack and
                                                      self.stack[0].get("done"))}
 
+    def load_stack(self, data: dict) -> None:
+        """从快照恢复帧栈；frames 保持 root→current 顺序，父帧按顺序重建。"""
+        frames = []
+        for f in (data or {}).get("frames") or []:
+            if not isinstance(f, dict):
+                continue
+            fr = {"id": f.get("id"), "kind": f.get("kind"),
+                  "layer": f.get("layer"), "policy": f.get("policy"),
+                  "endpoint": f.get("endpoint"),
+                  "entry_variant": f.get("entry_variant") or "descend",
+                  "order": list(f.get("order") or []),
+                  "index": int(f.get("index") or 0),
+                  "executed": list(f.get("executed") or []),
+                  "done": bool(f.get("done")),
+                  "parent": frames[-1] if frames else None}
+            frames.append(fr)
+        if frames:
+            self.stack = frames
+            self.root = frames[0]
+
     def root_done(self) -> bool:
         return bool(self.stack and self.stack[0].get("done"))
