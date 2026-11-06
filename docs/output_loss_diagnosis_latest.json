@@ -1,0 +1,192 @@
+{
+  "schema": "dgtf.output_loss_diagnosis.v1",
+  "n": 20,
+  "process_chars_mean": 3793,
+  "final_chars_mean": 1327.8,
+  "retention_mean": 0.355,
+  "coverage_mean": 0.406,
+  "empty_final": 0,
+  "rows": [
+    {
+      "id": "run_20261106_085514_18256_ede5430e",
+      "question": "规则如何影响创新？",
+      "process_chars": 4081,
+      "final_chars": 1135,
+      "retention": 0.278,
+      "subq": 5,
+      "final_keyword_coverage": 0.404
+    },
+    {
+      "id": "run_20261106_085514_23648_93c9aac6",
+      "question": "如何保留退路？",
+      "process_chars": 3069,
+      "final_chars": 876,
+      "retention": 0.285,
+      "subq": 5,
+      "final_keyword_coverage": 0.333
+    },
+    {
+      "id": "run_20261106_104754_9084_21459f0b",
+      "question": "规则与创新如何相互塑造？",
+      "process_chars": 3230,
+      "final_chars": 956,
+      "retention": 0.296,
+      "subq": 5,
+      "final_keyword_coverage": 0.458
+    },
+    {
+      "id": "run_20261106_110220_20412_4ea693be",
+      "question": "为什么会出现群体极化？",
+      "process_chars": 5453,
+      "final_chars": 1257,
+      "retention": 0.231,
+      "subq": 5,
+      "final_keyword_coverage": 0.548
+    },
+    {
+      "id": "run_20261106_110220_28660_0de062fd",
+      "question": "如何降低复杂系统风险？",
+      "process_chars": 3054,
+      "final_chars": 1571,
+      "retention": 0.514,
+      "subq": 5,
+      "final_keyword_coverage": 0.49
+    },
+    {
+      "id": "run_20261106_110220_3220_6b51ef03",
+      "question": "如何评估一个方案是否可行？",
+      "process_chars": 3901,
+      "final_chars": 2076,
+      "retention": 0.532,
+      "subq": 6,
+      "final_keyword_coverage": 0.48
+    },
+    {
+      "id": "run_20261106_110220_6116_05f58d73",
+      "question": "如何设计公平的分配机制？",
+      "process_chars": 3722,
+      "final_chars": 1185,
+      "retention": 0.318,
+      "subq": 5,
+      "final_keyword_coverage": 0.558
+    },
+    {
+      "id": "run_20261106_110220_7988_01bb6d98",
+      "question": "组织如何平衡探索与利用？",
+      "process_chars": 3615,
+      "final_chars": 1619,
+      "retention": 0.448,
+      "subq": 6,
+      "final_keyword_coverage": 0.4
+    },
+    {
+      "id": "run_20261106_110220_8988_1916106a",
+      "question": "如何在不确定中决策？",
+      "process_chars": 3586,
+      "final_chars": 1219,
+      "retention": 0.34,
+      "subq": 5,
+      "final_keyword_coverage": 0.489
+    },
+    {
+      "id": "run_20261106_110840_14700_fd896e61",
+      "question": "如何判断理论是否可证伪？",
+      "process_chars": 3374,
+      "final_chars": 1145,
+      "retention": 0.339,
+      "subq": 5,
+      "final_keyword_coverage": 0.405
+    },
+    {
+      "id": "run_20261106_110840_16028_7741c614",
+      "question": "如何设计可恢复的工作流？",
+      "process_chars": 3597,
+      "final_chars": 1295,
+      "retention": 0.36,
+      "subq": 5,
+      "final_keyword_coverage": 0.304
+    },
+    {
+      "id": "run_20261106_110840_19644_0af00270",
+      "question": "如何平衡探索与利用？",
+      "process_chars": 3793,
+      "final_chars": 2406,
+      "retention": 0.634,
+      "subq": 5,
+      "final_keyword_coverage": 0.36
+    },
+    {
+      "id": "run_20261106_110840_3256_12309091",
+      "question": "如何管理长期项目的风险？",
+      "process_chars": 3422,
+      "final_chars": 1089,
+      "retention": 0.318,
+      "subq": 5,
+      "final_keyword_coverage": 0.143
+    },
+    {
+      "id": "run_20261106_110840_3616_02ec87da",
+      "question": "科学理论如何被证伪？",
+      "process_chars": 3877,
+      "final_chars": 1117,
+      "retention": 0.288,
+      "subq": 5,
+      "final_keyword_coverage": 0.435
+    },
+    {
+      "id": "run_20261106_110840_4568_e08923da",
+      "question": "城市热岛效应为何夜间更强？",
+      "process_chars": 3923,
+      "final_chars": 964,
+      "retention": 0.246,
+      "subq": 5,
+      "final_keyword_coverage": 0.267
+    },
+    {
+      "id": "run_20261106_110840_4748_9404b2ff",
+      "question": "规则如何影响创新？",
+      "process_chars": 4332,
+      "final_chars": 1069,
+      "retention": 0.247,
+      "subq": 5,
+      "final_keyword_coverage": 0.306
+    },
+    {
+      "id": "run_20261106_111506_10448_b47a4ce4",
+      "question": "如何减少认知偏差？",
+      "process_chars": 3557,
+      "final_chars": 865,
+      "retention": 0.243,
+      "subq": 5,
+      "final_keyword_coverage": 0.429
+    },
+    {
+      "id": "run_20261106_111506_11828_b6956891",
+      "question": "为什么制度会僵化？",
+      "process_chars": 4655,
+      "final_chars": 1450,
+      "retention": 0.311,
+      "subq": 6,
+      "final_keyword_coverage": 0.5
+    },
+    {
+      "id": "run_20261106_111506_25848_c3147a69",
+      "question": "如何衡量一个社会的信任水平？",
+      "process_chars": 4148,
+      "final_chars": 1437,
+      "retention": 0.346,
+      "subq": 5,
+      "final_keyword_coverage": 0.417
+    },
+    {
+      "id": "run_20261106_111506_26004_58468be0",
+      "question": "如何设计有效的反馈循环？",
+      "process_chars": 3471,
+      "final_chars": 1824,
+      "retention": 0.525,
+      "subq": 5,
+      "final_keyword_coverage": 0.396
+    }
+  ],
+  "note": "过程文本来自views/layer product；最终文本来自answer_summary/standalone"
+}

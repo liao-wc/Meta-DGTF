@@ -1110,3 +1110,20 @@ C: docs/标签与验证协议_v1.md（事实/开放题判据，代理标签边�
 证据：docs/joint_label_review_latest.json、docs/answer_review_pack_joint.csv、docs/label_validation_latest.json
 
 验收134/134，门禁292/292。
+
+
+## 7.123 输出流失诊断（2026-11-06 16:23）
+
+```text
+20组真实案例：
+过程文本均值 3793 字
+最终文本均值 1328 字
+保留率 35.5%
+子问题关键词覆盖 40.6%
+```
+
+这量化了“过程好、输出差”：输出层只承接了约三分之一过程内容，且只覆盖四成子问题。
+
+证据：docs/output_loss_diagnosis_latest.json
+
+验收134/134，门禁293/293。
