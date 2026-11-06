@@ -334,13 +334,23 @@ class LayerScheduler:
             try:
                 from dgtf_v2.dgtf_oracle import DGTFOracle
                 _op = {"question": str(getattr(self, "question", "") or ""),
+                       "pools": getattr(self, "pools", {}) or {},
                        "layer_scheduler": {"goal": self.goal or {},
                                            "state": self.state,
                                            "trace": self.trace}}
                 _oj = DGTFOracle().choose_jump(_op)
                 _ol = str(_oj.get("layer") or "")
-                if _ol and _ol not in executed_set and _ol != end:
-                    return self.request_jump(_ol, str(_oj.get("why") or "dgtf_oracle 跳转"))
+                _opol = str(_oj.get("policy") or "")
+                _cur = str((self.goal or {}).get("current_layer") or "")
+                # ★ 任意四层+路径：允许回跳/重访，不再只限未访问层。
+                if _ol and _ol != _cur:
+                    _why = str(_oj.get("why") or "dgtf_oracle 任意跳转")
+                    if _opol and _opol != str(getattr(self, "entry_policy", "") or ""):
+                        try:
+                            self.queue_policy(_opol, _why + "；policy=" + _opol)
+                        except Exception:  # noqa: BLE001
+                            pass
+                    return self.request_jump(_ol, _why)
             except Exception:  # noqa: BLE001
                 pass
         # ★ [goal-directed] opt-in：有新增先重复（重复收益）；无新增再探索。

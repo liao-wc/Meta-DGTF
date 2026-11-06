@@ -96,6 +96,7 @@ CHECKS = [
     ('oracle_task_state', ['scripts/test_oracle_task_state.py']),
     ('oracle_jump_arbitrary', ['scripts/test_oracle_jump_arbitrary.py']),
     ('oracle_jump_policy', ['scripts/test_oracle_jump_policy.py']),
+    ('oracle_jump_consistency', ['scripts/test_oracle_jump_consistency.py']),
     ('oracle_fused_real', ['scripts/test_oracle_fused_real.py']),
     ('oracle_case_matrix', ['scripts/test_oracle_case_matrix.py']),
     ('oracle_stats_n4', ['scripts/test_oracle_stats_n4.py']),

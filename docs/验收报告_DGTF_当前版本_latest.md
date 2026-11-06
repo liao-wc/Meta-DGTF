@@ -26,8 +26,8 @@
 当前验收：
 
 ```text
-离线验收：133/133 PASS
-保真门禁：273/273 PASS
+离线验收：134/134 PASS
+保真门禁：274/274 PASS
 Claims Audit：PASS
 ```
 
@@ -429,8 +429,8 @@ selector / need / family / solve_stop
 ## 7. 验收与门禁
 
 ```text
-验收：133/133 PASS
-门禁：273/273 PASS
+验收：134/134 PASS
+门禁：274/274 PASS
 Claims Audit：PASS
 App：2.3.15
 引擎：2.3.1
@@ -504,8 +504,8 @@ ccef202  App paused low-budget E2E + resume；预算守卫；117/117，257/257
 真实运行：完成阶段性验证
 并发：真实双任务收敛
 App paused：真实闭环
-验收：133/133
-门禁：273/273
+验收：134/134
+门禁：274/274
 人类签署：未做（按用户要求排除）
 统计优越性：未证实
 ```
@@ -785,3 +785,18 @@ state = threads/unknown/answers/residual/current
 允许任意 policy，不写死映射；返回 policy_scores/policy_why。
 
 测试：both→dialectic，0→descend，1→ascend。验收133/133，门禁273/273。
+
+
+## 7.102 oracle跳转与状态机一致（2026-11-06 12:21）
+
+```text
+layer_state_machine 消费 choose_jump：
+  layer 任意（含回跳/重访）
+  policy 入队 queue_policy
+  path 语义由 from→target 记录
+  pools 传入，任务需求不再缺失
+```
+
+修复前：只允许未访问层、policy 被忽略。
+
+测试通过；验收134/134，门禁274/274。

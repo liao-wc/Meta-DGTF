@@ -1,6 +1,6 @@
 {
   "schema": "dgtf.soul_acceptance.v1",
-  "ts": "2026-11-06 12:16:26",
+  "ts": "2026-11-06 12:22:39",
   "ok": true,
   "checks": [
     {
@@ -840,6 +840,16 @@
       ],
       "rc": 0,
       "stdout_tail": "TOTAL 0 FAIL oracle jump policy dynamic: both→dialectic, 0→descend, 1→ascend\n",
+      "stderr_tail": "",
+      "ok": true
+    },
+    {
+      "name": "oracle_jump_consistency",
+      "cmd": [
+        "scripts/test_oracle_jump_consistency.py"
+      ],
+      "rc": 0,
+      "stdout_tail": "TOTAL 0 FAIL oracle jump integration consistent: arbitrary layers/revisit + policy queue\n",
       "stderr_tail": "",
       "ok": true
     },
