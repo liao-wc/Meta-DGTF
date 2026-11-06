@@ -114,6 +114,7 @@ CHECKS = [
     ('online_guard', ['scripts/test_online_oracle_guard.py']),
     ('real_online_oracle', ['scripts/test_real_online_oracle.py']),
     ('real_batch_low', ['scripts/test_real_batch_low.py']),
+    ('real_n20', ['scripts/test_real_n20.py']),
     ('confidence_gate', ['scripts/test_oracle_confidence_gate.py']),
     ('active_probe', ['scripts/test_oracle_active_probe.py']),
     ('real_consistency', ['scripts/test_oracle_real_consistency.py']),

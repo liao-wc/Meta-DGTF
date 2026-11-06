@@ -1,6 +1,6 @@
 {
   "schema": "dgtf.soul_acceptance.v1",
-  "ts": "2026-11-06 11:01:54",
+  "ts": "2026-11-06 11:23:20",
   "ok": true,
   "checks": [
     {
@@ -1024,6 +1024,16 @@
       "ok": true
     },
     {
+      "name": "real_n20",
+      "cmd": [
+        "scripts/test_real_n20.py"
+      ],
+      "rc": 0,
+      "stdout_tail": "TOTAL 0 FAIL 20 real fused medium cases all stopped contract1.0 ~2.3M tokens\n",
+      "stderr_tail": "",
+      "ok": true
+    },
+    {
       "name": "confidence_gate",
       "cmd": [
         "scripts/test_oracle_confidence_gate.py"
@@ -1169,7 +1179,7 @@
         "scripts/test_zero_cloud_e2e.py"
       ],
       "rc": 0,
-      "stdout_tail": "cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.3.15\", \"live_name\": \"run_20261106_105619_25224_eb2506aa_城市热岛效应为何夜间更强.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
+      "stdout_tail": "ases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.3.15\", \"live_name\": \"run_20261106_111506_25848_c3147a69_如何衡量一个社会的信任水平.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
       "stderr_tail": "",
       "ok": true
     },

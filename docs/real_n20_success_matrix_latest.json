@@ -1,0 +1,330 @@
+{
+  "schema": "dgtf.real_n20_success.v1",
+  "n": 20,
+  "all_stop": true,
+  "all_contract1": true,
+  "total_tokens": 2390161,
+  "cases": [
+    {
+      "id": "run_20261106_085514_18256_ede5430e",
+      "question": "规则如何影响创新？",
+      "stop": true,
+      "contract": 1.0,
+      "thesis": true,
+      "tokens": 120774,
+      "calls": 26,
+      "executed": [
+        "1",
+        "0"
+      ],
+      "selector": "dgtf_oracle_fused",
+      "need": "integration",
+      "family": "dialectic"
+    },
+    {
+      "id": "run_20261106_085514_23648_93c9aac6",
+      "question": "如何保留退路？",
+      "stop": true,
+      "contract": 1.0,
+      "thesis": true,
+      "tokens": 119173,
+      "calls": 28,
+      "executed": [
+        "1",
+        "0"
+      ],
+      "selector": "dgtf_oracle_fused",
+      "need": "unknown",
+      "family": "descend"
+    },
+    {
+      "id": "run_20261106_104754_9084_21459f0b",
+      "question": "规则与创新如何相互塑造？",
+      "stop": true,
+      "contract": 1.0,
+      "thesis": true,
+      "tokens": 113956,
+      "calls": 27,
+      "executed": [
+        "1",
+        "0"
+      ],
+      "selector": "dgtf_oracle_fused",
+      "need": "integration",
+      "family": "dialectic"
+    },
+    {
+      "id": "run_20261106_110220_20412_4ea693be",
+      "question": "为什么会出现群体极化？",
+      "stop": true,
+      "contract": 1.0,
+      "thesis": true,
+      "tokens": 122466,
+      "calls": 28,
+      "executed": [
+        "1",
+        "0"
+      ],
+      "selector": "dgtf_oracle_fused",
+      "need": "integration",
+      "family": "dialectic"
+    },
+    {
+      "id": "run_20261106_110220_28660_0de062fd",
+      "question": "如何降低复杂系统风险？",
+      "stop": true,
+      "contract": 1.0,
+      "thesis": true,
+      "tokens": 115034,
+      "calls": 28,
+      "executed": [
+        "1",
+        "0"
+      ],
+      "selector": "dgtf_oracle_fused",
+      "need": "integration",
+      "family": "dialectic"
+    },
+    {
+      "id": "run_20261106_110220_3220_6b51ef03",
+      "question": "如何评估一个方案是否可行？",
+      "stop": true,
+      "contract": 1.0,
+      "thesis": true,
+      "tokens": 126098,
+      "calls": 29,
+      "executed": [
+        "1",
+        "0"
+      ],
+      "selector": "dgtf_oracle_fused",
+      "need": "integration",
+      "family": "dialectic"
+    },
+    {
+      "id": "run_20261106_110220_6116_05f58d73",
+      "question": "如何设计公平的分配机制？",
+      "stop": true,
+      "contract": 1.0,
+      "thesis": true,
+      "tokens": 113230,
+      "calls": 27,
+      "executed": [
+        "1",
+        "0"
+      ],
+      "selector": "dgtf_oracle_fused",
+      "need": "integration",
+      "family": "dialectic"
+    },
+    {
+      "id": "run_20261106_110220_7988_01bb6d98",
+      "question": "组织如何平衡探索与利用？",
+      "stop": true,
+      "contract": 1.0,
+      "thesis": true,
+      "tokens": 115833,
+      "calls": 28,
+      "executed": [
+        "1",
+        "0"
+      ],
+      "selector": "dgtf_oracle_fused",
+      "need": "unknown",
+      "family": "descend"
+    },
+    {
+      "id": "run_20261106_110220_8988_1916106a",
+      "question": "如何在不确定中决策？",
+      "stop": true,
+      "contract": 1.0,
+      "thesis": true,
+      "tokens": 110057,
+      "calls": 27,
+      "executed": [
+        "1",
+        "0"
+      ],
+      "selector": "dgtf_oracle_fused",
+      "need": "integration",
+      "family": "dialectic"
+    },
+    {
+      "id": "run_20261106_110840_14700_fd896e61",
+      "question": "如何判断理论是否可证伪？",
+      "stop": true,
+      "contract": 1.0,
+      "thesis": true,
+      "tokens": 123271,
+      "calls": 27,
+      "executed": [
+        "1",
+        "0"
+      ],
+      "selector": "dgtf_oracle_fused",
+      "need": "integration",
+      "family": "dialectic"
+    },
+    {
+      "id": "run_20261106_110840_16028_7741c614",
+      "question": "如何设计可恢复的工作流？",
+      "stop": true,
+      "contract": 1.0,
+      "thesis": true,
+      "tokens": 126302,
+      "calls": 26,
+      "executed": [
+        "1",
+        "0"
+      ],
+      "selector": "dgtf_oracle_fused",
+      "need": "integration",
+      "family": "dialectic"
+    },
+    {
+      "id": "run_20261106_110840_19644_0af00270",
+      "question": "如何平衡探索与利用？",
+      "stop": true,
+      "contract": 1.0,
+      "thesis": true,
+      "tokens": 129306,
+      "calls": 28,
+      "executed": [
+        "1",
+        "0"
+      ],
+      "selector": "dgtf_oracle_fused",
+      "need": "unknown",
+      "family": "descend"
+    },
+    {
+      "id": "run_20261106_110840_3256_12309091",
+      "question": "如何管理长期项目的风险？",
+      "stop": true,
+      "contract": 1.0,
+      "thesis": true,
+      "tokens": 112713,
+      "calls": 27,
+      "executed": [
+        "1",
+        "0"
+      ],
+      "selector": "dgtf_oracle_fused",
+      "need": "integration",
+      "family": "dialectic"
+    },
+    {
+      "id": "run_20261106_110840_3616_02ec87da",
+      "question": "科学理论如何被证伪？",
+      "stop": true,
+      "contract": 1.0,
+      "thesis": true,
+      "tokens": 117938,
+      "calls": 27,
+      "executed": [
+        "1",
+        "0"
+      ],
+      "selector": "dgtf_oracle_fused",
+      "need": "integration",
+      "family": "dialectic"
+    },
+    {
+      "id": "run_20261106_110840_4568_e08923da",
+      "question": "城市热岛效应为何夜间更强？",
+      "stop": true,
+      "contract": 1.0,
+      "thesis": true,
+      "tokens": 127106,
+      "calls": 27,
+      "executed": [
+        "1",
+        "0"
+      ],
+      "selector": "dgtf_oracle_fused",
+      "need": "integration",
+      "family": "dialectic"
+    },
+    {
+      "id": "run_20261106_110840_4748_9404b2ff",
+      "question": "规则如何影响创新？",
+      "stop": true,
+      "contract": 1.0,
+      "thesis": true,
+      "tokens": 117920,
+      "calls": 27,
+      "executed": [
+        "1",
+        "0"
+      ],
+      "selector": "dgtf_oracle_fused",
+      "need": "integration",
+      "family": "dialectic"
+    },
+    {
+      "id": "run_20261106_111506_10448_b47a4ce4",
+      "question": "如何减少认知偏差？",
+      "stop": true,
+      "contract": 1.0,
+      "thesis": true,
+      "tokens": 116909,
+      "calls": 27,
+      "executed": [
+        "1",
+        "0"
+      ],
+      "selector": "dgtf_oracle_fused",
+      "need": "integration",
+      "family": "dialectic"
+    },
+    {
+      "id": "run_20261106_111506_11828_b6956891",
+      "question": "为什么制度会僵化？",
+      "stop": true,
+      "contract": 1.0,
+      "thesis": true,
+      "tokens": 119711,
+      "calls": 27,
+      "executed": [
+        "1",
+        "0"
+      ],
+      "selector": "dgtf_oracle_fused",
+      "need": "integration",
+      "family": "dialectic"
+    },
+    {
+      "id": "run_20261106_111506_25848_c3147a69",
+      "question": "如何衡量一个社会的信任水平？",
+      "stop": true,
+      "contract": 1.0,
+      "thesis": true,
+      "tokens": 123922,
+      "calls": 28,
+      "executed": [
+        "1",
+        "0"
+      ],
+      "selector": "dgtf_oracle_fused",
+      "need": "construct",
+      "family": "ascend"
+    },
+    {
+      "id": "run_20261106_111506_26004_58468be0",
+      "question": "如何设计有效的反馈循环？",
+      "stop": true,
+      "contract": 1.0,
+      "thesis": true,
+      "tokens": 118442,
+      "calls": 28,
+      "executed": [
+        "1",
+        "0"
+      ],
+      "selector": "dgtf_oracle_fused",
+      "need": "integration",
+      "family": "dialectic"
+    }
+  ],
+  "note": "20个真实medium单跑，默认fused；均stop且契约1.0；不是配对策略比较"
+}
