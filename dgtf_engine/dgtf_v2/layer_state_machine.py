@@ -314,6 +314,16 @@ class LayerScheduler:
     def take_jump(self) -> dict:
         return self.pending_jumps.pop(0) if self.pending_jumps else {}
 
+    def restore_jump_stack(self, data: dict) -> bool:
+        """从 ckpt.layer_scheduler.jump_stack 恢复父子帧栈。"""
+        try:
+            if self.jump_stack is not None and data:
+                self.jump_stack.load_stack(data)
+                return True
+        except Exception:  # noqa: BLE001
+            pass
+        return False
+
     def auto_request(self, entry: str) -> dict:
         """状态驱动任意下一层：不按 0→1→both→all 顺序，按当前信号选。
 
@@ -702,7 +712,12 @@ class LayerScheduler:
                                              for k in ("id", "kind", "layer", "policy")},
                                  "frames": [{"id": f.get("id"), "kind": f.get("kind"),
                                              "layer": f.get("layer"), "policy": f.get("policy"),
-                                             "endpoint": f.get("endpoint"), "done": f.get("done")}
+                                             "endpoint": f.get("endpoint"),
+                                             "entry_variant": f.get("entry_variant"),
+                                             "order": list(f.get("order") or []),
+                                             "index": f.get("index"),
+                                             "executed": list(f.get("executed") or []),
+                                             "done": f.get("done")}
                                             for f in self.jump_stack.stack],
                                  "trace": list(self.jump_stack.trace[-20:])}
                                 if self.jump_stack is not None else None),

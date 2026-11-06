@@ -17355,6 +17355,8 @@ def _ckpt_snapshot(engine, run_id: str, status: str, extra: dict = None) -> dict
            "question": str(getattr(engine, "_question", "") or "")[:400],
            "route": list(getattr(engine, "_route", None) or []),
            "n_views": len(views), "views": views, "pools": pools,
+           "layer_scheduler": (getattr(engine, "_layer_sched", None).snapshot()
+                                if getattr(engine, "_layer_sched", None) is not None else None),
            # ★ [层内进度] 只给读的人看，**续跑不读它**（见 `docs/圈内检查点-设计.md`）
            "layer_progress": dict(getattr(engine, "_layer_progress", None) or {}),
            "goal_hist": {str(_k): list(_v or [])
@@ -17451,7 +17453,7 @@ def load_resume_snapshot(path, question: str = "", mode: str = "") -> dict:
     ★ `_results[e]` 只在层**跑完**才赋值 ⇒ 快照里有 view = 该层已完成。
     """
     _out = {"ok": False, "why": "", "views": {}, "pools": {},
-            "llm_calls": 0, "llm_tokens": 0}
+            "llm_calls": 0, "llm_tokens": 0, "layer_scheduler": None}
     try:
         _d = json.loads(Path(path).read_text(encoding="utf-8"))
     except Exception as _e:  # noqa: BLE001
@@ -17475,6 +17477,12 @@ def load_resume_snapshot(path, question: str = "", mode: str = "") -> dict:
     #   这里不再拒绝，只把源模式**记下来**（留痕用）。
     _m0 = str(_d.get("mode") or "")
     _out["src_mode"] = _m0 or "serial"
+    try:
+        _ls_snap = _d.get("layer_scheduler")
+        if isinstance(_ls_snap, dict):
+            _out["layer_scheduler"] = _ls_snap
+    except Exception:  # noqa: BLE001
+        pass
     _bad = []
     for _e, _v in (_d.get("views") or {}).items():
         if _v is None:
@@ -26745,7 +26753,8 @@ class MetaDGTF:
                                        mode=mode)
             if _rs.get("ok"):
                 self._resume = {"views": _rs.get("views") or {},
-                                "pools": _rs.get("pools") or {}}
+                                "pools": _rs.get("pools") or {},
+                                "layer_scheduler": _rs.get("layer_scheduler") or {}}
                 # ★ 基线 = 快照里已有的累计；本次窗口的读数会加在它上面。
                 self._ck_base = {"calls": int(_rs.get("llm_calls") or 0),
                                  "tokens": int(_rs.get("llm_tokens") or 0)}
@@ -28181,6 +28190,10 @@ class MetaDGTF:
                 policy_source=_ls_policy_source,
                 auto_jump=_ls_auto,
                 dialectic_entry=_ls_dial)
+            _js_resume = (getattr(self, "_resume", None) or {}).get("layer_scheduler") or {}
+            if isinstance(_js_resume, dict) and _js_resume.get("jump_stack"):
+                if self._layer_sched.restore_jump_stack(_js_resume["jump_stack"]):
+                    self.vp("   ↪ [jump-stack] 已从 ckpt 恢复父子帧栈")
             _pp = str(__import__("os").environ.get("DGTF_POLICY_PLAN", "") or "")
             if _pp and _ls_enforce:
                 from dgtf_v2.state_jumps import parse_policy_plan as _pp_parse
