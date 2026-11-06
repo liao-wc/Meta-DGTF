@@ -484,4 +484,3 @@
 | C473 | 标签验证协议 v1：20行评分包（空标签）+外部基准schema+配对统计器 | docs | scripts/test_label_protocol.py | mechanism |
 | C474 | DSH+Qwen双盲评20组：22/40同意；fused52.5 vs heuristic60，p0.844；非人类/外部真值 | AI review | docs/joint_label_review_latest.json | mechanism |
 | C475 | 输出流失诊断：过程3793字→最终1328字，保留35.5%，子问题覆盖40.6% | audit | docs/output_loss_diagnosis_latest.json | mechanism |
-| C476 | 输出装配器自动化任务：M0-M4、基线、验收阈值、回滚、status入口 | task | scripts/test_output_assembler_task.py | mechanism |
