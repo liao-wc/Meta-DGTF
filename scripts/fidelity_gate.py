@@ -499,6 +499,8 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_oracle_switch_rule.py"])})
     out["checks"].append({"name": "real_scenario_sim",
                           "result": _run([PY, "scripts/test_real_scenario_sim.py"])})
+    out["checks"].append({"name": "historical_i5",
+                          "result": _run([PY, "scripts/test_historical_i5.py"])})
     out["checks"].append({"name": "dgtf_oracle_cli",
                           "result": _run([PY, "scripts/test_dgtf_oracle_cli.py"])})
     out["checks"].append({"name": "big_spiral_selector_real",

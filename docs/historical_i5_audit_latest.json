@@ -1,0 +1,403 @@
+{
+  "schema": "dgtf.historical_i5_audit.v1",
+  "n": 395,
+  "n_clean": 347,
+  "n_fail": 48,
+  "fails": [
+    {
+      "pack": "20261105_172148_如何理解创造与秩序的关系.packed.json",
+      "dir": "evidence",
+      "fidelity": 0.8571,
+      "hard": [
+        "I5"
+      ]
+    },
+    {
+      "pack": "20261106_062453_规则如何影响创新.packed.json",
+      "dir": "evidence",
+      "fidelity": 0.8571,
+      "hard": [
+        "I5"
+      ]
+    },
+    {
+      "pack": "20261106_065639_规则如何影响创新.packed.json",
+      "dir": "evidence",
+      "fidelity": 0.8571,
+      "hard": [
+        "I5"
+      ]
+    },
+    {
+      "pack": "20261022_185552_DeepSeekAPI的base.packed.json",
+      "dir": "outputs",
+      "fidelity": 0.8333,
+      "hard": [
+        "I6"
+      ]
+    },
+    {
+      "pack": "20261022_202654_Python中len函数的作用.packed.json",
+      "dir": "outputs",
+      "fidelity": 0.8333,
+      "hard": [
+        "I6"
+      ]
+    },
+    {
+      "pack": "20261023_082429_Python中len函数的作用.packed.json",
+      "dir": "outputs",
+      "fidelity": 0.8333,
+      "hard": [
+        "I6"
+      ]
+    },
+    {
+      "pack": "20261023_V2.2.0_full_baseline_replay.packed.json",
+      "dir": "outputs",
+      "fidelity": 0.8333,
+      "hard": [
+        "I6"
+      ]
+    },
+    {
+      "pack": "20261024_075807_如何决定一个四层推理系统先优化哪一层.packed.json",
+      "dir": "outputs",
+      "fidelity": 0.8333,
+      "hard": [
+        "I6"
+      ]
+    },
+    {
+      "pack": "20261024_082341_Python中len函数的作用是什.packed.json",
+      "dir": "outputs",
+      "fidelity": 0.8333,
+      "hard": [
+        "I6"
+      ]
+    },
+    {
+      "pack": "20261024_083648_Python中len函数的作用是什.packed.json",
+      "dir": "outputs",
+      "fidelity": 0.8333,
+      "hard": [
+        "I6"
+      ]
+    },
+    {
+      "pack": "20261024_163141_DeepSeekV41Flash.packed.json",
+      "dir": "outputs",
+      "fidelity": 0.8333,
+      "hard": [
+        "I6"
+      ]
+    },
+    {
+      "pack": "20261025_041804_为什么城市热岛效应在夜间比白天更明显.packed.json",
+      "dir": "outputs",
+      "fidelity": 0.8333,
+      "hard": [
+        "I6"
+      ]
+    },
+    {
+      "pack": "20261025_050504_11等于几.packed.json",
+      "dir": "outputs",
+      "fidelity": 0.8333,
+      "hard": [
+        "I6"
+      ]
+    },
+    {
+      "pack": "20261025_051705_11等于几.packed.json",
+      "dir": "outputs",
+      "fidelity": 0.8333,
+      "hard": [
+        "I6"
+      ]
+    },
+    {
+      "pack": "20261025_105951_为什么城市热岛效应在夜间比白天更明显.packed.json",
+      "dir": "outputs",
+      "fidelity": 0.8333,
+      "hard": [
+        "I6"
+      ]
+    },
+    {
+      "pack": "20261025_124928_在城市热岛研究中应该优先补观测还是优先.packed.json",
+      "dir": "outputs",
+      "fidelity": 0.8333,
+      "hard": [
+        "I6"
+      ]
+    },
+    {
+      "pack": "20261025_125104_光在水中传播的速度是多少.packed.json",
+      "dir": "outputs",
+      "fidelity": 0.8333,
+      "hard": [
+        "I6"
+      ]
+    },
+    {
+      "pack": "20261025_135045_在城市热岛研究中应该优先补观测还是优先.packed.json",
+      "dir": "outputs",
+      "fidelity": 0.8333,
+      "hard": [
+        "I6"
+      ]
+    },
+    {
+      "pack": "20261025_135055_为什么冬天的静电现象比夏天更常见.packed.json",
+      "dir": "outputs",
+      "fidelity": 0.8333,
+      "hard": [
+        "I6"
+      ]
+    },
+    {
+      "pack": "20261025_150956_为什么飞机在起飞前要除冰.packed.json",
+      "dir": "outputs",
+      "fidelity": 0.8333,
+      "hard": [
+        "I6"
+      ]
+    },
+    {
+      "pack": "20261025_151003_在选择保温材料时应该优先考虑导热系数还是.packed.json",
+      "dir": "outputs",
+      "fidelity": 0.8333,
+      "hard": [
+        "I6"
+      ]
+    },
+    {
+      "pack": "20261025_161052_长江的长度是多少千米.packed.json",
+      "dir": "outputs",
+      "fidelity": 0.8333,
+      "hard": [
+        "I6"
+      ]
+    },
+    {
+      "pack": "20261025_161055_珠穆朗玛峰的海拔是多少米.packed.json",
+      "dir": "outputs",
+      "fidelity": 0.8333,
+      "hard": [
+        "I6"
+      ]
+    },
+    {
+      "pack": "20261025_202810_为什么冬天的静电现象比夏天更常见.packed.json",
+      "dir": "outputs",
+      "fidelity": 0.8333,
+      "hard": [
+        "I6"
+      ]
+    },
+    {
+      "pack": "20261026_005148_扩内需与新质生产力会改变哪些行业.packed.json",
+      "dir": "outputs",
+      "fidelity": 0.8333,
+      "hard": [
+        "I6"
+      ]
+    },
+    {
+      "pack": "20261026_071039_为什么在高原上煮饭更容易夹生.packed.json",
+      "dir": "outputs",
+      "fidelity": 0.8333,
+      "hard": [
+        "I6"
+      ]
+    },
+    {
+      "pack": "20261026_080125_为什么海水是咸的.packed.json",
+      "dir": "outputs",
+      "fidelity": 0.8333,
+      "hard": [
+        "I6"
+      ]
+    },
+    {
+      "pack": "20261026_100307_AIAgent会先取代哪类工作.packed.json",
+      "dir": "outputs",
+      "fidelity": 0.8333,
+      "hard": [
+        "I6"
+      ]
+    },
+    {
+      "pack": "20261026_170458_部分血液蛋白水平与前列腺癌风险相关，这项.packed.json",
+      "dir": "outputs",
+      "fidelity": 0.8333,
+      "hard": [
+        "I6"
+      ]
+    },
+    {
+      "pack": "20261029_113915_极端天气为什么越来越频繁.packed.json",
+      "dir": "outputs",
+      "fidelity": 0.8,
+      "hard": [
+        "I5"
+      ]
+    },
+    {
+      "pack": "20261105_122832_路由矩阵验收-dialectic_des.packed.json",
+      "dir": "outputs",
+      "fidelity": 0.7143,
+      "hard": [
+        "I2",
+        "I3"
+      ]
+    },
+    {
+      "pack": "20261105_122901_路由矩阵验收-dialectic_asc.packed.json",
+      "dir": "outputs",
+      "fidelity": 0.7143,
+      "hard": [
+        "I2",
+        "I3"
+      ]
+    },
+    {
+      "pack": "20261105_123043_路由矩阵验收-dialectic_des.packed.json",
+      "dir": "outputs",
+      "fidelity": 0.7143,
+      "hard": [
+        "I2",
+        "I3"
+      ]
+    },
+    {
+      "pack": "20261105_125210_访问契约验收.packed.json",
+      "dir": "outputs",
+      "fidelity": 0.8333,
+      "hard": [
+        "I3"
+      ]
+    },
+    {
+      "pack": "20261105_125307_访问契约验收2.packed.json",
+      "dir": "outputs",
+      "fidelity": 0.8333,
+      "hard": [
+        "I3"
+      ]
+    },
+    {
+      "pack": "20261105_131818_回答契约审计验收.packed.json",
+      "dir": "outputs",
+      "fidelity": 0.8333,
+      "hard": [
+        "I3"
+      ]
+    },
+    {
+      "pack": "20261105_132140_回答契约门验收.packed.json",
+      "dir": "outputs",
+      "fidelity": 0.8333,
+      "hard": [
+        "I3"
+      ]
+    },
+    {
+      "pack": "20261105_132522_证伪要求验收.packed.json",
+      "dir": "outputs",
+      "fidelity": 0.8333,
+      "hard": [
+        "I3"
+      ]
+    },
+    {
+      "pack": "20261105_165234_运行状态跳层零成本验证.packed.json",
+      "dir": "outputs",
+      "fidelity": 0.8333,
+      "hard": [
+        "I3"
+      ]
+    },
+    {
+      "pack": "20261105_174827_路线契约审计验收.packed.json",
+      "dir": "outputs",
+      "fidelity": 0.8333,
+      "hard": [
+        "I3"
+      ]
+    },
+    {
+      "pack": "20261105_175732_自动policy零成本验证.packed.json",
+      "dir": "outputs",
+      "fidelity": 0.8333,
+      "hard": [
+        "I3"
+      ]
+    },
+    {
+      "pack": "20261105_203106_大螺旋外层零成本验证.packed.json",
+      "dir": "outputs",
+      "fidelity": 0.7143,
+      "hard": [
+        "I2",
+        "I3"
+      ]
+    },
+    {
+      "pack": "20261105_203137_大螺旋外层零成本验证.packed.json",
+      "dir": "outputs",
+      "fidelity": 0.7143,
+      "hard": [
+        "I2",
+        "I3"
+      ]
+    },
+    {
+      "pack": "20261105_205006_大螺旋外层零成本验证.packed.json",
+      "dir": "outputs",
+      "fidelity": 0.7143,
+      "hard": [
+        "I2",
+        "I3"
+      ]
+    },
+    {
+      "pack": "20261105_205035_大螺旋外层零成本验证.packed.json",
+      "dir": "outputs",
+      "fidelity": 0.7143,
+      "hard": [
+        "I2",
+        "I3"
+      ]
+    },
+    {
+      "pack": "20261106_053847_规则如何影响创新.packed.json",
+      "dir": "outputs",
+      "fidelity": 0.7143,
+      "hard": [
+        "I2",
+        "I3"
+      ]
+    },
+    {
+      "pack": "20261106_053911_规则如何影响创新.packed.json",
+      "dir": "outputs",
+      "fidelity": 0.7143,
+      "hard": [
+        "I2",
+        "I3"
+      ]
+    },
+    {
+      "pack": "20261106_053936_规则如何影响创新.packed.json",
+      "dir": "outputs",
+      "fidelity": 0.7143,
+      "hard": [
+        "I2",
+        "I3"
+      ]
+    }
+  ],
+  "note": "全历史 outputs+evidence 审计；失败包不冒充通过，含已归档证据"
+}
