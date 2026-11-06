@@ -26,8 +26,8 @@
 当前验收：
 
 ```text
-离线验收：131/131 PASS
-保真门禁：271/271 PASS
+离线验收：132/132 PASS
+保真门禁：272/272 PASS
 Claims Audit：PASS
 ```
 
@@ -429,8 +429,8 @@ selector / need / family / solve_stop
 ## 7. 验收与门禁
 
 ```text
-验收：131/131 PASS
-门禁：271/271 PASS
+验收：132/132 PASS
+门禁：272/272 PASS
 Claims Audit：PASS
 App：2.3.15
 引擎：2.3.1
@@ -504,8 +504,8 @@ ccef202  App paused low-budget E2E + resume；预算守卫；117/117，257/257
 真实运行：完成阶段性验证
 并发：真实双任务收敛
 App paused：真实闭环
-验收：131/131
-门禁：271/271
+验收：132/132
+门禁：272/272
 人类签署：未做（按用户要求排除）
 统计优越性：未证实
 ```
@@ -757,3 +757,17 @@ state_family = unknown/answers/tension → descend/ascend/dialectic
 权重：task 0.6、state 0.4；dialectic 方向仍由答案/未知比决定。
 
 测试：一致 select，冲突 probe；验收131/131，门禁271/271。
+
+
+## 7.100 任意四层+路径状态跳转（2026-11-06 12:12）
+
+```text
+choose_jump = 任务need + 当前状态评分
+允许任意层：0 / 1 / both / all
+允许回跳/重访，不再强制未访问层
+记录 from → path → target
+```
+
+评分：task preference + unknown/answers/threads/residual + visited/current 惩罚。
+
+测试：integration→both（0→both）；unknown 从 all 回跳 0。验收132/132，门禁272/272。
