@@ -442,3 +442,4 @@
 | C430 | n=4 真实统计：4/4成功、Wilson CI 0.51–1.0、bootstrap p=0.593，不宣称融合显著更优 | real cloud | docs/oracle_stats_n4_latest.json | mechanism |
 | C431 | oracle 默认切换规则：n>=20、配对CI、墙钟>=20%、family>=0.8、严格I5、人类签署；n=4不满足 | doc | docs/oracle_switch_decision_rule.md | mechanism |
 | C432 | 真实场景批量仿真：395 pack→10k；fused99.82% vs heuristic91.29%，配对+8.54pt CI>0 | simulation | docs/real_scenario_simulation_latest.json | mechanism |
+| C433 | 全历史I5审计：395包，347 clean/48 fail（含I5/I6），不静默冒充全通过 | audit | docs/historical_i5_audit_latest.json | mechanism |

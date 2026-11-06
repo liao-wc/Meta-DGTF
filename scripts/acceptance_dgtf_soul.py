@@ -98,6 +98,7 @@ CHECKS = [
     ('oracle_stats_n4', ['scripts/test_oracle_stats_n4.py']),
     ('oracle_switch_rule', ['scripts/test_oracle_switch_rule.py']),
     ('real_scenario_sim', ['scripts/test_real_scenario_sim.py']),
+    ('historical_i5', ['scripts/test_historical_i5.py']),
     ('dgtf_oracle_cli', ['scripts/test_dgtf_oracle_cli.py']),
     ('big_spiral_selector_real', ['scripts/test_big_spiral_selector_real.py']),
     ('readout_repair', ['scripts/test_readout_repair.py']),
