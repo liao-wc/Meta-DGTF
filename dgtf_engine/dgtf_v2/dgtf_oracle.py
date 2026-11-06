@@ -181,8 +181,32 @@ class DGTFOracle:
                     hits.append({"layer": str(layer),
                                  "question": str(sq.get("question") or "")[:120],
                                  "evidence": str(ev)[:200]})
+        # ★ 新证据源：Agent Search/Fetch 写入的本地知识库
+        try:
+            kp = Path(os.environ.get("DGTF_KNOWLEDGE_PATH")
+                      or "dgtf_memory/agent_knowledge.jsonl")
+            if kp.is_file():
+                lines = kp.read_text(encoding="utf-8").splitlines()[-200:]
+                kws = []
+                for _, pool in pools.items():
+                    if isinstance(pool, dict):
+                        for sq in (pool.get("sub_questions") or []):
+                            if isinstance(sq, dict):
+                                kws += [str(sq.get("question") or "")[i:i+2]
+                                        for i in range(0, min(24, len(str(sq.get("question") or ""))), 2)]
+                for ln in lines:
+                    try:
+                        it = json.loads(ln)
+                    except Exception:  # noqa: BLE001
+                        continue
+                    txt = str(it.get("content") or it.get("claim") or "")
+                    if txt and any(k and k in txt for k in kws[:20]):
+                        hits.append({"layer": "knowledge", "question": str(it.get("query") or "")[:120],
+                                     "evidence": txt[:200], "url": it.get("url") or ""})
+        except Exception:  # noqa: BLE001
+            pass
         return {"schema": "dgtf.oracle_probe.v1", "hits": hits,
-                "n": len(hits), "source": "existing_pools_retrieval"}
+                "n": len(hits), "source": "pools_retrieval_knowledge"}
 
     def choose_fused_with_probe(self, pack: dict, candidates=None) -> dict[str, Any]:
         ch = self.choose_fused(pack, candidates)

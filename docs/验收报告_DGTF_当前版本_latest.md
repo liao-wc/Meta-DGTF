@@ -944,3 +944,15 @@ route_selector 传递 oracle_action/oracle_probe
 不再只是 action=probe 标记：有证据时会真实改变输入状态并重算路线。
 
 测试通过；验收134/134，门禁281/281。
+
+
+## 7.112 探针接入知识库（2026-11-06 13:59）
+
+```text
+probe 新来源：dgtf_memory/agent_knowledge.jsonl
+来源 = Agent Search/Fetch 沉淀
+匹配子问题关键词 → hits
+注入 answers/unknown → 重决策
+```
+
+测试隔离知识库后通过；验收134/134，门禁282/282。
