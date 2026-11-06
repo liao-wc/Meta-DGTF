@@ -26,8 +26,8 @@
 当前验收：
 
 ```text
-离线验收：121/121 PASS
-保真门禁：261/261 PASS
+离线验收：122/122 PASS
+保真门禁：262/262 PASS
 Claims Audit：PASS
 ```
 
@@ -429,8 +429,8 @@ selector / need / family / solve_stop
 ## 7. 验收与门禁
 
 ```text
-验收：121/121 PASS
-门禁：261/261 PASS
+验收：122/122 PASS
+门禁：262/262 PASS
 Claims Audit：PASS
 App：2.3.15
 引擎：2.3.1
@@ -504,8 +504,8 @@ ccef202  App paused low-budget E2E + resume；预算守卫；117/117，257/257
 真实运行：完成阶段性验证
 并发：真实双任务收敛
 App paused：真实闭环
-验收：121/121
-门禁：261/261
+验收：122/122
+门禁：262/262
 人类签署：未做（按用户要求排除）
 统计优越性：未证实
 ```
@@ -576,3 +576,28 @@ text
 
 
 证据：docs/oracle_confidence_gate_latest.json
+
+
+## 7.91 oracle 主动取证（2026-11-06 10:44）
+
+低置信时不再硬选，先做一次探针：
+
+| 策略 | 命中率 |
+|---|---:|
+| 被动融合 | 86.22% |
+| 主动探针 | **92.51%** |
+
+探针率：
+
+text
+10.33%
+
+
+结论：
+
+text
+oracle 的最优动作不一定是立刻选路
+低置信时用少量探针换取更高确定性
+
+
+证据：docs/oracle_active_probe_latest.json
