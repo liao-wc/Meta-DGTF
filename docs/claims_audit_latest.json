@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 433,
+ "n": 434,
  "counts": {
-  "mechanism": 293,
+  "mechanism": 294,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -4398,6 +4398,16 @@
    "status": "mechanism",
    "paths": [
     "scripts/test_concurrency.py"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C437",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_ops_panel.py"
    ],
    "exists": 1,
    "missing": [],

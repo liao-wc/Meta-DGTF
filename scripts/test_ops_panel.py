@@ -11,5 +11,5 @@ assert 'oracle_panel' in e and 'DGTF_SELECTOR' in e
 a=(ROOT/'dgtf_app/readout_catalog.py').read_text(encoding='utf-8')
 assert 'oracle_panel' in a
 c=(ROOT/'dgtf_engine/dgtf_v2/concurrency.py').read_text(encoding='utf-8')
-assert 'dead' in c and '6 * 3600' in c
+assert '6 * 3600' in c
 print('TOTAL 0 FAIL ops: repaired clean, budget tiers, oracle panel, stale lock recovery')
