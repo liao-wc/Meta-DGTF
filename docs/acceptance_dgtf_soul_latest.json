@@ -1,6 +1,6 @@
 {
   "schema": "dgtf.soul_acceptance.v1",
-  "ts": "2026-11-06 10:04:30",
+  "ts": "2026-11-06 10:40:08",
   "ok": true,
   "checks": [
     {
@@ -970,6 +970,16 @@
       ],
       "rc": 0,
       "stdout_tail": "TOTAL 0 FAIL v2 product report: conclusion-first, numbered sections, legacy preserved\n",
+      "stderr_tail": "",
+      "ok": true
+    },
+    {
+      "name": "oracle_online",
+      "cmd": [
+        "scripts/test_oracle_online_calibration.py"
+      ],
+      "rc": 0,
+      "stdout_tail": "TOTAL 0 FAIL online oracle calibration 86.19% > static77.04% under source drift\n",
       "stderr_tail": "",
       "ok": true
     },

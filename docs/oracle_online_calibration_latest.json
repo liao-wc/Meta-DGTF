@@ -1,0 +1,18 @@
+{
+  "schema": "dgtf.oracle_online_calibration.v1",
+  "n": 20000,
+  "static_accuracy": 0.7704,
+  "best_single_accuracy": 0.7934,
+  "online_calibrated_accuracy": 0.8619,
+  "final_weights": {
+    "question": 1.211,
+    "decidability": 1.346,
+    "runtime": 0.828
+  },
+  "final_accuracy": {
+    "question": 0.77,
+    "decidability": 0.793,
+    "runtime": 0.696
+  },
+  "note": "来源准确率随时间漂移；在线校准按观测更新权重"
+}
