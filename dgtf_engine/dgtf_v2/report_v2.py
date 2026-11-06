@@ -68,6 +68,8 @@ def render_report_v2(result: dict) -> str:
             f"| 质量 | {qa.get('answer_quality')} / ready={qa.get('answer_ready')} |",
             f"| 路线 | {r.get('route')}；已执行 {ls.get('executed_layers')} |",
             f"| 选择器 | {op.get('selector') or '-'}；need={sg.get('need') or '-'}；family={sg.get('route_family') or '-'} |",
+            f"| 决策 | action={op.get('action') or '-'}；policy={op.get('policy') or '-'}；path={op.get('path') or '-'} |",
+            f"| 探针 | n={(op.get('probe') or {}).get('n')}；refreshed={(op.get('probe') or {}).get('refreshed')}；applied={op.get('probe_applied')} |",
             ""]
     out += ["## 1. 运行档案", "", "| 字段 | 值 |", "|---|---|",
             f"| run_id | {_s(rid or op.get('run_id') or '-')} |",
