@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 446,
+ "n": 447,
  "counts": {
-  "mechanism": 306,
+  "mechanism": 307,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -4528,6 +4528,16 @@
    "status": "mechanism",
    "paths": [
     "docs/real_n20_success_matrix_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C451",
+   "status": "mechanism",
+   "paths": [
+    "docs/real_paired_fused_vs_heuristic_latest.json"
    ],
    "exists": 1,
    "missing": [],

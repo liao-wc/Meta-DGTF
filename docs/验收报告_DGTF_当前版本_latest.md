@@ -26,8 +26,8 @@
 当前验收：
 
 ```text
-离线验收：127/127 PASS
-保真门禁：267/267 PASS
+离线验收：128/128 PASS
+保真门禁：268/268 PASS
 Claims Audit：PASS
 ```
 
@@ -429,8 +429,8 @@ selector / need / family / solve_stop
 ## 7. 验收与门禁
 
 ```text
-验收：127/127 PASS
-门禁：267/267 PASS
+验收：128/128 PASS
+门禁：268/268 PASS
 Claims Audit：PASS
 App：2.3.15
 引擎：2.3.1
@@ -504,8 +504,8 @@ ccef202  App paused low-budget E2E + resume；预算守卫；117/117，257/257
 真实运行：完成阶段性验证
 并发：真实双任务收敛
 App paused：真实闭环
-验收：127/127
-门禁：267/267
+验收：128/128
+门禁：268/268
 人类签署：未做（按用户要求排除）
 统计优越性：未证实
 ```
@@ -685,3 +685,22 @@ text
 证据：docs/real_n20_success_matrix_latest.json
 
 边界：这是同策略真实案例覆盖，不是 fused vs heuristic 的配对比较。
+
+
+## 7.96 真实配对 fused vs heuristic（2026-11-06 11:43）
+
+同20个问题、同 medium 预算、单 attempt：
+
+| 策略 | 收敛 | 契约1.0 | 平均 tokens |
+|---|---:|---:|---:|
+| fused | 20/20 | 20/20 | 119,508 |
+| heuristic | 20/20 | 20/20 | 120,420 |
+
+```text
+fused 与 heuristic 在本批均 20/20 收敛
+token 均值差约 912（0.76%），不足以证明优越
+```
+
+结论：配对比较已完成，但没有证明 fused 更好。默认切换依据是用户授权 + 仿真，不是本配对显著性。
+
+证据：docs/real_paired_fused_vs_heuristic_latest.json
