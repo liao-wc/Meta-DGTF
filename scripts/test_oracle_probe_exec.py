@@ -2,6 +2,8 @@
 import sys
 from pathlib import Path
 ROOT=Path('.').resolve(); sys.path.insert(0,str(ROOT/'dgtf_engine'))
+import os,tempfile
+os.environ['DGTF_KNOWLEDGE_PATH']=str(Path(tempfile.mkdtemp())/'none.jsonl')
 from dgtf_v2.dgtf_oracle import DGTFOracle
 from dgtf_v2.big_spiral_runner import DEFAULT_CANDIDATES
 o=DGTFOracle()
