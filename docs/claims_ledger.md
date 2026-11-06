@@ -447,3 +447,4 @@
 | C435 | 历史48失败包修复：30可修（I5/I6），18个I2/I3不可伪造修复，保留原始 | audit | docs/history_repair_audit_latest.json | mechanism |
 | C436 | 并发锁：同问题互斥、不同问题并行；DGTF_RUN_ID + 自有 pack 绑定；双 dry 任务隔离 | test | scripts/test_concurrency.py | mechanism |
 | C437 | 运维：30修复副本全clean入专用门禁检查；预算档low/med/high；App oracle面板；锁死恢复 | ops | scripts/test_ops_panel.py | mechanism |
+| C438 | 真实云双并发：两进程各~52k tokens，unique run id/pack，oracle_panel 均写入，无覆盖 | real cloud | docs/real_dual_concurrency_latest.json | mechanism |

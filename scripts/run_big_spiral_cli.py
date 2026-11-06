@@ -116,7 +116,7 @@ def main():
          'wall_s':round(time.time()-started,3),
          'note':'外层换路；checkpoint 继续；solve/converged 停止'}
     _doc = a.out or ('big_spiral_cli_latest.json' if dry else 'big_spiral_real_latest.json')
-    _p = ROOT/'docs'/ _doc
+    _p = Path(_doc) if (os.path.isabs(_doc) or '/' in _doc or '\\' in _doc) else ROOT/'docs'/ _doc
     _p.write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding='utf-8')
     print(json.dumps({k:out[k] for k in ('dry','wall_s')},ensure_ascii=False))
     print(json.dumps(res,ensure_ascii=False)[:2500])
