@@ -471,3 +471,4 @@
 | C460 | 落盘前settle帧栈：回收已完成层帧，解决真实resume final depth2残留 | test | scripts/test_jump_stack_settle.py | mechanism |
 | C461 | 最终真实paused→resume：final jump_stack depth=1/root_done/stop；帧栈闭环 | real cloud | docs/jump_stack_final_verify_latest.json | mechanism |
 | C462 | 引擎集成桥：budget tiers + oracle_panel审计字段 + 幂等在线学习 | test | scripts/test_engine_bridge.py | mechanism |
+| C463 | 引擎级预算档--budget-tier + 引擎直跑QuestionLock；CLI持锁时DGTF_OUTER_LOCK跳过 | test | scripts/test_engine_locked_budget.py | mechanism |
