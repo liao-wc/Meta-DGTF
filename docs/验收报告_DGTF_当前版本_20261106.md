@@ -868,3 +868,24 @@ ckpt depth=2 current layer1
 证据：docs/jump_stack_paused_resume_fix_e2e_latest.json
 
 边界：settle 修复后的真实 E2E 未再重跑；单测通过。验收134/134，门禁277/277。
+
+
+## 7.107 settle后真实resume E2E（2026-11-06 13:18）
+
+CLI 真实流程：
+
+```text
+paused run_20261106_130706_26072_d054f441（ckpt depth1）
+resume js_resume_final → stop=True
+final stack depth=2：root policy done + 未执行的 both layer 帧
+```
+
+发现：root_done 后仍有 pending 子帧残留。
+
+修复：settle 时若 root_done，删除所有未执行子帧，只留根帧。
+
+测试：settle prunes pending child frames when root done。
+
+证据：docs/jump_stack_settle_real_e2e_latest.json
+
+边界：修复后最终真实 resume 未重跑；单测通过。验收134/134，门禁277/277。

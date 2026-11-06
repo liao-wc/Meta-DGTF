@@ -1,0 +1,16 @@
+{
+  "schema": "dgtf.jump_stack_settle_real_e2e.v1",
+  "paused_id": "run_20261106_130706_26072_d054f441",
+  "paused_stack": {
+    "depth": 1,
+    "frames": 1
+  },
+  "resumed_pack": "js_resume_final_规则如何影响创新.packed.json",
+  "final_stack": {
+    "depth": 2,
+    "frames": 2,
+    "root_done": true
+  },
+  "final_stop": true,
+  "note": "settle修复后真实resume；期望final depth=1"
+}

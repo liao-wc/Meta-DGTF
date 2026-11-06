@@ -318,6 +318,11 @@ class LayerScheduler:
         """落盘前回收已完成层帧，避免 final 栈残留已完成子帧。"""
         n = 0
         try:
+            # 根帧已完成 ⇒ 未执行的子帧（pending jump）全部作废，只留根帧。
+            if self.jump_stack is not None and self.jump_stack.root_done():
+                n += max(0, self.jump_stack.depth() - 1)
+                self.jump_stack.stack = [self.jump_stack.root]
+                return n
             for layer in (completed_layers or []):
                 while any(f.get("kind") == "layer" and f.get("layer") == str(layer)
                           for f in list(self.jump_stack.stack)):
