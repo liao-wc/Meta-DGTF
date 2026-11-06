@@ -1029,3 +1029,14 @@ attempt2 ascend（select）
 证据：docs/probe_engine_real_e2e_latest.json
 
 验收134/134，门禁286/286。
+
+
+## 7.118 pack内probe审计（2026-11-06 14:19）
+
+```text
+enrich_oracle_panel 使用 choose_fused_with_probe(refresh=False)
+oracle_panel 写入 probe/{n,applied,error,queries}
+不重复联网，只做本地审计
+```
+
+测试：无证据时 action=probe、probe.n=0 仍保留审计。验收134/134，门禁287/287。

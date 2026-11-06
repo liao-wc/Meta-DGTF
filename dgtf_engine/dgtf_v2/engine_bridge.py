@@ -24,7 +24,7 @@ def enrich_oracle_panel(result: dict) -> dict:
     try:
         from dgtf_v2.dgtf_oracle import DGTFOracle
         o = DGTFOracle()
-        ch = o.choose_fused(result)
+        ch = o.choose_fused_with_probe(result, refresh=False)
         jump = o.choose_jump(result)
         op = result.get("oracle_panel") or {}
         op.update({"task_family": ch.get("task_family"),
@@ -35,6 +35,8 @@ def enrich_oracle_panel(result: dict) -> dict:
                    "policy": jump.get("policy"),
                    "path": jump.get("path"),
                    "subgoal": ch.get("subgoal") or {},
+                   "probe": ch.get("probe") or {},
+                   "probe_applied": bool(ch.get("probe_applied")),
                    "need": (ch.get("subgoal") or {}).get("need")})
         result["oracle_panel"] = op
         result["oracle_decision_audit"] = ch
