@@ -33264,6 +33264,15 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
         pass
     _polish_md_layers(md)
     try:
+        from dgtf_v2.audit_stages import audit_post_output as _apo
+        import json as _json_audit
+        _pk = md.with_name(md.stem + ".packed.json")
+        _post = _apo(md, _pk)
+        (md.with_name(md.stem + ".audit.json")).write_text(
+            _json_audit.dumps(_post, ensure_ascii=False, indent=2), encoding="utf-8")
+    except Exception:  # noqa: BLE001
+        pass
+    try:
         from dgtf_v2.engine_bridge import learn_from_result as _learn
         _learn(result)
     except Exception:  # noqa: BLE001

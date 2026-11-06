@@ -323,6 +323,8 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_label_protocol.py"])})
     out["checks"].append({"name": "joint_label_review",
                           "result": _run([PY, "scripts/test_joint_label_review.py"])})
+    out["checks"].append({"name": "audit_stages",
+                          "result": _run([PY, "scripts/test_audit_stages.py"])})
     out["checks"].append({"name": "output_loss",
                           "result": _run([PY, "scripts/test_output_loss.py"])})
     out["checks"].append({"name": "validate_labels",
