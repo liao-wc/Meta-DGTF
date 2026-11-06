@@ -931,3 +931,16 @@ CLI 外层持锁时 DGTF_OUTER_LOCK=1 跳过
 ```
 
 验收134/134，门禁280/280。
+
+
+## 7.111 主动探针执行（2026-11-06 13:56）
+
+```text
+DGTFOracle.probe(pack)：从已有 pools/retrieval 取证
+choose_fused_with_probe：注入 answers/unknown 后重新决策
+route_selector 传递 oracle_action/oracle_probe
+```
+
+不再只是 action=probe 标记：有证据时会真实改变输入状态并重算路线。
+
+测试通过；验收134/134，门禁281/281。
