@@ -63,7 +63,7 @@ def main():
     ap.add_argument('--max-tokens',type=int,default=0)
     ap.add_argument('--max-minutes',type=float,default=0)
     ap.add_argument('--out',default='')
-    ap.add_argument('--selector',choices=['heuristic','dgtf_oracle','dgtf_oracle_fused','portfolio'],default='heuristic')
+    ap.add_argument('--selector',choices=['heuristic','dgtf_oracle','dgtf_oracle_fused','portfolio'],default='dgtf_oracle_fused')
     ap.add_argument('--resume-max-tokens',type=int,default=600000)
     ap.add_argument('--resume-max-minutes',type=float,default=10)
     ap.add_argument('--first-max-tokens',type=int,default=0)

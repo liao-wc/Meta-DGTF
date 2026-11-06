@@ -99,6 +99,8 @@ CHECKS = [
     ('oracle_switch_rule', ['scripts/test_oracle_switch_rule.py']),
     ('real_scenario_sim', ['scripts/test_real_scenario_sim.py']),
     ('historical_i5', ['scripts/test_historical_i5.py']),
+    ('default_fused', ['scripts/test_default_fused.py']),
+    ('history_repair', ['scripts/test_history_repair.py']),
     ('dgtf_oracle_cli', ['scripts/test_dgtf_oracle_cli.py']),
     ('big_spiral_selector_real', ['scripts/test_big_spiral_selector_real.py']),
     ('readout_repair', ['scripts/test_readout_repair.py']),
