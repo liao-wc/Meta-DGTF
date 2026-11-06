@@ -469,3 +469,4 @@
 | C458 | JumpStack正式接入LayerScheduler：request_jump压栈/执行弹栈/policy压栈/snapshot保留帧 | test | scripts/test_jump_stack_integration.py | mechanism |
 | C459 | 帧栈resume：真实paused→resume depth2；恢复后已完成层帧回收；旧ckpt空恢复兼容；pending单触发 | test | scripts/test_jump_stack_resume_guard.py | mechanism |
 | C460 | 落盘前settle帧栈：回收已完成层帧，解决真实resume final depth2残留 | test | scripts/test_jump_stack_settle.py | mechanism |
+| C461 | 最终真实paused→resume：final jump_stack depth=1/root_done/stop；帧栈闭环 | real cloud | docs/jump_stack_final_verify_latest.json | mechanism |

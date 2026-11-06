@@ -889,3 +889,18 @@ final stack depth=2：root policy done + 未执行的 both layer 帧
 证据：docs/jump_stack_settle_real_e2e_latest.json
 
 边界：修复后最终真实 resume 未重跑；单测通过。验收134/134，门禁277/277。
+
+
+## 7.108 最终真实 paused→resume 帧栈闭环（2026-11-06 13:29）
+
+```text
+paused run_20261106_132010_11372_5b69df85
+resume js_final_verify → stop=True
+final jump_stack depth=1 / frames=1 / root_done=True
+```
+
+这是 settle root_done prune 修复后的真实重跑；帧栈最终回到单根帧。
+
+证据：docs/jump_stack_final_verify_latest.json
+
+验收134/134，门禁278/278。

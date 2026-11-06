@@ -1,0 +1,13 @@
+{
+  "schema": "dgtf.jump_stack_final_verify.v1",
+  "paused_id": "run_20261106_132010_11372_5b69df85",
+  "resume_pack": "js_final_verify_规则如何影响创新.packed.json",
+  "final_stack": {
+    "depth": 1,
+    "frames": 1,
+    "root_done": true
+  },
+  "stop": true,
+  "expected_depth": 1,
+  "ok": true
+}
