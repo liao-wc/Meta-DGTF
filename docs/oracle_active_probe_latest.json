@@ -1,0 +1,8 @@
+{
+  "schema": "dgtf.oracle_active_probe.v1",
+  "n": 20000,
+  "passive_accuracy": 0.8622,
+  "active_accuracy": 0.9251,
+  "probe_rate": 0.1033,
+  "note": "低置信主动探针，探针准确率0.90，成本1"
+}
