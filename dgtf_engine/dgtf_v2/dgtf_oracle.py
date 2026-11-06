@@ -54,7 +54,7 @@ class DGTFOracle:
             base = fuse_oracle_sources(pack)
             cal = self._calibrator()
             hints = self._source_hints(pack)
-            if hints and sum(cal.total.values()) > 1:
+            if hints and min(cal.total.get(s, 0) for s in hints) >= 3:
                 need = cal.fuse(hints)
                 votes = {}
                 w = cal.weights()
