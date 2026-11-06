@@ -1,6 +1,6 @@
 {
   "schema": "dgtf.soul_acceptance.v1",
-  "ts": "2026-11-06 10:45:36",
+  "ts": "2026-11-06 10:47:24",
   "ok": true,
   "checks": [
     {
@@ -1010,6 +1010,16 @@
       ],
       "rc": 0,
       "stdout_tail": "TOTAL 0 FAIL active oracle probe 92.51% vs passive86.22%, probe rate10.3%\n",
+      "stderr_tail": "",
+      "ok": true
+    },
+    {
+      "name": "real_consistency",
+      "cmd": [
+        "scripts/test_oracle_real_consistency.py"
+      ],
+      "rc": 0,
+      "stdout_tail": "TOTAL 0 FAIL real consistency audit: oracle family agrees with actual route only 42.86%; flagged\n",
       "stderr_tail": "",
       "ok": true
     },

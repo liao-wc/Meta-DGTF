@@ -457,3 +457,4 @@
 | C445 | 在线校准接入DGTFOracle：收敛结果弱反馈更新来源权重并持久化，choose_fused使用在线权重 | test | scripts/test_online_oracle_integration.py | mechanism |
 | C446 | 对抗来源下可信门控：排除acc<0.5来源，83.36% > static82.92% | simulation | docs/oracle_confidence_gate_latest.json | mechanism |
 | C447 | 主动探针：低置信先取证，92.51% vs 被动86.22%，探针率10.3% | simulation | docs/oracle_active_probe_latest.json | mechanism |
+| C448 | 真实包一致性审计：119包中oracle预测family与实际路线仅42.86%一致，标记为标签/执行错位边界 | audit | docs/oracle_real_consistency_latest.json | mechanism |

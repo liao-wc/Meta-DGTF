@@ -1,0 +1,21 @@
+{
+  "schema": "dgtf.oracle_real_consistency.v1",
+  "n": 119,
+  "note": "实际路线族不是外部真值，只衡量来源与引擎实际走法的一致性",
+  "question": {
+    "n": 0,
+    "agreement": null
+  },
+  "decidability": {
+    "n": 119,
+    "agreement": 0.3782
+  },
+  "runtime": {
+    "n": 0,
+    "agreement": null
+  },
+  "fused": {
+    "n": 119,
+    "agreement": 0.4286
+  }
+}

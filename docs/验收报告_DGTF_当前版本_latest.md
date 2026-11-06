@@ -26,8 +26,8 @@
 当前验收：
 
 ```text
-离线验收：122/122 PASS
-保真门禁：262/262 PASS
+离线验收：123/123 PASS
+保真门禁：263/263 PASS
 Claims Audit：PASS
 ```
 
@@ -429,8 +429,8 @@ selector / need / family / solve_stop
 ## 7. 验收与门禁
 
 ```text
-验收：122/122 PASS
-门禁：262/262 PASS
+验收：123/123 PASS
+门禁：263/263 PASS
 Claims Audit：PASS
 App：2.3.15
 引擎：2.3.1
@@ -504,8 +504,8 @@ ccef202  App paused low-budget E2E + resume；预算守卫；117/117，257/257
 真实运行：完成阶段性验证
 并发：真实双任务收敛
 App paused：真实闭环
-验收：122/122
-门禁：262/262
+验收：123/123
+门禁：263/263
 人类签署：未做（按用户要求排除）
 统计优越性：未证实
 ```
@@ -601,3 +601,22 @@ oracle 的最优动作不一定是立刻选路
 
 
 证据：docs/oracle_active_probe_latest.json
+
+
+## 7.92 真实包一致性审计（2026-11-06 10:46）
+
+在 119 个有可判性来源的真实 pack 上：
+
+| 项 | 一致率 |
+|---|---:|
+| 可判性来源 vs 实际路线族 | 37.82% |
+| 融合预测 vs 实际路线族 | 42.86% |
+
+这不是 oracle 正确率，而是 oracle 预测路线族与引擎实际执行路线族不一致。
+
+```text
+不能拿历史实际路线当 oracle 真值
+oracle 的真实标签仍需独立任务成功判定
+```
+
+证据：docs/oracle_real_consistency_latest.json
