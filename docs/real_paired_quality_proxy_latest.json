@@ -1,0 +1,10 @@
+{
+  "schema": "dgtf.real_paired_quality_proxy.v1",
+  "n_fused": 20,
+  "n_heuristic": 20,
+  "fused_mean": 0.776,
+  "heuristic_mean": 0.78,
+  "fused_median": 0.8,
+  "heuristic_median": 0.804,
+  "note": "代理分；非外部真值，仅比较结构化质量成分"
+}

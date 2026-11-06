@@ -1,6 +1,6 @@
 {
   "schema": "dgtf.soul_acceptance.v1",
-  "ts": "2026-11-06 11:46:52",
+  "ts": "2026-11-06 11:48:39",
   "ok": true,
   "checks": [
     {
@@ -1050,6 +1050,16 @@
       ],
       "rc": 0,
       "stdout_tail": "TOTAL 0 FAIL paired quality: both 20/20 unverified, ready0; contract1 != verified\n",
+      "stderr_tail": "",
+      "ok": true
+    },
+    {
+      "name": "real_paired_quality_proxy",
+      "cmd": [
+        "scripts/test_real_paired_quality_proxy.py"
+      ],
+      "rc": 0,
+      "stdout_tail": "TOTAL 0 FAIL paired quality proxy: fused0.776 vs heuristic0.780, no superiority\n",
       "stderr_tail": "",
       "ok": true
     },
