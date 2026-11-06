@@ -1060,3 +1060,14 @@ oracle_panel 显示：selector/need/family/action/policy/probe(n,refreshed)/stop
 ```
 
 测试通过；验收134/134，门禁288/288。
+
+
+## 7.120 v2产物报告oracle决策审计（2026-11-06 14:25）
+
+```text
+v2报告新增：
+decision action/policy/path
+probe n/refreshed/applied
+```
+
+测试通过；验收134/134，门禁289/289。
