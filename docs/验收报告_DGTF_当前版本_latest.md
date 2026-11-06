@@ -1142,3 +1142,17 @@ M4 人工10题 pending
 基线：3793→1328字，保留35.5%，子问题覆盖40.6%。
 
 验收134/134，门禁294/294。
+
+
+## 7.125 M1输出装配器离线结果（2026-11-06 16:33）
+
+```text
+current retention 0.355 / coverage 0.396
+assembled retention 1.003 / coverage 0.524
+```
+
+结论：保留率达标，子问题覆盖未达到0.70目标。按任务规则 M2 暂缓，不接入引擎。
+
+证据：docs/output_assembly_eval_latest.json
+
+验收134/134，门禁295/295。
