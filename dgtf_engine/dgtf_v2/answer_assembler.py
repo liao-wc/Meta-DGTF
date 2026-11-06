@@ -70,11 +70,40 @@ def _evidence(pack: dict) -> list[str]:
     return out[:20]
 
 
+def _subq_support(pack: dict, process: str) -> list[dict]:
+    """为每个子问题找过程里最相关的段落；找不到就明确标未覆盖。"""
+    paras = [x.strip() for x in process.split("\n\n") if len(x.strip()) > 30]
+    rows = []
+    idx = 0
+    for _k, pool in _d(pack.get("pools")).items():
+        if not isinstance(pool, dict):
+            continue
+        for sq in pool.get("sub_questions") or []:
+            if not isinstance(sq, dict):
+                continue
+            idx += 1
+            q = str(sq.get("question") or "")
+            keys = {q[i:i+2] for i in range(0, min(24, len(q)), 2) if q[i:i+2].strip()}
+            best, score = "", 0
+            for para in paras:
+                sc = sum(1 for k in keys if k in para)
+                if sc > score:
+                    best, score = para, sc
+            if best and score >= 1:
+                rows.append({"idx": idx, "question": q, "covered": True,
+                             "support": _s(best, 500), "score": score})
+            else:
+                rows.append({"idx": idx, "question": q, "covered": False,
+                             "support": "", "score": 0})
+    return rows
+
 def assemble(pack: dict) -> dict[str, Any]:
     p = _d(pack)
     q = _s(p.get("question") or "", 500)
     texts = _layer_texts(p)
     process_chars = sum(len(x) for x in texts.values())
+    process_text = "\n\n".join(texts.values())
+    sub_support = _subq_support(p, process_text)
     existing = _existing_answer(p)
     # 结论：优先已有非空答案；否则选信息量最大的层开头
     direct = existing
@@ -105,6 +134,14 @@ def assemble(pack: dict) -> dict[str, Any]:
     parts = ["## 结论", "", direct or "（未形成可读结论）", ""]
     if args:
         parts += ["## 论证链", ""] + ["\n\n".join(args), ""]
+    if sub_support:
+        parts += ["## 子问题回应", ""]
+        for x in sub_support:
+            if x["covered"]:
+                parts.append("- 子问题%d：%s" % (x["idx"], x["support"]))
+            else:
+                parts.append("- 子问题%d：未覆盖（需补证据）" % x["idx"])
+        parts += [""]
     if evidence:
         parts += ["## 证据与来源", ""] + ["- " + x for x in evidence] + [""]
     if unc:
@@ -120,9 +157,11 @@ def assemble(pack: dict) -> dict[str, Any]:
              "evidence_n": len(evidence),
              "uncertainty_n": len(unc),
              "actions_n": len(actions),
+             "subq_total": len(sub_support),
+             "subq_covered": sum(1 for x in sub_support if x["covered"]),
              "source": "views/layers + contracts + pools",
              "note": "抽取式装配；未改写事实，证据原文保留"}
     return {"answer": text, "direct_answer": direct,
             "argument_chain": args, "evidence": evidence,
             "uncertainty": unc, "actions": actions,
-            "assembly_audit": audit}
+            "subquestion_responses": sub_support, "assembly_audit": audit}
