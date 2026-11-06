@@ -108,6 +108,7 @@ CHECKS = [
     ('paused_ui', ['scripts/test_paused_ui.py']),
     ('budget_guard', ['scripts/test_budget_guard.py']),
     ('paused_e2e', ['scripts/test_paused_e2e.py']),
+    ('md_design', ['scripts/test_md_design.py']),
     ('dgtf_oracle_cli', ['scripts/test_dgtf_oracle_cli.py']),
     ('big_spiral_selector_real', ['scripts/test_big_spiral_selector_real.py']),
     ('readout_repair', ['scripts/test_readout_repair.py']),
