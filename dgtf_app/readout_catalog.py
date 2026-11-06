@@ -168,6 +168,16 @@ def build_readout(packed: dict | None) -> dict:
             ("；缺失：" + "、".join(map(str, _miss)) if _miss else "；无缺失"),
             "route_answer_audit"))
 
+    _op = p.get("oracle_panel") if isinstance(p, dict) else {}
+    if isinstance(_op, dict) and _op.get("selector"):
+        _sg = _op.get("subgoal") or {}
+        route_items.append(_item(
+            "oracle_panel", "oracle 选择器/子目标",
+            "%s；need=%s；family=%s；stop=%s" % (
+                _op.get("selector"), _sg.get("need"),
+                _sg.get("route_family"), _op.get("solve_stop")),
+            "oracle_panel"))
+
     process_items = []
     if pl:
         process_items += [
