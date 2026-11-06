@@ -1,0 +1,140 @@
+{
+  "schema": "dgtf.real_dual_concurrency.v1",
+  "n": 2,
+  "unique_ids": true,
+  "packs": [
+    {
+      "file": "run_20261106_084645_18456_38b203c0_规则如何影响创新.packed.json",
+      "id": "run_20261106_084645_18456_38b203c0",
+      "question": "规则如何影响创新？",
+      "paused": true,
+      "tokens": 53900,
+      "calls": 14,
+      "solve": {
+        "schema": "dgtf.solve_decision.v1",
+        "stop": false,
+        "solve_stop": false,
+        "converge_stop": false,
+        "paused": true,
+        "p6_no_ckpt_checkpoint": false,
+        "budget_hit": true,
+        "action": "resume",
+        "checkpoint_only": false,
+        "route_end_reached": false,
+        "answer_contract_coverage": 0.0,
+        "thesis_converged": false,
+        "has_answer": true,
+        "reason": "预算截断，路线尚未走完；应 resume 原路线",
+        "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+      },
+      "oracle_panel": {
+        "selector": "dgtf_oracle_fused",
+        "subgoal": {
+          "schema": "dgtf.subgoal_signal.v1",
+          "need": "integration",
+          "hint": "integration",
+          "route_family": "dialectic",
+          "vote_weights": {
+            "integration": 0.65,
+            "unknown": 0.35
+          },
+          "subgoals": [
+            {
+              "question": "在特定行业（如制药）中，专利保护强度提高是否导致企业研发投入增加？",
+              "need": "integration"
+            },
+            {
+              "question": "某项具体监管改革（如简化审批流程）对企业专利申请量的短期影响是多少？",
+              "need": "unknown"
+            },
+            {
+              "question": "组织内部规则（如弹性工作制）与员工创新行为之间是否存在可测量的相关关系？",
+              "need": "integration"
+            },
+            {
+              "question": "“规则整体”对“创新整体”的净效应是正还是负？",
+              "need": "integration"
+            },
+            {
+              "question": "在突破式创新与渐进式创新两种定义下，同一规则集的影响方向是否一致？",
+              "need": "unknown"
+            }
+          ],
+          "source": "sub_questions"
+        },
+        "start_route": [
+          "1",
+          "0"
+        ],
+        "solve_stop": false
+      }
+    },
+    {
+      "file": "run_20261106_084645_26372_f03c4d93_如何保留退路.packed.json",
+      "id": "run_20261106_084645_26372_f03c4d93",
+      "question": "如何保留退路？",
+      "paused": true,
+      "tokens": 52078,
+      "calls": 14,
+      "solve": {
+        "schema": "dgtf.solve_decision.v1",
+        "stop": false,
+        "solve_stop": false,
+        "converge_stop": false,
+        "paused": true,
+        "p6_no_ckpt_checkpoint": false,
+        "budget_hit": true,
+        "action": "resume",
+        "checkpoint_only": false,
+        "route_end_reached": false,
+        "answer_contract_coverage": 0.0,
+        "thesis_converged": false,
+        "has_answer": true,
+        "reason": "预算截断，路线尚未走完；应 resume 原路线",
+        "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+      },
+      "oracle_panel": {
+        "selector": "dgtf_oracle_fused",
+        "subgoal": {
+          "schema": "dgtf.subgoal_signal.v1",
+          "need": "integration",
+          "hint": "integration",
+          "route_family": "dialectic",
+          "vote_weights": {
+            "construct": 0.25,
+            "integration": 0.75
+          },
+          "subgoals": [
+            {
+              "question": "在一般决策中，保留退路可操作化为哪些可测量的指标（如可逆性、资源缓冲、替代方案数量）？",
+              "need": "construct"
+            },
+            {
+              "question": "设置退出条件的一般原则有哪些，如何判断一个退出条件是否可执行？",
+              "need": "integration"
+            },
+            {
+              "question": "在具体情境中，应该保留哪一条退路？",
+              "need": "integration"
+            },
+            {
+              "question": "某条退路在特定情境中是否真正有效？",
+              "need": "integration"
+            },
+            {
+              "question": "保留退路的成本与收益如何权衡，是否值得保留？",
+              "need": "integration"
+            }
+          ],
+          "source": "sub_questions"
+        },
+        "start_route": [
+          "1",
+          "0"
+        ],
+        "solve_stop": false
+      }
+    }
+  ],
+  "note": "两个真实云进程并发；各自唯一 run id/pack，无覆盖"
+}

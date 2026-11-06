@@ -1,6 +1,6 @@
 {
   "schema": "dgtf.soul_acceptance.v1",
-  "ts": "2026-11-06 08:38:18",
+  "ts": "2026-11-06 08:52:13",
   "ok": true,
   "checks": [
     {
@@ -914,6 +914,16 @@
       "ok": true
     },
     {
+      "name": "real_dual",
+      "cmd": [
+        "scripts/test_real_dual.py"
+      ],
+      "rc": 0,
+      "stdout_tail": "TOTAL 0 FAIL real cloud dual concurrency: 2 unique packs, oracle panel, no overwrite\n",
+      "stderr_tail": "",
+      "ok": true
+    },
+    {
       "name": "dgtf_oracle_cli",
       "cmd": [
         "scripts/test_dgtf_oracle_cli.py"
@@ -1029,7 +1039,7 @@
         "scripts/test_zero_cloud_e2e.py"
       ],
       "rc": 0,
-      "stdout_tail": "matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.3.15\", \"live_name\": \"run_20261106_083518_18196_5a5110e4_并发场景B.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
+      "stdout_tail": "rix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.3.15\", \"live_name\": \"run_20261106_084645_18456_38b203c0_规则如何影响创新.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
       "stderr_tail": "",
       "ok": true
     },
