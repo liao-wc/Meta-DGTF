@@ -303,6 +303,8 @@ def build_cmd(question: str, opts: dict) -> list[str]:
     for key, flag in _BOOL_FLAGS.items():
         if opts.get(key):
             cmd.append(flag)
+    if opts.get("_resume_ckpt"):
+        cmd += ["--resume-ckpt", str(opts["_resume_ckpt"])]
     return cmd
 
 
@@ -1009,8 +1011,24 @@ def _run(tid: str) -> None:
         except OSError:
             pass
     _clean_prefixed_output(task)
+    # ★ 引擎 paused ⇒ 任务 paused（保留 ckpt，等待 resume）
+    _paused = False
+    if out and code == 0:
+        try:
+            import json as _json
+            _pk = oi.OUTPUTS_DIR / str(out).replace(".md", ".packed.json")
+            _pd = _json.loads(_pk.read_text(encoding="utf-8"))
+            if _pd.get("paused"):
+                _paused = True
+                task["paused"] = True
+                task["pack_id"] = _pd.get("id")
+                task["ckpt_path"] = str(oi.OUTPUTS_DIR / "_run_ckpt" / (str(_pd.get("id")) + ".json"))
+        except Exception:  # noqa: BLE001
+            pass
     if cancelled:
         final = "cancelled"
+    elif _paused:
+        final = "paused"
     elif code == 0:
         final = "done"
     else:
@@ -1098,6 +1116,19 @@ def cancel_task(tid: str) -> bool:
 
 
 # ── 读取接口（给 HTTP 层）────────────────────────────────────────
+def resume_task(tid: str) -> str | None:
+    """paused 任务：用 ckpt 继续同一问题；返回新任务 id。"""
+    t = get_task(tid)
+    if not t or t.get("status") != "paused" or not t.get("ckpt_path"):
+        return None
+    opts = dict(t.get("opts") or {})
+    opts["_resume_ckpt"] = t["ckpt_path"]
+    opts["max_tokens"] = max(int(opts.get("max_tokens") or 0), 400000)
+    opts["max_minutes"] = max(float(opts.get("max_minutes") or 0), 10.0)
+    return start_task(str(t.get("question") or ""), opts,
+                      mode_info=t.get("mode") or {})
+
+
 def get_task(tid: str) -> dict | None:
     with _tasks_lock:
         task = _tasks.get(tid)

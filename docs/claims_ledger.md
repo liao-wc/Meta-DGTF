@@ -449,3 +449,4 @@
 | C437 | 运维：30修复副本全clean入专用门禁检查；预算档low/med/high；App oracle面板；锁死恢复 | ops | scripts/test_ops_panel.py | mechanism |
 | C438 | 真实云双并发：两进程各~52k tokens，unique run id/pack，oracle_panel 均写入，无覆盖 | real cloud | docs/real_dual_concurrency_latest.json | mechanism |
 | C439 | 真实云双并发 medium：两进程 unique pack，均契约1.0+命题收敛 stop，总约24万tokens | real cloud | docs/real_dual_concurrency_converged_latest.json | mechanism |
+| C440 | 任务paused UI/API：发送键暂停态、点击resume接口、ckpt续跑、预算提升 | code | scripts/test_paused_ui.py | mechanism |

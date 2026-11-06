@@ -513,6 +513,8 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_real_dual.py"])})
     out["checks"].append({"name": "real_dual_converged",
                           "result": _run([PY, "scripts/test_real_dual_converged.py"])})
+    out["checks"].append({"name": "paused_ui",
+                          "result": _run([PY, "scripts/test_paused_ui.py"])})
     out["checks"].append({"name": "dgtf_oracle_cli",
                           "result": _run([PY, "scripts/test_dgtf_oracle_cli.py"])})
     out["checks"].append({"name": "big_spiral_selector_real",
