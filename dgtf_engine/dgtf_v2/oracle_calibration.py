@@ -31,13 +31,21 @@ class SourceCalibrator:
         self.correct[src] += int(predicted == truth)
 
     def fuse(self, hints):
+        return self.fuse_conf(hints)["need"]
+
+    def fuse_conf(self, hints, min_trust=0.5):
         votes = {}
         w = self.weights()
         for src, need in hints.items():
+            if self.total.get(src, 0) > 0 and self.accuracy(src) < min_trust:
+                continue
             votes[need] = votes.get(need, 0.0) + w.get(src, 1.0)
         if not votes:
-            return "integration"
-        return max(votes, key=votes.get)
+            return {"need": "integration", "confidence": 0.0, "votes": {}}
+        need = max(votes, key=votes.get)
+        total = sum(abs(v) for v in votes.values()) or 1.0
+        return {"need": need, "confidence": round(abs(votes[need]) / total, 3),
+                "votes": votes}
 
     def snapshot(self):
         return {"weights": self.weights(),
