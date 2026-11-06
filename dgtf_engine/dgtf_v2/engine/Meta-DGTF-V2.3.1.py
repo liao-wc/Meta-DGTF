@@ -31722,11 +31722,6 @@ def _polish_md_layers(md) -> None:
         pass
 
 def save_result(result: dict, save_dir: str = "outputs") -> Path:
-    try:
-        from dgtf_v2.engine_bridge import enrich_oracle_panel as _eop
-        _eop(result)
-    except Exception:  # noqa: BLE001
-        pass
     _ap_mode = str(((result.get("_config") or {}).get("actions") or {})
                    .get("appendix_mode") or "file").strip().lower()
     if _ap_mode not in ("inline", "file"):
@@ -33211,6 +33206,11 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
                     "start_route": result.get("route"),
                     "solve_stop": bool((result.get("solve_decision") or {}).get("stop")),
                 }
+            except Exception:  # noqa: BLE001
+                pass
+            try:
+                from dgtf_v2.engine_bridge import enrich_oracle_panel as _eop
+                _eop(result)
             except Exception:  # noqa: BLE001
                 pass
             result["deferred_stop_audit"] = {

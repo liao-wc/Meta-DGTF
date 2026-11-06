@@ -1040,3 +1040,14 @@ oracle_panel 写入 probe/{n,applied,error,queries}
 ```
 
 测试：无证据时 action=probe、probe.n=0 仍保留审计。验收134/134，门禁287/287。
+
+
+### 7.118.1 修复 enrich 时机（2026-11-06 14:22）
+
+发现：save_result 开头 enrich 后，引擎后续又覆盖 oracle_panel，导致产物只剩旧字段。
+
+修复：enrich 移到 oracle_panel 赋值之后。
+
+实测新产物字段：selector/subgoal/start_route/solve_stop/task_family/state_family/agreement/action/chosen_family/policy/path/probe/probe_applied/need。
+
+验收134/134，门禁287/287。
