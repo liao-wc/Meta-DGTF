@@ -1,0 +1,484 @@
+# Meta-DGTF 道生三阶模型 · 当前版本验收报告
+
+**报告日期**：2026-11-06  
+**报告版本**：Current-20261106  
+**取代**：docs/验收报告_DGTF_灵魂注入_阶段4_20261105.md（历史报告，保留不再更新）  
+**引擎**：Meta-DGTF-V2.3.1  
+**App**：2.3.15  
+**最新提交**：ccef202
+
+---
+
+## 0. 结论
+
+当前版本已完成：
+
+- checkpoint 不是终点，解决/收敛才停；
+- 大螺旋选路 + 小螺旋层内推进；
+- 四路线状态驱动，可重复、可跳转；
+- dgtf_oracle 从问题/子目标显化为可应用机制；
+- 校准融合 oracle 成为 CLI 默认选路器；
+- oracle 中间状态跳转真实可跑；
+- 真实云双任务并发并均收敛；
+- App paused 状态、暂停按钮、resume 接口、预算守卫闭环；
+- 严格验收与保真门禁通过。
+
+当前验收：
+
+```text
+离线验收：117/117 PASS
+保真门禁：257/257 PASS
+Claims Audit：PASS
+```
+
+边界（未闭合）：
+
+- 人类正式签署（按要求单独排除）；
+- 真实云 n>=20 配对统计；
+- 浏览器按钮点击自动化；
+- 历史 dry 测试夹具不作为真实证据。
+
+---
+
+## 1. 设计原则
+
+### 1.1 可道之道不是道
+
+所有产物、报告、结论都只是：
+
+```text
+对本次运行的可追痕迹
+不是 Dao 本身
+不是绝对真理
+```
+
+因此报告必须保留：
+
+- 不确定性；
+- 失败/未完成；
+- provenance；
+- 不能把近似 oracle 冒充真 oracle。
+
+### 1.2 checkpoint 不是终点
+
+路线到终点只代表：
+
+```text
+可换路 / 可恢复 / 可审计
+```
+
+只有：
+
+```text
+问题解决
+或 命题收敛
+```
+
+才 stop。
+
+### 1.3 两级螺旋
+
+```text
+小螺旋：层内多圈，目标完成即停，预算上限则 unfinished
+大螺旋：选路、跳层、检查点换路，直到最终收敛/解决
+```
+
+### 1.4 四路线状态驱动
+
+```text
+descend            1 → 0
+ascend             0 → 1
+dialectic_descend  1 → 0 → 1 → all
+dialectic_ascend   0 → 1 → 0 → all
+```
+
+不是固定循环；可重复、可重排、可跳转。
+
+### 1.5 截断与暂停
+
+```text
+paused / 预算截断 → resume 原路线
+checkpoint        → 可换路
+solved / converged → stop
+无 ckpt 到终点截断 → P6 按检查点处理
+```
+
+---
+
+## 2. 当前架构
+
+### 2.1 入口与路线
+
+```text
+Route Contract
+  start / prefix / end
+  checkpoint 语义
+  end 不等于 solved
+```
+
+### 2.2 小螺旋
+
+```text
+每层多圈
+目标完成即停
+预算上限 → unfinished
+进入层必须有圈数与停止理由（I5）
+```
+
+### 2.3 大螺旋
+
+```text
+BigSpiralRunner
+  route selection
+  attempts
+  checkpoint 换路
+  resume 原路线
+  final stop contract
+```
+
+### 2.4 停止决策
+
+```text
+solve_decision
+  stop / continue / resume / checkpoint_only
+  solve_stop
+  converge_stop
+  paused
+  budget_hit
+  route_end_reached
+  answer_contract_coverage
+  thesis_converged
+```
+
+---
+
+## 3. dgtf_oracle 设计
+
+### 3.1 来源
+
+oracle 标签来源不是隐藏神秘物，而是：
+
+```text
+问题本身
+子问题
+子问题可判性
+运行时状态
+```
+
+映射：
+
+```text
+unknown     → descend / 0
+construct   → ascend / 1
+integration → dialectic
+complete    → all / dialectic
+```
+
+### 3.2 单源
+
+`DGTFOracle.choose()`
+
+依据：
+
+- 问题文本；
+- 子问题聚合；
+- answers/unknown/tension 状态；
+- 校准方向。
+
+### 3.3 校准融合
+
+来源准确率（20,000 仿真）：
+
+| 来源 | 单源准确率 |
+|---|---:|
+| question | 73.31% |
+| decidability | 77.55% |
+| runtime | 69.70% |
+
+朴素融合失败：
+
+```text
+66.64%（低于最佳单源）
+```
+
+按可靠性 log-odds 校准后：
+
+```text
+91.98%（最佳单源 83.14%）
+```
+
+结论：
+
+```text
+来源多不等于接近 oracle
+按可靠性加权才接近
+```
+
+### 3.4 默认切换
+
+用户明确授权默认切换。
+
+CLI 默认：
+
+```text
+--selector dgtf_oracle_fused
+```
+
+回退：
+
+```text
+--selector heuristic
+--selector dgtf_oracle
+--selector portfolio
+```
+
+说明：
+
+```text
+默认切换是用户授权 + 仿真/真实证据
+不是真实 n>=20 的统计显著证明
+```
+
+### 3.5 中间跳转
+
+真实运行：
+
+```text
+0 → 1 → 0 → both → all
+dgtf_oracle：integration→both
+```
+
+产物：
+
+```text
+fidelity = 1.0
+hard_failures = []
+```
+
+严格 I5 通过。
+
+---
+
+## 4. 产物与追溯
+
+### 4.1 md 与 packed 同源
+
+引擎：
+
+```text
+save_result(result)
+  ├─ 写 <ts>_<问题>.md
+  └─ 写 <ts>_<问题>.packed.json
+```
+
+- md：人类可读渲染；
+- packed：全量结构化字段；
+- 两者由同一次运行写出。
+
+### 4.2 追溯链
+
+```text
+md 段落
+→ packed 字段
+→ provenance（引擎版本/文件/提交）
+→ 严格门禁
+```
+
+### 4.3 例外
+
+```text
+partial.md        App 取消后从日志重建，单独标记
+history_repaired  修复副本，不是原始产物
+dry-layer 包      零成本测试夹具，不作为真实证据
+```
+
+---
+
+## 5. App 与多任务
+
+### 5.1 paused 状态
+
+引擎 pack paused：
+
+```text
+task.status = "paused"
+task.pack_id
+task.ckpt_path
+```
+
+App：
+
+```text
+发送按钮第三态 ⏸
+点击 → POST /api/tasks/<id>/resume
+成功 → running，按钮变 stop
+```
+
+真实 E2E：
+
+```text
+20261106_092316_8550dd  paused
+→ resume
+20261106_092629_8a5b1b  running
+```
+
+测试任务已取消，避免额外消耗。
+
+### 5.2 预算守卫
+
+显式低预算：
+
+```text
+max_tokens=120000
+→ budget_guard 尊重该上限
+→ 可真实 paused
+```
+
+预算档：
+
+```text
+low    120k / 5min
+medium 400k / 10min
+high   900k / 20min
+```
+
+### 5.3 并发锁
+
+```text
+QuestionLock
+  同题互斥
+  异题并行
+  唯一 DGTF_RUN_ID
+  CLI 只找自己的 pack
+```
+
+真实云双并发（medium）：
+
+| 任务 | tokens | 结果 |
+|---|---:|---|
+| 规则如何影响创新？ | 120,774 | 契约1.0，收敛 stop |
+| 如何保留退路？ | 119,173 | 契约1.0，收敛 stop |
+
+合计：
+
+```text
+约 24 万 tokens
+两个 unique pack，无覆盖
+```
+
+### 5.4 oracle 面板
+
+App 读数：
+
+```text
+oracle_panel
+selector / need / family / solve_stop
+```
+
+已实测可见。
+
+---
+
+## 6. 证据矩阵
+
+| 主张 | 证据 | 类型 |
+|---|---|---|
+| oracle 中间跳转 0→1→0→both→all | docs/real_oracle_jumps_i5_pass_latest.json | 真实云 |
+| 融合 oracle 仿真 99.82% vs 91.29% | docs/real_scenario_simulation_latest.json | 仿真（395真实pack特征） |
+| 校准融合 91.98% vs 83.14% | docs/oracle_sources_calibrated_latest.json | 仿真 |
+| 真实双并发均收敛 | docs/real_dual_concurrency_converged_latest.json | 真实云 |
+| paused→resume E2E | docs/real_paused_ui_e2e_latest.json | 真实 App/API |
+| 4 案例统计 | docs/real_oracle_case_matrix_latest.json | 真实云 |
+| n=4 不显著 | docs/oracle_stats_n4_latest.json | 统计 |
+| 全历史审计 | docs/historical_i5_audit_latest.json | 审计 |
+| 历史修复 | docs/history_repair_audit_latest.json | 审计 |
+| 验收 | docs/acceptance_dgtf_soul_latest.json | 门禁 |
+| 保真 | docs/fidelity_gate_latest.json | 门禁 |
+
+---
+
+## 7. 验收与门禁
+
+```text
+验收：117/117 PASS
+门禁：257/257 PASS
+Claims Audit：PASS
+App：2.3.15
+引擎：2.3.1
+```
+
+历史包：
+
+```text
+395 个
+347 clean
+48 初始失败
+30 实质修复
+18 dry-layer 测试夹具
+0 未分类不可修
+```
+
+修复副本：
+
+```text
+_audit_tmp/history_repaired/
+30 个全部 clean
+```
+
+---
+
+## 8. 未闭合边界
+
+### 8.1 人类签署
+
+按用户要求单独排除，不由 AI 冒充。
+
+### 8.2 真实 n>=20 统计
+
+当前真实：
+
+```text
+n=4
+4/4 成功
+Wilson CI 0.51–1.0
+bootstrap p=0.593
+```
+
+不能宣称融合显著优于默认；默认切换依据是用户授权 + 仿真 + 真实案例。
+
+### 8.3 浏览器自动化
+
+paused 状态机/API 已真实 E2E；浏览器按钮点击自动化未做。
+
+### 8.4 历史 dry 夹具
+
+18 个 dry-layer 包是零成本测试夹具，不作为真实历史证据。
+
+---
+
+## 9. 提交
+
+```text
+ccef202  App paused low-budget E2E + resume；预算守卫；117/117，257/257
+5a5e277  真实云双并发 medium 均收敛；114/114
+3e1c06a  真实云双并发 low paused；113/113
+7b034ee  ops：并发锁、oracle面板、预算档、修复副本门禁；112/112
+2a1701c  并发锁 + 唯一run id；111/111
+```
+
+---
+
+## 10. 结论
+
+```text
+机制：完成
+真实运行：完成阶段性验证
+并发：真实双任务收敛
+App paused：真实闭环
+验收：117/117
+门禁：257/257
+人类签署：未做（按用户要求排除）
+统计优越性：未证实
+```
+
+这份报告取代阶段4报告，作为当前版本的可审计 MD 说明。
