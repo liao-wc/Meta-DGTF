@@ -443,3 +443,5 @@
 | C431 | oracle 默认切换规则：n>=20、配对CI、墙钟>=20%、family>=0.8、严格I5、人类签署；n=4不满足 | doc | docs/oracle_switch_decision_rule.md | mechanism |
 | C432 | 真实场景批量仿真：395 pack→10k；fused99.82% vs heuristic91.29%，配对+8.54pt CI>0 | simulation | docs/real_scenario_simulation_latest.json | mechanism |
 | C433 | 全历史I5审计：395包，347 clean/48 fail（含I5/I6），不静默冒充全通过 | audit | docs/historical_i5_audit_latest.json | mechanism |
+| C434 | CLI 默认切换 dgtf_oracle_fused：用户明确授权（仿真10k+真实4例） | engine | scripts/test_default_fused.py | mechanism |
+| C435 | 历史48失败包修复：30可修（I5/I6），18个I2/I3不可伪造修复，保留原始 | audit | docs/history_repair_audit_latest.json | mechanism |
