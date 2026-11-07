@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Meta-DGTF-道生三阶模型 · V2.4.0
+Meta-DGTF-道生三阶模型 · V2.3.1
 
 单文件多模并行推理引擎：四层 0/1/both/all × 螺旋跑圈，三通道 content/context/self。
 
@@ -103,7 +103,7 @@ except ImportError:
     HAS_JIEBA = False
 
 
-__version__ = "2.4.0"
+__version__ = "2.3.1"
 # ============================================================
 # V2.2.0 内联融合层：历史谱系 + 行为臂
 # 单引擎文件约定：以下功能直接写在引擎里，不依赖 dgtf_v2 外部模块。

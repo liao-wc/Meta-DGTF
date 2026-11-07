@@ -2,7 +2,7 @@
 from __future__ import annotations
 from pathlib import Path
 ROOT=Path('.').resolve()
-s=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.3.1.py').read_text(encoding='utf-8')
+s=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py').read_text(encoding='utf-8')
 assert 'DGTF_LAYER_ONE_ROUND' in s
 assert '_one_round' in s
 assert 'rounds_n = 1' in s

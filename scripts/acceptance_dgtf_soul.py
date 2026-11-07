@@ -160,7 +160,7 @@ def main():
     for name, cmd in CHECKS:
         r = run(cmd)
         results.append({'name': name, **r})
-    engine = ROOT / 'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.3.1.py'
+    engine = ROOT / 'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py'
     src = engine.read_text(encoding='utf-8', errors='replace')
     static = {
         'DGTF_LAYER_ONE_ROUND': 'DGTF_LAYER_ONE_ROUND' in src,

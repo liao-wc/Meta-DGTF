@@ -16,7 +16,7 @@ for e in ('0','1','0','both','all'):
 assert s.start_complete() is True
 assert s.goal['start_layers'][:3]==['0','1','0'], s.goal
 assert any(r['action']=='jump_entry_variant' for r in s.trace), s.trace
-engine=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.3.1.py').read_text(encoding='utf-8')
+engine=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py').read_text(encoding='utf-8')
 assert 'take_entry_jump' in engine and 'apply_entry_variant' in engine
 assert 'DGTF_ENTRY_PLAN' in engine
 print('TOTAL 0 FAIL')

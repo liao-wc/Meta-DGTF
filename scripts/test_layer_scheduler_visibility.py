@@ -14,7 +14,7 @@ assert 'both' in snap['executed_layers'], snap
 assert snap['goal']['traversed']==['0','1','both'], snap['goal']
 assert any(r['action']=='executed' for r in snap['trace']), snap['trace']
 assert any(r['action']=='add' and r['layer']=='both' for r in snap['trace']), snap['trace']
-engine=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.3.1.py').read_text(encoding='utf-8')
+engine=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py').read_text(encoding='utf-8')
 assert 'mark_executed' in engine
 # 预算检查必须早于 before_layer，避免把未执行层记成 run
 bi=engine.find('_token_budget_over()')
