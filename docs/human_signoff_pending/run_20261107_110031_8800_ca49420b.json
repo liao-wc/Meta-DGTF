@@ -1,0 +1,33 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "run_20261107_110031_8800_ca49420b",
+  "answer_sha": "bfe48346ada5c0a8",
+  "question": "自动验证后进入待签署",
+  "answer_excerpt": "",
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": false,
+      "answer_chars": 0,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "status": "fail"
+    },
+    "ai": {},
+    "human": {},
+    "authority": "deterministic_rubric",
+    "human_signoff_required": true,
+    "status": "fail",
+    "note": "AI/规则结果不是真值；人类签署最高权"
+  },
+  "output_mode": "hybrid",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "pending"
+}

@@ -33311,6 +33311,11 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
         _pub = _psd(d, _final_dir, md)
         if _pub.get("published"):
             md = Path(_pub.get("final_md") or md)
+            try:
+                from dgtf_v2.human_signoff import make_request as _mk_sign
+                result["signoff_request"] = _mk_sign(result)
+            except Exception:  # noqa: BLE001
+                pass
         else:
             print("❌ 发布前审计未通过，产物保留在 staging：" + str(d))
     except Exception:  # noqa: BLE001

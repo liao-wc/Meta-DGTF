@@ -30,6 +30,8 @@ def make_request(pack: dict, pending_dir=PENDING_DIR, persist: bool = True) -> d
     req = {"schema": "dgtf.human_signoff_request.v1", "run_id": p.get("id"),
            "answer_sha": h, "question": p.get("question"),
            "answer_excerpt": text[:800],
+           "external_validation": p.get("external_validation") or {},
+           "output_mode": p.get("output_mode") or "",
            "allowed_labels": list(LABELS),
            "authority": "human_signoff", "status": "pending"}
     if persist and req.get("run_id"):

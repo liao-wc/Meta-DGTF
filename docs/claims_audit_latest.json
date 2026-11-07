@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 491,
+ "n": 492,
  "counts": {
-  "mechanism": 351,
+  "mechanism": 352,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -4976,6 +4976,16 @@
    "status": "mechanism",
    "paths": [
     "scripts/test_app_version_ack.py"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C499",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_signoff_pipeline.py"
    ],
    "exists": 1,
    "missing": [],
