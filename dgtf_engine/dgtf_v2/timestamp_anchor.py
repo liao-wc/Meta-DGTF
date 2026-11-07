@@ -52,12 +52,17 @@ class LANTSAProvider(TimestampProvider):
         if not self.tsa_url:
             raise NotImplementedError("LAN TSA URL 未配置")
         from dgtf_v2.tsa_lan import load_or_create_token
+        import ssl as _ssl
         req = urllib.request.Request(
             self.tsa_url + "/api/timestamp",
             data=json.dumps({"hash": record_hash}).encode("utf-8"),
             method="POST", headers={"Content-Type": "application/json",
                                     "X-TSA-Token": load_or_create_token()})
-        with urllib.request.urlopen(req, timeout=8) as r:
+        ctx = None
+        if self.tsa_url.startswith("https://"):
+            from dgtf_v2.tsa_tls import client_context
+            ctx = client_context()
+        with urllib.request.urlopen(req, timeout=8, context=ctx) as r:
             data = json.loads(r.read().decode("utf-8"))
         token = data.get("token") or {}
         from dgtf_v2.tsa_lan import verify_token
@@ -100,6 +105,15 @@ class RFC3161Provider(TimestampProvider):
 
     def request(self, record_hash: str) -> dict:
         from rfc3161ng import RemoteTimestamper
+        from urllib.parse import urlparse
+        import socket
+        u = urlparse(self.tsa_url)
+        host = u.hostname or ""
+        port = u.port or (443 if u.scheme == "https" else 80)
+        try:
+            socket.create_connection((host, port), timeout=2.0).close()
+        except OSError as e:
+            raise RuntimeError("tsa_network_unreachable: %s" % e)
         raw = str(record_hash).encode("utf-8")
         last = None
         for attempt in range(2):
@@ -136,10 +150,34 @@ def _rfc3161_time(token: bytes) -> str:
 
 class OpenTimestampsProvider(TimestampProvider):
     name = "opentimestamps"
-    trusted = True
+    trusted = False
 
     def request(self, record_hash: str) -> dict:
-        raise NotImplementedError("OpenTimestamps 尚未配置")
+        import io, base64 as _b64
+        from opentimestamps.core.timestamp import DetachedTimestampFile, OpSHA256
+        from opentimestamps.core.serialize import BytesSerializationContext
+        from opentimestamps.calendar import RemoteCalendar, DEFAULT_AGGREGATORS
+        raw = str(record_hash).encode("utf-8")
+        det = DetachedTimestampFile.from_fd(OpSHA256(), io.BytesIO(raw))
+        used = []
+        errs = []
+        for url in DEFAULT_AGGREGATORS:
+            try:
+                ts = RemoteCalendar(url).submit(det.timestamp.msg, timeout=8)
+                det.timestamp.merge(ts)
+                used.append(url)
+                break
+            except Exception as e:  # noqa: BLE001
+                errs.append("%s: %s" % (url, type(e).__name__))
+        if not used:
+            raise RuntimeError("ots_calendar_failed: " + "; ".join(errs[-2:]))
+        ctx = BytesSerializationContext(); det.serialize(ctx)
+        proof = ctx.getbytes()
+        return {"status": "ots_pending", "trusted": False,
+                "trust_scope": "opentimestamps_pending", "provider": "opentimestamps",
+                "hash": str(record_hash), "timestamp_utc": None,
+                "note": "OpenTimestamps 已提交日历，等待 Bitcoin 确认；未确认前不视为可信",
+                "calendars": used, "token": _b64.b64encode(proof).decode("ascii")}
 
 
 def _provider(name: str, tsa_url: str = ""):
@@ -207,6 +245,20 @@ def verify(record_hash: str, info: dict) -> dict:
                     "timestamp_utc": v.get("timestamp_utc"),
                     "chain_ok": v.get("chain_ok"), "chain_reason": v.get("chain_reason"),
                     "tsa_url": info.get("tsa_url")}
+        except Exception as e:  # noqa: BLE001
+            return {"ok": False, "trusted": False, "error": str(e)}
+    if info.get("provider") == "opentimestamps":
+        try:
+            import io
+            from opentimestamps.core.timestamp import DetachedTimestampFile, OpSHA256
+            from opentimestamps.core.serialize import BytesDeserializationContext
+            proof = base64.b64decode(info.get("token") or "")
+            det = DetachedTimestampFile.deserialize(BytesDeserializationContext(proof))
+            digest = OpSHA256().hash_fd(io.BytesIO(str(record_hash).encode("utf-8")))
+            ok = bytes(det.timestamp.msg) == bytes(digest)
+            return {"ok": bool(ok), "trusted": False,
+                    "trust_scope": "opentimestamps_pending",
+                    "provider": "opentimestamps", "status": "ots_pending" if ok else "ots_invalid"}
         except Exception as e:  # noqa: BLE001
             return {"ok": False, "trusted": False, "error": str(e)}
     if info.get("provider") == "lan":

@@ -375,6 +375,20 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_human_signoff.py"])})
     out["checks"].append({"name": "human_reviewer_binding",
                           "result": _run([PY, "scripts/test_human_reviewer_binding.py"])})
+    out["checks"].append({"name": "metrics", "result": _run([PY, "scripts/test_metrics.py"])})
+    out["checks"].append({"name": "lan_tsa_tls", "result": _run([PY, "scripts/test_lan_tsa_tls.py"])})
+    out["checks"].append({"name": "ots_provider", "result": _run([PY, "scripts/test_ots_provider.py"])})
+    out["checks"].append({"name": "offline_e2e", "result": _run([PY, "scripts/test_offline_e2e_evidence.py"])})
+    out["checks"].append({"name": "users", "result": _run([PY, "scripts/test_users.py"])})
+    out["checks"].append({"name": "webauthn", "result": _run([PY, "scripts/test_webauthn.py"])})
+    out["checks"].append({"name": "scheduled_e2e",
+                          "result": _run([PY, "scripts/test_scheduled_e2e.py"])})
+    out["checks"].append({"name": "backup_restore",
+                          "result": _run([PY, "scripts/test_backup_restore.py"])})
+    out["checks"].append({"name": "key_admin",
+                          "result": _run([PY, "scripts/test_key_admin.py"])})
+    out["checks"].append({"name": "update_check",
+                          "result": _run([PY, "scripts/test_update_check.py"])})
     out["checks"].append({"name": "timestamp_fallback",
                           "result": _run([PY, "scripts/test_timestamp_fallback.py"])})
     out["checks"].append({"name": "rfc3161_public",

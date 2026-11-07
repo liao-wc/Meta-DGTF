@@ -120,3 +120,88 @@ def verify_dict(row: dict, sig: dict) -> bool:
         return True
     except Exception:  # noqa: BLE001
         return False
+
+
+def _decrypt_raw(data: dict, password: str) -> bytes:
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    try:
+        salt = _unb64(data.get("salt")); nonce = _unb64(data.get("nonce"))
+        return AESGCM(_derive(password, salt)).decrypt(
+            nonce, _unb64(data.get("ciphertext")), b"dgtf-human-key")
+    except Exception:
+        raise ValueError("bad_password")
+
+
+def export_key(reviewer: str, password: str, out_path, path=None) -> dict:
+    p = Path(path) if path else reviewer_path(reviewer)
+    if not p.is_file():
+        raise ValueError("key_missing")
+    data = _load(p)
+    _decrypt_raw(data, password)
+    out = Path(out_path); out.parent.mkdir(parents=True, exist_ok=True)
+    export = dict(data, exported_at=__import__("datetime").datetime.now(
+        __import__("datetime").timezone.utc).isoformat(timespec="seconds"))
+    out.write_text(json.dumps(export, ensure_ascii=False, indent=2), encoding="utf-8")
+    return {"ok": True, "path": str(out), "reviewer": data.get("reviewer"),
+            "key_id": data.get("key_id")}
+
+
+def import_key(src, reviewer: str = "", overwrite: bool = False, key_dir=None) -> dict:
+    data = json.loads(Path(src).read_text(encoding="utf-8"))
+    rv = reviewer or str(data.get("reviewer") or "")
+    if not rv:
+        raise ValueError("reviewer_required")
+    if data.get("reviewer_hash") != _reviewer_hash(rv):
+        raise ValueError("reviewer_key_mismatch")
+    dest = reviewer_path(rv, key_dir)
+    if dest.exists() and not overwrite:
+        raise ValueError("key_exists")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    return {"ok": True, "path": str(dest), "reviewer": rv, "key_id": data.get("key_id")}
+
+
+def rotate_key(reviewer: str, password: str, new_password: str = "",
+               new_keypair: bool = False, path=None) -> dict:
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
+    from cryptography.hazmat.primitives import hashes
+    import os, hashlib
+    p = Path(path) if path else reviewer_path(reviewer)
+    if not p.is_file():
+        raise ValueError("key_missing")
+    data = _load(p)
+    raw = _decrypt_raw(data, password)
+    new_password = str(new_password or password)
+    if len(new_password) < MIN_LEN:
+        raise ValueError("password_too_short")
+    if new_keypair:
+        priv = Ed25519PrivateKey.generate()
+        raw = priv.private_bytes(serialization.Encoding.Raw,
+                                 serialization.PrivateFormat.Raw,
+                                 serialization.NoEncryption())
+    else:
+        priv = Ed25519PrivateKey.from_private_bytes(raw)
+    pub = priv.public_key().public_bytes(serialization.Encoding.Raw,
+                                         serialization.PublicFormat.Raw)
+    salt = os.urandom(16); nonce = os.urandom(12)
+    k = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt,
+                   iterations=240000).derive(new_password.encode())
+    ct = AESGCM(k).encrypt(nonce, raw, b"dgtf-human-key")
+    new = {"schema": "dgtf.human_key.v1", "reviewer": _norm(reviewer),
+           "reviewer_hash": _reviewer_hash(reviewer), "kdf": "pbkdf2-sha256",
+           "iterations": 240000, "salt": _b64(salt), "nonce": _b64(nonce),
+           "ciphertext": _b64(ct), "public_key": _b64(pub),
+           "key_id": hashlib.sha256(pub).hexdigest()[:16]}
+    retired = p.parent / "retired"
+    retired.mkdir(parents=True, exist_ok=True)
+    old_id = str(data.get("key_id") or "old")
+    (retired / (old_id + ".json")).write_text(
+        json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    p.write_text(json.dumps(new, ensure_ascii=False, indent=2), encoding="utf-8")
+    return {"ok": True, "reviewer": _norm(reviewer),
+            "old_key_id": old_id, "new_key_id": new["key_id"],
+            "new_keypair": bool(new_keypair),
+            "retired_path": str(retired / (old_id + ".json"))}

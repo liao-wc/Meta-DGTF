@@ -8,7 +8,13 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def _health(url, timeout=1.0):
     try:
-        with urllib.request.urlopen(str(url).rstrip('/') + '/api/health', timeout=timeout) as r:
+        import ssl as _ssl
+        ctx = None
+        if str(url).startswith("https://"):
+            from dgtf_v2.tsa_tls import client_context
+            ctx = client_context()
+        with urllib.request.urlopen(str(url).rstrip('/') + '/api/health',
+                                    timeout=timeout, context=ctx) as r:
             return r.status == 200
     except Exception:
         return False
@@ -84,7 +90,10 @@ def ensure_lan_tsa(root=None):
     out = open(root / '_tsa_lan_out.log', 'ab', buffering=0)
     err = open(root / '_tsa_lan_err.log', 'ab', buffering=0)
     try:
-        p = subprocess.Popen([exe, '-u', str(script), '--host', bind, '--port', str(port)],
+        _args = [exe, '-u', str(script), '--host', bind, '--port', str(port)]
+        if str(url).startswith('https://'):
+            _args.append('--tls')
+        p = subprocess.Popen(_args,
                              cwd=str(root), env=dict(os.environ),
                              stdin=subprocess.DEVNULL, stdout=out, stderr=err,
                              close_fds=True, creationflags=flags)

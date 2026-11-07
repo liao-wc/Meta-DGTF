@@ -3,6 +3,6 @@
   "tsa_url": "https://freetsa.org/tsr",
   "fallback": {
     "provider": "lan",
-    "tsa_url": "http://127.0.0.1:8788"
+    "tsa_url": "https://127.0.0.1:8788"
   }
 }
