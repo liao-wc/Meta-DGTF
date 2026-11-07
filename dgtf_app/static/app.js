@@ -8185,7 +8185,7 @@ function selectSigned(id) {
   const det = document.querySelector('#detail');
   if (!det || !row) return;
   const title = document.querySelector('#detail-title');
-  if (title) title.textContent = '已签署 · ' + String(row.question || rid);
+  if (title) title.textContent = '已签署 · ' + rid + ' · ' + String(row.question || '');
   const body = document.querySelector('#detail-body');
   const auto = (row.external_validation_modules)
     ? _sigAutoHtml(row)
@@ -8217,7 +8217,7 @@ function renderSignoff() {
     if (!signed.length) { box.innerHTML = '<p class="signoff-hint">暂无已签署产物。</p>'; return; }
     for (const x of signed) {
       const rid = String(x.run_id || '');
-      h += '<p><button data-sig-action="signed" data-run-id="' + _sigEsc(rid) + '">' + _sigEsc(String(x.question || rid).slice(0, 46)) + '</button></p>';
+      h += '<p><button data-sig-action="signed" data-run-id="' + _sigEsc(rid) + '">' + _sigEsc(rid + ' · ' + String(x.question || '').slice(0, 40)) + '</button></p>';
     }
     const row = signed.find(function (x) { return String(x.run_id || '') === _signoffSignedSelected; }) || null;
     if (row) {
@@ -8240,12 +8240,12 @@ function renderSignoff() {
   if (!pending.length) { box.innerHTML = '<p class="signoff-hint">暂无待签署产物。</p>'; return; }
   for (const x of pending) {
     const rid = String(x.run_id || '');
-    const _lab = String(x.question || rid).slice(0, 46);
+    const _lab = rid + ' · ' + String(x.question || '').slice(0, 40);
     h += '<p><button data-sig-action="select" data-run-id="' + _sigEsc(rid) + '">' + (rid === _signoffSelected ? '● ' : '') + _sigEsc(_lab) + '</button></p>';
   }
   const req = pending.find(function (x) { return String(x.run_id || '') === _signoffSelected; }) || null;
   if (req) {
-    h += '<hr><h3>签署：' + _sigEsc(String(req.question || req.run_id)) + '</h3>'
+    h += '<hr><h3>签署：' + _sigEsc(String(req.run_id || '')) + ' · ' + _sigEsc(String(req.question || '')) + '</h3>'
       + '<p>问题：' + _sigEsc(req.question) + '</p>'
       + '<p>答案摘要：' + _sigEsc(req.answer_excerpt || '（空）') + '</p>'
       + _sigAutoHtml(req)
@@ -8420,7 +8420,7 @@ function _extSectionResultsHtml() {
   if (!rows.length) return h + '<p class="signoff-hint">暂无记录。</p>';
   for (let i = 0; i < rows.length; i++) {
     const r = rows[i];
-    const label = String(r.question || r.case_id || '').slice(0, 46)
+    const label = String(r.case_id || '') + ' · ' + String(r.question || '').slice(0, 40)
       + (sec === 'benchmark' ? (' / ' + String(r.verdict || '')) : (' / ' + String(r.mode || '')));
     h += '<p><button class="ghost" data-ext-action="detail" data-module="' + sec + '" data-index="' + i + '">' + esc(label) + '</button></p>';
   }
