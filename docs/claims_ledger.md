@@ -488,3 +488,4 @@
 | C480 | 暂存发布基础设施：stage→post-output audit→publish/block；尚未接引擎 | test | scripts/test_publication_stage.py | mechanism |
 | C481 | 输出调度层最小版：collect/select/synthesize/constrain/verify/render；只抽取不生成 | test | scripts/test_output_scheduler.py | mechanism |
 | C482 | 调度影子对比：retention110.1pct、coverage53.3pct，优于当前但<70；不正式切换 | audit | docs/output_scheduler_eval_latest.json | mechanism |
+| C483 | 阶段5调度输出双盲评：current3/10 solved，scheduler0/10；调度输出不优，不切换 | AI review | docs/scheduler_output_review_latest.json | mechanism |

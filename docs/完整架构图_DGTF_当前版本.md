@@ -313,3 +313,11 @@ output_scheduler 影子对比：retention110.1% coverage53.3%
 优于当前v2输出，但覆盖<70%
 未正式切换，仍影子
 ```
+
+
+## 12. 阶段5实现状态
+
+```text
+调度输出双盲评：current3/10 solved，schedule0/10
+调度输出不优，不正式切换
+```
