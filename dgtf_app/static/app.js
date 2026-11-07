@@ -8832,25 +8832,37 @@ document.addEventListener('click', function (e) {
   else if (a === 'detail-back') { _extDetail = null; renderExternalValidation(); }
 });
 
-/* 关闭浏览器标签 => 关闭 App + LAN TSA（E2E 页面跳过） */
-function _sendShutdownSignal() {
+/* 关闭标签仅提示；不自动停服务。停服务使用“关闭应用”按钮或 stop_app.ps1 */
+window.__userInteracted = false;
+try {
+  ["pointerdown", "keydown", "touchstart"].forEach(function (ev) {
+    document.addEventListener(ev, function () { window.__userInteracted = true; }, true);
+  });
+} catch (_) {}
+window.addEventListener('beforeunload', function (e) {
   try {
     if (window.__skipShutdown) return;
     if (new URLSearchParams(location.search).has('e2e')) return;
-    const t = _csrfCache || '';
-    if (!t) return;
-    try { navigator.sendBeacon('/api/app/beacon-shutdown?csrf=' + encodeURIComponent(t)); } catch (_) {}
-    fetch('/api/app/shutdown', {
-      method: 'POST', keepalive: true,
-      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': t },
-      body: '{}'
-    }).catch(function () {});
+    if (!window.__userInteracted) return;
+    const msg = '关闭标签不会停止 App 和 LAN TSA。确认关闭页面？';
+    e.preventDefault();
+    e.returnValue = msg;
+    return msg;
   } catch (_) {}
+});
+async function shutdownAppExplicit() {
+  if (!confirm('确认关闭 App 和 LAN TSA？关闭后需要重新启动。')) return;
+  try {
+    await api('/api/app/shutdown', { method: 'POST', body: JSON.stringify({ reason: 'explicit-button' }) });
+    alert('App 正在关闭。');
+  } catch (e) {
+    alert('关闭失败：' + (e && e.message || e));
+  }
 }
-window.addEventListener('pagehide', _sendShutdownSignal);
-window.addEventListener('beforeunload', _sendShutdownSignal);
-window.addEventListener('unload', _sendShutdownSignal);
-
+document.addEventListener('click', function (e) {
+  const b = e.target && e.target.closest ? e.target.closest('#btn-shutdown-app') : null;
+  if (b) { e.preventDefault(); shutdownAppExplicit(); }
+});
 document.addEventListener('DOMContentLoaded', function () {
   try {
     ensureCsrf().catch(function () {});

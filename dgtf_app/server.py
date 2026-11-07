@@ -159,6 +159,17 @@ _LR_CACHE = {"ts": 0.0, "payload": None}
 _LR_TTL = 15.0
 
 
+def _note_shutdown(reason):
+    try:
+        import json as _json_sd, time as _tm_sd
+        from pathlib import Path as _P_sd
+        p = _P_sd(__file__).resolve().parent.parent / "dgtf_memory" / "last_shutdown.json"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(_json_sd.dumps({"at": _tm_sd.time(), "reason": str(reason)}, ensure_ascii=False), encoding="utf-8")
+    except Exception:
+        pass
+
+
 def _latest_readout_payload(force: bool = False) -> dict:
     """最近一个真正执行过层的产物的 14 类统一读数；带 15s 缓存，供 API 与 dashboard 共用。"""
     now = time.time()
@@ -10130,6 +10141,8 @@ class Handler(BaseHTTPRequestHandler):
                 import time as _tm_beacon
                 if _tm_beacon.monotonic() - _LAST_CANCEL_TS < 4.0:
                     return self._json({"ok": True, "ignored": "recent_cancel"})
+                _reason = (_q0.get("reason") or ["pagehide"])[0]
+                _note_shutdown("beacon:" + str(_reason))
                 _SHUTDOWN_EVENT.set()
                 def _later_beacon():
                     _tm_beacon.sleep(3.0)
@@ -10294,6 +10307,11 @@ class Handler(BaseHTTPRequestHandler):
                 import time as _tm_shutdown
                 if _tm_shutdown.monotonic() - _LAST_CANCEL_TS < 4.0:
                     return self._json({"ok": True, "ignored": "recent_cancel"})
+                try:
+                    _reason = str((self._read_json() or {}).get("reason") or "pagehide")
+                except Exception:
+                    _reason = "pagehide"
+                _note_shutdown("fetch:" + _reason)
                 _SHUTDOWN_EVENT.set()
                 def _later_shutdown():
                     _tm_shutdown.sleep(3.0)
