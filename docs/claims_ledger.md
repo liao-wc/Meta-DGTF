@@ -543,3 +543,4 @@
 | C536 | 首屏以输入框为基准整体居中（欢迎语在上方） | test | docs/home_center_latest.json | mechanism |
 | C537 | P1/P2：冷启TSA、密钥备份恢复、私有包、多签署样本、App备份恢复、历史文档清理 | test | docs/*_latest.json | mechanism |
 | C538 | 外部基准：GSM8K公开3题，参考答案存在3/3，严格终答2/3，来源URL留存 | test | docs/external_benchmark_latest.json | mechanism |
+| C539 | 输出质量：直给题答案归一+事实/数学独立答案提示，GSM8K严格3/3 | test | docs/external_benchmark_latest.json | mechanism |

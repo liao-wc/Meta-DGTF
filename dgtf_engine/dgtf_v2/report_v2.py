@@ -54,6 +54,15 @@ def render_report_v2(result: dict) -> str:
                   _text(r.get("standalone_answer"), 1200) or
                   _text(ac.get("decision"), 1200) or
                   "本次运行未形成可读结论")
+    # [输出质量] 明确要求“只给最终数字/答案”的题：结论只保留最终答案；
+    # 原文仍在 packed/answer_full 中可追溯，不生成新事实。
+    try:
+        from dgtf_v2.answer_directness import extract as _ad_report
+        _ad_r = _ad_report(q, conclusion)
+        if _ad_r.get("applied"):
+            conclusion = str(_ad_r.get("direct_answer") or conclusion)
+    except Exception:
+        pass
     nav = ["0 一页摘要", "1 运行档案", "2 路线与停止决策", "3 四层发现",
            "4 张力与未决", "5 落地", "6 质量与审计", "7 追溯"]
     out = [f"# Meta-DGTF · {q}", "",

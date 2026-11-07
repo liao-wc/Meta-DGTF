@@ -27147,6 +27147,23 @@ class MetaDGTF:
                 _hyg_guard(packed, str(_ans0 or ""))
             except Exception:  # noqa: BLE001
                 pass
+            # ★ [输出质量] 明确要求“只给最终数字/答案”的题：保留原文，同时把
+            #   结论归一为最终答案；不生成新事实，失败则原样保留。
+            try:
+                from dgtf_v2.answer_directness import extract as _ad_extract
+                _ad0 = _ad_extract(str(packed.get("question") or ""), str(_ans0 or ""))
+                if _ad0.get("applied"):
+                    packed["answer_directness"] = _ad0
+                    packed["answer_full"] = str(_ans0 or "")
+                    _dt0["answer_directness"] = {
+                        "rule": _ad0.get("rule"),
+                        "original_chars": _ad0.get("original_chars"),
+                    }
+                    _ans0 = str(_ad0.get("direct_answer") or _ans0)
+                else:
+                    packed["answer_directness"] = _ad0
+            except Exception as _ad_e:  # noqa: BLE001
+                logger.warning("答案直给归一失败（不阻断）：%s", _ad_e)
             _asum0 = {
                 "question_type": _dt0.get("question_type"),
                 "answer": _ans0[:2000],
