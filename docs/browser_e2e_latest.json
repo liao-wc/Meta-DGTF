@@ -1,0 +1,41 @@
+{
+  "schema": "dgtf.browser_e2e.v1",
+  "ok": true,
+  "steps": [
+    {
+      "step": "load_app",
+      "ok": true,
+      "detail": "Meta-DGTF · 个人工作台"
+    },
+    {
+      "step": "drawer_open",
+      "ok": true,
+      "detail": "drawer.open=True"
+    },
+    {
+      "step": "signoff_page",
+      "ok": true,
+      "detail": "已签署库（3）"
+    },
+    {
+      "step": "signed_list",
+      "ok": true,
+      "detail": "run_20261107_124712_24616_38b3968d · 强追溯验证 solved\nrun_20261107_110031_8800_ca49420b · 自动验证后进入待签署 unsolved\nrun_20261107_095618_9244_ce64f6b1 · 引擎2.4.0验证 partial\n点开上方一个已签署产物查看详情。"
+    },
+    {
+      "step": "signed_detail",
+      "ok": true,
+      "detail": "已签署 · run_20261107_124712_24616_38b3968d · 强追溯验证 | 已签署产物\nrun_id：run_20261107_124712_24616_38b3968d\n问题：强追溯验证\n答案摘要：（空）\n外部验证综合详情\n规则：fail　权威：deterministic_rubric　需人类签署：true\nAI 双评：not_run　权威：-　DSH：-　Qwen：-\n外部基准：not_matched　结论：-　来源：-\nAI/规则结果不是真值；人类签署最高权\nAI：该产物未进入AI双评批次\n基准：该产物未匹配到基准记录\n综合评语：针对问题「强追溯验证」，答案摘要「（空）」。规则=fail；AI=not_run；基准=not_matched；人类签署=solved"
+    },
+    {
+      "step": "external_detail",
+      "ok": true,
+      "detail": "外部验证 · AI 双评 明细 | AI 双评\n问题：规则如何影响创新？\n答案摘要：0. 只能作条件性判断：知识产权保护强度变化可通过延长专利回收窗口提高预期收益，合规成本与审批时限可折算为现金流与上市周期但会系统性高估正面作用，监管沙盒效果因缺三类外部数据尚不能判定；不能判定一般性规则对创新的总体因果方向、净效应大小和跨规则排序。 1. 对原问题的直接回答：规则通过改变预期收益、合规成本、上市周期和项目筛选影响创新，但原答案只支持局部、条件性的机制判断，不支持“规则总体上促进或抑制创新”的总体结论。能答的是原答案所列三类机制的方向与测量边界；不能答的是一般规则对创新的总净效应、长期动态效应和不同规则之间的排序。 2. 已确定的"
+    },
+    {
+      "step": "version_button_hidden",
+      "ok": true,
+      "detail": "displayed=False"
+    }
+  ]
+}
