@@ -6,8 +6,7 @@
       "id": "aL",
       "display": "aL",
       "roles": [
-        "admin",
-        "reviewer"
+        "admin，reviewer"
       ],
       "active": true
     }

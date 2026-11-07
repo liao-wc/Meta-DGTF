@@ -538,3 +538,4 @@
 | C530 | 关闭标签只提示；停服务仅显式按钮 | test | scripts/test_explicit_close.py | mechanism |
 | C531 | 首屏右上角关闭按钮：确认后停App+TSA | test | docs/close_button_latest.json | mechanism |
 | C532 | 电源菜单：关机停服务并尝试关标签；重启保留标签 | test | docs/power_menu_latest.json | mechanism |
+| C533 | 管理台：概览/用户/签署/密钥/TSA/更新/备份/诊断 | test | docs/admin_console_latest.json | mechanism |
