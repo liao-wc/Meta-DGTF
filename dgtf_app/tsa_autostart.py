@@ -49,9 +49,14 @@ def ensure_lan_tsa(root=None):
         cfg = json.loads(cfg_path.read_text(encoding='utf-8')) if cfg_path.is_file() else {}
     except Exception:
         cfg = {}
-    if str(cfg.get('provider') or '') != 'lan':
-        return {'started': False, 'reason': 'provider_not_lan'}
+    prov = str(cfg.get('provider') or '')
     url = str(cfg.get('tsa_url') or '').rstrip('/')
+    if prov != 'lan':
+        fb = cfg.get('fallback') or {}
+        if str(fb.get('provider') or '').lower() == 'lan':
+            url = str(fb.get('tsa_url') or '').rstrip('/')
+        else:
+            return {'started': False, 'reason': 'provider_not_lan'}
     if not url:
         return {'started': False, 'reason': 'missing_url'}
     if _health(url):

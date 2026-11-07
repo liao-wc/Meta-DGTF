@@ -1,4 +1,8 @@
 {
   "provider": "rfc3161",
-  "tsa_url": "https://freetsa.org/tsr"
+  "tsa_url": "https://freetsa.org/tsr",
+  "fallback": {
+    "provider": "lan",
+    "tsa_url": "http://127.0.0.1:8788"
+  }
 }

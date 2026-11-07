@@ -521,3 +521,4 @@
 | C513 | 浏览器E2E纳入门禁；App不可达时SKIP | test | scripts/gate_browser_e2e.py | mechanism |
 | C514 | 公共RFC3161时间戳：FreeTSA token/签名/摘要/证书链验证 | test | docs/rfc3161_latest.json | mechanism |
 | C515 | 待签署UI真实浏览器签署：ed25519-human + RFC3161 | test | docs/pending_sign_e2e_latest.json | mechanism |
+| C516 | 公共RFC3161失败自动切LAN TSA，标注fallback_from | test | scripts/test_timestamp_fallback.py | mechanism |
