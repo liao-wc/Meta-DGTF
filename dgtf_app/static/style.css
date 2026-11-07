@@ -2003,4 +2003,7 @@ body.stage-empty main.stage{padding-bottom:0}
   .um-add { flex-direction: column; align-items: stretch; }
   .um-roles { flex-direction: column; align-items: stretch; }
 }
+.corner-actions.right{left:auto;right:14px}
+.close-service{color:#ffb4b4;border-color:rgba(255,120,120,.35)}
+.close-service:hover{color:#fff;background:rgba(190,40,40,.72);border-color:rgba(255,120,120,.8)}
 

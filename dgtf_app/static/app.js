@@ -8834,6 +8834,19 @@ document.addEventListener('click', function (e) {
 
 /* 不在 pagehide/beforeunload 自动停服务，避免“自己断掉”。
    停止服务请运行 scripts/stop_app.ps1。 */
+async function shutdownAppExplicit() {
+  if (!confirm('确认关闭 App 和 LAN TSA？关闭后需要重新启动。')) return;
+  try {
+    await api('/api/app/shutdown', { method: 'POST', body: JSON.stringify({ reason: 'close-button' }) });
+    alert('App 正在关闭。');
+  } catch (e) {
+    alert('关闭失败：' + (e && e.message || e));
+  }
+}
+document.addEventListener('click', function (e) {
+  const b = e.target && e.target.closest ? e.target.closest('#close-service-btn') : null;
+  if (b) { e.preventDefault(); shutdownAppExplicit(); }
+});
 document.addEventListener('DOMContentLoaded', function () {
   try {
     ensureCsrf().catch(function () {});
