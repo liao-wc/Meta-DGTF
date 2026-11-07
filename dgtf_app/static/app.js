@@ -8271,7 +8271,9 @@ function renderSignoff() {
     if (!signed.length) { box.innerHTML = '<p class="signoff-hint">暂无已签署产物。</p>'; return; }
     for (const x of signed) {
       const rid = String(x.run_id || '');
-      h += '<p><button data-sig-action="signed" data-run-id="' + _sigEsc(rid) + '">' + _sigEsc(rid + ' · ' + String(x.question || '').slice(0, 40)) + '</button></p>';
+      const _lab = String(x.label || '');
+      const _badge = _lab ? (' <span class="sig-label sig-' + _sigEsc(_lab) + '">' + _sigEsc(_lab) + '</span>') : '';
+      h += '<p><button data-sig-action="signed" data-run-id="' + _sigEsc(rid) + '">' + _sigEsc(rid + ' · ' + String(x.question || '').slice(0, 40)) + _badge + '</button></p>';
     }
     const row = signed.find(function (x) { return String(x.run_id || '') === _signoffSignedSelected; }) || null;
     if (row) {
