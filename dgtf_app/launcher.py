@@ -27,6 +27,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TOKEN_FILE = ROOT / "dgtf_memory" / ".access_token"
+LOCK_FILE = ROOT / "dgtf_memory" / ".launcher.lock"
 SSL_CTX = ssl._create_unverified_context()
 
 
@@ -81,7 +82,53 @@ def write_token(token: str) -> None:
     TOKEN_FILE.write_text(token + "\n", encoding="ascii")
 
 
+def _acquire_launcher_lock() -> bool:
+    try:
+        LOCK_FILE.parent.mkdir(parents=True, exist_ok=True)
+        fd = os.open(str(LOCK_FILE), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        os.write(fd, str(os.getpid()).encode("ascii"))
+        os.close(fd)
+        return True
+    except FileExistsError:
+        return False
+
+
+def _release_launcher_lock():
+    try:
+        LOCK_FILE.unlink()
+    except OSError:
+        pass
+
+
 def start(port: int, no_browser: bool, keep_token: bool = False) -> int:
+    if is_ready(port):
+        if not no_browser:
+            open_url(port)
+        return 0
+
+    if not _acquire_launcher_lock():
+        # 另一个启动器正在启动：等它就绪，避免重复 token/端口
+        for _ in range(120):
+            if is_ready(port):
+                if not no_browser:
+                    open_url(port)
+                return 0
+            time.sleep(1.0)
+        try:
+            if LOCK_FILE.stat().st_mtime < time.time() - 90:
+                _release_launcher_lock()
+        except OSError:
+            pass
+        if not _acquire_launcher_lock():
+            return 5
+
+    try:
+        return _start_locked(port, no_browser, keep_token)
+    finally:
+        _release_launcher_lock()
+
+
+def _start_locked(port: int, no_browser: bool, keep_token: bool = False) -> int:
     if is_ready(port):
         if not no_browser:
             open_url(port)
