@@ -55,5 +55,24 @@
     "rejected"
   ],
   "authority": "human_signoff",
-  "status": "pending"
+  "status": "signed",
+  "reviewer": "aL",
+  "label": "unsolved",
+  "comment": "外部验证是运行中自动化完成不需要再次点击提交，但是配置可以选择方式来来源，外部验证自动验证完成后进入待待签署，待签署产物的每个具体问题和每个具体问题的具体答案摘要都没有直接显示出来，还有外部验证综合详情也不清楚",
+  "signed_at": "2026-11-08T07:32:41",
+  "trusted_timestamp": {
+    "status": "rfc3161_verified",
+    "trusted": true,
+    "provider": "rfc3161",
+    "timestamp_utc": "2026-11-07T23:32:42+00:00",
+    "tsa_url": "https://freetsa.org/tsr",
+    "chain_ok": true,
+    "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验"
+  },
+  "signature": {
+    "alg": "ed25519-human",
+    "key_id": "cdaf44bdf79f462f",
+    "reviewer_hash": "0ee102f67c209e6c"
+  },
+  "record_hash": "0f2c48e843932e59b0a03177a684ff858de1feb500d3934f4a3b162e939ad2c5"
 }

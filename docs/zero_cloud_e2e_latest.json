@@ -1,8 +1,8 @@
 {
   "schema": "dgtf.zero_cloud_e2e.v1",
-  "ts": "2026-11-08 07:24:47",
+  "ts": "2026-11-08 07:39:13",
   "ok": true,
-  "wall_s": 0.88,
+  "wall_s": 0.98,
   "matrix_cases": [
     "descend",
     "ascend",

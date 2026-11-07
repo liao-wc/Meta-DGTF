@@ -6,5 +6,7 @@
   "pending_visible": true,
   "pending_run_id": "external_benchmark_20261108_071923",
   "screenshot": "docs/external_benchmark_app.png",
-  "note": "external benchmark rows ingested into docs/external_libs/benchmark.json; human signoff request pending"
+  "note": "auto external validation; no manual submit button; pending human signoff created by harness",
+  "manual_button_removed": true,
+  "source": "external:GSM8K-public-mini-v1"
 }

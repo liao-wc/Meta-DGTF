@@ -8190,6 +8190,21 @@ function _sigAuto(x) {
   return String(v.status) + ' / ' + String(v.authority || '-') + ' / human_required=' + String(v.human_signoff_required);
 }
 
+function _sigItemsHtml(x) {
+  const items = (x && x.items) || [];
+  if (!items.length) return '';
+  let h = '<div class="signoff-auto"><h4>逐题问题与答案摘要</h4>';
+  items.forEach(function (it, i) {
+    h += '<div style="border-top:1px solid rgba(255,255,255,.10);padding:8px 0">'
+      + '<p><b>Q' + (i + 1) + '：</b>' + _sigEsc(it.question || '') + '</p>'
+      + '<p><b>答案摘要：</b>' + _sigEsc(it.answer_excerpt || '（空）') + '</p>'
+      + '<p class="signoff-hint">参考答案：' + _sigEsc(it.reference || '-')
+      + '　严格通过：' + _sigEsc(String(it.strict_pass))
+      + (it.source_url ? ('　来源：' + _sigEsc(it.source_url)) : '') + '</p></div>';
+  });
+  return h + '</div>';
+}
+
 function _sigAutoHtml(x) {
   const mods = (x && x.external_validation_modules) || null;
   if (mods) {
@@ -8202,7 +8217,8 @@ function _sigAutoHtml(x) {
       + '<p><b>AI 双评</b>：' + _sigEsc(a.status || '未记录') + '　权威：' + _sigEsc(a.authority || '-')
       + '　DSH：' + _sigEsc(((a.ai || {}).dsh) || '-') + '　Qwen：' + _sigEsc(((a.ai || {}).qwen) || '-') + '</p>'
       + '<p><b>外部基准</b>：' + _sigEsc(b.status || '未记录') + '　结论：' + _sigEsc(b.verdict || '-')
-      + '　来源：' + _sigEsc(b.source || '-') + '</p>';
+      + '　来源：' + _sigEsc(b.source || '-') + '</p>'
+      + (function(){const bb=((x.external_validation||{}).benchmark)||{};return bb.name?('<p><b>基准汇总</b>：'+_sigEsc(String(bb.name))+'　题数：'+_sigEsc(String(bb.n))+'　参考答案存在：'+_sigEsc(String(bb.pass))+'　严格通过：'+_sigEsc(String(bb.strict_pass))+'</p>'):'';})();
     if (r.note) h += '<p class="signoff-hint">' + _sigEsc(r.note) + '</p>';
     if (a.note) h += '<p class="signoff-hint">AI：' + _sigEsc(a.note) + '</p>';
     if (b.note) h += '<p class="signoff-hint">基准：' + _sigEsc(b.note) + '</p>';
@@ -8262,6 +8278,7 @@ function selectSignoff(id) {
     + '<p>问题：' + _sigEsc(row.question || '') + '</p>'
     + '<p>答案摘要：' + _sigEsc(row.answer_excerpt || '（空）') + '</p>'
     + _sigAutoHtml(row)
+    + _sigItemsHtml(row)
     + '<p><label>签署人 <input id="signoff-reviewer-page" placeholder="姓名/标识"></label></p>'
     + '<p><label>签署密码 <input id="signoff-password-page" type="password" placeholder="首次签署将创建人类私钥"></label></p>'
     + '<p><label>结论 <select id="signoff-label-page">'
@@ -8494,6 +8511,7 @@ function selectSigned(id) {
     + '<p>问题：' + _sigEsc(row.question || '') + '</p>'
     + '<p>答案摘要：' + _sigEsc(row.answer_excerpt || '（空）') + '</p>'
     + auto
+    + _sigItemsHtml(row)
     + '<div class="signoff-auto"><h4>综合评语</h4><p>' + _sigEsc(_sigOverallComment(row)) + '</p></div>'
     + traceHtml
     + tsHtml
@@ -8680,9 +8698,13 @@ function _extEditorHtml() {
       + '<label>样本数 <input id="ext-ai-sample" type="number" min="1" max="100" data-ext-field="ai.sample_size" value="' + esc(String(a.sample_size || 10)) + '"></label>';
   } else {
     const b = c.benchmark || {};
+    const src = String(b.source || 'external:GSM8K-public-mini-v1');
+    const _opts = [['external:GSM8K-public-mini-v1','GSM8K 公开题（external）'],['ai-proxy','AI 双评代理（ai-proxy）'],['external:custom','自定义外部来源']];
     f += '<label><input type="checkbox" data-ext-field="benchmark.enabled" ' + (b.enabled ? 'checked' : '') + '> 启用外部基准</label>'
       + '<label>最少记录 <input id="ext-b-min" type="number" min="0" data-ext-field="benchmark.min_records" value="' + esc(String(b.min_records || 0)) + '"></label>'
-      + '<label>来源 <input id="ext-b-source" data-ext-field="benchmark.source" value="' + esc(String(b.source || '')) + '"></label>';
+      + '<label>来源 <select id="ext-b-source" data-ext-field="benchmark.source">'
+      + _opts.map(function(o){return '<option value="'+esc(o[0])+'"'+(o[0]===src?' selected':'')+'>'+esc(o[1])+'</option>';}).join('')
+      + '</select></label>';
   }
   f += '</div></div>';
   return f;
@@ -8749,17 +8771,6 @@ function _extSectionResultsHtml() {
   return h;
 }
 
-async function submitBenchmarkSignoff() {
-  const msg = document.querySelector('#ext-benchmark-signoff-msg');
-  if (msg) msg.textContent = '提交中…';
-  try {
-    const d = await api('/api/external/benchmark/signoff', { method: 'POST', body: '{}' });
-    if (msg) msg.textContent = d.already_pending
-      ? ('已存在待签署请求：' + (d.run_id || ''))
-      : ('已创建人类签署请求：' + (d.run_id || '') + '，请到「人类签署」完成签署');
-  } catch (e) { if (msg) msg.textContent = '提交失败：' + (e && e.message || e); }
-}
-
 function renderExternalValidation() {
   const box = document.querySelector('#external-body');
   if (!box) return;
@@ -8778,12 +8789,11 @@ function renderExternalValidation() {
     if (d) d.textContent = '当前库记录：' + rows.length
       + ' · 权威顺序：human_signoff > external_benchmark > ai_dual_review > deterministic_rubric';
   } catch (_) { /* 头部不在时忽略 */ }
-  const _benchBtn = (_extEditSection === 'benchmark')
-    ? ('<div class="signoff-auto" style="margin:8px 0"><button class="primary" data-ext-action="benchmark-signoff">提交外部基准人类签署</button>'
-       + ' <span id="ext-benchmark-signoff-msg" class="signoff-hint"></span>'
-       + '<p class="signoff-hint">外部基准不是最终真值；人类签署为最高权威。</p></div>')
+  const _benchNotice = (_extEditSection === 'benchmark')
+    ? ('<div class="signoff-auto" style="margin:8px 0">'
+       + '<p class="signoff-hint">外部验证自动完成；结果自动进入「人类签署」待签署库。外部基准不是最终真值，人类签署为最高权威。</p></div>')
     : '';
-  box.innerHTML = _extEditorHtml() + _benchBtn + _extSectionResultsHtml();
+  box.innerHTML = _extEditorHtml() + _benchNotice + _extSectionResultsHtml();
 }
 
 async function loadExternalValidation() {
@@ -8916,7 +8926,6 @@ document.addEventListener('click', function (e) {
   else if (a === 'cancel') { _extEditSection = ''; renderExternalValidation(); }
   else if (a === 'detail') { showExternalDetail(b.getAttribute('data-module') || '', b.getAttribute('data-index') || 0); }
   else if (a === 'detail-back') { _extDetail = null; renderExternalValidation(); }
-  else if (a === 'benchmark-signoff') submitBenchmarkSignoff();
 });
 
 /* 不在 pagehide/beforeunload 自动停服务，避免“自己断掉”。

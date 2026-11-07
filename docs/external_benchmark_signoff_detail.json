@@ -1,0 +1,8 @@
+{
+  "ok": true,
+  "external_results_visible": true,
+  "manual_button_removed": true,
+  "source": "external:GSM8K-public-mini-v1",
+  "items_visible": true,
+  "detail_screenshot": "docs/external_benchmark_signoff_detail.png"
+}
