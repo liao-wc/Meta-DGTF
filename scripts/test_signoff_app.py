@@ -13,6 +13,7 @@ assert 'signoff-tab-pending' in idx and 'signoff-pending-count' in idx and 'sign
 assert 'data-sig-action' in idx and 'data-sig-action' in js
 assert '_sigAutoHtml' in js and '自动验证详情' in js and '已签署详情' in js
 assert '已签署 · ' in js and "querySelector('#detail')" in js
+assert 'submitSignoffPage' in js and 'submit-page' in js
 assert 'x.question' in js and 'req.question' in js
 assert '_sigOverallComment' in js and '综合评语' in js
 assert '产物追溯' in js and 'md_sha256' in js and 'packed_sha256' in js
