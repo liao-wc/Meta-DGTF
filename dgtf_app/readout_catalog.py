@@ -182,6 +182,16 @@ def build_readout(packed: dict | None) -> dict:
                 _op.get("solve_stop")),
             "oracle_panel"))
 
+    _sched = p.get("output_schedule") if isinstance(p, dict) else {}
+    if isinstance(_sched, dict) and _sched.get("audit"):
+        _ev = len(_sched.get("evidence") or [])
+        _un = len(_sched.get("uncertainty") or [])
+        _ac = len(_sched.get("actions") or [])
+        route_items.append(_item(
+            "output_schedule", "调度补充（不替换主答案）",
+            "证据%d / 不确定性%d / 动作%d" % (_ev, _un, _ac),
+            "output_schedule"))
+
     process_items = []
     if pl:
         process_items += [

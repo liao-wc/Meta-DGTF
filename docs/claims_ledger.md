@@ -491,3 +491,4 @@
 | C483 | 阶段5调度输出双盲评：current3/10 solved，scheduler0/10；调度输出不优，不切换 | AI review | docs/scheduler_output_review_latest.json | mechanism |
 | C484 | 输出调度冻结guard：DGTF_OUTPUT_SCHEDULER=off可关闭，shadow只记录不覆盖md | test | scripts/test_output_scheduler_guard.py | mechanism |
 | C485 | v2报告融合调度补充：证据/不确定性/动作单列，不替换主答案 | test | scripts/test_report_v2_supplement.py | mechanism |
+| C486 | App展示调度补充证据/不确定/动作计数，不替换主答案 | test | scripts/test_app_output_schedule.py | mechanism |
