@@ -20,7 +20,13 @@
       "hashed_at": "2026-11-07T12:47:58"
     },
     "prev_hash": "",
-    "record_hash": "7791bae752d8aeee677a6370d574df5f9f9b96736a00edb1f73566d312c3928b"
+    "record_hash": "7791bae752d8aeee677a6370d574df5f9f9b96736a00edb1f73566d312c3928b",
+    "signature": {
+      "alg": "ed25519",
+      "key_id": "40cec20c35c06ee5",
+      "public_key": "rIiYQSP3eUbau0UOCQDUefXzbWOftnwtb7uCfoLZHwc=",
+      "value": "a+bZkoCMfNfJ1rwhFt1V8A+ab8A1P0e+9OPuqQuqSzWAC8FgsLxOVVrLoR7cPqLy57bpVWNVeGDvAFordBI8Dw=="
+    }
   },
   {
     "schema": "dgtf.human_signoff.v1",
@@ -43,6 +49,12 @@
       "hashed_at": "2026-11-07T12:47:58"
     },
     "prev_hash": "7791bae752d8aeee677a6370d574df5f9f9b96736a00edb1f73566d312c3928b",
-    "record_hash": "3d033c4813a00c0e6fff6435f64292f6374b127d7c332bc39d26f6171db2eac1"
+    "record_hash": "3d033c4813a00c0e6fff6435f64292f6374b127d7c332bc39d26f6171db2eac1",
+    "signature": {
+      "alg": "ed25519",
+      "key_id": "40cec20c35c06ee5",
+      "public_key": "rIiYQSP3eUbau0UOCQDUefXzbWOftnwtb7uCfoLZHwc=",
+      "value": "BR8wQdNvsmVkpd2vHDQydzyu7IQCEx7N9UZguz7x8K7wqG2GtsfYLD/049nb8BpUDDItYHbkLz6r9jpZVHejBA=="
+    }
   }
 ]

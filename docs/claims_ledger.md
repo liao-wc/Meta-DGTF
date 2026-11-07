@@ -510,3 +510,4 @@
 | C502 | 外部验证独立库：rules/ai/benchmark 各自结果文件与页面 | test | docs/external_libs | mechanism |
 | C503 | 待签署请求附三模块综合详情（rules/ai/benchmark） | test | scripts/test_combined_signoff.py | mechanism |
 | C504 | 强追溯：provenance.run_id + md/packed sha256侧车 + 签署账本hash链 | test | scripts/test_trace_chain.py | mechanism |
+| C505 | 强追溯验证：历史2条Ed25519签名有效，篡改可检测 | test | scripts/test_strong_trace.py | mechanism |
