@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 529,
+ "n": 530,
  "counts": {
-  "mechanism": 389,
+  "mechanism": 390,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -5352,6 +5352,16 @@
    "status": "mechanism",
    "paths": [],
    "exists": 0,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C538",
+   "status": "mechanism",
+   "paths": [
+    "docs/external_benchmark_latest.json"
+   ],
+   "exists": 1,
    "missing": [],
    "ok": true
   }

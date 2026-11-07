@@ -1,0 +1,72 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "20261107_235626",
+  "answer_sha": "cac5c44af0427069",
+  "question": "Janet’s ducks lay 16 eggs per day. She eats three for breakfast every morning and bakes muffins for her friends every day with four. She sells the remainder at the farmers' market daily for $2 per fresh duck egg. How much in dollars does she make every day at the farmers' market? 只给最终数字。",
+  "answer_excerpt": "",
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": false,
+      "answer_chars": 0,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "fail"
+    },
+    "ai": {},
+    "human": {},
+    "authority": "deterministic_rubric",
+    "human_signoff_required": true,
+    "status": "fail",
+    "note": "AI/规则结果不是真值；人类签署最高权"
+  },
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "20261107_235626",
+    "md": "20261107_235654_Janetsduckslay16.md",
+    "md_sha256": "788181db64ffe4a400e3643dee46987ee403e0a6034c45c225d5f15cc5f3f75a",
+    "packed": "20261107_235654_Janetsduckslay16.packed.json",
+    "packed_sha256": "02c1e93ea53145860d1d05b1521c96bc15b8e8e0dddafd5b1ad6478c5f0f07ba",
+    "git_sha": "0eafb58",
+    "engine_version": "V2.4.0"
+  },
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": false,
+        "answer_chars": 0,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "fail"
+      },
+      "ai": {},
+      "human": {},
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "status": "fail",
+      "note": "AI/规则结果不是真值；人类签署最高权"
+    },
+    "ai": {
+      "status": "not_run",
+      "note": "该产物未进入AI双评批次"
+    },
+    "benchmark": {
+      "status": "not_matched",
+      "note": "该产物未匹配到基准记录"
+    }
+  },
+  "output_mode": "hybrid",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "pending"
+}

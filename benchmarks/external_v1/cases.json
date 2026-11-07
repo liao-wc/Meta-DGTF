@@ -1,0 +1,29 @@
+{
+  "schema": "dgtf.external_benchmark.cases.v1",
+  "name": "GSM8K-public-mini-v1",
+  "source_url": "https://raw.githubusercontent.com/openai/grade-school-math/master/grade_school_math/data/test.jsonl",
+  "n": 3,
+  "cases": [
+    {
+      "id": "GSM8K-1",
+      "question": "Janet’s ducks lay 16 eggs per day. She eats three for breakfast every morning and bakes muffins for her friends every day with four. She sells the remainder at the farmers' market daily for $2 per fresh duck egg. How much in dollars does she make every day at the farmers' market?",
+      "reference": "18",
+      "source": "openai/grade-school-math test.jsonl",
+      "source_url": "https://raw.githubusercontent.com/openai/grade-school-math/master/grade_school_math/data/test.jsonl"
+    },
+    {
+      "id": "GSM8K-2",
+      "question": "A robe takes 2 bolts of blue fiber and half that much white fiber.  How many bolts in total does it take?",
+      "reference": "3",
+      "source": "openai/grade-school-math test.jsonl",
+      "source_url": "https://raw.githubusercontent.com/openai/grade-school-math/master/grade_school_math/data/test.jsonl"
+    },
+    {
+      "id": "GSM8K-3",
+      "question": "Josh decides to try flipping a house.  He buys a house for $80,000 and then puts in $50,000 in repairs.  This increased the value of the house by 150%.  How much profit did he make?",
+      "reference": "70000",
+      "source": "openai/grade-school-math test.jsonl",
+      "source_url": "https://raw.githubusercontent.com/openai/grade-school-math/master/grade_school_math/data/test.jsonl"
+    }
+  ]
+}
