@@ -11,6 +11,9 @@ assert 'openSignoffLib' in js and 'selectSigned' in js
 assert '待签署库' in idx and '已签署库' in idx
 assert 'signoff-tab-pending' in idx and 'signoff-pending-count' in idx and 'signoff-tab-signed' in idx
 assert 'data-sig-action' in idx and 'data-sig-action' in js
+css=(ROOT/'dgtf_app/static/style.css').read_text(encoding='utf-8')
+assert 'signoff-hint' in css and 'font-size: 12px' in css and '#9aa0a6' in css
+assert 'class="signoff-hint"' in js
 assert 'onclick="selectSignoff' not in js
 assert '/api/signoff/pending' in srv and '/api/signoff/sign' in srv
 print('TOTAL 0 FAIL signoff App module: sidebar button + sheet + GET/POST endpoints')

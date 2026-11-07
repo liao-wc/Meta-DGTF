@@ -8109,7 +8109,7 @@ function renderSignoff() {
   if (sc) sc.textContent = String(signed.length);
   let h = '';
   if (_signoffView === 'signed') {
-    if (!signed.length) { box.innerHTML = '<p>暂无已签署产物。</p>'; return; }
+    if (!signed.length) { box.innerHTML = '<p class="signoff-hint">暂无已签署产物。</p>'; return; }
     for (const x of signed) {
       const rid = String(x.run_id || '');
       h += '<p><button data-sig-action="signed" data-run-id="' + _sigEsc(rid) + '">' + (rid === _signoffSignedSelected ? '● ' : '') + _sigEsc(rid) + '</button></p>';
@@ -8126,12 +8126,12 @@ function renderSignoff() {
         + '<p>备注：' + _sigEsc(row.comment || '无') + '</p>'
         + '<p>权威：human_signoff（最高）</p>';
     } else {
-      h += '<p>点开上方一个已签署产物查看详情。</p>';
+      h += '<p class="signoff-hint">点开上方一个已签署产物查看详情。</p>';
     }
     box.innerHTML = h;
     return;
   }
-  if (!pending.length) { box.innerHTML = '<p>暂无待签署产物。</p>'; return; }
+  if (!pending.length) { box.innerHTML = '<p class="signoff-hint">暂无待签署产物。</p>'; return; }
   for (const x of pending) {
     const rid = String(x.run_id || '');
     h += '<p><button data-sig-action="select" data-run-id="' + _sigEsc(rid) + '">' + (rid === _signoffSelected ? '● ' : '') + _sigEsc(rid) + '</button></p>';
@@ -8151,7 +8151,7 @@ function renderSignoff() {
       + '<p><button data-sig-action="submit">确认签署（人类最高权威）</button></p>'
       + '<p id="signoff-msg" style="opacity:.75"></p>';
   } else {
-    h += '<p>点开上方一个待签署产物，进入签署流程。</p>';
+    h += '<p class="signoff-hint">点开上方一个待签署产物，进入签署流程。</p>';
   }
   box.innerHTML = h;
 }

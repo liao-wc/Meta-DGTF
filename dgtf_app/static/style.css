@@ -1910,3 +1910,11 @@ body.stage-empty main.stage{padding-bottom:0}
 .dash-fid-details { margin-top: 6px; font-size: 12px; }
 .dash-fid-details summary { cursor: pointer; opacity: .85; }
 .dash-fid-details .stat-row { margin-top: 3px; }
+
+/* 签署页提示语：小号灰字 */
+.signoff-hint {
+  font-size: 12px;
+  color: #9aa0a6;
+  opacity: .9;
+  line-height: 1.6;
+}
