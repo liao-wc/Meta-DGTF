@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 502,
+ "n": 503,
  "counts": {
-  "mechanism": 362,
+  "mechanism": 363,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -5084,6 +5084,16 @@
    "status": "mechanism",
    "paths": [
     "scripts/test_lan_tsa.py"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C510",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_tsa_autostart.py"
    ],
    "exists": 1,
    "missing": [],

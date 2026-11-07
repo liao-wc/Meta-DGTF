@@ -515,3 +515,4 @@
 | C507 | 按签署人独立密钥：reviewer_hash绑定，换名验证失败 | test | scripts/test_human_reviewer_binding.py | mechanism |
 | C508 | 时间戳接口骨架：离线mock可验证，篡改失败；真实TSA未配置 | test | scripts/test_timestamp_anchor.py | mechanism |
 | C509 | 自建局域网TSA：Ed25519 token，hash校验，trust_scope=lan | test | scripts/test_lan_tsa.py | mechanism |
+| C510 | App启动时按tsa_config自动拉起LAN TSA；已有实例复用 | test | scripts/test_tsa_autostart.py | mechanism |
