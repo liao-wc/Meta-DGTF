@@ -519,3 +519,5 @@
 | C511 | 旧3条签署标注为app-signed；账本不改写 | test | docs/signoff_signature_annotations.json | mechanism |
 | C512 | LAN TSA要求共享token；过期PID清理；stop_app扫描残留 | test | scripts/test_lifecycle_cleanup.py | mechanism |
 | C513 | 浏览器E2E纳入门禁；App不可达时SKIP | test | scripts/gate_browser_e2e.py | mechanism |
+| C514 | 公共RFC3161时间戳：FreeTSA token/签名/摘要/证书链验证 | test | docs/rfc3161_latest.json | mechanism |
+| C515 | 待签署UI真实浏览器签署：ed25519-human + RFC3161 | test | docs/pending_sign_e2e_latest.json | mechanism |

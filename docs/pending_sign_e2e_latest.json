@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "run_id": "run_ui_sign_171758",
+  "signature_alg": "ed25519-human",
+  "signer_type": "human",
+  "timestamp": {
+    "provider": "rfc3161",
+    "status": "rfc3161_verified",
+    "trusted": true,
+    "trust_scope": "public-tsa",
+    "timestamp_utc": "2026-11-07T09:18:13+00:00",
+    "chain_ok": true,
+    "chain_reason": "ok",
+    "tsa_url": "https://freetsa.org/tsr"
+  },
+  "pending_count": 0,
+  "signed_count": 4
+}

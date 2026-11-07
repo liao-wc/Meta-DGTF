@@ -9,6 +9,6 @@ assert verify('abc123',a)['ok'] is True
 assert verify('other',a)['ok'] is False
 b=dict(a); b['timestamp_utc']='2030-01-01T00:00:00+00:00'
 assert verify('abc123',b)['ok'] is False
-n=anchor('abc123',provider='rfc3161')
+n=anchor('abc123',provider='opentimestamps')
 assert n['status']=='not_configured' and n['trusted'] is False, n
-print('TOTAL 0 FAIL timestamp skeleton: mock verified locally, tamper fails, real TSA not configured')
+print('TOTAL 0 FAIL timestamp skeleton: mock verified locally, tamper fails, OTS not configured')

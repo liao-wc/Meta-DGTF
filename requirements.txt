@@ -4,3 +4,4 @@ openai==3.3.1
 python-dotenv==1.2.3
 PyYAML==6.0.3
 jieba==0.42.1
+rfc3161ng==2.1.3
