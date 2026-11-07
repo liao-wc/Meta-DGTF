@@ -11978,6 +11978,12 @@ def main() -> int:
     except Exception as _e:  # noqa: BLE001
         print("  DSH 守护恢复失败（忽略）：" + str(_e))
 
+    try:
+        from tsa_autostart import ensure_lan_tsa as _ensure_tsa
+        _tr = _ensure_tsa()
+        print("  LAN TSA：" + (str(_tr.get("url")) if _tr.get("started") else str(_tr.get("reason") or "")))
+    except Exception as _e:  # noqa: BLE001
+        print("  LAN TSA 自动启动失败（忽略）：" + str(_e))
     print("  Ctrl+C 停止")
     try:
         print("  预热读数台 Live 读数…", flush=True)

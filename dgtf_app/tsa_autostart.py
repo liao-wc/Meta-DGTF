@@ -1,0 +1,68 @@
+# -*- coding: utf-8 -*-
+from __future__ import annotations
+import json, os, subprocess, sys, time, urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def _health(url, timeout=1.0):
+    try:
+        with urllib.request.urlopen(str(url).rstrip('/') + '/api/health', timeout=timeout) as r:
+            return r.status == 200
+    except Exception:
+        return False
+
+
+def ensure_lan_tsa(root=None):
+    root = Path(root or ROOT)
+    cfg_path = root / 'docs' / 'tsa_config.json'
+    try:
+        cfg = json.loads(cfg_path.read_text(encoding='utf-8')) if cfg_path.is_file() else {}
+    except Exception:
+        cfg = {}
+    if str(cfg.get('provider') or '') != 'lan':
+        return {'started': False, 'reason': 'provider_not_lan'}
+    url = str(cfg.get('tsa_url') or '').rstrip('/')
+    if not url:
+        return {'started': False, 'reason': 'missing_url'}
+    if _health(url):
+        return {'started': False, 'reason': 'already_running', 'url': url}
+    try:
+        from urllib.parse import urlparse
+        u = urlparse(url)
+        host = u.hostname or '127.0.0.1'
+        port = u.port or 8788
+    except Exception:
+        return {'started': False, 'reason': 'bad_url'}
+    bind = '127.0.0.1' if host in ('127.0.0.1', 'localhost', '::1') else '0.0.0.0'
+    script = root / 'scripts' / 'tsa_lan_server.py'
+    if not script.is_file():
+        return {'started': False, 'reason': 'script_missing'}
+    exe = sys.executable
+    if exe.lower().endswith('python.exe'):
+        cand = Path(exe).with_name('pythonw.exe')
+        if cand.exists():
+            exe = str(cand)
+    flags = 0
+    if os.name == 'nt':
+        flags = 0x00000008 | 0x00000200 | 0x08000000
+    out = open(root / '_tsa_lan_out.log', 'ab', buffering=0)
+    err = open(root / '_tsa_lan_err.log', 'ab', buffering=0)
+    try:
+        p = subprocess.Popen([exe, '-u', str(script), '--host', bind, '--port', str(port)],
+                             cwd=str(root), env=dict(os.environ),
+                             stdin=subprocess.DEVNULL, stdout=out, stderr=err,
+                             close_fds=True, creationflags=flags)
+    except Exception as e:
+        return {'started': False, 'reason': 'spawn_failed', 'error': str(e)}
+    try:
+        (root / 'dgtf_memory').mkdir(parents=True, exist_ok=True)
+        (root / 'dgtf_memory' / 'tsa_lan.pid').write_text(str(p.pid), encoding='ascii')
+    except Exception:
+        pass
+    for _ in range(40):
+        if _health(url, timeout=1.0):
+            return {'started': True, 'pid': p.pid, 'url': url, 'bind': bind}
+        time.sleep(0.25)
+    return {'started': True, 'pid': p.pid, 'url': url, 'bind': bind, 'warning': 'health_timeout'}
