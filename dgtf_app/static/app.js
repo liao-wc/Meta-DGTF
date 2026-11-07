@@ -8202,7 +8202,10 @@ function selectSigned(id) {
     + (row.artifact_trace ? ('<div class="signoff-auto"><h4>产物追溯</h4>'
         + '<p>run_id：' + _sigEsc(row.artifact_trace.run_id || row.run_id || '') + '</p>'
         + '<p>md sha256：' + _sigEsc(row.artifact_trace.md_sha256 || '-') + '</p>'
-        + '<p>packed sha256：' + _sigEsc(row.artifact_trace.packed_sha256 || '-') + '</p></div>') : '')
+        + '<p>packed sha256：' + _sigEsc(row.artifact_trace.packed_sha256 || '-') + '</p>'
+        + '<p>record_hash：' + _sigEsc(row.record_hash || '-') + '</p>'
+        + '<p>签名：' + _sigEsc((row.signature || {}).alg || '未签名')
+        + ' / ' + _sigEsc((row.signature || {}).key_id || '-') + '</p></div>') : '')
     + '<p>权威：human_signoff（最高）</p>';
   det.classList.remove('hidden');
 }

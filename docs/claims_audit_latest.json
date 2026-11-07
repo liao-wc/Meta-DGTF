@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 497,
+ "n": 498,
  "counts": {
-  "mechanism": 357,
+  "mechanism": 358,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -5034,6 +5034,16 @@
    "status": "mechanism",
    "paths": [
     "scripts/test_trace_chain.py"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C505",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_strong_trace.py"
    ],
    "exists": 1,
    "missing": [],

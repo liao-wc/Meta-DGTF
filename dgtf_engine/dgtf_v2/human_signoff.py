@@ -103,6 +103,11 @@ def sign(request: dict, reviewer: str, label: str, comment: str = "",
     row["prev_hash"] = str((ledger[-1].get("record_hash") if ledger else "") or "")
     _canon = {k: v for k, v in row.items() if k != "record_hash"}
     row["record_hash"] = hashlib.sha256(json.dumps(_canon, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
+    try:
+        from dgtf_v2.signoff_crypto import sign_dict as _sign_dict
+        row["signature"] = _sign_dict(row)
+    except Exception:  # noqa: BLE001
+        row["signature"] = {}
     ledger.append(row)
     path.write_text(json.dumps(ledger, ensure_ascii=False, indent=2), encoding="utf-8")
     # 分类落盘：pending -> signed

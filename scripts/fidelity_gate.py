@@ -365,6 +365,10 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_external_libs.py"])})
     out["checks"].append({"name": "combined_signoff",
                           "result": _run([PY, "scripts/test_combined_signoff.py"])})
+    out["checks"].append({"name": "trace_chain",
+                          "result": _run([PY, "scripts/test_trace_chain.py"])})
+    out["checks"].append({"name": "strong_trace",
+                          "result": _run([PY, "scripts/test_strong_trace.py"])})
     out["checks"].append({"name": "human_signoff",
                           "result": _run([PY, "scripts/test_human_signoff.py"])})
     out["checks"].append({"name": "signoff_app",
