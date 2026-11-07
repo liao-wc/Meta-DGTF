@@ -1,0 +1,17 @@
+{
+  "ok": true,
+  "version": "2.4.1",
+  "package": "dgtf_update_2.4.1.zip",
+  "bytes": 81432784,
+  "sha256": "5b4f4203b37b9ba138ecc430be9e7c91b5f47f2ebae88e24cbd73fc4a768c5de",
+  "github_branch": "update-manifest",
+  "manifest_url": "https://raw.githubusercontent.com/liao-wc/Meta-DGTF/update-manifest/manifest.json",
+  "package_url": "https://raw.githubusercontent.com/liao-wc/Meta-DGTF/update-manifest/dgtf_update_2.4.1.zip",
+  "install_files": [
+    "install.ps1",
+    "start.ps1",
+    "VERSION",
+    "RELEASE.json"
+  ],
+  "signed": true
+}

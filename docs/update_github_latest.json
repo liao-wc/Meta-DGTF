@@ -3,10 +3,12 @@
   "source": "github",
   "manifest_url": "https://raw.githubusercontent.com/liao-wc/Meta-DGTF/update-manifest/manifest.json",
   "version": "2.4.1",
-  "current": "2.4.0",
-  "available": true,
+  "current": "2.4.1",
+  "available": false,
   "verified": true,
-  "download_sha256": "1d79811ecfb202bbec989da0b70fbbeeeeced73606e742bedd2ec7b328103a2c",
-  "downloaded_bytes": 283,
-  "branch": "update-manifest"
+  "download_sha256": "5b4f4203b37b9ba138ecc430be9e7c91b5f47f2ebae88e24cbd73fc4a768c5de",
+  "downloaded_bytes": 81432784,
+  "branch": "update-manifest",
+  "bytes": 81432784,
+  "note": "published installable 2.4.1 package on GitHub update-manifest branch"
 }

@@ -1,0 +1,30 @@
+{
+  "ok": false,
+  "attempted": true,
+  "vmware": "VMware Workstation 16.2.0",
+  "vmrun": "D:\\虚拟机\\vmrun.exe",
+  "vms": [
+    {
+      "name": "Red Hat Linux",
+      "hardware": 19,
+      "disk_bytes": 1114112,
+      "start": "Error: 文件访问错误"
+    },
+    {
+      "name": "Red Hat Linux (2)",
+      "hardware": 19,
+      "disk_bytes": 1114112,
+      "start": "Error: 文件访问错误"
+    },
+    {
+      "name": "Red Hat Linux (3)",
+      "hardware": 7,
+      "disk_bytes": 1114112,
+      "start": "未尝试"
+    }
+  ],
+  "reason": "现有虚拟机均为空占位磁盘（约1MB），无可用 Linux 客户机/ISO；vmrun 启动报文件访问错误",
+  "wsl": "未安装/无发行版",
+  "ots_status": "ots_pending",
+  "next": "需要可用 Linux VM 或安装 WSL 后执行 ots upgrade；Bitcoin 确认需等待区块"
+}
