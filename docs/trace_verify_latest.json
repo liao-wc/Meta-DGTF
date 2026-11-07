@@ -2,8 +2,8 @@
   "schema": "dgtf.trace_verify_report.v1",
   "ledger": {
     "schema": "dgtf.trace_verify.v1",
-    "n": 2,
-    "signed": 2,
+    "n": 3,
+    "signed": 3,
     "ok": true,
     "errors": []
   },
@@ -16,6 +16,10 @@
       },
       {
         "run_id": "run_20261107_110031_8800_ca49420b",
+        "ok": true
+      },
+      {
+        "run_id": "run_20261107_124712_24616_38b3968d",
         "ok": true
       }
     ],

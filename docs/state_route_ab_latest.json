@@ -1,9 +1,77 @@
 {
  "schema": "dgtf.state_route_ab.v0",
  "n": 20,
- "skipped_layers_total": 5,
+ "skipped_layers_total": 3,
  "risk_rows": 0,
  "rows": [
+  {
+   "pack": "run_20261107_124712_24616_38b3968d_强追溯验证.packed.json",
+   "qtype": "fact",
+   "actual": [
+    "1",
+    "0"
+   ],
+   "selected": [
+    "1"
+   ],
+   "execution": [
+    "0",
+    "1"
+   ],
+   "skipped": [],
+   "risks": []
+  },
+  {
+   "pack": "run_20261107_110031_8800_ca49420b_自动验证后进入待签署.packed.json",
+   "qtype": "fact",
+   "actual": [
+    "1",
+    "0"
+   ],
+   "selected": [
+    "1"
+   ],
+   "execution": [
+    "0",
+    "1"
+   ],
+   "skipped": [],
+   "risks": []
+  },
+  {
+   "pack": "run_20261107_095618_9244_ce64f6b1_引擎240验证.packed.json",
+   "qtype": "fact",
+   "actual": [
+    "1",
+    "0"
+   ],
+   "selected": [
+    "1"
+   ],
+   "execution": [
+    "0",
+    "1"
+   ],
+   "skipped": [],
+   "risks": []
+  },
+  {
+   "pack": "run_20261107_094724_12904_eb5138c0_外部验证接入验证.packed.json",
+   "qtype": "fact",
+   "actual": [
+    "1",
+    "0"
+   ],
+   "selected": [
+    "1"
+   ],
+   "execution": [
+    "0",
+    "1"
+   ],
+   "skipped": [],
+   "risks": []
+  },
   {
    "pack": "run_20261107_084740_3336_f6d7a02d_模式hybrid端到端.packed.json",
    "qtype": "fact",
@@ -289,89 +357,6 @@
     "all"
    ],
    "skipped": [],
-   "risks": []
-  },
-  {
-   "pack": "run_20261106_141514_6460_c256a2ef_如何设计DeepSeekHarnes.packed.json",
-   "qtype": "decision",
-   "actual": [
-    "1",
-    "0"
-   ],
-   "selected": [
-    "all"
-   ],
-   "execution": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "skipped": [],
-   "risks": []
-  },
-  {
-   "pack": "run_20261106_141420_17640_b25d200e_如何设计DeepSeekHarnes.packed.json",
-   "qtype": "decision",
-   "actual": [
-    "1",
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "selected": [
-    "all"
-   ],
-   "execution": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "skipped": [],
-   "risks": []
-  },
-  {
-   "pack": "run_20261106_141315_17640_5ac61ca2_如何设计DeepSeekHarnes.packed.json",
-   "qtype": "decision",
-   "actual": [
-    "1",
-    "0"
-   ],
-   "selected": [
-    "all"
-   ],
-   "execution": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "skipped": [],
-   "risks": []
-  },
-  {
-   "pack": "run_20261106_141212_15872_cf19efd2_DeepSeekHarness是什么.packed.json",
-   "qtype": "fact",
-   "actual": [
-    "1",
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "selected": [
-    "1"
-   ],
-   "execution": [
-    "0",
-    "1"
-   ],
-   "skipped": [
-    "both",
-    "all"
-   ],
    "risks": []
   }
  ],

@@ -1,13 +1,45 @@
 {
  "schema": "dgtf.layer_scheduler_guard_survey.v0",
  "n": 21,
- "planned_skips_total": 3,
+ "planned_skips_total": 1,
  "learned_total": 1,
  "guard": {
   "fact:both": "threads=2,duel_suspensions=3,candidates=15,amps=1"
  },
  "guard_n": 1,
  "rows": [
+  {
+   "pack": "run_20261107_124712_24616_38b3968d_强追溯验证.packed.json",
+   "source": "outputs",
+   "qtype": "fact",
+   "planned_skips": [],
+   "learned": {},
+   "guard_n_after": 0
+  },
+  {
+   "pack": "run_20261107_110031_8800_ca49420b_自动验证后进入待签署.packed.json",
+   "source": "outputs",
+   "qtype": "fact",
+   "planned_skips": [],
+   "learned": {},
+   "guard_n_after": 0
+  },
+  {
+   "pack": "run_20261107_095618_9244_ce64f6b1_引擎240验证.packed.json",
+   "source": "outputs",
+   "qtype": "fact",
+   "planned_skips": [],
+   "learned": {},
+   "guard_n_after": 0
+  },
+  {
+   "pack": "run_20261107_094724_12904_eb5138c0_外部验证接入验证.packed.json",
+   "source": "outputs",
+   "qtype": "fact",
+   "planned_skips": [],
+   "learned": {},
+   "guard_n_after": 0
+  },
   {
    "pack": "run_20261107_084740_3336_f6d7a02d_模式hybrid端到端.packed.json",
    "source": "outputs",
@@ -133,41 +165,6 @@
    "source": "outputs",
    "qtype": "decision",
    "planned_skips": [],
-   "learned": {},
-   "guard_n_after": 0
-  },
-  {
-   "pack": "run_20261106_141514_6460_c256a2ef_如何设计DeepSeekHarnes.packed.json",
-   "source": "outputs",
-   "qtype": "decision",
-   "planned_skips": [],
-   "learned": {},
-   "guard_n_after": 0
-  },
-  {
-   "pack": "run_20261106_141420_17640_b25d200e_如何设计DeepSeekHarnes.packed.json",
-   "source": "outputs",
-   "qtype": "decision",
-   "planned_skips": [],
-   "learned": {},
-   "guard_n_after": 0
-  },
-  {
-   "pack": "run_20261106_141315_17640_5ac61ca2_如何设计DeepSeekHarnes.packed.json",
-   "source": "outputs",
-   "qtype": "decision",
-   "planned_skips": [],
-   "learned": {},
-   "guard_n_after": 0
-  },
-  {
-   "pack": "run_20261106_141212_15872_cf19efd2_DeepSeekHarness是什么.packed.json",
-   "source": "outputs",
-   "qtype": "fact",
-   "planned_skips": [
-    "both",
-    "all"
-   ],
    "learned": {},
    "guard_n_after": 0
   },
