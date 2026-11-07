@@ -4,6 +4,7 @@
     "schema": "dgtf.trace_verify.v1",
     "n": 3,
     "signed": 3,
+    "timestamps": 0,
     "ok": true,
     "errors": []
   },
