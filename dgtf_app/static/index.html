@@ -112,6 +112,13 @@
         </svg>
         <span class="nb-name">联网检索库</span>
       </button>
+      <button class="nav-btn" data-sheet="view-signoff" data-tip="人类签署：对当前产物做最终人工确认；签署为最高权威">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 20l4.2-1 10.4-10.4a2.1 2.1 0 0 0-3-3L5.2 16 4 20z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+          <path d="M13.5 6.5l3 3" stroke="currentColor" stroke-width="1.7"/>
+        </svg>
+        <span class="nb-name">人类签署</span>
+      </button>
 </nav>
   </div>
   <div class="drawer-foot">
@@ -244,6 +251,13 @@
         <button id="web-export" class="ghost" data-tip="把当前筛选下的检索结果导成 Markdown">导出</button>
       </div>
       <div id="web-list" class="lib-list scroll"></div>
+    </section>
+
+    <section id="view-signoff" class="panel sheet-page">
+      <div class="searchbar tight">
+        <button id="signoff-refresh" class="ghost" onclick="loadSignoff()" data-tip="重新读取待签署请求与签署记录">刷新</button>
+      </div>
+      <div id="signoff-body" class="scroll" style="padding:12px 18px"></div>
     </section>
 
     <!-- ★ Agent 面板：读任务队列 / 提交用户任务 / 运行消费者 / 刷新技术知识 / 看处理结果。

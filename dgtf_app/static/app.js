@@ -4800,6 +4800,7 @@ const SHEET_TITLES = {
   'view-lib': '产物库',
   'view-local': '本地资料库',
   'view-web': '联网检索库',
+  'view-signoff': '人类签署',
   'view-agent': 'Agent 面板',
   'adv-group-page': '高级参数',      // 分组名由页内小标题承担，顶部不重复
 };
@@ -4854,6 +4855,7 @@ function openSheet(key) {
   if (key === 'view-lib') loadLib();
   if (key === 'view-local') loadLocal();
   if (key === 'view-web') loadWeb();
+  if (key === 'view-signoff') loadSignoff();
   /* Agent 面板：每次切进来都拉一次最新任务/结果/知识（只读接口，失败不阻断） */
   if (key === 'view-agent') { loadAgent(); loadGitStatus(); }
   // 高级参数默认展开 —— 不然点进来只看到一行标题
@@ -8074,5 +8076,68 @@ document.addEventListener('click', async function (e) {
   b.disabled = true;
   try { await loadLatestReadout(); } finally { b.disabled = false; }
 });
+
+
+/* ── 人类签署（独立交互模块）：读取待签请求，人工确认后写签署账本 ── */
+async function loadSignoff() {
+  const box = document.querySelector('#signoff-body');
+  if (!box) return;
+  box.innerHTML = '<p>读取中…</p>';
+  try {
+    const j = await api('/api/signoff/pending');
+    const req = (j && j.request) || {};
+    const signed = j && j.signed;
+    if (signed) {
+      box.innerHTML = '<h3>已签署</h3>'
+        + '<p>run_id：' + esc(String(signed.run_id || '')) + '</p>'
+        + '<p>结论：<b>' + esc(String(signed.label || '')) + '</b></p>'
+        + '<p>签署人：' + esc(String(signed.reviewer || '')) + '</p>'
+        + '<p>时间：' + esc(String(signed.signed_at || '')) + '</p>'
+        + '<p>权威：human_signoff（最高）</p>';
+      return;
+    }
+    if (!req || !req.run_id) {
+      box.innerHTML = '<p>当前没有待签署请求。</p>'
+        + '<p style="opacity:.7">先生成产物，再刷新；签署请求由后端人工签署通道提供。</p>';
+      return;
+    }
+    box.innerHTML = '<h3>待签署产物</h3>'
+      + '<p>run_id：' + esc(String(req.run_id || '')) + '</p>'
+      + '<p>问题：' + esc(String(req.question || '')) + '</p>'
+      + '<p>答案指纹：' + esc(String(req.answer_sha || '')) + '</p>'
+      + '<hr>'
+      + '<p><label>签署人 <input id="signoff-reviewer" placeholder="姓名/标识"></label></p>'
+      + '<p><label>结论 <select id="signoff-label">'
+      + '<option value="solved">solved</option>'
+      + '<option value="partial">partial</option>'
+      + '<option value="unsolved">unsolved</option>'
+      + '<option value="rejected">rejected</option>'
+      + '</select></label></p>'
+      + '<p><label>备注 <textarea id="signoff-comment" rows="3" placeholder="可选"></textarea></label></p>'
+      + '<p><button id="signoff-submit" onclick="submitSignoff()">确认签署（人类最高权威）</button></p>'
+      + '<p id="signoff-msg" style="opacity:.75"></p>';
+  } catch (e) {
+    box.innerHTML = '<p>读取失败：' + esc(String(e && e.message || e)) + '</p>';
+  }
+}
+
+async function submitSignoff() {
+  const req = await api('/api/signoff/pending');
+  const r = (req && req.request) || {};
+  const reviewer = (document.querySelector('#signoff-reviewer') || {}).value || '';
+  const label = (document.querySelector('#signoff-label') || {}).value || '';
+  const comment = (document.querySelector('#signoff-comment') || {}).value || '';
+  const msg = document.querySelector('#signoff-msg');
+  if (!reviewer.trim()) { if (msg) msg.textContent = '请填写签署人'; return; }
+  try {
+    const j = await api('/api/signoff/sign', { method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ run_id: r.run_id, reviewer: reviewer, label: label, comment: comment }) });
+    if (!j || !j.ok) throw new Error((j && j.error) || '签署失败');
+    await loadSignoff();
+  } catch (e) {
+    if (msg) msg.textContent = '签署失败：' + String(e && e.message || e);
+  }
+}
 
 document.addEventListener('DOMContentLoaded', init);

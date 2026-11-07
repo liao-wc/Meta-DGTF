@@ -9708,6 +9708,15 @@ class Handler(BaseHTTPRequestHandler):
                 d["capability_pareto"] = None
             return self._json(d)
 
+        if p == "/api/signoff/pending":
+            try:
+                from dgtf_v2.human_signoff import lookup as _hs_lookup
+                _reqp = APP_DIR.parent / "docs" / "human_signoff_request_latest.json"
+                _req = json.loads(_reqp.read_text(encoding="utf-8")) if _reqp.is_file() else {}
+                _signed = _hs_lookup(str(_req.get("run_id") or "")) if _req else None
+                return self._json({"ok": True, "request": _req, "signed": _signed})
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/tasks":
             return self._json({"tasks": runner.list_tasks()})
 
@@ -9990,6 +9999,22 @@ class Handler(BaseHTTPRequestHandler):
             self._post_body = b""
         self._post_body_read = True
 
+        if p == "/api/signoff/sign":
+            try:
+                _sd = self._read_json() or {}
+                from dgtf_v2.human_signoff import sign as _hs_sign
+                _reqp = APP_DIR.parent / "docs" / "human_signoff_request_latest.json"
+                _req = json.loads(_reqp.read_text(encoding="utf-8")) if _reqp.is_file() else {}
+                if not _req:
+                    return self._json({"ok": False, "error": "没有待签署请求"}, 404)
+                if str(_sd.get("run_id") or "") != str(_req.get("run_id") or ""):
+                    return self._json({"ok": False, "error": "run_id 不匹配"}, 409)
+                _row = _hs_sign(_req, str(_sd.get("reviewer") or ""), str(_sd.get("label") or ""), str(_sd.get("comment") or ""))
+                return self._json({"ok": True, "signed": _row})
+            except ValueError as exc:
+                return self._json({"ok": False, "error": str(exc)}, 400)
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/app/restart":
             try:
                 _active = [t for t in runner.list_tasks()
