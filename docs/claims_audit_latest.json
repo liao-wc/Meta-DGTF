@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 515,
+ "n": 518,
  "counts": {
-  "mechanism": 375,
+  "mechanism": 378,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -5216,6 +5216,34 @@
     "docs/webauthn_e2e_latest.json"
    ],
    "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C523",
+   "status": "mechanism",
+   "paths": [
+    "docs/update_github_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C524",
+   "status": "mechanism",
+   "paths": [
+    "docs/ots_upgrade_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C525",
+   "status": "mechanism",
+   "paths": [],
+   "exists": 0,
    "missing": [],
    "ok": true
   }
