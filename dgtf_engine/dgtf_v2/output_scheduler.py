@@ -25,7 +25,7 @@ def _answer(pack):
     return ""
 
 
-def schedule(pack: dict) -> dict[str, Any]:
+def schedule(pack: dict, mode: str = "lean") -> dict[str, Any]:
     p = _d(pack)
     stages = {}
     # collect
@@ -74,10 +74,14 @@ def schedule(pack: dict) -> dict[str, Any]:
                 if isinstance(sq, dict):
                     q = str(sq.get("question") or "")
                     kws.update(q[i:i+2] for i in range(0, min(24, len(q)), 2))
-    material_text = "\n\n".join("### 层%s\n%s" % (k, _s(v, 1500)) for k, v in materials.items())
+    # lean：有主答案时不再拼全部过程材料；无主答案才回退材料。
+    if mode == "lean" and primary:
+        material_text = ""
+    else:
+        material_text = "\n\n".join("### 层%s\n%s" % (k, _s(v, 1500)) for k, v in materials.items())
     text = "\n\n".join([
         "## 结论\n\n" + (primary or "（未形成可读结论）"),
-        "## 论证材料\n\n" + (material_text or "- 无"),
+        ("## 论证材料\n\n" + material_text) if material_text else "",
         "## 证据\n\n" + ("\n".join("- " + x for x in evidence) if evidence else "- 无"),
         "## 不确定性\n\n" + ("\n".join("- " + x for x in uncertainty) if uncertainty else "- 无显式不确定性"),
         "## 动作\n\n" + ("\n".join("- " + x for x in actions) if actions else "- 无"),
@@ -92,4 +96,4 @@ def schedule(pack: dict) -> dict[str, Any]:
             "primary": primary, "evidence": evidence,
             "uncertainty": uncertainty, "actions": actions,
             "audit": stages,
-            "note": "输出调度最小版：只调度/抽取，不生成新事实；不宣称答案正确"}
+            "note": "输出调度最小版：lean=有主答案时不拼全量材料；只调度/抽取，不生成新事实"}
