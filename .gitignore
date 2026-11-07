@@ -122,7 +122,4 @@ dgtf_app/anchors/secret key.txt
 llm_sft/_round1_evidence/adapter_*/
 # ③ 本地模型调试用的一次性脚本（_ 前缀 = scratch，不入库）
 scripts/local_model/_*.py
-
-
-
-
+updates/
