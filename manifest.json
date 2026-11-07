@@ -2,11 +2,11 @@
   "schema": "dgtf.update_manifest.v1",
   "version": "2.4.1",
   "url": "https://github.com/liao-wc/Meta-DGTF/releases/download/v2.4.1/dgtf_update_2.4.1.zip",
-  "sha256": "2a69bbdf1e78dad5df05dad3eabddbf80d8196c4765e379216f7fa833a0040a6",
-  "bytes": 74517175,
-  "notes": "Meta-DGTF 2.4.1 clean installable release with updater/rollback",
-  "published_at": "2026-11-07T19:50:00+08:00",
+  "sha256": "3d514872d2d90a583856df18f1634e214037946f64fe486ffcd2478bd68799e2",
+  "bytes": 74519438,
+  "notes": "Meta-DGTF 2.4.1 clean installable release with user-management UI",
+  "published_at": "2026-11-07T20:25:00+08:00",
   "clean": true,
   "release_url": "https://github.com/liao-wc/Meta-DGTF/releases/tag/v2.4.1",
-  "signature": "NbBQU8uwrrJPbBNU7V2CVM+qBZdoxIIXE12YEt1+HMyW66ZHWQl2Gqxlz/BnWKziG330vpXq7k6lm61shN00DQ=="
+  "signature": "EgblCEHe3PfcRc5ShsBpPb5XP8v/9eftJ0Y7Jp9BYJbaZgP2xUee5mQjjgAVq2Yc6/eHR3ZiyIRm/m39dWJ+DQ=="
 }
