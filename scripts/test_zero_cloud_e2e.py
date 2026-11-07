@@ -26,7 +26,7 @@ def main():
     assert len(matrix.get('cases') or []) == 4, matrix
 
     ver = _get('/api/app/version')
-    assert ver.get('ok') and ver.get('current') == '2.3.15', ver
+    assert ver.get('ok') and ver.get('current') == '2.4.0', ver
 
     latest = _get('/api/readout/latest')
     assert latest.get('ok') is True, latest

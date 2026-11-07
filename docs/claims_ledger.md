@@ -498,3 +498,5 @@
 | C490 | 输出模式可见：v2报告与App均显示 output_mode | test | scripts/test_output_mode_visibility.py | mechanism |
 | C491 | 输出模式外部评审包：10例×4模式，标签留空，不冒充通过 | artifact | docs/output_mode_review_pack.csv | mechanism |
 | C492 | 外部验证层：AI/规则自动验证+人类签署最高权；当前人类0签署 | test | scripts/test_external_validation.py | mechanism |
+| C493 | 外部基准适配器：校验/ready/awaiting/invalid，不伪造缺失外部标签 | test | scripts/test_external_benchmark_adapter.py | mechanism |
+| C494 | 外部验证可见：v2报告/App显示状态/权威/人类要求 | test | scripts/test_external_validation_visibility.py | mechanism |
