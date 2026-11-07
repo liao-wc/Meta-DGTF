@@ -1,0 +1,24 @@
+[
+  {
+    "schema": "dgtf.human_signoff.v1",
+    "run_id": "run_20261107_095618_9244_ce64f6b1",
+    "answer_sha": "690fab8d4bbd22f5",
+    "reviewer": "aL",
+    "label": "partial",
+    "comment": "",
+    "signed_at": "2026-11-07T10:46:47",
+    "authority": "human_signoff",
+    "status": "signed"
+  },
+  {
+    "schema": "dgtf.human_signoff.v1",
+    "run_id": "run_20261107_110031_8800_ca49420b",
+    "answer_sha": "bfe48346ada5c0a8",
+    "reviewer": "aL",
+    "label": "unsolved",
+    "comment": "继续优化",
+    "signed_at": "2026-11-07T11:22:35",
+    "authority": "human_signoff",
+    "status": "signed"
+  }
+]

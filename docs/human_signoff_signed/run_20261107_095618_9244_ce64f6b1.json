@@ -1,0 +1,19 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "run_20261107_095618_9244_ce64f6b1",
+  "answer_sha": "690fab8d4bbd22f5",
+  "question": "引擎2.4.0验证",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "signed",
+  "pack": "run_20261107_095618_9244_ce64f6b1_引擎240验证.packed.json",
+  "answer_excerpt": "",
+  "reviewer": "aL",
+  "label": "partial",
+  "signed_at": "2026-11-07T10:46:47"
+}

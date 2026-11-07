@@ -29,5 +29,8 @@
     "rejected"
   ],
   "authority": "human_signoff",
-  "status": "pending"
+  "status": "signed",
+  "reviewer": "aL",
+  "label": "unsolved",
+  "signed_at": "2026-11-07T11:22:35"
 }
