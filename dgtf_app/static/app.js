@@ -8069,6 +8069,7 @@ async function enterNewVersion() {
   } else {
     alert('载入新缓存页面…');
   }
+  window.__skipShutdown = true;
   try { localStorage.setItem('dgtf_version_ack', btn.getAttribute('data-build') || ''); } catch (_) {}
   if (!restarted) {
     setTimeout(function () { location.replace(url || '/'); }, 300);
@@ -8649,4 +8650,36 @@ document.addEventListener('click', function (e) {
   else if (a === 'detail-back') { _extDetail = null; renderExternalValidation(); }
 });
 
+/* 关闭浏览器标签 => 关闭 App + LAN TSA（E2E 页面跳过） */
+function _sendShutdownSignal() {
+  try {
+    if (window.__skipShutdown) return;
+    if (new URLSearchParams(location.search).has('e2e')) return;
+    const t = _csrfCache || '';
+    if (!t) return;
+    try { navigator.sendBeacon('/api/app/beacon-shutdown?csrf=' + encodeURIComponent(t)); } catch (_) {}
+    fetch('/api/app/shutdown', {
+      method: 'POST', keepalive: true,
+      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': t },
+      body: '{}'
+    }).catch(function () {});
+  } catch (_) {}
+}
+window.addEventListener('pagehide', _sendShutdownSignal);
+window.addEventListener('beforeunload', _sendShutdownSignal);
+window.addEventListener('unload', _sendShutdownSignal);
+
+document.addEventListener('DOMContentLoaded', function () {
+  try {
+    ensureCsrf().catch(function () {});
+    if (new URLSearchParams(location.search).has('e2e')) return;
+    ensureCsrf().then(function (t) {
+      return fetch('/api/app/cancel-shutdown', {
+        method: 'POST', keepalive: true,
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': t },
+        body: '{}'
+      });
+    }).catch(function () {});
+  } catch (_) {}
+});
 document.addEventListener('DOMContentLoaded', init);

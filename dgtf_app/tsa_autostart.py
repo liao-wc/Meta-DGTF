@@ -66,3 +66,31 @@ def ensure_lan_tsa(root=None):
             return {'started': True, 'pid': p.pid, 'url': url, 'bind': bind}
         time.sleep(0.25)
     return {'started': True, 'pid': p.pid, 'url': url, 'bind': bind, 'warning': 'health_timeout'}
+
+
+def stop_lan_tsa(root=None):
+    root = Path(root or ROOT)
+    pid_file = root / "dgtf_memory" / "tsa_lan.pid"
+    if not pid_file.is_file():
+        return {"stopped": False, "reason": "no_pid"}
+    try:
+        pid = int(pid_file.read_text(encoding="ascii").strip())
+    except Exception:
+        return {"stopped": False, "reason": "bad_pid"}
+    try:
+        import subprocess as _sp
+        if os.name == "nt":
+            r = _sp.run(["taskkill", "/PID", str(pid), "/F"],
+                        capture_output=True, text=True, timeout=5)
+            if r.returncode != 0:
+                return {"stopped": False, "reason": "taskkill_failed",
+                        "output": (r.stdout or r.stderr or "")[:200]}
+        else:
+            os.kill(pid, 9)
+    except Exception as e:
+        return {"stopped": False, "reason": "kill_failed", "error": str(e)}
+    try:
+        pid_file.unlink()
+    except Exception:
+        pass
+    return {"stopped": True, "pid": pid}
