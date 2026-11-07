@@ -46,6 +46,11 @@ def enrich_oracle_panel(result: dict) -> dict:
         _st.update({"runtime": audit_runtime(result),
                     "pre_output": audit_pre_output(result)})
         result["audit_stages"] = _st
+        try:
+            from dgtf_v2.output_scheduler import schedule as _osch
+            result["output_schedule"] = _osch(result)
+        except Exception:  # noqa: BLE001
+            pass
     except Exception:  # noqa: BLE001
         pass
     return result

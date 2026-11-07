@@ -1,0 +1,95 @@
+# -*- coding: utf-8 -*-
+"""输出调度层最小实现：collect → select → synthesize → constrain → verify → render。"""
+from __future__ import annotations
+from typing import Any
+
+LAYERS = ("0", "1", "both", "all")
+
+
+def _d(v):
+    return v if isinstance(v, dict) else {}
+
+
+def _s(v, limit=0):
+    t = "" if v is None else str(v)
+    return (t[:limit] + "…") if limit and len(t) > limit else t
+
+
+def _answer(pack):
+    for key in ("answer_summary", "standalone_answer", "answer"):
+        v = pack.get(key)
+        if isinstance(v, dict):
+            v = v.get("answer") or v.get("content") or v.get("text")
+        if str(v or "").strip():
+            return str(v).strip()
+    return ""
+
+
+def schedule(pack: dict) -> dict[str, Any]:
+    p = _d(pack)
+    stages = {}
+    # collect
+    views = _d(p.get("views")); dt = _d(p.get("decision_trace")); layers = _d(dt.get("layers"))
+    materials = {}
+    for k in LAYERS:
+        v = views.get(k)
+        t = str(v.get("manifest") or "") if isinstance(v, dict) else ""
+        if not t:
+            t = str(_d(layers.get(k)).get("product") or "")
+        if t.strip():
+            materials[k] = t.strip()
+    stages["collect"] = {"layers": list(materials), "chars": sum(len(x) for x in materials.values())}
+    # select
+    current = _answer(p)
+    best_layer = max(materials, key=lambda k: len(materials.get(k) or ""), default="")
+    primary = current or materials.get(best_layer, "")
+    stages["select"] = {"source": "existing_answer" if current else ("layer:" + best_layer if best_layer else "none"),
+                        "chars": len(primary)}
+    # synthesize (extractive, no fabrication)
+    evidence = []
+    for u in _d(p.get("retrieval")).get("urls") or []:
+        if str(u).strip(): evidence.append(str(u))
+    both = _d(p.get("both_argument")); graph = _d(both.get("argument_graph"))
+    uncertainty = []
+    uncertainty += ["败方：" + _s(x, 200) for x in (graph.get("defeated") or [])]
+    uncertainty += ["悬置：" + _s(x, 200) for x in (graph.get("undecided") or [])]
+    qa = _d(p.get("quality"))
+    if qa.get("answer_ready_reason"):
+        uncertainty.append("未 ready：" + _s(qa.get("answer_ready_reason"), 250))
+    ac = _d(p.get("all_closure"))
+    actions = [_s(x, 250) for x in (ac.get("actions") or []) if str(x).strip()]
+    stages["synthesize"] = {"primary_chars": len(primary), "evidence": len(evidence),
+                            "uncertainty": len(uncertainty), "actions": len(actions)}
+    # constrain
+    notes = []
+    if not primary: notes.append("无主答案，保留空结论")
+    if not evidence: notes.append("无证据，不能标 verified")
+    if not uncertainty: notes.append("无显式不确定性")
+    stages["constrain"] = {"notes": notes}
+    # verify
+    kws = set()
+    for _, pool in _d(p.get("pools")).items():
+        if isinstance(pool, dict):
+            for sq in pool.get("sub_questions") or []:
+                if isinstance(sq, dict):
+                    q = str(sq.get("question") or "")
+                    kws.update(q[i:i+2] for i in range(0, min(24, len(q)), 2))
+    material_text = "\n\n".join("### 层%s\n%s" % (k, _s(v, 1500)) for k, v in materials.items())
+    text = "\n\n".join([
+        "## 结论\n\n" + (primary or "（未形成可读结论）"),
+        "## 论证材料\n\n" + (material_text or "- 无"),
+        "## 证据\n\n" + ("\n".join("- " + x for x in evidence) if evidence else "- 无"),
+        "## 不确定性\n\n" + ("\n".join("- " + x for x in uncertainty) if uncertainty else "- 无显式不确定性"),
+        "## 动作\n\n" + ("\n".join("- " + x for x in actions) if actions else "- 无"),
+    ])
+    cov = round(sum(1 for k in kws if k and k in text) / max(1, len(kws)), 3) if kws else 0.0
+    stages["verify"] = {"coverage": cov, "evidence_n": len(evidence),
+                        "status": "pass" if primary else "warn",
+                        "truthfulness": "extractive_only; unverified"}
+    # render
+    stages["render"] = {"chars": len(text)}
+    return {"schema": "dgtf.output_schedule.v1", "answer": text,
+            "primary": primary, "evidence": evidence,
+            "uncertainty": uncertainty, "actions": actions,
+            "audit": stages,
+            "note": "输出调度最小版：只调度/抽取，不生成新事实；不宣称答案正确"}
