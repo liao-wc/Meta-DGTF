@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.fidelity_gate.v1",
- "ts": "2026-11-07 11:54:24",
+ "ts": "2026-11-07 12:03:47",
  "checks": [
   {
    "name": "trace_invariants",
@@ -34,7 +34,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/claims_audit.py --json docs/claims_audit_latest.json",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 495,\n \"counts\": {\n  \"mechanism\": 355,\n  \"speculative\": 5,\n  \"metaphor\": 1,\n  \"partial\": 9,\n  \"refuted\": 125\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 5,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
+    "stdout_tail": "{\n \"n\": 496,\n \"counts\": {\n  \"mechanism\": 356,\n  \"speculative\": 5,\n  \"metaphor\": 1,\n  \"partial\": 9,\n  \"refuted\": 125\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 5,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
     "stderr_tail": ""
    }
   },
@@ -115,7 +115,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_dao_eml_ab.py",
     "rc": 0,
-    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"0\": 0,\n   \"both\": 1,\n   \"1\": 0,\n   \"all\": 1\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"0\": 0,\n   \"all\": 1,\n   \"1\": 0,\n   \"both\": 1\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -1461,6 +1461,15 @@
    }
   },
   {
+   "name": "combined_signoff",
+   "result": {
+    "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_combined_signoff.py",
+    "rc": 0,
+    "stdout_tail": "TOTAL 0 FAIL combined signoff: rules+ai+benchmark details attached to pending request\n",
+    "stderr_tail": ""
+   }
+  },
+  {
    "name": "human_signoff",
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_human_signoff.py",
@@ -2770,7 +2779,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_zero_cloud_e2e.py",
     "rc": 0,
-    "stdout_tail": "{\"schema\": \"dgtf.zero_cloud_e2e.v1\", \"ts\": \"2026-11-07 11:55:44\", \"ok\": true, \"wall_s\": 0.68, \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.4.0\", \"live_name\": \"run_20261107_110031_8800_ca49420b_自动验证后进入待签署.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
+    "stdout_tail": "{\"schema\": \"dgtf.zero_cloud_e2e.v1\", \"ts\": \"2026-11-07 12:04:39\", \"ok\": true, \"wall_s\": 0.62, \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.4.0\", \"live_name\": \"run_20261107_110031_8800_ca49420b_自动验证后进入待签署.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
     "stderr_tail": ""
    }
   },
@@ -2872,7 +2881,7 @@
  },
  "claims_ledger": true,
  "claims_has_speculative": true,
- "pass": 317,
+ "pass": 318,
  "fail": 0,
  "ok": true
 }

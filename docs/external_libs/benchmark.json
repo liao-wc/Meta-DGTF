@@ -1,6 +1,148 @@
 {
   "schema": "dgtf.external_lib.benchmark.v1",
-  "result": {
+  "results": [
+    {
+      "question": "规则如何影响创新？",
+      "verdict": "partial",
+      "source": "ai:deepseek-chat+qwen-plus",
+      "mode": "current",
+      "case_id": "run_20261106_085514_18256_ede5430e"
+    },
+    {
+      "question": "规则如何影响创新？",
+      "verdict": "partial",
+      "source": "ai:deepseek-chat+qwen-plus",
+      "mode": "hybrid",
+      "case_id": "run_20261106_085514_18256_ede5430e"
+    },
+    {
+      "question": "如何保留退路？",
+      "verdict": "partial",
+      "source": "ai:deepseek-chat+qwen-plus",
+      "mode": "current",
+      "case_id": "run_20261106_085514_23648_93c9aac6"
+    },
+    {
+      "question": "如何保留退路？",
+      "verdict": "partial",
+      "source": "ai:deepseek-chat+qwen-plus",
+      "mode": "hybrid",
+      "case_id": "run_20261106_085514_23648_93c9aac6"
+    },
+    {
+      "question": "规则与创新如何相互塑造？",
+      "verdict": "solved",
+      "source": "ai:deepseek-chat+qwen-plus",
+      "mode": "current",
+      "case_id": "run_20261106_104754_9084_21459f0b"
+    },
+    {
+      "question": "规则与创新如何相互塑造？",
+      "verdict": "partial",
+      "source": "ai:deepseek-chat+qwen-plus",
+      "mode": "hybrid",
+      "case_id": "run_20261106_104754_9084_21459f0b"
+    },
+    {
+      "question": "为什么会出现群体极化？",
+      "verdict": "solved",
+      "source": "ai:deepseek-chat+qwen-plus",
+      "mode": "current",
+      "case_id": "run_20261106_110220_20412_4ea693be"
+    },
+    {
+      "question": "为什么会出现群体极化？",
+      "verdict": "solved",
+      "source": "ai:deepseek-chat+qwen-plus",
+      "mode": "hybrid",
+      "case_id": "run_20261106_110220_20412_4ea693be"
+    },
+    {
+      "question": "如何降低复杂系统风险？",
+      "verdict": "solved",
+      "source": "ai:deepseek-chat+qwen-plus",
+      "mode": "current",
+      "case_id": "run_20261106_110220_28660_0de062fd"
+    },
+    {
+      "question": "如何降低复杂系统风险？",
+      "verdict": "solved",
+      "source": "ai:deepseek-chat+qwen-plus",
+      "mode": "hybrid",
+      "case_id": "run_20261106_110220_28660_0de062fd"
+    },
+    {
+      "question": "如何评估一个方案是否可行？",
+      "verdict": "solved",
+      "source": "ai:deepseek-chat+qwen-plus",
+      "mode": "current",
+      "case_id": "run_20261106_110220_3220_6b51ef03"
+    },
+    {
+      "question": "如何评估一个方案是否可行？",
+      "verdict": "solved",
+      "source": "ai:deepseek-chat+qwen-plus",
+      "mode": "hybrid",
+      "case_id": "run_20261106_110220_3220_6b51ef03"
+    },
+    {
+      "question": "如何设计公平的分配机制？",
+      "verdict": "partial",
+      "source": "ai:deepseek-chat+qwen-plus",
+      "mode": "current",
+      "case_id": "run_20261106_110220_6116_05f58d73"
+    },
+    {
+      "question": "如何设计公平的分配机制？",
+      "verdict": "partial",
+      "source": "ai:deepseek-chat+qwen-plus",
+      "mode": "hybrid",
+      "case_id": "run_20261106_110220_6116_05f58d73"
+    },
+    {
+      "question": "组织如何平衡探索与利用？",
+      "verdict": "partial",
+      "source": "ai:deepseek-chat+qwen-plus",
+      "mode": "current",
+      "case_id": "run_20261106_110220_7988_01bb6d98"
+    },
+    {
+      "question": "组织如何平衡探索与利用？",
+      "verdict": "partial",
+      "source": "ai:deepseek-chat+qwen-plus",
+      "mode": "hybrid",
+      "case_id": "run_20261106_110220_7988_01bb6d98"
+    },
+    {
+      "question": "如何在不确定中决策？",
+      "verdict": "partial",
+      "source": "ai:deepseek-chat+qwen-plus",
+      "mode": "current",
+      "case_id": "run_20261106_110220_8988_1916106a"
+    },
+    {
+      "question": "如何在不确定中决策？",
+      "verdict": "partial",
+      "source": "ai:deepseek-chat+qwen-plus",
+      "mode": "hybrid",
+      "case_id": "run_20261106_110220_8988_1916106a"
+    },
+    {
+      "question": "如何判断理论是否可证伪？",
+      "verdict": "solved",
+      "source": "ai:deepseek-chat+qwen-plus",
+      "mode": "current",
+      "case_id": "run_20261106_110840_14700_fd896e61"
+    },
+    {
+      "question": "如何判断理论是否可证伪？",
+      "verdict": "partial",
+      "source": "ai:deepseek-chat+qwen-plus",
+      "mode": "hybrid",
+      "case_id": "run_20261106_110840_14700_fd896e61"
+    }
+  ],
+  "summary": {
     "schema": "dgtf.external_benchmark_validation.v1",
     "n": 20,
     "valid": true,
