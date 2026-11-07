@@ -2006,4 +2006,10 @@ body.stage-empty main.stage{padding-bottom:0}
 .corner-actions.right{left:auto;right:14px}
 .close-service{color:#ffb4b4;border-color:rgba(255,120,120,.35)}
 .close-service:hover{color:#fff;background:rgba(190,40,40,.72);border-color:rgba(255,120,120,.8)}
+.power-menu{position:fixed;right:14px;top:54px;z-index:46;display:flex;flex-direction:column;gap:4px;
+  min-width:120px;padding:6px;border-radius:10px;border:1px solid rgba(255,255,255,.16);
+  background:rgba(20,22,28,.96);box-shadow:0 12px 32px rgba(0,0,0,.45)}
+.power-menu button{text-align:left;padding:8px 12px;border-radius:7px;background:transparent;color:#e9edf5;border:0}
+.power-menu button:hover{background:rgba(255,255,255,.10)}
+.power-menu button[data-power-action="shutdown"]:hover{background:rgba(190,40,40,.55);color:#fff}
 
