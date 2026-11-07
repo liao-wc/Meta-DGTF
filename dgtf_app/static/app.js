@@ -8834,18 +8834,66 @@ document.addEventListener('click', function (e) {
 
 /* 不在 pagehide/beforeunload 自动停服务，避免“自己断掉”。
    停止服务请运行 scripts/stop_app.ps1。 */
-async function shutdownAppExplicit() {
-  if (!confirm('确认关闭 App 和 LAN TSA？关闭后需要重新启动。')) return;
+function _setPowerMenu(open) {
+  const m = document.querySelector('#power-menu');
+  if (m) m.classList.toggle('hidden', !open);
+}
+function _currentToken() {
+  try { return new URLSearchParams(location.search).get('t') || ''; } catch (_) { return ''; }
+}
+async function shutdownFromPower() {
+  if (!confirm('确认关机？将停止 App 和 LAN TSA，并尝试关闭本标签页。')) return;
+  _setPowerMenu(false);
   try {
-    await api('/api/app/shutdown', { method: 'POST', body: JSON.stringify({ reason: 'close-button' }) });
-    alert('App 正在关闭。');
+    await api('/api/app/shutdown', { method: 'POST', body: JSON.stringify({ reason: 'power-shutdown' }) });
+  } catch (_) {}
+  setTimeout(function () {
+    try { window.close(); } catch (_) {}
+    if (!window.closed) {
+      document.body.innerHTML = '<div style="padding:40px;color:#ddd;background:#111;height:100vh">服务已关闭。浏览器不允许脚本关闭未由脚本打开的标签页，请手动关闭本标签。</div>';
+    }
+  }, 800);
+}
+async function restartFromPower() {
+  if (!confirm('确认重启？当前标签页会自动重新加载。')) return;
+  _setPowerMenu(false);
+  try {
+    await api('/api/app/restart', { method: 'POST', body: JSON.stringify({ reason: 'power-restart' }) });
   } catch (e) {
-    alert('关闭失败：' + (e && e.message || e));
+    alert('重启请求失败：' + (e && e.message || e));
+    return;
   }
+  const token = _currentToken();
+  const deadline = Date.now() + 120000;
+  const poll = function () {
+    fetch('/api/health?t=' + encodeURIComponent(token), { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && d.ok) { location.reload(); return; }
+        throw new Error('not ready');
+      })
+      .catch(function () {
+        if (Date.now() < deadline) setTimeout(poll, 1000);
+        else alert('重启超时，请用快捷方式重新打开。');
+      });
+  };
+  setTimeout(poll, 1000);
 }
 document.addEventListener('click', function (e) {
-  const b = e.target && e.target.closest ? e.target.closest('#close-service-btn') : null;
-  if (b) { e.preventDefault(); shutdownAppExplicit(); }
+  const menu = document.querySelector('#power-menu');
+  const btn = e.target && e.target.closest ? e.target.closest('#close-service-btn') : null;
+  if (btn) { e.preventDefault(); _setPowerMenu(menu && menu.classList.contains('hidden')); return; }
+  const act = e.target && e.target.closest ? e.target.closest('[data-power-action]') : null;
+  if (act) {
+    e.preventDefault();
+    if (act.getAttribute('data-power-action') === 'shutdown') shutdownFromPower();
+    else if (act.getAttribute('data-power-action') === 'restart') restartFromPower();
+    return;
+  }
+  if (menu && !menu.classList.contains('hidden') && !menu.contains(e.target)) _setPowerMenu(false);
+});
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') _setPowerMenu(false);
 });
 document.addEventListener('DOMContentLoaded', function () {
   try {

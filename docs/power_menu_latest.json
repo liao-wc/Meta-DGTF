@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "menu": [
+    "关机",
+    "重启"
+  ],
+  "restart_ok": true,
+  "tab_preserved": true,
+  "port": 8899
+}
