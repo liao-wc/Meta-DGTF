@@ -106,7 +106,7 @@ class RFC3161Provider(TimestampProvider):
             try:
                 stamper = RemoteTimestamper(self.tsa_url, hashname="sha256",
                                             include_tsa_certificate=True,
-                                            timeout=20 + attempt * 10)
+                                            timeout=8 + attempt * 4)
                 token = stamper(raw)
                 from dgtf_v2.rfc3161_verify import verify_token
                 cert_pem, ca_pem = _rfc3161_certs(self.tsa_url)
@@ -163,19 +163,34 @@ def load_config() -> dict:
 
 
 def anchor(record_hash: str, provider: str = "mock", tsa_url: str = "") -> dict:
-    cfg = load_config() if (not provider or not tsa_url) else {}
+    cfg = load_config()
     provider = provider or cfg.get("provider") or "mock"
     tsa_url = tsa_url or cfg.get("tsa_url") or ""
     if not str(record_hash or "").strip():
         return {"status": "failed", "trusted": False, "error": "empty_hash"}
+    primary = {}
     try:
-        return _provider(provider, tsa_url).request(str(record_hash))
+        primary = _provider(provider, tsa_url).request(str(record_hash))
     except NotImplementedError as e:
-        return {"status": "not_configured", "trusted": False,
-                "provider": str(provider), "error": str(e)}
+        primary = {"status": "not_configured", "trusted": False,
+                   "provider": str(provider), "error": str(e)}
     except Exception as e:  # noqa: BLE001
-        return {"status": "failed", "trusted": False, "provider": str(provider),
-                "error": f"{type(e).__name__}: {e}"}
+        primary = {"status": "failed", "trusted": False, "provider": str(provider),
+                   "error": f"{type(e).__name__}: {e}"}
+    if primary.get("trusted") and primary.get("status") in ("rfc3161_verified", "lan_verified", "mock_verified"):
+        return primary
+    fb = cfg.get("fallback") or {}
+    if (str(provider).lower() == "rfc3161"
+            and str(fb.get("provider") or "").lower() == "lan"
+            and str(fb.get("tsa_url") or "").strip()):
+        try:
+            lan = LANTSAProvider(str(fb.get("tsa_url"))).request(str(record_hash))
+            lan["fallback_from"] = str(provider)
+            lan["fallback_reason"] = str(primary.get("error") or primary.get("status") or "primary_untrusted")
+            return lan
+        except Exception as e:  # noqa: BLE001
+            primary["fallback_error"] = f"{type(e).__name__}: {e}"
+    return primary
 
 
 def verify(record_hash: str, info: dict) -> dict:

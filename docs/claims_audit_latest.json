@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 508,
+ "n": 509,
  "counts": {
-  "mechanism": 368,
+  "mechanism": 369,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -5144,6 +5144,16 @@
    "status": "mechanism",
    "paths": [
     "docs/pending_sign_e2e_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C516",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_timestamp_fallback.py"
    ],
    "exists": 1,
    "missing": [],
