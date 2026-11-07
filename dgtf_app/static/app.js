@@ -8256,6 +8256,10 @@ function selectSigned(id) {
 function renderSignoff() {
   const box = document.querySelector('#signoff-body');
   if (!box) return;
+  ['pending','signed'].forEach(function (k) {
+    const el = document.querySelector('#signoff-tab-' + k);
+    if (el) el.classList.toggle('active', k === _signoffView);
+  });
   const pending = _signoffData.pending || [];
   const signed = _signoffData.signed || [];
   const pc = document.querySelector('#signoff-pending-count');
