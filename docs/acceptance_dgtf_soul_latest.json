@@ -1,7 +1,7 @@
 {
   "schema": "dgtf.soul_acceptance.v1",
-  "ts": "2026-11-07 20:56:00",
-  "ok": true,
+  "ts": "2026-11-07 21:01:32",
+  "ok": false,
   "checks": [
     {
       "name": "layer_one_round_source",
@@ -1248,10 +1248,10 @@
       "cmd": [
         "scripts/test_zero_cloud_e2e.py"
       ],
-      "rc": 0,
-      "stdout_tail": "\"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.4.1\", \"live_name\": \"run_20261107_124712_24616_38b3968d_强追溯验证.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
-      "stderr_tail": "",
-      "ok": true
+      "rc": 1,
+      "stdout_tail": "",
+      "stderr_tail": "a\\Local\\Programs\\Python\\Python313\\Lib\\urllib\\request.py\", line 1366, in https_open\n    return self.do_open(http.client.HTTPSConnection, req,\n           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                        context=self._context)\n                        ^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\urllib\\request.py\", line 1321, in do_open\n    raise URLError(err)\nurllib.error.URLError: <urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>\n",
+      "ok": false
     },
     {
       "name": "visit_contract_dry",

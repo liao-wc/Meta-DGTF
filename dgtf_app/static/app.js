@@ -8832,54 +8832,20 @@ document.addEventListener('click', function (e) {
   else if (a === 'detail-back') { _extDetail = null; renderExternalValidation(); }
 });
 
-/* 关闭标签：二次确认后关闭 App + LAN TSA；无交互的 pagehide 不关闭 */
-window.__confirmUnload = false;
-window.__userInteracted = false;
-window.__reloadAllowed = false;
-try {
-  ["pointerdown", "keydown", "touchstart"].forEach(function (ev) {
-    document.addEventListener(ev, function () { window.__userInteracted = true; }, true);
-  });
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'F5' || ((e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === 'r')) {
-      window.__reloadAllowed = true;
-    }
-  }, true);
-  if (window.navigation && window.navigation.addEventListener) {
-    window.navigation.addEventListener('navigate', function (e) {
-      if (e && e.navigationType === 'reload') window.__reloadAllowed = true;
-    });
-  }
-} catch (_) {}
-function _sendShutdownSignal() {
+/* 浏览器无法可靠区分“刷新”和“关闭标签”的 beforeunload；
+   因此不再弹确认，也不再自动停服务。停服务请用 scripts/stop_app.ps1。 */
+document.addEventListener('DOMContentLoaded', function () {
   try {
-    if (window.__skipShutdown || window.__reloadAllowed || !window.__confirmUnload) return;
+    ensureCsrf().catch(function () {});
     if (new URLSearchParams(location.search).has('e2e')) return;
-    const t = _csrfCache || '';
-    if (!t) return;
-    try { navigator.sendBeacon('/api/app/beacon-shutdown?csrf=' + encodeURIComponent(t) + '&reason=confirmed-pagehide'); } catch (_) {}
-    fetch('/api/app/shutdown', {
-      method: 'POST', keepalive: true,
-      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': t },
-      body: JSON.stringify({ reason: 'confirmed-pagehide' })
+    ensureCsrf().then(function (t) {
+      return fetch('/api/app/cancel-shutdown', {
+        method: 'POST', keepalive: true,
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': t },
+        body: '{}'
+      });
     }).catch(function () {});
   } catch (_) {}
-}
-function _askCloseConfirm(e) {
-  try {
-    if (window.__skipShutdown || window.__reloadAllowed) return;
-    if (new URLSearchParams(location.search).has('e2e')) return;
-    if (!window.__userInteracted) return;
-    window.__confirmUnload = true;
-    const msg = '关闭这个标签会停止 App 和 LAN TSA。确认关闭？';
-    e.preventDefault();
-    e.returnValue = msg;
-    return msg;
-  } catch (_) {}
-}
-window.addEventListener('beforeunload', _askCloseConfirm);
-window.addEventListener('pagehide', function () {
-  if (window.__confirmUnload) _sendShutdownSignal();
 });
 document.addEventListener('DOMContentLoaded', function () {
   try {
