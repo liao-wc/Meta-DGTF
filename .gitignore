@@ -123,3 +123,7 @@ llm_sft/_round1_evidence/adapter_*/
 # ③ 本地模型调试用的一次性脚本（_ 前缀 = scratch，不入库）
 scripts/local_model/_*.py
 updates/
+# 私有本地产物（不随任何发布/仓库分发）
+backups/
+release_private/
+

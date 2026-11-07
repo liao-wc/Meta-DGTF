@@ -4801,6 +4801,7 @@ const SHEET_TITLES = {
   'view-local': '本地资料库',
   'view-web': '联网检索库',
   'view-signoff': '人类签署',
+  'view-backup': '备份恢复',
   'view-external': '外部验证',
   'view-agent': 'Agent 面板',
   'adv-group-page': '高级参数',      // 分组名由页内小标题承担，顶部不重复
@@ -4821,6 +4822,68 @@ function setSheetClose(back) {
   b.dataset.tip = back ? '返回上一级（不保存）' : '关闭面板（Esc）';
   b.setAttribute('aria-label', back ? '返回上一级' : '关闭面板');
 }
+
+async function loadBackup() {
+  const box = document.querySelector('#backup-body');
+  if (!box) return;
+  box.innerHTML = '<p class="signoff-hint">读取备份列表…</p>';
+  try {
+    const d = await api('/api/backup/list');
+    const rows = d.backups || [];
+    let h = '<h3>备份列表</h3>';
+    if (!rows.length) h += '<p class="signoff-hint">还没有备份。输入密码后创建。</p>';
+    else {
+      h += '<table><tr><th>文件</th><th>大小</th><th>SHA256</th><th>操作</th></tr>';
+      for (const b of rows) {
+        h += '<tr><td>' + esc(b.name) + '</td><td>' + Math.round((b.bytes || 0) / 1024) + ' KB</td>'
+          + '<td><code>' + esc(String(b.sha256 || '').slice(0, 16)) + '…</code></td>'
+          + '<td><button class="ghost" data-bk-action="verify" data-bk-name="' + esc(b.name) + '">校验</button> '
+          + '<button class="danger" data-bk-action="restore" data-bk-name="' + esc(b.name) + '">恢复</button></td></tr>';
+      }
+      h += '</table>';
+    }
+    h += '<p class="signoff-hint">恢复会覆盖 docs 账本/签署/用户配置，并提示重启 App；请先创建新备份。</p>';
+    box.innerHTML = h;
+  } catch (e) { box.innerHTML = '<p>读取失败：' + esc(e && e.message || e) + '</p>'; }
+}
+async function createBackup() {
+  const pw = (document.querySelector('#backup-pw') || {}).value || '';
+  const msg = document.querySelector('#backup-msg');
+  if (msg) msg.textContent = '创建中…';
+  try {
+    const d = await api('/api/backup/create', { method: 'POST', body: JSON.stringify({ password: pw }) });
+    if (msg) msg.textContent = '已创建：' + d.name;
+    await loadBackup();
+  } catch (e) { if (msg) msg.textContent = '创建失败：' + (e && e.message || e); }
+}
+async function verifyBackup(name) {
+  const pw = prompt('输入备份密码（校验用）');
+  if (pw === null) return;
+  const msg = document.querySelector('#backup-msg');
+  try {
+    const d = await api('/api/backup/verify', { method: 'POST', body: JSON.stringify({ name: name, password: pw }) });
+    if (msg) msg.textContent = '校验通过：' + (d.verify && d.verify.files ? d.verify.files.length : '') + ' 个文件';
+  } catch (e) { if (msg) msg.textContent = '校验失败：' + (e && e.message || e); }
+}
+async function restoreBackup(name) {
+  const pw = prompt('输入备份密码（恢复将覆盖当前账本/签署/用户配置）');
+  if (pw === null) return;
+  if (prompt('危险：输入 RESTORE 确认恢复 ' + name) !== 'RESTORE') return;
+  const msg = document.querySelector('#backup-msg');
+  try {
+    const d = await api('/api/backup/restore', { method: 'POST', body: JSON.stringify({ name: name, password: pw, confirm: 'RESTORE' }) });
+    if (msg) msg.textContent = '恢复完成，请重启 App：' + (d.note || '');
+  } catch (e) { if (msg) msg.textContent = '恢复失败：' + (e && e.message || e); }
+}
+document.addEventListener('click', function (e) {
+  const b = e.target && e.target.closest ? e.target.closest('[data-bk-action]') : null;
+  if (!b) return;
+  const a = b.getAttribute('data-bk-action');
+  if (a === 'refresh') loadBackup();
+  else if (a === 'create') createBackup();
+  else if (a === 'verify') verifyBackup(b.getAttribute('data-bk-name') || '');
+  else if (a === 'restore') restoreBackup(b.getAttribute('data-bk-name') || '');
+});
 
 function openSheet(key) {
   const sheet = $('#sheet');
@@ -4857,6 +4920,7 @@ function openSheet(key) {
   if (key === 'view-local') loadLocal();
   if (key === 'view-web') loadWeb();
   if (key === 'view-signoff') loadSignoff();
+  if (key === 'view-backup') loadBackup();
   if (key === 'view-external') loadExternalValidation();
   /* Agent 面板：每次切进来都拉一次最新任务/结果/知识（只读接口，失败不阻断） */
   if (key === 'view-agent') { loadAgent(); loadGitStatus(); }

@@ -1,0 +1,7 @@
+{
+  "ok": true,
+  "has_list": true,
+  "has_restore": true,
+  "has_backup": true,
+  "screenshot": "docs/backup_restore_ui.png"
+}

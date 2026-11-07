@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parent.parent
 EXCLUDE_DIRS = {'.git', '__pycache__', '_audit_tmp', 'dgtf_memory', 'outputs', 'runs', 'docs',
                 'cache', 'updates', 'backups', '_archive', 'archive', 'models',
                 'local_model', 'dgtf_local_llm', 'llm_sft', 'bench', 'benchmarks',
-                'research', '.workbuddy', 'node_modules'}
+                'research', '.workbuddy', 'node_modules', 'release_private', 'backups'}
 EXCLUDE_FILE_SUFFIX = {'.pyc', '.pyo', '.log', '.tmp', '.pem', '.key'}
 
 INSTALL = r'''param([switch]$NoDeps, [switch]$NoShortcut)

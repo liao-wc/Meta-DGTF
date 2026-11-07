@@ -541,3 +541,4 @@
 | C534 | 人类签署备注在已签署详情中显示；签名仍为 ed25519-human | test | docs/signoff_comment_ui_latest.json | mechanism |
 | C535 | 首屏欢迎语+输入框整体在视口上下左右居中 | test | docs/home_center_latest.json | mechanism |
 | C536 | 首屏以输入框为基准整体居中（欢迎语在上方） | test | docs/home_center_latest.json | mechanism |
+| C537 | P1/P2：冷启TSA、密钥备份恢复、私有包、多签署样本、App备份恢复、历史文档清理 | test | docs/*_latest.json | mechanism |

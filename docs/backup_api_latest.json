@@ -1,0 +1,22 @@
+{
+  "ok": true,
+  "create": {
+    "name": "dgtf_backup_20261107_233009.dgtfbak",
+    "bytes": 18020
+  },
+  "verify": {
+    "ok": true,
+    "verify": {
+      "ok": true,
+      "schema": "dgtf.backup.v1",
+      "files": 13,
+      "bad": []
+    }
+  },
+  "restore_guard_status": 400,
+  "restore_guard": {
+    "ok": false,
+    "error": "confirm_required"
+  },
+  "note": "live restore deliberately not executed; confirm guard verified"
+}
