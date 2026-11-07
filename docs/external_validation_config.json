@@ -1,0 +1,20 @@
+{
+  "rules": {
+    "enabled": true,
+    "require_answer": true,
+    "require_evidence": false,
+    "require_uncertainty": false
+  },
+  "ai": {
+    "enabled": true,
+    "reviewers": [
+      "dsh"
+    ],
+    "sample_size": 10
+  },
+  "benchmark": {
+    "enabled": true,
+    "min_records": 10,
+    "source": "ai-proxy"
+  }
+}

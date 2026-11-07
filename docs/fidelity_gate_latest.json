@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.fidelity_gate.v1",
- "ts": "2026-11-07 12:39:15",
+ "ts": "2026-11-07 12:48:36",
  "checks": [
   {
    "name": "trace_invariants",
@@ -34,7 +34,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/claims_audit.py --json docs/claims_audit_latest.json",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 496,\n \"counts\": {\n  \"mechanism\": 356,\n  \"speculative\": 5,\n  \"metaphor\": 1,\n  \"partial\": 9,\n  \"refuted\": 125\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 5,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
+    "stdout_tail": "{\n \"n\": 497,\n \"counts\": {\n  \"mechanism\": 357,\n  \"speculative\": 5,\n  \"metaphor\": 1,\n  \"partial\": 9,\n  \"refuted\": 125\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 5,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
     "stderr_tail": ""
    }
   },
@@ -115,7 +115,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_dao_eml_ab.py",
     "rc": 0,
-    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"1\": 0,\n   \"all\": 1,\n   \"0\": 0,\n   \"both\": 1\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"0\": 0,\n   \"both\": 1,\n   \"1\": 0,\n   \"all\": 1\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -124,7 +124,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_state_route_ab.py",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 20,\n \"skipped_layers_total\": 3,\n \"risk_rows\": 0,\n \"examples\": [\n  {\n   \"pack\": \"run_20261107_110031_8800_ca49420b_自动验证后进入待签署.packed.json\",\n   \"qtype\": \"fact\",\n   \"actual\": [\n    \"1\",\n    \"0\"\n   ],\n   \"selected\": [\n    \"1\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"run_20261107_095618_9244_ce64f6b1_引擎240验证.packed.json\",\n   \"qtype\": \"fact\",\n   \"actual\": [\n    \"1\",\n    \"0\"\n   ],\n   \"selected\": [\n    \"1\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"run_20261107_094724_12904_eb5138c0_外部验证接入验证.packed.json\",\n   \"qtype\": \"fact\",\n   \"actual\": [\n    \"1\",\n    \"0\"\n   ],\n   \"selected\": [\n    \"1\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"run_20261107_084740_3336_f6d7a02d_模式hybrid端到端.packed.json\",\n   \"qtype\": \"fact\",\n   \"actual\": [\n    \"1\",\n    \"0\"\n   ],\n   \"selected\": [\n    \"1\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"run_20261107_084704_22096_0dc20136_模式full端到端.packed.json\",\n   \"qtype\": \"fact\",\n   \"actual\": [\n    \"1\",\n    \"0\"\n   ],\n   \"selected\": [\n    \"1\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  }\n ]\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"n\": 20,\n \"skipped_layers_total\": 3,\n \"risk_rows\": 0,\n \"examples\": [\n  {\n   \"pack\": \"run_20261107_124712_24616_38b3968d_强追溯验证.packed.json\",\n   \"qtype\": \"fact\",\n   \"actual\": [\n    \"1\",\n    \"0\"\n   ],\n   \"selected\": [\n    \"1\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"run_20261107_110031_8800_ca49420b_自动验证后进入待签署.packed.json\",\n   \"qtype\": \"fact\",\n   \"actual\": [\n    \"1\",\n    \"0\"\n   ],\n   \"selected\": [\n    \"1\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"run_20261107_095618_9244_ce64f6b1_引擎240验证.packed.json\",\n   \"qtype\": \"fact\",\n   \"actual\": [\n    \"1\",\n    \"0\"\n   ],\n   \"selected\": [\n    \"1\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"run_20261107_094724_12904_eb5138c0_外部验证接入验证.packed.json\",\n   \"qtype\": \"fact\",\n   \"actual\": [\n    \"1\",\n    \"0\"\n   ],\n   \"selected\": [\n    \"1\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"run_20261107_084740_3336_f6d7a02d_模式hybrid端到端.packed.json\",\n   \"qtype\": \"fact\",\n   \"actual\": [\n    \"1\",\n    \"0\"\n   ],\n   \"selected\": [\n    \"1\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  }\n ]\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -151,7 +151,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_layer_scheduler_replay.py",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 20,\n \"entries\": 45,\n \"planned_skips\": 0,\n \"risk_rows\": 0,\n \"guard\": {},\n \"examples\": [\n  {\n   \"route\": [\n    \"1\",\n    \"0\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"run_20261107_110031_8800_ca49420b_自动验证后进入待签署.packed.json\"\n  },\n  {\n   \"route\": [\n    \"1\",\n    \"0\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"run_20261107_095618_9244_ce64f6b1_引擎240验证.packed.json\"\n  },\n  {\n   \"route\": [\n    \"1\",\n    \"0\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"run_20261107_094724_12904_eb5138c0_外部验证接入验证.packed.json\"\n  },\n  {\n   \"route\": [\n    \"1\",\n    \"0\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"run_20261107_084740_3336_f6d7a02d_模式hybrid端到端.packed.json\"\n  }\n ]\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"n\": 20,\n \"entries\": 45,\n \"planned_skips\": 0,\n \"risk_rows\": 0,\n \"guard\": {},\n \"examples\": [\n  {\n   \"route\": [\n    \"1\",\n    \"0\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"run_20261107_124712_24616_38b3968d_强追溯验证.packed.json\"\n  },\n  {\n   \"route\": [\n    \"1\",\n    \"0\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"run_20261107_110031_8800_ca49420b_自动验证后进入待签署.packed.json\"\n  },\n  {\n   \"route\": [\n    \"1\",\n    \"0\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"run_20261107_095618_9244_ce64f6b1_引擎240验证.packed.json\"\n  },\n  {\n   \"route\": [\n    \"1\",\n    \"0\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"run_20261107_094724_12904_eb5138c0_外部验证接入验证.packed.json\"\n  }\n ]\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -1470,6 +1470,15 @@
    }
   },
   {
+   "name": "trace_chain",
+   "result": {
+    "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_trace_chain.py",
+    "rc": 0,
+    "stdout_tail": "TOTAL 0 FAIL strong trace: run_id, artifact sha, signoff chain prev/record hash\n",
+    "stderr_tail": ""
+   }
+  },
+  {
    "name": "human_signoff",
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_human_signoff.py",
@@ -2779,7 +2788,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_zero_cloud_e2e.py",
     "rc": 0,
-    "stdout_tail": "{\"schema\": \"dgtf.zero_cloud_e2e.v1\", \"ts\": \"2026-11-07 12:40:30\", \"ok\": true, \"wall_s\": 2.77, \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.4.0\", \"live_name\": \"run_20261107_110031_8800_ca49420b_自动验证后进入待签署.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
+    "stdout_tail": "{\"schema\": \"dgtf.zero_cloud_e2e.v1\", \"ts\": \"2026-11-07 12:49:35\", \"ok\": true, \"wall_s\": 0.67, \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.4.0\", \"live_name\": \"run_20261107_124712_24616_38b3968d_强追溯验证.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
     "stderr_tail": ""
    }
   },
@@ -2881,7 +2890,7 @@
  },
  "claims_ledger": true,
  "claims_has_speculative": true,
- "pass": 318,
+ "pass": 319,
  "fail": 0,
  "ok": true
 }

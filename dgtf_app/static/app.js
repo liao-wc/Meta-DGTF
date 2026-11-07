@@ -8199,6 +8199,10 @@ function selectSigned(id) {
     + '<p>人类结论：<b>' + _sigEsc(row.label || '') + '</b></p>'
     + '<p>签署人：' + _sigEsc(row.reviewer || '') + '　时间：' + _sigEsc(row.signed_at || '') + '</p>'
     + '<p>备注：' + _sigEsc(row.comment || '无') + '</p>'
+    + (row.artifact_trace ? ('<div class="signoff-auto"><h4>产物追溯</h4>'
+        + '<p>run_id：' + _sigEsc(row.artifact_trace.run_id || row.run_id || '') + '</p>'
+        + '<p>md sha256：' + _sigEsc(row.artifact_trace.md_sha256 || '-') + '</p>'
+        + '<p>packed sha256：' + _sigEsc(row.artifact_trace.packed_sha256 || '-') + '</p></div>') : '')
     + '<p>权威：human_signoff（最高）</p>';
   det.classList.remove('hidden');
 }

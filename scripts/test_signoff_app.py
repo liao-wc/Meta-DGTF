@@ -15,6 +15,7 @@ assert '_sigAutoHtml' in js and '自动验证详情' in js and '已签署详情'
 assert '已签署 · ' in js and "querySelector('#detail')" in js
 assert 'x.question' in js and 'req.question' in js
 assert '_sigOverallComment' in js and '综合评语' in js
+assert '产物追溯' in js and 'md_sha256' in js and 'packed_sha256' in js
 css=(ROOT/'dgtf_app/static/style.css').read_text(encoding='utf-8')
 assert 'signoff-hint' in css and 'font-size: 12px' in css and '#9aa0a6' in css
 assert 'class="signoff-hint"' in js

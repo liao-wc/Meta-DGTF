@@ -509,3 +509,4 @@
 | C501 | 外部验证三模块页面内配置：规则/AI双评/外部基准，GET/POST config | test | scripts/test_external_config.py | mechanism |
 | C502 | 外部验证独立库：rules/ai/benchmark 各自结果文件与页面 | test | docs/external_libs | mechanism |
 | C503 | 待签署请求附三模块综合详情（rules/ai/benchmark） | test | scripts/test_combined_signoff.py | mechanism |
+| C504 | 强追溯：provenance.run_id + md/packed sha256侧车 + 签署账本hash链 | test | scripts/test_trace_chain.py | mechanism |
