@@ -8249,6 +8249,90 @@ document.addEventListener('click', function (e) {
 });
 
 
+let _extData = null;
+let _extCfg = null;
+let _extEditSection = '';
+
+function _extBool(v) { return v ? '开' : '关'; }
+
+function _extCardsHtml() {
+  const c = _extCfg || {};
+  const r = c.rules || {};
+  const a = c.ai || {};
+  const b = c.benchmark || {};
+  const btn = function (sec) {
+    return '<button class="ghost" data-ext-action="edit" data-section="' + sec + '">设置</button>';
+  };
+  return '<div class="signoff-auto"><h4>规则验证 ' + btn('rules') + '</h4>'
+    + '<p>启用：' + _extBool(r.enabled) + '　要求答案：' + _extBool(r.require_answer)
+    + '　要求证据：' + _extBool(r.require_evidence) + '　要求不确定性：' + _extBool(r.require_uncertainty) + '</p></div>'
+    + '<div class="signoff-auto"><h4>AI 双评 ' + btn('ai') + '</h4>'
+    + '<p>启用：' + _extBool(a.enabled) + '　评审：' + esc(String((a.reviewers || []).join(' + ') || '-'))
+    + '　样本数：' + esc(String(a.sample_size || 10)) + '</p></div>'
+    + '<div class="signoff-auto"><h4>外部基准 ' + btn('benchmark') + '</h4>'
+    + '<p>启用：' + _extBool(b.enabled) + '　最少记录：' + esc(String(b.min_records || 0))
+    + '　来源：' + esc(String(b.source || '-')) + '</p></div>';
+}
+
+function _extEditorHtml() {
+  const c = _extCfg || {};
+  if (!_extEditSection) return '';
+  let f = '<div class="signoff-auto"><h4>设置：' + esc(_extEditSection) + '</h4>';
+  if (_extEditSection === 'rules') {
+    const r = c.rules || {};
+    f += '<p><label><input type="checkbox" id="ext-r-enabled" ' + (r.enabled ? 'checked' : '') + '> 启用规则</label></p>'
+      + '<p><label><input type="checkbox" id="ext-r-answer" ' + (r.require_answer ? 'checked' : '') + '> 要求答案存在</label></p>'
+      + '<p><label><input type="checkbox" id="ext-r-evidence" ' + (r.require_evidence ? 'checked' : '') + '> 要求证据</label></p>'
+      + '<p><label><input type="checkbox" id="ext-r-unc" ' + (r.require_uncertainty ? 'checked' : '') + '> 要求声明不确定性</label></p>';
+  } else if (_extEditSection === 'ai') {
+    const a = c.ai || {};
+    const rev = a.reviewers || [];
+    f += '<p><label><input type="checkbox" id="ext-ai-enabled" ' + (a.enabled ? 'checked' : '') + '> 启用 AI 双评</label></p>'
+      + '<p><label><input type="checkbox" id="ext-ai-dsh" ' + (rev.indexOf('dsh') >= 0 ? 'checked' : '') + '> DSH</label>'
+      + ' <label><input type="checkbox" id="ext-ai-qwen" ' + (rev.indexOf('qwen') >= 0 ? 'checked' : '') + '> Qwen</label></p>'
+      + '<p><label>样本数 <input id="ext-ai-sample" type="number" min="1" max="100" value="' + esc(String(a.sample_size || 10)) + '"></label></p>';
+  } else {
+    const b = c.benchmark || {};
+    f += '<p><label><input type="checkbox" id="ext-b-enabled" ' + (b.enabled ? 'checked' : '') + '> 启用外部基准</label></p>'
+      + '<p><label>最少记录 <input id="ext-b-min" type="number" min="0" value="' + esc(String(b.min_records || 0)) + '"></label></p>'
+      + '<p><label>来源 <input id="ext-b-source" value="' + esc(String(b.source || '')) + '"></label></p>';
+  }
+  f += '<p><button class="ghost" data-ext-action="save" data-section="' + esc(_extEditSection) + '">保存</button> '
+    + '<button class="ghost" data-ext-action="cancel">取消</button></p>'
+    + '<p id="ext-msg" class="signoff-hint"></p></div>';
+  return f;
+}
+
+function _extDetailHtml(rows) {
+  let h = '<hr><h3>自动验证明细</h3>';
+  if (!rows.length) return h + '<p class="signoff-hint">暂无自动验证记录。</p>';
+  for (const r of rows) {
+    h += '<p><b>' + esc(String(r.case_id || '')) + '</b>'
+      + '　模式：' + esc(String(r.mode || ''))
+      + '　状态：' + esc(String(r.status || ''))
+      + '　权威：' + esc(String(r.authority || '')) + '</p>';
+  }
+  return h;
+}
+
+function renderExternalValidation() {
+  const box = document.querySelector('#external-body');
+  if (!box) return;
+  const j = _extData || {};
+  const v = j.validation || {};
+  const rows = v.rows || [];
+  const b = j.benchmark || {};
+  let h = '<h3>外部验证</h3>'
+    + '<p>自动验证项：' + esc(String(rows.length))
+    + '　人类签署：' + esc(String(j.signed_n || 0))
+    + ' 条　自动基准：' + esc(String(b.status || '未记录')) + '</p>'
+    + '<p>权威顺序：human_signoff &gt; external_benchmark &gt; ai_dual_review &gt; deterministic_rubric</p>'
+    + _extCardsHtml()
+    + _extEditorHtml()
+    + _extDetailHtml(rows);
+  box.innerHTML = h;
+}
+
 async function loadExternalValidation() {
   const box = document.querySelector('#external-body');
   if (!box) return;
@@ -8256,34 +8340,62 @@ async function loadExternalValidation() {
   try {
     const j = await api('/api/external/validation');
     if (!j || !j.ok) throw new Error((j && j.error) || '读取失败');
-    const v = j.validation || {};
-    const rows = v.rows || [];
-    const b = j.benchmark || {};
-    let h = '<h3>外部验证概览</h3>'
-      + '<p>自动验证项：' + esc(String(rows.length)) + '</p>'
-      + '<p>权威顺序：human_signoff &gt; external_benchmark &gt; ai_dual_review &gt; deterministic_rubric</p>'
-      + '<p>人类签署：' + esc(String(j.signed_n || 0)) + ' 条</p>'
-      + '<p>自动基准：' + esc(String(b.status || '未记录')) + '（source=' + esc(String((b.source || b.schema) || '-')) + '）</p>'
-      + '<hr><h3>自动验证明细</h3>';
-    if (!rows.length) {
-      h += '<p class="signoff-hint">暂无自动验证记录。</p>';
-    } else {
-      for (const r of rows) {
-        h += '<p><b>' + esc(String(r.case_id || '')) + '</b>'
-          + '　模式：' + esc(String(r.mode || ''))
-          + '　状态：' + esc(String(r.status || ''))
-          + '　权威：' + esc(String(r.authority || ''))
-          + '</p>';
-      }
-    }
-    box.innerHTML = h;
+    _extData = j;
+    const c = await api('/api/external/config');
+    _extCfg = (c && c.config) || {};
+    renderExternalValidation();
   } catch (e) {
     box.innerHTML = '<p class="signoff-hint">读取失败：' + esc(String(e && e.message || e)) + '</p>';
   }
 }
+
+function openExternalEditor(sec) {
+  _extEditSection = String(sec || '');
+  renderExternalValidation();
+}
+
+async function saveExternalConfig(sec) {
+  const msg = document.querySelector('#ext-msg');
+  const c = {};
+  try {
+    if (sec === 'rules') {
+      c.rules = {
+        enabled: document.querySelector('#ext-r-enabled').checked,
+        require_answer: document.querySelector('#ext-r-answer').checked,
+        require_evidence: document.querySelector('#ext-r-evidence').checked,
+        require_uncertainty: document.querySelector('#ext-r-unc').checked
+      };
+    } else if (sec === 'ai') {
+      const rev = [];
+      if (document.querySelector('#ext-ai-dsh').checked) rev.push('dsh');
+      if (document.querySelector('#ext-ai-qwen').checked) rev.push('qwen');
+      c.ai = { enabled: document.querySelector('#ext-ai-enabled').checked,
+               reviewers: rev,
+               sample_size: Number(document.querySelector('#ext-ai-sample').value || 10) };
+    } else {
+      c.benchmark = { enabled: document.querySelector('#ext-b-enabled').checked,
+                      min_records: Number(document.querySelector('#ext-b-min').value || 0),
+                      source: String(document.querySelector('#ext-b-source').value || '') };
+    }
+    const j = await api('/api/external/config', { method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(c) });
+    if (!j || !j.ok) throw new Error((j && j.error) || '保存失败');
+    _extEditSection = '';
+    await loadExternalValidation();
+  } catch (e) {
+    if (msg) msg.textContent = '保存失败：' + String(e && e.message || e);
+  }
+}
+
 document.addEventListener('click', function (e) {
-  const b = e.target && e.target.closest ? e.target.closest('[data-ext-action="refresh"]') : null;
-  if (b) loadExternalValidation();
+  const b = e.target && e.target.closest ? e.target.closest('[data-ext-action]') : null;
+  if (!b) return;
+  const a = b.getAttribute('data-ext-action');
+  if (a === 'refresh') loadExternalValidation();
+  else if (a === 'edit') openExternalEditor(b.getAttribute('data-section') || '');
+  else if (a === 'save') saveExternalConfig(b.getAttribute('data-section') || _extEditSection);
+  else if (a === 'cancel') { _extEditSection = ''; renderExternalValidation(); }
 });
 
 document.addEventListener('DOMContentLoaded', init);
