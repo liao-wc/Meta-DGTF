@@ -287,3 +287,11 @@ publication.py：staging→audit→publish/block
 已测试
 未接 save_result：当前仍先写 outputs 再审计
 ```
+
+
+## 9. 阶段2实现状态
+
+```text
+staged publication 已接 save_result
+先写 staging，审计通过后移动正式产物
+```

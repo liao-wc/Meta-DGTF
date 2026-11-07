@@ -31726,7 +31726,11 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
                    .get("appendix_mode") or "file").strip().lower()
     if _ap_mode not in ("inline", "file"):
         _ap_mode = "file"
-    d = Path(save_dir)
+    _final_dir = Path(save_dir)
+    _stage_id = str(result.get("id") or __import__("os").environ.get("DGTF_RUN_ID")
+                    or __import__("time").strftime("%Y%m%d_%H%M%S"))
+    _stage_dir = _final_dir / "_staging" / _stage_id
+    d = _stage_dir
     d.mkdir(parents=True, exist_ok=True)
     # ★ [否定断言需证据 / 报告出口互斥闸] 即使保存的是旧 packed，也在落盘前
     #   用官方证据再对账一次：不能一边写「官方事实答案」，一边留「不存在/虚构」。
@@ -33287,6 +33291,16 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
             if not _legacy.exists():
                 _legacy.write_text(_old_md, encoding="utf-8")
             md.write_text(_v2, encoding="utf-8")
+    except Exception:  # noqa: BLE001
+        pass
+    # ★ 发布前审计 + 正式发布：staging 通过才出现正式产物
+    try:
+        from dgtf_v2.publication import publish_stage_dir as _psd
+        _pub = _psd(d, _final_dir, md)
+        if _pub.get("published"):
+            md = Path(_pub.get("final_md") or md)
+        else:
+            print("❌ 发布前审计未通过，产物保留在 staging：" + str(d))
     except Exception:  # noqa: BLE001
         pass
     print(f"📁 已保存: {md}")
