@@ -8277,7 +8277,8 @@ function _extCardsHtml() {
 function _extEditorHtml() {
   const c = _extCfg || {};
   if (!_extEditSection) return '';
-  let f = '<div class="signoff-auto"><h4>设置：' + esc(_extEditSection) + '</h4>';
+  const _names = { rules: '规则验证', ai: 'AI 双评', benchmark: '外部基准' };
+  let f = '<div class="signoff-auto"><h4>设置：' + esc(_names[_extEditSection] || _extEditSection) + '</h4>';
   if (_extEditSection === 'rules') {
     const r = c.rules || {};
     f += '<p><label><input type="checkbox" id="ext-r-enabled" ' + (r.enabled ? 'checked' : '') + '> 启用规则</label></p>'
@@ -8322,12 +8323,16 @@ function renderExternalValidation() {
   const v = j.validation || {};
   const rows = v.rows || [];
   const b = j.benchmark || {};
+  if (!_extEditSection) _extEditSection = 'rules';
+  ['rules','ai','benchmark'].forEach(function (k) {
+    const el = document.querySelector('#ext-tab-' + k);
+    if (el) el.classList.toggle('active', k === _extEditSection);
+  });
   let h = '<h3>外部验证</h3>'
     + '<p>自动验证项：' + esc(String(rows.length))
     + '　人类签署：' + esc(String(j.signed_n || 0))
     + ' 条　自动基准：' + esc(String(b.status || '未记录')) + '</p>'
     + '<p>权威顺序：human_signoff &gt; external_benchmark &gt; ai_dual_review &gt; deterministic_rubric</p>'
-    + _extCardsHtml()
     + _extEditorHtml()
     + _extDetailHtml(rows);
   box.innerHTML = h;
@@ -8381,7 +8386,7 @@ async function saveExternalConfig(sec) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(c) });
     if (!j || !j.ok) throw new Error((j && j.error) || '保存失败');
-    _extEditSection = '';
+    _extEditSection = sec;
     await loadExternalValidation();
   } catch (e) {
     if (msg) msg.textContent = '保存失败：' + String(e && e.message || e);
