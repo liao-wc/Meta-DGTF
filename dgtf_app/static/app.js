@@ -8908,13 +8908,4 @@ document.addEventListener('DOMContentLoaded', function () {
     }).catch(function () {});
   } catch (_) {}
 });
-document.addEventListener('click', function (e) {
-  const b = e.target && e.target.closest ? e.target.closest('#admin-btn') : null;
-  if (!b) return;
-  e.preventDefault();
-  try {
-    const t = new URLSearchParams(location.search).get('t') || '';
-    window.open('/static/admin.html?t=' + encodeURIComponent(t), '_blank');
-  } catch (_) { window.open('/static/admin.html', '_blank'); }
-});
 document.addEventListener('DOMContentLoaded', init);
