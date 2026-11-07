@@ -337,6 +337,8 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_output_scheduler_guard.py"])})
     out["checks"].append({"name": "report_v2_supplement",
                           "result": _run([PY, "scripts/test_report_v2_supplement.py"])})
+    out["checks"].append({"name": "app_output_schedule",
+                          "result": _run([PY, "scripts/test_app_output_schedule.py"])})
     out["checks"].append({"name": "output_loss",
                           "result": _run([PY, "scripts/test_output_loss.py"])})
     out["checks"].append({"name": "validate_labels",
