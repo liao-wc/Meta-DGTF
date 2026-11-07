@@ -339,6 +339,10 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_report_v2_supplement.py"])})
     out["checks"].append({"name": "app_output_schedule",
                           "result": _run([PY, "scripts/test_app_output_schedule.py"])})
+    out["checks"].append({"name": "output_consistency",
+                          "result": _run([PY, "scripts/test_output_consistency.py"])})
+    out["checks"].append({"name": "output_modes",
+                          "result": _run([PY, "scripts/test_output_modes.py"])})
     out["checks"].append({"name": "output_loss",
                           "result": _run([PY, "scripts/test_output_loss.py"])})
     out["checks"].append({"name": "validate_labels",

@@ -117,3 +117,26 @@ def hybrid_schedule(pack: dict) -> dict[str, Any]:
                                            "actions": sch.get("actions") or []},
             "mode": "hybrid: v2 primary + scheduler supplement",
             "note": "不改写主答案；仅追补证据/不确定性/动作"}
+
+
+def dispatch(pack: dict, mode: str = "shadow") -> dict[str, Any]:
+    """输出模式骨架：shadow / full / lean / hybrid / replace。"""
+    m = str(mode or "shadow").lower()
+    if m not in ("shadow", "full", "lean", "hybrid", "replace"):
+        m = "shadow"
+    if m == "full":
+        base = schedule(pack, "full")
+    elif m == "lean":
+        base = schedule(pack, "lean")
+    elif m == "hybrid":
+        base = hybrid_schedule(pack)
+    elif m == "replace":
+        base = schedule(pack, "lean")
+    else:
+        base = schedule(pack, "lean")
+    return {"schema": "dgtf.output_dispatch.v1", "mode": m,
+            "replace_v2": m == "replace",
+            "include_full_process": m == "full",
+            "answer": base.get("answer") or "",
+            "source": base,
+            "note": "replace 仅在选择模式下替换 v2；默认 shadow 不替换"}
