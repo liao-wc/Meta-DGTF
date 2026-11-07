@@ -1,0 +1,15 @@
+{
+  "schema": "dgtf.users.v1",
+  "enforce": false,
+  "users": [
+    {
+      "id": "aL",
+      "display": "aL",
+      "roles": [
+        "admin",
+        "reviewer"
+      ],
+      "active": true
+    }
+  ]
+}

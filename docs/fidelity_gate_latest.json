@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.fidelity_gate.v1",
- "ts": "2026-11-07 17:33:56",
+ "ts": "2026-11-07 17:56:29",
  "checks": [
   {
    "name": "trace_invariants",
@@ -34,7 +34,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/claims_audit.py --json docs/claims_audit_latest.json",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 509,\n \"counts\": {\n  \"mechanism\": 369,\n  \"speculative\": 5,\n  \"metaphor\": 1,\n  \"partial\": 9,\n  \"refuted\": 125\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 5,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
+    "stdout_tail": "{\n \"n\": 514,\n \"counts\": {\n  \"mechanism\": 374,\n  \"speculative\": 5,\n  \"metaphor\": 1,\n  \"partial\": 9,\n  \"refuted\": 125\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 5,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
     "stderr_tail": ""
    }
   },
@@ -115,7 +115,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_dao_eml_ab.py",
     "rc": 0,
-    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"both\": 1,\n   \"1\": 0,\n   \"0\": 0,\n   \"all\": 1\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"1\": 0,\n   \"both\": 1,\n   \"0\": 0,\n   \"all\": 1\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -1515,6 +1515,96 @@
    }
   },
   {
+   "name": "metrics",
+   "result": {
+    "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_metrics.py",
+    "rc": 0,
+    "stdout_tail": "TOTAL 0 FAIL metrics: counters/last/avg persisted\n",
+    "stderr_tail": ""
+   }
+  },
+  {
+   "name": "lan_tsa_tls",
+   "result": {
+    "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_lan_tsa_tls.py",
+    "rc": 0,
+    "stdout_tail": "TOTAL 0 FAIL LAN TSA TLS: https + self-signed cert verify + auth token\n",
+    "stderr_tail": ""
+   }
+  },
+  {
+   "name": "ots_provider",
+   "result": {
+    "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_ots_provider.py",
+    "rc": 0,
+    "stdout_tail": "TOTAL 0 FAIL OTS: calendar timestamp accepted; pending status, not trusted\n",
+    "stderr_tail": ""
+   }
+  },
+  {
+   "name": "offline_e2e",
+   "result": {
+    "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_offline_e2e_evidence.py",
+    "rc": 0,
+    "stdout_tail": "TOTAL 0 FAIL offline E2E: app signing fell back to LAN with human signature\n",
+    "stderr_tail": ""
+   }
+  },
+  {
+   "name": "users",
+   "result": {
+    "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_users.py",
+    "rc": 0,
+    "stdout_tail": "TOTAL 0 FAIL multi-user registry: add/list/active reviewer/enforce toggle\n",
+    "stderr_tail": ""
+   }
+  },
+  {
+   "name": "webauthn",
+   "result": {
+    "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_webauthn.py",
+    "rc": 0,
+    "stdout_tail": "TOTAL 0 FAIL WebAuthn backend: registration challenge + no-credential guard\n",
+    "stderr_tail": ""
+   }
+  },
+  {
+   "name": "scheduled_e2e",
+   "result": {
+    "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_scheduled_e2e.py",
+    "rc": 0,
+    "stdout_tail": "TOTAL 0 FAIL scheduled E2E: task installer + app-aware runner present\n",
+    "stderr_tail": ""
+   }
+  },
+  {
+   "name": "backup_restore",
+   "result": {
+    "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_backup_restore.py",
+    "rc": 0,
+    "stdout_tail": "TOTAL 0 FAIL backup: encrypted manifest hash verify + restore\n",
+    "stderr_tail": ""
+   }
+  },
+  {
+   "name": "key_admin",
+   "result": {
+    "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_key_admin.py",
+    "rc": 0,
+    "stdout_tail": "TOTAL 0 FAIL key admin: encrypted export/import, password rotation, old signatures remain valid\n",
+    "stderr_tail": ""
+   }
+  },
+  {
+   "name": "update_check",
+   "result": {
+    "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_update_check.py",
+    "rc": 0,
+    "stdout_tail": "TOTAL 0 FAIL remote update: signed manifest + hash download + tamper reject\n",
+    "stderr_tail": ""
+   }
+  },
+  {
    "name": "timestamp_fallback",
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_timestamp_fallback.py",
@@ -1573,7 +1663,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_timestamp_anchor.py",
     "rc": 0,
-    "stdout_tail": "TOTAL 0 FAIL timestamp skeleton: mock verified locally, tamper fails, OTS not configured\n",
+    "stdout_tail": "TOTAL 0 FAIL timestamp skeleton: mock verified locally, tamper fails, unknown provider rejected\n",
     "stderr_tail": ""
    }
   },
@@ -2896,7 +2986,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_zero_cloud_e2e.py",
     "rc": 0,
-    "stdout_tail": "{\"schema\": \"dgtf.zero_cloud_e2e.v1\", \"ts\": \"2026-11-07 17:35:19\", \"ok\": true, \"wall_s\": 0.71, \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.4.0\", \"live_name\": \"run_20261107_124712_24616_38b3968d_强追溯验证.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
+    "stdout_tail": "{\"schema\": \"dgtf.zero_cloud_e2e.v1\", \"ts\": \"2026-11-07 17:57:45\", \"ok\": true, \"wall_s\": 0.59, \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.4.0\", \"live_name\": \"run_20261107_124712_24616_38b3968d_强追溯验证.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
     "stderr_tail": ""
    }
   },
@@ -2998,7 +3088,7 @@
  },
  "claims_ledger": true,
  "claims_has_speculative": true,
- "pass": 331,
+ "pass": 341,
  "fail": 0,
  "ok": true
 }

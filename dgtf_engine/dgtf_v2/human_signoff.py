@@ -88,6 +88,14 @@ def sign(request: dict, reviewer: str, label: str, comment: str = "",
         raise ValueError("reviewer_required")
     if str(label) not in LABELS:
         raise ValueError("invalid_label")
+    try:
+        from dgtf_v2.users import enforcement_enabled, is_active_reviewer
+        if enforcement_enabled() and not is_active_reviewer(str(reviewer)):
+            raise ValueError("reviewer_not_registered")
+    except ValueError:
+        raise
+    except Exception:
+        pass
     if not str(password or ""):
         raise ValueError("password_required")
     path = Path(ledger_path); path.parent.mkdir(parents=True, exist_ok=True)

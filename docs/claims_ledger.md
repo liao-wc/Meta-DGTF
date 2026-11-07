@@ -522,3 +522,8 @@
 | C514 | 公共RFC3161时间戳：FreeTSA token/签名/摘要/证书链验证 | test | docs/rfc3161_latest.json | mechanism |
 | C515 | 待签署UI真实浏览器签署：ed25519-human + RFC3161 | test | docs/pending_sign_e2e_latest.json | mechanism |
 | C516 | 公共RFC3161失败自动切LAN TSA，标注fallback_from | test | scripts/test_timestamp_fallback.py | mechanism |
+| C517 | 数据备份/恢复：AES-GCM口令 + manifest哈希 | test | scripts/test_backup_restore.py | mechanism |
+| C518 | 密钥导出/导入/轮换：旧签名仍可验证 | test | scripts/test_key_admin.py | mechanism |
+| C519 | 远端更新：签名清单+下载SHA校验，不自动安装 | test | scripts/test_update_check.py | mechanism |
+| C520 | 浏览器E2E每日计划任务：App不可达时先拉起再跑 | test | scripts/test_scheduled_e2e.py | mechanism |
+| C521 | 工程化：备份/密钥/更新/指标/TLS/OTS/定时/多用户/WebAuthn | test | docs/fidelity_gate_latest.json | mechanism |

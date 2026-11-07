@@ -56,9 +56,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--host", default="127.0.0.1", help="局域网部署填 0.0.0.0")
     ap.add_argument("--port", type=int, default=8788)
+    ap.add_argument("--tls", action="store_true", help="启用自签 TLS")
     a = ap.parse_args()
     srv = ThreadingHTTPServer((a.host, a.port), Handler)
-    print(f"DGTF LAN TSA on http://{a.host}:{a.port}")
+    scheme = "http"
+    if a.tls:
+        sys.path.insert(0, str(ROOT / "dgtf_engine"))
+        from dgtf_v2.tsa_tls import server_context
+        srv.socket = server_context().wrap_socket(srv.socket, server_side=True)
+        scheme = "https"
+    print(f"DGTF LAN TSA on {scheme}://{a.host}:{a.port}")
     print(f"key: {KEY_PATH}")
     print("only timestamp hashes; no artifact content is sent")
     try:

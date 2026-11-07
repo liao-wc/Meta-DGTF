@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 509,
+ "n": 514,
  "counts": {
-  "mechanism": 369,
+  "mechanism": 374,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -5154,6 +5154,56 @@
    "status": "mechanism",
    "paths": [
     "scripts/test_timestamp_fallback.py"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C517",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_backup_restore.py"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C518",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_key_admin.py"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C519",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_update_check.py"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C520",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_scheduled_e2e.py"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C521",
+   "status": "mechanism",
+   "paths": [
+    "docs/fidelity_gate_latest.json"
    ],
    "exists": 1,
    "missing": [],

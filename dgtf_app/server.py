@@ -9213,6 +9213,79 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_app_health_cached())
             except Exception as exc:
                 return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/webauthn/register/begin":
+            try:
+                from dgtf_v2.webauthn import begin_registration as _wb_begin
+                return self._json(_wb_begin(str((self._read_json() or {}).get("reviewer") or "")))
+            except ValueError as exc:
+                return self._json({"ok": False, "error": str(exc)}, 400)
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/webauthn/register/complete":
+            try:
+                _sd = self._read_json() or {}
+                from dgtf_v2.webauthn import complete_registration as _wb_complete
+                return self._json(_wb_complete(str(_sd.get("reviewer") or ""), _sd.get("response") or {}))
+            except ValueError as exc:
+                return self._json({"ok": False, "error": str(exc)}, 400)
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/webauthn/auth/begin":
+            try:
+                from dgtf_v2.webauthn import begin_authentication as _wb_auth
+                return self._json(_wb_auth(str((self._read_json() or {}).get("reviewer") or "")))
+            except ValueError as exc:
+                return self._json({"ok": False, "error": str(exc)}, 400)
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/webauthn/auth/complete":
+            try:
+                _sd = self._read_json() or {}
+                from dgtf_v2.webauthn import complete_authentication as _wb_auth_done
+                return self._json(_wb_auth_done(str(_sd.get("reviewer") or ""), _sd.get("response") or {}))
+            except ValueError as exc:
+                return self._json({"ok": False, "error": str(exc)}, 400)
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/users":
+            try:
+                from dgtf_v2.users import list_users as _list_users, load as _load_users
+                return self._json({"ok": True, "enforce": _load_users().get("enforce"),
+                                   "users": _list_users()})
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/users/add":
+            try:
+                _sd = self._read_json() or {}
+                from dgtf_v2.users import add_user as _add_user
+                return self._json({"ok": True, "user": _add_user(
+                    str(_sd.get("id") or ""), str(_sd.get("display") or ""),
+                    _sd.get("roles"), bool(_sd.get("active", True)))})
+            except ValueError as exc:
+                return self._json({"ok": False, "error": str(exc)}, 400)
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/metrics":
+            try:
+                from dgtf_v2.metrics import snapshot as _metrics_snapshot
+                return self._json(_metrics_snapshot())
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/app/update-check":
+            try:
+                from dgtf_v2.update_check import check as _update_check
+                return self._json(_update_check())
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/app/update-download":
+            try:
+                from dgtf_v2.update_check import check as _update_check, download as _update_download
+                c = _update_check()
+                if not c.get("ok") or not c.get("available"):
+                    return self._json({"ok": False, "error": "no_update"}, 400)
+                return self._json(_update_download(c.get("manifest") or {}))
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/app/version":
             try:
                 _src = Path(__file__).read_text(encoding="utf-8", errors="replace")
