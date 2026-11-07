@@ -8163,7 +8163,9 @@ function _sigOverallComment(x) {
   const a = mods.ai || {};
   const b = mods.benchmark || {};
   const label = String((x && x.label) || '');
-  let c = '规则=' + String(r.status || '未记录')
+  let c = '针对问题「' + String((x && x.question) || '').slice(0, 50) + '」，'
+    + '答案摘要「' + String((x && x.answer_excerpt) || '（空）').slice(0, 50) + '」。'
+    + '规则=' + String(r.status || '未记录')
     + '；AI=' + String(a.status || '未记录')
     + '；基准=' + String(b.status || '未记录');
   if (label) c += '；人类签署=' + label;
@@ -8339,29 +8341,28 @@ function _extEditorHtml() {
   const c = _extCfg || {};
   if (!_extEditSection) return '';
   const _names = { rules: '规则验证', ai: 'AI 双评', benchmark: '外部基准' };
-  let f = '<div class="signoff-auto"><h4>设置：' + esc(_names[_extEditSection] || _extEditSection) + '</h4>';
+  let f = '<div class="signoff-auto"><h4>' + esc(_names[_extEditSection] || _extEditSection)
+    + ' <span class="signoff-hint">· 点击即应用</span></h4><div class="ext-options">';
   if (_extEditSection === 'rules') {
     const r = c.rules || {};
-    f += '<p><label><input type="checkbox" id="ext-r-enabled" ' + (r.enabled ? 'checked' : '') + '> 启用规则</label></p>'
-      + '<p><label><input type="checkbox" id="ext-r-answer" ' + (r.require_answer ? 'checked' : '') + '> 要求答案存在</label></p>'
-      + '<p><label><input type="checkbox" id="ext-r-evidence" ' + (r.require_evidence ? 'checked' : '') + '> 要求证据</label></p>'
-      + '<p><label><input type="checkbox" id="ext-r-unc" ' + (r.require_uncertainty ? 'checked' : '') + '> 要求声明不确定性</label></p>';
+    f += '<label><input type="checkbox" data-ext-field="rules.enabled" ' + (r.enabled ? 'checked' : '') + '> 启用规则</label>'
+      + '<label><input type="checkbox" data-ext-field="rules.require_answer" ' + (r.require_answer ? 'checked' : '') + '> 要求答案</label>'
+      + '<label><input type="checkbox" data-ext-field="rules.require_evidence" ' + (r.require_evidence ? 'checked' : '') + '> 要求证据</label>'
+      + '<label><input type="checkbox" data-ext-field="rules.require_uncertainty" ' + (r.require_uncertainty ? 'checked' : '') + '> 要求不确定性</label>';
   } else if (_extEditSection === 'ai') {
     const a = c.ai || {};
     const rev = a.reviewers || [];
-    f += '<p><label><input type="checkbox" id="ext-ai-enabled" ' + (a.enabled ? 'checked' : '') + '> 启用 AI 双评</label></p>'
-      + '<p><label><input type="checkbox" id="ext-ai-dsh" ' + (rev.indexOf('dsh') >= 0 ? 'checked' : '') + '> DSH</label>'
-      + ' <label><input type="checkbox" id="ext-ai-qwen" ' + (rev.indexOf('qwen') >= 0 ? 'checked' : '') + '> Qwen</label></p>'
-      + '<p><label>样本数 <input id="ext-ai-sample" type="number" min="1" max="100" value="' + esc(String(a.sample_size || 10)) + '"></label></p>';
+    f += '<label><input type="checkbox" data-ext-field="ai.enabled" ' + (a.enabled ? 'checked' : '') + '> 启用 AI 双评</label>'
+      + '<label><input type="checkbox" data-ext-field="ai.dsh" ' + (rev.indexOf('dsh') >= 0 ? 'checked' : '') + '> DSH</label>'
+      + '<label><input type="checkbox" data-ext-field="ai.qwen" ' + (rev.indexOf('qwen') >= 0 ? 'checked' : '') + '> Qwen</label>'
+      + '<label>样本数 <input id="ext-ai-sample" type="number" min="1" max="100" data-ext-field="ai.sample_size" value="' + esc(String(a.sample_size || 10)) + '"></label>';
   } else {
     const b = c.benchmark || {};
-    f += '<p><label><input type="checkbox" id="ext-b-enabled" ' + (b.enabled ? 'checked' : '') + '> 启用外部基准</label></p>'
-      + '<p><label>最少记录 <input id="ext-b-min" type="number" min="0" value="' + esc(String(b.min_records || 0)) + '"></label></p>'
-      + '<p><label>来源 <input id="ext-b-source" value="' + esc(String(b.source || '')) + '"></label></p>';
+    f += '<label><input type="checkbox" data-ext-field="benchmark.enabled" ' + (b.enabled ? 'checked' : '') + '> 启用外部基准</label>'
+      + '<label>最少记录 <input id="ext-b-min" type="number" min="0" data-ext-field="benchmark.min_records" value="' + esc(String(b.min_records || 0)) + '"></label>'
+      + '<label>来源 <input id="ext-b-source" data-ext-field="benchmark.source" value="' + esc(String(b.source || '')) + '"></label>';
   }
-  f += '<p><button class="ghost" data-ext-action="save" data-section="' + esc(_extEditSection) + '">保存</button> '
-    + '<button class="ghost" data-ext-action="cancel">取消</button></p>'
-    + '<p id="ext-msg" class="signoff-hint"></p></div>';
+  f += '</div></div>';
   return f;
 }
 
@@ -8441,7 +8442,8 @@ function renderExternalValidation() {
     const t = document.querySelector('#sheet-title');
     if (t) t.textContent = '外部验证 · ' + name;
     const d = document.querySelector('#external-desc');
-    if (d) d.textContent = '当前库记录：' + rows.length;
+    if (d) d.textContent = '当前库记录：' + rows.length
+      + ' · 权威顺序：human_signoff > external_benchmark > ai_dual_review > deterministic_rubric';
   } catch (_) { /* 头部不在时忽略 */ }
   box.innerHTML = _extEditorHtml() + _extSectionResultsHtml();
 }
@@ -8475,17 +8477,20 @@ function openExternalEditor(sec) {
 }
 
 function _extOverallComment(sec, rec) {
+  const q = String(rec.question || '').slice(0, 50);
+  const a = String(rec.answer_excerpt || '（空）').slice(0, 50);
+  const base = '针对问题「' + q + '」，答案摘要「' + a + '」。';
   if (sec === 'benchmark') {
-    return '基准判定为 ' + String(rec.verdict || '未判定') + '；来源 ' + String(rec.source || '未记录')
+    return base + '基准判定为 ' + String(rec.verdict || '未判定') + '；来源 ' + String(rec.source || '未记录')
       + '。AI 代理基准不是外部真值，仅作自动参考。';
   }
   const st = String(rec.status || '未记录');
   const auth = String(rec.authority || '未记录');
   if (sec === 'rules') {
-    return '规则验证状态 ' + st + '，权威 ' + auth
+    return base + '规则验证状态 ' + st + '，权威 ' + auth
       + '。规则层只检查答案/证据/不确定性是否存在，不等同于答案正确。';
   }
-  return 'AI 双评状态 ' + st + '，权威 ' + auth
+  return base + 'AI 双评状态 ' + st + '，权威 ' + auth
     + '；DSH=' + String((rec.ai || {}).dsh || '-') + '，Qwen=' + String((rec.ai || {}).qwen || '-')
     + '。AI 双评为代理评审，不是外部真值。';
 }
@@ -8527,38 +8532,41 @@ function openExternalEditor(sec) {
 }
 
 async function saveExternalConfig(sec) {
-  const msg = document.querySelector('#ext-msg');
-  const c = {};
-  try {
-    if (sec === 'rules') {
-      c.rules = {
-        enabled: document.querySelector('#ext-r-enabled').checked,
-        require_answer: document.querySelector('#ext-r-answer').checked,
-        require_evidence: document.querySelector('#ext-r-evidence').checked,
-        require_uncertainty: document.querySelector('#ext-r-unc').checked
-      };
-    } else if (sec === 'ai') {
-      const rev = [];
-      if (document.querySelector('#ext-ai-dsh').checked) rev.push('dsh');
-      if (document.querySelector('#ext-ai-qwen').checked) rev.push('qwen');
-      c.ai = { enabled: document.querySelector('#ext-ai-enabled').checked,
-               reviewers: rev,
-               sample_size: Number(document.querySelector('#ext-ai-sample').value || 10) };
-    } else {
-      c.benchmark = { enabled: document.querySelector('#ext-b-enabled').checked,
-                      min_records: Number(document.querySelector('#ext-b-min').value || 0),
-                      source: String(document.querySelector('#ext-b-source').value || '') };
+  const cfg = { rules: {}, ai: {}, benchmark: {} };
+  const rev = [];
+  document.querySelectorAll('[data-ext-field]').forEach(function (el) {
+    const parts = String(el.getAttribute('data-ext-field') || '').split('.');
+    if (parts.length !== 2) return;
+    const secName = parts[0], key = parts[1];
+    if (secName === 'ai' && (key === 'dsh' || key === 'qwen')) {
+      if (el.checked) rev.push(key);
+      return;
     }
+    if (el.type === 'checkbox') cfg[secName][key] = !!el.checked;
+    else if (el.type === 'number') cfg[secName][key] = Number(el.value || 0);
+    else cfg[secName][key] = String(el.value || '');
+  });
+  cfg.ai.reviewers = rev;
+  const payload = {};
+  payload[sec] = cfg[sec];
+  try {
     const j = await api('/api/external/config', { method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(c) });
+      body: JSON.stringify(payload) });
     if (!j || !j.ok) throw new Error((j && j.error) || '保存失败');
     _extEditSection = sec;
     await loadExternalValidation();
   } catch (e) {
-    if (msg) msg.textContent = '保存失败：' + String(e && e.message || e);
+    const box = document.querySelector('#external-body');
+    if (box) box.innerHTML = '<p class="signoff-hint">保存失败：' + _sigEsc(e && e.message || e) + '</p>';
   }
 }
+
+document.addEventListener('change', function (e) {
+  const el = e.target && e.target.closest ? e.target.closest('[data-ext-field]') : null;
+  if (!el) return;
+  saveExternalConfig(_extEditSection);
+});
 
 document.addEventListener('click', function (e) {
   const b = e.target && e.target.closest ? e.target.closest('[data-ext-action]') : null;
