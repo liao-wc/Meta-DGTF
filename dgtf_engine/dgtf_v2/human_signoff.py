@@ -83,7 +83,7 @@ def make_request(pack: dict, pending_dir=PENDING_DIR, persist: bool = True) -> d
 
 def sign(request: dict, reviewer: str, label: str, comment: str = "",
          ledger_path=LEDGER, pending_dir=PENDING_DIR, signed_dir=SIGNED_DIR,
-         password: str = "", key_path=None) -> dict:
+         password: str = "", key_path=None, key_dir=None) -> dict:
     if not str(reviewer or "").strip():
         raise ValueError("reviewer_required")
     if str(label) not in LABELS:
@@ -108,8 +108,9 @@ def sign(request: dict, reviewer: str, label: str, comment: str = "",
     _canon = {k: v for k, v in row.items() if k != "record_hash"}
     row["record_hash"] = hashlib.sha256(json.dumps(_canon, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
     try:
-        from dgtf_v2.human_crypto import sign_dict_human as _sign_human
-        row["signature"] = _sign_human(row, password, path=key_path)
+        from dgtf_v2.human_crypto import sign_dict_human as _sign_human, reviewer_path as _rpath
+        _kp = key_path or _rpath(str(reviewer), key_dir)
+        row["signature"] = _sign_human(row, password, path=_kp)
     except ValueError:
         raise
     except Exception:  # noqa: BLE001

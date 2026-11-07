@@ -512,3 +512,4 @@
 | C504 | 强追溯：provenance.run_id + md/packed sha256侧车 + 签署账本hash链 | test | scripts/test_trace_chain.py | mechanism |
 | C505 | 强追溯验证：历史2条Ed25519签名有效，篡改可检测 | test | scripts/test_strong_trace.py | mechanism |
 | C506 | 真实Edge浏览器E2E：抽屉/签署库/已签署详情/外部AI详情/新版本按钮隐藏 | real browser | docs/browser_e2e_latest.json | mechanism |
+| C507 | 按签署人独立密钥：reviewer_hash绑定，换名验证失败 | test | scripts/test_human_reviewer_binding.py | mechanism |
