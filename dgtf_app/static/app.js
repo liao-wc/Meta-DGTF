@@ -8178,7 +8178,50 @@ function _sigOverallComment(x) {
 
 function backSignoff() { _signoffView = 'home'; _signoffSelected = ''; _signoffSignedSelected = ''; renderSignoff(); }
 function openSignoffLib(kind) { _signoffView = (kind === 'signed') ? 'signed' : 'pending'; _signoffSelected = ''; _signoffSignedSelected = ''; renderSignoff(); }
-function selectSignoff(id) { _signoffSelected = String(id || ''); _signoffView = 'pending'; renderSignoff(); }
+function selectSignoff(id) {
+  const rid = String(id || '');
+  const row = (_signoffData.pending || []).find(function (x) { return String(x.run_id || '') === rid; });
+  const det = document.querySelector('#detail');
+  if (!det || !row) return;
+  _signoffSelected = rid;
+  const title = document.querySelector('#detail-title');
+  if (title) title.textContent = '待签署 · ' + rid + ' · ' + String(row.question || '');
+  const body = document.querySelector('#detail-body');
+  if (body) body.innerHTML = '<h3>待签署产物</h3>'
+    + '<p>问题：' + _sigEsc(row.question || '') + '</p>'
+    + '<p>答案摘要：' + _sigEsc(row.answer_excerpt || '（空）') + '</p>'
+    + _sigAutoHtml(row)
+    + '<p><label>签署人 <input id="signoff-reviewer-page" placeholder="姓名/标识"></label></p>'
+    + '<p><label>结论 <select id="signoff-label-page">'
+    + '<option value="solved">solved</option><option value="partial">partial</option>'
+    + '<option value="unsolved">unsolved</option><option value="rejected">rejected</option>'
+    + '</select></label></p>'
+    + '<p><label>备注 <textarea id="signoff-comment-page" rows="3" placeholder="可选"></textarea></label></p>'
+    + '<p><button data-sig-action="submit-page">确认签署（人类最高权威）</button></p>'
+    + '<p id="signoff-msg-page" class="signoff-hint"></p>';
+  det.classList.remove('hidden');
+}
+
+async function submitSignoffPage() {
+  const msg = document.querySelector('#signoff-msg-page');
+  if (!_signoffSelected) { if (msg) msg.textContent = '没有选中的待签署请求'; return; }
+  const reviewer = (document.querySelector('#signoff-reviewer-page') || {}).value || '';
+  const label = (document.querySelector('#signoff-label-page') || {}).value || '';
+  const comment = (document.querySelector('#signoff-comment-page') || {}).value || '';
+  if (!reviewer.trim()) { if (msg) msg.textContent = '请填写签署人'; return; }
+  try {
+    const j = await api('/api/signoff/sign', { method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ run_id: _signoffSelected, reviewer: reviewer, label: label, comment: comment }) });
+    if (!j || !j.ok) throw new Error((j && j.error) || '签署失败');
+    const det = document.querySelector('#detail');
+    if (det) det.classList.add('hidden');
+    _signoffSelected = ''; _signoffView = 'pending';
+    await loadSignoff();
+  } catch (e) {
+    if (msg) msg.textContent = '签署失败：' + String(e && e.message || e);
+  }
+}
 function selectSigned(id) {
   const rid = String(id || '');
   const row = (_signoffData.signed || []).find(function (x) { return String(x.run_id || '') === rid; });
@@ -8314,6 +8357,7 @@ document.addEventListener('click', function (e) {
   else if (a === 'select') selectSignoff(b.getAttribute('data-run-id') || '');
   else if (a === 'signed') selectSigned(b.getAttribute('data-run-id') || '');
   else if (a === 'submit') submitSignoff();
+  else if (a === 'submit-page') submitSignoffPage();
 });
 
 
