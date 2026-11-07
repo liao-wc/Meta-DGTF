@@ -485,3 +485,4 @@
 | C474 | DSH+Qwen双盲评20组：22/40同意；fused52.5 vs heuristic60，p0.844；非人类/外部真值 | AI review | docs/joint_label_review_latest.json | mechanism |
 | C475 | 输出流失诊断：过程3793字→最终1328字，保留35.5%，子问题覆盖40.6% | audit | docs/output_loss_diagnosis_latest.json | mechanism |
 | C479 | 审计三层：runtime/pre-output/post-output，运行中留痕/输出前检查/输出后追溯 | test | scripts/test_audit_stages.py | mechanism |
+| C480 | 暂存发布基础设施：stage→post-output audit→publish/block；尚未接引擎 | test | scripts/test_publication_stage.py | mechanism |
