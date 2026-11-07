@@ -7997,9 +7997,9 @@ async function checkAppVersion(silent) {
       btn.classList.add('has-new');
       btn.textContent = '进入新版本';
       const _kind = r.backend_changed ? '含后端改动，点击后自动重启服务再载入' : '仅前端缓存变化，点击后直接载入';
-      btn.title = '发现新版本 ' + (r.latest || '') + '：' + _kind;
-      btn.setAttribute('aria-label', btn.title);
-      btn.setAttribute('data-tip', btn.title);
+      const _tip = '发现新版本 ' + (r.latest || '') + '：' + _kind;
+      btn.setAttribute('aria-label', _tip);
+      btn.setAttribute('data-tip', _tip);
       if (hint) { hint.hidden = true; hint.textContent = ''; }
       btn.setAttribute('data-latest', r.latest || '');
       btn.setAttribute('data-url', r.url || '/');
@@ -8010,9 +8010,9 @@ async function checkAppVersion(silent) {
       btn.hidden = true;
       btn.classList.remove('has-new');
       btn.textContent = '进入新版本';
-      btn.title = '已是最新版本：' + (r.current || '');
-      btn.setAttribute('aria-label', btn.title);
-      btn.setAttribute('data-tip', btn.title);
+      const _tip = '已是最新版本：' + (r.current || '');
+      btn.setAttribute('aria-label', _tip);
+      btn.setAttribute('data-tip', _tip);
       if (hint) { hint.hidden = true; hint.textContent = ''; }
       btn.setAttribute('data-latest', '');
       btn.setAttribute('data-url', r.url || '/');
