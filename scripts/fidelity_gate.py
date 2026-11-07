@@ -375,6 +375,12 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_human_signoff.py"])})
     out["checks"].append({"name": "human_reviewer_binding",
                           "result": _run([PY, "scripts/test_human_reviewer_binding.py"])})
+    out["checks"].append({"name": "signoff_annotations",
+                          "result": _run([PY, "scripts/test_signoff_annotations.py"])})
+    out["checks"].append({"name": "lifecycle_cleanup",
+                          "result": _run([PY, "scripts/test_lifecycle_cleanup.py"])})
+    out["checks"].append({"name": "browser_e2e_gate",
+                          "result": _run([PY, "scripts/gate_browser_e2e.py"])})
     out["checks"].append({"name": "timestamp_anchor",
                           "result": _run([PY, "scripts/test_timestamp_anchor.py"])})
     out["checks"].append({"name": "lan_tsa",

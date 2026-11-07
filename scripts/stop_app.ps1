@@ -31,6 +31,19 @@ if (-not $NoTsa -and (Test-Path -LiteralPath $TsaPidFile)) {
   if (-not $DryRun) { Remove-Item -LiteralPath $TsaPidFile -Force -ErrorAction SilentlyContinue }
 }
 
+if (-not $NoTsa) {
+  $procs = @(Get-CimInstance Win32_Process -Filter "Name='python.exe' OR Name='pythonw.exe'" |
+             Where-Object { $_.CommandLine -match "tsa_lan_server\.py" })
+  foreach ($p in $procs) {
+    if ($DryRun) { Write-Host ("would stop TSA process pid=" + $p.ProcessId) }
+    else {
+      Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue
+      Write-Host ("TSA process stopped: pid=" + $p.ProcessId)
+    }
+  }
+  if (-not $DryRun) { Remove-Item -LiteralPath $TsaPidFile -Force -ErrorAction SilentlyContinue }
+}
+
 if (-not $NoApp) {
   if ($DryRun) {
     Write-Host ("would run: " + $StartApp + " -Stop -Port " + $Port)

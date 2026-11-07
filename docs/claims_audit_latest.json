@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 503,
+ "n": 506,
  "counts": {
-  "mechanism": 363,
+  "mechanism": 366,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -5094,6 +5094,36 @@
    "status": "mechanism",
    "paths": [
     "scripts/test_tsa_autostart.py"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C511",
+   "status": "mechanism",
+   "paths": [
+    "docs/signoff_signature_annotations.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C512",
+   "status": "mechanism",
+   "paths": [
+    "scripts/test_lifecycle_cleanup.py"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C513",
+   "status": "mechanism",
+   "paths": [
+    "scripts/gate_browser_e2e.py"
    ],
    "exists": 1,
    "missing": [],

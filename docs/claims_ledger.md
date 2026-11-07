@@ -516,3 +516,6 @@
 | C508 | 时间戳接口骨架：离线mock可验证，篡改失败；真实TSA未配置 | test | scripts/test_timestamp_anchor.py | mechanism |
 | C509 | 自建局域网TSA：Ed25519 token，hash校验，trust_scope=lan | test | scripts/test_lan_tsa.py | mechanism |
 | C510 | App启动时按tsa_config自动拉起LAN TSA；已有实例复用 | test | scripts/test_tsa_autostart.py | mechanism |
+| C511 | 旧3条签署标注为app-signed；账本不改写 | test | docs/signoff_signature_annotations.json | mechanism |
+| C512 | LAN TSA要求共享token；过期PID清理；stop_app扫描残留 | test | scripts/test_lifecycle_cleanup.py | mechanism |
+| C513 | 浏览器E2E纳入门禁；App不可达时SKIP | test | scripts/gate_browser_e2e.py | mechanism |

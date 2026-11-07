@@ -14,6 +14,34 @@ def _health(url, timeout=1.0):
         return False
 
 
+def _taskkill(pid):
+    try:
+        if os.name == "nt":
+            r = subprocess.run(["taskkill", "/PID", str(int(pid)), "/F"],
+                               capture_output=True, text=True, timeout=5)
+            return r.returncode == 0
+        os.kill(int(pid), 9)
+        return True
+    except Exception:
+        return False
+
+
+def _cleanup_stale_pid(root, health_url):
+    pid_file = root / "dgtf_memory" / "tsa_lan.pid"
+    if not pid_file.is_file():
+        return
+    try:
+        pid = int(pid_file.read_text(encoding="ascii").strip())
+    except Exception:
+        pid = 0
+    if pid and not _health(health_url):
+        _taskkill(pid)
+    try:
+        pid_file.unlink()
+    except Exception:
+        pass
+
+
 def ensure_lan_tsa(root=None):
     root = Path(root or ROOT)
     cfg_path = root / 'docs' / 'tsa_config.json'
@@ -28,6 +56,7 @@ def ensure_lan_tsa(root=None):
         return {'started': False, 'reason': 'missing_url'}
     if _health(url):
         return {'started': False, 'reason': 'already_running', 'url': url}
+    _cleanup_stale_pid(root, url)
     try:
         from urllib.parse import urlparse
         u = urlparse(url)

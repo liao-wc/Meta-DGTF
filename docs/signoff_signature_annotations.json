@@ -1,0 +1,25 @@
+{
+  "schema": "dgtf.signoff_signature_annotations.v1",
+  "generated_at": "2026-11-07T17:00:00+08:00",
+  "policy": "keep legacy signatures unchanged; annotation is a sidecar, no ledger mutation",
+  "records": {
+    "run_20261107_095618_9244_ce64f6b1": {
+      "type": "app-signed",
+      "alg": "ed25519",
+      "key_scope": "local-app",
+      "note": "旧本机签名；早于人类密码密钥机制"
+    },
+    "run_20261107_110031_8800_ca49420b": {
+      "type": "app-signed",
+      "alg": "ed25519",
+      "key_scope": "local-app",
+      "note": "旧本机签名；早于人类密码密钥机制"
+    },
+    "run_20261107_124712_24616_38b3968d": {
+      "type": "app-signed",
+      "alg": "ed25519",
+      "key_scope": "local-app",
+      "note": "旧本机签名；早于人类密码密钥机制"
+    }
+  }
+}

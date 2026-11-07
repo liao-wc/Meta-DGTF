@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 KEY_PATH = Path(os.environ.get("DGTF_TSA_LAN_KEY") or "dgtf_memory/tsa_lan_ed25519.pem")
+TOKEN_PATH = Path(os.environ.get("DGTF_TSA_TOKEN_FILE") or "dgtf_memory/tsa_lan.token")
 
 
 def _b64(x: bytes) -> str:
@@ -60,3 +61,21 @@ def verify_token(token: dict) -> dict:
                 "trust_scope": "lan"}
     except Exception as e:  # noqa: BLE001
         return {"ok": False, "error": str(e), "trusted": False}
+
+
+def load_or_create_token(path=None) -> str:
+    env = str(os.environ.get("DGTF_TSA_TOKEN") or "").strip()
+    if env:
+        return env
+    p = Path(path or TOKEN_PATH)
+    try:
+        tok = p.read_text(encoding="ascii").strip()
+        if len(tok) >= 32:
+            return tok
+    except Exception:
+        pass
+    import secrets
+    tok = secrets.token_hex(32)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(tok + "\n", encoding="ascii")
+    return tok

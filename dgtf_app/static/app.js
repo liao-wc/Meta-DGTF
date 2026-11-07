@@ -8251,7 +8251,8 @@ function selectSigned(id) {
         + '<p>packed sha256：' + _sigEsc(row.artifact_trace.packed_sha256 || '-') + '</p>'
         + '<p>record_hash：' + _sigEsc(row.record_hash || '-') + '</p>'
         + '<p>签名：' + _sigEsc((row.signature || {}).alg || '未签名')
-        + ' / ' + _sigEsc((row.signature || {}).key_id || '-') + '</p></div>') : '')
+        + ' / ' + _sigEsc((row.signature || {}).key_id || '-') + '</p>'
+        + '<p>签名类型：' + ((row.signature || {}).alg === 'ed25519-human' ? 'human-signed' : 'app-signed（旧本机签名）') + '</p></div>') : '')
     + ((row.trusted_timestamp && row.trusted_timestamp.provider) ? ('<div class="signoff-auto"><h4>可信时间戳</h4>'
         + '<p>状态：' + _sigEsc(row.trusted_timestamp.status || '-') + '　provider：' + _sigEsc(row.trusted_timestamp.provider || '-') + '</p>'
         + '<p>时间：' + _sigEsc(row.trusted_timestamp.timestamp_utc || '-') + '</p>'
