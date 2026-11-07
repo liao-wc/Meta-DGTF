@@ -1,16 +1,16 @@
 {
   "schema": "dgtf.zero_cloud_e2e.v1",
-  "ts": "2026-11-07 08:56:17",
+  "ts": "2026-11-07 13:23:20",
   "ok": true,
-  "wall_s": 0.7,
+  "wall_s": 0.81,
   "matrix_cases": [
     "descend",
     "ascend",
     "dialectic_descend",
     "dialectic_ascend"
   ],
-  "app_version": "2.3.15",
-  "live_name": "run_20261107_084740_3336_f6d7a02d_模式hybrid端到端.md",
+  "app_version": "2.4.0",
+  "live_name": "run_20261107_124712_24616_38b3968d_强追溯验证.md",
   "live_n_categories": 14,
   "live_category_names": [
     "route",

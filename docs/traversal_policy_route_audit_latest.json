@@ -8,6 +8,62 @@
  },
  "rows": [
   {
+   "pack": "run_20261107_124712_24616_38b3968d_强追溯验证.packed.json",
+   "policy": "ascend",
+   "why": "默认保守",
+   "suggested_layers": [
+    "0",
+    "1"
+   ],
+   "cost_ref": 86830,
+   "actual_route": [
+    "1",
+    "0"
+   ]
+  },
+  {
+   "pack": "run_20261107_110031_8800_ca49420b_自动验证后进入待签署.packed.json",
+   "policy": "ascend",
+   "why": "默认保守",
+   "suggested_layers": [
+    "0",
+    "1"
+   ],
+   "cost_ref": 86830,
+   "actual_route": [
+    "1",
+    "0"
+   ]
+  },
+  {
+   "pack": "run_20261107_095618_9244_ce64f6b1_引擎240验证.packed.json",
+   "policy": "ascend",
+   "why": "默认保守",
+   "suggested_layers": [
+    "0",
+    "1"
+   ],
+   "cost_ref": 86830,
+   "actual_route": [
+    "1",
+    "0"
+   ]
+  },
+  {
+   "pack": "run_20261107_094724_12904_eb5138c0_外部验证接入验证.packed.json",
+   "policy": "ascend",
+   "why": "默认保守",
+   "suggested_layers": [
+    "0",
+    "1"
+   ],
+   "cost_ref": 86830,
+   "actual_route": [
+    "1",
+    "0"
+   ]
+  },
+  {
    "pack": "run_20261107_084740_3336_f6d7a02d_模式hybrid端到端.packed.json",
    "policy": "ascend",
    "why": "默认保守",
@@ -221,68 +277,6 @@
   },
   {
    "pack": "run_20261106_141559_6460_41900621_如何设计DeepSeekHarnes.packed.json",
-   "policy": "ascend",
-   "why": "默认保守",
-   "suggested_layers": [
-    "0",
-    "1"
-   ],
-   "cost_ref": 86830,
-   "actual_route": [
-    "1",
-    "0",
-    "1",
-    "both",
-    "all"
-   ]
-  },
-  {
-   "pack": "run_20261106_141514_6460_c256a2ef_如何设计DeepSeekHarnes.packed.json",
-   "policy": "ascend",
-   "why": "默认保守",
-   "suggested_layers": [
-    "0",
-    "1"
-   ],
-   "cost_ref": 86830,
-   "actual_route": [
-    "1",
-    "0"
-   ]
-  },
-  {
-   "pack": "run_20261106_141420_17640_b25d200e_如何设计DeepSeekHarnes.packed.json",
-   "policy": "ascend",
-   "why": "默认保守",
-   "suggested_layers": [
-    "0",
-    "1"
-   ],
-   "cost_ref": 86830,
-   "actual_route": [
-    "1",
-    "0",
-    "1",
-    "both",
-    "all"
-   ]
-  },
-  {
-   "pack": "run_20261106_141315_17640_5ac61ca2_如何设计DeepSeekHarnes.packed.json",
-   "policy": "ascend",
-   "why": "默认保守",
-   "suggested_layers": [
-    "0",
-    "1"
-   ],
-   "cost_ref": 86830,
-   "actual_route": [
-    "1",
-    "0"
-   ]
-  },
-  {
-   "pack": "run_20261106_141212_15872_cf19efd2_DeepSeekHarness是什么.packed.json",
    "policy": "ascend",
    "why": "默认保守",
    "suggested_layers": [
