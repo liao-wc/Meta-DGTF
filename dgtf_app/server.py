@@ -170,76 +170,6 @@ def _note_shutdown(reason):
         pass
 
 
-def _admin_overview():
-    root = Path(__file__).resolve().parent.parent
-    out = {"app": {"version": APP_VERSION, "commit": _build_commit() if "_build_commit" in globals() else ""},
-           "users": {}, "signoff": {}, "tsa": {}, "keys": [], "metrics": {},
-           "lifecycle": {}, "backups": []}
-    try:
-        from dgtf_v2.users import load as _load_users
-        u = _load_users()
-        out["users"] = {"enforce": bool(u.get("enforce")),
-                        "count": len(u.get("users") or []),
-                        "users": u.get("users") or []}
-    except Exception as e:
-        out["users"] = {"error": str(e)}
-    try:
-        from dgtf_v2.human_signoff import list_requests as _list_requests
-        d = _list_requests()
-        pending = d.get("pending") or []; signed = d.get("signed") or []
-        labels = {}
-        for x in signed:
-            labels[str(x.get("label") or "")] = labels.get(str(x.get("label") or ""), 0) + 1
-        out["signoff"] = {"pending": len(pending), "signed": len(signed),
-                          "labels": labels,
-                          "last_signed": signed[-1].get("run_id") if signed else None}
-    except Exception as e:
-        out["signoff"] = {"error": str(e)}
-    try:
-        import json as _j, urllib.request as _u, ssl as _ssl
-        cfg = _j.loads((root / "docs" / "tsa_config.json").read_text(encoding="utf-8"))
-        out["tsa"] = {"provider": cfg.get("provider"), "url": cfg.get("tsa_url"),
-                      "fallback": cfg.get("fallback")}
-        try:
-            from dgtf_v2.tsa_tls import client_context as _client_ctx
-            ctx = _client_ctx() if str(cfg.get("tsa_url")).startswith("https://") else _ssl._create_unverified_context()
-            with _u.urlopen(str(cfg.get("tsa_url")).rstrip("/") + "/api/health", timeout=1.5, context=ctx) as r:
-                out["tsa"]["ok"] = r.status == 200
-        except Exception as e:
-            out["tsa"]["ok"] = False; out["tsa"]["error"] = type(e).__name__
-    except Exception as e:
-        out["tsa"] = {"error": str(e)}
-    try:
-        kd = root / "dgtf_memory" / "human_signoff_keys"
-        for f in sorted(kd.glob("*.json")):
-            try:
-                d = _j.loads(f.read_text(encoding="utf-8"))
-                out["keys"].append({"reviewer": d.get("reviewer"), "key_id": d.get("key_id"),
-                                    "file": f.name})
-            except Exception:
-                pass
-    except Exception:
-        pass
-    try:
-        from dgtf_v2.metrics import snapshot as _ms
-        out["metrics"] = _ms()
-    except Exception as e:
-        out["metrics"] = {"error": str(e)}
-    for name in ("last_shutdown.json", "install_state.json"):
-        try:
-            out["lifecycle"][name] = _j.loads((root / "dgtf_memory" / name).read_text(encoding="utf-8"))
-        except Exception:
-            pass
-    try:
-        bd = root / "backups"
-        if bd.is_dir():
-            out["backups"] = [{"name": f.name, "bytes": f.stat().st_size,
-                               "mtime": f.stat().st_mtime} for f in sorted(bd.iterdir()) if f.is_file()][-20:]
-    except Exception:
-        pass
-    return {"ok": True, "overview": out}
-
-
 def _latest_readout_payload(force: bool = False) -> dict:
     """最近一个真正执行过层的产物的 14 类统一读数；带 15s 缓存，供 API 与 dashboard 共用。"""
     now = time.time()
@@ -9327,17 +9257,6 @@ class Handler(BaseHTTPRequestHandler):
             except ValueError as exc:
                 return self._json({"ok": False, "error": str(exc)}, 400)
             except Exception as exc:  # noqa: BLE001
-                return self._json({"ok": False, "error": str(exc)}, 500)
-        if p == "/api/admin/overview":
-            try:
-                return self._json(_admin_overview())
-            except Exception as exc:
-                return self._json({"ok": False, "error": str(exc)}, 500)
-        if p == "/api/admin/backups":
-            try:
-                d = _admin_overview()
-                return self._json({"ok": True, "backups": d["overview"]["backups"]})
-            except Exception as exc:
                 return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/users":
             try:
