@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.4.0-btnsmall">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.4.0-btnsmall">
-<link rel="stylesheet" href="/static/style.css?v=2.4.0-btnsmall">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.4.0-extpage">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.4.0-extpage">
+<link rel="stylesheet" href="/static/style.css?v=2.4.0-extpage">
 </head>
 <body class="stage-empty">
 
@@ -111,6 +111,13 @@
                 stroke="currentColor" stroke-width="1.7"/>
         </svg>
         <span class="nb-name">联网检索库</span>
+      </button>
+      <button class="nav-btn" data-sheet="view-external" data-tip="自动外部验证结果：规则 / AI 双评 / 基准 / 人类签署">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 3l7 3v5c0 4.4-2.9 8.2-7 10-4.1-1.8-7-5.6-7-10V6l7-3z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+          <path d="M8.5 12l2.2 2.2 4.8-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="nb-name">外部验证</span>
       </button>
       <button class="nav-btn" data-sheet="view-signoff" data-tip="人类签署：对当前产物做最终人工确认；签署为最高权威">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -251,6 +258,13 @@
         <button id="web-export" class="ghost" data-tip="把当前筛选下的检索结果导成 Markdown">导出</button>
       </div>
       <div id="web-list" class="lib-list scroll"></div>
+    </section>
+
+    <section id="view-external" class="panel sheet-page">
+      <div class="searchbar tight">
+        <button id="external-refresh" class="ghost" data-ext-action="refresh" data-tip="重新读取自动外部验证结果">刷新</button>
+      </div>
+      <div id="external-body" class="scroll" style="padding:12px 18px"></div>
     </section>
 
     <section id="view-signoff" class="panel sheet-page">
@@ -570,6 +584,6 @@
 
 
 
-<script src="/static/app.js?v=2.4.0-btnsmall"></script>
+<script src="/static/app.js?v=2.4.0-extpage"></script>
 </body>
 </html>

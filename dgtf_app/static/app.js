@@ -4801,6 +4801,7 @@ const SHEET_TITLES = {
   'view-local': '本地资料库',
   'view-web': '联网检索库',
   'view-signoff': '人类签署',
+  'view-external': '外部验证',
   'view-agent': 'Agent 面板',
   'adv-group-page': '高级参数',      // 分组名由页内小标题承担，顶部不重复
 };
@@ -4856,6 +4857,7 @@ function openSheet(key) {
   if (key === 'view-local') loadLocal();
   if (key === 'view-web') loadWeb();
   if (key === 'view-signoff') loadSignoff();
+  if (key === 'view-external') loadExternalValidation();
   /* Agent 面板：每次切进来都拉一次最新任务/结果/知识（只读接口，失败不阻断） */
   if (key === 'view-agent') { loadAgent(); loadGitStatus(); }
   // 高级参数默认展开 —— 不然点进来只看到一行标题
@@ -8244,6 +8246,44 @@ document.addEventListener('click', function (e) {
   else if (a === 'select') selectSignoff(b.getAttribute('data-run-id') || '');
   else if (a === 'signed') selectSigned(b.getAttribute('data-run-id') || '');
   else if (a === 'submit') submitSignoff();
+});
+
+
+async function loadExternalValidation() {
+  const box = document.querySelector('#external-body');
+  if (!box) return;
+  box.innerHTML = '<p class="signoff-hint">读取中…</p>';
+  try {
+    const j = await api('/api/external/validation');
+    if (!j || !j.ok) throw new Error((j && j.error) || '读取失败');
+    const v = j.validation || {};
+    const rows = v.rows || [];
+    const b = j.benchmark || {};
+    let h = '<h3>外部验证概览</h3>'
+      + '<p>自动验证项：' + esc(String(rows.length)) + '</p>'
+      + '<p>权威顺序：human_signoff &gt; external_benchmark &gt; ai_dual_review &gt; deterministic_rubric</p>'
+      + '<p>人类签署：' + esc(String(j.signed_n || 0)) + ' 条</p>'
+      + '<p>自动基准：' + esc(String(b.status || '未记录')) + '（source=' + esc(String((b.source || b.schema) || '-')) + '）</p>'
+      + '<hr><h3>自动验证明细</h3>';
+    if (!rows.length) {
+      h += '<p class="signoff-hint">暂无自动验证记录。</p>';
+    } else {
+      for (const r of rows) {
+        h += '<p><b>' + esc(String(r.case_id || '')) + '</b>'
+          + '　模式：' + esc(String(r.mode || ''))
+          + '　状态：' + esc(String(r.status || ''))
+          + '　权威：' + esc(String(r.authority || ''))
+          + '</p>';
+      }
+    }
+    box.innerHTML = h;
+  } catch (e) {
+    box.innerHTML = '<p class="signoff-hint">读取失败：' + esc(String(e && e.message || e)) + '</p>';
+  }
+}
+document.addEventListener('click', function (e) {
+  const b = e.target && e.target.closest ? e.target.closest('[data-ext-action="refresh"]') : null;
+  if (b) loadExternalValidation();
 });
 
 document.addEventListener('DOMContentLoaded', init);

@@ -505,3 +505,4 @@
 | C497 | 自动外部基准：20条AI代理记录通过适配器ready | test | docs/external_benchmark_validation_latest.json | mechanism |
 | C498 | 新版本按钮：build_stamp+localStorage确认，载入后不再重复显示 | test | scripts/test_app_version_ack.py | mechanism |
 | C499 | 产物自动验证后自动写入待签署库；App显示自动验证状态 | real dry | scripts/test_signoff_pipeline.py | mechanism |
+| C500 | 外部验证App独立页：侧边栏按钮+searchbar布局+GET /api/external/validation | test | scripts/test_external_validation_app.py | mechanism |
