@@ -51,10 +51,12 @@ class LANTSAProvider(TimestampProvider):
     def request(self, record_hash: str) -> dict:
         if not self.tsa_url:
             raise NotImplementedError("LAN TSA URL 未配置")
+        from dgtf_v2.tsa_lan import load_or_create_token
         req = urllib.request.Request(
             self.tsa_url + "/api/timestamp",
             data=json.dumps({"hash": record_hash}).encode("utf-8"),
-            method="POST", headers={"Content-Type": "application/json"})
+            method="POST", headers={"Content-Type": "application/json",
+                                    "X-TSA-Token": load_or_create_token()})
         with urllib.request.urlopen(req, timeout=8) as r:
             data = json.loads(r.read().decode("utf-8"))
         token = data.get("token") or {}

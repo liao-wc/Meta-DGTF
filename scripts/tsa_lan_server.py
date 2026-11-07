@@ -7,7 +7,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "dgtf_engine"))
-from dgtf_v2.tsa_lan import make_token, public_key_b64, KEY_PATH  # noqa: E402
+from dgtf_v2.tsa_lan import make_token, public_key_b64, load_or_create_token, KEY_PATH  # noqa: E402
+
+TOKEN = load_or_create_token()
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -34,7 +36,13 @@ class Handler(BaseHTTPRequestHandler):
         if not self.path.startswith("/api/timestamp"):
             return self._json({"ok": False, "error": "not found"}, 404)
         try:
+            import hmac
+            supplied = str(self.headers.get("X-TSA-Token") or "")
+            if not hmac.compare_digest(supplied, TOKEN):
+                return self._json({"ok": False, "error": "unauthorized"}, 403)
             n = int(self.headers.get("Content-Length") or 0)
+            if n < 0 or n > 4096:
+                return self._json({"ok": False, "error": "too_large"}, 413)
             data = json.loads(self.rfile.read(n).decode("utf-8") or "{}")
             h = str(data.get("hash") or "").strip()
             if not h:
