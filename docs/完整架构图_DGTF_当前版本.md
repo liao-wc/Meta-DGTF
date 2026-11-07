@@ -321,3 +321,12 @@ output_scheduler 影子对比：retention110.1% coverage53.3%
 调度输出双盲评：current3/10 solved，schedule0/10
 调度输出不优，不正式切换
 ```
+
+
+## 13. 阶段6实现状态
+
+```text
+输出调度：冻结为 shadow/off
+正式输出：v2 渲染
+不因结构指标提升而切换
+```
