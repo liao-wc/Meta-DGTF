@@ -8298,6 +8298,10 @@ async function verifyHardware() {
     if (status) status.textContent = '验证失败：' + (e && e.message || e);
   }
 }
+function _umMsg(t) {
+  const m = document.querySelector('#users-msg');
+  if (m) m.textContent = t || '';
+}
 async function showUsers() {
   const body = document.querySelector('#detail-body');
   const det = document.querySelector('#detail');
@@ -8307,13 +8311,29 @@ async function showUsers() {
     if (!d || !d.ok) throw new Error((d && d.error) || 'load failed');
     if (title) title.textContent = '用户管理';
     if (body) {
-      let h = '<p>enforce：' + (d.enforce ? '开' : '关') + '</p>';
+      let h = '<div class="um-panel">';
+      h += '<div class="um-enforce"><span>reviewer 强制注册：<b>' + (d.enforce ? '开' : '关') + '</b></span>'
+        + '<button data-sig-action="user-enforce" data-enforce="' + (d.enforce ? '0' : '1') + '">'
+        + (d.enforce ? '关闭 enforce' : '开启 enforce') + '</button></div>';
+      h += '<div class="um-add"><input id="um-new-id" placeholder="用户 id">'
+        + '<input id="um-new-display" placeholder="显示名">'
+        + '<input id="um-new-roles" placeholder="角色，如 reviewer,admin" value="reviewer">'
+        + '<button data-sig-action="user-add-submit">添加用户</button></div>';
+      h += '<div id="users-msg" class="signoff-hint"></div>';
       for (const u of (d.users || [])) {
-        h += '<p>' + _sigEsc(u.id) + ' · ' + _sigEsc(u.display || '') + ' · ' +
-             _sigEsc((u.roles || []).join(',')) + ' · ' + (u.active ? 'active' : 'disabled') + '</p>';
+        const uid = _sigEsc(String(u.id || ''));
+        const active = !!u.active;
+        h += '<div class="um-user" data-user-id="' + uid + '">'
+          + '<div class="um-main"><b>' + uid + '</b> <span>' + _sigEsc(u.display || '') + '</span> '
+          + '<span class="um-state ' + (active ? 'on' : 'off') + '">' + (active ? 'active' : 'disabled') + '</span></div>'
+          + '<div class="um-roles"><input class="um-role-input" value="' + _sigEsc((u.roles || []).join(',')) + '">'
+          + '<button data-sig-action="user-save-roles" data-user-id="' + uid + '">保存角色</button>'
+          + '<button data-sig-action="user-toggle-active" data-user-id="' + uid + '" data-active="' + (active ? '0' : '1') + '">'
+          + (active ? '停用' : '启用') + '</button>'
+          + '<button class="danger" data-sig-action="user-delete" data-user-id="' + uid + '">删除</button></div>'
+          + '</div>';
       }
-      h += '<p><button data-sig-action="user-add">添加用户</button> ' +
-           '<button data-sig-action="user-toggle">切换 enforce</button></p>';
+      h += '</div>';
       body.innerHTML = h;
     }
     if (det) det.classList.remove('hidden');
@@ -8322,14 +8342,41 @@ async function showUsers() {
     if (det) det.classList.remove('hidden');
   }
 }
-async function addLocalUser() {
-  const id = prompt('用户 id'); if (!id) return;
-  const roles = prompt('角色（逗号分隔）', 'reviewer') || 'reviewer';
-  const r = await api('/api/users/add', { method: 'POST', body: JSON.stringify({ id, roles: roles.split(',').map(s => s.trim()).filter(Boolean) }) });
-  alert(r && r.ok ? '已添加' : ((r && r.error) || '失败'));
-  showUsers();
+async function addLocalUserFromForm() {
+  const id = (document.querySelector('#um-new-id') || {}).value || '';
+  const display = (document.querySelector('#um-new-display') || {}).value || '';
+  const roles = (document.querySelector('#um-new-roles') || {}).value || 'reviewer';
+  if (!String(id).trim()) { _umMsg('请填写用户 id'); return; }
+  const r = await api('/api/users/add', { method: 'POST', body: JSON.stringify({
+    id: String(id).trim(), display: String(display).trim(),
+    roles: String(roles).split(',').map(s => s.trim()).filter(Boolean) }) });
+  if (!r || !r.ok) { _umMsg('添加失败：' + ((r && r.error) || 'unknown')); return; }
+  await showUsers();
 }
-
+async function userToggleActive(id, active) {
+  const r = await api('/api/users/update', { method: 'POST', body: JSON.stringify({ id: id, active: !!active }) });
+  if (!r || !r.ok) { _umMsg('操作失败：' + ((r && r.error) || 'unknown')); return; }
+  await showUsers();
+}
+async function userSaveRoles(id, el) {
+  const row = el && el.closest ? el.closest('.um-user') : null;
+  const inp = row ? row.querySelector('.um-role-input') : null;
+  const roles = String((inp && inp.value) || '').split(',').map(s => s.trim()).filter(Boolean);
+  const r = await api('/api/users/update', { method: 'POST', body: JSON.stringify({ id: id, roles: roles }) });
+  if (!r || !r.ok) { _umMsg('保存失败：' + ((r && r.error) || 'unknown')); return; }
+  await showUsers();
+}
+async function userDelete(id) {
+  if (!confirm('删除用户 ' + id + '？')) return;
+  const r = await api('/api/users/delete', { method: 'POST', body: JSON.stringify({ id: id }) });
+  if (!r || !r.ok) { _umMsg('删除失败：' + ((r && r.error) || 'unknown')); return; }
+  await showUsers();
+}
+async function userToggleEnforce(next) {
+  const r = await api('/api/users/enforce', { method: 'POST', body: JSON.stringify({ enforce: !!next }) });
+  if (!r || !r.ok) { _umMsg('切换失败：' + ((r && r.error) || 'unknown')); return; }
+  await showUsers();
+}
 async function submitSignoffPage() {
   const msg = document.querySelector('#signoff-msg-page');
   if (!_signoffSelected) { if (msg) msg.textContent = '没有选中的待签署请求'; return; }
@@ -8503,7 +8550,11 @@ document.addEventListener('click', function (e) {
   else if (a === 'hw-register') registerHardware();
   else if (a === 'hw-verify') verifyHardware();
   else if (a === 'users') showUsers();
-  else if (a === 'user-add') addLocalUser();
+  else if (a === 'user-add-submit') addLocalUserFromForm();
+  else if (a === 'user-enforce') userToggleEnforce(b.getAttribute('data-enforce') === '1');
+  else if (a === 'user-toggle-active') userToggleActive(b.getAttribute('data-user-id') || '', b.getAttribute('data-active') === '1');
+  else if (a === 'user-save-roles') userSaveRoles(b.getAttribute('data-user-id') || '', b);
+  else if (a === 'user-delete') userDelete(b.getAttribute('data-user-id') || '');
   else if (a === 'select') selectSignoff(b.getAttribute('data-run-id') || '');
   else if (a === 'signed') selectSigned(b.getAttribute('data-run-id') || '');
   else if (a === 'submit') submitSignoff();

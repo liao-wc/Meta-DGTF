@@ -59,3 +59,30 @@ def is_active_reviewer(uid: str) -> bool:
 
 def enforcement_enabled() -> bool:
     return bool(load().get("enforce"))
+
+
+def update_user(uid: str, display=None, roles=None, active=None):
+    uid = str(uid or "").strip()
+    d = load()
+    for u in d["users"]:
+        if u.get("id") == uid:
+            if display is not None:
+                u["display"] = str(display)
+            if roles is not None:
+                u["roles"] = [str(x) for x in roles]
+            if active is not None:
+                u["active"] = bool(active)
+            save(d)
+            return u
+    raise ValueError("user_not_found")
+
+
+def delete_user(uid: str):
+    uid = str(uid or "").strip()
+    d = load()
+    before = len(d["users"])
+    d["users"] = [u for u in d["users"] if u.get("id") != uid]
+    if len(d["users"]) == before:
+        raise ValueError("user_not_found")
+    save(d)
+    return {"ok": True, "deleted": uid}
