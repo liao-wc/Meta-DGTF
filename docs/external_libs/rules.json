@@ -1,0 +1,125 @@
+{
+  "schema": "dgtf.external_lib.rules.v1",
+  "results": [
+    {
+      "case_id": "run_20261106_085514_18256_ede5430e",
+      "mode": "current",
+      "status": "pass",
+      "authority": "deterministic_rubric"
+    },
+    {
+      "case_id": "run_20261106_085514_18256_ede5430e",
+      "mode": "hybrid",
+      "status": "pass",
+      "authority": "deterministic_rubric"
+    },
+    {
+      "case_id": "run_20261106_085514_23648_93c9aac6",
+      "mode": "current",
+      "status": "pass",
+      "authority": "deterministic_rubric"
+    },
+    {
+      "case_id": "run_20261106_085514_23648_93c9aac6",
+      "mode": "hybrid",
+      "status": "pass",
+      "authority": "deterministic_rubric"
+    },
+    {
+      "case_id": "run_20261106_104754_9084_21459f0b",
+      "mode": "current",
+      "status": "pass",
+      "authority": "deterministic_rubric"
+    },
+    {
+      "case_id": "run_20261106_104754_9084_21459f0b",
+      "mode": "hybrid",
+      "status": "pass",
+      "authority": "deterministic_rubric"
+    },
+    {
+      "case_id": "run_20261106_110220_20412_4ea693be",
+      "mode": "current",
+      "status": "pass",
+      "authority": "deterministic_rubric"
+    },
+    {
+      "case_id": "run_20261106_110220_20412_4ea693be",
+      "mode": "hybrid",
+      "status": "pass",
+      "authority": "deterministic_rubric"
+    },
+    {
+      "case_id": "run_20261106_110220_28660_0de062fd",
+      "mode": "current",
+      "status": "pass",
+      "authority": "deterministic_rubric"
+    },
+    {
+      "case_id": "run_20261106_110220_28660_0de062fd",
+      "mode": "hybrid",
+      "status": "pass",
+      "authority": "deterministic_rubric"
+    },
+    {
+      "case_id": "run_20261106_110220_3220_6b51ef03",
+      "mode": "current",
+      "status": "pass",
+      "authority": "deterministic_rubric"
+    },
+    {
+      "case_id": "run_20261106_110220_3220_6b51ef03",
+      "mode": "hybrid",
+      "status": "pass",
+      "authority": "deterministic_rubric"
+    },
+    {
+      "case_id": "run_20261106_110220_6116_05f58d73",
+      "mode": "current",
+      "status": "pass",
+      "authority": "deterministic_rubric"
+    },
+    {
+      "case_id": "run_20261106_110220_6116_05f58d73",
+      "mode": "hybrid",
+      "status": "pass",
+      "authority": "deterministic_rubric"
+    },
+    {
+      "case_id": "run_20261106_110220_7988_01bb6d98",
+      "mode": "current",
+      "status": "pass",
+      "authority": "deterministic_rubric"
+    },
+    {
+      "case_id": "run_20261106_110220_7988_01bb6d98",
+      "mode": "hybrid",
+      "status": "pass",
+      "authority": "deterministic_rubric"
+    },
+    {
+      "case_id": "run_20261106_110220_8988_1916106a",
+      "mode": "current",
+      "status": "pass",
+      "authority": "deterministic_rubric"
+    },
+    {
+      "case_id": "run_20261106_110220_8988_1916106a",
+      "mode": "hybrid",
+      "status": "pass",
+      "authority": "deterministic_rubric"
+    },
+    {
+      "case_id": "run_20261106_110840_14700_fd896e61",
+      "mode": "current",
+      "status": "pass",
+      "authority": "deterministic_rubric"
+    },
+    {
+      "case_id": "run_20261106_110840_14700_fd896e61",
+      "mode": "hybrid",
+      "status": "pass",
+      "authority": "deterministic_rubric"
+    }
+  ]
+}
