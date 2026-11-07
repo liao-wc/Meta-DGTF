@@ -1,0 +1,59 @@
+{
+  "schema": "dgtf.external_benchmark_run.v1",
+  "name": "GSM8K-public-mini-v1",
+  "source": "https://raw.githubusercontent.com/openai/grade-school-math/master/grade_school_math/data/test.jsonl",
+  "authority": "external_reference",
+  "run_type": "reuse_existing_outputs",
+  "human_reference": false,
+  "n": 3,
+  "pass": 3,
+  "fail": 0,
+  "strict_pass": 2,
+  "score": 1.0,
+  "metric": "reference_answer_present (strict_pass separate)",
+  "results": [
+    {
+      "id": "GSM8K-1",
+      "question": "Janet’s ducks lay 16 eggs per day. She eats three for breakfast every morning and bakes muffins for her friends every day with four. She sells the remainder at the farmers' market daily for $2 per fresh duck egg. How much in dollars does she make every day at the farmers' market?",
+      "reference": "18",
+      "answer": "18",
+      "score": "pass",
+      "strict_pass": true,
+      "contains_reference": true,
+      "seconds": 0,
+      "returncode": 0,
+      "md": "outputs\\_e2e_local\\20261107_235654_Janetsduckslay16.md",
+      "source": "openai/grade-school-math test.jsonl",
+      "source_url": "https://raw.githubusercontent.com/openai/grade-school-math/master/grade_school_math/data/test.jsonl"
+    },
+    {
+      "id": "GSM8K-2",
+      "question": "A robe takes 2 bolts of blue fiber and half that much white fiber.  How many bolts in total does it take?",
+      "reference": "3",
+      "answer": "3",
+      "score": "pass",
+      "strict_pass": true,
+      "contains_reference": true,
+      "seconds": 0,
+      "returncode": 0,
+      "md": "outputs\\_e2e_local\\20261107_235730_Arobetakes2bolts.md",
+      "source": "openai/grade-school-math test.jsonl",
+      "source_url": "https://raw.githubusercontent.com/openai/grade-school-math/master/grade_school_math/data/test.jsonl"
+    },
+    {
+      "id": "GSM8K-3",
+      "question": "Josh decides to try flipping a house.  He buys a house for $80,000 and then puts in $50,000 in repairs.  This increased the value of the house by 150%.  How much profit did he make?",
+      "reference": "70000",
+      "answer": "秩序是对可能变换的约束集；创造₁是相对给定约束集不可推导的差异；创造₂是创造₁经选择—执行—资源层实际改变约束边界。创造₁是关系性概念，秩序是其参照性构成前提：无约束集则差异不可定位。参照性构成只给出边界参照，制度性构成则由规则、资源与执行把边界固定；二者不能只靠定义合成，须说明何种执行使约束生效。",
+      "score": "pass",
+      "strict_pass": false,
+      "contains_reference": true,
+      "seconds": 0,
+      "returncode": 0,
+      "md": "outputs\\_e2e_local\\20261107_235834_Joshdecidestotry.md",
+      "source": "openai/grade-school-math test.jsonl",
+      "source_url": "https://raw.githubusercontent.com/openai/grade-school-math/master/grade_school_math/data/test.jsonl"
+    }
+  ],
+  "note": "GSM8K public questions; reference answers are external; engine answer parsed deterministically; no AI judge"
+}

@@ -1,0 +1,72 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "20261107_235738",
+  "answer_sha": "c89731461d95250f",
+  "question": "Josh decides to try flipping a house.  He buys a house for $80,000 and then puts in $50,000 in repairs.  This increased the value of the house by 150%.  How much profit did he make? 只给最终数字。",
+  "answer_excerpt": "",
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": false,
+      "answer_chars": 0,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "fail"
+    },
+    "ai": {},
+    "human": {},
+    "authority": "deterministic_rubric",
+    "human_signoff_required": true,
+    "status": "fail",
+    "note": "AI/规则结果不是真值；人类签署最高权"
+  },
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "20261107_235738",
+    "md": "20261107_235834_Joshdecidestotry.md",
+    "md_sha256": "a4d2652e12a3f1e530272b7db25a49ebcf170ce1313916bd3610dfb5e382014c",
+    "packed": "20261107_235834_Joshdecidestotry.packed.json",
+    "packed_sha256": "837e2d06c27705bb4c332aa43d23f9302ee5fe3f250bcefa50e6f53a8b20f6b1",
+    "git_sha": "0eafb58",
+    "engine_version": "V2.4.0"
+  },
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": false,
+        "answer_chars": 0,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "fail"
+      },
+      "ai": {},
+      "human": {},
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "status": "fail",
+      "note": "AI/规则结果不是真值；人类签署最高权"
+    },
+    "ai": {
+      "status": "not_run",
+      "note": "该产物未进入AI双评批次"
+    },
+    "benchmark": {
+      "status": "not_matched",
+      "note": "该产物未匹配到基准记录"
+    }
+  },
+  "output_mode": "hybrid",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "pending"
+}
