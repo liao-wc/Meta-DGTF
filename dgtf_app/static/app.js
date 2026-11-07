@@ -8835,14 +8835,25 @@ document.addEventListener('click', function (e) {
 /* 关闭标签：二次确认后关闭 App + LAN TSA；无交互的 pagehide 不关闭 */
 window.__confirmUnload = false;
 window.__userInteracted = false;
+window.__reloadAllowed = false;
 try {
   ["pointerdown", "keydown", "touchstart"].forEach(function (ev) {
     document.addEventListener(ev, function () { window.__userInteracted = true; }, true);
   });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'F5' || ((e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === 'r')) {
+      window.__reloadAllowed = true;
+    }
+  }, true);
+  if (window.navigation && window.navigation.addEventListener) {
+    window.navigation.addEventListener('navigate', function (e) {
+      if (e && e.navigationType === 'reload') window.__reloadAllowed = true;
+    });
+  }
 } catch (_) {}
 function _sendShutdownSignal() {
   try {
-    if (window.__skipShutdown || !window.__confirmUnload) return;
+    if (window.__skipShutdown || window.__reloadAllowed || !window.__confirmUnload) return;
     if (new URLSearchParams(location.search).has('e2e')) return;
     const t = _csrfCache || '';
     if (!t) return;
@@ -8856,7 +8867,7 @@ function _sendShutdownSignal() {
 }
 function _askCloseConfirm(e) {
   try {
-    if (window.__skipShutdown) return;
+    if (window.__skipShutdown || window.__reloadAllowed) return;
     if (new URLSearchParams(location.search).has('e2e')) return;
     if (!window.__userInteracted) return;
     window.__confirmUnload = true;
