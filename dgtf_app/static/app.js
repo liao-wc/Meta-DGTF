@@ -8396,12 +8396,14 @@ function renderExternalValidation() {
   });
   const rows = _extResultsFor(_extEditSection);
   const name = { rules: '规则验证', ai: 'AI 双评', benchmark: '外部基准' }[_extEditSection] || _extEditSection;
-  let h = '<h3>外部验证 · ' + esc(name) + '</h3>'
-    + '<p>当前库记录：' + esc(String(rows.length)) + '</p>'
-    + '<p>权威顺序：human_signoff &gt; external_benchmark &gt; ai_dual_review &gt; deterministic_rubric</p>'
-    + _extEditorHtml()
-    + _extSectionResultsHtml();
-  box.innerHTML = h;
+  try {
+    const t = document.querySelector('#sheet-title');
+    if (t) t.textContent = '外部验证 · ' + name;
+    const d = document.querySelector('#external-desc');
+    if (d) d.textContent = '当前库记录：' + rows.length
+      + ' · 权威顺序：human_signoff > external_benchmark > ai_dual_review > deterministic_rubric';
+  } catch (_) { /* 头部不在时忽略 */ }
+  box.innerHTML = _extEditorHtml() + _extSectionResultsHtml();
 }
 
 async function loadExternalValidation() {
