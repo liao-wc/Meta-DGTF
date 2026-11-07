@@ -10063,7 +10063,7 @@ class Handler(BaseHTTPRequestHandler):
                 _req = next((x for x in _pending if str(x.get("run_id") or "") == _rid), None)
                 if not _req:
                     return self._json({"ok": False, "error": "没有待签署请求"}, 404)
-                _row = _hs_sign(_req, str(_sd.get("reviewer") or ""), str(_sd.get("label") or ""), str(_sd.get("comment") or ""))
+                _row = _hs_sign(_req, str(_sd.get("reviewer") or ""), str(_sd.get("label") or ""), str(_sd.get("comment") or ""), password=str(_sd.get("password") or ""))
                 return self._json({"ok": True, "signed": _row})
             except ValueError as exc:
                 return self._json({"ok": False, "error": str(exc)}, 400)

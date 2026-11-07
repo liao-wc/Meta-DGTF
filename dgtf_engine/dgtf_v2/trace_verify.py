@@ -18,6 +18,7 @@ def verify_ledger(path=None) -> dict:
     bad = []
     signed_n = 0
     from dgtf_v2.signoff_crypto import verify_dict
+    from dgtf_v2.human_crypto import verify_dict as verify_human
     for i, row in enumerate(rows):
         exp = hashlib.sha256(json.dumps(_canon(row), sort_keys=True,
                                         ensure_ascii=False).encode("utf-8")).hexdigest()
@@ -28,7 +29,7 @@ def verify_ledger(path=None) -> dict:
         prev = row.get("record_hash") or ""
         if row.get("signature"):
             signed_n += 1
-            if not verify_dict(row, row.get("signature")):
+            if not (verify_dict(row, row.get("signature")) or verify_human(row, row.get("signature"))):
                 bad.append({"row": i, "error": "signature_invalid"})
     return {"schema": "dgtf.trace_verify.v1", "n": len(rows),
             "signed": signed_n, "ok": not bad, "errors": bad[:20]}
