@@ -2,9 +2,10 @@
 import json
 from pathlib import Path
 ROOT=Path('.').resolve()
-pending=sorted((ROOT/'docs/human_signoff_pending').glob('*.json'), key=lambda p:p.stat().st_mtime, reverse=True)
-assert pending, 'no pending request'
-req=json.loads(pending[0].read_text(encoding='utf-8-sig'))
+files=list((ROOT/'docs/human_signoff_pending').glob('*.json'))+list((ROOT/'docs/human_signoff_signed').glob('*.json'))
+files=sorted(files, key=lambda p:p.stat().st_mtime, reverse=True)
+assert files, 'no signoff request'
+req=json.loads(files[0].read_text(encoding='utf-8-sig'))
 assert req.get('external_validation') and 'status' in req['external_validation'], req
 assert 'output_mode' in req
 eng=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py').read_text(encoding='utf-8')

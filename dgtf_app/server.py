@@ -9711,6 +9711,20 @@ class Handler(BaseHTTPRequestHandler):
                 d["capability_pareto"] = None
             return self._json(d)
 
+        if p == "/api/external/validation":
+            try:
+                _root = APP_DIR.parent / "docs"
+                def _rj(name):
+                    fp = _root / name
+                    return json.loads(fp.read_text(encoding="utf-8")) if fp.is_file() else {}
+                _val = _rj("external_validation_latest.json")
+                _bench = _rj("external_benchmark_validation_latest.json")
+                _ledger = _rj("human_signoff_ledger.json")
+                _signed = _ledger if isinstance(_ledger, list) else []
+                return self._json({"ok": True, "validation": _val, "benchmark": _bench,
+                                   "signed_n": len(_signed)})
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/signoff/pending":
             try:
                 from dgtf_v2.human_signoff import list_requests as _hs_list
