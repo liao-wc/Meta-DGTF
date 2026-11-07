@@ -18,12 +18,27 @@ def deterministic(pack: dict) -> dict:
     text = str(ans or "")
     ev = len(_d(p.get("retrieval")).get("urls") or [])
     unc = bool(_d(p.get("quality")).get("answer_ready_reason"))
+    try:
+        from dgtf_v2.external_config import load as _cfg_load
+        rules = _cfg_load().get("rules") or {}
+    except Exception:  # noqa: BLE001
+        rules = {}
+    if rules.get("enabled") is False:
+        return {"schema": "dgtf.external.deterministic.v1",
+                "answer_present": bool(text.strip()), "answer_chars": len(text),
+                "evidence_n": ev, "uncertainty_declared": unc,
+                "enabled": False, "status": "skipped"}
+    ok = True
+    if rules.get("require_answer", True) and not text.strip(): ok = False
+    if rules.get("require_evidence") and ev <= 0: ok = False
+    if rules.get("require_uncertainty") and not unc: ok = False
     return {"schema": "dgtf.external.deterministic.v1",
             "answer_present": bool(text.strip()),
             "answer_chars": len(text),
             "evidence_n": ev,
             "uncertainty_declared": unc,
-            "status": "pass" if text.strip() else "fail"}
+            "enabled": True,
+            "status": "pass" if ok else "fail"}
 
 
 def auto_validate(pack: dict, ai: dict | None = None,
