@@ -503,3 +503,4 @@
 | C495 | 人类签署通道：请求/签署/查询，reviewer与label校验，authority=human_signoff | test | scripts/test_human_signoff.py | mechanism |
 | C496 | 人类签署集成App：侧边栏按钮+签署页+GET/POST接口 | test | scripts/test_signoff_app.py | mechanism |
 | C497 | 自动外部基准：20条AI代理记录通过适配器ready | test | docs/external_benchmark_validation_latest.json | mechanism |
+| C498 | 新版本按钮：build_stamp+localStorage确认，载入后不再重复显示 | test | scripts/test_app_version_ack.py | mechanism |

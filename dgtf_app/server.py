@@ -9226,8 +9226,11 @@ class Handler(BaseHTTPRequestHandler):
                     Path(__file__).parent / "static" / "index.html",
                     Path(__file__).parent / "static" / "app.js",
                     Path(__file__).parent / "static" / "style.css"))
+                _mt = max([_file_mtime(Path(__file__).parent / "static" / f)
+                           for f in ("index.html", "app.js", "style.css")] + [0.0])
+                _build = "%s:%d" % (_tag or _latest, int(_mt * 1000))
                 _avail = bool(_backend_changed or _frontend_changed)
-                return self._json({"ok": True, "current": APP_VERSION,
+                return self._json({"ok": True, "current": APP_VERSION, "build_stamp": _build,
                                    "latest": _latest, "available": _avail,
                                    "backend_changed": _backend_changed,
                                    "frontend_changed": _frontend_changed,
