@@ -108,6 +108,11 @@ def sign(request: dict, reviewer: str, label: str, comment: str = "",
     _canon = {k: v for k, v in row.items() if k != "record_hash"}
     row["record_hash"] = hashlib.sha256(json.dumps(_canon, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
     try:
+        from dgtf_v2.timestamp_anchor import anchor as _ts_anchor
+        row["trusted_timestamp"] = _ts_anchor(row["record_hash"], provider="mock")
+    except Exception:  # noqa: BLE001
+        row["trusted_timestamp"] = {"status": "failed", "trusted": False}
+    try:
         from dgtf_v2.human_crypto import sign_dict_human as _sign_human, reviewer_path as _rpath
         _kp = key_path or _rpath(str(reviewer), key_dir)
         row["signature"] = _sign_human(row, password, path=_kp)

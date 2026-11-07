@@ -8251,6 +8251,10 @@ function selectSigned(id) {
         + '<p>record_hash：' + _sigEsc(row.record_hash || '-') + '</p>'
         + '<p>签名：' + _sigEsc((row.signature || {}).alg || '未签名')
         + ' / ' + _sigEsc((row.signature || {}).key_id || '-') + '</p></div>') : '')
+    + ((row.trusted_timestamp && row.trusted_timestamp.provider) ? ('<div class="signoff-auto"><h4>可信时间戳</h4>'
+        + '<p>状态：' + _sigEsc(row.trusted_timestamp.status || '-') + '　provider：' + _sigEsc(row.trusted_timestamp.provider || '-') + '</p>'
+        + '<p>时间：' + _sigEsc(row.trusted_timestamp.timestamp_utc || '-') + '</p>'
+        + '<p class="signoff-hint">' + _sigEsc(row.trusted_timestamp.note || '') + '</p></div>') : '')
     + '<p>权威：human_signoff（最高）</p>';
   det.classList.remove('hidden');
 }
@@ -8288,7 +8292,11 @@ function renderSignoff() {
         + '<p>签署人：' + _sigEsc(row.reviewer) + '</p>'
         + '<p>时间：' + _sigEsc(row.signed_at) + '</p>'
         + '<p>备注：' + _sigEsc(row.comment || '无') + '</p>'
-        + '<p>权威：human_signoff（最高）</p>';
+        + ((row.trusted_timestamp && row.trusted_timestamp.provider) ? ('<div class="signoff-auto"><h4>可信时间戳</h4>'
+        + '<p>状态：' + _sigEsc(row.trusted_timestamp.status || '-') + '　provider：' + _sigEsc(row.trusted_timestamp.provider || '-') + '</p>'
+        + '<p>时间：' + _sigEsc(row.trusted_timestamp.timestamp_utc || '-') + '</p>'
+        + '<p class="signoff-hint">' + _sigEsc(row.trusted_timestamp.note || '') + '</p></div>') : '')
+    + '<p>权威：human_signoff（最高）</p>';
     } else {
       h += '<p class="signoff-hint">点开上方一个已签署产物查看详情。</p>';
     }

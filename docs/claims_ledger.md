@@ -513,3 +513,4 @@
 | C505 | 强追溯验证：历史2条Ed25519签名有效，篡改可检测 | test | scripts/test_strong_trace.py | mechanism |
 | C506 | 真实Edge浏览器E2E：抽屉/签署库/已签署详情/外部AI详情/新版本按钮隐藏 | real browser | docs/browser_e2e_latest.json | mechanism |
 | C507 | 按签署人独立密钥：reviewer_hash绑定，换名验证失败 | test | scripts/test_human_reviewer_binding.py | mechanism |
+| C508 | 时间戳接口骨架：离线mock可验证，篡改失败；真实TSA未配置 | test | scripts/test_timestamp_anchor.py | mechanism |
