@@ -2,14 +2,16 @@
 import sys,tempfile
 from pathlib import Path
 ROOT=Path('.').resolve(); sys.path.insert(0,str(ROOT/'dgtf_engine'))
-from dgtf_v2.human_signoff import make_request,sign,lookup
-td=Path(tempfile.mkdtemp())/'ledger.json'
-req=make_request({'id':'r1','question':'q','answer_summary':{'answer':'a'}})
-assert req['status']=='awaiting_human' and req['authority']=='human_signoff', req
-r=sign(req,'reviewer-1','partial','人评',td)
-assert r['authority']=='human_signoff' and lookup('r1',td)['label']=='partial'
-try: sign(req,'','solved',ledger_path=td); raise SystemExit('should reject')
+from dgtf_v2.human_signoff import make_request,sign,lookup,list_requests
+td=Path(tempfile.mkdtemp()); pend=td/'pending'; sgn=td/'signed'; led=td/'ledger.json'
+req=make_request({'id':'r1','question':'q','answer_summary':{'answer':'a'}},pending_dir=pend)
+assert req['status']=='pending' and (pend/'r1.json').is_file(), req
+r=sign(req,'reviewer-1','partial','人评',led,pending_dir=pend,signed_dir=sgn)
+assert r['authority']=='human_signoff' and lookup('r1',led)['label']=='partial'
+assert not (pend/'r1.json').exists() and (sgn/'r1.json').is_file()
+lists=list_requests(pend,sgn); assert not lists['pending'] and lists['signed'][0]['label']=='partial', lists
+try: sign(req,'','solved',led,pending_dir=pend,signed_dir=sgn); raise SystemExit('should reject')
 except ValueError: pass
-try: sign(req,'x','maybe',ledger_path=td); raise SystemExit('should reject')
+try: sign(req,'x','maybe',led,pending_dir=pend,signed_dir=sgn); raise SystemExit('should reject')
 except ValueError: pass
-print('TOTAL 0 FAIL human signoff: request/sign/lookup, reviewer and label validated')
+print('TOTAL 0 FAIL human signoff: pending/signed classified on disk, reviewer/label validated')
