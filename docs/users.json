@@ -1,6 +1,6 @@
 {
   "schema": "dgtf.users.v1",
-  "enforce": false,
+  "enforce": true,
   "users": [
     {
       "id": "aL",

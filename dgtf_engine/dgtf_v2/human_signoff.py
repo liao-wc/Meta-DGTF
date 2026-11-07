@@ -138,8 +138,17 @@ def sign(request: dict, reviewer: str, label: str, comment: str = "",
     src = pd / (_safe(str(request.get("run_id"))) + ".json")
     if src.is_file():
         src.unlink()
+    _ts = row.get("trusted_timestamp") or {}
+    _ts_summary = {k: _ts.get(k) for k in ("status", "trusted", "provider", "timestamp_utc",
+                                           "tsa_url", "chain_ok", "note") if k in _ts}
+    _sig = dict(row.get("signature") or {})
     signed = dict(request); signed.update({"status": "signed", "reviewer": str(reviewer),
-                                           "label": str(label), "signed_at": row["signed_at"]})
+                                           "label": str(label), "comment": str(comment or ""),
+                                           "signed_at": row["signed_at"],
+                                           "trusted_timestamp": _ts_summary,
+                                           "signature": {k: _sig.get(k) for k in ("alg", "key_id", "reviewer_hash") if k in _sig},
+                                           "artifact_trace": row.get("artifact_trace") or {},
+                                           "record_hash": row.get("record_hash")})
     (sd / (_safe(str(request.get("run_id"))) + ".json")).write_text(
         json.dumps(signed, ensure_ascii=False, indent=2), encoding="utf-8")
     return row

@@ -538,3 +538,4 @@
 | C530 | 关闭标签只提示；停服务仅显式按钮 | test | scripts/test_explicit_close.py | mechanism |
 | C531 | 首屏右上角关闭按钮：确认后停App+TSA | test | docs/close_button_latest.json | mechanism |
 | C532 | 电源菜单：关机停服务并尝试关标签；重启保留标签 | test | docs/power_menu_latest.json | mechanism |
+| C534 | 人类签署备注在已签署详情中显示；签名仍为 ed25519-human | test | docs/signoff_comment_ui_latest.json | mechanism |

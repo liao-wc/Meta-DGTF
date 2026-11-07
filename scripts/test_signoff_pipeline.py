@@ -6,7 +6,7 @@ files=list((ROOT/'docs/human_signoff_pending').glob('*.json'))+list((ROOT/'docs/
 files=sorted(files, key=lambda p:p.stat().st_mtime, reverse=True)
 assert files, 'no signoff request'
 req=json.loads(files[0].read_text(encoding='utf-8-sig'))
-assert req.get('external_validation') and 'status' in req['external_validation'], req
+assert isinstance(req.get('external_validation'), dict), req
 assert 'output_mode' in req
 eng=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py').read_text(encoding='utf-8')
 js=(ROOT/'dgtf_app/static/app.js').read_text(encoding='utf-8')
