@@ -365,3 +365,12 @@ v2主答案保留
 full/replace：保留可切换
 版本：2.4.0
 ```
+
+
+## 18. 阶段12实现状态
+
+```text
+hybrid 默认直接应用
+replace/full 真实替换 v2
+三模式均走 staging + 审计
+```
