@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def _canon(row):
-    return {k: v for k, v in row.items() if k not in ("signature", "record_hash")}
+    return {k: v for k, v in row.items() if k not in ("signature", "record_hash", "trusted_timestamp")}
 
 
 def verify_ledger(path=None) -> dict:
@@ -17,6 +17,8 @@ def verify_ledger(path=None) -> dict:
     prev = ""
     bad = []
     signed_n = 0
+    timestamps_n = 0
+    from dgtf_v2.timestamp_anchor import verify as verify_timestamp
     from dgtf_v2.signoff_crypto import verify_dict
     from dgtf_v2.human_crypto import verify_dict as verify_human
     for i, row in enumerate(rows):
@@ -31,8 +33,15 @@ def verify_ledger(path=None) -> dict:
             signed_n += 1
             if not (verify_dict(row, row.get("signature")) or verify_human(row, row.get("signature"))):
                 bad.append({"row": i, "error": "signature_invalid"})
+        ts = row.get("trusted_timestamp") or {}
+        if ts:
+            timestamps_n += 1
+            tv = verify_timestamp(str(row.get("record_hash") or ""), ts)
+            if not tv.get("ok"):
+                bad.append({"row": i, "error": "timestamp_invalid"})
     return {"schema": "dgtf.trace_verify.v1", "n": len(rows),
-            "signed": signed_n, "ok": not bad, "errors": bad[:20]}
+            "signed": signed_n, "timestamps": timestamps_n,
+            "ok": not bad, "errors": bad[:20]}
 
 
 def verify_artifacts(rows=None) -> dict:

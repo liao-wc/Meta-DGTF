@@ -11,6 +11,7 @@ r=sign(req,'reviewer-1','partial','人评',led,pending_dir=pend,signed_dir=sgn,p
 assert r['authority']=='human_signoff' and lookup('r1',led)['label']=='partial'
 assert not (pend/'r1.json').exists() and (sgn/'r1.json').is_file()
 assert r.get('signature',{}).get('alg')=='ed25519-human', r
+assert (r.get('trusted_timestamp') or {}).get('provider')=='mock', r
 assert r.get('signature',{}).get('reviewer_hash'), r
 lists=list_requests(pend,sgn); assert not lists['pending'] and lists['signed'][0]['label']=='partial', lists
 try: sign(req,'','solved',led,pending_dir=pend,signed_dir=sgn,password='secret1',key_dir=keydir); raise SystemExit('should reject')
