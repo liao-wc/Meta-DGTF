@@ -9859,6 +9859,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": True, "config": _ext_load()})
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/external/benchmark/run":
+            try:
+                _root = Path(__file__).resolve().parent.parent
+                _fp = _root / "docs" / "external_benchmark_latest.json"
+                _d = json.loads(_fp.read_text(encoding="utf-8")) if _fp.is_file() else {}
+                return self._json({"ok": True, "run": _d})
+            except Exception as exc:
+                return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/external/validation":
             try:
                 _root = APP_DIR.parent / "docs"
@@ -10265,6 +10273,56 @@ class Handler(BaseHTTPRequestHandler):
                 from dgtf_v2.backup import restore_backup as _restore
                 _r = _restore(_path, root=_root, password=_pw, force=True)
                 return self._json({"ok": True, "restore": _r, "note": "restart_app_required"})
+            except Exception as exc:
+                return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/external/benchmark/signoff":
+            try:
+                _root = Path(__file__).resolve().parent.parent
+                _bf = _root / "docs" / "external_benchmark_latest.json"
+                _cf = _root / "benchmarks" / "external_v1" / "cases.json"
+                if not _bf.is_file():
+                    return self._json({"ok": False, "error": "benchmark_run_missing"}, 404)
+                _raw = _bf.read_bytes()
+                _run = json.loads(_raw.decode("utf-8"))
+                _sha = __import__("hashlib").sha256(_raw).hexdigest()
+                from dgtf_v2.human_signoff import make_request as _mk_req, list_requests as _list_req
+                _existing = [x for x in (_list_req().get("pending") or [])
+                             if str((x.get("artifact_trace") or {}).get("benchmark_sha256") or "") == _sha]
+                if _existing:
+                    return self._json({"ok": True, "run_id": _existing[0].get("run_id"),
+                                       "already_pending": True})
+                _res = _run.get("results") or []
+                _pass = sum(1 for x in _res if x.get("strict_pass"))
+                _ans = ("外部基准 %s：%d/%d 题参考答案存在；严格最终答案 %d/%d。"
+                        "来源：%s。该结果需人类签署确认，人类签署为最高权威。"
+                        % (_run.get("name") or "GSM8K", _run.get("pass") or 0,
+                           _run.get("n") or 0, _pass, _run.get("n") or 0,
+                           _run.get("source") or ""))
+                _pack = {
+                    "id": "external_benchmark_%s" % __import__("datetime").datetime.now().strftime("%Y%m%d_%H%M%S"),
+                    "question": "外部基准 %s（%d 题）结果是否认可？" % (_run.get("name") or "GSM8K", _run.get("n") or 0),
+                    "answer_summary": {"answer": _ans},
+                    "external_validation": {
+                        "schema": "dgtf.external_validation.v1",
+                        "status": "external_reference",
+                        "authority": "external_benchmark",
+                        "human_signoff_required": True,
+                        "benchmark": {"name": _run.get("name"), "n": _run.get("n"),
+                                      "pass": _run.get("pass"), "strict_pass": _pass,
+                                      "source": _run.get("source")},
+                    },
+                    "artifact_trace": {
+                        "run_id": "external_benchmark",
+                        "benchmark_file": "docs/external_benchmark_latest.json",
+                        "benchmark_sha256": _sha,
+                        "cases_file": "benchmarks/external_v1/cases.json",
+                        "cases_sha256": (__import__("hashlib").sha256(_cf.read_bytes()).hexdigest()
+                                         if _cf.is_file() else ""),
+                    },
+                }
+                _req = _mk_req(_pack)
+                return self._json({"ok": True, "run_id": _req.get("run_id"),
+                                   "pending": True, "benchmark_sha256": _sha})
             except Exception as exc:
                 return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/users/update":

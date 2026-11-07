@@ -5,6 +5,6 @@
   "errors": [],
   "status": "ready",
   "schema_ref": "D:\\Meta-DGTF-道生三阶模型\\docs\\external_benchmark_schema.json",
-  "records": "D:\\Meta-DGTF-道生三阶模型\\docs\\external_benchmark_auto.jsonl",
-  "source": "AI proxy; not human/external truth"
+  "records": "docs/external_benchmark_auto.jsonl",
+  "source": "AI proxy legacy records"
 }

@@ -544,3 +544,4 @@
 | C537 | P1/P2：冷启TSA、密钥备份恢复、私有包、多签署样本、App备份恢复、历史文档清理 | test | docs/*_latest.json | mechanism |
 | C538 | 外部基准：GSM8K公开3题，参考答案存在3/3，严格终答2/3，来源URL留存 | test | docs/external_benchmark_latest.json | mechanism |
 | C539 | 输出质量：直给题答案归一+事实/数学独立答案提示，GSM8K严格3/3 | test | docs/external_benchmark_latest.json | mechanism |
+| C540 | 外部基准在App外部验证留痕，并生成待人类签署请求；人类签署最高 | test | docs/external_benchmark_app_latest.json | mechanism |

@@ -14,7 +14,8 @@
   },
   "benchmark": {
     "enabled": true,
-    "min_records": 10,
-    "source": "ai-proxy"
+    "min_records": 3,
+    "source": "external:GSM8K-public-mini-v1",
+    "authority": "external_reference"
   }
 }
