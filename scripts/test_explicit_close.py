@@ -6,4 +6,4 @@ assert 'btn-shutdown-app' not in h
 assert "addEventListener('beforeunload'" not in s
 assert "addEventListener('pagehide'" not in s
 assert 'stop_app.ps1' in s
-print('TOTAL 0 FAIL tab lifecycle: no refresh prompt; no auto shutdown on tab close')
+print('TOTAL 0 FAIL stable lifecycle: no auto close, no refresh prompt, stop via stop_app.ps1')

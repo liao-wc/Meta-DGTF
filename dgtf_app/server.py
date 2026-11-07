@@ -10145,7 +10145,7 @@ class Handler(BaseHTTPRequestHandler):
                 _note_shutdown("beacon:" + str(_reason))
                 _SHUTDOWN_EVENT.set()
                 def _later_beacon():
-                    _tm_beacon.sleep(3.0)
+                    _tm_beacon.sleep(6.0)
                     if not _SHUTDOWN_EVENT.is_set():
                         return
                     try:
@@ -10314,7 +10314,7 @@ class Handler(BaseHTTPRequestHandler):
                 _note_shutdown("fetch:" + _reason)
                 _SHUTDOWN_EVENT.set()
                 def _later_shutdown():
-                    _tm_shutdown.sleep(3.0)
+                    _tm_shutdown.sleep(6.0)
                     if not _SHUTDOWN_EVENT.is_set():
                         return
                     try:
