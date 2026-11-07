@@ -8135,6 +8135,7 @@ function _sigAutoHtml(x) {
     if (r.note) h += '<p class="signoff-hint">' + _sigEsc(r.note) + '</p>';
     if (a.note) h += '<p class="signoff-hint">AI：' + _sigEsc(a.note) + '</p>';
     if (b.note) h += '<p class="signoff-hint">基准：' + _sigEsc(b.note) + '</p>';
+    h += '<p><b>综合评语</b>：' + _sigEsc(_sigOverallComment(x)) + '</p>';
     return h + '</div>';
   }
   const v = (x && x.external_validation) || {};
@@ -8152,7 +8153,25 @@ function _sigAutoHtml(x) {
     h += '<p>AI 双评：DSH=' + _sigEsc(ai.dsh || '-') + '　Qwen=' + _sigEsc(ai.qwen || '-') + '</p>';
   }
   if (v.note) h += '<p class="signoff-hint">' + _sigEsc(v.note) + '</p>';
+  h += '<p><b>综合评语</b>：' + _sigEsc(_sigOverallComment(x)) + '</p>';
   return h + '</div>';
+}
+
+function _sigOverallComment(x) {
+  const mods = (x && x.external_validation_modules) || {};
+  const r = mods.rules || {};
+  const a = mods.ai || {};
+  const b = mods.benchmark || {};
+  const label = String((x && x.label) || '');
+  let c = '规则=' + String(r.status || '未记录')
+    + '；AI=' + String(a.status || '未记录')
+    + '；基准=' + String(b.status || '未记录');
+  if (label) c += '；人类签署=' + label;
+  if (label === 'solved') return c + '。人类已签署为解决，作为最终权威。';
+  if (label === 'partial') return c + '。人类签署为部分解决，仍需补充。';
+  if (label === 'unsolved') return c + '。人类签署为未解决，需要继续优化。';
+  if (label === 'rejected') return c + '。人类拒绝该产物。';
+  return c + '。尚未人类签署；自动结果不是外部真值。';
 }
 
 function backSignoff() { _signoffView = 'home'; _signoffSelected = ''; _signoffSignedSelected = ''; renderSignoff(); }
@@ -8174,6 +8193,7 @@ function selectSigned(id) {
     + '<p>问题：' + _sigEsc(row.question || '') + '</p>'
     + '<p>答案摘要：' + _sigEsc(row.answer_excerpt || '（空）') + '</p>'
     + auto
+    + '<div class="signoff-auto"><h4>综合评语</h4><p>' + _sigEsc(_sigOverallComment(row)) + '</p></div>'
     + '<p>人类结论：<b>' + _sigEsc(row.label || '') + '</b></p>'
     + '<p>签署人：' + _sigEsc(row.reviewer || '') + '　时间：' + _sigEsc(row.signed_at || '') + '</p>'
     + '<p>备注：' + _sigEsc(row.comment || '无') + '</p>'
@@ -8455,6 +8475,22 @@ function openExternalEditor(sec) {
   renderExternalValidation();
 }
 
+function _extOverallComment(sec, rec) {
+  if (sec === 'benchmark') {
+    return '基准判定为 ' + String(rec.verdict || '未判定') + '；来源 ' + String(rec.source || '未记录')
+      + '。AI 代理基准不是外部真值，仅作自动参考。';
+  }
+  const st = String(rec.status || '未记录');
+  const auth = String(rec.authority || '未记录');
+  if (sec === 'rules') {
+    return '规则验证状态 ' + st + '，权威 ' + auth
+      + '。规则层只检查答案/证据/不确定性是否存在，不等同于答案正确。';
+  }
+  return 'AI 双评状态 ' + st + '，权威 ' + auth
+    + '；DSH=' + String((rec.ai || {}).dsh || '-') + '，Qwen=' + String((rec.ai || {}).qwen || '-')
+    + '。AI 双评为代理评审，不是外部真值。';
+}
+
 function showExternalDetail(module, index) {
   const sec = String(module || '');
   const rec = _extResultsFor(sec)[Number(index)];
@@ -8479,6 +8515,7 @@ function showExternalDetail(module, index) {
       + '<p>规则状态：' + _sigEsc(rec.deterministic_status || '-') + '　需人类签署：' + _sigEsc(String(rec.human_required)) + '</p>'
       + '<p>DSH：' + _sigEsc((rec.ai || {}).dsh || '-') + '　Qwen：' + _sigEsc((rec.ai || {}).qwen || '-') + '</p>';
   }
+  h += '<div class="signoff-auto"><h4>综合评语</h4><p>' + _sigEsc(_extOverallComment(sec, rec)) + '</p></div>';
   if (body) body.innerHTML = h;
   det.classList.remove('hidden');
 }
