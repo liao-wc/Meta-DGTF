@@ -1,0 +1,11 @@
+# -*- coding: utf-8 -*-
+from pathlib import Path
+ROOT=Path('.').resolve()
+idx=(ROOT/'dgtf_app/static/index.html').read_text(encoding='utf-8')
+js=(ROOT/'dgtf_app/static/app.js').read_text(encoding='utf-8')
+srv=(ROOT/'dgtf_app/server.py').read_text(encoding='utf-8')
+assert 'data-sheet="view-signoff"' in idx and 'id="view-signoff"' in idx, 'nav/section missing'
+assert '人类签署' in idx
+assert 'loadSignoff' in js and 'submitSignoff' in js and '/api/signoff/sign' in js
+assert '/api/signoff/pending' in srv and '/api/signoff/sign' in srv
+print('TOTAL 0 FAIL signoff App module: sidebar button + sheet + GET/POST endpoints')

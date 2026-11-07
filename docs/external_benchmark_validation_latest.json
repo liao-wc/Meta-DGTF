@@ -1,0 +1,10 @@
+{
+  "schema": "dgtf.external_benchmark_validation.v1",
+  "n": 20,
+  "valid": true,
+  "errors": [],
+  "status": "ready",
+  "schema_ref": "D:\\Meta-DGTF-道生三阶模型\\docs\\external_benchmark_schema.json",
+  "records": "D:\\Meta-DGTF-道生三阶模型\\docs\\external_benchmark_auto.jsonl",
+  "source": "AI proxy; not human/external truth"
+}

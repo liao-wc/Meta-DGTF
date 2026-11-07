@@ -501,3 +501,5 @@
 | C493 | 外部基准适配器：校验/ready/awaiting/invalid，不伪造缺失外部标签 | test | scripts/test_external_benchmark_adapter.py | mechanism |
 | C494 | 外部验证可见：v2报告/App显示状态/权威/人类要求 | test | scripts/test_external_validation_visibility.py | mechanism |
 | C495 | 人类签署通道：请求/签署/查询，reviewer与label校验，authority=human_signoff | test | scripts/test_human_signoff.py | mechanism |
+| C496 | 人类签署集成App：侧边栏按钮+签署页+GET/POST接口 | test | scripts/test_signoff_app.py | mechanism |
+| C497 | 自动外部基准：20条AI代理记录通过适配器ready | test | docs/external_benchmark_validation_latest.json | mechanism |
