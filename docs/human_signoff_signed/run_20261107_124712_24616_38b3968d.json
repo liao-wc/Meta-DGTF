@@ -68,5 +68,16 @@
     "rejected"
   ],
   "authority": "human_signoff",
-  "status": "pending"
+  "status": "signed",
+  "reviewer": "aL",
+  "label": "solved",
+  "signed_at": "2026-11-07T13:07:42",
+  "prev_hash": "3d033c4813a00c0e6fff6435f64292f6374b127d7c332bc39d26f6171db2eac1",
+  "record_hash": "ddac8c676688882cd43d4c10ac0eb0ce914196ce728c86b86c6225dfd76a533f",
+  "signature": {
+    "alg": "ed25519",
+    "key_id": "40cec20c35c06ee5",
+    "public_key": "rIiYQSP3eUbau0UOCQDUefXzbWOftnwtb7uCfoLZHwc=",
+    "value": "PFydacE/qB+kejY1r8KxbWJF8ox7HtML8L0X3ha5JROsWTzmqEykQbZzfbrKpCycNsZwXZBfnEzaWW78kA8gDQ=="
+  }
 }
