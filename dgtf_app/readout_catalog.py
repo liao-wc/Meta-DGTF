@@ -182,6 +182,9 @@ def build_readout(packed: dict | None) -> dict:
                 _op.get("solve_stop")),
             "oracle_panel"))
 
+    _om = p.get("output_mode") if isinstance(p, dict) else None
+    if _om:
+        route_items.append(_item("output_mode", "输出模式", str(_om), "output_mode"))
     _sched = p.get("output_schedule") if isinstance(p, dict) else {}
     if isinstance(_sched, dict) and _sched.get("audit"):
         _ev = len(_sched.get("evidence") or [])
