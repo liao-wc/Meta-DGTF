@@ -349,6 +349,8 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_output_mode_visibility.py"])})
     out["checks"].append({"name": "output_mode_review_pack",
                           "result": _run([PY, "scripts/test_output_mode_review_pack.py"])})
+    out["checks"].append({"name": "external_validation",
+                          "result": _run([PY, "scripts/test_external_validation.py"])})
     out["checks"].append({"name": "output_loss",
                           "result": _run([PY, "scripts/test_output_loss.py"])})
     out["checks"].append({"name": "validate_labels",
