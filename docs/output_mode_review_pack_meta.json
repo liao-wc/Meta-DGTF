@@ -1,0 +1,18 @@
+{
+  "schema": "dgtf.output_mode_review_pack.v1",
+  "n": 10,
+  "columns": [
+    "case_id",
+    "question",
+    "current_v2",
+    "hybrid",
+    "full",
+    "replace",
+    "label_current",
+    "label_hybrid",
+    "label_full",
+    "label_replace"
+  ],
+  "labels": "blank; human/AI blind labels not provided",
+  "note": "用于外部评审四种输出模式；不得把空标签当通过"
+}
