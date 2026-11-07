@@ -532,3 +532,5 @@
 | C524 | OTS升级探测：PendingAttestation升级，Bitcoin确认后trusted | test | docs/ots_upgrade_latest.json | mechanism |
 | C525 | 物理断网脚本：管理员禁用/恢复网卡；当前未执行 | test | scripts/physical_offline_test.ps1 | mechanism |
 | C526 | 2.4.1 可安装包：构建/签名/GitHub发布 | test | docs/release_2.4.1.json | mechanism |
+| C527 | 自动安装/回滚：替换代码目录，保留docs/dgtf_memory | test | scripts/test_updater.py | mechanism |
+| C528 | 干净目录安装验证：install.ps1 + health + 2.4.1 | test | docs/clean_install_latest.json | mechanism |

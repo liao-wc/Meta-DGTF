@@ -2,8 +2,8 @@
   "ok": true,
   "version": "2.4.1",
   "package": "dgtf_update_2.4.1.zip",
-  "bytes": 74513136,
-  "sha256": "15b4956f631dfa9cdbc8a1d00b0403421dd817b4708b5286325dc40328c3288c",
+  "bytes": 74517175,
+  "sha256": "2a69bbdf1e78dad5df05dad3eabddbf80d8196c4765e379216f7fa833a0040a6",
   "github_branch": "update-manifest",
   "manifest_url": "https://raw.githubusercontent.com/liao-wc/Meta-DGTF/update-manifest/manifest.json",
   "package_url": "https://raw.githubusercontent.com/liao-wc/Meta-DGTF/update-manifest/dgtf_update_2.4.1.zip",
@@ -36,5 +36,7 @@
   "github_branch_commit": "dec5143",
   "release_url": "https://github.com/liao-wc/Meta-DGTF/releases/tag/v2.4.1",
   "asset_url": "https://github.com/liao-wc/Meta-DGTF/releases/download/v2.4.1/dgtf_update_2.4.1.zip",
-  "release_asset_bytes": 74513136
+  "release_asset_bytes": 74513136,
+  "clean_install_verified": true,
+  "updater_included": true
 }
