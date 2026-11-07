@@ -56,5 +56,34 @@
       "public_key": "rIiYQSP3eUbau0UOCQDUefXzbWOftnwtb7uCfoLZHwc=",
       "value": "BR8wQdNvsmVkpd2vHDQydzyu7IQCEx7N9UZguz7x8K7wqG2GtsfYLD/049nb8BpUDDItYHbkLz6r9jpZVHejBA=="
     }
+  },
+  {
+    "schema": "dgtf.human_signoff.v1",
+    "run_id": "run_20261107_124712_24616_38b3968d",
+    "answer_sha": "cd03163e351f14e6",
+    "reviewer": "aL",
+    "label": "solved",
+    "comment": "ok",
+    "signed_at": "2026-11-07T13:07:42",
+    "artifact_trace": {
+      "schema": "dgtf.artifact_trace.v1",
+      "run_id": "run_20261107_124712_24616_38b3968d",
+      "md": "run_20261107_124712_24616_38b3968d_强追溯验证.md",
+      "md_sha256": "993397e8905effb8d0feabc397d082443f67fcbe1b707584a07b2daae167bef5",
+      "packed": "run_20261107_124712_24616_38b3968d_强追溯验证.packed.json",
+      "packed_sha256": "78308d58d08404f03347030e477822d6f2d0fb66f62a51eb74f6a69d609c6c0d",
+      "git_sha": "f099943",
+      "engine_version": "V2.4.0"
+    },
+    "authority": "human_signoff",
+    "status": "signed",
+    "prev_hash": "3d033c4813a00c0e6fff6435f64292f6374b127d7c332bc39d26f6171db2eac1",
+    "record_hash": "ddac8c676688882cd43d4c10ac0eb0ce914196ce728c86b86c6225dfd76a533f",
+    "signature": {
+      "alg": "ed25519",
+      "key_id": "40cec20c35c06ee5",
+      "public_key": "rIiYQSP3eUbau0UOCQDUefXzbWOftnwtb7uCfoLZHwc=",
+      "value": "PFydacE/qB+kejY1r8KxbWJF8ox7HtML8L0X3ha5JROsWTzmqEykQbZzfbrKpCycNsZwXZBfnEzaWW78kA8gDQ=="
+    }
   }
 ]
