@@ -8749,6 +8749,17 @@ function _extSectionResultsHtml() {
   return h;
 }
 
+async function submitBenchmarkSignoff() {
+  const msg = document.querySelector('#ext-benchmark-signoff-msg');
+  if (msg) msg.textContent = '提交中…';
+  try {
+    const d = await api('/api/external/benchmark/signoff', { method: 'POST', body: '{}' });
+    if (msg) msg.textContent = d.already_pending
+      ? ('已存在待签署请求：' + (d.run_id || ''))
+      : ('已创建人类签署请求：' + (d.run_id || '') + '，请到「人类签署」完成签署');
+  } catch (e) { if (msg) msg.textContent = '提交失败：' + (e && e.message || e); }
+}
+
 function renderExternalValidation() {
   const box = document.querySelector('#external-body');
   if (!box) return;
@@ -8767,7 +8778,12 @@ function renderExternalValidation() {
     if (d) d.textContent = '当前库记录：' + rows.length
       + ' · 权威顺序：human_signoff > external_benchmark > ai_dual_review > deterministic_rubric';
   } catch (_) { /* 头部不在时忽略 */ }
-  box.innerHTML = _extEditorHtml() + _extSectionResultsHtml();
+  const _benchBtn = (_extEditSection === 'benchmark')
+    ? ('<div class="signoff-auto" style="margin:8px 0"><button class="primary" data-ext-action="benchmark-signoff">提交外部基准人类签署</button>'
+       + ' <span id="ext-benchmark-signoff-msg" class="signoff-hint"></span>'
+       + '<p class="signoff-hint">外部基准不是最终真值；人类签署为最高权威。</p></div>')
+    : '';
+  box.innerHTML = _extEditorHtml() + _benchBtn + _extSectionResultsHtml();
 }
 
 async function loadExternalValidation() {
@@ -8900,6 +8916,7 @@ document.addEventListener('click', function (e) {
   else if (a === 'cancel') { _extEditSection = ''; renderExternalValidation(); }
   else if (a === 'detail') { showExternalDetail(b.getAttribute('data-module') || '', b.getAttribute('data-index') || 0); }
   else if (a === 'detail-back') { _extDetail = null; renderExternalValidation(); }
+  else if (a === 'benchmark-signoff') submitBenchmarkSignoff();
 });
 
 /* 不在 pagehide/beforeunload 自动停服务，避免“自己断掉”。

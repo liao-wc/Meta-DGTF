@@ -160,6 +160,45 @@
       "mode": "hybrid",
       "case_id": "run_20261106_110840_14700_fd896e61",
       "answer_excerpt": "0. 能判定到：在给定该理论承诺的可观察情形清单、当下可测清单和领域知识后，可逐条判定哪些已可证伪、哪些尚未可证伪、哪些不在可见区；不能判定到：脱离这些清单与领域知识，无法对具体理论给出绝对的可证伪性结论，也无法判定“看不见”的情形未来是否可测。\n\n1. 对原问题的直接回答：按原答案，可证伪性指一个理论排除了一组可观察情形，且这些情形在当下可见清单内可被检验。操作上，让提出者写下承诺清单（若X出现则认错，带日期签名），列出当下能测清单（仪器、时限、精度），取交集并逐条标为已测（已可证伪）、未测（尚未可证伪）、看不见（空的）。结构上，不可证伪理论常表现为万能假设（不排除任何情形）、事后修补（将反例移回不可见区）、特设性解释（削减原有预测）；这些是诊断线索，不是脱离领域知识的自动判定算法。\n\n2. 已确定的部分：在承诺清单、当下可测清单和领域知识都给定的条件下，交集步骤可确定每条承诺情形属于“已测”“未测”还是“看不见”，从而对该理论在该清单下是否排除了可当下检验的可观察情形作出判断；判断X的可观测性与仪器精度需要领域知识，这一点是原答案已确定的必要条件。万能假设、事后修补、特设性解释可作为识别不可证伪表现的結構线索，但需结合具体案例。\n\n3. 未判定/仍然空白的部分：若不能确定X的可观测性与仪器精度，原操作中的交集步骤无法完成，判断退回0；退回0的残余是只剩“承诺清单+可测清单+交集分类”的空流程，不能对具体理论下可证伪或不可证伪的结论。没有具体理论、具体承诺清单、仪器时限精度和领域知识时，交集无法计算；“未测”是否未来可测、“看不见”是否永远不可见，均未判定；万能假设、事后修补、特设性解释在具体案例中的识别也未判定。\n\n4. 残余风险：把“未测”误当成“不可证伪”；把“看不见（空的）”误当成理论无意义或必假；承诺清单不完整导致假阴性或假阳性；事后修补和特设性解释的边界依赖案"
+    },
+    {
+      "question": "Janet’s ducks lay 16 eggs per day. She eats three for breakfast every morning and bakes muffins for her friends every day with four. She sells the remainder at the farmers' market daily for $2 per fresh duck egg. How much in dollars does she make every day at the farmers' market?",
+      "verdict": "solved",
+      "source": "external:GSM8K-public-mini-v1",
+      "mode": "external_reference",
+      "case_id": "GSM8K-1",
+      "answer_excerpt": "18",
+      "reference": "18",
+      "strict_pass": true,
+      "contains_reference": true,
+      "source_url": "https://raw.githubusercontent.com/openai/grade-school-math/master/grade_school_math/data/test.jsonl",
+      "benchmark_run": "docs/external_benchmark_latest.json"
+    },
+    {
+      "question": "A robe takes 2 bolts of blue fiber and half that much white fiber.  How many bolts in total does it take?",
+      "verdict": "solved",
+      "source": "external:GSM8K-public-mini-v1",
+      "mode": "external_reference",
+      "case_id": "GSM8K-2",
+      "answer_excerpt": "3",
+      "reference": "3",
+      "strict_pass": true,
+      "contains_reference": true,
+      "source_url": "https://raw.githubusercontent.com/openai/grade-school-math/master/grade_school_math/data/test.jsonl",
+      "benchmark_run": "docs/external_benchmark_latest.json"
+    },
+    {
+      "question": "Josh decides to try flipping a house.  He buys a house for $80,000 and then puts in $50,000 in repairs.  This increased the value of the house by 150%.  How much profit did he make?",
+      "verdict": "solved",
+      "source": "external:GSM8K-public-mini-v1",
+      "mode": "external_reference",
+      "case_id": "GSM8K-3",
+      "answer_excerpt": "70000",
+      "reference": "70000",
+      "strict_pass": true,
+      "contains_reference": true,
+      "source_url": "https://raw.githubusercontent.com/openai/grade-school-math/master/grade_school_math/data/test.jsonl",
+      "benchmark_run": "docs/external_benchmark_latest.json"
     }
   ],
   "summary": {
@@ -171,5 +210,7 @@
     "schema_ref": "D:\\Meta-DGTF-道生三阶模型\\docs\\external_benchmark_schema.json",
     "records": "D:\\Meta-DGTF-道生三阶模型\\docs\\external_benchmark_auto.jsonl",
     "source": "AI proxy; not human/external truth"
-  }
+  },
+  "updated_at": "2026-11-08T07:17:30",
+  "source_note": "external_reference: openai/grade-school-math test.jsonl; human signoff still required"
 }

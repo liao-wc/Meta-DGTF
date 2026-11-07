@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "external_rows": 3,
+  "has_gsm8k": true,
+  "has_signoff_button": true,
+  "pending_visible": true,
+  "pending_run_id": "external_benchmark_20261108_071923",
+  "screenshot": "docs/external_benchmark_app.png",
+  "note": "external benchmark rows ingested into docs/external_libs/benchmark.json; human signoff request pending"
+}
