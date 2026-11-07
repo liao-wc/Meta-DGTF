@@ -59,6 +59,11 @@ def enrich_oracle_panel(result: dict) -> dict:
                     result["output_mode_applied"] = _omode
         except Exception:  # noqa: BLE001
             pass
+        try:
+            from dgtf_v2.external_validation import auto_validate as _aev
+            result["external_validation"] = _aev(result)
+        except Exception:  # noqa: BLE001
+            pass
     except Exception:  # noqa: BLE001
         pass
     return result

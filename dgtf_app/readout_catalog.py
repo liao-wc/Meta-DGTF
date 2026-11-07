@@ -182,6 +182,11 @@ def build_readout(packed: dict | None) -> dict:
                 _op.get("solve_stop")),
             "oracle_panel"))
 
+    _ev = p.get("external_validation") if isinstance(p, dict) else {}
+    if isinstance(_ev, dict) and _ev.get("status"):
+        route_items.append(_item("external_validation", "外部验证（自动）",
+                                 "%s / %s" % (_ev.get("status"), _ev.get("authority")),
+                                 "external_validation"))
     _om = p.get("output_mode") if isinstance(p, dict) else None
     if _om:
         route_items.append(_item("output_mode", "输出模式", str(_om), "output_mode"))
