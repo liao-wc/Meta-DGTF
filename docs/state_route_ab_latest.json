@@ -1,9 +1,201 @@
 {
  "schema": "dgtf.state_route_ab.v0",
  "n": 20,
- "skipped_layers_total": 8,
+ "skipped_layers_total": 5,
  "risk_rows": 0,
  "rows": [
+  {
+   "pack": "run_20261107_084740_3336_f6d7a02d_模式hybrid端到端.packed.json",
+   "qtype": "fact",
+   "actual": [
+    "1",
+    "0"
+   ],
+   "selected": [
+    "1"
+   ],
+   "execution": [
+    "0",
+    "1"
+   ],
+   "skipped": [],
+   "risks": []
+  },
+  {
+   "pack": "run_20261107_084704_22096_0dc20136_模式full端到端.packed.json",
+   "qtype": "fact",
+   "actual": [
+    "1",
+    "0"
+   ],
+   "selected": [
+    "1"
+   ],
+   "execution": [
+    "0",
+    "1"
+   ],
+   "skipped": [],
+   "risks": []
+  },
+  {
+   "pack": "run_20261107_084631_17208_743d174e_模式replace端到端.packed.json",
+   "qtype": "fact",
+   "actual": [
+    "1",
+    "0"
+   ],
+   "selected": [
+    "1"
+   ],
+   "execution": [
+    "0",
+    "1"
+   ],
+   "skipped": [],
+   "risks": []
+  },
+  {
+   "pack": "run_20261107_084204_6608_87eeb60c_默认hybrid直接应用验证.packed.json",
+   "qtype": "fact",
+   "actual": [
+    "1",
+    "0"
+   ],
+   "selected": [
+    "1"
+   ],
+   "execution": [
+    "0",
+    "1"
+   ],
+   "skipped": [],
+   "risks": []
+  },
+  {
+   "pack": "run_20261107_084049_8052_41e3ad62_输出模式replace验证.packed.json",
+   "qtype": "fact",
+   "actual": [
+    "1",
+    "0"
+   ],
+   "selected": [
+    "1"
+   ],
+   "execution": [
+    "0",
+    "1"
+   ],
+   "skipped": [],
+   "risks": []
+  },
+  {
+   "pack": "run_20261107_083458_4112_e6ba27c9_架构三处一致性验证.packed.json",
+   "qtype": "fact",
+   "actual": [
+    "1",
+    "0"
+   ],
+   "selected": [
+    "1"
+   ],
+   "execution": [
+    "0",
+    "1"
+   ],
+   "skipped": [],
+   "risks": []
+  },
+  {
+   "pack": "run_20261107_081409_10080_90eeb62c_输出调度验证.packed.json",
+   "qtype": "fact",
+   "actual": [
+    "1",
+    "0"
+   ],
+   "selected": [
+    "1"
+   ],
+   "execution": [
+    "0",
+    "1"
+   ],
+   "skipped": [],
+   "risks": []
+  },
+  {
+   "pack": "run_20261107_080836_20488_ad7d3e96_暂存发布验证.packed.json",
+   "qtype": "fact",
+   "actual": [
+    "1",
+    "0"
+   ],
+   "selected": [
+    "1"
+   ],
+   "execution": [
+    "0",
+    "1"
+   ],
+   "skipped": [],
+   "risks": []
+  },
+  {
+   "pack": "run_20261107_074953_2704_9873c2a3_五段审计验证.packed.json",
+   "qtype": "fact",
+   "actual": [
+    "1",
+    "0"
+   ],
+   "selected": [
+    "1"
+   ],
+   "execution": [
+    "0",
+    "1"
+   ],
+   "skipped": [],
+   "risks": []
+  },
+  {
+   "pack": "run_20261107_074733_7984_da7ffa3f_审计三段验证.packed.json",
+   "qtype": "fact",
+   "actual": [
+    "1",
+    "0"
+   ],
+   "selected": [
+    "1"
+   ],
+   "execution": [
+    "0",
+    "1"
+   ],
+   "skipped": [],
+   "risks": []
+  },
+  {
+   "pack": "20261106_183417_宇宙为什么存在.packed.json",
+   "qtype": "open",
+   "actual": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "selected": [
+    "0"
+   ],
+   "execution": [
+    "0"
+   ],
+   "skipped": [
+    "1",
+    "both",
+    "all"
+   ],
+   "risks": []
+  },
   {
    "pack": "run_20261106_142147_25292_f7e94740_桥接验证2.packed.json",
    "qtype": "fact",
@@ -180,219 +372,6 @@
     "both",
     "all"
    ],
-   "risks": []
-  },
-  {
-   "pack": "run_20261106_141124_15872_cbc40b2d_DeepSeekHarness是什么.packed.json",
-   "qtype": "fact",
-   "actual": [
-    "1",
-    "0"
-   ],
-   "selected": [
-    "1"
-   ],
-   "execution": [
-    "0",
-    "1"
-   ],
-   "skipped": [],
-   "risks": []
-  },
-  {
-   "pack": "run_20261106_141031_23076_0465a09e_DeepSeekHarness是什么.packed.json",
-   "qtype": "fact",
-   "actual": [
-    "1",
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "selected": [
-    "1"
-   ],
-   "execution": [
-    "0",
-    "1"
-   ],
-   "skipped": [
-    "both",
-    "all"
-   ],
-   "risks": []
-  },
-  {
-   "pack": "run_20261106_140944_23076_b7dba9ee_DeepSeekHarness是什么.packed.json",
-   "qtype": "fact",
-   "actual": [
-    "1",
-    "0"
-   ],
-   "selected": [
-    "1"
-   ],
-   "execution": [
-    "0",
-    "1"
-   ],
-   "skipped": [],
-   "risks": []
-  },
-  {
-   "pack": "run_20261106_140857_23332_e37dc20a_DeepSeekHarness是什么.packed.json",
-   "qtype": "fact",
-   "actual": [
-    "1",
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "selected": [
-    "1"
-   ],
-   "execution": [
-    "0",
-    "1"
-   ],
-   "skipped": [
-    "both",
-    "all"
-   ],
-   "risks": []
-  },
-  {
-   "pack": "run_20261106_140830_23332_ab38aafa_DeepSeekHarness是什么.packed.json",
-   "qtype": "fact",
-   "actual": [
-    "1",
-    "0"
-   ],
-   "selected": [
-    "1"
-   ],
-   "execution": [
-    "0",
-    "1"
-   ],
-   "skipped": [],
-   "risks": []
-  },
-  {
-   "pack": "run_20261106_140749_7520_9df78703_DeepSeekHarness是什么.packed.json",
-   "qtype": "fact",
-   "actual": [
-    "1",
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "selected": [
-    "1"
-   ],
-   "execution": [
-    "0",
-    "1"
-   ],
-   "skipped": [
-    "both",
-    "all"
-   ],
-   "risks": []
-  },
-  {
-   "pack": "run_20261106_140718_7520_753d2c8f_DeepSeekHarness是什么.packed.json",
-   "qtype": "fact",
-   "actual": [
-    "1",
-    "0"
-   ],
-   "selected": [
-    "1"
-   ],
-   "execution": [
-    "0",
-    "1"
-   ],
-   "skipped": [],
-   "risks": []
-  },
-  {
-   "pack": "js_final_verify_规则如何影响创新.packed.json",
-   "qtype": "decision",
-   "actual": [
-    "1",
-    "0"
-   ],
-   "selected": [
-    "all"
-   ],
-   "execution": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "skipped": [],
-   "risks": []
-  },
-  {
-   "pack": "run_20261106_132010_11372_5b69df85_规则如何影响创新.packed.json",
-   "qtype": "decision",
-   "actual": [
-    "1",
-    "0"
-   ],
-   "selected": [
-    "all"
-   ],
-   "execution": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "skipped": [],
-   "risks": []
-  },
-  {
-   "pack": "js_resume_final_规则如何影响创新.packed.json",
-   "qtype": "decision",
-   "actual": [
-    "1",
-    "0"
-   ],
-   "selected": [
-    "all"
-   ],
-   "execution": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "skipped": [],
-   "risks": []
-  },
-  {
-   "pack": "run_20261106_130706_26072_d054f441_规则如何影响创新.packed.json",
-   "qtype": "decision",
-   "actual": [
-    "1",
-    "0"
-   ],
-   "selected": [
-    "all"
-   ],
-   "execution": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "skipped": [],
    "risks": []
   }
  ],

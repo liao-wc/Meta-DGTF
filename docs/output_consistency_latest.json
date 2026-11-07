@@ -1,0 +1,15 @@
+{
+  "schema": "dgtf.output_consistency.v1",
+  "pack": "run_20261107_083458_4112_e6ba27c9_架构三处一致性验证.packed.json",
+  "pack_id": "run_20261107_083458_4112_e6ba27c9",
+  "counts": {
+    "evidence": 0,
+    "uncertainty": 1,
+    "actions": 0
+  },
+  "md_supplement": true,
+  "app_item": "证据0 / 不确定性1 / 动作0",
+  "app_present": true,
+  "consistent": true,
+  "note": "三处仅校验存在/计数，不校验答案语义"
+}
