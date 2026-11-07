@@ -16,6 +16,7 @@ assert 'showExternalDetail' in js and "querySelector('#detail')" in js
 assert '_extOverallComment' in js and '综合评语' in js
 assert '外部基准结果' in js
 assert 'openExternalDetailPage' not in js or True
-assert 'data-ext-action=\"edit\"' in js and 'data-ext-action=\"save\"' in js
+assert 'data-ext-action=\"edit\"' in js and 'data-ext-field' in js
+assert '保存</button>' not in js and '取消</button>' not in js
 assert '/api/external/validation' in srv and '/api/external/config' in srv
 print('TOTAL 0 FAIL external validation App page: sidebar + searchbar layout + GET endpoint')

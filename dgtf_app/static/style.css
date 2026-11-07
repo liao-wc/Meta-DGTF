@@ -308,10 +308,10 @@ h1,h2,h3,.task-q,.item .t,.md p{text-wrap:pretty}
   border-top:1px solid var(--hair);
   display:flex;align-items:center;justify-content:center;text-align:center}
 .drawer-foot-label{color:#fff;opacity:1;white-space:nowrap}
-.version-btn{appearance:none;position:absolute;right:8px;bottom:8px;
-  max-width:92px;border:1px solid var(--hair-2);background:transparent;color:#fff;
-  font:inherit;font-size:9px;font-weight:500;letter-spacing:.02em;
-  padding:2px 6px;border-radius:5px;cursor:pointer;white-space:nowrap;
+.version-btn{appearance:none;position:absolute;right:6px;bottom:6px;
+  max-width:82px;border:1px solid var(--hair-2);background:transparent;color:#fff;
+  font:inherit;font-size:8px;font-weight:500;letter-spacing:.02em;
+  padding:1px 5px;border-radius:4px;cursor:pointer;white-space:nowrap;
   overflow:hidden;text-overflow:ellipsis}
 .version-btn[hidden]{display:none!important}
 .version-btn:hover{background:var(--s2);border-color:var(--s3)}
@@ -327,13 +327,13 @@ h1,h2,h3,.task-q,.item .t,.md p{text-wrap:pretty}
    （上下 `margin:auto` 平分剩余高度；视口矮时自动压成 0，不会挤掉内容）。 */
 /* ★ R28：按钮组在剩余空间里居中后，再**整体上移一段**（用户要求往上挪） ——
    仍用自动外边距居中（矮窗口内容溢出时会自然退化成顶对齐、不会把人挤出屏幕）。 */
-.drawer-nav{display:flex;flex-direction:column;gap:clamp(11px, 2.2vh, 20px);
+.drawer-nav{display:flex;flex-direction:column;gap:clamp(6px, 1.2vh, 11px);
   margin-top:auto;margin-bottom:auto;
   transform:translateY(clamp(-136px, -10vh, -92px))}
 .nav-btn{display:flex;align-items:center;justify-content:flex-start;gap:9px;
   text-align:center;width:100%;
   /* 高度自适应：随抽屉高度伸缩（高窗口松一点、矮窗口紧一点） */
-  padding:clamp(11px, 1.5vh, 15px) 13px;border-radius:var(--r-md);border:1px solid var(--hair);
+  padding:clamp(9px, 1.2vh, 12px) 13px;border-radius:var(--r-md);border:1px solid var(--hair);
   background:var(--s1);color:var(--t1);
   transition:background var(--dur) var(--ease),border-color var(--dur) var(--ease)}
 .nav-btn:hover{background:var(--s2);border-color:var(--hair-2)}
@@ -1947,3 +1947,21 @@ body.stage-empty main.stage{padding-bottom:0}
   align-items: center;
 }
 #view-external .signoff-auto p { line-height: 1.8; }
+
+.ext-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  align-items: center;
+}
+.ext-options label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.ext-options input[type="number"],
+.ext-options input:not([type]) {
+  width: 84px;
+  padding: 3px 6px;
+}
