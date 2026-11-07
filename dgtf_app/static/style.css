@@ -1933,3 +1933,9 @@ body.stage-empty main.stage{padding-bottom:0}
   font-size: 12px;
 }
 .signoff-auto p { margin: 3px 0; }
+
+#view-external .ghost.active {
+  border-color: #2b5cff;
+  color: #fff;
+  background: rgba(43,92,255,.12);
+}
