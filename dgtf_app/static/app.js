@@ -8068,7 +8068,26 @@ async function enterNewVersion() {
     alert('载入新缓存页面…');
   }
   try { localStorage.setItem('dgtf_version_ack', btn.getAttribute('data-build') || ''); } catch (_) {}
-  setTimeout(function () { location.replace(url || '/'); }, restarted ? 2600 : 300);
+  if (!restarted) {
+    setTimeout(function () { location.replace(url || '/'); }, 300);
+    return;
+  }
+  btn.textContent = '等待服务恢复…';
+  await waitForAppRestart(url || '/');
+}
+
+async function waitForAppRestart(url) {
+  const btn = document.getElementById('btn-new-version');
+  const deadline = Date.now() + 90000;
+  while (Date.now() < deadline) {
+    try {
+      const r = await fetch('/api/health', { cache: 'no-store' });
+      if (r && r.ok) { location.replace(url || '/'); return; }
+    } catch (_) { /* 服务重启中 */ }
+    await new Promise(function (res) { setTimeout(res, 800); });
+  }
+  if (btn) { btn.disabled = false; btn.textContent = '进入新版本'; }
+  alert('服务重启超时，请稍后手动刷新页面。');
 }
 
 document.addEventListener('DOMContentLoaded', function () {
