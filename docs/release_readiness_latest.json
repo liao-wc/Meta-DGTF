@@ -1,16 +1,16 @@
 {
  "schema": "dgtf.release_readiness.v1",
- "app_version": "2.4.0",
+ "app_version": "2.4.1",
  "engine_version": "V2.4.0",
  "gate": {
-  "pass": 343,
-  "fail": 0
+  "pass": 344,
+  "fail": 3
  },
  "claims": {
   "ok": true,
-  "n": 518,
+  "n": 519,
   "counts": {
-   "mechanism": 378,
+   "mechanism": 379,
    "speculative": 5,
    "metaphor": 1,
    "partial": 9,
@@ -33,6 +33,7 @@
   "engine-v1.30.4"
  ],
  "blockers": [
+  "fidelity_gate fail",
   "newest policy blind overall <4 (A=3/B=2)",
   "external synthesis blind overall <4 (C=3)",
   "no external human blind review on record",
