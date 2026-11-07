@@ -47,8 +47,11 @@ def enrich_oracle_panel(result: dict) -> dict:
                     "pre_output": audit_pre_output(result)})
         result["audit_stages"] = _st
         try:
-            from dgtf_v2.output_scheduler import schedule as _osch
-            result["output_schedule"] = _osch(result)
+            _mode = str(os.environ.get("DGTF_OUTPUT_SCHEDULER") or "shadow").lower()
+            result["output_scheduler_mode"] = _mode
+            if _mode != "off":
+                from dgtf_v2.output_scheduler import schedule as _osch
+                result["output_schedule"] = _osch(result)
         except Exception:  # noqa: BLE001
             pass
     except Exception:  # noqa: BLE001
