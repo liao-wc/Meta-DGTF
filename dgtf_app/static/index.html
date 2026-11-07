@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.4.1-home-composer">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.4.1-home-composer">
-<link rel="stylesheet" href="/static/style.css?v=2.4.1-home-composer">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.4.1-backup-ui">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.4.1-backup-ui">
+<link rel="stylesheet" href="/static/style.css?v=2.4.1-backup-ui">
 </head>
 <body class="stage-empty">
 
@@ -131,6 +131,12 @@
           <path d="M8.5 12l2.2 2.2 4.8-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         <span class="nb-name">外部验证</span>
+      </button>
+      <button class="nav-btn" data-sheet="view-backup" data-tip="备份与恢复：创建加密备份、校验、恢复（恢复后需重启 App）">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 7h16v12H4z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+          <path d="M8 7V4h8v3M8 13h8M8 17h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
       </button>
       <button class="nav-btn" data-sheet="view-signoff" data-tip="人类签署：对当前产物做最终人工确认；签署为最高权威">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -282,6 +288,16 @@
         <button id="external-refresh" class="ghost" data-ext-action="refresh" data-tip="重新读取自动外部验证结果">刷新</button>
       </div>
       <div id="external-body" class="scroll" style="padding:12px 18px"></div>
+    </section>
+
+    <section id="view-backup" class="panel sheet-page">
+      <div class="searchbar tight">
+        <button class="ghost" data-bk-action="refresh" data-tip="重新读取备份列表">刷新</button>
+        <input id="backup-pw" type="password" placeholder="备份密码（至少6位）" autocomplete="new-password">
+        <button class="ghost" data-bk-action="create" data-tip="创建 AES-GCM 加密备份">创建备份</button>
+        <span id="backup-msg" class="muted"></span>
+      </div>
+      <div id="backup-body" class="scroll" style="padding:12px 18px"></div>
     </section>
 
     <section id="view-signoff" class="panel sheet-page">
@@ -602,6 +618,6 @@
 
 
 
-<script src="/static/app.js?v=2.4.1-home-composer"></script>
+<script src="/static/app.js?v=2.4.1-backup-ui"></script>
 </body>
 </html>

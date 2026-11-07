@@ -1,0 +1,20 @@
+{
+  "ok": true,
+  "actual_key": {
+    "reviewer": "aL",
+    "key_id": "cdaf44bdf79f462f",
+    "backup": "backups\\human_keys\\aL_0ee102f67c209e6c.json",
+    "sha256": "4926c50a3d5f0a1ab6b7bff02a00aa2311b6d8b45307282201f56dec6602cf72",
+    "restored_sha256": "4926c50a3d5f0a1ab6b7bff02a00aa2311b6d8b45307282201f56dec6602cf72",
+    "ledger_signature_verified": true
+  },
+  "drill": {
+    "reviewer": "drill-reviewer",
+    "created": true,
+    "signed_before_backup": true,
+    "exported": true,
+    "imported": true,
+    "signed_after_restore": true
+  },
+  "note": "actual aL key remains password-encrypted; password not handled by drill"
+}

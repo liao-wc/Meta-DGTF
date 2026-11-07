@@ -10,7 +10,7 @@
 - **V2 核心**：dgtf_engine/dgtf_v2/
 - **人用界面**：dgtf_app/（App 2.4.1，DSH Web 端口自愈 + 发送提速 + 读数台 + 本地链路两段守护 + 道生专属模式 + DSH 本对话实时镜像 + 健康读数缓存）
 - **本地链路**：dgtf_local_llm/（8772 推理服务，fp32 底座 + CUDA graph 采样/复用）+ scripts/local_model/openai_shim.py（8773 OpenAI 适配层）
-- **融合实现**：单引擎内联（Meta-DGTF-V2.3.1.py）；V2.1 外部模块仅作回滚参考
+- **融合实现**：单引擎内联（Meta-DGTF-V2.4.0.py）；V2.1 外部模块仅作回滚参考
 - **历史清单**：dgtf_engine/dgtf_v2/history_manifest.json
 - **版本规范**：dgtf_engine/dgtf_v2/NAMING.md
 - **历史归档**：元DGTF-V1历史归档-20261023.zip（V1.0 → V1.30.4）
@@ -120,16 +120,16 @@ DGTF_BASE_URL=https://api.deepseek.com
 ### 跑一次
 
 ~~~bash
-python dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.3.1.py "你的问题"
+python dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py "你的问题"
 
 # 四层各一圈
-python dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.3.1.py --route 0,1,both,all --rounds 1 "你的问题"
+python dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py --route 0,1,both,all --rounds 1 "你的问题"
 
 # 质量/成本预设
-python dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.3.1.py -c configs/方案F-帕累托最优.yaml "你的问题"
+python dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py -c configs/方案F-帕累托最优.yaml "你的问题"
 
 # 可判定优先（opt-in）：研究/对撞层至少 3 圈，使「连续不涨」类目标可判定
-python dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.3.1.py -c configs/方案Q-可判定优先.yaml "你的问题"
+python dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py -c configs/方案Q-可判定优先.yaml "你的问题"
 ~~~
 
 > 方案Q 为**显式 opt-in**（App 的 profile 列表中可选择）：只多约 1 圈/层（≈¥0.074/圈/层），
@@ -267,7 +267,7 @@ local_model\envs\dgtf_llm_env\Scripts\python.exe -m pip check
 
 | 路径 | 是什么 |
 |---|---|
-| dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.3.1.py | 当前生产引擎 |
+| dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py | 当前生产引擎（App 2.4.1 冻结） |
 | dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.19.py | 上一基线（输入驱动自动模式 + 动态调整） |
 | dgtf_local_llm/ + scripts/local_model/openai_shim.py | 本地链路：8772 推理服务 / 8773 OpenAI 适配层 |
 | configs/本地模型-全链路.yaml | App 本地档预设（零 API 成本链路） |
@@ -329,12 +329,12 @@ local_model\envs\dgtf_llm_env\Scripts\python.exe -m pip check
 
 ## 九、当前收束
 
-- 版本：V2.3.1（App 2.4.1）
+- 版本：引擎 V2.4.0（App 2.4.1 最终冻结）
 - 历史版本：178 个快照（V1.0 → V2.0.0）
 - 能力轴：17 条，readiness=1.00
 - 行为臂：5 个（v1_spiral / v1_frontier / v2_contract / v2_pareto / fusion_full）
-- 收束报告：V2.3.1-收束报告.md
-- 发布说明：docs/releases/V2.3.1.md / docs/releases/V2.3.0.md / docs/releases/V2.2.123.md / docs/releases/app-V2.1.24.md
+- 当前状态：App 2.4.1 私有冻结；引擎 V2.4.0；门禁 355/355
+- 历史发布说明：docs/releases/ 仅作历史归档；App 不再发版
 - **优化交付（Round 1–83）**：`docs/最终交付说明-20261026.md`、
   `docs/验收总览-20261026.md`、`docs/ab_evidence_20261025.md`（§1–§78）
 - **本地模型默认**：v8b（mixed 配方，质量持平 v6、p50/p95 更快；训练/评测/切换全链证据）

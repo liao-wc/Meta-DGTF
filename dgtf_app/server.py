@@ -9258,6 +9258,21 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(exc)}, 400)
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/backup/list":
+            try:
+                import json as _j, hashlib as _h
+                _bd = Path(__file__).resolve().parent.parent / "backups"
+                _rows = []
+                if _bd.is_dir():
+                    for _f in sorted(_bd.glob("*.dgtfbak")) + sorted(_bd.glob("*.zip")):
+                        if not _f.is_file():
+                            continue
+                        _rows.append({"name": _f.name, "bytes": _f.stat().st_size,
+                                      "mtime": _f.stat().st_mtime,
+                                      "sha256": _h.sha256(_f.read_bytes()).hexdigest()})
+                return self._json({"ok": True, "backups": _rows[-50:]})
+            except Exception as exc:
+                return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/users":
             try:
                 from dgtf_v2.users import list_users as _list_users, load as _load_users
@@ -10220,6 +10235,37 @@ class Handler(BaseHTTPRequestHandler):
             except ValueError as exc:
                 return self._json({"ok": False, "error": str(exc)}, 400)
             except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
+        if p in ("/api/backup/create", "/api/backup/verify", "/api/backup/restore"):
+            try:
+                _sd = self._read_json() or {}
+                _root = Path(__file__).resolve().parent.parent
+                _bd = _root / "backups"
+                if p == "/api/backup/create":
+                    _pw = str(_sd.get("password") or "")
+                    if len(_pw) < 6:
+                        return self._json({"ok": False, "error": "password_too_short"}, 400)
+                    from dgtf_v2.backup import create_backup as _create
+                    _r = _create(root=_root, out_dir=_bd, password=_pw)
+                    _f = Path(_r["path"])
+                    return self._json({"ok": True, "name": _f.name, "bytes": _f.stat().st_size,
+                                       "sha256": _r.get("sha256")})
+                _name = str(_sd.get("name") or "")
+                if (not _name) or ("/" in _name) or (chr(92) in _name) or _name.startswith("."):
+                    return self._json({"ok": False, "error": "bad_name"}, 400)
+                _path = _bd / _name
+                if not _path.is_file():
+                    return self._json({"ok": False, "error": "backup_not_found"}, 404)
+                _pw = str(_sd.get("password") or "")
+                if p == "/api/backup/verify":
+                    from dgtf_v2.backup import verify_backup as _verify
+                    return self._json({"ok": True, "verify": _verify(_path, _pw)})
+                if str(_sd.get("confirm") or "") != "RESTORE":
+                    return self._json({"ok": False, "error": "confirm_required"}, 400)
+                from dgtf_v2.backup import restore_backup as _restore
+                _r = _restore(_path, root=_root, password=_pw, force=True)
+                return self._json({"ok": True, "restore": _r, "note": "restart_app_required"})
+            except Exception as exc:
                 return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/users/update":
             try:

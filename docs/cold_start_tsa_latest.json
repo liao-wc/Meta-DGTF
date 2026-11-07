@@ -1,0 +1,7 @@
+{
+  "tsa_health": true,
+  "ok": true,
+  "checked_at": "2026-11-07T23:15:15",
+  "tsa_autostart": true,
+  "cold_start_app_8899": true
+}

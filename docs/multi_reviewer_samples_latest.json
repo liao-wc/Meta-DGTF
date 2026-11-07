@@ -1,0 +1,45 @@
+{
+  "ok": true,
+  "scope": "sandbox_demo_not_formal_ledger",
+  "reviewers": [
+    "reviewerA",
+    "reviewerB"
+  ],
+  "labels": [
+    "solved",
+    "partial",
+    "unsolved"
+  ],
+  "records": [
+    {
+      "run_id": "sample-solved",
+      "reviewer": "reviewerA",
+      "label": "solved",
+      "comment": "机制清晰，证据充分",
+      "signature_alg": "ed25519-human",
+      "key_id": "7571c98e651697f6",
+      "trusted_timestamp": "mock_verified"
+    },
+    {
+      "run_id": "sample-partial",
+      "reviewer": "reviewerB",
+      "label": "partial",
+      "comment": "部分可回答，缺本地数据",
+      "signature_alg": "ed25519-human",
+      "key_id": "90133724f304fefd",
+      "trusted_timestamp": "mock_verified"
+    },
+    {
+      "run_id": "sample-unsolved",
+      "reviewer": "reviewerB",
+      "label": "unsolved",
+      "comment": "无法给出终极原因",
+      "signature_alg": "ed25519-human",
+      "key_id": "90133724f304fefd",
+      "trusted_timestamp": "mock_verified"
+    }
+  ],
+  "signed_count": 3,
+  "pending_count": 0,
+  "note": "隔离演练样本，使用临时密钥/临时账本；未写入 docs/human_signoff_ledger.json"
+}
