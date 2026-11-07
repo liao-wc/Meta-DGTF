@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """真实 Edge 浏览器 E2E：签署库/外部验证页点击链路。"""
-import json, os, sys, time
+import argparse, json, os, sys, time
 from pathlib import Path
 from selenium import webdriver
 from selenium.webdriver.edge.options import Options
@@ -16,10 +16,17 @@ EDGE = os.environ.get('DGTF_EDGE') or r'C:\Program Files (x86)\Microsoft\Edge\Ap
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--visible', action='store_true', help='显示 Edge 窗口（默认 headless）')
+    ap.add_argument('--pause', type=float, default=1.0, help='可见模式下每步停留秒数')
+    args, _ = ap.parse_known_args()
+    headless = (not args.visible) and str(os.environ.get('DGTF_E2E_HEADLESS') or '1') != '0'
     opts = Options()
     opts.binary_location = EDGE
-    for a in ('--headless=new', '--ignore-certificate-errors', '--disable-gpu',
-              '--window-size=1400,900', '--no-sandbox'):
+    flags = ['--ignore-certificate-errors', '--disable-gpu', '--window-size=1400,900', '--no-sandbox']
+    if headless:
+        flags.insert(0, '--headless=new')
+    for a in flags:
         opts.add_argument(a)
     opts.accept_insecure_certs = True
     d = webdriver.Edge(options=opts)
@@ -29,6 +36,8 @@ def main():
             out['steps'].append({'step': name, 'ok': bool(ok), 'detail': str(detail)[:500]})
             if not ok:
                 raise AssertionError(name + ': ' + str(detail))
+            if not headless:
+                time.sleep(max(0.0, args.pause))
 
         d.get(f'https://127.0.0.1:{PORT}/?t={TOKEN}')
         WebDriverWait(d, 20).until(EC.presence_of_element_located((By.ID, 'drawer-btn')))
@@ -79,6 +88,10 @@ def main():
     except Exception as e:
         out['error'] = f'{type(e).__name__}: {e}'
     finally:
+        try:
+            d.save_screenshot(str(ROOT / 'docs' / 'browser_e2e_latest.png'))
+        except Exception:
+            pass
         try:
             d.quit()
         except Exception:
