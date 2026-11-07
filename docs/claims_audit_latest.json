@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 481,
+ "n": 482,
  "counts": {
-  "mechanism": 341,
+  "mechanism": 342,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -4878,6 +4878,16 @@
    "status": "mechanism",
    "paths": [
     "scripts/test_output_modes.py"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C489",
+   "status": "mechanism",
+   "paths": [
+    "docs/output_modes_e2e_latest.json"
    ],
    "exists": 1,
    "missing": [],

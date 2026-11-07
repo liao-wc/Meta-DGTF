@@ -1,0 +1,51 @@
+{
+  "schema": "dgtf.output_modes_e2e.v1",
+  "rows": {
+    "replace": {
+      "question": "模式replace端到端",
+      "pack": "run_20261107_084631_17208_743d174e_模式replace端到端.packed.json",
+      "md": "run_20261107_084631_17208_743d174e_模式replace端到端.md",
+      "output_mode": "replace",
+      "applied": null,
+      "md_head": [
+        "# Meta-DGTF · 模式replace端到端",
+        "",
+        "> 输出模式：replace"
+      ],
+      "has_legacy_v2": false,
+      "has_supplement": false,
+      "has_material": false
+    },
+    "full": {
+      "question": "模式full端到端",
+      "pack": "run_20261107_084704_22096_0dc20136_模式full端到端.packed.json",
+      "md": "run_20261107_084704_22096_0dc20136_模式full端到端.md",
+      "output_mode": "full",
+      "applied": null,
+      "md_head": [
+        "# Meta-DGTF · 模式full端到端",
+        "",
+        "> 输出模式：full"
+      ],
+      "has_legacy_v2": false,
+      "has_supplement": false,
+      "has_material": true
+    },
+    "hybrid": {
+      "question": "模式hybrid端到端",
+      "pack": "run_20261107_084740_3336_f6d7a02d_模式hybrid端到端.packed.json",
+      "md": "run_20261107_084740_3336_f6d7a02d_模式hybrid端到端.md",
+      "output_mode": "hybrid",
+      "applied": null,
+      "md_head": [
+        "# Meta-DGTF · 模式hybrid端到端",
+        "",
+        "> **v2 产物报告** · 结论先行 · 细节后置"
+      ],
+      "has_legacy_v2": true,
+      "has_supplement": true,
+      "has_material": false
+    }
+  },
+  "note": "端到端模式证据；hybrid保留v2，full/replace替换为模式输出"
+}

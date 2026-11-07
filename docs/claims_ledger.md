@@ -494,3 +494,4 @@
 | C486 | App展示调度补充证据/不确定/动作计数，不替换主答案 | test | scripts/test_app_output_schedule.py | mechanism |
 | C487 | 三处一致性：pack.output_schedule、v2补充段、App补充计数一致 | real dry | docs/output_consistency_latest.json | mechanism |
 | C488 | 输出模式骨架：shadow/full/lean/hybrid/replace；全量拼接与替换v2均保留 | test | scripts/test_output_modes.py | mechanism |
+| C489 | 三模式端到端：replace/full替换v2，hybrid保留v2+补充 | real dry | docs/output_modes_e2e_latest.json | mechanism |

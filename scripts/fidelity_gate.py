@@ -343,6 +343,8 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_output_consistency.py"])})
     out["checks"].append({"name": "output_modes",
                           "result": _run([PY, "scripts/test_output_modes.py"])})
+    out["checks"].append({"name": "output_modes_e2e",
+                          "result": _run([PY, "scripts/test_output_modes_e2e.py"])})
     out["checks"].append({"name": "output_loss",
                           "result": _run([PY, "scripts/test_output_loss.py"])})
     out["checks"].append({"name": "validate_labels",
