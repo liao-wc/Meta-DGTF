@@ -527,3 +527,4 @@
 | C519 | 远端更新：签名清单+下载SHA校验，不自动安装 | test | scripts/test_update_check.py | mechanism |
 | C520 | 浏览器E2E每日计划任务：App不可达时先拉起再跑 | test | scripts/test_scheduled_e2e.py | mechanism |
 | C521 | 工程化：备份/密钥/更新/指标/TLS/OTS/定时/多用户/WebAuthn | test | docs/fidelity_gate_latest.json | mechanism |
+| C522 | 用户管理/WebAuthn UI：虚拟Authenticator注册+验证+签署 | test | docs/webauthn_e2e_latest.json | mechanism |

@@ -8199,9 +8199,135 @@ function selectSignoff(id) {
     + '<option value="unsolved">unsolved</option><option value="rejected">rejected</option>'
     + '</select></label></p>'
     + '<p><label>备注 <textarea id="signoff-comment-page" rows="3" placeholder="可选"></textarea></label></p>'
-    + '<p><button data-sig-action="submit-page">确认签署（人类最高权威）</button></p>'
+    + '<p><button data-sig-action="submit-page">确认签署（人类最高权威）</button>'
+    + ' <button data-sig-action="hw-register">注册硬件密钥</button>'
+    + ' <button data-sig-action="hw-verify">验证硬件密钥</button></p>'
+    + '<p id="signoff-hw-status" class="signoff-hint"></p>'
     + '<p id="signoff-msg-page" class="signoff-hint"></p>';
   det.classList.remove('hidden');
+}
+
+const _hwTokens = {};
+
+function _b64uToBuf(s) {
+  s = String(s || '');
+  const pad = '='.repeat((4 - s.length % 4) % 4);
+  const b = atob((s + pad).replace(/-/g, '+').replace(/_/g, '/'));
+  const u = new Uint8Array(b.length);
+  for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+  return u.buffer;
+}
+function _bufToB64u(buf) {
+  const b = new Uint8Array(buf || []);
+  let s = '';
+  for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function _webauthnPublicKey(pk) {
+  const src = pk || {};
+  const o = { challenge: _b64uToBuf(src.challenge) };
+  if (src.rp) o.rp = { id: src.rp.id, name: src.rp.name || 'DGTF' };
+  if (src.user) o.user = { id: _b64uToBuf(src.user.id), name: src.user.name,
+                           displayName: src.user.display_name || src.user.name };
+  if (src.pub_key_cred_params) o.pubKeyCredParams = src.pub_key_cred_params;
+  if (src.timeout != null) o.timeout = src.timeout;
+  if (src.exclude_credentials) o.excludeCredentials = src.exclude_credentials.map(c => ({ type: 'public-key', id: _b64uToBuf(c.id) }));
+  if (src.allow_credentials) o.allowCredentials = src.allow_credentials.map(c => ({ type: 'public-key', id: _b64uToBuf(c.id) }));
+  if (src.rp_id) o.rpId = src.rp_id;
+  if (src.user_verification) o.userVerification = src.user_verification;
+  if (src.authenticator_selection) {
+    const a = src.authenticator_selection;
+    o.authenticatorSelection = { residentKey: a.resident_key, requireResidentKey: a.require_resident_key,
+                                 userVerification: a.user_verification };
+    if (a.authenticator_attachment) o.authenticatorSelection.authenticatorAttachment = a.authenticator_attachment;
+  }
+  if (src.attestation) o.attestation = src.attestation;
+  return o;
+}
+function _webauthnCredential(cred, attestation) {
+  const r = cred.response || {};
+  const out = { id: cred.id, rawId: _bufToB64u(cred.rawId), type: cred.type,
+                clientExtensionResults: cred.getClientExtensionResults ? cred.getClientExtensionResults() : {} };
+  if (attestation) {
+    out.response = { clientDataJSON: _bufToB64u(r.clientDataJSON),
+                     attestationObject: _bufToB64u(r.attestationObject),
+                     transports: r.getTransports ? r.getTransports() : [] };
+  } else {
+    out.response = { clientDataJSON: _bufToB64u(r.clientDataJSON),
+                     authenticatorData: _bufToB64u(r.authenticatorData),
+                     signature: _bufToB64u(r.signature),
+                     userHandle: r.userHandle ? _bufToB64u(r.userHandle) : null };
+  }
+  return out;
+}
+async function _hwReviewer() {
+  let r = (document.querySelector('#signoff-reviewer-page') || {}).value || '';
+  if (!r) r = prompt('签署人') || '';
+  return r.trim();
+}
+async function registerHardware() {
+  const status = document.querySelector('#signoff-hw-status');
+  try {
+    const reviewer = await _hwReviewer();
+    if (!reviewer) throw new Error('先填写签署人');
+    const b = await api('/api/webauthn/register/begin', { method: 'POST', body: JSON.stringify({ reviewer }) });
+    if (!b || !b.ok) throw new Error((b && b.error) || 'begin failed');
+    const cred = await navigator.credentials.create({ publicKey: _webauthnPublicKey(b.options.public_key) });
+    const c = await api('/api/webauthn/register/complete', { method: 'POST',
+      body: JSON.stringify({ reviewer, response: _webauthnCredential(cred, true) }) });
+    if (!c || !c.ok) throw new Error((c && c.error) || 'register failed');
+    if (status) status.textContent = '硬件密钥已注册：' + reviewer;
+  } catch (e) {
+    if (status) status.textContent = '注册失败：' + (e && e.message || e);
+  }
+}
+async function verifyHardware() {
+  const status = document.querySelector('#signoff-hw-status');
+  try {
+    const reviewer = await _hwReviewer();
+    if (!reviewer) throw new Error('先填写签署人');
+    const b = await api('/api/webauthn/auth/begin', { method: 'POST', body: JSON.stringify({ reviewer }) });
+    if (!b || !b.ok) throw new Error((b && b.error) || 'begin failed');
+    const cred = await navigator.credentials.get({ publicKey: _webauthnPublicKey(b.options.public_key) });
+    const c = await api('/api/webauthn/auth/complete', { method: 'POST',
+      body: JSON.stringify({ reviewer, response: _webauthnCredential(cred, false) }) });
+    if (!c || !c.ok) throw new Error((c && c.error) || 'verify failed');
+    _hwTokens[reviewer] = c.hardware_token;
+    if (status) status.textContent = '硬件密钥验证通过：' + reviewer;
+  } catch (e) {
+    if (status) status.textContent = '验证失败：' + (e && e.message || e);
+  }
+}
+async function showUsers() {
+  const body = document.querySelector('#detail-body');
+  const det = document.querySelector('#detail');
+  const title = document.querySelector('#detail-title');
+  try {
+    const d = await api('/api/users');
+    if (!d || !d.ok) throw new Error((d && d.error) || 'load failed');
+    if (title) title.textContent = '用户管理';
+    if (body) {
+      let h = '<p>enforce：' + (d.enforce ? '开' : '关') + '</p>';
+      for (const u of (d.users || [])) {
+        h += '<p>' + _sigEsc(u.id) + ' · ' + _sigEsc(u.display || '') + ' · ' +
+             _sigEsc((u.roles || []).join(',')) + ' · ' + (u.active ? 'active' : 'disabled') + '</p>';
+      }
+      h += '<p><button data-sig-action="user-add">添加用户</button> ' +
+           '<button data-sig-action="user-toggle">切换 enforce</button></p>';
+      body.innerHTML = h;
+    }
+    if (det) det.classList.remove('hidden');
+  } catch (e) {
+    if (body) body.textContent = '加载失败：' + (e && e.message || e);
+    if (det) det.classList.remove('hidden');
+  }
+}
+async function addLocalUser() {
+  const id = prompt('用户 id'); if (!id) return;
+  const roles = prompt('角色（逗号分隔）', 'reviewer') || 'reviewer';
+  const r = await api('/api/users/add', { method: 'POST', body: JSON.stringify({ id, roles: roles.split(',').map(s => s.trim()).filter(Boolean) }) });
+  alert(r && r.ok ? '已添加' : ((r && r.error) || '失败'));
+  showUsers();
 }
 
 async function submitSignoffPage() {
@@ -8215,7 +8341,7 @@ async function submitSignoffPage() {
   try {
     const j = await api('/api/signoff/sign', { method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ run_id: _signoffSelected, reviewer: reviewer, password: password, label: label, comment: comment }) });
+      body: JSON.stringify({ run_id: _signoffSelected, reviewer: reviewer, password: password, label: label, comment: comment, hardware_token: (_hwTokens[reviewer] || '') }) });
     if (!j || !j.ok) throw new Error((j && j.error) || '签署失败');
     const det = document.querySelector('#detail');
     if (det) det.classList.add('hidden');
@@ -8358,7 +8484,7 @@ async function submitSignoff() {
   try {
     const j = await api('/api/signoff/sign', { method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ run_id: _signoffSelected, reviewer: reviewer, password: password, label: label, comment: comment }) });
+      body: JSON.stringify({ run_id: _signoffSelected, reviewer: reviewer, password: password, label: label, comment: comment, hardware_token: (_hwTokens[reviewer] || '') }) });
     if (!j || !j.ok) throw new Error((j && j.error) || '签署失败');
     _signoffSelected = ''; _signoffView = 'pending';
     await loadSignoff();
@@ -8374,6 +8500,10 @@ document.addEventListener('click', function (e) {
   if (a === 'lib-pending') openSignoffLib('pending');
   else if (a === 'lib-signed') openSignoffLib('signed');
   else if (a === 'refresh') loadSignoff();
+  else if (a === 'hw-register') registerHardware();
+  else if (a === 'hw-verify') verifyHardware();
+  else if (a === 'users') showUsers();
+  else if (a === 'user-add') addLocalUser();
   else if (a === 'select') selectSignoff(b.getAttribute('data-run-id') || '');
   else if (a === 'signed') selectSigned(b.getAttribute('data-run-id') || '');
   else if (a === 'submit') submitSignoff();

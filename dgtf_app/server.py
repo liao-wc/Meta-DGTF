@@ -10168,11 +10168,72 @@ class Handler(BaseHTTPRequestHandler):
                 _req = next((x for x in _pending if str(x.get("run_id") or "") == _rid), None)
                 if not _req:
                     return self._json({"ok": False, "error": "没有待签署请求"}, 404)
-                _row = _hs_sign(_req, str(_sd.get("reviewer") or ""), str(_sd.get("label") or ""), str(_sd.get("comment") or ""), password=str(_sd.get("password") or ""))
+                _rv = str(_sd.get("reviewer") or "")
+                try:
+                    from dgtf_v2.webauthn import has_credentials as _has_hw, verify_hardware_token as _verify_hw
+                    if _has_hw(_rv) and not _verify_hw(_rv, str(_sd.get("hardware_token") or "")):
+                        return self._json({"ok": False, "error": "hardware_required"}, 400)
+                except Exception:
+                    pass
+                _row = _hs_sign(_req, _rv, str(_sd.get("label") or ""), str(_sd.get("comment") or ""), password=str(_sd.get("password") or ""))
                 return self._json({"ok": True, "signed": _row})
             except ValueError as exc:
                 return self._json({"ok": False, "error": str(exc)}, 400)
             except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/users/add":
+            try:
+                _sd = self._read_json() or {}
+                from dgtf_v2.users import add_user as _add_user
+                return self._json({"ok": True, "user": _add_user(
+                    str(_sd.get("id") or ""), str(_sd.get("display") or ""),
+                    _sd.get("roles"), bool(_sd.get("active", True)))})
+            except ValueError as exc:
+                return self._json({"ok": False, "error": str(exc)}, 400)
+            except Exception as exc:
+                return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/app/update-download":
+            try:
+                from dgtf_v2.update_check import check as _update_check, download as _update_download
+                c = _update_check()
+                if not c.get("ok") or not c.get("available"):
+                    return self._json({"ok": False, "error": "no_update"}, 400)
+                return self._json(_update_download(c.get("manifest") or {}))
+            except Exception as exc:
+                return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/webauthn/register/begin":
+            try:
+                from dgtf_v2.webauthn import begin_registration as _wb_begin
+                return self._json(_wb_begin(str((self._read_json() or {}).get("reviewer") or "")))
+            except ValueError as exc:
+                return self._json({"ok": False, "error": str(exc)}, 400)
+            except Exception as exc:
+                return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/webauthn/register/complete":
+            try:
+                _sd = self._read_json() or {}
+                from dgtf_v2.webauthn import complete_registration as _wb_complete
+                return self._json(_wb_complete(str(_sd.get("reviewer") or ""), _sd.get("response") or {}))
+            except ValueError as exc:
+                return self._json({"ok": False, "error": str(exc)}, 400)
+            except Exception as exc:
+                return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/webauthn/auth/begin":
+            try:
+                from dgtf_v2.webauthn import begin_authentication as _wb_auth
+                return self._json(_wb_auth(str((self._read_json() or {}).get("reviewer") or "")))
+            except ValueError as exc:
+                return self._json({"ok": False, "error": str(exc)}, 400)
+            except Exception as exc:
+                return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/webauthn/auth/complete":
+            try:
+                _sd = self._read_json() or {}
+                from dgtf_v2.webauthn import complete_authentication as _wb_auth_done
+                return self._json(_wb_auth_done(str(_sd.get("reviewer") or ""), _sd.get("response") or {}))
+            except ValueError as exc:
+                return self._json({"ok": False, "error": str(exc)}, 400)
+            except Exception as exc:
                 return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/app/shutdown":
             try:

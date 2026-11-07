@@ -1,0 +1,7 @@
+{
+  "ok": true,
+  "run_id": "run_hw_e2e_182013",
+  "signature_alg": "ed25519-human",
+  "hardware_registered": true,
+  "hardware_verified": true
+}
