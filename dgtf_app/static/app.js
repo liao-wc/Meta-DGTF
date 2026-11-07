@@ -8832,21 +8832,8 @@ document.addEventListener('click', function (e) {
   else if (a === 'detail-back') { _extDetail = null; renderExternalValidation(); }
 });
 
-/* 浏览器无法可靠区分“刷新”和“关闭标签”的 beforeunload；
-   因此不再弹确认，也不再自动停服务。停服务请用 scripts/stop_app.ps1。 */
-document.addEventListener('DOMContentLoaded', function () {
-  try {
-    ensureCsrf().catch(function () {});
-    if (new URLSearchParams(location.search).has('e2e')) return;
-    ensureCsrf().then(function (t) {
-      return fetch('/api/app/cancel-shutdown', {
-        method: 'POST', keepalive: true,
-        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': t },
-        body: '{}'
-      });
-    }).catch(function () {});
-  } catch (_) {}
-});
+/* 不在 pagehide/beforeunload 自动停服务，避免“自己断掉”。
+   停止服务请运行 scripts/stop_app.ps1。 */
 document.addEventListener('DOMContentLoaded', function () {
   try {
     ensureCsrf().catch(function () {});
