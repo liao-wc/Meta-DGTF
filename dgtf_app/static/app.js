@@ -7023,8 +7023,14 @@ async function commitGithub() {
   } catch (e) { if (s) s.textContent = '提交失败：' + e.message; agentLogAction('Git提交', '失败：' + e.message, false); }
 }
 function centerHomeHero() {
-  // 欢迎语 + 输入框作为整体，由 flex 在四个方向居中。
-  document.documentElement.style.setProperty('--home-shift', '0px');
+  // 以输入框为基准：先归零，再量输入框中心，整体平移到视口中心。
+  const root = document.documentElement;
+  root.style.setProperty('--home-shift', '0px');
+  const c = document.querySelector('.composer');
+  if (!c) return;
+  const r = c.getBoundingClientRect();
+  const delta = (window.innerHeight / 2) - (r.top + r.height / 2);
+  root.style.setProperty('--home-shift', delta.toFixed(2) + 'px');
 }
 
 /* ── 运行日志诊断面板（只读尾部：app / err / daemon）────────────────────

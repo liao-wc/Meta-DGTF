@@ -4,7 +4,7 @@
   "status": "ots_pending",
   "trusted": false,
   "calendars": [
-    "https://a.pool.opentimestamps.org"
+    "https://b.pool.opentimestamps.org"
   ],
-  "proof_len": 316
+  "proof_len": 408
 }
