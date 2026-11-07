@@ -539,3 +539,4 @@
 | C531 | 首屏右上角关闭按钮：确认后停App+TSA | test | docs/close_button_latest.json | mechanism |
 | C532 | 电源菜单：关机停服务并尝试关标签；重启保留标签 | test | docs/power_menu_latest.json | mechanism |
 | C534 | 人类签署备注在已签署详情中显示；签名仍为 ed25519-human | test | docs/signoff_comment_ui_latest.json | mechanism |
+| C535 | 首屏欢迎语+输入框整体在视口上下左右居中 | test | docs/home_center_latest.json | mechanism |

@@ -375,6 +375,8 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_human_signoff.py"])})
     out["checks"].append({"name": "human_reviewer_binding",
                           "result": _run([PY, "scripts/test_human_reviewer_binding.py"])})
+    out["checks"].append({"name": "home_center",
+                          "result": _run([PY, "scripts/test_home_center.py"])})
     out["checks"].append({"name": "signoff_comment",
                           "result": _run([PY, "scripts/test_signoff_comment_display.py"])})
     out["checks"].append({"name": "power_menu",

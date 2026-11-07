@@ -7023,8 +7023,8 @@ async function commitGithub() {
   } catch (e) { if (s) s.textContent = '提交失败：' + e.message; agentLogAction('Git提交', '失败：' + e.message, false); }
 }
 function centerHomeHero() {
-  // 欢迎语 + 输入框作为整体，由 flex 在四个方向居中；再整体上移 22px。
-  document.documentElement.style.setProperty('--home-shift', '-22px');
+  // 欢迎语 + 输入框作为整体，由 flex 在四个方向居中。
+  document.documentElement.style.setProperty('--home-shift', '0px');
 }
 
 /* ── 运行日志诊断面板（只读尾部：app / err / daemon）────────────────────
