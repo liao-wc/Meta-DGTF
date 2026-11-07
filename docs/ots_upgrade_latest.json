@@ -1,0 +1,21 @@
+{
+  "stamp": {
+    "status": "ots_pending",
+    "calendars": [
+      "https://a.pool.opentimestamps.org"
+    ]
+  },
+  "upgrade": {
+    "ok": false,
+    "status": "ots_pending",
+    "trusted": false,
+    "bitcoin": [],
+    "tried": 1,
+    "errors": [
+      {
+        "uri": "https://alice.btc.calendar.opentimestamps.org",
+        "error": "HTTP Error 404: Not Found"
+      }
+    ]
+  }
+}

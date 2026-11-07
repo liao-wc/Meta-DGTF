@@ -528,3 +528,6 @@
 | C520 | 浏览器E2E每日计划任务：App不可达时先拉起再跑 | test | scripts/test_scheduled_e2e.py | mechanism |
 | C521 | 工程化：备份/密钥/更新/指标/TLS/OTS/定时/多用户/WebAuthn | test | docs/fidelity_gate_latest.json | mechanism |
 | C522 | 用户管理/WebAuthn UI：虚拟Authenticator注册+验证+签署 | test | docs/webauthn_e2e_latest.json | mechanism |
+| C523 | GitHub远端更新：update-manifest分支+签名manifest+SHA下载 | test | docs/update_github_latest.json | mechanism |
+| C524 | OTS升级探测：PendingAttestation升级，Bitcoin确认后trusted | test | docs/ots_upgrade_latest.json | mechanism |
+| C525 | 物理断网脚本：管理员禁用/恢复网卡；当前未执行 | test | scripts/physical_offline_test.ps1 | mechanism |
