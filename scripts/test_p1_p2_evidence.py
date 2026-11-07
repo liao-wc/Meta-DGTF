@@ -17,6 +17,7 @@ assert set(multi.get('labels') or [])=={'solved','partial','unsolved'}
 assert multi.get('signed_count')==3
 api=json.loads((ROOT/'docs/backup_api_latest.json').read_text(encoding='utf-8-sig'))
 assert api.get('ok') is True and api['verify']['verify']['ok'] is True
+assert '备份与恢复' in (ROOT/'dgtf_app/static/index.html').read_text(encoding='utf-8')
 ui=json.loads((ROOT/'docs/backup_restore_ui_latest.json').read_text(encoding='utf-8-sig'))
 assert ui.get('ok') and ui.get('has_list')
 assert (ROOT/'docs/backup_restore_ui.png').is_file()
