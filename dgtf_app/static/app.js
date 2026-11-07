@@ -8192,6 +8192,7 @@ function selectSignoff(id) {
     + '<p>答案摘要：' + _sigEsc(row.answer_excerpt || '（空）') + '</p>'
     + _sigAutoHtml(row)
     + '<p><label>签署人 <input id="signoff-reviewer-page" placeholder="姓名/标识"></label></p>'
+    + '<p><label>签署密码 <input id="signoff-password-page" type="password" placeholder="首次签署将创建人类私钥"></label></p>'
     + '<p><label>结论 <select id="signoff-label-page">'
     + '<option value="solved">solved</option><option value="partial">partial</option>'
     + '<option value="unsolved">unsolved</option><option value="rejected">rejected</option>'
@@ -8206,13 +8207,14 @@ async function submitSignoffPage() {
   const msg = document.querySelector('#signoff-msg-page');
   if (!_signoffSelected) { if (msg) msg.textContent = '没有选中的待签署请求'; return; }
   const reviewer = (document.querySelector('#signoff-reviewer-page') || {}).value || '';
+  const password = (document.querySelector('#signoff-password-page') || {}).value || '';
   const label = (document.querySelector('#signoff-label-page') || {}).value || '';
   const comment = (document.querySelector('#signoff-comment-page') || {}).value || '';
   if (!reviewer.trim()) { if (msg) msg.textContent = '请填写签署人'; return; }
   try {
     const j = await api('/api/signoff/sign', { method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ run_id: _signoffSelected, reviewer: reviewer, label: label, comment: comment }) });
+      body: JSON.stringify({ run_id: _signoffSelected, reviewer: reviewer, password: password, label: label, comment: comment }) });
     if (!j || !j.ok) throw new Error((j && j.error) || '签署失败');
     const det = document.querySelector('#detail');
     if (det) det.classList.add('hidden');
@@ -8307,6 +8309,7 @@ function renderSignoff() {
       + _sigAutoHtml(req)
       + '<p>答案指纹：' + _sigEsc(req.answer_sha) + '</p>'
       + '<p><label>签署人 <input id="signoff-reviewer" placeholder="姓名/标识"></label></p>'
+      + '<p><label>签署密码 <input id="signoff-password" type="password" placeholder="首次签署将创建人类私钥"></label></p>'
       + '<p><label>结论 <select id="signoff-label">'
       + '<option value="solved">solved</option><option value="partial">partial</option>'
       + '<option value="unsolved">unsolved</option><option value="rejected">rejected</option>'
@@ -8338,13 +8341,14 @@ async function submitSignoff() {
   const msg = document.querySelector('#signoff-msg');
   if (!_signoffSelected) { if (msg) msg.textContent = '没有选中的待签署请求'; return; }
   const reviewer = (document.querySelector('#signoff-reviewer') || {}).value || '';
+  const password = (document.querySelector('#signoff-password') || {}).value || '';
   const label = (document.querySelector('#signoff-label') || {}).value || '';
   const comment = (document.querySelector('#signoff-comment') || {}).value || '';
   if (!reviewer.trim()) { if (msg) msg.textContent = '请填写签署人'; return; }
   try {
     const j = await api('/api/signoff/sign', { method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ run_id: _signoffSelected, reviewer: reviewer, label: label, comment: comment }) });
+      body: JSON.stringify({ run_id: _signoffSelected, reviewer: reviewer, password: password, label: label, comment: comment }) });
     if (!j || !j.ok) throw new Error((j && j.error) || '签署失败');
     _signoffSelected = ''; _signoffView = 'pending';
     await loadSignoff();

@@ -82,11 +82,14 @@ def make_request(pack: dict, pending_dir=PENDING_DIR, persist: bool = True) -> d
 
 
 def sign(request: dict, reviewer: str, label: str, comment: str = "",
-         ledger_path=LEDGER, pending_dir=PENDING_DIR, signed_dir=SIGNED_DIR) -> dict:
+         ledger_path=LEDGER, pending_dir=PENDING_DIR, signed_dir=SIGNED_DIR,
+         password: str = "", key_path=None) -> dict:
     if not str(reviewer or "").strip():
         raise ValueError("reviewer_required")
     if str(label) not in LABELS:
         raise ValueError("invalid_label")
+    if not str(password or ""):
+        raise ValueError("password_required")
     path = Path(ledger_path); path.parent.mkdir(parents=True, exist_ok=True)
     ledger = []
     if path.is_file():
@@ -99,15 +102,18 @@ def sign(request: dict, reviewer: str, label: str, comment: str = "",
            "label": str(label), "comment": str(comment or ""),
            "signed_at": datetime.now().isoformat(timespec="seconds"),
            "artifact_trace": request.get("artifact_trace") or {},
-           "authority": "human_signoff", "status": "signed"}
+           "authority": "human_signoff", "status": "signed",
+           "signer_type": "human"}
     row["prev_hash"] = str((ledger[-1].get("record_hash") if ledger else "") or "")
     _canon = {k: v for k, v in row.items() if k != "record_hash"}
     row["record_hash"] = hashlib.sha256(json.dumps(_canon, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
     try:
-        from dgtf_v2.signoff_crypto import sign_dict as _sign_dict
-        row["signature"] = _sign_dict(row)
+        from dgtf_v2.human_crypto import sign_dict_human as _sign_human
+        row["signature"] = _sign_human(row, password, path=key_path)
+    except ValueError:
+        raise
     except Exception:  # noqa: BLE001
-        row["signature"] = {}
+        raise ValueError("sign_failed")
     ledger.append(row)
     path.write_text(json.dumps(ledger, ensure_ascii=False, indent=2), encoding="utf-8")
     # 分类落盘：pending -> signed

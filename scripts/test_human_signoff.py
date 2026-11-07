@@ -3,16 +3,19 @@ import sys,tempfile
 from pathlib import Path
 ROOT=Path('.').resolve(); sys.path.insert(0,str(ROOT/'dgtf_engine'))
 from dgtf_v2.human_signoff import make_request,sign,lookup,list_requests
-td=Path(tempfile.mkdtemp()); pend=td/'pending'; sgn=td/'signed'; led=td/'ledger.json'
+td=Path(tempfile.mkdtemp()); pend=td/'pending'; sgn=td/'signed'; led=td/'ledger.json'; key=td/'human_key.json'
 req=make_request({'id':'r1','question':'q','answer_summary':{'answer':'a'}},pending_dir=pend)
 assert req['status']=='pending' and (pend/'r1.json').is_file(), req
 assert 'answer_excerpt' in req and req['answer_excerpt']=='a', req
-r=sign(req,'reviewer-1','partial','人评',led,pending_dir=pend,signed_dir=sgn)
+r=sign(req,'reviewer-1','partial','人评',led,pending_dir=pend,signed_dir=sgn,password='secret1',key_path=key)
 assert r['authority']=='human_signoff' and lookup('r1',led)['label']=='partial'
 assert not (pend/'r1.json').exists() and (sgn/'r1.json').is_file()
+assert r.get('signature',{}).get('alg')=='ed25519-human', r
 lists=list_requests(pend,sgn); assert not lists['pending'] and lists['signed'][0]['label']=='partial', lists
-try: sign(req,'','solved',led,pending_dir=pend,signed_dir=sgn); raise SystemExit('should reject')
+try: sign(req,'','solved',led,pending_dir=pend,signed_dir=sgn,password='secret1',key_path=key); raise SystemExit('should reject')
 except ValueError: pass
-try: sign(req,'x','maybe',led,pending_dir=pend,signed_dir=sgn); raise SystemExit('should reject')
+try: sign(req,'x','maybe',led,pending_dir=pend,signed_dir=sgn,password='secret1',key_path=key); raise SystemExit('should reject')
+except ValueError: pass
+try: sign(req,'x','solved',led,pending_dir=pend,signed_dir=sgn,key_path=key); raise SystemExit('should reject')
 except ValueError: pass
 print('TOTAL 0 FAIL human signoff: pending/signed classified on disk, reviewer/label validated')
