@@ -1,6 +1,6 @@
 {
   "schema": "dgtf.soul_acceptance.v1",
-  "ts": "2026-11-07 08:39:49",
+  "ts": "2026-11-07 08:46:08",
   "ok": true,
   "checks": [
     {
@@ -1249,7 +1249,7 @@
         "scripts/test_zero_cloud_e2e.py"
       ],
       "rc": 0,
-      "stdout_tail": "rix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.3.15\", \"live_name\": \"run_20261107_083458_4112_e6ba27c9_架构三处一致性验证.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
+      "stdout_tail": "ases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.3.15\", \"live_name\": \"run_20261107_084204_6608_87eeb60c_默认hybrid直接应用验证.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
       "stderr_tail": "",
       "ok": true
     },
@@ -1350,7 +1350,7 @@
     "_visit_subgoal": true,
     "subgoal_why_jump": true,
     "dialectic_start_contract": true,
-    "app_version": "2.3.15",
+    "app_version": "2.4.0",
     "app_version_ok": true
   },
   "real_api": "not run (DeepSeek 402 insufficient balance)",

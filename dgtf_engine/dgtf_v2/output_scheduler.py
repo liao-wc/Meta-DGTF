@@ -119,7 +119,7 @@ def hybrid_schedule(pack: dict) -> dict[str, Any]:
             "note": "不改写主答案；仅追补证据/不确定性/动作"}
 
 
-def dispatch(pack: dict, mode: str = "shadow") -> dict[str, Any]:
+def dispatch(pack: dict, mode: str = "hybrid") -> dict[str, Any]:
     """输出模式骨架：shadow / full / lean / hybrid / replace。"""
     m = str(mode or "shadow").lower()
     if m not in ("shadow", "full", "lean", "hybrid", "replace"):
