@@ -1972,3 +1972,16 @@ body.stage-empty main.stage{padding-bottom:0}
   color: #fff;
   background: rgba(43,92,255,.12);
 }
+
+.sig-label {
+  display: inline-block;
+  padding: 0 5px;
+  margin-left: 6px;
+  border-radius: 3px;
+  font-size: 10px;
+  border: 1px solid currentColor;
+}
+.sig-solved { color: #49c46b; }
+.sig-partial { color: #e5b567; }
+.sig-unsolved { color: #e06c75; }
+.sig-rejected { color: #9aa0a6; }
