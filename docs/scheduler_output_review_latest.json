@@ -44,8 +44,8 @@
       "question": "规则与创新如何相互塑造？",
       "current": {
         "qwen": "",
-        "dsh": "partial",
-        "joint": "partial",
+        "dsh": "solved",
+        "joint": "solved",
         "agree": true
       },
       "schedule": {
@@ -82,8 +82,8 @@
       },
       "schedule": {
         "qwen": "",
-        "dsh": "partial",
-        "joint": "partial",
+        "dsh": "solved",
+        "joint": "solved",
         "agree": true
       }
     },
@@ -98,8 +98,8 @@
       },
       "schedule": {
         "qwen": "",
-        "dsh": "partial",
-        "joint": "partial",
+        "dsh": "solved",
+        "joint": "solved",
         "agree": true
       }
     },
