@@ -8316,6 +8316,29 @@ function _extDetailHtml(rows) {
   return h;
 }
 
+function _extSectionResultsHtml(rows, bench) {
+  const sec = _extEditSection || 'rules';
+  let h = '<hr><h3>' + (sec === 'rules' ? '规则验证明细' : (sec === 'ai' ? 'AI 双评明细' : '外部基准结果')) + '</h3>';
+  if (sec === 'benchmark') {
+    if (!bench || !bench.status) return h + '<p class="signoff-hint">暂无基准记录。</p>';
+    h += '<p>status：' + esc(String(bench.status)) + '　valid：' + esc(String(bench.valid))
+      + '　记录数：' + esc(String(bench.n)) + '　来源：' + esc(String(bench.source || '-')) + '</p>';
+    return h;
+  }
+  if (!rows.length) return h + '<p class="signoff-hint">暂无记录。</p>';
+  for (const r of rows) {
+    if (sec === 'rules') {
+      h += '<p><b>' + esc(String(r.case_id || '')) + '</b>　模式：' + esc(String(r.mode || ''))
+        + '　规则状态：' + esc(String(r.deterministic_status || r.status || '')) + '</p>';
+    } else {
+      h += '<p><b>' + esc(String(r.case_id || '')) + '</b>　模式：' + esc(String(r.mode || ''))
+        + '　状态：' + esc(String(r.status || '')) + '　权威：' + esc(String(r.authority || ''))
+        + '　DSH：' + esc(String((r.ai || {}).dsh || '-')) + '　Qwen：' + esc(String((r.ai || {}).qwen || '-')) + '</p>';
+    }
+  }
+  return h;
+}
+
 function renderExternalValidation() {
   const box = document.querySelector('#external-body');
   if (!box) return;
@@ -8328,13 +8351,12 @@ function renderExternalValidation() {
     const el = document.querySelector('#ext-tab-' + k);
     if (el) el.classList.toggle('active', k === _extEditSection);
   });
-  let h = '<h3>外部验证</h3>'
-    + '<p>自动验证项：' + esc(String(rows.length))
-    + '　人类签署：' + esc(String(j.signed_n || 0))
-    + ' 条　自动基准：' + esc(String(b.status || '未记录')) + '</p>'
+  const _cnt = _extEditSection === 'benchmark' ? ((b && b.n) || 0) : rows.length;
+  let h = '<h3>外部验证 · ' + esc({rules:'规则验证', ai:'AI 双评', benchmark:'外部基准'}[_extEditSection] || _extEditSection) + '</h3>'
+    + '<p>当前库记录：' + esc(String(_cnt)) + '　人类签署：' + esc(String(j.signed_n || 0)) + ' 条</p>'
     + '<p>权威顺序：human_signoff &gt; external_benchmark &gt; ai_dual_review &gt; deterministic_rubric</p>'
     + _extEditorHtml()
-    + _extDetailHtml(rows);
+    + _extSectionResultsHtml(rows, b);
   box.innerHTML = h;
 }
 

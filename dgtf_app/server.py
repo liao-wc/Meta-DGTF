@@ -9711,6 +9711,18 @@ class Handler(BaseHTTPRequestHandler):
                 d["capability_pareto"] = None
             return self._json(d)
 
+        if p.startswith("/api/external/module/"):
+            try:
+                _name = p.rsplit("/", 1)[-1]
+                if _name not in ("rules", "ai", "benchmark"):
+                    return self._json({"ok": False, "error": "unknown module"}, 404)
+                from dgtf_v2.external_config import load as _ext_load
+                _libp = APP_DIR.parent / "docs" / "external_libs" / (_name + ".json")
+                _lib = json.loads(_libp.read_text(encoding="utf-8")) if _libp.is_file() else {}
+                _cfg = _ext_load().get(_name) or {}
+                return self._json({"ok": True, "module": _name, "config": _cfg, "lib": _lib})
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/external/config":
             try:
                 from dgtf_v2.external_config import load as _ext_load
@@ -10023,6 +10035,17 @@ class Handler(BaseHTTPRequestHandler):
             self._post_body = b""
         self._post_body_read = True
 
+        if p.startswith("/api/external/module/") and p.endswith("/config"):
+            try:
+                _name = p.split("/")[-2]
+                if _name not in ("rules", "ai", "benchmark"):
+                    return self._json({"ok": False, "error": "unknown module"}, 404)
+                _cfg = self._read_json() or {}
+                from dgtf_v2.external_config import save as _ext_save
+                _saved = _ext_save({_name: _cfg})
+                return self._json({"ok": True, "module": _name, "config": _saved.get(_name) or {}})
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/external/config":
             try:
                 _cfg = self._read_json() or {}

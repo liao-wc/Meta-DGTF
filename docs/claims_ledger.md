@@ -507,3 +507,4 @@
 | C499 | 产物自动验证后自动写入待签署库；App显示自动验证状态 | real dry | scripts/test_signoff_pipeline.py | mechanism |
 | C500 | 外部验证App独立页：侧边栏按钮+searchbar布局+GET /api/external/validation | test | scripts/test_external_validation_app.py | mechanism |
 | C501 | 外部验证三模块页面内配置：规则/AI双评/外部基准，GET/POST config | test | scripts/test_external_config.py | mechanism |
+| C502 | 外部验证独立库：rules/ai/benchmark 各自结果文件与页面 | test | docs/external_libs | mechanism |
