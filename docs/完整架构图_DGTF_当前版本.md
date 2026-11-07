@@ -347,3 +347,12 @@ v2主答案保留
 调度补充同步：v2报告 / pack.output_schedule / App route item
 主答案不变
 ```
+
+
+## 16. 阶段10实现状态
+
+```text
+输出模式骨架：shadow/full/lean/hybrid/replace
+全量拼接与替换v2均保留
+默认shadow，不激活替换
+```
