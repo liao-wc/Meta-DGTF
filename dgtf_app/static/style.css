@@ -1918,3 +1918,18 @@ body.stage-empty main.stage{padding-bottom:0}
   opacity: .9;
   line-height: 1.6;
 }
+
+.signoff-auto {
+  border: 1px solid var(--hair-2);
+  border-radius: 6px;
+  padding: 8px 10px;
+  margin: 8px 0;
+  font-size: 12px;
+  color: #b7bcc3;
+}
+.signoff-auto h4 {
+  margin: 0 0 6px;
+  color: #fff;
+  font-size: 12px;
+}
+.signoff-auto p { margin: 3px 0; }
