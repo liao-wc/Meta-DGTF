@@ -108,8 +108,11 @@ def sign(request: dict, reviewer: str, label: str, comment: str = "",
     _canon = {k: v for k, v in row.items() if k != "record_hash"}
     row["record_hash"] = hashlib.sha256(json.dumps(_canon, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
     try:
-        from dgtf_v2.timestamp_anchor import anchor as _ts_anchor
-        row["trusted_timestamp"] = _ts_anchor(row["record_hash"], provider="mock")
+        from dgtf_v2.timestamp_anchor import anchor as _ts_anchor, load_config as _ts_cfg
+        _cfg = _ts_cfg()
+        _prov = str(__import__("os").environ.get("DGTF_TSA_PROVIDER") or _cfg.get("provider") or "mock")
+        _url = str(__import__("os").environ.get("DGTF_TSA_URL") or _cfg.get("tsa_url") or "")
+        row["trusted_timestamp"] = _ts_anchor(row["record_hash"], provider=_prov, tsa_url=_url)
     except Exception:  # noqa: BLE001
         row["trusted_timestamp"] = {"status": "failed", "trusted": False}
     try:
