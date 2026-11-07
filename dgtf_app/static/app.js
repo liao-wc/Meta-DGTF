@@ -8158,7 +8158,28 @@ function _sigAutoHtml(x) {
 function backSignoff() { _signoffView = 'home'; _signoffSelected = ''; _signoffSignedSelected = ''; renderSignoff(); }
 function openSignoffLib(kind) { _signoffView = (kind === 'signed') ? 'signed' : 'pending'; _signoffSelected = ''; _signoffSignedSelected = ''; renderSignoff(); }
 function selectSignoff(id) { _signoffSelected = String(id || ''); _signoffView = 'pending'; renderSignoff(); }
-function selectSigned(id) { _signoffSignedSelected = String(id || ''); _signoffView = 'signed'; renderSignoff(); }
+function selectSigned(id) {
+  const rid = String(id || '');
+  const row = (_signoffData.signed || []).find(function (x) { return String(x.run_id || '') === rid; });
+  const det = document.querySelector('#detail');
+  if (!det || !row) return;
+  const title = document.querySelector('#detail-title');
+  if (title) title.textContent = '已签署 · ' + rid;
+  const body = document.querySelector('#detail-body');
+  const auto = (row.external_validation_modules)
+    ? _sigAutoHtml(row)
+    : _sigAutoHtml(row);
+  if (body) body.innerHTML = '<h3>已签署产物</h3>'
+    + '<p>run_id：' + _sigEsc(row.run_id || '') + '</p>'
+    + '<p>问题：' + _sigEsc(row.question || '') + '</p>'
+    + '<p>答案摘要：' + _sigEsc(row.answer_excerpt || '（空）') + '</p>'
+    + auto
+    + '<p>人类结论：<b>' + _sigEsc(row.label || '') + '</b></p>'
+    + '<p>签署人：' + _sigEsc(row.reviewer || '') + '　时间：' + _sigEsc(row.signed_at || '') + '</p>'
+    + '<p>备注：' + _sigEsc(row.comment || '无') + '</p>'
+    + '<p>权威：human_signoff（最高）</p>';
+  det.classList.remove('hidden');
+}
 
 function renderSignoff() {
   const box = document.querySelector('#signoff-body');
@@ -8382,7 +8403,7 @@ function _extSectionResultsHtml() {
       : (String(r.case_id || '') + ' / ' + String(r.mode || ''));
     h += '<p><button class="ghost" data-ext-action="detail" data-module="' + sec + '" data-index="' + i + '">' + esc(label) + '</button></p>';
   }
-  return h + _extDetailHtml();
+  return h;
 }
 
 function renderExternalValidation() {
@@ -8435,8 +8456,31 @@ function openExternalEditor(sec) {
 }
 
 function showExternalDetail(module, index) {
-  _extDetail = { module: String(module || ''), index: Number(index) };
-  renderExternalValidation();
+  const sec = String(module || '');
+  const rec = _extResultsFor(sec)[Number(index)];
+  const det = document.querySelector('#detail');
+  if (!det || !rec) return;
+  const title = document.querySelector('#detail-title');
+  const meta = document.querySelector('#detail-meta');
+  const body = document.querySelector('#detail-body');
+  const moduleName = { rules: '规则验证', ai: 'AI 双评', benchmark: '外部基准' }[sec] || sec;
+  if (title) title.textContent = '外部验证 · ' + moduleName + ' 明细';
+  if (meta) meta.textContent = '记录 ' + (Number(index) + 1) + ' / ' + _extResultsFor(sec).length;
+  let h = '<h3>' + _sigEsc(moduleName) + '</h3>';
+  if (sec === 'benchmark') {
+    h += '<p>问题：' + _sigEsc(rec.question || '') + '</p>'
+      + '<p>结论：<b>' + _sigEsc(rec.verdict || '') + '</b></p>'
+      + '<p>来源：' + _sigEsc(rec.source || '') + '</p>'
+      + '<p>模式：' + _sigEsc(rec.mode || '') + '　case：' + _sigEsc(rec.case_id || '') + '</p>';
+  } else {
+    h += '<p>case_id：' + _sigEsc(rec.case_id || '') + '</p>'
+      + '<p>模式：' + _sigEsc(rec.mode || '') + '</p>'
+      + '<p>状态：' + _sigEsc(rec.status || '') + '　权威：' + _sigEsc(rec.authority || '') + '</p>'
+      + '<p>规则状态：' + _sigEsc(rec.deterministic_status || '-') + '　需人类签署：' + _sigEsc(String(rec.human_required)) + '</p>'
+      + '<p>DSH：' + _sigEsc((rec.ai || {}).dsh || '-') + '　Qwen：' + _sigEsc((rec.ai || {}).qwen || '-') + '</p>';
+  }
+  if (body) body.innerHTML = h;
+  det.classList.remove('hidden');
 }
 
 function openExternalEditor(sec) {
