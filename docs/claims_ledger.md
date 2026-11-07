@@ -487,3 +487,4 @@
 | C479 | 审计三层：runtime/pre-output/post-output，运行中留痕/输出前检查/输出后追溯 | test | scripts/test_audit_stages.py | mechanism |
 | C480 | 暂存发布基础设施：stage→post-output audit→publish/block；尚未接引擎 | test | scripts/test_publication_stage.py | mechanism |
 | C481 | 输出调度层最小版：collect/select/synthesize/constrain/verify/render；只抽取不生成 | test | scripts/test_output_scheduler.py | mechanism |
+| C482 | 调度影子对比：retention110.1pct、coverage53.3pct，优于当前但<70；不正式切换 | audit | docs/output_scheduler_eval_latest.json | mechanism |

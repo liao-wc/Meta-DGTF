@@ -304,3 +304,12 @@ output_scheduler：collect/select/synthesize/constrain/verify/render
 输出到 pack.output_schedule
 当前影子模式：不替换 md 主输出
 ```
+
+
+## 11. 阶段4实现状态
+
+```text
+output_scheduler 影子对比：retention110.1% coverage53.3%
+优于当前v2输出，但覆盖<70%
+未正式切换，仍影子
+```
