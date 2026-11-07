@@ -17,13 +17,17 @@ EDGE = os.environ.get('DGTF_EDGE') or r'C:\Program Files (x86)\Microsoft\Edge\Ap
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--visible', action='store_true', help='显示 Edge 窗口（默认 headless）')
-    ap.add_argument('--pause', type=float, default=1.0, help='可见模式下每步停留秒数')
+    ap.add_argument('--headless', action='store_true', help='无头运行（CI 用；默认打开可见浏览器）')
+    ap.add_argument('--visible', action='store_true', help='兼容旧参数：显示浏览器（默认已显示）')
+    ap.add_argument('--pause', type=float, default=1.2, help='可见模式下每步停留秒数')
+    ap.add_argument('--hold', type=float, default=5.0, help='结束前保留浏览器窗口秒数')
     args, _ = ap.parse_known_args()
-    headless = (not args.visible) and str(os.environ.get('DGTF_E2E_HEADLESS') or '1') != '0'
+    headless = bool(args.headless) or str(os.environ.get('DGTF_E2E_HEADLESS') or '0') == '1'
+    if args.visible:
+        headless = False
     opts = Options()
     opts.binary_location = EDGE
-    flags = ['--ignore-certificate-errors', '--disable-gpu', '--window-size=1400,900', '--no-sandbox']
+    flags = ['--ignore-certificate-errors', '--disable-gpu', '--start-maximized', '--no-sandbox']
     if headless:
         flags.insert(0, '--headless=new')
     for a in flags:
@@ -85,6 +89,8 @@ def main():
         btn_new = d.find_element(By.ID, 'btn-new-version')
         step('version_button_hidden', not btn_new.is_displayed(), 'displayed=' + str(btn_new.is_displayed()))
         out['ok'] = all(x['ok'] for x in out['steps'])
+        if not headless and args.hold > 0:
+            time.sleep(max(0.0, args.hold))
     except Exception as e:
         out['error'] = f'{type(e).__name__}: {e}'
     finally:
