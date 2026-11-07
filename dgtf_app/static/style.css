@@ -1939,3 +1939,11 @@ body.stage-empty main.stage{padding-bottom:0}
   color: #fff;
   background: rgba(43,92,255,.12);
 }
+
+#view-external .searchbar.tight {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+#view-external .signoff-auto p { line-height: 1.8; }
