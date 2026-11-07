@@ -21,6 +21,7 @@ if (-not $NoDeps) {
 }
 $Mem = Join-Path $Root "dgtf_memory"
 New-Item -ItemType Directory -Force $Mem | Out-Null
+foreach ($d in @("outputs", "runs", "docs")) { New-Item -ItemType Directory -Force (Join-Path $Root $d) | Out-Null }
 $Token = Join-Path $Mem ".access_token"
 if (-not (Test-Path $Token)) {
   $t = ([guid]::NewGuid().ToString("N") + [guid]::NewGuid().ToString("N"))
@@ -41,6 +42,7 @@ START = r'''$ErrorActionPreference = "Stop"
 $Root = $PSScriptRoot
 $Mem = Join-Path $Root "dgtf_memory"
 New-Item -ItemType Directory -Force $Mem | Out-Null
+foreach ($d in @("outputs", "runs", "docs")) { New-Item -ItemType Directory -Force (Join-Path $Root $d) | Out-Null }
 $Token = Join-Path $Mem ".access_token"
 if (-not (Test-Path $Token)) {
   $t = ([guid]::NewGuid().ToString("N") + [guid]::NewGuid().ToString("N"))
