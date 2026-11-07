@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 514,
+ "n": 515,
  "counts": {
-  "mechanism": 374,
+  "mechanism": 375,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -5204,6 +5204,16 @@
    "status": "mechanism",
    "paths": [
     "docs/fidelity_gate_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C522",
+   "status": "mechanism",
+   "paths": [
+    "docs/webauthn_e2e_latest.json"
    ],
    "exists": 1,
    "missing": [],

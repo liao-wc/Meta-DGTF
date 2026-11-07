@@ -40,8 +40,9 @@ def _save(d):
 def _server():
     from fido2.server import Fido2Server
     from fido2.webauthn import PublicKeyCredentialRpEntity
-    rp = PublicKeyCredentialRpEntity(id="127.0.0.1", name="DGTF")
+    rp = PublicKeyCredentialRpEntity(id="localhost", name="DGTF")
     return Fido2Server(rp, verify_origin=lambda o: o in (
+        "https://localhost:8765", "http://localhost:8765",
         "https://127.0.0.1:8765", "http://127.0.0.1:8765"))
 
 
@@ -99,3 +100,7 @@ def verify_hardware_token(reviewer: str, token: str) -> bool:
     if not row: return False
     rv, exp = row
     return rv == str(reviewer) and time.time() <= exp
+
+
+def has_credentials(reviewer: str) -> bool:
+    return bool(_creds(str(reviewer or "").strip()))
