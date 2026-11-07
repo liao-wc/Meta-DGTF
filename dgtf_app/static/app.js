@@ -8112,7 +8112,7 @@ function renderSignoff() {
     if (!signed.length) { box.innerHTML = '<p>暂无已签署产物。</p>'; return; }
     for (const x of signed) {
       const rid = String(x.run_id || '');
-      h += '<p><button onclick="selectSigned(\'' + _sid(rid) + '\')">' + (rid === _signoffSignedSelected ? '● ' : '') + _sigEsc(rid) + '</button></p>';
+      h += '<p><button data-sig-action="signed" data-run-id="' + _sigEsc(rid) + '">' + (rid === _signoffSignedSelected ? '● ' : '') + _sigEsc(rid) + '</button></p>';
     }
     const row = signed.find(function (x) { return String(x.run_id || '') === _signoffSignedSelected; }) || null;
     if (row) {
@@ -8134,7 +8134,7 @@ function renderSignoff() {
   if (!pending.length) { box.innerHTML = '<p>暂无待签署产物。</p>'; return; }
   for (const x of pending) {
     const rid = String(x.run_id || '');
-    h += '<p><button onclick="selectSignoff(\'' + _sid(rid) + '\')">' + (rid === _signoffSelected ? '● ' : '') + _sigEsc(rid) + '</button></p>';
+    h += '<p><button data-sig-action="select" data-run-id="' + _sigEsc(rid) + '">' + (rid === _signoffSelected ? '● ' : '') + _sigEsc(rid) + '</button></p>';
   }
   const req = pending.find(function (x) { return String(x.run_id || '') === _signoffSelected; }) || null;
   if (req) {
@@ -8148,7 +8148,7 @@ function renderSignoff() {
       + '<option value="unsolved">unsolved</option><option value="rejected">rejected</option>'
       + '</select></label></p>'
       + '<p><label>备注 <textarea id="signoff-comment" rows="3" placeholder="可选"></textarea></label></p>'
-      + '<p><button onclick="submitSignoff()">确认签署（人类最高权威）</button></p>'
+      + '<p><button data-sig-action="submit">确认签署（人类最高权威）</button></p>'
       + '<p id="signoff-msg" style="opacity:.75"></p>';
   } else {
     h += '<p>点开上方一个待签署产物，进入签署流程。</p>';
@@ -8188,5 +8188,17 @@ async function submitSignoff() {
     if (msg) msg.textContent = '签署失败：' + String(e && e.message || e);
   }
 }
+
+document.addEventListener('click', function (e) {
+  const b = e.target && e.target.closest ? e.target.closest('[data-sig-action]') : null;
+  if (!b) return;
+  const a = b.getAttribute('data-sig-action');
+  if (a === 'lib-pending') openSignoffLib('pending');
+  else if (a === 'lib-signed') openSignoffLib('signed');
+  else if (a === 'refresh') loadSignoff();
+  else if (a === 'select') selectSignoff(b.getAttribute('data-run-id') || '');
+  else if (a === 'signed') selectSigned(b.getAttribute('data-run-id') || '');
+  else if (a === 'submit') submitSignoff();
+});
 
 document.addEventListener('DOMContentLoaded', init);
