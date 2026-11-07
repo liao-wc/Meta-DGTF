@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 506,
+ "n": 508,
  "counts": {
-  "mechanism": 366,
+  "mechanism": 368,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -5124,6 +5124,26 @@
    "status": "mechanism",
    "paths": [
     "scripts/gate_browser_e2e.py"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C514",
+   "status": "mechanism",
+   "paths": [
+    "docs/rfc3161_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C515",
+   "status": "mechanism",
+   "paths": [
+    "docs/pending_sign_e2e_latest.json"
    ],
    "exists": 1,
    "missing": [],

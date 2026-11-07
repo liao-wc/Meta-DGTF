@@ -72,15 +72,66 @@ class LANTSAProvider(TimestampProvider):
                                                     sort_keys=True).encode("utf-8")).decode("ascii")}
 
 
+def _rfc3161_certs(url: str):
+    from pathlib import Path as _P
+    cert = _P(os.environ.get("DGTF_RFC3161_CERT") or "dgtf_memory/tsa_certs/freetsa_tsa.pem")
+    ca = _P(os.environ.get("DGTF_RFC3161_CA") or "dgtf_memory/tsa_certs/freetsa_ca.pem")
+    cert_b = cert.read_bytes() if cert.is_file() else None
+    ca_b = ca.read_bytes() if ca.is_file() else None
+    if cert_b is None and "freetsa.org" in str(url):
+        try:
+            import urllib.request as _u
+            cert.parent.mkdir(parents=True, exist_ok=True)
+            cert.write_bytes(_u.urlopen("https://freetsa.org/files/tsa.crt", timeout=20).read())
+            ca.write_bytes(_u.urlopen("https://freetsa.org/files/cacert.pem", timeout=20).read())
+            cert_b, ca_b = cert.read_bytes(), ca.read_bytes()
+        except Exception:
+            pass
+    return cert_b, ca_b
+
+
 class RFC3161Provider(TimestampProvider):
     name = "rfc3161"
     trusted = True
 
     def __init__(self, tsa_url: str = ""):
-        self.tsa_url = tsa_url
+        self.tsa_url = str(tsa_url or os.environ.get("DGTF_RFC3161_URL")
+                           or "https://freetsa.org/tsr").strip()
 
     def request(self, record_hash: str) -> dict:
-        raise NotImplementedError("RFC3161 TSA 尚未配置")
+        from rfc3161ng import RemoteTimestamper
+        raw = str(record_hash).encode("utf-8")
+        last = None
+        for attempt in range(2):
+            try:
+                stamper = RemoteTimestamper(self.tsa_url, hashname="sha256",
+                                            include_tsa_certificate=True,
+                                            timeout=20 + attempt * 10)
+                token = stamper(raw)
+                from dgtf_v2.rfc3161_verify import verify_token
+                cert_pem, ca_pem = _rfc3161_certs(self.tsa_url)
+                v = verify_token(token, raw, cert_pem=cert_pem, ca_pem=ca_pem)
+                import base64 as _b64
+                return {"status": "rfc3161_verified" if v.get("chain_ok") else "rfc3161_chain_untrusted",
+                        "trusted": bool(v.get("chain_ok")),
+                        "trust_scope": "public-tsa", "provider": "rfc3161",
+                        "hash": str(record_hash), "timestamp_utc": v.get("timestamp_utc"),
+                        "tsa_url": self.tsa_url,
+                        "tsa_cert_sha256": v.get("tsa_cert_sha256"),
+                        "chain_ok": v.get("chain_ok"), "chain_reason": v.get("chain_reason"),
+                        "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验",
+                        "token": _b64.b64encode(token).decode("ascii")}
+            except Exception as e:  # noqa: BLE001
+                last = e
+        raise RuntimeError("rfc3161_request_failed: %s: %s" % (type(last).__name__, last))
+
+
+def _rfc3161_time(token: bytes) -> str:
+    try:
+        from rfc3161ng.api import get_timestamp
+        return get_timestamp(token, naive=False).isoformat()
+    except Exception as e:  # noqa: BLE001
+        return "unknown: %s" % e
 
 
 class OpenTimestampsProvider(TimestampProvider):
@@ -129,6 +180,20 @@ def anchor(record_hash: str, provider: str = "mock", tsa_url: str = "") -> dict:
 
 def verify(record_hash: str, info: dict) -> dict:
     info = info if isinstance(info, dict) else {}
+    if info.get("provider") == "rfc3161":
+        try:
+            token = base64.b64decode(info.get("token") or "")
+            from dgtf_v2.rfc3161_verify import verify_token
+            cert_pem, ca_pem = _rfc3161_certs(str(info.get("tsa_url") or ""))
+            v = verify_token(token, str(record_hash).encode("utf-8"),
+                             cert_pem=cert_pem, ca_pem=ca_pem)
+            return {"ok": True, "trusted": bool(v.get("chain_ok")),
+                    "trust_scope": "public-tsa", "provider": "rfc3161",
+                    "timestamp_utc": v.get("timestamp_utc"),
+                    "chain_ok": v.get("chain_ok"), "chain_reason": v.get("chain_reason"),
+                    "tsa_url": info.get("tsa_url")}
+        except Exception as e:  # noqa: BLE001
+            return {"ok": False, "trusted": False, "error": str(e)}
     if info.get("provider") == "lan":
         try:
             token = json.loads(base64.b64decode(info.get("token") or "").decode("utf-8"))
