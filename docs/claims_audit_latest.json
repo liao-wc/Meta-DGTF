@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 475,
+ "n": 476,
  "counts": {
-  "mechanism": 335,
+  "mechanism": 336,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -4818,6 +4818,16 @@
    "status": "mechanism",
    "paths": [
     "docs/output_scheduler_eval_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C483",
+   "status": "mechanism",
+   "paths": [
+    "docs/scheduler_output_review_latest.json"
    ],
    "exists": 1,
    "missing": [],
