@@ -11,5 +11,7 @@
   "branch": "update-manifest",
   "bytes": 74513136,
   "note": "clean 2.4.1 installable package: no local ledger/keys/token/screenshots",
-  "clean": true
+  "clean": true,
+  "package_url": "https://github.com/liao-wc/Meta-DGTF/releases/download/v2.4.1/dgtf_update_2.4.1.zip",
+  "release_url": "https://github.com/liao-wc/Meta-DGTF/releases/tag/v2.4.1"
 }
