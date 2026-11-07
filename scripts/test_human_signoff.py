@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
-import sys,tempfile
+import os,sys,tempfile
 from pathlib import Path
 ROOT=Path('.').resolve(); sys.path.insert(0,str(ROOT/'dgtf_engine'))
+os.environ.setdefault('DGTF_TSA_PROVIDER','mock')
 from dgtf_v2.human_signoff import make_request,sign,lookup,list_requests
 td=Path(tempfile.mkdtemp()); pend=td/'pending'; sgn=td/'signed'; led=td/'ledger.json'; keydir=td/'keys'
 req=make_request({'id':'r1','question':'q','answer_summary':{'answer':'a'}},pending_dir=pend)

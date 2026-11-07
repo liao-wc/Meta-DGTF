@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
-import sys,tempfile
+import os,sys,tempfile
 from pathlib import Path
 ROOT=Path('.').resolve(); sys.path.insert(0,str(ROOT/'dgtf_engine'))
+os.environ.setdefault('DGTF_TSA_PROVIDER','mock')
 from dgtf_v2.human_signoff import make_request,sign
 from dgtf_v2.provenance import artifact_provenance
 td=Path(tempfile.mkdtemp()); led=td/'ledger.json'; pend=td/'p'; sgn=td/'s'; keydir=td/'keys'
