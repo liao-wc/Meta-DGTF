@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 import argparse
+import secrets
 import json
 import os
 import ssl
@@ -71,13 +72,25 @@ def pythonw_binary() -> str:
     return str(exe)
 
 
-def start(port: int, no_browser: bool) -> int:
+def make_token() -> str:
+    return secrets.token_hex(32)
+
+
+def write_token(token: str) -> None:
+    TOKEN_FILE.parent.mkdir(parents=True, exist_ok=True)
+    TOKEN_FILE.write_text(token + "\n", encoding="ascii")
+
+
+def start(port: int, no_browser: bool, keep_token: bool = False) -> int:
     if is_ready(port):
         if not no_browser:
             open_url(port)
         return 0
 
     token = read_token()
+    if not keep_token:
+        token = make_token()
+        write_token(token)
     if not token:
         return 2
 
@@ -121,6 +134,7 @@ def main(argv=None) -> int:
     ap.add_argument("--start", action="store_true", help="只启动/复用")
     ap.add_argument("--check", action="store_true", help="只打印 health")
     ap.add_argument("--no-browser", action="store_true")
+    ap.add_argument("--keep-token", action="store_true", help="复用现有访问口令（默认每次重新启动轮换）")
     args = ap.parse_args(argv)
     if args.check:
         print(json.dumps(health(args.port), ensure_ascii=False))
