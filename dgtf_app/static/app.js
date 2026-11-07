@@ -8086,7 +8086,7 @@ document.addEventListener('click', async function (e) {
 
 
 let _signoffData = { pending: [], signed: [] };
-let _signoffView = 'home';
+let _signoffView = 'pending';
 let _signoffSelected = '';
 let _signoffSignedSelected = '';
 
@@ -8103,61 +8103,55 @@ function renderSignoff() {
   if (!box) return;
   const pending = _signoffData.pending || [];
   const signed = _signoffData.signed || [];
+  const pc = document.querySelector('#signoff-pending-count');
+  const sc = document.querySelector('#signoff-signed-count');
+  if (pc) pc.textContent = String(pending.length);
+  if (sc) sc.textContent = String(signed.length);
   let h = '';
-  if (_signoffView === 'home') {
-    h += '<h3>签署库</h3>'
-      + '<p><button onclick="openSignoffLib(\'pending\')">待签署库（' + pending.length + '）</button></p>'
-      + '<p><button onclick="openSignoffLib(\'signed\')">已签署库（' + signed.length + '）</button></p>';
-    box.innerHTML = h;
-    return;
-  }
-  h += '<p><button onclick="backSignoff()">← 返回签署库</button></p><hr>';
-  if (_signoffView === 'pending') {
-    h += '<h3>待签署库（' + pending.length + '）</h3>';
-    if (!pending.length) { h += '<p>暂无待签署产物。</p>'; box.innerHTML = h; return; }
-    for (const x of pending) {
+  if (_signoffView === 'signed') {
+    if (!signed.length) { box.innerHTML = '<p>暂无已签署产物。</p>'; return; }
+    for (const x of signed) {
       const rid = String(x.run_id || '');
-      h += '<p><button onclick="selectSignoff(\'' + _sid(rid) + '\')">' + (rid === _signoffSelected ? '● ' : '') + _sigEsc(rid) + '</button></p>';
+      h += '<p><button onclick="selectSigned(\'' + _sid(rid) + '\')">' + (rid === _signoffSignedSelected ? '● ' : '') + _sigEsc(rid) + '</button></p>';
     }
-    const req = pending.find(function (x) { return String(x.run_id || '') === _signoffSelected; }) || null;
-    if (req) {
-      h += '<hr><h3>签署：' + _sigEsc(req.run_id) + '</h3>'
-        + '<p>问题：' + _sigEsc(req.question) + '</p>'
-        + '<p>答案摘要：' + _sigEsc(req.answer_excerpt || '（空）') + '</p>'
-        + '<p>答案指纹：' + _sigEsc(req.answer_sha) + '</p>'
-        + '<p><label>签署人 <input id="signoff-reviewer" placeholder="姓名/标识"></label></p>'
-        + '<p><label>结论 <select id="signoff-label">'
-        + '<option value="solved">solved</option><option value="partial">partial</option>'
-        + '<option value="unsolved">unsolved</option><option value="rejected">rejected</option>'
-        + '</select></label></p>'
-        + '<p><label>备注 <textarea id="signoff-comment" rows="3" placeholder="可选"></textarea></label></p>'
-        + '<p><button onclick="submitSignoff()">确认签署（人类最高权威）</button></p>'
-        + '<p id="signoff-msg" style="opacity:.75"></p>';
+    const row = signed.find(function (x) { return String(x.run_id || '') === _signoffSignedSelected; }) || null;
+    if (row) {
+      h += '<hr><h3>已签署详情</h3>'
+        + '<p>run_id：' + _sigEsc(row.run_id) + '</p>'
+        + '<p>问题：' + _sigEsc(row.question) + '</p>'
+        + '<p>答案摘要：' + _sigEsc(row.answer_excerpt || '（空）') + '</p>'
+        + '<p>结论：<b>' + _sigEsc(row.label) + '</b></p>'
+        + '<p>签署人：' + _sigEsc(row.reviewer) + '</p>'
+        + '<p>时间：' + _sigEsc(row.signed_at) + '</p>'
+        + '<p>备注：' + _sigEsc(row.comment || '无') + '</p>'
+        + '<p>权威：human_signoff（最高）</p>';
     } else {
-      h += '<p>点开上方一个待签署产物，进入签署流程。</p>';
+      h += '<p>点开上方一个已签署产物查看详情。</p>';
     }
     box.innerHTML = h;
     return;
   }
-  h += '<h3>已签署库（' + signed.length + '）</h3>';
-  if (!signed.length) { h += '<p>暂无已签署产物。</p>'; box.innerHTML = h; return; }
-  for (const x of signed) {
+  if (!pending.length) { box.innerHTML = '<p>暂无待签署产物。</p>'; return; }
+  for (const x of pending) {
     const rid = String(x.run_id || '');
-    h += '<p><button onclick="selectSigned(\'' + _sid(rid) + '\')">' + (rid === _signoffSignedSelected ? '● ' : '') + _sigEsc(rid) + '</button></p>';
+    h += '<p><button onclick="selectSignoff(\'' + _sid(rid) + '\')">' + (rid === _signoffSelected ? '● ' : '') + _sigEsc(rid) + '</button></p>';
   }
-  const row = signed.find(function (x) { return String(x.run_id || '') === _signoffSignedSelected; }) || null;
-  if (row) {
-    h += '<hr><h3>已签署详情</h3>'
-      + '<p>run_id：' + _sigEsc(row.run_id) + '</p>'
-      + '<p>问题：' + _sigEsc(row.question) + '</p>'
-      + '<p>答案摘要：' + _sigEsc(row.answer_excerpt || '（空）') + '</p>'
-      + '<p>结论：<b>' + _sigEsc(row.label) + '</b></p>'
-      + '<p>签署人：' + _sigEsc(row.reviewer) + '</p>'
-      + '<p>时间：' + _sigEsc(row.signed_at) + '</p>'
-      + '<p>备注：' + _sigEsc(row.comment || '无') + '</p>'
-      + '<p>权威：human_signoff（最高）</p>';
+  const req = pending.find(function (x) { return String(x.run_id || '') === _signoffSelected; }) || null;
+  if (req) {
+    h += '<hr><h3>签署：' + _sigEsc(req.run_id) + '</h3>'
+      + '<p>问题：' + _sigEsc(req.question) + '</p>'
+      + '<p>答案摘要：' + _sigEsc(req.answer_excerpt || '（空）') + '</p>'
+      + '<p>答案指纹：' + _sigEsc(req.answer_sha) + '</p>'
+      + '<p><label>签署人 <input id="signoff-reviewer" placeholder="姓名/标识"></label></p>'
+      + '<p><label>结论 <select id="signoff-label">'
+      + '<option value="solved">solved</option><option value="partial">partial</option>'
+      + '<option value="unsolved">unsolved</option><option value="rejected">rejected</option>'
+      + '</select></label></p>'
+      + '<p><label>备注 <textarea id="signoff-comment" rows="3" placeholder="可选"></textarea></label></p>'
+      + '<p><button onclick="submitSignoff()">确认签署（人类最高权威）</button></p>'
+      + '<p id="signoff-msg" style="opacity:.75"></p>';
   } else {
-    h += '<p>点开上方一个已签署产物查看详情。</p>';
+    h += '<p>点开上方一个待签署产物，进入签署流程。</p>';
   }
   box.innerHTML = h;
 }
@@ -8188,7 +8182,7 @@ async function submitSignoff() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ run_id: _signoffSelected, reviewer: reviewer, label: label, comment: comment }) });
     if (!j || !j.ok) throw new Error((j && j.error) || '签署失败');
-    _signoffSelected = ''; _signoffView = 'home';
+    _signoffSelected = ''; _signoffView = 'pending';
     await loadSignoff();
   } catch (e) {
     if (msg) msg.textContent = '签署失败：' + String(e && e.message || e);
