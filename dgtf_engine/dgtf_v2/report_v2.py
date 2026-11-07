@@ -70,6 +70,7 @@ def render_report_v2(result: dict) -> str:
             f"| 选择器 | {op.get('selector') or '-'}；need={sg.get('need') or '-'}；family={sg.get('route_family') or '-'} |",
             f"| 决策 | action={op.get('action') or '-'}；policy={op.get('policy') or '-'}；path={op.get('path') or '-'} |",
             f"| 探针 | n={(op.get('probe') or {}).get('n')}；refreshed={(op.get('probe') or {}).get('refreshed')}；applied={op.get('probe_applied')} |",
+            f"| 输出模式 | {r.get('output_mode') or '-'}；replace={_d(r.get('output_dispatch')).get('replace_v2')} |",
             ""]
     out += ["## 1. 运行档案", "", "| 字段 | 值 |", "|---|---|",
             f"| run_id | {_s(rid or op.get('run_id') or '-')} |",
