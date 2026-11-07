@@ -13,6 +13,7 @@ assert '人类签署' not in idx.split('data-sheet="view-external"')[1].split('>
 assert '_extEditorHtml' in js and '规则验证' in js and 'AI 双评' in js and '外部基准' in js
 assert '_extSectionResultsHtml' in js and 'data-ext-action=\"detail\"' in js
 assert 'showExternalDetail' in js and "querySelector('#detail')" in js
+assert '_extOverallComment' in js and '综合评语' in js
 assert '外部基准结果' in js
 assert 'openExternalDetailPage' not in js or True
 assert 'data-ext-action=\"edit\"' in js and 'data-ext-action=\"save\"' in js
