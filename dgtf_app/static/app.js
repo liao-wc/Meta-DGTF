@@ -7988,6 +7988,10 @@ async function checkAppVersion(silent) {
   try {
     const r = await api('/api/app/version');
     if (!r || !r.ok) return null;
+    try {
+      const _ack = localStorage.getItem('dgtf_version_ack') || '';
+      if (r.available && r.build_stamp && _ack === r.build_stamp) r.available = false;
+    } catch (_) { /* localStorage 不可用时仍按后端判断 */ }
     if (r.available) {
       btn.hidden = false;
       btn.classList.add('has-new');
@@ -8000,6 +8004,7 @@ async function checkAppVersion(silent) {
       btn.setAttribute('data-latest', r.latest || '');
       btn.setAttribute('data-url', r.url || '/');
       btn.setAttribute('data-backend', r.backend_changed ? '1' : '0');
+      btn.setAttribute('data-build', r.build_stamp || '');
       if (!silent) alert('发现新版本 ' + r.latest + '，点击「进入新版本」载入。');
     } else {
       btn.hidden = true;
@@ -8012,6 +8017,7 @@ async function checkAppVersion(silent) {
       btn.setAttribute('data-latest', '');
       btn.setAttribute('data-url', r.url || '/');
       btn.setAttribute('data-backend', '0');
+      btn.setAttribute('data-build', r.build_stamp || '');
       if (!silent) alert('已是最新版本：' + (r.current || ''));
     }
     return r;
@@ -8061,6 +8067,7 @@ async function enterNewVersion() {
   } else {
     alert('载入新缓存页面…');
   }
+  try { localStorage.setItem('dgtf_version_ack', btn.getAttribute('data-build') || ''); } catch (_) {}
   setTimeout(function () { location.replace(url || '/'); }, restarted ? 2600 : 300);
 }
 
