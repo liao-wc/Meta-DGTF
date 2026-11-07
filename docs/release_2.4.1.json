@@ -31,5 +31,7 @@
     "docs/users.json",
     "docs/update_config.json",
     "docs/external_libs/*.json (empty)"
-  ]
+  ],
+  "github_history_rewritten": true,
+  "github_branch_commit": "dec5143"
 }
