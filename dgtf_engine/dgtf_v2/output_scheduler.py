@@ -97,3 +97,23 @@ def schedule(pack: dict, mode: str = "lean") -> dict[str, Any]:
             "uncertainty": uncertainty, "actions": actions,
             "audit": stages,
             "note": "输出调度最小版：lean=有主答案时不拼全量材料；只调度/抽取，不生成新事实"}
+
+
+def hybrid_schedule(pack: dict) -> dict[str, Any]:
+    """保留当前答案为主，仅追加调度层的证据/不确定性/动作。"""
+    sch = schedule(pack, "lean")
+    base = _answer(pack) or sch.get("primary") or ""
+    parts = [base.strip() or "（未形成可读结论）"]
+    if sch.get("evidence"):
+        parts += ["", "## 补充证据", ""] + ["- " + x for x in sch["evidence"]]
+    if sch.get("uncertainty"):
+        parts += ["", "## 补充不确定性", ""] + ["- " + x for x in sch["uncertainty"]]
+    if sch.get("actions"):
+        parts += ["", "## 补充动作", ""] + ["- " + x for x in sch["actions"]]
+    text = chr(10).join(parts).strip()
+    return {"schema": "dgtf.output_hybrid.v1", "answer": text,
+            "base": base, "supplement": {"evidence": sch.get("evidence") or [],
+                                           "uncertainty": sch.get("uncertainty") or [],
+                                           "actions": sch.get("actions") or []},
+            "mode": "hybrid: v2 primary + scheduler supplement",
+            "note": "不改写主答案；仅追补证据/不确定性/动作"}

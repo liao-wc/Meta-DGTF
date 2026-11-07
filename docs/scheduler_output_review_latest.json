@@ -21,6 +21,12 @@
         "dsh": "partial",
         "joint": "partial",
         "agree": true
+      },
+      "hybrid": {
+        "qwen": "",
+        "dsh": "partial",
+        "joint": "partial",
+        "agree": true
       }
     },
     {
@@ -33,6 +39,12 @@
         "agree": true
       },
       "schedule": {
+        "qwen": "",
+        "dsh": "partial",
+        "joint": "partial",
+        "agree": true
+      },
+      "hybrid": {
         "qwen": "",
         "dsh": "partial",
         "joint": "partial",
@@ -53,6 +65,12 @@
         "dsh": "partial",
         "joint": "partial",
         "agree": true
+      },
+      "hybrid": {
+        "qwen": "",
+        "dsh": "partial",
+        "joint": "partial",
+        "agree": true
       }
     },
     {
@@ -69,6 +87,12 @@
         "dsh": "partial",
         "joint": "partial",
         "agree": true
+      },
+      "hybrid": {
+        "qwen": "",
+        "dsh": "solved",
+        "joint": "solved",
+        "agree": true
       }
     },
     {
@@ -81,6 +105,12 @@
         "agree": true
       },
       "schedule": {
+        "qwen": "",
+        "dsh": "solved",
+        "joint": "solved",
+        "agree": true
+      },
+      "hybrid": {
         "qwen": "",
         "dsh": "solved",
         "joint": "solved",
@@ -101,6 +131,12 @@
         "dsh": "solved",
         "joint": "solved",
         "agree": true
+      },
+      "hybrid": {
+        "qwen": "",
+        "dsh": "solved",
+        "joint": "solved",
+        "agree": true
       }
     },
     {
@@ -113,6 +149,12 @@
         "agree": true
       },
       "schedule": {
+        "qwen": "",
+        "dsh": "partial",
+        "joint": "partial",
+        "agree": true
+      },
+      "hybrid": {
         "qwen": "",
         "dsh": "partial",
         "joint": "partial",
@@ -133,6 +175,12 @@
         "dsh": "partial",
         "joint": "partial",
         "agree": true
+      },
+      "hybrid": {
+        "qwen": "",
+        "dsh": "partial",
+        "joint": "partial",
+        "agree": true
       }
     },
     {
@@ -149,6 +197,12 @@
         "dsh": "partial",
         "joint": "partial",
         "agree": true
+      },
+      "hybrid": {
+        "qwen": "",
+        "dsh": "partial",
+        "joint": "partial",
+        "agree": true
       }
     },
     {
@@ -156,11 +210,17 @@
       "question": "如何判断理论是否可证伪？",
       "current": {
         "qwen": "",
+        "dsh": "solved",
+        "joint": "solved",
+        "agree": true
+      },
+      "schedule": {
+        "qwen": "",
         "dsh": "partial",
         "joint": "partial",
         "agree": true
       },
-      "schedule": {
+      "hybrid": {
         "qwen": "",
         "dsh": "partial",
         "joint": "partial",
