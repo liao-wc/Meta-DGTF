@@ -15,17 +15,17 @@
     {
       "step": "signoff_page",
       "ok": true,
-      "detail": "已签署库（4）"
+      "detail": "已签署库（0）"
     },
     {
       "step": "signed_list",
       "ok": true,
-      "detail": "run_20261107_124712_24616_38b3968d · 强追溯验证 solved\nrun_20261107_110031_8800_ca49420b · 自动验证后进入待签署 unsolved\nrun_20261107_095618_9244_ce64f6b1 · 引擎2.4.0验证 partial\n20261106_182411 · 宇宙为什么存在 partial\n点开上方一个已签署产物查看详情。"
+      "detail": "external_benchmark_20261108_071923 · 外部基准 GSM8K-public-mini-v1（3 题）结果是否认可？ unsolved\nrun_20261107_124712_24616_38b3968d · 强追溯验证 solved\nrun_20261107_110031_8800_ca49420b · 自动验证后进入待签署 unsolved\nrun_20261107_095618_9244_ce64f6b1 · 引擎2.4.0验证 partial\n20261106_182411 · 宇宙为什么存在 partial\n点开上方一个已签署产物查看详情。"
     },
     {
       "step": "signed_detail",
       "ok": true,
-      "detail": "已签署 · run_20261107_124712_24616_38b3968d · 强追溯验证 | 已签署产物\nrun_id：run_20261107_124712_24616_38b3968d\n问题：强追溯验证\n答案摘要：（空）\n外部验证综合详情\n规则：fail　权威：deterministic_rubric　需人类签署：true\nAI 双评：not_run　权威：-　DSH：-　Qwen：-\n外部基准：not_matched　结论：-　来源：-\nAI/规则结果不是真值；人类签署最高权\nAI：该产物未进入AI双评批次\n基准：该产物未匹配到基准记录\n综合评语：针对问题「强追溯验证」，答案摘要「（空）」。规则=fail；AI=not_run；基准=not_matched；人类签署=solved"
+      "detail": "已签署 · external_benchmark_20261108_071923 · 外部基准 GSM8K-public-mini-v1（3 题）结果是否认可？ | 已签署产物\nrun_id：external_benchmark_20261108_071923\n问题：外部基准 GSM8K-public-mini-v1（3 题）结果是否认可？\n答案摘要：外部基准 GSM8K-public-mini-v1：3/3 题参考答案存在；严格最终答案 3/3。来源：https://raw.githubusercontent.com/openai/grade-school-math/master/grade_school_math/data/test.jsonl。该结果需人类签署确认，人类签署为最高权威。\n外部验证综合详情\n规则：external_reference　权"
     },
     {
       "step": "external_detail",

@@ -3,7 +3,7 @@
   "name": "GSM8K-public-mini-v1",
   "source": "https://raw.githubusercontent.com/openai/grade-school-math/master/grade_school_math/data/test.jsonl",
   "authority": "external_reference",
-  "run_type": "fresh_engine_run",
+  "run_type": "reuse_existing_outputs",
   "human_reference": false,
   "n": 3,
   "pass": 3,
@@ -11,6 +11,7 @@
   "strict_pass": 3,
   "score": 1.0,
   "metric": "reference_answer_present (strict_pass separate)",
+  "signoff_requests_cleaned": 0,
   "results": [
     {
       "id": "GSM8K-1",
@@ -20,7 +21,7 @@
       "score": "pass",
       "strict_pass": true,
       "contains_reference": true,
-      "seconds": 22.0,
+      "seconds": 0,
       "returncode": 0,
       "md": "outputs\\_e2e_local\\20261108_000905_Janetsduckslay16.md",
       "source": "openai/grade-school-math test.jsonl",
@@ -34,7 +35,7 @@
       "score": "pass",
       "strict_pass": true,
       "contains_reference": true,
-      "seconds": 20.2,
+      "seconds": 0,
       "returncode": 0,
       "md": "outputs\\_e2e_local\\20261108_000925_Arobetakes2bolts.md",
       "source": "openai/grade-school-math test.jsonl",
@@ -48,12 +49,17 @@
       "score": "pass",
       "strict_pass": true,
       "contains_reference": true,
-      "seconds": 22.9,
+      "seconds": 0,
       "returncode": 0,
       "md": "outputs\\_e2e_local\\20261108_000948_Joshdecidestotry.md",
       "source": "openai/grade-school-math test.jsonl",
       "source_url": "https://raw.githubusercontent.com/openai/grade-school-math/master/grade_school_math/data/test.jsonl"
     }
   ],
-  "note": "GSM8K public questions; reference answers are external; engine answer parsed deterministically; no AI judge"
+  "note": "GSM8K public questions; reference answers are external; engine answer parsed deterministically; no AI judge",
+  "signoff": {
+    "run_id": "external_benchmark_20261108_073345",
+    "status": "pending",
+    "already": false
+  }
 }

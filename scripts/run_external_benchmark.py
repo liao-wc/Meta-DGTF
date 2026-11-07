@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """外部基准：用公开 GSM8K 题目跑当前引擎，按参考答案做确定性评分。"""
-import argparse, json, re, subprocess, sys, time
+import argparse, hashlib, json, re, subprocess, sys, time
 from pathlib import Path
 ROOT=Path('.').resolve()
 ENGINE=ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py'
@@ -63,6 +63,7 @@ def main():
     ap.add_argument('--timeout',type=int,default=180)
     ap.add_argument('--reuse',action='store_true',help='score existing newest outputs; do not rerun engine')
     ap.add_argument('--keep-signoff',action='store_true',help='keep pending signoff requests created by benchmark runs')
+    ap.add_argument('--no-signoff',action='store_true',help='do not create human signoff request')
     a=ap.parse_args()
     cases=json.loads((ROOT/a.cases).read_text(encoding='utf-8'))
     started=time.time()
@@ -107,6 +108,49 @@ def main():
          'signoff_requests_cleaned':cleaned,
          'results':results,
          'note':'GSM8K public questions; reference answers are external; engine answer parsed deterministically; no AI judge'}
-    (ROOT/a.out).write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding='utf-8')
-    print(json.dumps({'n':n,'pass':passed,'fail':n-passed,'score':out['score']},ensure_ascii=False))
+    out_path=ROOT/a.out
+    out_path.write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding='utf-8')
+    if not a.no_signoff:
+        try:
+            sys.path.insert(0,str(ROOT/'dgtf_engine'))
+            from dgtf_v2.human_signoff import make_request, list_requests
+            raw=out_path.read_bytes()
+            sha=hashlib.sha256(raw).hexdigest()
+            existing=[]
+            for d in (ROOT/'docs/human_signoff_pending',ROOT/'docs/human_signoff_signed'):
+                if d.is_dir():
+                    for f in d.glob('external_benchmark_*.json'):
+                        try:
+                            x=json.loads(f.read_text(encoding='utf-8'))
+                            if str((x.get('artifact_trace') or {}).get('benchmark_sha256') or '')==sha:
+                                existing.append(x)
+                        except Exception: pass
+            if existing:
+                out['signoff']={'run_id':existing[0].get('run_id'),'status':existing[0].get('status'),'already':True}
+            else:
+                items=[]
+                for r in results:
+                    items.append({'question':r.get('question'),'answer_summary':r.get('answer'),
+                                  'reference':r.get('reference'),'verdict':r.get('score'),
+                                  'strict_pass':bool(r.get('strict_pass')),
+                                  'source_url':r.get('source_url')})
+                summ='外部基准 %s：%d/%d 题参考答案存在；严格最终答案 %d/%d。来源：%s。该结果需人类签署确认。' % (
+                    out.get('name'), out.get('pass'), out.get('n'), out.get('strict_pass'), out.get('n'), out.get('source'))
+                pack={'id':'external_benchmark_%s' % time.strftime('%Y%m%d_%H%M%S'),
+                      'question':'外部基准 %s（%d 题）逐题结果是否认可？' % (out.get('name'),out.get('n')),
+                      'answer_summary':{'answer':summ},'items':items,
+                      'external_validation':{'schema':'dgtf.external_validation.v1','status':'external_reference',
+                          'authority':'external_benchmark','human_signoff_required':True,
+                          'benchmark':{'name':out.get('name'),'n':out.get('n'),'pass':out.get('pass'),
+                                       'strict_pass':out.get('strict_pass'),'source':out.get('source')}},
+                      'artifact_trace':{'run_id':'external_benchmark','benchmark_file':str(a.out),
+                          'benchmark_sha256':sha,'cases_file':str(a.cases),
+                          'cases_sha256':hashlib.sha256((ROOT/a.cases).read_bytes()).hexdigest()}}
+                req=make_request(pack)
+                out['signoff']={'run_id':req.get('run_id'),'status':'pending','already':False}
+        except Exception as e:
+            out['signoff']={'error':str(e)}
+        out_path.write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding='utf-8')
+    print(json.dumps({'n':n,'pass':passed,'fail':n-passed,'score':out['score'],
+                      'signoff':out.get('signoff')},ensure_ascii=False))
 if __name__=='__main__': main()

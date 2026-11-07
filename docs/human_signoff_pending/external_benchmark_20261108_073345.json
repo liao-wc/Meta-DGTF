@@ -1,0 +1,89 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "external_benchmark_20261108_073345",
+  "answer_sha": "4a416ec280b4232b",
+  "question": "外部基准 GSM8K-public-mini-v1（3 题）逐题结果是否认可？",
+  "answer_excerpt": "外部基准 GSM8K-public-mini-v1：3/3 题参考答案存在；严格最终答案 3/3。来源：https://raw.githubusercontent.com/openai/grade-school-math/master/grade_school_math/data/test.jsonl。该结果需人类签署确认。",
+  "items": [
+    {
+      "question": "Janet’s ducks lay 16 eggs per day. She eats three for breakfast every morning and bakes muffins for her friends every day with four. She sells the remainder at the farmers' market daily for $2 per fresh duck egg. How much in dollars does she make every day at the farmers' market?",
+      "answer_excerpt": "18",
+      "reference": "18",
+      "verdict": "pass",
+      "strict_pass": true,
+      "source_url": "https://raw.githubusercontent.com/openai/grade-school-math/master/grade_school_math/data/test.jsonl"
+    },
+    {
+      "question": "A robe takes 2 bolts of blue fiber and half that much white fiber.  How many bolts in total does it take?",
+      "answer_excerpt": "3",
+      "reference": "3",
+      "verdict": "pass",
+      "strict_pass": true,
+      "source_url": "https://raw.githubusercontent.com/openai/grade-school-math/master/grade_school_math/data/test.jsonl"
+    },
+    {
+      "question": "Josh decides to try flipping a house.  He buys a house for $80,000 and then puts in $50,000 in repairs.  This increased the value of the house by 150%.  How much profit did he make?",
+      "answer_excerpt": "70000",
+      "reference": "70000",
+      "verdict": "pass",
+      "strict_pass": true,
+      "source_url": "https://raw.githubusercontent.com/openai/grade-school-math/master/grade_school_math/data/test.jsonl"
+    }
+  ],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "status": "external_reference",
+    "authority": "external_benchmark",
+    "human_signoff_required": true,
+    "benchmark": {
+      "name": "GSM8K-public-mini-v1",
+      "n": 3,
+      "pass": 3,
+      "strict_pass": 3,
+      "source": "https://raw.githubusercontent.com/openai/grade-school-math/master/grade_school_math/data/test.jsonl"
+    }
+  },
+  "artifact_trace": {
+    "run_id": "external_benchmark",
+    "benchmark_file": "docs/external_benchmark_latest.json",
+    "benchmark_sha256": "c8fa942ebcef0d25fe51610fb3ac5698be9da9a6e01ec7f6ccb218331cedfa94",
+    "cases_file": "benchmarks/external_v1/cases.json",
+    "cases_sha256": "f1ea49250f3e53bb7520caa781b79ad33d9c00cbecd2c59639757eb2dae8338e"
+  },
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "status": "external_reference",
+      "authority": "external_benchmark",
+      "human_signoff_required": true,
+      "benchmark": {
+        "name": "GSM8K-public-mini-v1",
+        "n": 3,
+        "pass": 3,
+        "strict_pass": 3,
+        "source": "https://raw.githubusercontent.com/openai/grade-school-math/master/grade_school_math/data/test.jsonl"
+      }
+    },
+    "ai": {
+      "status": "not_run",
+      "note": "该产物未进入AI双评批次"
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": "https://raw.githubusercontent.com/openai/grade-school-math/master/grade_school_math/data/test.jsonl",
+      "n": 3,
+      "pass": 3,
+      "strict_pass": 3,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "pending"
+}
