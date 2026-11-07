@@ -361,6 +361,8 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_human_signoff.py"])})
     out["checks"].append({"name": "signoff_app",
                           "result": _run([PY, "scripts/test_signoff_app.py"])})
+    out["checks"].append({"name": "signoff_pipeline",
+                          "result": _run([PY, "scripts/test_signoff_pipeline.py"])})
     out["checks"].append({"name": "app_version_ack",
                           "result": _run([PY, "scripts/test_app_version_ack.py"])})
     out["checks"].append({"name": "output_loss",

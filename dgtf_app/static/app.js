@@ -8092,6 +8092,11 @@ let _signoffSignedSelected = '';
 
 function _sid(x) { return String(x || '').replace(/'/g, ''); }
 function _sigEsc(x) { return esc(String(x || '')); }
+function _sigAuto(x) {
+  const v = (x && x.external_validation) || {};
+  if (!v || !v.status) return '未记录';
+  return String(v.status) + ' / ' + String(v.authority || '-') + ' / human_required=' + String(v.human_signoff_required);
+}
 
 function backSignoff() { _signoffView = 'home'; _signoffSelected = ''; _signoffSignedSelected = ''; renderSignoff(); }
 function openSignoffLib(kind) { _signoffView = (kind === 'signed') ? 'signed' : 'pending'; _signoffSelected = ''; _signoffSignedSelected = ''; renderSignoff(); }
@@ -8141,6 +8146,7 @@ function renderSignoff() {
     h += '<hr><h3>签署：' + _sigEsc(req.run_id) + '</h3>'
       + '<p>问题：' + _sigEsc(req.question) + '</p>'
       + '<p>答案摘要：' + _sigEsc(req.answer_excerpt || '（空）') + '</p>'
+      + '<p>自动验证：' + _sigEsc(_sigAuto(req)) + '</p>'
       + '<p>答案指纹：' + _sigEsc(req.answer_sha) + '</p>'
       + '<p><label>签署人 <input id="signoff-reviewer" placeholder="姓名/标识"></label></p>'
       + '<p><label>结论 <select id="signoff-label">'
