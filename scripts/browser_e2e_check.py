@@ -21,16 +21,11 @@ def main():
     ap.add_argument('--visible', action='store_true', help='兼容旧参数：显示浏览器（默认已显示）')
     ap.add_argument('--pause', type=float, default=1.2, help='可见模式下每步停留秒数')
     ap.add_argument('--hold', type=float, default=5.0, help='结束前保留浏览器窗口秒数')
-    ap.add_argument('--url', default='', help='App 基础 URL；远程/局域网时填，如 https://host:8765')
-    ap.add_argument('--token', default='', help='访问口令；远程时可直接传，避免依赖本地 token 文件')
-    ap.add_argument('--edge', default='', help='Edge/Chromium 可执行文件路径；省略时用环境默认')
     args, _ = ap.parse_known_args()
-    port = int(os.environ.get('DGTF_APP_PORT') or 8765)
-    token = str(args.token or '').strip()
-    if not token:
-        token = (ROOT / 'dgtf_memory' / '.access_token').read_text(encoding='utf-8').strip()
-    base_url = str(args.url or '').strip() or f'https://127.0.0.1:{port}'
-    edge = str(args.edge or os.environ.get('DGTF_EDGE') or r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe')
+    port = PORT
+    token = TOKEN
+    base_url = f'https://127.0.0.1:{port}'
+    edge = EDGE
     headless = bool(args.headless) or str(os.environ.get('DGTF_E2E_HEADLESS') or '0') == '1'
     if args.visible:
         headless = False
