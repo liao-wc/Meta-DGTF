@@ -48,14 +48,21 @@ def _combined_modules(pack: dict) -> dict:
         pass
     bench = {"status": "not_matched", "note": "该产物未匹配到基准记录"}
     try:
-        for line in Path("docs/external_benchmark_auto.jsonl").read_text(encoding="utf-8").splitlines():
-            if not line.strip():
-                continue
-            r = json.loads(line)
-            if str(r.get("question") or "") == q:
-                bench = {"status": "ready", "verdict": r.get("verdict"),
-                         "source": r.get("source"), "mode": r.get("mode")}
-                break
+        _bv = rules.get("benchmark") if isinstance(rules, dict) else None
+        if isinstance(_bv, dict):
+            bench = {"status": "external_reference", "source": _bv.get("source"),
+                     "n": _bv.get("n"), "pass": _bv.get("pass"),
+                     "strict_pass": _bv.get("strict_pass"),
+                     "note": "外部基准结果；需人类签署确认"}
+        else:
+            for line in Path("docs/external_benchmark_auto.jsonl").read_text(encoding="utf-8").splitlines():
+                if not line.strip():
+                    continue
+                r = json.loads(line)
+                if str(r.get("question") or "") == q:
+                    bench = {"status": "ready", "verdict": r.get("verdict"),
+                             "source": r.get("source"), "mode": r.get("mode")}
+                    break
     except Exception:  # noqa: BLE001
         pass
     return {"rules": rules, "ai": ai, "benchmark": bench}
@@ -65,9 +72,22 @@ def make_request(pack: dict, pending_dir=PENDING_DIR, persist: bool = True) -> d
     p = pack if isinstance(pack, dict) else {}
     text = _answer(p)
     h = hashlib.sha256((str(p.get("id") or "") + "\n" + text).encode("utf-8")).hexdigest()[:16]
+    _items = []
+    for _it in (p.get("items") or []):
+        if not isinstance(_it, dict):
+            continue
+        _items.append({
+            "question": str(_it.get("question") or "")[:500],
+            "answer_excerpt": str(_it.get("answer_summary") or _it.get("answer_excerpt") or "")[:800],
+            "reference": str(_it.get("reference") or "")[:200],
+            "verdict": str(_it.get("verdict") or ""),
+            "strict_pass": bool(_it.get("strict_pass")),
+            "source_url": str(_it.get("source_url") or "")[:500],
+        })
     req = {"schema": "dgtf.human_signoff_request.v1", "run_id": p.get("id"),
            "answer_sha": h, "question": p.get("question"),
            "answer_excerpt": text[:800],
+           "items": _items,
            "external_validation": p.get("external_validation") or {},
            "artifact_trace": p.get("artifact_trace") or {},
            "external_validation_modules": _combined_modules(p),
@@ -106,7 +126,8 @@ def sign(request: dict, reviewer: str, label: str, comment: str = "",
         except Exception:  # noqa: BLE001
             ledger = []
     row = {"schema": "dgtf.human_signoff.v1", "run_id": request.get("run_id"),
-           "answer_sha": request.get("answer_sha"), "reviewer": str(reviewer),
+           "answer_sha": request.get("answer_sha"), "items": request.get("items") or [],
+           "reviewer": str(reviewer),
            "label": str(label), "comment": str(comment or ""),
            "signed_at": datetime.now().isoformat(timespec="seconds"),
            "artifact_trace": request.get("artifact_trace") or {},
