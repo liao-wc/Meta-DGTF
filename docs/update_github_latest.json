@@ -6,9 +6,10 @@
   "current": "2.4.1",
   "available": false,
   "verified": true,
-  "download_sha256": "5b4f4203b37b9ba138ecc430be9e7c91b5f47f2ebae88e24cbd73fc4a768c5de",
-  "downloaded_bytes": 81432784,
+  "download_sha256": "15b4956f631dfa9cdbc8a1d00b0403421dd817b4708b5286325dc40328c3288c",
+  "downloaded_bytes": 74513136,
   "branch": "update-manifest",
-  "bytes": 81432784,
-  "note": "published installable 2.4.1 package on GitHub update-manifest branch"
+  "bytes": 74513136,
+  "note": "clean 2.4.1 installable package: no local ledger/keys/token/screenshots",
+  "clean": true
 }

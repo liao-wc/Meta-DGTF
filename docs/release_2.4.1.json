@@ -2,8 +2,8 @@
   "ok": true,
   "version": "2.4.1",
   "package": "dgtf_update_2.4.1.zip",
-  "bytes": 81432784,
-  "sha256": "5b4f4203b37b9ba138ecc430be9e7c91b5f47f2ebae88e24cbd73fc4a768c5de",
+  "bytes": 74513136,
+  "sha256": "15b4956f631dfa9cdbc8a1d00b0403421dd817b4708b5286325dc40328c3288c",
   "github_branch": "update-manifest",
   "manifest_url": "https://raw.githubusercontent.com/liao-wc/Meta-DGTF/update-manifest/manifest.json",
   "package_url": "https://raw.githubusercontent.com/liao-wc/Meta-DGTF/update-manifest/dgtf_update_2.4.1.zip",
@@ -13,5 +13,23 @@
     "VERSION",
     "RELEASE.json"
   ],
-  "signed": true
+  "signed": true,
+  "clean": true,
+  "excluded_local_data": [
+    "docs/human_signoff_ledger.json",
+    "docs/human_signoff_signed/",
+    "docs/human_signoff_pending/",
+    "docs/signoff_signature_annotations.json",
+    "docs/*e2e_latest*",
+    "docs/browser_e2e_latest.png",
+    "dgtf_memory/",
+    "outputs/",
+    "runs/"
+  ],
+  "included_docs": [
+    "docs/tsa_config.json",
+    "docs/users.json",
+    "docs/update_config.json",
+    "docs/external_libs/*.json (empty)"
+  ]
 }

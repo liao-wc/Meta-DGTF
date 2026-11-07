@@ -5,7 +5,7 @@ import argparse, hashlib, json, os, zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-EXCLUDE_DIRS = {'.git', '__pycache__', '_audit_tmp', 'dgtf_memory', 'outputs', 'runs',
+EXCLUDE_DIRS = {'.git', '__pycache__', '_audit_tmp', 'dgtf_memory', 'outputs', 'runs', 'docs',
                 'cache', 'updates', 'backups', '_archive', 'archive', 'models',
                 'local_model', 'dgtf_local_llm', 'llm_sft', 'bench', 'benchmarks',
                 'research', '.workbuddy', 'node_modules'}
@@ -49,7 +49,7 @@ if (-not (Test-Path $Token)) {
 python (Join-Path $Root "dgtf_app\launcher.py") --open
 '''
 
-def build(version: str, out_dir: Path):
+def build(version: str, out_dir: Path, include_docs: bool = False):
     out_dir.mkdir(parents=True, exist_ok=True)
     name = "dgtf_update_%s.zip" % version
     path = out_dir / name
@@ -57,7 +57,8 @@ def build(version: str, out_dir: Path):
     for dirpath, dirnames, filenames in os.walk(ROOT):
         rel_dir = Path(dirpath).relative_to(ROOT)
         if rel_dir.parts and rel_dir.parts[0] in EXCLUDE_DIRS:
-            dirnames[:] = []; continue
+            if not (include_docs and rel_dir.parts[0] == 'docs'):
+                dirnames[:] = []; continue
         dirnames[:] = [d for d in dirnames if d not in EXCLUDE_DIRS]
         if any(p in EXCLUDE_DIRS for p in rel_dir.parts):
             continue
@@ -77,6 +78,19 @@ def build(version: str, out_dir: Path):
         z.writestr('VERSION', version + '\n')
         z.writestr('install.ps1', INSTALL)
         z.writestr('start.ps1', START)
+        # clean docs: only public bootstrap configs + empty external libs
+        for rel in ('tsa_config.json', 'users.json', 'update_config.json'):
+            src = ROOT / 'docs' / rel
+            if src.is_file():
+                z.write(src, 'docs/' + rel)
+        empties = {
+            'rules': {'schema': 'dgtf.external.rules.v1', 'results': []},
+            'ai': {'schema': 'dgtf.external.ai.v1', 'results': []},
+            'benchmark': {'schema': 'dgtf.external.benchmark.v1', 'results': [], 'summary': {}},
+        }
+        for name, obj in empties.items():
+            z.writestr('docs/external_libs/%s.json' % name,
+                       json.dumps(obj, ensure_ascii=False, indent=2))
         z.writestr('RELEASE.json', json.dumps({
             'schema': 'dgtf.release.v1', 'version': version,
             'created_at': __import__('datetime').datetime.now(
@@ -90,5 +104,6 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('--version', default='2.4.1')
     ap.add_argument('--out-dir', default='_audit_tmp/release')
+    ap.add_argument('--include-docs', action='store_true', help='dev only: include local docs data')
     a = ap.parse_args()
-    print(json.dumps(build(a.version, ROOT / a.out_dir), ensure_ascii=False, indent=2))
+    print(json.dumps(build(a.version, ROOT / a.out_dir, include_docs=a.include_docs), ensure_ascii=False, indent=2))
