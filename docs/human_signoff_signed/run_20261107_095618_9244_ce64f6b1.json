@@ -15,5 +15,15 @@
   "answer_excerpt": "",
   "reviewer": "aL",
   "label": "partial",
-  "signed_at": "2026-11-07T10:46:47"
+  "signed_at": "2026-11-07T10:46:47",
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "run_20261107_095618_9244_ce64f6b1",
+    "md": "run_20261107_095618_9244_ce64f6b1_引擎240验证.md",
+    "md_sha256": "89225ca833ba4bfa7438770ee1f602e0dc31b38f7faefe8d5ad0475b3d7607fc",
+    "packed": "run_20261107_095618_9244_ce64f6b1_引擎240验证.packed.json",
+    "packed_sha256": "d5dd2dfaedca4f0c94a8b4ec2b988b3218e90c4785a2151c4c636033aa189cb1",
+    "trace_backfilled": true,
+    "hashed_at": "2026-11-07T12:47:58"
+  }
 }

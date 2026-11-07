@@ -1,0 +1,16 @@
+{
+  "schema": "dgtf.trace_backfill.v1",
+  "n": 2,
+  "rows": [
+    {
+      "run_id": "run_20261107_095618_9244_ce64f6b1",
+      "trace": true,
+      "pack": "run_20261107_095618_9244_ce64f6b1_引擎240验证.packed.json"
+    },
+    {
+      "run_id": "run_20261107_110031_8800_ca49420b",
+      "trace": true,
+      "pack": "run_20261107_110031_8800_ca49420b_自动验证后进入待签署.packed.json"
+    }
+  ]
+}

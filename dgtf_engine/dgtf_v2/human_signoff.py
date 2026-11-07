@@ -69,6 +69,7 @@ def make_request(pack: dict, pending_dir=PENDING_DIR, persist: bool = True) -> d
            "answer_sha": h, "question": p.get("question"),
            "answer_excerpt": text[:800],
            "external_validation": p.get("external_validation") or {},
+           "artifact_trace": p.get("artifact_trace") or {},
            "external_validation_modules": _combined_modules(p),
            "output_mode": p.get("output_mode") or "",
            "allowed_labels": list(LABELS),
@@ -97,7 +98,11 @@ def sign(request: dict, reviewer: str, label: str, comment: str = "",
            "answer_sha": request.get("answer_sha"), "reviewer": str(reviewer),
            "label": str(label), "comment": str(comment or ""),
            "signed_at": datetime.now().isoformat(timespec="seconds"),
+           "artifact_trace": request.get("artifact_trace") or {},
            "authority": "human_signoff", "status": "signed"}
+    row["prev_hash"] = str((ledger[-1].get("record_hash") if ledger else "") or "")
+    _canon = {k: v for k, v in row.items() if k != "record_hash"}
+    row["record_hash"] = hashlib.sha256(json.dumps(_canon, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
     ledger.append(row)
     path.write_text(json.dumps(ledger, ensure_ascii=False, indent=2), encoding="utf-8")
     # 分类落盘：pending -> signed

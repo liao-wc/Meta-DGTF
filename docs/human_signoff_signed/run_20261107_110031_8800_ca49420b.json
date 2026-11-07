@@ -32,5 +32,15 @@
   "status": "signed",
   "reviewer": "aL",
   "label": "unsolved",
-  "signed_at": "2026-11-07T11:22:35"
+  "signed_at": "2026-11-07T11:22:35",
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "run_20261107_110031_8800_ca49420b",
+    "md": "run_20261107_110031_8800_ca49420b_自动验证后进入待签署.md",
+    "md_sha256": "fa748e4b3f319f9ee4ac6fd449f9f2f7a8bdedacbac10ef75a9b27d6ad9e2c80",
+    "packed": "run_20261107_110031_8800_ca49420b_自动验证后进入待签署.packed.json",
+    "packed_sha256": "4abfe6abc3182e3a1af3c918e3793282d0ba33b4e3a542d08bd549a154cec11b",
+    "trace_backfilled": true,
+    "hashed_at": "2026-11-07T12:47:58"
+  }
 }

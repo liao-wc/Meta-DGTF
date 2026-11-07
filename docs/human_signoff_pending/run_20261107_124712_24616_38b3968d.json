@@ -1,0 +1,72 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "run_20261107_124712_24616_38b3968d",
+  "answer_sha": "cd03163e351f14e6",
+  "question": "强追溯验证",
+  "answer_excerpt": "",
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": false,
+      "answer_chars": 0,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "fail"
+    },
+    "ai": {},
+    "human": {},
+    "authority": "deterministic_rubric",
+    "human_signoff_required": true,
+    "status": "fail",
+    "note": "AI/规则结果不是真值；人类签署最高权"
+  },
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "run_20261107_124712_24616_38b3968d",
+    "md": "run_20261107_124712_24616_38b3968d_强追溯验证.md",
+    "md_sha256": "993397e8905effb8d0feabc397d082443f67fcbe1b707584a07b2daae167bef5",
+    "packed": "run_20261107_124712_24616_38b3968d_强追溯验证.packed.json",
+    "packed_sha256": "78308d58d08404f03347030e477822d6f2d0fb66f62a51eb74f6a69d609c6c0d",
+    "git_sha": "f099943",
+    "engine_version": "V2.4.0"
+  },
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": false,
+        "answer_chars": 0,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "fail"
+      },
+      "ai": {},
+      "human": {},
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "status": "fail",
+      "note": "AI/规则结果不是真值；人类签署最高权"
+    },
+    "ai": {
+      "status": "not_run",
+      "note": "该产物未进入AI双评批次"
+    },
+    "benchmark": {
+      "status": "not_matched",
+      "note": "该产物未匹配到基准记录"
+    }
+  },
+  "output_mode": "hybrid",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "pending"
+}

@@ -120,10 +120,11 @@ def question_fingerprint(question: str) -> str:
     return hashlib.sha256(q.encode("utf-8")).hexdigest()[:16]
 
 
-def artifact_provenance(config=None) -> dict:
+def artifact_provenance(config=None, run_id: str = "") -> dict:
     """一次产物该带的版本指纹（轻量、可缓存）。"""
     return {
         "schema": 1,
+        "run_id": str(run_id or ""),
         "engine_file": engine_file(),
         "engine_version": engine_version(),
         "git_sha": git_short_sha(),

@@ -27240,7 +27240,8 @@ class MetaDGTF:
             try:
                 from dgtf_v2.provenance import (artifact_provenance as _ap0,
                                                 question_fingerprint as _qfp0)
-                packed["provenance"] = _ap0(getattr(self, "config", {}) or {})
+                packed["provenance"] = _ap0(getattr(self, "config", {}) or {},
+                                               run_id=str(packed.get("id") or ""))
                 packed["question_hash"] = _qfp0(
                     str(packed.get("question") or ""))
             except Exception:  # noqa: BLE001
@@ -33311,6 +33312,23 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
         _pub = _psd(d, _final_dir, md)
         if _pub.get("published"):
             md = Path(_pub.get("final_md") or md)
+            # ★ 强追溯：run_id + 产物 sha256 侧车
+            try:
+                import hashlib as _hl, json as _json_trace
+                _pk0 = md.with_name(md.stem + ".packed.json")
+                _md_h = _hl.sha256(md.read_bytes()).hexdigest()
+                _pk_h = _hl.sha256(_pk0.read_bytes()).hexdigest() if _pk0.is_file() else ""
+                _trace = {"schema": "dgtf.artifact_trace.v1",
+                          "run_id": str(result.get("id") or ""),
+                          "md": md.name, "md_sha256": _md_h,
+                          "packed": _pk0.name, "packed_sha256": _pk_h,
+                          "git_sha": (result.get("provenance") or {}).get("git_sha"),
+                          "engine_version": (result.get("provenance") or {}).get("engine_version")}
+                _trace_path = md.with_name(md.stem + ".trace.json")
+                _trace_path.write_text(_json_trace.dumps(_trace, ensure_ascii=False, indent=2), encoding="utf-8")
+                result["artifact_trace"] = _trace
+            except Exception:  # noqa: BLE001
+                pass
             try:
                 from dgtf_v2.human_signoff import make_request as _mk_sign
                 result["signoff_request"] = _mk_sign(result)
