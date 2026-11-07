@@ -49,7 +49,7 @@ def main():
                 time.sleep(max(0.0, args.pause))
 
         sep = '&' if '?' in base_url else '?'
-        d.get(base_url + sep + 't=' + token)
+        d.get(base_url + sep + 't=' + token + '&e2e=1')
         WebDriverWait(d, 20).until(EC.presence_of_element_located((By.ID, 'drawer-btn')))
         step('load_app', True, d.title)
 

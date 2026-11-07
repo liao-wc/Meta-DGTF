@@ -60,6 +60,10 @@ from __future__ import annotations
 
 APP_VERSION = "2.4.0"
 
+import threading as _threading
+_SHUTDOWN_EVENT = _threading.Event()
+_LAST_CANCEL_TS = 0.0
+
 # 项目初衷（App / DSH 守护入口共享；不得与补丁/变更日志混写）
 DGTF_CHARTER = """就如何理解宇宙的生成、文明的演化、创造的本质以及命运是否确定或是否可预测等跨学科的深层问题，来自于灵感自洽提出并命名为：
 
@@ -10012,8 +10016,36 @@ class Handler(BaseHTTPRequestHandler):
         return self._method_not_allowed()
 
     def do_POST(self):
+        global _LAST_CANCEL_TS
         u = urlparse(self.path)
         p = u.path
+        # sendBeacon 无自定义头：只接受 CSRF query + 正常访问口令
+        if p == "/api/app/beacon-shutdown":
+            try:
+                _q0 = parse_qs(u.query)
+                if (_q0.get("csrf") or [""])[0] != _CSRF_TOKEN:
+                    return self._json({"ok": False, "error": "csrf"}, 403)
+                if not self._guard():
+                    return
+                import time as _tm_beacon
+                if _tm_beacon.monotonic() - _LAST_CANCEL_TS < 4.0:
+                    return self._json({"ok": True, "ignored": "recent_cancel"})
+                _SHUTDOWN_EVENT.set()
+                def _later_beacon():
+                    _tm_beacon.sleep(3.0)
+                    if not _SHUTDOWN_EVENT.is_set():
+                        return
+                    try:
+                        from tsa_autostart import stop_lan_tsa as _stop_tsa_b
+                        _stop_tsa_b()
+                    except Exception:
+                        pass
+                    os._exit(0)
+                _threading.Thread(target=_later_beacon, daemon=True).start()
+                self.close_connection = True
+                return self._json({"ok": True, "shutting_down": True})
+            except Exception as exc:
+                return self._json({"ok": False, "error": str(exc)}, 500)
         # 先鉴权再读 body，避免未授权大包占满内存/线程。
         if not self._guard(mutate=True):   # Host + 口令 + Origin/Referer + CSRF
             self.close_connection = True
@@ -10069,7 +10101,33 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(exc)}, 400)
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/app/shutdown":
+            try:
+                import time as _tm_shutdown
+                if _tm_shutdown.monotonic() - _LAST_CANCEL_TS < 4.0:
+                    return self._json({"ok": True, "ignored": "recent_cancel"})
+                _SHUTDOWN_EVENT.set()
+                def _later_shutdown():
+                    _tm_shutdown.sleep(3.0)
+                    if not _SHUTDOWN_EVENT.is_set():
+                        return
+                    try:
+                        from tsa_autostart import stop_lan_tsa as _stop_tsa
+                        _stop_tsa()
+                    except Exception:
+                        pass
+                    os._exit(0)
+                _threading.Thread(target=_later_shutdown, daemon=True).start()
+                return self._json({"ok": True, "shutting_down": True})
+            except Exception as exc:
+                return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/app/cancel-shutdown":
+            import time as _tm_cancel
+            _LAST_CANCEL_TS = _tm_cancel.monotonic()
+            _SHUTDOWN_EVENT.clear()
+            return self._json({"ok": True, "cancelled": True})
         if p == "/api/app/restart":
+            _SHUTDOWN_EVENT.clear()
             try:
                 _active = [t for t in runner.list_tasks()
                            if str(t.get("status") or "") in ("running", "queued")]
