@@ -117,6 +117,15 @@ def render_report_v2(result: dict) -> str:
             f"| both 契约 | ok={_d(both).get('ok')}；合成={bool(graph.get('synthesis'))} |",
             f"| all 契约 | ok={ac.get('ok')}；decision={bool(ac.get('decision'))} |",
             f"| provenance | engine={pv.get('engine_file') or '-'}；git={pv.get('git_sha') or '-'} |", ""]
+    sched = _d(r.get("output_schedule"))
+    if sched and (sched.get("evidence") or sched.get("uncertainty") or sched.get("actions")):
+        out += ["## 8. 调度补充（不替换主答案）", ""]
+        if sched.get("evidence"):
+            out += ["**证据**", ""] + ["- " + _s(x, 300) for x in sched["evidence"]] + [""]
+        if sched.get("uncertainty"):
+            out += ["**不确定性**", ""] + ["- " + _s(x, 300) for x in sched["uncertainty"]] + [""]
+        if sched.get("actions"):
+            out += ["**动作**", ""] + ["- " + _s(x, 300) for x in sched["actions"]] + [""]
     out += ["## 7. 追溯", "",
             "- 本报告由 v2 模板从同一次运行结果渲染。",
             "- 人类可读：本文件；旧版渲染：同名 .legacy.md；全量结构化：同名 .packed.json。",
