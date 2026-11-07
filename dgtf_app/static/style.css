@@ -1965,3 +1965,9 @@ body.stage-empty main.stage{padding-bottom:0}
   width: 84px;
   padding: 3px 6px;
 }
+
+#view-signoff .ghost.active {
+  border-color: #2b5cff;
+  color: #fff;
+  background: rgba(43,92,255,.12);
+}
