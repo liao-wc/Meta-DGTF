@@ -8183,7 +8183,7 @@ function selectSigned(id) {
   const det = document.querySelector('#detail');
   if (!det || !row) return;
   const title = document.querySelector('#detail-title');
-  if (title) title.textContent = '已签署 · ' + rid;
+  if (title) title.textContent = '已签署 · ' + String(row.question || rid);
   const body = document.querySelector('#detail-body');
   const auto = (row.external_validation_modules)
     ? _sigAutoHtml(row)
@@ -8215,7 +8215,7 @@ function renderSignoff() {
     if (!signed.length) { box.innerHTML = '<p class="signoff-hint">暂无已签署产物。</p>'; return; }
     for (const x of signed) {
       const rid = String(x.run_id || '');
-      h += '<p><button data-sig-action="signed" data-run-id="' + _sigEsc(rid) + '">' + (rid === _signoffSignedSelected ? '● ' : '') + _sigEsc(rid) + '</button></p>';
+      h += '<p><button data-sig-action="signed" data-run-id="' + _sigEsc(rid) + '">' + _sigEsc(String(x.question || rid).slice(0, 46)) + '</button></p>';
     }
     const row = signed.find(function (x) { return String(x.run_id || '') === _signoffSignedSelected; }) || null;
     if (row) {
@@ -8238,11 +8238,12 @@ function renderSignoff() {
   if (!pending.length) { box.innerHTML = '<p class="signoff-hint">暂无待签署产物。</p>'; return; }
   for (const x of pending) {
     const rid = String(x.run_id || '');
-    h += '<p><button data-sig-action="select" data-run-id="' + _sigEsc(rid) + '">' + (rid === _signoffSelected ? '● ' : '') + _sigEsc(rid) + '</button></p>';
+    const _lab = String(x.question || rid).slice(0, 46);
+    h += '<p><button data-sig-action="select" data-run-id="' + _sigEsc(rid) + '">' + (rid === _signoffSelected ? '● ' : '') + _sigEsc(_lab) + '</button></p>';
   }
   const req = pending.find(function (x) { return String(x.run_id || '') === _signoffSelected; }) || null;
   if (req) {
-    h += '<hr><h3>签署：' + _sigEsc(req.run_id) + '</h3>'
+    h += '<hr><h3>签署：' + _sigEsc(String(req.question || req.run_id)) + '</h3>'
       + '<p>问题：' + _sigEsc(req.question) + '</p>'
       + '<p>答案摘要：' + _sigEsc(req.answer_excerpt || '（空）') + '</p>'
       + _sigAutoHtml(req)
@@ -8418,9 +8419,8 @@ function _extSectionResultsHtml() {
   if (!rows.length) return h + '<p class="signoff-hint">暂无记录。</p>';
   for (let i = 0; i < rows.length; i++) {
     const r = rows[i];
-    const label = sec === 'benchmark'
-      ? (String(r.question || '').slice(0, 40) + ' / ' + String(r.verdict || ''))
-      : (String(r.case_id || '') + ' / ' + String(r.mode || ''));
+    const label = String(r.question || r.case_id || '').slice(0, 46)
+      + (sec === 'benchmark' ? (' / ' + String(r.verdict || '')) : (' / ' + String(r.mode || '')));
     h += '<p><button class="ghost" data-ext-action="detail" data-module="' + sec + '" data-index="' + i + '">' + esc(label) + '</button></p>';
   }
   return h;
@@ -8441,8 +8441,7 @@ function renderExternalValidation() {
     const t = document.querySelector('#sheet-title');
     if (t) t.textContent = '外部验证 · ' + name;
     const d = document.querySelector('#external-desc');
-    if (d) d.textContent = '当前库记录：' + rows.length
-      + ' · 权威顺序：human_signoff > external_benchmark > ai_dual_review > deterministic_rubric';
+    if (d) d.textContent = '当前库记录：' + rows.length;
   } catch (_) { /* 头部不在时忽略 */ }
   box.innerHTML = _extEditorHtml() + _extSectionResultsHtml();
 }
@@ -8502,7 +8501,9 @@ function showExternalDetail(module, index) {
   const moduleName = { rules: '规则验证', ai: 'AI 双评', benchmark: '外部基准' }[sec] || sec;
   if (title) title.textContent = '外部验证 · ' + moduleName + ' 明细';
   if (meta) meta.textContent = '记录 ' + (Number(index) + 1) + ' / ' + _extResultsFor(sec).length;
-  let h = '<h3>' + _sigEsc(moduleName) + '</h3>';
+  let h = '<h3>' + _sigEsc(moduleName) + '</h3>'
+    + '<p>问题：' + _sigEsc(rec.question || '') + '</p>'
+    + '<p>答案摘要：' + _sigEsc(rec.answer_excerpt || '（空）') + '</p>';
   if (sec === 'benchmark') {
     h += '<p>问题：' + _sigEsc(rec.question || '') + '</p>'
       + '<p>结论：<b>' + _sigEsc(rec.verdict || '') + '</b></p>'
