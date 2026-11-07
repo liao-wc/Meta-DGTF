@@ -1,0 +1,40 @@
+# -*- coding: utf-8 -*-
+"""发布前暂存：staging → 审计 → 发布/阻止。"""
+from __future__ import annotations
+import json, shutil
+from pathlib import Path
+
+
+def stage_artifacts(md: str | Path, packed: str | Path,
+                    stage_root: str | Path = "outputs/_staging") -> dict:
+    md = Path(md); pk = Path(packed)
+    stage = Path(stage_root) / md.stem
+    stage.mkdir(parents=True, exist_ok=True)
+    smd = stage / md.name; spk = stage / pk.name
+    if md.is_file(): shutil.copy2(md, smd)
+    if pk.is_file(): shutil.copy2(pk, spk)
+    return {"schema": "dgtf.publication_stage.v1", "stage_dir": str(stage),
+            "md": str(smd), "packed": str(spk),
+            "staged": smd.is_file() and spk.is_file()}
+
+
+def publish(stage_info: dict, final_md: str | Path, final_packed: str | Path,
+            audit=None) -> dict:
+    smd = Path(stage_info.get("md") or ""); spk = Path(stage_info.get("packed") or "")
+    fmd = Path(final_md); fpk = Path(final_packed)
+    if audit is None:
+        from dgtf_v2.audit_stages import audit_post_output
+        audit = audit_post_output(smd, spk)
+    ok = (audit.get("status") == "pass" and smd.is_file() and spk.is_file())
+    if ok:
+        shutil.move(str(smd), str(fmd))
+        shutil.move(str(spk), str(fpk))
+    else:
+        blocked = Path(stage_info.get("stage_dir") or "") / "BLOCKED.json"
+        try:
+            blocked.write_text(json.dumps({"audit": audit}, ensure_ascii=False, indent=2),
+                               encoding="utf-8")
+        except Exception:  # noqa: BLE001
+            pass
+    return {"schema": "dgtf.publication_result.v1", "published": ok,
+            "audit": audit, "final_md": str(fmd), "final_packed": str(fpk)}

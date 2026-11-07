@@ -278,3 +278,12 @@ acceptance / fidelity_gate / claims
 → 引擎 → 输出调度 → 发布前五段审计
 → 产物发布 → 发布后验收 → 外部验证
 ```
+
+
+## 8. 阶段1实现状态
+
+```text
+publication.py：staging→audit→publish/block
+已测试
+未接 save_result：当前仍先写 outputs 再审计
+```
