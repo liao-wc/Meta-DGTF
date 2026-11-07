@@ -359,6 +359,8 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_external_validation_visibility.py"])})
     out["checks"].append({"name": "external_validation_app",
                           "result": _run([PY, "scripts/test_external_validation_app.py"])})
+    out["checks"].append({"name": "external_config",
+                          "result": _run([PY, "scripts/test_external_config.py"])})
     out["checks"].append({"name": "human_signoff",
                           "result": _run([PY, "scripts/test_human_signoff.py"])})
     out["checks"].append({"name": "signoff_app",

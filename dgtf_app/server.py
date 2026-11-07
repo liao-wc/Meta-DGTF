@@ -9711,6 +9711,12 @@ class Handler(BaseHTTPRequestHandler):
                 d["capability_pareto"] = None
             return self._json(d)
 
+        if p == "/api/external/config":
+            try:
+                from dgtf_v2.external_config import load as _ext_load
+                return self._json({"ok": True, "config": _ext_load()})
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/external/validation":
             try:
                 _root = APP_DIR.parent / "docs"
@@ -10017,6 +10023,14 @@ class Handler(BaseHTTPRequestHandler):
             self._post_body = b""
         self._post_body_read = True
 
+        if p == "/api/external/config":
+            try:
+                _cfg = self._read_json() or {}
+                from dgtf_v2.external_config import save as _ext_save
+                _saved = _ext_save(_cfg)
+                return self._json({"ok": True, "config": _saved})
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/signoff/sign":
             try:
                 _sd = self._read_json() or {}
