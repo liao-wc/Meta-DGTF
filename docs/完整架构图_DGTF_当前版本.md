@@ -295,3 +295,12 @@ publication.py：staging→audit→publish/block
 staged publication 已接 save_result
 先写 staging，审计通过后移动正式产物
 ```
+
+
+## 10. 阶段3实现状态
+
+```text
+output_scheduler：collect/select/synthesize/constrain/verify/render
+输出到 pack.output_schedule
+当前影子模式：不替换 md 主输出
+```
