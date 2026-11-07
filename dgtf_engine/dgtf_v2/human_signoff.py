@@ -1,35 +1,50 @@
 # -*- coding: utf-8 -*-
-"""人类签署通道：生成请求、记录签署、保留审计链。"""
+"""人类签署：请求/签署/查询 + 待签署/已签署分类落盘。"""
 from __future__ import annotations
-import hashlib, json
+import hashlib, json, re
 from datetime import datetime
 from pathlib import Path
 
 LABELS = ("solved", "partial", "unsolved", "rejected")
 LEDGER = Path("docs/human_signoff_ledger.json")
+PENDING_DIR = Path("docs/human_signoff_pending")
+SIGNED_DIR = Path("docs/human_signoff_signed")
 
 
-def make_request(pack: dict) -> dict:
+def _safe(x: str) -> str:
+    return re.sub(r"[^A-Za-z0-9._-]+", "_", str(x or "unknown"))[:120] or "unknown"
+
+
+def _answer(pack: dict) -> str:
     p = pack if isinstance(pack, dict) else {}
     answer = p.get("answer_summary") or p.get("standalone_answer") or p.get("answer") or ""
     if isinstance(answer, dict):
         answer = answer.get("answer") or answer.get("content") or answer.get("text")
-    text = str(answer or "")
+    return str(answer or "")
+
+
+def make_request(pack: dict, pending_dir=PENDING_DIR, persist: bool = True) -> dict:
+    p = pack if isinstance(pack, dict) else {}
+    text = _answer(p)
     h = hashlib.sha256((str(p.get("id") or "") + "\n" + text).encode("utf-8")).hexdigest()[:16]
-    return {"schema": "dgtf.human_signoff_request.v1", "run_id": p.get("id"),
-            "answer_sha": h, "question": p.get("question"),
-            "allowed_labels": list(LABELS),
-            "authority": "human_signoff", "status": "awaiting_human"}
+    req = {"schema": "dgtf.human_signoff_request.v1", "run_id": p.get("id"),
+           "answer_sha": h, "question": p.get("question"),
+           "allowed_labels": list(LABELS),
+           "authority": "human_signoff", "status": "pending"}
+    if persist and req.get("run_id"):
+        d = Path(pending_dir); d.mkdir(parents=True, exist_ok=True)
+        (d / (_safe(str(req["run_id"])) + ".json")).write_text(
+            json.dumps(req, ensure_ascii=False, indent=2), encoding="utf-8")
+    return req
 
 
 def sign(request: dict, reviewer: str, label: str, comment: str = "",
-         ledger_path=LEDGER) -> dict:
+         ledger_path=LEDGER, pending_dir=PENDING_DIR, signed_dir=SIGNED_DIR) -> dict:
     if not str(reviewer or "").strip():
         raise ValueError("reviewer_required")
     if str(label) not in LABELS:
         raise ValueError("invalid_label")
-    path = Path(ledger_path)
-    path.parent.mkdir(parents=True, exist_ok=True)
+    path = Path(ledger_path); path.parent.mkdir(parents=True, exist_ok=True)
     ledger = []
     if path.is_file():
         try:
@@ -43,7 +58,29 @@ def sign(request: dict, reviewer: str, label: str, comment: str = "",
            "authority": "human_signoff", "status": "signed"}
     ledger.append(row)
     path.write_text(json.dumps(ledger, ensure_ascii=False, indent=2), encoding="utf-8")
+    # 分类落盘：pending -> signed
+    pd = Path(pending_dir); sd = Path(signed_dir); sd.mkdir(parents=True, exist_ok=True)
+    src = pd / (_safe(str(request.get("run_id"))) + ".json")
+    if src.is_file():
+        src.unlink()
+    signed = dict(request); signed.update({"status": "signed", "reviewer": str(reviewer),
+                                           "label": str(label), "signed_at": row["signed_at"]})
+    (sd / (_safe(str(request.get("run_id"))) + ".json")).write_text(
+        json.dumps(signed, ensure_ascii=False, indent=2), encoding="utf-8")
     return row
+
+
+def list_requests(pending_dir=PENDING_DIR, signed_dir=SIGNED_DIR) -> dict:
+    def _load(d):
+        out = []
+        p = Path(d)
+        if p.is_dir():
+            for f in sorted(p.glob("*.json"), key=lambda x: x.stat().st_mtime, reverse=True):
+                try: out.append(json.loads(f.read_text(encoding="utf-8")))
+                except Exception:  # noqa: BLE001
+                    pass
+        return out
+    return {"pending": _load(pending_dir), "signed": _load(signed_dir)}
 
 
 def lookup(run_id: str, ledger_path=LEDGER) -> dict | None:

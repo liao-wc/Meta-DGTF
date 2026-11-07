@@ -9710,11 +9710,12 @@ class Handler(BaseHTTPRequestHandler):
 
         if p == "/api/signoff/pending":
             try:
-                from dgtf_v2.human_signoff import lookup as _hs_lookup
-                _reqp = APP_DIR.parent / "docs" / "human_signoff_request_latest.json"
-                _req = json.loads(_reqp.read_text(encoding="utf-8")) if _reqp.is_file() else {}
-                _signed = _hs_lookup(str(_req.get("run_id") or "")) if _req else None
-                return self._json({"ok": True, "request": _req, "signed": _signed})
+                from dgtf_v2.human_signoff import list_requests as _hs_list
+                _lists = _hs_list()
+                _req = (_lists.get("pending") or [{}])[0]
+                return self._json({"ok": True, "request": _req,
+                                   "pending": _lists.get("pending") or [],
+                                   "signed": _lists.get("signed") or []})
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/tasks":
@@ -10002,13 +10003,12 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/signoff/sign":
             try:
                 _sd = self._read_json() or {}
-                from dgtf_v2.human_signoff import sign as _hs_sign
-                _reqp = APP_DIR.parent / "docs" / "human_signoff_request_latest.json"
-                _req = json.loads(_reqp.read_text(encoding="utf-8")) if _reqp.is_file() else {}
+                from dgtf_v2.human_signoff import sign as _hs_sign, list_requests as _hs_list
+                _pending = _hs_list().get("pending") or []
+                _rid = str(_sd.get("run_id") or "")
+                _req = next((x for x in _pending if str(x.get("run_id") or "") == _rid), None)
                 if not _req:
                     return self._json({"ok": False, "error": "没有待签署请求"}, 404)
-                if str(_sd.get("run_id") or "") != str(_req.get("run_id") or ""):
-                    return self._json({"ok": False, "error": "run_id 不匹配"}, 409)
                 _row = _hs_sign(_req, str(_sd.get("reviewer") or ""), str(_sd.get("label") or ""), str(_sd.get("comment") or ""))
                 return self._json({"ok": True, "signed": _row})
             except ValueError as exc:

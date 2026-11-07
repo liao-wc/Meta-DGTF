@@ -8078,62 +8078,84 @@ document.addEventListener('click', async function (e) {
 });
 
 
-/* ── 人类签署（独立交互模块）：读取待签请求，人工确认后写签署账本 ── */
+let _signoffPending = [];
+let _signoffSelected = '';
+
+function _signoffPendingHtml() {
+  if (!_signoffPending.length) return '<p>待签署：无</p>';
+  let h = '<h3>待签署</h3>';
+  for (const x of _signoffPending) {
+    const rid = String(x.run_id || '');
+    h += '<p><button onclick="selectSignoff(\'' + esc(rid).replace(/'/g, '') + '\')">'
+      + (rid === _signoffSelected ? '● ' : '') + esc(rid) + '</button></p>';
+  }
+  return h;
+}
+
+function _signoffSignedHtml(signed) {
+  if (!signed || !signed.length) return '<p>已签署：无</p>';
+  let h = '<h3>已签署</h3>';
+  for (const x of signed) {
+    h += '<p>run_id：' + esc(String(x.run_id || ''))
+      + '　结论：<b>' + esc(String(x.label || '')) + '</b>'
+      + '　签署人：' + esc(String(x.reviewer || ''))
+      + '　时间：' + esc(String(x.signed_at || '')) + '</p>';
+  }
+  return h;
+}
+
 async function loadSignoff() {
   const box = document.querySelector('#signoff-body');
   if (!box) return;
   box.innerHTML = '<p>读取中…</p>';
   try {
     const j = await api('/api/signoff/pending');
-    const req = (j && j.request) || {};
-    const signed = j && j.signed;
-    if (signed) {
-      box.innerHTML = '<h3>已签署</h3>'
-        + '<p>run_id：' + esc(String(signed.run_id || '')) + '</p>'
-        + '<p>结论：<b>' + esc(String(signed.label || '')) + '</b></p>'
-        + '<p>签署人：' + esc(String(signed.reviewer || '')) + '</p>'
-        + '<p>时间：' + esc(String(signed.signed_at || '')) + '</p>'
-        + '<p>权威：human_signoff（最高）</p>';
-      return;
+    _signoffPending = (j && j.pending) || [];
+    const signed = (j && j.signed) || [];
+    if (!_signoffSelected && _signoffPending.length) _signoffSelected = String(_signoffPending[0].run_id || '');
+    const req = _signoffPending.find(function (x) { return String(x.run_id || '') === _signoffSelected; }) || null;
+    let html = _signoffPendingHtml() + '<hr>' + _signoffSignedHtml(signed);
+    if (req) {
+      html += '<hr><h3>签署：' + esc(String(req.run_id || '')) + '</h3>'
+        + '<p>问题：' + esc(String(req.question || '')) + '</p>'
+        + '<p>答案指纹：' + esc(String(req.answer_sha || '')) + '</p>'
+        + '<p><label>签署人 <input id="signoff-reviewer" placeholder="姓名/标识"></label></p>'
+        + '<p><label>结论 <select id="signoff-label">'
+        + '<option value="solved">solved</option>'
+        + '<option value="partial">partial</option>'
+        + '<option value="unsolved">unsolved</option>'
+        + '<option value="rejected">rejected</option>'
+        + '</select></label></p>'
+        + '<p><label>备注 <textarea id="signoff-comment" rows="3" placeholder="可选"></textarea></label></p>'
+        + '<p><button id="signoff-submit" onclick="submitSignoff()">确认签署（人类最高权威）</button></p>'
+        + '<p id="signoff-msg" style="opacity:.75"></p>';
+    } else {
+      html += '<p>没有待签署请求；已签署见上方。</p>';
     }
-    if (!req || !req.run_id) {
-      box.innerHTML = '<p>当前没有待签署请求。</p>'
-        + '<p style="opacity:.7">先生成产物，再刷新；签署请求由后端人工签署通道提供。</p>';
-      return;
-    }
-    box.innerHTML = '<h3>待签署产物</h3>'
-      + '<p>run_id：' + esc(String(req.run_id || '')) + '</p>'
-      + '<p>问题：' + esc(String(req.question || '')) + '</p>'
-      + '<p>答案指纹：' + esc(String(req.answer_sha || '')) + '</p>'
-      + '<hr>'
-      + '<p><label>签署人 <input id="signoff-reviewer" placeholder="姓名/标识"></label></p>'
-      + '<p><label>结论 <select id="signoff-label">'
-      + '<option value="solved">solved</option>'
-      + '<option value="partial">partial</option>'
-      + '<option value="unsolved">unsolved</option>'
-      + '<option value="rejected">rejected</option>'
-      + '</select></label></p>'
-      + '<p><label>备注 <textarea id="signoff-comment" rows="3" placeholder="可选"></textarea></label></p>'
-      + '<p><button id="signoff-submit" onclick="submitSignoff()">确认签署（人类最高权威）</button></p>'
-      + '<p id="signoff-msg" style="opacity:.75"></p>';
+    box.innerHTML = html;
   } catch (e) {
     box.innerHTML = '<p>读取失败：' + esc(String(e && e.message || e)) + '</p>';
   }
 }
 
+function selectSignoff(id) {
+  _signoffSelected = String(id || '');
+  loadSignoff();
+}
+
 async function submitSignoff() {
-  const req = await api('/api/signoff/pending');
-  const r = (req && req.request) || {};
+  const msg = document.querySelector('#signoff-msg');
+  if (!_signoffSelected) { if (msg) msg.textContent = '没有选中的待签署请求'; return; }
   const reviewer = (document.querySelector('#signoff-reviewer') || {}).value || '';
   const label = (document.querySelector('#signoff-label') || {}).value || '';
   const comment = (document.querySelector('#signoff-comment') || {}).value || '';
-  const msg = document.querySelector('#signoff-msg');
   if (!reviewer.trim()) { if (msg) msg.textContent = '请填写签署人'; return; }
   try {
     const j = await api('/api/signoff/sign', { method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ run_id: r.run_id, reviewer: reviewer, label: label, comment: comment }) });
+      body: JSON.stringify({ run_id: _signoffSelected, reviewer: reviewer, label: label, comment: comment }) });
     if (!j || !j.ok) throw new Error((j && j.error) || '签署失败');
+    _signoffSelected = '';
     await loadSignoff();
   } catch (e) {
     if (msg) msg.textContent = '签署失败：' + String(e && e.message || e);
