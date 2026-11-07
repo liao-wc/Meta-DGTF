@@ -52,7 +52,7 @@ def enrich_oracle_panel(result: dict) -> dict:
             if _mode != "off":
                 from dgtf_v2.output_scheduler import schedule as _osch, dispatch as _odisp
                 result["output_schedule"] = _osch(result)
-                _omode = str(os.environ.get("DGTF_OUTPUT_MODE") or "shadow").lower()
+                _omode = str(os.environ.get("DGTF_OUTPUT_MODE") or "hybrid").lower()
                 result["output_mode"] = _omode
                 result["output_dispatch"] = _odisp(result, _omode)
         except Exception:  # noqa: BLE001

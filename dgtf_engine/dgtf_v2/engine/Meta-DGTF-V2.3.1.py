@@ -33293,6 +33293,18 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
             md.write_text(_v2, encoding="utf-8")
     except Exception:  # noqa: BLE001
         pass
+    # ★ 输出模式执行：full/replace 用调度答案替换正式 md；hybrid/shadow 保留 v2
+    try:
+        _disp = result.get("output_dispatch") or {}
+        _om = str(_disp.get("mode") or "shadow")
+        _oa = str(_disp.get("answer") or "")
+        if _om in ("full", "replace") and _oa.strip():
+            _q0 = str(result.get("question") or "")
+            md.write_text("# Meta-DGTF · " + _q0 + "\n\n> 输出模式：" + _om + "\n\n" + _oa + "\n",
+                          encoding="utf-8")
+            result["output_mode_applied"] = _om
+    except Exception:  # noqa: BLE001
+        pass
     # ★ 发布前审计 + 正式发布：staging 通过才出现正式产物
     try:
         from dgtf_v2.publication import publish_stage_dir as _psd
