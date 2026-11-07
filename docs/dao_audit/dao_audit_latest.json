@@ -1,20 +1,20 @@
 {
  "schema": "dgtf.dao_audit.v0",
- "ts": "2026-11-06 18:24:28",
+ "ts": "2026-11-07 08:55:14",
  "charter_hash": "34bab8ceb08b90e581d90a49f36a0cb404dacc6d835f3b42d5e088404aa8c1f6",
  "charter_version": "0.1",
  "n": 10,
  "packs": [
-  "run_20261106_142147_25292_f7e94740_桥接验证2.packed.json",
-  "run_20261106_142101_4784_7bd8bfb7_桥接验证.packed.json",
-  "run_20261106_141708_24476_deaae367_如何设计DeepSeekHarnes.packed.json",
-  "run_20261106_141631_24476_249b0760_如何设计DeepSeekHarnes.packed.json",
-  "run_20261106_141559_6460_41900621_如何设计DeepSeekHarnes.packed.json",
-  "run_20261106_141514_6460_c256a2ef_如何设计DeepSeekHarnes.packed.json",
-  "run_20261106_141420_17640_b25d200e_如何设计DeepSeekHarnes.packed.json",
-  "run_20261106_141315_17640_5ac61ca2_如何设计DeepSeekHarnes.packed.json",
-  "run_20261106_141212_15872_cf19efd2_DeepSeekHarness是什么.packed.json",
-  "run_20261106_141124_15872_cbc40b2d_DeepSeekHarness是什么.packed.json"
+  "run_20261107_084740_3336_f6d7a02d_模式hybrid端到端.packed.json",
+  "run_20261107_084704_22096_0dc20136_模式full端到端.packed.json",
+  "run_20261107_084631_17208_743d174e_模式replace端到端.packed.json",
+  "run_20261107_084204_6608_87eeb60c_默认hybrid直接应用验证.packed.json",
+  "run_20261107_084049_8052_41e3ad62_输出模式replace验证.packed.json",
+  "run_20261107_083458_4112_e6ba27c9_架构三处一致性验证.packed.json",
+  "run_20261107_081409_10080_90eeb62c_输出调度验证.packed.json",
+  "run_20261107_080836_20488_ad7d3e96_暂存发布验证.packed.json",
+  "run_20261107_074953_2704_9873c2a3_五段审计验证.packed.json",
+  "run_20261107_074733_7984_da7ffa3f_审计三段验证.packed.json"
  ],
  "questions": [
   {
@@ -39,14 +39,14 @@
    "q": "0 是否被当成失败？",
    "answer": "warnings",
    "signal": {
-    "unclassified_zero": 9
+    "unclassified_zero": 10
    }
   },
   {
    "q": "& 是否被强行消解？",
-   "answer": "warnings",
+   "answer": "none",
    "signal": {
-    "both_entered_but_no_tension": 3
+    "both_entered_but_no_tension": 0
    }
   },
   {

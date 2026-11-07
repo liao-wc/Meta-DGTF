@@ -9,7 +9,7 @@ for ln in (ROOT/'.env').read_text(encoding='utf-8').splitlines():
     if ln and not ln.startswith('#') and '=' in ln:
         k,v=ln.split('=',1); os.environ.setdefault(k.strip(),v.strip().strip('"').strip("'"))
 import openai
-from dgtf_v2.output_scheduler import schedule
+from dgtf_v2.output_scheduler import schedule, hybrid_schedule
 def cur_ans(d):
     for k in ('answer_summary','standalone_answer','answer'):
         v=d.get(k)
@@ -42,14 +42,15 @@ def job(x):
 jobs=[]
 for c in cases:
     d=byid.get(c['id']) or {}; q=d.get('question') or c.get('question'); s=schedule(d)['answer']
-    jobs += [(c,q,'current',cur_ans(d)),(c,q,'schedule',s)]
+    h=hybrid_schedule(d)['answer']
+    jobs += [(c,q,'current',cur_ans(d)),(c,q,'schedule',s),(c,q,'hybrid',h)]
 with ThreadPoolExecutor(max_workers=6) as ex: res=list(ex.map(job,jobs))
 by={}
 for x in res: by.setdefault(x['case_id'],{})[x['side']]=x
 rows=[]
 for c in cases:
     x=by.get(c['id'],{}); rec={'case_id':c['id'],'question':(byid.get(c['id']) or {}).get('question') or c.get('question')}
-    for side in ('current','schedule'):
+    for side in ('current','schedule','hybrid'):
         y=x.get(side,{}); ql=(y.get('qwen') or {}).get('label'); dl=(y.get('dsh') or {}).get('label')
         labs=[z for z in (ql,dl) if z]
         rec[side]={'qwen':ql,'dsh':dl,'joint':(labs[0] if labs and labs.count(labs[0])>len(labs)/2 else (min(labs,key=lambda z:('solved','partial','unsolved').index(z)) if labs else '')),'agree':len(set(labs))==1 if labs else False}
