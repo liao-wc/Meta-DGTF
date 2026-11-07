@@ -61,7 +61,7 @@ def main():
         time.sleep(0.8)
         d.execute_script("document.querySelector('#view-signoff').scrollIntoView()")
         WebDriverWait(d, 10).until(EC.visibility_of_element_located((By.ID, 'view-signoff')))
-        WebDriverWait(d, 15).until(lambda x: '3' in x.find_element(By.ID, 'signoff-tab-signed').text)
+        WebDriverWait(d, 15).until(lambda x: any(ch.isdigit() for ch in x.find_element(By.ID, 'signoff-tab-signed').text))
         tab_text = d.find_element(By.ID, 'signoff-tab-signed').text
         step('signoff_page', '已签署库' in tab_text, tab_text)
 

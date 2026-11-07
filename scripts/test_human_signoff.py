@@ -2,6 +2,7 @@
 import os,sys,tempfile
 from pathlib import Path
 ROOT=Path('.').resolve(); sys.path.insert(0,str(ROOT/'dgtf_engine'))
+_UD=Path(tempfile.mkdtemp()); os.environ['DGTF_USERS_PATH']=str(_UD/'users.json')
 os.environ.setdefault('DGTF_TSA_PROVIDER','mock')
 from dgtf_v2.human_signoff import make_request,sign,lookup,list_requests
 td=Path(tempfile.mkdtemp()); pend=td/'pending'; sgn=td/'signed'; led=td/'ledger.json'; keydir=td/'keys'

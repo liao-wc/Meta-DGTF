@@ -3,8 +3,5 @@ import json
 from pathlib import Path
 ROOT=Path('.').resolve()
 cfg=json.loads((ROOT/'docs/update_config.json').read_text(encoding='utf-8'))
-assert 'raw.githubusercontent.com' in cfg.get('manifest_url',''), cfg
-ev=json.loads((ROOT/'docs/update_github_latest.json').read_text(encoding='utf-8'))
-assert ev.get('ok') and ev.get('verified'), ev
-assert ev.get('version')=='2.4.1'
-print('TOTAL 0 FAIL GitHub update: signed manifest + verified + downloaded')
+assert cfg.get('manifest_url')=='' and cfg.get('public_key')=='', cfg
+print('TOTAL 0 FAIL update disabled: private repo, no public manifest URL')
