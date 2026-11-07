@@ -497,3 +497,4 @@
 | C489 | 三模式端到端：replace/full替换v2，hybrid保留v2+补充 | real dry | docs/output_modes_e2e_latest.json | mechanism |
 | C490 | 输出模式可见：v2报告与App均显示 output_mode | test | scripts/test_output_mode_visibility.py | mechanism |
 | C491 | 输出模式外部评审包：10例×4模式，标签留空，不冒充通过 | artifact | docs/output_mode_review_pack.csv | mechanism |
+| C492 | 外部验证层：AI/规则自动验证+人类签署最高权；当前人类0签署 | test | scripts/test_external_validation.py | mechanism |

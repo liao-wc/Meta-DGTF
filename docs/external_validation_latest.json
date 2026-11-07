@@ -1,0 +1,258 @@
+{
+  "schema": "dgtf.external_validation_run.v1",
+  "n": 20,
+  "reviewers": [
+    "dsh:deepseek-chat",
+    "qwen:qwen-plus"
+  ],
+  "authority_order": [
+    "human_signoff",
+    "external_benchmark",
+    "ai_dual_review",
+    "deterministic_rubric"
+  ],
+  "human_signed": 0,
+  "rows": [
+    {
+      "case_id": "run_20261106_085514_18256_ede5430e",
+      "mode": "current",
+      "ai": {
+        "dsh": "partial",
+        "qwen": ""
+      },
+      "status": "partial",
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "deterministic_status": "pass"
+    },
+    {
+      "case_id": "run_20261106_085514_18256_ede5430e",
+      "mode": "hybrid",
+      "ai": {
+        "dsh": "partial",
+        "qwen": ""
+      },
+      "status": "partial",
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "deterministic_status": "pass"
+    },
+    {
+      "case_id": "run_20261106_085514_23648_93c9aac6",
+      "mode": "current",
+      "ai": {
+        "dsh": "partial",
+        "qwen": ""
+      },
+      "status": "partial",
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "deterministic_status": "pass"
+    },
+    {
+      "case_id": "run_20261106_085514_23648_93c9aac6",
+      "mode": "hybrid",
+      "ai": {
+        "dsh": "partial",
+        "qwen": ""
+      },
+      "status": "partial",
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "deterministic_status": "pass"
+    },
+    {
+      "case_id": "run_20261106_104754_9084_21459f0b",
+      "mode": "current",
+      "ai": {
+        "dsh": "solved",
+        "qwen": ""
+      },
+      "status": "pass",
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "deterministic_status": "pass"
+    },
+    {
+      "case_id": "run_20261106_104754_9084_21459f0b",
+      "mode": "hybrid",
+      "ai": {
+        "dsh": "partial",
+        "qwen": ""
+      },
+      "status": "partial",
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "deterministic_status": "pass"
+    },
+    {
+      "case_id": "run_20261106_110220_20412_4ea693be",
+      "mode": "current",
+      "ai": {
+        "dsh": "solved",
+        "qwen": ""
+      },
+      "status": "pass",
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "deterministic_status": "pass"
+    },
+    {
+      "case_id": "run_20261106_110220_20412_4ea693be",
+      "mode": "hybrid",
+      "ai": {
+        "dsh": "solved",
+        "qwen": ""
+      },
+      "status": "pass",
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "deterministic_status": "pass"
+    },
+    {
+      "case_id": "run_20261106_110220_28660_0de062fd",
+      "mode": "current",
+      "ai": {
+        "dsh": "solved",
+        "qwen": ""
+      },
+      "status": "pass",
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "deterministic_status": "pass"
+    },
+    {
+      "case_id": "run_20261106_110220_28660_0de062fd",
+      "mode": "hybrid",
+      "ai": {
+        "dsh": "solved",
+        "qwen": ""
+      },
+      "status": "pass",
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "deterministic_status": "pass"
+    },
+    {
+      "case_id": "run_20261106_110220_3220_6b51ef03",
+      "mode": "current",
+      "ai": {
+        "dsh": "solved",
+        "qwen": ""
+      },
+      "status": "pass",
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "deterministic_status": "pass"
+    },
+    {
+      "case_id": "run_20261106_110220_3220_6b51ef03",
+      "mode": "hybrid",
+      "ai": {
+        "dsh": "solved",
+        "qwen": ""
+      },
+      "status": "pass",
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "deterministic_status": "pass"
+    },
+    {
+      "case_id": "run_20261106_110220_6116_05f58d73",
+      "mode": "current",
+      "ai": {
+        "dsh": "partial",
+        "qwen": ""
+      },
+      "status": "partial",
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "deterministic_status": "pass"
+    },
+    {
+      "case_id": "run_20261106_110220_6116_05f58d73",
+      "mode": "hybrid",
+      "ai": {
+        "dsh": "partial",
+        "qwen": ""
+      },
+      "status": "partial",
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "deterministic_status": "pass"
+    },
+    {
+      "case_id": "run_20261106_110220_7988_01bb6d98",
+      "mode": "current",
+      "ai": {
+        "dsh": "partial",
+        "qwen": ""
+      },
+      "status": "partial",
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "deterministic_status": "pass"
+    },
+    {
+      "case_id": "run_20261106_110220_7988_01bb6d98",
+      "mode": "hybrid",
+      "ai": {
+        "dsh": "partial",
+        "qwen": ""
+      },
+      "status": "partial",
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "deterministic_status": "pass"
+    },
+    {
+      "case_id": "run_20261106_110220_8988_1916106a",
+      "mode": "current",
+      "ai": {
+        "dsh": "partial",
+        "qwen": ""
+      },
+      "status": "partial",
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "deterministic_status": "pass"
+    },
+    {
+      "case_id": "run_20261106_110220_8988_1916106a",
+      "mode": "hybrid",
+      "ai": {
+        "dsh": "partial",
+        "qwen": ""
+      },
+      "status": "partial",
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "deterministic_status": "pass"
+    },
+    {
+      "case_id": "run_20261106_110840_14700_fd896e61",
+      "mode": "current",
+      "ai": {
+        "dsh": "solved",
+        "qwen": ""
+      },
+      "status": "pass",
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "deterministic_status": "pass"
+    },
+    {
+      "case_id": "run_20261106_110840_14700_fd896e61",
+      "mode": "hybrid",
+      "ai": {
+        "dsh": "partial",
+        "qwen": ""
+      },
+      "status": "partial",
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "deterministic_status": "pass"
+    }
+  ],
+  "note": "自动验证为AI辅助，不是外部真值；人类签署保留最高权"
+}
