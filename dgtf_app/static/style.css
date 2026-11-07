@@ -561,7 +561,7 @@ body.drawer-open main.stage{
    通过 `--home-shift` 同时平移欢迎语和输入框；横向仍由 flex 居中。
    这样不是拍脑袋的 padding，而是真正以空隙为基准。 */
 body.stage-empty main.stage{justify-content:center;align-items:center;
-  gap:6px;padding-bottom:0}
+  gap:14px;padding:20px 18px}
 body.stage-empty #welcome{display:flex;position:relative;
   top:var(--home-shift,0px)}
 body.stage-empty .composer{width:100%;max-width:800px;position:relative;
@@ -1606,7 +1606,7 @@ body.dsh-mode .dsh-ctl{display:inline-flex;align-items:center}
 .dsh-chat-task{margin-top:4px;font-size:11px;color:var(--t3);
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .dsh-chat-meta{margin-top:3px;font-size:10.5px;color:var(--t3)}
-body.stage-empty main.stage{padding-bottom:0}
+body.stage-empty main.stage{padding-bottom:20px}
 
 
 /* Agent 知识库标题：长描述换行，避免遮挡 chip/标题 */

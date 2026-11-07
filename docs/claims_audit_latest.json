@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 526,
+ "n": 527,
  "counts": {
-  "mechanism": 386,
+  "mechanism": 387,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -5322,6 +5322,16 @@
    "status": "mechanism",
    "paths": [
     "docs/signoff_comment_ui_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C535",
+   "status": "mechanism",
+   "paths": [
+    "docs/home_center_latest.json"
    ],
    "exists": 1,
    "missing": [],
