@@ -375,6 +375,8 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_human_signoff.py"])})
     out["checks"].append({"name": "human_reviewer_binding",
                           "result": _run([PY, "scripts/test_human_reviewer_binding.py"])})
+    out["checks"].append({"name": "explicit_close",
+                          "result": _run([PY, "scripts/test_explicit_close.py"])})
     out["checks"].append({"name": "users_ui_e2e",
                           "result": _run([PY, "scripts/test_users_ui_e2e_evidence.py"])})
     out["checks"].append({"name": "clean_install",
