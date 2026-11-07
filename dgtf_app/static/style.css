@@ -1985,3 +1985,22 @@ body.stage-empty main.stage{padding-bottom:0}
 .sig-partial { color: #e5b567; }
 .sig-unsolved { color: #e06c75; }
 .sig-rejected { color: #9aa0a6; }
+/* 用户管理 */
+.um-panel { max-width: 820px; }
+.um-enforce, .um-add, .um-user { border: 1px solid rgba(255,255,255,.12); border-radius: 10px; padding: 12px 14px; margin: 10px 0; background: rgba(255,255,255,.025); }
+.um-enforce { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.um-add { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.um-add input { flex: 1 1 140px; min-width: 100px; }
+.um-user .um-main { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.um-user .um-main b { color: #fff; }
+.um-state { font-size: 11px; padding: 2px 7px; border-radius: 999px; border: 1px solid rgba(255,255,255,.18); }
+.um-state.on { color: #7ee2a8; border-color: rgba(126,226,168,.4); }
+.um-state.off { color: #ff8c8c; border-color: rgba(255,140,140,.4); }
+.um-roles { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.um-roles .um-role-input { flex: 1 1 180px; min-width: 120px; }
+.um-roles button.danger { color: #ff9a9a; border-color: rgba(255,120,120,.35); }
+@media (max-width: 640px) {
+  .um-add { flex-direction: column; align-items: stretch; }
+  .um-roles { flex-direction: column; align-items: stretch; }
+}
+

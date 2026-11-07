@@ -9254,6 +9254,33 @@ class Handler(BaseHTTPRequestHandler):
                                    "users": _list_users()})
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/users/update":
+            try:
+                _sd = self._read_json() or {}
+                from dgtf_v2.users import update_user as _update_user
+                return self._json({"ok": True, "user": _update_user(
+                    str(_sd.get("id") or ""), _sd.get("display"),
+                    _sd.get("roles"), _sd.get("active"))})
+            except ValueError as exc:
+                return self._json({"ok": False, "error": str(exc)}, 400)
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/users/enforce":
+            try:
+                _sd = self._read_json() or {}
+                from dgtf_v2.users import set_enforce as _set_enforce
+                return self._json({"ok": True, "enforce": _set_enforce(bool(_sd.get("enforce")))})
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/users/delete":
+            try:
+                _sd = self._read_json() or {}
+                from dgtf_v2.users import delete_user as _delete_user
+                return self._json({"ok": True, "deleted": _delete_user(str(_sd.get("id") or ""))})
+            except ValueError as exc:
+                return self._json({"ok": False, "error": str(exc)}, 400)
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/users/add":
             try:
                 _sd = self._read_json() or {}
@@ -10180,6 +10207,33 @@ class Handler(BaseHTTPRequestHandler):
             except ValueError as exc:
                 return self._json({"ok": False, "error": str(exc)}, 400)
             except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/users/update":
+            try:
+                _sd = self._read_json() or {}
+                from dgtf_v2.users import update_user as _update_user
+                return self._json({"ok": True, "user": _update_user(
+                    str(_sd.get("id") or ""), _sd.get("display"),
+                    _sd.get("roles"), _sd.get("active"))})
+            except ValueError as exc:
+                return self._json({"ok": False, "error": str(exc)}, 400)
+            except Exception as exc:
+                return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/users/enforce":
+            try:
+                _sd = self._read_json() or {}
+                from dgtf_v2.users import set_enforce as _set_enforce
+                return self._json({"ok": True, "enforce": _set_enforce(bool(_sd.get("enforce")))})
+            except Exception as exc:
+                return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/users/delete":
+            try:
+                _sd = self._read_json() or {}
+                from dgtf_v2.users import delete_user as _delete_user
+                return self._json({"ok": True, "deleted": _delete_user(str(_sd.get("id") or ""))})
+            except ValueError as exc:
+                return self._json({"ok": False, "error": str(exc)}, 400)
+            except Exception as exc:
                 return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/users/add":
             try:

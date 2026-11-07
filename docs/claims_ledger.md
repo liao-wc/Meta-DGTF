@@ -534,3 +534,4 @@
 | C526 | 2.4.1 可安装包：构建/签名/GitHub发布 | test | docs/release_2.4.1.json | mechanism |
 | C527 | 自动安装/回滚：替换代码目录，保留docs/dgtf_memory | test | scripts/test_updater.py | mechanism |
 | C528 | 干净目录安装验证：install.ps1 + health + 2.4.1 | test | docs/clean_install_latest.json | mechanism |
+| C529 | 用户管理UI：浏览器添加/角色/停用/enforce切换 | test | docs/users_ui_latest.json | mechanism |
