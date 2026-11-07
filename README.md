@@ -1,10 +1,12 @@
 # Meta-DGTF-道生三阶模型
 
+> **仓库状态（2026-11-07）**：本仓库已转为私有，不再公开。App 停在 2.4.1，不再公开构建/发版/更新；未来如需公开，只公开独立的 engine-only 仓库和引擎 Release。公开 GitHub Pages / raw / Release 入口已关闭。
+
 一个**单文件四层螺旋推理引擎** + **V2 三平面核心** + **本地 Web 工作台**：
 修行 / 研究 / 对撞 / 元，跑出可审计、可回放、可融合的产物。
 
 - **当前版本**：引擎 V2.4.0 / App 2.4.1（本地链路全生命周期守护 + health 读数 + 本地档预设；道生专属模式 + 三体动态计划 + 预算守卫）
-- **生产引擎**：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.3.1.py
+- **生产引擎**：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py
 - **V2 核心**：dgtf_engine/dgtf_v2/
 - **人用界面**：dgtf_app/（App 2.4.1，DSH Web 端口自愈 + 发送提速 + 读数台 + 本地链路两段守护 + 道生专属模式 + DSH 本对话实时镜像 + 健康读数缓存）
 - **本地链路**：dgtf_local_llm/（8772 推理服务，fp32 底座 + CUDA graph 采样/复用）+ scripts/local_model/openai_shim.py（8773 OpenAI 适配层）
@@ -275,7 +277,7 @@ local_model\envs\dgtf_llm_env\Scripts\python.exe -m pip check
 | docs/history/ | 来源、能力、版本演化、融合矩阵 |
 | docs/releases/ | 版本发布说明 |
 | CHANGELOG.md | 全版本变更记录 |
-| outputs/ / dgtf_memory/ | 运行产物 / 运行记忆（不进公开仓库） |
+| outputs/ / dgtf_memory/ | 运行产物 / 运行记忆（不入库） |
 | local_model/ | 本地模型、venv、训练脚本（权重不进仓库） |
 
 ## 六、版本迭代规则
@@ -293,7 +295,7 @@ local_model\envs\dgtf_llm_env\Scripts\python.exe -m pip check
 3. 跑门并**留证据**：`fast_gate.py` → `docs/fast_gate_latest.json`；`scripts/run_v2_tests.py` → `docs/v2_tests_latest.json`；`scripts/app_selftest_gate.py`（自动起临时 App server）→ `docs/app_selftest_latest.json`；`scripts/final_acceptance.py --with-service` → `docs/acceptance_latest.json`；两套 python 的依赖检查；
 4. 写 CHANGELOG、`docs/releases/V<版本>.md`、根 `V<版本>-发布报告.md` / `V<版本>-收束报告.md`（历史版本的发布/收束报告已归档在 `docs/releases/history/`，索引见 `history/INDEX.md`）；
 5. 更新 README / PROJECT_MAP / PROJECT_LAYOUT / NAMING / Pages(`docs/index.html`) / `docs/README.md` 索引 / `docs/项目状态快照_<日期>.md`；
-6. 提交后打 `V<版本>`、`engine-V<版本>`；App 有变更时打 `app-V<App版本>`（未变则沿用已发布标签、不移动）；最后跑 `scripts/release_process_check.py --pre-tag`（提交前）/ `--post-tag`（打标签后）作为发版回执。
+6. 引擎版本提交后打 V<版本>、engine-V<版本>；App 已冻结在 2.4.1，不再打 app-* 标签、不再构建或公开 App Release；最后跑 release_process_check.py 作为引擎发版回执。
 
 机器核对（防漏/防漂）：版本 8 处一致、发布产物、证据新鲜度、**README 数字 ↔ 证据逐项相等**、三标签策略、N/A 必须带原因。
 
@@ -314,13 +316,16 @@ local_model\envs\dgtf_llm_env\Scripts\python.exe -m pip check
 
 完整决策记录见 docs/不做什么-v1221.md。
 
-## 八、开源、安全与运行数据
+## 八、私有、安全与运行数据
 
-- 许可证：Apache-2.0，见 LICENSE 与 NOTICE；模型权重不随仓库分发。
-- 项目门户：https://liao-wc.github.io/Meta-DGTF/
-- 运行数据：dgtf_memory/、outputs/、runs/、cache/ 不进入公开仓库。
-- 漏洞报告：使用 GitHub Private Vulnerability Reporting。
+- 仓库状态：**private**，不再公开。
+- 许可证：私有；未经授权不得复制、分发或公开。
+- App：2.4.1 为最终 App 版本；不再提升版本、不再构建公开安装包、不再发布 App Release。
+- 更新源：公开 manifest/raw URL 已移除，App 更新检查默认关闭（docs/update_config.json）。
+- 项目门户：已关闭，无公开 GitHub Pages。
+- 运行数据：dgtf_memory/、outputs/、runs/、cache/ 不入库。
 - 安全边界：App 默认仅监听本机；公网部署需自行加 TLS、认证、限流和独立服务账户。
+- 未来公开范围：仅允许独立的 engine-only 仓库和引擎 Release；不得直接公开本仓库。
 
 ## 九、当前收束
 
