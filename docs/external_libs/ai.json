@@ -9,7 +9,8 @@
       "ai": {
         "dsh": "partial",
         "qwen": ""
-      }
+      },
+      "deterministic_status": "pass"
     },
     {
       "case_id": "run_20261106_085514_18256_ede5430e",
@@ -19,7 +20,8 @@
       "ai": {
         "dsh": "partial",
         "qwen": ""
-      }
+      },
+      "deterministic_status": "pass"
     },
     {
       "case_id": "run_20261106_085514_23648_93c9aac6",
@@ -29,7 +31,8 @@
       "ai": {
         "dsh": "partial",
         "qwen": ""
-      }
+      },
+      "deterministic_status": "pass"
     },
     {
       "case_id": "run_20261106_085514_23648_93c9aac6",
@@ -39,7 +42,8 @@
       "ai": {
         "dsh": "partial",
         "qwen": ""
-      }
+      },
+      "deterministic_status": "pass"
     },
     {
       "case_id": "run_20261106_104754_9084_21459f0b",
@@ -49,7 +53,8 @@
       "ai": {
         "dsh": "solved",
         "qwen": ""
-      }
+      },
+      "deterministic_status": "pass"
     },
     {
       "case_id": "run_20261106_104754_9084_21459f0b",
@@ -59,7 +64,8 @@
       "ai": {
         "dsh": "partial",
         "qwen": ""
-      }
+      },
+      "deterministic_status": "pass"
     },
     {
       "case_id": "run_20261106_110220_20412_4ea693be",
@@ -69,7 +75,8 @@
       "ai": {
         "dsh": "solved",
         "qwen": ""
-      }
+      },
+      "deterministic_status": "pass"
     },
     {
       "case_id": "run_20261106_110220_20412_4ea693be",
@@ -79,7 +86,8 @@
       "ai": {
         "dsh": "solved",
         "qwen": ""
-      }
+      },
+      "deterministic_status": "pass"
     },
     {
       "case_id": "run_20261106_110220_28660_0de062fd",
@@ -89,7 +97,8 @@
       "ai": {
         "dsh": "solved",
         "qwen": ""
-      }
+      },
+      "deterministic_status": "pass"
     },
     {
       "case_id": "run_20261106_110220_28660_0de062fd",
@@ -99,7 +108,8 @@
       "ai": {
         "dsh": "solved",
         "qwen": ""
-      }
+      },
+      "deterministic_status": "pass"
     },
     {
       "case_id": "run_20261106_110220_3220_6b51ef03",
@@ -109,7 +119,8 @@
       "ai": {
         "dsh": "solved",
         "qwen": ""
-      }
+      },
+      "deterministic_status": "pass"
     },
     {
       "case_id": "run_20261106_110220_3220_6b51ef03",
@@ -119,7 +130,8 @@
       "ai": {
         "dsh": "solved",
         "qwen": ""
-      }
+      },
+      "deterministic_status": "pass"
     },
     {
       "case_id": "run_20261106_110220_6116_05f58d73",
@@ -129,7 +141,8 @@
       "ai": {
         "dsh": "partial",
         "qwen": ""
-      }
+      },
+      "deterministic_status": "pass"
     },
     {
       "case_id": "run_20261106_110220_6116_05f58d73",
@@ -139,7 +152,8 @@
       "ai": {
         "dsh": "partial",
         "qwen": ""
-      }
+      },
+      "deterministic_status": "pass"
     },
     {
       "case_id": "run_20261106_110220_7988_01bb6d98",
@@ -149,7 +163,8 @@
       "ai": {
         "dsh": "partial",
         "qwen": ""
-      }
+      },
+      "deterministic_status": "pass"
     },
     {
       "case_id": "run_20261106_110220_7988_01bb6d98",
@@ -159,7 +174,8 @@
       "ai": {
         "dsh": "partial",
         "qwen": ""
-      }
+      },
+      "deterministic_status": "pass"
     },
     {
       "case_id": "run_20261106_110220_8988_1916106a",
@@ -169,7 +185,8 @@
       "ai": {
         "dsh": "partial",
         "qwen": ""
-      }
+      },
+      "deterministic_status": "pass"
     },
     {
       "case_id": "run_20261106_110220_8988_1916106a",
@@ -179,7 +196,8 @@
       "ai": {
         "dsh": "partial",
         "qwen": ""
-      }
+      },
+      "deterministic_status": "pass"
     },
     {
       "case_id": "run_20261106_110840_14700_fd896e61",
@@ -189,7 +207,8 @@
       "ai": {
         "dsh": "solved",
         "qwen": ""
-      }
+      },
+      "deterministic_status": "pass"
     },
     {
       "case_id": "run_20261106_110840_14700_fd896e61",
@@ -199,7 +218,8 @@
       "ai": {
         "dsh": "partial",
         "qwen": ""
-      }
+      },
+      "deterministic_status": "pass"
     }
   ]
 }

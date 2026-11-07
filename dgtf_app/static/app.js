@@ -8120,6 +8120,23 @@ function _sigAuto(x) {
 }
 
 function _sigAutoHtml(x) {
+  const mods = (x && x.external_validation_modules) || null;
+  if (mods) {
+    const r = mods.rules || {};
+    const a = mods.ai || {};
+    const b = mods.benchmark || {};
+    let h = '<div class="signoff-auto"><h4>外部验证综合详情</h4>'
+      + '<p><b>规则</b>：' + _sigEsc(r.status || '未记录') + '　权威：' + _sigEsc(r.authority || '-')
+      + '　需人类签署：' + _sigEsc(String(r.human_signoff_required)) + '</p>'
+      + '<p><b>AI 双评</b>：' + _sigEsc(a.status || '未记录') + '　权威：' + _sigEsc(a.authority || '-')
+      + '　DSH：' + _sigEsc(((a.ai || {}).dsh) || '-') + '　Qwen：' + _sigEsc(((a.ai || {}).qwen) || '-') + '</p>'
+      + '<p><b>外部基准</b>：' + _sigEsc(b.status || '未记录') + '　结论：' + _sigEsc(b.verdict || '-')
+      + '　来源：' + _sigEsc(b.source || '-') + '</p>';
+    if (r.note) h += '<p class="signoff-hint">' + _sigEsc(r.note) + '</p>';
+    if (a.note) h += '<p class="signoff-hint">AI：' + _sigEsc(a.note) + '</p>';
+    if (b.note) h += '<p class="signoff-hint">基准：' + _sigEsc(b.note) + '</p>';
+    return h + '</div>';
+  }
   const v = (x && x.external_validation) || {};
   if (!v || !v.status) return '<p class="signoff-hint">自动验证：未记录</p>';
   const d = v.deterministic || {};
@@ -8252,6 +8269,8 @@ document.addEventListener('click', function (e) {
 let _extData = null;
 let _extCfg = null;
 let _extEditSection = '';
+let _extLibs = {};
+let _extDetail = null;
 
 function _extBool(v) { return v ? '开' : '关'; }
 
@@ -8316,47 +8335,72 @@ function _extDetailHtml(rows) {
   return h;
 }
 
-function _extSectionResultsHtml(rows, bench) {
-  const sec = _extEditSection || 'rules';
-  let h = '<hr><h3>' + (sec === 'rules' ? '规则验证明细' : (sec === 'ai' ? 'AI 双评明细' : '外部基准结果')) + '</h3>';
+function _extResultsFor(sec) {
+  const lib = (_extLibs || {})[sec] || {};
+  return lib.results || [];
+}
+
+function _extDetailHtml() {
+  if (!_extDetail) return '';
+  const sec = _extDetail.module;
+  const rows = _extResultsFor(sec);
+  const rec = rows[_extDetail.index];
+  if (!rec) return '';
+  let h = '<div class="signoff-auto"><h4>明细详情</h4>';
   if (sec === 'benchmark') {
-    if (!bench || !bench.status) return h + '<p class="signoff-hint">暂无基准记录。</p>';
-    h += '<p>status：' + esc(String(bench.status)) + '　valid：' + esc(String(bench.valid))
-      + '　记录数：' + esc(String(bench.n)) + '　来源：' + esc(String(bench.source || '-')) + '</p>';
-    return h;
+    h += '<p>问题：' + esc(String(rec.question || '')) + '</p>'
+      + '<p>结论：<b>' + esc(String(rec.verdict || '')) + '</b></p>'
+      + '<p>来源：' + esc(String(rec.source || '')) + '</p>'
+      + '<p>模式：' + esc(String(rec.mode || '')) + '　case：' + esc(String(rec.case_id || '')) + '</p>';
+  } else {
+    h += '<p>case_id：' + esc(String(rec.case_id || '')) + '</p>'
+      + '<p>模式：' + esc(String(rec.mode || '')) + '</p>'
+      + '<p>状态：' + esc(String(rec.status || '')) + '　权威：' + esc(String(rec.authority || '')) + '</p>'
+      + '<p>规则状态：' + esc(String(rec.deterministic_status || '-')) + '　需人类签署：' + esc(String(rec.human_required)) + '</p>'
+      + '<p>DSH：' + esc(String((rec.ai || {}).dsh || '-')) + '　Qwen：' + esc(String((rec.ai || {}).qwen || '-')) + '</p>';
   }
-  if (!rows.length) return h + '<p class="signoff-hint">暂无记录。</p>';
-  for (const r of rows) {
-    if (sec === 'rules') {
-      h += '<p><b>' + esc(String(r.case_id || '')) + '</b>　模式：' + esc(String(r.mode || ''))
-        + '　规则状态：' + esc(String(r.deterministic_status || r.status || '')) + '</p>';
-    } else {
-      h += '<p><b>' + esc(String(r.case_id || '')) + '</b>　模式：' + esc(String(r.mode || ''))
-        + '　状态：' + esc(String(r.status || '')) + '　权威：' + esc(String(r.authority || ''))
-        + '　DSH：' + esc(String((r.ai || {}).dsh || '-')) + '　Qwen：' + esc(String((r.ai || {}).qwen || '-')) + '</p>';
-    }
-  }
+  h += '<p><button class="ghost" data-ext-action="detail-back">← 返回明细</button></p></div>';
   return h;
+}
+
+function _extSectionResultsHtml() {
+  const sec = _extEditSection || 'rules';
+  const lib = (_extLibs || {})[sec] || {};
+  const title = { rules: '规则验证明细', ai: 'AI 双评明细', benchmark: '外部基准结果' }[sec] || '明细';
+  let h = '<hr><h3>' + title + '</h3>';
+  if (sec === 'benchmark') {
+    const sum = lib.summary || {};
+    h += '<p>status：' + esc(String(sum.status || '未记录')) + '　valid：' + esc(String(sum.valid))
+      + '　记录数：' + esc(String(sum.n || 0)) + '　来源：' + esc(String(sum.source || '-')) + '</p>';
+  }
+  const rows = lib.results || [];
+  if (!rows.length) return h + '<p class="signoff-hint">暂无记录。</p>';
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    const label = sec === 'benchmark'
+      ? (String(r.question || '').slice(0, 40) + ' / ' + String(r.verdict || ''))
+      : (String(r.case_id || '') + ' / ' + String(r.mode || ''));
+    h += '<p><button class="ghost" data-ext-action="detail" data-module="' + sec + '" data-index="' + i + '">' + esc(label) + '</button></p>';
+  }
+  return h + _extDetailHtml();
 }
 
 function renderExternalValidation() {
   const box = document.querySelector('#external-body');
   if (!box) return;
   const j = _extData || {};
-  const v = j.validation || {};
-  const rows = v.rows || [];
-  const b = j.benchmark || {};
   if (!_extEditSection) _extEditSection = 'rules';
   ['rules','ai','benchmark'].forEach(function (k) {
     const el = document.querySelector('#ext-tab-' + k);
     if (el) el.classList.toggle('active', k === _extEditSection);
   });
-  const _cnt = _extEditSection === 'benchmark' ? ((b && b.n) || 0) : rows.length;
-  let h = '<h3>外部验证 · ' + esc({rules:'规则验证', ai:'AI 双评', benchmark:'外部基准'}[_extEditSection] || _extEditSection) + '</h3>'
-    + '<p>当前库记录：' + esc(String(_cnt)) + '　人类签署：' + esc(String(j.signed_n || 0)) + ' 条</p>'
+  const rows = _extResultsFor(_extEditSection);
+  const name = { rules: '规则验证', ai: 'AI 双评', benchmark: '外部基准' }[_extEditSection] || _extEditSection;
+  let h = '<h3>外部验证 · ' + esc(name) + '</h3>'
+    + '<p>当前库记录：' + esc(String(rows.length)) + '</p>'
     + '<p>权威顺序：human_signoff &gt; external_benchmark &gt; ai_dual_review &gt; deterministic_rubric</p>'
     + _extEditorHtml()
-    + _extSectionResultsHtml(rows, b);
+    + _extSectionResultsHtml();
   box.innerHTML = h;
 }
 
@@ -8370,10 +8414,27 @@ async function loadExternalValidation() {
     _extData = j;
     const c = await api('/api/external/config');
     _extCfg = (c && c.config) || {};
+    _extLibs = {};
+    for (const m of ['rules','ai','benchmark']) {
+      const x = await api('/api/external/module/' + m);
+      _extLibs[m] = (x && x.lib) || {};
+    }
+    _extDetail = null;
     renderExternalValidation();
   } catch (e) {
     box.innerHTML = '<p class="signoff-hint">读取失败：' + esc(String(e && e.message || e)) + '</p>';
   }
+}
+
+function openExternalEditor(sec) {
+  _extEditSection = String(sec || '');
+  _extDetail = null;
+  renderExternalValidation();
+}
+
+function showExternalDetail(module, index) {
+  _extDetail = { module: String(module || ''), index: Number(index) };
+  renderExternalValidation();
 }
 
 function openExternalEditor(sec) {
@@ -8423,6 +8484,8 @@ document.addEventListener('click', function (e) {
   else if (a === 'edit') openExternalEditor(b.getAttribute('data-section') || '');
   else if (a === 'save') saveExternalConfig(b.getAttribute('data-section') || _extEditSection);
   else if (a === 'cancel') { _extEditSection = ''; renderExternalValidation(); }
+  else if (a === 'detail') { showExternalDetail(b.getAttribute('data-module') || '', b.getAttribute('data-index') || 0); }
+  else if (a === 'detail-back') { _extDetail = null; renderExternalValidation(); }
 });
 
 document.addEventListener('DOMContentLoaded', init);

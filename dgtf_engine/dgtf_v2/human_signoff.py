@@ -23,6 +23,44 @@ def _answer(pack: dict) -> str:
     return str(answer or "")
 
 
+def _json_file(path):
+    try:
+        p = Path(path)
+        return json.loads(p.read_text(encoding="utf-8")) if p.is_file() else {}
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def _combined_modules(pack: dict) -> dict:
+    p = pack if isinstance(pack, dict) else {}
+    rules = p.get("external_validation") or {}
+    q = str(p.get("question") or "")
+    rid = str(p.get("id") or "")
+    ai = {"status": "not_run", "note": "该产物未进入AI双评批次"}
+    try:
+        val = _json_file("docs/external_validation_latest.json")
+        for r in val.get("rows") or []:
+            if str(r.get("case_id") or "") == rid:
+                ai = {"status": r.get("status"), "authority": r.get("authority"),
+                      "ai": r.get("ai") or {}}
+                break
+    except Exception:  # noqa: BLE001
+        pass
+    bench = {"status": "not_matched", "note": "该产物未匹配到基准记录"}
+    try:
+        for line in Path("docs/external_benchmark_auto.jsonl").read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            r = json.loads(line)
+            if str(r.get("question") or "") == q:
+                bench = {"status": "ready", "verdict": r.get("verdict"),
+                         "source": r.get("source"), "mode": r.get("mode")}
+                break
+    except Exception:  # noqa: BLE001
+        pass
+    return {"rules": rules, "ai": ai, "benchmark": bench}
+
+
 def make_request(pack: dict, pending_dir=PENDING_DIR, persist: bool = True) -> dict:
     p = pack if isinstance(pack, dict) else {}
     text = _answer(p)
@@ -31,6 +69,7 @@ def make_request(pack: dict, pending_dir=PENDING_DIR, persist: bool = True) -> d
            "answer_sha": h, "question": p.get("question"),
            "answer_excerpt": text[:800],
            "external_validation": p.get("external_validation") or {},
+           "external_validation_modules": _combined_modules(p),
            "output_mode": p.get("output_mode") or "",
            "allowed_labels": list(LABELS),
            "authority": "human_signoff", "status": "pending"}
