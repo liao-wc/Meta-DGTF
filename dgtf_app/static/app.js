@@ -8406,30 +8406,30 @@ function selectSigned(id) {
   const title = document.querySelector('#detail-title');
   if (title) title.textContent = '已签署 · ' + rid + ' · ' + String(row.question || '');
   const body = document.querySelector('#detail-body');
-  const auto = (row.external_validation_modules)
-    ? _sigAutoHtml(row)
-    : _sigAutoHtml(row);
+  const auto = _sigAutoHtml(row);
+  const traceHtml = row.artifact_trace ? ('<div class="signoff-auto"><h4>产物追溯</h4>'
+    + '<p>run_id：' + _sigEsc(row.artifact_trace.run_id || row.run_id || '') + '</p>'
+    + '<p>md sha256：' + _sigEsc(row.artifact_trace.md_sha256 || '-') + '</p>'
+    + '<p>packed sha256：' + _sigEsc(row.artifact_trace.packed_sha256 || '-') + '</p>'
+    + '<p>record_hash：' + _sigEsc(row.record_hash || '-') + '</p>'
+    + '<p>签名：' + _sigEsc((row.signature || {}).alg || '未签名')
+    + ' / ' + _sigEsc((row.signature || {}).key_id || '-') + '</p>'
+    + '<p>签名类型：' + ((row.signature || {}).alg === 'ed25519-human' ? 'human-signed' : 'app-signed（旧本机签名）') + '</p></div>') : '';
+  const tsHtml = (row.trusted_timestamp && row.trusted_timestamp.provider) ? ('<div class="signoff-auto"><h4>可信时间戳</h4>'
+    + '<p>状态：' + _sigEsc(row.trusted_timestamp.status || '-') + '　provider：' + _sigEsc(row.trusted_timestamp.provider || '-') + '</p>'
+    + '<p>时间：' + _sigEsc(row.trusted_timestamp.timestamp_utc || '-') + '</p>'
+    + '<p class="signoff-hint">' + _sigEsc(row.trusted_timestamp.note || '') + '</p></div>') : '';
   if (body) body.innerHTML = '<h3>已签署产物</h3>'
     + '<p>run_id：' + _sigEsc(row.run_id || '') + '</p>'
     + '<p>问题：' + _sigEsc(row.question || '') + '</p>'
     + '<p>答案摘要：' + _sigEsc(row.answer_excerpt || '（空）') + '</p>'
     + auto
     + '<div class="signoff-auto"><h4>综合评语</h4><p>' + _sigEsc(_sigOverallComment(row)) + '</p></div>'
+    + traceHtml
+    + tsHtml
     + '<p>人类结论：<b>' + _sigEsc(row.label || '') + '</b></p>'
     + '<p>签署人：' + _sigEsc(row.reviewer || '') + '　时间：' + _sigEsc(row.signed_at || '') + '</p>'
     + '<p>备注：' + _sigEsc(row.comment || '无') + '</p>'
-    + (row.artifact_trace ? ('<div class="signoff-auto"><h4>产物追溯</h4>'
-        + '<p>run_id：' + _sigEsc(row.artifact_trace.run_id || row.run_id || '') + '</p>'
-        + '<p>md sha256：' + _sigEsc(row.artifact_trace.md_sha256 || '-') + '</p>'
-        + '<p>packed sha256：' + _sigEsc(row.artifact_trace.packed_sha256 || '-') + '</p>'
-        + '<p>record_hash：' + _sigEsc(row.record_hash || '-') + '</p>'
-        + '<p>签名：' + _sigEsc((row.signature || {}).alg || '未签名')
-        + ' / ' + _sigEsc((row.signature || {}).key_id || '-') + '</p>'
-        + '<p>签名类型：' + ((row.signature || {}).alg === 'ed25519-human' ? 'human-signed' : 'app-signed（旧本机签名）') + '</p></div>') : '')
-    + ((row.trusted_timestamp && row.trusted_timestamp.provider) ? ('<div class="signoff-auto"><h4>可信时间戳</h4>'
-        + '<p>状态：' + _sigEsc(row.trusted_timestamp.status || '-') + '　provider：' + _sigEsc(row.trusted_timestamp.provider || '-') + '</p>'
-        + '<p>时间：' + _sigEsc(row.trusted_timestamp.timestamp_utc || '-') + '</p>'
-        + '<p class="signoff-hint">' + _sigEsc(row.trusted_timestamp.note || '') + '</p></div>') : '')
     + '<p>权威：human_signoff（最高）</p>';
   det.classList.remove('hidden');
 }
