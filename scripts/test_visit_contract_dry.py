@@ -15,6 +15,6 @@ for c in cs:
 ans=d.get('route_answer_contract') or {}
 assert ans.get('user_question'), ans
 assert len(ans.get('answer_must_include') or [])>=3, ans
-src=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.3.1.py').read_text(encoding='utf-8')
+src=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py').read_text(encoding='utf-8')
 assert 'visit_contract' in src and 'from dgtf_v2.visit_contract import' in src
 print('TOTAL 0 FAIL visit contract dry trace')

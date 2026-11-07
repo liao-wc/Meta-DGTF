@@ -10,7 +10,7 @@ ans=str((d.get('answer_summary') or {}).get('answer') or '')
 cs=[str(x) for x in extract(str(d.get('question') or ''), d.get('views') or {}, ans)]
 conf=detect_conflicts(cs, ans)
 assert any(c.get('kind')=='candidate_vs_answer' for c in conf), conf
-engine=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.3.1.py').read_text(encoding='utf-8')
+engine=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py').read_text(encoding='utf-8')
 assert '_asum_conf' in engine and '_q_conf' in engine
 out={'schema':'dgtf.candidate_vs_answer_conflict.v1','pack':'outputs/20261105_031147_如何理解创造与秩序的关系.packed.json','conflicts':conf}
 p=ROOT/'docs/candidate_vs_answer_conflict_latest.json'; p.write_text(json.dumps(out,ensure_ascii=False,indent=1),encoding='utf-8')

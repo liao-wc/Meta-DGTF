@@ -35,7 +35,7 @@ def run_engine(cand, question, dry=True, max_tokens=20000, max_minutes=3, resume
     if dry:
         env['DGTF_DRY_LAYERS']='1'
     log=ROOT/'_audit_tmp'/('big_spiral_'+cand['route']+'.out')
-    cmd=[sys.executable,'-u',str(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.3.1.py'),
+    cmd=[sys.executable,'-u',str(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py'),
          question,'--config','dgtf_config.yaml','--route',cand['cli'],
          '--rounds','1','--web','off','--max-tokens',str(max_tokens),'--max-minutes',str(max_minutes)]
     if resume_ckpt:

@@ -23,7 +23,7 @@ assert any(r['action']=='jump_request' for r in s.trace), s.trace
 for p in ('descend','dialectic','ascend'):
     s.request_policy(p, '测试任意 policy 跳')
 assert [r['to'] for r in s.trace if r['action']=='jump_policy']==['descend','dialectic','ascend']
-engine=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.3.1.py').read_text(encoding='utf-8')
+engine=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py').read_text(encoding='utf-8')
 assert 'DGTF_JUMP_PLAN' in engine
 assert 'take_jump()' in engine
 assert '_ls_queue.insert(_ls_i, _lt)' in engine
