@@ -62,8 +62,10 @@ def main():
     ap.add_argument('--out',default='docs/external_benchmark_latest.json')
     ap.add_argument('--timeout',type=int,default=180)
     ap.add_argument('--reuse',action='store_true',help='score existing newest outputs; do not rerun engine')
+    ap.add_argument('--keep-signoff',action='store_true',help='keep pending signoff requests created by benchmark runs')
     a=ap.parse_args()
     cases=json.loads((ROOT/a.cases).read_text(encoding='utf-8'))
+    started=time.time()
     results=[]
     for c in cases['cases']:
         print('RUN',c['id'],flush=True)
@@ -85,6 +87,15 @@ def main():
             results.append({'id':c['id'],'question':c['question'],'reference':c.get('reference'),
                             'answer':'','score':'timeout','seconds':a.timeout,'returncode':None,
                             'source':c.get('source'),'source_url':c.get('source_url')})
+    cleaned=0
+    if not a.keep_signoff and not a.reuse:
+        pd=ROOT/'docs/human_signoff_pending'
+        if pd.is_dir():
+            for f in pd.glob('*.json'):
+                try:
+                    if f.stat().st_mtime >= started-2:
+                        f.unlink(); cleaned += 1
+                except Exception: pass
     n=len(results); passed=sum(1 for r in results if r['score']=='pass')
     strict=sum(1 for r in results if r.get('strict_pass'))
     out={'schema':'dgtf.external_benchmark_run.v1','name':cases.get('name'),
@@ -93,6 +104,7 @@ def main():
          'human_reference':False,'n':n,'pass':passed,'fail':n-passed,
          'strict_pass':strict,'score':round(passed/n,4) if n else 0,
          'metric':'reference_answer_present (strict_pass separate)',
+         'signoff_requests_cleaned':cleaned,
          'results':results,
          'note':'GSM8K public questions; reference answers are external; engine answer parsed deterministically; no AI judge'}
     (ROOT/a.out).write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding='utf-8')
