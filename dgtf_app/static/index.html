@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.4.1-stable">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.4.1-stable">
-<link rel="stylesheet" href="/static/style.css?v=2.4.1-stable">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.4.1-closebtn">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.4.1-closebtn">
+<link rel="stylesheet" href="/static/style.css?v=2.4.1-closebtn">
 </head>
 <body class="stage-empty">
 
@@ -34,6 +34,15 @@
     </svg>
   </button>
 
+</div>
+
+<div class="corner-actions right">
+  <button id="close-service-btn" class="icon-btn close-service" data-tip="关闭服务（停止 App 和 LAN TSA）" aria-label="关闭服务">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M12 3v8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <path d="M6.2 6.3a8 8 0 1 0 11.6 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+  </button>
 </div>
 
 <!-- 抽屉：只放**按钮**（点一个 → 对应的面板全屏铺开，见 #sheet） -->
@@ -589,6 +598,6 @@
 
 
 
-<script src="/static/app.js?v=2.4.1-stable"></script>
+<script src="/static/app.js?v=2.4.1-closebtn"></script>
 </body>
 </html>

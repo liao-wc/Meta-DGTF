@@ -536,3 +536,4 @@
 | C528 | 干净目录安装验证：install.ps1 + health + 2.4.1 | test | docs/clean_install_latest.json | mechanism |
 | C529 | 用户管理UI：浏览器添加/角色/停用/enforce切换 | test | docs/users_ui_latest.json | mechanism |
 | C530 | 关闭标签只提示；停服务仅显式按钮 | test | scripts/test_explicit_close.py | mechanism |
+| C531 | 首屏右上角关闭按钮：确认后停App+TSA | test | docs/close_button_latest.json | mechanism |

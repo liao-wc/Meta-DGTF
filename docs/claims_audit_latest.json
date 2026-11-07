@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 523,
+ "n": 524,
  "counts": {
-  "mechanism": 383,
+  "mechanism": 384,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -5292,6 +5292,16 @@
    "status": "mechanism",
    "paths": [
     "scripts/test_explicit_close.py"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C531",
+   "status": "mechanism",
+   "paths": [
+    "docs/close_button_latest.json"
    ],
    "exists": 1,
    "missing": [],
