@@ -18,6 +18,34 @@ def stage_artifacts(md: str | Path, packed: str | Path,
             "staged": smd.is_file() and spk.is_file()}
 
 
+def publish_stage_dir(stage_dir, final_dir, md: str | Path) -> dict:
+    """staging 目录整体发布：先审计，通过才移动到正式目录。"""
+    import json
+    from dgtf_v2.audit_stages import audit_post_output
+    sd = Path(stage_dir); fd = Path(final_dir); md = Path(md)
+    pk = md.with_name(md.stem + ".packed.json")
+    audit = audit_post_output(md, pk)
+    if audit.get("status") == "fail":
+        try:
+            (sd / "BLOCKED.json").write_text(json.dumps({"audit": audit}, ensure_ascii=False, indent=2), encoding="utf-8")
+        except Exception:  # noqa: BLE001
+            pass
+        return {"schema": "dgtf.publication_result.v1", "published": False,
+                "audit": audit, "staged_md": str(md), "final_dir": str(fd)}
+    try:
+        (md.with_name(md.stem + ".audit.json")).write_text(
+            json.dumps(audit, ensure_ascii=False, indent=2), encoding="utf-8")
+    except Exception:  # noqa: BLE001
+        pass
+    fd.mkdir(parents=True, exist_ok=True)
+    for p in list(sd.iterdir()):
+        if p.is_file():
+            shutil.move(str(p), str(fd / p.name))
+    return {"schema": "dgtf.publication_result.v1", "published": True,
+            "audit": audit, "final_md": str(fd / md.name),
+            "final_packed": str(fd / pk.name)}
+
+
 def publish(stage_info: dict, final_md: str | Path, final_packed: str | Path,
             audit=None) -> dict:
     smd = Path(stage_info.get("md") or ""); spk = Path(stage_info.get("packed") or "")
