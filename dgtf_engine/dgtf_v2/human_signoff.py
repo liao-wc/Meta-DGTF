@@ -29,6 +29,7 @@ def make_request(pack: dict, pending_dir=PENDING_DIR, persist: bool = True) -> d
     h = hashlib.sha256((str(p.get("id") or "") + "\n" + text).encode("utf-8")).hexdigest()[:16]
     req = {"schema": "dgtf.human_signoff_request.v1", "run_id": p.get("id"),
            "answer_sha": h, "question": p.get("question"),
+           "answer_excerpt": text[:800],
            "allowed_labels": list(LABELS),
            "authority": "human_signoff", "status": "pending"}
     if persist and req.get("run_id"):
