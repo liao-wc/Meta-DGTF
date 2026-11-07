@@ -6,6 +6,7 @@ from dgtf_v2.human_signoff import make_request,sign,lookup,list_requests
 td=Path(tempfile.mkdtemp()); pend=td/'pending'; sgn=td/'signed'; led=td/'ledger.json'
 req=make_request({'id':'r1','question':'q','answer_summary':{'answer':'a'}},pending_dir=pend)
 assert req['status']=='pending' and (pend/'r1.json').is_file(), req
+assert 'answer_excerpt' in req and req['answer_excerpt']=='a', req
 r=sign(req,'reviewer-1','partial','人评',led,pending_dir=pend,signed_dir=sgn)
 assert r['authority']=='human_signoff' and lookup('r1',led)['label']=='partial'
 assert not (pend/'r1.json').exists() and (sgn/'r1.json').is_file()
