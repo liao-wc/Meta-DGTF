@@ -13,8 +13,31 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 
 SYSTEM = "你是回答者，不是流程记录员。"
 
+def _needs_ontology(question: str) -> bool:
+    q = str(question or "")
+    # 只在题目本身涉及秩序/创造/道生/过程哲学时启用本体论要求；
+    # 事实、算术、决策题直接回答，避免把“秩序/创造”套到所有题上。
+    keys = ("秩序", "创造", "道生", "涌现", "本体", "本体论", "DGTF",
+            "creation", "order", "emergent")
+    return any(k.lower() in q.lower() for k in keys)
+
+
 def build_prompt(question: str, material: list, anchors: bool = True) -> str:
     mats = "\n- ".join(str(x)[:220] for x in (material or [])[:5])
+    if not _needs_ontology(question):
+        return (
+            "问题：" + str(question) + "\n\n"
+            "材料：\n- " + mats + "\n\n"
+            "要求：\n"
+            "1. 先直接给出最终答案/判断；计算题只给最终数字。\n"
+            "2. 再给 2-4 条关键理由；不要写过程账本或流程报告。\n"
+            "3. 材料不足时明确说不能判定，不得编造。\n"
+            "4. 不得把材料中的具体观察当作已证事实；若使用，标注[材料未证]，"
+            "不得作为核心论证支点。\n"
+            "5. 不得提账本、子问题、DGTF。\n"
+            "5. 200–500字。\n"
+            "6. 结尾列出仍未证的前提。\n"
+        )
     p = (
         "问题：" + str(question) + "\n\n"
         "材料：\n- " + mats + "\n\n"

@@ -1,0 +1,23 @@
+{
+  "ok": true,
+  "benchmark": "GSM8K-public-mini-v1",
+  "before": {
+    "n": 3,
+    "strict_pass": 2,
+    "score": 0.6666666666666666,
+    "reference_present": 3
+  },
+  "after": {
+    "n": 3,
+    "strict_pass": 3,
+    "score": 1.0,
+    "reference_present": 3
+  },
+  "changes": [
+    "standalone_synthesis: factual/math direct prompt (no forced order/creation ontology)",
+    "answer_directness: extract final numeric/answer from generated text, preserve answer_full",
+    "report_v2: conclusion uses direct answer for explicit direct-answer requests"
+  ],
+  "evidence": "docs/external_benchmark_latest.json",
+  "note": "same 3 external GSM8K questions; strict final-answer improved 2/3 -> 3/3"
+}
