@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.4.0-signlibs">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.4.0-signlibs">
-<link rel="stylesheet" href="/static/style.css?v=2.4.0-signlibs">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.4.0-signlibs2">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.4.0-signlibs2">
+<link rel="stylesheet" href="/static/style.css?v=2.4.0-signlibs2">
 </head>
 <body class="stage-empty">
 
@@ -255,9 +255,9 @@
 
     <section id="view-signoff" class="panel sheet-page">
       <div class="searchbar tight">
-        <button id="signoff-tab-pending" class="ghost" onclick="openSignoffLib('pending')" data-tip="待签署产物库">待签署库（<span id="signoff-pending-count">0</span>）</button>
-        <button id="signoff-tab-signed" class="ghost" onclick="openSignoffLib('signed')" data-tip="已签署产物库">已签署库（<span id="signoff-signed-count">0</span>）</button>
-        <button id="signoff-refresh" class="ghost" onclick="loadSignoff()" data-tip="重新读取待签署请求与签署记录">刷新</button>
+        <button id="signoff-tab-pending" class="ghost" data-sig-action="lib-pending" data-tip="待签署产物库">待签署库（<span id="signoff-pending-count">0</span>）</button>
+        <button id="signoff-tab-signed" class="ghost" data-sig-action="lib-signed" data-tip="已签署产物库">已签署库（<span id="signoff-signed-count">0</span>）</button>
+        <button id="signoff-refresh" class="ghost" data-sig-action="refresh" data-tip="重新读取待签署请求与签署记录">刷新</button>
       </div>
       <div id="signoff-body" class="scroll" style="padding:12px 18px"></div>
     </section>
@@ -570,6 +570,6 @@
 
 
 
-<script src="/static/app.js?v=2.4.0-signlibs"></script>
+<script src="/static/app.js?v=2.4.0-signlibs2"></script>
 </body>
 </html>
