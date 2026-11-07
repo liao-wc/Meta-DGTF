@@ -1,8 +1,13 @@
 {
   "ok": true,
-  "run_id": "20261106_182411",
   "comment_shown": true,
   "human_signed": true,
-  "signature_alg": "ed25519-human",
-  "detail_visible": true
+  "order": {
+    "comment_last_before_trace": true,
+    "trace": 1247,
+    "trusted": 1434,
+    "human": 1547,
+    "remark": 1590
+  },
+  "ordered": true
 }
