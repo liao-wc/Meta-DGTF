@@ -26,9 +26,9 @@
   "guardian": {
     "enabled": true,
     "model": "deepseek-chat",
+    "runner": "app-dsh-headless",
     "require_self_eval": true,
     "require_pass_for_signoff": false,
-    "timeout_sec": 120,
-    "runner": "app-dsh-headless"
+    "timeout_sec": 120
   }
 }

@@ -555,3 +555,4 @@
 | C548 | 签署请求答案摘要/answer_sha 绑定真实答案；链路顺序 bridge→guardian→human | test | docs/link_audit_latest.json | mechanism |
 | C549 | DSH Agent总验证由App DSH headless Agent进程执行，失败才回退模型；含产物自评 | test | docs/dsh_agent_guardian_pipeline_latest.json | mechanism |
 | C550 | App发布文档一致性：release note/CHANGELOG/NAMING/cache tag全部对齐2.4.1 | test | docs/dsh_agent_guardian_pipeline_latest.json | mechanism |
+| C551 | 外部验证四模块均有独立页/库/配置：概况/筛选/详情/导出/保存/人类状态 | test | docs/external_modules_advanced.json | mechanism |

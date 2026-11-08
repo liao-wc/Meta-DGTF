@@ -9850,6 +9850,34 @@ class Handler(BaseHTTPRequestHandler):
                 _libp = APP_DIR.parent / "docs" / "external_libs" / (_name + ".json")
                 _lib = json.loads(_libp.read_text(encoding="utf-8")) if _libp.is_file() else {}
                 _cfg = _ext_load().get(_name) or {}
+                if True:
+                    _root = APP_DIR.parent
+                    _human = {}
+                    try:
+                        _led = json.loads((_root / "docs" / "human_signoff_ledger.json").read_text(encoding="utf-8"))
+                        for _r in _led if isinstance(_led, list) else []:
+                            _rid = str(_r.get("run_id") or "")
+                            if _rid:
+                                _human[_rid] = {"status": "signed", "label": _r.get("label") or "",
+                                                "signed_at": _r.get("signed_at") or "",
+                                                "reviewer": _r.get("reviewer") or ""}
+                    except Exception:  # noqa: BLE001
+                        pass
+                    for _sub, _st in (("human_signoff_pending", "pending"), ("human_signoff_signed", "signed")):
+                        try:
+                            for _f in (_root / "docs" / _sub).glob("*.json"):
+                                _x = json.loads(_f.read_text(encoding="utf-8"))
+                                _rid = str(_x.get("run_id") or _f.stem)
+                                _human.setdefault(_rid, {"status": _st, "label": _x.get("label") or "",
+                                                         "signed_at": _x.get("signed_at") or "",
+                                                         "reviewer": _x.get("reviewer") or ""})
+                        except Exception:  # noqa: BLE001
+                            pass
+                    for _row in _lib.get("results") or []:
+                        if isinstance(_row, dict):
+                            _key = str(_row.get("run_id") or _row.get("case_id") or "")
+                            _row["human_signoff"] = _human.get(_key,
+                                                               {"status": "none", "label": "", "signed_at": "", "reviewer": ""})
                 return self._json({"ok": True, "module": _name, "config": _cfg, "lib": _lib})
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 500)
