@@ -1,0 +1,170 @@
+{
+  "schema": "dgtf.v2_b_closure_ab.v1",
+  "ts": "2026-11-08T23:26:29",
+  "cases": [
+    {
+      "domain": "环境",
+      "question": "欧盟机构称几乎确定2026年全球升温超1.5°C，这对气候治理意味着什么？请给出机制、风险、可证伪条件与评估指标。"
+    },
+    {
+      "domain": "哲学",
+      "question": "AI 治理应如何从中国古代经典寻找思想资源？请给出原则、风险与证伪条件。"
+    },
+    {
+      "domain": "历史",
+      "question": "2026 北京公众考古季的考古发现对理解汉晋时期北京地区有何意义？请给出证据边界与证伪条件。"
+    }
+  ],
+  "pairs": [
+    {
+      "domain": "环境",
+      "legacy": {
+        "mode": "legacy",
+        "domain": "环境",
+        "ok": true,
+        "rc": 0,
+        "pack": "_audit_tmp\\v2_b_closure\\legacy_环境\\20261108_232053_欧盟机构称几乎确定2026年全球升温超1.packed.json",
+        "execution_plane": "v2",
+        "layer_executor": "v1_adapter",
+        "v2_note": "Phase 1：V2 owns orchestration; V1 only generates a layer",
+        "calls": 5,
+        "tokens": 5846,
+        "answer_source": "v2_composer",
+        "answer_quality": "unverified",
+        "answer_ready": false,
+        "answer_chars": 240,
+        "answer_head": "直接回答：当前四层没有给出可直接判定的答案；只能报告已确定的部分、未判定部分与残余风险。\n\n整合后的回答：\n- 当前四层没有给出可直接判定的答案；只能报告已确定的部分、未判定部分与残余风险。\n\n已确定：\n- 四层已执行，但未形成确定性结论\n\n未判定/空白：\n- F5 保留一个未决边界，避免把发散误当结论\n\n保留张力：\n- 暂无\n\n残余风险：\n- 尚无外部证据闭环，结论仍可能被新证据推翻\n\n证伪条件：若出现与当前直接回答相矛盾的可观察证据，或关键未判定项被证实，本回答应被推翻。",
+        "audit_missing": []
+      },
+      "standalone": {
+        "mode": "standalone",
+        "domain": "环境",
+        "ok": true,
+        "rc": 0,
+        "pack": "_audit_tmp\\v2_b_closure\\standalone_环境\\20261108_232215_欧盟机构称几乎确定2026年全球升温超1.packed.json",
+        "execution_plane": "v2",
+        "layer_executor": "v2_standalone",
+        "v2_note": "B closure: V2 standalone runner; no V1 engine/preflight/layer runner",
+        "calls": 5,
+        "tokens": 8918,
+        "answer_source": "v2_composer",
+        "answer_quality": "unverified",
+        "answer_ready": false,
+        "answer_chars": 221,
+        "answer_head": "直接回答：当前四层没有给出可直接判定的答案；只能报告已确定的部分、未判定部分与残余风险。\n\n整合后的回答：\n- 当前四层没有给出可直接判定的答案；只能报告已确定的部分、未判定部分与残余风险。\n\n已确定：\n- 四层已执行，但未形成确定性结论\n\n未判定/空白：\n- 暂无\n\n保留张力：\n- 暂无\n\n残余风险：\n- 尚无外部证据闭环，结论仍可能被新证据推翻\n\n证伪条件：若出现与当前直接回答相矛盾的可观察证据，或关键未判定项被证实，本回答应被推翻。",
+        "audit_missing": []
+      },
+      "checks": {
+        "both_ok": true,
+        "standalone_executor": true,
+        "standalone_source": true,
+        "standalone_contract": true,
+        "quality_not_worse": true,
+        "answer_not_empty": true,
+        "tokens_not_higher": true
+      }
+    },
+    {
+      "domain": "哲学",
+      "legacy": {
+        "mode": "legacy",
+        "domain": "哲学",
+        "ok": true,
+        "rc": 0,
+        "pack": "_audit_tmp\\v2_b_closure\\legacy_哲学\\20261108_232238_AI治理应如何从中国古代经典寻找思想资.packed.json",
+        "execution_plane": "v2",
+        "layer_executor": "v1_adapter",
+        "v2_note": "Phase 1：V2 owns orchestration; V1 only generates a layer",
+        "calls": 7,
+        "tokens": 7719,
+        "answer_source": "v2_composer",
+        "answer_quality": "unverified",
+        "answer_ready": false,
+        "answer_chars": 237,
+        "answer_head": "直接回答：当前四层没有给出可直接判定的答案；只能报告已确定的部分、未判定部分与残余风险。\n\n整合后的回答：\n- 当前四层没有给出可直接判定的答案；只能报告已确定的部分、未判定部分与残余风险。\n\n已确定：\n- 四层已执行，但未形成确定性结论\n\n未判定/空白：\n- 问题包含未决/判断词，等待证据与边界\n\n保留张力：\n- 暂无\n\n残余风险：\n- 尚无外部证据闭环，结论仍可能被新证据推翻\n\n证伪条件：若出现与当前直接回答相矛盾的可观察证据，或关键未判定项被证实，本回答应被推翻。",
+        "audit_missing": []
+      },
+      "standalone": {
+        "mode": "standalone",
+        "domain": "哲学",
+        "ok": true,
+        "rc": 0,
+        "pack": "_audit_tmp\\v2_b_closure\\standalone_哲学\\20261108_232353_AI 治理应如何从中国古代经典寻找思想资.packed.json",
+        "execution_plane": "v2",
+        "layer_executor": "v2_standalone",
+        "v2_note": "B closure: V2 standalone runner; no V1 engine/preflight/layer runner",
+        "calls": 5,
+        "tokens": 8487,
+        "answer_source": "v2_composer",
+        "answer_quality": "unverified",
+        "answer_ready": false,
+        "answer_chars": 221,
+        "answer_head": "直接回答：当前四层没有给出可直接判定的答案；只能报告已确定的部分、未判定部分与残余风险。\n\n整合后的回答：\n- 当前四层没有给出可直接判定的答案；只能报告已确定的部分、未判定部分与残余风险。\n\n已确定：\n- 四层已执行，但未形成确定性结论\n\n未判定/空白：\n- 暂无\n\n保留张力：\n- 暂无\n\n残余风险：\n- 尚无外部证据闭环，结论仍可能被新证据推翻\n\n证伪条件：若出现与当前直接回答相矛盾的可观察证据，或关键未判定项被证实，本回答应被推翻。",
+        "audit_missing": []
+      },
+      "checks": {
+        "both_ok": true,
+        "standalone_executor": true,
+        "standalone_source": true,
+        "standalone_contract": true,
+        "quality_not_worse": true,
+        "answer_not_empty": true,
+        "tokens_not_higher": true
+      }
+    },
+    {
+      "domain": "历史",
+      "legacy": {
+        "mode": "legacy",
+        "domain": "历史",
+        "ok": true,
+        "rc": 0,
+        "pack": "_audit_tmp\\v2_b_closure\\legacy_历史\\20261108_232422_2026北京公众考古季的考古发现对理解.packed.json",
+        "execution_plane": "v2",
+        "layer_executor": "v1_adapter",
+        "v2_note": "Phase 1：V2 owns orchestration; V1 only generates a layer",
+        "calls": 7,
+        "tokens": 6742,
+        "answer_source": "v2_composer",
+        "answer_quality": "unverified",
+        "answer_ready": false,
+        "answer_chars": 240,
+        "answer_head": "直接回答：当前四层没有给出可直接判定的答案；只能报告已确定的部分、未判定部分与残余风险。\n\n整合后的回答：\n- 当前四层没有给出可直接判定的答案；只能报告已确定的部分、未判定部分与残余风险。\n\n已确定：\n- 四层已执行，但未形成确定性结论\n\n未判定/空白：\n- F5 保留一个未决边界，避免把发散误当结论\n\n保留张力：\n- 暂无\n\n残余风险：\n- 尚无外部证据闭环，结论仍可能被新证据推翻\n\n证伪条件：若出现与当前直接回答相矛盾的可观察证据，或关键未判定项被证实，本回答应被推翻。",
+        "audit_missing": []
+      },
+      "standalone": {
+        "mode": "standalone",
+        "domain": "历史",
+        "ok": true,
+        "rc": 0,
+        "pack": "_audit_tmp\\v2_b_closure\\standalone_历史\\20261108_232628_2026 北京公众考古季的考古发现对理解.packed.json",
+        "execution_plane": "v2",
+        "layer_executor": "v2_standalone",
+        "v2_note": "B closure: V2 standalone runner; no V1 engine/preflight/layer runner",
+        "calls": 5,
+        "tokens": 8015,
+        "answer_source": "v2_composer",
+        "answer_quality": "unverified",
+        "answer_ready": false,
+        "answer_chars": 1186,
+        "answer_head": "直接回答：候选解释A（都城连续性）：若2026季公布的是蓟城/广阳郡治外围的汉—魏晋居址、道路、水井与砖瓦堆积，则可支持“北京城区自汉至晋为幽州核心聚落、城址位置长期稳定”的连续性假设，但仅能证明聚落重心不迁，不能证明城墙范围不变。；候选解释B（葬俗与人群）：若发现汉末至魏晋砖室墓、带鲜卑或乌桓文化因素的器物组合（如陶罐、铁刀、带具、马具），则可作为北京地区处于中原王朝边郡与北方族群互动带上的物质证据，但单座墓葬不能推断族群身份。；候选解释C（经济与技术）：若出现铁农具、窖藏钱币（五铢、货泉、剪轮钱）、陶窑与冶铸遗存，可支持汉晋时期北京地区农业—手工业—货币经济与中原同步波动的判断，并对“边地经济衰退”叙事构成部分修正。；候选解释D（行政与礼制）：若发现官署建筑构件、封泥、印章、带字砖铭或等级化墓葬，可细化广阳郡/燕国—幽州行政建置的物质对应关系，但需与传世文献（《汉书·地理志》《晋书·地理志》）互证而非单向推断。\n\n整合后的回答：\n- 候选解释A（都城连续性）：若2026季公布的是蓟城/广阳郡治外围的汉—魏晋居址、道路、水井与砖瓦堆积，则可支持“北京城区自汉至晋为幽州核心聚落、城址位",
+        "audit_missing": []
+      },
+      "checks": {
+        "both_ok": true,
+        "standalone_executor": true,
+        "standalone_source": true,
+        "standalone_contract": true,
+        "quality_not_worse": true,
+        "answer_not_empty": true,
+        "tokens_not_higher": true
+      }
+    }
+  ],
+  "checks": {
+    "all_pairs_ok": true,
+    "all_standalone": true,
+    "all_contract": true
+  },
+  "ok": true
+}
