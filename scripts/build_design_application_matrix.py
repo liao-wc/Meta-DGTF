@@ -14,7 +14,7 @@ items=[
  {'id':'output_scheduler','status':'applied','evidence':'engine_bridge default mode hybrid; output_scheduler.py','default': 'hybrid' in bridge},
  {'id':'early_solve','status':'applied','evidence':'DGTF_EARLY_SOLVE default on; real pack early_solved=true; explicit 0/off disables','default_enabled': 'DGTF_EARLY_SOLVE", "0"' not in src},
  {'id':'quality_verified_semantics','status':'applied','evidence':'docs/quality_definition_latest.json','keys':list((qdef.get('answer_quality') or {}).keys())},
- {'id':'dynamic_min_rounds','status':'opt_in','evidence':'docs/dynamic_min_rounds_design_20261031.md: config opt-in for cost/compat','default_enabled':False},
+ {'id':'dynamic_min_rounds','status':'applied','evidence':'DEFAULT_CONFIG min_rounds_judgeable=True; target layers 1/both >=3; explicit false disables','default_enabled':True},
  {'id':'human_signoff','status':'external','evidence':'人类签署最高权；AI 不代签'},
  {'id':'external_validation','status':'applied_when_configured','evidence':'external_pipeline / engine_bridge'},
 ]

@@ -1,6 +1,6 @@
 {
   "schema": "dgtf.design_application_matrix.v1",
-  "generated_at": "2026-11-08T17:52:47+08:00",
+  "generated_at": "2026-11-08T17:55:44+08:00",
   "items": [
     {
       "id": "layer_state_machine",
@@ -56,9 +56,9 @@
     },
     {
       "id": "dynamic_min_rounds",
-      "status": "opt_in",
-      "evidence": "docs/dynamic_min_rounds_design_20261031.md: config opt-in for cost/compat",
-      "default_enabled": false
+      "status": "applied",
+      "evidence": "DEFAULT_CONFIG min_rounds_judgeable=True; target layers 1/both >=3; explicit false disables",
+      "default_enabled": true
     },
     {
       "id": "human_signoff",
