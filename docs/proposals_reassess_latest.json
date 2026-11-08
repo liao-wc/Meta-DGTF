@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ts": 1794148495.384893,
+ "ts": 1794170111.04033,
  "reviewed": 0,
  "updated": 0,
  "closed": 0,
@@ -8,10 +8,35 @@
  "skipped": 4,
  "details": [],
  "knowledge": {
-  "reviewed": 0,
-  "updated": 0,
+  "reviewed": 6,
+  "updated": 6,
   "closed": 0,
   "skipped": 55,
-  "details": []
+  "details": [
+   {
+    "id": "prop-kn-4ff3cc6d2c4b9262",
+    "triage": "observe"
+   },
+   {
+    "id": "prop-kn-565136d2ee3d1c06",
+    "triage": "observe"
+   },
+   {
+    "id": "prop-kn-a538785969917ce9",
+    "triage": "observe"
+   },
+   {
+    "id": "prop-kn-aa82b7e572f014b5",
+    "triage": "observe"
+   },
+   {
+    "id": "prop-kn-e22db79a63e6f6e7",
+    "triage": "observe"
+   },
+   {
+    "id": "prop-kn-f5e8993a35b774c3",
+    "triage": "observe"
+   }
+  ]
  }
 }
