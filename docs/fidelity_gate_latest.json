@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.fidelity_gate.v1",
- "ts": "2026-11-08 08:42:04",
+ "ts": "2026-11-08 08:55:41",
  "checks": [
   {
    "name": "trace_invariants",
@@ -34,7 +34,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/claims_audit.py --json docs/claims_audit_latest.json",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 536,\n \"counts\": {\n  \"mechanism\": 396,\n  \"speculative\": 5,\n  \"metaphor\": 1,\n  \"partial\": 9,\n  \"refuted\": 125\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 5,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
+    "stdout_tail": "{\n \"n\": 537,\n \"counts\": {\n  \"mechanism\": 397,\n  \"speculative\": 5,\n  \"metaphor\": 1,\n  \"partial\": 9,\n  \"refuted\": 125\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 5,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
     "stderr_tail": ""
    }
   },
@@ -115,7 +115,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_dao_eml_ab.py",
     "rc": 0,
-    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"1\": 0,\n   \"0\": 0,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"all\": 1,\n   \"1\": 0,\n   \"0\": 0,\n   \"both\": 1\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -1515,6 +1515,15 @@
    }
   },
   {
+   "name": "external_guardian",
+   "result": {
+    "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_external_guardian.py",
+    "rc": 0,
+    "stdout_tail": "TOTAL 0 FAIL external guardian: three validations aggregate, then human signoff; App page shows guardian\n",
+    "stderr_tail": ""
+   }
+  },
+  {
    "name": "external_pipeline",
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_external_pipeline.py",
@@ -1870,7 +1879,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/gate_browser_e2e.py",
     "rc": 0,
-    "stdout_tail": "{\"ok\": true, \"steps\": [{\"step\": \"load_app\", \"ok\": true, \"detail\": \"Meta-DGTF · 个人工作台\"}, {\"step\": \"drawer_open\", \"ok\": true, \"detail\": \"drawer.open=True\"}, {\"step\": \"signoff_page\", \"ok\": true, \"detail\": \"已签署库（0）\"}, {\"step\": \"signed_list\", \"ok\": true, \"detail\": \"external_benchmark_20261108_071923 · 外部基准 GSM8K-public-mini-v1（3 题）结果是否认可？ unsolved\\nrun_20261107_124712_24616_38b3968d · 强追溯验证 solved\\nrun_20261107_110031_8800_ca49420b · 自动验证后进入待签署 unsolved\\nrun_20261107_095618_9244_ce64f6b1 · 引擎2.4.0验证 partial\\n20261106_182411 · 宇宙为什么存在 partial\\n点开上方一个已签署产物查看详情。\"}, {\"step\": \"signed_detail\", \"ok\": true, \"detail\": \"已签署 · external_benchmark_20261108_071923 · 外部基准 GSM8K-public-mini-v1（3 题）结果是否认可？ | 已签署产物\\nrun_id：external_benchmark_20261108_071923\\n问题：外部基准 GSM8K-public-mini-v1（3 题）结果是否认可？\\n答案摘要：外部基准 GSM8K-public-mini-v1：3/3 题参考答案存在；严格最终答案 3/3。来源：https://raw.githubusercontent.com/openai/grade-school-math/master/grade_school_math/data/test.jsonl。该结果需人类签署确认，人类签署为最高权威。\\n外部验证综合详情\\n规则：external_reference　权\"}, {\"step\": \"external_detail\", \"ok\": true, \"detail\": \"外部验证 · AI 双评 明细 | AI 双评\\n问题：A robe takes 2 bolts of blue fiber and half that much white fiber. How many bolts in total does it take? 只给最终数字。\\n答案摘要：3 关键理由： 1. 题干明确给出蓝色纤维用量为 2 bolts。 2. 白色纤维用量是蓝色的一半，即 1 bolt。 3. 总量按题意相加为 2 + 1 = 3 bolts。 4. 本题数据由题干自身提供，空材料不构成额外约束，因此可以判定。 仍未证的前提： - “half that much”指蓝色纤维用量的一半，而不是其他数量的一半。 -\"}, {\"step\": \"version_button_hidden\", \"ok\": true, \"detail\": \"displayed=False\"}], \"error\": \"\"}\n\n",
+    "stdout_tail": "{\"ok\": true, \"steps\": [{\"step\": \"load_app\", \"ok\": true, \"detail\": \"Meta-DGTF · 个人工作台\"}, {\"step\": \"drawer_open\", \"ok\": true, \"detail\": \"drawer.open=True\"}, {\"step\": \"signoff_page\", \"ok\": true, \"detail\": \"已签署库（5）\"}, {\"step\": \"signed_list\", \"ok\": true, \"detail\": \"external_benchmark_20261108_071923 · 外部基准 GSM8K-public-mini-v1（3 题）结果是否认可？ unsolved\\nrun_20261107_124712_24616_38b3968d · 强追溯验证 solved\\nrun_20261107_110031_8800_ca49420b · 自动验证后进入待签署 unsolved\\nrun_20261107_095618_9244_ce64f6b1 · 引擎2.4.0验证 partial\\n20261106_182411 · 宇宙为什么存在 partial\\n点开上方一个已签署产物查看详情。\"}, {\"step\": \"signed_detail\", \"ok\": true, \"detail\": \"已签署 · external_benchmark_20261108_071923 · 外部基准 GSM8K-public-mini-v1（3 题）结果是否认可？ | 已签署产物\\nrun_id：external_benchmark_20261108_071923\\n问题：外部基准 GSM8K-public-mini-v1（3 题）结果是否认可？\\n答案摘要：外部基准 GSM8K-public-mini-v1：3/3 题参考答案存在；严格最终答案 3/3。来源：https://raw.githubusercontent.com/openai/grade-school-math/master/grade_school_math/data/test.jsonl。该结果需人类签署确认，人类签署为最高权威。\\n外部验证综合详情\\n规则：external_reference　权\"}, {\"step\": \"external_detail\", \"ok\": true, \"detail\": \"外部验证 · AI 双评 明细 | AI 双评\\n问题：A robe takes 2 bolts of blue fiber and half that much white fiber. How many bolts in total does it take? 只给最终数字。\\n答案摘要：3 关键理由： 1. 题面给出蓝色纤维为 2 bolts。 2. 白色纤维是蓝色用量的一半，因此为 1 bolt。 3. 总用量为蓝色与白色之和，即 3 bolts。 4. 该判断仅依据题面数量关系，不依赖额外材料。 仍未证的前提：假设“half that much”确实指白色纤维为蓝色纤维 bolts 数的一半；假设题面没有遗漏其他纤维或额外\"}, {\"step\": \"version_button_hidden\", \"ok\": true, \"detail\": \"displayed=False\"}], \"error\": \"\"}\n\n",
     "stderr_tail": ""
    }
   },
@@ -3202,7 +3211,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_zero_cloud_e2e.py",
     "rc": 0,
-    "stdout_tail": "{\"schema\": \"dgtf.zero_cloud_e2e.v1\", \"ts\": \"2026-11-08 08:43:40\", \"ok\": true, \"wall_s\": 0.69, \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.4.1\", \"live_name\": \"run_20261107_124712_24616_38b3968d_强追溯验证.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
+    "stdout_tail": "{\"schema\": \"dgtf.zero_cloud_e2e.v1\", \"ts\": \"2026-11-08 08:57:08\", \"ok\": true, \"wall_s\": 0.64, \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.4.1\", \"live_name\": \"run_20261107_124712_24616_38b3968d_强追溯验证.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
     "stderr_tail": ""
    }
   },
@@ -3304,7 +3313,7 @@
  },
  "claims_ledger": true,
  "claims_has_speculative": true,
- "pass": 365,
+ "pass": 366,
  "fail": 0,
  "ok": true
 }

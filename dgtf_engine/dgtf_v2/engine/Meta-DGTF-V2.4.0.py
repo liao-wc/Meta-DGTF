@@ -33347,8 +33347,15 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
             except Exception:  # noqa: BLE001
                 pass
             try:
-                from dgtf_v2.human_signoff import make_request as _mk_sign
-                result["signoff_request"] = _mk_sign(result)
+                _ev_sign = result.get("external_validation") or {}
+                _g_sign = _ev_sign.get("guardian") or {}
+                if (_ev_sign.get("external_validation_completed")
+                        and str(_g_sign.get("status") or "") in ("pass", "partial", "fail")):
+                    from dgtf_v2.human_signoff import make_request as _mk_sign
+                    result["signoff_request"] = _mk_sign(result)
+                else:
+                    result["signoff_request"] = {"skipped": "external_guardian_not_completed",
+                                                 "guardian_status": _g_sign.get("status")}
             except Exception:  # noqa: BLE001
                 pass
         else:

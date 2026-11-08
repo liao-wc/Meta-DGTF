@@ -1,7 +1,7 @@
 {
   "schema": "dgtf.human_signoff_request.v1",
-  "run_id": "20261108_084138",
-  "answer_sha": "05b578d8f345a207",
+  "run_id": "20261108_085438",
+  "answer_sha": "dd859426728e5aaa",
   "question": "A robe takes 2 bolts of blue fiber and half that much white fiber.  How many bolts in total does it take? 只给最终数字。",
   "answer_excerpt": "",
   "items": [],
@@ -9,17 +9,17 @@
     "schema": "dgtf.external_validation.v1",
     "deterministic": {
       "schema": "dgtf.external.deterministic.v1",
-      "answer_present": false,
-      "answer_chars": 0,
+      "answer_present": true,
+      "answer_chars": 204,
       "evidence_n": 0,
       "uncertainty_declared": true,
       "enabled": true,
-      "status": "fail"
+      "status": "pass"
     },
     "ai": {
       "dsh": {
         "label": "solved",
-        "reason": "答案3正确计算了2 bolts蓝色纤维加1 bolt白色纤维的总量。"
+        "reason": "答案3正确计算了2 bolts蓝色加1 bolt白色纤维的总量。"
       },
       "qwen": {
         "label": "solved",
@@ -41,20 +41,26 @@
       "strict_pass": false,
       "contains_reference": true,
       "source_url": "https://raw.githubusercontent.com/openai/grade-school-math/master/grade_school_math/data/test.jsonl",
-      "ingested_at": "2026-11-08T08:41:50"
+      "ingested_at": "2026-11-08T08:54:51"
+    },
+    "guardian": {
+      "status": "partial",
+      "reason": "规则验证与AI双评均通过且答案3与基准参考一致，但基准strict_pass为false且证据数为0，需人工确认后方可签署。",
+      "authority": "dsh_agent_guardian",
+      "completed_at": "2026-11-08T08:54:52"
     },
     "external_validation_completed": true,
-    "completed_at": "2026-11-08T08:41:50",
+    "completed_at": "2026-11-08T08:54:52",
     "benchmark_authority": "external_benchmark"
   },
   "artifact_trace": {
     "schema": "dgtf.artifact_trace.v1",
-    "run_id": "20261108_084138",
-    "md": "20261108_084149_Arobetakes2bolts.md",
-    "md_sha256": "9a964d75a7e91ce7d3c469cecc56554e29eb49b2a2ad7a060bc2f4c8c05f3cb8",
-    "packed": "20261108_084149_Arobetakes2bolts.packed.json",
-    "packed_sha256": "6aa700eecec7ff6c739f9a60792d1e5d9181a95b1ebeaf2eaca51c4d8874fcd9",
-    "git_sha": "7d172e1",
+    "run_id": "20261108_085438",
+    "md": "20261108_085449_Arobetakes2bolts.md",
+    "md_sha256": "2e785e073bed88a8bac0026686607b4bf8acce58f4cfb3eedd538b3425ca1df8",
+    "packed": "20261108_085449_Arobetakes2bolts.packed.json",
+    "packed_sha256": "2b85385fb76fdc372a417ca59e1e909335590b81022e03b2efae08ac5e9df36f",
+    "git_sha": "2d87160",
     "engine_version": "V2.4.0"
   },
   "external_validation_modules": {
@@ -62,17 +68,17 @@
       "schema": "dgtf.external_validation.v1",
       "deterministic": {
         "schema": "dgtf.external.deterministic.v1",
-        "answer_present": false,
-        "answer_chars": 0,
+        "answer_present": true,
+        "answer_chars": 204,
         "evidence_n": 0,
         "uncertainty_declared": true,
         "enabled": true,
-        "status": "fail"
+        "status": "pass"
       },
       "ai": {
         "dsh": {
           "label": "solved",
-          "reason": "答案3正确计算了2 bolts蓝色纤维加1 bolt白色纤维的总量。"
+          "reason": "答案3正确计算了2 bolts蓝色加1 bolt白色纤维的总量。"
         },
         "qwen": {
           "label": "solved",
@@ -94,10 +100,16 @@
         "strict_pass": false,
         "contains_reference": true,
         "source_url": "https://raw.githubusercontent.com/openai/grade-school-math/master/grade_school_math/data/test.jsonl",
-        "ingested_at": "2026-11-08T08:41:50"
+        "ingested_at": "2026-11-08T08:54:51"
+      },
+      "guardian": {
+        "status": "partial",
+        "reason": "规则验证与AI双评均通过且答案3与基准参考一致，但基准strict_pass为false且证据数为0，需人工确认后方可签署。",
+        "authority": "dsh_agent_guardian",
+        "completed_at": "2026-11-08T08:54:52"
       },
       "external_validation_completed": true,
-      "completed_at": "2026-11-08T08:41:50",
+      "completed_at": "2026-11-08T08:54:52",
       "benchmark_authority": "external_benchmark"
     },
     "ai": {
@@ -106,7 +118,7 @@
       "ai": {
         "dsh": {
           "label": "solved",
-          "reason": "答案3正确计算了2 bolts蓝色纤维加1 bolt白色纤维的总量。"
+          "reason": "答案3正确计算了2 bolts蓝色加1 bolt白色纤维的总量。"
         },
         "qwen": {
           "label": "solved",

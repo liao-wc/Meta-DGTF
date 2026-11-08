@@ -1,0 +1,40 @@
+{
+  "schema": "dgtf.external_lib.guardian.v1",
+  "results": [
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261108_085438",
+      "question": "A robe takes 2 bolts of blue fiber and half that much white fiber.  How many bolts in total does it take? 只给最终数字。",
+      "status": "partial",
+      "reason": "规则验证与AI双评均通过且答案3与基准参考一致，但基准strict_pass为false且证据数为0，需人工确认后方可签署。",
+      "authority": "dsh_agent_guardian",
+      "completed_at": "2026-11-08T08:54:52",
+      "validation_status": "pass",
+      "validation_authority": "ai_dual_review",
+      "rules": "pass",
+      "ai": "solved",
+      "benchmark": "ready",
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261108_085323",
+      "question": "A robe takes 2 bolts of blue fiber and half that much white fiber.  How many bolts in total does it take? 只给最终数字。",
+      "status": "partial",
+      "reason": "AI双评与基准参考答案一致为3，但规则验证因答案字段缺失而失败，且基准strict_pass为false，三项未全部通过，尚不足以进入人类签署。",
+      "authority": "dsh_agent_guardian",
+      "completed_at": "2026-11-08T08:53:59",
+      "validation_status": "pass",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "solved",
+      "benchmark": "ready",
+      "human_signoff_required": true
+    }
+  ],
+  "summary": {
+    "status": "ready",
+    "n": 2,
+    "authority": "dsh_agent_guardian"
+  }
+}

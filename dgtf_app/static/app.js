@@ -8797,11 +8797,21 @@ function renderExternalValidation() {
     if (d) d.textContent = '当前库记录：' + rows.length
       + ' · 权威顺序：human_signoff > external_benchmark > ai_dual_review > deterministic_rubric';
   } catch (_) { /* 头部不在时忽略 */ }
+  const _g = (_extData && _extData.guardian) || {};
+  const _gl = _g.latest || {};
+  const _guardianHtml = '<div class="signoff-auto" style="margin:8px 0">'
+    + '<h4>DSH Agent 总验证</h4>'
+    + '<p>状态：<b>' + esc(String(_gl.status || '未记录')) + '</b>'
+    + '　权威：' + esc(String(_gl.authority || 'dsh_agent_guardian'))
+    + '　时间：' + esc(String(_gl.completed_at || '-')) + '</p>'
+    + (_gl.run_id ? ('<p>run_id：' + esc(String(_gl.run_id)) + '</p>') : '')
+    + (_gl.reason ? ('<p>评语：' + esc(String(_gl.reason)) + '</p>') : '')
+    + '<p class="signoff-hint">总验证检查规则验证 / AI 双评 / 外部基准；只有总验证完成后才自动进入人类签署。</p></div>';
   const _benchNotice = (_extEditSection === 'benchmark')
     ? ('<div class="signoff-auto" style="margin:8px 0">'
        + '<p class="signoff-hint">外部验证自动完成；结果自动进入「人类签署」待签署库。外部基准不是最终真值，人类签署为最高权威。</p></div>')
     : '';
-  box.innerHTML = _extEditorHtml() + _benchNotice + _extSectionResultsHtml();
+  box.innerHTML = _guardianHtml + _extEditorHtml() + _benchNotice + _extSectionResultsHtml();
 }
 
 async function loadExternalValidation() {

@@ -11,7 +11,7 @@
       "dsh",
       "qwen"
     ],
-    "sample_size": 10,
+    "sample_size": 5,
     "auto": false,
     "interval_sec": 120,
     "max_per_cycle": 1,
