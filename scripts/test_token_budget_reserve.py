@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 from pathlib import Path
 ROOT=Path('.').resolve()
-src=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py').read_text(encoding='utf-8')
+src=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py').read_text(encoding='utf-8')
 assert 'min(60000, int(_raw_budget * 0.15))' in src
 assert 'int(_raw_budget * 0.6)' not in src
 def effective(raw):

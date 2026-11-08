@@ -1,7 +1,7 @@
 {
  "schema": "dgtf.fullchain.v1",
  "ok": true,
- "wall_s": 0.536,
+ "wall_s": 0.341,
  "pack": "20261106_183417_宇宙为什么存在.packed.json",
  "stages": [
   {
@@ -30,7 +30,7 @@
    "stage": "engine_selection",
    "ok": true,
    "detail": {
-    "engine": "Meta-DGTF-V2.4.0.py"
+    "engine": "Meta-DGTF-V2.4.1.py"
    }
   },
   {

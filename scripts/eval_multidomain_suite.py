@@ -56,7 +56,7 @@ def _run_engine(question: str, max_tokens: int, max_minutes: float,
     cfg_path = cfgdir / (safe + ".yaml")
     cfg_path.write_text(cfg_text, encoding="utf-8")
     before = set(outdir.glob("*.packed.json")) if outdir.is_dir() else set()
-    cmd = [sys.executable, str(ROOT / "dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py"),
+    cmd = [sys.executable, str(ROOT / "dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py"),
            "-c", str(cfg_path), "--mode", "fast",
            "--rounds", "1", "--no-self-check", "--self-check-mode", "off",
            "--dual-judge-mode", "local", "--web", "off", "--thinking", "off",

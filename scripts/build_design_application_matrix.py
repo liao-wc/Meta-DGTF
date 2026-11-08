@@ -5,7 +5,7 @@ from datetime import datetime
 from pathlib import Path
 ROOT=Path('.').resolve()
 mode=json.loads((ROOT/'docs/layer_scheduler_mode_matrix_latest.json').read_text(encoding='utf-8'))
-src=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py').read_text(encoding='utf-8')
+src=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py').read_text(encoding='utf-8')
 bridge=(ROOT/'dgtf_engine/dgtf_v2/engine_bridge.py').read_text(encoding='utf-8')
 qdef=json.loads((ROOT/'docs/quality_definition_latest.json').read_text(encoding='utf-8'))
 items=[

@@ -432,7 +432,7 @@
     {
      "layer": "all",
      "planned": "skip",
-     "why": "无整合/决策目标且无已观测张力（不跳过 all）"
+     "why": "无整合/决策目标且无已观测张力，状态机按策略跳过 all"
     }
    ],
    "pack": "run_20261106_141212_15872_cf19efd2_DeepSeekHarness是什么.packed.json"

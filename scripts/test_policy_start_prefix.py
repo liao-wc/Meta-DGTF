@@ -22,6 +22,6 @@ sx.mark_executed('1')
 assert sx.start_complete() is True, sx.trace
 g=goal_status('dialectic',['1','0','1','both','all']); assert g['start_completed'] is True and g['reached_end'] is True,g
 h=goal_status('dialectic',['0','1','0','both','all'],'ascend'); assert h['start_completed'] is True and h['reached_end'] is True,h
-engine=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py').read_text(encoding='utf-8')
+engine=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py').read_text(encoding='utf-8')
 assert '_jp_start' in engine and '_jp_prefix' in engine
 print('TOTAL 0 FAIL')

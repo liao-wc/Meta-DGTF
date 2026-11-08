@@ -40,7 +40,7 @@ finally:
     ep._guardian,ep._record_guardian=orig_guard,orig_record
     ep.AI_LIB,ep.BENCH_LIB,ep.RULES_LIB=orig_ailib,orig_benchlib,orig_ruleslib
 # integration order: bridge before publication/signoff
-eng=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py').read_text(encoding='utf-8')
+eng=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py').read_text(encoding='utf-8')
 assert 'external_pipeline' in (ROOT/'dgtf_engine/dgtf_v2/engine_bridge.py').read_text(encoding='utf-8')
 assert 'enrich_oracle_panel' in eng and 'make_request' in eng
 br=json.loads((ROOT/'docs/external_bridge_latest.json').read_text(encoding='utf-8'))

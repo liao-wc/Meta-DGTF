@@ -1,0 +1,31 @@
+{
+  "schema": "dgtf.choice_residual_consensus_probe.v1",
+  "items": [
+    {
+      "id": "MMLU-33",
+      "ref": "C",
+      "preds": [
+        "B",
+        "B",
+        "B",
+        "B",
+        "B"
+      ],
+      "majority": "B",
+      "ok": false
+    },
+    {
+      "id": "MMLU-35",
+      "ref": "C",
+      "preds": [
+        "",
+        "D",
+        "A",
+        "A",
+        "C"
+      ],
+      "majority": "A",
+      "ok": false
+    }
+  ]
+}

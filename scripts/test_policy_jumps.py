@@ -22,7 +22,7 @@ q=LayerScheduler('如何理解创造与秩序的关系？', route=['0','1'], enf
 q.queue_policy('descend', 'plan')
 qj=q.take_policy_jump()
 assert qj.get('target')=='descend' and qj.get('queued') is True, qj
-engine=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py').read_text(encoding='utf-8')
+engine=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py').read_text(encoding='utf-8')
 assert 'take_policy_jump' in engine
 assert '_ls_frames' in engine
 assert '子路线，终点' in engine

@@ -8,7 +8,7 @@ assert files, 'no signoff request'
 req=json.loads(files[0].read_text(encoding='utf-8-sig'))
 assert isinstance(req.get('external_validation'), dict), req
 assert 'output_mode' in req
-eng=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py').read_text(encoding='utf-8')
+eng=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py').read_text(encoding='utf-8')
 js=(ROOT/'dgtf_app/static/app.js').read_text(encoding='utf-8')
 assert 'make_request as _mk_sign' in eng and 'signoff_request' in eng
 assert '_sigAuto' in js and '自动验证' in js

@@ -9,7 +9,7 @@ assert o['solved'] is True, o
 bad=evaluate({'question':'q','answer_summary':{}},strict=False,allow_llm=False)
 assert bad['solved'] is False and bad['reason']=='empty_answer', bad
 
-eng=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py').read_text(encoding='utf-8')
+eng=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py').read_text(encoding='utf-8')
 assert '_early_solve_check(entry, question)' in eng
 assert 'DGTF_EARLY_SOLVE' in eng
 assert 'bool(result.get("early_solved"))' in eng

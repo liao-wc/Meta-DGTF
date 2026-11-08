@@ -14,7 +14,7 @@ assert 'all' in r['added_not_executed'], r
 assert d['layer_scheduler']['goal']['reached_end'] is True
 assert d['layer_scheduler']['goal']['end']=='1'
 assert (d.get('quality') or {}).get('answer_ready') is False
-engine=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py').read_text(encoding='utf-8')
+engine=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py').read_text(encoding='utf-8')
 assert '_disp.update(dispatch)' in engine
 out={'schema':'dgtf.arbitrary_real_run.v1','pack':f.name,'route':r,'ready':(d.get('quality') or {}).get('answer_ready'),'tokens':d.get('llm_tokens'),'calls':d.get('llm_calls')}
 p=ROOT/'docs/arbitrary_real_run_latest.json'; p.write_text(json.dumps(out,ensure_ascii=False,indent=1),encoding='utf-8')

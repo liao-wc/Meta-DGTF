@@ -11,7 +11,7 @@ assert req.get('answer_sha') and req.get('answer_sha')!='da39a3ee5e6b4b0d'
 assert ev.get('external_validation_completed') is True
 assert (ev.get('guardian') or {}).get('status') in ('pass','partial','fail')
 assert (ev.get('guardian') or {}).get('self_eval',{}).get('label') in ('solved','partial','unsolved')
-eng=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py').read_text(encoding='utf-8')
+eng=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py').read_text(encoding='utf-8')
 assert 0 <= eng.find('enrich_oracle_panel') < eng.find('make_request as _mk_sign')
 audit=json.loads((ROOT/'docs/link_audit_latest.json').read_text(encoding='utf-8'))
 assert audit.get('bridge_before_signoff') and audit.get('external_completed')
