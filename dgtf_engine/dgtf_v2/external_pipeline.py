@@ -9,7 +9,9 @@ CFG = ROOT / "docs" / "external_validation_config.json"
 AI_LIB = ROOT / "docs" / "external_libs" / "ai.json"
 RULES_LIB = ROOT / "docs" / "external_libs" / "rules.json"
 BENCH_LIB = ROOT / "docs" / "external_libs" / "benchmark.json"
-CASES = ROOT / "benchmarks" / "external_v1" / "cases.json"
+CASES = Path(__import__("os").environ.get(
+    "DGTF_BENCHMARK_CASES")
+    or (ROOT / "benchmarks" / "external_v1" / "cases.json"))
 SYSTEM = "你是独立评审。只依据问题和答案文本判断是否解决。严格输出 JSON：{\"label\":\"solved|partial|unsolved\",\"reason\":\"一句话\"}"
 
 

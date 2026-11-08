@@ -1,0 +1,11 @@
+{
+  "schema": "dgtf.external_benchmark_gsm8k_slice.v1",
+  "generated_at": "2026-11-08T14:22:54",
+  "n": 25,
+  "path": "benchmarks\\external_v1\\cases_gsm8k_25.json",
+  "sha256": "7ef80e62099497dfd302db9349288745eb028a63e2eb6927a03e1a63af21ef61",
+  "source_url": "https://raw.githubusercontent.com/openai/grade-school-math/master/grade_school_math/data/test.jsonl",
+  "download_mirror": "http://opencompass.oss-cn-shanghai.aliyuncs.com/datasets/data/gsm8k.zip",
+  "unique_questions": 25,
+  "references_present": true
+}

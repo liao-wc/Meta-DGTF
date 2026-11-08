@@ -28,4 +28,4 @@ dgtf_update_2.4.1.zip
 ## 门禁
 
 - acceptance 134/134
-- fidelity_gate 377/377
+- fidelity_gate 378/378
