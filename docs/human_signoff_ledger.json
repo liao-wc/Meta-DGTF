@@ -4696,5 +4696,422 @@
       "public_key": "3rvX64H4Wd4IxUu/YYxttbRvDm9yL9nEhpUG4Jw+tOM=",
       "value": "ggoD8CLs8ga4qdkDGZJmkVNEefdJO1lSc7DiSk0hNNpdUFvQgtUYPAzmiywEy73sR7I7Vz1YHRl3bSs9NdmrBA=="
     }
+  },
+  {
+    "schema": "dgtf.human_signoff.v1",
+    "run_id": "20261108_145436",
+    "answer_sha": "ddde7efbf3b4b5ba",
+    "answer_excerpt": "五年适应方案按“先保命、再降险、后提质的滚动投资”排序，分三条并行主线与一条约束主线。\n\n优先级（P0→P2）：\nP0（第1—2年，不可压缩）：①预警与应急响应体系——暴雨监测站网补盲、分片分级预警阈值、到社区/学校/养老机构的“最后一公里”触达（大喇叭+短信+网格员敲门），应急避难与转移路线图；②弱势人群台账与转移责任到人——独居老人、残障、孕幼、地下空间与低洼棚户居民，一户一策、结对帮扶；③排水系统的“低成本高杠杆”项——管网清淤与错接混接排查、泵站与闸门检修、关键堵点改造、内涝积水点清单化管理。理由：预警与弱势人群转移的单位投入产出比最高、见效最快，且不依赖大工程周期；排水清淤是任何大工程生效前的底线。\nP1（第2—4年）：④排水骨干工程——按内涝风险分区提高设计重现期，优先改造反复积水节点、雨污分流与调蓄池/地下蓄水，同步做竖向与地表行泄通道；⑤蓝绿基础设施——海绵化改造（透水铺装、下凹绿地、雨水花园）、连通绿地与河道调蓄空间、把绿地布局优先压在高风险低洼片区，兼顾降温与生物多样性。排水与绿地必须同图设计，避免“绿地占调蓄、调蓄占绿地”的相互抵消。\nP2（第3—5年）：⑥制度与能力建设——规划建设管控（新增不透水面控制、地下空间防洪标准、洪涝风险图纳入国土空间规划与土地出让条件）、保险与巨灾分担、跨部门联合调度机制、年度演练与复盘。\n\n财政约束主线（贯穿全程）：\n- 分级出资：P0以运维和软性投入为主，占年度预算小头但先行；P1按“风险优先+成本效益”排序，用积水点损失数据（直接损失、交通中断、停产停课）做项目筛选，避免平均撒钱。\n- 多元筹资：中央/省级海绵城市与防灾专项、市政债、水费与排水费微调、受益者付费（开发商雨洪调蓄责任）、绿色信贷与保险联动；对弱势片区改造设专项资金，防止投资只流向高价值地段。\n- 滚动预算：设5年投资包+年度调整窗口，预留10%—15%",
+    "answer_summary": {
+      "question_type": "boundary",
+      "answer": "五年适应方案按“先保命、再降险、后提质的滚动投资”排序，分三条并行主线与一条约束主线。\n\n优先级（P0→P2）：\nP0（第1—2年，不可压缩）：①预警与应急响应体系——暴雨监测站网补盲、分片分级预警阈值、到社区/学校/养老机构的“最后一公里”触达（大喇叭+短信+网格员敲门），应急避难与转移路线图；②弱势人群台账与转移责任到人——独居老人、残障、孕幼、地下空间与低洼棚户居民，一户一策、结对帮扶；③排水系统的“低成本高杠杆”项——管网清淤与错接混接排查、泵站与闸门检修、关键堵点改造、内涝积水点清单化管理。理由：预警与弱势人群转移的单位投入产出比最高、见效最快，且不依赖大工程周期；排水清淤是任何大工程生效前的底线。\nP1（第2—4年）：④排水骨干工程——按内涝风险分区提高设计重现期，优先改造反复积水节点、雨污分流与调蓄池/地下蓄水，同步做竖向与地表行泄通道；⑤蓝绿基础设施——海绵化改造（透水铺装、下凹绿地、雨水花园）、连通绿地与河道调蓄空间、把绿地布局优先压在高风险低洼片区，兼顾降温与生物多样性。排水与绿地必须同图设计，避免“绿地占调蓄、调蓄占绿地”的相互抵消。\nP2（第3—5年）：⑥制度与能力建设——规划建设管控（新增不透水面控制、地下空间防洪标准、洪涝风险图纳入国土空间规划与土地出让条件）、保险与巨灾分担、跨部门联合调度机制、年度演练与复盘。\n\n财政约束主线（贯穿全程）：\n- 分级出资：P0以运维和软性投入为主，占年度预算小头但先行；P1按“风险优先+成本效益”排序，用积水点损失数据（直接损失、交通中断、停产停课）做项目筛选，避免平均撒钱。\n- 多元筹资：中央/省级海绵城市与防灾专项、市政债、水费与排水费微调、受益者付费（开发商雨洪调蓄责任）、绿色信贷与保险联动；对弱势片区改造设专项资金，防止投资只流向高价值地段。\n- 滚动预算：设5年投资包+年度调整窗口，预留10%—15%应急与机会资金；用“避免损失/投入”比做年度再排序。\n\n评估指标（分四组，均需基线值与年度值）：\n1) 排水与绿地效能：设计标准达标管网比例；积水点数量与单次积水消退时间（分钟）；年溢流/内涝次数；可调蓄容积（m³）与不透水面年增量控制率；海绵设施年径流总量控制率；绿地服务半径覆盖率（重点看高风险片区）。\n2) 预警与响应：预警提前量（分钟）、预警覆盖率与到达率（分社区/分人群）、预警到行动转化率（演练与实测）、应急响应启动时间、转移安置完成时间。\n3) 弱势人群：台账覆盖率与更新频率、结对帮扶到位率、转移演练参与率、灾后救助到达时间、弱势片区改造投资占比。\n4) 财政与治理：年度投资完成率、单位避免损失/投入比、运维费占资产比例、社会资本占比、项目按期率、跨部门联合演练次数与问题闭环率。\n\n实施节奏建议：第1年完成风险图、积水点清单、弱势台账与预警体系；第2年完成清淤与堵点改造并演练；第3—4年推进骨干排水与海绵连片；第5年做全面评估与下一轮滚动规划。每年公开一次指标看板，接受监督并据此调整优先级。",
+      "evidence_ids": [],
+      "official_evidence_ids": [],
+      "gaps": [],
+      "consistency": {
+        "status": "not_comp",
+        "retrieval_dates": [],
+        "reasoning_dates": []
+      },
+      "answer_ready": false,
+      "raw_answer_ready": true,
+      "process_ready": true,
+      "answer_quality": "unverified",
+      "stop_reason": "预算用尽（已用 19149/11900 tokens，B 模式第 3 波），提前收尾",
+      "depth": {
+        "structured_chars": 617,
+        "citations": 0,
+        "layers": 4,
+        "layers_standard": 4,
+        "claims": 4,
+        "claim_gaps": []
+      },
+      "answer_ready_reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+      "verification": {
+        "answer_correctness_verified": false,
+        "process_contract_verified": false,
+        "evidence_basis": "none",
+        "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+      },
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_contract": {
+        "tension": "排水骨干工程（高投入、长周期、见效慢）与预警/弱势人群转移（低成本、快见效）之间的资源竞争未判定：若财政极紧，是否应把P1骨干工程整体后移、只做清淤与堵点，存在“短期保命”与“长期降险”的取舍张力；绿地与调蓄空间在同一地块的用途冲突也未判定。",
+        "residual_risk": "缺少该城市的具体内涝成因（外江洪水顶托、山洪、还是本地暴雨排水不足）、人口与财政规模、现有管网标准与积水点数据，优先级排序可能需按实际风险图重排；弱势人群台账涉及隐私与更新成本，落地可能打折；海绵设施在黏土或高地下水位地区效能可能低于预期。",
+        "falsifier": "若实施2—3年后，积水点数量与单次积水消退时间未下降、预警到达率未达约定阈值、或单位避免损失/投入比持续低于1，则本优先级排序（尤其P0先行、P1后置的节奏）应被推翻并重排。"
+      },
+      "answer_generated_at": "2026-11-08T14:55:49"
+    },
+    "answer_source": "native_at_stop",
+    "answer_status": "partial_at_stop",
+    "answer_quality": "unverified",
+    "answer_contract": {
+      "tension": "排水骨干工程（高投入、长周期、见效慢）与预警/弱势人群转移（低成本、快见效）之间的资源竞争未判定：若财政极紧，是否应把P1骨干工程整体后移、只做清淤与堵点，存在“短期保命”与“长期降险”的取舍张力；绿地与调蓄空间在同一地块的用途冲突也未判定。",
+      "residual_risk": "缺少该城市的具体内涝成因（外江洪水顶托、山洪、还是本地暴雨排水不足）、人口与财政规模、现有管网标准与积水点数据，优先级排序可能需按实际风险图重排；弱势人群台账涉及隐私与更新成本，落地可能打折；海绵设施在黏土或高地下水位地区效能可能低于预期。",
+      "falsifier": "若实施2—3年后，积水点数量与单次积水消退时间未下降、预警到达率未达约定阈值、或单位避免损失/投入比持续低于1，则本优先级排序（尤其P0先行、P1后置的节奏）应被推翻并重排。"
+    },
+    "answer_hierarchy": {
+      "schema": "dgtf.answer_hierarchy.v1",
+      "levels": [
+        "sublayer",
+        "subgoal",
+        "route",
+        "convergence",
+        "stop"
+      ],
+      "sublayers": {
+        "0": {
+          "layer": "0",
+          "answer": "━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 5 · & 0 · 线头 0\n\n【锚点】为一座频繁内涝的中型城市规划五年适应方案：同时考虑排水、绿地、预警、弱势人群和财政约束。请给出优先级和评估指标\n\n【候选】\n  [0×1] [concept/event/person/object/startpoint/question/thread/other]  ⚡& 属性◈阴展开\n  [1×0] [conclusion]  ⚡& 属性◈阳展开\n  [1×0] 内涝防护能力（排水、绿地）  ⚡& 属性◈阳展开\n  [1×0] 市民安全与应急响应支持  ⚡& 属性◈阳展开\n  [1×0] 弱势群体关怀  ⚡& 属性◈阳展开\n\n【ing 对撞】\n目前没有足够的外部事实来判断这些候选项。请提供一些更详细的信息，以便我能够帮助您更好地评估和选择最优方案。\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  ? 探针不能把这些词全丢开——它们是问题里最不能散掉的部分：一座、中型、五年、内涝、同时、城市规划、排水、方案、绿地、考虑、适应、频繁（回来：探针不能把这些词语全部抛下，因为它们是最无法被忽略的。｜增益0.6）\n\n【尚未触及的方面】\n  💭 应急预案设计（anchor）\n  💭 资金筹集方式（anchor）\n  💭 [conclusion]（judge）\n  💭 内涝防护能力（排水、绿地）（judge）\n  💭 市民安全与应急响应支持（judge）\n  💭 弱势群体关怀（judge）\n\n【view】\n好的，以下是我对这段内容的处理和总结：\n\n---\n\n**提示：**\n\n1. **这不是将上面的内容再总结一遍——这一步不是把前面的内容再次分类汇总。**\n   - 许多任务在显形前需要先静下来思考一些问题。\n2. **不应使用诸如“综上所述”、“从本质上看”等表达方式来概括整体信息或结论。**\n3. **不建议用比喻堆叠、华丽词藻或排比式对仗来描述。\n\n**v1.19 四段式（docs/三层递归蓝图.md §一）:**\n\n### 旧版：\n- 这一段文字\n- 悬空线头 + & 印记\n\n### 新版本：\n- 看到什么  \n    （4句）\n- 不知道下一步往哪走 /& 不定步调\n\n### 结论可以是开放的 —— 它停在哪里就说到哪里\n- 我决定不碰什么？为什么？\n    (6句话)\n- 题目明确要求不要写 \"我没能做到\" 或 \"我遗憾没有碰\"\n    \n**已确定事实之外仍要挖未显形层面**\n\n---\n\n请继续输入您的具体内容吧！\n\n【元反思】\n  ∘ 已确定事实之外仍要挖未显形层面。\n\n【质量线索】too_many_amp_candidates(100%)\n\n【质量评价】& 候选占比偏高（0/1 层锚点收敛时为正常现象；both/all 层超过 0.5 需留意）\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=0.9821、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.8679、chars=53）\n  · 输出内复读率（output_repetition）：ok（value=0.0、n=3）",
+          "answer_sha": "f3d3923b656ee1ec",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 5,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 1
+          },
+          "stop_reason": "预算用尽（已用 19149/11900 tokens，B 模式第 3 波），提前收尾\n  本轮显形：& 0 / 线头 0 / 悬置 0 / 探针 1\n  未生质量：real",
+          "trace_id": "layer-0"
+        },
+        "1": {
+          "layer": "1",
+          "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】__BUDGET_STOP__\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：drifted（coverage=0.0、ratio=0.2679、fidelity=0.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+          "answer_sha": "dee640801f725e46",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          },
+          "stop_reason": "预算用尽（已用 19149/11900 tokens，B 模式第 3 波），提前收尾",
+          "trace_id": "layer-1"
+        },
+        "both": {
+          "layer": "both",
+          "answer": "━━━ 对撞 · entry=both ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 2 · & 0 · 线头 0\n\n【锚点】为一座频繁内涝的中型城市规划五年适应方案：同时考虑排水、绿地、预警、弱势人群和财政约束\n\n【候选】\n  [1×1] [concept/event/person/object/startpoint/question/thread/other] 为一座频繁内涝的中型城市规划五年适应方案：同时考虑排水、绿地、预警、弱势人群和财政约束。请给出优先级和评估指标  属性◈阳展开\n  [1×0] 这是阳视角候选，主要涉及“问题”、“决策”及说明  ⚡& 属性◈阳展开\n\n【ing 对撞】\n__BUDGET_STOP__\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【尚未触及的方面】\n  💭 时间表制定方法（anchor）\n  💭 这是阳视角候选，主要涉及“问题”、“决策”及说明（judge）\n\n【view】\n__BUDGET_STOP__\n\n【失败记录】\n  ✗ ing 结构化尾块缺失（未输出 ===ING-STRUCT===）\n\n【质量线索】expand_imbalanced\n\n【质量评价】阴阳展开批次不均：某一边几乎没产出候选（单边输出也少，疑似 LLM 偷懒）\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=0.7679、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=15）\n  · 输出内复读率（output_repetition）：ok（value=0.0、n=3）",
+          "answer_sha": "919e95c2665a4597",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 2,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          },
+          "stop_reason": "预算用尽（已用 19149/11900 tokens，B 模式第 3 波），提前收尾",
+          "trace_id": "layer-both"
+        },
+        "all": {
+          "layer": "all",
+          "answer": "━━━ 元 · entry=all ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】为一座频繁内涝的中型城市规划五年适应方案：同时考虑排水、绿地、预警、弱势人群和财政约束。请给出优先级和评估指标。\n\n【候选】\n  [1×1] 随着新的一轮展开始， **要一一展开** 不难发现这些语境中有冲突的部分——① 公众是否理解成人专业术语间的微妙差异？这可以追溯到2019年那次会议的讨论。也包括Bob Chen的一些发言  属性◈阳展开\n\n【ing 对撞】\n__BUDGET_STOP__\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【失败记录】\n  ✗ ing 结构化尾块缺失（未输出 ===ING-STRUCT===）\n\n【质量线索】position_all_same_structural, expand_imbalanced, no_amp_at_all\n\n【质量评价】阴阳展开批次不均：某一边几乎没产出候选（单边输出也少，疑似 LLM 偷懒）\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=15）\n  · 输出内复读率（output_repetition）：ok（value=0.0、n=3）",
+          "answer_sha": "1a3e7e58b807952a",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 1,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          },
+          "stop_reason": "预算用尽（已用 19149/11900 tokens，B 模式第 3 波），提前收尾",
+          "trace_id": "layer-all"
+        }
+      },
+      "subgoals": [],
+      "subgoal_n": 0,
+      "subgoal_signal": "missing",
+      "route_answer": {
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "policy": "",
+        "route_goal": "",
+        "answer": "五年适应方案按“先保命、再降险、后提质的滚动投资”排序，分三条并行主线与一条约束主线。\n\n优先级（P0→P2）：\nP0（第1—2年，不可压缩）：①预警与应急响应体系——暴雨监测站网补盲、分片分级预警阈值、到社区/学校/养老机构的“最后一公里”触达（大喇叭+短信+网格员敲门），应急避难与转移路线图；②弱势人群台账与转移责任到人——独居老人、残障、孕幼、地下空间与低洼棚户居民，一户一策、结对帮扶；③排水系统的“低成本高杠杆”项——管网清淤与错接混接排查、泵站与闸门检修、关键堵点改造、内涝积水点清单化管理。理由：预警与弱势人群转移的单位投入产出比最高、见效最快，且不依赖大工程周期；排水清淤是任何大工程生效前的底线。\nP1（第2—4年）：④排水骨干工程——按内涝风险分区提高设计重现期，优先改造反复积水节点、雨污分流与调蓄池/地下蓄水，同步做竖向与地表行泄通道；⑤蓝绿基础设施——海绵化改造（透水铺装、下凹绿地、雨水花园）、连通绿地与河道调蓄空间、把绿地布局优先压在高风险低洼片区，兼顾降温与生物多样性。排水与绿地必须同图设计，避免“绿地占调蓄、调蓄占绿地”的相互抵消。\nP2（第3—5年）：⑥制度与能力建设——规划建设管控（新增不透水面控制、地下空间防洪标准、洪涝风险图纳入国土空间规划与土地出让条件）、保险与巨灾分担、跨部门联合调度机制、年度演练与复盘。\n\n财政约束主线（贯穿全程）：\n- 分级出资：P0以运维和软性投入为主，占年度预算小头但先行；P1按“风险优先+成本效益”排序，用积水点损失数据（直接损失、交通中断、停产停课）做项目筛选，避免平均撒钱。\n- 多元筹资：中央/省级海绵城市与防灾专项、市政债、水费与排水费微调、受益者付费（开发商雨洪调蓄责任）、绿色信贷与保险联动；对弱势片区改造设专项资金，防止投资只流向高价值地段。\n- 滚动预算：设5年投资包+年度调整窗口，预留10%—15%应急与机会资金；用“避免损失/投入”比做年度再排序。\n\n评估指标（分四组，均需基线值与年度值）：\n1) 排水与绿地效能：设计标准达标管网比例；积水点数量与单次积水消退时间（分钟）；年溢流/内涝次数；可调蓄容积（m³）与不透水面年增量控制率；海绵设施年径流总量控制率；绿地服务半径覆盖率（重点看高风险片区）。\n2) 预警与响应：预警提前量（分钟）、预警覆盖率与到达率（分社区/分人群）、预警到行动转化率（演练与实测）、应急响应启动时间、转移安置完成时间。\n3) 弱势人群：台账覆盖率与更新频率、结对帮扶到位率、转移演练参与率、灾后救助到达时间、弱势片区改造投资占比。\n4) 财政与治理：年度投资完成率、单位避免损失/投入比、运维费占资产比例、社会资本占比、项目按期率、跨部门联合演练次数与问题闭环率。\n\n实施节奏建议：第1年完成风险图、积水点清单、弱势台账与预警体系；第2年完成清淤与堵点改造并演练；第3—4年推进骨干排水与海绵连片；第5年做全面评估与下一轮滚动规划。每年公开一次指标看板，接受监督并据此调整优先级。",
+        "answer_sha": "4b010d5acbaf5111",
+        "answer_source": "native_at_stop",
+        "answer_status": "partial_at_stop",
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "status": "partial_route",
+        "contract": {
+          "schema": "dgtf.route_answer_contract.v1",
+          "user_question": "为一座频繁内涝的中型城市规划五年适应方案：同时考虑排水、绿地、预警、弱势人群和财政约束。请给出优先级和评估指标。",
+          "route_policy": "dialectic",
+          "route_start": "descend|ascend",
+          "route_end": "all",
+          "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+          "answer_must_include": [
+            "整合后的回答",
+            "保留的张力/未判定",
+            "残余风险",
+            "证伪条件"
+          ],
+          "must_not": [
+            "不得只报告流程已完成",
+            "不得把质量分/门禁当作用户问题已解决",
+            "不得隐藏未判定与残余风险"
+          ],
+          "falsifier_required": true,
+          "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+          "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+        },
+        "audit": {
+          "schema": "dgtf.answer_contract_audit.v1",
+          "policy": "dialectic",
+          "groups": {
+            "整合后的回答": {
+              "ok": false,
+              "hit": "",
+              "keywords": [
+                "整合",
+                "整体",
+                "收束",
+                "归纳"
+              ]
+            },
+            "保留的张力/未判定": {
+              "ok": false,
+              "hit": "",
+              "keywords": [
+                "张力",
+                "悬置",
+                "未判定",
+                "未知"
+              ]
+            },
+            "残余风险": {
+              "ok": true,
+              "hit": "风险",
+              "keywords": [
+                "残余",
+                "风险",
+                "未交代"
+              ]
+            },
+            "证伪条件": {
+              "ok": false,
+              "hit": "",
+              "keywords": [
+                "证伪",
+                "反例",
+                "推翻"
+              ]
+            }
+          },
+          "coverage": 0.25,
+          "missing": [
+            "整合后的回答",
+            "保留的张力/未判定",
+            "证伪条件"
+          ],
+          "checked_chars": 1257,
+          "note": "契约覆盖审计；不证明答案真实/正确"
+        },
+        "completed_at": "2026-11-08T14:56:51",
+        "trace_id": "route"
+      },
+      "convergence_answer": {},
+      "stop_answer": {
+        "answer": "五年适应方案按“先保命、再降险、后提质的滚动投资”排序，分三条并行主线与一条约束主线。\n\n优先级（P0→P2）：\nP0（第1—2年，不可压缩）：①预警与应急响应体系——暴雨监测站网补盲、分片分级预警阈值、到社区/学校/养老机构的“最后一公里”触达（大喇叭+短信+网格员敲门），应急避难与转移路线图；②弱势人群台账与转移责任到人——独居老人、残障、孕幼、地下空间与低洼棚户居民，一户一策、结对帮扶；③排水系统的“低成本高杠杆”项——管网清淤与错接混接排查、泵站与闸门检修、关键堵点改造、内涝积水点清单化管理。理由：预警与弱势人群转移的单位投入产出比最高、见效最快，且不依赖大工程周期；排水清淤是任何大工程生效前的底线。\nP1（第2—4年）：④排水骨干工程——按内涝风险分区提高设计重现期，优先改造反复积水节点、雨污分流与调蓄池/地下蓄水，同步做竖向与地表行泄通道；⑤蓝绿基础设施——海绵化改造（透水铺装、下凹绿地、雨水花园）、连通绿地与河道调蓄空间、把绿地布局优先压在高风险低洼片区，兼顾降温与生物多样性。排水与绿地必须同图设计，避免“绿地占调蓄、调蓄占绿地”的相互抵消。\nP2（第3—5年）：⑥制度与能力建设——规划建设管控（新增不透水面控制、地下空间防洪标准、洪涝风险图纳入国土空间规划与土地出让条件）、保险与巨灾分担、跨部门联合调度机制、年度演练与复盘。\n\n财政约束主线（贯穿全程）：\n- 分级出资：P0以运维和软性投入为主，占年度预算小头但先行；P1按“风险优先+成本效益”排序，用积水点损失数据（直接损失、交通中断、停产停课）做项目筛选，避免平均撒钱。\n- 多元筹资：中央/省级海绵城市与防灾专项、市政债、水费与排水费微调、受益者付费（开发商雨洪调蓄责任）、绿色信贷与保险联动；对弱势片区改造设专项资金，防止投资只流向高价值地段。\n- 滚动预算：设5年投资包+年度调整窗口，预留10%—15%应急与机会资金；用“避免损失/投入”比做年度再排序。\n\n评估指标（分四组，均需基线值与年度值）：\n1) 排水与绿地效能：设计标准达标管网比例；积水点数量与单次积水消退时间（分钟）；年溢流/内涝次数；可调蓄容积（m³）与不透水面年增量控制率；海绵设施年径流总量控制率；绿地服务半径覆盖率（重点看高风险片区）。\n2) 预警与响应：预警提前量（分钟）、预警覆盖率与到达率（分社区/分人群）、预警到行动转化率（演练与实测）、应急响应启动时间、转移安置完成时间。\n3) 弱势人群：台账覆盖率与更新频率、结对帮扶到位率、转移演练参与率、灾后救助到达时间、弱势片区改造投资占比。\n4) 财政与治理：年度投资完成率、单位避免损失/投入比、运维费占资产比例、社会资本占比、项目按期率、跨部门联合演练次数与问题闭环率。\n\n实施节奏建议：第1年完成风险图、积水点清单、弱势台账与预警体系；第2年完成清淤与堵点改造并演练；第3—4年推进骨干排水与海绵连片；第5年做全面评估与下一轮滚动规划。每年公开一次指标看板，接受监督并据此调整优先级。",
+        "answer_sha": "4b010d5acbaf5111",
+        "answer_source": "native_at_stop",
+        "status": "partial_at_stop",
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+        "paused": true,
+        "budget_hit": true,
+        "trace_id": "stop"
+      },
+      "final": {
+        "answer": "五年适应方案按“先保命、再降险、后提质的滚动投资”排序，分三条并行主线与一条约束主线。\n\n优先级（P0→P2）：\nP0（第1—2年，不可压缩）：①预警与应急响应体系——暴雨监测站网补盲、分片分级预警阈值、到社区/学校/养老机构的“最后一公里”触达（大喇叭+短信+网格员敲门），应急避难与转移路线图；②弱势人群台账与转移责任到人——独居老人、残障、孕幼、地下空间与低洼棚户居民，一户一策、结对帮扶；③排水系统的“低成本高杠杆”项——管网清淤与错接混接排查、泵站与闸门检修、关键堵点改造、内涝积水点清单化管理。理由：预警与弱势人群转移的单位投入产出比最高、见效最快，且不依赖大工程周期；排水清淤是任何大工程生效前的底线。\nP1（第2—4年）：④排水骨干工程——按内涝风险分区提高设计重现期，优先改造反复积水节点、雨污分流与调蓄池/地下蓄水，同步做竖向与地表行泄通道；⑤蓝绿基础设施——海绵化改造（透水铺装、下凹绿地、雨水花园）、连通绿地与河道调蓄空间、把绿地布局优先压在高风险低洼片区，兼顾降温与生物多样性。排水与绿地必须同图设计，避免“绿地占调蓄、调蓄占绿地”的相互抵消。\nP2（第3—5年）：⑥制度与能力建设——规划建设管控（新增不透水面控制、地下空间防洪标准、洪涝风险图纳入国土空间规划与土地出让条件）、保险与巨灾分担、跨部门联合调度机制、年度演练与复盘。\n\n财政约束主线（贯穿全程）：\n- 分级出资：P0以运维和软性投入为主，占年度预算小头但先行；P1按“风险优先+成本效益”排序，用积水点损失数据（直接损失、交通中断、停产停课）做项目筛选，避免平均撒钱。\n- 多元筹资：中央/省级海绵城市与防灾专项、市政债、水费与排水费微调、受益者付费（开发商雨洪调蓄责任）、绿色信贷与保险联动；对弱势片区改造设专项资金，防止投资只流向高价值地段。\n- 滚动预算：设5年投资包+年度调整窗口，预留10%—15%应急与机会资金；用“避免损失/投入”比做年度再排序。\n\n评估指标（分四组，均需基线值与年度值）：\n1) 排水与绿地效能：设计标准达标管网比例；积水点数量与单次积水消退时间（分钟）；年溢流/内涝次数；可调蓄容积（m³）与不透水面年增量控制率；海绵设施年径流总量控制率；绿地服务半径覆盖率（重点看高风险片区）。\n2) 预警与响应：预警提前量（分钟）、预警覆盖率与到达率（分社区/分人群）、预警到行动转化率（演练与实测）、应急响应启动时间、转移安置完成时间。\n3) 弱势人群：台账覆盖率与更新频率、结对帮扶到位率、转移演练参与率、灾后救助到达时间、弱势片区改造投资占比。\n4) 财政与治理：年度投资完成率、单位避免损失/投入比、运维费占资产比例、社会资本占比、项目按期率、跨部门联合演练次数与问题闭环率。\n\n实施节奏建议：第1年完成风险图、积水点清单、弱势台账与预警体系；第2年完成清淤与堵点改造并演练；第3—4年推进骨干排水与海绵连片；第5年做全面评估与下一轮滚动规划。每年公开一次指标看板，接受监督并据此调整优先级。",
+        "answer_sha": "4b010d5acbaf5111",
+        "answer_source": "native_at_stop",
+        "answer_status": "partial_at_stop",
+        "answer_ready": false,
+        "answer_quality": "unverified"
+      },
+      "trace": [
+        {
+          "seq": 1,
+          "layer": null,
+          "action": "subgoal_signal",
+          "why": "oracle 未给出子目标；按当前层状态继续选择",
+          "at": "2026-11-08T14:56:51",
+          "n": 0,
+          "signal": "missing"
+        },
+        {
+          "seq": 2,
+          "layer": "0",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-08T14:56:51",
+          "answer_sha": "f3d3923b656ee1ec",
+          "counts": {
+            "candidates": 5,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 1
+          }
+        },
+        {
+          "seq": 3,
+          "layer": "1",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-08T14:56:51",
+          "answer_sha": "dee640801f725e46",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 4,
+          "layer": "both",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-08T14:56:51",
+          "answer_sha": "919e95c2665a4597",
+          "counts": {
+            "candidates": 2,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 5,
+          "layer": "all",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-08T14:56:51",
+          "answer_sha": "1a3e7e58b807952a",
+          "counts": {
+            "candidates": 1,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 6,
+          "layer": null,
+          "action": "route_answer",
+          "why": "最终路线答案",
+          "at": "2026-11-08T14:56:51",
+          "route": [
+            "0",
+            "1",
+            "both",
+            "all"
+          ],
+          "answer_sha": "4b010d5acbaf5111"
+        },
+        {
+          "seq": 7,
+          "layer": null,
+          "action": "stop_answer",
+          "why": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+          "at": "2026-11-08T14:56:51",
+          "source": "native_at_stop",
+          "answer_sha": "4b010d5acbaf5111"
+        }
+      ],
+      "trace_n": 7,
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "built_at": "2026-11-08T14:56:51"
+    },
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "solve_decision": {
+      "schema": "dgtf.solve_decision.v1",
+      "stop": false,
+      "solve_stop": false,
+      "converge_stop": false,
+      "paused": true,
+      "p6_no_ckpt_checkpoint": false,
+      "budget_hit": true,
+      "action": "resume",
+      "checkpoint_only": false,
+      "route_end_reached": false,
+      "answer_contract_coverage": 0.25,
+      "thesis_converged": false,
+      "has_answer": true,
+      "reason": "预算截断，路线尚未走完；应 resume 原路线",
+      "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+    },
+    "items": [],
+    "reviewer": "aL",
+    "label": "partial",
+    "comment": "回答得不错，但质量：unverified　ready：false未达标，这是不足",
+    "signed_at": "2026-11-08T15:02:35",
+    "artifact_trace": {
+      "schema": "dgtf.artifact_trace.v1",
+      "run_id": "20261108_145436",
+      "md": "20261108_145559_为一座频繁内涝的中型城市规划五年适应方案.md",
+      "md_sha256": "220637154112715e87b3629584a6cd49479570279f2b11c0321cba08f49ea9a0",
+      "packed": "20261108_145559_为一座频繁内涝的中型城市规划五年适应方案.packed.json",
+      "packed_sha256": "04bf2a6ea6da612cdfefb3887102df5a935a6d052f9dc54ab86ce670c89e8c2e",
+      "git_sha": "2001387",
+      "engine_version": "V2.4.0"
+    },
+    "final_acceptance_packet_sha": "",
+    "final_acceptance_status": "",
+    "human_quality": "human_partial",
+    "human_ready": false,
+    "authority": "human_signoff",
+    "status": "signed",
+    "signer_type": "human",
+    "prev_hash": "a15e748dcab52333987ba4977f71423783b67c7bbdf065ab37e9c5b6f2557907",
+    "record_hash": "b31abb5e8d2ede676ecac3f142d0465c7a469ddd3510c78a33d7602f18a3e147",
+    "trusted_timestamp": {
+      "status": "rfc3161_verified",
+      "trusted": true,
+      "trust_scope": "public-tsa",
+      "provider": "rfc3161",
+      "hash": "b31abb5e8d2ede676ecac3f142d0465c7a469ddd3510c78a33d7602f18a3e147",
+      "timestamp_utc": "2026-11-08T07:02:37+00:00",
+      "tsa_url": "https://freetsa.org/tsr",
+      "tsa_cert_sha256": "8bfb0305bb64e2571ca507552ef3245cb1c2fee8728e0ff8689225081ea13467",
+      "chain_ok": true,
+      "chain_reason": "ok",
+      "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验",
+      "token": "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"
+    },
+    "signature": {
+      "alg": "ed25519-human",
+      "key_id": "cdaf44bdf79f462f",
+      "reviewer_hash": "0ee102f67c209e6c",
+      "public_key": "3rvX64H4Wd4IxUu/YYxttbRvDm9yL9nEhpUG4Jw+tOM=",
+      "value": "2vL2t2m+MeuUuzk5ieMhlQgD299BS92v2b4+9VzRLlQgv822W4yuGaKs4z3uAy3o088nm4bwC5n/Q/owl6k8Ag=="
+    }
   }
 ]

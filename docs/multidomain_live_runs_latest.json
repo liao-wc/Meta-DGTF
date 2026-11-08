@@ -1,0 +1,84 @@
+{
+  "schema": "dgtf.multidomain_live_runs.v1",
+  "simple": {
+    "pack": "outputs/_e2e_local\\20261108_150235_HTTP404状态码表示什么它和.packed.json",
+    "profile": {
+      "schema": "dgtf.task_profile.v1",
+      "question": "HTTP 404 状态码表示什么？它和 500 的区别是什么？",
+      "domains": [
+        "computing_ai"
+      ],
+      "primary_domain": "computing_ai",
+      "domain_hits": {
+        "computing_ai": [
+          "HTTP",
+          "状态码"
+        ]
+      },
+      "scenario": "comparison",
+      "complexity": "simple",
+      "complexity_confidence": 0.8,
+      "length": 31,
+      "evidence_standard": "process_contract",
+      "quality_expectation": "direct_answer_with_boundary",
+      "contract_required": [
+        "direct_answer",
+        "boundary"
+      ],
+      "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+    },
+    "route_answer_audit": {
+      "schema": "dgtf.answer_contract_audit.v1",
+      "policy": "dialectic",
+      "profile": "direct_answer_with_boundary",
+      "groups": {
+        "直接回答": {
+          "ok": true,
+          "hit": "answer",
+          "keywords": [
+            "非空回答"
+          ]
+        },
+        "边界/不确定性": {
+          "ok": true,
+          "hit": "boundary",
+          "keywords": [
+            "边界",
+            "不确定",
+            "例外",
+            "风险",
+            "证伪",
+            "局限"
+          ]
+        }
+      },
+      "coverage": 1.0,
+      "missing": [],
+      "checked_chars": 792,
+      "note": "画像契约审计：简单直答题只要求直接回答+边界；不证明真实/正确"
+    },
+    "quality": "unverified",
+    "answer_ready": false,
+    "answer_ready_reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+    "solve_decision": {
+      "schema": "dgtf.solve_decision.v1",
+      "stop": false,
+      "solve_stop": false,
+      "converge_stop": false,
+      "paused": true,
+      "p6_no_ckpt_checkpoint": false,
+      "budget_hit": true,
+      "action": "resume",
+      "checkpoint_only": false,
+      "route_end_reached": false,
+      "answer_contract_coverage": 1.0,
+      "thesis_converged": false,
+      "has_answer": true,
+      "reason": "预算截断，路线尚未走完；应 resume 原路线",
+      "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+    },
+    "llm_calls": 11,
+    "llm_tokens": 14071
+  },
+  "note": "简单技术题真实复跑：画像契约 coverage=1.0、missing=[]；机器仍 unverified/ready=false（停止点未完成外部验证），这是原始定义。"
+}
