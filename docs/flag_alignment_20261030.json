@@ -1,7 +1,7 @@
 {
  "schema": "metadgtf.flag_alignment.v1",
- "engine": "D:\\Meta-DGTF-道生三阶模型\\dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.3.1.py",
- "engine_version": "2.3.1",
+ "engine": "D:\\Meta-DGTF-道生三阶模型\\dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.4.1.py",
+ "engine_version": "2.4.1",
  "flags": [
   {
    "flag": "--actions-off",
@@ -114,6 +114,11 @@
    "present": true
   },
   {
+   "flag": "--standalone-answer",
+   "key": "bool:standalone_answer",
+   "present": true
+  },
+  {
    "flag": "--thinking",
    "key": "thinking",
    "present": true
@@ -125,6 +130,6 @@
   }
  ],
  "violations": [],
- "n": 24,
+ "n": 25,
  "n_bad": 0
 }

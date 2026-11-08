@@ -1,9 +1,97 @@
 {
  "schema": "dgtf.state_route_ab.v0",
  "n": 20,
- "skipped_layers_total": 5,
+ "skipped_layers_total": 9,
  "risk_rows": 0,
  "rows": [
+  {
+   "pack": "20261108_182548_AI时代教育应优先培养什么能力请给出.packed.json",
+   "qtype": "boundary",
+   "actual": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "selected": [
+    "0",
+    "all"
+   ],
+   "execution": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "skipped": [],
+   "risks": []
+  },
+  {
+   "pack": "20261108_182339_DeepSeekAPI的base.packed.json",
+   "qtype": "fact",
+   "actual": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "selected": [
+    "1"
+   ],
+   "execution": [
+    "0",
+    "1"
+   ],
+   "skipped": [
+    "both",
+    "all"
+   ],
+   "risks": []
+  },
+  {
+   "pack": "20261108_181935_长江的长度是多少千米.packed.json",
+   "qtype": "fact",
+   "actual": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "selected": [
+    "1"
+   ],
+   "execution": [
+    "0",
+    "1"
+   ],
+   "skipped": [
+    "both",
+    "all"
+   ],
+   "risks": []
+  },
+  {
+   "pack": "20261108_181812_2024年中国GDP总量是多少亿元.packed.json",
+   "qtype": "fact",
+   "actual": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "selected": [
+    "1"
+   ],
+   "execution": [
+    "0",
+    "1"
+   ],
+   "skipped": [
+    "both",
+    "all"
+   ],
+   "risks": []
+  },
   {
    "pack": "run_20261107_124712_24616_38b3968d_强追溯验证.packed.json",
    "qtype": "fact",
@@ -277,85 +365,6 @@
    "execution": [
     "0",
     "1"
-   ],
-   "skipped": [],
-   "risks": []
-  },
-  {
-   "pack": "run_20261106_142101_4784_7bd8bfb7_桥接验证.packed.json",
-   "qtype": "fact",
-   "actual": [
-    "1",
-    "0"
-   ],
-   "selected": [
-    "1"
-   ],
-   "execution": [
-    "0",
-    "1"
-   ],
-   "skipped": [],
-   "risks": []
-  },
-  {
-   "pack": "run_20261106_141708_24476_deaae367_如何设计DeepSeekHarnes.packed.json",
-   "qtype": "decision",
-   "actual": [
-    "0",
-    "1"
-   ],
-   "selected": [
-    "0",
-    "all"
-   ],
-   "execution": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "skipped": [],
-   "risks": []
-  },
-  {
-   "pack": "run_20261106_141212_15872_cf19efd2_DeepSeekHarness是什么.packed.json",
-   "qtype": "fact",
-   "actual": [
-    "1",
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "selected": [
-    "1"
-   ],
-   "execution": [
-    "0",
-    "1"
-   ],
-   "skipped": [
-    "both",
-    "all"
-   ],
-   "risks": []
-  },
-  {
-   "pack": "js_final_verify_规则如何影响创新.packed.json",
-   "qtype": "decision",
-   "actual": [
-    "1",
-    "0"
-   ],
-   "selected": [
-    "all"
-   ],
-   "execution": [
-    "0",
-    "1",
-    "both",
-    "all"
    ],
    "skipped": [],
    "risks": []
