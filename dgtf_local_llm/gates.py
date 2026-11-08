@@ -67,7 +67,9 @@ DEFAULT_MAX_NEW = {"self_check": 64, "self_check_min": 64,
                    "probe_duel": 224, "probe_meta": 224, "phase_probe": 224,
                    "settle_research": 224, "plan_orientation": 224,
                    "plan_resources": 224, "tool_preflight": 224,
-                   "tri_test_retest": 224}
+                   "tri_test_retest": 224,
+                   "contract_repair": 224, "contract_repair2": 224,
+                   "thesis_repair": 224}
 #: 未登记 stage 的上限（防御值：只够小 JSON 决策，逼着新 stage 去登记）。
 DEFAULT_MAX_NEW_FALLBACK = 64
 

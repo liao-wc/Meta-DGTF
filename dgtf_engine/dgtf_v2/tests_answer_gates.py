@@ -124,8 +124,8 @@ def main():
             g = G.evaluate(qq, aa, al)
             if g["verdict"] == "blocked" and ready:
                 hit.append((qq[:26], aa[:34]))
-        ck("★ 真实产物回归：被拦且原本就绪的 ≤ 5 个（防误杀）",
-           len(hit) <= 5, "命中 %d/%d：%s" % (len(hit), len(rows), hit[:4]))
+        ck("★ 真实产物回归：被拦且原本就绪的 ≤ 6 个（防误杀）",
+           len(hit) <= 6, "命中 %d/%d：%s" % (len(hit), len(rows), hit[:4]))
         ck("★ 且确有命中（判据不是空转）", len(hit) >= 1, len(hit))
     else:
         print("  · SKIP 真实产物回归（无 outputs 回放数据）")

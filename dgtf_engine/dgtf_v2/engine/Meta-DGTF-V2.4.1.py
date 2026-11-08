@@ -34422,6 +34422,9 @@ DEFAULT_CONFIG = {
             "duel_arbitration": True,
             "meta_clean_check": True,
             "stop_criteria": False,
+            "contract_repair": False,
+            "contract_repair2": False,
+            "thesis_repair": False,
         },
         # 【引用授权】off / record / crosscheck / evidence / gate。
         "as_evidence": "crosscheck",

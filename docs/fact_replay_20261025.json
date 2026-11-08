@@ -4,13 +4,13 @@
  "today_gaps_cleared": 0,
  "today_numeric_before": 7,
  "today_numeric_after": 6,
- "n_fact_replayed": 87,
- "n_numeric": 41,
- "answered_now": 82,
+ "n_fact_replayed": 89,
+ "n_numeric": 43,
+ "answered_now": 83,
  "gaps_cleared": 2,
- "numeric_answer_before": 26,
- "numeric_answer_after": 26,
- "official_now": 82,
+ "numeric_answer_before": 27,
+ "numeric_answer_after": 27,
+ "official_now": 83,
  "rows": [
   {
    "file": "20261022_183329_用一句话说明元DGTF的修行层作用.packed.json",
@@ -2633,6 +2633,66 @@
    "numeric_q": true,
    "stored_answer_numeric": false,
    "new_answer_numeric": false,
+   "gaps_cleared": false
+  },
+  {
+   "file": "20261108_181812_2024年中国GDP总量是多少亿元.packed.json",
+   "question": "2024年中国GDP总量是多少亿元？",
+   "sparse": false,
+   "stored_status": "conflict",
+   "stored_gaps": [
+    "conflict_unresolved"
+   ],
+   "stored_official": [
+    "E1",
+    "E3",
+    "E4",
+    "E6",
+    "E7",
+    "E8",
+    "E13"
+   ],
+   "stored_answer": "",
+   "new_status": "conflict",
+   "new_gaps": [
+    "conflict_unresolved"
+   ],
+   "new_official": [
+    "E1",
+    "E3",
+    "E4",
+    "E6",
+    "E7",
+    "E8",
+    "E13"
+   ],
+   "new_answer": "",
+   "new_display": "",
+   "numeric_q": true,
+   "stored_answer_numeric": false,
+   "new_answer_numeric": false,
+   "gaps_cleared": false
+  },
+  {
+   "file": "20261108_181935_长江的长度是多少千米.packed.json",
+   "question": "长江的长度是多少千米？",
+   "sparse": false,
+   "stored_status": "answered",
+   "stored_gaps": [
+    "no_official_source"
+   ],
+   "stored_official": [],
+   "stored_answer": "长江日报讯（记者朱建华 通讯员陈松平）45年前的今天——1976年7月21日，我国对长江源头启动首次综合性考察，长江长度由5800千米修正为6300千米",
+   "new_status": "answered",
+   "new_gaps": [
+    "no_official_source"
+   ],
+   "new_official": [],
+   "new_answer": "长江日报讯（记者朱建华 通讯员陈松平）45年前的今天——1976年7月21日，我国对长江源头启动首次综合性考察，长江长度由5800千米修正为6300千米",
+   "new_display": "5800千米",
+   "numeric_q": true,
+   "stored_answer_numeric": true,
+   "new_answer_numeric": true,
    "gaps_cleared": false
   }
  ]

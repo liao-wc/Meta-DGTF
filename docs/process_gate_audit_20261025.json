@@ -1,7 +1,7 @@
 {
- "n_packs_with_trace": 231,
- "n_fact": 143,
- "all_standard_true": 91,
+ "n_packs_with_trace": 234,
+ "n_fact": 145,
+ "all_standard_true": 93,
  "waived_runs": 7,
  "waived_unsettled": {
   "1": 4,
@@ -2503,6 +2503,33 @@
     "all"
    ],
    "audit_bad": 1,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261108_181812_2024年中国GDP总量是多少亿元.packed.json",
+   "qtype": "fact",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261108_181935_长江的长度是多少千米.packed.json",
+   "qtype": "fact",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261108_182548_AI时代教育应优先培养什么能力请给出.packed.json",
+   "qtype": "boundary",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
    "audit_repaired": 0
   }
  ]
