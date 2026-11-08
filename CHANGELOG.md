@@ -1,12 +1,12 @@
-【App 2.4.2（2026-11-08，PATCH · DSH 守护线程稳定性）】
-- 修复 dsh-guard 在 session/list RPC 失败时线程被未捕获异常打死；last_session_id 读取失败改为留痕不退出。
-- App 2.4.2；静态缓存串 2.4.2-release；新增 docs/releases/app-V2.4.2.md。
-
 【V2.4.1（2026-11-08，引擎 PATCH · 全设计链路）】
 【主题】引擎 2.4.0 → 2.4.1：状态机跨模式实际生效、遍历 pass 可执行、输出调度默认 hybrid、early_solve 与可判定圈数默认开启。
 【改动】统一 run 级 LayerScheduler；B 每波 before_layer 准入；A/C/D-H 预热后准入；dispatch.skipped 结构化对账；traversal_plan 三策略 executable；输出调度默认 hybrid；DGTF_EARLY_SOLVE 默认 1；min_rounds_judgeable 默认 true。
 【验证】fidelity_gate 395/395；app_full_check 56/56；file_integrity bad=0；layer_scheduler_mode_matrix all_pass=true；design_application_matrix all_applied_or_by_design=true。
 【回滚】旧文件 Meta-DGTF-V2.4.0.py 保留；显式 DGTF_LAYER_SCHEDULER=off / DGTF_EARLY_SOLVE=off / DGTF_OUTPUT_SCHEDULER=shadow 可回退。
+
+【App 2.4.2（2026-11-08，PATCH · DSH 守护线程稳定性）】
+- 修复 dsh-guard 在 session/list RPC 失败时线程被未捕获异常打死；last_session_id 读取失败改为留痕不退出。
+- App 2.4.2；静态缓存串 2.4.2-release；新增 docs/releases/app-V2.4.2.md。
 
 【App 2.4.1（2026-11-07，PATCH · 私有冻结）】
 【巡检修复】/api/status/activity 缓存 2s→30s，降低全检查冷读超时。
