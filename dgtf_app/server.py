@@ -228,6 +228,39 @@ def _latest_hierarchy_payload(force: bool = False) -> dict:
         return {"ok": False, "error": str(exc)}
 
 
+def _pack_only_payload(limit: int = 80, query: str = "") -> dict:
+    """P3-A：pack-only 只读结构化浏览；不生成/不伪造 md。"""
+    try:
+        root = Path(__file__).resolve().parent.parent / "outputs"
+        q = str(query or "").strip().lower()
+        rows = []
+        for p in sorted(root.glob("*.packed.json"),
+                        key=lambda x: x.stat().st_mtime, reverse=True):
+            stem = p.name[:-len(".packed.json")]
+            if (root / (stem + ".md")).is_file():
+                continue
+            try:
+                d = json.loads(p.read_text(encoding="utf-8", errors="replace"))
+            except Exception:  # noqa: BLE001
+                continue
+            question = str(d.get("question") or "")
+            if q and q not in question.lower() and q not in p.name.lower():
+                continue
+            rows.append({"name": p.name, "run_id": str(d.get("id") or ""),
+                         "question": question,
+                         "route": d.get("route") or [],
+                         "quality": (d.get("quality") or {}).get("answer_quality") or "-",
+                         "answer_ready": bool((d.get("quality") or {}).get("answer_ready")),
+                         "bytes": p.stat().st_size,
+                         "mtime": p.stat().st_mtime})
+            if len(rows) >= max(1, min(int(limit or 80), 500)):
+                break
+        return {"ok": True, "n": len(rows), "items": rows,
+                "note": "pack-only 只读结构化浏览；不伪造 md。"}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc), "items": []}
+
+
 _FACETS = ("decidability", "orientation", "parallel", "stop", "kind", "layer")
 
 
@@ -10178,6 +10211,11 @@ class Handler(BaseHTTPRequestHandler):
                                   "text/markdown; charset=utf-8",
                                   "Meta-DGTF_联网检索库_%s.md" % ts)
 
+        if p == "/api/outputs/pack-only":
+            _po = _pack_only_payload(
+                limit=int((q.get("limit") or ["80"])[0] or 80),
+                query=str((q.get("q") or [""])[0] or ""))
+            return self._json(_po)
         m = re.match(r"^/api/outputs/(.+)/readout$", p)
         if m:
             name = unquote(m.group(1))

@@ -28215,6 +28215,8 @@ class MetaDGTF:
                 "answer_contract": _asum.get("answer_contract") or {},
                 "early_solved": True,
                 "early_solved_layer": entry,
+                "early_answer": {"answer_summary": dict(_asum),
+                                 "answer_contract": _asum.get("answer_contract") or {}},
                 "early_solve": {"schema": "dgtf.early_solve.v1",
                                 "layer": entry, "coverage": _out.get("coverage"),
                                 "thesis_converged": _out.get("thesis_converged"),
@@ -28255,6 +28257,7 @@ class MetaDGTF:
         packed["early_solved"] = True
         packed["early_solved_layer"] = str(_es_payload.get("early_solved_layer") or "")
         packed["early_solve"] = _es_payload.get("early_solve") or {}
+        packed["early_answer"] = _es_payload.get("early_answer") or {}
         _q_es = packed.setdefault("quality", {})
         if isinstance(_q_es, dict):
             _q_es["answer_summary"] = dict(_as_es)
@@ -31887,6 +31890,11 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
                    .get("appendix_mode") or "file").strip().lower()
     if _ap_mode not in ("inline", "file"):
         _ap_mode = "file"
+    try:
+        from dgtf_v2.early_solve import restore_early_answer as _restore_es
+        _restore_es(result)
+    except Exception:  # noqa: BLE001
+        pass
     _final_dir = Path(save_dir)
     _stage_id = str(result.get("id") or __import__("os").environ.get("DGTF_RUN_ID")
                     or __import__("time").strftime("%Y%m%d_%H%M%S"))
