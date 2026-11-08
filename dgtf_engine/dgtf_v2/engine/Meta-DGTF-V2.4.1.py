@@ -29043,8 +29043,10 @@ class MetaDGTF:
             dispatch["ran"] = [e for e in _ls_queue if e in self._results]
         except Exception:
             pass
+        self.vp("   📦 [收尾] 开始打包产物（此阶段不再调 LLM；大池可能耗时）")
         packed = self._pack_result(question, route, keep, rounds,
                                    self._results)
+        self.vp("   ✅ [收尾] 打包完成，写入早停答案")
         self._apply_early_solve_payload(packed)
         try:
             _disp = self._dispatch_for_pack("serial")
