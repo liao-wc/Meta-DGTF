@@ -7,6 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 CFG = ROOT / "docs" / "external_validation_config.json"
 AI_LIB = ROOT / "docs" / "external_libs" / "ai.json"
+RULES_LIB = ROOT / "docs" / "external_libs" / "rules.json"
 BENCH_LIB = ROOT / "docs" / "external_libs" / "benchmark.json"
 CASES = ROOT / "benchmarks" / "external_v1" / "cases.json"
 SYSTEM = "你是独立评审。只依据问题和答案文本判断是否解决。严格输出 JSON：{\"label\":\"solved|partial|unsolved\",\"reason\":\"一句话\"}"
@@ -267,6 +268,25 @@ def _record_guardian(q, run_id, g, val, ans=''):
         pass
 
 
+def _append_rules(q, ans, run_id, val, ai):
+    rec = {"schema": "dgtf.external_lib.rules.v1", "case_id": run_id, "run_id": run_id,
+           "question": q, "answer_excerpt": str(ans or "")[:500], "mode": "current",
+           "status": (val.get("deterministic") or {}).get("status"),
+           "authority": val.get("authority") or "deterministic_rubric",
+           "deterministic_status": (val.get("deterministic") or {}).get("status"),
+           "ai": ai, "human_required": True,
+           "ingested_at": time.strftime("%Y-%m-%dT%H:%M:%S")}
+    try:
+        lib = json.loads(RULES_LIB.read_text(encoding="utf-8")) if RULES_LIB.is_file() else {"schema": "dgtf.external_lib.rules.v1", "results": []}
+        rows = [x for x in (lib.get("results") or []) if str(x.get("run_id") or x.get("case_id") or "") != str(run_id)]
+        lib["results"] = [rec] + rows
+        lib["summary"] = {"status": "ready", "n": len(lib["results"]), "source": "rules at generation"}
+        lib["updated_at"] = rec["ingested_at"]
+        RULES_LIB.write_text(json.dumps(lib, ensure_ascii=False, indent=2), encoding="utf-8")
+    except Exception:
+        pass
+
+
 def _append_ai(q, ans, dsh, qwen, run_id, status, authority):
     rec = {"schema": "dgtf.ai_dual_review.v1", "run_id": run_id, "case_id": run_id,
            "question": q, "answer_excerpt": ans[:500], "dsh": dsh, "qwen": qwen,
@@ -318,6 +338,7 @@ def validate_at_generation(result: dict) -> dict:
     result["external_validation"] = val
     result["external_validation_completed"] = bool(val["external_validation_completed"])
     result["external_guardian"] = g
+    _append_rules(q, ans, str(result.get("id") or ""), val, ai)
     _append_ai(q, ans, dsh, qwen, str(result.get("id") or ""), val.get("status"), val.get("authority"))
     try:
         if bench.get("status") != "ready":

@@ -18,7 +18,9 @@
       "reason": "蓝色2 bolts加白色1 bolt，总数为3，计算正确。"
     },
     "human_signoff_required": true,
-    "answer_excerpt": "3\n\n- 题面明确蓝色纤维用量为 2 bolts。\n- “half that much white fiber”按通常语义理解为白色用量是蓝色的一半，即 1 bolt。\n- 总数是两种纤维用量之和，因此为 3 bolts。\n\n仍未证的前提：  \n- “half that much”确指蓝色纤维 bolts 数的一半；  \n- 该袍不需要其他纤维或材料；  \n- 问题所问的是这件袍的总纤维用量，且不存在损耗、余料或计量单位换算。  \n[材料未证] 上述前提未由所给材料直接验证，仅作为按题意计算所需假设。"
+    "answer_excerpt": "3\n\n- 题面明确蓝色纤维用量为 2 bolts。\n- “half that much white fiber”按通常语义理解为白色用量是蓝色的一半，即 1 bolt。\n- 总数是两种纤维用量之和，因此为 3 bolts。\n\n仍未证的前提：  \n- “half that much”确指蓝色纤维 bolts 数的一半；  \n- 该袍不需要其他纤维或材料；  \n- 问题所问的是这件袍的总纤维用量，且不存在损耗、余料或计量单位换算。  \n[材料未证] 上述前提未由所给材料直接验证，仅作为按题意计算所需假设。",
+    "runner": "model",
+    "ingested_at": "2026-11-08T09:03:21"
   },
   "records": [
     {
@@ -39,7 +41,9 @@
         "reason": "蓝色2 bolts加白色1 bolt，总数为3，计算正确。"
       },
       "human_signoff_required": true,
-      "answer_excerpt": "3\n\n- 题面明确蓝色纤维用量为 2 bolts。\n- “half that much white fiber”按通常语义理解为白色用量是蓝色的一半，即 1 bolt。\n- 总数是两种纤维用量之和，因此为 3 bolts。\n\n仍未证的前提：  \n- “half that much”确指蓝色纤维 bolts 数的一半；  \n- 该袍不需要其他纤维或材料；  \n- 问题所问的是这件袍的总纤维用量，且不存在损耗、余料或计量单位换算。  \n[材料未证] 上述前提未由所给材料直接验证，仅作为按题意计算所需假设。"
+      "answer_excerpt": "3\n\n- 题面明确蓝色纤维用量为 2 bolts。\n- “half that much white fiber”按通常语义理解为白色用量是蓝色的一半，即 1 bolt。\n- 总数是两种纤维用量之和，因此为 3 bolts。\n\n仍未证的前提：  \n- “half that much”确指蓝色纤维 bolts 数的一半；  \n- 该袍不需要其他纤维或材料；  \n- 问题所问的是这件袍的总纤维用量，且不存在损耗、余料或计量单位换算。  \n[材料未证] 上述前提未由所给材料直接验证，仅作为按题意计算所需假设。",
+      "runner": "model",
+      "ingested_at": "2026-11-08T09:03:21"
     },
     {
       "schema": "dgtf.external_guardian.v1",

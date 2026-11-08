@@ -1,24 +1,231 @@
 {
-  "request_answer_excerpt_len": 253,
-  "request_answer_sha": "ffa5bb0e452c9c5a",
-  "external_completed": true,
-  "guardian": {
-    "status": "pass",
+  "latest_external_pack": {
+    "file": "outputs\\_e2e_local\\20261108_090318_Arobetakes2bolts.packed.json",
+    "id": "20261108_090306",
+    "completed": true,
+    "rules": "pass",
+    "ai": "solved",
+    "benchmark": "ready",
+    "guardian": {
+      "status": "pass",
+      "self_eval": {
+        "label": "solved",
+        "reason": "蓝色2 bolts加白色1 bolt，总数为3，计算正确。"
+      },
+      "reason": "规则验证通过，AI双评均判solved，外部基准参考答案为3且答案包含该值，三部分完整且无冲突。",
+      "authority": "dsh_agent_guardian",
+      "completed_at": "2026-11-08T09:03:21"
+    }
+  },
+  "libs": {
+    "rules": {
+      "n": 21,
+      "latest": {
+        "run_id": "20261108_090306",
+        "case_id": "20261108_090306",
+        "status": "pass",
+        "verdict": null,
+        "ingested_at": "2026-11-08T09:03:21",
+        "runner": null
+      }
+    },
+    "ai": {
+      "n": 27,
+      "latest": {
+        "run_id": "20261108_090306",
+        "case_id": "20261108_090306",
+        "status": "pass",
+        "verdict": null,
+        "ingested_at": "2026-11-08T09:03:21",
+        "runner": null
+      }
+    },
+    "benchmark": {
+      "n": 27,
+      "latest": {
+        "run_id": null,
+        "case_id": "20261108_090306",
+        "status": null,
+        "verdict": "partial",
+        "ingested_at": "2026-11-08T09:03:20",
+        "runner": null
+      }
+    },
+    "guardian": {
+      "n": 3,
+      "latest": {
+        "run_id": "20261108_090306",
+        "case_id": null,
+        "status": "pass",
+        "verdict": null,
+        "ingested_at": null,
+        "runner": null
+      }
+    }
+  },
+  "config": {
+    "rules": {
+      "enabled": true,
+      "require_answer": true,
+      "require_evidence": false,
+      "require_uncertainty": false
+    },
+    "ai": {
+      "enabled": true,
+      "reviewers": [
+        "dsh",
+        "qwen"
+      ],
+      "sample_size": 5,
+      "auto": false,
+      "interval_sec": 120,
+      "max_per_cycle": 1,
+      "at_generation": true
+    },
+    "benchmark": {
+      "enabled": true,
+      "min_records": 5,
+      "source": "external:GSM8K-public-mini-v1",
+      "authority": "external_reference"
+    },
+    "guardian": {
+      "enabled": true,
+      "model": "deepseek-chat",
+      "runner": "app-dsh-headless",
+      "require_self_eval": true,
+      "require_pass_for_signoff": false,
+      "timeout_sec": 120
+    }
+  },
+  "app_version": {
+    "ok": true,
+    "version": "2.4.1",
+    "cache_tags": [
+      "2.4.1-module-pages2"
+    ],
+    "checks": [
+      {
+        "name": "APP_VERSION 可读",
+        "ok": true,
+        "detail": "2.4.1"
+      },
+      {
+        "name": "静态查询串同版本",
+        "ok": true,
+        "detail": "['2.4.1-module-pages2']"
+      },
+      {
+        "name": "根 README 当前版本",
+        "ok": true,
+        "detail": "2.4.1"
+      },
+      {
+        "name": "App README 当前版本",
+        "ok": true,
+        "detail": "2.4.1"
+      },
+      {
+        "name": "PROJECT_LAYOUT 当前版本",
+        "ok": true,
+        "detail": "2.4.1"
+      },
+      {
+        "name": "发布说明存在",
+        "ok": true,
+        "detail": "2.4.1"
+      },
+      {
+        "name": "CHANGELOG 含当前 App 版本",
+        "ok": true,
+        "detail": "2.4.1"
+      },
+      {
+        "name": "NAMING 当前 App 版本",
+        "ok": true,
+        "detail": "2.4.1"
+      },
+      {
+        "name": "NAMING App 发布标签",
+        "ok": true,
+        "detail": "2.4.1"
+      }
+    ]
+  },
+  "gate": 370,
+  "dsh_endpoint": {
+    "ok": true,
+    "sec": 7.6,
+    "text": "{\"status\":\"pass\",\"self_eval\":{\"label\":\"solved\",\"reason\":\"答案4与基准参考值一致，规则验证和AI双评均通过。\"},\"reason\":\"三项验证完整一致，产物答案正确。\"}",
+    "session_id": "session-64765de2-b1d2-416d-a571-62a2795aaa1b",
+    "settings": {
+      "effort": "low",
+      "permission": "read-only",
+      "permission_selected": "read-only",
+      "auto_review": false,
+      "write": false,
+      "permission_warning": ""
+    },
+    "error": ""
+  },
+  "dsh_pipeline": {
+    "ok": true,
+    "run_id": "run_dshagent_1794102613",
+    "sec": 11.2,
+    "guardian_status": "pass",
+    "runner": "app-dsh-headless",
+    "agent_session_id": "session-be4ed501-f1e3-457b-8699-2dc4db3d6f0e",
     "self_eval": {
       "label": "solved",
-      "reason": "蓝色2 bolts加白色1 bolt，总数为3，计算正确。"
+      "reason": "2+2=4，答案正确且只输出数字，符合题意。",
+      "explicit": true
     },
-    "reason": "规则验证通过，AI双评均判solved，外部基准参考答案为3且答案包含该值，三部分完整且无冲突。",
-    "authority": "dsh_agent_guardian",
-    "completed_at": "2026-11-08T09:03:21"
+    "reason": "规则验证通过、AI双评一致判为solved，外部基准未匹配但已如实标注，三项内容完整一致。",
+    "external_completed": true
   },
-  "has_guardian_self_eval": true,
-  "modules": [
-    "rules",
-    "ai",
-    "benchmark"
-  ],
-  "bridge_before_signoff": true,
+  "modules_ui": {
+    "ok": true,
+    "modules": {
+      "rules": {
+        "ok": true,
+        "saved_msg": true,
+        "rows": 20,
+        "detail_ok": true
+      },
+      "ai": {
+        "ok": true,
+        "saved_msg": true,
+        "rows": 27,
+        "detail_ok": true
+      },
+      "benchmark": {
+        "ok": true,
+        "saved_msg": true,
+        "rows": 27,
+        "detail_ok": true
+      },
+      "guardian": {
+        "ok": true,
+        "saved_msg": true,
+        "rows": 3,
+        "detail_ok": true
+      }
+    },
+    "screenshot": "docs/external_modules_advanced.png",
+    "filters": {
+      "ok": true,
+      "rules_before": 20,
+      "rules_pass": 20,
+      "guardian_before": 3,
+      "guardian_pass": 1,
+      "guardian_app": 0
+    }
+  },
+  "pending": [],
+  "ledger_n": 7,
+  "last_signed": {
+    "run_id": "external_benchmark_20261108_073345",
+    "label": "partial"
+  },
   "signed_090306": {
     "label": "unsolved",
     "answer_excerpt_len": 0,
@@ -35,7 +242,17 @@
       "completed_at": "2026-11-08T09:03:21"
     }
   },
-  "ledger_n": 7,
-  "ledger_last": "external_benchmark_20261108_073345",
-  "pending_files": []
+  "bridge_before_signoff": true,
+  "external_completed": true,
+  "chain": [
+    "generate",
+    "rules",
+    "ai_dual",
+    "benchmark",
+    "dsh_guardian_self_eval",
+    "human_signoff"
+  ],
+  "rules_library_note": "backfilled latest real product 20261108_090306; future products append automatically",
+  "chain_checked_at": "2026-11-08T10:33:00",
+  "chain_ok": true
 }

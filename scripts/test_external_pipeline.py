@@ -10,8 +10,8 @@ assert ev.get('completed') and ev['ai'].get('dsh',{}).get('label') and ev['bench
 # deterministic unit: rules+AI+benchmark complete before request
 orig_ai,orig_bench,orig_append=ep._ai_review,ep._benchmark,ep._append_ai
 orig_guard,orig_record=ep._guardian,ep._record_guardian
-orig_ailib,orig_benchlib=ep.AI_LIB,ep.BENCH_LIB
-_epdir=Path(tempfile.mkdtemp()); ep.AI_LIB=_epdir/'ai.json'; ep.BENCH_LIB=_epdir/'bench.json'
+orig_ailib,orig_benchlib,orig_ruleslib=ep.AI_LIB,ep.BENCH_LIB,ep.RULES_LIB
+_epdir=Path(tempfile.mkdtemp()); ep.AI_LIB=_epdir/'ai.json'; ep.BENCH_LIB=_epdir/'bench.json'; ep.RULES_LIB=_epdir/'rules.json'
 try:
     ep._ai_review=lambda q,a: ({'label':'solved','reason':'unit'},{'label':'solved','reason':'unit'})
     ep._benchmark=lambda q,a: ({'status':'ready','name':'unit-bench','matched_case_id':'c1','reference':'4','strict_pass':True,'contains_reference':True,'source_url':'https://example.invalid','ingested_at':'2026-11-08T00:00:00'})
@@ -25,6 +25,9 @@ try:
     assert (val.get('guardian') or {}).get('status')=='pass'
     assert (val.get('ai') or {}).get('dsh',{}).get('label')=='solved'
     assert (val.get('benchmark') or {}).get('strict_pass') is True
+    _rules=json.loads(ep.RULES_LIB.read_text(encoding='utf-8'))
+    assert _rules.get('results') and _rules['results'][0].get('run_id')=='run_pipeline_unit'
+    assert _rules['results'][0].get('status')=='pass'
     req=make_request({'id':'run_pipeline_unit','question':'2+2?','answer_summary':{'answer':'4'},
                       'external_validation':val,'artifact_trace':{}},
                      pending_dir=Path(tempfile.mkdtemp()),persist=False)
@@ -33,7 +36,7 @@ try:
 finally:
     ep._ai_review,ep._benchmark,ep._append_ai=orig_ai,orig_bench,orig_append
     ep._guardian,ep._record_guardian=orig_guard,orig_record
-    ep.AI_LIB,ep.BENCH_LIB=orig_ailib,orig_benchlib
+    ep.AI_LIB,ep.BENCH_LIB,ep.RULES_LIB=orig_ailib,orig_benchlib,orig_ruleslib
 # integration order: bridge before publication/signoff
 eng=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py').read_text(encoding='utf-8')
 assert 'external_pipeline' in (ROOT/'dgtf_engine/dgtf_v2/engine_bridge.py').read_text(encoding='utf-8')
