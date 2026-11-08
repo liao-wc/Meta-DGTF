@@ -12358,6 +12358,13 @@ def main() -> int:
             print("  全局截图：Ctrl+Alt+A（App 运行期间，无论焦点）")
     except Exception as _e:  # noqa: BLE001
         print("  全局截图热键启动失败（忽略）：" + str(_e))
+    try:
+        from ai_dual_review import start as _start_ai_review
+        from ai_dual_review import run_cycle as _run_ai_cycle
+        if _start_ai_review():
+            print("  AI 双评：自动（DSH/Qwen，env 密钥）")
+    except Exception as _e:  # noqa: BLE001
+        print("  AI 双评自动启动失败（忽略）：" + str(_e))
     print("  Ctrl+C 停止")
     try:
         print("  预热读数台 Live 读数…", flush=True)
