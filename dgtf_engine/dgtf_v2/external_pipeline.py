@@ -118,6 +118,68 @@ def _benchmark(q, ans):
             "note": "题面未匹配外部基准条目"}
 
 
+GUARDIAN = ROOT / "docs" / "external_guardian_latest.json"
+GUARDIAN_LIB = ROOT / "docs" / "external_libs" / "guardian.json"
+
+
+def _guardian(q, ans, val):
+    _load_env()
+    dk = os.getenv("DGTF_API_KEY") or os.getenv("DEEPSEEK_API_KEY") or ""
+    db = os.getenv("DGTF_BASE_URL") or os.getenv("DEEPSEEK_BASE_URL") or "https://api.deepseek.com/v1"
+    if not dk:
+        return {"status": "error", "reason": "no_dsh_key", "authority": "dsh_agent_guardian",
+                "completed_at": time.strftime("%Y-%m-%dT%H:%M:%S")}
+    summary = json.dumps({"rules": val.get("deterministic"), "ai": val.get("ai"),
+                          "benchmark": val.get("benchmark")}, ensure_ascii=False, default=str)
+    system = ("你是 DSH Agent 外部验证总守护。检查规则验证、AI双评、外部基准三部分是否完整、"
+              "是否互相冲突、是否足以进入人类签署。只输出JSON："
+              '{\"status\":\"pass|partial|fail\",\"reason\":\"一句话\"}')
+    prompt = "【问题】\n" + q[:1200] + "\n\n【答案摘要】\n" + ans[:2500] + "\n\n【三项验证】\n" + summary[:4000]
+    try:
+        import openai
+        c = openai.OpenAI(api_key=dk, base_url=db, timeout=45)
+        r = c.chat.completions.create(model="deepseek-chat",
+                                      messages=[{"role": "system", "content": system},
+                                                {"role": "user", "content": prompt}],
+                                      max_tokens=300, temperature=0)
+        t = (r.choices[0].message.content or "").strip()
+        m = re.search(r"\{.*\}", t, re.S)
+        d = json.loads(m.group(0)) if m else {}
+        st = str(d.get("status") or "").lower()
+        if st not in ("pass", "partial", "fail"):
+            st = "error"
+        return {"status": st, "reason": str(d.get("reason") or "")[:300],
+                "authority": "dsh_agent_guardian",
+                "completed_at": time.strftime("%Y-%m-%dT%H:%M:%S")}
+    except Exception as e:  # noqa: BLE001
+        return {"status": "error", "reason": "guardian_error:" + str(e)[:160],
+                "authority": "dsh_agent_guardian",
+                "completed_at": time.strftime("%Y-%m-%dT%H:%M:%S")}
+
+
+def _record_guardian(q, run_id, g, val):
+    rec = {"schema": "dgtf.external_guardian.v1", "run_id": run_id, "question": q,
+           "status": g.get("status"), "reason": g.get("reason"),
+           "authority": "dsh_agent_guardian", "completed_at": g.get("completed_at"),
+           "validation_status": val.get("status"), "validation_authority": val.get("authority"),
+           "rules": (val.get("deterministic") or {}).get("status"),
+           "ai": ((val.get("ai") or {}).get("dsh") or {}).get("label"),
+           "benchmark": (val.get("benchmark") or {}).get("status"),
+           "human_signoff_required": True}
+    try:
+        hist = json.loads(GUARDIAN.read_text(encoding="utf-8")) if GUARDIAN.is_file() else {"schema": "dgtf.external_guardian.v1", "latest": None, "records": []}
+        hist["records"] = ([rec] + list(hist.get("records") or []))[:200]
+        hist["latest"] = rec
+        hist["n"] = len(hist["records"])
+        GUARDIAN.write_text(json.dumps(hist, ensure_ascii=False, indent=2), encoding="utf-8")
+        lib = json.loads(GUARDIAN_LIB.read_text(encoding="utf-8")) if GUARDIAN_LIB.is_file() else {"schema": "dgtf.external_lib.guardian.v1", "results": []}
+        lib["results"] = [rec] + [x for x in (lib.get("results") or []) if str(x.get("run_id") or "") != str(run_id)]
+        lib["summary"] = {"status": "ready", "n": len(lib["results"]), "authority": "dsh_agent_guardian"}
+        GUARDIAN_LIB.write_text(json.dumps(lib, ensure_ascii=False, indent=2), encoding="utf-8")
+    except Exception:
+        pass
+
+
 def _append_ai(q, ans, dsh, qwen, run_id, status, authority):
     rec = {"schema": "dgtf.ai_dual_review.v1", "run_id": run_id, "case_id": run_id,
            "question": q, "answer_excerpt": ans[:500], "dsh": dsh, "qwen": qwen,
@@ -151,16 +213,24 @@ def validate_at_generation(result: dict) -> dict:
     if ai_cfg.get("enabled", True):
         dsh, qwen = _ai_review(q, ans)
     ai = {"dsh": dsh, "qwen": qwen}
-    val = auto_validate(result, ai={"dsh": dsh.get("label"), "qwen": qwen.get("label")})
+    # 规则校验使用本层已经拿到的答案，不依赖上层 answer_summary 是否已回填。
+    _rule_input = dict(result)
+    _rule_input["answer"] = ans
+    _rule_input["answer_summary"] = {"answer": ans}
+    val = auto_validate(_rule_input, ai={"dsh": dsh.get("label"), "qwen": qwen.get("label")})
     bench = _benchmark(q, ans)
     val["ai"] = ai
     val["benchmark"] = bench
-    val["external_validation_completed"] = True
+    g = _guardian(q, ans, val)
+    val["guardian"] = g
+    _record_guardian(q, rid, g, val)
+    val["external_validation_completed"] = g.get("status") in ("pass", "partial", "fail")
     val["completed_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
     if bench.get("status") == "ready":
         val["benchmark_authority"] = "external_benchmark"
     result["external_validation"] = val
-    result["external_validation_completed"] = True
+    result["external_validation_completed"] = bool(val["external_validation_completed"])
+    result["external_guardian"] = g
     _append_ai(q, ans, dsh, qwen, str(result.get("id") or ""), val.get("status"), val.get("authority"))
     try:
         if bench.get("status") != "ready":

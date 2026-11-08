@@ -1,0 +1,6 @@
+{
+  "ok": true,
+  "body_excerpt": "DSH Agent 总验证\n状态：partial　权威：dsh_agent_guardian　时间：2026-11-08T08:54:52\nrun_id：20261108_085438\n评语：规则验证与AI双评均通过且答案3与基准参考一致，但基准strict_pass为false且证据数为0，需人工确认后方可签署。\n总验证检查规则验证 / AI 双评 / 外部基准；只有总验证完成后才自动进入人类签署。\n规则验证 · 点击即应用\n启用规则\n要求答案\n要求证据\n要求不确定性\n规则验证明细\nrun_20261106_085514_18256_ede5430e · 规则如何影响创新？ / current\nrun_20261106_085514_18256_ede5430e · 规则如何影响创新？ / hybrid\nrun_20261106_085514_23648_93c9aac6 · 如何保留退路？ / current\nrun_20261106_085514_23648_93c9aac6 · 如何保留退路？ / hybrid\nrun_20261106_104754_9084_21459f0b · 规则与创新如何相互塑造？ / current\nrun_20261106_104754_9084_21459f0b · 规则与创新如何相互塑造？ / hybrid\nrun_20261106_110220_20412_4ea693be · 为什么会出现群体极化？ / current\nrun_20261106_110220_20412_4ea693be · 为什么会出现群体极化？ / hybrid\nrun_20261106_110220_28660_0de062fd · 如何降低复杂系统风险？ / current\nrun_20261106_110220_28660_0de062fd · 如何降低复杂系统风险？ / hybrid\nrun_20261106_110220_3220_6b51ef03 · 如何评估一个方案是否可行？ / current\nrun_20261106_110220_3220_6b51ef03 · 如何评估一个方案是否可行？ / hybrid\nrun_20261106_110220_6116_05f58d73 · 如何设计公平的分配机制？ / current\nrun_",
+  "screenshot": "docs/external_guardian_ui_latest.png",
+  "source": "external page DSH Agent总验证"
+}

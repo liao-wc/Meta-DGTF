@@ -9,16 +9,20 @@ ev=json.loads((ROOT/'docs/external_pipeline_latest.json').read_text(encoding='ut
 assert ev.get('completed') and ev['ai'].get('dsh',{}).get('label') and ev['benchmark'].get('strict_pass')
 # deterministic unit: rules+AI+benchmark complete before request
 orig_ai,orig_bench,orig_append=ep._ai_review,ep._benchmark,ep._append_ai
+orig_guard,orig_record=ep._guardian,ep._record_guardian
 orig_ailib,orig_benchlib=ep.AI_LIB,ep.BENCH_LIB
 _epdir=Path(tempfile.mkdtemp()); ep.AI_LIB=_epdir/'ai.json'; ep.BENCH_LIB=_epdir/'bench.json'
 try:
     ep._ai_review=lambda q,a: ({'label':'solved','reason':'unit'},{'label':'solved','reason':'unit'})
     ep._benchmark=lambda q,a: ({'status':'ready','name':'unit-bench','matched_case_id':'c1','reference':'4','strict_pass':True,'contains_reference':True,'source_url':'https://example.invalid','ingested_at':'2026-11-08T00:00:00'})
     ep._append_ai=lambda *a,**k: None
+    ep._guardian=lambda q,a,v: {'status':'pass','reason':'unit guardian','authority':'dsh_agent_guardian','completed_at':'2026-11-08T00:00:00'}
+    ep._record_guardian=lambda *a,**k: None
     res={'id':'run_pipeline_unit','question':'2+2?','answer_summary':{'answer':'4'}}
     ep.validate_at_generation(res)
     val=res.get('external_validation') or {}
     assert val.get('external_validation_completed') is True
+    assert (val.get('guardian') or {}).get('status')=='pass'
     assert (val.get('ai') or {}).get('dsh',{}).get('label')=='solved'
     assert (val.get('benchmark') or {}).get('strict_pass') is True
     req=make_request({'id':'run_pipeline_unit','question':'2+2?','answer_summary':{'answer':'4'},
@@ -28,6 +32,7 @@ try:
     assert (req.get('external_validation_modules') or {}).get('ai')
 finally:
     ep._ai_review,ep._benchmark,ep._append_ai=orig_ai,orig_bench,orig_append
+    ep._guardian,ep._record_guardian=orig_guard,orig_record
     ep.AI_LIB,ep.BENCH_LIB=orig_ailib,orig_benchlib
 # integration order: bridge before publication/signoff
 eng=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py').read_text(encoding='utf-8')
