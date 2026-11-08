@@ -69,6 +69,8 @@ class V2RunResult:
     rounds: dict[str, int]
     stop: str
     results: dict[str, Any]
+    rounds_done: dict[str, int] = field(default_factory=dict)
+    rounds_target: dict[str, int] = field(default_factory=dict)
 
     def to_dict(self) -> dict:
         return {
@@ -78,9 +80,67 @@ class V2RunResult:
             "policy": self.policy,
             "order": list(self.order),
             "rounds": dict(self.rounds),
+            "rounds_done": dict(self.rounds_done),
+            "rounds_target": dict(self.rounds_target),
             "stop": self.stop,
             "results": dict(self.results),
         }
+
+
+class RoundScheduler:
+    """圈级调度器：决定每圈 run / stop / extend。
+
+    默认按 plan.rounds 固定执行；after_hook 可依据质量/预算/证据动态
+    返回 {"action": "continue|stop|extend", "next_rounds": n}。
+    """
+
+    def __init__(self, min_rounds: int = 1, max_rounds: int = 12,
+                 before_hook=None, after_hook=None):
+        self.min_rounds = max(1, int(min_rounds or 1))
+        self.max_rounds = max(self.min_rounds, int(max_rounds or 12))
+        self.before_hook = before_hook
+        self.after_hook = after_hook
+
+    def before_round(self, entry: str, round_no: int, target: int,
+                     aggregate: dict, results: dict) -> dict:
+        rec = {"action": "run"}
+        if self.before_hook is not None:
+            try:
+                _r = self.before_hook(entry, round_no, target, aggregate, results)
+                if isinstance(_r, dict):
+                    rec.update(_r)
+            except Exception:  # noqa: BLE001
+                pass
+        return rec
+
+    def after_round(self, entry: str, round_no: int, target: int,
+                    round_data: dict, aggregate: dict, results: dict) -> dict:
+        rec = {"action": "continue" if round_no < target else "stop",
+               "next_rounds": target}
+        if self.after_hook is not None:
+            try:
+                _r = self.after_hook(entry, round_no, target, round_data,
+                                     aggregate, results)
+                if isinstance(_r, dict):
+                    rec.update(_r)
+            except Exception:  # noqa: BLE001
+                pass
+        # 硬约束：不低于 min_rounds，不超过 max_rounds
+        if round_no < self.min_rounds:
+            rec["action"] = "continue"
+        if round_no >= self.max_rounds:
+            rec["action"] = "stop"
+        _n = rec.get("next_rounds")
+        if _n is not None:
+            try:
+                _n = max(self.min_rounds, min(self.max_rounds, int(_n)))
+                rec["next_rounds"] = _n
+                if rec.get("action") == "extend" and round_no < _n:
+                    # 扩展由 next_rounds 表达；Plane 会后继续循环。
+                    rec["action"] = "extend"
+            except (TypeError, ValueError):
+                rec.pop("next_rounds", None)
+        return rec
 
 
 class V2AnswerComposer:
@@ -369,7 +429,6 @@ class V2StandaloneLayerExecutor:
 
     @staticmethod
     def _merge(entry: str, a: dict, b: dict) -> dict:
-        """按圈合并层 JSON：追加候选/答案，最新结论覆盖。"""
         out = dict(a or {})
         b = b or {}
         if entry == "0":
@@ -394,51 +453,47 @@ class V2StandaloneLayerExecutor:
             out["rendered"] = str(b["rendered"])
         return out
 
-    def execute(self, entry: str, rounds: int, ctx: dict) -> dict:
+    def execute_round(self, entry: str, round_no: int, prior: dict,
+                     ctx: dict) -> dict:
+        """执行单圈，返回本轮原始 JSON；不决定是否继续。"""
         system, schema = _NATIVE_PROMPTS.get(
             entry, ("你是 V2 执行平面生成器。只输出 JSON。", '{"rendered":"摘要"}'))
         question = str(ctx.get("question") or "")
         _ev = str(ctx.get("evidence_text") or "").strip()
         _fact = str(ctx.get("fact_hint") or "").strip()
-        _total = max(1, int(rounds or 1))
-        _resume = ctx.get("resume_rounds") or {}
-        _start = max(0, int(_resume.get(entry, 0) or 0))
-        _rdata = (ctx.get("resume_data") or {}).get(entry) or {}
-        data = dict(_rdata) if isinstance(_rdata, dict) else {}
-        for _r in range(_start + 1, _total + 1):
-            user = ("【问题】\n%s\n\n【本层】%s\n【第 %d/%d 圈】\n\n"
-                    "%s%s"
-                    "严格输出 JSON，结构：\n%s\n"
-                    "上一圈摘要（若有）：%s" % (
-                        question, entry, _r, _total,
-                        ("【已核实事实】\n%s\n\n" % _fact) if _fact else "",
-                        ("【外部证据】\n%s\n\n" % _ev[:5000]) if _ev else "",
-                        schema,
-                        json.dumps(data, ensure_ascii=False)[:1200]))
-            raw = self.llm.call(system, user, 0.3, 1600, json_mode=True,
-                                stage="v2_standalone_%s" % entry,
-                                cost_stage="v2_standalone_%s" % entry,
-                                images=ctx.get("images"),
-                                tools=ctx.get("tools"))
-            _one = _parse_json_obj(raw)
-            data = self._merge(entry, data, _one)
-            _cb = ctx.get("on_round")
-            if _cb is not None:
-                try:
-                    _cb(entry, _r, data)
-                except Exception:  # noqa: BLE001
-                    pass
-        view = {"entry": entry, "rounds_run": rounds, "rounds_cap": rounds,
+        user = ("【问题】\n%s\n\n【本层】%s\n【第 %d 圈】\n\n"
+                "%s%s"
+                "严格输出 JSON，结构：\n%s\n"
+                "上一圈摘要（若有）：%s" % (
+                    question, entry, int(round_no),
+                    ("【已核实事实】\n%s\n\n" % _fact) if _fact else "",
+                    ("【外部证据】\n%s\n\n" % _ev[:5000]) if _ev else "",
+                    schema, json.dumps(prior or {}, ensure_ascii=False)[:1200]))
+        raw = self.llm.call(system, user, 0.3, 1600, json_mode=True,
+                            stage="v2_standalone_%s" % entry,
+                            cost_stage="v2_standalone_%s" % entry,
+                            images=ctx.get("images"),
+                            tools=ctx.get("tools"))
+        return _parse_json_obj(raw)
+
+    def merge_round(self, entry: str, aggregate: dict, round_data: dict) -> dict:
+        return self._merge(entry, aggregate, round_data)
+
+    def finalize(self, entry: str, data: dict, rounds_run: int,
+                 ctx: dict) -> dict:
+        data = data or {}
+        view = {"entry": entry, "rounds_run": int(rounds_run),
+                "rounds_cap": int(rounds_run),
                 "rendered": str(data.get("rendered") or data.get("synthesis") or
                                 str((data.get("closure") or {}).get("decision") or ""))[:2000],
-                "provenance": ["v2_standalone:%s:%d" % (entry, rounds)]}
+                "provenance": ["v2_standalone:%s:%d" % (entry, int(rounds_run))]}
         if entry == "0":
             view.update(candidates=list(data.get("candidates") or []),
                         amps=list(data.get("amps") or []),
                         suspensions=list(data.get("suspensions") or []))
             view["manifest"] = str(data.get("rendered") or data.get("manifest") or
                                    "\n".join(str(c.get("desc") or c) for c in view["candidates"]
-                                              if isinstance(c, dict))) 
+                                              if isinstance(c, dict)))
             self.pools["0"] = {"amps": view["amps"], "suspensions": view["suspensions"]}
         elif entry == "1":
             answers = list(data.get("answer_set") or [])
@@ -469,20 +524,47 @@ class V2StandaloneLayerExecutor:
             view["manifest"] = str(data.get("rendered") or view["decision"])
         return view
 
+    def execute(self, entry: str, rounds: int, ctx: dict) -> dict:
+        """兼容入口：无 Plane 圈调度时在 executor 内部固定循环。"""
+        total = max(1, int(rounds or 1))
+        resume = dict(ctx.get("resume_rounds") or {})
+        start = max(0, int(resume.get(entry, 0) or 0))
+        data = dict((ctx.get("resume_data") or {}).get(entry) or {})
+        done = start
+        for r in range(start + 1, total + 1):
+            one = self.execute_round(entry, r, data, ctx)
+            data = self.merge_round(entry, data, one)
+            done = r
+            cb = ctx.get("on_round")
+            if cb is not None:
+                try:
+                    cb(entry, r, data)
+                except Exception:  # noqa: BLE001
+                    pass
+        return self.finalize(entry, data, done, ctx)
 
 class V2ExecutionPlane:
-    """Phase 1：V2 拥有 run/dispatch，LayerExecutor 只做单层生成。"""
+    """V2 执行平面：拥有层调度与圈级调度。
+
+    真实执行器提供 execute_round/merge_round/finalize 时，Plane 自己拥有
+    圈循环、圈级停止/加圈、圈后回调与圈边界检查点；旧执行器回退到
+    execute(entry, rounds, ctx) 兼容路径。
+    """
 
     SCHEMA = "dgtf.v2_execution_plane.v1"
 
     def __init__(self, executor: LayerExecutor,
                  layer_scheduler: Any = None,
                  stop_when: Optional[Any] = None,
-                 on_layer: Optional[Any] = None):
+                 on_layer: Optional[Any] = None,
+                 round_scheduler: Any = None,
+                 on_round: Optional[Any] = None):
         self.executor = executor
         self.layer_scheduler = layer_scheduler
         self.stop_when = stop_when
         self.on_layer = on_layer
+        self.round_scheduler = round_scheduler or RoundScheduler()
+        self.on_round = on_round
 
     def _gate(self, entry: str, results: dict) -> bool:
         """层状态机放行判定；无调度器时一律执行。"""
@@ -506,12 +588,61 @@ class V2ExecutionPlane:
         except Exception:  # noqa: BLE001
             pass
 
+    def _round_exec(self, entry, results, ctx, plan, initial_round_state,
+                    round_done):
+        """Plane 拥有的圈调度；返回 (view, data, done, target)。"""
+        ex = self.executor
+        rs = self.round_scheduler
+        st = (initial_round_state or {}).get(entry) or {}
+        data = dict(st.get("data") or {})
+        done = max(0, int(st.get("rounds_done") or 0))
+        target = plan.rounds_for(entry)
+        while done < target:
+            r = done + 1
+            before = rs.before_round(entry, r, target, data, results)
+            if str(before.get("action") or "").lower() == "stop":
+                break
+            _nr = before.get("next_rounds")
+            if _nr is not None:
+                try:
+                    target = max(1, int(_nr))
+                except (TypeError, ValueError):
+                    pass
+            one = ex.execute_round(entry, r, data, ctx)
+            data = ex.merge_round(entry, data, one)
+            done = r
+            if self.on_round is not None:
+                try:
+                    self.on_round(entry, r, data)
+                except Exception:  # noqa: BLE001
+                    pass
+            after = rs.after_round(entry, r, target, one, data, results)
+            _nr = after.get("next_rounds")
+            if _nr is not None:
+                try:
+                    target = max(1, int(_nr))
+                except (TypeError, ValueError):
+                    pass
+            act = str(after.get("action") or "").lower()
+            if act == "stop":
+                break
+            if act == "extend" and done >= target:
+                target = done + 1
+        view = ex.finalize(entry, data, done, ctx)
+        round_done[entry] = done
+        return view, data, done, target
+
     def run(self, plan: V2RunPlan, ctx_extra=None,
-            initial_results=None) -> V2RunResult:
+            initial_results=None, initial_round_state=None) -> V2RunResult:
         if not plan.order:
             raise ValueError("V2RunPlan.order 不能为空")
         results: dict[str, Any] = dict(initial_results or {})
         order: list[str] = list(results.keys())
+        round_done: dict[str, int] = {}
+        round_target: dict[str, int] = {}
+        for _e in results:
+            round_done[_e] = plan.rounds_for(_e)
+            round_target[_e] = plan.rounds_for(_e)
         ctx = {
             "question": plan.question,
             "policy": plan.policy,
@@ -519,14 +650,28 @@ class V2ExecutionPlane:
         }
         if isinstance(ctx_extra, dict):
             ctx.update(ctx_extra)
+        has_rounds = (callable(getattr(self.executor, "execute_round", None))
+                      and callable(getattr(self.executor, "merge_round", None))
+                      and callable(getattr(self.executor, "finalize", None)))
         for entry in plan.order:
             if entry in results:
                 continue
             if not self._gate(entry, results):
                 continue
-            rounds = plan.rounds_for(entry)
-            results[entry] = self.executor.execute(entry, rounds, ctx)
+            target = plan.rounds_for(entry)
+            if has_rounds:
+                view, _data, done, target = self._round_exec(
+                    entry, results, ctx, plan, initial_round_state, round_done)
+                rounds = done
+                if done <= 0:
+                    continue
+            else:
+                rounds = target
+                view = self.executor.execute(entry, rounds, ctx)
+            results[entry] = view
             order.append(entry)
+            round_done[entry] = int(rounds)
+            round_target[entry] = int(target)
             self._after(entry, results)
             if self.on_layer is not None:
                 try:
@@ -544,4 +689,6 @@ class V2ExecutionPlane:
             rounds={e: plan.rounds_for(e) for e in order},
             stop=plan.stop,
             results=results,
+            rounds_done=round_done,
+            rounds_target=round_target,
         )

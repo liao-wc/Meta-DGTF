@@ -238,14 +238,48 @@ def run(question: str, cfg: dict, *, run_id: str = "") -> dict:
         except Exception:  # noqa: BLE001
             pass
 
-    plane = V2ExecutionPlane(_executor, layer_scheduler=ls, on_layer=_on_layer)
+    _round_auto_adjustments = []
+
+    def _round_after(entry, r, target, one, agg, results):
+        try:
+            from dgtf_v2.mode_fusion import dynamic_adjust
+            _prog = {
+                "quality_proxy": min(1.0, len(results) / 4.0),
+                "layers_done": len(results), "layers_total": len(plan.order),
+                "tokens_used": int(llm.total_tokens),
+                "token_budget": int(cfg.get("max_tokens") or 0),
+                "round": int(r), "round_target": int(target),
+            }
+            _adj = dynamic_adjust(_auto, _prog)
+            _patch = dict(_adj.get("patch") or {})
+            _rec = {"layer": entry, "round": int(r),
+                    "action": _adj.get("action"),
+                    "reason": str(_adj.get("reason") or "")[:300],
+                    "patch": _patch}
+            _round_auto_adjustments.append(_rec)
+            if _patch.get("web") is False:
+                web.enabled = False
+            if _patch.get("cap_rounds"):
+                return {"action": "stop", "reason": "auto_cap_rounds"}
+            if _patch.get("rounds_extra"):
+                return {"action": "extend",
+                        "next_rounds": max(int(target), int(r) + int(_patch["rounds_extra"]))}
+        except Exception:  # noqa: BLE001
+            pass
+        return {"action": "continue" if r < target else "stop",
+                "next_rounds": target}
+
+    from dgtf_v2.execution_plane import RoundScheduler as _RoundScheduler
+    _rs = _RoundScheduler(after_hook=_round_after)
+    plane = V2ExecutionPlane(_executor, layer_scheduler=ls, on_layer=_on_layer,
+                             round_scheduler=_rs, on_round=_on_round)
     out = plane.run(plan, ctx_extra={"evidence_text": evidence_text,
                                     "fact_hint": fact_hint,
-                                    "images": _images,
-                                    "on_round": _on_round,
-                                    "resume_rounds": _resume_rounds,
-                                    "resume_data": _resume_round_data},
-                    initial_results=_resume)
+                                    "images": _images},
+                    initial_results=_resume,
+                    initial_round_state={e: {"rounds_done": _resume_rounds.get(e, 0),
+                                             "data": _resume_round_data.get(e, {})}
+                                         for e in set(_resume_rounds)})
     views = dict(out.results)
     try:
         _p1 = _executor.pools.setdefault("1", {})
@@ -290,6 +324,9 @@ def run(question: str, cfg: dict, *, run_id: str = "") -> dict:
             "order": list(out.order), "rounds": dict(out.rounds),
             "stop": out.stop, "policy": out.policy,
             "layer_executor": "v2_standalone",
+            "rounds_done": dict(getattr(out, "rounds_done", {}) or {}),
+            "rounds_target": dict(getattr(out, "rounds_target", {}) or {}),
+            "round_scheduler": "v2_plane_round_scheduler",
             "note": "B closure: V2 standalone runner; no V1 engine/preflight/layer runner",
         },
         "views": views,
@@ -318,6 +355,7 @@ def run(question: str, cfg: dict, *, run_id: str = "") -> dict:
         "vision": {"images": list(_images), "description": _vision_text},
         "auto_mode": _auto,
         "auto_adjustments": list(_auto_adjustments),
+        "auto_round_adjustments": list(_round_auto_adjustments),
         "tool_trace": list(_tool_run.get("trace") or []),
         "tool_agent_content": str(_tool_run.get("content") or "")[:3000],
         "web_usage": {"search_calls": int(getattr(web, "calls", 0) or 0),
