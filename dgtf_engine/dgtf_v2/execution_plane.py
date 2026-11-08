@@ -129,13 +129,17 @@ class V2AnswerComposer:
         one_v = views.get("1") if isinstance(views.get("1"), dict) else {}
         zero_v = views.get("0") if isinstance(views.get("0"), dict) else {}
 
-        closure = all_v.get("closure") if isinstance(all_v.get("closure"), dict) else {}
+        closure = (all_v.get("closure")
+                   if isinstance(all_v.get("closure"), dict) else
+                   (all_v.get("meta_closure")
+                    if isinstance(all_v.get("meta_closure"), dict) else {}))
         graph = both_v.get("argument_graph") if isinstance(
             both_v.get("argument_graph"), dict) else {}
 
         direct = self._first(
             closure.get("decision"), closure.get("answer"),
-            both_v.get("synthesis"),
+            both_v.get("synthesis"), both_v.get("collision"),
+            all_v.get("collision"),
             ((one_v.get("answer_set") or [{}])[0].get("answer")
              if isinstance((one_v.get("answer_set") or [{}])[0], dict) else ""),
         )
@@ -241,6 +245,26 @@ import sys
 from typing import Any
 
 
+def _parse_json_obj(raw):
+    import json as _j
+    import re as _re
+    s = str(raw or "").strip()
+    s = _re.sub(r"^\x60\x60\x60(?:json)?\s*", "", s, flags=_re.I)
+    s = _re.sub(r"\s*\x60\x60\x60$", "", s)
+    try:
+        d = _j.loads(s)
+        return d if isinstance(d, dict) else {}
+    except Exception:  # noqa: BLE001
+        m = _re.search(r"\{.*\}", s, _re.S)
+        if not m:
+            return {}
+        try:
+            d = _j.loads(m.group(0))
+            return d if isinstance(d, dict) else {}
+        except Exception:  # noqa: BLE001
+            return {}
+
+
 _NATIVE_PROMPTS = {
     "0": (
         "你是 V2 执行平面的修行层生成器。只输出 JSON，不要解释。",
@@ -301,10 +325,7 @@ class V2NativeLayerExecutor:
         raw = self.engine.llm.call(
             system, user, 0.3, 1600, json_mode=True,
             stage="v2_native_%s" % entry, cost_stage="v2_native_%s" % entry)
-        try:
-            data = json.loads(str(raw or "").strip().strip(chr(96)))
-        except Exception:  # noqa: BLE001
-            data = {}
+        data = _parse_json_obj(raw)
         view = self._view(entry, rounds)
         if view is None:
             return {"entry": entry, "rendered": str(raw or "")[:2000]}
@@ -350,15 +371,19 @@ class V2StandaloneLayerExecutor:
         system, schema = _NATIVE_PROMPTS.get(
             entry, ("你是 V2 执行平面生成器。只输出 JSON。", '{"rendered":"摘要"}'))
         question = str(ctx.get("question") or "")
+        _ev = str(ctx.get("evidence_text") or "").strip()
+        _fact = str(ctx.get("fact_hint") or "").strip()
         user = ("【问题】\n%s\n\n【本层】%s\n【圈数】%d\n\n"
-                "严格输出 JSON，结构：\n%s" % (question, entry, rounds, schema))
+                "%s%s"
+                "严格输出 JSON，结构：\n%s" % (
+                    question, entry, rounds,
+                    ("【已核实事实】\n%s\n\n" % _fact) if _fact else "",
+                    ("【外部证据】\n%s\n\n" % _ev[:5000]) if _ev else "",
+                    schema))
         raw = self.llm.call(system, user, 0.3, 1600, json_mode=True,
                             stage="v2_standalone_%s" % entry,
                             cost_stage="v2_standalone_%s" % entry)
-        try:
-            data = json.loads(str(raw or "").strip().strip(chr(96)))
-        except Exception:  # noqa: BLE001
-            data = {}
+        data = _parse_json_obj(raw)
         view = {"entry": entry, "rounds_run": rounds, "rounds_cap": rounds,
                 "rendered": str(data.get("rendered") or data.get("synthesis") or
                                 str((data.get("closure") or {}).get("decision") or ""))[:2000],
@@ -367,15 +392,27 @@ class V2StandaloneLayerExecutor:
             view.update(candidates=list(data.get("candidates") or []),
                         amps=list(data.get("amps") or []),
                         suspensions=list(data.get("suspensions") or []))
+            view["manifest"] = str(data.get("rendered") or data.get("manifest") or
+                                   "\n".join(str(c.get("desc") or c) for c in view["candidates"]
+                                              if isinstance(c, dict))) 
             self.pools["0"] = {"amps": view["amps"], "suspensions": view["suspensions"]}
         elif entry == "1":
-            view.update(candidates=list(data.get("answer_set") or []),
-                        collision=json.dumps(data.get("answer_set") or [], ensure_ascii=False),
+            answers = list(data.get("answer_set") or [])
+            view.update(candidates=answers,
+                        collision=json.dumps(answers, ensure_ascii=False),
                         provenance=view["provenance"] + list(data.get("citations") or []))
-            self.pools["1"] = {"sub_questions": view["candidates"]}
+            view["sub_questions"] = answers
+            view["decidable_product"] = {"answer": str(
+                (answers[0] or {}).get("answer") if answers and isinstance(answers[0], dict)
+                else "")[:2000]}
+            view["manifest"] = str(data.get("rendered") or "\n".join(
+                str((a or {}).get("answer") or "") for a in answers
+                if isinstance(a, dict)))[:2000]
+            self.pools["1"] = {"sub_questions": answers}
         elif entry == "both":
             view.update(threads=list(data.get("tension_set") or []),
                         collision=str(data.get("synthesis") or ""))
+            view["manifest"] = str(data.get("rendered") or view["collision"])
             self.pools["both"] = {"threads": view["threads"]}
         else:
             cl = dict(data.get("closure") or {})
@@ -384,6 +421,8 @@ class V2StandaloneLayerExecutor:
                         not_do=list(cl.get("not_do") or []),
                         residual_risks=list(cl.get("residual_risks") or []),
                         meta_closure=cl)
+            view["decision"] = str(cl.get("decision") or "")
+            view["manifest"] = str(data.get("rendered") or view["decision"])
         return view
 
 
@@ -421,7 +460,7 @@ class V2ExecutionPlane:
         except Exception:  # noqa: BLE001
             pass
 
-    def run(self, plan: V2RunPlan) -> V2RunResult:
+    def run(self, plan: V2RunPlan, ctx_extra=None) -> V2RunResult:
         if not plan.order:
             raise ValueError("V2RunPlan.order 不能为空")
         results: dict[str, Any] = {}
@@ -431,6 +470,8 @@ class V2ExecutionPlane:
             "policy": plan.policy,
             "execution_plane": "v2",
         }
+        if isinstance(ctx_extra, dict):
+            ctx.update(ctx_extra)
         for entry in plan.order:
             if not self._gate(entry, results):
                 continue

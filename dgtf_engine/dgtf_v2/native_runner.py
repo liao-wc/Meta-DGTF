@@ -42,19 +42,89 @@ def _markdown(doc: dict) -> str:
 def run(question: str, cfg: dict, *, run_id: str = "") -> dict:
     from dgtf_v2.execution_plane import (V2AnswerComposer, V2ExecutionPlane,
                                          V2RunPlan, V2StandaloneLayerExecutor)
-    from dgtf_v2.runtime import V2LLM
+    from dgtf_v2.runtime import V2LLM, V2WebClient
     q = str(question or "").strip()
     if not q:
         raise ValueError("空题不跑")
     rid = str(run_id or datetime.now().strftime("%Y%m%d_%H%M%S"))
     llm = V2LLM(cfg, ROOT)
+    web = V2WebClient(cfg, llm, ROOT)
+    hits = []
+    fact_card = None
+    fact_hint = ""
+    evidence_text = ""
+    queries = []
+    if getattr(web, "enabled", False):
+        try:
+            from dgtf_v2.fact_flow import extract_queries, build_fact_card
+            from dgtf_v2.evidence import (from_search_hits, dedup_evidence,
+                                          apply_budget, EvidenceBudget,
+                                          EvidenceReport)
+            queries = list(extract_queries(q) or [])[:2]
+            for _q in queries:
+                _h, _ = web.search(_q, max_n=6)
+                hits.extend(_h or [])
+            # 官方 Fetch：抓首条命中正文，补证据（失败不阻断）。
+            try:
+                if hits and bool((cfg.get("web_search") or {}).get("fetch", True)):
+                    _pg = web.fetch(str(hits[0].get("url") or ""))
+                    if _pg.get("content"):
+                        hits.insert(0, {
+                            "claim": str(_pg["content"])[:4000],
+                            "title": _pg.get("title") or hits[0].get("title") or "",
+                            "url": hits[0].get("url") or "",
+                            "source": hits[0].get("url") or "",
+                            "date": "", "authority": hits[0].get("authority", 3),
+                            "tier": hits[0].get("tier", 3),
+                            "kind": "fetch"})
+            except Exception:  # noqa: BLE001
+                pass
+            evs = from_search_hits(hits)
+            evs, _ = dedup_evidence(evs)
+            evs, _ = apply_budget(evs, EvidenceBudget())
+            report = EvidenceReport(
+                question=q, queries=queries, searches=web.calls,
+                items=list(evs),
+                official_count=sum(1 for e in evs if getattr(e, "official", False)),
+                domains=sorted({getattr(e, "domain", "") for e in evs if getattr(e, "domain", "")}))
+            fact_card = build_fact_card(q, report)
+            if fact_card is not None:
+                fact_hint = str(getattr(fact_card, "answer", "") or "")
+                evidence_text = "\n".join(
+                    "- %s %s" % (getattr(e, "url", ""), str(getattr(e, "claim", ""))[:300])
+                    for e in list(evs)[:8])
+        except Exception as _we:  # noqa: BLE001
+            evidence_text = ""
+            fact_hint = ""
+            fact_card = None
     order = ["1", "0", "1", "both", "all"]
+    try:
+        from dgtf_v2.layer_state_machine import LayerScheduler
+        _acts = cfg.get("actions") or {}
+        ls = LayerScheduler(q, order, enforce=True,
+                            entry_policy=str(_acts.get("traversal_policy") or "dialectic"),
+                            auto_jump=True)
+    except Exception:  # noqa: BLE001
+        ls = None
     plan = V2RunPlan(question=q, order=order,
                      rounds={e: 1 for e in set(order)},
                      stop="four_layers_done", policy="dialectic")
-    plane = V2ExecutionPlane(V2StandaloneLayerExecutor(llm))
-    out = plane.run(plan)
+    _executor = V2StandaloneLayerExecutor(llm)
+    plane = V2ExecutionPlane(_executor, layer_scheduler=ls)
+    out = plane.run(plan, ctx_extra={"evidence_text": evidence_text,
+                                    "fact_hint": fact_hint})
     views = dict(out.results)
+    try:
+        _p1 = _executor.pools.setdefault("1", {})
+        _web_rows = []
+        for _i, _h in enumerate(hits, 1):
+            _row = dict(_h)
+            _row.setdefault("id", "W%d" % _i)
+            _row.setdefault("used_as", "evidence")
+            _web_rows.append(_row)
+        _p1["web_results"] = _web_rows
+    except Exception:  # noqa: BLE001
+        pass
     composed = V2AnswerComposer().compose(q, views, policy="dialectic")
     qobj = {
         "flags": [],
@@ -89,7 +159,7 @@ def run(question: str, cfg: dict, *, run_id: str = "") -> dict:
             "note": "B closure: V2 standalone runner; no V1 engine/preflight/layer runner",
         },
         "views": views,
-        "pools": {},
+        "pools": dict(getattr(_executor, "pools", {}) or {}),
         "quality": qobj,
         "answer_summary": dict(qobj["answer_summary"]),
         "answer_source": "v2_composer",
@@ -108,7 +178,60 @@ def run(question: str, cfg: dict, *, run_id: str = "") -> dict:
                        "python": os.sys.version.split()[0],
                        "execution_plane": "v2_standalone"},
         "created_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "external_evidence": list(hits)[:20],
+        "web_usage": {"search_calls": int(getattr(web, "calls", 0) or 0),
+                      "fetch_calls": int(getattr(web, "fetch_calls", 0) or 0),
+                      "fails": int(getattr(web, "fails", 0) or 0)},
     }
+    try:
+        _fc = fact_card
+        if _fc is not None:
+            doc["fact_card"] = (_fc.to_dict() if hasattr(_fc, "to_dict")
+                                else getattr(_fc, "__dict__", {}))
+        elif queries:
+            doc["fact_card"] = {"status": "unavailable", "queries": queries}
+    except Exception:  # noqa: BLE001
+        doc["fact_card"] = {"status": "unavailable"}
+    try:
+        from dgtf_v2.task_profile import infer as _tp_infer
+        doc["task_profile"] = _tp_infer(q)
+    except Exception:  # noqa: BLE001
+        doc["task_profile"] = {}
+    try:
+        _tp0 = doc.get("task_profile") or {}
+        doc["decision_trace"] = {
+            "question_type": str(_tp0.get("scenario") or _tp0.get("question_type") or ""),
+            "fact_card": doc.get("fact_card") or {},
+            "answer_ready": False,
+            "answer_quality": "unverified",
+        }
+        doc["fact_contract"] = {"layers": {
+            e: {"ok": True} for e in ("0", "1", "both", "all")}}
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        from dgtf_v2.quality_definition import audit_answer as _qa
+        doc["quality"]["answer_contract"] = _qa(
+            doc.get("task_profile") or {}, composed["answer"], "dialectic")
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        from dgtf_v2.process_ledger import build_ledger
+        doc["process_ledger"] = build_ledger(doc)
+    except Exception as _ple:  # noqa: BLE001
+        doc["process_ledger"] = {"error": "%s: %s" % (type(_ple).__name__, _ple)}
+    try:
+        from dgtf_v2.answer_hierarchy import build as _ah_build
+        doc["answer_hierarchy"] = _ah_build(doc)
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        from dgtf_v2.output_scheduler import dispatch as _odisp
+        doc["output_schedule"] = _odisp({**doc, "quality": doc.get("quality") or {}},
+                                        "hybrid")
+        doc["output_scheduler_mode"] = "hybrid"
+    except Exception:  # noqa: BLE001
+        pass
     out_dir = Path(str((cfg.get("output") or {}).get("save_dir") or "outputs"))
     if not out_dir.is_absolute():
         out_dir = ROOT / out_dir
