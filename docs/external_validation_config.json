@@ -14,7 +14,7 @@
   },
   "benchmark": {
     "enabled": true,
-    "min_records": 3,
+    "min_records": 5,
     "source": "external:GSM8K-public-mini-v1",
     "authority": "external_reference"
   }

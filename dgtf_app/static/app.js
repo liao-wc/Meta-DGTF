@@ -3028,6 +3028,12 @@ function chipLayer(r) {
 
 function renderLib(items) {
   _libItems = items;
+  const sorted = (items || []).slice().sort(function (a, b) {
+    const ta = Date.parse(a.time || '') || Number(a.mtime || 0) * 1000;
+    const tb = Date.parse(b.time || '') || Number(b.mtime || 0) * 1000;
+    return tb - ta;
+  });
+  items = sorted;
   $('#lib-count').textContent = `共 ${items.length} 份`;
   $('#lib-list').innerHTML = items.map(r => {
     const m = r.meta || {};
@@ -3038,7 +3044,7 @@ function renderLib(items) {
       <button type="button" class="exp" data-exp="${esc(r.name)}"
               title="导出这一份产物">导出</button>
       <div class="t"><span class="t-t">${esc(r.title)} ${chipKind(r)} ${chipLayer(r)} ${chipState(r)}</span>
-        <span class="t-r"><span class="num">产物 ${esc(when || '时间未知')}</span>
+        <span class="t-r"><span class="num">入库 ${esc(when || '时间未知')}</span>
           <span class="num">${(r.size / 1024).toFixed(0)} KB</span></span></div>
       ${((chipDecid(m['可判定性']) + chip(m['取向']) + chip(m['并行模式'])).trim() || r.has_packed)
         ? `<div class="m">
@@ -7998,13 +8004,6 @@ function init() {
 
   // 键盘优先：⌘/Ctrl+Enter 提交 · / 聚焦搜索 · Esc 关闭浮层
   document.addEventListener('keydown', e => {
-    /* Ctrl+Alt+A：截图（App 内本地保存 + 预览） */
-    if (e.ctrlKey && e.altKey && (e.key === 'a' || e.key === 'A')) {
-      e.preventDefault();
-      e.stopPropagation();
-      takeScreenshot();
-      return;
-    }
     if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
       const _tg = (e.target && e.target.id === 'question');
       if (_tg) return;              /* 输入框内 Ctrl/Cmd+Enter = 换行 */
@@ -8200,7 +8199,7 @@ function _sigItemsHtml(x) {
       + '<p><b>答案摘要：</b>' + _sigEsc(it.answer_excerpt || '（空）') + '</p>'
       + '<p class="signoff-hint">参考答案：' + _sigEsc(it.reference || '-')
       + '　严格通过：' + _sigEsc(String(it.strict_pass))
-      + (it.source_url ? ('　来源：' + _sigEsc(it.source_url)) : '') + '</p></div>';
+      + (it.source_url ? ('　来源：<a href="' + _sigEsc(it.source_url) + '" target="_blank" rel="noopener">' + _sigEsc(it.source_url) + '</a>') : '') + '</p></div>';
   });
   return h + '</div>';
 }
@@ -8724,7 +8723,12 @@ function _extDetailHtml(rows) {
 
 function _extResultsFor(sec) {
   const lib = (_extLibs || {})[sec] || {};
-  return lib.results || [];
+  const rows = (lib.results || []).slice();
+  return rows.sort(function (a, b) {
+    const ta = Date.parse(a.ingested_at || a.time || '') || Number(a.mtime || 0) * 1000;
+    const tb = Date.parse(b.ingested_at || b.time || '') || Number(b.mtime || 0) * 1000;
+    return tb - ta;
+  });
 }
 
 function _extDetailHtml() {
@@ -8760,13 +8764,17 @@ function _extSectionResultsHtml() {
     h += '<p>status：' + esc(String(sum.status || '未记录')) + '　valid：' + esc(String(sum.valid))
       + '　记录数：' + esc(String(sum.n || 0)) + '　来源：' + esc(String(sum.source || '-')) + '</p>';
   }
-  const rows = lib.results || [];
+  const rows = _extResultsFor(sec);
   if (!rows.length) return h + '<p class="signoff-hint">暂无记录。</p>';
   for (let i = 0; i < rows.length; i++) {
     const r = rows[i];
     const label = String(r.case_id || '') + ' · ' + String(r.question || '').slice(0, 40)
       + (sec === 'benchmark' ? (' / ' + String(r.verdict || '')) : (' / ' + String(r.mode || '')));
-    h += '<p><button class="ghost" data-ext-action="detail" data-module="' + sec + '" data-index="' + i + '">' + esc(label) + '</button></p>';
+    const when = r.ingested_at || r.time || '';
+    const src = String(r.source_url || '');
+    const srcLink = /^https?:\/\//.test(src) ? (' <a href="' + esc(src) + '" target="_blank" rel="noopener">来源</a>') : '';
+    h += '<p><button class="ghost" data-ext-action="detail" data-module="' + sec + '" data-index="' + i + '">' + esc(label) + '</button>'
+      + (when ? (' <span class="signoff-hint">入库 ' + esc(when) + '</span>') : '') + srcLink + '</p>';
   }
   return h;
 }
@@ -8858,9 +8866,12 @@ function showExternalDetail(module, index) {
     + '<p>问题：' + _sigEsc(rec.question || '') + '</p>'
     + '<p>答案摘要：' + _sigEsc(rec.answer_excerpt || '（空）') + '</p>';
   if (sec === 'benchmark') {
+    const _su = String(rec.source_url || '');
     h += '<p>问题：' + _sigEsc(rec.question || '') + '</p>'
       + '<p>结论：<b>' + _sigEsc(rec.verdict || '') + '</b></p>'
-      + '<p>来源：' + _sigEsc(rec.source || '') + '</p>'
+      + '<p>来源：' + _sigEsc(rec.source || '') + (rec.ingested_at ? ('　入库：' + _sigEsc(rec.ingested_at)) : '') + '</p>'
+      + (_su && /^https?:\/\//.test(_su) ? ('<p>外部来源：<a href="' + _sigEsc(_su) + '" target="_blank" rel="noopener">' + _sigEsc(_su) + '</a></p>') : '')
+      + '<p>参考答案：' + _sigEsc(rec.reference || '-') + '　严格通过：' + _sigEsc(String(rec.strict_pass)) + '</p>'
       + '<p>模式：' + _sigEsc(rec.mode || '') + '　case：' + _sigEsc(rec.case_id || '') + '</p>';
   } else {
     h += '<p>case_id：' + _sigEsc(rec.case_id || '') + '</p>'
