@@ -445,12 +445,19 @@ class V2StandaloneLayerExecutor:
     """B 收口：不依赖 V1 引擎的 standalone 层执行器。"""
 
     def __init__(self, llm: Any, use_v1_prompts: bool = True,
-                 guard_retry: bool = True, prompt_chain: bool = True):
+                 guard_retry: bool = True, prompt_chain: bool = True,
+                 layer_internal: bool = True):
         self.llm = llm
         self.use_v1_prompts = bool(use_v1_prompts)
         self.guard_retry = bool(guard_retry)
         self.prompt_chain = bool(prompt_chain)
+        self.layer_internal = bool(layer_internal)
         self.pools: dict[str, dict] = {}
+        try:
+            from dgtf_v2.layer_logic import LayerLogic
+            self._layer_logic = LayerLogic(llm, enabled=self.layer_internal)
+        except Exception:  # noqa: BLE001
+            self._layer_logic = None
 
     @staticmethod
     def _merge(entry: str, a: dict, b: dict) -> dict:
@@ -486,7 +493,8 @@ class V2StandaloneLayerExecutor:
         if b.get("_domain_audit"):
             out["_domain_audit"] = dict(b.get("_domain_audit") or {})
         for _k in ("_judge", "_probes", "_ing_text", "_he_text", "_chain",
-                   "_guard_retry"):
+                   "_guard_retry", "_dual_judge", "_self_check", "_carry",
+                   "_readings"):
             if b.get(_k):
                 out[_k] = b.get(_k)
         return out
@@ -565,6 +573,12 @@ class V2StandaloneLayerExecutor:
                                                 "ok": bool(data.get("_guard", {}).get("ok"))}
                 except Exception:  # noqa: BLE001
                     pass
+                if self._layer_logic is not None:
+                    try:
+                        data = self._layer_logic.run(
+                            entry, data, ctx, int(round_no), int(_total))
+                    except Exception:  # noqa: BLE001
+                        pass
                 if self.prompt_chain and int(round_no) >= int(_total):
                     self._run_prompt_chain(entry, data, ctx)
                 return data
@@ -669,6 +683,11 @@ class V2StandaloneLayerExecutor:
                 view[_k] = str(data.get(_k))[:4000]
         if data.get("_chain"):
             view["_chain"] = list(data.get("_chain") or [])
+        for _k in ("_dual_judge", "_self_check", "_readings"):
+            if data.get(_k):
+                view[_k] = data.get(_k)
+        if data.get("_carry"):
+            view["_carry"] = list(data.get("_carry") or [])
         if entry == "0":
             view.update(candidates=list(data.get("candidates") or []),
                         amps=list(data.get("amps") or []),

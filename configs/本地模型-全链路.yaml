@@ -28,6 +28,7 @@ scheduler:
     md_template: legacy
     prompt_retry: true
     prompt_chain: true
+    layer_internal: true
     capabilities:
       auto_mode: true
       choice_solver: true
