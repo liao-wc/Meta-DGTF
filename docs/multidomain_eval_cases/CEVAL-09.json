@@ -1,0 +1,53 @@
+{
+  "id": "CEVAL-09",
+  "kind": "choice",
+  "domain": "economics_finance",
+  "complexity": "complex",
+  "question": "考虑以下小型开放经济的数据：Y=1000，C=700，G=150，I=250-1000r*。如果世界利率为5%，那么小型开放经济的净出口为____。",
+  "ok": true,
+  "wall_s": 73.3,
+  "answer": "B\n\n保留的张力/未判定：净出口按 NX=Y-C-G-I 计算：I=250-1000×0.05=200，故 NX=1000-700-150-200=-50；与选项 B 一致，无实质张力。\n残余风险：若将世界利率误作百分数直接代入（r*=5）会得到 I=-4750 等荒谬结果；此处已按 5%=0.05 处理。\n证伪条件：若题目本意 r*=5 而非 5%，则 I=250-5000=-4750，NX=4900，四个选项均不成立，说明该读法被证伪。",
+  "answer_len": 222,
+  "answer_source": "native_at_stop",
+  "quality": "verified_choice",
+  "ready": true,
+  "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+  "route_coverage": 1.0,
+  "task_profile": {
+    "schema": "dgtf.task_profile.v1",
+    "question": "考虑以下小型开放经济的数据：Y=1000，C=700，G=150，I=250-1000r*。如果世界利率为5%，那么小型开放经济的净出口为____。\nA. 50\nB. -50\nC. 150\nD. -150\n请只输出最终选项字母。",
+    "domains": [
+      "economics_finance"
+    ],
+    "primary_domain": "economics_finance",
+    "domain_hits": {
+      "economics_finance": [
+        "经济",
+        "利率"
+      ]
+    },
+    "scenario": "closed_choice",
+    "complexity": "simple",
+    "complexity_confidence": 0.75,
+    "length": 114,
+    "evidence_standard": "process_contract",
+    "quality_expectation": "closed_choice_direct",
+    "contract_required": [
+      "direct_answer"
+    ],
+    "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+  },
+  "llm_calls": 7,
+  "llm_tokens": 9186,
+  "budget_hit": true,
+  "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\CEVAL-09\\20261108_153345_考虑以下小型开放经济的数据Y1000.packed.json",
+  "rc": 0,
+  "reference": "B",
+  "reference_text": "-50",
+  "predicted": "B",
+  "correct": true,
+  "quality_pass": true,
+  "ready_pass": true,
+  "evaluation_pass": true,
+  "strict_pass": true
+}

@@ -1,0 +1,58 @@
+{
+  "id": "MMLU-46",
+  "kind": "choice",
+  "domain": "natural_science",
+  "complexity": "simple",
+  "question": "A mutation in a bacterial enzyme changed a previously polar amino acid into a nonpolar amino acid. This amino acid was located at a site distant from the enzyme’s active site. How might this mutation alter the enzyme’s substrate specificity?",
+  "ok": true,
+  "wall_s": 162.0,
+  "answer": "C\n\n保留的张力/未判定：题目问的是远离活性位点的极性→非极性突变如何影响底物特异性；最直接的机制是疏水性改变导致局部折叠/构象变化，进而可能改变活性位点形状与特异性，但题目未给出该位点参与构象传递或结构域运动的证据，因此'必然改变特异性'与'可能通过构象间接改变'之间未判定。\n残余风险：若该突变位于对整体折叠无影响的表面位点，则特异性可能不变；选项C表述为'改变蛋白形状'，属于可能而非必然，严格说题目问'might'，C最贴合，但存在过度归因于构象的风险。\n证伪条件：若实验证明该突变体蛋白整体构象与活性位点结构同野生型无差异，且底物特异性不变，则C不成立。",
+  "answer_len": 282,
+  "answer_source": "native_at_stop",
+  "quality": "verified_choice",
+  "ready": true,
+  "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+  "route_coverage": 1.0,
+  "task_profile": {
+    "schema": "dgtf.task_profile.v1",
+    "question": "A mutation in a bacterial enzyme changed a previously polar amino acid into a nonpolar amino acid. This amino acid was located at a site distant from the enzyme’s active site. How might this mutation alter the enzyme’s substrate specificity?\nA. By changing the enzyme’s pH optimum\nB. By changing the enzyme’s location in the cell\nC. By changing the shape of the protein\nD. An amino acid change away from the active site cannot alter the enzyme’s substrate specificity.\n请只输出最终选项字母。",
+    "domains": [
+      "math"
+    ],
+    "primary_domain": "math",
+    "domain_hits": {
+      "math": [
+        "tan"
+      ]
+    },
+    "scenario": "closed_choice",
+    "complexity": "complex",
+    "complexity_confidence": 0.65,
+    "length": 480,
+    "evidence_standard": "process_contract",
+    "quality_expectation": "closed_choice_direct",
+    "contract_required": [
+      "direct_answer"
+    ],
+    "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+  },
+  "profile_domain": "math",
+  "profile_complexity": "complex",
+  "profile_scenario": "closed_choice",
+  "profile_domain_hit": false,
+  "profile_complexity_hit": false,
+  "profile_scenario_hit": false,
+  "llm_calls": 8,
+  "llm_tokens": 10182,
+  "budget_hit": true,
+  "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\MMLU-46\\20261108_160512_Amutationinabact.packed.json",
+  "rc": 0,
+  "reference": "C",
+  "reference_text": "By changing the shape of the protein",
+  "predicted": "C",
+  "correct": true,
+  "quality_pass": true,
+  "ready_pass": true,
+  "evaluation_pass": true,
+  "strict_pass": true
+}

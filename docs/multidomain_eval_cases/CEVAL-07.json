@@ -1,0 +1,56 @@
+{
+  "id": "CEVAL-07",
+  "kind": "choice",
+  "domain": "law_policy",
+  "complexity": "complex",
+  "question": "甲路过某自行车修理店，见有一辆名牌电动自行车(价值1万元)停在门口，欲据为己有。甲见店内货架上无自行车锁，便谎称要购买，催促店主去50米之外的库房拿货。店主临走时对甲说：“我去拿锁，你帮我看一下店。”在店主进入仓库后，甲便骑走电动自行车。甲的行为构成____。",
+  "ok": true,
+  "wall_s": 52.6,
+  "answer": "B\n\n保留的张力/未判定：甲以购买为名支走店主并受托看店，形式上存在受托占有与欺骗因素，与盗窃的平和取财之间在定性上仍有张力；但店主仅让其看店、未转移电动车占有，故不成立侵占，欺骗亦未使店主处分财产，不成立诈骗。\n残余风险：若将“帮我看一下店”解释为店主已将店内及门口财物概括委托给甲占有，则可能滑向侵占罪的结论；本题按通说认定占有仍归店主，故取盗窃。\n证伪条件：若查明店主明确将门口电动车的占有转移给甲保管（如交钥匙、明确托付该车），则答案应改为侵占罪。",
+  "answer_len": 228,
+  "answer_source": "native_at_stop",
+  "quality": "verified_choice",
+  "ready": true,
+  "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+  "route_coverage": 1.0,
+  "task_profile": {
+    "schema": "dgtf.task_profile.v1",
+    "question": "甲路过某自行车修理店，见有一辆名牌电动自行车(价值1万元)停在门口，欲据为己有。甲见店内货架上无自行车锁，便谎称要购买，催促店主去50米之外的库房拿货。店主临走时对甲说：“我去拿锁，你帮我看一下店。”在店主进入仓库后，甲便骑走电动自行车。甲的行为构成____。\nA. 诈骗罪\nB. 盗窃罪\nC. 侵占罪\nD. 职务侵占罪\n请只输出最终选项字母。",
+    "domains": [
+      "philosophy_ethics",
+      "social_psychology"
+    ],
+    "primary_domain": "philosophy_ethics",
+    "domain_hits": {
+      "philosophy_ethics": [
+        "价值"
+      ],
+      "social_psychology": [
+        "行为"
+      ]
+    },
+    "scenario": "closed_choice",
+    "complexity": "complex",
+    "complexity_confidence": 0.7,
+    "length": 172,
+    "evidence_standard": "process_contract",
+    "quality_expectation": "closed_choice_direct",
+    "contract_required": [
+      "direct_answer"
+    ],
+    "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+  },
+  "llm_calls": 8,
+  "llm_tokens": 8763,
+  "budget_hit": true,
+  "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\CEVAL-07\\20261108_153319_甲路过某自行车修理店见有一辆名牌电动自.packed.json",
+  "rc": 0,
+  "reference": "B",
+  "reference_text": "盗窃罪",
+  "predicted": "B",
+  "correct": true,
+  "quality_pass": true,
+  "ready_pass": true,
+  "evaluation_pass": true,
+  "strict_pass": true
+}

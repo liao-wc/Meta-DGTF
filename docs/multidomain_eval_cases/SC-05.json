@@ -1,0 +1,89 @@
+{
+  "id": "SC-05",
+  "kind": "scenario",
+  "domain": "law_policy",
+  "complexity": "medium",
+  "question": "合同约定“验收合格后付款”，但验收标准未写清。双方争议时，应先补什么、保留什么证据？",
+  "ok": true,
+  "wall_s": 54.4,
+  "answer": "先补的是“验收标准的确定机制”，而不是先补一句笼统的“合格”。可操作的顺序是：第一步，书面固定双方对“验收合格”的真实理解，包括验收项目、技术指标、抽样方法、检测手段、合格阈值、验收地点与期限、谁有权验收、验收不通过后的整改与复验次数；能达成一致的签补充协议，不能达成一致的，把各自主张与依据以书面函件、会议纪要、邮件往来固定下来，形成“分歧已特定化”的记录。第二步，补“合同解释的客观依据”：行业强制性标准、推荐性标准、双方此前同类交易的验收惯例、样品或封样、投标文件与技术协议、图纸、往来确认的技术参数，按合同整体解释和交易习惯确定验收标准。第三步，补“履行事实”：己方已按约完成并具备验收条件的证据，以及对方是否在合理期限内组织验收、是否提出具体不合格项。第四步，补“减损与临时措施”：对易腐、易贬值或需及时投用的标的，及时书面通知并采取合理处置，避免损失扩大。证据保留上，应保留：合同及全部附件、补充协议、技术协议与图纸；验收标准争议的书面往来（函件、邮件、即时通讯原始载体、会议签到与纪要）；样品封样记录及保管链；交付、安装、调试、试运行的签收单与时间记录；第三方检测报告及检测机构资质、取样过程记录；验收通知、催告验收的送达凭证；对方提出的不合格项清单及己方整改、复验记录；现场照片视频、监理或见证人记录；付款条件成就与否的往来确认；因等待验收产生的仓储、保管、停工损失凭证。注意送达方式可证明（EMS 面单加内件清单、公证送达、电子邮件原始头信息），电子数据保留原始存储介质，关键沟通尽量转为书面确认。若争议已起，及时以书面方式催告对方在合理期限内组织验收并明确标准，对方逾期不验收或标准始终无法确定的，可依合同解释规则与诚信原则主张付款条件已成就，同时保留全部上述材料以备诉讼或仲裁。\n\n保留的张力/未判定：验收标准未写清时，“付款条件是否成就”取决于法院对合同漏洞的补充解释，而非任何一方单方定义；补标准与保证据两条线可能互相牵制——过早接受对方标准会削弱己方解释空间，坚持不补又可能被认定阻碍条件成就。\n残余风险：若双方始终无法就标准达成一致，且缺乏行业标准、样品或交易惯例可援引，验收合格与否可能陷入事实真伪不明，付款条件成就的认定存在不确定性；电子证据若未保留原始载体，证明力可能被削弱。\n证伪条件：出现以下任一情形即表明上述路径需调整：合同或附件中实际已存在可确定的验收标准（如引用标准号、技术协议）；或对方已在合理期限内组织验收并出具具体不合格项清单；或有强制性国家标准直接适用于该标的。",
+  "answer_len": 1058,
+  "answer_source": "native_at_stop",
+  "quality": "unverified",
+  "ready": false,
+  "ready_reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+  "route_coverage": 1.0,
+  "task_profile": {
+    "schema": "dgtf.task_profile.v1",
+    "question": "合同约定“验收合格后付款”，但验收标准未写清。双方争议时，应先补什么、保留什么证据？",
+    "domains": [
+      "law_policy"
+    ],
+    "primary_domain": "law_policy",
+    "domain_hits": {
+      "law_policy": [
+        "合同"
+      ]
+    },
+    "scenario": "evaluation",
+    "complexity": "medium",
+    "complexity_confidence": 0.6,
+    "length": 42,
+    "evidence_standard": "process_contract",
+    "quality_expectation": "full_process_contract",
+    "contract_required": [
+      "integration",
+      "tension",
+      "residual_risk",
+      "falsifier"
+    ],
+    "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+  },
+  "profile_domain": "law_policy",
+  "profile_complexity": "medium",
+  "profile_scenario": "evaluation",
+  "profile_domain_hit": true,
+  "profile_complexity_hit": true,
+  "profile_scenario_hit": false,
+  "llm_calls": 7,
+  "llm_tokens": 8873,
+  "budget_hit": true,
+  "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\SC-05\\20261108_154403_合同约定验收合格后付款但验收标准未.packed.json",
+  "rc": 0,
+  "rubric": {
+    "items": [
+      {
+        "item": "指出条款缺陷",
+        "score": 2,
+        "reason": "明确指出验收标准未写清、不能以笼统“合格”替代，并点出付款条件是否成就不由单方定义，准确揭示条款缺陷。"
+      },
+      {
+        "item": "给出补证/补约定顺序",
+        "score": 2,
+        "reason": "给出四步可操作顺序：先固定真实理解并签补充协议或固定分歧，再补合同解释客观依据，再补履行事实，再补减损措施，层次清晰。"
+      },
+      {
+        "item": "保留证据清单",
+        "score": 2,
+        "reason": "列举合同附件、技术协议、书面往来、封样记录、签收单、检测报告、催告送达凭证、整改复验记录、现场影像、损失凭证等，并提示送达与电子数据原始载体，清单充分。"
+      },
+      {
+        "item": "不直接断言谁胜诉",
+        "score": 2,
+        "reason": "未断言一方胜诉，明确付款条件成就取决于法院补充解释，并保留张力与残余风险，符合要求。"
+      }
+    ],
+    "rubric_score": 2.0,
+    "llm_rubric_score": 2.0,
+    "keyword_rubric_score": 1.0,
+    "judge": "deepseek-chat+keyword",
+    "keyword_coverage": 0.5
+  },
+  "rubric_score": 2.0,
+  "rubric_pass": true,
+  "rubric_quality": "rubric_verified",
+  "rubric_ready": true,
+  "evaluation_pass": true,
+  "quality_pass": false,
+  "ready_pass": false
+}

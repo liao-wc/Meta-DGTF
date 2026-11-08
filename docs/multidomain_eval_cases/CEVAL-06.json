@@ -1,0 +1,58 @@
+{
+  "id": "CEVAL-06",
+  "kind": "choice",
+  "domain": "medicine_health",
+  "complexity": "complex",
+  "question": "结核病的细胞免疫反应中起主要作用的细胞为____",
+  "ok": true,
+  "wall_s": 114.1,
+  "answer": "C\n\n保留的张力/未判定：结核病细胞免疫以T淋巴细胞（尤其是CD4+ Th1）为核心，但巨噬细胞既是效应细胞又是抗原提呈细胞，二者功能高度耦合，单选项表述掩盖了协同关系。\n残余风险：若题目语境强调抗结核保护性免疫的最终效应环节，可能被误导向巨噬细胞；标准教材答案仍为T淋巴细胞。\n证伪条件：若权威教材或考纲明确将该题答案定为B（巨噬细胞），则本答案被证伪。",
+  "answer_len": 178,
+  "answer_source": "native_at_stop",
+  "quality": "verified_choice",
+  "ready": true,
+  "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+  "route_coverage": 1.0,
+  "task_profile": {
+    "schema": "dgtf.task_profile.v1",
+    "question": "结核病的细胞免疫反应中起主要作用的细胞为____\nA. B淋巴细胞\nB. 巨噬细胞\nC. T淋巴细胞\nD. 嗜酸性粒细胞\n请只输出最终选项字母。",
+    "domains": [
+      "natural_science"
+    ],
+    "primary_domain": "natural_science",
+    "domain_hits": {
+      "natural_science": [
+        "细胞"
+      ]
+    },
+    "scenario": "closed_choice",
+    "complexity": "medium",
+    "complexity_confidence": 0.6,
+    "length": 72,
+    "evidence_standard": "process_contract",
+    "quality_expectation": "closed_choice_direct",
+    "contract_required": [
+      "direct_answer"
+    ],
+    "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+  },
+  "profile_domain": "natural_science",
+  "profile_complexity": "medium",
+  "profile_scenario": "closed_choice",
+  "profile_domain_hit": false,
+  "profile_complexity_hit": false,
+  "profile_scenario_hit": false,
+  "llm_calls": 8,
+  "llm_tokens": 9627,
+  "budget_hit": true,
+  "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\CEVAL-06\\20261108_154659_结核病的细胞免疫反应中起主要作用的细胞为.packed.json",
+  "rc": 0,
+  "reference": "C",
+  "reference_text": "T淋巴细胞",
+  "predicted": "C",
+  "correct": true,
+  "quality_pass": true,
+  "ready_pass": true,
+  "evaluation_pass": true,
+  "strict_pass": true
+}

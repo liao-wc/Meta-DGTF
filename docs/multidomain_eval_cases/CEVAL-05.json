@@ -1,0 +1,53 @@
+{
+  "id": "CEVAL-05",
+  "kind": "choice",
+  "domain": "medicine_health",
+  "complexity": "complex",
+  "question": "下列哪项不是急性心肌梗死患者溶栓治疗的禁忌证____",
+  "ok": true,
+  "wall_s": 134.6,
+  "answer": "A\n\n保留的张力/未判定：A项描述的是发病6小时且ST段抬高，属于溶栓适应证而非禁忌证；B、C、D均为禁忌证。\n残余风险：若将A中ST段抬高幅度视为不符合标准，可能误判；但题干问“不是禁忌证”，A最符合。\n证伪条件：若权威指南将A列为禁忌证，则本答案被证伪。",
+  "answer_len": 129,
+  "answer_source": "native_at_stop",
+  "quality": "verified_choice",
+  "ready": true,
+  "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+  "route_coverage": 1.0,
+  "task_profile": {
+    "schema": "dgtf.task_profile.v1",
+    "question": "下列哪项不是急性心肌梗死患者溶栓治疗的禁忌证____\nA. 发病6小时，心电图ST段抬高＞0．2mY\nB. 有慢性严重高血压病史\nC. 可疑为主动脉夹层\nD. 近期(2～4周)有活动性内脏出血\n请只输出最终选项字母。",
+    "domains": [
+      "medicine_health"
+    ],
+    "primary_domain": "medicine_health",
+    "domain_hits": {
+      "medicine_health": [
+        "治疗",
+        "患者"
+      ]
+    },
+    "scenario": "closed_choice",
+    "complexity": "simple",
+    "complexity_confidence": 0.75,
+    "length": 108,
+    "evidence_standard": "process_contract",
+    "quality_expectation": "closed_choice_direct",
+    "contract_required": [
+      "direct_answer"
+    ],
+    "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+  },
+  "llm_calls": 8,
+  "llm_tokens": 9633,
+  "budget_hit": true,
+  "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\CEVAL-05\\20261108_153232_下列哪项不是急性心肌梗死患者溶栓治疗的禁.packed.json",
+  "rc": 0,
+  "reference": "A",
+  "reference_text": "发病6小时，心电图ST段抬高＞0．2mY",
+  "predicted": "A",
+  "correct": true,
+  "quality_pass": true,
+  "ready_pass": true,
+  "evaluation_pass": true,
+  "strict_pass": true
+}

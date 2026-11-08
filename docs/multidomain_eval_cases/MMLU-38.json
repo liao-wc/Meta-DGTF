@@ -1,0 +1,58 @@
+{
+  "id": "MMLU-38",
+  "kind": "choice",
+  "domain": "social_psychology",
+  "complexity": "simple",
+  "question": "According to Caplan's model of consultee-centered case consultation, the consultant is primarily interested in",
+  "ok": true,
+  "wall_s": 142.6,
+  "answer": "B\n\n保留的张力/未判定：题目要求只输出选项字母，而整合器要求输出 JSON 结构；已在 JSON 的 answer 字段中给出选项字母，未展开解析。\n残余风险：Caplan 的 consultee-centered case consultation 强调咨询者关注受咨询者在处理问题时的困难及其成因（常涉及知识、技能、信心、客观障碍等），而非直接解决来访者问题；若题目语境指向 client-centered 则答案会不同。\n证伪条件：若权威教材明确将 consultee-centered case consultation 的首要目标表述为识别并解决来访者呈现问题的原因与方案（即选项 A），则本答案被证伪。",
+  "answer_len": 308,
+  "answer_source": "native_at_stop",
+  "quality": "verified_choice",
+  "ready": true,
+  "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+  "route_coverage": 1.0,
+  "task_profile": {
+    "schema": "dgtf.task_profile.v1",
+    "question": "According to Caplan's model of consultee-centered case consultation, the consultant is primarily interested in\nA. identifying the causes and solutions of the client's presenting problems\nB. identifying and eliminating the causes of the consultee's difficulties in handling a problem\nC. establishing a hierarchy of authority to enable effective decision making\nD. presenting a single, well-defined and unambiguous course of action for the consultant to overcome skills deficits\n请只输出最终选项字母。",
+    "domains": [
+      "math"
+    ],
+    "primary_domain": "math",
+    "domain_hits": {
+      "math": [
+        "tan"
+      ]
+    },
+    "scenario": "closed_choice",
+    "complexity": "complex",
+    "complexity_confidence": 0.65,
+    "length": 488,
+    "evidence_standard": "process_contract",
+    "quality_expectation": "closed_choice_direct",
+    "contract_required": [
+      "direct_answer"
+    ],
+    "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+  },
+  "profile_domain": "math",
+  "profile_complexity": "complex",
+  "profile_scenario": "closed_choice",
+  "profile_domain_hit": false,
+  "profile_complexity_hit": false,
+  "profile_scenario_hit": false,
+  "llm_calls": 10,
+  "llm_tokens": 10493,
+  "budget_hit": true,
+  "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\MMLU-38\\20261108_160145_AccordingtoCaplan.packed.json",
+  "rc": 0,
+  "reference": "B",
+  "reference_text": "identifying and eliminating the causes of the consultee's difficulties in handling a problem",
+  "predicted": "A",
+  "correct": false,
+  "quality_pass": true,
+  "ready_pass": true,
+  "evaluation_pass": false,
+  "strict_pass": false
+}

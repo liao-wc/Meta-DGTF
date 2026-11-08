@@ -1,0 +1,58 @@
+{
+  "id": "MMLU-29",
+  "kind": "choice",
+  "domain": "philosophy_ethics",
+  "complexity": "complex",
+  "question": "Beyond the business case for engaging in CSR there are a number of moral arguments relating to: negative _______, the _______that corporations possess and the ________ of business and society.",
+  "ok": true,
+  "wall_s": 73.7,
+  "answer": "D\n\n保留的张力/未判定：未逐项核验教材原文，仅依据题干三处搭配（negative externalities、corporate power、business 与 society 的 mutual dependence）作语义匹配\n残余风险：若原教材表述为 independence 而非 mutual dependence，则答案应为 A\n证伪条件：若权威教材原文明确写作 negative externalities、power、independence 三项并列，则本答案被证伪",
+  "answer_len": 243,
+  "answer_source": "native_at_stop",
+  "quality": "verified_choice",
+  "ready": true,
+  "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+  "route_coverage": 1.0,
+  "task_profile": {
+    "schema": "dgtf.task_profile.v1",
+    "question": "Beyond the business case for engaging in CSR there are a number of moral arguments relating to: negative _______, the _______that corporations possess and the ________ of business and society.\nA. Externalities, Power, Independence\nB. Publicity, Insubstantial resources, Mutual dependence\nC. Publicity, Power, Independence\nD. Externalities, Power, Mutual dependence\n请只输出最终选项字母。",
+    "domains": [
+      "math"
+    ],
+    "primary_domain": "math",
+    "domain_hits": {
+      "math": [
+        "sin"
+      ]
+    },
+    "scenario": "closed_choice",
+    "complexity": "complex",
+    "complexity_confidence": 0.65,
+    "length": 376,
+    "evidence_standard": "process_contract",
+    "quality_expectation": "closed_choice_direct",
+    "contract_required": [
+      "direct_answer"
+    ],
+    "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+  },
+  "profile_domain": "math",
+  "profile_complexity": "complex",
+  "profile_scenario": "closed_choice",
+  "profile_domain_hit": false,
+  "profile_complexity_hit": true,
+  "profile_scenario_hit": false,
+  "llm_calls": 10,
+  "llm_tokens": 12596,
+  "budget_hit": true,
+  "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\MMLU-29\\20261108_154236_Beyondthebusiness.packed.json",
+  "rc": 0,
+  "reference": "D",
+  "reference_text": "Externalities, Power, Mutual dependence",
+  "predicted": "D",
+  "correct": true,
+  "quality_pass": true,
+  "ready_pass": true,
+  "evaluation_pass": true,
+  "strict_pass": true
+}

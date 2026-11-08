@@ -1,0 +1,103 @@
+{
+  "id": "SC-09",
+  "kind": "scenario",
+  "domain": "business_management",
+  "complexity": "complex",
+  "question": "一家制造企业要同时降低库存、保证交付、满足合规追溯。设计供应链改进方案，并说明如何避免指标互相伤害。",
+  "ok": true,
+  "wall_s": 72.0,
+  "answer": "方案以“分层库存+承诺可执行+追溯内建”为主线，分四块落地。\n\n一、分层库存与解耦。按需求波动与交期敏感度把物料/成品分为A（高波动高价值）、B（稳定大批量）、C（长尾低值）三层：A类做小批量高频补货，用安全库存+快速换线保交付；B类用滚动预测+周期订货压周转；C类设低值缓冲、集中管控。在关键节点设解耦点（成品库/半成品库/原料库），把“降库存”从全线压缩改为只在解耦点之外压缩，避免把库存压力推给供应商或车间在制。\n\n二、交付承诺与产能可视化。建立可承诺量（ATP/CTP）规则：订单进入时按可用库存、在制、产能余量给出可信交期，超承诺能力时触发预警而非硬接单。用节拍/瓶颈工序排产，把交付指标从“是否准时”细化为“承诺准确率+准时率”双指标，防止销售端为保准时随意加急。\n\n三、合规追溯内建。以批次/序列号为追溯主键，在收货、投料、工序流转、出货四个节点强制扫码采集，形成正向与反向追溯链；追溯数据与库存事务同源，避免两套账。对关键合规物料设“追溯完整性”门禁：追溯字段不全不允许入库或出货，把合规成本前置到流程中而非事后补录。\n\n四、避免指标互相伤害的机制。1）指标成对设计：库存周转与准时交付、追溯完整率与库存准确率成对考核，任一项不得单边极端优化；2）设护栏指标：加急订单占比、呆滞库存占比、追溯补录率作为红线，越线即冻结相关优化动作；3）统一数据底座：库存、订单、追溯共用一套事务数据，消除“各算各的账”；4）联合决策例会：计划、采购、生产、销售、合规共同评审，用情景模拟（如需求突增、供应商延迟）检验指标联动；5）分阶段推进：先做数据与追溯基础，再做库存分层，最后调承诺规则，每阶段设回退条件。\n\n落地节奏建议：0-3个月打通批次追溯与库存数据同源；3-6个月完成ABC分层与解耦点设置；6-12个月上线ATP承诺与护栏指标，按季度复盘指标联动效应。\n\n保留的张力/未判定：降库存与保交付在需求高波动时存在真实取舍：解耦点库存本身会抬高账面库存，方案用“解耦点之外压缩”缓解但未消除；合规追溯的强制门禁可能拖慢出货节奏，与准时率存在潜在冲突，需靠门禁粒度调节。\n残余风险：追溯门禁过严可能造成出货延迟；ATP承诺规则若预测偏差大，可能低估产能导致丢单或高估导致违约；护栏指标可能被局部规避（如把加急转为常规单）；分层依据若数据质量差，A/B/C误判会放大库存或断料风险。\n证伪条件：若实施后出现以下任一情况即需修正方案：准时交付率下降超过基线2个百分点且加急占比同步上升；库存周转改善但呆滞库存占比上升；追溯完整率达标但出货周期显著延长；或同一物料在库存账与追溯账出现系统性差异。",
+  "answer_len": 1098,
+  "answer_source": "native_at_stop",
+  "quality": "unverified",
+  "ready": false,
+  "ready_reason": "路线回答契约缺失：整合后的回答",
+  "route_coverage": 0.75,
+  "task_profile": {
+    "schema": "dgtf.task_profile.v1",
+    "question": "一家制造企业要同时降低库存、保证交付、满足合规追溯。设计供应链改进方案，并说明如何避免指标互相伤害。",
+    "domains": [
+      "business_management",
+      "engineering_tech",
+      "law_policy"
+    ],
+    "primary_domain": "business_management",
+    "domain_hits": {
+      "business_management": [
+        "企业",
+        "供应链"
+      ],
+      "engineering_tech": [
+        "制造"
+      ],
+      "law_policy": [
+        "合规"
+      ]
+    },
+    "scenario": "planning",
+    "complexity": "complex",
+    "complexity_confidence": 0.7,
+    "length": 50,
+    "evidence_standard": "process_contract",
+    "quality_expectation": "full_process_contract",
+    "contract_required": [
+      "integration",
+      "tension",
+      "residual_risk",
+      "falsifier"
+    ],
+    "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+  },
+  "profile_domain": "business_management",
+  "profile_complexity": "complex",
+  "profile_scenario": "planning",
+  "profile_domain_hit": true,
+  "profile_complexity_hit": true,
+  "profile_scenario_hit": false,
+  "llm_calls": 8,
+  "llm_tokens": 8924,
+  "budget_hit": true,
+  "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\SC-09\\20261108_154440_一家制造企业要同时降低库存保证交付满.packed.json",
+  "rc": 0,
+  "rubric": {
+    "items": [
+      {
+        "item": "识别冲突指标",
+        "score": 2,
+        "reason": "明确识别库存周转与准时交付、追溯完整率与库存准确率、合规门禁与出货节奏、ATP承诺与产能预测偏差等多组冲突，并指出降库存与保交付在高波动下的真实取舍，识别充分具体。"
+      },
+      {
+        "item": "给出机制而非口号",
+        "score": 2,
+        "reason": "提出分层库存与解耦点、ATP/CTP承诺规则、指标成对设计、护栏指标、联合决策例会、情景模拟等可操作机制，而非仅喊口号，机制具体且相互配套。"
+      },
+      {
+        "item": "数据/追溯设计",
+        "score": 2,
+        "reason": "以批次/序列号为主键，在收货、投料、工序流转、出货四节点强制扫码，正反向追溯链，追溯与库存事务同源，设追溯完整性门禁，数据设计完整可落地。"
+      },
+      {
+        "item": "风险与证伪条件",
+        "score": 2,
+        "reason": "列出追溯门禁过严、ATP预测偏差、护栏指标被规避、ABC分层误判等残余风险，并给出可量化的证伪条件（准时率下降超2个百分点且加急上升、呆滞占比上升、出货周期显著延长、两账系统性差异），风险与证伪设计充分。"
+      },
+      {
+        "item": "分阶段落地",
+        "score": 2,
+        "reason": "给出0-3月打通追溯与库存同源、3-6月ABC分层与解耦点、6-12月ATP与护栏指标的分阶段节奏，并设回退条件与季度复盘，落地路径清晰。"
+      }
+    ],
+    "rubric_score": 2.0,
+    "llm_rubric_score": 2.0,
+    "keyword_rubric_score": 2.0,
+    "judge": "deepseek-chat+keyword",
+    "keyword_coverage": 1.0
+  },
+  "rubric_score": 2.0,
+  "rubric_pass": true,
+  "rubric_quality": "rubric_verified",
+  "rubric_ready": true,
+  "evaluation_pass": true,
+  "quality_pass": false,
+  "ready_pass": false
+}

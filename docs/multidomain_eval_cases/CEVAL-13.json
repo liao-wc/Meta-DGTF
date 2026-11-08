@@ -1,0 +1,53 @@
+{
+  "id": "CEVAL-13",
+  "kind": "choice",
+  "domain": "history_archaeology",
+  "complexity": "medium",
+  "question": "1956年毛泽东发表的《论十大关系》是以毛泽东为主要代表的中国共产党人开始探索中国特色的社会主义建设道路的标志，报告概括提出了十大关系。这十大关系围绕的基本方针是____",
+  "ok": true,
+  "wall_s": 94.1,
+  "answer": "A\n\n保留的张力/未判定：题干要求只输出选项字母，而输出格式要求给出完整回答与元信息，二者在呈现层面存在张力；就知识内容本身无实质分歧。\n残余风险：《论十大关系》相关史实表述若记忆偏差，可能误选C（统筹兼顾亦为相关方针表述），但基本方针的标准表述为调动一切积极因素。\n证伪条件：若权威教材或原文明确将十大关系围绕的基本方针表述为“统筹兼顾、适当安排”，则本答案被证伪。",
+  "answer_len": 184,
+  "answer_source": "native_at_stop",
+  "quality": "verified_choice",
+  "ready": true,
+  "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+  "route_coverage": 1.0,
+  "task_profile": {
+    "schema": "dgtf.task_profile.v1",
+    "question": "1956年毛泽东发表的《论十大关系》是以毛泽东为主要代表的中国共产党人开始探索中国特色的社会主义建设道路的标志，报告概括提出了十大关系。这十大关系围绕的基本方针是____\nA. 要把国内外一切积极因素调动起来，为社会主义事业服务\nB. 向外国学习\nC. 统筹兼顾，适当安排\nD. 正确处理沿海工业和内地工业的关系\n请只输出最终选项字母。",
+    "domains": [
+      "social_psychology"
+    ],
+    "primary_domain": "social_psychology",
+    "domain_hits": {
+      "social_psychology": [
+        "社会",
+        "关系"
+      ]
+    },
+    "scenario": "closed_choice",
+    "complexity": "complex",
+    "complexity_confidence": 0.7,
+    "length": 168,
+    "evidence_standard": "process_contract",
+    "quality_expectation": "closed_choice_direct",
+    "contract_required": [
+      "direct_answer"
+    ],
+    "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+  },
+  "llm_calls": 11,
+  "llm_tokens": 13871,
+  "budget_hit": true,
+  "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\CEVAL-13\\20261108_153417_1956年毛泽东发表的论十大关系是以.packed.json",
+  "rc": 0,
+  "reference": "A",
+  "reference_text": "要把国内外一切积极因素调动起来，为社会主义事业服务",
+  "predicted": "A",
+  "correct": true,
+  "quality_pass": true,
+  "ready_pass": true,
+  "evaluation_pass": true,
+  "strict_pass": true
+}

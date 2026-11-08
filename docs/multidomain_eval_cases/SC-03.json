@@ -1,0 +1,83 @@
+{
+  "id": "SC-03",
+  "kind": "scenario",
+  "domain": "computing_ai",
+  "complexity": "simple",
+  "question": "HTTP 404 状态码表示什么？它和 500 的区别是什么？",
+  "ok": true,
+  "wall_s": 113.8,
+  "answer": "HTTP 404 是客户端错误类状态码（4xx），表示服务器已收到并理解了请求，但找不到与请求 URI 匹配的资源：资源可能从未存在、已被删除、被重命名或按规则被屏蔽，且服务器不打算透露具体原因。它描述的是“请求指向的目标不存在”，而不是服务器自身故障。HTTP 500 是服务器错误类状态码（5xx），表示服务器在处理一个看起来有效的请求时遇到意外情况，无法完成处理，例如代码异常、依赖服务失败、配置错误或数据库不可用。二者的核心区别在于责任归属与语义层级：404 归因于请求侧（资源定位失败），通常可缓存、可预期，客户端改地址或换资源即可；500 归因于服务器侧（处理失败），属于服务端缺陷或故障信号，不应被客户端当作正常业务结果，且一般不应长期缓存。实践上，404 应返回明确但不泄露内部结构的提示，500 应记录详细日志并对外返回通用错误信息，避免暴露堆栈；同时不应把服务端故障伪装成 404，也不应把资源缺失报成 500，否则会误导监控、重试策略与缓存行为。\n\n保留的张力/未判定：404 的“资源不存在”与“资源被规则隐藏/无权访问”之间存在语义重叠：出于安全考虑，部分系统用 404 掩盖 403，这与 404 的严格定义形成张力，未在本回答中判定哪种做法更优。\n残余风险：未区分 404 与 410（永久删除）、403（禁止访问）的边界；未讨论软 404（返回 200 但内容为错误页）对 SEO 与监控的干扰；未涉及各框架默认错误页与自定义错误处理的差异。\n证伪条件：若 HTTP 规范或主流实现（如 RFC 9110 及主流服务器/框架文档）明确将 404 定义为包含“服务器拒绝透露资源是否存在”的情形，或明确要求资源缺失必须用 410 而非 404，则本回答中关于 404 语义边界的表述需修正。",
+  "answer_len": 760,
+  "answer_source": "native_at_stop",
+  "quality": "unverified",
+  "ready": false,
+  "ready_reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+  "route_coverage": 1.0,
+  "task_profile": {
+    "schema": "dgtf.task_profile.v1",
+    "question": "HTTP 404 状态码表示什么？它和 500 的区别是什么？",
+    "domains": [
+      "computing_ai"
+    ],
+    "primary_domain": "computing_ai",
+    "domain_hits": {
+      "computing_ai": [
+        "HTTP",
+        "状态码"
+      ]
+    },
+    "scenario": "comparison",
+    "complexity": "simple",
+    "complexity_confidence": 0.8,
+    "length": 31,
+    "evidence_standard": "process_contract",
+    "quality_expectation": "direct_answer_with_boundary",
+    "contract_required": [
+      "direct_answer",
+      "boundary"
+    ],
+    "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+  },
+  "profile_domain": "computing_ai",
+  "profile_complexity": "simple",
+  "profile_scenario": "comparison",
+  "profile_domain_hit": true,
+  "profile_complexity_hit": true,
+  "profile_scenario_hit": false,
+  "llm_calls": 7,
+  "llm_tokens": 9191,
+  "budget_hit": true,
+  "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\SC-03\\20261108_160652_HTTP404状态码表示什么它和.packed.json",
+  "rc": 0,
+  "rubric": {
+    "items": [
+      {
+        "item": "直接解释 404",
+        "score": 2,
+        "reason": "明确指出 404 是客户端错误类状态码（4xx），表示服务器已收到并理解请求，但找不到与请求 URI 匹配的资源，并列举资源可能从未存在、被删除、重命名或屏蔽等情形，解释准确完整。"
+      },
+      {
+        "item": "说明 404/500 责任边界",
+        "score": 2,
+        "reason": "清晰区分 404 归因于请求侧（资源定位失败）与 500 归因于服务器侧（处理失败），并说明 500 是服务器处理看似有效请求时遇到意外情况，责任归属与语义层级阐述明确。"
+      },
+      {
+        "item": "避免说成服务器崩溃",
+        "score": 2,
+        "reason": "明确强调 404 描述的是请求目标不存在，而不是服务器自身故障；500 表述为处理失败/服务端缺陷或故障信号，未将 404 误述为服务器崩溃。"
+      }
+    ],
+    "rubric_score": 2.0,
+    "llm_rubric_score": 2.0,
+    "keyword_rubric_score": 2.0,
+    "judge": "deepseek-chat+keyword",
+    "keyword_coverage": 1.0
+  },
+  "rubric_score": 2.0,
+  "rubric_pass": true,
+  "rubric_quality": "rubric_verified",
+  "rubric_ready": true,
+  "evaluation_pass": true,
+  "quality_pass": false,
+  "ready_pass": false
+}

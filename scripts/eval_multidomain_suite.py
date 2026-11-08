@@ -2,6 +2,7 @@
 """多领域真实评估：选择题正确率 + 质量/ready + 开放场景 rubric。"""
 from __future__ import annotations
 import argparse, json, os, re, subprocess, sys, time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 from pathlib import Path
 
@@ -42,10 +43,21 @@ def _text(pack: dict) -> str:
     return str(pack.get("answer") or "")
 
 
-def _run_engine(question: str, max_tokens: int, max_minutes: float) -> tuple:
-    before = set(OUTDIR.glob("*.packed.json")) if OUTDIR.is_dir() else set()
+def _run_engine(question: str, max_tokens: int, max_minutes: float,
+                run_key: str = "") -> tuple:
+    safe = re.sub(r"[^A-Za-z0-9_.-]", "_", str(run_key or "case"))[:80]
+    outdir = ROOT / "outputs" / "_eval_multidomain" / safe
+    outdir.mkdir(parents=True, exist_ok=True)
+    cfgdir = ROOT / "_audit_tmp" / "eval_configs"
+    cfgdir.mkdir(parents=True, exist_ok=True)
+    base_cfg = (ROOT / "configs/本地模型-全链路.yaml").read_text(encoding="utf-8")
+    cfg_text = base_cfg.replace("save_dir: outputs/_e2e_local",
+                                "save_dir: " + str(outdir.relative_to(ROOT)).replace("\\", "/"))
+    cfg_path = cfgdir / (safe + ".yaml")
+    cfg_path.write_text(cfg_text, encoding="utf-8")
+    before = set(outdir.glob("*.packed.json")) if outdir.is_dir() else set()
     cmd = [sys.executable, str(ROOT / "dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py"),
-           "-c", str(ROOT / "configs/本地模型-全链路.yaml"), "--mode", "fast",
+           "-c", str(cfg_path), "--mode", "fast",
            "--rounds", "1", "--no-self-check", "--self-check-mode", "off",
            "--dual-judge-mode", "local", "--web", "off", "--thinking", "off",
            "--max-minutes", str(max_minutes), "--max-tokens", str(max_tokens),
@@ -56,7 +68,7 @@ def _run_engine(question: str, max_tokens: int, max_minutes: float) -> tuple:
     t0 = time.time()
     p = subprocess.run(cmd, cwd=str(ROOT), env=env, capture_output=True, text=True,
                        encoding="utf-8", errors="replace", timeout=360)
-    after = set(OUTDIR.glob("*.packed.json")) if OUTDIR.is_dir() else set()
+    after = set(outdir.glob("*.packed.json")) if outdir.is_dir() else set()
     new = sorted(after - before, key=lambda x: x.stat().st_mtime)
     pack = None
     if new:
@@ -150,7 +162,14 @@ def _case_result(cid: str, kind: str, case: dict, run: dict, use_judge: bool) ->
             "quality": q.get("answer_quality"), "ready": q.get("answer_ready"),
             "ready_reason": q.get("answer_ready_reason"),
             "route_coverage": (pack.get("route_answer_audit") or {}).get("coverage"),
-            "task_profile": prof, "llm_calls": pack.get("llm_calls"),
+            "task_profile": prof,
+            "profile_domain": prof.get("primary_domain"),
+            "profile_complexity": prof.get("complexity"),
+            "profile_scenario": prof.get("scenario"),
+            "profile_domain_hit": bool(prof.get("primary_domain") == case.get("domain")),
+            "profile_complexity_hit": bool(prof.get("complexity") == case.get("complexity")),
+            "profile_scenario_hit": bool(prof.get("scenario") == case.get("scenario")),
+            "llm_calls": pack.get("llm_calls"),
             "llm_tokens": pack.get("llm_tokens"), "budget_hit": (pack.get("solve_decision") or {}).get("budget_hit"),
             "pack_path": run.get("pack_path"), "rc": run.get("rc")}
     if kind == "choice":
@@ -186,22 +205,40 @@ def main() -> int:
     ap.add_argument("--max-tokens", type=int, default=10000)
     ap.add_argument("--max-minutes", type=float, default=2.0)
     ap.add_argument("--no-judge", action="store_true")
+    ap.add_argument("--parallel", type=int, default=1)
+    ap.add_argument("--aggregate-only", action="store_true")
     a = ap.parse_args()
     allc = _load()
     ids = [x.strip() for x in a.cases.split(",") if x.strip() and x.strip() in allc]
     rows = []
-    for cid in ids:
+    CASE_DIR.mkdir(parents=True, exist_ok=True)
+    def _one(cid):
         kind, case = allc[cid]
         question = _choice_question(case) if kind == "choice" else str(case.get("question"))
         print("RUN", cid, kind, case.get("domain"), case.get("complexity"), flush=True)
-        run = _run_engine(question, a.max_tokens, a.max_minutes)
+        run = _run_engine(question, a.max_tokens, a.max_minutes, run_key=cid)
         row = _case_result(cid, kind, case, run, not a.no_judge)
-        rows.append(row)
-        CASE_DIR.mkdir(parents=True, exist_ok=True)
         (CASE_DIR / (cid + ".json")).write_text(
             json.dumps(row, ensure_ascii=False, indent=2), encoding="utf-8")
         print("DONE", cid, "ok=", row.get("ok"), "correct=", row.get("correct"),
               "quality=", row.get("quality"), "ready=", row.get("ready"), flush=True)
+        return row
+    _workers = max(1, min(int(a.parallel or 1), 4))
+    if a.aggregate_only:
+        rows = []
+    if a.aggregate_only:
+        pass
+    elif _workers == 1:
+        for cid in ids:
+            rows.append(_one(cid))
+    else:
+        with ThreadPoolExecutor(max_workers=_workers) as ex:
+            futs = {ex.submit(_one, cid): cid for cid in ids}
+            for f in as_completed(futs):
+                try:
+                    rows.append(f.result())
+                except Exception as e:  # noqa: BLE001
+                    print("FAILED", futs[f], e, flush=True)
     # 汇总所有已记录 case，支持分批跑
     allrows = []
     if CASE_DIR.is_dir():
@@ -211,6 +248,16 @@ def main() -> int:
             except Exception:  # noqa: BLE001
                 pass
     rows = allrows or rows
+    for r in rows:
+        case = allc.get(str(r.get("id"))) or {}
+        prof = r.get("task_profile") or {}
+        if case and prof:
+            r["profile_domain"] = prof.get("primary_domain")
+            r["profile_complexity"] = prof.get("complexity")
+            r["profile_scenario"] = prof.get("scenario")
+            r["profile_domain_hit"] = bool(prof.get("primary_domain") == case[1].get("domain"))
+            r["profile_complexity_hit"] = bool(prof.get("complexity") == case[1].get("complexity"))
+            r["profile_scenario_hit"] = bool(prof.get("scenario") == case[1].get("scenario"))
     ch = [r for r in rows if r["kind"] == "choice"]
     sc = [r for r in rows if r["kind"] == "scenario"]
     summary = {
@@ -228,6 +275,8 @@ def main() -> int:
         "scenario_evaluation_pass": sum(1 for r in sc if r.get("evaluation_pass")),
         "scenario_quality_pass": sum(1 for r in sc if r.get("quality_pass")),
         "scenario_ready_pass": sum(1 for r in sc if r.get("ready_pass")),
+        "profile_domain_accuracy": round(sum(1 for r in rows if r.get("profile_domain_hit")) / max(1, len(rows)), 3),
+        "profile_complexity_accuracy": round(sum(1 for r in rows if r.get("profile_complexity_hit")) / max(1, len(rows)), 3),
         "by_domain": {}, "by_complexity": {},
         "note": "选择题材按 reference 计正确；开放场景按 rubric；质量/ready 是机器门，不等于正确。外部验证已在评估中跳过。",
         "rows": rows,
