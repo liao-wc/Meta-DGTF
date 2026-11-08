@@ -38,9 +38,25 @@ def publish_stage_dir(stage_dir, final_dir, md: str | Path) -> dict:
     except Exception:  # noqa: BLE001
         pass
     fd.mkdir(parents=True, exist_ok=True)
+    _errors = []
     for p in list(sd.iterdir()):
-        if p.is_file():
-            shutil.move(str(p), str(fd / p.name))
+        if not p.is_file():
+            continue
+        _dst = fd / p.name
+        if _dst.exists():
+            _dst = fd / (p.stem + ".dup" + p.suffix)
+        try:
+            shutil.move(str(p), str(_dst))
+        except Exception as exc:  # noqa: BLE001
+            try:
+                shutil.copy2(str(p), str(_dst))
+                p.unlink()
+            except Exception as exc2:  # noqa: BLE001
+                _errors.append("%s: %s / %s" % (p.name, exc, exc2))
+    if _errors:
+        return {"schema": "dgtf.publication_result.v1", "published": False,
+                "audit": audit, "errors": _errors,
+                "staged_md": str(md), "final_dir": str(fd)}
     return {"schema": "dgtf.publication_result.v1", "published": True,
             "audit": audit, "final_md": str(fd / md.name),
             "final_packed": str(fd / pk.name)}

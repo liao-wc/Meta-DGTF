@@ -28471,6 +28471,13 @@ class MetaDGTF:
     def _early_solve_check(self, entry: str, question: str) -> bool:
         """P1 逐层实时 solve gate：任一层完成后可提前命中并停止。"""
         import os as _os_es
+        # Phase 1 完整四层显示：App/配置可显式关闭逐层早停。
+        try:
+            _es_cfg = ((self.config.get("actions") or {}).get("early_solve") or {})
+            if isinstance(_es_cfg, dict) and _es_cfg.get("enabled") is False:
+                return False
+        except Exception:  # noqa: BLE001
+            pass
         # 设计默认生效：early solve 逐层 gate 不再要求显式开启；
         # 显式 DGTF_EARLY_SOLVE=0/off 仍可关闭。
         if str(_os_es.environ.get("DGTF_EARLY_SOLVE", "1")).strip().lower() in (
@@ -33975,6 +33982,23 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
                 pass
         else:
             print("❌ 发布前审计未通过，产物保留在 staging：" + str(d))
+    except Exception:  # noqa: BLE001
+        pass
+    # 兜底发布：Windows 文件锁/旧进程会让 move 静默失败。
+    try:
+        _audit_f = d / (md.stem + ".audit.json")
+        _audit_pass = (_audit_f.is_file() and
+                       json.loads(_audit_f.read_text(encoding="utf-8")).get("status") == "pass")
+        if _audit_pass and md.parent == d:
+            _final_dir.mkdir(parents=True, exist_ok=True)
+            for _f in list(d.iterdir()):
+                if not _f.is_file():
+                    continue
+                _dst = _final_dir / _f.name
+                if _dst.exists():
+                    _dst = _final_dir / (_f.stem + ".dup" + _f.suffix)
+                shutil.copy2(str(_f), str(_dst))
+            md = _final_dir / md.name
     except Exception:  # noqa: BLE001
         pass
     print(f"📁 已保存: {md}")
