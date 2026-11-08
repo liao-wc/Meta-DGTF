@@ -27,7 +27,27 @@ def _markdown(doc: dict) -> str:
     lines = ["# Meta-DGTF V2 standalone", "", "**问题**：" + q, "",
              "**执行平面**：v2 standalone", "**层顺序**：" +
              " → ".join((doc.get("v2_execution") or {}).get("order") or []), "",
-             "## 答案", "", a, "", "## 四层读数", ""]
+             "## 答案", "", a, ""]
+    labels = (("0", "修行"), ("1", "研究"), ("both", "对撞"), ("all", "元"))
+    for e, label in labels:
+        v = (doc.get("views") or {}).get(e)
+        lines += ["### %s层" % label, ""]
+        if not isinstance(v, dict):
+            lines += ["（未运行）", ""]
+            continue
+        txt = str(v.get("manifest") or v.get("rendered") or
+                  v.get("collision") or v.get("meta_closure") or "")[:1800]
+        if txt:
+            lines += [txt, ""]
+        cands = v.get("candidates") or []
+        if isinstance(cands, list) and cands:
+            lines += ["- 圈数：%s" % v.get("rounds_run"), ""]
+            for c in cands[:12]:
+                if isinstance(c, dict):
+                    lines.append("- %s" % str(c.get("desc") or c.get("answer") or
+                                             c.get("question") or c)[:300])
+            lines.append("")
+    lines += ["## 四层读数", ""]
     for e in ("0", "1", "both", "all"):
         v = (doc.get("views") or {}).get(e)
         if isinstance(v, dict):
@@ -207,9 +227,26 @@ def run(question: str, cfg: dict, *, run_id: str = "") -> dict:
         except Exception:  # noqa: BLE001
             pass
 
+    _APP_LABEL = {"0": "修行", "1": "研究", "both": "对撞", "all": "元"}
+
+    def _on_layer_start(entry, total):
+        print("【%s】%s DGTF（V2 · %d 圈）" % (
+            entry, _APP_LABEL.get(entry, entry), int(total)), flush=True)
+
+    def _on_round_start(entry, r, total):
+        print("━━━ %s · 第 %d/%d 圈 · V2 ━━━" % (
+            _APP_LABEL.get(entry, entry), int(r), int(total)), flush=True)
+
     def _on_round(entry, r, data):
         _round_state[entry] = {"rounds_done": int(r), "data": dict(data or {})}
         _write_layer_ckpt()
+        _n = 0
+        for _k in ("candidates", "answer_set", "threads", "amps"):
+            _v = data.get(_k) if isinstance(data, dict) else None
+            if isinstance(_v, list):
+                _n += len(_v)
+        print("   ✓ %s 第 %d 圈完成 | 元素 %d" % (
+            _APP_LABEL.get(entry, entry), int(r), _n), flush=True)
 
     def _on_layer(entry, results, plan_obj):
         # 自动模式运行期逐项调整：预算/进度/质量代理
@@ -250,6 +287,14 @@ def run(question: str, cfg: dict, *, run_id: str = "") -> dict:
             _write_layer_ckpt()
         except Exception:  # noqa: BLE001
             pass
+        try:
+            _v = results.get(entry) or {}
+            print("   ✅ %s层完成 | 圈 %s | 候选 %s | 证据 %s" % (
+                _APP_LABEL.get(entry, entry), _v.get("rounds_run"),
+                len(_v.get("candidates") or []),
+                len((_v.get("provenance") or []))), flush=True)
+        except Exception:  # noqa: BLE001
+            pass
 
     _round_auto_adjustments = []
 
@@ -288,7 +333,9 @@ def run(question: str, cfg: dict, *, run_id: str = "") -> dict:
     from dgtf_v2.execution_plane import RoundScheduler as _RoundScheduler
     _rs = _RoundScheduler(after_hook=_round_after)
     plane = V2ExecutionPlane(_executor, layer_scheduler=ls, on_layer=_on_layer,
-                             round_scheduler=_rs, on_round=_on_round)
+                             round_scheduler=_rs, on_round=_on_round,
+                             on_layer_start=_on_layer_start,
+                             on_round_start=_on_round_start)
     out = plane.run(plan, ctx_extra={"evidence_text": evidence_text,
                                     "fact_hint": fact_hint,
                                     "images": _images},

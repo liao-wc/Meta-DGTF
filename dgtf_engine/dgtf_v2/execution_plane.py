@@ -558,13 +558,17 @@ class V2ExecutionPlane:
                  stop_when: Optional[Any] = None,
                  on_layer: Optional[Any] = None,
                  round_scheduler: Any = None,
-                 on_round: Optional[Any] = None):
+                 on_round: Optional[Any] = None,
+                 on_layer_start: Optional[Any] = None,
+                 on_round_start: Optional[Any] = None):
         self.executor = executor
         self.layer_scheduler = layer_scheduler
         self.stop_when = stop_when
         self.on_layer = on_layer
         self.round_scheduler = round_scheduler or RoundScheduler()
         self.on_round = on_round
+        self.on_layer_start = on_layer_start
+        self.on_round_start = on_round_start
 
     def _gate(self, entry: str, results: dict) -> bool:
         """层状态机放行判定；无调度器时一律执行。"""
@@ -597,8 +601,18 @@ class V2ExecutionPlane:
         data = dict(st.get("data") or {})
         done = max(0, int(st.get("rounds_done") or 0))
         target = plan.rounds_for(entry)
+        if self.on_layer_start is not None:
+            try:
+                self.on_layer_start(entry, target)
+            except Exception:  # noqa: BLE001
+                pass
         while done < target:
             r = done + 1
+            if self.on_round_start is not None:
+                try:
+                    self.on_round_start(entry, r, target)
+                except Exception:  # noqa: BLE001
+                    pass
             before = rs.before_round(entry, r, target, data, results)
             if str(before.get("action") or "").lower() == "stop":
                 break
