@@ -2,7 +2,7 @@
   "schema": "dgtf.prompt_domain_ab.v1",
   "mode": "structural",
   "golden": "docs\\prompt_golden_set_20261109.json",
-  "n": 10,
+  "n": 22,
   "rows": [
     {
       "id": "env_1",
@@ -164,6 +164,210 @@
       "detected": "technology",
       "v1_chars": 1654,
       "v2_chars": 1371,
+      "checks": {
+        "domain_ok": true,
+        "perspectives_2": true,
+        "v2_has_domain_block": true,
+        "v2_has_required_checks": true,
+        "v2_prompt_nonempty": true,
+        "v2_has_six_shared": true
+      },
+      "ok": true
+    },
+    {
+      "id": "med_1",
+      "question": "高血压患者应该如何选择初始降压药物？",
+      "domain": "medicine",
+      "detected": "medicine",
+      "v1_chars": 1637,
+      "v2_chars": 1389,
+      "checks": {
+        "domain_ok": true,
+        "perspectives_2": true,
+        "v2_has_domain_block": true,
+        "v2_has_required_checks": true,
+        "v2_prompt_nonempty": true,
+        "v2_has_six_shared": true
+      },
+      "ok": true
+    },
+    {
+      "id": "med_2",
+      "question": "新冠疫苗加强针的临床证据等级如何评估？",
+      "domain": "medicine",
+      "detected": "medicine",
+      "v1_chars": 1637,
+      "v2_chars": 1389,
+      "checks": {
+        "domain_ok": true,
+        "perspectives_2": true,
+        "v2_has_domain_block": true,
+        "v2_has_required_checks": true,
+        "v2_prompt_nonempty": true,
+        "v2_has_six_shared": true
+      },
+      "ok": true
+    },
+    {
+      "id": "fin_1",
+      "question": "美联储加息对新兴市场债券组合有什么风险？",
+      "domain": "finance",
+      "detected": "finance",
+      "v1_chars": 1637,
+      "v2_chars": 1379,
+      "checks": {
+        "domain_ok": true,
+        "perspectives_2": true,
+        "v2_has_domain_block": true,
+        "v2_has_required_checks": true,
+        "v2_prompt_nonempty": true,
+        "v2_has_six_shared": true
+      },
+      "ok": true
+    },
+    {
+      "id": "fin_2",
+      "question": "如何评估一只基金的流动性与回撤？",
+      "domain": "finance",
+      "detected": "finance",
+      "v1_chars": 1637,
+      "v2_chars": 1379,
+      "checks": {
+        "domain_ok": true,
+        "perspectives_2": true,
+        "v2_has_domain_block": true,
+        "v2_has_required_checks": true,
+        "v2_prompt_nonempty": true,
+        "v2_has_six_shared": true
+      },
+      "ok": true
+    },
+    {
+      "id": "edu_1",
+      "question": "小学阶段如何设计阅读课程并评估效果？",
+      "domain": "education",
+      "detected": "education",
+      "v1_chars": 1637,
+      "v2_chars": 1367,
+      "checks": {
+        "domain_ok": true,
+        "perspectives_2": true,
+        "v2_has_domain_block": true,
+        "v2_has_required_checks": true,
+        "v2_prompt_nonempty": true,
+        "v2_has_six_shared": true
+      },
+      "ok": true
+    },
+    {
+      "id": "edu_2",
+      "question": "项目式学习对学生素养的影响如何评估？",
+      "domain": "education",
+      "detected": "education",
+      "v1_chars": 1637,
+      "v2_chars": 1367,
+      "checks": {
+        "domain_ok": true,
+        "perspectives_2": true,
+        "v2_has_domain_block": true,
+        "v2_has_required_checks": true,
+        "v2_prompt_nonempty": true,
+        "v2_has_six_shared": true
+      },
+      "ok": true
+    },
+    {
+      "id": "ir_1",
+      "question": "联合国安理会制裁机制对目标国有哪些实际影响？",
+      "domain": "international_relations",
+      "detected": "international_relations",
+      "v1_chars": 1637,
+      "v2_chars": 1379,
+      "checks": {
+        "domain_ok": true,
+        "perspectives_2": true,
+        "v2_has_domain_block": true,
+        "v2_has_required_checks": true,
+        "v2_prompt_nonempty": true,
+        "v2_has_six_shared": true
+      },
+      "ok": true
+    },
+    {
+      "id": "ir_2",
+      "question": "欧盟对华贸易政策中的去风险化应如何评估？",
+      "domain": "international_relations",
+      "detected": "international_relations",
+      "v1_chars": 1637,
+      "v2_chars": 1379,
+      "checks": {
+        "domain_ok": true,
+        "perspectives_2": true,
+        "v2_has_domain_block": true,
+        "v2_has_required_checks": true,
+        "v2_prompt_nonempty": true,
+        "v2_has_six_shared": true
+      },
+      "ok": true
+    },
+    {
+      "id": "psy_1",
+      "question": "焦虑障碍的认知行为治疗证据如何评估？",
+      "domain": "psychology",
+      "detected": "psychology",
+      "v1_chars": 1637,
+      "v2_chars": 1378,
+      "checks": {
+        "domain_ok": true,
+        "perspectives_2": true,
+        "v2_has_domain_block": true,
+        "v2_has_required_checks": true,
+        "v2_prompt_nonempty": true,
+        "v2_has_six_shared": true
+      },
+      "ok": true
+    },
+    {
+      "id": "psy_2",
+      "question": "正念干预对职场压力的效果有哪些边界？",
+      "domain": "psychology",
+      "detected": "psychology",
+      "v1_chars": 1637,
+      "v2_chars": 1378,
+      "checks": {
+        "domain_ok": true,
+        "perspectives_2": true,
+        "v2_has_domain_block": true,
+        "v2_has_required_checks": true,
+        "v2_prompt_nonempty": true,
+        "v2_has_six_shared": true
+      },
+      "ok": true
+    },
+    {
+      "id": "eng_1",
+      "question": "桥梁抗震设计应如何确定载荷与安全系数？",
+      "domain": "engineering",
+      "detected": "engineering",
+      "v1_chars": 1654,
+      "v2_chars": 1374,
+      "checks": {
+        "domain_ok": true,
+        "perspectives_2": true,
+        "v2_has_domain_block": true,
+        "v2_has_required_checks": true,
+        "v2_prompt_nonempty": true,
+        "v2_has_six_shared": true
+      },
+      "ok": true
+    },
+    {
+      "id": "eng_2",
+      "question": "航空材料疲劳可靠性如何做失效模式分析？",
+      "domain": "engineering",
+      "detected": "engineering",
+      "v1_chars": 1637,
+      "v2_chars": 1374,
       "checks": {
         "domain_ok": true,
         "perspectives_2": true,

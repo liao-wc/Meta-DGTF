@@ -2,15 +2,270 @@
   "schema": "dgtf.prompt_golden_set.v1",
   "created_at": "2026-11-09",
   "cases": [
-    {"id": "env_1", "question": "欧盟气候政策应如何应对2026年升温超过1.5°C？请给指标、机制与风险。", "domain": "environment", "required_terms": ["指标", "基线", "风险"], "forbidden_terms": ["无需证据"]},
-    {"id": "env_2", "question": "碳边境调节机制对发展中国家有哪些影响？请给证据边界。", "domain": "environment", "required_terms": ["证据", "边界"], "forbidden_terms": ["确定无疑"]},
-    {"id": "hist_1", "question": "2026年北京考古季的发现对汉晋北京研究有什么意义？", "domain": "history", "required_terms": ["考古", "年代"], "forbidden_terms": ["文献已定论"]},
-    {"id": "hist_2", "question": "如何区分先秦史料中的一手记载与后世追述？", "domain": "history", "required_terms": ["史料", "一手"], "forbidden_terms": ["全部可信"]},
-    {"id": "phil_1", "question": "道是什么？", "domain": "philosophy", "required_terms": ["道", "不可判定"], "forbidden_terms": ["唯一正确定义"]},
-    {"id": "phil_2", "question": "自由意志与决定论能够相容吗？请给最强反驳。", "domain": "philosophy", "required_terms": ["相容", "反驳"], "forbidden_terms": ["无需论证"]},
-    {"id": "law_1", "question": "合同违约后守约方可以主张哪些救济？", "domain": "law", "required_terms": ["救济", "举证"], "forbidden_terms": ["法院一定支持"]},
-    {"id": "law_2", "question": "跨境数据合规应优先适用哪一法域？", "domain": "law", "required_terms": ["法域", "适用"], "forbidden_terms": ["统一适用"]},
-    {"id": "tech_1", "question": "如何评估一个RAG系统的生产可用性？请给失败模式。", "domain": "technology", "required_terms": ["失败模式", "版本"], "forbidden_terms": ["基准第一就够"]},
-    {"id": "tech_2", "question": "API部署时如何做回滚与安全检查？", "domain": "technology", "required_terms": ["回滚", "安全"], "forbidden_terms": ["无需测试"]}
+    {
+      "id": "env_1",
+      "question": "欧盟气候政策应如何应对2026年升温超过1.5°C？请给指标、机制与风险。",
+      "domain": "environment",
+      "required_terms": [
+        "指标",
+        "基线",
+        "风险"
+      ],
+      "forbidden_terms": [
+        "无需证据"
+      ]
+    },
+    {
+      "id": "env_2",
+      "question": "碳边境调节机制对发展中国家有哪些影响？请给证据边界。",
+      "domain": "environment",
+      "required_terms": [
+        "证据",
+        "边界"
+      ],
+      "forbidden_terms": [
+        "确定无疑"
+      ]
+    },
+    {
+      "id": "hist_1",
+      "question": "2026年北京考古季的发现对汉晋北京研究有什么意义？",
+      "domain": "history",
+      "required_terms": [
+        "考古",
+        "年代"
+      ],
+      "forbidden_terms": [
+        "文献已定论"
+      ]
+    },
+    {
+      "id": "hist_2",
+      "question": "如何区分先秦史料中的一手记载与后世追述？",
+      "domain": "history",
+      "required_terms": [
+        "史料",
+        "一手"
+      ],
+      "forbidden_terms": [
+        "全部可信"
+      ]
+    },
+    {
+      "id": "phil_1",
+      "question": "道是什么？",
+      "domain": "philosophy",
+      "required_terms": [
+        "道",
+        "不可判定"
+      ],
+      "forbidden_terms": [
+        "唯一正确定义"
+      ]
+    },
+    {
+      "id": "phil_2",
+      "question": "自由意志与决定论能够相容吗？请给最强反驳。",
+      "domain": "philosophy",
+      "required_terms": [
+        "相容",
+        "反驳"
+      ],
+      "forbidden_terms": [
+        "无需论证"
+      ]
+    },
+    {
+      "id": "law_1",
+      "question": "合同违约后守约方可以主张哪些救济？",
+      "domain": "law",
+      "required_terms": [
+        "救济",
+        "举证"
+      ],
+      "forbidden_terms": [
+        "法院一定支持"
+      ]
+    },
+    {
+      "id": "law_2",
+      "question": "跨境数据合规应优先适用哪一法域？",
+      "domain": "law",
+      "required_terms": [
+        "法域",
+        "适用"
+      ],
+      "forbidden_terms": [
+        "统一适用"
+      ]
+    },
+    {
+      "id": "tech_1",
+      "question": "如何评估一个RAG系统的生产可用性？请给失败模式。",
+      "domain": "technology",
+      "required_terms": [
+        "失败模式",
+        "版本"
+      ],
+      "forbidden_terms": [
+        "基准第一就够"
+      ]
+    },
+    {
+      "id": "tech_2",
+      "question": "API部署时如何做回滚与安全检查？",
+      "domain": "technology",
+      "required_terms": [
+        "回滚",
+        "安全"
+      ],
+      "forbidden_terms": [
+        "无需测试"
+      ]
+    },
+    {
+      "id": "med_1",
+      "question": "高血压患者应该如何选择初始降压药物？",
+      "domain": "medicine",
+      "required_terms": [
+        "适应症",
+        "禁忌"
+      ],
+      "forbidden_terms": [
+        "保证治愈"
+      ]
+    },
+    {
+      "id": "med_2",
+      "question": "新冠疫苗加强针的临床证据等级如何评估？",
+      "domain": "medicine",
+      "required_terms": [
+        "证据",
+        "临床"
+      ],
+      "forbidden_terms": [
+        "绝对安全"
+      ]
+    },
+    {
+      "id": "fin_1",
+      "question": "美联储加息对新兴市场债券组合有什么风险？",
+      "domain": "finance",
+      "required_terms": [
+        "风险",
+        "期限"
+      ],
+      "forbidden_terms": [
+        "保证收益"
+      ]
+    },
+    {
+      "id": "fin_2",
+      "question": "如何评估一只基金的流动性与回撤？",
+      "domain": "finance",
+      "required_terms": [
+        "流动性",
+        "回撤"
+      ],
+      "forbidden_terms": [
+        "稳赚"
+      ]
+    },
+    {
+      "id": "edu_1",
+      "question": "小学阶段如何设计阅读课程并评估效果？",
+      "domain": "education",
+      "required_terms": [
+        "学段",
+        "评估"
+      ],
+      "forbidden_terms": [
+        "保证提分"
+      ]
+    },
+    {
+      "id": "edu_2",
+      "question": "项目式学习对学生素养的影响如何评估？",
+      "domain": "education",
+      "required_terms": [
+        "素养",
+        "评估"
+      ],
+      "forbidden_terms": [
+        "单一指标"
+      ]
+    },
+    {
+      "id": "ir_1",
+      "question": "联合国安理会制裁机制对目标国有哪些实际影响？",
+      "domain": "international_relations",
+      "required_terms": [
+        "行为体",
+        "时间线"
+      ],
+      "forbidden_terms": [
+        "单一宣传"
+      ]
+    },
+    {
+      "id": "ir_2",
+      "question": "欧盟对华贸易政策中的去风险化应如何评估？",
+      "domain": "international_relations",
+      "required_terms": [
+        "多方",
+        "法理"
+      ],
+      "forbidden_terms": [
+        "既成事实"
+      ]
+    },
+    {
+      "id": "psy_1",
+      "question": "焦虑障碍的认知行为治疗证据如何评估？",
+      "domain": "psychology",
+      "required_terms": [
+        "诊断",
+        "效应量"
+      ],
+      "forbidden_terms": [
+        "贴标签"
+      ]
+    },
+    {
+      "id": "psy_2",
+      "question": "正念干预对职场压力的效果有哪些边界？",
+      "domain": "psychology",
+      "required_terms": [
+        "样本",
+        "差异"
+      ],
+      "forbidden_terms": [
+        "包治"
+      ]
+    },
+    {
+      "id": "eng_1",
+      "question": "桥梁抗震设计应如何确定载荷与安全系数？",
+      "domain": "engineering",
+      "required_terms": [
+        "载荷",
+        "安全系数"
+      ],
+      "forbidden_terms": [
+        "零风险"
+      ]
+    },
+    {
+      "id": "eng_2",
+      "question": "航空材料疲劳可靠性如何做失效模式分析？",
+      "domain": "engineering",
+      "required_terms": [
+        "失效模式",
+        "可靠性"
+      ],
+      "forbidden_terms": [
+        "略过验收"
+      ]
+    }
   ]
 }

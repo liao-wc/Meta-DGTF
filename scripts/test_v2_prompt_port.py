@@ -29,6 +29,12 @@ def main() -> int:
     assert detect_domain("考古发现") == "history"
     assert detect_domain("合同违约责任") == "law"
     assert detect_domain("API 部署") == "technology"
+    assert detect_domain("高血压患者如何用药") == "medicine"
+    assert detect_domain("基金的回撤与流动性") == "finance"
+    assert detect_domain("小学课程评估") == "education"
+    assert detect_domain("联合国制裁机制") == "international_relations"
+    assert detect_domain("焦虑障碍的认知行为治疗") == "psychology"
+    assert detect_domain("桥梁抗震载荷") == "engineering"
     assert validate_layer_data("0", {"candidates": [], "rendered": "x"})["ok"]
     assert not validate_layer_data("both", {"rendered": "x"})["ok"]
     a = audit_answer("综上所述，这说明。")
@@ -41,6 +47,7 @@ def main() -> int:
     meta = prompt_meta()
     assert meta["perspectives"]["0"] == ["0·阴", "1·阳"]
     assert "environment" in meta["domains"]
+    assert len(meta["domains"]) >= 12
     print("TOTAL 0 FAIL v2_prompt_port: layers/perspectives/domains/guards/special")
     return 0
 
