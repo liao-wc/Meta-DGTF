@@ -35504,6 +35504,10 @@ def main():
     _v2_standalone = str((((cfg.get("scheduler") or {}).get("v2") or {})
                           .get("standalone_native", False))).strip().lower()
     if _v2_standalone in ("1", "true", "on", "yes") and args.question:
+        # 把 CLI 的联网档位传给 V2 standalone（V2 runtime 不读 argparse）。
+        _web_arg = str(getattr(args, "web", "auto") or "auto").lower()
+        if _web_arg in ("on", "off"):
+            cfg.setdefault("web_search", {})["enabled"] = (_web_arg == "on")
         from dgtf_v2.native_runner import run_cli as _v2_run_cli
         return _v2_run_cli(" ".join(args.question), cfg, args)
 

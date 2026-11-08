@@ -23,6 +23,84 @@ def _read_dotenv(root: Path) -> dict:
     return out
 
 
+class V2WebClient:
+    """V2 原生联网：DeepSeek /tools/search + /tools/fetch，不依赖 V1 WebSearchClient。"""
+
+    def __init__(self, config: dict, llm, root=None):
+        ws = (config.get("web_search") or {})
+        self.enabled = bool(ws.get("enabled", False))
+        self.backend = str(ws.get("backend") or "deepseek").strip().lower()
+        self.api_key = str(getattr(llm, "api_key", "") or "")
+        self.timeout = float(ws.get("timeout_seconds") or 30)
+        self.calls = 0
+        self.fetch_calls = 0
+        self.fails = 0
+        self.llm = llm
+
+    def search(self, query: str, max_n: int = 8):
+        if not self.enabled or self.backend not in ("deepseek", "deepseek_native"):
+            return [], "disabled"
+        import json as _json
+        import urllib.error
+        import urllib.request
+        self.calls += 1
+        body = _json.dumps({"query": str(query)[:128],
+                            "count": max(1, min(50, int(max_n))),
+                            "need_content": True}).encode("utf-8")
+        req = urllib.request.Request(
+            "https://api.deepseek.com/v1/tools/search", data=body,
+            headers={"Content-Type": "application/json",
+                     "Authorization": "Bearer " + self.api_key})
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout) as r:
+                data = _json.loads(r.read().decode("utf-8", "replace"))
+        except Exception:  # noqa: BLE001
+            self.fails += 1
+            return [], "api_error"
+        out = []
+        for it in (data.get("results") or []):
+            if not isinstance(it, dict):
+                continue
+            claim = str(it.get("summary") or it.get("content") or it.get("snippet") or "").strip()
+            url = str(it.get("url") or "")
+            if not claim:
+                continue
+            try:
+                auth = int(it.get("authority"))
+            except (TypeError, ValueError):
+                auth = 3
+            out.append({"claim": claim[:600], "title": str(it.get("title") or "")[:200],
+                        "url": url[:300], "source": url[:300],
+                        "date": str(it.get("date") or ""), "authority": auth,
+                        "tier": max(1, min(4, 6 - auth)),
+                        "kind": "deepseek-search"})
+        if getattr(self.llm, "api_usage", None) is not None:
+            self.llm.api_usage["search_calls"] = self.calls
+            self.llm.api_usage["web_enabled"] = True
+        return out, ("" if out else "empty")
+
+    def fetch(self, url: str) -> dict:
+        if not self.enabled or self.backend not in ("deepseek", "deepseek_native"):
+            return {}
+        import json as _json
+        import urllib.request
+        self.fetch_calls += 1
+        body = _json.dumps({"url": str(url)[:8192]}).encode("utf-8")
+        req = urllib.request.Request(
+            "https://api.deepseek.com/v1/tools/fetch", data=body,
+            headers={"Content-Type": "application/json",
+                     "Authorization": "Bearer " + self.api_key})
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout) as r:
+                d = _json.loads(r.read().decode("utf-8", "replace"))
+            if isinstance(d, dict) and str(d.get("content") or "").strip():
+                return {"title": str(d.get("title") or ""),
+                        "content": str(d.get("content") or ""), "url": str(url)}
+        except Exception:  # noqa: BLE001
+            pass
+        return {}
+
+
 class V2LLM:
     """V2 原生 LLM 客户端；只做 chat + usage 记账。"""
 
