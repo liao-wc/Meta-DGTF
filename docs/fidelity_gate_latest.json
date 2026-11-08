@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.fidelity_gate.v1",
- "ts": "2026-11-08 15:19:20",
+ "ts": "2026-11-08 15:21:32",
  "checks": [
   {
    "name": "trace_invariants",
@@ -115,7 +115,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_dao_eml_ab.py",
     "rc": 0,
-    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"all\": 1,\n   \"1\": 0,\n   \"0\": 0,\n   \"both\": 1\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"both\": 1,\n   \"all\": 1,\n   \"1\": 0,\n   \"0\": 0\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -943,7 +943,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_release_readiness.py",
     "rc": 0,
-    "stdout_tail": "TOTAL 0 FAIL 5\n",
+    "stdout_tail": "TOTAL 0 FAIL 6\n",
     "stderr_tail": ""
    }
   },
@@ -1572,9 +1572,9 @@
    "name": "task_profile",
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_task_profile.py",
-    "rc": 1,
-    "stdout_tail": "math math_word_problem simple 1+1等于几？\nmath math_word_problem simple 2+2等于几？\nmath math_word_problem medium A robe takes 2 bolts of blue f\ngeography_climate diagnosis complex 为什么极端天气越来越频繁？请从气候系统、温室气体和区域差异说\nbusiness_management design complex 设计一个同时满足合规、成本、可追溯和跨部门协作的供应链方案，\ncomputing_ai factual_qa simple HTTP 404 状态码表示什么？\ngeneral closed_choice simple 下列说法正确的是____。\nA. 甲\nB. 乙\nC. 丙\nD\n",
-    "stderr_tail": "Traceback (most recent call last):\n  File \"D:\\Meta-DGTF-道生三阶模型\\scripts\\test_task_profile.py\", line 20, in <module>\n    assert p.get('quality_expectation') in ('direct_answer_with_boundary','direct_answer_with_risk','full_process_contract'), p\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'schema': 'dgtf.task_profile.v1', 'question': '下列说法正确的是____。\\nA. 甲\\nB. 乙\\nC. 丙\\nD. 丁\\n请只输出最终选项字母。', 'domains': ['general'], 'primary_domain': 'general', 'domain_hits': {}, 'scenario': 'closed_choice', 'complexity': 'simple', 'complexity_confidence': 0.75, 'length': 45, 'evidence_standard': 'process_contract', 'quality_expectation': 'closed_choice_direct', 'contract_required': ['direct_answer'], 'note': '启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。'}\n"
+    "rc": 0,
+    "stdout_tail": "math math_word_problem simple 1+1等于几？\nmath math_word_problem simple 2+2等于几？\nmath math_word_problem medium A robe takes 2 bolts of blue f\ngeography_climate diagnosis complex 为什么极端天气越来越频繁？请从气候系统、温室气体和区域差异说\nbusiness_management design complex 设计一个同时满足合规、成本、可追溯和跨部门协作的供应链方案，\ncomputing_ai factual_qa simple HTTP 404 状态码表示什么？\ngeneral closed_choice simple 下列说法正确的是____。\nA. 甲\nB. 乙\nC. 丙\nD\ngeneral closed_choice simple 下列说法正确的是____。\nA. 甲\nB. 乙\nC. 丙\nD\nTOTAL 0 FAIL task profile multi-domain/simple-complex\n",
+    "stderr_tail": ""
    }
   },
   {
@@ -3400,7 +3400,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_zero_cloud_e2e.py",
     "rc": 0,
-    "stdout_tail": "{\"schema\": \"dgtf.zero_cloud_e2e.v1\", \"ts\": \"2026-11-08 15:21:07\", \"ok\": true, \"wall_s\": 0.75, \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.4.1\", \"live_name\": \"run_20261107_124712_24616_38b3968d_强追溯验证.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
+    "stdout_tail": "{\"schema\": \"dgtf.zero_cloud_e2e.v1\", \"ts\": \"2026-11-08 15:23:20\", \"ok\": true, \"wall_s\": 0.77, \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.4.1\", \"live_name\": \"run_20261107_124712_24616_38b3968d_强追溯验证.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
     "stderr_tail": ""
    }
   },
@@ -3502,7 +3502,7 @@
  },
  "claims_ledger": true,
  "claims_has_speculative": true,
- "pass": 386,
- "fail": 1,
- "ok": false
+ "pass": 387,
+ "fail": 0,
+ "ok": true
 }

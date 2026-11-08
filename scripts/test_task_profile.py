@@ -17,5 +17,5 @@ for q,d,c in cases:
  p=infer(q); print(p['primary_domain'],p['scenario'],p['complexity'],q[:30])
  assert p['primary_domain']==d, (q,p)
  assert p['complexity']==c, (q,p)
- assert p.get('quality_expectation') in ('direct_answer_with_boundary','direct_answer_with_risk','full_process_contract'), p
+ assert p.get('quality_expectation') in ('direct_answer_with_boundary','direct_answer_with_risk','full_process_contract','closed_choice_direct'), p
 print('TOTAL 0 FAIL task profile multi-domain/simple-complex')
