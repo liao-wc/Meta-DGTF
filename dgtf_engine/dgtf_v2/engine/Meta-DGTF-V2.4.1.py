@@ -25622,7 +25622,13 @@ class MetaDGTF:
         """回答契约修复：缺证伪/残余/未判定时，单独一次 LLM 重写答案。
 
         只修复表达与契约字段，不改变事实判定，也不把答案标成 verified。
+        Phase 2：V2 composer 已拥有最终答案时，V1 修复器不得覆盖。
         """
+        if isinstance(packed, dict) and (
+                str(packed.get("answer_source") or "") == "v2_composer"
+                or str(packed.get("execution_plane") or "") == "v2"):
+            packed["answer_repair_skipped"] = "v2_composer_owns_answer"
+            return packed
         try:
             from dgtf_v2.visit_contract import audit_answer_text, route_answer_contract
             q = packed.setdefault("quality", {})
@@ -27684,6 +27690,9 @@ class MetaDGTF:
         except Exception as _sfe:
             logger.warning("self_feedback/channel_memory 打包失败（不阻断）：%s",
                            _sfe)
+        # [V2 Phase 2] 最终答案由 V2 composer 接管（在 V1 后处理之后）。
+        if self._v2_execution_enabled():
+            packed = self._apply_v2_answer_override(packed)
         # ★ Agent 桥：自反馈产物 -> DSH Agent 任务队列（默认开，可 DGTF_AGENT_BRIDGE=0 关）。
         try:
             import os as _os
@@ -28593,8 +28602,8 @@ class MetaDGTF:
     def _run_v2_adapter(self, question: str, route, keep, rounds, channels,
                         order) -> dict:
         """Phase 1：V2 拥有 run/order/rounds/stop；V1 只提供单层执行。"""
-        from dgtf_v2.execution_plane import (V1LayerAdapter, V2ExecutionPlane,
-                                             V2RunPlan)
+        from dgtf_v2.execution_plane import (V1LayerAdapter, V2AnswerComposer,
+                                             V2ExecutionPlane, V2RunPlan)
         _plan = V2RunPlan(
             question=str(question or ""),
             order=[str(x) for x in (order or route or [])],
@@ -28632,8 +28641,102 @@ class MetaDGTF:
             "layer_executor": "v1_adapter",
             "note": "Phase 1：V2 owns orchestration; V1 only generates a layer",
         }
+        _composer = V2AnswerComposer()
+        _v2a = _composer.compose(
+            question=str(question or ""), views=self._results,
+            policy=str(getattr(getattr(self, "_layer_sched", None),
+                               "entry_policy", "") or "dialectic"))
+        _asum = ((packed.setdefault("quality", {}) or {})
+                 .setdefault("answer_summary", {}) or {})
+        _asum.update({
+            "answer": _v2a["answer"],
+            "answer_ready": False,
+            "answer_quality": "unverified",
+            "answer_ready_reason": "V2 composer：已组装，尚未做外部事实核验",
+            "answer_source": "v2_composer",
+            "answer_status": "v2_composed_unverified",
+            "answer_contract": _v2a.get("answer_audit") or {},
+        })
+        _q = packed.setdefault("quality", {})
+        _q.update({
+            "answer_ready": False,
+            "answer_quality": "unverified",
+            "answer_ready_reason": "V2 composer：已组装，尚未做外部事实核验",
+            "answer_source": "v2_composer",
+            "answer_status": "v2_composed_unverified",
+            "answer_summary": dict(_asum),
+        })
+        packed["answer_summary"] = dict(_asum)
+        packed["answer_source"] = "v2_composer"
+        packed["answer_status"] = "v2_composed_unverified"
+        packed["route_answer_audit"] = _v2a.get("answer_audit") or {}
+        packed["v2_answer"] = _v2a
+        _dt = packed.get("decision_trace")
+        if isinstance(_dt, dict):
+            _dt["answer_ready"] = False
+            _dt["answer_quality"] = "unverified"
+            _dt["answer_summary"] = dict(_asum)
         packed["dispatch"] = self._dispatch_for_pack(
             "V2", {"_warmup_rounds": self._warmup_done, "_v2_plane": True})
+        return packed
+
+    def _apply_v2_answer_override(self, packed: dict) -> dict:
+        """Phase 2：在所有 V1 后处理完成后，用 V2 composer 接管最终答案。
+
+        放在 run() 末尾，避免被 quality/early_solve/choice 等后处理覆盖。
+        """
+        if not isinstance(packed, dict):
+            return packed
+        try:
+            from dgtf_v2.execution_plane import V2AnswerComposer
+            _views = dict(packed.get("views") or {})
+            if not _views:
+                _views = dict(self._results or {})
+            _pol = str(getattr(getattr(self, "_layer_sched", None),
+                               "entry_policy", "") or "dialectic")
+            _v2a = V2AnswerComposer().compose(
+                question=str(packed.get("question") or ""),
+                views=_views, policy=_pol)
+            _q = packed.setdefault("quality", {})
+            _asum = _q.setdefault("answer_summary", {})
+            _asum.update({
+                "answer": _v2a["answer"],
+                "answer_ready": False,
+                "answer_quality": "unverified",
+                "answer_ready_reason": "V2 composer：已组装，尚未做外部事实核验",
+                "answer_source": "v2_composer",
+                "answer_status": "v2_composed_unverified",
+                "answer_contract": _v2a.get("answer_audit") or {},
+            })
+            _q.update({
+                "answer_ready": False,
+                "answer_quality": "unverified",
+                "answer_ready_reason": "V2 composer：已组装，尚未做外部事实核验",
+                "answer_source": "v2_composer",
+                "answer_status": "v2_composed_unverified",
+                "answer_summary": dict(_asum),
+            })
+            packed["answer_summary"] = dict(_asum)
+            packed["answer_source"] = "v2_composer"
+            packed["answer_status"] = "v2_composed_unverified"
+            packed["route_answer_audit"] = _v2a.get("answer_audit") or {}
+            packed["v2_answer"] = _v2a
+            _dt = packed.get("decision_trace")
+            if isinstance(_dt, dict):
+                _dt["answer_ready"] = False
+                _dt["answer_quality"] = "unverified"
+                _dt["answer_summary"] = dict(_asum)
+            _ah = packed.get("answer_hierarchy")
+            if isinstance(_ah, dict):
+                _ra = _ah.get("route")
+                if isinstance(_ra, dict):
+                    _ra["answer"] = _v2a["answer"]
+                    _ra["answer_source"] = "v2_composer"
+                    _ra["answer_status"] = "v2_composed_unverified"
+                    _ra["answer_ready"] = False
+                    _ra["answer_quality"] = "unverified"
+        except Exception as exc:  # noqa: BLE001
+            packed["v2_answer_error"] = "%s: %s" % (type(exc).__name__, exc)
         return packed
 
     def _run_serial(self, question: str,
