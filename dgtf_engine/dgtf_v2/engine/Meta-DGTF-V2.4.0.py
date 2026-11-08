@@ -25408,7 +25408,11 @@ class MetaDGTF:
             ans = str(summ.get("answer") or "").strip()
             goal = ((packed.get("layer_scheduler") or {}).get("goal") or {})
             policy = str(goal.get("policy") or "dialectic")
-            audit = audit_answer_text(policy, ans)
+            try:
+                from dgtf_v2.quality_definition import audit_answer as _aa_prof2
+                audit = _aa_prof2(packed.get("task_profile") or {}, ans, policy)
+            except Exception:  # noqa: BLE001
+                audit = audit_answer_text(policy, ans)
             packed["route_answer_audit"] = audit
             if not ans or not audit.get("missing"):
                 return packed
@@ -26838,6 +26842,12 @@ class MetaDGTF:
             stop_run_ckpt(_ck_stop, self, _ck_rid,
                           "paused" if self._paused_rest else "done")
         if isinstance(packed, dict):
+            try:
+                from dgtf_v2.task_profile import infer as _tp_infer
+                packed["task_profile"] = _tp_infer(question)
+            except Exception:  # noqa: BLE001
+                packed["task_profile"] = {"schema": "dgtf.task_profile.v1",
+                                          "error": "infer_failed"}
             packed["cost_profile"] = getattr(
                 self, "_cost_profile", "balanced")
             packed["orientation"] = orientation
@@ -33377,7 +33387,12 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
         _pol_final = str(((result.get("layer_scheduler") or {}).get("goal") or {}).get("policy") or "dialectic")
         _ans_final = str(((result.get("quality") or {}).get("answer_summary") or {}).get("answer") or "")
         if _ans_final:
-            result["route_answer_audit"] = _aat_final(_pol_final, _ans_final)
+            try:
+                from dgtf_v2.quality_definition import audit_answer as _aa_prof
+                result["route_answer_audit"] = _aa_prof(
+                    result.get("task_profile") or {}, _ans_final, _pol_final)
+            except Exception:  # noqa: BLE001
+                result["route_answer_audit"] = _aat_final(_pol_final, _ans_final)
             try:
                 from dgtf_v2.thesis_contract import audit_thesis as _at_final
                 result["thesis_audit"] = _at_final(

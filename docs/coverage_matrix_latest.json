@@ -1,0 +1,68 @@
+{
+  "schema": "dgtf.coverage_matrix.v1",
+  "generated_at": "2026-11-08T14:49:59",
+  "choice_n": 48,
+  "scenario_n": 12,
+  "domains": {
+    "math": 2,
+    "natural_science": 9,
+    "medicine_health": 5,
+    "law_policy": 5,
+    "economics_finance": 5,
+    "language_literature": 2,
+    "history_archaeology": 6,
+    "computing_ai": 6,
+    "business_management": 5,
+    "geography_climate": 3,
+    "arts_culture": 2,
+    "philosophy_ethics": 5,
+    "social_psychology": 2,
+    "daily_life": 1,
+    "engineering_tech": 1,
+    "education": 1
+  },
+  "complexity": {
+    "complex": 27,
+    "medium": 22,
+    "simple": 11
+  },
+  "scenarios": {
+    "diagnosis": 2,
+    "comparison": 1,
+    "factual_qa": 1,
+    "decision": 2,
+    "causal": 1,
+    "design": 2,
+    "planning": 2,
+    "evaluation": 1
+  },
+  "languages": {
+    "zh": 24,
+    "en": 24
+  },
+  "subjects": 23,
+  "target_domains": [
+    "math",
+    "natural_science",
+    "medicine_health",
+    "engineering_tech",
+    "computing_ai",
+    "law_policy",
+    "economics_finance",
+    "history_archaeology",
+    "geography_climate",
+    "philosophy_ethics",
+    "social_psychology",
+    "business_management",
+    "language_literature",
+    "arts_culture",
+    "daily_life",
+    "education"
+  ],
+  "missing_domains": [],
+  "covered_domains": 16,
+  "simple": 11,
+  "medium": 22,
+  "complex": 27,
+  "note": "选择题=C-Eval/MMLU + GSM8K；开放场景=rubric+human；不伪造 gold。"
+}

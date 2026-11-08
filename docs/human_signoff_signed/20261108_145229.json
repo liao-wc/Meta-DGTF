@@ -1,0 +1,539 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "20261108_145229",
+  "answer_sha": "4adf3ddddd3a6628",
+  "question": "HTTP 404 状态码表示什么？它和 500 的区别是什么？",
+  "answer_excerpt": "HTTP 404 是客户端错误类状态码（4xx），含义是「未找到」：服务器能够正常通信并理解请求，但找不到与请求 URI 匹配的目标资源。它通常由请求了不存在的路径、资源已被删除或改名、链接拼写错误、路由配置缺失等引起；服务器一般会返回一个说明页面，但不会把请求当作服务器自身故障。HTTP 500 是服务器错误类状态码（5xx），含义是「内部服务器错误」：请求本身可能完全合法，但服务器在处理过程中遇到未预期的异常（代码缺陷、依赖服务失败、数据库错误、配置错误、空指针、超时等），无法完成处理。两者的核心区别在于责任归属与语义层级：404 属于客户端侧的资源定位问题，说明「你要的东西这里没有」，服务器运行正常；500 属于服务器侧的运行故障，说明「我这边出错了」，与请求指向的具体资源是否存在无关。实践含义也不同：404 通常应检查 URL、路由与资源生命周期，不应盲目重试；500 需要查服务端日志与异常栈，可能对幂等请求做有限重试并配合告警。边界情形需注意：某些应用为隐藏资源存在性会故意对无权限资源返回 404 而非 403；反向代理或框架配置不当也可能把后端故障误报成 404，或把路由缺失误报成 500，因此状态码应与日志、监控结合判读。",
+  "answer_summary": {
+    "question_type": "fact",
+    "answer": "HTTP 404 是客户端错误类状态码（4xx），含义是「未找到」：服务器能够正常通信并理解请求，但找不到与请求 URI 匹配的目标资源。它通常由请求了不存在的路径、资源已被删除或改名、链接拼写错误、路由配置缺失等引起；服务器一般会返回一个说明页面，但不会把请求当作服务器自身故障。HTTP 500 是服务器错误类状态码（5xx），含义是「内部服务器错误」：请求本身可能完全合法，但服务器在处理过程中遇到未预期的异常（代码缺陷、依赖服务失败、数据库错误、配置错误、空指针、超时等），无法完成处理。两者的核心区别在于责任归属与语义层级：404 属于客户端侧的资源定位问题，说明「你要的东西这里没有」，服务器运行正常；500 属于服务器侧的运行故障，说明「我这边出错了」，与请求指向的具体资源是否存在无关。实践含义也不同：404 通常应检查 URL、路由与资源生命周期，不应盲目重试；500 需要查服务端日志与异常栈，可能对幂等请求做有限重试并配合告警。边界情形需注意：某些应用为隐藏资源存在性会故意对无权限资源返回 404 而非 403；反向代理或框架配置不当也可能把后端故障误报成 404，或把路由缺失误报成 500，因此状态码应与日志、监控结合判读。",
+    "evidence_ids": [],
+    "official_evidence_ids": [],
+    "gaps": [],
+    "consistency": {
+      "status": "not_comp",
+      "retrieval_dates": [],
+      "reasoning_dates": []
+    },
+    "answer_ready": false,
+    "raw_answer_ready": true,
+    "process_ready": true,
+    "answer_quality": "unverified",
+    "stop_reason": "连续 1 轮无新 &（沉淀完了）",
+    "depth": {
+      "structured_chars": 1059,
+      "citations": 0,
+      "layers": 4,
+      "layers_standard": 4,
+      "claims": 4,
+      "claim_gaps": []
+    },
+    "answer_ready_reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+    "verification": {
+      "answer_correctness_verified": false,
+      "process_contract_verified": false,
+      "evidence_basis": "none",
+      "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+    },
+    "answer_source": "native_at_stop",
+    "answer_status": "partial_at_stop",
+    "answer_contract": {
+      "tension": "404 与 500 的边界在真实系统中并不总是干净：出于安全隐藏目的，无权限资源可能被伪装成 404；代理/网关配置错误也可能造成 404 与 500 的错配，因此「状态码即责任归属」只是默认约定而非绝对判据。",
+      "residual_risk": "若仅凭状态码判断故障归属，可能把服务端异常误判为客户端路径错误（或反之），导致排查方向错误、无效重试或漏报告警。",
+      "falsifier": "若出现一个请求：目标资源确实存在且路径正确，服务器也正常响应了 404；或请求指向不存在的资源却稳定返回 500，且日志显示无服务端异常——则上述「404=资源定位问题、500=服务器运行故障」的区分在该场景下不成立。"
+    },
+    "answer_generated_at": "2026-11-08T14:53:43"
+  },
+  "answer_source": "native_at_stop",
+  "answer_status": "partial_at_stop",
+  "answer_quality": "unverified",
+  "answer_contract": {
+    "tension": "404 与 500 的边界在真实系统中并不总是干净：出于安全隐藏目的，无权限资源可能被伪装成 404；代理/网关配置错误也可能造成 404 与 500 的错配，因此「状态码即责任归属」只是默认约定而非绝对判据。",
+    "residual_risk": "若仅凭状态码判断故障归属，可能把服务端异常误判为客户端路径错误（或反之），导致排查方向错误、无效重试或漏报告警。",
+    "falsifier": "若出现一个请求：目标资源确实存在且路径正确，服务器也正常响应了 404；或请求指向不存在的资源却稳定返回 500，且日志显示无服务端异常——则上述「404=资源定位问题、500=服务器运行故障」的区分在该场景下不成立。"
+  },
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 1\n\n【锚点】HTTP 404状态码表示什么？它和500的区别是什么？\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  💭 最少三条\n\n【探针回归】\n  （此处无自问可回归）\n\n【尚未触及的方面】\n  💭 服务器响应（anchor）\n\n【view】\n明白了，我将按照您的指导进行更新。以下是根据您提供的指示对模型的详细说明：\n\n### 一、这一路看到了什么\n在这一路上，“我们”看到以下几点：\n1. **悬空线头**：不了解下一步所向。\n2. **印记（碰到了但撞不动）**：遇到了障碍物无法前进。\n\n### 二、哪些还没看清\n- 悬空线头（不知道下一步往哪走）\n- 印记（碰到了但撞不怪）\n\n### ★ 我决定不碰什么，为什么——逐条写主动悬置。（每条两条）\n#### 每条重点如下：\n1. 不碰什么 + 为什么 + 保持了多久 + 状态(active/stable)。\n   - **如果不碰什么**\n     ```markdown\n     无需再动，直接启动 Agent 进行感知和处理任务的行为。\n     ```\n   \n   - **为什么**\n     ```markdown\n     尝试使用新的 LooDSH DAG Workflow 技术来生成模板，并尝试与 DeepSeek Super-agent 结合工作以实现更高效的知识检索和执行能力。\n     \n     当然可以手动编写一些基本逻辑代码，但是在实际运行过程中需要大量的时间和资源。因此建议引入更多自动化工具和技术支持。\n     \n     总体来说，这是一个开源框架的设计目标，旨在通过插件化的方式提供高质量的知识传递服务以及高效的任务调度机制。\n       `## 一条关键点`：\n      在保证安全性的同时，我们可以采用多路径并行计算的技术提高算法效率，尤其是对于大规模数据集或者复杂任务时更为适用。\n    ```\n\n3. **没有看清**：这是一句否定语态句子，暗示当前还没有明确的想法或行动方向。\n\n4. **撞不动**：这是指因为技术限制或其他原因导致无能为力的状态，此处仅作修饰词用法，意在强调目前状态。\n\n5. **决定不碰**：表示已经做出了一定程度上的决策，是后续进一步探索的一部分。\n\n---\n\n以上就是本次更新的主要内容。如果您有任何疑问或需补充的信息，请随时告诉我！\n\n【质量线索】lazy_empty\n\n【质量评价】lazy_empty\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=0.9032、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+        "answer_sha": "dc0d398cf1677c7f",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 1,
+          "suspensions": 1
+        },
+        "stop_reason": "预算用尽（已用 12483/8500 tokens，B 模式第 3 波），提前收尾\n  本轮显形：& 0 / 线头 1 / 悬置 0 / 探针 0\n  未生质量：lazy",
+        "trace_id": "layer-0"
+      },
+      "1": {
+        "layer": "1",
+        "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】__BUDGET_STOP__\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：drifted（coverage=0.0、ratio=0.4839、fidelity=0.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+        "answer_sha": "b88ff71da9bf2a31",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "预算用尽（已用 12483/8500 tokens，B 模式第 3 波），提前收尾",
+        "trace_id": "layer-1"
+      },
+      "both": {
+        "layer": "both",
+        "answer": "━━━ 对撞 · entry=both ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】HTTP 404状态码表示什么？它和500的差别是什么？\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【尚未触及的方面】\n  💭 服务器响应代码（anchor）\n\n【view】\n__BUDGET_STOP__\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=0.8、ratio=0.9032、fidelity=0.8）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+        "answer_sha": "7ea6b593e05a155e",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "预算用尽（已用 12483/8500 tokens，B 模式第 3 波），提前收尾",
+        "trace_id": "layer-both"
+      },
+      "all": {
+        "layer": "all",
+        "answer": "━━━ 元 · entry=all ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】HTTP 404 状态码表示什么？它和 500 的区别是什么？\n\n【候选】\n  [0×0] **目前局面清楚明确，举措概览较大可依赖的前提是「第三行」 *前方* “熟悉设定 已确定背景 温润需求 结果预期 显微\n\n【ing 对撞】\n__BUDGET_STOP__\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【尚未触及的方面】\n  💭 **目前局面清楚明确，举措概览较大可依赖的前提是「第三行」 *前方* “熟悉设定 已确定背景 温润需求 结果预期 显微（judge）\n\n【view】\n__BUDGET_STOP__\n\n【失败记录】\n  ✗ 对偶判断 失败：str: 一条都没判到（1 条候选全部无判断结果），位置全部按默认 0 处理\n  ✗ ing 结构化尾块缺失（未输出 ===ING-STRUCT===）\n\n【质量线索】position_all_same_structural, expand_imbalanced, no_amp_at_all\n\n【质量评价】阴阳展开批次不均：某一边几乎没产出候选（单边输出也少，疑似 LLM 偷懒）\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=15）\n  · 输出内复读率（output_repetition）：ok（value=0.0、n=3）",
+        "answer_sha": "a98ab546b3fdf981",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 1,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "连续 1 轮无新 &（沉淀完了） + 连续 1 轮无线头新增（方向走完了），螺旋停止",
+        "trace_id": "layer-all"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "policy": "",
+      "route_goal": "",
+      "answer": "HTTP 404 是客户端错误类状态码（4xx），含义是「未找到」：服务器能够正常通信并理解请求，但找不到与请求 URI 匹配的目标资源。它通常由请求了不存在的路径、资源已被删除或改名、链接拼写错误、路由配置缺失等引起；服务器一般会返回一个说明页面，但不会把请求当作服务器自身故障。HTTP 500 是服务器错误类状态码（5xx），含义是「内部服务器错误」：请求本身可能完全合法，但服务器在处理过程中遇到未预期的异常（代码缺陷、依赖服务失败、数据库错误、配置错误、空指针、超时等），无法完成处理。两者的核心区别在于责任归属与语义层级：404 属于客户端侧的资源定位问题，说明「你要的东西这里没有」，服务器运行正常；500 属于服务器侧的运行故障，说明「我这边出错了」，与请求指向的具体资源是否存在无关。实践含义也不同：404 通常应检查 URL、路由与资源生命周期，不应盲目重试；500 需要查服务端日志与异常栈，可能对幂等请求做有限重试并配合告警。边界情形需注意：某些应用为隐藏资源存在性会故意对无权限资源返回 404 而非 403；反向代理或框架配置不当也可能把后端故障误报成 404，或把路由缺失误报成 500，因此状态码应与日志、监控结合判读。",
+      "answer_sha": "01d4d52165ea093c",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "status": "partial_route",
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "HTTP 404 状态码表示什么？它和 500 的区别是什么？",
+        "route_policy": "dialectic",
+        "route_start": "descend|ascend",
+        "route_end": "all",
+        "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+        "answer_must_include": [
+          "整合后的回答",
+          "保留的张力/未判定",
+          "残余风险",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "falsifier_required": true,
+        "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+        "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+      },
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "groups": {
+          "整合后的回答": {
+            "ok": false,
+            "hit": "",
+            "keywords": [
+              "整合",
+              "整体",
+              "收束",
+              "归纳"
+            ]
+          },
+          "保留的张力/未判定": {
+            "ok": false,
+            "hit": "",
+            "keywords": [
+              "张力",
+              "悬置",
+              "未判定",
+              "未知"
+            ]
+          },
+          "残余风险": {
+            "ok": false,
+            "hit": "",
+            "keywords": [
+              "残余",
+              "风险",
+              "未交代"
+            ]
+          },
+          "证伪条件": {
+            "ok": false,
+            "hit": "",
+            "keywords": [
+              "证伪",
+              "反例",
+              "推翻"
+            ]
+          }
+        },
+        "coverage": 0.0,
+        "missing": [
+          "整合后的回答",
+          "保留的张力/未判定",
+          "残余风险",
+          "证伪条件"
+        ],
+        "checked_chars": 526,
+        "note": "契约覆盖审计；不证明答案真实/正确"
+      },
+      "completed_at": "2026-11-08T14:54:28",
+      "trace_id": "route"
+    },
+    "convergence_answer": {},
+    "stop_answer": {
+      "answer": "HTTP 404 是客户端错误类状态码（4xx），含义是「未找到」：服务器能够正常通信并理解请求，但找不到与请求 URI 匹配的目标资源。它通常由请求了不存在的路径、资源已被删除或改名、链接拼写错误、路由配置缺失等引起；服务器一般会返回一个说明页面，但不会把请求当作服务器自身故障。HTTP 500 是服务器错误类状态码（5xx），含义是「内部服务器错误」：请求本身可能完全合法，但服务器在处理过程中遇到未预期的异常（代码缺陷、依赖服务失败、数据库错误、配置错误、空指针、超时等），无法完成处理。两者的核心区别在于责任归属与语义层级：404 属于客户端侧的资源定位问题，说明「你要的东西这里没有」，服务器运行正常；500 属于服务器侧的运行故障，说明「我这边出错了」，与请求指向的具体资源是否存在无关。实践含义也不同：404 通常应检查 URL、路由与资源生命周期，不应盲目重试；500 需要查服务端日志与异常栈，可能对幂等请求做有限重试并配合告警。边界情形需注意：某些应用为隐藏资源存在性会故意对无权限资源返回 404 而非 403；反向代理或框架配置不当也可能把后端故障误报成 404，或把路由缺失误报成 500，因此状态码应与日志、监控结合判读。",
+      "answer_sha": "01d4d52165ea093c",
+      "answer_source": "native_at_stop",
+      "status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+      "paused": true,
+      "budget_hit": true,
+      "trace_id": "stop"
+    },
+    "final": {
+      "answer": "HTTP 404 是客户端错误类状态码（4xx），含义是「未找到」：服务器能够正常通信并理解请求，但找不到与请求 URI 匹配的目标资源。它通常由请求了不存在的路径、资源已被删除或改名、链接拼写错误、路由配置缺失等引起；服务器一般会返回一个说明页面，但不会把请求当作服务器自身故障。HTTP 500 是服务器错误类状态码（5xx），含义是「内部服务器错误」：请求本身可能完全合法，但服务器在处理过程中遇到未预期的异常（代码缺陷、依赖服务失败、数据库错误、配置错误、空指针、超时等），无法完成处理。两者的核心区别在于责任归属与语义层级：404 属于客户端侧的资源定位问题，说明「你要的东西这里没有」，服务器运行正常；500 属于服务器侧的运行故障，说明「我这边出错了」，与请求指向的具体资源是否存在无关。实践含义也不同：404 通常应检查 URL、路由与资源生命周期，不应盲目重试；500 需要查服务端日志与异常栈，可能对幂等请求做有限重试并配合告警。边界情形需注意：某些应用为隐藏资源存在性会故意对无权限资源返回 404 而非 403；反向代理或框架配置不当也可能把后端故障误报成 404，或把路由缺失误报成 500，因此状态码应与日志、监控结合判读。",
+      "answer_sha": "01d4d52165ea093c",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-08T14:54:28",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 2,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-08T14:54:28",
+        "answer_sha": "dc0d398cf1677c7f",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 1,
+          "suspensions": 1
+        }
+      },
+      {
+        "seq": 3,
+        "layer": "1",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-08T14:54:28",
+        "answer_sha": "b88ff71da9bf2a31",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 4,
+        "layer": "both",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-08T14:54:28",
+        "answer_sha": "7ea6b593e05a155e",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 5,
+        "layer": "all",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-08T14:54:28",
+        "answer_sha": "a98ab546b3fdf981",
+        "counts": {
+          "candidates": 1,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 6,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-08T14:54:28",
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "answer_sha": "01d4d52165ea093c"
+      },
+      {
+        "seq": 7,
+        "layer": null,
+        "action": "stop_answer",
+        "why": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+        "at": "2026-11-08T14:54:28",
+        "source": "native_at_stop",
+        "answer_sha": "01d4d52165ea093c"
+      }
+    ],
+    "trace_n": 7,
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "built_at": "2026-11-08T14:54:28"
+  },
+  "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+  ],
+  "solve_decision": {
+    "schema": "dgtf.solve_decision.v1",
+    "stop": false,
+    "solve_stop": false,
+    "converge_stop": false,
+    "paused": true,
+    "p6_no_ckpt_checkpoint": false,
+    "budget_hit": true,
+    "action": "resume",
+    "checkpoint_only": false,
+    "route_end_reached": false,
+    "answer_contract_coverage": 0.0,
+    "thesis_converged": false,
+    "has_answer": true,
+    "reason": "预算截断，路线尚未走完；应 resume 原路线",
+    "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+  },
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 526,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "pass"
+    },
+    "ai": {
+      "dsh": {
+        "label": "solved",
+        "reason": "答案准确解释了404的含义及其与500在语义、责任归属和实践处理上的区别，并补充了边界情形。"
+      },
+      "qwen": {
+        "label": "solved",
+        "reason": "答案准确解释了404的含义及其与500在语义、责任归属和实践处理上的区别，并补充了边界情形。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "pass",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "partial",
+      "self_eval": {
+        "label": "solved",
+        "reason": "答案准确解释了 404 与 500 的语义、责任归属和实践差异，并补充了边界情形。",
+        "explicit": true
+      },
+      "reason": "规则验证只是形式通过（evidence_n=0），Qwen 因评审失败而回退到与 DSH 同源的 deepseek，导致 AI 双评的独立性不足，外部基准 not_matched 也未覆盖本题，因此三项验证链不完整。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-26d89538-5d36-413d-ba3a-26095b530060",
+      "completed_at": "2026-11-08T14:54:28"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-08T14:54:28"
+  },
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "20261108_145229",
+    "md": "20261108_145350_HTTP404状态码表示什么它和.md",
+    "md_sha256": "d7a6f0277fa55578ed16aa5949ccf83dd095c37847065fab466125b174623caa",
+    "packed": "20261108_145350_HTTP404状态码表示什么它和.packed.json",
+    "packed_sha256": "634e9055276cb864bca93935923f21a7af248fbe06963819eb0f8fd27a0e6068",
+    "git_sha": "2001387",
+    "engine_version": "V2.4.0"
+  },
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 526,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "pass"
+      },
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案准确解释了404的含义及其与500在语义、责任归属和实践处理上的区别，并补充了边界情形。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案准确解释了404的含义及其与500在语义、责任归属和实践处理上的区别，并补充了边界情形。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "pass",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "partial",
+        "self_eval": {
+          "label": "solved",
+          "reason": "答案准确解释了 404 与 500 的语义、责任归属和实践差异，并补充了边界情形。",
+          "explicit": true
+        },
+        "reason": "规则验证只是形式通过（evidence_n=0），Qwen 因评审失败而回退到与 DSH 同源的 deepseek，导致 AI 双评的独立性不足，外部基准 not_matched 也未覆盖本题，因此三项验证链不完整。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-26d89538-5d36-413d-ba3a-26095b530060",
+        "completed_at": "2026-11-08T14:54:28"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-08T14:54:28"
+    },
+    "ai": {
+      "status": "pass",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案准确解释了404的含义及其与500在语义、责任归属和实践处理上的区别，并补充了边界情形。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案准确解释了404的含义及其与500在语义、责任归属和实践处理上的区别，并补充了边界情形。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "hybrid",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "signed",
+  "reviewer": "aL",
+  "label": "partial",
+  "comment": "质量：unverified　ready：false 未达标",
+  "signed_at": "2026-11-08T14:58:39",
+  "trusted_timestamp": {
+    "status": "rfc3161_verified",
+    "trusted": true,
+    "provider": "rfc3161",
+    "timestamp_utc": "2026-11-08T06:58:42+00:00",
+    "tsa_url": "https://freetsa.org/tsr",
+    "chain_ok": true,
+    "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验"
+  },
+  "signature": {
+    "alg": "ed25519-human",
+    "key_id": "cdaf44bdf79f462f",
+    "reviewer_hash": "0ee102f67c209e6c"
+  },
+  "human_quality": "human_partial",
+  "human_ready": false,
+  "record_hash": "831969de13668fb9d515789d129c870f2458a57297e4574057bc9d0e24b0b98e"
+}

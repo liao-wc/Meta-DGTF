@@ -387,6 +387,14 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_gsm8k_slice.py"])})
     out["checks"].append({"name": "final_acceptance_packet",
                           "result": _run([PY, "scripts/test_final_acceptance_packet.py"])})
+    out["checks"].append({"name": "task_profile",
+                          "result": _run([PY, "scripts/test_task_profile.py"])})
+    out["checks"].append({"name": "quality_definition",
+                          "result": _run([PY, "scripts/test_quality_definition.py"])})
+    out["checks"].append({"name": "coverage_matrix",
+                          "result": _run([PY, "scripts/test_coverage_matrix.py"])})
+    out["checks"].append({"name": "profile_contract",
+                          "result": _run([PY, "scripts/test_profile_contract.py"])})
     out["checks"].append({"name": "answer_hierarchy",
                           "result": _run([PY, "scripts/test_answer_hierarchy.py"])})
     out["checks"].append({"name": "answer_at_stop",

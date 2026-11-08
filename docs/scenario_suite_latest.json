@@ -1,0 +1,36 @@
+{
+  "schema": "dgtf.scenario_suite_report.v1",
+  "generated_at": "2026-11-08T14:49:42",
+  "n": 12,
+  "domains": {
+    "daily_life": 1,
+    "computing_ai": 2,
+    "medicine_health": 1,
+    "law_policy": 1,
+    "economics_finance": 1,
+    "engineering_tech": 1,
+    "geography_climate": 1,
+    "business_management": 1,
+    "natural_science": 1,
+    "philosophy_ethics": 1,
+    "education": 1
+  },
+  "scenarios": {
+    "diagnosis": 2,
+    "comparison": 1,
+    "factual_qa": 1,
+    "decision": 2,
+    "causal": 1,
+    "design": 2,
+    "planning": 2,
+    "evaluation": 1
+  },
+  "complexity": {
+    "simple": 3,
+    "medium": 4,
+    "complex": 5
+  },
+  "path": "benchmarks\\scenarios_v1\\cases.json",
+  "reference_status": "no_gold",
+  "coverage_note": "开放场景由 rubric+human 评估；与 C-Eval/MMLU 选择题互补。"
+}

@@ -1,0 +1,99 @@
+# -*- coding: utf-8 -*-
+"""多领域 / 多场景 / 简单-复杂 任务画像。
+
+只从题面字符做可复现推断；不冒充领域标签真值，推断结果写进产物供评估。
+"""
+from __future__ import annotations
+import re
+from collections import Counter
+
+DOMAIN_RULES = [
+    ("math", ("数学", "计算", "多少", "几", "方程", "概率", "几何", "统计", "加法", "减法", "乘法", "除法", "bolts", "eggs", "profit", "percent", "equation")),
+    ("computing_ai", ("代码", "编程", "算法", "模型", "人工智能", "机器学习", "Python", "API", "HTTP", "状态码", "数据库", "系统", "token", "LLM", "神经网络")),
+    ("natural_science", ("物理", "化学", "生物", "量子", "原子", "细胞", "能量", "光速", "基因", "气候", "地球", "天文")),
+    ("medicine_health", ("医学", "疾病", "症状", "治疗", "药物", "患者", "临床", "健康", "诊断", "传染")),
+    ("engineering_tech", ("工程", "制造", "机械", "电子", "芯片", "材料", "结构", "设备", "施工", "工艺")),
+    ("law_policy", ("法律", "法规", "合同", "判决", "权利", "政策", "监管", "合规", "责任", "立法")),
+    ("economics_finance", ("经济", "金融", "投资", "市场", "成本", "收益", "通胀", "利率", "财政", "股票", "价格")),
+    ("history_archaeology", ("历史", "考古", "墓葬", "遗址", "朝代", "文物", "古代", "出土", "青铜", "文献")),
+    ("geography_climate", ("地理", "国家", "城市", "气候", "天气", "海洋", "山脉", "河流", "极端天气", "温度",
+                             "内涝", "排水", "绿地", "预警", "洪水", "适应")),
+    ("philosophy_ethics", ("哲学", "伦理", "道德", "正义", "价值", "意义", "存在", "自由", "义务")),
+    ("social_psychology", ("社会", "心理", "群体", "行为", "认知", "情绪", "偏见", "极化", "关系")),
+    ("business_management", ("企业", "管理", "组织", "战略", "运营", "团队", "供应链", "客户", "品牌")),
+    ("language_literature", ("语言", "文学", "写作", "翻译", "诗", "小说", "语义", "修辞")),
+    ("arts_culture", ("艺术", "文化", "音乐", "绘画", "电影", "设计", "审美", "传统")),
+    ("daily_life", ("生活", "日常", "做饭", "旅行", "家庭", "购物", "时间", "睡眠")),
+]
+SCENARIO_RULES = [
+    ("math_word_problem", ("多少", "几", "计算", "总数", "利润", "比例", "概率",
+                            "how many", "total", "profit", "percent", "rate", "cost", "eggs", "bolts")),
+    ("diagnosis", ("诊断", "原因", "故障", "为什么", "症状", "异常")),
+    ("decision", ("应该", "选择", "还是", "是否", "优先", "决定", "怎么办")),
+    ("planning", ("计划", "步骤", "方案", "如何", "怎样", "流程", "实施")),
+    ("design", ("设计", "架构", "机制", "规则", "制度", "方案")),
+    ("evaluation", ("评估", "判断", "评价", "标准", "能否", "可行性")),
+    ("comparison", ("比较", "区别", "优劣", "对比", "vs", "还是")),
+    ("prediction", ("预测", "未来", "趋势", "会怎样", "一年内")),
+    ("coding", ("代码", "函数", "实现", "debug", "编程", "API")),
+    ("causal", ("为什么", "原因", "导致", "影响", "机制")),
+    ("creative", ("写", "创作", "故事", "诗", "文案")),
+]
+
+
+def _hit(q: str, words) -> list:
+    return [w for w in words if w.lower() in q.lower()]
+
+
+def _complexity(q: str, scenario: str) -> tuple:
+    n = len(q)
+    commas = q.count("，") + q.count(",") + q.count("；") + q.count(";")
+    asks = len(re.findall(r"[？?]", q))
+    if n <= 40 and commas <= 1 and scenario in ("math_word_problem", "factual_qa", "comparison"):
+        return "simple", 0.8
+    if n > 120 or commas >= 4 or asks >= 2 or any(k in q for k in ("多阶段", "同时", "约束", "综合", "系统", "长期")):
+        return "complex", 0.7
+    return "medium", 0.6
+
+
+def infer(question: str) -> dict:
+    q = str(question or "").strip()
+    dom = []
+    for name, words in DOMAIN_RULES:
+        hits = _hit(q, words)
+        if hits:
+            dom.append({"domain": name, "hits": hits[:3],
+                        "score": sum(len(str(w)) for w in hits)})
+    dom.sort(key=lambda x: (x.get("score", 0), len(x["hits"])), reverse=True)
+    domains = [x["domain"] for x in dom] or ["general"]
+    scenario = "factual_qa"
+    s_hits = []
+    for name, words in SCENARIO_RULES:
+        hits = _hit(q, words)
+        if hits:
+            s_hits.append((name, hits))
+    if s_hits:
+        s_hits.sort(key=lambda x: len(x[1]), reverse=True)
+        scenario = s_hits[0][0]
+    complexity, conf = _complexity(q, scenario)
+    evidence = "official_fact" if (domains[0] in ("natural_science", "history_archaeology", "geography_climate") and complexity == "simple") else (
+        "calculation" if "math_word_problem" == scenario else "process_contract")
+    if complexity == "simple" and scenario in ("factual_qa", "comparison", "coding", "math_word_problem"):
+        contract_required = ["direct_answer", "boundary"]
+        quality_expectation = "direct_answer_with_boundary"
+    elif scenario in ("decision", "design", "planning", "evaluation", "diagnosis") or complexity == "complex":
+        contract_required = ["integration", "tension", "residual_risk", "falsifier"]
+        quality_expectation = "full_process_contract"
+    else:
+        contract_required = ["direct_answer", "residual_risk"]
+        quality_expectation = "direct_answer_with_risk"
+    return {"schema": "dgtf.task_profile.v1", "question": q,
+            "domains": domains[:3], "primary_domain": domains[0],
+            "domain_hits": {x["domain"]: x["hits"] for x in dom[:3]},
+            "scenario": scenario, "complexity": complexity,
+            "complexity_confidence": conf,
+            "length": len(q),
+            "evidence_standard": evidence,
+            "quality_expectation": quality_expectation,
+            "contract_required": contract_required,
+            "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"}
