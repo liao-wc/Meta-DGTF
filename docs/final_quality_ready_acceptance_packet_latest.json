@@ -1,0 +1,52 @@
+{
+  "schema": "dgtf.final_quality_ready_acceptance_packet.v1",
+  "generated_at": "2026-11-08T16:45:07+08:00",
+  "machine_gate": {
+    "choice_n": 48,
+    "choice_quality_pass": 48,
+    "choice_ready_pass": 48,
+    "choice_correct": 46,
+    "choice_residual_n": 2,
+    "scenario_n": 12,
+    "scenario_rubric_pass": 12,
+    "scenario_dual_rubric_consensus": 12
+  },
+  "quality_semantics": {
+    "answer_quality": [
+      "verified",
+      "needs_evidence",
+      "verified_choice",
+      "unverified"
+    ],
+    "human_authority": "human signoff remains separate; no AI signature",
+    "ready_note": "choice answer_ready=true；scenario machine ready=false 是原始证据语义，rubric consensus 是评估路径"
+  },
+  "residual": {
+    "n": 2,
+    "items": [
+      {
+        "id": "MMLU-33",
+        "domain": "history_archaeology",
+        "complexity": "medium",
+        "status": "unresolved"
+      },
+      {
+        "id": "MMLU-35",
+        "domain": "economics_finance",
+        "complexity": "medium",
+        "status": "unresolved"
+      }
+    ]
+  },
+  "profile": {
+    "domain_accuracy": 0.633,
+    "complexity_accuracy": 0.45,
+    "status": "heuristic measured against benchmark metadata, not runtime human truth"
+  },
+  "human_actions": [
+    "opt: 抽检 12 个 rubric_consensus 场景",
+    "review 2 个 residual choice errors",
+    "human final quality/ready acceptance"
+  ],
+  "note": "机器质量/ready 证据已齐；human 最终验收不由 AI 代签。"
+}
