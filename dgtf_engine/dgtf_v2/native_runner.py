@@ -55,6 +55,7 @@ def run(question: str, cfg: dict, *, run_id: str = "") -> dict:
         _auto = _auto_plan(q, cfg)
     except Exception:  # noqa: BLE001
         _auto = {}
+    _explicit_rounds = bool(str(cfg.get("_v2_rounds") or "").strip())
     _rounds_hint = 1
     try:
         _rh = str(((_auto.get("config") or {}).get("rounds_hint") or "")).strip()
@@ -63,13 +64,17 @@ def run(question: str, cfg: dict, *, run_id: str = "") -> dict:
     except Exception:  # noqa: BLE001
         _rounds_hint = 1
     _cli_rounds = str(cfg.get("_v2_rounds") or "").strip()
+    _rounds_map = {}
     if _cli_rounds:
         try:
+            _pairs = re.findall(r"(0|1|both|all)\s*[:=]\s*(\d+)", _cli_rounds)
+            for _e, _n in _pairs:
+                _rounds_map[str(_e)] = max(1, min(6, int(_n)))
             _nums = [int(x) for x in re.findall(r"\d+", _cli_rounds)]
             if _nums:
                 _rounds_hint = max(1, min(6, max(_nums)))
         except Exception:  # noqa: BLE001
-            pass
+            _rounds_map = {}
     # 视觉：V2 原生 vision_input 预检（路径/URL 由 vision_input 处理）。
     _images = cfg.get("_images") if isinstance(cfg.get("_images"), list) else []
     _vision_text = ""
@@ -147,7 +152,10 @@ def run(question: str, cfg: dict, *, run_id: str = "") -> dict:
             evidence_text = (evidence_text + "\n" + _pb).strip()
     except Exception:  # noqa: BLE001
         _pb = ""
-    order = ["1", "0", "1", "both", "all"]
+    _route_raw = str(cfg.get("_v2_route") or "").strip()
+    _route = [x.strip() for x in re.split(r"[,，\s]+", _route_raw)
+              if x.strip() in ("0", "1", "both", "all")]
+    order = _route or ["1", "0", "1", "both", "all"]
     try:
         from dgtf_v2.layer_state_machine import LayerScheduler
         _acts = cfg.get("actions") or {}
@@ -157,7 +165,8 @@ def run(question: str, cfg: dict, *, run_id: str = "") -> dict:
     except Exception:  # noqa: BLE001
         ls = None
     plan = V2RunPlan(question=q, order=order,
-                     rounds={e: _rounds_hint for e in set(order)},
+                     rounds={e: int(_rounds_map.get(e, _rounds_hint))
+                             for e in dict.fromkeys(order)},
                      stop="four_layers_done", policy="dialectic")
     _resume = {}
     _resume_rounds = {}
@@ -205,6 +214,10 @@ def run(question: str, cfg: dict, *, run_id: str = "") -> dict:
     def _on_layer(entry, results, plan_obj):
         # 自动模式运行期逐项调整：预算/进度/质量代理
         try:
+            if _explicit_rounds:
+                _auto_adjustments.append({"layer": entry, "action": "keep",
+                                          "reason": "explicit_rounds"})
+                raise StopIteration
             from dgtf_v2.mode_fusion import dynamic_adjust
             _prog = {
                 "quality_proxy": min(1.0, len(results) / 4.0),
@@ -241,6 +254,9 @@ def run(question: str, cfg: dict, *, run_id: str = "") -> dict:
     _round_auto_adjustments = []
 
     def _round_after(entry, r, target, one, agg, results):
+        if _explicit_rounds:
+            return {"action": "continue" if r < target else "stop",
+                    "next_rounds": target}
         try:
             from dgtf_v2.mode_fusion import dynamic_adjust
             _prog = {
@@ -262,8 +278,8 @@ def run(question: str, cfg: dict, *, run_id: str = "") -> dict:
             if _patch.get("cap_rounds"):
                 return {"action": "stop", "reason": "auto_cap_rounds"}
             if _patch.get("rounds_extra"):
-                return {"action": "extend",
-                        "next_rounds": max(int(target), int(r) + int(_patch["rounds_extra"]))}
+                # 圈级只允许 cap/stop；加圈在下一层进入前处理。
+                return {"action": "continue", "next_rounds": int(target)}
         except Exception:  # noqa: BLE001
             pass
         return {"action": "continue" if r < target else "stop",
@@ -315,7 +331,7 @@ def run(question: str, cfg: dict, *, run_id: str = "") -> dict:
         "id": rid,
         "run_id": rid,
         "question": q,
-        "route": ["0", "1", "both", "all"],
+        "route": list(dict.fromkeys(order)),
         "rounds": dict(plan.rounds),
         "execution_plane": "v2",
         "resume": _resume,

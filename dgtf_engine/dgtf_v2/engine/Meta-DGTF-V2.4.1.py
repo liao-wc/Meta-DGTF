@@ -34688,11 +34688,45 @@ def _deep_merge(base, override):
     return r
 
 
+def _factory_config_path() -> Optional[Path]:
+    """C 方案：定位出厂 dgtf_config.yaml（cwd 优先，脚本根兜底）。"""
+    for p in (Path("dgtf_config.yaml"),
+              Path(__file__).resolve().parents[3] / "dgtf_config.yaml"):
+        try:
+            if p.is_file():
+                return p.resolve()
+        except OSError:
+            continue
+    return None
+
+
 def _load_config_raw(path: str) -> dict:
     # ★ 这一行是 `load_config` 原来函数体的第一行 —— 改名时**不能**连着它一起吃掉：
     #   实测（本轮）就把它弄丢了 ⇒ `_deep_merge(cfg, ...)` 直接 UnboundLocalError。
     cfg = json.loads(json.dumps(DEFAULT_CONFIG))
-    if not path or not (HAS_YAML and Path(path).exists()):
+    if not path:
+        return cfg
+
+    _path = Path(path)
+    _base = _factory_config_path()
+    _sources = []
+
+    # ★ [C 方案] 出厂 dgtf_config.yaml 作为全局基底，再叠加 --config 指定的
+    #   profile。此前 --config 会**替换**默认文件，导致 App profile 丢失
+    #   dgtf_config.yaml 里的 scheduler.v2.standalone_native 等键。
+    if _base is not None:
+        try:
+            if not _path.exists() or _path.resolve() != _base:
+                if HAS_YAML:
+                    with open(_base, "r", encoding="utf-8") as f:
+                        _base_cfg = yaml.safe_load(f) or {}
+                    if isinstance(_base_cfg, dict):
+                        cfg = _deep_merge(cfg, _base_cfg)
+                        _sources.append(str(_base))
+        except Exception as _be:  # noqa: BLE001
+            print(f"⚠️  出厂配置基底读取失败：{type(_be).__name__}: {_be}")
+
+    if not (_path.exists() and HAS_YAML):
         return cfg
     try:
         with open(path, "r", encoding="utf-8") as f:
@@ -34725,6 +34759,11 @@ def _load_config_raw(path: str) -> dict:
         return cfg
 
     cfg = _deep_merge(cfg, user_cfg)
+    try:
+        _sources.append(str(_path.resolve()))
+        cfg["_config_sources"] = _sources
+    except Exception:  # noqa: BLE001
+        pass
     return cfg
 
 
@@ -35517,6 +35556,10 @@ def main():
             cfg["_resume_ckpt"] = str(args.resume_ckpt)
         if getattr(args, "rounds", None):
             cfg["_v2_rounds"] = str(args.rounds)
+        if getattr(args, "route", None):
+            cfg["_v2_route"] = str(args.route)
+        if getattr(args, "mode", None):
+            cfg["_v2_mode"] = str(args.mode)
         _imgs = ((cfg.get("input") or {}).get("images")
                  or cfg.get("_images") or [])
         if isinstance(_imgs, list):
