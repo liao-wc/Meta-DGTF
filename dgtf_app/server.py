@@ -10215,6 +10215,30 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": True, "module": _name, "config": _saved.get(_name) or {}})
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/external/guardian/agent":
+            try:
+                _p = self._read_json() or {}
+                _q = str(_p.get("question") or "")[:1500]
+                _ans = str(_p.get("answer_excerpt") or "")[:4000]
+                _mods = _p.get("modules") or {}
+                _sum = json.dumps(_mods, ensure_ascii=False, default=str)[:6000]
+                _task = ("你是 DSH Agent 外部验证总守护（headless）。只做审查，不修改任何文件。"
+                         "先对产物答案做自评，再核对规则验证、AI双评、外部基准三项是否完整一致。"
+                         "最终只输出一个 JSON，不要输出其他文字："
+                         "{\"status\":\"pass|partial|fail\","
+                         "\"self_eval\":{\"label\":\"solved|partial|unsolved\",\"reason\":\"一句话\"},"
+                         "\"reason\":\"一句话\"}\n"
+                         "【问题】" + _q + "\n【答案】" + _ans + "\n【三项验证】" + _sum)
+                _to = max(30, min(180, int(_p.get("timeout_sec") or 120)))
+                _out = _run_dsh_agent_raw(_task, timeout=_to, permission="read-only", effort="low")
+                _txt = str(_out.get("text") or "")
+                return self._json({"ok": bool(_out.get("ok")), "text": _txt[:12000],
+                                   "session_id": _out.get("session_id") or "",
+                                   "error": _out.get("error") or "",
+                                   "settings": _out.get("settings") or {},
+                                   "runner": "app-dsh-headless"})
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": "guardian_agent:" + str(exc)}, 500)
         if p == "/api/external/config":
             try:
                 _cfg = self._read_json() or {}

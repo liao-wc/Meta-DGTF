@@ -1,8 +1,8 @@
 {
- "ok": false,
+ "ok": true,
  "version": "2.4.1",
  "cache_tags": [
-  "2.4.1-powermenu-fix"
+  "2.4.1-dsh-agent"
  ],
  "checks": [
   {
@@ -13,7 +13,7 @@
   {
    "name": "静态查询串同版本",
    "ok": true,
-   "detail": "['2.4.1-powermenu-fix']"
+   "detail": "['2.4.1-dsh-agent']"
   },
   {
    "name": "根 README 当前版本",
@@ -32,22 +32,22 @@
   },
   {
    "name": "发布说明存在",
-   "ok": false,
+   "ok": true,
    "detail": "2.4.1"
   },
   {
    "name": "CHANGELOG 含当前 App 版本",
-   "ok": false,
+   "ok": true,
    "detail": "2.4.1"
   },
   {
    "name": "NAMING 当前 App 版本",
-   "ok": false,
+   "ok": true,
    "detail": "2.4.1"
   },
   {
    "name": "NAMING App 发布标签",
-   "ok": false,
+   "ok": true,
    "detail": "2.4.1"
   }
  ]

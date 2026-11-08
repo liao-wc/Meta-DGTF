@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "run_id": "run_dshagent_1794102613",
+  "sec": 11.2,
+  "guardian_status": "pass",
+  "runner": "app-dsh-headless",
+  "agent_session_id": "session-be4ed501-f1e3-457b-8699-2dc4db3d6f0e",
+  "self_eval": {
+    "label": "solved",
+    "reason": "2+2=4，答案正确且只输出数字，符合题意。",
+    "explicit": true
+  },
+  "reason": "规则验证通过、AI双评一致判为solved，外部基准未匹配但已如实标注，三项内容完整一致。",
+  "external_completed": true
+}

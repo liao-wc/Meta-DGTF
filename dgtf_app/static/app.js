@@ -8713,9 +8713,10 @@ function _extEditorHtml() {
     const g = c.guardian || {};
     f += '<label><input type="checkbox" data-ext-field="guardian.enabled" ' + (g.enabled ? 'checked' : '') + '> 启用总验证</label>'
       + '<label>模型 <input type="text" data-ext-field="guardian.model" value="' + esc(String(g.model || 'deepseek-chat')) + '"></label>'
+      + '<label>执行器 <select data-ext-field="guardian.runner"><option value="app-dsh-headless"'+(g.runner==='app-dsh-headless'?' selected':'')+'>App DSH headless</option><option value="model"'+(g.runner==='model'?' selected':'')+'>DSH 模型直调</option></select></label>'
       + '<label><input type="checkbox" data-ext-field="guardian.require_self_eval" ' + (g.require_self_eval ? 'checked' : '') + '> 要求产物自评</label>'
       + '<label><input type="checkbox" data-ext-field="guardian.require_pass_for_signoff" ' + (g.require_pass_for_signoff ? 'checked' : '') + '> 仅 pass 进入待签署</label>'
-      + '<label>超时秒 <input type="number" min="10" max="180" data-ext-field="guardian.timeout_sec" value="' + esc(String(g.timeout_sec || 45)) + '"></label>';
+      + '<label>超时秒 <input type="number" min="10" max="180" data-ext-field="guardian.timeout_sec" value="' + esc(String(g.timeout_sec || 120)) + '"></label>';
   }
   f += '</div></div>';
   return f;

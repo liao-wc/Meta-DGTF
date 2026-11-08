@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 540,
+ "n": 542,
  "counts": {
-  "mechanism": 400,
+  "mechanism": 402,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -5460,6 +5460,26 @@
    "status": "mechanism",
    "paths": [
     "docs/link_audit_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C549",
+   "status": "mechanism",
+   "paths": [
+    "docs/dsh_agent_guardian_pipeline_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C550",
+   "status": "mechanism",
+   "paths": [
+    "docs/dsh_agent_guardian_pipeline_latest.json"
    ],
    "exists": 1,
    "missing": [],

@@ -122,7 +122,74 @@ GUARDIAN = ROOT / "docs" / "external_guardian_latest.json"
 GUARDIAN_LIB = ROOT / "docs" / "external_libs" / "guardian.json"
 
 
+def _guardian_app(q, ans, val, cfg):
+    """调用 App 的 DSH headless Agent 做总验证；App 不可用时返回 None。"""
+    try:
+        import ssl, urllib.request, urllib.parse
+        root = ROOT
+        tok = (root / "dgtf_memory" / ".access_token").read_text(encoding="utf-8").strip()
+        csrf = (root / "dgtf_memory" / ".csrf_token").read_text(encoding="utf-8").strip()
+        if not tok or not csrf:
+            return None
+        base = os.getenv("DGTF_APP_BASE") or "https://127.0.0.1:8765"
+        url = base.rstrip("/") + "/api/external/guardian/agent?t=" + urllib.parse.quote(tok)
+        mods = {"rules": val.get("deterministic"), "ai": val.get("ai"),
+                "benchmark": val.get("benchmark")}
+        body = json.dumps({"question": q, "answer_excerpt": ans,
+                           "modules": mods, "timeout_sec": int(cfg.get("timeout_sec") or 120),
+                           "model": str(cfg.get("model") or "")},
+                          ensure_ascii=False).encode("utf-8")
+        req = urllib.request.Request(url, data=body, method="POST",
+                                     headers={"Content-Type": "application/json",
+                                              "X-CSRF-Token": csrf})
+        ctx = ssl._create_unverified_context()  # noqa: SLF001
+        with urllib.request.urlopen(req, timeout=int(cfg.get("timeout_sec") or 120) + 20,
+                                    context=ctx) as resp:
+            j = json.loads(resp.read().decode("utf-8", errors="replace"))
+        if not j.get("ok"):
+            return None
+        text = str(j.get("text") or "").strip()
+        m = re.search(r"\{.*\}", text, re.S)
+        d = json.loads(m.group(0)) if m else {}
+        st = str(d.get("status") or "").lower()
+        if st not in ("pass", "partial", "fail"):
+            return None
+        se = d.get("self_eval") if isinstance(d.get("self_eval"), dict) else {}
+        sel = str(se.get("label") or "").lower()
+        if sel not in ("solved", "partial", "unsolved"):
+            sel = "partial"
+        return {"status": st,
+                "self_eval": {"label": sel, "reason": str(se.get("reason") or "")[:300],
+                              "explicit": True},
+                "reason": str(d.get("reason") or "")[:300],
+                "authority": "dsh_agent_guardian",
+                "runner": "app-dsh-headless",
+                "agent_session_id": str(j.get("session_id") or ""),
+                "completed_at": time.strftime("%Y-%m-%dT%H:%M:%S")}
+    except Exception:
+        return None
+
+
 def _guardian(q, ans, val):
+    cfg = (_cfg().get("guardian") or {})
+    if not cfg.get("enabled", True):
+        return {"status": "disabled", "reason": "guardian_disabled_by_config",
+                "authority": "dsh_agent_guardian", "runner": "disabled",
+                "completed_at": time.strftime("%Y-%m-%dT%H:%M:%S")}
+    if str(cfg.get("runner") or "app-dsh-headless") != "model":
+        r = _guardian_app(q, ans, val, cfg)
+        if r:
+            return r
+        m = _guardian_model(q, ans, val)
+        if isinstance(m, dict):
+            m["runner"] = "model-fallback"
+            m["agent_session_id"] = ""
+            m["reason"] = "App DSH headless 不可用/未返回有效 JSON；" + str(m.get("reason") or "")
+        return m
+    return _guardian_model(q, ans, val)
+
+
+def _guardian_model(q, ans, val):
     _load_env()
     cfg = (_cfg().get("guardian") or {})
     if not cfg.get("enabled", True):
@@ -177,7 +244,9 @@ def _record_guardian(q, run_id, g, val, ans=''):
     rec = {"schema": "dgtf.external_guardian.v1", "run_id": run_id, "question": q,
            "answer_excerpt": str(ans or "")[:500],
            "status": g.get("status"), "reason": g.get("reason"),
-           "authority": "dsh_agent_guardian", "completed_at": g.get("completed_at"),
+           "authority": "dsh_agent_guardian", "runner": g.get("runner") or "model",
+           "agent_session_id": g.get("agent_session_id") or "",
+           "completed_at": g.get("completed_at"),
            "validation_status": val.get("status"), "validation_authority": val.get("authority"),
            "rules": (val.get("deterministic") or {}).get("status"),
            "ai": ((val.get("ai") or {}).get("dsh") or {}).get("label"),
