@@ -18,6 +18,7 @@ assert 'submitSignoffPage' in js and 'submit-page' in js
 assert 'signoff-password-page' in js and 'type=\"password\"' in js
 assert 'sig-label' in js and 'sig-partial' in css
 assert '可信时间戳' in js and '_sigSummaryHtml' in js and '_sigHierarchyHtml' in js
+assert '_sigHumanEffectiveHtml' in js and '人类签署权威结论' in js
 assert 'signoff-search' in js and 'signoff-label-filter' in js and 'prev_hash' in js
 assert 'x.question' in js and 'req.question' in js
 assert '_sigOverallComment' in js and '综合评语' in js

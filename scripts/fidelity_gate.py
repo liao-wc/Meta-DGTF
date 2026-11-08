@@ -385,6 +385,8 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_pack_only_browse.py"])})
     out["checks"].append({"name": "gsm8k_slice",
                           "result": _run([PY, "scripts/test_gsm8k_slice.py"])})
+    out["checks"].append({"name": "final_acceptance_packet",
+                          "result": _run([PY, "scripts/test_final_acceptance_packet.py"])})
     out["checks"].append({"name": "answer_hierarchy",
                           "result": _run([PY, "scripts/test_answer_hierarchy.py"])})
     out["checks"].append({"name": "answer_at_stop",

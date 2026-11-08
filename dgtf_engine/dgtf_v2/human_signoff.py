@@ -160,6 +160,11 @@ def sign(request: dict, reviewer: str, label: str, comment: str = "",
            "label": str(label), "comment": str(comment or ""),
            "signed_at": datetime.now().isoformat(timespec="seconds"),
            "artifact_trace": request.get("artifact_trace") or {},
+           "final_acceptance_packet_sha": request.get("final_acceptance_packet_sha") or "",
+           "final_acceptance_status": request.get("final_acceptance_status") or "",
+           "human_quality": {"solved": "human_verified", "partial": "human_partial",
+                             "unsolved": "human_unsolved", "rejected": "human_rejected"}.get(str(label), "human_signed"),
+           "human_ready": str(label) == "solved",
            "authority": "human_signoff", "status": "signed",
            "signer_type": "human"}
     row["prev_hash"] = str((ledger[-1].get("record_hash") if ledger else "") or "")
@@ -198,6 +203,8 @@ def sign(request: dict, reviewer: str, label: str, comment: str = "",
                                            "trusted_timestamp": _ts_summary,
                                            "signature": {k: _sig.get(k) for k in ("alg", "key_id", "reviewer_hash") if k in _sig},
                                            "artifact_trace": row.get("artifact_trace") or {},
+                                           "human_quality": row.get("human_quality"),
+                                           "human_ready": row.get("human_ready"),
                                            "record_hash": row.get("record_hash")})
     (sd / (_safe(str(request.get("run_id"))) + ".json")).write_text(
         json.dumps(signed, ensure_ascii=False, indent=2), encoding="utf-8")

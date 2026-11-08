@@ -3,6 +3,31 @@
   "results": [
     {
       "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261108_143352",
+      "run_id": "20261108_143352",
+      "question": "规则如何影响创新？",
+      "answer_excerpt": "规则对创新的影响是双面的：清晰、稳定、可预期的规则降低协调成本与试错风险，为创新提供可复用的基础设施和边界；但过密、过细或惩罚偏离的规则会挤压探索空间、锁定路径、抑制异端想法。关键不在规则多少，而在规则的类型与执行方式——约束性规则（禁止什么）宜少而硬，赋能性规则（如何协作、如何验证、如何分配资源）宜开放可改；同时保留受控的例外通道与容错空间，让偏离能被试验而非被立即惩罚。规则若把\"谁可以试、试错代价谁承担、失败如何记录\"设计好，创新反而更活跃。",
+      "mode": "current",
+      "status": "pass",
+      "authority": "ai_dual_review",
+      "deterministic_status": "pass",
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案从正反两面系统阐述了规则对创新的影响机制，并给出规则类型与执行方式的设计原则，直接回应了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案从正反两面系统阐述了规则对创新的影响机制，并给出规则类型与执行方式的设计原则，直接回应了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-11-08T14:35:20"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
       "case_id": "20261108_141833",
       "run_id": "20261108_141833",
       "question": "1+1等于几？",
@@ -609,8 +634,8 @@
   ],
   "summary": {
     "status": "ready",
-    "n": 33,
+    "n": 34,
     "source": "rules at generation"
   },
-  "updated_at": "2026-11-08T14:19:12"
+  "updated_at": "2026-11-08T14:35:20"
 }

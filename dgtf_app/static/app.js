@@ -8328,7 +8328,7 @@ document.addEventListener('click', async function (e) {
 });
 
 
-let _signoffData = { pending: [], signed: [] };
+let _signoffData = { pending: [], signed: [], final_acceptance: {} };
 let _signoffView = 'pending';
 let _signoffSelected = '';
 let _signoffSignedSelected = '';
@@ -8684,6 +8684,7 @@ function selectSigned(id) {
     + '<div class="signoff-auto"><h4>综合评语</h4><p>' + _sigEsc(_sigOverallComment(row)) + '</p></div>'
     + traceHtml
     + sigHtml
+    + _sigHumanEffectiveHtml(row)
     + tsHtml
     + '<p>人类结论：<b>' + _sigEsc(row.label || '') + '</b></p>'
     + '<p>签署人：' + _sigEsc(row.reviewer || '') + '　时间：' + _sigEsc(row.signed_at || '') + '</p>'
@@ -8698,6 +8699,34 @@ function _sigHistoricalHint(x) {
   if (a.note) return '<p class="signoff-hint">历史注解：' + _sigEsc(String(a.note)) + '</p>';
   if (x && !x.answer_hierarchy) return '<p class="signoff-hint">历史记录：未包含分层答案/新字段；签名不可改写，仅只读展示。</p>';
   return '';
+}
+
+function _sigFinalAcceptanceHtml(f) {
+  if (!f || !f.schema) return '';
+  const gate = f.gate || {};
+  const pkg = f.package || {};
+  return '<div class="signoff-auto" style="border:1px solid #6a5acd;margin-bottom:10px">'
+    + '<h4>最终验收包 · ' + _sigEsc(String(f.status || '-')) + '</h4>'
+    + '<p>门禁：' + _sigEsc(String(gate.pass || '-')) + '/' + _sigEsc(String(gate.fail || '-'))
+    + '　待签：' + _sigEsc(String((f.pending || []).length))
+    + '　已签：' + _sigEsc(String(f.signed_n || 0)) + '</p>'
+    + '<p>私有包 sha256：' + _sigEsc(String(pkg.sha256 || '-')) + '</p>'
+    + '<p class="signoff-hint">请在下方待签库选择产物；签署记录会绑定此验收包哈希。</p></div>';
+}
+
+function _sigHumanEffectiveHtml(row) {
+  if (!row || !row.label) return '';
+  const table = {solved: 'human_verified', partial: 'human_partial',
+                 unsolved: 'human_unsolved', rejected: 'human_rejected'};
+  const eff = row.human_quality || table[String(row.label)] || 'human_signed';
+  const ready = (row.human_ready === true || String(row.label) === 'solved') ? 'true' : 'false';
+  const machine = (row.answer_quality || ((row.answer_summary || {}).answer_quality) || 'unverified');
+  const machineReady = ((row.answer_summary || {}).answer_ready === true) ? 'true' : 'false';
+  return '<div class="signoff-auto" style="border:1px solid #6a5acd"><h4>人类签署权威结论</h4>'
+    + '<p>人类结论：<b>' + _sigEsc(String(row.label)) + '</b>　有效质量：<b>' + _sigEsc(eff)
+    + '</b>　有效 ready：<b>' + ready + '</b></p>'
+    + '<p class="signoff-hint">机器签署前质量：' + _sigEsc(machine) + ' / ready=' + machineReady
+    + '；人类签署为最高权威，已由人类结论覆盖，不修改原始机器字段。</p></div>';
 }
 
 function _sigMeta(x) {
@@ -8799,7 +8828,7 @@ function renderSignoff() {
   const sc = document.querySelector('#signoff-signed-count');
   if (pc) pc.textContent = String(pendingAll.length);
   if (sc) sc.textContent = String(signedAll.length);
-  let h = _sigSummaryHtml(pendingAll, signedAll);
+  let h = _sigFinalAcceptanceHtml(_signoffData.final_acceptance) + _sigSummaryHtml(pendingAll, signedAll);
   h += '<div class="searchbar tight" style="margin:10px 0">'
     + '<input id="signoff-search" placeholder="筛选 run_id / 问题 / 签署人 / 备注（回车）" value="' + _sigEsc(_signoffSearch) + '" style="min-width:280px">'
     + '<select id="signoff-label-filter">'
@@ -8857,6 +8886,7 @@ function renderSignoff() {
         + '<p>record_hash：' + _sigEsc(row.record_hash || '-') + '</p>'
         + '<p>prev_hash：' + _sigEsc(row.prev_hash || '-') + '</p>'
         + '<p>答案指纹：' + _sigEsc(row.answer_sha || '-') + '</p>'
+        + (row.final_acceptance_packet_sha ? ('<p>最终验收包：' + _sigEsc(row.final_acceptance_packet_sha) + '</p>') : '')
         + '</div>'
         + '<div class="signoff-auto"><h4>产物追溯</h4>'
         + '<p>md sha256：' + _sigEsc(tr.md_sha256 || '-') + '</p>'
@@ -8902,6 +8932,7 @@ function renderSignoff() {
       + _sigHierarchyHtml(req)
       + _sigItemsHtml(req)
       + '<p>答案指纹：' + _sigEsc(req.answer_sha || '-') + '</p>'
+      + (req.final_acceptance_packet_sha ? ('<p class="signoff-hint">绑定最终验收包：' + _sigEsc(req.final_acceptance_packet_sha) + '</p>') : '')
       + '<div class="signoff-auto"><h4>人类签署</h4>'
       + '<p><label>签署人 <input id="signoff-reviewer" placeholder="姓名/标识"></label></p>'
       + '<p><label>签署密码 <input id="signoff-password" type="password" placeholder="首次签署将创建人类私钥"></label></p>'
@@ -8926,6 +8957,7 @@ async function loadSignoff() {
     const j = await api('/api/signoff/pending');
     _signoffData.pending = (j && j.pending) || [];
     _signoffData.signed = (j && j.signed) || [];
+    _signoffData.final_acceptance = (j && j.final_acceptance) || {};
     renderSignoff();
   } catch (e) {
     box.innerHTML = '<p>读取失败：' + _sigEsc(e && e.message || e) + '</p>';

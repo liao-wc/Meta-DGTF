@@ -3,6 +3,29 @@
   "results": [
     {
       "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261108_143352",
+      "question": "规则如何影响创新？",
+      "answer_excerpt": "规则对创新的影响是双面的：清晰、稳定、可预期的规则降低协调成本与试错风险，为创新提供可复用的基础设施和边界；但过密、过细或惩罚偏离的规则会挤压探索空间、锁定路径、抑制异端想法。关键不在规则多少，而在规则的类型与执行方式——约束性规则（禁止什么）宜少而硬，赋能性规则（如何协作、如何验证、如何分配资源）宜开放可改；同时保留受控的例外通道与容错空间，让偏离能被试验而非被立即惩罚。规则若把\"谁可以试、试错代价谁承担、失败如何记录\"设计好，创新反而更活跃。",
+      "status": "partial",
+      "reason": "规则验证只是形式通过（evidence_n=0）；AI双评因qwen评审失败，回退到同源的dsh-deepseek，独立性不足；外部基准not_matched也不覆盖本题。三项验证链不完整，因此只能部分通过。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-a940b5b0-0be1-4ea5-9bf5-7661c075e963",
+      "completed_at": "2026-11-08T14:35:20",
+      "validation_status": "pass",
+      "validation_authority": "ai_dual_review",
+      "rules": "pass",
+      "ai": "solved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "solved",
+        "reason": "答案从正反两面阐述了规则对创新的影响机制，并给出了规则类型与执行方式的可操作设计原则，直接回应了问题。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
       "run_id": "20261108_141833",
       "question": "1+1等于几？",
       "answer_excerpt": "1+1 等于 2。",
@@ -342,7 +365,7 @@
   ],
   "summary": {
     "status": "ready",
-    "n": 15,
+    "n": 16,
     "authority": "dsh_agent_guardian"
   },
   "records": []

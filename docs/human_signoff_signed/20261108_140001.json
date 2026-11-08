@@ -1,12 +1,12 @@
 {
   "schema": "dgtf.human_signoff_request.v1",
-  "run_id": "20261108_140201",
-  "answer_sha": "17710843d0c7d863",
+  "run_id": "20261108_140001",
+  "answer_sha": "1261147b197eb6f9",
   "question": "1+1等于几？",
-  "answer_excerpt": "1+1=2。这是标准算术（皮亚诺公理下 1 的后继为 2）下的确定结果；若指定其他数制或非同寻常的运算定义（如模 2 运算中 1+1=0），则结果随定义而变。",
+  "answer_excerpt": "1+1=2。这是标准算术（皮亚诺公理下 1 的后继为 2）下的确定结果。若采用其他约定（如二进制表示仍为 10、模 2 运算下为 0、或非标准代数结构），结果会随定义而变；在通常的十进制自然数语境中，答案为 2。",
   "answer_summary": {
     "question_type": "fact",
-    "answer": "1+1=2。这是标准算术（皮亚诺公理下 1 的后继为 2）下的确定结果；若指定其他数制或非同寻常的运算定义（如模 2 运算中 1+1=0），则结果随定义而变。",
+    "answer": "1+1=2。这是标准算术（皮亚诺公理下 1 的后继为 2）下的确定结果。若采用其他约定（如二进制表示仍为 10、模 2 运算下为 0、或非标准代数结构），结果会随定义而变；在通常的十进制自然数语境中，答案为 2。",
     "evidence_ids": [],
     "official_evidence_ids": [],
     "gaps": [],
@@ -38,19 +38,19 @@
     "answer_source": "native_at_stop",
     "answer_status": "partial_at_stop",
     "answer_contract": {
-      "tension": "未判定提问者是否在常识算术语境下提问，还是期待对‘1+1’作非标准解读（模运算、布尔代数、字符串拼接等）；两种解读给出的答案不同。",
-      "residual_risk": "若提问者实际处于模 2、二进制按位异或或字符串拼接等语境，直接回答 2 会被视为错误；本答案默认常识算术语境。",
-      "falsifier": "若提问者明确指出语境为模 2 运算、GF(2) 加法、按位异或或字符串拼接，则‘1+1=2’这一答案被证伪。"
+      "tension": "过程未产出实质候选与对撞，答案依赖标准算术约定而非过程推导；非标准数系下的多义性未被过程消解。",
+      "residual_risk": "若问题隐含非标准语境（模运算、二进制、布尔代数等），直接答 2 可能不符合提问者意图。",
+      "falsifier": "若提问明确指定非标准数系或运算定义（如模 2、二进制、布尔 OR），且该语境下 1+1≠2，则本答案被证伪。"
     },
-    "answer_generated_at": "2026-11-08T14:02:18"
+    "answer_generated_at": "2026-11-08T14:00:12"
   },
   "answer_source": "native_at_stop",
   "answer_status": "partial_at_stop",
   "answer_quality": "unverified",
   "answer_contract": {
-    "tension": "未判定提问者是否在常识算术语境下提问，还是期待对‘1+1’作非标准解读（模运算、布尔代数、字符串拼接等）；两种解读给出的答案不同。",
-    "residual_risk": "若提问者实际处于模 2、二进制按位异或或字符串拼接等语境，直接回答 2 会被视为错误；本答案默认常识算术语境。",
-    "falsifier": "若提问者明确指出语境为模 2 运算、GF(2) 加法、按位异或或字符串拼接，则‘1+1=2’这一答案被证伪。"
+    "tension": "过程未产出实质候选与对撞，答案依赖标准算术约定而非过程推导；非标准数系下的多义性未被过程消解。",
+    "residual_risk": "若问题隐含非标准语境（模运算、二进制、布尔代数等），直接答 2 可能不符合提问者意图。",
+    "falsifier": "若提问明确指定非标准数系或运算定义（如模 2、二进制、布尔 OR），且该语境下 1+1≠2，则本答案被证伪。"
   },
   "answer_hierarchy": {
     "schema": "dgtf.answer_hierarchy.v1",
@@ -76,7 +76,7 @@
           "threads": 0,
           "suspensions": 4
         },
-        "stop_reason": "预算用尽（已用 14919/10200 tokens，B 模式第 3 波），提前收尾\n  本轮显形：& 0 / 线头 0 / 悬置 4 / 探针 1\n  未生质量：lazy",
+        "stop_reason": "预算用尽（已用 13443/8500 tokens，B 模式第 3 波），提前收尾\n  本轮显形：& 0 / 线头 0 / 悬置 4 / 探针 1\n  未生质量：lazy",
         "trace_id": "layer-0"
       },
       "1": {
@@ -93,7 +93,7 @@
           "threads": 0,
           "suspensions": 0
         },
-        "stop_reason": "预算用尽（已用 14919/10200 tokens，B 模式第 3 波），提前收尾",
+        "stop_reason": "预算用尽（已用 13443/8500 tokens，B 模式第 3 波），提前收尾",
         "trace_id": "layer-1"
       },
       "both": {
@@ -110,7 +110,7 @@
           "threads": 0,
           "suspensions": 0
         },
-        "stop_reason": "预算用尽（已用 14919/10200 tokens，B 模式第 3 波），提前收尾",
+        "stop_reason": "预算用尽（已用 13443/8500 tokens，B 模式第 3 波），提前收尾",
         "trace_id": "layer-both"
       },
       "all": {
@@ -143,8 +143,8 @@
       ],
       "policy": "",
       "route_goal": "",
-      "answer": "1+1=2。这是标准算术（皮亚诺公理下 1 的后继为 2）下的确定结果；若指定其他数制或非同寻常的运算定义（如模 2 运算中 1+1=0），则结果随定义而变。",
-      "answer_sha": "5cc4e33133e48b22",
+      "answer": "1+1=2。这是标准算术（皮亚诺公理下 1 的后继为 2）下的确定结果。若采用其他约定（如二进制表示仍为 10、模 2 运算下为 0、或非标准代数结构），结果会随定义而变；在通常的十进制自然数语境中，答案为 2。",
+      "answer_sha": "22bb10dc63cb3886",
       "answer_source": "native_at_stop",
       "answer_status": "partial_at_stop",
       "answer_ready": false,
@@ -222,16 +222,16 @@
           "残余风险",
           "证伪条件"
         ],
-        "checked_chars": 79,
+        "checked_chars": 106,
         "note": "契约覆盖审计；不证明答案真实/正确"
       },
-      "completed_at": "2026-11-08T14:03:14",
+      "completed_at": "2026-11-08T14:00:30",
       "trace_id": "route"
     },
     "convergence_answer": {},
     "stop_answer": {
-      "answer": "1+1=2。这是标准算术（皮亚诺公理下 1 的后继为 2）下的确定结果；若指定其他数制或非同寻常的运算定义（如模 2 运算中 1+1=0），则结果随定义而变。",
-      "answer_sha": "5cc4e33133e48b22",
+      "answer": "1+1=2。这是标准算术（皮亚诺公理下 1 的后继为 2）下的确定结果。若采用其他约定（如二进制表示仍为 10、模 2 运算下为 0、或非标准代数结构），结果会随定义而变；在通常的十进制自然数语境中，答案为 2。",
+      "answer_sha": "22bb10dc63cb3886",
       "answer_source": "native_at_stop",
       "status": "partial_at_stop",
       "answer_ready": false,
@@ -242,8 +242,8 @@
       "trace_id": "stop"
     },
     "final": {
-      "answer": "1+1=2。这是标准算术（皮亚诺公理下 1 的后继为 2）下的确定结果；若指定其他数制或非同寻常的运算定义（如模 2 运算中 1+1=0），则结果随定义而变。",
-      "answer_sha": "5cc4e33133e48b22",
+      "answer": "1+1=2。这是标准算术（皮亚诺公理下 1 的后继为 2）下的确定结果。若采用其他约定（如二进制表示仍为 10、模 2 运算下为 0、或非标准代数结构），结果会随定义而变；在通常的十进制自然数语境中，答案为 2。",
+      "answer_sha": "22bb10dc63cb3886",
       "answer_source": "native_at_stop",
       "answer_status": "partial_at_stop",
       "answer_ready": false,
@@ -255,7 +255,7 @@
         "layer": null,
         "action": "subgoal_signal",
         "why": "oracle 未给出子目标；按当前层状态继续选择",
-        "at": "2026-11-08T14:03:14",
+        "at": "2026-11-08T14:00:30",
         "n": 0,
         "signal": "missing"
       },
@@ -264,7 +264,7 @@
         "layer": "0",
         "action": "layer_answer",
         "why": "层完成/观测时快照",
-        "at": "2026-11-08T14:03:14",
+        "at": "2026-11-08T14:00:30",
         "answer_sha": "f33fac9560aebef5",
         "counts": {
           "candidates": 0,
@@ -278,7 +278,7 @@
         "layer": "1",
         "action": "layer_answer",
         "why": "层完成/观测时快照",
-        "at": "2026-11-08T14:03:14",
+        "at": "2026-11-08T14:00:30",
         "answer_sha": "126971beca8b11ef",
         "counts": {
           "candidates": 0,
@@ -292,7 +292,7 @@
         "layer": "both",
         "action": "layer_answer",
         "why": "层完成/观测时快照",
-        "at": "2026-11-08T14:03:14",
+        "at": "2026-11-08T14:00:30",
         "answer_sha": "e301bd50d2205fb9",
         "counts": {
           "candidates": 0,
@@ -306,7 +306,7 @@
         "layer": "all",
         "action": "layer_answer",
         "why": "层完成/观测时快照",
-        "at": "2026-11-08T14:03:14",
+        "at": "2026-11-08T14:00:30",
         "answer_sha": "b0f14e3b44e633a8",
         "counts": {
           "candidates": 3,
@@ -320,23 +320,23 @@
         "layer": null,
         "action": "route_answer",
         "why": "最终路线答案",
-        "at": "2026-11-08T14:03:14",
+        "at": "2026-11-08T14:00:30",
         "route": [
           "0",
           "1",
           "both",
           "all"
         ],
-        "answer_sha": "5cc4e33133e48b22"
+        "answer_sha": "22bb10dc63cb3886"
       },
       {
         "seq": 7,
         "layer": null,
         "action": "stop_answer",
         "why": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
-        "at": "2026-11-08T14:03:14",
+        "at": "2026-11-08T14:00:30",
         "source": "native_at_stop",
-        "answer_sha": "5cc4e33133e48b22"
+        "answer_sha": "22bb10dc63cb3886"
       }
     ],
     "trace_n": 7,
@@ -346,7 +346,7 @@
       "both",
       "all"
     ],
-    "built_at": "2026-11-08T14:03:14"
+    "built_at": "2026-11-08T14:00:30"
   },
   "route": [
     "0",
@@ -377,7 +377,7 @@
     "deterministic": {
       "schema": "dgtf.external.deterministic.v1",
       "answer_present": true,
-      "answer_chars": 79,
+      "answer_chars": 106,
       "evidence_n": 0,
       "uncertainty_declared": true,
       "enabled": true,
@@ -386,11 +386,11 @@
     "ai": {
       "dsh": {
         "label": "solved",
-        "reason": "答案明确给出标准算术下1+1=2，并补充了其他定义下的可能结果，完整回答了问题。"
+        "reason": "答案明确给出通常语境下1+1=2，并正确说明其他约定下的可能结果。"
       },
       "qwen": {
         "label": "solved",
-        "reason": "答案明确给出标准算术下1+1=2，并补充了其他定义下的可能结果，完整回答了问题。",
+        "reason": "答案明确给出通常语境下1+1=2，并正确说明其他约定下的可能结果。",
         "fallback": "dsh-deepseek",
         "fallback_reason": "review_failed"
       }
@@ -406,28 +406,28 @@
       "note": "题面未匹配外部基准条目"
     },
     "guardian": {
-      "status": "partial",
+      "status": "pass",
       "self_eval": {
         "label": "solved",
-        "reason": "答案正确给出标准算术下 1+1=2，并说明在其他定义下结果可能不同，问题已解决。",
+        "reason": "在标准算术语境下，答案正确给出 1+1=2，并恰当说明其他约定下结果可能不同。",
         "explicit": true
       },
-      "reason": "规则验证通过，答案正确，但 Qwen 评审失败后回退到同源 dsh-deepseek，导致 AI 双评的独立性不足；外部基准又标为 not_matched，未覆盖本题，所以三项验证的证据链不完整，仅部分通过。",
+      "reason": "规则验证通过，AI 双评均为 solved 且一致，外部基准 not_matched 仅表示题面未匹配条目，不影响该确定答案的正确性与三项结论的一致性。",
       "authority": "dsh_agent_guardian",
       "runner": "app-dsh-headless",
-      "agent_session_id": "session-7409f17f-b838-4f3b-a909-3bd348be9e4c",
-      "completed_at": "2026-11-08T14:03:14"
+      "agent_session_id": "session-4fb04ecf-6190-485d-bd8c-1cc20855d95c",
+      "completed_at": "2026-11-08T14:00:30"
     },
     "external_validation_completed": true,
-    "completed_at": "2026-11-08T14:03:14"
+    "completed_at": "2026-11-08T14:00:30"
   },
   "artifact_trace": {
     "schema": "dgtf.artifact_trace.v1",
-    "run_id": "20261108_140201",
-    "md": "20261108_140222_11等于几.md",
-    "md_sha256": "167eaa2734115737e86ec9505ef0d341266ca5d6d0e362b8caa973fd9d410390",
-    "packed": "20261108_140222_11等于几.packed.json",
-    "packed_sha256": "8851feca316c72820db3de9a374e06b307f73f2f979c1fe59f301949a89dd6d3",
+    "run_id": "20261108_140001",
+    "md": "20261108_140017_11等于几.md",
+    "md_sha256": "422b6eb34f04b51a034f05d9b64d213bc40a11d5b21519ca20fe42d9155a7117",
+    "packed": "20261108_140017_11等于几.packed.json",
+    "packed_sha256": "d322f42827540d1cb5d7db0c1bb7cac1c946b7c90ca28a83c386d3be446cb95b",
     "git_sha": "7ea9cf0",
     "engine_version": "V2.4.0"
   },
@@ -437,7 +437,7 @@
       "deterministic": {
         "schema": "dgtf.external.deterministic.v1",
         "answer_present": true,
-        "answer_chars": 79,
+        "answer_chars": 106,
         "evidence_n": 0,
         "uncertainty_declared": true,
         "enabled": true,
@@ -446,11 +446,11 @@
       "ai": {
         "dsh": {
           "label": "solved",
-          "reason": "答案明确给出标准算术下1+1=2，并补充了其他定义下的可能结果，完整回答了问题。"
+          "reason": "答案明确给出通常语境下1+1=2，并正确说明其他约定下的可能结果。"
         },
         "qwen": {
           "label": "solved",
-          "reason": "答案明确给出标准算术下1+1=2，并补充了其他定义下的可能结果，完整回答了问题。",
+          "reason": "答案明确给出通常语境下1+1=2，并正确说明其他约定下的可能结果。",
           "fallback": "dsh-deepseek",
           "fallback_reason": "review_failed"
         }
@@ -466,20 +466,20 @@
         "note": "题面未匹配外部基准条目"
       },
       "guardian": {
-        "status": "partial",
+        "status": "pass",
         "self_eval": {
           "label": "solved",
-          "reason": "答案正确给出标准算术下 1+1=2，并说明在其他定义下结果可能不同，问题已解决。",
+          "reason": "在标准算术语境下，答案正确给出 1+1=2，并恰当说明其他约定下结果可能不同。",
           "explicit": true
         },
-        "reason": "规则验证通过，答案正确，但 Qwen 评审失败后回退到同源 dsh-deepseek，导致 AI 双评的独立性不足；外部基准又标为 not_matched，未覆盖本题，所以三项验证的证据链不完整，仅部分通过。",
+        "reason": "规则验证通过，AI 双评均为 solved 且一致，外部基准 not_matched 仅表示题面未匹配条目，不影响该确定答案的正确性与三项结论的一致性。",
         "authority": "dsh_agent_guardian",
         "runner": "app-dsh-headless",
-        "agent_session_id": "session-7409f17f-b838-4f3b-a909-3bd348be9e4c",
-        "completed_at": "2026-11-08T14:03:14"
+        "agent_session_id": "session-4fb04ecf-6190-485d-bd8c-1cc20855d95c",
+        "completed_at": "2026-11-08T14:00:30"
       },
       "external_validation_completed": true,
-      "completed_at": "2026-11-08T14:03:14"
+      "completed_at": "2026-11-08T14:00:30"
     },
     "ai": {
       "status": "pass",
@@ -487,11 +487,11 @@
       "ai": {
         "dsh": {
           "label": "solved",
-          "reason": "答案明确给出标准算术下1+1=2，并补充了其他定义下的可能结果，完整回答了问题。"
+          "reason": "答案明确给出通常语境下1+1=2，并正确说明其他约定下的可能结果。"
         },
         "qwen": {
           "label": "solved",
-          "reason": "答案明确给出标准算术下1+1=2，并补充了其他定义下的可能结果，完整回答了问题。",
+          "reason": "答案明确给出通常语境下1+1=2，并正确说明其他约定下的可能结果。",
           "fallback": "dsh-deepseek",
           "fallback_reason": "review_failed"
         }
@@ -514,5 +514,29 @@
     "rejected"
   ],
   "authority": "human_signoff",
-  "status": "pending"
+  "status": "signed",
+  "final_acceptance_packet_sha": "33e7b63263ac8a5f8ddf41859e8b879a5019f1ae8aa032798758e73d25c82eeb",
+  "final_acceptance_status": "human_signed_partial",
+  "final_acceptance_bound_at": "2026-11-08T14:38:40",
+  "reviewer": "aL",
+  "label": "partial",
+  "comment": "越来越好",
+  "signed_at": "2026-11-08T14:39:53",
+  "trusted_timestamp": {
+    "status": "rfc3161_verified",
+    "trusted": true,
+    "provider": "rfc3161",
+    "timestamp_utc": "2026-11-08T06:39:55+00:00",
+    "tsa_url": "https://freetsa.org/tsr",
+    "chain_ok": true,
+    "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验"
+  },
+  "signature": {
+    "alg": "ed25519-human",
+    "key_id": "cdaf44bdf79f462f",
+    "reviewer_hash": "0ee102f67c209e6c"
+  },
+  "human_quality": "human_partial",
+  "human_ready": false,
+  "record_hash": "13a910bfeb3c70ae5021440cb5f30104673ce14037dcf54255a2a26943010c9d"
 }
