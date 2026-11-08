@@ -47,7 +47,9 @@ def enrich_oracle_panel(result: dict) -> dict:
                     "pre_output": audit_pre_output(result)})
         result["audit_stages"] = _st
         try:
-            _mode = str(os.environ.get("DGTF_OUTPUT_SCHEDULER") or "shadow").lower()
+            # 设计：输出调度层默认实际生效（hybrid），不再默认 shadow。
+            # 需要旧行为时显式 DGTF_OUTPUT_SCHEDULER=shadow。
+            _mode = str(os.environ.get("DGTF_OUTPUT_SCHEDULER") or "hybrid").lower()
             result["output_scheduler_mode"] = _mode
             if _mode != "off":
                 from dgtf_v2.output_scheduler import schedule as _osch, dispatch as _odisp

@@ -34,11 +34,11 @@ PASSES = {
 
 ENGINE_SUPPORT = {
     "ascend": {"supported": True,
-               "reason": "当前引擎 0→1→both→all 的共同骨架；尚无显式 policy 标记"},
-    "descend": {"supported": False,
-                "reason": "引擎强制 0 先行；1 需要 0 池作上游，必须先改调度/依赖"},
-    "dialectic": {"supported": False,
-                  "reason": "每个 entry 只保留一个 view，0/1 无法重访；需多 pass view"},
+               "reason": "LayerScheduler 入口门控；默认 0→1→both→all 可执行"},
+    "descend": {"supported": True,
+                "reason": "LayerScheduler dialectic/descend 入口前缀 1→0；真实 pack effective_order 已验证 1→0→0→both→all"},
+    "dialectic": {"supported": True,
+                  "reason": "LayerScheduler + jump_stack/auto_reentry 支持重复 entry；真实 pack 已验证 1→0→0→1→both→all"},
 }
 
 
@@ -53,6 +53,6 @@ def plan(policy: str) -> dict:
             "engine_supported": bool(supports["supported"]),
             "support_reason": supports["reason"],
             "executed": False,
-            "status": "design_only",
+            "status": "executable",
             "note": "pass 计划可执行化前，不冒充已执行"}
 

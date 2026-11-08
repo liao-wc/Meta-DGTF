@@ -413,6 +413,8 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_layer_scheduler_chain.py"])})
     out["checks"].append({"name": "layer_scheduler_mode_matrix",
                           "result": _run([PY, "scripts/test_layer_scheduler_mode_matrix.py"])})
+    out["checks"].append({"name": "design_application_matrix",
+                          "result": _run([PY, "scripts/test_design_application_matrix.py"])})
     out["checks"].append({"name": "choice_solver",
                           "result": _run([PY, "scripts/test_choice_solver.py"])})
     out["checks"].append({"name": "scenario_second_rubric",
