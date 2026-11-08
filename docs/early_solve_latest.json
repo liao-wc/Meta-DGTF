@@ -1,6 +1,6 @@
 {
   "schema": "dgtf.early_solve_evidence.v1",
-  "pack": "outputs/_e2e_local\\20261108_140705_11等于几.packed.json",
+  "pack": "outputs/_e2e_local\\20261108_141855_11等于几.packed.json",
   "early_solved": true,
   "early_solved_layer": "1",
   "early_solve": {
@@ -21,13 +21,38 @@
       "answer_len": 9,
       "answer_preview": "1+1 等于 2。",
       "contract": {
-        "tension": "无实质张力；若采用非标准算术或特殊编码，结果可能不同，但按通常整数加法为 2。",
-        "residual_risk": "极低；仅在问题隐含非标准运算规则时存在歧义。",
-        "falsifier": "若在通常算术体系下能证明 1+1 不等于 2，或问题明确采用非标准规则，则本答案被证伪。"
+        "tension": "无实质张力；仅在非标准算术或重新定义符号的语境下才可能有不同约定，但按通常算术答案为 2。",
+        "residual_risk": "若问题隐含非标准数制、特殊代数系统或符号重定义，则答案可能不适用。",
+        "falsifier": "若在给定语境中 1 的定义或加法运算规则被明确重定义，且按该规则 1+1 不等于 2，则本答案被证伪。"
       },
       "strict": false
     }
   ],
+  "answer_source": "early_solve",
+  "answer_status": "early_solved_unverified",
+  "answer": "1+1 等于 2。",
+  "answer_contract": {
+    "tension": "无实质张力；仅在非标准算术或重新定义符号的语境下才可能有不同约定，但按通常算术答案为 2。",
+    "residual_risk": "若问题隐含非标准数制、特殊代数系统或符号重定义，则答案可能不适用。",
+    "falsifier": "若在给定语境中 1 的定义或加法运算规则被明确重定义，且按该规则 1+1 不等于 2，则本答案被证伪。"
+  },
+  "solve_decision": {
+    "schema": "dgtf.solve_decision.v1",
+    "stop": true,
+    "solve_stop": true,
+    "converge_stop": false,
+    "paused": false,
+    "p6_no_ckpt_checkpoint": false,
+    "budget_hit": true,
+    "action": "stop",
+    "checkpoint_only": false,
+    "route_end_reached": false,
+    "answer_contract_coverage": 0.0,
+    "thesis_converged": false,
+    "has_answer": true,
+    "reason": "问题已解决",
+    "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+  },
   "route": [
     "0",
     "1",
@@ -58,28 +83,5 @@
     "skipped": [],
     "_parallel_mode": "B",
     "_warmup_rounds": 1
-  },
-  "solve_decision": {
-    "schema": "dgtf.solve_decision.v1",
-    "stop": true,
-    "solve_stop": true,
-    "converge_stop": false,
-    "paused": false,
-    "p6_no_ckpt_checkpoint": false,
-    "budget_hit": true,
-    "action": "stop",
-    "checkpoint_only": false,
-    "route_end_reached": false,
-    "answer_contract_coverage": 0.0,
-    "thesis_converged": false,
-    "has_answer": true,
-    "reason": "问题已解决",
-    "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
-  },
-  "answer_source": "native_at_stop",
-  "answer_contract": {
-    "tension": "未判定：提问是否只取标准算术语境，还是允许在特定公理系统或非标准语境下另作解释（如模 2 运算中 1+1=0）。",
-    "residual_risk": "若提问者实际处在模算术、布尔代数或自定义运算规则下，直接答 2 可能不符合其语境。",
-    "falsifier": "若给出一个明确的运算系统，其中两个单位元相加的结果不等于二（例如模 2 加法得 0、布尔 OR 得 1），则本答案在该语境下被证伪。"
   }
 }
