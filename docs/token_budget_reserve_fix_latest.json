@@ -1,0 +1,36 @@
+{
+  "ok": true,
+  "reserve_fix": "min(60000,int(raw*0.15)); 20k->17k, 60k->51k",
+  "runs": [
+    {
+      "file": "outputs/_e2e_local\\20261108_110639_M39号墓葬疑现随葬铜鼎说明了什么.packed.json",
+      "id": "20261108_110513",
+      "raw_max_tokens": 60000,
+      "effective_stop": 51000,
+      "used_tokens": 51443,
+      "calls": 38,
+      "answer_empty": true,
+      "stop_reason": "连续 2 轮无新 &（沉淀完了）",
+      "coverage": 0.35,
+      "guardian": "partial",
+      "guardian_runner": "app-dsh-headless",
+      "external_completed": true
+    },
+    {
+      "file": "outputs/_e2e_local\\20261108_110427_M39号墓葬疑现随葬铜鼎说明了什么.packed.json",
+      "id": "20261108_110331",
+      "raw_max_tokens": 20000,
+      "effective_stop": 17000,
+      "used_tokens": 22368,
+      "calls": 17,
+      "answer_empty": true,
+      "stop_reason": "预算用尽（已用 22368/17000 tokens，B 模式第 3 波），提前收尾",
+      "coverage": 0.0,
+      "guardian": "partial",
+      "guardian_runner": "app-dsh-headless",
+      "external_completed": true
+    }
+  ],
+  "finding": "reserve fixed; native answer still empty at 60k because stop=连续2轮无新& and answer contract missing; standalone_answer is external, not native",
+  "next": "need answer-contract/standalone fallback decision or rerun larger budget"
+}

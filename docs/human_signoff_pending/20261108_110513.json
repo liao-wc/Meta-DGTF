@@ -1,0 +1,151 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "20261108_110513",
+  "answer_sha": "6ec03eac21012f6e",
+  "question": "M39号墓葬疑现随葬铜鼎说明了什么？",
+  "answer_excerpt": "**最终判断：材料不足，不能判定。**仅凭“M39号墓葬疑现随葬铜鼎”[材料未证]这一疑问性线索，不能说明墓主身份、墓葬等级、礼制意义、年代或文化属性，也不能据此推断该墓葬在考古学上的具体价值。\n\n关键理由：\n1. 材料未提供发掘报告、器物描述、出土层位、共存关系等基本信息，无法确认铜鼎是否真实存在、是否为随葬品。\n2. 铜鼎的考古意义高度依赖形制、数量、组合、墓葬规模、地域和年代背景，单一“疑现”不足以支撑解释。\n3. “疑现”本身带有不确定性，不能当作已证事实，更不能作为判断墓葬性质的核心依据。\n4. 若无可靠年代和可比材料，随葬铜鼎可能涉及礼制、身份、财富或祭祀等多种解释，不能唯一判定。\n\n**仍未证的前提：**M39确为墓葬；其中确实出土铜鼎；该铜鼎确属随葬品；铜鼎的形制、数量与组合清楚；墓葬年代、等级、地域背景及共存器物明确；存在可靠可比材料。",
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 382,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "pass"
+    },
+    "ai": {
+      "dsh": {
+        "label": "solved",
+        "reason": "答案明确指出材料不足无法判定，并系统解释了不能据此推断的原因，完整回应了问题。"
+      },
+      "qwen": {
+        "label": "solved",
+        "reason": "答案明确指出材料不足无法判定，并系统解释了不能据此推断的原因，完整回应了问题。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "pass",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "partial",
+      "self_eval": {
+        "label": "solved",
+        "reason": "答案对“疑现”材料不足的判断合理，明确拒绝过度推断。",
+        "explicit": true
+      },
+      "reason": "规则验证通过，但AI双评中Qwen评审回退、外部基准未匹配，三项验证链不完整，故仅部分通过。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-695b41c7-8bc1-43e3-9840-9c18c03fbade",
+      "completed_at": "2026-11-08T11:06:53"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-08T11:06:53"
+  },
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "20261108_110513",
+    "md": "20261108_110639_M39号墓葬疑现随葬铜鼎说明了什么.md",
+    "md_sha256": "cbcedfe46e702a55f7f509d870c92f64dc56ebe8cdb78cc7482baa9eb54985f2",
+    "packed": "20261108_110639_M39号墓葬疑现随葬铜鼎说明了什么.packed.json",
+    "packed_sha256": "192baa1215f92cafa3d72784cb3a77e1f8f2621ef2dc3705efa4ef25fef060f4",
+    "git_sha": "ca65e21",
+    "engine_version": "V2.4.0"
+  },
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 382,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "pass"
+      },
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案明确指出材料不足无法判定，并系统解释了不能据此推断的原因，完整回应了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案明确指出材料不足无法判定，并系统解释了不能据此推断的原因，完整回应了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "pass",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "partial",
+        "self_eval": {
+          "label": "solved",
+          "reason": "答案对“疑现”材料不足的判断合理，明确拒绝过度推断。",
+          "explicit": true
+        },
+        "reason": "规则验证通过，但AI双评中Qwen评审回退、外部基准未匹配，三项验证链不完整，故仅部分通过。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-695b41c7-8bc1-43e3-9840-9c18c03fbade",
+        "completed_at": "2026-11-08T11:06:53"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-08T11:06:53"
+    },
+    "ai": {
+      "status": "pass",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案明确指出材料不足无法判定，并系统解释了不能据此推断的原因，完整回应了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案明确指出材料不足无法判定，并系统解释了不能据此推断的原因，完整回应了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "hybrid",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "pending"
+}

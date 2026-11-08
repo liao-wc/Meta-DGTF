@@ -26143,8 +26143,9 @@ class MetaDGTF:
         _raw_budget = int(
             max_tokens or (self.config.get("max_tokens", 0) or 0) or 0)
         self._token_budget_raw = _raw_budget
-        _reserve = (60000 if _raw_budget >= 200000
-                    else int(_raw_budget * 0.6))
+        # 15% 安全余量，最多保留 60k；小预算不再被 60% reserve 砍半。
+        _reserve = (min(60000, int(_raw_budget * 0.15))
+                    if _raw_budget > 0 else 0)
         self._token_budget = (max(0, _raw_budget - _reserve)
                               if _raw_budget > 0 else 0)
         try:

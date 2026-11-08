@@ -1,0 +1,151 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "20261108_110331",
+  "answer_sha": "3c85573d20d4d7a6",
+  "question": "M39号墓葬疑现随葬铜鼎说明了什么？",
+  "answer_excerpt": "不能判定。仅凭所给材料，无法说明M39号墓葬“疑现随葬铜鼎”具有何种考古学意义，也不能据此推断墓主身份、等级、礼制、年代或葬俗。\n\n关键理由：\n1. “M39疑现随葬铜鼎”本身[材料未证]，材料未提供发掘记录、器物图、出土层位或共存遗物，无法确认铜鼎是否真实存在、是否确属随葬品。\n2. “疑现”只是待核实线索，不能作为判断墓葬等级、用鼎制度或社会身份的证据。\n3. 即使铜鼎最终被确认，也还需结合墓葬规模、器物组合、墓地传统和同期材料综合解释，不能单件器物直接下结论。\n4. 现有材料为空，因而最多只能提示后续需核实与补充证据，不能形成实质性判断。\n\n仍未证的前提：铜鼎确为M39号墓葬随葬品；其年代、功能与器物组合明确；M39的墓葬背景和同期比较材料充分。",
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 330,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "pass"
+    },
+    "ai": {
+      "dsh": {
+        "label": "solved",
+        "reason": "答案明确指出仅凭现有材料无法判定其考古学意义，并说明了理由和待证前提，直接回应了问题。"
+      },
+      "qwen": {
+        "label": "solved",
+        "reason": "答案明确指出仅凭现有材料无法判定其考古学意义，并解释了原因和所需证据，直接回应了问题。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "pass",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "partial",
+      "self_eval": {
+        "label": "partial",
+        "reason": "答案在材料为空时谨慎判定“不能判定”并列出待证前提，逻辑自洽，但未就“疑现随葬铜鼎”给出任何实质考古学说明，属于合理拒答而非完整解决。",
+        "explicit": true
+      },
+      "reason": "规则验证与两项AI标签表面一致，但qwen评审失败回退至同源dsh-deepseek致AI双评独立性受损、evidence_n=0且外部基准未匹配，验证链不完整。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-cc81eca9-f49a-4b51-824c-2caf8d44e094",
+      "completed_at": "2026-11-08T11:04:47"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-08T11:04:47"
+  },
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "20261108_110331",
+    "md": "20261108_110427_M39号墓葬疑现随葬铜鼎说明了什么.md",
+    "md_sha256": "8c646e1a03ffbe66dcb41622a47b73d0dade1c8edad1e0e386fd802ebbbdf6ab",
+    "packed": "20261108_110427_M39号墓葬疑现随葬铜鼎说明了什么.packed.json",
+    "packed_sha256": "1d93573963d1432a25d8a8751370671b73bc208d69e4ae74e85bbcab724f9506",
+    "git_sha": "ca65e21",
+    "engine_version": "V2.4.0"
+  },
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 330,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "pass"
+      },
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案明确指出仅凭现有材料无法判定其考古学意义，并说明了理由和待证前提，直接回应了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案明确指出仅凭现有材料无法判定其考古学意义，并解释了原因和所需证据，直接回应了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "pass",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "partial",
+        "self_eval": {
+          "label": "partial",
+          "reason": "答案在材料为空时谨慎判定“不能判定”并列出待证前提，逻辑自洽，但未就“疑现随葬铜鼎”给出任何实质考古学说明，属于合理拒答而非完整解决。",
+          "explicit": true
+        },
+        "reason": "规则验证与两项AI标签表面一致，但qwen评审失败回退至同源dsh-deepseek致AI双评独立性受损、evidence_n=0且外部基准未匹配，验证链不完整。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-cc81eca9-f49a-4b51-824c-2caf8d44e094",
+        "completed_at": "2026-11-08T11:04:47"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-08T11:04:47"
+    },
+    "ai": {
+      "status": "pass",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案明确指出仅凭现有材料无法判定其考古学意义，并说明了理由和待证前提，直接回应了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案明确指出仅凭现有材料无法判定其考古学意义，并解释了原因和所需证据，直接回应了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "hybrid",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "pending"
+}
