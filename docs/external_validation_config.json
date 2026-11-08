@@ -2,14 +2,13 @@
   "rules": {
     "enabled": true,
     "require_answer": true,
-    "require_evidence": false,
-    "require_uncertainty": false
+    "require_evidence": true,
+    "require_uncertainty": true
   },
   "ai": {
     "enabled": true,
     "reviewers": [
-      "dsh",
-      "qwen"
+      "dsh"
     ],
     "sample_size": 5,
     "auto": false,
@@ -20,7 +19,7 @@
   "benchmark": {
     "enabled": true,
     "min_records": 5,
-    "source": "external:GSM8K-public-mini-v1",
+    "source": "external:custom",
     "authority": "external_reference"
   },
   "guardian": {

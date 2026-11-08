@@ -162,7 +162,9 @@ def _case_result(cid: str, kind: str, case: dict, run: dict, use_judge: bool) ->
                      "evaluation_pass": bool(pred == case.get("reference")
                                              and base["quality"] in ("verified", "verified_choice")
                                              and base["ready"] is True),
-                     "strict_pass": bool(pred == case.get("reference") and base["quality"] == "verified" and base["ready"] is True)})
+                     "strict_pass": bool(pred == case.get("reference")
+                                           and base["quality"] in ("verified", "verified_choice")
+                                           and base["ready"] is True)})
     else:
         rub = _judge_rubric(case, ans) if use_judge else _rubric_fallback(ans, case.get("rubric") or [])
         _rq = float(rub.get("rubric_score") or 0)

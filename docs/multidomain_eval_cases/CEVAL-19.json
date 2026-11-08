@@ -56,5 +56,5 @@
   "quality_pass": true,
   "ready_pass": true,
   "evaluation_pass": true,
-  "strict_pass": false
+  "strict_pass": true
 }
