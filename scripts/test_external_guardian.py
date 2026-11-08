@@ -23,7 +23,7 @@ for d in ('docs/human_signoff_pending','docs/human_signoff_signed'):
 assert reqs, 'guardian-completed run has no human request'
 ui=json.loads((ROOT/'docs/external_guardian_selfeval_ui_latest.json').read_text(encoding='utf-8'))
 assert ui.get('ok') and ui.get('signoff_detail') is True
-eng=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py').read_text(encoding='utf-8')
+eng=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py').read_text(encoding='utf-8')
 assert 'external_guardian_not_completed' in eng
 page=json.loads((ROOT/'docs/external_guardian_page_latest.json').read_text(encoding='utf-8'))
 assert page.get('ok') and page.get('tab') and page.get('fields',0)>=5 and page.get('library_rows',0)>=1 and page.get('detail_ok')

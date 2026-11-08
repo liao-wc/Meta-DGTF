@@ -34,7 +34,7 @@ forced2=LayerScheduler('如何理解创造与秩序的关系？', route=['0','1'
 forced2.mark_forced('both')
 dec2=forced2.before_layer('both', {})
 assert dec2['action']=='run', dec2
-engine=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py').read_text(encoding='utf-8')
+engine=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py').read_text(encoding='utf-8')
 assert 'auto_request(entry)' in engine
 assert 'mark_forced(_p)' in engine
 assert 'DGTF_JUMP_AUTO' in engine

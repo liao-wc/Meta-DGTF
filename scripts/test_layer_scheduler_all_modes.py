@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 ROOT=Path('.').resolve(); sys.path.insert(0,str(ROOT/'dgtf_engine'))
 from dgtf_v2.layer_state_machine import LayerScheduler
-src=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py').read_text(encoding='utf-8')
+src=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py').read_text(encoding='utf-8')
 # 1. 统一入口在模式分派之前
 assert 'self._ls_init_global(question, route)' in src
 assert src.index('self._ls_init_global(question, route)') < src.index('_resume_serial = bool(')

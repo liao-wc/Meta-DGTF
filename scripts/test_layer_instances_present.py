@@ -3,7 +3,7 @@
 import json, re
 from pathlib import Path
 ROOT=Path('.').resolve()
-s=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py').read_text(encoding='utf-8')
+s=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py').read_text(encoding='utf-8')
 assert re.search(r'self\.pools\s*:\s*Dict\[str,\s*Pool\]\s*=\s*\{', s), 'pools declaration missing'
 for layer in ('0','1','both','all'):
     assert '"%s": Pool()' % layer in s, layer

@@ -103,7 +103,7 @@ def audit() -> dict:
     return {
         "schema": "dgtf.release_readiness.v1",
         "app_version": (_m.group(1) if _m else ""),
-        "engine_version": "V2.4.0",
+        "engine_version": "V2.4.1",
         "gate": {"pass": gate.get("pass"), "fail": gate.get("fail")},
         "claims": {"ok": claims.get("ok"), "n": claims.get("n"),
                    "counts": claims.get("counts")},

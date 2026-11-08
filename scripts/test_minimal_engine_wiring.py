@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 ROOT=Path('.').resolve(); sys.path.insert(0,str(ROOT/'dgtf_engine'))
 from dgtf_v2.minimal_spiral import decide_from_round_log
-src=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py').read_text(encoding='utf-8')
+src=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py').read_text(encoding='utf-8')
 assert 'DGTF_MINIMAL_SPIRAL' in src and 'decide_from_round_log' in src
 rows=[{'new_amps':3,'new_threads':1},{'new_amps':0,'new_threads':0}]
 d=decide_from_round_log(rows,max_rounds=3)

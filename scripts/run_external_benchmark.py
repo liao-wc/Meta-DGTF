@@ -3,7 +3,7 @@
 import argparse, hashlib, json, re, subprocess, sys, time
 from pathlib import Path
 ROOT=Path('.').resolve()
-ENGINE=ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py'
+ENGINE=ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py'
 CONFIG=ROOT/'configs/本地模型-全链路.yaml'
 
 def norm(x):

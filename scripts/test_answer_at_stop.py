@@ -22,7 +22,7 @@ try:
     assert out2.get('ok') and r2['answer_summary']['answer_source']=='external_synthesis_fallback'
 finally:
     a._call=orig
-src=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py').read_text(encoding='utf-8')
+src=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py').read_text(encoding='utf-8')
 assert 'answer_at_stop import synthesize' in src
 assert src.find('answer_at_stop import synthesize') < src.find('from dgtf_v2.engine_bridge import enrich_oracle_panel')
 print('TOTAL 0 FAIL answer at stop: native contract + external fallback before external validation')

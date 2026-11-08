@@ -1,68 +1,68 @@
 {
  "schema": "dgtf.release_process.v1",
- "ts": 1793781703.2201142,
- "iso": "2026-11-04T16:41:43",
- "engine": "dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.3.1.py",
- "engine_version": "2.3.1",
- "app_version": "2.3.4",
+ "ts": 1794132724.0332026,
+ "iso": "2026-11-08T18:12:04",
+ "engine": "dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.4.1.py",
+ "engine_version": "2.4.1",
+ "app_version": "2.4.1",
  "pre_tag": true,
  "post_tag": false,
- "passed": 32,
- "failed": 0,
- "na": 2,
+ "passed": 24,
+ "failed": 9,
+ "na": 3,
  "checks": [
   {
    "name": "引擎动态发现",
    "status": "PASS",
-   "detail": "Meta-DGTF-V2.3.1.py（V2.3.1）"
+   "detail": "Meta-DGTF-V2.4.1.py（V2.4.1）"
   },
   {
    "name": "App find_engine 对齐",
    "status": "PASS",
-   "detail": "Meta-DGTF-V2.3.1.py"
+   "detail": "Meta-DGTF-V2.4.1.py"
   },
   {
    "name": "dgtf_config.yaml 头",
    "status": "PASS",
-   "detail": "2.3.1"
+   "detail": "2.4.1"
   },
   {
    "name": "NAMING 当前版本",
    "status": "PASS",
-   "detail": "2.3.1"
+   "detail": "2.4.1"
   },
   {
    "name": "README 当前版本",
    "status": "PASS",
-   "detail": "2.3.1"
+   "detail": "2.4.1"
   },
   {
    "name": "PROJECT_MAP 生产入口",
    "status": "PASS",
-   "detail": "2.3.1"
+   "detail": "2.4.1"
   },
   {
    "name": "PROJECT_LAYOUT 生产入口",
    "status": "PASS",
-   "detail": "2.3.1"
+   "detail": "2.4.1"
   },
   {
    "name": "Pages 引擎版本",
    "status": "PASS",
-   "detail": "2.3.1"
+   "detail": "2.4.1"
   },
   {
-   "name": "发布产物存在：V2.3.1-发布报告.md",
+   "name": "发布产物存在：V2.4.1-发布报告.md",
    "status": "PASS",
    "detail": ""
   },
   {
-   "name": "发布产物存在：V2.3.1-收束报告.md",
+   "name": "发布产物存在：V2.4.1-收束报告.md",
    "status": "PASS",
    "detail": ""
   },
   {
-   "name": "发布产物存在：V2.3.1.md",
+   "name": "发布产物存在：V2.4.1.md",
    "status": "PASS",
    "detail": ""
   },
@@ -79,47 +79,47 @@
   {
    "name": "状态快照含本版",
    "status": "PASS",
-   "detail": "项目状态快照_20261104.md"
+   "detail": "项目状态快照_20261108.md"
   },
   {
    "name": "App 版本一致性",
    "status": "PASS",
-   "detail": "App 2.3.4"
+   "detail": "App 2.4.1"
   },
   {
-   "name": "fast_gate 证据新鲜且全绿",
-   "status": "PASS",
-   "detail": "2026-11-04T16:19:25"
+   "name": "fast_gate 证据新鲜",
+   "status": "FAIL",
+   "detail": "过旧（93.6h > 24h）：docs/fast_gate_latest.json"
   },
   {
-   "name": "v2_tests 证据新鲜且全绿",
-   "status": "PASS",
-   "detail": "2026-11-04T16:23:14"
+   "name": "v2_tests 证据新鲜",
+   "status": "FAIL",
+   "detail": "过旧（97.8h > 24h）：docs/v2_tests_latest.json"
   },
   {
-   "name": "app_selftest 证据新鲜且全绿",
-   "status": "PASS",
-   "detail": "2026-11-04T16:27:00"
+   "name": "app_selftest 证据新鲜",
+   "status": "FAIL",
+   "detail": "过旧（78.8h > 24h）：docs/app_selftest_latest.json"
   },
   {
-   "name": "acceptance 证据新鲜且全绿",
-   "status": "PASS",
-   "detail": "2026-11-04T16:40:56"
+   "name": "acceptance 证据新鲜",
+   "status": "FAIL",
+   "detail": "过旧（97.5h > 24h）：docs/acceptance_latest.json"
   },
   {
    "name": "fast_gate 引擎版本",
-   "status": "PASS",
-   "detail": "2.3.1"
+   "status": "FAIL",
+   "detail": "'2.3.1' != '2.4.1'"
   },
   {
    "name": "证据时序（不早于当前引擎构件）",
-   "status": "PASS",
-   "detail": ""
+   "status": "FAIL",
+   "detail": "V2:早 351775s；fast_gate:早 336504s；acceptance:早 350714s；app_selftest:早 283495s；probe:早 352609s"
   },
   {
    "name": "四层初衷保真门禁证据",
    "status": "PASS",
-   "detail": "2026-11-04 16:41:41"
+   "detail": "2026-11-08 18:09:50"
   },
   {
    "name": "README ↔ v2_tests 数字",
@@ -143,28 +143,28 @@
   },
   {
    "name": "四层 probe 全绿且版本对齐",
-   "status": "PASS",
+   "status": "FAIL",
    "detail": "pass=82 fail=0 engine=V2.3.1"
   },
   {
    "name": "git 标签可读",
    "status": "PASS",
-   "detail": "336 个标签"
+   "detail": "339 个标签"
   },
   {
-   "name": "V2.3.1",
+   "name": "V2.4.1",
    "status": "N/A",
    "detail": "pre-tag 模式：尚未打（commit 后 --post-tag 复核）"
   },
   {
-   "name": "engine-V2.3.1",
+   "name": "engine-V2.4.1",
    "status": "N/A",
    "detail": "pre-tag 模式：尚未打（commit 后 --post-tag 复核）"
   },
   {
-   "name": "app-V2.3.4",
-   "status": "PASS",
-   "detail": "App 未变版时标签指向其发布提交，不移动"
+   "name": "app-V2.4.1",
+   "status": "N/A",
+   "detail": "pre-tag 模式：App 标签待复核"
   },
   {
    "name": "file_integrity",
@@ -179,8 +179,18 @@
   {
    "name": "dsh_loop_check PASS 项",
    "status": "PASS",
-   "detail": "6 项"
+   "detail": "4 项"
+  },
+  {
+   "name": "dsh_loop_check B.  最新真跑离线质量门预检  run_20261107_124",
+   "status": "FAIL",
+   "detail": "[FAIL] B.  最新真跑离线质量门预检  run_20261107_124712_24616_38b3968d_强追溯验证.packed.json ⇒   - G5 质量门 quality：answer_quality=unverified（要求 verified）"
+  },
+  {
+   "name": "dsh_loop_check E.  最新真跑联网/工具调用遥测  最新 run_2026110",
+   "status": "FAIL",
+   "detail": "[FAIL] E.  最新真跑联网/工具调用遥测  最新 run_20261107_124712_24616_38b3968d_强追溯验证.packed.json ⇒ web_enabled=False tools=0 search=0 fetch=0；窗口 8 份中有联网活动 0 份；flags=3 条"
   }
  ],
- "ok": true
+ "ok": false
 }

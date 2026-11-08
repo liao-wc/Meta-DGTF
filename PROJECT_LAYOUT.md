@@ -9,7 +9,7 @@
     dgtf_engine/     V1/V2 引擎总目录
       dgtf_v1/       V1 引擎/报告/脚本/夹具/备份
       dgtf_v2/       V2 三平面核心
-        engine/      V2 生产入口：Meta-DGTF-V2.3.1.py
+        engine/      V2 生产入口：Meta-DGTF-V2.4.1.py
     docs/            设计与发布文档（含 docs/index.html 静态门户、docs/releases/ 发布说明）
       releases/      每版公开发布说明 V<版本>.md + App 发布说明
       releases/history/  历史发布/收束报告（118 个版本 / 234 份，INDEX.md 为索引）
@@ -93,7 +93,7 @@
 
 - V2 生产入口：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.3.1.py
 - App：2.4.1（本地链路两段守护 + /api/health local_chain 读数 + 本地档预设 + 道生专属模式 + 三体动态计划 + 预算守卫 + DSH 实时视图 + 读数缓存 + V2 帕累托图 + BGE 缓存）
-- Engine：2.3.1（版本同步，行为同 V2.3.0）
+- Engine：2.4.1（状态机/遍历/输出调度全链路）
 - V2 tests：70 / 70 文件 PASS（1163 项检查；含 stage 登记 10 / 四层目标契约 58 / 题型判定 / 元层清算 / 判定审计 / 帕累托判据）
 - F5：生成机制完成
 - 历史融合：178 个版本 / 17 条能力轴 / readiness 1.00
