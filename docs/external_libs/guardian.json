@@ -3,6 +3,75 @@
   "results": [
     {
       "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261109_033035",
+      "question": "道是什么",
+      "answer_excerpt": "直接回答：这一圈能定下来的只有一条：把「道是什么」当成一个待指认的对象来问，和「道」在汉语里实际是路、通、言说这类带方向的动词性用法，这两件事对不上；而这不是靠再想一层能消掉的，是问法本身带来的。所以本层不给出道的定义，也不假装已经答了。\n\n整合后的回答：\n- 这一圈能定下来的只有一条：把「道是什么」当成一个待指认的对象来问，和「道」在汉语里实际是路、通、言说这类带方向的动词性用法，这两件事对不上；而这不是靠再想一层能消掉的，是问法本身带来的。所以本层不给出道的定义，也不假装已经答了。\n\n已确定：\n- 这一圈能定下来的只有一条：把「道是什么」当成一个待指认的对象来问，和「道」在汉语里实际是路、通、言说这类带方向的动词性用法，这两件事对不上；而这不是靠再想一层能消掉的，是问法本身带来的。所以本层不给出道的定义，也不假装已经答了。\n\n未判定/空白：\n- 无外部证据、无上游结论，任何此类断言都是凭空的；保持悬置，不在此处凑答案。\n- 本圈没有可核实的文本依据，引了就是编；留到有据时再碰。\n- 本层无任何据可落，追下去只能编；且该争在问法未澄清前无法判定，先悬置。\n\n保留张力：\n- 暂无\n\n残",
+      "status": "fail",
+      "reason": "规则因 evidence_n=0 判 fail、AI 双评均 unsolved、GSM8K 基准 not_matched 未覆盖本题，三项虽齐但基准缺位且 qwen 为同源回退，整体不通过。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-4fc87b48-01bc-4f6b-a3c6-4890e2347268",
+      "completed_at": "2026-11-09T03:32:18",
+      "validation_status": "fail",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "unsolved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案只质疑「道是什么」的问法预设并明确拒绝给出定义，未实质回答道是什么。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261109_032627",
+      "question": "测试六视角：什么是道",
+      "answer_excerpt": "直接回答：在元层问“什么是道”，能给的只有结构判断：道不是六视角里任何一个视角的对象，而是六视角彼此对撞后剩下的那个不可通约处。此处未生：道的内容本身没有据，不能编。\n\n整合后的回答：\n- 在元层问“什么是道”，能给的只有结构判断：道不是六视角里任何一个视角的对象，而是六视角彼此对撞后剩下的那个不可通约处。此处未生：道的内容本身没有据，不能编。\n\n已确定：\n- 在元层问“什么是道”，能给的只有结构判断：道不是六视角里任何一个视角的对象，而是六视角彼此对撞后剩下的那个不可通约处。此处未生：道的内容本身没有据，不能编。\n\n未判定/空白：\n- 本层只判候选是否被锚点触及，不进入义理判定；且外部证据为空，无可引据。\n- 当前只在本层（0·阴）摊开未显形面，其余视角未展开，此处未生。\n- 问题锚点只触及「道」这个词的显形用法，还没触及它是否有统一所指；此时给定义是钉死，不是摊开。\n- 问题里只说「六视角」，没有列出；此处无据，不猜。\n\n保留张力：\n- 暂无\n\n残余风险：\n- 把结构判断误当成内容回答，读者以为已经回答了“什么是道”\n- 六视角本身若划分不当，对撞只会放大划分错误\n- “此处未生”",
+      "status": "partial",
+      "reason": "规则验证因 evidence_n=0 而判罚不通过；AI 双评均为 partial，且 Qwen 回退到同源的 deepseek，导致独立性不足；GSM8K 外部基准 not_matched，未覆盖本题；三项虽均有返回，但不完整也不一致，因此整体只能判 partial。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-b76e758f-3d33-4223-aa69-7b59be5a6cc2",
+      "completed_at": "2026-11-09T03:28:08",
+      "validation_status": "partial",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "partial",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "partial",
+        "reason": "答案只给出“道是六视角对撞后剩下的不可通约处”这一结构判断，并诚实悬置了道的内容，没有正面界定“道”，也没有展开六视角，因此只部分回应了问题。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261109_031356",
+      "question": "你好",
+      "answer_excerpt": "直接回答：你好！有什么可以帮你的吗？\n\n整合后的回答：\n- 你好！有什么可以帮你的吗？\n\n已确定：\n- 你好！有什么可以帮你的吗？\n\n未判定/空白：\n- 用户仅问候，无具体任务信息\n- 用户仅问候，无具体任务信息\n- 需求尚未明确，无法进入实质处理\n- 用户仅问候，无具体任务信息\n- 需求尚未明确，无法进入实质处理\n\n保留张力：\n- 暂无\n\n残余风险：\n- 尚无外部证据闭环，结论仍可能被新证据推翻\n\n证伪条件：如果你提出具体任务或问题，我会据此调整回复内容。",
+      "status": "partial",
+      "reason": "规则验证因 evidence_n=0 且 require_evidence=true 判为 fail，与 AI 双评均判 solved 的结果相互冲突；qwen 实际由同源的 dsh-deepseek 回退（review_failed），并非独立双评；外部基准 GSM8K 与问候语并不适配，状态为 not_matched。三项验证虽然齐全，但不完整也不一致，所以整体只能判为 partial。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-b72013d6-2a11-428a-8687-018bccadc86a",
+      "completed_at": "2026-11-09T03:14:26",
+      "validation_status": "pass",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "solved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "solved",
+        "reason": "用户只是向你问候，回答以友好问候回应并主动询问需求，已恰当完成这一轮。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
       "run_id": "20261109_030739",
       "question": "测试日志显示：什么是道",
       "answer_excerpt": "直接回答：“道”在测试日志语境下指系统或流程的根本运行规律与基准路径，而非具体报错项。\n\n整合后的回答：\n- “道”在测试日志语境下指系统或流程的根本运行规律与基准路径，而非具体报错项。\n\n已确定：\n- “道”在测试日志语境下指系统或流程的根本运行规律与基准路径，而非具体报错项。\n\n未判定/空白：\n- 定义即固化，与道的不可言说性相悖，暂悬置\n\n保留张力：\n- 暂无\n\n残余风险：\n- 日志上下文不足，无法确认“道”是否为特定模块名或测试用例标识\n\n证伪条件：若日志中出现“道”作为字段名、用例名或错误码，则其含义应改为该标识的具体定义",
@@ -1906,7 +1975,7 @@
   ],
   "summary": {
     "status": "ready",
-    "n": 83,
+    "n": 86,
     "authority": "dsh_agent_guardian"
   },
   "records": []

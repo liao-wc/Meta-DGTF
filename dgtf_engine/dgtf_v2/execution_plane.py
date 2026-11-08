@@ -423,8 +423,9 @@ class V2NativeLayerExecutor:
 class V2StandaloneLayerExecutor:
     """B 收口：不依赖 V1 引擎的 standalone 层执行器。"""
 
-    def __init__(self, llm: Any):
+    def __init__(self, llm: Any, use_v1_prompts: bool = True):
         self.llm = llm
+        self.use_v1_prompts = bool(use_v1_prompts)
         self.pools: dict[str, dict] = {}
 
     @staticmethod
@@ -451,16 +452,40 @@ class V2StandaloneLayerExecutor:
                 out["closure"] = dict(b["closure"])
         if b.get("rendered"):
             out["rendered"] = str(b["rendered"])
+        _p = list(out.get("_perspectives") or []) + list(b.get("_perspectives") or [])
+        if _p:
+            out["_perspectives"] = list(dict.fromkeys(str(x) for x in _p))
         return out
 
     def execute_round(self, entry: str, round_no: int, prior: dict,
                      ctx: dict) -> dict:
-        """执行单圈，返回本轮原始 JSON；不决定是否继续。"""
-        system, schema = _NATIVE_PROMPTS.get(
-            entry, ("你是 V2 执行平面生成器。只输出 JSON。", '{"rendered":"摘要"}'))
+        """执行单圈：优先走 V1 六视角移植版；每圈两次视角生成后合并。"""
         question = str(ctx.get("question") or "")
         _ev = str(ctx.get("evidence_text") or "").strip()
         _fact = str(ctx.get("fact_hint") or "").strip()
+        _total = int(ctx.get("round_total") or round_no or 1)
+        if self.use_v1_prompts:
+            try:
+                from dgtf_v2.v1_prompt_port import build_round_prompts
+                _prompts = build_round_prompts(
+                    entry, round_no, _total, question, _ev, _fact, prior, ctx)
+            except Exception:  # noqa: BLE001
+                _prompts = []
+            if _prompts:
+                data = {}
+                for _label, _system, _user in _prompts:
+                    raw = self.llm.call(
+                        _system, _user, 0.3, 1800, json_mode=True,
+                        stage="v2_standalone_%s_%s" % (entry, _label),
+                        cost_stage="v2_standalone_%s" % entry,
+                        images=ctx.get("images"), tools=ctx.get("tools"))
+                    data = self._merge(entry, data, _parse_json_obj(raw))
+                    data.setdefault("_perspectives", [])
+                    data["_perspectives"].append(_label)
+                return data
+        # fallback：短 JSON 模板
+        system, schema = _NATIVE_PROMPTS.get(
+            entry, ("你是 V2 执行平面生成器。只输出 JSON。", '{"rendered":"摘要"}'))
         user = ("【问题】\n%s\n\n【本层】%s\n【第 %d 圈】\n\n"
                 "%s%s"
                 "严格输出 JSON，结构：\n%s\n"
@@ -487,6 +512,8 @@ class V2StandaloneLayerExecutor:
                 "rendered": str(data.get("rendered") or data.get("synthesis") or
                                 str((data.get("closure") or {}).get("decision") or ""))[:2000],
                 "provenance": ["v2_standalone:%s:%d" % (entry, int(rounds_run))]}
+        if data.get("_perspectives"):
+            view["_perspectives"] = list(data.get("_perspectives") or [])
         if entry == "0":
             view.update(candidates=list(data.get("candidates") or []),
                         amps=list(data.get("amps") or []),
@@ -622,6 +649,18 @@ class V2ExecutionPlane:
                     target = max(1, int(_nr))
                 except (TypeError, ValueError):
                     pass
+            ctx["round_total"] = int(target)
+            try:
+                _ups = []
+                for _e, _v in (results or {}).items():
+                    if isinstance(_v, dict):
+                        _t = str(_v.get("rendered") or _v.get("collision") or
+                                 _v.get("manifest") or "")[:600]
+                        if _t:
+                            _ups.append("[%s] %s" % (_e, _t))
+                ctx["upstream_text"] = "\n".join(_ups)[:5000]
+            except Exception:  # noqa: BLE001
+                ctx["upstream_text"] = ""
             one = ex.execute_round(entry, r, data, ctx)
             data = ex.merge_round(entry, data, one)
             done = r
