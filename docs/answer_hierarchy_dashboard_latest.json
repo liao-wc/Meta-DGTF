@@ -1,0 +1,7 @@
+{
+  "ok": true,
+  "card_len": 698,
+  "excerpt": "分层答案 · 过程轨迹\n20261108_115519_M39号墓葬疑现随葬铜鼎说明了什么.packed.json · 6 条\n子层 状态 快照字数 计数\n0 completed 1425 {\"candidates\":1,\"amps\":0,\"threads\":0,\"suspensions\":1}\n1 completed 522 {\"candidates\":0,\"amps\":0,\"threads\":0,\"suspensions\":0}\nboth completed 525 {\"candidates\":0,\"amps\":0,\"threads\":0,\"suspensions\":0}\nall completed 518 {\"candidates\":0,\"amps\":0,\"threads\":0,\"suspensions\":0}\n路线答案：partial_route　route=0,1,both,all　source=native_at_stop\n停止答案：partial_at_stop　source=native_at_stop\n#1 [0] layer_answer — 层完成/观测时快照\n#2 [1] layer_answer — 层完成/观测时快照\n#3 [both] layer_answer — 层完成/观测时快照\n#4 [all] layer_answer — 层完成/观测时快照\n#5 [route] route_answer — 最终路线答案\n#6 [route] stop_answer — 过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+  "screenshot": "docs/answer_hierarchy_dashboard_latest.png",
+  "source": "App 读数台 dash-stats · dash-hierarchy-readout"
+}

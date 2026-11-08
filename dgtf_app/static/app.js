@@ -2852,7 +2852,9 @@ function renderDash(d) {
       + '<span class="chip">Live 读数 · 14 类</span>'
       + '<span class="dash-cap-note">加载中…</span></div></div>';
   box.innerHTML = rows.join('') + _rHtml + _fidHtml
-    + '<div id="dash-live-readout">' + _liveHtml + '</div>' + _reHtml + _capHtml;
+    + '<div id="dash-live-readout">' + _liveHtml + '</div>'
+    + '<div id="dash-hierarchy-readout"></div>'
+    + _reHtml + _capHtml;
   const asof = $('#stats-asof');
   if (asof) asof.textContent = new Date().toLocaleTimeString('zh-CN', { hour12: false });
 }
@@ -2953,6 +2955,49 @@ function liveReadoutHtml(d) {
   return html + '</div>';
 }
 
+function hierarchyReadoutHtml(d) {
+  if (!d || !d.ok) return '';
+  const ah = d.hierarchy || {};
+  if (!ah.schema) return '';
+  const sl = ah.sublayers || {};
+  let rows = '';
+  Object.keys(sl).forEach(function (k) {
+    const x = sl[k] || {};
+    rows += '<tr><td>' + esc(k) + '</td><td>' + esc(String(x.status || '-')) + '</td><td>'
+      + esc(String((x.answer || '').length)) + '</td><td>'
+      + esc(JSON.stringify(x.counts || {})) + '</td></tr>';
+  });
+  const ra = ah.route_answer || {};
+  const ca = ah.convergence_answer || {};
+  const sa = ah.stop_answer || {};
+  let trace = (ah.trace || []).slice(0, 12).map(function (x) {
+    return '<li>#' + esc(String(x.seq || '')) + ' [' + esc(String(x.layer || 'route'))
+      + '] ' + esc(String(x.action || '')) + (x.why ? (' — ' + esc(String(x.why))) : '') + '</li>';
+  }).join('');
+  return '<div class="dash-readout"><div class="dash-cap-head">'
+    + '<span class="chip">分层答案 · 过程轨迹</span>'
+    + '<span class="dash-cap-note">' + esc(String(d.name || '')) + ' · '
+    + esc(String(ah.trace_n || 0)) + ' 条</span></div>'
+    + '<table style="width:100%;margin-top:6px;border-collapse:collapse">'
+    + '<thead><tr><th>子层</th><th>状态</th><th>快照字数</th><th>计数</th></tr></thead><tbody>'
+    + rows + '</tbody></table>'
+    + '<div style="margin-top:6px">路线答案：' + esc(String(ra.status || '-'))
+    + '　route=' + esc(String(ra.route || '-')) + '　source=' + esc(String(ra.answer_source || '-')) + '</div>'
+    + (Object.keys(ca).length ? ('<div>收敛答案：' + esc(String(ca.status || '-')) + '　ready=' + esc(String(ca.answer_ready)) + '</div>') : '')
+    + (Object.keys(sa).length ? ('<div>停止答案：' + esc(String(sa.status || '-')) + '　source=' + esc(String(sa.answer_source || '-')) + '</div>') : '')
+    + (trace ? ('<ul style="margin:6px 0 0 18px">' + trace + '</ul>') : '')
+    + '</div>';
+}
+
+async function loadHierarchyReadout() {
+  const box = document.getElementById('dash-hierarchy-readout');
+  if (!box) return;
+  try {
+    const d = await api('/api/readout/hierarchy/latest');
+    box.innerHTML = hierarchyReadoutHtml(d);
+  } catch (_) { box.innerHTML = ''; }
+}
+
 async function loadLatestReadout() {
   const box = document.getElementById('dash-live-readout');
   if (!box) return;
@@ -2964,15 +3009,21 @@ async function loadLatestReadout() {
 
 async function loadDash() {
   try {
+    const _sb = $('#stats-body');
+    if (_sb && !_sb.querySelector('#dash-hierarchy-readout') && !_sb.querySelector('.dash-readout')) {
+      _sb.innerHTML = '<div class="muted">读数加载中…</div><div id="dash-hierarchy-readout"></div>';
+      loadHierarchyReadout();
+    }
     const d = await api('/api/dashboard?fresh=1');
     dashData = d;
     renderDash(d);
     renderHistory(d.tasks, d.history);
+    loadHierarchyReadout();
     if (!d.live_readout || !d.live_readout.ok) loadLatestReadout();
     if (window._liveReadoutTimer) clearInterval(window._liveReadoutTimer);
     window._liveReadoutTimer = setInterval(function () {
       const panel = document.getElementById('dash-stats');
-      if (panel && panel.classList.contains('active')) loadLatestReadout();
+      if (panel && panel.classList.contains('active')) { loadLatestReadout(); loadHierarchyReadout(); }
     }, 30000);
   } catch (e) {
     const box = $('#stats-body');

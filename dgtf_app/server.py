@@ -196,6 +196,38 @@ def _latest_readout_payload(force: bool = False) -> dict:
         return {"ok": False, "error": str(exc)}
 
 
+_HIER_CACHE = {"ts": 0.0, "payload": None}
+
+
+def _latest_hierarchy_payload(force: bool = False) -> dict:
+    """读数台独立分层卡：取最近一个含 answer_hierarchy 的产物（含子目录）。"""
+    import time as _ht
+    now = _ht.time()
+    if (not force and isinstance(_HIER_CACHE.get("payload"), dict)
+            and now - float(_HIER_CACHE.get("ts") or 0.0) < 15.0):
+        return _HIER_CACHE["payload"]
+    try:
+        root = Path(__file__).resolve().parent.parent / "outputs"
+        files = sorted(root.rglob("*.packed.json"),
+                       key=lambda x: x.stat().st_mtime, reverse=True)
+        for f in files[:200]:
+            try:
+                d = json.loads(f.read_text(encoding="utf-8"))
+            except Exception:  # noqa: BLE001
+                continue
+            ah = d.get("answer_hierarchy") if isinstance(d, dict) else None
+            if isinstance(ah, dict) and ah:
+                out = {"ok": True, "name": f.name, "path": str(f),
+                       "source_pack_mtime": f.stat().st_mtime,
+                       "hierarchy": ah}
+                _HIER_CACHE["ts"] = now
+                _HIER_CACHE["payload"] = out
+                return out
+        return {"ok": False, "error": "没有含 answer_hierarchy 的产物"}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)}
+
+
 _FACETS = ("decidability", "orientation", "parallel", "stop", "kind", "layer")
 
 
@@ -9815,6 +9847,12 @@ class Handler(BaseHTTPRequestHandler):
             if not _lr.get("ok"):
                 return self._json(_lr, 404)
             return self._json(_lr)
+        if p == "/api/readout/hierarchy/latest":
+            _h = _latest_hierarchy_payload(
+                force=str((q.get("fresh") or [""])[0]) in ("1", "true", "yes"))
+            if not _h.get("ok"):
+                return self._json(_h, 404)
+            return self._json(_h)
         if p == "/api/dashboard":
             # scan() 自带目录签名缓存：产物变了会自动重扫，没变就复用；
             # 不再对 fresh=1 强制 invalidate，避免每次打开读数台都全库扫描。
