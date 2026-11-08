@@ -1,0 +1,28 @@
+{
+  "schema": "dgtf.v2_takeover.v1",
+  "ok": true,
+  "engine": "V2.4.1",
+  "pack": "outputs\\_audit_generated\\20261108_214841_如何理解创造与秩序的关系.packed.json",
+  "v2_takeover": {
+    "mode": "takeover",
+    "action": "takeover",
+    "policy": "v2_takeover",
+    "changed": true,
+    "order": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "rounds": {
+      "0": 3,
+      "1": 2,
+      "both": 2,
+      "all": 1
+    },
+    "stop": "four_layers_done",
+    "vetoes": []
+  },
+  "run_id": "20261108_214817",
+  "note": "V2 takeover applied: action=takeover, changed=true, no vetoes; H1-H5 still enforced"
+}
