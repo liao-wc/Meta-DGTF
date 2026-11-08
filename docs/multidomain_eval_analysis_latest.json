@@ -1,18 +1,18 @@
 {
   "schema": "dgtf.multidomain_eval_analysis.v1",
-  "generated_at": "2026-11-08T16:10:47",
+  "generated_at": "2026-11-08T16:17:01",
   "n": 60,
   "choice_n": 48,
   "scenario_n": 12,
-  "choice_correct_rate": 0.833,
+  "choice_correct_rate": 0.938,
   "choice_quality_pass_rate": 1.0,
   "choice_ready_pass_rate": 1.0,
-  "choice_strict_pass_rate": 0.833,
-  "choice_eval_pass_rate": 0.833,
+  "choice_strict_pass_rate": 0.938,
+  "choice_eval_pass_rate": 0.938,
   "scenario_rubric_pass_rate": 1.0,
   "scenario_rubric_quality_rate": 1.0,
   "scenario_eval_pass_rate": 1.0,
-  "profile_domain_accuracy": 0.217,
+  "profile_domain_accuracy": 0.233,
   "profile_complexity_accuracy": 0.467,
   "task_profile_accuracy": {
     "n": 60,
@@ -36,7 +36,7 @@
     "policy": "rubric_verified 只进入复核队列，不直接写 machine verified / production ready。"
   },
   "failure_modes": {
-    "choice_wrong_or_unparsed": 8,
+    "choice_wrong_or_unparsed": 3,
     "scenario_machine_not_ready": 12
   },
   "recommendations": [

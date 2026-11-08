@@ -1,0 +1,91 @@
+{
+  "schema": "dgtf.choice_solver_probe.v1",
+  "n": 12,
+  "correct": 11,
+  "items": [
+    {
+      "id": "CEVAL-02",
+      "ref": "D",
+      "pred": "D",
+      "ok": true,
+      "reason": "通项为1-2/(k(k+1))=(k-1)(k+2)/(k(k+1))，从k=2到n连乘后取极限得1/3。"
+    },
+    {
+      "id": "CEVAL-24",
+      "ref": "C",
+      "pred": "C",
+      "ok": true,
+      "reason": "故事中螃蟹互相拉扯导致谁也爬不出去，说明内讧造成内耗，反衬团结才能形成力量。"
+    },
+    {
+      "id": "MMLU-28",
+      "ref": "D",
+      "pred": "D",
+      "ok": true,
+      "reason": "三叉神经的三个分支中只有下颌神经含躯体运动纤维，而眶上神经、眶下神经和颏神经均为感觉支，故以上选项均不含躯体运动纤维。"
+    },
+    {
+      "id": "MMLU-31",
+      "ref": "D",
+      "pred": "D",
+      "ok": true,
+      "reason": "(a*+b)*(c+d) 等价于 (a+b)*(c+d)，即 (a+b)*c+(a+b)*d。"
+    },
+    {
+      "id": "MMLU-33",
+      "ref": "C",
+      "pred": "B",
+      "ok": false,
+      "reason": "Anti-Federalists condemned the federal response to Shays's Rebellion as a sign of centralized coercion, aligning with Paine's warning about government causing m"
+    },
+    {
+      "id": "MMLU-35",
+      "ref": "C",
+      "pred": "C",
+      "ok": true,
+      "reason": "GDP核算遵循领土原则，美国歌手在巴黎的演出属于法国境内生产活动，不计入美国GDP。"
+    },
+    {
+      "id": "MMLU-38",
+      "ref": "B",
+      "pred": "B",
+      "ok": true,
+      "reason": "Caplan的来访者中心个案咨询关注提升被咨询者处理问题的能力，顾问主要识别并消除被咨询者遇到困难的原因，而非直接解决来访者问题或给出单一方案。"
+    },
+    {
+      "id": "MMLU-42",
+      "ref": "A",
+      "pred": "A",
+      "ok": true,
+      "reason": "Pauketat argues Cahokia shows conditions comparable to early state formation, not egalitarian foragers, simple/complex chiefdoms by 1500, or Northwest Coast ana"
+    },
+    {
+      "id": "CEVAL-01",
+      "ref": "C",
+      "pred": "C",
+      "ok": true,
+      "reason": "分子用等价无穷小：tan(tan x)≈tan x+(tan x)^3/3，sin(sin x)≈sin x-(sin x)^3/6，相减后主项为(tan^3 x+sin^3 x)/3，分母tan x-sin x≈x^3/2，比值趋于2。"
+    },
+    {
+      "id": "CEVAL-03",
+      "ref": "C",
+      "pred": "C",
+      "ok": true,
+      "reason": "缓慢提起时外力做功等于弹簧弹性势能增加，小球刚离地时弹力等于mg，形变量x=mg/k，弹性势能½kx²=m²g²/(2k)。"
+    },
+    {
+      "id": "CEVAL-04",
+      "ref": "D",
+      "pred": "D",
+      "ok": true,
+      "reason": "加速度a=-30t，大小随时间变化且方向沿x轴负方向，故为变加速直线运动。"
+    },
+    {
+      "id": "CEVAL-05",
+      "ref": "A",
+      "pred": "A",
+      "ok": true,
+      "reason": "发病6小时且ST段抬高是溶栓适应证而非禁忌证"
+    }
+  ]
+}

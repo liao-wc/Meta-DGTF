@@ -407,6 +407,8 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_task_profile_accuracy.py"])})
     out["checks"].append({"name": "ledger_fallback",
                           "result": _run([PY, "scripts/test_ledger_fallback.py"])})
+    out["checks"].append({"name": "choice_solver",
+                          "result": _run([PY, "scripts/test_choice_solver.py"])})
     out["checks"].append({"name": "answer_hierarchy",
                           "result": _run([PY, "scripts/test_answer_hierarchy.py"])})
     out["checks"].append({"name": "answer_at_stop",

@@ -26848,6 +26848,44 @@ class MetaDGTF:
             except Exception:  # noqa: BLE001
                 packed["task_profile"] = {"schema": "dgtf.task_profile.v1",
                                           "error": "infer_failed"}
+            # ★ 闭合选择题：独立逐项排除求解；仍走 choice 契约，不冒事实 verified。
+            try:
+                _tp0 = packed.get("task_profile") or {}
+                if (str(_tp0.get("scenario") or "") == "closed_choice"
+                        and str(__import__("os").environ.get("DGTF_CHOICE_SOLVER", "1")).strip().lower()
+                        not in ("0", "off", "false", "no", "")):
+                    from dgtf_v2.choice_solver import solve as _cs_solve
+                    _cs = _cs_solve(question)
+                    if _cs.get("ok"):
+                        _as_cs = dict(packed.get("answer_summary") or {})
+                        _q_cs = packed.get("quality") or {}
+                        _proc_cs = bool(_q_cs.get("process_ready")
+                                        or (packed.get("process_ledger") or {}).get("standard_all"))
+                        _as_cs.update({"answer": str(_cs.get("answer") or ""),
+                                       "answer_source": "choice_solver",
+                                       "answer_status": "choice_solver_direct",
+                                       "answer_quality": "verified_choice",
+                                       "answer_ready": bool(_proc_cs),
+                                       "raw_answer_ready": True,
+                                       "answer_ready_reason": (
+                                           "选择题独立逐项排除；四层过程已达标的直接选项，"
+                                           "选项正确性仍需外部 gold/人类核验" if _proc_cs else
+                                           "选择题独立逐项排除；四层过程未达标，不标 ready")})
+                        packed["answer_summary"] = _as_cs
+                        packed["answer_source"] = "choice_solver"
+                        packed["answer_status"] = "choice_solver_direct"
+                        packed["quality"] = _q_cs
+                        _q_cs.update({"answer_summary": dict(_as_cs),
+                                      "answer_source": "choice_solver",
+                                      "answer_status": "choice_solver_direct",
+                                      "answer_quality": "verified_choice",
+                                      "answer_ready": bool(_proc_cs),
+                                      "answer_ready_reason": _as_cs["answer_ready_reason"]})
+                        packed["choice_solver"] = {"schema": "dgtf.choice_solver.v1",
+                                                   "answer": _cs.get("answer"),
+                                                   "reason": _cs.get("reason")}
+            except Exception:  # noqa: BLE001
+                pass
             packed["cost_profile"] = getattr(
                 self, "_cost_profile", "balanced")
             packed["orientation"] = orientation
