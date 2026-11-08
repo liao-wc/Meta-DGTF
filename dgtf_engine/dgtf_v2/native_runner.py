@@ -273,6 +273,15 @@ def run(question: str, cfg: dict, *, run_id: str = "") -> dict:
         print("   ✓ %s 第 %d 圈完成 | 元素 %d" % (
             _APP_LABEL.get(entry, entry), int(r), _n), flush=True)
         # App 运行台按 [tok] 行读 token；V2 每次 LLM 后必须给累计值。
+        # App 原显示逻辑会展示层内正文行；给 2 行摘要，避免只看到“完成”。
+        try:
+            _txt = str((data or {}).get("rendered") or
+                       (data or {}).get("synthesis") or
+                       str(((data or {}).get("closure") or {}).get("decision") or ""))
+            for _line in [x.strip() for x in _txt.splitlines() if x.strip()][:2]:
+                print("   🔥 │ " + _line[:300], flush=True)
+        except Exception:  # noqa: BLE001
+            pass
         print("[tok] calls=%d tokens=%d" % (
             int(getattr(llm, "total_calls", 0)),
             int(getattr(llm, "total_tokens", 0))), flush=True)
