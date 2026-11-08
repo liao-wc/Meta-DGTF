@@ -24,6 +24,7 @@ scheduler:
     mode: takeover
     execution_plane: native
     standalone_native: true
+    v1_prompts: true
     capabilities:
       auto_mode: true
       choice_solver: true
