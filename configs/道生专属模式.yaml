@@ -139,6 +139,9 @@ runtime:
 actions:
   # 道生专属默认并行档：B（质量/墙钟双优；只改模式，不改任何动作开关）
   parallel_mode: "B"
+  # Phase 1 完整四层：关闭逐层 early-solve 早停。
+  early_solve:
+    enabled: false
 
 output:
   # ★ V2.2.3 新增（默认 llm = 零行为差）；旧引擎忽略未知键。
