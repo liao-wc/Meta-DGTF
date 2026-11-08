@@ -507,5 +507,2943 @@
       "public_key": "3rvX64H4Wd4IxUu/YYxttbRvDm9yL9nEhpUG4Jw+tOM=",
       "value": "3EHg1Sc3NgTvslcGQKmN9HRQv4ERnsDuMG68wBt6PncB7+Ehcu7kxHRGF7eTqKU7zVl83cIDKC5wI2MtGIXqDg=="
     }
+  },
+  {
+    "schema": "dgtf.human_signoff.v1",
+    "run_id": "20261108_141833",
+    "answer_sha": "6dcf546dd0ea95d4",
+    "answer_excerpt": "1+1 等于 2。",
+    "answer_summary": {
+      "answer": "1+1 等于 2。",
+      "answer_source": "early_solve",
+      "answer_status": "early_solved_unverified",
+      "answer_ready": false,
+      "raw_answer_ready": true,
+      "answer_quality": "unverified",
+      "answer_contract": {
+        "tension": "无实质张力；仅在非标准算术或重新定义符号的语境下才可能有不同约定，但按通常算术答案为 2。",
+        "residual_risk": "若问题隐含非标准数制、特殊代数系统或符号重定义，则答案可能不适用。",
+        "falsifier": "若在给定语境中 1 的定义或加法运算规则被明确重定义，且按该规则 1+1 不等于 2，则本答案被证伪。"
+      },
+      "answer_ready_reason": "逐层 solve gate 命中：契约覆盖=1.0；仍需外部验证/人类签署，不能标 verified。",
+      "answer_generated_at": "2026-11-08T14:18:44"
+    },
+    "answer_source": "early_solve",
+    "answer_status": "early_solved_unverified",
+    "answer_quality": "unverified",
+    "answer_contract": {
+      "tension": "无实质张力；仅在非标准算术或重新定义符号的语境下才可能有不同约定，但按通常算术答案为 2。",
+      "residual_risk": "若问题隐含非标准数制、特殊代数系统或符号重定义，则答案可能不适用。",
+      "falsifier": "若在给定语境中 1 的定义或加法运算规则被明确重定义，且按该规则 1+1 不等于 2，则本答案被证伪。"
+    },
+    "answer_hierarchy": {
+      "schema": "dgtf.answer_hierarchy.v1",
+      "levels": [
+        "sublayer",
+        "subgoal",
+        "route",
+        "convergence",
+        "stop"
+      ],
+      "sublayers": {
+        "0": {
+          "layer": "0",
+          "answer": "━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】1+1等于几？\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  ? 1+1等于几？（回来：｜增益0.6）\n\n【主动悬置（决定不碰）】\n  - ≤50字：主动悬置[explicit]\n  - ≤80字：直觉，无理由[explicit]\n  - ≤90字：直觉，无理由[explicit]\n  - ≤100字：直觉，无理由[explicit]\n\n【view】\n### 一、这一路看到了什么\n\n1. **悬空线头**——不知道下一步往哪走。\n2. **印记**——碰到了但撞不动。\n\n### 二、哪些还没看清（只写类）\n\n未看清：决定不碰，为什么？保持多久？\n\n### 三、★ 我决定不碰什么，为什么\n\n没有“决定不碰”是明确的，但我要看看是否有其他选择。请告诉我：\n\n#### 是否需要更多信息来确定是否可以继续前进？\n---\n\n四、与问题相处的姿态\n严格按四段写：\n- 这是一条关于决策的问题链。（主动悬置）\n0层侧面清单：\n无（因为这是新功能或能力）\n\n【元反思】\n  ∘ [QC] 探针 link 悬空 1 条：target 不在池内，已置空留痕（不挂旗；未对齐合法）\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+          "answer_sha": "f33fac9560aebef5",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 4
+          },
+          "stop_reason": "逐层 solve gate 命中：1 层已解决\n  本轮显形：& 0 / 线头 0 / 悬置 4 / 探针 1\n  未生质量：lazy",
+          "trace_id": "layer-0"
+        },
+        "1": {
+          "layer": "1",
+          "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】__BUDGET_STOP__\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：drifted（coverage=0.0、ratio=2.1429、fidelity=0.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+          "answer_sha": "126971beca8b11ef",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          },
+          "stop_reason": "逐层 solve gate 命中：1 层已解决",
+          "trace_id": "layer-1"
+        },
+        "both": {
+          "layer": "both",
+          "answer": "━━━ 对撞 · entry=both ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】当下要处理：1+1等于几？\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.8571、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+          "answer_sha": "e301bd50d2205fb9",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          },
+          "stop_reason": "逐层 solve gate 命中：1 层已解决",
+          "trace_id": "layer-both"
+        },
+        "all": {
+          "layer": "all",
+          "answer": "━━━ 元 · entry=all ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 3 · & 0 · 线头 0\n\n【锚点】1+1等于几？\n\n【候选】\n  [1×1] 真正转明白了？  属性◈阳展开\n  [1×1] 装饰品问题：在数组不同位置处换一个装饰物呗  属性◈阳展开\n  [1×1] Options? 放到另一个 array 走路更开心  属性◈阳展开\n\n【ing 对撞】\n__BUDGET_STOP__\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【失败记录】\n  ✗ ing 结构化尾块缺失（未输出 ===ING-STRUCT===）\n\n【质量线索】position_all_same_structural, expand_imbalanced, no_amp_at_all\n\n【质量评价】阴阳展开批次不均：某一边几乎没产出候选（单边输出也少，疑似 LLM 偷懒）\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=15）\n  · 输出内复读率（output_repetition）：ok（value=0.0、n=3）",
+          "answer_sha": "b0f14e3b44e633a8",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 3,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          },
+          "stop_reason": "连续 1 轮无新 &（沉淀完了） + 连续 1 轮无线头新增（方向走完了），螺旋停止",
+          "trace_id": "layer-all"
+        }
+      },
+      "subgoals": [],
+      "subgoal_n": 0,
+      "subgoal_signal": "missing",
+      "route_answer": {
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "policy": "",
+        "route_goal": "",
+        "answer": "1+1 等于 2。",
+        "answer_sha": "95eb7c345e6cc09e",
+        "answer_source": "early_solve",
+        "answer_status": "early_solved_unverified",
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "status": "partial_route",
+        "contract": {
+          "schema": "dgtf.route_answer_contract.v1",
+          "user_question": "1+1等于几？",
+          "route_policy": "dialectic",
+          "route_start": "descend|ascend",
+          "route_end": "all",
+          "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+          "answer_must_include": [
+            "整合后的回答",
+            "保留的张力/未判定",
+            "残余风险",
+            "证伪条件"
+          ],
+          "must_not": [
+            "不得只报告流程已完成",
+            "不得把质量分/门禁当作用户问题已解决",
+            "不得隐藏未判定与残余风险"
+          ],
+          "falsifier_required": true,
+          "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+          "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+        },
+        "audit": {
+          "schema": "dgtf.answer_contract_audit.v1",
+          "policy": "dialectic",
+          "groups": {
+            "整合后的回答": {
+              "ok": false,
+              "hit": "",
+              "keywords": [
+                "整合",
+                "整体",
+                "收束",
+                "归纳"
+              ]
+            },
+            "保留的张力/未判定": {
+              "ok": false,
+              "hit": "",
+              "keywords": [
+                "张力",
+                "悬置",
+                "未判定",
+                "未知"
+              ]
+            },
+            "残余风险": {
+              "ok": false,
+              "hit": "",
+              "keywords": [
+                "残余",
+                "风险",
+                "未交代"
+              ]
+            },
+            "证伪条件": {
+              "ok": false,
+              "hit": "",
+              "keywords": [
+                "证伪",
+                "反例",
+                "推翻"
+              ]
+            }
+          },
+          "coverage": 0.0,
+          "missing": [
+            "整合后的回答",
+            "保留的张力/未判定",
+            "残余风险",
+            "证伪条件"
+          ],
+          "checked_chars": 9,
+          "note": "契约覆盖审计；不证明答案真实/正确"
+        },
+        "completed_at": "2026-11-08T14:19:12",
+        "trace_id": "route"
+      },
+      "convergence_answer": {
+        "answer": "1+1 等于 2。",
+        "answer_sha": "95eb7c345e6cc09e",
+        "answer_source": "early_solve",
+        "status": "solved",
+        "solve_stop": true,
+        "converge_stop": false,
+        "thesis_converged": false,
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "reason": "问题已解决",
+        "completed_at": "2026-11-08T14:19:12",
+        "trace_id": "convergence"
+      },
+      "stop_answer": {
+        "answer": "1+1 等于 2。",
+        "answer_sha": "95eb7c345e6cc09e",
+        "answer_source": "early_solve",
+        "status": "partial_at_stop",
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "reason": "逐层 solve gate 命中：契约覆盖=1.0；仍需外部验证/人类签署，不能标 verified。",
+        "paused": false,
+        "budget_hit": true,
+        "trace_id": "stop"
+      },
+      "final": {
+        "answer": "1+1 等于 2。",
+        "answer_sha": "95eb7c345e6cc09e",
+        "answer_source": "early_solve",
+        "answer_status": "early_solved_unverified",
+        "answer_ready": false,
+        "answer_quality": "unverified"
+      },
+      "trace": [
+        {
+          "seq": 1,
+          "layer": null,
+          "action": "subgoal_signal",
+          "why": "oracle 未给出子目标；按当前层状态继续选择",
+          "at": "2026-11-08T14:19:12",
+          "n": 0,
+          "signal": "missing"
+        },
+        {
+          "seq": 2,
+          "layer": "0",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-08T14:19:12",
+          "answer_sha": "f33fac9560aebef5",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 4
+          }
+        },
+        {
+          "seq": 3,
+          "layer": "1",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-08T14:19:12",
+          "answer_sha": "126971beca8b11ef",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 4,
+          "layer": "both",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-08T14:19:12",
+          "answer_sha": "e301bd50d2205fb9",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 5,
+          "layer": "all",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-08T14:19:12",
+          "answer_sha": "b0f14e3b44e633a8",
+          "counts": {
+            "candidates": 3,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 6,
+          "layer": null,
+          "action": "route_answer",
+          "why": "最终路线答案",
+          "at": "2026-11-08T14:19:12",
+          "route": [
+            "0",
+            "1",
+            "both",
+            "all"
+          ],
+          "answer_sha": "95eb7c345e6cc09e"
+        },
+        {
+          "seq": 7,
+          "layer": null,
+          "action": "convergence_answer",
+          "why": "问题已解决",
+          "at": "2026-11-08T14:19:12",
+          "status": "solved",
+          "answer_sha": "95eb7c345e6cc09e"
+        },
+        {
+          "seq": 8,
+          "layer": null,
+          "action": "stop_answer",
+          "why": "逐层 solve gate 命中：契约覆盖=1.0；仍需外部验证/人类签署，不能标 verified。",
+          "at": "2026-11-08T14:19:12",
+          "source": "early_solve",
+          "answer_sha": "95eb7c345e6cc09e"
+        }
+      ],
+      "trace_n": 8,
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "built_at": "2026-11-08T14:19:12"
+    },
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "solve_decision": {
+      "schema": "dgtf.solve_decision.v1",
+      "stop": true,
+      "solve_stop": true,
+      "converge_stop": false,
+      "paused": false,
+      "p6_no_ckpt_checkpoint": false,
+      "budget_hit": true,
+      "action": "stop",
+      "checkpoint_only": false,
+      "route_end_reached": false,
+      "answer_contract_coverage": 0.0,
+      "thesis_converged": false,
+      "has_answer": true,
+      "reason": "问题已解决",
+      "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+    },
+    "items": [],
+    "reviewer": "aL",
+    "label": "solved",
+    "comment": "答案对了，但是质量：unverified　ready：false",
+    "signed_at": "2026-11-08T14:34:23",
+    "artifact_trace": {
+      "schema": "dgtf.artifact_trace.v1",
+      "run_id": "20261108_141833",
+      "md": "20261108_141855_11等于几.md",
+      "md_sha256": "f979cb23a7045ea114b721e80b579be489857607c086611339458bd1973e0ab3",
+      "packed": "20261108_141855_11等于几.packed.json",
+      "packed_sha256": "a6a9acdc2ad0c509f08d741a7d46274d2c545e057ac76d68b559fe3e03b9fa92",
+      "git_sha": "d4d58c0",
+      "engine_version": "V2.4.0"
+    },
+    "final_acceptance_packet_sha": "40395301f49f2f506c29a9b0d9673bafe934dabdc9036d356082cad6e06b3fbe",
+    "final_acceptance_status": "awaiting_human_signoff",
+    "authority": "human_signoff",
+    "status": "signed",
+    "signer_type": "human",
+    "prev_hash": "7a9289cf6ae435cb10ad429dc4ea95257d0583c5c075a1bb06a153bc529e8631",
+    "record_hash": "d0204e1063ca8a91544f57028d3a865b662248014b8f41992da7b9c6b875e215",
+    "trusted_timestamp": {
+      "status": "rfc3161_verified",
+      "trusted": true,
+      "trust_scope": "public-tsa",
+      "provider": "rfc3161",
+      "hash": "d0204e1063ca8a91544f57028d3a865b662248014b8f41992da7b9c6b875e215",
+      "timestamp_utc": "2026-11-08T06:34:26+00:00",
+      "tsa_url": "https://freetsa.org/tsr",
+      "tsa_cert_sha256": "8bfb0305bb64e2571ca507552ef3245cb1c2fee8728e0ff8689225081ea13467",
+      "chain_ok": true,
+      "chain_reason": "ok",
+      "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验",
+      "token": "MIISCQYJKoZIhvcNAQcCoIIR+jCCEfYCAQMxDzANBglghkgBZQMEAgMFADCCAYQGCyqGSIb3DQEJEAEEoIIBcwSCAW8wggFrAgEBBgQqAwQBMC8wCwYJYIZIAWUDBAIBBCBw5MvLH4myqGnk/8XrnJydEJml+gr1AV+CQUqRhcsFjgIECdiD/hgPMjAyNjExMDgwNjM0MjZaAQH/oIIBE6SCAQ8wggELMREwDwYDVQQKDAhGcmVlIFRTQTEMMAoGA1UECwwDVFNBMXYwdAYDVQQNDG1UaGlzIGNlcnRpZmljYXRlIGRpZ2l0YWxseSBzaWducyBkb2N1bWVudHMgYW5kIHRpbWUgc3RhbXAgcmVxdWVzdHMgbWFkZSB1c2luZyB0aGUgZnJlZXRzYS5vcmcgb25saW5lIHNlcnZpY2VzMRgwFgYDVQQDDA93d3cuZnJlZXRzYS5vcmcxJDAiBgkqhkiG9w0BCQEWFWJ1c2lsZXphc0BtYWlsYm94Lm9yZzESMBAGA1UEBwwJV3VlcnpidXJnMQswCQYDVQQGEwJERTEPMA0GA1UECAwGQmF5ZXJuoIIOZzCCBmAwggRIoAMCAQICCQDC6YYWDajpzTANBgkqhkiG9w0BAQ0FADCBlTERMA8GA1UEChMIRnJlZSBUU0ExEDAOBgNVBAsTB1Jvb3QgQ0ExGDAWBgNVBAMTD3d3dy5mcmVldHNhLm9yZzEiMCAGCSqGSIb3DQEJARYTYnVzaWxlemFzQGdtYWlsLmNvbTESMBAGA1UEBxMJV3VlcnpidXJnMQ8wDQYDVQQIEwZCYXllcm4xCzAJBgNVBAYTAkRFMB4XDTI2MDIxNTE5NDQyMloXDTQwMDIwMjE5NDQyMlowggELMREwDwYDVQQKDAhGcmVlIFRTQTEMMAoGA1UECwwDVFNBMXYwdAYDVQQNDG1UaGlzIGNlcnRpZmljYXRlIGRpZ2l0YWxseSBzaWducyBkb2N1bWVudHMgYW5kIHRpbWUgc3RhbXAgcmVxdWVzdHMgbWFkZSB1c2luZyB0aGUgZnJlZXRzYS5vcmcgb25saW5lIHNlcnZpY2VzMRgwFgYDVQQDDA93d3cuZnJlZXRzYS5vcmcxJDAiBgkqhkiG9w0BCQEWFWJ1c2lsZXphc0BtYWlsYm94Lm9yZzESMBAGA1UEBwwJV3VlcnpidXJnMQswCQYDVQQGEwJERTEPMA0GA1UECAwGQmF5ZXJuMHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEohXhobLWy4cYsdKOFALpjUsB1FJTntwwb7PH2LOfNMAA1ufaKhkgsdeW6etU0pl5MC5tSVuPF52yy4sz+mbY3L7IVdx/bs9m0ud7IA14YNcC2yIQLa2gvnxwsrR3rlWro4IB5jCCAeIwCQYDVR0TBAIwADAdBgNVHQ4EFgQUFcC9JuvUXYLRXZMmMS/vcLKLRl4wHwYDVR0jBBgwFoAU+lUNjDRmUUNM9+ezp2yVr3rmpJcwCwYDVR0PBAQDAgbAMBYGA1UdJQEB/wQMMAoGCCsGAQUFBwMIMGwGCCsGAQUFBwEBBGAwXjAzBggrBgEFBQcwAoYnaHR0cDovL3d3dy5mcmVldHNhLm9yZy9maWxlcy9jYWNlcnQucGVtMCcGCCsGAQUFBzABhhtodHRwOi8vd3d3LmZyZWV0c2Eub3JnOjI1NjAwNwYDVR0fBDAwLjAsoCqgKIYmaHR0cDovL3d3dy5mcmVldHNhLm9yZy9jcmwvcm9vdF9jYS5jcmwwgcgGA1UdIASBwDCBvTCBugYDKwUIMIGyMDMGCCsGAQUFBwIBFidodHRwOi8vd3d3LmZyZWV0c2Eub3JnL2ZyZWV0c2FfY3BzLmh0bWwwMgYIKwYBBQUHAgEWJmh0dHA6Ly93d3cuZnJlZXRzYS5vcmcvZnJlZXRzYV9jcHMucGRmMEcGCCsGAQUFBwICMDsaOUZyZWVUU0EgdHJ1c3RlZCB0aW1lc3RhbXBpbmcgU29mdHdhcmUgYXMgYSBTZXJ2aWNlIChTYWFTKTANBgkqhkiG9w0BAQ0FAAOCAgEAazFUv2H53zK9M4mZ3rAVDqwzUazTYLdyIDDQ8DYcJeqClh1SIZWJzP+W6JY326WUwG6r8RyN87U9P7MMUDqk2reagSUQGP1R9Z/0+DPbg40rrt6n4dGR+Ty/RDaqFVuOIuTU/850Hr9jBlzgB8M/ZGcMM8/TBV+oWxoQalmvp5QKm+2O9ihc4995tTlR8VdlpeGA/X/dW2UxaVBBluCrW5JsaX/4hiD2n+Fh6aAVvzuhM6HzCmJc+Ml8hAYdMEUVcl5bS64/jBR6oXvj7DAZZav3QmjuFvxfgLhxJbu2lGFjAEnpaYVgCYlLDTK+RwKHgkkoIpan9QkqFgvpOnuN9+BcpviMuHLDHsfjxuK0nalyVUPgFhHUWo0jyoe8g36TZHZzusqkCf7UnddV0OXC9DPY1rgg9cx5YAPrvkdnK8t8qNt4w+6kxi4WalL1wslooB99P0P0V44w8K3OAyYkPoEWNBYXU2Kpb4DAT6+C3CSpzZLIr3Y/pG8+21Um6wQM0YmsyvZfONf+VzLT/Qbw9ISgqUBbz/T0oAgvBEJyqoEntuhUiQWgEHAOU5yvDReI5GxJQcX/88oez9yIx7KN+Y7YFFg9f4rYPQSVm2FMCeLXyC6QdhdMG5NRnGQwg2aMlt1397awKc/2Xfd4Bd46HPR4fURb3ikc1kO3XVLd3oEwggf/MIIF56ADAgECAgkAwemGFg2o6YAwDQYJKoZIhvcNAQENBQAwgZUxETAPBgNVBAoTCEZyZWUgVFNBMRAwDgYDVQQLEwdSb290IENBMRgwFgYDVQQDEw93d3cuZnJlZXRzYS5vcmcxIjAgBgkqhkiG9w0BCQEWE2J1c2lsZXphc0BnbWFpbC5jb20xEjAQBgNVBAcTCVd1ZXJ6YnVyZzEPMA0GA1UECBMGQmF5ZXJuMQswCQYDVQQGEwJERTAeFw0xNjAzMTMwMTUyMTNaFw00MTAzMDcwMTUyMTNaMIGVMREwDwYDVQQKEwhGcmVlIFRTQTEQMA4GA1UECxMHUm9vdCBDQTEYMBYGA1UEAxMPd3d3LmZyZWV0c2Eub3JnMSIwIAYJKoZIhvcNAQkBFhNidXNpbGV6YXNAZ21haWwuY29tMRIwEAYDVQQHEwlXdWVyemJ1cmcxDzANBgNVBAgTBkJheWVybjELMAkGA1UEBhMCREUwggIiMA0GCSqGSIb3DQEBAQUAA4ICDwAwggIKAoICAQC2Ao4OMDLxERDZZM2pS50CeOGUKukTqqWZB82ml5OZW9msfjO62f43BNocAamNIa/j9ZGlnXBncFFnmY9QFnIuCrRish9DkXHSz8xFk/NzWveUpasxH2wBDHiY3jPXXEUQ7nb0vR0UmM8X0wPwal3Z95bMbKm2V6Vv4+pP77585rahjT41owzuX/Fw0c85ozPT/aiWTSLbaFsp5WG+iQ8KqEWHOy6Eqyarg5/+j63p0juzHmHSc8ybiAZJGF+r7PoFNGAKupAbYU4uhUWC3qIib8Gc199SvtUNh3fNmYjAU6P8fcMoegaKT/ErcTzZgDZm6VU4VFb/OPgCmM9rk4VukiR3SmbPHN0Rwvjv2FID10WLJWZLE+1jnN7U/4ET1sxTU9JylHPDwwcVfHIqpbXdC/stbDixuTdJyIHsYAJtCJUbOCS9cbrLzkc669Y28LkYtKLI/0aU8HRXry1vHPglVNF3D9ef9dMU3NEEzdyryUE4BW388Bfn64Vy/VL3AUTxiNoF9YI/WN0GKX5zh77S13LBPagmZgEEX+QS3XCYbAyYe6c0S5A3OHUW0ljniFtR+JaLfyYBITvEy0yF+P8LhK9qmIM3zfuBho9+zzHcpnFtfsLdgCwWcmKeXABSyzV90pqvxD9hWzsf+dThzgjHHHPh/rt9xWozYhMp6e1sIwIDAQABo4ICTjCCAkowDAYDVR0TBAUwAwEB/zAOBgNVHQ8BAf8EBAMCAcYwHQYDVR0OBBYEFPpVDYw0ZlFDTPfns6dsla965qSXMIHKBgNVHSMEgcIwgb+AFPpVDYw0ZlFDTPfns6dsla965qSXoYGbpIGYMIGVMREwDwYDVQQKEwhGcmVlIFRTQTEQMA4GA1UECxMHUm9vdCBDQTEYMBYGA1UEAxMPd3d3LmZyZWV0c2Eub3JnMSIwIAYJKoZIhvcNAQkBFhNidXNpbGV6YXNAZ21haWwuY29tMRIwEAYDVQQHEwlXdWVyemJ1cmcxDzANBgNVBAgTBkJheWVybjELMAkGA1UEBhMCREWCCQDB6YYWDajpgDAzBgNVHR8ELDAqMCigJqAkhiJodHRwOi8vd3d3LmZyZWV0c2Eub3JnL3Jvb3RfY2EuY3JsMIHPBgNVHSAEgccwgcQwgcEGCisGAQQBgfIkAQEwgbIwMwYIKwYBBQUHAgEWJ2h0dHA6Ly93d3cuZnJlZXRzYS5vcmcvZnJlZXRzYV9jcHMuaHRtbDAyBggrBgEFBQcCARYmaHR0cDovL3d3dy5mcmVldHNhLm9yZy9mcmVldHNhX2Nwcy5wZGYwRwYIKwYBBQUHAgIwOxo5RnJlZVRTQSB0cnVzdGVkIHRpbWVzdGFtcGluZyBTb2Z0d2FyZSBhcyBhIFNlcnZpY2UgKFNhYVMpMDcGCCsGAQUFBwEBBCswKTAnBggrBgEFBQcwAYYbaHR0cDovL3d3dy5mcmVldHNhLm9yZzoyNTYwMA0GCSqGSIb3DQEBDQUAA4ICAQBor36/k4Vi70zrO1gL4vr2zDWiZ3KWLz2VkB+lYwyH0JGYmEzooGoz+KnCgu2fHLEaxsI+FxCO5O/Ob7KU3pXBMyYiVXJVIsphlx1KO394JQ37jUruwPsZWbFkEAUgucEOZMYmYuStTQq64imPyUj8Tpno2ea4/b5EBBIex8FCLqyyydcyjgc5bmC087uAOtSlVcgP77U/hed2SgqftK/DmfTNL1+/WHEFxggc89BTN7a7fRsBC3SfSIjJEvNpa6G2kC13t9/ARsBKDMHsT40YXi2lXft7wqIDbGIZJGpPmd27bx+Ck5jzuAPcCtkNy1m+9MJ8d0BLmQQ7eCcYZ5kRUsOZ8Sy/xMYlrcCWNVrkTjQhAOxRelAuLwb5QLjUNZm7wRVPiudhoLDVVftKE5HU80IK+NvxLy1925133OFTeAQHSvF15PLW1Vs0tdb33L3TFzCvVkgNTAz/FD+eg7wVGGbQug8LvcR/4nhkF2u9bBq4XfMl7fd3iJvERxvz+nPlbMWR6LFgzaeweGoewErDsk+i4o1dGeXkgATV4WaoPILsb9VPs4Xrr3EzqFtS3kbbUkThw0ro025xL5/ODUk9fT7dWGxhmOPsPm6WNG9BesnyIeCv8zqPagse9MAjYwt2raqNkUM4JezEHEmluYsYHH2jDpl6uVTHPCzYBa/amTGCAeswggHnAgEBMIGjMIGVMREwDwYDVQQKEwhGcmVlIFRTQTEQMA4GA1UECxMHUm9vdCBDQTEYMBYGA1UEAxMPd3d3LmZyZWV0c2Eub3JnMSIwIAYJKoZIhvcNAQkBFhNidXNpbGV6YXNAZ21haWwuY29tMRIwEAYDVQQHEwlXdWVyemJ1cmcxDzANBgNVBAgTBkJheWVybjELMAkGA1UEBhMCREUCCQDC6YYWDajpzTANBglghkgBZQMEAgMFAKCBuDAaBgkqhkiG9w0BCQMxDQYLKoZIhvcNAQkQAQQwHAYJKoZIhvcNAQkFMQ8XDTI2MTEwODA2MzQyNlowKwYLKoZIhvcNAQkQAgwxHDAaMBgwFgQUSB/VPFNNOEGAwChlGaA2+YhUR2YwTwYJKoZIhvcNAQkEMUIEQKka4LBbMbXjs0FDuBHBiLU6CSrrIn7Nq0t8/hlk5yfFPNrl/tpNXuth3kagHY/nkWLwmYQjq94qp7W1suwpWm4wCgYIKoZIzj0EAwQEZjBkAjB9KGkxsBYOZ1dcIiO9HiXcCfWWUdBdT7/QzpoMHGsP77zoC6ZhtlmTZpZYbuPsLKICMCwOoNNN9hf2eisQS4hcnXRVg6A+RiH9ybhXv75ziGozSaWmRTlJXdx7ti7jgpo5pg=="
+    },
+    "signature": {
+      "alg": "ed25519-human",
+      "key_id": "cdaf44bdf79f462f",
+      "reviewer_hash": "0ee102f67c209e6c",
+      "public_key": "3rvX64H4Wd4IxUu/YYxttbRvDm9yL9nEhpUG4Jw+tOM=",
+      "value": "cjAugyodbp2dXE6t6EfKpGxo+0505PSUkls8qE3kjh6ZI1Ld5IuqU0fnSsQZPzosiX5lbNt18ltgPWU9t6XiBA=="
+    }
+  },
+  {
+    "schema": "dgtf.human_signoff.v1",
+    "run_id": "20261108_140646",
+    "answer_sha": "f03ac8cd5cdf0f77",
+    "answer_excerpt": "1+1=2。这是十进制算术中的标准结果：把两个单位量合并，得到二。若换用其他记数法，写法会变（如二进制写作 10），但所表示的数值仍是二。",
+    "answer_summary": {
+      "question_type": "fact",
+      "answer": "1+1=2。这是十进制算术中的标准结果：把两个单位量合并，得到二。若换用其他记数法，写法会变（如二进制写作 10），但所表示的数值仍是二。",
+      "evidence_ids": [],
+      "official_evidence_ids": [],
+      "gaps": [],
+      "consistency": {
+        "status": "not_comp",
+        "retrieval_dates": [],
+        "reasoning_dates": []
+      },
+      "answer_ready": false,
+      "raw_answer_ready": true,
+      "process_ready": true,
+      "answer_quality": "unverified",
+      "stop_reason": "连续 1 轮无新 &（沉淀完了）",
+      "depth": {
+        "structured_chars": 436,
+        "citations": 0,
+        "layers": 4,
+        "layers_standard": 4,
+        "claims": 4,
+        "claim_gaps": []
+      },
+      "answer_ready_reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+      "verification": {
+        "answer_correctness_verified": false,
+        "process_contract_verified": false,
+        "evidence_basis": "none",
+        "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+      },
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_contract": {
+        "tension": "未判定：提问是否只取标准算术语境，还是允许在特定公理系统或非标准语境下另作解释（如模 2 运算中 1+1=0）。",
+        "residual_risk": "若提问者实际处在模算术、布尔代数或自定义运算规则下，直接答 2 可能不符合其语境。",
+        "falsifier": "若给出一个明确的运算系统，其中两个单位元相加的结果不等于二（例如模 2 加法得 0、布尔 OR 得 1），则本答案在该语境下被证伪。"
+      },
+      "answer_generated_at": "2026-11-08T14:06:57"
+    },
+    "answer_source": "native_at_stop",
+    "answer_status": "partial_at_stop",
+    "answer_quality": "unverified",
+    "answer_contract": {
+      "tension": "未判定：提问是否只取标准算术语境，还是允许在特定公理系统或非标准语境下另作解释（如模 2 运算中 1+1=0）。",
+      "residual_risk": "若提问者实际处在模算术、布尔代数或自定义运算规则下，直接答 2 可能不符合其语境。",
+      "falsifier": "若给出一个明确的运算系统，其中两个单位元相加的结果不等于二（例如模 2 加法得 0、布尔 OR 得 1），则本答案在该语境下被证伪。"
+    },
+    "answer_hierarchy": {
+      "schema": "dgtf.answer_hierarchy.v1",
+      "levels": [
+        "sublayer",
+        "subgoal",
+        "route",
+        "convergence",
+        "stop"
+      ],
+      "sublayers": {
+        "0": {
+          "layer": "0",
+          "answer": "━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】1+1等于几？\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  ? 1+1等于几？（回来：｜增益0.6）\n\n【主动悬置（决定不碰）】\n  - ≤50字：主动悬置[explicit]\n  - ≤80字：直觉，无理由[explicit]\n  - ≤90字：直觉，无理由[explicit]\n  - ≤100字：直觉，无理由[explicit]\n\n【view】\n### 一、这一路看到了什么\n\n1. **悬空线头**——不知道下一步往哪走。\n2. **印记**——碰到了但撞不动。\n\n### 二、哪些还没看清（只写类）\n\n未看清：决定不碰，为什么？保持多久？\n\n### 三、★ 我决定不碰什么，为什么\n\n没有“决定不碰”是明确的，但我要看看是否有其他选择。请告诉我：\n\n#### 是否需要更多信息来确定是否可以继续前进？\n---\n\n四、与问题相处的姿态\n严格按四段写：\n- 这是一条关于决策的问题链。（主动悬置）\n0层侧面清单：\n无（因为这是新功能或能力）\n\n【元反思】\n  ∘ [QC] 探针 link 悬空 1 条：target 不在池内，已置空留痕（不挂旗；未对齐合法）\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+          "answer_sha": "f33fac9560aebef5",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 4
+          },
+          "stop_reason": "逐层 solve gate 命中：1 层已解决\n  本轮显形：& 0 / 线头 0 / 悬置 4 / 探针 1\n  未生质量：lazy",
+          "trace_id": "layer-0"
+        },
+        "1": {
+          "layer": "1",
+          "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】__BUDGET_STOP__\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：drifted（coverage=0.0、ratio=2.1429、fidelity=0.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+          "answer_sha": "126971beca8b11ef",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          },
+          "stop_reason": "逐层 solve gate 命中：1 层已解决",
+          "trace_id": "layer-1"
+        },
+        "both": {
+          "layer": "both",
+          "answer": "━━━ 对撞 · entry=both ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】当下要处理：1+1等于几？\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.8571、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+          "answer_sha": "e301bd50d2205fb9",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          },
+          "stop_reason": "逐层 solve gate 命中：1 层已解决",
+          "trace_id": "layer-both"
+        },
+        "all": {
+          "layer": "all",
+          "answer": "━━━ 元 · entry=all ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 3 · & 0 · 线头 0\n\n【锚点】1+1等于几？\n\n【候选】\n  [1×1] 真正转明白了？  属性◈阳展开\n  [1×1] 装饰品问题：在数组不同位置处换一个装饰物呗  属性◈阳展开\n  [1×1] Options? 放到另一个 array 走路更开心  属性◈阳展开\n\n【ing 对撞】\n__BUDGET_STOP__\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【失败记录】\n  ✗ ing 结构化尾块缺失（未输出 ===ING-STRUCT===）\n\n【质量线索】position_all_same_structural, expand_imbalanced, no_amp_at_all\n\n【质量评价】阴阳展开批次不均：某一边几乎没产出候选（单边输出也少，疑似 LLM 偷懒）\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=15）\n  · 输出内复读率（output_repetition）：ok（value=0.0、n=3）",
+          "answer_sha": "b0f14e3b44e633a8",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 3,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          },
+          "stop_reason": "连续 1 轮无新 &（沉淀完了） + 连续 1 轮无线头新增（方向走完了），螺旋停止",
+          "trace_id": "layer-all"
+        }
+      },
+      "subgoals": [],
+      "subgoal_n": 0,
+      "subgoal_signal": "missing",
+      "route_answer": {
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "policy": "",
+        "route_goal": "",
+        "answer": "1+1=2。这是十进制算术中的标准结果：把两个单位量合并，得到二。若换用其他记数法，写法会变（如二进制写作 10），但所表示的数值仍是二。",
+        "answer_sha": "0332049adecc590a",
+        "answer_source": "native_at_stop",
+        "answer_status": "partial_at_stop",
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "status": "partial_route",
+        "contract": {
+          "schema": "dgtf.route_answer_contract.v1",
+          "user_question": "1+1等于几？",
+          "route_policy": "dialectic",
+          "route_start": "descend|ascend",
+          "route_end": "all",
+          "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+          "answer_must_include": [
+            "整合后的回答",
+            "保留的张力/未判定",
+            "残余风险",
+            "证伪条件"
+          ],
+          "must_not": [
+            "不得只报告流程已完成",
+            "不得把质量分/门禁当作用户问题已解决",
+            "不得隐藏未判定与残余风险"
+          ],
+          "falsifier_required": true,
+          "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+          "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+        },
+        "audit": {
+          "schema": "dgtf.answer_contract_audit.v1",
+          "policy": "dialectic",
+          "groups": {
+            "整合后的回答": {
+              "ok": false,
+              "hit": "",
+              "keywords": [
+                "整合",
+                "整体",
+                "收束",
+                "归纳"
+              ]
+            },
+            "保留的张力/未判定": {
+              "ok": false,
+              "hit": "",
+              "keywords": [
+                "张力",
+                "悬置",
+                "未判定",
+                "未知"
+              ]
+            },
+            "残余风险": {
+              "ok": false,
+              "hit": "",
+              "keywords": [
+                "残余",
+                "风险",
+                "未交代"
+              ]
+            },
+            "证伪条件": {
+              "ok": false,
+              "hit": "",
+              "keywords": [
+                "证伪",
+                "反例",
+                "推翻"
+              ]
+            }
+          },
+          "coverage": 0.0,
+          "missing": [
+            "整合后的回答",
+            "保留的张力/未判定",
+            "残余风险",
+            "证伪条件"
+          ],
+          "checked_chars": 69,
+          "note": "契约覆盖审计；不证明答案真实/正确"
+        },
+        "completed_at": "2026-11-08T14:07:16",
+        "trace_id": "route"
+      },
+      "convergence_answer": {
+        "answer": "1+1=2。这是十进制算术中的标准结果：把两个单位量合并，得到二。若换用其他记数法，写法会变（如二进制写作 10），但所表示的数值仍是二。",
+        "answer_sha": "0332049adecc590a",
+        "answer_source": "native_at_stop",
+        "status": "solved",
+        "solve_stop": true,
+        "converge_stop": false,
+        "thesis_converged": false,
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "reason": "问题已解决",
+        "completed_at": "2026-11-08T14:07:16",
+        "trace_id": "convergence"
+      },
+      "stop_answer": {
+        "answer": "1+1=2。这是十进制算术中的标准结果：把两个单位量合并，得到二。若换用其他记数法，写法会变（如二进制写作 10），但所表示的数值仍是二。",
+        "answer_sha": "0332049adecc590a",
+        "answer_source": "native_at_stop",
+        "status": "partial_at_stop",
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+        "paused": false,
+        "budget_hit": true,
+        "trace_id": "stop"
+      },
+      "final": {
+        "answer": "1+1=2。这是十进制算术中的标准结果：把两个单位量合并，得到二。若换用其他记数法，写法会变（如二进制写作 10），但所表示的数值仍是二。",
+        "answer_sha": "0332049adecc590a",
+        "answer_source": "native_at_stop",
+        "answer_status": "partial_at_stop",
+        "answer_ready": false,
+        "answer_quality": "unverified"
+      },
+      "trace": [
+        {
+          "seq": 1,
+          "layer": null,
+          "action": "subgoal_signal",
+          "why": "oracle 未给出子目标；按当前层状态继续选择",
+          "at": "2026-11-08T14:07:16",
+          "n": 0,
+          "signal": "missing"
+        },
+        {
+          "seq": 2,
+          "layer": "0",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-08T14:07:16",
+          "answer_sha": "f33fac9560aebef5",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 4
+          }
+        },
+        {
+          "seq": 3,
+          "layer": "1",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-08T14:07:16",
+          "answer_sha": "126971beca8b11ef",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 4,
+          "layer": "both",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-08T14:07:16",
+          "answer_sha": "e301bd50d2205fb9",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 5,
+          "layer": "all",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-08T14:07:16",
+          "answer_sha": "b0f14e3b44e633a8",
+          "counts": {
+            "candidates": 3,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 6,
+          "layer": null,
+          "action": "route_answer",
+          "why": "最终路线答案",
+          "at": "2026-11-08T14:07:16",
+          "route": [
+            "0",
+            "1",
+            "both",
+            "all"
+          ],
+          "answer_sha": "0332049adecc590a"
+        },
+        {
+          "seq": 7,
+          "layer": null,
+          "action": "convergence_answer",
+          "why": "问题已解决",
+          "at": "2026-11-08T14:07:16",
+          "status": "solved",
+          "answer_sha": "0332049adecc590a"
+        },
+        {
+          "seq": 8,
+          "layer": null,
+          "action": "stop_answer",
+          "why": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+          "at": "2026-11-08T14:07:16",
+          "source": "native_at_stop",
+          "answer_sha": "0332049adecc590a"
+        }
+      ],
+      "trace_n": 8,
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "built_at": "2026-11-08T14:07:16"
+    },
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "solve_decision": {
+      "schema": "dgtf.solve_decision.v1",
+      "stop": true,
+      "solve_stop": true,
+      "converge_stop": false,
+      "paused": false,
+      "p6_no_ckpt_checkpoint": false,
+      "budget_hit": true,
+      "action": "stop",
+      "checkpoint_only": false,
+      "route_end_reached": false,
+      "answer_contract_coverage": 0.0,
+      "thesis_converged": false,
+      "has_answer": true,
+      "reason": "问题已解决",
+      "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+    },
+    "items": [],
+    "reviewer": "aL",
+    "label": "partial",
+    "comment": "很好，但是质量：unverified　ready：false这是缺陷",
+    "signed_at": "2026-11-08T14:35:20",
+    "artifact_trace": {
+      "schema": "dgtf.artifact_trace.v1",
+      "run_id": "20261108_140646",
+      "md": "20261108_140705_11等于几.md",
+      "md_sha256": "3547ee9bd7b94cde0070082f4fd781580e7dff5a63aae205bc71b600ac9dfa0f",
+      "packed": "20261108_140705_11等于几.packed.json",
+      "packed_sha256": "fbf2a531c56be921194dd29d8ec37c0435603a4fc118c9655a6f31318104700a",
+      "git_sha": "7ea9cf0",
+      "engine_version": "V2.4.0"
+    },
+    "final_acceptance_packet_sha": "40395301f49f2f506c29a9b0d9673bafe934dabdc9036d356082cad6e06b3fbe",
+    "final_acceptance_status": "awaiting_human_signoff",
+    "authority": "human_signoff",
+    "status": "signed",
+    "signer_type": "human",
+    "prev_hash": "d0204e1063ca8a91544f57028d3a865b662248014b8f41992da7b9c6b875e215",
+    "record_hash": "0b34a2166d7b8762cb4d5bed099fae111ca66a75af07c5fd1db1c4019b94917a",
+    "trusted_timestamp": {
+      "status": "rfc3161_verified",
+      "trusted": true,
+      "trust_scope": "public-tsa",
+      "provider": "rfc3161",
+      "hash": "0b34a2166d7b8762cb4d5bed099fae111ca66a75af07c5fd1db1c4019b94917a",
+      "timestamp_utc": "2026-11-08T06:35:21+00:00",
+      "tsa_url": "https://freetsa.org/tsr",
+      "tsa_cert_sha256": "8bfb0305bb64e2571ca507552ef3245cb1c2fee8728e0ff8689225081ea13467",
+      "chain_ok": true,
+      "chain_reason": "ok",
+      "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验",
+      "token": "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"
+    },
+    "signature": {
+      "alg": "ed25519-human",
+      "key_id": "cdaf44bdf79f462f",
+      "reviewer_hash": "0ee102f67c209e6c",
+      "public_key": "3rvX64H4Wd4IxUu/YYxttbRvDm9yL9nEhpUG4Jw+tOM=",
+      "value": "WEmvWHaSChqRAVrSBNr9QiqeDORO1xte1HxrWbm1C1byMtCOfQmXHop/JFavgyFn+sMaBWSMzBl2UtnReu8YCA=="
+    }
+  },
+  {
+    "schema": "dgtf.human_signoff.v1",
+    "run_id": "20261108_143352",
+    "answer_sha": "72c9083797788584",
+    "answer_excerpt": "规则对创新的影响是双面的：清晰、稳定、可预期的规则降低协调成本与试错风险，为创新提供可复用的基础设施和边界；但过密、过细或惩罚偏离的规则会挤压探索空间、锁定路径、抑制异端想法。关键不在规则多少，而在规则的类型与执行方式——约束性规则（禁止什么）宜少而硬，赋能性规则（如何协作、如何验证、如何分配资源）宜开放可改；同时保留受控的例外通道与容错空间，让偏离能被试验而非被立即惩罚。规则若把\"谁可以试、试错代价谁承担、失败如何记录\"设计好，创新反而更活跃。",
+    "answer_summary": {
+      "question_type": "decision",
+      "answer": "规则对创新的影响是双面的：清晰、稳定、可预期的规则降低协调成本与试错风险，为创新提供可复用的基础设施和边界；但过密、过细或惩罚偏离的规则会挤压探索空间、锁定路径、抑制异端想法。关键不在规则多少，而在规则的类型与执行方式——约束性规则（禁止什么）宜少而硬，赋能性规则（如何协作、如何验证、如何分配资源）宜开放可改；同时保留受控的例外通道与容错空间，让偏离能被试验而非被立即惩罚。规则若把\"谁可以试、试错代价谁承担、失败如何记录\"设计好，创新反而更活跃。",
+      "evidence_ids": [],
+      "official_evidence_ids": [],
+      "gaps": [],
+      "consistency": {
+        "status": "not_comp",
+        "retrieval_dates": [],
+        "reasoning_dates": []
+      },
+      "answer_ready": false,
+      "raw_answer_ready": true,
+      "process_ready": true,
+      "answer_quality": "unverified",
+      "stop_reason": "预算用尽（已用 10559/10200 tokens，B 模式第 3 波），提前收尾",
+      "depth": {
+        "structured_chars": 296,
+        "citations": 0,
+        "layers": 4,
+        "layers_standard": 4,
+        "claims": 4,
+        "claim_gaps": []
+      },
+      "answer_ready_reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+      "verification": {
+        "answer_correctness_verified": false,
+        "process_contract_verified": false,
+        "evidence_basis": "none",
+        "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+      },
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_contract": {
+        "tension": "规则的约束性与赋能性未判定孰为主因：同一规则在不同执行强度、不同组织信任水平下可能促进也可能抑制创新，二者并非可加关系。",
+        "residual_risk": "结论基于一般性推理，缺少具体规则类型（知识产权、安全监管、内部流程）与创新类型（渐进/突破）的区分，直接套用到特定场景可能失真。",
+        "falsifier": "若发现某类高密度、强惩罚性规则环境下突破性创新产出显著高于宽松环境，且可排除资源投入等混杂因素，则本回答的核心权衡判断被证伪。"
+      },
+      "answer_generated_at": "2026-11-08T14:34:33"
+    },
+    "answer_source": "native_at_stop",
+    "answer_status": "partial_at_stop",
+    "answer_quality": "unverified",
+    "answer_contract": {
+      "tension": "规则的约束性与赋能性未判定孰为主因：同一规则在不同执行强度、不同组织信任水平下可能促进也可能抑制创新，二者并非可加关系。",
+      "residual_risk": "结论基于一般性推理，缺少具体规则类型（知识产权、安全监管、内部流程）与创新类型（渐进/突破）的区分，直接套用到特定场景可能失真。",
+      "falsifier": "若发现某类高密度、强惩罚性规则环境下突破性创新产出显著高于宽松环境，且可排除资源投入等混杂因素，则本回答的核心权衡判断被证伪。"
+    },
+    "answer_hierarchy": {
+      "schema": "dgtf.answer_hierarchy.v1",
+      "levels": [
+        "sublayer",
+        "subgoal",
+        "route",
+        "convergence",
+        "stop"
+      ],
+      "sublayers": {
+        "0": {
+          "layer": "0",
+          "answer": "━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 2\n\n【锚点】当前要处理的问题是：规则如何影响创新？\n\n【候选】\n  [0×0] 大规模规则对创新的影响初步分析  属性◈阴展开\n\n【ing 对撞】\n【六步展开】\n\n一、让两端各自把话说完\n二、各推到极端\n\n三、找反转点\n四、让对撞生成新东西（不是折中，是生成）\n\n五、标出撞不动的地方（用 '&' 标记）\n六、回到原始问题/处境\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  💭 让两端各自把话说完\n  💭 ≤40字\n\n【探针回归】\n  ? 规则如何影响创新？（回来：≤40字｜增益1.0）\n\n【尚未触及的方面】\n  💭 Agent执行框架、持久化 Workflow 能力（anchor）\n  💭 大规模规则对创新的影响初步分析（judge）\n\n【本层碰了】\n  - ≤30字：≤40字\n\n【主动悬置（决定不碰）】\n  - ≤30字：≤40字[explicit]\n\n【撤回的悬置】\n  - <本层悬置编号>：≤40字\n\n【view】\n### 这一层走过的路\n\n一、让两端各自把话说完\n二、各推到极端\n三、找反转点\n四、让对撞生成新东西（不是折中，是生成）\n五、标出撞不动的地方（用 '&' 标记）  \n六、回到原始问题/处境  \n\n请回答：≤40字\n\n【质量线索】position_all_same_structural, expand_imbalanced, no_amp_candidates\n\n【质量评价】阴阳展开批次不均：某一边几乎没产出候选（单边输出也少，疑似 LLM 偷懒）\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=2.1111、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.7468、chars=90）\n  · 输出内复读率（output_repetition）：ok（value=0.0、n=3）",
+          "answer_sha": "54d069a6614e42ba",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 1,
+            "amps": 0,
+            "threads": 2,
+            "suspensions": 1
+          },
+          "stop_reason": "预算用尽（已用 10559/10200 tokens，B 模式第 3 波），提前收尾\n  本轮显形：& 0 / 线头 2 / 悬置 1 / 探针 1\n  未生质量：real",
+          "trace_id": "layer-0"
+        },
+        "1": {
+          "layer": "1",
+          "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】__BUDGET_STOP__\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：drifted（coverage=0.0、ratio=1.6667、fidelity=0.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+          "answer_sha": "dc69d0698cc6818b",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          },
+          "stop_reason": "预算用尽（已用 10559/10200 tokens，B 模式第 3 波），提前收尾",
+          "trace_id": "layer-1"
+        },
+        "both": {
+          "layer": "both",
+          "answer": "━━━ 对撞 · entry=both ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】__BUDGET_STOP__\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：drifted（coverage=0.0、ratio=1.6667、fidelity=0.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+          "answer_sha": "acad36e131254daa",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          },
+          "stop_reason": "预算用尽（已用 10559/10200 tokens，B 模式第 3 波），提前收尾",
+          "trace_id": "layer-both"
+        },
+        "all": {
+          "layer": "all",
+          "answer": "━━━ 元 · entry=all ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】规则如何影响创新？\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+          "answer_sha": "985236fb22f66630",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          },
+          "stop_reason": "预算用尽（已用 10559/10200 tokens，B 模式第 3 波），提前收尾",
+          "trace_id": "layer-all"
+        }
+      },
+      "subgoals": [],
+      "subgoal_n": 0,
+      "subgoal_signal": "missing",
+      "route_answer": {
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "policy": "",
+        "route_goal": "",
+        "answer": "规则对创新的影响是双面的：清晰、稳定、可预期的规则降低协调成本与试错风险，为创新提供可复用的基础设施和边界；但过密、过细或惩罚偏离的规则会挤压探索空间、锁定路径、抑制异端想法。关键不在规则多少，而在规则的类型与执行方式——约束性规则（禁止什么）宜少而硬，赋能性规则（如何协作、如何验证、如何分配资源）宜开放可改；同时保留受控的例外通道与容错空间，让偏离能被试验而非被立即惩罚。规则若把\"谁可以试、试错代价谁承担、失败如何记录\"设计好，创新反而更活跃。",
+        "answer_sha": "33322818b0cb4831",
+        "answer_source": "native_at_stop",
+        "answer_status": "partial_at_stop",
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "status": "partial_route",
+        "contract": {
+          "schema": "dgtf.route_answer_contract.v1",
+          "user_question": "规则如何影响创新？",
+          "route_policy": "dialectic",
+          "route_start": "descend|ascend",
+          "route_end": "all",
+          "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+          "answer_must_include": [
+            "整合后的回答",
+            "保留的张力/未判定",
+            "残余风险",
+            "证伪条件"
+          ],
+          "must_not": [
+            "不得只报告流程已完成",
+            "不得把质量分/门禁当作用户问题已解决",
+            "不得隐藏未判定与残余风险"
+          ],
+          "falsifier_required": true,
+          "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+          "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+        },
+        "audit": {
+          "schema": "dgtf.answer_contract_audit.v1",
+          "policy": "dialectic",
+          "groups": {
+            "整合后的回答": {
+              "ok": false,
+              "hit": "",
+              "keywords": [
+                "整合",
+                "整体",
+                "收束",
+                "归纳"
+              ]
+            },
+            "保留的张力/未判定": {
+              "ok": false,
+              "hit": "",
+              "keywords": [
+                "张力",
+                "悬置",
+                "未判定",
+                "未知"
+              ]
+            },
+            "残余风险": {
+              "ok": true,
+              "hit": "风险",
+              "keywords": [
+                "残余",
+                "风险",
+                "未交代"
+              ]
+            },
+            "证伪条件": {
+              "ok": false,
+              "hit": "",
+              "keywords": [
+                "证伪",
+                "反例",
+                "推翻"
+              ]
+            }
+          },
+          "coverage": 0.25,
+          "missing": [
+            "整合后的回答",
+            "保留的张力/未判定",
+            "证伪条件"
+          ],
+          "checked_chars": 225,
+          "note": "契约覆盖审计；不证明答案真实/正确"
+        },
+        "completed_at": "2026-11-08T14:35:20",
+        "trace_id": "route"
+      },
+      "convergence_answer": {},
+      "stop_answer": {
+        "answer": "规则对创新的影响是双面的：清晰、稳定、可预期的规则降低协调成本与试错风险，为创新提供可复用的基础设施和边界；但过密、过细或惩罚偏离的规则会挤压探索空间、锁定路径、抑制异端想法。关键不在规则多少，而在规则的类型与执行方式——约束性规则（禁止什么）宜少而硬，赋能性规则（如何协作、如何验证、如何分配资源）宜开放可改；同时保留受控的例外通道与容错空间，让偏离能被试验而非被立即惩罚。规则若把\"谁可以试、试错代价谁承担、失败如何记录\"设计好，创新反而更活跃。",
+        "answer_sha": "33322818b0cb4831",
+        "answer_source": "native_at_stop",
+        "status": "partial_at_stop",
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+        "paused": true,
+        "budget_hit": true,
+        "trace_id": "stop"
+      },
+      "final": {
+        "answer": "规则对创新的影响是双面的：清晰、稳定、可预期的规则降低协调成本与试错风险，为创新提供可复用的基础设施和边界；但过密、过细或惩罚偏离的规则会挤压探索空间、锁定路径、抑制异端想法。关键不在规则多少，而在规则的类型与执行方式——约束性规则（禁止什么）宜少而硬，赋能性规则（如何协作、如何验证、如何分配资源）宜开放可改；同时保留受控的例外通道与容错空间，让偏离能被试验而非被立即惩罚。规则若把\"谁可以试、试错代价谁承担、失败如何记录\"设计好，创新反而更活跃。",
+        "answer_sha": "33322818b0cb4831",
+        "answer_source": "native_at_stop",
+        "answer_status": "partial_at_stop",
+        "answer_ready": false,
+        "answer_quality": "unverified"
+      },
+      "trace": [
+        {
+          "seq": 1,
+          "layer": null,
+          "action": "subgoal_signal",
+          "why": "oracle 未给出子目标；按当前层状态继续选择",
+          "at": "2026-11-08T14:35:20",
+          "n": 0,
+          "signal": "missing"
+        },
+        {
+          "seq": 2,
+          "layer": "0",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-08T14:35:20",
+          "answer_sha": "54d069a6614e42ba",
+          "counts": {
+            "candidates": 1,
+            "amps": 0,
+            "threads": 2,
+            "suspensions": 1
+          }
+        },
+        {
+          "seq": 3,
+          "layer": "1",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-08T14:35:20",
+          "answer_sha": "dc69d0698cc6818b",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 4,
+          "layer": "both",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-08T14:35:20",
+          "answer_sha": "acad36e131254daa",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 5,
+          "layer": "all",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-08T14:35:20",
+          "answer_sha": "985236fb22f66630",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 6,
+          "layer": null,
+          "action": "route_answer",
+          "why": "最终路线答案",
+          "at": "2026-11-08T14:35:20",
+          "route": [
+            "0",
+            "1",
+            "both",
+            "all"
+          ],
+          "answer_sha": "33322818b0cb4831"
+        },
+        {
+          "seq": 7,
+          "layer": null,
+          "action": "stop_answer",
+          "why": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+          "at": "2026-11-08T14:35:20",
+          "source": "native_at_stop",
+          "answer_sha": "33322818b0cb4831"
+        }
+      ],
+      "trace_n": 7,
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "built_at": "2026-11-08T14:35:20"
+    },
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "solve_decision": {
+      "schema": "dgtf.solve_decision.v1",
+      "stop": false,
+      "solve_stop": false,
+      "converge_stop": false,
+      "paused": true,
+      "p6_no_ckpt_checkpoint": false,
+      "budget_hit": true,
+      "action": "resume",
+      "checkpoint_only": false,
+      "route_end_reached": false,
+      "answer_contract_coverage": 0.25,
+      "thesis_converged": false,
+      "has_answer": true,
+      "reason": "预算截断，路线尚未走完；应 resume 原路线",
+      "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+    },
+    "items": [],
+    "reviewer": "aL",
+    "label": "partial",
+    "comment": "很好，但具体细节没有透露",
+    "signed_at": "2026-11-08T14:36:33",
+    "artifact_trace": {
+      "schema": "dgtf.artifact_trace.v1",
+      "run_id": "20261108_143352",
+      "md": "20261108_143438_规则如何影响创新.md",
+      "md_sha256": "2676a73a46480010e56bc775893eed7535f0f363358a55318e7f615603b48fb8",
+      "packed": "20261108_143438_规则如何影响创新.packed.json",
+      "packed_sha256": "9029eb3695f19f8cfdd567bac6270b54b887b0cbb7f78b81f65cc08eab5b085e",
+      "git_sha": "5bcc8a4",
+      "engine_version": "V2.4.0"
+    },
+    "final_acceptance_packet_sha": "40395301f49f2f506c29a9b0d9673bafe934dabdc9036d356082cad6e06b3fbe",
+    "final_acceptance_status": "awaiting_human_signoff",
+    "authority": "human_signoff",
+    "status": "signed",
+    "signer_type": "human",
+    "prev_hash": "0b34a2166d7b8762cb4d5bed099fae111ca66a75af07c5fd1db1c4019b94917a",
+    "record_hash": "28ae3dea5303fb2fbaa51da35a92e3cf23742b10fd654bcb62df630e05cb0687",
+    "trusted_timestamp": {
+      "status": "rfc3161_verified",
+      "trusted": true,
+      "trust_scope": "public-tsa",
+      "provider": "rfc3161",
+      "hash": "28ae3dea5303fb2fbaa51da35a92e3cf23742b10fd654bcb62df630e05cb0687",
+      "timestamp_utc": "2026-11-08T06:36:35+00:00",
+      "tsa_url": "https://freetsa.org/tsr",
+      "tsa_cert_sha256": "8bfb0305bb64e2571ca507552ef3245cb1c2fee8728e0ff8689225081ea13467",
+      "chain_ok": true,
+      "chain_reason": "ok",
+      "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验",
+      "token": "MIISCgYJKoZIhvcNAQcCoIIR+zCCEfcCAQMxDzANBglghkgBZQMEAgMFADCCAYQGCyqGSIb3DQEJEAEEoIIBcwSCAW8wggFrAgEBBgQqAwQBMC8wCwYJYIZIAWUDBAIBBCBz4e8dtj7tqnlPCvi6ygwcejLmQq5wJN9vroEKxKNyYAIECdiFeBgPMjAyNjExMDgwNjM2MzVaAQH/oIIBE6SCAQ8wggELMREwDwYDVQQKDAhGcmVlIFRTQTEMMAoGA1UECwwDVFNBMXYwdAYDVQQNDG1UaGlzIGNlcnRpZmljYXRlIGRpZ2l0YWxseSBzaWducyBkb2N1bWVudHMgYW5kIHRpbWUgc3RhbXAgcmVxdWVzdHMgbWFkZSB1c2luZyB0aGUgZnJlZXRzYS5vcmcgb25saW5lIHNlcnZpY2VzMRgwFgYDVQQDDA93d3cuZnJlZXRzYS5vcmcxJDAiBgkqhkiG9w0BCQEWFWJ1c2lsZXphc0BtYWlsYm94Lm9yZzESMBAGA1UEBwwJV3VlcnpidXJnMQswCQYDVQQGEwJERTEPMA0GA1UECAwGQmF5ZXJuoIIOZzCCBmAwggRIoAMCAQICCQDC6YYWDajpzTANBgkqhkiG9w0BAQ0FADCBlTERMA8GA1UEChMIRnJlZSBUU0ExEDAOBgNVBAsTB1Jvb3QgQ0ExGDAWBgNVBAMTD3d3dy5mcmVldHNhLm9yZzEiMCAGCSqGSIb3DQEJARYTYnVzaWxlemFzQGdtYWlsLmNvbTESMBAGA1UEBxMJV3VlcnpidXJnMQ8wDQYDVQQIEwZCYXllcm4xCzAJBgNVBAYTAkRFMB4XDTI2MDIxNTE5NDQyMloXDTQwMDIwMjE5NDQyMlowggELMREwDwYDVQQKDAhGcmVlIFRTQTEMMAoGA1UECwwDVFNBMXYwdAYDVQQNDG1UaGlzIGNlcnRpZmljYXRlIGRpZ2l0YWxseSBzaWducyBkb2N1bWVudHMgYW5kIHRpbWUgc3RhbXAgcmVxdWVzdHMgbWFkZSB1c2luZyB0aGUgZnJlZXRzYS5vcmcgb25saW5lIHNlcnZpY2VzMRgwFgYDVQQDDA93d3cuZnJlZXRzYS5vcmcxJDAiBgkqhkiG9w0BCQEWFWJ1c2lsZXphc0BtYWlsYm94Lm9yZzESMBAGA1UEBwwJV3VlcnpidXJnMQswCQYDVQQGEwJERTEPMA0GA1UECAwGQmF5ZXJuMHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEohXhobLWy4cYsdKOFALpjUsB1FJTntwwb7PH2LOfNMAA1ufaKhkgsdeW6etU0pl5MC5tSVuPF52yy4sz+mbY3L7IVdx/bs9m0ud7IA14YNcC2yIQLa2gvnxwsrR3rlWro4IB5jCCAeIwCQYDVR0TBAIwADAdBgNVHQ4EFgQUFcC9JuvUXYLRXZMmMS/vcLKLRl4wHwYDVR0jBBgwFoAU+lUNjDRmUUNM9+ezp2yVr3rmpJcwCwYDVR0PBAQDAgbAMBYGA1UdJQEB/wQMMAoGCCsGAQUFBwMIMGwGCCsGAQUFBwEBBGAwXjAzBggrBgEFBQcwAoYnaHR0cDovL3d3dy5mcmVldHNhLm9yZy9maWxlcy9jYWNlcnQucGVtMCcGCCsGAQUFBzABhhtodHRwOi8vd3d3LmZyZWV0c2Eub3JnOjI1NjAwNwYDVR0fBDAwLjAsoCqgKIYmaHR0cDovL3d3dy5mcmVldHNhLm9yZy9jcmwvcm9vdF9jYS5jcmwwgcgGA1UdIASBwDCBvTCBugYDKwUIMIGyMDMGCCsGAQUFBwIBFidodHRwOi8vd3d3LmZyZWV0c2Eub3JnL2ZyZWV0c2FfY3BzLmh0bWwwMgYIKwYBBQUHAgEWJmh0dHA6Ly93d3cuZnJlZXRzYS5vcmcvZnJlZXRzYV9jcHMucGRmMEcGCCsGAQUFBwICMDsaOUZyZWVUU0EgdHJ1c3RlZCB0aW1lc3RhbXBpbmcgU29mdHdhcmUgYXMgYSBTZXJ2aWNlIChTYWFTKTANBgkqhkiG9w0BAQ0FAAOCAgEAazFUv2H53zK9M4mZ3rAVDqwzUazTYLdyIDDQ8DYcJeqClh1SIZWJzP+W6JY326WUwG6r8RyN87U9P7MMUDqk2reagSUQGP1R9Z/0+DPbg40rrt6n4dGR+Ty/RDaqFVuOIuTU/850Hr9jBlzgB8M/ZGcMM8/TBV+oWxoQalmvp5QKm+2O9ihc4995tTlR8VdlpeGA/X/dW2UxaVBBluCrW5JsaX/4hiD2n+Fh6aAVvzuhM6HzCmJc+Ml8hAYdMEUVcl5bS64/jBR6oXvj7DAZZav3QmjuFvxfgLhxJbu2lGFjAEnpaYVgCYlLDTK+RwKHgkkoIpan9QkqFgvpOnuN9+BcpviMuHLDHsfjxuK0nalyVUPgFhHUWo0jyoe8g36TZHZzusqkCf7UnddV0OXC9DPY1rgg9cx5YAPrvkdnK8t8qNt4w+6kxi4WalL1wslooB99P0P0V44w8K3OAyYkPoEWNBYXU2Kpb4DAT6+C3CSpzZLIr3Y/pG8+21Um6wQM0YmsyvZfONf+VzLT/Qbw9ISgqUBbz/T0oAgvBEJyqoEntuhUiQWgEHAOU5yvDReI5GxJQcX/88oez9yIx7KN+Y7YFFg9f4rYPQSVm2FMCeLXyC6QdhdMG5NRnGQwg2aMlt1397awKc/2Xfd4Bd46HPR4fURb3ikc1kO3XVLd3oEwggf/MIIF56ADAgECAgkAwemGFg2o6YAwDQYJKoZIhvcNAQENBQAwgZUxETAPBgNVBAoTCEZyZWUgVFNBMRAwDgYDVQQLEwdSb290IENBMRgwFgYDVQQDEw93d3cuZnJlZXRzYS5vcmcxIjAgBgkqhkiG9w0BCQEWE2J1c2lsZXphc0BnbWFpbC5jb20xEjAQBgNVBAcTCVd1ZXJ6YnVyZzEPMA0GA1UECBMGQmF5ZXJuMQswCQYDVQQGEwJERTAeFw0xNjAzMTMwMTUyMTNaFw00MTAzMDcwMTUyMTNaMIGVMREwDwYDVQQKEwhGcmVlIFRTQTEQMA4GA1UECxMHUm9vdCBDQTEYMBYGA1UEAxMPd3d3LmZyZWV0c2Eub3JnMSIwIAYJKoZIhvcNAQkBFhNidXNpbGV6YXNAZ21haWwuY29tMRIwEAYDVQQHEwlXdWVyemJ1cmcxDzANBgNVBAgTBkJheWVybjELMAkGA1UEBhMCREUwggIiMA0GCSqGSIb3DQEBAQUAA4ICDwAwggIKAoICAQC2Ao4OMDLxERDZZM2pS50CeOGUKukTqqWZB82ml5OZW9msfjO62f43BNocAamNIa/j9ZGlnXBncFFnmY9QFnIuCrRish9DkXHSz8xFk/NzWveUpasxH2wBDHiY3jPXXEUQ7nb0vR0UmM8X0wPwal3Z95bMbKm2V6Vv4+pP77585rahjT41owzuX/Fw0c85ozPT/aiWTSLbaFsp5WG+iQ8KqEWHOy6Eqyarg5/+j63p0juzHmHSc8ybiAZJGF+r7PoFNGAKupAbYU4uhUWC3qIib8Gc199SvtUNh3fNmYjAU6P8fcMoegaKT/ErcTzZgDZm6VU4VFb/OPgCmM9rk4VukiR3SmbPHN0Rwvjv2FID10WLJWZLE+1jnN7U/4ET1sxTU9JylHPDwwcVfHIqpbXdC/stbDixuTdJyIHsYAJtCJUbOCS9cbrLzkc669Y28LkYtKLI/0aU8HRXry1vHPglVNF3D9ef9dMU3NEEzdyryUE4BW388Bfn64Vy/VL3AUTxiNoF9YI/WN0GKX5zh77S13LBPagmZgEEX+QS3XCYbAyYe6c0S5A3OHUW0ljniFtR+JaLfyYBITvEy0yF+P8LhK9qmIM3zfuBho9+zzHcpnFtfsLdgCwWcmKeXABSyzV90pqvxD9hWzsf+dThzgjHHHPh/rt9xWozYhMp6e1sIwIDAQABo4ICTjCCAkowDAYDVR0TBAUwAwEB/zAOBgNVHQ8BAf8EBAMCAcYwHQYDVR0OBBYEFPpVDYw0ZlFDTPfns6dsla965qSXMIHKBgNVHSMEgcIwgb+AFPpVDYw0ZlFDTPfns6dsla965qSXoYGbpIGYMIGVMREwDwYDVQQKEwhGcmVlIFRTQTEQMA4GA1UECxMHUm9vdCBDQTEYMBYGA1UEAxMPd3d3LmZyZWV0c2Eub3JnMSIwIAYJKoZIhvcNAQkBFhNidXNpbGV6YXNAZ21haWwuY29tMRIwEAYDVQQHEwlXdWVyemJ1cmcxDzANBgNVBAgTBkJheWVybjELMAkGA1UEBhMCREWCCQDB6YYWDajpgDAzBgNVHR8ELDAqMCigJqAkhiJodHRwOi8vd3d3LmZyZWV0c2Eub3JnL3Jvb3RfY2EuY3JsMIHPBgNVHSAEgccwgcQwgcEGCisGAQQBgfIkAQEwgbIwMwYIKwYBBQUHAgEWJ2h0dHA6Ly93d3cuZnJlZXRzYS5vcmcvZnJlZXRzYV9jcHMuaHRtbDAyBggrBgEFBQcCARYmaHR0cDovL3d3dy5mcmVldHNhLm9yZy9mcmVldHNhX2Nwcy5wZGYwRwYIKwYBBQUHAgIwOxo5RnJlZVRTQSB0cnVzdGVkIHRpbWVzdGFtcGluZyBTb2Z0d2FyZSBhcyBhIFNlcnZpY2UgKFNhYVMpMDcGCCsGAQUFBwEBBCswKTAnBggrBgEFBQcwAYYbaHR0cDovL3d3dy5mcmVldHNhLm9yZzoyNTYwMA0GCSqGSIb3DQEBDQUAA4ICAQBor36/k4Vi70zrO1gL4vr2zDWiZ3KWLz2VkB+lYwyH0JGYmEzooGoz+KnCgu2fHLEaxsI+FxCO5O/Ob7KU3pXBMyYiVXJVIsphlx1KO394JQ37jUruwPsZWbFkEAUgucEOZMYmYuStTQq64imPyUj8Tpno2ea4/b5EBBIex8FCLqyyydcyjgc5bmC087uAOtSlVcgP77U/hed2SgqftK/DmfTNL1+/WHEFxggc89BTN7a7fRsBC3SfSIjJEvNpa6G2kC13t9/ARsBKDMHsT40YXi2lXft7wqIDbGIZJGpPmd27bx+Ck5jzuAPcCtkNy1m+9MJ8d0BLmQQ7eCcYZ5kRUsOZ8Sy/xMYlrcCWNVrkTjQhAOxRelAuLwb5QLjUNZm7wRVPiudhoLDVVftKE5HU80IK+NvxLy1925133OFTeAQHSvF15PLW1Vs0tdb33L3TFzCvVkgNTAz/FD+eg7wVGGbQug8LvcR/4nhkF2u9bBq4XfMl7fd3iJvERxvz+nPlbMWR6LFgzaeweGoewErDsk+i4o1dGeXkgATV4WaoPILsb9VPs4Xrr3EzqFtS3kbbUkThw0ro025xL5/ODUk9fT7dWGxhmOPsPm6WNG9BesnyIeCv8zqPagse9MAjYwt2raqNkUM4JezEHEmluYsYHH2jDpl6uVTHPCzYBa/amTGCAewwggHoAgEBMIGjMIGVMREwDwYDVQQKEwhGcmVlIFRTQTEQMA4GA1UECxMHUm9vdCBDQTEYMBYGA1UEAxMPd3d3LmZyZWV0c2Eub3JnMSIwIAYJKoZIhvcNAQkBFhNidXNpbGV6YXNAZ21haWwuY29tMRIwEAYDVQQHEwlXdWVyemJ1cmcxDzANBgNVBAgTBkJheWVybjELMAkGA1UEBhMCREUCCQDC6YYWDajpzTANBglghkgBZQMEAgMFAKCBuDAaBgkqhkiG9w0BCQMxDQYLKoZIhvcNAQkQAQQwHAYJKoZIhvcNAQkFMQ8XDTI2MTEwODA2MzYzNVowKwYLKoZIhvcNAQkQAgwxHDAaMBgwFgQUSB/VPFNNOEGAwChlGaA2+YhUR2YwTwYJKoZIhvcNAQkEMUIEQNXwLKlnd//Wpx4F9h1R/cWd4UEPtTB7lQAiJkeQDt1a/KCT4nQ7IIMaMHLG2sTIAr+tPiUVsS0D7Io9MCmpuLswCgYIKoZIzj0EAwQEZzBlAjEA6fM9+OTYgKEyDBgK+tH7fPZ+uO90RXys2mjmVpUaUHklyTIu+IwHBvJYarmTjQ77AjBXTPW23IpC3wTkqDVzzBg10kQ/I47OA5fOAw/5inCHyW0NazFVsmpZ4K+bF43iLVA="
+    },
+    "signature": {
+      "alg": "ed25519-human",
+      "key_id": "cdaf44bdf79f462f",
+      "reviewer_hash": "0ee102f67c209e6c",
+      "public_key": "3rvX64H4Wd4IxUu/YYxttbRvDm9yL9nEhpUG4Jw+tOM=",
+      "value": "wGEWfAS5W096waOXgm7z03wy0i1fCwyl17WaYMhdv8mwx4h0javWxyqxGDrvQ8fURZASqwL3pmj6vhyNSWC2Bw=="
+    }
+  },
+  {
+    "schema": "dgtf.human_signoff.v1",
+    "run_id": "20261108_140532",
+    "answer_sha": "e631554299808a7e",
+    "answer_excerpt": "在通常的算术（皮亚诺自然数/十进制）语境下，1+1=2。",
+    "answer_summary": {
+      "question_type": "fact",
+      "answer": "在通常的算术（皮亚诺自然数/十进制）语境下，1+1=2。",
+      "evidence_ids": [],
+      "official_evidence_ids": [],
+      "gaps": [],
+      "consistency": {
+        "status": "not_comp",
+        "retrieval_dates": [],
+        "reasoning_dates": []
+      },
+      "answer_ready": false,
+      "raw_answer_ready": true,
+      "process_ready": true,
+      "answer_quality": "unverified",
+      "stop_reason": "连续 1 轮无新 &（沉淀完了）",
+      "depth": {
+        "structured_chars": 436,
+        "citations": 0,
+        "layers": 4,
+        "layers_standard": 4,
+        "claims": 4,
+        "claim_gaps": []
+      },
+      "answer_ready_reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+      "verification": {
+        "answer_correctness_verified": false,
+        "process_contract_verified": false,
+        "evidence_basis": "none",
+        "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+      },
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_contract": {
+        "tension": "若把“+”或“1”解释为其他结构（如二进制字符串拼接、模2运算、布尔或、集合不交并的基数等），结果可能不同；本答案默认采用标准自然数加法，未逐一判定这些替代解释。",
+        "residual_risk": "问题极简，未指定数制与代数结构；若提问者意在非标准语境，答案2可能不适用。",
+        "falsifier": "若给出一个明确采用非标准定义（如模2算术中1+1=0、字符串拼接中'1'+'1'='11'）且要求在该体系下作答的语境，则本答案被证伪。"
+      },
+      "answer_generated_at": "2026-11-08T14:05:45"
+    },
+    "answer_source": "native_at_stop",
+    "answer_status": "partial_at_stop",
+    "answer_quality": "unverified",
+    "answer_contract": {
+      "tension": "若把“+”或“1”解释为其他结构（如二进制字符串拼接、模2运算、布尔或、集合不交并的基数等），结果可能不同；本答案默认采用标准自然数加法，未逐一判定这些替代解释。",
+      "residual_risk": "问题极简，未指定数制与代数结构；若提问者意在非标准语境，答案2可能不适用。",
+      "falsifier": "若给出一个明确采用非标准定义（如模2算术中1+1=0、字符串拼接中'1'+'1'='11'）且要求在该体系下作答的语境，则本答案被证伪。"
+    },
+    "answer_hierarchy": {
+      "schema": "dgtf.answer_hierarchy.v1",
+      "levels": [
+        "sublayer",
+        "subgoal",
+        "route",
+        "convergence",
+        "stop"
+      ],
+      "sublayers": {
+        "0": {
+          "layer": "0",
+          "answer": "━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】1+1等于几？\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  ? 1+1等于几？（回来：｜增益0.6）\n\n【主动悬置（决定不碰）】\n  - ≤50字：主动悬置[explicit]\n  - ≤80字：直觉，无理由[explicit]\n  - ≤90字：直觉，无理由[explicit]\n  - ≤100字：直觉，无理由[explicit]\n\n【view】\n### 一、这一路看到了什么\n\n1. **悬空线头**——不知道下一步往哪走。\n2. **印记**——碰到了但撞不动。\n\n### 二、哪些还没看清（只写类）\n\n未看清：决定不碰，为什么？保持多久？\n\n### 三、★ 我决定不碰什么，为什么\n\n没有“决定不碰”是明确的，但我要看看是否有其他选择。请告诉我：\n\n#### 是否需要更多信息来确定是否可以继续前进？\n---\n\n四、与问题相处的姿态\n严格按四段写：\n- 这是一条关于决策的问题链。（主动悬置）\n0层侧面清单：\n无（因为这是新功能或能力）\n\n【元反思】\n  ∘ [QC] 探针 link 悬空 1 条：target 不在池内，已置空留痕（不挂旗；未对齐合法）\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+          "answer_sha": "f33fac9560aebef5",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 4
+          },
+          "stop_reason": "预算用尽（已用 14919/10200 tokens，B 模式第 3 波），提前收尾\n  本轮显形：& 0 / 线头 0 / 悬置 4 / 探针 1\n  未生质量：lazy",
+          "trace_id": "layer-0"
+        },
+        "1": {
+          "layer": "1",
+          "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】__BUDGET_STOP__\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：drifted（coverage=0.0、ratio=2.1429、fidelity=0.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+          "answer_sha": "126971beca8b11ef",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          },
+          "stop_reason": "预算用尽（已用 14919/10200 tokens，B 模式第 3 波），提前收尾",
+          "trace_id": "layer-1"
+        },
+        "both": {
+          "layer": "both",
+          "answer": "━━━ 对撞 · entry=both ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】当下要处理：1+1等于几？\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.8571、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+          "answer_sha": "e301bd50d2205fb9",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          },
+          "stop_reason": "预算用尽（已用 14919/10200 tokens，B 模式第 3 波），提前收尾",
+          "trace_id": "layer-both"
+        },
+        "all": {
+          "layer": "all",
+          "answer": "━━━ 元 · entry=all ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 3 · & 0 · 线头 0\n\n【锚点】1+1等于几？\n\n【候选】\n  [1×1] 真正转明白了？  属性◈阳展开\n  [1×1] 装饰品问题：在数组不同位置处换一个装饰物呗  属性◈阳展开\n  [1×1] Options? 放到另一个 array 走路更开心  属性◈阳展开\n\n【ing 对撞】\n__BUDGET_STOP__\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【失败记录】\n  ✗ ing 结构化尾块缺失（未输出 ===ING-STRUCT===）\n\n【质量线索】position_all_same_structural, expand_imbalanced, no_amp_at_all\n\n【质量评价】阴阳展开批次不均：某一边几乎没产出候选（单边输出也少，疑似 LLM 偷懒）\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=15）\n  · 输出内复读率（output_repetition）：ok（value=0.0、n=3）",
+          "answer_sha": "b0f14e3b44e633a8",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 3,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          },
+          "stop_reason": "连续 1 轮无新 &（沉淀完了） + 连续 1 轮无线头新增（方向走完了），螺旋停止",
+          "trace_id": "layer-all"
+        }
+      },
+      "subgoals": [],
+      "subgoal_n": 0,
+      "subgoal_signal": "missing",
+      "route_answer": {
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "policy": "",
+        "route_goal": "",
+        "answer": "在通常的算术（皮亚诺自然数/十进制）语境下，1+1=2。",
+        "answer_sha": "50136459cf733e13",
+        "answer_source": "native_at_stop",
+        "answer_status": "partial_at_stop",
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "status": "partial_route",
+        "contract": {
+          "schema": "dgtf.route_answer_contract.v1",
+          "user_question": "1+1等于几？",
+          "route_policy": "dialectic",
+          "route_start": "descend|ascend",
+          "route_end": "all",
+          "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+          "answer_must_include": [
+            "整合后的回答",
+            "保留的张力/未判定",
+            "残余风险",
+            "证伪条件"
+          ],
+          "must_not": [
+            "不得只报告流程已完成",
+            "不得把质量分/门禁当作用户问题已解决",
+            "不得隐藏未判定与残余风险"
+          ],
+          "falsifier_required": true,
+          "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+          "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+        },
+        "audit": {
+          "schema": "dgtf.answer_contract_audit.v1",
+          "policy": "dialectic",
+          "groups": {
+            "整合后的回答": {
+              "ok": false,
+              "hit": "",
+              "keywords": [
+                "整合",
+                "整体",
+                "收束",
+                "归纳"
+              ]
+            },
+            "保留的张力/未判定": {
+              "ok": false,
+              "hit": "",
+              "keywords": [
+                "张力",
+                "悬置",
+                "未判定",
+                "未知"
+              ]
+            },
+            "残余风险": {
+              "ok": false,
+              "hit": "",
+              "keywords": [
+                "残余",
+                "风险",
+                "未交代"
+              ]
+            },
+            "证伪条件": {
+              "ok": false,
+              "hit": "",
+              "keywords": [
+                "证伪",
+                "反例",
+                "推翻"
+              ]
+            }
+          },
+          "coverage": 0.0,
+          "missing": [
+            "整合后的回答",
+            "保留的张力/未判定",
+            "残余风险",
+            "证伪条件"
+          ],
+          "checked_chars": 28,
+          "note": "契约覆盖审计；不证明答案真实/正确"
+        },
+        "completed_at": "2026-11-08T14:06:21",
+        "trace_id": "route"
+      },
+      "convergence_answer": {},
+      "stop_answer": {
+        "answer": "在通常的算术（皮亚诺自然数/十进制）语境下，1+1=2。",
+        "answer_sha": "50136459cf733e13",
+        "answer_source": "native_at_stop",
+        "status": "partial_at_stop",
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+        "paused": true,
+        "budget_hit": true,
+        "trace_id": "stop"
+      },
+      "final": {
+        "answer": "在通常的算术（皮亚诺自然数/十进制）语境下，1+1=2。",
+        "answer_sha": "50136459cf733e13",
+        "answer_source": "native_at_stop",
+        "answer_status": "partial_at_stop",
+        "answer_ready": false,
+        "answer_quality": "unverified"
+      },
+      "trace": [
+        {
+          "seq": 1,
+          "layer": null,
+          "action": "subgoal_signal",
+          "why": "oracle 未给出子目标；按当前层状态继续选择",
+          "at": "2026-11-08T14:06:21",
+          "n": 0,
+          "signal": "missing"
+        },
+        {
+          "seq": 2,
+          "layer": "0",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-08T14:06:21",
+          "answer_sha": "f33fac9560aebef5",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 4
+          }
+        },
+        {
+          "seq": 3,
+          "layer": "1",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-08T14:06:21",
+          "answer_sha": "126971beca8b11ef",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 4,
+          "layer": "both",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-08T14:06:21",
+          "answer_sha": "e301bd50d2205fb9",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 5,
+          "layer": "all",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-08T14:06:21",
+          "answer_sha": "b0f14e3b44e633a8",
+          "counts": {
+            "candidates": 3,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 6,
+          "layer": null,
+          "action": "route_answer",
+          "why": "最终路线答案",
+          "at": "2026-11-08T14:06:21",
+          "route": [
+            "0",
+            "1",
+            "both",
+            "all"
+          ],
+          "answer_sha": "50136459cf733e13"
+        },
+        {
+          "seq": 7,
+          "layer": null,
+          "action": "stop_answer",
+          "why": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+          "at": "2026-11-08T14:06:21",
+          "source": "native_at_stop",
+          "answer_sha": "50136459cf733e13"
+        }
+      ],
+      "trace_n": 7,
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "built_at": "2026-11-08T14:06:21"
+    },
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "solve_decision": {
+      "schema": "dgtf.solve_decision.v1",
+      "stop": false,
+      "solve_stop": false,
+      "converge_stop": false,
+      "paused": true,
+      "p6_no_ckpt_checkpoint": false,
+      "budget_hit": true,
+      "action": "resume",
+      "checkpoint_only": false,
+      "route_end_reached": false,
+      "answer_contract_coverage": 0.0,
+      "thesis_converged": false,
+      "has_answer": true,
+      "reason": "预算截断，路线尚未走完；应 resume 原路线",
+      "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+    },
+    "items": [],
+    "reviewer": "aL",
+    "label": "partial",
+    "comment": "结果正确，还需要不同角度分析",
+    "signed_at": "2026-11-08T14:37:22",
+    "artifact_trace": {
+      "schema": "dgtf.artifact_trace.v1",
+      "run_id": "20261108_140532",
+      "md": "20261108_140551_11等于几.md",
+      "md_sha256": "b65b0f77f612c4859a2d9bbdc412f0fd03d767e71ca47d8f9e330e5a7c049841",
+      "packed": "20261108_140551_11等于几.packed.json",
+      "packed_sha256": "dfb788e82bd6e5fe9b1d6b0575a7877ea3903800ec2e02e99905a7824a6ddad8",
+      "git_sha": "7ea9cf0",
+      "engine_version": "V2.4.0"
+    },
+    "final_acceptance_packet_sha": "40395301f49f2f506c29a9b0d9673bafe934dabdc9036d356082cad6e06b3fbe",
+    "final_acceptance_status": "awaiting_human_signoff",
+    "human_quality": "human_partial",
+    "human_ready": false,
+    "authority": "human_signoff",
+    "status": "signed",
+    "signer_type": "human",
+    "prev_hash": "28ae3dea5303fb2fbaa51da35a92e3cf23742b10fd654bcb62df630e05cb0687",
+    "record_hash": "421cd5bdd1b259bf7d1f9ea71642ad14e57b29dbbcc6c69b7d51d759c1a3d37f",
+    "trusted_timestamp": {
+      "status": "rfc3161_verified",
+      "trusted": true,
+      "trust_scope": "public-tsa",
+      "provider": "rfc3161",
+      "hash": "421cd5bdd1b259bf7d1f9ea71642ad14e57b29dbbcc6c69b7d51d759c1a3d37f",
+      "timestamp_utc": "2026-11-08T06:37:24+00:00",
+      "tsa_url": "https://freetsa.org/tsr",
+      "tsa_cert_sha256": "8bfb0305bb64e2571ca507552ef3245cb1c2fee8728e0ff8689225081ea13467",
+      "chain_ok": true,
+      "chain_reason": "ok",
+      "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验",
+      "token": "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"
+    },
+    "signature": {
+      "alg": "ed25519-human",
+      "key_id": "cdaf44bdf79f462f",
+      "reviewer_hash": "0ee102f67c209e6c",
+      "public_key": "3rvX64H4Wd4IxUu/YYxttbRvDm9yL9nEhpUG4Jw+tOM=",
+      "value": "nq7/kDvh48i/oHhH6ARnkXhz/FmVWeIvHpQtuoMlrYmfCtpyVJ4O5BueUT8yYkEyW4BelIATG704gDUlo60lDg=="
+    }
+  },
+  {
+    "schema": "dgtf.human_signoff.v1",
+    "run_id": "20261108_140343",
+    "answer_sha": "6bc33cd9a939223b",
+    "answer_excerpt": "在通常的算术（皮亚诺自然数/十进制）语境下，1+1=2。若换用其他约定，结果可能不同：二进制里仍写作 10（其值等于十进制的 2）；布尔代数中 1∨1=1、1∧1=1；模 2 运算中 1+1≡0。因此默认答案是 2，其余答案取决于所采用的运算规则。",
+    "answer_summary": {
+      "question_type": "fact",
+      "answer": "在通常的算术（皮亚诺自然数/十进制）语境下，1+1=2。若换用其他约定，结果可能不同：二进制里仍写作 10（其值等于十进制的 2）；布尔代数中 1∨1=1、1∧1=1；模 2 运算中 1+1≡0。因此默认答案是 2，其余答案取决于所采用的运算规则。",
+      "evidence_ids": [],
+      "official_evidence_ids": [],
+      "gaps": [],
+      "consistency": {
+        "status": "not_comp",
+        "retrieval_dates": [],
+        "reasoning_dates": []
+      },
+      "answer_ready": false,
+      "raw_answer_ready": true,
+      "process_ready": true,
+      "answer_quality": "unverified",
+      "stop_reason": "连续 1 轮无新 &（沉淀完了）",
+      "depth": {
+        "structured_chars": 436,
+        "citations": 0,
+        "layers": 4,
+        "layers_standard": 4,
+        "claims": 4,
+        "claim_gaps": []
+      },
+      "answer_ready_reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+      "verification": {
+        "answer_correctness_verified": false,
+        "process_contract_verified": false,
+        "evidence_basis": "none",
+        "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+      },
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_contract": {
+        "tension": "未判定提问者是否特指非标准算术体系（如模 2、布尔代数），故保留“默认 2”与“依约定可变”之间的张力。",
+        "residual_risk": "若提问者实际想问的是二进制书写形式或某种特定代数结构，直接答 2 可能被视为答非所问。",
+        "falsifier": "若提问者明确指定运算体系（如模 2 或布尔代数），且该体系下 1+1≠2，则默认答案 2 被证伪。"
+      },
+      "answer_generated_at": "2026-11-08T14:03:58"
+    },
+    "answer_source": "native_at_stop",
+    "answer_status": "partial_at_stop",
+    "answer_quality": "unverified",
+    "answer_contract": {
+      "tension": "未判定提问者是否特指非标准算术体系（如模 2、布尔代数），故保留“默认 2”与“依约定可变”之间的张力。",
+      "residual_risk": "若提问者实际想问的是二进制书写形式或某种特定代数结构，直接答 2 可能被视为答非所问。",
+      "falsifier": "若提问者明确指定运算体系（如模 2 或布尔代数），且该体系下 1+1≠2，则默认答案 2 被证伪。"
+    },
+    "answer_hierarchy": {
+      "schema": "dgtf.answer_hierarchy.v1",
+      "levels": [
+        "sublayer",
+        "subgoal",
+        "route",
+        "convergence",
+        "stop"
+      ],
+      "sublayers": {
+        "0": {
+          "layer": "0",
+          "answer": "━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】1+1等于几？\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  ? 1+1等于几？（回来：｜增益0.6）\n\n【主动悬置（决定不碰）】\n  - ≤50字：主动悬置[explicit]\n  - ≤80字：直觉，无理由[explicit]\n  - ≤90字：直觉，无理由[explicit]\n  - ≤100字：直觉，无理由[explicit]\n\n【view】\n### 一、这一路看到了什么\n\n1. **悬空线头**——不知道下一步往哪走。\n2. **印记**——碰到了但撞不动。\n\n### 二、哪些还没看清（只写类）\n\n未看清：决定不碰，为什么？保持多久？\n\n### 三、★ 我决定不碰什么，为什么\n\n没有“决定不碰”是明确的，但我要看看是否有其他选择。请告诉我：\n\n#### 是否需要更多信息来确定是否可以继续前进？\n---\n\n四、与问题相处的姿态\n严格按四段写：\n- 这是一条关于决策的问题链。（主动悬置）\n0层侧面清单：\n无（因为这是新功能或能力）\n\n【元反思】\n  ∘ [QC] 探针 link 悬空 1 条：target 不在池内，已置空留痕（不挂旗；未对齐合法）\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+          "answer_sha": "f33fac9560aebef5",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 4
+          },
+          "stop_reason": "预算用尽（已用 14919/10200 tokens，B 模式第 3 波），提前收尾\n  本轮显形：& 0 / 线头 0 / 悬置 4 / 探针 1\n  未生质量：lazy",
+          "trace_id": "layer-0"
+        },
+        "1": {
+          "layer": "1",
+          "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】__BUDGET_STOP__\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：drifted（coverage=0.0、ratio=2.1429、fidelity=0.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+          "answer_sha": "126971beca8b11ef",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          },
+          "stop_reason": "预算用尽（已用 14919/10200 tokens，B 模式第 3 波），提前收尾",
+          "trace_id": "layer-1"
+        },
+        "both": {
+          "layer": "both",
+          "answer": "━━━ 对撞 · entry=both ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】当下要处理：1+1等于几？\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.8571、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+          "answer_sha": "e301bd50d2205fb9",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          },
+          "stop_reason": "预算用尽（已用 14919/10200 tokens，B 模式第 3 波），提前收尾",
+          "trace_id": "layer-both"
+        },
+        "all": {
+          "layer": "all",
+          "answer": "━━━ 元 · entry=all ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 3 · & 0 · 线头 0\n\n【锚点】1+1等于几？\n\n【候选】\n  [1×1] 真正转明白了？  属性◈阳展开\n  [1×1] 装饰品问题：在数组不同位置处换一个装饰物呗  属性◈阳展开\n  [1×1] Options? 放到另一个 array 走路更开心  属性◈阳展开\n\n【ing 对撞】\n__BUDGET_STOP__\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【失败记录】\n  ✗ ing 结构化尾块缺失（未输出 ===ING-STRUCT===）\n\n【质量线索】position_all_same_structural, expand_imbalanced, no_amp_at_all\n\n【质量评价】阴阳展开批次不均：某一边几乎没产出候选（单边输出也少，疑似 LLM 偷懒）\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=15）\n  · 输出内复读率（output_repetition）：ok（value=0.0、n=3）",
+          "answer_sha": "b0f14e3b44e633a8",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 3,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          },
+          "stop_reason": "连续 1 轮无新 &（沉淀完了） + 连续 1 轮无线头新增（方向走完了），螺旋停止",
+          "trace_id": "layer-all"
+        }
+      },
+      "subgoals": [],
+      "subgoal_n": 0,
+      "subgoal_signal": "missing",
+      "route_answer": {
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "policy": "",
+        "route_goal": "",
+        "answer": "在通常的算术（皮亚诺自然数/十进制）语境下，1+1=2。若换用其他约定，结果可能不同：二进制里仍写作 10（其值等于十进制的 2）；布尔代数中 1∨1=1、1∧1=1；模 2 运算中 1+1≡0。因此默认答案是 2，其余答案取决于所采用的运算规则。",
+        "answer_sha": "52b59df69f75793e",
+        "answer_source": "native_at_stop",
+        "answer_status": "partial_at_stop",
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "status": "partial_route",
+        "contract": {
+          "schema": "dgtf.route_answer_contract.v1",
+          "user_question": "1+1等于几？",
+          "route_policy": "dialectic",
+          "route_start": "descend|ascend",
+          "route_end": "all",
+          "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+          "answer_must_include": [
+            "整合后的回答",
+            "保留的张力/未判定",
+            "残余风险",
+            "证伪条件"
+          ],
+          "must_not": [
+            "不得只报告流程已完成",
+            "不得把质量分/门禁当作用户问题已解决",
+            "不得隐藏未判定与残余风险"
+          ],
+          "falsifier_required": true,
+          "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+          "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+        },
+        "audit": {
+          "schema": "dgtf.answer_contract_audit.v1",
+          "policy": "dialectic",
+          "groups": {
+            "整合后的回答": {
+              "ok": false,
+              "hit": "",
+              "keywords": [
+                "整合",
+                "整体",
+                "收束",
+                "归纳"
+              ]
+            },
+            "保留的张力/未判定": {
+              "ok": false,
+              "hit": "",
+              "keywords": [
+                "张力",
+                "悬置",
+                "未判定",
+                "未知"
+              ]
+            },
+            "残余风险": {
+              "ok": false,
+              "hit": "",
+              "keywords": [
+                "残余",
+                "风险",
+                "未交代"
+              ]
+            },
+            "证伪条件": {
+              "ok": false,
+              "hit": "",
+              "keywords": [
+                "证伪",
+                "反例",
+                "推翻"
+              ]
+            }
+          },
+          "coverage": 0.0,
+          "missing": [
+            "整合后的回答",
+            "保留的张力/未判定",
+            "残余风险",
+            "证伪条件"
+          ],
+          "checked_chars": 124,
+          "note": "契约覆盖审计；不证明答案真实/正确"
+        },
+        "completed_at": "2026-11-08T14:04:56",
+        "trace_id": "route"
+      },
+      "convergence_answer": {},
+      "stop_answer": {
+        "answer": "在通常的算术（皮亚诺自然数/十进制）语境下，1+1=2。若换用其他约定，结果可能不同：二进制里仍写作 10（其值等于十进制的 2）；布尔代数中 1∨1=1、1∧1=1；模 2 运算中 1+1≡0。因此默认答案是 2，其余答案取决于所采用的运算规则。",
+        "answer_sha": "52b59df69f75793e",
+        "answer_source": "native_at_stop",
+        "status": "partial_at_stop",
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+        "paused": true,
+        "budget_hit": true,
+        "trace_id": "stop"
+      },
+      "final": {
+        "answer": "在通常的算术（皮亚诺自然数/十进制）语境下，1+1=2。若换用其他约定，结果可能不同：二进制里仍写作 10（其值等于十进制的 2）；布尔代数中 1∨1=1、1∧1=1；模 2 运算中 1+1≡0。因此默认答案是 2，其余答案取决于所采用的运算规则。",
+        "answer_sha": "52b59df69f75793e",
+        "answer_source": "native_at_stop",
+        "answer_status": "partial_at_stop",
+        "answer_ready": false,
+        "answer_quality": "unverified"
+      },
+      "trace": [
+        {
+          "seq": 1,
+          "layer": null,
+          "action": "subgoal_signal",
+          "why": "oracle 未给出子目标；按当前层状态继续选择",
+          "at": "2026-11-08T14:04:56",
+          "n": 0,
+          "signal": "missing"
+        },
+        {
+          "seq": 2,
+          "layer": "0",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-08T14:04:56",
+          "answer_sha": "f33fac9560aebef5",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 4
+          }
+        },
+        {
+          "seq": 3,
+          "layer": "1",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-08T14:04:56",
+          "answer_sha": "126971beca8b11ef",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 4,
+          "layer": "both",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-08T14:04:56",
+          "answer_sha": "e301bd50d2205fb9",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 5,
+          "layer": "all",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-08T14:04:56",
+          "answer_sha": "b0f14e3b44e633a8",
+          "counts": {
+            "candidates": 3,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 6,
+          "layer": null,
+          "action": "route_answer",
+          "why": "最终路线答案",
+          "at": "2026-11-08T14:04:56",
+          "route": [
+            "0",
+            "1",
+            "both",
+            "all"
+          ],
+          "answer_sha": "52b59df69f75793e"
+        },
+        {
+          "seq": 7,
+          "layer": null,
+          "action": "stop_answer",
+          "why": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+          "at": "2026-11-08T14:04:56",
+          "source": "native_at_stop",
+          "answer_sha": "52b59df69f75793e"
+        }
+      ],
+      "trace_n": 7,
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "built_at": "2026-11-08T14:04:56"
+    },
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "solve_decision": {
+      "schema": "dgtf.solve_decision.v1",
+      "stop": false,
+      "solve_stop": false,
+      "converge_stop": false,
+      "paused": true,
+      "p6_no_ckpt_checkpoint": false,
+      "budget_hit": true,
+      "action": "resume",
+      "checkpoint_only": false,
+      "route_end_reached": false,
+      "answer_contract_coverage": 0.0,
+      "thesis_converged": false,
+      "has_answer": true,
+      "reason": "预算截断，路线尚未走完；应 resume 原路线",
+      "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+    },
+    "items": [],
+    "reviewer": "aL",
+    "label": "partial",
+    "comment": "很好，但是可以多角度表达，非正常情况下呢",
+    "signed_at": "2026-11-08T14:38:11",
+    "artifact_trace": {
+      "schema": "dgtf.artifact_trace.v1",
+      "run_id": "20261108_140343",
+      "md": "20261108_140402_11等于几.md",
+      "md_sha256": "d2f32754b6276d3825a46a07114e61cc37c6a86cdb2ce640b3a454b5b3356065",
+      "packed": "20261108_140402_11等于几.packed.json",
+      "packed_sha256": "8296c6fbfd0699b584f58b10293651a1b71c7439697e8d891493215c17e60dab",
+      "git_sha": "7ea9cf0",
+      "engine_version": "V2.4.0"
+    },
+    "final_acceptance_packet_sha": "40395301f49f2f506c29a9b0d9673bafe934dabdc9036d356082cad6e06b3fbe",
+    "final_acceptance_status": "human_signed_partial",
+    "human_quality": "human_partial",
+    "human_ready": false,
+    "authority": "human_signoff",
+    "status": "signed",
+    "signer_type": "human",
+    "prev_hash": "421cd5bdd1b259bf7d1f9ea71642ad14e57b29dbbcc6c69b7d51d759c1a3d37f",
+    "record_hash": "10c884e7524665f2366c8dd424cf8ecac58451f06363c3bd631229d234db94ec",
+    "trusted_timestamp": {
+      "status": "rfc3161_verified",
+      "trusted": true,
+      "trust_scope": "public-tsa",
+      "provider": "rfc3161",
+      "hash": "10c884e7524665f2366c8dd424cf8ecac58451f06363c3bd631229d234db94ec",
+      "timestamp_utc": "2026-11-08T06:38:13+00:00",
+      "tsa_url": "https://freetsa.org/tsr",
+      "tsa_cert_sha256": "8bfb0305bb64e2571ca507552ef3245cb1c2fee8728e0ff8689225081ea13467",
+      "chain_ok": true,
+      "chain_reason": "ok",
+      "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验",
+      "token": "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"
+    },
+    "signature": {
+      "alg": "ed25519-human",
+      "key_id": "cdaf44bdf79f462f",
+      "reviewer_hash": "0ee102f67c209e6c",
+      "public_key": "3rvX64H4Wd4IxUu/YYxttbRvDm9yL9nEhpUG4Jw+tOM=",
+      "value": "tXODRhp/ydTfelzgFL6xV2s2Aov/nbjh7/kYzoTlBDK4DWPMjCO3eWG0OIcjg+0/baDDGcDNecwypTRcRJ09Aw=="
+    }
+  },
+  {
+    "schema": "dgtf.human_signoff.v1",
+    "run_id": "20261108_140201",
+    "answer_sha": "17710843d0c7d863",
+    "answer_excerpt": "1+1=2。这是标准算术（皮亚诺公理下 1 的后继为 2）下的确定结果；若指定其他数制或非同寻常的运算定义（如模 2 运算中 1+1=0），则结果随定义而变。",
+    "answer_summary": {
+      "question_type": "fact",
+      "answer": "1+1=2。这是标准算术（皮亚诺公理下 1 的后继为 2）下的确定结果；若指定其他数制或非同寻常的运算定义（如模 2 运算中 1+1=0），则结果随定义而变。",
+      "evidence_ids": [],
+      "official_evidence_ids": [],
+      "gaps": [],
+      "consistency": {
+        "status": "not_comp",
+        "retrieval_dates": [],
+        "reasoning_dates": []
+      },
+      "answer_ready": false,
+      "raw_answer_ready": true,
+      "process_ready": true,
+      "answer_quality": "unverified",
+      "stop_reason": "连续 1 轮无新 &（沉淀完了）",
+      "depth": {
+        "structured_chars": 436,
+        "citations": 0,
+        "layers": 4,
+        "layers_standard": 4,
+        "claims": 4,
+        "claim_gaps": []
+      },
+      "answer_ready_reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+      "verification": {
+        "answer_correctness_verified": false,
+        "process_contract_verified": false,
+        "evidence_basis": "none",
+        "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+      },
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_contract": {
+        "tension": "未判定提问者是否在常识算术语境下提问，还是期待对‘1+1’作非标准解读（模运算、布尔代数、字符串拼接等）；两种解读给出的答案不同。",
+        "residual_risk": "若提问者实际处于模 2、二进制按位异或或字符串拼接等语境，直接回答 2 会被视为错误；本答案默认常识算术语境。",
+        "falsifier": "若提问者明确指出语境为模 2 运算、GF(2) 加法、按位异或或字符串拼接，则‘1+1=2’这一答案被证伪。"
+      },
+      "answer_generated_at": "2026-11-08T14:02:18"
+    },
+    "answer_source": "native_at_stop",
+    "answer_status": "partial_at_stop",
+    "answer_quality": "unverified",
+    "answer_contract": {
+      "tension": "未判定提问者是否在常识算术语境下提问，还是期待对‘1+1’作非标准解读（模运算、布尔代数、字符串拼接等）；两种解读给出的答案不同。",
+      "residual_risk": "若提问者实际处于模 2、二进制按位异或或字符串拼接等语境，直接回答 2 会被视为错误；本答案默认常识算术语境。",
+      "falsifier": "若提问者明确指出语境为模 2 运算、GF(2) 加法、按位异或或字符串拼接，则‘1+1=2’这一答案被证伪。"
+    },
+    "answer_hierarchy": {
+      "schema": "dgtf.answer_hierarchy.v1",
+      "levels": [
+        "sublayer",
+        "subgoal",
+        "route",
+        "convergence",
+        "stop"
+      ],
+      "sublayers": {
+        "0": {
+          "layer": "0",
+          "answer": "━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】1+1等于几？\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  ? 1+1等于几？（回来：｜增益0.6）\n\n【主动悬置（决定不碰）】\n  - ≤50字：主动悬置[explicit]\n  - ≤80字：直觉，无理由[explicit]\n  - ≤90字：直觉，无理由[explicit]\n  - ≤100字：直觉，无理由[explicit]\n\n【view】\n### 一、这一路看到了什么\n\n1. **悬空线头**——不知道下一步往哪走。\n2. **印记**——碰到了但撞不动。\n\n### 二、哪些还没看清（只写类）\n\n未看清：决定不碰，为什么？保持多久？\n\n### 三、★ 我决定不碰什么，为什么\n\n没有“决定不碰”是明确的，但我要看看是否有其他选择。请告诉我：\n\n#### 是否需要更多信息来确定是否可以继续前进？\n---\n\n四、与问题相处的姿态\n严格按四段写：\n- 这是一条关于决策的问题链。（主动悬置）\n0层侧面清单：\n无（因为这是新功能或能力）\n\n【元反思】\n  ∘ [QC] 探针 link 悬空 1 条：target 不在池内，已置空留痕（不挂旗；未对齐合法）\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+          "answer_sha": "f33fac9560aebef5",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 4
+          },
+          "stop_reason": "预算用尽（已用 14919/10200 tokens，B 模式第 3 波），提前收尾\n  本轮显形：& 0 / 线头 0 / 悬置 4 / 探针 1\n  未生质量：lazy",
+          "trace_id": "layer-0"
+        },
+        "1": {
+          "layer": "1",
+          "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】__BUDGET_STOP__\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：drifted（coverage=0.0、ratio=2.1429、fidelity=0.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+          "answer_sha": "126971beca8b11ef",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          },
+          "stop_reason": "预算用尽（已用 14919/10200 tokens，B 模式第 3 波），提前收尾",
+          "trace_id": "layer-1"
+        },
+        "both": {
+          "layer": "both",
+          "answer": "━━━ 对撞 · entry=both ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】当下要处理：1+1等于几？\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.8571、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+          "answer_sha": "e301bd50d2205fb9",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          },
+          "stop_reason": "预算用尽（已用 14919/10200 tokens，B 模式第 3 波），提前收尾",
+          "trace_id": "layer-both"
+        },
+        "all": {
+          "layer": "all",
+          "answer": "━━━ 元 · entry=all ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 3 · & 0 · 线头 0\n\n【锚点】1+1等于几？\n\n【候选】\n  [1×1] 真正转明白了？  属性◈阳展开\n  [1×1] 装饰品问题：在数组不同位置处换一个装饰物呗  属性◈阳展开\n  [1×1] Options? 放到另一个 array 走路更开心  属性◈阳展开\n\n【ing 对撞】\n__BUDGET_STOP__\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【失败记录】\n  ✗ ing 结构化尾块缺失（未输出 ===ING-STRUCT===）\n\n【质量线索】position_all_same_structural, expand_imbalanced, no_amp_at_all\n\n【质量评价】阴阳展开批次不均：某一边几乎没产出候选（单边输出也少，疑似 LLM 偷懒）\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=15）\n  · 输出内复读率（output_repetition）：ok（value=0.0、n=3）",
+          "answer_sha": "b0f14e3b44e633a8",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 3,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          },
+          "stop_reason": "连续 1 轮无新 &（沉淀完了） + 连续 1 轮无线头新增（方向走完了），螺旋停止",
+          "trace_id": "layer-all"
+        }
+      },
+      "subgoals": [],
+      "subgoal_n": 0,
+      "subgoal_signal": "missing",
+      "route_answer": {
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "policy": "",
+        "route_goal": "",
+        "answer": "1+1=2。这是标准算术（皮亚诺公理下 1 的后继为 2）下的确定结果；若指定其他数制或非同寻常的运算定义（如模 2 运算中 1+1=0），则结果随定义而变。",
+        "answer_sha": "5cc4e33133e48b22",
+        "answer_source": "native_at_stop",
+        "answer_status": "partial_at_stop",
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "status": "partial_route",
+        "contract": {
+          "schema": "dgtf.route_answer_contract.v1",
+          "user_question": "1+1等于几？",
+          "route_policy": "dialectic",
+          "route_start": "descend|ascend",
+          "route_end": "all",
+          "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+          "answer_must_include": [
+            "整合后的回答",
+            "保留的张力/未判定",
+            "残余风险",
+            "证伪条件"
+          ],
+          "must_not": [
+            "不得只报告流程已完成",
+            "不得把质量分/门禁当作用户问题已解决",
+            "不得隐藏未判定与残余风险"
+          ],
+          "falsifier_required": true,
+          "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+          "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+        },
+        "audit": {
+          "schema": "dgtf.answer_contract_audit.v1",
+          "policy": "dialectic",
+          "groups": {
+            "整合后的回答": {
+              "ok": false,
+              "hit": "",
+              "keywords": [
+                "整合",
+                "整体",
+                "收束",
+                "归纳"
+              ]
+            },
+            "保留的张力/未判定": {
+              "ok": false,
+              "hit": "",
+              "keywords": [
+                "张力",
+                "悬置",
+                "未判定",
+                "未知"
+              ]
+            },
+            "残余风险": {
+              "ok": false,
+              "hit": "",
+              "keywords": [
+                "残余",
+                "风险",
+                "未交代"
+              ]
+            },
+            "证伪条件": {
+              "ok": false,
+              "hit": "",
+              "keywords": [
+                "证伪",
+                "反例",
+                "推翻"
+              ]
+            }
+          },
+          "coverage": 0.0,
+          "missing": [
+            "整合后的回答",
+            "保留的张力/未判定",
+            "残余风险",
+            "证伪条件"
+          ],
+          "checked_chars": 79,
+          "note": "契约覆盖审计；不证明答案真实/正确"
+        },
+        "completed_at": "2026-11-08T14:03:14",
+        "trace_id": "route"
+      },
+      "convergence_answer": {},
+      "stop_answer": {
+        "answer": "1+1=2。这是标准算术（皮亚诺公理下 1 的后继为 2）下的确定结果；若指定其他数制或非同寻常的运算定义（如模 2 运算中 1+1=0），则结果随定义而变。",
+        "answer_sha": "5cc4e33133e48b22",
+        "answer_source": "native_at_stop",
+        "status": "partial_at_stop",
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+        "paused": true,
+        "budget_hit": true,
+        "trace_id": "stop"
+      },
+      "final": {
+        "answer": "1+1=2。这是标准算术（皮亚诺公理下 1 的后继为 2）下的确定结果；若指定其他数制或非同寻常的运算定义（如模 2 运算中 1+1=0），则结果随定义而变。",
+        "answer_sha": "5cc4e33133e48b22",
+        "answer_source": "native_at_stop",
+        "answer_status": "partial_at_stop",
+        "answer_ready": false,
+        "answer_quality": "unverified"
+      },
+      "trace": [
+        {
+          "seq": 1,
+          "layer": null,
+          "action": "subgoal_signal",
+          "why": "oracle 未给出子目标；按当前层状态继续选择",
+          "at": "2026-11-08T14:03:14",
+          "n": 0,
+          "signal": "missing"
+        },
+        {
+          "seq": 2,
+          "layer": "0",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-08T14:03:14",
+          "answer_sha": "f33fac9560aebef5",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 4
+          }
+        },
+        {
+          "seq": 3,
+          "layer": "1",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-08T14:03:14",
+          "answer_sha": "126971beca8b11ef",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 4,
+          "layer": "both",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-08T14:03:14",
+          "answer_sha": "e301bd50d2205fb9",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 5,
+          "layer": "all",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-08T14:03:14",
+          "answer_sha": "b0f14e3b44e633a8",
+          "counts": {
+            "candidates": 3,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 6,
+          "layer": null,
+          "action": "route_answer",
+          "why": "最终路线答案",
+          "at": "2026-11-08T14:03:14",
+          "route": [
+            "0",
+            "1",
+            "both",
+            "all"
+          ],
+          "answer_sha": "5cc4e33133e48b22"
+        },
+        {
+          "seq": 7,
+          "layer": null,
+          "action": "stop_answer",
+          "why": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+          "at": "2026-11-08T14:03:14",
+          "source": "native_at_stop",
+          "answer_sha": "5cc4e33133e48b22"
+        }
+      ],
+      "trace_n": 7,
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "built_at": "2026-11-08T14:03:14"
+    },
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "solve_decision": {
+      "schema": "dgtf.solve_decision.v1",
+      "stop": false,
+      "solve_stop": false,
+      "converge_stop": false,
+      "paused": true,
+      "p6_no_ckpt_checkpoint": false,
+      "budget_hit": true,
+      "action": "resume",
+      "checkpoint_only": false,
+      "route_end_reached": false,
+      "answer_contract_coverage": 0.0,
+      "thesis_converged": false,
+      "has_answer": true,
+      "reason": "预算截断，路线尚未走完；应 resume 原路线",
+      "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+    },
+    "items": [],
+    "reviewer": "aL",
+    "label": "partial",
+    "comment": "很好，还可以继续完善",
+    "signed_at": "2026-11-08T14:39:16",
+    "artifact_trace": {
+      "schema": "dgtf.artifact_trace.v1",
+      "run_id": "20261108_140201",
+      "md": "20261108_140222_11等于几.md",
+      "md_sha256": "167eaa2734115737e86ec9505ef0d341266ca5d6d0e362b8caa973fd9d410390",
+      "packed": "20261108_140222_11等于几.packed.json",
+      "packed_sha256": "8851feca316c72820db3de9a374e06b307f73f2f979c1fe59f301949a89dd6d3",
+      "git_sha": "7ea9cf0",
+      "engine_version": "V2.4.0"
+    },
+    "final_acceptance_packet_sha": "33e7b63263ac8a5f8ddf41859e8b879a5019f1ae8aa032798758e73d25c82eeb",
+    "final_acceptance_status": "human_signed_partial",
+    "human_quality": "human_partial",
+    "human_ready": false,
+    "authority": "human_signoff",
+    "status": "signed",
+    "signer_type": "human",
+    "prev_hash": "10c884e7524665f2366c8dd424cf8ecac58451f06363c3bd631229d234db94ec",
+    "record_hash": "880b00119d292b0d9d6fd744c8bbf721f9e87a7b80d4a8caebe6ce017520aa30",
+    "trusted_timestamp": {
+      "status": "rfc3161_verified",
+      "trusted": true,
+      "trust_scope": "public-tsa",
+      "provider": "rfc3161",
+      "hash": "880b00119d292b0d9d6fd744c8bbf721f9e87a7b80d4a8caebe6ce017520aa30",
+      "timestamp_utc": "2026-11-08T06:39:27+00:00",
+      "tsa_url": "https://freetsa.org/tsr",
+      "tsa_cert_sha256": "8bfb0305bb64e2571ca507552ef3245cb1c2fee8728e0ff8689225081ea13467",
+      "chain_ok": true,
+      "chain_reason": "ok",
+      "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验",
+      "token": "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"
+    },
+    "signature": {
+      "alg": "ed25519-human",
+      "key_id": "cdaf44bdf79f462f",
+      "reviewer_hash": "0ee102f67c209e6c",
+      "public_key": "3rvX64H4Wd4IxUu/YYxttbRvDm9yL9nEhpUG4Jw+tOM=",
+      "value": "PMjBZWn5FD4a3KXHJ2VfZzR+wbgpnm84uSehT/3JiblIOLe7wbsPsYljss/qJ5M/8Ma4ssEKrvogKCKobG82Cg=="
+    }
+  },
+  {
+    "schema": "dgtf.human_signoff.v1",
+    "run_id": "20261108_140001",
+    "answer_sha": "1261147b197eb6f9",
+    "answer_excerpt": "1+1=2。这是标准算术（皮亚诺公理下 1 的后继为 2）下的确定结果。若采用其他约定（如二进制表示仍为 10、模 2 运算下为 0、或非标准代数结构），结果会随定义而变；在通常的十进制自然数语境中，答案为 2。",
+    "answer_summary": {
+      "question_type": "fact",
+      "answer": "1+1=2。这是标准算术（皮亚诺公理下 1 的后继为 2）下的确定结果。若采用其他约定（如二进制表示仍为 10、模 2 运算下为 0、或非标准代数结构），结果会随定义而变；在通常的十进制自然数语境中，答案为 2。",
+      "evidence_ids": [],
+      "official_evidence_ids": [],
+      "gaps": [],
+      "consistency": {
+        "status": "not_comp",
+        "retrieval_dates": [],
+        "reasoning_dates": []
+      },
+      "answer_ready": false,
+      "raw_answer_ready": true,
+      "process_ready": true,
+      "answer_quality": "unverified",
+      "stop_reason": "连续 1 轮无新 &（沉淀完了）",
+      "depth": {
+        "structured_chars": 436,
+        "citations": 0,
+        "layers": 4,
+        "layers_standard": 4,
+        "claims": 4,
+        "claim_gaps": []
+      },
+      "answer_ready_reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+      "verification": {
+        "answer_correctness_verified": false,
+        "process_contract_verified": false,
+        "evidence_basis": "none",
+        "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+      },
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_contract": {
+        "tension": "过程未产出实质候选与对撞，答案依赖标准算术约定而非过程推导；非标准数系下的多义性未被过程消解。",
+        "residual_risk": "若问题隐含非标准语境（模运算、二进制、布尔代数等），直接答 2 可能不符合提问者意图。",
+        "falsifier": "若提问明确指定非标准数系或运算定义（如模 2、二进制、布尔 OR），且该语境下 1+1≠2，则本答案被证伪。"
+      },
+      "answer_generated_at": "2026-11-08T14:00:12"
+    },
+    "answer_source": "native_at_stop",
+    "answer_status": "partial_at_stop",
+    "answer_quality": "unverified",
+    "answer_contract": {
+      "tension": "过程未产出实质候选与对撞，答案依赖标准算术约定而非过程推导；非标准数系下的多义性未被过程消解。",
+      "residual_risk": "若问题隐含非标准语境（模运算、二进制、布尔代数等），直接答 2 可能不符合提问者意图。",
+      "falsifier": "若提问明确指定非标准数系或运算定义（如模 2、二进制、布尔 OR），且该语境下 1+1≠2，则本答案被证伪。"
+    },
+    "answer_hierarchy": {
+      "schema": "dgtf.answer_hierarchy.v1",
+      "levels": [
+        "sublayer",
+        "subgoal",
+        "route",
+        "convergence",
+        "stop"
+      ],
+      "sublayers": {
+        "0": {
+          "layer": "0",
+          "answer": "━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】1+1等于几？\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  ? 1+1等于几？（回来：｜增益0.6）\n\n【主动悬置（决定不碰）】\n  - ≤50字：主动悬置[explicit]\n  - ≤80字：直觉，无理由[explicit]\n  - ≤90字：直觉，无理由[explicit]\n  - ≤100字：直觉，无理由[explicit]\n\n【view】\n### 一、这一路看到了什么\n\n1. **悬空线头**——不知道下一步往哪走。\n2. **印记**——碰到了但撞不动。\n\n### 二、哪些还没看清（只写类）\n\n未看清：决定不碰，为什么？保持多久？\n\n### 三、★ 我决定不碰什么，为什么\n\n没有“决定不碰”是明确的，但我要看看是否有其他选择。请告诉我：\n\n#### 是否需要更多信息来确定是否可以继续前进？\n---\n\n四、与问题相处的姿态\n严格按四段写：\n- 这是一条关于决策的问题链。（主动悬置）\n0层侧面清单：\n无（因为这是新功能或能力）\n\n【元反思】\n  ∘ [QC] 探针 link 悬空 1 条：target 不在池内，已置空留痕（不挂旗；未对齐合法）\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+          "answer_sha": "f33fac9560aebef5",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 4
+          },
+          "stop_reason": "预算用尽（已用 13443/8500 tokens，B 模式第 3 波），提前收尾\n  本轮显形：& 0 / 线头 0 / 悬置 4 / 探针 1\n  未生质量：lazy",
+          "trace_id": "layer-0"
+        },
+        "1": {
+          "layer": "1",
+          "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】__BUDGET_STOP__\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：drifted（coverage=0.0、ratio=2.1429、fidelity=0.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+          "answer_sha": "126971beca8b11ef",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          },
+          "stop_reason": "预算用尽（已用 13443/8500 tokens，B 模式第 3 波），提前收尾",
+          "trace_id": "layer-1"
+        },
+        "both": {
+          "layer": "both",
+          "answer": "━━━ 对撞 · entry=both ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】当下要处理：1+1等于几？\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.8571、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+          "answer_sha": "e301bd50d2205fb9",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          },
+          "stop_reason": "预算用尽（已用 13443/8500 tokens，B 模式第 3 波），提前收尾",
+          "trace_id": "layer-both"
+        },
+        "all": {
+          "layer": "all",
+          "answer": "━━━ 元 · entry=all ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 3 · & 0 · 线头 0\n\n【锚点】1+1等于几？\n\n【候选】\n  [1×1] 真正转明白了？  属性◈阳展开\n  [1×1] 装饰品问题：在数组不同位置处换一个装饰物呗  属性◈阳展开\n  [1×1] Options? 放到另一个 array 走路更开心  属性◈阳展开\n\n【ing 对撞】\n__BUDGET_STOP__\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【失败记录】\n  ✗ ing 结构化尾块缺失（未输出 ===ING-STRUCT===）\n\n【质量线索】position_all_same_structural, expand_imbalanced, no_amp_at_all\n\n【质量评价】阴阳展开批次不均：某一边几乎没产出候选（单边输出也少，疑似 LLM 偷懒）\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=15）\n  · 输出内复读率（output_repetition）：ok（value=0.0、n=3）",
+          "answer_sha": "b0f14e3b44e633a8",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 3,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          },
+          "stop_reason": "连续 1 轮无新 &（沉淀完了） + 连续 1 轮无线头新增（方向走完了），螺旋停止",
+          "trace_id": "layer-all"
+        }
+      },
+      "subgoals": [],
+      "subgoal_n": 0,
+      "subgoal_signal": "missing",
+      "route_answer": {
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "policy": "",
+        "route_goal": "",
+        "answer": "1+1=2。这是标准算术（皮亚诺公理下 1 的后继为 2）下的确定结果。若采用其他约定（如二进制表示仍为 10、模 2 运算下为 0、或非标准代数结构），结果会随定义而变；在通常的十进制自然数语境中，答案为 2。",
+        "answer_sha": "22bb10dc63cb3886",
+        "answer_source": "native_at_stop",
+        "answer_status": "partial_at_stop",
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "status": "partial_route",
+        "contract": {
+          "schema": "dgtf.route_answer_contract.v1",
+          "user_question": "1+1等于几？",
+          "route_policy": "dialectic",
+          "route_start": "descend|ascend",
+          "route_end": "all",
+          "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+          "answer_must_include": [
+            "整合后的回答",
+            "保留的张力/未判定",
+            "残余风险",
+            "证伪条件"
+          ],
+          "must_not": [
+            "不得只报告流程已完成",
+            "不得把质量分/门禁当作用户问题已解决",
+            "不得隐藏未判定与残余风险"
+          ],
+          "falsifier_required": true,
+          "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+          "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+        },
+        "audit": {
+          "schema": "dgtf.answer_contract_audit.v1",
+          "policy": "dialectic",
+          "groups": {
+            "整合后的回答": {
+              "ok": false,
+              "hit": "",
+              "keywords": [
+                "整合",
+                "整体",
+                "收束",
+                "归纳"
+              ]
+            },
+            "保留的张力/未判定": {
+              "ok": false,
+              "hit": "",
+              "keywords": [
+                "张力",
+                "悬置",
+                "未判定",
+                "未知"
+              ]
+            },
+            "残余风险": {
+              "ok": false,
+              "hit": "",
+              "keywords": [
+                "残余",
+                "风险",
+                "未交代"
+              ]
+            },
+            "证伪条件": {
+              "ok": false,
+              "hit": "",
+              "keywords": [
+                "证伪",
+                "反例",
+                "推翻"
+              ]
+            }
+          },
+          "coverage": 0.0,
+          "missing": [
+            "整合后的回答",
+            "保留的张力/未判定",
+            "残余风险",
+            "证伪条件"
+          ],
+          "checked_chars": 106,
+          "note": "契约覆盖审计；不证明答案真实/正确"
+        },
+        "completed_at": "2026-11-08T14:00:30",
+        "trace_id": "route"
+      },
+      "convergence_answer": {},
+      "stop_answer": {
+        "answer": "1+1=2。这是标准算术（皮亚诺公理下 1 的后继为 2）下的确定结果。若采用其他约定（如二进制表示仍为 10、模 2 运算下为 0、或非标准代数结构），结果会随定义而变；在通常的十进制自然数语境中，答案为 2。",
+        "answer_sha": "22bb10dc63cb3886",
+        "answer_source": "native_at_stop",
+        "status": "partial_at_stop",
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+        "paused": true,
+        "budget_hit": true,
+        "trace_id": "stop"
+      },
+      "final": {
+        "answer": "1+1=2。这是标准算术（皮亚诺公理下 1 的后继为 2）下的确定结果。若采用其他约定（如二进制表示仍为 10、模 2 运算下为 0、或非标准代数结构），结果会随定义而变；在通常的十进制自然数语境中，答案为 2。",
+        "answer_sha": "22bb10dc63cb3886",
+        "answer_source": "native_at_stop",
+        "answer_status": "partial_at_stop",
+        "answer_ready": false,
+        "answer_quality": "unverified"
+      },
+      "trace": [
+        {
+          "seq": 1,
+          "layer": null,
+          "action": "subgoal_signal",
+          "why": "oracle 未给出子目标；按当前层状态继续选择",
+          "at": "2026-11-08T14:00:30",
+          "n": 0,
+          "signal": "missing"
+        },
+        {
+          "seq": 2,
+          "layer": "0",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-08T14:00:30",
+          "answer_sha": "f33fac9560aebef5",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 4
+          }
+        },
+        {
+          "seq": 3,
+          "layer": "1",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-08T14:00:30",
+          "answer_sha": "126971beca8b11ef",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 4,
+          "layer": "both",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-08T14:00:30",
+          "answer_sha": "e301bd50d2205fb9",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 5,
+          "layer": "all",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-08T14:00:30",
+          "answer_sha": "b0f14e3b44e633a8",
+          "counts": {
+            "candidates": 3,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 6,
+          "layer": null,
+          "action": "route_answer",
+          "why": "最终路线答案",
+          "at": "2026-11-08T14:00:30",
+          "route": [
+            "0",
+            "1",
+            "both",
+            "all"
+          ],
+          "answer_sha": "22bb10dc63cb3886"
+        },
+        {
+          "seq": 7,
+          "layer": null,
+          "action": "stop_answer",
+          "why": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+          "at": "2026-11-08T14:00:30",
+          "source": "native_at_stop",
+          "answer_sha": "22bb10dc63cb3886"
+        }
+      ],
+      "trace_n": 7,
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "built_at": "2026-11-08T14:00:30"
+    },
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "solve_decision": {
+      "schema": "dgtf.solve_decision.v1",
+      "stop": false,
+      "solve_stop": false,
+      "converge_stop": false,
+      "paused": true,
+      "p6_no_ckpt_checkpoint": false,
+      "budget_hit": true,
+      "action": "resume",
+      "checkpoint_only": false,
+      "route_end_reached": false,
+      "answer_contract_coverage": 0.0,
+      "thesis_converged": false,
+      "has_answer": true,
+      "reason": "预算截断，路线尚未走完；应 resume 原路线",
+      "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+    },
+    "items": [],
+    "reviewer": "aL",
+    "label": "partial",
+    "comment": "越来越好",
+    "signed_at": "2026-11-08T14:39:53",
+    "artifact_trace": {
+      "schema": "dgtf.artifact_trace.v1",
+      "run_id": "20261108_140001",
+      "md": "20261108_140017_11等于几.md",
+      "md_sha256": "422b6eb34f04b51a034f05d9b64d213bc40a11d5b21519ca20fe42d9155a7117",
+      "packed": "20261108_140017_11等于几.packed.json",
+      "packed_sha256": "d322f42827540d1cb5d7db0c1bb7cac1c946b7c90ca28a83c386d3be446cb95b",
+      "git_sha": "7ea9cf0",
+      "engine_version": "V2.4.0"
+    },
+    "final_acceptance_packet_sha": "33e7b63263ac8a5f8ddf41859e8b879a5019f1ae8aa032798758e73d25c82eeb",
+    "final_acceptance_status": "human_signed_partial",
+    "human_quality": "human_partial",
+    "human_ready": false,
+    "authority": "human_signoff",
+    "status": "signed",
+    "signer_type": "human",
+    "prev_hash": "880b00119d292b0d9d6fd744c8bbf721f9e87a7b80d4a8caebe6ce017520aa30",
+    "record_hash": "13a910bfeb3c70ae5021440cb5f30104673ce14037dcf54255a2a26943010c9d",
+    "trusted_timestamp": {
+      "status": "rfc3161_verified",
+      "trusted": true,
+      "trust_scope": "public-tsa",
+      "provider": "rfc3161",
+      "hash": "13a910bfeb3c70ae5021440cb5f30104673ce14037dcf54255a2a26943010c9d",
+      "timestamp_utc": "2026-11-08T06:39:55+00:00",
+      "tsa_url": "https://freetsa.org/tsr",
+      "tsa_cert_sha256": "8bfb0305bb64e2571ca507552ef3245cb1c2fee8728e0ff8689225081ea13467",
+      "chain_ok": true,
+      "chain_reason": "ok",
+      "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验",
+      "token": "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"
+    },
+    "signature": {
+      "alg": "ed25519-human",
+      "key_id": "cdaf44bdf79f462f",
+      "reviewer_hash": "0ee102f67c209e6c",
+      "public_key": "3rvX64H4Wd4IxUu/YYxttbRvDm9yL9nEhpUG4Jw+tOM=",
+      "value": "gUqdmZkFKXyG/wfCJKG7Tw2d8jK8sSyHh73YF/FghHEjXk1r8lNF7BB+XgtyQOKIE7xptra7C44Cyo5VpFmqDg=="
+    }
   }
 ]

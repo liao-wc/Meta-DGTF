@@ -514,5 +514,8 @@
     "rejected"
   ],
   "authority": "human_signoff",
-  "status": "pending"
+  "status": "pending",
+  "final_acceptance_packet_sha": "33e7b63263ac8a5f8ddf41859e8b879a5019f1ae8aa032798758e73d25c82eeb",
+  "final_acceptance_status": "human_signed_partial",
+  "final_acceptance_bound_at": "2026-11-08T14:38:40"
 }

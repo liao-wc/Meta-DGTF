@@ -9990,13 +9990,27 @@ class Handler(BaseHTTPRequestHandler):
                     _ann = json.loads(_ann_path.read_text(encoding="utf-8")) if _ann_path.is_file() else {}
                     _by = {str(x.get("run_id") or ""): x for x in (_ann.get("records") or [])}
                     for _row in (_lists.get("signed") or []):
+                        _lab = str(_row.get("label") or "")
+                        _row.setdefault("human_quality", {"solved": "human_verified",
+                                                           "partial": "human_partial",
+                                                           "unsolved": "human_unsolved",
+                                                           "rejected": "human_rejected"}.get(_lab, "human_signed"))
+                        _row.setdefault("human_ready", _lab == "solved")
                         _a = _by.get(str(_row.get("run_id") or ""))
                         if _a:
                             _row["annotation"] = _a
                 except Exception:  # noqa: BLE001
                     pass
                 _req = (_lists.get("pending") or [{}])[0]
+                _final = {}
+                try:
+                    _fp = Path(__file__).resolve().parent.parent / "docs" / "final_acceptance_packet_latest.json"
+                    if _fp.is_file():
+                        _final = json.loads(_fp.read_text(encoding="utf-8"))
+                except Exception:  # noqa: BLE001
+                    _final = {}
                 return self._json({"ok": True, "request": _req,
+                                   "final_acceptance": _final,
                                    "pending": _lists.get("pending") or [],
                                    "signed": _lists.get("signed") or []})
             except Exception as exc:  # noqa: BLE001

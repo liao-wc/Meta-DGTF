@@ -1,0 +1,539 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "20261108_143352",
+  "answer_sha": "72c9083797788584",
+  "question": "规则如何影响创新？",
+  "answer_excerpt": "规则对创新的影响是双面的：清晰、稳定、可预期的规则降低协调成本与试错风险，为创新提供可复用的基础设施和边界；但过密、过细或惩罚偏离的规则会挤压探索空间、锁定路径、抑制异端想法。关键不在规则多少，而在规则的类型与执行方式——约束性规则（禁止什么）宜少而硬，赋能性规则（如何协作、如何验证、如何分配资源）宜开放可改；同时保留受控的例外通道与容错空间，让偏离能被试验而非被立即惩罚。规则若把\"谁可以试、试错代价谁承担、失败如何记录\"设计好，创新反而更活跃。",
+  "answer_summary": {
+    "question_type": "decision",
+    "answer": "规则对创新的影响是双面的：清晰、稳定、可预期的规则降低协调成本与试错风险，为创新提供可复用的基础设施和边界；但过密、过细或惩罚偏离的规则会挤压探索空间、锁定路径、抑制异端想法。关键不在规则多少，而在规则的类型与执行方式——约束性规则（禁止什么）宜少而硬，赋能性规则（如何协作、如何验证、如何分配资源）宜开放可改；同时保留受控的例外通道与容错空间，让偏离能被试验而非被立即惩罚。规则若把\"谁可以试、试错代价谁承担、失败如何记录\"设计好，创新反而更活跃。",
+    "evidence_ids": [],
+    "official_evidence_ids": [],
+    "gaps": [],
+    "consistency": {
+      "status": "not_comp",
+      "retrieval_dates": [],
+      "reasoning_dates": []
+    },
+    "answer_ready": false,
+    "raw_answer_ready": true,
+    "process_ready": true,
+    "answer_quality": "unverified",
+    "stop_reason": "预算用尽（已用 10559/10200 tokens，B 模式第 3 波），提前收尾",
+    "depth": {
+      "structured_chars": 296,
+      "citations": 0,
+      "layers": 4,
+      "layers_standard": 4,
+      "claims": 4,
+      "claim_gaps": []
+    },
+    "answer_ready_reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+    "verification": {
+      "answer_correctness_verified": false,
+      "process_contract_verified": false,
+      "evidence_basis": "none",
+      "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+    },
+    "answer_source": "native_at_stop",
+    "answer_status": "partial_at_stop",
+    "answer_contract": {
+      "tension": "规则的约束性与赋能性未判定孰为主因：同一规则在不同执行强度、不同组织信任水平下可能促进也可能抑制创新，二者并非可加关系。",
+      "residual_risk": "结论基于一般性推理，缺少具体规则类型（知识产权、安全监管、内部流程）与创新类型（渐进/突破）的区分，直接套用到特定场景可能失真。",
+      "falsifier": "若发现某类高密度、强惩罚性规则环境下突破性创新产出显著高于宽松环境，且可排除资源投入等混杂因素，则本回答的核心权衡判断被证伪。"
+    },
+    "answer_generated_at": "2026-11-08T14:34:33"
+  },
+  "answer_source": "native_at_stop",
+  "answer_status": "partial_at_stop",
+  "answer_quality": "unverified",
+  "answer_contract": {
+    "tension": "规则的约束性与赋能性未判定孰为主因：同一规则在不同执行强度、不同组织信任水平下可能促进也可能抑制创新，二者并非可加关系。",
+    "residual_risk": "结论基于一般性推理，缺少具体规则类型（知识产权、安全监管、内部流程）与创新类型（渐进/突破）的区分，直接套用到特定场景可能失真。",
+    "falsifier": "若发现某类高密度、强惩罚性规则环境下突破性创新产出显著高于宽松环境，且可排除资源投入等混杂因素，则本回答的核心权衡判断被证伪。"
+  },
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 2\n\n【锚点】当前要处理的问题是：规则如何影响创新？\n\n【候选】\n  [0×0] 大规模规则对创新的影响初步分析  属性◈阴展开\n\n【ing 对撞】\n【六步展开】\n\n一、让两端各自把话说完\n二、各推到极端\n\n三、找反转点\n四、让对撞生成新东西（不是折中，是生成）\n\n五、标出撞不动的地方（用 '&' 标记）\n六、回到原始问题/处境\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  💭 让两端各自把话说完\n  💭 ≤40字\n\n【探针回归】\n  ? 规则如何影响创新？（回来：≤40字｜增益1.0）\n\n【尚未触及的方面】\n  💭 Agent执行框架、持久化 Workflow 能力（anchor）\n  💭 大规模规则对创新的影响初步分析（judge）\n\n【本层碰了】\n  - ≤30字：≤40字\n\n【主动悬置（决定不碰）】\n  - ≤30字：≤40字[explicit]\n\n【撤回的悬置】\n  - <本层悬置编号>：≤40字\n\n【view】\n### 这一层走过的路\n\n一、让两端各自把话说完\n二、各推到极端\n三、找反转点\n四、让对撞生成新东西（不是折中，是生成）\n五、标出撞不动的地方（用 '&' 标记）  \n六、回到原始问题/处境  \n\n请回答：≤40字\n\n【质量线索】position_all_same_structural, expand_imbalanced, no_amp_candidates\n\n【质量评价】阴阳展开批次不均：某一边几乎没产出候选（单边输出也少，疑似 LLM 偷懒）\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=2.1111、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.7468、chars=90）\n  · 输出内复读率（output_repetition）：ok（value=0.0、n=3）",
+        "answer_sha": "54d069a6614e42ba",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 1,
+          "amps": 0,
+          "threads": 2,
+          "suspensions": 1
+        },
+        "stop_reason": "预算用尽（已用 10559/10200 tokens，B 模式第 3 波），提前收尾\n  本轮显形：& 0 / 线头 2 / 悬置 1 / 探针 1\n  未生质量：real",
+        "trace_id": "layer-0"
+      },
+      "1": {
+        "layer": "1",
+        "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】__BUDGET_STOP__\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：drifted（coverage=0.0、ratio=1.6667、fidelity=0.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+        "answer_sha": "dc69d0698cc6818b",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "预算用尽（已用 10559/10200 tokens，B 模式第 3 波），提前收尾",
+        "trace_id": "layer-1"
+      },
+      "both": {
+        "layer": "both",
+        "answer": "━━━ 对撞 · entry=both ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】__BUDGET_STOP__\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：drifted（coverage=0.0、ratio=1.6667、fidelity=0.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+        "answer_sha": "acad36e131254daa",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "预算用尽（已用 10559/10200 tokens，B 模式第 3 波），提前收尾",
+        "trace_id": "layer-both"
+      },
+      "all": {
+        "layer": "all",
+        "answer": "━━━ 元 · entry=all ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】规则如何影响创新？\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+        "answer_sha": "985236fb22f66630",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "预算用尽（已用 10559/10200 tokens，B 模式第 3 波），提前收尾",
+        "trace_id": "layer-all"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "policy": "",
+      "route_goal": "",
+      "answer": "规则对创新的影响是双面的：清晰、稳定、可预期的规则降低协调成本与试错风险，为创新提供可复用的基础设施和边界；但过密、过细或惩罚偏离的规则会挤压探索空间、锁定路径、抑制异端想法。关键不在规则多少，而在规则的类型与执行方式——约束性规则（禁止什么）宜少而硬，赋能性规则（如何协作、如何验证、如何分配资源）宜开放可改；同时保留受控的例外通道与容错空间，让偏离能被试验而非被立即惩罚。规则若把\"谁可以试、试错代价谁承担、失败如何记录\"设计好，创新反而更活跃。",
+      "answer_sha": "33322818b0cb4831",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "status": "partial_route",
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "规则如何影响创新？",
+        "route_policy": "dialectic",
+        "route_start": "descend|ascend",
+        "route_end": "all",
+        "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+        "answer_must_include": [
+          "整合后的回答",
+          "保留的张力/未判定",
+          "残余风险",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "falsifier_required": true,
+        "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+        "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+      },
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "groups": {
+          "整合后的回答": {
+            "ok": false,
+            "hit": "",
+            "keywords": [
+              "整合",
+              "整体",
+              "收束",
+              "归纳"
+            ]
+          },
+          "保留的张力/未判定": {
+            "ok": false,
+            "hit": "",
+            "keywords": [
+              "张力",
+              "悬置",
+              "未判定",
+              "未知"
+            ]
+          },
+          "残余风险": {
+            "ok": true,
+            "hit": "风险",
+            "keywords": [
+              "残余",
+              "风险",
+              "未交代"
+            ]
+          },
+          "证伪条件": {
+            "ok": false,
+            "hit": "",
+            "keywords": [
+              "证伪",
+              "反例",
+              "推翻"
+            ]
+          }
+        },
+        "coverage": 0.25,
+        "missing": [
+          "整合后的回答",
+          "保留的张力/未判定",
+          "证伪条件"
+        ],
+        "checked_chars": 225,
+        "note": "契约覆盖审计；不证明答案真实/正确"
+      },
+      "completed_at": "2026-11-08T14:35:20",
+      "trace_id": "route"
+    },
+    "convergence_answer": {},
+    "stop_answer": {
+      "answer": "规则对创新的影响是双面的：清晰、稳定、可预期的规则降低协调成本与试错风险，为创新提供可复用的基础设施和边界；但过密、过细或惩罚偏离的规则会挤压探索空间、锁定路径、抑制异端想法。关键不在规则多少，而在规则的类型与执行方式——约束性规则（禁止什么）宜少而硬，赋能性规则（如何协作、如何验证、如何分配资源）宜开放可改；同时保留受控的例外通道与容错空间，让偏离能被试验而非被立即惩罚。规则若把\"谁可以试、试错代价谁承担、失败如何记录\"设计好，创新反而更活跃。",
+      "answer_sha": "33322818b0cb4831",
+      "answer_source": "native_at_stop",
+      "status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+      "paused": true,
+      "budget_hit": true,
+      "trace_id": "stop"
+    },
+    "final": {
+      "answer": "规则对创新的影响是双面的：清晰、稳定、可预期的规则降低协调成本与试错风险，为创新提供可复用的基础设施和边界；但过密、过细或惩罚偏离的规则会挤压探索空间、锁定路径、抑制异端想法。关键不在规则多少，而在规则的类型与执行方式——约束性规则（禁止什么）宜少而硬，赋能性规则（如何协作、如何验证、如何分配资源）宜开放可改；同时保留受控的例外通道与容错空间，让偏离能被试验而非被立即惩罚。规则若把\"谁可以试、试错代价谁承担、失败如何记录\"设计好，创新反而更活跃。",
+      "answer_sha": "33322818b0cb4831",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-08T14:35:20",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 2,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-08T14:35:20",
+        "answer_sha": "54d069a6614e42ba",
+        "counts": {
+          "candidates": 1,
+          "amps": 0,
+          "threads": 2,
+          "suspensions": 1
+        }
+      },
+      {
+        "seq": 3,
+        "layer": "1",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-08T14:35:20",
+        "answer_sha": "dc69d0698cc6818b",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 4,
+        "layer": "both",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-08T14:35:20",
+        "answer_sha": "acad36e131254daa",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 5,
+        "layer": "all",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-08T14:35:20",
+        "answer_sha": "985236fb22f66630",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 6,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-08T14:35:20",
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "answer_sha": "33322818b0cb4831"
+      },
+      {
+        "seq": 7,
+        "layer": null,
+        "action": "stop_answer",
+        "why": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+        "at": "2026-11-08T14:35:20",
+        "source": "native_at_stop",
+        "answer_sha": "33322818b0cb4831"
+      }
+    ],
+    "trace_n": 7,
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "built_at": "2026-11-08T14:35:20"
+  },
+  "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+  ],
+  "solve_decision": {
+    "schema": "dgtf.solve_decision.v1",
+    "stop": false,
+    "solve_stop": false,
+    "converge_stop": false,
+    "paused": true,
+    "p6_no_ckpt_checkpoint": false,
+    "budget_hit": true,
+    "action": "resume",
+    "checkpoint_only": false,
+    "route_end_reached": false,
+    "answer_contract_coverage": 0.25,
+    "thesis_converged": false,
+    "has_answer": true,
+    "reason": "预算截断，路线尚未走完；应 resume 原路线",
+    "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+  },
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 225,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "pass"
+    },
+    "ai": {
+      "dsh": {
+        "label": "solved",
+        "reason": "答案从正反两面系统阐述了规则对创新的影响机制，并给出规则类型与执行方式的设计原则，直接回应了问题。"
+      },
+      "qwen": {
+        "label": "solved",
+        "reason": "答案从正反两面系统阐述了规则对创新的影响机制，并给出规则类型与执行方式的设计原则，直接回应了问题。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "pass",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "partial",
+      "self_eval": {
+        "label": "solved",
+        "reason": "答案从正反两面阐述了规则对创新的影响机制，并给出了规则类型与执行方式的可操作设计原则，直接回应了问题。",
+        "explicit": true
+      },
+      "reason": "规则验证只是形式通过（evidence_n=0）；AI双评因qwen评审失败，回退到同源的dsh-deepseek，独立性不足；外部基准not_matched也不覆盖本题。三项验证链不完整，因此只能部分通过。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-a940b5b0-0be1-4ea5-9bf5-7661c075e963",
+      "completed_at": "2026-11-08T14:35:20"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-08T14:35:20"
+  },
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "20261108_143352",
+    "md": "20261108_143438_规则如何影响创新.md",
+    "md_sha256": "2676a73a46480010e56bc775893eed7535f0f363358a55318e7f615603b48fb8",
+    "packed": "20261108_143438_规则如何影响创新.packed.json",
+    "packed_sha256": "9029eb3695f19f8cfdd567bac6270b54b887b0cbb7f78b81f65cc08eab5b085e",
+    "git_sha": "5bcc8a4",
+    "engine_version": "V2.4.0"
+  },
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 225,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "pass"
+      },
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案从正反两面系统阐述了规则对创新的影响机制，并给出规则类型与执行方式的设计原则，直接回应了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案从正反两面系统阐述了规则对创新的影响机制，并给出规则类型与执行方式的设计原则，直接回应了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "pass",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "partial",
+        "self_eval": {
+          "label": "solved",
+          "reason": "答案从正反两面阐述了规则对创新的影响机制，并给出了规则类型与执行方式的可操作设计原则，直接回应了问题。",
+          "explicit": true
+        },
+        "reason": "规则验证只是形式通过（evidence_n=0）；AI双评因qwen评审失败，回退到同源的dsh-deepseek，独立性不足；外部基准not_matched也不覆盖本题。三项验证链不完整，因此只能部分通过。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-a940b5b0-0be1-4ea5-9bf5-7661c075e963",
+        "completed_at": "2026-11-08T14:35:20"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-08T14:35:20"
+    },
+    "ai": {
+      "status": "pass",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案从正反两面系统阐述了规则对创新的影响机制，并给出规则类型与执行方式的设计原则，直接回应了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案从正反两面系统阐述了规则对创新的影响机制，并给出规则类型与执行方式的设计原则，直接回应了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "hybrid",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "signed",
+  "final_acceptance_packet_sha": "40395301f49f2f506c29a9b0d9673bafe934dabdc9036d356082cad6e06b3fbe",
+  "final_acceptance_status": "awaiting_human_signoff",
+  "final_acceptance_bound_at": "2026-11-08T14:35:50",
+  "reviewer": "aL",
+  "label": "partial",
+  "comment": "很好，但具体细节没有透露",
+  "signed_at": "2026-11-08T14:36:33",
+  "trusted_timestamp": {
+    "status": "rfc3161_verified",
+    "trusted": true,
+    "provider": "rfc3161",
+    "timestamp_utc": "2026-11-08T06:36:35+00:00",
+    "tsa_url": "https://freetsa.org/tsr",
+    "chain_ok": true,
+    "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验"
+  },
+  "signature": {
+    "alg": "ed25519-human",
+    "key_id": "cdaf44bdf79f462f",
+    "reviewer_hash": "0ee102f67c209e6c"
+  },
+  "record_hash": "28ae3dea5303fb2fbaa51da35a92e3cf23742b10fd654bcb62df630e05cb0687"
+}
