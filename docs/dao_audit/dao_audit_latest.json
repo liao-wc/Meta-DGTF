@@ -1,20 +1,20 @@
 {
  "schema": "dgtf.dao_audit.v0",
- "ts": "2026-11-08 18:30:22",
+ "ts": "2026-11-08 18:49:34",
  "charter_hash": "34bab8ceb08b90e581d90a49f36a0cb404dacc6d835f3b42d5e088404aa8c1f6",
  "charter_version": "0.1",
  "n": 10,
  "packs": [
-  "20261108_182548_AI时代教育应优先培养什么能力请给出.packed.json",
-  "20261108_182339_DeepSeekAPI的base.packed.json",
-  "20261108_181935_长江的长度是多少千米.packed.json",
-  "20261108_181812_2024年中国GDP总量是多少亿元.packed.json",
   "run_20261107_124712_24616_38b3968d_强追溯验证.packed.json",
   "run_20261107_110031_8800_ca49420b_自动验证后进入待签署.packed.json",
   "run_20261107_095618_9244_ce64f6b1_引擎240验证.packed.json",
   "run_20261107_094724_12904_eb5138c0_外部验证接入验证.packed.json",
   "run_20261107_084740_3336_f6d7a02d_模式hybrid端到端.packed.json",
-  "run_20261107_084704_22096_0dc20136_模式full端到端.packed.json"
+  "run_20261107_084704_22096_0dc20136_模式full端到端.packed.json",
+  "run_20261107_084631_17208_743d174e_模式replace端到端.packed.json",
+  "run_20261107_084204_6608_87eeb60c_默认hybrid直接应用验证.packed.json",
+  "run_20261107_084049_8052_41e3ad62_输出模式replace验证.packed.json",
+  "run_20261107_083458_4112_e6ba27c9_架构三处一致性验证.packed.json"
  ],
  "questions": [
   {
@@ -44,9 +44,9 @@
   },
   {
    "q": "& 是否被强行消解？",
-   "answer": "warnings",
+   "answer": "none",
    "signal": {
-    "both_entered_but_no_tension": 4
+    "both_entered_but_no_tension": 0
    }
   },
   {

@@ -1,12 +1,12 @@
 {
   "schema": "dgtf.data_hygiene.v1",
-  "generated_at": "2026-11-08T18:30:45",
+  "generated_at": "2026-11-08T18:50:03",
   "note": "只读盘点；不删除、不改写历史产物/已签记录。建议动作需人工确认。",
   "outputs": {
-    "packed": 261,
-    "md": 1362,
+    "packed": 257,
+    "md": 1354,
     "pack_only_n": 102,
-    "md_only_n": 1203,
+    "md_only_n": 1199,
     "pack_only_sample": [
       "20261019_085657_AI能否独立完成数字IC设计边界",
       "20261022_113206_元DGTF是什么？",
@@ -21,8 +21,8 @@
       "20260928_225014_PPN",
       "20260928_231908_PNP"
     ],
-    "duplicate_groups_n": 6,
-    "duplicate_extra_files_n": 46,
+    "duplicate_groups_n": 3,
+    "duplicate_extra_files_n": 43,
     "duplicate_groups_sample": [
       {
         "question": "宇宙为什么存在？",
@@ -54,25 +54,9 @@
           "run_20261106_085514_18256_ede5430e_规则如何影响创新.packed.json",
           "20261105_190800_规则如何影响创新.packed.json"
         ]
-      },
-      {
-        "question": "DeepSeek API 的 base URL 是什么？",
-        "n": 2,
-        "canonical": "20261108_182339_DeepSeekAPI的base.packed.json",
-        "duplicates": [
-          "20261022_185552_DeepSeekAPI的base.packed.json"
-        ]
-      },
-      {
-        "question": "长江的长度是多少千米？",
-        "n": 2,
-        "canonical": "20261108_181935_长江的长度是多少千米.packed.json",
-        "duplicates": [
-          "20261025_161052_长江的长度是多少千米.packed.json"
-        ]
       }
     ],
-    "answer_ready_false_n": 171,
+    "answer_ready_false_n": 167,
     "answer_ready_false_reasons": [
       {
         "reason": "路线回答契约缺失：确定的部分、被打破/失效的部分、退回 0 的残余、证伪条件",
@@ -111,11 +95,11 @@
         "n": 5
       },
       {
-        "reason": "路线回答契约缺失：保留的张力/未判定、残余风险、证伪条件",
-        "n": 5
+        "reason": "事实证据未覆盖题面/无官方依据",
+        "n": 4
       },
       {
-        "reason": "事实证据未覆盖题面/无官方依据",
+        "reason": "路线回答契约缺失：保留的张力/未判定、残余风险、证伪条件",
         "n": 4
       },
       {
@@ -124,10 +108,6 @@
       },
       {
         "reason": "事实未 answered 或四层不齐",
-        "n": 3
-      },
-      {
-        "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
         "n": 3
       },
       {
@@ -153,6 +133,10 @@
       {
         "reason": "答案是子问题清单，不是关系综合答案；跨视角一致性不足（α=-0.200 < 0.667（低于 Krippendorff 下限））",
         "n": 1
+      },
+      {
+        "reason": "路线回答契约缺失：整合后的回答",
+        "n": 1
       }
     ],
     "classification": {
@@ -168,7 +152,7 @@
     "note": "历史签署记录只读注解；不改签名/账本。"
   },
   "audit_tmp": {
-    "bytes": 125913396
+    "bytes": 126082072
   },
   "duplicate_archive": {
     "schema": "dgtf.output_duplicates_archive.v1",

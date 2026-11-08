@@ -3,8 +3,8 @@
  "app_version": "2.4.1",
  "engine_version": "V2.4.1",
  "gate": {
-  "pass": 392,
-  "fail": 3
+  "pass": 394,
+  "fail": 1
  },
  "claims": {
   "ok": true,
@@ -24,11 +24,11 @@
  },
  "cloud_endpoints_ok": true,
  "cloud_dialectic_start_ok": true,
- "tags_count": 339,
+ "tags_count": 340,
  "latest_tags": [
-  "engine-V2.2.99",
   "engine-V2.3.0",
   "engine-V2.3.1",
+  "engine-V2.4.1",
   "engine-v1.30.4",
   "v2.4.1"
  ],
