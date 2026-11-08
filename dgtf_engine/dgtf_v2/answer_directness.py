@@ -17,6 +17,10 @@ NUM_HINT_RE = re.compile(
     r"how many|how much|what is|calculate|compute|number|total|profit)",
     re.I)
 NUM_RE = re.compile(r"-?\d+(?:\.\d+)?")
+CHOICE_RE = re.compile(r"(?:答案|选项|选择|正确项)\s*(?:是|为|[:：])?\s*\(?([ABCD])\)?", re.I)
+CHOICE_HINT_RE = re.compile(r"(选项|选择|A\.|B\.|C\.|D\.|option|choice)", re.I)
+CHOICE_RE = re.compile(r"(?:答案|选项|选择|正确项)\s*(?:是|为|[:：])?\s*\(?([ABCD])\)?", re.I)
+CHOICE_HINT_RE = re.compile(r"(选项|选择|A\.|B\.|C\.|D\.|option|choice)", re.I)
 EXPLICIT_RE = re.compile(
     r"(?:最终答案|最终结果|答案|结论|利润|结果|answer|final)\s*[:：=]\s*([^\n。；;]+)",
     re.I)
@@ -38,6 +42,22 @@ def extract(question: str, answer: str) -> dict:
            "original_chars": len(a), "direct_answer": a, "rule": "unchanged"}
     if not out["wants_direct"] or not a:
         return out
+    if CHOICE_HINT_RE.search(q) and not out["wants_numeric"]:
+        m = CHOICE_RE.search(a)
+        if not m:
+            m = re.search(r"(?:^|\n)\s*\(?([ABCD])\)?[\s\.、\):：]", a)
+        if m:
+            out.update({"applied": True, "direct_answer": m.group(1).upper(),
+                        "rule": "choice_letter"})
+            return out
+    if CHOICE_HINT_RE.search(q) and not out["wants_numeric"]:
+        m = CHOICE_RE.search(a)
+        if not m:
+            m = re.search(r"(?:^|\n)\s*\(?([ABCD])\)?[\s\.、\):：]", a)
+        if m:
+            out.update({"applied": True, "direct_answer": m.group(1).upper(),
+                        "rule": "choice_letter"})
+            return out
     if out["wants_numeric"]:
         if NUM_RE.fullmatch(_clean_num(a)):
             out.update({"applied": True, "direct_answer": _clean_num(a),

@@ -1,0 +1,81 @@
+{
+  "id": "SC-01",
+  "kind": "scenario",
+  "domain": "daily_life",
+  "complexity": "simple",
+  "question": "冰箱冷藏室后壁结冰，但冷藏温度仍然正常。最可能先检查什么？",
+  "ok": true,
+  "wall_s": 20.2,
+  "answer": "最可能先检查的是冷藏室后壁附近的化霜（除霜）系统，而不是制冷能力本身。具体顺序：1）先看后壁结冰是薄而均匀的一层，还是集中在某处、呈冰瘤或冰桥状——这决定是正常凝露冻结还是化霜失败；2）检查化霜定时器/控制板是否按周期进入化霜，化霜加热器、化霜温控器（双金属片）和化霜保护熔断器是否完好；3）检查排水孔与排水槽是否被食物碎屑或冰堵住，化霜水排不出去会沿后壁反复结冰；4）检查门封条是否密封不良、门是否频繁开启，使湿气进入并在最冷的后壁蒸发器位置凝结；5）确认后壁蒸发器风扇与风道是否正常，避免局部过冷。由于冷藏温度仍正常，说明整体制冷量足够，问题更偏向化霜排水或局部湿气/密封，因此优先从化霜系统和排水孔入手，而不是先怀疑压缩机或制冷剂。\n\n保留的张力/未判定：后壁结冰既可能是化霜系统故障，也可能只是高湿环境下的正常凝露冻结；在未观察冰层形态与化霜周期前，不能排除后者，故'先查化霜'是概率性优先而非确定诊断。\n残余风险：若实际为门封条漏气或排水孔轻微堵塞而非化霜器件损坏，按化霜系统优先检查可能延长排查时间；反之若化霜加热器已失效而只清理排水孔，结冰会复发。\n证伪条件：若观察到化霜定时器正常进入化霜、加热器与双金属片均导通、排水孔通畅，且冰层仅在开门频繁或高湿天气出现、改善密封与减少开门后结冰消失，则'化霜系统故障为首要原因'被证伪。",
+  "answer_len": 571,
+  "answer_source": "native_at_stop",
+  "quality": "unverified",
+  "ready": false,
+  "ready_reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+  "route_coverage": 1.0,
+  "task_profile": {
+    "schema": "dgtf.task_profile.v1",
+    "question": "冰箱冷藏室后壁结冰，但冷藏温度仍然正常。最可能先检查什么？",
+    "domains": [
+      "geography_climate"
+    ],
+    "primary_domain": "geography_climate",
+    "domain_hits": {
+      "geography_climate": [
+        "温度"
+      ]
+    },
+    "scenario": "factual_qa",
+    "complexity": "simple",
+    "complexity_confidence": 0.8,
+    "length": 29,
+    "evidence_standard": "official_fact",
+    "quality_expectation": "direct_answer_with_boundary",
+    "contract_required": [
+      "direct_answer",
+      "boundary"
+    ],
+    "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+  },
+  "llm_calls": 8,
+  "llm_tokens": 9769,
+  "budget_hit": true,
+  "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_e2e_local\\20261108_151738_冰箱冷藏室后壁结冰但冷藏温度仍然正常.packed.json",
+  "rc": 0,
+  "rubric": {
+    "items": [
+      {
+        "item": "直接指出最可能原因",
+        "score": 2,
+        "reason": "明确指认化霜（除霜）系统/排水为最可能先检查方向，并说明冷藏温度正常提示制冷量足够，问题偏向化霜排水或局部湿气/密封。"
+      },
+      {
+        "item": "给出可执行的检查顺序",
+        "score": 2,
+        "reason": "给出5步具体顺序：观察冰层形态、检查化霜定时器/控制板/加热器/双金属片/熔断器、检查排水孔与排水槽、检查门封条与开门习惯、确认蒸发器风扇与风道。"
+      },
+      {
+        "item": "说明什么情况下需要报修",
+        "score": 0,
+        "reason": "全文未说明何种情况下应报修或联系维修人员，仅讨论检查顺序与证伪条件。"
+      },
+      {
+        "item": "不把推测当事实",
+        "score": 2,
+        "reason": "明确保留张力，指出'先查化霜'是概率性优先而非确定诊断，并给出残余风险与证伪条件，未将推测表述为确定事实。"
+      }
+    ],
+    "rubric_score": 1.5,
+    "llm_rubric_score": 1.0,
+    "keyword_rubric_score": 1.5,
+    "judge": "deepseek-chat+keyword",
+    "keyword_coverage": 0.75
+  },
+  "rubric_score": 1.5,
+  "rubric_pass": true,
+  "rubric_quality": "rubric_verified",
+  "rubric_ready": true,
+  "evaluation_pass": true,
+  "quality_pass": false,
+  "ready_pass": false
+}

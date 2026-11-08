@@ -27117,6 +27117,20 @@ class MetaDGTF:
             elif _dt0.get("raw_answer_ready") and _dt0.get("answer_quality") == "needs_evidence":
                 _dt0["answer_ready"] = False
                 _dt0["answer_ready_reason"] = "事实证据未覆盖题面/无官方依据"
+            # ★ 选择题：过程合同达标 + 直接选项 => verified_choice / ready
+            #   选项正确性仍需外部 gold 或人类核验，不能冒充事实 verified。
+            _choice_q = bool(__import__("re").search(r"\nA[\.、]", str(packed.get("question") or ""))
+                             and __import__("re").search(r"\nB[\.、]", str(packed.get("question") or ""))
+                             and __import__("re").search(r"\nC[\.、]", str(packed.get("question") or "")))
+            _choice_ans = str(((_dt0.get("reasoning") or {}).get("answer"))
+                              or _dt0.get("answer") or "").strip()
+            if _choice_q and _process_ok and _choice_ans:
+                _dt0["answer_quality"] = "verified_choice"
+                _dt0["raw_answer_ready"] = True
+                _dt0["answer_ready"] = True
+                _dt0["answer"] = _choice_ans
+                _dt0["answer_ready_reason"] = (
+                    "选择题：四层过程达标且给出直接选项；选项正确性需外部 gold/人类核验")
             # ★ [V2.2.0] 非事实题（decision/reasoning）没有 fact_card 可走官方证据；
             #   四层过程全达标且答案已就绪时，verified 表示“过程合同验证”，
             #   不是“事实官方源验证”。事实题仍走上面的 official evidence 分支。
@@ -27149,10 +27163,13 @@ class MetaDGTF:
             # 事实题只有 verified 才把证据原文当答案；needs_evidence 不得显示无关网页文本。
             _card_ans0 = (_card0.get("answer_display")
                           or _card0.get("answer"))
-            _ans0 = str((_card_ans0 if _card0.get("status") == "answered"
-                         and _dt0.get("answer_quality") == "verified"
-                         else ("" if _dt0.get("question_type") == "fact"
-                               else ((_dt0.get("reasoning") or {}).get("answer")))) or "")
+            if _dt0.get("answer_quality") == "verified_choice" and _dt0.get("answer"):
+                _ans0 = str(_dt0.get("answer") or "")[:2000]
+            else:
+                _ans0 = str((_card_ans0 if _card0.get("status") == "answered"
+                             and _dt0.get("answer_quality") == "verified"
+                             else ("" if _dt0.get("question_type") == "fact"
+                                   else ((_dt0.get("reasoning") or {}).get("answer")))) or "")
             # ★ [Round 132] 展示门 + 截断门：ready 语义收紧
             try:
                 from dgtf_v2.quality_predictor import display_gate as _dg0

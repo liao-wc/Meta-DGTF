@@ -49,6 +49,8 @@ def _complexity(q: str, scenario: str) -> tuple:
     n = len(q)
     commas = q.count("，") + q.count(",") + q.count("；") + q.count(";")
     asks = len(re.findall(r"[？?]", q))
+    if scenario == "closed_choice" and n <= 120:
+        return "simple", 0.75
     if n <= 40 and commas <= 1 and scenario in ("math_word_problem", "factual_qa", "comparison"):
         return "simple", 0.8
     if n > 120 or commas >= 4 or asks >= 2 or any(k in q for k in ("多阶段", "同时", "约束", "综合", "系统", "长期")):
@@ -72,13 +74,18 @@ def infer(question: str) -> dict:
         hits = _hit(q, words)
         if hits:
             s_hits.append((name, hits))
-    if s_hits:
+    if re.search(r"\nA[\.、]", q) and re.search(r"\nB[\.、]", q) and re.search(r"\nC[\.、]", q):
+        scenario = "closed_choice"
+    elif s_hits:
         s_hits.sort(key=lambda x: len(x[1]), reverse=True)
         scenario = s_hits[0][0]
     complexity, conf = _complexity(q, scenario)
     evidence = "official_fact" if (domains[0] in ("natural_science", "history_archaeology", "geography_climate") and complexity == "simple") else (
         "calculation" if "math_word_problem" == scenario else "process_contract")
-    if complexity == "simple" and scenario in ("factual_qa", "comparison", "coding", "math_word_problem"):
+    if scenario == "closed_choice":
+        contract_required = ["direct_answer"]
+        quality_expectation = "closed_choice_direct"
+    elif complexity == "simple" and scenario in ("factual_qa", "comparison", "coding", "math_word_problem"):
         contract_required = ["direct_answer", "boundary"]
         quality_expectation = "direct_answer_with_boundary"
     elif scenario in ("decision", "design", "planning", "evaluation", "diagnosis") or complexity == "complex":

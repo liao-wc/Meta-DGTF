@@ -9,6 +9,10 @@
       "scope": "fact_card answered but no official evidence or hard gaps",
       "not_meaning": "not verified"
     },
+    "verified_choice": {
+      "scope": "closed-choice: four-layer process standard + direct option; option correctness still requires external gold",
+      "not_meaning": "not proof that the selected option is correct"
+    },
     "unverified": {
       "scope": "fact_card not answered, process not met, or stop-point fallback",
       "not_meaning": "not empty/unusable"
@@ -19,6 +23,20 @@
     "process_ready": "four-layer process standard, or endpoint standard for ascend/descend",
     "answer_ready": "external release-ready gate: raw + process + quality + display + truncation + contract + hygiene",
     "human_ready": "post-sign human authority: solved -> true; partial/unsolved/rejected -> false"
+  },
+  "rubric_quality": {
+    "rubric_verified": {
+      "scope": "scenario rubric average >=1.5 and all rubric items scored",
+      "not_meaning": "not machine answer_quality; not production ready"
+    },
+    "rubric_partial": {
+      "scope": "scenario rubric average 1.0-1.5",
+      "not_meaning": "not verified"
+    },
+    "rubric_unverified": {
+      "scope": "scenario rubric average <1.0 or no rubric score",
+      "not_meaning": "not empty answer"
+    }
   },
   "human_effective": {
     "solved": {
@@ -41,6 +59,7 @@
   "profile_expectations": {
     "direct_answer_with_boundary": "simple factual/comparison/coding/math: direct answer + boundary, no forced four-layer integration wording",
     "direct_answer_with_risk": "simple/medium direct answer: answer + residual risk",
+    "closed_choice_direct": "closed-choice: direct option only; correctness requires external gold",
     "full_process_contract": "complex/decision/design/planning/evaluation/diagnosis: integration + tension + residual risk + falsifier"
   },
   "invariant": [
