@@ -545,3 +545,5 @@
 | C538 | 外部基准：GSM8K公开3题，参考答案存在3/3，严格终答2/3，来源URL留存 | test | docs/external_benchmark_latest.json | mechanism |
 | C539 | 输出质量：直给题答案归一+事实/数学独立答案提示，GSM8K严格3/3 | test | docs/external_benchmark_latest.json | mechanism |
 | C540 | 外部基准在App外部验证留痕，并生成待人类签署请求；人类签署最高 | test | docs/external_benchmark_app_latest.json | mechanism |
+| C541 | 全局截图：App运行期Ctrl+Alt+A注册系统热键，浏览器内外均生效 | test | docs/global_hotkey_latest.json | mechanism |
+| C542 | 库排序：最新入库在前、入库时间、来源可点击；签署逐题明细 | test | docs/library_sort_latest.json | mechanism |

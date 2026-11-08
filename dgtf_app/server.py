@@ -12352,6 +12352,12 @@ def main() -> int:
         print("  LAN TSA：" + (str(_tr.get("url")) if _tr.get("started") else str(_tr.get("reason") or "")))
     except Exception as _e:  # noqa: BLE001
         print("  LAN TSA 自动启动失败（忽略）：" + str(_e))
+    try:
+        from global_hotkey import start as _start_hotkey
+        if _start_hotkey():
+            print("  全局截图：Ctrl+Alt+A（App 运行期间，无论焦点）")
+    except Exception as _e:  # noqa: BLE001
+        print("  全局截图热键启动失败（忽略）：" + str(_e))
     print("  Ctrl+C 停止")
     try:
         print("  预热读数台 Live 读数…", flush=True)

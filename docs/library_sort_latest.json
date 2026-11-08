@@ -1,0 +1,12 @@
+{
+  "ok": true,
+  "external_first_gsm": true,
+  "external_no_manual": true,
+  "source_links": [
+    "https://raw.githubusercontent.com/openai/grade-school-math/master/grade_school_math/data/test.jsonl",
+    "https://raw.githubusercontent.com/openai/grade-school-math/master/grade_school_math/data/test.jsonl"
+  ],
+  "library_ruku": true,
+  "items_visible": true,
+  "screenshot": "docs/library_sort_latest.png"
+}

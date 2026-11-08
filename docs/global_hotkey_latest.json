@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "hotkey": "Ctrl+Alt+A",
+  "last_trigger": 1794095820.9698784,
+  "last_result": {
+    "ok": true,
+    "tool": "ms-screenclip"
+  },
+  "mode": "server-level RegisterHotKey; works regardless of browser focus"
+}
