@@ -1,0 +1,41 @@
+{
+  "request_answer_excerpt_len": 253,
+  "request_answer_sha": "ffa5bb0e452c9c5a",
+  "external_completed": true,
+  "guardian": {
+    "status": "pass",
+    "self_eval": {
+      "label": "solved",
+      "reason": "蓝色2 bolts加白色1 bolt，总数为3，计算正确。"
+    },
+    "reason": "规则验证通过，AI双评均判solved，外部基准参考答案为3且答案包含该值，三部分完整且无冲突。",
+    "authority": "dsh_agent_guardian",
+    "completed_at": "2026-11-08T09:03:21"
+  },
+  "has_guardian_self_eval": true,
+  "modules": [
+    "rules",
+    "ai",
+    "benchmark"
+  ],
+  "bridge_before_signoff": true,
+  "signed_090306": {
+    "label": "unsolved",
+    "answer_excerpt_len": 0,
+    "signature": true,
+    "record_hash": true,
+    "guardian": {
+      "status": "pass",
+      "self_eval": {
+        "label": "solved",
+        "reason": "蓝色2 bolts加白色1 bolt，总数为3，计算正确。"
+      },
+      "reason": "规则验证通过，AI双评均判solved，外部基准参考答案为3且答案包含该值，三部分完整且无冲突。",
+      "authority": "dsh_agent_guardian",
+      "completed_at": "2026-11-08T09:03:21"
+    }
+  },
+  "ledger_n": 7,
+  "ledger_last": "external_benchmark_20261108_073345",
+  "pending_files": []
+}
