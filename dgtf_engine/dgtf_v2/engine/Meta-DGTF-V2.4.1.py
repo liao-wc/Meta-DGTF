@@ -26911,15 +26911,16 @@ class MetaDGTF:
                             allow_anon=bool(_v2.get("allow_anon")),
                             token_budget=int(self.config.get("max_tokens")
                                            or 0) or None)
+                        _rid_v2 = str(getattr(self, "_run_id", "") or "")
                         _v1p = proposal_from_engine(
                             order=list(route), rounds=dict(rounds_plan),
-                            source="v1")
+                            run_id=_rid_v2, source="v1")
                         _v2p = proposal_from_engine(
                             order=list(_pol.get("order") or []),
                             rounds=dict(_pol.get("rounds") or {}),
                             stop=str(_pol.get("stop") or ""),
                             quality=float(_pol.get("quality") or 0.0),
-                            source="v2")
+                            run_id=_rid_v2, source="v2")
                         _dec = self._v2_policy.decide(
                             _v1p, _v2p,
                             budget=self._v2_policy.default_budget())
