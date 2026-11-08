@@ -3,6 +3,31 @@
   "results": [
     {
       "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261108_201719",
+      "run_id": "20261108_201719",
+      "question": "HTTP 404 状态码表示什么？",
+      "answer_excerpt": "HTTP 404 是 4xx 类客户端错误状态码，含义是：服务器已收到并理解了请求，但找不到与请求目标（URL）相匹配的当前资源表示。它出现在响应行中，形如 `HTTP/1.1 404 Not Found`，是服务器给出的答复，而不是网络中断或连接失败。\n\n要点：\n1. 责任归属：4xx 表示问题在请求一侧（URL 拼错、资源被移走、路径不存在等），服务器自身故障用 5xx。\n2. 响应体：404 通常带响应体，可以是 HTML 错误页、JSON 错误对象或空体；状态码与响应体格式无关。\n3. 语义边界：协议层只规定「没找到匹配目标资源的当前表示」，并不区分资源从未存在、已被删除还是路径写错——这三种情况客户端看到的完全一样。\n4. 相邻状态码：410 Gone 表示资源曾存在且确定不再有；403 Forbidden 表示服务器理解请求但拒绝执行；451 表示因法律原因不可用。\n5. 信息保密：404 不透露资源是否存在过，这是有意设计；对需保密的资源，返回 404 比 403 更少泄露信息。\n6. 可缓存性：404 默认可被启发式缓存，CDN 与浏览器可能把 404 写入缓存，导致资",
+      "mode": "current",
+      "status": "fail",
+      "authority": "ai_dual_review",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案准确解释了HTTP 404的含义、责任归属、语义边界及相关状态码，并补充了缓存、判定主体等细节，完整解决了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案准确解释了HTTP 404状态码的含义、责任归属、语义边界及相关状态码，并补充了缓存、判定主体等细节，完整解决了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-11-08T20:17:58"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
       "case_id": "20261108_182436",
       "run_id": "20261108_182436",
       "question": "AI 时代教育应优先培养什么能力？请给出整合后的回答、保留的张力、残余风险与证伪条件。",
@@ -1159,8 +1184,8 @@
   ],
   "summary": {
     "status": "ready",
-    "n": 55,
+    "n": 56,
     "source": "rules at generation"
   },
-  "updated_at": "2026-11-08T20:05:25"
+  "updated_at": "2026-11-08T20:17:58"
 }
