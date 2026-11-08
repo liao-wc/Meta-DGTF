@@ -435,10 +435,12 @@ class V2ExecutionPlane:
 
     def __init__(self, executor: LayerExecutor,
                  layer_scheduler: Any = None,
-                 stop_when: Optional[Any] = None):
+                 stop_when: Optional[Any] = None,
+                 on_layer: Optional[Any] = None):
         self.executor = executor
         self.layer_scheduler = layer_scheduler
         self.stop_when = stop_when
+        self.on_layer = on_layer
 
     def _gate(self, entry: str, results: dict) -> bool:
         """层状态机放行判定；无调度器时一律执行。"""
@@ -484,6 +486,11 @@ class V2ExecutionPlane:
             results[entry] = self.executor.execute(entry, rounds, ctx)
             order.append(entry)
             self._after(entry, results)
+            if self.on_layer is not None:
+                try:
+                    self.on_layer(entry, results, plan)
+                except Exception:  # noqa: BLE001
+                    pass
             if self.stop_when is not None and self.stop_when(results):
                 break
         return V2RunResult(

@@ -58,9 +58,14 @@ def choice_solve(question: str, doc: dict) -> dict:
 
 def external_validate(doc: dict) -> dict:
     try:
-        from dgtf_v2.external_validation import auto_validate
-        out = auto_validate(doc)
-        doc["external_validation"] = out
+        # 完整 V1 外部验证链：规则 / AI 双评 / benchmark / guardian（含 App DSH 端点）
+        from dgtf_v2.external_pipeline import validate_at_generation
+        doc = validate_at_generation(doc) or doc
+        out = doc.get("external_validation") or {}
+        if not out:
+            from dgtf_v2.external_validation import auto_validate
+            out = auto_validate(doc)
+            doc["external_validation"] = out
         return out
     except Exception as exc:  # noqa: BLE001
         doc["external_validation"] = {"status": "unverified",
