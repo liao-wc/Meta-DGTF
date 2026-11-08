@@ -1,0 +1,60 @@
+{
+  "id": "CEVAL-19",
+  "kind": "choice",
+  "domain": "geography_climate",
+  "complexity": "simple",
+  "question": "“数字地球”是____",
+  "ok": true,
+  "wall_s": 18.6,
+  "answer": "B\n\n保留的张力/未判定：过程锚点曾写成 C，与题目正确选项 B 不一致；此处按题目本身判定为 B，未采纳该锚点。\n残余风险：若出题方按特定教材口径把“数字地球”窄化为经纬网定位，可能偏向 C；但按通行定义，B 更完整。\n证伪条件：若权威教材或题干出处明确把“数字地球”定义为仅用经纬网数据表示地理事物位置，则改判 C。",
+  "answer_len": 160,
+  "answer_source": "native_at_stop",
+  "quality": "verified_choice",
+  "ready": true,
+  "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+  "route_coverage": 1.0,
+  "task_profile": {
+    "schema": "dgtf.task_profile.v1",
+    "question": "“数字地球”是____\nA. 指用数字表示地球的大小\nB. 把整个地球信息数字化后由计算机网络来管理的技术系统\nC. 用经纬网的数据来表示地理事物的位置\nD. 用GPS数据来表示地球上各种地理事物的位置\n请只输出最终选项字母。",
+    "domains": [
+      "math",
+      "computing_ai",
+      "natural_science"
+    ],
+    "primary_domain": "math",
+    "domain_hits": {
+      "math": [
+        "计算"
+      ],
+      "computing_ai": [
+        "系统"
+      ],
+      "natural_science": [
+        "地球"
+      ]
+    },
+    "scenario": "closed_choice",
+    "complexity": "simple",
+    "complexity_confidence": 0.75,
+    "length": 113,
+    "evidence_standard": "process_contract",
+    "quality_expectation": "closed_choice_direct",
+    "contract_required": [
+      "direct_answer"
+    ],
+    "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+  },
+  "llm_calls": 7,
+  "llm_tokens": 8892,
+  "budget_hit": true,
+  "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_e2e_local\\20261108_151641_数字地球是____A指用数字表.packed.json",
+  "rc": 0,
+  "reference": "B",
+  "reference_text": "把整个地球信息数字化后由计算机网络来管理的技术系统",
+  "predicted": "B",
+  "correct": true,
+  "quality_pass": true,
+  "ready_pass": true,
+  "evaluation_pass": true,
+  "strict_pass": false
+}

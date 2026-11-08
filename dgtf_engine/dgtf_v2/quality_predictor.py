@@ -539,10 +539,13 @@ def verification_semantics(question_type: str, answer_quality: str,
                        and has_answer_text)
     process = bool((not is_fact) and aq == "verified" and process_ready
                    and has_answer_text)
+    choice = bool(aq == "verified_choice" and process_ready and has_answer_text)
     if correctness:
         basis = "official_evidence"
     elif process:
         basis = "process_contract"
+    elif choice:
+        basis = "choice_contract"
     elif aq == "verified":
         basis = "unclassified_verified"
     else:
@@ -550,6 +553,7 @@ def verification_semantics(question_type: str, answer_quality: str,
     return {
         "answer_correctness_verified": correctness,
         "process_contract_verified": process,
+        "choice_contract_verified": choice,
         "evidence_basis": basis,
         "note": ("事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同"
                  "（不代表事实正确性）"),

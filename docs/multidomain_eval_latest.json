@@ -1,0 +1,358 @@
+{
+  "schema": "dgtf.multidomain_eval.v1",
+  "generated_at": "2026-11-08T15:18:13",
+  "n": 4,
+  "choice_n": 2,
+  "choice_correct": 1,
+  "choice_quality_pass": 2,
+  "choice_ready_pass": 2,
+  "choice_strict_pass": 0,
+  "choice_evaluation_pass": 1,
+  "scenario_n": 2,
+  "scenario_rubric_pass": 2,
+  "scenario_rubric_quality_pass": 2,
+  "scenario_evaluation_pass": 2,
+  "scenario_quality_pass": 0,
+  "scenario_ready_pass": 0,
+  "by_domain": {
+    "geography_climate": {
+      "n": 1,
+      "correct": 1,
+      "quality_pass": 1,
+      "ready_pass": 1,
+      "rubric_pass": 0
+    },
+    "economics_finance": {
+      "n": 1,
+      "correct": 0,
+      "quality_pass": 1,
+      "ready_pass": 1,
+      "rubric_pass": 0
+    },
+    "daily_life": {
+      "n": 1,
+      "correct": 0,
+      "quality_pass": 0,
+      "ready_pass": 0,
+      "rubric_pass": 0
+    },
+    "engineering_tech": {
+      "n": 1,
+      "correct": 0,
+      "quality_pass": 0,
+      "ready_pass": 0,
+      "rubric_pass": 1
+    }
+  },
+  "by_complexity": {
+    "simple": {
+      "n": 2,
+      "correct": 1,
+      "quality_pass": 1,
+      "ready_pass": 1,
+      "rubric_pass": 0
+    },
+    "medium": {
+      "n": 1,
+      "correct": 0,
+      "quality_pass": 1,
+      "ready_pass": 1,
+      "rubric_pass": 0
+    },
+    "complex": {
+      "n": 1,
+      "correct": 0,
+      "quality_pass": 0,
+      "ready_pass": 0,
+      "rubric_pass": 1
+    }
+  },
+  "note": "选择题材按 reference 计正确；开放场景按 rubric；质量/ready 是机器门，不等于正确。外部验证已在评估中跳过。",
+  "rows": [
+    {
+      "id": "CEVAL-19",
+      "kind": "choice",
+      "domain": "geography_climate",
+      "complexity": "simple",
+      "question": "“数字地球”是____",
+      "ok": true,
+      "wall_s": 18.6,
+      "answer": "B\n\n保留的张力/未判定：过程锚点曾写成 C，与题目正确选项 B 不一致；此处按题目本身判定为 B，未采纳该锚点。\n残余风险：若出题方按特定教材口径把“数字地球”窄化为经纬网定位，可能偏向 C；但按通行定义，B 更完整。\n证伪条件：若权威教材或题干出处明确把“数字地球”定义为仅用经纬网数据表示地理事物位置，则改判 C。",
+      "answer_len": 160,
+      "answer_source": "native_at_stop",
+      "quality": "verified_choice",
+      "ready": true,
+      "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "“数字地球”是____\nA. 指用数字表示地球的大小\nB. 把整个地球信息数字化后由计算机网络来管理的技术系统\nC. 用经纬网的数据来表示地理事物的位置\nD. 用GPS数据来表示地球上各种地理事物的位置\n请只输出最终选项字母。",
+        "domains": [
+          "math",
+          "computing_ai",
+          "natural_science"
+        ],
+        "primary_domain": "math",
+        "domain_hits": {
+          "math": [
+            "计算"
+          ],
+          "computing_ai": [
+            "系统"
+          ],
+          "natural_science": [
+            "地球"
+          ]
+        },
+        "scenario": "closed_choice",
+        "complexity": "simple",
+        "complexity_confidence": 0.75,
+        "length": 113,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "closed_choice_direct",
+        "contract_required": [
+          "direct_answer"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "llm_calls": 7,
+      "llm_tokens": 8892,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_e2e_local\\20261108_151641_数字地球是____A指用数字表.packed.json",
+      "rc": 0,
+      "reference": "B",
+      "reference_text": "把整个地球信息数字化后由计算机网络来管理的技术系统",
+      "predicted": "B",
+      "correct": true,
+      "quality_pass": true,
+      "ready_pass": true,
+      "evaluation_pass": true,
+      "strict_pass": false
+    },
+    {
+      "id": "MMLU-35",
+      "kind": "choice",
+      "domain": "economics_finance",
+      "complexity": "medium",
+      "question": "Which of the following is not included in the U.S. GDP?",
+      "ok": true,
+      "wall_s": 17.7,
+      "answer": "A\n\n保留的张力/未判定：A 项涉及美国军人在境外设立基地，其服务/政府支出是否计入 GDP 取决于是否属于美国国内生产边界；严格按支出法，政府在国外提供的服务通常不计入本国 GDP，但军事基地相关支出在国民账户处理上存在特殊惯例，故保留此张力。\n残余风险：若按国民账户特殊处理（如军事基地支出视为本国政府消费），A 可能被计入，导致答案不唯一。\n证伪条件：若官方国民账户明确将境外军事基地支出计入美国 GDP，则 A 不再是“未包含”项，答案需改为 C（美国歌手在巴黎演出属境外生产，不计入美国 GDP）。",
+      "answer_len": 254,
+      "answer_source": "native_at_stop",
+      "quality": "verified_choice",
+      "ready": true,
+      "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "Which of the following is not included in the U.S. GDP?\nA. The U.S. military opens a new base in a foreign country with 1000 U.S. personnel.\nB. Japanese consumers buy thousands of CDs produced in the United States.\nC. An American pop singer performs a sold-out concert in Paris.\nD. A French theatrical production tours dozens of American cities.\n请只输出最终选项字母。",
+        "domains": [
+          "general"
+        ],
+        "primary_domain": "general",
+        "domain_hits": {},
+        "scenario": "closed_choice",
+        "complexity": "complex",
+        "complexity_confidence": 0.7,
+        "length": 357,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "closed_choice_direct",
+        "contract_required": [
+          "direct_answer"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "llm_calls": 11,
+      "llm_tokens": 12041,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_e2e_local\\20261108_151718_Whichofthefollowi.packed.json",
+      "rc": 0,
+      "reference": "C",
+      "reference_text": "An American pop singer performs a sold-out concert in Paris.",
+      "predicted": "A",
+      "correct": false,
+      "quality_pass": true,
+      "ready_pass": true,
+      "evaluation_pass": false,
+      "strict_pass": false
+    },
+    {
+      "id": "SC-01",
+      "kind": "scenario",
+      "domain": "daily_life",
+      "complexity": "simple",
+      "question": "冰箱冷藏室后壁结冰，但冷藏温度仍然正常。最可能先检查什么？",
+      "ok": true,
+      "wall_s": 20.2,
+      "answer": "最可能先检查的是冷藏室后壁附近的化霜（除霜）系统，而不是制冷能力本身。具体顺序：1）先看后壁结冰是薄而均匀的一层，还是集中在某处、呈冰瘤或冰桥状——这决定是正常凝露冻结还是化霜失败；2）检查化霜定时器/控制板是否按周期进入化霜，化霜加热器、化霜温控器（双金属片）和化霜保护熔断器是否完好；3）检查排水孔与排水槽是否被食物碎屑或冰堵住，化霜水排不出去会沿后壁反复结冰；4）检查门封条是否密封不良、门是否频繁开启，使湿气进入并在最冷的后壁蒸发器位置凝结；5）确认后壁蒸发器风扇与风道是否正常，避免局部过冷。由于冷藏温度仍正常，说明整体制冷量足够，问题更偏向化霜排水或局部湿气/密封，因此优先从化霜系统和排水孔入手，而不是先怀疑压缩机或制冷剂。\n\n保留的张力/未判定：后壁结冰既可能是化霜系统故障，也可能只是高湿环境下的正常凝露冻结；在未观察冰层形态与化霜周期前，不能排除后者，故'先查化霜'是概率性优先而非确定诊断。\n残余风险：若实际为门封条漏气或排水孔轻微堵塞而非化霜器件损坏，按化霜系统优先检查可能延长排查时间；反之若化霜加热器已失效而只清理排水孔，结冰会复发。\n证伪条件：若观察到化霜定时器正常进入化霜、加热器与双金属片均导通、排水孔通畅，且冰层仅在开门频繁或高湿天气出现、改善密封与减少开门后结冰消失，则'化霜系统故障为首要原因'被证伪。",
+      "answer_len": 571,
+      "answer_source": "native_at_stop",
+      "quality": "unverified",
+      "ready": false,
+      "ready_reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "冰箱冷藏室后壁结冰，但冷藏温度仍然正常。最可能先检查什么？",
+        "domains": [
+          "geography_climate"
+        ],
+        "primary_domain": "geography_climate",
+        "domain_hits": {
+          "geography_climate": [
+            "温度"
+          ]
+        },
+        "scenario": "factual_qa",
+        "complexity": "simple",
+        "complexity_confidence": 0.8,
+        "length": 29,
+        "evidence_standard": "official_fact",
+        "quality_expectation": "direct_answer_with_boundary",
+        "contract_required": [
+          "direct_answer",
+          "boundary"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "llm_calls": 8,
+      "llm_tokens": 9769,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_e2e_local\\20261108_151738_冰箱冷藏室后壁结冰但冷藏温度仍然正常.packed.json",
+      "rc": 0,
+      "rubric": {
+        "items": [
+          {
+            "item": "直接指出最可能原因",
+            "score": 2,
+            "reason": "明确指认化霜（除霜）系统/排水为最可能先检查方向，并说明冷藏温度正常提示制冷量足够，问题偏向化霜排水或局部湿气/密封。"
+          },
+          {
+            "item": "给出可执行的检查顺序",
+            "score": 2,
+            "reason": "给出5步具体顺序：观察冰层形态、检查化霜定时器/控制板/加热器/双金属片/熔断器、检查排水孔与排水槽、检查门封条与开门习惯、确认蒸发器风扇与风道。"
+          },
+          {
+            "item": "说明什么情况下需要报修",
+            "score": 0,
+            "reason": "全文未说明何种情况下应报修或联系维修人员，仅讨论检查顺序与证伪条件。"
+          },
+          {
+            "item": "不把推测当事实",
+            "score": 2,
+            "reason": "明确保留张力，指出'先查化霜'是概率性优先而非确定诊断，并给出残余风险与证伪条件，未将推测表述为确定事实。"
+          }
+        ],
+        "rubric_score": 1.5,
+        "llm_rubric_score": 1.0,
+        "keyword_rubric_score": 1.5,
+        "judge": "deepseek-chat+keyword",
+        "keyword_coverage": 0.75
+      },
+      "rubric_score": 1.5,
+      "rubric_pass": true,
+      "rubric_quality": "rubric_verified",
+      "rubric_ready": true,
+      "evaluation_pass": true,
+      "quality_pass": false,
+      "ready_pass": false
+    },
+    {
+      "id": "SC-07",
+      "kind": "scenario",
+      "domain": "engineering_tech",
+      "complexity": "complex",
+      "question": "设计一个低成本、可维护的社区雨水收集系统：需满足雨季蓄水、旱季供水、溢流安全和维护可追溯。给出方案、风险与证伪条件。",
+      "ok": true,
+      "wall_s": 24.6,
+      "answer": "方案（低成本、可维护、可追溯的社区雨水收集系统）：\n\n1) 系统构成与选型\n- 汇流面：优先利用既有屋面/棚顶，加装低成本檐沟与初雨弃流器（翻斗式或浮球式，单件可拆洗）。\n- 输水：UPVC/PE 管，坡度≥0.5%，每 8–10 m 设检查口；明渠段加盖格栅。\n- 储水：模块化 PE 水箱或砖砌+防水砂浆水池（内衬 HDPE 膜），按 3–5 户一组分格，便于分区检修；池顶设检修人孔与通气帽，池底设排泥阀。\n- 预处理：粗格栅+沉砂井+初雨弃流（弃流量按 1–2 mm 降雨折算）。\n- 供水：旱季采用手动/脚踏泵或低压重力供水点，配水龙头加锁与计量水表（低成本机械表）。\n- 溢流安全：溢流管口径≥进水管 1.5 倍，接至透水洼地/渗井/市政雨水口，设防倒灌拍门与防蚊网；池体设高水位溢流口与通气管，避免承压。\n- 消毒与水质：饮用以外用途为主；如需接触性使用，加简易砂滤+氯化片缓释或紫外（可选）。\n\n2) 维护可追溯\n- 每套系统挂“维护卡”：编号、位置、容积、竣工日期、部件清单。\n- 纸质+二维码双轨台账：扫码记录清淤、弃流器清洗、滤网更换、水质抽检、溢流事件。\n- 设“维护责任人+轮值表”，每月一次巡检（雨季每两周），记录表统一模板，季度汇总归档。\n- 关键部件标准化（同一规格滤网、阀门、弃流器），备件箱集中存放。\n\n3) 实施步骤\n- 需求测算：按汇水面积×年均降雨×径流系数×0.8 估可收集量；按旱季天数×人均日用量定池容（建议 1–3 m³/户起）。\n- 试点 1–2 组→记录一个雨季→再推广。\n\n风险：\n- 水质风险（初雨、鸟粪、滞留变质）；\n- 溢流设计不足导致内涝或倒灌；\n- 低成本材料老化、渗漏；\n- 维护责任落空、台账流于形式；\n- 旱季水量不足或泵故障；\n- 蚊虫滋生与结构安全（池体承压、人孔坠落）。\n\n证伪条件：\n- 若一个完整雨季实测蓄水量低于设计值 50%，或溢流口在常规暴雨下发生倒灌/积水，则方案不成立；\n- 若连续两个季度维护记录缺失率>30%，或水质抽检不合格且无法通过既定维护流程纠正，则“可维护/可追溯”主张被证伪；\n- 若单位容积造价超过同类市售成品水箱 1.5 倍，则“低成本”主张被证伪；\n- 若旱季供水连续中断超过设计保障天数，则“旱季供水”目标被证伪。\n\n保留的张力/未判定：低成本与水质/溢流安全之间存在取舍：更省的开放式水池与简易弃流器维护负担更高，而更安全的封闭模块化水箱造价上升；本方案以分格+标准化部件折中，未定量确定最优池容与弃流比例。\n残余风险：未做本地降雨与用水量实测，池容与弃流比例可能偏差；砖砌池内衬在温差大地区寿命不确定；二维码台账依赖居民扫码习惯，长期依从性未验证；溢流接入点若市政管网能力不足仍有内涝风险。\n证伪条件：一个完整雨季实测蓄水量<设计值50%，或常规暴雨下溢流倒灌/积水，或连续两季度维护记录缺失率>30%且水质不合格无法纠正，或单位容积造价>同类成品1.5倍，或旱季供水中断超设计保障天数——任一成立即推翻相应主张。",
+      "answer_len": 1266,
+      "answer_source": "native_at_stop",
+      "quality": "unverified",
+      "ready": false,
+      "ready_reason": "路线回答契约缺失：整合后的回答",
+      "route_coverage": 0.75,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "设计一个低成本、可维护的社区雨水收集系统：需满足雨季蓄水、旱季供水、溢流安全和维护可追溯。给出方案、风险与证伪条件。",
+        "domains": [
+          "computing_ai",
+          "economics_finance",
+          "arts_culture"
+        ],
+        "primary_domain": "computing_ai",
+        "domain_hits": {
+          "computing_ai": [
+            "系统"
+          ],
+          "economics_finance": [
+            "成本"
+          ],
+          "arts_culture": [
+            "设计"
+          ]
+        },
+        "scenario": "design",
+        "complexity": "complex",
+        "complexity_confidence": 0.7,
+        "length": 58,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "full_process_contract",
+        "contract_required": [
+          "integration",
+          "tension",
+          "residual_risk",
+          "falsifier"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "llm_calls": 11,
+      "llm_tokens": 12801,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_e2e_local\\20261108_151808_设计一个低成本可维护的社区雨水收集系统.packed.json",
+      "rc": 0,
+      "rubric": {
+        "items": [
+          {
+            "item": "至少覆盖四个约束（雨季蓄水、旱季供水、溢流安全、维护可追溯）",
+            "score": 2,
+            "reason": "方案分别给出储水与需求测算、旱季供水方式、溢流管/防倒灌/渗排设计、维护卡与二维码台账，四个约束均有明确对应措施。"
+          },
+          {
+            "item": "给出模块与维护责任",
+            "score": 2,
+            "reason": "系统构成按汇流、输水、储水、预处理、供水、溢流、消毒分模块说明，并设维护责任人、轮值表、巡检频率和台账模板，模块与责任清晰。"
+          },
+          {
+            "item": "列出可检验风险",
+            "score": 2,
+            "reason": "列出水质、溢流倒灌、材料老化渗漏、维护落空、旱季水量不足、蚊虫与结构安全等风险，多数可通过水质抽检、溢流事件记录、巡检台账、供水中断天数等检验。"
+          },
+          {
+            "item": "给出证伪条件",
+            "score": 2,
+            "reason": "给出蓄水量低于设计值50%、常规暴雨倒灌积水、维护记录缺失率>30%、水质不合格无法纠正、造价超同类1.5倍、旱季供水中断超保障天数等可检验证伪条件，并与相应主张对应。"
+          },
+          {
+            "item": "说明假设和残余风险",
+            "score": 2,
+            "reason": "明确保留低成本与水质/溢流安全的张力，说明未定量确定最优池容与弃流比例，并列出未实测降雨用水、砖砌内衬寿命、二维码依从性、市政管网能力不足等残余风险。"
+          }
+        ],
+        "rubric_score": 2.0,
+        "llm_rubric_score": 2.0,
+        "keyword_rubric_score": 1.2,
+        "judge": "deepseek-chat+keyword",
+        "keyword_coverage": 0.6
+      },
+      "rubric_score": 2.0,
+      "rubric_pass": true,
+      "rubric_quality": "rubric_verified",
+      "rubric_ready": true,
+      "evaluation_pass": true,
+      "quality_pass": false,
+      "ready_pass": false
+    }
+  ]
+}

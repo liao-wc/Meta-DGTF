@@ -60,6 +60,8 @@ def enrich_oracle_panel(result: dict) -> dict:
         except Exception:  # noqa: BLE001
             pass
         try:
+            if str(os.environ.get("DGTF_SKIP_EXTERNAL", "0")).strip().lower() in ("1", "on", "yes", "true"):
+                raise RuntimeError("external_validation_skipped")
             from dgtf_v2.external_pipeline import validate_at_generation as _ext_pipeline
             _ext_pipeline(result)
         except Exception:  # noqa: BLE001

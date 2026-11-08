@@ -104,6 +104,25 @@ def _apply(result, text, source, contract):
         q["answer_status"] = "partial_at_stop"
         q["answer_contract"] = contract
         q["answer_ready_reason"] = asum["answer_ready_reason"]
+        # 选择题：过程达标 + 直接选项 => verified_choice / ready。
+        _qtext = str(result.get("question") or "")
+        _choice_q = bool(re.search(r"\nA[\.、]", _qtext)
+                         and re.search(r"\nB[\.、]", _qtext)
+                         and re.search(r"\nC[\.、]", _qtext))
+        _choice_direct = bool(re.search(r"\b[ABCD]\b", text[:120]))
+        if (source == "native_at_stop" and _choice_q and _choice_direct
+                and (q.get("process_ready") or (result.get("process_ledger") or {}).get("standard_all"))):
+            asum["answer_quality"] = "verified_choice"
+            asum["answer_ready"] = True
+            asum["answer_status"] = "choice_ready_machine"
+            asum["answer_ready_reason"] = (
+                "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验")
+            q["answer_quality"] = "verified_choice"
+            q["answer_ready"] = True
+            q["answer_status"] = "choice_ready_machine"
+            q["answer_ready_reason"] = asum["answer_ready_reason"]
+            result["answer_quality"] = "verified_choice"
+            result["answer_ready"] = True
         # 让后续 route_answer_audit / solve_decision 读到停止点最终答案。
         q["answer_summary"] = dict(asum)
     return True

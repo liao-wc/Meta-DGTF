@@ -1,0 +1,31 @@
+{
+  "schema": "dgtf.multidomain_eval_analysis.v1",
+  "generated_at": "2026-11-08T15:19:04",
+  "n": 4,
+  "choice_n": 2,
+  "scenario_n": 2,
+  "choice_correct_rate": 0.5,
+  "choice_quality_pass_rate": 1.0,
+  "choice_ready_pass_rate": 1.0,
+  "choice_strict_pass_rate": 0.0,
+  "choice_eval_pass_rate": 0.5,
+  "scenario_rubric_pass_rate": 1.0,
+  "scenario_rubric_quality_rate": 1.0,
+  "scenario_eval_pass_rate": 1.0,
+  "failure_modes": {
+    "choice_wrong_or_unparsed": 1,
+    "scenario_machine_not_ready": 2
+  },
+  "recommendations": [
+    "选择题 verified_choice 路径已出现；继续验证选项准确性与 ready 一致性",
+    "开放场景以 rubric_verified 作为评估质量；机器 answer_ready 仍 false 是原始语义，不应混用",
+    "rubric 通过场景可进入 human 抽检，而非直接标 production verified"
+  ],
+  "quality_semantics": {
+    "machine_answer_quality": "verified | verified_choice | needs_evidence | unverified",
+    "scenario_rubric_quality": "rubric_verified | rubric_partial | rubric_unverified",
+    "production_ready": "answer_ready (machine)",
+    "evaluation_ready": "choice evaluation_pass / scenario rubric_ready"
+  },
+  "note": "不把 rubric_verified 混成 machine verified；不把 machine ready=false 解释为答案为空。"
+}
