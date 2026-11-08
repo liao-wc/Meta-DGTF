@@ -21,9 +21,25 @@ def _safe_name(q: str, n: int = 20) -> str:
     return s[:n] or "run"
 
 
-def _markdown(doc: dict) -> str:
+def _markdown(doc: dict, template: str = "legacy") -> str:
     q = doc.get("question") or ""
     a = ((doc.get("quality") or {}).get("answer_summary") or {}).get("answer") or ""
+    # 旧 V2 产物模板：答案 → 四层读数 → 质量，不插入 ### 层标题。
+    if str(template or "legacy").lower() in ("legacy", "old", "v1"):
+        lines = ["# Meta-DGTF V2 standalone", "", "**问题**：" + q, "",
+                 "**执行平面**：v2 standalone", "**层顺序**：" +
+                 " → ".join((doc.get("v2_execution") or {}).get("order") or []), "",
+                 "## 答案", "", a, "", "## 四层读数", ""]
+        for _e in ("0", "1", "both", "all"):
+            _v = (doc.get("views") or {}).get(_e)
+            if isinstance(_v, dict):
+                lines.append("- %s：%s" % (
+                    _e, str(_v.get("rendered") or _v.get("collision") or "")[:300]))
+        lines += ["", "## 质量", "",
+                  "- answer_quality：" + str((doc.get("quality") or {}).get("answer_quality")),
+                  "- answer_ready：" + str((doc.get("quality") or {}).get("answer_ready")),
+                  "- 说明：V2 composer 组装，未做外部事实核验。"]
+        return "\n".join(lines) + "\n"
     lines = ["# Meta-DGTF V2 standalone", "", "**问题**：" + q, "",
              "**执行平面**：v2 standalone", "**层顺序**：" +
              " → ".join((doc.get("v2_execution") or {}).get("order") or []), "",
@@ -526,7 +542,10 @@ def run(question: str, cfg: dict, *, run_id: str = "") -> dict:
     base = "%s_%s" % (stamp, _safe_name(q))
     (out_dir / (base + ".packed.json")).write_text(
         json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
-    (out_dir / (base + ".md")).write_text(_markdown(doc), encoding="utf-8")
+    _md_template = str((((cfg.get("scheduler") or {}).get("v2") or {})
+                        .get("md_template") or "legacy")).lower()
+    (out_dir / (base + ".md")).write_text(
+        _markdown(doc, _md_template), encoding="utf-8")
     doc["_saved_base"] = base
     return doc
 

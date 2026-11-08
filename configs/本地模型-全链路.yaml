@@ -25,6 +25,7 @@ scheduler:
     execution_plane: native
     standalone_native: true
     v1_prompts: true
+    md_template: legacy
     prompt_retry: true
     prompt_chain: true
     capabilities:
