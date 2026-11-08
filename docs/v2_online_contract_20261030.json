@@ -44,53 +44,41 @@
   },
   {
    "tag": "choose:HTTP 404 状",
-   "id": "v2o-20261109043211-8689",
-   "arm": "explore_all3",
+   "id": "v2o-20261109044150-3331",
+   "arm": "explore_lean3",
    "route": [
     "0",
-    "1",
-    "both",
-    "all"
+    "1"
    ],
    "rounds": {
     "0": 3,
-    "1": 3,
-    "both": 3,
-    "all": 3
+    "1": 3
    }
   },
   {
    "tag": "choose:为什么城市热岛效应在",
-   "id": "v2o-20261109043211-7475",
-   "arm": "explore_all3",
+   "id": "v2o-20261109044151-1978",
+   "arm": "explore_lean3",
    "route": [
     "0",
-    "1",
-    "both",
-    "all"
+    "1"
    ],
    "rounds": {
     "0": 3,
-    "1": 3,
-    "both": 3,
-    "all": 3
+    "1": 3
    }
   },
   {
    "tag": "choose:以下哪项属于可再生能",
-   "id": "v2o-20261109043211-6532",
-   "arm": "explore_all3",
+   "id": "v2o-20261109044151-4999",
+   "arm": "explore_lean3",
    "route": [
     "0",
-    "1",
-    "both",
-    "all"
+    "1"
    ],
    "rounds": {
     "0": 3,
-    "1": 3,
-    "both": 3,
-    "all": 3
+    "1": 3
    }
   }
  ],

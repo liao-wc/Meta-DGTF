@@ -272,6 +272,10 @@ def run(question: str, cfg: dict, *, run_id: str = "") -> dict:
                 _n += len(_v)
         print("   ✓ %s 第 %d 圈完成 | 元素 %d" % (
             _APP_LABEL.get(entry, entry), int(r), _n), flush=True)
+        # App 运行台按 [tok] 行读 token；V2 每次 LLM 后必须给累计值。
+        print("[tok] calls=%d tokens=%d" % (
+            int(getattr(llm, "total_calls", 0)),
+            int(getattr(llm, "total_tokens", 0))), flush=True)
 
     def _on_layer(entry, results, plan_obj):
         # 自动模式运行期逐项调整：预算/进度/质量代理
@@ -318,6 +322,9 @@ def run(question: str, cfg: dict, *, run_id: str = "") -> dict:
                 _APP_LABEL.get(entry, entry), _v.get("rounds_run"),
                 len(_v.get("candidates") or []),
                 len((_v.get("provenance") or []))), flush=True)
+            print("[tok] calls=%d tokens=%d" % (
+                int(getattr(llm, "total_calls", 0)),
+                int(getattr(llm, "total_tokens", 0))), flush=True)
         except Exception:  # noqa: BLE001
             pass
 
