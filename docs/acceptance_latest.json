@@ -1,37 +1,37 @@
 {
  "schema": "dgtf.acceptance.v1",
- "ts": 1793781656.3827002,
- "iso": "2026-11-04T16:40:56",
- "with_service": true,
- "skip_service": false,
+ "ts": 1794139660.8102417,
+ "iso": "2026-11-08T20:07:40",
+ "with_service": false,
+ "skip_service": true,
  "require_all": false,
- "passed": 30,
- "skipped": 0,
- "failed": 0,
+ "passed": 19,
+ "skipped": 7,
+ "failed": 3,
  "steps": [
   {
    "name": "fast_gate",
-   "status": "PASS",
-   "sec": 29.5,
-   "reason": ""
+   "status": "FAIL",
+   "sec": 38.8,
+   "reason": "exit=1：FAST GATE PASS 28 / FAIL 1"
   },
   {
    "name": "v2_tests",
    "status": "PASS",
-   "sec": 229.0,
+   "sec": 266.9,
    "reason": ""
   },
   {
    "name": "replay_guard",
-   "status": "PASS",
-   "sec": 4.1,
-   "reason": ""
+   "status": "FAIL",
+   "sec": 3.3,
+   "reason": "exit=1：REPLAY GUARD FAILED: ['gaps_cleared >= 15', 'official_now >= 110']"
   },
   {
    "name": "process_gate_guard",
-   "status": "PASS",
-   "sec": 2.7,
-   "reason": ""
+   "status": "FAIL",
+   "sec": 2.5,
+   "reason": "exit=1：PROCESS GATE GUARD FAILED: ['audit unrepaired == 0', 'standard_all ratio >= 0.75']"
   },
   {
    "name": "app_plan_matrix",
@@ -42,19 +42,19 @@
   {
    "name": "app_dual_judge_guard",
    "status": "PASS",
-   "sec": 0.5,
+   "sec": 0.6,
    "reason": ""
   },
   {
    "name": "compare_eval_selftest",
    "status": "PASS",
-   "sec": 0.6,
+   "sec": 0.8,
    "reason": ""
   },
   {
    "name": "train_guard",
    "status": "PASS",
-   "sec": 30.7,
+   "sec": 26.5,
    "reason": ""
   },
   {
@@ -65,26 +65,26 @@
   },
   {
    "name": "judge_fastfail",
-   "status": "PASS",
-   "sec": 95.4,
-   "reason": ""
+   "status": "SKIP",
+   "sec": 0.0,
+   "reason": "--skip-service 显式跳过（未执行）"
   },
   {
    "name": "generate_batch",
-   "status": "PASS",
-   "sec": 42.7,
-   "reason": ""
+   "status": "SKIP",
+   "sec": 0.0,
+   "reason": "--skip-service 显式跳过（未执行）"
   },
   {
    "name": "graph_decode",
-   "status": "PASS",
-   "sec": 24.1,
-   "reason": ""
+   "status": "SKIP",
+   "sec": 0.0,
+   "reason": "--skip-service 显式跳过（未执行）"
   },
   {
    "name": "probe_cover_wide",
    "status": "PASS",
-   "sec": 3.0,
+   "sec": 3.6,
    "reason": ""
   },
   {
@@ -96,13 +96,13 @@
   {
    "name": "outputs_consistency",
    "status": "PASS",
-   "sec": 2.7,
+   "sec": 2.2,
    "reason": ""
   },
   {
    "name": "fx_anchor_replay",
    "status": "PASS",
-   "sec": 0.3,
+   "sec": 0.2,
    "reason": ""
   },
   {
@@ -114,7 +114,7 @@
   {
    "name": "openai_shim",
    "status": "PASS",
-   "sec": 1.1,
+   "sec": 1.5,
    "reason": ""
   },
   {
@@ -132,7 +132,7 @@
   {
    "name": "mem_reclaim",
    "status": "PASS",
-   "sec": 14.2,
+   "sec": 12.5,
    "reason": ""
   },
   {
@@ -143,27 +143,27 @@
   },
   {
    "name": "app_selftest",
-   "status": "PASS",
-   "sec": 57.6,
-   "reason": ""
+   "status": "SKIP",
+   "sec": 0.0,
+   "reason": "--skip-service 显式跳过（未执行）"
   },
   {
    "name": "dynamic_opt",
    "status": "PASS",
-   "sec": 9.7,
+   "sec": 10.8,
    "reason": ""
   },
   {
    "name": "fused_optimal",
    "status": "PASS",
-   "sec": 2.5,
+   "sec": 3.3,
    "reason": ""
   },
   {
    "name": "fused_full_chain",
-   "status": "PASS",
-   "sec": 139.3,
-   "reason": ""
+   "status": "SKIP",
+   "sec": 0.0,
+   "reason": "--skip-service 显式跳过（未执行）"
   },
   {
    "name": "daosheng_unified",
@@ -173,22 +173,16 @@
   },
   {
    "name": "auto_mode_local",
-   "status": "PASS",
-   "sec": 111.0,
-   "reason": ""
+   "status": "SKIP",
+   "sec": 0.0,
+   "reason": "--skip-service 显式跳过（未执行）"
   },
   {
    "name": "e2e_app_local",
-   "status": "PASS",
-   "sec": 509.5,
-   "reason": ""
-  },
-  {
-   "name": "local_service",
-   "status": "PASS",
-   "sec": 6.0,
-   "reason": ""
+   "status": "SKIP",
+   "sec": 0.0,
+   "reason": "--skip-service 显式跳过（未执行）"
   }
  ],
- "ok": true
+ "ok": false
 }
