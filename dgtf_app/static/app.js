@@ -8211,10 +8211,11 @@ function _sigAutoHtml(x) {
     const a = mods.ai || {};
     const b = mods.benchmark || {};
     let h = '<div class="signoff-auto"><h4>外部验证综合详情</h4>'
+      + (function(){const g=((x.external_validation||{}).guardian||{});const se=g.self_eval||{};return g.status ? ('<p><b>DSH Agent 总验证</b>：' + _sigEsc(g.status) + '　自评：' + _sigEsc(se.label||'-') + (se.reason ? ('　' + _sigEsc(se.reason)) : '') + (g.reason ? ('　评语：' + _sigEsc(g.reason)) : '') + '</p>') : '';})()
       + '<p><b>规则</b>：' + _sigEsc(r.status || '未记录') + '　权威：' + _sigEsc(r.authority || '-')
       + '　需人类签署：' + _sigEsc(String(r.human_signoff_required)) + '</p>'
       + '<p><b>AI 双评</b>：' + _sigEsc(a.status || '未记录') + '　权威：' + _sigEsc(a.authority || '-')
-      + '　DSH：' + _sigEsc(((a.ai || {}).dsh) || '-') + '　Qwen：' + _sigEsc(((a.ai || {}).qwen) || '-') + '</p>'
+      + '　DSH：' + _sigEsc((((a.ai || {}).dsh) || {}).label || (((a.ai || {}).dsh) || '-')) + '　Qwen：' + _sigEsc((((a.ai || {}).qwen) || {}).label || (((a.ai || {}).qwen) || '-')) + '</p>'
       + '<p><b>外部基准</b>：' + _sigEsc(b.status || '未记录') + '　结论：' + _sigEsc(b.verdict || '-')
       + '　来源：' + _sigEsc(b.source || '-') + '</p>'
       + (function(){const bb=((x.external_validation||{}).benchmark)||{};return bb.name?('<p><b>基准汇总</b>：'+_sigEsc(String(bb.name))+'　题数：'+_sigEsc(String(bb.n))+'　参考答案存在：'+_sigEsc(String(bb.pass))+'　严格通过：'+_sigEsc(String(bb.strict_pass))+'</p>'):'';})();
@@ -8805,6 +8806,7 @@ function renderExternalValidation() {
     + '　权威：' + esc(String(_gl.authority || 'dsh_agent_guardian'))
     + '　时间：' + esc(String(_gl.completed_at || '-')) + '</p>'
     + (_gl.run_id ? ('<p>run_id：' + esc(String(_gl.run_id)) + '</p>') : '')
+    + (function(){const se=_gl.self_eval||{};return se.label ? ('<p>产物自评：<b>' + esc(String(se.label)) + '</b>' + (se.reason ? ('　' + esc(String(se.reason))) : '') + '</p>') : '';})()
     + (_gl.reason ? ('<p>评语：' + esc(String(_gl.reason)) + '</p>') : '')
     + '<p class="signoff-hint">总验证检查规则验证 / AI 双评 / 外部基准；只有总验证完成后才自动进入人类签署。</p></div>';
   const _benchNotice = (_extEditSection === 'benchmark')

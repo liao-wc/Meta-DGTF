@@ -70,9 +70,15 @@ def main():
         signed_text = d.find_element(By.ID, 'signoff-body').text
         step('signed_list', 'partial' in signed_text or 'unsolved' in signed_text or 'solved' in signed_text,
              signed_text[:300])
-        btn = d.find_element(By.CSS_SELECTOR, '[data-sig-action="signed"]')
-        btn.click()
-        WebDriverWait(d, 10).until(EC.visibility_of_element_located((By.ID, 'detail')))
+        # 选择带完整产物追溯的固定签署记录；外部基准签署记录可能没有 artifact_trace。
+        _signed = d.find_elements(By.CSS_SELECTOR, '[data-sig-action="signed"]')
+        btn = next((b for b in _signed if '20261106_182411' in (b.text or '')), _signed[0] if _signed else None)
+        if not btn:
+            raise RuntimeError('signed row missing')
+        d.execute_script("arguments[0].scrollIntoView({block:'center'});", btn)
+        time.sleep(0.3)
+        d.execute_script("arguments[0].click();", btn)
+        WebDriverWait(d, 15).until(lambda x: x.find_element(By.ID, 'detail').is_displayed())
         detail_title = d.find_element(By.ID, 'detail-title').text
         detail_body = d.find_element(By.ID, 'detail-body').text
         step('signed_detail', '已签署' in detail_title and '产物追溯' in detail_body

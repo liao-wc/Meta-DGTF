@@ -1,0 +1,7 @@
+{
+  "ok": true,
+  "external_page": true,
+  "signoff_detail": true,
+  "screenshot": "docs/external_guardian_selfeval_ui.png",
+  "note": "signoff shows DSH Agent总验证 + 自评；external shows 产物自评"
+}
