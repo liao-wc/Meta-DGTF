@@ -8628,6 +8628,7 @@ function selectSigned(id) {
     + '<p>答案摘要：' + _sigEsc(row.answer_excerpt || '（空）') + '</p>'
     + _sigAnswerHtml(row)
     + _sigHierarchyHtml(row)
+    + _sigHistoricalHint(row)
     + auto
     + _sigItemsHtml(row)
     + '<div class="signoff-auto"><h4>综合评语</h4><p>' + _sigEsc(_sigOverallComment(row)) + '</p></div>'
@@ -8640,6 +8641,13 @@ function selectSigned(id) {
     + '<p>权威：human_signoff（最高）</p>';
   det.classList.remove('hidden');
   renderSignoff();
+}
+
+function _sigHistoricalHint(x) {
+  const a = (x && x.annotation) || {};
+  if (a.note) return '<p class="signoff-hint">历史注解：' + _sigEsc(String(a.note)) + '</p>';
+  if (x && !x.answer_hierarchy) return '<p class="signoff-hint">历史记录：未包含分层答案/新字段；签名不可改写，仅只读展示。</p>';
+  return '';
 }
 
 function _sigMeta(x) {
@@ -8785,6 +8793,7 @@ function renderSignoff() {
         + _sigAnswerHtml(row)
         + _sigAutoHtml(row)
         + _sigHierarchyHtml(row)
+        + _sigHistoricalHint(row)
         + _sigItemsHtml(row)
         + '<div class="signoff-auto"><h4>综合评语</h4><p>' + _sigEsc(_sigOverallComment(row)) + '</p></div>'
         + '<div class="signoff-auto"><h4>人类结论与签署</h4>'

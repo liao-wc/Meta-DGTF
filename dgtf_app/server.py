@@ -9952,6 +9952,16 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 from dgtf_v2.human_signoff import list_requests as _hs_list
                 _lists = _hs_list()
+                try:
+                    _ann_path = Path(__file__).resolve().parent.parent / "docs" / "human_signoff_historical_annotations.json"
+                    _ann = json.loads(_ann_path.read_text(encoding="utf-8")) if _ann_path.is_file() else {}
+                    _by = {str(x.get("run_id") or ""): x for x in (_ann.get("records") or [])}
+                    for _row in (_lists.get("signed") or []):
+                        _a = _by.get(str(_row.get("run_id") or ""))
+                        if _a:
+                            _row["annotation"] = _a
+                except Exception:  # noqa: BLE001
+                    pass
                 _req = (_lists.get("pending") or [{}])[0]
                 return self._json({"ok": True, "request": _req,
                                    "pending": _lists.get("pending") or [],
