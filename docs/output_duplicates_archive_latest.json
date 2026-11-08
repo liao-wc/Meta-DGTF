@@ -1,0 +1,4084 @@
+{
+  "schema": "dgtf.output_duplicates_archive.v1",
+  "generated_at": "2026-11-08T13:22:17",
+  "apply": true,
+  "groups": 86,
+  "files": 509,
+  "bytes": 138420454,
+  "archive_dir": "outputs\\_archive_duplicates",
+  "note": "旧重复产物移动归档，不删除；可用 manifest 逐文件恢复。",
+  "moved": [
+    {
+      "question": "用一句话说明元DGTF的修行层作用。",
+      "canonical": "20261022_183329_用一句话说明元DGTF的修行层作用.packed.json",
+      "source": "outputs\\20261022_091935_用一句话说明元DGTF的修行层作用.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261022_091935_用一句话说明元DGTF的修行层作用.packed.json",
+      "sha256": "8087399c118a57013241e18c347c49e912ccfd4552c2740aaa706d19ebfe14fa",
+      "bytes": 200510
+    },
+    {
+      "question": "Python 中 len() 函数的作用是什么？",
+      "canonical": "20261023_V2.2.0_full_baseline_replay.packed.json",
+      "source": "outputs\\20261023_082429_Python中len函数的作用.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261023_082429_Python中len函数的作用.packed.json",
+      "sha256": "7fa672447db12efcd019cef564d612eb5451943ae52eba7f6539bd1bece43b7f",
+      "bytes": 589039
+    },
+    {
+      "question": "Python 中 len() 函数的作用是什么？",
+      "canonical": "20261023_V2.2.0_full_baseline_replay.packed.json",
+      "source": "outputs\\20261022_202654_Python中len函数的作用.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261022_202654_Python中len函数的作用.packed.json",
+      "sha256": "3b7907c8ff27be7e8c41516f4868baf2cc50a9680550193f35c8704515e86a52",
+      "bytes": 570458
+    },
+    {
+      "question": "如何决定一个四层推理系统先优化哪一层？",
+      "canonical": "20261024_075807_如何决定一个四层推理系统先优化哪一层.packed.json",
+      "source": "outputs\\20261024_071023_如何决定一个四层推理系统先优化哪一层.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261024_071023_如何决定一个四层推理系统先优化哪一层.packed.json",
+      "sha256": "34ff253fff754f6eaa9cbd9dad74b0810f91a44e5bb8ba6a37407dc36cf55929",
+      "bytes": 515634
+    },
+    {
+      "question": "Python 中 len 函数的作用是什么？",
+      "canonical": "20261024_083648_Python中len函数的作用是什.packed.json",
+      "source": "outputs\\20261024_082341_Python中len函数的作用是什.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261024_082341_Python中len函数的作用是什.packed.json",
+      "sha256": "f5171bee502b97cc66996bf79d2a3284380f17e7d9842504b100217ab9abfd07",
+      "bytes": 720797
+    },
+    {
+      "question": "Python 中 len 函数的作用是什么？",
+      "canonical": "20261024_083648_Python中len函数的作用是什.packed.json",
+      "source": "outputs\\20261024_071938_Python中len函数的作用是什.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261024_071938_Python中len函数的作用是什.packed.json",
+      "sha256": "7318a43696c678a3c7fec946c136d44e422ac02e69e1b504104f99e8de4e917c",
+      "bytes": 793081
+    },
+    {
+      "question": "为什么城市热岛效应在夜间比白天更明显？",
+      "canonical": "20261103_070416_为什么城市热岛效应在夜间比白天更明显.packed.json",
+      "source": "outputs\\20261103_065359_为什么城市热岛效应在夜间比白天更明显.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261103_065359_为什么城市热岛效应在夜间比白天更明显.packed.json",
+      "sha256": "c05d921771309049570f75416f4a09b0cd692ece0083b4021891dc80c3e4a813",
+      "bytes": 160752
+    },
+    {
+      "question": "为什么城市热岛效应在夜间比白天更明显？",
+      "canonical": "20261103_070416_为什么城市热岛效应在夜间比白天更明显.packed.json",
+      "source": "outputs\\20261103_065359_为什么城市热岛效应在夜间比白天更明显.md",
+      "archive": "outputs\\_archive_duplicates\\20261103_065359_为什么城市热岛效应在夜间比白天更明显.md",
+      "sha256": "eb44c6cbecb66bc1f2bfe1101141a3bd91e65d4f24f3b3696abf2f0c9089750b",
+      "bytes": 25393
+    },
+    {
+      "question": "为什么城市热岛效应在夜间比白天更明显？",
+      "canonical": "20261103_070416_为什么城市热岛效应在夜间比白天更明显.packed.json",
+      "source": "outputs\\20261102_173324_为什么城市热岛效应在夜间比白天更明显.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261102_173324_为什么城市热岛效应在夜间比白天更明显.packed.json",
+      "sha256": "8d130813599dfafc2b93d3d332362e5f2344be7b9182896a961dc92def3f5cf3",
+      "bytes": 553588
+    },
+    {
+      "question": "为什么城市热岛效应在夜间比白天更明显？",
+      "canonical": "20261103_070416_为什么城市热岛效应在夜间比白天更明显.packed.json",
+      "source": "outputs\\20261102_173324_为什么城市热岛效应在夜间比白天更明显.md",
+      "archive": "outputs\\_archive_duplicates\\20261102_173324_为什么城市热岛效应在夜间比白天更明显.md",
+      "sha256": "67a7dacd299f7a005fd94a0b1e83fb39471e8714638f69411fa8500bf7f8f729",
+      "bytes": 115727
+    },
+    {
+      "question": "为什么城市热岛效应在夜间比白天更明显？",
+      "canonical": "20261103_070416_为什么城市热岛效应在夜间比白天更明显.packed.json",
+      "source": "outputs\\20261102_172112_为什么城市热岛效应在夜间比白天更明显.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261102_172112_为什么城市热岛效应在夜间比白天更明显.packed.json",
+      "sha256": "5006382f48d5b34c6e553f3a4212aa1075c96491ff3be35dfb5bcdb7a41dbd85",
+      "bytes": 533948
+    },
+    {
+      "question": "为什么城市热岛效应在夜间比白天更明显？",
+      "canonical": "20261103_070416_为什么城市热岛效应在夜间比白天更明显.packed.json",
+      "source": "outputs\\20261102_172112_为什么城市热岛效应在夜间比白天更明显.md",
+      "archive": "outputs\\_archive_duplicates\\20261102_172112_为什么城市热岛效应在夜间比白天更明显.md",
+      "sha256": "76c166c4466659ed754b35e64125f489e3ddff85d33ef9ae683b8a1ad017bc73",
+      "bytes": 109079
+    },
+    {
+      "question": "为什么城市热岛效应在夜间比白天更明显？",
+      "canonical": "20261103_070416_为什么城市热岛效应在夜间比白天更明显.packed.json",
+      "source": "outputs\\20261102_052403_Meta-DGTF 道生三阶模型的项目当.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261102_052403_Meta-DGTF 道生三阶模型的项目当.packed.json",
+      "sha256": "6ce379a6f0a0bcdf04cad78ecc2f832ab1548e8e2ef04d3967ef8105102ee2d6",
+      "bytes": 385449
+    },
+    {
+      "question": "为什么城市热岛效应在夜间比白天更明显？",
+      "canonical": "20261103_070416_为什么城市热岛效应在夜间比白天更明显.packed.json",
+      "source": "outputs\\20261102_052038_为什么城市热岛效应在夜间比白天更明显.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261102_052038_为什么城市热岛效应在夜间比白天更明显.packed.json",
+      "sha256": "d5cdcd3de9fbb6c028a78fe3aeac9b640d6110872d7ddc6c0ec8eab28874c255",
+      "bytes": 373730
+    },
+    {
+      "question": "为什么城市热岛效应在夜间比白天更明显？",
+      "canonical": "20261103_070416_为什么城市热岛效应在夜间比白天更明显.packed.json",
+      "source": "outputs\\20261102_052038_为什么城市热岛效应在夜间比白天更明显.md",
+      "archive": "outputs\\_archive_duplicates\\20261102_052038_为什么城市热岛效应在夜间比白天更明显.md",
+      "sha256": "5a9484d29fa90e073f5103510dc7274ef1c553d19c98ee07a944d6da3642e0cf",
+      "bytes": 77426
+    },
+    {
+      "question": "为什么城市热岛效应在夜间比白天更明显？",
+      "canonical": "20261103_070416_为什么城市热岛效应在夜间比白天更明显.packed.json",
+      "source": "outputs\\20261025_105951_为什么城市热岛效应在夜间比白天更明显.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261025_105951_为什么城市热岛效应在夜间比白天更明显.packed.json",
+      "sha256": "26f9a708d362243a1a2f61e0b7bef05c22f61d1e3dfb45d626780571d04eb1b7",
+      "bytes": 530741
+    },
+    {
+      "question": "为什么城市热岛效应在夜间比白天更明显？",
+      "canonical": "20261103_070416_为什么城市热岛效应在夜间比白天更明显.packed.json",
+      "source": "outputs\\20261025_041804_为什么城市热岛效应在夜间比白天更明显.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261025_041804_为什么城市热岛效应在夜间比白天更明显.packed.json",
+      "sha256": "faab1e9a62aa431cc9fb151770009f14d9d7fda644561caba2de27d9959a4fc6",
+      "bytes": 651419
+    },
+    {
+      "question": "为什么城市热岛效应在夜间比白天更明显？",
+      "canonical": "20261103_070416_为什么城市热岛效应在夜间比白天更明显.packed.json",
+      "source": "outputs\\20261024_113505_为什么城市热岛效应在夜间比白天更明显.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261024_113505_为什么城市热岛效应在夜间比白天更明显.packed.json",
+      "sha256": "cc31f675a9d476563711b6328b3eb06ac04e16ea49187563d10c207d54e94d9e",
+      "bytes": 849322
+    },
+    {
+      "question": "1+1等于几？",
+      "canonical": "20261025_051705_11等于几.packed.json",
+      "source": "outputs\\20261025_050504_11等于几.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261025_050504_11等于几.packed.json",
+      "sha256": "25e72befb0037987a69f823c91b6225842e6f79328b8eec0293297ff2fe5341e",
+      "bytes": 582470
+    },
+    {
+      "question": "1+1等于几？",
+      "canonical": "20261025_051705_11等于几.packed.json",
+      "source": "outputs\\20261025_014509_11等于几.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261025_014509_11等于几.packed.json",
+      "sha256": "e58dd79282bcda9840931484f1d120bf4950bf7b91d6bbc9e0033b48f34c39fc",
+      "bytes": 489661
+    },
+    {
+      "question": "1+1等于几？",
+      "canonical": "20261025_051705_11等于几.packed.json",
+      "source": "outputs\\20261026_110656_11等于几.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_110656_11等于几.packed.json",
+      "sha256": "648eaf6f7c1be216907e9cc35e7a2cbb80e2846ef034f03971bb289d262eeb0a",
+      "bytes": 300359
+    },
+    {
+      "question": "1+1等于几？",
+      "canonical": "20261025_051705_11等于几.packed.json",
+      "source": "outputs\\20261025_055506_11等于几.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261025_055506_11等于几.packed.json",
+      "sha256": "0afa4ff4be9b31c604e064255ce5be23ae2963cbd1ee4c05da0f5f75bea8e694",
+      "bytes": 585459
+    },
+    {
+      "question": "1+1等于几？",
+      "canonical": "20261025_051705_11等于几.packed.json",
+      "source": "outputs\\20261025_051032_11等于几.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261025_051032_11等于几.packed.json",
+      "sha256": "aa79c67e0e33af9493d1d2b672ab48a5d2c58d67a4d24ac8960a2f522893bcb6",
+      "bytes": 610575
+    },
+    {
+      "question": "在城市热岛研究中，应该优先补观测还是优先统一定义？",
+      "canonical": "20261025_135045_在城市热岛研究中应该优先补观测还是优先.packed.json",
+      "source": "outputs\\20261025_124928_在城市热岛研究中应该优先补观测还是优先.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261025_124928_在城市热岛研究中应该优先补观测还是优先.packed.json",
+      "sha256": "cf83b555cd3913b69d81553ac4a858af8a36f4b4d5efb5b87b780339dffa4430",
+      "bytes": 569465
+    },
+    {
+      "question": "光在水中传播的速度是多少？",
+      "canonical": "20261025_125104_光在水中传播的速度是多少.packed.json",
+      "source": "outputs\\20261026_184105_光在水中传播的速度是多少.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_184105_光在水中传播的速度是多少.packed.json",
+      "sha256": "86218f4f6c72163e254b5ad7cdabbd1a41cef87489f33a0abdc5da134e9945f8",
+      "bytes": 643685
+    },
+    {
+      "question": "光在水中传播的速度是多少？",
+      "canonical": "20261025_125104_光在水中传播的速度是多少.packed.json",
+      "source": "outputs\\20261026_104626_光在水中传播的速度是多少.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_104626_光在水中传播的速度是多少.packed.json",
+      "sha256": "f69f038ed360e19e7c86109d74434febc83725e85573e19726c028d90a0686bd",
+      "bytes": 638748
+    },
+    {
+      "question": "光在水中传播的速度是多少？",
+      "canonical": "20261025_125104_光在水中传播的速度是多少.packed.json",
+      "source": "outputs\\20261026_004033_光在水中传播的速度是多少.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_004033_光在水中传播的速度是多少.packed.json",
+      "sha256": "e644af54b490249216e6517003f6a089c5b3719362100cb2a33f15da9fffa162",
+      "bytes": 588824
+    },
+    {
+      "question": "光在水中传播的速度是多少？",
+      "canonical": "20261025_125104_光在水中传播的速度是多少.packed.json",
+      "source": "outputs\\20261025_213935_光在水中传播的速度是多少.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261025_213935_光在水中传播的速度是多少.packed.json",
+      "sha256": "057daa0930ba49e34c6f0d0f336bf5799ae3ec54cdcefcef66c8303d92349485",
+      "bytes": 638805
+    },
+    {
+      "question": "光在水中传播的速度是多少？",
+      "canonical": "20261025_125104_光在水中传播的速度是多少.packed.json",
+      "source": "outputs\\20261025_213215_光在水中传播的速度是多少.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261025_213215_光在水中传播的速度是多少.packed.json",
+      "sha256": "d4d8f9ceb8af09deba79a274fba803b1187553a3f1f0777fc5122e9adef7fbed",
+      "bytes": 628159
+    },
+    {
+      "question": "为什么冬天的静电现象比夏天更常见？",
+      "canonical": "20261025_202810_为什么冬天的静电现象比夏天更常见.packed.json",
+      "source": "outputs\\20261025_135055_为什么冬天的静电现象比夏天更常见.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261025_135055_为什么冬天的静电现象比夏天更常见.packed.json",
+      "sha256": "565d419d715ed9d6c40d3dce40d4b734c4b3d4f68031d267752220ba3dac89b2",
+      "bytes": 509281
+    },
+    {
+      "question": "为什么在高原上煮饭更容易夹生？",
+      "canonical": "20261026_071039_为什么在高原上煮饭更容易夹生.packed.json",
+      "source": "outputs\\20261025_143654_为什么在高原上煮饭更容易夹生.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261025_143654_为什么在高原上煮饭更容易夹生.packed.json",
+      "sha256": "9603f23b3efc78a138ae6483fcc55e5e6d73a67c0fdda94d7fb864605a9a4449",
+      "bytes": 601437
+    },
+    {
+      "question": "珠穆朗玛峰的海拔是多少米？",
+      "canonical": "20261025_161055_珠穆朗玛峰的海拔是多少米.packed.json",
+      "source": "outputs\\20261025_182318_珠穆朗玛峰的海拔是多少米.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261025_182318_珠穆朗玛峰的海拔是多少米.packed.json",
+      "sha256": "a067c62a9ae5b0fbf746bb486009cd171de4fda8f188c878b1878f01b2e2b89c",
+      "bytes": 711853
+    },
+    {
+      "question": "珠穆朗玛峰的海拔是多少米？",
+      "canonical": "20261025_161055_珠穆朗玛峰的海拔是多少米.packed.json",
+      "source": "outputs\\20261025_154501_珠穆朗玛峰的海拔是多少米.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261025_154501_珠穆朗玛峰的海拔是多少米.packed.json",
+      "sha256": "82db67d006bddc2bad58d8d2e72bf2e39910b34e524bb81a31bc6910fa16f6d3",
+      "bytes": 704574
+    },
+    {
+      "question": "珠穆朗玛峰的海拔是多少米？",
+      "canonical": "20261025_161055_珠穆朗玛峰的海拔是多少米.packed.json",
+      "source": "outputs\\20261025_152215_珠穆朗玛峰的海拔是多少米.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261025_152215_珠穆朗玛峰的海拔是多少米.packed.json",
+      "sha256": "03354da662217123a47d49c0e73df35ac9544faf13724811b910aea73c2042c6",
+      "bytes": 413116
+    },
+    {
+      "question": "长江的长度是多少千米？",
+      "canonical": "20261025_161052_长江的长度是多少千米.packed.json",
+      "source": "outputs\\20261025_211926_长江的长度是多少千米.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261025_211926_长江的长度是多少千米.packed.json",
+      "sha256": "b28ae8f81b039138549c3bdfbb0ae965ddc1da168880c7e160c1feb7d9804a52",
+      "bytes": 616204
+    },
+    {
+      "question": "黄河的长度是多少千米？",
+      "canonical": "20261025_174443_黄河的长度是多少千米.packed.json",
+      "source": "outputs\\20261025_165802_黄河的长度是多少千米.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261025_165802_黄河的长度是多少千米.packed.json",
+      "sha256": "4d6325c19920b1957f18123e506d90daae6a8d5b64fe061f69890103328fe368",
+      "bytes": 683388
+    },
+    {
+      "question": "AI Agent 会先取代哪类工作？",
+      "canonical": "20261026_100307_AIAgent会先取代哪类工作.packed.json",
+      "source": "outputs\\20261025_165943_AIAgent会先取代哪类工作.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261025_165943_AIAgent会先取代哪类工作.packed.json",
+      "sha256": "d65416900c006404bb083f3e8b4f2bd81b2deb7e06740b0180453e96123b0d75",
+      "bytes": 697798
+    },
+    {
+      "question": "HTTP 404 状态码表示什么？",
+      "canonical": "20261030_033138_HTTP404状态码表示什么.packed.json",
+      "source": "outputs\\20261025_174637_HTTP404状态码表示什么.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261025_174637_HTTP404状态码表示什么.packed.json",
+      "sha256": "a4cf8642de35e2cf919998f5a638c9fcaebd6e8d205880006b2ba85c494730c5",
+      "bytes": 577095
+    },
+    {
+      "question": "HTTP 404 状态码表示什么？",
+      "canonical": "20261030_033138_HTTP404状态码表示什么.packed.json",
+      "source": "outputs\\20261026_183909_HTTP404状态码表示什么.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_183909_HTTP404状态码表示什么.packed.json",
+      "sha256": "9625c9339660d249306ce28408228a2029575db61d4b6a48f9a406665e73b37b",
+      "bytes": 613260
+    },
+    {
+      "question": "HTTP 404 状态码表示什么？",
+      "canonical": "20261030_033138_HTTP404状态码表示什么.packed.json",
+      "source": "outputs\\20261026_113102_HTTP404状态码表示什么.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_113102_HTTP404状态码表示什么.packed.json",
+      "sha256": "6cdfd4bddf88b4208841031c0c4fe348a77fb2b7bb5b69380a43bc9b56e3bc38",
+      "bytes": 646035
+    },
+    {
+      "question": "HTTP 404 状态码表示什么？",
+      "canonical": "20261030_033138_HTTP404状态码表示什么.packed.json",
+      "source": "outputs\\20261026_112157_HTTP404状态码表示什么.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_112157_HTTP404状态码表示什么.packed.json",
+      "sha256": "98c557a5ce3be761b8d40ed0bfd7c68664f3b6862502ba79b183f274967724ed",
+      "bytes": 598655
+    },
+    {
+      "question": "HTTP 404 状态码表示什么？",
+      "canonical": "20261030_033138_HTTP404状态码表示什么.packed.json",
+      "source": "outputs\\20261026_111249_HTTP404状态码表示什么.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_111249_HTTP404状态码表示什么.packed.json",
+      "sha256": "6ce28d7fd09c96d09d5aacf7d66db2daa6944014d2bc99b9a0d31446740100ba",
+      "bytes": 649202
+    },
+    {
+      "question": "HTTP 404 状态码表示什么？",
+      "canonical": "20261030_033138_HTTP404状态码表示什么.packed.json",
+      "source": "outputs\\20261026_063628_HTTP404状态码表示什么.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_063628_HTTP404状态码表示什么.packed.json",
+      "sha256": "30e164abcaf9b8ce8b04acb3f2bf0aee3c7b6bfc62562d542814e86982e62533",
+      "bytes": 585573
+    },
+    {
+      "question": "HTTP 500状态码表示什么？",
+      "canonical": "20261025_211219_HTTP500状态码表示什么.packed.json",
+      "source": "outputs\\20261025_182433_HTTP500状态码表示什么.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261025_182433_HTTP500状态码表示什么.packed.json",
+      "sha256": "9d644371e2bb06b6925b4505b2db5eaac0b81a79c3323f7a5d4391caab6b6e6c",
+      "bytes": 652889
+    },
+    {
+      "question": "2024年中国GDP增速最新数据是多少？",
+      "canonical": "20261025_190907_2024年中国GDP增速最新数据是多少.packed.json",
+      "source": "outputs\\20261025_205612_2024年中国GDP增速最新数据是多少.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261025_205612_2024年中国GDP增速最新数据是多少.packed.json",
+      "sha256": "9d08da557cb024539a8bcd9b910ad1a3ed6871f0d61c938a06dc78e2c5833067",
+      "bytes": 587019
+    },
+    {
+      "question": "2024年中国GDP增速最新数据是多少？",
+      "canonical": "20261025_190907_2024年中国GDP增速最新数据是多少.packed.json",
+      "source": "outputs\\20261025_194121_2024年中国GDP增速最新数据是多少.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261025_194121_2024年中国GDP增速最新数据是多少.packed.json",
+      "sha256": "bbc719296233efb0c702b6a213cf115605b4a041345f2582d69fa9e13c966d1a",
+      "bytes": 711163
+    },
+    {
+      "question": "2024年中国GDP增速最新数据是多少？",
+      "canonical": "20261025_190907_2024年中国GDP增速最新数据是多少.packed.json",
+      "source": "outputs\\20261025_184823_2024年中国GDP增速最新数据是多少.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261025_184823_2024年中国GDP增速最新数据是多少.packed.json",
+      "sha256": "04323ba832e636f466c93cfb01d8ad99073171385d8ed3fd44c17b236ae31e31",
+      "bytes": 631892
+    },
+    {
+      "question": "2024年中国GDP增速最新数据是多少？",
+      "canonical": "20261025_190907_2024年中国GDP增速最新数据是多少.packed.json",
+      "source": "outputs\\20261025_182547_2024年中国GDP增速最新数据是多少.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261025_182547_2024年中国GDP增速最新数据是多少.packed.json",
+      "sha256": "f9bc3db4c7a972cad48caefe14cc509e0830ab5ba6f6a3c48476d529020c6660",
+      "bytes": 646705
+    },
+    {
+      "question": "首例确凿的黑洞重复潮汐瓦解恒星事件说明了什么？",
+      "canonical": "20261026_115654_首例确凿的黑洞重复潮汐瓦解恒星事件说明了.packed.json",
+      "source": "outputs\\20261025_183900_首例确凿的黑洞重复潮汐瓦解恒星事件说明了.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261025_183900_首例确凿的黑洞重复潮汐瓦解恒星事件说明了.packed.json",
+      "sha256": "f6dd53da45b5b5336297dd4018ff465961790b3bacbd8dbf4281e8db73414159",
+      "bytes": 675110
+    },
+    {
+      "question": "2024年中国GDP总量是多少亿元？",
+      "canonical": "20261026_081340_2024年中国GDP总量是多少亿元.packed.json",
+      "source": "outputs\\20261025_221456_2024年中国GDP总量是多少亿元.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261025_221456_2024年中国GDP总量是多少亿元.packed.json",
+      "sha256": "6626b7c60ea1dd4a2deda79e128f6aae0371fa7c8044d1d18c191bac601cb1d6",
+      "bytes": 603879
+    },
+    {
+      "question": "2024年中国GDP总量是多少亿元？",
+      "canonical": "20261026_081340_2024年中国GDP总量是多少亿元.packed.json",
+      "source": "outputs\\20261025_220230_2024年中国GDP总量是多少亿元.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261025_220230_2024年中国GDP总量是多少亿元.packed.json",
+      "sha256": "e44adf6fc4edaaa0f08302f10426c9eee8e9864ca699e5c3cff9377e24a6d958",
+      "bytes": 599344
+    },
+    {
+      "question": "中国现行宪法是哪一年颁布的？",
+      "canonical": "20261025_223531_中国现行宪法是哪一年颁布的.packed.json",
+      "source": "outputs\\20261025_222130_中国现行宪法是哪一年颁布的.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261025_222130_中国现行宪法是哪一年颁布的.packed.json",
+      "sha256": "c6685a799a3b764811afb47c486de95e32364d58b632ebc075aa5e79c378fac2",
+      "bytes": 610138
+    },
+    {
+      "question": "2024年中国CPI涨幅是多少？",
+      "canonical": "20261025_225432_2024年中国CPI涨幅是多少.packed.json",
+      "source": "outputs\\20261025_224417_2024年中国CPI涨幅是多少.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261025_224417_2024年中国CPI涨幅是多少.packed.json",
+      "sha256": "09febb1d9f7d8b96dfe4e92d7d7d7394417a6e38471768d82e5ddd8e81d6e717",
+      "bytes": 573885
+    },
+    {
+      "question": "2024年中国新能源汽车产量是多少万辆？",
+      "canonical": "20261025_231658_2024年中国新能源汽车产量是多少万辆.packed.json",
+      "source": "outputs\\20261025_230918_2024年中国新能源汽车产量是多少万辆.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261025_230918_2024年中国新能源汽车产量是多少万辆.packed.json",
+      "sha256": "dc3dafa36be97b6600444c4bd683cbc264394c9d96f68be848526f7fc1562b94",
+      "bytes": 583883
+    },
+    {
+      "question": "2024年中国出生人口是多少万人？",
+      "canonical": "20261026_184055_2024年中国出生人口是多少万人.packed.json",
+      "source": "outputs\\20261026_104638_2024年中国出生人口是多少万人.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_104638_2024年中国出生人口是多少万人.packed.json",
+      "sha256": "5148620dbbd4005359dd71b25f0697ff22fd5e0b2b75f394cfadb300c38584fb",
+      "bytes": 634444
+    },
+    {
+      "question": "2024年中国出生人口是多少万人？",
+      "canonical": "20261026_184055_2024年中国出生人口是多少万人.packed.json",
+      "source": "outputs\\20261026_094411_2024年中国出生人口是多少万人.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_094411_2024年中国出生人口是多少万人.packed.json",
+      "sha256": "4646a487c0255ed88a6ee237a88dc45d316dc29f4774b1ccb20c1277702253fa",
+      "bytes": 618041
+    },
+    {
+      "question": "2024年中国出生人口是多少万人？",
+      "canonical": "20261026_184055_2024年中国出生人口是多少万人.packed.json",
+      "source": "outputs\\20261026_004124_2024年中国出生人口是多少万人.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_004124_2024年中国出生人口是多少万人.packed.json",
+      "sha256": "523c3d7f61130c224317cc80e673b6437652b2c8c040aa5e717bf54c39e8d854",
+      "bytes": 610428
+    },
+    {
+      "question": "2024年中国出生人口是多少万人？",
+      "canonical": "20261026_184055_2024年中国出生人口是多少万人.packed.json",
+      "source": "outputs\\20261025_232704_2024年中国出生人口是多少万人.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261025_232704_2024年中国出生人口是多少万人.packed.json",
+      "sha256": "605b92fd6d1d26081ae4f88fb274254ac66845035dcde56f9f8188d11955067b",
+      "bytes": 606406
+    },
+    {
+      "question": "2024年中国出生人口是多少万人？",
+      "canonical": "20261026_184055_2024年中国出生人口是多少万人.packed.json",
+      "source": "outputs\\20261025_231648_2024年中国出生人口是多少万人.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261025_231648_2024年中国出生人口是多少万人.packed.json",
+      "sha256": "b03e3a5e24bb3f9594ff17509f8acdde36c4e3aa2af614964f69651329027870",
+      "bytes": 635635
+    },
+    {
+      "question": "我国法定结婚年龄是多少岁？",
+      "canonical": "20261026_000641_我国法定结婚年龄是多少岁.packed.json",
+      "source": "outputs\\20261025_235734_我国法定结婚年龄是多少岁.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261025_235734_我国法定结婚年龄是多少岁.packed.json",
+      "sha256": "c2387f5ecbc7901f55f5006245de73d07bc4ed42d21f8e3c16025518ddb4e447",
+      "bytes": 667704
+    },
+    {
+      "question": "我国法定结婚年龄是多少岁？",
+      "canonical": "20261026_000641_我国法定结婚年龄是多少岁.packed.json",
+      "source": "outputs\\20261025_234818_我国法定结婚年龄是多少岁.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261025_234818_我国法定结婚年龄是多少岁.packed.json",
+      "sha256": "8ba127d120da8e5674b9ae06f3a365485fc8a153c12e6c42b20c607ffba7a1cf",
+      "bytes": 631582
+    },
+    {
+      "question": "我国法定结婚年龄是多少岁？",
+      "canonical": "20261026_000641_我国法定结婚年龄是多少岁.packed.json",
+      "source": "outputs\\20261025_233339_我国法定结婚年龄是多少岁.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261025_233339_我国法定结婚年龄是多少岁.packed.json",
+      "sha256": "cd690e406a9df59db86550d86aa9c12efbd3c9b62ab90150780e37596c449de6",
+      "bytes": 632271
+    },
+    {
+      "question": "我国法定结婚年龄是多少岁？",
+      "canonical": "20261026_000641_我国法定结婚年龄是多少岁.packed.json",
+      "source": "outputs\\20261025_232453_我国法定结婚年龄是多少岁.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261025_232453_我国法定结婚年龄是多少岁.packed.json",
+      "sha256": "f7cf3d72a1b62cfb06714729d33e2b9fda5e32bae409ebc349eb6a9c56f5b687",
+      "bytes": 629279
+    },
+    {
+      "question": "2024年中国贸易顺差是多少亿美元？",
+      "canonical": "20261026_002019_2024年中国贸易顺差是多少亿美元.packed.json",
+      "source": "outputs\\20261025_234802_2024年中国贸易顺差是多少亿美元.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261025_234802_2024年中国贸易顺差是多少亿美元.packed.json",
+      "sha256": "f15336c1bc01635a2e15225def9b4a6a5b341de87eb2d35314a98b8f48bb213b",
+      "bytes": 622611
+    },
+    {
+      "question": "2024年中国贸易顺差是多少亿美元？",
+      "canonical": "20261026_002019_2024年中国贸易顺差是多少亿美元.packed.json",
+      "source": "outputs\\20261025_232539_2024年中国贸易顺差是多少亿美元.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261025_232539_2024年中国贸易顺差是多少亿美元.packed.json",
+      "sha256": "d1e2ef81db9e224490c477dfed3b50dd176d26f06d100da2c3e605cfdd7f2ca9",
+      "bytes": 607695
+    },
+    {
+      "question": "扩内需与新质生产力会改变哪些行业？",
+      "canonical": "20261026_005148_扩内需与新质生产力会改变哪些行业.packed.json",
+      "source": "outputs\\20261026_003642_扩内需与新质生产力会改变哪些行业.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_003642_扩内需与新质生产力会改变哪些行业.packed.json",
+      "sha256": "f5313d9e4515aa6d3b0c170be9cf0637e45f1559c25883b72ae138a8067cea9f",
+      "bytes": 697498
+    },
+    {
+      "question": "奥林匹克五环的颜色有哪几种？",
+      "canonical": "20261026_010332_奥林匹克五环的颜色有哪几种.packed.json",
+      "source": "outputs\\20261026_005109_奥林匹克五环的颜色有哪几种.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_005109_奥林匹克五环的颜色有哪几种.packed.json",
+      "sha256": "da0851206c1a83c2413e66f960fdc78c32e8959ac8ad30e7fe76bf44597fdf98",
+      "bytes": 608934
+    },
+    {
+      "question": "联合国的总部设在哪个城市？",
+      "canonical": "20261026_085557_联合国的总部设在哪个城市.packed.json",
+      "source": "outputs\\20261026_083812_联合国的总部设在哪个城市.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_083812_联合国的总部设在哪个城市.packed.json",
+      "sha256": "8af09880b039f129caec8b431ed8609e3155615b277eb5ab9221afaa004294c0",
+      "bytes": 490099
+    },
+    {
+      "question": "联合国的总部设在哪个城市？",
+      "canonical": "20261026_085557_联合国的总部设在哪个城市.packed.json",
+      "source": "outputs\\20261026_082829_联合国的总部设在哪个城市.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_082829_联合国的总部设在哪个城市.packed.json",
+      "sha256": "c9d341dcc0953578a481771385b8a4e16a25b0e616558ab5c65d3bd56cf128d8",
+      "bytes": 511003
+    },
+    {
+      "question": "联合国的总部设在哪个城市？",
+      "canonical": "20261026_085557_联合国的总部设在哪个城市.packed.json",
+      "source": "outputs\\20261026_014836_联合国的总部设在哪个城市.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_014836_联合国的总部设在哪个城市.packed.json",
+      "sha256": "04fc1e3aa9d6fdf3bd35ae496e7c2282395c88d8fcc2caf9a52f2926d1e39bf6",
+      "bytes": 587345
+    },
+    {
+      "question": "联合国的总部设在哪个城市？",
+      "canonical": "20261026_085557_联合国的总部设在哪个城市.packed.json",
+      "source": "outputs\\20261026_012602_联合国的总部设在哪个城市.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_012602_联合国的总部设在哪个城市.packed.json",
+      "sha256": "3102163b88c5c123bf32947448e163615a2a1ec7feff1eda8d92e7cf88f2b51f",
+      "bytes": 549563
+    },
+    {
+      "question": "联合国的总部设在哪个城市？",
+      "canonical": "20261026_085557_联合国的总部设在哪个城市.packed.json",
+      "source": "outputs\\20261026_011047_联合国的总部设在哪个城市.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_011047_联合国的总部设在哪个城市.packed.json",
+      "sha256": "d8b1b5c9da94aea8634e08d92c1b63981ec3b3f9e2d5dac2f682314586148d3c",
+      "bytes": 577369
+    },
+    {
+      "question": "成年人正常心率是多少次每分钟？",
+      "canonical": "20261103_103959_成年人正常心率是多少次每分钟.packed.json",
+      "source": "outputs\\20261026_023011_成年人正常心率是多少次每分钟.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_023011_成年人正常心率是多少次每分钟.packed.json",
+      "sha256": "910cb1e13b97755f0296d6e070c91b5657e8382dcf8522cd2406fa08b5f22132",
+      "bytes": 618117
+    },
+    {
+      "question": "成年人正常心率是多少次每分钟？",
+      "canonical": "20261103_103959_成年人正常心率是多少次每分钟.packed.json",
+      "source": "outputs\\20261026_021829_成年人正常心率是多少次每分钟.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_021829_成年人正常心率是多少次每分钟.packed.json",
+      "sha256": "7976be49e9d87f27bcdcd6367e386bc268c8226eaa63e3881704e6ee0bae9a77",
+      "bytes": 591941
+    },
+    {
+      "question": "成年人正常心率是多少次每分钟？",
+      "canonical": "20261103_103959_成年人正常心率是多少次每分钟.packed.json",
+      "source": "outputs\\20261026_015800_成年人正常心率是多少次每分钟.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_015800_成年人正常心率是多少次每分钟.packed.json",
+      "sha256": "f111f9d1f7fd74b9e27a5fd727448bd721d7441e22a526140ed6674725a6ac59",
+      "bytes": 566631
+    },
+    {
+      "question": "2024年末中国外汇储备是多少亿美元？",
+      "canonical": "20261026_021815_2024年末中国外汇储备是多少亿美元.packed.json",
+      "source": "outputs\\20261026_015819_2024年末中国外汇储备是多少亿美元.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_015819_2024年末中国外汇储备是多少亿美元.packed.json",
+      "sha256": "f6b13ce211958263a5157f1989699d467cb849dd627cd88d4d2ac422a0468529",
+      "bytes": 580384
+    },
+    {
+      "question": "中国空间站的名字是什么？",
+      "canonical": "20261026_024916_中国空间站的名字是什么.packed.json",
+      "source": "outputs\\20261026_024035_中国空间站的名字是什么.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_024035_中国空间站的名字是什么.packed.json",
+      "sha256": "a8ebaa8ef91dd3426c8fb262f9e295dc3ded5fc324345d7975e4a5562c713647",
+      "bytes": 570786
+    },
+    {
+      "question": "港珠澳大桥全长多少公里？",
+      "canonical": "20261026_031517_港珠澳大桥全长多少公里.packed.json",
+      "source": "outputs\\20261026_030442_港珠澳大桥全长多少公里.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_030442_港珠澳大桥全长多少公里.packed.json",
+      "sha256": "67ba19d2fc50207e909714bff5a5220dec62004b4b7d94e1f07745ab37377600",
+      "bytes": 606718
+    },
+    {
+      "question": "港珠澳大桥全长多少公里？",
+      "canonical": "20261026_031517_港珠澳大桥全长多少公里.packed.json",
+      "source": "outputs\\20261026_024056_港珠澳大桥全长多少公里.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_024056_港珠澳大桥全长多少公里.packed.json",
+      "sha256": "70ba1787a5b5cefa3511ce29866b102e234215e00d25813557699cc329778be2",
+      "bytes": 601032
+    },
+    {
+      "question": "民法典规定多少岁成年？",
+      "canonical": "20261026_074650_民法典规定多少岁成年.packed.json",
+      "source": "outputs\\20261026_064741_民法典规定多少岁成年.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_064741_民法典规定多少岁成年.packed.json",
+      "sha256": "05df85c366b66d864f28c13385a6a1f52df3ad298024d8e0e3da9e096ffae93e",
+      "bytes": 620975
+    },
+    {
+      "question": "民法典规定多少岁成年？",
+      "canonical": "20261026_074650_民法典规定多少岁成年.packed.json",
+      "source": "outputs\\20261026_063611_民法典规定多少岁成年.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_063611_民法典规定多少岁成年.packed.json",
+      "sha256": "03554121272261ef781091a1a6b2c0dbdeebc30f358f1bf69c2cf77043d6a21c",
+      "bytes": 645697
+    },
+    {
+      "question": "民法典规定多少岁成年？",
+      "canonical": "20261026_074650_民法典规定多少岁成年.packed.json",
+      "source": "outputs\\20261026_032916_民法典规定多少岁成年.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_032916_民法典规定多少岁成年.packed.json",
+      "sha256": "41d36f11e2a40c2b4f78a19ebbfe3e083f1130dc3c55ac3e7f9a068f04e0c365",
+      "bytes": 600166
+    },
+    {
+      "question": "2024年我国粮食总产量是多少亿斤？",
+      "canonical": "20261026_120600_2024年我国粮食总产量是多少亿斤.packed.json",
+      "source": "outputs\\20261026_032930_2024年我国粮食总产量是多少亿斤.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_032930_2024年我国粮食总产量是多少亿斤.packed.json",
+      "sha256": "105774f00722a7cd00f760aebed408fd1a062838a7c94d4ed5ada838740119a3",
+      "bytes": 607714
+    },
+    {
+      "question": "为什么海水是咸的？",
+      "canonical": "20261026_080125_为什么海水是咸的.packed.json",
+      "source": "outputs\\20261026_065958_为什么海水是咸的.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_065958_为什么海水是咸的.packed.json",
+      "sha256": "1540744e79b8e1efad0be341ff566b95981363c3c95a53b978b41bd0812d4c97",
+      "bytes": 606653
+    },
+    {
+      "question": "以下哪项属于可再生能源？A. 煤炭 B. 太阳能 C. 石油 D. 天然气",
+      "canonical": "20261026_091917_以下哪项属于可再生能源A煤炭B.packed.json",
+      "source": "outputs\\20261026_093705_以下哪项属于可再生能源A煤炭B.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_093705_以下哪项属于可再生能源A煤炭B.packed.json",
+      "sha256": "abc3afdef613ddb043a6bcc1c3689c2c5852deab468443816f2b180fd4b02b36",
+      "bytes": 649196
+    },
+    {
+      "question": "以下哪项属于可再生能源？A. 煤炭 B. 太阳能 C. 石油 D. 天然气",
+      "canonical": "20261026_091917_以下哪项属于可再生能源A煤炭B.packed.json",
+      "source": "outputs\\20261026_092841_以下哪项属于可再生能源A煤炭B.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_092841_以下哪项属于可再生能源A煤炭B.packed.json",
+      "sha256": "2bbd262f9235fe7781c2be618c1ce5dde35d2dc314db96c91e5e9bb7d7c928dd",
+      "bytes": 619523
+    },
+    {
+      "question": "以下哪项属于可再生能源？A. 煤炭 B. 太阳能 C. 石油 D. 天然气",
+      "canonical": "20261026_091917_以下哪项属于可再生能源A煤炭B.packed.json",
+      "source": "outputs\\20261026_091033_以下哪项属于可再生能源A煤炭B.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_091033_以下哪项属于可再生能源A煤炭B.packed.json",
+      "sha256": "0225f41ed014c81c240ace10ad75e1630dd4779710de152c64b10320fa0bf786",
+      "bytes": 532961
+    },
+    {
+      "question": "以下哪项属于可再生能源？A. 煤炭 B. 太阳能 C. 石油 D. 天然气",
+      "canonical": "20261026_091917_以下哪项属于可再生能源A煤炭B.packed.json",
+      "source": "outputs\\20261026_072909_以下哪项属于可再生能源A煤炭B.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_072909_以下哪项属于可再生能源A煤炭B.packed.json",
+      "sha256": "1f2ec525abe14397e64d64eaf7a0955c0918dce1a2c9d1d8e05a6c5b941c974c",
+      "bytes": 673008
+    },
+    {
+      "question": "以下哪项属于可再生能源？A. 煤炭 B. 太阳能 C. 石油 D. 天然气",
+      "canonical": "20261026_091917_以下哪项属于可再生能源A煤炭B.packed.json",
+      "source": "outputs\\20261026_070734_以下哪项属于可再生能源A煤炭B.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_070734_以下哪项属于可再生能源A煤炭B.packed.json",
+      "sha256": "dc5a2766db3f499c3c527d13885fe009c292193b680609d7e4b7166086ad0bbf",
+      "bytes": 676322
+    },
+    {
+      "question": "人体最大的器官是什么？",
+      "canonical": "20261026_075146_人体最大的器官是什么.packed.json",
+      "source": "outputs\\20261026_074307_人体最大的器官是什么.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_074307_人体最大的器官是什么.packed.json",
+      "sha256": "e47bf9d5f1cc991f27cf2b4d377d77c4e118c72b463368ff87d47a4e3eca122f",
+      "bytes": 602855
+    },
+    {
+      "question": "智能体终端会怎样改变工作？",
+      "canonical": "20261026_080206_智能体终端会怎样改变工作.packed.json",
+      "source": "outputs\\20261026_075640_智能体终端会怎样改变工作.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_075640_智能体终端会怎样改变工作.packed.json",
+      "sha256": "5f59e549d49178aea6957fc7f9b23c00e533f839c732f8a98f0021469cbe9a1a",
+      "bytes": 655778
+    },
+    {
+      "question": "世界上海拔最高的高原是什么？",
+      "canonical": "20261026_104220_世界上海拔最高的高原是什么.packed.json",
+      "source": "outputs\\20261026_103251_世界上海拔最高的高原是什么.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_103251_世界上海拔最高的高原是什么.packed.json",
+      "sha256": "2a79053b3f6d676d66b928653eb83f10a2c07f880adbcb3cefde6b7112291980",
+      "bytes": 602156
+    },
+    {
+      "question": "世界上海拔最高的高原是什么？",
+      "canonical": "20261026_104220_世界上海拔最高的高原是什么.packed.json",
+      "source": "outputs\\20261026_082438_世界上海拔最高的高原是什么.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_082438_世界上海拔最高的高原是什么.packed.json",
+      "sha256": "638e01558beb413c0e0068d069f476eb885b4d74ce2516986825e1d7cfb94ef9",
+      "bytes": 558446
+    },
+    {
+      "question": "2024年我国货物贸易进出口总值是多少万亿元？",
+      "canonical": "20261026_100831_2024年我国货物贸易进出口总值是多少万.packed.json",
+      "source": "outputs\\20261026_095401_2024年我国货物贸易进出口总值是多少万.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_095401_2024年我国货物贸易进出口总值是多少万.packed.json",
+      "sha256": "26137b941ef5df3af63b20d34c4543a03396c7d553e67e50feeefef6b04b4018",
+      "bytes": 632913
+    },
+    {
+      "question": "我国义务教育法规定小学入学年龄是多少岁？",
+      "canonical": "20261026_121928_我国义务教育法规定小学入学年龄是多少岁.packed.json",
+      "source": "outputs\\20261026_120346_我国义务教育法规定小学入学年龄是多少岁.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_120346_我国义务教育法规定小学入学年龄是多少岁.packed.json",
+      "sha256": "09c496d91fd54f6bcfccfcc0f49ae47801090aee1cd4fbfc716bb1a33a288f7e",
+      "bytes": 634812
+    },
+    {
+      "question": "我国成年人高血压的诊断标准是多少？",
+      "canonical": "20261026_124459_我国成年人高血压的诊断标准是多少.packed.json",
+      "source": "outputs\\20261026_123116_我国成年人高血压的诊断标准是多少.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_123116_我国成年人高血压的诊断标准是多少.packed.json",
+      "sha256": "e596b6defe2602c121b3396bd0b918b45cd0408143934e94fb2d650f4316d151",
+      "bytes": 655376
+    },
+    {
+      "question": "世界卫生组织总部设在哪个城市？",
+      "canonical": "20261026_130742_世界卫生组织总部设在哪个城市.packed.json",
+      "source": "outputs\\20261026_130406_世界卫生组织总部设在哪个城市.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_130406_世界卫生组织总部设在哪个城市.packed.json",
+      "sha256": "41b8d8e3e4c78ea96a9ec63c1c5c533a00c7e516b6ea5555248c52d8952d3e16",
+      "bytes": 607749
+    },
+    {
+      "question": "世界卫生组织总部设在哪个城市？",
+      "canonical": "20261026_130742_世界卫生组织总部设在哪个城市.packed.json",
+      "source": "outputs\\20261026_124248_世界卫生组织总部设在哪个城市.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_124248_世界卫生组织总部设在哪个城市.packed.json",
+      "sha256": "8013d03dcef59a3290af52b31e0fcd8a46b624047d2cdc9a4b1f232d0831c96a",
+      "bytes": 589293
+    },
+    {
+      "question": "世界卫生组织总部设在哪个城市？",
+      "canonical": "20261026_130742_世界卫生组织总部设在哪个城市.packed.json",
+      "source": "outputs\\20261026_123149_世界卫生组织总部设在哪个城市.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_123149_世界卫生组织总部设在哪个城市.packed.json",
+      "sha256": "3f39bd2f832c9a507b8f8c928181aeddad21482520ca11330e2060cc10e92511",
+      "bytes": 588327
+    },
+    {
+      "question": "我国现行法定节假日一年共有多少天？",
+      "canonical": "20261026_132141_我国现行法定节假日一年共有多少天.packed.json",
+      "source": "outputs\\20261026_124247_我国现行法定节假日一年共有多少天.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_124247_我国现行法定节假日一年共有多少天.packed.json",
+      "sha256": "9aca91c7f00c7456bb28e03aabb994fb5a4b3bccfb0456275ccde642039e3c50",
+      "bytes": 604533
+    },
+    {
+      "question": "我国现行法定节假日一年共有多少天？",
+      "canonical": "20261026_132141_我国现行法定节假日一年共有多少天.packed.json",
+      "source": "outputs\\20261026_123404_我国现行法定节假日一年共有多少天.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_123404_我国现行法定节假日一年共有多少天.packed.json",
+      "sha256": "3ff9fce9aeacec4af582ddbae71de8766dd9086bf362e09838989538a4af92ed",
+      "bytes": 614392
+    },
+    {
+      "question": "截至2024年底我国高速公路总里程是多少万公里？",
+      "canonical": "20261026_140007_截至2024年底我国高速公路总里程是多少.packed.json",
+      "source": "outputs\\20261026_135105_截至2024年底我国高速公路总里程是多少.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_135105_截至2024年底我国高速公路总里程是多少.packed.json",
+      "sha256": "a915ba9e419e0200da032dbf11f9b84bedee9d6f13d23714d2c0f6667acc1846",
+      "bytes": 624666
+    },
+    {
+      "question": "截至2024年底我国高速公路总里程是多少万公里？",
+      "canonical": "20261026_140007_截至2024年底我国高速公路总里程是多少.packed.json",
+      "source": "outputs\\20261026_134352_截至2024年底我国高速公路总里程是多少.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_134352_截至2024年底我国高速公路总里程是多少.packed.json",
+      "sha256": "bf551d4c6ed986dbb041bde56716422244f5f8022e08865efedaa1e497ffd075",
+      "bytes": 613270
+    },
+    {
+      "question": "截至2024年底我国高速公路总里程是多少万公里？",
+      "canonical": "20261026_140007_截至2024年底我国高速公路总里程是多少.packed.json",
+      "source": "outputs\\20261026_133140_截至2024年底我国高速公路总里程是多少.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_133140_截至2024年底我国高速公路总里程是多少.packed.json",
+      "sha256": "53c383cc8e6d81125a2e8487064c13a8031a6d7c058b2110761adbc894b5e4ce",
+      "bytes": 602017
+    },
+    {
+      "question": "中国空间站由几个舱段组成？",
+      "canonical": "20261026_134122_中国空间站由几个舱段组成.packed.json",
+      "source": "outputs\\20261026_133200_中国空间站由几个舱段组成.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_133200_中国空间站由几个舱段组成.packed.json",
+      "sha256": "e7afcf22d8ed998f7b6b07763b9c1e15e5889a272c8c7931b7a4f2e3b1713e40",
+      "bytes": 613808
+    },
+    {
+      "question": "奥运会每隔几年举办一次？",
+      "canonical": "20261026_141759_奥运会每隔几年举办一次.packed.json",
+      "source": "outputs\\20261026_140833_奥运会每隔几年举办一次.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_140833_奥运会每隔几年举办一次.packed.json",
+      "sha256": "7d532f0514e7110ab033fdf1211054864f0fb5cb4f44a13f2bf038dae68dad8e",
+      "bytes": 651099
+    },
+    {
+      "question": "2024年我国居民人均可支配收入是多少元？",
+      "canonical": "20261026_144153_2024年我国居民人均可支配收入是多少元.packed.json",
+      "source": "outputs\\20261026_142914_2024年我国居民人均可支配收入是多少元.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_142914_2024年我国居民人均可支配收入是多少元.packed.json",
+      "sha256": "f12b2fb01037bc2fafa09e9c9bef9506aabad22e99c496d48ca49625f1589c7b",
+      "bytes": 631507
+    },
+    {
+      "question": "缓解社交焦虑，AI效果接近人类治疗师，这说明什么？",
+      "canonical": "20261026_185946_缓解社交焦虑AI效果接近人类治疗师这.packed.json",
+      "source": "outputs\\20261026_185454_缓解社交焦虑AI效果接近人类治疗师这.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261026_185454_缓解社交焦虑AI效果接近人类治疗师这.packed.json",
+      "sha256": "816827e5278e11b5ecbb614d454d54b31c0a5814d498f61c009398cb7f985101",
+      "bytes": 625009
+    },
+    {
+      "question": "HTTP 451状态码表示什么？",
+      "canonical": "20261027_140812_HTTP451状态码表示什么.packed.json",
+      "source": "outputs\\20261027_140410_HTTP451状态码表示什么.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261027_140410_HTTP451状态码表示什么.packed.json",
+      "sha256": "2a43298b3ea3afd7ad3ca97084a3e25b54f63f8d8df922b209d73bc421f88802",
+      "bytes": 614203
+    },
+    {
+      "question": "【回答要求】先用一句话给出明确结论，再给依据；不要只列过程不回答；引用证据时标注来源；不确定处明确标注，不编造。\n\n【用户问题】\n1+1等于几？",
+      "canonical": "20261030_192518_1+1等于几？.packed.json",
+      "source": "outputs\\20261027_204426_回答要求先用一句话给出明确结论再给.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261027_204426_回答要求先用一句话给出明确结论再给.packed.json",
+      "sha256": "82470cc07f21a83cd7d3a2cdfe7bebfdc55d85b5a881dccd7286f1ba79848b03",
+      "bytes": 781655
+    },
+    {
+      "question": "水的沸点在标准大气压下是多少摄氏度？",
+      "canonical": "20261101_211802_水的沸点在标准大气压下是多少摄氏度.packed.json",
+      "source": "outputs\\20261101_210933_水的沸点在标准大气压下是多少摄氏度.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261101_210933_水的沸点在标准大气压下是多少摄氏度.packed.json",
+      "sha256": "7ef16c17af14aa8a60f7302c1c05d8be49915c8446d8a6c409a4de2ffd455e68",
+      "bytes": 345913
+    },
+    {
+      "question": "水的沸点在标准大气压下是多少摄氏度？",
+      "canonical": "20261101_211802_水的沸点在标准大气压下是多少摄氏度.packed.json",
+      "source": "outputs\\20261101_210933_水的沸点在标准大气压下是多少摄氏度.md",
+      "archive": "outputs\\_archive_duplicates\\20261101_210933_水的沸点在标准大气压下是多少摄氏度.md",
+      "sha256": "825d0f120a46eb47840a959c8b5324de2e709223cd29f784bb938b8f42c6203c",
+      "bytes": 69051
+    },
+    {
+      "question": "水的沸点在标准大气压下是多少摄氏度？",
+      "canonical": "20261101_211802_水的沸点在标准大气压下是多少摄氏度.packed.json",
+      "source": "outputs\\20261101_205902_水的沸点在标准大气压下是多少摄氏度.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261101_205902_水的沸点在标准大气压下是多少摄氏度.packed.json",
+      "sha256": "1f3df22d7a23a2190e5dc93ed95f847a27dabeda4bbdda59259a89affc7a43de",
+      "bytes": 331352
+    },
+    {
+      "question": "水的沸点在标准大气压下是多少摄氏度？",
+      "canonical": "20261101_211802_水的沸点在标准大气压下是多少摄氏度.packed.json",
+      "source": "outputs\\20261101_205902_水的沸点在标准大气压下是多少摄氏度.md",
+      "archive": "outputs\\_archive_duplicates\\20261101_205902_水的沸点在标准大气压下是多少摄氏度.md",
+      "sha256": "3d6e3aeacf8e55ef1dd9bfccc611a9b359074aba98501e4c0dfc3fb5530845f5",
+      "bytes": 64677
+    },
+    {
+      "question": "水的沸点在标准大气压下是多少摄氏度？",
+      "canonical": "20261101_211802_水的沸点在标准大气压下是多少摄氏度.packed.json",
+      "source": "outputs\\20261101_204952_水的沸点在标准大气压下是多少摄氏度.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261101_204952_水的沸点在标准大气压下是多少摄氏度.packed.json",
+      "sha256": "9948fb8b801fe6a64be9804096ae0c57d5ae7df77afa5822831ef2988fea9036",
+      "bytes": 185914
+    },
+    {
+      "question": "水的沸点在标准大气压下是多少摄氏度？",
+      "canonical": "20261101_211802_水的沸点在标准大气压下是多少摄氏度.packed.json",
+      "source": "outputs\\20261101_204952_水的沸点在标准大气压下是多少摄氏度.md",
+      "archive": "outputs\\_archive_duplicates\\20261101_204952_水的沸点在标准大气压下是多少摄氏度.md",
+      "sha256": "3d0d9a5e703d7c62a43860df692cca8167ccc19a72936ab9e023e16a4c4ade15",
+      "bytes": 26634
+    },
+    {
+      "question": "水的沸点在标准大气压下是多少摄氏度？",
+      "canonical": "20261101_211802_水的沸点在标准大气压下是多少摄氏度.packed.json",
+      "source": "outputs\\20261101_204804_水的沸点在标准大气压下是多少摄氏度.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261101_204804_水的沸点在标准大气压下是多少摄氏度.packed.json",
+      "sha256": "a94db92dd42791a1ed0ea6b3da3a86337fbe292b5e4a6e7586b6749ab53a21e7",
+      "bytes": 327729
+    },
+    {
+      "question": "水的沸点在标准大气压下是多少摄氏度？",
+      "canonical": "20261101_211802_水的沸点在标准大气压下是多少摄氏度.packed.json",
+      "source": "outputs\\20261101_204804_水的沸点在标准大气压下是多少摄氏度.md",
+      "archive": "outputs\\_archive_duplicates\\20261101_204804_水的沸点在标准大气压下是多少摄氏度.md",
+      "sha256": "8977a5a32dadbc4c69e5b266ea7c64fc6c2e3932dc4626ba2297586c37cfdbcc",
+      "bytes": 62564
+    },
+    {
+      "question": "水的沸点在标准大气压下是多少摄氏度？",
+      "canonical": "20261101_211802_水的沸点在标准大气压下是多少摄氏度.packed.json",
+      "source": "outputs\\20261101_204054_水的沸点在标准大气压下是多少摄氏度.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261101_204054_水的沸点在标准大气压下是多少摄氏度.packed.json",
+      "sha256": "5cee56906ea2a33f936469b401cad125f5cb1bff63e67765575111c4f553b961",
+      "bytes": 331456
+    },
+    {
+      "question": "水的沸点在标准大气压下是多少摄氏度？",
+      "canonical": "20261101_211802_水的沸点在标准大气压下是多少摄氏度.packed.json",
+      "source": "outputs\\20261101_204054_水的沸点在标准大气压下是多少摄氏度.md",
+      "archive": "outputs\\_archive_duplicates\\20261101_204054_水的沸点在标准大气压下是多少摄氏度.md",
+      "sha256": "ba3c526815b2bd55d21f30bbfbe0f69b1a2ee3412a568f203b10fc9052c8dbd4",
+      "bytes": 66466
+    },
+    {
+      "question": "水的沸点在标准大气压下是多少摄氏度？",
+      "canonical": "20261101_211802_水的沸点在标准大气压下是多少摄氏度.packed.json",
+      "source": "outputs\\20261101_203313_水的沸点在标准大气压下是多少摄氏度.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261101_203313_水的沸点在标准大气压下是多少摄氏度.packed.json",
+      "sha256": "835778fedbe3f9f83a85853ba2e3c24a2bfaa1525a56099b9b5deca6f3f84fce",
+      "bytes": 327309
+    },
+    {
+      "question": "水的沸点在标准大气压下是多少摄氏度？",
+      "canonical": "20261101_211802_水的沸点在标准大气压下是多少摄氏度.packed.json",
+      "source": "outputs\\20261101_203313_水的沸点在标准大气压下是多少摄氏度.md",
+      "archive": "outputs\\_archive_duplicates\\20261101_203313_水的沸点在标准大气压下是多少摄氏度.md",
+      "sha256": "1f513d3c67c5d625616167a0d7847fb6edb9ff6d804be3819df6d6205daf17af",
+      "bytes": 64317
+    },
+    {
+      "question": "11月起这些医药健康新规将实施，重点是什么？",
+      "canonical": "20261102_072050_11月起这些医药健康新规将实施重点是什.packed.json",
+      "source": "outputs\\20261101_212357_11月起这些医药健康新规将实施重点是什.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261101_212357_11月起这些医药健康新规将实施重点是什.packed.json",
+      "sha256": "517618e34bc9faa5fb25187bddf82044336383e57db565b3f44e0c7d2efe5601",
+      "bytes": 657987
+    },
+    {
+      "question": "11月起这些医药健康新规将实施，重点是什么？",
+      "canonical": "20261102_072050_11月起这些医药健康新规将实施重点是什.packed.json",
+      "source": "outputs\\20261101_212357_11月起这些医药健康新规将实施重点是什.md",
+      "archive": "outputs\\_archive_duplicates\\20261101_212357_11月起这些医药健康新规将实施重点是什.md",
+      "sha256": "f86c6110101abb3b2a88a19fcea08503de065459f3ed1a88263b6c90c9ac0d26",
+      "bytes": 125324
+    },
+    {
+      "question": "成年人的正常静息心率范围是多少？",
+      "canonical": "20261104_061716_成年人的正常静息心率范围是多少.packed.json",
+      "source": "outputs\\20261103_151051_成年人的正常静息心率范围是多少.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261103_151051_成年人的正常静息心率范围是多少.packed.json",
+      "sha256": "7747130638b9f78ccfcf9ce12e51f4a4f364cec4690f4875e1ae19569648079c",
+      "bytes": 667375
+    },
+    {
+      "question": "成年人的正常静息心率范围是多少？",
+      "canonical": "20261104_061716_成年人的正常静息心率范围是多少.packed.json",
+      "source": "outputs\\20261103_151051_成年人的正常静息心率范围是多少.md",
+      "archive": "outputs\\_archive_duplicates\\20261103_151051_成年人的正常静息心率范围是多少.md",
+      "sha256": "ed3fcbc947d862c77d4ef04bf195e8f74b28d5d108ec9a17e1ceb30cfdba5d97",
+      "bytes": 116701
+    },
+    {
+      "question": "本地推理链路应继续使用 torch，还是切换到 llama.cpp/GGUF？",
+      "canonical": "20261104_053142_本地推理链路应继续使用torch还是.packed.json",
+      "source": "outputs\\20261104_052737_本地推理链路应继续使用torch还是.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261104_052737_本地推理链路应继续使用torch还是.packed.json",
+      "sha256": "fef0a1ff4148bae65004336d90c841c472122e8d60dd4b4c61c9e8326a102467",
+      "bytes": 527443
+    },
+    {
+      "question": "本地推理链路应继续使用 torch，还是切换到 llama.cpp/GGUF？",
+      "canonical": "20261104_053142_本地推理链路应继续使用torch还是.packed.json",
+      "source": "outputs\\20261104_052737_本地推理链路应继续使用torch还是.md",
+      "archive": "outputs\\_archive_duplicates\\20261104_052737_本地推理链路应继续使用torch还是.md",
+      "sha256": "5b97e0358c2ee7f7ebf89ea04d2b16a47de81c70f69e138e4778e696aa07ca22",
+      "bytes": 101965
+    },
+    {
+      "question": "本地推理链路应继续使用 torch，还是切换到 llama.cpp/GGUF？",
+      "canonical": "20261104_053142_本地推理链路应继续使用torch还是.packed.json",
+      "source": "outputs\\20261104_043337_本地推理链路应继续使用torch还是.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261104_043337_本地推理链路应继续使用torch还是.packed.json",
+      "sha256": "6994917ef35b285b085610b38daa5a002fd0d522da1d7d07faf727d4b7caefd2",
+      "bytes": 399240
+    },
+    {
+      "question": "本地推理链路应继续使用 torch，还是切换到 llama.cpp/GGUF？",
+      "canonical": "20261104_053142_本地推理链路应继续使用torch还是.packed.json",
+      "source": "outputs\\20261104_043337_本地推理链路应继续使用torch还是.md",
+      "archive": "outputs\\_archive_duplicates\\20261104_043337_本地推理链路应继续使用torch还是.md",
+      "sha256": "c30d6ce6f9600765d8f389c83d7f7989c23ed6fcc2135fbd8e5b4cc88ba36bab",
+      "bytes": 70803
+    },
+    {
+      "question": "本地推理链路应继续使用 torch，还是切换到 llama.cpp/GGUF？",
+      "canonical": "20261104_053142_本地推理链路应继续使用torch还是.packed.json",
+      "source": "outputs\\20261104_001226_本地推理链路应继续使用torch还是.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261104_001226_本地推理链路应继续使用torch还是.packed.json",
+      "sha256": "ec5f7a71c6449141a712f29f7b9a95096df3e176286b899363c67f6a096ca08f",
+      "bytes": 540329
+    },
+    {
+      "question": "本地推理链路应继续使用 torch，还是切换到 llama.cpp/GGUF？",
+      "canonical": "20261104_053142_本地推理链路应继续使用torch还是.packed.json",
+      "source": "outputs\\20261104_001226_本地推理链路应继续使用torch还是.md",
+      "archive": "outputs\\_archive_duplicates\\20261104_001226_本地推理链路应继续使用torch还是.md",
+      "sha256": "910d5127ebdb067bda64bc47b33cd851a40ab2c4fdc7da5e4e0bdb22633a6551",
+      "bytes": 106399
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_173812_如何理解创造与秩序的关系.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_173812_如何理解创造与秩序的关系.packed.json",
+      "sha256": "7c6e293a80e0485d51bcda06e134c9c44eb2674ce1c3e9ca8beb9bc80654d4dc",
+      "bytes": 428956
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_173812_如何理解创造与秩序的关系.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_173812_如何理解创造与秩序的关系.md",
+      "sha256": "c63eed9876746fce51464dafb9110d61c2227855bd3c4fab1cef74759e9c2390",
+      "bytes": 67562
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_173154_如何理解创造与秩序的关系.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_173154_如何理解创造与秩序的关系.packed.json",
+      "sha256": "ff222376eb269b29acf8f0cd8959c24529b1f1204945f748fd04b9149ad6ad9f",
+      "bytes": 419912
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_173154_如何理解创造与秩序的关系.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_173154_如何理解创造与秩序的关系.md",
+      "sha256": "17f32170eb9813556096d9073c8a4b14125136f0bca3ea638702a2c2e72aa4b5",
+      "bytes": 66003
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_154533_如何理解创造与秩序的关系.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_154533_如何理解创造与秩序的关系.packed.json",
+      "sha256": "c113d054d521856c2e384277998e0852f3bc86e025e94cd04a62ac9d4f900877",
+      "bytes": 693936
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_154533_如何理解创造与秩序的关系.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_154533_如何理解创造与秩序的关系.md",
+      "sha256": "16e702eb09e37f748867806624f6fc628c9edf02db2d9be60d0a3d5d9ac94cb8",
+      "bytes": 111411
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_152956_如何理解创造与秩序的关系.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_152956_如何理解创造与秩序的关系.packed.json",
+      "sha256": "fc4393be818dedcf641e43e44ca04c6cb8eaf77d397287b4907048f054915020",
+      "bytes": 694674
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_152956_如何理解创造与秩序的关系.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_152956_如何理解创造与秩序的关系.md",
+      "sha256": "e4499c15d671bfa9fa6a48cff9e0a2540002e8bf8f6dd7a7df2208a061237c9e",
+      "bytes": 116007
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_150202_如何理解创造与秩序的关系.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_150202_如何理解创造与秩序的关系.packed.json",
+      "sha256": "7029e095d439b0f914a499b4b384d7693c5b444485a361026b8deeca3bb4eca5",
+      "bytes": 407459
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_150202_如何理解创造与秩序的关系.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_150202_如何理解创造与秩序的关系.md",
+      "sha256": "41a1e25bae9bc39ff6806718c0addc6e4dda2b9623303d123924b009fafe77f9",
+      "bytes": 62105
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_144039_如何理解创造与秩序的关系.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_144039_如何理解创造与秩序的关系.packed.json",
+      "sha256": "4a1a49da828ac2fecd9097a60dcf8443e976707bbb2c52f58e24e77ba185b1a8",
+      "bytes": 431481
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_144039_如何理解创造与秩序的关系.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_144039_如何理解创造与秩序的关系.md",
+      "sha256": "c700138d6e58b4fe6b699e6d5f1a41d40694544de96f0f91241794bd467564dd",
+      "bytes": 69594
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_143316_如何理解创造与秩序的关系.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_143316_如何理解创造与秩序的关系.packed.json",
+      "sha256": "9955449d02b4c9b8b1014a1b44525f71f091bbbfab12a5040bcdfd1e935974dc",
+      "bytes": 721409
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_143316_如何理解创造与秩序的关系.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_143316_如何理解创造与秩序的关系.md",
+      "sha256": "eabc3e4703b95e631ffb09b2e2d6c294d06ef3030ae3c9ebf7651c4d8eec7607",
+      "bytes": 110734
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_141541_如何理解创造与秩序的关系.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_141541_如何理解创造与秩序的关系.packed.json",
+      "sha256": "684a37145b62f5bfbfce471feeeff43f70fb25a0ea7c2d24eabd42eb805cde79",
+      "bytes": 562776
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_141541_如何理解创造与秩序的关系.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_141541_如何理解创造与秩序的关系.md",
+      "sha256": "0d88e0ab596103bb647302452574699038aa61ff2ef4d80fcca644abe72599c8",
+      "bytes": 89843
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_140529_如何理解创造与秩序的关系.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_140529_如何理解创造与秩序的关系.packed.json",
+      "sha256": "14c76eab67e757367808872663f41147ca32bc7c393bf869beb05e141464ca7a",
+      "bytes": 693801
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_140529_如何理解创造与秩序的关系.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_140529_如何理解创造与秩序的关系.md",
+      "sha256": "cf0f7f0e3a35b3c55e57e5ce00890d6f33c479b196a74a3c44897aca07ebb304",
+      "bytes": 112526
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_135421_如何理解创造与秩序的关系.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_135421_如何理解创造与秩序的关系.packed.json",
+      "sha256": "eda404da874a81ef6772ef69279806fbef182b117731690473f5fdb4969d7c22",
+      "bytes": 411529
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_135421_如何理解创造与秩序的关系.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_135421_如何理解创造与秩序的关系.md",
+      "sha256": "92eed6ac1ace31d5ddd779a0c072a2249e8e1f0c1d50a73ffe5ae140594af410",
+      "bytes": 64820
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_135018_如何理解创造与秩序的关系.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_135018_如何理解创造与秩序的关系.packed.json",
+      "sha256": "f5172c795935dab6adaafdea0b0104ea5c2de1aa4351a52c12b38b1aa604faa7",
+      "bytes": 409514
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_135018_如何理解创造与秩序的关系.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_135018_如何理解创造与秩序的关系.md",
+      "sha256": "d5be625f5dd3ab14990614ff8dfdd51c2c9d8afb72e6c2de906e2fdd2c882d96",
+      "bytes": 63695
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_134530_如何理解创造与秩序的关系.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_134530_如何理解创造与秩序的关系.packed.json",
+      "sha256": "bb533aa0fb59691066f31c7aa7171055e77bb79cb3caca971ef4a356d551e988",
+      "bytes": 400596
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_134530_如何理解创造与秩序的关系.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_134530_如何理解创造与秩序的关系.md",
+      "sha256": "0dd7785446ce34e2a0db6f1fec5bab8eca40d554db6323126a7535e932b58c12",
+      "bytes": 63250
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_133956_如何理解创造与秩序的关系.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_133956_如何理解创造与秩序的关系.packed.json",
+      "sha256": "153a7e1251e0f68de8c78c97c7be69c21a83c817958ce2d83cff7a9202a56d8d",
+      "bytes": 402857
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_133956_如何理解创造与秩序的关系.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_133956_如何理解创造与秩序的关系.md",
+      "sha256": "9a814d90a32e75e577d65e81c921de5a323363a3bf432906580601eb5d7226c5",
+      "bytes": 63564
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_121210_如何理解创造与秩序的关系.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_121210_如何理解创造与秩序的关系.packed.json",
+      "sha256": "4669948d9024253c3395c0366765f3a50acaaf461872447c6f2b61581b196bc7",
+      "bytes": 374279
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_121210_如何理解创造与秩序的关系.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_121210_如何理解创造与秩序的关系.md",
+      "sha256": "e7d320d8209a7fce4d3bb7ef62a33ac3ceea0f6657eb8c399fcc5b4afef8c11a",
+      "bytes": 57237
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_120726_如何理解创造与秩序的关系.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_120726_如何理解创造与秩序的关系.packed.json",
+      "sha256": "5b072d64433a9b37d80951976dc35e0069ead46b365c8923f968541a5843919c",
+      "bytes": 408927
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_120726_如何理解创造与秩序的关系.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_120726_如何理解创造与秩序的关系.md",
+      "sha256": "930e77742cc4c7bb4bf2d560b754f566f2961f5e23210db4c5c48614371eaf6f",
+      "bytes": 62463
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_120643_如何理解创造与秩序的关系.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_120643_如何理解创造与秩序的关系.packed.json",
+      "sha256": "5c48113a9c83189bc654f8542a447f5816106ca836c6a0fcd411e2f94f41ad66",
+      "bytes": 655186
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_120643_如何理解创造与秩序的关系.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_120643_如何理解创造与秩序的关系.md",
+      "sha256": "8c2912fdfbafc0637afeaf5121fe25258cea118f8c74a7d74eb361c9e433cf8f",
+      "bytes": 106121
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_120128_如何理解创造与秩序的关系.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_120128_如何理解创造与秩序的关系.packed.json",
+      "sha256": "b3fe1bcaf1ef29fca2907348c5a73edf982c089bf44a98ed51b7611c6a9d7947",
+      "bytes": 968949
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_120128_如何理解创造与秩序的关系.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_120128_如何理解创造与秩序的关系.md",
+      "sha256": "b633e8683ec7379798f5e1cbfadf1dfe595c5f568390d1cd061ac1a162e62bbf",
+      "bytes": 156053
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_115823_如何理解创造与秩序的关系.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_115823_如何理解创造与秩序的关系.packed.json",
+      "sha256": "15bd94de92c47dee8999fabca6379484416a2bdbfbec70782b11b4c8bcba8149",
+      "bytes": 654569
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_115823_如何理解创造与秩序的关系.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_115823_如何理解创造与秩序的关系.md",
+      "sha256": "33c50016c4fbf252af47481699bd6e79774bfd7dfec4bce99a69824b5ceb4e6e",
+      "bytes": 104052
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_114707_如何理解创造与秩序的关系.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_114707_如何理解创造与秩序的关系.packed.json",
+      "sha256": "4748119bf2bb9381d6d919298093f1ea223994d511a9b24bc3aa6f13e0c65344",
+      "bytes": 245458
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_114707_如何理解创造与秩序的关系.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_114707_如何理解创造与秩序的关系.md",
+      "sha256": "45e4261ef6404c268f26c17b179593ab12bc38be458517ec662116ee33c4cf1b",
+      "bytes": 48701
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_111508_如何理解创造与秩序的关系.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_111508_如何理解创造与秩序的关系.packed.json",
+      "sha256": "fb0899030a258fe77d0ce7b1e8c1c57d4cce12d56a7238a389e053cf9a06919c",
+      "bytes": 901874
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_111508_如何理解创造与秩序的关系.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_111508_如何理解创造与秩序的关系.md",
+      "sha256": "c498cd0395c787fc08529cc15dd8dfdf4615b77fda1367f1c3c4e7f8ff25e145",
+      "bytes": 85517
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_105758_考古工作“十五五”规划将重点推进哪些项目.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_105758_考古工作“十五五”规划将重点推进哪些项目.packed.json",
+      "sha256": "3b57b6143c88fb4f857ea6788257d3ad68754bba6c1971018b7d283ad1dd76b7",
+      "bytes": 1002115
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_105758_考古工作“十五五”规划将重点推进哪些项目.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_105758_考古工作“十五五”规划将重点推进哪些项目.md",
+      "sha256": "71be52746fa63065bf746d32e885944179942b8278aea435134589b86ed35225",
+      "bytes": 126223
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_102606_如何理解创造与秩序的关系.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_102606_如何理解创造与秩序的关系.packed.json",
+      "sha256": "cd1fde847ec9743e1a32602dce6a68769b64740edd4b1ea818b455d17301f742",
+      "bytes": 459545
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_102606_如何理解创造与秩序的关系.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_102606_如何理解创造与秩序的关系.md",
+      "sha256": "7f41392cfafbf89c028e4e0d8bb352ae27a4a8805d54e93106a18216cff188fa",
+      "bytes": 36498
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_093802_如何理解创造与秩序的关系.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_093802_如何理解创造与秩序的关系.packed.json",
+      "sha256": "1dfd85dcd1ed831530bbea950368ea9e093e0b8453f54545ce735c6e996b872e",
+      "bytes": 712738
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_093802_如何理解创造与秩序的关系.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_093802_如何理解创造与秩序的关系.md",
+      "sha256": "2a0d6edd7abb83eb0cf29dcce15c9dd2df714902a1b8cea55e1e0ee003a13255",
+      "bytes": 89697
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_090731_如何理解创造与秩序的关系.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_090731_如何理解创造与秩序的关系.packed.json",
+      "sha256": "d60b5079b0d93a7ee9eaf6bf7171459b15bbdc541a908925e6b2a8191b517891",
+      "bytes": 339721
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_090731_如何理解创造与秩序的关系.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_090731_如何理解创造与秩序的关系.md",
+      "sha256": "57b4dd7a35322157180501480c29cbe22873cd1cbd31323db223739b121eea21",
+      "bytes": 35615
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_084911_如何理解创造与秩序的关系.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_084911_如何理解创造与秩序的关系.packed.json",
+      "sha256": "274048209733f5c7be8e8cb355d77a9b850baafa8a0649d2ed562f547003b7e0",
+      "bytes": 713605
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_084911_如何理解创造与秩序的关系.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_084911_如何理解创造与秩序的关系.md",
+      "sha256": "ce3f98d8f7a49a9a34cc84e937ecdf601815abe0681661babbf249ea4c5d4369",
+      "bytes": 123397
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_072501_如何理解创造与秩序的关系.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_072501_如何理解创造与秩序的关系.packed.json",
+      "sha256": "093bcf25783cd578dfd06269806b3b1bddb2e14e0ab29d9560c515fd19e93de4",
+      "bytes": 339848
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_072501_如何理解创造与秩序的关系.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_072501_如何理解创造与秩序的关系.md",
+      "sha256": "ac9c19ba799ca9ed82b718083387c30424f4c2d79a7b7c15be397d0e217df11e",
+      "bytes": 45134
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_071026_如何理解创造与秩序的关系.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_071026_如何理解创造与秩序的关系.packed.json",
+      "sha256": "265b353ee92e64b2a11290bf1e6144dcd5262678b57c5bce5d2bf08084196de3",
+      "bytes": 174788
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_071026_如何理解创造与秩序的关系.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_071026_如何理解创造与秩序的关系.md",
+      "sha256": "be3c072f812b655c47e95227ba4a4c5424d1db6208560f1e2bf7ca14f9d04f24",
+      "bytes": 18153
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_065710_如何理解创造与秩序的关系.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_065710_如何理解创造与秩序的关系.packed.json",
+      "sha256": "b6f5094030ab01d9ddd974e791063e4f89ead48c4c0de1c7790c9cadad515310",
+      "bytes": 307580
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_065710_如何理解创造与秩序的关系.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_065710_如何理解创造与秩序的关系.md",
+      "sha256": "28e34c89acb38f56c62e37b45edeff2c222bf781bd8d3a07f3e2823fc1410927",
+      "bytes": 51870
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_065645_如何理解创造与秩序的关系.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_065645_如何理解创造与秩序的关系.packed.json",
+      "sha256": "8c2bf9f5097afab952f226de400ae4e7d3eb1b7be5edd3a93429ad0dd14ee6a5",
+      "bytes": 555666
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_065645_如何理解创造与秩序的关系.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_065645_如何理解创造与秩序的关系.md",
+      "sha256": "ddab29e01c7dc434b69c57613120c3703b0d5120184ce66093010afeb5246b51",
+      "bytes": 110657
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_062957_如何理解创造与秩序的关系.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_062957_如何理解创造与秩序的关系.packed.json",
+      "sha256": "9cd684edc86bb2996a85edc3f19fd238c6a96e3a1791c3c218b3dbc4c5e862ca",
+      "bytes": 285985
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_062957_如何理解创造与秩序的关系.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_062957_如何理解创造与秩序的关系.md",
+      "sha256": "c17a9e861bb101a46b33e3fb35af6cd5c68d5dd3d99d6a86a9514a77ef5e1b5b",
+      "bytes": 50682
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_061402_如何理解创造与秩序的关系.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_061402_如何理解创造与秩序的关系.packed.json",
+      "sha256": "cfc010ede8c779fffd89a92037d18f9a907332e94c9282efc4576b94a846d32d",
+      "bytes": 358616
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_061402_如何理解创造与秩序的关系.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_061402_如何理解创造与秩序的关系.md",
+      "sha256": "ff55fae7ff45732f6294ac4309b52cf68eba505aba1a95cfc3e76e9a6e70f83d",
+      "bytes": 68697
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_055659_如何理解创造与秩序的关系.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_055659_如何理解创造与秩序的关系.packed.json",
+      "sha256": "ada8c6bfc121eea552299ebbe09b5388b3464daed95f33f1ef1393b4508c33b4",
+      "bytes": 401669
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_055659_如何理解创造与秩序的关系.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_055659_如何理解创造与秩序的关系.md",
+      "sha256": "56ae6a51f8db3e05fd190a17476bc1515df668f5a933745cc09c53136fa3eba9",
+      "bytes": 76534
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_054144_如何理解创造与秩序的关系.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_054144_如何理解创造与秩序的关系.packed.json",
+      "sha256": "320a45e77371b9f763d4785179e17d4c83c65702232b490ab854f4a10155ab64",
+      "bytes": 387163
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_054144_如何理解创造与秩序的关系.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_054144_如何理解创造与秩序的关系.md",
+      "sha256": "564efc77e5efd1ece920e74fc3b00891ddc46efd7bc31f70784d19f492b8884f",
+      "bytes": 74078
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_032732_如何理解创造与秩序的关系.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_032732_如何理解创造与秩序的关系.packed.json",
+      "sha256": "5e1e67aede4e1b2842224a29405e29029b025de8cf1208afff6e617e39b1c5ca",
+      "bytes": 528811
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_032732_如何理解创造与秩序的关系.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_032732_如何理解创造与秩序的关系.md",
+      "sha256": "24381f4fc6525cdd18625369f82c312393c0717743b83ab1aa95dfd52589beb0",
+      "bytes": 87064
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_031147_如何理解创造与秩序的关系.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_031147_如何理解创造与秩序的关系.packed.json",
+      "sha256": "e9cd03867c67b260959f531cb956b6a00c7bf31f99ae51cb7ebd7aa31d1949d5",
+      "bytes": 533301
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_031147_如何理解创造与秩序的关系.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_031147_如何理解创造与秩序的关系.md",
+      "sha256": "5289fd5e90b2e52c3f3b41ea81fed7ed9ec5df5aa5ccb60639aaa8494b479a77",
+      "bytes": 102621
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_025521_如何理解创造与秩序的关系.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_025521_如何理解创造与秩序的关系.packed.json",
+      "sha256": "3681572eb506dca07ddd4e26fdbcab674d264437d70307d1f31e184b14457904",
+      "bytes": 371237
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_025521_如何理解创造与秩序的关系.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_025521_如何理解创造与秩序的关系.md",
+      "sha256": "e6618f334a555333e155c06cd8c425d8bb49d6a3a29a762daa727788c615dc46",
+      "bytes": 66579
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_023906_如何理解创造与秩序的关系.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_023906_如何理解创造与秩序的关系.packed.json",
+      "sha256": "aa69d34655ba7a92ba149d6c2c356cdd2a1fb932669b77dd09961596dec321ec",
+      "bytes": 606930
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_023906_如何理解创造与秩序的关系.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_023906_如何理解创造与秩序的关系.md",
+      "sha256": "d49087a3353c09dd676ac8682ea5f704e2002462e7bb2661c3ea4109fc59dac6",
+      "bytes": 123478
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_021125_如何理解创造与秩序的关系.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_021125_如何理解创造与秩序的关系.packed.json",
+      "sha256": "614ebdb789f2f67a4e837366cd06f165e867732cf1e650304a940bfb4cf60f7f",
+      "bytes": 446326
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_021125_如何理解创造与秩序的关系.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_021125_如何理解创造与秩序的关系.md",
+      "sha256": "f2c91809fee1c07112687b2d703b86795bd756a3273f309494f254123982758b",
+      "bytes": 69241
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_020043_如何理解创造与秩序的关系.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_020043_如何理解创造与秩序的关系.packed.json",
+      "sha256": "104c90861a7fdc4674d12a8fa58a85abedc0f8276af19f7e41cc713a12c39e4e",
+      "bytes": 413783
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_020043_如何理解创造与秩序的关系.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_020043_如何理解创造与秩序的关系.md",
+      "sha256": "443c0d80d012484fc2c9f557f1150f912cd4bf6e982f1d7e08246d8fdb08c3bf",
+      "bytes": 83378
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_005909_如何理解创造与秩序的关系.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_005909_如何理解创造与秩序的关系.packed.json",
+      "sha256": "d056ca79b916a23c97427172d69fb86657578666489cce8e8ac64f29d685b394",
+      "bytes": 877707
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_005909_如何理解创造与秩序的关系.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_005909_如何理解创造与秩序的关系.md",
+      "sha256": "13257a38a500cc3c4ed95933d247a51ad1adaffdd74f0d283e5a535782ab0703",
+      "bytes": 155441
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_002408_如何理解创造与秩序的关系.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_002408_如何理解创造与秩序的关系.packed.json",
+      "sha256": "96a4dca3e17b7dc9505b6114299f3dd0eb88ebfca80a64aa236252d717ae3f0d",
+      "bytes": 825792
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261105_002408_如何理解创造与秩序的关系.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_002408_如何理解创造与秩序的关系.md",
+      "sha256": "ecf7c15241631a6b35e158b8d20a9a7c482f6b54fc1be0d18005dd89cb5399ca",
+      "bytes": 139289
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261104_235953_如何理解创造与秩序的关系.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261104_235953_如何理解创造与秩序的关系.packed.json",
+      "sha256": "1aecbfd5aa48d24ebc2d997a876a9b66ab870d0c1454ffd7ae05752066ba1c7a",
+      "bytes": 831871
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261104_235953_如何理解创造与秩序的关系.md",
+      "archive": "outputs\\_archive_duplicates\\20261104_235953_如何理解创造与秩序的关系.md",
+      "sha256": "f59444880137b26590eef16e40b22da1d9224978d5991afeab5b6d6c7af050fc",
+      "bytes": 143321
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261104_233819_如何理解创造与秩序的关系.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261104_233819_如何理解创造与秩序的关系.packed.json",
+      "sha256": "7da656d9f581e7ca660745cd578c89a1528ea51f5e70ece378213d3fe21faf9e",
+      "bytes": 412229
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261104_233819_如何理解创造与秩序的关系.md",
+      "archive": "outputs\\_archive_duplicates\\20261104_233819_如何理解创造与秩序的关系.md",
+      "sha256": "9932840949df6e759d570b2d72e6082b9d716a802ffa3bc86ed251b6ba4ef0c3",
+      "bytes": 76262
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261104_233453_如何理解创造与秩序的关系.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261104_233453_如何理解创造与秩序的关系.packed.json",
+      "sha256": "81bea250fd148235e3db22aae4c01c9b0805803509f3f5c1064933b842536ba6",
+      "bytes": 569255
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261104_233453_如何理解创造与秩序的关系.md",
+      "archive": "outputs\\_archive_duplicates\\20261104_233453_如何理解创造与秩序的关系.md",
+      "sha256": "ed9b6855db9d7c0672224b06dd423fd14418b430d83176967ef66ea6b29111e9",
+      "bytes": 111828
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261104_230252_如何理解创造与秩序的关系.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261104_230252_如何理解创造与秩序的关系.packed.json",
+      "sha256": "ac901e9bcf30b5b87f16405a8d5aae430398930d68757ed3d989dd7102223158",
+      "bytes": 207289
+    },
+    {
+      "question": "如何理解创造与秩序的关系？",
+      "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "source": "outputs\\20261104_230252_如何理解创造与秩序的关系.md",
+      "archive": "outputs\\_archive_duplicates\\20261104_230252_如何理解创造与秩序的关系.md",
+      "sha256": "a156a0efbd2a329e5c78ec4cb900f19ddfe6ec2ebc06e915597f5db3d9527c32",
+      "bytes": 34715
+    },
+    {
+      "question": "路由矩阵验收-descend",
+      "canonical": "20261105_122941_路由矩阵验收-descend.packed.json",
+      "source": "outputs\\20261105_122730_路由矩阵验收-descend.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_122730_路由矩阵验收-descend.packed.json",
+      "sha256": "2410adaef212ebf19b9a37aa8fbcd1e08247cbb6b9be2eacc7daa9637002fcc7",
+      "bytes": 202878
+    },
+    {
+      "question": "路由矩阵验收-descend",
+      "canonical": "20261105_122941_路由矩阵验收-descend.packed.json",
+      "source": "outputs\\20261105_122730_路由矩阵验收-descend.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_122730_路由矩阵验收-descend.md",
+      "sha256": "186c6258de50b58b4a9c09f25ba7ed33a51a057f6eb4bb78d846e9b4a8ffce11",
+      "bytes": 17645
+    },
+    {
+      "question": "路由矩阵验收-ascend",
+      "canonical": "20261105_123010_路由矩阵验收-ascend.packed.json",
+      "source": "outputs\\20261105_122801_路由矩阵验收-ascend.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_122801_路由矩阵验收-ascend.packed.json",
+      "sha256": "99a9ed632b11b9d1c5e45553a4fbe79a8cbf0224bb17d5e685c588c7e7bd7958",
+      "bytes": 205278
+    },
+    {
+      "question": "路由矩阵验收-ascend",
+      "canonical": "20261105_123010_路由矩阵验收-ascend.packed.json",
+      "source": "outputs\\20261105_122801_路由矩阵验收-ascend.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_122801_路由矩阵验收-ascend.md",
+      "sha256": "8a61d847ce6cb3e36b228ebb0f0fbea33f785fb6f5d6b2af7deb236749e169e8",
+      "bytes": 17720
+    },
+    {
+      "question": "路由矩阵验收-dialectic_descend",
+      "canonical": "20261105_123043_路由矩阵验收-dialectic_des.packed.json",
+      "source": "outputs\\20261105_122832_路由矩阵验收-dialectic_des.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_122832_路由矩阵验收-dialectic_des.packed.json",
+      "sha256": "3aa761238ef531368d316a92a904fbdd50d8610372d1b757e5ccdfebbc2f31e0",
+      "bytes": 214874
+    },
+    {
+      "question": "路由矩阵验收-dialectic_descend",
+      "canonical": "20261105_123043_路由矩阵验收-dialectic_des.packed.json",
+      "source": "outputs\\20261105_122832_路由矩阵验收-dialectic_des.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_122832_路由矩阵验收-dialectic_des.md",
+      "sha256": "2ab7236a64484913900827646d61c3c72ad5e0a91a764da79a668784686c4a54",
+      "bytes": 18780
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\run_20261106_132010_11372_5b69df85_规则如何影响创新.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_132010_11372_5b69df85_规则如何影响创新.packed.json",
+      "sha256": "297aabb30243f288fae2947c5feba9e614715b84161d9cc08f186da5d6a358db",
+      "bytes": 225192
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\run_20261106_132010_11372_5b69df85_规则如何影响创新.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_132010_11372_5b69df85_规则如何影响创新.md",
+      "sha256": "4531f9aecafe994cfb5461ab3b20c5c174960b00ac36c86db5953c2507574b96",
+      "bytes": 3701
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\run_20261106_132010_11372_5b69df85_规则如何影响创新.legacy.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_132010_11372_5b69df85_规则如何影响创新.legacy.md",
+      "sha256": "fb3f497ea40e7fec09e93730721647895765d28d44e12239b2055d44f5cfa8f3",
+      "bytes": 38772
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\js_resume_final_规则如何影响创新.packed.json",
+      "archive": "outputs\\_archive_duplicates\\js_resume_final_规则如何影响创新.packed.json",
+      "sha256": "6afd71ad43c0e5c890d58f74fe409a1bd81c092eb490645f11059ee2ea8f0330",
+      "bytes": 484735
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\js_resume_final_规则如何影响创新.md",
+      "archive": "outputs\\_archive_duplicates\\js_resume_final_规则如何影响创新.md",
+      "sha256": "648f4b42260cf69b9e2e39929b248878520a8ff4389f432d542a6184c11f1da5",
+      "bytes": 8360
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\js_resume_final_规则如何影响创新.legacy.md",
+      "archive": "outputs\\_archive_duplicates\\js_resume_final_规则如何影响创新.legacy.md",
+      "sha256": "a7d20db6ce5af4706225181cc2fd602be8ef5a8b26569f7569e294056d04ef8a",
+      "bytes": 73261
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\run_20261106_130706_26072_d054f441_规则如何影响创新.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_130706_26072_d054f441_规则如何影响创新.packed.json",
+      "sha256": "bd0394a42a10ec11108e6787304a9862d326cf03bb9c864cac1d30751724a9d8",
+      "bytes": 221624
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\run_20261106_130706_26072_d054f441_规则如何影响创新.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_130706_26072_d054f441_规则如何影响创新.md",
+      "sha256": "f46ba8d4ce91b148dc3edfd6a4b20a25a3988a87c7b9ee128c04e8450c95f9ce",
+      "bytes": 3701
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\run_20261106_130706_26072_d054f441_规则如何影响创新.legacy.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_130706_26072_d054f441_规则如何影响创新.legacy.md",
+      "sha256": "268a15f5f59e59263d91a63f3313197b5c451aec3f42fa9dbb4ba9d54435a028",
+      "bytes": 38482
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261106_130654_规则如何影响创新.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261106_130654_规则如何影响创新.packed.json",
+      "sha256": "879ca89a2c4a4ef1b9e7c262f0e305fcec858d5fd9de209edec142b78565634f",
+      "bytes": 128449
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261106_130654_规则如何影响创新.md",
+      "archive": "outputs\\_archive_duplicates\\20261106_130654_规则如何影响创新.md",
+      "sha256": "9e77dba3e73d00d32fe4221fb4db7e0104cc56d862d4afd7040408de17b0ed91",
+      "bytes": 2654
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261106_130654_规则如何影响创新.legacy.md",
+      "archive": "outputs\\_archive_duplicates\\20261106_130654_规则如何影响创新.legacy.md",
+      "sha256": "467f2f38b49953cf7cd9759ed705463dd1b8b041fcaf225956bd15e1bed06708",
+      "bytes": 23065
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\run_20261106_112344_14268_d3c79eaf_规则如何影响创新.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_112344_14268_d3c79eaf_规则如何影响创新.packed.json",
+      "sha256": "2e199727eb2a3a3404097a8c82b1cb61bd3849bc0c11cf6fe4354107dc8232df",
+      "bytes": 437118
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\run_20261106_112344_14268_d3c79eaf_规则如何影响创新.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_112344_14268_d3c79eaf_规则如何影响创新.md",
+      "sha256": "9091510417214df413407eecefd7affb86468d119e1ed54b3ce78dc8ebd1f203",
+      "bytes": 8342
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\run_20261106_112344_14268_d3c79eaf_规则如何影响创新.legacy.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_112344_14268_d3c79eaf_规则如何影响创新.legacy.md",
+      "sha256": "f950b4847800f39eadec45321c4b85668cb4a2c1bb42d69c30f7e6d333e1edc9",
+      "bytes": 69909
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\run_20261106_110840_4748_9404b2ff_规则如何影响创新.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_110840_4748_9404b2ff_规则如何影响创新.packed.json",
+      "sha256": "2e2429904bfc05e4b4e0f50a3c504fba2b95a68b285b115b8598b4bf4de7afcd",
+      "bytes": 423207
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\run_20261106_110840_4748_9404b2ff_规则如何影响创新.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_110840_4748_9404b2ff_规则如何影响创新.md",
+      "sha256": "6d8cb536d692f87a5eb6fcc2e35902dcd16b22749d1b5fcad35ba2bc3306b179",
+      "bytes": 8369
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\run_20261106_110840_4748_9404b2ff_规则如何影响创新.legacy.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_110840_4748_9404b2ff_规则如何影响创新.legacy.md",
+      "sha256": "82a8a2ade7fc8a46aaabf4d937057a83ba14363b9fe47e2732512ac468f9f9bd",
+      "bytes": 68549
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\run_20261106_085514_18256_ede5430e_规则如何影响创新.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_085514_18256_ede5430e_规则如何影响创新.packed.json",
+      "sha256": "950c5a17d09a224109e5506964f67bbb1eb78e78f1b7be68038ea1bd2c42f204",
+      "bytes": 431633
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\run_20261106_085514_18256_ede5430e_规则如何影响创新.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_085514_18256_ede5430e_规则如何影响创新.md",
+      "sha256": "510ecc69ef0cbd7ee7a4b9ed44b8718e3461588a91ea252114e5e27c2241f211",
+      "bytes": 66826
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\run_20261106_084645_18456_38b203c0_规则如何影响创新.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_084645_18456_38b203c0_规则如何影响创新.packed.json",
+      "sha256": "e0a6c5ca30415247eaa6ec08a4a81a8109e30b01108689b7bfc2c88be6598842",
+      "bytes": 247192
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\run_20261106_084645_18456_38b203c0_规则如何影响创新.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_084645_18456_38b203c0_规则如何影响创新.md",
+      "sha256": "4bb6c3c129aff7fd81fdaea471f0932333d18aeb9d23a7ee31ad31ee4785da22",
+      "bytes": 45634
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261106_071932_规则如何影响创新.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261106_071932_规则如何影响创新.packed.json",
+      "sha256": "33ec2a30c7488684dbea1fceee25b4d356aeb4af0d3541c8cc0ccd83c5461a74",
+      "bytes": 716570
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261106_071932_规则如何影响创新.md",
+      "archive": "outputs\\_archive_duplicates\\20261106_071932_规则如何影响创新.md",
+      "sha256": "866a022d8e5e8578d734ed9556cda576982da80d838ed461da085194d9ac817b",
+      "bytes": 112842
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261106_053936_规则如何影响创新.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261106_053936_规则如何影响创新.packed.json",
+      "sha256": "280a5b77b3ca6852154afcc66b3f02b1a18173d5367d1acf7aaacb288efca451",
+      "bytes": 222328
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261106_053936_规则如何影响创新.md",
+      "archive": "outputs\\_archive_duplicates\\20261106_053936_规则如何影响创新.md",
+      "sha256": "58b1be120487e19bf85e0d6d461dc972399127a6ce5d78b944e3708f5e02269d",
+      "bytes": 18372
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261106_053911_规则如何影响创新.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261106_053911_规则如何影响创新.packed.json",
+      "sha256": "3c4cfd1ce5aa5756e24f7b23c9e6fc6c162fc99cb771e9a02a295af187a517e2",
+      "bytes": 225568
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261106_053911_规则如何影响创新.md",
+      "archive": "outputs\\_archive_duplicates\\20261106_053911_规则如何影响创新.md",
+      "sha256": "828f156acb6a2f46ea9b2f7ba0b66116ca620c8135cced4191ea091788568485",
+      "bytes": 18442
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261106_053847_规则如何影响创新.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261106_053847_规则如何影响创新.packed.json",
+      "sha256": "b622f232358a0d37086420c7ddf481ddd39dbd38537a733892a8b3c6ef3c41c2",
+      "bytes": 224510
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261106_053847_规则如何影响创新.md",
+      "archive": "outputs\\_archive_duplicates\\20261106_053847_规则如何影响创新.md",
+      "sha256": "21945efe775f882f93c6fdeefd69bb1361c2ada14262c6ce9a0789e662024f13",
+      "bytes": 18326
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261106_053819_规则如何影响创新.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261106_053819_规则如何影响创新.packed.json",
+      "sha256": "d250c2660950e7b9d5c4f444a7a82a64bf12e456e6c1e62921a7a0ab0d029b14",
+      "bytes": 213608
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261106_053819_规则如何影响创新.md",
+      "archive": "outputs\\_archive_duplicates\\20261106_053819_规则如何影响创新.md",
+      "sha256": "137fd341e5f658e36dbc5a712291042758d696746e602419a737268b79152724",
+      "bytes": 17303
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261106_051104_规则如何影响创新.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261106_051104_规则如何影响创新.packed.json",
+      "sha256": "3904dca17845b905e54920c15ccf33c1cabd3478ed4aa81025c9f42e2e4cea5a",
+      "bytes": 462383
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261106_051104_规则如何影响创新.md",
+      "archive": "outputs\\_archive_duplicates\\20261106_051104_规则如何影响创新.md",
+      "sha256": "df0a9edf24fbad52e883f72b1952eab7365df5ec9ed40383849a51cd6df38526",
+      "bytes": 80126
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261106_044500_规则如何影响创新.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261106_044500_规则如何影响创新.packed.json",
+      "sha256": "07a16480aae5a1b6f0317da5db2e8ba2e8e5dc6d1e4b1bce8aa4816ba8d61545",
+      "bytes": 431194
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261106_044500_规则如何影响创新.md",
+      "archive": "outputs\\_archive_duplicates\\20261106_044500_规则如何影响创新.md",
+      "sha256": "90bf1dc469813184fd9697eb303d161dd10eb7e072d16708e60ca6909d149712",
+      "bytes": 79292
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261106_042706_规则如何影响创新.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261106_042706_规则如何影响创新.packed.json",
+      "sha256": "df38bc0a85374d4b2ee36cc331d174be63f739b5a58d77e07c62357ff82117f2",
+      "bytes": 307459
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261106_042706_规则如何影响创新.md",
+      "archive": "outputs\\_archive_duplicates\\20261106_042706_规则如何影响创新.md",
+      "sha256": "61c97a7904b3c3595a5319d7ce3faceb8d3c5d47c993595688195116b81cdd90",
+      "bytes": 55486
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261106_042145_规则如何影响创新.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261106_042145_规则如何影响创新.packed.json",
+      "sha256": "ed97af031e6ba266456a830fef91d5775ad2daf8f4ac7a6c5957cbdde5dd5477",
+      "bytes": 510207
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261106_042145_规则如何影响创新.md",
+      "archive": "outputs\\_archive_duplicates\\20261106_042145_规则如何影响创新.md",
+      "sha256": "3544df479410e838900f690107bf36fad7db374c6e3899aa6fc09576667346a6",
+      "bytes": 98923
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261106_040757_规则如何影响创新.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261106_040757_规则如何影响创新.packed.json",
+      "sha256": "114098fcd9e48a89f015f22492d680a499d182edea4c3dda8a594446cecdb50a",
+      "bytes": 195401
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261106_040757_规则如何影响创新.md",
+      "archive": "outputs\\_archive_duplicates\\20261106_040757_规则如何影响创新.md",
+      "sha256": "94c177f1820e1caa1f35852e4078ad787aa84b8982c00ed2bf47777485d72d12",
+      "bytes": 18528
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261105_235817_规则如何影响创新.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_235817_规则如何影响创新.packed.json",
+      "sha256": "64983b2995eae5b2468ccb82958aec35c00927743b3df7ee8779ee76738f8d3b",
+      "bytes": 161885
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261105_235817_规则如何影响创新.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_235817_规则如何影响创新.md",
+      "sha256": "153ee9936852e9bd00466a8af86f043231f4bf0c423082f9438c4a33b68d5409",
+      "bytes": 24063
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261105_235354_规则如何影响创新.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_235354_规则如何影响创新.packed.json",
+      "sha256": "20e23cfad2f8112f833169cbf8c287a56948910ed374432c350f459fb3650d86",
+      "bytes": 243094
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261105_235354_规则如何影响创新.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_235354_规则如何影响创新.md",
+      "sha256": "6cbe139076e2ecc8f805dced1cd5f64eedfd957c5e543b78dd10b97557aaf66b",
+      "bytes": 17940
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261105_234835_规则如何影响创新.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_234835_规则如何影响创新.packed.json",
+      "sha256": "d9395cb79499b146cb06d563039ab4ad66f56a93cda2146c40fb3a855f42994e",
+      "bytes": 170934
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261105_234835_规则如何影响创新.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_234835_规则如何影响创新.md",
+      "sha256": "f3d3f41e60809e9af62fd13371360fd39064b7cc6dc3c3286733da08c3ed2998",
+      "bytes": 25490
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261105_234247_规则如何影响创新.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_234247_规则如何影响创新.packed.json",
+      "sha256": "e01ac3a4091f2ccc9c18e1675e4511f3dcec74843c18724c14454501076e346d",
+      "bytes": 165297
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261105_234247_规则如何影响创新.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_234247_规则如何影响创新.md",
+      "sha256": "3940bf27cc1660aa7b7ea87b8cbf7a74362f6eb766606f20dc8f84f238a31484",
+      "bytes": 24491
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261105_233825_规则如何影响创新.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_233825_规则如何影响创新.packed.json",
+      "sha256": "513bc360142b372abbdc1ca8366856e6700c7cc34d890b22766565f469c6790e",
+      "bytes": 171073
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261105_233825_规则如何影响创新.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_233825_规则如何影响创新.md",
+      "sha256": "aefb72d4c6df11d37680fe05e117b35ca54a253ed9d729da1676b8656ea099c2",
+      "bytes": 25570
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261105_233430_规则如何影响创新.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_233430_规则如何影响创新.packed.json",
+      "sha256": "9ac21d190c1f92c59eb9194790adba1857a567d2b99479ff55febbdc99c38d9d",
+      "bytes": 172745
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261105_233430_规则如何影响创新.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_233430_规则如何影响创新.md",
+      "sha256": "0f55ab449d60a740e539fcdbe87f5b90ddd8f5c145259ac23bd4b91a3fc74319",
+      "bytes": 25888
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261105_232653_规则如何影响创新.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_232653_规则如何影响创新.packed.json",
+      "sha256": "10d31543018830b2478489f42bc94526529f580f340285aa1bebf2bae1e494fa",
+      "bytes": 171580
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261105_232653_规则如何影响创新.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_232653_规则如何影响创新.md",
+      "sha256": "4281c33a0f5608143349acf364a15398e8ca1db398395cac9b0d6ed7bdae2207",
+      "bytes": 25414
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261105_232229_规则如何影响创新.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_232229_规则如何影响创新.packed.json",
+      "sha256": "8eb55ce3a84140d0c35372e0dc1f86e0accdedb98d3c0fd63f3885543f9957ba",
+      "bytes": 167867
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261105_232229_规则如何影响创新.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_232229_规则如何影响创新.md",
+      "sha256": "24eacbf83d534ffd503b306ddaed40d499db72ed5f2960b0a1609f43b142ae67",
+      "bytes": 24730
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261105_231627_规则如何影响创新.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_231627_规则如何影响创新.packed.json",
+      "sha256": "29638c2ce8b2d7324e11f887a5e80ed7ef7bd4e93524d1c7cc2407be8b7ca5b5",
+      "bytes": 174329
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261105_231627_规则如何影响创新.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_231627_规则如何影响创新.md",
+      "sha256": "d3b84f23af46b648c358713602d7fdebbc8b5a3ac68de0b7db90b2ac948dde9e",
+      "bytes": 26688
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261105_230951_规则如何影响创新.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_230951_规则如何影响创新.packed.json",
+      "sha256": "2b494fd491e5fe84fb26c6c515c8a31d1ebfcac90c233856039fb599f31c401c",
+      "bytes": 163075
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261105_230951_规则如何影响创新.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_230951_规则如何影响创新.md",
+      "sha256": "c416b27d830047c64880a19656891b86dc75b26b518f92768a01d0bf8328536a",
+      "bytes": 24282
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261105_230419_规则如何影响创新.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_230419_规则如何影响创新.packed.json",
+      "sha256": "dac977d13eda96836f6729d82c7dedddb694f4fc4913ea6e70f7fe31c82d3ba8",
+      "bytes": 166833
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261105_230419_规则如何影响创新.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_230419_规则如何影响创新.md",
+      "sha256": "dbe9f54f708e6df77406fff5b0c7f6b54d8ef7b2efd908a44cdac8a5571a83e4",
+      "bytes": 25429
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261105_225829_规则如何影响创新.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_225829_规则如何影响创新.packed.json",
+      "sha256": "e69a17566dcd5d8f09a7e3c19d17c90dec1f3043a9a36bfab4c9a26bebdd1b0b",
+      "bytes": 162760
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261105_225829_规则如何影响创新.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_225829_规则如何影响创新.md",
+      "sha256": "e1465e444f2a5a8d31c6f654b780fd3689670a659f8416f1a77dd9064a4b91ca",
+      "bytes": 25202
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261105_225500_规则如何影响创新.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_225500_规则如何影响创新.packed.json",
+      "sha256": "3d05eebc418db639e25de4f7d50238fe15b2210ff2222c0529ba8db0cfc11e0c",
+      "bytes": 280715
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261105_225500_规则如何影响创新.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_225500_规则如何影响创新.md",
+      "sha256": "070eee4b0d3be5c58cb20313a57bcf378d01d73aa81015faf5ef211fd17c22ab",
+      "bytes": 49059
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261105_204306_规则如何影响创新.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_204306_规则如何影响创新.packed.json",
+      "sha256": "9178e5003b3a95f1f7a270c2b9fd2c64ea21feb86f3fdd90ea05d58e21d8ed17",
+      "bytes": 419679
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261105_204306_规则如何影响创新.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_204306_规则如何影响创新.md",
+      "sha256": "be206bfd3c9a73281292fe2f78f8dff358d584f74efa486d2f02161ae2b9d96a",
+      "bytes": 64854
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261105_201303_规则如何影响创新.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_201303_规则如何影响创新.packed.json",
+      "sha256": "c41bf61dcc7d44a4636e534d0b8fec37eac6078697a5c2767626e7991b02a509",
+      "bytes": 596402
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261105_201303_规则如何影响创新.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_201303_规则如何影响创新.md",
+      "sha256": "7ef79a89a5886a9456ac90e90915b26874bdccb308c0ee35ad04047cfbdda9b9",
+      "bytes": 87843
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261105_190800_规则如何影响创新.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_190800_规则如何影响创新.packed.json",
+      "sha256": "4f5af5fcb1c5ab2521dd1f9df5f3d4ecd227189356df3876f2925eea01ddda16",
+      "bytes": 663240
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261105_190800_规则如何影响创新.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_190800_规则如何影响创新.md",
+      "sha256": "3953d7812742aec138ca9446ea1bc3d369212887caadb297df0be692c386dd21",
+      "bytes": 76477
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261105_160417_规则如何影响创新.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_160417_规则如何影响创新.packed.json",
+      "sha256": "b7b89175f29ad30705e20dead940732d1184430a5662901c787029347eab2261",
+      "bytes": 289110
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261105_160417_规则如何影响创新.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_160417_规则如何影响创新.md",
+      "sha256": "1f92e05c4c7f11e49b4e333f37f916d19cd76159f2fff963ccf8c52a071f3134",
+      "bytes": 19108
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261105_145551_规则如何影响创新.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_145551_规则如何影响创新.packed.json",
+      "sha256": "269816f669e3df6e122835cecc163780263d2a230f4fc39f9c5bca05afe2af1c",
+      "bytes": 489179
+    },
+    {
+      "question": "规则如何影响创新？",
+      "canonical": "js_final_verify_规则如何影响创新.packed.json",
+      "source": "outputs\\20261105_145551_规则如何影响创新.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_145551_规则如何影响创新.md",
+      "sha256": "e7f046b137ada236fe5da79c983f49ef59a1f1ce0feaa27db4b9e578bb3eb3c2",
+      "bytes": 67680
+    },
+    {
+      "question": "大螺旋外层零成本验证",
+      "canonical": "20261105_205035_大螺旋外层零成本验证.packed.json",
+      "source": "outputs\\20261105_205006_大螺旋外层零成本验证.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_205006_大螺旋外层零成本验证.packed.json",
+      "sha256": "273f96683453e3fb4d9a53d5ac9f9e6a6f534a0b83edd288028caa091d71a8eb",
+      "bytes": 223913
+    },
+    {
+      "question": "大螺旋外层零成本验证",
+      "canonical": "20261105_205035_大螺旋外层零成本验证.packed.json",
+      "source": "outputs\\20261105_205006_大螺旋外层零成本验证.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_205006_大螺旋外层零成本验证.md",
+      "sha256": "e393686428c301c90c352c95e7bf4792923920a2e9e7a2bc88d90bd35d5501c1",
+      "bytes": 19320
+    },
+    {
+      "question": "大螺旋外层零成本验证",
+      "canonical": "20261105_205035_大螺旋外层零成本验证.packed.json",
+      "source": "outputs\\20261105_204937_大螺旋外层零成本验证.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_204937_大螺旋外层零成本验证.packed.json",
+      "sha256": "f9e0202fe1c158959503b3c5fc4434a40c3ea33bc8d3606ae099369a4fc20dca",
+      "bytes": 213352
+    },
+    {
+      "question": "大螺旋外层零成本验证",
+      "canonical": "20261105_205035_大螺旋外层零成本验证.packed.json",
+      "source": "outputs\\20261105_204937_大螺旋外层零成本验证.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_204937_大螺旋外层零成本验证.md",
+      "sha256": "13f8cd02ad3c63eef70f30a485ecc00603682b0a8b1d3e06bb7c24945cf76c68",
+      "bytes": 17398
+    },
+    {
+      "question": "大螺旋外层零成本验证",
+      "canonical": "20261105_205035_大螺旋外层零成本验证.packed.json",
+      "source": "outputs\\20261105_204905_大螺旋外层零成本验证.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_204905_大螺旋外层零成本验证.packed.json",
+      "sha256": "24d5a57dd8a3efaf28f81128772b27f16600add1f22d3b84a6942016b2713c75",
+      "bytes": 213399
+    },
+    {
+      "question": "大螺旋外层零成本验证",
+      "canonical": "20261105_205035_大螺旋外层零成本验证.packed.json",
+      "source": "outputs\\20261105_204905_大螺旋外层零成本验证.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_204905_大螺旋外层零成本验证.md",
+      "sha256": "c9a9bbed275ad9547ccf719c55923453e51fadfb1e019c3b941453d05660858a",
+      "bytes": 17622
+    },
+    {
+      "question": "大螺旋外层零成本验证",
+      "canonical": "20261105_205035_大螺旋外层零成本验证.packed.json",
+      "source": "outputs\\20261105_203137_大螺旋外层零成本验证.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_203137_大螺旋外层零成本验证.packed.json",
+      "sha256": "6f88d3e545a7b2f5715bf853b37a3d6052969b6419ba98ab8ab64d824428fde6",
+      "bytes": 219672
+    },
+    {
+      "question": "大螺旋外层零成本验证",
+      "canonical": "20261105_205035_大螺旋外层零成本验证.packed.json",
+      "source": "outputs\\20261105_203137_大螺旋外层零成本验证.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_203137_大螺旋外层零成本验证.md",
+      "sha256": "92898c04980f6b649a3671338638154d709d155f557edb59f5ed6e0f7890b8ee",
+      "bytes": 18924
+    },
+    {
+      "question": "大螺旋外层零成本验证",
+      "canonical": "20261105_205035_大螺旋外层零成本验证.packed.json",
+      "source": "outputs\\20261105_203106_大螺旋外层零成本验证.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_203106_大螺旋外层零成本验证.packed.json",
+      "sha256": "2eb5c44f69cb781e407dcd449cde07eac092e0dde56a33a262da5c819d0b3892",
+      "bytes": 222762
+    },
+    {
+      "question": "大螺旋外层零成本验证",
+      "canonical": "20261105_205035_大螺旋外层零成本验证.packed.json",
+      "source": "outputs\\20261105_203106_大螺旋外层零成本验证.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_203106_大螺旋外层零成本验证.md",
+      "sha256": "06ce8b057978631f678aefb2ec4bc5b0b49bebf1aa2e66ca3037473c609e3309",
+      "bytes": 18869
+    },
+    {
+      "question": "大螺旋外层零成本验证",
+      "canonical": "20261105_205035_大螺旋外层零成本验证.packed.json",
+      "source": "outputs\\20261105_203030_大螺旋外层零成本验证.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_203030_大螺旋外层零成本验证.packed.json",
+      "sha256": "74f71890f40346a220d9807a4b34de4f9fbc57fce4af316f45c5084193d48cbf",
+      "bytes": 208762
+    },
+    {
+      "question": "大螺旋外层零成本验证",
+      "canonical": "20261105_205035_大螺旋外层零成本验证.packed.json",
+      "source": "outputs\\20261105_203030_大螺旋外层零成本验证.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_203030_大螺旋外层零成本验证.md",
+      "sha256": "4c5bbc8a65de564c7597e00a828c3bdbfd9b2f7c58a2c3d297acdae85d350a5e",
+      "bytes": 17801
+    },
+    {
+      "question": "大螺旋外层零成本验证",
+      "canonical": "20261105_205035_大螺旋外层零成本验证.packed.json",
+      "source": "outputs\\20261105_203002_大螺旋外层零成本验证.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_203002_大螺旋外层零成本验证.packed.json",
+      "sha256": "64c03b821676914667e423785f95467f532d6c416c4844dedb2129f2e055ed83",
+      "bytes": 208206
+    },
+    {
+      "question": "大螺旋外层零成本验证",
+      "canonical": "20261105_205035_大螺旋外层零成本验证.packed.json",
+      "source": "outputs\\20261105_203002_大螺旋外层零成本验证.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_203002_大螺旋外层零成本验证.md",
+      "sha256": "cf3121ceb211884576c3b63ee99760d89442a28e7454058b6e6e63fb52a5c73e",
+      "bytes": 17437
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261106_073036_宇宙为什么存在.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261106_073036_宇宙为什么存在.packed.json",
+      "sha256": "1c1cf03df015d355fb2a949c97e15f561ed5b66c16737aafbe9657557d2885e3",
+      "bytes": 371705
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261106_073036_宇宙为什么存在.md",
+      "archive": "outputs\\_archive_duplicates\\20261106_073036_宇宙为什么存在.md",
+      "sha256": "9450886642afccc63c5fb1c3b87ee1a4102878ec8d116a903914588fb1c4953a",
+      "bytes": 56661
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261106_055455_宇宙为什么存在.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261106_055455_宇宙为什么存在.packed.json",
+      "sha256": "bdb16af2b52a5a4df1fedbea6d295e66a3036302e4a2737eda47c791e36fc2e1",
+      "bytes": 663120
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261106_055455_宇宙为什么存在.md",
+      "archive": "outputs\\_archive_duplicates\\20261106_055455_宇宙为什么存在.md",
+      "sha256": "5bcf822a9813eda5557016bcb65355b90001c74a99b08eddc8a22ed0daa35856",
+      "bytes": 111522
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261106_054317_宇宙为什么存在.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261106_054317_宇宙为什么存在.packed.json",
+      "sha256": "fd06bb09d56f2f35144253c6637c4a71944d77912a9ba7f325173758e4cbb5ad",
+      "bytes": 362300
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261106_054317_宇宙为什么存在.md",
+      "archive": "outputs\\_archive_duplicates\\20261106_054317_宇宙为什么存在.md",
+      "sha256": "a7c32b1dd97417f4776f194d13629520bf400ca8d2445482994b4a96ecb5bf15",
+      "bytes": 54146
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261106_053200_宇宙为什么存在.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261106_053200_宇宙为什么存在.packed.json",
+      "sha256": "23b6c012ef305f541386264be8737dc33b22311e2ec047355c025deaad8a0262",
+      "bytes": 699844
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261106_053200_宇宙为什么存在.md",
+      "archive": "outputs\\_archive_duplicates\\20261106_053200_宇宙为什么存在.md",
+      "sha256": "7fcff9eba758d1cb8c07741563e6c9a341c32294f03b3b9fc288ec2dabddbf16",
+      "bytes": 121645
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261106_052257_宇宙为什么存在.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261106_052257_宇宙为什么存在.packed.json",
+      "sha256": "41266b6041fa2fc32ba6a96bb9d6c16b8a297904ba9b5ec55594c9aaad0d5865",
+      "bytes": 357206
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261106_052257_宇宙为什么存在.md",
+      "archive": "outputs\\_archive_duplicates\\20261106_052257_宇宙为什么存在.md",
+      "sha256": "97476760702348a2a8e96e61c5f7ec166a81448548cc3d9965615dd1c0430ba3",
+      "bytes": 51942
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261106_004448_宇宙为什么存在.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261106_004448_宇宙为什么存在.packed.json",
+      "sha256": "18ae6e72fb5c118002ea1e5ea059253199dbcb259511854df5767185415eb24d",
+      "bytes": 708179
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261106_004448_宇宙为什么存在.md",
+      "archive": "outputs\\_archive_duplicates\\20261106_004448_宇宙为什么存在.md",
+      "sha256": "cb7b06101904e13cc9fb4cfec6849a38054e8dcf4328adc74d88112a8be0f2d7",
+      "bytes": 119699
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261106_003439_宇宙为什么存在.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261106_003439_宇宙为什么存在.packed.json",
+      "sha256": "664c41a9cbf63fdab819edcfcede35af88b9188d251d562df630eadf89eb9694",
+      "bytes": 363100
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261106_003439_宇宙为什么存在.md",
+      "archive": "outputs\\_archive_duplicates\\20261106_003439_宇宙为什么存在.md",
+      "sha256": "5a2de66d1b6f18bcec0336fb41a61a7a8fe74d3c11bd2929f727706850db0db5",
+      "bytes": 52704
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261106_002452_宇宙为什么存在.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261106_002452_宇宙为什么存在.packed.json",
+      "sha256": "1059b35110b8176f1e0b1522cb0170c130e7a4eea893d30cfe81fb15609446d7",
+      "bytes": 376340
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261106_002452_宇宙为什么存在.md",
+      "archive": "outputs\\_archive_duplicates\\20261106_002452_宇宙为什么存在.md",
+      "sha256": "8f6f74f4f6c7b8d05460177a75330064170ba3b88f35730550ae8bff32eea4e4",
+      "bytes": 56991
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261106_001736_宇宙为什么存在.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261106_001736_宇宙为什么存在.packed.json",
+      "sha256": "3ea02ba33b6d117998b56e618803645e6af519aa091a1059b43176bd8e158ca1",
+      "bytes": 387168
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261106_001736_宇宙为什么存在.md",
+      "archive": "outputs\\_archive_duplicates\\20261106_001736_宇宙为什么存在.md",
+      "sha256": "e41798898646389db49db71b107137d9147a1947a41924606e3417eca572148a",
+      "bytes": 63069
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261106_001005_宇宙为什么存在.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261106_001005_宇宙为什么存在.packed.json",
+      "sha256": "d106009f60574319efe3ccdee336f1ba3e59ef57694c34e3bd96aac086d7d256",
+      "bytes": 144745
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261106_001005_宇宙为什么存在.md",
+      "archive": "outputs\\_archive_duplicates\\20261106_001005_宇宙为什么存在.md",
+      "sha256": "62f9da86645e6bed595671d3a480b1ca85ca452bb3399c1b142183f9e5d7d1ff",
+      "bytes": 16760
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261106_000942_宇宙为什么存在.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261106_000942_宇宙为什么存在.packed.json",
+      "sha256": "dd6e9b453e2adc2cfe9e44279f3c6da84bbba2fd155d58c4ad0ab8a7d4df2740",
+      "bytes": 142358
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261106_000942_宇宙为什么存在.md",
+      "archive": "outputs\\_archive_duplicates\\20261106_000942_宇宙为什么存在.md",
+      "sha256": "b577b683963f7b5d1be8b80f9ca249f3bf066a529c12add470b83a01e34d190f",
+      "bytes": 16946
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261106_000920_宇宙为什么存在.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261106_000920_宇宙为什么存在.packed.json",
+      "sha256": "b16a6ab6ce77a2e64799c96710feb4a22e334bf76c678500b1ce6bf482bf4212",
+      "bytes": 239709
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261106_000920_宇宙为什么存在.md",
+      "archive": "outputs\\_archive_duplicates\\20261106_000920_宇宙为什么存在.md",
+      "sha256": "3a3d10d4125336ded69ed4c26771c3d3703b955140546d0e05a0485bed11b2ae",
+      "bytes": 49439
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261105_223631_宇宙为什么存在.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_223631_宇宙为什么存在.packed.json",
+      "sha256": "bef75a181cdf1055c77f728740e73c73cdfc50044397d6c95e1c5aff9d1b899e",
+      "bytes": 388294
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261105_223631_宇宙为什么存在.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_223631_宇宙为什么存在.md",
+      "sha256": "c67baa54ebbc08c9334feaf23faf1be78506da335f8124b1b68df23f3edc87e7",
+      "bytes": 60708
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261105_221716_宇宙为什么存在.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_221716_宇宙为什么存在.packed.json",
+      "sha256": "1d42ba8d145b92c6e6f642be27997224bb7fb3b7cff80bb63fa1de673d25bcda",
+      "bytes": 423359
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261105_221716_宇宙为什么存在.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_221716_宇宙为什么存在.md",
+      "sha256": "e2be1feab7f1ea2a00477d3ddbbde3135dbaeed6ec9f9f1526bb1e444f956f9f",
+      "bytes": 66915
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261105_221329_宇宙为什么存在.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_221329_宇宙为什么存在.packed.json",
+      "sha256": "ca46f670a3cda64da13ea2bc8effa7971a17e2ceee629b1686381b303ec84d53",
+      "bytes": 230733
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261105_221329_宇宙为什么存在.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_221329_宇宙为什么存在.md",
+      "sha256": "c391f4c1d1738eb5e321cdf45d7baea55923bdee4ef4a4c84d454ba49c13a6c1",
+      "bytes": 45374
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261105_220820_宇宙为什么存在.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_220820_宇宙为什么存在.packed.json",
+      "sha256": "2091606548d7096dcfac8f243f7e0c1b42c48d721607486d43b48c99e85337d9",
+      "bytes": 146962
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261105_220820_宇宙为什么存在.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_220820_宇宙为什么存在.md",
+      "sha256": "ff2a80d7f972124b1355dcfa930a9b3e37aacbc32105f908b8cd9da304aee8e3",
+      "bytes": 17028
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261105_220753_宇宙为什么存在.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_220753_宇宙为什么存在.packed.json",
+      "sha256": "2f47d1f36610d1e99ae867f3fc6370d4bd6840be9bf99e6af4677c85885107e6",
+      "bytes": 232546
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261105_220753_宇宙为什么存在.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_220753_宇宙为什么存在.md",
+      "sha256": "d01ac61b9f96548f23581179f75e150424621598f8fa5481a1f1333b56c59138",
+      "bytes": 44229
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261105_220018_宇宙为什么存在.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_220018_宇宙为什么存在.packed.json",
+      "sha256": "c19010bf1ed60d25aeb0f510bd4c0bfbd8ca9c68a7c413a50eec08bfe1f38292",
+      "bytes": 237394
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261105_220018_宇宙为什么存在.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_220018_宇宙为什么存在.md",
+      "sha256": "e807a07792a0ba4950adad2ccb8dfd1a2c8f42bcbd6dc3be98f706e4da52a449",
+      "bytes": 47859
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261105_214146_宇宙为什么存在.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_214146_宇宙为什么存在.packed.json",
+      "sha256": "697b404a88c786c74bd33965a50d4746c1209f43ddc99ac2a740a25de1249136",
+      "bytes": 233637
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261105_214146_宇宙为什么存在.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_214146_宇宙为什么存在.md",
+      "sha256": "2bc5fc416104242b60f6efd51054653ff7ef77ddf87a822d9feb4119e93a5a7a",
+      "bytes": 47364
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261105_213941_宇宙为什么存在.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_213941_宇宙为什么存在.packed.json",
+      "sha256": "01e5cd16f980c0999935c27ba4dcfe348f55cc60ba4dcbf3f55a45af5a76e00d",
+      "bytes": 246034
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261105_213941_宇宙为什么存在.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_213941_宇宙为什么存在.md",
+      "sha256": "240e3f4916b6e158d38497ec1f37a3c45bac9611d85f2d445289eadb48d50480",
+      "bytes": 49359
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261105_213740_宇宙为什么存在.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_213740_宇宙为什么存在.packed.json",
+      "sha256": "acdc7a7e73568957647248ac335359c0a90d6a254e13da607407cf8f4ed11b53",
+      "bytes": 229158
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261105_213740_宇宙为什么存在.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_213740_宇宙为什么存在.md",
+      "sha256": "52fc945f2d296844b4a7924abc405b73d575882bd68783831bb13f36a5cbe085",
+      "bytes": 43445
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261105_213533_宇宙为什么存在.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_213533_宇宙为什么存在.packed.json",
+      "sha256": "f5d9edbaf61c1d609428a3d09ef669d1414acad51b8da926517ae63284800107",
+      "bytes": 241372
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261105_213533_宇宙为什么存在.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_213533_宇宙为什么存在.md",
+      "sha256": "6440677e554a4737f27dd41e17edcd483982e5b911960e4dbe2bdff686c6de5f",
+      "bytes": 47659
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261105_212622_宇宙为什么存在.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_212622_宇宙为什么存在.packed.json",
+      "sha256": "427165eb34ac6a7637a8cee86383c860b45d3d57e734c02b4cf496e7ebcbcd1a",
+      "bytes": 156693
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261105_212622_宇宙为什么存在.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_212622_宇宙为什么存在.md",
+      "sha256": "9a04b9ae6b70c053c8c216b1fe3dedc7b9f0b9f14ecef886e983d2cee8274cd5",
+      "bytes": 21745
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261105_212448_宇宙为什么存在.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_212448_宇宙为什么存在.packed.json",
+      "sha256": "5426ca14472f82d217f895b2f6e4c227ff1458230892b34ea3c1e29f68b96a0a",
+      "bytes": 242375
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261105_212448_宇宙为什么存在.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_212448_宇宙为什么存在.md",
+      "sha256": "a444a137fe4a8f6de2d1564d8277b604414b3840210e996629182b64bfec1134",
+      "bytes": 48285
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261105_212250_宇宙为什么存在.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_212250_宇宙为什么存在.packed.json",
+      "sha256": "c8ee5cc74a1889120149d8a7b0181cc1daf98d48812fe828df87773cc886773f",
+      "bytes": 183529
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261105_212250_宇宙为什么存在.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_212250_宇宙为什么存在.md",
+      "sha256": "76045710aa5755f9598e63092e227799173c2a11c0a50e01843295afd041f377",
+      "bytes": 34216
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261105_212055_宇宙为什么存在.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_212055_宇宙为什么存在.packed.json",
+      "sha256": "676f510dc9b087044854785933e0a4c1a18b80942d15306910c0f065d8d8b46d",
+      "bytes": 238888
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261105_212055_宇宙为什么存在.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_212055_宇宙为什么存在.md",
+      "sha256": "31386bd422d7a7208bd7da32be29d782c6efb38208e4512bd3385912d0ebc0ab",
+      "bytes": 47684
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261105_210056_宇宙为什么存在.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_210056_宇宙为什么存在.packed.json",
+      "sha256": "01967c58e52fe3055a0bec1fb007840712ec32856933ff3286c7bc0233948728",
+      "bytes": 289090
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261105_210056_宇宙为什么存在.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_210056_宇宙为什么存在.md",
+      "sha256": "08f7eadc8b6d03c315bb7ceacefa1bf1b015c8603e9196edf197299bec3518f9",
+      "bytes": 37720
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261105_205913_宇宙为什么存在.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261105_205913_宇宙为什么存在.packed.json",
+      "sha256": "3c174cb44a65f37714b093fabc2b2557bc3645bb0e1caf01e48a4bf9a2b654cc",
+      "bytes": 222279
+    },
+    {
+      "question": "宇宙为什么存在？",
+      "canonical": "20261106_073451_宇宙为什么存在.packed.json",
+      "source": "outputs\\20261105_205913_宇宙为什么存在.md",
+      "archive": "outputs\\_archive_duplicates\\20261105_205913_宇宙为什么存在.md",
+      "sha256": "437ca10e30149a04c743b985aba8bfb2d81d4f5644d1bc364a388485ef9245c2",
+      "bytes": 44065
+    },
+    {
+      "question": "如何保留退路？",
+      "canonical": "run_20261106_112344_6380_b0bf1039_如何保留退路.packed.json",
+      "source": "outputs\\run_20261106_085514_23648_93c9aac6_如何保留退路.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_085514_23648_93c9aac6_如何保留退路.packed.json",
+      "sha256": "a3528f814afaa9762af4521dc80cf469ee09f9f0ceaadfc6868ec835f1dc602c",
+      "bytes": 416702
+    },
+    {
+      "question": "如何保留退路？",
+      "canonical": "run_20261106_112344_6380_b0bf1039_如何保留退路.packed.json",
+      "source": "outputs\\run_20261106_085514_23648_93c9aac6_如何保留退路.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_085514_23648_93c9aac6_如何保留退路.md",
+      "sha256": "e046727527362ffed732709c1c95da3419d315b8d4387fbf33ab04c74abccb21",
+      "bytes": 63890
+    },
+    {
+      "question": "如何保留退路？",
+      "canonical": "run_20261106_112344_6380_b0bf1039_如何保留退路.packed.json",
+      "source": "outputs\\run_20261106_084645_26372_f03c4d93_如何保留退路.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_084645_26372_f03c4d93_如何保留退路.packed.json",
+      "sha256": "ff5109fb8033f05d1ea42713fef82dd58344a9ffe2609e9338d7b67967e4bf0f",
+      "bytes": 232062
+    },
+    {
+      "question": "如何保留退路？",
+      "canonical": "run_20261106_112344_6380_b0bf1039_如何保留退路.packed.json",
+      "source": "outputs\\run_20261106_084645_26372_f03c4d93_如何保留退路.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_084645_26372_f03c4d93_如何保留退路.md",
+      "sha256": "8defede6bffb64b0109cd3d7c3a4f04399d5a4340aff69fbdb523a6a4a2af281",
+      "bytes": 42521
+    },
+    {
+      "question": "如何保留退路？",
+      "canonical": "run_20261106_112344_6380_b0bf1039_如何保留退路.packed.json",
+      "source": "outputs\\20261106_000530_如何保留退路.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261106_000530_如何保留退路.packed.json",
+      "sha256": "95a87132e85e4c8056d20a8de07f251a5f3039a5aa5f9195c2a9c94a1d6eadd1",
+      "bytes": 394757
+    },
+    {
+      "question": "如何保留退路？",
+      "canonical": "run_20261106_112344_6380_b0bf1039_如何保留退路.packed.json",
+      "source": "outputs\\20261106_000530_如何保留退路.md",
+      "archive": "outputs\\_archive_duplicates\\20261106_000530_如何保留退路.md",
+      "sha256": "557c88ce2d3f9dd34f0dc51cdb4c387de7b51c402331f7a91fa662e13cd432b7",
+      "bytes": 58789
+    },
+    {
+      "question": "帧栈暂停恢复E2E",
+      "canonical": "20261106_124839_帧栈暂停恢复E2E.packed.json",
+      "source": "outputs\\20261106_124619_帧栈暂停恢复E2E.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261106_124619_帧栈暂停恢复E2E.packed.json",
+      "sha256": "c5a584304bc4833ccc2502695ead208884c6f9d8c749be39bbad87669fedcf77",
+      "bytes": 133489
+    },
+    {
+      "question": "帧栈暂停恢复E2E",
+      "canonical": "20261106_124839_帧栈暂停恢复E2E.packed.json",
+      "source": "outputs\\20261106_124619_帧栈暂停恢复E2E.md",
+      "archive": "outputs\\_archive_duplicates\\20261106_124619_帧栈暂停恢复E2E.md",
+      "sha256": "bd350fb748120ef88b9e4af5e24d516cc9390609632f0cdd7a5f68b8916bc7d8",
+      "bytes": 2642
+    },
+    {
+      "question": "帧栈暂停恢复E2E",
+      "canonical": "20261106_124839_帧栈暂停恢复E2E.packed.json",
+      "source": "outputs\\20261106_124619_帧栈暂停恢复E2E.legacy.md",
+      "archive": "outputs\\_archive_duplicates\\20261106_124619_帧栈暂停恢复E2E.legacy.md",
+      "sha256": "fa9251ad8e11de3f903c9cd6bf7bd5ff8065686eec87c2616b4bee27ea996b7a",
+      "bytes": 25063
+    },
+    {
+      "question": "帧栈修复后E2E",
+      "canonical": "20261106_130100_帧栈修复后E2E.packed.json",
+      "source": "outputs\\20261106_125838_帧栈修复后E2E.packed.json",
+      "archive": "outputs\\_archive_duplicates\\20261106_125838_帧栈修复后E2E.packed.json",
+      "sha256": "00c69b6201bdc1464d085133d4c1cb2c55e6d2caebf7a1d388d0ac98a290c602",
+      "bytes": 136528
+    },
+    {
+      "question": "帧栈修复后E2E",
+      "canonical": "20261106_130100_帧栈修复后E2E.packed.json",
+      "source": "outputs\\20261106_125838_帧栈修复后E2E.md",
+      "archive": "outputs\\_archive_duplicates\\20261106_125838_帧栈修复后E2E.md",
+      "sha256": "ca13c51cd206a69d759f6bb2f9cc2bf2095ab630e3481f1f146040b5f4e2c719",
+      "bytes": 2636
+    },
+    {
+      "question": "帧栈修复后E2E",
+      "canonical": "20261106_130100_帧栈修复后E2E.packed.json",
+      "source": "outputs\\20261106_125838_帧栈修复后E2E.legacy.md",
+      "archive": "outputs\\_archive_duplicates\\20261106_125838_帧栈修复后E2E.legacy.md",
+      "sha256": "672dd57ffd651e83266999c8eb892020bf641c1354187931a6308e42f2ab4558",
+      "bytes": 26364
+    },
+    {
+      "question": "并发场景A",
+      "canonical": "run_20261106_082617_7612_4b28fdb2_并发场景A.packed.json",
+      "source": "outputs\\run_20261106_082534_6240_b9800a67_并发场景A.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_082534_6240_b9800a67_并发场景A.packed.json",
+      "sha256": "5ac0cd1fde8837e5f30085a4e3d9466eb52c231ec47e4ed6b9b152e7fff6d41f",
+      "bytes": 213880
+    },
+    {
+      "question": "并发场景A",
+      "canonical": "run_20261106_082617_7612_4b28fdb2_并发场景A.packed.json",
+      "source": "outputs\\run_20261106_082534_6240_b9800a67_并发场景A.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_082534_6240_b9800a67_并发场景A.md",
+      "sha256": "f1a1d5c1c120c92df37389cb8cbf92b515e4f92716786864a2f1a9195cfb7a6b",
+      "bytes": 17124
+    },
+    {
+      "question": "并发场景A",
+      "canonical": "run_20261106_082617_7612_4b28fdb2_并发场景A.packed.json",
+      "source": "outputs\\run_20261106_082414_27880_a55ae5b2_并发场景A.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_082414_27880_a55ae5b2_并发场景A.packed.json",
+      "sha256": "57316c596610bae3c8eb16c527dd2a7b77994ffe5d3c4bc49c02d9d8f823f71e",
+      "bytes": 210847
+    },
+    {
+      "question": "并发场景A",
+      "canonical": "run_20261106_082617_7612_4b28fdb2_并发场景A.packed.json",
+      "source": "outputs\\run_20261106_082414_27880_a55ae5b2_并发场景A.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_082414_27880_a55ae5b2_并发场景A.md",
+      "sha256": "1390a3cedbb1e019a4081e6d0c5cfe8bcbd6e478c5421838e63e2e4a5848ead9",
+      "bytes": 17208
+    },
+    {
+      "question": "并发场景A",
+      "canonical": "run_20261106_082617_7612_4b28fdb2_并发场景A.packed.json",
+      "source": "outputs\\run_20261106_082331_25676_72b6dbaa_并发场景A.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_082331_25676_72b6dbaa_并发场景A.packed.json",
+      "sha256": "124f42b13e3cd2da889b703c5bea10edd9f4b631b37e31da3bdaa6b32d90753a",
+      "bytes": 210926
+    },
+    {
+      "question": "并发场景A",
+      "canonical": "run_20261106_082617_7612_4b28fdb2_并发场景A.packed.json",
+      "source": "outputs\\run_20261106_082331_25676_72b6dbaa_并发场景A.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_082331_25676_72b6dbaa_并发场景A.md",
+      "sha256": "83577b0801550da17029aae9bc9ebfe1faed0b910569f763132f152f7e8e48ae",
+      "bytes": 17213
+    },
+    {
+      "question": "并发场景B",
+      "canonical": "run_20261106_083518_18196_5a5110e4_并发场景B.packed.json",
+      "source": "outputs\\run_20261106_083141_18128_939364ab_并发场景B.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_083141_18128_939364ab_并发场景B.packed.json",
+      "sha256": "a1e37c5949a2299d6740872e6a08561705b3881886b4de4c415f5b3e9867deb1",
+      "bytes": 213785
+    },
+    {
+      "question": "并发场景B",
+      "canonical": "run_20261106_083518_18196_5a5110e4_并发场景B.packed.json",
+      "source": "outputs\\run_20261106_083141_18128_939364ab_并发场景B.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_083141_18128_939364ab_并发场景B.md",
+      "sha256": "e501a694d3b4d0172f60459ab22146bb1f37411da60a650d2bf89a927df95acf",
+      "bytes": 17337
+    },
+    {
+      "question": "并发场景B",
+      "canonical": "run_20261106_083518_18196_5a5110e4_并发场景B.packed.json",
+      "source": "outputs\\run_20261106_083122_22384_ac536076_并发场景B.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_083122_22384_ac536076_并发场景B.packed.json",
+      "sha256": "c7101eb1659ec7a9b7cd700cc5ff4aca01a896abd25c0ec26ba9c8576bc78cb5",
+      "bytes": 214726
+    },
+    {
+      "question": "并发场景B",
+      "canonical": "run_20261106_083518_18196_5a5110e4_并发场景B.packed.json",
+      "source": "outputs\\run_20261106_083122_22384_ac536076_并发场景B.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_083122_22384_ac536076_并发场景B.md",
+      "sha256": "4c5999d92ae6c70ce741fcf38894be8dfeb90d990a34875db0de2401297044ea",
+      "bytes": 17093
+    },
+    {
+      "question": "并发场景B",
+      "canonical": "run_20261106_083518_18196_5a5110e4_并发场景B.packed.json",
+      "source": "outputs\\run_20261106_083056_24160_919c8a6e_并发场景B.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_083056_24160_919c8a6e_并发场景B.packed.json",
+      "sha256": "aea8916744037d93b1c28a2c7011c269deba73667b6d03ea423dc16a163d3128",
+      "bytes": 214027
+    },
+    {
+      "question": "并发场景B",
+      "canonical": "run_20261106_083518_18196_5a5110e4_并发场景B.packed.json",
+      "source": "outputs\\run_20261106_083056_24160_919c8a6e_并发场景B.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_083056_24160_919c8a6e_并发场景B.md",
+      "sha256": "7ff634ff7f9f2e0b347427821d83f087f9fb13a52b3e68f71c6616c987d7c3f8",
+      "bytes": 17263
+    },
+    {
+      "question": "并发场景B",
+      "canonical": "run_20261106_083518_18196_5a5110e4_并发场景B.packed.json",
+      "source": "outputs\\run_20261106_083041_22620_e6aa4f6f_并发场景B.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_083041_22620_e6aa4f6f_并发场景B.packed.json",
+      "sha256": "44c8e696ad54d6b293347beb202a26888fda5a0814734b8ae96b335158521791",
+      "bytes": 212912
+    },
+    {
+      "question": "并发场景B",
+      "canonical": "run_20261106_083518_18196_5a5110e4_并发场景B.packed.json",
+      "source": "outputs\\run_20261106_083041_22620_e6aa4f6f_并发场景B.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_083041_22620_e6aa4f6f_并发场景B.md",
+      "sha256": "d21c1b530e2629f95ca2da6488d09ec471499a0b50a2494ac4ec50304592a7fb",
+      "bytes": 17228
+    },
+    {
+      "question": "并发场景B",
+      "canonical": "run_20261106_083518_18196_5a5110e4_并发场景B.packed.json",
+      "source": "outputs\\run_20261106_082617_27760_58c7290f_并发场景B.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_082617_27760_58c7290f_并发场景B.packed.json",
+      "sha256": "d957dbe3d485da5aae1fca6a25c6328a567950fd2181464e94461226e2dbfe0b",
+      "bytes": 212812
+    },
+    {
+      "question": "并发场景B",
+      "canonical": "run_20261106_083518_18196_5a5110e4_并发场景B.packed.json",
+      "source": "outputs\\run_20261106_082617_27760_58c7290f_并发场景B.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_082617_27760_58c7290f_并发场景B.md",
+      "sha256": "bb063f0327743e544610f8801001d4b68d57c7a5dd69d1a4b8d9130c2226d2eb",
+      "bytes": 17188
+    },
+    {
+      "question": "并发场景B",
+      "canonical": "run_20261106_083518_18196_5a5110e4_并发场景B.packed.json",
+      "source": "outputs\\run_20261106_082534_16508_41a266b7_并发场景B.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_082534_16508_41a266b7_并发场景B.packed.json",
+      "sha256": "319511570affe1a0782c5fcd3f72c2df8c0300331f49fafb58193b1942221c7e",
+      "bytes": 215095
+    },
+    {
+      "question": "并发场景B",
+      "canonical": "run_20261106_083518_18196_5a5110e4_并发场景B.packed.json",
+      "source": "outputs\\run_20261106_082534_16508_41a266b7_并发场景B.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_082534_16508_41a266b7_并发场景B.md",
+      "sha256": "4ec46cd3795326a7b4b60101773e469d4220064455428745abf0d861e3684664",
+      "bytes": 17488
+    },
+    {
+      "question": "并发场景B",
+      "canonical": "run_20261106_083518_18196_5a5110e4_并发场景B.packed.json",
+      "source": "outputs\\run_20261106_082414_14428_52a4e520_并发场景B.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_082414_14428_52a4e520_并发场景B.packed.json",
+      "sha256": "b5731db0d11167a9ecf4a5cf84a7e9fb9f18f7cdcbe2e5e00a5cacb4b3cc714f",
+      "bytes": 213189
+    },
+    {
+      "question": "并发场景B",
+      "canonical": "run_20261106_083518_18196_5a5110e4_并发场景B.packed.json",
+      "source": "outputs\\run_20261106_082414_14428_52a4e520_并发场景B.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_082414_14428_52a4e520_并发场景B.md",
+      "sha256": "5e3b9affeac5bd782a074e94308f74f9dbc447646a3000939e435d8967dc59b7",
+      "bytes": 17398
+    },
+    {
+      "question": "并发场景B",
+      "canonical": "run_20261106_083518_18196_5a5110e4_并发场景B.packed.json",
+      "source": "outputs\\run_20261106_082331_26324_8a3ea017_并发场景B.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_082331_26324_8a3ea017_并发场景B.packed.json",
+      "sha256": "441f65ebbc4206899136de923432f532b4f6e9b42d3ef835ada37472caf9c84a",
+      "bytes": 209440
+    },
+    {
+      "question": "并发场景B",
+      "canonical": "run_20261106_083518_18196_5a5110e4_并发场景B.packed.json",
+      "source": "outputs\\run_20261106_082331_26324_8a3ea017_并发场景B.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_082331_26324_8a3ea017_并发场景B.md",
+      "sha256": "908107366cb95b1bfc177d129d950aecdf8907fa8db000e599e5cc54245555d9",
+      "bytes": 17579
+    },
+    {
+      "question": "规则与创新如何相互塑造？",
+      "canonical": "run_20261106_112344_11232_5d845c28_规则与创新如何相互塑造.packed.json",
+      "source": "outputs\\run_20261106_104754_9084_21459f0b_规则与创新如何相互塑造.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_104754_9084_21459f0b_规则与创新如何相互塑造.packed.json",
+      "sha256": "fa22569f54297d56fae47d0df1e57ca73d8e252b06ea3346b2cf6d45fbeeb9d6",
+      "bytes": 401671
+    },
+    {
+      "question": "规则与创新如何相互塑造？",
+      "canonical": "run_20261106_112344_11232_5d845c28_规则与创新如何相互塑造.packed.json",
+      "source": "outputs\\run_20261106_104754_9084_21459f0b_规则与创新如何相互塑造.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_104754_9084_21459f0b_规则与创新如何相互塑造.md",
+      "sha256": "8b6748a9c13cd24792336502da378d6a01a20767156db3fb4e8a8329e7b03234",
+      "bytes": 8414
+    },
+    {
+      "question": "规则与创新如何相互塑造？",
+      "canonical": "run_20261106_112344_11232_5d845c28_规则与创新如何相互塑造.packed.json",
+      "source": "outputs\\run_20261106_104754_9084_21459f0b_规则与创新如何相互塑造.legacy.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_104754_9084_21459f0b_规则与创新如何相互塑造.legacy.md",
+      "sha256": "30e6c99d9c6ed9b72f576f0eaf312d275651cd278ca51ccfc13251df0e1ca15e",
+      "bytes": 62270
+    },
+    {
+      "question": "如何平衡探索与利用？",
+      "canonical": "run_20261106_113616_25928_2d1c1e7e_如何平衡探索与利用.packed.json",
+      "source": "outputs\\run_20261106_110840_19644_0af00270_如何平衡探索与利用.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_110840_19644_0af00270_如何平衡探索与利用.packed.json",
+      "sha256": "bf57fa453a79e2e71333fc593fe3d63a8eaa9d98cfac3e265be422f0e2f2bc60",
+      "bytes": 424897
+    },
+    {
+      "question": "如何平衡探索与利用？",
+      "canonical": "run_20261106_113616_25928_2d1c1e7e_如何平衡探索与利用.packed.json",
+      "source": "outputs\\run_20261106_110840_19644_0af00270_如何平衡探索与利用.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_110840_19644_0af00270_如何平衡探索与利用.md",
+      "sha256": "8d8efef6ec727c50366682b249b09352c34a7a8d85a0124d314be56d1e3c2408",
+      "bytes": 7782
+    },
+    {
+      "question": "如何平衡探索与利用？",
+      "canonical": "run_20261106_113616_25928_2d1c1e7e_如何平衡探索与利用.packed.json",
+      "source": "outputs\\run_20261106_110840_19644_0af00270_如何平衡探索与利用.legacy.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_110840_19644_0af00270_如何平衡探索与利用.legacy.md",
+      "sha256": "5520bb7dabca132180960c17826464e533d9de7458914fb6dbb6630f9f3ce801",
+      "bytes": 66945
+    },
+    {
+      "question": "如何平衡探索与利用？",
+      "canonical": "run_20261106_113616_25928_2d1c1e7e_如何平衡探索与利用.packed.json",
+      "source": "outputs\\run_20261106_105619_11828_c0c11f04_如何平衡探索与利用.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_105619_11828_c0c11f04_如何平衡探索与利用.packed.json",
+      "sha256": "2d9197bf5255bd243ce9bd6df50b506f98de6a8a70f5bb9aa337edb681e7e496",
+      "bytes": 236027
+    },
+    {
+      "question": "如何平衡探索与利用？",
+      "canonical": "run_20261106_113616_25928_2d1c1e7e_如何平衡探索与利用.packed.json",
+      "source": "outputs\\run_20261106_105619_11828_c0c11f04_如何平衡探索与利用.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_105619_11828_c0c11f04_如何平衡探索与利用.md",
+      "sha256": "4a2ba640d1ab7a314d3e72a32ab0d7b151b570c726cc0e3c3d8769b890c2b5a3",
+      "bytes": 4887
+    },
+    {
+      "question": "如何平衡探索与利用？",
+      "canonical": "run_20261106_113616_25928_2d1c1e7e_如何平衡探索与利用.packed.json",
+      "source": "outputs\\run_20261106_105619_11828_c0c11f04_如何平衡探索与利用.legacy.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_105619_11828_c0c11f04_如何平衡探索与利用.legacy.md",
+      "sha256": "938c0f20d2d8d30abc90ae3602c42d4183a4ad7690063288a382262029073500",
+      "bytes": 44489
+    },
+    {
+      "question": "城市热岛效应为何夜间更强？",
+      "canonical": "run_20261106_113616_26736_8c32de29_城市热岛效应为何夜间更强.packed.json",
+      "source": "outputs\\run_20261106_110840_4568_e08923da_城市热岛效应为何夜间更强.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_110840_4568_e08923da_城市热岛效应为何夜间更强.packed.json",
+      "sha256": "5039f9361b482b7c687dbb585da8f8a31f57b6c651bbe7d3f9e73ca5e01b9e2a",
+      "bytes": 406987
+    },
+    {
+      "question": "城市热岛效应为何夜间更强？",
+      "canonical": "run_20261106_113616_26736_8c32de29_城市热岛效应为何夜间更强.packed.json",
+      "source": "outputs\\run_20261106_110840_4568_e08923da_城市热岛效应为何夜间更强.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_110840_4568_e08923da_城市热岛效应为何夜间更强.md",
+      "sha256": "9713237b9a54f4a012126808917ef2a298614ad341b972caf282cdf8b86e4610",
+      "bytes": 8281
+    },
+    {
+      "question": "城市热岛效应为何夜间更强？",
+      "canonical": "run_20261106_113616_26736_8c32de29_城市热岛效应为何夜间更强.packed.json",
+      "source": "outputs\\run_20261106_110840_4568_e08923da_城市热岛效应为何夜间更强.legacy.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_110840_4568_e08923da_城市热岛效应为何夜间更强.legacy.md",
+      "sha256": "acd3e5c0310bdfcc33edfbb0d10a682e309880a1d1b1dec6651f360e070671ba",
+      "bytes": 66873
+    },
+    {
+      "question": "城市热岛效应为何夜间更强？",
+      "canonical": "run_20261106_113616_26736_8c32de29_城市热岛效应为何夜间更强.packed.json",
+      "source": "outputs\\run_20261106_105619_25224_eb2506aa_城市热岛效应为何夜间更强.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_105619_25224_eb2506aa_城市热岛效应为何夜间更强.packed.json",
+      "sha256": "d2ecc1f5948e3487079f72c1559cc42aef1c1776d548ce17b71f3a6332f11786",
+      "bytes": 239188
+    },
+    {
+      "question": "城市热岛效应为何夜间更强？",
+      "canonical": "run_20261106_113616_26736_8c32de29_城市热岛效应为何夜间更强.packed.json",
+      "source": "outputs\\run_20261106_105619_25224_eb2506aa_城市热岛效应为何夜间更强.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_105619_25224_eb2506aa_城市热岛效应为何夜间更强.md",
+      "sha256": "5dda762e210a00e266c5a3b275d7f67e59f1720e4645adfa9363f9e9c43c7e43",
+      "bytes": 4951
+    },
+    {
+      "question": "城市热岛效应为何夜间更强？",
+      "canonical": "run_20261106_113616_26736_8c32de29_城市热岛效应为何夜间更强.packed.json",
+      "source": "outputs\\run_20261106_105619_25224_eb2506aa_城市热岛效应为何夜间更强.legacy.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_105619_25224_eb2506aa_城市热岛效应为何夜间更强.legacy.md",
+      "sha256": "181cebcf38e808c0df5316ecb3aac239b778dd3dc0da3bbdc2b4852f91cec919",
+      "bytes": 47983
+    },
+    {
+      "question": "如何判断理论是否可证伪？",
+      "canonical": "run_20261106_113003_6056_8de055c1_如何判断理论是否可证伪.packed.json",
+      "source": "outputs\\run_20261106_110840_14700_fd896e61_如何判断理论是否可证伪.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_110840_14700_fd896e61_如何判断理论是否可证伪.packed.json",
+      "sha256": "44b30f2568130c76916ab4b56e524cd3c227a3c39541fdbacf110655a1477406",
+      "bytes": 405082
+    },
+    {
+      "question": "如何判断理论是否可证伪？",
+      "canonical": "run_20261106_113003_6056_8de055c1_如何判断理论是否可证伪.packed.json",
+      "source": "outputs\\run_20261106_110840_14700_fd896e61_如何判断理论是否可证伪.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_110840_14700_fd896e61_如何判断理论是否可证伪.md",
+      "sha256": "1bd38048cf92ae5c1eef62d54a2bf713f7ef0b0be21f8196c36e621d9b2ed76c",
+      "bytes": 8378
+    },
+    {
+      "question": "如何判断理论是否可证伪？",
+      "canonical": "run_20261106_113003_6056_8de055c1_如何判断理论是否可证伪.packed.json",
+      "source": "outputs\\run_20261106_110840_14700_fd896e61_如何判断理论是否可证伪.legacy.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_110840_14700_fd896e61_如何判断理论是否可证伪.legacy.md",
+      "sha256": "1e039470788ec2834f25a095400465ab78f5b281deeb92108e6468dece03beef",
+      "bytes": 62075
+    },
+    {
+      "question": "如何判断理论是否可证伪？",
+      "canonical": "run_20261106_113003_6056_8de055c1_如何判断理论是否可证伪.packed.json",
+      "source": "outputs\\run_20261106_105619_6528_2af7df5b_如何判断理论是否可证伪.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_105619_6528_2af7df5b_如何判断理论是否可证伪.packed.json",
+      "sha256": "9ee939d58529196e24de99f2bf0404ad8afa5c14c152b0548db7e59b311ad627",
+      "bytes": 231579
+    },
+    {
+      "question": "如何判断理论是否可证伪？",
+      "canonical": "run_20261106_113003_6056_8de055c1_如何判断理论是否可证伪.packed.json",
+      "source": "outputs\\run_20261106_105619_6528_2af7df5b_如何判断理论是否可证伪.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_105619_6528_2af7df5b_如何判断理论是否可证伪.md",
+      "sha256": "97d94e50daf74f83ce9f3da9f7f6d2ff2b516866b9cb805177388bc273ff7ae1",
+      "bytes": 5056
+    },
+    {
+      "question": "如何判断理论是否可证伪？",
+      "canonical": "run_20261106_113003_6056_8de055c1_如何判断理论是否可证伪.packed.json",
+      "source": "outputs\\run_20261106_105619_6528_2af7df5b_如何判断理论是否可证伪.legacy.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_105619_6528_2af7df5b_如何判断理论是否可证伪.legacy.md",
+      "sha256": "0cea676654f4409d0a6bdef3f4af6db42012192051f6986471e358a63c66c243",
+      "bytes": 43085
+    },
+    {
+      "question": "如何设计可恢复的工作流？",
+      "canonical": "run_20261106_113003_26204_8a08b837_如何设计可恢复的工作流.packed.json",
+      "source": "outputs\\run_20261106_110840_16028_7741c614_如何设计可恢复的工作流.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_110840_16028_7741c614_如何设计可恢复的工作流.packed.json",
+      "sha256": "29af059ac377123e5b9d1875440aa64efe52f6bdea019d1309e17a2865002491",
+      "bytes": 421076
+    },
+    {
+      "question": "如何设计可恢复的工作流？",
+      "canonical": "run_20261106_113003_26204_8a08b837_如何设计可恢复的工作流.packed.json",
+      "source": "outputs\\run_20261106_110840_16028_7741c614_如何设计可恢复的工作流.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_110840_16028_7741c614_如何设计可恢复的工作流.md",
+      "sha256": "b02c57812a01edf64c35afeb87c423612247c895c813b9ffadf9e500f771053b",
+      "bytes": 8372
+    },
+    {
+      "question": "如何设计可恢复的工作流？",
+      "canonical": "run_20261106_113003_26204_8a08b837_如何设计可恢复的工作流.packed.json",
+      "source": "outputs\\run_20261106_110840_16028_7741c614_如何设计可恢复的工作流.legacy.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_110840_16028_7741c614_如何设计可恢复的工作流.legacy.md",
+      "sha256": "1abc8eb8ab981fb8e4c6c87ba5d0981b4e30a6806a9c51ea0d31cd6cc4f6f6c9",
+      "bytes": 68207
+    },
+    {
+      "question": "如何设计可恢复的工作流？",
+      "canonical": "run_20261106_113003_26204_8a08b837_如何设计可恢复的工作流.packed.json",
+      "source": "outputs\\run_20261106_105619_7192_8c5270ea_如何设计可恢复的工作流.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_105619_7192_8c5270ea_如何设计可恢复的工作流.packed.json",
+      "sha256": "b87a5fc77776c7ecd126d2dd433e81c455a5dca50a36ff1393e5742d032c1bce",
+      "bytes": 247414
+    },
+    {
+      "question": "如何设计可恢复的工作流？",
+      "canonical": "run_20261106_113003_26204_8a08b837_如何设计可恢复的工作流.packed.json",
+      "source": "outputs\\run_20261106_105619_7192_8c5270ea_如何设计可恢复的工作流.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_105619_7192_8c5270ea_如何设计可恢复的工作流.md",
+      "sha256": "a6025c52ea8ba8f48157ad9130878621f25b9def4f372d7d90853571186c7277",
+      "bytes": 5032
+    },
+    {
+      "question": "如何设计可恢复的工作流？",
+      "canonical": "run_20261106_113003_26204_8a08b837_如何设计可恢复的工作流.packed.json",
+      "source": "outputs\\run_20261106_105619_7192_8c5270ea_如何设计可恢复的工作流.legacy.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_105619_7192_8c5270ea_如何设计可恢复的工作流.legacy.md",
+      "sha256": "71170e2e3691fc4ac1d687e5c17af07f2d9d414ba64c2177fe37e0c27eb7f8bb",
+      "bytes": 45658
+    },
+    {
+      "question": "为什么会出现群体极化？",
+      "canonical": "run_20261106_112344_21900_edfb4aa5_为什么会出现群体极化.packed.json",
+      "source": "outputs\\run_20261106_110220_20412_4ea693be_为什么会出现群体极化.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_110220_20412_4ea693be_为什么会出现群体极化.packed.json",
+      "sha256": "c961af6d4da86b1ad98e8d4cc490f8a90b12d532ad4ff803d4c60f112004844e",
+      "bytes": 434555
+    },
+    {
+      "question": "为什么会出现群体极化？",
+      "canonical": "run_20261106_112344_21900_edfb4aa5_为什么会出现群体极化.packed.json",
+      "source": "outputs\\run_20261106_110220_20412_4ea693be_为什么会出现群体极化.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_110220_20412_4ea693be_为什么会出现群体极化.md",
+      "sha256": "ffb7bf7a2177abab846091d0adcd8089a8976a57887617b02b6f8504c0edff66",
+      "bytes": 8265
+    },
+    {
+      "question": "为什么会出现群体极化？",
+      "canonical": "run_20261106_112344_21900_edfb4aa5_为什么会出现群体极化.packed.json",
+      "source": "outputs\\run_20261106_110220_20412_4ea693be_为什么会出现群体极化.legacy.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_110220_20412_4ea693be_为什么会出现群体极化.legacy.md",
+      "sha256": "2d2ad349680a6c9dc231e4d12370faf8d48f4c03fb6c53a6008ed0112e50883f",
+      "bytes": 74948
+    },
+    {
+      "question": "如何降低复杂系统风险？",
+      "canonical": "run_20261106_112344_10920_bec1dc08_如何降低复杂系统风险.packed.json",
+      "source": "outputs\\run_20261106_110220_28660_0de062fd_如何降低复杂系统风险.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_110220_28660_0de062fd_如何降低复杂系统风险.packed.json",
+      "sha256": "aee5b1a1be74eae36748d0297647a611982467daa9ca1f49659af1fc018365ec",
+      "bytes": 407596
+    },
+    {
+      "question": "如何降低复杂系统风险？",
+      "canonical": "run_20261106_112344_10920_bec1dc08_如何降低复杂系统风险.packed.json",
+      "source": "outputs\\run_20261106_110220_28660_0de062fd_如何降低复杂系统风险.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_110220_28660_0de062fd_如何降低复杂系统风险.md",
+      "sha256": "f2662321d73678694b93f40ee517dab75e796d8d67c091bb2c3591424111b9e5",
+      "bytes": 8410
+    },
+    {
+      "question": "如何降低复杂系统风险？",
+      "canonical": "run_20261106_112344_10920_bec1dc08_如何降低复杂系统风险.packed.json",
+      "source": "outputs\\run_20261106_110220_28660_0de062fd_如何降低复杂系统风险.legacy.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_110220_28660_0de062fd_如何降低复杂系统风险.legacy.md",
+      "sha256": "d025aa0e8b5eeb5c5498d5d8d8b1fd135407c35523c62a022bbe6cea842ceb76",
+      "bytes": 63311
+    },
+    {
+      "question": "如何评估一个方案是否可行？",
+      "canonical": "run_20261106_112344_12488_a3085c90_如何评估一个方案是否可行.packed.json",
+      "source": "outputs\\run_20261106_110220_3220_6b51ef03_如何评估一个方案是否可行.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_110220_3220_6b51ef03_如何评估一个方案是否可行.packed.json",
+      "sha256": "513b6559e2e00bfdf27ae06076e3fe94748d47859d5bb4e8f00fe772cc79a1a2",
+      "bytes": 416871
+    },
+    {
+      "question": "如何评估一个方案是否可行？",
+      "canonical": "run_20261106_112344_12488_a3085c90_如何评估一个方案是否可行.packed.json",
+      "source": "outputs\\run_20261106_110220_3220_6b51ef03_如何评估一个方案是否可行.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_110220_3220_6b51ef03_如何评估一个方案是否可行.md",
+      "sha256": "a9e061a786f0c7207e96fffe9209f7f00320a7e3f9f5600ca0bb71d56726b75b",
+      "bytes": 8449
+    },
+    {
+      "question": "如何评估一个方案是否可行？",
+      "canonical": "run_20261106_112344_12488_a3085c90_如何评估一个方案是否可行.packed.json",
+      "source": "outputs\\run_20261106_110220_3220_6b51ef03_如何评估一个方案是否可行.legacy.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_110220_3220_6b51ef03_如何评估一个方案是否可行.legacy.md",
+      "sha256": "25b41a67c21326efddfa28397f0f665faf0901fa3f744fec00810db2c394c78a",
+      "bytes": 69244
+    },
+    {
+      "question": "如何设计公平的分配机制？",
+      "canonical": "run_20261106_113003_13916_85cabc72_如何设计公平的分配机制.packed.json",
+      "source": "outputs\\run_20261106_110220_6116_05f58d73_如何设计公平的分配机制.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_110220_6116_05f58d73_如何设计公平的分配机制.packed.json",
+      "sha256": "f667f94a67d037c507550172d0cb2290ac2792f74e05c66c160581309ffac7b3",
+      "bytes": 408080
+    },
+    {
+      "question": "如何设计公平的分配机制？",
+      "canonical": "run_20261106_113003_13916_85cabc72_如何设计公平的分配机制.packed.json",
+      "source": "outputs\\run_20261106_110220_6116_05f58d73_如何设计公平的分配机制.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_110220_6116_05f58d73_如何设计公平的分配机制.md",
+      "sha256": "fd05625c2153c0be62126d3e50d5d8d5445240a98eac3f98c588e996a6d48d5b",
+      "bytes": 8344
+    },
+    {
+      "question": "如何设计公平的分配机制？",
+      "canonical": "run_20261106_113003_13916_85cabc72_如何设计公平的分配机制.packed.json",
+      "source": "outputs\\run_20261106_110220_6116_05f58d73_如何设计公平的分配机制.legacy.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_110220_6116_05f58d73_如何设计公平的分配机制.legacy.md",
+      "sha256": "1f556d886d0f4eb863ad503b90da9ee2a6d4f2e508e33c0b5784e6b4f783b8b0",
+      "bytes": 62366
+    },
+    {
+      "question": "组织如何平衡探索与利用？",
+      "canonical": "run_20261106_113003_23380_1294212c_组织如何平衡探索与利用.packed.json",
+      "source": "outputs\\run_20261106_110220_7988_01bb6d98_组织如何平衡探索与利用.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_110220_7988_01bb6d98_组织如何平衡探索与利用.packed.json",
+      "sha256": "df6870d67e5b1564bd740010a8dad2288939a0c009274ab274717c9bc07cb799",
+      "bytes": 420423
+    },
+    {
+      "question": "组织如何平衡探索与利用？",
+      "canonical": "run_20261106_113003_23380_1294212c_组织如何平衡探索与利用.packed.json",
+      "source": "outputs\\run_20261106_110220_7988_01bb6d98_组织如何平衡探索与利用.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_110220_7988_01bb6d98_组织如何平衡探索与利用.md",
+      "sha256": "509065aed03243ab262edeca999a26ff25de26bd1704aa3d7e739de81b44d40b",
+      "bytes": 8359
+    },
+    {
+      "question": "组织如何平衡探索与利用？",
+      "canonical": "run_20261106_113003_23380_1294212c_组织如何平衡探索与利用.packed.json",
+      "source": "outputs\\run_20261106_110220_7988_01bb6d98_组织如何平衡探索与利用.legacy.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_110220_7988_01bb6d98_组织如何平衡探索与利用.legacy.md",
+      "sha256": "23e28b69cfc3613df840adccca84ea0378e7a0132d8a094fa9d5e729ca4b2213",
+      "bytes": 68175
+    },
+    {
+      "question": "如何在不确定中决策？",
+      "canonical": "run_20261106_113003_3840_9d613075_如何在不确定中决策.packed.json",
+      "source": "outputs\\run_20261106_110220_8988_1916106a_如何在不确定中决策.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_110220_8988_1916106a_如何在不确定中决策.packed.json",
+      "sha256": "63392deb9f574dba6800424d9e2111f35815c9285b4f056f13b06822993ca291",
+      "bytes": 399964
+    },
+    {
+      "question": "如何在不确定中决策？",
+      "canonical": "run_20261106_113003_3840_9d613075_如何在不确定中决策.packed.json",
+      "source": "outputs\\run_20261106_110220_8988_1916106a_如何在不确定中决策.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_110220_8988_1916106a_如何在不确定中决策.md",
+      "sha256": "6999fb98b81f14468ae711f281798da7f05a5c601fd6696193547cd72095549c",
+      "bytes": 8407
+    },
+    {
+      "question": "如何在不确定中决策？",
+      "canonical": "run_20261106_113003_3840_9d613075_如何在不确定中决策.packed.json",
+      "source": "outputs\\run_20261106_110220_8988_1916106a_如何在不确定中决策.legacy.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_110220_8988_1916106a_如何在不确定中决策.legacy.md",
+      "sha256": "6c899e1de2bfd9ca170160569725401cb50c26efc02326d9039554ad285ba36d",
+      "bytes": 61260
+    },
+    {
+      "question": "如何管理长期项目的风险？",
+      "canonical": "run_20261106_113003_5512_50ebfb49_如何管理长期项目的风险.packed.json",
+      "source": "outputs\\run_20261106_110840_3256_12309091_如何管理长期项目的风险.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_110840_3256_12309091_如何管理长期项目的风险.packed.json",
+      "sha256": "de6f028870ebf07bb31ddc11d08810267c73a1a15dae0f1ef6cb9731a16717ef",
+      "bytes": 398627
+    },
+    {
+      "question": "如何管理长期项目的风险？",
+      "canonical": "run_20261106_113003_5512_50ebfb49_如何管理长期项目的风险.packed.json",
+      "source": "outputs\\run_20261106_110840_3256_12309091_如何管理长期项目的风险.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_110840_3256_12309091_如何管理长期项目的风险.md",
+      "sha256": "abd123ad11421a479fa0471f5085d5942ccb68d06cd026d45c0c27f77c18b78a",
+      "bytes": 8417
+    },
+    {
+      "question": "如何管理长期项目的风险？",
+      "canonical": "run_20261106_113003_5512_50ebfb49_如何管理长期项目的风险.packed.json",
+      "source": "outputs\\run_20261106_110840_3256_12309091_如何管理长期项目的风险.legacy.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_110840_3256_12309091_如何管理长期项目的风险.legacy.md",
+      "sha256": "5f56706344a9b65e9c035eb5588871a66bb024a3fffb36c855edfaae421eb78d",
+      "bytes": 60744
+    },
+    {
+      "question": "科学理论如何被证伪？",
+      "canonical": "run_20261106_113003_4352_6ec6c605_科学理论如何被证伪.packed.json",
+      "source": "outputs\\run_20261106_110840_3616_02ec87da_科学理论如何被证伪.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_110840_3616_02ec87da_科学理论如何被证伪.packed.json",
+      "sha256": "0670ce9f4dbd402be0b7356a15b0a4b20f87a743915345e777de716fbe301f66",
+      "bytes": 419614
+    },
+    {
+      "question": "科学理论如何被证伪？",
+      "canonical": "run_20261106_113003_4352_6ec6c605_科学理论如何被证伪.packed.json",
+      "source": "outputs\\run_20261106_110840_3616_02ec87da_科学理论如何被证伪.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_110840_3616_02ec87da_科学理论如何被证伪.md",
+      "sha256": "f8d0560db17af330c579d0637a3d5efdfcba68b14973de1f013312c9639faab9",
+      "bytes": 8307
+    },
+    {
+      "question": "科学理论如何被证伪？",
+      "canonical": "run_20261106_113003_4352_6ec6c605_科学理论如何被证伪.packed.json",
+      "source": "outputs\\run_20261106_110840_3616_02ec87da_科学理论如何被证伪.legacy.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_110840_3616_02ec87da_科学理论如何被证伪.legacy.md",
+      "sha256": "a1dcbf19ec61a26091d1f618a70b107d0a7a0e891602b2c5d4663ac33dfda3ee",
+      "bytes": 67059
+    },
+    {
+      "question": "如何减少认知偏差？",
+      "canonical": "run_20261106_113616_25664_ac6a88a7_如何减少认知偏差.packed.json",
+      "source": "outputs\\run_20261106_111506_10448_b47a4ce4_如何减少认知偏差.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_111506_10448_b47a4ce4_如何减少认知偏差.packed.json",
+      "sha256": "25b3fffaa006dc1891df7108056d89abc906cd8baad62781f2dedfe77d30022d",
+      "bytes": 382978
+    },
+    {
+      "question": "如何减少认知偏差？",
+      "canonical": "run_20261106_113616_25664_ac6a88a7_如何减少认知偏差.packed.json",
+      "source": "outputs\\run_20261106_111506_10448_b47a4ce4_如何减少认知偏差.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_111506_10448_b47a4ce4_如何减少认知偏差.md",
+      "sha256": "7ce08bf2ea896f00571c44d3a42533491d6bdef389d8049bd661a248a21f528f",
+      "bytes": 8334
+    },
+    {
+      "question": "如何减少认知偏差？",
+      "canonical": "run_20261106_113616_25664_ac6a88a7_如何减少认知偏差.packed.json",
+      "source": "outputs\\run_20261106_111506_10448_b47a4ce4_如何减少认知偏差.legacy.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_111506_10448_b47a4ce4_如何减少认知偏差.legacy.md",
+      "sha256": "93d103556d8615421fbb7e952d6df66822f263927249c7b591dfcca61a79ac45",
+      "bytes": 58947
+    },
+    {
+      "question": "为什么制度会僵化？",
+      "canonical": "run_20261106_113616_9168_947afda5_为什么制度会僵化.packed.json",
+      "source": "outputs\\run_20261106_111506_11828_b6956891_为什么制度会僵化.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_111506_11828_b6956891_为什么制度会僵化.packed.json",
+      "sha256": "8fe05885793210b7ec182527a2ab5a1c2e2f46b8ebd219cddf44729314efa759",
+      "bytes": 429139
+    },
+    {
+      "question": "为什么制度会僵化？",
+      "canonical": "run_20261106_113616_9168_947afda5_为什么制度会僵化.packed.json",
+      "source": "outputs\\run_20261106_111506_11828_b6956891_为什么制度会僵化.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_111506_11828_b6956891_为什么制度会僵化.md",
+      "sha256": "02d9086ef8f9ed9c0f9f0321521a46baa539945943385fa0d7125917e8cd2ad5",
+      "bytes": 8342
+    },
+    {
+      "question": "为什么制度会僵化？",
+      "canonical": "run_20261106_113616_9168_947afda5_为什么制度会僵化.packed.json",
+      "source": "outputs\\run_20261106_111506_11828_b6956891_为什么制度会僵化.legacy.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_111506_11828_b6956891_为什么制度会僵化.legacy.md",
+      "sha256": "c949ff547b5e30423b3f456d502a6d5270334b190a722b75492ab1991ceb7a2e",
+      "bytes": 75147
+    },
+    {
+      "question": "如何衡量一个社会的信任水平？",
+      "canonical": "run_20261106_113616_28092_cad59f88_如何衡量一个社会的信任水平.packed.json",
+      "source": "outputs\\run_20261106_111506_25848_c3147a69_如何衡量一个社会的信任水平.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_111506_25848_c3147a69_如何衡量一个社会的信任水平.packed.json",
+      "sha256": "bbac24a7df0876aaea47da83f0e6ce18ee91a8fcf4b75538a8c18fdb61276cec",
+      "bytes": 403962
+    },
+    {
+      "question": "如何衡量一个社会的信任水平？",
+      "canonical": "run_20261106_113616_28092_cad59f88_如何衡量一个社会的信任水平.packed.json",
+      "source": "outputs\\run_20261106_111506_25848_c3147a69_如何衡量一个社会的信任水平.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_111506_25848_c3147a69_如何衡量一个社会的信任水平.md",
+      "sha256": "5443dba6e165180d7efb8b34bb2a4fe25e7a4c698a0cf20d784ce0bc061dd8d8",
+      "bytes": 8437
+    },
+    {
+      "question": "如何衡量一个社会的信任水平？",
+      "canonical": "run_20261106_113616_28092_cad59f88_如何衡量一个社会的信任水平.packed.json",
+      "source": "outputs\\run_20261106_111506_25848_c3147a69_如何衡量一个社会的信任水平.legacy.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_111506_25848_c3147a69_如何衡量一个社会的信任水平.legacy.md",
+      "sha256": "dad142c260b4455234b703e51684edd65b8a1f02f47c88e63590f56dfde13e07",
+      "bytes": 66727
+    },
+    {
+      "question": "如何设计有效的反馈循环？",
+      "canonical": "run_20261106_113616_13152_bdff1cd0_如何设计有效的反馈循环.packed.json",
+      "source": "outputs\\run_20261106_111506_26004_58468be0_如何设计有效的反馈循环.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_111506_26004_58468be0_如何设计有效的反馈循环.packed.json",
+      "sha256": "ee22e89e5d2852a6da5379945a066ae18137acb23451b6f3d2fdd5e4cb8a583d",
+      "bytes": 424344
+    },
+    {
+      "question": "如何设计有效的反馈循环？",
+      "canonical": "run_20261106_113616_13152_bdff1cd0_如何设计有效的反馈循环.packed.json",
+      "source": "outputs\\run_20261106_111506_26004_58468be0_如何设计有效的反馈循环.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_111506_26004_58468be0_如何设计有效的反馈循环.md",
+      "sha256": "15976bb5c1d4a96ba265399f1d9ddefc0c3f25a0426aaf9ac045ccb45c61b8bb",
+      "bytes": 8386
+    },
+    {
+      "question": "如何设计有效的反馈循环？",
+      "canonical": "run_20261106_113616_13152_bdff1cd0_如何设计有效的反馈循环.packed.json",
+      "source": "outputs\\run_20261106_111506_26004_58468be0_如何设计有效的反馈循环.legacy.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_111506_26004_58468be0_如何设计有效的反馈循环.legacy.md",
+      "sha256": "f1c1c1260371277eaae069ece2d0cb4d19553f54ac3712041ad4391593c51c74",
+      "bytes": 65225
+    },
+    {
+      "question": "DeepSeek Harness 是什么？",
+      "canonical": "run_20261106_141212_15872_cf19efd2_DeepSeekHarness是什么.packed.json",
+      "source": "outputs\\run_20261106_141124_15872_cbc40b2d_DeepSeekHarness是什么.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_141124_15872_cbc40b2d_DeepSeekHarness是什么.packed.json",
+      "sha256": "fe33887f1a6473bb8e8aa025f1eab320787d081fec7674f7bb8b68e38f73a6d2",
+      "bytes": 216783
+    },
+    {
+      "question": "DeepSeek Harness 是什么？",
+      "canonical": "run_20261106_141212_15872_cf19efd2_DeepSeekHarness是什么.packed.json",
+      "source": "outputs\\run_20261106_141124_15872_cbc40b2d_DeepSeekHarness是什么.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_141124_15872_cbc40b2d_DeepSeekHarness是什么.md",
+      "sha256": "72892a5543962afd878c14dfce0370e205207082ad68d8c654bbc6fcedfe5498",
+      "bytes": 2730
+    },
+    {
+      "question": "DeepSeek Harness 是什么？",
+      "canonical": "run_20261106_141212_15872_cf19efd2_DeepSeekHarness是什么.packed.json",
+      "source": "outputs\\run_20261106_141124_15872_cbc40b2d_DeepSeekHarness是什么.legacy.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_141124_15872_cbc40b2d_DeepSeekHarness是什么.legacy.md",
+      "sha256": "c6a3fb52b9977e41d5f94f43f6057781740f6d3ae89e2b47020d9d531c2c67a0",
+      "bytes": 18301
+    },
+    {
+      "question": "DeepSeek Harness 是什么？",
+      "canonical": "run_20261106_141212_15872_cf19efd2_DeepSeekHarness是什么.packed.json",
+      "source": "outputs\\run_20261106_141031_23076_0465a09e_DeepSeekHarness是什么.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_141031_23076_0465a09e_DeepSeekHarness是什么.packed.json",
+      "sha256": "5b02893357c69b17feaeae19767a5ee7e14b243cfe13959750c3ee2eae25ac5b",
+      "bytes": 227566
+    },
+    {
+      "question": "DeepSeek Harness 是什么？",
+      "canonical": "run_20261106_141212_15872_cf19efd2_DeepSeekHarness是什么.packed.json",
+      "source": "outputs\\run_20261106_141031_23076_0465a09e_DeepSeekHarness是什么.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_141031_23076_0465a09e_DeepSeekHarness是什么.md",
+      "sha256": "029ae0fc39d92811f365b82172b43ae763911e5232068b96c36ef910254f20c8",
+      "bytes": 3086
+    },
+    {
+      "question": "DeepSeek Harness 是什么？",
+      "canonical": "run_20261106_141212_15872_cf19efd2_DeepSeekHarness是什么.packed.json",
+      "source": "outputs\\run_20261106_141031_23076_0465a09e_DeepSeekHarness是什么.legacy.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_141031_23076_0465a09e_DeepSeekHarness是什么.legacy.md",
+      "sha256": "8a30136fea088cfc4038d43f62e2e4448a4485b82ddbb7ff10d6b09e9b8f0820",
+      "bytes": 19651
+    },
+    {
+      "question": "DeepSeek Harness 是什么？",
+      "canonical": "run_20261106_141212_15872_cf19efd2_DeepSeekHarness是什么.packed.json",
+      "source": "outputs\\run_20261106_140944_23076_b7dba9ee_DeepSeekHarness是什么.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_140944_23076_b7dba9ee_DeepSeekHarness是什么.packed.json",
+      "sha256": "8f078424d554db93a9f1bc7d31235f54a4de3e37692f2bff3e4122be1d7aaaa9",
+      "bytes": 218850
+    },
+    {
+      "question": "DeepSeek Harness 是什么？",
+      "canonical": "run_20261106_141212_15872_cf19efd2_DeepSeekHarness是什么.packed.json",
+      "source": "outputs\\run_20261106_140944_23076_b7dba9ee_DeepSeekHarness是什么.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_140944_23076_b7dba9ee_DeepSeekHarness是什么.md",
+      "sha256": "8e1e770df8496d0085c48cf001b099d527e5d8415098a8f0964f3b0e0bdd01d2",
+      "bytes": 2730
+    },
+    {
+      "question": "DeepSeek Harness 是什么？",
+      "canonical": "run_20261106_141212_15872_cf19efd2_DeepSeekHarness是什么.packed.json",
+      "source": "outputs\\run_20261106_140944_23076_b7dba9ee_DeepSeekHarness是什么.legacy.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_140944_23076_b7dba9ee_DeepSeekHarness是什么.legacy.md",
+      "sha256": "517a49487902701f6c0892944cf8c6ccc7095ecb3f9388ab4339d2ca0b030a75",
+      "bytes": 18355
+    },
+    {
+      "question": "DeepSeek Harness 是什么？",
+      "canonical": "run_20261106_141212_15872_cf19efd2_DeepSeekHarness是什么.packed.json",
+      "source": "outputs\\run_20261106_140857_23332_e37dc20a_DeepSeekHarness是什么.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_140857_23332_e37dc20a_DeepSeekHarness是什么.packed.json",
+      "sha256": "bcf994745ad491280c12530e2ab3f5846d5156699cbf3bca8e3d73115de38cce",
+      "bytes": 229919
+    },
+    {
+      "question": "DeepSeek Harness 是什么？",
+      "canonical": "run_20261106_141212_15872_cf19efd2_DeepSeekHarness是什么.packed.json",
+      "source": "outputs\\run_20261106_140857_23332_e37dc20a_DeepSeekHarness是什么.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_140857_23332_e37dc20a_DeepSeekHarness是什么.md",
+      "sha256": "9108afe56ae4fba9bd5592d4edd44196da67f409fc6a24a71b021fb09b79c625",
+      "bytes": 3085
+    },
+    {
+      "question": "DeepSeek Harness 是什么？",
+      "canonical": "run_20261106_141212_15872_cf19efd2_DeepSeekHarness是什么.packed.json",
+      "source": "outputs\\run_20261106_140857_23332_e37dc20a_DeepSeekHarness是什么.legacy.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_140857_23332_e37dc20a_DeepSeekHarness是什么.legacy.md",
+      "sha256": "ac105506f261d5de18725bb82bf9081c50805a0ca2b29b16f3f00040bff5587a",
+      "bytes": 19379
+    },
+    {
+      "question": "DeepSeek Harness 是什么？",
+      "canonical": "run_20261106_141212_15872_cf19efd2_DeepSeekHarness是什么.packed.json",
+      "source": "outputs\\run_20261106_140830_23332_ab38aafa_DeepSeekHarness是什么.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_140830_23332_ab38aafa_DeepSeekHarness是什么.packed.json",
+      "sha256": "5d23434758867a975ceae6a225e6faf9557e362625328edd6ec7b290eaf8248a",
+      "bytes": 216405
+    },
+    {
+      "question": "DeepSeek Harness 是什么？",
+      "canonical": "run_20261106_141212_15872_cf19efd2_DeepSeekHarness是什么.packed.json",
+      "source": "outputs\\run_20261106_140830_23332_ab38aafa_DeepSeekHarness是什么.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_140830_23332_ab38aafa_DeepSeekHarness是什么.md",
+      "sha256": "0b07f0d16efdc267a48851cd4c81e1af63fba82566fd165a494f9465280eab83",
+      "bytes": 2729
+    },
+    {
+      "question": "DeepSeek Harness 是什么？",
+      "canonical": "run_20261106_141212_15872_cf19efd2_DeepSeekHarness是什么.packed.json",
+      "source": "outputs\\run_20261106_140830_23332_ab38aafa_DeepSeekHarness是什么.legacy.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_140830_23332_ab38aafa_DeepSeekHarness是什么.legacy.md",
+      "sha256": "32e298cb513d2db79f5f6b1fd1a15451bf6748953de960cfc7b25266d19a4997",
+      "bytes": 18287
+    },
+    {
+      "question": "DeepSeek Harness 是什么？",
+      "canonical": "run_20261106_141212_15872_cf19efd2_DeepSeekHarness是什么.packed.json",
+      "source": "outputs\\run_20261106_140749_7520_9df78703_DeepSeekHarness是什么.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_140749_7520_9df78703_DeepSeekHarness是什么.packed.json",
+      "sha256": "5db7ca240461e672168b83b186235f0d7efd1359e9dd6dccea5e9309c24eda3b",
+      "bytes": 226099
+    },
+    {
+      "question": "DeepSeek Harness 是什么？",
+      "canonical": "run_20261106_141212_15872_cf19efd2_DeepSeekHarness是什么.packed.json",
+      "source": "outputs\\run_20261106_140749_7520_9df78703_DeepSeekHarness是什么.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_140749_7520_9df78703_DeepSeekHarness是什么.md",
+      "sha256": "78dd9bdd2c9a6846aaff654247c283df6071f8583ffd0ec60abd6f6daab29d20",
+      "bytes": 3084
+    },
+    {
+      "question": "DeepSeek Harness 是什么？",
+      "canonical": "run_20261106_141212_15872_cf19efd2_DeepSeekHarness是什么.packed.json",
+      "source": "outputs\\run_20261106_140749_7520_9df78703_DeepSeekHarness是什么.legacy.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_140749_7520_9df78703_DeepSeekHarness是什么.legacy.md",
+      "sha256": "d1d6b2344a5de3e54dfd1a54e66db699490ccb4c7999cd8aff689431e31c266a",
+      "bytes": 19833
+    },
+    {
+      "question": "DeepSeek Harness 是什么？",
+      "canonical": "run_20261106_141212_15872_cf19efd2_DeepSeekHarness是什么.packed.json",
+      "source": "outputs\\run_20261106_140718_7520_753d2c8f_DeepSeekHarness是什么.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_140718_7520_753d2c8f_DeepSeekHarness是什么.packed.json",
+      "sha256": "ffdd9e29ab34c67622e8595cb51a5ee3949f71a912b41e54752ef6274cbfd921",
+      "bytes": 214086
+    },
+    {
+      "question": "DeepSeek Harness 是什么？",
+      "canonical": "run_20261106_141212_15872_cf19efd2_DeepSeekHarness是什么.packed.json",
+      "source": "outputs\\run_20261106_140718_7520_753d2c8f_DeepSeekHarness是什么.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_140718_7520_753d2c8f_DeepSeekHarness是什么.md",
+      "sha256": "44cd7bd6bc558dbe1287d92980200701705e1fbd441d03a2a73c1c4670180c1a",
+      "bytes": 2727
+    },
+    {
+      "question": "DeepSeek Harness 是什么？",
+      "canonical": "run_20261106_141212_15872_cf19efd2_DeepSeekHarness是什么.packed.json",
+      "source": "outputs\\run_20261106_140718_7520_753d2c8f_DeepSeekHarness是什么.legacy.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_140718_7520_753d2c8f_DeepSeekHarness是什么.legacy.md",
+      "sha256": "86c861038830239e1f7721bfdfbc405b3688d5c520f8382806920c6928df6147",
+      "bytes": 18253
+    },
+    {
+      "question": "如何设计 DeepSeek Harness 的可恢复工作流？",
+      "canonical": "run_20261106_141708_24476_deaae367_如何设计DeepSeekHarnes.packed.json",
+      "source": "outputs\\run_20261106_141631_24476_249b0760_如何设计DeepSeekHarnes.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_141631_24476_249b0760_如何设计DeepSeekHarnes.packed.json",
+      "sha256": "4a441f9b3473c7d836068869051f2a1c441b7a54cdf905b03b45e721cffbe698",
+      "bytes": 252427
+    },
+    {
+      "question": "如何设计 DeepSeek Harness 的可恢复工作流？",
+      "canonical": "run_20261106_141708_24476_deaae367_如何设计DeepSeekHarnes.packed.json",
+      "source": "outputs\\run_20261106_141631_24476_249b0760_如何设计DeepSeekHarnes.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_141631_24476_249b0760_如何设计DeepSeekHarnes.md",
+      "sha256": "19ad333b429cc1e6f77b634ddccf8b22231500e942ba0809fccd6800bc9f7668",
+      "bytes": 2781
+    },
+    {
+      "question": "如何设计 DeepSeek Harness 的可恢复工作流？",
+      "canonical": "run_20261106_141708_24476_deaae367_如何设计DeepSeekHarnes.packed.json",
+      "source": "outputs\\run_20261106_141631_24476_249b0760_如何设计DeepSeekHarnes.legacy.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_141631_24476_249b0760_如何设计DeepSeekHarnes.legacy.md",
+      "sha256": "b50caeb247973a5ac792f7583ad64d55cba04a2bcf479f76290aaac31db68d18",
+      "bytes": 18145
+    },
+    {
+      "question": "如何设计 DeepSeek Harness 的可恢复工作流？",
+      "canonical": "run_20261106_141708_24476_deaae367_如何设计DeepSeekHarnes.packed.json",
+      "source": "outputs\\run_20261106_141559_6460_41900621_如何设计DeepSeekHarnes.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_141559_6460_41900621_如何设计DeepSeekHarnes.packed.json",
+      "sha256": "6ccfe8657a2e7ed28be1c74f6084fbdc31f04eec46dd99d2304663d5ee16cc4c",
+      "bytes": 263508
+    },
+    {
+      "question": "如何设计 DeepSeek Harness 的可恢复工作流？",
+      "canonical": "run_20261106_141708_24476_deaae367_如何设计DeepSeekHarnes.packed.json",
+      "source": "outputs\\run_20261106_141559_6460_41900621_如何设计DeepSeekHarnes.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_141559_6460_41900621_如何设计DeepSeekHarnes.md",
+      "sha256": "2e92d452cfe04a0be32ca2f59c016a7949c6d55e8269e2680ba18d8f94737608",
+      "bytes": 3136
+    },
+    {
+      "question": "如何设计 DeepSeek Harness 的可恢复工作流？",
+      "canonical": "run_20261106_141708_24476_deaae367_如何设计DeepSeekHarnes.packed.json",
+      "source": "outputs\\run_20261106_141559_6460_41900621_如何设计DeepSeekHarnes.legacy.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_141559_6460_41900621_如何设计DeepSeekHarnes.legacy.md",
+      "sha256": "83d4683b665691f26ab8b868a0203fd7e3f6d4103dde3eed840168684d397eb0",
+      "bytes": 19189
+    },
+    {
+      "question": "如何设计 DeepSeek Harness 的可恢复工作流？",
+      "canonical": "run_20261106_141708_24476_deaae367_如何设计DeepSeekHarnes.packed.json",
+      "source": "outputs\\run_20261106_141514_6460_c256a2ef_如何设计DeepSeekHarnes.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_141514_6460_c256a2ef_如何设计DeepSeekHarnes.packed.json",
+      "sha256": "9826aa73c32049b99650849a9c9de60fe249e75fe59effeacf072d72c98e09b9",
+      "bytes": 247769
+    },
+    {
+      "question": "如何设计 DeepSeek Harness 的可恢复工作流？",
+      "canonical": "run_20261106_141708_24476_deaae367_如何设计DeepSeekHarnes.packed.json",
+      "source": "outputs\\run_20261106_141514_6460_c256a2ef_如何设计DeepSeekHarnes.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_141514_6460_c256a2ef_如何设计DeepSeekHarnes.md",
+      "sha256": "950815529dd6c62060699d1968bce630bedbe97c9c6fa402d28bf38457014a82",
+      "bytes": 2779
+    },
+    {
+      "question": "如何设计 DeepSeek Harness 的可恢复工作流？",
+      "canonical": "run_20261106_141708_24476_deaae367_如何设计DeepSeekHarnes.packed.json",
+      "source": "outputs\\run_20261106_141514_6460_c256a2ef_如何设计DeepSeekHarnes.legacy.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_141514_6460_c256a2ef_如何设计DeepSeekHarnes.legacy.md",
+      "sha256": "695177e1aab588524312a228d1b5c637eaf75cb9630ccfe40faa5314e5da56e3",
+      "bytes": 18063
+    },
+    {
+      "question": "如何设计 DeepSeek Harness 的可恢复工作流？",
+      "canonical": "run_20261106_141708_24476_deaae367_如何设计DeepSeekHarnes.packed.json",
+      "source": "outputs\\run_20261106_141420_17640_b25d200e_如何设计DeepSeekHarnes.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_141420_17640_b25d200e_如何设计DeepSeekHarnes.packed.json",
+      "sha256": "23ed46bee58ddc3949c29dc271b13cf8eccb3187975592060ab7076f1519596c",
+      "bytes": 258638
+    },
+    {
+      "question": "如何设计 DeepSeek Harness 的可恢复工作流？",
+      "canonical": "run_20261106_141708_24476_deaae367_如何设计DeepSeekHarnes.packed.json",
+      "source": "outputs\\run_20261106_141420_17640_b25d200e_如何设计DeepSeekHarnes.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_141420_17640_b25d200e_如何设计DeepSeekHarnes.md",
+      "sha256": "b38fb9f63b40d6bc0e288e1e478c489f21b70302223ba0ed7fd8234da3338ae0",
+      "bytes": 3138
+    },
+    {
+      "question": "如何设计 DeepSeek Harness 的可恢复工作流？",
+      "canonical": "run_20261106_141708_24476_deaae367_如何设计DeepSeekHarnes.packed.json",
+      "source": "outputs\\run_20261106_141420_17640_b25d200e_如何设计DeepSeekHarnes.legacy.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_141420_17640_b25d200e_如何设计DeepSeekHarnes.legacy.md",
+      "sha256": "27a46a4f2b0cad899f595a44c2c809dcb0d2d49af720d0978dfb109c9077f9b0",
+      "bytes": 19449
+    },
+    {
+      "question": "如何设计 DeepSeek Harness 的可恢复工作流？",
+      "canonical": "run_20261106_141708_24476_deaae367_如何设计DeepSeekHarnes.packed.json",
+      "source": "outputs\\run_20261106_141315_17640_5ac61ca2_如何设计DeepSeekHarnes.packed.json",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_141315_17640_5ac61ca2_如何设计DeepSeekHarnes.packed.json",
+      "sha256": "985b6fd2dca9c82a44da61d98e5c398978ff6ee082599c4dbe1325f1caa9622c",
+      "bytes": 220018
+    },
+    {
+      "question": "如何设计 DeepSeek Harness 的可恢复工作流？",
+      "canonical": "run_20261106_141708_24476_deaae367_如何设计DeepSeekHarnes.packed.json",
+      "source": "outputs\\run_20261106_141315_17640_5ac61ca2_如何设计DeepSeekHarnes.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_141315_17640_5ac61ca2_如何设计DeepSeekHarnes.md",
+      "sha256": "353c66dd100cd0f0bd7c998966c76d964a6a4c8f7318be0d185058264c0349bf",
+      "bytes": 2781
+    },
+    {
+      "question": "如何设计 DeepSeek Harness 的可恢复工作流？",
+      "canonical": "run_20261106_141708_24476_deaae367_如何设计DeepSeekHarnes.packed.json",
+      "source": "outputs\\run_20261106_141315_17640_5ac61ca2_如何设计DeepSeekHarnes.legacy.md",
+      "archive": "outputs\\_archive_duplicates\\run_20261106_141315_17640_5ac61ca2_如何设计DeepSeekHarnes.legacy.md",
+      "sha256": "0b27bd40488306d92fa8e3148e79a3d91b594f29fa430b36588c8a88c2c09f1d",
+      "bytes": 17870
+    }
+  ]
+}

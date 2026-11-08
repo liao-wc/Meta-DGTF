@@ -17,4 +17,12 @@ assert any(x.get('run_id')=='20261108_090306' and x.get('empty_answer_excerpt') 
 clean=json.loads((ROOT/'docs/audit_tmp_cleanup_latest.json').read_text(encoding='utf-8'))
 assert clean['bytes_after'] < clean['initial_measured_bytes']
 assert clean['bytes_after'] < 150*1024*1024
+
+assert r['decisions']['pack_only']=='A_keep_readonly_structured', r['decisions']
+assert r['decisions']['md_only']=='A_keep_legacy', r['decisions']
+assert r['decisions']['duplicates']=='B_archive_old_duplicates_except_test_fixtures', r['decisions']
+assert r['duplicate_archive'].get('apply') is True and int(r['duplicate_archive'].get('files') or 0)>0
+assert int(r['answer_ready_false_review'].get('total') or 0)>=353
+assert int(r['abnormal_run_review'].get('total') or 0)>=20
+
 print('TOTAL 0 FAIL data/audit hygiene reports')

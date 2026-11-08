@@ -23,6 +23,19 @@ def _size_dir(p: Path) -> int:
         return 0
 
 
+def _load_json(p: Path):
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def _review_summary(p: Path):
+    d = _load_json(p)
+    return {"schema": d.get("schema"), "total": d.get("total"),
+            "categories": d.get("categories"), "decisions": d.get("decisions")} if d else {}
+
+
 def build(limit: int = 80) -> dict:
     packs = sorted(OUT.glob("*.packed.json"))
     mds = sorted(OUT.glob("*.md"))
@@ -92,6 +105,18 @@ def build(limit: int = 80) -> dict:
             "note": "历史签署记录只读注解；不改签名/账本。",
         },
         "audit_tmp": {"bytes": _size_dir(ROOT / "_audit_tmp")},
+        "duplicate_archive": _load_json(DOCS / "output_duplicates_archive_latest.json"),
+        "test_fixture_restore": _review_summary(DOCS / "test_fixture_restore_latest.json"),
+        "answer_ready_false_review": _review_summary(DOCS / "answer_ready_false_review_latest.json"),
+        "abnormal_run_review": _review_summary(DOCS / "abnormal_run_review_latest.json"),
+        "decisions": {
+            "pack_only": "A_keep_readonly_structured",
+            "md_only": "A_keep_legacy",
+            "duplicates": "B_archive_old_duplicates_except_test_fixtures",
+            "test_fixtures": "restored_from_archive_for_gate_only",
+            "answer_ready_false": "reviewed_by_reason",
+            "abnormal_runs": "reviewed_by_log",
+        },
         "recommendations": [
             "pack-only / md-only 只做分类，不相互伪造",
             "重复题按 canonical 展示，原文件保留",

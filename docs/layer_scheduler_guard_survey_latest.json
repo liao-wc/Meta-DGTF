@@ -1,7 +1,7 @@
 {
  "schema": "dgtf.layer_scheduler_guard_survey.v0",
  "n": 21,
- "planned_skips_total": 1,
+ "planned_skips_total": 3,
  "learned_total": 1,
  "guard": {
   "fact:both": "threads=2,duel_suspensions=3,candidates=15,amps=1"
@@ -153,15 +153,18 @@
    "guard_n_after": 0
   },
   {
-   "pack": "run_20261106_141631_24476_249b0760_如何设计DeepSeekHarnes.packed.json",
+   "pack": "run_20261106_141212_15872_cf19efd2_DeepSeekHarness是什么.packed.json",
    "source": "outputs",
-   "qtype": "decision",
-   "planned_skips": [],
+   "qtype": "fact",
+   "planned_skips": [
+    "both",
+    "all"
+   ],
    "learned": {},
    "guard_n_after": 0
   },
   {
-   "pack": "run_20261106_141559_6460_41900621_如何设计DeepSeekHarnes.packed.json",
+   "pack": "js_final_verify_规则如何影响创新.packed.json",
    "source": "outputs",
    "qtype": "decision",
    "planned_skips": [],

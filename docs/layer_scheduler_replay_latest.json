@@ -2,7 +2,7 @@
  "schema": "dgtf.layer_scheduler_replay.v0",
  "n": 20,
  "entries": 45,
- "planned_skips": 0,
+ "planned_skips": 2,
  "risk_rows": 0,
  "rows": [
   {
@@ -398,33 +398,15 @@
   {
    "route": [
     "1",
-    "0"
-   ],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [
-    {
-     "layer": "1",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    }
-   ],
-   "pack": "run_20261106_141631_24476_249b0760_如何设计DeepSeekHarnes.packed.json"
-  },
-  {
-   "route": [
-    "1",
     "0",
     "1",
     "both",
     "all"
    ],
-   "planned_skips": [],
+   "planned_skips": [
+    "both",
+    "all"
+   ],
    "risks": [],
    "trace": [
     {
@@ -444,16 +426,37 @@
     },
     {
      "layer": "both",
+     "planned": "skip",
+     "why": "无张力信号（0/1 无 threads/amps，题面无冲突）"
+    },
+    {
+     "layer": "all",
+     "planned": "skip",
+     "why": "无整合/决策目标且无已观测张力（不跳过 all）"
+    }
+   ],
+   "pack": "run_20261106_141212_15872_cf19efd2_DeepSeekHarness是什么.packed.json"
+  },
+  {
+   "route": [
+    "1",
+    "0"
+   ],
+   "planned_skips": [],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "1",
      "planned": "run",
      "why": ""
     },
     {
-     "layer": "all",
+     "layer": "0",
      "planned": "run",
      "why": ""
     }
    ],
-   "pack": "run_20261106_141559_6460_41900621_如何设计DeepSeekHarnes.packed.json"
+   "pack": "js_final_verify_规则如何影响创新.packed.json"
   }
  ],
  "guard": {},
