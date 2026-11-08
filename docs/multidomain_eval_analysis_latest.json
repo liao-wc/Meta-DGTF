@@ -1,23 +1,48 @@
 {
   "schema": "dgtf.multidomain_eval_analysis.v1",
-  "generated_at": "2026-11-08T15:24:11",
-  "n": 4,
-  "choice_n": 2,
-  "scenario_n": 2,
-  "choice_correct_rate": 0.5,
+  "generated_at": "2026-11-08T16:10:47",
+  "n": 60,
+  "choice_n": 48,
+  "scenario_n": 12,
+  "choice_correct_rate": 0.833,
   "choice_quality_pass_rate": 1.0,
   "choice_ready_pass_rate": 1.0,
-  "choice_strict_pass_rate": 0.5,
-  "choice_eval_pass_rate": 0.5,
+  "choice_strict_pass_rate": 0.833,
+  "choice_eval_pass_rate": 0.833,
   "scenario_rubric_pass_rate": 1.0,
   "scenario_rubric_quality_rate": 1.0,
   "scenario_eval_pass_rate": 1.0,
+  "profile_domain_accuracy": 0.217,
+  "profile_complexity_accuracy": 0.467,
+  "task_profile_accuracy": {
+    "n": 60,
+    "domain_accuracy": 0.367,
+    "complexity_accuracy": 0.45,
+    "by_kind": {
+      "choice": {
+        "n": 48,
+        "domain_accuracy": 0.271,
+        "complexity_accuracy": 0.354
+      },
+      "scenario": {
+        "n": 12,
+        "domain_accuracy": 0.75,
+        "complexity_accuracy": 0.833
+      }
+    }
+  },
+  "scenario_human_review_queue": {
+    "n": 12,
+    "policy": "rubric_verified 只进入复核队列，不直接写 machine verified / production ready。"
+  },
   "failure_modes": {
-    "choice_wrong_or_unparsed": 1,
-    "scenario_machine_not_ready": 2
+    "choice_wrong_or_unparsed": 8,
+    "scenario_machine_not_ready": 12
   },
   "recommendations": [
     "选择题 verified_choice 路径已出现；继续验证选项准确性与 ready 一致性",
+    "领域画像与基准人工元数据不一致：继续修正领域关键词/权重",
+    "复杂度画像与基准人工元数据不一致：检查长度/多约束启发式",
     "开放场景以 rubric_verified 作为评估质量；机器 answer_ready 仍 false 是原始语义，不应混用",
     "rubric 通过场景可进入 human 抽检，而非直接标 production verified"
   ],

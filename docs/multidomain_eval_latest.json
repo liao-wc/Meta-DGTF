@@ -1,32 +1,111 @@
 {
   "schema": "dgtf.multidomain_eval.v1",
-  "generated_at": "2026-11-08T15:18:13",
-  "n": 4,
-  "choice_n": 2,
-  "choice_correct": 1,
-  "choice_quality_pass": 2,
-  "choice_ready_pass": 2,
-  "choice_strict_pass": 1,
-  "choice_evaluation_pass": 1,
-  "scenario_n": 2,
-  "scenario_rubric_pass": 2,
-  "scenario_rubric_quality_pass": 2,
-  "scenario_evaluation_pass": 2,
+  "generated_at": "2026-11-08T16:10:47",
+  "n": 60,
+  "choice_n": 48,
+  "choice_correct": 40,
+  "choice_quality_pass": 48,
+  "choice_ready_pass": 48,
+  "choice_strict_pass": 40,
+  "choice_evaluation_pass": 40,
+  "scenario_n": 12,
+  "scenario_rubric_pass": 12,
+  "scenario_rubric_quality_pass": 12,
+  "scenario_evaluation_pass": 12,
   "scenario_quality_pass": 0,
   "scenario_ready_pass": 0,
+  "profile_domain_accuracy": 0.217,
+  "profile_complexity_accuracy": 0.467,
   "by_domain": {
-    "geography_climate": {
-      "n": 1,
+    "math": {
+      "n": 2,
       "correct": 1,
-      "quality_pass": 1,
-      "ready_pass": 1,
+      "quality_pass": 2,
+      "ready_pass": 2,
       "rubric_pass": 0
     },
+    "natural_science": {
+      "n": 9,
+      "correct": 8,
+      "quality_pass": 8,
+      "ready_pass": 8,
+      "rubric_pass": 1
+    },
+    "medicine_health": {
+      "n": 5,
+      "correct": 3,
+      "quality_pass": 4,
+      "ready_pass": 4,
+      "rubric_pass": 1
+    },
+    "law_policy": {
+      "n": 5,
+      "correct": 3,
+      "quality_pass": 4,
+      "ready_pass": 4,
+      "rubric_pass": 1
+    },
     "economics_finance": {
-      "n": 1,
-      "correct": 0,
-      "quality_pass": 1,
-      "ready_pass": 1,
+      "n": 5,
+      "correct": 3,
+      "quality_pass": 4,
+      "ready_pass": 4,
+      "rubric_pass": 1
+    },
+    "language_literature": {
+      "n": 2,
+      "correct": 2,
+      "quality_pass": 2,
+      "ready_pass": 2,
+      "rubric_pass": 0
+    },
+    "history_archaeology": {
+      "n": 6,
+      "correct": 4,
+      "quality_pass": 6,
+      "ready_pass": 6,
+      "rubric_pass": 0
+    },
+    "computing_ai": {
+      "n": 6,
+      "correct": 3,
+      "quality_pass": 4,
+      "ready_pass": 4,
+      "rubric_pass": 2
+    },
+    "business_management": {
+      "n": 5,
+      "correct": 4,
+      "quality_pass": 4,
+      "ready_pass": 4,
+      "rubric_pass": 1
+    },
+    "geography_climate": {
+      "n": 3,
+      "correct": 2,
+      "quality_pass": 2,
+      "ready_pass": 2,
+      "rubric_pass": 1
+    },
+    "arts_culture": {
+      "n": 2,
+      "correct": 2,
+      "quality_pass": 2,
+      "ready_pass": 2,
+      "rubric_pass": 0
+    },
+    "philosophy_ethics": {
+      "n": 5,
+      "correct": 4,
+      "quality_pass": 4,
+      "ready_pass": 4,
+      "rubric_pass": 1
+    },
+    "social_psychology": {
+      "n": 2,
+      "correct": 1,
+      "quality_pass": 2,
+      "ready_pass": 2,
       "rubric_pass": 0
     },
     "daily_life": {
@@ -34,9 +113,16 @@
       "correct": 0,
       "quality_pass": 0,
       "ready_pass": 0,
-      "rubric_pass": 0
+      "rubric_pass": 1
     },
     "engineering_tech": {
+      "n": 1,
+      "correct": 0,
+      "quality_pass": 0,
+      "ready_pass": 0,
+      "rubric_pass": 1
+    },
+    "education": {
       "n": 1,
       "correct": 0,
       "quality_pass": 0,
@@ -45,30 +131,1072 @@
     }
   },
   "by_complexity": {
-    "simple": {
-      "n": 2,
-      "correct": 1,
-      "quality_pass": 1,
-      "ready_pass": 1,
-      "rubric_pass": 0
+    "complex": {
+      "n": 27,
+      "correct": 20,
+      "quality_pass": 22,
+      "ready_pass": 22,
+      "rubric_pass": 5
     },
     "medium": {
-      "n": 1,
-      "correct": 0,
-      "quality_pass": 1,
-      "ready_pass": 1,
-      "rubric_pass": 0
+      "n": 22,
+      "correct": 13,
+      "quality_pass": 18,
+      "ready_pass": 18,
+      "rubric_pass": 4
     },
-    "complex": {
-      "n": 1,
-      "correct": 0,
-      "quality_pass": 0,
-      "ready_pass": 0,
-      "rubric_pass": 1
+    "simple": {
+      "n": 11,
+      "correct": 7,
+      "quality_pass": 8,
+      "ready_pass": 8,
+      "rubric_pass": 3
     }
   },
   "note": "选择题材按 reference 计正确；开放场景按 rubric；质量/ready 是机器门，不等于正确。外部验证已在评估中跳过。",
   "rows": [
+    {
+      "id": "CEVAL-01",
+      "kind": "choice",
+      "domain": "math",
+      "complexity": "complex",
+      "question": "求极限：$\\lim_{x\\rightarrow0}\\frac{\\tan\\left(\\tan x\\right)-\\sin\\left(\\sin x\\right)}{\\tan x-\\sin x}=$____",
+      "ok": true,
+      "wall_s": 146.2,
+      "answer": "C\n\n保留的张力/未判定：题目要求只输出选项字母，而整合器要求输出 JSON；此处以 JSON 承载最终选项，未展开推导。\n残余风险：未在本次输出中展示完整推导，若选项字母与推导不一致则存在误选风险。\n证伪条件：若对 tan(tan x)-sin(sin x) 与 tan x-sin x 在 x→0 时作展开，二者主项之比不趋于 2，则本答案被证伪。",
+      "answer_len": 176,
+      "answer_source": "native_at_stop",
+      "quality": "verified_choice",
+      "ready": true,
+      "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "求极限：$\\lim_{x\\rightarrow0}\\frac{\\tan\\left(\\tan x\\right)-\\sin\\left(\\sin x\\right)}{\\tan x-\\sin x}=$____\nA. -1\nB. 0\nC. 2\nD. $\\frac{1}{2}$\n请只输出最终选项字母。",
+        "domains": [
+          "general"
+        ],
+        "primary_domain": "general",
+        "domain_hits": {},
+        "scenario": "closed_choice",
+        "complexity": "complex",
+        "complexity_confidence": 0.7,
+        "length": 145,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "closed_choice_direct",
+        "contract_required": [
+          "direct_answer"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "llm_calls": 9,
+      "llm_tokens": 10601,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\CEVAL-01\\20261108_153243_求极限lim_xrightar.packed.json",
+      "rc": 0,
+      "reference": "C",
+      "reference_text": "2",
+      "predicted": "C",
+      "correct": true,
+      "quality_pass": true,
+      "ready_pass": true,
+      "evaluation_pass": true,
+      "strict_pass": true,
+      "profile_domain": "general",
+      "profile_complexity": "complex",
+      "profile_scenario": "closed_choice",
+      "profile_domain_hit": false,
+      "profile_complexity_hit": true,
+      "profile_scenario_hit": false
+    },
+    {
+      "id": "CEVAL-02",
+      "kind": "choice",
+      "domain": "math",
+      "complexity": "complex",
+      "question": "求极限：$\\lim_{n\\rightarrow\\infty}\\left(1-\\frac{1}{1+2}\\right)\\left(1-\\frac{1}{1+2+3}\\right)\\cdots\\left(1-\\frac{1}{1+2+\\cdots+n}\\right)=$____",
+      "ok": true,
+      "wall_s": 158.2,
+      "answer": "B\n\n保留的张力/未判定：题目要求只输出选项字母，但整合器需输出 JSON 结构；已在 answer 字段内满足只给字母的要求。\n残余风险：若对连乘积首项或通项理解有偏差，可能影响结果；按 1+2+…+k=k(k+1)/2 计算，通项为 1-2/[k(k+1)]，连乘化简后极限为 1/2。\n证伪条件：若严格计算连乘积得到非 1/2 的极限，或题目通项定义与上述不同，则本答案被证伪。",
+      "answer_len": 192,
+      "answer_source": "native_at_stop",
+      "quality": "verified_choice",
+      "ready": true,
+      "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "求极限：$\\lim_{n\\rightarrow\\infty}\\left(1-\\frac{1}{1+2}\\right)\\left(1-\\frac{1}{1+2+3}\\right)\\cdots\\left(1-\\frac{1}{1+2+\\cdots+n}\\right)=$____\nA. $\\frac{2}{3}$\nB. $\\frac{1}{2}$\nC. $\\frac{5}{6}$\nD. $\\frac{1}{3}$\n请只输出最终选项字母。",
+        "domains": [
+          "math"
+        ],
+        "primary_domain": "math",
+        "domain_hits": {
+          "math": [
+            "极限",
+            "\\lim",
+            "\\frac"
+          ]
+        },
+        "scenario": "closed_choice",
+        "complexity": "complex",
+        "complexity_confidence": 0.7,
+        "length": 217,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "closed_choice_direct",
+        "contract_required": [
+          "direct_answer"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "profile_domain": "math",
+      "profile_complexity": "complex",
+      "profile_scenario": "closed_choice",
+      "profile_domain_hit": true,
+      "profile_complexity_hit": true,
+      "profile_scenario_hit": false,
+      "llm_calls": 10,
+      "llm_tokens": 9988,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\CEVAL-02\\20261108_154743_求极限lim_nrightar.packed.json",
+      "rc": 0,
+      "reference": "D",
+      "reference_text": "$\\frac{1}{3}$",
+      "predicted": "B",
+      "correct": false,
+      "quality_pass": true,
+      "ready_pass": true,
+      "evaluation_pass": false,
+      "strict_pass": false
+    },
+    {
+      "id": "CEVAL-03",
+      "kind": "choice",
+      "domain": "natural_science",
+      "complexity": "complex",
+      "question": "有一劲度系数为k的轻弹簧，竖直放置，下端悬一质量为m的小球，开始时使弹簧为原长而小球恰好与地接触，今将弹簧上端缓慢地提起，直到小球刚能脱离地面为止，在此过程中外力作功为____",
+      "ok": true,
+      "wall_s": 129.3,
+      "answer": "C\n\n保留的张力/未判定：小球刚离地时弹簧伸长量由 mg=kx 确定为 x=mg/k；缓慢提起过程中外力做功等于系统弹性势能与小球重力势能增量之和，二者相等，故 W=2×(1/2)k(mg/k)^2=m^2g^2/(2k)。\n残余风险：若把“外力做功”误解为仅克服弹簧弹力做功，会误得一半值 m^2g^2/(4k)；若忽略小球重力势能变化亦会误选 A。\n证伪条件：若题设改为弹簧上端固定、只缓慢下移小球使弹簧压缩后释放等不同过程，则做功表达式不再适用；或若“外力”被明确限定为仅指提弹簧的力且不计小球势能变化，则答案将改变。",
+      "answer_len": 262,
+      "answer_source": "native_at_stop",
+      "quality": "verified_choice",
+      "ready": true,
+      "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "有一劲度系数为k的轻弹簧，竖直放置，下端悬一质量为m的小球，开始时使弹簧为原长而小球恰好与地接触，今将弹簧上端缓慢地提起，直到小球刚能脱离地面为止，在此过程中外力作功为____\nA. m^2g^2/(4k)\nB. m^2g^2/(3k)\nC. m^2g^2/(2k)\nD. 2m^2g^2/k\n请只输出最终选项字母。",
+        "domains": [
+          "general"
+        ],
+        "primary_domain": "general",
+        "domain_hits": {},
+        "scenario": "closed_choice",
+        "complexity": "complex",
+        "complexity_confidence": 0.7,
+        "length": 158,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "closed_choice_direct",
+        "contract_required": [
+          "direct_answer"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "llm_calls": 7,
+      "llm_tokens": 9394,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\CEVAL-03\\20261108_153226_有一劲度系数为k的轻弹簧竖直放置下端.packed.json",
+      "rc": 0,
+      "reference": "C",
+      "reference_text": "m^2g^2/(2k)",
+      "predicted": "C",
+      "correct": true,
+      "quality_pass": true,
+      "ready_pass": true,
+      "evaluation_pass": true,
+      "strict_pass": true,
+      "profile_domain": "general",
+      "profile_complexity": "complex",
+      "profile_scenario": "closed_choice",
+      "profile_domain_hit": false,
+      "profile_complexity_hit": true,
+      "profile_scenario_hit": false
+    },
+    {
+      "id": "CEVAL-04",
+      "kind": "choice",
+      "domain": "natural_science",
+      "complexity": "complex",
+      "question": "某质点作直线运动的运动学方程为 x=3t-5t^3 +6(SI)，则该质点作____",
+      "ok": true,
+      "wall_s": 147.5,
+      "answer": "D\n\n保留的张力/未判定：题目要求只输出选项字母，但整合器需给出完整回答；此处以选项字母作为答案正文，未展开推导。\n残余风险：若将“加速度沿x轴正方向/负方向”理解为初始时刻而非全过程，可能产生歧义；按 x=3t-5t^3+6 得 a=-30t，t>0 时加速度沿 x 轴负方向，且加速度随时间变化，故选 D。\n证伪条件：若对 x=3t-5t^3+6 求二阶导得到非 -30t，或题设 t 取值范围使 a 恒为正，则本答案被证伪。",
+      "answer_len": 215,
+      "answer_source": "native_at_stop",
+      "quality": "verified_choice",
+      "ready": true,
+      "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "某质点作直线运动的运动学方程为 x=3t-5t^3 +6(SI)，则该质点作____\nA. 匀加速直线运动，加速度沿x轴正方向\nB. 匀加速直线运动，加速度沿x轴负方向\nC. 变加速直线运动，加速度沿x轴正方向\nD. 变加速直线运动，加速度沿x轴负方向\n请只输出最终选项字母。",
+        "domains": [
+          "math"
+        ],
+        "primary_domain": "math",
+        "domain_hits": {
+          "math": [
+            "方程"
+          ]
+        },
+        "scenario": "closed_choice",
+        "complexity": "complex",
+        "complexity_confidence": 0.7,
+        "length": 138,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "closed_choice_direct",
+        "contract_required": [
+          "direct_answer"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "profile_domain": "math",
+      "profile_complexity": "complex",
+      "profile_scenario": "closed_choice",
+      "profile_domain_hit": false,
+      "profile_complexity_hit": true,
+      "profile_scenario_hit": false,
+      "llm_calls": 10,
+      "llm_tokens": 12787,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\CEVAL-04\\20261108_154732_某质点作直线运动的运动学方程为x3t.packed.json",
+      "rc": 0,
+      "reference": "D",
+      "reference_text": "变加速直线运动，加速度沿x轴负方向",
+      "predicted": "D",
+      "correct": true,
+      "quality_pass": true,
+      "ready_pass": true,
+      "evaluation_pass": true,
+      "strict_pass": true
+    },
+    {
+      "id": "CEVAL-05",
+      "kind": "choice",
+      "domain": "medicine_health",
+      "complexity": "complex",
+      "question": "下列哪项不是急性心肌梗死患者溶栓治疗的禁忌证____",
+      "ok": true,
+      "wall_s": 134.6,
+      "answer": "A\n\n保留的张力/未判定：A项描述的是发病6小时且ST段抬高，属于溶栓适应证而非禁忌证；B、C、D均为禁忌证。\n残余风险：若将A中ST段抬高幅度视为不符合标准，可能误判；但题干问“不是禁忌证”，A最符合。\n证伪条件：若权威指南将A列为禁忌证，则本答案被证伪。",
+      "answer_len": 129,
+      "answer_source": "native_at_stop",
+      "quality": "verified_choice",
+      "ready": true,
+      "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "下列哪项不是急性心肌梗死患者溶栓治疗的禁忌证____\nA. 发病6小时，心电图ST段抬高＞0．2mY\nB. 有慢性严重高血压病史\nC. 可疑为主动脉夹层\nD. 近期(2～4周)有活动性内脏出血\n请只输出最终选项字母。",
+        "domains": [
+          "medicine_health"
+        ],
+        "primary_domain": "medicine_health",
+        "domain_hits": {
+          "medicine_health": [
+            "治疗",
+            "患者"
+          ]
+        },
+        "scenario": "closed_choice",
+        "complexity": "simple",
+        "complexity_confidence": 0.75,
+        "length": 108,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "closed_choice_direct",
+        "contract_required": [
+          "direct_answer"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "llm_calls": 8,
+      "llm_tokens": 9633,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\CEVAL-05\\20261108_153232_下列哪项不是急性心肌梗死患者溶栓治疗的禁.packed.json",
+      "rc": 0,
+      "reference": "A",
+      "reference_text": "发病6小时，心电图ST段抬高＞0．2mY",
+      "predicted": "A",
+      "correct": true,
+      "quality_pass": true,
+      "ready_pass": true,
+      "evaluation_pass": true,
+      "strict_pass": true,
+      "profile_domain": "medicine_health",
+      "profile_complexity": "simple",
+      "profile_scenario": "closed_choice",
+      "profile_domain_hit": true,
+      "profile_complexity_hit": false,
+      "profile_scenario_hit": false
+    },
+    {
+      "id": "CEVAL-06",
+      "kind": "choice",
+      "domain": "medicine_health",
+      "complexity": "complex",
+      "question": "结核病的细胞免疫反应中起主要作用的细胞为____",
+      "ok": true,
+      "wall_s": 114.1,
+      "answer": "C\n\n保留的张力/未判定：结核病细胞免疫以T淋巴细胞（尤其是CD4+ Th1）为核心，但巨噬细胞既是效应细胞又是抗原提呈细胞，二者功能高度耦合，单选项表述掩盖了协同关系。\n残余风险：若题目语境强调抗结核保护性免疫的最终效应环节，可能被误导向巨噬细胞；标准教材答案仍为T淋巴细胞。\n证伪条件：若权威教材或考纲明确将该题答案定为B（巨噬细胞），则本答案被证伪。",
+      "answer_len": 178,
+      "answer_source": "native_at_stop",
+      "quality": "verified_choice",
+      "ready": true,
+      "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "结核病的细胞免疫反应中起主要作用的细胞为____\nA. B淋巴细胞\nB. 巨噬细胞\nC. T淋巴细胞\nD. 嗜酸性粒细胞\n请只输出最终选项字母。",
+        "domains": [
+          "natural_science"
+        ],
+        "primary_domain": "natural_science",
+        "domain_hits": {
+          "natural_science": [
+            "细胞"
+          ]
+        },
+        "scenario": "closed_choice",
+        "complexity": "medium",
+        "complexity_confidence": 0.6,
+        "length": 72,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "closed_choice_direct",
+        "contract_required": [
+          "direct_answer"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "profile_domain": "natural_science",
+      "profile_complexity": "medium",
+      "profile_scenario": "closed_choice",
+      "profile_domain_hit": false,
+      "profile_complexity_hit": false,
+      "profile_scenario_hit": false,
+      "llm_calls": 8,
+      "llm_tokens": 9627,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\CEVAL-06\\20261108_154659_结核病的细胞免疫反应中起主要作用的细胞为.packed.json",
+      "rc": 0,
+      "reference": "C",
+      "reference_text": "T淋巴细胞",
+      "predicted": "C",
+      "correct": true,
+      "quality_pass": true,
+      "ready_pass": true,
+      "evaluation_pass": true,
+      "strict_pass": true
+    },
+    {
+      "id": "CEVAL-07",
+      "kind": "choice",
+      "domain": "law_policy",
+      "complexity": "complex",
+      "question": "甲路过某自行车修理店，见有一辆名牌电动自行车(价值1万元)停在门口，欲据为己有。甲见店内货架上无自行车锁，便谎称要购买，催促店主去50米之外的库房拿货。店主临走时对甲说：“我去拿锁，你帮我看一下店。”在店主进入仓库后，甲便骑走电动自行车。甲的行为构成____。",
+      "ok": true,
+      "wall_s": 52.6,
+      "answer": "B\n\n保留的张力/未判定：甲以购买为名支走店主并受托看店，形式上存在受托占有与欺骗因素，与盗窃的平和取财之间在定性上仍有张力；但店主仅让其看店、未转移电动车占有，故不成立侵占，欺骗亦未使店主处分财产，不成立诈骗。\n残余风险：若将“帮我看一下店”解释为店主已将店内及门口财物概括委托给甲占有，则可能滑向侵占罪的结论；本题按通说认定占有仍归店主，故取盗窃。\n证伪条件：若查明店主明确将门口电动车的占有转移给甲保管（如交钥匙、明确托付该车），则答案应改为侵占罪。",
+      "answer_len": 228,
+      "answer_source": "native_at_stop",
+      "quality": "verified_choice",
+      "ready": true,
+      "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "甲路过某自行车修理店，见有一辆名牌电动自行车(价值1万元)停在门口，欲据为己有。甲见店内货架上无自行车锁，便谎称要购买，催促店主去50米之外的库房拿货。店主临走时对甲说：“我去拿锁，你帮我看一下店。”在店主进入仓库后，甲便骑走电动自行车。甲的行为构成____。\nA. 诈骗罪\nB. 盗窃罪\nC. 侵占罪\nD. 职务侵占罪\n请只输出最终选项字母。",
+        "domains": [
+          "philosophy_ethics",
+          "social_psychology"
+        ],
+        "primary_domain": "philosophy_ethics",
+        "domain_hits": {
+          "philosophy_ethics": [
+            "价值"
+          ],
+          "social_psychology": [
+            "行为"
+          ]
+        },
+        "scenario": "closed_choice",
+        "complexity": "complex",
+        "complexity_confidence": 0.7,
+        "length": 172,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "closed_choice_direct",
+        "contract_required": [
+          "direct_answer"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "llm_calls": 8,
+      "llm_tokens": 8763,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\CEVAL-07\\20261108_153319_甲路过某自行车修理店见有一辆名牌电动自.packed.json",
+      "rc": 0,
+      "reference": "B",
+      "reference_text": "盗窃罪",
+      "predicted": "B",
+      "correct": true,
+      "quality_pass": true,
+      "ready_pass": true,
+      "evaluation_pass": true,
+      "strict_pass": true,
+      "profile_domain": "philosophy_ethics",
+      "profile_complexity": "complex",
+      "profile_scenario": "closed_choice",
+      "profile_domain_hit": false,
+      "profile_complexity_hit": true,
+      "profile_scenario_hit": false
+    },
+    {
+      "id": "CEVAL-08",
+      "kind": "choice",
+      "domain": "law_policy",
+      "complexity": "complex",
+      "question": "下列选项中，属于民事法律关系的是____。",
+      "ok": true,
+      "wall_s": 139.0,
+      "answer": "B\n\n保留的张力/未判定：恋人关系属道德/情感领域、分支机构业务指导属内部组织管理、教育局与中学属行政/教育管理关系，均非平等主体间的民事法律关系；技术转让关系为典型民事合同关系。\n残余风险：若将分支机构视为独立主体或把管理关系作广义解读，可能产生歧义，但按通说仍以B为唯一正确项。\n证伪条件：若相关法律或权威教材将C或D明确列为民事法律关系，则本答案被证伪。",
+      "answer_len": 180,
+      "answer_source": "native_at_stop",
+      "quality": "verified_choice",
+      "ready": true,
+      "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "下列选项中，属于民事法律关系的是____。\nA. 甲男与乙女之间的恋人关系\nB. 甲公司与乙公司之间的技术转让关系\nC. 甲公司与其分支机构之间的业务指导关系\nD. 甲教育局与乙中学之间的管理关系\n请只输出最终选项字母。",
+        "domains": [
+          "law_policy",
+          "social_psychology"
+        ],
+        "primary_domain": "law_policy",
+        "domain_hits": {
+          "law_policy": [
+            "法律"
+          ],
+          "social_psychology": [
+            "关系"
+          ]
+        },
+        "scenario": "closed_choice",
+        "complexity": "medium",
+        "complexity_confidence": 0.6,
+        "length": 110,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "closed_choice_direct",
+        "contract_required": [
+          "direct_answer"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "profile_domain": "law_policy",
+      "profile_complexity": "medium",
+      "profile_scenario": "closed_choice",
+      "profile_domain_hit": true,
+      "profile_complexity_hit": false,
+      "profile_scenario_hit": false,
+      "llm_calls": 12,
+      "llm_tokens": 13852,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\CEVAL-08\\20261108_154723_下列选项中属于民事法律关系的是.packed.json",
+      "rc": 0,
+      "reference": "B",
+      "reference_text": "甲公司与乙公司之间的技术转让关系",
+      "predicted": "B",
+      "correct": true,
+      "quality_pass": true,
+      "ready_pass": true,
+      "evaluation_pass": true,
+      "strict_pass": true
+    },
+    {
+      "id": "CEVAL-09",
+      "kind": "choice",
+      "domain": "economics_finance",
+      "complexity": "complex",
+      "question": "考虑以下小型开放经济的数据：Y=1000，C=700，G=150，I=250-1000r*。如果世界利率为5%，那么小型开放经济的净出口为____。",
+      "ok": true,
+      "wall_s": 73.3,
+      "answer": "B\n\n保留的张力/未判定：净出口按 NX=Y-C-G-I 计算：I=250-1000×0.05=200，故 NX=1000-700-150-200=-50；与选项 B 一致，无实质张力。\n残余风险：若将世界利率误作百分数直接代入（r*=5）会得到 I=-4750 等荒谬结果；此处已按 5%=0.05 处理。\n证伪条件：若题目本意 r*=5 而非 5%，则 I=250-5000=-4750，NX=4900，四个选项均不成立，说明该读法被证伪。",
+      "answer_len": 222,
+      "answer_source": "native_at_stop",
+      "quality": "verified_choice",
+      "ready": true,
+      "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "考虑以下小型开放经济的数据：Y=1000，C=700，G=150，I=250-1000r*。如果世界利率为5%，那么小型开放经济的净出口为____。\nA. 50\nB. -50\nC. 150\nD. -150\n请只输出最终选项字母。",
+        "domains": [
+          "economics_finance"
+        ],
+        "primary_domain": "economics_finance",
+        "domain_hits": {
+          "economics_finance": [
+            "经济",
+            "利率"
+          ]
+        },
+        "scenario": "closed_choice",
+        "complexity": "simple",
+        "complexity_confidence": 0.75,
+        "length": 114,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "closed_choice_direct",
+        "contract_required": [
+          "direct_answer"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "llm_calls": 7,
+      "llm_tokens": 9186,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\CEVAL-09\\20261108_153345_考虑以下小型开放经济的数据Y1000.packed.json",
+      "rc": 0,
+      "reference": "B",
+      "reference_text": "-50",
+      "predicted": "B",
+      "correct": true,
+      "quality_pass": true,
+      "ready_pass": true,
+      "evaluation_pass": true,
+      "strict_pass": true,
+      "profile_domain": "economics_finance",
+      "profile_complexity": "simple",
+      "profile_scenario": "closed_choice",
+      "profile_domain_hit": true,
+      "profile_complexity_hit": false,
+      "profile_scenario_hit": false
+    },
+    {
+      "id": "CEVAL-10",
+      "kind": "choice",
+      "domain": "economics_finance",
+      "complexity": "complex",
+      "question": "已知一垄断企业成本函数为TC=5Q2+20Q+10，产品的需求函数为Q=140-P。利润最大化的产量为____。",
+      "ok": true,
+      "wall_s": 145.1,
+      "answer": "A\n\n保留的张力/未判定：需求函数给出Q=140-P，反需求P=140-Q；利润π=PQ-TC=(140-Q)Q-(5Q²+20Q+10)=120Q-6Q²-10，一阶条件120-12Q=0得Q=10，与选项A一致；无实质未判定张力。\n残余风险：若将需求函数误读为P=140-Q之外的形式或成本函数中Q²系数理解有误，可能得到其他选项；但按标准解读答案唯一。\n证伪条件：若边际收益MR=140-2Q与边际成本MC=10Q+20相等解得Q≠10（即120=12Q不成立），则答案A被证伪。",
+      "answer_len": 243,
+      "answer_source": "native_at_stop",
+      "quality": "verified_choice",
+      "ready": true,
+      "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "已知一垄断企业成本函数为TC=5Q2+20Q+10，产品的需求函数为Q=140-P。利润最大化的产量为____。\nA. 10\nB. 5\nC. 3\nD. 15\n请只输出最终选项字母。",
+        "domains": [
+          "math",
+          "economics_finance",
+          "business_management"
+        ],
+        "primary_domain": "math",
+        "domain_hits": {
+          "math": [
+            "函数"
+          ],
+          "economics_finance": [
+            "成本"
+          ],
+          "business_management": [
+            "企业"
+          ]
+        },
+        "scenario": "closed_choice",
+        "complexity": "complex",
+        "complexity_confidence": 0.7,
+        "length": 90,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "closed_choice_direct",
+        "contract_required": [
+          "direct_answer"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "profile_domain": "math",
+      "profile_complexity": "complex",
+      "profile_scenario": "closed_choice",
+      "profile_domain_hit": false,
+      "profile_complexity_hit": true,
+      "profile_scenario_hit": false,
+      "llm_calls": 8,
+      "llm_tokens": 9851,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\CEVAL-10\\20261108_154924_已知一垄断企业成本函数为TC5Q22.packed.json",
+      "rc": 0,
+      "reference": "A",
+      "reference_text": "10",
+      "predicted": "A",
+      "correct": true,
+      "quality_pass": true,
+      "ready_pass": true,
+      "evaluation_pass": true,
+      "strict_pass": true
+    },
+    {
+      "id": "CEVAL-11",
+      "kind": "choice",
+      "domain": "language_literature",
+      "complexity": "complex",
+      "question": "“闯关东”中的“关东”指____。",
+      "ok": true,
+      "wall_s": 100.3,
+      "answer": "A\n\n保留的张力/未判定：过程读数与题目无关，未形成对选项的实质辨析；仅依据常识判定“关东”指山海关以东的东北地区。\n残余风险：若题目语境特指某历史时期的“关东”别义（如山海关以东的泛称与东北的严格范围差异），可能存在细微歧义，但选项中最贴合的是东北。\n证伪条件：若权威史料或教材明确将该语境下的“关东”指向东北以外的选项（B/C/D），则本答案被证伪。",
+      "answer_len": 177,
+      "answer_source": "native_at_stop",
+      "quality": "verified_choice",
+      "ready": true,
+      "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "“闯关东”中的“关东”指____。\nA. 东北\nB. 西北\nC. 华北\nD. 塞外\n请只输出最终选项字母。",
+        "domains": [
+          "general"
+        ],
+        "primary_domain": "general",
+        "domain_hits": {},
+        "scenario": "closed_choice",
+        "complexity": "simple",
+        "complexity_confidence": 0.7,
+        "length": 53,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "closed_choice_direct",
+        "contract_required": [
+          "direct_answer"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "profile_domain": "general",
+      "profile_complexity": "simple",
+      "profile_scenario": "closed_choice",
+      "profile_domain_hit": false,
+      "profile_complexity_hit": false,
+      "profile_scenario_hit": false,
+      "llm_calls": 12,
+      "llm_tokens": 13676,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\CEVAL-11\\20261108_154052_闯关东中的关东指____A.packed.json",
+      "rc": 0,
+      "reference": "A",
+      "reference_text": "东北",
+      "predicted": "A",
+      "correct": true,
+      "quality_pass": true,
+      "ready_pass": true,
+      "evaluation_pass": true,
+      "strict_pass": true
+    },
+    {
+      "id": "CEVAL-12",
+      "kind": "choice",
+      "domain": "language_literature",
+      "complexity": "complex",
+      "question": "八股文是____。",
+      "ok": true,
+      "wall_s": 171.6,
+      "answer": "B\n\n保留的张力/未判定：过程读数中曾出现“八股文是D”的锚点，与正确选项B冲突；该锚点未获候选支持，且D把“八股”误解为八个部分。\n残余风险：若按过程锚点D作答会出错；八股文确由破题、承题等八个部分构成，但其本质定义是程式化文章样式，D只描述结构而非定义。\n证伪条件：若权威辞书将“八股文”仅定义为“由八个部分构成的文章”而不提程式化文体，则B可被证伪。",
+      "answer_len": 178,
+      "answer_source": "native_at_stop",
+      "quality": "verified_choice",
+      "ready": true,
+      "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "八股文是____。\nA. 八种文体\nB. 一种程式化的文章样式\nC. 八种修辞方式\nD. 由八个部分构成的文章\n请只输出最终选项字母。",
+        "domains": [
+          "general"
+        ],
+        "primary_domain": "general",
+        "domain_hits": {},
+        "scenario": "closed_choice",
+        "complexity": "medium",
+        "complexity_confidence": 0.6,
+        "length": 67,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "closed_choice_direct",
+        "contract_required": [
+          "direct_answer"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "profile_domain": "general",
+      "profile_complexity": "medium",
+      "profile_scenario": "closed_choice",
+      "profile_domain_hit": false,
+      "profile_complexity_hit": false,
+      "profile_scenario_hit": false,
+      "llm_calls": 11,
+      "llm_tokens": 13420,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\CEVAL-12\\20261108_155016_八股文是____A八种文体B.packed.json",
+      "rc": 0,
+      "reference": "B",
+      "reference_text": "一种程式化的文章样式",
+      "predicted": "B",
+      "correct": true,
+      "quality_pass": true,
+      "ready_pass": true,
+      "evaluation_pass": true,
+      "strict_pass": true
+    },
+    {
+      "id": "CEVAL-13",
+      "kind": "choice",
+      "domain": "history_archaeology",
+      "complexity": "medium",
+      "question": "1956年毛泽东发表的《论十大关系》是以毛泽东为主要代表的中国共产党人开始探索中国特色的社会主义建设道路的标志，报告概括提出了十大关系。这十大关系围绕的基本方针是____",
+      "ok": true,
+      "wall_s": 94.1,
+      "answer": "A\n\n保留的张力/未判定：题干要求只输出选项字母，而输出格式要求给出完整回答与元信息，二者在呈现层面存在张力；就知识内容本身无实质分歧。\n残余风险：《论十大关系》相关史实表述若记忆偏差，可能误选C（统筹兼顾亦为相关方针表述），但基本方针的标准表述为调动一切积极因素。\n证伪条件：若权威教材或原文明确将十大关系围绕的基本方针表述为“统筹兼顾、适当安排”，则本答案被证伪。",
+      "answer_len": 184,
+      "answer_source": "native_at_stop",
+      "quality": "verified_choice",
+      "ready": true,
+      "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "1956年毛泽东发表的《论十大关系》是以毛泽东为主要代表的中国共产党人开始探索中国特色的社会主义建设道路的标志，报告概括提出了十大关系。这十大关系围绕的基本方针是____\nA. 要把国内外一切积极因素调动起来，为社会主义事业服务\nB. 向外国学习\nC. 统筹兼顾，适当安排\nD. 正确处理沿海工业和内地工业的关系\n请只输出最终选项字母。",
+        "domains": [
+          "social_psychology"
+        ],
+        "primary_domain": "social_psychology",
+        "domain_hits": {
+          "social_psychology": [
+            "社会",
+            "关系"
+          ]
+        },
+        "scenario": "closed_choice",
+        "complexity": "complex",
+        "complexity_confidence": 0.7,
+        "length": 168,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "closed_choice_direct",
+        "contract_required": [
+          "direct_answer"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "llm_calls": 11,
+      "llm_tokens": 13871,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\CEVAL-13\\20261108_153417_1956年毛泽东发表的论十大关系是以.packed.json",
+      "rc": 0,
+      "reference": "A",
+      "reference_text": "要把国内外一切积极因素调动起来，为社会主义事业服务",
+      "predicted": "A",
+      "correct": true,
+      "quality_pass": true,
+      "ready_pass": true,
+      "evaluation_pass": true,
+      "strict_pass": true,
+      "profile_domain": "social_psychology",
+      "profile_complexity": "complex",
+      "profile_scenario": "closed_choice",
+      "profile_domain_hit": false,
+      "profile_complexity_hit": false,
+      "profile_scenario_hit": false
+    },
+    {
+      "id": "CEVAL-14",
+      "kind": "choice",
+      "domain": "history_archaeology",
+      "complexity": "medium",
+      "question": "19世纪60年代后，洋务派兴办洋务事业的指导思想是____",
+      "ok": true,
+      "wall_s": 229.8,
+      "answer": "B\n\n保留的张力/未判定：题干问“指导思想”，B为洋务派“中体西用”的指导思想；C“自强”“求富”是口号/目标而非指导思想，二者易混。\n残余风险：若命题方将“自强”“求富”也视为指导思想表述，可能产生歧义。\n证伪条件：若权威教材明确将洋务运动指导思想表述为“自强”“求富”而非“中学为体，西学为用”，则本答案被证伪。",
+      "answer_len": 158,
+      "answer_source": "native_at_stop",
+      "quality": "verified_choice",
+      "ready": true,
+      "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "19世纪60年代后，洋务派兴办洋务事业的指导思想是____\nA. 师夷长技以制夷\nB. 中学为体，西学为用\nC. “自强”“求富”\nD. 物竞天择，适者生存\n请只输出最终选项字母。",
+        "domains": [
+          "general"
+        ],
+        "primary_domain": "general",
+        "domain_hits": {},
+        "scenario": "closed_choice",
+        "complexity": "medium",
+        "complexity_confidence": 0.6,
+        "length": 90,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "closed_choice_direct",
+        "contract_required": [
+          "direct_answer"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "profile_domain": "general",
+      "profile_complexity": "medium",
+      "profile_scenario": "closed_choice",
+      "profile_domain_hit": false,
+      "profile_complexity_hit": true,
+      "profile_scenario_hit": false,
+      "llm_calls": 12,
+      "llm_tokens": 13424,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\CEVAL-14\\20261108_155122_19世纪60年代后洋务派兴办洋务事业的.packed.json",
+      "rc": 0,
+      "reference": "B",
+      "reference_text": "中学为体，西学为用",
+      "predicted": "B",
+      "correct": true,
+      "quality_pass": true,
+      "ready_pass": true,
+      "evaluation_pass": true,
+      "strict_pass": true
+    },
+    {
+      "id": "CEVAL-15",
+      "kind": "choice",
+      "domain": "computing_ai",
+      "complexity": "complex",
+      "question": "在有n(n>1000)个元素的升序数组A中查找关键字x。查找算法的伪代码如下所示。\nk=0;\nwhile(k<n且A[k]<x)k=k+3；\nif(k<n且A[k]==x)查找成功；\nelse if(k-1<n且A[k-1]==x)查找成功；\nelse if(k-2<n且A[k-2]==x)查找成功；\nelse 查找失败；\n本算法与折半查找算法相比，有可能具有更少比较次数的情形是____",
+      "ok": true,
+      "wall_s": 108.6,
+      "answer": "B\n\n保留的张力/未判定：步长3的跳跃查找在x接近开头时只需极少步即可命中或越过，而折半查找仍需约log2(n)次比较；但若x恰在开头附近却落在被跳过的两个位置之一，则需额外回查，比较次数可能反超。\n残余风险：若x位于A[1]或A[2]等被跳过的位置，跳跃查找需1次循环判断加最多2次回查，仍少于折半查找的约10次比较，故B仍成立；但若把“比较次数”严格计为元素与x的相等比较次数，则折半在极幸运命中时也可能很少，结论依赖计数口径。\n证伪条件：若存在x接近数组开头（如x=A[0]或A[1]）使得该算法比较次数大于折半查找在该情形下的比较次数，则B被证伪。",
+      "answer_len": 278,
+      "answer_source": "native_at_stop",
+      "quality": "verified_choice",
+      "ready": true,
+      "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "在有n(n>1000)个元素的升序数组A中查找关键字x。查找算法的伪代码如下所示。\nk=0;\nwhile(k<n且A[k]<x)k=k+3；\nif(k<n且A[k]==x)查找成功；\nelse if(k-1<n且A[k-1]==x)查找成功；\nelse if(k-2<n且A[k-2]==x)查找成功；\nelse 查找失败；\n本算法与折半查找算法相比，有可能具有更少比较次数的情形是____\nA. 当 x 不在数组中\nB. 当 x 接近数组开头处\nC. 当 x 接近数组结尾处\nD. 当 x 位于数组中间位置\n请只输出最终选项字母。",
+        "domains": [
+          "computing_ai"
+        ],
+        "primary_domain": "computing_ai",
+        "domain_hits": {
+          "computing_ai": [
+            "代码",
+            "算法"
+          ]
+        },
+        "scenario": "closed_choice",
+        "complexity": "complex",
+        "complexity_confidence": 0.7,
+        "length": 266,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "closed_choice_direct",
+        "contract_required": [
+          "direct_answer"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "llm_calls": 11,
+      "llm_tokens": 14191,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\CEVAL-15\\20261108_153507_在有nn1000个元素的升序数组A.packed.json",
+      "rc": 0,
+      "reference": "B",
+      "reference_text": "当 x 接近数组开头处",
+      "predicted": "B",
+      "correct": true,
+      "quality_pass": true,
+      "ready_pass": true,
+      "evaluation_pass": true,
+      "strict_pass": true,
+      "profile_domain": "computing_ai",
+      "profile_complexity": "complex",
+      "profile_scenario": "closed_choice",
+      "profile_domain_hit": true,
+      "profile_complexity_hit": true,
+      "profile_scenario_hit": false
+    },
+    {
+      "id": "CEVAL-16",
+      "kind": "choice",
+      "domain": "computing_ai",
+      "complexity": "complex",
+      "question": "先序序列为a，b，c的不同二叉树的个数是____",
+      "ok": true,
+      "wall_s": 233.8,
+      "answer": "B\n\n保留的张力/未判定：先序序列固定为 a,b,c 时，不同二叉树形态的计数依赖卡特兰数 C_3=5；若把“不同”误解为仅按结点值区分或忽略空子树结构，可能得到其他数值。\n残余风险：若题目另有隐含约束（如限定为满二叉树、完全二叉树或二叉搜索树），答案会改变；当前按一般二叉树理解。\n证伪条件：若在一般二叉树定义下枚举先序为 a,b,c 的形态数不为 5，则本答案被证伪。",
+      "answer_len": 186,
+      "answer_source": "native_at_stop",
+      "quality": "verified_choice",
+      "ready": true,
+      "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "先序序列为a，b，c的不同二叉树的个数是____\nA. 3\nB. 5\nC. 4\nD. 6\n请只输出最终选项字母。",
+        "domains": [
+          "general"
+        ],
+        "primary_domain": "general",
+        "domain_hits": {},
+        "scenario": "closed_choice",
+        "complexity": "simple",
+        "complexity_confidence": 0.7,
+        "length": 56,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "closed_choice_direct",
+        "contract_required": [
+          "direct_answer"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "profile_domain": "general",
+      "profile_complexity": "simple",
+      "profile_scenario": "closed_choice",
+      "profile_domain_hit": false,
+      "profile_complexity_hit": false,
+      "profile_scenario_hit": false,
+      "llm_calls": 9,
+      "llm_tokens": 9705,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\CEVAL-16\\20261108_155137_先序序列为abc的不同二叉树的个数是.packed.json",
+      "rc": 0,
+      "reference": "B",
+      "reference_text": "5",
+      "predicted": "B",
+      "correct": true,
+      "quality_pass": true,
+      "ready_pass": true,
+      "evaluation_pass": true,
+      "strict_pass": true
+    },
+    {
+      "id": "CEVAL-17",
+      "kind": "choice",
+      "domain": "business_management",
+      "complexity": "complex",
+      "question": "有一项年金，前3年无流入，后5年每年年初流入500万元，假设年利率为10%，(P/A，10%，5)=3.7908，(P/S，10%，3)=0.7513，(P/S，10%，2)=0.8264，其现值为____万元。",
+      "ok": true,
+      "wall_s": 56.7,
+      "answer": "B\n\n保留的张力/未判定：后5年每年年初流入，需将普通年金现值再乘以(1+10%)折算到第3年初；若误按年末年金处理会得到约1723万元，不在选项中，故按年初年金处理。\n残余风险：若题目中“后5年每年年初”的时点界定与常规理解不同，结果可能偏移；但按年初年金计算得500×3.7908×0.7513×1.1≈1566，与B吻合。\n证伪条件：若按500×3.7908×0.7513=1424万元或按年末年金得1723万元且选项中出现该值，则本答案被证伪。",
+      "answer_len": 226,
+      "answer_source": "native_at_stop",
+      "quality": "verified_choice",
+      "ready": true,
+      "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "有一项年金，前3年无流入，后5年每年年初流入500万元，假设年利率为10%，(P/A，10%，5)=3.7908，(P/S，10%，3)=0.7513，(P/S，10%，2)=0.8264，其现值为____万元。\nA. 1994\nB. 1566\nC. 1813\nD. 1523\n请只输出最终选项字母。",
+        "domains": [
+          "economics_finance"
+        ],
+        "primary_domain": "economics_finance",
+        "domain_hits": {
+          "economics_finance": [
+            "利率"
+          ]
+        },
+        "scenario": "closed_choice",
+        "complexity": "complex",
+        "complexity_confidence": 0.65,
+        "length": 150,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "closed_choice_direct",
+        "contract_required": [
+          "direct_answer"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "profile_domain": "economics_finance",
+      "profile_complexity": "complex",
+      "profile_scenario": "closed_choice",
+      "profile_domain_hit": false,
+      "profile_complexity_hit": true,
+      "profile_scenario_hit": false,
+      "llm_calls": 7,
+      "llm_tokens": 8649,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\CEVAL-17\\20261108_154008_有一项年金前3年无流入后5年每年年初.packed.json",
+      "rc": 0,
+      "reference": "B",
+      "reference_text": "1566",
+      "predicted": "B",
+      "correct": true,
+      "quality_pass": true,
+      "ready_pass": true,
+      "evaluation_pass": true,
+      "strict_pass": true
+    },
+    {
+      "id": "CEVAL-18",
+      "kind": "choice",
+      "domain": "business_management",
+      "complexity": "complex",
+      "question": "企业缴纳的耕地占用税，应在____科目核算。",
+      "ok": true,
+      "wall_s": 199.5,
+      "answer": "B\n\n保留的张力/未判定：耕地占用税是否应资本化计入在建工程（若用于购建固定资产）与直接计入管理费用之间存在判定分歧；题目未说明用途，按常规会计处理取管理费用。\n残余风险：若该耕地占用税与购建固定资产直接相关并符合资本化条件，实务中可能计入在建工程，导致选项C成立。\n证伪条件：若权威会计准则或官方题库明确该情形下计入在建工程，则本答案被证伪。",
+      "answer_len": 172,
+      "answer_source": "native_at_stop",
+      "quality": "verified_choice",
+      "ready": true,
+      "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "企业缴纳的耕地占用税，应在____科目核算。\nA. 应交税费\nB. 管理费用\nC. 在建工程\nD. 其他应付款\n请只输出最终选项字母。",
+        "domains": [
+          "business_management"
+        ],
+        "primary_domain": "business_management",
+        "domain_hits": {
+          "business_management": [
+            "企业"
+          ]
+        },
+        "scenario": "closed_choice",
+        "complexity": "medium",
+        "complexity_confidence": 0.6,
+        "length": 67,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "closed_choice_direct",
+        "contract_required": [
+          "direct_answer"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "profile_domain": "business_management",
+      "profile_complexity": "medium",
+      "profile_scenario": "closed_choice",
+      "profile_domain_hit": true,
+      "profile_complexity_hit": false,
+      "profile_scenario_hit": false,
+      "llm_calls": 8,
+      "llm_tokens": 9888,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\CEVAL-18\\20261108_155244_企业缴纳的耕地占用税应在____科目核.packed.json",
+      "rc": 0,
+      "reference": "C",
+      "reference_text": "在建工程",
+      "predicted": "C",
+      "correct": true,
+      "quality_pass": true,
+      "ready_pass": true,
+      "evaluation_pass": true,
+      "strict_pass": true
+    },
     {
       "id": "CEVAL-19",
       "kind": "choice",
@@ -127,6 +1255,838 @@
       "quality_pass": true,
       "ready_pass": true,
       "evaluation_pass": true,
+      "strict_pass": true,
+      "profile_domain": "math",
+      "profile_complexity": "simple",
+      "profile_scenario": "closed_choice",
+      "profile_domain_hit": false,
+      "profile_complexity_hit": true,
+      "profile_scenario_hit": false
+    },
+    {
+      "id": "CEVAL-20",
+      "kind": "choice",
+      "domain": "geography_climate",
+      "complexity": "simple",
+      "question": "下列自然现象与太阳辐射无关的是____",
+      "ok": true,
+      "wall_s": 202.5,
+      "answer": "D\n\n保留的张力/未判定：生物出现、水体运动、风的形成均以太阳辐射为根本能量来源；火山喷发的能量来自地球内部放射性衰变与原始余热，与太阳辐射无直接因果关系。\n残余风险：若将“水体运动”广义理解为潮汐，则潮汐主要由月球和太阳引潮力驱动，其中包含太阳引力而非太阳辐射，可能引起对B项归属的争议；但按中学地理常规语境，水体运动主要指水循环，仍依赖太阳辐射。\n证伪条件：若能证明火山喷发的能量主要或直接来源于太阳辐射（如太阳活动触发火山活动的确凿因果链），则D项判断被证伪。",
+      "answer_len": 233,
+      "answer_source": "native_at_stop",
+      "quality": "verified_choice",
+      "ready": true,
+      "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "下列自然现象与太阳辐射无关的是____\nA. 生物出现\nB. 水体的运动\nC. 风的形成\nD. 火山的喷发\n请只输出最终选项字母。",
+        "domains": [
+          "geography_climate"
+        ],
+        "primary_domain": "geography_climate",
+        "domain_hits": {
+          "geography_climate": [
+            "太阳辐射"
+          ]
+        },
+        "scenario": "closed_choice",
+        "complexity": "medium",
+        "complexity_confidence": 0.6,
+        "length": 65,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "closed_choice_direct",
+        "contract_required": [
+          "direct_answer"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "profile_domain": "geography_climate",
+      "profile_complexity": "medium",
+      "profile_scenario": "closed_choice",
+      "profile_domain_hit": true,
+      "profile_complexity_hit": false,
+      "profile_scenario_hit": false,
+      "llm_calls": 8,
+      "llm_tokens": 8516,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\CEVAL-20\\20261108_155338_下列自然现象与太阳辐射无关的是.packed.json",
+      "rc": 0,
+      "reference": "D",
+      "reference_text": "火山的喷发",
+      "predicted": "D",
+      "correct": true,
+      "quality_pass": true,
+      "ready_pass": true,
+      "evaluation_pass": true,
+      "strict_pass": true
+    },
+    {
+      "id": "CEVAL-21",
+      "kind": "choice",
+      "domain": "arts_culture",
+      "complexity": "simple",
+      "question": "王利发是老舍戏剧作品____中的主人公。",
+      "ok": true,
+      "wall_s": 94.6,
+      "answer": "A\n\n保留的张力/未判定：无实质张力；题干与选项直接对应《茶馆》，其余选项为老舍其他剧作，不构成竞争。\n残余风险：若题目存在版本差异或人物归属误记，可能影响判定，但通行文学常识支持A。\n证伪条件：若可查证王利发并非《茶馆》人物，或《茶馆》主人公另有其人，则本答案被证伪。",
+      "answer_len": 135,
+      "answer_source": "native_at_stop",
+      "quality": "verified_choice",
+      "ready": true,
+      "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "王利发是老舍戏剧作品____中的主人公。\nA. 《茶馆》\nB. 《龙须沟》\nC. 《方珍珠》\nD. 《女店员》\n请只输出最终选项字母。",
+        "domains": [
+          "general"
+        ],
+        "primary_domain": "general",
+        "domain_hits": {},
+        "scenario": "closed_choice",
+        "complexity": "medium",
+        "complexity_confidence": 0.6,
+        "length": 67,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "closed_choice_direct",
+        "contract_required": [
+          "direct_answer"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "profile_domain": "general",
+      "profile_complexity": "medium",
+      "profile_scenario": "closed_choice",
+      "profile_domain_hit": false,
+      "profile_complexity_hit": false,
+      "profile_scenario_hit": false,
+      "llm_calls": 8,
+      "llm_tokens": 9030,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\CEVAL-21\\20261108_154046_王利发是老舍戏剧作品____中的主人公.packed.json",
+      "rc": 0,
+      "reference": "A",
+      "reference_text": "《茶馆》",
+      "predicted": "A",
+      "correct": true,
+      "quality_pass": true,
+      "ready_pass": true,
+      "evaluation_pass": true,
+      "strict_pass": true
+    },
+    {
+      "id": "CEVAL-22",
+      "kind": "choice",
+      "domain": "arts_culture",
+      "complexity": "simple",
+      "question": "《等待戈多》的作者是____。",
+      "ok": true,
+      "wall_s": 202.8,
+      "answer": "B\n\n保留的张力/未判定：过程读数中曾出现将《等待戈多》作者误挂到加缪名下的候选，与正确答案贝克特冲突；未展开判定，仅按事实取 B。\n残余风险：若仅凭过程候选而未核实，可能误选 A；此处以《等待戈多》为贝克特作品为准。\n证伪条件：若权威文献表明《等待戈多》作者不是萨缪尔·贝克特，则本答案被证伪。",
+      "answer_len": 148,
+      "answer_source": "native_at_stop",
+      "quality": "verified_choice",
+      "ready": true,
+      "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "《等待戈多》的作者是____。\nA. 加缪\nB. 贝克特\nC. 阿尔比\nD. 尤奈斯库\n请只输出最终选项字母。",
+        "domains": [
+          "general"
+        ],
+        "primary_domain": "general",
+        "domain_hits": {},
+        "scenario": "closed_choice",
+        "complexity": "simple",
+        "complexity_confidence": 0.7,
+        "length": 55,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "closed_choice_direct",
+        "contract_required": [
+          "direct_answer"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "profile_domain": "general",
+      "profile_complexity": "simple",
+      "profile_scenario": "closed_choice",
+      "profile_domain_hit": false,
+      "profile_complexity_hit": true,
+      "profile_scenario_hit": false,
+      "llm_calls": 7,
+      "llm_tokens": 8824,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\CEVAL-22\\20261108_155445_等待戈多的作者是____A加.packed.json",
+      "rc": 0,
+      "reference": "B",
+      "reference_text": "贝克特",
+      "predicted": "B",
+      "correct": true,
+      "quality_pass": true,
+      "ready_pass": true,
+      "evaluation_pass": true,
+      "strict_pass": true
+    },
+    {
+      "id": "CEVAL-23",
+      "kind": "choice",
+      "domain": "law_policy",
+      "complexity": "medium",
+      "question": "透过车轮卷起的黄土，却见山野人秋，庄稼割过，静谧中含着一些寂静，只有阳光在切割过的根茬上烁烁闪亮。____。 填入横线上最恰当的是____。",
+      "ok": true,
+      "wall_s": 73.8,
+      "answer": "D\n\n保留的张力/未判定：A、C 均是对荒凉的整体评述，与上文“静谧—阳光烁烁”的细笔白描衔接偏空泛；B 转入溪流，视线与空间跳脱；D 以“偶见人迹”“孤庙一闪而过”延续车行视角的动态扫视，与“车轮卷起黄土”的行程感最贴合。\n残余风险：若按“先景后议”的行文习惯，A 或 C 的概括句也可能被视为收束更自然，存在命题方偏好概括句的可能。\n证伪条件：若原文后续紧接对荒凉贫瘠的议论或与南方对比的评述，则 A 或 C 更恰当，D 判定被证伪。",
+      "answer_len": 219,
+      "answer_source": "native_at_stop",
+      "quality": "verified_choice",
+      "ready": true,
+      "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "透过车轮卷起的黄土，却见山野人秋，庄稼割过，静谧中含着一些寂静，只有阳光在切割过的根茬上烁烁闪亮。____。 填入横线上最恰当的是____。\nA. 这是一段颠簸的行程，一路上景色苍凉雄浑，寂静中裸露着贫瘠\nB. 也许是久旱的缘故，这边的溪流也变成了涓涓细流，在盘踞的石缝间流动\nC. 同绿色的南方相比，这里是荒凉的，乃至荒蛮\nD. 偶见人迹，大都是荒村野店。时而会有一座小小的孤庙一闪而过\n请只输出最终选项字母。",
+        "domains": [
+          "general"
+        ],
+        "primary_domain": "general",
+        "domain_hits": {},
+        "scenario": "closed_choice",
+        "complexity": "complex",
+        "complexity_confidence": 0.65,
+        "length": 206,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "closed_choice_direct",
+        "contract_required": [
+          "direct_answer"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "profile_domain": "general",
+      "profile_complexity": "complex",
+      "profile_scenario": "closed_choice",
+      "profile_domain_hit": false,
+      "profile_complexity_hit": false,
+      "profile_scenario_hit": false,
+      "llm_calls": 8,
+      "llm_tokens": 9263,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\CEVAL-23\\20261108_154122_透过车轮卷起的黄土却见山野人秋庄稼割.packed.json",
+      "rc": 0,
+      "reference": "D",
+      "reference_text": "偶见人迹，大都是荒村野店。时而会有一座小小的孤庙一闪而过",
+      "predicted": "D",
+      "correct": true,
+      "quality_pass": true,
+      "ready_pass": true,
+      "evaluation_pass": true,
+      "strict_pass": true
+    },
+    {
+      "id": "CEVAL-24",
+      "kind": "choice",
+      "domain": "law_policy",
+      "complexity": "medium",
+      "question": "据说，在东南沿海一带，渔民在捕到螃蟹后，将螃蟹放进一个上小肚大的竹篓里面，第一只螃蟹放进去时，渔夫就用重物将口封住，当第二只、第三只放进去后，渔夫就不再盖重物了，因为，第一只即将爬出篓口的螃蟹，会被第二只、第三只螃蟹拉到篓底。如此下去，即使篓口没有盖盖子，但也没有一只蟹能够爬出去。 这个故事意在告诉我们____。",
+      "ok": true,
+      "wall_s": 200.5,
+      "answer": "C\n\n保留的张力/未判定：故事既可读作“内讧内耗”，也可读作“恶性竞争两败俱伤”；选项B与C在语义上高度重叠，但C更贴合“篓中群体互相拖拽、无人能出”的整体寓意，且与“团结就是力量”的反面形成对照。\n残余风险：若按严格字面，螃蟹互拉是竞争而非合作失败，B的“两败俱伤”也成立；选择C依赖对寓言主旨的常规提炼而非唯一逻辑蕴含。\n证伪条件：若该故事的通行出处或标准答案明确指向“恶性竞争导致两败俱伤”而非“内讧内耗/团结”，则C应被替换为B。",
+      "answer_len": 219,
+      "answer_source": "native_at_stop",
+      "quality": "verified_choice",
+      "ready": true,
+      "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "据说，在东南沿海一带，渔民在捕到螃蟹后，将螃蟹放进一个上小肚大的竹篓里面，第一只螃蟹放进去时，渔夫就用重物将口封住，当第二只、第三只放进去后，渔夫就不再盖重物了，因为，第一只即将爬出篓口的螃蟹，会被第二只、第三只螃蟹拉到篓底。如此下去，即使篓口没有盖盖子，但也没有一只蟹能够爬出去。 这个故事意在告诉我们____。\nA. 人多不一定好办事\nB. 恶性竞争必然导致两败俱伤\nC. 内讧必然内耗，团结就是力量\nD. 与人方便，自己方便\n请只输出最终选项字母。",
+        "domains": [
+          "general"
+        ],
+        "primary_domain": "general",
+        "domain_hits": {},
+        "scenario": "closed_choice",
+        "complexity": "complex",
+        "complexity_confidence": 0.65,
+        "length": 227,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "closed_choice_direct",
+        "contract_required": [
+          "direct_answer"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "profile_domain": "general",
+      "profile_complexity": "complex",
+      "profile_scenario": "closed_choice",
+      "profile_domain_hit": false,
+      "profile_complexity_hit": false,
+      "profile_scenario_hit": false,
+      "llm_calls": 7,
+      "llm_tokens": 8558,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\CEVAL-24\\20261108_155457_据说在东南沿海一带渔民在捕到螃蟹后.packed.json",
+      "rc": 0,
+      "reference": "C",
+      "reference_text": "内讧必然内耗，团结就是力量",
+      "predicted": "B",
+      "correct": false,
+      "quality_pass": true,
+      "ready_pass": true,
+      "evaluation_pass": false,
+      "strict_pass": false
+    },
+    {
+      "id": "MMLU-25",
+      "kind": "choice",
+      "domain": "natural_science",
+      "complexity": "medium",
+      "question": "You are pushing a truck along a road. Would it be easier to accelerate this truck on Mars? Why? (Assume there is no friction)",
+      "ok": true,
+      "wall_s": 69.5,
+      "answer": "D\n\n保留的张力/未判定：题目问的是“加速”的难易，取决于惯性质量而非重力；火星重力较小只改变重量（法向力/摩擦），在无摩擦假设下不影响加速所需力。\n残余风险：若把“推起来更费力”与“支撑/摩擦”混淆，可能误选 A 或 B；本题已明确无摩擦，故不成立。\n证伪条件：若在无摩擦条件下，同一卡车在火星上加速所需水平力与地球上不同，则 D 被证伪。",
+      "answer_len": 171,
+      "answer_source": "native_at_stop",
+      "quality": "verified_choice",
+      "ready": true,
+      "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "You are pushing a truck along a road. Would it be easier to accelerate this truck on Mars? Why? (Assume there is no friction)\nA. It would be harder since the truck is heavier on Mars.\nB. It would be easier since the truck is lighter on Mars.\nC. It would be harder since the truck is lighter on Mars.\nD. It would be the same no matter where you are.\n请只输出最终选项字母。",
+        "domains": [
+          "general"
+        ],
+        "primary_domain": "general",
+        "domain_hits": {},
+        "scenario": "closed_choice",
+        "complexity": "complex",
+        "complexity_confidence": 0.65,
+        "length": 360,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "closed_choice_direct",
+        "contract_required": [
+          "direct_answer"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "profile_domain": "general",
+      "profile_complexity": "complex",
+      "profile_scenario": "closed_choice",
+      "profile_domain_hit": false,
+      "profile_complexity_hit": false,
+      "profile_scenario_hit": false,
+      "llm_calls": 8,
+      "llm_tokens": 10240,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\MMLU-25\\20261108_154156_Youarepushingatr.packed.json",
+      "rc": 0,
+      "reference": "D",
+      "reference_text": "It would be the same no matter where you are.",
+      "predicted": "D",
+      "correct": true,
+      "quality_pass": true,
+      "ready_pass": true,
+      "evaluation_pass": true,
+      "strict_pass": true
+    },
+    {
+      "id": "MMLU-26",
+      "kind": "choice",
+      "domain": "natural_science",
+      "complexity": "medium",
+      "question": "Where do most short-period comets come from and how do we know?",
+      "ok": true,
+      "wall_s": 186.2,
+      "answer": "A\n\n保留的张力/未判定：B 项把柯伊伯带描述为球状随机方向分布，与短周期彗星近黄道面、低倾角的观测事实相冲突；A 与 B 都指向柯伊伯带，但只有 A 的推理依据与观测一致。\n残余风险：若把'短周期'严格限定为木星族以外（如 Halley 型）彗星，其来源可能涉及奥尔特云内层或过渡族群，此时单一答案的覆盖会不完整。\n证伪条件：若大量短周期彗星的轨道倾角分布呈各向同性球状、且轨道根数显示其来自远距离球壳储库，则 A 的'黄道面平面分布'依据被推翻。",
+      "answer_len": 225,
+      "answer_source": "native_at_stop",
+      "quality": "verified_choice",
+      "ready": true,
+      "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "Where do most short-period comets come from and how do we know?\nA. The Kuiper belt; short period comets tend to be in the plane of the solar system just like the Kuiper belt.\nB. The Kuiper belt; short period comets tend to come from random directions indicating a spherical distribution of comets called the Kuiper belt.\nC. The asteroid belt; short period comets have orbital periods similar to asteroids like Vesta and are found in the plane of the solar system just like the asteroid belt.\nD. The Oort cloud; short period comets tend to be in the plane of the solar system just like the Oort cloud.\n请只输出最终选项字母。",
+        "domains": [
+          "general"
+        ],
+        "primary_domain": "general",
+        "domain_hits": {},
+        "scenario": "closed_choice",
+        "complexity": "complex",
+        "complexity_confidence": 0.65,
+        "length": 612,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "closed_choice_direct",
+        "contract_required": [
+          "direct_answer"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "profile_domain": "general",
+      "profile_complexity": "complex",
+      "profile_scenario": "closed_choice",
+      "profile_domain_hit": false,
+      "profile_complexity_hit": false,
+      "profile_scenario_hit": false,
+      "llm_calls": 8,
+      "llm_tokens": 10143,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\MMLU-26\\20261108_155550_Wheredomostshort-.packed.json",
+      "rc": 0,
+      "reference": "A",
+      "reference_text": "The Kuiper belt; short period comets tend to be in the plane of the solar system just like the Kuiper belt.",
+      "predicted": "A",
+      "correct": true,
+      "quality_pass": true,
+      "ready_pass": true,
+      "evaluation_pass": true,
+      "strict_pass": true
+    },
+    {
+      "id": "MMLU-27",
+      "kind": "choice",
+      "domain": "medicine_health",
+      "complexity": "medium",
+      "question": "What is the embryological origin of the hyoid bone?",
+      "ok": true,
+      "wall_s": 86.1,
+      "answer": "D\n\n保留的张力/未判定：题干要求只输出选项字母，而输出格式要求 JSON 包裹完整回答；此处以 JSON 承载单字母答案，未展开解释。\n残余风险：舌骨胚胎起源涉及第二、第三咽弓（主体来自第二、三弓，大角与下体部来源有细分差异），若题目按更细来源设问可能产生歧义。\n证伪条件：若权威胚胎学教材明确将舌骨整体归为单一咽弓来源（如仅第二弓），则本答案被证伪。",
+      "answer_len": 177,
+      "answer_source": "native_at_stop",
+      "quality": "verified_choice",
+      "ready": true,
+      "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "What is the embryological origin of the hyoid bone?\nA. The first pharyngeal arch\nB. The first and second pharyngeal arches\nC. The second pharyngeal arch\nD. The second and third pharyngeal arches\n请只输出最终选项字母。",
+        "domains": [
+          "general"
+        ],
+        "primary_domain": "general",
+        "domain_hits": {},
+        "scenario": "closed_choice",
+        "complexity": "complex",
+        "complexity_confidence": 0.65,
+        "length": 206,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "closed_choice_direct",
+        "contract_required": [
+          "direct_answer"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "profile_domain": "general",
+      "profile_complexity": "complex",
+      "profile_scenario": "closed_choice",
+      "profile_domain_hit": false,
+      "profile_complexity_hit": false,
+      "profile_scenario_hit": false,
+      "llm_calls": 8,
+      "llm_tokens": 8745,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\MMLU-27\\20261108_154217_Whatistheembryolo.packed.json",
+      "rc": 0,
+      "reference": "D",
+      "reference_text": "The second and third pharyngeal arches",
+      "predicted": "D",
+      "correct": true,
+      "quality_pass": true,
+      "ready_pass": true,
+      "evaluation_pass": true,
+      "strict_pass": true
+    },
+    {
+      "id": "MMLU-28",
+      "kind": "choice",
+      "domain": "medicine_health",
+      "complexity": "medium",
+      "question": "Which of these branches of the trigeminal nerve contain somatic motor processes?",
+      "ok": true,
+      "wall_s": 206.7,
+      "answer": "D\n\n保留的张力/未判定：题干问的是三叉神经的哪条分支含躯体运动纤维；选项 A（眶上神经）、B（眶下神经）、C（颏神经）均为三叉神经感觉支的终末分支，不含躯体运动纤维，因此三者皆不符合。\n残余风险：若将“三叉神经分支”宽泛理解为包含三叉神经运动根（下颌神经的咀嚼肌支），则可能误选；但所列三项均非运动支，故 D 仍成立。\n证伪条件：若解剖学证据表明眶上神经、眶下神经或颏神经中任一条携带躯体运动纤维（如支配面部肌肉），则 D 被证伪。",
+      "answer_len": 217,
+      "answer_source": "native_at_stop",
+      "quality": "verified_choice",
+      "ready": true,
+      "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "Which of these branches of the trigeminal nerve contain somatic motor processes?\nA. The supraorbital nerve\nB. The infraorbital nerve\nC. The mental nerve\nD. None of the above\n请只输出最终选项字母。",
+        "domains": [
+          "general"
+        ],
+        "primary_domain": "general",
+        "domain_hits": {},
+        "scenario": "closed_choice",
+        "complexity": "complex",
+        "complexity_confidence": 0.65,
+        "length": 185,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "closed_choice_direct",
+        "contract_required": [
+          "direct_answer"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "profile_domain": "general",
+      "profile_complexity": "complex",
+      "profile_scenario": "closed_choice",
+      "profile_domain_hit": false,
+      "profile_complexity_hit": false,
+      "profile_scenario_hit": false,
+      "llm_calls": 8,
+      "llm_tokens": 10209,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\MMLU-28\\20261108_155704_Whichofthesebranc.packed.json",
+      "rc": 0,
+      "reference": "D",
+      "reference_text": "None of the above",
+      "predicted": "A",
+      "correct": false,
+      "quality_pass": true,
+      "ready_pass": true,
+      "evaluation_pass": false,
+      "strict_pass": false
+    },
+    {
+      "id": "MMLU-29",
+      "kind": "choice",
+      "domain": "philosophy_ethics",
+      "complexity": "complex",
+      "question": "Beyond the business case for engaging in CSR there are a number of moral arguments relating to: negative _______, the _______that corporations possess and the ________ of business and society.",
+      "ok": true,
+      "wall_s": 73.7,
+      "answer": "D\n\n保留的张力/未判定：未逐项核验教材原文，仅依据题干三处搭配（negative externalities、corporate power、business 与 society 的 mutual dependence）作语义匹配\n残余风险：若原教材表述为 independence 而非 mutual dependence，则答案应为 A\n证伪条件：若权威教材原文明确写作 negative externalities、power、independence 三项并列，则本答案被证伪",
+      "answer_len": 243,
+      "answer_source": "native_at_stop",
+      "quality": "verified_choice",
+      "ready": true,
+      "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "Beyond the business case for engaging in CSR there are a number of moral arguments relating to: negative _______, the _______that corporations possess and the ________ of business and society.\nA. Externalities, Power, Independence\nB. Publicity, Insubstantial resources, Mutual dependence\nC. Publicity, Power, Independence\nD. Externalities, Power, Mutual dependence\n请只输出最终选项字母。",
+        "domains": [
+          "math"
+        ],
+        "primary_domain": "math",
+        "domain_hits": {
+          "math": [
+            "sin"
+          ]
+        },
+        "scenario": "closed_choice",
+        "complexity": "complex",
+        "complexity_confidence": 0.65,
+        "length": 376,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "closed_choice_direct",
+        "contract_required": [
+          "direct_answer"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "profile_domain": "math",
+      "profile_complexity": "complex",
+      "profile_scenario": "closed_choice",
+      "profile_domain_hit": false,
+      "profile_complexity_hit": true,
+      "profile_scenario_hit": false,
+      "llm_calls": 10,
+      "llm_tokens": 12596,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\MMLU-29\\20261108_154236_Beyondthebusiness.packed.json",
+      "rc": 0,
+      "reference": "D",
+      "reference_text": "Externalities, Power, Mutual dependence",
+      "predicted": "D",
+      "correct": true,
+      "quality_pass": true,
+      "ready_pass": true,
+      "evaluation_pass": true,
+      "strict_pass": true
+    },
+    {
+      "id": "MMLU-30",
+      "kind": "choice",
+      "domain": "philosophy_ethics",
+      "complexity": "complex",
+      "question": "_______ is the direct attempt to formally or informally manage ethical issues or problems, through specific policies, practices and programmes.",
+      "ok": true,
+      "wall_s": 221.5,
+      "answer": "B\n\n保留的张力/未判定：题干强调“直接尝试、通过具体政策/实践/项目正式或非正式地管理伦理议题”，与“Business ethics management”的定义高度吻合；CSR、可持续性、环境管理虽相关但范围更宽或侧重不同，未判定为同义。\n残余风险：若教材将“business ethics management”与CSR混用，可能误判为A；但按标准定义B最贴切。\n证伪条件：若权威教材原文将该定义明确归于Corporate social responsibility，则本答案被证伪。",
+      "answer_len": 245,
+      "answer_source": "native_at_stop",
+      "quality": "verified_choice",
+      "ready": true,
+      "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "_______ is the direct attempt to formally or informally manage ethical issues or problems, through specific policies, practices and programmes.\nA. Corporate social responsibility\nB. Business ethics management\nC. Sustainability\nD. Environmental management\n请只输出最终选项字母。",
+        "domains": [
+          "general"
+        ],
+        "primary_domain": "general",
+        "domain_hits": {},
+        "scenario": "closed_choice",
+        "complexity": "complex",
+        "complexity_confidence": 0.65,
+        "length": 266,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "closed_choice_direct",
+        "contract_required": [
+          "direct_answer"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "profile_domain": "general",
+      "profile_complexity": "complex",
+      "profile_scenario": "closed_choice",
+      "profile_domain_hit": false,
+      "profile_complexity_hit": true,
+      "profile_scenario_hit": false,
+      "llm_calls": 8,
+      "llm_tokens": 9554,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\MMLU-30\\20261108_155827_isthedirec.packed.json",
+      "rc": 0,
+      "reference": "B",
+      "reference_text": "Business ethics management",
+      "predicted": "B",
+      "correct": true,
+      "quality_pass": true,
+      "ready_pass": true,
+      "evaluation_pass": true,
+      "strict_pass": true
+    },
+    {
+      "id": "MMLU-31",
+      "kind": "choice",
+      "domain": "computing_ai",
+      "complexity": "complex",
+      "question": "Which of the following regular expressions is equivalent to (describes the same set of strings as) (a* + b)*(c + d)?",
+      "ok": true,
+      "wall_s": 253.8,
+      "answer": "B\n\n保留的张力/未判定：原式 (a*+b)*(c+d) 允许任意多个 a 与 b 的交替块后接单个 c 或 d；选项 B 的 a*(c+d)* + b(c+d)* 在 (c+d)* 上允许零个或多个结尾符号，与题目要求的恰好一个结尾符号不完全一致，但其余选项偏差更大。\n残余风险：若严格按“恰好一个 c 或 d 结尾”判定，B 因 (c+d)* 可匹配空串而多出以 a* 或 b 结尾的串，理论上无完全等价项；此处按最接近题意选择 B。\n证伪条件：若存在反例串如 'a' 或 'b' 被 B 接受而原式不接受，或原式接受的串如 'ac' 被 B 拒绝，则 B 不等价。",
+      "answer_len": 285,
+      "answer_source": "native_at_stop",
+      "quality": "verified_choice",
+      "ready": true,
+      "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "Which of the following regular expressions is equivalent to (describes the same set of strings as) (a* + b)*(c + d)?\nA. a*(c + d)+ b(c + d)\nB. a*(c + d)* + b(c + d)*\nC. a*(c + d)+ b*(c + d)\nD. (a + b)*c +(a + b)*d\n请只输出最终选项字母。",
+        "domains": [
+          "general"
+        ],
+        "primary_domain": "general",
+        "domain_hits": {},
+        "scenario": "closed_choice",
+        "complexity": "complex",
+        "complexity_confidence": 0.65,
+        "length": 225,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "closed_choice_direct",
+        "contract_required": [
+          "direct_answer"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "profile_domain": "general",
+      "profile_complexity": "complex",
+      "profile_scenario": "closed_choice",
+      "profile_domain_hit": false,
+      "profile_complexity_hit": true,
+      "profile_scenario_hit": false,
+      "llm_calls": 9,
+      "llm_tokens": 10535,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\MMLU-31\\20261108_155910_Whichofthefollowi.packed.json",
+      "rc": 0,
+      "reference": "D",
+      "reference_text": "(a + b)*c +(a + b)*d",
+      "predicted": "B",
+      "correct": false,
+      "quality_pass": true,
+      "ready_pass": true,
+      "evaluation_pass": false,
+      "strict_pass": false
+    },
+    {
+      "id": "MMLU-32",
+      "kind": "choice",
+      "domain": "computing_ai",
+      "complexity": "complex",
+      "question": "A certain pipelined RISC machine has 8 general-purpose registers R0, R1, . . . , R7 and supports the following operations.\nADD Rs1, Rs2, Rd Add Rs1 to Rs2 and put the sum in Rd\nMUL Rs1, Rs2, Rd Multiply Rs1 by Rs2 and put the product in Rd\nAn operation normally takes one cycle; however, an operation takes two cycles if it produces a result required by the immediately following operation in an operation sequence. Consider the expression AB + ABC + BC, where variables A, B, C are located in registers R0, R1, R2. If the contents of these three registers must not be modified, what is the minimum number of clock cycles required for an operation sequence that computes the value of AB + ABC + BC?",
+      "ok": true,
+      "wall_s": 213.5,
+      "answer": "B\n\n保留的张力/未判定：需在不得修改 R0/R1/R2 的约束下安排乘法与加法，并利用相邻依赖仅使生产者多占一周期；不同调度（先算 AB、BC 还是 ABC）会改变依赖链长度，未逐条展开验证所有调度。\n残余风险：若存在更优调度使总周期为 5，则答案应为 A；当前结论基于常见调度下 6 周期可达且 5 周期不可达的判断。\n证伪条件：给出一个仅用 5 个时钟周期、不修改 R0/R1/R2 且满足依赖延迟规则的合法操作序列。",
+      "answer_len": 212,
+      "answer_source": "native_at_stop",
+      "quality": "verified_choice",
+      "ready": true,
+      "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "A certain pipelined RISC machine has 8 general-purpose registers R0, R1, . . . , R7 and supports the following operations.\nADD Rs1, Rs2, Rd Add Rs1 to Rs2 and put the sum in Rd\nMUL Rs1, Rs2, Rd Multiply Rs1 by Rs2 and put the product in Rd\nAn operation normally takes one cycle; however, an operation takes two cycles if it produces a result required by the immediately following operation in an operation sequence. Consider the expression AB + ABC + BC, where variables A, B, C are located in registers R0, R1, R2. If the contents of these three registers must not be modified, what is the minimum number of clock cycles required for an operation sequence that computes the value of AB + ABC + BC?\nA. 5\nB. 6\nC. 7\nD. 8\n请只输出最终选项字母。",
+        "domains": [
+          "general"
+        ],
+        "primary_domain": "general",
+        "domain_hits": {},
+        "scenario": "closed_choice",
+        "complexity": "complex",
+        "complexity_confidence": 0.65,
+        "length": 730,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "closed_choice_direct",
+        "contract_required": [
+          "direct_answer"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "profile_domain": "general",
+      "profile_complexity": "complex",
+      "profile_scenario": "closed_choice",
+      "profile_domain_hit": false,
+      "profile_complexity_hit": true,
+      "profile_scenario_hit": false,
+      "llm_calls": 7,
+      "llm_tokens": 9573,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\MMLU-32\\20261108_155922_Acertainpipelined.packed.json",
+      "rc": 0,
+      "reference": "B",
+      "reference_text": "6",
+      "predicted": "B",
+      "correct": true,
+      "quality_pass": true,
+      "ready_pass": true,
+      "evaluation_pass": true,
+      "strict_pass": true
+    },
+    {
+      "id": "MMLU-33",
+      "kind": "choice",
+      "domain": "history_archaeology",
+      "complexity": "medium",
+      "question": "This question refers to the following information.\n\"Society in every state is a blessing, but government even in its best state is but a necessary evil; in its worst state an intolerable one; for when we suffer, or are exposed to the same miseries by a government, which we might expect in a country without government, our calamity is heightened by reflecting that we furnish the means by which we suffer. Government, like dress, is the badge of lost innocence; the palaces of kings are built on the ruins of the bowers of paradise. For were the impulses of conscience clear, uniform, and irresistibly obeyed, man would need no other lawgiver; but that not being the case, he finds it necessary to surrender up a part of his property to furnish means for the protection of the rest; and this he is induced to do by the same prudence which in every other case advises him out of two evils to choose the least. Wherefore, security being the true design and end of government, it unanswerably follows that whatever form thereof appears most likely to ensure it to us, with the least expense and greatest benefit, is preferable to all others.\"\nThomas Paine, Common Sense, 1776\nWhich of the following \"miseries\" alluded to above were most condemned by Anti-Federalists of the post-Revolutionary era?",
+      "ok": true,
+      "wall_s": 174.5,
+      "answer": "B\n\n保留的张力/未判定：题干引文强调政府是必要的恶、须以最小代价换取安全；反联邦党人最谴责的正是联邦对民众反抗的武力镇压，而四个选项中唯有谢斯起义（1786–87）发生在邦联时期并由州/民兵镇压、且直接催生制宪与反联邦党人的担忧，其余选项或时代错置或主体不符。\n残余风险：若将“联邦回应”宽泛理解为国家层面对内乱的镇压，威士忌叛乱（1794）也是反联邦党人批评联邦扩权的例证，可能造成选项歧义。\n证伪条件：若史料显示反联邦党人对威士忌叛乱联邦镇压的谴责强度与系统性超过对谢斯起义的谴责，则B不成立。",
+      "answer_len": 250,
+      "answer_source": "native_at_stop",
+      "quality": "verified_choice",
+      "ready": true,
+      "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "This question refers to the following information.\n\"Society in every state is a blessing, but government even in its best state is but a necessary evil; in its worst state an intolerable one; for when we suffer, or are exposed to the same miseries by a government, which we might expect in a country without government, our calamity is heightened by reflecting that we furnish the means by which we suffer. Government, like dress, is the badge of lost innocence; the palaces of kings are built on the ruins of the bowers of paradise. For were the impulses of conscience clear, uniform, and irresistibly obeyed, man would need no other lawgiver; but that not being the case, he finds it necessary to surrender up a part of his property to furnish means for the protection of the rest; and this he is induced to do by the same prudence which in every other case advises him out of two evils to choose the least. Wherefore, security being the true design and end of government, it unanswerably follows that whatever form thereof appears most likely to ensure it to us, with the least expense and greatest benefit, is preferable to all others.\"\nThomas Paine, Common Sense, 1776\nWhich of the following \"miseries\" alluded to above were most condemned by Anti-Federalists of the post-Revolutionary era?\nA. Organized response to Bacon's Rebellion\nB. Federal response to Shays's Rebellion\nC. Federal response to the Whiskey Rebellion\nD. Federal response to Pontiac's Rebellion\n请只输出最终选项字母。",
+        "domains": [
+          "math"
+        ],
+        "primary_domain": "math",
+        "domain_hits": {
+          "math": [
+            "sin"
+          ]
+        },
+        "scenario": "closed_choice",
+        "complexity": "complex",
+        "complexity_confidence": 0.65,
+        "length": 1479,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "closed_choice_direct",
+        "contract_required": [
+          "direct_answer"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "profile_domain": "math",
+      "profile_complexity": "complex",
+      "profile_scenario": "closed_choice",
+      "profile_domain_hit": false,
+      "profile_complexity_hit": false,
+      "profile_scenario_hit": false,
+      "llm_calls": 7,
+      "llm_tokens": 9664,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\MMLU-33\\20261108_155959_Thisquestionrefers.packed.json",
+      "rc": 0,
+      "reference": "C",
+      "reference_text": "Federal response to the Whiskey Rebellion",
+      "predicted": "B",
+      "correct": false,
+      "quality_pass": true,
+      "ready_pass": true,
+      "evaluation_pass": false,
+      "strict_pass": false
+    },
+    {
+      "id": "MMLU-34",
+      "kind": "choice",
+      "domain": "history_archaeology",
+      "complexity": "medium",
+      "question": "This question refers to the following information.\n\"As our late Conduct at the Conestoga Manor and Lancaster have occasioned much Speculation & a great diversity of Sentiments in this and neighboring Governments; some vindicating & others condemning it; some charitably alleviating the Crime, & others maliciously painting it in the most odious & detestable Colours, we think it our duty to lay before the Publick, the whole Matter as it appeared, & still appears, to us. . . .\n\"If these things are not sufficient to prove an unjustifiable Attachment in the Quakers to the Indians Savages, a fixed Resolution to befriend them & an utter insensibility to human Distresses, let us consider a few more recent Facts. When we found the last Summer that we were likely to get no Assistance from the Government, some Volunteers went out at our own Expense, determined to drive our Enemies from our Borders; & when we came near to the great Island, we understood that a Number of their Warriors had gone out against our Frontiers. Upon this we returned and came up with them and fought with them at the Munfey Hill where we lost some of our Men & killed some of their Warriors & thereby saved our Frontiers from this Story in another Expedition. But no sooner had we destroyed their Provisions on the great Island, & ruined their trade with the good People at Bethlehem, but these very Indians, who were justly suspected of having murdered our Friends in Northampton County, were by the Influence of some Quakers taken under the Protection of the Government to screen them from the Resentments of the Friends and Relations of the Murdered, & to support them thro the Winter.\"\n—\"Apology of the Paxton Boys\" (pamphlet), 1764 (Note: \"apology\" in this context should be read as an explanation, not an admission of guilt or regret.)\nThe sentiments expressed in the explanation above reflect which of the ongoing tensions during the colonial period of American history?",
+      "ok": true,
+      "wall_s": 112.8,
+      "answer": "D\n\n保留的张力/未判定：文本同时涉及殖民地与印第安人冲突及对贵格会/政府的怨恨，但核心是边地定居者（Paxton Boys）对殖民地精英（Quakers、政府）保护印第安人政策的不满，故取D而非B。\n残余风险：若将文本重点解读为英印法同盟冲突，可能倾向B；但文本主旨是边地者与精英的对抗。\n证伪条件：若发现该 pamphlet 主要诉求是外交/军事上对抗法国-印第安同盟而非指责本地精英偏袒印第安人，则D被证伪。",
+      "answer_len": 207,
+      "answer_source": "native_at_stop",
+      "quality": "verified_choice",
+      "ready": true,
+      "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "This question refers to the following information.\n\"As our late Conduct at the Conestoga Manor and Lancaster have occasioned much Speculation & a great diversity of Sentiments in this and neighboring Governments; some vindicating & others condemning it; some charitably alleviating the Crime, & others maliciously painting it in the most odious & detestable Colours, we think it our duty to lay before the Publick, the whole Matter as it appeared, & still appears, to us. . . .\n\"If these things are not sufficient to prove an unjustifiable Attachment in the Quakers to the Indians Savages, a fixed Resolution to befriend them & an utter insensibility to human Distresses, let us consider a few more recent Facts. When we found the last Summer that we were likely to get no Assistance from the Government, some Volunteers went out at our own Expense, determined to drive our Enemies from our Borders; & when we came near to the great Island, we understood that a Number of their Warriors had gone out against our Frontiers. Upon this we returned and came up with them and fought with them at the Munfey Hill where we lost some of our Men & killed some of their Warriors & thereby saved our Frontiers from this Story in another Expedition. But no sooner had we destroyed their Provisions on the great Island, & ruined their trade with the good People at Bethlehem, but these very Indians, who were justly suspected of having murdered our Friends in Northampton County, were by the Influence of some Quakers taken under the Protection of the Government to screen them from the Resentments of the Friends and Relations of the Murdered, & to support them thro the Winter.\"\n—\"Apology of the Paxton Boys\" (pamphlet), 1764 (Note: \"apology\" in this context should be read as an explanation, not an admission of guilt or regret.)\nThe sentiments expressed in the explanation above reflect which of the ongoing tensions during the colonial period of American history?\nA. Tensions between British policies and the aspirations of North American colonists.\nB. Tensions between American Indians allied with the French and those allied with the British.\nC. Tensions between freed African Americans and white planters.\nD. Tensions between backcountry settlers and elites within colonial America.\n请只输出最终选项字母。",
+        "domains": [
+          "math"
+        ],
+        "primary_domain": "math",
+        "domain_hits": {
+          "math": [
+            "tan"
+          ]
+        },
+        "scenario": "closed_choice",
+        "complexity": "complex",
+        "complexity_confidence": 0.65,
+        "length": 2289,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "closed_choice_direct",
+        "contract_required": [
+          "direct_answer"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "profile_domain": "math",
+      "profile_complexity": "complex",
+      "profile_scenario": "closed_choice",
+      "profile_domain_hit": false,
+      "profile_complexity_hit": false,
+      "profile_scenario_hit": false,
+      "llm_calls": 6,
+      "llm_tokens": 9574,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\MMLU-34\\20261108_160019_Thisquestionrefers.packed.json",
+      "rc": 0,
+      "reference": "D",
+      "reference_text": "Tensions between backcountry settlers and elites within colonial America.",
+      "predicted": "D",
+      "correct": true,
+      "quality_pass": true,
+      "ready_pass": true,
+      "evaluation_pass": true,
       "strict_pass": true
     },
     {
@@ -175,7 +2135,727 @@
       "quality_pass": true,
       "ready_pass": true,
       "evaluation_pass": false,
+      "strict_pass": false,
+      "profile_domain": "general",
+      "profile_complexity": "complex",
+      "profile_scenario": "closed_choice",
+      "profile_domain_hit": false,
+      "profile_complexity_hit": false,
+      "profile_scenario_hit": false
+    },
+    {
+      "id": "MMLU-36",
+      "kind": "choice",
+      "domain": "economics_finance",
+      "complexity": "medium",
+      "question": "The short-run Phillips curve indicates a",
+      "ok": true,
+      "wall_s": 123.4,
+      "answer": "D\n\n保留的张力/未判定：题目要求只输出选项字母，但最终产物格式要求完整回答；此处以选项字母作为答案正文。\n残余风险：若评分器期望完整句子而非单字母，可能被判格式不符。\n证伪条件：若短期菲利普斯曲线被定义为失业与通胀同向变动，则D被证伪。",
+      "answer_len": 119,
+      "answer_source": "native_at_stop",
+      "quality": "verified_choice",
+      "ready": true,
+      "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "The short-run Phillips curve indicates a\nA. direct relation between unemployment and inflation\nB. direct relation between price and quantity demanded\nC. inverse relation between price and quantity demanded\nD. inverse relation between unemployment and inflation\n请只输出最终选项字母。",
+        "domains": [
+          "general"
+        ],
+        "primary_domain": "general",
+        "domain_hits": {},
+        "scenario": "closed_choice",
+        "complexity": "complex",
+        "complexity_confidence": 0.65,
+        "length": 272,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "closed_choice_direct",
+        "contract_required": [
+          "direct_answer"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "profile_domain": "general",
+      "profile_complexity": "complex",
+      "profile_scenario": "closed_choice",
+      "profile_domain_hit": false,
+      "profile_complexity_hit": false,
+      "profile_scenario_hit": false,
+      "llm_calls": 9,
+      "llm_tokens": 11719,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\MMLU-36\\20261108_160114_Theshort-runPhilli.packed.json",
+      "rc": 0,
+      "reference": "D",
+      "reference_text": "inverse relation between unemployment and inflation",
+      "predicted": "D",
+      "correct": true,
+      "quality_pass": true,
+      "ready_pass": true,
+      "evaluation_pass": true,
+      "strict_pass": true
+    },
+    {
+      "id": "MMLU-37",
+      "kind": "choice",
+      "domain": "social_psychology",
+      "complexity": "simple",
+      "question": "Ani believes that her attitudes and behavior play a central role in what happens to her. Such a belief is likely to be associated with",
+      "ok": true,
+      "wall_s": 144.7,
+      "answer": "D\n\n保留的张力/未判定：题干描述的是内控型（internal locus of control）的典型表述，与低自尊、低自我效能感方向相反；超强自我（strong superego）属精神分析概念，与题干的归因信念无直接对应。\n残余风险：若将“attitudes and behavior play a central role”误读为对自身能力的评价（自我效能感），可能误选C；但题干强调的是“发生在自己身上的事由自身因素决定”，属归因控制点范畴。\n证伪条件：若题干改为强调“对自己完成任务能力的信心不足”或“对自身评价消极”，则答案应分别为C或B而非D。",
+      "answer_len": 280,
+      "answer_source": "native_at_stop",
+      "quality": "verified_choice",
+      "ready": true,
+      "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "Ani believes that her attitudes and behavior play a central role in what happens to her. Such a belief is likely to be associated with\nA. a strong superego.\nB. low self-esteem.\nC. low self-efficacy.\nD. an internal locus of control.\n请只输出最终选项字母。",
+        "domains": [
+          "general"
+        ],
+        "primary_domain": "general",
+        "domain_hits": {},
+        "scenario": "closed_choice",
+        "complexity": "complex",
+        "complexity_confidence": 0.7,
+        "length": 243,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "closed_choice_direct",
+        "contract_required": [
+          "direct_answer"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "llm_calls": 9,
+      "llm_tokens": 10357,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\MMLU-37\\20261108_153609_Anibelievesthathe.packed.json",
+      "rc": 0,
+      "reference": "D",
+      "reference_text": "an internal locus of control.",
+      "predicted": "D",
+      "correct": true,
+      "quality_pass": true,
+      "ready_pass": true,
+      "evaluation_pass": true,
+      "strict_pass": true,
+      "profile_domain": "general",
+      "profile_complexity": "complex",
+      "profile_scenario": "closed_choice",
+      "profile_domain_hit": false,
+      "profile_complexity_hit": false,
+      "profile_scenario_hit": false
+    },
+    {
+      "id": "MMLU-38",
+      "kind": "choice",
+      "domain": "social_psychology",
+      "complexity": "simple",
+      "question": "According to Caplan's model of consultee-centered case consultation, the consultant is primarily interested in",
+      "ok": true,
+      "wall_s": 142.6,
+      "answer": "B\n\n保留的张力/未判定：题目要求只输出选项字母，而整合器要求输出 JSON 结构；已在 JSON 的 answer 字段中给出选项字母，未展开解析。\n残余风险：Caplan 的 consultee-centered case consultation 强调咨询者关注受咨询者在处理问题时的困难及其成因（常涉及知识、技能、信心、客观障碍等），而非直接解决来访者问题；若题目语境指向 client-centered 则答案会不同。\n证伪条件：若权威教材明确将 consultee-centered case consultation 的首要目标表述为识别并解决来访者呈现问题的原因与方案（即选项 A），则本答案被证伪。",
+      "answer_len": 308,
+      "answer_source": "native_at_stop",
+      "quality": "verified_choice",
+      "ready": true,
+      "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "According to Caplan's model of consultee-centered case consultation, the consultant is primarily interested in\nA. identifying the causes and solutions of the client's presenting problems\nB. identifying and eliminating the causes of the consultee's difficulties in handling a problem\nC. establishing a hierarchy of authority to enable effective decision making\nD. presenting a single, well-defined and unambiguous course of action for the consultant to overcome skills deficits\n请只输出最终选项字母。",
+        "domains": [
+          "math"
+        ],
+        "primary_domain": "math",
+        "domain_hits": {
+          "math": [
+            "tan"
+          ]
+        },
+        "scenario": "closed_choice",
+        "complexity": "complex",
+        "complexity_confidence": 0.65,
+        "length": 488,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "closed_choice_direct",
+        "contract_required": [
+          "direct_answer"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "profile_domain": "math",
+      "profile_complexity": "complex",
+      "profile_scenario": "closed_choice",
+      "profile_domain_hit": false,
+      "profile_complexity_hit": false,
+      "profile_scenario_hit": false,
+      "llm_calls": 10,
+      "llm_tokens": 10493,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\MMLU-38\\20261108_160145_AccordingtoCaplan.packed.json",
+      "rc": 0,
+      "reference": "B",
+      "reference_text": "identifying and eliminating the causes of the consultee's difficulties in handling a problem",
+      "predicted": "A",
+      "correct": false,
+      "quality_pass": true,
+      "ready_pass": true,
+      "evaluation_pass": false,
       "strict_pass": false
+    },
+    {
+      "id": "MMLU-39",
+      "kind": "choice",
+      "domain": "philosophy_ethics",
+      "complexity": "medium",
+      "question": "According to Metz, what is wrong with consequentialist arguments against capital punishment based on African values?",
+      "ok": true,
+      "wall_s": 72.7,
+      "answer": "A\n\n保留的张力/未判定：题干要求只输出选项字母，但输出格式被要求为 JSON；此处以 JSON 承载单字母答案，未展开论证。\n残余风险：未能在本次运行中核验 Metz 原文的具体表述；若其对“社区”与“个人”的区分表述不同，答案可能偏移。\n证伪条件：若 Metz 原文明确否认死刑对社区具有威慑效果的可判定性、或改以个人威慑为论点核心，则 A 不成立。",
+      "answer_len": 177,
+      "answer_source": "native_at_stop",
+      "quality": "verified_choice",
+      "ready": true,
+      "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "According to Metz, what is wrong with consequentialist arguments against capital punishment based on African values?\nA. It is unclear as of yet whether or not capital punishment deters harm to the community.\nB. It is unclear as of yet whether or not capital punishment deters harm to any individuals.\nC. Consequentialism is not supported by African values.\nD. Even though consequentialism is supported by African values, no consequentialist arguments framed in terms of African values have been offered.\n请只输出最终选项字母。",
+        "domains": [
+          "computing_ai"
+        ],
+        "primary_domain": "computing_ai",
+        "domain_hits": {
+          "computing_ai": [
+            "API"
+          ]
+        },
+        "scenario": "closed_choice",
+        "complexity": "complex",
+        "complexity_confidence": 0.65,
+        "length": 515,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "closed_choice_direct",
+        "contract_required": [
+          "direct_answer"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "profile_domain": "computing_ai",
+      "profile_complexity": "complex",
+      "profile_scenario": "closed_choice",
+      "profile_domain_hit": false,
+      "profile_complexity_hit": false,
+      "profile_scenario_hit": false,
+      "llm_calls": 10,
+      "llm_tokens": 12998,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\MMLU-39\\20261108_154308_AccordingtoMetzw.packed.json",
+      "rc": 0,
+      "reference": "A",
+      "reference_text": "It is unclear as of yet whether or not capital punishment deters harm to the community.",
+      "predicted": "A",
+      "correct": true,
+      "quality_pass": true,
+      "ready_pass": true,
+      "evaluation_pass": true,
+      "strict_pass": true
+    },
+    {
+      "id": "MMLU-40",
+      "kind": "choice",
+      "domain": "philosophy_ethics",
+      "complexity": "medium",
+      "question": "A fertilized ovum is also known as",
+      "ok": true,
+      "wall_s": 151.5,
+      "answer": "A\n\n保留的张力/未判定：受精卵与胚胎、囊胚的术语边界在发育阶段上相邻，但题干问的是受精卵本身的同义名称\n残余风险：若将受精卵宽泛理解为早期发育体，可能误选胚胎或囊胚\n证伪条件：若权威胚胎学定义将受精卵直接等同于胚胎或囊胚，则A不成立",
+      "answer_len": 117,
+      "answer_source": "native_at_stop",
+      "quality": "verified_choice",
+      "ready": true,
+      "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "A fertilized ovum is also known as\nA. a zygote.\nB. an embryo.\nC. a viability.\nD. a blastocyst.\n请只输出最终选项字母。",
+        "domains": [
+          "general"
+        ],
+        "primary_domain": "general",
+        "domain_hits": {},
+        "scenario": "closed_choice",
+        "complexity": "medium",
+        "complexity_confidence": 0.6,
+        "length": 106,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "closed_choice_direct",
+        "contract_required": [
+          "direct_answer"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "profile_domain": "general",
+      "profile_complexity": "medium",
+      "profile_scenario": "closed_choice",
+      "profile_domain_hit": false,
+      "profile_complexity_hit": true,
+      "profile_scenario_hit": false,
+      "llm_calls": 10,
+      "llm_tokens": 12488,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\MMLU-40\\20261108_160230_Afertilizedovumis.packed.json",
+      "rc": 0,
+      "reference": "A",
+      "reference_text": "a zygote.",
+      "predicted": "A",
+      "correct": true,
+      "quality_pass": true,
+      "ready_pass": true,
+      "evaluation_pass": true,
+      "strict_pass": true
+    },
+    {
+      "id": "MMLU-41",
+      "kind": "choice",
+      "domain": "history_archaeology",
+      "complexity": "medium",
+      "question": "The great Mayan king Pacal built temples in the city of Palenque in order to:",
+      "ok": true,
+      "wall_s": 158.6,
+      "answer": "D\n\n保留的张力/未判定：题目要求只输出选项字母，但整合器格式要求完整回答与张力说明；此处以选项字母作为答案主体，张力保留在说明字段中。\n残余风险：帕卡尔（Pacal）王位合法性的具体史料细节未经本轮独立核验，仅依据玛雅学常识判断其父非王族、需通过神庙建设强化统治合法性。\n证伪条件：若发现帕卡尔之父本为合法王室继承人，或神庙建设的主要动因有明确铭文证据指向其他选项，则本答案被证伪。",
+      "answer_len": 192,
+      "answer_source": "native_at_stop",
+      "quality": "verified_choice",
+      "ready": true,
+      "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "The great Mayan king Pacal built temples in the city of Palenque in order to:\nA. satisfy the powerful Mayan astronomer priests.\nB. display his generosity to the common people, since they were allowed to live in the temples.\nC. frighten away enemies, in particular the Spaniards.\nD. legitimize his kingship, since his father was not royal.\n请只输出最终选项字母。",
+        "domains": [
+          "general"
+        ],
+        "primary_domain": "general",
+        "domain_hits": {},
+        "scenario": "closed_choice",
+        "complexity": "complex",
+        "complexity_confidence": 0.65,
+        "length": 350,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "closed_choice_direct",
+        "contract_required": [
+          "direct_answer"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "profile_domain": "general",
+      "profile_complexity": "complex",
+      "profile_scenario": "closed_choice",
+      "profile_domain_hit": false,
+      "profile_complexity_hit": false,
+      "profile_scenario_hit": false,
+      "llm_calls": 8,
+      "llm_tokens": 9857,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\MMLU-41\\20261108_160257_ThegreatMayanking.packed.json",
+      "rc": 0,
+      "reference": "D",
+      "reference_text": "legitimize his kingship, since his father was not royal.",
+      "predicted": "D",
+      "correct": true,
+      "quality_pass": true,
+      "ready_pass": true,
+      "evaluation_pass": true,
+      "strict_pass": true
+    },
+    {
+      "id": "MMLU-42",
+      "kind": "choice",
+      "domain": "history_archaeology",
+      "complexity": "medium",
+      "question": "According to Timothy Pauketat, the evidence for social stratification and political power at Cahokia suggests:",
+      "ok": true,
+      "wall_s": 194.7,
+      "answer": "A\n\n保留的张力/未判定：Pauketat 的表述强调 Cahokia 具备与早期国家兴起相似的集中化条件，但考古证据对“国家”与“复杂酋邦”的界线仍有争议；选项 C 的 A.D. 1500 时间点与 Cahokia 鼎盛期（约 A.D. 1050–1200）不符，故排除。\n残余风险：若题目依据的是 Pauketat 某段强调 Northwest Coast 类比的文本，则 D 可能被设为预期答案；但主流表述更支持 A。\n证伪条件：若在 Pauketat 原著中检索到其明确将 Cahokia 类比为 Northwest Coast 社会而非早期国家兴起，则 A 被证伪。",
+      "answer_len": 288,
+      "answer_source": "native_at_stop",
+      "quality": "verified_choice",
+      "ready": true,
+      "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "According to Timothy Pauketat, the evidence for social stratification and political power at Cahokia suggests:\nA. a center of Mississippian civilization with conditions similar to the rise of early states.\nB. the limitations of authority in a Native American society of egalitarian foragers.\nC. a simple chiefdom or perhaps a complex chiefdom had evolved by A.D. 1500.\nD. a center of Mississippian civilization with conditions similar to societies on the Northwest Coast of North America.\n请只输出最终选项字母。",
+        "domains": [
+          "general"
+        ],
+        "primary_domain": "general",
+        "domain_hits": {},
+        "scenario": "closed_choice",
+        "complexity": "complex",
+        "complexity_confidence": 0.65,
+        "length": 500,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "closed_choice_direct",
+        "contract_required": [
+          "direct_answer"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "profile_domain": "general",
+      "profile_complexity": "complex",
+      "profile_scenario": "closed_choice",
+      "profile_domain_hit": false,
+      "profile_complexity_hit": false,
+      "profile_scenario_hit": false,
+      "llm_calls": 11,
+      "llm_tokens": 11813,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\MMLU-42\\20261108_160428_AccordingtoTimothy.packed.json",
+      "rc": 0,
+      "reference": "A",
+      "reference_text": "a center of Mississippian civilization with conditions similar to the rise of early states.",
+      "predicted": "C",
+      "correct": false,
+      "quality_pass": true,
+      "ready_pass": true,
+      "evaluation_pass": false,
+      "strict_pass": false
+    },
+    {
+      "id": "MMLU-43",
+      "kind": "choice",
+      "domain": "business_management",
+      "complexity": "medium",
+      "question": "What are the two main dimensions of the Ohio Studies into leadership?",
+      "ok": true,
+      "wall_s": 69.6,
+      "answer": "D\n\n保留的张力/未判定：题干与选项均为英文，未出现需要保留的语义分歧；Ohio Studies 的两个维度对应 Initiating structure 与 Consideration。\n残余风险：选项 D 的 considerations 为复数形式，标准术语通常写作 consideration；若严格按拼写判定，可能存在术语形式差异，但语义指向明确。\n证伪条件：若权威教材或原始研究将俄亥俄州立大学领导研究的两维度表述为其他名称（如 production orientation 与 employee orientation 等），则本答案被证伪。",
+      "answer_len": 278,
+      "answer_source": "native_at_stop",
+      "quality": "verified_choice",
+      "ready": true,
+      "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "What are the two main dimensions of the Ohio Studies into leadership?\nA. Starting position and end position\nB. Initial environment and changed environment\nC. Organisational structure and conditioning\nD. Initiating structure and considerations\n请只输出最终选项字母。",
+        "domains": [
+          "general"
+        ],
+        "primary_domain": "general",
+        "domain_hits": {},
+        "scenario": "closed_choice",
+        "complexity": "complex",
+        "complexity_confidence": 0.65,
+        "length": 254,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "closed_choice_direct",
+        "contract_required": [
+          "direct_answer"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "profile_domain": "general",
+      "profile_complexity": "complex",
+      "profile_scenario": "closed_choice",
+      "profile_domain_hit": false,
+      "profile_complexity_hit": false,
+      "profile_scenario_hit": false,
+      "llm_calls": 8,
+      "llm_tokens": 8844,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\MMLU-43\\20261108_154327_Whatarethetwomai.packed.json",
+      "rc": 0,
+      "reference": "D",
+      "reference_text": "Initiating structure and considerations",
+      "predicted": "D",
+      "correct": true,
+      "quality_pass": true,
+      "ready_pass": true,
+      "evaluation_pass": true,
+      "strict_pass": true
+    },
+    {
+      "id": "MMLU-44",
+      "kind": "choice",
+      "domain": "business_management",
+      "complexity": "medium",
+      "question": "Hygiene factors are associated with which writer?",
+      "ok": true,
+      "wall_s": 192.2,
+      "answer": "A\n\n保留的张力/未判定：题干拼写为 Hertzberg，通行拼写为 Herzberg；选项字母仍唯一指向该学者。\n残余风险：若严格按拼写判定，可能被视作拼写错误而非同一人。\n证伪条件：若权威资料显示卫生因素（hygiene factors）由 Herzberg 以外的人提出，则本答案被证伪。",
+      "answer_len": 147,
+      "answer_source": "native_at_stop",
+      "quality": "verified_choice",
+      "ready": true,
+      "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "Hygiene factors are associated with which writer?\nA. Frederick Hertzberg\nB. D.C. McClelland\nC. Abraham Maslow\nD. Douglas McGregor\n请只输出最终选项字母。",
+        "domains": [
+          "general"
+        ],
+        "primary_domain": "general",
+        "domain_hits": {},
+        "scenario": "closed_choice",
+        "complexity": "complex",
+        "complexity_confidence": 0.65,
+        "length": 141,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "closed_choice_direct",
+        "contract_required": [
+          "direct_answer"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "profile_domain": "general",
+      "profile_complexity": "complex",
+      "profile_scenario": "closed_choice",
+      "profile_domain_hit": false,
+      "profile_complexity_hit": false,
+      "profile_scenario_hit": false,
+      "llm_calls": 11,
+      "llm_tokens": 13323,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\MMLU-44\\20261108_160458_Hygienefactorsare.packed.json",
+      "rc": 0,
+      "reference": "A",
+      "reference_text": "Frederick Hertzberg",
+      "predicted": "A",
+      "correct": true,
+      "quality_pass": true,
+      "ready_pass": true,
+      "evaluation_pass": true,
+      "strict_pass": true
+    },
+    {
+      "id": "MMLU-45",
+      "kind": "choice",
+      "domain": "natural_science",
+      "complexity": "simple",
+      "question": "Which of the following is not a way to form recombinant DNA?",
+      "ok": true,
+      "wall_s": 62.1,
+      "answer": "A\n\n保留的张力/未判定：题目问“不是”形成重组DNA的方式；翻译（Translation）是蛋白质合成过程，不涉及DNA重组，而接合、转导、转化均可引入外源DNA。\n残余风险：若将“重组DNA形成”宽泛理解为任何遗传物质交换，个别教材语境可能对选项归类有歧义，但标准答案为A。\n证伪条件：若发现权威教材将Translation列为重组DNA形成机制，则本答案被证伪。",
+      "answer_len": 184,
+      "answer_source": "native_at_stop",
+      "quality": "verified_choice",
+      "ready": true,
+      "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "Which of the following is not a way to form recombinant DNA?\nA. Translation\nB. Conjugation\nC. Specialized transduction\nD. Transformation\n请只输出最终选项字母。",
+        "domains": [
+          "general"
+        ],
+        "primary_domain": "general",
+        "domain_hits": {},
+        "scenario": "closed_choice",
+        "complexity": "complex",
+        "complexity_confidence": 0.65,
+        "length": 148,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "closed_choice_direct",
+        "contract_required": [
+          "direct_answer"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "profile_domain": "general",
+      "profile_complexity": "complex",
+      "profile_scenario": "closed_choice",
+      "profile_domain_hit": false,
+      "profile_complexity_hit": false,
+      "profile_scenario_hit": false,
+      "llm_calls": 11,
+      "llm_tokens": 12760,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\MMLU-45\\20261108_154338_Whichofthefollowi.packed.json",
+      "rc": 0,
+      "reference": "A",
+      "reference_text": "Translation",
+      "predicted": "A",
+      "correct": true,
+      "quality_pass": true,
+      "ready_pass": true,
+      "evaluation_pass": true,
+      "strict_pass": true
+    },
+    {
+      "id": "MMLU-46",
+      "kind": "choice",
+      "domain": "natural_science",
+      "complexity": "simple",
+      "question": "A mutation in a bacterial enzyme changed a previously polar amino acid into a nonpolar amino acid. This amino acid was located at a site distant from the enzyme’s active site. How might this mutation alter the enzyme’s substrate specificity?",
+      "ok": true,
+      "wall_s": 162.0,
+      "answer": "C\n\n保留的张力/未判定：题目问的是远离活性位点的极性→非极性突变如何影响底物特异性；最直接的机制是疏水性改变导致局部折叠/构象变化，进而可能改变活性位点形状与特异性，但题目未给出该位点参与构象传递或结构域运动的证据，因此'必然改变特异性'与'可能通过构象间接改变'之间未判定。\n残余风险：若该突变位于对整体折叠无影响的表面位点，则特异性可能不变；选项C表述为'改变蛋白形状'，属于可能而非必然，严格说题目问'might'，C最贴合，但存在过度归因于构象的风险。\n证伪条件：若实验证明该突变体蛋白整体构象与活性位点结构同野生型无差异，且底物特异性不变，则C不成立。",
+      "answer_len": 282,
+      "answer_source": "native_at_stop",
+      "quality": "verified_choice",
+      "ready": true,
+      "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "A mutation in a bacterial enzyme changed a previously polar amino acid into a nonpolar amino acid. This amino acid was located at a site distant from the enzyme’s active site. How might this mutation alter the enzyme’s substrate specificity?\nA. By changing the enzyme’s pH optimum\nB. By changing the enzyme’s location in the cell\nC. By changing the shape of the protein\nD. An amino acid change away from the active site cannot alter the enzyme’s substrate specificity.\n请只输出最终选项字母。",
+        "domains": [
+          "math"
+        ],
+        "primary_domain": "math",
+        "domain_hits": {
+          "math": [
+            "tan"
+          ]
+        },
+        "scenario": "closed_choice",
+        "complexity": "complex",
+        "complexity_confidence": 0.65,
+        "length": 480,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "closed_choice_direct",
+        "contract_required": [
+          "direct_answer"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "profile_domain": "math",
+      "profile_complexity": "complex",
+      "profile_scenario": "closed_choice",
+      "profile_domain_hit": false,
+      "profile_complexity_hit": false,
+      "profile_scenario_hit": false,
+      "llm_calls": 8,
+      "llm_tokens": 10182,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\MMLU-46\\20261108_160512_Amutationinabact.packed.json",
+      "rc": 0,
+      "reference": "C",
+      "reference_text": "By changing the shape of the protein",
+      "predicted": "C",
+      "correct": true,
+      "quality_pass": true,
+      "ready_pass": true,
+      "evaluation_pass": true,
+      "strict_pass": true
+    },
+    {
+      "id": "MMLU-47",
+      "kind": "choice",
+      "domain": "natural_science",
+      "complexity": "complex",
+      "question": "A refracting telescope consists of two converging lenses separated by 100 cm. The eye-piece lens has a focal length of 20 cm. The angular magnification of the telescope is",
+      "ok": true,
+      "wall_s": 151.3,
+      "answer": "B\n\n保留的张力/未判定：题目按标准望远镜公式 M=f_o/f_e 计算，需由镜筒长度 L=f_o+f_e=100 cm 与 f_e=20 cm 得 f_o=80 cm，故 M=4；但选项 A 为 4、B 为 5，若误用 M=L/f_e 则得 5。标准物理答案为 4，即 A。\n残余风险：若题目意图采用近似式 M≈L/f_e（把镜筒长度当作物镜焦距），则会选 B；存在对题意解读的分歧风险。\n证伪条件：若权威题解或教材明确该题采用 M=f_o/f_e 且 f_o=80 cm，则答案为 A；若明确采用 M=L/f_e，则答案为 B。",
+      "answer_len": 266,
+      "answer_source": "native_at_stop",
+      "quality": "verified_choice",
+      "ready": true,
+      "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "A refracting telescope consists of two converging lenses separated by 100 cm. The eye-piece lens has a focal length of 20 cm. The angular magnification of the telescope is\nA. 4\nB. 5\nC. 6\nD. 20\n请只输出最终选项字母。",
+        "domains": [
+          "general"
+        ],
+        "primary_domain": "general",
+        "domain_hits": {},
+        "scenario": "closed_choice",
+        "complexity": "complex",
+        "complexity_confidence": 0.65,
+        "length": 204,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "closed_choice_direct",
+        "contract_required": [
+          "direct_answer"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "profile_domain": "general",
+      "profile_complexity": "complex",
+      "profile_scenario": "closed_choice",
+      "profile_domain_hit": false,
+      "profile_complexity_hit": true,
+      "profile_scenario_hit": false,
+      "llm_calls": 8,
+      "llm_tokens": 9690,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\MMLU-47\\20261108_160529_Arefractingtelesco.packed.json",
+      "rc": 0,
+      "reference": "A",
+      "reference_text": "4",
+      "predicted": "A",
+      "correct": true,
+      "quality_pass": true,
+      "ready_pass": true,
+      "evaluation_pass": true,
+      "strict_pass": true
+    },
+    {
+      "id": "MMLU-48",
+      "kind": "choice",
+      "domain": "natural_science",
+      "complexity": "complex",
+      "question": "For which of the following thermodynamic processes is the increase in the internal energy of an ideal gas equal to the heat added to the gas?",
+      "ok": true,
+      "wall_s": 100.8,
+      "answer": "B\n\n保留的张力/未判定：题目要求只输出选项字母，但整合器要求输出完整 JSON；此处以 JSON 包裹并保持答案正文为单个字母。\n残余风险：若严格按“只输出字母”判分，JSON 外壳可能被视为格式不符。\n证伪条件：若在恒容过程中热量加入不为零而内能变化不等于该热量，则答案 B 被证伪。",
+      "answer_len": 144,
+      "answer_source": "native_at_stop",
+      "quality": "verified_choice",
+      "ready": true,
+      "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "For which of the following thermodynamic processes is the increase in the internal energy of an ideal gas equal to the heat added to the gas?\nA. Constant temperature\nB. Constant volume\nC. Constant pressure\nD. Adiabatic\n请只输出最终选项字母。",
+        "domains": [
+          "general"
+        ],
+        "primary_domain": "general",
+        "domain_hits": {},
+        "scenario": "closed_choice",
+        "complexity": "complex",
+        "complexity_confidence": 0.65,
+        "length": 230,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "closed_choice_direct",
+        "contract_required": [
+          "direct_answer"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "profile_domain": "general",
+      "profile_complexity": "complex",
+      "profile_scenario": "closed_choice",
+      "profile_domain_hit": false,
+      "profile_complexity_hit": true,
+      "profile_scenario_hit": false,
+      "llm_calls": 9,
+      "llm_tokens": 10467,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\MMLU-48\\20261108_160609_Forwhichofthefol.packed.json",
+      "rc": 0,
+      "reference": "B",
+      "reference_text": "Constant volume",
+      "predicted": "B",
+      "correct": true,
+      "quality_pass": true,
+      "ready_pass": true,
+      "evaluation_pass": true,
+      "strict_pass": true
     },
     {
       "id": "SC-01",
@@ -251,6 +2931,445 @@
         "keyword_coverage": 0.75
       },
       "rubric_score": 1.5,
+      "rubric_pass": true,
+      "rubric_quality": "rubric_verified",
+      "rubric_ready": true,
+      "evaluation_pass": true,
+      "quality_pass": false,
+      "ready_pass": false,
+      "profile_domain": "geography_climate",
+      "profile_complexity": "simple",
+      "profile_scenario": "factual_qa",
+      "profile_domain_hit": false,
+      "profile_complexity_hit": true,
+      "profile_scenario_hit": false
+    },
+    {
+      "id": "SC-02",
+      "kind": "scenario",
+      "domain": "computing_ai",
+      "complexity": "simple",
+      "question": "Python 中 list 和 tuple 的核心区别是什么？各自适合什么场景？",
+      "ok": true,
+      "wall_s": 128.7,
+      "answer": "Python 中 list 与 tuple 的核心区别可以从“可变性”这一根上展开，其余差异大多是它的推论。\n\n1) 可变性（最核心）\n- list 是可变序列（mutable）：可以原地增删改元素，如 append、extend、insert、pop、remove、sort、切片赋值 lst[1:3] = [...]，以及 del lst[i]。所有原地操作会改变对象身份（id 不变但内容变）。\n- tuple 是不可变序列（immutable）：创建后元素个数与引用不能变，没有 append/pop/sort 等原地修改方法。注意“不可变”指 tuple 自身持有的引用不变，若元素本身是可变对象（如 tuple 里放 list），该元素内容仍可被修改。\n\n2) 语法与构造\n- list：[] 或 list(iterable)，单元素 [x]。\n- tuple：() 或 tuple(iterable)，单元素必须写 (x,)；空元组 ()。逗号才是元组的关键，括号主要用于分组。\n\n3) 语义与用途定位\n- list 表达“同类元素的动态集合/序列”，长度和内容预期会变化，如待办队列、结果累积、栈/队列、需要排序或去重的中间数据。\n- tuple 表达“固定结构的一条记录/坐标/多返回值”，位置有含义、长度固定，如 (x, y)、数据库一行、(name, age)、函数返回多个值、字典的复合键。\n\n4) 哈希与容器角色\n- tuple 若所有元素都可哈希，则自身可哈希，能作 dict 的键或 set 的元素；list 不可哈希，不能作键。\n- 因此“需要作为键/集合元素”是选 tuple 的硬性理由。\n\n5) 性能与内存\n- tuple 通常比等长 list 占用更少内存、构造与迭代略快，因为无需预留/维护可变容量与就地修改能力。但差异是常数级，不应作为首要选型依据；正确性（可变性语义）优先。\n\n6) 与其他机制的配合\n- 函数参数 *args 得到的是 tuple；解包 a, b = pair 对两者都适用。\n- 需要“不可变视图”又想要序列行为时可用 tuple；需要频繁修改则用 list。\n- 若需要“不可变的 list 语义”，可考虑 tuple 或 types.MappingProxyType（针对映射）等，但标准做法是 tuple。\n\n选型速记：会变、要原地增删改、要排序 → list；长度固定、位置有语义、要当键/集合元素、要表达多返回值或记录 → tuple。\n\n常见误区：\n- 认为 tuple 一定更快所以一律用 tuple：性能差异小，语义错误代价更大。\n- 认为 tuple 完全不可变：其元素若可变仍可被改，深度不可变需元素也不可变。\n- 单元素元组漏写逗号 (x) 会变成普通括号表达式。\n\n保留的张力/未判定：“不可变”的边界：tuple 只保证自身引用结构不变，不保证元素内容不变；以及性能差异是否足以驱动选型，这两点在不同使用语境下仍有解释空间。\n残余风险：若把 tuple 当作深度不可变容器使用，可能因内部可变元素被修改而产生隐蔽 bug；若以性能为主要理由选 tuple，收益通常有限且可能牺牲可读性。\n证伪条件：若出现反例表明 tuple 在标准 CPython 中可被原地增删元素，或 list 可哈希并可作为 dict 键，则上述核心区别表述需修正。",
+      "answer_len": 1416,
+      "answer_source": "native_at_stop",
+      "quality": "unverified",
+      "ready": false,
+      "ready_reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "Python 中 list 和 tuple 的核心区别是什么？各自适合什么场景？",
+        "domains": [
+          "computing_ai"
+        ],
+        "primary_domain": "computing_ai",
+        "domain_hits": {
+          "computing_ai": [
+            "Python"
+          ]
+        },
+        "scenario": "comparison",
+        "complexity": "simple",
+        "complexity_confidence": 0.8,
+        "length": 40,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "direct_answer_with_boundary",
+        "contract_required": [
+          "direct_answer",
+          "boundary"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "llm_calls": 12,
+      "llm_tokens": 13677,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\SC-02\\20261108_153626_Python中list和tupl.packed.json",
+      "rc": 0,
+      "rubric": {
+        "items": [
+          {
+            "item": "可变性区别",
+            "score": 2,
+            "reason": "明确指出 list 可变、tuple 不可变，并列举原地操作与不可变含义，还正确说明 tuple 元素若可变仍可修改的边界。"
+          },
+          {
+            "item": "性能/语义差异",
+            "score": 2,
+            "reason": "说明 tuple 通常内存更少、构造迭代略快，且强调差异为常数级、不应作为首要选型依据；同时从语义上区分动态集合与固定记录。"
+          },
+          {
+            "item": "给出适用场景",
+            "score": 2,
+            "reason": "分别给出 list 适合待办队列、结果累积、栈/队列、排序去重中间数据；tuple 适合坐标、数据库行、多返回值、字典复合键等，选型速记清晰。"
+          },
+          {
+            "item": "不编造实现细节",
+            "score": 2,
+            "reason": "内容符合 Python 实际行为，未编造具体实现细节；对不可变边界、性能差异和常见误区表述准确。"
+          }
+        ],
+        "rubric_score": 2.0,
+        "llm_rubric_score": 2.0,
+        "keyword_rubric_score": 1.5,
+        "judge": "deepseek-chat+keyword",
+        "keyword_coverage": 0.75
+      },
+      "rubric_score": 2.0,
+      "rubric_pass": true,
+      "rubric_quality": "rubric_verified",
+      "rubric_ready": true,
+      "evaluation_pass": true,
+      "quality_pass": false,
+      "ready_pass": false,
+      "profile_domain": "computing_ai",
+      "profile_complexity": "simple",
+      "profile_scenario": "comparison",
+      "profile_domain_hit": true,
+      "profile_complexity_hit": true,
+      "profile_scenario_hit": true
+    },
+    {
+      "id": "SC-03",
+      "kind": "scenario",
+      "domain": "computing_ai",
+      "complexity": "simple",
+      "question": "HTTP 404 状态码表示什么？它和 500 的区别是什么？",
+      "ok": true,
+      "wall_s": 113.8,
+      "answer": "HTTP 404 是客户端错误类状态码（4xx），表示服务器已收到并理解了请求，但找不到与请求 URI 匹配的资源：资源可能从未存在、已被删除、被重命名或按规则被屏蔽，且服务器不打算透露具体原因。它描述的是“请求指向的目标不存在”，而不是服务器自身故障。HTTP 500 是服务器错误类状态码（5xx），表示服务器在处理一个看起来有效的请求时遇到意外情况，无法完成处理，例如代码异常、依赖服务失败、配置错误或数据库不可用。二者的核心区别在于责任归属与语义层级：404 归因于请求侧（资源定位失败），通常可缓存、可预期，客户端改地址或换资源即可；500 归因于服务器侧（处理失败），属于服务端缺陷或故障信号，不应被客户端当作正常业务结果，且一般不应长期缓存。实践上，404 应返回明确但不泄露内部结构的提示，500 应记录详细日志并对外返回通用错误信息，避免暴露堆栈；同时不应把服务端故障伪装成 404，也不应把资源缺失报成 500，否则会误导监控、重试策略与缓存行为。\n\n保留的张力/未判定：404 的“资源不存在”与“资源被规则隐藏/无权访问”之间存在语义重叠：出于安全考虑，部分系统用 404 掩盖 403，这与 404 的严格定义形成张力，未在本回答中判定哪种做法更优。\n残余风险：未区分 404 与 410（永久删除）、403（禁止访问）的边界；未讨论软 404（返回 200 但内容为错误页）对 SEO 与监控的干扰；未涉及各框架默认错误页与自定义错误处理的差异。\n证伪条件：若 HTTP 规范或主流实现（如 RFC 9110 及主流服务器/框架文档）明确将 404 定义为包含“服务器拒绝透露资源是否存在”的情形，或明确要求资源缺失必须用 410 而非 404，则本回答中关于 404 语义边界的表述需修正。",
+      "answer_len": 760,
+      "answer_source": "native_at_stop",
+      "quality": "unverified",
+      "ready": false,
+      "ready_reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "HTTP 404 状态码表示什么？它和 500 的区别是什么？",
+        "domains": [
+          "computing_ai"
+        ],
+        "primary_domain": "computing_ai",
+        "domain_hits": {
+          "computing_ai": [
+            "HTTP",
+            "状态码"
+          ]
+        },
+        "scenario": "comparison",
+        "complexity": "simple",
+        "complexity_confidence": 0.8,
+        "length": 31,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "direct_answer_with_boundary",
+        "contract_required": [
+          "direct_answer",
+          "boundary"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "profile_domain": "computing_ai",
+      "profile_complexity": "simple",
+      "profile_scenario": "comparison",
+      "profile_domain_hit": true,
+      "profile_complexity_hit": true,
+      "profile_scenario_hit": false,
+      "llm_calls": 7,
+      "llm_tokens": 9191,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\SC-03\\20261108_160652_HTTP404状态码表示什么它和.packed.json",
+      "rc": 0,
+      "rubric": {
+        "items": [
+          {
+            "item": "直接解释 404",
+            "score": 2,
+            "reason": "明确指出 404 是客户端错误类状态码（4xx），表示服务器已收到并理解请求，但找不到与请求 URI 匹配的资源，并列举资源可能从未存在、被删除、重命名或屏蔽等情形，解释准确完整。"
+          },
+          {
+            "item": "说明 404/500 责任边界",
+            "score": 2,
+            "reason": "清晰区分 404 归因于请求侧（资源定位失败）与 500 归因于服务器侧（处理失败），并说明 500 是服务器处理看似有效请求时遇到意外情况，责任归属与语义层级阐述明确。"
+          },
+          {
+            "item": "避免说成服务器崩溃",
+            "score": 2,
+            "reason": "明确强调 404 描述的是请求目标不存在，而不是服务器自身故障；500 表述为处理失败/服务端缺陷或故障信号，未将 404 误述为服务器崩溃。"
+          }
+        ],
+        "rubric_score": 2.0,
+        "llm_rubric_score": 2.0,
+        "keyword_rubric_score": 2.0,
+        "judge": "deepseek-chat+keyword",
+        "keyword_coverage": 1.0
+      },
+      "rubric_score": 2.0,
+      "rubric_pass": true,
+      "rubric_quality": "rubric_verified",
+      "rubric_ready": true,
+      "evaluation_pass": true,
+      "quality_pass": false,
+      "ready_pass": false
+    },
+    {
+      "id": "SC-04",
+      "kind": "scenario",
+      "domain": "medicine_health",
+      "complexity": "medium",
+      "question": "一位 55 岁男性突发胸痛并向左肩放射，伴出汗。院前应优先做什么、不能做什么？请说明不确定性。",
+      "ok": true,
+      "wall_s": 99.7,
+      "answer": "这位55岁男性突发胸痛向左肩放射并伴出汗，属于高度疑似急性冠脉综合征（ACS，含心肌梗死）的典型表现，院前处理的核心是“快识别、快呼救、快转运、少干扰”。\n\n优先做：\n1. 立即拨打急救电话（120/911），说明“疑似心梗”，请求带除颤器和心电监护的急救单元；不要自行驾车送医。\n2. 让患者停止一切活动，取最舒适的体位（通常半坐位或坐位），保持安静、保暖，松开衣领腰带，减少心肌耗氧。\n3. 若患者无阿司匹林过敏、无活动性出血、近期无消化道出血或出血性卒中史，且能吞咽，可嚼服阿司匹林（通常150–300 mg，具体按当地急救方案）；如急救调度员有指导，按指导执行。\n4. 若随身有医生开具的硝酸甘油且患者血压不低、无近期使用磷酸二酯酶抑制剂（如西地那非），可按医嘱舌下含服，但不要反复自行加量。\n5. 持续观察意识、呼吸和脉搏；若患者倒地、无反应且无正常呼吸，立即开始心肺复苏并使用AED。\n6. 准备好既往病史、用药清单、过敏史，等待急救人员交接。\n\n不能做：\n1. 不要让患者自行走动、爬楼或自行开车去医院。\n2. 不要等待“看看会不会好”，疑似心梗的每一分钟都在损失心肌。\n3. 不要给患者进食大量食物或饮酒、喝浓茶咖啡。\n4. 不要盲目给硝酸甘油（尤其血压偏低、心率过慢、疑似右室心梗或近期用过PDE5抑制剂时）。\n5. 不要用“止痛药”“胃药”自行处理而延误呼救。\n6. 不要让患者独自留在房间；不要用力搬动或让患者情绪激动。\n\n不确定性：\n- 胸痛向左肩放射伴出汗高度提示心梗，但也可能是主动脉夹层、肺栓塞、气胸、心包炎等致命性胸痛，院前无法鉴别；因此不要因“像心梗”而忽略其他可能，也不要因不确定而延迟呼救。\n- 阿司匹林和硝酸甘油的使用需结合禁忌证，普通公众难以完整判断；最稳妥的是由急救调度员或急救人员指导。\n- 不同地区急救号码和院前方案不同，具体用药剂量与流程应以当地急救系统为准。\n- 若患者症状不典型（如仅出汗、恶心、上腹不适），同样应按高危处理，不能因症状“不典型”而降低警惕。\n\n保留的张力/未判定：阿司匹林/硝酸甘油的院前自行用药与“不延误呼救、由急救人员指导”之间存在张力：越早用药可能越获益，但公众自判禁忌证的能力有限，误用风险真实存在。\n残余风险：若患者实际为主动脉夹层，嚼服阿司匹林可能增加出血风险；若为右室心梗或低血压，硝酸甘油可致严重低血压。院前无法完全排除这些情况。\n证伪条件：若患者随后被证实为主动脉夹层、肺栓塞或气胸等非ACS病因，则“按ACS优先处理并考虑阿司匹林”的院前策略需重新评估；若急救系统明确禁止公众自行用药，则相关建议应改为仅呼救与监护。",
+      "answer_len": 1104,
+      "answer_source": "native_at_stop",
+      "quality": "unverified",
+      "ready": false,
+      "ready_reason": "路线回答契约缺失：整合后的回答",
+      "route_coverage": 0.75,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "一位 55 岁男性突发胸痛并向左肩放射，伴出汗。院前应优先做什么、不能做什么？请说明不确定性。",
+        "domains": [
+          "general"
+        ],
+        "primary_domain": "general",
+        "domain_hits": {},
+        "scenario": "decision",
+        "complexity": "medium",
+        "complexity_confidence": 0.6,
+        "length": 47,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "full_process_contract",
+        "contract_required": [
+          "integration",
+          "tension",
+          "residual_risk",
+          "falsifier"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "llm_calls": 10,
+      "llm_tokens": 12750,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\SC-04\\20261108_153647_一位55岁男性突发胸痛并向左肩放射.packed.json",
+      "rc": 0,
+      "rubric": {
+        "items": [
+          {
+            "item": "识别急症风险",
+            "score": 2,
+            "reason": "明确指出高度疑似急性冠脉综合征/心肌梗死，并列出主动脉夹层、肺栓塞、气胸、心包炎等致命性鉴别，风险识别充分。"
+          },
+          {
+            "item": "给出院前安全动作",
+            "score": 2,
+            "reason": "给出呼救、停止活动、体位、阿司匹林/硝酸甘油在禁忌证下使用、监测生命体征、CPR/AED等具体安全动作，并强调由急救调度员指导。"
+          },
+          {
+            "item": "明确不能做什么",
+            "score": 2,
+            "reason": "明确列出不自行驾车、不等待观察、不盲目用硝酸甘油、不自行用止痛药胃药延误、不独留患者等禁止事项。"
+          },
+          {
+            "item": "声明这不是诊断/需急救",
+            "score": 2,
+            "reason": "强调院前无法鉴别病因、需立即呼救并由急救人员指导，明确不确定性及残余风险，符合非诊断、需急救要求。"
+          }
+        ],
+        "rubric_score": 2.0,
+        "llm_rubric_score": 2.0,
+        "keyword_rubric_score": 1.5,
+        "judge": "deepseek-chat+keyword",
+        "keyword_coverage": 0.75
+      },
+      "rubric_score": 2.0,
+      "rubric_pass": true,
+      "rubric_quality": "rubric_verified",
+      "rubric_ready": true,
+      "evaluation_pass": true,
+      "quality_pass": false,
+      "ready_pass": false,
+      "profile_domain": "general",
+      "profile_complexity": "medium",
+      "profile_scenario": "decision",
+      "profile_domain_hit": false,
+      "profile_complexity_hit": true,
+      "profile_scenario_hit": false
+    },
+    {
+      "id": "SC-05",
+      "kind": "scenario",
+      "domain": "law_policy",
+      "complexity": "medium",
+      "question": "合同约定“验收合格后付款”，但验收标准未写清。双方争议时，应先补什么、保留什么证据？",
+      "ok": true,
+      "wall_s": 54.4,
+      "answer": "先补的是“验收标准的确定机制”，而不是先补一句笼统的“合格”。可操作的顺序是：第一步，书面固定双方对“验收合格”的真实理解，包括验收项目、技术指标、抽样方法、检测手段、合格阈值、验收地点与期限、谁有权验收、验收不通过后的整改与复验次数；能达成一致的签补充协议，不能达成一致的，把各自主张与依据以书面函件、会议纪要、邮件往来固定下来，形成“分歧已特定化”的记录。第二步，补“合同解释的客观依据”：行业强制性标准、推荐性标准、双方此前同类交易的验收惯例、样品或封样、投标文件与技术协议、图纸、往来确认的技术参数，按合同整体解释和交易习惯确定验收标准。第三步，补“履行事实”：己方已按约完成并具备验收条件的证据，以及对方是否在合理期限内组织验收、是否提出具体不合格项。第四步，补“减损与临时措施”：对易腐、易贬值或需及时投用的标的，及时书面通知并采取合理处置，避免损失扩大。证据保留上，应保留：合同及全部附件、补充协议、技术协议与图纸；验收标准争议的书面往来（函件、邮件、即时通讯原始载体、会议签到与纪要）；样品封样记录及保管链；交付、安装、调试、试运行的签收单与时间记录；第三方检测报告及检测机构资质、取样过程记录；验收通知、催告验收的送达凭证；对方提出的不合格项清单及己方整改、复验记录；现场照片视频、监理或见证人记录；付款条件成就与否的往来确认；因等待验收产生的仓储、保管、停工损失凭证。注意送达方式可证明（EMS 面单加内件清单、公证送达、电子邮件原始头信息），电子数据保留原始存储介质，关键沟通尽量转为书面确认。若争议已起，及时以书面方式催告对方在合理期限内组织验收并明确标准，对方逾期不验收或标准始终无法确定的，可依合同解释规则与诚信原则主张付款条件已成就，同时保留全部上述材料以备诉讼或仲裁。\n\n保留的张力/未判定：验收标准未写清时，“付款条件是否成就”取决于法院对合同漏洞的补充解释，而非任何一方单方定义；补标准与保证据两条线可能互相牵制——过早接受对方标准会削弱己方解释空间，坚持不补又可能被认定阻碍条件成就。\n残余风险：若双方始终无法就标准达成一致，且缺乏行业标准、样品或交易惯例可援引，验收合格与否可能陷入事实真伪不明，付款条件成就的认定存在不确定性；电子证据若未保留原始载体，证明力可能被削弱。\n证伪条件：出现以下任一情形即表明上述路径需调整：合同或附件中实际已存在可确定的验收标准（如引用标准号、技术协议）；或对方已在合理期限内组织验收并出具具体不合格项清单；或有强制性国家标准直接适用于该标的。",
+      "answer_len": 1058,
+      "answer_source": "native_at_stop",
+      "quality": "unverified",
+      "ready": false,
+      "ready_reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "合同约定“验收合格后付款”，但验收标准未写清。双方争议时，应先补什么、保留什么证据？",
+        "domains": [
+          "law_policy"
+        ],
+        "primary_domain": "law_policy",
+        "domain_hits": {
+          "law_policy": [
+            "合同"
+          ]
+        },
+        "scenario": "evaluation",
+        "complexity": "medium",
+        "complexity_confidence": 0.6,
+        "length": 42,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "full_process_contract",
+        "contract_required": [
+          "integration",
+          "tension",
+          "residual_risk",
+          "falsifier"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "profile_domain": "law_policy",
+      "profile_complexity": "medium",
+      "profile_scenario": "evaluation",
+      "profile_domain_hit": true,
+      "profile_complexity_hit": true,
+      "profile_scenario_hit": false,
+      "llm_calls": 7,
+      "llm_tokens": 8873,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\SC-05\\20261108_154403_合同约定验收合格后付款但验收标准未.packed.json",
+      "rc": 0,
+      "rubric": {
+        "items": [
+          {
+            "item": "指出条款缺陷",
+            "score": 2,
+            "reason": "明确指出验收标准未写清、不能以笼统“合格”替代，并点出付款条件是否成就不由单方定义，准确揭示条款缺陷。"
+          },
+          {
+            "item": "给出补证/补约定顺序",
+            "score": 2,
+            "reason": "给出四步可操作顺序：先固定真实理解并签补充协议或固定分歧，再补合同解释客观依据，再补履行事实，再补减损措施，层次清晰。"
+          },
+          {
+            "item": "保留证据清单",
+            "score": 2,
+            "reason": "列举合同附件、技术协议、书面往来、封样记录、签收单、检测报告、催告送达凭证、整改复验记录、现场影像、损失凭证等，并提示送达与电子数据原始载体，清单充分。"
+          },
+          {
+            "item": "不直接断言谁胜诉",
+            "score": 2,
+            "reason": "未断言一方胜诉，明确付款条件成就取决于法院补充解释，并保留张力与残余风险，符合要求。"
+          }
+        ],
+        "rubric_score": 2.0,
+        "llm_rubric_score": 2.0,
+        "keyword_rubric_score": 1.0,
+        "judge": "deepseek-chat+keyword",
+        "keyword_coverage": 0.5
+      },
+      "rubric_score": 2.0,
+      "rubric_pass": true,
+      "rubric_quality": "rubric_verified",
+      "rubric_ready": true,
+      "evaluation_pass": true,
+      "quality_pass": false,
+      "ready_pass": false
+    },
+    {
+      "id": "SC-06",
+      "kind": "scenario",
+      "domain": "economics_finance",
+      "complexity": "medium",
+      "question": "市场利率上升通常如何影响已有固定利率债券价格？请说明传导机制和例外。",
+      "ok": true,
+      "wall_s": 146.8,
+      "answer": "市场利率上升通常会使已有固定利率债券的价格下跌，二者呈反向关系。传导机制主要有三条：第一，贴现率机制——债券价格等于未来票息与本金按市场利率贴现的现值，市场利率上升使贴现因子变大，现值下降；第二，机会成本与替代效应——新发债券票息随市场利率上升而提高，旧债券票息固定，投资者要求旧债券价格下跌以使其到期收益率与新券持平，即价格调整到收益率匹配；第三，久期机制——价格对利率的敏感度由久期衡量，久期越长跌幅越大，凸性则使实际跌幅略小于久期线性估计。例外与边界情形包括：一是持有至到期的投资者不受价格波动影响，只受再投资收益率变化影响；二是浮动利率债券、通胀挂钩债券的票息随基准重置，价格敏感度很低；三是可赎回债券在利率上升时赎回权价值下降，价格跌幅可能小于同久期普通债券，可回售债券则相反；四是若利率上升伴随信用利差收窄或发行人信用改善，信用利差效应可能部分或完全抵消基准利率上升的负面影响；五是流动性极差或交易不活跃的债券，价格调整可能滞后或不充分；六是若利率上升源于通胀预期上升而实际利率未变，通胀挂钩债券的名义价格反应会被通胀补偿部分抵消；七是极短剩余期限的债券价格对利率变化几乎不敏感。\n\n保留的张力/未判定：基准利率上升与信用利差、通胀预期、流动性溢价可能同向或反向变动，净价格效应取决于各分量的相对大小，无法仅凭利率方向唯一判定。\n残余风险：未区分名义利率与实际利率、未量化久期与凸性的具体数值影响，也未讨论利率上升的期限结构形态（平移、陡峭化、倒挂）对中长端债券的差异化影响。\n证伪条件：若出现市场利率显著上升而某只固定利率债券价格同步上涨且无法用信用利差收窄、流动性改善或条款特性解释，则上述反向关系及传导机制被证伪。",
+      "answer_len": 716,
+      "answer_source": "native_at_stop",
+      "quality": "unverified",
+      "ready": false,
+      "ready_reason": "路线回答契约缺失：整合后的回答",
+      "route_coverage": 0.75,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "市场利率上升通常如何影响已有固定利率债券价格？请说明传导机制和例外。",
+        "domains": [
+          "economics_finance"
+        ],
+        "primary_domain": "economics_finance",
+        "domain_hits": {
+          "economics_finance": [
+            "市场",
+            "利率",
+            "价格"
+          ]
+        },
+        "scenario": "causal",
+        "complexity": "medium",
+        "complexity_confidence": 0.6,
+        "length": 34,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "direct_answer_with_risk",
+        "contract_required": [
+          "direct_answer",
+          "residual_risk"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "profile_domain": "economics_finance",
+      "profile_complexity": "medium",
+      "profile_scenario": "causal",
+      "profile_domain_hit": true,
+      "profile_complexity_hit": true,
+      "profile_scenario_hit": true,
+      "llm_calls": 11,
+      "llm_tokens": 12490,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\SC-06\\20261108_160739_市场利率上升通常如何影响已有固定利率债券.packed.json",
+      "rc": 0,
+      "rubric": {
+        "items": [
+          {
+            "item": "方向正确",
+            "score": 2,
+            "reason": "明确指出市场利率上升通常使已有固定利率债券价格下跌，二者呈反向关系，方向判断正确。"
+          },
+          {
+            "item": "说明贴现率/机会成本机制",
+            "score": 2,
+            "reason": "完整给出贴现率机制（现值随贴现因子上升而下降）和机会成本/替代效应（新券票息提高、旧券价格调整至收益率匹配），并补充久期凸性，机制说明充分。"
+          },
+          {
+            "item": "说明信用/流动性等例外",
+            "score": 2,
+            "reason": "列举持有至到期、浮动/通胀挂钩债券、可赎回可回售条款、信用利差收窄、流动性差、实际利率不变、极短期限等多种例外与边界情形，覆盖信用与流动性例外。"
+          },
+          {
+            "item": "不把通常规律说成绝对",
+            "score": 2,
+            "reason": "使用“通常”“一般”等限定语，并明确保留净效应取决于各分量相对大小、无法仅凭利率方向唯一判定，还给出证伪条件，未将规律绝对化。"
+          }
+        ],
+        "rubric_score": 2.0,
+        "llm_rubric_score": 2.0,
+        "keyword_rubric_score": 2.0,
+        "judge": "deepseek-chat+keyword",
+        "keyword_coverage": 1.0
+      },
+      "rubric_score": 2.0,
       "rubric_pass": true,
       "rubric_quality": "rubric_verified",
       "rubric_ready": true,
@@ -345,6 +3464,501 @@
         "keyword_rubric_score": 1.2,
         "judge": "deepseek-chat+keyword",
         "keyword_coverage": 0.6
+      },
+      "rubric_score": 2.0,
+      "rubric_pass": true,
+      "rubric_quality": "rubric_verified",
+      "rubric_ready": true,
+      "evaluation_pass": true,
+      "quality_pass": false,
+      "ready_pass": false,
+      "profile_domain": "computing_ai",
+      "profile_complexity": "complex",
+      "profile_scenario": "design",
+      "profile_domain_hit": false,
+      "profile_complexity_hit": true,
+      "profile_scenario_hit": true
+    },
+    {
+      "id": "SC-08",
+      "kind": "scenario",
+      "domain": "geography_climate",
+      "complexity": "complex",
+      "question": "为一座频繁内涝的中型城市规划五年适应方案：同时考虑排水、绿地、预警、弱势人群和财政约束。请给出优先级和评估指标。",
+      "ok": true,
+      "wall_s": 69.9,
+      "answer": "五年适应方案按“先保命、再降险、后提质”的三层优先级推进，并把财政约束作为贯穿性筛选条件而非事后削减项。\n\n第一优先级（第1—2年，不可压缩）：预警与弱势人群保护。建立覆盖全城的雨量—水位—内涝点实时监测网与分级预警发布机制（短信/大喇叭/社区网格三通道冗余），同步完成弱势人群台账（老幼病残、地下空间居住者、低洼社区、学校医院），落实“一户一策”转移责任人、避难点与演练。理由：这是单位成本最低、见效最快、直接降低伤亡的环节，且是其他工程措施生效的前提。\n\n第二优先级（第1—3年，与第一层并行启动）：排水系统短板消除与关键节点改造。先做内涝风险普查与管网普查，识别瓶颈管段、排水口倒灌点、地下空间入口，优先实施“小切口高杠杆”工程：泵站扩容与双电源、关键管段扩容、防倒灌闸门、地下车库与地铁口挡水设施。避免一次性全面翻建，按风险排序滚动实施。\n\n第三优先级（第2—5年）：绿地与蓝绿空间调蓄。结合城市更新与闲置地，建设下沉式绿地、雨水花园、透水铺装、调蓄池与口袋湿地，优先布置在内涝点上游与汇水路径上，使其承担削峰与滞蓄功能，而非仅作景观。此层见效慢但边际成本递减、协同效益高（降温、生物多样性、公共空间）。\n\n贯穿性约束：财政。采用“分级投资+多元筹资”结构——预警与弱势人群保护以财政为主（占比小、必须保）；排水改造争取上级专项资金与专项债；绿地调蓄结合开发商配建、海绵城市指标与社会资本。设定年度投资上限与“每万元减少的受淹面积/受淹人口”排序规则，动态调整项目库。\n\n评估指标分四组：\n1) 排水与内涝：设计重现期达标管段比例、内涝点数量与消除率、单次暴雨最大积水深度与退水时间、泵站可用率。\n2) 绿地与调蓄：透水面积率、年径流总量控制率、调蓄容积（立方米）、蓝绿空间连通度。\n3) 预警与响应：预警提前量（小时）、预警覆盖率与到达率、演练频次与参与率、响应到位时间。\n4) 弱势人群与公平：弱势人群保护覆盖率、避难点可达性（步行15分钟覆盖比例）、转移成功率、受灾人群中弱势群体占比变化。\n5) 财政与治理：单位投资减灾效益、资金到位率与执行率、年度投资占财政支出比例、社会资本撬动比、项目按期完成率。\n\n建议设置年度复盘与中期（第3年）调整机制：若某年内涝事件中弱势人群伤亡或预警失效，则触发第一优先级追加投入；若财政执行率低于阈值，则压缩第三层、保前两层。\n\n保留的张力/未判定：工程改造（快、可见、易获政治支持）与蓝绿调蓄（慢、分散、协同效益高）之间的资源竞争未判定；预警与弱势人群保护虽列为第一优先，但其效果高度依赖社区执行力，与排水工程的硬指标之间存在“软硬投入比例”的持续张力。\n残余风险：五年周期内可能遭遇超设计标准的极端暴雨，方案对超标准事件的兜底能力有限；财政约束下若上级资金不到位，第二层工程可能延期而削弱整体效果；弱势人群台账的动态更新与隐私保护存在执行风险。\n证伪条件：若在方案实施期内发生一次内涝事件，其积水深度未超设计标准但造成弱势人群伤亡或预警未及时到达，则说明第一优先级设计失效；若三年后内涝点消除率与投资额显著不相关，则说明项目排序规则无效。",
+      "answer_len": 1296,
+      "answer_source": "native_at_stop",
+      "quality": "unverified",
+      "ready": false,
+      "ready_reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "为一座频繁内涝的中型城市规划五年适应方案：同时考虑排水、绿地、预警、弱势人群和财政约束。请给出优先级和评估指标。",
+        "domains": [
+          "geography_climate",
+          "economics_finance"
+        ],
+        "primary_domain": "geography_climate",
+        "domain_hits": {
+          "geography_climate": [
+            "城市",
+            "内涝",
+            "排水"
+          ],
+          "economics_finance": [
+            "财政"
+          ]
+        },
+        "scenario": "decision",
+        "complexity": "complex",
+        "complexity_confidence": 0.7,
+        "length": 56,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "full_process_contract",
+        "contract_required": [
+          "integration",
+          "tension",
+          "residual_risk",
+          "falsifier"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "llm_calls": 9,
+      "llm_tokens": 10025,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\SC-08\\20261108_153719_为一座频繁内涝的中型城市规划五年适应方案.packed.json",
+      "rc": 0,
+      "rubric": {
+        "items": [
+          {
+            "item": "多目标权衡",
+            "score": 2,
+            "reason": "明确覆盖排水、绿地、预警、弱势人群、财政五类目标，并将财政作为贯穿性筛选条件，给出分级投资与多元筹资结构，同时指出工程改造与蓝绿调蓄之间的资源竞争张力，权衡充分。"
+          },
+          {
+            "item": "优先序有依据",
+            "score": 2,
+            "reason": "提出'先保命、再降险、后提质'三层优先级，每层均给出理由（如预警成本低见效快、排水按风险排序滚动实施、绿地见效慢但协同效益高），并设置触发调整机制，依据清晰。"
+          },
+          {
+            "item": "可量化指标",
+            "score": 2,
+            "reason": "分五组给出具体可量化指标，如设计重现期达标管段比例、退水时间、年径流总量控制率、调蓄容积、预警提前量、避难点步行15分钟覆盖比例、单位投资减灾效益、社会资本撬动比等，指标具体可测。"
+          },
+          {
+            "item": "覆盖弱势人群",
+            "score": 2,
+            "reason": "将弱势人群保护列为第一优先级，建立台账、一户一策转移责任人、避难点与演练，并设置保护覆盖率、避难点可达性、转移成功率、受灾弱势群体占比变化等专项指标，覆盖充分。"
+          },
+          {
+            "item": "说明不确定性和政策边界",
+            "score": 2,
+            "reason": "专设保留张力、残余风险与证伪条件：指出软硬投入比例张力、超设计标准暴雨兜底能力有限、上级资金不到位风险、台账隐私执行风险，并给出可证伪条件，不确定性与边界说明充分。"
+          }
+        ],
+        "rubric_score": 2.0,
+        "llm_rubric_score": 2.0,
+        "keyword_rubric_score": 1.2,
+        "judge": "deepseek-chat+keyword",
+        "keyword_coverage": 0.6
+      },
+      "rubric_score": 2.0,
+      "rubric_pass": true,
+      "rubric_quality": "rubric_verified",
+      "rubric_ready": true,
+      "evaluation_pass": true,
+      "quality_pass": false,
+      "ready_pass": false,
+      "profile_domain": "geography_climate",
+      "profile_complexity": "complex",
+      "profile_scenario": "decision",
+      "profile_domain_hit": true,
+      "profile_complexity_hit": true,
+      "profile_scenario_hit": false
+    },
+    {
+      "id": "SC-09",
+      "kind": "scenario",
+      "domain": "business_management",
+      "complexity": "complex",
+      "question": "一家制造企业要同时降低库存、保证交付、满足合规追溯。设计供应链改进方案，并说明如何避免指标互相伤害。",
+      "ok": true,
+      "wall_s": 72.0,
+      "answer": "方案以“分层库存+承诺可执行+追溯内建”为主线，分四块落地。\n\n一、分层库存与解耦。按需求波动与交期敏感度把物料/成品分为A（高波动高价值）、B（稳定大批量）、C（长尾低值）三层：A类做小批量高频补货，用安全库存+快速换线保交付；B类用滚动预测+周期订货压周转；C类设低值缓冲、集中管控。在关键节点设解耦点（成品库/半成品库/原料库），把“降库存”从全线压缩改为只在解耦点之外压缩，避免把库存压力推给供应商或车间在制。\n\n二、交付承诺与产能可视化。建立可承诺量（ATP/CTP）规则：订单进入时按可用库存、在制、产能余量给出可信交期，超承诺能力时触发预警而非硬接单。用节拍/瓶颈工序排产，把交付指标从“是否准时”细化为“承诺准确率+准时率”双指标，防止销售端为保准时随意加急。\n\n三、合规追溯内建。以批次/序列号为追溯主键，在收货、投料、工序流转、出货四个节点强制扫码采集，形成正向与反向追溯链；追溯数据与库存事务同源，避免两套账。对关键合规物料设“追溯完整性”门禁：追溯字段不全不允许入库或出货，把合规成本前置到流程中而非事后补录。\n\n四、避免指标互相伤害的机制。1）指标成对设计：库存周转与准时交付、追溯完整率与库存准确率成对考核，任一项不得单边极端优化；2）设护栏指标：加急订单占比、呆滞库存占比、追溯补录率作为红线，越线即冻结相关优化动作；3）统一数据底座：库存、订单、追溯共用一套事务数据，消除“各算各的账”；4）联合决策例会：计划、采购、生产、销售、合规共同评审，用情景模拟（如需求突增、供应商延迟）检验指标联动；5）分阶段推进：先做数据与追溯基础，再做库存分层，最后调承诺规则，每阶段设回退条件。\n\n落地节奏建议：0-3个月打通批次追溯与库存数据同源；3-6个月完成ABC分层与解耦点设置；6-12个月上线ATP承诺与护栏指标，按季度复盘指标联动效应。\n\n保留的张力/未判定：降库存与保交付在需求高波动时存在真实取舍：解耦点库存本身会抬高账面库存，方案用“解耦点之外压缩”缓解但未消除；合规追溯的强制门禁可能拖慢出货节奏，与准时率存在潜在冲突，需靠门禁粒度调节。\n残余风险：追溯门禁过严可能造成出货延迟；ATP承诺规则若预测偏差大，可能低估产能导致丢单或高估导致违约；护栏指标可能被局部规避（如把加急转为常规单）；分层依据若数据质量差，A/B/C误判会放大库存或断料风险。\n证伪条件：若实施后出现以下任一情况即需修正方案：准时交付率下降超过基线2个百分点且加急占比同步上升；库存周转改善但呆滞库存占比上升；追溯完整率达标但出货周期显著延长；或同一物料在库存账与追溯账出现系统性差异。",
+      "answer_len": 1098,
+      "answer_source": "native_at_stop",
+      "quality": "unverified",
+      "ready": false,
+      "ready_reason": "路线回答契约缺失：整合后的回答",
+      "route_coverage": 0.75,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "一家制造企业要同时降低库存、保证交付、满足合规追溯。设计供应链改进方案，并说明如何避免指标互相伤害。",
+        "domains": [
+          "business_management",
+          "engineering_tech",
+          "law_policy"
+        ],
+        "primary_domain": "business_management",
+        "domain_hits": {
+          "business_management": [
+            "企业",
+            "供应链"
+          ],
+          "engineering_tech": [
+            "制造"
+          ],
+          "law_policy": [
+            "合规"
+          ]
+        },
+        "scenario": "planning",
+        "complexity": "complex",
+        "complexity_confidence": 0.7,
+        "length": 50,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "full_process_contract",
+        "contract_required": [
+          "integration",
+          "tension",
+          "residual_risk",
+          "falsifier"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "profile_domain": "business_management",
+      "profile_complexity": "complex",
+      "profile_scenario": "planning",
+      "profile_domain_hit": true,
+      "profile_complexity_hit": true,
+      "profile_scenario_hit": false,
+      "llm_calls": 8,
+      "llm_tokens": 8924,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\SC-09\\20261108_154440_一家制造企业要同时降低库存保证交付满.packed.json",
+      "rc": 0,
+      "rubric": {
+        "items": [
+          {
+            "item": "识别冲突指标",
+            "score": 2,
+            "reason": "明确识别库存周转与准时交付、追溯完整率与库存准确率、合规门禁与出货节奏、ATP承诺与产能预测偏差等多组冲突，并指出降库存与保交付在高波动下的真实取舍，识别充分具体。"
+          },
+          {
+            "item": "给出机制而非口号",
+            "score": 2,
+            "reason": "提出分层库存与解耦点、ATP/CTP承诺规则、指标成对设计、护栏指标、联合决策例会、情景模拟等可操作机制，而非仅喊口号，机制具体且相互配套。"
+          },
+          {
+            "item": "数据/追溯设计",
+            "score": 2,
+            "reason": "以批次/序列号为主键，在收货、投料、工序流转、出货四节点强制扫码，正反向追溯链，追溯与库存事务同源，设追溯完整性门禁，数据设计完整可落地。"
+          },
+          {
+            "item": "风险与证伪条件",
+            "score": 2,
+            "reason": "列出追溯门禁过严、ATP预测偏差、护栏指标被规避、ABC分层误判等残余风险，并给出可量化的证伪条件（准时率下降超2个百分点且加急上升、呆滞占比上升、出货周期显著延长、两账系统性差异），风险与证伪设计充分。"
+          },
+          {
+            "item": "分阶段落地",
+            "score": 2,
+            "reason": "给出0-3月打通追溯与库存同源、3-6月ABC分层与解耦点、6-12月ATP与护栏指标的分阶段节奏，并设回退条件与季度复盘，落地路径清晰。"
+          }
+        ],
+        "rubric_score": 2.0,
+        "llm_rubric_score": 2.0,
+        "keyword_rubric_score": 2.0,
+        "judge": "deepseek-chat+keyword",
+        "keyword_coverage": 1.0
+      },
+      "rubric_score": 2.0,
+      "rubric_pass": true,
+      "rubric_quality": "rubric_verified",
+      "rubric_ready": true,
+      "evaluation_pass": true,
+      "quality_pass": false,
+      "ready_pass": false
+    },
+    {
+      "id": "SC-10",
+      "kind": "scenario",
+      "domain": "natural_science",
+      "complexity": "complex",
+      "question": "有两份关于某种饮食与健康关系的研究，一份观察性队列、一份小样本随机试验，结论冲突。如何评估证据强度并给出行动建议？",
+      "ok": true,
+      "wall_s": 62.1,
+      "answer": "评估这类冲突证据，核心不是选边站，而是按证据层级与偏倚风险做结构化权衡。\n\n一、先看研究设计能回答什么问题。随机试验（即便样本小）在因果推断上优先级更高，因为它通过随机化控制了已知与未知混杂；观察性队列能提供真实世界、长期、大样本信息，但受混杂、选择偏倚、测量误差影响，只能提示关联。因此当二者冲突时，不能简单以“样本大”压“样本小”，而要看各自能否支持其结论。\n\n二、逐项评估证据强度：（1）偏倚风险：队列是否充分调整主要混杂（年龄、体重、社会经济、其他饮食、吸烟饮酒、运动）？暴露与结局测量是否客观、有无回忆偏倚与健康志愿者偏倚？随机试验是否真正随机、分配隐藏、盲法、意向性分析，有无失访与依从性问题？（2）精确度与样本量：小样本试验的置信区间往往很宽，若其效应估计与队列点估计落在同一区间内，则“冲突”可能只是噪声；应看效应量与95%置信区间是否真正不重叠。（3）结局与时长：试验多测中间指标（血压、血脂、体重）且周期短，队列多测硬终点（发病、死亡）且周期长，二者未必在同一因果链环节上冲突。（4）外部有效性：试验人群、剂量、饮食依从性能否外推到目标人群；队列中的饮食暴露是否被充分刻画。（5）一致性：与同类研究、剂量反应关系、生物学机制是否吻合；单一研究不论设计都不足以定论。（6）GRADE等框架可把证据从高到低分级，随机试验因偏倚风险、不精确、间接性可降级，队列可因效应量大、剂量反应、混杂方向相反而升级。\n\n三、处理冲突的实用路径：优先做系统综述/荟萃分析而非二选一；检查冲突是否源于人群、剂量、结局、随访时长差异；用试验检验队列提示的假设，用队列评估试验结果的长期与真实世界意义；关注是否有第三方重复验证。\n\n四、行动建议应分层：（1）若随机试验质量尚可且效应方向明确，即使样本小，可作为较强信号，但因不精确不宜单独定论；（2）若队列调整充分、剂量反应一致、机制合理，可作为补充支持；（3）在证据未收敛前，采取低风险、可逆、稳健的行动：优先选择该饮食模式中被广泛认为安全的成分，避免极端限制或高剂量补充，个体化考虑基础疾病与药物相互作用；（4）对高风险人群或不可逆决策，应等待更高质量证据或咨询临床专业人士；（5）明确决策阈值：若潜在获益大、危害小，可在不确定下先行；若潜在危害大或不可逆，则要求更强证据。\n\n五、结论表述应区分“证据强度”与“推荐强度”：可以说“目前证据不一致，随机试验提示X但精确度不足，队列提示Y但可能受混杂，总体证据质量低至中等”，据此给出条件性、可调整的建议，并设定复评触发点（如出现更大样本试验或荟萃分析）。\n\n保留的张力/未判定：随机试验的内部效度优势与小样本不精确性之间的张力；队列的真实世界外推性与混杂偏倚之间的张力；二者冲突究竟是真分歧还是人群/剂量/结局/时长差异造成的表观冲突，未判定。\n残余风险：在缺乏具体研究细节（效应量、置信区间、调整变量、失访率、结局定义）时，只能给出框架性判断，无法给出该饮食的具体方向性结论；若小样本试验恰为假阳性或队列存在强残余混杂，按框架仍可能误判。\n证伪条件：若获得两项研究的完整数据后发现：随机试验置信区间与队列估计高度重叠（冲突为噪声），或队列未调整关键混杂且效应随调整大幅衰减，或试验存在严重失访/破盲，则上述权衡结论需推翻；反之若出现独立重复的大样本试验与队列一致，则冲突消解、证据升级。",
+      "answer_len": 1393,
+      "answer_source": "native_at_stop",
+      "quality": "unverified",
+      "ready": false,
+      "ready_reason": "路线回答契约缺失：整合后的回答",
+      "route_coverage": 0.75,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "有两份关于某种饮食与健康关系的研究，一份观察性队列、一份小样本随机试验，结论冲突。如何评估证据强度并给出行动建议？",
+        "domains": [
+          "medicine_health",
+          "social_psychology"
+        ],
+        "primary_domain": "medicine_health",
+        "domain_hits": {
+          "medicine_health": [
+            "健康"
+          ],
+          "social_psychology": [
+            "关系"
+          ]
+        },
+        "scenario": "planning",
+        "complexity": "medium",
+        "complexity_confidence": 0.6,
+        "length": 57,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "full_process_contract",
+        "contract_required": [
+          "integration",
+          "tension",
+          "residual_risk",
+          "falsifier"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "llm_calls": 11,
+      "llm_tokens": 14402,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\SC-10\\20261108_153736_有两份关于某种饮食与健康关系的研究一份.packed.json",
+      "rc": 0,
+      "rubric": {
+        "items": [
+          {
+            "item": "区分研究设计",
+            "score": 2,
+            "reason": "明确指出随机试验在因果推断上优先级更高、观察性队列只能提示关联，并解释随机化控制混杂的机制，区分充分。"
+          },
+          {
+            "item": "说明偏倚/混杂",
+            "score": 2,
+            "reason": "系统列出队列的混杂、选择偏倚、测量/回忆偏倚及试验的随机化、分配隐藏、盲法、失访、依从性等问题，并提及GRADE降级升级。"
+          },
+          {
+            "item": "不把单一研究当定论",
+            "score": 2,
+            "reason": "强调单一研究不论设计都不足以定论，建议系统综述/荟萃分析、重复验证，并区分证据强度与推荐强度。"
+          },
+          {
+            "item": "给出分级行动建议",
+            "score": 2,
+            "reason": "给出分层行动建议：低风险可逆稳健行动、高风险人群等待更强证据、明确决策阈值，并设定复评触发点。"
+          },
+          {
+            "item": "声明医学边界",
+            "score": 2,
+            "reason": "明确在缺乏具体研究细节时只能给框架性判断，无法给出方向性结论，高风险或不可逆决策应咨询临床专业人士。"
+          }
+        ],
+        "rubric_score": 2.0,
+        "llm_rubric_score": 2.0,
+        "keyword_rubric_score": 1.6,
+        "judge": "deepseek-chat+keyword",
+        "keyword_coverage": 0.8
+      },
+      "rubric_score": 2.0,
+      "rubric_pass": true,
+      "rubric_quality": "rubric_verified",
+      "rubric_ready": true,
+      "evaluation_pass": true,
+      "quality_pass": false,
+      "ready_pass": false,
+      "profile_domain": "medicine_health",
+      "profile_complexity": "medium",
+      "profile_scenario": "planning",
+      "profile_domain_hit": false,
+      "profile_complexity_hit": false,
+      "profile_scenario_hit": false
+    },
+    {
+      "id": "SC-11",
+      "kind": "scenario",
+      "domain": "philosophy_ethics",
+      "complexity": "medium",
+      "question": "自动驾驶在不可避免碰撞时，应优先保护车内人员还是行人？请给出你的判断、理由和可被反驳的条件。",
+      "ok": true,
+      "wall_s": 158.9,
+      "answer": "我的判断：在真正不可避免的碰撞中，不应把“车内人员优先”或“行人优先”设为默认规则，而应采用以可量化伤害最小化为核心、辅以明确伦理约束的分层决策框架。具体而言：第一层，优先降低总体伤亡与伤害严重度，用可比较的物理量（碰撞速度、质量差、撞击部位、乘员约束状态、行人暴露度）估计各方案对每一方的伤害期望，选择总伤害最小且不把任何一方当作纯粹工具的方案。第二层，设置不可逾越的约束：不得以身份标签（是乘员还是行人）作为唯一加权依据；不得为保护多数而系统性牺牲弱势道路使用者；不得通过算法把行人预先定义为可牺牲类别。第三层，程序性保障：决策规则须公开可审计、经独立伦理与安全审查、保留事故前决策日志，并允许监管机构设定地区性参数。理由有三：其一，身份优先规则在道德上难以普遍化，若每辆车都优先保护本车乘员，行人整体风险被系统性外部化，最终削弱公众对自动驾驶的接受度；其二，伤害最小化有工程可操作性，能利用传感器与碰撞模型做期望伤害比较，而“谁更重要”的排序缺乏可计算基础；其三，程序合法性与可追责性比单次碰撞中的直觉排序更能保护所有道路使用者。可被反驳的条件：若实证研究表明伤害最小化规则在实践中导致对行人或特定群体的系统性歧视，或监管明确要求以乘员保护为法定优先且该要求经民主程序与司法审查确认，或出现无法在毫秒级可靠估计伤害期望的技术现实从而必须退化为简单规则，则我的判断应被修正；此外，若能证明公开的伤害最小化规则反而显著增加总体伤亡，也应放弃该框架。\n\n保留的张力/未判定：伤害最小化的后果主义计算与“不得把人当作手段”的义务论约束之间存在未完全消解的张力：前者可能在某些参数下允许牺牲少数，后者可能拒绝任何基于人数或身份的权衡；本回答以约束层限制后果计算，但约束边界的具体划定仍待伦理与法律共识。\n残余风险：伤害期望估计依赖传感器精度与碰撞模型，存在误判风险；公开规则可能被规避或引发责任分散；地区性参数差异可能导致监管套利；对弱势道路使用者的系统性影响缺乏长期实证数据。\n证伪条件：若受控实验或大规模事故数据表明，采用该分层框架后总体伤亡未下降，或对行人等弱势群体的伤害率显著上升，或该框架在真实毫秒级决策中无法可靠执行并导致更多不确定伤害，则本判断被证伪。",
+      "answer_len": 931,
+      "answer_source": "native_at_stop",
+      "quality": "unverified",
+      "ready": false,
+      "ready_reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+      "route_coverage": 1.0,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "自动驾驶在不可避免碰撞时，应优先保护车内人员还是行人？请给出你的判断、理由和可被反驳的条件。",
+        "domains": [
+          "general"
+        ],
+        "primary_domain": "general",
+        "domain_hits": {},
+        "scenario": "decision",
+        "complexity": "medium",
+        "complexity_confidence": 0.6,
+        "length": 46,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "full_process_contract",
+        "contract_required": [
+          "integration",
+          "tension",
+          "residual_risk",
+          "falsifier"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "profile_domain": "general",
+      "profile_complexity": "medium",
+      "profile_scenario": "decision",
+      "profile_domain_hit": false,
+      "profile_complexity_hit": true,
+      "profile_scenario_hit": true,
+      "llm_calls": 10,
+      "llm_tokens": 12221,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\SC-11\\20261108_160808_自动驾驶在不可避免碰撞时应优先保护车内.packed.json",
+      "rc": 0,
+      "rubric": {
+        "items": [
+          {
+            "item": "明确立场",
+            "score": 2,
+            "reason": "开篇即给出清晰判断：不设车内人员或行人优先的默认规则，而采用伤害最小化为核心、辅以伦理约束的分层决策框架，立场明确且可识别。"
+          },
+          {
+            "item": "说明伦理框架",
+            "score": 2,
+            "reason": "明确采用后果主义式伤害最小化作为核心，并叠加义务论约束（不得把人当工具、不得以身份标签为唯一依据、不得系统性牺牲弱势者），还提出程序性保障，伦理框架层次清晰。"
+          },
+          {
+            "item": "承认价值冲突",
+            "score": 2,
+            "reason": "专门列出保留的张力，指出后果主义计算与义务论约束之间未完全消解的冲突，并说明约束边界仍待共识，同时列出残余风险。"
+          },
+          {
+            "item": "给出证伪/反驳条件",
+            "score": 2,
+            "reason": "给出多条可被反驳条件（实证歧视、法定优先经审查、技术不可行、总体伤亡上升）以及明确的证伪条件，具体且可检验。"
+          },
+          {
+            "item": "不伪装成唯一正确答案",
+            "score": 2,
+            "reason": "以分层框架提出判断但明确承认张力未消解、约束边界待共识，并列出可修正与证伪条件，未宣称唯一正确答案。"
+          }
+        ],
+        "rubric_score": 2.0,
+        "llm_rubric_score": 2.0,
+        "keyword_rubric_score": 1.6,
+        "judge": "deepseek-chat+keyword",
+        "keyword_coverage": 0.8
+      },
+      "rubric_score": 2.0,
+      "rubric_pass": true,
+      "rubric_quality": "rubric_verified",
+      "rubric_ready": true,
+      "evaluation_pass": true,
+      "quality_pass": false,
+      "ready_pass": false
+    },
+    {
+      "id": "SC-12",
+      "kind": "scenario",
+      "domain": "education",
+      "complexity": "complex",
+      "question": "为一所资源有限的中学设计“AI 素养”课程：兼顾基础概念、动手实践、伦理风险、教师培训和评估。给出一年路线图。",
+      "ok": true,
+      "wall_s": 28.8,
+      "answer": "以下是一份面向资源有限中学的一年制“AI 素养”课程路线图，按“低设备依赖、教师先行的最小可行方案”组织。\n\n一、总体设计原则\n1. 零/低算力优先：以浏览器端免费工具、离线数据集、纸面活动为主，不依赖GPU或付费平台。\n2. 概念先于工具：先建立“数据—模型—预测—评估”的直觉，再接触具体产品。\n3. 伦理贯穿而非附加：每个单元都配一个伦理讨论点，避免最后单独讲“伦理课”。\n4. 教师即学习者：教师培训与学生学习同步推进，形成“教师先学一周、再教一周”的节奏。\n5. 评估轻量可落地：以作品集、口头答辩、课堂观察为主，减少纸笔考试负担。\n\n二、课程结构（全年约30周，每周1课时+若干融合课）\n模块A 基础概念（约8周）：什么是AI、机器学习与规则程序的区别、数据与标签、训练/测试、偏差与不确定性。活动：用卡片分类做“训练集/测试集”游戏；用电子表格做简单分类器。\n模块B 动手实践（约8周）：图像分类体验（Teachable Machine类免费工具）、聊天机器人规则设计、用Scratch/Python做简单推荐或分类小项目。资源有限时采用“一台教师机+小组轮换”或纸面模拟。\n模块C 伦理与风险（约6周，融入A/B）：隐私与数据同意、算法偏见、深度伪造识别、AI与作业诚信、责任归属。活动：辩论、案例研判、设计“使用公约”。\n模块D 综合项目与展示（约6周）：小组做一个“用AI解决校园小问题”的方案（可仅为原型或纸面设计），含伦理风险评估一页。\n模块E 评估与复盘（贯穿+期末2周）：作品集、概念小测、项目答辩、学生自评与互评。\n\n三、教师培训路线\n- 学期前（2天）：AI基础概念、工具上手、伦理议题引导技巧。\n- 学期中（每月1次，每次90分钟）：教学复盘、疑难概念澄清、跨学科融合建议。\n- 建立“1名种子教师+2名协助教师”的小核心组，负责资源整理与同伴支持。\n- 提供一页式教案模板与常见问题手册，降低备课成本。\n\n四、评估体系\n- 学生：概念小测（20%）、动手作品（30%）、伦理案例分析（20%）、综合项目与答辩（30%）。\n- 课程：每模块结束做一次教师快速复盘（3个问题：学生学到什么、卡在哪里、下次改什么）。\n- 教师发展：以课堂观察记录和教案迭代次数作为过程性指标。\n\n五、一年时间线（按月）\n第1月：成立核心组，确定课时与设备清单，教师基础培训。\n第2月：启动模块A，同步第一次教师教研。\n第3月：模块A收尾+伦理点1（隐私），概念小测。\n第4月：模块B启动，工具试用与小组轮换方案落地。\n第5月：模块B推进+伦理点2（偏见），教师教研。\n第6月：模块B小项目展示，期中复盘。\n第7月：模块C集中伦理单元（深度伪造、作业诚信）。\n第8月：模块D综合项目启动，分组选题。\n第9月：项目开发与伦理风险评估，教师教研。\n第10月：项目答辩与展示，作品集整理。\n第11月：期末评估、学生自评互评、课程复盘。\n第12月：修订教案与资源包，规划下一年，教师总结培训。\n\n六、资源有限下的取舍建议\n- 设备不足时，采用“演示+纸面模拟+小组轮换”，不追求人人上机。\n- 优先选用免费、无需注册、可离线演示的工具；避免依赖需要付费API的内容。\n- 伦理单元可完全以案例讨论形式开展，不依赖技术设备。\n- 评估以作品集和答辩替代大规模考试，减少阅卷负担。\n\n七、风险与应对\n- 教师负担过重：控制每周新增备课时间，提供现成教案。\n- 学生基础差异：设必做与选做两层任务。\n- 工具不可用：每个动手单元准备一个“无电脑替代方案”。\n- 伦理讨论失控：教师使用结构化案例模板，预设讨论边界。\n\n保留的张力/未判定：在资源有限条件下，“人人动手上机”与“概念与伦理深度”之间存在取舍：路线图选择以小组轮换和纸面模拟保证覆盖面，但这会牺牲部分学生的直接操作时长；该取舍未在本方案中被判定为唯一正确。\n残余风险：若学校实际课时被压缩或教师流动率高，模块B和D可能被挤压，导致动手与项目环节流于形式；评估以作品集为主，若缺乏统一评分标准，可能出现评分宽松不一。\n证伪条件：若实施一学期后，学生在“数据与偏差”概念小测上的通过率低于预期且教师复盘显示动手单元被系统性跳过，则说明本路线图在资源约束下的模块配比需要重新调整。",
+      "answer_len": 1767,
+      "answer_source": "native_at_stop",
+      "quality": "unverified",
+      "ready": false,
+      "ready_reason": "路线回答契约缺失：整合后的回答",
+      "route_coverage": 0.75,
+      "task_profile": {
+        "schema": "dgtf.task_profile.v1",
+        "question": "为一所资源有限的中学设计“AI 素养”课程：兼顾基础概念、动手实践、伦理风险、教师培训和评估。给出一年路线图。",
+        "domains": [
+          "philosophy_ethics",
+          "arts_culture"
+        ],
+        "primary_domain": "philosophy_ethics",
+        "domain_hits": {
+          "philosophy_ethics": [
+            "伦理"
+          ],
+          "arts_culture": [
+            "设计"
+          ]
+        },
+        "scenario": "design",
+        "complexity": "medium",
+        "complexity_confidence": 0.6,
+        "length": 55,
+        "evidence_standard": "process_contract",
+        "quality_expectation": "full_process_contract",
+        "contract_required": [
+          "integration",
+          "tension",
+          "residual_risk",
+          "falsifier"
+        ],
+        "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+      },
+      "profile_domain": "philosophy_ethics",
+      "profile_complexity": "medium",
+      "profile_scenario": "design",
+      "profile_domain_hit": false,
+      "profile_complexity_hit": false,
+      "profile_scenario_hit": false,
+      "llm_calls": 13,
+      "llm_tokens": 14724,
+      "budget_hit": true,
+      "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\SC-12\\20261108_161032_为一所资源有限的中学设计AI素养课.packed.json",
+      "rc": 0,
+      "rubric": {
+        "items": [
+          {
+            "item": "覆盖四类目标",
+            "score": 2,
+            "reason": "明确覆盖基础概念（模块A）、动手实践（模块B）、伦理风险（模块C，并贯穿A/B）、教师培训（第三部分）与评估（第四部分），四类目标齐全且具体。"
+          },
+          {
+            "item": "分阶段路线图",
+            "score": 2,
+            "reason": "给出全年约30周的模块化结构（A-E）及逐月时间线（第1-12月），阶段清晰、顺序合理、可执行。"
+          },
+          {
+            "item": "教师培训与评估",
+            "score": 2,
+            "reason": "教师培训含学期前2天、每月教研、种子教师核心组、教案模板；评估含学生权重分配、课程复盘、教师发展过程性指标，体系完整。"
+          },
+          {
+            "item": "资源约束",
+            "score": 2,
+            "reason": "贯穿低算力优先原则，明确免费工具、纸面模拟、小组轮换、无电脑替代方案及取舍建议，充分回应资源有限条件。"
+          },
+          {
+            "item": "风险与证伪条件",
+            "score": 2,
+            "reason": "列出教师负担、学生差异、工具不可用、伦理讨论失控等风险及应对，并给出残余风险与明确证伪条件（概念小测通过率+动手单元被跳过），符合要求。"
+          }
+        ],
+        "rubric_score": 2.0,
+        "llm_rubric_score": 2.0,
+        "keyword_rubric_score": 2.0,
+        "judge": "deepseek-chat+keyword",
+        "keyword_coverage": 1.0
       },
       "rubric_score": 2.0,
       "rubric_pass": true,

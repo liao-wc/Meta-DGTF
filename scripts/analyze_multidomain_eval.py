@@ -34,10 +34,22 @@ def build()->dict:
         rec.append("选择题仍有机器 ready=false：检查四层过程标准/预算/契约门")
     if any(r.get('predicted') in (None,'') for r in ch):
         rec.append("选择题存在解析不到选项：改进 final answer directness/choice extraction")
+    if any(r.get('profile_domain_hit') is False for r in rows):
+        rec.append("领域画像与基准人工元数据不一致：继续修正领域关键词/权重")
+    if any(r.get('profile_complexity_hit') is False for r in rows):
+        rec.append("复杂度画像与基准人工元数据不一致：检查长度/多约束启发式")
     if sc:
         rec.append("开放场景以 rubric_verified 作为评估质量；机器 answer_ready 仍 false 是原始语义，不应混用")
     if any(r.get('rubric_score',0)>=1.5 for r in sc):
         rec.append("rubric 通过场景可进入 human 抽检，而非直接标 production verified")
+    try:
+        _pa=json.loads((ROOT/'docs/task_profile_accuracy_latest.json').read_text(encoding='utf-8'))
+    except Exception:  # noqa: BLE001
+        _pa={}
+    try:
+        _q=json.loads((ROOT/'docs/scenario_human_review_queue_latest.json').read_text(encoding='utf-8'))
+    except Exception:  # noqa: BLE001
+        _q={}
     out={'schema':'dgtf.multidomain_eval_analysis.v1','generated_at':datetime.now().isoformat(timespec='seconds'),
          'n':len(rows),'choice_n':len(ch),'scenario_n':len(sc),
          'choice_correct_rate': round(sum(1 for r in ch if r.get('correct'))/max(1,len(ch)),3),
@@ -48,6 +60,12 @@ def build()->dict:
          'scenario_rubric_pass_rate': round(sum(1 for r in sc if r.get('rubric_pass'))/max(1,len(sc)),3),
          'scenario_rubric_quality_rate': round(sum(1 for r in sc if r.get('rubric_quality')=='rubric_verified')/max(1,len(sc)),3),
          'scenario_eval_pass_rate': round(sum(1 for r in sc if r.get('evaluation_pass'))/max(1,len(sc)),3),
+         'profile_domain_accuracy': round(sum(1 for r in rows if r.get('profile_domain_hit'))/max(1,len(rows)),3),
+         'profile_complexity_accuracy': round(sum(1 for r in rows if r.get('profile_complexity_hit'))/max(1,len(rows)),3),
+         'task_profile_accuracy':{'n':_pa.get('n'),'domain_accuracy':_pa.get('domain_accuracy'),
+                                   'complexity_accuracy':_pa.get('complexity_accuracy'),
+                                   'by_kind':_pa.get('by_kind')},
+         'scenario_human_review_queue':{'n':_q.get('n'),'policy':_q.get('policy')},
          'failure_modes':dict(fail),'recommendations':rec,
          'quality_semantics':{'machine_answer_quality':'verified | verified_choice | needs_evidence | unverified',
                               'scenario_rubric_quality':'rubric_verified | rubric_partial | rubric_unverified',

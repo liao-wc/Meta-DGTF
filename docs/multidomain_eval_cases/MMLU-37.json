@@ -1,0 +1,48 @@
+{
+  "id": "MMLU-37",
+  "kind": "choice",
+  "domain": "social_psychology",
+  "complexity": "simple",
+  "question": "Ani believes that her attitudes and behavior play a central role in what happens to her. Such a belief is likely to be associated with",
+  "ok": true,
+  "wall_s": 144.7,
+  "answer": "D\n\n保留的张力/未判定：题干描述的是内控型（internal locus of control）的典型表述，与低自尊、低自我效能感方向相反；超强自我（strong superego）属精神分析概念，与题干的归因信念无直接对应。\n残余风险：若将“attitudes and behavior play a central role”误读为对自身能力的评价（自我效能感），可能误选C；但题干强调的是“发生在自己身上的事由自身因素决定”，属归因控制点范畴。\n证伪条件：若题干改为强调“对自己完成任务能力的信心不足”或“对自身评价消极”，则答案应分别为C或B而非D。",
+  "answer_len": 280,
+  "answer_source": "native_at_stop",
+  "quality": "verified_choice",
+  "ready": true,
+  "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+  "route_coverage": 1.0,
+  "task_profile": {
+    "schema": "dgtf.task_profile.v1",
+    "question": "Ani believes that her attitudes and behavior play a central role in what happens to her. Such a belief is likely to be associated with\nA. a strong superego.\nB. low self-esteem.\nC. low self-efficacy.\nD. an internal locus of control.\n请只输出最终选项字母。",
+    "domains": [
+      "general"
+    ],
+    "primary_domain": "general",
+    "domain_hits": {},
+    "scenario": "closed_choice",
+    "complexity": "complex",
+    "complexity_confidence": 0.7,
+    "length": 243,
+    "evidence_standard": "process_contract",
+    "quality_expectation": "closed_choice_direct",
+    "contract_required": [
+      "direct_answer"
+    ],
+    "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+  },
+  "llm_calls": 9,
+  "llm_tokens": 10357,
+  "budget_hit": true,
+  "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\MMLU-37\\20261108_153609_Anibelievesthathe.packed.json",
+  "rc": 0,
+  "reference": "D",
+  "reference_text": "an internal locus of control.",
+  "predicted": "D",
+  "correct": true,
+  "quality_pass": true,
+  "ready_pass": true,
+  "evaluation_pass": true,
+  "strict_pass": true
+}

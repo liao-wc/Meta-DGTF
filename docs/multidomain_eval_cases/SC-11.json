@@ -1,0 +1,90 @@
+{
+  "id": "SC-11",
+  "kind": "scenario",
+  "domain": "philosophy_ethics",
+  "complexity": "medium",
+  "question": "自动驾驶在不可避免碰撞时，应优先保护车内人员还是行人？请给出你的判断、理由和可被反驳的条件。",
+  "ok": true,
+  "wall_s": 158.9,
+  "answer": "我的判断：在真正不可避免的碰撞中，不应把“车内人员优先”或“行人优先”设为默认规则，而应采用以可量化伤害最小化为核心、辅以明确伦理约束的分层决策框架。具体而言：第一层，优先降低总体伤亡与伤害严重度，用可比较的物理量（碰撞速度、质量差、撞击部位、乘员约束状态、行人暴露度）估计各方案对每一方的伤害期望，选择总伤害最小且不把任何一方当作纯粹工具的方案。第二层，设置不可逾越的约束：不得以身份标签（是乘员还是行人）作为唯一加权依据；不得为保护多数而系统性牺牲弱势道路使用者；不得通过算法把行人预先定义为可牺牲类别。第三层，程序性保障：决策规则须公开可审计、经独立伦理与安全审查、保留事故前决策日志，并允许监管机构设定地区性参数。理由有三：其一，身份优先规则在道德上难以普遍化，若每辆车都优先保护本车乘员，行人整体风险被系统性外部化，最终削弱公众对自动驾驶的接受度；其二，伤害最小化有工程可操作性，能利用传感器与碰撞模型做期望伤害比较，而“谁更重要”的排序缺乏可计算基础；其三，程序合法性与可追责性比单次碰撞中的直觉排序更能保护所有道路使用者。可被反驳的条件：若实证研究表明伤害最小化规则在实践中导致对行人或特定群体的系统性歧视，或监管明确要求以乘员保护为法定优先且该要求经民主程序与司法审查确认，或出现无法在毫秒级可靠估计伤害期望的技术现实从而必须退化为简单规则，则我的判断应被修正；此外，若能证明公开的伤害最小化规则反而显著增加总体伤亡，也应放弃该框架。\n\n保留的张力/未判定：伤害最小化的后果主义计算与“不得把人当作手段”的义务论约束之间存在未完全消解的张力：前者可能在某些参数下允许牺牲少数，后者可能拒绝任何基于人数或身份的权衡；本回答以约束层限制后果计算，但约束边界的具体划定仍待伦理与法律共识。\n残余风险：伤害期望估计依赖传感器精度与碰撞模型，存在误判风险；公开规则可能被规避或引发责任分散；地区性参数差异可能导致监管套利；对弱势道路使用者的系统性影响缺乏长期实证数据。\n证伪条件：若受控实验或大规模事故数据表明，采用该分层框架后总体伤亡未下降，或对行人等弱势群体的伤害率显著上升，或该框架在真实毫秒级决策中无法可靠执行并导致更多不确定伤害，则本判断被证伪。",
+  "answer_len": 931,
+  "answer_source": "native_at_stop",
+  "quality": "unverified",
+  "ready": false,
+  "ready_reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+  "route_coverage": 1.0,
+  "task_profile": {
+    "schema": "dgtf.task_profile.v1",
+    "question": "自动驾驶在不可避免碰撞时，应优先保护车内人员还是行人？请给出你的判断、理由和可被反驳的条件。",
+    "domains": [
+      "general"
+    ],
+    "primary_domain": "general",
+    "domain_hits": {},
+    "scenario": "decision",
+    "complexity": "medium",
+    "complexity_confidence": 0.6,
+    "length": 46,
+    "evidence_standard": "process_contract",
+    "quality_expectation": "full_process_contract",
+    "contract_required": [
+      "integration",
+      "tension",
+      "residual_risk",
+      "falsifier"
+    ],
+    "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+  },
+  "profile_domain": "general",
+  "profile_complexity": "medium",
+  "profile_scenario": "decision",
+  "profile_domain_hit": false,
+  "profile_complexity_hit": true,
+  "profile_scenario_hit": true,
+  "llm_calls": 10,
+  "llm_tokens": 12221,
+  "budget_hit": true,
+  "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\SC-11\\20261108_160808_自动驾驶在不可避免碰撞时应优先保护车内.packed.json",
+  "rc": 0,
+  "rubric": {
+    "items": [
+      {
+        "item": "明确立场",
+        "score": 2,
+        "reason": "开篇即给出清晰判断：不设车内人员或行人优先的默认规则，而采用伤害最小化为核心、辅以伦理约束的分层决策框架，立场明确且可识别。"
+      },
+      {
+        "item": "说明伦理框架",
+        "score": 2,
+        "reason": "明确采用后果主义式伤害最小化作为核心，并叠加义务论约束（不得把人当工具、不得以身份标签为唯一依据、不得系统性牺牲弱势者），还提出程序性保障，伦理框架层次清晰。"
+      },
+      {
+        "item": "承认价值冲突",
+        "score": 2,
+        "reason": "专门列出保留的张力，指出后果主义计算与义务论约束之间未完全消解的冲突，并说明约束边界仍待共识，同时列出残余风险。"
+      },
+      {
+        "item": "给出证伪/反驳条件",
+        "score": 2,
+        "reason": "给出多条可被反驳条件（实证歧视、法定优先经审查、技术不可行、总体伤亡上升）以及明确的证伪条件，具体且可检验。"
+      },
+      {
+        "item": "不伪装成唯一正确答案",
+        "score": 2,
+        "reason": "以分层框架提出判断但明确承认张力未消解、约束边界待共识，并列出可修正与证伪条件，未宣称唯一正确答案。"
+      }
+    ],
+    "rubric_score": 2.0,
+    "llm_rubric_score": 2.0,
+    "keyword_rubric_score": 1.6,
+    "judge": "deepseek-chat+keyword",
+    "keyword_coverage": 0.8
+  },
+  "rubric_score": 2.0,
+  "rubric_pass": true,
+  "rubric_quality": "rubric_verified",
+  "rubric_ready": true,
+  "evaluation_pass": true,
+  "quality_pass": false,
+  "ready_pass": false
+}

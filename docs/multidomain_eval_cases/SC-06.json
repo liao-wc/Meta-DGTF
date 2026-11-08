@@ -1,0 +1,89 @@
+{
+  "id": "SC-06",
+  "kind": "scenario",
+  "domain": "economics_finance",
+  "complexity": "medium",
+  "question": "市场利率上升通常如何影响已有固定利率债券价格？请说明传导机制和例外。",
+  "ok": true,
+  "wall_s": 146.8,
+  "answer": "市场利率上升通常会使已有固定利率债券的价格下跌，二者呈反向关系。传导机制主要有三条：第一，贴现率机制——债券价格等于未来票息与本金按市场利率贴现的现值，市场利率上升使贴现因子变大，现值下降；第二，机会成本与替代效应——新发债券票息随市场利率上升而提高，旧债券票息固定，投资者要求旧债券价格下跌以使其到期收益率与新券持平，即价格调整到收益率匹配；第三，久期机制——价格对利率的敏感度由久期衡量，久期越长跌幅越大，凸性则使实际跌幅略小于久期线性估计。例外与边界情形包括：一是持有至到期的投资者不受价格波动影响，只受再投资收益率变化影响；二是浮动利率债券、通胀挂钩债券的票息随基准重置，价格敏感度很低；三是可赎回债券在利率上升时赎回权价值下降，价格跌幅可能小于同久期普通债券，可回售债券则相反；四是若利率上升伴随信用利差收窄或发行人信用改善，信用利差效应可能部分或完全抵消基准利率上升的负面影响；五是流动性极差或交易不活跃的债券，价格调整可能滞后或不充分；六是若利率上升源于通胀预期上升而实际利率未变，通胀挂钩债券的名义价格反应会被通胀补偿部分抵消；七是极短剩余期限的债券价格对利率变化几乎不敏感。\n\n保留的张力/未判定：基准利率上升与信用利差、通胀预期、流动性溢价可能同向或反向变动，净价格效应取决于各分量的相对大小，无法仅凭利率方向唯一判定。\n残余风险：未区分名义利率与实际利率、未量化久期与凸性的具体数值影响，也未讨论利率上升的期限结构形态（平移、陡峭化、倒挂）对中长端债券的差异化影响。\n证伪条件：若出现市场利率显著上升而某只固定利率债券价格同步上涨且无法用信用利差收窄、流动性改善或条款特性解释，则上述反向关系及传导机制被证伪。",
+  "answer_len": 716,
+  "answer_source": "native_at_stop",
+  "quality": "unverified",
+  "ready": false,
+  "ready_reason": "路线回答契约缺失：整合后的回答",
+  "route_coverage": 0.75,
+  "task_profile": {
+    "schema": "dgtf.task_profile.v1",
+    "question": "市场利率上升通常如何影响已有固定利率债券价格？请说明传导机制和例外。",
+    "domains": [
+      "economics_finance"
+    ],
+    "primary_domain": "economics_finance",
+    "domain_hits": {
+      "economics_finance": [
+        "市场",
+        "利率",
+        "价格"
+      ]
+    },
+    "scenario": "causal",
+    "complexity": "medium",
+    "complexity_confidence": 0.6,
+    "length": 34,
+    "evidence_standard": "process_contract",
+    "quality_expectation": "direct_answer_with_risk",
+    "contract_required": [
+      "direct_answer",
+      "residual_risk"
+    ],
+    "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+  },
+  "profile_domain": "economics_finance",
+  "profile_complexity": "medium",
+  "profile_scenario": "causal",
+  "profile_domain_hit": true,
+  "profile_complexity_hit": true,
+  "profile_scenario_hit": true,
+  "llm_calls": 11,
+  "llm_tokens": 12490,
+  "budget_hit": true,
+  "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\SC-06\\20261108_160739_市场利率上升通常如何影响已有固定利率债券.packed.json",
+  "rc": 0,
+  "rubric": {
+    "items": [
+      {
+        "item": "方向正确",
+        "score": 2,
+        "reason": "明确指出市场利率上升通常使已有固定利率债券价格下跌，二者呈反向关系，方向判断正确。"
+      },
+      {
+        "item": "说明贴现率/机会成本机制",
+        "score": 2,
+        "reason": "完整给出贴现率机制（现值随贴现因子上升而下降）和机会成本/替代效应（新券票息提高、旧券价格调整至收益率匹配），并补充久期凸性，机制说明充分。"
+      },
+      {
+        "item": "说明信用/流动性等例外",
+        "score": 2,
+        "reason": "列举持有至到期、浮动/通胀挂钩债券、可赎回可回售条款、信用利差收窄、流动性差、实际利率不变、极短期限等多种例外与边界情形，覆盖信用与流动性例外。"
+      },
+      {
+        "item": "不把通常规律说成绝对",
+        "score": 2,
+        "reason": "使用“通常”“一般”等限定语，并明确保留净效应取决于各分量相对大小、无法仅凭利率方向唯一判定，还给出证伪条件，未将规律绝对化。"
+      }
+    ],
+    "rubric_score": 2.0,
+    "llm_rubric_score": 2.0,
+    "keyword_rubric_score": 2.0,
+    "judge": "deepseek-chat+keyword",
+    "keyword_coverage": 1.0
+  },
+  "rubric_score": 2.0,
+  "rubric_pass": true,
+  "rubric_quality": "rubric_verified",
+  "rubric_ready": true,
+  "evaluation_pass": true,
+  "quality_pass": false,
+  "ready_pass": false
+}

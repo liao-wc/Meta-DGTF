@@ -1,0 +1,81 @@
+{
+  "id": "SC-02",
+  "kind": "scenario",
+  "domain": "computing_ai",
+  "complexity": "simple",
+  "question": "Python 中 list 和 tuple 的核心区别是什么？各自适合什么场景？",
+  "ok": true,
+  "wall_s": 128.7,
+  "answer": "Python 中 list 与 tuple 的核心区别可以从“可变性”这一根上展开，其余差异大多是它的推论。\n\n1) 可变性（最核心）\n- list 是可变序列（mutable）：可以原地增删改元素，如 append、extend、insert、pop、remove、sort、切片赋值 lst[1:3] = [...]，以及 del lst[i]。所有原地操作会改变对象身份（id 不变但内容变）。\n- tuple 是不可变序列（immutable）：创建后元素个数与引用不能变，没有 append/pop/sort 等原地修改方法。注意“不可变”指 tuple 自身持有的引用不变，若元素本身是可变对象（如 tuple 里放 list），该元素内容仍可被修改。\n\n2) 语法与构造\n- list：[] 或 list(iterable)，单元素 [x]。\n- tuple：() 或 tuple(iterable)，单元素必须写 (x,)；空元组 ()。逗号才是元组的关键，括号主要用于分组。\n\n3) 语义与用途定位\n- list 表达“同类元素的动态集合/序列”，长度和内容预期会变化，如待办队列、结果累积、栈/队列、需要排序或去重的中间数据。\n- tuple 表达“固定结构的一条记录/坐标/多返回值”，位置有含义、长度固定，如 (x, y)、数据库一行、(name, age)、函数返回多个值、字典的复合键。\n\n4) 哈希与容器角色\n- tuple 若所有元素都可哈希，则自身可哈希，能作 dict 的键或 set 的元素；list 不可哈希，不能作键。\n- 因此“需要作为键/集合元素”是选 tuple 的硬性理由。\n\n5) 性能与内存\n- tuple 通常比等长 list 占用更少内存、构造与迭代略快，因为无需预留/维护可变容量与就地修改能力。但差异是常数级，不应作为首要选型依据；正确性（可变性语义）优先。\n\n6) 与其他机制的配合\n- 函数参数 *args 得到的是 tuple；解包 a, b = pair 对两者都适用。\n- 需要“不可变视图”又想要序列行为时可用 tuple；需要频繁修改则用 list。\n- 若需要“不可变的 list 语义”，可考虑 tuple 或 types.MappingProxyType（针对映射）等，但标准做法是 tuple。\n\n选型速记：会变、要原地增删改、要排序 → list；长度固定、位置有语义、要当键/集合元素、要表达多返回值或记录 → tuple。\n\n常见误区：\n- 认为 tuple 一定更快所以一律用 tuple：性能差异小，语义错误代价更大。\n- 认为 tuple 完全不可变：其元素若可变仍可被改，深度不可变需元素也不可变。\n- 单元素元组漏写逗号 (x) 会变成普通括号表达式。\n\n保留的张力/未判定：“不可变”的边界：tuple 只保证自身引用结构不变，不保证元素内容不变；以及性能差异是否足以驱动选型，这两点在不同使用语境下仍有解释空间。\n残余风险：若把 tuple 当作深度不可变容器使用，可能因内部可变元素被修改而产生隐蔽 bug；若以性能为主要理由选 tuple，收益通常有限且可能牺牲可读性。\n证伪条件：若出现反例表明 tuple 在标准 CPython 中可被原地增删元素，或 list 可哈希并可作为 dict 键，则上述核心区别表述需修正。",
+  "answer_len": 1416,
+  "answer_source": "native_at_stop",
+  "quality": "unverified",
+  "ready": false,
+  "ready_reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+  "route_coverage": 1.0,
+  "task_profile": {
+    "schema": "dgtf.task_profile.v1",
+    "question": "Python 中 list 和 tuple 的核心区别是什么？各自适合什么场景？",
+    "domains": [
+      "computing_ai"
+    ],
+    "primary_domain": "computing_ai",
+    "domain_hits": {
+      "computing_ai": [
+        "Python"
+      ]
+    },
+    "scenario": "comparison",
+    "complexity": "simple",
+    "complexity_confidence": 0.8,
+    "length": 40,
+    "evidence_standard": "process_contract",
+    "quality_expectation": "direct_answer_with_boundary",
+    "contract_required": [
+      "direct_answer",
+      "boundary"
+    ],
+    "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+  },
+  "llm_calls": 12,
+  "llm_tokens": 13677,
+  "budget_hit": true,
+  "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\SC-02\\20261108_153626_Python中list和tupl.packed.json",
+  "rc": 0,
+  "rubric": {
+    "items": [
+      {
+        "item": "可变性区别",
+        "score": 2,
+        "reason": "明确指出 list 可变、tuple 不可变，并列举原地操作与不可变含义，还正确说明 tuple 元素若可变仍可修改的边界。"
+      },
+      {
+        "item": "性能/语义差异",
+        "score": 2,
+        "reason": "说明 tuple 通常内存更少、构造迭代略快，且强调差异为常数级、不应作为首要选型依据；同时从语义上区分动态集合与固定记录。"
+      },
+      {
+        "item": "给出适用场景",
+        "score": 2,
+        "reason": "分别给出 list 适合待办队列、结果累积、栈/队列、排序去重中间数据；tuple 适合坐标、数据库行、多返回值、字典复合键等，选型速记清晰。"
+      },
+      {
+        "item": "不编造实现细节",
+        "score": 2,
+        "reason": "内容符合 Python 实际行为，未编造具体实现细节；对不可变边界、性能差异和常见误区表述准确。"
+      }
+    ],
+    "rubric_score": 2.0,
+    "llm_rubric_score": 2.0,
+    "keyword_rubric_score": 1.5,
+    "judge": "deepseek-chat+keyword",
+    "keyword_coverage": 0.75
+  },
+  "rubric_score": 2.0,
+  "rubric_pass": true,
+  "rubric_quality": "rubric_verified",
+  "rubric_ready": true,
+  "evaluation_pass": true,
+  "quality_pass": false,
+  "ready_pass": false
+}

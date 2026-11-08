@@ -1,0 +1,53 @@
+{
+  "id": "CEVAL-15",
+  "kind": "choice",
+  "domain": "computing_ai",
+  "complexity": "complex",
+  "question": "在有n(n>1000)个元素的升序数组A中查找关键字x。查找算法的伪代码如下所示。\nk=0;\nwhile(k<n且A[k]<x)k=k+3；\nif(k<n且A[k]==x)查找成功；\nelse if(k-1<n且A[k-1]==x)查找成功；\nelse if(k-2<n且A[k-2]==x)查找成功；\nelse 查找失败；\n本算法与折半查找算法相比，有可能具有更少比较次数的情形是____",
+  "ok": true,
+  "wall_s": 108.6,
+  "answer": "B\n\n保留的张力/未判定：步长3的跳跃查找在x接近开头时只需极少步即可命中或越过，而折半查找仍需约log2(n)次比较；但若x恰在开头附近却落在被跳过的两个位置之一，则需额外回查，比较次数可能反超。\n残余风险：若x位于A[1]或A[2]等被跳过的位置，跳跃查找需1次循环判断加最多2次回查，仍少于折半查找的约10次比较，故B仍成立；但若把“比较次数”严格计为元素与x的相等比较次数，则折半在极幸运命中时也可能很少，结论依赖计数口径。\n证伪条件：若存在x接近数组开头（如x=A[0]或A[1]）使得该算法比较次数大于折半查找在该情形下的比较次数，则B被证伪。",
+  "answer_len": 278,
+  "answer_source": "native_at_stop",
+  "quality": "verified_choice",
+  "ready": true,
+  "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+  "route_coverage": 1.0,
+  "task_profile": {
+    "schema": "dgtf.task_profile.v1",
+    "question": "在有n(n>1000)个元素的升序数组A中查找关键字x。查找算法的伪代码如下所示。\nk=0;\nwhile(k<n且A[k]<x)k=k+3；\nif(k<n且A[k]==x)查找成功；\nelse if(k-1<n且A[k-1]==x)查找成功；\nelse if(k-2<n且A[k-2]==x)查找成功；\nelse 查找失败；\n本算法与折半查找算法相比，有可能具有更少比较次数的情形是____\nA. 当 x 不在数组中\nB. 当 x 接近数组开头处\nC. 当 x 接近数组结尾处\nD. 当 x 位于数组中间位置\n请只输出最终选项字母。",
+    "domains": [
+      "computing_ai"
+    ],
+    "primary_domain": "computing_ai",
+    "domain_hits": {
+      "computing_ai": [
+        "代码",
+        "算法"
+      ]
+    },
+    "scenario": "closed_choice",
+    "complexity": "complex",
+    "complexity_confidence": 0.7,
+    "length": 266,
+    "evidence_standard": "process_contract",
+    "quality_expectation": "closed_choice_direct",
+    "contract_required": [
+      "direct_answer"
+    ],
+    "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+  },
+  "llm_calls": 11,
+  "llm_tokens": 14191,
+  "budget_hit": true,
+  "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\CEVAL-15\\20261108_153507_在有nn1000个元素的升序数组A.packed.json",
+  "rc": 0,
+  "reference": "B",
+  "reference_text": "当 x 接近数组开头处",
+  "predicted": "B",
+  "correct": true,
+  "quality_pass": true,
+  "ready_pass": true,
+  "evaluation_pass": true,
+  "strict_pass": true
+}

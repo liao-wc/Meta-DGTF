@@ -1,0 +1,60 @@
+{
+  "id": "CEVAL-02",
+  "kind": "choice",
+  "domain": "math",
+  "complexity": "complex",
+  "question": "求极限：$\\lim_{n\\rightarrow\\infty}\\left(1-\\frac{1}{1+2}\\right)\\left(1-\\frac{1}{1+2+3}\\right)\\cdots\\left(1-\\frac{1}{1+2+\\cdots+n}\\right)=$____",
+  "ok": true,
+  "wall_s": 158.2,
+  "answer": "B\n\n保留的张力/未判定：题目要求只输出选项字母，但整合器需输出 JSON 结构；已在 answer 字段内满足只给字母的要求。\n残余风险：若对连乘积首项或通项理解有偏差，可能影响结果；按 1+2+…+k=k(k+1)/2 计算，通项为 1-2/[k(k+1)]，连乘化简后极限为 1/2。\n证伪条件：若严格计算连乘积得到非 1/2 的极限，或题目通项定义与上述不同，则本答案被证伪。",
+  "answer_len": 192,
+  "answer_source": "native_at_stop",
+  "quality": "verified_choice",
+  "ready": true,
+  "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+  "route_coverage": 1.0,
+  "task_profile": {
+    "schema": "dgtf.task_profile.v1",
+    "question": "求极限：$\\lim_{n\\rightarrow\\infty}\\left(1-\\frac{1}{1+2}\\right)\\left(1-\\frac{1}{1+2+3}\\right)\\cdots\\left(1-\\frac{1}{1+2+\\cdots+n}\\right)=$____\nA. $\\frac{2}{3}$\nB. $\\frac{1}{2}$\nC. $\\frac{5}{6}$\nD. $\\frac{1}{3}$\n请只输出最终选项字母。",
+    "domains": [
+      "math"
+    ],
+    "primary_domain": "math",
+    "domain_hits": {
+      "math": [
+        "极限",
+        "\\lim",
+        "\\frac"
+      ]
+    },
+    "scenario": "closed_choice",
+    "complexity": "complex",
+    "complexity_confidence": 0.7,
+    "length": 217,
+    "evidence_standard": "process_contract",
+    "quality_expectation": "closed_choice_direct",
+    "contract_required": [
+      "direct_answer"
+    ],
+    "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+  },
+  "profile_domain": "math",
+  "profile_complexity": "complex",
+  "profile_scenario": "closed_choice",
+  "profile_domain_hit": true,
+  "profile_complexity_hit": true,
+  "profile_scenario_hit": false,
+  "llm_calls": 10,
+  "llm_tokens": 9988,
+  "budget_hit": true,
+  "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\CEVAL-02\\20261108_154743_求极限lim_nrightar.packed.json",
+  "rc": 0,
+  "reference": "D",
+  "reference_text": "$\\frac{1}{3}$",
+  "predicted": "B",
+  "correct": false,
+  "quality_pass": true,
+  "ready_pass": true,
+  "evaluation_pass": false,
+  "strict_pass": false
+}

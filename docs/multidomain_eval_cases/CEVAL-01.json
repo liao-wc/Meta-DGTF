@@ -1,0 +1,48 @@
+{
+  "id": "CEVAL-01",
+  "kind": "choice",
+  "domain": "math",
+  "complexity": "complex",
+  "question": "求极限：$\\lim_{x\\rightarrow0}\\frac{\\tan\\left(\\tan x\\right)-\\sin\\left(\\sin x\\right)}{\\tan x-\\sin x}=$____",
+  "ok": true,
+  "wall_s": 146.2,
+  "answer": "C\n\n保留的张力/未判定：题目要求只输出选项字母，而整合器要求输出 JSON；此处以 JSON 承载最终选项，未展开推导。\n残余风险：未在本次输出中展示完整推导，若选项字母与推导不一致则存在误选风险。\n证伪条件：若对 tan(tan x)-sin(sin x) 与 tan x-sin x 在 x→0 时作展开，二者主项之比不趋于 2，则本答案被证伪。",
+  "answer_len": 176,
+  "answer_source": "native_at_stop",
+  "quality": "verified_choice",
+  "ready": true,
+  "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+  "route_coverage": 1.0,
+  "task_profile": {
+    "schema": "dgtf.task_profile.v1",
+    "question": "求极限：$\\lim_{x\\rightarrow0}\\frac{\\tan\\left(\\tan x\\right)-\\sin\\left(\\sin x\\right)}{\\tan x-\\sin x}=$____\nA. -1\nB. 0\nC. 2\nD. $\\frac{1}{2}$\n请只输出最终选项字母。",
+    "domains": [
+      "general"
+    ],
+    "primary_domain": "general",
+    "domain_hits": {},
+    "scenario": "closed_choice",
+    "complexity": "complex",
+    "complexity_confidence": 0.7,
+    "length": 145,
+    "evidence_standard": "process_contract",
+    "quality_expectation": "closed_choice_direct",
+    "contract_required": [
+      "direct_answer"
+    ],
+    "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+  },
+  "llm_calls": 9,
+  "llm_tokens": 10601,
+  "budget_hit": true,
+  "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\CEVAL-01\\20261108_153243_求极限lim_xrightar.packed.json",
+  "rc": 0,
+  "reference": "C",
+  "reference_text": "2",
+  "predicted": "C",
+  "correct": true,
+  "quality_pass": true,
+  "ready_pass": true,
+  "evaluation_pass": true,
+  "strict_pass": true
+}

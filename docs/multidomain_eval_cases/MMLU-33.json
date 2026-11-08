@@ -1,0 +1,58 @@
+{
+  "id": "MMLU-33",
+  "kind": "choice",
+  "domain": "history_archaeology",
+  "complexity": "medium",
+  "question": "This question refers to the following information.\n\"Society in every state is a blessing, but government even in its best state is but a necessary evil; in its worst state an intolerable one; for when we suffer, or are exposed to the same miseries by a government, which we might expect in a country without government, our calamity is heightened by reflecting that we furnish the means by which we suffer. Government, like dress, is the badge of lost innocence; the palaces of kings are built on the ruins of the bowers of paradise. For were the impulses of conscience clear, uniform, and irresistibly obeyed, man would need no other lawgiver; but that not being the case, he finds it necessary to surrender up a part of his property to furnish means for the protection of the rest; and this he is induced to do by the same prudence which in every other case advises him out of two evils to choose the least. Wherefore, security being the true design and end of government, it unanswerably follows that whatever form thereof appears most likely to ensure it to us, with the least expense and greatest benefit, is preferable to all others.\"\nThomas Paine, Common Sense, 1776\nWhich of the following \"miseries\" alluded to above were most condemned by Anti-Federalists of the post-Revolutionary era?",
+  "ok": true,
+  "wall_s": 174.5,
+  "answer": "B\n\n保留的张力/未判定：题干引文强调政府是必要的恶、须以最小代价换取安全；反联邦党人最谴责的正是联邦对民众反抗的武力镇压，而四个选项中唯有谢斯起义（1786–87）发生在邦联时期并由州/民兵镇压、且直接催生制宪与反联邦党人的担忧，其余选项或时代错置或主体不符。\n残余风险：若将“联邦回应”宽泛理解为国家层面对内乱的镇压，威士忌叛乱（1794）也是反联邦党人批评联邦扩权的例证，可能造成选项歧义。\n证伪条件：若史料显示反联邦党人对威士忌叛乱联邦镇压的谴责强度与系统性超过对谢斯起义的谴责，则B不成立。",
+  "answer_len": 250,
+  "answer_source": "native_at_stop",
+  "quality": "verified_choice",
+  "ready": true,
+  "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+  "route_coverage": 1.0,
+  "task_profile": {
+    "schema": "dgtf.task_profile.v1",
+    "question": "This question refers to the following information.\n\"Society in every state is a blessing, but government even in its best state is but a necessary evil; in its worst state an intolerable one; for when we suffer, or are exposed to the same miseries by a government, which we might expect in a country without government, our calamity is heightened by reflecting that we furnish the means by which we suffer. Government, like dress, is the badge of lost innocence; the palaces of kings are built on the ruins of the bowers of paradise. For were the impulses of conscience clear, uniform, and irresistibly obeyed, man would need no other lawgiver; but that not being the case, he finds it necessary to surrender up a part of his property to furnish means for the protection of the rest; and this he is induced to do by the same prudence which in every other case advises him out of two evils to choose the least. Wherefore, security being the true design and end of government, it unanswerably follows that whatever form thereof appears most likely to ensure it to us, with the least expense and greatest benefit, is preferable to all others.\"\nThomas Paine, Common Sense, 1776\nWhich of the following \"miseries\" alluded to above were most condemned by Anti-Federalists of the post-Revolutionary era?\nA. Organized response to Bacon's Rebellion\nB. Federal response to Shays's Rebellion\nC. Federal response to the Whiskey Rebellion\nD. Federal response to Pontiac's Rebellion\n请只输出最终选项字母。",
+    "domains": [
+      "math"
+    ],
+    "primary_domain": "math",
+    "domain_hits": {
+      "math": [
+        "sin"
+      ]
+    },
+    "scenario": "closed_choice",
+    "complexity": "complex",
+    "complexity_confidence": 0.65,
+    "length": 1479,
+    "evidence_standard": "process_contract",
+    "quality_expectation": "closed_choice_direct",
+    "contract_required": [
+      "direct_answer"
+    ],
+    "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+  },
+  "profile_domain": "math",
+  "profile_complexity": "complex",
+  "profile_scenario": "closed_choice",
+  "profile_domain_hit": false,
+  "profile_complexity_hit": false,
+  "profile_scenario_hit": false,
+  "llm_calls": 7,
+  "llm_tokens": 9664,
+  "budget_hit": true,
+  "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\MMLU-33\\20261108_155959_Thisquestionrefers.packed.json",
+  "rc": 0,
+  "reference": "C",
+  "reference_text": "Federal response to the Whiskey Rebellion",
+  "predicted": "B",
+  "correct": false,
+  "quality_pass": true,
+  "ready_pass": true,
+  "evaluation_pass": false,
+  "strict_pass": false
+}

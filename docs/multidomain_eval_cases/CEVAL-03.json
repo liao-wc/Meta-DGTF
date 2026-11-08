@@ -1,0 +1,48 @@
+{
+  "id": "CEVAL-03",
+  "kind": "choice",
+  "domain": "natural_science",
+  "complexity": "complex",
+  "question": "有一劲度系数为k的轻弹簧，竖直放置，下端悬一质量为m的小球，开始时使弹簧为原长而小球恰好与地接触，今将弹簧上端缓慢地提起，直到小球刚能脱离地面为止，在此过程中外力作功为____",
+  "ok": true,
+  "wall_s": 129.3,
+  "answer": "C\n\n保留的张力/未判定：小球刚离地时弹簧伸长量由 mg=kx 确定为 x=mg/k；缓慢提起过程中外力做功等于系统弹性势能与小球重力势能增量之和，二者相等，故 W=2×(1/2)k(mg/k)^2=m^2g^2/(2k)。\n残余风险：若把“外力做功”误解为仅克服弹簧弹力做功，会误得一半值 m^2g^2/(4k)；若忽略小球重力势能变化亦会误选 A。\n证伪条件：若题设改为弹簧上端固定、只缓慢下移小球使弹簧压缩后释放等不同过程，则做功表达式不再适用；或若“外力”被明确限定为仅指提弹簧的力且不计小球势能变化，则答案将改变。",
+  "answer_len": 262,
+  "answer_source": "native_at_stop",
+  "quality": "verified_choice",
+  "ready": true,
+  "ready_reason": "选择题：四层过程达标且答案含直接选项；选项正确性需外部 gold/人类核验",
+  "route_coverage": 1.0,
+  "task_profile": {
+    "schema": "dgtf.task_profile.v1",
+    "question": "有一劲度系数为k的轻弹簧，竖直放置，下端悬一质量为m的小球，开始时使弹簧为原长而小球恰好与地接触，今将弹簧上端缓慢地提起，直到小球刚能脱离地面为止，在此过程中外力作功为____\nA. m^2g^2/(4k)\nB. m^2g^2/(3k)\nC. m^2g^2/(2k)\nD. 2m^2g^2/k\n请只输出最终选项字母。",
+    "domains": [
+      "general"
+    ],
+    "primary_domain": "general",
+    "domain_hits": {},
+    "scenario": "closed_choice",
+    "complexity": "complex",
+    "complexity_confidence": 0.7,
+    "length": 158,
+    "evidence_standard": "process_contract",
+    "quality_expectation": "closed_choice_direct",
+    "contract_required": [
+      "direct_answer"
+    ],
+    "note": "启发式画像，不是领域标签真值；用于评估覆盖与证据标准选择。"
+  },
+  "llm_calls": 7,
+  "llm_tokens": 9394,
+  "budget_hit": true,
+  "pack_path": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_eval_multidomain\\CEVAL-03\\20261108_153226_有一劲度系数为k的轻弹簧竖直放置下端.packed.json",
+  "rc": 0,
+  "reference": "C",
+  "reference_text": "m^2g^2/(2k)",
+  "predicted": "C",
+  "correct": true,
+  "quality_pass": true,
+  "ready_pass": true,
+  "evaluation_pass": true,
+  "strict_pass": true
+}
