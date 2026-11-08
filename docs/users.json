@@ -10,6 +10,14 @@
         "reviewer"
       ],
       "active": true
+    },
+    {
+      "id": "al",
+      "display": "al",
+      "roles": [
+        "admin，reviewer"
+      ],
+      "active": true
     }
   ]
 }
