@@ -292,7 +292,12 @@ class V2AnswerComposer:
                     if len(_ln) < 12:
                         continue
                     if any(_m in _ln for _m in ("撞不动", "&", "张力", "不可通约", "矛盾", "冲突")):
-                        tensions.append(_ln[:300])
+                        if _ln.startswith(("#", "*", "-", "五、", "六、", "结论", "标出")):
+                            continue
+                        _ln = _re.sub(r"^[#*\-\s]+", "", _ln)
+                        _ln = _re.sub(r"\*\*|__|\x60", "", _ln).strip()
+                        if 12 <= len(_ln) <= 300:
+                            tensions.append(_ln)
         tensions = self._dedup([x for x in tensions if x])[:6]
 
         residual = []

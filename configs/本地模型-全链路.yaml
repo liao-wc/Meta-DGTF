@@ -25,6 +25,8 @@ scheduler:
     execution_plane: native
     standalone_native: true
     v1_prompts: true
+    prompt_retry: true
+    prompt_chain: true
     capabilities:
       auto_mode: true
       choice_solver: true
