@@ -630,26 +630,8 @@ function curLanes() { return chatMode === 'archive' ? archiveLanes : lanes; }
    丢掉 `[tok]` 读数行、折叠「圈全量留痕 / ing·view 全文」两类大块，
    免得几千行留痕把「当时的日志窗口」淹掉。 */
 function filterArchiveLines(text) {
-  const out = [];
-  let skip = null;                       // 'hn'（留痕块）| 'box'（ing/view 全文框）
-  for (const line of String(text || '').split('\n')) {
-    const ls = line.replace(/^\s+/, '');
-    const head = ls.slice(0, 1);
-    if (skip) {
-      const end = skip === 'box' ? head === '└'
-                                 : (head === '└' || line.indexOf('全量留痕结束') >= 0);
-      if (end || head === '━' || head === '╔' || head === '┌') {
-        skip = head === '╔' ? 'hn' : (head === '┌' ? 'box' : null);
-        if (head === '━') out.push(line);
-      }
-      continue;
-    }
-    if (head === '╔') { skip = 'hn'; continue; }
-    if (head === '┌') { skip = 'box'; continue; }
-    if (/^\[tok\]/.test(ls)) continue;
-    out.push(line);
-  }
-  return out.join('\n');
+  /* 用户要求完整内容：归档也不再折叠留痕 / ing·view / [tok]。 */
+  return String(text || '');
 }
 
 /* 归档日志 → 和实时一样的「按层」结构（层名 / 圈数 / 每层 token 增量） */

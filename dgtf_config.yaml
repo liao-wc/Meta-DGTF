@@ -1510,7 +1510,7 @@ output:
 actions:
   # Phase 1 完整四层：关闭逐层 early-solve 早停，避免只跑 0/1 层。
   early_solve:
-    enabled: false
+    enabled: true
   # ---------- 层间调度 ----------
 
   # 【用途】输入健全性自检（v1.21.50 [P1-6] 引入）。
