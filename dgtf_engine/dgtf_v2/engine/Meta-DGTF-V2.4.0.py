@@ -19923,8 +19923,9 @@ class MetaDGTF:
         out = {
             "requested": list(plan.get("requested") or []),
             "order": order,                    # 计划顺序（不再随完成序变化）
-            "ran": [e for e in order
-                    if e in self._results and e not in failed],
+            "ran": list(dict.fromkeys(
+                e for e in order
+                if e in self._results and e not in failed)),
             "missing": [e for e in order
                         if e not in self._results or e in failed],
             "failed": failed,
@@ -21298,6 +21299,120 @@ class MetaDGTF:
         return ok_rounds
 
     # ============================================================
+    # 统一状态机入口（serial/A/B/C/D-H 共用）
+    # ============================================================
+    def _ls_init_global(self, question, route):
+        """在模式分派前创建唯一 LayerScheduler；默认 enforce，不再 shadow。"""
+        if getattr(self, "_layer_sched", None) is not None:
+            return self._layer_sched
+        try:
+            from dgtf_v2.layer_state_machine import LayerScheduler
+            _raw = __import__("os").environ.get("DGTF_LAYER_SCHEDULER")
+            # 默认生效；只有显式 0/off 才退回 shadow，避免“设计未应用”。
+            _ls_enforce = True if _raw is None else str(_raw).strip().lower() not in (
+                "0", "off", "false", "no")
+            _ls_policy = str(
+                (self.config.get("actions") or {}).get("traversal_policy")
+                or __import__("os").environ.get("DGTF_TRAVERSAL_POLICY") or "")
+            _ls_policy_source = "explicit" if _ls_policy else "auto_suggest"
+            if not _ls_policy:
+                # 默认用 dialectic：保留默认全四层行为，同时由状态机决定
+                # 运行中 skip/jump/reentry；显式 traversal_policy 仍优先。
+                _ls_policy = "dialectic"
+            _ls_auto = str(__import__("os").environ.get(
+                "DGTF_JUMP_AUTO", "on")).strip().lower() not in (
+                    "0", "off", "false", "no")
+            _ls_dial = str(
+                __import__("os").environ.get("DGTF_DIALECTIC_ENTRY")
+                or (self.config.get("actions") or {}).get("dialectic_entry")
+                or "descend")
+            self._layer_sched = LayerScheduler(
+                str(question or ""), list(route or []),
+                enforce=_ls_enforce,
+                entry_policy=_ls_policy,
+                policy_source=_ls_policy_source,
+                auto_jump=_ls_auto,
+                dialectic_entry=_ls_dial)
+            self._ls_after_done = set()
+            self._ls_skip_done = set()
+            return self._layer_sched
+        except Exception:  # noqa: BLE001
+            self._layer_sched = None
+            return None
+
+    def _ls_allow(self, entry: str) -> bool:
+        """所有模式执行某层前的统一准入；默认强制，非 shadow。"""
+        ls = getattr(self, "_layer_sched", None)
+        if ls is None:
+            return True
+        try:
+            if entry in getattr(self, "_ls_skip_done", set()):
+                return False
+            dec = ls.before_layer(str(entry), getattr(self, "_results", {}) or {})
+            if bool(getattr(ls, "enforce", False)) and dec.get("action") == "skip":
+                self._ls_skip_done.add(str(entry))
+                return False
+        except Exception:  # noqa: BLE001
+            pass
+        return True
+
+    def _ls_after(self, entry: str, view) -> list:
+        """所有模式完成某层后的统一回写；返回状态机新增层。"""
+        ls = getattr(self, "_layer_sched", None)
+        if ls is None or view is None:
+            return []
+        key = str(entry)
+        done = getattr(self, "_ls_after_done", None)
+        if done is None:
+            self._ls_after_done = done = set()
+        if key in done:
+            return []
+        try:
+            added = ls.after_layer(key, view)
+            ls.mark_executed(key, int((getattr(self, "_rounds", {}) or {}).get(key, 0) or 0))
+            done.add(key)
+            return list(added or [])
+        except Exception:  # noqa: BLE001
+            return []
+
+    def _ls_filter_active(self, active):
+        """模式启动前按状态机剔除计划 skip 的层。"""
+        out = []
+        for e in (active or []):
+            if self._ls_allow(e):
+                out.append(e)
+        return out
+
+    def _ls_finalize(self, packed: dict) -> dict:
+        ls = getattr(self, "_layer_sched", None)
+        if ls is None:
+            return packed
+        try:
+            views = packed.get("views") or {}
+            for e, v in views.items():
+                self._ls_after(e, v)
+            ls.finalize(views)
+            snap = ls.snapshot()
+            packed["layer_scheduler"] = snap
+            disp = packed.get("dispatch")
+            if isinstance(disp, dict):
+                _sk = []
+                _seen_sk = set()
+                for _r0 in (snap.get("trace") or []):
+                    if _r0.get("action") == "skip":
+                        _l0 = str(_r0.get("layer") or "")
+                        if _l0 and _l0 not in _seen_sk:
+                            _seen_sk.add(_l0)
+                            _sk.append({"entry": _l0,
+                                        "reason": str(_r0.get("why") or "state_machine_skip")})
+                disp["skipped"] = _sk
+                disp["scheduler_enforced"] = bool(ls.enforce)
+                disp["scheduler_policy"] = str(ls.entry_policy or "")
+        except Exception:  # noqa: BLE001
+            pass
+        return packed
+
+    # ============================================================
     # A 模式
     # ============================================================
     def _run_parallel_A(self, question, route, keep, rounds, channels):
@@ -21325,7 +21440,7 @@ class MetaDGTF:
             float(sp1.get("min_distance_improvement", 0.03)))
 
         # [P0-2] 0 层先行 + 池视角判定，返回的 active 已剔除 "0"
-        _active0 = self._planned_active(route)
+        _active0 = self._ls_filter_active(self._planned_active(route))
         _rounds0 = rounds or self._rounds
         active = self._run_zero_then_assess(
             question, _rounds0, _active0)
@@ -21453,7 +21568,7 @@ class MetaDGTF:
             int(sp1.get("stall_streak_limit", 2)),
             float(sp1.get("min_distance_improvement", 0.03)))
 
-        active = self._planned_active(route)
+        active = self._ls_filter_active(self._planned_active(route))
         self._b_state = {e: self._init_b_state(e) for e in active}
         self._upstream_provider = self._make_jacobi_provider()
         warm = self._warmup_and_assess(active)
@@ -21513,6 +21628,16 @@ class MetaDGTF:
                     batch.append((e, rr))
             batch = [b for b in batch
                      if not self._b_state[b[0]]["stopped"]]
+            # ★ B 模式每波都过统一状态机准入，不再固定全层。
+            _batch_gate = []
+            for _e_g, _rr_g in batch:
+                if self._ls_allow(_e_g):
+                    _batch_gate.append((_e_g, _rr_g))
+                else:
+                    _st_g = self._b_state.get(_e_g) or {}
+                    _st_g["stopped"] = True
+                    _st_g["stop_reason"] = "状态机 skip：本层不满足运行条件"
+            batch = _batch_gate
             if not batch:
                 continue
 
@@ -21541,6 +21666,10 @@ class MetaDGTF:
                             self._results[e] = self._failed_layer_view(
                                 e, reason)
 
+            # ★ B 模式每波结束回写状态机（after_layer/executed），跳层与重入依据真实结果。
+            for _e_ls, _rr_ls in batch:
+                if self._results.get(_e_ls) is not None:
+                    self._ls_after(_e_ls, self._results.get(_e_ls))
             self._prev_results = dict(self._results)
             # ★ P1 逐层 solve gate：B 模式每波结束检查；命中即停止后续波。
             _es_hit = ""
@@ -21614,7 +21743,7 @@ class MetaDGTF:
             int(sp1.get("stall_streak_limit", 2)),
             float(sp1.get("min_distance_improvement", 0.03)))
 
-        active = self._planned_active(route)
+        active = self._ls_filter_active(self._planned_active(route))
         self._b_state = {e: self._init_b_state(e) for e in active}
         # C 读活的结果表，B 读上一轮的定格 —— 这是两个模式唯一的本质差别
         self._upstream_provider = self._make_pipeline_provider()
@@ -21830,7 +21959,7 @@ class MetaDGTF:
             int(sp1.get("stall_streak_limit", 2)),
             float(sp1.get("min_distance_improvement", 0.03)))
 
-        active = self._planned_active(route)
+        active = self._ls_filter_active(self._planned_active(route))
         if not active:
             self.vp(f"\n   ⚠️ route 为空，{mode} 模式无事可做")
             packed = self._pack_result(question, route, keep, rounds, {})
@@ -26812,6 +26941,11 @@ class MetaDGTF:
         # ★ [续跑] 并行模式续跑**一律按 serial 跑剩余层**：复用已完成层才是
         #   续跑的目的；`_run_parallel_stage` 的 `_results` 由并发填、没有
         #   "半个"状态可续。产物记 `resumed_serial` —— **降级留痕，不静默**。
+        # ★ 所有模式共用同一状态机入口：serial/A/B/C/D-H 都先创建唯一调度器。
+        try:
+            self._ls_init_global(question, route)
+        except Exception:  # noqa: BLE001
+            pass
         _resume_serial = bool(
             (getattr(self, "_resume", None) or {}).get("views")) \
             and mode != "serial"
@@ -26833,6 +26967,11 @@ class MetaDGTF:
         else:
             packed = self._run_serial(question, route, keep,
                                       rounds_plan, channels)
+        if isinstance(packed, dict):
+            try:
+                self._ls_finalize(packed)
+            except Exception:  # noqa: BLE001
+                pass
         if isinstance(packed, dict) and _resume_serial:
             packed["resumed_serial"] = mode
         # ★ 停心跳 + 落最后一份（dispatch 已返回 ⇒ 这一跑有了结果）
@@ -28389,15 +28528,17 @@ class MetaDGTF:
         self._layer_sched = None
         try:
             from dgtf_v2.layer_state_machine import LayerScheduler
-            _ls_enforce = str(__import__("os").environ.get("DGTF_LAYER_SCHEDULER", "")).strip().lower() in ("1", "on", "true", "yes")
+            _ls_raw = __import__("os").environ.get("DGTF_LAYER_SCHEDULER")
+            _ls_enforce = True if _ls_raw is None else str(_ls_raw).strip().lower() not in (
+                "0", "off", "false", "no")
             _ls_policy = str(
                 (self.config.get("actions") or {}).get("traversal_policy")
                 or __import__("os").environ.get("DGTF_TRAVERSAL_POLICY") or "")
             _ls_policy_source = "explicit" if _ls_policy else "auto_suggest"
             if not _ls_policy:
-                from dgtf_v2.traversal_goal import select_policy as _select_policy
-                _ls_policy = (_select_policy(str(getattr(self, "_question", "") or ""))
-                              or {}).get("policy") or "ascend"
+                # 默认用 dialectic：保留默认全四层行为，同时由状态机决定
+                # 运行中 skip/jump/reentry；显式 traversal_policy 仍优先。
+                _ls_policy = "dialectic"
             _ls_auto = str(__import__("os").environ.get(
                 "DGTF_JUMP_AUTO", "on")).strip().lower() not in (
                     "0", "off", "false", "no")

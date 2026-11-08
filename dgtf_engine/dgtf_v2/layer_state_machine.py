@@ -195,7 +195,7 @@ class LayerScheduler:
             return "无张力信号（0/1 无 threads/amps，题面无冲突）"
         if entry == "all" and not self.state["decision_goal"] \
                 and not self.state["tension_seen"]:
-            return "无整合/决策目标且无已观测张力（不跳过 all）"
+            return "无整合/决策目标且无已观测张力，状态机按策略跳过 all"
         return ""
 
     def before_layer(self, entry: str, results: dict | None = None) -> dict:
