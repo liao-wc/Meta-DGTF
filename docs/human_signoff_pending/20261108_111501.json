@@ -1,0 +1,151 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "20261108_111501",
+  "answer_sha": "f344896ce7b7cd3c",
+  "question": "M39号墓葬疑现随葬铜鼎说明了什么？",
+  "answer_excerpt": "在预算耗尽的此刻，可给出的答案是：M39号墓葬「疑现」随葬铜鼎这一表述本身，说明的首先是证据状态而非社会结论——它表明该墓的铜鼎随葬尚处待核实阶段（器物的墓葬归属、是否属随葬品、是否可排除后期扰动或盗扰混入，均未定），因此不能直接据此推断墓主等级、礼制身份或葬俗变迁。若该铜鼎最终被确证为M39原随葬品，则可说明：该墓在随葬组合中使用了青铜礼器（鼎），指向墓主具备一定的礼制资源与身份标识，并为该墓地/该时期的青铜礼器葬俗、等级分化与区域文化交流提供一个可比较的个案数据点；同时它会把M39置于「用鼎制度」相关讨论的样本序列中，供与同墓地其他墓葬做等级与组合的比较。但「说明什么」的强度取决于三项前置：铜鼎的出土情境与共存关系、墓葬年代与考古学文化归属、以及该墓地整体随葬铜鼎的普遍程度（孤例与通例的解释力差别极大）。在缺乏这些外部事实时，最稳妥的结论是：它说明了一个需要验证的礼器随葬线索，而非一个已成立的社会史判断。",
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 410,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "pass"
+    },
+    "ai": {
+      "dsh": {
+        "label": "solved",
+        "reason": "答案明确解释了“疑现”仅表明证据待核实，并分情况说明确证后的考古学意义及前置条件，完整回应了问题。"
+      },
+      "qwen": {
+        "label": "solved",
+        "reason": "答案明确解释了“疑现”仅表明证据待核实，并分情况说明确证后的考古学意义及前置条件，完整回应了问题。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "pass",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "partial",
+      "self_eval": {
+        "label": "partial",
+        "reason": "答案正确区分了“疑现”的证据状态，并给出了铜鼎确证后的条件性意义；但它夹带“预算耗尽”这类过程性表述，也缺少M39的具体考古事实支撑，因此只部分解决了问题。",
+        "explicit": true
+      },
+      "reason": "规则验证仅形式通过（evidence_n=0），AI双评中qwen评审失败后回退到同源的dsh-deepseek，导致双评独立性受损，外部基准not_matched也不覆盖本题，因此三项验证链不完整。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-08c645fb-442b-4cd1-8569-00e22c7a1911",
+      "completed_at": "2026-11-08T11:16:15"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-08T11:16:15"
+  },
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "20261108_111501",
+    "md": "20261108_111523_M39号墓葬疑现随葬铜鼎说明了什么.md",
+    "md_sha256": "0d118f6f1c6dcd3e8431dd7bbe33eac95c1444ad4762b7d970fd0e7f3a8c3970",
+    "packed": "20261108_111523_M39号墓葬疑现随葬铜鼎说明了什么.packed.json",
+    "packed_sha256": "39dfc3154a0836675f6686a699ce5b67c1230121a613b2b1c953d811e2be5dc3",
+    "git_sha": "f7e2b09",
+    "engine_version": "V2.4.0"
+  },
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 410,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "pass"
+      },
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案明确解释了“疑现”仅表明证据待核实，并分情况说明确证后的考古学意义及前置条件，完整回应了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案明确解释了“疑现”仅表明证据待核实，并分情况说明确证后的考古学意义及前置条件，完整回应了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "pass",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "partial",
+        "self_eval": {
+          "label": "partial",
+          "reason": "答案正确区分了“疑现”的证据状态，并给出了铜鼎确证后的条件性意义；但它夹带“预算耗尽”这类过程性表述，也缺少M39的具体考古事实支撑，因此只部分解决了问题。",
+          "explicit": true
+        },
+        "reason": "规则验证仅形式通过（evidence_n=0），AI双评中qwen评审失败后回退到同源的dsh-deepseek，导致双评独立性受损，外部基准not_matched也不覆盖本题，因此三项验证链不完整。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-08c645fb-442b-4cd1-8569-00e22c7a1911",
+        "completed_at": "2026-11-08T11:16:15"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-08T11:16:15"
+    },
+    "ai": {
+      "status": "pass",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案明确解释了“疑现”仅表明证据待核实，并分情况说明确证后的考古学意义及前置条件，完整回应了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案明确解释了“疑现”仅表明证据待核实，并分情况说明确证后的考古学意义及前置条件，完整回应了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "hybrid",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "pending"
+}
