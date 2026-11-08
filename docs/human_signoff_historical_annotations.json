@@ -1,0 +1,229 @@
+{
+  "schema": "dgtf.human_signoff_historical_annotations.v1",
+  "generated_at": "2026-11-08T13:09:48",
+  "note": "只读注解；不得修改已签署记录/账本/签名。",
+  "special_records": {
+    "20261108_090306": "签署时旧版答案提取缺陷导致 answer_excerpt 为空；签名记录不可改写，仅作历史注解。",
+    "20261108_085323": "历史总验证记录缺少 self_eval；不改写历史产物。",
+    "20261108_085438": "历史总验证记录缺少 self_eval；不改写历史产物。"
+  },
+  "records": [
+    {
+      "run_id": "20261106_182411",
+      "signed_at": "2026-11-07T22:37:17",
+      "label": "partial",
+      "reviewer": "aL",
+      "missing_fields": [
+        "answer_hierarchy",
+        "answer_source",
+        "answer_status",
+        "answer_quality",
+        "answer_contract",
+        "route",
+        "solve_decision",
+        "artifact_trace"
+      ],
+      "empty_answer_excerpt": false,
+      "immutable": true,
+      "note": "历史记录缺少字段：answer_hierarchy、answer_source、answer_status、answer_quality、answer_contract、route、solve_decision、artifact_trace；只读注解，不改写签名。"
+    },
+    {
+      "run_id": "20261108_090306",
+      "signed_at": "2026-11-08T09:34:19",
+      "label": "unsolved",
+      "reviewer": "aL",
+      "missing_fields": [
+        "answer_hierarchy",
+        "answer_source",
+        "answer_status",
+        "answer_quality",
+        "answer_contract",
+        "route",
+        "solve_decision"
+      ],
+      "empty_answer_excerpt": true,
+      "immutable": true,
+      "note": "历史记录缺少字段：answer_hierarchy、answer_source、answer_status、answer_quality、answer_contract、route、solve_decision；只读注解，不改写签名。 answer_excerpt 为空；签名记录不可改写。 签署时旧版答案提取缺陷导致 answer_excerpt 为空；签名记录不可改写，仅作历史注解。"
+    },
+    {
+      "run_id": "20261108_104336",
+      "signed_at": "2026-11-08T11:55:35",
+      "label": "partial",
+      "reviewer": "aL",
+      "missing_fields": [
+        "answer_hierarchy",
+        "answer_source",
+        "answer_status",
+        "answer_quality",
+        "answer_contract",
+        "route",
+        "solve_decision"
+      ],
+      "empty_answer_excerpt": false,
+      "immutable": true,
+      "note": "历史记录缺少字段：answer_hierarchy、answer_source、answer_status、answer_quality、answer_contract、route、solve_decision；只读注解，不改写签名。"
+    },
+    {
+      "run_id": "20261108_110331",
+      "signed_at": "2026-11-08T11:54:22",
+      "label": "partial",
+      "reviewer": "aL",
+      "missing_fields": [
+        "answer_hierarchy",
+        "answer_source",
+        "answer_status",
+        "answer_quality",
+        "answer_contract",
+        "route",
+        "solve_decision"
+      ],
+      "empty_answer_excerpt": false,
+      "immutable": true,
+      "note": "历史记录缺少字段：answer_hierarchy、answer_source、answer_status、answer_quality、answer_contract、route、solve_decision；只读注解，不改写签名。"
+    },
+    {
+      "run_id": "20261108_110513",
+      "signed_at": "2026-11-08T11:53:31",
+      "label": "partial",
+      "reviewer": "aL",
+      "missing_fields": [
+        "answer_hierarchy",
+        "answer_source",
+        "answer_status",
+        "answer_quality",
+        "answer_contract",
+        "route",
+        "solve_decision"
+      ],
+      "empty_answer_excerpt": false,
+      "immutable": true,
+      "note": "历史记录缺少字段：answer_hierarchy、answer_source、answer_status、answer_quality、answer_contract、route、solve_decision；只读注解，不改写签名。"
+    },
+    {
+      "run_id": "20261108_111501",
+      "signed_at": "2026-11-08T11:51:49",
+      "label": "partial",
+      "reviewer": "aL",
+      "missing_fields": [
+        "answer_hierarchy",
+        "answer_source",
+        "answer_status",
+        "answer_quality",
+        "answer_contract",
+        "route",
+        "solve_decision"
+      ],
+      "empty_answer_excerpt": false,
+      "immutable": true,
+      "note": "历史记录缺少字段：answer_hierarchy、answer_source、answer_status、answer_quality、answer_contract、route、solve_decision；只读注解，不改写签名。"
+    },
+    {
+      "run_id": "20261108_115459",
+      "signed_at": "2026-11-08T12:00:11",
+      "label": "unsolved",
+      "reviewer": "aL",
+      "missing_fields": [
+        "answer_hierarchy",
+        "answer_source",
+        "answer_status",
+        "answer_quality",
+        "answer_contract",
+        "route",
+        "solve_decision"
+      ],
+      "empty_answer_excerpt": false,
+      "immutable": true,
+      "note": "历史记录缺少字段：answer_hierarchy、answer_source、answer_status、answer_quality、answer_contract、route、solve_decision；只读注解，不改写签名。"
+    },
+    {
+      "run_id": "external_benchmark_20261108_071923",
+      "signed_at": "2026-11-08T07:32:41",
+      "label": "unsolved",
+      "reviewer": "aL",
+      "missing_fields": [
+        "answer_hierarchy",
+        "answer_source",
+        "answer_status",
+        "answer_quality",
+        "answer_contract",
+        "route",
+        "solve_decision"
+      ],
+      "empty_answer_excerpt": false,
+      "immutable": true,
+      "note": "历史记录缺少字段：answer_hierarchy、answer_source、answer_status、answer_quality、answer_contract、route、solve_decision；只读注解，不改写签名。"
+    },
+    {
+      "run_id": "external_benchmark_20261108_073345",
+      "signed_at": "2026-11-08T09:34:54",
+      "label": "partial",
+      "reviewer": "aL",
+      "missing_fields": [
+        "answer_hierarchy",
+        "answer_source",
+        "answer_status",
+        "answer_quality",
+        "answer_contract",
+        "route",
+        "solve_decision"
+      ],
+      "empty_answer_excerpt": false,
+      "immutable": true,
+      "note": "历史记录缺少字段：answer_hierarchy、answer_source、answer_status、answer_quality、answer_contract、route、solve_decision；只读注解，不改写签名。"
+    },
+    {
+      "run_id": "run_20261107_095618_9244_ce64f6b1",
+      "signed_at": "2026-11-07T10:46:47",
+      "label": "partial",
+      "reviewer": "aL",
+      "missing_fields": [
+        "answer_hierarchy",
+        "answer_source",
+        "answer_status",
+        "answer_quality",
+        "answer_contract",
+        "route",
+        "solve_decision"
+      ],
+      "empty_answer_excerpt": true,
+      "immutable": true,
+      "note": "历史记录缺少字段：answer_hierarchy、answer_source、answer_status、answer_quality、answer_contract、route、solve_decision；只读注解，不改写签名。 answer_excerpt 为空；签名记录不可改写。"
+    },
+    {
+      "run_id": "run_20261107_110031_8800_ca49420b",
+      "signed_at": "2026-11-07T11:22:35",
+      "label": "unsolved",
+      "reviewer": "aL",
+      "missing_fields": [
+        "answer_hierarchy",
+        "answer_source",
+        "answer_status",
+        "answer_quality",
+        "answer_contract",
+        "route",
+        "solve_decision"
+      ],
+      "empty_answer_excerpt": true,
+      "immutable": true,
+      "note": "历史记录缺少字段：answer_hierarchy、answer_source、answer_status、answer_quality、answer_contract、route、solve_decision；只读注解，不改写签名。 answer_excerpt 为空；签名记录不可改写。"
+    },
+    {
+      "run_id": "run_20261107_124712_24616_38b3968d",
+      "signed_at": "2026-11-07T13:07:42",
+      "label": "solved",
+      "reviewer": "aL",
+      "missing_fields": [
+        "answer_hierarchy",
+        "answer_source",
+        "answer_status",
+        "answer_quality",
+        "answer_contract",
+        "route",
+        "solve_decision"
+      ],
+      "empty_answer_excerpt": true,
+      "immutable": true,
+      "note": "历史记录缺少字段：answer_hierarchy、answer_source、answer_status、answer_quality、answer_contract、route、solve_decision；只读注解，不改写签名。 answer_excerpt 为空；签名记录不可改写。"
+    }
+  ]
+}

@@ -377,6 +377,8 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_human_reviewer_binding.py"])})
     out["checks"].append({"name": "answer_hierarchy_app",
                           "result": _run([PY, "scripts/test_answer_hierarchy_app.py"])})
+    out["checks"].append({"name": "data_hygiene",
+                          "result": _run([PY, "scripts/test_data_hygiene.py"])})
     out["checks"].append({"name": "answer_hierarchy",
                           "result": _run([PY, "scripts/test_answer_hierarchy.py"])})
     out["checks"].append({"name": "answer_at_stop",

@@ -1,13 +1,12 @@
 {
   "ok": true,
   "path": "release_private\\dgtf_update_2.4.1.zip",
-  "bytes": 74575586,
-  "sha256": "fa1572652df31006092fe767261d661dd991d66a0a5b5b8f97faca3b86563cf6",
+  "bytes": 74580122,
+  "sha256": "61007aed228ec66e242d1073512d48f9cfc9e818b5a38b35600c32aedd9261b0",
   "public": false,
   "note": "private local package; not published",
-  "has_signoff_summary": true,
-  "has_signoff_hierarchy": true,
-  "has_signoff_filter": true,
-  "has_signoff_fields": true,
-  "has_signoff_ready_fix": true
+  "has_data_hygiene": true,
+  "has_signoff_annotation": true,
+  "has_sig_hist_hint": true,
+  "has_data_gate": true
 }

@@ -1,0 +1,10 @@
+{
+  "schema": "dgtf.audit_tmp_cleanup.v1",
+  "at": "2026-11-08T13:10:55",
+  "target": "_audit_tmp",
+  "bytes_before_this_round": 167517463,
+  "bytes_after": 89214682,
+  "note": "删除可重建的旧发布包/缓存/重复包；保留 evidence/报告/盲评材料",
+  "initial_measured_bytes": 547303000,
+  "initial_note": "清理前约 521.7MB"
+}
