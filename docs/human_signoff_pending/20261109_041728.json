@@ -1,0 +1,505 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "20261109_041728",
+  "answer_sha": "eb3d3be86c0eae0f",
+  "question": "全链路自检：气候治理应如何调整？",
+  "answer_excerpt": "直接回答：本轮只能定分类动作，不能给具体调整方案：把单年与长期均值、承诺与执行、阈值叙事与过冲管理、减缓与适应及损失损害四条分开，并先剔除把相关当因果。全链路端点（起止在哪、算到哪一步为止）撞不动，是 &；指标、基线、时空边界、政策工具与代价的对应是线头。具体调整方案此处未生。\n\n整合后的回答：\n- 这一问走到收束，能定的只有分类动作，撞不出任何具体调整方案。两个已完成的形状——[0]的“先让它还是处境”与[1]的“四条必须分开”——正面相撞后，没有生出第三者：前者要求不钉成待答题目，后者已经把问题钉成四组待分的类别。这不是折中能解决的，因为两者对“这一问现在是什么”的判断不同。\n\n已确定：\n- 暂无新增确定\n\n未判定/空白：\n- 缺指标、基线、时空边界与政策工具清单，给出即编造\n- 需观测与归因证据支撑，本层无据，不碰；保持至有数据进入；状态：悬置\n- 涉及分配判断与国别数据，超出本层可核实范围，不碰；状态：悬置\n\n保留张力：\n- 上游自己承认端点“撞不动”（&），指标、基线、时空边界、政策工具与代价对应全是“线头”\n- ## 五、标出撞不动的地方（&）\n- **结论：以下三处对撞撞不动，标为&\n- **&1：三条候选链（承诺-执行链、排放-升温链、治理工具-效果链）之间的选择，无法从本层逻辑中推出\n- 上游[0]说端点“撞不动”，对撞之后这个判断没有被推翻，只是被细化为“三条链的选择撞不动”\n- **&2：政策工具与代价对应这根线头的“产出条件未明确”状态，无法通过对撞消除\n\n残余风险：\n- 四条分类若被当成结论，会掩盖方案层仍为空\n- 全链路端点未定，任何后续指标选择都可能选错边界\n- 无观测与归因证据时，方案讨论容易滑回阈值叙事\n\n证伪条件：有官方观测或同行评审数据进入，能给出具体指标、基线、时空边界，并能把政策工具与代价对应起来；或全链路端点被明确划定，使 & 转",
+  "answer_summary": {
+    "answer": "直接回答：本轮只能定分类动作，不能给具体调整方案：把单年与长期均值、承诺与执行、阈值叙事与过冲管理、减缓与适应及损失损害四条分开，并先剔除把相关当因果。全链路端点（起止在哪、算到哪一步为止）撞不动，是 &；指标、基线、时空边界、政策工具与代价的对应是线头。具体调整方案此处未生。\n\n整合后的回答：\n- 这一问走到收束，能定的只有分类动作，撞不出任何具体调整方案。两个已完成的形状——[0]的“先让它还是处境”与[1]的“四条必须分开”——正面相撞后，没有生出第三者：前者要求不钉成待答题目，后者已经把问题钉成四组待分的类别。这不是折中能解决的，因为两者对“这一问现在是什么”的判断不同。\n\n已确定：\n- 暂无新增确定\n\n未判定/空白：\n- 缺指标、基线、时空边界与政策工具清单，给出即编造\n- 需观测与归因证据支撑，本层无据，不碰；保持至有数据进入；状态：悬置\n- 涉及分配判断与国别数据，超出本层可核实范围，不碰；状态：悬置\n\n保留张力：\n- 上游自己承认端点“撞不动”（&），指标、基线、时空边界、政策工具与代价对应全是“线头”\n- ## 五、标出撞不动的地方（&）\n- **结论：以下三处对撞撞不动，标为&\n- **&1：三条候选链（承诺-执行链、排放-升温链、治理工具-效果链）之间的选择，无法从本层逻辑中推出\n- 上游[0]说端点“撞不动”，对撞之后这个判断没有被推翻，只是被细化为“三条链的选择撞不动”\n- **&2：政策工具与代价对应这根线头的“产出条件未明确”状态，无法通过对撞消除\n\n残余风险：\n- 四条分类若被当成结论，会掩盖方案层仍为空\n- 全链路端点未定，任何后续指标选择都可能选错边界\n- 无观测与归因证据时，方案讨论容易滑回阈值叙事\n\n证伪条件：有官方观测或同行评审数据进入，能给出具体指标、基线、时空边界，并能把政策工具与代价对应起来；或全链路端点被明确划定，使 & 转为可讨论的边界问题。",
+    "answer_ready": false,
+    "answer_quality": "unverified",
+    "answer_source": "v2_composer",
+    "answer_status": "v2_composed_unverified",
+    "answer_contract": {
+      "schema": "dgtf.answer_contract_audit.v1",
+      "policy": "dialectic",
+      "groups": {
+        "整合后的回答": {
+          "ok": true,
+          "hit": "整合",
+          "keywords": [
+            "整合",
+            "整体",
+            "收束",
+            "归纳"
+          ]
+        },
+        "保留的张力/未判定": {
+          "ok": true,
+          "hit": "张力",
+          "keywords": [
+            "张力",
+            "悬置",
+            "未判定",
+            "未知"
+          ]
+        },
+        "残余风险": {
+          "ok": true,
+          "hit": "残余",
+          "keywords": [
+            "残余",
+            "风险",
+            "未交代"
+          ]
+        },
+        "证伪条件": {
+          "ok": true,
+          "hit": "证伪",
+          "keywords": [
+            "证伪",
+            "反例",
+            "推翻"
+          ]
+        }
+      },
+      "coverage": 1.0,
+      "missing": [],
+      "checked_chars": 810,
+      "note": "契约覆盖审计；不证明答案真实/正确"
+    }
+  },
+  "answer_source": "v2_composer",
+  "answer_status": "v2_composed_unverified",
+  "answer_quality": "unverified",
+  "answer_contract": {
+    "schema": "dgtf.answer_contract_audit.v1",
+    "policy": "dialectic",
+    "groups": {
+      "整合后的回答": {
+        "ok": true,
+        "hit": "整合",
+        "keywords": [
+          "整合",
+          "整体",
+          "收束",
+          "归纳"
+        ]
+      },
+      "保留的张力/未判定": {
+        "ok": true,
+        "hit": "张力",
+        "keywords": [
+          "张力",
+          "悬置",
+          "未判定",
+          "未知"
+        ]
+      },
+      "残余风险": {
+        "ok": true,
+        "hit": "残余",
+        "keywords": [
+          "残余",
+          "风险",
+          "未交代"
+        ]
+      },
+      "证伪条件": {
+        "ok": true,
+        "hit": "证伪",
+        "keywords": [
+          "证伪",
+          "反例",
+          "推翻"
+        ]
+      }
+    },
+    "coverage": 1.0,
+    "missing": [],
+    "checked_chars": 810,
+    "note": "契约覆盖审计；不证明答案真实/正确"
+  },
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "看到什么：这一问目前只有骨架——链路未定、指标未定、证据未进。已显形的是几条必须先分开的东西：单年与长期均值、承诺与执行、阈值叙事与过冲管理、适应与损失损害；以及一条须先剔除的误判（相关当因果）。哪些还没看清：全链路的起止端点（& 撞不动）；哪条指标、哪条基线、哪段时空边界（线头）；政策工具与代价的对应（线头）。我决定不碰什么、为什么、多久、状态：不碰具体阈值年份与代价分配测算，因本层无观测与归因证据，保持到有数据进入，状态悬置。与问题相处的姿态：先让它还是处境，不钉成待答题目；此处未生的是任何具体调整方案。",
+        "answer_sha": "caf9abc2a469f4b5",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 13,
+          "amps": 3,
+          "threads": 0,
+          "suspensions": 3
+        },
+        "stop_reason": "",
+        "trace_id": "layer-0"
+      },
+      "1": {
+        "layer": "1",
+        "answer": "本层能定的只有分类动作：单年与长期均值、承诺与执行、阈值叙事与过冲管理、减缓与适应及损失损害，四条必须分开，并先剔除相关当因果。全链路端点撞不动（&），指标、基线、时空边界与政策工具代价对应均为线头。具体调整方案此处未生；阈值年份与代价分配测算主动悬置，等数据进入。",
+        "answer_sha": "7a1786be6d1caff1",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 10,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "",
+        "trace_id": "layer-1"
+      },
+      "both": {
+        "layer": "both",
+        "answer": "收束：只定分类动作，四条分开、剔除相关当因果；具体调整方案此处未生；阈值年份与代价测算悬置；全链路端点是 &；[0]与[1]在“是否已钉成待答题目”上正面相撞，未生第三者。",
+        "answer_sha": "758d164ef2e9982c",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 4,
+          "suspensions": 0
+        },
+        "stop_reason": "",
+        "trace_id": "layer-both"
+      },
+      "all": {
+        "layer": "all",
+        "answer": "本层只落一件事：四条必须分开——单年与长期均值、承诺与执行、阈值叙事与过冲管理、减缓与适应及损失损害；并先剔除相关当因果。全链路端点撞不动，记为 &；指标、基线、时空边界、工具与代价对应是线头。具体调整方案此处未生，不凑。",
+        "answer_sha": "56cc54d5c98f5983",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "",
+        "trace_id": "layer-all"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "policy": "",
+      "route_goal": "",
+      "answer": "直接回答：本轮只能定分类动作，不能给具体调整方案：把单年与长期均值、承诺与执行、阈值叙事与过冲管理、减缓与适应及损失损害四条分开，并先剔除把相关当因果。全链路端点（起止在哪、算到哪一步为止）撞不动，是 &；指标、基线、时空边界、政策工具与代价的对应是线头。具体调整方案此处未生。\n\n整合后的回答：\n- 这一问走到收束，能定的只有分类动作，撞不出任何具体调整方案。两个已完成的形状——[0]的“先让它还是处境”与[1]的“四条必须分开”——正面相撞后，没有生出第三者：前者要求不钉成待答题目，后者已经把问题钉成四组待分的类别。这不是折中能解决的，因为两者对“这一问现在是什么”的判断不同。\n\n已确定：\n- 暂无新增确定\n\n未判定/空白：\n- 缺指标、基线、时空边界与政策工具清单，给出即编造\n- 需观测与归因证据支撑，本层无据，不碰；保持至有数据进入；状态：悬置\n- 涉及分配判断与国别数据，超出本层可核实范围，不碰；状态：悬置\n\n保留张力：\n- 上游自己承认端点“撞不动”（&），指标、基线、时空边界、政策工具与代价对应全是“线头”\n- ## 五、标出撞不动的地方（&）\n- **结论：以下三处对撞撞不动，标为&\n- **&1：三条候选链（承诺-执行链、排放-升温链、治理工具-效果链）之间的选择，无法从本层逻辑中推出\n- 上游[0]说端点“撞不动”，对撞之后这个判断没有被推翻，只是被细化为“三条链的选择撞不动”\n- **&2：政策工具与代价对应这根线头的“产出条件未明确”状态，无法通过对撞消除\n\n残余风险：\n- 四条分类若被当成结论，会掩盖方案层仍为空\n- 全链路端点未定，任何后续指标选择都可能选错边界\n- 无观测与归因证据时，方案讨论容易滑回阈值叙事\n\n证伪条件：有官方观测或同行评审数据进入，能给出具体指标、基线、时空边界，并能把政策工具与代价对应起来；或全链路端点被明确划定，使 & 转为可讨论的边界问题。",
+      "answer_sha": "eaebfe763fa645df",
+      "answer_source": "v2_composer",
+      "answer_status": "v2_composed_unverified",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "status": "partial_route",
+      "contract": {},
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "groups": {
+          "整合后的回答": {
+            "ok": true,
+            "hit": "整合",
+            "keywords": [
+              "整合",
+              "整体",
+              "收束",
+              "归纳"
+            ]
+          },
+          "保留的张力/未判定": {
+            "ok": true,
+            "hit": "张力",
+            "keywords": [
+              "张力",
+              "悬置",
+              "未判定",
+              "未知"
+            ]
+          },
+          "残余风险": {
+            "ok": true,
+            "hit": "残余",
+            "keywords": [
+              "残余",
+              "风险",
+              "未交代"
+            ]
+          },
+          "证伪条件": {
+            "ok": true,
+            "hit": "证伪",
+            "keywords": [
+              "证伪",
+              "反例",
+              "推翻"
+            ]
+          }
+        },
+        "coverage": 1.0,
+        "missing": [],
+        "checked_chars": 810,
+        "note": "契约覆盖审计；不证明答案真实/正确"
+      },
+      "completed_at": "2026-11-09T04:18:50",
+      "trace_id": "route"
+    },
+    "convergence_answer": {},
+    "stop_answer": {},
+    "final": {
+      "answer": "直接回答：本轮只能定分类动作，不能给具体调整方案：把单年与长期均值、承诺与执行、阈值叙事与过冲管理、减缓与适应及损失损害四条分开，并先剔除把相关当因果。全链路端点（起止在哪、算到哪一步为止）撞不动，是 &；指标、基线、时空边界、政策工具与代价的对应是线头。具体调整方案此处未生。\n\n整合后的回答：\n- 这一问走到收束，能定的只有分类动作，撞不出任何具体调整方案。两个已完成的形状——[0]的“先让它还是处境”与[1]的“四条必须分开”——正面相撞后，没有生出第三者：前者要求不钉成待答题目，后者已经把问题钉成四组待分的类别。这不是折中能解决的，因为两者对“这一问现在是什么”的判断不同。\n\n已确定：\n- 暂无新增确定\n\n未判定/空白：\n- 缺指标、基线、时空边界与政策工具清单，给出即编造\n- 需观测与归因证据支撑，本层无据，不碰；保持至有数据进入；状态：悬置\n- 涉及分配判断与国别数据，超出本层可核实范围，不碰；状态：悬置\n\n保留张力：\n- 上游自己承认端点“撞不动”（&），指标、基线、时空边界、政策工具与代价对应全是“线头”\n- ## 五、标出撞不动的地方（&）\n- **结论：以下三处对撞撞不动，标为&\n- **&1：三条候选链（承诺-执行链、排放-升温链、治理工具-效果链）之间的选择，无法从本层逻辑中推出\n- 上游[0]说端点“撞不动”，对撞之后这个判断没有被推翻，只是被细化为“三条链的选择撞不动”\n- **&2：政策工具与代价对应这根线头的“产出条件未明确”状态，无法通过对撞消除\n\n残余风险：\n- 四条分类若被当成结论，会掩盖方案层仍为空\n- 全链路端点未定，任何后续指标选择都可能选错边界\n- 无观测与归因证据时，方案讨论容易滑回阈值叙事\n\n证伪条件：有官方观测或同行评审数据进入，能给出具体指标、基线、时空边界，并能把政策工具与代价对应起来；或全链路端点被明确划定，使 & 转为可讨论的边界问题。",
+      "answer_sha": "eaebfe763fa645df",
+      "answer_source": "v2_composer",
+      "answer_status": "v2_composed_unverified",
+      "answer_ready": false,
+      "answer_quality": "unverified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-09T04:18:50",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 2,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-09T04:18:50",
+        "answer_sha": "caf9abc2a469f4b5",
+        "counts": {
+          "candidates": 13,
+          "amps": 3,
+          "threads": 0,
+          "suspensions": 3
+        }
+      },
+      {
+        "seq": 3,
+        "layer": "1",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-09T04:18:50",
+        "answer_sha": "7a1786be6d1caff1",
+        "counts": {
+          "candidates": 10,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 4,
+        "layer": "both",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-09T04:18:50",
+        "answer_sha": "758d164ef2e9982c",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 4,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 5,
+        "layer": "all",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-09T04:18:50",
+        "answer_sha": "56cc54d5c98f5983",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 6,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-09T04:18:50",
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "answer_sha": "eaebfe763fa645df"
+      }
+    ],
+    "trace_n": 6,
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "built_at": "2026-11-09T04:18:50"
+  },
+  "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+  ],
+  "solve_decision": {},
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 810,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "fail"
+    },
+    "ai": {
+      "dsh": {
+        "label": "unsolved",
+        "reason": "答案明确表示无法给出具体调整方案，仅提供分类动作和悬置项，未解决气候治理应如何调整的问题。"
+      },
+      "qwen": {
+        "label": "unsolved",
+        "reason": "答案明确表示无法给出具体调整方案，仅提出分类动作并悬置关键问题，未解决气候治理应如何调整的核心诉求。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "fail",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "fail",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案明确拒绝给出具体调整方案，仅提供分类动作与悬置项，未回答气候治理应如何调整。",
+        "explicit": true
+      },
+      "reason": "规则验证为 fail（无证据），AI 双评一致判 unsolved，外部基准确未匹配，三项虽齐备但结果一致指向未解决。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-7517f95f-c4f8-445c-90aa-4307e6d76a8f",
+      "completed_at": "2026-11-09T04:19:00"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-09T04:19:00"
+  },
+  "artifact_trace": {},
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 810,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "fail"
+      },
+      "ai": {
+        "dsh": {
+          "label": "unsolved",
+          "reason": "答案明确表示无法给出具体调整方案，仅提供分类动作和悬置项，未解决气候治理应如何调整的问题。"
+        },
+        "qwen": {
+          "label": "unsolved",
+          "reason": "答案明确表示无法给出具体调整方案，仅提出分类动作并悬置关键问题，未解决气候治理应如何调整的核心诉求。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "fail",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "fail",
+        "self_eval": {
+          "label": "unsolved",
+          "reason": "答案明确拒绝给出具体调整方案，仅提供分类动作与悬置项，未回答气候治理应如何调整。",
+          "explicit": true
+        },
+        "reason": "规则验证为 fail（无证据），AI 双评一致判 unsolved，外部基准确未匹配，三项虽齐备但结果一致指向未解决。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-7517f95f-c4f8-445c-90aa-4307e6d76a8f",
+        "completed_at": "2026-11-09T04:19:00"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-09T04:19:00"
+    },
+    "ai": {
+      "status": "fail",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "unsolved",
+          "reason": "答案明确表示无法给出具体调整方案，仅提供分类动作和悬置项，未解决气候治理应如何调整的问题。"
+        },
+        "qwen": {
+          "label": "unsolved",
+          "reason": "答案明确表示无法给出具体调整方案，仅提出分类动作并悬置关键问题，未解决气候治理应如何调整的核心诉求。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "pending"
+}

@@ -1,0 +1,526 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "20261109_035950",
+  "answer_sha": "352af5b6b8bdce39",
+  "question": "道是什么",
+  "answer_excerpt": "直接回答：在《老子》文本内，「道是什么」这个问法被开篇第一句拦住：可道之道非常道。能定的是——文本拒的是把道固定成一个可指认的对象，不拒言说；「强为之名」是标记不是定义，错位在答法预设（要求一个定义），不在提问本身。道的正面内容此处未生，如实空着。\n\n整合后的回答：\n- 两轮已完成的形状在这一点上正面相撞：形状A（问法拦截）说「道是什么」被《老子》开篇拦下，因为要求定义就是要求文本明确拒绝的东西；形状B（文本让步）说文本仍有「强为之名」「道法自然」这类把道勉强命名、放入序列的地方。相撞后生出的第三者不是折中，而是一个区分：文本拒绝的是把道固定为可指认对象（常道），并不拒绝一切言说；「强为之名」是明知不可定义而仍作标记的言语动作，它既非定义也非沉默。于是「道是什么」的错位不在「问」这个动作本身，而在问句预设的答法——它要求一个名词性答案，而文本给出的是一套让道不被固定的说法方式。这个区分不在任一形状里：A只到拦截，B只到让步，二者都没说清拦截与让步如何共存。\n\n已确定：\n- 暂无新增确定\n\n未判定/空白：\n- 需要文本考据支撑，本层无据，硬答会变成编。保持到有具体文本段落再碰。状态：未动。\n- 任何单句定义都会把可争议处压成结论，违反本层不钉死的要求。保持整轮。状态：悬置。\n- 本层只处理《老子》语境下的问法；跨家比较会把外面拉进来伪装成已显形，不碰。保持到有明确文本锚点再开。状态：悬置。\n- 这是规范/本体判断，本层证据只有文本考据，不足以支撑；不碰以免把立场偏好写成事实。状态：悬置。\n\n保留张力：\n- 暂无\n\n残余风险：\n- 「错位在答法不在提问」这一区分依赖对「可道」的解读，若「可道」另解（如可循行），结论需重估。\n- 只覆盖《老子》，未覆盖庄子及以后的道论，结论不可外推。\n- 道的正面内容空着，读者可能把「空着」误读为「道不可说」的立场表态。\n\n证伪条件：若在《老子》",
+  "answer_summary": {
+    "answer": "直接回答：在《老子》文本内，「道是什么」这个问法被开篇第一句拦住：可道之道非常道。能定的是——文本拒的是把道固定成一个可指认的对象，不拒言说；「强为之名」是标记不是定义，错位在答法预设（要求一个定义），不在提问本身。道的正面内容此处未生，如实空着。\n\n整合后的回答：\n- 两轮已完成的形状在这一点上正面相撞：形状A（问法拦截）说「道是什么」被《老子》开篇拦下，因为要求定义就是要求文本明确拒绝的东西；形状B（文本让步）说文本仍有「强为之名」「道法自然」这类把道勉强命名、放入序列的地方。相撞后生出的第三者不是折中，而是一个区分：文本拒绝的是把道固定为可指认对象（常道），并不拒绝一切言说；「强为之名」是明知不可定义而仍作标记的言语动作，它既非定义也非沉默。于是「道是什么」的错位不在「问」这个动作本身，而在问句预设的答法——它要求一个名词性答案，而文本给出的是一套让道不被固定的说法方式。这个区分不在任一形状里：A只到拦截，B只到让步，二者都没说清拦截与让步如何共存。\n\n已确定：\n- 暂无新增确定\n\n未判定/空白：\n- 需要文本考据支撑，本层无据，硬答会变成编。保持到有具体文本段落再碰。状态：未动。\n- 任何单句定义都会把可争议处压成结论，违反本层不钉死的要求。保持整轮。状态：悬置。\n- 本层只处理《老子》语境下的问法；跨家比较会把外面拉进来伪装成已显形，不碰。保持到有明确文本锚点再开。状态：悬置。\n- 这是规范/本体判断，本层证据只有文本考据，不足以支撑；不碰以免把立场偏好写成事实。状态：悬置。\n\n保留张力：\n- 暂无\n\n残余风险：\n- 「错位在答法不在提问」这一区分依赖对「可道」的解读，若「可道」另解（如可循行），结论需重估。\n- 只覆盖《老子》，未覆盖庄子及以后的道论，结论不可外推。\n- 道的正面内容空着，读者可能把「空着」误读为「道不可说」的立场表态。\n\n证伪条件：若在《老子》中找到把道归入现成类别、或把道当作可指认对象陈述的段落，则「问法结构错位」不成立；若「可道」的训释被证为「可循行」而非「可言说」，则开篇拦问的读法需改写。",
+    "answer_ready": false,
+    "answer_quality": "unverified",
+    "answer_source": "v2_composer",
+    "answer_status": "v2_composed_unverified",
+    "answer_contract": {
+      "schema": "dgtf.answer_contract_audit.v1",
+      "policy": "dialectic",
+      "groups": {
+        "整合后的回答": {
+          "ok": true,
+          "hit": "整合",
+          "keywords": [
+            "整合",
+            "整体",
+            "收束",
+            "归纳"
+          ]
+        },
+        "保留的张力/未判定": {
+          "ok": true,
+          "hit": "张力",
+          "keywords": [
+            "张力",
+            "悬置",
+            "未判定",
+            "未知"
+          ]
+        },
+        "残余风险": {
+          "ok": true,
+          "hit": "残余",
+          "keywords": [
+            "残余",
+            "风险",
+            "未交代"
+          ]
+        },
+        "证伪条件": {
+          "ok": true,
+          "hit": "证伪",
+          "keywords": [
+            "证伪",
+            "反例",
+            "推翻"
+          ]
+        }
+      },
+      "coverage": 1.0,
+      "missing": [],
+      "checked_chars": 877,
+      "note": "契约覆盖审计；不证明答案真实/正确"
+    }
+  },
+  "answer_source": "v2_composer",
+  "answer_status": "v2_composed_unverified",
+  "answer_quality": "unverified",
+  "answer_contract": {
+    "schema": "dgtf.answer_contract_audit.v1",
+    "policy": "dialectic",
+    "groups": {
+      "整合后的回答": {
+        "ok": true,
+        "hit": "整合",
+        "keywords": [
+          "整合",
+          "整体",
+          "收束",
+          "归纳"
+        ]
+      },
+      "保留的张力/未判定": {
+        "ok": true,
+        "hit": "张力",
+        "keywords": [
+          "张力",
+          "悬置",
+          "未判定",
+          "未知"
+        ]
+      },
+      "残余风险": {
+        "ok": true,
+        "hit": "残余",
+        "keywords": [
+          "残余",
+          "风险",
+          "未交代"
+        ]
+      },
+      "证伪条件": {
+        "ok": true,
+        "hit": "证伪",
+        "keywords": [
+          "证伪",
+          "反例",
+          "推翻"
+        ]
+      }
+    },
+    "coverage": 1.0,
+    "missing": [],
+    "checked_chars": 877,
+    "note": "契约覆盖审计；不证明答案真实/正确"
+  },
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "看到什么：这一圈能定的只有一件——「道是什么」这个问法把道当成一个可指认的对象，而《老子》开篇「道可道，非常道」正是在拦这个问法。道在文本里兼作名词与动词，「是什么」只接住了名词那一面。哪些还没看清：问法与对象是否真的结构错位，取决于能否找到《老子》把道当可归类对象陈述的地方；这条线头没走完。我决定不碰什么：跨家比较与道的本体地位，理由是本层证据只到文本考据，碰了就是把偏好写成事实，保持悬置。与问题相处的姿态：不急着给道一个定义，先让「这个问法对不对」悬在那儿；此处未生的是道的正面内容，如实空着。",
+        "answer_sha": "df332de1be34f7f0",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 12,
+          "amps": 2,
+          "threads": 0,
+          "suspensions": 4
+        },
+        "stop_reason": "",
+        "trace_id": "layer-0"
+      },
+      "1": {
+        "layer": "1",
+        "answer": "这一圈能定的：『道是什么』这个问法在《老子》文本内被开篇第一句拦住——可道之道非常道，要求定义就是要求一个文本明确拒绝的东西。道兼名词与动词，『是什么』只接住名词面。文本有把道勉强命名（强为之名）和放入序列（道法自然）的地方，都指向不可归类，但没有一处把道归入现成类，所以『问法结构错位』证据指向成立、尚未完全判定。道的正面内容此处未生，如实空着。本体地位与跨家比较悬置不碰。",
+        "answer_sha": "f457c5390eee647e",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 7,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "",
+        "trace_id": "layer-1"
+      },
+      "both": {
+        "layer": "both",
+        "answer": "两形状相撞生出区分：文本拒的是把道固定为对象，不拒言说；「强为之名」是标记不是定义。错位在答法预设，不在提问。道的正面内容此处未生；本体地位与跨家比较悬置不碰。",
+        "answer_sha": "bd2fd9156ffaec68",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 2,
+          "suspensions": 0
+        },
+        "stop_reason": "",
+        "trace_id": "layer-both"
+      },
+      "all": {
+        "layer": "all",
+        "answer": "能定一件：文本拒的是把道固定为对象，不拒言说；「强为之名」是标记不是定义，错位在答法预设，不在提问。道的正面内容此处未生，如实空着。本体地位与跨家比较悬置不碰。",
+        "answer_sha": "a213c2bcef191571",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "",
+        "trace_id": "layer-all"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "policy": "",
+      "route_goal": "",
+      "answer": "直接回答：在《老子》文本内，「道是什么」这个问法被开篇第一句拦住：可道之道非常道。能定的是——文本拒的是把道固定成一个可指认的对象，不拒言说；「强为之名」是标记不是定义，错位在答法预设（要求一个定义），不在提问本身。道的正面内容此处未生，如实空着。\n\n整合后的回答：\n- 两轮已完成的形状在这一点上正面相撞：形状A（问法拦截）说「道是什么」被《老子》开篇拦下，因为要求定义就是要求文本明确拒绝的东西；形状B（文本让步）说文本仍有「强为之名」「道法自然」这类把道勉强命名、放入序列的地方。相撞后生出的第三者不是折中，而是一个区分：文本拒绝的是把道固定为可指认对象（常道），并不拒绝一切言说；「强为之名」是明知不可定义而仍作标记的言语动作，它既非定义也非沉默。于是「道是什么」的错位不在「问」这个动作本身，而在问句预设的答法——它要求一个名词性答案，而文本给出的是一套让道不被固定的说法方式。这个区分不在任一形状里：A只到拦截，B只到让步，二者都没说清拦截与让步如何共存。\n\n已确定：\n- 暂无新增确定\n\n未判定/空白：\n- 需要文本考据支撑，本层无据，硬答会变成编。保持到有具体文本段落再碰。状态：未动。\n- 任何单句定义都会把可争议处压成结论，违反本层不钉死的要求。保持整轮。状态：悬置。\n- 本层只处理《老子》语境下的问法；跨家比较会把外面拉进来伪装成已显形，不碰。保持到有明确文本锚点再开。状态：悬置。\n- 这是规范/本体判断，本层证据只有文本考据，不足以支撑；不碰以免把立场偏好写成事实。状态：悬置。\n\n保留张力：\n- 暂无\n\n残余风险：\n- 「错位在答法不在提问」这一区分依赖对「可道」的解读，若「可道」另解（如可循行），结论需重估。\n- 只覆盖《老子》，未覆盖庄子及以后的道论，结论不可外推。\n- 道的正面内容空着，读者可能把「空着」误读为「道不可说」的立场表态。\n\n证伪条件：若在《老子》中找到把道归入现成类别、或把道当作可指认对象陈述的段落，则「问法结构错位」不成立；若「可道」的训释被证为「可循行」而非「可言说」，则开篇拦问的读法需改写。",
+      "answer_sha": "1e66cef8d6a42bd5",
+      "answer_source": "v2_composer",
+      "answer_status": "v2_composed_unverified",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "status": "partial_route",
+      "contract": {},
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "groups": {
+          "整合后的回答": {
+            "ok": true,
+            "hit": "整合",
+            "keywords": [
+              "整合",
+              "整体",
+              "收束",
+              "归纳"
+            ]
+          },
+          "保留的张力/未判定": {
+            "ok": true,
+            "hit": "张力",
+            "keywords": [
+              "张力",
+              "悬置",
+              "未判定",
+              "未知"
+            ]
+          },
+          "残余风险": {
+            "ok": true,
+            "hit": "残余",
+            "keywords": [
+              "残余",
+              "风险",
+              "未交代"
+            ]
+          },
+          "证伪条件": {
+            "ok": true,
+            "hit": "证伪",
+            "keywords": [
+              "证伪",
+              "反例",
+              "推翻"
+            ]
+          }
+        },
+        "coverage": 1.0,
+        "missing": [],
+        "checked_chars": 877,
+        "note": "契约覆盖审计；不证明答案真实/正确"
+      },
+      "completed_at": "2026-11-09T04:01:22",
+      "trace_id": "route"
+    },
+    "convergence_answer": {},
+    "stop_answer": {},
+    "final": {
+      "answer": "直接回答：在《老子》文本内，「道是什么」这个问法被开篇第一句拦住：可道之道非常道。能定的是——文本拒的是把道固定成一个可指认的对象，不拒言说；「强为之名」是标记不是定义，错位在答法预设（要求一个定义），不在提问本身。道的正面内容此处未生，如实空着。\n\n整合后的回答：\n- 两轮已完成的形状在这一点上正面相撞：形状A（问法拦截）说「道是什么」被《老子》开篇拦下，因为要求定义就是要求文本明确拒绝的东西；形状B（文本让步）说文本仍有「强为之名」「道法自然」这类把道勉强命名、放入序列的地方。相撞后生出的第三者不是折中，而是一个区分：文本拒绝的是把道固定为可指认对象（常道），并不拒绝一切言说；「强为之名」是明知不可定义而仍作标记的言语动作，它既非定义也非沉默。于是「道是什么」的错位不在「问」这个动作本身，而在问句预设的答法——它要求一个名词性答案，而文本给出的是一套让道不被固定的说法方式。这个区分不在任一形状里：A只到拦截，B只到让步，二者都没说清拦截与让步如何共存。\n\n已确定：\n- 暂无新增确定\n\n未判定/空白：\n- 需要文本考据支撑，本层无据，硬答会变成编。保持到有具体文本段落再碰。状态：未动。\n- 任何单句定义都会把可争议处压成结论，违反本层不钉死的要求。保持整轮。状态：悬置。\n- 本层只处理《老子》语境下的问法；跨家比较会把外面拉进来伪装成已显形，不碰。保持到有明确文本锚点再开。状态：悬置。\n- 这是规范/本体判断，本层证据只有文本考据，不足以支撑；不碰以免把立场偏好写成事实。状态：悬置。\n\n保留张力：\n- 暂无\n\n残余风险：\n- 「错位在答法不在提问」这一区分依赖对「可道」的解读，若「可道」另解（如可循行），结论需重估。\n- 只覆盖《老子》，未覆盖庄子及以后的道论，结论不可外推。\n- 道的正面内容空着，读者可能把「空着」误读为「道不可说」的立场表态。\n\n证伪条件：若在《老子》中找到把道归入现成类别、或把道当作可指认对象陈述的段落，则「问法结构错位」不成立；若「可道」的训释被证为「可循行」而非「可言说」，则开篇拦问的读法需改写。",
+      "answer_sha": "1e66cef8d6a42bd5",
+      "answer_source": "v2_composer",
+      "answer_status": "v2_composed_unverified",
+      "answer_ready": false,
+      "answer_quality": "unverified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-09T04:01:22",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 2,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-09T04:01:22",
+        "answer_sha": "df332de1be34f7f0",
+        "counts": {
+          "candidates": 12,
+          "amps": 2,
+          "threads": 0,
+          "suspensions": 4
+        }
+      },
+      {
+        "seq": 3,
+        "layer": "1",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-09T04:01:22",
+        "answer_sha": "f457c5390eee647e",
+        "counts": {
+          "candidates": 7,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 4,
+        "layer": "both",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-09T04:01:22",
+        "answer_sha": "bd2fd9156ffaec68",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 2,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 5,
+        "layer": "all",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-09T04:01:22",
+        "answer_sha": "a213c2bcef191571",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 6,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-09T04:01:22",
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "answer_sha": "1e66cef8d6a42bd5"
+      }
+    ],
+    "trace_n": 6,
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "built_at": "2026-11-09T04:01:22"
+  },
+  "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+  ],
+  "solve_decision": {},
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 877,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "fail"
+    },
+    "ai": {
+      "dsh": {
+        "label": "partial",
+        "reason": "答案澄清了《老子》中该问法的错位并给出区分，但明确未提供道的正面内容，仅部分回应问题。"
+      },
+      "qwen": {
+        "label": "partial",
+        "reason": "答案澄清了《老子》中“道是什么”问法的错位并给出区分，但明确未提供道的正面内容，仅部分回应问题。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "partial",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "partial",
+      "self_eval": {
+        "label": "partial",
+        "reason": "答案澄清了「道是什么」在《老子》语境中的问法错位并作出区分，但明确未给出道的正面内容，仅为部分回应。",
+        "explicit": true
+      },
+      "reason": "三项验证齐全且方向不矛盾：AI 双评均为 partial，外部基准 GSM8K 不适用而未匹配，但规则验证因 evidence_n=0 判 fail，故整体为 partial。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-dcb7fd27-287b-4128-ba7f-0f0bfceebc89",
+      "completed_at": "2026-11-09T04:01:35"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-09T04:01:35"
+  },
+  "artifact_trace": {},
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 877,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "fail"
+      },
+      "ai": {
+        "dsh": {
+          "label": "partial",
+          "reason": "答案澄清了《老子》中该问法的错位并给出区分，但明确未提供道的正面内容，仅部分回应问题。"
+        },
+        "qwen": {
+          "label": "partial",
+          "reason": "答案澄清了《老子》中“道是什么”问法的错位并给出区分，但明确未提供道的正面内容，仅部分回应问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "partial",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "partial",
+        "self_eval": {
+          "label": "partial",
+          "reason": "答案澄清了「道是什么」在《老子》语境中的问法错位并作出区分，但明确未给出道的正面内容，仅为部分回应。",
+          "explicit": true
+        },
+        "reason": "三项验证齐全且方向不矛盾：AI 双评均为 partial，外部基准 GSM8K 不适用而未匹配，但规则验证因 evidence_n=0 判 fail，故整体为 partial。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-dcb7fd27-287b-4128-ba7f-0f0bfceebc89",
+        "completed_at": "2026-11-09T04:01:35"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-09T04:01:35"
+    },
+    "ai": {
+      "status": "partial",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "partial",
+          "reason": "答案澄清了《老子》中该问法的错位并给出区分，但明确未提供道的正面内容，仅部分回应问题。"
+        },
+        "qwen": {
+          "label": "partial",
+          "reason": "答案澄清了《老子》中“道是什么”问法的错位并给出区分，但明确未提供道的正面内容，仅部分回应问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "signed",
+  "reviewer": "aL",
+  "label": "partial",
+  "comment": "很好，还可以继续完善",
+  "signed_at": "2026-11-09T04:45:59",
+  "trusted_timestamp": {
+    "status": "rfc3161_verified",
+    "trusted": true,
+    "provider": "rfc3161",
+    "timestamp_utc": "2026-11-08T20:46:00+00:00",
+    "tsa_url": "https://freetsa.org/tsr",
+    "chain_ok": true,
+    "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验"
+  },
+  "signature": {
+    "alg": "ed25519-human",
+    "key_id": "cdaf44bdf79f462f",
+    "reviewer_hash": "0ee102f67c209e6c"
+  },
+  "human_quality": "human_partial",
+  "human_ready": false,
+  "record_hash": "c06cf276898b47c8bafc18a6de5f3c43eca9254cc1ec421fafc269aa04a5041e"
+}

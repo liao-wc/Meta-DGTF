@@ -1,0 +1,677 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "20261108_175012",
+  "answer_sha": "698678971d69da4d",
+  "question": "早停设计是否默认生效？",
+  "answer_excerpt": "不能默认认为早停设计已生效。当前可用的判断是：早停是否生效取决于其触发条件是否被显式配置并实际满足，例如监控指标、阈值、耐心轮数、最小改善量、评估频率与恢复/回滚策略；在缺少覆盖度与质量信号的情况下，应把早停视为“未确认生效”，需通过运行日志或配置检查确认触发记录，而不是按默认开启处理。\n\n保留的张力/未判定：早停的“设计存在”与“运行时实际触发”之间未判定：设计上可能默认启用，但没有证据表明触发条件被满足或已产生停止行为。\n残余风险：若误以为早停默认生效，可能在实际未触发时继续消耗资源，或在已触发时误判训练完整性；缺少覆盖度与质量信号也使结论只能停留在配置与日志层面。\n证伪条件：若运行日志显示早停监控指标在每个评估点被计算、达到阈值后训练确实提前终止并保留最佳检查点，则“未确认生效”的判断被证伪；反之若日志中无触发记录或早停被禁用，则支持当前结论。",
+  "answer_summary": {
+    "answer": "不能默认认为早停设计已生效。当前可用的判断是：早停是否生效取决于其触发条件是否被显式配置并实际满足，例如监控指标、阈值、耐心轮数、最小改善量、评估频率与恢复/回滚策略；在缺少覆盖度与质量信号的情况下，应把早停视为“未确认生效”，需通过运行日志或配置检查确认触发记录，而不是按默认开启处理。\n\n保留的张力/未判定：早停的“设计存在”与“运行时实际触发”之间未判定：设计上可能默认启用，但没有证据表明触发条件被满足或已产生停止行为。\n残余风险：若误以为早停默认生效，可能在实际未触发时继续消耗资源，或在已触发时误判训练完整性；缺少覆盖度与质量信号也使结论只能停留在配置与日志层面。\n证伪条件：若运行日志显示早停监控指标在每个评估点被计算、达到阈值后训练确实提前终止并保留最佳检查点，则“未确认生效”的判断被证伪；反之若日志中无触发记录或早停被禁用，则支持当前结论。",
+    "answer_source": "early_solve",
+    "answer_status": "early_solved_unverified",
+    "answer_ready": false,
+    "raw_answer_ready": true,
+    "answer_quality": "unverified",
+    "answer_contract": {
+      "tension": "早停的“设计存在”与“运行时实际触发”之间未判定：设计上可能默认启用，但没有证据表明触发条件被满足或已产生停止行为。",
+      "residual_risk": "若误以为早停默认生效，可能在实际未触发时继续消耗资源，或在已触发时误判训练完整性；缺少覆盖度与质量信号也使结论只能停留在配置与日志层面。",
+      "falsifier": "若运行日志显示早停监控指标在每个评估点被计算、达到阈值后训练确实提前终止并保留最佳检查点，则“未确认生效”的判断被证伪；反之若日志中无触发记录或早停被禁用，则支持当前结论。"
+    },
+    "answer_ready_reason": "逐层 solve gate 命中：契约覆盖=1.0；仍需外部验证/人类签署，不能标 verified。",
+    "answer_generated_at": "2026-11-08T17:50:27"
+  },
+  "answer_source": "early_solve",
+  "answer_status": "early_solved_unverified",
+  "answer_quality": "unverified",
+  "answer_contract": {
+    "tension": "早停的“设计存在”与“运行时实际触发”之间未判定：设计上可能默认启用，但没有证据表明触发条件被满足或已产生停止行为。",
+    "residual_risk": "若误以为早停默认生效，可能在实际未触发时继续消耗资源，或在已触发时误判训练完整性；缺少覆盖度与质量信号也使结论只能停留在配置与日志层面。",
+    "falsifier": "若运行日志显示早停监控指标在每个评估点被计算、达到阈值后训练确实提前终止并保留最佳检查点，则“未确认生效”的判断被证伪；反之若日志中无触发记录或早停被禁用，则支持当前结论。"
+  },
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】当下要处理：DeepSeek Harness 团队提出 Super-agent 的多 Session 协调、事件路由与任务恢复机制\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：drifted（coverage=0.0、ratio=5.9091、fidelity=0.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+        "answer_sha": "8adeddac449cf80f",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        },
+        "stop_reason": "逐层 solve gate 命中：both 层已解决\n  本轮显形：& 0 / 线头 0 / 悬置 0 / 探针 0\n  未生质量：lazy",
+        "trace_id": "layer-0"
+      },
+      "1": {
+        "layer": "1",
+        "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】__BUDGET_STOP__\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：drifted（coverage=0.0、ratio=1.3636、fidelity=0.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+        "answer_sha": "312549f12deda0a2",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "逐层 solve gate 命中：both 层已解决",
+        "trace_id": "layer-1"
+      },
+      "both": {
+        "layer": "both",
+        "answer": "━━━ 对撞 · entry=both ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】__BUDGET_STOP__\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：drifted（coverage=0.0、ratio=1.3636、fidelity=0.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+        "answer_sha": "5bcb3062cc3ec84f",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "逐层 solve gate 命中：both 层已解决",
+        "trace_id": "layer-both"
+      },
+      "all": {
+        "layer": "all",
+        "answer": "━━━ 元 · entry=all ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】早停设计是否默认生效？\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+        "answer_sha": "1aad05cdc47d8241",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "逐层 solve gate 命中：both 层已解决",
+        "trace_id": "layer-all"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "policy": "dialectic",
+      "route_goal": "",
+      "answer": "不能默认认为早停设计已生效。当前可用的判断是：早停是否生效取决于其触发条件是否被显式配置并实际满足，例如监控指标、阈值、耐心轮数、最小改善量、评估频率与恢复/回滚策略；在缺少覆盖度与质量信号的情况下，应把早停视为“未确认生效”，需通过运行日志或配置检查确认触发记录，而不是按默认开启处理。\n\n保留的张力/未判定：早停的“设计存在”与“运行时实际触发”之间未判定：设计上可能默认启用，但没有证据表明触发条件被满足或已产生停止行为。\n残余风险：若误以为早停默认生效，可能在实际未触发时继续消耗资源，或在已触发时误判训练完整性；缺少覆盖度与质量信号也使结论只能停留在配置与日志层面。\n证伪条件：若运行日志显示早停监控指标在每个评估点被计算、达到阈值后训练确实提前终止并保留最佳检查点，则“未确认生效”的判断被证伪；反之若日志中无触发记录或早停被禁用，则支持当前结论。",
+      "answer_sha": "b881895816c798e7",
+      "answer_source": "early_solve",
+      "answer_status": "early_solved_unverified",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "status": "route_completed",
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "早停设计是否默认生效？",
+        "route_policy": "dialectic",
+        "route_start": "descend|ascend",
+        "route_end": "all",
+        "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+        "answer_must_include": [
+          "整合后的回答",
+          "保留的张力/未判定",
+          "残余风险",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "falsifier_required": true,
+        "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+        "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+      },
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "groups": {
+          "整合后的回答": {
+            "ok": false,
+            "hit": "",
+            "keywords": [
+              "整合",
+              "整体",
+              "收束",
+              "归纳"
+            ]
+          },
+          "保留的张力/未判定": {
+            "ok": true,
+            "hit": "张力",
+            "keywords": [
+              "张力",
+              "悬置",
+              "未判定",
+              "未知"
+            ]
+          },
+          "残余风险": {
+            "ok": true,
+            "hit": "残余",
+            "keywords": [
+              "残余",
+              "风险",
+              "未交代"
+            ]
+          },
+          "证伪条件": {
+            "ok": true,
+            "hit": "证伪",
+            "keywords": [
+              "证伪",
+              "反例",
+              "推翻"
+            ]
+          }
+        },
+        "coverage": 0.75,
+        "missing": [
+          "整合后的回答"
+        ],
+        "checked_chars": 380,
+        "note": "契约覆盖审计；不证明答案真实/正确"
+      },
+      "completed_at": "2026-11-08T17:50:45",
+      "trace_id": "route"
+    },
+    "convergence_answer": {
+      "answer": "不能默认认为早停设计已生效。当前可用的判断是：早停是否生效取决于其触发条件是否被显式配置并实际满足，例如监控指标、阈值、耐心轮数、最小改善量、评估频率与恢复/回滚策略；在缺少覆盖度与质量信号的情况下，应把早停视为“未确认生效”，需通过运行日志或配置检查确认触发记录，而不是按默认开启处理。\n\n保留的张力/未判定：早停的“设计存在”与“运行时实际触发”之间未判定：设计上可能默认启用，但没有证据表明触发条件被满足或已产生停止行为。\n残余风险：若误以为早停默认生效，可能在实际未触发时继续消耗资源，或在已触发时误判训练完整性；缺少覆盖度与质量信号也使结论只能停留在配置与日志层面。\n证伪条件：若运行日志显示早停监控指标在每个评估点被计算、达到阈值后训练确实提前终止并保留最佳检查点，则“未确认生效”的判断被证伪；反之若日志中无触发记录或早停被禁用，则支持当前结论。",
+      "answer_sha": "b881895816c798e7",
+      "answer_source": "early_solve",
+      "status": "solved",
+      "solve_stop": true,
+      "converge_stop": false,
+      "thesis_converged": true,
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "reason": "问题已解决",
+      "completed_at": "2026-11-08T17:50:45",
+      "trace_id": "convergence"
+    },
+    "stop_answer": {
+      "answer": "不能默认认为早停设计已生效。当前可用的判断是：早停是否生效取决于其触发条件是否被显式配置并实际满足，例如监控指标、阈值、耐心轮数、最小改善量、评估频率与恢复/回滚策略；在缺少覆盖度与质量信号的情况下，应把早停视为“未确认生效”，需通过运行日志或配置检查确认触发记录，而不是按默认开启处理。\n\n保留的张力/未判定：早停的“设计存在”与“运行时实际触发”之间未判定：设计上可能默认启用，但没有证据表明触发条件被满足或已产生停止行为。\n残余风险：若误以为早停默认生效，可能在实际未触发时继续消耗资源，或在已触发时误判训练完整性；缺少覆盖度与质量信号也使结论只能停留在配置与日志层面。\n证伪条件：若运行日志显示早停监控指标在每个评估点被计算、达到阈值后训练确实提前终止并保留最佳检查点，则“未确认生效”的判断被证伪；反之若日志中无触发记录或早停被禁用，则支持当前结论。",
+      "answer_sha": "b881895816c798e7",
+      "answer_source": "early_solve",
+      "status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "reason": "逐层 solve gate 命中：契约覆盖=1.0；仍需外部验证/人类签署，不能标 verified。",
+      "paused": false,
+      "budget_hit": true,
+      "trace_id": "stop"
+    },
+    "final": {
+      "answer": "不能默认认为早停设计已生效。当前可用的判断是：早停是否生效取决于其触发条件是否被显式配置并实际满足，例如监控指标、阈值、耐心轮数、最小改善量、评估频率与恢复/回滚策略；在缺少覆盖度与质量信号的情况下，应把早停视为“未确认生效”，需通过运行日志或配置检查确认触发记录，而不是按默认开启处理。\n\n保留的张力/未判定：早停的“设计存在”与“运行时实际触发”之间未判定：设计上可能默认启用，但没有证据表明触发条件被满足或已产生停止行为。\n残余风险：若误以为早停默认生效，可能在实际未触发时继续消耗资源，或在已触发时误判训练完整性；缺少覆盖度与质量信号也使结论只能停留在配置与日志层面。\n证伪条件：若运行日志显示早停监控指标在每个评估点被计算、达到阈值后训练确实提前终止并保留最佳检查点，则“未确认生效”的判断被证伪；反之若日志中无触发记录或早停被禁用，则支持当前结论。",
+      "answer_sha": "b881895816c798e7",
+      "answer_source": "early_solve",
+      "answer_status": "early_solved_unverified",
+      "answer_ready": false,
+      "answer_quality": "unverified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": "0",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-08T17:50:45",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 2,
+        "layer": "1",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-08T17:50:45",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 3,
+        "layer": "both",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-08T17:50:45",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 4,
+        "layer": "all",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-08T17:50:45",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 5,
+        "layer": "1",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-08T17:50:45",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 6,
+        "layer": "both",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-08T17:50:45",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 7,
+        "layer": "all",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-08T17:50:45",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 8,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-08T17:50:45",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 9,
+        "layer": "1",
+        "action": "jump_request",
+        "why": "both 后研究层无答案候选，回跳 1",
+        "at": "2026-11-08T17:50:45",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 10,
+        "layer": "1",
+        "action": "auto_reentry",
+        "why": "both 后研究层无答案候选，回跳 1",
+        "at": "2026-11-08T17:50:45",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 11,
+        "layer": "both",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-08T17:50:45",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 12,
+        "layer": "all",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-08T17:50:45",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 13,
+        "layer": "1",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-08T17:50:45",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 14,
+        "layer": "both",
+        "action": "early_solve_check",
+        "why": "solved_at_layer",
+        "at": "2026-11-08T17:50:45",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 15,
+        "layer": "both",
+        "action": "early_solve_stop",
+        "why": "问题在层内已解决；立即停止，不再进入后续层/回跳",
+        "at": "2026-11-08T17:50:45",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 16,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-08T17:50:45",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 17,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-08T17:50:45",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 18,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-08T17:50:45",
+        "answer_sha": "8adeddac449cf80f",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        }
+      },
+      {
+        "seq": 19,
+        "layer": "1",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-08T17:50:45",
+        "answer_sha": "312549f12deda0a2",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 20,
+        "layer": "both",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-08T17:50:45",
+        "answer_sha": "5bcb3062cc3ec84f",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 21,
+        "layer": "all",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-08T17:50:45",
+        "answer_sha": "1aad05cdc47d8241",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 22,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-08T17:50:45",
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "answer_sha": "b881895816c798e7"
+      },
+      {
+        "seq": 23,
+        "layer": null,
+        "action": "convergence_answer",
+        "why": "问题已解决",
+        "at": "2026-11-08T17:50:45",
+        "status": "solved",
+        "answer_sha": "b881895816c798e7"
+      },
+      {
+        "seq": 24,
+        "layer": null,
+        "action": "stop_answer",
+        "why": "逐层 solve gate 命中：契约覆盖=1.0；仍需外部验证/人类签署，不能标 verified。",
+        "at": "2026-11-08T17:50:45",
+        "source": "early_solve",
+        "answer_sha": "b881895816c798e7"
+      }
+    ],
+    "trace_n": 24,
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "built_at": "2026-11-08T17:50:45"
+  },
+  "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+  ],
+  "solve_decision": {
+    "schema": "dgtf.solve_decision.v1",
+    "stop": true,
+    "solve_stop": true,
+    "converge_stop": false,
+    "paused": false,
+    "p6_no_ckpt_checkpoint": false,
+    "budget_hit": true,
+    "action": "stop",
+    "checkpoint_only": false,
+    "route_end_reached": true,
+    "answer_contract_coverage": 0.75,
+    "thesis_converged": true,
+    "has_answer": true,
+    "reason": "问题已解决",
+    "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+  },
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 380,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "fail"
+    },
+    "ai": {
+      "dsh": {
+        "label": "solved",
+        "reason": "答案明确回答不能默认认为早停生效，并给出判断依据、未判定点、风险与证伪条件，完整回应了问题。"
+      },
+      "qwen": {
+        "label": "solved",
+        "reason": "答案明确回答不能默认认为早停已生效，并给出判断依据、未判定点、风险与证伪条件，直接解决了问题。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "pass",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "partial",
+      "self_eval": {
+        "label": "partial",
+        "reason": "答案方向正确，也明确声明了不确定性和证伪条件，但没有核查具体框架的默认配置或运行日志，因此证据不足。",
+        "explicit": true
+      },
+      "reason": "规则验证为 fail（evidence_n=0），与 AI 双评均判 solved 相冲突；qwen 评审是回退结果，外部基准也未匹配，三项验证不完整，也不一致。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-4df13443-9f40-4ce5-8cca-ccb0b4ffe28a",
+      "completed_at": "2026-11-08T17:50:45"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-08T17:50:45"
+  },
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "20261108_175012",
+    "md": "20261108_175032_早停设计是否默认生效.md",
+    "md_sha256": "0636a7db9a9eb549e52a8b095a90bf667bd1074aeddc1707efcf72caaf4288e0",
+    "packed": "20261108_175032_早停设计是否默认生效.packed.json",
+    "packed_sha256": "351bd5b076ea8a79f3d6d58d7d5b84eedc1c857dcf27ec698a887dc4d431e507",
+    "git_sha": "86a9d40",
+    "engine_version": "V2.4.0"
+  },
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 380,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "fail"
+      },
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案明确回答不能默认认为早停生效，并给出判断依据、未判定点、风险与证伪条件，完整回应了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案明确回答不能默认认为早停已生效，并给出判断依据、未判定点、风险与证伪条件，直接解决了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "pass",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "partial",
+        "self_eval": {
+          "label": "partial",
+          "reason": "答案方向正确，也明确声明了不确定性和证伪条件，但没有核查具体框架的默认配置或运行日志，因此证据不足。",
+          "explicit": true
+        },
+        "reason": "规则验证为 fail（evidence_n=0），与 AI 双评均判 solved 相冲突；qwen 评审是回退结果，外部基准也未匹配，三项验证不完整，也不一致。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-4df13443-9f40-4ce5-8cca-ccb0b4ffe28a",
+        "completed_at": "2026-11-08T17:50:45"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-08T17:50:45"
+    },
+    "ai": {
+      "status": "pass",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案明确回答不能默认认为早停生效，并给出判断依据、未判定点、风险与证伪条件，完整回应了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案明确回答不能默认认为早停已生效，并给出判断依据、未判定点、风险与证伪条件，直接解决了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "hybrid",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "signed",
+  "reviewer": "aL",
+  "label": "partial",
+  "comment": "",
+  "signed_at": "2026-11-08T17:54:15",
+  "trusted_timestamp": {
+    "status": "rfc3161_verified",
+    "trusted": true,
+    "provider": "rfc3161",
+    "timestamp_utc": "2026-11-08T09:54:17+00:00",
+    "tsa_url": "https://freetsa.org/tsr",
+    "chain_ok": true,
+    "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验"
+  },
+  "signature": {
+    "alg": "ed25519-human",
+    "key_id": "cdaf44bdf79f462f",
+    "reviewer_hash": "0ee102f67c209e6c"
+  },
+  "human_quality": "human_partial",
+  "human_ready": false,
+  "record_hash": "a4b69846ba2b0650292520a354d7d43e22d66e1d7805198551c804c9dbbc00da"
+}

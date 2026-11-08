@@ -1,0 +1,652 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "20261108_181843",
+  "answer_sha": "0526b1838e51b87c",
+  "question": "长江的长度是多少千米？",
+  "answer_excerpt": "长江的长度通常以约6300千米作为常用数值，这是按长江干流从源头（沱沱河/当曲一带的江源）至入海口（崇明岛附近长江口）的主河道长度计。不同资料给出的数值存在差异，常见范围约在6200—6400千米之间：较早资料曾采用约5800千米，后续江源认定与测量口径调整后多采用约6300千米。差异主要来自江源起点的选择（当曲、沱沱河或楚玛尔河等）、河口终点界定（崇明岛东端、长江口拦门沙或口门线）、以及沿主槽还是中心线量算。因此若需单一数值，可答约6300千米；若需严谨表述，应说明测量口径，并注明不同来源存在数百千米量级的差异。\n\n保留的张力/未判定：江源起点与河口终点的界定口径未统一，导致5800千米与6300千米等数值并存，无法在不指定测量标准的前提下判定唯一权威值。\n残余风险：所给数值依赖常用资料口径，未逐条核验最新官方测量公告；若采用特定江源（如当曲为源）或特定河口界定，数值可能偏离6300千米。\n证伪条件：若权威测绘或水利部门公布的长江干流长度在明确口径下与约6300千米显著不符（例如明确给出5800千米或超过6400千米并说明依据），则本回答的常用数值表述应被修正。",
+  "answer_summary": {
+    "question_type": "fact",
+    "answer": "长江的长度通常以约6300千米作为常用数值，这是按长江干流从源头（沱沱河/当曲一带的江源）至入海口（崇明岛附近长江口）的主河道长度计。不同资料给出的数值存在差异，常见范围约在6200—6400千米之间：较早资料曾采用约5800千米，后续江源认定与测量口径调整后多采用约6300千米。差异主要来自江源起点的选择（当曲、沱沱河或楚玛尔河等）、河口终点界定（崇明岛东端、长江口拦门沙或口门线）、以及沿主槽还是中心线量算。因此若需单一数值，可答约6300千米；若需严谨表述，应说明测量口径，并注明不同来源存在数百千米量级的差异。\n\n保留的张力/未判定：江源起点与河口终点的界定口径未统一，导致5800千米与6300千米等数值并存，无法在不指定测量标准的前提下判定唯一权威值。\n残余风险：所给数值依赖常用资料口径，未逐条核验最新官方测量公告；若采用特定江源（如当曲为源）或特定河口界定，数值可能偏离6300千米。\n证伪条件：若权威测绘或水利部门公布的长江干流长度在明确口径下与约6300千米显著不符（例如明确给出5800千米或超过6400千米并说明依据），则本回答的常用数值表述应被修正。",
+    "evidence_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7",
+      "E8"
+    ],
+    "official_evidence_ids": [],
+    "gaps": [
+      "no_official_source"
+    ],
+    "consistency": {
+      "status": "mismatch",
+      "retrieval_dates": [],
+      "reasoning_dates": [],
+      "reasons": [
+        "数值矛盾：1976 长江日报讯（记者朱建华通讯员陈松平）年前的今天——年月日 ：[7.0] ≠ [21.0]",
+        "数值矛盾：1976 长江长度由修正为千米 千米：[5800.0] ≠ [6300.0]",
+        "数值矛盾：1976 长江长度由千米修正 千米：[6300.0] ≠ [5800.0]"
+      ]
+    },
+    "answer_ready": false,
+    "raw_answer_ready": true,
+    "process_ready": true,
+    "answer_quality": "unverified",
+    "stop_reason": "question_answered_four_layers",
+    "depth": {
+      "structured_chars": 405,
+      "citations": 0,
+      "layers": 4,
+      "layers_standard": 4,
+      "claims": 4,
+      "claim_gaps": [
+        "no_official_source"
+      ]
+    },
+    "answer_ready_reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+    "verification": {
+      "answer_correctness_verified": false,
+      "process_contract_verified": false,
+      "choice_contract_verified": false,
+      "evidence_basis": "none",
+      "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+    },
+    "answer_source": "native_at_stop",
+    "answer_status": "partial_at_stop",
+    "answer_contract": {
+      "tension": "江源起点与河口终点的界定口径未统一，导致5800千米与6300千米等数值并存，无法在不指定测量标准的前提下判定唯一权威值。",
+      "residual_risk": "所给数值依赖常用资料口径，未逐条核验最新官方测量公告；若采用特定江源（如当曲为源）或特定河口界定，数值可能偏离6300千米。",
+      "falsifier": "若权威测绘或水利部门公布的长江干流长度在明确口径下与约6300千米显著不符（例如明确给出5800千米或超过6400千米并说明依据），则本回答的常用数值表述应被修正。"
+    },
+    "answer_generated_at": "2026-11-08T18:19:35"
+  },
+  "answer_source": "native_at_stop",
+  "answer_status": "partial_at_stop",
+  "answer_quality": "unverified",
+  "answer_contract": {
+    "tension": "江源起点与河口终点的界定口径未统一，导致5800千米与6300千米等数值并存，无法在不指定测量标准的前提下判定唯一权威值。",
+    "residual_risk": "所给数值依赖常用资料口径，未逐条核验最新官方测量公告；若采用特定江源（如当曲为源）或特定河口界定，数值可能偏离6300千米。",
+    "falsifier": "若权威测绘或水利部门公布的长江干流长度在明确口径下与约6300千米显著不符（例如明确给出5800千米或超过6400千米并说明依据），则本回答的常用数值表述应被修正。"
+  },
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】长江的长度是多少千米？\n\n【候选】\n  [0×0] [concept/event]  属性◈阴展开\n\n【ing 对撞】\n### 一、让两端各自把话说完\n\n#### 端1: 记录下关键信息\n- 江中正式版207年第3页：长江长度由5800千米修正为6300千米。  \n  - [0×0] [concept/event]\n\n#### 端2: 根据记录确定问题核心 \n- **重点分析**\n  - \"此轮新发现的测量数据比旧版本多出67公里\"。\n\n---\n\n无需再次提供完整答案，直接给出解答即可：\n\n**[0×0] [concern/topic]**：如何计算或验证长江长度是否需要一个“国家标准”。\n\n--- \n\n（此处省略未作答的部分）\n\n---\n大家好，我是Qwen，请问有什么可以帮助您的吗？\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【尚未触及的方面】\n  💭 是否需要外部事实（anchor）\n  💭 查询的数据最多相差多少千米（anchor）\n  💭 [concept/event]（judge）\n\n【view】\n**[0×0] [concern/topic]**：如何计算或验证长江长度是否需要一个“国家标准”。\n\n【元反思】\n  ∘ ...\n\n【质量线索】position_all_same_structural, expand_imbalanced, no_amp_candidates\n\n【质量评价】阴阳展开批次不均：某一边几乎没产出候选（单边输出也少，疑似 LLM 偷懒）\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.7137、chars=288）\n  · 输出内复读率（output_repetition）：ok（value=0.0854、n=3）",
+        "answer_sha": "a199034c7c1fd483",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 1,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        },
+        "stop_reason": "连续 1 轮有新增但无推进（修行层无新增或无推进） + 连续 1 轮无线头新增（方向走完了），螺旋停止\n  本轮显形：& 0 / 线头 0 / 悬置 0 / 探针 0\n  未生质量：lazy",
+        "trace_id": "layer-0"
+      },
+      "1": {
+        "layer": "1",
+        "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】__BUDGET_STOP__\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：drifted（coverage=0.0、ratio=1.3636、fidelity=0.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+        "answer_sha": "312549f12deda0a2",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "预算用尽（已用 21620/17000 tokens，B 模式第 3 波），提前收尾",
+        "trace_id": "layer-1"
+      },
+      "both": {
+        "layer": "both",
+        "answer": "━━━ 对撞 · entry=both ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】长江的长度是多少千米？\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+        "answer_sha": "11a268aa3d2c1aa0",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "预算用尽（已用 21620/17000 tokens，B 模式第 3 波），提前收尾",
+        "trace_id": "layer-both"
+      },
+      "all": {
+        "layer": "all",
+        "answer": "━━━ 元 · entry=all ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】长江的长度是多少千米？\n\n【候选】\n  [1×1] 5276c6e0b9f3: 下行 浏览其他文章。各种中国的报刊杂志新闻页子；甚至网友留言评论来历不同。 总感到疑惑不解. 就是「最开始的看报道 开始了新的泛滥」 比如说 新闻站等。 有点像部分链接频繁点击获取流量得到奖励等等 下午的是  属性◈阳展开\n\n【ing 对撞】\n__BUDGET_STOP__\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【失败记录】\n  ✗ ing 结构化尾块缺失（未输出 ===ING-STRUCT===）\n\n【质量线索】position_all_same_structural, expand_imbalanced, no_amp_at_all\n\n【质量评价】阴阳展开批次不均：某一边几乎没产出候选（单边输出也少，疑似 LLM 偷懒）\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=15）\n  · 输出内复读率（output_repetition）：ok（value=0.0、n=3）",
+        "answer_sha": "fac14ed74479cd4a",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 1,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "连续 1 轮无新 &（沉淀完了） + 连续 1 轮无线头新增（方向走完了），螺旋停止",
+        "trace_id": "layer-all"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "policy": "dialectic",
+      "route_goal": "",
+      "answer": "长江的长度通常以约6300千米作为常用数值，这是按长江干流从源头（沱沱河/当曲一带的江源）至入海口（崇明岛附近长江口）的主河道长度计。不同资料给出的数值存在差异，常见范围约在6200—6400千米之间：较早资料曾采用约5800千米，后续江源认定与测量口径调整后多采用约6300千米。差异主要来自江源起点的选择（当曲、沱沱河或楚玛尔河等）、河口终点界定（崇明岛东端、长江口拦门沙或口门线）、以及沿主槽还是中心线量算。因此若需单一数值，可答约6300千米；若需严谨表述，应说明测量口径，并注明不同来源存在数百千米量级的差异。\n\n保留的张力/未判定：江源起点与河口终点的界定口径未统一，导致5800千米与6300千米等数值并存，无法在不指定测量标准的前提下判定唯一权威值。\n残余风险：所给数值依赖常用资料口径，未逐条核验最新官方测量公告；若采用特定江源（如当曲为源）或特定河口界定，数值可能偏离6300千米。\n证伪条件：若权威测绘或水利部门公布的长江干流长度在明确口径下与约6300千米显著不符（例如明确给出5800千米或超过6400千米并说明依据），则本回答的常用数值表述应被修正。",
+      "answer_sha": "12970066f4faef27",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "status": "route_completed",
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "长江的长度是多少千米？",
+        "route_policy": "dialectic",
+        "route_start": "descend|ascend",
+        "route_end": "all",
+        "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+        "answer_must_include": [
+          "整合后的回答",
+          "保留的张力/未判定",
+          "残余风险",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "falsifier_required": true,
+        "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+        "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+      },
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "profile": "direct_answer_with_boundary",
+        "groups": {
+          "直接回答": {
+            "ok": true,
+            "hit": "answer",
+            "keywords": [
+              "非空回答"
+            ]
+          },
+          "边界/不确定性": {
+            "ok": true,
+            "hit": "boundary",
+            "keywords": [
+              "边界",
+              "不确定",
+              "例外",
+              "风险",
+              "证伪",
+              "局限"
+            ]
+          }
+        },
+        "coverage": 1.0,
+        "missing": [],
+        "checked_chars": 489,
+        "note": "画像契约审计：简单直答题只要求直接回答+边界；不证明真实/正确"
+      },
+      "completed_at": "2026-11-08T18:20:03",
+      "trace_id": "route"
+    },
+    "convergence_answer": {},
+    "stop_answer": {
+      "answer": "长江的长度通常以约6300千米作为常用数值，这是按长江干流从源头（沱沱河/当曲一带的江源）至入海口（崇明岛附近长江口）的主河道长度计。不同资料给出的数值存在差异，常见范围约在6200—6400千米之间：较早资料曾采用约5800千米，后续江源认定与测量口径调整后多采用约6300千米。差异主要来自江源起点的选择（当曲、沱沱河或楚玛尔河等）、河口终点界定（崇明岛东端、长江口拦门沙或口门线）、以及沿主槽还是中心线量算。因此若需单一数值，可答约6300千米；若需严谨表述，应说明测量口径，并注明不同来源存在数百千米量级的差异。\n\n保留的张力/未判定：江源起点与河口终点的界定口径未统一，导致5800千米与6300千米等数值并存，无法在不指定测量标准的前提下判定唯一权威值。\n残余风险：所给数值依赖常用资料口径，未逐条核验最新官方测量公告；若采用特定江源（如当曲为源）或特定河口界定，数值可能偏离6300千米。\n证伪条件：若权威测绘或水利部门公布的长江干流长度在明确口径下与约6300千米显著不符（例如明确给出5800千米或超过6400千米并说明依据），则本回答的常用数值表述应被修正。",
+      "answer_sha": "12970066f4faef27",
+      "answer_source": "native_at_stop",
+      "status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+      "paused": true,
+      "budget_hit": true,
+      "trace_id": "stop"
+    },
+    "final": {
+      "answer": "长江的长度通常以约6300千米作为常用数值，这是按长江干流从源头（沱沱河/当曲一带的江源）至入海口（崇明岛附近长江口）的主河道长度计。不同资料给出的数值存在差异，常见范围约在6200—6400千米之间：较早资料曾采用约5800千米，后续江源认定与测量口径调整后多采用约6300千米。差异主要来自江源起点的选择（当曲、沱沱河或楚玛尔河等）、河口终点界定（崇明岛东端、长江口拦门沙或口门线）、以及沿主槽还是中心线量算。因此若需单一数值，可答约6300千米；若需严谨表述，应说明测量口径，并注明不同来源存在数百千米量级的差异。\n\n保留的张力/未判定：江源起点与河口终点的界定口径未统一，导致5800千米与6300千米等数值并存，无法在不指定测量标准的前提下判定唯一权威值。\n残余风险：所给数值依赖常用资料口径，未逐条核验最新官方测量公告；若采用特定江源（如当曲为源）或特定河口界定，数值可能偏离6300千米。\n证伪条件：若权威测绘或水利部门公布的长江干流长度在明确口径下与约6300千米显著不符（例如明确给出5800千米或超过6400千米并说明依据），则本回答的常用数值表述应被修正。",
+      "answer_sha": "12970066f4faef27",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": "0",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-08T18:20:03",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 2,
+        "layer": "1",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-08T18:20:03",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 3,
+        "layer": "both",
+        "action": "run",
+        "why": "guard：上次跳过 both 时丢了信号（threads=2,duel_suspensions=3,candidates=15,amps=1）",
+        "at": "2026-11-08T18:20:03",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 4,
+        "layer": "all",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-08T18:20:03",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 5,
+        "layer": "1",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-08T18:20:03",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 6,
+        "layer": "both",
+        "action": "run",
+        "why": "guard：上次跳过 both 时丢了信号（threads=2,duel_suspensions=3,candidates=15,amps=1）",
+        "at": "2026-11-08T18:20:03",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 7,
+        "layer": "all",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-08T18:20:03",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 8,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-08T18:20:03",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 9,
+        "layer": "1",
+        "action": "jump_request",
+        "why": "both 后研究层无答案候选，回跳 1",
+        "at": "2026-11-08T18:20:03",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 10,
+        "layer": "1",
+        "action": "auto_reentry",
+        "why": "both 后研究层无答案候选，回跳 1",
+        "at": "2026-11-08T18:20:03",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 11,
+        "layer": "both",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-08T18:20:03",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 12,
+        "layer": "all",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-08T18:20:03",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 13,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-08T18:20:03",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 14,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-08T18:20:03",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 15,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-08T18:20:03",
+        "answer_sha": "a199034c7c1fd483",
+        "counts": {
+          "candidates": 1,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        }
+      },
+      {
+        "seq": 16,
+        "layer": "1",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-08T18:20:03",
+        "answer_sha": "312549f12deda0a2",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 17,
+        "layer": "both",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-08T18:20:03",
+        "answer_sha": "11a268aa3d2c1aa0",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 18,
+        "layer": "all",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-08T18:20:03",
+        "answer_sha": "fac14ed74479cd4a",
+        "counts": {
+          "candidates": 1,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 19,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-08T18:20:03",
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "answer_sha": "12970066f4faef27"
+      },
+      {
+        "seq": 20,
+        "layer": null,
+        "action": "stop_answer",
+        "why": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+        "at": "2026-11-08T18:20:03",
+        "source": "native_at_stop",
+        "answer_sha": "12970066f4faef27"
+      }
+    ],
+    "trace_n": 20,
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "built_at": "2026-11-08T18:20:03"
+  },
+  "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+  ],
+  "solve_decision": {
+    "schema": "dgtf.solve_decision.v1",
+    "stop": false,
+    "solve_stop": false,
+    "converge_stop": false,
+    "paused": true,
+    "p6_no_ckpt_checkpoint": false,
+    "budget_hit": true,
+    "action": "resume",
+    "checkpoint_only": false,
+    "route_end_reached": true,
+    "answer_contract_coverage": 1.0,
+    "thesis_converged": false,
+    "has_answer": true,
+    "reason": "预算截断，路线尚未走完；应 resume 原路线",
+    "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+  },
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 489,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "fail"
+    },
+    "ai": {
+      "dsh": {
+        "label": "solved",
+        "reason": "答案明确给出约6300千米的常用数值，并说明测量口径差异，直接回应了问题。"
+      },
+      "qwen": {
+        "label": "solved",
+        "reason": "答案明确给出约6300千米的常用数值，并说明测量口径差异，直接回应了问题。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "pass",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "partial",
+      "self_eval": {
+        "label": "solved",
+        "reason": "答案明确给出约6300千米的常用值，并说明江源起点与河口终点的界定差异及6200—6400千米的范围，直接而审慎地回应了问题。",
+        "explicit": true
+      },
+      "reason": "答案本身正确，但规则验证因evidence_n=0判fail、外部基准未匹配，且qwen评审为DeepSeek回退而非独立双评，三项验证不完整且不一致，故整体只能判partial。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-c99f2942-75c4-43b8-b035-f61bbeef0995",
+      "completed_at": "2026-11-08T18:20:03"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-08T18:20:03"
+  },
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "20261108_181843",
+    "md": "20261108_181935_长江的长度是多少千米.md",
+    "md_sha256": "899a5fc4c7f363d3fa84e837f2723ff69001ae12c4bc67905bc4cd13a3515d9b",
+    "packed": "20261108_181935_长江的长度是多少千米.packed.json",
+    "packed_sha256": "ee883b35f2900cdef05d39cc91214ae310fbb8237d4c3fec0ee122dc777bbb5f",
+    "git_sha": "d77e755",
+    "engine_version": "V2.4.1"
+  },
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 489,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "fail"
+      },
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案明确给出约6300千米的常用数值，并说明测量口径差异，直接回应了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案明确给出约6300千米的常用数值，并说明测量口径差异，直接回应了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "pass",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "partial",
+        "self_eval": {
+          "label": "solved",
+          "reason": "答案明确给出约6300千米的常用值，并说明江源起点与河口终点的界定差异及6200—6400千米的范围，直接而审慎地回应了问题。",
+          "explicit": true
+        },
+        "reason": "答案本身正确，但规则验证因evidence_n=0判fail、外部基准未匹配，且qwen评审为DeepSeek回退而非独立双评，三项验证不完整且不一致，故整体只能判partial。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-c99f2942-75c4-43b8-b035-f61bbeef0995",
+        "completed_at": "2026-11-08T18:20:03"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-08T18:20:03"
+    },
+    "ai": {
+      "status": "pass",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案明确给出约6300千米的常用数值，并说明测量口径差异，直接回应了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案明确给出约6300千米的常用数值，并说明测量口径差异，直接回应了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "hybrid",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "signed",
+  "reviewer": "aL",
+  "label": "partial",
+  "comment": "质量：unverified　ready：false 缺陷，并且你有思考和联网能力，应自主找证据并讨论，最后答案带上证据和观点",
+  "signed_at": "2026-11-08T18:37:09",
+  "trusted_timestamp": {
+    "status": "rfc3161_verified",
+    "trusted": true,
+    "provider": "rfc3161",
+    "timestamp_utc": "2026-11-08T10:37:11+00:00",
+    "tsa_url": "https://freetsa.org/tsr",
+    "chain_ok": true,
+    "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验"
+  },
+  "signature": {
+    "alg": "ed25519-human",
+    "key_id": "cdaf44bdf79f462f",
+    "reviewer_hash": "0ee102f67c209e6c"
+  },
+  "human_quality": "human_partial",
+  "human_ready": false,
+  "record_hash": "33074186ceb282692ba4f550ebe11389db28d0da500a20a883a18c20c831c442"
+}

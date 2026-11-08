@@ -1,0 +1,526 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "20261109_025632",
+  "answer_sha": "ccdbdb4c04cf1628",
+  "question": "道是什么",
+  "answer_excerpt": "直接回答：“道”本义是道路，引申为方法、规律与法则；在老子哲学中它被提升为先于天地、生养万物而不主宰的宇宙本原与总规律，并落实为自然无为的处世之道，在儒家则主要指社会人伦与治国之道，因此它没有单一含义，是汉语中含义最宽、内容开放的“虚位”最高概念。\n\n整合后的回答：\n- “道”本义是道路，引申为方法、规律与法则；在老子哲学中它被提升为先于天地、生养万物而不主宰的宇宙本原与总规律，并落实为自然无为的处世之道，在儒家则主要指社会人伦与治国之道，因此它没有单一含义，是汉语中含义最宽、内容开放的“虚位”最高概念。\n\n已确定：\n- “道”本义是道路，引申为方法、规律与法则；在老子哲学中它被提升为先于天地、生养万物而不主宰的宇宙本原与总规律，并落实为自然无为的处世之道，在儒家则主要指社会人伦与治国之道，因此它没有单一含义，是汉语中含义最宽、内容开放的“虚位”最高概念。\n\n未判定/空白：\n- '道可道，非常道'自设言说边界，任何单一定义都只能落在常道层面，终极义悬置\n- 跨学派用法差异大，需分语境处理，本圈不裁决\n- 无形无象与'有物混成'并存，本体论解读存在争议，留待后续圈层\n- '道可道，非常道'自设言说边界，任何单一定义都只能落在常道层面，终极义悬置\n- 跨学派用法差异大，需分语境处理，本圈不裁决\n\n保留张力：\n- 暂无\n\n残余风险：\n- “道”的义项极多，任何概括都会牺牲各学派内部的细微差异\n- 不同语境（哲学、宗教、日常用语）下“道”的所指可能互相冲突，需按语境区分\n- 字源与哲学义之间的引申链条存在学术争议，本回答采用通行说法\n\n证伪条件：若出现新的权威辞书或出土文献证据表明“道”的核心义项排序与本结论不同，或某一学派对“道”的界定被证明应占主导地位，则需修正。",
+  "answer_summary": {
+    "answer": "直接回答：“道”本义是道路，引申为方法、规律与法则；在老子哲学中它被提升为先于天地、生养万物而不主宰的宇宙本原与总规律，并落实为自然无为的处世之道，在儒家则主要指社会人伦与治国之道，因此它没有单一含义，是汉语中含义最宽、内容开放的“虚位”最高概念。\n\n整合后的回答：\n- “道”本义是道路，引申为方法、规律与法则；在老子哲学中它被提升为先于天地、生养万物而不主宰的宇宙本原与总规律，并落实为自然无为的处世之道，在儒家则主要指社会人伦与治国之道，因此它没有单一含义，是汉语中含义最宽、内容开放的“虚位”最高概念。\n\n已确定：\n- “道”本义是道路，引申为方法、规律与法则；在老子哲学中它被提升为先于天地、生养万物而不主宰的宇宙本原与总规律，并落实为自然无为的处世之道，在儒家则主要指社会人伦与治国之道，因此它没有单一含义，是汉语中含义最宽、内容开放的“虚位”最高概念。\n\n未判定/空白：\n- '道可道，非常道'自设言说边界，任何单一定义都只能落在常道层面，终极义悬置\n- 跨学派用法差异大，需分语境处理，本圈不裁决\n- 无形无象与'有物混成'并存，本体论解读存在争议，留待后续圈层\n- '道可道，非常道'自设言说边界，任何单一定义都只能落在常道层面，终极义悬置\n- 跨学派用法差异大，需分语境处理，本圈不裁决\n\n保留张力：\n- 暂无\n\n残余风险：\n- “道”的义项极多，任何概括都会牺牲各学派内部的细微差异\n- 不同语境（哲学、宗教、日常用语）下“道”的所指可能互相冲突，需按语境区分\n- 字源与哲学义之间的引申链条存在学术争议，本回答采用通行说法\n\n证伪条件：若出现新的权威辞书或出土文献证据表明“道”的核心义项排序与本结论不同，或某一学派对“道”的界定被证明应占主导地位，则需修正。",
+    "answer_ready": false,
+    "answer_quality": "unverified",
+    "answer_source": "v2_composer",
+    "answer_status": "v2_composed_unverified",
+    "answer_contract": {
+      "schema": "dgtf.answer_contract_audit.v1",
+      "policy": "dialectic",
+      "groups": {
+        "整合后的回答": {
+          "ok": true,
+          "hit": "整合",
+          "keywords": [
+            "整合",
+            "整体",
+            "收束",
+            "归纳"
+          ]
+        },
+        "保留的张力/未判定": {
+          "ok": true,
+          "hit": "张力",
+          "keywords": [
+            "张力",
+            "悬置",
+            "未判定",
+            "未知"
+          ]
+        },
+        "残余风险": {
+          "ok": true,
+          "hit": "残余",
+          "keywords": [
+            "残余",
+            "风险",
+            "未交代"
+          ]
+        },
+        "证伪条件": {
+          "ok": true,
+          "hit": "证伪",
+          "keywords": [
+            "证伪",
+            "反例",
+            "推翻"
+          ]
+        }
+      },
+      "coverage": 1.0,
+      "missing": [],
+      "checked_chars": 742,
+      "note": "契约覆盖审计；不证明答案真实/正确"
+    }
+  },
+  "answer_source": "v2_composer",
+  "answer_status": "v2_composed_unverified",
+  "answer_quality": "unverified",
+  "answer_contract": {
+    "schema": "dgtf.answer_contract_audit.v1",
+    "policy": "dialectic",
+    "groups": {
+      "整合后的回答": {
+        "ok": true,
+        "hit": "整合",
+        "keywords": [
+          "整合",
+          "整体",
+          "收束",
+          "归纳"
+        ]
+      },
+      "保留的张力/未判定": {
+        "ok": true,
+        "hit": "张力",
+        "keywords": [
+          "张力",
+          "悬置",
+          "未判定",
+          "未知"
+        ]
+      },
+      "残余风险": {
+        "ok": true,
+        "hit": "残余",
+        "keywords": [
+          "残余",
+          "风险",
+          "未交代"
+        ]
+      },
+      "证伪条件": {
+        "ok": true,
+        "hit": "证伪",
+        "keywords": [
+          "证伪",
+          "反例",
+          "推翻"
+        ]
+      }
+    },
+    "coverage": 1.0,
+    "missing": [],
+    "checked_chars": 742,
+    "note": "契约覆盖审计；不证明答案真实/正确"
+  },
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "本层（第3圈）收敛：'道'以道路为本义，经引申承载方法、规律、道理；老子将其提升为三重结构——先天地生的宇宙本原、'反者道之动'的总规律、自然无为的处世之道；儒家侧重人伦政治之道，韩非以道为万理之所稽，佛教取修行路径义，韩愈判其为'虚位'。诸义并列而不相斥，共同构成中国文化最崇高的概念。张力集中于'道可道，非常道'的言说边界、本原与规律的统一、以及虚位与定名的并存；终极定义、二义统一机制、儒道公共所指三项悬置，留待后续圈层。",
+        "answer_sha": "fda49279e20c5744",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 24,
+          "amps": 12,
+          "threads": 0,
+          "suspensions": 10
+        },
+        "stop_reason": "",
+        "trace_id": "layer-0"
+      },
+      "1": {
+        "layer": "1",
+        "answer": "本层（第3圈）在上一圈基础上补全儒家、法家、佛家及衍生用法，确认“道”为多义开放概念：本义道路，引申方法规律；老子处为宇宙本原与总法则，儒家为人伦治国之道，故只能作部分可判定回答。",
+        "answer_sha": "c28f3381e88be137",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 3,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "",
+        "trace_id": "layer-1"
+      },
+      "both": {
+        "layer": "both",
+        "answer": "本圈将“道”定位为分层开放的多义概念：字源为道路，引申为方法规律；老子处为宇宙本原、总法则与自然无为之道，且不可完全言说；儒家为人伦治国之道，法家为总规律与分理之别，韩愈以“虚位”说明其形式最高位而内容开放，佛教指修行之路；整体是以路为基底、以道家本体论为顶点、容纳多学派分流的枢纽概念。",
+        "answer_sha": "b59bdb05466950fa",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "",
+        "trace_id": "layer-both"
+      },
+      "all": {
+        "layer": "all",
+        "answer": "“道”字本义为道路（《说文》：“所行道也”“一达谓之道”），由此引申为途径、方法、规律、法则。老子《道德经》将其提升为最高哲学范畴，含三重含义：宇宙本原（“有物混成，先天地生……可以为天地母”）、总规律（“反者道之动”）、自然无为的处世之道（“人法地，地法天，天法道，道法自然”），并强调“道可道，非常道”，终极之道不可尽言，只能“强字之曰道”。儒家之“道”偏重社会伦理与政治秩序（“吾道一以贯之”“朝闻道，夕死可矣”“道不远人”）；韩非《解老》以道为万物总规律、理为具体规律；韩愈《原道》指出“道与德为虚位”，各学派各道其道；佛教则指修行之路（如八圣道）。故“道”是含义最宽、内容开放的“虚位”最高概念，无单一答案，须按语境区分其哲学、伦理、宗教与日常用法。",
+        "answer_sha": "a59f1a30748dd361",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "",
+        "trace_id": "layer-all"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "policy": "",
+      "route_goal": "",
+      "answer": "直接回答：“道”本义是道路，引申为方法、规律与法则；在老子哲学中它被提升为先于天地、生养万物而不主宰的宇宙本原与总规律，并落实为自然无为的处世之道，在儒家则主要指社会人伦与治国之道，因此它没有单一含义，是汉语中含义最宽、内容开放的“虚位”最高概念。\n\n整合后的回答：\n- “道”本义是道路，引申为方法、规律与法则；在老子哲学中它被提升为先于天地、生养万物而不主宰的宇宙本原与总规律，并落实为自然无为的处世之道，在儒家则主要指社会人伦与治国之道，因此它没有单一含义，是汉语中含义最宽、内容开放的“虚位”最高概念。\n\n已确定：\n- “道”本义是道路，引申为方法、规律与法则；在老子哲学中它被提升为先于天地、生养万物而不主宰的宇宙本原与总规律，并落实为自然无为的处世之道，在儒家则主要指社会人伦与治国之道，因此它没有单一含义，是汉语中含义最宽、内容开放的“虚位”最高概念。\n\n未判定/空白：\n- '道可道，非常道'自设言说边界，任何单一定义都只能落在常道层面，终极义悬置\n- 跨学派用法差异大，需分语境处理，本圈不裁决\n- 无形无象与'有物混成'并存，本体论解读存在争议，留待后续圈层\n- '道可道，非常道'自设言说边界，任何单一定义都只能落在常道层面，终极义悬置\n- 跨学派用法差异大，需分语境处理，本圈不裁决\n\n保留张力：\n- 暂无\n\n残余风险：\n- “道”的义项极多，任何概括都会牺牲各学派内部的细微差异\n- 不同语境（哲学、宗教、日常用语）下“道”的所指可能互相冲突，需按语境区分\n- 字源与哲学义之间的引申链条存在学术争议，本回答采用通行说法\n\n证伪条件：若出现新的权威辞书或出土文献证据表明“道”的核心义项排序与本结论不同，或某一学派对“道”的界定被证明应占主导地位，则需修正。",
+      "answer_sha": "a24e3ac6394f8ffa",
+      "answer_source": "v2_composer",
+      "answer_status": "v2_composed_unverified",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "status": "partial_route",
+      "contract": {},
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "groups": {
+          "整合后的回答": {
+            "ok": true,
+            "hit": "整合",
+            "keywords": [
+              "整合",
+              "整体",
+              "收束",
+              "归纳"
+            ]
+          },
+          "保留的张力/未判定": {
+            "ok": true,
+            "hit": "张力",
+            "keywords": [
+              "张力",
+              "悬置",
+              "未判定",
+              "未知"
+            ]
+          },
+          "残余风险": {
+            "ok": true,
+            "hit": "残余",
+            "keywords": [
+              "残余",
+              "风险",
+              "未交代"
+            ]
+          },
+          "证伪条件": {
+            "ok": true,
+            "hit": "证伪",
+            "keywords": [
+              "证伪",
+              "反例",
+              "推翻"
+            ]
+          }
+        },
+        "coverage": 1.0,
+        "missing": [],
+        "checked_chars": 742,
+        "note": "契约覆盖审计；不证明答案真实/正确"
+      },
+      "completed_at": "2026-11-09T02:57:39",
+      "trace_id": "route"
+    },
+    "convergence_answer": {},
+    "stop_answer": {},
+    "final": {
+      "answer": "直接回答：“道”本义是道路，引申为方法、规律与法则；在老子哲学中它被提升为先于天地、生养万物而不主宰的宇宙本原与总规律，并落实为自然无为的处世之道，在儒家则主要指社会人伦与治国之道，因此它没有单一含义，是汉语中含义最宽、内容开放的“虚位”最高概念。\n\n整合后的回答：\n- “道”本义是道路，引申为方法、规律与法则；在老子哲学中它被提升为先于天地、生养万物而不主宰的宇宙本原与总规律，并落实为自然无为的处世之道，在儒家则主要指社会人伦与治国之道，因此它没有单一含义，是汉语中含义最宽、内容开放的“虚位”最高概念。\n\n已确定：\n- “道”本义是道路，引申为方法、规律与法则；在老子哲学中它被提升为先于天地、生养万物而不主宰的宇宙本原与总规律，并落实为自然无为的处世之道，在儒家则主要指社会人伦与治国之道，因此它没有单一含义，是汉语中含义最宽、内容开放的“虚位”最高概念。\n\n未判定/空白：\n- '道可道，非常道'自设言说边界，任何单一定义都只能落在常道层面，终极义悬置\n- 跨学派用法差异大，需分语境处理，本圈不裁决\n- 无形无象与'有物混成'并存，本体论解读存在争议，留待后续圈层\n- '道可道，非常道'自设言说边界，任何单一定义都只能落在常道层面，终极义悬置\n- 跨学派用法差异大，需分语境处理，本圈不裁决\n\n保留张力：\n- 暂无\n\n残余风险：\n- “道”的义项极多，任何概括都会牺牲各学派内部的细微差异\n- 不同语境（哲学、宗教、日常用语）下“道”的所指可能互相冲突，需按语境区分\n- 字源与哲学义之间的引申链条存在学术争议，本回答采用通行说法\n\n证伪条件：若出现新的权威辞书或出土文献证据表明“道”的核心义项排序与本结论不同，或某一学派对“道”的界定被证明应占主导地位，则需修正。",
+      "answer_sha": "a24e3ac6394f8ffa",
+      "answer_source": "v2_composer",
+      "answer_status": "v2_composed_unverified",
+      "answer_ready": false,
+      "answer_quality": "unverified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-09T02:57:39",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 2,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-09T02:57:39",
+        "answer_sha": "fda49279e20c5744",
+        "counts": {
+          "candidates": 24,
+          "amps": 12,
+          "threads": 0,
+          "suspensions": 10
+        }
+      },
+      {
+        "seq": 3,
+        "layer": "1",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-09T02:57:39",
+        "answer_sha": "c28f3381e88be137",
+        "counts": {
+          "candidates": 3,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 4,
+        "layer": "both",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-09T02:57:39",
+        "answer_sha": "b59bdb05466950fa",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 5,
+        "layer": "all",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-09T02:57:39",
+        "answer_sha": "a59f1a30748dd361",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 6,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-09T02:57:39",
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "answer_sha": "a24e3ac6394f8ffa"
+      }
+    ],
+    "trace_n": 6,
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "built_at": "2026-11-09T02:57:39"
+  },
+  "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+  ],
+  "solve_decision": {},
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 742,
+      "evidence_n": 7,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "pass"
+    },
+    "ai": {
+      "dsh": {
+        "label": "solved",
+        "reason": "答案全面解释了“道”的本义、哲学含义及学派差异，并承认其多义性和开放性，直接回应了问题。"
+      },
+      "qwen": {
+        "label": "solved",
+        "reason": "答案全面解释了“道”的本义、哲学含义及学派差异，并承认其多义性和开放性，直接回应了问题。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "pass",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "partial",
+      "self_eval": {
+        "label": "solved",
+        "reason": "答案准确覆盖“道”的本义、老子哲学、儒家伦常与多义开放性，直接回应问题。",
+        "explicit": true
+      },
+      "reason": "规则验证通过，但 AI 双评中的 qwen 因 review_failed 改用 fallback，外部基准 GSM8K 也未匹配，三项验证未完整独立完成，故仅部分通过。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-c0d2844b-d848-4fae-88bc-3f4b399d26c7",
+      "completed_at": "2026-11-09T02:57:49"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-09T02:57:49"
+  },
+  "artifact_trace": {},
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 742,
+        "evidence_n": 7,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "pass"
+      },
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案全面解释了“道”的本义、哲学含义及学派差异，并承认其多义性和开放性，直接回应了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案全面解释了“道”的本义、哲学含义及学派差异，并承认其多义性和开放性，直接回应了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "pass",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "partial",
+        "self_eval": {
+          "label": "solved",
+          "reason": "答案准确覆盖“道”的本义、老子哲学、儒家伦常与多义开放性，直接回应问题。",
+          "explicit": true
+        },
+        "reason": "规则验证通过，但 AI 双评中的 qwen 因 review_failed 改用 fallback，外部基准 GSM8K 也未匹配，三项验证未完整独立完成，故仅部分通过。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-c0d2844b-d848-4fae-88bc-3f4b399d26c7",
+        "completed_at": "2026-11-09T02:57:49"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-09T02:57:49"
+    },
+    "ai": {
+      "status": "pass",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案全面解释了“道”的本义、哲学含义及学派差异，并承认其多义性和开放性，直接回应了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案全面解释了“道”的本义、哲学含义及学派差异，并承认其多义性和开放性，直接回应了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "signed",
+  "reviewer": "aL",
+  "label": "rejected",
+  "comment": "test",
+  "signed_at": "2026-11-09T02:59:16",
+  "trusted_timestamp": {
+    "status": "rfc3161_verified",
+    "trusted": true,
+    "provider": "rfc3161",
+    "timestamp_utc": "2026-11-08T18:59:17+00:00",
+    "tsa_url": "https://freetsa.org/tsr",
+    "chain_ok": true,
+    "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验"
+  },
+  "signature": {
+    "alg": "ed25519-human",
+    "key_id": "cdaf44bdf79f462f",
+    "reviewer_hash": "0ee102f67c209e6c"
+  },
+  "human_quality": "human_rejected",
+  "human_ready": false,
+  "record_hash": "340d692252fcd2cf3227eab137265bb55a68f103a37e4327882ad8007d7db840"
+}

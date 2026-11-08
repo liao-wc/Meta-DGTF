@@ -1,0 +1,685 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "20261108_181737",
+  "answer_sha": "474727eede2b1b1e",
+  "question": "2024年中国GDP总量是多少亿元？",
+  "answer_excerpt": "2024年中国GDP总量为1349084亿元（约134.9万亿元），按不变价格计算比上年增长5.0%。这是国家统计局公布的2024年全年国内生产总值初步核算数。需要说明的是，年度GDP数据后续还会经过最终核实和修订，届时数值可能有所调整；若引用更精确或修订后的口径，应以国家统计局最新公告为准。\n\n保留的张力/未判定：过程读数中出现“2024年GDP现价总量为13,480.67亿元”这一明显与常识量级不符的数值（疑为万亿单位误写或局部数据），与全年GDP约134.9万亿元的公开口径存在量级冲突，未在本轮内判定其来源与适用范围。\n残余风险：所给1349084亿元为初步核算数，后续最终核实可能修订；若问题特指某一修订口径或某一地区/部门数据，数值可能不同。\n证伪条件：若国家统计局正式公告的2024年GDP最终核实数或特定口径数据与1349084亿元显著不符，则本答案需相应更正。",
+  "answer_summary": {
+    "question_type": "fact",
+    "answer": "2024年中国GDP总量为1349084亿元（约134.9万亿元），按不变价格计算比上年增长5.0%。这是国家统计局公布的2024年全年国内生产总值初步核算数。需要说明的是，年度GDP数据后续还会经过最终核实和修订，届时数值可能有所调整；若引用更精确或修订后的口径，应以国家统计局最新公告为准。\n\n保留的张力/未判定：过程读数中出现“2024年GDP现价总量为13,480.67亿元”这一明显与常识量级不符的数值（疑为万亿单位误写或局部数据），与全年GDP约134.9万亿元的公开口径存在量级冲突，未在本轮内判定其来源与适用范围。\n残余风险：所给1349084亿元为初步核算数，后续最终核实可能修订；若问题特指某一修订口径或某一地区/部门数据，数值可能不同。\n证伪条件：若国家统计局正式公告的2024年GDP最终核实数或特定口径数据与1349084亿元显著不符，则本答案需相应更正。",
+    "evidence_ids": [
+      "E1",
+      "E3",
+      "E4",
+      "E6",
+      "E7",
+      "E8",
+      "E13",
+      "E2"
+    ],
+    "official_evidence_ids": [
+      "E1",
+      "E3",
+      "E4",
+      "E6",
+      "E7",
+      "E8",
+      "E13"
+    ],
+    "gaps": [
+      "conflict_unresolved"
+    ],
+    "consistency": {
+      "status": "not_comp",
+      "retrieval_dates": [],
+      "reasoning_dates": [],
+      "reasons": [
+        "检索状态 conflict：检索自身冲突，没有单一结论可比"
+      ]
+    },
+    "answer_ready": false,
+    "raw_answer_ready": true,
+    "process_ready": true,
+    "answer_quality": "unverified",
+    "stop_reason": "连续 1 轮无新 &（沉淀完了）",
+    "depth": {
+      "structured_chars": 300,
+      "citations": 0,
+      "layers": 4,
+      "layers_standard": 4,
+      "claims": 4,
+      "claim_gaps": [
+        "conflict_unresolved"
+      ]
+    },
+    "answer_ready_reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+    "verification": {
+      "answer_correctness_verified": false,
+      "process_contract_verified": false,
+      "choice_contract_verified": false,
+      "evidence_basis": "none",
+      "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+    },
+    "answer_source": "native_at_stop",
+    "answer_status": "partial_at_stop",
+    "answer_contract": {
+      "tension": "过程读数中出现“2024年GDP现价总量为13,480.67亿元”这一明显与常识量级不符的数值（疑为万亿单位误写或局部数据），与全年GDP约134.9万亿元的公开口径存在量级冲突，未在本轮内判定其来源与适用范围。",
+      "residual_risk": "所给1349084亿元为初步核算数，后续最终核实可能修订；若问题特指某一修订口径或某一地区/部门数据，数值可能不同。",
+      "falsifier": "若国家统计局正式公告的2024年GDP最终核实数或特定口径数据与1349084亿元显著不符，则本答案需相应更正。"
+    },
+    "answer_generated_at": "2026-11-08T18:18:12"
+  },
+  "answer_source": "native_at_stop",
+  "answer_status": "partial_at_stop",
+  "answer_quality": "unverified",
+  "answer_contract": {
+    "tension": "过程读数中出现“2024年GDP现价总量为13,480.67亿元”这一明显与常识量级不符的数值（疑为万亿单位误写或局部数据），与全年GDP约134.9万亿元的公开口径存在量级冲突，未在本轮内判定其来源与适用范围。",
+    "residual_risk": "所给1349084亿元为初步核算数，后续最终核实可能修订；若问题特指某一修订口径或某一地区/部门数据，数值可能不同。",
+    "falsifier": "若国家统计局正式公告的2024年GDP最终核实数或特定口径数据与1349084亿元显著不符，则本答案需相应更正。"
+  },
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】2024年中国GDP总量是多少亿元？\n\n【候选】\n  [0×1] [concept/event/person/object/startpoint/question] 2024年中国GDP总量是多少亿元？  ⚡& 属性◈阴展开\n\n【ing 对撞】\n一、让两端各自把话说完\n\n二、各推到极端\n===\n我们首先从0层开始，了解核心信息。\n===\n国家统计局：经最终核实，2024年GDP现价总量为13,480.67亿元。这是一条重要的统计数据。\n\n三、找反转点\n\n四、让对撞生成新东西（不是折中，是生成）\n\n五、标出撞不动的地方（用 '&' 标记）\n====\n现在回到原始问题/处境：\n2024年中国GDP总量是多少亿元？\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【质量线索】position_all_same_structural, expand_imbalanced, too_many_amp_candidates(100%)\n\n【质量评价】阴阳展开批次不均：某一边几乎没产出候选（单边输出也少，疑似 LLM 偷懒）\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.7321、chars=185）\n  · 输出内复读率（output_repetition）：ok（value=0.0422、n=3）",
+        "answer_sha": "b449000da3cfda24",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 1,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        },
+        "stop_reason": "预算用尽（已用 9115/7650 tokens，B 模式第 3 波），提前收尾\n  本轮显形：& 0 / 线头 0 / 悬置 0 / 探针 0\n  未生质量：lazy",
+        "trace_id": "layer-0"
+      },
+      "1": {
+        "layer": "1",
+        "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】__BUDGET_STOP__\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：drifted（coverage=0.0、ratio=0.8333、fidelity=0.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+        "answer_sha": "cfc8914a9fba7716",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "预算用尽（已用 9115/7650 tokens，B 模式第 3 波），提前收尾",
+        "trace_id": "layer-1"
+      },
+      "both": {
+        "layer": "both",
+        "answer": "━━━ 对撞 · entry=both ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】__BUDGET_STOP__\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：drifted（coverage=0.0、ratio=0.8333、fidelity=0.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+        "answer_sha": "6a225f60f9a6b272",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "预算用尽（已用 9115/7650 tokens，B 模式第 3 波），提前收尾",
+        "trace_id": "layer-both"
+      },
+      "all": {
+        "layer": "all",
+        "answer": "━━━ 元 · entry=all ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】2024年中国GDP总量是多少亿元？\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+        "answer_sha": "3140781bd605870c",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "连续 1 轮无新 &（沉淀完了） + 连续 1 轮无线头新增（方向走完了），螺旋停止",
+        "trace_id": "layer-all"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "policy": "dialectic",
+      "route_goal": "",
+      "answer": "2024年中国GDP总量为1349084亿元（约134.9万亿元），按不变价格计算比上年增长5.0%。这是国家统计局公布的2024年全年国内生产总值初步核算数。需要说明的是，年度GDP数据后续还会经过最终核实和修订，届时数值可能有所调整；若引用更精确或修订后的口径，应以国家统计局最新公告为准。\n\n保留的张力/未判定：过程读数中出现“2024年GDP现价总量为13,480.67亿元”这一明显与常识量级不符的数值（疑为万亿单位误写或局部数据），与全年GDP约134.9万亿元的公开口径存在量级冲突，未在本轮内判定其来源与适用范围。\n残余风险：所给1349084亿元为初步核算数，后续最终核实可能修订；若问题特指某一修订口径或某一地区/部门数据，数值可能不同。\n证伪条件：若国家统计局正式公告的2024年GDP最终核实数或特定口径数据与1349084亿元显著不符，则本答案需相应更正。",
+      "answer_sha": "08f206873e234f08",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "status": "route_completed",
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "2024年中国GDP总量是多少亿元？",
+        "route_policy": "dialectic",
+        "route_start": "descend|ascend",
+        "route_end": "all",
+        "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+        "answer_must_include": [
+          "整合后的回答",
+          "保留的张力/未判定",
+          "残余风险",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "falsifier_required": true,
+        "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+        "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+      },
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "profile": "direct_answer_with_boundary",
+        "groups": {
+          "直接回答": {
+            "ok": true,
+            "hit": "answer",
+            "keywords": [
+              "非空回答"
+            ]
+          },
+          "边界/不确定性": {
+            "ok": true,
+            "hit": "boundary",
+            "keywords": [
+              "边界",
+              "不确定",
+              "例外",
+              "风险",
+              "证伪",
+              "局限"
+            ]
+          }
+        },
+        "coverage": 1.0,
+        "missing": [],
+        "checked_chars": 391,
+        "note": "画像契约审计：简单直答题只要求直接回答+边界；不证明真实/正确"
+      },
+      "completed_at": "2026-11-08T18:18:20",
+      "trace_id": "route"
+    },
+    "convergence_answer": {},
+    "stop_answer": {
+      "answer": "2024年中国GDP总量为1349084亿元（约134.9万亿元），按不变价格计算比上年增长5.0%。这是国家统计局公布的2024年全年国内生产总值初步核算数。需要说明的是，年度GDP数据后续还会经过最终核实和修订，届时数值可能有所调整；若引用更精确或修订后的口径，应以国家统计局最新公告为准。\n\n保留的张力/未判定：过程读数中出现“2024年GDP现价总量为13,480.67亿元”这一明显与常识量级不符的数值（疑为万亿单位误写或局部数据），与全年GDP约134.9万亿元的公开口径存在量级冲突，未在本轮内判定其来源与适用范围。\n残余风险：所给1349084亿元为初步核算数，后续最终核实可能修订；若问题特指某一修订口径或某一地区/部门数据，数值可能不同。\n证伪条件：若国家统计局正式公告的2024年GDP最终核实数或特定口径数据与1349084亿元显著不符，则本答案需相应更正。",
+      "answer_sha": "08f206873e234f08",
+      "answer_source": "native_at_stop",
+      "status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+      "paused": true,
+      "budget_hit": true,
+      "trace_id": "stop"
+    },
+    "final": {
+      "answer": "2024年中国GDP总量为1349084亿元（约134.9万亿元），按不变价格计算比上年增长5.0%。这是国家统计局公布的2024年全年国内生产总值初步核算数。需要说明的是，年度GDP数据后续还会经过最终核实和修订，届时数值可能有所调整；若引用更精确或修订后的口径，应以国家统计局最新公告为准。\n\n保留的张力/未判定：过程读数中出现“2024年GDP现价总量为13,480.67亿元”这一明显与常识量级不符的数值（疑为万亿单位误写或局部数据），与全年GDP约134.9万亿元的公开口径存在量级冲突，未在本轮内判定其来源与适用范围。\n残余风险：所给1349084亿元为初步核算数，后续最终核实可能修订；若问题特指某一修订口径或某一地区/部门数据，数值可能不同。\n证伪条件：若国家统计局正式公告的2024年GDP最终核实数或特定口径数据与1349084亿元显著不符，则本答案需相应更正。",
+      "answer_sha": "08f206873e234f08",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": "0",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-08T18:18:20",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 2,
+        "layer": "1",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-08T18:18:20",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 3,
+        "layer": "both",
+        "action": "run",
+        "why": "guard：上次跳过 both 时丢了信号（threads=2,duel_suspensions=3,candidates=15,amps=1）",
+        "at": "2026-11-08T18:18:20",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 4,
+        "layer": "all",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-08T18:18:20",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 5,
+        "layer": "1",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-08T18:18:20",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 6,
+        "layer": "both",
+        "action": "run",
+        "why": "guard：上次跳过 both 时丢了信号（threads=2,duel_suspensions=3,candidates=15,amps=1）",
+        "at": "2026-11-08T18:18:20",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 7,
+        "layer": "all",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-08T18:18:20",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 8,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-08T18:18:20",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 9,
+        "layer": "1",
+        "action": "jump_request",
+        "why": "both 后研究层无答案候选，回跳 1",
+        "at": "2026-11-08T18:18:20",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 10,
+        "layer": "1",
+        "action": "auto_reentry",
+        "why": "both 后研究层无答案候选，回跳 1",
+        "at": "2026-11-08T18:18:20",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 11,
+        "layer": "both",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-08T18:18:20",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 12,
+        "layer": "all",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-08T18:18:20",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 13,
+        "layer": "1",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-08T18:18:20",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 14,
+        "layer": "both",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-08T18:18:20",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 15,
+        "layer": "all",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-08T18:18:20",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 16,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-08T18:18:20",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 17,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-08T18:18:20",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 18,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-08T18:18:20",
+        "answer_sha": "b449000da3cfda24",
+        "counts": {
+          "candidates": 1,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        }
+      },
+      {
+        "seq": 19,
+        "layer": "1",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-08T18:18:20",
+        "answer_sha": "cfc8914a9fba7716",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 20,
+        "layer": "both",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-08T18:18:20",
+        "answer_sha": "6a225f60f9a6b272",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 21,
+        "layer": "all",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-08T18:18:20",
+        "answer_sha": "3140781bd605870c",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 22,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-08T18:18:20",
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "answer_sha": "08f206873e234f08"
+      },
+      {
+        "seq": 23,
+        "layer": null,
+        "action": "stop_answer",
+        "why": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+        "at": "2026-11-08T18:18:20",
+        "source": "native_at_stop",
+        "answer_sha": "08f206873e234f08"
+      }
+    ],
+    "trace_n": 23,
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "built_at": "2026-11-08T18:18:20"
+  },
+  "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+  ],
+  "solve_decision": {
+    "schema": "dgtf.solve_decision.v1",
+    "stop": false,
+    "solve_stop": false,
+    "converge_stop": false,
+    "paused": true,
+    "p6_no_ckpt_checkpoint": false,
+    "budget_hit": true,
+    "action": "resume",
+    "checkpoint_only": false,
+    "route_end_reached": true,
+    "answer_contract_coverage": 1.0,
+    "thesis_converged": false,
+    "has_answer": true,
+    "reason": "预算截断，路线尚未走完；应 resume 原路线",
+    "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+  },
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 391,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "fail"
+    },
+    "ai": {
+      "dsh": {
+        "label": "solved",
+        "reason": "答案明确给出2024年中国GDP总量为1349084亿元，并说明为初步核算数及可能修订，直接回应了问题。"
+      },
+      "qwen": {
+        "label": "solved",
+        "reason": "答案明确给出2024年中国GDP总量为1349084亿元，并说明为初步核算数及可能修订，直接回应了问题。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "pass",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "partial",
+      "self_eval": {
+        "label": "solved",
+        "reason": "答案明确给出2024年中国GDP总量1349084亿元，并说明了初步核算数及可能修订；数值与公开口径一致，直接回应了问题。",
+        "explicit": true
+      },
+      "reason": "AI双评一致为solved，且答案内容正确；但规则验证因evidence_n=0而status=fail，外部基准GSM8K-public-mini-v1未匹配，三项结果并不一致且不完整，因此整体只能判partial。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-17ef748d-1bea-41c9-9bcc-027875d34894",
+      "completed_at": "2026-11-08T18:18:20"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-08T18:18:20"
+  },
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "20261108_181737",
+    "md": "20261108_181812_2024年中国GDP总量是多少亿元.md",
+    "md_sha256": "c0bf0863dae86fbad7ec4a1a8d8e4039cab83565fb199c7275761d9c887bd85a",
+    "packed": "20261108_181812_2024年中国GDP总量是多少亿元.packed.json",
+    "packed_sha256": "fb4b17acb1cd487c9618cbdddc48394552965f4fa4418d08d3af09e1ecd1d160",
+    "git_sha": "d77e755",
+    "engine_version": "V2.4.1"
+  },
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 391,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "fail"
+      },
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案明确给出2024年中国GDP总量为1349084亿元，并说明为初步核算数及可能修订，直接回应了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案明确给出2024年中国GDP总量为1349084亿元，并说明为初步核算数及可能修订，直接回应了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "pass",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "partial",
+        "self_eval": {
+          "label": "solved",
+          "reason": "答案明确给出2024年中国GDP总量1349084亿元，并说明了初步核算数及可能修订；数值与公开口径一致，直接回应了问题。",
+          "explicit": true
+        },
+        "reason": "AI双评一致为solved，且答案内容正确；但规则验证因evidence_n=0而status=fail，外部基准GSM8K-public-mini-v1未匹配，三项结果并不一致且不完整，因此整体只能判partial。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-17ef748d-1bea-41c9-9bcc-027875d34894",
+        "completed_at": "2026-11-08T18:18:20"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-08T18:18:20"
+    },
+    "ai": {
+      "status": "pass",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案明确给出2024年中国GDP总量为1349084亿元，并说明为初步核算数及可能修订，直接回应了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案明确给出2024年中国GDP总量为1349084亿元，并说明为初步核算数及可能修订，直接回应了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "hybrid",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "signed",
+  "reviewer": "aL",
+  "label": "solved",
+  "comment": "质量：unverified　ready：false 这就是你改补其缺陷，答案可以更完善",
+  "signed_at": "2026-11-08T18:38:44",
+  "trusted_timestamp": {
+    "status": "rfc3161_verified",
+    "trusted": true,
+    "provider": "rfc3161",
+    "timestamp_utc": "2026-11-08T10:38:45+00:00",
+    "tsa_url": "https://freetsa.org/tsr",
+    "chain_ok": true,
+    "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验"
+  },
+  "signature": {
+    "alg": "ed25519-human",
+    "key_id": "cdaf44bdf79f462f",
+    "reviewer_hash": "0ee102f67c209e6c"
+  },
+  "human_quality": "human_verified",
+  "human_ready": true,
+  "record_hash": "cc4b5f541c65d31b5976b874b7d6e3ec1df3dcc1d07a3f822096470604235065"
+}

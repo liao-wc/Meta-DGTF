@@ -1,0 +1,526 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "20261109_035556",
+  "answer_sha": "3f2c5108688c48e5",
+  "question": "道是什么",
+  "answer_excerpt": "直接回答：在元层对 all 做重新划分：这一问的失败点不在「语言不够」，而在「问式与文本不匹配」——「道是什么」要求一个可划外延的对象，而文本给的是四类关系述谓（生成、反、无为而无不为、不可穷尽），没有给对象。缺的不是一块内容，是分法缺一维：把「道」当对象问「是什么」这一维，与文本实际给出的述谓维，从未被分开摆。整体（问式）与局部（四类述谓）不可通约处正在此：局部凑不成整体，因为整体要的是外延，局部给的是关系。\n\n整合后的回答：\n- 两个已完成的形状在这里是：形状甲——「道是什么」被文本自身的述谓结构（生成、反、无为而无不为、不可穷尽）撑住，定义不可得而述谓可列；形状乙——「道不可说」作为限制而非答案，且这一限制自身是否自相矛盾，两种读法文本都容得下。让这两者正面相撞，撞出的不是「道既不可说又可说」这种折中，而是一个此前不在任一方的东西：述谓的可列与「不可说」的限制并不在同一层面上互相否定，因为四类述谓没有一条在给道划外延，它们各自描述的是道与万物的关系方式；而「不可说」限制的是把道当对象来给外延这一动作。于是「道是什么」这一问的失败点被定位得更窄：不是「道超出语言」，而是「是什么」这个问式预设了一个可给外延的对象，而文本从头到尾没有提供这样一个对象，只提供了关系述谓。这不是新答案，是把问法失败的位置从「语言不够」挪到「问式与文本体裁不匹配」。此处撞出的第三者仅到此为止；再往前一步——道与无、自然、一的关系——两边都未对齐，撞不动。\n\n已确定：\n- 暂无新增确定\n\n未判定/空白：\n- 看清了这是另一个问题（规范判断，不是概念分析），本轮只做问法辨析，不碰；保持到下一轮；状态：悬置\n- 看清了这是下一个可碰的面，但本圈是收束轮，不新开；保持到下一轮；状态：挂着\n\n保留张力：\n- 暂无\n\n残余风险：\n- 「不可说」若被读作全称限制，则与四类述谓直接冲突；本层选择的是弱读法，此选",
+  "answer_summary": {
+    "answer": "直接回答：在元层对 all 做重新划分：这一问的失败点不在「语言不够」，而在「问式与文本不匹配」——「道是什么」要求一个可划外延的对象，而文本给的是四类关系述谓（生成、反、无为而无不为、不可穷尽），没有给对象。缺的不是一块内容，是分法缺一维：把「道」当对象问「是什么」这一维，与文本实际给出的述谓维，从未被分开摆。整体（问式）与局部（四类述谓）不可通约处正在此：局部凑不成整体，因为整体要的是外延，局部给的是关系。\n\n整合后的回答：\n- 两个已完成的形状在这里是：形状甲——「道是什么」被文本自身的述谓结构（生成、反、无为而无不为、不可穷尽）撑住，定义不可得而述谓可列；形状乙——「道不可说」作为限制而非答案，且这一限制自身是否自相矛盾，两种读法文本都容得下。让这两者正面相撞，撞出的不是「道既不可说又可说」这种折中，而是一个此前不在任一方的东西：述谓的可列与「不可说」的限制并不在同一层面上互相否定，因为四类述谓没有一条在给道划外延，它们各自描述的是道与万物的关系方式；而「不可说」限制的是把道当对象来给外延这一动作。于是「道是什么」这一问的失败点被定位得更窄：不是「道超出语言」，而是「是什么」这个问式预设了一个可给外延的对象，而文本从头到尾没有提供这样一个对象，只提供了关系述谓。这不是新答案，是把问法失败的位置从「语言不够」挪到「问式与文本体裁不匹配」。此处撞出的第三者仅到此为止；再往前一步——道与无、自然、一的关系——两边都未对齐，撞不动。\n\n已确定：\n- 暂无新增确定\n\n未判定/空白：\n- 看清了这是另一个问题（规范判断，不是概念分析），本轮只做问法辨析，不碰；保持到下一轮；状态：悬置\n- 看清了这是下一个可碰的面，但本圈是收束轮，不新开；保持到下一轮；状态：挂着\n\n保留张力：\n- 暂无\n\n残余风险：\n- 「不可说」若被读作全称限制，则与四类述谓直接冲突；本层选择的是弱读法，此选择本身可被反驳。\n- 四类述谓的归类是否穷尽文本，未核。\n- 把失败点归到「问式不匹配」，可能掩盖另一种可能：文本本就不打算被系统化，问式没错，是期待错了。\n\n证伪条件：若能在文本中找到一处给「道」划外延或作种加属差定义的段落，则「问式与文本不匹配」这一判断失效；若能证明「不可说」在文本中确为全称限制且与述谓不冲突，则本层的分层读法需重写。",
+    "answer_ready": false,
+    "answer_quality": "unverified",
+    "answer_source": "v2_composer",
+    "answer_status": "v2_composed_unverified",
+    "answer_contract": {
+      "schema": "dgtf.answer_contract_audit.v1",
+      "policy": "dialectic",
+      "groups": {
+        "整合后的回答": {
+          "ok": true,
+          "hit": "整合",
+          "keywords": [
+            "整合",
+            "整体",
+            "收束",
+            "归纳"
+          ]
+        },
+        "保留的张力/未判定": {
+          "ok": true,
+          "hit": "张力",
+          "keywords": [
+            "张力",
+            "悬置",
+            "未判定",
+            "未知"
+          ]
+        },
+        "残余风险": {
+          "ok": true,
+          "hit": "残余",
+          "keywords": [
+            "残余",
+            "风险",
+            "未交代"
+          ]
+        },
+        "证伪条件": {
+          "ok": true,
+          "hit": "证伪",
+          "keywords": [
+            "证伪",
+            "反例",
+            "推翻"
+          ]
+        }
+      },
+      "coverage": 1.0,
+      "missing": [],
+      "checked_chars": 971,
+      "note": "契约覆盖审计；不证明答案真实/正确"
+    }
+  },
+  "answer_source": "v2_composer",
+  "answer_status": "v2_composed_unverified",
+  "answer_quality": "unverified",
+  "answer_contract": {
+    "schema": "dgtf.answer_contract_audit.v1",
+    "policy": "dialectic",
+    "groups": {
+      "整合后的回答": {
+        "ok": true,
+        "hit": "整合",
+        "keywords": [
+          "整合",
+          "整体",
+          "收束",
+          "归纳"
+        ]
+      },
+      "保留的张力/未判定": {
+        "ok": true,
+        "hit": "张力",
+        "keywords": [
+          "张力",
+          "悬置",
+          "未判定",
+          "未知"
+        ]
+      },
+      "残余风险": {
+        "ok": true,
+        "hit": "残余",
+        "keywords": [
+          "残余",
+          "风险",
+          "未交代"
+        ]
+      },
+      "证伪条件": {
+        "ok": true,
+        "hit": "证伪",
+        "keywords": [
+          "证伪",
+          "反例",
+          "推翻"
+        ]
+      }
+    },
+    "coverage": 1.0,
+    "missing": [],
+    "checked_chars": 971,
+    "note": "契约覆盖审计；不证明答案真实/正确"
+  },
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "看到什么：这一问先卡在问法上——「道是什么」要一个定义，而道在文本里同时是「无名」和「有物混成」，能不能定义取决于「名」指什么，这一点本圈没定。哪些还没看清：道与无、自然、一的关系没碰；「不可说」是不是答案，未判定。我决定不碰什么：不碰道与无、自然、一的关系，因为这是收束轮，新开面会散；保持到下一轮；状态挂着。与问题相处的姿态：不把它钉成一道待答题，先让它作为处境放着——问法本身是问题的一部分，先看清在问什么，再谈答不答得上。",
+        "answer_sha": "63790ad19435ac6c",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 14,
+          "amps": 3,
+          "threads": 0,
+          "suspensions": 2
+        },
+        "stop_reason": "",
+        "trace_id": "layer-0"
+      },
+      "1": {
+        "layer": "1",
+        "answer": "这一问卡在问法上，不在答案上。「道是什么」要定义，而文本同时说它无名、又说它有物混成。可判定的是：文本给的是四类述谓（生成、反、无为而无不为、不可穷尽），不是定义，不能反推什么不是道。「道不可说」是限制不是答案，且它自身是否自相矛盾，两种读法文本都容得下，本圈未定。道与无、自然、一的关系没碰，挂着。",
+        "answer_sha": "8e0f311ddd84a0ea",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 6,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "",
+        "trace_id": "layer-1"
+      },
+      "both": {
+        "layer": "both",
+        "answer": "两边相撞后，撞出的不是折中，而是把「道是什么」的失败点从「语言不够」挪到「问式与文本不匹配」：文本给的是四类关系述谓，没给可划外延的对象，而「是什么」要求后者。「不可说」限制的是给外延这个动作，不是一切言说，故与述谓不同层、不直接矛盾——代价是「不可说」不能读作全称限制。再往前（道与无、自然、一）两边未对齐，此处未生。",
+        "answer_sha": "999753fac308a5c4",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 2,
+          "suspensions": 0
+        },
+        "stop_reason": "",
+        "trace_id": "layer-both"
+      },
+      "all": {
+        "layer": "all",
+        "answer": "元层重新划分：不是内容再撞一遍，是指出「道是什么」缺的那一维——问式要外延，文本给述谓，两者从未被分开摆。整体（要定义）与局部（四类关系述谓）不可通约：局部凑不成整体。可定的是：文本给述谓不给外延，「不可说」限制的是给外延这个动作。未定的是：道与无、自然、一的关系，此处未生，如实挂着。",
+        "answer_sha": "8d881e0cef6fa286",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "",
+        "trace_id": "layer-all"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "policy": "",
+      "route_goal": "",
+      "answer": "直接回答：在元层对 all 做重新划分：这一问的失败点不在「语言不够」，而在「问式与文本不匹配」——「道是什么」要求一个可划外延的对象，而文本给的是四类关系述谓（生成、反、无为而无不为、不可穷尽），没有给对象。缺的不是一块内容，是分法缺一维：把「道」当对象问「是什么」这一维，与文本实际给出的述谓维，从未被分开摆。整体（问式）与局部（四类述谓）不可通约处正在此：局部凑不成整体，因为整体要的是外延，局部给的是关系。\n\n整合后的回答：\n- 两个已完成的形状在这里是：形状甲——「道是什么」被文本自身的述谓结构（生成、反、无为而无不为、不可穷尽）撑住，定义不可得而述谓可列；形状乙——「道不可说」作为限制而非答案，且这一限制自身是否自相矛盾，两种读法文本都容得下。让这两者正面相撞，撞出的不是「道既不可说又可说」这种折中，而是一个此前不在任一方的东西：述谓的可列与「不可说」的限制并不在同一层面上互相否定，因为四类述谓没有一条在给道划外延，它们各自描述的是道与万物的关系方式；而「不可说」限制的是把道当对象来给外延这一动作。于是「道是什么」这一问的失败点被定位得更窄：不是「道超出语言」，而是「是什么」这个问式预设了一个可给外延的对象，而文本从头到尾没有提供这样一个对象，只提供了关系述谓。这不是新答案，是把问法失败的位置从「语言不够」挪到「问式与文本体裁不匹配」。此处撞出的第三者仅到此为止；再往前一步——道与无、自然、一的关系——两边都未对齐，撞不动。\n\n已确定：\n- 暂无新增确定\n\n未判定/空白：\n- 看清了这是另一个问题（规范判断，不是概念分析），本轮只做问法辨析，不碰；保持到下一轮；状态：悬置\n- 看清了这是下一个可碰的面，但本圈是收束轮，不新开；保持到下一轮；状态：挂着\n\n保留张力：\n- 暂无\n\n残余风险：\n- 「不可说」若被读作全称限制，则与四类述谓直接冲突；本层选择的是弱读法，此选择本身可被反驳。\n- 四类述谓的归类是否穷尽文本，未核。\n- 把失败点归到「问式不匹配」，可能掩盖另一种可能：文本本就不打算被系统化，问式没错，是期待错了。\n\n证伪条件：若能在文本中找到一处给「道」划外延或作种加属差定义的段落，则「问式与文本不匹配」这一判断失效；若能证明「不可说」在文本中确为全称限制且与述谓不冲突，则本层的分层读法需重写。",
+      "answer_sha": "749d29406e95f845",
+      "answer_source": "v2_composer",
+      "answer_status": "v2_composed_unverified",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "status": "partial_route",
+      "contract": {},
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "groups": {
+          "整合后的回答": {
+            "ok": true,
+            "hit": "整合",
+            "keywords": [
+              "整合",
+              "整体",
+              "收束",
+              "归纳"
+            ]
+          },
+          "保留的张力/未判定": {
+            "ok": true,
+            "hit": "张力",
+            "keywords": [
+              "张力",
+              "悬置",
+              "未判定",
+              "未知"
+            ]
+          },
+          "残余风险": {
+            "ok": true,
+            "hit": "残余",
+            "keywords": [
+              "残余",
+              "风险",
+              "未交代"
+            ]
+          },
+          "证伪条件": {
+            "ok": true,
+            "hit": "证伪",
+            "keywords": [
+              "证伪",
+              "反例",
+              "推翻"
+            ]
+          }
+        },
+        "coverage": 1.0,
+        "missing": [],
+        "checked_chars": 971,
+        "note": "契约覆盖审计；不证明答案真实/正确"
+      },
+      "completed_at": "2026-11-09T03:57:19",
+      "trace_id": "route"
+    },
+    "convergence_answer": {},
+    "stop_answer": {},
+    "final": {
+      "answer": "直接回答：在元层对 all 做重新划分：这一问的失败点不在「语言不够」，而在「问式与文本不匹配」——「道是什么」要求一个可划外延的对象，而文本给的是四类关系述谓（生成、反、无为而无不为、不可穷尽），没有给对象。缺的不是一块内容，是分法缺一维：把「道」当对象问「是什么」这一维，与文本实际给出的述谓维，从未被分开摆。整体（问式）与局部（四类述谓）不可通约处正在此：局部凑不成整体，因为整体要的是外延，局部给的是关系。\n\n整合后的回答：\n- 两个已完成的形状在这里是：形状甲——「道是什么」被文本自身的述谓结构（生成、反、无为而无不为、不可穷尽）撑住，定义不可得而述谓可列；形状乙——「道不可说」作为限制而非答案，且这一限制自身是否自相矛盾，两种读法文本都容得下。让这两者正面相撞，撞出的不是「道既不可说又可说」这种折中，而是一个此前不在任一方的东西：述谓的可列与「不可说」的限制并不在同一层面上互相否定，因为四类述谓没有一条在给道划外延，它们各自描述的是道与万物的关系方式；而「不可说」限制的是把道当对象来给外延这一动作。于是「道是什么」这一问的失败点被定位得更窄：不是「道超出语言」，而是「是什么」这个问式预设了一个可给外延的对象，而文本从头到尾没有提供这样一个对象，只提供了关系述谓。这不是新答案，是把问法失败的位置从「语言不够」挪到「问式与文本体裁不匹配」。此处撞出的第三者仅到此为止；再往前一步——道与无、自然、一的关系——两边都未对齐，撞不动。\n\n已确定：\n- 暂无新增确定\n\n未判定/空白：\n- 看清了这是另一个问题（规范判断，不是概念分析），本轮只做问法辨析，不碰；保持到下一轮；状态：悬置\n- 看清了这是下一个可碰的面，但本圈是收束轮，不新开；保持到下一轮；状态：挂着\n\n保留张力：\n- 暂无\n\n残余风险：\n- 「不可说」若被读作全称限制，则与四类述谓直接冲突；本层选择的是弱读法，此选择本身可被反驳。\n- 四类述谓的归类是否穷尽文本，未核。\n- 把失败点归到「问式不匹配」，可能掩盖另一种可能：文本本就不打算被系统化，问式没错，是期待错了。\n\n证伪条件：若能在文本中找到一处给「道」划外延或作种加属差定义的段落，则「问式与文本不匹配」这一判断失效；若能证明「不可说」在文本中确为全称限制且与述谓不冲突，则本层的分层读法需重写。",
+      "answer_sha": "749d29406e95f845",
+      "answer_source": "v2_composer",
+      "answer_status": "v2_composed_unverified",
+      "answer_ready": false,
+      "answer_quality": "unverified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-09T03:57:19",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 2,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-09T03:57:19",
+        "answer_sha": "63790ad19435ac6c",
+        "counts": {
+          "candidates": 14,
+          "amps": 3,
+          "threads": 0,
+          "suspensions": 2
+        }
+      },
+      {
+        "seq": 3,
+        "layer": "1",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-09T03:57:19",
+        "answer_sha": "8e0f311ddd84a0ea",
+        "counts": {
+          "candidates": 6,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 4,
+        "layer": "both",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-09T03:57:19",
+        "answer_sha": "999753fac308a5c4",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 2,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 5,
+        "layer": "all",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-09T03:57:19",
+        "answer_sha": "8d881e0cef6fa286",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 6,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-09T03:57:19",
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "answer_sha": "749d29406e95f845"
+      }
+    ],
+    "trace_n": 6,
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "built_at": "2026-11-09T03:57:19"
+  },
+  "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+  ],
+  "solve_decision": {},
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 971,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "fail"
+    },
+    "ai": {
+      "dsh": {
+        "label": "partial",
+        "reason": "答案对“道是什么”作了问式辨析并给出关系述谓的整合解释，但未直接给出道的定义或明确结论，属于部分回应。"
+      },
+      "qwen": {
+        "label": "partial",
+        "reason": "答案对提问方式做了元层辨析，指出“道是什么”预设外延而文本只给关系述谓，但未正面给出“道”的实质回答，仅部分回应问题。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "partial",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "fail",
+      "self_eval": {
+        "label": "partial",
+        "reason": "该答案只在元层辨析了问式，没有正面给出「道」的实质回答，因此属于部分回应。",
+        "explicit": true
+      },
+      "reason": "规则验证因没有证据而被判为 fail，AI 双评因 qwen 回退到 dsh-deepseek 而失去独立性，外部基准又误用了与题面无关的数学基准 GSM8K，所以这三项既不完整也不一致，无法支撑通过。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-374a3db3-7acf-451a-987d-715934850202",
+      "completed_at": "2026-11-09T03:57:40"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-09T03:57:40"
+  },
+  "artifact_trace": {},
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 971,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "fail"
+      },
+      "ai": {
+        "dsh": {
+          "label": "partial",
+          "reason": "答案对“道是什么”作了问式辨析并给出关系述谓的整合解释，但未直接给出道的定义或明确结论，属于部分回应。"
+        },
+        "qwen": {
+          "label": "partial",
+          "reason": "答案对提问方式做了元层辨析，指出“道是什么”预设外延而文本只给关系述谓，但未正面给出“道”的实质回答，仅部分回应问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "partial",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "fail",
+        "self_eval": {
+          "label": "partial",
+          "reason": "该答案只在元层辨析了问式，没有正面给出「道」的实质回答，因此属于部分回应。",
+          "explicit": true
+        },
+        "reason": "规则验证因没有证据而被判为 fail，AI 双评因 qwen 回退到 dsh-deepseek 而失去独立性，外部基准又误用了与题面无关的数学基准 GSM8K，所以这三项既不完整也不一致，无法支撑通过。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-374a3db3-7acf-451a-987d-715934850202",
+        "completed_at": "2026-11-09T03:57:40"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-09T03:57:40"
+    },
+    "ai": {
+      "status": "partial",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "partial",
+          "reason": "答案对“道是什么”作了问式辨析并给出关系述谓的整合解释，但未直接给出道的定义或明确结论，属于部分回应。"
+        },
+        "qwen": {
+          "label": "partial",
+          "reason": "答案对提问方式做了元层辨析，指出“道是什么”预设外延而文本只给关系述谓，但未正面给出“道”的实质回答，仅部分回应问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "signed",
+  "reviewer": "aL",
+  "label": "partial",
+  "comment": "很好，还可以继续完善",
+  "signed_at": "2026-11-09T04:42:52",
+  "trusted_timestamp": {
+    "status": "rfc3161_verified",
+    "trusted": true,
+    "provider": "rfc3161",
+    "timestamp_utc": "2026-11-08T20:42:54+00:00",
+    "tsa_url": "https://freetsa.org/tsr",
+    "chain_ok": true,
+    "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验"
+  },
+  "signature": {
+    "alg": "ed25519-human",
+    "key_id": "cdaf44bdf79f462f",
+    "reviewer_hash": "0ee102f67c209e6c"
+  },
+  "human_quality": "human_partial",
+  "human_ready": false,
+  "record_hash": "2f6171801abacabd02a0926d3b3d20ea30959d46da1440d3311781f6d2c3269e"
+}
