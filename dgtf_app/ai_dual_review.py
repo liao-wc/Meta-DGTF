@@ -169,6 +169,9 @@ def run_cycle():
             continue
         if not pack.get("question") or not _answer(pack):
             continue
+        if (pack.get("external_validation") or {}).get("external_validation_completed"):
+            seen.add(p.name)
+            continue
         rid = str(pack.get("id") or p.stem)
         if rid in _DONE:
             continue

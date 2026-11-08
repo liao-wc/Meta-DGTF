@@ -38,6 +38,10 @@ def _combined_modules(pack: dict) -> dict:
     rid = str(p.get("id") or "")
     ai = {"status": "not_run", "note": "该产物未进入AI双评批次"}
     try:
+        _direct_ai = rules.get("ai") if isinstance(rules, dict) else None
+        if isinstance(_direct_ai, dict) and (_direct_ai.get("dsh") or _direct_ai.get("qwen")):
+            ai = {"status": rules.get("status"), "authority": rules.get("authority"),
+                  "ai": _direct_ai}
         val = _json_file("docs/external_validation_latest.json")
         for r in val.get("rows") or []:
             if str(r.get("case_id") or "") == rid:
@@ -48,7 +52,9 @@ def _combined_modules(pack: dict) -> dict:
         pass
     bench = {"status": "not_matched", "note": "该产物未匹配到基准记录"}
     try:
-        _bv = rules.get("benchmark") if isinstance(rules, dict) else None
+        _bv = (rules.get("benchmark") if isinstance(rules, dict) else None)
+        if not isinstance(_bv, dict):
+            _bv = None
         if isinstance(_bv, dict):
             bench = {"status": "external_reference", "source": _bv.get("source"),
                      "n": _bv.get("n"), "pass": _bv.get("pass"),

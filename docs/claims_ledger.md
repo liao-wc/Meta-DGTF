@@ -548,3 +548,4 @@
 | C541 | 全局截图：App运行期Ctrl+Alt+A注册系统热键，浏览器内外均生效 | test | docs/global_hotkey_latest.json | mechanism |
 | C542 | 库排序：最新入库在前、入库时间、来源可点击；签署逐题明细 | test | docs/library_sort_latest.json | mechanism |
 | C543 | AI双评全自动：App服务每120s评审新产物，DSH+Qwen，基线不回填 | test | docs/external_libs/ai.json | mechanism |
+| C544 | 外部验证层在引擎产物生成时完成规则+AI双评+外部基准后才创建人类签署 | test | docs/external_pipeline_latest.json | mechanism |

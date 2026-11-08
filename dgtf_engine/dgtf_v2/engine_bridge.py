@@ -60,10 +60,14 @@ def enrich_oracle_panel(result: dict) -> dict:
         except Exception:  # noqa: BLE001
             pass
         try:
-            from dgtf_v2.external_validation import auto_validate as _aev
-            result["external_validation"] = _aev(result)
+            from dgtf_v2.external_pipeline import validate_at_generation as _ext_pipeline
+            _ext_pipeline(result)
         except Exception:  # noqa: BLE001
-            pass
+            try:
+                from dgtf_v2.external_validation import auto_validate as _aev
+                result["external_validation"] = _aev(result)
+            except Exception:  # noqa: BLE001
+                pass
     except Exception:  # noqa: BLE001
         pass
     return result
