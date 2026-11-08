@@ -13,6 +13,7 @@ LayerExecutor 适配器提供。Phase 1 只要求：
 """
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field
 from typing import Any, Dict, Iterable, Optional, Protocol
 
@@ -181,6 +182,23 @@ class V2AnswerComposer:
                 cls._strings(v, out, depth + 1)
         return out
 
+    @staticmethod
+    def _dedup(xs):
+        out = []
+        seen = set()
+        for x in (xs or []):
+            s = str(x or "").strip()
+            k = "".join(s.split())
+            if not s or k in seen:
+                continue
+            seen.add(k)
+            out.append(s)
+        return out
+
+    @classmethod
+    def _same_text(cls, a, b) -> bool:
+        return "".join(str(a or "").split()) == "".join(str(b or "").split())
+
     def compose(self, question: str, views: dict,
                 policy: str = "dialectic") -> dict:
         views = views or {}
@@ -198,8 +216,7 @@ class V2AnswerComposer:
 
         direct = self._first(
             closure.get("decision"), closure.get("answer"),
-            both_v.get("synthesis"), both_v.get("collision"),
-            all_v.get("collision"),
+            both_v.get("synthesis"), both_v.get("collision"), all_v.get("collision"),
             ((one_v.get("answer_set") or [{}])[0].get("answer")
              if isinstance((one_v.get("answer_set") or [{}])[0], dict) else ""),
         )
@@ -217,16 +234,24 @@ class V2AnswerComposer:
         if not direct:
             direct = "当前四层没有给出可直接判定的答案；只能报告已确定的部分、未判定部分与残余风险。"
 
+        integrated = self._first(both_v.get("synthesis"), both_v.get("collision"))
+        if integrated and (self._same_text(integrated, direct)
+                           or self._same_text(integrated, direct[:len(integrated)])):
+            integrated = ""
+        if integrated and direct.startswith(integrated):
+            integrated = ""
+
         known = []
-        if closure.get("decision"):
+        if closure.get("decision") and not self._same_text(closure.get("decision"), direct):
             known.append(self._s(closure.get("decision"), 600))
         if graph.get("defeated"):
             known.append("被驳倒：" + "、".join(map(str, graph["defeated"][:5])))
         for a in (one_v.get("answer_set") or [])[:6]:
             if isinstance(a, dict) and a.get("answer"):
-                known.append("%s：%s" % (a.get("id") or "子问题", self._s(a.get("answer"), 500)))
-        if not known:
-            known = ["四层已执行，但未形成确定性结论"]
+                t = self._s(a.get("answer"), 500)
+                if not self._same_text(t, direct) and not any(self._same_text(t, k) for k in known):
+                    known.append("%s：%s" % (a.get("id") or "子问题", t))
+        known = self._dedup(known)[:8]
 
         unknown = []
         for a in (one_v.get("abstentions") or [])[:5]:
@@ -240,17 +265,42 @@ class V2AnswerComposer:
         for s in (zero_v.get("suspensions") or [])[:5]:
             if isinstance(s, dict):
                 unknown.append(self._s(s.get("reason") or s.get("target"), 300))
-        unknown = [x for x in unknown if x]
+        unknown = self._dedup([x for x in unknown if x])[:8]
 
         tensions = []
-        for t in (both_v.get("tension_set") or [])[:5]:
+        for t in (both_v.get("tension_set") or [])[:6]:
             if isinstance(t, dict):
-                tensions.append(self._s(t.get("claim_a") or t.get("id") or t, 300))
+                a = self._s(t.get("claim_a") or t.get("a") or t.get("left"), 260)
+                b = self._s(t.get("claim_b") or t.get("b") or t.get("right"), 260)
+                if a and b:
+                    tensions.append("%s ↔ %s" % (a, b))
+                else:
+                    tensions.append(self._s(t.get("name") or t.get("desc") or t, 300))
+            else:
+                tensions.append(self._s(t, 300))
+        # all 层的残余张力也进入张力段，而不是只当风险
+        for t in (all_v.get("tensions") or [])[:4]:
+            tensions.append(self._s(t, 300) if not isinstance(t, dict) else
+                            self._s(t.get("name") or t.get("desc") or t, 300))
+        if not tensions:
+            # 从对撞/沉淀文本中抽取真正的的张力记录，避免默认“暂无”。
+            import re as _re
+            for _key in ("_ing_text", "_he_text"):
+                _blob = str(both_v.get(_key) or all_v.get(_key) or "")
+                for _ln in _re.split(r"[\n。；]", _blob):
+                    _ln = _ln.strip()
+                    if len(_ln) < 12:
+                        continue
+                    if any(_m in _ln for _m in ("撞不动", "&", "张力", "不可通约", "矛盾", "冲突")):
+                        tensions.append(_ln[:300])
+        tensions = self._dedup([x for x in tensions if x])[:6]
+
         residual = []
         for r in (all_v.get("residual_risks") or closure.get("residual_risks") or [])[:6]:
             residual.append(self._s(r, 500))
         if not residual:
             residual = ["尚无外部证据闭环，结论仍可能被新证据推翻"]
+        residual = self._dedup(residual)[:6]
 
         falsifier = self._first(
             closure.get("what_would_change_my_mind"),
@@ -258,14 +308,15 @@ class V2AnswerComposer:
             "若出现与当前直接回答相矛盾的可观察证据，或关键未判定项被证实，本回答应被推翻。",
         )
 
-        parts = ["直接回答：" + direct, "", "整合后的回答：", "- " + self._s(direct, 1200), "", "已确定："]
-        parts += ["- " + x for x in known[:8]] or ["- 暂无"]
-        parts += ["", "未判定/空白："]
-        parts += ["- " + x for x in unknown[:8]] or ["- 暂无"]
-        parts += ["", "保留张力："]
-        parts += ["- " + x for x in tensions[:6]] or ["- 暂无"]
-        parts += ["", "残余风险："]
-        parts += ["- " + x for x in residual[:6]]
+        parts = ["直接回答：" + direct, ""]
+        if integrated:
+            parts += ["整合后的回答：", "- " + integrated, ""]
+        else:
+            parts += ["整合后的回答：", "- 与直接回答一致，不重复。", ""]
+        parts += ["已确定："] + (["- " + x for x in known] or ["- 暂无新增确定"])
+        parts += ["", "未判定/空白："] + (["- " + x for x in unknown] or ["- 暂无"])
+        parts += ["", "保留张力："] + (["- " + x for x in tensions] or ["- 暂无"])
+        parts += ["", "残余风险："] + ["- " + x for x in residual]
         parts += ["", "证伪条件：" + falsifier]
         answer = "\n".join(parts).strip()
 
@@ -290,32 +341,24 @@ class V2AnswerComposer:
             "answer_ready": False,
             "answer_quality": "unverified",
             "answer_audit": audit,
+            "dedup": {"integrated_removed": not bool(integrated),
+                      "known_n": len(known), "unknown_n": len(unknown),
+                      "tension_n": len(tensions)},
             "note": "Phase 2: V2 assembles final answer from layer results; no new facts",
         }
-
-
-# -*- coding: utf-8 -*-
-"""V2 原生四层执行器（Phase 3，opt-in）。
-
-不调用 V1 的 _run_layer；直接由 V2ExecutionPlane 发 prompt、解析 JSON、
-构造 View/Pool。默认不替换 adapter，只有 scheduler.v2.execution_plane=native 时启用。
-"""
-import json
-import sys
-from typing import Any
 
 
 def _parse_json_obj(raw):
     import json as _j
     import re as _re
     s = str(raw or "").strip()
-    s = _re.sub(r"^\x60\x60\x60(?:json)?\s*", "", s, flags=_re.I)
-    s = _re.sub(r"\s*\x60\x60\x60$", "", s)
+    s = _re.sub(r"^```(?:json)?s*", "", s, flags=_re.I)
+    s = _re.sub(r"s*```$", "", s)
     try:
         d = _j.loads(s)
         return d if isinstance(d, dict) else {}
     except Exception:  # noqa: BLE001
-        m = _re.search(r"\{.*\}", s, _re.S)
+        m = _re.search(r"{.*}", s, _re.S)
         if not m:
             return {}
         try:
@@ -323,33 +366,6 @@ def _parse_json_obj(raw):
             return d if isinstance(d, dict) else {}
         except Exception:  # noqa: BLE001
             return {}
-
-
-_NATIVE_PROMPTS = {
-    "0": (
-        "你是 V2 执行平面的修行层生成器。只输出 JSON，不要解释。",
-        '{"candidates":[{"desc":"..."}],"amps":[{"desc":"..."}],'
-        '"suspensions":[{"target":"...","reason":"..."}],"rendered":"本层摘要"}',
-    ),
-    "1": (
-        "你是 V2 执行平面的研究层生成器。只输出 JSON，不要解释。",
-        '{"answer_set":[{"id":"Q1","question":"...","label":"decidable|partial|undecidable",'
-        '"answer":"...","citations":["..."]}],"abstentions":[],"coverage":0.0,'
-        '"citations":[],"debt_set":[],"rendered":"本层摘要"}',
-    ),
-    "both": (
-        "你是 V2 执行平面的对撞层生成器。只输出 JSON，不要解释。",
-        '{"synthesis":"...","claims":[{"id":"C1","text":"..."}],'
-        '"attacks":[],"defeated":[],"undecided":[],'
-        '"tension_set":[],"rendered":"本层摘要"}',
-    ),
-    "all": (
-        "你是 V2 执行平面的元层生成器。只输出 JSON，不要解释。",
-        '{"closure":{"decision":"<用一句话直接回答原问题，不要写占位词>","actions":[],"not_do":[],'
-        '"residual_risks":[],"confidence":0.0,'
-        '"what_would_change_my_mind":"..."},"rendered":"本层摘要"}',
-    ),
-}
 
 
 class V2NativeLayerExecutor:
@@ -423,9 +439,12 @@ class V2NativeLayerExecutor:
 class V2StandaloneLayerExecutor:
     """B 收口：不依赖 V1 引擎的 standalone 层执行器。"""
 
-    def __init__(self, llm: Any, use_v1_prompts: bool = True):
+    def __init__(self, llm: Any, use_v1_prompts: bool = True,
+                 guard_retry: bool = True, prompt_chain: bool = True):
         self.llm = llm
         self.use_v1_prompts = bool(use_v1_prompts)
+        self.guard_retry = bool(guard_retry)
+        self.prompt_chain = bool(prompt_chain)
         self.pools: dict[str, dict] = {}
 
     @staticmethod
@@ -461,6 +480,10 @@ class V2StandaloneLayerExecutor:
             out["_answer_audit"] = dict(b.get("_answer_audit") or {})
         if b.get("_domain_audit"):
             out["_domain_audit"] = dict(b.get("_domain_audit") or {})
+        for _k in ("_judge", "_probes", "_ing_text", "_he_text", "_chain",
+                   "_guard_retry"):
+            if b.get(_k):
+                out[_k] = b.get(_k)
         return out
 
     def execute_round(self, entry: str, round_no: int, prior: dict,
@@ -505,8 +528,40 @@ class V2StandaloneLayerExecutor:
                     data["_domain_audit"] = {
                         "domain": detect_domain(ctx.get("question") or ""),
                         "audit": audit_domain(detect_domain(ctx.get("question") or ""), _txt)}
+                    # Guard 自动修复/重试：只重试一次，不新增事实。
+                    _issues = []
+                    if not data.get("_guard", {}).get("ok", True):
+                        _issues.append("缺少契约字段：%s" % (
+                            data.get("_guard", {}).get("missing") or []))
+                    if not data.get("_answer_audit", {}).get("ok", True):
+                        _issues.append("反漂亮/重复检查未通过：%s" % (
+                            data.get("_answer_audit") or {}))
+                    if _issues and self.guard_retry:
+                        from dgtf_v2.v2_prompt_port import (build_repair_prompt,
+                                                            PHASES as _PH)
+                        _sys, _usr = build_repair_prompt(
+                            entry, data, _issues,
+                            str(ctx.get("question") or ""),
+                            _PH[entry].schema)
+                        _raw2 = self.llm.call(
+                            _sys, _usr, 0.2, 1800, json_mode=True,
+                            stage="v2_standalone_%s_repair" % entry,
+                            cost_stage="v2_standalone_%s" % entry,
+                            images=ctx.get("images"), tools=ctx.get("tools"))
+                        _rep = _parse_json_obj(_raw2)
+                        if _rep:
+                            data = self._merge(entry, data, _rep)
+                            _txt2 = str(data.get("rendered") or data.get("synthesis") or
+                                        str((data.get("closure") or {}).get("decision") or ""))
+                            data["_guard"] = validate_layer_data(entry, data)
+                            data["_answer_audit"] = audit_answer(_txt2)
+                        data["_guard_retry"] = {"attempted": True,
+                                                "issues": _issues,
+                                                "ok": bool(data.get("_guard", {}).get("ok"))}
                 except Exception:  # noqa: BLE001
                     pass
+                if self.prompt_chain and int(round_no) >= int(_total):
+                    self._run_prompt_chain(entry, data, ctx)
                 return data
         # fallback：短 JSON 模板
         system, schema = _NATIVE_PROMPTS.get(
@@ -525,6 +580,60 @@ class V2StandaloneLayerExecutor:
                             images=ctx.get("images"),
                             tools=ctx.get("tools"))
         return _parse_json_obj(raw)
+
+    def _run_prompt_chain(self, entry: str, data: dict, ctx: dict) -> None:
+        """Judge → Ing → He → Probe 的最终轮阶段链（只在末圈跑）。"""
+        try:
+            from dgtf_v2.v2_prompt_port import (build_he_prompt, build_ing_prompt,
+                                                build_judge_prompt,
+                                                build_probe_prompt)
+            _trace = []
+            _q = str(ctx.get("question") or "")
+            _up = str(ctx.get("upstream_text") or "")
+            if entry in ("0", "1"):
+                _cands = list(data.get("candidates") or [])
+                if not _cands:
+                    _cands = list(data.get("answer_set") or [])
+                _sys, _usr = build_judge_prompt(_cands, _q)
+                _raw = self.llm.call(_sys, _usr, 0.2, 1400, json_mode=True,
+                                     stage="v2_chain_judge_%s" % entry,
+                                     cost_stage="v2_chain")
+                _j = _parse_json_obj(_raw)
+                data["_judge"] = _j
+                _trace.append({"stage": "judge", "ok": bool(_j)})
+            if entry in ("both", "all"):
+                _sys, _usr = build_ing_prompt(
+                    _up, list(data.get("candidates") or []), _q)
+                _raw = self.llm.call(_sys, _usr, 0.4, 2200,
+                                     stage="v2_chain_ing_%s" % entry,
+                                     cost_stage="v2_chain")
+                data["_ing_text"] = str(_raw or "")[:4000]
+                _trace.append({"stage": "ing", "chars": len(data["_ing_text"])})
+            if entry == "all":
+                _collision = (str(data.get("synthesis") or "") or
+                              str((data.get("closure") or {}).get("decision") or "") or
+                              _up)
+                _sys, _usr = build_he_prompt(_collision, _q)
+                _raw = self.llm.call(_sys, _usr, 0.4, 2200,
+                                     stage="v2_chain_he",
+                                     cost_stage="v2_chain")
+                data["_he_text"] = str(_raw or "")[:4000]
+                _trace.append({"stage": "he", "chars": len(data["_he_text"])})
+                _gaps = json.dumps({
+                    "residual_risks": data.get("residual_risks") or [],
+                    "suspensions": data.get("suspensions") or [],
+                    "decision": (data.get("closure") or {}).get("decision") or "",
+                }, ensure_ascii=False)
+                _sys, _usr = build_probe_prompt(entry, _gaps, _q)
+                _raw = self.llm.call(_sys, _usr, 0.3, 1600, json_mode=True,
+                                     stage="v2_chain_probe",
+                                     cost_stage="v2_chain")
+                data["_probes"] = _parse_json_obj(_raw)
+                _trace.append({"stage": "probe", "ok": bool(data["_probes"])})
+            data["_chain"] = _trace
+        except Exception as exc:  # noqa: BLE001
+            data["_chain"] = [{"stage": "error", "error": "%s: %s" % (
+                type(exc).__name__, exc)}]
 
     def merge_round(self, entry: str, aggregate: dict, round_data: dict) -> dict:
         return self._merge(entry, aggregate, round_data)
@@ -545,6 +654,16 @@ class V2StandaloneLayerExecutor:
             view["_answer_audit"] = dict(data.get("_answer_audit") or {})
         if data.get("_domain_audit"):
             view["_domain_audit"] = dict(data.get("_domain_audit") or {})
+        if data.get("_guard_retry"):
+            view["_guard_retry"] = dict(data.get("_guard_retry") or {})
+        for _k in ("_judge", "_probes"):
+            if data.get(_k):
+                view[_k] = data.get(_k)
+        for _k in ("_ing_text", "_he_text"):
+            if data.get(_k):
+                view[_k] = str(data.get(_k))[:4000]
+        if data.get("_chain"):
+            view["_chain"] = list(data.get("_chain") or [])
         if entry == "0":
             view.update(candidates=list(data.get("candidates") or []),
                         amps=list(data.get("amps") or []),

@@ -168,7 +168,7 @@ DOMAIN_POLICIES = {
         ("把推断写成事实", "用漂亮话代替判断"),
         "先分断言类型，再给证据与边界。"),
     "environment": DomainPolicy(
-        "environment", "环境", ("气候", "环境", "碳排放", "生态", "污染", "生物多样性"),
+        "environment", "环境", ("气候", "环境", "碳排放", "碳", "生态", "污染", "生物多样性", "边境调节", "CBAM"),
         ("优先官方观测/IPCC/同行评审", "区分观测、归因、政策承诺、执行结果"),
         ("单年与长期均值分开", "给指标/基线/时空边界", "说明政策工具与代价"),
         ("把单年越线等同于长期目标失守", "把相关性写成因果"),
@@ -180,7 +180,7 @@ DOMAIN_POLICIES = {
         ("把孤证写成定论", "把后世叙述当一手史料"),
         "历史意义要分层：单点补证 / 区域网络 / 宏观叙事。"),
     "philosophy": DomainPolicy(
-        "philosophy", "哲学", ("哲学", "本体", "伦理", "道", "儒", "佛", "正义", "意识", "存在"),
+        "philosophy", "哲学", ("哲学", "本体", "伦理", "道", "儒", "佛", "正义", "意识", "存在", "自由意志", "决定论", "相容", "形而上学"),
         ("区分文本考据/概念分析/规范判断", "对相反立场做最强化解释"),
         ("概念区分", "不可判定与尚未判定分开", "给可反驳条件"),
         ("把立场偏好写成事实", "用不可证伪断言收尾"),
@@ -371,7 +371,8 @@ B. undecidable_product：不可判定子问题的结构揭示。
 
 PROBE_SYSTEM = """你是【探针生成器】。按本层缺口生成 1-3 条探针：
 每条写清下一步做什么、会显形什么、如何被证伪。
-禁止“进一步展开/继续深入”这种空探针。"""
+禁止“进一步展开/继续深入”这种空探针。
+严格输出 JSON：{"probes":[{"action":"...","would_reveal":"...","falsifier":"..."}]}"""
 
 
 def build_judge_prompt(candidates: list, question: str = "") -> tuple[str, str]:
@@ -402,3 +403,20 @@ def prompt_meta() -> dict:
             "domains": {k: v.name for k, v in DOMAIN_POLICIES.items()},
             "guards": ["layer_data", "answer", "domain"],
             "special": ["judge", "ing", "he", "probe"]}
+
+# Guard 触发修复的 prompt 与重试入口。
+import json as _repair_json
+
+REPAIR_SYSTEM = """你是 V2 产物修复器。只修复 JSON 契约与明显质量问题，
+不新增事实，不改变原判定的证据边界。严格只输出修复后的 JSON。"""
+
+
+def build_repair_prompt(entry: str, data: dict, issues: list,
+                        question: str, schema: str) -> tuple[str, str]:
+    payload = json.dumps(data or {}, ensure_ascii=False)[:9000]
+    user = ("【问题】\n%s\n\n【层】%s\n【必须修复】\n%s\n\n"
+            "【原 JSON】\n%s\n\n【目标 schema】\n%s\n\n"
+            "要求：仍输出同一层 JSON；不得编造证据；不新增原数据没有的实体。"
+            % (question, entry, "\n".join("- " + str(x) for x in (issues or [])),
+               payload, schema))
+    return REPAIR_SYSTEM, user
