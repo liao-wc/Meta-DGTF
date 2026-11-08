@@ -1,6 +1,6 @@
 {
   "schema": "dgtf.task_profile_accuracy.v1",
-  "generated_at": "2026-11-08T16:10:47",
+  "generated_at": "2026-11-08T16:17:01",
   "n": 60,
   "domain_accuracy": 0.367,
   "complexity_accuracy": 0.45,

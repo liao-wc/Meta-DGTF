@@ -1,0 +1,61 @@
+# -*- coding: utf-8 -*-
+"""闭合选择题独立求解器：逐项排除，返回单一选项。不参与事实 verified 混用。"""
+from __future__ import annotations
+import json, os, re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+
+
+def _load_env():
+    p = ROOT / ".env"
+    if not p.is_file():
+        return
+    for line in p.read_text(encoding="utf-8", errors="ignore").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+
+
+def _options(question: str) -> list:
+    q = str(question or "")
+    out = []
+    for letter in "ABCD":
+        m = re.search(r"(?:^|\n)" + letter + r"[\.、]\s*(.+)", q)
+        if m:
+            out.append((letter, m.group(1).strip()))
+    return out
+
+
+def solve(question: str) -> dict:
+    opts = _options(question)
+    if len(opts) < 4:
+        return {"ok": False, "reason": "options_not_found"}
+    _load_env()
+    key = os.getenv("DGTF_API_KEY") or os.getenv("DEEPSEEK_API_KEY") or ""
+    base = os.getenv("DGTF_BASE_URL") or os.getenv("DEEPSEEK_BASE_URL") or "https://api.deepseek.com/v1"
+    if not key:
+        return {"ok": False, "reason": "no_api_key"}
+    try:
+        from openai import OpenAI
+        cli = OpenAI(api_key=key, base_url=base, timeout=60)
+        q = str(question or "").split("\n请只输出最终选项字母")[0]
+        user = ("逐项检查每个选项，排除错误项，再给出一个最终选项。只输出 JSON："
+                '{"answer":"A|B|C|D","reason":"一句话","eliminated":{"A":"...","B":"...","C":"...","D":"..."}}。'
+                "\n\n【题目】\n" + q)
+        r = cli.chat.completions.create(
+            model="deepseek-chat", messages=[
+                {"role": "system", "content": "你是严谨的选择题求解器。必须逐项排除。"},
+                {"role": "user", "content": user}], max_tokens=900, temperature=0.0)
+        text = r.choices[0].message.content or ""
+        m = re.search(r"\{.*\}", text, re.S)
+        d = json.loads(m.group(0)) if m else {}
+        letter = str(d.get("answer") or "").strip().upper()[:1]
+        if letter not in "ABCD":
+            return {"ok": False, "reason": "bad_answer"}
+        return {"ok": True, "answer": letter, "reason": str(d.get("reason") or "")[:300],
+                "eliminated": d.get("eliminated") or {}}
+    except Exception as e:  # noqa: BLE001
+        return {"ok": False, "reason": "error:" + str(e)[:200]}
