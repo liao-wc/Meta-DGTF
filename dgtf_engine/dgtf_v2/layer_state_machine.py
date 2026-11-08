@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path as _Path
 
 try:
@@ -106,6 +107,9 @@ class LayerScheduler:
                                   self.dialectic_entry)
         self.enforce = bool(enforce)
         self.auto_jump_enabled = bool(auto_jump)
+        self.auto_reentry_enabled = str(
+            os.environ.get("DGTF_LAYER_REENTRY", "0")).strip().lower() not in (
+                "0", "off", "false", "no", "")
         self.guard_path = _Path(guard_path) if guard_path else default_guard_path()
         self.guard = dict(guard if guard is not None else load_guard(self.guard_path))
         self.allow_relaxed = bool(allow_relaxed)
@@ -123,6 +127,8 @@ class LayerScheduler:
         self.last_yield = 0
         self.last_layer = ""
         self.goal_repeat_left = 2
+        # ★ 完成 all 后允许一次状态回跳（0/1/both），不只沿途前进。
+        self.reentry_left = 1
         self.trace = []
         # ★ JumpStack 正式接入主状态机：跳层/跳 policy 都压调用栈，子帧完成回父帧。
         try:
@@ -271,7 +277,43 @@ class LayerScheduler:
             self.auto_jump(entry)
         except Exception:  # noqa: BLE001
             pass
+        try:
+            self.auto_layer_reentry(entry)
+        except Exception:  # noqa: BLE001
+            pass
         return _newly
+
+    def auto_layer_reentry(self, entry: str) -> str:
+        """完成 all 后按状态允许一次回跳到 0/1/both，支持重复层。"""
+        if (entry != "all" or not self.auto_jump_enabled
+                or not self.auto_reentry_enabled or self.reentry_left <= 0):
+            return ""
+        target = ""
+        why = ""
+        if int(self.state.get("unknown_n") or 0) > 0:
+            target = "0"
+            why = "all 完成后仍有未判定/悬置 %d 条，回跳 0 保留未知" % int(self.state["unknown_n"])
+        elif int(self.state.get("threads_both") or 0) == 0:
+            target = "both"
+            why = "all 完成后对撞线为空，回跳 both 补张力"
+        elif int(self.state.get("answers1") or 0) == 0:
+            target = "1"
+            why = "all 完成后研究层无答案候选，回跳 1 补候选"
+        if not target:
+            return ""
+        if self.jump_count >= self.max_jumps:
+            self.trace.append({"layer": target, "action": "reentry_blocked",
+                               "why": "max_jumps 上限", "entry_policy": self.entry_policy,
+                               "enforced": self.enforce, "shadow": not self.enforce})
+            return ""
+        self.reentry_left -= 1
+        res = self.request_jump(target, why)
+        if not res.get("blocked"):
+            self.trace.append({"layer": target, "action": "auto_reentry",
+                               "why": why, "entry_policy": self.entry_policy,
+                               "enforced": self.enforce, "shadow": not self.enforce})
+            return target
+        return ""
 
     def request_jump(self, target: str, why: str = "") -> dict:
         """状态机请求下一层任意跳转；不假设顺序、允许回跳。"""

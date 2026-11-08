@@ -110,6 +110,25 @@ def render_report_v2(result: dict) -> str:
                 f"- 进入：{entered}；圈数：{row.get('rounds')}；停止：{_s(row.get('stop') or view.get('stop_reason') or '未记录', 200)}",
                 "", "**发现摘要**", "", product or "（无摘要，详见 legacy/packed）", ""]
     graph = _d(both.get("argument_graph"))
+    ah = _d(r.get("answer_hierarchy"))
+    if ah:
+        out += ["## 3.5 分层答案与过程轨迹", ""]
+        for lk in ("0", "1", "both", "all"):
+            la = _d(_d(ah.get("sublayers")).get(lk))
+            if la:
+                out += [f"- 子层 {lk}：{_s(la.get('status'))}；快照答案 {len(_s(la.get('answer')))} 字；"
+                        f"候选/线头/悬置={_d(la.get('counts'))}"]
+        ra = _d(ah.get("route_answer"))
+        if ra:
+            out += [f"- 路线答案：{_s(ra.get('status'))}；route={ra.get('route')}；"
+                    f"source={_s(ra.get('answer_source'))}"]
+        ca = _d(ah.get("convergence_answer"))
+        if ca:
+            out += [f"- 收敛答案：{_s(ca.get('status'))}；ready={ca.get('answer_ready')}"]
+        sa = _d(ah.get("stop_answer"))
+        if sa:
+            out += [f"- 停止答案：{_s(sa.get('status'))}；source={_s(sa.get('answer_source'))}"]
+        out += [f"- 过程轨迹：{ah.get('trace_n')} 条", ""]
     out += ["## 4. 张力与未决", "", "### 4.1 对撞保留", "",
             _bullets(_l(graph.get("defeated")), "无败方记录"), "",
             "**悬置**", "", _bullets(_l(graph.get("undecided")), "无悬置记录"), "",
