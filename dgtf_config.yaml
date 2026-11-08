@@ -40,7 +40,8 @@ scheduler:
     mode: takeover
     # [Phase 1] V2 执行平面：V2 拥有 run/order/rounds/stop；
     # V1 仅作为单层 LayerExecutor 适配器，不再拥有编排权。
-    execution_plane: "adapter"
+    # Phase 3：V2 原生生成四层，V1 _run_layer 不再进入生成路径。
+    execution_plane: "native"
     eml_path: dgtf_memory/v2_events.jsonl
     contract_gate: warn
     allow_anon: false
