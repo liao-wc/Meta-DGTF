@@ -8,6 +8,22 @@
  },
  "rows": [
   {
+   "pack": "20261105_144039_如何理解创造与秩序的关系.packed.json",
+   "policy": "ascend",
+   "why": "新领域/构造",
+   "suggested_layers": [
+    "0",
+    "1"
+   ],
+   "cost_ref": 86830,
+   "actual_route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ]
+  },
+  {
    "pack": "20261108_182548_AI时代教育应优先培养什么能力请给出.packed.json",
    "policy": "dialectic",
    "why": "张力/冲突",
@@ -18,22 +34,6 @@
     "all"
    ],
    "cost_ref": 216906,
-   "actual_route": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ]
-  },
-  {
-   "pack": "20261108_182339_DeepSeekAPI的base.packed.json",
-   "policy": "ascend",
-   "why": "默认保守",
-   "suggested_layers": [
-    "0",
-    "1"
-   ],
-   "cost_ref": 86830,
    "actual_route": [
     "0",
     "1",
@@ -270,7 +270,7 @@
    ]
   },
   {
-   "pack": "20261106_183417_宇宙为什么存在.packed.json",
+   "pack": "run_20261106_142147_25292_f7e94740_桥接验证2.packed.json",
    "policy": "ascend",
    "why": "默认保守",
    "suggested_layers": [
@@ -279,14 +279,12 @@
    ],
    "cost_ref": 86830,
    "actual_route": [
-    "0",
     "1",
-    "both",
-    "all"
+    "0"
    ]
   },
   {
-   "pack": "run_20261106_142147_25292_f7e94740_桥接验证2.packed.json",
+   "pack": "run_20261106_142101_4784_7bd8bfb7_桥接验证.packed.json",
    "policy": "ascend",
    "why": "默认保守",
    "suggested_layers": [

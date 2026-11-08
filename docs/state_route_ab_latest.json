@@ -1,9 +1,30 @@
 {
  "schema": "dgtf.state_route_ab.v0",
  "n": 20,
- "skipped_layers_total": 9,
+ "skipped_layers_total": 4,
  "risk_rows": 0,
  "rows": [
+  {
+   "pack": "20261105_144039_如何理解创造与秩序的关系.packed.json",
+   "qtype": "decision",
+   "actual": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "selected": [
+    "all"
+   ],
+   "execution": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "skipped": [],
+   "risks": []
+  },
   {
    "pack": "20261108_182548_AI时代教育应优先培养什么能力请给出.packed.json",
    "qtype": "boundary",
@@ -24,28 +45,6 @@
     "all"
    ],
    "skipped": [],
-   "risks": []
-  },
-  {
-   "pack": "20261108_182339_DeepSeekAPI的base.packed.json",
-   "qtype": "fact",
-   "actual": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "selected": [
-    "1"
-   ],
-   "execution": [
-    "0",
-    "1"
-   ],
-   "skipped": [
-    "both",
-    "all"
-   ],
    "risks": []
   },
   {
@@ -331,29 +330,24 @@
    "risks": []
   },
   {
-   "pack": "20261106_183417_宇宙为什么存在.packed.json",
-   "qtype": "open",
+   "pack": "run_20261106_142147_25292_f7e94740_桥接验证2.packed.json",
+   "qtype": "fact",
    "actual": [
-    "0",
     "1",
-    "both",
-    "all"
+    "0"
    ],
    "selected": [
-    "0"
+    "1"
    ],
    "execution": [
-    "0"
+    "0",
+    "1"
    ],
-   "skipped": [
-    "1",
-    "both",
-    "all"
-   ],
+   "skipped": [],
    "risks": []
   },
   {
-   "pack": "run_20261106_142147_25292_f7e94740_桥接验证2.packed.json",
+   "pack": "run_20261106_142101_4784_7bd8bfb7_桥接验证.packed.json",
    "qtype": "fact",
    "actual": [
     "1",

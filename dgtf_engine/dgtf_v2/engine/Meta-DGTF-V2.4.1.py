@@ -17989,6 +17989,8 @@ class MetaDGTF:
             _ = int(_sp_boot.get("min_rounds_judgeable_target") or 3)
         except Exception:  # noqa: BLE001
             pass
+        # [V2.4.1] 每层可独立选择局部 policy；全局 route_policy 不变。
+        self._layer_policies: Dict[str, str] = {}
         self.llm = LLM(config)
         self.pools: Dict[str, Pool] = {
             "0": Pool(), "1": Pool(), "both": Pool(), "all": Pool(),
@@ -20508,6 +20510,53 @@ class MetaDGTF:
             logger.warning("自动模式调整失败（不阻断）：%s", exc)
             return None
 
+    def _layer_policy(self, entry: str) -> str:
+        """该层局部 policy；全局 route_policy 仍由 LayerScheduler 决定。
+
+        actions.layer_policies 可逐层覆盖：0/1/both/all → ascend|descend|dialectic。
+        未配置/非法时回退 entry_policy（保持旧行为）。
+        """
+        try:
+            _lsx = getattr(self, "_layer_sched", None)
+            _global = str(getattr(_lsx, "entry_policy", "") or "dialectic")
+            _acts = self.config.get("actions") or {}
+            _m = _acts.get("layer_policies") or {}
+            if not isinstance(_m, dict):
+                _m = {}
+            _p = str(_m.get(entry) or _m.get("*") or _global)
+            if _p not in ("ascend", "descend", "dialectic"):
+                _p = _global if _global in ("ascend", "descend", "dialectic") else "dialectic"
+            self._layer_policies[entry] = _p
+            return _p
+        except Exception:  # noqa: BLE001
+            return "dialectic"
+
+    def _begin_visit(self, entry: str) -> None:
+        """记录一次访问契约（含层级 policy）；B 通道与 _run_layer 共用。"""
+        try:
+            from dgtf_v2.visit_contract import make_visit_contract
+            _lsx = getattr(self, "_layer_sched", None)
+            _polx = str(getattr(_lsx, "entry_policy", "") or "dialectic")
+            _pol_layer = self._layer_policy(entry)
+            _vcx = make_visit_contract(
+                self._question, _polx, entry,
+                why=str(getattr(self, "_visit_subgoal", "") or ""),
+                subgoal=bool(getattr(self, "_visit_subgoal", "")),
+                layer_policy=_pol_layer)
+            self._visit_contract = _vcx
+            if _lsx is not None:
+                _lsx.trace.append({
+                    "layer": entry, "action": "visit_contract",
+                    "policy": _polx, "layer_policy": _pol_layer,
+                    "subgoal": _vcx.get("subgoal"),
+                    "needs": _vcx.get("needs"),
+                    "done_when": _vcx.get("done_when"),
+                    "max_rounds": _vcx.get("max_rounds"),
+                    "route_end": _vcx.get("route_end"),
+                })
+        except Exception:  # noqa: BLE001
+            pass
+
     def _run_layer(self, entry: str, n_rounds: int = 0) -> View:
         # ★ 每次访问都有契约：本次要完成什么、该层/路线需要交出什么、
         #   满足什么算完成、允许跳到哪。契约进入 layer_scheduler.trace，供 App 审计。
@@ -20515,15 +20564,18 @@ class MetaDGTF:
             from dgtf_v2.visit_contract import make_visit_contract
             _lsx = getattr(self, "_layer_sched", None)
             _polx = str(getattr(_lsx, "entry_policy", "") or "dialectic")
+            _pol_layer = self._layer_policy(entry)
             _vcx = make_visit_contract(
                 self._question, _polx, entry,
                 why=str(getattr(self, "_visit_subgoal", "") or ""),
-                subgoal=bool(getattr(self, "_visit_subgoal", "")))
+                subgoal=bool(getattr(self, "_visit_subgoal", "")),
+                layer_policy=_pol_layer)
             self._visit_contract = _vcx
             if _lsx is not None:
                 _lsx.trace.append({
                     "layer": entry, "action": "visit_contract",
-                    "policy": _polx, "subgoal": _vcx.get("subgoal"),
+                    "policy": _polx, "layer_policy": _pol_layer,
+                    "subgoal": _vcx.get("subgoal"),
                     "needs": _vcx.get("needs"),
                     "done_when": _vcx.get("done_when"),
                     "max_rounds": _vcx.get("max_rounds"),
@@ -22221,6 +22273,7 @@ class MetaDGTF:
         }
 
     def _run_one_round_B(self, entry: str, r: int) -> Optional[View]:
+        self._begin_visit(entry)
         state = self._b_state[entry]
         sp = state["sp"]
         pool = self.pools[entry]
@@ -25156,6 +25209,8 @@ class MetaDGTF:
             "layer_scheduler": (getattr(self, "_layer_sched", None).snapshot()
                                 if getattr(self, "_layer_sched", None) is not None
                                 else {"schema": "dgtf.layer_scheduler.v0", "enabled": False}),
+            # 每层实际生效的局部 policy；全局 route_policy 见 layer_scheduler.goal
+            "layer_policies": dict(getattr(self, "_layer_policies", {}) or {}),
             "channels": list(self.channels),
             "self_text": self.self_text,
             "decidability": self.decidability_result,
@@ -33976,10 +34031,10 @@ DEFAULT_CONFIG = {
                 "ing": "disabled",
                 "he_amps": "disabled",
                 "manifest": "disabled",
-                # 调用点已传字面量但此前未登记（K4）；登记值=default，零行为差。
-                "contract_repair": "disabled",
-                "contract_repair2": "disabled",
-                "thesis_repair": "disabled",
+                # 调用点已传字面量；V2.4.1 起修复调用显式开思考（回答契约修复）。
+                "contract_repair": "enabled",
+                "contract_repair2": "enabled",
+                "thesis_repair": "enabled",
             },
         },
         "timeout": 240,
@@ -34089,6 +34144,9 @@ DEFAULT_CONFIG = {
         "decidability_source": "pool",
         "decompose_source": "pool",
         "parallel_mode": "auto",
+        "traversal_policy": "dialectic",
+        # 每层局部 policy；空 = 全部回退全局 traversal_policy。
+        "layer_policies": {},
         "parallel_warmup_rounds": 1,
         "pipeline_gate_timeout": 900,
         "parallel_expand": True,

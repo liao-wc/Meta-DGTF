@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.dao_audit.v0",
- "ts": "2026-11-08 19:26:57",
+ "ts": "2026-11-08 21:06:57",
  "charter_hash": "34bab8ceb08b90e581d90a49f36a0cb404dacc6d835f3b42d5e088404aa8c1f6",
  "charter_version": "0.1",
  "n": 10,
  "packs": [
+  "20261105_144039_如何理解创造与秩序的关系.packed.json",
   "20261108_182548_AI时代教育应优先培养什么能力请给出.packed.json",
-  "20261108_182339_DeepSeekAPI的base.packed.json",
   "20261108_181935_长江的长度是多少千米.packed.json",
   "20261108_181812_2024年中国GDP总量是多少亿元.packed.json",
   "run_20261107_124712_24616_38b3968d_强追溯验证.packed.json",
@@ -46,7 +46,7 @@
    "q": "& 是否被强行消解？",
    "answer": "warnings",
    "signal": {
-    "both_entered_but_no_tension": 4
+    "both_entered_but_no_tension": 3
    }
   },
   {

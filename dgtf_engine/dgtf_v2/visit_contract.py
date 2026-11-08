@@ -113,26 +113,42 @@ def _uniq(seq):
 
 def make_visit_contract(question: str, policy: str, layer: str,
                         why: str = "", parent_route: str = "",
-                        subgoal: bool = False) -> dict[str, Any]:
-    """生成一次访问契约。默认 max_rounds=1；带小目标时允许 3 圈内自适应。"""
+                        subgoal: bool = False,
+                        layer_policy: str = "") -> dict[str, Any]:
+    """生成一次访问契约。默认 max_rounds=1；带小目标时允许 3 圈内自适应。
+
+    ★ V2.4.1：支持**层级 policy**。
+      - policy（route_policy）仍是整条遍历契约，起点/终点/回答契约不变；
+      - layer_policy 只决定本次访问的局部契约（局部目标与 needs），
+        不改变 route_end、入口顺序或全局 policy；
+      - 未传 layer_policy 时逐字回退旧行为。
+    """
     if policy not in POLICY_SPEC:
         raise ValueError("unknown policy: %s" % policy)
     if layer not in LAYER_SPEC:
         raise ValueError("unknown layer: %s" % layer)
+    lp = str(layer_policy or policy)
+    if lp not in POLICY_SPEC:
+        raise ValueError("unknown layer policy: %s" % lp)
     ls = LAYER_SPEC[layer]
     ps = POLICY_SPEC[policy]
+    lps = POLICY_SPEC[lp]
     sub = str(why or "").strip()
     subgoal_text = (sub if sub else ls["goal"])
     return {
         "schema": "dgtf.visit_contract.v1",
         "user_question": str(question or ""),
+        # 整条遍历契约：入口 policy 不变，route_end/allowed_next 仍由它决定。
         "route_policy": policy,
+        "layer_policy": lp,
         "layer": layer,
         "layer_name": ls["name"],
         "parent_route": parent_route,
         "subgoal": subgoal_text,
         "route_goal": ps["goal"],
-        "needs": _uniq(list(ls["needs"]) + list(ps["needs"])),
+        "local_goal": lps["goal"],
+        "local_needs": list(lps["needs"]),
+        "needs": _uniq(list(ls["needs"]) + list(lps["needs"])),
         "done_when": list(ls["done_when"]),
         "done_signals": list(ls["done_signals"]),
         "max_rounds": 3 if subgoal else 1,

@@ -1385,13 +1385,12 @@ api:
       adjudicate_sub_tristate_multi: "disabled"   # 三态多票判决（3 票）
       tri_test_retest: "disabled"                 # 三态 test-retest 重测
       anchor_crosscheck: "disabled"               # 锚点交叉核对
-      # [V2.4.1] 契约修复阶段：显式登记，默认关闭**思考档**（不是关闭修复逻辑）。
-      # 说明：修复逻辑在保存前始终执行；这里只控制修复调用的 thinking 档。
-      # 出厂 thinking.default=enabled；显式 disabled 是成本/延迟策略（短结构化重写，
-      # 不做探索性推理）。需要更强修复时可改 enabled，或按题做 A/B。
-      contract_repair: "disabled"
-      contract_repair2: "disabled"
-      thesis_repair: "disabled"
+      # [V2.4.1] 契约修复阶段：显式登记，**开启思考档**（修复逻辑本身始终执行）。
+      # 说明：这里只控制修复调用的 thinking 档；修复逻辑在保存前无条件调用。
+      # 开启用于提升“缺证伪/残余/未判定”时的重写质量；需要省成本可改 disabled 做 A/B。
+      contract_repair: "enabled"
+      contract_repair2: "enabled"
+      thesis_repair: "enabled"
 
   # 【建议】≥ 180。
   #   reasoner 输出长，单次可能 60-120 秒。
@@ -1644,6 +1643,16 @@ actions:
   # [V2.4.1] 遍历策略：dialectic（默认，全四层）/ ascend / descend。
   # 显式 ascend 才允许状态机真实 skip both/all；dialectic 保留全四层兼容。
   traversal_policy: "dialectic"
+
+  # [V2.4.1] 每层独立局部 policy（任意三层之一），不改变整条遍历契约。
+  # 全局 route_policy / 起点 / 终点 / 回答契约仍由 traversal_policy 决定；
+  # 这里只影响该次访问的局部目标、needs 与 visit_contract 审计。
+  # 缺省或非法值回退全局 entry_policy。
+  layer_policies:
+    "0": "ascend"
+    "1": "descend"
+    both: "dialectic"
+    all: "dialectic"
 
   # 【用途】一次展开里多个 job（阴/阳、&/线头）**并发**调 LLM。
   # 【建议】true —— 每层每圈省一次往返。

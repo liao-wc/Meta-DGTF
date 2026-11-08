@@ -1,6 +1,6 @@
 {
   "schema": "dgtf.soul_acceptance.v1",
-  "ts": "2026-11-08 19:28:53",
+  "ts": "2026-11-08 21:08:57",
   "ok": true,
   "checks": [
     {
@@ -1269,7 +1269,7 @@
         "scripts/test_visit_contract.py"
       ],
       "rc": 0,
-      "stdout_tail": "TOTAL 0 FAIL visit contract 3 policies x 4 layers\n",
+      "stdout_tail": "TOTAL 0 FAIL visit contract 3 route policies x 4 layers x 3 local policies\n",
       "stderr_tail": "",
       "ok": true
     },
