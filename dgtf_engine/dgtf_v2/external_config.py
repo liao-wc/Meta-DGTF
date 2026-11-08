@@ -11,6 +11,9 @@ DEFAULTS = {
               "require_evidence": False, "require_uncertainty": False},
     "ai": {"enabled": True, "reviewers": ["dsh", "qwen"], "sample_size": 10},
     "benchmark": {"enabled": True, "min_records": 10, "source": "ai-proxy"},
+    "guardian": {"enabled": True, "model": "deepseek-chat",
+                 "require_self_eval": True, "require_pass_for_signoff": False,
+                 "timeout_sec": 45},
 }
 
 
@@ -39,7 +42,7 @@ def save(cfg: dict, path=CFG) -> dict:
     base = load(path)
     merged = _merge(base, cfg if isinstance(cfg, dict) else {})
     # 最小校验
-    for sec in ("rules", "ai", "benchmark"):
+    for sec in ("rules", "ai", "benchmark", "guardian"):
         if not isinstance(merged.get(sec), dict):
             merged[sec] = dict(DEFAULTS[sec])
     reviewers = merged["ai"].get("reviewers") or []
@@ -53,8 +56,15 @@ def save(cfg: dict, path=CFG) -> dict:
     except Exception:  # noqa: BLE001
         merged["benchmark"]["min_records"] = 10
     for k in ("enabled",):
-        for sec in ("rules", "ai", "benchmark"):
+        for sec in ("rules", "ai", "benchmark", "guardian"):
             merged[sec][k] = bool(merged[sec].get(k))
+    merged["guardian"]["require_self_eval"] = bool(merged["guardian"].get("require_self_eval", True))
+    merged["guardian"]["require_pass_for_signoff"] = bool(merged["guardian"].get("require_pass_for_signoff", False))
+    merged["guardian"]["model"] = str(merged["guardian"].get("model") or "deepseek-chat")[:80]
+    try:
+        merged["guardian"]["timeout_sec"] = max(10, min(180, int(merged["guardian"].get("timeout_sec") or 45)))
+    except Exception:  # noqa: BLE001
+        merged["guardian"]["timeout_sec"] = 45
     p = Path(path); p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(merged, ensure_ascii=False, indent=2), encoding="utf-8")
     return merged

@@ -8674,13 +8674,17 @@ function _extCardsHtml() {
     + '　样本数：' + esc(String(a.sample_size || 10)) + '</p></div>'
     + '<div class="signoff-auto"><h4>外部基准 ' + btn('benchmark') + '</h4>'
     + '<p>启用：' + _extBool(b.enabled) + '　最少记录：' + esc(String(b.min_records || 0))
-    + '　来源：' + esc(String(b.source || '-')) + '</p></div>';
+    + '　来源：' + esc(String(b.source || '-')) + '</p></div>'
+    + '<div class="signoff-auto"><h4>DSH Agent 总验证 ' + btn('guardian') + '</h4>'
+    + '<p>启用：' + _extBool((c.guardian || {}).enabled) + '　模型：' + esc(String((c.guardian || {}).model || '-'))
+    + '　要求自评：' + _extBool((c.guardian || {}).require_self_eval)
+    + '　仅pass待签：' + _extBool((c.guardian || {}).require_pass_for_signoff) + '</p></div>';
 }
 
 function _extEditorHtml() {
   const c = _extCfg || {};
   if (!_extEditSection) return '';
-  const _names = { rules: '规则验证', ai: 'AI 双评', benchmark: '外部基准' };
+  const _names = { rules: '规则验证', ai: 'AI 双评', benchmark: '外部基准', guardian: 'DSH Agent 总验证' };
   let f = '<div class="signoff-auto"><h4>' + esc(_names[_extEditSection] || _extEditSection)
     + ' <span class="signoff-hint">· 点击即应用</span></h4><div class="ext-options">';
   if (_extEditSection === 'rules') {
@@ -8696,7 +8700,7 @@ function _extEditorHtml() {
       + '<label><input type="checkbox" data-ext-field="ai.dsh" ' + (rev.indexOf('dsh') >= 0 ? 'checked' : '') + '> DSH</label>'
       + '<label><input type="checkbox" data-ext-field="ai.qwen" ' + (rev.indexOf('qwen') >= 0 ? 'checked' : '') + '> Qwen</label>'
       + '<label>样本数 <input id="ext-ai-sample" type="number" min="1" max="100" data-ext-field="ai.sample_size" value="' + esc(String(a.sample_size || 10)) + '"></label>';
-  } else {
+  } else if (_extEditSection === 'benchmark') {
     const b = c.benchmark || {};
     const src = String(b.source || 'external:GSM8K-public-mini-v1');
     const _opts = [['external:GSM8K-public-mini-v1','GSM8K 公开题（external）'],['ai-proxy','AI 双评代理（ai-proxy）'],['external:custom','自定义外部来源']];
@@ -8705,6 +8709,13 @@ function _extEditorHtml() {
       + '<label>来源 <select id="ext-b-source" data-ext-field="benchmark.source">'
       + _opts.map(function(o){return '<option value="'+esc(o[0])+'"'+(o[0]===src?' selected':'')+'>'+esc(o[1])+'</option>';}).join('')
       + '</select></label>';
+  } else {
+    const g = c.guardian || {};
+    f += '<label><input type="checkbox" data-ext-field="guardian.enabled" ' + (g.enabled ? 'checked' : '') + '> 启用总验证</label>'
+      + '<label>模型 <input type="text" data-ext-field="guardian.model" value="' + esc(String(g.model || 'deepseek-chat')) + '"></label>'
+      + '<label><input type="checkbox" data-ext-field="guardian.require_self_eval" ' + (g.require_self_eval ? 'checked' : '') + '> 要求产物自评</label>'
+      + '<label><input type="checkbox" data-ext-field="guardian.require_pass_for_signoff" ' + (g.require_pass_for_signoff ? 'checked' : '') + '> 仅 pass 进入待签署</label>'
+      + '<label>超时秒 <input type="number" min="10" max="180" data-ext-field="guardian.timeout_sec" value="' + esc(String(g.timeout_sec || 45)) + '"></label>';
   }
   f += '</div></div>';
   return f;
@@ -8758,20 +8769,28 @@ function _extDetailHtml() {
 function _extSectionResultsHtml() {
   const sec = _extEditSection || 'rules';
   const lib = (_extLibs || {})[sec] || {};
-  const title = { rules: '规则验证明细', ai: 'AI 双评明细', benchmark: '外部基准结果' }[sec] || '明细';
+  const title = { rules: '规则验证明细', ai: 'AI 双评明细', benchmark: '外部基准结果', guardian: 'DSH Agent 总验证记录' }[sec] || '明细';
   let h = '<hr><h3>' + title + '</h3>';
   if (sec === 'benchmark') {
     const sum = lib.summary || {};
     h += '<p>status：' + esc(String(sum.status || '未记录')) + '　valid：' + esc(String(sum.valid))
       + '　记录数：' + esc(String(sum.n || 0)) + '　来源：' + esc(String(sum.source || '-')) + '</p>';
+  } else if (sec === 'guardian') {
+    const sum = lib.summary || {};
+    h += '<p>权威：' + esc(String(sum.authority || 'dsh_agent_guardian'))
+      + '　记录数：' + esc(String(sum.n || 0))
+      + '　最新：' + esc(String(((lib.results || [])[0] || {}).status || '-')) + '</p>';
   }
   const rows = _extResultsFor(sec);
   if (!rows.length) return h + '<p class="signoff-hint">暂无记录。</p>';
   for (let i = 0; i < rows.length; i++) {
     const r = rows[i];
-    const label = String(r.case_id || '') + ' · ' + String(r.question || '').slice(0, 40)
-      + (sec === 'benchmark' ? (' / ' + String(r.verdict || '')) : (' / ' + String(r.mode || '')));
-    const when = r.ingested_at || r.time || '';
+    const _se = (r.self_eval || {}).label || '-';
+    const label = (sec === 'guardian')
+      ? (String(r.run_id || r.case_id || '') + ' · ' + String(r.status || '') + ' / 自评 ' + _se)
+      : (String(r.case_id || '') + ' · ' + String(r.question || '').slice(0, 40)
+        + (sec === 'benchmark' ? (' / ' + String(r.verdict || '')) : (' / ' + String(r.mode || ''))));
+    const when = r.ingested_at || r.completed_at || r.time || '';
     const src = String(r.source_url || '');
     const srcLink = /^https?:\/\//.test(src) ? (' <a href="' + esc(src) + '" target="_blank" rel="noopener">来源</a>') : '';
     h += '<p><button class="ghost" data-ext-action="detail" data-module="' + sec + '" data-index="' + i + '">' + esc(label) + '</button>'
@@ -8785,12 +8804,12 @@ function renderExternalValidation() {
   if (!box) return;
   const j = _extData || {};
   if (!_extEditSection) _extEditSection = 'rules';
-  ['rules','ai','benchmark'].forEach(function (k) {
+  ['rules','ai','benchmark','guardian'].forEach(function (k) {
     const el = document.querySelector('#ext-tab-' + k);
     if (el) el.classList.toggle('active', k === _extEditSection);
   });
   const rows = _extResultsFor(_extEditSection);
-  const name = { rules: '规则验证', ai: 'AI 双评', benchmark: '外部基准' }[_extEditSection] || _extEditSection;
+  const name = { rules: '规则验证', ai: 'AI 双评', benchmark: '外部基准', guardian: 'DSH Agent 总验证' }[_extEditSection] || _extEditSection;
   try {
     const t = document.querySelector('#sheet-title');
     if (t) t.textContent = '外部验证 · ' + name;
@@ -8800,7 +8819,7 @@ function renderExternalValidation() {
   } catch (_) { /* 头部不在时忽略 */ }
   const _g = (_extData && _extData.guardian) || {};
   const _gl = _g.latest || {};
-  const _guardianHtml = '<div class="signoff-auto" style="margin:8px 0">'
+  const _guardianHtml = (_extEditSection !== 'guardian') ? '' : ('<div class="signoff-auto" style="margin:8px 0">'
     + '<h4>DSH Agent 总验证</h4>'
     + '<p>状态：<b>' + esc(String(_gl.status || '未记录')) + '</b>'
     + '　权威：' + esc(String(_gl.authority || 'dsh_agent_guardian'))
@@ -8808,7 +8827,7 @@ function renderExternalValidation() {
     + (_gl.run_id ? ('<p>run_id：' + esc(String(_gl.run_id)) + '</p>') : '')
     + (function(){const se=_gl.self_eval||{};return se.label ? ('<p>产物自评：<b>' + esc(String(se.label)) + '</b>' + (se.reason ? ('　' + esc(String(se.reason))) : '') + '</p>') : '';})()
     + (_gl.reason ? ('<p>评语：' + esc(String(_gl.reason)) + '</p>') : '')
-    + '<p class="signoff-hint">总验证检查规则验证 / AI 双评 / 外部基准；只有总验证完成后才自动进入人类签署。</p></div>';
+    + '<p class="signoff-hint">总验证检查规则验证 / AI 双评 / 外部基准；只有总验证完成后才自动进入人类签署。</p></div>');
   const _benchNotice = (_extEditSection === 'benchmark')
     ? ('<div class="signoff-auto" style="margin:8px 0">'
        + '<p class="signoff-hint">外部验证自动完成；结果自动进入「人类签署」待签署库。外部基准不是最终真值，人类签署为最高权威。</p></div>')
@@ -8827,7 +8846,7 @@ async function loadExternalValidation() {
     const c = await api('/api/external/config');
     _extCfg = (c && c.config) || {};
     _extLibs = {};
-    for (const m of ['rules','ai','benchmark']) {
+    for (const m of ['rules','ai','benchmark','guardian']) {
       const x = await api('/api/external/module/' + m);
       _extLibs[m] = (x && x.lib) || {};
     }
@@ -8848,6 +8867,11 @@ function _extOverallComment(sec, rec) {
   const q = String(rec.question || '').slice(0, 50);
   const a = String(rec.answer_excerpt || '（空）').slice(0, 50);
   const base = '针对问题「' + q + '」，答案摘要「' + a + '」。';
+  if (sec === 'guardian') {
+    const se = rec.self_eval || {};
+    return base + 'DSH Agent 总验证 ' + String(rec.status || '未记录') + '，自评 ' + String(se.label || '未记录')
+      + '。总验证检查规则、AI双评、外部基准的一致性；人类签署保留最终决定。';
+  }
   if (sec === 'benchmark') {
     return base + '基准判定为 ' + String(rec.verdict || '未判定') + '；来源 ' + String(rec.source || '未记录')
       + '。AI 代理基准不是外部真值，仅作自动参考。';
@@ -8871,13 +8895,20 @@ function showExternalDetail(module, index) {
   const title = document.querySelector('#detail-title');
   const meta = document.querySelector('#detail-meta');
   const body = document.querySelector('#detail-body');
-  const moduleName = { rules: '规则验证', ai: 'AI 双评', benchmark: '外部基准' }[sec] || sec;
+  const moduleName = { rules: '规则验证', ai: 'AI 双评', benchmark: '外部基准', guardian: 'DSH Agent 总验证' }[sec] || sec;
   if (title) title.textContent = '外部验证 · ' + moduleName + ' 明细';
   if (meta) meta.textContent = '记录 ' + (Number(index) + 1) + ' / ' + _extResultsFor(sec).length;
   let h = '<h3>' + _sigEsc(moduleName) + '</h3>'
     + '<p>问题：' + _sigEsc(rec.question || '') + '</p>'
     + '<p>答案摘要：' + _sigEsc(rec.answer_excerpt || '（空）') + '</p>';
-  if (sec === 'benchmark') {
+  if (sec === 'guardian') {
+    const _se = rec.self_eval || {};
+    h += '<p>run_id：' + _sigEsc(rec.run_id || '-') + '　时间：' + _sigEsc(rec.completed_at || '-') + '</p>'
+      + '<p>总验证：<b>' + _sigEsc(rec.status || '') + '</b>　权威：' + _sigEsc(rec.authority || '') + '</p>'
+      + '<p>产物自评：<b>' + _sigEsc(_se.label || '-') + '</b>　' + _sigEsc(_se.reason || '') + '</p>'
+      + '<p>规则：' + _sigEsc(rec.rules || '-') + '　AI：' + _sigEsc(rec.ai || '-') + '　外部基准：' + _sigEsc(rec.benchmark || '-') + '</p>'
+      + '<p>总评语：' + _sigEsc(rec.reason || '') + '</p>';
+  } else if (sec === 'benchmark') {
     const _su = String(rec.source_url || '');
     h += '<p>问题：' + _sigEsc(rec.question || '') + '</p>'
       + '<p>结论：<b>' + _sigEsc(rec.verdict || '') + '</b></p>'
@@ -8903,7 +8934,7 @@ function openExternalEditor(sec) {
 }
 
 async function saveExternalConfig(sec) {
-  const cfg = { rules: {}, ai: {}, benchmark: {} };
+  const cfg = { rules: {}, ai: {}, benchmark: {}, guardian: {} };
   const rev = [];
   document.querySelectorAll('[data-ext-field]').forEach(function (el) {
     const parts = String(el.getAttribute('data-ext-field') || '').split('.');

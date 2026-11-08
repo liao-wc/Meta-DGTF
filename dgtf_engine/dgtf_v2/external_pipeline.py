@@ -124,6 +124,11 @@ GUARDIAN_LIB = ROOT / "docs" / "external_libs" / "guardian.json"
 
 def _guardian(q, ans, val):
     _load_env()
+    cfg = (_cfg().get("guardian") or {})
+    if not cfg.get("enabled", True):
+        return {"status": "disabled", "reason": "guardian_disabled_by_config",
+                "authority": "dsh_agent_guardian",
+                "completed_at": time.strftime("%Y-%m-%dT%H:%M:%S")}
     dk = os.getenv("DGTF_API_KEY") or os.getenv("DEEPSEEK_API_KEY") or ""
     db = os.getenv("DGTF_BASE_URL") or os.getenv("DEEPSEEK_BASE_URL") or "https://api.deepseek.com/v1"
     if not dk:
@@ -137,8 +142,8 @@ def _guardian(q, ans, val):
     prompt = "【问题】\n" + q[:1200] + "\n\n【答案摘要】\n" + ans[:2500] + "\n\n【三项验证】\n" + summary[:4000]
     try:
         import openai
-        c = openai.OpenAI(api_key=dk, base_url=db, timeout=45)
-        r = c.chat.completions.create(model="deepseek-chat",
+        c = openai.OpenAI(api_key=dk, base_url=db, timeout=int(cfg.get("timeout_sec") or 45))
+        r = c.chat.completions.create(model=str(cfg.get("model") or "deepseek-chat"),
                                       messages=[{"role": "system", "content": system},
                                                 {"role": "user", "content": prompt}],
                                       max_tokens=300, temperature=0)
@@ -150,10 +155,16 @@ def _guardian(q, ans, val):
             st = "error"
         se = d.get("self_eval") if isinstance(d.get("self_eval"), dict) else {}
         sel = str(se.get("label") or "").lower()
-        if sel not in ("solved", "partial", "unsolved"):
+        _se_present = sel in ("solved", "partial", "unsolved")
+        if not _se_present:
             sel = "unsolved" if st == "fail" else ("partial" if st == "partial" else "solved")
-        self_eval = {"label": sel, "reason": str(se.get("reason") or "")[:300]}
-        return {"status": st, "self_eval": self_eval, "reason": str(d.get("reason") or "")[:300],
+        self_eval = {"label": sel, "reason": str(se.get("reason") or "")[:300],
+                     "explicit": bool(_se_present)}
+        _reason = str(d.get("reason") or "")[:300]
+        if cfg.get("require_self_eval", True) and not _se_present:
+            st = "partial" if st != "fail" else "fail"
+            _reason = "总验证未返回产物自评。" + _reason
+        return {"status": st, "self_eval": self_eval, "reason": _reason,
                 "authority": "dsh_agent_guardian",
                 "completed_at": time.strftime("%Y-%m-%dT%H:%M:%S")}
     except Exception as e:  # noqa: BLE001

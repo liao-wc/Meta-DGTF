@@ -22,4 +22,8 @@ ui=json.loads((ROOT/'docs/external_guardian_selfeval_ui_latest.json').read_text(
 assert ui.get('ok') and ui.get('signoff_detail') is True
 eng=(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py').read_text(encoding='utf-8')
 assert 'external_guardian_not_completed' in eng
+page=json.loads((ROOT/'docs/external_guardian_page_latest.json').read_text(encoding='utf-8'))
+assert page.get('ok') and page.get('tab') and page.get('fields',0)>=5 and page.get('library_rows',0)>=1 and page.get('detail_ok')
+cfg=json.loads((ROOT/'docs/external_validation_config.json').read_text(encoding='utf-8'))['guardian']
+assert cfg.get('enabled') is True and cfg.get('model') and 'require_self_eval' in cfg and 'require_pass_for_signoff' in cfg
 print('TOTAL 0 FAIL external guardian: three validations aggregate, then human signoff; App page shows guardian')
