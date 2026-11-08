@@ -13,4 +13,7 @@ assert 'route_answer' in keys and 'stop_answer' in keys and 'trace_n' in keys
 assert 'subgoal_signal' in keys
 js=(ROOT/'dgtf_app/static/app.js').read_text(encoding='utf-8')
 assert 'answer_hierarchy' in js and '分层答案 / 过程轨迹' in js
-print('TOTAL 0 FAIL answer hierarchy App/readout cards')
+srv=(ROOT/'dgtf_app/server.py').read_text(encoding='utf-8')
+assert '/api/readout/hierarchy/latest' in srv and '_latest_hierarchy_payload' in srv
+assert 'loadHierarchyReadout' in js and 'dash-hierarchy-readout' in js
+print('TOTAL 0 FAIL answer hierarchy App/detail/dashboard cards')

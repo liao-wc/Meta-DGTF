@@ -2,7 +2,7 @@
  "ok": true,
  "version": "2.4.1",
  "cache_tags": [
-  "2.4.1-hierarchy-ui"
+  "2.4.1-hierarchy-dashboard3"
  ],
  "checks": [
   {
@@ -13,7 +13,7 @@
   {
    "name": "静态查询串同版本",
    "ok": true,
-   "detail": "['2.4.1-hierarchy-ui']"
+   "detail": "['2.4.1-hierarchy-dashboard3']"
   },
   {
    "name": "根 README 当前版本",
