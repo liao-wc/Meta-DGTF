@@ -28501,7 +28501,12 @@ class MetaDGTF:
                                     "depth": len(_ls_frames)})
                                 self.vp("   ↩ [layer-sched] 子 policy 终点到达，返回父路线")
                                 continue
-                            break
+                            # 完成终点后仍可能有 all→0/1/both 的状态回跳；
+                            # 只有队列与 pending jump 都空时才真正结束。
+                            if _ls_i >= len(_ls_queue) and not getattr(
+                                    self._layer_sched, "pending_jumps", None):
+                                break
+                            continue
             except Exception as exc:
                 logger.error("串行 %s 失败: %s", entry, exc, exc_info=True)
                 reason = self._note_layer_failure(entry, exc)
@@ -31814,6 +31819,12 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
             result["answer_at_stop_fallback"] = _aat_fb(result)
     except Exception as _aat_fb_e:  # noqa: BLE001
         logger.warning("停止点外部回退失败（不阻断）：%s", _aat_fb_e)
+    # ★ [分层答案/过程轨迹] 只读投影，不覆盖 answer_summary。
+    try:
+        from dgtf_v2.answer_hierarchy import build as _ah_build
+        _ah_build(result)
+    except Exception as _ah_e:  # noqa: BLE001
+        logger.warning("分层答案构建失败（不阻断）：%s", _ah_e)
     ts = str(__import__("os").environ.get("DGTF_RUN_ID")
              or datetime.now().strftime("%Y%m%d_%H%M%S"))
     # [B4] 原来允许「，。？」和空格进文件名 —— 中文标点在部分文件系统
@@ -31928,6 +31939,28 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
                 f.write("## 答案性内容\n\n"
                         "本次未给出可用答案（answer_ready=false）。"
                         "以下为过程账本，不应读作对问题的回答。\n\n")
+            _ah = result.get("answer_hierarchy") or {}
+            if _ah:
+                f.write("## 分层答案与过程轨迹\n\n")
+                for _lk in ("0", "1", "both", "all"):
+                    _la = (_ah.get("sublayers") or {}).get(_lk)
+                    if _la:
+                        f.write("- 子层 %s：%s；快照答案 %s 字\n"
+                                % (_lk, _la.get("status"),
+                                   len(str(_la.get("answer") or ""))))
+                _ra = _ah.get("route_answer") or {}
+                f.write("- 路线答案：%s；route=%s\n"
+                        % (_ra.get("status"), _ra.get("route")))
+                _ca = _ah.get("convergence_answer") or {}
+                if _ca:
+                    f.write("- 收敛答案：%s；answer_ready=%s\n"
+                            % (_ca.get("status"), _ca.get("answer_ready")))
+                _sa = _ah.get("stop_answer") or {}
+                if _sa:
+                    f.write("- 停止答案：%s；source=%s\n"
+                            % (_sa.get("status"), _sa.get("answer_source")))
+                f.write("- 过程轨迹事件：%s 条\n\n"
+                        % _ah.get("trace_n"))
             try:
                 from dgtf_v2.visit_contract import audit_answer_text as _aat
                 _pmd = str(_dt.get("traversal_policy")
