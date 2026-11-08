@@ -1,7 +1,7 @@
 {
   "schema": "dgtf.layer_scheduler_mode_matrix.v1",
-  "generated_at": "2026-11-08T17:37:13+08:00",
-  "modes": {
+  "generated_at": "2026-11-08T17:41:14+08:00",
+  "modes_default": {
     "A": {
       "mode": "A",
       "ran": [
@@ -444,6 +444,375 @@
       ]
     }
   },
+  "modes_ascend": {
+    "A": {
+      "mode": "A",
+      "ran": [
+        "0",
+        "1"
+      ],
+      "skipped": [
+        {
+          "entry": "both",
+          "reason": "无张力信号（0/1 无 threads/amps，题面无冲突）"
+        },
+        {
+          "entry": "all",
+          "reason": "无整合/决策目标且无已观测张力，状态机按策略跳过 all"
+        }
+      ],
+      "enforce": true,
+      "policy": "ascend",
+      "trace_actions": [
+        [
+          "0",
+          "run"
+        ],
+        [
+          "1",
+          "run"
+        ],
+        [
+          "both",
+          "skip"
+        ],
+        [
+          "all",
+          "skip"
+        ],
+        [
+          "0",
+          "executed"
+        ],
+        [
+          "1",
+          "run"
+        ],
+        [
+          "1",
+          "executed"
+        ]
+      ]
+    },
+    "C": {
+      "mode": "C",
+      "ran": [
+        "0",
+        "1"
+      ],
+      "skipped": [
+        {
+          "entry": "both",
+          "reason": "无张力信号（0/1 无 threads/amps，题面无冲突）"
+        },
+        {
+          "entry": "all",
+          "reason": "无整合/决策目标且无已观测张力，状态机按策略跳过 all"
+        }
+      ],
+      "enforce": true,
+      "policy": "ascend",
+      "trace_actions": [
+        [
+          "0",
+          "run"
+        ],
+        [
+          "1",
+          "run"
+        ],
+        [
+          "both",
+          "skip"
+        ],
+        [
+          "all",
+          "skip"
+        ],
+        [
+          "0",
+          "executed"
+        ],
+        [
+          "0",
+          "run"
+        ],
+        [
+          "1",
+          "run"
+        ],
+        [
+          "1",
+          "executed"
+        ]
+      ]
+    },
+    "D": {
+      "mode": "D",
+      "ran": [
+        "0",
+        "1"
+      ],
+      "skipped": [
+        {
+          "entry": "both",
+          "reason": "无张力信号（0/1 无 threads/amps，题面无冲突）"
+        },
+        {
+          "entry": "all",
+          "reason": "无整合/决策目标且无已观测张力，状态机按策略跳过 all"
+        }
+      ],
+      "enforce": true,
+      "policy": "ascend",
+      "trace_actions": [
+        [
+          "0",
+          "run"
+        ],
+        [
+          "1",
+          "run"
+        ],
+        [
+          "both",
+          "skip"
+        ],
+        [
+          "all",
+          "skip"
+        ],
+        [
+          "0",
+          "run"
+        ],
+        [
+          "1",
+          "run"
+        ],
+        [
+          "0",
+          "executed"
+        ],
+        [
+          "1",
+          "executed"
+        ]
+      ]
+    },
+    "E": {
+      "mode": "E",
+      "ran": [
+        "0",
+        "1"
+      ],
+      "skipped": [
+        {
+          "entry": "both",
+          "reason": "无张力信号（0/1 无 threads/amps，题面无冲突）"
+        },
+        {
+          "entry": "all",
+          "reason": "无整合/决策目标且无已观测张力，状态机按策略跳过 all"
+        }
+      ],
+      "enforce": true,
+      "policy": "ascend",
+      "trace_actions": [
+        [
+          "0",
+          "run"
+        ],
+        [
+          "1",
+          "run"
+        ],
+        [
+          "both",
+          "skip"
+        ],
+        [
+          "all",
+          "skip"
+        ],
+        [
+          "0",
+          "run"
+        ],
+        [
+          "1",
+          "run"
+        ],
+        [
+          "0",
+          "executed"
+        ],
+        [
+          "1",
+          "executed"
+        ]
+      ]
+    },
+    "F": {
+      "mode": "F",
+      "ran": [
+        "0",
+        "1"
+      ],
+      "skipped": [
+        {
+          "entry": "both",
+          "reason": "无张力信号（0/1 无 threads/amps，题面无冲突）"
+        },
+        {
+          "entry": "all",
+          "reason": "无整合/决策目标且无已观测张力，状态机按策略跳过 all"
+        }
+      ],
+      "enforce": true,
+      "policy": "ascend",
+      "trace_actions": [
+        [
+          "0",
+          "run"
+        ],
+        [
+          "1",
+          "run"
+        ],
+        [
+          "both",
+          "skip"
+        ],
+        [
+          "all",
+          "skip"
+        ],
+        [
+          "0",
+          "executed"
+        ],
+        [
+          "0",
+          "run"
+        ],
+        [
+          "1",
+          "run"
+        ],
+        [
+          "1",
+          "executed"
+        ]
+      ]
+    },
+    "G": {
+      "mode": "G",
+      "ran": [
+        "0",
+        "1"
+      ],
+      "skipped": [
+        {
+          "entry": "both",
+          "reason": "无张力信号（0/1 无 threads/amps，题面无冲突）"
+        },
+        {
+          "entry": "all",
+          "reason": "无整合/决策目标且无已观测张力，状态机按策略跳过 all"
+        }
+      ],
+      "enforce": true,
+      "policy": "ascend",
+      "trace_actions": [
+        [
+          "0",
+          "run"
+        ],
+        [
+          "1",
+          "run"
+        ],
+        [
+          "both",
+          "skip"
+        ],
+        [
+          "all",
+          "skip"
+        ],
+        [
+          "0",
+          "executed"
+        ],
+        [
+          "0",
+          "run"
+        ],
+        [
+          "1",
+          "run"
+        ],
+        [
+          "1",
+          "executed"
+        ]
+      ]
+    },
+    "H": {
+      "mode": "H",
+      "ran": [
+        "0",
+        "1"
+      ],
+      "skipped": [
+        {
+          "entry": "both",
+          "reason": "无张力信号（0/1 无 threads/amps，题面无冲突）"
+        },
+        {
+          "entry": "all",
+          "reason": "无整合/决策目标且无已观测张力，状态机按策略跳过 all"
+        }
+      ],
+      "enforce": true,
+      "policy": "ascend",
+      "trace_actions": [
+        [
+          "0",
+          "run"
+        ],
+        [
+          "1",
+          "run"
+        ],
+        [
+          "both",
+          "skip"
+        ],
+        [
+          "all",
+          "skip"
+        ],
+        [
+          "0",
+          "executed"
+        ],
+        [
+          "0",
+          "run"
+        ],
+        [
+          "1",
+          "run"
+        ],
+        [
+          "1",
+          "executed"
+        ]
+      ]
+    }
+  },
   "chain": {
     "default_b": {
       "pack": "outputs\\_e2e_local\\20261108_171711_默认策略兼容性是否保留请给出一句结论.packed.json",
@@ -586,17 +955,24 @@
     }
   },
   "checks": {
-    "A": true,
-    "C": true,
-    "D": true,
-    "E": true,
-    "F": true,
-    "G": true,
-    "H": true,
+    "A_default_full": true,
+    "A_ascend_skip": true,
+    "C_default_full": true,
+    "C_ascend_skip": true,
+    "D_default_full": true,
+    "D_ascend_skip": true,
+    "E_default_full": true,
+    "E_ascend_skip": true,
+    "F_default_full": true,
+    "F_ascend_skip": true,
+    "G_default_full": true,
+    "G_ascend_skip": true,
+    "H_default_full": true,
+    "H_ascend_skip": true,
     "B_default": true,
     "B_ascend_skip": true,
     "serial": true
   },
   "all_pass": true,
-  "note": "A-H 为程序化真实 run（未落盘）验证 enforce=True 且默认全四层；B/ascend/serial 来自已落盘真实 pack。"
+  "note": "A-H 程序化真实 run：默认 dialectic 全四层；显式 ascend 时 both/all 真实 skip；B/serial 来自已落盘 pack。"
 }
