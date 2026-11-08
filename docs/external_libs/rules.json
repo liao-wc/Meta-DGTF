@@ -3,6 +3,156 @@
   "results": [
     {
       "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261108_140646",
+      "run_id": "20261108_140646",
+      "question": "1+1等于几？",
+      "answer_excerpt": "1+1=2。这是十进制算术中的标准结果：把两个单位量合并，得到二。若换用其他记数法，写法会变（如二进制写作 10），但所表示的数值仍是二。",
+      "mode": "current",
+      "status": "pass",
+      "authority": "ai_dual_review",
+      "deterministic_status": "pass",
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案正确给出1+1=2并解释了十进制结果。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案正确给出1+1=2并解释了十进制结果。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-11-08T14:07:16"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261108_140532",
+      "run_id": "20261108_140532",
+      "question": "1+1等于几？",
+      "answer_excerpt": "在通常的算术（皮亚诺自然数/十进制）语境下，1+1=2。",
+      "mode": "current",
+      "status": "pass",
+      "authority": "ai_dual_review",
+      "deterministic_status": "pass",
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案明确给出1+1=2，直接解决了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案明确给出1+1=2，直接解决了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-11-08T14:06:21"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261108_140343",
+      "run_id": "20261108_140343",
+      "question": "1+1等于几？",
+      "answer_excerpt": "在通常的算术（皮亚诺自然数/十进制）语境下，1+1=2。若换用其他约定，结果可能不同：二进制里仍写作 10（其值等于十进制的 2）；布尔代数中 1∨1=1、1∧1=1；模 2 运算中 1+1≡0。因此默认答案是 2，其余答案取决于所采用的运算规则。",
+      "mode": "current",
+      "status": "pass",
+      "authority": "ai_dual_review",
+      "deterministic_status": "pass",
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案明确给出默认算术语境下1+1=2，并补充其他约定，完整回答了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案明确给出默认算术语境下1+1=2，并补充其他约定，完整回答了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-11-08T14:04:56"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261108_140201",
+      "run_id": "20261108_140201",
+      "question": "1+1等于几？",
+      "answer_excerpt": "1+1=2。这是标准算术（皮亚诺公理下 1 的后继为 2）下的确定结果；若指定其他数制或非同寻常的运算定义（如模 2 运算中 1+1=0），则结果随定义而变。",
+      "mode": "current",
+      "status": "pass",
+      "authority": "ai_dual_review",
+      "deterministic_status": "pass",
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案明确给出标准算术下1+1=2，并补充了其他定义下的可能结果，完整回答了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案明确给出标准算术下1+1=2，并补充了其他定义下的可能结果，完整回答了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-11-08T14:03:14"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261108_140001",
+      "run_id": "20261108_140001",
+      "question": "1+1等于几？",
+      "answer_excerpt": "1+1=2。这是标准算术（皮亚诺公理下 1 的后继为 2）下的确定结果。若采用其他约定（如二进制表示仍为 10、模 2 运算下为 0、或非标准代数结构），结果会随定义而变；在通常的十进制自然数语境中，答案为 2。",
+      "mode": "current",
+      "status": "pass",
+      "authority": "ai_dual_review",
+      "deterministic_status": "pass",
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案明确给出通常语境下1+1=2，并正确说明其他约定下的可能结果。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案明确给出通常语境下1+1=2，并正确说明其他约定下的可能结果。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-11-08T14:00:30"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261108_135818",
+      "run_id": "20261108_135818",
+      "question": "1+1等于几？",
+      "answer_excerpt": "在通常的算术约定下，1+1=2。若采用其他约定（如二进制表示仍写作 10、模 2 运算下为 0、布尔代数中 1∨1=1），结果会随定义而变；题目未指定约定时，默认取标准自然数加法，答案为 2。",
+      "mode": "current",
+      "status": "pass",
+      "authority": "ai_dual_review",
+      "deterministic_status": "pass",
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案明确给出标准算术下1+1=2，并说明其他约定，完整回答了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案明确给出标准算术下1+1=2，并说明其他约定，完整回答了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-11-08T13:59:18"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
       "case_id": "20261108_115459",
       "run_id": "20261108_115459",
       "question": "M39号墓葬疑现随葬铜鼎说明了什么？",
@@ -434,8 +584,8 @@
   ],
   "summary": {
     "status": "ready",
-    "n": 26,
+    "n": 32,
     "source": "rules at generation"
   },
-  "updated_at": "2026-11-08T11:55:59"
+  "updated_at": "2026-11-08T14:07:16"
 }
