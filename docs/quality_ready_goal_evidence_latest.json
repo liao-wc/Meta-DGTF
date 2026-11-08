@@ -1,0 +1,63 @@
+{
+  "schema": "dgtf.quality_ready_goal_evidence.v1",
+  "generated_at": "2026-11-08T16:43:48+08:00",
+  "objective": {
+    "final_answer_quality_ready": true,
+    "choice_completed": true,
+    "scenario_rubric_completed": true,
+    "choice_quality_pass": 48,
+    "choice_ready_pass": 48,
+    "choice_correct": 46,
+    "choice_n": 48,
+    "scenario_rubric_pass": 12,
+    "scenario_dual_rubric_consensus": 12,
+    "scenario_n": 12
+  },
+  "residual": {
+    "n": 2,
+    "items": [
+      {
+        "id": "MMLU-33",
+        "domain": "history_archaeology",
+        "complexity": "medium"
+      },
+      {
+        "id": "MMLU-35",
+        "domain": "economics_finance",
+        "complexity": "medium"
+      }
+    ]
+  },
+  "profile": {
+    "domain_accuracy": 0.633,
+    "complexity_accuracy": 0.45,
+    "by_kind": {
+      "choice": {
+        "n": 48,
+        "domain_accuracy": 0.604,
+        "complexity_accuracy": 0.354
+      },
+      "scenario": {
+        "n": 12,
+        "domain_accuracy": 0.75,
+        "complexity_accuracy": 0.833
+      }
+    },
+    "status": "heuristic measured against benchmark metadata; not human truth for runtime"
+  },
+  "semantics": {
+    "answer_quality": [
+      "verified",
+      "needs_evidence",
+      "verified_choice",
+      "unverified"
+    ],
+    "note": "verified/verified_choice/needs_evidence/unverified; rubric_verified separate; human separate"
+  },
+  "remaining": [
+    "residual choice errors 2",
+    "profile complexity accuracy 45%",
+    "human final sampling"
+  ],
+  "note": "全量真实跑分与双 rubric 已完成；残余正确性错误保留而不隐藏。"
+}
