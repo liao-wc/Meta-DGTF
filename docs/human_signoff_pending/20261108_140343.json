@@ -1,0 +1,518 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "20261108_140343",
+  "answer_sha": "6bc33cd9a939223b",
+  "question": "1+1等于几？",
+  "answer_excerpt": "在通常的算术（皮亚诺自然数/十进制）语境下，1+1=2。若换用其他约定，结果可能不同：二进制里仍写作 10（其值等于十进制的 2）；布尔代数中 1∨1=1、1∧1=1；模 2 运算中 1+1≡0。因此默认答案是 2，其余答案取决于所采用的运算规则。",
+  "answer_summary": {
+    "question_type": "fact",
+    "answer": "在通常的算术（皮亚诺自然数/十进制）语境下，1+1=2。若换用其他约定，结果可能不同：二进制里仍写作 10（其值等于十进制的 2）；布尔代数中 1∨1=1、1∧1=1；模 2 运算中 1+1≡0。因此默认答案是 2，其余答案取决于所采用的运算规则。",
+    "evidence_ids": [],
+    "official_evidence_ids": [],
+    "gaps": [],
+    "consistency": {
+      "status": "not_comp",
+      "retrieval_dates": [],
+      "reasoning_dates": []
+    },
+    "answer_ready": false,
+    "raw_answer_ready": true,
+    "process_ready": true,
+    "answer_quality": "unverified",
+    "stop_reason": "连续 1 轮无新 &（沉淀完了）",
+    "depth": {
+      "structured_chars": 436,
+      "citations": 0,
+      "layers": 4,
+      "layers_standard": 4,
+      "claims": 4,
+      "claim_gaps": []
+    },
+    "answer_ready_reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+    "verification": {
+      "answer_correctness_verified": false,
+      "process_contract_verified": false,
+      "evidence_basis": "none",
+      "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+    },
+    "answer_source": "native_at_stop",
+    "answer_status": "partial_at_stop",
+    "answer_contract": {
+      "tension": "未判定提问者是否特指非标准算术体系（如模 2、布尔代数），故保留“默认 2”与“依约定可变”之间的张力。",
+      "residual_risk": "若提问者实际想问的是二进制书写形式或某种特定代数结构，直接答 2 可能被视为答非所问。",
+      "falsifier": "若提问者明确指定运算体系（如模 2 或布尔代数），且该体系下 1+1≠2，则默认答案 2 被证伪。"
+    },
+    "answer_generated_at": "2026-11-08T14:03:58"
+  },
+  "answer_source": "native_at_stop",
+  "answer_status": "partial_at_stop",
+  "answer_quality": "unverified",
+  "answer_contract": {
+    "tension": "未判定提问者是否特指非标准算术体系（如模 2、布尔代数），故保留“默认 2”与“依约定可变”之间的张力。",
+    "residual_risk": "若提问者实际想问的是二进制书写形式或某种特定代数结构，直接答 2 可能被视为答非所问。",
+    "falsifier": "若提问者明确指定运算体系（如模 2 或布尔代数），且该体系下 1+1≠2，则默认答案 2 被证伪。"
+  },
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】1+1等于几？\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  ? 1+1等于几？（回来：｜增益0.6）\n\n【主动悬置（决定不碰）】\n  - ≤50字：主动悬置[explicit]\n  - ≤80字：直觉，无理由[explicit]\n  - ≤90字：直觉，无理由[explicit]\n  - ≤100字：直觉，无理由[explicit]\n\n【view】\n### 一、这一路看到了什么\n\n1. **悬空线头**——不知道下一步往哪走。\n2. **印记**——碰到了但撞不动。\n\n### 二、哪些还没看清（只写类）\n\n未看清：决定不碰，为什么？保持多久？\n\n### 三、★ 我决定不碰什么，为什么\n\n没有“决定不碰”是明确的，但我要看看是否有其他选择。请告诉我：\n\n#### 是否需要更多信息来确定是否可以继续前进？\n---\n\n四、与问题相处的姿态\n严格按四段写：\n- 这是一条关于决策的问题链。（主动悬置）\n0层侧面清单：\n无（因为这是新功能或能力）\n\n【元反思】\n  ∘ [QC] 探针 link 悬空 1 条：target 不在池内，已置空留痕（不挂旗；未对齐合法）\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+        "answer_sha": "f33fac9560aebef5",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 4
+        },
+        "stop_reason": "预算用尽（已用 14919/10200 tokens，B 模式第 3 波），提前收尾\n  本轮显形：& 0 / 线头 0 / 悬置 4 / 探针 1\n  未生质量：lazy",
+        "trace_id": "layer-0"
+      },
+      "1": {
+        "layer": "1",
+        "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】__BUDGET_STOP__\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：drifted（coverage=0.0、ratio=2.1429、fidelity=0.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+        "answer_sha": "126971beca8b11ef",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "预算用尽（已用 14919/10200 tokens，B 模式第 3 波），提前收尾",
+        "trace_id": "layer-1"
+      },
+      "both": {
+        "layer": "both",
+        "answer": "━━━ 对撞 · entry=both ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】当下要处理：1+1等于几？\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.8571、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+        "answer_sha": "e301bd50d2205fb9",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "预算用尽（已用 14919/10200 tokens，B 模式第 3 波），提前收尾",
+        "trace_id": "layer-both"
+      },
+      "all": {
+        "layer": "all",
+        "answer": "━━━ 元 · entry=all ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 3 · & 0 · 线头 0\n\n【锚点】1+1等于几？\n\n【候选】\n  [1×1] 真正转明白了？  属性◈阳展开\n  [1×1] 装饰品问题：在数组不同位置处换一个装饰物呗  属性◈阳展开\n  [1×1] Options? 放到另一个 array 走路更开心  属性◈阳展开\n\n【ing 对撞】\n__BUDGET_STOP__\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【失败记录】\n  ✗ ing 结构化尾块缺失（未输出 ===ING-STRUCT===）\n\n【质量线索】position_all_same_structural, expand_imbalanced, no_amp_at_all\n\n【质量评价】阴阳展开批次不均：某一边几乎没产出候选（单边输出也少，疑似 LLM 偷懒）\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=15）\n  · 输出内复读率（output_repetition）：ok（value=0.0、n=3）",
+        "answer_sha": "b0f14e3b44e633a8",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 3,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "连续 1 轮无新 &（沉淀完了） + 连续 1 轮无线头新增（方向走完了），螺旋停止",
+        "trace_id": "layer-all"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "policy": "",
+      "route_goal": "",
+      "answer": "在通常的算术（皮亚诺自然数/十进制）语境下，1+1=2。若换用其他约定，结果可能不同：二进制里仍写作 10（其值等于十进制的 2）；布尔代数中 1∨1=1、1∧1=1；模 2 运算中 1+1≡0。因此默认答案是 2，其余答案取决于所采用的运算规则。",
+      "answer_sha": "52b59df69f75793e",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "status": "partial_route",
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "1+1等于几？",
+        "route_policy": "dialectic",
+        "route_start": "descend|ascend",
+        "route_end": "all",
+        "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+        "answer_must_include": [
+          "整合后的回答",
+          "保留的张力/未判定",
+          "残余风险",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "falsifier_required": true,
+        "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+        "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+      },
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "groups": {
+          "整合后的回答": {
+            "ok": false,
+            "hit": "",
+            "keywords": [
+              "整合",
+              "整体",
+              "收束",
+              "归纳"
+            ]
+          },
+          "保留的张力/未判定": {
+            "ok": false,
+            "hit": "",
+            "keywords": [
+              "张力",
+              "悬置",
+              "未判定",
+              "未知"
+            ]
+          },
+          "残余风险": {
+            "ok": false,
+            "hit": "",
+            "keywords": [
+              "残余",
+              "风险",
+              "未交代"
+            ]
+          },
+          "证伪条件": {
+            "ok": false,
+            "hit": "",
+            "keywords": [
+              "证伪",
+              "反例",
+              "推翻"
+            ]
+          }
+        },
+        "coverage": 0.0,
+        "missing": [
+          "整合后的回答",
+          "保留的张力/未判定",
+          "残余风险",
+          "证伪条件"
+        ],
+        "checked_chars": 124,
+        "note": "契约覆盖审计；不证明答案真实/正确"
+      },
+      "completed_at": "2026-11-08T14:04:56",
+      "trace_id": "route"
+    },
+    "convergence_answer": {},
+    "stop_answer": {
+      "answer": "在通常的算术（皮亚诺自然数/十进制）语境下，1+1=2。若换用其他约定，结果可能不同：二进制里仍写作 10（其值等于十进制的 2）；布尔代数中 1∨1=1、1∧1=1；模 2 运算中 1+1≡0。因此默认答案是 2，其余答案取决于所采用的运算规则。",
+      "answer_sha": "52b59df69f75793e",
+      "answer_source": "native_at_stop",
+      "status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+      "paused": true,
+      "budget_hit": true,
+      "trace_id": "stop"
+    },
+    "final": {
+      "answer": "在通常的算术（皮亚诺自然数/十进制）语境下，1+1=2。若换用其他约定，结果可能不同：二进制里仍写作 10（其值等于十进制的 2）；布尔代数中 1∨1=1、1∧1=1；模 2 运算中 1+1≡0。因此默认答案是 2，其余答案取决于所采用的运算规则。",
+      "answer_sha": "52b59df69f75793e",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-08T14:04:56",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 2,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-08T14:04:56",
+        "answer_sha": "f33fac9560aebef5",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 4
+        }
+      },
+      {
+        "seq": 3,
+        "layer": "1",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-08T14:04:56",
+        "answer_sha": "126971beca8b11ef",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 4,
+        "layer": "both",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-08T14:04:56",
+        "answer_sha": "e301bd50d2205fb9",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 5,
+        "layer": "all",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-08T14:04:56",
+        "answer_sha": "b0f14e3b44e633a8",
+        "counts": {
+          "candidates": 3,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 6,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-08T14:04:56",
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "answer_sha": "52b59df69f75793e"
+      },
+      {
+        "seq": 7,
+        "layer": null,
+        "action": "stop_answer",
+        "why": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+        "at": "2026-11-08T14:04:56",
+        "source": "native_at_stop",
+        "answer_sha": "52b59df69f75793e"
+      }
+    ],
+    "trace_n": 7,
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "built_at": "2026-11-08T14:04:56"
+  },
+  "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+  ],
+  "solve_decision": {
+    "schema": "dgtf.solve_decision.v1",
+    "stop": false,
+    "solve_stop": false,
+    "converge_stop": false,
+    "paused": true,
+    "p6_no_ckpt_checkpoint": false,
+    "budget_hit": true,
+    "action": "resume",
+    "checkpoint_only": false,
+    "route_end_reached": false,
+    "answer_contract_coverage": 0.0,
+    "thesis_converged": false,
+    "has_answer": true,
+    "reason": "预算截断，路线尚未走完；应 resume 原路线",
+    "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+  },
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 124,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "pass"
+    },
+    "ai": {
+      "dsh": {
+        "label": "solved",
+        "reason": "答案明确给出默认算术语境下1+1=2，并补充其他约定，完整回答了问题。"
+      },
+      "qwen": {
+        "label": "solved",
+        "reason": "答案明确给出默认算术语境下1+1=2，并补充其他约定，完整回答了问题。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "pass",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "partial",
+      "self_eval": {
+        "label": "solved",
+        "reason": "答案默认给出 1+1=2，并正确补充了其他运算约定下的结果，因此问题已解决。",
+        "explicit": true
+      },
+      "reason": "规则验证通过，答案也正确；但 Qwen 评审失败后回退到同源的 dsh-deepseek，导致 AI 双评缺少独立性，外部基准 not_matched 又未覆盖本题，因此三项验证的证据链不完整。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-8e3da077-ee8b-4b00-a369-9dbe71cf28f6",
+      "completed_at": "2026-11-08T14:04:56"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-08T14:04:56"
+  },
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "20261108_140343",
+    "md": "20261108_140402_11等于几.md",
+    "md_sha256": "d2f32754b6276d3825a46a07114e61cc37c6a86cdb2ce640b3a454b5b3356065",
+    "packed": "20261108_140402_11等于几.packed.json",
+    "packed_sha256": "8296c6fbfd0699b584f58b10293651a1b71c7439697e8d891493215c17e60dab",
+    "git_sha": "7ea9cf0",
+    "engine_version": "V2.4.0"
+  },
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 124,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "pass"
+      },
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案明确给出默认算术语境下1+1=2，并补充其他约定，完整回答了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案明确给出默认算术语境下1+1=2，并补充其他约定，完整回答了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "pass",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "partial",
+        "self_eval": {
+          "label": "solved",
+          "reason": "答案默认给出 1+1=2，并正确补充了其他运算约定下的结果，因此问题已解决。",
+          "explicit": true
+        },
+        "reason": "规则验证通过，答案也正确；但 Qwen 评审失败后回退到同源的 dsh-deepseek，导致 AI 双评缺少独立性，外部基准 not_matched 又未覆盖本题，因此三项验证的证据链不完整。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-8e3da077-ee8b-4b00-a369-9dbe71cf28f6",
+        "completed_at": "2026-11-08T14:04:56"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-08T14:04:56"
+    },
+    "ai": {
+      "status": "pass",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案明确给出默认算术语境下1+1=2，并补充其他约定，完整回答了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案明确给出默认算术语境下1+1=2，并补充其他约定，完整回答了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "hybrid",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "pending"
+}

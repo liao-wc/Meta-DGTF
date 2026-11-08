@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.fidelity_gate.v1",
- "ts": "2026-11-08 13:31:26",
+ "ts": "2026-11-08 14:09:00",
  "checks": [
   {
    "name": "trace_invariants",
@@ -115,7 +115,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_dao_eml_ab.py",
     "rc": 0,
-    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"all\": 1,\n   \"both\": 1,\n   \"1\": 0,\n   \"0\": 0\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"0\": 0,\n   \"1\": 0,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -1533,6 +1533,15 @@
    }
   },
   {
+   "name": "early_solve",
+   "result": {
+    "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_early_solve.py",
+    "rc": 0,
+    "stdout_tail": "TOTAL 0 FAIL early solve gate\n",
+    "stderr_tail": ""
+   }
+  },
+  {
    "name": "answer_hierarchy",
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_answer_hierarchy.py",
@@ -1960,7 +1969,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/gate_browser_e2e.py",
     "rc": 0,
-    "stdout_tail": "{\"ok\": true, \"steps\": [{\"step\": \"load_app\", \"ok\": true, \"detail\": \"Meta-DGTF · 个人工作台\"}, {\"step\": \"drawer_open\", \"ok\": true, \"detail\": \"drawer.open=True\"}, {\"step\": \"signoff_page\", \"ok\": true, \"detail\": \"已签署库（0）\"}, {\"step\": \"signed_list\", \"ok\": true, \"detail\": \"签署库概况\\n待签署：0　已签署：12\\n人类结论：solved 1　partial 7　unsolved 4　rejected 0\\n最近签署：20261108_115459　结论：unsolved　签署人：aL　时间：2026-11-08T12:00:11\\n全部结论\\nsolved\\npartial\\nunsolved\\nrejected\\n清除筛选\\n已签署产物库（12/12）\\n20261108_115459 · M39号墓葬疑现随葬铜鼎说明了什么？ unsolved\\n签署人：aL　时间：2026-11-08T12:00:11　来源：-\\n20261108_104336 · M39号墓葬疑现随葬铜鼎说明了什\"}, {\"step\": \"signed_detail\", \"ok\": true, \"detail\": \"已签署 · 20261106_182411 · 宇宙为什么存在 | 已签署产物\\nrun_id：20261106_182411\\n问题：宇宙为什么存在\\n答案摘要：【整体命题】保守但明确的整体判断是：宇宙为什么存在目前无法给出终极原因，只能作为可失败观测尚未挂上的悬置问题处理，不能把“未见原因”当成“已否证原因”。 不能判定“宇宙为什么存在”的终极原因；能判定的是：这个问题目前只能被拆成可操作的否定尝试与边界划分，无法给出存在原因本身。已确定的是：要区分“不能否定”与“还没试过否定”，必须做一次真否定尝试，其最小形状是先登记预期否证条件（写清“若见 X 则判为否”），再检索，最后记录“未见 X”或“未检索到 X”；否则“失败”与“未做”在现有记录上不可分。原句边界可\"}, {\"step\": \"external_detail\", \"ok\": true, \"detail\": \"外部验证 · AI 双评 明细 | AI 双评\\n问题：M39号墓葬疑现随葬铜鼎说明了什么？\\n答案摘要：M39号墓葬“疑现”随葬铜鼎，目前只能作为一个待验证的考古线索来读，不能当作已确认的结论。它可能说明的要点如下：其一，若铜鼎确属随葬品，则该墓的随葬规格与墓主身份值得重新评估——鼎在先秦至汉代礼制中常与身份等级、宴飨祭祀相关，但单件鼎不足以直接判定等级，需看鼎的数量、形制、组合（如是否成列、是否配簋/豆等）以及墓葬规模、棺椁、其他随葬品。其二，它可能提示该墓所属时段或区域的礼器使用传统、葬俗交流或地方性变体，需与同墓地、同区域其他墓葬比对。其三，也可能说明该墓存在后期扰动、盗扰、器物残片误判或地层混杂，“疑现”本身即意味着需要核\"}, {\"step\": \"version_button_hidden\", \"ok\": true, \"detail\": \"displayed=False\"}], \"error\": \"\"}\n\n",
+    "stdout_tail": "{\"ok\": true, \"steps\": [{\"step\": \"load_app\", \"ok\": true, \"detail\": \"Meta-DGTF · 个人工作台\"}, {\"step\": \"drawer_open\", \"ok\": true, \"detail\": \"drawer.open=True\"}, {\"step\": \"signoff_page\", \"ok\": true, \"detail\": \"已签署库（0）\"}, {\"step\": \"signed_list\", \"ok\": true, \"detail\": \"签署库概况\\n待签署：6　已签署：12\\n人类结论：solved 1　partial 7　unsolved 4　rejected 0\\n最近签署：20261108_115459　结论：unsolved　签署人：aL　时间：2026-11-08T12:00:11\\n全部结论\\nsolved\\npartial\\nunsolved\\nrejected\\n清除筛选\\n已签署产物库（12/12）\\n20261108_115459 · M39号墓葬疑现随葬铜鼎说明了什么？ unsolved\\n签署人：aL　时间：2026-11-08T12:00:11　来源：-\\n20261108_104336 · M39号墓葬疑现随葬铜鼎说明了什\"}, {\"step\": \"signed_detail\", \"ok\": true, \"detail\": \"已签署 · 20261106_182411 · 宇宙为什么存在 | 已签署产物\\nrun_id：20261106_182411\\n问题：宇宙为什么存在\\n答案摘要：【整体命题】保守但明确的整体判断是：宇宙为什么存在目前无法给出终极原因，只能作为可失败观测尚未挂上的悬置问题处理，不能把“未见原因”当成“已否证原因”。 不能判定“宇宙为什么存在”的终极原因；能判定的是：这个问题目前只能被拆成可操作的否定尝试与边界划分，无法给出存在原因本身。已确定的是：要区分“不能否定”与“还没试过否定”，必须做一次真否定尝试，其最小形状是先登记预期否证条件（写清“若见 X 则判为否”），再检索，最后记录“未见 X”或“未检索到 X”；否则“失败”与“未做”在现有记录上不可分。原句边界可\"}, {\"step\": \"external_detail\", \"ok\": true, \"detail\": \"外部验证 · AI 双评 明细 | AI 双评\\n问题：1+1等于几？\\n答案摘要：1+1=2。这是十进制算术中的标准结果：把两个单位量合并，得到二。若换用其他记数法，写法会变（如二进制写作 10），但所表示的数值仍是二。\\ncase_id：20261108_140646\\n模式：current\\n状态：pass　权威：ai_dual_review\\n规则状态：-　需人类签署：undefined　人类：待签署\\nDSH：-　Qwen：-\\n综合评语\\n针对问题「1+1等于几？」，答案摘要「1+1=2。这是十进制算术中的标准结果：把两个单位量合并，得到二。若换用其他记数法，写法会变（如二进」。AI 双评状态 pass，权威 ai_dual_revi\"}, {\"step\": \"version_button_hidden\", \"ok\": true, \"detail\": \"displayed=False\"}], \"error\": \"\"}\n\n",
     "stderr_tail": ""
    }
   },
@@ -3292,7 +3301,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_zero_cloud_e2e.py",
     "rc": 0,
-    "stdout_tail": "{\"schema\": \"dgtf.zero_cloud_e2e.v1\", \"ts\": \"2026-11-08 13:33:02\", \"ok\": true, \"wall_s\": 0.65, \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.4.1\", \"live_name\": \"run_20261107_124712_24616_38b3968d_强追溯验证.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
+    "stdout_tail": "{\"schema\": \"dgtf.zero_cloud_e2e.v1\", \"ts\": \"2026-11-08 14:11:09\", \"ok\": true, \"wall_s\": 0.73, \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.4.1\", \"live_name\": \"run_20261107_124712_24616_38b3968d_强追溯验证.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
     "stderr_tail": ""
    }
   },
@@ -3394,7 +3403,7 @@
  },
  "claims_ledger": true,
  "claims_has_speculative": true,
- "pass": 375,
+ "pass": 376,
  "fail": 0,
  "ok": true
 }

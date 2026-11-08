@@ -1,12 +1,11 @@
 {
   "ok": true,
   "path": "release_private\\dgtf_update_2.4.1.zip",
-  "bytes": 74585762,
-  "sha256": "e19535bb278ca44d09293336cdebccdec9f266444e22c35cec137a122c6b0af8",
+  "bytes": 74589690,
+  "sha256": "9be3454035cf425bc1a0439bbe57d5d524c27d668586de88c438da16d478df9d",
   "public": false,
   "note": "private local package; not published",
-  "has_hygiene": true,
-  "has_archive": true,
-  "has_reviews": true,
-  "has_fixture_note": false
+  "has_early_solve": true,
+  "has_early_gate": true,
+  "gate": "376/376"
 }

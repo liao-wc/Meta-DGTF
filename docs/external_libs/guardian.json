@@ -3,6 +3,144 @@
   "results": [
     {
       "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261108_140646",
+      "question": "1+1等于几？",
+      "answer_excerpt": "1+1=2。这是十进制算术中的标准结果：把两个单位量合并，得到二。若换用其他记数法，写法会变（如二进制写作 10），但所表示的数值仍是二。",
+      "status": "partial",
+      "reason": "规则验证通过且AI双评均判solved，但qwen评审回退为dsh-deepseek、外部基准未匹配，三项验证不完整。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-9aa99261-0c64-4808-8c23-07632c5ab440",
+      "completed_at": "2026-11-08T14:07:16",
+      "validation_status": "pass",
+      "validation_authority": "ai_dual_review",
+      "rules": "pass",
+      "ai": "solved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "solved",
+        "reason": "答案正确给出1+1=2并说明十进制与二进制写法差异，数值结论无误。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261108_140532",
+      "question": "1+1等于几？",
+      "answer_excerpt": "在通常的算术（皮亚诺自然数/十进制）语境下，1+1=2。",
+      "status": "partial",
+      "reason": "规则验证和AI标签虽一致，但Qwen评审失败后回退到同源的dsh-deepseek，导致AI双评独立性不足；外部基准not_matched未覆盖本题，三项验证的证据链仍不完整。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-69e9a033-3b68-43d1-a796-a1eccb8f4451",
+      "completed_at": "2026-11-08T14:06:21",
+      "validation_status": "pass",
+      "validation_authority": "ai_dual_review",
+      "rules": "pass",
+      "ai": "solved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "solved",
+        "reason": "答案正确给出1+1=2并说明适用语境，问题已解决。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261108_140343",
+      "question": "1+1等于几？",
+      "answer_excerpt": "在通常的算术（皮亚诺自然数/十进制）语境下，1+1=2。若换用其他约定，结果可能不同：二进制里仍写作 10（其值等于十进制的 2）；布尔代数中 1∨1=1、1∧1=1；模 2 运算中 1+1≡0。因此默认答案是 2，其余答案取决于所采用的运算规则。",
+      "status": "partial",
+      "reason": "规则验证通过，答案也正确；但 Qwen 评审失败后回退到同源的 dsh-deepseek，导致 AI 双评缺少独立性，外部基准 not_matched 又未覆盖本题，因此三项验证的证据链不完整。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-8e3da077-ee8b-4b00-a369-9dbe71cf28f6",
+      "completed_at": "2026-11-08T14:04:56",
+      "validation_status": "pass",
+      "validation_authority": "ai_dual_review",
+      "rules": "pass",
+      "ai": "solved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "solved",
+        "reason": "答案默认给出 1+1=2，并正确补充了其他运算约定下的结果，因此问题已解决。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261108_140201",
+      "question": "1+1等于几？",
+      "answer_excerpt": "1+1=2。这是标准算术（皮亚诺公理下 1 的后继为 2）下的确定结果；若指定其他数制或非同寻常的运算定义（如模 2 运算中 1+1=0），则结果随定义而变。",
+      "status": "partial",
+      "reason": "规则验证通过，答案正确，但 Qwen 评审失败后回退到同源 dsh-deepseek，导致 AI 双评的独立性不足；外部基准又标为 not_matched，未覆盖本题，所以三项验证的证据链不完整，仅部分通过。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-7409f17f-b838-4f3b-a909-3bd348be9e4c",
+      "completed_at": "2026-11-08T14:03:14",
+      "validation_status": "pass",
+      "validation_authority": "ai_dual_review",
+      "rules": "pass",
+      "ai": "solved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "solved",
+        "reason": "答案正确给出标准算术下 1+1=2，并说明在其他定义下结果可能不同，问题已解决。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261108_140001",
+      "question": "1+1等于几？",
+      "answer_excerpt": "1+1=2。这是标准算术（皮亚诺公理下 1 的后继为 2）下的确定结果。若采用其他约定（如二进制表示仍为 10、模 2 运算下为 0、或非标准代数结构），结果会随定义而变；在通常的十进制自然数语境中，答案为 2。",
+      "status": "pass",
+      "reason": "规则验证通过，AI 双评均为 solved 且一致，外部基准 not_matched 仅表示题面未匹配条目，不影响该确定答案的正确性与三项结论的一致性。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-4fb04ecf-6190-485d-bd8c-1cc20855d95c",
+      "completed_at": "2026-11-08T14:00:30",
+      "validation_status": "pass",
+      "validation_authority": "ai_dual_review",
+      "rules": "pass",
+      "ai": "solved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "solved",
+        "reason": "在标准算术语境下，答案正确给出 1+1=2，并恰当说明其他约定下结果可能不同。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261108_135818",
+      "question": "1+1等于几？",
+      "answer_excerpt": "在通常的算术约定下，1+1=2。若采用其他约定（如二进制表示仍写作 10、模 2 运算下为 0、布尔代数中 1∨1=1），结果会随定义而变；题目未指定约定时，默认取标准自然数加法，答案为 2。",
+      "status": "pass",
+      "reason": "规则验证通过，AI 双评一致为 solved，外部基准未匹配到条目但也没有矛盾，因此三项已核对，结果完整且一致。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-fb84b690-2921-48e2-9d7b-06426c596b41",
+      "completed_at": "2026-11-08T13:59:18",
+      "validation_status": "pass",
+      "validation_authority": "ai_dual_review",
+      "rules": "pass",
+      "ai": "solved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "solved",
+        "reason": "答案直接给出标准算术下 1+1=2，并说明其他约定下的不同结果，结论正确且完整。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
       "run_id": "20261108_115459",
       "question": "M39号墓葬疑现随葬铜鼎说明了什么？",
       "answer_excerpt": "M39号墓葬“疑现”随葬铜鼎，目前只能作为一个待验证的考古线索来读，不能当作已确认的结论。它可能说明的要点如下：其一，若铜鼎确属随葬品，则该墓的随葬规格与墓主身份值得重新评估——鼎在先秦至汉代礼制中常与身份等级、宴飨祭祀相关，但单件鼎不足以直接判定等级，需看鼎的数量、形制、组合（如是否成列、是否配簋/豆等）以及墓葬规模、棺椁、其他随葬品。其二，它可能提示该墓所属时段或区域的礼器使用传统、葬俗交流或地方性变体，需与同墓地、同区域其他墓葬比对。其三，也可能说明该墓存在后期扰动、盗扰、器物残片误判或地层混杂，“疑现”本身即意味着需要核实器物的出土位置、共存关系与保存状态。其四，若为采集或残件，还需排除非随葬来源。总体而言，这一线索的价值在于提出可检验的问题：铜鼎的出土情境、器物组合、年代与墓主身份是否匹配，以及它是否改变对该墓地等级结构或葬俗谱系的认识；在核实前宜保持审慎，不宜据此单独下结论。",
@@ -181,7 +319,7 @@
   ],
   "summary": {
     "status": "ready",
-    "n": 8,
+    "n": 14,
     "authority": "dsh_agent_guardian"
   },
   "records": []

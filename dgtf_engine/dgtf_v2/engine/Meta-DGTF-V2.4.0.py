@@ -21542,6 +21542,21 @@ class MetaDGTF:
                                 e, reason)
 
             self._prev_results = dict(self._results)
+            # ★ P1 逐层 solve gate：B 模式每波结束检查；命中即停止后续波。
+            _es_hit = ""
+            for _e_es, _rr_es in batch:
+                if self._early_solve_check(_e_es, question):
+                    _es_hit = _e_es
+                    break
+            if _es_hit:
+                for _e_stop in active:
+                    _st = self._b_state.get(_e_stop) or {}
+                    if not _st.get("stopped"):
+                        _st["stopped"] = True
+                        _st["stop_reason"] = "逐层 solve gate 命中：" + _es_hit + " 层已解决"
+                        if _st.get("view") is not None:
+                            _st["view"].stop_reason = _st["stop_reason"]
+                break
 
         for e in active:
             self._b_finalize_layer(e)
@@ -21554,6 +21569,7 @@ class MetaDGTF:
 
         packed = self._pack_result(
             question, route, keep, rounds, self._results)
+        self._apply_early_solve_payload(packed)
         packed["dispatch"] = self._dispatch_for_pack(
             "B", {"_warmup_rounds": self._warmup_done})
         return packed
@@ -28133,6 +28149,123 @@ class MetaDGTF:
             logger.warning("输入自检检索后对账失败（不阻断）：%s", _re)
         return packed
 
+    def _early_trace_event(self, payload: dict) -> None:
+        """B 模式可能没有 layer_scheduler；有则记轨迹，没有则不阻断。"""
+        try:
+            _ls = getattr(self, "_layer_sched", None)
+            if _ls is not None and hasattr(_ls, "trace"):
+                _ls.trace.append(dict(payload or {}))
+        except Exception:  # noqa: BLE001
+            pass
+
+    def _early_solve_check(self, entry: str, question: str) -> bool:
+        """P1 逐层实时 solve gate：任一层完成后可提前命中并停止。"""
+        import os as _os_es
+        if str(_os_es.environ.get("DGTF_EARLY_SOLVE", "0")).strip().lower() in (
+                "0", "off", "false", "no", ""):
+            return False
+        if getattr(self, "_early_solved", False):
+            return True
+        _diag = getattr(self, "_early_solve_diagnostics", None)
+        if not isinstance(_diag, list):
+            _diag = []
+            self._early_solve_diagnostics = _diag
+        try:
+            from dgtf_v2.early_solve import evaluate as _es_eval
+            _pol_es = str(((self._layer_sched.goal or {}).get("policy")
+                           if getattr(self, "_layer_sched", None) else "") or "dialectic")
+            _allow_llm = str(_os_es.environ.get("DGTF_EARLY_SOLVE_LLM", "1")).strip().lower() not in (
+                "0", "off", "false", "no", "")
+            _strict = str(_os_es.environ.get("DGTF_EARLY_SOLVE_STRICT", "1")).strip().lower() not in (
+                "0", "off", "false", "no", "")
+            _partial = {"question": str(question or ""),
+                        "views": dict(self._results or {}),
+                        "route": [], "quality": {}, "answer_summary": {}}
+            _out = _es_eval(_partial, policy=_pol_es, allow_llm=_allow_llm,
+                            strict=_strict)
+            _diag.append({"layer": entry, "solved": bool(_out.get("solved")),
+                          "coverage": _out.get("coverage"),
+                          "thesis_converged": _out.get("thesis_converged"),
+                          "reason": _out.get("reason"),
+                          "answer_len": len(str(_out.get("answer") or "")),
+                          "answer_preview": str(_out.get("answer") or "")[:120],
+                          "contract": _out.get("contract") or {},
+                          "strict": _strict})
+            self._early_trace_event({
+                "layer": entry, "action": "early_solve_check",
+                "solved": bool(_out.get("solved")),
+                "coverage": _out.get("coverage"),
+                "thesis_converged": _out.get("thesis_converged"),
+                "why": _out.get("reason")})
+            if not _out.get("solved"):
+                return False
+            _asum = dict(_out.get("answer_summary") or {})
+            _asum["answer_source"] = "early_solve"
+            _asum["answer_status"] = "early_solved_unverified"
+            _asum["answer_ready"] = False
+            _asum["raw_answer_ready"] = True
+            _asum["answer_quality"] = "unverified"
+            _asum["answer_contract"] = _asum.get("answer_contract") or _out.get("contract") or {}
+            _asum["answer_ready_reason"] = (
+                "逐层 solve gate 命中：契约覆盖=1.0；仍需外部验证/人类签署，不能标 verified。")
+            self._early_solve_payload = {
+                "answer_summary": _asum,
+                "answer_source": "early_solve",
+                "answer_status": "early_solved_unverified",
+                "answer_contract": _asum.get("answer_contract") or {},
+                "early_solved": True,
+                "early_solved_layer": entry,
+                "early_solve": {"schema": "dgtf.early_solve.v1",
+                                "layer": entry, "coverage": _out.get("coverage"),
+                                "thesis_converged": _out.get("thesis_converged"),
+                                "strict": _strict,
+                                "answer_sha": __import__("hashlib").sha256(
+                                    str(_asum.get("answer") or "").encode("utf-8")).hexdigest()[:16]}}
+            self._early_solved = True
+            self._early_trace_event({
+                "layer": entry, "action": "early_solve_stop",
+                "coverage": _out.get("coverage"),
+                "why": "问题在层内已解决；立即停止，不再进入后续层/回跳"})
+            try:
+                self.vp(f"   ✅ [early-solve] {entry} 层判定已解决，提前停止后续路线")
+            except Exception:  # noqa: BLE001
+                pass
+            return True
+        except Exception as exc:  # noqa: BLE001
+            self._early_trace_event({
+                "layer": entry, "action": "early_solve_check",
+                "solved": False, "why": "error:" + str(exc)[:160]})
+            return False
+
+    def _apply_early_solve_payload(self, packed: dict) -> dict:
+        """把层间早期答案注入 packed / quality；serial 与 B 模式共用。"""
+        if not isinstance(packed, dict):
+            return packed
+        _es_payload = getattr(self, "_early_solve_payload", None)
+        _es_diag = getattr(self, "_early_solve_diagnostics", None)
+        if isinstance(_es_diag, list) and _es_diag:
+            packed["early_solve_diagnostics"] = list(_es_diag)
+        if not isinstance(_es_payload, dict):
+            return packed
+        _as_es = dict(_es_payload.get("answer_summary") or {})
+        packed["answer_summary"] = _as_es
+        packed["answer_source"] = str(_es_payload.get("answer_source") or "early_solve")
+        packed["answer_status"] = str(_es_payload.get("answer_status") or "early_solved_unverified")
+        packed["answer_contract"] = _es_payload.get("answer_contract") or {}
+        packed["early_solved"] = True
+        packed["early_solved_layer"] = str(_es_payload.get("early_solved_layer") or "")
+        packed["early_solve"] = _es_payload.get("early_solve") or {}
+        _q_es = packed.setdefault("quality", {})
+        if isinstance(_q_es, dict):
+            _q_es["answer_summary"] = dict(_as_es)
+            _q_es["answer_source"] = packed["answer_source"]
+            _q_es["answer_status"] = packed["answer_status"]
+            _q_es["answer_contract"] = packed["answer_contract"]
+            _q_es["answer_ready"] = False
+            _q_es["answer_quality"] = "unverified"
+            _q_es["answer_ready_reason"] = str(_as_es.get("answer_ready_reason") or "")
+        return packed
+
     def _run_serial(self, question: str,
                     route: Optional[List[str]] = None,
                     keep: Optional[Dict[str, str]] = None,
@@ -28386,6 +28519,9 @@ class MetaDGTF:
                         entry, self._results.get(entry))
                     self._layer_sched.mark_executed(
                         entry, int(self._rounds.get(entry, 0) or 0))
+                    # ★ P1 逐层实时 solve gate：任意层完成即可提前停止。
+                    if self._early_solve_check(entry, question):
+                        break
                     # ★ 状态驱动自动 policy：必须在 mark_executed 之后（
                     #   否则 prefix 刚完成时 start_complete 仍为 False）。
                     if getattr(self._layer_sched, "auto_jump_enabled", False):
@@ -28526,6 +28662,7 @@ class MetaDGTF:
             pass
         packed = self._pack_result(question, route, keep, rounds,
                                    self._results)
+        self._apply_early_solve_payload(packed)
         try:
             _disp = self._dispatch_for_pack("serial")
             _disp.update(dispatch)
@@ -33247,7 +33384,8 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
                 _bud2 = result.get("budget") or {}
                 result["solve_decision"] = _ds_final(
                     result.get("route_answer_audit"), result.get("thesis_audit"),
-                    _ans_final, bool(_qx2.get("answer_ready")), False,
+                    _ans_final, bool(_qx2.get("answer_ready")),
+                    bool(result.get("early_solved")),
                     bool(((result.get("layer_scheduler") or {}).get("goal") or {}).get("reached_end")),
                     bool(result.get("paused")), bool(_bud2.get("hard_hit")))
             except Exception:  # noqa: BLE001
