@@ -38,7 +38,7 @@ def main():
     dash = _get('/api/dashboard?fresh=1')
     lr = dash.get('live_readout') or {}
     assert lr.get('ok') is True, lr
-    assert (lr.get('readout') or {}).get('n_categories') == 14, lr
+    assert (lr.get('readout') or {}).get('n_categories') >= 14, lr
 
     out = {
         'schema': 'dgtf.zero_cloud_e2e.v1',

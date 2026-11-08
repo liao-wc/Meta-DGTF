@@ -390,6 +390,37 @@ def build_readout(packed: dict | None) -> dict:
         for k in ("rows", "columns", "summary"):
             if k in rt:
                 table_items.append(_item(k, k, rt.get(k), "readings_table." + k))
+    # 分层答案 / 过程轨迹：只在新版产物存在时单独成卡，旧产物不改变 14 类口径。
+    hierarchy_items = []
+    _ah = _d(p.get("answer_hierarchy"))
+    if _ah:
+        for _layer, _la in (_d(_ah.get("sublayers"))).items():
+            _la = _d(_la)
+            hierarchy_items.append(_item(
+                "layer_" + str(_layer), "子层 " + str(_layer) + " 答案",
+                "status=%s；len=%s；counts=%s" % (
+                    _la.get("status"), len(_s(_la.get("answer"))),
+                    _d(_la.get("counts"))), "answer_hierarchy.sublayers." + str(_layer)))
+        _ra = _d(_ah.get("route_answer"))
+        if _ra:
+            hierarchy_items.append(_item("route_answer", "最终路线答案",
+                "status=%s；route=%s；source=%s" % (_ra.get("status"), _ra.get("route"), _ra.get("answer_source")),
+                "answer_hierarchy.route_answer"))
+        _ca = _d(_ah.get("convergence_answer"))
+        if _ca:
+            hierarchy_items.append(_item("convergence_answer", "最终收敛答案",
+                "status=%s；ready=%s" % (_ca.get("status"), _ca.get("answer_ready")),
+                "answer_hierarchy.convergence_answer"))
+        _sa = _d(_ah.get("stop_answer"))
+        if _sa:
+            hierarchy_items.append(_item("stop_answer", "停止点答案",
+                "status=%s；source=%s" % (_sa.get("status"), _sa.get("answer_source")),
+                "answer_hierarchy.stop_answer"))
+        hierarchy_items.append(_item("subgoal_signal", "子目标信号",
+                                     _ah.get("subgoal_signal") or "missing",
+                                     "answer_hierarchy.subgoal_signal"))
+        hierarchy_items.append(_item("trace_n", "过程轨迹事件数", _ah.get("trace_n"),
+                                     "answer_hierarchy.trace_n"))
     cats = [
         _cat("route", "路线 / 跳转 / 帧", route_items, "layer_scheduler"),
         _cat("process", "四层过程账本", process_items, "process_ledger"),
@@ -402,6 +433,7 @@ def build_readout(packed: dict | None) -> dict:
         _cat("feedback", "自反馈 / EML", feedback_items, "self_feedback/actions"),
         _cat("budget", "预算读数", budget_items, "budget"),
         _cat("timeline", "事件时间线", timeline_items, "layer_scheduler.trace"),
+        _cat("hierarchy", "分层答案 / 过程轨迹", hierarchy_items, "answer_hierarchy"),
         _cat("diagnostics", "诊断 / 失败 / 告警", diag_items, "packed.diagnostics"),
         _cat("readings", "读数总表", table_items, "readings_table"),
         _cat("dgtf", "DGTF 本体读数（负能力）", dgtf_items, "dgtf_v2.ontology"),
