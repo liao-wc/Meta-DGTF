@@ -31778,6 +31778,14 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
                 logger.warning("输入自检出口闸：仍有否定断言，已强制中性化")
     except Exception as _is_e:
         logger.warning("保存前输入自检对账失败（不阻断）：%s", _is_e)
+    # ★ [停止点答案] 无论因何停止，先尝试用当前账本生成原生可用答案。
+    try:
+        from dgtf_v2.answer_at_stop import synthesize as _aat_syn
+        _aq0 = result.get("answer_summary") or {}
+        if not str(_aq0.get("answer") or "").strip():
+            result["answer_at_stop"] = _aat_syn(result)
+    except Exception as _aat_e:  # noqa: BLE001
+        logger.warning("停止点答案生成失败（不阻断）：%s", _aat_e)
     # ★ [可选外部综合] 默认关；只加答案，不改 verified/ready。
     if (os.getenv("DGTF_STANDALONE_ANSWER", "") == "1"
             and not result.get("standalone_answer")):
@@ -31798,6 +31806,14 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
                 result["standalone_answer"] = _sa
         except Exception as _sa_e:  # noqa: BLE001
             logger.warning("外部综合失败（不阻断）：%s", _sa_e)
+    # ★ [回退 A] 原生停止点答案失败时，显式使用外部综合答案并标注来源。
+    try:
+        from dgtf_v2.answer_at_stop import external_fallback as _aat_fb
+        _aq1 = result.get("answer_summary") or {}
+        if not str(_aq1.get("answer") or "").strip():
+            result["answer_at_stop_fallback"] = _aat_fb(result)
+    except Exception as _aat_fb_e:  # noqa: BLE001
+        logger.warning("停止点外部回退失败（不阻断）：%s", _aat_fb_e)
     ts = str(__import__("os").environ.get("DGTF_RUN_ID")
              or datetime.now().strftime("%Y%m%d_%H%M%S"))
     # [B4] 原来允许「，。？」和空格进文件名 —— 中文标点在部分文件系统
