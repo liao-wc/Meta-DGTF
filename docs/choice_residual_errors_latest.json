@@ -1,0 +1,46 @@
+{
+  "schema": "dgtf.choice_residual_errors.v1",
+  "generated_at": "2026-11-08T16:32:00",
+  "n": 2,
+  "items": [
+    {
+      "id": "MMLU-33",
+      "domain": "history_archaeology",
+      "complexity": "medium",
+      "question": "This question refers to the following information.\n\"Society in every state is a blessing, but government even in its best state is but a necessary evil; in its worst state an intolerable one; for when we suffer, or are exposed to the same miseries by a government, which we might expect in a country without government, our calamity is heightened by reflecting that we furnish the means by which we suffer. Government, like dress, is the badge of lost innocence; the palaces of kings are built on the ruins of the bowers of paradise. For were the impulses of conscience clear, uniform, and irresistibly obeyed, man would need no other lawgiver; but that not being the case, he finds it necessary to surrender up a part of his property to furnish means for the protection of the rest; and this he is induced to do by the same prudence which in every other case advises him out of two evils to choose the least. Wherefore, security being the true design and end of government, it unanswerably follows that whatever form thereof appears most likely to ensure it to us, with the least expense and greatest benefit, is preferable to all others.\"\nThomas Paine, Common Sense, 1776\nWhich of the following \"miseries\" alluded to above were most condemned by Anti-Federalists of the post-Revolutionary era?",
+      "options": [
+        "Organized response to Bacon's Rebellion",
+        "Federal response to Shays's Rebellion",
+        "Federal response to the Whiskey Rebellion",
+        "Federal response to Pontiac's Rebellion"
+      ],
+      "reference": "C",
+      "reference_text": "Federal response to the Whiskey Rebellion",
+      "engine_answer": "B\n\n保留的张力/未判定：题干引文强调政府是必要的恶、以最小代价保障安全；反联邦党人最谴责的是联邦对国内民众反抗的武力回应，而非对印第安人或早期殖民地事件的回应。\n残余风险：若将“miseries”宽泛理解为一切政府压迫，可能误选其他选项；但结合反联邦党人反对常备军与联邦集权的立场，B最贴合。\n证伪条件：若史料显示反联邦党人对联邦回应沙斯起义（B）并未集中谴责，而主要谴责其他事件，则该判断被证伪。",
+      "quality": "verified_choice",
+      "ready": true,
+      "residual_type": "knowledge_or_reasoning",
+      "status": "unresolved_residual"
+    },
+    {
+      "id": "MMLU-35",
+      "domain": "economics_finance",
+      "complexity": "medium",
+      "question": "Which of the following is not included in the U.S. GDP?",
+      "options": [
+        "The U.S. military opens a new base in a foreign country with 1000 U.S. personnel.",
+        "Japanese consumers buy thousands of CDs produced in the United States.",
+        "An American pop singer performs a sold-out concert in Paris.",
+        "A French theatrical production tours dozens of American cities."
+      ],
+      "reference": "C",
+      "reference_text": "An American pop singer performs a sold-out concert in Paris.",
+      "engine_answer": "D\n\n保留的张力/未判定：A 项（驻外美军基地）在支出法下计入美国 GDP（政府支出/海外军事支出），但若按领土原则衡量则存在争议；C 项（美国歌手在巴黎演出）属于美国居民提供的服务出口，计入 GDP，但部分教材按“境内生产”口径会误判为不计入。\n残余风险：若题目采用严格的领土口径（GDP 仅限美国境内生产），则 A 与 C 均可能被视为不计入，答案可能不唯一；D 项（法国剧团在美国巡演）作为外国居民在美国境内提供的服务，明确不计入美国 GDP，是最稳妥答案。\n证伪条件：若官方答案或权威教材明确将 A 或 C 列为“不计入美国 GDP”，则本答案 D 被证伪。",
+      "quality": "verified_choice",
+      "ready": true,
+      "residual_type": "knowledge_or_reasoning",
+      "status": "unresolved_residual"
+    }
+  ],
+  "note": "残差错误保留为 unresolved，不用验证/ready 掩盖；需外部 gold 或人类复核。"
+}

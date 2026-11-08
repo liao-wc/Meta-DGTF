@@ -1,13 +1,13 @@
 {
   "schema": "dgtf.task_profile_accuracy.v1",
-  "generated_at": "2026-11-08T16:28:58",
+  "generated_at": "2026-11-08T16:32:00",
   "n": 60,
-  "domain_accuracy": 0.367,
+  "domain_accuracy": 0.633,
   "complexity_accuracy": 0.45,
   "by_kind": {
     "choice": {
       "n": 48,
-      "domain_accuracy": 0.271,
+      "domain_accuracy": 0.604,
       "complexity_accuracy": 0.354
     },
     "scenario": {
@@ -18,28 +18,38 @@
   },
   "confusions": [
     {
-      "expected": "natural_science",
-      "predicted": "math",
-      "n": 4
-    },
-    {
-      "expected": "law_policy",
-      "predicted": "law_policy",
-      "n": 3
+      "expected": "medicine_health",
+      "predicted": "medicine_health",
+      "n": 5
     },
     {
       "expected": "economics_finance",
       "predicted": "economics_finance",
-      "n": 3
+      "n": 5
+    },
+    {
+      "expected": "history_archaeology",
+      "predicted": "history_archaeology",
+      "n": 5
     },
     {
       "expected": "computing_ai",
       "predicted": "computing_ai",
+      "n": 5
+    },
+    {
+      "expected": "business_management",
+      "predicted": "business_management",
+      "n": 4
+    },
+    {
+      "expected": "natural_science",
+      "predicted": "natural_science",
       "n": 3
     },
     {
-      "expected": "computing_ai",
-      "predicted": "general",
+      "expected": "law_policy",
+      "predicted": "law_policy",
       "n": 3
     },
     {
@@ -49,37 +59,17 @@
     },
     {
       "expected": "natural_science",
-      "predicted": "general",
+      "predicted": "math",
       "n": 3
     },
     {
-      "expected": "history_archaeology",
-      "predicted": "math",
+      "expected": "natural_science",
+      "predicted": "general",
       "n": 3
     },
     {
       "expected": "math",
       "predicted": "math",
-      "n": 2
-    },
-    {
-      "expected": "natural_science",
-      "predicted": "natural_science",
-      "n": 2
-    },
-    {
-      "expected": "medicine_health",
-      "predicted": "medicine_health",
-      "n": 2
-    },
-    {
-      "expected": "history_archaeology",
-      "predicted": "general",
-      "n": 2
-    },
-    {
-      "expected": "business_management",
-      "predicted": "business_management",
       "n": 2
     },
     {
@@ -93,34 +83,19 @@
       "n": 2
     },
     {
-      "expected": "medicine_health",
-      "predicted": "general",
-      "n": 2
-    },
-    {
       "expected": "philosophy_ethics",
       "predicted": "math",
       "n": 2
     },
     {
+      "expected": "social_psychology",
+      "predicted": "social_psychology",
+      "n": 2
+    },
+    {
       "expected": "philosophy_ethics",
       "predicted": "general",
       "n": 2
-    },
-    {
-      "expected": "business_management",
-      "predicted": "general",
-      "n": 2
-    },
-    {
-      "expected": "medicine_health",
-      "predicted": "natural_science",
-      "n": 1
-    },
-    {
-      "expected": "economics_finance",
-      "predicted": "math",
-      "n": 1
     },
     {
       "expected": "language_literature",
@@ -133,27 +108,17 @@
       "n": 1
     },
     {
-      "expected": "history_archaeology",
-      "predicted": "history_archaeology",
-      "n": 1
-    },
-    {
       "expected": "business_management",
       "predicted": "economics_finance",
       "n": 1
     },
     {
-      "expected": "economics_finance",
+      "expected": "computing_ai",
       "predicted": "general",
       "n": 1
     },
     {
-      "expected": "social_psychology",
-      "predicted": "general",
-      "n": 1
-    },
-    {
-      "expected": "social_psychology",
+      "expected": "history_archaeology",
       "predicted": "math",
       "n": 1
     },
@@ -165,6 +130,16 @@
     {
       "expected": "daily_life",
       "predicted": "daily_life",
+      "n": 1
+    },
+    {
+      "expected": "engineering_tech",
+      "predicted": "business_management",
+      "n": 1
+    },
+    {
+      "expected": "education",
+      "predicted": "philosophy_ethics",
       "n": 1
     }
   ],
@@ -206,8 +181,8 @@
       "id": "CEVAL-04",
       "kind": "choice",
       "expected_domain": "natural_science",
-      "profile_domain": "math",
-      "domain_hit": false,
+      "profile_domain": "natural_science",
+      "domain_hit": true,
       "expected_complexity": "complex",
       "profile_complexity": "complex",
       "complexity_hit": true,
@@ -228,8 +203,8 @@
       "id": "CEVAL-06",
       "kind": "choice",
       "expected_domain": "medicine_health",
-      "profile_domain": "natural_science",
-      "domain_hit": false,
+      "profile_domain": "medicine_health",
+      "domain_hit": true,
       "expected_complexity": "complex",
       "profile_complexity": "medium",
       "complexity_hit": false,
@@ -272,8 +247,8 @@
       "id": "CEVAL-10",
       "kind": "choice",
       "expected_domain": "economics_finance",
-      "profile_domain": "math",
-      "domain_hit": false,
+      "profile_domain": "economics_finance",
+      "domain_hit": true,
       "expected_complexity": "complex",
       "profile_complexity": "complex",
       "complexity_hit": true,
@@ -316,8 +291,8 @@
       "id": "CEVAL-14",
       "kind": "choice",
       "expected_domain": "history_archaeology",
-      "profile_domain": "general",
-      "domain_hit": false,
+      "profile_domain": "history_archaeology",
+      "domain_hit": true,
       "expected_complexity": "medium",
       "profile_complexity": "medium",
       "complexity_hit": true,
@@ -338,8 +313,8 @@
       "id": "CEVAL-16",
       "kind": "choice",
       "expected_domain": "computing_ai",
-      "profile_domain": "general",
-      "domain_hit": false,
+      "profile_domain": "computing_ai",
+      "domain_hit": true,
       "expected_complexity": "complex",
       "profile_complexity": "simple",
       "complexity_hit": false,
@@ -459,8 +434,8 @@
       "id": "MMLU-27",
       "kind": "choice",
       "expected_domain": "medicine_health",
-      "profile_domain": "general",
-      "domain_hit": false,
+      "profile_domain": "medicine_health",
+      "domain_hit": true,
       "expected_complexity": "medium",
       "profile_complexity": "complex",
       "complexity_hit": false,
@@ -470,8 +445,8 @@
       "id": "MMLU-28",
       "kind": "choice",
       "expected_domain": "medicine_health",
-      "profile_domain": "general",
-      "domain_hit": false,
+      "profile_domain": "medicine_health",
+      "domain_hit": true,
       "expected_complexity": "medium",
       "profile_complexity": "complex",
       "complexity_hit": false,
@@ -514,8 +489,8 @@
       "id": "MMLU-32",
       "kind": "choice",
       "expected_domain": "computing_ai",
-      "profile_domain": "general",
-      "domain_hit": false,
+      "profile_domain": "computing_ai",
+      "domain_hit": true,
       "expected_complexity": "complex",
       "profile_complexity": "complex",
       "complexity_hit": true,
@@ -536,8 +511,8 @@
       "id": "MMLU-34",
       "kind": "choice",
       "expected_domain": "history_archaeology",
-      "profile_domain": "math",
-      "domain_hit": false,
+      "profile_domain": "history_archaeology",
+      "domain_hit": true,
       "expected_complexity": "medium",
       "profile_complexity": "complex",
       "complexity_hit": false,
@@ -558,8 +533,8 @@
       "id": "MMLU-36",
       "kind": "choice",
       "expected_domain": "economics_finance",
-      "profile_domain": "general",
-      "domain_hit": false,
+      "profile_domain": "economics_finance",
+      "domain_hit": true,
       "expected_complexity": "medium",
       "profile_complexity": "complex",
       "complexity_hit": false,
@@ -569,8 +544,8 @@
       "id": "MMLU-37",
       "kind": "choice",
       "expected_domain": "social_psychology",
-      "profile_domain": "general",
-      "domain_hit": false,
+      "profile_domain": "social_psychology",
+      "domain_hit": true,
       "expected_complexity": "simple",
       "profile_complexity": "complex",
       "complexity_hit": false,
@@ -580,8 +555,8 @@
       "id": "MMLU-38",
       "kind": "choice",
       "expected_domain": "social_psychology",
-      "profile_domain": "math",
-      "domain_hit": false,
+      "profile_domain": "social_psychology",
+      "domain_hit": true,
       "expected_complexity": "simple",
       "profile_complexity": "complex",
       "complexity_hit": false,
@@ -613,8 +588,8 @@
       "id": "MMLU-41",
       "kind": "choice",
       "expected_domain": "history_archaeology",
-      "profile_domain": "math",
-      "domain_hit": false,
+      "profile_domain": "history_archaeology",
+      "domain_hit": true,
       "expected_complexity": "medium",
       "profile_complexity": "complex",
       "complexity_hit": false,
@@ -624,8 +599,8 @@
       "id": "MMLU-42",
       "kind": "choice",
       "expected_domain": "history_archaeology",
-      "profile_domain": "general",
-      "domain_hit": false,
+      "profile_domain": "history_archaeology",
+      "domain_hit": true,
       "expected_complexity": "medium",
       "profile_complexity": "complex",
       "complexity_hit": false,
@@ -635,8 +610,8 @@
       "id": "MMLU-43",
       "kind": "choice",
       "expected_domain": "business_management",
-      "profile_domain": "general",
-      "domain_hit": false,
+      "profile_domain": "business_management",
+      "domain_hit": true,
       "expected_complexity": "medium",
       "profile_complexity": "complex",
       "complexity_hit": false,
@@ -646,8 +621,8 @@
       "id": "MMLU-44",
       "kind": "choice",
       "expected_domain": "business_management",
-      "profile_domain": "general",
-      "domain_hit": false,
+      "profile_domain": "business_management",
+      "domain_hit": true,
       "expected_complexity": "medium",
       "profile_complexity": "complex",
       "complexity_hit": false,
