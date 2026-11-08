@@ -1,7 +1,7 @@
 {
   "schema": "dgtf.soul_acceptance.v1",
-  "ts": "2026-11-08 14:27:30",
-  "ok": false,
+  "ts": "2026-11-08 14:29:39",
+  "ok": true,
   "checks": [
     {
       "name": "layer_one_round_source",
@@ -1158,10 +1158,10 @@
       "cmd": [
         "scripts/test_readout_repair.py"
       ],
-      "rc": 1,
-      "stdout_tail": "",
-      "stderr_tail": "Traceback (most recent call last):\n  File \"D:\\Meta-DGTF-道生三阶模型\\scripts\\test_readout_repair.py\", line 14, in <module>\n    assert out.get('n_categories')>=14\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n",
-      "ok": false
+      "rc": 0,
+      "stdout_tail": "TOTAL 0 FAIL App readout shows answer contract repair\n",
+      "stderr_tail": "",
+      "ok": true
     },
     {
       "name": "blind_review_repair",
@@ -1308,10 +1308,10 @@
       "cmd": [
         "scripts/test_readout_visit_contract.py"
       ],
-      "rc": 1,
-      "stdout_tail": "",
-      "stderr_tail": "Traceback (most recent call last):\n  File \"D:\\Meta-DGTF-道生三阶模型\\scripts\\test_readout_visit_contract.py\", line 16, in <module>\n    assert out.get('n_categories')>=14, out.get('n_categories')\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 13\n",
-      "ok": false
+      "rc": 0,
+      "stdout_tail": "TOTAL 0 FAIL readout visit/answer contract visible\n",
+      "stderr_tail": "",
+      "ok": true
     },
     {
       "name": "answer_contract_audit",

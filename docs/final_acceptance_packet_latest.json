@@ -1,6 +1,6 @@
 {
   "schema": "dgtf.final_acceptance_packet.v1",
-  "generated_at": "2026-11-08T14:25:55",
+  "generated_at": "2026-11-08T14:29:47",
   "status": "awaiting_human_signoff",
   "app_version": "2.4.1",
   "engine_version": "V2.4.0",
@@ -9,8 +9,8 @@
     "fail": 0
   },
   "package": {
-    "sha256": "35d698ecf3ae58d5ce9a60cc279185efe40e83193e2ef82422ae7d82aae9f403",
-    "bytes": 74591671,
+    "sha256": "1833a2633cc493199e032da8291b0cefd7a9f38bdac5de36df2f75c6870aa632",
+    "bytes": 74598052,
     "public": false
   },
   "p1": {
