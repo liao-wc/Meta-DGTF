@@ -1,0 +1,399 @@
+{
+  "schema": "dgtf.final_acceptance_packet.v1",
+  "generated_at": "2026-11-08T14:25:55",
+  "status": "awaiting_human_signoff",
+  "app_version": "2.4.1",
+  "engine_version": "V2.4.0",
+  "gate": {
+    "pass": 378,
+    "fail": 0
+  },
+  "package": {
+    "sha256": "35d698ecf3ae58d5ce9a60cc279185efe40e83193e2ef82422ae7d82aae9f403",
+    "bytes": 74591671,
+    "public": false
+  },
+  "p1": {
+    "early_solve": "completed",
+    "evidence": "docs/early_solve_latest.json"
+  },
+  "p2": {
+    "benchmark_slice": "25 GSM8K cases",
+    "scheduler": "keep shadow",
+    "release": "not_allowed"
+  },
+  "p3": {
+    "hygiene": "docs/output_library_hygiene_latest.json",
+    "pack_only": "App/API",
+    "decisions": "docs/answer_ready_false_decisions_latest.json"
+  },
+  "pending": [
+    {
+      "run_id": "20261108_141833",
+      "question": "1+1等于几？",
+      "answer_source": "early_solve",
+      "answer_status": "early_solved_unverified",
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "solve_decision": {
+        "schema": "dgtf.solve_decision.v1",
+        "stop": true,
+        "solve_stop": true,
+        "converge_stop": false,
+        "paused": false,
+        "p6_no_ckpt_checkpoint": false,
+        "budget_hit": true,
+        "action": "stop",
+        "checkpoint_only": false,
+        "route_end_reached": false,
+        "answer_contract_coverage": 0.0,
+        "thesis_converged": false,
+        "has_answer": true,
+        "reason": "问题已解决",
+        "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+      },
+      "external_status": "pass",
+      "hierarchy": "dgtf.answer_hierarchy.v1",
+      "artifact": true
+    },
+    {
+      "run_id": "20261108_140646",
+      "question": "1+1等于几？",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "solve_decision": {
+        "schema": "dgtf.solve_decision.v1",
+        "stop": true,
+        "solve_stop": true,
+        "converge_stop": false,
+        "paused": false,
+        "p6_no_ckpt_checkpoint": false,
+        "budget_hit": true,
+        "action": "stop",
+        "checkpoint_only": false,
+        "route_end_reached": false,
+        "answer_contract_coverage": 0.0,
+        "thesis_converged": false,
+        "has_answer": true,
+        "reason": "问题已解决",
+        "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+      },
+      "external_status": "pass",
+      "hierarchy": "dgtf.answer_hierarchy.v1",
+      "artifact": true
+    },
+    {
+      "run_id": "20261108_140532",
+      "question": "1+1等于几？",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "solve_decision": {
+        "schema": "dgtf.solve_decision.v1",
+        "stop": false,
+        "solve_stop": false,
+        "converge_stop": false,
+        "paused": true,
+        "p6_no_ckpt_checkpoint": false,
+        "budget_hit": true,
+        "action": "resume",
+        "checkpoint_only": false,
+        "route_end_reached": false,
+        "answer_contract_coverage": 0.0,
+        "thesis_converged": false,
+        "has_answer": true,
+        "reason": "预算截断，路线尚未走完；应 resume 原路线",
+        "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+      },
+      "external_status": "pass",
+      "hierarchy": "dgtf.answer_hierarchy.v1",
+      "artifact": true
+    },
+    {
+      "run_id": "20261108_140343",
+      "question": "1+1等于几？",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "solve_decision": {
+        "schema": "dgtf.solve_decision.v1",
+        "stop": false,
+        "solve_stop": false,
+        "converge_stop": false,
+        "paused": true,
+        "p6_no_ckpt_checkpoint": false,
+        "budget_hit": true,
+        "action": "resume",
+        "checkpoint_only": false,
+        "route_end_reached": false,
+        "answer_contract_coverage": 0.0,
+        "thesis_converged": false,
+        "has_answer": true,
+        "reason": "预算截断，路线尚未走完；应 resume 原路线",
+        "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+      },
+      "external_status": "pass",
+      "hierarchy": "dgtf.answer_hierarchy.v1",
+      "artifact": true
+    },
+    {
+      "run_id": "20261108_140201",
+      "question": "1+1等于几？",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "solve_decision": {
+        "schema": "dgtf.solve_decision.v1",
+        "stop": false,
+        "solve_stop": false,
+        "converge_stop": false,
+        "paused": true,
+        "p6_no_ckpt_checkpoint": false,
+        "budget_hit": true,
+        "action": "resume",
+        "checkpoint_only": false,
+        "route_end_reached": false,
+        "answer_contract_coverage": 0.0,
+        "thesis_converged": false,
+        "has_answer": true,
+        "reason": "预算截断，路线尚未走完；应 resume 原路线",
+        "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+      },
+      "external_status": "pass",
+      "hierarchy": "dgtf.answer_hierarchy.v1",
+      "artifact": true
+    },
+    {
+      "run_id": "20261108_140001",
+      "question": "1+1等于几？",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "solve_decision": {
+        "schema": "dgtf.solve_decision.v1",
+        "stop": false,
+        "solve_stop": false,
+        "converge_stop": false,
+        "paused": true,
+        "p6_no_ckpt_checkpoint": false,
+        "budget_hit": true,
+        "action": "resume",
+        "checkpoint_only": false,
+        "route_end_reached": false,
+        "answer_contract_coverage": 0.0,
+        "thesis_converged": false,
+        "has_answer": true,
+        "reason": "预算截断，路线尚未走完；应 resume 原路线",
+        "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+      },
+      "external_status": "pass",
+      "hierarchy": "dgtf.answer_hierarchy.v1",
+      "artifact": true
+    },
+    {
+      "run_id": "20261108_135818",
+      "question": "1+1等于几？",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "solve_decision": {
+        "schema": "dgtf.solve_decision.v1",
+        "stop": false,
+        "solve_stop": false,
+        "converge_stop": false,
+        "paused": true,
+        "p6_no_ckpt_checkpoint": false,
+        "budget_hit": true,
+        "action": "resume",
+        "checkpoint_only": false,
+        "route_end_reached": false,
+        "answer_contract_coverage": 0.0,
+        "thesis_converged": false,
+        "has_answer": true,
+        "reason": "预算截断，路线尚未走完；应 resume 原路线",
+        "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+      },
+      "external_status": "pass",
+      "hierarchy": "dgtf.answer_hierarchy.v1",
+      "artifact": true
+    }
+  ],
+  "signed_n": 12,
+  "latest_signed": [
+    {
+      "schema": "dgtf.human_signoff.v1",
+      "run_id": "20261108_110331",
+      "answer_sha": "3c85573d20d4d7a6",
+      "items": [],
+      "reviewer": "aL",
+      "label": "partial",
+      "comment": "只回答了能不能判断，没有回答真正的问题",
+      "signed_at": "2026-11-08T11:54:22",
+      "artifact_trace": {
+        "schema": "dgtf.artifact_trace.v1",
+        "run_id": "20261108_110331",
+        "md": "20261108_110427_M39号墓葬疑现随葬铜鼎说明了什么.md",
+        "md_sha256": "8c646e1a03ffbe66dcb41622a47b73d0dade1c8edad1e0e386fd802ebbbdf6ab",
+        "packed": "20261108_110427_M39号墓葬疑现随葬铜鼎说明了什么.packed.json",
+        "packed_sha256": "1d93573963d1432a25d8a8751370671b73bc208d69e4ae74e85bbcab724f9506",
+        "git_sha": "ca65e21",
+        "engine_version": "V2.4.0"
+      },
+      "authority": "human_signoff",
+      "status": "signed",
+      "signer_type": "human",
+      "prev_hash": "b5e891bb2ec876f0624cbaaf8d75b7adb89159c4ce0762b506a087c6b51446d9",
+      "record_hash": "6d37b7d2243f2f712b9ddb6b6f31e3ad311720a56add715daf26190c21910b72",
+      "trusted_timestamp": {
+        "status": "rfc3161_verified",
+        "trusted": true,
+        "trust_scope": "public-tsa",
+        "provider": "rfc3161",
+        "hash": "6d37b7d2243f2f712b9ddb6b6f31e3ad311720a56add715daf26190c21910b72",
+        "timestamp_utc": "2026-11-08T03:54:24+00:00",
+        "tsa_url": "https://freetsa.org/tsr",
+        "tsa_cert_sha256": "8bfb0305bb64e2571ca507552ef3245cb1c2fee8728e0ff8689225081ea13467",
+        "chain_ok": true,
+        "chain_reason": "ok",
+        "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验",
+        "token": "MIISCgYJKoZIhvcNAQcCoIIR+zCCEfcCAQMxDzANBglghkgBZQMEAgMFADCCAYQGCyqGSIb3DQEJEAEEoIIBcwSCAW8wggFrAgEBBgQqAwQBMC8wCwYJYIZIAWUDBAIBBCD5M0XnVMtvlYDX/DmbaFBXrgVWSjImwH1lOJV/qpbMyAIECdf+ThgPMjAyNjExMDgwMzU0MjRaAQH/oIIBE6SCAQ8wggELMREwDwYDVQQKDAhGcmVlIFRTQTEMMAoGA1UECwwDVFNBMXYwdAYDVQQNDG1UaGlzIGNlcnRpZmljYXRlIGRpZ2l0YWxseSBzaWducyBkb2N1bWVudHMgYW5kIHRpbWUgc3RhbXAgcmVxdWVzdHMgbWFkZSB1c2luZyB0aGUgZnJlZXRzYS5vcmcgb25saW5lIHNlcnZpY2VzMRgwFgYDVQQDDA93d3cuZnJlZXRzYS5vcmcxJDAiBgkqhkiG9w0BCQEWFWJ1c2lsZXphc0BtYWlsYm94Lm9yZzESMBAGA1UEBwwJV3VlcnpidXJnMQswCQYDVQQGEwJERTEPMA0GA1UECAwGQmF5ZXJuoIIOZzCCBmAwggRIoAMCAQICCQDC6YYWDajpzTANBgkqhkiG9w0BAQ0FADCBlTERMA8GA1UEChMIRnJlZSBUU0ExEDAOBgNVBAsTB1Jvb3QgQ0ExGDAWBgNVBAMTD3d3dy5mcmVldHNhLm9yZzEiMCAGCSqGSIb3DQEJARYTYnVzaWxlemFzQGdtYWlsLmNvbTESMBAGA1UEBxMJV3VlcnpidXJnMQ8wDQYDVQQIEwZCYXllcm4xCzAJBgNVBAYTAkRFMB4XDTI2MDIxNTE5NDQyMloXDTQwMDIwMjE5NDQyMlowggELMREwDwYDVQQKDAhGcmVlIFRTQTEMMAoGA1UECwwDVFNBMXYwdAYDVQQNDG1UaGlzIGNlcnRpZmljYXRlIGRpZ2l0YWxseSBzaWducyBkb2N1bWVudHMgYW5kIHRpbWUgc3RhbXAgcmVxdWVzdHMgbWFkZSB1c2luZyB0aGUgZnJlZXRzYS5vcmcgb25saW5lIHNlcnZpY2VzMRgwFgYDVQQDDA93d3cuZnJlZXRzYS5vcmcxJDAiBgkqhkiG9w0BCQEWFWJ1c2lsZXphc0BtYWlsYm94Lm9yZzESMBAGA1UEBwwJV3VlcnpidXJnMQswCQYDVQQGEwJERTEPMA0GA1UECAwGQmF5ZXJuMHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEohXhobLWy4cYsdKOFALpjUsB1FJTntwwb7PH2LOfNMAA1ufaKhkgsdeW6etU0pl5MC5tSVuPF52yy4sz+mbY3L7IVdx/bs9m0ud7IA14YNcC2yIQLa2gvnxwsrR3rlWro4IB5jCCAeIwCQYDVR0TBAIwADAdBgNVHQ4EFgQUFcC9JuvUXYLRXZMmMS/vcLKLRl4wHwYDVR0jBBgwFoAU+lUNjDRmUUNM9+ezp2yVr3rmpJcwCwYDVR0PBAQDAgbAMBYGA1UdJQEB/wQMMAoGCCsGAQUFBwMIMGwGCCsGAQUFBwEBBGAwXjAzBggrBgEFBQcwAoYnaHR0cDovL3d3dy5mcmVldHNhLm9yZy9maWxlcy9jYWNlcnQucGVtMCcGCCsGAQUFBzABhhtodHRwOi8vd3d3LmZyZWV0c2Eub3JnOjI1NjAwNwYDVR0fBDAwLjAsoCqgKIYmaHR0cDovL3d3dy5mcmVldHNhLm9yZy9jcmwvcm9vdF9jYS5jcmwwgcgGA1UdIASBwDCBvTCBugYDKwUIMIGyMDMGCCsGAQUFBwIBFidodHRwOi8vd3d3LmZyZWV0c2Eub3JnL2ZyZWV0c2FfY3BzLmh0bWwwMgYIKwYBBQUHAgEWJmh0dHA6Ly93d3cuZnJlZXRzYS5vcmcvZnJlZXRzYV9jcHMucGRmMEcGCCsGAQUFBwICMDsaOUZyZWVUU0EgdHJ1c3RlZCB0aW1lc3RhbXBpbmcgU29mdHdhcmUgYXMgYSBTZXJ2aWNlIChTYWFTKTANBgkqhkiG9w0BAQ0FAAOCAgEAazFUv2H53zK9M4mZ3rAVDqwzUazTYLdyIDDQ8DYcJeqClh1SIZWJzP+W6JY326WUwG6r8RyN87U9P7MMUDqk2reagSUQGP1R9Z/0+DPbg40rrt6n4dGR+Ty/RDaqFVuOIuTU/850Hr9jBlzgB8M/ZGcMM8/TBV+oWxoQalmvp5QKm+2O9ihc4995tTlR8VdlpeGA/X/dW2UxaVBBluCrW5JsaX/4hiD2n+Fh6aAVvzuhM6HzCmJc+Ml8hAYdMEUVcl5bS64/jBR6oXvj7DAZZav3QmjuFvxfgLhxJbu2lGFjAEnpaYVgCYlLDTK+RwKHgkkoIpan9QkqFgvpOnuN9+BcpviMuHLDHsfjxuK0nalyVUPgFhHUWo0jyoe8g36TZHZzusqkCf7UnddV0OXC9DPY1rgg9cx5YAPrvkdnK8t8qNt4w+6kxi4WalL1wslooB99P0P0V44w8K3OAyYkPoEWNBYXU2Kpb4DAT6+C3CSpzZLIr3Y/pG8+21Um6wQM0YmsyvZfONf+VzLT/Qbw9ISgqUBbz/T0oAgvBEJyqoEntuhUiQWgEHAOU5yvDReI5GxJQcX/88oez9yIx7KN+Y7YFFg9f4rYPQSVm2FMCeLXyC6QdhdMG5NRnGQwg2aMlt1397awKc/2Xfd4Bd46HPR4fURb3ikc1kO3XVLd3oEwggf/MIIF56ADAgECAgkAwemGFg2o6YAwDQYJKoZIhvcNAQENBQAwgZUxETAPBgNVBAoTCEZyZWUgVFNBMRAwDgYDVQQLEwdSb290IENBMRgwFgYDVQQDEw93d3cuZnJlZXRzYS5vcmcxIjAgBgkqhkiG9w0BCQEWE2J1c2lsZXphc0BnbWFpbC5jb20xEjAQBgNVBAcTCVd1ZXJ6YnVyZzEPMA0GA1UECBMGQmF5ZXJuMQswCQYDVQQGEwJERTAeFw0xNjAzMTMwMTUyMTNaFw00MTAzMDcwMTUyMTNaMIGVMREwDwYDVQQKEwhGcmVlIFRTQTEQMA4GA1UECxMHUm9vdCBDQTEYMBYGA1UEAxMPd3d3LmZyZWV0c2Eub3JnMSIwIAYJKoZIhvcNAQkBFhNidXNpbGV6YXNAZ21haWwuY29tMRIwEAYDVQQHEwlXdWVyemJ1cmcxDzANBgNVBAgTBkJheWVybjELMAkGA1UEBhMCREUwggIiMA0GCSqGSIb3DQEBAQUAA4ICDwAwggIKAoICAQC2Ao4OMDLxERDZZM2pS50CeOGUKukTqqWZB82ml5OZW9msfjO62f43BNocAamNIa/j9ZGlnXBncFFnmY9QFnIuCrRish9DkXHSz8xFk/NzWveUpasxH2wBDHiY3jPXXEUQ7nb0vR0UmM8X0wPwal3Z95bMbKm2V6Vv4+pP77585rahjT41owzuX/Fw0c85ozPT/aiWTSLbaFsp5WG+iQ8KqEWHOy6Eqyarg5/+j63p0juzHmHSc8ybiAZJGF+r7PoFNGAKupAbYU4uhUWC3qIib8Gc199SvtUNh3fNmYjAU6P8fcMoegaKT/ErcTzZgDZm6VU4VFb/OPgCmM9rk4VukiR3SmbPHN0Rwvjv2FID10WLJWZLE+1jnN7U/4ET1sxTU9JylHPDwwcVfHIqpbXdC/stbDixuTdJyIHsYAJtCJUbOCS9cbrLzkc669Y28LkYtKLI/0aU8HRXry1vHPglVNF3D9ef9dMU3NEEzdyryUE4BW388Bfn64Vy/VL3AUTxiNoF9YI/WN0GKX5zh77S13LBPagmZgEEX+QS3XCYbAyYe6c0S5A3OHUW0ljniFtR+JaLfyYBITvEy0yF+P8LhK9qmIM3zfuBho9+zzHcpnFtfsLdgCwWcmKeXABSyzV90pqvxD9hWzsf+dThzgjHHHPh/rt9xWozYhMp6e1sIwIDAQABo4ICTjCCAkowDAYDVR0TBAUwAwEB/zAOBgNVHQ8BAf8EBAMCAcYwHQYDVR0OBBYEFPpVDYw0ZlFDTPfns6dsla965qSXMIHKBgNVHSMEgcIwgb+AFPpVDYw0ZlFDTPfns6dsla965qSXoYGbpIGYMIGVMREwDwYDVQQKEwhGcmVlIFRTQTEQMA4GA1UECxMHUm9vdCBDQTEYMBYGA1UEAxMPd3d3LmZyZWV0c2Eub3JnMSIwIAYJKoZIhvcNAQkBFhNidXNpbGV6YXNAZ21haWwuY29tMRIwEAYDVQQHEwlXdWVyemJ1cmcxDzANBgNVBAgTBkJheWVybjELMAkGA1UEBhMCREWCCQDB6YYWDajpgDAzBgNVHR8ELDAqMCigJqAkhiJodHRwOi8vd3d3LmZyZWV0c2Eub3JnL3Jvb3RfY2EuY3JsMIHPBgNVHSAEgccwgcQwgcEGCisGAQQBgfIkAQEwgbIwMwYIKwYBBQUHAgEWJ2h0dHA6Ly93d3cuZnJlZXRzYS5vcmcvZnJlZXRzYV9jcHMuaHRtbDAyBggrBgEFBQcCARYmaHR0cDovL3d3dy5mcmVldHNhLm9yZy9mcmVldHNhX2Nwcy5wZGYwRwYIKwYBBQUHAgIwOxo5RnJlZVRTQSB0cnVzdGVkIHRpbWVzdGFtcGluZyBTb2Z0d2FyZSBhcyBhIFNlcnZpY2UgKFNhYVMpMDcGCCsGAQUFBwEBBCswKTAnBggrBgEFBQcwAYYbaHR0cDovL3d3dy5mcmVldHNhLm9yZzoyNTYwMA0GCSqGSIb3DQEBDQUAA4ICAQBor36/k4Vi70zrO1gL4vr2zDWiZ3KWLz2VkB+lYwyH0JGYmEzooGoz+KnCgu2fHLEaxsI+FxCO5O/Ob7KU3pXBMyYiVXJVIsphlx1KO394JQ37jUruwPsZWbFkEAUgucEOZMYmYuStTQq64imPyUj8Tpno2ea4/b5EBBIex8FCLqyyydcyjgc5bmC087uAOtSlVcgP77U/hed2SgqftK/DmfTNL1+/WHEFxggc89BTN7a7fRsBC3SfSIjJEvNpa6G2kC13t9/ARsBKDMHsT40YXi2lXft7wqIDbGIZJGpPmd27bx+Ck5jzuAPcCtkNy1m+9MJ8d0BLmQQ7eCcYZ5kRUsOZ8Sy/xMYlrcCWNVrkTjQhAOxRelAuLwb5QLjUNZm7wRVPiudhoLDVVftKE5HU80IK+NvxLy1925133OFTeAQHSvF15PLW1Vs0tdb33L3TFzCvVkgNTAz/FD+eg7wVGGbQug8LvcR/4nhkF2u9bBq4XfMl7fd3iJvERxvz+nPlbMWR6LFgzaeweGoewErDsk+i4o1dGeXkgATV4WaoPILsb9VPs4Xrr3EzqFtS3kbbUkThw0ro025xL5/ODUk9fT7dWGxhmOPsPm6WNG9BesnyIeCv8zqPagse9MAjYwt2raqNkUM4JezEHEmluYsYHH2jDpl6uVTHPCzYBa/amTGCAewwggHoAgEBMIGjMIGVMREwDwYDVQQKEwhGcmVlIFRTQTEQMA4GA1UECxMHUm9vdCBDQTEYMBYGA1UEAxMPd3d3LmZyZWV0c2Eub3JnMSIwIAYJKoZIhvcNAQkBFhNidXNpbGV6YXNAZ21haWwuY29tMRIwEAYDVQQHEwlXdWVyemJ1cmcxDzANBgNVBAgTBkJheWVybjELMAkGA1UEBhMCREUCCQDC6YYWDajpzTANBglghkgBZQMEAgMFAKCBuDAaBgkqhkiG9w0BCQMxDQYLKoZIhvcNAQkQAQQwHAYJKoZIhvcNAQkFMQ8XDTI2MTEwODAzNTQyNFowKwYLKoZIhvcNAQkQAgwxHDAaMBgwFgQUSB/VPFNNOEGAwChlGaA2+YhUR2YwTwYJKoZIhvcNAQkEMUIEQBGnrXB9Pjcmtv3LjnBYX3r4f+ZXDNYccij66OYZpO5XlvqS+kmho5mk31KxvsVKl+4DHnAQ8v+fmoL6s9m5QGQwCgYIKoZIzj0EAwQEZzBlAjEAkttAQ0/fTWeoCFdXgcDmteryO+dWHCdaK9YfD4Z7C1gEjfIbZyq1WVrLO2+nRSVbAjB6VLZr0vi/g2fiFLnfJAUkZjU4UoUFsQfTNywxrdyqSSwCRgeuS3DdPshtJ/h39HM="
+      },
+      "signature": {
+        "alg": "ed25519-human",
+        "key_id": "cdaf44bdf79f462f",
+        "reviewer_hash": "0ee102f67c209e6c",
+        "public_key": "3rvX64H4Wd4IxUu/YYxttbRvDm9yL9nEhpUG4Jw+tOM=",
+        "value": "3lOH3y/IUDdvRTGMA+l9Ym3Bi+Fbyo6ck74nlJ+GG3YMMTmKRheSy9vm+flJGEngmVCLQiunLLWD1V4b2L5ZBA=="
+      }
+    },
+    {
+      "schema": "dgtf.human_signoff.v1",
+      "run_id": "20261108_104336",
+      "answer_sha": "91684c22ea58e73f",
+      "items": [],
+      "reviewer": "aL",
+      "label": "partial",
+      "comment": "给出的答案只是过程中的讨论，没有对原始问题进行真正的回答，虽有触及",
+      "signed_at": "2026-11-08T11:55:35",
+      "artifact_trace": {
+        "schema": "dgtf.artifact_trace.v1",
+        "run_id": "20261108_104336",
+        "md": "20261108_104408_M39号墓葬疑现随葬铜鼎说明了什么.md",
+        "md_sha256": "9af87822ebf87975ea1d2da65d1283123feed4d4180f7e20850c4495640b1a5b",
+        "packed": "20261108_104408_M39号墓葬疑现随葬铜鼎说明了什么.packed.json",
+        "packed_sha256": "3265651f5d28ecef6678373d6c1af776c658d039ba40c96e1cdc776e4f487a8f",
+        "git_sha": "b9f6528",
+        "engine_version": "V2.4.0"
+      },
+      "authority": "human_signoff",
+      "status": "signed",
+      "signer_type": "human",
+      "prev_hash": "6d37b7d2243f2f712b9ddb6b6f31e3ad311720a56add715daf26190c21910b72",
+      "record_hash": "6b5f38b6ddb0f490e962a3a6e2ef6eba38df62d3107ea07d88fddc2938f4e177",
+      "trusted_timestamp": {
+        "status": "rfc3161_verified",
+        "trusted": true,
+        "trust_scope": "public-tsa",
+        "provider": "rfc3161",
+        "hash": "6b5f38b6ddb0f490e962a3a6e2ef6eba38df62d3107ea07d88fddc2938f4e177",
+        "timestamp_utc": "2026-11-08T03:55:37+00:00",
+        "tsa_url": "https://freetsa.org/tsr",
+        "tsa_cert_sha256": "8bfb0305bb64e2571ca507552ef3245cb1c2fee8728e0ff8689225081ea13467",
+        "chain_ok": true,
+        "chain_reason": "ok",
+        "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验",
+        "token": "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"
+      },
+      "signature": {
+        "alg": "ed25519-human",
+        "key_id": "cdaf44bdf79f462f",
+        "reviewer_hash": "0ee102f67c209e6c",
+        "public_key": "3rvX64H4Wd4IxUu/YYxttbRvDm9yL9nEhpUG4Jw+tOM=",
+        "value": "XJSvWjzMdTkvcPWVSIcfzFzTbCG3yElzQnmuSHQ/iXX8heOf++G7B/sCVwJXQpetPQ40rPBnOQLBCLEaNfPECw=="
+      }
+    },
+    {
+      "schema": "dgtf.human_signoff.v1",
+      "run_id": "20261108_115459",
+      "answer_sha": "f7b0a0819044a48c",
+      "items": [],
+      "reviewer": "aL",
+      "label": "unsolved",
+      "comment": "缺乏对于证据的深入探索，你需要做的就是去核实并讨论给出最终结论",
+      "signed_at": "2026-11-08T12:00:11",
+      "artifact_trace": {
+        "schema": "dgtf.artifact_trace.v1",
+        "run_id": "20261108_115459",
+        "md": "20261108_115519_M39号墓葬疑现随葬铜鼎说明了什么.md",
+        "md_sha256": "63d2a2489cc92131900d87385eec2b5411d2a6abadc6864c575b3b262d032ab1",
+        "packed": "20261108_115519_M39号墓葬疑现随葬铜鼎说明了什么.packed.json",
+        "packed_sha256": "c7c734e7e12b83a5c0823912a0c673d09591647513abaced804db11ed37dbff4",
+        "git_sha": "cc32a09",
+        "engine_version": "V2.4.0"
+      },
+      "authority": "human_signoff",
+      "status": "signed",
+      "signer_type": "human",
+      "prev_hash": "6b5f38b6ddb0f490e962a3a6e2ef6eba38df62d3107ea07d88fddc2938f4e177",
+      "record_hash": "7a9289cf6ae435cb10ad429dc4ea95257d0583c5c075a1bb06a153bc529e8631",
+      "trusted_timestamp": {
+        "status": "rfc3161_verified",
+        "trusted": true,
+        "trust_scope": "public-tsa",
+        "provider": "rfc3161",
+        "hash": "7a9289cf6ae435cb10ad429dc4ea95257d0583c5c075a1bb06a153bc529e8631",
+        "timestamp_utc": "2026-11-08T04:00:12+00:00",
+        "tsa_url": "https://freetsa.org/tsr",
+        "tsa_cert_sha256": "8bfb0305bb64e2571ca507552ef3245cb1c2fee8728e0ff8689225081ea13467",
+        "chain_ok": true,
+        "chain_reason": "ok",
+        "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验",
+        "token": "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"
+      },
+      "signature": {
+        "alg": "ed25519-human",
+        "key_id": "cdaf44bdf79f462f",
+        "reviewer_hash": "0ee102f67c209e6c",
+        "public_key": "3rvX64H4Wd4IxUu/YYxttbRvDm9yL9nEhpUG4Jw+tOM=",
+        "value": "3EHg1Sc3NgTvslcGQKmN9HRQv4ERnsDuMG68wBt6PncB7+Ehcu7kxHRGF7eTqKU7zVl83cIDKC5wI2MtGIXqDg=="
+      }
+    }
+  ],
+  "human_action": "请在 App → 人类签署 中选择一个待签产物，由人类签署人输入密码并选择 solved/partial/unsolved/rejected。",
+  "note": "AI 不签署、不伪造人类结论；本包只供验收。"
+}
