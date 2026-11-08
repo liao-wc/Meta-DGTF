@@ -35515,6 +35515,8 @@ def main():
             cfg["_v2_thinking"] = "disabled"
         if getattr(args, "resume_ckpt", None):
             cfg["_resume_ckpt"] = str(args.resume_ckpt)
+        if getattr(args, "rounds", None):
+            cfg["_v2_rounds"] = str(args.rounds)
         _imgs = ((cfg.get("input") or {}).get("images")
                  or cfg.get("_images") or [])
         if isinstance(_imgs, list):

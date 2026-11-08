@@ -367,25 +367,67 @@ class V2StandaloneLayerExecutor:
         self.llm = llm
         self.pools: dict[str, dict] = {}
 
+    @staticmethod
+    def _merge(entry: str, a: dict, b: dict) -> dict:
+        """按圈合并层 JSON：追加候选/答案，最新结论覆盖。"""
+        out = dict(a or {})
+        b = b or {}
+        if entry == "0":
+            for k in ("candidates", "amps", "suspensions"):
+                out[k] = list(out.get(k) or []) + list(b.get(k) or [])
+        elif entry == "1":
+            out["answer_set"] = list(out.get("answer_set") or []) + list(
+                b.get("answer_set") or [])
+            out["citations"] = list(out.get("citations") or []) + list(
+                b.get("citations") or [])
+            out["coverage"] = max(float(out.get("coverage") or 0),
+                                  float(b.get("coverage") or 0))
+        elif entry == "both":
+            out["tension_set"] = list(out.get("tension_set") or []) + list(
+                b.get("tension_set") or [])
+            if b.get("synthesis"):
+                out["synthesis"] = str(b["synthesis"])
+        else:
+            if b.get("closure"):
+                out["closure"] = dict(b["closure"])
+        if b.get("rendered"):
+            out["rendered"] = str(b["rendered"])
+        return out
+
     def execute(self, entry: str, rounds: int, ctx: dict) -> dict:
         system, schema = _NATIVE_PROMPTS.get(
             entry, ("你是 V2 执行平面生成器。只输出 JSON。", '{"rendered":"摘要"}'))
         question = str(ctx.get("question") or "")
         _ev = str(ctx.get("evidence_text") or "").strip()
         _fact = str(ctx.get("fact_hint") or "").strip()
-        user = ("【问题】\n%s\n\n【本层】%s\n【圈数】%d\n\n"
-                "%s%s"
-                "严格输出 JSON，结构：\n%s" % (
-                    question, entry, rounds,
-                    ("【已核实事实】\n%s\n\n" % _fact) if _fact else "",
-                    ("【外部证据】\n%s\n\n" % _ev[:5000]) if _ev else "",
-                    schema))
-        raw = self.llm.call(system, user, 0.3, 1600, json_mode=True,
-                            stage="v2_standalone_%s" % entry,
-                            cost_stage="v2_standalone_%s" % entry,
-                            images=ctx.get("images"),
-                            tools=ctx.get("tools"))
-        data = _parse_json_obj(raw)
+        _total = max(1, int(rounds or 1))
+        _resume = ctx.get("resume_rounds") or {}
+        _start = max(0, int(_resume.get(entry, 0) or 0))
+        _rdata = (ctx.get("resume_data") or {}).get(entry) or {}
+        data = dict(_rdata) if isinstance(_rdata, dict) else {}
+        for _r in range(_start + 1, _total + 1):
+            user = ("【问题】\n%s\n\n【本层】%s\n【第 %d/%d 圈】\n\n"
+                    "%s%s"
+                    "严格输出 JSON，结构：\n%s\n"
+                    "上一圈摘要（若有）：%s" % (
+                        question, entry, _r, _total,
+                        ("【已核实事实】\n%s\n\n" % _fact) if _fact else "",
+                        ("【外部证据】\n%s\n\n" % _ev[:5000]) if _ev else "",
+                        schema,
+                        json.dumps(data, ensure_ascii=False)[:1200]))
+            raw = self.llm.call(system, user, 0.3, 1600, json_mode=True,
+                                stage="v2_standalone_%s" % entry,
+                                cost_stage="v2_standalone_%s" % entry,
+                                images=ctx.get("images"),
+                                tools=ctx.get("tools"))
+            _one = _parse_json_obj(raw)
+            data = self._merge(entry, data, _one)
+            _cb = ctx.get("on_round")
+            if _cb is not None:
+                try:
+                    _cb(entry, _r, data)
+                except Exception:  # noqa: BLE001
+                    pass
         view = {"entry": entry, "rounds_run": rounds, "rounds_cap": rounds,
                 "rendered": str(data.get("rendered") or data.get("synthesis") or
                                 str((data.get("closure") or {}).get("decision") or ""))[:2000],
