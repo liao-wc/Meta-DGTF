@@ -339,6 +339,54 @@ class V2NativeLayerExecutor:
         return view
 
 
+class V2StandaloneLayerExecutor:
+    """B 收口：不依赖 V1 引擎的 standalone 层执行器。"""
+
+    def __init__(self, llm: Any):
+        self.llm = llm
+        self.pools: dict[str, dict] = {}
+
+    def execute(self, entry: str, rounds: int, ctx: dict) -> dict:
+        system, schema = _NATIVE_PROMPTS.get(
+            entry, ("你是 V2 执行平面生成器。只输出 JSON。", '{"rendered":"摘要"}'))
+        question = str(ctx.get("question") or "")
+        user = ("【问题】\n%s\n\n【本层】%s\n【圈数】%d\n\n"
+                "严格输出 JSON，结构：\n%s" % (question, entry, rounds, schema))
+        raw = self.llm.call(system, user, 0.3, 1600, json_mode=True,
+                            stage="v2_standalone_%s" % entry,
+                            cost_stage="v2_standalone_%s" % entry)
+        try:
+            data = json.loads(str(raw or "").strip().strip(chr(96)))
+        except Exception:  # noqa: BLE001
+            data = {}
+        view = {"entry": entry, "rounds_run": rounds, "rounds_cap": rounds,
+                "rendered": str(data.get("rendered") or data.get("synthesis") or
+                                str((data.get("closure") or {}).get("decision") or ""))[:2000],
+                "provenance": ["v2_standalone:%s:%d" % (entry, rounds)]}
+        if entry == "0":
+            view.update(candidates=list(data.get("candidates") or []),
+                        amps=list(data.get("amps") or []),
+                        suspensions=list(data.get("suspensions") or []))
+            self.pools["0"] = {"amps": view["amps"], "suspensions": view["suspensions"]}
+        elif entry == "1":
+            view.update(candidates=list(data.get("answer_set") or []),
+                        collision=json.dumps(data.get("answer_set") or [], ensure_ascii=False),
+                        provenance=view["provenance"] + list(data.get("citations") or []))
+            self.pools["1"] = {"sub_questions": view["candidates"]}
+        elif entry == "both":
+            view.update(threads=list(data.get("tension_set") or []),
+                        collision=str(data.get("synthesis") or ""))
+            self.pools["both"] = {"threads": view["threads"]}
+        else:
+            cl = dict(data.get("closure") or {})
+            view.update(collision=str(cl.get("decision") or ""),
+                        actions=list(cl.get("actions") or []),
+                        not_do=list(cl.get("not_do") or []),
+                        residual_risks=list(cl.get("residual_risks") or []),
+                        meta_closure=cl)
+        return view
+
+
 class V2ExecutionPlane:
     """Phase 1：V2 拥有 run/dispatch，LayerExecutor 只做单层生成。"""
 

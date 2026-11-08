@@ -3,6 +3,144 @@
   "results": [
     {
       "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261108_232357",
+      "question": "2026 北京公众考古季的考古发现对理解汉晋时期北京地区有何意义？请给出证据边界与证伪条件。",
+      "answer_excerpt": "直接回答：当前四层没有给出可直接判定的答案；只能报告已确定的部分、未判定部分与残余风险。\n\n整合后的回答：\n- 当前四层没有给出可直接判定的答案；只能报告已确定的部分、未判定部分与残余风险。\n\n已确定：\n- 四层已执行，但未形成确定性结论\n\n未判定/空白：\n- F5 保留一个未决边界，避免把发散误当结论\n\n保留张力：\n- 暂无\n\n残余风险：\n- 尚无外部证据闭环，结论仍可能被新证据推翻\n\n证伪条件：若出现与当前直接回答相矛盾的可观察证据，或关键未判定项被证实，本回答应被推翻。",
+      "status": "fail",
+      "reason": "自评 unsolved，规则验证 fail（evidence_n=0）、AI 双评均 unsolved 方向一致，但 qwen 为同源 fallback、外部 GSM8K 基准与考古题结构性错配而 not_matched，三项均无正向支撑且基准项缺位，整体判 fail。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-1045d8b8-5c1b-4813-956f-29a0c1551914",
+      "completed_at": "2026-11-08T23:25:21",
+      "validation_status": "fail",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "unsolved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案只声称四层没有形成结论，并套用了模板化的证伪条件，没有给出2026北京公众考古季的任何实际考古发现，也没有说明这些发现对汉晋北京的意义，因此属于未解决。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261108_232218",
+      "question": "AI 治理应如何从中国古代经典寻找思想资源？请给出原则、风险与证伪条件。",
+      "answer_excerpt": "直接回答：当前四层没有给出可直接判定的答案；只能报告已确定的部分、未判定部分与残余风险。\n\n整合后的回答：\n- 当前四层没有给出可直接判定的答案；只能报告已确定的部分、未判定部分与残余风险。\n\n已确定：\n- 四层已执行，但未形成确定性结论\n\n未判定/空白：\n- 问题包含未决/判断词，等待证据与边界\n\n保留张力：\n- 暂无\n\n残余风险：\n- 尚无外部证据闭环，结论仍可能被新证据推翻\n\n证伪条件：若出现与当前直接回答相矛盾的可观察证据，或关键未判定项被证实，本回答应被推翻。",
+      "status": "fail",
+      "reason": "规则验证 fail、AI 双评均为 unsolved、外部基准未匹配，三项结果在否定的判定上一致，但彼此无法相互印证：开放治理题被套用了 GSM8K 数学基准，且没有外部证据，因此整体判定不通过。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-16c3c581-3c0f-45b1-b52e-9d67a745e8a1",
+      "completed_at": "2026-11-08T23:22:47",
+      "validation_status": "fail",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "unsolved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案只说明四层未形成确定性结论，没有给出原则、风险与证伪条件的具体内容，实质上没有回应用户问题。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261108_232028",
+      "question": "欧盟机构称几乎确定2026年全球升温超1.5°C，这对气候治理意味着什么？请给出机制、风险、可证伪条件与评估指标。",
+      "answer_excerpt": "直接回答：当前四层没有给出可直接判定的答案；只能报告已确定的部分、未判定部分与残余风险。\n\n整合后的回答：\n- 当前四层没有给出可直接判定的答案；只能报告已确定的部分、未判定部分与残余风险。\n\n已确定：\n- 四层已执行，但未形成确定性结论\n\n未判定/空白：\n- F5 保留一个未决边界，避免把发散误当结论\n\n保留张力：\n- 暂无\n\n残余风险：\n- 尚无外部证据闭环，结论仍可能被新证据推翻\n\n证伪条件：若出现与当前直接回答相矛盾的可观察证据，或关键未判定项被证实，本回答应被推翻。",
+      "status": "fail",
+      "reason": "规则验证因证据数为0而失败，AI双评均为unsolved，外部基准未匹配且GSM8K不适用于气候治理题，三项验证一致指向fail，产物答案不成立。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-e6e9b23b-aa44-44fa-a408-df60e9c8e43d",
+      "completed_at": "2026-11-08T23:21:02",
+      "validation_status": "fail",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "unsolved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案没有回答机制、风险、可证伪条件与评估指标，仅报告无结论和空白，因此未解决。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261108_231813",
+      "question": "2026 北京公众考古季的考古发现对理解汉晋时期北京地区有何意义？请给出证据边界与证伪条件。",
+      "answer_excerpt": "直接回答：当前四层没有给出可直接判定的答案；只能报告已确定的部分、未判定部分与残余风险。\n\n整合后的回答：\n- 当前四层没有给出可直接判定的答案；只能报告已确定的部分、未判定部分与残余风险。\n\n已确定：\n- 四层已执行，但未形成确定性结论\n\n未判定/空白：\n- F5 保留一个未决边界，避免把发散误当结论\n\n保留张力：\n- 暂无\n\n残余风险：\n- 尚无外部证据闭环，结论仍可能被新证据推翻\n\n证伪条件：若出现与当前直接回答相矛盾的可观察证据，或关键未判定项被证实，本回答应被推翻。",
+      "status": "fail",
+      "reason": "规则验证为 fail（evidence_n=0），AI 双评均为 unsolved，其中 qwen 的评审为同源 fallback；外部基准 GSM8K 与考古题不适配，故 not_matched；三项指向未解决且基准项缺位，整体判定 fail。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-0293c9d8-15fc-4f9b-ae36-b736a93039bf",
+      "completed_at": "2026-11-08T23:19:27",
+      "validation_status": "fail",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "unsolved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案只说明四层没有形成结论，并套用了模板化的证伪条件，没有给出2026北京公众考古季的任何实际考古发现，也没有说明这些发现对汉晋北京的意义，实质上没有回答问题。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261108_231636",
+      "question": "AI 治理应如何从中国古代经典寻找思想资源？请给出原则、风险与证伪条件。",
+      "answer_excerpt": "直接回答：当前四层没有给出可直接判定的答案；只能报告已确定的部分、未判定部分与残余风险。\n\n整合后的回答：\n- 当前四层没有给出可直接判定的答案；只能报告已确定的部分、未判定部分与残余风险。\n\n已确定：\n- 四层已执行，但未形成确定性结论\n\n未判定/空白：\n- 问题包含未决/判断词，等待证据与边界\n\n保留张力：\n- 暂无\n\n残余风险：\n- 尚无外部证据闭环，结论仍可能被新证据推翻\n\n证伪条件：若出现与当前直接回答相矛盾的可观察证据，或关键未判定项被证实，本回答应被推翻。",
+      "status": "fail",
+      "reason": "规则验证为 fail，AI 双评都判 unsolved，其中 qwen 这一评是由 fallback 降级评审完成的，外部基准为 not_matched；三项验证都没有给出正向支撑，而且答案与未解决的事实一致，因此整体判定失败。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-fb4eea03-5d2f-4c5e-994c-859ced8128cd",
+      "completed_at": "2026-11-08T23:17:03",
+      "validation_status": "fail",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "unsolved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案只声明未形成结论，没有具体说明中国古代经典中的思想资源、原则、风险与可观察的证伪条件，问题仍未解决。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261108_231433",
+      "question": "欧盟机构称几乎确定2026年全球升温超1.5°C，这对气候治理意味着什么？请给出机制、风险、可证伪条件与评估指标。",
+      "answer_excerpt": "直接回答：当前四层没有给出可直接判定的答案；只能报告已确定的部分、未判定部分与残余风险。\n\n整合后的回答：\n- 当前四层没有给出可直接判定的答案；只能报告已确定的部分、未判定部分与残余风险。\n\n已确定：\n- 四层已执行，但未形成确定性结论\n\n未判定/空白：\n- F5 保留一个未决边界，避免把发散误当结论\n\n保留张力：\n- 暂无\n\n残余风险：\n- 尚无外部证据闭环，结论仍可能被新证据推翻\n\n证伪条件：若出现与当前直接回答相矛盾的可观察证据，或关键未判定项被证实，本回答应被推翻。",
+      "status": "fail",
+      "reason": "自评unsolved，规则验证fail（无证据引用），AI双评均为unsolved，外部基准not_matched，三项一致指向未通过且基准项未完成，故整体fail。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-14e3515a-a8d1-43fb-9312-2f00bb45b54b",
+      "completed_at": "2026-11-08T23:15:22",
+      "validation_status": "fail",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "unsolved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案仅报告四层未形成结论与空白，未回答升温超1.5°C对气候治理的机制、风险、可证伪条件及评估指标，属于未解决。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
       "run_id": "20261108_224732",
       "question": "2026 北京公众考古季的考古发现对理解汉晋时期北京地区有何意义？请给出证据边界与证伪条件。",
       "answer_excerpt": "直接回答：若2026北京公众考古季披露的汉晋墓葬（如蓟城周边、大葆台—老山—亦庄一线）出现带纪年铭文或明确层位关系的遗存，可把北京汉晋聚落序列从'点状'补成'线状'，为蓟城—广阳郡治的空间延续提供直接锚点。；若发现汉晋时期冶铁、制陶或砖瓦窑址，可论证北京地区在汉晋帝国边郡体系中的手工业分工与军镇补给功能，而非仅作行政地名存在。；若出土鲜卑、乌桓或中原式器物共存组合，可为'汉晋边地人群互动'提供物质证据，把北京从'中原边缘'改写为'农牧交错带节点'。；公众考古季的展示与传播本身可作为'考古知识生产—公众接受'的案例，但只能支撑社会史意义，不能直接支撑历史时期断代结论。\n\n整合后的回答：\n- 若2026北京公众考古季披露的汉晋墓葬（如蓟城周边、大葆台—老山—亦庄一线）出现带纪年铭文或明确层位关系的遗存，可把北京汉晋聚落序列从'点状'补成'线状'，为蓟城—广阳郡治的空间延续提供直接锚点。；若发现汉晋时期冶铁、制陶或砖瓦窑址，可论证北京地区在汉晋帝国边郡体系中的手工业分工与军镇补给功能，而非仅作行政地名存在。；若出土鲜卑、乌桓或中原式器物共存组合，可为'汉晋边地人群互动'提供物质证据，把北京从",
@@ -1400,7 +1538,7 @@
   ],
   "summary": {
     "status": "ready",
-    "n": 61,
+    "n": 67,
     "authority": "dsh_agent_guardian"
   },
   "records": []

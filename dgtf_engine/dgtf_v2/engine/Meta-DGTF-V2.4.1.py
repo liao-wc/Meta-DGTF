@@ -35500,6 +35500,13 @@ def main():
                 k, v = piece.split(":", 1)
                 keep[k.strip()] = v.strip()
 
+    # [B 收口] standalone V2：完全不实例化 V1 MetaDGTF / preflight / layer runner。
+    _v2_standalone = str((((cfg.get("scheduler") or {}).get("v2") or {})
+                          .get("standalone_native", False))).strip().lower()
+    if _v2_standalone in ("1", "true", "on", "yes") and args.question:
+        from dgtf_v2.native_runner import run_cli as _v2_run_cli
+        return _v2_run_cli(" ".join(args.question), cfg, args)
+
     if not args.question:
         _interactive_run(cfg)
         return

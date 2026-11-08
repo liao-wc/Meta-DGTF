@@ -3,6 +3,156 @@
   "results": [
     {
       "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261108_232357",
+      "run_id": "20261108_232357",
+      "question": "2026 北京公众考古季的考古发现对理解汉晋时期北京地区有何意义？请给出证据边界与证伪条件。",
+      "answer_excerpt": "直接回答：当前四层没有给出可直接判定的答案；只能报告已确定的部分、未判定部分与残余风险。\n\n整合后的回答：\n- 当前四层没有给出可直接判定的答案；只能报告已确定的部分、未判定部分与残余风险。\n\n已确定：\n- 四层已执行，但未形成确定性结论\n\n未判定/空白：\n- F5 保留一个未决边界，避免把发散误当结论\n\n保留张力：\n- 暂无\n\n残余风险：\n- 尚无外部证据闭环，结论仍可能被新证据推翻\n\n证伪条件：若出现与当前直接回答相矛盾的可观察证据，或关键未判定项被证实，本回答应被推翻。",
+      "mode": "current",
+      "status": "fail",
+      "authority": "ai_dual_review",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "unsolved",
+          "reason": "答案未提供任何关于2026北京公众考古季考古发现及其对汉晋时期北京地区意义的具体内容，仅报告无结论和残余风险，未解决用户问题。"
+        },
+        "qwen": {
+          "label": "unsolved",
+          "reason": "答案未提供任何关于2026北京公众考古季考古发现及其对汉晋时期北京地区意义的具体内容，仅报告无结论和残余风险，未解决所问问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-11-08T23:25:21"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261108_232218",
+      "run_id": "20261108_232218",
+      "question": "AI 治理应如何从中国古代经典寻找思想资源？请给出原则、风险与证伪条件。",
+      "answer_excerpt": "直接回答：当前四层没有给出可直接判定的答案；只能报告已确定的部分、未判定部分与残余风险。\n\n整合后的回答：\n- 当前四层没有给出可直接判定的答案；只能报告已确定的部分、未判定部分与残余风险。\n\n已确定：\n- 四层已执行，但未形成确定性结论\n\n未判定/空白：\n- 问题包含未决/判断词，等待证据与边界\n\n保留张力：\n- 暂无\n\n残余风险：\n- 尚无外部证据闭环，结论仍可能被新证据推翻\n\n证伪条件：若出现与当前直接回答相矛盾的可观察证据，或关键未判定项被证实，本回答应被推翻。",
+      "mode": "current",
+      "status": "fail",
+      "authority": "ai_dual_review",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "unsolved",
+          "reason": "答案未给出任何关于原则、风险与证伪条件的具体内容，仅报告未形成结论，未解决用户问题。"
+        },
+        "qwen": {
+          "label": "unsolved",
+          "reason": "答案未给出任何关于原则、风险与证伪条件的具体内容，仅报告未形成结论，未解决用户问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-11-08T23:22:47"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261108_232028",
+      "run_id": "20261108_232028",
+      "question": "欧盟机构称几乎确定2026年全球升温超1.5°C，这对气候治理意味着什么？请给出机制、风险、可证伪条件与评估指标。",
+      "answer_excerpt": "直接回答：当前四层没有给出可直接判定的答案；只能报告已确定的部分、未判定部分与残余风险。\n\n整合后的回答：\n- 当前四层没有给出可直接判定的答案；只能报告已确定的部分、未判定部分与残余风险。\n\n已确定：\n- 四层已执行，但未形成确定性结论\n\n未判定/空白：\n- F5 保留一个未决边界，避免把发散误当结论\n\n保留张力：\n- 暂无\n\n残余风险：\n- 尚无外部证据闭环，结论仍可能被新证据推翻\n\n证伪条件：若出现与当前直接回答相矛盾的可观察证据，或关键未判定项被证实，本回答应被推翻。",
+      "mode": "current",
+      "status": "fail",
+      "authority": "ai_dual_review",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "unsolved",
+          "reason": "答案未回答升温超1.5°C对气候治理的机制、风险、可证伪条件与评估指标，仅报告无结论和空白。"
+        },
+        "qwen": {
+          "label": "unsolved",
+          "reason": "答案未回答升温超1.5°C对气候治理的机制、风险、可证伪条件与评估指标，仅报告无结论。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-11-08T23:21:02"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261108_231813",
+      "run_id": "20261108_231813",
+      "question": "2026 北京公众考古季的考古发现对理解汉晋时期北京地区有何意义？请给出证据边界与证伪条件。",
+      "answer_excerpt": "直接回答：当前四层没有给出可直接判定的答案；只能报告已确定的部分、未判定部分与残余风险。\n\n整合后的回答：\n- 当前四层没有给出可直接判定的答案；只能报告已确定的部分、未判定部分与残余风险。\n\n已确定：\n- 四层已执行，但未形成确定性结论\n\n未判定/空白：\n- F5 保留一个未决边界，避免把发散误当结论\n\n保留张力：\n- 暂无\n\n残余风险：\n- 尚无外部证据闭环，结论仍可能被新证据推翻\n\n证伪条件：若出现与当前直接回答相矛盾的可观察证据，或关键未判定项被证实，本回答应被推翻。",
+      "mode": "current",
+      "status": "fail",
+      "authority": "ai_dual_review",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "unsolved",
+          "reason": "答案未提供任何关于2026北京公众考古季考古发现及其对汉晋时期北京地区意义的具体内容，仅报告无结论和残余风险，未回答问题。"
+        },
+        "qwen": {
+          "label": "unsolved",
+          "reason": "答案未提供任何关于2026北京公众考古季考古发现及其对汉晋时期北京地区意义的具体内容，仅报告无结论和残余风险，未解决所问问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-11-08T23:19:27"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261108_231636",
+      "run_id": "20261108_231636",
+      "question": "AI 治理应如何从中国古代经典寻找思想资源？请给出原则、风险与证伪条件。",
+      "answer_excerpt": "直接回答：当前四层没有给出可直接判定的答案；只能报告已确定的部分、未判定部分与残余风险。\n\n整合后的回答：\n- 当前四层没有给出可直接判定的答案；只能报告已确定的部分、未判定部分与残余风险。\n\n已确定：\n- 四层已执行，但未形成确定性结论\n\n未判定/空白：\n- 问题包含未决/判断词，等待证据与边界\n\n保留张力：\n- 暂无\n\n残余风险：\n- 尚无外部证据闭环，结论仍可能被新证据推翻\n\n证伪条件：若出现与当前直接回答相矛盾的可观察证据，或关键未判定项被证实，本回答应被推翻。",
+      "mode": "current",
+      "status": "fail",
+      "authority": "ai_dual_review",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "unsolved",
+          "reason": "答案未给出任何关于原则、风险与证伪条件的具体内容，仅报告未形成结论，未解决用户问题。"
+        },
+        "qwen": {
+          "label": "unsolved",
+          "reason": "答案未给出任何关于原则、风险与证伪条件的具体内容，仅报告未形成结论，未解决用户问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-11-08T23:17:03"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261108_231433",
+      "run_id": "20261108_231433",
+      "question": "欧盟机构称几乎确定2026年全球升温超1.5°C，这对气候治理意味着什么？请给出机制、风险、可证伪条件与评估指标。",
+      "answer_excerpt": "直接回答：当前四层没有给出可直接判定的答案；只能报告已确定的部分、未判定部分与残余风险。\n\n整合后的回答：\n- 当前四层没有给出可直接判定的答案；只能报告已确定的部分、未判定部分与残余风险。\n\n已确定：\n- 四层已执行，但未形成确定性结论\n\n未判定/空白：\n- F5 保留一个未决边界，避免把发散误当结论\n\n保留张力：\n- 暂无\n\n残余风险：\n- 尚无外部证据闭环，结论仍可能被新证据推翻\n\n证伪条件：若出现与当前直接回答相矛盾的可观察证据，或关键未判定项被证实，本回答应被推翻。",
+      "mode": "current",
+      "status": "fail",
+      "authority": "ai_dual_review",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "unsolved",
+          "reason": "答案未回答升温超1.5°C对气候治理的机制、风险、可证伪条件与评估指标，仅报告无结论和空白。"
+        },
+        "qwen": {
+          "label": "unsolved",
+          "reason": "答案未回答升温超1.5°C对气候治理的机制、风险、可证伪条件与评估指标，仅报告未形成结论。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-11-08T23:15:22"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
       "case_id": "20261108_224732",
       "run_id": "20261108_224732",
       "question": "2026 北京公众考古季的考古发现对理解汉晋时期北京地区有何意义？请给出证据边界与证伪条件。",
@@ -1759,8 +1909,8 @@
   ],
   "summary": {
     "status": "ready",
-    "n": 79,
+    "n": 85,
     "source": "rules at generation"
   },
-  "updated_at": "2026-11-08T22:48:23"
+  "updated_at": "2026-11-08T23:25:21"
 }

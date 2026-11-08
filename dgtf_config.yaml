@@ -42,6 +42,8 @@ scheduler:
     # V1 仅作为单层 LayerExecutor 适配器，不再拥有编排权。
     # Phase 3：V2 原生生成四层，V1 _run_layer 不再进入生成路径。
     execution_plane: "native"
+    # [B 收口] standalone V2：跳过 V1 MetaDGTF/preflight/layer runner。
+    standalone_native: true
     eml_path: dgtf_memory/v2_events.jsonl
     contract_gate: warn
     allow_anon: false
