@@ -19,14 +19,14 @@ all_on: false
 max_tokens: 2000000
 scheduler:
   v2:
-    enabled: true
-    shadow: true
+    enabled: false
+    shadow: false
     mode: takeover
-    execution_plane: adapter
+    execution_plane: 'off'
     eml_path: dgtf_memory/v2_events.jsonl
     contract_gate: warn
     allow_anon: false
-    takeover: true
+    takeover: false
     core_gate: warn
 auto:
   enabled: true

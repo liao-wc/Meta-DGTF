@@ -33,19 +33,19 @@ max_tokens: 2000000
 #   本机开 true 收集 Phase 1 数据；失败只留痕，不阻断 V1。
 scheduler:
   v2:
-    enabled: true
-    shadow: true
+    enabled: false
+    shadow: false
     # [V2.4.1] 全部启用：V2 takeover（完整接管 order/rounds/stop）。
     # 仍受 H1-H5 四层硬约束与安全否决；被否决/连续回退时自动回退 V1。
     mode: takeover
     # [Phase 1] V2 执行平面：V2 拥有 run/order/rounds/stop；
     # V1 仅作为单层 LayerExecutor 适配器，不再拥有编排权。
-    execution_plane: "adapter"
+    execution_plane: "off"
     eml_path: dgtf_memory/v2_events.jsonl
     contract_gate: warn
     allow_anon: false
-    # Phase 4：true 才接管「串行初始排程」；层内算法仍是 V1。
-    takeover: true
+    # Phase 4：关闭接管；层内算法仍是 V1。
+    takeover: false
     # [v1.24.0] 四层核心职责审计门禁（core_duty 读数）：
     #   warn（默认）= 只告警 + packed.quality.flags 加 "core_audit_gaps"，不阻断运行；
     #   off = 完全不出读数（不写 packed.core_ok、不加旗标）。
