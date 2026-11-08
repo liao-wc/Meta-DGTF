@@ -381,8 +381,16 @@ def run(question: str, cfg: dict, *, run_id: str = "") -> dict:
             "answer_status": "v2_composed_unverified",
             "answer_contract": composed.get("answer_audit") or {},
         },
-        "coverage": 0.0,
+        "coverage": None,
+        "coverage_basis": "unmeasured",
     }
+    try:
+        _cov = (composed.get("answer_audit") or {}).get("coverage")
+        if isinstance(_cov, (int, float)):
+            qobj["coverage"] = round(float(_cov), 4)
+            qobj["coverage_basis"] = "answer_contract"
+    except Exception:  # noqa: BLE001
+        pass
     doc = {
         "id": rid,
         "run_id": rid,
