@@ -147,5 +147,24 @@
     "rejected"
   ],
   "authority": "human_signoff",
-  "status": "pending"
+  "status": "signed",
+  "reviewer": "aL",
+  "label": "unsolved",
+  "comment": "缺乏对于证据的深入探索，你需要做的就是去核实并讨论给出最终结论",
+  "signed_at": "2026-11-08T12:00:11",
+  "trusted_timestamp": {
+    "status": "rfc3161_verified",
+    "trusted": true,
+    "provider": "rfc3161",
+    "timestamp_utc": "2026-11-08T04:00:12+00:00",
+    "tsa_url": "https://freetsa.org/tsr",
+    "chain_ok": true,
+    "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验"
+  },
+  "signature": {
+    "alg": "ed25519-human",
+    "key_id": "cdaf44bdf79f462f",
+    "reviewer_hash": "0ee102f67c209e6c"
+  },
+  "record_hash": "7a9289cf6ae435cb10ad429dc4ea95257d0583c5c075a1bb06a153bc529e8631"
 }
