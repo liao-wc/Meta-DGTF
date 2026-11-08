@@ -1,6 +1,6 @@
 {
   "schema": "dgtf.design_application_matrix.v1",
-  "generated_at": "2026-11-08T17:46:48+08:00",
+  "generated_at": "2026-11-08T17:52:47+08:00",
   "items": [
     {
       "id": "layer_state_machine",
@@ -39,9 +39,9 @@
     },
     {
       "id": "early_solve",
-      "status": "opt_in",
-      "evidence": "DGTF_EARLY_SOLVE default 0; design opt-in",
-      "default_enabled": false
+      "status": "applied",
+      "evidence": "DGTF_EARLY_SOLVE default on; real pack early_solved=true; explicit 0/off disables",
+      "default_enabled": true
     },
     {
       "id": "quality_verified_semantics",
@@ -53,6 +53,12 @@
         "verified_choice",
         "unverified"
       ]
+    },
+    {
+      "id": "dynamic_min_rounds",
+      "status": "opt_in",
+      "evidence": "docs/dynamic_min_rounds_design_20261031.md: config opt-in for cost/compat",
+      "default_enabled": false
     },
     {
       "id": "human_signoff",
