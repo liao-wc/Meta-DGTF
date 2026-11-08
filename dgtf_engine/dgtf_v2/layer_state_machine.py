@@ -284,21 +284,27 @@ class LayerScheduler:
         return _newly
 
     def auto_layer_reentry(self, entry: str) -> str:
-        """完成 all 后按状态允许一次回跳到 0/1/both，支持重复层。"""
-        if (entry != "all" or not self.auto_jump_enabled
-                or not self.auto_reentry_enabled or self.reentry_left <= 0):
+        """任意层完成后按状态回跳；不只 all，目标是补当前缺失的层。"""
+        if (not self.auto_jump_enabled or not self.auto_reentry_enabled
+                or self.reentry_left <= 0):
             return ""
         target = ""
         why = ""
-        if int(self.state.get("unknown_n") or 0) > 0:
+        if int(self.state.get("unknown_n") or 0) > 0 and str(entry) != "0":
             target = "0"
-            why = "all 完成后仍有未判定/悬置 %d 条，回跳 0 保留未知" % int(self.state["unknown_n"])
-        elif int(self.state.get("threads_both") or 0) == 0:
-            target = "both"
-            why = "all 完成后对撞线为空，回跳 both 补张力"
-        elif int(self.state.get("answers1") or 0) == 0:
+            why = entry + " 后仍有未判定/悬置 %d 条，回跳 0" % int(self.state["unknown_n"])
+        elif int(self.state.get("answers1") or 0) == 0 and str(entry) != "1":
             target = "1"
-            why = "all 完成后研究层无答案候选，回跳 1 补候选"
+            why = entry + " 后研究层无答案候选，回跳 1"
+        elif (int(self.state.get("threads_both") or 0) == 0
+              and str(entry) != "both"
+              and (self.state.get("tension_seen") or self.state.get("decision_goal"))):
+            target = "both"
+            why = entry + " 后对撞线为空，回跳 both 补张力"
+        elif (int(self.state.get("actions_all") or 0) == 0
+              and str(entry) != "all" and self.state.get("decision_goal")):
+            target = "all"
+            why = entry + " 后缺整合动作，回跳 all"
         if not target:
             return ""
         if self.jump_count >= self.max_jumps:
