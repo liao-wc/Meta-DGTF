@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ts": 1794127099.6970606,
+ "ts": 1794148495.384893,
  "reviewed": 0,
  "updated": 0,
  "closed": 0,
@@ -8,55 +8,10 @@
  "skipped": 4,
  "details": [],
  "knowledge": {
-  "reviewed": 11,
-  "updated": 11,
+  "reviewed": 0,
+  "updated": 0,
   "closed": 0,
-  "skipped": 44,
-  "details": [
-   {
-    "id": "prop-kn-0495158c569ff08d",
-    "triage": "observe"
-   },
-   {
-    "id": "prop-kn-050535d8a5bcc067",
-    "triage": "observe"
-   },
-   {
-    "id": "prop-kn-107fc5a156497b08",
-    "triage": "observe"
-   },
-   {
-    "id": "prop-kn-17defb0b6f277553",
-    "triage": "observe"
-   },
-   {
-    "id": "prop-kn-1e4b2dcd1a358401",
-    "triage": "observe"
-   },
-   {
-    "id": "prop-kn-3e215bcf6ebdec31",
-    "triage": "observe"
-   },
-   {
-    "id": "prop-kn-5d46e1a2c391734d",
-    "triage": "observe"
-   },
-   {
-    "id": "prop-kn-6b55cc2224e4178e",
-    "triage": "observe"
-   },
-   {
-    "id": "prop-kn-a1a77afbec26afe7",
-    "triage": "observe"
-   },
-   {
-    "id": "prop-kn-d34063784cf4850a",
-    "triage": "observe"
-   },
-   {
-    "id": "prop-kn-fbb421b9d9d53fb2",
-    "triage": "observe"
-   }
-  ]
+  "skipped": 55,
+  "details": []
  }
 }

@@ -1,47 +1,59 @@
 {
  "ok": true,
- "generated_at": 1794127098.8075166,
+ "generated_at": 1794148777.929437,
  "counts": {
-  "packed": 257,
-  "md": 1354,
-  "run_json": 437,
+  "packed": 245,
+  "md": 1380,
+  "run_json": 440,
   "verified": 115,
-  "needs_evidence": 7,
-  "unverified": 133,
-  "answer_ready_false": 167,
+  "needs_evidence": 8,
+  "unverified": 120,
+  "answer_ready_false": 155,
   "missing_quality": 0,
   "stale_30d": 0
  },
  "qualities": {
   "(missing)": 2,
-  "needs_evidence": 7,
+  "needs_evidence": 8,
   "verified": 115,
-  "unverified": 133
+  "unverified": 120
  },
  "top_flags": [
   [
    "duty_short",
-   162
+   164
   ],
   [
    "core_audit_gaps",
-   106
+   96
   ],
   [
    "all_closure_unavailable",
-   102
+   80
   ],
   [
    "probe_no_target_covered",
-   66
+   54
   ],
   [
    "all_closure_gaps",
-   13
+   24
+  ],
+  [
+   "action_incomplete",
+   14
+  ],
+  [
+   "position_all_same_structural",
+   11
+  ],
+  [
+   "not_do_missing",
+   11
   ],
   [
    "unsaid_overused(4)",
-   10
+   9
   ],
   [
    "unsaid_overused(3)",
@@ -52,11 +64,7 @@
    8
   ],
   [
-   "action_incomplete",
-   7
-  ],
-  [
-   "position_all_same_structural",
+   "expand_imbalanced_benign",
    7
   ],
   [
@@ -65,10 +73,6 @@
   ],
   [
    "ing_rephrased_direct(50%)",
-   5
-  ],
-  [
-   "expand_imbalanced_benign",
    5
   ],
   [
@@ -84,7 +88,7 @@
    4
   ],
   [
-   "not_do_missing",
+   "no_amp_candidates",
    4
   ],
   [
@@ -94,41 +98,37 @@
   [
    "too_many_amp_candidates(67%)",
    3
-  ],
-  [
-   "too_many_amp_candidates(73%)",
-   3
   ]
  ],
  "top_stops": [],
  "routes": {
-  "0,1,both,all": 160,
+  "0,1,both,all": 170,
   "0": 2,
   "1": 1,
   "0,1": 18,
-  "1,0": 66,
+  "1,0": 45,
   "0,1,0,both,all": 3,
-  "1,0,1,both,all": 7
+  "1,0,1,both,all": 6
  },
  "run_status": {
-  "error": 6,
+  "error": 7,
   "done": 365,
   "cancelled": 48,
-  "interrupted": 14,
+  "interrupted": 16,
   "?": 1,
   "paused": 3
  },
- "duplicate_questions": 3,
- "missing_md_n": 102,
- "missing_pack_n": 1199,
+ "duplicate_questions": 5,
+ "missing_md_n": 105,
+ "missing_pack_n": 1240,
  "issues": [],
  "warnings": [
-  "packed 无 md：102 条",
-  "md 无 packed：1199 条",
-  "异常 run 状态：error=6, interrupted=14",
-  "重复题目：3 组",
-  "needs_evidence：7",
-  "answer_ready=false：167"
+  "packed 无 md：105 条",
+  "md 无 packed：1240 条",
+  "异常 run 状态：error=7, interrupted=16",
+  "重复题目：5 组",
+  "needs_evidence：8",
+  "answer_ready=false：155"
  ],
  "recommendations": [
   "优先复核 needs_evidence：按官方源/联网策略补证，不要只改分类",
