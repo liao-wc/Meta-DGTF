@@ -2,7 +2,31 @@
  "schema": "metadgtf.evidence_naming.v1",
  "rows": [
   {
+   "file": "choice_consensus_probe_latest.json",
+   "expected": "choice",
+   "actual": "choice",
+   "ok": true
+  },
+  {
+   "file": "choice_residual_consensus_probe_latest.json",
+   "expected": "choice",
+   "actual": "choice",
+   "ok": true
+  },
+  {
+   "file": "choice_residual_errors_latest.json",
+   "expected": "choice",
+   "actual": "choice",
+   "ok": true
+  },
+  {
    "file": "choice_rounds_ab_20261029.json",
+   "expected": "choice",
+   "actual": "choice",
+   "ok": true
+  },
+  {
+   "file": "choice_solver_probe_latest.json",
    "expected": "choice",
    "actual": "choice",
    "ok": true
@@ -47,6 +71,6 @@
  "static_violations": [],
  "date_violations": [],
  "violations": [],
- "n": 7,
+ "n": 11,
  "n_bad": 0
 }

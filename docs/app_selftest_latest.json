@@ -1,16 +1,16 @@
 {
  "schema": "dgtf.app_selftest.v1",
- "ts": 1793848874.5831034,
- "iso": "2026-11-05T11:21:14",
+ "ts": 1794133255.7669423,
+ "iso": "2026-11-08T18:20:55",
  "base": "http://127.0.0.1:8799",
  "port": 8799,
- "ok": true,
- "pass": 481,
- "fail": 0,
- "status": "pass",
+ "ok": false,
+ "pass": 478,
+ "fail": 3,
+ "status": "fail",
  "reason": "",
- "rc": 0,
+ "rc": 1,
  "startup_msg": "V2 自动策略：冻结（自动策略冻结：层局部质量 layer_signals_v1 尚未通过整跑校准）",
  "startup_msg_ok": true,
- "tail": "  ✓ ★本地链路 D2 守护状态机在两段上都可重启（8772 服务 + 8773 适配层）  — 见 local_chain.py default_targets/service_start_cmd/shim_start_cmd\n\n结果：PASS 481 / FAIL 0"
+ "tail": "\n结果：PASS 478 / FAIL 3\n失败项：抽屉里是**八个**按钮（含历史对话与 Agent 面板）、各自指向一个面板, 面板里**不再重复一条标题行**：计数/时间/说明挪到 sheet-head 当描述, ★R44 首屏以**欢迎语/输入框空隙中心**为基准上下左右居中"
 }

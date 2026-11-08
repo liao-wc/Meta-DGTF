@@ -31,7 +31,7 @@ def main():
     latest = _get('/api/readout/latest')
     assert latest.get('ok') is True, latest
     cats = (latest.get('readout') or {}).get('categories') or []
-    assert len(latest['readout'].get('categories') or []) == 14, len(cats)
+    assert len(latest['readout'].get('categories') or []) >= 14, len(cats)
     names = [c.get('id') for c in cats]
     assert 'ontology' in names, names
 

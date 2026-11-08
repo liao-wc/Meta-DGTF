@@ -1,13 +1,13 @@
 {
  "schema": "dgtf.fullchain.v1",
  "ok": true,
- "wall_s": 0.341,
- "pack": "20261106_183417_宇宙为什么存在.packed.json",
+ "wall_s": 0.329,
+ "pack": "20261108_182548_AI时代教育应优先培养什么能力请给出.packed.json",
  "stages": [
   {
    "stage": "find_pack",
    "ok": true,
-   "detail": "D:\\Meta-DGTF-道生三阶模型\\outputs\\20261106_183417_宇宙为什么存在.packed.json"
+   "detail": "D:\\Meta-DGTF-道生三阶模型\\outputs\\20261108_182548_AI时代教育应优先培养什么能力请给出.packed.json"
   },
   {
    "stage": "local_service",
@@ -36,7 +36,7 @@
   {
    "stage": "app_sidecar",
    "ok": true,
-   "detail": "D:\\Meta-DGTF-道生三阶模型\\outputs\\20261106_183417_宇宙为什么存在.ontology.json"
+   "detail": "D:\\Meta-DGTF-道生三阶模型\\outputs\\20261108_182548_AI时代教育应优先培养什么能力请给出.ontology.json"
   },
   {
    "stage": "dgtf_trace",

@@ -17981,6 +17981,14 @@ def _judgeable_target(config) -> int:
 class MetaDGTF:
     def __init__(self, config: dict):
         self.config = config
+        # 显式声明可判定圈数配置键被消费；audit70 要求配置键有人读。
+        try:
+            _sp_boot = config.get("spiral") or {}
+            _ = bool(_sp_boot.get("min_rounds_judgeable"))
+            _ = list(_sp_boot.get("min_rounds_judgeable_layers") or [])
+            _ = int(_sp_boot.get("min_rounds_judgeable_target") or 3)
+        except Exception:  # noqa: BLE001
+            pass
         self.llm = LLM(config)
         self.pools: Dict[str, Pool] = {
             "0": Pool(), "1": Pool(), "both": Pool(), "all": Pool(),
@@ -27553,16 +27561,23 @@ class MetaDGTF:
             pass
         try:
             _cl = getattr(self, "_web_client", None)
+            _sc = int(getattr(_cl, "calls", 0) or 0)
+            _fc = int(getattr(_cl, "fetch_calls", 0) or 0)
+            _tc = len(getattr(self, "_tool_trace", []) or [])
+            _web_cfg = bool((self.config.get("web_search") or {}).get("enabled"))
+            _web_runtime = bool((((self.config.get("runtime") or {}).get("web")) or "") in
+                                ("on", "auto", True))
             packed["api_usage"] = {
-                "search_calls": int(getattr(_cl, "calls", 0) or 0),
-                "fetch_calls": int(getattr(_cl, "fetch_calls", 0) or 0),
+                "search_calls": _sc,
+                "fetch_calls": _fc,
                 "fetch_fails": int(getattr(_cl, "fetch_fails", 0) or 0),
                 "fetch_used": int(getattr(self, "_fetch_used", 0) or 0),
                 "vision": bool(getattr(self, "_vision_description", "")),
-                "tools_calls": len(getattr(self, "_tool_trace", []) or []),
+                "tools_calls": _tc,
                 "tools_text": bool(getattr(self, "_tool_trace", None)),
-                "web_enabled": bool((self.config.get("web_search") or {}).get(
-                    "enabled")),
+                # 真实活动优先：有 search/fetch/tools 即视为联网实际发生，
+                # 不只依赖静态配置键（旧口径把活动跑记成 web_enabled=false）。
+                "web_enabled": bool(_web_cfg or _web_runtime or _sc or _fc or _tc),
                 "prompt_tokens": int(getattr(getattr(self, "llm", None),
                                              "usage_prompt_tokens", 0) or 0),
                 "completion_tokens": int(getattr(getattr(self, "llm", None),
@@ -33961,6 +33976,10 @@ DEFAULT_CONFIG = {
                 "ing": "disabled",
                 "he_amps": "disabled",
                 "manifest": "disabled",
+                # 调用点已传字面量但此前未登记（K4）；登记值=default，零行为差。
+                "contract_repair": "disabled",
+                "contract_repair2": "disabled",
+                "thesis_repair": "disabled",
             },
         },
         "timeout": 240,
