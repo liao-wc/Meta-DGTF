@@ -272,6 +272,34 @@ def run(question: str, cfg: dict, *, run_id: str = "") -> dict:
                 _n += len(_v)
         print("   ✓ %s 第 %d 圈完成 | 元素 %d" % (
             _APP_LABEL.get(entry, entry), int(r), _n), flush=True)
+        # 旧显示逻辑会展示视角/候选/张力；V2 把合并后的本圈数据还原成日志行。
+        try:
+            _per = list((data or {}).get("_perspectives") or [])
+            if _per:
+                print("   💧 视角：" + " / ".join(str(x) for x in _per), flush=True)
+            if entry == "0":
+                for _c in list(data.get("candidates") or [])[:5]:
+                    if isinstance(_c, dict):
+                        print("   - [%s] %s" % (_c.get("kind") or "concept",
+                                                str(_c.get("desc") or "")[:180]), flush=True)
+            elif entry == "1":
+                for _a in list(data.get("answer_set") or [])[:4]:
+                    if isinstance(_a, dict):
+                        print("   - [%s/%s] %s" % (
+                            _a.get("id") or "Q", _a.get("label") or "partial",
+                            str(_a.get("answer") or "")[:220]), flush=True)
+            elif entry == "both":
+                for _t in list(data.get("tension_set") or [])[:3]:
+                    if isinstance(_t, dict):
+                        print("   - 张力：%s ↔ %s" % (
+                            str(_t.get("claim_a") or _t.get("a") or "")[:120],
+                            str(_t.get("claim_b") or _t.get("b") or "")[:120]), flush=True)
+            elif entry == "all":
+                _cl = data.get("closure") if isinstance(data.get("closure"), dict) else {}
+                if _cl.get("decision"):
+                    print("   - 元决策：" + str(_cl.get("decision"))[:240], flush=True)
+        except Exception:  # noqa: BLE001
+            pass
         # App 运行台按 [tok] 行读 token；V2 每次 LLM 后必须给累计值。
         # App 原显示逻辑会展示层内正文行；给 2 行摘要，避免只看到“完成”。
         try:
