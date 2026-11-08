@@ -155,5 +155,8 @@ output:
 # ---- V2 影子调度：只观察、不改变执行；让 V2 面板持续有真实事件 ----
 scheduler:
   v2:
-    shadow: true
+    enabled: false
+    shadow: false
+    execution_plane: "off"
+    takeover: false
     eml_path: dgtf_memory/v2_events.jsonl
