@@ -62,6 +62,14 @@ def run(question: str, cfg: dict, *, run_id: str = "") -> dict:
             _rounds_hint = max(1, min(4, int(_rh)))
     except Exception:  # noqa: BLE001
         _rounds_hint = 1
+    _cli_rounds = str(cfg.get("_v2_rounds") or "").strip()
+    if _cli_rounds:
+        try:
+            _nums = [int(x) for x in re.findall(r"\d+", _cli_rounds)]
+            if _nums:
+                _rounds_hint = max(1, min(6, max(_nums)))
+        except Exception:  # noqa: BLE001
+            pass
     # 视觉：V2 原生 vision_input 预检（路径/URL 由 vision_input 处理）。
     _images = cfg.get("_images") if isinstance(cfg.get("_images"), list) else []
     _vision_text = ""
@@ -152,6 +160,8 @@ def run(question: str, cfg: dict, *, run_id: str = "") -> dict:
                      rounds={e: _rounds_hint for e in set(order)},
                      stop="four_layers_done", policy="dialectic")
     _resume = {}
+    _resume_rounds = {}
+    _resume_round_data = {}
     _resume_path = str(cfg.get("_resume_ckpt") or "")
     if _resume_path:
         try:
@@ -159,6 +169,11 @@ def run(question: str, cfg: dict, *, run_id: str = "") -> dict:
             if str(_rd.get("question") or "") == q and isinstance(_rd.get("views"), dict):
                 _resume = _rd["views"]
                 doc_resume_hint = {"path": _resume_path, "reused_layers": list(_resume)}
+            if str(_rd.get("question") or "") == q and isinstance(_rd.get("round_state"), dict):
+                for _e, _st in _rd["round_state"].items():
+                    if isinstance(_st, dict):
+                        _resume_rounds[str(_e)] = int(_st.get("rounds_done") or 0)
+                        _resume_round_data[str(_e)] = dict(_st.get("data") or {})
         except Exception:  # noqa: BLE001
             _resume = {}
     _executor = V2StandaloneLayerExecutor(llm)
@@ -166,6 +181,26 @@ def run(question: str, cfg: dict, *, run_id: str = "") -> dict:
     _ck_dir = ROOT / "dgtf_memory" / "v2_ckpt"
     _ck_dir.mkdir(parents=True, exist_ok=True)
     _ck_path = _ck_dir / (rid + ".json")
+    _done_views = dict(_resume)
+    _round_state = {}
+
+    def _write_layer_ckpt():
+        try:
+            _ck_path.write_text(json.dumps({
+                "schema": "dgtf.v2_layer_ckpt.v1", "id": rid,
+                "question": q, "order": list(plan.order),
+                "rounds": dict(plan.rounds),
+                "views": dict(_done_views),
+                "completed": list(_done_views.keys()),
+                "round_state": dict(_round_state),
+                "saved_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+            }, ensure_ascii=False, indent=1), encoding="utf-8")
+        except Exception:  # noqa: BLE001
+            pass
+
+    def _on_round(entry, r, data):
+        _round_state[entry] = {"rounds_done": int(r), "data": dict(data or {})}
+        _write_layer_ckpt()
 
     def _on_layer(entry, results, plan_obj):
         # 自动模式运行期逐项调整：预算/进度/质量代理
@@ -195,23 +230,21 @@ def run(question: str, cfg: dict, *, run_id: str = "") -> dict:
                                       "patch": _patch})
         except Exception:  # noqa: BLE001
             pass
-        # 层内检查点：保存当前已完成层，支持 resume
+        # 圈边界检查点：层完成后标记，半层轮次由 _on_round 保存
         try:
-            _ck_path.write_text(json.dumps({
-                "schema": "dgtf.v2_layer_ckpt.v1", "id": rid,
-                "question": q, "order": list(plan_obj.order),
-                "rounds": dict(plan_obj.rounds),
-                "views": {k: v for k, v in results.items()},
-                "completed": list(results.keys()),
-                "saved_at": datetime.now().astimezone().isoformat(timespec="seconds"),
-            }, ensure_ascii=False, indent=1), encoding="utf-8")
+            _done_views[entry] = results.get(entry)
+            _round_state.pop(entry, None)
+            _write_layer_ckpt()
         except Exception:  # noqa: BLE001
             pass
 
     plane = V2ExecutionPlane(_executor, layer_scheduler=ls, on_layer=_on_layer)
     out = plane.run(plan, ctx_extra={"evidence_text": evidence_text,
                                     "fact_hint": fact_hint,
-                                    "images": _images},
+                                    "images": _images,
+                                    "on_round": _on_round,
+                                    "resume_rounds": _resume_rounds,
+                                    "resume_data": _resume_round_data},
                     initial_results=_resume)
     views = dict(out.results)
     try:
