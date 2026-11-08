@@ -154,3 +154,7 @@ scheduler:
   v2:
     shadow: true
     eml_path: dgtf_memory/v2_events.jsonl
+    # [B] V2 外层调度 + V1 单层后端：V2 拥有 order/rounds/composer，
+    # V1 _run_layer 保留四层内部逻辑不变。
+    standalone_native: false
+    execution_plane: "adapter"
