@@ -1,0 +1,526 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "20261109_005329",
+  "answer_sha": "64cccf7fa2571f26",
+  "question": "2026年11月欧盟气候监测机构关于全球升温的报告说了什么？请给出证据与边界。",
+  "answer_excerpt": "直接回答：所给外部证据（新浪转载文章）无法支持对2026年11月欧盟气候监测机构报告的陈述，因此不能确认该报告的具体内容。\n\n整合后的回答：\n- 所给外部证据（新浪转载文章）无法支持对2026年11月欧盟气候监测机构报告的陈述，因此不能确认该报告的具体内容。\n\n已确定：\n- 所给外部证据（新浪转载文章）无法支持对2026年11月欧盟气候监测机构报告的陈述，因此不能确认该报告的具体内容。\n\n未判定/空白：\n- 所给外部证据为单一新闻转载链接，未包含可核验的报告原文、数据或官方出处；且2026年11月属未来时点，无法确认报告是否存在及其内容，故悬置不作断言\n\n保留张力：\n- 暂无\n\n残余风险：\n- 外部证据链接可能已失效、被改写或与所述时间点不符\n- 2026年11月尚未到来，相关报告可能尚不存在或为预测性/虚构内容\n- 单一二手转载来源存在事实性偏差风险\n\n证伪条件：若能提供欧盟气候监测机构（如Copernicus C3S）官方发布的2026年11月报告原文或权威通讯社的一手报道，并核对其发布日期与内容，则可给出具体结论。",
+  "answer_summary": {
+    "answer": "直接回答：所给外部证据（新浪转载文章）无法支持对2026年11月欧盟气候监测机构报告的陈述，因此不能确认该报告的具体内容。\n\n整合后的回答：\n- 所给外部证据（新浪转载文章）无法支持对2026年11月欧盟气候监测机构报告的陈述，因此不能确认该报告的具体内容。\n\n已确定：\n- 所给外部证据（新浪转载文章）无法支持对2026年11月欧盟气候监测机构报告的陈述，因此不能确认该报告的具体内容。\n\n未判定/空白：\n- 所给外部证据为单一新闻转载链接，未包含可核验的报告原文、数据或官方出处；且2026年11月属未来时点，无法确认报告是否存在及其内容，故悬置不作断言\n\n保留张力：\n- 暂无\n\n残余风险：\n- 外部证据链接可能已失效、被改写或与所述时间点不符\n- 2026年11月尚未到来，相关报告可能尚不存在或为预测性/虚构内容\n- 单一二手转载来源存在事实性偏差风险\n\n证伪条件：若能提供欧盟气候监测机构（如Copernicus C3S）官方发布的2026年11月报告原文或权威通讯社的一手报道，并核对其发布日期与内容，则可给出具体结论。",
+    "answer_ready": false,
+    "answer_quality": "unverified",
+    "answer_source": "v2_composer",
+    "answer_status": "v2_composed_unverified",
+    "answer_contract": {
+      "schema": "dgtf.answer_contract_audit.v1",
+      "policy": "dialectic",
+      "groups": {
+        "整合后的回答": {
+          "ok": true,
+          "hit": "整合",
+          "keywords": [
+            "整合",
+            "整体",
+            "收束",
+            "归纳"
+          ]
+        },
+        "保留的张力/未判定": {
+          "ok": true,
+          "hit": "张力",
+          "keywords": [
+            "张力",
+            "悬置",
+            "未判定",
+            "未知"
+          ]
+        },
+        "残余风险": {
+          "ok": true,
+          "hit": "残余",
+          "keywords": [
+            "残余",
+            "风险",
+            "未交代"
+          ]
+        },
+        "证伪条件": {
+          "ok": true,
+          "hit": "证伪",
+          "keywords": [
+            "证伪",
+            "反例",
+            "推翻"
+          ]
+        }
+      },
+      "coverage": 1.0,
+      "missing": [],
+      "checked_chars": 467,
+      "note": "契约覆盖审计；不证明答案真实/正确"
+    }
+  },
+  "answer_source": "v2_composer",
+  "answer_status": "v2_composed_unverified",
+  "answer_quality": "unverified",
+  "answer_contract": {
+    "schema": "dgtf.answer_contract_audit.v1",
+    "policy": "dialectic",
+    "groups": {
+      "整合后的回答": {
+        "ok": true,
+        "hit": "整合",
+        "keywords": [
+          "整合",
+          "整体",
+          "收束",
+          "归纳"
+        ]
+      },
+      "保留的张力/未判定": {
+        "ok": true,
+        "hit": "张力",
+        "keywords": [
+          "张力",
+          "悬置",
+          "未判定",
+          "未知"
+        ]
+      },
+      "残余风险": {
+        "ok": true,
+        "hit": "残余",
+        "keywords": [
+          "残余",
+          "风险",
+          "未交代"
+        ]
+      },
+      "证伪条件": {
+        "ok": true,
+        "hit": "证伪",
+        "keywords": [
+          "证伪",
+          "反例",
+          "推翻"
+        ]
+      }
+    },
+    "coverage": 1.0,
+    "missing": [],
+    "checked_chars": 467,
+    "note": "契约覆盖审计；不证明答案真实/正确"
+  },
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "本层仅登记一条外部证据（新浪转载链接），不足以核验2026年11月欧盟气候监测机构全球升温报告的具体表述；相关结论悬置，待官方报告原文或权威发布后补充。",
+        "answer_sha": "d83eb5ea118a3c30",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 1,
+          "amps": 1,
+          "threads": 0,
+          "suspensions": 1
+        },
+        "stop_reason": "",
+        "trace_id": "layer-0"
+      },
+      "1": {
+        "layer": "1",
+        "answer": "本层无法判定：所给唯一证据为新浪新闻链接，未含欧盟气候监测机构2026年11月全球升温报告内容；该时点亦属未来，无法确认报告存在与结论。覆盖率为0，已登记证据缺口。",
+        "answer_sha": "da29f1f0e21ed986",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 1,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "",
+        "trace_id": "layer-1"
+      },
+      "both": {
+        "layer": "both",
+        "answer": "本层仅能弱确认：2026年11月哥白尼报告指向全球升温加剧、2026年或为最热年份之一；精确数值、排名与阈值判定因仅有二手转载而留待核验。",
+        "answer_sha": "481bd49d9aae4f20",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 2,
+          "suspensions": 0
+        },
+        "stop_reason": "",
+        "trace_id": "layer-both"
+      },
+      "all": {
+        "layer": "all",
+        "answer": "本层仅获得一条新浪转载链接，未包含可核验的欧盟气候监测机构2026年11月报告原文或权威一手报道。因此无法回答该报告具体说了什么；需补充官方来源后再作判断。",
+        "answer_sha": "ed49b7d9d499308c",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "",
+        "trace_id": "layer-all"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "policy": "",
+      "route_goal": "",
+      "answer": "直接回答：所给外部证据（新浪转载文章）无法支持对2026年11月欧盟气候监测机构报告的陈述，因此不能确认该报告的具体内容。\n\n整合后的回答：\n- 所给外部证据（新浪转载文章）无法支持对2026年11月欧盟气候监测机构报告的陈述，因此不能确认该报告的具体内容。\n\n已确定：\n- 所给外部证据（新浪转载文章）无法支持对2026年11月欧盟气候监测机构报告的陈述，因此不能确认该报告的具体内容。\n\n未判定/空白：\n- 所给外部证据为单一新闻转载链接，未包含可核验的报告原文、数据或官方出处；且2026年11月属未来时点，无法确认报告是否存在及其内容，故悬置不作断言\n\n保留张力：\n- 暂无\n\n残余风险：\n- 外部证据链接可能已失效、被改写或与所述时间点不符\n- 2026年11月尚未到来，相关报告可能尚不存在或为预测性/虚构内容\n- 单一二手转载来源存在事实性偏差风险\n\n证伪条件：若能提供欧盟气候监测机构（如Copernicus C3S）官方发布的2026年11月报告原文或权威通讯社的一手报道，并核对其发布日期与内容，则可给出具体结论。",
+      "answer_sha": "c4a644855120682f",
+      "answer_source": "v2_composer",
+      "answer_status": "v2_composed_unverified",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "status": "partial_route",
+      "contract": {},
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "groups": {
+          "整合后的回答": {
+            "ok": true,
+            "hit": "整合",
+            "keywords": [
+              "整合",
+              "整体",
+              "收束",
+              "归纳"
+            ]
+          },
+          "保留的张力/未判定": {
+            "ok": true,
+            "hit": "张力",
+            "keywords": [
+              "张力",
+              "悬置",
+              "未判定",
+              "未知"
+            ]
+          },
+          "残余风险": {
+            "ok": true,
+            "hit": "残余",
+            "keywords": [
+              "残余",
+              "风险",
+              "未交代"
+            ]
+          },
+          "证伪条件": {
+            "ok": true,
+            "hit": "证伪",
+            "keywords": [
+              "证伪",
+              "反例",
+              "推翻"
+            ]
+          }
+        },
+        "coverage": 1.0,
+        "missing": [],
+        "checked_chars": 467,
+        "note": "契约覆盖审计；不证明答案真实/正确"
+      },
+      "completed_at": "2026-11-09T00:53:46",
+      "trace_id": "route"
+    },
+    "convergence_answer": {},
+    "stop_answer": {},
+    "final": {
+      "answer": "直接回答：所给外部证据（新浪转载文章）无法支持对2026年11月欧盟气候监测机构报告的陈述，因此不能确认该报告的具体内容。\n\n整合后的回答：\n- 所给外部证据（新浪转载文章）无法支持对2026年11月欧盟气候监测机构报告的陈述，因此不能确认该报告的具体内容。\n\n已确定：\n- 所给外部证据（新浪转载文章）无法支持对2026年11月欧盟气候监测机构报告的陈述，因此不能确认该报告的具体内容。\n\n未判定/空白：\n- 所给外部证据为单一新闻转载链接，未包含可核验的报告原文、数据或官方出处；且2026年11月属未来时点，无法确认报告是否存在及其内容，故悬置不作断言\n\n保留张力：\n- 暂无\n\n残余风险：\n- 外部证据链接可能已失效、被改写或与所述时间点不符\n- 2026年11月尚未到来，相关报告可能尚不存在或为预测性/虚构内容\n- 单一二手转载来源存在事实性偏差风险\n\n证伪条件：若能提供欧盟气候监测机构（如Copernicus C3S）官方发布的2026年11月报告原文或权威通讯社的一手报道，并核对其发布日期与内容，则可给出具体结论。",
+      "answer_sha": "c4a644855120682f",
+      "answer_source": "v2_composer",
+      "answer_status": "v2_composed_unverified",
+      "answer_ready": false,
+      "answer_quality": "unverified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-09T00:53:46",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 2,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-09T00:53:46",
+        "answer_sha": "d83eb5ea118a3c30",
+        "counts": {
+          "candidates": 1,
+          "amps": 1,
+          "threads": 0,
+          "suspensions": 1
+        }
+      },
+      {
+        "seq": 3,
+        "layer": "1",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-09T00:53:46",
+        "answer_sha": "da29f1f0e21ed986",
+        "counts": {
+          "candidates": 1,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 4,
+        "layer": "both",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-09T00:53:46",
+        "answer_sha": "481bd49d9aae4f20",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 2,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 5,
+        "layer": "all",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-09T00:53:46",
+        "answer_sha": "ed49b7d9d499308c",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 6,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-09T00:53:46",
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "answer_sha": "c4a644855120682f"
+      }
+    ],
+    "trace_n": 6,
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "built_at": "2026-11-09T00:53:46"
+  },
+  "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+  ],
+  "solve_decision": {},
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 467,
+      "evidence_n": 7,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "pass"
+    },
+    "ai": {
+      "dsh": {
+        "label": "solved",
+        "reason": "答案正确指出2026年11月属未来时点且所给证据无法支持，明确悬置判断并给出证伪条件，符合问题对证据与边界的要求。"
+      },
+      "qwen": {
+        "label": "partial",
+        "reason": "答案正确指出证据不足并给出边界与证伪条件，但未提供2026年11月报告的任何实质内容，仅悬置判断。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "partial",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "partial",
+      "self_eval": {
+        "label": "partial",
+        "reason": "答案给出了证据边界与证伪条件，但未提供报告的任何实质内容，且“2026年11月属未来时点”与当前已是2026年11月9日不符。",
+        "explicit": true
+      },
+      "reason": "规则验证虽为pass（evidence_n=7）却与答案自述仅有单一转载不符；AI双评中qwen评审失败后回退到同源的dsh-deepseek，独立性不足且结论分歧；GSM8K基准与气候题错配而not_matched；三项齐全但不完整一致，故判partial。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-d62fdf78-1b06-498c-98fd-7a4d828ffb0d",
+      "completed_at": "2026-11-09T00:54:48"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-09T00:54:49"
+  },
+  "artifact_trace": {},
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 467,
+        "evidence_n": 7,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "pass"
+      },
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案正确指出2026年11月属未来时点且所给证据无法支持，明确悬置判断并给出证伪条件，符合问题对证据与边界的要求。"
+        },
+        "qwen": {
+          "label": "partial",
+          "reason": "答案正确指出证据不足并给出边界与证伪条件，但未提供2026年11月报告的任何实质内容，仅悬置判断。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "partial",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "partial",
+        "self_eval": {
+          "label": "partial",
+          "reason": "答案给出了证据边界与证伪条件，但未提供报告的任何实质内容，且“2026年11月属未来时点”与当前已是2026年11月9日不符。",
+          "explicit": true
+        },
+        "reason": "规则验证虽为pass（evidence_n=7）却与答案自述仅有单一转载不符；AI双评中qwen评审失败后回退到同源的dsh-deepseek，独立性不足且结论分歧；GSM8K基准与气候题错配而not_matched；三项齐全但不完整一致，故判partial。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-d62fdf78-1b06-498c-98fd-7a4d828ffb0d",
+        "completed_at": "2026-11-09T00:54:48"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-09T00:54:49"
+    },
+    "ai": {
+      "status": "partial",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案正确指出2026年11月属未来时点且所给证据无法支持，明确悬置判断并给出证伪条件，符合问题对证据与边界的要求。"
+        },
+        "qwen": {
+          "label": "partial",
+          "reason": "答案正确指出证据不足并给出边界与证伪条件，但未提供2026年11月报告的任何实质内容，仅悬置判断。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "signed",
+  "reviewer": "aL",
+  "label": "partial",
+  "comment": "很好，还可以继续完善",
+  "signed_at": "2026-11-09T03:10:18",
+  "trusted_timestamp": {
+    "status": "rfc3161_verified",
+    "trusted": true,
+    "provider": "rfc3161",
+    "timestamp_utc": "2026-11-08T19:10:19+00:00",
+    "tsa_url": "https://freetsa.org/tsr",
+    "chain_ok": true,
+    "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验"
+  },
+  "signature": {
+    "alg": "ed25519-human",
+    "key_id": "cdaf44bdf79f462f",
+    "reviewer_hash": "0ee102f67c209e6c"
+  },
+  "human_quality": "human_partial",
+  "human_ready": false,
+  "record_hash": "3a58e85d9659b71e6c49093d7961db887b7394f19cd728ec9ab450d820c1de1f"
+}

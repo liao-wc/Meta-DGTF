@@ -1,0 +1,654 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "20261108_171659",
+  "answer_sha": "2d7ce923b0a923b6",
+  "question": "默认策略兼容性是否保留？请给出一句结论。",
+  "answer_excerpt": "结论：默认策略兼容性应予保留——在未获得明确替代方案与迁移验证前，不改变现有默认行为，仅以可选开关方式引入新策略。\n\n保留的张力/未判定：保留默认兼容性会延缓新策略的收益兑现，而激进切换又会带来不可逆的兼容性破坏；两者之间的取舍尚未判定。\n残余风险：该结论基于通用工程原则而非针对具体系统的实测证据，若目标系统存在强约束（如安全或性能硬指标），保留默认策略可能掩盖必须尽快修复的问题。\n证伪条件：若出现证据表明现有默认策略已造成实际故障、安全漏洞或明确不可接受的成本，且替代方案已通过迁移与回滚验证，则该结论被证伪。",
+  "answer_summary": {
+    "question_type": "boundary",
+    "answer": "结论：默认策略兼容性应予保留——在未获得明确替代方案与迁移验证前，不改变现有默认行为，仅以可选开关方式引入新策略。\n\n保留的张力/未判定：保留默认兼容性会延缓新策略的收益兑现，而激进切换又会带来不可逆的兼容性破坏；两者之间的取舍尚未判定。\n残余风险：该结论基于通用工程原则而非针对具体系统的实测证据，若目标系统存在强约束（如安全或性能硬指标），保留默认策略可能掩盖必须尽快修复的问题。\n证伪条件：若出现证据表明现有默认策略已造成实际故障、安全漏洞或明确不可接受的成本，且替代方案已通过迁移与回滚验证，则该结论被证伪。",
+    "evidence_ids": [],
+    "official_evidence_ids": [],
+    "gaps": [],
+    "consistency": {
+      "status": "not_comp",
+      "retrieval_dates": [],
+      "reasoning_dates": []
+    },
+    "answer_ready": false,
+    "raw_answer_ready": true,
+    "process_ready": true,
+    "answer_quality": "unverified",
+    "stop_reason": "预算用尽（已用 3086/2125 tokens，B 模式第 3 波），提前收尾",
+    "depth": {
+      "structured_chars": 204,
+      "citations": 0,
+      "layers": 4,
+      "layers_standard": 4,
+      "claims": 4,
+      "claim_gaps": []
+    },
+    "answer_ready_reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+    "verification": {
+      "answer_correctness_verified": false,
+      "process_contract_verified": false,
+      "choice_contract_verified": false,
+      "evidence_basis": "none",
+      "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+    },
+    "answer_source": "native_at_stop",
+    "answer_status": "partial_at_stop",
+    "answer_contract": {
+      "tension": "保留默认兼容性会延缓新策略的收益兑现，而激进切换又会带来不可逆的兼容性破坏；两者之间的取舍尚未判定。",
+      "residual_risk": "该结论基于通用工程原则而非针对具体系统的实测证据，若目标系统存在强约束（如安全或性能硬指标），保留默认策略可能掩盖必须尽快修复的问题。",
+      "falsifier": "若出现证据表明现有默认策略已造成实际故障、安全漏洞或明确不可接受的成本，且替代方案已通过迁移与回滚验证，则该结论被证伪。"
+    },
+    "answer_generated_at": "2026-11-08T17:17:11"
+  },
+  "answer_source": "native_at_stop",
+  "answer_status": "partial_at_stop",
+  "answer_quality": "unverified",
+  "answer_contract": {
+    "tension": "保留默认兼容性会延缓新策略的收益兑现，而激进切换又会带来不可逆的兼容性破坏；两者之间的取舍尚未判定。",
+    "residual_risk": "该结论基于通用工程原则而非针对具体系统的实测证据，若目标系统存在强约束（如安全或性能硬指标），保留默认策略可能掩盖必须尽快修复的问题。",
+    "falsifier": "若出现证据表明现有默认策略已造成实际故障、安全漏洞或明确不可接受的成本，且替代方案已通过迁移与回滚验证，则该结论被证伪。"
+  },
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】当下要处理：如何让一觉睡得真正解乏\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【尚未触及的方面】\n  💭 卧室环境（anchor）\n  💭 睡前习惯（anchor）\n\n【view】\n__BUDGET_STOP__\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：drifted（coverage=0.0、ratio=0.85、fidelity=0.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+        "answer_sha": "858936c7833245c8",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        },
+        "stop_reason": "预算用尽（已用 3086/2125 tokens，B 模式第 3 波），提前收尾\n  本轮显形：& 0 / 线头 0 / 悬置 0 / 探针 0\n  未生质量：lazy",
+        "trace_id": "layer-0"
+      },
+      "1": {
+        "layer": "1",
+        "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】__BUDGET_STOP__\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：drifted（coverage=0.0、ratio=0.75、fidelity=0.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+        "answer_sha": "2213a6c30b435500",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "预算用尽（已用 3086/2125 tokens，B 模式第 3 波），提前收尾",
+        "trace_id": "layer-1"
+      },
+      "both": {
+        "layer": "both",
+        "answer": "━━━ 对撞 · entry=both ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】__BUDGET_STOP__\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：drifted（coverage=0.0、ratio=0.75、fidelity=0.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+        "answer_sha": "5176600c1555f8c0",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "预算用尽（已用 3086/2125 tokens，B 模式第 3 波），提前收尾",
+        "trace_id": "layer-both"
+      },
+      "all": {
+        "layer": "all",
+        "answer": "━━━ 元 · entry=all ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】默认策略兼容性是否保留？请给出一句结论。\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+        "answer_sha": "9cbf556a76f9a5be",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "预算用尽（已用 3086/2125 tokens，B 模式第 3 波），提前收尾",
+        "trace_id": "layer-all"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "policy": "dialectic",
+      "route_goal": "",
+      "answer": "结论：默认策略兼容性应予保留——在未获得明确替代方案与迁移验证前，不改变现有默认行为，仅以可选开关方式引入新策略。\n\n保留的张力/未判定：保留默认兼容性会延缓新策略的收益兑现，而激进切换又会带来不可逆的兼容性破坏；两者之间的取舍尚未判定。\n残余风险：该结论基于通用工程原则而非针对具体系统的实测证据，若目标系统存在强约束（如安全或性能硬指标），保留默认策略可能掩盖必须尽快修复的问题。\n证伪条件：若出现证据表明现有默认策略已造成实际故障、安全漏洞或明确不可接受的成本，且替代方案已通过迁移与回滚验证，则该结论被证伪。",
+      "answer_sha": "3a229145f7181a65",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "status": "route_completed",
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "默认策略兼容性是否保留？请给出一句结论。",
+        "route_policy": "dialectic",
+        "route_start": "descend|ascend",
+        "route_end": "all",
+        "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+        "answer_must_include": [
+          "整合后的回答",
+          "保留的张力/未判定",
+          "残余风险",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "falsifier_required": true,
+        "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+        "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+      },
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "groups": {
+          "整合后的回答": {
+            "ok": false,
+            "hit": "",
+            "keywords": [
+              "整合",
+              "整体",
+              "收束",
+              "归纳"
+            ]
+          },
+          "保留的张力/未判定": {
+            "ok": true,
+            "hit": "张力",
+            "keywords": [
+              "张力",
+              "悬置",
+              "未判定",
+              "未知"
+            ]
+          },
+          "残余风险": {
+            "ok": true,
+            "hit": "残余",
+            "keywords": [
+              "残余",
+              "风险",
+              "未交代"
+            ]
+          },
+          "证伪条件": {
+            "ok": true,
+            "hit": "证伪",
+            "keywords": [
+              "证伪",
+              "反例",
+              "推翻"
+            ]
+          }
+        },
+        "coverage": 0.75,
+        "missing": [
+          "整合后的回答"
+        ],
+        "checked_chars": 258,
+        "note": "契约覆盖审计；不证明答案真实/正确"
+      },
+      "completed_at": "2026-11-08T17:17:35",
+      "trace_id": "route"
+    },
+    "convergence_answer": {},
+    "stop_answer": {
+      "answer": "结论：默认策略兼容性应予保留——在未获得明确替代方案与迁移验证前，不改变现有默认行为，仅以可选开关方式引入新策略。\n\n保留的张力/未判定：保留默认兼容性会延缓新策略的收益兑现，而激进切换又会带来不可逆的兼容性破坏；两者之间的取舍尚未判定。\n残余风险：该结论基于通用工程原则而非针对具体系统的实测证据，若目标系统存在强约束（如安全或性能硬指标），保留默认策略可能掩盖必须尽快修复的问题。\n证伪条件：若出现证据表明现有默认策略已造成实际故障、安全漏洞或明确不可接受的成本，且替代方案已通过迁移与回滚验证，则该结论被证伪。",
+      "answer_sha": "3a229145f7181a65",
+      "answer_source": "native_at_stop",
+      "status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+      "paused": true,
+      "budget_hit": true,
+      "trace_id": "stop"
+    },
+    "final": {
+      "answer": "结论：默认策略兼容性应予保留——在未获得明确替代方案与迁移验证前，不改变现有默认行为，仅以可选开关方式引入新策略。\n\n保留的张力/未判定：保留默认兼容性会延缓新策略的收益兑现，而激进切换又会带来不可逆的兼容性破坏；两者之间的取舍尚未判定。\n残余风险：该结论基于通用工程原则而非针对具体系统的实测证据，若目标系统存在强约束（如安全或性能硬指标），保留默认策略可能掩盖必须尽快修复的问题。\n证伪条件：若出现证据表明现有默认策略已造成实际故障、安全漏洞或明确不可接受的成本，且替代方案已通过迁移与回滚验证，则该结论被证伪。",
+      "answer_sha": "3a229145f7181a65",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": "0",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-08T17:17:35",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 2,
+        "layer": "1",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-08T17:17:35",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 3,
+        "layer": "both",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-08T17:17:35",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 4,
+        "layer": "all",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-08T17:17:35",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 5,
+        "layer": "1",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-08T17:17:35",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 6,
+        "layer": "both",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-08T17:17:35",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 7,
+        "layer": "all",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-08T17:17:35",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 8,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-08T17:17:35",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 9,
+        "layer": "1",
+        "action": "jump_request",
+        "why": "both 后研究层无答案候选，回跳 1",
+        "at": "2026-11-08T17:17:35",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 10,
+        "layer": "1",
+        "action": "auto_reentry",
+        "why": "both 后研究层无答案候选，回跳 1",
+        "at": "2026-11-08T17:17:35",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 11,
+        "layer": "both",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-08T17:17:35",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 12,
+        "layer": "all",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-08T17:17:35",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 13,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-08T17:17:35",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 14,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-08T17:17:35",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 15,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-08T17:17:35",
+        "answer_sha": "858936c7833245c8",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        }
+      },
+      {
+        "seq": 16,
+        "layer": "1",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-08T17:17:35",
+        "answer_sha": "2213a6c30b435500",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 17,
+        "layer": "both",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-08T17:17:35",
+        "answer_sha": "5176600c1555f8c0",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 18,
+        "layer": "all",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-08T17:17:35",
+        "answer_sha": "9cbf556a76f9a5be",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 19,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-08T17:17:35",
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "answer_sha": "3a229145f7181a65"
+      },
+      {
+        "seq": 20,
+        "layer": null,
+        "action": "stop_answer",
+        "why": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+        "at": "2026-11-08T17:17:35",
+        "source": "native_at_stop",
+        "answer_sha": "3a229145f7181a65"
+      }
+    ],
+    "trace_n": 20,
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "built_at": "2026-11-08T17:17:35"
+  },
+  "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+  ],
+  "solve_decision": {
+    "schema": "dgtf.solve_decision.v1",
+    "stop": false,
+    "solve_stop": false,
+    "converge_stop": false,
+    "paused": true,
+    "p6_no_ckpt_checkpoint": false,
+    "budget_hit": true,
+    "action": "resume",
+    "checkpoint_only": false,
+    "route_end_reached": true,
+    "answer_contract_coverage": 0.75,
+    "thesis_converged": false,
+    "has_answer": true,
+    "reason": "预算截断，路线尚未走完；应 resume 原路线",
+    "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+  },
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 258,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "fail"
+    },
+    "ai": {
+      "dsh": {
+        "label": "solved",
+        "reason": "答案明确给出“默认策略兼容性应予保留”的一句结论，直接回应了问题。"
+      },
+      "qwen": {
+        "label": "solved",
+        "reason": "答案明确给出“默认策略兼容性应予保留”的一句结论，直接回应了问题。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "pass",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "partial",
+      "self_eval": {
+        "label": "partial",
+        "reason": "答案给出了一句明确结论，但未判定保留默认策略与尽快兑现新策略收益之间的核心取舍，并且没有实测证据支撑。",
+        "explicit": true
+      },
+      "reason": "规则验证因 evidence_n=0 而被判为 fail，这与 AI 双评均为 solved 的结论不一致；外部基准也未匹配，三项未形成完整一致验证，因此整体为 partial。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-d10e8e4a-fa64-44ff-a36c-a614359a2f83",
+      "completed_at": "2026-11-08T17:17:35"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-08T17:17:35"
+  },
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "20261108_171659",
+    "md": "20261108_171711_默认策略兼容性是否保留请给出一句结论.md",
+    "md_sha256": "b261a02308e73f0da98056087bf90fed02c1f2f79a4330f47102303b5a6ca449",
+    "packed": "20261108_171711_默认策略兼容性是否保留请给出一句结论.packed.json",
+    "packed_sha256": "9cc846f277526bb43a9257408ae14b6fbf49d57f9a33ea03c0f2957218b33f03",
+    "git_sha": "4568e0e",
+    "engine_version": "V2.4.0"
+  },
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 258,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "fail"
+      },
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案明确给出“默认策略兼容性应予保留”的一句结论，直接回应了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案明确给出“默认策略兼容性应予保留”的一句结论，直接回应了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "pass",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "partial",
+        "self_eval": {
+          "label": "partial",
+          "reason": "答案给出了一句明确结论，但未判定保留默认策略与尽快兑现新策略收益之间的核心取舍，并且没有实测证据支撑。",
+          "explicit": true
+        },
+        "reason": "规则验证因 evidence_n=0 而被判为 fail，这与 AI 双评均为 solved 的结论不一致；外部基准也未匹配，三项未形成完整一致验证，因此整体为 partial。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-d10e8e4a-fa64-44ff-a36c-a614359a2f83",
+        "completed_at": "2026-11-08T17:17:35"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-08T17:17:35"
+    },
+    "ai": {
+      "status": "pass",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案明确给出“默认策略兼容性应予保留”的一句结论，直接回应了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案明确给出“默认策略兼容性应予保留”的一句结论，直接回应了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "hybrid",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "signed",
+  "reviewer": "aL",
+  "label": "partial",
+  "comment": "很好，还可以继续完善",
+  "signed_at": "2026-11-08T17:45:14",
+  "trusted_timestamp": {
+    "status": "rfc3161_verified",
+    "trusted": true,
+    "provider": "rfc3161",
+    "timestamp_utc": "2026-11-08T09:45:15+00:00",
+    "tsa_url": "https://freetsa.org/tsr",
+    "chain_ok": true,
+    "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验"
+  },
+  "signature": {
+    "alg": "ed25519-human",
+    "key_id": "cdaf44bdf79f462f",
+    "reviewer_hash": "0ee102f67c209e6c"
+  },
+  "human_quality": "human_partial",
+  "human_ready": false,
+  "record_hash": "ad64e64e64dfad05590e5260ec8c9f2231a414797084a191e0c23933e6000002"
+}

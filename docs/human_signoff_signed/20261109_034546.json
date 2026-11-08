@@ -1,0 +1,526 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "20261109_034546",
+  "answer_sha": "27b09b03e29344dd",
+  "question": "道是什么",
+  "answer_excerpt": "直接回答：「道是什么」在收束轮能定的只有一条：这个问法本身要先拆。可答的是「道」这个词在汉语里怎么用——路、言说、万物所以然，三条用法并存且互相牵制；不可答的是「道指什么」这种指认式回答，因为「道可道，非常道」正是对指认的设限。但这条限制本身是一次言说，所以它排除的是「给定义即完成回答」，不排除「可部分言说」。正面结论：道的可答形式是语法性的，给用法规则而非指认对象。此结论可被反驳的条件是：文本中出现「道」被直接谓述（道是X）且该谓述承担实质内容的用例。\n\n整合后的回答：\n- 「道是什么」在收束轮能定的只有一条：这个问法本身要先拆。可答的是「道」这个词在汉语里怎么用——路、言说、万物所以然，三条用法并存且互相牵制；不可答的是「道指什么」这种指认式回答，因为「道可道，非常道」正是对指认的设限。但这条限制本身是一次言说，所以它排除的是「给定义即完成回答」，不排除「可部分言说」。正面结论：道的可答形式是语法性的，给用法规则而非指认对象。此结论可被反驳的条件是：文本中出现「道」被直接谓述（道是X）且该谓述承担实质内容的用例。\n\n已确定：\n- 「道是什么」在收束轮能定的只有一条：这个问法本身要先拆。可答的是「道」这个词在汉语里怎么用——路、言说、万物所以然，三条用法并存且互相牵制；不可答的是「道指什么」这种指认式回答，因为「道可道，非常道」正是对指认的设限。但这条限制本身是一次言说，所以它排除的是「给定义即完成回答」，不排除「可部分言说」。正面结论：道的可答形式是语法性的，给用法规则而非指认对象。此结论可被反驳的条件是：文本中出现「道」被直接谓述（道是X）且该谓述承担实质内容的用例。\n\n未判定/空白：\n- 这需要文本考据（帛书、王弼本异文）与概念分析两条线并行，本层无据，不碰；保持到有文本依据时；状态：悬置\n- 需要具体文本与版本，本次无据，硬答会变成编。保持到有文本可查时。状态：未",
+  "answer_summary": {
+    "answer": "直接回答：「道是什么」在收束轮能定的只有一条：这个问法本身要先拆。可答的是「道」这个词在汉语里怎么用——路、言说、万物所以然，三条用法并存且互相牵制；不可答的是「道指什么」这种指认式回答，因为「道可道，非常道」正是对指认的设限。但这条限制本身是一次言说，所以它排除的是「给定义即完成回答」，不排除「可部分言说」。正面结论：道的可答形式是语法性的，给用法规则而非指认对象。此结论可被反驳的条件是：文本中出现「道」被直接谓述（道是X）且该谓述承担实质内容的用例。\n\n整合后的回答：\n- 「道是什么」在收束轮能定的只有一条：这个问法本身要先拆。可答的是「道」这个词在汉语里怎么用——路、言说、万物所以然，三条用法并存且互相牵制；不可答的是「道指什么」这种指认式回答，因为「道可道，非常道」正是对指认的设限。但这条限制本身是一次言说，所以它排除的是「给定义即完成回答」，不排除「可部分言说」。正面结论：道的可答形式是语法性的，给用法规则而非指认对象。此结论可被反驳的条件是：文本中出现「道」被直接谓述（道是X）且该谓述承担实质内容的用例。\n\n已确定：\n- 「道是什么」在收束轮能定的只有一条：这个问法本身要先拆。可答的是「道」这个词在汉语里怎么用——路、言说、万物所以然，三条用法并存且互相牵制；不可答的是「道指什么」这种指认式回答，因为「道可道，非常道」正是对指认的设限。但这条限制本身是一次言说，所以它排除的是「给定义即完成回答」，不排除「可部分言说」。正面结论：道的可答形式是语法性的，给用法规则而非指认对象。此结论可被反驳的条件是：文本中出现「道」被直接谓述（道是X）且该谓述承担实质内容的用例。\n\n未判定/空白：\n- 这需要文本考据（帛书、王弼本异文）与概念分析两条线并行，本层无据，不碰；保持到有文本依据时；状态：悬置\n- 需要具体文本与版本，本次无据，硬答会变成编。保持到有文本可查时。状态：未动。\n- 对照容易变成比附，先不碰。保持到汉语内部用法理清之后。状态：未动。\n\n保留张力：\n- 暂无\n\n残余风险：\n- 语法性结论依赖「道可道，非常道」一句，单句支撑偏薄\n- 用法与指称在「道」上不可完全分离（&），语法性回答可能被这条 & 反噬\n- 未处理「谁在说」，结论的说话者位置未定\n\n证伪条件：若文本中出现「道」被直接谓述且承担实质内容的用例（如道生一、道法自然被读作谓述而非修辞），则语法性结论被削弱；若能证明「道可道，非常道」不是言说行为而是引用他人立场，则限制的力度改变。",
+    "answer_ready": false,
+    "answer_quality": "unverified",
+    "answer_source": "v2_composer",
+    "answer_status": "v2_composed_unverified",
+    "answer_contract": {
+      "schema": "dgtf.answer_contract_audit.v1",
+      "policy": "dialectic",
+      "groups": {
+        "整合后的回答": {
+          "ok": true,
+          "hit": "整合",
+          "keywords": [
+            "整合",
+            "整体",
+            "收束",
+            "归纳"
+          ]
+        },
+        "保留的张力/未判定": {
+          "ok": true,
+          "hit": "张力",
+          "keywords": [
+            "张力",
+            "悬置",
+            "未判定",
+            "未知"
+          ]
+        },
+        "残余风险": {
+          "ok": true,
+          "hit": "残余",
+          "keywords": [
+            "残余",
+            "风险",
+            "未交代"
+          ]
+        },
+        "证伪条件": {
+          "ok": true,
+          "hit": "证伪",
+          "keywords": [
+            "证伪",
+            "反例",
+            "推翻"
+          ]
+        }
+      },
+      "coverage": 1.0,
+      "missing": [],
+      "checked_chars": 1044,
+      "note": "契约覆盖审计；不证明答案真实/正确"
+    }
+  },
+  "answer_source": "v2_composer",
+  "answer_status": "v2_composed_unverified",
+  "answer_quality": "unverified",
+  "answer_contract": {
+    "schema": "dgtf.answer_contract_audit.v1",
+    "policy": "dialectic",
+    "groups": {
+      "整合后的回答": {
+        "ok": true,
+        "hit": "整合",
+        "keywords": [
+          "整合",
+          "整体",
+          "收束",
+          "归纳"
+        ]
+      },
+      "保留的张力/未判定": {
+        "ok": true,
+        "hit": "张力",
+        "keywords": [
+          "张力",
+          "悬置",
+          "未判定",
+          "未知"
+        ]
+      },
+      "残余风险": {
+        "ok": true,
+        "hit": "残余",
+        "keywords": [
+          "残余",
+          "风险",
+          "未交代"
+        ]
+      },
+      "证伪条件": {
+        "ok": true,
+        "hit": "证伪",
+        "keywords": [
+          "证伪",
+          "反例",
+          "推翻"
+        ]
+      }
+    },
+    "coverage": 1.0,
+    "missing": [],
+    "checked_chars": 1044,
+    "note": "契约覆盖审计；不证明答案真实/正确"
+  },
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "看到什么：这个问题最稳的一步不是给定义，而是先问它在问什么。「道是什么」把道当成可指认的对象，而汉语里道同时是路、是言说、是万物所以然；「道可道，非常道」又明确限制了对它的言说。于是问题形式与它的对象之间有一处错位。哪些还没看清：道与无、自然、一的关系没走到；各传统文本里的具体用法没有据，不能替它们说话。我决定不碰什么：不做跨传统比附，不做无文本的考据，因为手上没有可引的文本，硬做就是编；保持到有据时，状态未动。与问题相处的姿态：允许它悬着。此处能定的只有一点——先分清问法，比先给答案更接近问题本身；其余此处未生。",
+        "answer_sha": "55bfd52038f24dd3",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 12,
+          "amps": 3,
+          "threads": 0,
+          "suspensions": 3
+        },
+        "stop_reason": "",
+        "trace_id": "layer-0"
+      },
+      "1": {
+        "layer": "1",
+        "answer": "能定的只有一条：这个问法混了两种问——「道这个词怎么用」可答，「道指什么」在文本内被设限。「道可道，非常道」排除了「给定义即回答」，但没排除「可部分言说」，这一层仅凭一句定不了。实质答案缺文本，标证据缺口，不替任何传统说话。道与无、自然、一的关系是线头，未生。",
+        "answer_sha": "ab3e939e7162f73a",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 6,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "",
+        "trace_id": "layer-1"
+      },
+      "both": {
+        "layer": "both",
+        "answer": "两个 view 对齐在「先分问法、不替传统给定义」。正面相撞后长出第三者：『道是什么』的可答形式是语法性的——给出「道」的用法规则，而非指认对象；因为限制言说的那句话本身是一次言说。此结论可被文本中「道」被直接谓述的用例反驳。撞不动处：用法与指称在「道」上不可完全分离（&）。共同盲区：「谁在说」未被处理（线头）。道与无、自然、一的关系无据，未判定。",
+        "answer_sha": "1b61dd73d831a142",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 4,
+          "suspensions": 0
+        },
+        "stop_reason": "",
+        "trace_id": "layer-both"
+      },
+      "all": {
+        "layer": "all",
+        "answer": "收束轮只落一条：先拆问法。「道是什么」混了用法问与指称问；用法问可答（路、言说、所以然三条用法并存），指称问被「道可道，非常道」设限。但设限那句本身是言说，所以它排除的是「给定义即完成回答」，不排除部分言说。正面结论：道的可答形式是语法性的——给用法规则，不指认对象。可反驳条件：文本中有「道是X」式直接谓述且承担实质内容。撞不动处：用法与指称在「道」上不可完全分离（&）。未填：道与无、自然、一的关系（无据，线头）；「谁在说」（共同盲区）。此处未生：实质定义。",
+        "answer_sha": "103c6bf22d626bfc",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "",
+        "trace_id": "layer-all"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "policy": "",
+      "route_goal": "",
+      "answer": "直接回答：「道是什么」在收束轮能定的只有一条：这个问法本身要先拆。可答的是「道」这个词在汉语里怎么用——路、言说、万物所以然，三条用法并存且互相牵制；不可答的是「道指什么」这种指认式回答，因为「道可道，非常道」正是对指认的设限。但这条限制本身是一次言说，所以它排除的是「给定义即完成回答」，不排除「可部分言说」。正面结论：道的可答形式是语法性的，给用法规则而非指认对象。此结论可被反驳的条件是：文本中出现「道」被直接谓述（道是X）且该谓述承担实质内容的用例。\n\n整合后的回答：\n- 「道是什么」在收束轮能定的只有一条：这个问法本身要先拆。可答的是「道」这个词在汉语里怎么用——路、言说、万物所以然，三条用法并存且互相牵制；不可答的是「道指什么」这种指认式回答，因为「道可道，非常道」正是对指认的设限。但这条限制本身是一次言说，所以它排除的是「给定义即完成回答」，不排除「可部分言说」。正面结论：道的可答形式是语法性的，给用法规则而非指认对象。此结论可被反驳的条件是：文本中出现「道」被直接谓述（道是X）且该谓述承担实质内容的用例。\n\n已确定：\n- 「道是什么」在收束轮能定的只有一条：这个问法本身要先拆。可答的是「道」这个词在汉语里怎么用——路、言说、万物所以然，三条用法并存且互相牵制；不可答的是「道指什么」这种指认式回答，因为「道可道，非常道」正是对指认的设限。但这条限制本身是一次言说，所以它排除的是「给定义即完成回答」，不排除「可部分言说」。正面结论：道的可答形式是语法性的，给用法规则而非指认对象。此结论可被反驳的条件是：文本中出现「道」被直接谓述（道是X）且该谓述承担实质内容的用例。\n\n未判定/空白：\n- 这需要文本考据（帛书、王弼本异文）与概念分析两条线并行，本层无据，不碰；保持到有文本依据时；状态：悬置\n- 需要具体文本与版本，本次无据，硬答会变成编。保持到有文本可查时。状态：未动。\n- 对照容易变成比附，先不碰。保持到汉语内部用法理清之后。状态：未动。\n\n保留张力：\n- 暂无\n\n残余风险：\n- 语法性结论依赖「道可道，非常道」一句，单句支撑偏薄\n- 用法与指称在「道」上不可完全分离（&），语法性回答可能被这条 & 反噬\n- 未处理「谁在说」，结论的说话者位置未定\n\n证伪条件：若文本中出现「道」被直接谓述且承担实质内容的用例（如道生一、道法自然被读作谓述而非修辞），则语法性结论被削弱；若能证明「道可道，非常道」不是言说行为而是引用他人立场，则限制的力度改变。",
+      "answer_sha": "8a081a941fd08442",
+      "answer_source": "v2_composer",
+      "answer_status": "v2_composed_unverified",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "status": "partial_route",
+      "contract": {},
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "groups": {
+          "整合后的回答": {
+            "ok": true,
+            "hit": "整合",
+            "keywords": [
+              "整合",
+              "整体",
+              "收束",
+              "归纳"
+            ]
+          },
+          "保留的张力/未判定": {
+            "ok": true,
+            "hit": "张力",
+            "keywords": [
+              "张力",
+              "悬置",
+              "未判定",
+              "未知"
+            ]
+          },
+          "残余风险": {
+            "ok": true,
+            "hit": "残余",
+            "keywords": [
+              "残余",
+              "风险",
+              "未交代"
+            ]
+          },
+          "证伪条件": {
+            "ok": true,
+            "hit": "证伪",
+            "keywords": [
+              "证伪",
+              "反例",
+              "推翻"
+            ]
+          }
+        },
+        "coverage": 1.0,
+        "missing": [],
+        "checked_chars": 1044,
+        "note": "契约覆盖审计；不证明答案真实/正确"
+      },
+      "completed_at": "2026-11-09T03:46:32",
+      "trace_id": "route"
+    },
+    "convergence_answer": {},
+    "stop_answer": {},
+    "final": {
+      "answer": "直接回答：「道是什么」在收束轮能定的只有一条：这个问法本身要先拆。可答的是「道」这个词在汉语里怎么用——路、言说、万物所以然，三条用法并存且互相牵制；不可答的是「道指什么」这种指认式回答，因为「道可道，非常道」正是对指认的设限。但这条限制本身是一次言说，所以它排除的是「给定义即完成回答」，不排除「可部分言说」。正面结论：道的可答形式是语法性的，给用法规则而非指认对象。此结论可被反驳的条件是：文本中出现「道」被直接谓述（道是X）且该谓述承担实质内容的用例。\n\n整合后的回答：\n- 「道是什么」在收束轮能定的只有一条：这个问法本身要先拆。可答的是「道」这个词在汉语里怎么用——路、言说、万物所以然，三条用法并存且互相牵制；不可答的是「道指什么」这种指认式回答，因为「道可道，非常道」正是对指认的设限。但这条限制本身是一次言说，所以它排除的是「给定义即完成回答」，不排除「可部分言说」。正面结论：道的可答形式是语法性的，给用法规则而非指认对象。此结论可被反驳的条件是：文本中出现「道」被直接谓述（道是X）且该谓述承担实质内容的用例。\n\n已确定：\n- 「道是什么」在收束轮能定的只有一条：这个问法本身要先拆。可答的是「道」这个词在汉语里怎么用——路、言说、万物所以然，三条用法并存且互相牵制；不可答的是「道指什么」这种指认式回答，因为「道可道，非常道」正是对指认的设限。但这条限制本身是一次言说，所以它排除的是「给定义即完成回答」，不排除「可部分言说」。正面结论：道的可答形式是语法性的，给用法规则而非指认对象。此结论可被反驳的条件是：文本中出现「道」被直接谓述（道是X）且该谓述承担实质内容的用例。\n\n未判定/空白：\n- 这需要文本考据（帛书、王弼本异文）与概念分析两条线并行，本层无据，不碰；保持到有文本依据时；状态：悬置\n- 需要具体文本与版本，本次无据，硬答会变成编。保持到有文本可查时。状态：未动。\n- 对照容易变成比附，先不碰。保持到汉语内部用法理清之后。状态：未动。\n\n保留张力：\n- 暂无\n\n残余风险：\n- 语法性结论依赖「道可道，非常道」一句，单句支撑偏薄\n- 用法与指称在「道」上不可完全分离（&），语法性回答可能被这条 & 反噬\n- 未处理「谁在说」，结论的说话者位置未定\n\n证伪条件：若文本中出现「道」被直接谓述且承担实质内容的用例（如道生一、道法自然被读作谓述而非修辞），则语法性结论被削弱；若能证明「道可道，非常道」不是言说行为而是引用他人立场，则限制的力度改变。",
+      "answer_sha": "8a081a941fd08442",
+      "answer_source": "v2_composer",
+      "answer_status": "v2_composed_unverified",
+      "answer_ready": false,
+      "answer_quality": "unverified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-09T03:46:32",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 2,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-09T03:46:32",
+        "answer_sha": "55bfd52038f24dd3",
+        "counts": {
+          "candidates": 12,
+          "amps": 3,
+          "threads": 0,
+          "suspensions": 3
+        }
+      },
+      {
+        "seq": 3,
+        "layer": "1",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-09T03:46:32",
+        "answer_sha": "ab3e939e7162f73a",
+        "counts": {
+          "candidates": 6,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 4,
+        "layer": "both",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-09T03:46:32",
+        "answer_sha": "1b61dd73d831a142",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 4,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 5,
+        "layer": "all",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-09T03:46:32",
+        "answer_sha": "103c6bf22d626bfc",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 6,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-09T03:46:32",
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "answer_sha": "8a081a941fd08442"
+      }
+    ],
+    "trace_n": 6,
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "built_at": "2026-11-09T03:46:32"
+  },
+  "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+  ],
+  "solve_decision": {},
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 1044,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "fail"
+    },
+    "ai": {
+      "dsh": {
+        "label": "partial",
+        "reason": "答案给出了道的语法性用法规则并说明不可指认，但明确悬置了文本考据与概念分析，未正面给出实质定义，属于部分回应。"
+      },
+      "qwen": {
+        "label": "partial",
+        "reason": "答案给出了道的语法性用法分析并说明不可指认，但未正面定义道，且多处悬置，仅部分回应问题。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "partial",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "partial",
+      "self_eval": {
+        "label": "partial",
+        "reason": "答案给出了「道」的语法性用法分析与证伪条件，但未正面定义道，且文本考据等关键依据被悬置，仅部分回应问题。",
+        "explicit": true
+      },
+      "reason": "三项验证齐全且方向一致：规则因 evidence_n=0 判 fail，AI 双评均为 partial 且 Qwen 实为 DSH 回退、独立性不足，外部 GSM8K 基准 not_matched 不适用，均不支持 pass，故整体只能判 partial。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-68e7a94b-1618-44a3-95b2-72a2d3ad26ab",
+      "completed_at": "2026-11-09T03:47:13"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-09T03:47:13"
+  },
+  "artifact_trace": {},
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 1044,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "fail"
+      },
+      "ai": {
+        "dsh": {
+          "label": "partial",
+          "reason": "答案给出了道的语法性用法规则并说明不可指认，但明确悬置了文本考据与概念分析，未正面给出实质定义，属于部分回应。"
+        },
+        "qwen": {
+          "label": "partial",
+          "reason": "答案给出了道的语法性用法分析并说明不可指认，但未正面定义道，且多处悬置，仅部分回应问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "partial",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "partial",
+        "self_eval": {
+          "label": "partial",
+          "reason": "答案给出了「道」的语法性用法分析与证伪条件，但未正面定义道，且文本考据等关键依据被悬置，仅部分回应问题。",
+          "explicit": true
+        },
+        "reason": "三项验证齐全且方向一致：规则因 evidence_n=0 判 fail，AI 双评均为 partial 且 Qwen 实为 DSH 回退、独立性不足，外部 GSM8K 基准 not_matched 不适用，均不支持 pass，故整体只能判 partial。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-68e7a94b-1618-44a3-95b2-72a2d3ad26ab",
+        "completed_at": "2026-11-09T03:47:13"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-09T03:47:13"
+    },
+    "ai": {
+      "status": "partial",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "partial",
+          "reason": "答案给出了道的语法性用法规则并说明不可指认，但明确悬置了文本考据与概念分析，未正面给出实质定义，属于部分回应。"
+        },
+        "qwen": {
+          "label": "partial",
+          "reason": "答案给出了道的语法性用法分析并说明不可指认，但未正面定义道，且多处悬置，仅部分回应问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "signed",
+  "reviewer": "aL",
+  "label": "partial",
+  "comment": "很好，还可以继续完善",
+  "signed_at": "2026-11-09T04:45:08",
+  "trusted_timestamp": {
+    "status": "rfc3161_verified",
+    "trusted": true,
+    "provider": "rfc3161",
+    "timestamp_utc": "2026-11-08T20:45:10+00:00",
+    "tsa_url": "https://freetsa.org/tsr",
+    "chain_ok": true,
+    "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验"
+  },
+  "signature": {
+    "alg": "ed25519-human",
+    "key_id": "cdaf44bdf79f462f",
+    "reviewer_hash": "0ee102f67c209e6c"
+  },
+  "human_quality": "human_partial",
+  "human_ready": false,
+  "record_hash": "22e75a02a039277a45a3dda54626c1de58124de62f2a167e6ddbb87dadb7ee0d"
+}

@@ -1,0 +1,660 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "20261108_182246",
+  "answer_sha": "430ed84eb49f57ac",
+  "question": "DeepSeek API 的 base URL 是什么？",
+  "answer_excerpt": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
+  "answer_summary": {
+    "question_type": "fact",
+    "answer": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
+    "evidence_ids": [
+      "E1",
+      "E3",
+      "E4",
+      "E9",
+      "E13",
+      "E14"
+    ],
+    "official_evidence_ids": [
+      "E1",
+      "E3",
+      "E4"
+    ],
+    "gaps": [],
+    "consistency": {
+      "status": "partial",
+      "retrieval_dates": [
+        "2026-10-17"
+      ],
+      "reasoning_dates": [],
+      "reasons": [
+        "部分一致（相似度 0.60；推理缺少关键项：无）"
+      ]
+    },
+    "answer_ready": false,
+    "raw_answer_ready": true,
+    "process_ready": true,
+    "answer_quality": "verified",
+    "stop_reason": "question_answered_four_layers",
+    "depth": {
+      "structured_chars": 817,
+      "citations": 0,
+      "layers": 4,
+      "layers_standard": 4,
+      "claims": 4,
+      "claim_gaps": []
+    },
+    "answer_ready_reason": "官方事实卡 answered + 四层全进入",
+    "verification": {
+      "answer_correctness_verified": true,
+      "process_contract_verified": false,
+      "choice_contract_verified": false,
+      "evidence_basis": "official_evidence",
+      "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+    }
+  },
+  "answer_source": "",
+  "answer_status": "",
+  "answer_quality": "verified",
+  "answer_contract": {},
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】DeepSeek API 的 base URL 是什么？\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n### 全文总结\n\n在本篇指南中，我决定不碰任何东西。原因在于我已经看到了以下几点：\n\n1. **悬空线头**：我不了解下一步应该怎么做。\n2. **印记**（撞不动）：我对当前的情况没有信心去尝试改变。\n\n因此，在完成所有必要的步骤后，我会继续前进并寻找解决方案。接下来的几行内容将不会涉及到我的决策和选择，而是停留在这个层面上，并作为下一阶段运行的整体显示出来。\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+        "answer_sha": "2d88ee27b715c57d",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        },
+        "stop_reason": "连续 1 轮有新增但无推进（修行层无新增或无推进） + 连续 1 轮无线头新增（方向走完了），螺旋停止\n  本轮显形：& 0 / 线头 0 / 悬置 0 / 探针 0\n  未生质量：lazy",
+        "trace_id": "layer-0"
+      },
+      "1": {
+        "layer": "1",
+        "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】__BUDGET_STOP__\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：drifted（coverage=0.0、ratio=0.5357、fidelity=0.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+        "answer_sha": "4d6fe275aef6a827",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "预算用尽（已用 21652/15300 tokens，B 模式第 3 波），提前收尾",
+        "trace_id": "layer-1"
+      },
+      "both": {
+        "layer": "both",
+        "answer": "━━━ 对撞 · entry=both ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 2 · & 0 · 线头 0\n\n【锚点】当前的 DeepSeek API 的 base URL 是 https://api.deepseek.com\n\n【候选】\n  [0×0] without payment  属性◈阴展开\n  [0×0] take trips  属性◈阴展开\n\n【ing 对撞】\n__BUDGET_STOP__\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【尚未触及的方面】\n  💭 without payment（judge）\n  💭 take trips（judge）\n\n【view】\n__BUDGET_STOP__\n\n【失败记录】\n  ✗ ing 结构化尾块缺失（未输出 ===ING-STRUCT===）\n\n【质量线索】position_all_same_structural, expand_imbalanced, no_amp_at_all\n\n【质量评价】阴阳展开批次不均：某一边几乎没产出候选（单边输出也少，疑似 LLM 偷懒）\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.9286、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=15）\n  · 输出内复读率（output_repetition）：ok（value=0.0、n=3）",
+        "answer_sha": "780cd4aa4f52c2ba",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 2,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "预算用尽（已用 21652/15300 tokens，B 模式第 3 波），提前收尾",
+        "trace_id": "layer-both"
+      },
+      "all": {
+        "layer": "all",
+        "answer": "━━━ 元 · entry=all ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 2 · & 0 · 线头 0\n\n【锚点】DeepSeek API 的 base URL 是什么？\n\n【候选】\n  [1×1] 您说的每一句话都要能具体到点上  属性◈阳展开\n  [1×1] 最重要的：别人没有说过的信息不要提  属性◈阳展开\n\n【ing 对撞】\n__BUDGET_STOP__\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【失败记录】\n  ✗ ing 结构化尾块缺失（未输出 ===ING-STRUCT===）\n\n【质量线索】position_all_same_structural, expand_imbalanced, no_amp_at_all\n\n【质量评价】阴阳展开批次不均：某一边几乎没产出候选（单边输出也少，疑似 LLM 偷懒）\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=15）\n  · 输出内复读率（output_repetition）：ok（value=0.0、n=3）",
+        "answer_sha": "ca89b56070aea958",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 2,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "连续 1 轮无新 &（沉淀完了） + 连续 1 轮无线头新增（方向走完了），螺旋停止",
+        "trace_id": "layer-all"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "policy": "dialectic",
+      "route_goal": "",
+      "answer": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
+      "answer_sha": "627d25a9e1da2270",
+      "answer_source": "legacy_native",
+      "answer_status": "unknown",
+      "answer_ready": false,
+      "answer_quality": "verified",
+      "status": "route_completed",
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "DeepSeek API 的 base URL 是什么？",
+        "route_policy": "dialectic",
+        "route_start": "descend|ascend",
+        "route_end": "all",
+        "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+        "answer_must_include": [
+          "整合后的回答",
+          "保留的张力/未判定",
+          "残余风险",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "falsifier_required": true,
+        "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+        "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+      },
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "groups": {
+          "整合后的回答": {
+            "ok": true,
+            "hit": "整合",
+            "keywords": [
+              "整合",
+              "整体",
+              "收束",
+              "归纳"
+            ]
+          },
+          "保留的张力/未判定": {
+            "ok": false,
+            "hit": "",
+            "keywords": [
+              "张力",
+              "悬置",
+              "未判定",
+              "未知"
+            ]
+          },
+          "残余风险": {
+            "ok": false,
+            "hit": "",
+            "keywords": [
+              "残余",
+              "风险",
+              "未交代"
+            ]
+          },
+          "证伪条件": {
+            "ok": false,
+            "hit": "",
+            "keywords": [
+              "证伪",
+              "反例",
+              "推翻"
+            ]
+          }
+        },
+        "coverage": 0.25,
+        "missing": [
+          "保留的张力/未判定",
+          "残余风险",
+          "证伪条件"
+        ],
+        "checked_chars": 70,
+        "note": "契约覆盖审计；不证明答案真实/正确"
+      },
+      "completed_at": "2026-11-08T18:23:48",
+      "trace_id": "route"
+    },
+    "convergence_answer": {},
+    "stop_answer": {
+      "answer": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
+      "answer_sha": "627d25a9e1da2270",
+      "answer_source": "",
+      "status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "verified",
+      "reason": "官方事实卡 answered + 四层全进入",
+      "paused": true,
+      "budget_hit": true,
+      "trace_id": "stop"
+    },
+    "final": {
+      "answer": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
+      "answer_sha": "627d25a9e1da2270",
+      "answer_source": "legacy_native",
+      "answer_status": "unknown",
+      "answer_ready": false,
+      "answer_quality": "verified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": "0",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-08T18:23:48",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 2,
+        "layer": "1",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-08T18:23:48",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 3,
+        "layer": "both",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-08T18:23:48",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 4,
+        "layer": "all",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-08T18:23:48",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 5,
+        "layer": "1",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-08T18:23:48",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 6,
+        "layer": "both",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-08T18:23:48",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 7,
+        "layer": "all",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-08T18:23:48",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 8,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-08T18:23:48",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 9,
+        "layer": "1",
+        "action": "jump_request",
+        "why": "both 后研究层无答案候选，回跳 1",
+        "at": "2026-11-08T18:23:48",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 10,
+        "layer": "1",
+        "action": "auto_reentry",
+        "why": "both 后研究层无答案候选，回跳 1",
+        "at": "2026-11-08T18:23:48",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 11,
+        "layer": "both",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-08T18:23:48",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 12,
+        "layer": "all",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-08T18:23:48",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 13,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-08T18:23:48",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 14,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-08T18:23:48",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 15,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-08T18:23:48",
+        "answer_sha": "2d88ee27b715c57d",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        }
+      },
+      {
+        "seq": 16,
+        "layer": "1",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-08T18:23:48",
+        "answer_sha": "4d6fe275aef6a827",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 17,
+        "layer": "both",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-08T18:23:48",
+        "answer_sha": "780cd4aa4f52c2ba",
+        "counts": {
+          "candidates": 2,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 18,
+        "layer": "all",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-08T18:23:48",
+        "answer_sha": "ca89b56070aea958",
+        "counts": {
+          "candidates": 2,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 19,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-08T18:23:48",
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "answer_sha": "627d25a9e1da2270"
+      },
+      {
+        "seq": 20,
+        "layer": null,
+        "action": "stop_answer",
+        "why": "官方事实卡 answered + 四层全进入",
+        "at": "2026-11-08T18:23:48",
+        "source": "",
+        "answer_sha": "627d25a9e1da2270"
+      }
+    ],
+    "trace_n": 20,
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "built_at": "2026-11-08T18:23:48"
+  },
+  "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+  ],
+  "solve_decision": {
+    "schema": "dgtf.solve_decision.v1",
+    "stop": false,
+    "solve_stop": false,
+    "converge_stop": false,
+    "paused": true,
+    "p6_no_ckpt_checkpoint": false,
+    "budget_hit": true,
+    "action": "resume",
+    "checkpoint_only": false,
+    "route_end_reached": true,
+    "answer_contract_coverage": 0.25,
+    "thesis_converged": false,
+    "has_answer": true,
+    "reason": "预算截断，路线尚未走完；应 resume 原路线",
+    "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+  },
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 70,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "fail"
+    },
+    "ai": {
+      "dsh": {
+        "label": "unsolved",
+        "reason": "答案仅包含占位符，未提供 DeepSeek API 的 base URL。"
+      },
+      "qwen": {
+        "label": "unsolved",
+        "reason": "答案仅包含占位符，未提供 DeepSeek API 的 base URL。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "fail",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "fail",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案仅含占位符 __BUDGET_STOP__，完全未回答 DeepSeek API 的 base URL 是什么。",
+        "explicit": true
+      },
+      "reason": "三项验证一致指向失败：规则验证 fail、AI 双评均 unsolved、外部基准 not_matched，产物无有效答案。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-586ea325-dcc3-41ed-876f-e8150246063e",
+      "completed_at": "2026-11-08T18:23:48"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-08T18:23:48"
+  },
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "20261108_182246",
+    "md": "20261108_182339_DeepSeekAPI的base.md",
+    "md_sha256": "4fbd28b63a0211c014879a99d3454ed04e2f47ca2aa4835bdbf14377f627ddbb",
+    "packed": "20261108_182339_DeepSeekAPI的base.packed.json",
+    "packed_sha256": "8103b1fc34900e3c314c117828983aa6ecdf38f02a39c271ffc927f09f86f5da",
+    "git_sha": "d77e755",
+    "engine_version": "V2.4.1"
+  },
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 70,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "fail"
+      },
+      "ai": {
+        "dsh": {
+          "label": "unsolved",
+          "reason": "答案仅包含占位符，未提供 DeepSeek API 的 base URL。"
+        },
+        "qwen": {
+          "label": "unsolved",
+          "reason": "答案仅包含占位符，未提供 DeepSeek API 的 base URL。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "fail",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "fail",
+        "self_eval": {
+          "label": "unsolved",
+          "reason": "答案仅含占位符 __BUDGET_STOP__，完全未回答 DeepSeek API 的 base URL 是什么。",
+          "explicit": true
+        },
+        "reason": "三项验证一致指向失败：规则验证 fail、AI 双评均 unsolved、外部基准 not_matched，产物无有效答案。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-586ea325-dcc3-41ed-876f-e8150246063e",
+        "completed_at": "2026-11-08T18:23:48"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-08T18:23:48"
+    },
+    "ai": {
+      "status": "fail",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "unsolved",
+          "reason": "答案仅包含占位符，未提供 DeepSeek API 的 base URL。"
+        },
+        "qwen": {
+          "label": "unsolved",
+          "reason": "答案仅包含占位符，未提供 DeepSeek API 的 base URL。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "hybrid",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "signed",
+  "reviewer": "aL",
+  "label": "unsolved",
+  "comment": "",
+  "signed_at": "2026-11-08T18:34:52",
+  "trusted_timestamp": {
+    "status": "rfc3161_verified",
+    "trusted": true,
+    "provider": "rfc3161",
+    "timestamp_utc": "2026-11-08T10:34:53+00:00",
+    "tsa_url": "https://freetsa.org/tsr",
+    "chain_ok": true,
+    "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验"
+  },
+  "signature": {
+    "alg": "ed25519-human",
+    "key_id": "cdaf44bdf79f462f",
+    "reviewer_hash": "0ee102f67c209e6c"
+  },
+  "human_quality": "human_unsolved",
+  "human_ready": false,
+  "record_hash": "88b4f06f168cd7b31a9f50de2a4e8ee6c8fef1aefb31f76bd8cf462e13af05bd"
+}

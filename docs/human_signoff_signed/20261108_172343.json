@@ -1,0 +1,556 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "20261108_172343",
+  "answer_sha": "61dcbf8e337d0ccf",
+  "question": "显式 ascend 下 B 模式是否会真实跳层？",
+  "answer_excerpt": "无法判定“显式 ascend 下 B 模式是否会真实跳层”。当前可用的过程读数没有产生任何候选、对撞或印记，锚点也未被展开为可检验的机制描述；因此既不能确认跳层发生，也不能确认跳层不发生。可给出的可用结论是：该问题目前处于未判定状态，需要先明确 B 模式的实现方式（这是唯一被标出的尚未触及方面），再据此构造可观测的跳层判据。\n\n保留的张力/未判定：核心张力在于“显式 ascend”是否足以强制改变执行层级，还是仅改变调度/可见性而不改变实际跳层语义；由于 B 模式的实现方式未被展开，这一张力无法收敛。\n残余风险：若把“显式 ascend”误当作跳层的充分条件，可能把调度层面的显式声明误判为真实层级跃迁；反之也可能因缺少实现细节而漏判实际跳层。当前无候选与对撞，结论对实现细节高度敏感。\n证伪条件：若能给出 B 模式的具体实现并观测到：在显式 ascend 路径下，执行确实跨越了原层级边界（例如调用栈/调度层级/可见域发生可验证的跃迁），则“未判定”被证伪为“会跳层”；若在同一实现下显式 ascend 仅改变声明或调度顺序而层级边界不变，则“未判定”被证伪为“不会真实跳层”。",
+  "answer_summary": {
+    "question_type": "boundary",
+    "answer": "无法判定“显式 ascend 下 B 模式是否会真实跳层”。当前可用的过程读数没有产生任何候选、对撞或印记，锚点也未被展开为可检验的机制描述；因此既不能确认跳层发生，也不能确认跳层不发生。可给出的可用结论是：该问题目前处于未判定状态，需要先明确 B 模式的实现方式（这是唯一被标出的尚未触及方面），再据此构造可观测的跳层判据。\n\n保留的张力/未判定：核心张力在于“显式 ascend”是否足以强制改变执行层级，还是仅改变调度/可见性而不改变实际跳层语义；由于 B 模式的实现方式未被展开，这一张力无法收敛。\n残余风险：若把“显式 ascend”误当作跳层的充分条件，可能把调度层面的显式声明误判为真实层级跃迁；反之也可能因缺少实现细节而漏判实际跳层。当前无候选与对撞，结论对实现细节高度敏感。\n证伪条件：若能给出 B 模式的具体实现并观测到：在显式 ascend 路径下，执行确实跨越了原层级边界（例如调用栈/调度层级/可见域发生可验证的跃迁），则“未判定”被证伪为“会跳层”；若在同一实现下显式 ascend 仅改变声明或调度顺序而层级边界不变，则“未判定”被证伪为“不会真实跳层”。",
+    "evidence_ids": [],
+    "official_evidence_ids": [],
+    "gaps": [],
+    "consistency": {
+      "status": "not_comp",
+      "retrieval_dates": [],
+      "reasoning_dates": []
+    },
+    "answer_ready": false,
+    "raw_answer_ready": true,
+    "process_ready": true,
+    "answer_quality": "unverified",
+    "stop_reason": "",
+    "depth": {
+      "structured_chars": 107,
+      "citations": 0,
+      "layers": 4,
+      "layers_standard": 2,
+      "claims": 4,
+      "claim_gaps": []
+    },
+    "answer_ready_reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+    "verification": {
+      "answer_correctness_verified": false,
+      "process_contract_verified": false,
+      "choice_contract_verified": false,
+      "evidence_basis": "none",
+      "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+    },
+    "answer_source": "native_at_stop",
+    "answer_status": "partial_at_stop",
+    "answer_contract": {
+      "tension": "核心张力在于“显式 ascend”是否足以强制改变执行层级，还是仅改变调度/可见性而不改变实际跳层语义；由于 B 模式的实现方式未被展开，这一张力无法收敛。",
+      "residual_risk": "若把“显式 ascend”误当作跳层的充分条件，可能把调度层面的显式声明误判为真实层级跃迁；反之也可能因缺少实现细节而漏判实际跳层。当前无候选与对撞，结论对实现细节高度敏感。",
+      "falsifier": "若能给出 B 模式的具体实现并观测到：在显式 ascend 路径下，执行确实跨越了原层级边界（例如调用栈/调度层级/可见域发生可验证的跃迁），则“未判定”被证伪为“会跳层”；若在同一实现下显式 ascend 仅改变声明或调度顺序而层级边界不变，则“未判定”被证伪为“不会真实跳层”。"
+    },
+    "answer_generated_at": "2026-11-08T17:23:53"
+  },
+  "answer_source": "native_at_stop",
+  "answer_status": "partial_at_stop",
+  "answer_quality": "unverified",
+  "answer_contract": {
+    "tension": "核心张力在于“显式 ascend”是否足以强制改变执行层级，还是仅改变调度/可见性而不改变实际跳层语义；由于 B 模式的实现方式未被展开，这一张力无法收敛。",
+    "residual_risk": "若把“显式 ascend”误当作跳层的充分条件，可能把调度层面的显式声明误判为真实层级跃迁；反之也可能因缺少实现细节而漏判实际跳层。当前无候选与对撞，结论对实现细节高度敏感。",
+    "falsifier": "若能给出 B 模式的具体实现并观测到：在显式 ascend 路径下，执行确实跨越了原层级边界（例如调用栈/调度层级/可见域发生可验证的跃迁），则“未判定”被证伪为“会跳层”；若在同一实现下显式 ascend 仅改变声明或调度顺序而层级边界不变，则“未判定”被证伪为“不会真实跳层”。"
+  },
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】显式 ascend 下 B 模式的逻辑是否能真实跳层\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【尚未触及的方面】\n  💭 B模式的实现方式（anchor）\n\n【view】\n__BUDGET_STOP__\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0833、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+        "answer_sha": "c1294347d10ea949",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        },
+        "stop_reason": "体力耗尽（1 圈走满，未触发任何停止判据，是被截断不是自然停止）\n  近阈读数：末圈：无新& 1 / 无线头 1 / 停滞 1\n  本轮显形：& 0 / 线头 0 / 悬置 0 / 探针 0\n  未生质量：lazy",
+        "trace_id": "layer-0"
+      },
+      "1": {
+        "layer": "1",
+        "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】__BUDGET_STOP__\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：drifted（coverage=0.0、ratio=0.625、fidelity=0.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+        "answer_sha": "8121c165b6a172b4",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "体力耗尽（1 圈走满，未触发任何停止判据，是被截断不是自然停止）\n  近阈读数：末圈：无新& 1 / 无线头 1 / 停滞 0",
+        "trace_id": "layer-1"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "policy": "ascend",
+      "route_goal": "",
+      "answer": "无法判定“显式 ascend 下 B 模式是否会真实跳层”。当前可用的过程读数没有产生任何候选、对撞或印记，锚点也未被展开为可检验的机制描述；因此既不能确认跳层发生，也不能确认跳层不发生。可给出的可用结论是：该问题目前处于未判定状态，需要先明确 B 模式的实现方式（这是唯一被标出的尚未触及方面），再据此构造可观测的跳层判据。\n\n保留的张力/未判定：核心张力在于“显式 ascend”是否足以强制改变执行层级，还是仅改变调度/可见性而不改变实际跳层语义；由于 B 模式的实现方式未被展开，这一张力无法收敛。\n残余风险：若把“显式 ascend”误当作跳层的充分条件，可能把调度层面的显式声明误判为真实层级跃迁；反之也可能因缺少实现细节而漏判实际跳层。当前无候选与对撞，结论对实现细节高度敏感。\n证伪条件：若能给出 B 模式的具体实现并观测到：在显式 ascend 路径下，执行确实跨越了原层级边界（例如调用栈/调度层级/可见域发生可验证的跃迁），则“未判定”被证伪为“会跳层”；若在同一实现下显式 ascend 仅改变声明或调度顺序而层级边界不变，则“未判定”被证伪为“不会真实跳层”。",
+      "answer_sha": "7cacb2167f2588c0",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "status": "route_completed",
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "显式 ascend 下 B 模式是否会真实跳层？",
+        "route_policy": "ascend",
+        "route_start": "0",
+        "route_end": "1",
+        "route_goal": "从空无/潜能出发，逐步构造可检验的结构、证据或行动",
+        "answer_must_include": [
+          "从 0 构造出的结构",
+          "证据/可检验动作",
+          "仍然空白的部分",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "falsifier_required": true,
+        "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+        "end_rule": "1 是终点：必须交付结构或明确证据缺口，不得用叙事代替结构"
+      },
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "ascend",
+        "groups": {
+          "构造出的结构": {
+            "ok": true,
+            "hit": "构造",
+            "keywords": [
+              "构造",
+              "结构",
+              "机制"
+            ]
+          },
+          "证据/可检验动作": {
+            "ok": true,
+            "hit": "检验",
+            "keywords": [
+              "证据",
+              "实验",
+              "检验",
+              "动作"
+            ]
+          },
+          "仍然空白的部分": {
+            "ok": false,
+            "hit": "",
+            "keywords": [
+              "空白",
+              "未知",
+              "未测",
+              "缺口"
+            ]
+          },
+          "证伪条件": {
+            "ok": true,
+            "hit": "证伪",
+            "keywords": [
+              "证伪",
+              "反例",
+              "推翻"
+            ]
+          }
+        },
+        "coverage": 0.75,
+        "missing": [
+          "仍然空白的部分"
+        ],
+        "checked_chars": 493,
+        "note": "契约覆盖审计；不证明答案真实/正确"
+      },
+      "completed_at": "2026-11-08T17:24:55",
+      "trace_id": "route"
+    },
+    "convergence_answer": {},
+    "stop_answer": {
+      "answer": "无法判定“显式 ascend 下 B 模式是否会真实跳层”。当前可用的过程读数没有产生任何候选、对撞或印记，锚点也未被展开为可检验的机制描述；因此既不能确认跳层发生，也不能确认跳层不发生。可给出的可用结论是：该问题目前处于未判定状态，需要先明确 B 模式的实现方式（这是唯一被标出的尚未触及方面），再据此构造可观测的跳层判据。\n\n保留的张力/未判定：核心张力在于“显式 ascend”是否足以强制改变执行层级，还是仅改变调度/可见性而不改变实际跳层语义；由于 B 模式的实现方式未被展开，这一张力无法收敛。\n残余风险：若把“显式 ascend”误当作跳层的充分条件，可能把调度层面的显式声明误判为真实层级跃迁；反之也可能因缺少实现细节而漏判实际跳层。当前无候选与对撞，结论对实现细节高度敏感。\n证伪条件：若能给出 B 模式的具体实现并观测到：在显式 ascend 路径下，执行确实跨越了原层级边界（例如调用栈/调度层级/可见域发生可验证的跃迁），则“未判定”被证伪为“会跳层”；若在同一实现下显式 ascend 仅改变声明或调度顺序而层级边界不变，则“未判定”被证伪为“不会真实跳层”。",
+      "answer_sha": "7cacb2167f2588c0",
+      "answer_source": "native_at_stop",
+      "status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+      "paused": true,
+      "budget_hit": true,
+      "trace_id": "stop"
+    },
+    "final": {
+      "answer": "无法判定“显式 ascend 下 B 模式是否会真实跳层”。当前可用的过程读数没有产生任何候选、对撞或印记，锚点也未被展开为可检验的机制描述；因此既不能确认跳层发生，也不能确认跳层不发生。可给出的可用结论是：该问题目前处于未判定状态，需要先明确 B 模式的实现方式（这是唯一被标出的尚未触及方面），再据此构造可观测的跳层判据。\n\n保留的张力/未判定：核心张力在于“显式 ascend”是否足以强制改变执行层级，还是仅改变调度/可见性而不改变实际跳层语义；由于 B 模式的实现方式未被展开，这一张力无法收敛。\n残余风险：若把“显式 ascend”误当作跳层的充分条件，可能把调度层面的显式声明误判为真实层级跃迁；反之也可能因缺少实现细节而漏判实际跳层。当前无候选与对撞，结论对实现细节高度敏感。\n证伪条件：若能给出 B 模式的具体实现并观测到：在显式 ascend 路径下，执行确实跨越了原层级边界（例如调用栈/调度层级/可见域发生可验证的跃迁），则“未判定”被证伪为“会跳层”；若在同一实现下显式 ascend 仅改变声明或调度顺序而层级边界不变，则“未判定”被证伪为“不会真实跳层”。",
+      "answer_sha": "7cacb2167f2588c0",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": "0",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-08T17:24:55",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 2,
+        "layer": "1",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-08T17:24:55",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 3,
+        "layer": "both",
+        "action": "skip",
+        "why": "无张力信号（0/1 无 threads/amps，题面无冲突）",
+        "at": "2026-11-08T17:24:55",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 4,
+        "layer": "all",
+        "action": "skip",
+        "why": "无整合/决策目标且无已观测张力（不跳过 all）",
+        "at": "2026-11-08T17:24:55",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 5,
+        "layer": "1",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-08T17:24:55",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 6,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-08T17:24:55",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 7,
+        "layer": "1",
+        "action": "jump_request",
+        "why": "0 后研究层无答案候选，回跳 1",
+        "at": "2026-11-08T17:24:55",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 8,
+        "layer": "1",
+        "action": "auto_reentry",
+        "why": "0 后研究层无答案候选，回跳 1",
+        "at": "2026-11-08T17:24:55",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 9,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-08T17:24:55",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 10,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-08T17:24:55",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 11,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-08T17:24:55",
+        "answer_sha": "c1294347d10ea949",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        }
+      },
+      {
+        "seq": 12,
+        "layer": "1",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-08T17:24:55",
+        "answer_sha": "8121c165b6a172b4",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 13,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-08T17:24:55",
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "answer_sha": "7cacb2167f2588c0"
+      },
+      {
+        "seq": 14,
+        "layer": null,
+        "action": "stop_answer",
+        "why": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+        "at": "2026-11-08T17:24:55",
+        "source": "native_at_stop",
+        "answer_sha": "7cacb2167f2588c0"
+      }
+    ],
+    "trace_n": 14,
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "built_at": "2026-11-08T17:24:55"
+  },
+  "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+  ],
+  "solve_decision": {
+    "schema": "dgtf.solve_decision.v1",
+    "stop": false,
+    "solve_stop": false,
+    "converge_stop": false,
+    "paused": true,
+    "p6_no_ckpt_checkpoint": false,
+    "budget_hit": true,
+    "action": "resume",
+    "checkpoint_only": false,
+    "route_end_reached": true,
+    "answer_contract_coverage": 0.75,
+    "thesis_converged": false,
+    "has_answer": true,
+    "reason": "预算截断，路线尚未走完；应 resume 原路线",
+    "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+  },
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 493,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "fail"
+    },
+    "ai": {
+      "dsh": {
+        "label": "unsolved",
+        "reason": "答案明确表示问题处于未判定状态，未给出是否真实跳层的结论，仅说明需要更多实现细节。"
+      },
+      "qwen": {
+        "label": "unsolved",
+        "reason": "答案明确表示问题处于未判定状态，未给出是否真实跳层的结论，仅说明需要更多实现细节。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "fail",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "fail",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案明确将问题判为未判定，未回答显式 ascend 下 B 模式是否真实跳层。",
+        "explicit": true
+      },
+      "reason": "规则验证 fail、AI 双评均判 unsolved（其中 qwen 实际由 fallback 顶替）、外部基准 not_matched，三项均不支持通过，且双评独立性不足、基准未覆盖。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-32e0e4cd-7df1-4118-b91c-c2e1a0cbd3df",
+      "completed_at": "2026-11-08T17:24:55"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-08T17:24:55"
+  },
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "20261108_172343",
+    "md": "20261108_172353_显式ascend下B模式是否会真.md",
+    "md_sha256": "118f186a6f6efd119ce46eea1a8817e30ca09b9bb5781f5d9653c3480b31f7dd",
+    "packed": "20261108_172353_显式ascend下B模式是否会真.packed.json",
+    "packed_sha256": "35eb63d29fa50bec0cc8afb40f23dc81e6f97da9b6a182bdde6c8814b4f8c9e9",
+    "git_sha": "4568e0e",
+    "engine_version": "V2.4.0"
+  },
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 493,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "fail"
+      },
+      "ai": {
+        "dsh": {
+          "label": "unsolved",
+          "reason": "答案明确表示问题处于未判定状态，未给出是否真实跳层的结论，仅说明需要更多实现细节。"
+        },
+        "qwen": {
+          "label": "unsolved",
+          "reason": "答案明确表示问题处于未判定状态，未给出是否真实跳层的结论，仅说明需要更多实现细节。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "fail",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "fail",
+        "self_eval": {
+          "label": "unsolved",
+          "reason": "答案明确将问题判为未判定，未回答显式 ascend 下 B 模式是否真实跳层。",
+          "explicit": true
+        },
+        "reason": "规则验证 fail、AI 双评均判 unsolved（其中 qwen 实际由 fallback 顶替）、外部基准 not_matched，三项均不支持通过，且双评独立性不足、基准未覆盖。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-32e0e4cd-7df1-4118-b91c-c2e1a0cbd3df",
+        "completed_at": "2026-11-08T17:24:55"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-08T17:24:55"
+    },
+    "ai": {
+      "status": "fail",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "unsolved",
+          "reason": "答案明确表示问题处于未判定状态，未给出是否真实跳层的结论，仅说明需要更多实现细节。"
+        },
+        "qwen": {
+          "label": "unsolved",
+          "reason": "答案明确表示问题处于未判定状态，未给出是否真实跳层的结论，仅说明需要更多实现细节。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "hybrid",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "signed",
+  "reviewer": "aL",
+  "label": "partial",
+  "comment": "很好，还可以继续完善",
+  "signed_at": "2026-11-08T17:44:06",
+  "trusted_timestamp": {
+    "status": "rfc3161_verified",
+    "trusted": true,
+    "provider": "rfc3161",
+    "timestamp_utc": "2026-11-08T09:44:10+00:00",
+    "tsa_url": "https://freetsa.org/tsr",
+    "chain_ok": true,
+    "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验"
+  },
+  "signature": {
+    "alg": "ed25519-human",
+    "key_id": "cdaf44bdf79f462f",
+    "reviewer_hash": "0ee102f67c209e6c"
+  },
+  "human_quality": "human_partial",
+  "human_ready": false,
+  "record_hash": "e0567c1e7604dbb0607fd2bf805e6e523226cf6506d0a1006aeaf5010f19fda2"
+}

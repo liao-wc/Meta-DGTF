@@ -1,0 +1,526 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "20261109_042003",
+  "answer_sha": "717bed71a2f83232",
+  "question": "全链路终检：气候治理应如何调整？",
+  "answer_excerpt": "直接回答：此处未生：在无任何已核实事实与外部证据的条件下，无法给出“气候治理应如何调整”的实质方案。能确认的只有一条结构性事实——调整会同时碰到阈值叙事、过冲管理、适应、损失损害四块，各有工具与代价，且四者之间没有共同度量，取舍不可通约。其余（终检对象与边界、调整判据、产出形态、证据承重层）均未显形，标未判定。\n\n整合后的回答：\n- 两个 view 都停在同一个位置：终检对象与边界未显形，调整判据缺失，证据承重层为空。正面相撞后没有撞出第三者——不是两边分歧，而是两边共同悬空，撞点本身没有材料可承重。能确认的只有一条结构性事实：阈值叙事、过冲管理、适应、损失损害四块各有工具与代价，取舍无共同度量。此处未生。\n\n已确定：\n- 暂无新增确定\n\n未判定/空白：\n- 证据为空，此时给方案等于编造；保持到有指标、基线、时空边界与政策工具清单为止，状态：悬置\n- 本层没有任何官方观测、IPCC 或同行评审材料，写具体承诺就是编。保持到有可引证据为止，状态：空置。\n- 缺基线、缺时空边界，单年越线不能当长期失守用。不碰，避免把噪声写成趋势。状态：挂起。\n\n保留张力：\n- 终检的起点终点未定（&）、产出形态未定（&）、证据承重层未定——这三项任一未决，调整方案就是空中楼阁\n- 四块各自“合理”的调整叠加起来，没有共同度量来检测系统性矛盾\n- 三者对撞后，新东西的形态不是A端要的判据体系（那要求可通约），也不是B端要的四块各自调整（那放任不可通约），而是：**保留不可通约性，但把不可通约的代价从隐性变为显性**\n- 此处在当前材料下撞不动：没有可引材料能定终检边界，任何划定都是编\n- 此处撞不动：机制设计不能替代证据分层标准，后者需要材料而非逻辑\n- 此处撞不动：机制的逻辑自洽不等于机制的落地条件存在\n\n残余风险：\n- 问题仍是壳：终检对象、边界、判据未定，任何后续回答都可能答错题\n- 四块",
+  "answer_summary": {
+    "answer": "直接回答：此处未生：在无任何已核实事实与外部证据的条件下，无法给出“气候治理应如何调整”的实质方案。能确认的只有一条结构性事实——调整会同时碰到阈值叙事、过冲管理、适应、损失损害四块，各有工具与代价，且四者之间没有共同度量，取舍不可通约。其余（终检对象与边界、调整判据、产出形态、证据承重层）均未显形，标未判定。\n\n整合后的回答：\n- 两个 view 都停在同一个位置：终检对象与边界未显形，调整判据缺失，证据承重层为空。正面相撞后没有撞出第三者——不是两边分歧，而是两边共同悬空，撞点本身没有材料可承重。能确认的只有一条结构性事实：阈值叙事、过冲管理、适应、损失损害四块各有工具与代价，取舍无共同度量。此处未生。\n\n已确定：\n- 暂无新增确定\n\n未判定/空白：\n- 证据为空，此时给方案等于编造；保持到有指标、基线、时空边界与政策工具清单为止，状态：悬置\n- 本层没有任何官方观测、IPCC 或同行评审材料，写具体承诺就是编。保持到有可引证据为止，状态：空置。\n- 缺基线、缺时空边界，单年越线不能当长期失守用。不碰，避免把噪声写成趋势。状态：挂起。\n\n保留张力：\n- 终检的起点终点未定（&）、产出形态未定（&）、证据承重层未定——这三项任一未决，调整方案就是空中楼阁\n- 四块各自“合理”的调整叠加起来，没有共同度量来检测系统性矛盾\n- 三者对撞后，新东西的形态不是A端要的判据体系（那要求可通约），也不是B端要的四块各自调整（那放任不可通约），而是：**保留不可通约性，但把不可通约的代价从隐性变为显性**\n- 此处在当前材料下撞不动：没有可引材料能定终检边界，任何划定都是编\n- 此处撞不动：机制设计不能替代证据分层标准，后者需要材料而非逻辑\n- 此处撞不动：机制的逻辑自洽不等于机制的落地条件存在\n\n残余风险：\n- 问题仍是壳：终检对象、边界、判据未定，任何后续回答都可能答错题\n- 四块取舍无共同度量，若强行排序会掩盖代价转移\n- 证据分层缺失，观测/归因/政策承诺/执行结果混在一起会得出错误结论\n\n证伪条件：出现可引的官方观测或同行评审材料，且明确终检的对象与边界（检查的是目标设定、执行结果还是适应与损失损害的资金安排），并能给出指标、基线、时空边界；届时可把四块的取舍按同一判据重新划分。",
+    "answer_ready": false,
+    "answer_quality": "unverified",
+    "answer_source": "v2_composer",
+    "answer_status": "v2_composed_unverified",
+    "answer_contract": {
+      "schema": "dgtf.answer_contract_audit.v1",
+      "policy": "dialectic",
+      "groups": {
+        "整合后的回答": {
+          "ok": true,
+          "hit": "整合",
+          "keywords": [
+            "整合",
+            "整体",
+            "收束",
+            "归纳"
+          ]
+        },
+        "保留的张力/未判定": {
+          "ok": true,
+          "hit": "张力",
+          "keywords": [
+            "张力",
+            "悬置",
+            "未判定",
+            "未知"
+          ]
+        },
+        "残余风险": {
+          "ok": true,
+          "hit": "残余",
+          "keywords": [
+            "残余",
+            "风险",
+            "未交代"
+          ]
+        },
+        "证伪条件": {
+          "ok": true,
+          "hit": "证伪",
+          "keywords": [
+            "证伪",
+            "反例",
+            "推翻"
+          ]
+        }
+      },
+      "coverage": 1.0,
+      "missing": [],
+      "checked_chars": 955,
+      "note": "契约覆盖审计；不证明答案真实/正确"
+    }
+  },
+  "answer_source": "v2_composer",
+  "answer_status": "v2_composed_unverified",
+  "answer_quality": "unverified",
+  "answer_contract": {
+    "schema": "dgtf.answer_contract_audit.v1",
+    "policy": "dialectic",
+    "groups": {
+      "整合后的回答": {
+        "ok": true,
+        "hit": "整合",
+        "keywords": [
+          "整合",
+          "整体",
+          "收束",
+          "归纳"
+        ]
+      },
+      "保留的张力/未判定": {
+        "ok": true,
+        "hit": "张力",
+        "keywords": [
+          "张力",
+          "悬置",
+          "未判定",
+          "未知"
+        ]
+      },
+      "残余风险": {
+        "ok": true,
+        "hit": "残余",
+        "keywords": [
+          "残余",
+          "风险",
+          "未交代"
+        ]
+      },
+      "证伪条件": {
+        "ok": true,
+        "hit": "证伪",
+        "keywords": [
+          "证伪",
+          "反例",
+          "推翻"
+        ]
+      }
+    },
+    "coverage": 1.0,
+    "missing": [],
+    "checked_chars": 955,
+    "note": "契约覆盖审计；不证明答案真实/正确"
+  },
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "看到什么：这个问题目前只有壳。“全链路终检”没有指认检查对象和边界，“如何调整”没有判据，也没有任何指标、基线、政策工具与代价的材料。能先摊开的是调整会碰到的四块——阈值叙事、过冲管理、适应、损失损害——它们各有工具和代价，且彼此取舍没有共同度量。哪些还没看清：终检的起点终点（&）；终检要产出缺口清单还是优先级排序（&）；证据分层后哪一层真正支撑调整决定。我决定不碰什么：不写任何具体国家承诺与执行结果的对照，不把单年越线当长期目标失守，因为没有可引证据，碰了就是编；保持到有官方观测或同行评审材料为止，状态空置。与问题相处的姿态：允许它现在还是处境而不是待答题目，先不钉死成“调整方案”，等终检对象显形。",
+        "answer_sha": "2d93ec4de355beeb",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 13,
+          "amps": 4,
+          "threads": 0,
+          "suspensions": 3
+        },
+        "stop_reason": "",
+        "trace_id": "layer-0"
+      },
+      "1": {
+        "layer": "1",
+        "answer": "本层能定的只有一条：调整会碰到阈值叙事、过冲管理、适应、损失损害四块，各有工具与代价，取舍无共同度量——这是结构性的。其余全部未显形：终检对象与边界、调整判据、产出形态、证据承重层，均无可引材料，标未判定。不碰具体国家承诺与执行结果对照，不把单年越线当长期失守。此处未生。",
+        "answer_sha": "f5ce3d8bd6770a97",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 9,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "",
+        "trace_id": "layer-1"
+      },
+      "both": {
+        "layer": "both",
+        "answer": "两个 view 对齐在同一处悬空：终检对象、边界、判据、证据承重层全未显形，正面相撞没有撞出第三者。能定的只有一条结构性事实——阈值叙事、过冲管理、适应、损失损害四块各有工具与代价，取舍无共同度量。其余标未判定；不碰具体国家承诺与执行结果对照，不把单年越线当长期失守。此处未生。",
+        "answer_sha": "9a0b0dd3383c0269",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 4,
+          "suspensions": 0
+        },
+        "stop_reason": "",
+        "trace_id": "layer-both"
+      },
+      "all": {
+        "layer": "all",
+        "answer": "本层只撞出一条能站住的话：调整必然同时压在阈值叙事、过冲管理、适应、损失损害四块上，四块各有工具和代价，彼此没有共同度量——这是结构性的，不是材料不足造成的。整体问局部“为何凑成我”：四块凑不出一个统一的调整方案，因为它们连排序的尺子都不共用。局部问整体“你漏了什么”：漏的是终检的对象和边界——检查的是承诺、执行结果，还是适应与损失损害的资金，没定之前“如何调整”没有落点。终检对象、判据、产出形态、证据承重层四项均未显形，标未判定。不碰具体国家承诺与执行结果的对照，不把单年越线当长期失守。此处未生。",
+        "answer_sha": "f5d6b92c62fefa8f",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "",
+        "trace_id": "layer-all"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "policy": "",
+      "route_goal": "",
+      "answer": "直接回答：此处未生：在无任何已核实事实与外部证据的条件下，无法给出“气候治理应如何调整”的实质方案。能确认的只有一条结构性事实——调整会同时碰到阈值叙事、过冲管理、适应、损失损害四块，各有工具与代价，且四者之间没有共同度量，取舍不可通约。其余（终检对象与边界、调整判据、产出形态、证据承重层）均未显形，标未判定。\n\n整合后的回答：\n- 两个 view 都停在同一个位置：终检对象与边界未显形，调整判据缺失，证据承重层为空。正面相撞后没有撞出第三者——不是两边分歧，而是两边共同悬空，撞点本身没有材料可承重。能确认的只有一条结构性事实：阈值叙事、过冲管理、适应、损失损害四块各有工具与代价，取舍无共同度量。此处未生。\n\n已确定：\n- 暂无新增确定\n\n未判定/空白：\n- 证据为空，此时给方案等于编造；保持到有指标、基线、时空边界与政策工具清单为止，状态：悬置\n- 本层没有任何官方观测、IPCC 或同行评审材料，写具体承诺就是编。保持到有可引证据为止，状态：空置。\n- 缺基线、缺时空边界，单年越线不能当长期失守用。不碰，避免把噪声写成趋势。状态：挂起。\n\n保留张力：\n- 终检的起点终点未定（&）、产出形态未定（&）、证据承重层未定——这三项任一未决，调整方案就是空中楼阁\n- 四块各自“合理”的调整叠加起来，没有共同度量来检测系统性矛盾\n- 三者对撞后，新东西的形态不是A端要的判据体系（那要求可通约），也不是B端要的四块各自调整（那放任不可通约），而是：**保留不可通约性，但把不可通约的代价从隐性变为显性**\n- 此处在当前材料下撞不动：没有可引材料能定终检边界，任何划定都是编\n- 此处撞不动：机制设计不能替代证据分层标准，后者需要材料而非逻辑\n- 此处撞不动：机制的逻辑自洽不等于机制的落地条件存在\n\n残余风险：\n- 问题仍是壳：终检对象、边界、判据未定，任何后续回答都可能答错题\n- 四块取舍无共同度量，若强行排序会掩盖代价转移\n- 证据分层缺失，观测/归因/政策承诺/执行结果混在一起会得出错误结论\n\n证伪条件：出现可引的官方观测或同行评审材料，且明确终检的对象与边界（检查的是目标设定、执行结果还是适应与损失损害的资金安排），并能给出指标、基线、时空边界；届时可把四块的取舍按同一判据重新划分。",
+      "answer_sha": "8e4cee2a90b852a1",
+      "answer_source": "v2_composer",
+      "answer_status": "v2_composed_unverified",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "status": "partial_route",
+      "contract": {},
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "groups": {
+          "整合后的回答": {
+            "ok": true,
+            "hit": "整合",
+            "keywords": [
+              "整合",
+              "整体",
+              "收束",
+              "归纳"
+            ]
+          },
+          "保留的张力/未判定": {
+            "ok": true,
+            "hit": "张力",
+            "keywords": [
+              "张力",
+              "悬置",
+              "未判定",
+              "未知"
+            ]
+          },
+          "残余风险": {
+            "ok": true,
+            "hit": "残余",
+            "keywords": [
+              "残余",
+              "风险",
+              "未交代"
+            ]
+          },
+          "证伪条件": {
+            "ok": true,
+            "hit": "证伪",
+            "keywords": [
+              "证伪",
+              "反例",
+              "推翻"
+            ]
+          }
+        },
+        "coverage": 1.0,
+        "missing": [],
+        "checked_chars": 955,
+        "note": "契约覆盖审计；不证明答案真实/正确"
+      },
+      "completed_at": "2026-11-09T04:21:22",
+      "trace_id": "route"
+    },
+    "convergence_answer": {},
+    "stop_answer": {},
+    "final": {
+      "answer": "直接回答：此处未生：在无任何已核实事实与外部证据的条件下，无法给出“气候治理应如何调整”的实质方案。能确认的只有一条结构性事实——调整会同时碰到阈值叙事、过冲管理、适应、损失损害四块，各有工具与代价，且四者之间没有共同度量，取舍不可通约。其余（终检对象与边界、调整判据、产出形态、证据承重层）均未显形，标未判定。\n\n整合后的回答：\n- 两个 view 都停在同一个位置：终检对象与边界未显形，调整判据缺失，证据承重层为空。正面相撞后没有撞出第三者——不是两边分歧，而是两边共同悬空，撞点本身没有材料可承重。能确认的只有一条结构性事实：阈值叙事、过冲管理、适应、损失损害四块各有工具与代价，取舍无共同度量。此处未生。\n\n已确定：\n- 暂无新增确定\n\n未判定/空白：\n- 证据为空，此时给方案等于编造；保持到有指标、基线、时空边界与政策工具清单为止，状态：悬置\n- 本层没有任何官方观测、IPCC 或同行评审材料，写具体承诺就是编。保持到有可引证据为止，状态：空置。\n- 缺基线、缺时空边界，单年越线不能当长期失守用。不碰，避免把噪声写成趋势。状态：挂起。\n\n保留张力：\n- 终检的起点终点未定（&）、产出形态未定（&）、证据承重层未定——这三项任一未决，调整方案就是空中楼阁\n- 四块各自“合理”的调整叠加起来，没有共同度量来检测系统性矛盾\n- 三者对撞后，新东西的形态不是A端要的判据体系（那要求可通约），也不是B端要的四块各自调整（那放任不可通约），而是：**保留不可通约性，但把不可通约的代价从隐性变为显性**\n- 此处在当前材料下撞不动：没有可引材料能定终检边界，任何划定都是编\n- 此处撞不动：机制设计不能替代证据分层标准，后者需要材料而非逻辑\n- 此处撞不动：机制的逻辑自洽不等于机制的落地条件存在\n\n残余风险：\n- 问题仍是壳：终检对象、边界、判据未定，任何后续回答都可能答错题\n- 四块取舍无共同度量，若强行排序会掩盖代价转移\n- 证据分层缺失，观测/归因/政策承诺/执行结果混在一起会得出错误结论\n\n证伪条件：出现可引的官方观测或同行评审材料，且明确终检的对象与边界（检查的是目标设定、执行结果还是适应与损失损害的资金安排），并能给出指标、基线、时空边界；届时可把四块的取舍按同一判据重新划分。",
+      "answer_sha": "8e4cee2a90b852a1",
+      "answer_source": "v2_composer",
+      "answer_status": "v2_composed_unverified",
+      "answer_ready": false,
+      "answer_quality": "unverified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-09T04:21:22",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 2,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-09T04:21:22",
+        "answer_sha": "2d93ec4de355beeb",
+        "counts": {
+          "candidates": 13,
+          "amps": 4,
+          "threads": 0,
+          "suspensions": 3
+        }
+      },
+      {
+        "seq": 3,
+        "layer": "1",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-09T04:21:22",
+        "answer_sha": "f5ce3d8bd6770a97",
+        "counts": {
+          "candidates": 9,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 4,
+        "layer": "both",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-09T04:21:22",
+        "answer_sha": "9a0b0dd3383c0269",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 4,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 5,
+        "layer": "all",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-09T04:21:22",
+        "answer_sha": "f5d6b92c62fefa8f",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 6,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-09T04:21:22",
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "answer_sha": "8e4cee2a90b852a1"
+      }
+    ],
+    "trace_n": 6,
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "built_at": "2026-11-09T04:21:22"
+  },
+  "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+  ],
+  "solve_decision": {},
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 955,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "fail"
+    },
+    "ai": {
+      "dsh": {
+        "label": "unsolved",
+        "reason": "答案明确拒绝给出气候治理调整的实质方案，仅说明证据缺失并悬置判断，未解决用户问题。"
+      },
+      "qwen": {
+        "label": "unsolved",
+        "reason": "答案明确拒绝给出气候治理调整的实质方案，仅说明证据缺失和结构性事实，未解决用户问题。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "fail",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "fail",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案明确拒绝给出气候治理调整的实质方案，只说明证据缺失并因此悬置判断，没有解决用户问题。",
+        "explicit": true
+      },
+      "reason": "规则验证因 evidence_n=0 判 fail，AI 双评一致判 unsolved（qwen 为同源回退、独立性不足），外部 GSM8K 基准 not_matched 未覆盖本题；三项验证虽齐备，但一致指向未解决，因此整体判 fail。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-e55f6c1c-d60c-4b1b-be93-693c36a678dd",
+      "completed_at": "2026-11-09T04:22:05"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-09T04:22:05"
+  },
+  "artifact_trace": {},
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 955,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "fail"
+      },
+      "ai": {
+        "dsh": {
+          "label": "unsolved",
+          "reason": "答案明确拒绝给出气候治理调整的实质方案，仅说明证据缺失并悬置判断，未解决用户问题。"
+        },
+        "qwen": {
+          "label": "unsolved",
+          "reason": "答案明确拒绝给出气候治理调整的实质方案，仅说明证据缺失和结构性事实，未解决用户问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "fail",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "fail",
+        "self_eval": {
+          "label": "unsolved",
+          "reason": "答案明确拒绝给出气候治理调整的实质方案，只说明证据缺失并因此悬置判断，没有解决用户问题。",
+          "explicit": true
+        },
+        "reason": "规则验证因 evidence_n=0 判 fail，AI 双评一致判 unsolved（qwen 为同源回退、独立性不足），外部 GSM8K 基准 not_matched 未覆盖本题；三项验证虽齐备，但一致指向未解决，因此整体判 fail。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-e55f6c1c-d60c-4b1b-be93-693c36a678dd",
+        "completed_at": "2026-11-09T04:22:05"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-09T04:22:05"
+    },
+    "ai": {
+      "status": "fail",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "unsolved",
+          "reason": "答案明确拒绝给出气候治理调整的实质方案，仅说明证据缺失并悬置判断，未解决用户问题。"
+        },
+        "qwen": {
+          "label": "unsolved",
+          "reason": "答案明确拒绝给出气候治理调整的实质方案，仅说明证据缺失和结构性事实，未解决用户问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "signed",
+  "reviewer": "aL",
+  "label": "partial",
+  "comment": "很好，还可以继续完善",
+  "signed_at": "2026-11-09T04:44:45",
+  "trusted_timestamp": {
+    "status": "rfc3161_verified",
+    "trusted": true,
+    "provider": "rfc3161",
+    "timestamp_utc": "2026-11-08T20:44:46+00:00",
+    "tsa_url": "https://freetsa.org/tsr",
+    "chain_ok": true,
+    "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验"
+  },
+  "signature": {
+    "alg": "ed25519-human",
+    "key_id": "cdaf44bdf79f462f",
+    "reviewer_hash": "0ee102f67c209e6c"
+  },
+  "human_quality": "human_partial",
+  "human_ready": false,
+  "record_hash": "e4cc733dae80ed9dcfdd456a24061ab8129ccec10081474f58a3315e07ee8e4c"
+}

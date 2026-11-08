@@ -1,0 +1,570 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "20261108_174500",
+  "answer_sha": "e3dbbd3ef52f50c8",
+  "question": "验证 descend 遍历是否从 1 开始？",
+  "answer_excerpt": "无法验证“descend 遍历是否从 1 开始”。当前没有产生任何候选、对撞或探针回归结果，也没有可用的遍历实现、调用点或运行读数；因此既不能确认从 1 开始，也不能确认从其他值开始。可给出的可用结论是：该问题尚未被证据判定，需要补充 descend 的定义/实现与一次最小遍历观测（首元素或首索引）后才能回答。\n\n保留的张力/未判定：问题要求二值验证（是从 1 开始 / 不是从 1 开始），但现有材料为零候选、零对撞、零探针，无法在“确认”与“否认”之间落判；保留为未判定而非猜测。\n残余风险：若把“无候选”误读为“默认从 1 开始”，会产生无证据的肯定结论；若把“未验证”误读为“不是从 1 开始”，会产生无证据的否定结论。两种误读都会污染后续对遍历边界的判断。\n证伪条件：提供 descend 的实现或调用点，并给出一次最小遍历的首个访问元素/索引读数：若首值为 1，则支持“从 1 开始”；若首值为 0 或其他值，则证伪“从 1 开始”。",
+  "answer_summary": {
+    "question_type": "boundary",
+    "answer": "无法验证“descend 遍历是否从 1 开始”。当前没有产生任何候选、对撞或探针回归结果，也没有可用的遍历实现、调用点或运行读数；因此既不能确认从 1 开始，也不能确认从其他值开始。可给出的可用结论是：该问题尚未被证据判定，需要补充 descend 的定义/实现与一次最小遍历观测（首元素或首索引）后才能回答。\n\n保留的张力/未判定：问题要求二值验证（是从 1 开始 / 不是从 1 开始），但现有材料为零候选、零对撞、零探针，无法在“确认”与“否认”之间落判；保留为未判定而非猜测。\n残余风险：若把“无候选”误读为“默认从 1 开始”，会产生无证据的肯定结论；若把“未验证”误读为“不是从 1 开始”，会产生无证据的否定结论。两种误读都会污染后续对遍历边界的判断。\n证伪条件：提供 descend 的实现或调用点，并给出一次最小遍历的首个访问元素/索引读数：若首值为 1，则支持“从 1 开始”；若首值为 0 或其他值，则证伪“从 1 开始”。",
+    "evidence_ids": [],
+    "official_evidence_ids": [],
+    "gaps": [],
+    "consistency": {
+      "status": "not_comp",
+      "retrieval_dates": [],
+      "reasoning_dates": []
+    },
+    "answer_ready": false,
+    "raw_answer_ready": true,
+    "process_ready": false,
+    "answer_quality": "unverified",
+    "stop_reason": "",
+    "depth": {
+      "structured_chars": 15,
+      "citations": 0,
+      "layers": 4,
+      "layers_standard": 1,
+      "claims": 4,
+      "claim_gaps": []
+    },
+    "answer_ready_reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+    "verification": {
+      "answer_correctness_verified": false,
+      "process_contract_verified": false,
+      "choice_contract_verified": false,
+      "evidence_basis": "none",
+      "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+    },
+    "answer_source": "native_at_stop",
+    "answer_status": "partial_at_stop",
+    "answer_contract": {
+      "tension": "问题要求二值验证（是从 1 开始 / 不是从 1 开始），但现有材料为零候选、零对撞、零探针，无法在“确认”与“否认”之间落判；保留为未判定而非猜测。",
+      "residual_risk": "若把“无候选”误读为“默认从 1 开始”，会产生无证据的肯定结论；若把“未验证”误读为“不是从 1 开始”，会产生无证据的否定结论。两种误读都会污染后续对遍历边界的判断。",
+      "falsifier": "提供 descend 的实现或调用点，并给出一次最小遍历的首个访问元素/索引读数：若首值为 1，则支持“从 1 开始”；若首值为 0 或其他值，则证伪“从 1 开始”。"
+    },
+    "answer_generated_at": "2026-11-08T17:45:13"
+  },
+  "answer_source": "native_at_stop",
+  "answer_status": "partial_at_stop",
+  "answer_quality": "unverified",
+  "answer_contract": {
+    "tension": "问题要求二值验证（是从 1 开始 / 不是从 1 开始），但现有材料为零候选、零对撞、零探针，无法在“确认”与“否认”之间落判；保留为未判定而非猜测。",
+    "residual_risk": "若把“无候选”误读为“默认从 1 开始”，会产生无证据的肯定结论；若把“未验证”误读为“不是从 1 开始”，会产生无证据的否定结论。两种误读都会污染后续对遍历边界的判断。",
+    "falsifier": "提供 descend 的实现或调用点，并给出一次最小遍历的首个访问元素/索引读数：若首值为 1，则支持“从 1 开始”；若首值为 0 或其他值，则证伪“从 1 开始”。"
+  },
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "",
+        "answer_sha": "e3b0c44298fc1c14",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        },
+        "stop_reason": "oracle跳转：元数据由已执行 trace 补全（非自然停）",
+        "trace_id": "layer-0"
+      },
+      "1": {
+        "layer": "1",
+        "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】__BUDGET_STOP__\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：drifted（coverage=0.0、ratio=0.6818、fidelity=0.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+        "answer_sha": "a65dadb97cb874bd",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "体力耗尽（1 圈走满，未触发任何停止判据，是被截断不是自然停止）\n  近阈读数：末圈：无新& 1 / 无线头 1 / 停滞 0",
+        "trace_id": "layer-1"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "policy": "descend",
+      "route_goal": "",
+      "answer": "无法验证“descend 遍历是否从 1 开始”。当前没有产生任何候选、对撞或探针回归结果，也没有可用的遍历实现、调用点或运行读数；因此既不能确认从 1 开始，也不能确认从其他值开始。可给出的可用结论是：该问题尚未被证据判定，需要补充 descend 的定义/实现与一次最小遍历观测（首元素或首索引）后才能回答。\n\n保留的张力/未判定：问题要求二值验证（是从 1 开始 / 不是从 1 开始），但现有材料为零候选、零对撞、零探针，无法在“确认”与“否认”之间落判；保留为未判定而非猜测。\n残余风险：若把“无候选”误读为“默认从 1 开始”，会产生无证据的肯定结论；若把“未验证”误读为“不是从 1 开始”，会产生无证据的否定结论。两种误读都会污染后续对遍历边界的判断。\n证伪条件：提供 descend 的实现或调用点，并给出一次最小遍历的首个访问元素/索引读数：若首值为 1，则支持“从 1 开始”；若首值为 0 或其他值，则证伪“从 1 开始”。",
+      "answer_sha": "d3f92eea22a8c26e",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "status": "route_completed",
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "验证 descend 遍历是否从 1 开始？",
+        "route_policy": "descend",
+        "route_start": "1",
+        "route_end": "0",
+        "route_goal": "从确定出发，主动进入未知，最终把不能确定的部分带回 0",
+        "answer_must_include": [
+          "已经确定的部分",
+          "被打破/不能确定的部分",
+          "退回 0 的残余问题",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "falsifier_required": true,
+        "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+        "end_rule": "0 是终点：必须保留未知，不得假装全部确定"
+      },
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "descend",
+        "groups": {
+          "确定的部分": {
+            "ok": false,
+            "hit": "",
+            "keywords": [
+              "确定",
+              "已知",
+              "已证"
+            ]
+          },
+          "被打破/失效的部分": {
+            "ok": false,
+            "hit": "",
+            "keywords": [
+              "打破",
+              "失效",
+              "不成立",
+              "推翻"
+            ]
+          },
+          "退回 0 的残余": {
+            "ok": true,
+            "hit": "未判定",
+            "keywords": [
+              "未知",
+              "留白",
+              "未判定",
+              "残余"
+            ]
+          },
+          "证伪条件": {
+            "ok": true,
+            "hit": "证伪",
+            "keywords": [
+              "证伪",
+              "反例",
+              "推翻"
+            ]
+          }
+        },
+        "coverage": 0.5,
+        "missing": [
+          "确定的部分",
+          "被打破/失效的部分"
+        ],
+        "checked_chars": 424,
+        "note": "契约覆盖审计；不证明答案真实/正确"
+      },
+      "completed_at": "2026-11-08T17:45:22",
+      "trace_id": "route"
+    },
+    "convergence_answer": {
+      "answer": "无法验证“descend 遍历是否从 1 开始”。当前没有产生任何候选、对撞或探针回归结果，也没有可用的遍历实现、调用点或运行读数；因此既不能确认从 1 开始，也不能确认从其他值开始。可给出的可用结论是：该问题尚未被证据判定，需要补充 descend 的定义/实现与一次最小遍历观测（首元素或首索引）后才能回答。\n\n保留的张力/未判定：问题要求二值验证（是从 1 开始 / 不是从 1 开始），但现有材料为零候选、零对撞、零探针，无法在“确认”与“否认”之间落判；保留为未判定而非猜测。\n残余风险：若把“无候选”误读为“默认从 1 开始”，会产生无证据的肯定结论；若把“未验证”误读为“不是从 1 开始”，会产生无证据的否定结论。两种误读都会污染后续对遍历边界的判断。\n证伪条件：提供 descend 的实现或调用点，并给出一次最小遍历的首个访问元素/索引读数：若首值为 1，则支持“从 1 开始”；若首值为 0 或其他值，则证伪“从 1 开始”。",
+      "answer_sha": "d3f92eea22a8c26e",
+      "answer_source": "native_at_stop",
+      "status": "converged",
+      "solve_stop": false,
+      "converge_stop": false,
+      "thesis_converged": true,
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "reason": "预算截断，路线尚未走完；应 resume 原路线",
+      "completed_at": "2026-11-08T17:45:22",
+      "trace_id": "convergence"
+    },
+    "stop_answer": {
+      "answer": "无法验证“descend 遍历是否从 1 开始”。当前没有产生任何候选、对撞或探针回归结果，也没有可用的遍历实现、调用点或运行读数；因此既不能确认从 1 开始，也不能确认从其他值开始。可给出的可用结论是：该问题尚未被证据判定，需要补充 descend 的定义/实现与一次最小遍历观测（首元素或首索引）后才能回答。\n\n保留的张力/未判定：问题要求二值验证（是从 1 开始 / 不是从 1 开始），但现有材料为零候选、零对撞、零探针，无法在“确认”与“否认”之间落判；保留为未判定而非猜测。\n残余风险：若把“无候选”误读为“默认从 1 开始”，会产生无证据的肯定结论；若把“未验证”误读为“不是从 1 开始”，会产生无证据的否定结论。两种误读都会污染后续对遍历边界的判断。\n证伪条件：提供 descend 的实现或调用点，并给出一次最小遍历的首个访问元素/索引读数：若首值为 1，则支持“从 1 开始”；若首值为 0 或其他值，则证伪“从 1 开始”。",
+      "answer_sha": "d3f92eea22a8c26e",
+      "answer_source": "native_at_stop",
+      "status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+      "paused": true,
+      "budget_hit": true,
+      "trace_id": "stop"
+    },
+    "final": {
+      "answer": "无法验证“descend 遍历是否从 1 开始”。当前没有产生任何候选、对撞或探针回归结果，也没有可用的遍历实现、调用点或运行读数；因此既不能确认从 1 开始，也不能确认从其他值开始。可给出的可用结论是：该问题尚未被证据判定，需要补充 descend 的定义/实现与一次最小遍历观测（首元素或首索引）后才能回答。\n\n保留的张力/未判定：问题要求二值验证（是从 1 开始 / 不是从 1 开始），但现有材料为零候选、零对撞、零探针，无法在“确认”与“否认”之间落判；保留为未判定而非猜测。\n残余风险：若把“无候选”误读为“默认从 1 开始”，会产生无证据的肯定结论；若把“未验证”误读为“不是从 1 开始”，会产生无证据的否定结论。两种误读都会污染后续对遍历边界的判断。\n证伪条件：提供 descend 的实现或调用点，并给出一次最小遍历的首个访问元素/索引读数：若首值为 1，则支持“从 1 开始”；若首值为 0 或其他值，则证伪“从 1 开始”。",
+      "answer_sha": "d3f92eea22a8c26e",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": "1",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-08T17:45:22",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 2,
+        "layer": "1",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-08T17:45:22",
+        "policy": "descend",
+        "enforced": false
+      },
+      {
+        "seq": 3,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-08T17:45:22",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 4,
+        "layer": "0",
+        "action": "jump_request",
+        "why": "强制入口前缀：descend 未完，先补 0",
+        "at": "2026-11-08T17:45:22",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 5,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-08T17:45:22",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 6,
+        "layer": "1",
+        "action": "jump_request",
+        "why": "0 后研究层无答案候选，回跳 1",
+        "at": "2026-11-08T17:45:22",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 7,
+        "layer": "1",
+        "action": "auto_reentry",
+        "why": "0 后研究层无答案候选，回跳 1",
+        "at": "2026-11-08T17:45:22",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 8,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-08T17:45:22",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 9,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-08T17:45:22",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 10,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-08T17:45:22",
+        "answer_sha": "e3b0c44298fc1c14",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        }
+      },
+      {
+        "seq": 11,
+        "layer": "1",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-08T17:45:22",
+        "answer_sha": "a65dadb97cb874bd",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 12,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-08T17:45:22",
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "answer_sha": "d3f92eea22a8c26e"
+      },
+      {
+        "seq": 13,
+        "layer": null,
+        "action": "convergence_answer",
+        "why": "预算截断，路线尚未走完；应 resume 原路线",
+        "at": "2026-11-08T17:45:22",
+        "status": "converged",
+        "answer_sha": "d3f92eea22a8c26e"
+      },
+      {
+        "seq": 14,
+        "layer": null,
+        "action": "stop_answer",
+        "why": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+        "at": "2026-11-08T17:45:22",
+        "source": "native_at_stop",
+        "answer_sha": "d3f92eea22a8c26e"
+      }
+    ],
+    "trace_n": 14,
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "built_at": "2026-11-08T17:45:22"
+  },
+  "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+  ],
+  "solve_decision": {
+    "schema": "dgtf.solve_decision.v1",
+    "stop": false,
+    "solve_stop": false,
+    "converge_stop": false,
+    "paused": true,
+    "p6_no_ckpt_checkpoint": false,
+    "budget_hit": true,
+    "action": "resume",
+    "checkpoint_only": false,
+    "route_end_reached": true,
+    "answer_contract_coverage": 0.5,
+    "thesis_converged": true,
+    "has_answer": true,
+    "reason": "预算截断，路线尚未走完；应 resume 原路线",
+    "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+  },
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 424,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "fail"
+    },
+    "ai": {
+      "dsh": {
+        "label": "unsolved",
+        "reason": "答案明确表示无法验证，未给出任何证据或结论，问题未被解决。"
+      },
+      "qwen": {
+        "label": "unsolved",
+        "reason": "答案明确表示无法验证，未给出任何遍历实现或观测证据，问题未被解决。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "fail",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "partial",
+      "self_eval": {
+        "label": "partial",
+        "reason": "答案正确避免了无证据猜测并声明未判定，但未实际核对项目内 descend 实现或调用点，仅以零证据为由放弃判定。",
+        "explicit": true
+      },
+      "reason": "规则验证因零证据判 fail、AI 双评均判 unsolved、外部基准未匹配，三项完整一致，故未达 pass；但答案在证据不足时不造假，属诚实的部分结论，因此为 partial。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-22be1001-dda3-4310-81e6-ae4e5a580f04",
+      "completed_at": "2026-11-08T17:45:22"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-08T17:45:22"
+  },
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "20261108_174500",
+    "md": "20261108_174513_验证descend遍历是否从1开.md",
+    "md_sha256": "8e1d6b5f353c6ade78990c4eb3a648951880f7058cde722c49936b2d54a10767",
+    "packed": "20261108_174513_验证descend遍历是否从1开.packed.json",
+    "packed_sha256": "f2642fc46999ad902f0a0fbbac651b38c4461aa45c97ef1b02893dbbc20c6598",
+    "git_sha": "abf523c",
+    "engine_version": "V2.4.0"
+  },
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 424,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "fail"
+      },
+      "ai": {
+        "dsh": {
+          "label": "unsolved",
+          "reason": "答案明确表示无法验证，未给出任何证据或结论，问题未被解决。"
+        },
+        "qwen": {
+          "label": "unsolved",
+          "reason": "答案明确表示无法验证，未给出任何遍历实现或观测证据，问题未被解决。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "fail",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "partial",
+        "self_eval": {
+          "label": "partial",
+          "reason": "答案正确避免了无证据猜测并声明未判定，但未实际核对项目内 descend 实现或调用点，仅以零证据为由放弃判定。",
+          "explicit": true
+        },
+        "reason": "规则验证因零证据判 fail、AI 双评均判 unsolved、外部基准未匹配，三项完整一致，故未达 pass；但答案在证据不足时不造假，属诚实的部分结论，因此为 partial。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-22be1001-dda3-4310-81e6-ae4e5a580f04",
+        "completed_at": "2026-11-08T17:45:22"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-08T17:45:22"
+    },
+    "ai": {
+      "status": "fail",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "unsolved",
+          "reason": "答案明确表示无法验证，未给出任何证据或结论，问题未被解决。"
+        },
+        "qwen": {
+          "label": "unsolved",
+          "reason": "答案明确表示无法验证，未给出任何遍历实现或观测证据，问题未被解决。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "hybrid",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "signed",
+  "reviewer": "aL",
+  "label": "unsolved",
+  "comment": "",
+  "signed_at": "2026-11-08T17:56:12",
+  "trusted_timestamp": {
+    "status": "rfc3161_verified",
+    "trusted": true,
+    "provider": "rfc3161",
+    "timestamp_utc": "2026-11-08T09:56:14+00:00",
+    "tsa_url": "https://freetsa.org/tsr",
+    "chain_ok": true,
+    "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验"
+  },
+  "signature": {
+    "alg": "ed25519-human",
+    "key_id": "cdaf44bdf79f462f",
+    "reviewer_hash": "0ee102f67c209e6c"
+  },
+  "human_quality": "human_unsolved",
+  "human_ready": false,
+  "record_hash": "a1f4bc02c0d23867fc57d3d7d0b9dae21a39c9928aa56ce3c0fa166a29cce1b9"
+}

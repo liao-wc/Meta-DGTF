@@ -1,0 +1,526 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "20261109_024523",
+  "answer_sha": "c74d15dd07a8e171",
+  "question": "测试配置继承：一加一等于几",
+  "answer_excerpt": "直接回答：一加一等于二。\n\n整合后的回答：\n- 一加一等于二。\n\n已确定：\n- 一加一等于二。\n\n未判定/空白：\n- 问题文本仅给出算术题，继承语义未展开，无法验证\n- 问题文本仅给出算术题，继承链、覆盖规则与默认值均未展开，无法验证继承语义\n- 问题文本仅给出算术题，继承链、覆盖规则与默认值均未展开，无法验证继承语义\n- “测试配置继承”与“一加一等于几”并置，无法确定是考算术还是考继承，语义悬置\n- 问题文本仅给出算术题，继承链、覆盖规则与默认值均未展开，无法验证继承语义\n\n保留张力：\n- 暂无\n\n残余风险：\n- 若采用非标准算术定义（如模2运算中1+1=0），结论会不同\n\n证伪条件：若采用非标准算术定义（如模2运算中1+1=0），结论会改变。",
+  "answer_summary": {
+    "answer": "直接回答：一加一等于二。\n\n整合后的回答：\n- 一加一等于二。\n\n已确定：\n- 一加一等于二。\n\n未判定/空白：\n- 问题文本仅给出算术题，继承语义未展开，无法验证\n- 问题文本仅给出算术题，继承链、覆盖规则与默认值均未展开，无法验证继承语义\n- 问题文本仅给出算术题，继承链、覆盖规则与默认值均未展开，无法验证继承语义\n- “测试配置继承”与“一加一等于几”并置，无法确定是考算术还是考继承，语义悬置\n- 问题文本仅给出算术题，继承链、覆盖规则与默认值均未展开，无法验证继承语义\n\n保留张力：\n- 暂无\n\n残余风险：\n- 若采用非标准算术定义（如模2运算中1+1=0），结论会不同\n\n证伪条件：若采用非标准算术定义（如模2运算中1+1=0），结论会改变。",
+    "answer_ready": false,
+    "answer_quality": "unverified",
+    "answer_source": "v2_composer",
+    "answer_status": "v2_composed_unverified",
+    "answer_contract": {
+      "schema": "dgtf.answer_contract_audit.v1",
+      "policy": "dialectic",
+      "groups": {
+        "整合后的回答": {
+          "ok": true,
+          "hit": "整合",
+          "keywords": [
+            "整合",
+            "整体",
+            "收束",
+            "归纳"
+          ]
+        },
+        "保留的张力/未判定": {
+          "ok": true,
+          "hit": "张力",
+          "keywords": [
+            "张力",
+            "悬置",
+            "未判定",
+            "未知"
+          ]
+        },
+        "残余风险": {
+          "ok": true,
+          "hit": "残余",
+          "keywords": [
+            "残余",
+            "风险",
+            "未交代"
+          ]
+        },
+        "证伪条件": {
+          "ok": true,
+          "hit": "证伪",
+          "keywords": [
+            "证伪",
+            "反例",
+            "推翻"
+          ]
+        }
+      },
+      "coverage": 1.0,
+      "missing": [],
+      "checked_chars": 328,
+      "note": "契约覆盖审计；不证明答案真实/正确"
+    }
+  },
+  "answer_source": "v2_composer",
+  "answer_status": "v2_composed_unverified",
+  "answer_quality": "unverified",
+  "answer_contract": {
+    "schema": "dgtf.answer_contract_audit.v1",
+    "policy": "dialectic",
+    "groups": {
+      "整合后的回答": {
+        "ok": true,
+        "hit": "整合",
+        "keywords": [
+          "整合",
+          "整体",
+          "收束",
+          "归纳"
+        ]
+      },
+      "保留的张力/未判定": {
+        "ok": true,
+        "hit": "张力",
+        "keywords": [
+          "张力",
+          "悬置",
+          "未判定",
+          "未知"
+        ]
+      },
+      "残余风险": {
+        "ok": true,
+        "hit": "残余",
+        "keywords": [
+          "残余",
+          "风险",
+          "未交代"
+        ]
+      },
+      "证伪条件": {
+        "ok": true,
+        "hit": "证伪",
+        "keywords": [
+          "证伪",
+          "反例",
+          "推翻"
+        ]
+      }
+    },
+    "coverage": 1.0,
+    "missing": [],
+    "checked_chars": 328,
+    "note": "契约覆盖审计；不证明答案真实/正确"
+  },
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "本层摘要：一加一等于二为确定答案；配置继承仅作外壳，若追问继承语义则分三支：追加得 2、未继承未定义、绝对值覆盖得 1。",
+        "answer_sha": "ffc52f5ce24ea5f7",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 41,
+          "amps": 20,
+          "threads": 0,
+          "suspensions": 16
+        },
+        "stop_reason": "",
+        "trace_id": "layer-0"
+      },
+      "1": {
+        "layer": "1",
+        "answer": "本层（第12圈）确认问题“一加一等于几”为可判定问题，依据皮亚诺公理体系，一加一等于2；覆盖率为1.0，无弃权项与遗留债务。",
+        "answer_sha": "dc2bece224b7553a",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 12,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "",
+        "trace_id": "layer-1"
+      },
+      "both": {
+        "layer": "both",
+        "answer": "本层摘要：both侧继续展开，C1主张一加一等于二且不受配置继承影响，C2主张该问题在配置继承语境下可被重定义或歧义解析、不可直接断言；无攻击、无击败，两者均未决，张力集延续。",
+        "answer_sha": "5e809291bc5bd5e8",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 22,
+          "suspensions": 0
+        },
+        "stop_reason": "",
+        "trace_id": "layer-both"
+      },
+      "all": {
+        "layer": "all",
+        "answer": "本层直接回答：一加一等于二。",
+        "answer_sha": "7aeef76f2c250fe7",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "",
+        "trace_id": "layer-all"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "policy": "",
+      "route_goal": "",
+      "answer": "直接回答：一加一等于二。\n\n整合后的回答：\n- 一加一等于二。\n\n已确定：\n- 一加一等于二。\n\n未判定/空白：\n- 问题文本仅给出算术题，继承语义未展开，无法验证\n- 问题文本仅给出算术题，继承链、覆盖规则与默认值均未展开，无法验证继承语义\n- 问题文本仅给出算术题，继承链、覆盖规则与默认值均未展开，无法验证继承语义\n- “测试配置继承”与“一加一等于几”并置，无法确定是考算术还是考继承，语义悬置\n- 问题文本仅给出算术题，继承链、覆盖规则与默认值均未展开，无法验证继承语义\n\n保留张力：\n- 暂无\n\n残余风险：\n- 若采用非标准算术定义（如模2运算中1+1=0），结论会不同\n\n证伪条件：若采用非标准算术定义（如模2运算中1+1=0），结论会改变。",
+      "answer_sha": "c7ed4f88515ae9f0",
+      "answer_source": "v2_composer",
+      "answer_status": "v2_composed_unverified",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "status": "partial_route",
+      "contract": {},
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "groups": {
+          "整合后的回答": {
+            "ok": true,
+            "hit": "整合",
+            "keywords": [
+              "整合",
+              "整体",
+              "收束",
+              "归纳"
+            ]
+          },
+          "保留的张力/未判定": {
+            "ok": true,
+            "hit": "张力",
+            "keywords": [
+              "张力",
+              "悬置",
+              "未判定",
+              "未知"
+            ]
+          },
+          "残余风险": {
+            "ok": true,
+            "hit": "残余",
+            "keywords": [
+              "残余",
+              "风险",
+              "未交代"
+            ]
+          },
+          "证伪条件": {
+            "ok": true,
+            "hit": "证伪",
+            "keywords": [
+              "证伪",
+              "反例",
+              "推翻"
+            ]
+          }
+        },
+        "coverage": 1.0,
+        "missing": [],
+        "checked_chars": 328,
+        "note": "契约覆盖审计；不证明答案真实/正确"
+      },
+      "completed_at": "2026-11-09T02:46:36",
+      "trace_id": "route"
+    },
+    "convergence_answer": {},
+    "stop_answer": {},
+    "final": {
+      "answer": "直接回答：一加一等于二。\n\n整合后的回答：\n- 一加一等于二。\n\n已确定：\n- 一加一等于二。\n\n未判定/空白：\n- 问题文本仅给出算术题，继承语义未展开，无法验证\n- 问题文本仅给出算术题，继承链、覆盖规则与默认值均未展开，无法验证继承语义\n- 问题文本仅给出算术题，继承链、覆盖规则与默认值均未展开，无法验证继承语义\n- “测试配置继承”与“一加一等于几”并置，无法确定是考算术还是考继承，语义悬置\n- 问题文本仅给出算术题，继承链、覆盖规则与默认值均未展开，无法验证继承语义\n\n保留张力：\n- 暂无\n\n残余风险：\n- 若采用非标准算术定义（如模2运算中1+1=0），结论会不同\n\n证伪条件：若采用非标准算术定义（如模2运算中1+1=0），结论会改变。",
+      "answer_sha": "c7ed4f88515ae9f0",
+      "answer_source": "v2_composer",
+      "answer_status": "v2_composed_unverified",
+      "answer_ready": false,
+      "answer_quality": "unverified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-09T02:46:36",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 2,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-09T02:46:36",
+        "answer_sha": "ffc52f5ce24ea5f7",
+        "counts": {
+          "candidates": 41,
+          "amps": 20,
+          "threads": 0,
+          "suspensions": 16
+        }
+      },
+      {
+        "seq": 3,
+        "layer": "1",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-09T02:46:36",
+        "answer_sha": "dc2bece224b7553a",
+        "counts": {
+          "candidates": 12,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 4,
+        "layer": "both",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-09T02:46:36",
+        "answer_sha": "5e809291bc5bd5e8",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 22,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 5,
+        "layer": "all",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-09T02:46:36",
+        "answer_sha": "7aeef76f2c250fe7",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 6,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-09T02:46:36",
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "answer_sha": "c7ed4f88515ae9f0"
+      }
+    ],
+    "trace_n": 6,
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "built_at": "2026-11-09T02:46:36"
+  },
+  "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+  ],
+  "solve_decision": {},
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 328,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "fail"
+    },
+    "ai": {
+      "dsh": {
+        "label": "partial",
+        "reason": "答案正确回答了算术部分，但未展开测试配置继承语义，问题核心未完全解决。"
+      },
+      "qwen": {
+        "label": "partial",
+        "reason": "答案正确回答了算术部分（一加一等于二），但未展开或验证问题中“测试配置继承”的语义，仅标注无法验证，因此未完全解决。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "partial",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "partial",
+      "self_eval": {
+        "label": "partial",
+        "reason": "算术部分回答正确，但未展开测试配置继承的语义，问题核心仅部分解决。",
+        "explicit": true
+      },
+      "reason": "规则验证为fail、AI双评均为partial、外部基准not_matched，三项均已产出且结论一致，但答案未覆盖继承语义，整体仅部分通过。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-51df04b8-f35e-4a96-a2ea-cc3707e1de3a",
+      "completed_at": "2026-11-09T02:46:45"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-09T02:46:45"
+  },
+  "artifact_trace": {},
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 328,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "fail"
+      },
+      "ai": {
+        "dsh": {
+          "label": "partial",
+          "reason": "答案正确回答了算术部分，但未展开测试配置继承语义，问题核心未完全解决。"
+        },
+        "qwen": {
+          "label": "partial",
+          "reason": "答案正确回答了算术部分（一加一等于二），但未展开或验证问题中“测试配置继承”的语义，仅标注无法验证，因此未完全解决。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "partial",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "partial",
+        "self_eval": {
+          "label": "partial",
+          "reason": "算术部分回答正确，但未展开测试配置继承的语义，问题核心仅部分解决。",
+          "explicit": true
+        },
+        "reason": "规则验证为fail、AI双评均为partial、外部基准not_matched，三项均已产出且结论一致，但答案未覆盖继承语义，整体仅部分通过。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-51df04b8-f35e-4a96-a2ea-cc3707e1de3a",
+        "completed_at": "2026-11-09T02:46:45"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-09T02:46:45"
+    },
+    "ai": {
+      "status": "partial",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "partial",
+          "reason": "答案正确回答了算术部分，但未展开测试配置继承语义，问题核心未完全解决。"
+        },
+        "qwen": {
+          "label": "partial",
+          "reason": "答案正确回答了算术部分（一加一等于二），但未展开或验证问题中“测试配置继承”的语义，仅标注无法验证，因此未完全解决。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "signed",
+  "reviewer": "aL",
+  "label": "solved",
+  "comment": "很好，还可以继续完善",
+  "signed_at": "2026-11-09T02:59:49",
+  "trusted_timestamp": {
+    "status": "rfc3161_verified",
+    "trusted": true,
+    "provider": "rfc3161",
+    "timestamp_utc": "2026-11-08T18:59:50+00:00",
+    "tsa_url": "https://freetsa.org/tsr",
+    "chain_ok": true,
+    "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验"
+  },
+  "signature": {
+    "alg": "ed25519-human",
+    "key_id": "cdaf44bdf79f462f",
+    "reviewer_hash": "0ee102f67c209e6c"
+  },
+  "human_quality": "human_verified",
+  "human_ready": true,
+  "record_hash": "dcd7671089454cce05d668d72ff6c6ff218aa682ad743839b7fad80384453377"
+}

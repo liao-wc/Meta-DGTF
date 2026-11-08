@@ -1,0 +1,522 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "20261108_171558",
+  "answer_sha": "9599980e8aed05bc",
+  "question": "状态机是否在串行模式生效？请给出一句结论。",
+  "answer_excerpt": "结论：在串行模式下，状态机是否生效取决于该模式是否按顺序逐事件驱动状态迁移——若串行执行仍保证事件按序入队并逐条触发转移，则状态机生效；若串行路径绕过了状态迁移逻辑（如直接顺序执行而不经状态判定），则不生效。\n\n保留的张力/未判定：未判定“串行模式”指执行调度串行还是状态迁移串行，二者对生效性的结论可能相反。\n残余风险：在缺少串行模式实现细节与状态机触发点定义的情况下，该结论为条件性判断，可能被具体实现推翻。\n证伪条件：若在串行模式下观测到事件按序进入却未触发任何状态迁移，或状态迁移被显式旁路，则该结论被证伪。",
+  "answer_summary": {
+    "question_type": "boundary",
+    "answer": "结论：在串行模式下，状态机是否生效取决于该模式是否按顺序逐事件驱动状态迁移——若串行执行仍保证事件按序入队并逐条触发转移，则状态机生效；若串行路径绕过了状态迁移逻辑（如直接顺序执行而不经状态判定），则不生效。\n\n保留的张力/未判定：未判定“串行模式”指执行调度串行还是状态迁移串行，二者对生效性的结论可能相反。\n残余风险：在缺少串行模式实现细节与状态机触发点定义的情况下，该结论为条件性判断，可能被具体实现推翻。\n证伪条件：若在串行模式下观测到事件按序进入却未触发任何状态迁移，或状态迁移被显式旁路，则该结论被证伪。",
+    "evidence_ids": [],
+    "official_evidence_ids": [],
+    "gaps": [],
+    "consistency": {
+      "status": "not_comp",
+      "retrieval_dates": [],
+      "reasoning_dates": []
+    },
+    "answer_ready": false,
+    "raw_answer_ready": true,
+    "process_ready": false,
+    "answer_quality": "unverified",
+    "stop_reason": "",
+    "depth": {
+      "structured_chars": 15,
+      "citations": 0,
+      "layers": 4,
+      "layers_standard": 1,
+      "claims": 4,
+      "claim_gaps": []
+    },
+    "answer_ready_reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+    "verification": {
+      "answer_correctness_verified": false,
+      "process_contract_verified": false,
+      "choice_contract_verified": false,
+      "evidence_basis": "none",
+      "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+    },
+    "answer_source": "native_at_stop",
+    "answer_status": "partial_at_stop",
+    "answer_contract": {
+      "tension": "未判定“串行模式”指执行调度串行还是状态迁移串行，二者对生效性的结论可能相反。",
+      "residual_risk": "在缺少串行模式实现细节与状态机触发点定义的情况下，该结论为条件性判断，可能被具体实现推翻。",
+      "falsifier": "若在串行模式下观测到事件按序进入却未触发任何状态迁移，或状态迁移被显式旁路，则该结论被证伪。"
+    },
+    "answer_generated_at": "2026-11-08T17:16:10"
+  },
+  "answer_source": "native_at_stop",
+  "answer_status": "partial_at_stop",
+  "answer_quality": "unverified",
+  "answer_contract": {
+    "tension": "未判定“串行模式”指执行调度串行还是状态迁移串行，二者对生效性的结论可能相反。",
+    "residual_risk": "在缺少串行模式实现细节与状态机触发点定义的情况下，该结论为条件性判断，可能被具体实现推翻。",
+    "falsifier": "若在串行模式下观测到事件按序进入却未触发任何状态迁移，或状态迁移被显式旁路，则该结论被证伪。"
+  },
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】当下要处理：状态机是否在串行模式生效？请给出一句结论\n\n【候选】\n  [0×0] [concept/event] 状态机是否在串行模式生效？\n\n【ing 对撞】\n__BUDGET_STOP__\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【尚未触及的方面】\n  💭 [concept/event] 状态机是否在串行模式生效？（judge）\n\n【view】\n__BUDGET_STOP__\n\n【失败记录】\n  ✗ 对偶判断 失败：str: 一条都没判到（1 条候选全部无判断结果），位置全部按默认 0 处理\n\n【质量线索】position_all_same_structural, expand_imbalanced, no_amp_candidates\n\n【质量评价】阴阳展开批次不均：某一边几乎没产出候选（单边输出也少，疑似 LLM 偷懒）\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.2381、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=15）\n  · 输出内复读率（output_repetition）：ok（value=0.0、n=3）",
+        "answer_sha": "17d05ae89e346e8b",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 1,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        },
+        "stop_reason": "体力耗尽（1 圈走满，未触发任何停止判据，是被截断不是自然停止）\n  近阈读数：末圈：无新& 1 / 无线头 1 / 停滞 1\n  本轮显形：& 0 / 线头 0 / 悬置 0 / 探针 0\n  未生质量：lazy",
+        "trace_id": "layer-0"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "policy": "ascend",
+      "route_goal": "",
+      "answer": "结论：在串行模式下，状态机是否生效取决于该模式是否按顺序逐事件驱动状态迁移——若串行执行仍保证事件按序入队并逐条触发转移，则状态机生效；若串行路径绕过了状态迁移逻辑（如直接顺序执行而不经状态判定），则不生效。\n\n保留的张力/未判定：未判定“串行模式”指执行调度串行还是状态迁移串行，二者对生效性的结论可能相反。\n残余风险：在缺少串行模式实现细节与状态机触发点定义的情况下，该结论为条件性判断，可能被具体实现推翻。\n证伪条件：若在串行模式下观测到事件按序进入却未触发任何状态迁移，或状态迁移被显式旁路，则该结论被证伪。",
+      "answer_sha": "c84fd6e062a6c811",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "status": "partial_route",
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "状态机是否在串行模式生效？请给出一句结论。",
+        "route_policy": "ascend",
+        "route_start": "0",
+        "route_end": "1",
+        "route_goal": "从空无/潜能出发，逐步构造可检验的结构、证据或行动",
+        "answer_must_include": [
+          "从 0 构造出的结构",
+          "证据/可检验动作",
+          "仍然空白的部分",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "falsifier_required": true,
+        "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+        "end_rule": "1 是终点：必须交付结构或明确证据缺口，不得用叙事代替结构"
+      },
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "ascend",
+        "groups": {
+          "构造出的结构": {
+            "ok": false,
+            "hit": "",
+            "keywords": [
+              "构造",
+              "结构",
+              "机制"
+            ]
+          },
+          "证据/可检验动作": {
+            "ok": false,
+            "hit": "",
+            "keywords": [
+              "证据",
+              "实验",
+              "检验",
+              "动作"
+            ]
+          },
+          "仍然空白的部分": {
+            "ok": false,
+            "hit": "",
+            "keywords": [
+              "空白",
+              "未知",
+              "未测",
+              "缺口"
+            ]
+          },
+          "证伪条件": {
+            "ok": true,
+            "hit": "证伪",
+            "keywords": [
+              "证伪",
+              "反例",
+              "推翻"
+            ]
+          }
+        },
+        "coverage": 0.25,
+        "missing": [
+          "构造出的结构",
+          "证据/可检验动作",
+          "仍然空白的部分"
+        ],
+        "checked_chars": 258,
+        "note": "契约覆盖审计；不证明答案真实/正确"
+      },
+      "completed_at": "2026-11-08T17:16:23",
+      "trace_id": "route"
+    },
+    "convergence_answer": {
+      "answer": "结论：在串行模式下，状态机是否生效取决于该模式是否按顺序逐事件驱动状态迁移——若串行执行仍保证事件按序入队并逐条触发转移，则状态机生效；若串行路径绕过了状态迁移逻辑（如直接顺序执行而不经状态判定），则不生效。\n\n保留的张力/未判定：未判定“串行模式”指执行调度串行还是状态迁移串行，二者对生效性的结论可能相反。\n残余风险：在缺少串行模式实现细节与状态机触发点定义的情况下，该结论为条件性判断，可能被具体实现推翻。\n证伪条件：若在串行模式下观测到事件按序进入却未触发任何状态迁移，或状态迁移被显式旁路，则该结论被证伪。",
+      "answer_sha": "c84fd6e062a6c811",
+      "answer_source": "native_at_stop",
+      "status": "converged",
+      "solve_stop": false,
+      "converge_stop": false,
+      "thesis_converged": true,
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "reason": "预算截断，路线尚未走完；应 resume 原路线",
+      "completed_at": "2026-11-08T17:16:23",
+      "trace_id": "convergence"
+    },
+    "stop_answer": {
+      "answer": "结论：在串行模式下，状态机是否生效取决于该模式是否按顺序逐事件驱动状态迁移——若串行执行仍保证事件按序入队并逐条触发转移，则状态机生效；若串行路径绕过了状态迁移逻辑（如直接顺序执行而不经状态判定），则不生效。\n\n保留的张力/未判定：未判定“串行模式”指执行调度串行还是状态迁移串行，二者对生效性的结论可能相反。\n残余风险：在缺少串行模式实现细节与状态机触发点定义的情况下，该结论为条件性判断，可能被具体实现推翻。\n证伪条件：若在串行模式下观测到事件按序进入却未触发任何状态迁移，或状态迁移被显式旁路，则该结论被证伪。",
+      "answer_sha": "c84fd6e062a6c811",
+      "answer_source": "native_at_stop",
+      "status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+      "paused": true,
+      "budget_hit": true,
+      "trace_id": "stop"
+    },
+    "final": {
+      "answer": "结论：在串行模式下，状态机是否生效取决于该模式是否按顺序逐事件驱动状态迁移——若串行执行仍保证事件按序入队并逐条触发转移，则状态机生效；若串行路径绕过了状态迁移逻辑（如直接顺序执行而不经状态判定），则不生效。\n\n保留的张力/未判定：未判定“串行模式”指执行调度串行还是状态迁移串行，二者对生效性的结论可能相反。\n残余风险：在缺少串行模式实现细节与状态机触发点定义的情况下，该结论为条件性判断，可能被具体实现推翻。\n证伪条件：若在串行模式下观测到事件按序进入却未触发任何状态迁移，或状态迁移被显式旁路，则该结论被证伪。",
+      "answer_sha": "c84fd6e062a6c811",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": "0",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-08T17:16:23",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 2,
+        "layer": "0",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-08T17:16:23",
+        "policy": "ascend",
+        "enforced": false
+      },
+      {
+        "seq": 3,
+        "layer": "1",
+        "action": "jump_request",
+        "why": "0 后研究层无答案候选，回跳 1",
+        "at": "2026-11-08T17:16:23",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 4,
+        "layer": "1",
+        "action": "auto_reentry",
+        "why": "0 后研究层无答案候选，回跳 1",
+        "at": "2026-11-08T17:16:23",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 5,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-08T17:16:23",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 6,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-08T17:16:23",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 7,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-08T17:16:23",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 8,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-08T17:16:23",
+        "answer_sha": "17d05ae89e346e8b",
+        "counts": {
+          "candidates": 1,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        }
+      },
+      {
+        "seq": 9,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-08T17:16:23",
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "answer_sha": "c84fd6e062a6c811"
+      },
+      {
+        "seq": 10,
+        "layer": null,
+        "action": "convergence_answer",
+        "why": "预算截断，路线尚未走完；应 resume 原路线",
+        "at": "2026-11-08T17:16:23",
+        "status": "converged",
+        "answer_sha": "c84fd6e062a6c811"
+      },
+      {
+        "seq": 11,
+        "layer": null,
+        "action": "stop_answer",
+        "why": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+        "at": "2026-11-08T17:16:23",
+        "source": "native_at_stop",
+        "answer_sha": "c84fd6e062a6c811"
+      }
+    ],
+    "trace_n": 11,
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "built_at": "2026-11-08T17:16:23"
+  },
+  "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+  ],
+  "solve_decision": {
+    "schema": "dgtf.solve_decision.v1",
+    "stop": false,
+    "solve_stop": false,
+    "converge_stop": false,
+    "paused": true,
+    "p6_no_ckpt_checkpoint": false,
+    "budget_hit": true,
+    "action": "resume",
+    "checkpoint_only": false,
+    "route_end_reached": false,
+    "answer_contract_coverage": 0.25,
+    "thesis_converged": true,
+    "has_answer": true,
+    "reason": "预算截断，路线尚未走完；应 resume 原路线",
+    "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+  },
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 258,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "fail"
+    },
+    "ai": {
+      "dsh": {
+        "label": "partial",
+        "reason": "答案给出条件性结论但未明确判定串行模式下状态机是否生效，且承认关键歧义未解决。"
+      },
+      "qwen": {
+        "label": "partial",
+        "reason": "答案给出条件性结论但未明确判定串行模式下状态机是否生效，且承认关键歧义未解决。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "partial",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "fail",
+      "self_eval": {
+        "label": "partial",
+        "reason": "答案只给出了条件性判断，没有明确回答串行模式下状态机是否生效，并且自己承认关键歧义尚未判定。",
+        "explicit": true
+      },
+      "reason": "规则验证因为没有证据（evidence_n=0）被判定为 fail，AI双评（dsh与qwen）均为 partial，外部基准未匹配；三项不一致，且答案没有给出确定结论。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-c13a38e7-a3ef-4cac-ac5e-174589d0127f",
+      "completed_at": "2026-11-08T17:16:23"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-08T17:16:23"
+  },
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "20261108_171558",
+    "md": "20261108_171610_状态机是否在串行模式生效请给出一句结论.md",
+    "md_sha256": "cb50df7942181ee3317fba16b48b385726717c1e3e2fb4ac4d80f5dba6f3f2c6",
+    "packed": "20261108_171610_状态机是否在串行模式生效请给出一句结论.packed.json",
+    "packed_sha256": "cf4eea6cd9a33bc0595e718193af92575b876e7e3b9dad1b92febdb38520b3fd",
+    "git_sha": "4568e0e",
+    "engine_version": "V2.4.0"
+  },
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 258,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "fail"
+      },
+      "ai": {
+        "dsh": {
+          "label": "partial",
+          "reason": "答案给出条件性结论但未明确判定串行模式下状态机是否生效，且承认关键歧义未解决。"
+        },
+        "qwen": {
+          "label": "partial",
+          "reason": "答案给出条件性结论但未明确判定串行模式下状态机是否生效，且承认关键歧义未解决。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "partial",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "fail",
+        "self_eval": {
+          "label": "partial",
+          "reason": "答案只给出了条件性判断，没有明确回答串行模式下状态机是否生效，并且自己承认关键歧义尚未判定。",
+          "explicit": true
+        },
+        "reason": "规则验证因为没有证据（evidence_n=0）被判定为 fail，AI双评（dsh与qwen）均为 partial，外部基准未匹配；三项不一致，且答案没有给出确定结论。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-c13a38e7-a3ef-4cac-ac5e-174589d0127f",
+        "completed_at": "2026-11-08T17:16:23"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-08T17:16:23"
+    },
+    "ai": {
+      "status": "partial",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "partial",
+          "reason": "答案给出条件性结论但未明确判定串行模式下状态机是否生效，且承认关键歧义未解决。"
+        },
+        "qwen": {
+          "label": "partial",
+          "reason": "答案给出条件性结论但未明确判定串行模式下状态机是否生效，且承认关键歧义未解决。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "hybrid",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "signed",
+  "reviewer": "aL",
+  "label": "partial",
+  "comment": "很好，还可以继续完善",
+  "signed_at": "2026-11-08T17:52:56",
+  "trusted_timestamp": {
+    "status": "rfc3161_verified",
+    "trusted": true,
+    "provider": "rfc3161",
+    "timestamp_utc": "2026-11-08T09:52:58+00:00",
+    "tsa_url": "https://freetsa.org/tsr",
+    "chain_ok": true,
+    "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验"
+  },
+  "signature": {
+    "alg": "ed25519-human",
+    "key_id": "cdaf44bdf79f462f",
+    "reviewer_hash": "0ee102f67c209e6c"
+  },
+  "human_quality": "human_partial",
+  "human_ready": false,
+  "record_hash": "2da425766e64cf16f269995d61207ed378440d99d1653ffb9b01c0fcbeaff947"
+}

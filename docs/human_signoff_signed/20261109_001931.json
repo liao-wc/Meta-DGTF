@@ -1,0 +1,448 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "20261109_001931",
+  "answer_sha": "a2d24ef57f35d1a9",
+  "question": "如何理解创造与秩序的关系？",
+  "answer_excerpt": "直接回答：直接回答\n\n整合后的回答：\n- 直接回答\n\n已确定：\n- 直接回答\n\n未判定/空白：\n- 本层为第0层、第1圈，尚需先建立可描述的关系框架，优先性问题留待框架稳固后再议。\n- 定义未收敛会污染后续推演，需在下一层单独展开定义辨析。\n- 涉及规范性问题，超出本层描述性任务的范围。\n\n保留张力：\n- 暂无\n\n残余风险：\n- 抽象层次偏高，落回具体领域时需重新加权\n- 跨域类比可能掩盖不同系统中机制的真实差异\n- '可生成性'判据本身缺少可操作度量\n\n证伪条件：若指定具体领域（如艺术创作、科学范式、制度设计、生物演化）并给出该域约束，答案重心需重排；若某类系统中实证显示创造与秩序确为零和而非互补，则需放弃'两投影'框架。",
+  "answer_summary": {
+    "answer": "直接回答：直接回答\n\n整合后的回答：\n- 直接回答\n\n已确定：\n- 直接回答\n\n未判定/空白：\n- 本层为第0层、第1圈，尚需先建立可描述的关系框架，优先性问题留待框架稳固后再议。\n- 定义未收敛会污染后续推演，需在下一层单独展开定义辨析。\n- 涉及规范性问题，超出本层描述性任务的范围。\n\n保留张力：\n- 暂无\n\n残余风险：\n- 抽象层次偏高，落回具体领域时需重新加权\n- 跨域类比可能掩盖不同系统中机制的真实差异\n- '可生成性'判据本身缺少可操作度量\n\n证伪条件：若指定具体领域（如艺术创作、科学范式、制度设计、生物演化）并给出该域约束，答案重心需重排；若某类系统中实证显示创造与秩序确为零和而非互补，则需放弃'两投影'框架。",
+    "answer_ready": false,
+    "answer_quality": "unverified",
+    "answer_source": "v2_composer",
+    "answer_status": "v2_composed_unverified",
+    "answer_contract": {
+      "schema": "dgtf.answer_contract_audit.v1",
+      "policy": "dialectic",
+      "groups": {
+        "整合后的回答": {
+          "ok": true,
+          "hit": "整合",
+          "keywords": [
+            "整合",
+            "整体",
+            "收束",
+            "归纳"
+          ]
+        },
+        "保留的张力/未判定": {
+          "ok": true,
+          "hit": "张力",
+          "keywords": [
+            "张力",
+            "悬置",
+            "未判定",
+            "未知"
+          ]
+        },
+        "残余风险": {
+          "ok": true,
+          "hit": "残余",
+          "keywords": [
+            "残余",
+            "风险",
+            "未交代"
+          ]
+        },
+        "证伪条件": {
+          "ok": true,
+          "hit": "证伪",
+          "keywords": [
+            "证伪",
+            "反例",
+            "推翻"
+          ]
+        }
+      },
+      "coverage": 1.0,
+      "missing": [],
+      "checked_chars": 316,
+      "note": "契约覆盖审计；不证明答案真实/正确"
+    }
+  },
+  "answer_source": "v2_composer",
+  "answer_status": "v2_composed_unverified",
+  "answer_quality": "unverified",
+  "answer_contract": {
+    "schema": "dgtf.answer_contract_audit.v1",
+    "policy": "dialectic",
+    "groups": {
+      "整合后的回答": {
+        "ok": true,
+        "hit": "整合",
+        "keywords": [
+          "整合",
+          "整体",
+          "收束",
+          "归纳"
+        ]
+      },
+      "保留的张力/未判定": {
+        "ok": true,
+        "hit": "张力",
+        "keywords": [
+          "张力",
+          "悬置",
+          "未判定",
+          "未知"
+        ]
+      },
+      "残余风险": {
+        "ok": true,
+        "hit": "残余",
+        "keywords": [
+          "残余",
+          "风险",
+          "未交代"
+        ]
+      },
+      "证伪条件": {
+        "ok": true,
+        "hit": "证伪",
+        "keywords": [
+          "证伪",
+          "反例",
+          "推翻"
+        ]
+      }
+    },
+    "coverage": 1.0,
+    "missing": [],
+    "checked_chars": 316,
+    "note": "契约覆盖审计；不证明答案真实/正确"
+  },
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "本层建立了创造与秩序关系的五种描述路径（对立、互生、层级、时间、信息），并将核心张力放大为失稳必要性与约束必要性的双面结构，同时按个体、组织、文明三个尺度分层安置。本层暂不确定何者优先、不界定创造的边界、不作价值判断，仅产出可继续推演的关系框架：秩序是创造的可读基底，创造是秩序的重编码，二者以节律方式互为条件。",
+        "answer_sha": "a5e5852343bcd0bb",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 5,
+          "amps": 4,
+          "threads": 0,
+          "suspensions": 3
+        },
+        "stop_reason": "",
+        "trace_id": "layer-0"
+      },
+      "1": {
+        "layer": "1",
+        "answer": "本层认为创造与秩序是相互构成、动态演化的关系：秩序提供约束与条件，创造突破并生成新秩序；不宜作二元对立理解。",
+        "answer_sha": "aa4771bfe32f7d9e",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 1,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "",
+        "trace_id": "layer-1"
+      },
+      "both": {
+        "layer": "both",
+        "answer": "本层摘要：创造与秩序被重构为互构的双相位关系——秩序是沉淀的创造，创造是秩序的边缘再生成。核心机制为'约束即资源'与'受约束的越界'循环：秩序提供可识别性、可继承性与风险边界，创造提供合法性与更新动力。失衡病理为僵化（唯秩序）与噪声（唯创造），出路在于改造耦合结构而非择一端。",
+        "answer_sha": "06013e2c9eaa2633",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "",
+        "trace_id": "layer-both"
+      },
+      "all": {
+        "layer": "all",
+        "answer": "创造与秩序不是对立项，而是同一自组织过程的两个投影。①秩序是创造的沉淀物：任何创造都借用既有约束（语言、工具、惯例、范式）压缩搜索空间，否则只剩噪声；②创造是秩序的相变机制：秩序靠持续的局部变异避免热寂式僵化。③时间尺度决定观感：短程看创造像破坏规则，中程看是“创造→制度化→再创造”的循环，长程看二者是同一过程的结构面与过程面。④判据不是“新不新”，而是可生成性：好的创造提高系统的生成能力而非仅增加熵，好的秩序降低协调成本而不掐灭变异源。⑤两种病理对称：秩序过强→脆性僵化，创造过强→无法积累。⑥实践含义：秩序应约束“边界与接口”而非规定“内容”，并保留冗余与多样性作为创造的燃料。",
+        "answer_sha": "26aacf743096c4fd",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "",
+        "trace_id": "layer-all"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "policy": "",
+      "route_goal": "",
+      "answer": "直接回答：直接回答\n\n整合后的回答：\n- 直接回答\n\n已确定：\n- 直接回答\n\n未判定/空白：\n- 本层为第0层、第1圈，尚需先建立可描述的关系框架，优先性问题留待框架稳固后再议。\n- 定义未收敛会污染后续推演，需在下一层单独展开定义辨析。\n- 涉及规范性问题，超出本层描述性任务的范围。\n\n保留张力：\n- 暂无\n\n残余风险：\n- 抽象层次偏高，落回具体领域时需重新加权\n- 跨域类比可能掩盖不同系统中机制的真实差异\n- '可生成性'判据本身缺少可操作度量\n\n证伪条件：若指定具体领域（如艺术创作、科学范式、制度设计、生物演化）并给出该域约束，答案重心需重排；若某类系统中实证显示创造与秩序确为零和而非互补，则需放弃'两投影'框架。",
+      "answer_sha": "893beda65575e5a8",
+      "answer_source": "v2_composer",
+      "answer_status": "v2_composed_unverified",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "status": "partial_route",
+      "contract": {},
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "groups": {
+          "整合后的回答": {
+            "ok": true,
+            "hit": "整合",
+            "keywords": [
+              "整合",
+              "整体",
+              "收束",
+              "归纳"
+            ]
+          },
+          "保留的张力/未判定": {
+            "ok": true,
+            "hit": "张力",
+            "keywords": [
+              "张力",
+              "悬置",
+              "未判定",
+              "未知"
+            ]
+          },
+          "残余风险": {
+            "ok": true,
+            "hit": "残余",
+            "keywords": [
+              "残余",
+              "风险",
+              "未交代"
+            ]
+          },
+          "证伪条件": {
+            "ok": true,
+            "hit": "证伪",
+            "keywords": [
+              "证伪",
+              "反例",
+              "推翻"
+            ]
+          }
+        },
+        "coverage": 1.0,
+        "missing": [],
+        "checked_chars": 316,
+        "note": "契约覆盖审计；不证明答案真实/正确"
+      },
+      "completed_at": "2026-11-09T00:20:03",
+      "trace_id": "route"
+    },
+    "convergence_answer": {},
+    "stop_answer": {},
+    "final": {
+      "answer": "直接回答：直接回答\n\n整合后的回答：\n- 直接回答\n\n已确定：\n- 直接回答\n\n未判定/空白：\n- 本层为第0层、第1圈，尚需先建立可描述的关系框架，优先性问题留待框架稳固后再议。\n- 定义未收敛会污染后续推演，需在下一层单独展开定义辨析。\n- 涉及规范性问题，超出本层描述性任务的范围。\n\n保留张力：\n- 暂无\n\n残余风险：\n- 抽象层次偏高，落回具体领域时需重新加权\n- 跨域类比可能掩盖不同系统中机制的真实差异\n- '可生成性'判据本身缺少可操作度量\n\n证伪条件：若指定具体领域（如艺术创作、科学范式、制度设计、生物演化）并给出该域约束，答案重心需重排；若某类系统中实证显示创造与秩序确为零和而非互补，则需放弃'两投影'框架。",
+      "answer_sha": "893beda65575e5a8",
+      "answer_source": "v2_composer",
+      "answer_status": "v2_composed_unverified",
+      "answer_ready": false,
+      "answer_quality": "unverified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-09T00:20:03",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 2,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-09T00:20:03",
+        "answer_sha": "a5e5852343bcd0bb",
+        "counts": {
+          "candidates": 5,
+          "amps": 4,
+          "threads": 0,
+          "suspensions": 3
+        }
+      },
+      {
+        "seq": 3,
+        "layer": "1",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-09T00:20:03",
+        "answer_sha": "aa4771bfe32f7d9e",
+        "counts": {
+          "candidates": 1,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 4,
+        "layer": "both",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-09T00:20:03",
+        "answer_sha": "06013e2c9eaa2633",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 5,
+        "layer": "all",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-09T00:20:03",
+        "answer_sha": "26aacf743096c4fd",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 6,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-09T00:20:03",
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "answer_sha": "893beda65575e5a8"
+      }
+    ],
+    "trace_n": 6,
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "built_at": "2026-11-09T00:20:03"
+  },
+  "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+  ],
+  "solve_decision": {},
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 316,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "fail"
+    },
+    "ai": {},
+    "human": {},
+    "authority": "deterministic_rubric",
+    "human_signoff_required": true,
+    "status": "fail",
+    "note": "AI/规则结果不是真值；人类签署最高权"
+  },
+  "artifact_trace": {},
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 316,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "fail"
+      },
+      "ai": {},
+      "human": {},
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "status": "fail",
+      "note": "AI/规则结果不是真值；人类签署最高权"
+    },
+    "ai": {
+      "status": "not_run",
+      "note": "该产物未进入AI双评批次"
+    },
+    "benchmark": {
+      "status": "not_matched",
+      "note": "该产物未匹配到基准记录"
+    }
+  },
+  "output_mode": "",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "signed",
+  "reviewer": "aL",
+  "label": "partial",
+  "comment": "很好，还可以继续完善",
+  "signed_at": "2026-11-09T03:12:21",
+  "trusted_timestamp": {
+    "status": "rfc3161_verified",
+    "trusted": true,
+    "provider": "rfc3161",
+    "timestamp_utc": "2026-11-08T19:12:22+00:00",
+    "tsa_url": "https://freetsa.org/tsr",
+    "chain_ok": true,
+    "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验"
+  },
+  "signature": {
+    "alg": "ed25519-human",
+    "key_id": "cdaf44bdf79f462f",
+    "reviewer_hash": "0ee102f67c209e6c"
+  },
+  "human_quality": "human_partial",
+  "human_ready": false,
+  "record_hash": "7d4ec2c5638de58b0ce61bc0394d56807f0ce69fa130d22a1a241eb379363b47"
+}
