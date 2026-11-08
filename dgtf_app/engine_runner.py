@@ -608,7 +608,9 @@ _SKIP_LINE_LIMIT = 30000  # 兜底：留痕若异常没打完结束标记，防�
 
 
 def _filter_lines(text: str, st: dict) -> tuple[str, int]:
-    """按行过滤；st 跨增量持有 {'skip','kind','n'}。返回 (保留文本, 折叠行数)。"""
+    """完整日志模式：不再折叠留痕 / ing·view 全文 / [tok]。
+    用户要求 App 能看到引擎完整运行过程；保留 st 参数做兼容。"""
+    return (text, 0)
     out: list[str] = []
     hidden = 0
     lines = text.split("\n")
@@ -1258,10 +1260,11 @@ def read_layers(tid: str) -> dict | None:
             raw = path.read_text(encoding="utf-8", errors="replace")
         except OSError:
             raw = ""
-    # 与 read_log 同一把过滤器（丢留痕 / ing·view 全文框 / [tok] 读数行）
-    filtered, hidden = _filter_lines(raw, {"skip": False, "kind": None, "n": 0})
-    parts = layers.split_log(filtered)       # 显示用：不含 [tok]
-    parts_raw = layers.split_log(raw)        # 统计用：含 [tok]，能按层算增量
+    # 用户要求完整内容：层面板直接用原始日志切层（不再丢留痕/ing·view/[tok]）。
+    # 统计仍用 raw；hidden 只作为兼容字段。
+    parts = layers.split_log(raw)
+    parts_raw = parts
+    hidden = 0
     md = oi.read_body(task["output_name"]) if task.get("output_name") else ""
     calls, tokens = parse_tok(raw)
 
@@ -1281,10 +1284,13 @@ def read_layers(tid: str) -> dict | None:
         if _n not in _since and parts.get(_n, "").strip():
             _since[_n] = _now
 
-    _stats = layers.layer_stats(filtered, md)
+    _stats = layers.layer_stats(raw, md)
     for _n in layers.LAYER_NAMES:
         _stats[_n]["tokens"] = seg_tok.get(_n, 0)
         _stats[_n]["since"] = _since.get(_n)
+        if done and not str(parts.get(_n, "")).strip():
+            parts[_n] = ("⏭ 本层未执行：早停/路由跳过（原因见总运行日志）\n")
+            _stats[_n]["skipped"] = True
 
     _id_map = {"0": "修行", "1": "研究", "both": "对撞", "all": "元"}
     return {
