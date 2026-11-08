@@ -73,6 +73,14 @@ def run(question: str, cfg: dict, *, run_id: str = "") -> dict:
                 evidence_text = "【视觉预检】\n" + _vision_text[:3000]
         except Exception:  # noqa: BLE001
             _vision_text = ""
+    # 模型原生 tool_calls 循环（search/fetch）；失败不阻断规则预检。
+    _tool_run = {"content": "", "trace": [], "used": False}
+    try:
+        from dgtf_v2.runtime import V2ToolAgent
+        _tool_run = V2ToolAgent(llm, web).run(q, max_turns=2)
+    except Exception as _te:  # noqa: BLE001
+        _tool_run = {"content": "", "trace": [], "used": False,
+                     "error": "%s: %s" % (type(_te).__name__, _te)}
     hits = []
     fact_card = None
     fact_hint = ""
@@ -121,6 +129,16 @@ def run(question: str, cfg: dict, *, run_id: str = "") -> dict:
             evidence_text = ""
             fact_hint = ""
             fact_card = None
+    if _tool_run.get("content"):
+        evidence_text = (evidence_text + "\n【工具代理结论】\n" +
+                         str(_tool_run["content"])[:3000]).strip()
+    try:
+        from dgtf_v2.v2_playbook import inject as _pb_inject
+        _pb = _pb_inject(q)
+        if _pb:
+            evidence_text = (evidence_text + "\n" + _pb).strip()
+    except Exception:  # noqa: BLE001
+        _pb = ""
     order = ["1", "0", "1", "both", "all"]
     try:
         from dgtf_v2.layer_state_machine import LayerScheduler
@@ -144,7 +162,53 @@ def run(question: str, cfg: dict, *, run_id: str = "") -> dict:
         except Exception:  # noqa: BLE001
             _resume = {}
     _executor = V2StandaloneLayerExecutor(llm)
-    plane = V2ExecutionPlane(_executor, layer_scheduler=ls)
+    _auto_adjustments = []
+    _ck_dir = ROOT / "dgtf_memory" / "v2_ckpt"
+    _ck_dir.mkdir(parents=True, exist_ok=True)
+    _ck_path = _ck_dir / (rid + ".json")
+
+    def _on_layer(entry, results, plan_obj):
+        # 自动模式运行期逐项调整：预算/进度/质量代理
+        try:
+            from dgtf_v2.mode_fusion import dynamic_adjust
+            _prog = {
+                "quality_proxy": min(1.0, len(results) / 4.0),
+                "layers_done": len(results), "layers_total": len(plan_obj.order),
+                "tokens_used": int(llm.total_tokens),
+                "token_budget": int(cfg.get("max_tokens") or 0),
+            }
+            _adj = dynamic_adjust(_auto, _prog)
+            _patch = dict(_adj.get("patch") or {})
+            if _patch:
+                if _patch.get("web") is False:
+                    web.enabled = False
+                if _patch.get("cap_rounds"):
+                    for _e in plan_obj.order:
+                        if _e not in results:
+                            plan_obj.rounds[_e] = 1
+                if _patch.get("rounds_extra"):
+                    for _e in plan_obj.order:
+                        if _e not in results:
+                            plan_obj.rounds[_e] = max(1, int(plan_obj.rounds.get(_e, 1)) + 1)
+            _auto_adjustments.append({"layer": entry, "action": _adj.get("action"),
+                                      "reason": str(_adj.get("reason") or "")[:300],
+                                      "patch": _patch})
+        except Exception:  # noqa: BLE001
+            pass
+        # 层内检查点：保存当前已完成层，支持 resume
+        try:
+            _ck_path.write_text(json.dumps({
+                "schema": "dgtf.v2_layer_ckpt.v1", "id": rid,
+                "question": q, "order": list(plan_obj.order),
+                "rounds": dict(plan_obj.rounds),
+                "views": {k: v for k, v in results.items()},
+                "completed": list(results.keys()),
+                "saved_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+            }, ensure_ascii=False, indent=1), encoding="utf-8")
+        except Exception:  # noqa: BLE001
+            pass
+
+    plane = V2ExecutionPlane(_executor, layer_scheduler=ls, on_layer=_on_layer)
     out = plane.run(plan, ctx_extra={"evidence_text": evidence_text,
                                     "fact_hint": fact_hint,
                                     "images": _images},
@@ -220,6 +284,9 @@ def run(question: str, cfg: dict, *, run_id: str = "") -> dict:
                       "urls": [str(h.get("url") or "") for h in hits if h.get("url")][:20]},
         "vision": {"images": list(_images), "description": _vision_text},
         "auto_mode": _auto,
+        "auto_adjustments": list(_auto_adjustments),
+        "tool_trace": list(_tool_run.get("trace") or []),
+        "tool_agent_content": str(_tool_run.get("content") or "")[:3000],
         "web_usage": {"search_calls": int(getattr(web, "calls", 0) or 0),
                       "fetch_calls": int(getattr(web, "fetch_calls", 0) or 0),
                       "fails": int(getattr(web, "fails", 0) or 0)},
@@ -285,6 +352,10 @@ def run(question: str, cfg: dict, *, run_id: str = "") -> dict:
     try:
         from dgtf_v2.standalone_caps import apply as _apply_caps
         _apply_caps(doc, cfg)
+        from dgtf_v2.v2_playbook import learn as _pb_learn
+        doc["playbook"] = _pb_learn(q, doc)
+    except Exception as _cap_e:  # noqa: BLE001
+        doc["capabilities_error"] = "%s: %s" % (type(_cap_e).__name__, _cap_e)
     except Exception as _cap_e:  # noqa: BLE001
         doc["capabilities_error"] = "%s: %s" % (type(_cap_e).__name__, _cap_e)
     out_dir = Path(str((cfg.get("output") or {}).get("save_dir") or "outputs"))

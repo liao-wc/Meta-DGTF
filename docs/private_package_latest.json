@@ -1,9 +1,9 @@
 {
   "ok": true,
   "path": "release_private\\dgtf_update_2.4.1.zip",
-  "bytes": 75206023,
-  "sha256": "e3fa17c716da56cb3adeaddbc6848799950ae5bb889601910e9a43da7603d626",
-  "files": 1408,
+  "bytes": 75209241,
+  "sha256": "372d781d827c03038fec3f3460d8e6096902bceaa751aeebe386ee7106d839fa",
+  "files": 1409,
   "engine": "V2.4.1",
   "public": false
 }

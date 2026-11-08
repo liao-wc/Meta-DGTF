@@ -135,10 +135,44 @@ class V2LLM:
                                   timeout=self.timeout)
         return self._client
 
+    def chat(self, messages, temperature: float = 0.2,
+             max_tokens: int = 1200, tools=None, tool_choice=None,
+             json_mode: bool = False, return_message: bool = True):
+        """多轮消息 API：供原生 tool_calls 循环使用。"""
+        self.total_calls += 1
+        req = {"model": self.model, "messages": list(messages or []),
+               "temperature": float(temperature),
+               "max_tokens": int(max_tokens or 1200)}
+        if tools:
+            req["tools"] = list(tools)
+            if tool_choice:
+                req["tool_choice"] = tool_choice
+        if json_mode:
+            req["response_format"] = {"type": "json_object"}
+        if self.thinking in ("on", "enabled", "true", "1"):
+            req["extra_body"] = {"thinking": {"type": "enabled"}}
+        elif self.thinking in ("off", "disabled", "false", "0"):
+            req["extra_body"] = {"thinking": {"type": "disabled"}}
+        resp = self._get_client().chat.completions.create(**req)
+        try:
+            u = getattr(resp, "usage", None)
+            pt = int(getattr(u, "prompt_tokens", 0) or 0)
+            ct = int(getattr(u, "completion_tokens", 0) or 0)
+            self.prompt_tokens += pt
+            self.completion_tokens += ct
+            self.total_tokens += int(getattr(u, "total_tokens", pt + ct) or (pt + ct))
+        except Exception:  # noqa: BLE001
+            pass
+        msg = resp.choices[0].message
+        if return_message:
+            return msg
+        return str(getattr(msg, "content", "") or "")
+
     def call(self, system: str, user: str, temperature: float = 0.6,
              max_tokens: int = 1600, json_mode: bool = False,
              stage: str | None = None, cost_stage: str | None = None,
-             images=None, tools=None, tool_choice=None, **kwargs):
+             images=None, tools=None, tool_choice=None,
+             return_message=False, **kwargs):
         self.total_calls += 1
         _user = str(user or "")
         if images:
@@ -173,8 +207,10 @@ class V2LLM:
         resp = self._get_client().chat.completions.create(**req)
         content = ""
         try:
-            content = str(resp.choices[0].message.content or "")
+            _msg = resp.choices[0].message
+            content = str(_msg.content or "")
         except Exception:  # noqa: BLE001
+            _msg = None
             content = ""
         try:
             u = getattr(resp, "usage", None)
@@ -185,4 +221,93 @@ class V2LLM:
             self.total_tokens += int(getattr(u, "total_tokens", pt + ct) or (pt + ct))
         except Exception:  # noqa: BLE001
             pass
+        if return_message:
+            return _msg
         return content
+
+
+class V2ToolAgent:
+    """模型原生 tool_calls 循环：search / fetch。"""
+
+    TOOLS = [
+        {"type": "function", "function": {
+            "name": "web_search",
+            "description": "联网搜索，返回带 URL 的证据片段",
+            "parameters": {"type": "object", "properties": {
+                "query": {"type": "string"},
+                "max_n": {"type": "integer", "default": 6}},
+                "required": ["query"]}}},
+        {"type": "function", "function": {
+            "name": "web_fetch",
+            "description": "抓取单个 URL 的正文",
+            "parameters": {"type": "object", "properties": {
+                "url": {"type": "string"}}, "required": ["url"]}}},
+    ]
+
+    def __init__(self, llm, web):
+        self.llm = llm
+        self.web = web
+        self.trace = []
+
+    def _exec(self, name: str, args: dict) -> str:
+        import json as _j
+        try:
+            if name == "web_search":
+                hits, status = self.web.search(str(args.get("query") or ""),
+                                               int(args.get("max_n") or 6))
+                self.trace.append({"tool": name, "args": args, "status": status,
+                                   "n": len(hits)})
+                return _j.dumps({"status": status, "results": hits[:8]},
+                                ensure_ascii=False)
+            if name == "web_fetch":
+                page = self.web.fetch(str(args.get("url") or ""))
+                self.trace.append({"tool": name, "args": args,
+                                   "status": "ok" if page else "empty"})
+                return _j.dumps(page, ensure_ascii=False)
+        except Exception as exc:  # noqa: BLE001
+            self.trace.append({"tool": name, "error": str(exc)[:200]})
+            return _j.dumps({"error": str(exc)[:200]})
+        return _j.dumps({"error": "unknown_tool"})
+
+    def run(self, question: str, max_turns: int = 3) -> dict:
+        import json as _j
+        if not getattr(self.web, "enabled", False):
+            return {"content": "", "trace": [], "used": False}
+        system = ("你是 V2 工具型研究代理。需要外部事实时调用 web_search/web_fetch；"
+                  "最后用简洁中文给出证据要点，不要编造。")
+        messages = [
+            {"role": "system", "content": system},
+            {"role": "user", "content": str(question or "")},
+        ]
+        for _ in range(max(1, int(max_turns))):
+            msg = self.llm.chat(
+                messages, 0.2, 1200,
+                tools=self.TOOLS, tool_choice="auto", return_message=True)
+            if msg is None:
+                break
+            calls = getattr(msg, "tool_calls", None) or []
+            if not calls:
+                return {"content": str(getattr(msg, "content", "") or ""),
+                        "trace": self.trace, "used": bool(self.trace)}
+            messages.append({"role": "assistant", "content": "",
+                             "tool_calls": [{
+                                 "id": str(c.id), "type": "function",
+                                 "function": {"name": c.function.name,
+                                              "arguments": c.function.arguments}}
+                                 for c in calls]})
+            for c in calls:
+                try:
+                    _args = _j.loads(c.function.arguments or "{}")
+                except Exception:  # noqa: BLE001
+                    _args = {}
+                messages.append({"role": "tool", "tool_call_id": str(c.id),
+                                 "content": self._exec(str(c.function.name), _args)})
+        # 工具轮次用尽：再要一次最终综合（不再给工具）。
+        try:
+            msg = self.llm.chat(messages, 0.2, 1200, tools=None,
+                                return_message=True)
+            return {"content": str(getattr(msg, "content", "") or ""),
+                    "trace": self.trace, "used": bool(self.trace), "final": True}
+        except Exception as exc:  # noqa: BLE001
+            return {"content": "", "trace": self.trace, "used": bool(self.trace),
+                    "error": str(exc)[:200]}
