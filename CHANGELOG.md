@@ -1,4 +1,5 @@
 【App 2.4.1（2026-11-07，PATCH · 私有冻结）】
+【巡检修复】/api/status/activity 缓存 2s→30s，降低全检查冷读超时。
 【主题】外部验证层生成时完成（规则/AI双评/外部基准/DSH总验证/产物自评）后进入人类签署。
 【改动】新增 DSH 总验证独立页/库/配置；全局截图热键；库最新入库排序与来源链接；人类签署答案摘要绑定。
 【验证】fidelity_gate 367/367；acceptance 134/134；私有包 release_private/dgtf_update_2.4.1.zip。
