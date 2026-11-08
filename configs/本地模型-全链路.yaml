@@ -19,11 +19,11 @@ all_on: false
 max_tokens: 2000000
 scheduler:
   v2:
-    enabled: true
+    enabled: false
     shadow: true
     mode: takeover
-    execution_plane: native
-    standalone_native: true
+    execution_plane: 'off'
+    standalone_native: false
     v1_prompts: true
     md_template: legacy
     prompt_retry: true

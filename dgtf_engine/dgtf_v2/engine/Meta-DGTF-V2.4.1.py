@@ -34044,6 +34044,7 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
     except Exception:  # noqa: BLE001
         pass
     # ★ 发布前审计 + 正式发布：staging 通过才出现正式产物
+    _pub = None
     try:
         from dgtf_v2.publication import publish_stage_dir as _psd
         _pub = _psd(d, _final_dir, md)
@@ -34087,6 +34088,27 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
                 pass
         else:
             print("❌ 发布前审计未通过，产物保留在 staging：" + str(d))
+    except Exception:  # noqa: BLE001
+        pass
+    # ★ 兜底发布：某些 Windows 文件锁/旧进程会让 publish_stage_dir 静默失败。
+    #   staging 审计 pass 时，直接 copy2 到正式目录，保证 App 一定能找到产物。
+    try:
+        _stage_audit = d / (md.stem + ".audit.json")
+        _audit_ok = False
+        if _stage_audit.is_file():
+            _audit_ok = (json.loads(_stage_audit.read_text(encoding="utf-8"))
+                         .get("status") == "pass")
+        if (not _pub or not _pub.get("published")) and _audit_ok:
+            import shutil as _sh
+            _final_dir.mkdir(parents=True, exist_ok=True)
+            for _f in list(d.iterdir()):
+                if not _f.is_file():
+                    continue
+                _dst = _final_dir / _f.name
+                if _dst.exists():
+                    _dst = _final_dir / (_f.stem + ".dup" + _f.suffix)
+                _sh.copy2(str(_f), str(_dst))
+            md = _final_dir / md.name
     except Exception:  # noqa: BLE001
         pass
     print(f"📁 已保存: {md}")

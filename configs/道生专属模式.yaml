@@ -152,9 +152,9 @@ output:
 # ---- V2 影子调度：只观察、不改变执行；让 V2 面板持续有真实事件 ----
 scheduler:
   v2:
+    enabled: false
     shadow: true
     eml_path: dgtf_memory/v2_events.jsonl
-    # [B] V2 外层调度 + V1 单层后端：V2 拥有 order/rounds/composer，
-    # V1 _run_layer 保留四层内部逻辑不变。
+    # [V1] 回到 V1 完整生成链：关闭 V2 执行平面（adapter 也不启用）。
     standalone_native: false
-    execution_plane: "adapter"
+    execution_plane: "off"
