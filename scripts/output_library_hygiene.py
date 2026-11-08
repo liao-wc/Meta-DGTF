@@ -108,7 +108,10 @@ def build(limit: int = 80) -> dict:
         "duplicate_archive": _load_json(DOCS / "output_duplicates_archive_latest.json"),
         "test_fixture_restore": _review_summary(DOCS / "test_fixture_restore_latest.json"),
         "answer_ready_false_review": _review_summary(DOCS / "answer_ready_false_review_latest.json"),
+        "answer_ready_false_decisions": _review_summary(DOCS / "answer_ready_false_decisions_latest.json"),
         "abnormal_run_review": _review_summary(DOCS / "abnormal_run_review_latest.json"),
+        "output_scheduler_decision": _load_json(DOCS / "output_scheduler_decision_latest.json"),
+        "release_admission_decision": _load_json(DOCS / "release_admission_decision_latest.json"),
         "decisions": {
             "pack_only": "A_keep_readonly_structured",
             "md_only": "A_keep_legacy",

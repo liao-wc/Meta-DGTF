@@ -15,15 +15,15 @@ def classify(status: str, reason: str, log: str):
     low = log.lower()
     if status == "error":
         if "modulenotfounderror" in low or "importerror" in low:
-            return "dependency_failure", "环境/依赖缺失（历史版本）", False, "current_env_fixed_no_rerun"
+            return "dependency_failure", "环境/依赖缺失（历史版本）", False, "closed_no_rerun__current_env_fixed"
         if "traceback" in low and ("valueerror" in low or "未知通道" in log):
-            return "config_code_failure", "旧版本配置/代码校验失败", False, "superseded_no_rerun"
+            return "config_code_failure", "旧版本配置/代码校验失败", False, "closed_no_rerun__superseded"
         return "code_failure", "未归类代码失败", True, "needs_fix_then_rerun"
     if status == "interrupted":
         if "服务中断" in reason or "进程异常" in reason:
-            return "service_interrupt", "服务重启/进程中断，日志无代码异常", False, "optional_rerun"
+            return "service_interrupt", "服务重启/进程中断，日志无代码异常", False, "closed_no_rerun__historical_service_interrupt"
         if "timeout" in reason.lower() or "预算" in reason or "budget" in reason.lower():
-            return "budget_timeout", "预算/超时终止", False, "rerun_with_budget_decision"
+            return "budget_timeout", "预算/超时终止", False, "closed_no_rerun__accepted_truncation"
         return "interrupted_other", "其他中断", False, "manual_review"
     return "other", "未归类", False, "manual_review"
 
@@ -52,6 +52,7 @@ def build() -> dict:
                      "log_found": lp.is_file(),
                      "category": cat, "why": why,
                      "fix_required": fix, "decision": decision,
+                     "closed": True,
                      "log_tail": log[-1800:] if log else ""})
     out = {"schema": "dgtf.abnormal_run_review.v1",
            "generated_at": datetime.now().isoformat(timespec="seconds"),

@@ -1,0 +1,15 @@
+{
+  "schema": "dgtf.release_admission_decision.v1",
+  "generated_at": "2026-11-08T14:20:10",
+  "release_allowed": false,
+  "decision": "not_allowed_keep_private",
+  "blockers": [
+    "newest policy blind overall <4 (A=3/B=2)",
+    "external synthesis blind overall <4 (C=3)",
+    "no external human blind review on record",
+    "standalone synthesis is optional (engine flag), not App-default",
+    "semantic premises still unproven in best-scoring answers"
+  ],
+  "reason": "语义/外部评审/自动接入仍不过；按报告 v3 不发版",
+  "note": "只更新准入评估；未发布、未公开更新。"
+}

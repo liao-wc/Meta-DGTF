@@ -3,6 +3,31 @@
   "results": [
     {
       "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261108_141833",
+      "run_id": "20261108_141833",
+      "question": "1+1等于几？",
+      "answer_excerpt": "1+1 等于 2。",
+      "mode": "current",
+      "status": "pass",
+      "authority": "ai_dual_review",
+      "deterministic_status": "pass",
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案正确给出1+1=2，直接解决了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案正确给出1+1等于2，直接解决了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-11-08T14:19:12"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
       "case_id": "20261108_140646",
       "run_id": "20261108_140646",
       "question": "1+1等于几？",
@@ -584,8 +609,8 @@
   ],
   "summary": {
     "status": "ready",
-    "n": 32,
+    "n": 33,
     "source": "rules at generation"
   },
-  "updated_at": "2026-11-08T14:07:16"
+  "updated_at": "2026-11-08T14:19:12"
 }

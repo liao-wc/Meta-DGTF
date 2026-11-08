@@ -1,0 +1,2874 @@
+{
+  "schema": "dgtf.answer_ready_false_decisions.v1",
+  "generated_at": "2026-11-08T14:19:53",
+  "total": 353,
+  "decisions_by_category": [
+    {
+      "category": "contract_missing",
+      "n": 130,
+      "decision": "keep_unverified__future_contract_gate"
+    },
+    {
+      "category": "no_reason",
+      "n": 79,
+      "decision": "annotate_missing_reason__no_rerun"
+    },
+    {
+      "category": "external_unverified",
+      "n": 61,
+      "decision": "external_review_queue__no_status_flip"
+    },
+    {
+      "category": "empty_answer",
+      "n": 29,
+      "decision": "historical_keep_unverified__no_auto_rewrite"
+    },
+    {
+      "category": "process_unverified",
+      "n": 27,
+      "decision": "keep_unverified__future_process_gate"
+    },
+    {
+      "category": "budget_truncated",
+      "n": 10,
+      "decision": "accepted_truncated__no_rerun"
+    },
+    {
+      "category": "answer_shape",
+      "n": 10,
+      "decision": "keep_unverified__future_answer_quality"
+    },
+    {
+      "category": "evidence_layers",
+      "n": 7,
+      "decision": "keep_unverified__future_evidence_gate"
+    }
+  ],
+  "policy": "全部保留 unverified；不批量翻真；历史错误不重跑；未来用对应 gate 防回归。",
+  "records": [
+    {
+      "run_id": "20261022_182242",
+      "file": "20261022_183329_用一句话说明元DGTF的修行层作用.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261022_184514",
+      "file": "20261022_185552_DeepSeekAPI的base.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261023_210924",
+      "file": "20261023_211218_用一句话说明四层推理系统的最小可行闭环是.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261023_080509",
+      "file": "20261023_V2.2.0_full_baseline_replay.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261024_072111",
+      "file": "20261024_072943_Python中len函数返回什么.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261024_073037",
+      "file": "20261024_073909_Python中len函数的返回值是.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261024_074952",
+      "file": "20261024_075807_如何决定一个四层推理系统先优化哪一层.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261024_082820",
+      "file": "20261024_083648_Python中len函数的作用是什.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261024_160020",
+      "file": "20261024_163141_DeepSeekV41Flash.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261025_051140",
+      "file": "20261025_051705_11等于几.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261025_123505",
+      "file": "20261025_125104_光在水中传播的速度是多少.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261025_134620",
+      "file": "20261025_135045_在城市热岛研究中应该优先补观测还是优先.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261025_150633",
+      "file": "20261025_150956_为什么飞机在起飞前要除冰.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261025_150633",
+      "file": "20261025_151003_在选择保温材料时应该优先考虑导热系数还是.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261025_155311",
+      "file": "20261025_161052_长江的长度是多少千米.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261025_155312",
+      "file": "20261025_161055_珠穆朗玛峰的海拔是多少米.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261025_201520",
+      "file": "20261025_202810_为什么冬天的静电现象比夏天更常见.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261025_225121",
+      "file": "20261025_230757_这座中字形汉墓藏着什么.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261026_003804",
+      "file": "20261026_005148_扩内需与新质生产力会改变哪些行业.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261026_070157",
+      "file": "20261026_071039_为什么在高原上煮饭更容易夹生.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261026_075742",
+      "file": "20261026_080125_为什么海水是咸的.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261026_091321",
+      "file": "20261026_091917_以下哪项属于可再生能源A煤炭B.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261026_095654",
+      "file": "20261026_100307_AIAgent会先取代哪类工作.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261026_141120",
+      "file": "20261026_143628_新衰老时钟筛出关键基因动物实验中寿.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261026_165604",
+      "file": "20261026_170458_部分血液蛋白水平与前列腺癌风险相关，这项.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261026_183344",
+      "file": "20261026_183807_2024年末我国外汇储备余额是多少亿美元.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261026_185504",
+      "file": "20261026_185946_缓解社交焦虑AI效果接近人类治疗师这.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261027_203401",
+      "file": "20261027_203744_HTTP426状态码表示什么.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261027_210147",
+      "file": "20261027_210635_HTTP428状态码表示什么.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261029_113656",
+      "file": "20261029_113915_极端天气为什么越来越频繁.packed.json",
+      "category": "process_unverified",
+      "decision": "keep_unverified__future_process_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261030_033131",
+      "file": "20261030_033138_HTTP404状态码表示什么.packed.json",
+      "category": "process_unverified",
+      "decision": "keep_unverified__future_process_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261030_192114",
+      "file": "20261030_192518_1+1等于几？.packed.json",
+      "category": "budget_truncated",
+      "decision": "accepted_truncated__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261101_125259",
+      "file": "20261101_125659_前三季度规上工业企业利润同比增长155.packed.json",
+      "category": "process_unverified",
+      "decision": "keep_unverified__future_process_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261101_142754",
+      "file": "20261101_143046_生态环境部发布中国应对气候变化的政策与.packed.json",
+      "category": "evidence_layers",
+      "decision": "keep_unverified__future_evidence_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261101_210531",
+      "file": "20261101_210941_20261101版本探针33等于几.packed.json",
+      "category": "evidence_layers",
+      "decision": "keep_unverified__future_evidence_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261101_210958",
+      "file": "20261101_211802_水的沸点在标准大气压下是多少摄氏度.packed.json",
+      "category": "empty_answer",
+      "decision": "historical_keep_unverified__no_auto_rewrite",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261101_232537",
+      "file": "20261101_232812_下一个改变生活的科技是什么.packed.json",
+      "category": "evidence_layers",
+      "decision": "keep_unverified__future_evidence_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261101_233256",
+      "file": "20261101_233620_记忆到底存储在大脑的哪里.packed.json",
+      "category": "evidence_layers",
+      "decision": "keep_unverified__future_evidence_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261102_065321",
+      "file": "20261102_071359_2025年全球主要经济体的GDP增速分别.packed.json",
+      "category": "evidence_layers",
+      "decision": "keep_unverified__future_evidence_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261102_190207",
+      "file": "20261102_191805_考古工作“十五五”规划将重点推进哪些项目.packed.json",
+      "category": "budget_truncated",
+      "decision": "accepted_truncated__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261103_065417",
+      "file": "20261103_070416_为什么城市热岛效应在夜间比白天更明显.packed.json",
+      "category": "process_unverified",
+      "decision": "keep_unverified__future_process_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261103_070210",
+      "file": "20261103_071430_11月3日火木伴月天象如何观测.packed.json",
+      "category": "budget_truncated",
+      "decision": "accepted_truncated__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261103_130238",
+      "file": "20261103_130938_最具有价值的AI应用场景有哪些.packed.json",
+      "category": "process_unverified",
+      "decision": "keep_unverified__future_process_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261103_133537",
+      "file": "20261103_134214_成本字段验证22等于几.packed.json",
+      "category": "evidence_layers",
+      "decision": "keep_unverified__future_evidence_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261103_144926",
+      "file": "20261103_145610_V22126自反馈信号验证22.packed.json",
+      "category": "evidence_layers",
+      "decision": "keep_unverified__future_evidence_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261104_005942",
+      "file": "20261104_010923_研发是否允许使用外部云API处理非敏.packed.json",
+      "category": "process_unverified",
+      "decision": "keep_unverified__future_process_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261104_010955",
+      "file": "20261104_012039_质量重试是否应从事实题扩展到推理题.packed.json",
+      "category": "budget_truncated",
+      "decision": "accepted_truncated__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261104_012537",
+      "file": "20261104_012923_DGTF深度分析应保留独立dgtf.packed.json",
+      "category": "process_unverified",
+      "decision": "keep_unverified__future_process_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261104_013944",
+      "file": "20261104_014942_EML的元认知记忆是否应影响laye.packed.json",
+      "category": "process_unverified",
+      "decision": "keep_unverified__future_process_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261104_020235",
+      "file": "20261104_020648_产物索引继续签名缓存还是改为增量索引.packed.json",
+      "category": "process_unverified",
+      "decision": "keep_unverified__future_process_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261104_022848",
+      "file": "20261104_023254_DSH守护巡检间隔应固定还是自适应.packed.json",
+      "category": "process_unverified",
+      "decision": "keep_unverified__future_process_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261104_024441",
+      "file": "20261104_024853_EML应继续学习调度策略还是扩展到认.packed.json",
+      "category": "process_unverified",
+      "decision": "keep_unverified__future_process_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261104_024923",
+      "file": "20261104_025316_远程访问默认开放还是显式白名单.packed.json",
+      "category": "process_unverified",
+      "decision": "keep_unverified__future_process_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261104_030331",
+      "file": "20261104_031339_App是否应内置本地模型下载与校验.packed.json",
+      "category": "budget_truncated",
+      "decision": "accepted_truncated__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261104_031359",
+      "file": "20261104_032434_决策备忘是否应支持Markdown导.packed.json",
+      "category": "budget_truncated",
+      "decision": "accepted_truncated__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261104_032611",
+      "file": "20261104_032953_App静态资源应使用构建产物还是手工维.packed.json",
+      "category": "process_unverified",
+      "decision": "keep_unverified__future_process_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261104_033952",
+      "file": "20261104_034859_报告是否应强制引用evidence_i.packed.json",
+      "category": "budget_truncated",
+      "decision": "accepted_truncated__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261104_052923",
+      "file": "20261104_053142_本地推理链路应继续使用torch还是.packed.json",
+      "category": "process_unverified",
+      "decision": "keep_unverified__future_process_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261104_231127",
+      "file": "20261104_233432_濡備綍鐞嗚В鍒涢犱笌绉簭鐨勫叧绯伙紵.packed.json",
+      "category": "empty_answer",
+      "decision": "historical_keep_unverified__no_auto_rewrite",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_122840",
+      "file": "20261105_122901_路由矩阵验收-dialectic_asc.packed.json",
+      "category": "empty_answer",
+      "decision": "historical_keep_unverified__no_auto_rewrite",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_122916",
+      "file": "20261105_122941_路由矩阵验收-descend.packed.json",
+      "category": "empty_answer",
+      "decision": "historical_keep_unverified__no_auto_rewrite",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_122948",
+      "file": "20261105_123010_路由矩阵验收-ascend.packed.json",
+      "category": "empty_answer",
+      "decision": "historical_keep_unverified__no_auto_rewrite",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_123018",
+      "file": "20261105_123043_路由矩阵验收-dialectic_des.packed.json",
+      "category": "empty_answer",
+      "decision": "historical_keep_unverified__no_auto_rewrite",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_125150",
+      "file": "20261105_125210_访问契约验收.packed.json",
+      "category": "empty_answer",
+      "decision": "historical_keep_unverified__no_auto_rewrite",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_125242",
+      "file": "20261105_125307_访问契约验收2.packed.json",
+      "category": "empty_answer",
+      "decision": "historical_keep_unverified__no_auto_rewrite",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_131801",
+      "file": "20261105_131818_回答契约审计验收.packed.json",
+      "category": "empty_answer",
+      "decision": "historical_keep_unverified__no_auto_rewrite",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_132122",
+      "file": "20261105_132140_回答契约门验收.packed.json",
+      "category": "empty_answer",
+      "decision": "historical_keep_unverified__no_auto_rewrite",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_132502",
+      "file": "20261105_132522_证伪要求验收.packed.json",
+      "category": "empty_answer",
+      "decision": "historical_keep_unverified__no_auto_rewrite",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_134142",
+      "file": "20261105_134202_最终契约门验收.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_150517",
+      "file": "20261105_151418_App 全链路真跑：规则如何影响创新？.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_165211",
+      "file": "20261105_165234_运行状态跳层零成本验证.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_174804",
+      "file": "20261105_174827_路线契约审计验收.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_175715",
+      "file": "20261105_175732_自动policy零成本验证.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_180147",
+      "file": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_205014",
+      "file": "20261105_205035_大螺旋外层零成本验证.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261106_073044",
+      "file": "20261106_073451_宇宙为什么存在.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261106_092325",
+      "file": "20261106_092409_PausedUIE2E.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261106_124639",
+      "file": "20261106_124839_帧栈暂停恢复E2E.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261106_125853",
+      "file": "20261106_130100_帧栈修复后E2E.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261106_130419",
+      "file": "20261106_130455_帧栈settle后E2E.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261106_182411",
+      "file": "20261106_183417_宇宙为什么存在.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "js_final_verify",
+      "file": "js_final_verify_规则如何影响创新.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_082617_7612_4b28fdb2",
+      "file": "run_20261106_082617_7612_4b28fdb2_并发场景A.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_083518_18196_5a5110e4",
+      "file": "run_20261106_083518_18196_5a5110e4_并发场景B.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_084134_5260_ca3db916",
+      "file": "run_20261106_084134_5260_ca3db916_并发B验证.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_084134_7612_97745e85",
+      "file": "run_20261106_084134_7612_97745e85_并发A验证.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_094252_25664_907bb402",
+      "file": "run_20261106_094252_25664_907bb402_MD设计验证.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_095245_23268_b5efc922",
+      "file": "run_20261106_095245_23268_b5efc922_MD分层验证.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_100149_26200_6b23f49b",
+      "file": "run_20261106_100149_26200_6b23f49b_V2报告验证.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_100243_11400_4fcff7ab",
+      "file": "run_20261106_100243_11400_4fcff7ab_V2报告验证2.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_112344_10920_bec1dc08",
+      "file": "run_20261106_112344_10920_bec1dc08_如何降低复杂系统风险.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_112344_11232_5d845c28",
+      "file": "run_20261106_112344_11232_5d845c28_规则与创新如何相互塑造.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_112344_12488_a3085c90",
+      "file": "run_20261106_112344_12488_a3085c90_如何评估一个方案是否可行.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_112344_21900_edfb4aa5",
+      "file": "run_20261106_112344_21900_edfb4aa5_为什么会出现群体极化.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_112344_6380_b0bf1039",
+      "file": "run_20261106_112344_6380_b0bf1039_如何保留退路.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_113003_13916_85cabc72",
+      "file": "run_20261106_113003_13916_85cabc72_如何设计公平的分配机制.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_113003_23380_1294212c",
+      "file": "run_20261106_113003_23380_1294212c_组织如何平衡探索与利用.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_113003_26204_8a08b837",
+      "file": "run_20261106_113003_26204_8a08b837_如何设计可恢复的工作流.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_113003_3840_9d613075",
+      "file": "run_20261106_113003_3840_9d613075_如何在不确定中决策.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_113003_4352_6ec6c605",
+      "file": "run_20261106_113003_4352_6ec6c605_科学理论如何被证伪.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_113003_5512_50ebfb49",
+      "file": "run_20261106_113003_5512_50ebfb49_如何管理长期项目的风险.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_113003_6056_8de055c1",
+      "file": "run_20261106_113003_6056_8de055c1_如何判断理论是否可证伪.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_113616_13152_bdff1cd0",
+      "file": "run_20261106_113616_13152_bdff1cd0_如何设计有效的反馈循环.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_113616_25664_ac6a88a7",
+      "file": "run_20261106_113616_25664_ac6a88a7_如何减少认知偏差.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_113616_25928_2d1c1e7e",
+      "file": "run_20261106_113616_25928_2d1c1e7e_如何平衡探索与利用.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_113616_26736_8c32de29",
+      "file": "run_20261106_113616_26736_8c32de29_城市热岛效应为何夜间更强.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_113616_28092_cad59f88",
+      "file": "run_20261106_113616_28092_cad59f88_如何衡量一个社会的信任水平.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_113616_28512_b54bddbc",
+      "file": "run_20261106_113616_28512_b54bddbc_如何管理复杂项目的风险.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_113616_9168_947afda5",
+      "file": "run_20261106_113616_9168_947afda5_为什么制度会僵化.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_141212_15872_cf19efd2",
+      "file": "run_20261106_141212_15872_cf19efd2_DeepSeekHarness是什么.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_141708_24476_deaae367",
+      "file": "run_20261106_141708_24476_deaae367_如何设计DeepSeekHarnes.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_142101_4784_7bd8bfb7",
+      "file": "run_20261106_142101_4784_7bd8bfb7_桥接验证.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_142147_25292_f7e94740",
+      "file": "run_20261106_142147_25292_f7e94740_桥接验证2.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261107_074733_7984_da7ffa3f",
+      "file": "run_20261107_074733_7984_da7ffa3f_审计三段验证.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261107_074953_2704_9873c2a3",
+      "file": "run_20261107_074953_2704_9873c2a3_五段审计验证.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261107_080836_20488_ad7d3e96",
+      "file": "run_20261107_080836_20488_ad7d3e96_暂存发布验证.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261107_081409_10080_90eeb62c",
+      "file": "run_20261107_081409_10080_90eeb62c_输出调度验证.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261107_083458_4112_e6ba27c9",
+      "file": "run_20261107_083458_4112_e6ba27c9_架构三处一致性验证.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261107_084049_8052_41e3ad62",
+      "file": "run_20261107_084049_8052_41e3ad62_输出模式replace验证.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261107_084204_6608_87eeb60c",
+      "file": "run_20261107_084204_6608_87eeb60c_默认hybrid直接应用验证.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261107_084631_17208_743d174e",
+      "file": "run_20261107_084631_17208_743d174e_模式replace端到端.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261107_084704_22096_0dc20136",
+      "file": "run_20261107_084704_22096_0dc20136_模式full端到端.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261107_084740_3336_f6d7a02d",
+      "file": "run_20261107_084740_3336_f6d7a02d_模式hybrid端到端.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261107_094724_12904_eb5138c0",
+      "file": "run_20261107_094724_12904_eb5138c0_外部验证接入验证.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261107_095618_9244_ce64f6b1",
+      "file": "run_20261107_095618_9244_ce64f6b1_引擎240验证.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261107_110031_8800_ca49420b",
+      "file": "run_20261107_110031_8800_ca49420b_自动验证后进入待签署.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261107_124712_24616_38b3968d",
+      "file": "run_20261107_124712_24616_38b3968d_强追溯验证.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261022_201443",
+      "file": "20261022_202654_Python中len函数的作用.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261023_080509",
+      "file": "20261023_082429_Python中len函数的作用.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261024_070234",
+      "file": "20261024_071023_如何决定一个四层推理系统先优化哪一层.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261024_071108",
+      "file": "20261024_071938_Python中len函数的作用是什.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261024_081519",
+      "file": "20261024_082341_Python中len函数的作用是什.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261024_110135",
+      "file": "20261024_113505_为什么城市热岛效应在夜间比白天更明显.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261025_014011",
+      "file": "20261025_014509_11等于几.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261025_034652",
+      "file": "20261025_041804_为什么城市热岛效应在夜间比白天更明显.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261025_045953",
+      "file": "20261025_050504_11等于几.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261025_050605",
+      "file": "20261025_051032_11等于几.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261025_055032",
+      "file": "20261025_055506_11等于几.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261025_105013",
+      "file": "20261025_105951_为什么城市热岛效应在夜间比白天更明显.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261025_123505",
+      "file": "20261025_124928_在城市热岛研究中应该优先补观测还是优先.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261025_134620",
+      "file": "20261025_135055_为什么冬天的静电现象比夏天更常见.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261025_150634",
+      "file": "20261025_152215_珠穆朗玛峰的海拔是多少米.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261025_152408",
+      "file": "20261025_154501_珠穆朗玛峰的海拔是多少米.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261025_164245",
+      "file": "20261025_165802_黄河的长度是多少千米.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261025_164246",
+      "file": "20261025_165943_AIAgent会先取代哪类工作.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261025_180804",
+      "file": "20261025_182547_2024年中国GDP增速最新数据是多少.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261025_182026",
+      "file": "20261025_183900_首例确凿的黑洞重复潮汐瓦解恒星事件说明了.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261025_212810",
+      "file": "20261025_213215_光在水中传播的速度是多少.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261025_221714",
+      "file": "20261025_222130_中国现行宪法是哪一年颁布的.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261025_230529",
+      "file": "20261025_230918_2024年中国新能源汽车产量是多少万辆.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261025_232057",
+      "file": "20261025_232539_2024年中国贸易顺差是多少亿美元.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261025_234401",
+      "file": "20261025_234802_2024年中国贸易顺差是多少亿美元.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261025_234401",
+      "file": "20261025_234818_我国法定结婚年龄是多少岁.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261026_002120",
+      "file": "20261026_003642_扩内需与新质生产力会改变哪些行业.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261026_004504",
+      "file": "20261026_005109_奥林匹克五环的颜色有哪几种.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261026_015431",
+      "file": "20261026_015800_成年人正常心率是多少次每分钟.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261026_032533",
+      "file": "20261026_032916_民法典规定多少岁成年.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261026_065141",
+      "file": "20261026_065958_为什么海水是咸的.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261026_065141",
+      "file": "20261026_070734_以下哪项属于可再生能源A煤炭B.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261026_075220",
+      "file": "20261026_075640_智能体终端会怎样改变工作.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261026_082216",
+      "file": "20261026_082829_联合国的总部设在哪个城市.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261026_083204",
+      "file": "20261026_083812_联合国的总部设在哪个城市.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261026_090428",
+      "file": "20261026_091033_以下哪项属于可再生能源A煤炭B.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261026_092201",
+      "file": "20261026_092841_以下哪项属于可再生能源A煤炭B.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261026_095021",
+      "file": "20261026_095401_2024年我国货物贸易进出口总值是多少万.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261026_110252",
+      "file": "20261026_110656_11等于几.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261026_115909",
+      "file": "20261026_120346_我国义务教育法规定小学入学年龄是多少岁.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261026_122604",
+      "file": "20261026_123404_我国现行法定节假日一年共有多少天.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261026_123903",
+      "file": "20261026_124247_我国现行法定节假日一年共有多少天.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261026_123903",
+      "file": "20261026_124248_世界卫生组织总部设在哪个城市.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261026_132706",
+      "file": "20261026_133140_截至2024年底我国高速公路总里程是多少.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261026_133917",
+      "file": "20261026_134352_截至2024年底我国高速公路总里程是多少.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261026_134657",
+      "file": "20261026_135105_截至2024年底我国高速公路总里程是多少.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261026_140319",
+      "file": "20261026_140833_奥运会每隔几年举办一次.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261026_142409",
+      "file": "20261026_142914_2024年我国居民人均可支配收入是多少元.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261026_184909",
+      "file": "20261026_185454_缓解社交焦虑AI效果接近人类治疗师这.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261027_201742",
+      "file": "20261027_204426_回答要求先用一句话给出明确结论再给.packed.json",
+      "category": "no_reason",
+      "decision": "annotate_missing_reason__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261101_202643",
+      "file": "20261101_203313_水的沸点在标准大气压下是多少摄氏度.packed.json",
+      "category": "empty_answer",
+      "decision": "historical_keep_unverified__no_auto_rewrite",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261101_203403",
+      "file": "20261101_204054_水的沸点在标准大气压下是多少摄氏度.packed.json",
+      "category": "empty_answer",
+      "decision": "historical_keep_unverified__no_auto_rewrite",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261101_204101",
+      "file": "20261101_204804_水的沸点在标准大气压下是多少摄氏度.packed.json",
+      "category": "empty_answer",
+      "decision": "historical_keep_unverified__no_auto_rewrite",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261101_204812",
+      "file": "20261101_204952_水的沸点在标准大气压下是多少摄氏度.packed.json",
+      "category": "empty_answer",
+      "decision": "historical_keep_unverified__no_auto_rewrite",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261101_205020",
+      "file": "20261101_205902_水的沸点在标准大气压下是多少摄氏度.packed.json",
+      "category": "empty_answer",
+      "decision": "historical_keep_unverified__no_auto_rewrite",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261101_210012",
+      "file": "20261101_210933_水的沸点在标准大气压下是多少摄氏度.packed.json",
+      "category": "empty_answer",
+      "decision": "historical_keep_unverified__no_auto_rewrite",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261102_051249",
+      "file": "20261102_052038_为什么城市热岛效应在夜间比白天更明显.packed.json",
+      "category": "process_unverified",
+      "decision": "keep_unverified__future_process_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261102_051249",
+      "file": "20261102_052403_Meta-DGTF 道生三阶模型的项目当.packed.json",
+      "category": "process_unverified",
+      "decision": "keep_unverified__future_process_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261102_171526",
+      "file": "20261102_172112_为什么城市热岛效应在夜间比白天更明显.packed.json",
+      "category": "budget_truncated",
+      "decision": "accepted_truncated__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261103_064412",
+      "file": "20261103_065359_为什么城市热岛效应在夜间比白天更明显.packed.json",
+      "category": "empty_answer",
+      "decision": "historical_keep_unverified__no_auto_rewrite",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261104_000950",
+      "file": "20261104_001226_本地推理链路应继续使用torch还是.packed.json",
+      "category": "process_unverified",
+      "decision": "keep_unverified__future_process_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261104_042618",
+      "file": "20261104_043337_本地推理链路应继续使用torch还是.packed.json",
+      "category": "empty_answer",
+      "decision": "historical_keep_unverified__no_auto_rewrite",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261104_052527",
+      "file": "20261104_052737_本地推理链路应继续使用torch还是.packed.json",
+      "category": "process_unverified",
+      "decision": "keep_unverified__future_process_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261104_230057",
+      "file": "20261104_230252_如何理解创造与秩序的关系.packed.json",
+      "category": "empty_answer",
+      "decision": "historical_keep_unverified__no_auto_rewrite",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261104_231150",
+      "file": "20261104_233453_如何理解创造与秩序的关系.packed.json",
+      "category": "process_unverified",
+      "decision": "keep_unverified__future_process_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261104_233803",
+      "file": "20261104_233819_如何理解创造与秩序的关系.packed.json",
+      "category": "process_unverified",
+      "decision": "keep_unverified__future_process_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261104_234237",
+      "file": "20261104_235953_如何理解创造与秩序的关系.packed.json",
+      "category": "budget_truncated",
+      "decision": "accepted_truncated__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_000345",
+      "file": "20261105_002408_如何理解创造与秩序的关系.packed.json",
+      "category": "budget_truncated",
+      "decision": "accepted_truncated__no_rerun",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_015116",
+      "file": "20261105_020043_如何理解创造与秩序的关系.packed.json",
+      "category": "process_unverified",
+      "decision": "keep_unverified__future_process_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_020144",
+      "file": "20261105_021125_如何理解创造与秩序的关系.packed.json",
+      "category": "process_unverified",
+      "decision": "keep_unverified__future_process_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_021515",
+      "file": "20261105_023906_如何理解创造与秩序的关系.packed.json",
+      "category": "process_unverified",
+      "decision": "keep_unverified__future_process_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_024604",
+      "file": "20261105_025521_如何理解创造与秩序的关系.packed.json",
+      "category": "empty_answer",
+      "decision": "historical_keep_unverified__no_auto_rewrite",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_053519",
+      "file": "20261105_054144_如何理解创造与秩序的关系.packed.json",
+      "category": "answer_shape",
+      "decision": "keep_unverified__future_answer_quality",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_054619",
+      "file": "20261105_055659_如何理解创造与秩序的关系.packed.json",
+      "category": "empty_answer",
+      "decision": "historical_keep_unverified__no_auto_rewrite",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_060818",
+      "file": "20261105_061402_如何理解创造与秩序的关系.packed.json",
+      "category": "answer_shape",
+      "decision": "keep_unverified__future_answer_quality",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_062257",
+      "file": "20261105_062957_如何理解创造与秩序的关系.packed.json",
+      "category": "process_unverified",
+      "decision": "keep_unverified__future_process_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_063712",
+      "file": "20261105_065645_如何理解创造与秩序的关系.packed.json",
+      "category": "answer_shape",
+      "decision": "keep_unverified__future_answer_quality",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_065153",
+      "file": "20261105_065710_如何理解创造与秩序的关系.packed.json",
+      "category": "empty_answer",
+      "decision": "historical_keep_unverified__no_auto_rewrite",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_070529",
+      "file": "20261105_071026_如何理解创造与秩序的关系.packed.json",
+      "category": "empty_answer",
+      "decision": "historical_keep_unverified__no_auto_rewrite",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_071044",
+      "file": "20261105_072501_如何理解创造与秩序的关系.packed.json",
+      "category": "answer_shape",
+      "decision": "keep_unverified__future_answer_quality",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_081639",
+      "file": "20261105_084911_如何理解创造与秩序的关系.packed.json",
+      "category": "answer_shape",
+      "decision": "keep_unverified__future_answer_quality",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_090707",
+      "file": "20261105_090731_如何理解创造与秩序的关系.packed.json",
+      "category": "empty_answer",
+      "decision": "historical_keep_unverified__no_auto_rewrite",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_091758",
+      "file": "20261105_093802_如何理解创造与秩序的关系.packed.json",
+      "category": "process_unverified",
+      "decision": "keep_unverified__future_process_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_102549",
+      "file": "20261105_102606_如何理解创造与秩序的关系.packed.json",
+      "category": "empty_answer",
+      "decision": "historical_keep_unverified__no_auto_rewrite",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_102619",
+      "file": "20261105_105758_考古工作“十五五”规划将重点推进哪些项目.packed.json",
+      "category": "answer_shape",
+      "decision": "keep_unverified__future_answer_quality",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_110139",
+      "file": "20261105_111508_如何理解创造与秩序的关系.packed.json",
+      "category": "process_unverified",
+      "decision": "keep_unverified__future_process_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_114525",
+      "file": "20261105_114707_如何理解创造与秩序的关系.packed.json",
+      "category": "answer_shape",
+      "decision": "keep_unverified__future_answer_quality",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_114900",
+      "file": "20261105_115823_如何理解创造与秩序的关系.packed.json",
+      "category": "answer_shape",
+      "decision": "keep_unverified__future_answer_quality",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_112257",
+      "file": "20261105_120128_如何理解创造与秩序的关系.packed.json",
+      "category": "answer_shape",
+      "decision": "keep_unverified__future_answer_quality",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_115745",
+      "file": "20261105_120643_如何理解创造与秩序的关系.packed.json",
+      "category": "answer_shape",
+      "decision": "keep_unverified__future_answer_quality",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_121008",
+      "file": "20261105_121210_如何理解创造与秩序的关系.packed.json",
+      "category": "process_unverified",
+      "decision": "keep_unverified__future_process_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_122658",
+      "file": "20261105_122730_路由矩阵验收-descend.packed.json",
+      "category": "empty_answer",
+      "decision": "historical_keep_unverified__no_auto_rewrite",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_122737",
+      "file": "20261105_122801_路由矩阵验收-ascend.packed.json",
+      "category": "empty_answer",
+      "decision": "historical_keep_unverified__no_auto_rewrite",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_122808",
+      "file": "20261105_122832_路由矩阵验收-dialectic_des.packed.json",
+      "category": "empty_answer",
+      "decision": "historical_keep_unverified__no_auto_rewrite",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_134214",
+      "file": "20261105_134530_如何理解创造与秩序的关系.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_134643",
+      "file": "20261105_135018_如何理解创造与秩序的关系.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_135056",
+      "file": "20261105_135421_如何理解创造与秩序的关系.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_135513",
+      "file": "20261105_140529_如何理解创造与秩序的关系.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_140744",
+      "file": "20261105_141541_如何理解创造与秩序的关系.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_141918",
+      "file": "20261105_143316_如何理解创造与秩序的关系.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_143648",
+      "file": "20261105_144039_如何理解创造与秩序的关系.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_144416",
+      "file": "20261105_145551_规则如何影响创新.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_145810",
+      "file": "20261105_150202_如何理解创造与秩序的关系.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_151828",
+      "file": "20261105_152956_如何理解创造与秩序的关系.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_153510",
+      "file": "20261105_154533_如何理解创造与秩序的关系.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_154852",
+      "file": "20261105_160417_规则如何影响创新.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_172735",
+      "file": "20261105_173154_如何理解创造与秩序的关系.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_173406",
+      "file": "20261105_173812_如何理解创造与秩序的关系.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_183623",
+      "file": "20261105_190800_规则如何影响创新.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_195626",
+      "file": "20261105_201303_规则如何影响创新.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_202930",
+      "file": "20261105_203002_大螺旋外层零成本验证.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_203010",
+      "file": "20261105_203030_大螺旋外层零成本验证.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_203037",
+      "file": "20261105_203106_大螺旋外层零成本验证.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_203113",
+      "file": "20261105_203137_大螺旋外层零成本验证.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_203841",
+      "file": "20261105_204306_规则如何影响创新.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_204845",
+      "file": "20261105_204905_大螺旋外层零成本验证.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_204914",
+      "file": "20261105_204937_大螺旋外层零成本验证.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_204946",
+      "file": "20261105_205006_大螺旋外层零成本验证.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_205722",
+      "file": "20261105_205913_宇宙为什么存在.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_205920",
+      "file": "20261105_210056_宇宙为什么存在.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_211857",
+      "file": "20261105_212055_宇宙为什么存在.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_212103",
+      "file": "20261105_212250_宇宙为什么存在.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_212258",
+      "file": "20261105_212448_宇宙为什么存在.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_212457",
+      "file": "20261105_212622_宇宙为什么存在.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_213341",
+      "file": "20261105_213533_宇宙为什么存在.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_213541",
+      "file": "20261105_213740_宇宙为什么存在.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_213747",
+      "file": "20261105_213941_宇宙为什么存在.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_213950",
+      "file": "20261105_214146_宇宙为什么存在.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_215828",
+      "file": "20261105_220018_宇宙为什么存在.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_220603",
+      "file": "20261105_220753_宇宙为什么存在.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_220801",
+      "file": "20261105_220820_宇宙为什么存在.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_221154",
+      "file": "20261105_221329_宇宙为什么存在.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_221336",
+      "file": "20261105_221716_宇宙为什么存在.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_223325",
+      "file": "20261105_223631_宇宙为什么存在.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_224545",
+      "file": "20261105_225500_规则如何影响创新.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_225604",
+      "file": "20261105_225829_规则如何影响创新.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_230231",
+      "file": "20261105_230419_规则如何影响创新.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_230800",
+      "file": "20261105_230951_规则如何影响创新.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_231442",
+      "file": "20261105_231627_规则如何影响创新.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_232039",
+      "file": "20261105_232229_规则如何影响创新.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_232454",
+      "file": "20261105_232653_规则如何影响创新.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_233205",
+      "file": "20261105_233430_规则如何影响创新.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_233636",
+      "file": "20261105_233825_规则如何影响创新.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_234057",
+      "file": "20261105_234247_规则如何影响创新.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_234648",
+      "file": "20261105_234835_规则如何影响创新.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_235142",
+      "file": "20261105_235354_规则如何影响创新.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261105_235632",
+      "file": "20261105_235817_规则如何影响创新.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261106_000120",
+      "file": "20261106_000530_如何保留退路.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261106_000739",
+      "file": "20261106_000920_宇宙为什么存在.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261106_000928",
+      "file": "20261106_000942_宇宙为什么存在.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261106_000949",
+      "file": "20261106_001005_宇宙为什么存在.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261106_001416",
+      "file": "20261106_001736_宇宙为什么存在.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261106_002239",
+      "file": "20261106_002452_宇宙为什么存在.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261106_003237",
+      "file": "20261106_003439_宇宙为什么存在.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261106_003447",
+      "file": "20261106_004448_宇宙为什么存在.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261106_040206",
+      "file": "20261106_040757_规则如何影响创新.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261106_040954",
+      "file": "20261106_042145_规则如何影响创新.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261106_042022",
+      "file": "20261106_042706_规则如何影响创新.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261106_043205",
+      "file": "20261106_044500_规则如何影响创新.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261106_044915",
+      "file": "20261106_051104_规则如何影响创新.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261106_052038",
+      "file": "20261106_052257_宇宙为什么存在.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261106_052305",
+      "file": "20261106_053200_宇宙为什么存在.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261106_053755",
+      "file": "20261106_053819_规则如何影响创新.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261106_053827",
+      "file": "20261106_053847_规则如何影响创新.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261106_053856",
+      "file": "20261106_053911_规则如何影响创新.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261106_053920",
+      "file": "20261106_053936_规则如何影响创新.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261106_054121",
+      "file": "20261106_054317_宇宙为什么存在.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261106_054325",
+      "file": "20261106_055455_宇宙为什么存在.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261106_070214",
+      "file": "20261106_071932_规则如何影响创新.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261106_072808",
+      "file": "20261106_073036_宇宙为什么存在.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261106_124539",
+      "file": "20261106_124619_帧栈暂停恢复E2E.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261106_125802",
+      "file": "20261106_125838_帧栈修复后E2E.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "20261106_130516",
+      "file": "20261106_130654_规则如何影响创新.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "js_resume_final",
+      "file": "js_resume_final_规则如何影响创新.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_082331_25676_72b6dbaa",
+      "file": "run_20261106_082331_25676_72b6dbaa_并发场景A.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_082331_26324_8a3ea017",
+      "file": "run_20261106_082331_26324_8a3ea017_并发场景B.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_082414_14428_52a4e520",
+      "file": "run_20261106_082414_14428_52a4e520_并发场景B.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_082414_27880_a55ae5b2",
+      "file": "run_20261106_082414_27880_a55ae5b2_并发场景A.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_082534_16508_41a266b7",
+      "file": "run_20261106_082534_16508_41a266b7_并发场景B.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_082534_6240_b9800a67",
+      "file": "run_20261106_082534_6240_b9800a67_并发场景A.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_082617_27760_58c7290f",
+      "file": "run_20261106_082617_27760_58c7290f_并发场景B.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_083041_22620_e6aa4f6f",
+      "file": "run_20261106_083041_22620_e6aa4f6f_并发场景B.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_083056_24160_919c8a6e",
+      "file": "run_20261106_083056_24160_919c8a6e_并发场景B.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_083122_22384_ac536076",
+      "file": "run_20261106_083122_22384_ac536076_并发场景B.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_083141_18128_939364ab",
+      "file": "run_20261106_083141_18128_939364ab_并发场景B.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_084645_18456_38b203c0",
+      "file": "run_20261106_084645_18456_38b203c0_规则如何影响创新.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_084645_26372_f03c4d93",
+      "file": "run_20261106_084645_26372_f03c4d93_如何保留退路.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_085514_18256_ede5430e",
+      "file": "run_20261106_085514_18256_ede5430e_规则如何影响创新.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_085514_23648_93c9aac6",
+      "file": "run_20261106_085514_23648_93c9aac6_如何保留退路.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_104754_9084_21459f0b",
+      "file": "run_20261106_104754_9084_21459f0b_规则与创新如何相互塑造.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_105619_11828_c0c11f04",
+      "file": "run_20261106_105619_11828_c0c11f04_如何平衡探索与利用.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_105619_25224_eb2506aa",
+      "file": "run_20261106_105619_25224_eb2506aa_城市热岛效应为何夜间更强.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_105619_6528_2af7df5b",
+      "file": "run_20261106_105619_6528_2af7df5b_如何判断理论是否可证伪.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_105619_7192_8c5270ea",
+      "file": "run_20261106_105619_7192_8c5270ea_如何设计可恢复的工作流.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_110220_20412_4ea693be",
+      "file": "run_20261106_110220_20412_4ea693be_为什么会出现群体极化.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_110220_28660_0de062fd",
+      "file": "run_20261106_110220_28660_0de062fd_如何降低复杂系统风险.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_110220_3220_6b51ef03",
+      "file": "run_20261106_110220_3220_6b51ef03_如何评估一个方案是否可行.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_110220_6116_05f58d73",
+      "file": "run_20261106_110220_6116_05f58d73_如何设计公平的分配机制.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_110220_7988_01bb6d98",
+      "file": "run_20261106_110220_7988_01bb6d98_组织如何平衡探索与利用.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_110220_8988_1916106a",
+      "file": "run_20261106_110220_8988_1916106a_如何在不确定中决策.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_110840_14700_fd896e61",
+      "file": "run_20261106_110840_14700_fd896e61_如何判断理论是否可证伪.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_110840_16028_7741c614",
+      "file": "run_20261106_110840_16028_7741c614_如何设计可恢复的工作流.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_110840_19644_0af00270",
+      "file": "run_20261106_110840_19644_0af00270_如何平衡探索与利用.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_110840_3256_12309091",
+      "file": "run_20261106_110840_3256_12309091_如何管理长期项目的风险.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_110840_3616_02ec87da",
+      "file": "run_20261106_110840_3616_02ec87da_科学理论如何被证伪.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_110840_4568_e08923da",
+      "file": "run_20261106_110840_4568_e08923da_城市热岛效应为何夜间更强.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_110840_4748_9404b2ff",
+      "file": "run_20261106_110840_4748_9404b2ff_规则如何影响创新.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_111506_10448_b47a4ce4",
+      "file": "run_20261106_111506_10448_b47a4ce4_如何减少认知偏差.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_111506_11828_b6956891",
+      "file": "run_20261106_111506_11828_b6956891_为什么制度会僵化.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_111506_25848_c3147a69",
+      "file": "run_20261106_111506_25848_c3147a69_如何衡量一个社会的信任水平.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_111506_26004_58468be0",
+      "file": "run_20261106_111506_26004_58468be0_如何设计有效的反馈循环.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_112344_14268_d3c79eaf",
+      "file": "run_20261106_112344_14268_d3c79eaf_规则如何影响创新.packed.json",
+      "category": "external_unverified",
+      "decision": "external_review_queue__no_status_flip",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_130706_26072_d054f441",
+      "file": "run_20261106_130706_26072_d054f441_规则如何影响创新.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_132010_11372_5b69df85",
+      "file": "run_20261106_132010_11372_5b69df85_规则如何影响创新.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_140718_7520_753d2c8f",
+      "file": "run_20261106_140718_7520_753d2c8f_DeepSeekHarness是什么.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_140749_7520_9df78703",
+      "file": "run_20261106_140749_7520_9df78703_DeepSeekHarness是什么.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_140830_23332_ab38aafa",
+      "file": "run_20261106_140830_23332_ab38aafa_DeepSeekHarness是什么.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_140857_23332_e37dc20a",
+      "file": "run_20261106_140857_23332_e37dc20a_DeepSeekHarness是什么.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_140944_23076_b7dba9ee",
+      "file": "run_20261106_140944_23076_b7dba9ee_DeepSeekHarness是什么.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_141031_23076_0465a09e",
+      "file": "run_20261106_141031_23076_0465a09e_DeepSeekHarness是什么.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_141124_15872_cbc40b2d",
+      "file": "run_20261106_141124_15872_cbc40b2d_DeepSeekHarness是什么.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_141315_17640_5ac61ca2",
+      "file": "run_20261106_141315_17640_5ac61ca2_如何设计DeepSeekHarnes.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_141420_17640_b25d200e",
+      "file": "run_20261106_141420_17640_b25d200e_如何设计DeepSeekHarnes.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_141514_6460_c256a2ef",
+      "file": "run_20261106_141514_6460_c256a2ef_如何设计DeepSeekHarnes.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_141559_6460_41900621",
+      "file": "run_20261106_141559_6460_41900621_如何设计DeepSeekHarnes.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    },
+    {
+      "run_id": "run_20261106_141631_24476_249b0760",
+      "file": "run_20261106_141631_24476_249b0760_如何设计DeepSeekHarnes.packed.json",
+      "category": "contract_missing",
+      "decision": "keep_unverified__future_contract_gate",
+      "status_kept": "unverified",
+      "rewritten": false
+    }
+  ]
+}

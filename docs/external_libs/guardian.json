@@ -3,6 +3,29 @@
   "results": [
     {
       "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261108_141833",
+      "question": "1+1等于几？",
+      "answer_excerpt": "1+1 等于 2。",
+      "status": "pass",
+      "reason": "规则验证、AI 双评、外部基准三项均完整，彼此无冲突；AI 双评均为 solved，外部基准未匹配但不影响正确性，整体一致。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-7a3a0f92-d8ed-4078-8a16-2261332f629e",
+      "completed_at": "2026-11-08T14:19:12",
+      "validation_status": "pass",
+      "validation_authority": "ai_dual_review",
+      "rules": "pass",
+      "ai": "solved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "solved",
+        "reason": "1+1=2 结论正确，且直接回答了问题。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
       "run_id": "20261108_140646",
       "question": "1+1等于几？",
       "answer_excerpt": "1+1=2。这是十进制算术中的标准结果：把两个单位量合并，得到二。若换用其他记数法，写法会变（如二进制写作 10），但所表示的数值仍是二。",
@@ -319,7 +342,7 @@
   ],
   "summary": {
     "status": "ready",
-    "n": 14,
+    "n": 15,
     "authority": "dsh_agent_guardian"
   },
   "records": []

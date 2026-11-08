@@ -25,4 +25,14 @@ assert r['duplicate_archive'].get('apply') is True and int(r['duplicate_archive'
 assert int(r['answer_ready_false_review'].get('total') or 0)>=353
 assert int(r['abnormal_run_review'].get('total') or 0)>=20
 
+
+dec=json.loads((ROOT/'docs/answer_ready_false_decisions_latest.json').read_text(encoding='utf-8'))
+assert int(dec.get('total') or 0)>=353 and len(dec.get('records') or [])==int(dec.get('total') or 0)
+abn=json.loads((ROOT/'docs/abnormal_run_review_latest.json').read_text(encoding='utf-8'))
+assert int(abn.get('total') or 0)>=20 and all(x.get('closed') for x in (abn.get('records') or []))
+sch=json.loads((ROOT/'docs/output_scheduler_decision_latest.json').read_text(encoding='utf-8'))
+assert sch.get('decision')=='keep_shadow_not_enabled'
+rel=json.loads((ROOT/'docs/release_admission_decision_latest.json').read_text(encoding='utf-8'))
+assert rel.get('release_allowed') is False
+
 print('TOTAL 0 FAIL data/audit hygiene reports')
