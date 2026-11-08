@@ -8,9 +8,13 @@
   "ai": {
     "enabled": true,
     "reviewers": [
-      "dsh"
+      "dsh",
+      "qwen"
     ],
-    "sample_size": 10
+    "sample_size": 10,
+    "auto": true,
+    "interval_sec": 120,
+    "max_per_cycle": 1
   },
   "benchmark": {
     "enabled": true,
