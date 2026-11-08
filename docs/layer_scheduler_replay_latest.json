@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.layer_scheduler_replay.v0",
  "n": 20,
- "entries": 50,
- "planned_skips": 6,
+ "entries": 48,
+ "planned_skips": 4,
  "risk_rows": 0,
  "rows": [
   {
@@ -36,7 +36,7 @@
      "why": ""
     }
    ],
-   "pack": "20261108_182548_AI时代教育应优先培养什么能力请给出.packed.json"
+   "pack": "20261105_144039_如何理解创造与秩序的关系.packed.json"
   },
   {
    "route": [
@@ -45,10 +45,7 @@
     "both",
     "all"
    ],
-   "planned_skips": [
-    "both",
-    "all"
-   ],
+   "planned_skips": [],
    "risks": [],
    "trace": [
     {
@@ -63,16 +60,16 @@
     },
     {
      "layer": "both",
-     "planned": "skip",
-     "why": "无张力信号（0/1 无 threads/amps，题面无冲突）"
+     "planned": "run",
+     "why": ""
     },
     {
      "layer": "all",
-     "planned": "skip",
-     "why": "无整合/决策目标且无已观测张力，状态机按策略跳过 all"
+     "planned": "run",
+     "why": ""
     }
    ],
-   "pack": "20261108_182339_DeepSeekAPI的base.packed.json"
+   "pack": "20261108_182548_AI时代教育应优先培养什么能力请给出.packed.json"
   },
   {
    "route": [
@@ -442,36 +439,24 @@
   },
   {
    "route": [
-    "0",
     "1",
-    "both",
-    "all"
+    "0"
    ],
    "planned_skips": [],
    "risks": [],
    "trace": [
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    },
     {
      "layer": "1",
      "planned": "run",
      "why": ""
     },
     {
-     "layer": "both",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "all",
+     "layer": "0",
      "planned": "run",
      "why": ""
     }
    ],
-   "pack": "20261106_183417_宇宙为什么存在.packed.json"
+   "pack": "run_20261106_142147_25292_f7e94740_桥接验证2.packed.json"
   },
   {
    "route": [
@@ -492,7 +477,7 @@
      "why": ""
     }
    ],
-   "pack": "run_20261106_142147_25292_f7e94740_桥接验证2.packed.json"
+   "pack": "run_20261106_142101_4784_7bd8bfb7_桥接验证.packed.json"
   }
  ],
  "guard": {},

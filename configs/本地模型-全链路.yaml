@@ -88,9 +88,9 @@ api:
       adjudicate_sub_tristate_multi: disabled
       tri_test_retest: disabled
       anchor_crosscheck: disabled
-      contract_repair: disabled
-      contract_repair2: disabled
-      thesis_repair: disabled
+      contract_repair: enabled
+      contract_repair2: enabled
+      thesis_repair: enabled
   timeout: 240
   max_retries: 3
   retry_backoff: 1.8
@@ -124,6 +124,11 @@ actions:
   tri_vote_retry_empty: 1
   parallel_mode: serial
   traversal_policy: dialectic
+  layer_policies:
+    '0': ascend
+    '1': descend
+    both: dialectic
+    all: dialectic
   parallel_expand: true
   merge_expand: true
   l0_v2_curate: true

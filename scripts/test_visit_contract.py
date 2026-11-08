@@ -32,4 +32,19 @@ c0=make_visit_contract(Q,'descend','0')
 assert decide_next(c0,{'status':'no_unknown'})['target']=='1'
 call=make_visit_contract(Q,'dialectic','all')
 assert decide_next(call,{'status':'done'})['action']=='advance'
-print('TOTAL 0 FAIL visit contract 3 policies x 4 layers')
+
+# [V2.4.1] 每层独立局部 policy；全局 route_policy / route_end 不变。
+# 覆盖：全局 3 policy × 4 层 × 局部 3 policy。
+for gp in POLICIES:
+    for l in LAYERS:
+        for lp in POLICIES:
+            c=make_visit_contract(Q,gp,l,layer_policy=lp)
+            assert c['route_policy']==gp, c
+            assert c['layer_policy']==lp, c
+            assert c['route_end']==TG[gp]['end'], c
+            assert bool(c['local_goal']), c
+            assert len(c['local_needs'])>=1 and len(c['needs'])>=3, c
+# 缺省逐字兼容：不传 layer_policy 时等于全局
+c=make_visit_contract(Q,'ascend','both')
+assert c['layer_policy']=='ascend' and c['route_policy']=='ascend', c
+print('TOTAL 0 FAIL visit contract 3 route policies x 4 layers x 3 local policies')

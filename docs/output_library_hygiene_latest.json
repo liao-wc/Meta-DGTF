@@ -1,12 +1,12 @@
 {
   "schema": "dgtf.data_hygiene.v1",
-  "generated_at": "2026-11-08T19:27:31",
+  "generated_at": "2026-11-08T21:07:33",
   "note": "只读盘点；不删除、不改写历史产物/已签记录。建议动作需人工确认。",
   "outputs": {
-    "packed": 261,
+    "packed": 236,
     "md": 1354,
-    "pack_only_n": 106,
-    "md_only_n": 1199,
+    "pack_only_n": 105,
+    "md_only_n": 1223,
     "pack_only_sample": [
       "20261019_085657_AI能否独立完成数字IC设计边界",
       "20261022_113206_元DGTF是什么？",
@@ -21,46 +21,29 @@
       "20260928_225014_PPN",
       "20260928_231908_PNP"
     ],
-    "duplicate_groups_n": 6,
-    "duplicate_extra_files_n": 46,
+    "duplicate_groups_n": 5,
+    "duplicate_extra_files_n": 36,
     "duplicate_groups_sample": [
       {
         "question": "宇宙为什么存在？",
-        "n": 29,
+        "n": 21,
         "canonical": "20261106_073451_宇宙为什么存在.packed.json",
         "duplicates": [
-          "20261106_073036_宇宙为什么存在.packed.json",
-          "20261106_055455_宇宙为什么存在.packed.json",
-          "20261106_054317_宇宙为什么存在.packed.json",
-          "20261106_053200_宇宙为什么存在.packed.json"
+          "20261106_053200_宇宙为什么存在.packed.json",
+          "20261106_004448_宇宙为什么存在.packed.json",
+          "20261106_001005_宇宙为什么存在.packed.json",
+          "20261106_000942_宇宙为什么存在.packed.json"
         ]
       },
       {
         "question": "如何理解创造与秩序的关系？",
         "n": 14,
-        "canonical": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+        "canonical": "20261105_144039_如何理解创造与秩序的关系.packed.json",
         "duplicates": [
+          "20261105_182308_如何理解创造与秩序的关系.packed.json",
           "20261105_173812_如何理解创造与秩序的关系.packed.json",
           "20261105_154533_如何理解创造与秩序的关系.packed.json",
-          "20261105_144039_如何理解创造与秩序的关系.packed.json",
           "20261105_072501_如何理解创造与秩序的关系.packed.json"
-        ]
-      },
-      {
-        "question": "规则如何影响创新？",
-        "n": 3,
-        "canonical": "js_final_verify_规则如何影响创新.packed.json",
-        "duplicates": [
-          "run_20261106_085514_18256_ede5430e_规则如何影响创新.packed.json",
-          "20261105_190800_规则如何影响创新.packed.json"
-        ]
-      },
-      {
-        "question": "DeepSeek API 的 base URL 是什么？",
-        "n": 2,
-        "canonical": "20261108_182339_DeepSeekAPI的base.packed.json",
-        "duplicates": [
-          "20261022_185552_DeepSeekAPI的base.packed.json"
         ]
       },
       {
@@ -70,21 +53,37 @@
         "duplicates": [
           "20261025_161052_长江的长度是多少千米.packed.json"
         ]
+      },
+      {
+        "question": "2024年中国GDP总量是多少亿元？",
+        "n": 2,
+        "canonical": "20261108_181812_2024年中国GDP总量是多少亿元.packed.json",
+        "duplicates": [
+          "20261026_081340_2024年中国GDP总量是多少亿元.packed.json"
+        ]
+      },
+      {
+        "question": "规则如何影响创新？",
+        "n": 2,
+        "canonical": "js_final_verify_规则如何影响创新.packed.json",
+        "duplicates": [
+          "20261105_190800_规则如何影响创新.packed.json"
+        ]
       }
     ],
-    "answer_ready_false_n": 171,
+    "answer_ready_false_n": 146,
     "answer_ready_false_reasons": [
       {
         "reason": "路线回答契约缺失：确定的部分、被打破/失效的部分、退回 0 的残余、证伪条件",
-        "n": 40
-      },
-      {
-        "reason": "回答契约已补齐；内容仍需外部验证",
-        "n": 32
+        "n": 35
       },
       {
         "reason": "(无原因)",
         "n": 29
+      },
+      {
+        "reason": "回答契约已补齐；内容仍需外部验证",
+        "n": 14
       },
       {
         "reason": "答案未针对本题（答案为空）",
@@ -111,11 +110,11 @@
         "n": 5
       },
       {
-        "reason": "路线回答契约缺失：保留的张力/未判定、残余风险、证伪条件",
-        "n": 5
+        "reason": "事实证据未覆盖题面/无官方依据",
+        "n": 4
       },
       {
-        "reason": "事实证据未覆盖题面/无官方依据",
+        "reason": "路线回答契约缺失：保留的张力/未判定、残余风险、证伪条件",
         "n": 4
       },
       {
@@ -168,7 +167,7 @@
     "note": "历史签署记录只读注解；不改签名/账本。"
   },
   "audit_tmp": {
-    "bytes": 126421355
+    "bytes": 126819574
   },
   "duplicate_archive": {
     "schema": "dgtf.output_duplicates_archive.v1",

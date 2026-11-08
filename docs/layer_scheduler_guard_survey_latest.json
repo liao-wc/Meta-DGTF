@@ -1,14 +1,22 @@
 {
  "schema": "dgtf.layer_scheduler_guard_survey.v0",
  "n": 21,
- "planned_skips_total": 2,
+ "planned_skips_total": 4,
  "learned_total": 2,
  "guard": {
-  "fact:both": "candidates=2",
-  "fact:all": "candidates=2,decision"
+  "fact:all": "candidates=1,decision",
+  "fact:both": "threads=2,duel_suspensions=3,candidates=15,amps=1"
  },
  "guard_n": 2,
  "rows": [
+  {
+   "pack": "20261105_144039_如何理解创造与秩序的关系.packed.json",
+   "source": "outputs",
+   "qtype": "decision",
+   "planned_skips": [],
+   "learned": {},
+   "guard_n_after": 0
+  },
   {
    "pack": "20261108_182548_AI时代教育应优先培养什么能力请给出.packed.json",
    "source": "outputs",
@@ -18,7 +26,7 @@
    "guard_n_after": 0
   },
   {
-   "pack": "20261108_182339_DeepSeekAPI的base.packed.json",
+   "pack": "20261108_181935_长江的长度是多少千米.packed.json",
    "source": "outputs",
    "qtype": "fact",
    "planned_skips": [
@@ -26,31 +34,22 @@
     "all"
    ],
    "learned": {
-    "both": [
-     "candidates=2"
-    ],
     "all": [
-     "candidates=2",
+     "candidates=1",
      "decision"
     ]
    },
-   "guard_n_after": 2
-  },
-  {
-   "pack": "20261108_181935_长江的长度是多少千米.packed.json",
-   "source": "outputs",
-   "qtype": "fact",
-   "planned_skips": [],
-   "learned": {},
-   "guard_n_after": 2
+   "guard_n_after": 1
   },
   {
    "pack": "20261108_181812_2024年中国GDP总量是多少亿元.packed.json",
    "source": "outputs",
    "qtype": "fact",
-   "planned_skips": [],
+   "planned_skips": [
+    "both"
+   ],
    "learned": {},
-   "guard_n_after": 2
+   "guard_n_after": 1
   },
   {
    "pack": "run_20261107_124712_24616_38b3968d_强追溯验证.packed.json",
@@ -58,7 +57,7 @@
    "qtype": "fact",
    "planned_skips": [],
    "learned": {},
-   "guard_n_after": 2
+   "guard_n_after": 1
   },
   {
    "pack": "run_20261107_110031_8800_ca49420b_自动验证后进入待签署.packed.json",
@@ -66,7 +65,7 @@
    "qtype": "fact",
    "planned_skips": [],
    "learned": {},
-   "guard_n_after": 2
+   "guard_n_after": 1
   },
   {
    "pack": "run_20261107_095618_9244_ce64f6b1_引擎240验证.packed.json",
@@ -74,7 +73,7 @@
    "qtype": "fact",
    "planned_skips": [],
    "learned": {},
-   "guard_n_after": 2
+   "guard_n_after": 1
   },
   {
    "pack": "run_20261107_094724_12904_eb5138c0_外部验证接入验证.packed.json",
@@ -82,7 +81,7 @@
    "qtype": "fact",
    "planned_skips": [],
    "learned": {},
-   "guard_n_after": 2
+   "guard_n_after": 1
   },
   {
    "pack": "run_20261107_084740_3336_f6d7a02d_模式hybrid端到端.packed.json",
@@ -90,7 +89,7 @@
    "qtype": "fact",
    "planned_skips": [],
    "learned": {},
-   "guard_n_after": 2
+   "guard_n_after": 1
   },
   {
    "pack": "run_20261107_084704_22096_0dc20136_模式full端到端.packed.json",
@@ -98,7 +97,7 @@
    "qtype": "fact",
    "planned_skips": [],
    "learned": {},
-   "guard_n_after": 2
+   "guard_n_after": 1
   },
   {
    "pack": "run_20261107_084631_17208_743d174e_模式replace端到端.packed.json",
@@ -106,7 +105,7 @@
    "qtype": "fact",
    "planned_skips": [],
    "learned": {},
-   "guard_n_after": 2
+   "guard_n_after": 1
   },
   {
    "pack": "run_20261107_084204_6608_87eeb60c_默认hybrid直接应用验证.packed.json",
@@ -114,7 +113,7 @@
    "qtype": "fact",
    "planned_skips": [],
    "learned": {},
-   "guard_n_after": 2
+   "guard_n_after": 1
   },
   {
    "pack": "run_20261107_084049_8052_41e3ad62_输出模式replace验证.packed.json",
@@ -122,7 +121,7 @@
    "qtype": "fact",
    "planned_skips": [],
    "learned": {},
-   "guard_n_after": 2
+   "guard_n_after": 1
   },
   {
    "pack": "run_20261107_083458_4112_e6ba27c9_架构三处一致性验证.packed.json",
@@ -130,7 +129,7 @@
    "qtype": "fact",
    "planned_skips": [],
    "learned": {},
-   "guard_n_after": 2
+   "guard_n_after": 1
   },
   {
    "pack": "run_20261107_081409_10080_90eeb62c_输出调度验证.packed.json",
@@ -138,7 +137,7 @@
    "qtype": "fact",
    "planned_skips": [],
    "learned": {},
-   "guard_n_after": 2
+   "guard_n_after": 1
   },
   {
    "pack": "run_20261107_080836_20488_ad7d3e96_暂存发布验证.packed.json",
@@ -146,7 +145,7 @@
    "qtype": "fact",
    "planned_skips": [],
    "learned": {},
-   "guard_n_after": 2
+   "guard_n_after": 1
   },
   {
    "pack": "run_20261107_074953_2704_9873c2a3_五段审计验证.packed.json",
@@ -154,7 +153,7 @@
    "qtype": "fact",
    "planned_skips": [],
    "learned": {},
-   "guard_n_after": 2
+   "guard_n_after": 1
   },
   {
    "pack": "run_20261107_074733_7984_da7ffa3f_审计三段验证.packed.json",
@@ -162,15 +161,7 @@
    "qtype": "fact",
    "planned_skips": [],
    "learned": {},
-   "guard_n_after": 2
-  },
-  {
-   "pack": "20261106_183417_宇宙为什么存在.packed.json",
-   "source": "outputs",
-   "qtype": "reasoning",
-   "planned_skips": [],
-   "learned": {},
-   "guard_n_after": 2
+   "guard_n_after": 1
   },
   {
    "pack": "run_20261106_142147_25292_f7e94740_桥接验证2.packed.json",
@@ -178,14 +169,31 @@
    "qtype": "fact",
    "planned_skips": [],
    "learned": {},
-   "guard_n_after": 2
+   "guard_n_after": 1
+  },
+  {
+   "pack": "run_20261106_142101_4784_7bd8bfb7_桥接验证.packed.json",
+   "source": "outputs",
+   "qtype": "fact",
+   "planned_skips": [],
+   "learned": {},
+   "guard_n_after": 1
   },
   {
    "pack": "20261104_190523_水的沸点是多少.packed.json",
    "source": "targeted_real",
    "qtype": "fact",
-   "planned_skips": [],
-   "learned": {},
+   "planned_skips": [
+    "both"
+   ],
+   "learned": {
+    "both": [
+     "threads=2",
+     "duel_suspensions=3",
+     "candidates=15",
+     "amps=1"
+    ]
+   },
    "guard_n_after": 2
   }
  ],
