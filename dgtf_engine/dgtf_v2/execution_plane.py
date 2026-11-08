@@ -83,6 +83,153 @@ class V2RunResult:
         }
 
 
+class V2AnswerComposer:
+    """Phase 2：由 V2 从四层结果组装最终答案。
+
+    只组装已有层结果，不生成新事实；默认 unverified，不冒充 verified。
+    输出 answer/known/unknown/tensions/residual/falsifier，并附 answer audit。
+    """
+
+    SCHEMA = "dgtf.v2_answer_composer.v1"
+
+    @staticmethod
+    def _s(x, n=2400):
+        return str(x or "").strip()[:n]
+
+    @classmethod
+    def _first(cls, *vals):
+        for v in vals:
+            s = cls._s(v)
+            if s:
+                return s
+        return ""
+
+    @classmethod
+    def _strings(cls, obj, out=None, depth=0):
+        out = out if out is not None else []
+        if depth > 5:
+            return out
+        if isinstance(obj, str):
+            s = obj.strip()
+            if 12 <= len(s) <= 1200:
+                out.append(s)
+        elif isinstance(obj, dict):
+            for v in obj.values():
+                cls._strings(v, out, depth + 1)
+        elif isinstance(obj, (list, tuple)):
+            for v in obj:
+                cls._strings(v, out, depth + 1)
+        return out
+
+    def compose(self, question: str, views: dict,
+                policy: str = "dialectic") -> dict:
+        views = views or {}
+        all_v = views.get("all") if isinstance(views.get("all"), dict) else {}
+        both_v = views.get("both") if isinstance(views.get("both"), dict) else {}
+        one_v = views.get("1") if isinstance(views.get("1"), dict) else {}
+        zero_v = views.get("0") if isinstance(views.get("0"), dict) else {}
+
+        closure = all_v.get("closure") if isinstance(all_v.get("closure"), dict) else {}
+        graph = both_v.get("argument_graph") if isinstance(
+            both_v.get("argument_graph"), dict) else {}
+
+        direct = self._first(
+            closure.get("decision"), closure.get("answer"),
+            both_v.get("synthesis"),
+            ((one_v.get("answer_set") or [{}])[0].get("answer")
+             if isinstance((one_v.get("answer_set") or [{}])[0], dict) else ""),
+        )
+        if not direct:
+            cands = zero_v.get("candidates") or one_v.get("candidates") or []
+            bits = []
+            for c in cands[:5]:
+                if isinstance(c, dict):
+                    t = self._s(c.get("desc") or c.get("claim") or c.get("text"), 500)
+                else:
+                    t = self._s(c, 500)
+                if t:
+                    bits.append(t)
+            direct = "；".join(bits)[:1600]
+        if not direct:
+            direct = "当前四层没有给出可直接判定的答案；只能报告已确定的部分、未判定部分与残余风险。"
+
+        known = []
+        if closure.get("decision"):
+            known.append(self._s(closure.get("decision"), 600))
+        if graph.get("defeated"):
+            known.append("被驳倒：" + "、".join(map(str, graph["defeated"][:5])))
+        for a in (one_v.get("answer_set") or [])[:6]:
+            if isinstance(a, dict) and a.get("answer"):
+                known.append("%s：%s" % (a.get("id") or "子问题", self._s(a.get("answer"), 500)))
+        if not known:
+            known = ["四层已执行，但未形成确定性结论"]
+
+        unknown = []
+        for a in (one_v.get("abstentions") or [])[:5]:
+            if isinstance(a, dict):
+                unknown.append(self._s(a.get("answer") or a.get("question"), 400))
+        for d in (one_v.get("debt_set") or [])[:5]:
+            if isinstance(d, dict):
+                unknown.append(self._s(d.get("question") or d.get("id") or d, 300))
+        for u in (graph.get("undecided") or [])[:5]:
+            unknown.append(self._s(u, 300))
+        for s in (zero_v.get("suspensions") or [])[:5]:
+            if isinstance(s, dict):
+                unknown.append(self._s(s.get("reason") or s.get("target"), 300))
+        unknown = [x for x in unknown if x]
+
+        tensions = []
+        for t in (both_v.get("tension_set") or [])[:5]:
+            if isinstance(t, dict):
+                tensions.append(self._s(t.get("claim_a") or t.get("id") or t, 300))
+        residual = []
+        for r in (all_v.get("residual_risks") or closure.get("residual_risks") or [])[:6]:
+            residual.append(self._s(r, 500))
+        if not residual:
+            residual = ["尚无外部证据闭环，结论仍可能被新证据推翻"]
+
+        falsifier = self._first(
+            closure.get("what_would_change_my_mind"),
+            all_v.get("what_would_change_my_mind"),
+            "若出现与当前直接回答相矛盾的可观察证据，或关键未判定项被证实，本回答应被推翻。",
+        )
+
+        parts = ["直接回答：" + direct, "", "整合后的回答：", "- " + self._s(direct, 1200), "", "已确定："]
+        parts += ["- " + x for x in known[:8]] or ["- 暂无"]
+        parts += ["", "未判定/空白："]
+        parts += ["- " + x for x in unknown[:8]] or ["- 暂无"]
+        parts += ["", "保留张力："]
+        parts += ["- " + x for x in tensions[:6]] or ["- 暂无"]
+        parts += ["", "残余风险："]
+        parts += ["- " + x for x in residual[:6]]
+        parts += ["", "证伪条件：" + falsifier]
+        answer = "\n".join(parts).strip()
+
+        try:
+            from dgtf_v2.visit_contract import audit_answer_text
+            audit = audit_answer_text(policy, answer)
+        except Exception:  # noqa: BLE001
+            audit = {"schema": "dgtf.answer_contract_audit.v1",
+                     "missing": [], "coverage": 0.0, "error": "audit_failed"}
+        return {
+            "schema": self.SCHEMA,
+            "question": str(question or ""),
+            "answer": answer,
+            "direct_answer": direct,
+            "known": known[:10],
+            "unknown": unknown[:10],
+            "tensions": tensions[:10],
+            "residual_risks": residual[:10],
+            "falsifier": falsifier,
+            "answer_source": "v2_composer",
+            "answer_status": "v2_composed_unverified",
+            "answer_ready": False,
+            "answer_quality": "unverified",
+            "answer_audit": audit,
+            "note": "Phase 2: V2 assembles final answer from layer results; no new facts",
+        }
+
+
 class V2ExecutionPlane:
     """Phase 1：V2 拥有 run/dispatch，LayerExecutor 只做单层生成。"""
 
