@@ -1,0 +1,38 @@
+{
+  "schema": "dgtf.choice_consensus_probe.v1",
+  "items": [
+    {
+      "id": "CEVAL-02",
+      "ref": "D",
+      "preds": [
+        "D",
+        "D",
+        "D"
+      ],
+      "majority": "D",
+      "ok": true
+    },
+    {
+      "id": "MMLU-33",
+      "ref": "C",
+      "preds": [
+        "B",
+        "B",
+        "B"
+      ],
+      "majority": "B",
+      "ok": false
+    },
+    {
+      "id": "MMLU-35",
+      "ref": "C",
+      "preds": [
+        "D",
+        "D",
+        "A"
+      ],
+      "majority": "D",
+      "ok": false
+    }
+  ]
+}

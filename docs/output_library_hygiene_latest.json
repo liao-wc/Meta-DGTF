@@ -1,6 +1,6 @@
 {
   "schema": "dgtf.data_hygiene.v1",
-  "generated_at": "2026-11-08T16:17:46",
+  "generated_at": "2026-11-08T16:22:11",
   "note": "只读盘点；不删除、不改写历史产物/已签记录。建议动作需人工确认。",
   "outputs": {
     "packed": 257,
@@ -152,7 +152,7 @@
     "note": "历史签署记录只读注解；不改签名/账本。"
   },
   "audit_tmp": {
-    "bytes": 121861379
+    "bytes": 121900148
   },
   "duplicate_archive": {
     "schema": "dgtf.output_duplicates_archive.v1",
