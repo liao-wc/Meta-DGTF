@@ -17,10 +17,15 @@ def _safe(x: str) -> str:
 
 def _answer(pack: dict) -> str:
     p = pack if isinstance(pack, dict) else {}
-    answer = p.get("answer_summary") or p.get("standalone_answer") or p.get("answer") or ""
-    if isinstance(answer, dict):
-        answer = answer.get("answer") or answer.get("content") or answer.get("text")
-    return str(answer or "")
+    # 依次尝试；answer_summary 可能只有空字符串，不能因此遮蔽 standalone_answer。
+    for key in ("answer_summary", "standalone_answer", "answer"):
+        answer = p.get(key)
+        if isinstance(answer, dict):
+            answer = answer.get("answer") or answer.get("content") or answer.get("text")
+        text = str(answer or "").strip()
+        if text:
+            return text
+    return ""
 
 
 def _json_file(path):

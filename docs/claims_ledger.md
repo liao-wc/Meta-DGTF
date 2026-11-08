@@ -552,3 +552,4 @@
 | C545 | DSH Agent总验证检查规则/AI/外部基准，完成后再创建人类签署 | test | docs/external_guardian_latest.json | mechanism |
 | C546 | DSH Agent总验证包含产物自评（self_eval）后再交人类签署 | test | docs/external_guardian_selfeval_latest.json | mechanism |
 | C547 | DSH Agent总验证独立页/库/配置，可查记录、自评、设置 | test | docs/external_guardian_page_latest.json | mechanism |
+| C548 | 签署请求答案摘要/answer_sha 绑定真实答案；链路顺序 bridge→guardian→human | test | docs/link_audit_latest.json | mechanism |
