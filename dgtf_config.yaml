@@ -1385,7 +1385,10 @@ api:
       adjudicate_sub_tristate_multi: "disabled"   # 三态多票判决（3 票）
       tri_test_retest: "disabled"                 # 三态 test-retest 重测
       anchor_crosscheck: "disabled"               # 锚点交叉核对
-      # [V2.4.1] 契约修复阶段：代码已传字面量，配置显式登记（默认关，零行为差）。
+      # [V2.4.1] 契约修复阶段：显式登记，默认关闭**思考档**（不是关闭修复逻辑）。
+      # 说明：修复逻辑在保存前始终执行；这里只控制修复调用的 thinking 档。
+      # 出厂 thinking.default=enabled；显式 disabled 是成本/延迟策略（短结构化重写，
+      # 不做探索性推理）。需要更强修复时可改 enabled，或按题做 A/B。
       contract_repair: "disabled"
       contract_repair2: "disabled"
       thesis_repair: "disabled"
