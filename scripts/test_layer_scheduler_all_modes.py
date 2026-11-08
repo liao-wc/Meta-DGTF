@@ -13,6 +13,10 @@ assert '_active0 = self._ls_filter_active(' in src
 # 3. B 每波准入/回写
 assert 'B 模式每波都过统一状态机准入' in src
 assert 'B 模式每波结束回写状态机' in src
+# A/C/D-H 在 0 层结果后再次准入
+assert 'A 模式：0 层结果回来后' in src
+assert 'C 模式：0 层预热后' in src
+assert 'D-H：0 层预热后' in src
 # 4. 默认 enforce + dialectic 兼容
 assert '默认生效；只有显式 0/off 才退回 shadow' in src
 assert '默认用 dialectic' in src

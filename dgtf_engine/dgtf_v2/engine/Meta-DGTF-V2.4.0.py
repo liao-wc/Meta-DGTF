@@ -21444,6 +21444,10 @@ class MetaDGTF:
         _rounds0 = rounds or self._rounds
         active = self._run_zero_then_assess(
             question, _rounds0, _active0)
+        # ★ A 模式：0 层结果回来后，状态机再决定其余层是否运行。
+        if self._results.get("0") is not None:
+            self._ls_after("0", self._results.get("0"))
+        active = self._ls_filter_active(active)
 
         self.pools["both"].duel_alignment = {
             "quality": "unaligned",
@@ -21752,6 +21756,18 @@ class MetaDGTF:
         warm = self._warmup_and_assess(active)
         if warm > 0:
             self._c_release("0")
+        # ★ C 模式：0 层预热后，用真实结果再过一次状态机准入。
+        if self._results.get("0") is not None:
+            self._ls_after("0", self._results.get("0"))
+        _keep_c = []
+        for _e_c in active:
+            if self._ls_allow(_e_c):
+                _keep_c.append(_e_c)
+            else:
+                self._b_state[_e_c]["stopped"] = True
+                if _e_c in self._c_released:
+                    self._c_released[_e_c].set()
+        active = _keep_c
 
         if not active:
             self.vp("\n   ⚠️ route 为空，C 模式无事可做")
@@ -21990,6 +22006,20 @@ class MetaDGTF:
             warm = self._warmup_and_assess(active, warm_full=zero_full_first)
         if warm > 0:
             self._st_gate["0"].set()
+        # ★ D-H：0 层预热后，用真实结果再过一次状态机准入。
+        if self._results.get("0") is not None:
+            self._ls_after("0", self._results.get("0"))
+        _keep_s = []
+        for _e_s in active:
+            if self._ls_allow(_e_s):
+                _keep_s.append(_e_s)
+            else:
+                self._b_state[_e_s]["stopped"] = True
+                if _e_s in self._st_gate:
+                    self._st_gate[_e_s].set()
+                if _e_s in self._st_done:
+                    self._st_done[_e_s].set()
+        active = _keep_s
 
         self.vp(f"\n{'═'*60}\n🧵 {mode} 模式："
                 f"{_MODE_LABEL.get(mode, mode)}\n{'═'*60}")
