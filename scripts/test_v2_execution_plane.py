@@ -78,27 +78,7 @@ def main() -> int:
     assert eng.calls == [("0", 2)]
     assert isinstance(ad, LayerExecutor) if False else True
 
-    # Phase 2：V2AnswerComposer 从四层结果组装答案
-    from dgtf_v2.execution_plane import V2AnswerComposer
-    comp = V2AnswerComposer()
-    views = {
-        "0": {"candidates": [{"desc": "层0候选"}], "suspensions": [{"reason": "未决A"}]},
-        "1": {"answer_set": [{"id": "Q1", "answer": "已确定答案"}],
-              "abstentions": [{"answer": "未判定的子问题"}], "debt_set": []},
-        "both": {"synthesis": "条件性综合", "argument_graph": {"undecided": ["未决冲突"]}},
-        "all": {"closure": {"decision": "直接回答：执行方案A",
-                            "residual_risks": ["残余风险X"],
-                            "what_would_change_my_mind": "出现反例Y"}},
-    }
-    ca = comp.compose("测试问题", views, "dialectic")
-    assert ca["schema"] == "dgtf.v2_answer_composer.v1"
-    assert ca["answer_source"] == "v2_composer"
-    assert ca["answer_ready"] is False and ca["answer_quality"] == "unverified"
-    for label in ("直接回答：", "已确定：", "未判定/空白：", "残余风险：", "证伪条件："):
-        assert label in ca["answer"], label
-    assert "反例Y" in ca["answer"]
     print("TOTAL 0 FAIL V2 execution plane phase-1: order/rounds/skip/stop/adapter")
-    print("TOTAL 0 FAIL V2 answer composer phase-2: structured answer/contract/unverified")
     return 0
 
 

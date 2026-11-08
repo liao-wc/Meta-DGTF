@@ -152,9 +152,5 @@ output:
 # ---- V2 影子调度：只观察、不改变执行；让 V2 面板持续有真实事件 ----
 scheduler:
   v2:
-    enabled: false
     shadow: true
     eml_path: dgtf_memory/v2_events.jsonl
-    # [V1] 回到 V1 完整生成链：关闭 V2 执行平面（adapter 也不启用）。
-    standalone_native: false
-    execution_plane: "off"

@@ -4,10 +4,6 @@
 【验证】fidelity_gate 395/395；app_full_check 56/56；file_integrity bad=0；layer_scheduler_mode_matrix all_pass=true；design_application_matrix all_applied_or_by_design=true。
 【回滚】旧文件 Meta-DGTF-V2.4.0.py 保留；显式 DGTF_LAYER_SCHEDULER=off / DGTF_EARLY_SOLVE=off / DGTF_OUTPUT_SCHEDULER=shadow 可回退。
 
-【App 2.4.2（2026-11-08，PATCH · DSH 守护线程稳定性）】
-- 修复 dsh-guard 在 session/list RPC 失败时线程被未捕获异常打死；last_session_id 读取失败改为留痕不退出。
-- App 2.4.2；静态缓存串 2.4.2-release；新增 docs/releases/app-V2.4.2.md。
-
 【App 2.4.1（2026-11-07，PATCH · 私有冻结）】
 【巡检修复】/api/status/activity 缓存 2s→30s，降低全检查冷读超时。
 【引擎修复】token reserve 改为 15%（上限 60k）；新增停止点原生答案与外部综合回退，外部验证前落 answer_summary；新增分层答案/过程轨迹；任意层状态回跳默认开启；App 详情/读数台分层卡片。
