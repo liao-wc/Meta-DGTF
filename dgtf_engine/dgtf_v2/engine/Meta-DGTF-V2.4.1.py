@@ -25622,13 +25622,7 @@ class MetaDGTF:
         """回答契约修复：缺证伪/残余/未判定时，单独一次 LLM 重写答案。
 
         只修复表达与契约字段，不改变事实判定，也不把答案标成 verified。
-        Phase 2：V2 composer 已拥有最终答案时，V1 修复器不得覆盖。
         """
-        if isinstance(packed, dict) and (
-                str(packed.get("answer_source") or "") == "v2_composer"
-                or str(packed.get("execution_plane") or "") == "v2"):
-            packed["answer_repair_skipped"] = "v2_composer_owns_answer"
-            return packed
         try:
             from dgtf_v2.visit_contract import audit_answer_text, route_answer_contract
             q = packed.setdefault("quality", {})
@@ -27690,9 +27684,6 @@ class MetaDGTF:
         except Exception as _sfe:
             logger.warning("self_feedback/channel_memory 打包失败（不阻断）：%s",
                            _sfe)
-        # [V2 Phase 2] 最终答案由 V2 composer 接管（在 V1 后处理之后）。
-        if self._v2_execution_enabled():
-            packed = self._apply_v2_answer_override(packed)
         # ★ Agent 桥：自反馈产物 -> DSH Agent 任务队列（默认开，可 DGTF_AGENT_BRIDGE=0 关）。
         try:
             import os as _os
@@ -28595,16 +28586,14 @@ class MetaDGTF:
         try:
             _v2 = ((self.config.get("scheduler") or {}).get("v2") or {})
             _ex = str(_v2.get("execution_plane") or "").strip().lower()
-            return _ex in ("adapter", "v1_adapter", "native", "v2_native",
-                           "v2-native", "on", "true", "1", "yes")
+            return _ex in ("adapter", "v1_adapter", "on", "true", "1", "yes")
         except Exception:  # noqa: BLE001
             return False
 
     def _run_v2_adapter(self, question: str, route, keep, rounds, channels,
                         order) -> dict:
         """Phase 1：V2 拥有 run/order/rounds/stop；V1 只提供单层执行。"""
-        from dgtf_v2.execution_plane import (V1LayerAdapter, V2AnswerComposer,
-                                             V2ExecutionPlane, V2NativeLayerExecutor,
+        from dgtf_v2.execution_plane import (V1LayerAdapter, V2ExecutionPlane,
                                              V2RunPlan)
         _plan = V2RunPlan(
             question=str(question or ""),
@@ -28614,13 +28603,8 @@ class MetaDGTF:
             policy=str(getattr(getattr(self, "_layer_sched", None),
                                "entry_policy", "") or "dialectic"),
         )
-        _ex_mode = str((((self.config.get("scheduler") or {}).get("v2") or {})
-                        .get("execution_plane") or "adapter")).strip().lower()
-        _executor = (V2NativeLayerExecutor(self)
-                     if _ex_mode in ("native", "v2_native", "v2-native")
-                     else V1LayerAdapter(self))
         _plane = V2ExecutionPlane(
-            _executor,
+            V1LayerAdapter(self),
             layer_scheduler=getattr(self, "_layer_sched", None))
         _out = _plane.run(_plan)
         self._results = dict(_out.results)
@@ -28645,107 +28629,11 @@ class MetaDGTF:
             "rounds": dict(_out.rounds),
             "stop": _out.stop,
             "policy": _out.policy,
-            "layer_executor": ("v2_native" if _ex_mode in ("native", "v2_native", "v2-native") else "v1_adapter"),
-            "note": ("Phase 3：V2 native layer generation; V1 _run_layer not used"
-                     if _ex_mode in ("native", "v2_native", "v2-native")
-                     else "Phase 1：V2 owns orchestration; V1 only generates a layer"),
+            "layer_executor": "v1_adapter",
+            "note": "Phase 1：V2 owns orchestration; V1 only generates a layer",
         }
-        _composer = V2AnswerComposer()
-        _v2a = _composer.compose(
-            question=str(question or ""), views=self._results,
-            policy=str(getattr(getattr(self, "_layer_sched", None),
-                               "entry_policy", "") or "dialectic"))
-        _asum = ((packed.setdefault("quality", {}) or {})
-                 .setdefault("answer_summary", {}) or {})
-        _asum.update({
-            "answer": _v2a["answer"],
-            "answer_ready": False,
-            "answer_quality": "unverified",
-            "answer_ready_reason": "V2 composer：已组装，尚未做外部事实核验",
-            "answer_source": "v2_composer",
-            "answer_status": "v2_composed_unverified",
-            "answer_contract": _v2a.get("answer_audit") or {},
-        })
-        _q = packed.setdefault("quality", {})
-        _q.update({
-            "answer_ready": False,
-            "answer_quality": "unverified",
-            "answer_ready_reason": "V2 composer：已组装，尚未做外部事实核验",
-            "answer_source": "v2_composer",
-            "answer_status": "v2_composed_unverified",
-            "answer_summary": dict(_asum),
-        })
-        packed["answer_summary"] = dict(_asum)
-        packed["answer_source"] = "v2_composer"
-        packed["answer_status"] = "v2_composed_unverified"
-        packed["route_answer_audit"] = _v2a.get("answer_audit") or {}
-        packed["v2_answer"] = _v2a
-        _dt = packed.get("decision_trace")
-        if isinstance(_dt, dict):
-            _dt["answer_ready"] = False
-            _dt["answer_quality"] = "unverified"
-            _dt["answer_summary"] = dict(_asum)
         packed["dispatch"] = self._dispatch_for_pack(
             "V2", {"_warmup_rounds": self._warmup_done, "_v2_plane": True})
-        return packed
-
-    def _apply_v2_answer_override(self, packed: dict) -> dict:
-        """Phase 2：在所有 V1 后处理完成后，用 V2 composer 接管最终答案。
-
-        放在 run() 末尾，避免被 quality/early_solve/choice 等后处理覆盖。
-        """
-        if not isinstance(packed, dict):
-            return packed
-        try:
-            from dgtf_v2.execution_plane import V2AnswerComposer
-            _views = dict(packed.get("views") or {})
-            if not _views:
-                _views = dict(self._results or {})
-            _pol = str(getattr(getattr(self, "_layer_sched", None),
-                               "entry_policy", "") or "dialectic")
-            _v2a = V2AnswerComposer().compose(
-                question=str(packed.get("question") or ""),
-                views=_views, policy=_pol)
-            _q = packed.setdefault("quality", {})
-            _asum = _q.setdefault("answer_summary", {})
-            _asum.update({
-                "answer": _v2a["answer"],
-                "answer_ready": False,
-                "answer_quality": "unverified",
-                "answer_ready_reason": "V2 composer：已组装，尚未做外部事实核验",
-                "answer_source": "v2_composer",
-                "answer_status": "v2_composed_unverified",
-                "answer_contract": _v2a.get("answer_audit") or {},
-            })
-            _q.update({
-                "answer_ready": False,
-                "answer_quality": "unverified",
-                "answer_ready_reason": "V2 composer：已组装，尚未做外部事实核验",
-                "answer_source": "v2_composer",
-                "answer_status": "v2_composed_unverified",
-                "answer_summary": dict(_asum),
-            })
-            packed["answer_summary"] = dict(_asum)
-            packed["answer_source"] = "v2_composer"
-            packed["answer_status"] = "v2_composed_unverified"
-            packed["route_answer_audit"] = _v2a.get("answer_audit") or {}
-            packed["v2_answer"] = _v2a
-            _dt = packed.get("decision_trace")
-            if isinstance(_dt, dict):
-                _dt["answer_ready"] = False
-                _dt["answer_quality"] = "unverified"
-                _dt["answer_summary"] = dict(_asum)
-            _ah = packed.get("answer_hierarchy")
-            if isinstance(_ah, dict):
-                _ra = _ah.get("route")
-                if isinstance(_ra, dict):
-                    _ra["answer"] = _v2a["answer"]
-                    _ra["answer_source"] = "v2_composer"
-                    _ra["answer_status"] = "v2_composed_unverified"
-                    _ra["answer_ready"] = False
-                    _ra["answer_quality"] = "unverified"
-        except Exception as exc:  # noqa: BLE001
-            packed["v2_answer_error"] = "%s: %s" % (type(exc).__name__, exc)
         return packed
 
     def _run_serial(self, question: str,
@@ -34044,7 +33932,6 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
     except Exception:  # noqa: BLE001
         pass
     # ★ 发布前审计 + 正式发布：staging 通过才出现正式产物
-    _pub = None
     try:
         from dgtf_v2.publication import publish_stage_dir as _psd
         _pub = _psd(d, _final_dir, md)
@@ -34088,27 +33975,6 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
                 pass
         else:
             print("❌ 发布前审计未通过，产物保留在 staging：" + str(d))
-    except Exception:  # noqa: BLE001
-        pass
-    # ★ 兜底发布：某些 Windows 文件锁/旧进程会让 publish_stage_dir 静默失败。
-    #   staging 审计 pass 时，直接 copy2 到正式目录，保证 App 一定能找到产物。
-    try:
-        _stage_audit = d / (md.stem + ".audit.json")
-        _audit_ok = False
-        if _stage_audit.is_file():
-            _audit_ok = (json.loads(_stage_audit.read_text(encoding="utf-8"))
-                         .get("status") == "pass")
-        if (not _pub or not _pub.get("published")) and _audit_ok:
-            import shutil as _sh
-            _final_dir.mkdir(parents=True, exist_ok=True)
-            for _f in list(d.iterdir()):
-                if not _f.is_file():
-                    continue
-                _dst = _final_dir / _f.name
-                if _dst.exists():
-                    _dst = _final_dir / (_f.stem + ".dup" + _f.suffix)
-                _sh.copy2(str(_f), str(_dst))
-            md = _final_dir / md.name
     except Exception:  # noqa: BLE001
         pass
     print(f"📁 已保存: {md}")
@@ -34710,45 +34576,11 @@ def _deep_merge(base, override):
     return r
 
 
-def _factory_config_path() -> Optional[Path]:
-    """C 方案：定位出厂 dgtf_config.yaml（cwd 优先，脚本根兜底）。"""
-    for p in (Path("dgtf_config.yaml"),
-              Path(__file__).resolve().parents[3] / "dgtf_config.yaml"):
-        try:
-            if p.is_file():
-                return p.resolve()
-        except OSError:
-            continue
-    return None
-
-
 def _load_config_raw(path: str) -> dict:
     # ★ 这一行是 `load_config` 原来函数体的第一行 —— 改名时**不能**连着它一起吃掉：
     #   实测（本轮）就把它弄丢了 ⇒ `_deep_merge(cfg, ...)` 直接 UnboundLocalError。
     cfg = json.loads(json.dumps(DEFAULT_CONFIG))
-    if not path:
-        return cfg
-
-    _path = Path(path)
-    _base = _factory_config_path()
-    _sources = []
-
-    # ★ [C 方案] 出厂 dgtf_config.yaml 作为全局基底，再叠加 --config 指定的
-    #   profile。此前 --config 会**替换**默认文件，导致 App profile 丢失
-    #   dgtf_config.yaml 里的 scheduler.v2.standalone_native 等键。
-    if _base is not None:
-        try:
-            if not _path.exists() or _path.resolve() != _base:
-                if HAS_YAML:
-                    with open(_base, "r", encoding="utf-8") as f:
-                        _base_cfg = yaml.safe_load(f) or {}
-                    if isinstance(_base_cfg, dict):
-                        cfg = _deep_merge(cfg, _base_cfg)
-                        _sources.append(str(_base))
-        except Exception as _be:  # noqa: BLE001
-            print(f"⚠️  出厂配置基底读取失败：{type(_be).__name__}: {_be}")
-
-    if not (_path.exists() and HAS_YAML):
+    if not path or not (HAS_YAML and Path(path).exists()):
         return cfg
     try:
         with open(path, "r", encoding="utf-8") as f:
@@ -34781,11 +34613,6 @@ def _load_config_raw(path: str) -> dict:
         return cfg
 
     cfg = _deep_merge(cfg, user_cfg)
-    try:
-        _sources.append(str(_path.resolve()))
-        cfg["_config_sources"] = _sources
-    except Exception:  # noqa: BLE001
-        pass
     return cfg
 
 
@@ -35560,34 +35387,6 @@ def main():
             if ":" in piece:
                 k, v = piece.split(":", 1)
                 keep[k.strip()] = v.strip()
-
-    # [B 收口] standalone V2：完全不实例化 V1 MetaDGTF / preflight / layer runner。
-    _v2_standalone = str((((cfg.get("scheduler") or {}).get("v2") or {})
-                          .get("standalone_native", False))).strip().lower()
-    if _v2_standalone in ("1", "true", "on", "yes") and args.question:
-        # 把 CLI 的联网档位传给 V2 standalone（V2 runtime 不读 argparse）。
-        _web_arg = str(getattr(args, "web", "auto") or "auto").lower()
-        if _web_arg in ("on", "off"):
-            cfg.setdefault("web_search", {})["enabled"] = (_web_arg == "on")
-        _th_arg = str(getattr(args, "thinking", "auto") or "auto").lower()
-        if _th_arg in ("on", "off"):
-            cfg["_v2_thinking"] = _th_arg
-        else:
-            cfg["_v2_thinking"] = "disabled"
-        if getattr(args, "resume_ckpt", None):
-            cfg["_resume_ckpt"] = str(args.resume_ckpt)
-        if getattr(args, "rounds", None):
-            cfg["_v2_rounds"] = str(args.rounds)
-        if getattr(args, "route", None):
-            cfg["_v2_route"] = str(args.route)
-        if getattr(args, "mode", None):
-            cfg["_v2_mode"] = str(args.mode)
-        _imgs = ((cfg.get("input") or {}).get("images")
-                 or cfg.get("_images") or [])
-        if isinstance(_imgs, list):
-            cfg["_images"] = list(_imgs)
-        from dgtf_v2.native_runner import run_cli as _v2_run_cli
-        return _v2_run_cli(" ".join(args.question), cfg, args)
 
     if not args.question:
         _interactive_run(cfg)

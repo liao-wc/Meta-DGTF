@@ -33,34 +33,14 @@ max_tokens: 2000000
 #   本机开 true 收集 Phase 1 数据；失败只留痕，不阻断 V1。
 scheduler:
   v2:
-    enabled: false
+    enabled: true
     shadow: true
     # [V2.4.1] 全部启用：V2 takeover（完整接管 order/rounds/stop）。
     # 仍受 H1-H5 四层硬约束与安全否决；被否决/连续回退时自动回退 V1。
     mode: takeover
     # [Phase 1] V2 执行平面：V2 拥有 run/order/rounds/stop；
     # V1 仅作为单层 LayerExecutor 适配器，不再拥有编排权。
-    # Phase 3：V2 原生生成四层，V1 _run_layer 不再进入生成路径。
-    # [V1] 回到 V1 生成链：V2 执行平面关闭，V1 MetaDGTF 主链生成。
-    execution_plane: "off"
-    standalone_native: false
-    # V1 六视角/四层角色 prompt 移植（false 回退短 JSON 模板）
-    v1_prompts: true
-    # 产物 md 模板：legacy=旧 V2 模板（无 ### 层标题）；new=四层分段模板
-    md_template: "legacy"
-    # Guard 自动修复/重试、Judge/Ing/He/Probe 阶段链
-    prompt_retry: true
-    prompt_chain: true
-    # V1 层内部逻辑：对偶判断 / 自省回流 / 层读数
-    layer_internal: true
-    capabilities:
-      auto_mode: true
-      choice_solver: true
-      external_validation: true
-      human_signoff: true
-      eml: true
-      checkpoint: true
-      quality_audit: true
+    execution_plane: "adapter"
     eml_path: dgtf_memory/v2_events.jsonl
     contract_gate: warn
     allow_anon: false

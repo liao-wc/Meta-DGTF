@@ -19,24 +19,10 @@ all_on: false
 max_tokens: 2000000
 scheduler:
   v2:
-    enabled: false
+    enabled: true
     shadow: true
     mode: takeover
-    execution_plane: 'off'
-    standalone_native: false
-    v1_prompts: true
-    md_template: legacy
-    prompt_retry: true
-    prompt_chain: true
-    layer_internal: true
-    capabilities:
-      auto_mode: true
-      choice_solver: true
-      external_validation: true
-      human_signoff: true
-      eml: true
-      checkpoint: true
-      quality_audit: true
+    execution_plane: adapter
     eml_path: dgtf_memory/v2_events.jsonl
     contract_gate: warn
     allow_anon: false
