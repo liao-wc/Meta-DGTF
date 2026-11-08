@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.fidelity_gate.v1",
- "ts": "2026-11-08 16:32:06",
+ "ts": "2026-11-08 16:38:41",
  "checks": [
   {
    "name": "trace_invariants",
@@ -115,7 +115,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_dao_eml_ab.py",
     "rc": 0,
-    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"0\": 0,\n   \"all\": 1,\n   \"both\": 1,\n   \"1\": 0\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"both\": 1,\n   \"all\": 1,\n   \"0\": 0,\n   \"1\": 0\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -2104,7 +2104,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/gate_browser_e2e.py",
     "rc": 0,
-    "stdout_tail": "{\"ok\": true, \"steps\": [{\"step\": \"load_app\", \"ok\": true, \"detail\": \"Meta-DGTF · 个人工作台\"}, {\"step\": \"drawer_open\", \"ok\": true, \"detail\": \"drawer.open=True\"}, {\"step\": \"signoff_page\", \"ok\": true, \"detail\": \"已签署库（24）\"}, {\"step\": \"signed_list\", \"ok\": true, \"detail\": \"最终验收包 · human_signed_partial\\n门禁：379/-　待签：3　已签：17\\n私有包 sha256：33e7b63263ac8a5f8ddf41859e8b879a5019f1ae8aa032798758e73d25c82eeb\\n请在下方待签库选择产物；签署记录会绑定此验收包哈希。\\n签署库概况\\n待签署：0　已签署：24\\n人类结论：solved 2　partial 18　unsolved 4　rejected 0\\n最近签署：20261108_150135　结论：partial　签署人：aL　时间：2026-11-08T16:28:47\\n全部结论\\nsolved\\npartial\\n\"}, {\"step\": \"signed_detail\", \"ok\": true, \"detail\": \"已签署 · 20261106_182411 · 宇宙为什么存在 | 已签署产物\\nrun_id：20261106_182411\\n问题：宇宙为什么存在\\n答案摘要：【整体命题】保守但明确的整体判断是：宇宙为什么存在目前无法给出终极原因，只能作为可失败观测尚未挂上的悬置问题处理，不能把“未见原因”当成“已否证原因”。 不能判定“宇宙为什么存在”的终极原因；能判定的是：这个问题目前只能被拆成可操作的否定尝试与边界划分，无法给出存在原因本身。已确定的是：要区分“不能否定”与“还没试过否定”，必须做一次真否定尝试，其最小形状是先登记预期否证条件（写清“若见 X 则判为否”），再检索，最后记录“未见 X”或“未检索到 X”；否则“失败”与“未做”在现有记录上不可分。原句边界可\"}, {\"step\": \"external_detail\", \"ok\": true, \"detail\": \"外部验证 · AI 双评 明细 | AI 双评\\n问题：HTTP 404 状态码表示什么？它和 500 的区别是什么？\\n答案摘要：HTTP 404 是客户端错误类状态码（4xx），含义是：服务器已收到并理解了请求，但找不到与请求 URI 相匹配的资源——即“你要的东西这里没有”。它通常由请求了不存在的路径、资源被删除或改名、链接拼写错误等引起。服务器返回 404 时一般还会附带说明页面，浏览器也可能展示自己的“找不到”提示。 HTTP 500 是服务器错误类状态码（5xx），含义是：服务器在处理一个本身看起来有效的请求时遇到了意外情况，无法完成处理——即“我这边出故障了”。它通常源于服务端代码异常、配置错误、依赖服务不可用、数据库\"}, {\"step\": \"version_button_hidden\", \"ok\": true, \"detail\": \"displayed=False\"}], \"error\": \"\"}\n\n",
+    "stdout_tail": "{\"ok\": true, \"steps\": [{\"step\": \"load_app\", \"ok\": true, \"detail\": \"Meta-DGTF · 个人工作台\"}, {\"step\": \"drawer_open\", \"ok\": true, \"detail\": \"drawer.open=True\"}, {\"step\": \"signoff_page\", \"ok\": true, \"detail\": \"已签署库（24）\"}, {\"step\": \"signed_list\", \"ok\": true, \"detail\": \"最终验收包 · human_signed_partial\\n门禁：379/-　待签：3　已签：17\\n私有包 sha256：33e7b63263ac8a5f8ddf41859e8b879a5019f1ae8aa032798758e73d25c82eeb\\n请在下方待签库选择产物；签署记录会绑定此验收包哈希。\\n签署库概况\\n待签署：1　已签署：24\\n人类结论：solved 2　partial 18　unsolved 4　rejected 0\\n最近签署：20261108_150135　结论：partial　签署人：aL　时间：2026-11-08T16:28:47\\n全部结论\\nsolved\\npartial\\n\"}, {\"step\": \"signed_detail\", \"ok\": true, \"detail\": \"已签署 · 20261106_182411 · 宇宙为什么存在 | 已签署产物\\nrun_id：20261106_182411\\n问题：宇宙为什么存在\\n答案摘要：【整体命题】保守但明确的整体判断是：宇宙为什么存在目前无法给出终极原因，只能作为可失败观测尚未挂上的悬置问题处理，不能把“未见原因”当成“已否证原因”。 不能判定“宇宙为什么存在”的终极原因；能判定的是：这个问题目前只能被拆成可操作的否定尝试与边界划分，无法给出存在原因本身。已确定的是：要区分“不能否定”与“还没试过否定”，必须做一次真否定尝试，其最小形状是先登记预期否证条件（写清“若见 X 则判为否”），再检索，最后记录“未见 X”或“未检索到 X”；否则“失败”与“未做”在现有记录上不可分。原句边界可\"}, {\"step\": \"external_detail\", \"ok\": true, \"detail\": \"外部验证 · AI 双评 明细 | AI 双评\\n问题：央行继续实施适度宽松的货币政策，对中小企业与居民信贷意味着什么？请给出机制、风险、可证伪条件与评估指标。\\n答案摘要：适度宽松的货币政策对中小企业与居民信贷，核心不是“水多了”，而是“价格降了、门槛松了、可得性改善了”，但传导有堵点，效果不对称。 机制上分三条链。第一条是价格链：政策利率下调带动LPR下行，中小企业经营贷、居民按揭和消费贷的定价基准下移，月供和利息负担减轻，边际上把一部分原本被高利率挡在门外的借款人拉回市场。第二条是数量与门槛链：降准释放银行可贷资金，再贷款再贴现、普惠小微支持工具等结构性工具给银行定向低成本资金，配合监管对普惠小微的考核，推动银行扩额度、降抵押\"}, {\"step\": \"version_button_hidden\", \"ok\": true, \"detail\": \"displayed=False\"}], \"error\": \"\"}\n\n",
     "stderr_tail": ""
    }
   },
@@ -3436,7 +3436,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_zero_cloud_e2e.py",
     "rc": 0,
-    "stdout_tail": "{\"schema\": \"dgtf.zero_cloud_e2e.v1\", \"ts\": \"2026-11-08 16:33:39\", \"ok\": true, \"wall_s\": 0.92, \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.4.1\", \"live_name\": \"run_20261107_124712_24616_38b3968d_强追溯验证.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
+    "stdout_tail": "{\"schema\": \"dgtf.zero_cloud_e2e.v1\", \"ts\": \"2026-11-08 16:40:21\", \"ok\": true, \"wall_s\": 0.53, \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.4.1\", \"live_name\": \"run_20261107_124712_24616_38b3968d_强追溯验证.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
     "stderr_tail": ""
    }
   },
