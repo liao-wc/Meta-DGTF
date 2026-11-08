@@ -172,6 +172,8 @@ def synthesize(result: dict) -> dict:
     if not isinstance(result, dict):
         return {"ok": False, "reason": "bad_result"}
     asum = result.get("answer_summary") or {}
+    if str((result.get("choice_solver") or {}).get("answer") or "").strip() in ("A", "B", "C", "D"):
+        return {"ok": True, "skipped": "choice_solver"}
     if str(asum.get("answer") or "").strip():
         return {"ok": True, "skipped": "non_empty_answer"}
     _load_env()

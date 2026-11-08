@@ -5113,5 +5113,400 @@
       "public_key": "3rvX64H4Wd4IxUu/YYxttbRvDm9yL9nEhpUG4Jw+tOM=",
       "value": "2vL2t2m+MeuUuzk5ieMhlQgD299BS92v2b4+9VzRLlQgv822W4yuGaKs4z3uAy3o088nm4bwC5n/Q/owl6k8Ag=="
     }
+  },
+  {
+    "schema": "dgtf.human_signoff.v1",
+    "run_id": "20261108_150135",
+    "answer_sha": "755a174fcf12d106",
+    "answer_excerpt": "HTTP 404 是客户端错误类状态码（4xx），含义是：服务器已收到并理解了请求，但找不到与请求 URI 相匹配的资源——即“你要的东西这里没有”。它通常由请求了不存在的路径、资源被删除或改名、链接拼写错误等引起。服务器返回 404 时一般还会附带说明页面，浏览器也可能展示自己的“找不到”提示。\n\nHTTP 500 是服务器错误类状态码（5xx），含义是：服务器在处理一个本身看起来有效的请求时遇到了意外情况，无法完成处理——即“我这边出故障了”。它通常源于服务端代码异常、配置错误、依赖服务不可用、数据库故障等。\n\n核心区别：\n1. 责任归属：404 归因于请求侧（资源不存在/地址不对），500 归因于服务端（自身出错）。\n2. 状态类别：404 属 4xx 客户端错误，500 属 5xx 服务器错误。\n3. 语义指向：404 说的是“目标资源没有”，500 说的是“处理过程崩了”。\n4. 可恢复性直觉：404 往往改地址或换资源即可；500 需要服务端排查修复。\n5. 边界情形：某些系统出于安全考虑，对无权访问的资源也返回 404 而非 403，以隐藏资源是否存在；反之，若路由存在但后端处理抛异常，则应是 500 而非 404。\n\n保留的张力/未判定：404 有时被用作掩盖 403（隐藏资源存在性），使“资源不存在”与“无权访问”的语义边界模糊；同时“路径不存在”与“资源不存在”在动态路由下也可能被混用。\n残余风险：若把后端异常误报为 404，会掩盖真实故障并误导排查；若把不存在的资源报为 500，会错误归因于服务端。缓存与 CDN 对 404/500 的处理策略不同，误用会影响缓存行为与重试逻辑。\n证伪条件：若发现某服务器对存在的资源因权限不足返回 404、或对不存在的路径返回 500，且该行为被规范或文档明确认可，则上述“责任归属”区分需按该规范修正。",
+    "answer_summary": {
+      "question_type": "fact",
+      "answer": "HTTP 404 是客户端错误类状态码（4xx），含义是：服务器已收到并理解了请求，但找不到与请求 URI 相匹配的资源——即“你要的东西这里没有”。它通常由请求了不存在的路径、资源被删除或改名、链接拼写错误等引起。服务器返回 404 时一般还会附带说明页面，浏览器也可能展示自己的“找不到”提示。\n\nHTTP 500 是服务器错误类状态码（5xx），含义是：服务器在处理一个本身看起来有效的请求时遇到了意外情况，无法完成处理——即“我这边出故障了”。它通常源于服务端代码异常、配置错误、依赖服务不可用、数据库故障等。\n\n核心区别：\n1. 责任归属：404 归因于请求侧（资源不存在/地址不对），500 归因于服务端（自身出错）。\n2. 状态类别：404 属 4xx 客户端错误，500 属 5xx 服务器错误。\n3. 语义指向：404 说的是“目标资源没有”，500 说的是“处理过程崩了”。\n4. 可恢复性直觉：404 往往改地址或换资源即可；500 需要服务端排查修复。\n5. 边界情形：某些系统出于安全考虑，对无权访问的资源也返回 404 而非 403，以隐藏资源是否存在；反之，若路由存在但后端处理抛异常，则应是 500 而非 404。\n\n保留的张力/未判定：404 有时被用作掩盖 403（隐藏资源存在性），使“资源不存在”与“无权访问”的语义边界模糊；同时“路径不存在”与“资源不存在”在动态路由下也可能被混用。\n残余风险：若把后端异常误报为 404，会掩盖真实故障并误导排查；若把不存在的资源报为 500，会错误归因于服务端。缓存与 CDN 对 404/500 的处理策略不同，误用会影响缓存行为与重试逻辑。\n证伪条件：若发现某服务器对存在的资源因权限不足返回 404、或对不存在的路径返回 500，且该行为被规范或文档明确认可，则上述“责任归属”区分需按该规范修正。",
+      "evidence_ids": [],
+      "official_evidence_ids": [],
+      "gaps": [],
+      "consistency": {
+        "status": "not_comp",
+        "retrieval_dates": [],
+        "reasoning_dates": []
+      },
+      "answer_ready": false,
+      "raw_answer_ready": true,
+      "process_ready": true,
+      "answer_quality": "unverified",
+      "stop_reason": "连续 1 轮无新 &（沉淀完了）",
+      "depth": {
+        "structured_chars": 1032,
+        "citations": 0,
+        "layers": 4,
+        "layers_standard": 4,
+        "claims": 4,
+        "claim_gaps": []
+      },
+      "answer_ready_reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+      "verification": {
+        "answer_correctness_verified": false,
+        "process_contract_verified": false,
+        "evidence_basis": "none",
+        "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+      },
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_contract": {
+        "tension": "404 有时被用作掩盖 403（隐藏资源存在性），使“资源不存在”与“无权访问”的语义边界模糊；同时“路径不存在”与“资源不存在”在动态路由下也可能被混用。",
+        "residual_risk": "若把后端异常误报为 404，会掩盖真实故障并误导排查；若把不存在的资源报为 500，会错误归因于服务端。缓存与 CDN 对 404/500 的处理策略不同，误用会影响缓存行为与重试逻辑。",
+        "falsifier": "若发现某服务器对存在的资源因权限不足返回 404、或对不存在的路径返回 500，且该行为被规范或文档明确认可，则上述“责任归属”区分需按该规范修正。"
+      },
+      "answer_generated_at": "2026-11-08T15:02:30"
+    },
+    "answer_source": "native_at_stop",
+    "answer_status": "partial_at_stop",
+    "answer_quality": "unverified",
+    "answer_contract": {
+      "tension": "404 有时被用作掩盖 403（隐藏资源存在性），使“资源不存在”与“无权访问”的语义边界模糊；同时“路径不存在”与“资源不存在”在动态路由下也可能被混用。",
+      "residual_risk": "若把后端异常误报为 404，会掩盖真实故障并误导排查；若把不存在的资源报为 500，会错误归因于服务端。缓存与 CDN 对 404/500 的处理策略不同，误用会影响缓存行为与重试逻辑。",
+      "falsifier": "若发现某服务器对存在的资源因权限不足返回 404、或对不存在的路径返回 500，且该行为被规范或文档明确认可，则上述“责任归属”区分需按该规范修正。"
+    },
+    "answer_hierarchy": {
+      "schema": "dgtf.answer_hierarchy.v1",
+      "levels": [
+        "sublayer",
+        "subgoal",
+        "route",
+        "convergence",
+        "stop"
+      ],
+      "sublayers": {
+        "0": {
+          "layer": "0",
+          "answer": "━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 3 · & 0 · 线头 1\n\n【锚点】HTTP 404 状态码表示什么？它和 500 的区别是什么？\n\n【候选】\n  [0×0] [概念/事件] HTTP 404 状态码表示请求的资源被服务器找到了，但它无法在描述上找到该页面。它通常由 Web 请求或服务器错误指示  属性◈阴展开\n  [0×0] [逻辑推理]  属性◈阴展开\n  [0×1] 正常情况下，浏览器会检查路径后出现404信息，并显示“找不到”消息  ⚡& 属性◈阴展开\n\n【ing 对撞】\n一、让两端各自把话说完\n二、各推到极端\n\n三、找反转点\n\n四、让对撞生成新东西（不是折中，是生成）\n五、标出撞不动的地方（用 '&' 标记）\n\n六、回到原始问题/处境\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  💭 这里没有东西要讨论\n\n【探针回归】\n  ? HTTP 404 状态码表示请求的资源被服务器找到了，但它无法在描述上找到该页面。它通常由 Web 请求或服务器错误指示（回来：｜增益1.0）\n\n【尚未触及的方面】\n  💭 [概念/事件] HTTP 404 状态码表示请求的资源被服务器找到了，但它无法在描述上找到该页面。它通常由 Web 请求或服务器错误指示（judge）\n  💭 [逻辑推理]（judge）\n\n【view】\n理解了您的需求，我将按照您所提出的步骤进行展示，并在必要时添加额外的悬置和信息。以下是更新后的内容：\n\n---\n\n### 第一步：【让两端各自把话说完】\n\n1. **这一路看到了什么（3-5 句）**\n   - 了解当前状态\n2. **哪些还没看清（只写线头与 &，不写「决定不碰」）**\n   - 悬空线头 + 过不去、未完成任务 + 确认下一步\n\n3. ★ 我决定不碰什么 + 原因 + 维持多久 + 状态(active/stable)\n4. 逐条拉开悬置，保持清晰度。\n    - 不断提问：“这里是啥？”、“这到底是什么？”\n\n### 第二步：**让我看看你能看出来**\n\n#### 不确定点示意图：\n* 需要确认第一步中的“有没有”是否准确？\n\n| # | 背景知识 |\n|---:|-----------|\n| 0 |     探针 link 是否有相关链接/切片等数据 |\n\n#### 错误提示续行：\n\"target not in pool, already set to empty flag\"\n\n##### 解决方案：\n![](https://example.com/prompt.png)\n\n#### 断言补充部分：\n```json\n{\n  \"query\": [\"你似乎没有看到什么\", \"现在应该能辨别什么是存在的\"],\n  \"answer\": {\n    \"status\": \"success\",\n    \"message\": \"已经找到需要澄清的信息\"\n  }\n}\n```\n\n##### 结果分析：\n当遇到错误提示`target not in pool`, 表明问题出在接收到的数据上。此时可以使用线索进一步诊断。\n\n#### 最终结果：\n选择 `这里有一些可能的问题或误解是正确的`。\n\n#### 总结语：\n明白了吗？\n  \n---\n\n通过这些具体的提示和示例来确保一步一步地显形产物的过程符合要求并简洁易懂。如果有任何疑问或者想要调整的部分，请随时告诉我！\n\n【元反思】\n  ∘ [QC] 探针 link 悬空 1 条：target 不在池内，已置空留痕（不挂旗；未对齐合法）\n\n【质量线索】expand_imbalanced\n\n【质量评价】阴阳展开批次不均：某一边几乎没产出候选（单边输出也少，疑似 LLM 偷懒）\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一",
+          "answer_sha": "8c44154f5a5f5de1",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 3,
+            "amps": 0,
+            "threads": 1,
+            "suspensions": 1
+          },
+          "stop_reason": "预算用尽（已用 14071/13600 tokens，B 模式第 3 波），提前收尾\n  本轮显形：& 0 / 线头 1 / 悬置 0 / 探针 1\n  未生质量：real",
+          "trace_id": "layer-0"
+        },
+        "1": {
+          "layer": "1",
+          "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】__BUDGET_STOP__\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：drifted（coverage=0.0、ratio=0.4839、fidelity=0.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+          "answer_sha": "b88ff71da9bf2a31",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          },
+          "stop_reason": "预算用尽（已用 14071/13600 tokens，B 模式第 3 波），提前收尾",
+          "trace_id": "layer-1"
+        },
+        "both": {
+          "layer": "both",
+          "answer": "━━━ 对撞 · entry=both ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】__BUDGET_STOP__\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：drifted（coverage=0.0、ratio=0.4839、fidelity=0.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+          "answer_sha": "dd14db0f237f1179",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          },
+          "stop_reason": "预算用尽（已用 14071/13600 tokens，B 模式第 3 波），提前收尾",
+          "trace_id": "layer-both"
+        },
+        "all": {
+          "layer": "all",
+          "answer": "━━━ 元 · entry=all ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】HTTP 404 状态码表示什么？它和 500 的区别是什么？\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【质量评价】判断正常，无质量线索\n\n【自省】自省已关闭（self_check_mode=off）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+          "answer_sha": "1ebd223fe01c7a67",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          },
+          "stop_reason": "连续 1 轮无新 &（沉淀完了） + 连续 1 轮无线头新增（方向走完了），螺旋停止",
+          "trace_id": "layer-all"
+        }
+      },
+      "subgoals": [],
+      "subgoal_n": 0,
+      "subgoal_signal": "missing",
+      "route_answer": {
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "policy": "",
+        "route_goal": "",
+        "answer": "HTTP 404 是客户端错误类状态码（4xx），含义是：服务器已收到并理解了请求，但找不到与请求 URI 相匹配的资源——即“你要的东西这里没有”。它通常由请求了不存在的路径、资源被删除或改名、链接拼写错误等引起。服务器返回 404 时一般还会附带说明页面，浏览器也可能展示自己的“找不到”提示。\n\nHTTP 500 是服务器错误类状态码（5xx），含义是：服务器在处理一个本身看起来有效的请求时遇到了意外情况，无法完成处理——即“我这边出故障了”。它通常源于服务端代码异常、配置错误、依赖服务不可用、数据库故障等。\n\n核心区别：\n1. 责任归属：404 归因于请求侧（资源不存在/地址不对），500 归因于服务端（自身出错）。\n2. 状态类别：404 属 4xx 客户端错误，500 属 5xx 服务器错误。\n3. 语义指向：404 说的是“目标资源没有”，500 说的是“处理过程崩了”。\n4. 可恢复性直觉：404 往往改地址或换资源即可；500 需要服务端排查修复。\n5. 边界情形：某些系统出于安全考虑，对无权访问的资源也返回 404 而非 403，以隐藏资源是否存在；反之，若路由存在但后端处理抛异常，则应是 500 而非 404。\n\n保留的张力/未判定：404 有时被用作掩盖 403（隐藏资源存在性），使“资源不存在”与“无权访问”的语义边界模糊；同时“路径不存在”与“资源不存在”在动态路由下也可能被混用。\n残余风险：若把后端异常误报为 404，会掩盖真实故障并误导排查；若把不存在的资源报为 500，会错误归因于服务端。缓存与 CDN 对 404/500 的处理策略不同，误用会影响缓存行为与重试逻辑。\n证伪条件：若发现某服务器对存在的资源因权限不足返回 404、或对不存在的路径返回 500，且该行为被规范或文档明确认可，则上述“责任归属”区分需按该规范修正。",
+        "answer_sha": "e4610c183865d05f",
+        "answer_source": "native_at_stop",
+        "answer_status": "partial_at_stop",
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "status": "partial_route",
+        "contract": {
+          "schema": "dgtf.route_answer_contract.v1",
+          "user_question": "HTTP 404 状态码表示什么？它和 500 的区别是什么？",
+          "route_policy": "dialectic",
+          "route_start": "descend|ascend",
+          "route_end": "all",
+          "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+          "answer_must_include": [
+            "整合后的回答",
+            "保留的张力/未判定",
+            "残余风险",
+            "证伪条件"
+          ],
+          "must_not": [
+            "不得只报告流程已完成",
+            "不得把质量分/门禁当作用户问题已解决",
+            "不得隐藏未判定与残余风险"
+          ],
+          "falsifier_required": true,
+          "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+          "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+        },
+        "audit": {
+          "schema": "dgtf.answer_contract_audit.v1",
+          "policy": "dialectic",
+          "profile": "direct_answer_with_boundary",
+          "groups": {
+            "直接回答": {
+              "ok": true,
+              "hit": "answer",
+              "keywords": [
+                "非空回答"
+              ]
+            },
+            "边界/不确定性": {
+              "ok": true,
+              "hit": "boundary",
+              "keywords": [
+                "边界",
+                "不确定",
+                "例外",
+                "风险",
+                "证伪",
+                "局限"
+              ]
+            }
+          },
+          "coverage": 1.0,
+          "missing": [],
+          "checked_chars": 792,
+          "note": "画像契约审计：简单直答题只要求直接回答+边界；不证明真实/正确"
+        },
+        "completed_at": "2026-11-08T15:03:06",
+        "trace_id": "route"
+      },
+      "convergence_answer": {},
+      "stop_answer": {
+        "answer": "HTTP 404 是客户端错误类状态码（4xx），含义是：服务器已收到并理解了请求，但找不到与请求 URI 相匹配的资源——即“你要的东西这里没有”。它通常由请求了不存在的路径、资源被删除或改名、链接拼写错误等引起。服务器返回 404 时一般还会附带说明页面，浏览器也可能展示自己的“找不到”提示。\n\nHTTP 500 是服务器错误类状态码（5xx），含义是：服务器在处理一个本身看起来有效的请求时遇到了意外情况，无法完成处理——即“我这边出故障了”。它通常源于服务端代码异常、配置错误、依赖服务不可用、数据库故障等。\n\n核心区别：\n1. 责任归属：404 归因于请求侧（资源不存在/地址不对），500 归因于服务端（自身出错）。\n2. 状态类别：404 属 4xx 客户端错误，500 属 5xx 服务器错误。\n3. 语义指向：404 说的是“目标资源没有”，500 说的是“处理过程崩了”。\n4. 可恢复性直觉：404 往往改地址或换资源即可；500 需要服务端排查修复。\n5. 边界情形：某些系统出于安全考虑，对无权访问的资源也返回 404 而非 403，以隐藏资源是否存在；反之，若路由存在但后端处理抛异常，则应是 500 而非 404。\n\n保留的张力/未判定：404 有时被用作掩盖 403（隐藏资源存在性），使“资源不存在”与“无权访问”的语义边界模糊；同时“路径不存在”与“资源不存在”在动态路由下也可能被混用。\n残余风险：若把后端异常误报为 404，会掩盖真实故障并误导排查；若把不存在的资源报为 500，会错误归因于服务端。缓存与 CDN 对 404/500 的处理策略不同，误用会影响缓存行为与重试逻辑。\n证伪条件：若发现某服务器对存在的资源因权限不足返回 404、或对不存在的路径返回 500，且该行为被规范或文档明确认可，则上述“责任归属”区分需按该规范修正。",
+        "answer_sha": "e4610c183865d05f",
+        "answer_source": "native_at_stop",
+        "status": "partial_at_stop",
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+        "paused": true,
+        "budget_hit": true,
+        "trace_id": "stop"
+      },
+      "final": {
+        "answer": "HTTP 404 是客户端错误类状态码（4xx），含义是：服务器已收到并理解了请求，但找不到与请求 URI 相匹配的资源——即“你要的东西这里没有”。它通常由请求了不存在的路径、资源被删除或改名、链接拼写错误等引起。服务器返回 404 时一般还会附带说明页面，浏览器也可能展示自己的“找不到”提示。\n\nHTTP 500 是服务器错误类状态码（5xx），含义是：服务器在处理一个本身看起来有效的请求时遇到了意外情况，无法完成处理——即“我这边出故障了”。它通常源于服务端代码异常、配置错误、依赖服务不可用、数据库故障等。\n\n核心区别：\n1. 责任归属：404 归因于请求侧（资源不存在/地址不对），500 归因于服务端（自身出错）。\n2. 状态类别：404 属 4xx 客户端错误，500 属 5xx 服务器错误。\n3. 语义指向：404 说的是“目标资源没有”，500 说的是“处理过程崩了”。\n4. 可恢复性直觉：404 往往改地址或换资源即可；500 需要服务端排查修复。\n5. 边界情形：某些系统出于安全考虑，对无权访问的资源也返回 404 而非 403，以隐藏资源是否存在；反之，若路由存在但后端处理抛异常，则应是 500 而非 404。\n\n保留的张力/未判定：404 有时被用作掩盖 403（隐藏资源存在性），使“资源不存在”与“无权访问”的语义边界模糊；同时“路径不存在”与“资源不存在”在动态路由下也可能被混用。\n残余风险：若把后端异常误报为 404，会掩盖真实故障并误导排查；若把不存在的资源报为 500，会错误归因于服务端。缓存与 CDN 对 404/500 的处理策略不同，误用会影响缓存行为与重试逻辑。\n证伪条件：若发现某服务器对存在的资源因权限不足返回 404、或对不存在的路径返回 500，且该行为被规范或文档明确认可，则上述“责任归属”区分需按该规范修正。",
+        "answer_sha": "e4610c183865d05f",
+        "answer_source": "native_at_stop",
+        "answer_status": "partial_at_stop",
+        "answer_ready": false,
+        "answer_quality": "unverified"
+      },
+      "trace": [
+        {
+          "seq": 1,
+          "layer": null,
+          "action": "subgoal_signal",
+          "why": "oracle 未给出子目标；按当前层状态继续选择",
+          "at": "2026-11-08T15:03:06",
+          "n": 0,
+          "signal": "missing"
+        },
+        {
+          "seq": 2,
+          "layer": "0",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-08T15:03:06",
+          "answer_sha": "8c44154f5a5f5de1",
+          "counts": {
+            "candidates": 3,
+            "amps": 0,
+            "threads": 1,
+            "suspensions": 1
+          }
+        },
+        {
+          "seq": 3,
+          "layer": "1",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-08T15:03:06",
+          "answer_sha": "b88ff71da9bf2a31",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 4,
+          "layer": "both",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-08T15:03:06",
+          "answer_sha": "dd14db0f237f1179",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 5,
+          "layer": "all",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-08T15:03:06",
+          "answer_sha": "1ebd223fe01c7a67",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 6,
+          "layer": null,
+          "action": "route_answer",
+          "why": "最终路线答案",
+          "at": "2026-11-08T15:03:06",
+          "route": [
+            "0",
+            "1",
+            "both",
+            "all"
+          ],
+          "answer_sha": "e4610c183865d05f"
+        },
+        {
+          "seq": 7,
+          "layer": null,
+          "action": "stop_answer",
+          "why": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+          "at": "2026-11-08T15:03:06",
+          "source": "native_at_stop",
+          "answer_sha": "e4610c183865d05f"
+        }
+      ],
+      "trace_n": 7,
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "built_at": "2026-11-08T15:03:06"
+    },
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "solve_decision": {
+      "schema": "dgtf.solve_decision.v1",
+      "stop": false,
+      "solve_stop": false,
+      "converge_stop": false,
+      "paused": true,
+      "p6_no_ckpt_checkpoint": false,
+      "budget_hit": true,
+      "action": "resume",
+      "checkpoint_only": false,
+      "route_end_reached": false,
+      "answer_contract_coverage": 1.0,
+      "thesis_converged": false,
+      "has_answer": true,
+      "reason": "预算截断，路线尚未走完；应 resume 原路线",
+      "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+    },
+    "items": [],
+    "reviewer": "aL",
+    "label": "partial",
+    "comment": "答案可以追加可执行动作和建议",
+    "signed_at": "2026-11-08T16:28:47",
+    "artifact_trace": {
+      "schema": "dgtf.artifact_trace.v1",
+      "run_id": "20261108_150135",
+      "md": "20261108_150235_HTTP404状态码表示什么它和.md",
+      "md_sha256": "5152f2691ad7c5797da7c80f85f670f56857bf31e1a261884aae2958f06ec779",
+      "packed": "20261108_150235_HTTP404状态码表示什么它和.packed.json",
+      "packed_sha256": "ec388051da20ff510b7340fba50d808b4f674005f56db40504a1b9113bdbdc6d",
+      "git_sha": "7ecb764",
+      "engine_version": "V2.4.0"
+    },
+    "final_acceptance_packet_sha": "",
+    "final_acceptance_status": "",
+    "human_quality": "human_partial",
+    "human_ready": false,
+    "authority": "human_signoff",
+    "status": "signed",
+    "signer_type": "human",
+    "prev_hash": "b31abb5e8d2ede676ecac3f142d0465c7a469ddd3510c78a33d7602f18a3e147",
+    "record_hash": "b707ac06bba34dbc8e6665a4a17333d31dbf5b7dc60e178b38b55c09e6daa71d",
+    "trusted_timestamp": {
+      "status": "rfc3161_verified",
+      "trusted": true,
+      "trust_scope": "public-tsa",
+      "provider": "rfc3161",
+      "hash": "b707ac06bba34dbc8e6665a4a17333d31dbf5b7dc60e178b38b55c09e6daa71d",
+      "timestamp_utc": "2026-11-08T08:28:49+00:00",
+      "tsa_url": "https://freetsa.org/tsr",
+      "tsa_cert_sha256": "8bfb0305bb64e2571ca507552ef3245cb1c2fee8728e0ff8689225081ea13467",
+      "chain_ok": true,
+      "chain_reason": "ok",
+      "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验",
+      "token": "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"
+    },
+    "signature": {
+      "alg": "ed25519-human",
+      "key_id": "cdaf44bdf79f462f",
+      "reviewer_hash": "0ee102f67c209e6c",
+      "public_key": "3rvX64H4Wd4IxUu/YYxttbRvDm9yL9nEhpUG4Jw+tOM=",
+      "value": "Hgw/xZPqGUziJhR5D0J8X47KuFzAWaSHVRGUcl+kzvNBu9R/zBjS3Puj4i/Q4yGiWP0bO/bvNqwEdgrS8ZWSAA=="
+    }
   }
 ]

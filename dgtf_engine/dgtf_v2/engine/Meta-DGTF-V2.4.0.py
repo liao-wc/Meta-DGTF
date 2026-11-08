@@ -26882,6 +26882,7 @@ class MetaDGTF:
                                       "answer_ready": bool(_proc_cs),
                                       "answer_ready_reason": _as_cs["answer_ready_reason"]})
                         packed["choice_solver"] = {"schema": "dgtf.choice_solver.v1",
+                                                   "ok": True,
                                                    "answer": _cs.get("answer"),
                                                    "reason": _cs.get("reason")}
             except Exception:  # noqa: BLE001
@@ -31996,6 +31997,33 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
     # ★ [停止点答案] 无论因何停止，先尝试用当前账本生成原生可用答案。
     try:
         from dgtf_v2.answer_at_stop import synthesize as _aat_syn
+        # ★ 选择题求解器答案优先：repair_answer_contract 可能已改写答案；
+        # 在停止点生成前恢复，避免 solver 结果被原生答案覆盖。
+        _cs0 = result.get("choice_solver") or {}
+        if str(_cs0.get("answer") or "").strip() in ("A", "B", "C", "D"):
+            _as0 = dict(result.get("answer_summary") or {})
+            _q0 = result.get("quality") or {}
+            _proc0 = bool(_q0.get("process_ready")
+                          or (result.get("process_ledger") or {}).get("standard_all"))
+            _as0.update({"answer": str(_cs0.get("answer")),
+                         "answer_source": "choice_solver",
+                         "answer_status": "choice_solver_direct",
+                         "answer_quality": "verified_choice",
+                         "answer_ready": bool(_proc0),
+                         "raw_answer_ready": True,
+                         "answer_ready_reason": (
+                             "选择题独立逐项排除；四层过程已达标的直接选项，"
+                             "选项正确性仍需外部 gold/人类核验" if _proc0 else
+                             "选择题独立逐项排除；四层过程未达标，不标 ready")})
+            result["answer_summary"] = _as0
+            result["answer_source"] = "choice_solver"
+            result["answer_status"] = "choice_solver_direct"
+            result["quality"] = _q0
+            _q0.update({"answer_summary": dict(_as0), "answer_source": "choice_solver",
+                        "answer_status": "choice_solver_direct",
+                        "answer_quality": "verified_choice",
+                        "answer_ready": bool(_proc0),
+                        "answer_ready_reason": _as0["answer_ready_reason"]})
         _aq0 = result.get("answer_summary") or {}
         if not str(_aq0.get("answer") or "").strip():
             result["answer_at_stop"] = _aat_syn(result)
