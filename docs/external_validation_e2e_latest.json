@@ -1,0 +1,34 @@
+{
+  "ok": true,
+  "run_id": "20261108_084138",
+  "external_validation_completed": true,
+  "status": "pass",
+  "authority": "ai_dual_review",
+  "ai": {
+    "dsh": {
+      "label": "solved",
+      "reason": "答案3正确计算了2 bolts蓝色纤维加1 bolt白色纤维的总量。"
+    },
+    "qwen": {
+      "label": "solved",
+      "reason": "答案3正确计算了2 bolts蓝色加1 bolt白色纤维的总量。",
+      "fallback": "dsh-deepseek",
+      "fallback_reason": "review_failed"
+    }
+  },
+  "benchmark": {
+    "status": "ready",
+    "name": "GSM8K-public-mini-v1",
+    "matched_case_id": "GSM8K-2",
+    "reference": "3",
+    "strict_pass": false,
+    "contains_reference": true,
+    "source_url": "https://raw.githubusercontent.com/openai/grade-school-math/master/grade_school_math/data/test.jsonl",
+    "ingested_at": "2026-11-08T08:41:50"
+  },
+  "pending_signoff": [
+    "20261108_084138.json"
+  ],
+  "order": "engine generation -> external validation complete -> pending human signoff",
+  "source": "end-to-end real engine run 2026-11-08 08:41"
+}

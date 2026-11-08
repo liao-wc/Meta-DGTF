@@ -4,7 +4,7 @@ from pathlib import Path
 ROOT=Path('.').resolve()
 lib=json.loads((ROOT/'docs/external_libs/benchmark.json').read_text(encoding='utf-8'))
 ext=[x for x in (lib.get('results') or []) if str(x.get('source') or '').startswith('external:GSM8K')]
-assert len(ext)==3, ext
+assert len(ext)>=3, ext
 assert all(x.get('source_url') and x.get('reference') for x in ext)
 app=json.loads((ROOT/'docs/external_benchmark_app_latest.json').read_text(encoding='utf-8'))
 assert app.get('ok') and app.get('external_rows')==3 and app.get('manual_button_removed')

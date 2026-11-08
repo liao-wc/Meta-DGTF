@@ -12,9 +12,10 @@
       "qwen"
     ],
     "sample_size": 10,
-    "auto": true,
+    "auto": false,
     "interval_sec": 120,
-    "max_per_cycle": 1
+    "max_per_cycle": 1,
+    "at_generation": true
   },
   "benchmark": {
     "enabled": true,

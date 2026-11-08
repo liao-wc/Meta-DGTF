@@ -97,17 +97,25 @@ def _benchmark(q, ans):
         data = json.loads(CASES.read_text(encoding="utf-8"))
         qn = re.sub(r"\s+", " ", str(q or "").strip().lower())
         for c in data.get("cases") or []:
-            if re.sub(r"\s+", " ", str(c.get("question") or "").strip().lower()) == qn:
-                ref = str(c.get("reference") or "")
-                strict = bool(ref and _norm(ans) == _norm(ref))
-                contains = bool(ref and re.search(r"(?<![\d.])" + re.escape(_norm(ref)) + r"(?![\d.])", str(ans).replace(",", "")))
-                return {"status": "ready" if (strict or contains) else "fail",
-                        "name": data.get("name"), "matched_case_id": c.get("id"),
-                        "reference": ref, "strict_pass": strict, "contains_reference": contains,
-                        "source_url": c.get("source_url"), "ingested_at": time.strftime("%Y-%m-%dT%H:%M:%S")}
+            cq = re.sub(r"\s+", " ", str(c.get("question") or "").strip().lower())
+            if not cq:
+                continue
+            # 容忍引擎自动追加的“只给最终数字”等指令；仍要求题面主体相同。
+            if not (qn == cq or qn.startswith(cq + " ") or cq.startswith(qn + " ")):
+                continue
+            ref = str(c.get("reference") or "")
+            strict = bool(ref and _norm(ans) == _norm(ref))
+            contains = bool(ref and re.search(r"(?<![\d.])" + re.escape(_norm(ref)) + r"(?![\d.])",
+                                              str(ans).replace(",", "")))
+            return {"status": "ready" if (strict or contains) else "fail",
+                    "name": data.get("name"), "matched_case_id": c.get("id"),
+                    "reference": ref, "strict_pass": strict, "contains_reference": contains,
+                    "source_url": c.get("source_url"),
+                    "ingested_at": time.strftime("%Y-%m-%dT%H:%M:%S")}
     except Exception:
         pass
-    return {"status": "not_matched", "name": "GSM8K-public-mini-v1", "note": "题面未匹配外部基准条目"}
+    return {"status": "not_matched", "name": "GSM8K-public-mini-v1",
+            "note": "题面未匹配外部基准条目"}
 
 
 def _append_ai(q, ans, dsh, qwen, run_id, status, authority):

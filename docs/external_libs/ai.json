@@ -3,6 +3,50 @@
   "results": [
     {
       "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261108_084138",
+      "case_id": "20261108_084138",
+      "question": "A robe takes 2 bolts of blue fiber and half that much white fiber.  How many bolts in total does it take? 只给最终数字。",
+      "answer_excerpt": "3\n\n关键理由：\n1. 题干明确给出蓝色纤维用量为 2 bolts。\n2. 白色纤维用量是蓝色的一半，即 1 bolt。\n3. 总量按题意相加为 2 + 1 = 3 bolts。\n4. 本题数据由题干自身提供，空材料不构成额外约束，因此可以判定。\n\n仍未证的前提：\n- “half that much”指蓝色纤维用量的一半，而不是其他数量的一半。\n- 不同颜色纤维的 bolts 可以直接相加，且未考虑损耗、裁剪余量或额外配件。\n- 题目未明说是否存在其他材料或隐藏用量。",
+      "dsh": {
+        "label": "solved",
+        "reason": "答案3正确计算了2 bolts蓝色纤维加1 bolt白色纤维的总量。"
+      },
+      "qwen": {
+        "label": "solved",
+        "reason": "答案3正确计算了2 bolts蓝色加1 bolt白色纤维的总量。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      },
+      "status": "pass",
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-11-08T08:41:50"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261108_084049",
+      "case_id": "20261108_084049",
+      "question": "A robe takes 2 bolts of blue fiber and half that much white fiber.  How many bolts in total does it take? 只给最终数字。",
+      "answer_excerpt": "3\n\n关键理由：\n1. 蓝色纤维用量为 2 bolts。\n2. “half that much”按通常数量语义解释为白色纤维是蓝色纤维的一半，即 1 bolt。\n3. 总用量为蓝色与白色之和：2＋1＝3 bolts。\n\n仍未证的前提：\n- “half that much”确实指白色纤维为蓝色纤维用量的一半，而不是其他参照量。\n- 该 robe 只包含蓝色和白色纤维，没有未列出的第三种材料、辅料或损耗。\n- 蓝色与白色用量均以同一“bolt”单位计量，且可直接相加。",
+      "dsh": {
+        "label": "solved",
+        "reason": "答案正确计算蓝色2 bolts加白色1 bolt，总数为3。"
+      },
+      "qwen": {
+        "label": "solved",
+        "reason": "答案3正确计算了2加1，符合题意。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      },
+      "status": "pass",
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-11-08T08:41:04"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
       "run_id": "20261106_182411",
       "case_id": "20261106_182411",
       "question": "宇宙为什么存在",
@@ -308,7 +352,7 @@
   ],
   "summary": {
     "status": "ready",
-    "n": 22,
+    "n": 24,
     "sources": [
       "dsh:deepseek-chat",
       "qwen:qwen-plus"
