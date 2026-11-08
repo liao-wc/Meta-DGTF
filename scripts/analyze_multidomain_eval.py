@@ -50,6 +50,10 @@ def build()->dict:
         _q=json.loads((ROOT/'docs/scenario_human_review_queue_latest.json').read_text(encoding='utf-8'))
     except Exception:  # noqa: BLE001
         _q={}
+    try:
+        _sr=json.loads((ROOT/'docs/scenario_second_rubric_latest.json').read_text(encoding='utf-8'))
+    except Exception:  # noqa: BLE001
+        _sr={}
     out={'schema':'dgtf.multidomain_eval_analysis.v1','generated_at':datetime.now().isoformat(timespec='seconds'),
          'n':len(rows),'choice_n':len(ch),'scenario_n':len(sc),
          'choice_correct_rate': round(sum(1 for r in ch if r.get('correct'))/max(1,len(ch)),3),
@@ -66,6 +70,8 @@ def build()->dict:
                                    'complexity_accuracy':_pa.get('complexity_accuracy'),
                                    'by_kind':_pa.get('by_kind')},
          'scenario_human_review_queue':{'n':_q.get('n'),'policy':_q.get('policy')},
+         'scenario_second_rubric':{'n':_sr.get('n'),'consensus_n':_sr.get('consensus_n'),
+                                   'human_review_n':_sr.get('human_review_n')},
          'failure_modes':dict(fail),'recommendations':rec,
          'quality_semantics':{'machine_answer_quality':'verified | verified_choice | needs_evidence | unverified',
                               'scenario_rubric_quality':'rubric_verified | rubric_partial | rubric_unverified',

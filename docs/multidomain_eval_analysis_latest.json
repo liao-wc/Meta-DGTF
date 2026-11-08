@@ -1,6 +1,6 @@
 {
   "schema": "dgtf.multidomain_eval_analysis.v1",
-  "generated_at": "2026-11-08T16:17:01",
+  "generated_at": "2026-11-08T16:21:32",
   "n": 60,
   "choice_n": 48,
   "scenario_n": 12,
@@ -34,6 +34,11 @@
   "scenario_human_review_queue": {
     "n": 12,
     "policy": "rubric_verified 只进入复核队列，不直接写 machine verified / production ready。"
+  },
+  "scenario_second_rubric": {
+    "n": 12,
+    "consensus_n": 12,
+    "human_review_n": 0
   },
   "failure_modes": {
     "choice_wrong_or_unparsed": 3,
