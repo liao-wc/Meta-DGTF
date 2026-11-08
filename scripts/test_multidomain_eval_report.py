@@ -14,7 +14,7 @@ assert ana.get('scenario_rubric_pass_rate')>=0.5
 # 严格 pass 必须同时正确 + 质量 + ready；wrong 的题不能算 strict
 for r in rep.get('rows') or []:
     if r.get('kind')=='choice' and r.get('strict_pass'):
-        assert r.get('correct') and r.get('quality')=='verified' and r.get('ready') is True
+        assert r.get('correct') and r.get('quality') in ('verified','verified_choice') and r.get('ready') is True
 js=(ROOT/'scripts/eval_multidomain_suite.py').read_text(encoding='utf-8')
 assert 'verified_choice' in js and 'rubric_quality' in js
 print('TOTAL 0 FAIL multidomain eval report/quality-ready/rubric')

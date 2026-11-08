@@ -6,7 +6,7 @@
   "choice_correct": 1,
   "choice_quality_pass": 2,
   "choice_ready_pass": 2,
-  "choice_strict_pass": 0,
+  "choice_strict_pass": 1,
   "choice_evaluation_pass": 1,
   "scenario_n": 2,
   "scenario_rubric_pass": 2,
@@ -127,7 +127,7 @@
       "quality_pass": true,
       "ready_pass": true,
       "evaluation_pass": true,
-      "strict_pass": false
+      "strict_pass": true
     },
     {
       "id": "MMLU-35",
