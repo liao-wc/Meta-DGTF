@@ -301,6 +301,10 @@ class PromptCompiler:
         role = str(ctx.get("round_role") or round_role(round_no, total))
         upstream = str(ctx.get("upstream_text") or "")[:self.max_upstream_chars]
         carry = str(ctx.get("carry_text") or "")[:1500]
+        if not carry and isinstance(prior, dict):
+            _c = prior.get("_carry") or []
+            if isinstance(_c, list):
+                carry = "；".join(str(x)[:120] for x in _c[:4])[:1500]
         goal = str(ctx.get("goal_hint") or "")[:1500]
         ev = str(evidence or "")[:self.max_evidence_chars]
         fact = str(fact_hint or "")

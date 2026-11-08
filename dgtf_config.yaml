@@ -51,6 +51,8 @@ scheduler:
     # Guard 自动修复/重试、Judge/Ing/He/Probe 阶段链
     prompt_retry: true
     prompt_chain: true
+    # V1 层内部逻辑：对偶判断 / 自省回流 / 层读数
+    layer_internal: true
     capabilities:
       auto_mode: true
       choice_solver: true

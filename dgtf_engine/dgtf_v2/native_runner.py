@@ -228,9 +228,11 @@ def run(question: str, cfg: dict, *, run_id: str = "") -> dict:
         "0", "off", "false", "no", "disabled")
     _prompt_chain = str(_v2cfg.get("prompt_chain", "true")).strip().lower() not in (
         "0", "off", "false", "no", "disabled")
+    _layer_internal = str(_v2cfg.get("layer_internal", "true")).strip().lower() not in (
+        "0", "off", "false", "no", "disabled")
     _executor = V2StandaloneLayerExecutor(
         llm, use_v1_prompts=_use_v1_prompts, guard_retry=_guard_retry,
-        prompt_chain=_prompt_chain)
+        prompt_chain=_prompt_chain, layer_internal=_layer_internal)
     _auto_adjustments = []
     _ck_dir = ROOT / "dgtf_memory" / "v2_ckpt"
     _ck_dir.mkdir(parents=True, exist_ok=True)
@@ -298,6 +300,18 @@ def run(question: str, cfg: dict, *, run_id: str = "") -> dict:
                 _cl = data.get("closure") if isinstance(data.get("closure"), dict) else {}
                 if _cl.get("decision"):
                     print("   - 元决策：" + str(_cl.get("decision"))[:240], flush=True)
+        except Exception:  # noqa: BLE001
+            pass
+        try:
+            _j = (data or {}).get("_dual_judge") or {}
+            if _j.get("judgments") or _j.get("hit"):
+                print("   🔮 对偶判断：hit %s/%s" % (
+                    _j.get("hit"), _j.get("n")), flush=True)
+            _sc = (data or {}).get("_self_check") or {}
+            if _sc.get("verdict"):
+                print("   🧠 自省：%s | %s" % (
+                    _sc.get("verdict"),
+                    "；".join(str(x)[:80] for x in (_sc.get("issues") or [])[:2])), flush=True)
         except Exception:  # noqa: BLE001
             pass
         # App 运行台按 [tok] 行读 token；V2 每次 LLM 后必须给累计值。
@@ -474,6 +488,7 @@ def run(question: str, cfg: dict, *, run_id: str = "") -> dict:
                               if _use_v1_prompts else ""),
             "prompt_retry": bool(_guard_retry),
             "prompt_chain": bool(_prompt_chain),
+            "layer_internal": bool(_layer_internal),
             "note": "B closure: V2 standalone runner; no V1 engine/preflight/layer runner",
         },
         "views": views,
