@@ -88,10 +88,20 @@ api:
       adjudicate_sub_tristate_multi: disabled
       tri_test_retest: disabled
       anchor_crosscheck: disabled
+      contract_repair: disabled
+      contract_repair2: disabled
+      thesis_repair: disabled
   timeout: 240
   max_retries: 3
   retry_backoff: 1.8
   json_repair: true
+  local_llm:
+    max_new_tokens: 160
+    judge_max_new_tokens: 160
+  circuit_breaker:
+    enabled: true
+    fail_threshold: 3
+    cooldown_sec: 60
 output:
   save_dir: outputs/_e2e_local
   verbose: true
@@ -112,7 +122,8 @@ actions:
   decompose_source: pool
   tri_multi_vote: true
   tri_vote_retry_empty: 1
-  parallel_mode: auto
+  parallel_mode: serial
+  traversal_policy: dialectic
   parallel_expand: true
   merge_expand: true
   l0_v2_curate: true
@@ -279,8 +290,13 @@ web_search:
   - - forum
     - 4
 spiral:
-  shape_limit: 8
+  shape_limit: 0
   soft_max: 2
+  min_rounds_judgeable: true
+  min_rounds_judgeable_target: 8
+  min_rounds_judgeable_layers:
+  - '1'
+  - both
   hard_max: 12
   all_extra_rounds: 1
   stop_similarity: 0.7

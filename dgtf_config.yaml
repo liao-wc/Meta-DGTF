@@ -2,6 +2,16 @@
 # Meta-DGTF-道生三阶模型 · V2.4.1 配置文件
 # ============================================================
 #
+# ★ V2.4.1 全设计链路出厂口径：
+#   · 层状态机（LayerScheduler）默认生效，A-H / B / serial 全路径执行；
+#   · traversal_policy 默认 dialectic（保留全四层，运行中 skip/jump/reentry）；
+#     显式 ascend/descend 才做定向跳层；
+#   · early_solve 逐层 gate 默认开启；
+#   · min_rounds_judgeable 默认开启（下方 target/layers 为本机质量档）；
+#   · 输出调度默认 hybrid（不是 shadow）。
+#   回滚开关：DGTF_LAYER_SCHEDULER=off / DGTF_EARLY_SOLVE=off /
+#             DGTF_OUTPUT_SCHEDULER=shadow。
+#
 #
 # ★★ 【本机最优配置】v1.23.65 起不再依赖 all_on：
 #     下列能力已**逐项显式**写在文件里（生效值即所见）：
@@ -1375,6 +1385,10 @@ api:
       adjudicate_sub_tristate_multi: "disabled"   # 三态多票判决（3 票）
       tri_test_retest: "disabled"                 # 三态 test-retest 重测
       anchor_crosscheck: "disabled"               # 锚点交叉核对
+      # [V2.4.1] 契约修复阶段：代码已传字面量，配置显式登记（默认关，零行为差）。
+      contract_repair: "disabled"
+      contract_repair2: "disabled"
+      thesis_repair: "disabled"
 
   # 【建议】≥ 180。
   #   reasoner 输出长，单次可能 60-120 秒。
@@ -1623,6 +1637,10 @@ actions:
   # 【CLI 覆盖】--parallel serial|A|B|C|D|E|F|G|H|auto
   # 【交互模式】会单独询问，回车用 auto
   parallel_mode: "serial"
+
+  # [V2.4.1] 遍历策略：dialectic（默认，全四层）/ ascend / descend。
+  # 显式 ascend 才允许状态机真实 skip both/all；dialectic 保留全四层兼容。
+  traversal_policy: "dialectic"
 
   # 【用途】一次展开里多个 job（阴/阳、&/线头）**并发**调 LLM。
   # 【建议】true —— 每层每圈省一次往返。
