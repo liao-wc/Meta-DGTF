@@ -2,28 +2,97 @@
   "schema": "dgtf.external_guardian.v1",
   "latest": {
     "schema": "dgtf.external_guardian.v1",
-    "run_id": "20261109_012025",
-    "question": "如何理解创造与秩序的关系？",
-    "answer_excerpt": "直接回答：创造与秩序是相互生成的辩证关系：秩序为创造提供可复用的约束与稳定基座，创造通过变异与重组不断重塑秩序，二者在动态平衡中共同演化，而非零和替代。\n\n整合后的回答：\n- 创造与秩序是相互生成的辩证关系：秩序为创造提供可复用的约束与稳定基座，创造通过变异与重组不断重塑秩序，二者在动态平衡中共同演化，而非零和替代。\n\n已确定：\n- 创造与秩序是相互生成的辩证关系：秩序为创造提供可复用的约束与稳定基座，创造通过变异与重组不断重塑秩序，二者在动态平衡中共同演化，而非零和替代。\n\n未判定/空白：\n- 该问题预设了单一优先性，但外部证据仅提供关系性描述，缺乏判定本体优先的独立依据，暂悬置。\n- 历史经验条目与本问题文本高度重合，可能只是同义反复，不能作为独立证据，暂不作为支撑。\n- 外部证据仅提供关系性描述与历史经验条目，缺乏判定单一本质的独立依据，暂悬置。\n- 该条目与本问题文本高度重合，可能构成同义反复，不作为独立证据使用。\n- 该问题预设了单一优先性，但外部证据仅提供关系性描述，缺乏判定本体优先的独立依据，暂悬置。\n\n保留张力：\n- 暂无\n\n残余风险：\n- 回答仍停留在抽象辩证层面，未",
+    "run_id": "20261109_024725",
+    "question": "测试配置继承：一加一等于几",
+    "answer_excerpt": "直接回答：一加一等于二。\n\n整合后的回答：\n- 一加一等于二。\n\n已确定：\n- 一加一等于二。\n\n未判定/空白：\n- 本层为第1圈，尚无上一圈摘要可继承，暂不展开\n\n保留张力：\n- 暂无\n\n残余风险：\n- 尚无外部证据闭环，结论仍可能被新证据推翻\n\n证伪条件：若采用非标准算术定义（如模2运算中1+1=0），结论会改变。",
     "status": "partial",
-    "reason": "规则验证因 evidence_n=0 被判为 fail，AI 双评中 dsh 判 partial 而 qwen 判 solved，qlan 回退链不一致，外部基准未匹配，因此三项验证不完整且不一致。",
+    "reason": "规则验证因 evidence_n=0 在 require_evidence=true 下判 fail，与 AI 双评均判 solved 的结果冲突；qwen 由 dsh-deepseek 回退（review_failed），并非独立双评；外部基准 not_matched，三项不完整且不一致，因此只能 partial。",
     "authority": "dsh_agent_guardian",
     "runner": "app-dsh-headless",
-    "agent_session_id": "session-39c5fc6f-b5d9-479f-aad1-f4d42a8ed88a",
-    "completed_at": "2026-11-09T01:20:39",
-    "validation_status": "partial",
+    "agent_session_id": "session-d4a9eb1e-835f-416f-9ec4-4339603a105f",
+    "completed_at": "2026-11-09T02:47:49",
+    "validation_status": "pass",
     "validation_authority": "ai_dual_review",
     "rules": "fail",
-    "ai": "partial",
+    "ai": "solved",
     "benchmark": "not_matched",
     "self_eval": {
-      "label": "partial",
-      "reason": "答案给出了创造与秩序相互生成的辩证关系的核心判断，但只停留在抽象层面，未提供具体领域的生成机制、临界条件或可证伪模型。",
+      "label": "solved",
+      "reason": "答案直接且正确地回答了一加一等于二，并说明了证伪条件，问题已解决。",
       "explicit": true
     },
     "human_signoff_required": true
   },
   "records": [
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261109_024725",
+      "question": "测试配置继承：一加一等于几",
+      "answer_excerpt": "直接回答：一加一等于二。\n\n整合后的回答：\n- 一加一等于二。\n\n已确定：\n- 一加一等于二。\n\n未判定/空白：\n- 本层为第1圈，尚无上一圈摘要可继承，暂不展开\n\n保留张力：\n- 暂无\n\n残余风险：\n- 尚无外部证据闭环，结论仍可能被新证据推翻\n\n证伪条件：若采用非标准算术定义（如模2运算中1+1=0），结论会改变。",
+      "status": "partial",
+      "reason": "规则验证因 evidence_n=0 在 require_evidence=true 下判 fail，与 AI 双评均判 solved 的结果冲突；qwen 由 dsh-deepseek 回退（review_failed），并非独立双评；外部基准 not_matched，三项不完整且不一致，因此只能 partial。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-d4a9eb1e-835f-416f-9ec4-4339603a105f",
+      "completed_at": "2026-11-09T02:47:49",
+      "validation_status": "pass",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "solved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "solved",
+        "reason": "答案直接且正确地回答了一加一等于二，并说明了证伪条件，问题已解决。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261109_024523",
+      "question": "测试配置继承：一加一等于几",
+      "answer_excerpt": "直接回答：一加一等于二。\n\n整合后的回答：\n- 一加一等于二。\n\n已确定：\n- 一加一等于二。\n\n未判定/空白：\n- 问题文本仅给出算术题，继承语义未展开，无法验证\n- 问题文本仅给出算术题，继承链、覆盖规则与默认值均未展开，无法验证继承语义\n- 问题文本仅给出算术题，继承链、覆盖规则与默认值均未展开，无法验证继承语义\n- “测试配置继承”与“一加一等于几”并置，无法确定是考算术还是考继承，语义悬置\n- 问题文本仅给出算术题，继承链、覆盖规则与默认值均未展开，无法验证继承语义\n\n保留张力：\n- 暂无\n\n残余风险：\n- 若采用非标准算术定义（如模2运算中1+1=0），结论会不同\n\n证伪条件：若采用非标准算术定义（如模2运算中1+1=0），结论会改变。",
+      "status": "partial",
+      "reason": "规则验证为fail、AI双评均为partial、外部基准not_matched，三项均已产出且结论一致，但答案未覆盖继承语义，整体仅部分通过。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-51df04b8-f35e-4a96-a2ea-cc3707e1de3a",
+      "completed_at": "2026-11-09T02:46:45",
+      "validation_status": "partial",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "partial",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "partial",
+        "reason": "算术部分回答正确，但未展开测试配置继承的语义，问题核心仅部分解决。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261109_021532",
+      "question": "道是什么",
+      "answer_excerpt": "“道”在中文思想传统中首先是一个多义、层次性的核心概念，不能压缩为单一命题。可从四个层面把握：一、字源与日常义：道本义为道路、途径，引申为方法、规律、言说（“道可道，非常道”中的“道”兼有“言说”与“终极原理”的双关）。二、道家义：老子以道为宇宙本原与运行总则，它“先天地生”“周行而不殆”，无形无名却生成并涵养万物；道不可被对象化把捉，只能通过“无为”“自然”“反者道之动”等方式体认。庄子进一步把道落实为万物齐一、道在蝼蚁稊稗瓦甓屎溺之中的遍在性，强调体道是生命境界而非知识命题。三、儒家义：道多指人伦日用的正当道路与政治秩序，如“志于道”“道之以德”，重在“人能弘道”，即由人的修养与实践来彰显道；天道与人道相通，但落脚于成己成物。四、哲学一般义：道可理解为“终极实在/根本规律/价值方向/言说方式”的家族相似概念，其共同点是既超越具体事物又内在于过程之中。综合地说：道不是一件可被定义穷尽的“东西”，而是一个兼有本原性、规律性、实践性与不可言尽性的开放概念；不同传统对它的侧重不同，强行给出单一定义反而会遮蔽其张力。\n\n保留的张力/未判定：本原义（道作为万物之源、超越言说）与实践义（道作为人",
+      "status": "partial",
+      "reason": "规则验证因 evidence_n=0 被判为 fail；qwen 评审失败后回退到同源模型 dsh-deepseek，且评语与 dsh 逐字相同，导致 AI 双评的独立性失效；GSM8K 基准又与哲学题错配，被判为 not_matched，因此三项验证不完整且不一致。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-e780e427-c945-44ba-9392-5fdb9a019dac",
+      "completed_at": "2026-11-09T02:20:25",
+      "validation_status": "pass",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "solved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "solved",
+        "reason": "答案从字源、道家、儒家与哲学一般义四个层面系统阐释了“道”的多义性与层次性，并给出保留张力、残余风险与证伪条件，实质回应了这一开放概念问题。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
     {
       "schema": "dgtf.external_guardian.v1",
       "run_id": "20261109_012025",
@@ -2065,5 +2134,5 @@
       }
     }
   ],
-  "n": 89
+  "n": 92
 }
