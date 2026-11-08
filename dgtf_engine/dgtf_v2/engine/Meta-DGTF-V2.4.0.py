@@ -33349,8 +33349,15 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
             try:
                 _ev_sign = result.get("external_validation") or {}
                 _g_sign = _ev_sign.get("guardian") or {}
-                if (_ev_sign.get("external_validation_completed")
-                        and str(_g_sign.get("status") or "") in ("pass", "partial", "fail")):
+                _require_pass = False
+                try:
+                    from dgtf_v2.external_config import load as _ext_load_sign
+                    _require_pass = bool((_ext_load_sign().get("guardian") or {}).get("require_pass_for_signoff"))
+                except Exception:  # noqa: BLE001
+                    pass
+                _g_ok = (str(_g_sign.get("status") or "") in ("pass", "partial", "fail")
+                         and (not _require_pass or str(_g_sign.get("status") or "") == "pass"))
+                if _ev_sign.get("external_validation_completed") and _g_ok:
                     from dgtf_v2.human_signoff import make_request as _mk_sign
                     result["signoff_request"] = _mk_sign(result)
                 else:

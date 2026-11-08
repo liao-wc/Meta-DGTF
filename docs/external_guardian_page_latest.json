@@ -1,0 +1,9 @@
+{
+  "ok": true,
+  "tab": true,
+  "fields": 5,
+  "library_rows": 3,
+  "detail_ok": true,
+  "screenshot": "docs/external_guardian_page_latest.png",
+  "excerpt": "DSH Agent 总验证\n状态：pass　权威：dsh_agent_guardian　时间：2026-11-08T09:03:21\nrun_id：20261108_090306\n产物自评：solved　蓝色2 bolts加白色1 bolt，总数为3，计算正确。\n评语：规则验证通过，AI双评均判solved，外部基准参考答案为3且答案包含该值，三部分完整且无冲突。\n总验证检查规则验证 / AI 双评 / 外部基准；只有总验证完成后才自动进入人类签署。\nDSH Agent 总验证 · 点击即应用\n启用总验证\n模型\n要求产物自评\n仅 pass 进入待签署\n超时秒\nDSH Agent 总验证记录\n权威：dsh_agent_guardian　记录数：3　最新：pass\n20261108_090306 · pass / 自评 solved 入库 2026-11-08T09:03:21\n20261108_085438 · partial / 自评 - 入库 2026-11-08T08:54:52\n20261108_085323 · partial / 自评 - 入库 2026-11-08T08:53:59"
+}

@@ -551,3 +551,4 @@
 | C544 | 外部验证层在引擎产物生成时完成规则+AI双评+外部基准后才创建人类签署 | test | docs/external_pipeline_latest.json | mechanism |
 | C545 | DSH Agent总验证检查规则/AI/外部基准，完成后再创建人类签署 | test | docs/external_guardian_latest.json | mechanism |
 | C546 | DSH Agent总验证包含产物自评（self_eval）后再交人类签署 | test | docs/external_guardian_selfeval_latest.json | mechanism |
+| C547 | DSH Agent总验证独立页/库/配置，可查记录、自评、设置 | test | docs/external_guardian_page_latest.json | mechanism |

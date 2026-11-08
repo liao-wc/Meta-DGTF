@@ -9844,7 +9844,7 @@ class Handler(BaseHTTPRequestHandler):
         if p.startswith("/api/external/module/"):
             try:
                 _name = p.rsplit("/", 1)[-1]
-                if _name not in ("rules", "ai", "benchmark"):
+                if _name not in ("rules", "ai", "benchmark", "guardian"):
                     return self._json({"ok": False, "error": "unknown module"}, 404)
                 from dgtf_v2.external_config import load as _ext_load
                 _libp = APP_DIR.parent / "docs" / "external_libs" / (_name + ".json")
@@ -10207,7 +10207,7 @@ class Handler(BaseHTTPRequestHandler):
         if p.startswith("/api/external/module/") and p.endswith("/config"):
             try:
                 _name = p.split("/")[-2]
-                if _name not in ("rules", "ai", "benchmark"):
+                if _name not in ("rules", "ai", "benchmark", "guardian"):
                     return self._json({"ok": False, "error": "unknown module"}, 404)
                 _cfg = self._read_json() or {}
                 from dgtf_v2.external_config import save as _ext_save

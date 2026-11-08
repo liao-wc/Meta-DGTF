@@ -22,5 +22,12 @@
     "min_records": 5,
     "source": "external:GSM8K-public-mini-v1",
     "authority": "external_reference"
+  },
+  "guardian": {
+    "enabled": true,
+    "model": "deepseek-chat",
+    "require_self_eval": true,
+    "require_pass_for_signoff": false,
+    "timeout_sec": 45
   }
 }
