@@ -1,0 +1,180 @@
+{
+  "schema": "dgtf.prompt_domain_ab.v1",
+  "mode": "structural",
+  "golden": "docs\\prompt_golden_set_20261109.json",
+  "n": 10,
+  "rows": [
+    {
+      "id": "env_1",
+      "question": "欧盟气候政策应如何应对2026年升温超过1.5°C？请给指标、机制与风险。",
+      "domain": "environment",
+      "detected": "environment",
+      "v1_chars": 1667,
+      "v2_chars": 1400,
+      "checks": {
+        "domain_ok": true,
+        "perspectives_2": true,
+        "v2_has_domain_block": true,
+        "v2_has_required_checks": true,
+        "v2_prompt_nonempty": true,
+        "v2_has_six_shared": true
+      },
+      "ok": true
+    },
+    {
+      "id": "env_2",
+      "question": "碳边境调节机制对发展中国家有哪些影响？请给证据边界。",
+      "domain": "environment",
+      "detected": "environment",
+      "v1_chars": 1637,
+      "v2_chars": 1400,
+      "checks": {
+        "domain_ok": true,
+        "perspectives_2": true,
+        "v2_has_domain_block": true,
+        "v2_has_required_checks": true,
+        "v2_prompt_nonempty": true,
+        "v2_has_six_shared": true
+      },
+      "ok": true
+    },
+    {
+      "id": "hist_1",
+      "question": "2026年北京考古季的发现对汉晋北京研究有什么意义？",
+      "domain": "history",
+      "detected": "history",
+      "v1_chars": 1687,
+      "v2_chars": 1388,
+      "checks": {
+        "domain_ok": true,
+        "perspectives_2": true,
+        "v2_has_domain_block": true,
+        "v2_has_required_checks": true,
+        "v2_prompt_nonempty": true,
+        "v2_has_six_shared": true
+      },
+      "ok": true
+    },
+    {
+      "id": "hist_2",
+      "question": "如何区分先秦史料中的一手记载与后世追述？",
+      "domain": "history",
+      "detected": "history",
+      "v1_chars": 1687,
+      "v2_chars": 1388,
+      "checks": {
+        "domain_ok": true,
+        "perspectives_2": true,
+        "v2_has_domain_block": true,
+        "v2_has_required_checks": true,
+        "v2_prompt_nonempty": true,
+        "v2_has_six_shared": true
+      },
+      "ok": true
+    },
+    {
+      "id": "phil_1",
+      "question": "道是什么？",
+      "domain": "philosophy",
+      "detected": "philosophy",
+      "v1_chars": 1670,
+      "v2_chars": 1380,
+      "checks": {
+        "domain_ok": true,
+        "perspectives_2": true,
+        "v2_has_domain_block": true,
+        "v2_has_required_checks": true,
+        "v2_prompt_nonempty": true,
+        "v2_has_six_shared": true
+      },
+      "ok": true
+    },
+    {
+      "id": "phil_2",
+      "question": "自由意志与决定论能够相容吗？请给最强反驳。",
+      "domain": "philosophy",
+      "detected": "philosophy",
+      "v1_chars": 1637,
+      "v2_chars": 1380,
+      "checks": {
+        "domain_ok": true,
+        "perspectives_2": true,
+        "v2_has_domain_block": true,
+        "v2_has_required_checks": true,
+        "v2_prompt_nonempty": true,
+        "v2_has_six_shared": true
+      },
+      "ok": true
+    },
+    {
+      "id": "law_1",
+      "question": "合同违约后守约方可以主张哪些救济？",
+      "domain": "law",
+      "detected": "law",
+      "v1_chars": 1665,
+      "v2_chars": 1373,
+      "checks": {
+        "domain_ok": true,
+        "perspectives_2": true,
+        "v2_has_domain_block": true,
+        "v2_has_required_checks": true,
+        "v2_prompt_nonempty": true,
+        "v2_has_six_shared": true
+      },
+      "ok": true
+    },
+    {
+      "id": "law_2",
+      "question": "跨境数据合规应优先适用哪一法域？",
+      "domain": "law",
+      "detected": "law",
+      "v1_chars": 1665,
+      "v2_chars": 1373,
+      "checks": {
+        "domain_ok": true,
+        "perspectives_2": true,
+        "v2_has_domain_block": true,
+        "v2_has_required_checks": true,
+        "v2_prompt_nonempty": true,
+        "v2_has_six_shared": true
+      },
+      "ok": true
+    },
+    {
+      "id": "tech_1",
+      "question": "如何评估一个RAG系统的生产可用性？请给失败模式。",
+      "domain": "technology",
+      "detected": "technology",
+      "v1_chars": 1654,
+      "v2_chars": 1371,
+      "checks": {
+        "domain_ok": true,
+        "perspectives_2": true,
+        "v2_has_domain_block": true,
+        "v2_has_required_checks": true,
+        "v2_prompt_nonempty": true,
+        "v2_has_six_shared": true
+      },
+      "ok": true
+    },
+    {
+      "id": "tech_2",
+      "question": "API部署时如何做回滚与安全检查？",
+      "domain": "technology",
+      "detected": "technology",
+      "v1_chars": 1654,
+      "v2_chars": 1371,
+      "checks": {
+        "domain_ok": true,
+        "perspectives_2": true,
+        "v2_has_domain_block": true,
+        "v2_has_required_checks": true,
+        "v2_prompt_nonempty": true,
+        "v2_has_six_shared": true
+      },
+      "ok": true
+    }
+  ],
+  "ok": true,
+  "note": "离线结构 A/B；真实质量 A/B 需 --real 或独立跑批"
+}

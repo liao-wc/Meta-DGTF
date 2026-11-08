@@ -208,7 +208,13 @@ def run(question: str, cfg: dict, *, run_id: str = "") -> dict:
     _v2cfg = ((cfg.get("scheduler") or {}).get("v2") or {})
     _use_v1_prompts = str(_v2cfg.get("v1_prompts", "true")).strip().lower() not in (
         "0", "off", "false", "no", "disabled")
-    _executor = V2StandaloneLayerExecutor(llm, use_v1_prompts=_use_v1_prompts)
+    _guard_retry = str(_v2cfg.get("prompt_retry", "true")).strip().lower() not in (
+        "0", "off", "false", "no", "disabled")
+    _prompt_chain = str(_v2cfg.get("prompt_chain", "true")).strip().lower() not in (
+        "0", "off", "false", "no", "disabled")
+    _executor = V2StandaloneLayerExecutor(
+        llm, use_v1_prompts=_use_v1_prompts, guard_retry=_guard_retry,
+        prompt_chain=_prompt_chain)
     _auto_adjustments = []
     _ck_dir = ROOT / "dgtf_memory" / "v2_ckpt"
     _ck_dir.mkdir(parents=True, exist_ok=True)
@@ -395,9 +401,11 @@ def run(question: str, cfg: dict, *, run_id: str = "") -> dict:
             "round_scheduler": "v2_plane_round_scheduler",
             "prompt_mode": ("v2_prompt_port" if _use_v1_prompts
                             else "v2_short"),
-            "prompt_domain": (__import__("dgtf_v2.v1_prompt_port",
+            "prompt_domain": (__import__("dgtf_v2.v2_prompt_port",
                                          fromlist=["detect_domain"]).detect_domain(q)
                               if _use_v1_prompts else ""),
+            "prompt_retry": bool(_guard_retry),
+            "prompt_chain": bool(_prompt_chain),
             "note": "B closure: V2 standalone runner; no V1 engine/preflight/layer runner",
         },
         "views": views,
