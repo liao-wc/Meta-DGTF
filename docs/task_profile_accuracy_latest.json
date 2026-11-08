@@ -1,6 +1,6 @@
 {
   "schema": "dgtf.task_profile_accuracy.v1",
-  "generated_at": "2026-11-08T16:17:01",
+  "generated_at": "2026-11-08T16:28:58",
   "n": 60,
   "domain_accuracy": 0.367,
   "complexity_accuracy": 0.45,
@@ -19,8 +19,8 @@
   "confusions": [
     {
       "expected": "natural_science",
-      "predicted": "general",
-      "n": 5
+      "predicted": "math",
+      "n": 4
     },
     {
       "expected": "law_policy",
@@ -30,11 +30,6 @@
     {
       "expected": "economics_finance",
       "predicted": "economics_finance",
-      "n": 3
-    },
-    {
-      "expected": "history_archaeology",
-      "predicted": "general",
       "n": 3
     },
     {
@@ -53,8 +48,13 @@
       "n": 3
     },
     {
-      "expected": "philosophy_ethics",
+      "expected": "natural_science",
       "predicted": "general",
+      "n": 3
+    },
+    {
+      "expected": "history_archaeology",
+      "predicted": "math",
       "n": 3
     },
     {
@@ -68,17 +68,12 @@
       "n": 2
     },
     {
-      "expected": "natural_science",
-      "predicted": "math",
-      "n": 2
-    },
-    {
       "expected": "medicine_health",
       "predicted": "medicine_health",
       "n": 2
     },
     {
-      "expected": "language_literature",
+      "expected": "history_archaeology",
       "predicted": "general",
       "n": 2
     },
@@ -103,8 +98,13 @@
       "n": 2
     },
     {
-      "expected": "history_archaeology",
+      "expected": "philosophy_ethics",
       "predicted": "math",
+      "n": 2
+    },
+    {
+      "expected": "philosophy_ethics",
+      "predicted": "general",
       "n": 2
     },
     {
@@ -123,6 +123,16 @@
       "n": 1
     },
     {
+      "expected": "language_literature",
+      "predicted": "general",
+      "n": 1
+    },
+    {
+      "expected": "language_literature",
+      "predicted": "law_policy",
+      "n": 1
+    },
+    {
       "expected": "history_archaeology",
       "predicted": "history_archaeology",
       "n": 1
@@ -130,11 +140,6 @@
     {
       "expected": "business_management",
       "predicted": "economics_finance",
-      "n": 1
-    },
-    {
-      "expected": "philosophy_ethics",
-      "predicted": "math",
       "n": 1
     },
     {
@@ -160,11 +165,6 @@
     {
       "expected": "daily_life",
       "predicted": "daily_life",
-      "n": 1
-    },
-    {
-      "expected": "engineering_tech",
-      "predicted": "business_management",
       "n": 1
     }
   ],
@@ -294,7 +294,7 @@
       "id": "CEVAL-12",
       "kind": "choice",
       "expected_domain": "language_literature",
-      "profile_domain": "general",
+      "profile_domain": "law_policy",
       "domain_hit": false,
       "expected_complexity": "complex",
       "profile_complexity": "medium",
@@ -437,7 +437,7 @@
       "id": "MMLU-25",
       "kind": "choice",
       "expected_domain": "natural_science",
-      "profile_domain": "general",
+      "profile_domain": "math",
       "domain_hit": false,
       "expected_complexity": "medium",
       "profile_complexity": "complex",
@@ -492,7 +492,7 @@
       "id": "MMLU-30",
       "kind": "choice",
       "expected_domain": "philosophy_ethics",
-      "profile_domain": "general",
+      "profile_domain": "math",
       "domain_hit": false,
       "expected_complexity": "complex",
       "profile_complexity": "complex",
@@ -613,7 +613,7 @@
       "id": "MMLU-41",
       "kind": "choice",
       "expected_domain": "history_archaeology",
-      "profile_domain": "general",
+      "profile_domain": "math",
       "domain_hit": false,
       "expected_complexity": "medium",
       "profile_complexity": "complex",
@@ -690,7 +690,7 @@
       "id": "MMLU-48",
       "kind": "choice",
       "expected_domain": "natural_science",
-      "profile_domain": "general",
+      "profile_domain": "math",
       "domain_hit": false,
       "expected_complexity": "complex",
       "profile_complexity": "complex",

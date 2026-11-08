@@ -20,7 +20,7 @@ def _load_env():
 
 
 def _options(question: str) -> list:
-    q = str(question or "")
+    q = str(question or "").replace("\\n", "\n")
     out = []
     for letter in "ABCD":
         m = re.search(r"(?:^|\n)" + letter + r"[\.、]\s*(.+)", q)

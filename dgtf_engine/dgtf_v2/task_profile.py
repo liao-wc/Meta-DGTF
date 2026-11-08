@@ -82,6 +82,12 @@ def infer(question: str) -> dict:
         if hits:
             dom.append({"domain": name, "hits": hits[:3],
                         "score": sum(len(str(w)) for w in hits)})
+    if not dom and ("\nA. " in q):
+        for name, words in DOMAIN_RULES:
+            hits = _hit(q, words)
+            if hits:
+                dom.append({"domain": name, "hits": hits[:3],
+                            "score": sum(len(str(w)) for w in hits)})
     dom.sort(key=lambda x: (x.get("score", 0), len(x["hits"])), reverse=True)
     domains = [x["domain"] for x in dom] or ["general"]
     scenario = "factual_qa"
