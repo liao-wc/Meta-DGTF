@@ -34324,6 +34324,11 @@ DEFAULT_CONFIG = {
         "all_selfref_threshold": 0.4,
         "re_eval_every_n": 1,
         "re_eval_recent_k": 10,
+        # ★ 设计默认生效：研究/对撞层至少 3 圈，保证判据样本可判定。
+        # 旧行为可用 min_rounds_judgeable=false 显式关闭。
+        "min_rounds_judgeable": True,
+        "min_rounds_judgeable_layers": ["1", "both"],
+        "min_rounds_judgeable_target": 3,
         "min_rounds": {
             "0": 0,
             "1": 0,
