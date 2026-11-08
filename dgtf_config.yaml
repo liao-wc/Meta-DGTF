@@ -35,8 +35,9 @@ scheduler:
   v2:
     enabled: true
     shadow: true
-    # V2 默认 joint：V1/V2 统一仲裁，不再分两套执行
-    mode: joint
+    # [V2.4.1] 全部启用：V2 takeover（完整接管 order/rounds/stop）。
+    # 仍受 H1-H5 四层硬约束与安全否决；被否决/连续回退时自动回退 V1。
+    mode: takeover
     eml_path: dgtf_memory/v2_events.jsonl
     contract_gate: warn
     allow_anon: false
