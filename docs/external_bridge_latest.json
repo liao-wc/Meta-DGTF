@@ -1,0 +1,25 @@
+{
+  "ok": true,
+  "sec": 4.5,
+  "status": "partial",
+  "authority": "ai_dual_review",
+  "ai": {
+    "dsh": {
+      "label": "partial",
+      "reason": "回答明确承认无法给出宇宙存在的终极原因，并提出了可操作的方法论框架，但未实质解答问题，仅将问题悬置并讨论证伪条件。"
+    },
+    "qwen": {
+      "label": "partial",
+      "reason": "回答明确承认无法给出宇宙存在的终极原因，并说明只能作为悬置问题处理，但未提供任何实质性的宇宙存在原因解释，仅停留在方法论和边界划分层面，因此部分回应了问题。",
+      "fallback": "dsh-deepseek",
+      "fallback_reason": "review_failed"
+    }
+  },
+  "benchmark": {
+    "status": "not_matched",
+    "name": "GSM8K-public-mini-v1",
+    "note": "题面未匹配外部基准条目"
+  },
+  "signoff_request_present": false,
+  "note": "real packed product passed through engine_bridge external validation pipeline"
+}

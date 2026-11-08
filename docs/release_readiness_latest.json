@@ -3,14 +3,14 @@
  "app_version": "2.4.1",
  "engine_version": "V2.4.0",
  "gate": {
-  "pass": 360,
-  "fail": 4
+  "pass": 365,
+  "fail": 0
  },
  "claims": {
   "ok": true,
-  "n": 535,
+  "n": 536,
   "counts": {
-   "mechanism": 395,
+   "mechanism": 396,
    "speculative": 5,
    "metaphor": 1,
    "partial": 9,
@@ -33,7 +33,6 @@
   "v2.4.1"
  ],
  "blockers": [
-  "fidelity_gate fail",
   "newest policy blind overall <4 (A=3/B=2)",
   "external synthesis blind overall <4 (C=3)",
   "no external human blind review on record",

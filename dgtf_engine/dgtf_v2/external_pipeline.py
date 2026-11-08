@@ -1,0 +1,173 @@
+# -*- coding: utf-8 -*-
+"""外部验证层：在引擎产物生成时一次完成规则/AI双评/外部基准，再交人类签署。"""
+from __future__ import annotations
+import json, os, re, time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+CFG = ROOT / "docs" / "external_validation_config.json"
+AI_LIB = ROOT / "docs" / "external_libs" / "ai.json"
+BENCH_LIB = ROOT / "docs" / "external_libs" / "benchmark.json"
+CASES = ROOT / "benchmarks" / "external_v1" / "cases.json"
+SYSTEM = "你是独立评审。只依据问题和答案文本判断是否解决。严格输出 JSON：{\"label\":\"solved|partial|unsolved\",\"reason\":\"一句话\"}"
+
+
+def _load_env():
+    p = ROOT / ".env"
+    if not p.is_file():
+        return
+    for line in p.read_text(encoding="utf-8", errors="ignore").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+
+
+def _cfg():
+    _load_env()
+    try:
+        c = json.loads(CFG.read_text(encoding="utf-8"))
+    except Exception:
+        c = {}
+    return c
+
+
+def _ans(p):
+    for k in ("answer_summary", "standalone_answer", "answer"):
+        v = p.get(k)
+        if isinstance(v, dict):
+            v = v.get("answer") or v.get("content") or v.get("text")
+        if str(v or "").strip():
+            return str(v).strip()
+    return ""
+
+
+def _one(model, base, key, q, ans):
+    if not key:
+        return {"label": "", "reason": "no_api_key"}
+    try:
+        import openai
+        c = openai.OpenAI(api_key=key, base_url=base, timeout=45)
+        prompt = "【问题】%s\n\n【答案】%s\n\n只输出JSON" % (q[:1500], ans[:5000])
+        for _ in range(2):
+            try:
+                r = c.chat.completions.create(model=model, messages=[
+                    {"role": "system", "content": SYSTEM},
+                    {"role": "user", "content": prompt}], max_tokens=200, temperature=0)
+                t = (r.choices[0].message.content or "").strip()
+                m = re.search(r"\{.*\}", t, re.S)
+                d = json.loads(m.group(0)) if m else {}
+                lab = str(d.get("label") or "").lower()
+                if lab in ("solved", "partial", "unsolved"):
+                    return {"label": lab, "reason": str(d.get("reason") or "")[:200]}
+            except Exception:
+                pass
+        return {"label": "", "reason": "review_failed"}
+    except Exception as e:  # noqa: BLE001
+        return {"label": "", "reason": "error:" + str(e)[:120]}
+
+
+def _ai_review(q, ans):
+    _load_env()
+    dk = os.getenv("DGTF_API_KEY") or os.getenv("DEEPSEEK_API_KEY") or ""
+    db = os.getenv("DGTF_BASE_URL") or os.getenv("DEEPSEEK_BASE_URL") or "https://api.deepseek.com/v1"
+    qk = os.getenv("QWEN_API_KEY") or os.getenv("Qwen_API_key") or ""
+    qb = os.getenv("QWEN_BASE_URL") or "https://dashscope.aliyuncs.com/compatible-mode/v1"
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=2) as ex:
+        fd = ex.submit(_one, "deepseek-chat", db, dk, q, ans)
+        fq = ex.submit(_one, "qwen-plus", qb, qk, q, ans)
+        dsh, qwen = fd.result(), fq.result()
+    if not qwen.get("label") and dk:
+        fb = _one("deepseek-chat", db, dk, q, ans)
+        if fb.get("label"):
+            fb["fallback"] = "dsh-deepseek"; fb["fallback_reason"] = qwen.get("reason") or "qwen_unavailable"
+            qwen = fb
+    return dsh, qwen
+
+
+def _norm(x):
+    s = str(x or "").strip().replace(",", "").replace("$", "").replace("。", "")
+    return re.sub(r"^[^\d\-+.]+|[^\d\-.]+$", "", s)
+
+
+def _benchmark(q, ans):
+    try:
+        data = json.loads(CASES.read_text(encoding="utf-8"))
+        qn = re.sub(r"\s+", " ", str(q or "").strip().lower())
+        for c in data.get("cases") or []:
+            if re.sub(r"\s+", " ", str(c.get("question") or "").strip().lower()) == qn:
+                ref = str(c.get("reference") or "")
+                strict = bool(ref and _norm(ans) == _norm(ref))
+                contains = bool(ref and re.search(r"(?<![\d.])" + re.escape(_norm(ref)) + r"(?![\d.])", str(ans).replace(",", "")))
+                return {"status": "ready" if (strict or contains) else "fail",
+                        "name": data.get("name"), "matched_case_id": c.get("id"),
+                        "reference": ref, "strict_pass": strict, "contains_reference": contains,
+                        "source_url": c.get("source_url"), "ingested_at": time.strftime("%Y-%m-%dT%H:%M:%S")}
+    except Exception:
+        pass
+    return {"status": "not_matched", "name": "GSM8K-public-mini-v1", "note": "题面未匹配外部基准条目"}
+
+
+def _append_ai(q, ans, dsh, qwen, run_id, status, authority):
+    rec = {"schema": "dgtf.ai_dual_review.v1", "run_id": run_id, "case_id": run_id,
+           "question": q, "answer_excerpt": ans[:500], "dsh": dsh, "qwen": qwen,
+           "status": status, "authority": authority, "human_signoff_required": True,
+           "mode": "current", "ingested_at": time.strftime("%Y-%m-%dT%H:%M:%S")}
+    try:
+        lib = json.loads(AI_LIB.read_text(encoding="utf-8")) if AI_LIB.is_file() else {"schema": "dgtf.external_lib.ai.v1", "results": []}
+        rows = [x for x in (lib.get("results") or []) if str(x.get("run_id") or "") != str(run_id)]
+        lib["results"] = [rec] + rows
+        lib["summary"] = {"status": "ready", "n": len(lib["results"]), "sources": ["dsh:deepseek-chat", "qwen:qwen-plus"]}
+        AI_LIB.write_text(json.dumps(lib, ensure_ascii=False, indent=2), encoding="utf-8")
+    except Exception:
+        pass
+
+
+def validate_at_generation(result: dict) -> dict:
+    q = str(result.get("question") or "")
+    ans = _ans(result)
+    rid = str(result.get("id") or "")
+    # 只对真实产物执行；测试用的 x/pack_x 等合成 id 不触发 API/写库。
+    if not (rid.startswith("run_") or __import__("re").match(r"^\d{8}_", rid)):
+        return result
+    if not q or not ans:
+        return result
+    cfg = _cfg()
+    # rules
+    from dgtf_v2.external_validation import auto_validate
+    ai_cfg = cfg.get("ai") or {}
+    dsh = {"label": "", "reason": "not_run"}
+    qwen = {"label": "", "reason": "not_run"}
+    if ai_cfg.get("enabled", True):
+        dsh, qwen = _ai_review(q, ans)
+    ai = {"dsh": dsh, "qwen": qwen}
+    val = auto_validate(result, ai={"dsh": dsh.get("label"), "qwen": qwen.get("label")})
+    bench = _benchmark(q, ans)
+    val["ai"] = ai
+    val["benchmark"] = bench
+    val["external_validation_completed"] = True
+    val["completed_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+    if bench.get("status") == "ready":
+        val["benchmark_authority"] = "external_benchmark"
+    result["external_validation"] = val
+    result["external_validation_completed"] = True
+    _append_ai(q, ans, dsh, qwen, str(result.get("id") or ""), val.get("status"), val.get("authority"))
+    try:
+        if bench.get("status") != "ready":
+            return result
+        lib = json.loads(BENCH_LIB.read_text(encoding="utf-8")) if BENCH_LIB.is_file() else {"schema": "dgtf.external_lib.benchmark.v1", "results": []}
+        rows = [x for x in (lib.get("results") or []) if str(x.get("case_id") or "") != str(result.get("id") or "")]
+        rec = {"question": q, "verdict": "solved" if bench.get("strict_pass") else ("partial" if bench.get("contains_reference") else "unsolved"),
+               "source": "external:" + str(bench.get("name") or ""), "mode": "external_reference",
+               "case_id": str(result.get("id") or ""), "answer_excerpt": ans[:300],
+               "reference": bench.get("reference"), "strict_pass": bench.get("strict_pass"),
+               "contains_reference": bench.get("contains_reference"), "source_url": bench.get("source_url"),
+               "ingested_at": bench.get("ingested_at") or time.strftime("%Y-%m-%dT%H:%M:%S")}
+        lib["results"] = [rec] + rows
+        lib["summary"] = {"status": "ready", "n": len(lib["results"]), "source": "external benchmark at generation"}
+        BENCH_LIB.write_text(json.dumps(lib, ensure_ascii=False, indent=2), encoding="utf-8")
+    except Exception:
+        pass
+    return result

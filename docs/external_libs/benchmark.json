@@ -206,9 +206,7 @@
   ],
   "summary": {
     "status": "ready",
-    "valid": true,
-    "n": 23,
-    "source": "external:GSM8K-public-mini-v1 + AI proxy"
+    "n": 23
   },
   "updated_at": "2026-11-08T07:17:30",
   "source_note": "external_reference: openai/grade-school-math test.jsonl; human signoff still required"
