@@ -22,6 +22,7 @@ scheduler:
     enabled: true
     shadow: true
     mode: takeover
+    execution_plane: adapter
     eml_path: dgtf_memory/v2_events.jsonl
     contract_gate: warn
     allow_anon: false
