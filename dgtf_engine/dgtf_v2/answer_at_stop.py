@@ -72,6 +72,17 @@ def _apply(result, text, source, contract):
     asum = result.get("answer_summary")
     if not isinstance(asum, dict):
         asum = {}
+    # 让停止点答案自身包含契约字段，避免最终 route_answer_audit
+    # 因“正文没写张力/风险/证伪”而把可用答案判成契约缺失。
+    _suffix = []
+    if contract.get("tension"):
+        _suffix.append("保留的张力/未判定：" + str(contract["tension"]))
+    if contract.get("residual_risk"):
+        _suffix.append("残余风险：" + str(contract["residual_risk"]))
+    if contract.get("falsifier"):
+        _suffix.append("证伪条件：" + str(contract["falsifier"]))
+    if _suffix and "保留的张力" not in text and "残余风险" not in text:
+        text = text.rstrip() + "\n\n" + "\n".join(_suffix)
     asum["answer"] = text[:5000]
     asum["answer_source"] = source
     asum["answer_status"] = "partial_at_stop"

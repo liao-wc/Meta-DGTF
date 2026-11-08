@@ -108,7 +108,11 @@ def build(result: dict) -> dict:
         try:
             from dgtf_v2.visit_contract import audit_answer_text as _aat_h
             _pol_h = str(((ls.get("goal") or {}).get("policy")) or "dialectic")
-            _ra_audit = _aat_h(_pol_h, final)
+            try:
+                from dgtf_v2.quality_definition import audit_answer as _aa_h
+                _ra_audit = _aa_h(result.get("task_profile") or {}, final, _pol_h)
+            except Exception:  # noqa: BLE001
+                _ra_audit = _aat_h(_pol_h, final)
         except Exception:  # noqa: BLE001
             _ra_audit = {}
     route_ans = {

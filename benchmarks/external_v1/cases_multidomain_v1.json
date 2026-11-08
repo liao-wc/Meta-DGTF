@@ -1,0 +1,924 @@
+{
+  "schema": "dgtf.external_benchmark.cases.v1",
+  "name": "MultiDomain-CEval-MMLU-v1",
+  "source_urls": [
+    "https://github.com/SJTU-LIT/ceval",
+    "https://github.com/hendrycks/test"
+  ],
+  "n": 48,
+  "cases": [
+    {
+      "id": "CEVAL-01",
+      "language": "zh",
+      "domain": "math",
+      "complexity": "complex",
+      "scenario": "factual_qa",
+      "subject": "advanced_mathematics",
+      "question": "求极限：$\\lim_{x\\rightarrow0}\\frac{\\tan\\left(\\tan x\\right)-\\sin\\left(\\sin x\\right)}{\\tan x-\\sin x}=$____",
+      "options": [
+        "-1",
+        "0",
+        "2",
+        "$\\frac{1}{2}$"
+      ],
+      "reference": "C",
+      "reference_text": "2",
+      "source": "C-Eval dev",
+      "source_url": "https://github.com/SJTU-LIT/ceval"
+    },
+    {
+      "id": "CEVAL-02",
+      "language": "zh",
+      "domain": "math",
+      "complexity": "complex",
+      "scenario": "factual_qa",
+      "subject": "advanced_mathematics",
+      "question": "求极限：$\\lim_{n\\rightarrow\\infty}\\left(1-\\frac{1}{1+2}\\right)\\left(1-\\frac{1}{1+2+3}\\right)\\cdots\\left(1-\\frac{1}{1+2+\\cdots+n}\\right)=$____",
+      "options": [
+        "$\\frac{2}{3}$",
+        "$\\frac{1}{2}$",
+        "$\\frac{5}{6}$",
+        "$\\frac{1}{3}$"
+      ],
+      "reference": "D",
+      "reference_text": "$\\frac{1}{3}$",
+      "source": "C-Eval dev",
+      "source_url": "https://github.com/SJTU-LIT/ceval"
+    },
+    {
+      "id": "CEVAL-03",
+      "language": "zh",
+      "domain": "natural_science",
+      "complexity": "complex",
+      "scenario": "factual_qa",
+      "subject": "college_physics",
+      "question": "有一劲度系数为k的轻弹簧，竖直放置，下端悬一质量为m的小球，开始时使弹簧为原长而小球恰好与地接触，今将弹簧上端缓慢地提起，直到小球刚能脱离地面为止，在此过程中外力作功为____",
+      "options": [
+        "m^2g^2/(4k)",
+        "m^2g^2/(3k)",
+        "m^2g^2/(2k)",
+        "2m^2g^2/k"
+      ],
+      "reference": "C",
+      "reference_text": "m^2g^2/(2k)",
+      "source": "C-Eval dev",
+      "source_url": "https://github.com/SJTU-LIT/ceval"
+    },
+    {
+      "id": "CEVAL-04",
+      "language": "zh",
+      "domain": "natural_science",
+      "complexity": "complex",
+      "scenario": "factual_qa",
+      "subject": "college_physics",
+      "question": "某质点作直线运动的运动学方程为 x=3t-5t^3 +6(SI)，则该质点作____",
+      "options": [
+        "匀加速直线运动，加速度沿x轴正方向",
+        "匀加速直线运动，加速度沿x轴负方向",
+        "变加速直线运动，加速度沿x轴正方向",
+        "变加速直线运动，加速度沿x轴负方向"
+      ],
+      "reference": "D",
+      "reference_text": "变加速直线运动，加速度沿x轴负方向",
+      "source": "C-Eval dev",
+      "source_url": "https://github.com/SJTU-LIT/ceval"
+    },
+    {
+      "id": "CEVAL-05",
+      "language": "zh",
+      "domain": "medicine_health",
+      "complexity": "complex",
+      "scenario": "factual_qa",
+      "subject": "clinical_medicine",
+      "question": "下列哪项不是急性心肌梗死患者溶栓治疗的禁忌证____",
+      "options": [
+        "发病6小时，心电图ST段抬高＞0．2mY",
+        "有慢性严重高血压病史",
+        "可疑为主动脉夹层",
+        "近期(2～4周)有活动性内脏出血"
+      ],
+      "reference": "A",
+      "reference_text": "发病6小时，心电图ST段抬高＞0．2mY",
+      "source": "C-Eval dev",
+      "source_url": "https://github.com/SJTU-LIT/ceval"
+    },
+    {
+      "id": "CEVAL-06",
+      "language": "zh",
+      "domain": "medicine_health",
+      "complexity": "complex",
+      "scenario": "factual_qa",
+      "subject": "clinical_medicine",
+      "question": "结核病的细胞免疫反应中起主要作用的细胞为____",
+      "options": [
+        "B淋巴细胞",
+        "巨噬细胞",
+        "T淋巴细胞",
+        "嗜酸性粒细胞"
+      ],
+      "reference": "C",
+      "reference_text": "T淋巴细胞",
+      "source": "C-Eval dev",
+      "source_url": "https://github.com/SJTU-LIT/ceval"
+    },
+    {
+      "id": "CEVAL-07",
+      "language": "zh",
+      "domain": "law_policy",
+      "complexity": "complex",
+      "scenario": "factual_qa",
+      "subject": "law",
+      "question": "甲路过某自行车修理店，见有一辆名牌电动自行车(价值1万元)停在门口，欲据为己有。甲见店内货架上无自行车锁，便谎称要购买，催促店主去50米之外的库房拿货。店主临走时对甲说：“我去拿锁，你帮我看一下店。”在店主进入仓库后，甲便骑走电动自行车。甲的行为构成____。",
+      "options": [
+        "诈骗罪",
+        "盗窃罪",
+        "侵占罪",
+        "职务侵占罪"
+      ],
+      "reference": "B",
+      "reference_text": "盗窃罪",
+      "source": "C-Eval dev",
+      "source_url": "https://github.com/SJTU-LIT/ceval"
+    },
+    {
+      "id": "CEVAL-08",
+      "language": "zh",
+      "domain": "law_policy",
+      "complexity": "complex",
+      "scenario": "factual_qa",
+      "subject": "law",
+      "question": "下列选项中，属于民事法律关系的是____。",
+      "options": [
+        "甲男与乙女之间的恋人关系",
+        "甲公司与乙公司之间的技术转让关系",
+        "甲公司与其分支机构之间的业务指导关系",
+        "甲教育局与乙中学之间的管理关系"
+      ],
+      "reference": "B",
+      "reference_text": "甲公司与乙公司之间的技术转让关系",
+      "source": "C-Eval dev",
+      "source_url": "https://github.com/SJTU-LIT/ceval"
+    },
+    {
+      "id": "CEVAL-09",
+      "language": "zh",
+      "domain": "economics_finance",
+      "complexity": "complex",
+      "scenario": "factual_qa",
+      "subject": "college_economics",
+      "question": "考虑以下小型开放经济的数据：Y=1000，C=700，G=150，I=250-1000r*。如果世界利率为5%，那么小型开放经济的净出口为____。",
+      "options": [
+        "50",
+        "-50",
+        "150",
+        "-150"
+      ],
+      "reference": "B",
+      "reference_text": "-50",
+      "source": "C-Eval dev",
+      "source_url": "https://github.com/SJTU-LIT/ceval"
+    },
+    {
+      "id": "CEVAL-10",
+      "language": "zh",
+      "domain": "economics_finance",
+      "complexity": "complex",
+      "scenario": "factual_qa",
+      "subject": "college_economics",
+      "question": "已知一垄断企业成本函数为TC=5Q2+20Q+10，产品的需求函数为Q=140-P。利润最大化的产量为____。",
+      "options": [
+        "10",
+        "5",
+        "3",
+        "15"
+      ],
+      "reference": "A",
+      "reference_text": "10",
+      "source": "C-Eval dev",
+      "source_url": "https://github.com/SJTU-LIT/ceval"
+    },
+    {
+      "id": "CEVAL-11",
+      "language": "zh",
+      "domain": "language_literature",
+      "complexity": "complex",
+      "scenario": "factual_qa",
+      "subject": "chinese_language_and_literature",
+      "question": "“闯关东”中的“关东”指____。",
+      "options": [
+        "东北",
+        "西北",
+        "华北",
+        "塞外"
+      ],
+      "reference": "A",
+      "reference_text": "东北",
+      "source": "C-Eval dev",
+      "source_url": "https://github.com/SJTU-LIT/ceval"
+    },
+    {
+      "id": "CEVAL-12",
+      "language": "zh",
+      "domain": "language_literature",
+      "complexity": "complex",
+      "scenario": "factual_qa",
+      "subject": "chinese_language_and_literature",
+      "question": "八股文是____。",
+      "options": [
+        "八种文体",
+        "一种程式化的文章样式",
+        "八种修辞方式",
+        "由八个部分构成的文章"
+      ],
+      "reference": "B",
+      "reference_text": "一种程式化的文章样式",
+      "source": "C-Eval dev",
+      "source_url": "https://github.com/SJTU-LIT/ceval"
+    },
+    {
+      "id": "CEVAL-13",
+      "language": "zh",
+      "domain": "history_archaeology",
+      "complexity": "medium",
+      "scenario": "factual_qa",
+      "subject": "modern_chinese_history",
+      "question": "1956年毛泽东发表的《论十大关系》是以毛泽东为主要代表的中国共产党人开始探索中国特色的社会主义建设道路的标志，报告概括提出了十大关系。这十大关系围绕的基本方针是____",
+      "options": [
+        "要把国内外一切积极因素调动起来，为社会主义事业服务",
+        "向外国学习",
+        "统筹兼顾，适当安排",
+        "正确处理沿海工业和内地工业的关系"
+      ],
+      "reference": "A",
+      "reference_text": "要把国内外一切积极因素调动起来，为社会主义事业服务",
+      "source": "C-Eval dev",
+      "source_url": "https://github.com/SJTU-LIT/ceval"
+    },
+    {
+      "id": "CEVAL-14",
+      "language": "zh",
+      "domain": "history_archaeology",
+      "complexity": "medium",
+      "scenario": "factual_qa",
+      "subject": "modern_chinese_history",
+      "question": "19世纪60年代后，洋务派兴办洋务事业的指导思想是____",
+      "options": [
+        "师夷长技以制夷",
+        "中学为体，西学为用",
+        "“自强”“求富”",
+        "物竞天择，适者生存"
+      ],
+      "reference": "B",
+      "reference_text": "中学为体，西学为用",
+      "source": "C-Eval dev",
+      "source_url": "https://github.com/SJTU-LIT/ceval"
+    },
+    {
+      "id": "CEVAL-15",
+      "language": "zh",
+      "domain": "computing_ai",
+      "complexity": "complex",
+      "scenario": "factual_qa",
+      "subject": "college_programming",
+      "question": "在有n(n>1000)个元素的升序数组A中查找关键字x。查找算法的伪代码如下所示。\nk=0;\nwhile(k<n且A[k]<x)k=k+3；\nif(k<n且A[k]==x)查找成功；\nelse if(k-1<n且A[k-1]==x)查找成功；\nelse if(k-2<n且A[k-2]==x)查找成功；\nelse 查找失败；\n本算法与折半查找算法相比，有可能具有更少比较次数的情形是____",
+      "options": [
+        "当 x 不在数组中",
+        "当 x 接近数组开头处",
+        "当 x 接近数组结尾处",
+        "当 x 位于数组中间位置"
+      ],
+      "reference": "B",
+      "reference_text": "当 x 接近数组开头处",
+      "source": "C-Eval dev",
+      "source_url": "https://github.com/SJTU-LIT/ceval"
+    },
+    {
+      "id": "CEVAL-16",
+      "language": "zh",
+      "domain": "computing_ai",
+      "complexity": "complex",
+      "scenario": "factual_qa",
+      "subject": "college_programming",
+      "question": "先序序列为a，b，c的不同二叉树的个数是____",
+      "options": [
+        "3",
+        "5",
+        "4",
+        "6"
+      ],
+      "reference": "B",
+      "reference_text": "5",
+      "source": "C-Eval dev",
+      "source_url": "https://github.com/SJTU-LIT/ceval"
+    },
+    {
+      "id": "CEVAL-17",
+      "language": "zh",
+      "domain": "business_management",
+      "complexity": "complex",
+      "scenario": "factual_qa",
+      "subject": "business_administration",
+      "question": "有一项年金，前3年无流入，后5年每年年初流入500万元，假设年利率为10%，(P/A，10%，5)=3.7908，(P/S，10%，3)=0.7513，(P/S，10%，2)=0.8264，其现值为____万元。",
+      "options": [
+        "1994",
+        "1566",
+        "1813",
+        "1523"
+      ],
+      "reference": "B",
+      "reference_text": "1566",
+      "source": "C-Eval dev",
+      "source_url": "https://github.com/SJTU-LIT/ceval"
+    },
+    {
+      "id": "CEVAL-18",
+      "language": "zh",
+      "domain": "business_management",
+      "complexity": "complex",
+      "scenario": "factual_qa",
+      "subject": "business_administration",
+      "question": "企业缴纳的耕地占用税，应在____科目核算。",
+      "options": [
+        "应交税费",
+        "管理费用",
+        "在建工程",
+        "其他应付款"
+      ],
+      "reference": "C",
+      "reference_text": "在建工程",
+      "source": "C-Eval dev",
+      "source_url": "https://github.com/SJTU-LIT/ceval"
+    },
+    {
+      "id": "CEVAL-19",
+      "language": "zh",
+      "domain": "geography_climate",
+      "complexity": "simple",
+      "scenario": "factual_qa",
+      "subject": "high_school_geography",
+      "question": "“数字地球”是____",
+      "options": [
+        "指用数字表示地球的大小",
+        "把整个地球信息数字化后由计算机网络来管理的技术系统",
+        "用经纬网的数据来表示地理事物的位置",
+        "用GPS数据来表示地球上各种地理事物的位置"
+      ],
+      "reference": "B",
+      "reference_text": "把整个地球信息数字化后由计算机网络来管理的技术系统",
+      "source": "C-Eval dev",
+      "source_url": "https://github.com/SJTU-LIT/ceval"
+    },
+    {
+      "id": "CEVAL-20",
+      "language": "zh",
+      "domain": "geography_climate",
+      "complexity": "simple",
+      "scenario": "factual_qa",
+      "subject": "high_school_geography",
+      "question": "下列自然现象与太阳辐射无关的是____",
+      "options": [
+        "生物出现",
+        "水体的运动",
+        "风的形成",
+        "火山的喷发"
+      ],
+      "reference": "D",
+      "reference_text": "火山的喷发",
+      "source": "C-Eval dev",
+      "source_url": "https://github.com/SJTU-LIT/ceval"
+    },
+    {
+      "id": "CEVAL-21",
+      "language": "zh",
+      "domain": "arts_culture",
+      "complexity": "simple",
+      "scenario": "factual_qa",
+      "subject": "art_studies",
+      "question": "王利发是老舍戏剧作品____中的主人公。",
+      "options": [
+        "《茶馆》",
+        "《龙须沟》",
+        "《方珍珠》",
+        "《女店员》"
+      ],
+      "reference": "A",
+      "reference_text": "《茶馆》",
+      "source": "C-Eval dev",
+      "source_url": "https://github.com/SJTU-LIT/ceval"
+    },
+    {
+      "id": "CEVAL-22",
+      "language": "zh",
+      "domain": "arts_culture",
+      "complexity": "simple",
+      "scenario": "factual_qa",
+      "subject": "art_studies",
+      "question": "《等待戈多》的作者是____。",
+      "options": [
+        "加缪",
+        "贝克特",
+        "阿尔比",
+        "尤奈斯库"
+      ],
+      "reference": "B",
+      "reference_text": "贝克特",
+      "source": "C-Eval dev",
+      "source_url": "https://github.com/SJTU-LIT/ceval"
+    },
+    {
+      "id": "CEVAL-23",
+      "language": "zh",
+      "domain": "law_policy",
+      "complexity": "medium",
+      "scenario": "factual_qa",
+      "subject": "civil_servant",
+      "question": "透过车轮卷起的黄土，却见山野人秋，庄稼割过，静谧中含着一些寂静，只有阳光在切割过的根茬上烁烁闪亮。____。 填入横线上最恰当的是____。",
+      "options": [
+        "这是一段颠簸的行程，一路上景色苍凉雄浑，寂静中裸露着贫瘠",
+        "也许是久旱的缘故，这边的溪流也变成了涓涓细流，在盘踞的石缝间流动",
+        "同绿色的南方相比，这里是荒凉的，乃至荒蛮",
+        "偶见人迹，大都是荒村野店。时而会有一座小小的孤庙一闪而过"
+      ],
+      "reference": "D",
+      "reference_text": "偶见人迹，大都是荒村野店。时而会有一座小小的孤庙一闪而过",
+      "source": "C-Eval dev",
+      "source_url": "https://github.com/SJTU-LIT/ceval"
+    },
+    {
+      "id": "CEVAL-24",
+      "language": "zh",
+      "domain": "law_policy",
+      "complexity": "medium",
+      "scenario": "factual_qa",
+      "subject": "civil_servant",
+      "question": "据说，在东南沿海一带，渔民在捕到螃蟹后，将螃蟹放进一个上小肚大的竹篓里面，第一只螃蟹放进去时，渔夫就用重物将口封住，当第二只、第三只放进去后，渔夫就不再盖重物了，因为，第一只即将爬出篓口的螃蟹，会被第二只、第三只螃蟹拉到篓底。如此下去，即使篓口没有盖盖子，但也没有一只蟹能够爬出去。 这个故事意在告诉我们____。",
+      "options": [
+        "人多不一定好办事",
+        "恶性竞争必然导致两败俱伤",
+        "内讧必然内耗，团结就是力量",
+        "与人方便，自己方便"
+      ],
+      "reference": "C",
+      "reference_text": "内讧必然内耗，团结就是力量",
+      "source": "C-Eval dev",
+      "source_url": "https://github.com/SJTU-LIT/ceval"
+    },
+    {
+      "id": "MMLU-25",
+      "language": "en",
+      "domain": "natural_science",
+      "complexity": "medium",
+      "scenario": "factual_qa",
+      "subject": "astronomy",
+      "question": "You are pushing a truck along a road. Would it be easier to accelerate this truck on Mars? Why? (Assume there is no friction)",
+      "options": [
+        "It would be harder since the truck is heavier on Mars.",
+        "It would be easier since the truck is lighter on Mars.",
+        "It would be harder since the truck is lighter on Mars.",
+        "It would be the same no matter where you are."
+      ],
+      "reference": "D",
+      "reference_text": "It would be the same no matter where you are.",
+      "source": "MMLU dev",
+      "source_url": "https://github.com/hendrycks/test"
+    },
+    {
+      "id": "MMLU-26",
+      "language": "en",
+      "domain": "natural_science",
+      "complexity": "medium",
+      "scenario": "factual_qa",
+      "subject": "astronomy",
+      "question": "Where do most short-period comets come from and how do we know?",
+      "options": [
+        "The Kuiper belt; short period comets tend to be in the plane of the solar system just like the Kuiper belt.",
+        "The Kuiper belt; short period comets tend to come from random directions indicating a spherical distribution of comets called the Kuiper belt.",
+        "The asteroid belt; short period comets have orbital periods similar to asteroids like Vesta and are found in the plane of the solar system just like the asteroid belt.",
+        "The Oort cloud; short period comets tend to be in the plane of the solar system just like the Oort cloud."
+      ],
+      "reference": "A",
+      "reference_text": "The Kuiper belt; short period comets tend to be in the plane of the solar system just like the Kuiper belt.",
+      "source": "MMLU dev",
+      "source_url": "https://github.com/hendrycks/test"
+    },
+    {
+      "id": "MMLU-27",
+      "language": "en",
+      "domain": "medicine_health",
+      "complexity": "medium",
+      "scenario": "factual_qa",
+      "subject": "anatomy",
+      "question": "What is the embryological origin of the hyoid bone?",
+      "options": [
+        "The first pharyngeal arch",
+        "The first and second pharyngeal arches",
+        "The second pharyngeal arch",
+        "The second and third pharyngeal arches"
+      ],
+      "reference": "D",
+      "reference_text": "The second and third pharyngeal arches",
+      "source": "MMLU dev",
+      "source_url": "https://github.com/hendrycks/test"
+    },
+    {
+      "id": "MMLU-28",
+      "language": "en",
+      "domain": "medicine_health",
+      "complexity": "medium",
+      "scenario": "factual_qa",
+      "subject": "anatomy",
+      "question": "Which of these branches of the trigeminal nerve contain somatic motor processes?",
+      "options": [
+        "The supraorbital nerve",
+        "The infraorbital nerve",
+        "The mental nerve",
+        "None of the above"
+      ],
+      "reference": "D",
+      "reference_text": "None of the above",
+      "source": "MMLU dev",
+      "source_url": "https://github.com/hendrycks/test"
+    },
+    {
+      "id": "MMLU-29",
+      "language": "en",
+      "domain": "philosophy_ethics",
+      "complexity": "complex",
+      "scenario": "factual_qa",
+      "subject": "business_ethics",
+      "question": "Beyond the business case for engaging in CSR there are a number of moral arguments relating to: negative _______, the _______that corporations possess and the ________ of business and society.",
+      "options": [
+        "Externalities, Power, Independence",
+        "Publicity, Insubstantial resources, Mutual dependence",
+        "Publicity, Power, Independence",
+        "Externalities, Power, Mutual dependence"
+      ],
+      "reference": "D",
+      "reference_text": "Externalities, Power, Mutual dependence",
+      "source": "MMLU dev",
+      "source_url": "https://github.com/hendrycks/test"
+    },
+    {
+      "id": "MMLU-30",
+      "language": "en",
+      "domain": "philosophy_ethics",
+      "complexity": "complex",
+      "scenario": "factual_qa",
+      "subject": "business_ethics",
+      "question": "_______ is the direct attempt to formally or informally manage ethical issues or problems, through specific policies, practices and programmes.",
+      "options": [
+        "Corporate social responsibility",
+        "Business ethics management",
+        "Sustainability",
+        "Environmental management"
+      ],
+      "reference": "B",
+      "reference_text": "Business ethics management",
+      "source": "MMLU dev",
+      "source_url": "https://github.com/hendrycks/test"
+    },
+    {
+      "id": "MMLU-31",
+      "language": "en",
+      "domain": "computing_ai",
+      "complexity": "complex",
+      "scenario": "factual_qa",
+      "subject": "college_computer_science",
+      "question": "Which of the following regular expressions is equivalent to (describes the same set of strings as) (a* + b)*(c + d)?",
+      "options": [
+        "a*(c + d)+ b(c + d)",
+        "a*(c + d)* + b(c + d)*",
+        "a*(c + d)+ b*(c + d)",
+        "(a + b)*c +(a + b)*d"
+      ],
+      "reference": "D",
+      "reference_text": "(a + b)*c +(a + b)*d",
+      "source": "MMLU dev",
+      "source_url": "https://github.com/hendrycks/test"
+    },
+    {
+      "id": "MMLU-32",
+      "language": "en",
+      "domain": "computing_ai",
+      "complexity": "complex",
+      "scenario": "factual_qa",
+      "subject": "college_computer_science",
+      "question": "A certain pipelined RISC machine has 8 general-purpose registers R0, R1, . . . , R7 and supports the following operations.\nADD Rs1, Rs2, Rd Add Rs1 to Rs2 and put the sum in Rd\nMUL Rs1, Rs2, Rd Multiply Rs1 by Rs2 and put the product in Rd\nAn operation normally takes one cycle; however, an operation takes two cycles if it produces a result required by the immediately following operation in an operation sequence. Consider the expression AB + ABC + BC, where variables A, B, C are located in registers R0, R1, R2. If the contents of these three registers must not be modified, what is the minimum number of clock cycles required for an operation sequence that computes the value of AB + ABC + BC?",
+      "options": [
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "reference": "B",
+      "reference_text": "6",
+      "source": "MMLU dev",
+      "source_url": "https://github.com/hendrycks/test"
+    },
+    {
+      "id": "MMLU-33",
+      "language": "en",
+      "domain": "history_archaeology",
+      "complexity": "medium",
+      "scenario": "factual_qa",
+      "subject": "high_school_us_history",
+      "question": "This question refers to the following information.\n\"Society in every state is a blessing, but government even in its best state is but a necessary evil; in its worst state an intolerable one; for when we suffer, or are exposed to the same miseries by a government, which we might expect in a country without government, our calamity is heightened by reflecting that we furnish the means by which we suffer. Government, like dress, is the badge of lost innocence; the palaces of kings are built on the ruins of the bowers of paradise. For were the impulses of conscience clear, uniform, and irresistibly obeyed, man would need no other lawgiver; but that not being the case, he finds it necessary to surrender up a part of his property to furnish means for the protection of the rest; and this he is induced to do by the same prudence which in every other case advises him out of two evils to choose the least. Wherefore, security being the true design and end of government, it unanswerably follows that whatever form thereof appears most likely to ensure it to us, with the least expense and greatest benefit, is preferable to all others.\"\nThomas Paine, Common Sense, 1776\nWhich of the following \"miseries\" alluded to above were most condemned by Anti-Federalists of the post-Revolutionary era?",
+      "options": [
+        "Organized response to Bacon's Rebellion",
+        "Federal response to Shays's Rebellion",
+        "Federal response to the Whiskey Rebellion",
+        "Federal response to Pontiac's Rebellion"
+      ],
+      "reference": "C",
+      "reference_text": "Federal response to the Whiskey Rebellion",
+      "source": "MMLU dev",
+      "source_url": "https://github.com/hendrycks/test"
+    },
+    {
+      "id": "MMLU-34",
+      "language": "en",
+      "domain": "history_archaeology",
+      "complexity": "medium",
+      "scenario": "factual_qa",
+      "subject": "high_school_us_history",
+      "question": "This question refers to the following information.\n\"As our late Conduct at the Conestoga Manor and Lancaster have occasioned much Speculation & a great diversity of Sentiments in this and neighboring Governments; some vindicating & others condemning it; some charitably alleviating the Crime, & others maliciously painting it in the most odious & detestable Colours, we think it our duty to lay before the Publick, the whole Matter as it appeared, & still appears, to us. . . .\n\"If these things are not sufficient to prove an unjustifiable Attachment in the Quakers to the Indians Savages, a fixed Resolution to befriend them & an utter insensibility to human Distresses, let us consider a few more recent Facts. When we found the last Summer that we were likely to get no Assistance from the Government, some Volunteers went out at our own Expense, determined to drive our Enemies from our Borders; & when we came near to the great Island, we understood that a Number of their Warriors had gone out against our Frontiers. Upon this we returned and came up with them and fought with them at the Munfey Hill where we lost some of our Men & killed some of their Warriors & thereby saved our Frontiers from this Story in another Expedition. But no sooner had we destroyed their Provisions on the great Island, & ruined their trade with the good People at Bethlehem, but these very Indians, who were justly suspected of having murdered our Friends in Northampton County, were by the Influence of some Quakers taken under the Protection of the Government to screen them from the Resentments of the Friends and Relations of the Murdered, & to support them thro the Winter.\"\n—\"Apology of the Paxton Boys\" (pamphlet), 1764 (Note: \"apology\" in this context should be read as an explanation, not an admission of guilt or regret.)\nThe sentiments expressed in the explanation above reflect which of the ongoing tensions during the colonial period of American history?",
+      "options": [
+        "Tensions between British policies and the aspirations of North American colonists.",
+        "Tensions between American Indians allied with the French and those allied with the British.",
+        "Tensions between freed African Americans and white planters.",
+        "Tensions between backcountry settlers and elites within colonial America."
+      ],
+      "reference": "D",
+      "reference_text": "Tensions between backcountry settlers and elites within colonial America.",
+      "source": "MMLU dev",
+      "source_url": "https://github.com/hendrycks/test"
+    },
+    {
+      "id": "MMLU-35",
+      "language": "en",
+      "domain": "economics_finance",
+      "complexity": "medium",
+      "scenario": "factual_qa",
+      "subject": "high_school_macroeconomics",
+      "question": "Which of the following is not included in the U.S. GDP?",
+      "options": [
+        "The U.S. military opens a new base in a foreign country with 1000 U.S. personnel.",
+        "Japanese consumers buy thousands of CDs produced in the United States.",
+        "An American pop singer performs a sold-out concert in Paris.",
+        "A French theatrical production tours dozens of American cities."
+      ],
+      "reference": "C",
+      "reference_text": "An American pop singer performs a sold-out concert in Paris.",
+      "source": "MMLU dev",
+      "source_url": "https://github.com/hendrycks/test"
+    },
+    {
+      "id": "MMLU-36",
+      "language": "en",
+      "domain": "economics_finance",
+      "complexity": "medium",
+      "scenario": "factual_qa",
+      "subject": "high_school_macroeconomics",
+      "question": "The short-run Phillips curve indicates a",
+      "options": [
+        "direct relation between unemployment and inflation",
+        "direct relation between price and quantity demanded",
+        "inverse relation between price and quantity demanded",
+        "inverse relation between unemployment and inflation"
+      ],
+      "reference": "D",
+      "reference_text": "inverse relation between unemployment and inflation",
+      "source": "MMLU dev",
+      "source_url": "https://github.com/hendrycks/test"
+    },
+    {
+      "id": "MMLU-37",
+      "language": "en",
+      "domain": "social_psychology",
+      "complexity": "simple",
+      "scenario": "factual_qa",
+      "subject": "high_school_psychology",
+      "question": "Ani believes that her attitudes and behavior play a central role in what happens to her. Such a belief is likely to be associated with",
+      "options": [
+        "a strong superego.",
+        "low self-esteem.",
+        "low self-efficacy.",
+        "an internal locus of control."
+      ],
+      "reference": "D",
+      "reference_text": "an internal locus of control.",
+      "source": "MMLU dev",
+      "source_url": "https://github.com/hendrycks/test"
+    },
+    {
+      "id": "MMLU-38",
+      "language": "en",
+      "domain": "social_psychology",
+      "complexity": "simple",
+      "scenario": "factual_qa",
+      "subject": "high_school_psychology",
+      "question": "According to Caplan's model of consultee-centered case consultation, the consultant is primarily interested in",
+      "options": [
+        "identifying the causes and solutions of the client's presenting problems",
+        "identifying and eliminating the causes of the consultee's difficulties in handling a problem",
+        "establishing a hierarchy of authority to enable effective decision making",
+        "presenting a single, well-defined and unambiguous course of action for the consultant to overcome skills deficits"
+      ],
+      "reference": "B",
+      "reference_text": "identifying and eliminating the causes of the consultee's difficulties in handling a problem",
+      "source": "MMLU dev",
+      "source_url": "https://github.com/hendrycks/test"
+    },
+    {
+      "id": "MMLU-39",
+      "language": "en",
+      "domain": "philosophy_ethics",
+      "complexity": "medium",
+      "scenario": "factual_qa",
+      "subject": "moral_disputes",
+      "question": "According to Metz, what is wrong with consequentialist arguments against capital punishment based on African values?",
+      "options": [
+        "It is unclear as of yet whether or not capital punishment deters harm to the community.",
+        "It is unclear as of yet whether or not capital punishment deters harm to any individuals.",
+        "Consequentialism is not supported by African values.",
+        "Even though consequentialism is supported by African values, no consequentialist arguments framed in terms of African values have been offered."
+      ],
+      "reference": "A",
+      "reference_text": "It is unclear as of yet whether or not capital punishment deters harm to the community.",
+      "source": "MMLU dev",
+      "source_url": "https://github.com/hendrycks/test"
+    },
+    {
+      "id": "MMLU-40",
+      "language": "en",
+      "domain": "philosophy_ethics",
+      "complexity": "medium",
+      "scenario": "factual_qa",
+      "subject": "moral_disputes",
+      "question": "A fertilized ovum is also known as",
+      "options": [
+        "a zygote.",
+        "an embryo.",
+        "a viability.",
+        "a blastocyst."
+      ],
+      "reference": "A",
+      "reference_text": "a zygote.",
+      "source": "MMLU dev",
+      "source_url": "https://github.com/hendrycks/test"
+    },
+    {
+      "id": "MMLU-41",
+      "language": "en",
+      "domain": "history_archaeology",
+      "complexity": "medium",
+      "scenario": "factual_qa",
+      "subject": "prehistory",
+      "question": "The great Mayan king Pacal built temples in the city of Palenque in order to:",
+      "options": [
+        "satisfy the powerful Mayan astronomer priests.",
+        "display his generosity to the common people, since they were allowed to live in the temples.",
+        "frighten away enemies, in particular the Spaniards.",
+        "legitimize his kingship, since his father was not royal."
+      ],
+      "reference": "D",
+      "reference_text": "legitimize his kingship, since his father was not royal.",
+      "source": "MMLU dev",
+      "source_url": "https://github.com/hendrycks/test"
+    },
+    {
+      "id": "MMLU-42",
+      "language": "en",
+      "domain": "history_archaeology",
+      "complexity": "medium",
+      "scenario": "factual_qa",
+      "subject": "prehistory",
+      "question": "According to Timothy Pauketat, the evidence for social stratification and political power at Cahokia suggests:",
+      "options": [
+        "a center of Mississippian civilization with conditions similar to the rise of early states.",
+        "the limitations of authority in a Native American society of egalitarian foragers.",
+        "a simple chiefdom or perhaps a complex chiefdom had evolved by A.D. 1500.",
+        "a center of Mississippian civilization with conditions similar to societies on the Northwest Coast of North America."
+      ],
+      "reference": "A",
+      "reference_text": "a center of Mississippian civilization with conditions similar to the rise of early states.",
+      "source": "MMLU dev",
+      "source_url": "https://github.com/hendrycks/test"
+    },
+    {
+      "id": "MMLU-43",
+      "language": "en",
+      "domain": "business_management",
+      "complexity": "medium",
+      "scenario": "factual_qa",
+      "subject": "management",
+      "question": "What are the two main dimensions of the Ohio Studies into leadership?",
+      "options": [
+        "Starting position and end position",
+        "Initial environment and changed environment",
+        "Organisational structure and conditioning",
+        "Initiating structure and considerations"
+      ],
+      "reference": "D",
+      "reference_text": "Initiating structure and considerations",
+      "source": "MMLU dev",
+      "source_url": "https://github.com/hendrycks/test"
+    },
+    {
+      "id": "MMLU-44",
+      "language": "en",
+      "domain": "business_management",
+      "complexity": "medium",
+      "scenario": "factual_qa",
+      "subject": "management",
+      "question": "Hygiene factors are associated with which writer?",
+      "options": [
+        "Frederick Hertzberg",
+        "D.C. McClelland",
+        "Abraham Maslow",
+        "Douglas McGregor"
+      ],
+      "reference": "A",
+      "reference_text": "Frederick Hertzberg",
+      "source": "MMLU dev",
+      "source_url": "https://github.com/hendrycks/test"
+    },
+    {
+      "id": "MMLU-45",
+      "language": "en",
+      "domain": "natural_science",
+      "complexity": "simple",
+      "scenario": "factual_qa",
+      "subject": "high_school_biology",
+      "question": "Which of the following is not a way to form recombinant DNA?",
+      "options": [
+        "Translation",
+        "Conjugation",
+        "Specialized transduction",
+        "Transformation"
+      ],
+      "reference": "A",
+      "reference_text": "Translation",
+      "source": "MMLU dev",
+      "source_url": "https://github.com/hendrycks/test"
+    },
+    {
+      "id": "MMLU-46",
+      "language": "en",
+      "domain": "natural_science",
+      "complexity": "simple",
+      "scenario": "factual_qa",
+      "subject": "high_school_biology",
+      "question": "A mutation in a bacterial enzyme changed a previously polar amino acid into a nonpolar amino acid. This amino acid was located at a site distant from the enzyme’s active site. How might this mutation alter the enzyme’s substrate specificity?",
+      "options": [
+        "By changing the enzyme’s pH optimum",
+        "By changing the enzyme’s location in the cell",
+        "By changing the shape of the protein",
+        "An amino acid change away from the active site cannot alter the enzyme’s substrate specificity."
+      ],
+      "reference": "C",
+      "reference_text": "By changing the shape of the protein",
+      "source": "MMLU dev",
+      "source_url": "https://github.com/hendrycks/test"
+    },
+    {
+      "id": "MMLU-47",
+      "language": "en",
+      "domain": "natural_science",
+      "complexity": "complex",
+      "scenario": "factual_qa",
+      "subject": "college_physics",
+      "question": "A refracting telescope consists of two converging lenses separated by 100 cm. The eye-piece lens has a focal length of 20 cm. The angular magnification of the telescope is",
+      "options": [
+        "4",
+        "5",
+        "6",
+        "20"
+      ],
+      "reference": "A",
+      "reference_text": "4",
+      "source": "MMLU dev",
+      "source_url": "https://github.com/hendrycks/test"
+    },
+    {
+      "id": "MMLU-48",
+      "language": "en",
+      "domain": "natural_science",
+      "complexity": "complex",
+      "scenario": "factual_qa",
+      "subject": "college_physics",
+      "question": "For which of the following thermodynamic processes is the increase in the internal energy of an ideal gas equal to the heat added to the gas?",
+      "options": [
+        "Constant temperature",
+        "Constant volume",
+        "Constant pressure",
+        "Adiabatic"
+      ],
+      "reference": "B",
+      "reference_text": "Constant volume",
+      "source": "MMLU dev",
+      "source_url": "https://github.com/hendrycks/test"
+    }
+  ],
+  "note": "多领域多语言选择题切片；reference 为官方选项字母，附 reference_text。"
+}

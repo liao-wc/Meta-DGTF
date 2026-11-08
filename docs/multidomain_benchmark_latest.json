@@ -1,0 +1,39 @@
+{
+  "schema": "dgtf.multidomain_benchmark.v1",
+  "generated_at": "2026-11-08T14:49:26",
+  "n": 48,
+  "domains": {
+    "math": 2,
+    "natural_science": 8,
+    "medicine_health": 4,
+    "law_policy": 4,
+    "economics_finance": 4,
+    "language_literature": 2,
+    "history_archaeology": 6,
+    "computing_ai": 4,
+    "business_management": 4,
+    "geography_climate": 2,
+    "arts_culture": 2,
+    "philosophy_ethics": 4,
+    "social_psychology": 2
+  },
+  "complexity": {
+    "complex": 22,
+    "medium": 18,
+    "simple": 8
+  },
+  "languages": {
+    "zh": 24,
+    "en": 24
+  },
+  "subjects": 23,
+  "simple": 8,
+  "complex": 22,
+  "path": "benchmarks\\external_v1\\cases_multidomain_v1.json",
+  "sha256": "476ca0bb503c2b2801b956a347543fcbf32de6fc3ab0926e2ca5c881acd62b35",
+  "source_urls": [
+    "https://github.com/SJTU-LIT/ceval",
+    "https://github.com/hendrycks/test"
+  ],
+  "coverage_note": "C-Eval/MMLU 选择题覆盖多领域；复杂开放场景另由 scenario suite 覆盖。"
+}
