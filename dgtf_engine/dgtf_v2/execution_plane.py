@@ -230,6 +230,115 @@ class V2AnswerComposer:
         }
 
 
+# -*- coding: utf-8 -*-
+"""V2 原生四层执行器（Phase 3，opt-in）。
+
+不调用 V1 的 _run_layer；直接由 V2ExecutionPlane 发 prompt、解析 JSON、
+构造 View/Pool。默认不替换 adapter，只有 scheduler.v2.execution_plane=native 时启用。
+"""
+import json
+import sys
+from typing import Any
+
+
+_NATIVE_PROMPTS = {
+    "0": (
+        "你是 V2 执行平面的修行层生成器。只输出 JSON，不要解释。",
+        '{"candidates":[{"desc":"..."}],"amps":[{"desc":"..."}],'
+        '"suspensions":[{"target":"...","reason":"..."}],"rendered":"本层摘要"}',
+    ),
+    "1": (
+        "你是 V2 执行平面的研究层生成器。只输出 JSON，不要解释。",
+        '{"answer_set":[{"id":"Q1","question":"...","label":"decidable|partial|undecidable",'
+        '"answer":"...","citations":["..."]}],"abstentions":[],"coverage":0.0,'
+        '"citations":[],"debt_set":[],"rendered":"本层摘要"}',
+    ),
+    "both": (
+        "你是 V2 执行平面的对撞层生成器。只输出 JSON，不要解释。",
+        '{"synthesis":"...","claims":[{"id":"C1","text":"..."}],'
+        '"attacks":[],"defeated":[],"undecided":[],'
+        '"tension_set":[],"rendered":"本层摘要"}',
+    ),
+    "all": (
+        "你是 V2 执行平面的元层生成器。只输出 JSON，不要解释。",
+        '{"closure":{"decision":"直接回答","actions":[],"not_do":[],'
+        '"residual_risks":[],"confidence":0.0,'
+        '"what_would_change_my_mind":"..."},"rendered":"本层摘要"}',
+    ),
+}
+
+
+class V2NativeLayerExecutor:
+    """Phase 3：V2 直接生成单层内容，不再走 engine._run_layer。"""
+
+    def __init__(self, engine: Any):
+        self.engine = engine
+        self._mod = sys.modules.get(type(engine).__module__)
+        self.View = getattr(self._mod, "View", None)
+        self.Pool = getattr(self._mod, "Pool", None)
+
+    def _view(self, entry: str, rounds: int):
+        if self.View is None:
+            return None
+        return self.View(entry=entry, rounds_run=rounds, rounds_cap=rounds,
+                         stop_reason="v2_native_done")
+
+    def _pool(self, entry: str):
+        if self.Pool is None:
+            return None
+        p = self.engine.pools.get(entry)
+        if p is None:
+            p = self.Pool()
+            self.engine.pools[entry] = p
+        return p
+
+    def execute(self, entry: str, rounds: int, ctx: dict) -> Any:
+        system, schema = _NATIVE_PROMPTS.get(
+            entry, ("你是 V2 执行平面生成器。只输出 JSON。", '{"rendered":"摘要"}'))
+        question = str(ctx.get("question") or "")
+        user = ("【问题】\n%s\n\n【本层】%s\n【圈数】%d\n\n"
+                "严格输出 JSON，结构：\n%s" % (question, entry, rounds, schema))
+        raw = self.engine.llm.call(
+            system, user, 0.3, 1600, json_mode=True,
+            stage="v2_native_%s" % entry, cost_stage="v2_native_%s" % entry)
+        try:
+            data = json.loads(str(raw or "").strip().strip(chr(96)))
+        except Exception:  # noqa: BLE001
+            data = {}
+        view = self._view(entry, rounds)
+        if view is None:
+            return {"entry": entry, "rendered": str(raw or "")[:2000]}
+        pool = self._pool(entry)
+        if entry == "0":
+            view.candidates = list(data.get("candidates") or [])
+            view.amps = list(data.get("amps") or [])
+            view.suspensions = list(data.get("suspensions") or [])
+            if pool is not None:
+                pool.amps.extend(view.amps)
+                pool.suspensions.extend(view.suspensions)
+        elif entry == "1":
+            view.candidates = list(data.get("answer_set") or [])
+            view.collision = json.dumps(data.get("answer_set") or [], ensure_ascii=False)
+            view.provenance = list(data.get("citations") or [])
+            if pool is not None:
+                pool.sub_questions.extend(view.candidates)
+        elif entry == "both":
+            view.threads = list(data.get("tension_set") or [])
+            view.collision = str(data.get("synthesis") or "")
+            if pool is not None:
+                pool.threads.extend(view.threads)
+        else:
+            view.collision = str((data.get("closure") or {}).get("decision") or "")
+            for k in ("actions", "not_do", "residual_risks"):
+                setattr(view, k, list((data.get("closure") or {}).get(k) or []))
+            view.meta_closure = dict(data.get("closure") or {})
+            view.settlement = {"standard_ok": True}
+        view.rendered = str(data.get("rendered") or view.collision or "")[:2000]
+        view.provenance = list(getattr(view, "provenance", []) or []) + [
+            "v2_native:%s:%d" % (entry, rounds)]
+        return view
+
+
 class V2ExecutionPlane:
     """Phase 1：V2 拥有 run/dispatch，LayerExecutor 只做单层生成。"""
 

@@ -28595,7 +28595,8 @@ class MetaDGTF:
         try:
             _v2 = ((self.config.get("scheduler") or {}).get("v2") or {})
             _ex = str(_v2.get("execution_plane") or "").strip().lower()
-            return _ex in ("adapter", "v1_adapter", "on", "true", "1", "yes")
+            return _ex in ("adapter", "v1_adapter", "native", "v2_native",
+                           "v2-native", "on", "true", "1", "yes")
         except Exception:  # noqa: BLE001
             return False
 
@@ -28603,7 +28604,8 @@ class MetaDGTF:
                         order) -> dict:
         """Phase 1：V2 拥有 run/order/rounds/stop；V1 只提供单层执行。"""
         from dgtf_v2.execution_plane import (V1LayerAdapter, V2AnswerComposer,
-                                             V2ExecutionPlane, V2RunPlan)
+                                             V2ExecutionPlane, V2NativeLayerExecutor,
+                                             V2RunPlan)
         _plan = V2RunPlan(
             question=str(question or ""),
             order=[str(x) for x in (order or route or [])],
@@ -28612,8 +28614,13 @@ class MetaDGTF:
             policy=str(getattr(getattr(self, "_layer_sched", None),
                                "entry_policy", "") or "dialectic"),
         )
+        _ex_mode = str((((self.config.get("scheduler") or {}).get("v2") or {})
+                        .get("execution_plane") or "adapter")).strip().lower()
+        _executor = (V2NativeLayerExecutor(self)
+                     if _ex_mode in ("native", "v2_native", "v2-native")
+                     else V1LayerAdapter(self))
         _plane = V2ExecutionPlane(
-            V1LayerAdapter(self),
+            _executor,
             layer_scheduler=getattr(self, "_layer_sched", None))
         _out = _plane.run(_plan)
         self._results = dict(_out.results)
@@ -28638,8 +28645,10 @@ class MetaDGTF:
             "rounds": dict(_out.rounds),
             "stop": _out.stop,
             "policy": _out.policy,
-            "layer_executor": "v1_adapter",
-            "note": "Phase 1：V2 owns orchestration; V1 only generates a layer",
+            "layer_executor": ("v2_native" if _ex_mode in ("native", "v2_native", "v2-native") else "v1_adapter"),
+            "note": ("Phase 3：V2 native layer generation; V1 _run_layer not used"
+                     if _ex_mode in ("native", "v2_native", "v2-native")
+                     else "Phase 1：V2 owns orchestration; V1 only generates a layer"),
         }
         _composer = V2AnswerComposer()
         _v2a = _composer.compose(
