@@ -15,12 +15,12 @@
     {
       "step": "signoff_page",
       "ok": true,
-      "detail": "已签署库（12）"
+      "detail": "已签署库（0）"
     },
     {
       "step": "signed_list",
       "ok": true,
-      "detail": "20261108_115459 · M39号墓葬疑现随葬铜鼎说明了什么？ unsolved\n20261108_104336 · M39号墓葬疑现随葬铜鼎说明了什么？ partial\n20261108_110331 · M39号墓葬疑现随葬铜鼎说明了什么？ partial\n20261108_110513 · M39号墓葬疑现随葬铜鼎说明了什么？ partial\n20261108_111501 · M39号墓葬疑现随葬铜鼎说明了什么？ partial\nexternal_benchmark_20261108_073345 · 外部基准 GSM8K-public-mini-v1（3 题）逐题结果是否认"
+      "detail": "签署库概况\n待签署：0　已签署：12\n人类结论：solved 1　partial 7　unsolved 4　rejected 0\n最近签署：20261108_115459　结论：unsolved　签署人：aL　时间：2026-11-08T12:00:11\n全部结论\nsolved\npartial\nunsolved\nrejected\n清除筛选\n已签署产物库（12/12）\n20261108_115459 · M39号墓葬疑现随葬铜鼎说明了什么？ unsolved\n签署人：aL　时间：2026-11-08T12:00:11　来源：-\n20261108_104336 · M39号墓葬疑现随葬铜鼎说明了什"
     },
     {
       "step": "signed_detail",

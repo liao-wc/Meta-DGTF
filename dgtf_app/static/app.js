@@ -8282,6 +8282,8 @@ let _signoffData = { pending: [], signed: [] };
 let _signoffView = 'pending';
 let _signoffSelected = '';
 let _signoffSignedSelected = '';
+let _signoffSearch = '';
+let _signoffLabelFilter = 'all';
 
 function _sid(x) { return String(x || '').replace(/'/g, ''); }
 function _sigEsc(x) { return esc(String(x || '')); }
@@ -8379,6 +8381,8 @@ function selectSignoff(id) {
   if (body) body.innerHTML = '<h3>待签署产物</h3>'
     + '<p>问题：' + _sigEsc(row.question || '') + '</p>'
     + '<p>答案摘要：' + _sigEsc(row.answer_excerpt || '（空）') + '</p>'
+    + _sigAnswerHtml(row)
+    + _sigHierarchyHtml(row)
     + _sigAutoHtml(row)
     + _sigItemsHtml(row)
     + '<p><label>签署人 <input id="signoff-reviewer-page" placeholder="姓名/标识"></label></p>'
@@ -8394,6 +8398,7 @@ function selectSignoff(id) {
     + '<p id="signoff-hw-status" class="signoff-hint"></p>'
     + '<p id="signoff-msg-page" class="signoff-hint"></p>';
   det.classList.remove('hidden');
+  renderSignoff();
 }
 
 const _hwTokens = {};
@@ -8592,6 +8597,7 @@ function selectSigned(id) {
   const row = (_signoffData.signed || []).find(function (x) { return String(x.run_id || '') === rid; });
   const det = document.querySelector('#detail');
   if (!det || !row) return;
+  _signoffSignedSelected = rid;
   const title = document.querySelector('#detail-title');
   if (title) title.textContent = '已签署 · ' + rid + ' · ' + String(row.question || '');
   const body = document.querySelector('#detail-body');
@@ -8601,9 +8607,17 @@ function selectSigned(id) {
     + '<p>md sha256：' + _sigEsc(row.artifact_trace.md_sha256 || '-') + '</p>'
     + '<p>packed sha256：' + _sigEsc(row.artifact_trace.packed_sha256 || '-') + '</p>'
     + '<p>record_hash：' + _sigEsc(row.record_hash || '-') + '</p>'
+    + '<p>prev_hash：' + _sigEsc(row.prev_hash || '-') + '</p>'
+    + '<p>answer_sha：' + _sigEsc(row.answer_sha || '-') + '</p>'
     + '<p>签名：' + _sigEsc((row.signature || {}).alg || '未签名')
     + ' / ' + _sigEsc((row.signature || {}).key_id || '-') + '</p>'
     + '<p>签名类型：' + ((row.signature || {}).alg === 'ed25519-human' ? 'human-signed' : 'app-signed（旧本机签名）') + '</p></div>') : '';
+  const sigHtml = '<div class="signoff-auto"><h4>签名与账本验证</h4>'
+    + '<p>签名：' + _sigEsc((row.signature || {}).alg || '未签名') + '　key_id：' + _sigEsc((row.signature || {}).key_id || '-')
+    + '　签名类型：' + (((row.signature || {}).alg === 'ed25519-human') ? 'human-signed' : 'app-signed（旧本机签名）') + '</p>'
+    + '<p>record_hash：' + _sigEsc(row.record_hash || '-') + '</p>'
+    + '<p>prev_hash：' + _sigEsc(row.prev_hash || '-') + '</p>'
+    + '<p>answer_sha：' + _sigEsc(row.answer_sha || '-') + '</p></div>';
   const tsHtml = (row.trusted_timestamp && row.trusted_timestamp.provider) ? ('<div class="signoff-auto"><h4>可信时间戳</h4>'
     + '<p>状态：' + _sigEsc(row.trusted_timestamp.status || '-') + '　provider：' + _sigEsc(row.trusted_timestamp.provider || '-') + '</p>'
     + '<p>时间：' + _sigEsc(row.trusted_timestamp.timestamp_utc || '-') + '</p>'
@@ -8612,16 +8626,106 @@ function selectSigned(id) {
     + '<p>run_id：' + _sigEsc(row.run_id || '') + '</p>'
     + '<p>问题：' + _sigEsc(row.question || '') + '</p>'
     + '<p>答案摘要：' + _sigEsc(row.answer_excerpt || '（空）') + '</p>'
+    + _sigAnswerHtml(row)
+    + _sigHierarchyHtml(row)
     + auto
     + _sigItemsHtml(row)
     + '<div class="signoff-auto"><h4>综合评语</h4><p>' + _sigEsc(_sigOverallComment(row)) + '</p></div>'
     + traceHtml
+    + sigHtml
     + tsHtml
     + '<p>人类结论：<b>' + _sigEsc(row.label || '') + '</b></p>'
     + '<p>签署人：' + _sigEsc(row.reviewer || '') + '　时间：' + _sigEsc(row.signed_at || '') + '</p>'
     + '<p>备注：' + _sigEsc(row.comment || '无') + '</p>'
     + '<p>权威：human_signoff（最高）</p>';
   det.classList.remove('hidden');
+  renderSignoff();
+}
+
+function _sigMeta(x) {
+  const a = (x && x.answer_summary) || {};
+  return {
+    source: String((x && x.answer_source) || a.answer_source || ''),
+    status: String((x && x.answer_status) || a.answer_status || ''),
+    quality: String((x && x.answer_quality) || a.answer_quality || ''),
+    ready: a.answer_ready,
+    contract: (x && x.answer_contract) || a.answer_contract || {}
+  };
+}
+
+function _sigAnswerHtml(x) {
+  const m = _sigMeta(x);
+  const c = m.contract || {};
+  let h = '<div class="signoff-auto"><h4>答案来源与状态</h4>'
+    + '<p>来源：<b>' + _sigEsc(m.source || '未记录') + '</b>　状态：' + _sigEsc(m.status || '-')
+    + '　质量：' + _sigEsc(m.quality || '-') + '　ready：' + _sigEsc(String(m.ready)) + '</p>';
+  if (c.tension || c.residual_risk || c.falsifier) {
+    h += '<p><b>保留张力：</b>' + _sigEsc(c.tension || '-') + '</p>'
+      + '<p><b>残余风险：</b>' + _sigEsc(c.residual_risk || '-') + '</p>'
+      + '<p><b>证伪条件：</b>' + _sigEsc(c.falsifier || '-') + '</p>';
+  }
+  return h + '</div>';
+}
+
+function _sigHierarchyHtml(x) {
+  const ah = (x && x.answer_hierarchy) || {};
+  if (!ah.schema) return '';
+  const sl = ah.sublayers || {};
+  let rows = '';
+  Object.keys(sl).forEach(function (k) {
+    const v = sl[k] || {};
+    rows += '<tr><td>' + _sigEsc(k) + '</td><td>' + _sigEsc(String(v.status || '-')) + '</td><td>'
+      + _sigEsc(String((v.answer || '').length)) + '</td><td>'
+      + _sigEsc(JSON.stringify(v.counts || {})) + '</td></tr>';
+  });
+  const ra = ah.route_answer || {};
+  const ca = ah.convergence_answer || {};
+  const sa = ah.stop_answer || {};
+  const trace = (ah.trace || []).slice(0, 8).map(function (e) {
+    return '<li>#' + _sigEsc(String(e.seq || '')) + ' [' + _sigEsc(String(e.layer || 'route'))
+      + '] ' + _sigEsc(String(e.action || '')) + (e.why ? (' — ' + _sigEsc(String(e.why))) : '') + '</li>';
+  }).join('');
+  return '<div class="signoff-auto"><h4>分层答案 / 过程轨迹</h4>'
+    + '<p>子目标信号：' + _sigEsc(String(ah.subgoal_signal || '-')) + '　轨迹事件：' + _sigEsc(String(ah.trace_n || 0)) + ' 条</p>'
+    + '<table style="width:100%;margin-top:4px;border-collapse:collapse"><thead><tr><th>子层</th><th>状态</th><th>快照字数</th><th>计数</th></tr></thead><tbody>'
+    + rows + '</tbody></table>'
+    + '<p>路线答案：' + _sigEsc(String(ra.status || '-')) + '　route=' + _sigEsc(String(ra.route || '-')) + '　source=' + _sigEsc(String(ra.answer_source || '-')) + '</p>'
+    + (Object.keys(ca).length ? ('<p>收敛答案：' + _sigEsc(String(ca.status || '-')) + '　ready=' + _sigEsc(String(ca.answer_ready)) + '</p>') : '')
+    + (Object.keys(sa).length ? ('<p>停止答案：' + _sigEsc(String(sa.status || '-')) + '　source=' + _sigEsc(String(sa.answer_source || '-')) + '</p>') : '')
+    + (trace ? ('<ul>' + trace + '</ul>') : '')
+    + '</div>';
+}
+
+function _sigSummaryHtml(pending, signed) {
+  const counts = { solved: 0, partial: 0, unsolved: 0, rejected: 0 };
+  (signed || []).forEach(function (x) {
+    const l = String(x.label || '');
+    if (counts[l] !== undefined) counts[l] += 1;
+  });
+  const latest = (signed || [])[0] || {};
+  return '<div class="signoff-auto"><h4>签署库概况</h4>'
+    + '<p>待签署：<b>' + (pending || []).length + '</b>　已签署：<b>' + (signed || []).length + '</b></p>'
+    + '<p>人类结论：solved ' + counts.solved + '　partial ' + counts.partial
+    + '　unsolved ' + counts.unsolved + '　rejected ' + counts.rejected + '</p>'
+    + '<p>最近签署：' + _sigEsc(String(latest.run_id || '-')) + '　结论：' + _sigEsc(String(latest.label || '-'))
+    + '　签署人：' + _sigEsc(String(latest.reviewer || '-')) + '　时间：' + _sigEsc(String(latest.signed_at || '-')) + '</p></div>';
+}
+
+function _sigMatch(x, isSigned) {
+  const q = String(_signoffSearch || '').trim().toLowerCase();
+  if (q) {
+    const hay = [x.run_id, x.question, x.reviewer, x.comment, x.label,
+                 x.answer_source, (x.external_validation || {}).status].join(' ').toLowerCase();
+    if (hay.indexOf(q) < 0) return false;
+  }
+  if (isSigned && _signoffLabelFilter !== 'all' && String(x.label || '') !== _signoffLabelFilter) return false;
+  return true;
+}
+
+function _sigFiltered(list, isSigned) {
+  const rows = (list || []).filter(function (x) { return _sigMatch(x, isSigned); });
+  if (isSigned) rows.sort(function (a, b) { return String(b.signed_at || '').localeCompare(String(a.signed_at || '')); });
+  return rows;
 }
 
 function renderSignoff() {
@@ -8631,56 +8735,115 @@ function renderSignoff() {
     const el = document.querySelector('#signoff-tab-' + k);
     if (el) el.classList.toggle('active', k === _signoffView);
   });
-  const pending = _signoffData.pending || [];
-  const signed = _signoffData.signed || [];
+  const pendingAll = _signoffData.pending || [];
+  const signedAll = _signoffData.signed || [];
   const pc = document.querySelector('#signoff-pending-count');
   const sc = document.querySelector('#signoff-signed-count');
-  if (pc) pc.textContent = String(pending.length);
-  if (sc) sc.textContent = String(signed.length);
-  let h = '';
+  if (pc) pc.textContent = String(pendingAll.length);
+  if (sc) sc.textContent = String(signedAll.length);
+  let h = _sigSummaryHtml(pendingAll, signedAll);
+  h += '<div class="searchbar tight" style="margin:10px 0">'
+    + '<input id="signoff-search" placeholder="筛选 run_id / 问题 / 签署人 / 备注（回车）" value="' + _sigEsc(_signoffSearch) + '" style="min-width:280px">'
+    + '<select id="signoff-label-filter">'
+    + ['all','solved','partial','unsolved','rejected'].map(function (v) {
+        return '<option value="' + v + '"' + (_signoffLabelFilter === v ? ' selected' : '') + '>'
+          + (v === 'all' ? '全部结论' : v) + '</option>';
+      }).join('')
+    + '</select>'
+    + '<button class="ghost" data-sig-action="clear-filter">清除筛选</button>'
+    + '</div>';
   if (_signoffView === 'signed') {
-    if (!signed.length) { box.innerHTML = '<p class="signoff-hint">暂无已签署产物。</p>'; return; }
+    const signed = _sigFiltered(signedAll, true);
+    if (!signedAll.length) {
+      box.innerHTML = h + '<p class="signoff-hint">暂无已签署产物。</p>';
+      return;
+    }
+    if (!signed.length) {
+      box.innerHTML = h + '<p class="signoff-hint">没有匹配当前筛选的已签署产物。</p>';
+      return;
+    }
+    h += '<h3>已签署产物库（' + signed.length + '/' + signedAll.length + '）</h3>';
     for (const x of signed) {
       const rid = String(x.run_id || '');
-      const _lab = String(x.label || '');
-      const _badge = _lab ? (' <span class="sig-label sig-' + _sigEsc(_lab) + '">' + _sigEsc(_lab) + '</span>') : '';
-      h += '<p><button data-sig-action="signed" data-run-id="' + _sigEsc(rid) + '">' + _sigEsc(rid + ' · ' + String(x.question || '').slice(0, 40)) + _badge + '</button></p>';
+      const lab = String(x.label || '');
+      const badge = lab ? (' <span class="sig-label sig-' + _sigEsc(lab) + '">' + _sigEsc(lab) + '</span>') : '';
+      const meta = _sigMeta(x);
+      h += '<p><button data-sig-action="signed" data-run-id="' + _sigEsc(rid) + '">'
+        + (rid === _signoffSignedSelected ? '● ' : '') + _sigEsc(rid + ' · ' + String(x.question || '').slice(0, 48))
+        + badge + '</button><br><span class="signoff-hint">签署人：' + _sigEsc(x.reviewer || '-')
+        + '　时间：' + _sigEsc(x.signed_at || '-') + '　来源：' + _sigEsc(meta.source || '-')
+        + '</span></p>';
     }
-    const row = signed.find(function (x) { return String(x.run_id || '') === _signoffSignedSelected; }) || null;
+    const row = signedAll.find(function (x) { return String(x.run_id || '') === _signoffSignedSelected; }) || null;
     if (row) {
-      h += '<hr><h3>已签署详情</h3>'
-        + '<p>run_id：' + _sigEsc(row.run_id) + '</p>'
-        + '<p>问题：' + _sigEsc(row.question) + '</p>'
-        + '<p>答案摘要：' + _sigEsc(row.answer_excerpt || '（空）') + '</p>'
+      const sig = row.signature || {};
+      const ts = row.trusted_timestamp || {};
+      const tr = row.artifact_trace || {};
+      h += '<hr><h3>已签署详情 · ' + _sigEsc(String(row.run_id || '')) + '</h3>'
+        + '<p><b>问题：</b>' + _sigEsc(String(row.question || '')) + '</p>'
+        + '<p><b>答案摘要：</b>' + _sigEsc(row.answer_excerpt || '（空）') + '</p>'
+        + _sigAnswerHtml(row)
         + _sigAutoHtml(row)
-        + '<p>结论：<b>' + _sigEsc(row.label) + '</b></p>'
-        + '<p>签署人：' + _sigEsc(row.reviewer) + '</p>'
-        + '<p>时间：' + _sigEsc(row.signed_at) + '</p>'
+        + _sigHierarchyHtml(row)
+        + _sigItemsHtml(row)
+        + '<div class="signoff-auto"><h4>综合评语</h4><p>' + _sigEsc(_sigOverallComment(row)) + '</p></div>'
+        + '<div class="signoff-auto"><h4>人类结论与签署</h4>'
+        + '<p>结论：<b>' + _sigEsc(String(row.label || '')) + '</b>　签署人：' + _sigEsc(String(row.reviewer || ''))
+        + '　时间：' + _sigEsc(String(row.signed_at || '')) + '</p>'
         + '<p>备注：' + _sigEsc(row.comment || '无') + '</p>'
-        + ((row.trusted_timestamp && row.trusted_timestamp.provider) ? ('<div class="signoff-auto"><h4>可信时间戳</h4>'
-        + '<p>状态：' + _sigEsc(row.trusted_timestamp.status || '-') + '　provider：' + _sigEsc(row.trusted_timestamp.provider || '-') + '</p>'
-        + '<p>时间：' + _sigEsc(row.trusted_timestamp.timestamp_utc || '-') + '</p>'
-        + '<p class="signoff-hint">' + _sigEsc(row.trusted_timestamp.note || '') + '</p></div>') : '')
-    + '<p>权威：human_signoff（最高）</p>';
+        + '<p>权威：human_signoff（最高）</p></div>'
+        + '<div class="signoff-auto"><h4>签名与账本验证</h4>'
+        + '<p>签名算法：' + _sigEsc(sig.alg || '-') + '　key_id：' + _sigEsc(sig.key_id || '-')
+        + '　签名类型：' + (sig.alg === 'ed25519-human' ? 'human-signed' : 'app-signed（旧本机签名）') + '</p>'
+        + '<p>record_hash：' + _sigEsc(row.record_hash || '-') + '</p>'
+        + '<p>prev_hash：' + _sigEsc(row.prev_hash || '-') + '</p>'
+        + '<p>答案指纹：' + _sigEsc(row.answer_sha || '-') + '</p>'
+        + '</div>'
+        + '<div class="signoff-auto"><h4>产物追溯</h4>'
+        + '<p>md sha256：' + _sigEsc(tr.md_sha256 || '-') + '</p>'
+        + '<p>packed sha256：' + _sigEsc(tr.packed_sha256 || '-') + '</p>'
+        + '<p>engine：' + _sigEsc(tr.engine_version || '-') + '　git：' + _sigEsc(tr.git_sha || '-') + '</p>'
+        + '</div>'
+        + ((ts.provider || ts.status) ? ('<div class="signoff-auto"><h4>可信时间戳</h4>'
+        + '<p>状态：' + _sigEsc(ts.status || '-') + '　provider：' + _sigEsc(ts.provider || '-') + '</p>'
+        + '<p>时间：' + _sigEsc(ts.timestamp_utc || '-') + '</p>'
+        + '<p class="signoff-hint">' + _sigEsc(ts.note || '') + '</p></div>') : '');
     } else {
       h += '<p class="signoff-hint">点开上方一个已签署产物查看详情。</p>';
     }
     box.innerHTML = h;
     return;
   }
-  if (!pending.length) { box.innerHTML = '<p class="signoff-hint">暂无待签署产物。</p>'; return; }
+  const pending = _sigFiltered(pendingAll, false);
+  if (!pendingAll.length) {
+    box.innerHTML = h + '<p class="signoff-hint">暂无待签署产物。</p>';
+    return;
+  }
+  if (!pending.length) {
+    box.innerHTML = h + '<p class="signoff-hint">没有匹配当前筛选的待签署产物。</p>';
+    return;
+  }
+  h += '<h3>待签署产物库（' + pending.length + '/' + pendingAll.length + '）</h3>';
   for (const x of pending) {
     const rid = String(x.run_id || '');
-    const _lab = rid + ' · ' + String(x.question || '').slice(0, 40);
-    h += '<p><button data-sig-action="select" data-run-id="' + _sigEsc(rid) + '">' + (rid === _signoffSelected ? '● ' : '') + _sigEsc(_lab) + '</button></p>';
+    const ev = (x.external_validation || {}).status || '未记录';
+    h += '<p><button data-sig-action="select" data-run-id="' + _sigEsc(rid) + '">'
+      + (rid === _signoffSelected ? '● ' : '') + _sigEsc(rid + ' · ' + String(x.question || '').slice(0, 48))
+      + '</button><br><span class="signoff-hint">外部验证：' + _sigEsc(ev)
+      + '　答案：' + _sigEsc(String((x.answer_excerpt || '').length)) + ' 字'
+      + '　来源：' + _sigEsc(_sigMeta(x).source || '-') + '</span></p>';
   }
-  const req = pending.find(function (x) { return String(x.run_id || '') === _signoffSelected; }) || null;
+  const req = pendingAll.find(function (x) { return String(x.run_id || '') === _signoffSelected; }) || null;
   if (req) {
     h += '<hr><h3>签署：' + _sigEsc(String(req.run_id || '')) + ' · ' + _sigEsc(String(req.question || '')) + '</h3>'
-      + '<p>问题：' + _sigEsc(req.question) + '</p>'
-      + '<p>答案摘要：' + _sigEsc(req.answer_excerpt || '（空）') + '</p>'
+      + '<p><b>问题：</b>' + _sigEsc(String(req.question || '')) + '</p>'
+      + '<p><b>答案摘要：</b>' + _sigEsc(req.answer_excerpt || '（空）') + '</p>'
+      + _sigAnswerHtml(req)
       + _sigAutoHtml(req)
-      + '<p>答案指纹：' + _sigEsc(req.answer_sha) + '</p>'
+      + _sigHierarchyHtml(req)
+      + _sigItemsHtml(req)
+      + '<p>答案指纹：' + _sigEsc(req.answer_sha || '-') + '</p>'
+      + '<div class="signoff-auto"><h4>人类签署</h4>'
       + '<p><label>签署人 <input id="signoff-reviewer" placeholder="姓名/标识"></label></p>'
       + '<p><label>签署密码 <input id="signoff-password" type="password" placeholder="首次签署将创建人类私钥"></label></p>'
       + '<p><label>结论 <select id="signoff-label">'
@@ -8689,7 +8852,7 @@ function renderSignoff() {
       + '</select></label></p>'
       + '<p><label>备注 <textarea id="signoff-comment" rows="3" placeholder="可选"></textarea></label></p>'
       + '<p><button data-sig-action="submit">确认签署（人类最高权威）</button></p>'
-      + '<p id="signoff-msg" style="opacity:.75"></p>';
+      + '<p id="signoff-msg" style="opacity:.75"></p></div>';
   } else {
     h += '<p class="signoff-hint">点开上方一个待签署产物，进入签署流程。</p>';
   }
@@ -8749,6 +8912,24 @@ document.addEventListener('click', function (e) {
   else if (a === 'signed') selectSigned(b.getAttribute('data-run-id') || '');
   else if (a === 'submit') submitSignoff();
   else if (a === 'submit-page') submitSignoffPage();
+  else if (a === 'clear-filter') { _signoffSearch = ''; _signoffLabelFilter = 'all'; renderSignoff(); }
+});
+
+document.addEventListener('change', function (e) {
+  const t = e.target;
+  if (!t || !t.id) return;
+  if (t.id === 'signoff-search') { _signoffSearch = String(t.value || ''); renderSignoff(); }
+  else if (t.id === 'signoff-label-filter') { _signoffLabelFilter = String(t.value || 'all'); renderSignoff(); }
+});
+
+document.addEventListener('keydown', function (e) {
+  const t = e.target;
+  if (!t || t.id !== 'signoff-search') return;
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    _signoffSearch = String(t.value || '');
+    renderSignoff();
+  }
 });
 
 
