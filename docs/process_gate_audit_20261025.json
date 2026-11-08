@@ -1,33 +1,21 @@
 {
- "n_packs_with_trace": 261,
- "n_fact": 204,
- "all_standard_true": 182,
- "waived_runs": 12,
+ "n_packs_with_trace": 231,
+ "n_fact": 143,
+ "all_standard_true": 91,
+ "waived_runs": 7,
  "waived_unsettled": {
-  "1": 9,
+  "1": 4,
   "2": 3
  },
  "fact_fail_layers": {
-  "1": 5,
-  "both": 13,
-  "all": 20
+  "1": 42,
+  "all": 51,
+  "both": 45,
+  "0": 38
  },
- "audit_repaired_rows": 50,
- "audit_unrepaired_rows": 0,
+ "audit_repaired_rows": 34,
+ "audit_unrepaired_rows": 38,
  "rows": [
-  {
-   "file": "20261022_091935_用一句话说明元DGTF的修行层作用.packed.json",
-   "qtype": "fact",
-   "standard_all": false,
-   "notes": {},
-   "layers_fail": [
-    "1",
-    "both",
-    "all"
-   ],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
   {
    "file": "20261022_113206_元DGTF是什么？.packed.json",
    "qtype": "decision",
@@ -64,15 +52,6 @@
    "audit_repaired": 0
   },
   {
-   "file": "20261024_071938_Python中len函数的作用是什.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
    "file": "20261024_072943_Python中len函数返回什么.packed.json",
    "qtype": "fact",
    "standard_all": false,
@@ -93,85 +72,6 @@
    "audit_repaired": 0
   },
   {
-   "file": "20261024_113505_为什么城市热岛效应在夜间比白天更明显.packed.json",
-   "qtype": "fact",
-   "standard_all": false,
-   "notes": {},
-   "layers_fail": [
-    "1"
-   ],
-   "audit_bad": 1,
-   "audit_repaired": 1
-  },
-  {
-   "file": "20261025_051032_11等于几.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261025_055506_11等于几.packed.json",
-   "qtype": "fact",
-   "standard_all": false,
-   "notes": {},
-   "layers_fail": [
-    "all"
-   ],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261025_143654_为什么在高原上煮饭更容易夹生.packed.json",
-   "qtype": "reasoning",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261025_152215_珠穆朗玛峰的海拔是多少米.packed.json",
-   "qtype": "fact",
-   "standard_all": false,
-   "notes": {},
-   "layers_fail": [
-    "both",
-    "all"
-   ],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261025_154501_珠穆朗玛峰的海拔是多少米.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261025_165802_黄河的长度是多少千米.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261025_165943_AIAgent会先取代哪类工作.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
    "file": "20261025_174443_黄河的长度是多少千米.packed.json",
    "qtype": "fact",
    "standard_all": true,
@@ -181,79 +81,10 @@
    "audit_repaired": 0
   },
   {
-   "file": "20261025_182318_珠穆朗玛峰的海拔是多少米.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261025_182433_HTTP500状态码表示什么.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261025_182547_2024年中国GDP增速最新数据是多少.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 1,
-   "audit_repaired": 1
-  },
-  {
-   "file": "20261025_183900_首例确凿的黑洞重复潮汐瓦解恒星事件说明了.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261025_184823_2024年中国GDP增速最新数据是多少.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261025_194121_2024年中国GDP增速最新数据是多少.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {
-    "closure_waived": true,
-    "closure_unsettled": 1
-   },
-   "layers_fail": [],
-   "audit_bad": 1,
-   "audit_repaired": 1
-  },
-  {
    "file": "20261025_201440_绿藻感光研究为什么能拿诺贝尔生理学或医学.packed.json",
    "qtype": "decision",
    "standard_all": true,
    "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261025_205612_2024年中国GDP增速最新数据是多少.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {
-    "closure_waived": true,
-    "closure_unsettled": 1
-   },
    "layers_fail": [],
    "audit_bad": 0,
    "audit_repaired": 0
@@ -268,46 +99,8 @@
    "audit_repaired": 1
   },
   {
-   "file": "20261025_211926_长江的长度是多少千米.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261025_213215_光在水中传播的速度是多少.packed.json",
-   "qtype": "fact",
-   "standard_all": false,
-   "notes": {},
-   "layers_fail": [
-    "all"
-   ],
-   "audit_bad": 1,
-   "audit_repaired": 1
-  },
-  {
    "file": "20261025_213606_为什么越刷手机越焦虑.packed.json",
    "qtype": "reasoning",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261025_213935_光在水中传播的速度是多少.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261025_220230_2024年中国GDP总量是多少亿元.packed.json",
-   "qtype": "fact",
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -324,24 +117,6 @@
    "audit_repaired": 2
   },
   {
-   "file": "20261025_221456_2024年中国GDP总量是多少亿元.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 2,
-   "audit_repaired": 2
-  },
-  {
-   "file": "20261025_222130_中国现行宪法是哪一年颁布的.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
    "file": "20261025_223531_中国现行宪法是哪一年颁布的.packed.json",
    "qtype": "fact",
    "standard_all": true,
@@ -352,15 +127,6 @@
   },
   {
    "file": "20261025_224334_人体的正常体温是多少摄氏度.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 1,
-   "audit_repaired": 1
-  },
-  {
-   "file": "20261025_224417_2024年中国CPI涨幅是多少.packed.json",
    "qtype": "fact",
    "standard_all": true,
    "notes": {},
@@ -389,27 +155,6 @@
    "audit_repaired": 0
   },
   {
-   "file": "20261025_230918_2024年中国新能源汽车产量是多少万辆.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261025_231648_2024年中国出生人口是多少万人.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {
-    "closure_waived": true,
-    "closure_unsettled": 1
-   },
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
    "file": "20261025_231658_2024年中国新能源汽车产量是多少万辆.packed.json",
    "qtype": "fact",
    "standard_all": true,
@@ -419,70 +164,7 @@
    "audit_repaired": 0
   },
   {
-   "file": "20261025_232453_我国法定结婚年龄是多少岁.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261025_232539_2024年中国贸易顺差是多少亿美元.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261025_232704_2024年中国出生人口是多少万人.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261025_233339_我国法定结婚年龄是多少岁.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261025_234802_2024年中国贸易顺差是多少亿美元.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261025_234818_我国法定结婚年龄是多少岁.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
    "file": "20261025_235138_中字形西汉大墓的墓主是谁.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261025_235734_我国法定结婚年龄是多少岁.packed.json",
    "qtype": "fact",
    "standard_all": true,
    "notes": {},
@@ -509,43 +191,7 @@
    "audit_repaired": 0
   },
   {
-   "file": "20261026_003642_扩内需与新质生产力会改变哪些行业.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_004033_光在水中传播的速度是多少.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_004124_2024年中国出生人口是多少万人.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
    "file": "20261026_004909_中国恢复高考是哪一年.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_005109_奥林匹克五环的颜色有哪几种.packed.json",
    "qtype": "fact",
    "standard_all": true,
    "notes": {},
@@ -572,51 +218,6 @@
    "audit_repaired": 0
   },
   {
-   "file": "20261026_011047_联合国的总部设在哪个城市.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_012602_联合国的总部设在哪个城市.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_014836_联合国的总部设在哪个城市.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_015800_成年人正常心率是多少次每分钟.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_015819_2024年末中国外汇储备是多少亿美元.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
    "file": "20261026_020417_厄尔尼诺强度可能史无前例意味着什么.packed.json",
    "qtype": "reasoning",
    "standard_all": true,
@@ -635,52 +236,7 @@
    "audit_repaired": 0
   },
   {
-   "file": "20261026_021829_成年人正常心率是多少次每分钟.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_023011_成年人正常心率是多少次每分钟.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_024035_中国空间站的名字是什么.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_024056_港珠澳大桥全长多少公里.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
    "file": "20261026_024916_中国空间站的名字是什么.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_030442_港珠澳大桥全长多少公里.packed.json",
    "qtype": "fact",
    "standard_all": true,
    "notes": {},
@@ -698,56 +254,8 @@
    "audit_repaired": 0
   },
   {
-   "file": "20261026_032916_民法典规定多少岁成年.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_032930_2024年我国粮食总产量是多少亿斤.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
    "file": "20261026_033229_如何为人工智能校准价值坐标.packed.json",
    "qtype": "decision",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_063611_民法典规定多少岁成年.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {
-    "closure_waived": true,
-    "closure_unsettled": 1
-   },
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_063628_HTTP404状态码表示什么.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_064741_民法典规定多少岁成年.packed.json",
-   "qtype": "fact",
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -771,44 +279,6 @@
    "layers_fail": [],
    "audit_bad": 1,
    "audit_repaired": 1
-  },
-  {
-   "file": "20261026_065958_为什么海水是咸的.packed.json",
-   "qtype": "reasoning",
-   "standard_all": false,
-   "notes": {},
-   "layers_fail": [
-    "all"
-   ],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_070734_以下哪项属于可再生能源A煤炭B.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_072909_以下哪项属于可再生能源A煤炭B.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_074307_人体最大的器官是什么.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
   },
   {
    "file": "20261026_074650_民法典规定多少岁成年.packed.json",
@@ -847,15 +317,6 @@
    "audit_repaired": 0
   },
   {
-   "file": "20261026_075640_智能体终端会怎样改变工作.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
    "file": "20261026_080206_智能体终端会怎样改变工作.packed.json",
    "qtype": "reasoning",
    "standard_all": true,
@@ -874,82 +335,7 @@
    "audit_repaired": 1
   },
   {
-   "file": "20261026_082438_世界上海拔最高的高原是什么.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {
-    "closure_waived": true,
-    "closure_unsettled": 1
-   },
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_082829_联合国的总部设在哪个城市.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_083812_联合国的总部设在哪个城市.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
    "file": "20261026_085557_联合国的总部设在哪个城市.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_091033_以下哪项属于可再生能源A煤炭B.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_092841_以下哪项属于可再生能源A煤炭B.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_093705_以下哪项属于可再生能源A煤炭B.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_094411_2024年中国出生人口是多少万人.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 1,
-   "audit_repaired": 1
-  },
-  {
-   "file": "20261026_095401_2024年我国货物贸易进出口总值是多少万.packed.json",
    "qtype": "fact",
    "standard_all": true,
    "notes": {},
@@ -979,73 +365,7 @@
    "audit_repaired": 0
   },
   {
-   "file": "20261026_103251_世界上海拔最高的高原是什么.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
    "file": "20261026_104220_世界上海拔最高的高原是什么.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_104626_光在水中传播的速度是多少.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_104638_2024年中国出生人口是多少万人.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_110656_11等于几.packed.json",
-   "qtype": "fact",
-   "standard_all": false,
-   "notes": {},
-   "layers_fail": [
-    "both",
-    "all"
-   ],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_111249_HTTP404状态码表示什么.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 1,
-   "audit_repaired": 1
-  },
-  {
-   "file": "20261026_112157_HTTP404状态码表示什么.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_113102_HTTP404状态码表示什么.packed.json",
    "qtype": "fact",
    "standard_all": true,
    "notes": {},
@@ -1072,15 +392,6 @@
    "audit_repaired": 0
   },
   {
-   "file": "20261026_120346_我国义务教育法规定小学入学年龄是多少岁.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
    "file": "20261026_120600_2024年我国粮食总产量是多少亿斤.packed.json",
    "qtype": "fact",
    "standard_all": true,
@@ -1099,51 +410,6 @@
    "audit_repaired": 0
   },
   {
-   "file": "20261026_123116_我国成年人高血压的诊断标准是多少.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_123149_世界卫生组织总部设在哪个城市.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 1,
-   "audit_repaired": 1
-  },
-  {
-   "file": "20261026_123404_我国现行法定节假日一年共有多少天.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_124247_我国现行法定节假日一年共有多少天.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_124248_世界卫生组织总部设在哪个城市.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
    "file": "20261026_124459_我国成年人高血压的诊断标准是多少.packed.json",
    "qtype": "fact",
    "standard_all": true,
@@ -1151,15 +417,6 @@
    "layers_fail": [],
    "audit_bad": 0,
    "audit_repaired": 0
-  },
-  {
-   "file": "20261026_130406_世界卫生组织总部设在哪个城市.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 2,
-   "audit_repaired": 2
   },
   {
    "file": "20261026_130742_世界卫生组织总部设在哪个城市.packed.json",
@@ -1180,15 +437,6 @@
    "audit_repaired": 0
   },
   {
-   "file": "20261026_133140_截至2024年底我国高速公路总里程是多少.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
    "file": "20261026_133154_我国现行个人所得税起征点是多少元.packed.json",
    "qtype": "fact",
    "standard_all": true,
@@ -1198,34 +446,7 @@
    "audit_repaired": 0
   },
   {
-   "file": "20261026_133200_中国空间站由几个舱段组成.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
    "file": "20261026_134122_中国空间站由几个舱段组成.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_134352_截至2024年底我国高速公路总里程是多少.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_135105_截至2024年底我国高速公路总里程是多少.packed.json",
    "qtype": "fact",
    "standard_all": true,
    "notes": {},
@@ -1246,25 +467,7 @@
    "audit_repaired": 0
   },
   {
-   "file": "20261026_140833_奥运会每隔几年举办一次.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 1,
-   "audit_repaired": 1
-  },
-  {
    "file": "20261026_141759_奥运会每隔几年举办一次.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_142914_2024年我国居民人均可支配收入是多少元.packed.json",
    "qtype": "fact",
    "standard_all": true,
    "notes": {},
@@ -1320,34 +523,7 @@
    "audit_repaired": 1
   },
   {
-   "file": "20261026_183909_HTTP404状态码表示什么.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
    "file": "20261026_184055_2024年中国出生人口是多少万人.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_184105_光在水中传播的速度是多少.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_185454_缓解社交焦虑AI效果接近人类治疗师这.packed.json",
    "qtype": "fact",
    "standard_all": true,
    "notes": {},
@@ -1367,24 +543,6 @@
    "audit_repaired": 0
   },
   {
-   "file": "20261024_071023_如何决定一个四层推理系统先优化哪一层.packed.json",
-   "qtype": "decision",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261025_014509_11等于几.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
    "file": "20261025_060033_22等于几.packed.json",
    "qtype": "fact",
    "standard_all": false,
@@ -1394,15 +552,6 @@
    ],
    "audit_bad": 0,
    "audit_repaired": 0
-  },
-  {
-   "file": "20261025_174637_HTTP404状态码表示什么.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 1,
-   "audit_repaired": 1
   },
   {
    "file": "20261025_190907_2024年中国GDP增速最新数据是多少.packed.json",
@@ -1447,24 +596,6 @@
    "audit_repaired": 0
   },
   {
-   "file": "20261022_202654_Python中len函数的作用.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261023_082429_Python中len函数的作用.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
    "file": "20261023_V2.2.0_full_baseline_replay.packed.json",
    "qtype": "fact",
    "standard_all": true,
@@ -1476,15 +607,6 @@
   {
    "file": "20261024_075807_如何决定一个四层推理系统先优化哪一层.packed.json",
    "qtype": "decision",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261024_082341_Python中len函数的作用是什.packed.json",
-   "qtype": "fact",
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -1510,44 +632,8 @@
    "audit_repaired": 0
   },
   {
-   "file": "20261025_041804_为什么城市热岛效应在夜间比白天更明显.packed.json",
-   "qtype": "reasoning",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261025_050504_11等于几.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
    "file": "20261025_051705_11等于几.packed.json",
    "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261025_105951_为什么城市热岛效应在夜间比白天更明显.packed.json",
-   "qtype": "reasoning",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261025_124928_在城市热岛研究中应该优先补观测还是优先.packed.json",
-   "qtype": "decision",
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -1566,15 +652,6 @@
   {
    "file": "20261025_135045_在城市热岛研究中应该优先补观测还是优先.packed.json",
    "qtype": "decision",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261025_135055_为什么冬天的静电现象比夏天更常见.packed.json",
-   "qtype": "reasoning",
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -1804,15 +881,6 @@
    "audit_repaired": 0
   },
   {
-   "file": "20261027_140410_HTTP451状态码表示什么.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 1,
-   "audit_repaired": 1
-  },
-  {
    "file": "20261027_140812_HTTP451状态码表示什么.packed.json",
    "qtype": "fact",
    "standard_all": true,
@@ -1866,17 +934,6 @@
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261027_204426_回答要求先用一句话给出明确结论再给.packed.json",
-   "qtype": "boundary",
-   "standard_all": false,
-   "notes": {},
-   "layers_fail": [
-    "all"
-   ],
    "audit_bad": 0,
    "audit_repaired": 0
   },
@@ -1956,79 +1013,6 @@
    "audit_repaired": 0
   },
   {
-   "file": "20261101_203313_水的沸点在标准大气压下是多少摄氏度.packed.json",
-   "qtype": "fact",
-   "standard_all": false,
-   "notes": {},
-   "layers_fail": [
-    "both",
-    "all"
-   ],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261101_204054_水的沸点在标准大气压下是多少摄氏度.packed.json",
-   "qtype": "fact",
-   "standard_all": false,
-   "notes": {},
-   "layers_fail": [
-    "both",
-    "all"
-   ],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261101_204804_水的沸点在标准大气压下是多少摄氏度.packed.json",
-   "qtype": "fact",
-   "standard_all": false,
-   "notes": {},
-   "layers_fail": [
-    "both",
-    "all"
-   ],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261101_204952_水的沸点在标准大气压下是多少摄氏度.packed.json",
-   "qtype": "fact",
-   "standard_all": false,
-   "notes": {},
-   "layers_fail": [
-    "1",
-    "both",
-    "all"
-   ],
-   "audit_bad": 1,
-   "audit_repaired": 1
-  },
-  {
-   "file": "20261101_205902_水的沸点在标准大气压下是多少摄氏度.packed.json",
-   "qtype": "fact",
-   "standard_all": false,
-   "notes": {},
-   "layers_fail": [
-    "both",
-    "all"
-   ],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261101_210933_水的沸点在标准大气压下是多少摄氏度.packed.json",
-   "qtype": "fact",
-   "standard_all": false,
-   "notes": {},
-   "layers_fail": [
-    "both",
-    "all"
-   ],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
    "file": "20261101_210941_20261101版本探针33等于几.packed.json",
    "qtype": "fact",
    "standard_all": true,
@@ -2046,15 +1030,6 @@
     "both",
     "all"
    ],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261101_212357_11月起这些医药健康新规将实施重点是什.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
    "audit_bad": 0,
    "audit_repaired": 0
   },
@@ -2095,30 +1070,6 @@
    "audit_repaired": 0
   },
   {
-   "file": "20261102_052038_为什么城市热岛效应在夜间比白天更明显.packed.json",
-   "qtype": "reasoning",
-   "standard_all": false,
-   "notes": {},
-   "layers_fail": [
-    "both",
-    "all"
-   ],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261102_052403_Meta-DGTF 道生三阶模型的项目当.packed.json",
-   "qtype": "reasoning",
-   "standard_all": false,
-   "notes": {},
-   "layers_fail": [
-    "both",
-    "all"
-   ],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
    "file": "20261102_071359_2025年全球主要经济体的GDP增速分别.packed.json",
    "qtype": "fact",
    "standard_all": false,
@@ -2133,24 +1084,6 @@
   {
    "file": "20261102_072050_11月起这些医药健康新规将实施重点是什.packed.json",
    "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261102_172112_为什么城市热岛效应在夜间比白天更明显.packed.json",
-   "qtype": "reasoning",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261102_173324_为什么城市热岛效应在夜间比白天更明显.packed.json",
-   "qtype": "reasoning",
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -2174,19 +1107,6 @@
    "layers_fail": [],
    "audit_bad": 0,
    "audit_repaired": 0
-  },
-  {
-   "file": "20261103_065359_为什么城市热岛效应在夜间比白天更明显.packed.json",
-   "qtype": "reasoning",
-   "standard_all": false,
-   "notes": {},
-   "layers_fail": [
-    "1",
-    "both",
-    "all"
-   ],
-   "audit_bad": 2,
-   "audit_repaired": 2
   },
   {
    "file": "20261103_070416_为什么城市热岛效应在夜间比白天更明显.packed.json",
@@ -2262,24 +1182,6 @@
    "layers_fail": [],
    "audit_bad": 1,
    "audit_repaired": 1
-  },
-  {
-   "file": "20261103_151051_成年人的正常静息心率范围是多少.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261104_001226_本地推理链路应继续使用torch还是.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
   },
   {
    "file": "20261104_010923_研发是否允许使用外部云API处理非敏.packed.json",
@@ -2455,27 +1357,6 @@
    "audit_repaired": 0
   },
   {
-   "file": "20261104_043337_本地推理链路应继续使用torch还是.packed.json",
-   "qtype": "fact",
-   "standard_all": false,
-   "notes": {},
-   "layers_fail": [
-    "both",
-    "all"
-   ],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261104_052737_本地推理链路应继续使用torch还是.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
    "file": "20261104_053142_本地推理链路应继续使用torch还是.packed.json",
    "qtype": "fact",
    "standard_all": true,
@@ -2491,6 +1372,1137 @@
    "notes": {},
    "layers_fail": [],
    "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261104_233432_濡備綍鐞嗚В鍒涢犱笌绉簭鐨勫叧绯伙紵.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261105_005909_如何理解创造与秩序的关系.packed.json",
+   "qtype": "decision",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261105_020043_如何理解创造与秩序的关系.packed.json",
+   "qtype": "decision",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261105_021125_如何理解创造与秩序的关系.packed.json",
+   "qtype": "decision",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261105_023906_如何理解创造与秩序的关系.packed.json",
+   "qtype": "decision",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261105_025521_如何理解创造与秩序的关系.packed.json",
+   "qtype": "decision",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "both",
+    "all"
+   ],
+   "audit_bad": 2,
+   "audit_repaired": 2
+  },
+  {
+   "file": "20261105_031147_如何理解创造与秩序的关系.packed.json",
+   "qtype": "decision",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261105_032732_如何理解创造与秩序的关系.packed.json",
+   "qtype": "decision",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261105_055659_如何理解创造与秩序的关系.packed.json",
+   "qtype": "decision",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261105_062957_如何理解创造与秩序的关系.packed.json",
+   "qtype": "decision",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261105_072501_如何理解创造与秩序的关系.packed.json",
+   "qtype": "decision",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261105_122901_路由矩阵验收-dialectic_asc.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 1,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261105_122941_路由矩阵验收-descend.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 1,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261105_123010_路由矩阵验收-ascend.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 1,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261105_123043_路由矩阵验收-dialectic_des.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 1,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261105_125210_访问契约验收.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 1,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261105_125307_访问契约验收2.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 1,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261105_131818_回答契约审计验收.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 1,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261105_132140_回答契约门验收.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 1,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261105_132522_证伪要求验收.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 1,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261105_134202_最终契约门验收.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 1,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261105_151418_App 全链路真跑：规则如何影响创新？.packed.json",
+   "qtype": "decision",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261105_154533_如何理解创造与秩序的关系.packed.json",
+   "qtype": "decision",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261105_165234_运行状态跳层零成本验证.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 1,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261105_173812_如何理解创造与秩序的关系.packed.json",
+   "qtype": "decision",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261105_174827_路线契约审计验收.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 1,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261105_175732_自动policy零成本验证.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 1,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+   "qtype": "decision",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "1",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261105_190800_规则如何影响创新.packed.json",
+   "qtype": "decision",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261105_205035_大螺旋外层零成本验证.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 1,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261105_205913_宇宙为什么存在.packed.json",
+   "qtype": "reasoning",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261105_210056_宇宙为什么存在.packed.json",
+   "qtype": "reasoning",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261105_212055_宇宙为什么存在.packed.json",
+   "qtype": "reasoning",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261105_212250_宇宙为什么存在.packed.json",
+   "qtype": "reasoning",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261105_212448_宇宙为什么存在.packed.json",
+   "qtype": "reasoning",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261105_212622_宇宙为什么存在.packed.json",
+   "qtype": "reasoning",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261105_213533_宇宙为什么存在.packed.json",
+   "qtype": "reasoning",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261105_213740_宇宙为什么存在.packed.json",
+   "qtype": "reasoning",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261105_213941_宇宙为什么存在.packed.json",
+   "qtype": "reasoning",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261105_214146_宇宙为什么存在.packed.json",
+   "qtype": "reasoning",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261105_220018_宇宙为什么存在.packed.json",
+   "qtype": "reasoning",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261105_220753_宇宙为什么存在.packed.json",
+   "qtype": "reasoning",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261105_220820_宇宙为什么存在.packed.json",
+   "qtype": "reasoning",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261105_221329_宇宙为什么存在.packed.json",
+   "qtype": "reasoning",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261105_221716_宇宙为什么存在.packed.json",
+   "qtype": "reasoning",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261106_000920_宇宙为什么存在.packed.json",
+   "qtype": "reasoning",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261106_000942_宇宙为什么存在.packed.json",
+   "qtype": "reasoning",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261106_001005_宇宙为什么存在.packed.json",
+   "qtype": "reasoning",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261106_004448_宇宙为什么存在.packed.json",
+   "qtype": "reasoning",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261106_053200_宇宙为什么存在.packed.json",
+   "qtype": "reasoning",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261106_073451_宇宙为什么存在.packed.json",
+   "qtype": "reasoning",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "run_20261106_082617_7612_4b28fdb2_并发场景A.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 1,
+   "audit_repaired": 0
+  },
+  {
+   "file": "run_20261106_083518_18196_5a5110e4_并发场景B.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 1,
+   "audit_repaired": 0
+  },
+  {
+   "file": "run_20261106_084134_5260_ca3db916_并发B验证.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 1,
+   "audit_repaired": 0
+  },
+  {
+   "file": "run_20261106_084134_7612_97745e85_并发A验证.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 1,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261106_092409_PausedUIE2E.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "run_20261106_094252_25664_907bb402_MD设计验证.packed.json",
+   "qtype": "boundary",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 1,
+   "audit_repaired": 0
+  },
+  {
+   "file": "run_20261106_095245_23268_b5efc922_MD分层验证.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 1,
+   "audit_repaired": 0
+  },
+  {
+   "file": "run_20261106_100149_26200_6b23f49b_V2报告验证.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 1,
+   "audit_repaired": 0
+  },
+  {
+   "file": "run_20261106_100243_11400_4fcff7ab_V2报告验证2.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 1,
+   "audit_repaired": 0
+  },
+  {
+   "file": "run_20261106_112344_11232_5d845c28_规则与创新如何相互塑造.packed.json",
+   "qtype": "decision",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "run_20261106_112344_21900_edfb4aa5_为什么会出现群体极化.packed.json",
+   "qtype": "reasoning",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "run_20261106_113616_26736_8c32de29_城市热岛效应为何夜间更强.packed.json",
+   "qtype": "reasoning",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "run_20261106_113616_13152_bdff1cd0_如何设计有效的反馈循环.packed.json",
+   "qtype": "decision",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "run_20261106_113616_25664_ac6a88a7_如何减少认知偏差.packed.json",
+   "qtype": "decision",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261106_124839_帧栈暂停恢复E2E.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261106_130100_帧栈修复后E2E.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261106_130455_帧栈settle后E2E.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "js_final_verify_规则如何影响创新.packed.json",
+   "qtype": "decision",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "run_20261106_141212_15872_cf19efd2_DeepSeekHarness是什么.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 1,
+   "audit_repaired": 0
+  },
+  {
+   "file": "run_20261106_141708_24476_deaae367_如何设计DeepSeekHarnes.packed.json",
+   "qtype": "decision",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 1,
+   "audit_repaired": 0
+  },
+  {
+   "file": "run_20261106_142101_4784_7bd8bfb7_桥接验证.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 1,
+   "audit_repaired": 0
+  },
+  {
+   "file": "run_20261106_142147_25292_f7e94740_桥接验证2.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 1,
+   "audit_repaired": 0
+  },
+  {
+   "file": "run_20261107_074733_7984_da7ffa3f_审计三段验证.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 1,
+   "audit_repaired": 0
+  },
+  {
+   "file": "run_20261107_074953_2704_9873c2a3_五段审计验证.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 1,
+   "audit_repaired": 0
+  },
+  {
+   "file": "run_20261107_080836_20488_ad7d3e96_暂存发布验证.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 1,
+   "audit_repaired": 0
+  },
+  {
+   "file": "run_20261107_081409_10080_90eeb62c_输出调度验证.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 1,
+   "audit_repaired": 0
+  },
+  {
+   "file": "run_20261107_083458_4112_e6ba27c9_架构三处一致性验证.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 1,
+   "audit_repaired": 0
+  },
+  {
+   "file": "run_20261107_084049_8052_41e3ad62_输出模式replace验证.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 1,
+   "audit_repaired": 0
+  },
+  {
+   "file": "run_20261107_084204_6608_87eeb60c_默认hybrid直接应用验证.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 1,
+   "audit_repaired": 0
+  },
+  {
+   "file": "run_20261107_084631_17208_743d174e_模式replace端到端.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 1,
+   "audit_repaired": 0
+  },
+  {
+   "file": "run_20261107_084704_22096_0dc20136_模式full端到端.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 1,
+   "audit_repaired": 0
+  },
+  {
+   "file": "run_20261107_084740_3336_f6d7a02d_模式hybrid端到端.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 1,
+   "audit_repaired": 0
+  },
+  {
+   "file": "run_20261107_094724_12904_eb5138c0_外部验证接入验证.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 1,
+   "audit_repaired": 0
+  },
+  {
+   "file": "run_20261107_095618_9244_ce64f6b1_引擎240验证.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 1,
+   "audit_repaired": 0
+  },
+  {
+   "file": "run_20261107_110031_8800_ca49420b_自动验证后进入待签署.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 1,
+   "audit_repaired": 0
+  },
+  {
+   "file": "run_20261107_124712_24616_38b3968d_强追溯验证.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 1,
    "audit_repaired": 0
   }
  ]
