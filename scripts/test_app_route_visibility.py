@@ -12,7 +12,7 @@ assert 'backend_changed' in s and 'needRestart' in s
 assert 'busy' in s
 assert 'btn.hidden = true' in s and 'btn.hidden = false' in s
 css=Path('dgtf_app/static/style.css').read_text(encoding='utf-8')
-assert '/api/dashboard?fresh=1' in s and 'justify-content:center;text-align:center' in css
+assert "/api/dashboard" in s and "__dashLoaded" in s and 'justify-content:center;text-align:center' in css
 assert 'c.outputs && c.outputs.count != null' in s
 assert 'position:absolute;right:6px;top:50%' in css and 'max-width:92px' in css and '.version-hint{display:none' in css
 assert '/api/readout/latest' in s and 'dash-readout' in s and 'dash-live-readout' in s

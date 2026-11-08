@@ -93,6 +93,8 @@ def _apply(result, text, source, contract):
         q["answer_status"] = "partial_at_stop"
         q["answer_contract"] = contract
         q["answer_ready_reason"] = asum["answer_ready_reason"]
+        # 让后续 route_answer_audit / solve_decision 读到停止点最终答案。
+        q["answer_summary"] = dict(asum)
     return True
 
 

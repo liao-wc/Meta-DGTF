@@ -33310,6 +33310,13 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
                     _as["answer_ready"] = False
     except Exception:  # noqa: BLE001
         pass
+    # ★ 最终 route audit / solve_decision 已算出后，重建分层答案，避免
+    #   route_answer.audit 停留在停止点答案生成前的空审计。
+    try:
+        from dgtf_v2.answer_hierarchy import build as _ah_final
+        _ah_final(result)
+    except Exception:  # noqa: BLE001
+        pass
     try:
         _md_so_far = md.read_text(encoding="utf-8")
         with open(md, "a", encoding="utf-8") as _fa:

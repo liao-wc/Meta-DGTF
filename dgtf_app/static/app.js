@@ -2994,6 +2994,10 @@ async function loadHierarchyReadout() {
   if (!box) return;
   try {
     const d = await api('/api/readout/hierarchy/latest');
+    const sig = [d && d.name, d && d.hierarchy && d.hierarchy.trace_n,
+                 d && d.hierarchy && d.hierarchy.built_at].join('|');
+    if (window.__hierSig === sig && box.children.length) return;
+    window.__hierSig = sig;
     box.innerHTML = hierarchyReadoutHtml(d);
   } catch (_) { box.innerHTML = ''; }
 }
@@ -3007,6 +3011,14 @@ async function loadLatestReadout() {
   } catch (_) { /* 读数失败不拖垮读数台 */ }
 }
 
+function _dashSignature(d) {
+  const c = (d && d.counts) || {};
+  const lr = (d && d.live_readout) || {};
+  const rd = lr.readout || {};
+  return [c.main, c.total_files, c.d7, c.d30, lr.name,
+          rd.n_categories, (d && d.tasks || []).length].join('|');
+}
+
 async function loadDash() {
   try {
     const _sb = $('#stats-body');
@@ -3014,8 +3026,18 @@ async function loadDash() {
       _sb.innerHTML = '<div class="muted">读数加载中…</div><div id="dash-hierarchy-readout"></div>';
       loadHierarchyReadout();
     }
-    const d = await api('/api/dashboard?fresh=1');
+    const _fresh = window.__dashLoaded ? '' : '?fresh=1';
+    const d = await api('/api/dashboard' + _fresh);
+    window.__dashLoaded = true;
     dashData = d;
+    const _sig = _dashSignature(d);
+    if (_sb && window.__dashSig === _sig && _sb.children.length) {
+      loadLatestReadout();
+      loadHierarchyReadout();
+      renderHistory(d.tasks, d.history);
+      return;
+    }
+    window.__dashSig = _sig;
     renderDash(d);
     renderHistory(d.tasks, d.history);
     loadHierarchyReadout();
@@ -7350,7 +7372,7 @@ function init() {
   setInterval(() => {
     const p = $('#dash-stats');
     if (p && p.classList.contains('active') && document.visibilityState !== 'hidden') loadDash();
-  }, 5000);
+  }, 30000);
   loadChats();
 
   paintWelcome();                    // ★ R40：首屏欢迎语按时段写一次
