@@ -35508,6 +35508,17 @@ def main():
         _web_arg = str(getattr(args, "web", "auto") or "auto").lower()
         if _web_arg in ("on", "off"):
             cfg.setdefault("web_search", {})["enabled"] = (_web_arg == "on")
+        _th_arg = str(getattr(args, "thinking", "auto") or "auto").lower()
+        if _th_arg in ("on", "off"):
+            cfg["_v2_thinking"] = _th_arg
+        else:
+            cfg["_v2_thinking"] = "disabled"
+        if getattr(args, "resume_ckpt", None):
+            cfg["_resume_ckpt"] = str(args.resume_ckpt)
+        _imgs = ((cfg.get("input") or {}).get("images")
+                 or cfg.get("_images") or [])
+        if isinstance(_imgs, list):
+            cfg["_images"] = list(_imgs)
         from dgtf_v2.native_runner import run_cli as _v2_run_cli
         return _v2_run_cli(" ".join(args.question), cfg, args)
 
