@@ -1,0 +1,70 @@
+{
+  "schema": "dgtf.design_application_matrix.v1",
+  "generated_at": "2026-11-08T17:46:48+08:00",
+  "items": [
+    {
+      "id": "layer_state_machine",
+      "status": "applied",
+      "evidence": "docs/layer_scheduler_mode_matrix_latest.json",
+      "checks": {
+        "A_default_full": true,
+        "A_ascend_skip": true,
+        "C_default_full": true,
+        "C_ascend_skip": true,
+        "D_default_full": true,
+        "D_ascend_skip": true,
+        "E_default_full": true,
+        "E_ascend_skip": true,
+        "F_default_full": true,
+        "F_ascend_skip": true,
+        "G_default_full": true,
+        "G_ascend_skip": true,
+        "H_default_full": true,
+        "H_ascend_skip": true,
+        "B_default": true,
+        "B_ascend_skip": true,
+        "serial": true
+      }
+    },
+    {
+      "id": "traversal_passes_ascend_descend_dialectic",
+      "status": "applied",
+      "evidence": "dgtf_engine/dgtf_v2/traversal_plan.py; real serial descend/dialectic packs"
+    },
+    {
+      "id": "output_scheduler",
+      "status": "applied",
+      "evidence": "engine_bridge default mode hybrid; output_scheduler.py",
+      "default": true
+    },
+    {
+      "id": "early_solve",
+      "status": "opt_in",
+      "evidence": "DGTF_EARLY_SOLVE default 0; design opt-in",
+      "default_enabled": false
+    },
+    {
+      "id": "quality_verified_semantics",
+      "status": "applied",
+      "evidence": "docs/quality_definition_latest.json",
+      "keys": [
+        "verified",
+        "needs_evidence",
+        "verified_choice",
+        "unverified"
+      ]
+    },
+    {
+      "id": "human_signoff",
+      "status": "external",
+      "evidence": "人类签署最高权；AI 不代签"
+    },
+    {
+      "id": "external_validation",
+      "status": "applied_when_configured",
+      "evidence": "external_pipeline / engine_bridge"
+    }
+  ],
+  "all_applied_or_by_design": true,
+  "note": "这是架构盘点，不把 opt_in/external 说成默认强制；下一轮继续处理仍有缺口的设计。"
+}
