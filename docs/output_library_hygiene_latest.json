@@ -1,6 +1,6 @@
 {
   "schema": "dgtf.data_hygiene.v1",
-  "generated_at": "2026-11-08T14:14:20",
+  "generated_at": "2026-11-08T14:21:01",
   "note": "只读盘点；不删除、不改写历史产物/已签记录。建议动作需人工确认。",
   "outputs": {
     "packed": 257,
@@ -152,7 +152,7 @@
     "note": "历史签署记录只读注解；不改签名/账本。"
   },
   "audit_tmp": {
-    "bytes": 89825355
+    "bytes": 89941787
   },
   "duplicate_archive": {
     "schema": "dgtf.output_duplicates_archive.v1",
@@ -4300,6 +4300,12 @@
       "答案形态复核；必要时重跑": 10
     }
   },
+  "answer_ready_false_decisions": {
+    "schema": "dgtf.answer_ready_false_decisions.v1",
+    "total": 353,
+    "categories": null,
+    "decisions": null
+  },
   "abnormal_run_review": {
     "schema": "dgtf.abnormal_run_review.v1",
     "total": 20,
@@ -4309,10 +4315,43 @@
       "dependency_failure": 2
     },
     "decisions": {
-      "superseded_no_rerun": 4,
-      "optional_rerun": 14,
-      "current_env_fixed_no_rerun": 2
+      "closed_no_rerun__superseded": 4,
+      "closed_no_rerun__historical_service_interrupt": 14,
+      "closed_no_rerun__current_env_fixed": 2
     }
+  },
+  "output_scheduler_decision": {
+    "schema": "dgtf.output_scheduler_decision.v1",
+    "generated_at": "2026-11-08T14:20:05",
+    "n": 10,
+    "current": {
+      "partial": 5,
+      "solved": 5
+    },
+    "hybrid": {
+      "partial": 7,
+      "solved": 3
+    },
+    "upgrades": 0,
+    "downgrades": 2,
+    "decision": "keep_shadow_not_enabled",
+    "reason": "hybrid 无升级收益且使 2 条 solved 降级；样本仅 10 条 AI 盲评，不足以启用",
+    "note": "调度层不启用；保留影子读数，未来扩样后再评估"
+  },
+  "release_admission_decision": {
+    "schema": "dgtf.release_admission_decision.v1",
+    "generated_at": "2026-11-08T14:20:10",
+    "release_allowed": false,
+    "decision": "not_allowed_keep_private",
+    "blockers": [
+      "newest policy blind overall <4 (A=3/B=2)",
+      "external synthesis blind overall <4 (C=3)",
+      "no external human blind review on record",
+      "standalone synthesis is optional (engine flag), not App-default",
+      "semantic premises still unproven in best-scoring answers"
+    ],
+    "reason": "语义/外部评审/自动接入仍不过；按报告 v3 不发版",
+    "note": "只更新准入评估；未发布、未公开更新。"
   },
   "decisions": {
     "pack_only": "A_keep_readonly_structured",

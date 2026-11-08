@@ -1,0 +1,18 @@
+{
+  "schema": "dgtf.output_scheduler_decision.v1",
+  "generated_at": "2026-11-08T14:20:05",
+  "n": 10,
+  "current": {
+    "partial": 5,
+    "solved": 5
+  },
+  "hybrid": {
+    "partial": 7,
+    "solved": 3
+  },
+  "upgrades": 0,
+  "downgrades": 2,
+  "decision": "keep_shadow_not_enabled",
+  "reason": "hybrid 无升级收益且使 2 条 solved 降级；样本仅 10 条 AI 盲评，不足以启用",
+  "note": "调度层不启用；保留影子读数，未来扩样后再评估"
+}

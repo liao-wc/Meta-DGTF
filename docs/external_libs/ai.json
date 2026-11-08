@@ -3,6 +3,28 @@
   "results": [
     {
       "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261108_141833",
+      "case_id": "20261108_141833",
+      "question": "1+1等于几？",
+      "answer_excerpt": "1+1 等于 2。",
+      "dsh": {
+        "label": "solved",
+        "reason": "答案正确给出1+1=2，直接解决了问题。"
+      },
+      "qwen": {
+        "label": "solved",
+        "reason": "答案正确给出1+1等于2，直接解决了问题。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      },
+      "status": "pass",
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-11-08T14:19:12"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
       "run_id": "20261108_140646",
       "case_id": "20261108_140646",
       "question": "1+1等于几？",
@@ -660,7 +682,7 @@
   ],
   "summary": {
     "status": "ready",
-    "n": 38,
+    "n": 39,
     "sources": [
       "dsh:deepseek-chat",
       "qwen:qwen-plus"
