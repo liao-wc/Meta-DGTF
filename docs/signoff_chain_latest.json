@@ -1,0 +1,26 @@
+{
+  "pack": "outputs/_e2e_local\\20261108_115519_M39号墓葬疑现随葬铜鼎说明了什么.packed.json",
+  "request": {
+    "run_id": true,
+    "answer_excerpt": true,
+    "hierarchy": true,
+    "hierarchy_trace": true,
+    "source": true,
+    "route": true,
+    "solve": true,
+    "artifact": true,
+    "guardian": true
+  },
+  "signed": {
+    "ledger_hierarchy": true,
+    "signed_hierarchy": true,
+    "signed_source": true,
+    "record_hash": true,
+    "signature": true,
+    "tstamp": true,
+    "lists": true,
+    "ledger_prev": true
+  },
+  "signature_verify": true,
+  "all_ok": true
+}

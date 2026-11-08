@@ -8658,7 +8658,7 @@ function _sigAnswerHtml(x) {
   const c = m.contract || {};
   let h = '<div class="signoff-auto"><h4>答案来源与状态</h4>'
     + '<p>来源：<b>' + _sigEsc(m.source || '未记录') + '</b>　状态：' + _sigEsc(m.status || '-')
-    + '　质量：' + _sigEsc(m.quality || '-') + '　ready：' + _sigEsc(String(m.ready)) + '</p>';
+    + '　质量：' + _sigEsc(m.quality || '-') + '　ready：' + _sigEsc((m.ready === undefined || m.ready === null) ? '-' : String(m.ready)) + '</p>';
   if (c.tension || c.residual_risk || c.falsifier) {
     h += '<p><b>保留张力：</b>' + _sigEsc(c.tension || '-') + '</p>'
       + '<p><b>残余风险：</b>' + _sigEsc(c.residual_risk || '-') + '</p>'
