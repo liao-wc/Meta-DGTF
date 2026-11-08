@@ -393,7 +393,7 @@ def run(question: str, cfg: dict, *, run_id: str = "") -> dict:
             "rounds_done": dict(getattr(out, "rounds_done", {}) or {}),
             "rounds_target": dict(getattr(out, "rounds_target", {}) or {}),
             "round_scheduler": "v2_plane_round_scheduler",
-            "prompt_mode": ("v1_six_perspectives" if _use_v1_prompts
+            "prompt_mode": ("v2_prompt_port" if _use_v1_prompts
                             else "v2_short"),
             "prompt_domain": (__import__("dgtf_v2.v1_prompt_port",
                                          fromlist=["detect_domain"]).detect_domain(q)
@@ -407,8 +407,8 @@ def run(question: str, cfg: dict, *, run_id: str = "") -> dict:
         "answer_source": "v2_composer",
         "answer_status": "v2_composed_unverified",
         "v2_answer": composed,
-        "prompt_port": {"mode": ("v1_six_perspectives" if _use_v1_prompts
-                                 else "v2_short"), "version": "v2_v1_prompt_port.v2"},
+        "prompt_port": {"mode": ("v2_prompt_port" if _use_v1_prompts
+                                 else "v2_short"), "version": "dgtf.v2_prompt_port.v1"},
         "route_answer_audit": composed.get("answer_audit") or {},
         "route_answer_contract": {},
         "llm_calls": int(llm.total_calls),
