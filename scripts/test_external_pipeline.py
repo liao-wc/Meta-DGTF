@@ -18,7 +18,9 @@ try:
     ep._append_ai=lambda *a,**k: None
     ep._guardian=lambda q,a,v: {'status':'pass','reason':'unit guardian','authority':'dsh_agent_guardian','completed_at':'2026-11-08T00:00:00'}
     ep._record_guardian=lambda *a,**k: None
-    res={'id':'run_pipeline_unit','question':'2+2?','answer_summary':{'answer':'4'}}
+    res={'id':'run_pipeline_unit','question':'2+2?','answer_summary':{'answer':'4'},
+         'retrieval':{'urls':['https://example.invalid/official']},
+         'quality':{'answer_ready_reason':'已声明不确定性'}}
     ep.validate_at_generation(res)
     val=res.get('external_validation') or {}
     assert val.get('external_validation_completed') is True
