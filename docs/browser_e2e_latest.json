@@ -15,7 +15,7 @@
     {
       "step": "signoff_page",
       "ok": true,
-      "detail": "已签署库（7）"
+      "detail": "已签署库（0）"
     },
     {
       "step": "signed_list",
@@ -30,7 +30,7 @@
     {
       "step": "external_detail",
       "ok": true,
-      "detail": "外部验证 · AI 双评 明细 | AI 双评\n问题：A robe takes 2 bolts of blue fiber and half that much white fiber. How many bolts in total does it take? 只给最终数字。\n答案摘要：3 - 题面明确蓝色纤维用量为 2 bolts。 - “half that much white fiber”按通常语义理解为白色用量是蓝色的一半，即 1 bolt。 - 总数是两种纤维用量之和，因此为 3 bolts。 仍未证的前提： - “half that much”确指蓝色纤维 bolts 数的一半； - 该袍不需要其他纤维或材料； -"
+      "detail": "外部验证 · AI 双评 明细 | AI 双评\n问题：M39号墓葬疑现随葬铜鼎说明了什么？\n答案摘要：**判断：仅凭现有材料不能判定。**“M39号墓葬疑现随葬铜鼎”本身不足以说明墓主等级、礼制身份或葬俗意义；必须核实铜鼎是否确属该墓随葬品，并结合墓葬年代、形制、共存器物、埋藏背景等才能讨论。 关键理由： 1. 材料为空，缺少M39的发掘信息、年代、等级、器物组合及铜鼎出土状态，无法进行考古判断。 2. “疑现”只是待核实线索，[材料未证]，不能当作已证事实作为核心依据；更不能据此推断墓主身份或礼制意义。 3. 即便确认随葬铜鼎，其意义也取决于铜鼎数量、形制、摆放位置、是否实用/明器、是否有盗扰及区域礼制传统，不能单凭“有铜鼎”"
     },
     {
       "step": "version_button_hidden",

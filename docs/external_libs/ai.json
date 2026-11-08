@@ -3,6 +3,28 @@
   "results": [
     {
       "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261108_104336",
+      "case_id": "20261108_104336",
+      "question": "M39号墓葬疑现随葬铜鼎说明了什么？",
+      "answer_excerpt": "**判断：仅凭现有材料不能判定。**“M39号墓葬疑现随葬铜鼎”本身不足以说明墓主等级、礼制身份或葬俗意义；必须核实铜鼎是否确属该墓随葬品，并结合墓葬年代、形制、共存器物、埋藏背景等才能讨论。\n\n关键理由：\n1. 材料为空，缺少M39的发掘信息、年代、等级、器物组合及铜鼎出土状态，无法进行考古判断。\n2. “疑现”只是待核实线索，[材料未证]，不能当作已证事实作为核心依据；更不能据此推断墓主身份或礼制意义。\n3. 即便确认随葬铜鼎，其意义也取决于铜鼎数量、形制、摆放位置、是否实用/明器、是否有盗扰及区域礼制传统，不能单凭“有铜鼎”直接定性。\n4. 最稳妥的表述是：该线索提示M39的随葬品与礼制信息值得进一步核查，但在证据不足时不应作实质结论。\n\n**仍未证的前提：**M39铜鼎确为墓葬随葬品；墓葬未被严重盗扰或扰动；铜鼎与墓葬年代同期；共存器物和墓葬背景资料完整；该区域铜鼎随葬的礼制含义已有可比材料支持。",
+      "dsh": {
+        "label": "solved",
+        "reason": "答案明确指出仅凭现有材料不能判定，并系统说明需核实铜鼎归属及结合墓葬背景才能讨论，实质回应了问题。"
+      },
+      "qwen": {
+        "label": "solved",
+        "reason": "答案明确指出仅凭现有材料无法判定，并系统说明了需核实铜鼎归属及结合墓葬背景等条件，实质回应了问题。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      },
+      "status": "pass",
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-11-08T10:44:44"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
       "run_id": "20261108_090306",
       "case_id": "20261108_090306",
       "question": "A robe takes 2 bolts of blue fiber and half that much white fiber.  How many bolts in total does it take? 只给最终数字。",
@@ -418,7 +440,7 @@
   ],
   "summary": {
     "status": "ready",
-    "n": 27,
+    "n": 28,
     "sources": [
       "dsh:deepseek-chat",
       "qwen:qwen-plus"

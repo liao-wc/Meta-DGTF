@@ -1,70 +1,90 @@
 {
  "ok": true,
- "generated_at": 1793761651.3546069,
+ "generated_at": 1794105933.1945236,
  "counts": {
-  "packed": 262,
-  "md": 1184,
-  "run_json": 416,
-  "verified": 173,
+  "packed": 499,
+  "md": 1535,
+  "run_json": 437,
+  "verified": 185,
   "needs_evidence": 31,
-  "unverified": 55,
-  "answer_ready_false": 121,
+  "unverified": 280,
+  "answer_ready_false": 353,
   "missing_quality": 0,
   "stale_30d": 0
  },
  "qualities": {
   "(missing)": 3,
   "needs_evidence": 31,
-  "verified": 173,
-  "unverified": 55
+  "verified": 185,
+  "unverified": 280
  },
  "top_flags": [
   [
    "duty_short",
-   190
-  ],
-  [
-   "probe_no_target_covered",
-   70
-  ],
-  [
-   "all_closure_unavailable",
-   20
+   316
   ],
   [
    "core_audit_gaps",
-   17
+   232
+  ],
+  [
+   "all_closure_unavailable",
+   218
+  ],
+  [
+   "probe_no_target_covered",
+   124
+  ],
+  [
+   "lazy_empty",
+   27
+  ],
+  [
+   "all_closure_gaps",
+   26
+  ],
+  [
+   "unsaid_overused(4)",
+   20
+  ],
+  [
+   "action_incomplete",
+   14
+  ],
+  [
+   "unsaid_overused(3)",
+   12
   ],
   [
    "ing_rephrased_direct(50%)",
    12
   ],
   [
-   "unsaid_overused(4)",
-   11
+   "position_all_same_structural",
+   12
   ],
   [
    "polarity_all_same_structural(0)",
    10
   ],
   [
-   "position_all_same_structural",
-   10
+   "unsaid_overused(5)",
+   9
+  ],
+  [
+   "expand_imbalanced_benign",
+   8
   ],
   [
    "probe_link_dangling(1)",
    7
   ],
   [
-   "unsaid_overused(3)",
+   "no_amp_candidates",
    7
   ],
   [
-   "unsaid_overused(5)",
-   7
-  ],
-  [
-   "expand_imbalanced_benign",
+   "not_do_missing",
    6
   ],
   [
@@ -78,53 +98,37 @@
   [
    "probe_link_dangling(2)",
    5
-  ],
-  [
-   "candidates_backfilled(sc:8)",
-   4
-  ],
-  [
-   "too_many_amp_candidates(67%)",
-   3
-  ],
-  [
-   "unsaid_overused(6)",
-   3
-  ],
-  [
-   "ing_rephrased_direct(59%)",
-   3
-  ],
-  [
-   "ing_rephrased_direct(53%)",
-   3
   ]
  ],
  "top_stops": [],
  "routes": {
-  "0,1,both,all": 244,
+  "0,1,both,all": 298,
   "0": 3,
-  "0,1": 14,
-  "1": 1
+  "0,1": 44,
+  "1": 13,
+  "1,0": 120,
+  "1,0,1,both,all": 17,
+  "0,1,0,both,all": 4
  },
  "run_status": {
   "error": 6,
-  "done": 352,
-  "cancelled": 44,
-  "interrupted": 13,
-  "?": 1
+  "done": 365,
+  "cancelled": 48,
+  "interrupted": 14,
+  "?": 1,
+  "paused": 3
  },
- "duplicate_questions": 55,
+ "duplicate_questions": 86,
  "missing_md_n": 204,
- "missing_pack_n": 1126,
+ "missing_pack_n": 1240,
  "issues": [],
  "warnings": [
   "packed 无 md：204 条",
-  "md 无 packed：1126 条",
-  "异常 run 状态：error=6, interrupted=13",
-  "重复题目：55 组",
+  "md 无 packed：1240 条",
+  "异常 run 状态：error=6, interrupted=14",
+  "重复题目：86 组",
   "needs_evidence：31",
-  "answer_ready=false：121"
+  "answer_ready=false：353"
  ],
  "recommendations": [
   "优先复核 needs_evidence：按官方源/联网策略补证，不要只改分类",

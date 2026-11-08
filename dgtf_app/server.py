@@ -9395,7 +9395,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 import time as _at
                 _ac = _ACTIVITY_CACHE
-                if _ac.get("val") is not None and _at.time() - float(_ac.get("t") or 0) < 2.0:
+                if _ac.get("val") is not None and _at.time() - float(_ac.get("t") or 0) < 30.0:
                     return self._json(_ac["val"])
                 _ts = runner.list_tasks()
                 _run = [t for t in _ts if str(t.get("status")) in ("running", "queued", "starting", "pending")]

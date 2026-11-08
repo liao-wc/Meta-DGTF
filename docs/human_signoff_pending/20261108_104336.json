@@ -1,0 +1,151 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "20261108_104336",
+  "answer_sha": "91684c22ea58e73f",
+  "question": "M39号墓葬疑现随葬铜鼎说明了什么？",
+  "answer_excerpt": "**判断：仅凭现有材料不能判定。**“M39号墓葬疑现随葬铜鼎”本身不足以说明墓主等级、礼制身份或葬俗意义；必须核实铜鼎是否确属该墓随葬品，并结合墓葬年代、形制、共存器物、埋藏背景等才能讨论。\n\n关键理由：\n1. 材料为空，缺少M39的发掘信息、年代、等级、器物组合及铜鼎出土状态，无法进行考古判断。\n2. “疑现”只是待核实线索，[材料未证]，不能当作已证事实作为核心依据；更不能据此推断墓主身份或礼制意义。\n3. 即便确认随葬铜鼎，其意义也取决于铜鼎数量、形制、摆放位置、是否实用/明器、是否有盗扰及区域礼制传统，不能单凭“有铜鼎”直接定性。\n4. 最稳妥的表述是：该线索提示M39的随葬品与礼制信息值得进一步核查，但在证据不足时不应作实质结论。\n\n**仍未证的前提：**M39铜鼎确为墓葬随葬品；墓葬未被严重盗扰或扰动；铜鼎与墓葬年代同期；共存器物和墓葬背景资料完整；该区域铜鼎随葬的礼制含义已有可比材料支持。",
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 408,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "pass"
+    },
+    "ai": {
+      "dsh": {
+        "label": "solved",
+        "reason": "答案明确指出仅凭现有材料不能判定，并系统说明需核实铜鼎归属及结合墓葬背景才能讨论，实质回应了问题。"
+      },
+      "qwen": {
+        "label": "solved",
+        "reason": "答案明确指出仅凭现有材料无法判定，并系统说明了需核实铜鼎归属及结合墓葬背景等条件，实质回应了问题。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "pass",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "partial",
+      "self_eval": {
+        "label": "solved",
+        "reason": "答案在材料为空时明确拒绝将“疑现”当作已证事实，并给出核实铜鼎归属与墓葬背景的边界，实质回应了问题。",
+        "explicit": true
+      },
+      "reason": "规则验证通过，但AI双评中的qwen评审失败、实际由dsh兜底，并非独立双评，且外部基准为not_matched未覆盖本题，三项验证不完整。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-9b07920e-dc56-469f-9bbe-183c7f084056",
+      "completed_at": "2026-11-08T10:44:44"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-08T10:44:44"
+  },
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "20261108_104336",
+    "md": "20261108_104408_M39号墓葬疑现随葬铜鼎说明了什么.md",
+    "md_sha256": "9af87822ebf87975ea1d2da65d1283123feed4d4180f7e20850c4495640b1a5b",
+    "packed": "20261108_104408_M39号墓葬疑现随葬铜鼎说明了什么.packed.json",
+    "packed_sha256": "3265651f5d28ecef6678373d6c1af776c658d039ba40c96e1cdc776e4f487a8f",
+    "git_sha": "b9f6528",
+    "engine_version": "V2.4.0"
+  },
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 408,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "pass"
+      },
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案明确指出仅凭现有材料不能判定，并系统说明需核实铜鼎归属及结合墓葬背景才能讨论，实质回应了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案明确指出仅凭现有材料无法判定，并系统说明了需核实铜鼎归属及结合墓葬背景等条件，实质回应了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "pass",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "partial",
+        "self_eval": {
+          "label": "solved",
+          "reason": "答案在材料为空时明确拒绝将“疑现”当作已证事实，并给出核实铜鼎归属与墓葬背景的边界，实质回应了问题。",
+          "explicit": true
+        },
+        "reason": "规则验证通过，但AI双评中的qwen评审失败、实际由dsh兜底，并非独立双评，且外部基准为not_matched未覆盖本题，三项验证不完整。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-9b07920e-dc56-469f-9bbe-183c7f084056",
+        "completed_at": "2026-11-08T10:44:44"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-08T10:44:44"
+    },
+    "ai": {
+      "status": "pass",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案明确指出仅凭现有材料不能判定，并系统说明需核实铜鼎归属及结合墓葬背景才能讨论，实质回应了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案明确指出仅凭现有材料无法判定，并系统说明了需核实铜鼎归属及结合墓葬背景等条件，实质回应了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "hybrid",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "pending"
+}
