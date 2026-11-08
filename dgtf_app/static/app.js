@@ -8655,6 +8655,11 @@ let _extCfg = null;
 let _extEditSection = '';
 let _extLibs = {};
 let _extDetail = null;
+let _guardianFilterStatus = 'all';
+let _guardianFilterRunner = 'all';
+let _extFilterStatus = 'all';
+let _extFilterHuman = 'all';
+let _extSaveMsg = '';
 
 function _extBool(v) { return v ? '开' : '关'; }
 
@@ -8719,6 +8724,8 @@ function _extEditorHtml() {
       + '<label>超时秒 <input type="number" min="10" max="180" data-ext-field="guardian.timeout_sec" value="' + esc(String(g.timeout_sec || 120)) + '"></label>';
   }
   f += '</div></div>';
+  f += '<p><button class="ghost" data-ext-action="save" data-section="' + esc(_extEditSection) + '">保存配置</button>'
+    + ' <span class="signoff-hint" id="ext-save-msg">' + esc(_extSaveMsg || '') + '</span></p>';
   return f;
 }
 
@@ -8767,10 +8774,147 @@ function _extDetailHtml() {
   return h;
 }
 
+function _guardianHumanText(r) {
+  const h = (r && r.human_signoff) || {};
+  if (h.status === 'signed') return '已签 ' + String(h.label || '');
+  if (h.status === 'pending') return '待签署';
+  return '未签署';
+}
+
+function _guardianAllRows() {
+  return _extResultsFor('guardian');
+}
+
+function _guardianRows() {
+  let rows = _guardianAllRows();
+  if (_guardianFilterStatus !== 'all') rows = rows.filter(function (r) { return String(r.status || '') === _guardianFilterStatus; });
+  if (_guardianFilterRunner !== 'all') rows = rows.filter(function (r) { return String(r.runner || 'model') === _guardianFilterRunner; });
+  return rows;
+}
+
+function _guardianStatsHtml(all) {
+  const n = all.length;
+  const c = { pass: 0, partial: 0, fail: 0 };
+  let app = 0, fallback = 0, signed = 0;
+  all.forEach(function (r) {
+    const st = String(r.status || '');
+    if (c[st] !== undefined) c[st] += 1;
+    if (String(r.runner || 'model') === 'app-dsh-headless') app += 1;
+    if (String(r.runner || '') === 'model-fallback') fallback += 1;
+    if (((r.human_signoff || {}).status || '') === 'signed') signed += 1;
+  });
+  return '<div class="signoff-auto" style="margin:8px 0"><h4>DSH Agent 总验证库概况</h4>'
+    + '<p>总数：' + n + '　pass：' + c.pass + '　partial：' + c.partial + '　fail：' + c.fail + '</p>'
+    + '<p>App DSH headless：' + app + '　模型回退：' + fallback + '　已人类签署：' + signed + '</p></div>';
+}
+
+function _guardianSectionHtml() {
+  const all = _guardianAllRows();
+  const rows = _guardianRows();
+  let h = '<hr><h3>DSH Agent 总验证库</h3>' + _guardianStatsHtml(all);
+  h += '<div class="ext-options"><label>状态 <select id="guardian-filter-status">'
+    + '<option value="all">全部</option>'
+    + '<option value="pass"' + (_guardianFilterStatus === 'pass' ? ' selected' : '') + '>pass</option>'
+    + '<option value="partial"' + (_guardianFilterStatus === 'partial' ? ' selected' : '') + '>partial</option>'
+    + '<option value="fail"' + (_guardianFilterStatus === 'fail' ? ' selected' : '') + '>fail</option>'
+    + '</select></label>'
+    + '<label>执行器 <select id="guardian-filter-runner">'
+    + '<option value="all">全部</option>'
+    + '<option value="app-dsh-headless"' + (_guardianFilterRunner === 'app-dsh-headless' ? ' selected' : '') + '>App DSH headless</option>'
+    + '<option value="model-fallback"' + (_guardianFilterRunner === 'model-fallback' ? ' selected' : '') + '>模型回退</option>'
+    + '<option value="model"' + (_guardianFilterRunner === 'model' ? ' selected' : '') + '>模型直调</option>'
+    + '</select></label>'
+    + '<button type="button" class="ghost" data-ext-action="guardian-export">导出总验证库 JSON</button></div>';
+  if (!rows.length) return h + '<p class="signoff-hint">当前筛选无记录。</p>';
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    const se = r.self_eval || {};
+    const runner = String(r.runner || 'model');
+    const runnerText = runner === 'app-dsh-headless' ? 'App DSH' : (runner === 'model-fallback' ? '模型回退' : '模型直调');
+    const label = String(r.run_id || r.case_id || '') + ' · ' + String(r.status || '')
+      + ' / 自评 ' + String(se.label || '未记录')
+      + ' · ' + runnerText
+      + ' · 人类：' + _guardianHumanText(r);
+    const when = r.ingested_at || r.completed_at || r.time || '';
+    h += '<p><button class="ghost" data-ext-action="detail" data-module="guardian" data-run-id="'
+      + esc(String(r.run_id || '')) + '">' + esc(label) + '</button>'
+      + (when ? (' <span class="signoff-hint">入库 ' + esc(String(when)) + '</span>') : '') + '</p>';
+  }
+  return h;
+}
+
+function _extHumanText(r) { return _guardianHumanText(r); }
+
+function _extValue(r, sec) {
+  return String(sec === 'benchmark' ? (r.verdict || '') : (r.status || ''));
+}
+
+function _extModuleFiltered(sec) {
+  let rows = _extResultsFor(sec);
+  if (_extFilterStatus !== 'all') rows = rows.filter(function (r) { return _extValue(r, sec) === _extFilterStatus; });
+  if (_extFilterHuman !== 'all') rows = rows.filter(function (r) {
+    const st = String(((r.human_signoff || {}).status) || 'none');
+    return _extFilterHuman === 'signed' ? st === 'signed' : (st !== 'signed');
+  });
+  return rows;
+}
+
+function _extModuleStatsHtml(sec, all) {
+  const c = {};
+  let strict = 0, signed = 0, app = 0;
+  all.forEach(function (r) {
+    const v = _extValue(r, sec) || '未记录';
+    c[v] = (c[v] || 0) + 1;
+    if (sec === 'benchmark' && r.strict_pass) strict += 1;
+    if (((r.human_signoff || {}).status || '') === 'signed') signed += 1;
+    if (String(r.runner || '') === 'app-dsh-headless') app += 1;
+  });
+  const counts = Object.keys(c).sort().map(function (k) { return k + '：' + c[k]; }).join('　');
+  return '<div class="signoff-auto" style="margin:8px 0"><h4>' + esc({ rules: '规则验证库概况', ai: 'AI 双评库概况', benchmark: '外部基准库概况' }[sec] || '库概况') + '</h4>'
+    + '<p>总数：' + all.length + '　' + esc(counts || '暂无记录') + '</p>'
+    + (sec === 'benchmark' ? ('<p>严格通过：' + strict + '</p>') : '')
+    + '<p>已人类签署：' + signed + (sec === 'ai' ? ('　App DSH runner：' + app) : '') + '</p></div>';
+}
+
+function _extModuleSectionHtml(sec) {
+  const all = _extResultsFor(sec);
+  const rows = _extModuleFiltered(sec);
+  const title = { rules: '规则验证库', ai: 'AI 双评库', benchmark: '外部基准库' }[sec] || '验证库';
+  let h = '<hr><h3>' + title + '</h3>' + _extModuleStatsHtml(sec, all);
+  h += '<div class="ext-options"><label>状态 <select id="ext-filter-status">'
+    + ['all','pass','partial','fail','solved','unsolved','ready','unverified','not_matched'].map(function (v) {
+        return '<option value="' + v + '"' + (_extFilterStatus === v ? ' selected' : '') + '>' + (v === 'all' ? '全部' : v) + '</option>';
+      }).join('')
+    + '</select></label>'
+    + '<label>人类签署 <select id="ext-filter-human">'
+    + '<option value="all"' + (_extFilterHuman === 'all' ? ' selected' : '') + '>全部</option>'
+    + '<option value="signed"' + (_extFilterHuman === 'signed' ? ' selected' : '') + '>已签署</option>'
+    + '<option value="unsigned"' + (_extFilterHuman === 'unsigned' ? ' selected' : '') + '>未签署</option>'
+    + '</select></label>'
+    + '<button type="button" class="ghost" data-ext-action="module-export" data-module="' + esc(sec) + '">导出库 JSON</button></div>';
+  if (!rows.length) return h + '<p class="signoff-hint">当前筛选无记录。</p>';
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    const val = _extValue(r, sec) || '未记录';
+    const key = String(r.run_id || r.case_id || '');
+    const label = key + ' · ' + String(r.question || '').slice(0, 34) + ' / ' + val
+      + (sec === 'benchmark' ? (' · strict=' + String(r.strict_pass)) : '')
+      + (sec === 'ai' ? (' · DSH=' + String(((r.dsh || {}).label) || '-') + ' Qwen=' + String(((r.qwen || {}).label) || '-')) : '')
+      + ' · 人类：' + _extHumanText(r);
+    const when = r.ingested_at || r.completed_at || r.time || '';
+    const src = String(r.source_url || '');
+    const srcLink = /^https?:\/\//.test(src) ? (' <a href="' + esc(src) + '" target="_blank" rel="noopener">来源</a>') : '';
+    h += '<p><button class="ghost" data-ext-action="detail" data-module="' + esc(sec) + '" data-index="' + i + '" data-run-id="' + esc(key) + '">' + esc(label) + '</button>'
+      + (when ? (' <span class="signoff-hint">入库 ' + esc(String(when)) + '</span>') : '') + srcLink + '</p>';
+  }
+  return h;
+}
+
 function _extSectionResultsHtml() {
   const sec = _extEditSection || 'rules';
   const lib = (_extLibs || {})[sec] || {};
-  const title = { rules: '规则验证明细', ai: 'AI 双评明细', benchmark: '外部基准结果', guardian: 'DSH Agent 总验证记录' }[sec] || '明细';
+  if (sec === 'guardian') return _guardianSectionHtml();
+  return _extModuleSectionHtml(sec);
   let h = '<hr><h3>' + title + '</h3>';
   if (sec === 'benchmark') {
     const sum = lib.summary || {};
@@ -8825,7 +8969,7 @@ function renderExternalValidation() {
     + '<p>状态：<b>' + esc(String(_gl.status || '未记录')) + '</b>'
     + '　权威：' + esc(String(_gl.authority || 'dsh_agent_guardian'))
     + '　时间：' + esc(String(_gl.completed_at || '-')) + '</p>'
-    + (_gl.run_id ? ('<p>run_id：' + esc(String(_gl.run_id)) + '</p>') : '')
+    + (_gl.run_id ? ('<p>run_id：' + esc(String(_gl.run_id)) + '　执行器：' + esc(String(_gl.runner || 'model'))) : '')
     + (function(){const se=_gl.self_eval||{};return se.label ? ('<p>产物自评：<b>' + esc(String(se.label)) + '</b>' + (se.reason ? ('　' + esc(String(se.reason))) : '') + '</p>') : '';})()
     + (_gl.reason ? ('<p>评语：' + esc(String(_gl.reason)) + '</p>') : '')
     + '<p class="signoff-hint">总验证检查规则验证 / AI 双评 / 外部基准；只有总验证完成后才自动进入人类签署。</p></div>');
@@ -8860,6 +9004,7 @@ async function loadExternalValidation() {
 
 function openExternalEditor(sec) {
   _extEditSection = String(sec || '');
+  _extFilterStatus = 'all'; _extFilterHuman = 'all';
   _extDetail = null;
   renderExternalValidation();
 }
@@ -8888,9 +9033,12 @@ function _extOverallComment(sec, rec) {
     + '。AI 双评为代理评审，不是外部真值。';
 }
 
-function showExternalDetail(module, index) {
+function showExternalDetail(module, index, runId) {
   const sec = String(module || '');
-  const rec = _extResultsFor(sec)[Number(index)];
+  const _all = _extResultsFor(sec);
+  let rec = runId
+    ? _all.find(function (x) { return String(x.run_id || x.case_id || '') === String(runId); })
+    : _all[Number(index)];
   const det = document.querySelector('#detail');
   if (!det || !rec) return;
   const title = document.querySelector('#detail-title');
@@ -8907,12 +9055,13 @@ function showExternalDetail(module, index) {
     h += '<p>run_id：' + _sigEsc(rec.run_id || '-') + '　时间：' + _sigEsc(rec.completed_at || '-') + '</p>'
       + '<p>总验证：<b>' + _sigEsc(rec.status || '') + '</b>　权威：' + _sigEsc(rec.authority || '') + '</p>'
       + '<p>产物自评：<b>' + _sigEsc(_se.label || '未记录（历史记录）') + '</b>　' + _sigEsc(_se.reason || '') + '</p>'
+      + '<p>执行器：' + _sigEsc(rec.runner || 'model') + '　会话：' + _sigEsc(rec.agent_session_id || '-') + '　人类：' + _sigEsc(_guardianHumanText(rec)) + '</p>'
       + '<p>规则：' + _sigEsc(rec.rules || '-') + '　AI：' + _sigEsc(rec.ai || '-') + '　外部基准：' + _sigEsc(rec.benchmark || '-') + '</p>'
       + '<p>总评语：' + _sigEsc(rec.reason || '') + '</p>';
   } else if (sec === 'benchmark') {
     const _su = String(rec.source_url || '');
     h += '<p>问题：' + _sigEsc(rec.question || '') + '</p>'
-      + '<p>结论：<b>' + _sigEsc(rec.verdict || '') + '</b></p>'
+      + '<p>结论：<b>' + _sigEsc(rec.verdict || '') + '</b>　人类：' + _sigEsc(_extHumanText(rec)) + '</p>'
       + '<p>来源：' + _sigEsc(rec.source || '') + (rec.ingested_at ? ('　入库：' + _sigEsc(rec.ingested_at)) : '') + '</p>'
       + (_su && /^https?:\/\//.test(_su) ? ('<p>外部来源：<a href="' + _sigEsc(_su) + '" target="_blank" rel="noopener">' + _sigEsc(_su) + '</a></p>') : '')
       + '<p>参考答案：' + _sigEsc(rec.reference || '-') + '　严格通过：' + _sigEsc(String(rec.strict_pass)) + '</p>'
@@ -8921,7 +9070,7 @@ function showExternalDetail(module, index) {
     h += '<p>case_id：' + _sigEsc(rec.case_id || '') + '</p>'
       + '<p>模式：' + _sigEsc(rec.mode || '') + '</p>'
       + '<p>状态：' + _sigEsc(rec.status || '') + '　权威：' + _sigEsc(rec.authority || '') + '</p>'
-      + '<p>规则状态：' + _sigEsc(rec.deterministic_status || '-') + '　需人类签署：' + _sigEsc(String(rec.human_required)) + '</p>'
+      + '<p>规则状态：' + _sigEsc(rec.deterministic_status || '-') + '　需人类签署：' + _sigEsc(String(rec.human_required)) + '　人类：' + _sigEsc(_extHumanText(rec)) + '</p>'
       + '<p>DSH：' + _sigEsc((rec.ai || {}).dsh || '-') + '　Qwen：' + _sigEsc((rec.ai || {}).qwen || '-') + '</p>';
   }
   h += '<div class="signoff-auto"><h4>综合评语</h4><p>' + _sigEsc(_extOverallComment(sec, rec)) + '</p></div>';
@@ -8958,6 +9107,7 @@ async function saveExternalConfig(sec) {
       body: JSON.stringify(payload) });
     if (!j || !j.ok) throw new Error((j && j.error) || '保存失败');
     _extEditSection = sec;
+    _extSaveMsg = '已保存 ' + new Date().toLocaleTimeString();
     await loadExternalValidation();
   } catch (e) {
     const box = document.querySelector('#external-body');
@@ -8979,8 +9129,25 @@ document.addEventListener('click', function (e) {
   else if (a === 'edit') openExternalEditor(b.getAttribute('data-section') || '');
   else if (a === 'save') saveExternalConfig(b.getAttribute('data-section') || _extEditSection);
   else if (a === 'cancel') { _extEditSection = ''; renderExternalValidation(); }
-  else if (a === 'detail') { showExternalDetail(b.getAttribute('data-module') || '', b.getAttribute('data-index') || 0); }
+  else if (a === 'detail') { showExternalDetail(b.getAttribute('data-module') || '', b.getAttribute('data-index') || 0, b.getAttribute('data-run-id') || ''); }
   else if (a === 'detail-back') { _extDetail = null; renderExternalValidation(); }
+  else if (a === 'guardian-export' || a === 'module-export') {
+    const _sec = b.getAttribute('data-module') || 'guardian';
+    const lib = (_extLibs || {})[_sec] || {};
+    const blob = new Blob([JSON.stringify(lib, null, 2)], { type: 'application/json' });
+    const u = URL.createObjectURL(blob); const a2 = document.createElement('a');
+    a2.href = u; a2.download = 'dgtf_' + _sec + '_library.json';
+    document.body.appendChild(a2); a2.click(); a2.remove();
+    setTimeout(function () { URL.revokeObjectURL(u); }, 1000);
+  }
+});
+
+document.addEventListener('change', function (e) {
+  const id = e.target && e.target.id;
+  if (id === 'guardian-filter-status') { _guardianFilterStatus = e.target.value || 'all'; renderExternalValidation(); }
+  else if (id === 'guardian-filter-runner') { _guardianFilterRunner = e.target.value || 'all'; renderExternalValidation(); }
+  else if (id === 'ext-filter-status') { _extFilterStatus = e.target.value || 'all'; renderExternalValidation(); }
+  else if (id === 'ext-filter-human') { _extFilterHuman = e.target.value || 'all'; renderExternalValidation(); }
 });
 
 /* 不在 pagehide/beforeunload 自动停服务，避免“自己断掉”。

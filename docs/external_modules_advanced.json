@@ -1,0 +1,38 @@
+{
+  "ok": true,
+  "modules": {
+    "rules": {
+      "ok": true,
+      "saved_msg": true,
+      "rows": 20,
+      "detail_ok": true
+    },
+    "ai": {
+      "ok": true,
+      "saved_msg": true,
+      "rows": 27,
+      "detail_ok": true
+    },
+    "benchmark": {
+      "ok": true,
+      "saved_msg": true,
+      "rows": 27,
+      "detail_ok": true
+    },
+    "guardian": {
+      "ok": true,
+      "saved_msg": true,
+      "rows": 3,
+      "detail_ok": true
+    }
+  },
+  "screenshot": "docs/external_modules_advanced.png",
+  "filters": {
+    "ok": true,
+    "rules_before": 20,
+    "rules_pass": 20,
+    "guardian_before": 3,
+    "guardian_pass": 1,
+    "guardian_app": 0
+  }
+}

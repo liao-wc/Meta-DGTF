@@ -1,8 +1,8 @@
 {
  "schema": "dgtf.claims_audit.v1",
- "n": 542,
+ "n": 543,
  "counts": {
-  "mechanism": 402,
+  "mechanism": 403,
   "speculative": 5,
   "metaphor": 1,
   "partial": 9,
@@ -5480,6 +5480,16 @@
    "status": "mechanism",
    "paths": [
     "docs/dsh_agent_guardian_pipeline_latest.json"
+   ],
+   "exists": 1,
+   "missing": [],
+   "ok": true
+  },
+  {
+   "id": "C551",
+   "status": "mechanism",
+   "paths": [
+    "docs/external_modules_advanced.json"
    ],
    "exists": 1,
    "missing": [],
