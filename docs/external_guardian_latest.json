@@ -2,28 +2,74 @@
   "schema": "dgtf.external_guardian.v1",
   "latest": {
     "schema": "dgtf.external_guardian.v1",
-    "run_id": "20261109_024725",
-    "question": "测试配置继承：一加一等于几",
-    "answer_excerpt": "直接回答：一加一等于二。\n\n整合后的回答：\n- 一加一等于二。\n\n已确定：\n- 一加一等于二。\n\n未判定/空白：\n- 本层为第1圈，尚无上一圈摘要可继承，暂不展开\n\n保留张力：\n- 暂无\n\n残余风险：\n- 尚无外部证据闭环，结论仍可能被新证据推翻\n\n证伪条件：若采用非标准算术定义（如模2运算中1+1=0），结论会改变。",
+    "run_id": "20261109_030739",
+    "question": "测试日志显示：什么是道",
+    "answer_excerpt": "直接回答：“道”在测试日志语境下指系统或流程的根本运行规律与基准路径，而非具体报错项。\n\n整合后的回答：\n- “道”在测试日志语境下指系统或流程的根本运行规律与基准路径，而非具体报错项。\n\n已确定：\n- “道”在测试日志语境下指系统或流程的根本运行规律与基准路径，而非具体报错项。\n\n未判定/空白：\n- 定义即固化，与道的不可言说性相悖，暂悬置\n\n保留张力：\n- 暂无\n\n残余风险：\n- 日志上下文不足，无法确认“道”是否为特定模块名或测试用例标识\n\n证伪条件：若日志中出现“道”作为字段名、用例名或错误码，则其含义应改为该标识的具体定义",
     "status": "partial",
-    "reason": "规则验证因 evidence_n=0 在 require_evidence=true 下判 fail，与 AI 双评均判 solved 的结果冲突；qwen 由 dsh-deepseek 回退（review_failed），并非独立双评；外部基准 not_matched，三项不完整且不一致，因此只能 partial。",
+    "reason": "规则验证因为证据数为 0 判定为 fail，AI 双评一致判定为 partial，外部基准未匹配，因此三项均不足以支持通过，整体判定为 partial。",
     "authority": "dsh_agent_guardian",
     "runner": "app-dsh-headless",
-    "agent_session_id": "session-d4a9eb1e-835f-416f-9ec4-4339603a105f",
-    "completed_at": "2026-11-09T02:47:49",
-    "validation_status": "pass",
+    "agent_session_id": "session-041f5d01-3cf6-4e1f-af62-205128ddce0f",
+    "completed_at": "2026-11-09T03:07:58",
+    "validation_status": "partial",
     "validation_authority": "ai_dual_review",
     "rules": "fail",
-    "ai": "solved",
+    "ai": "partial",
     "benchmark": "not_matched",
     "self_eval": {
-      "label": "solved",
-      "reason": "答案直接且正确地回答了一加一等于二，并说明了证伪条件，问题已解决。",
+      "label": "partial",
+      "reason": "答案给出了语境化解释，但承认日志上下文不足，属于证据为零的悬置式回答。",
       "explicit": true
     },
     "human_signoff_required": true
   },
   "records": [
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261109_030739",
+      "question": "测试日志显示：什么是道",
+      "answer_excerpt": "直接回答：“道”在测试日志语境下指系统或流程的根本运行规律与基准路径，而非具体报错项。\n\n整合后的回答：\n- “道”在测试日志语境下指系统或流程的根本运行规律与基准路径，而非具体报错项。\n\n已确定：\n- “道”在测试日志语境下指系统或流程的根本运行规律与基准路径，而非具体报错项。\n\n未判定/空白：\n- 定义即固化，与道的不可言说性相悖，暂悬置\n\n保留张力：\n- 暂无\n\n残余风险：\n- 日志上下文不足，无法确认“道”是否为特定模块名或测试用例标识\n\n证伪条件：若日志中出现“道”作为字段名、用例名或错误码，则其含义应改为该标识的具体定义",
+      "status": "partial",
+      "reason": "规则验证因为证据数为 0 判定为 fail，AI 双评一致判定为 partial，外部基准未匹配，因此三项均不足以支持通过，整体判定为 partial。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-041f5d01-3cf6-4e1f-af62-205128ddce0f",
+      "completed_at": "2026-11-09T03:07:58",
+      "validation_status": "partial",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "partial",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "partial",
+        "reason": "答案给出了语境化解释，但承认日志上下文不足，属于证据为零的悬置式回答。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261109_025632",
+      "question": "道是什么",
+      "answer_excerpt": "直接回答：“道”本义是道路，引申为方法、规律与法则；在老子哲学中它被提升为先于天地、生养万物而不主宰的宇宙本原与总规律，并落实为自然无为的处世之道，在儒家则主要指社会人伦与治国之道，因此它没有单一含义，是汉语中含义最宽、内容开放的“虚位”最高概念。\n\n整合后的回答：\n- “道”本义是道路，引申为方法、规律与法则；在老子哲学中它被提升为先于天地、生养万物而不主宰的宇宙本原与总规律，并落实为自然无为的处世之道，在儒家则主要指社会人伦与治国之道，因此它没有单一含义，是汉语中含义最宽、内容开放的“虚位”最高概念。\n\n已确定：\n- “道”本义是道路，引申为方法、规律与法则；在老子哲学中它被提升为先于天地、生养万物而不主宰的宇宙本原与总规律，并落实为自然无为的处世之道，在儒家则主要指社会人伦与治国之道，因此它没有单一含义，是汉语中含义最宽、内容开放的“虚位”最高概念。\n\n未判定/空白：\n- '道可道，非常道'自设言说边界，任何单一定义都只能落在常道层面，终极义悬置\n- 跨学派用法差异大，需分语境处理，本圈不裁决\n- 无形无象与'有物混成'并存，本体论解读存在争议，留待后续圈层\n- '道可道，非常道",
+      "status": "partial",
+      "reason": "规则验证通过，但 AI 双评中的 qwen 因 review_failed 改用 fallback，外部基准 GSM8K 也未匹配，三项验证未完整独立完成，故仅部分通过。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-c0d2844b-d848-4fae-88bc-3f4b399d26c7",
+      "completed_at": "2026-11-09T02:57:49",
+      "validation_status": "pass",
+      "validation_authority": "ai_dual_review",
+      "rules": "pass",
+      "ai": "solved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "solved",
+        "reason": "答案准确覆盖“道”的本义、老子哲学、儒家伦常与多义开放性，直接回应问题。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
     {
       "schema": "dgtf.external_guardian.v1",
       "run_id": "20261109_024725",
@@ -2134,5 +2180,5 @@
       }
     }
   ],
-  "n": 92
+  "n": 94
 }
