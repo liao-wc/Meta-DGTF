@@ -28396,7 +28396,9 @@ class MetaDGTF:
     def _early_solve_check(self, entry: str, question: str) -> bool:
         """P1 逐层实时 solve gate：任一层完成后可提前命中并停止。"""
         import os as _os_es
-        if str(_os_es.environ.get("DGTF_EARLY_SOLVE", "0")).strip().lower() in (
+        # 设计默认生效：early solve 逐层 gate 不再要求显式开启；
+        # 显式 DGTF_EARLY_SOLVE=0/off 仍可关闭。
+        if str(_os_es.environ.get("DGTF_EARLY_SOLVE", "1")).strip().lower() in (
                 "0", "off", "false", "no", ""):
             return False
         if getattr(self, "_early_solved", False):

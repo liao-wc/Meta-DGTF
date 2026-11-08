@@ -12,8 +12,9 @@ items=[
  {'id':'layer_state_machine','status':'applied','evidence':'docs/layer_scheduler_mode_matrix_latest.json','checks':mode.get('checks')},
  {'id':'traversal_passes_ascend_descend_dialectic','status':'applied','evidence':'dgtf_engine/dgtf_v2/traversal_plan.py; real serial descend/dialectic packs'},
  {'id':'output_scheduler','status':'applied','evidence':'engine_bridge default mode hybrid; output_scheduler.py','default': 'hybrid' in bridge},
- {'id':'early_solve','status':'opt_in','evidence':'DGTF_EARLY_SOLVE default 0; design opt-in','default_enabled': 'DGTF_EARLY_SOLVE", "0"' not in src},
+ {'id':'early_solve','status':'applied','evidence':'DGTF_EARLY_SOLVE default on; real pack early_solved=true; explicit 0/off disables','default_enabled': 'DGTF_EARLY_SOLVE", "0"' not in src},
  {'id':'quality_verified_semantics','status':'applied','evidence':'docs/quality_definition_latest.json','keys':list((qdef.get('answer_quality') or {}).keys())},
+ {'id':'dynamic_min_rounds','status':'opt_in','evidence':'docs/dynamic_min_rounds_design_20261031.md: config opt-in for cost/compat','default_enabled':False},
  {'id':'human_signoff','status':'external','evidence':'人类签署最高权；AI 不代签'},
  {'id':'external_validation','status':'applied_when_configured','evidence':'external_pipeline / engine_bridge'},
 ]
