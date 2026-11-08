@@ -17,7 +17,8 @@
       "label": "solved",
       "reason": "蓝色2 bolts加白色1 bolt，总数为3，计算正确。"
     },
-    "human_signoff_required": true
+    "human_signoff_required": true,
+    "answer_excerpt": "3\n\n- 题面明确蓝色纤维用量为 2 bolts。\n- “half that much white fiber”按通常语义理解为白色用量是蓝色的一半，即 1 bolt。\n- 总数是两种纤维用量之和，因此为 3 bolts。\n\n仍未证的前提：  \n- “half that much”确指蓝色纤维 bolts 数的一半；  \n- 该袍不需要其他纤维或材料；  \n- 问题所问的是这件袍的总纤维用量，且不存在损耗、余料或计量单位换算。  \n[材料未证] 上述前提未由所给材料直接验证，仅作为按题意计算所需假设。"
   },
   "records": [
     {
@@ -37,7 +38,8 @@
         "label": "solved",
         "reason": "蓝色2 bolts加白色1 bolt，总数为3，计算正确。"
       },
-      "human_signoff_required": true
+      "human_signoff_required": true,
+      "answer_excerpt": "3\n\n- 题面明确蓝色纤维用量为 2 bolts。\n- “half that much white fiber”按通常语义理解为白色用量是蓝色的一半，即 1 bolt。\n- 总数是两种纤维用量之和，因此为 3 bolts。\n\n仍未证的前提：  \n- “half that much”确指蓝色纤维 bolts 数的一半；  \n- 该袍不需要其他纤维或材料；  \n- 问题所问的是这件袍的总纤维用量，且不存在损耗、余料或计量单位换算。  \n[材料未证] 上述前提未由所给材料直接验证，仅作为按题意计算所需假设。"
     },
     {
       "schema": "dgtf.external_guardian.v1",
@@ -52,7 +54,12 @@
       "rules": "pass",
       "ai": "solved",
       "benchmark": "ready",
-      "human_signoff_required": true
+      "human_signoff_required": true,
+      "answer_excerpt": "3\n\n关键理由：\n1. 题面给出蓝色纤维为 2 bolts。\n2. 白色纤维是蓝色用量的一半，因此为 1 bolt。\n3. 总用量为蓝色与白色之和，即 3 bolts。\n4. 该判断仅依据题面数量关系，不依赖额外材料。\n\n仍未证的前提：假设“half that much”确实指白色纤维为蓝色纤维 bolts 数的一半；假设题面没有遗漏其他纤维或额外损耗；假设所求“in total”仅指蓝色与白色纤维之和。",
+      "self_eval": {
+        "label": "",
+        "reason": "历史记录生成于产物自评功能上线前，未保存自评。"
+      }
     },
     {
       "schema": "dgtf.external_guardian.v1",
@@ -67,7 +74,12 @@
       "rules": "fail",
       "ai": "solved",
       "benchmark": "ready",
-      "human_signoff_required": true
+      "human_signoff_required": true,
+      "answer_excerpt": "3\n\n关键理由：\n1. 题干给出蓝色纤维为 2 bolts，白色纤维为“half that much”，按通常语义应理解为白色是蓝色的一半，即 1 bolt；合计为 3 bolts。\n2. 该判断依赖于“that much”直接指代前文蓝色纤维用量的常规读法，而不是指代未说明的其他数量。\n3. 题干没有给出其他纤维、辅料、损耗或备用用量，因此在常规计算中不额外计入。\n4. 材料部分为空，无法提供独立核验；上述结论仅依据题干语义成立，并非由材料事实支持。\n\n未证前提：白色“half that much”确指蓝色用量的一半；一件 robe 只涉及蓝、白两种纤维；不存在未说明的损耗、备用或单位换算差异。",
+      "self_eval": {
+        "label": "",
+        "reason": "历史记录生成于产物自评功能上线前，未保存自评。"
+      }
     }
   ],
   "n": 3

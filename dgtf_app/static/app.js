@@ -8785,7 +8785,7 @@ function _extSectionResultsHtml() {
   if (!rows.length) return h + '<p class="signoff-hint">暂无记录。</p>';
   for (let i = 0; i < rows.length; i++) {
     const r = rows[i];
-    const _se = (r.self_eval || {}).label || '-';
+    const _se = (r.self_eval || {}).label || '未记录';
     const label = (sec === 'guardian')
       ? (String(r.run_id || r.case_id || '') + ' · ' + String(r.status || '') + ' / 自评 ' + _se)
       : (String(r.case_id || '') + ' · ' + String(r.question || '').slice(0, 40)
@@ -8905,7 +8905,7 @@ function showExternalDetail(module, index) {
     const _se = rec.self_eval || {};
     h += '<p>run_id：' + _sigEsc(rec.run_id || '-') + '　时间：' + _sigEsc(rec.completed_at || '-') + '</p>'
       + '<p>总验证：<b>' + _sigEsc(rec.status || '') + '</b>　权威：' + _sigEsc(rec.authority || '') + '</p>'
-      + '<p>产物自评：<b>' + _sigEsc(_se.label || '-') + '</b>　' + _sigEsc(_se.reason || '') + '</p>'
+      + '<p>产物自评：<b>' + _sigEsc(_se.label || '未记录（历史记录）') + '</b>　' + _sigEsc(_se.reason || '') + '</p>'
       + '<p>规则：' + _sigEsc(rec.rules || '-') + '　AI：' + _sigEsc(rec.ai || '-') + '　外部基准：' + _sigEsc(rec.benchmark || '-') + '</p>'
       + '<p>总评语：' + _sigEsc(rec.reason || '') + '</p>';
   } else if (sec === 'benchmark') {
