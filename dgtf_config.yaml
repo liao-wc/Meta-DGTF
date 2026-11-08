@@ -38,6 +38,9 @@ scheduler:
     # [V2.4.1] 全部启用：V2 takeover（完整接管 order/rounds/stop）。
     # 仍受 H1-H5 四层硬约束与安全否决；被否决/连续回退时自动回退 V1。
     mode: takeover
+    # [Phase 1] V2 执行平面：V2 拥有 run/order/rounds/stop；
+    # V1 仅作为单层 LayerExecutor 适配器，不再拥有编排权。
+    execution_plane: "adapter"
     eml_path: dgtf_memory/v2_events.jsonl
     contract_gate: warn
     allow_anon: false

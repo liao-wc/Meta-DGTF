@@ -1,0 +1,78 @@
+{
+  "schema": "dgtf.v2_execution_plane.v1",
+  "ok": true,
+  "engine": "V2.4.1",
+  "pack": "outputs\\_audit_generated\\20261108_220332_如何理解创造与秩序的关系.packed.json",
+  "execution_plane": "v2",
+  "v2_execution": {
+    "schema": "dgtf.v2_execution_plane.v1",
+    "execution_plane": "v2",
+    "order": [
+      "1",
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "rounds": {
+      "1": 2,
+      "0": 3,
+      "both": 2,
+      "all": 1
+    },
+    "stop": "four_layers_done",
+    "policy": "dialectic",
+    "layer_executor": "v1_adapter",
+    "note": "Phase 1：V2 owns orchestration; V1 only generates a layer"
+  },
+  "v2_takeover": {
+    "mode": "takeover",
+    "action": "takeover",
+    "policy": "v2_takeover",
+    "changed": true,
+    "order": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "rounds": {
+      "0": 3,
+      "1": 2,
+      "both": 2,
+      "all": 1
+    },
+    "stop": "four_layers_done",
+    "vetoes": []
+  },
+  "dispatch": {
+    "requested": [],
+    "order": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "ran": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "missing": [],
+    "failed": {},
+    "skipped": [],
+    "_parallel_mode": "V2",
+    "_warmup_rounds": 3,
+    "_v2_plane": true,
+    "scheduler_enforced": true,
+    "scheduler_policy": "dialectic"
+  },
+  "views": [
+    "1",
+    "0",
+    "both",
+    "all"
+  ],
+  "note": "Phase 1: V2 owns orchestration; V1 adapter only generates each layer; answer composer still V1"
+}

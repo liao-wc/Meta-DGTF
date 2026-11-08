@@ -27040,6 +27040,10 @@ class MetaDGTF:
             self._ls_init_global(question, route)
         except Exception:  # noqa: BLE001
             pass
+        # [V2 Phase 1] 执行平面启用时，并行模式统一走 V2 串行执行平面。
+        if self._v2_execution_enabled() and mode != "serial":
+            self.vp("   🧭 V2 执行平面启用：本跑由 V2 编排，模式降为串行执行")
+            mode = "serial"
         _resume_serial = bool(
             (getattr(self, "_resume", None) or {}).get("views")) \
             and mode != "serial"
@@ -28577,6 +28581,61 @@ class MetaDGTF:
             _q_es["answer_ready_reason"] = str(_as_es.get("answer_ready_reason") or "")
         return packed
 
+    def _v2_execution_enabled(self) -> bool:
+        """scheduler.v2.execution_plane=adapter 时，由 V2 执行平面接管编排。"""
+        try:
+            _v2 = ((self.config.get("scheduler") or {}).get("v2") or {})
+            _ex = str(_v2.get("execution_plane") or "").strip().lower()
+            return _ex in ("adapter", "v1_adapter", "on", "true", "1", "yes")
+        except Exception:  # noqa: BLE001
+            return False
+
+    def _run_v2_adapter(self, question: str, route, keep, rounds, channels,
+                        order) -> dict:
+        """Phase 1：V2 拥有 run/order/rounds/stop；V1 只提供单层执行。"""
+        from dgtf_v2.execution_plane import (V1LayerAdapter, V2ExecutionPlane,
+                                             V2RunPlan)
+        _plan = V2RunPlan(
+            question=str(question or ""),
+            order=[str(x) for x in (order or route or [])],
+            rounds=dict(rounds or {}),
+            stop="four_layers_done",
+            policy=str(getattr(getattr(self, "_layer_sched", None),
+                               "entry_policy", "") or "dialectic"),
+        )
+        _plane = V2ExecutionPlane(
+            V1LayerAdapter(self),
+            layer_scheduler=getattr(self, "_layer_sched", None))
+        _out = _plane.run(_plan)
+        self._results = dict(_out.results)
+        self._warmup_done = max([int((_out.rounds or {}).get(e) or 1)
+                                 for e in _out.order] or [1])
+        try:
+            with self._pool_lock:
+                self._totalize_all_pool()
+        except Exception:  # noqa: BLE001
+            pass
+        try:
+            self._refresh_all_meta_closure()
+            self._merge_self_text()
+        except Exception:  # noqa: BLE001
+            pass
+        packed = self._pack_result(question, route, keep, rounds, self._results)
+        packed["execution_plane"] = "v2"
+        packed["v2_execution"] = {
+            "schema": _out.schema,
+            "execution_plane": "v2",
+            "order": list(_out.order),
+            "rounds": dict(_out.rounds),
+            "stop": _out.stop,
+            "policy": _out.policy,
+            "layer_executor": "v1_adapter",
+            "note": "Phase 1：V2 owns orchestration; V1 only generates a layer",
+        }
+        packed["dispatch"] = self._dispatch_for_pack(
+            "V2", {"_warmup_rounds": self._warmup_done, "_v2_plane": True})
+        return packed
+
     def _run_serial(self, question: str,
                     route: Optional[List[str]] = None,
                     keep: Optional[Dict[str, str]] = None,
@@ -28745,6 +28804,10 @@ class MetaDGTF:
                            "executed": [], "end": "", "policy": "",
                            "parent": None}]
         _ls_start_pos = 0
+        # [V2 Phase 1] 执行平面接管：V2 拥有顺序/圈数/停止，V1 只提供单层生成。
+        if self._v2_execution_enabled():
+            return self._run_v2_adapter(question, route, keep, rounds,
+                                        channels, _ls_queue)
         while True:
             if _ls_i >= len(_ls_queue):
                 if len(_ls_frames) > 1:
