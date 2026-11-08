@@ -1,10 +1,12 @@
 {
   "ok": true,
   "path": "release_private\\dgtf_update_2.4.1.zip",
-  "bytes": 74553495,
-  "sha256": "5b2fa39c72ae4a113922b73b3d9b5b9860bd89913bd917b87f15de0504c851b0",
+  "bytes": 74556442,
+  "sha256": "433261c65a5957c35ab8f48eb17d246f6472542cc7d1a2f4618a23226fd4520e",
   "public": false,
   "note": "private local package; not published",
-  "has_guardian_page": true,
-  "has_chain_fix": true
+  "has_guardian_agent_endpoint": true,
+  "has_app_dsh_client": true,
+  "has_release_note": false,
+  "has_guardian_page": true
 }

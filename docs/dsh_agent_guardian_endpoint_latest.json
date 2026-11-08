@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "sec": 7.6,
+  "text": "{\"status\":\"pass\",\"self_eval\":{\"label\":\"solved\",\"reason\":\"答案4与基准参考值一致，规则验证和AI双评均通过。\"},\"reason\":\"三项验证完整一致，产物答案正确。\"}",
+  "session_id": "session-64765de2-b1d2-416d-a571-62a2795aaa1b",
+  "settings": {
+    "effort": "low",
+    "permission": "read-only",
+    "permission_selected": "read-only",
+    "auto_review": false,
+    "write": false,
+    "permission_warning": ""
+  },
+  "error": ""
+}

@@ -553,3 +553,5 @@
 | C546 | DSH Agent总验证包含产物自评（self_eval）后再交人类签署 | test | docs/external_guardian_selfeval_latest.json | mechanism |
 | C547 | DSH Agent总验证独立页/库/配置，可查记录、自评、设置 | test | docs/external_guardian_page_latest.json | mechanism |
 | C548 | 签署请求答案摘要/answer_sha 绑定真实答案；链路顺序 bridge→guardian→human | test | docs/link_audit_latest.json | mechanism |
+| C549 | DSH Agent总验证由App DSH headless Agent进程执行，失败才回退模型；含产物自评 | test | docs/dsh_agent_guardian_pipeline_latest.json | mechanism |
+| C550 | App发布文档一致性：release note/CHANGELOG/NAMING/cache tag全部对齐2.4.1 | test | docs/dsh_agent_guardian_pipeline_latest.json | mechanism |

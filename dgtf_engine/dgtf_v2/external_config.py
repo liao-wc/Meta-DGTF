@@ -12,8 +12,9 @@ DEFAULTS = {
     "ai": {"enabled": True, "reviewers": ["dsh", "qwen"], "sample_size": 10},
     "benchmark": {"enabled": True, "min_records": 10, "source": "ai-proxy"},
     "guardian": {"enabled": True, "model": "deepseek-chat",
+                 "runner": "app-dsh-headless",
                  "require_self_eval": True, "require_pass_for_signoff": False,
-                 "timeout_sec": 45},
+                 "timeout_sec": 120},
 }
 
 
@@ -61,10 +62,13 @@ def save(cfg: dict, path=CFG) -> dict:
     merged["guardian"]["require_self_eval"] = bool(merged["guardian"].get("require_self_eval", True))
     merged["guardian"]["require_pass_for_signoff"] = bool(merged["guardian"].get("require_pass_for_signoff", False))
     merged["guardian"]["model"] = str(merged["guardian"].get("model") or "deepseek-chat")[:80]
+    merged["guardian"]["runner"] = str(merged["guardian"].get("runner") or "app-dsh-headless")[:40]
+    if merged["guardian"]["runner"] not in ("app-dsh-headless", "model"):
+        merged["guardian"]["runner"] = "app-dsh-headless"
     try:
-        merged["guardian"]["timeout_sec"] = max(10, min(180, int(merged["guardian"].get("timeout_sec") or 45)))
+        merged["guardian"]["timeout_sec"] = max(10, min(180, int(merged["guardian"].get("timeout_sec") or 120)))
     except Exception:  # noqa: BLE001
-        merged["guardian"]["timeout_sec"] = 45
+        merged["guardian"]["timeout_sec"] = 120
     p = Path(path); p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(merged, ensure_ascii=False, indent=2), encoding="utf-8")
     return merged
