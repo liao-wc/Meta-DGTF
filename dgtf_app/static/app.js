@@ -3130,6 +3130,55 @@ function renderLib(items) {
   expBtnText('#lib-export', libExpOn, libSel.size);
 }
 
+async function loadPackOnly() {
+  const box = document.getElementById('pack-only-list');
+  if (!box) return;
+  box.innerHTML = '<div class="muted">读取 pack-only…</div>';
+  try {
+    const d = await api('/api/outputs/pack-only?limit=120');
+    const rows = d.items || [];
+    if (!rows.length) { box.innerHTML = '<div class="muted">无 pack-only 产物。</div>'; return; }
+    box.innerHTML = rows.map(function (x) {
+      return '<div class="item" data-pack-only-name="' + esc(x.name) + '">'
+        + '<div class="item-title"><b>' + esc(x.run_id || x.name) + '</b></div>'
+        + '<div class="item-meta">' + esc(String(x.question || '').slice(0, 90))
+        + ' · 路线 ' + esc((x.route || []).join('→')) + ' · ' + esc(x.quality || '-')
+        + '</div></div>';
+    }).join('');
+  } catch (e) {
+    box.innerHTML = '<div class="muted">读取失败：' + esc(e.message) + '</div>';
+  }
+}
+
+async function showPackOnly(name) {
+  const det = document.getElementById('detail');
+  const body = document.getElementById('detail-body');
+  const title = document.getElementById('detail-title');
+  if (!det || !body) return;
+  det.classList.remove('hidden');
+  if (title) title.textContent = 'pack-only · ' + name;
+  body.innerHTML = '<div class="muted">读取中…</div>';
+  try {
+    const r = await api('/api/outputs/' + encodeURIComponent(name) + '/packed');
+    const d = (r && r.packed) || {};
+    const q = d.quality || {};
+    body.innerHTML = '<h3>pack-only 只读结构化产物</h3>'
+      + '<p><b>问题：</b>' + esc(String(d.question || '')) + '</p>'
+      + '<p><b>run_id：</b>' + esc(String(d.id || '')) + '　<b>路线：</b>'
+      + esc((d.route || []).join('→')) + '　<b>质量：</b>' + esc(String(q.answer_quality || '-')) + '</p>'
+      + '<p><b>答案：</b>' + esc(String((d.answer_summary || {}).answer || '（空）')) + '</p>'
+      + _sigHierarchyHtml(d)
+      + '<p class="signoff-hint">只读展示 packed；未生成 md，不伪造正文。</p>';
+  } catch (e) {
+    body.innerHTML = '<div class="muted">读取失败：' + esc(e.message) + '</div>';
+  }
+}
+
+document.addEventListener('click', function (e) {
+  const b = e.target && e.target.closest ? e.target.closest('[data-pack-only-name]') : null;
+  if (b) showPackOnly(b.getAttribute('data-pack-only-name') || '');
+});
+
 async function loadLib() {
   const q = $('#lib-q').value.trim();
   const params = new URLSearchParams();
@@ -3144,6 +3193,7 @@ async function loadLib() {
   try {
     const { items } = await api('/api/outputs?' + params.toString());
     renderLib(items);
+    loadPackOnly();
   } catch (e) { $('#lib-list').innerHTML = `<div class="muted">出错：${esc(e.message)}</div>`; }
 }
 

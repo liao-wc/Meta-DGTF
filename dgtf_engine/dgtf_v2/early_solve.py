@@ -65,3 +65,31 @@ def evaluate(result: dict, policy: str = "dialectic", allow_llm: bool = True,
             "contract": asum.get("answer_contract") or {},
             "answer_summary": asum,
             "synthesize": synth}
+
+
+def restore_early_answer(result: dict) -> bool:
+    """保存前恢复 early_solve 答案，避免被停止点答案/契约修复覆盖。"""
+    if not isinstance(result, dict) or not result.get("early_solved"):
+        return False
+    ea = result.get("early_answer")
+    if not isinstance(ea, dict):
+        return False
+    asum = ea.get("answer_summary") if isinstance(ea.get("answer_summary"), dict) else {}
+    if not str(asum.get("answer") or "").strip():
+        return False
+    result["answer_summary"] = dict(asum)
+    result["answer_summary"]["answer_source"] = "early_solve"
+    result["answer_summary"]["answer_status"] = "early_solved_unverified"
+    result["answer_source"] = "early_solve"
+    result["answer_status"] = "early_solved_unverified"
+    result["answer_contract"] = ea.get("answer_contract") or asum.get("answer_contract") or {}
+    q = result.setdefault("quality", {})
+    if isinstance(q, dict):
+        q["answer_summary"] = dict(result["answer_summary"])
+        q["answer_source"] = "early_solve"
+        q["answer_status"] = "early_solved_unverified"
+        q["answer_contract"] = result["answer_contract"]
+        q["answer_ready"] = False
+        q["answer_quality"] = "unverified"
+        q["answer_ready_reason"] = str(asum.get("answer_ready_reason") or "")
+    return True

@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.4.1-signoff-hygiene">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.4.1-signoff-hygiene">
-<link rel="stylesheet" href="/static/style.css?v=2.4.1-signoff-hygiene">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.4.1-pack-only">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.4.1-pack-only">
+<link rel="stylesheet" href="/static/style.css?v=2.4.1-pack-only">
 </head>
 <body class="stage-empty">
 
@@ -239,6 +239,10 @@
         <button id="lib-search">搜索</button>
         <button id="lib-export" class="ghost" data-tip="把当前筛选下的产物打成 zip 导出">导出</button>
       </div>
+      <details class="cand" id="pack-only-box">
+        <summary>pack-only 结构化产物（无 md，只读浏览）</summary>
+        <div id="pack-only-list" class="lib-list scroll"></div>
+      </details>
       <div id="lib-list" class="lib-list scroll"></div>
     </section>
 
@@ -620,6 +624,6 @@
 
 
 
-<script src="/static/app.js?v=2.4.1-signoff-hygiene"></script>
+<script src="/static/app.js?v=2.4.1-pack-only"></script>
 </body>
 </html>
