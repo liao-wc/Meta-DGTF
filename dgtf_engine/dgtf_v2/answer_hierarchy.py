@@ -103,6 +103,14 @@ def build(result: dict) -> dict:
             "answer_ready": False,
         })
 
+    _ra_audit = result.get("route_answer_audit") or {}
+    if final and (not _ra_audit or float((_ra_audit or {}).get("coverage") or 0) <= 0):
+        try:
+            from dgtf_v2.visit_contract import audit_answer_text as _aat_h
+            _pol_h = str(((ls.get("goal") or {}).get("policy")) or "dialectic")
+            _ra_audit = _aat_h(_pol_h, final)
+        except Exception:  # noqa: BLE001
+            _ra_audit = {}
     route_ans = {
         "route": route,
         "policy": str((((ls.get("goal") or {}).get("policy")) or "")),
@@ -115,7 +123,7 @@ def build(result: dict) -> dict:
         "answer_quality": asum.get("answer_quality") or "",
         "status": "route_completed" if bool(sd.get("route_end_reached")) else "partial_route",
         "contract": result.get("route_answer_contract") or {},
-        "audit": result.get("route_answer_audit") or {},
+        "audit": _ra_audit,
         "completed_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
         "trace_id": "route",
     }
