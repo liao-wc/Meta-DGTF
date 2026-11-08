@@ -455,6 +455,12 @@ class V2StandaloneLayerExecutor:
         _p = list(out.get("_perspectives") or []) + list(b.get("_perspectives") or [])
         if _p:
             out["_perspectives"] = list(dict.fromkeys(str(x) for x in _p))
+        if b.get("_guard"):
+            out["_guard"] = dict(b.get("_guard") or {})
+        if b.get("_answer_audit"):
+            out["_answer_audit"] = dict(b.get("_answer_audit") or {})
+        if b.get("_domain_audit"):
+            out["_domain_audit"] = dict(b.get("_domain_audit") or {})
         return out
 
     def execute_round(self, entry: str, round_no: int, prior: dict,
@@ -465,12 +471,18 @@ class V2StandaloneLayerExecutor:
         _fact = str(ctx.get("fact_hint") or "").strip()
         _total = int(ctx.get("round_total") or round_no or 1)
         if self.use_v1_prompts:
+            _prompts = []
             try:
-                from dgtf_v2.v1_prompt_port import build_round_prompts
-                _prompts = build_round_prompts(
+                from dgtf_v2.v2_prompt_port import build_round_prompts as _build_v2
+                _prompts = _build_v2(
                     entry, round_no, _total, question, _ev, _fact, prior, ctx)
             except Exception:  # noqa: BLE001
-                _prompts = []
+                try:
+                    from dgtf_v2.v1_prompt_port import build_round_prompts as _build_v1
+                    _prompts = _build_v1(
+                        entry, round_no, _total, question, _ev, _fact, prior, ctx)
+                except Exception:  # noqa: BLE001
+                    _prompts = []
             if _prompts:
                 data = {}
                 for _label, _system, _user in _prompts:
@@ -482,6 +494,19 @@ class V2StandaloneLayerExecutor:
                     data = self._merge(entry, data, _parse_json_obj(raw))
                     data.setdefault("_perspectives", [])
                     data["_perspectives"].append(_label)
+                try:
+                    from dgtf_v2.v2_prompt_port import (audit_answer, audit_domain,
+                                                        detect_domain,
+                                                        validate_layer_data)
+                    data["_guard"] = validate_layer_data(entry, data)
+                    _txt = str(data.get("rendered") or data.get("synthesis") or
+                               str((data.get("closure") or {}).get("decision") or ""))
+                    data["_answer_audit"] = audit_answer(_txt)
+                    data["_domain_audit"] = {
+                        "domain": detect_domain(ctx.get("question") or ""),
+                        "audit": audit_domain(detect_domain(ctx.get("question") or ""), _txt)}
+                except Exception:  # noqa: BLE001
+                    pass
                 return data
         # fallback：短 JSON 模板
         system, schema = _NATIVE_PROMPTS.get(
@@ -514,6 +539,12 @@ class V2StandaloneLayerExecutor:
                 "provenance": ["v2_standalone:%s:%d" % (entry, int(rounds_run))]}
         if data.get("_perspectives"):
             view["_perspectives"] = list(data.get("_perspectives") or [])
+        if data.get("_guard"):
+            view["_guard"] = dict(data.get("_guard") or {})
+        if data.get("_answer_audit"):
+            view["_answer_audit"] = dict(data.get("_answer_audit") or {})
+        if data.get("_domain_audit"):
+            view["_domain_audit"] = dict(data.get("_domain_audit") or {})
         if entry == "0":
             view.update(candidates=list(data.get("candidates") or []),
                         amps=list(data.get("amps") or []),
