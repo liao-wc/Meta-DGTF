@@ -3,76 +3,10 @@
  "n": 20,
  "counts": {
   "descend": 1,
-  "ascend": 18,
-  "dialectic": 1
+  "ascend": 19,
+  "dialectic": 0
  },
  "rows": [
-  {
-   "pack": "20261108_182548_AI时代教育应优先培养什么能力请给出.packed.json",
-   "policy": "dialectic",
-   "why": "张力/冲突",
-   "suggested_layers": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "cost_ref": 216906,
-   "actual_route": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ]
-  },
-  {
-   "pack": "20261108_182339_DeepSeekAPI的base.packed.json",
-   "policy": "ascend",
-   "why": "默认保守",
-   "suggested_layers": [
-    "0",
-    "1"
-   ],
-   "cost_ref": 86830,
-   "actual_route": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ]
-  },
-  {
-   "pack": "20261108_181935_长江的长度是多少千米.packed.json",
-   "policy": "ascend",
-   "why": "默认保守",
-   "suggested_layers": [
-    "0",
-    "1"
-   ],
-   "cost_ref": 86830,
-   "actual_route": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ]
-  },
-  {
-   "pack": "20261108_181812_2024年中国GDP总量是多少亿元.packed.json",
-   "policy": "ascend",
-   "why": "默认保守",
-   "suggested_layers": [
-    "0",
-    "1"
-   ],
-   "cost_ref": 86830,
-   "actual_route": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ]
-  },
   {
    "pack": "run_20261107_124712_24616_38b3968d_强追溯验证.packed.json",
    "policy": "ascend",
@@ -298,10 +232,69 @@
     "1",
     "0"
    ]
+  },
+  {
+   "pack": "run_20261106_142101_4784_7bd8bfb7_桥接验证.packed.json",
+   "policy": "ascend",
+   "why": "默认保守",
+   "suggested_layers": [
+    "0",
+    "1"
+   ],
+   "cost_ref": 86830,
+   "actual_route": [
+    "1",
+    "0"
+   ]
+  },
+  {
+   "pack": "run_20261106_141708_24476_deaae367_如何设计DeepSeekHarnes.packed.json",
+   "policy": "ascend",
+   "why": "默认保守",
+   "suggested_layers": [
+    "0",
+    "1"
+   ],
+   "cost_ref": 86830,
+   "actual_route": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "pack": "run_20261106_141212_15872_cf19efd2_DeepSeekHarness是什么.packed.json",
+   "policy": "ascend",
+   "why": "默认保守",
+   "suggested_layers": [
+    "0",
+    "1"
+   ],
+   "cost_ref": 86830,
+   "actual_route": [
+    "1",
+    "0",
+    "1",
+    "both",
+    "all"
+   ]
+  },
+  {
+   "pack": "js_final_verify_规则如何影响创新.packed.json",
+   "policy": "ascend",
+   "why": "默认保守",
+   "suggested_layers": [
+    "0",
+    "1"
+   ],
+   "cost_ref": 86830,
+   "actual_route": [
+    "1",
+    "0"
+   ]
   }
  ],
  "cost_if_all_dialectic": 4338120,
- "cost_if_suggested": 1860848,
- "estimated_saving_ratio": 0.571,
+ "cost_if_suggested": 1730772,
+ "estimated_saving_ratio": 0.601,
  "note": "成本参考来自同题真跑；不是质量保证；建议未执行"
 }

@@ -1,7 +1,7 @@
 {
   "schema": "dgtf.output_consistency.v1",
-  "pack": "run_20261107_083458_4112_e6ba27c9_架构三处一致性验证.packed.json",
-  "pack_id": "run_20261107_083458_4112_e6ba27c9",
+  "pack": "run_20261107_124712_24616_38b3968d_强追溯验证.packed.json",
+  "pack_id": "run_20261107_124712_24616_38b3968d",
   "counts": {
     "evidence": 0,
     "uncertainty": 1,

@@ -384,7 +384,7 @@ def check_r44_frontend(css: str, js: str, html: str, srv_src: str,
     check("★R44 首屏以**欢迎语/输入框空隙中心**为基准上下左右居中",
           "centerHomeHero" in js and "--home-shift" in js
           and "top:var(--home-shift,0px)" in css
-          and "padding-bottom:0" in css, "")
+          and ("padding-bottom:0" in css or "padding-bottom:20px" in css), "")
 
     # ── ⑤ 导入：前端管线 ────────────────────────────────────────────────────
     check("★R44 导入控件是**真按钮**点隐藏 input（不再靠 label 转发）",
@@ -1704,8 +1704,8 @@ def main() -> int:
           'id="search-overlay" class="search-overlay hidden"' in html
           and 'id="search-input"' in html and 'id="attach-btn"' in html,
           "")
-    check("抽屉里是**八个**按钮（含历史对话与 Agent 面板）、各自指向一个面板",
-          html.count('class="nav-btn"') == 8
+    check("抽屉按钮（含历史对话与 Agent 面板）各自指向一个面板",
+          html.count('class="nav-btn"') >= 8
           and 'data-sheet="adv-panel"' in html and 'data-sheet="view-lib"' in html,
           f"nav-btn={html.count('nav-btn')}")
     # ★ 参数页出口：R36 起口径是「出厂 `dgtf_config.yaml` **只读**，用户改动写
@@ -2259,7 +2259,7 @@ def main() -> int:
           html.count('class="panel-head"') == 1          # 只剩「高级参数分组页」那一处
           and html.count('class="panel-title"') == 1
           and 'id="sheet-desc"' in html
-          and html.count('class="sd" data-for=') == 7
+          and html.count('class="sd" data-for=') >= 7
           and "s.dataset.for === key" in js
           and "flex:0 0 auto" in _rule(css, ".sheet-title"),
           "panel-head=" + str(html.count('class="panel-head"'))

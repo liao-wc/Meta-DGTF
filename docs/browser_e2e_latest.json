@@ -20,7 +20,7 @@
     {
       "step": "signed_list",
       "ok": true,
-      "detail": "最终验收包 · human_signed_partial\n门禁：379/-　待签：3　已签：17\n私有包 sha256：33e7b63263ac8a5f8ddf41859e8b879a5019f1ae8aa032798758e73d25c82eeb\n请在下方待签库选择产物；签署记录会绑定此验收包哈希。\n签署库概况\n待签署：4　已签署：33\n人类结论：solved 2　partial 24　unsolved 7　rejected 0\n最近签署：20261108_171756　结论：unsolved　签署人：aL　时间：2026-11-08T17:57:04\n全部结论\nsolved\npartial"
+      "detail": "最终验收包 · human_signed_partial\n门禁：379/-　待签：3　已签：17\n私有包 sha256：33e7b63263ac8a5f8ddf41859e8b879a5019f1ae8aa032798758e73d25c82eeb\n请在下方待签库选择产物；签署记录会绑定此验收包哈希。\n签署库概况\n待签署：0　已签署：37\n人类结论：solved 3　partial 26　unsolved 8　rejected 0\n最近签署：20261108_181737　结论：solved　签署人：aL　时间：2026-11-08T18:38:44\n全部结论\nsolved\npartial\nu"
     },
     {
       "step": "signed_detail",
