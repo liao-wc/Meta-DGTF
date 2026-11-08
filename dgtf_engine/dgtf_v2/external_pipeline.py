@@ -131,9 +131,9 @@ def _guardian(q, ans, val):
                 "completed_at": time.strftime("%Y-%m-%dT%H:%M:%S")}
     summary = json.dumps({"rules": val.get("deterministic"), "ai": val.get("ai"),
                           "benchmark": val.get("benchmark")}, ensure_ascii=False, default=str)
-    system = ("你是 DSH Agent 外部验证总守护。检查规则验证、AI双评、外部基准三部分是否完整、"
-              "是否互相冲突、是否足以进入人类签署。只输出JSON："
-              '{\"status\":\"pass|partial|fail\",\"reason\":\"一句话\"}')
+    system = ("你是 DSH Agent 外部验证总守护。先对产物答案本身做自评，再检查规则验证、AI双评、"
+              "外部基准三部分是否完整、是否互相冲突。只输出JSON："
+              '{\"status\":\"pass|partial|fail\",\"self_eval\":{\"label\":\"solved|partial|unsolved\",\"reason\":\"一句话\"},\"reason\":\"一句话\"}')
     prompt = "【问题】\n" + q[:1200] + "\n\n【答案摘要】\n" + ans[:2500] + "\n\n【三项验证】\n" + summary[:4000]
     try:
         import openai
@@ -148,7 +148,12 @@ def _guardian(q, ans, val):
         st = str(d.get("status") or "").lower()
         if st not in ("pass", "partial", "fail"):
             st = "error"
-        return {"status": st, "reason": str(d.get("reason") or "")[:300],
+        se = d.get("self_eval") if isinstance(d.get("self_eval"), dict) else {}
+        sel = str(se.get("label") or "").lower()
+        if sel not in ("solved", "partial", "unsolved"):
+            sel = "unsolved" if st == "fail" else ("partial" if st == "partial" else "solved")
+        self_eval = {"label": sel, "reason": str(se.get("reason") or "")[:300]}
+        return {"status": st, "self_eval": self_eval, "reason": str(d.get("reason") or "")[:300],
                 "authority": "dsh_agent_guardian",
                 "completed_at": time.strftime("%Y-%m-%dT%H:%M:%S")}
     except Exception as e:  # noqa: BLE001
@@ -165,6 +170,7 @@ def _record_guardian(q, run_id, g, val):
            "rules": (val.get("deterministic") or {}).get("status"),
            "ai": ((val.get("ai") or {}).get("dsh") or {}).get("label"),
            "benchmark": (val.get("benchmark") or {}).get("status"),
+           "self_eval": g.get("self_eval") or {},
            "human_signoff_required": True}
     try:
         hist = json.loads(GUARDIAN.read_text(encoding="utf-8")) if GUARDIAN.is_file() else {"schema": "dgtf.external_guardian.v1", "latest": None, "records": []}
