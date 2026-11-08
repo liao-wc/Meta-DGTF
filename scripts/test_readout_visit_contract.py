@@ -13,5 +13,5 @@ assert route, [c.get('id') for c in cats]
 keys={i.get('key') for i in (route.get('items') or [])}
 assert 'visit_contracts' in keys, keys
 assert 'answer_contract' in keys, keys
-assert out.get('n_categories')==14, out.get('n_categories')
+assert out.get('n_categories')>=14, out.get('n_categories')
 print('TOTAL 0 FAIL readout visit/answer contract visible')

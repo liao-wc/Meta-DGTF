@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
-import sys
+import os, sys
 from pathlib import Path
+os.environ['DGTF_LAYER_REENTRY']='0'  # 本测试只验证显式/策略跳转；自动回跳另测
 ROOT=Path('.').resolve(); sys.path.insert(0,str(ROOT/'dgtf_engine'))
 from dgtf_v2.layer_state_machine import LayerScheduler
 s=LayerScheduler('如何理解创造与秩序的关系？', route=['0','1'], enforce=True, entry_policy='ascend', auto_jump=True)

@@ -2939,7 +2939,7 @@ function liveReadoutHtml(d) {
   const r = d.readout || {};
   const cats = r.categories || [];
   let html = '<div class="dash-readout">'
-    + '<div class="dash-cap-head"><span class="chip">Live 读数 · 14 类</span>'
+    + '<div class="dash-cap-head"><span class="chip">Live 读数 · ' + esc(String(r.n_categories || cats.length)) + ' 类</span>'
     + '<span class="dash-cap-note">' + esc(String(d.name || '')) + ' · '
     + esc(String(r.n_categories || cats.length)) + ' 类</span>'
     + '<button type="button" class="readout-refresh">刷新</button></div>';
@@ -4080,7 +4080,7 @@ async function renderPackedCard(name) {
     const r = await api('/api/outputs/' + encodeURIComponent(name) + '/packed');
     const d = (r && r.packed) || {};
     const pl = d.process_ledger || {};
-    if (!pl.layers) return '';
+    if (!pl.layers && !(d.answer_hierarchy && Object.keys(d.answer_hierarchy).length)) return '';
     const soul = pl.soul || {};
     const rows = Object.entries(pl.layers).map(([k, v]) =>
       '<tr><td>' + esc(k) + '</td><td>' + esc(v.rounds || 0) + '</td>'
@@ -4103,6 +4103,35 @@ async function renderPackedCard(name) {
       || x.action === 'policy_frame_return'));
     const _maxDepth = _frames.reduce((m, x) => Math.max(m, Number(x.depth) || 0), 0);
     const _readout = await renderReadout(name);
+    const _ah = d.answer_hierarchy || {};
+    let _ahHtml = '';
+    if (_ah && _ah.schema) {
+      let _rows = '';
+      Object.keys(_ah.sublayers || {}).forEach(function (k) {
+        const x = _ah.sublayers[k] || {};
+        _rows += '<tr><td>' + esc(k) + '</td><td>' + esc(String(x.status || '-')) + '</td><td>'
+          + esc(String((x.answer || '').length)) + '</td><td>'
+          + esc(JSON.stringify(x.counts || {})) + '</td></tr>';
+      });
+      const _ra = _ah.route_answer || {};
+      const _ca = _ah.convergence_answer || {};
+      const _sa = _ah.stop_answer || {};
+      let _trace = (_ah.trace || []).slice(0, 20).map(function (x) {
+        return '<li>#' + esc(String(x.seq || '')) + ' [' + esc(String(x.layer || 'route'))
+          + '] ' + esc(String(x.action || '')) + (x.why ? (' — ' + esc(String(x.why))) : '') + '</li>';
+      }).join('');
+      _ahHtml = '<div class="muted" style="margin:10px 0 16px"><b>分层答案 / 过程轨迹</b>'
+        + '　来源 answer_hierarchy　事件 ' + esc(String(_ah.trace_n || 0)) + ' 条'
+        + '<table style="width:100%;margin-top:6px;border-collapse:collapse">'
+        + '<thead><tr><th>子层</th><th>状态</th><th>快照字数</th><th>计数</th></tr></thead><tbody>'
+        + _rows + '</tbody></table>'
+        + '<div style="margin-top:6px">路线答案：' + esc(String(_ra.status || '-')) + '　route='
+        + esc(String(_ra.route || '-')) + '　source=' + esc(String(_ra.answer_source || '-')) + '</div>'
+        + (Object.keys(_ca).length ? ('<div>收敛答案：' + esc(String(_ca.status || '-')) + '　ready=' + esc(String(_ca.answer_ready)) + '</div>') : '')
+        + (Object.keys(_sa).length ? ('<div>停止答案：' + esc(String(_sa.status || '-')) + '　source=' + esc(String(_sa.answer_source || '-')) + '</div>') : '')
+        + (_trace ? ('<ul style="margin:6px 0 0 18px">' + _trace + '</ul>') : '')
+        + '</div>';
+    }
     const _route = _ls.entry_policy
       ? ('<div class="muted" style="margin:6px 0 10px"><b>层调度（实际）</b>　'
          + esc(_ls.entry_policy) + ' ' + esc(_lg.start || '?') + '→' + esc(_lg.end || '?')
@@ -4130,7 +4159,7 @@ async function renderPackedCard(name) {
       + '<thead><tr><th>层</th><th>圈</th><th>标准</th><th>事实</th><th>依赖</th></tr></thead>'
       + '<tbody>' + rows + '</tbody></table>'
       + '<div style="margin-top:6px">历史回声：' + esc((rec.hits || []).map(h => h.run_id + '：' + h.answer).join('；') || '—') + '</div>'
-      + '</div>';
+      + '</div>' + _ahHtml;
   } catch (_) { return ''; }
 }
 

@@ -107,9 +107,10 @@ class LayerScheduler:
                                   self.dialectic_entry)
         self.enforce = bool(enforce)
         self.auto_jump_enabled = bool(auto_jump)
+        # 默认开启：任意层完成后按状态回跳；可用 DGTF_LAYER_REENTRY=0 关闭。
         self.auto_reentry_enabled = str(
-            os.environ.get("DGTF_LAYER_REENTRY", "0")).strip().lower() not in (
-                "0", "off", "false", "no", "")
+            os.environ.get("DGTF_LAYER_REENTRY", "1")).strip().lower() not in (
+                "0", "off", "false", "no")
         self.guard_path = _Path(guard_path) if guard_path else default_guard_path()
         self.guard = dict(guard if guard is not None else load_guard(self.guard_path))
         self.allow_relaxed = bool(allow_relaxed)

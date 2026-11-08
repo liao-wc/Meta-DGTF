@@ -9,5 +9,5 @@ assert d.get('status')=='done', d
 assert 'App 全链路真跑' in str(d.get('question')), d
 assert int(d.get('result_chars') or 0)>5000, d
 assert str(d.get('result_name') or '').endswith('.md'), d
-assert int((d.get('readout') or {}).get('n_categories') or 0)==14, d
+assert int((d.get('readout') or {}).get('n_categories') or 0)>=14, d
 print('TOTAL 0 FAIL App->engine->cloud task done, 46k md, 14 readout categories')

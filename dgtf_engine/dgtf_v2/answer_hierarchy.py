@@ -167,6 +167,12 @@ def build(result: dict) -> dict:
             ev(x.get("layer"), x.get("action") or "scheduler",
                x.get("why") or "", policy=x.get("policy") or "",
                enforced=bool(x.get("enforced")))
+    if subgoals:
+        ev(None, "subgoal_signal", "oracle 给出子目标 %d 条" % len(subgoals),
+           n=len(subgoals))
+    else:
+        ev(None, "subgoal_signal", "oracle 未给出子目标；按当前层状态继续选择",
+           n=0, signal="missing")
     for layer, ans in sublayers.items():
         ev(layer, "layer_answer", "层完成/观测时快照",
            answer_sha=ans["answer_sha"], counts=ans["counts"])
@@ -184,6 +190,8 @@ def build(result: dict) -> dict:
         "levels": ["sublayer", "subgoal", "route", "convergence", "stop"],
         "sublayers": sublayers,
         "subgoals": subgoals,
+        "subgoal_n": len(subgoals),
+        "subgoal_signal": "present" if subgoals else "missing",
         "route_answer": route_ans,
         "convergence_answer": convergence,
         "stop_answer": stop,
