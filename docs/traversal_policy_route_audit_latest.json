@@ -262,21 +262,7 @@
    ]
   },
   {
-   "pack": "run_20261106_141631_24476_249b0760_如何设计DeepSeekHarnes.packed.json",
-   "policy": "ascend",
-   "why": "默认保守",
-   "suggested_layers": [
-    "0",
-    "1"
-   ],
-   "cost_ref": 86830,
-   "actual_route": [
-    "1",
-    "0"
-   ]
-  },
-  {
-   "pack": "run_20261106_141559_6460_41900621_如何设计DeepSeekHarnes.packed.json",
+   "pack": "run_20261106_141212_15872_cf19efd2_DeepSeekHarness是什么.packed.json",
    "policy": "ascend",
    "why": "默认保守",
    "suggested_layers": [
@@ -290,6 +276,20 @@
     "1",
     "both",
     "all"
+   ]
+  },
+  {
+   "pack": "js_final_verify_规则如何影响创新.packed.json",
+   "policy": "ascend",
+   "why": "默认保守",
+   "suggested_layers": [
+    "0",
+    "1"
+   ],
+   "cost_ref": 86830,
+   "actual_route": [
+    "1",
+    "0"
    ]
   }
  ],

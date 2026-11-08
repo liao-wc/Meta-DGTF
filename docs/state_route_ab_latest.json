@@ -1,7 +1,7 @@
 {
  "schema": "dgtf.state_route_ab.v0",
  "n": 20,
- "skipped_layers_total": 3,
+ "skipped_layers_total": 5,
  "risk_rows": 0,
  "rows": [
   {
@@ -319,33 +319,34 @@
    "risks": []
   },
   {
-   "pack": "run_20261106_141631_24476_249b0760_如何设计DeepSeekHarnes.packed.json",
+   "pack": "run_20261106_141212_15872_cf19efd2_DeepSeekHarness是什么.packed.json",
+   "qtype": "fact",
+   "actual": [
+    "1",
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "selected": [
+    "1"
+   ],
+   "execution": [
+    "0",
+    "1"
+   ],
+   "skipped": [
+    "both",
+    "all"
+   ],
+   "risks": []
+  },
+  {
+   "pack": "js_final_verify_规则如何影响创新.packed.json",
    "qtype": "decision",
    "actual": [
     "1",
     "0"
-   ],
-   "selected": [
-    "all"
-   ],
-   "execution": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "skipped": [],
-   "risks": []
-  },
-  {
-   "pack": "run_20261106_141559_6460_41900621_如何设计DeepSeekHarnes.packed.json",
-   "qtype": "decision",
-   "actual": [
-    "1",
-    "0",
-    "1",
-    "both",
-    "all"
    ],
    "selected": [
     "all"
