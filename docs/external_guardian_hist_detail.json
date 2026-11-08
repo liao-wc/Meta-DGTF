@@ -1,0 +1,6 @@
+{
+  "ok": true,
+  "detail": "DSH Agent 总验证\n问题：A robe takes 2 bolts of blue fiber and half that much white fiber. How many bolts in total does it take? 只给最终数字。\n答案摘要：3 关键理由： 1. 题干给出蓝色纤维为 2 bolts，白色纤维为“half that much”，按通常语义应理解为白色是蓝色的一半，即 1 bolt；合计为 3 bolts。 2. 该判断依赖于“that much”直接指代前文蓝色纤维用量的常规读法，而不是指代未说明的其他数量。 3. 题干没有给出其他纤维、辅料、损耗或备用用量，因此在常规计算中不额外计入。 4. 材料部分为空，无法提供独立核验；上述结论仅依据题干语义成立，并非由材料事实支持。 未证前提：白色“half that much”确指蓝色用量的一半；一件 robe 只涉及蓝、白两种纤维；不存在未说明的损耗、备用或单位换算差异。\nrun_id：20261108_085323　时间：2026-11-08T08:53:59\n总验证：partial　权威：dsh_agent_guardian\n产物自评：未记录（历史记录）　历史记录生成于产物自评功能上线前，未保存自评。\n规则：fail　AI：solved　外部基准：ready\n总评语：AI双评与基准参考答案一致为3，但规则验证因答案字段缺失而失败，且基准strict_pass为false，三项未全部通过，尚不足以进入人类签署。\n综合评语\n针对问题「A robe takes 2 bolts of blue fiber and half that m」，答案摘要「3 关键理由： 1. 题干给出蓝色纤维为 2 bolts，白色纤维为“half that much」。DSH Agent 总验证 partial，自评 未记录。总验证检查规则、AI双评、外部基准的一致性；人类签署保留最终决定。",
+  "screenshot": "docs/external_guardian_hist_detail.png",
+  "note": "historical record 085323 shows answer excerpt and historical self-eval note"
+}

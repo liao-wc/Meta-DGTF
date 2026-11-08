@@ -173,8 +173,9 @@ def _guardian(q, ans, val):
                 "completed_at": time.strftime("%Y-%m-%dT%H:%M:%S")}
 
 
-def _record_guardian(q, run_id, g, val):
+def _record_guardian(q, run_id, g, val, ans=''):
     rec = {"schema": "dgtf.external_guardian.v1", "run_id": run_id, "question": q,
+           "answer_excerpt": str(ans or "")[:500],
            "status": g.get("status"), "reason": g.get("reason"),
            "authority": "dsh_agent_guardian", "completed_at": g.get("completed_at"),
            "validation_status": val.get("status"), "validation_authority": val.get("authority"),
@@ -240,7 +241,7 @@ def validate_at_generation(result: dict) -> dict:
     val["benchmark"] = bench
     g = _guardian(q, ans, val)
     val["guardian"] = g
-    _record_guardian(q, rid, g, val)
+    _record_guardian(q, rid, g, val, ans)
     val["external_validation_completed"] = g.get("status") in ("pass", "partial", "fail")
     val["completed_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
     if bench.get("status") == "ready":

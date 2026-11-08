@@ -7,6 +7,9 @@ latest=g.get('latest') or {}
 assert latest.get('status') in ('pass','partial','fail'), latest
 assert latest.get('authority')=='dsh_agent_guardian'
 assert (latest.get('self_eval') or {}).get('label') in ('solved','partial','unsolved'), latest.get('self_eval')
+assert latest.get('answer_excerpt'), 'guardian record answer excerpt missing'
+hist=json.loads((ROOT/'docs/external_guardian_hist_detail.json').read_text(encoding='utf-8'))
+assert hist.get('ok') and '历史记录' in hist.get('detail','')
 run=latest.get('run_id')
 assert run
 # guardian 完成后才创建人类签署请求
