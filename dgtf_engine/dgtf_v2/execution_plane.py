@@ -285,7 +285,7 @@ _NATIVE_PROMPTS = {
     ),
     "all": (
         "你是 V2 执行平面的元层生成器。只输出 JSON，不要解释。",
-        '{"closure":{"decision":"直接回答","actions":[],"not_do":[],'
+        '{"closure":{"decision":"<用一句话直接回答原问题，不要写占位词>","actions":[],"not_do":[],'
         '"residual_risks":[],"confidence":0.0,'
         '"what_would_change_my_mind":"..."},"rendered":"本层摘要"}',
     ),
@@ -382,7 +382,9 @@ class V2StandaloneLayerExecutor:
                     schema))
         raw = self.llm.call(system, user, 0.3, 1600, json_mode=True,
                             stage="v2_standalone_%s" % entry,
-                            cost_stage="v2_standalone_%s" % entry)
+                            cost_stage="v2_standalone_%s" % entry,
+                            images=ctx.get("images"),
+                            tools=ctx.get("tools"))
         data = _parse_json_obj(raw)
         view = {"entry": entry, "rounds_run": rounds, "rounds_cap": rounds,
                 "rendered": str(data.get("rendered") or data.get("synthesis") or
@@ -460,11 +462,12 @@ class V2ExecutionPlane:
         except Exception:  # noqa: BLE001
             pass
 
-    def run(self, plan: V2RunPlan, ctx_extra=None) -> V2RunResult:
+    def run(self, plan: V2RunPlan, ctx_extra=None,
+            initial_results=None) -> V2RunResult:
         if not plan.order:
             raise ValueError("V2RunPlan.order 不能为空")
-        results: dict[str, Any] = {}
-        order: list[str] = []
+        results: dict[str, Any] = dict(initial_results or {})
+        order: list[str] = list(results.keys())
         ctx = {
             "question": plan.question,
             "policy": plan.policy,
@@ -473,6 +476,8 @@ class V2ExecutionPlane:
         if isinstance(ctx_extra, dict):
             ctx.update(ctx_extra)
         for entry in plan.order:
+            if entry in results:
+                continue
             if not self._gate(entry, results):
                 continue
             rounds = plan.rounds_for(entry)

@@ -47,8 +47,32 @@ def run(question: str, cfg: dict, *, run_id: str = "") -> dict:
     if not q:
         raise ValueError("空题不跑")
     rid = str(run_id or datetime.now().strftime("%Y%m%d_%H%M%S"))
-    llm = V2LLM(cfg, ROOT)
+    llm = V2LLM(cfg, ROOT, thinking=str(cfg.get("_v2_thinking") or "disabled"))
     web = V2WebClient(cfg, llm, ROOT)
+    # 自动模式：输入驱动 plan（V2 mode_fusion）用于圈数/模式记录。
+    try:
+        from dgtf_v2.standalone_caps import auto_plan as _auto_plan
+        _auto = _auto_plan(q, cfg)
+    except Exception:  # noqa: BLE001
+        _auto = {}
+    _rounds_hint = 1
+    try:
+        _rh = str(((_auto.get("config") or {}).get("rounds_hint") or "")).strip()
+        if _rh:
+            _rounds_hint = max(1, min(4, int(_rh)))
+    except Exception:  # noqa: BLE001
+        _rounds_hint = 1
+    # 视觉：V2 原生 vision_input 预检（路径/URL 由 vision_input 处理）。
+    _images = cfg.get("_images") if isinstance(cfg.get("_images"), list) else []
+    _vision_text = ""
+    if _images:
+        try:
+            from dgtf_v2.vision_input import describe as _vdesc
+            _vision_text = _vdesc(llm, _images, q)
+            if _vision_text:
+                evidence_text = "【视觉预检】\n" + _vision_text[:3000]
+        except Exception:  # noqa: BLE001
+            _vision_text = ""
     hits = []
     fact_card = None
     fact_hint = ""
@@ -107,12 +131,24 @@ def run(question: str, cfg: dict, *, run_id: str = "") -> dict:
     except Exception:  # noqa: BLE001
         ls = None
     plan = V2RunPlan(question=q, order=order,
-                     rounds={e: 1 for e in set(order)},
+                     rounds={e: _rounds_hint for e in set(order)},
                      stop="four_layers_done", policy="dialectic")
+    _resume = {}
+    _resume_path = str(cfg.get("_resume_ckpt") or "")
+    if _resume_path:
+        try:
+            _rd = json.loads(Path(_resume_path).read_text(encoding="utf-8"))
+            if str(_rd.get("question") or "") == q and isinstance(_rd.get("views"), dict):
+                _resume = _rd["views"]
+                doc_resume_hint = {"path": _resume_path, "reused_layers": list(_resume)}
+        except Exception:  # noqa: BLE001
+            _resume = {}
     _executor = V2StandaloneLayerExecutor(llm)
     plane = V2ExecutionPlane(_executor, layer_scheduler=ls)
     out = plane.run(plan, ctx_extra={"evidence_text": evidence_text,
-                                    "fact_hint": fact_hint})
+                                    "fact_hint": fact_hint,
+                                    "images": _images},
+                    initial_results=_resume)
     views = dict(out.results)
     try:
         _p1 = _executor.pools.setdefault("1", {})
@@ -151,6 +187,7 @@ def run(question: str, cfg: dict, *, run_id: str = "") -> dict:
         "route": ["0", "1", "both", "all"],
         "rounds": dict(plan.rounds),
         "execution_plane": "v2",
+        "resume": _resume,
         "v2_execution": {
             "schema": out.schema, "execution_plane": "v2",
             "order": list(out.order), "rounds": dict(out.rounds),
@@ -179,6 +216,10 @@ def run(question: str, cfg: dict, *, run_id: str = "") -> dict:
                        "execution_plane": "v2_standalone"},
         "created_at": datetime.now().astimezone().isoformat(timespec="seconds"),
         "external_evidence": list(hits)[:20],
+        "retrieval": {"queries": list(queries),
+                      "urls": [str(h.get("url") or "") for h in hits if h.get("url")][:20]},
+        "vision": {"images": list(_images), "description": _vision_text},
+        "auto_mode": _auto,
         "web_usage": {"search_calls": int(getattr(web, "calls", 0) or 0),
                       "fetch_calls": int(getattr(web, "fetch_calls", 0) or 0),
                       "fails": int(getattr(web, "fails", 0) or 0)},
@@ -232,6 +273,20 @@ def run(question: str, cfg: dict, *, run_id: str = "") -> dict:
         doc["output_scheduler_mode"] = "hybrid"
     except Exception:  # noqa: BLE001
         pass
+    try:
+        _fc_gaps = list(((doc.get("fact_card") or {}).get("gaps")) or [])
+        _qflags = doc.setdefault("quality", {}).setdefault("flags", [])
+        for _g in _fc_gaps:
+            if str(_g) not in _qflags:
+                _qflags.append(str(_g))
+        doc["quality"]["flags_normalized"] = True
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        from dgtf_v2.standalone_caps import apply as _apply_caps
+        _apply_caps(doc, cfg)
+    except Exception as _cap_e:  # noqa: BLE001
+        doc["capabilities_error"] = "%s: %s" % (type(_cap_e).__name__, _cap_e)
     out_dir = Path(str((cfg.get("output") or {}).get("save_dir") or "outputs"))
     if not out_dir.is_absolute():
         out_dir = ROOT / out_dir

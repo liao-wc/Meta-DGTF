@@ -104,8 +104,10 @@ class V2WebClient:
 class V2LLM:
     """V2 原生 LLM 客户端；只做 chat + usage 记账。"""
 
-    def __init__(self, config: dict, root: Path | None = None):
+    def __init__(self, config: dict, root: Path | None = None,
+                 thinking: str | None = None):
         self.config = config
+        self.thinking = str(thinking or config.get("_v2_thinking") or "disabled").lower()
         api = (config.get("api") or {})
         env = _read_dotenv(root or Path.cwd())
         self.api_key = (str(api.get("key") or "") or
@@ -136,17 +138,38 @@ class V2LLM:
     def call(self, system: str, user: str, temperature: float = 0.6,
              max_tokens: int = 1600, json_mode: bool = False,
              stage: str | None = None, cost_stage: str | None = None,
-             **kwargs):
+             images=None, tools=None, tool_choice=None, **kwargs):
         self.total_calls += 1
+        _user = str(user or "")
+        if images:
+            _content = [{"type": "text", "text": _user}]
+            for _im in list(images or []):
+                if isinstance(_im, dict) and _im.get("url"):
+                    _content.append({"type": "image_url",
+                                     "image_url": {"url": str(_im["url"])}})
+                elif isinstance(_im, str) and _im:
+                    _content.append({"type": "image_url",
+                                     "image_url": {"url": _im}})
+            req_user = _content
+        else:
+            req_user = _user
         req = {
             "model": self.model,
             "messages": [{"role": "system", "content": str(system or "")},
-                         {"role": "user", "content": str(user or "")}],
+                         {"role": "user", "content": req_user}],
             "temperature": float(temperature),
             "max_tokens": int(max_tokens or 1600),
         }
+        if tools:
+            req["tools"] = list(tools)
+            if tool_choice:
+                req["tool_choice"] = tool_choice
         if json_mode:
             req["response_format"] = {"type": "json_object"}
+        if self.thinking in ("on", "enabled", "true", "1"):
+            req["extra_body"] = {"thinking": {"type": "enabled"}}
+        elif self.thinking in ("off", "disabled", "false", "0"):
+            req["extra_body"] = {"thinking": {"type": "disabled"}}
         resp = self._get_client().chat.completions.create(**req)
         content = ""
         try:

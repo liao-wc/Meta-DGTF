@@ -44,6 +44,14 @@ scheduler:
     execution_plane: "native"
     # [B 收口] standalone V2：跳过 V1 MetaDGTF/preflight/layer runner。
     standalone_native: true
+    capabilities:
+      auto_mode: true
+      choice_solver: true
+      external_validation: true
+      human_signoff: true
+      eml: true
+      checkpoint: true
+      quality_audit: true
     eml_path: dgtf_memory/v2_events.jsonl
     contract_gate: warn
     allow_anon: false
