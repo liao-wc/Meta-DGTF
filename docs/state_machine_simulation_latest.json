@@ -1,11 +1,11 @@
 {
   "schema": "dgtf.state_machine_simulation.v1",
-  "ts": "2026-11-05 13:03:26",
+  "ts": "2026-11-08 21:18:49",
   "ok": true,
   "n": 20000,
   "failed": 0,
   "contracts": 12,
-  "wall_s": 0.712,
+  "wall_s": 0.862,
   "routes": {
     "descend": 2,
     "ascend": 2,

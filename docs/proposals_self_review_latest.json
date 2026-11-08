@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ts": 1794127289.0224588,
+ "ts": 1794148547.6421666,
  "pending": 54,
  "statuses": {
   "closed": 54
@@ -31,7 +31,7 @@
    "triage": "observe",
    "knowledge_url": "https://www.semanticscholar.org/paper/Behind-EvoMap%3A-Characterizing-a-Self-Evolving-Ye-Zhang/79d914007c9bf0077db7b35c8a7ea789371acf2e#1",
    "action": "作为架构/论文观察，不直接落地",
-   "reviewed_at": 1794127288.8353453,
+   "reviewed_at": 1794148547.5234504,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -47,7 +47,7 @@
    "triage": "observe",
    "knowledge_url": "https://www.thepaper.cn/newsdetail_forward_34397259",
    "action": "作为架构/论文观察，不直接落地",
-   "reviewed_at": 1794127288.8460164,
+   "reviewed_at": 1794148547.5258758,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -63,7 +63,7 @@
    "triage": "observe",
    "knowledge_url": "https://github.com/holny/Agent-Harness-Develop-Book#7",
    "action": "作为架构/论文观察，不直接落地",
-   "reviewed_at": 1794127288.8582866,
+   "reviewed_at": 1794148547.527785,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -79,7 +79,7 @@
    "triage": "observe",
    "knowledge_url": "https://www.semanticscholar.org/paper/Evolve-as-a-Team%3A-Collaborative-Self-Evolution-for-Hao-Wang/28eb59cd5d1043063371af07bf6b14d5d839b5b9#1",
    "action": "作为架构/论文观察，不直接落地",
-   "reviewed_at": 1794127288.8603537,
+   "reviewed_at": 1794148547.5295613,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -95,7 +95,7 @@
    "triage": "observe",
    "knowledge_url": "https://www.npmjs.com/package/@gm-hz/dsh-dag-workflow?activeTab=dependencies#1",
    "action": "作为架构/论文观察，不直接落地",
-   "reviewed_at": 1794127288.869971,
+   "reviewed_at": 1794148547.5320215,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -111,7 +111,7 @@
    "triage": "observe",
    "knowledge_url": "https://export.arxiv.org/abs/2610.30742",
    "action": "",
-   "reviewed_at": 1794127288.8719625,
+   "reviewed_at": 1794148547.534129,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -127,7 +127,7 @@
    "triage": "observe",
    "knowledge_url": "https://news.qiniu.com/archives/1792635794807",
    "action": "",
-   "reviewed_at": 1794127288.8741174,
+   "reviewed_at": 1794148547.5359886,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -143,7 +143,7 @@
    "triage": "evaluate",
    "knowledge_url": "https://export.arxiv.org/abs/2606.25191",
    "action": "离线评估模型自适应评估，先看成本与判定一致性",
-   "reviewed_at": 1794127288.8766994,
+   "reviewed_at": 1794148547.5380874,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -159,7 +159,7 @@
    "triage": "observe",
    "knowledge_url": "http://chinaaet.cn/article/3000181633",
    "action": "作为架构/论文观察，不直接落地",
-   "reviewed_at": 1794127288.887433,
+   "reviewed_at": 1794148547.540611,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -175,7 +175,7 @@
    "triage": "evaluate",
    "knowledge_url": "https://www.zhiding.cn/models/2026/1022/3203200.shtml",
    "action": "评估模型升级对质量/成本的影响，不在质量收口期切换",
-   "reviewed_at": 1794127288.8896234,
+   "reviewed_at": 1794148547.542531,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -191,7 +191,7 @@
    "triage": "observe",
    "knowledge_url": "https://developer.aliyun.com/article/1756780#1",
    "action": "作为架构/论文观察，不直接落地",
-   "reviewed_at": 1794127288.8979864,
+   "reviewed_at": 1794148547.545195,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -207,7 +207,7 @@
    "triage": "observe",
    "knowledge_url": "https://github.com/yuema137/scientific-eval-environments/blob/main/zh/works/co-evolution-agentic-systems-survey.md#1",
    "action": "作为架构/论文观察，不直接落地",
-   "reviewed_at": 1794127288.8996305,
+   "reviewed_at": 1794148547.5481973,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -223,7 +223,7 @@
    "triage": "observe",
    "knowledge_url": "https://export.arxiv.org/abs/2610.28069",
    "action": "",
-   "reviewed_at": 1794127288.9014144,
+   "reviewed_at": 1794148547.551331,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -239,7 +239,7 @@
    "triage": "actionable",
    "knowledge_url": "https://ieeexplore.ieee.org/document/11627351",
    "action": "在上下文压缩处做 A/B，观察 token 降幅与答案质量",
-   "reviewed_at": 1794127288.903171,
+   "reviewed_at": 1794148547.5538673,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -255,7 +255,7 @@
    "triage": "observe",
    "knowledge_url": "https://developer.aliyun.com/article/1778414",
    "action": "作为架构/论文观察，不直接落地",
-   "reviewed_at": 1794127288.9116888,
+   "reviewed_at": 1794148547.556143,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -271,7 +271,7 @@
    "triage": "observe",
    "knowledge_url": "https://hub-assets-cache.baai.ac.cn/view/57692",
    "action": "",
-   "reviewed_at": 1794127288.9133248,
+   "reviewed_at": 1794148547.558021,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -287,7 +287,7 @@
    "triage": "observe",
    "knowledge_url": "https://dl.acm.org/doi/10.1145/3841358.3841413",
    "action": "",
-   "reviewed_at": 1794127288.91492,
+   "reviewed_at": 1794148547.5599897,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -303,7 +303,7 @@
    "triage": "observe",
    "knowledge_url": "",
    "action": "",
-   "reviewed_at": 1794127288.9174573,
+   "reviewed_at": 1794148547.5619028,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -319,7 +319,7 @@
    "triage": "observe",
    "knowledge_url": "https://ieeexplore.ieee.org/document/11744490",
    "action": "",
-   "reviewed_at": 1794127288.919126,
+   "reviewed_at": 1794148547.5637505,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -335,7 +335,7 @@
    "triage": "observe",
    "knowledge_url": "https://ojs.aaai.org/index.php/AAAI/article/view/37190",
    "action": "作为架构/论文观察，不直接落地",
-   "reviewed_at": 1794127288.920671,
+   "reviewed_at": 1794148547.5657063,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -351,7 +351,7 @@
    "triage": "observe",
    "knowledge_url": "https://nw.eastday.com/zq/zh/20261103/a1a94f3866cb01e56beaceb76ac18821.html",
    "action": "作为架构/论文观察，不直接落地",
-   "reviewed_at": 1794127288.9284568,
+   "reviewed_at": 1794148547.567876,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -367,7 +367,7 @@
    "triage": "observe",
    "knowledge_url": "https://www.semanticscholar.org/paper/Evolve-as-a-Team%3A-Collaborative-Self-Evolution-for-Hao-Wang/28eb59cd5d1043063371af07bf6b14d5d839b5b9/figure/8#1",
    "action": "作为架构/论文观察，不直接落地",
-   "reviewed_at": 1794127288.9304018,
+   "reviewed_at": 1794148547.5697486,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -383,7 +383,7 @@
    "triage": "evaluate",
    "knowledge_url": "https://hb.dzwww.com/p/p6gB9SxFxf.html",
    "action": "评估模型升级对质量/成本的影响，不在质量收口期切换",
-   "reviewed_at": 1794127288.9323297,
+   "reviewed_at": 1794148547.5717678,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -399,7 +399,7 @@
    "triage": "observe",
    "knowledge_url": "https://export.arxiv.org/abs/2610.31062",
    "action": "",
-   "reviewed_at": 1794127288.9341214,
+   "reviewed_at": 1794148547.5738404,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -415,7 +415,7 @@
    "triage": "observe",
    "knowledge_url": "https://browse-export.arxiv.org/abs/2610.20003",
    "action": "",
-   "reviewed_at": 1794127288.9357066,
+   "reviewed_at": 1794148547.575644,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -431,7 +431,7 @@
    "triage": "observe",
    "knowledge_url": "https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/architecture/2026-06-21-bounded-llm-request-recovery.zh.md#1",
    "action": "作为架构/论文观察，不直接落地",
-   "reviewed_at": 1794127288.9461558,
+   "reviewed_at": 1794148547.5774462,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -447,7 +447,7 @@
    "triage": "observe",
    "knowledge_url": "https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.1-rc.1",
    "action": "作为架构/论文观察，不直接落地",
-   "reviewed_at": 1794127288.9479818,
+   "reviewed_at": 1794148547.5792563,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -463,7 +463,7 @@
    "triage": "observe",
    "knowledge_url": "https://www.semanticscholar.org/paper/SAGE%3A-Multi-Agent-Self-Evolution-for-LLM-Reasoning-Peng-Zhu/fa21ca43763302c94a44039da6e77e256d951346/figure/11#1",
    "action": "作为架构/论文观察，不直接落地",
-   "reviewed_at": 1794127288.9500232,
+   "reviewed_at": 1794148547.5813916,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -479,7 +479,7 @@
    "triage": "observe",
    "knowledge_url": "https://ar5iv.labs.arxiv.org/html/2507.21046v3#8#5",
    "action": "作为架构/论文观察，不直接落地",
-   "reviewed_at": 1794127288.951965,
+   "reviewed_at": 1794148547.5832324,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -495,7 +495,7 @@
    "triage": "evaluate",
    "knowledge_url": "https://ieeexplore.ieee.org/document/11619898",
    "action": "离线评估学习式 RAG 编排，不直接替换线上调度",
-   "reviewed_at": 1794127288.954093,
+   "reviewed_at": 1794148547.5850942,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -511,7 +511,7 @@
    "triage": "observe",
    "knowledge_url": "https://api-docs.deepseek.com/updates.md",
    "action": "作为架构/论文观察，不直接落地",
-   "reviewed_at": 1794127288.9558027,
+   "reviewed_at": 1794148547.5873523,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -527,7 +527,7 @@
    "triage": "observe",
    "knowledge_url": "https://export.arxiv.org/abs/2610.31276",
    "action": "",
-   "reviewed_at": 1794127288.9576585,
+   "reviewed_at": 1794148547.589664,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -543,7 +543,7 @@
    "triage": "evaluate",
    "knowledge_url": "https://api-docs.deepseek.com/news/news261017/?ref=aisecret.us",
    "action": "评估模型升级对质量/成本的影响，不在质量收口期切换",
-   "reviewed_at": 1794127288.9599094,
+   "reviewed_at": 1794148547.5915647,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -559,7 +559,7 @@
    "triage": "observe",
    "knowledge_url": "https://aihub.caict.ac.cn/codes/deepseek-ai/deepseek-harness#1",
    "action": "作为架构/论文观察，不直接落地",
-   "reviewed_at": 1794127288.961657,
+   "reviewed_at": 1794148547.5942113,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -575,7 +575,7 @@
    "triage": "observe",
    "knowledge_url": "https://www.deepseek.com/harness/",
    "action": "作为架构/论文观察，不直接落地",
-   "reviewed_at": 1794127288.969774,
+   "reviewed_at": 1794148547.596233,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -591,7 +591,7 @@
    "triage": "observe",
    "knowledge_url": "https://www.semanticscholar.org/paper/Beyond-Individual-Intelligence%3A-Surveying-Failure-Qi-Ma/d21d7c4ad376376a642b8de193efb032b72fc9ab#1",
    "action": "",
-   "reviewed_at": 1794127288.971824,
+   "reviewed_at": 1794148547.598042,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -607,7 +607,7 @@
    "triage": "observe",
    "knowledge_url": "https://search.arxiv.org/paper.jsp?r=2610.10787",
    "action": "",
-   "reviewed_at": 1794127288.9737456,
+   "reviewed_at": 1794148547.5998378,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -623,7 +623,7 @@
    "triage": "observe",
    "knowledge_url": "https://api-docs.deepseek.com/zh-cn/news/news260821/",
    "action": "仅图片附件场景评估，暂不接主链路",
-   "reviewed_at": 1794127288.9754732,
+   "reviewed_at": 1794148547.6017635,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -639,7 +639,7 @@
    "triage": "observe",
    "knowledge_url": "https://browse-export.arxiv.org/abs/2610.11030",
    "action": "",
-   "reviewed_at": 1794127288.977189,
+   "reviewed_at": 1794148547.6044955,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -655,7 +655,7 @@
    "triage": "observe",
    "knowledge_url": "http://news.cnr.cn/native/gd/kx/20261102/t20261102_527860134.shtml",
    "action": "作为架构/论文观察，不直接落地",
-   "reviewed_at": 1794127288.9790583,
+   "reviewed_at": 1794148547.6073573,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -671,7 +671,7 @@
    "triage": "evaluate",
    "knowledge_url": "https://www.deepseek.com/news/",
    "action": "评估模型升级对质量/成本的影响，不在质量收口期切换",
-   "reviewed_at": 1794127288.980902,
+   "reviewed_at": 1794148547.610196,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -687,7 +687,7 @@
    "triage": "observe",
    "knowledge_url": "https://export.arxiv.org/abs/2610.31034",
    "action": "",
-   "reviewed_at": 1794127288.982611,
+   "reviewed_at": 1794148547.6122472,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -703,7 +703,7 @@
    "triage": "observe",
    "knowledge_url": "https://ieeexplore.ieee.org/document/11565018#1",
    "action": "作为架构/论文观察，不直接落地",
-   "reviewed_at": 1794127288.9843004,
+   "reviewed_at": 1794148547.6142597,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -719,7 +719,7 @@
    "triage": "observe",
    "knowledge_url": "https://developer.aliyun.com/article/1779161",
    "action": "作为架构/论文观察，不直接落地",
-   "reviewed_at": 1794127288.9935122,
+   "reviewed_at": 1794148547.6163838,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -735,7 +735,7 @@
    "triage": "observe",
    "knowledge_url": "http://cq.people.com.cn/n2/2026/1025/c367668-41731850.html",
    "action": "",
-   "reviewed_at": 1794127288.9954774,
+   "reviewed_at": 1794148547.618507,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -751,7 +751,7 @@
    "triage": "observe",
    "knowledge_url": "https://export.arxiv.org/pdf/2610.23892#1#4#1",
    "action": "",
-   "reviewed_at": 1794127288.997173,
+   "reviewed_at": 1794148547.6206048,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -767,7 +767,7 @@
    "triage": "evaluate",
    "knowledge_url": "https://baike.baidu.com/item/DeepSeek%20V4.1%20Flash-1017/69444174?bst=1793141788.5f605f1722dd6f37#1",
    "action": "评估模型升级对质量/成本的影响，不在质量收口期切换",
-   "reviewed_at": 1794127288.9990723,
+   "reviewed_at": 1794148547.62273,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -783,7 +783,7 @@
    "triage": "observe",
    "knowledge_url": "https://m.cnstock.com/commonDetail/759632",
    "action": "作为架构/论文观察，不直接落地",
-   "reviewed_at": 1794127289.0009816,
+   "reviewed_at": 1794148547.6247988,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -799,7 +799,7 @@
    "triage": "observe",
    "knowledge_url": "https://www.sciencedirect.com/science/article/pii/S2666651026000033#3",
    "action": "作为架构/论文观察，不直接落地",
-   "reviewed_at": 1794127289.0026405,
+   "reviewed_at": 1794148547.6266787,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -815,7 +815,7 @@
    "triage": "observe",
    "knowledge_url": "https://hub-assets-cache.baai.ac.cn/paper/604259f8-a166-41c9-8deb-f74f99fc54a2#other_highlights",
    "action": "",
-   "reviewed_at": 1794127289.0042782,
+   "reviewed_at": 1794148547.6291876,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -831,7 +831,7 @@
    "triage": "observe",
    "knowledge_url": "https://arxiv.org/pdf/2610.30429#1",
    "action": "作为架构/论文观察，不直接落地",
-   "reviewed_at": 1794127289.0060093,
+   "reviewed_at": 1794148547.6317604,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -847,7 +847,7 @@
    "triage": "observe",
    "knowledge_url": "https://xplorestaging.ieee.org/document/11519194",
    "action": "仅图片附件场景评估，暂不接主链路",
-   "reviewed_at": 1794127289.0077684,
+   "reviewed_at": 1794148547.6339915,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -863,7 +863,7 @@
    "triage": "observe",
    "knowledge_url": "https://mp.weixin.qq.com/s/Ws4KU1Gqyv0Us1v0bqF4fg",
    "action": "作为架构/论文观察，不直接落地",
-   "reviewed_at": 1794127289.0171115,
+   "reviewed_at": 1794148547.6366994,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -879,7 +879,7 @@
    "triage": "observe",
    "knowledge_url": "https://www.semanticscholar.org/paper/SAGE%3A-Multi-Agent-Self-Evolution-for-LLM-Reasoning-Peng-Zhu/fa21ca43763302c94a44039da6e77e256d951346/figure/4#1",
    "action": "作为架构/论文观察，不直接落地",
-   "reviewed_at": 1794127289.019122,
+   "reviewed_at": 1794148547.6386774,
    "source": "agent_daemon_knowledge"
   }
  ]

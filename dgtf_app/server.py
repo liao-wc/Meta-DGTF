@@ -58,7 +58,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.4.1"
+APP_VERSION = "2.4.2"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -3608,7 +3608,16 @@ def _dsh_guard_loop(stop_event):
             busy = True
         now = _t.time()
         rec["last_tick"] = now
-        rec["last_session_id"] = _dsh_current_session_id() if not busy else rec.get("last_session_id", "")
+        # DSH RPC 可能返回 4xx/超时；这一行曾在 try 之外 ⇒ 线程被异常打死。
+        # 会话 ID 只是读数，失败不能终止守护循环。
+        if not busy:
+            try:
+                rec["last_session_id"] = _dsh_current_session_id()
+            except Exception as _dsh_sid_err:
+                rec["last_session_id_error"] = "%s: %s" % (
+                    type(_dsh_sid_err).__name__, _dsh_sid_err)
+        else:
+            rec["last_session_id"] = rec.get("last_session_id", "")
         _interval = max(60, int(rec.get("interval") or 7200))
         if not rec.get("last_dispatch_at"):
             rec["last_dispatch_at"] = now
