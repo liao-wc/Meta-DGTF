@@ -38,6 +38,7 @@ def main() -> int:
     ap.add_argument("--max-tokens", type=int, default=0)
     ap.add_argument("--max-wall", type=float, default=0.0)
     ap.add_argument("--history-file", default="")
+    ap.add_argument("--model", default="")
     args = ap.parse_args()
     try:
         from meta_dgtf_agent.autonomous import run_autonomous, run_dry, WorkspaceTools
@@ -46,7 +47,8 @@ def main() -> int:
             return 0
         from dgtf_v2.runtime import V2LLM, V2WebClient
         config = {
-            "api": {"timeout": 120, "max_retries": 1},
+            "api": {"timeout": 120, "max_retries": 1,
+                    "default_model": (args.model or "deepseek-flash")},
             "web_search": {"enabled": True, "backend": "deepseek",
                            "timeout_seconds": 25},
             "scheduler": {"v2": {"prompt_chain": False, "layer_internal": False}},

@@ -13,7 +13,7 @@ let dgtfAgentBusy = false;
 let dgtfAgentStreaming = false;
 let dgtfAgentRunId = '';
 let dgtfAgentSession = '';
-let dgtfAgentCfg = {mode: 'super', backend: 'dry', permission: 'workspace-write', rounds: 1, max_steps: 8, max_tokens: 80000, max_wall_seconds: 300};
+let dgtfAgentCfg = {mode: 'super', model: 'deepseek-flash', backend: 'dry', permission: 'workspace-write', rounds: 1, max_steps: 8, max_tokens: 80000, max_wall_seconds: 300};
 let dshSession = "";
 let dshCurrent = null;
 let dshAttachTaskId = null;
@@ -1570,6 +1570,7 @@ async function loadDgtfAgentConfig(force) {
 function fillDgtfAgentConfig() {
   const set = function (sel, v) { const el = $(sel); if (el) el.value = String(v == null ? '' : v); };
   set('#dgtf-agent-backend', dgtfAgentCfg.backend || 'dry');
+  set('#dgtf-agent-model', dgtfAgentCfg.model || 'deepseek-flash');
   set('#dgtf-agent-permission', dgtfAgentCfg.permission || 'workspace-write');
   set('#dgtf-agent-max-steps', dgtfAgentCfg.max_steps || 8);
   set('#dgtf-agent-rounds', dgtfAgentCfg.rounds || 1);
@@ -1587,6 +1588,7 @@ async function saveDgtfAgentConfig() {
       method: 'POST', headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({
         backend: val('#dgtf-agent-backend'),
+        model: val('#dgtf-agent-model') || 'deepseek-flash',
         permission: val('#dgtf-agent-permission') || 'workspace-write',
         max_steps: Number(val('#dgtf-agent-max-steps') || 8),
         rounds: Number(val('#dgtf-agent-rounds') || 1),
