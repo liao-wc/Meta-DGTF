@@ -2,7 +2,7 @@
 
 ## 版本
 
-- Agent：V0.10.35
+- Agent：V0.10.38
 - App：2.4.9
 - Engine：V2.4.1
 - 能力：51 features / 78 tools
@@ -33,7 +33,9 @@
 - 重复编辑幂等：new_text 已存在时跳过，防止后缀叠加。
 - 复核门禁：明确负向结论才阻断。
 - App 2.4.3：request_queue_size=256，64/128/256/512 会话并发通过。
-- MCP Sampling/Elicitation：真实服务端验收；App 2.4.11 支持交互式 accept/decline；CLI 默认安全拒绝。
+- 缓存路径归一化（单元 PASS，真实跨阶段命中仍 0）
+
+MCP Sampling/Elicitation：真实服务端验收；App 2.4.11 支持交互式 accept/decline；CLI 默认安全拒绝。
 
 ## 已知缺口
 

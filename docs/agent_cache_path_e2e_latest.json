@@ -1,0 +1,14 @@
+{
+ "schema": "meta_dgtf_agent.cache_path_e2e.v1",
+ "ts": "2026-11-10T06:52:00+08:00",
+ "unit_test": "test_tool_cache_path_forms PASS",
+ "real_task": {
+  "session_id": "cache2-9b672cd9",
+  "status": "done",
+  "tokens": 35757,
+  "calls": 7,
+  "cache_hits": 0,
+  "note": "相对路径 + 绝对路径两次 read_file，仍未命中跨阶段缓存"
+ },
+ "conclusion": "path 归一化单元测试通过；真实多阶段缓存共享仍为0，说明缓存未在阶段执行器间生效，待后续定位。"
+}
