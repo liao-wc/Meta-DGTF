@@ -106,6 +106,15 @@ POST /api/agent/team/run {backend: v2, question: 1+1等于几？}
 → answer 标准算术下答案为 2
 ~~~
 
+## 一键自检
+
+~~~bash
+python scripts/agent_app_live_check.py --base https://127.0.0.1:8765
+python scripts/agent_app_live_check.py --base https://127.0.0.1:8765 --v2
+~~~
+
+自检只读检查 health / /agent / 入口 / CSRF / dry 团队；加 --v2 才产生真实 LLM 调用。
+
 ## 已知限制
 
 - App 控制台为同步请求；真实 v2 可能等待数十秒。
