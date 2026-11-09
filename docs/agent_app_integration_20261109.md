@@ -120,9 +120,9 @@ POST /api/agent/team/run {backend: v2, question: 1+1等于几？}
 
 - 主仓集成提交 00a2796（当前已是祖先）。
 - app-chain 独立验收 task-4：5/5 PASS，0 FAIL（旧独立控制台验收基线）。
-- gates 独立验收 task-6：fidelity gate 395 PASS / 0 FAIL / ok=true，工作树精确还原。
-- 当前主仓 HEAD：见 git log。
-- 对话框内接入已完成 Edge 无头 E2E：输入框按钮 / 对话页输出 / Agent 面板配置框 / 无独立控制台入口全部 PASS。
+- gates 独立验收 task-6 / task-8：fidelity gate 395 PASS / 0 FAIL / ok=true，工作树精确还原。
+- task-8 对应 HEAD 4aa14fe；当前 UI 选中模式提交为 31584a4，App 健康报当前 HEAD。
+- 对话框内接入 Edge 无头 E2E：6/6 PASS（按钮选中 / 输入后发送 / 对话页输出 / Agent 面板配置框 / 无独立控制台入口）。
 
 ### 对话框 UI E2E
 
