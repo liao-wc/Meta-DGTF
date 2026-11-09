@@ -1,0 +1,11 @@
+{
+ "schema": "meta_dgtf_agent.ocr_language_e2e.v1",
+ "ts": "2026-11-10T07:34:00+08:00",
+ "session_id": "ocrlang-d0e3c302",
+ "task": "ocr_image language en-US",
+ "status": "done",
+ "tokens": 26611,
+ "calls": 6,
+ "has_hello": true,
+ "note": "en-US OCR 引擎不可用时回退 zh-Hans-CN，仍识别 HELLO OCR 123；language 参数链路通过。"
+}

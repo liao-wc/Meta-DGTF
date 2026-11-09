@@ -1,3 +1,9 @@
+【App 2.4.39（2026-11-10，PATCH · OCR 语言选项）】
+【主题】App 2.4.38 → 2.4.39：ocr_image language 参数。
+【改动】Agent V0.10.43；语言不可用回退用户配置。
+【验证】OCR 语言测试 PASS；Agent 103 PASS；App 版本一致性 PASS；E2E 8/8。
+【回滚】移除 language 参数；缓存串回退 2.4.38。
+
 【App 2.4.38（2026-11-10，PATCH · 定时任务预算）】
 【主题】App 2.4.37 → 2.4.38：定时任务预算 8 步/4 工具/60000 tokens/180s。
 【改动】避免真实 v2 写任务因 token 不足 blocked。
