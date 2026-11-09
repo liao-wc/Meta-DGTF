@@ -43,11 +43,23 @@ def _clip(s, n=4000):
 
 
 class WorkspaceTools:
-    def __init__(self, root, permission="workspace-write", search_fn=None):
+    def __init__(self, root, permission="workspace-write", search_fn=None,
+                 approval_fn=None):
         self.root = Path(root).resolve()
         self.permission = str(permission or "workspace-write")
         self.search_fn = search_fn
+        self.approval_fn = approval_fn
         self.calls = 0
+
+    def _ask(self, tool, args):
+        if self.permission != "approval":
+            return True
+        if self.approval_fn is None:
+            return False
+        try:
+            return bool(self.approval_fn(tool, args))
+        except Exception:  # noqa: BLE001
+            return False
 
     def _safe(self, rel: str) -> Path:
         p = (self.root / str(rel or ".")).resolve()
@@ -173,6 +185,8 @@ class WorkspaceTools:
     def _write(self, args):
         if self.permission == "read-only":
             return {"ok": False, "error": "write_denied_read_only"}
+        if not self._ask("write_file", args):
+            return {"ok": False, "error": "approval_denied"}
         p = self._safe(args.get("path") or "")
         content = str(args.get("content") or "")
         if len(content.encode("utf-8")) > 200000:
@@ -185,6 +199,8 @@ class WorkspaceTools:
     def _edit(self, args):
         if self.permission == "read-only":
             return {"ok": False, "error": "edit_denied_read_only"}
+        if not self._ask("edit_file", args):
+            return {"ok": False, "error": "approval_denied"}
         p = self._safe(args.get("path") or "")
         if not p.is_file():
             return {"ok": False, "error": "not_a_file"}
@@ -246,6 +262,8 @@ class WorkspaceTools:
     def _shell(self, args):
         if self.permission == "read-only":
             return {"ok": False, "error": "shell_denied_read_only"}
+        if not self._ask("run_shell", args):
+            return {"ok": False, "error": "approval_denied"}
         cmd = str(args.get("command") or "").strip()
         if not cmd:
             return {"ok": False, "error": "empty_command"}
@@ -301,12 +319,13 @@ def _msg_field(obj, key, default=None):
 
 
 class AutonomousPhaseExecutor:
-    def __init__(self, llm, tools, task, emit, max_tool_steps=6):
+    def __init__(self, llm, tools, task, emit, max_tool_steps=6, role=""):
         self.llm = llm
         self.tools = tools
         self.task = task
         self.emit = emit or (lambda ev: None)
         self.max_tool_steps = max(1, int(max_tool_steps or 6))
+        self.role = str(role or "")
 
     def _tool_list(self):
         return self.tools.specs()
@@ -315,17 +334,18 @@ class AutonomousPhaseExecutor:
         from .contracts import StepResult
         phase = str(step.step_id)
         self.emit({"type": "phase", "phase": phase, "status": "start",
-                   "title": PHASE_TITLES.get(phase, phase)})
+                   "title": PHASE_TITLES.get(phase, phase),
+                   "subagent": self.role or phase})
         t0 = time.time()
         before_tokens = int(getattr(self.llm, "total_tokens", 0) or 0)
         messages = [
             {"role": "system", "content":
-                "你是 Meta-DGTF 通用自主 Agent，当前在 V2 四层架构的 %s 层（%s）。"
+                "你是 Meta-DGTF Super Agent 的 %s 子 Agent，当前在 V2 四层架构的 %s 层（%s）。"
                 "工作区根目录：%s。权限：%s。"
                 "遵守：只操作工作区；绝不读取/泄露 .env、密钥、凭据；禁止 git push、"
                 "git reset --hard、删除工作区；需要用户确认的危险动作先说明。"
                 "可用工具时优先用工具获得事实，再写结论。最终用简体中文回答。"
-                % (phase, PHASE_TITLES.get(phase, phase),
+                % (self.role or phase, phase, PHASE_TITLES.get(phase, phase),
                    self.tools.root, self.tools.permission)},
             {"role": "user", "content":
                 "任务：%s\n本层要求：%s\n当前 carry：%s"
@@ -337,14 +357,25 @@ class AutonomousPhaseExecutor:
         ok = True
         err = ""
         for i in range(self.max_tool_steps):
-            try:
-                msg = self.llm.chat(messages, temperature=0.2,
-                                    max_tokens=1000, tools=self._tool_list(),
-                                    tool_choice="auto")
-            except Exception as exc:  # noqa: BLE001
-                ok = False
-                err = "%s: %s" % (type(exc).__name__, exc)
-                self.emit({"type": "error", "phase": phase, "error": err})
+            msg = None
+            for _attempt in range(2):
+                try:
+                    msg = self.llm.chat(messages, temperature=0.2,
+                                        max_tokens=1000, tools=self._tool_list(),
+                                        tool_choice="auto")
+                    break
+                except Exception as exc:  # noqa: BLE001
+                    _s = "%s: %s" % (type(exc).__name__, exc)
+                    _retryable = ("invalid JSON" in _s or "tool input" in _s.lower())
+                    if _attempt == 0 and _retryable:
+                        self.emit({"type": "retry", "phase": phase,
+                                   "reason": "tool_input_json_invalid"})
+                        continue
+                    ok = False
+                    err = _s
+                    self.emit({"type": "error", "phase": phase, "error": err})
+                    break
+            if ok is False and msg is None:
                 break
             content = str(_msg_field(msg, "content", "") or "").strip()
             calls = _msg_field(msg, "tool_calls", None) or []
@@ -398,7 +429,8 @@ class AutonomousPhaseExecutor:
 
 def run_dry(task, tools, emit):
     """dry 自主模式：真实走工具与阶段事件，但不调用 LLM。"""
-    emit({"type": "start", "task": task, "backend": "dry"})
+    emit({"type": "start", "task": task, "backend": "dry", "agent": "super",
+          "subagents": 4})
     emit({"type": "phase", "phase": "0", "status": "start", "title": PHASE_TITLES["0"]})
     files = tools.call("list_files", {"limit": 20})
     emit({"type": "tool_call", "phase": "0", "tool": "list_files",
@@ -424,7 +456,7 @@ def run_dry(task, tools, emit):
     emit({"type": "phase", "phase": "both", "status": "done",
           "summary": "验证完成", "tokens": 0, "wall_s": 0})
     emit({"type": "phase", "phase": "all", "status": "start", "title": PHASE_TITLES["all"]})
-    answer = "dry 自主 Agent 已完成四层流程；工作区文件数与 README 读取均成功。"
+    answer = "dry Super Agent 已完成四层流程；工作区文件数与 README 读取均成功。"
     emit({"type": "text", "phase": "all", "text": answer})
     emit({"type": "phase", "phase": "all", "status": "done",
           "summary": answer, "tokens": 0, "wall_s": 0})
@@ -435,25 +467,33 @@ def run_dry(task, tools, emit):
 
 def run_autonomous(task, llm, root, emit, permission="workspace-write",
                    max_steps=8, max_tokens=0, max_wall_seconds=0.0,
-                   max_tool_steps=6, history=None, search_fn=None):
+                   max_tool_steps=6, history=None, search_fn=None,
+                   approval_fn=None):
     from .team import StatefulChainTeam
-    tools = WorkspaceTools(root, permission=permission, search_fn=search_fn)
+    tools = WorkspaceTools(root, permission=permission, search_fn=search_fn,
+                           approval_fn=approval_fn)
     if llm is None:
         return run_dry(task, tools, emit)
     emit({"type": "start", "task": task, "backend": "v2",
-          "permission": permission, "root": str(tools.root)})
+          "permission": permission, "root": str(tools.root),
+          "agent": "super", "subagents": 4})
     hist = list(history or [])[-8:]
     hist_txt = ""
     for h in hist:
         if isinstance(h, dict) and h.get("task"):
             hist_txt += "\n[历史] 用户：%s\n[历史] 助手：%s" % (
                 str(h.get("task"))[:800], str(h.get("final") or "")[:1200])
-    phase_exec = AutonomousPhaseExecutor(llm, tools, task + hist_txt, emit,
-                                         max_tool_steps=max_tool_steps)
+    phase_execs = {}
+    for _phase in PHASES:
+        _tools = WorkspaceTools(root, permission=permission,
+                                search_fn=search_fn, approval_fn=approval_fn)
+        phase_execs[_phase] = AutonomousPhaseExecutor(
+            llm, _tools, task + hist_txt, emit, max_tool_steps=max_tool_steps,
+            role="%s子Agent" % _phase)
     import tempfile
     ckpt = Path(tempfile.gettempdir()) / ("meta_agent_auto_%d.json" % int(time.time() * 1000))
     team = StatefulChainTeam(
-        {p: phase_exec for p in PHASES},
+        phase_execs,
         rounds=1, max_steps=max(4, int(max_steps or 8)),
         max_tokens=max(0, int(max_tokens or 0)),
         max_wall_seconds=max(0.0, float(max_wall_seconds or 0)),

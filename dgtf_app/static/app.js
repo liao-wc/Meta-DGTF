@@ -6,14 +6,14 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c =>
 
 let dshMode = false;
 let dshViewActive = false;  // 只有显式发起/打开 DSH 会话后才切进 DSH 视图
-let dgtfAgentViewActive = false;  // DGTF-Agent 结果占用对话展开页时，普通任务轮询不得覆盖
+let dgtfAgentViewActive = false;  // Super Agent 结果占用对话展开页时，普通任务轮询不得覆盖
 let dgtfAgentMode = false;        // 选中后：输入问题 → 发送才运行
 let dgtfAgentCfgLoaded = false;
 let dgtfAgentBusy = false;
 let dgtfAgentStreaming = false;
 let dgtfAgentRunId = '';
 let dgtfAgentSession = '';
-let dgtfAgentCfg = {mode: 'autonomous', backend: 'dry', permission: 'workspace-write', rounds: 1, max_steps: 8, max_tokens: 80000, max_wall_seconds: 300};
+let dgtfAgentCfg = {mode: 'super', backend: 'dry', permission: 'workspace-write', rounds: 1, max_steps: 8, max_tokens: 80000, max_wall_seconds: 300};
 let dshSession = "";
 let dshCurrent = null;
 let dshAttachTaskId = null;
@@ -1093,7 +1093,7 @@ function bindRlBarDrag() {
 function renderTasks() {
   const box = $('#runlog');
   if (!box) return;
-  if (dgtfAgentViewActive) return;  // DGTF-Agent 结果占用展开页时，普通任务轮询不覆盖
+  if (dgtfAgentViewActive) return;  // Super Agent 结果占用展开页时，普通任务轮询不覆盖
   if (dshMode && dshViewActive) { renderDshView(); return; }  // 仅已打开 DSH 视图时隔离普通模式
   const ids = Object.keys(taskData);
   /* 看归档会话时，taskData 可能是空的 —— 这时仍有内容要渲染（那次会话的日志） */
@@ -1553,9 +1553,9 @@ function onRunBtn() {
   startRun();
 }
 
-/* ── DGTF-Agent：输入框旁按钮触发，结果直接展开在 App 对话页内 ─────────
-   后端：POST /api/agent/team/run（dry / v2）
-   配置：Agent 面板「DGTF-Agent 配置」→ GET/POST /api/agent/config
+/* ── Super Agent：输入框旁按钮触发，结果直接展开在 App 对话页内 ─────────
+   后端：POST /api/agent/autonomous/stream（dry / v2）
+   配置：Agent 面板「Super Agent 配置」→ GET/POST /api/agent/config
    不打开独立控制台；不接管 V1 主链。 */
 async function loadDgtfAgentConfig(force) {
   if (dgtfAgentCfgLoaded && !force) return dgtfAgentCfg;
@@ -1569,7 +1569,6 @@ async function loadDgtfAgentConfig(force) {
 
 function fillDgtfAgentConfig() {
   const set = function (sel, v) { const el = $(sel); if (el) el.value = String(v == null ? '' : v); };
-  set('#dgtf-agent-mode', dgtfAgentCfg.mode || 'autonomous');
   set('#dgtf-agent-backend', dgtfAgentCfg.backend || 'dry');
   set('#dgtf-agent-permission', dgtfAgentCfg.permission || 'workspace-write');
   set('#dgtf-agent-max-steps', dgtfAgentCfg.max_steps || 8);
@@ -1587,7 +1586,6 @@ async function saveDgtfAgentConfig() {
     const r = await api('/api/agent/config', {
       method: 'POST', headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({
-        mode: val('#dgtf-agent-mode') || 'autonomous',
         backend: val('#dgtf-agent-backend'),
         permission: val('#dgtf-agent-permission') || 'workspace-write',
         max_steps: Number(val('#dgtf-agent-max-steps') || 8),
@@ -1601,7 +1599,7 @@ async function saveDgtfAgentConfig() {
     dgtfAgentCfgLoaded = true;
     fillDgtfAgentConfig();
     if (msg) msg.textContent = '已保存：' + dgtfAgentCfg.mode + ' / ' + dgtfAgentCfg.backend + ' / ' + dgtfAgentCfg.permission;
-    if (typeof agentLogAction === 'function') agentLogAction('DGTF-Agent配置', dgtfAgentCfg.mode + ' / ' + dgtfAgentCfg.backend + ' / ' + dgtfAgentCfg.permission, true);
+    if (typeof agentLogAction === 'function') agentLogAction('Super Agent配置', dgtfAgentCfg.mode + ' / ' + dgtfAgentCfg.backend + ' / ' + dgtfAgentCfg.permission, true);
   } catch (e) {
     if (msg) msg.textContent = '保存失败：' + e.message;
   } finally {
@@ -1688,13 +1686,13 @@ function showDgtfAgentShell(question) {
   document.body.classList.add('stage-run');
   const q = $('#rl-question'); if (q) q.textContent = question;
   const meta = $('#rl-meta');
-  if (meta) meta.textContent = 'DGTF-Agent · ' + (dgtfAgentCfg.backend || 'dry') + ' · 四子 Agent + 总 Agent';
+  if (meta) meta.textContent = 'Super Agent · ' + (dgtfAgentCfg.backend || 'dry') + ' · 四子 Agent + 总 Agent';
   const bd = $('#rl-badge');
   if (bd) { bd.className = 'badge running'; bd.textContent = '运行中'; }
   const retry = $('#rl-retry'); if (retry) retry.classList.add('hidden');
   const earlier = $('#rl-earlier'); if (earlier) earlier.classList.add('hidden');
   const files = $('#rl-files'); if (files) files.innerHTML = '';
-  body.innerHTML = '<div class="rl-lane rl-boot"><div class="rl-lane-head">DGTF-Agent · 运行中</div>'
+  body.innerHTML = '<div class="rl-lane rl-boot"><div class="rl-lane-head">Super Agent · 运行中</div>'
     + '<div class="rl-line"><span class="rl-txt">运行中…（dry 秒级；v2 真实 LLM 可能需要数十秒）</span></div></div>';
   body.dataset.html = body.innerHTML;
   body.scrollTop = 0;
@@ -1717,10 +1715,10 @@ function renderDgtfAgentResult(question, d) {
   const bd = $('#rl-badge');
   if (bd) { bd.className = 'badge ' + (ok ? 'done' : 'running'); bd.textContent = ok ? '完成' : (total.status || '运行结束'); }
   const meta = $('#rl-meta');
-  if (meta) meta.textContent = 'DGTF-Agent · ' + (d.backend || 'dry') + ' · '
+  if (meta) meta.textContent = 'Super Agent · ' + (d.backend || 'dry') + ' · '
     + (team.rounds || 1) + ' 轮 · ' + (usage.calls ? ('calls ' + usage.calls + ' / tokens ' + usage.tokens) : 'dry');
   let html = '<div class="rl-lane rl-boot">'
-    + '<div class="rl-lane-head">DGTF-Agent · 四子 Agent + 总 Agent</div>'
+    + '<div class="rl-lane-head">Super Agent · 四子 Agent + 总 Agent</div>'
     + '<div class="rl-round">状态机结果</div>'
     + '<div class="rl-line"><span class="rl-lab">状态：</span><span class="rl-txt">' + esc(total.status || '-') + '</span></div>'
     + '<div class="rl-line"><span class="rl-lab">停止：</span><span class="rl-txt">' + esc(total.stop_reason || '-') + '</span></div>'
@@ -1762,7 +1760,7 @@ function autoEvent(ev, box, st) {
     st.sessionId = ev.session_id || st.sessionId || '';
     st.runId = ev.run_id || st.runId || '';
   } else if (ev.type === 'start') {
-    autoAdd(box, 'rl-round', '自主 Agent 启动 · ' + (ev.backend || '') + ' · 工作区 ' + (ev.root || ''));
+    autoAdd(box, 'rl-round', 'Super Agent 启动 · ' + (ev.backend || '') + ' · 工作区 ' + (ev.root || ''));
   } else if (ev.type === 'phase') {
     if (ev.status === 'start') {
       autoAdd(box, 'rl-round', '阶段 ' + ev.phase + ' · ' + (ev.title || '') + ' …');
@@ -1781,6 +1779,22 @@ function autoEvent(ev, box, st) {
       + (out.length > 1200 ? out.slice(0, 1200) + '…' : out)
       + (ev.error ? (' · ' + ev.error) : '');
     autoAdd(box, 'rl-line', line);
+  } else if (ev.type === 'approval_required') {
+    const row = document.createElement('div');
+    row.className = 'rl-line';
+    row.textContent = '⚠ 需要审批：' + (ev.tool || '') + ' ' + JSON.stringify(ev.args || {});
+    const ok = document.createElement('button');
+    ok.className = 'ghost';
+    ok.textContent = '批准';
+    const no = document.createElement('button');
+    no.className = 'ghost';
+    no.textContent = '拒绝';
+    ok.onclick = function () { approveDgtfAgent(st, ev.approval_id, true, row); };
+    no.onclick = function () { approveDgtfAgent(st, ev.approval_id, false, row); };
+    row.appendChild(ok);
+    row.appendChild(no);
+    box.appendChild(row);
+    const sc0 = $('#runlog-body'); if (sc0) sc0.scrollTop = sc0.scrollHeight;
   } else if (ev.type === 'error') {
     autoAdd(box, 'rl-line', '错误：' + (ev.error || ev.text || ''));
     st.error = ev.error || 'error';
@@ -1798,11 +1812,34 @@ function autoEvent(ev, box, st) {
   }
 }
 
+
+async function approveDgtfAgent(st, approvalId, approve, row) {
+  const key = (st && (st.runId || st.sessionId)) || dgtfAgentRunId || dgtfAgentSession;
+  try {
+    const csrf = await ensureCsrf();
+    const r = await fetch('/api/agent/autonomous/approve', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'X-CSRF-Token': csrf},
+      body: JSON.stringify({session_id: key, run_id: (st && st.runId) || '',
+                            approval_id: approvalId, approve: !!approve})
+    });
+    const d = await r.json();
+    if (row) {
+      row.textContent = (approve ? '✓ 已批准：' : '✗ 已拒绝：') + (approvalId || '');
+    }
+    if (typeof agentLogAction === 'function') {
+      agentLogAction('Super Agent审批', (approve ? '批准 ' : '拒绝 ') + (approvalId || '') + (d && d.ok ? '' : '（未找到运行）'), !!(d && d.ok));
+    }
+  } catch (e) {
+    if (row) row.textContent = '审批发送失败：' + e.message;
+  }
+}
+
 async function startAutonomousRun(question, cfg) {
   showDgtfAgentShell(question);
   const body = $('#runlog-body');
   if (!body) return;
-  body.innerHTML = '<div class="rl-lane rl-boot"><div class="rl-lane-head">DGTF-Agent · 通用自主 Agent</div><div id="auto-events"></div></div>';
+  body.innerHTML = '<div class="rl-lane rl-boot"><div class="rl-lane-head">Super Agent · 四子 Agent + 总控</div><div id="auto-events"></div></div>';
   const box = document.getElementById('auto-events');
   const st = {tools: 0, tokens: 0, calls: 0, final: '', status: 'running',
               done: false, error: '', sessionId: '', runId: ''};
@@ -1858,7 +1895,7 @@ async function startAutonomousRun(question, cfg) {
           if (ss) ss.value = dgtfAgentSession;
         }
         if (st.runId) dgtfAgentRunId = st.runId;
-        if (meta) meta.textContent = 'DGTF-Agent · 自主 · ' + (st.status || 'running')
+        if (meta) meta.textContent = 'Super Agent · ' + (st.status || 'running')
           + ' · 工具 ' + st.tools + ' · tokens ' + (st.tokens || 0);
       }
     }
@@ -1868,13 +1905,13 @@ async function startAutonomousRun(question, cfg) {
     if (!st.done && !st.error) st.status = 'done';
     const bd = $('#rl-badge');
     if (bd) { bd.className = 'badge ' + (st.error ? 'done' : 'done'); bd.textContent = st.error ? '失败' : '完成'; }
-    if (meta) meta.textContent = 'DGTF-Agent · 自主 · ' + (st.status || 'done')
+    if (meta) meta.textContent = 'Super Agent · ' + (st.status || 'done')
       + ' · 工具 ' + st.tools + ' · tokens ' + (st.tokens || 0);
     if (typeof agentLogAction === 'function') {
-      agentLogAction('DGTF-Agent自主', (st.error ? '失败：' + st.error : '完成'), !st.error);
+      agentLogAction('Super Agent', (st.error ? '失败：' + st.error : '完成'), !st.error);
     }
   } catch (e) {
-    autoAdd(box, 'rl-line', '自主 Agent 失败：' + (e.message || String(e)));
+    autoAdd(box, 'rl-line', 'Super Agent 失败：' + (e.message || String(e)));
     const bd = $('#rl-badge'); if (bd) { bd.className = 'badge done'; bd.textContent = '失败'; }
   } finally {
     dgtfAgentStreaming = false;
@@ -1895,9 +1932,9 @@ async function cancelDgtfAgent(st) {
       body: JSON.stringify({session_id: key, run_id: dgtfAgentRunId || key})
     });
     const d = await r.json();
-    if (typeof agentLogAction === 'function') agentLogAction('DGTF-Agent停止', d && d.ok ? '已取消' : '未找到运行中任务', !!(d && d.ok));
+    if (typeof agentLogAction === 'function') agentLogAction('Super Agent停止', d && d.ok ? '已取消' : '未找到运行中任务', !!(d && d.ok));
   } catch (e) {
-    if (typeof agentLogAction === 'function') agentLogAction('DGTF-Agent停止', '失败：' + e.message, false);
+    if (typeof agentLogAction === 'function') agentLogAction('Super Agent停止', '失败：' + e.message, false);
   }
 }
 
@@ -1909,37 +1946,17 @@ async function startDgtfAgentRun(question) {
   dgtfAgentBusy = true;
   try {
     await loadDgtfAgentConfig(false);
-    const cfg = dgtfAgentCfg;
-    if ((cfg.mode || 'autonomous') === 'autonomous') {
-      await startAutonomousRun(question, cfg);
-      return;
-    }
-    showDgtfAgentShell(question);
-    const q = $('#question');
-    if (q) { q.value = ''; q.style.height = ''; }
-    const r = await api('/api/agent/team/run', {
-      method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({
-        question: question,
-        backend: cfg.backend || 'dry',
-        rounds: Number(cfg.rounds || 1),
-        max_tokens: Number(cfg.max_tokens || 0),
-        max_wall_seconds: Number(cfg.max_wall_seconds || 0)
-      })
-    });
-    if (!r || !r.ok) throw new Error((r && r.error) || 'Agent 运行失败');
-    renderDgtfAgentResult(question, r);
-    if (typeof agentLogAction === 'function') agentLogAction('DGTF-Agent', '完成：' + ((r.team || {}).total || {}).status, true);
+    await startAutonomousRun(question, dgtfAgentCfg);
   } catch (e) {
     const body = $('#runlog-body');
     if (body) {
-      body.innerHTML = '<div class="rl-lane rl-boot"><div class="rl-lane-head">DGTF-Agent · 运行失败</div>'
+      body.innerHTML = '<div class="rl-lane rl-boot"><div class="rl-lane-head">Super Agent · 运行失败</div>'
         + '<div class="rl-line"><span class="rl-txt">' + esc(e.message || String(e)) + '</span></div>'
-        + '<div class="rl-line"><span class="rl-txt">检查 Agent 面板的 DGTF-Agent 配置；dry 无需凭据，v2 需要本机 .env。</span></div></div>';
+        + '<div class="rl-line"><span class="rl-txt">检查 Agent 面板的 Super Agent 配置；dry 无需凭据，v2 需要本机 .env。</span></div></div>';
       body.dataset.html = body.innerHTML;
     }
     const bd = $('#rl-badge'); if (bd) { bd.className = 'badge running'; bd.textContent = '失败'; }
-    if (typeof agentLogAction === 'function') agentLogAction('DGTF-Agent', '失败：' + e.message, false);
+    if (typeof agentLogAction === 'function') agentLogAction('Super Agent', '失败：' + e.message, false);
   } finally {
     dgtfAgentBusy = false;
     updateRlBar();
@@ -2245,7 +2262,7 @@ function setDgtfAgentMode(on) {
   if (dgtfAgentMode) {
     if (dshMode) toggleDshMode(false);
     agentTaskMode = false;
-    if (q) applyPlaceholder('DGTF-Agent：输入问题后按回车/发送键运行（结果展开在当前对话页）', false);
+    if (q) applyPlaceholder('Super Agent：输入问题后按回车/发送键运行（结果展开在当前对话页）', false);
   } else if (!dshMode) {
     if (q) applyPlaceholder(Q_PLACEHOLDER, false);
   }

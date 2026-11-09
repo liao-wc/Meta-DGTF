@@ -22,7 +22,7 @@ _LOCK = threading.Lock()
 _AUTO_ACTIVE = {}
 _AUTO_LOCK = threading.Lock()
 DEFAULT_CONFIG = {
-    "mode": "autonomous",
+    "mode": "super",
     "backend": "dry",
     "permission": "workspace-write",
     "rounds": 1,
@@ -73,10 +73,10 @@ def load_config() -> dict:
                 cfg.update(raw)
     except Exception:  # noqa: BLE001
         pass
-    cfg["mode"] = str(cfg.get("mode") if cfg.get("mode") in ("autonomous", "team") else "autonomous")
+    cfg["mode"] = "super"
     cfg["backend"] = str(cfg.get("backend") if cfg.get("backend") in ("dry", "v2") else "dry")
     cfg["permission"] = str(cfg.get("permission") if cfg.get("permission") in
-                            ("read-only", "workspace-write", "danger-full-access")
+                            ("read-only", "workspace-write", "danger-full-access", "approval")
                             else "workspace-write")
     cfg["rounds"] = max(1, min(6, int(cfg.get("rounds") or 1)))
     cfg["max_steps"] = max(1, min(32, int(cfg.get("max_steps") or 8)))
@@ -88,12 +88,10 @@ def load_config() -> dict:
 def save_config(updates: dict) -> dict:
     cfg = load_config()
     updates = updates or {}
-    if "mode" in updates and updates.get("mode") in ("autonomous", "team"):
-        cfg["mode"] = updates["mode"]
     if "backend" in updates and updates.get("backend") in ("dry", "v2"):
         cfg["backend"] = updates["backend"]
     if "permission" in updates and updates.get("permission") in (
-            "read-only", "workspace-write", "danger-full-access"):
+            "read-only", "workspace-write", "danger-full-access", "approval"):
         cfg["permission"] = updates["permission"]
     for key, lo, hi, cast in (("rounds", 1, 6, int),
                               ("max_steps", 1, 32, int),
@@ -247,6 +245,23 @@ def list_sessions(limit: int = 20) -> list:
     return rows[:max(1, min(100, int(limit or 20)))]
 
 
+def approve_autonomous(key: str, approval_id: str, approve: bool) -> bool:
+    import json as _json
+    key = str(key or "")
+    with _AUTO_LOCK:
+        proc = _AUTO_ACTIVE.get(key)
+    if proc is None or proc.stdin is None:
+        return False
+    try:
+        proc.stdin.write(_json.dumps({"approval_id": str(approval_id or ""),
+                                      "approve": bool(approve)},
+                                     ensure_ascii=False) + "\n")
+        proc.stdin.flush()
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def cancel_autonomous(key: str) -> bool:
     key = str(key or "")
     with _AUTO_LOCK:
@@ -301,6 +316,7 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = ""):
     yield {"type": "session", "session_id": sid, "run_id": rid}
     try:
         proc = subprocess.Popen(cmd, cwd=str(ROOT), env=env,
+                                stdin=subprocess.PIPE,
                                 stdout=subprocess.PIPE,
                                 stderr=subprocess.DEVNULL,
                                 text=True, encoding="utf-8", errors="replace",
@@ -347,6 +363,8 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = ""):
         try:
             if proc is not None and proc.stdout is not None:
                 proc.stdout.close()
+            if proc is not None and proc.stdin is not None:
+                proc.stdin.close()
         except Exception:  # noqa: BLE001
             pass
         if final_text:

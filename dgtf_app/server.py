@@ -58,6 +58,7 @@ ing代表进行态、过程、生成、变化；
   POST /api/agent/team/run            → 运行四子 Agent + 总 Agent（App 对话框内）
   POST /api/agent/autonomous/stream   → 通用自主 Agent 事件流（App 对话框内）
   POST /api/agent/autonomous/cancel   → 取消当前自主 Agent
+  POST /api/agent/autonomous/approve  → 批准/拒绝危险工具调用
 
 启动： python dgtf_app/server.py [--port 8765] [--verbose]
        python dgtf_app/server.py --lan                 # 同一局域网可访问（**无口令**，谁都能操作）
@@ -10421,6 +10422,16 @@ class Handler(BaseHTTPRequestHandler):
                                         "error": "%s: %s" % (type(_exc).__name__, _exc)})
                 return
             except Exception as _exc:
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/autonomous/approve":
+            try:
+                from agent_console import approve_autonomous as _agent_approve
+                _payload = self._read_json() or {}
+                _key = str(_payload.get("session_id") or _payload.get("run_id") or "")
+                _aid = str(_payload.get("approval_id") or "")
+                _ok = _agent_approve(_key, _aid, bool(_payload.get("approve")))
+                return self._json({"ok": _ok, "key": _key, "approval_id": _aid})
+            except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/autonomous/cancel":
             try:

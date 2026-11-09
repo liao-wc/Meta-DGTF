@@ -26,13 +26,13 @@ GET  /api/agent/sessions/<id>
 
 ## 交互
 
-1. 点输入框旁的 DGTF-Agent 按钮，按钮选中（高亮）。
+1. 点输入框旁的 Super Agent 按钮，按钮选中（高亮）。
 2. 输入任务/问题。
 3. 按回车 / 发送键运行，App 展开对话页。
-4. 默认 autonomous 模式：四层状态机 + LLM 工具循环，过程（阶段/工具调用/工具结果/最后答案）实时流入对话页。
+4. Super Agent：V2 四层状态机总控 + 0/1/both/all 四个子 Agent；每个子 Agent 独立 LLM 工具循环，过程（阶段/工具调用/工具结果/最后答案）实时流入对话页。
    - 同一会话连续发送会携带最近历史（多轮）。
    - 运行中可点「停止 Agent」取消。
-5. 配置可切回 team 模式（四子 Agent 单轮团队）。
+5. 只有 Super Agent 一个模式，不再暴露 team 模式。
 6. 结果直接显示：
    - 阶段进度（0/1/both/all）
    - 工具调用与工具结果
@@ -40,9 +40,9 @@ GET  /api/agent/sessions/<id>
    - 完整 JSON（team 模式）
 7. Agent 面板 → DGTF-Agent 配置：
    - 会话选择：新会话 / 历史会话恢复
-   - 模式 autonomous / team
+   - 模式：Super Agent（唯一）
    - dry / v2 后端
-   - 权限 read-only / workspace-write / danger-full-access
+   - 权限 read-only / workspace-write / danger-full-access / approval
    - 最大步数
    - 会话历史选择/新会话
    - team 轮次 1–6
@@ -107,7 +107,7 @@ python -m unittest dgtf_app.test_agent_console -v
 
 ~~~text
 GET /api/health             200
-GET /api/agent/team/health  200 version=V0.2.3
+GET /api/agent/team/health  200 version=V0.3.0
 GET /api/agent/config       200
 GET /                       200 含 pill-dgtf-agent 与 dgtf-agent-config-btn
 ~~~
@@ -187,6 +187,7 @@ python scripts/sync_agent_engine_snapshot.py
 - 真实 v2 联网搜索已实测：web_search 调 DeepSeek 搜索，返回官方 API Docs/新闻等来源 URL，并继续 fetch_url 读取原文。
 - 自主 Agent 默认 dry，真实 v2 会产生 LLM 成本。
 - 自主模式已支持停止按钮与会话历史；恢复运行尚未做 UI。
+- 工具参数 JSON 非法时，Super Agent 自动重试一次；仍失败则记录错误，不破坏主链。
 - 工具权限仅限工作区与基础命令；尚无工具审批 UI。
 - 尚未达到 DSH 的完整多轮会话、审批 UI、浏览器自动化与全量工具生态。
 - 状态机无张力时会跳过 both/all，这是 V1 式门控行为，不是失败。
