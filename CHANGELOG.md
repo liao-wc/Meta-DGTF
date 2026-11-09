@@ -1,3 +1,9 @@
+【App 2.4.16（2026-11-10，PATCH · cron 定时）】
+【主题】App 2.4.15 → 2.4.16：定时任务支持 5 字段 cron。
+【改动】mode=cron；*、*/n、list、range；App 输入 cron */5 * * * *。
+【验证】cron 下一次计算 PASS；App 版本一致性 PASS；Super Agent E2E 8/8。
+【回滚】移除 cron 模式；缓存串回退 2.4.15。
+
 【App 2.4.15（2026-11-10，PATCH · 每日定时）】
 【主题】App 2.4.14 → 2.4.15：定时任务支持每日固定时间。
 【改动】mode interval/daily；at_time HH:MM；App 输入 daily 06:30；保留 dry/read-only、并发 3、错过补偿。

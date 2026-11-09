@@ -32,7 +32,56 @@ def list_schedules():
         return _load()
 
 
+def _cron_field(spec, lo, hi):
+    spec = str(spec or "*").strip()
+    out = set()
+    for part in spec.split(","):
+        part = part.strip()
+        if not part:
+            continue
+        step = 1
+        if "/" in part:
+            part, step_s = part.split("/", 1)
+            try:
+                step = max(1, int(step_s))
+            except Exception:
+                step = 1
+        if part == "*":
+            vals = range(lo, hi + 1)
+        elif "-" in part:
+            a, b = part.split("-", 1)
+            vals = range(int(a), int(b) + 1)
+        else:
+            vals = [int(part)]
+        for v in vals:
+            if lo <= v <= hi:
+                out.add(v)
+    return out or set(range(lo, hi + 1))
+
+
+def _cron_next(expr, base, limit_days=370):
+    parts = str(expr or "").split()
+    if len(parts) != 5:
+        raise ValueError("cron must have 5 fields: m h dom mon dow")
+    mins = _cron_field(parts[0], 0, 59)
+    hours = _cron_field(parts[1], 0, 23)
+    doms = _cron_field(parts[2], 1, 31)
+    months = _cron_field(parts[3], 1, 12)
+    dows = _cron_field(parts[4].replace("7", "0"), 0, 6)
+    t = int(base // 60 * 60) + 60
+    for _ in range(int(limit_days) * 24 * 60):
+        lt = time.localtime(t)
+        if (lt.tm_min in mins and lt.tm_hour in hours and lt.tm_mday in doms
+                and lt.tm_mon in months and (lt.tm_wday + 1) % 7 in dows):
+            return float(t)
+        t += 60
+    raise ValueError("cron next run not found")
+
+
 def _next_run(row, base=None):
+    base = float(base if base is not None else time.time())
+    if str(row.get("mode") or "") == "cron":
+        return _cron_next(str(row.get("cron") or ""), base)
     base = float(base if base is not None else time.time())
     if str(row.get("mode") or "") == "daily":
         at = str(row.get("at_time") or "06:00")
@@ -50,7 +99,7 @@ def _next_run(row, base=None):
 
 
 def add_schedule(task, interval_seconds=3600, backend="dry",
-                 permission="read-only", mode="interval", at_time=""):
+                 permission="read-only", mode="interval", at_time="", cron=""):
     task = str(task or "").strip()
     if not task:
         return {"ok": False, "error": "empty_task"}
@@ -60,11 +109,14 @@ def add_schedule(task, interval_seconds=3600, backend="dry",
         interval = 3600
     sid = "sch-" + uuid.uuid4().hex[:10]
     now = time.time()
-    mode = "daily" if str(mode or "") == "daily" else "interval"
+    mode = str(mode or "interval")
+    if mode not in ("interval", "daily", "cron"):
+        mode = "interval"
     at_time = str(at_time or "").strip()
+    cron = str(cron or "").strip()
     row = {"id": sid, "task": task[:4000], "interval_seconds": interval,
            "backend": str(backend or "dry"), "permission": str(permission or "read-only"),
-           "mode": mode, "at_time": at_time,
+           "mode": mode, "at_time": at_time, "cron": cron,
            "enabled": True, "created_at": now,
            "last_run_at": None, "last_status": "", "last_run_file": "",
            "missed_runs": 0, "last_missed_at": None}

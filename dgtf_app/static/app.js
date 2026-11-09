@@ -1695,13 +1695,15 @@ async function loadDgtfAgentSchedules() {
     }).join('\n');
     const task = prompt(text + '\n\n新增任务（留空只查看/删除）：');
     if (task) {
-      const sec = prompt('间隔秒数（最小 60）或 daily HH:MM（如 daily 06:30）', '3600');
+      const sec = prompt('间隔秒数、daily HH:MM 或 cron 表达式（如 cron */5 * * * *）', '3600');
       if (sec) {
-        let mode = 'interval', atTime = '', interval = Number(sec) || 3600;
+        let mode = 'interval', atTime = '', cronExpr = '', interval = Number(sec) || 3600;
         const dm = String(sec).match(/^daily\s+(\d{1,2}:\d{2})$/i);
+        const cm = String(sec).match(/^cron\s+(.+)$/i);
         if (dm) { mode = 'daily'; atTime = dm[1]; interval = 86400; }
+        if (cm) { mode = 'cron'; cronExpr = cm[1].trim(); interval = 60; }
         d = await api('/api/agent/schedules', {method:'POST',headers:{'Content-Type':'application/json'},
-          body: JSON.stringify({task: task, interval_seconds: interval, mode: mode, at_time: atTime})});
+          body: JSON.stringify({task: task, interval_seconds: interval, mode: mode, at_time: atTime, cron: cronExpr})});
         if (!d || !d.ok) { if (msg) msg.textContent = '定时任务新增失败：' + JSON.stringify(d && d.error || d); return; }
         rows = (d.schedule ? rows.concat([d.schedule]) : rows);
       }
