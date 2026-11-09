@@ -399,6 +399,7 @@ class TestAutonomous(unittest.TestCase):
             out = tools.call("transcribe_audio", {"path": "s.wav", "language": "en-US"})
             self.assertTrue(out.get("ok"), out)
             self.assertTrue(str(out.get("output") or "").strip(), out)
+            self.assertIn("low_confidence", out)
         finally:
             tools.close()
 
