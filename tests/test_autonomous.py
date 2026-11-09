@@ -317,6 +317,21 @@ class TestAutonomous(unittest.TestCase):
             tools.close()
             srv.shutdown()
 
+    def test_browser_pdf(self):
+        root = Path(tempfile.mkdtemp())
+        changed = []
+        tools = WorkspaceTools(root, "workspace-write", changed=changed)
+        try:
+            nav = tools.call("browser_navigate", {"url": "data:text/html,<html><body><h1>PDF</h1></body></html>"})
+            self.assertTrue(nav["ok"])
+            got = tools.call("browser_pdf", {"path": "out.pdf"})
+            self.assertTrue(got["ok"], got)
+            raw = (root / "out.pdf").read_bytes()
+            self.assertTrue(raw.startswith(b"%PDF"))
+            self.assertTrue(any(x.get("op") == "pdf" for x in changed))
+        finally:
+            tools.close()
+
     def test_git_add_commit(self):
         import subprocess
         root = Path(tempfile.mkdtemp())
