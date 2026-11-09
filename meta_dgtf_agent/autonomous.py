@@ -42,6 +42,80 @@ def _clip(s, n=4000):
     return s if len(s) <= n else s[:n] + "…<truncated>"
 
 
+class BrowserSession:
+    """Lazy persistent headless Edge session for one sub-agent."""
+
+    def __init__(self):
+        self.drv = None
+
+    def _ensure(self):
+        if self.drv is not None:
+            return self.drv
+        from selenium import webdriver
+        from selenium.webdriver.edge.options import Options
+        opts = Options()
+        edge = os.getenv("DGTF_EDGE") or r"C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"
+        if Path(edge).is_file():
+            opts.binary_location = edge
+        for a in ("--headless=new", "--ignore-certificate-errors",
+                  "--disable-gpu", "--no-sandbox", "--disable-dev-shm-usage"):
+            opts.add_argument(a)
+        opts.accept_insecure_certs = True
+        self.drv = webdriver.Edge(options=opts)
+        self.drv.set_page_load_timeout(25)
+        return self.drv
+
+    def _state(self, max_chars=6000):
+        drv = self._ensure()
+        time.sleep(0.8)
+        text = drv.execute_script(
+            "return document.body ? document.body.innerText : ''") or ""
+        return {"ok": True, "title": (drv.title or "")[:300],
+                "url": drv.current_url, "output": str(text)[:max(500, int(max_chars))]}
+
+    def navigate(self, url, max_chars=6000):
+        if not re.match(r"^https?://|^data:text/html", str(url or ""), re.I):
+            return {"ok": False, "error": "only_http_s"}
+        drv = self._ensure()
+        drv.get(str(url))
+        return self._state(max_chars)
+
+    def click(self, selector, max_chars=6000):
+        drv = self._ensure()
+        try:
+            el = drv.find_element("css selector", str(selector))
+            el.click()
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+        return self._state(max_chars)
+
+    def type(self, selector, text, submit=False, max_chars=6000):
+        drv = self._ensure()
+        try:
+            el = drv.find_element("css selector", str(selector))
+            el.clear()
+            el.send_keys(str(text))
+            if submit:
+                from selenium.webdriver.common.keys import Keys
+                el.send_keys(Keys.ENTER)
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+        return self._state(max_chars)
+
+    def read(self, max_chars=6000):
+        if self.drv is None:
+            return {"ok": False, "error": "browser_not_open"}
+        return self._state(max_chars)
+
+    def close(self):
+        d, self.drv = self.drv, None
+        if d is not None:
+            try:
+                d.quit()
+            except Exception:  # noqa: BLE001
+                pass
+
+
 class WorkspaceTools:
     def __init__(self, root, permission="workspace-write", search_fn=None,
                  approval_fn=None, changed=None, external_tools=None):
@@ -51,6 +125,7 @@ class WorkspaceTools:
         self.approval_fn = approval_fn
         self.changed = changed if changed is not None else []
         self.external_tools = dict(external_tools or {})
+        self.browser = BrowserSession()
         self.calls = 0
 
     def _ask(self, tool, args):
@@ -121,11 +196,23 @@ class WorkspaceTools:
                                        "status": {"type": "string"}}}}},
                     "required": ["steps"]}}},
             {"type": "function", "function": {
-                "name": "browser_read", "description": "用无头 Edge 读取网页渲染后的正文（只读）",
+                "name": "browser_navigate", "description": "打开网页（无头 Edge）",
+                "parameters": {"type": "object", "properties": {
+                    "url": {"type": "string"}}, "required": ["url"]}}},
+            {"type": "function", "function": {
+                "name": "browser_click", "description": "点击当前网页的 CSS 元素",
+                "parameters": {"type": "object", "properties": {
+                    "selector": {"type": "string"}}, "required": ["selector"]}}},
+            {"type": "function", "function": {
+                "name": "browser_type", "description": "在 CSS 元素中输入文本，可选回车",
+                "parameters": {"type": "object", "properties": {
+                    "selector": {"type": "string"}, "text": {"type": "string"},
+                    "submit": {"type": "boolean"}}, "required": ["selector", "text"]}}},
+            {"type": "function", "function": {
+                "name": "browser_read", "description": "读取当前网页渲染正文；带 url 时先打开",
                 "parameters": {"type": "object", "properties": {
                     "url": {"type": "string"},
-                    "max_chars": {"type": "integer", "description": "默认 8000"}},
-                    "required": ["url"]}}},
+                    "max_chars": {"type": "integer", "description": "默认 8000"}}}}},
             {"type": "function", "function": {
                 "name": "web_search", "description": "联网搜索最新信息（只读）",
                 "parameters": {"type": "object", "properties": {
@@ -159,8 +246,19 @@ class WorkspaceTools:
                 return self._shell(args)
             if name == "update_plan":
                 return self._update_plan(args)
+            if name == "browser_navigate":
+                return self.browser.navigate(args.get("url") or "")
+            if name == "browser_click":
+                return self.browser.click(args.get("selector") or "")
+            if name == "browser_type":
+                return self.browser.type(args.get("selector") or "",
+                                         args.get("text") or "",
+                                         bool(args.get("submit")))
             if name == "browser_read":
-                return self._browser_read(args)
+                u = str(args.get("url") or "").strip()
+                if u:
+                    return self.browser.navigate(u, int(args.get("max_chars") or 8000))
+                return self.browser.read(int(args.get("max_chars") or 8000))
             if name == "web_search":
                 return self._web_search(args)
             if name == "fetch_url":
@@ -334,41 +432,6 @@ class WorkspaceTools:
                 clean.append({"step": str(s)[:300], "status": "pending"})
         return {"ok": True, "output": clean, "plan": clean}
 
-    def _browser_read(self, args):
-        url = str(args.get("url") or "").strip()
-        if not re.match(r"^https?://", url, re.I):
-            return {"ok": False, "error": "only_http_s"}
-        n = max(500, min(30000, int(args.get("max_chars") or 8000)))
-        try:
-            from selenium import webdriver
-            from selenium.webdriver.edge.options import Options
-            opts = Options()
-            edge = os.getenv("DGTF_EDGE") or r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
-            if Path(edge).is_file():
-                opts.binary_location = edge
-            for a in ("--headless=new", "--ignore-certificate-errors",
-                      "--disable-gpu", "--no-sandbox", "--disable-dev-shm-usage"):
-                opts.add_argument(a)
-            opts.accept_insecure_certs = True
-            drv = webdriver.Edge(options=opts)
-            try:
-                drv.set_page_load_timeout(25)
-                drv.get(url)
-                time.sleep(1.2)
-                title = drv.title or ""
-                text = drv.execute_script(
-                    "return document.body ? document.body.innerText : ''") or ""
-                if not str(text).strip():
-                    text = drv.page_source or ""
-            finally:
-                try:
-                    drv.quit()
-                except Exception:  # noqa: BLE001
-                    pass
-            return {"ok": True, "output": str(text)[:n], "title": title[:300],
-                    "url": url, "truncated": len(str(text)) > n}
-        except Exception as exc:  # noqa: BLE001
-            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
 
     def _web_search(self, args):
         query = str(args.get("query") or "").strip()
@@ -599,7 +662,14 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
             {"type": "phase", "phase": str(step.step_id),
              "status": "team_" + str(kind)}),
     )
-    out = team.run(task)
+    try:
+        out = team.run(task)
+    finally:
+        for _ex in phase_execs.values():
+            try:
+                _ex.tools.browser.close()
+            except Exception:  # noqa: BLE001
+                pass
     total = out.get("total") or {}
     syn = out.get("synthesis") or {}
     answer = str(syn.get("answer") or total.get("answer") or "").strip()

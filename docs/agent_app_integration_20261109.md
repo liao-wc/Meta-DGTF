@@ -110,7 +110,7 @@ python -m unittest dgtf_app.test_agent_console -v
 
 ~~~text
 GET /api/health             200
-GET /api/agent/team/health  200 version=V0.5.0
+GET /api/agent/team/health  200 version=V0.5.1
 GET /api/agent/config       200
 GET /                       200 含 pill-dgtf-agent 与 dgtf-agent-config-btn
 ~~~
@@ -225,6 +225,7 @@ Super Agent + v2 + permission=approval
 - MCP：配置 mcp_config JSON 后，Super Agent 启动 stdio MCP server，工具名 mcp__server__tool；真实 v2 已用 mock MCP 验证。
 - 完成前追加最终复核事件，显示在 App 对话页。
 - browser_read 已用无头 Edge 实测：读取 example.com 渲染正文成功。
+- browser_navigate/click/type 已用 data URL 实测：点击按钮后正文从 init 变为 clicked。
 - 真实 v2 文件写入/编辑已实测：write_file → edit_file → read_file，文件内容 alpha→gamma，工具事件 64 条；单次 token 预算需按任务调高。
 - 真实 v2 联网搜索已实测：web_search 调 DeepSeek 搜索，返回官方 API Docs/新闻等来源 URL，并继续 fetch_url 读取原文。
 - 自主 Agent 默认 dry，真实 v2 会产生 LLM 成本。
