@@ -603,6 +603,17 @@ class WorkspaceTools:
                     "context": {"type": "integer", "description": "上下文行数，默认 3"}},
                     "required": ["path_a", "path_b"]}}},
             {"type": "function", "function": {
+                "name": "git_status", "description": "查看工作区 git 状态（只读）",
+                "parameters": {"type": "object", "properties": {}}}},
+            {"type": "function", "function": {
+                "name": "git_diff", "description": "查看工作区 git diff（只读）",
+                "parameters": {"type": "object", "properties": {
+                    "path": {"type": "string"}}}}},
+            {"type": "function", "function": {
+                "name": "git_log", "description": "查看最近 git 提交（只读）",
+                "parameters": {"type": "object", "properties": {
+                    "limit": {"type": "integer", "description": "默认 10"}}}}},
+            {"type": "function", "function": {
                 "name": "http_request", "description": "发起 HTTP(S) 请求（GET 只读；其它方法需审批）",
                 "parameters": {"type": "object", "properties": {
                     "url": {"type": "string"},
@@ -759,6 +770,13 @@ class WorkspaceTools:
                 return self._web_search(args)
             if name == "diff_files":
                 return self._diff_files(args)
+            if name == "git_status":
+                return self._git("status", "--porcelain", args)
+            if name == "git_diff":
+                return self._git("diff", args.get("path") or "", args)
+            if name == "git_log":
+                n = max(1, min(50, int(args.get("limit") or 10)))
+                return self._git("log", "--oneline", args, extra_args=["-%d" % n])
             if name == "http_request":
                 return self._http_request(args)
             if name == "fetch_url":
@@ -1163,6 +1181,21 @@ class WorkspaceTools:
                          "running": bool(proc is not None and proc.poll() is None),
                          "returncode": (proc.poll() if proc is not None else None)})
         return {"ok": True, "output": rows, "count": len(rows)}
+
+    def _git(self, subcmd, extra="", args=None, extra_args=None):
+        cmd = ["git", subcmd]
+        if extra:
+            cmd.append(str(extra))
+        if extra_args:
+            cmd.extend(str(x) for x in extra_args)
+        try:
+            r = subprocess.run(cmd, cwd=str(self.root), capture_output=True,
+                               text=True, encoding="utf-8", errors="replace", timeout=20)
+        except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+        out = (r.stdout or "") + (("\n[stderr]\n" + r.stderr) if r.stderr else "")
+        return {"ok": r.returncode == 0, "output": _clip(out, 12000),
+                "returncode": r.returncode}
 
     def _diff_files(self, args):
         import difflib
