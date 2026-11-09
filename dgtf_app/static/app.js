@@ -2107,6 +2107,15 @@ function autoEvent(ev, box, st) {
         }
         a.textContent = _label;
         a.style.marginRight = '2px';
+        const cp = document.createElement('button');
+        cp.className = 'ghost';
+        cp.textContent = '复制路径';
+        cp.style.marginLeft = '4px';
+        cp.onclick = async function () {
+          try { await navigator.clipboard.writeText(String(x.path || '')); cp.textContent = '已复制'; }
+          catch (e) { cp.textContent = '复制失败'; }
+        };
+        wrap.appendChild(cp);
         if (x.op === 'download' && !/\.(txt|md|json|csv|log|ya?ml|png|jpe?g|webp|gif|mp4|webm|ogg)$/i.test(String(x.path || ''))) {
           const tip = document.createElement('span');
           tip.textContent = ' 二进制文件，点击打开';
