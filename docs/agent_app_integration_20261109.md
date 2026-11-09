@@ -168,6 +168,10 @@ Super Agent 最终答案在 App 内用 Markdown 渲染，并提供「复制答�
 → Agent 可用 read_file / read_docx / read_xlsx / read_pptx 读取
 ~~~
 
+## 轨迹导出
+
+Super Agent 配置 →「导出轨迹」→ 下载最近一次运行事件 JSON。
+
 ## 会话历史回放 E2E
 
 ~~~text
