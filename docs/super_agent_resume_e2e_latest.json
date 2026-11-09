@@ -1,0 +1,27 @@
+{
+ "schema": "meta_dgtf_agent.resume_e2e.v1",
+ "ts": "2026-11-09T18:06:00+08:00",
+ "task": "用一句话回答 3+3 等于几",
+ "checkpoint": "_audit_tmp/ckpt_resume_e2e.json",
+ "first_run": {
+  "checkpoint_seen": true,
+  "checkpoint_size": 3461,
+  "interrupted": true,
+  "events": 11
+ },
+ "resume_run": {
+  "rc": 0,
+  "events": 19,
+  "resumed_phases": [
+   "1",
+   "both",
+   "all"
+  ],
+  "final": "3+3 等于 6。",
+  "status": "done",
+  "tokens": 10702,
+  "calls": 4
+ },
+ "result": "PASS",
+ "note": "真实 v2：首轮在检查点写入后终止，次轮 --resume 从 1 层继续，未重复 0 层。"
+}
