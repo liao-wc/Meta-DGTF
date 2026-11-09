@@ -282,6 +282,37 @@ class TestAutonomous(unittest.TestCase):
         self.assertIn("-two", out["output"])
         self.assertIn("+three", out["output"])
 
+    def test_browser_download(self):
+        import http.server, threading
+        class H(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                if self.path == "/":
+                    body = b"<a id='d' href='/file' download>dl</a>"
+                    self.send_response(200); self.send_header("Content-Type", "text/html")
+                    self.send_header("Content-Length", str(len(body))); self.end_headers()
+                    self.wfile.write(body)
+                else:
+                    body = b"hello-download"
+                    self.send_response(200)
+                    self.send_header("Content-Disposition", "attachment; filename=dl.txt")
+                    self.send_header("Content-Length", str(len(body))); self.end_headers()
+                    self.wfile.write(body)
+            def log_message(self, *a):
+                return
+        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        root = Path(tempfile.mkdtemp())
+        tools = WorkspaceTools(root, "read-only")
+        try:
+            nav = tools.call("browser_navigate", {"url": "http://127.0.0.1:%d/" % srv.server_port})
+            self.assertTrue(nav["ok"])
+            got = tools.call("browser_download", {"selector": "#d", "timeout": 15})
+            self.assertTrue(got["ok"], got)
+            self.assertEqual(Path(got["path"]).read_text(encoding="utf-8"), "hello-download")
+        finally:
+            tools.close()
+            srv.shutdown()
+
     def test_git_add_commit(self):
         import subprocess
         root = Path(tempfile.mkdtemp())
