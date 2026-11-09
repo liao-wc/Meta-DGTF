@@ -191,6 +191,10 @@ Super Agent 配置 →「导出轨迹」→ 下载最近一次运行事件 JSON�
 
 parallel_delegate：并发工具型子 Agent（最多 4，支持 timeout_seconds 与单次重试）；真实 v2 并发 3 个子 Agent（calls=3/tokens=9831）与 4 路并发（calls=4/tokens=13352）均已通过，证据 docs/parallel_delegate_e2e_latest.json、docs/parallel_delegate_4_e2e_latest.json。delegate_task：把独立子任务交给可调用工具的子 Agent；parallel_research：最多 6 个并行研究子 Agent（不执行工具）。
 
+## 能力清单
+
+App 配置 →「能力」→ GET /api/agent/capabilities：4 子 Agent、29 项功能、57 个工具。
+
 ## 后台运行状态
 
 App 配置 →「运行中」→ GET /api/agent/active：返回当前 Super Agent 子进程的 key/pid/running，active 数量为 0 表示空闲。

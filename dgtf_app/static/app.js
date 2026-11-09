@@ -1680,6 +1680,20 @@ async function loadDgtfAgentTrace() {
 
 
 
+
+async function loadDgtfAgentCapabilities() {
+  const msg = $('#dgtf-agent-config-msg');
+  try {
+    const d = await api('/api/agent/capabilities');
+    if (!d || !d.ok) { if (msg) msg.textContent = '能力读取失败'; return; }
+    if (msg) msg.textContent = 'Super Agent · 四子 Agent ' + (d.subagents || []).join('/')
+      + '\n功能 ' + (d.features || []).length + ' 项：' + (d.features || []).join('、')
+      + '\n工具 ' + (d.tools || []).length + ' 个：' + (d.tools || []).slice(0, 40).join('、');
+  } catch (e) {
+    if (msg) msg.textContent = '能力读取失败：' + e.message;
+  }
+}
+
 async function loadDgtfAgentActive() {
   const msg = $('#dgtf-agent-config-msg');
   const btn = $('#dgtf-agent-active');
@@ -1807,6 +1821,8 @@ function bindDgtfAgentSessions() {
   if (stbtn) stbtn.addEventListener('click', loadDgtfAgentStats);
   const actbtn = $('#dgtf-agent-active');
   if (actbtn) actbtn.addEventListener('click', loadDgtfAgentActive);
+  const capsbtn = $('#dgtf-agent-caps');
+  if (capsbtn) capsbtn.addEventListener('click', loadDgtfAgentCapabilities);
   updateDgtfNotifyButton();
   const sk = $('#dgtf-agent-skills');
   if (sk) sk.addEventListener('click', loadDgtfAgentSkills);
