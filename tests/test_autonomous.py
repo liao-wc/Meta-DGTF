@@ -306,6 +306,23 @@ class TestAutonomous(unittest.TestCase):
         self.assertIn("os", out["output"])
         self.assertGreater(out["output"]["disk_total_gb"], 0)
 
+    def test_sqlite_query(self):
+        import sqlite3
+        root = Path(tempfile.mkdtemp())
+        db = root / "x.db"
+        con = sqlite3.connect(str(db))
+        con.execute("create table t (id integer, name text)")
+        con.executemany("insert into t values (?, ?)", [(1, "a"), (2, "b")])
+        con.commit()
+        con.close()
+        tools = WorkspaceTools(root, "read-only")
+        out = tools.call("sqlite_query", {"path": "x.db", "sql": "select * from t order by id"})
+        self.assertTrue(out["ok"])
+        self.assertEqual(out["count"], 2)
+        self.assertEqual(out["output"][0], [1, "a"])
+        bad = tools.call("sqlite_query", {"path": "x.db", "sql": "delete from t"})
+        self.assertFalse(bad["ok"])
+
     def test_audio_metadata(self):
         import wave
         root = Path(tempfile.mkdtemp())
