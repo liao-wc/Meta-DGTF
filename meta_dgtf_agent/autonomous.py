@@ -286,6 +286,9 @@ class WorkspaceTools:
                 "parameters": {"type": "object", "properties": {
                     "path": {"type": "string"}}, "required": ["path"]}}},
             {"type": "function", "function": {
+                "name": "system_info", "description": "读取系统/CPU/磁盘基本信息（只读）",
+                "parameters": {"type": "object", "properties": {}}}},
+            {"type": "function", "function": {
                 "name": "clipboard_read", "description": "读取 Windows 剪贴板文本（只读）",
                 "parameters": {"type": "object", "properties": {}}}},
             {"type": "function", "function": {
@@ -494,6 +497,8 @@ class WorkspaceTools:
                 return self._move_file(args)
             if name == "make_dir":
                 return self._make_dir(args)
+            if name == "system_info":
+                return self._system_info(args)
             if name == "clipboard_read":
                 return self._clipboard_read(args)
             if name == "clipboard_write":
@@ -907,6 +912,21 @@ class WorkspaceTools:
             p.mkdir(parents=True, exist_ok=True)
             rel = str(p.relative_to(self.root)).replace("\\", "/")
             return {"ok": True, "output": "created", "path": rel}
+        except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+
+    def _system_info(self, args):
+        import platform
+        import shutil
+        try:
+            total, used, free = shutil.disk_usage(str(self.root))
+            return {"ok": True, "output": {
+                "os": platform.system(), "release": platform.release(),
+                "machine": platform.machine(), "python": platform.python_version(),
+                "cpu_count": os.cpu_count() or 0,
+                "disk_total_gb": round(total / 1e9, 1),
+                "disk_free_gb": round(free / 1e9, 1),
+                "root": str(self.root)}}
         except Exception as exc:
             return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
 

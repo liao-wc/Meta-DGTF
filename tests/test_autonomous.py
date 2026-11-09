@@ -203,6 +203,14 @@ class TestAutonomous(unittest.TestCase):
         self.assertEqual(out["count"], 3)
         self.assertTrue(all(x["answer"].startswith("answer:") for x in out["output"]))
 
+    def test_system_info(self):
+        root = Path(tempfile.mkdtemp())
+        tools = WorkspaceTools(root, "read-only")
+        out = tools.call("system_info", {})
+        self.assertTrue(out["ok"])
+        self.assertIn("os", out["output"])
+        self.assertGreater(out["output"]["disk_total_gb"], 0)
+
     def test_image_metadata(self):
         import base64
         root = Path(tempfile.mkdtemp())
