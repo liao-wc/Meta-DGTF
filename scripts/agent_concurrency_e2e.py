@@ -44,7 +44,7 @@ def one(tag, sid):
 ap = argparse.ArgumentParser()
 ap.add_argument("--sessions", type=int, default=2)
 ARGS = ap.parse_args()
-N = max(1, min(16, int(ARGS.sessions or 2)))
+N = max(1, min(32, int(ARGS.sessions or 2)))
 ts = []
 for i in range(N):
     sid = "conc-%02d-%s" % (i + 1, uuid.uuid4().hex[:6])
