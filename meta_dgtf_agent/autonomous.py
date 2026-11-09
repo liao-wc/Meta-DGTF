@@ -393,7 +393,7 @@ class WorkspaceTools:
         return p
 
     def specs(self):
-        return [
+        specs = [
             {"type": "function", "function": {
                 "name": "list_files", "description": "列出工作区文件（只读）",
                 "parameters": {"type": "object", "properties": {
@@ -791,6 +791,15 @@ class WorkspaceTools:
                     "max_chars": {"type": "integer"}},
                     "required": ["url"]}}},
         ] + [v["spec"] for v in self.external_tools.values()]
+        if self.permission == "read-only":
+            deny = {"write_file", "edit_file", "copy_file", "move_file", "make_dir",
+                    "delete_file", "create_archive", "write_json", "write_csv",
+                    "write_yaml", "run_shell", "run_python", "shell_open",
+                    "shell_send", "shell_close", "run_skill", "clipboard_write",
+                    "browser_upload", "browser_download", "git_add", "git_commit"}
+            specs = [s for s in specs
+                     if str((s.get("function") or {}).get("name") or "") not in deny]
+        return specs
     def call(self, name: str, args: dict) -> dict:
         self.calls += 1
         args = args or {}

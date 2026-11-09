@@ -869,6 +869,18 @@ for line in sys.stdin:
         finally:
             c.close()
 
+    def test_read_only_specs_pruned(self):
+        root = Path(tempfile.mkdtemp())
+        ro = WorkspaceTools(root, "read-only")
+        rw = WorkspaceTools(root, "workspace-write")
+        ro_names = {s["function"]["name"] for s in ro.specs()}
+        rw_names = {s["function"]["name"] for s in rw.specs()}
+        self.assertIn("read_file", ro_names)
+        self.assertNotIn("write_file", ro_names)
+        self.assertNotIn("run_shell", ro_names)
+        self.assertIn("write_file", rw_names)
+        self.assertLess(len(ro_names), len(rw_names))
+
     def test_mcp_client(self):
         import sys as _sys
         from meta_dgtf_agent.mcp_client import MCPClient
