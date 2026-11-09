@@ -1,0 +1,23 @@
+{
+ "schema": "meta_dgtf_agent.write_gate_fix_e2e.v1",
+ "ts": "2026-11-10T04:55:00+08:00",
+ "task": "把 _audit_tmp/super_agent_edit_note.txt 中的 hello-super-agent 精确替换为 hello-super-agent-v2，然后读取确认，只回答 ok。",
+ "final": "ok",
+ "status": "done",
+ "warning": "",
+ "stop_reason": "executor_stop",
+ "changed": [
+  {
+   "op": "edit",
+   "path": "_audit_tmp/super_agent_edit_note.txt",
+   "replaced": 1,
+   "diff": "-hello-super-agent\\n+hello-super-agent-v2"
+  }
+ ],
+ "content_after": "hello-super-agent-v2",
+ "tokens": 24259,
+ "calls": 5,
+ "cache_hits": 0,
+ "review": "复核通过，未发现关键步骤遗漏",
+ "result": "PASS"
+}
