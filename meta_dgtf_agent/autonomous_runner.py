@@ -39,7 +39,9 @@ def main() -> int:
     ap.add_argument("--max-wall", type=float, default=0.0)
     ap.add_argument("--history-file", default="")
     ap.add_argument("--model", default="")
+    ap.add_argument("--mcp-config", default="")
     args = ap.parse_args()
+    external_tools, mcp_clients = {}, []
     try:
         from meta_dgtf_agent.autonomous import run_autonomous, run_dry, WorkspaceTools
         if args.backend == "dry":
@@ -81,6 +83,16 @@ def main() -> int:
                 emit({"type": "approval_result", "approval_id": aid,
                       "approved": ok, "tool": tool})
                 return ok
+        from meta_dgtf_agent.mcp_client import build_external_tools, load_mcp_servers
+        if args.mcp_config:
+            try:
+                servers = load_mcp_servers(args.mcp_config)
+                external_tools, mcp_clients = build_external_tools(servers)
+                emit({"type": "mcp", "servers": list(servers),
+                      "tools": list(external_tools)})
+            except Exception as _exc:  # noqa: BLE001
+                emit({"type": "error", "error": "mcp init: %s: %s" % (
+                    type(_exc).__name__, _exc)})
         history = []
         memory = ""
         if args.history_file and Path(args.history_file).is_file():
@@ -100,10 +112,17 @@ def main() -> int:
                        max_wall_seconds=args.max_wall,
                        max_tool_steps=args.max_tool_steps,
                        history=history, memory=memory,
+                       external_tools=external_tools,
                        search_fn=lambda q: web.search(q, max_n=5),
                        approval_fn=approval_fn)
+        for _c in mcp_clients:
+            try: _c.close()
+            except Exception: pass
         return 0
     except Exception as exc:  # noqa: BLE001
+        for _c in mcp_clients:
+            try: _c.close()
+            except Exception: pass
         traceback.print_exc(file=sys.stderr)
         emit({"type": "error", "error": "%s: %s" % (type(exc).__name__, exc)})
         emit({"type": "done", "ok": False, "status": "error"})

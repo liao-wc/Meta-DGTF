@@ -24,6 +24,7 @@ _AUTO_LOCK = threading.Lock()
 DEFAULT_CONFIG = {
     "mode": "super",
     "model": "deepseek-flash",
+    "mcp_config": "",
     "backend": "dry",
     "permission": "workspace-write",
     "rounds": 1,
@@ -76,6 +77,7 @@ def load_config() -> dict:
         pass
     cfg["mode"] = "super"
     cfg["model"] = str(cfg.get("model") or "deepseek-flash")[:80]
+    cfg["mcp_config"] = str(cfg.get("mcp_config") or "")[:500]
     cfg["backend"] = str(cfg.get("backend") if cfg.get("backend") in ("dry", "v2") else "dry")
     cfg["permission"] = str(cfg.get("permission") if cfg.get("permission") in
                             ("read-only", "workspace-write", "danger-full-access", "approval")
@@ -94,6 +96,8 @@ def save_config(updates: dict) -> dict:
         cfg["backend"] = updates["backend"]
     if "model" in updates:
         cfg["model"] = str(updates.get("model") or "deepseek-flash")[:80]
+    if "mcp_config" in updates:
+        cfg["mcp_config"] = str(updates.get("mcp_config") or "")[:500]
     if "permission" in updates and updates.get("permission") in (
             "read-only", "workspace-write", "danger-full-access", "approval"):
         cfg["permission"] = updates["permission"]
@@ -343,6 +347,7 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = ""):
     cmd = [sys.executable, str(runner), "--task", task[:4000],
            "--backend", backend,
            "--model", str(cfg.get("model") or "deepseek-flash"),
+           "--mcp-config", str(cfg.get("mcp_config") or ""),
            "--permission", str(cfg.get("permission") or "workspace-write"),
            "--max-steps", str(max(1, int(cfg.get("max_steps") or 8))),
            "--max-tool-steps", "6",

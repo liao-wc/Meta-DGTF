@@ -14,7 +14,7 @@ let dgtfAgentStreaming = false;
 let dgtfAgentRunId = '';
 let dgtfAgentLastTask = '';
 let dgtfAgentSession = '';
-let dgtfAgentCfg = {mode: 'super', model: 'deepseek-flash', backend: 'dry', permission: 'workspace-write', rounds: 1, max_steps: 8, max_tokens: 80000, max_wall_seconds: 300};
+let dgtfAgentCfg = {mode: 'super', model: 'deepseek-flash', mcp_config: '', backend: 'dry', permission: 'workspace-write', rounds: 1, max_steps: 8, max_tokens: 80000, max_wall_seconds: 300};
 let dshSession = "";
 let dshCurrent = null;
 let dshAttachTaskId = null;
@@ -1572,6 +1572,7 @@ function fillDgtfAgentConfig() {
   const set = function (sel, v) { const el = $(sel); if (el) el.value = String(v == null ? '' : v); };
   set('#dgtf-agent-backend', dgtfAgentCfg.backend || 'dry');
   set('#dgtf-agent-model', dgtfAgentCfg.model || 'deepseek-flash');
+  set('#dgtf-agent-mcp', dgtfAgentCfg.mcp_config || '');
   set('#dgtf-agent-permission', dgtfAgentCfg.permission || 'workspace-write');
   set('#dgtf-agent-max-steps', dgtfAgentCfg.max_steps || 8);
   set('#dgtf-agent-rounds', dgtfAgentCfg.rounds || 1);
@@ -1590,6 +1591,7 @@ async function saveDgtfAgentConfig() {
       body: JSON.stringify({
         backend: val('#dgtf-agent-backend'),
         model: val('#dgtf-agent-model') || 'deepseek-flash',
+        mcp_config: val('#dgtf-agent-mcp'),
         permission: val('#dgtf-agent-permission') || 'workspace-write',
         max_steps: Number(val('#dgtf-agent-max-steps') || 8),
         rounds: Number(val('#dgtf-agent-rounds') || 1),
