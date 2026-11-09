@@ -144,6 +144,19 @@ class TestAutonomous(unittest.TestCase):
         self.assertEqual(out["count"], 3)
         self.assertTrue(all(x["answer"].startswith("answer:") for x in out["output"]))
 
+    def test_image_metadata(self):
+        import base64
+        root = Path(tempfile.mkdtemp())
+        png = base64.b64decode(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Zl9sAAAAASUVORK5CYII=")
+        (root / "a.png").write_bytes(png)
+        tools = WorkspaceTools(root, "read-only")
+        out = tools.call("read_image", {"path": "a.png"})
+        self.assertTrue(out["ok"])
+        self.assertEqual(out["format"], "png")
+        self.assertEqual(out["width"], 1)
+        self.assertEqual(out["height"], 1)
+
     def test_archive_tools(self):
         import zipfile
         root = Path(tempfile.mkdtemp())
