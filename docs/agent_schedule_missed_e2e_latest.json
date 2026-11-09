@@ -1,0 +1,12 @@
+{
+ "schema": "meta_dgtf_agent.schedule_missed_e2e.v1",
+ "ts": "2026-11-10T06:15:30+08:00",
+ "schedule_id": "sch-8c010929c8",
+ "interval_seconds": 60,
+ "forced_missed": 2,
+ "missed_runs": 2,
+ "last_status": "done",
+ "run_file": "sch-8c010929c8_20261110_061459.ndjson",
+ "result": "PASS",
+ "note": "next_run_at 人为提前 130s，daemon 记录 missed_runs=2 并补跑一次 done；测试任务已删除。"
+}
