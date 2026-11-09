@@ -7,12 +7,12 @@
    "detail": "events=19 done=True"
   },
   {
-   "step": "session_S1",
+   "step": "session_S2",
    "ok": true,
    "detail": "events=19 done=True"
   },
   {
-   "step": "session_S2",
+   "step": "session_S1",
    "ok": true,
    "detail": "events=19 done=True"
   },
@@ -22,7 +22,7 @@
    "detail": "events=19 done=True"
   },
   {
-   "step": "session_S6",
+   "step": "session_S29",
    "ok": true,
    "detail": "events=19 done=True"
   },
@@ -32,12 +32,17 @@
    "detail": "events=19 done=True"
   },
   {
-   "step": "session_S11",
+   "step": "session_S30",
    "ok": true,
    "detail": "events=19 done=True"
   },
   {
-   "step": "session_S9",
+   "step": "session_S6",
+   "ok": true,
+   "detail": "events=19 done=True"
+  },
+  {
+   "step": "session_S11",
    "ok": true,
    "detail": "events=19 done=True"
   },
@@ -57,6 +62,21 @@
    "detail": "events=19 done=True"
   },
   {
+   "step": "session_S9",
+   "ok": true,
+   "detail": "events=19 done=True"
+  },
+  {
+   "step": "session_S10",
+   "ok": true,
+   "detail": "events=19 done=True"
+  },
+  {
+   "step": "session_S16",
+   "ok": true,
+   "detail": "events=19 done=True"
+  },
+  {
    "step": "session_S8",
    "ok": true,
    "detail": "events=19 done=True"
@@ -67,17 +87,77 @@
    "detail": "events=19 done=True"
   },
   {
-   "step": "session_S16",
-   "ok": true,
-   "detail": "events=19 done=True"
-  },
-  {
-   "step": "session_S10",
-   "ok": true,
-   "detail": "events=19 done=True"
-  },
-  {
    "step": "session_S13",
+   "ok": true,
+   "detail": "events=19 done=True"
+  },
+  {
+   "step": "session_S17",
+   "ok": true,
+   "detail": "events=19 done=True"
+  },
+  {
+   "step": "session_S18",
+   "ok": true,
+   "detail": "events=19 done=True"
+  },
+  {
+   "step": "session_S20",
+   "ok": true,
+   "detail": "events=19 done=True"
+  },
+  {
+   "step": "session_S28",
+   "ok": true,
+   "detail": "events=19 done=True"
+  },
+  {
+   "step": "session_S21",
+   "ok": true,
+   "detail": "events=19 done=True"
+  },
+  {
+   "step": "session_S27",
+   "ok": true,
+   "detail": "events=19 done=True"
+  },
+  {
+   "step": "session_S25",
+   "ok": true,
+   "detail": "events=19 done=True"
+  },
+  {
+   "step": "session_S31",
+   "ok": true,
+   "detail": "events=19 done=True"
+  },
+  {
+   "step": "session_S23",
+   "ok": true,
+   "detail": "events=19 done=True"
+  },
+  {
+   "step": "session_S24",
+   "ok": true,
+   "detail": "events=19 done=True"
+  },
+  {
+   "step": "session_S19",
+   "ok": true,
+   "detail": "events=19 done=True"
+  },
+  {
+   "step": "session_S22",
+   "ok": true,
+   "detail": "events=19 done=True"
+  },
+  {
+   "step": "session_S32",
+   "ok": true,
+   "detail": "events=19 done=True"
+  },
+  {
+   "step": "session_S26",
    "ok": true,
    "detail": "events=19 done=True"
   }
@@ -85,22 +165,7 @@
  "sessions": [
   {
    "tag": "S3",
-   "sid": "conc-03-6d22a0",
-   "events": 19,
-   "done": [
-    {
-     "type": "done",
-     "ok": true,
-     "status": "done",
-     "events": 9,
-     "tokens": 0,
-     "backend": "dry"
-    }
-   ]
-  },
-  {
-   "tag": "S1",
-   "sid": "conc-01-1e7946",
+   "sid": "conc-03-e4793c",
    "events": 19,
    "done": [
     {
@@ -115,7 +180,22 @@
   },
   {
    "tag": "S2",
-   "sid": "conc-02-9b3ef8",
+   "sid": "conc-02-c01fa5",
+   "events": 19,
+   "done": [
+    {
+     "type": "done",
+     "ok": true,
+     "status": "done",
+     "events": 9,
+     "tokens": 0,
+     "backend": "dry"
+    }
+   ]
+  },
+  {
+   "tag": "S1",
+   "sid": "conc-01-9f33be",
    "events": 19,
    "done": [
     {
@@ -130,7 +210,7 @@
   },
   {
    "tag": "S4",
-   "sid": "conc-04-e943a8",
+   "sid": "conc-04-82f26a",
    "events": 19,
    "done": [
     {
@@ -144,8 +224,8 @@
    ]
   },
   {
-   "tag": "S6",
-   "sid": "conc-06-3a2d2c",
+   "tag": "S29",
+   "sid": "conc-29-55d6c9",
    "events": 19,
    "done": [
     {
@@ -160,7 +240,37 @@
   },
   {
    "tag": "S5",
-   "sid": "conc-05-a98da0",
+   "sid": "conc-05-101221",
+   "events": 19,
+   "done": [
+    {
+     "type": "done",
+     "ok": true,
+     "status": "done",
+     "events": 9,
+     "tokens": 0,
+     "backend": "dry"
+    }
+   ]
+  },
+  {
+   "tag": "S30",
+   "sid": "conc-30-967ceb",
+   "events": 19,
+   "done": [
+    {
+     "type": "done",
+     "ok": true,
+     "status": "done",
+     "events": 9,
+     "tokens": 0,
+     "backend": "dry"
+    }
+   ]
+  },
+  {
+   "tag": "S6",
+   "sid": "conc-06-9c5221",
    "events": 19,
    "done": [
     {
@@ -175,22 +285,7 @@
   },
   {
    "tag": "S11",
-   "sid": "conc-11-680e4a",
-   "events": 19,
-   "done": [
-    {
-     "type": "done",
-     "ok": true,
-     "status": "done",
-     "events": 9,
-     "tokens": 0,
-     "backend": "dry"
-    }
-   ]
-  },
-  {
-   "tag": "S9",
-   "sid": "conc-09-c660c9",
+   "sid": "conc-11-d7f8ce",
    "events": 19,
    "done": [
     {
@@ -205,7 +300,7 @@
   },
   {
    "tag": "S12",
-   "sid": "conc-12-40dc5d",
+   "sid": "conc-12-5ef40a",
    "events": 19,
    "done": [
     {
@@ -220,7 +315,7 @@
   },
   {
    "tag": "S7",
-   "sid": "conc-07-0fba43",
+   "sid": "conc-07-110a9c",
    "events": 19,
    "done": [
     {
@@ -235,7 +330,7 @@
   },
   {
    "tag": "S15",
-   "sid": "conc-15-f81e92",
+   "sid": "conc-15-fa4b72",
    "events": 19,
    "done": [
     {
@@ -249,38 +344,8 @@
    ]
   },
   {
-   "tag": "S8",
-   "sid": "conc-08-873ee5",
-   "events": 19,
-   "done": [
-    {
-     "type": "done",
-     "ok": true,
-     "status": "done",
-     "events": 9,
-     "tokens": 0,
-     "backend": "dry"
-    }
-   ]
-  },
-  {
-   "tag": "S14",
-   "sid": "conc-14-2ac020",
-   "events": 19,
-   "done": [
-    {
-     "type": "done",
-     "ok": true,
-     "status": "done",
-     "events": 9,
-     "tokens": 0,
-     "backend": "dry"
-    }
-   ]
-  },
-  {
-   "tag": "S16",
-   "sid": "conc-16-c3dd1b",
+   "tag": "S9",
+   "sid": "conc-09-6af3e3",
    "events": 19,
    "done": [
     {
@@ -295,7 +360,52 @@
   },
   {
    "tag": "S10",
-   "sid": "conc-10-5e0d44",
+   "sid": "conc-10-e6c34a",
+   "events": 19,
+   "done": [
+    {
+     "type": "done",
+     "ok": true,
+     "status": "done",
+     "events": 9,
+     "tokens": 0,
+     "backend": "dry"
+    }
+   ]
+  },
+  {
+   "tag": "S16",
+   "sid": "conc-16-8feb09",
+   "events": 19,
+   "done": [
+    {
+     "type": "done",
+     "ok": true,
+     "status": "done",
+     "events": 9,
+     "tokens": 0,
+     "backend": "dry"
+    }
+   ]
+  },
+  {
+   "tag": "S8",
+   "sid": "conc-08-fe79e2",
+   "events": 19,
+   "done": [
+    {
+     "type": "done",
+     "ok": true,
+     "status": "done",
+     "events": 9,
+     "tokens": 0,
+     "backend": "dry"
+    }
+   ]
+  },
+  {
+   "tag": "S14",
+   "sid": "conc-14-e17c41",
    "events": 19,
    "done": [
     {
@@ -310,7 +420,217 @@
   },
   {
    "tag": "S13",
-   "sid": "conc-13-ef116e",
+   "sid": "conc-13-fd63de",
+   "events": 19,
+   "done": [
+    {
+     "type": "done",
+     "ok": true,
+     "status": "done",
+     "events": 9,
+     "tokens": 0,
+     "backend": "dry"
+    }
+   ]
+  },
+  {
+   "tag": "S17",
+   "sid": "conc-17-9aac20",
+   "events": 19,
+   "done": [
+    {
+     "type": "done",
+     "ok": true,
+     "status": "done",
+     "events": 9,
+     "tokens": 0,
+     "backend": "dry"
+    }
+   ]
+  },
+  {
+   "tag": "S18",
+   "sid": "conc-18-483816",
+   "events": 19,
+   "done": [
+    {
+     "type": "done",
+     "ok": true,
+     "status": "done",
+     "events": 9,
+     "tokens": 0,
+     "backend": "dry"
+    }
+   ]
+  },
+  {
+   "tag": "S20",
+   "sid": "conc-20-7a2c3f",
+   "events": 19,
+   "done": [
+    {
+     "type": "done",
+     "ok": true,
+     "status": "done",
+     "events": 9,
+     "tokens": 0,
+     "backend": "dry"
+    }
+   ]
+  },
+  {
+   "tag": "S28",
+   "sid": "conc-28-6c27cb",
+   "events": 19,
+   "done": [
+    {
+     "type": "done",
+     "ok": true,
+     "status": "done",
+     "events": 9,
+     "tokens": 0,
+     "backend": "dry"
+    }
+   ]
+  },
+  {
+   "tag": "S21",
+   "sid": "conc-21-502bdf",
+   "events": 19,
+   "done": [
+    {
+     "type": "done",
+     "ok": true,
+     "status": "done",
+     "events": 9,
+     "tokens": 0,
+     "backend": "dry"
+    }
+   ]
+  },
+  {
+   "tag": "S27",
+   "sid": "conc-27-a63b9b",
+   "events": 19,
+   "done": [
+    {
+     "type": "done",
+     "ok": true,
+     "status": "done",
+     "events": 9,
+     "tokens": 0,
+     "backend": "dry"
+    }
+   ]
+  },
+  {
+   "tag": "S25",
+   "sid": "conc-25-8e2963",
+   "events": 19,
+   "done": [
+    {
+     "type": "done",
+     "ok": true,
+     "status": "done",
+     "events": 9,
+     "tokens": 0,
+     "backend": "dry"
+    }
+   ]
+  },
+  {
+   "tag": "S31",
+   "sid": "conc-31-620c75",
+   "events": 19,
+   "done": [
+    {
+     "type": "done",
+     "ok": true,
+     "status": "done",
+     "events": 9,
+     "tokens": 0,
+     "backend": "dry"
+    }
+   ]
+  },
+  {
+   "tag": "S23",
+   "sid": "conc-23-ebc6bb",
+   "events": 19,
+   "done": [
+    {
+     "type": "done",
+     "ok": true,
+     "status": "done",
+     "events": 9,
+     "tokens": 0,
+     "backend": "dry"
+    }
+   ]
+  },
+  {
+   "tag": "S24",
+   "sid": "conc-24-5de57f",
+   "events": 19,
+   "done": [
+    {
+     "type": "done",
+     "ok": true,
+     "status": "done",
+     "events": 9,
+     "tokens": 0,
+     "backend": "dry"
+    }
+   ]
+  },
+  {
+   "tag": "S19",
+   "sid": "conc-19-d71c94",
+   "events": 19,
+   "done": [
+    {
+     "type": "done",
+     "ok": true,
+     "status": "done",
+     "events": 9,
+     "tokens": 0,
+     "backend": "dry"
+    }
+   ]
+  },
+  {
+   "tag": "S22",
+   "sid": "conc-22-b51185",
+   "events": 19,
+   "done": [
+    {
+     "type": "done",
+     "ok": true,
+     "status": "done",
+     "events": 9,
+     "tokens": 0,
+     "backend": "dry"
+    }
+   ]
+  },
+  {
+   "tag": "S32",
+   "sid": "conc-32-41e1d9",
+   "events": 19,
+   "done": [
+    {
+     "type": "done",
+     "ok": true,
+     "status": "done",
+     "events": 9,
+     "tokens": 0,
+     "backend": "dry"
+    }
+   ]
+  },
+  {
+   "tag": "S26",
+   "sid": "conc-26-eaa230",
    "events": 19,
    "done": [
     {
@@ -324,14 +644,14 @@
    ]
   }
  ],
- "wall_s": 1.241,
- "sessions_count": 16,
+ "wall_s": 2.215,
+ "sessions_count": 32,
  "resource": {
   "app_pid": 13176,
-  "max_rss_mb": 166.2,
-  "cpu_s": 0.23,
-  "samples": 24,
+  "max_rss_mb": 166.6,
+  "cpu_s": 0.64,
+  "samples": 35,
   "method": "PowerShell Get-Process 50ms 采样",
-  "note": "16 会话 dry 并发"
+  "note": "32 会话 dry 并发"
  }
 }

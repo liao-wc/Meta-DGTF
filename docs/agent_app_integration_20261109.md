@@ -193,7 +193,7 @@ parallel_delegate：并发工具型子 Agent（最多 4，支持 timeout_seconds
 
 ## 并发会话
 
-scripts/agent_concurrency_e2e.py --sessions N：N 个 App Super Agent dry 会话并发（2/4/8/16 实测），各自 19 个事件、done=true，互不串流；16 会话总墙钟约 1.24s，峰值 RSS 约 166MB，CPU 约 0.23s。
+scripts/agent_concurrency_e2e.py --sessions N：N 个 App Super Agent dry 会话并发（2/4/8/16/32 实测），各自 19 个事件、done=true，互不串流；16 会话总墙钟约 1.24s，峰值 RSS 约 166MB，CPU 约 0.23s；32 会话约 2.22s，RSS 约 167MB，CPU 约 0.64s。
 
 ## Git 概览
 
