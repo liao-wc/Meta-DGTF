@@ -86,6 +86,13 @@ def run():
         return out["ok"] and abs(out["duration_s"] - 5.0) < 0.01
     check("video", video)
 
+    def browser():
+        nav = tools.call("browser_navigate", {"url": "data:text/html,<html><body><div id='x'>hi</div></body></html>"})
+        got = tools.call("browser_html", {"selector": "#x"})
+        tools.call("browser_close", {})
+        return nav["ok"] and got["ok"] and "hi" in got["output"]
+    check("browser_html", browser)
+
     def yaml():
         out = tools.call("write_yaml", {"path": "e.yaml", "data": {"k": "v"}})
         back = tools.call("read_yaml", {"path": "e.yaml"})
