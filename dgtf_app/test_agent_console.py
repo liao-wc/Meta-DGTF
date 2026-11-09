@@ -6,7 +6,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "dgtf_app"))
 
-from agent_console import health, run_team, stream_autonomous  # noqa: E402
+from agent_console import (cancel_autonomous, health, load_session, run_team,
+                           stream_autonomous)  # noqa: E402
 
 
 class TestAgentConsole(unittest.TestCase):
@@ -34,6 +35,19 @@ class TestAgentConsole(unittest.TestCase):
         self.assertIn("done", types)
         done = [e for e in events if e.get("type") == "done"][-1]
         self.assertTrue(done.get("ok"))
+
+    def test_session_and_cancel_surface(self):
+        import uuid
+        sid = "pytest-" + uuid.uuid4().hex[:8]
+        cfg = {"backend": "dry", "permission": "read-only",
+               "max_steps": 8, "max_tokens": 80000, "max_wall_seconds": 120}
+        events = list(stream_autonomous("检查工作区", cfg, sid))
+        self.assertTrue(any(e.get("type") == "done" for e in events))
+        hist = load_session(sid)
+        self.assertTrue(hist)
+        self.assertEqual(hist[-1].get("task"), "检查工作区")
+        self.assertIn("dry 自主 Agent", hist[-1].get("final", ""))
+        self.assertFalse(cancel_autonomous("no-such-session"))
 
     def test_empty_question(self):
         with self.assertRaises(ValueError):
