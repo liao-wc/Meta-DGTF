@@ -603,6 +603,16 @@ class WorkspaceTools:
                     "context": {"type": "integer", "description": "上下文行数，默认 3"}},
                     "required": ["path_a", "path_b"]}}},
             {"type": "function", "function": {
+                "name": "git_add", "description": "git add 指定路径（需写权限/审批）",
+                "parameters": {"type": "object", "properties": {
+                    "paths": {"type": "array", "items": {"type": "string"}}},
+                    "required": ["paths"]}}},
+            {"type": "function", "function": {
+                "name": "git_commit", "description": "git commit（需写权限/审批，不 push）",
+                "parameters": {"type": "object", "properties": {
+                    "message": {"type": "string"}},
+                    "required": ["message"]}}},
+            {"type": "function", "function": {
                 "name": "git_status", "description": "查看工作区 git 状态（只读）",
                 "parameters": {"type": "object", "properties": {}}}},
             {"type": "function", "function": {
@@ -770,6 +780,10 @@ class WorkspaceTools:
                 return self._web_search(args)
             if name == "diff_files":
                 return self._diff_files(args)
+            if name == "git_add":
+                return self._git_write(["add", "--"] + [str(x) for x in (args.get("paths") or [])], "git_add", args)
+            if name == "git_commit":
+                return self._git_write(["commit", "-m", str(args.get("message") or "")], "git_commit", args)
             if name == "git_status":
                 return self._git("status", "--porcelain", args)
             if name == "git_diff":
@@ -1181,6 +1195,30 @@ class WorkspaceTools:
                          "running": bool(proc is not None and proc.poll() is None),
                          "returncode": (proc.poll() if proc is not None else None)})
         return {"ok": True, "output": rows, "count": len(rows)}
+
+    def _git_write(self, cmd, tool, args):
+        if self.permission == "read-only":
+            return {"ok": False, "error": "write_denied_read_only"}
+        if not self._ask(tool, args):
+            return {"ok": False, "error": "approval_denied"}
+        if tool == "git_add":
+            paths = [str(x) for x in (args.get("paths") or []) if str(x).strip()]
+            if not paths:
+                return {"ok": False, "error": "empty_paths"}
+            cmd = ["add", "--"] + paths
+        elif tool == "git_commit":
+            msg = str(args.get("message") or "").strip()
+            if not msg:
+                return {"ok": False, "error": "empty_message"}
+            cmd = ["commit", "-m", msg]
+        try:
+            r = subprocess.run(["git"] + cmd, cwd=str(self.root), capture_output=True,
+                               text=True, encoding="utf-8", errors="replace", timeout=60)
+        except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+        out = (r.stdout or "") + (("\n[stderr]\n" + r.stderr) if r.stderr else "")
+        return {"ok": r.returncode == 0, "output": _clip(out, 8000),
+                "returncode": r.returncode}
 
     def _git(self, subcmd, extra="", args=None, extra_args=None):
         cmd = ["git", subcmd]
