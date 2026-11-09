@@ -215,6 +215,12 @@ class WorkspaceTools:
                     "limit": {"type": "integer", "description": "最多返回数量，默认 80"}},
                     "required": []}}},
             {"type": "function", "function": {
+                "name": "find_files", "description": "按 glob 递归查找文件（只读）",
+                "parameters": {"type": "object", "properties": {
+                    "pattern": {"type": "string", "description": "如 *.py"},
+                    "limit": {"type": "integer", "description": "默认 100"}},
+                    "required": ["pattern"]}}},
+            {"type": "function", "function": {
                 "name": "read_file", "description": "读取工作区文本文件（只读）",
                 "parameters": {"type": "object", "properties": {
                     "path": {"type": "string"},
@@ -327,9 +333,13 @@ class WorkspaceTools:
         args = args or {}
         try:
             if name in self.external_tools:
+                if self.permission == "approval" and not self._ask(name, args):
+                    return {"ok": False, "error": "approval_denied"}
                 return self.external_tools[name]["call"](args)
             if name == "list_files":
                 return self._list(args)
+            if name == "find_files":
+                return self._find(args)
             if name == "read_file":
                 return self._read(args)
             if name == "write_file":
@@ -398,6 +408,20 @@ class WorkspaceTools:
                 if len(rows) >= limit:
                     return {"ok": True, "output": rows, "truncated": True}
         return {"ok": True, "output": rows}
+
+    def _find(self, args):
+        pattern = str(args.get("pattern") or "*").strip() or "*"
+        limit = max(1, min(500, int(args.get("limit") or 100)))
+        out = []
+        try:
+            for p in self.root.rglob(pattern):
+                if p.is_file():
+                    out.append(str(p.relative_to(self.root)).replace("\\", "/"))
+                    if len(out) >= limit:
+                        break
+        except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+        return {"ok": True, "output": out, "count": len(out)}
 
     def _read(self, args):
         p = self._safe(args.get("path") or "")
