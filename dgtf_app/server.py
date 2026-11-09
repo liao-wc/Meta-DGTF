@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.4.10"
+APP_VERSION = "2.4.11"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -10526,6 +10526,18 @@ class Handler(BaseHTTPRequestHandler):
                 _aid = str(_payload.get("approval_id") or "")
                 _ok = _agent_approve(_key, _aid, bool(_payload.get("approve")))
                 return self._json({"ok": _ok, "key": _key, "approval_id": _aid})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/autonomous/elicitate":
+            try:
+                from agent_console import elicitate_autonomous as _agent_elicit
+                _payload = self._read_json() or {}
+                _key = str(_payload.get("session_id") or _payload.get("run_id") or "")
+                _eid = str(_payload.get("elicit_id") or "")
+                _action = str(_payload.get("action") or "decline")
+                _content = _payload.get("content") or {}
+                _ok = _agent_elicit(_key, _eid, _action, _content)
+                return self._json({"ok": _ok, "key": _key, "elicit_id": _eid})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/autonomous/cancel":

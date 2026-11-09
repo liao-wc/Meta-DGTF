@@ -7,6 +7,7 @@ import json
 import os
 import sys
 import traceback
+import uuid
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -102,8 +103,31 @@ def main() -> int:
             except Exception as _exc:  # noqa: BLE001
                 return "sampling_error: %s: %s" % (type(_exc).__name__, _exc)
         def _mcp_elicit(params):
-            emit({"type": "elicitation", "message": str((params or {}).get("message") or "")[:1000],
-                  "declined": True})
+            _msg = str((params or {}).get("message") or "")[:1000]
+            if os.getenv("DGTF_ELICIT_INTERACTIVE") == "1":
+                _eid = uuid.uuid4().hex[:12]
+                emit({"type": "elicitation_required", "elicit_id": _eid,
+                      "message": _msg,
+                      "requested_schema": (params or {}).get("requestedSchema") or {}})
+                try:
+                    while True:
+                        _line = sys.stdin.readline()
+                        if not _line:
+                            break
+                        try:
+                            _d = json.loads(_line)
+                        except Exception:
+                            continue
+                        if str(_d.get("elicit_id") or "") != _eid:
+                            continue
+                        if _d.get("action") == "accept":
+                            return {"action": "accept",
+                                    "content": _d.get("content") or {}}
+                        return {"action": "decline"}
+                except Exception:
+                    pass
+                return {"action": "decline", "error": "elicitation_timeout"}
+            emit({"type": "elicitation", "message": _msg, "declined": True})
             return {"action": "decline"}
         if args.mcp_config:
             try:
