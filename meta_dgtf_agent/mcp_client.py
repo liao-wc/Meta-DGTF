@@ -15,7 +15,8 @@ class MCPError(RuntimeError):
 class MCPClient:
     """One MCP server over stdio, JSON-RPC 2.0 line protocol."""
 
-    def __init__(self, name, command, cwd=None, env=None, timeout=20, sampling_fn=None):
+    def __init__(self, name, command, cwd=None, env=None, timeout=20,
+                 sampling_fn=None, elicit_fn=None):
         self.name = str(name or "mcp")
         self.command = [str(x) for x in (command or [])]
         self.cwd = str(cwd or ".")
@@ -26,6 +27,7 @@ class MCPClient:
         self._lock = threading.Lock()
         self.tools = []
         self.sampling_fn = sampling_fn
+        self.elicit_fn = elicit_fn
 
     def _write(self, obj):
         data = json.dumps(obj, ensure_ascii=False) + "\n"
@@ -61,6 +63,16 @@ class MCPClient:
             return
         if method == "ping":
             self._write({"jsonrpc": "2.0", "id": mid, "result": {}})
+            return
+        if method == "elicitation/create":
+            try:
+                if self.elicit_fn is None:
+                    raise MCPError("elicitation not configured")
+                result = self.elicit_fn(msg.get("params") or {})
+                self._write({"jsonrpc": "2.0", "id": mid, "result": result})
+            except Exception as exc:  # noqa: BLE001
+                self._write({"jsonrpc": "2.0", "id": mid, "error": {
+                    "code": -32601, "message": str(exc)}})
             return
         if method == "sampling/createMessage":
             try:
@@ -205,7 +217,7 @@ def load_mcp_servers(path):
     return dict(data.get("servers") or {})
 
 
-def build_external_tools(servers, timeout=20, sampling_fn=None):
+def build_external_tools(servers, timeout=20, sampling_fn=None, elicit_fn=None):
     """Start servers and return (external_tools, clients)."""
     external = {}
     clients = []
@@ -215,7 +227,7 @@ def build_external_tools(servers, timeout=20, sampling_fn=None):
             client = MCPClient(
                 name, cfg.get("command") or [], cwd=cfg.get("cwd"),
                 env=cfg.get("env"), timeout=cfg.get("timeout") or timeout,
-                sampling_fn=sampling_fn)
+                sampling_fn=sampling_fn, elicit_fn=elicit_fn)
             tools = client.start()
             clients.append(client)
             for tool in tools:
