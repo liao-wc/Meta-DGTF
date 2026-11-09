@@ -279,6 +279,16 @@ class TestAutonomous(unittest.TestCase):
         self.assertIn("-two", out["output"])
         self.assertIn("+three", out["output"])
 
+    def test_git_status(self):
+        import subprocess
+        root = Path(tempfile.mkdtemp())
+        subprocess.run(["git", "init"], cwd=str(root), capture_output=True, text=True)
+        (root / "a.txt").write_text("x", encoding="utf-8")
+        tools = WorkspaceTools(root, "read-only")
+        out = tools.call("git_status", {})
+        self.assertTrue(out["ok"])
+        self.assertIn("a.txt", out["output"])
+
     def test_http_request(self):
         import threading
         from http.server import BaseHTTPRequestHandler, HTTPServer
