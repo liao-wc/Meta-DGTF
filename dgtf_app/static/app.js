@@ -2018,6 +2018,7 @@ function autoEvent(ev, box, st) {
     }
     autoAdd(box, 'rl-line', '统计：calls=' + (st.calls || 0)
       + ' · tokens=' + (st.tokens || 0)
+      + ' · cache=' + (ev.cache_hits || 0)
       + ' · status=' + (st.status || 'done'));
     if (!ev.ok && dgtfAgentLastTask) {
       const retry = document.createElement('button');
