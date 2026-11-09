@@ -1681,6 +1681,21 @@ async function loadDgtfAgentTrace() {
 
 
 
+
+async function loadDgtfAgentGit() {
+  const msg = $('#dgtf-agent-config-msg');
+  try {
+    const d = await api('/api/agent/git');
+    if (!d || !d.ok) { if (msg) msg.textContent = 'Git 读取失败：' + JSON.stringify(d && d.error || d); return; }
+    const st = (d.status || []).slice(0, 12).join('\n');
+    const lg = (d.log || []).slice(0, 5).join('\n');
+    if (msg) msg.textContent = 'Git 状态（' + (d.status || []).length + ' 项）\n' + st
+      + '\n最近提交：\n' + lg;
+  } catch (e) {
+    if (msg) msg.textContent = 'Git 读取失败：' + e.message;
+  }
+}
+
 async function loadDgtfAgentCapabilities() {
   const msg = $('#dgtf-agent-config-msg');
   try {
@@ -1823,6 +1838,8 @@ function bindDgtfAgentSessions() {
   if (actbtn) actbtn.addEventListener('click', loadDgtfAgentActive);
   const capsbtn = $('#dgtf-agent-caps');
   if (capsbtn) capsbtn.addEventListener('click', loadDgtfAgentCapabilities);
+  const gitbtn = $('#dgtf-agent-git');
+  if (gitbtn) gitbtn.addEventListener('click', loadDgtfAgentGit);
   updateDgtfNotifyButton();
   const sk = $('#dgtf-agent-skills');
   if (sk) sk.addEventListener('click', loadDgtfAgentSkills);
