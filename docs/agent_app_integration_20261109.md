@@ -195,6 +195,10 @@ parallel_delegate：并发工具型子 Agent（最多 4，支持 timeout_seconds
 
 scripts/agent_concurrency_e2e.py --sessions N：N 个 App Super Agent dry 会话并发（2/4/8/16/32/64/128/256/512 实测通过；1024 有 81 个连接被拒），各自 19 个事件、done=true，互不串流；16 会话总墙钟约 1.24s，峰值 RSS 约 166MB，CPU 约 0.23s；32 会话约 2.22s，RSS 约 167MB，CPU 约 0.64s；64/128/256/512 会话均全部通过（request_queue_size=256）；1024 会话 943/1024，稳定上限取 512。
 
+## MCP Elicitation 提示
+
+App 2.4.9：MCP 服务端 elicitation 请求在 runlog 显示请求内容与「已自动拒绝」状态，并触发浏览器通知。
+
 ## 下载内容预览
 
 App 2.4.4-2.4.8：changed 中下载显示 MIME 图标、大小、类型与复制路径按钮；文本文件显示「查看内容」；二进制显示打开提示，最多 4000 字符，可展开/收起。

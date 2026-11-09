@@ -1,3 +1,9 @@
+【App 2.4.9（2026-11-10，PATCH · MCP Elicitation 提示）】
+【主题】App 2.4.8 → 2.4.9：MCP elicitation 请求在 App 中可见。
+【改动】elicitation 事件渲染；通知；自动拒绝状态提示。
+【验证】App 版本一致性 PASS；App 全量检查 PASS；Super Agent E2E 8/8。
+【回滚】移除 elicitation 提示；缓存串回退 2.4.8。
+
 【App 2.4.8（2026-11-10，PATCH · 复制变更路径）】
 【主题】App 2.4.7 → 2.4.8：changed 列表支持一键复制路径。
 【改动】复制路径按钮；clipboard 优先；失败提示；保留下载预览/大小/MIME 图标。
