@@ -2,20 +2,50 @@
  "ok": true,
  "steps": [
   {
-   "step": "session_A",
+   "step": "session_S1",
    "ok": true,
    "detail": "events=19 done=True"
   },
   {
-   "step": "session_B",
+   "step": "session_S2",
+   "ok": true,
+   "detail": "events=19 done=True"
+  },
+  {
+   "step": "session_S4",
+   "ok": true,
+   "detail": "events=19 done=True"
+  },
+  {
+   "step": "session_S3",
+   "ok": true,
+   "detail": "events=19 done=True"
+  },
+  {
+   "step": "session_S5",
+   "ok": true,
+   "detail": "events=19 done=True"
+  },
+  {
+   "step": "session_S6",
+   "ok": true,
+   "detail": "events=19 done=True"
+  },
+  {
+   "step": "session_S8",
+   "ok": true,
+   "detail": "events=19 done=True"
+  },
+  {
+   "step": "session_S7",
    "ok": true,
    "detail": "events=19 done=True"
   }
  ],
  "sessions": [
   {
-   "tag": "A",
-   "sid": "conc-a-4dd798",
+   "tag": "S1",
+   "sid": "conc-01-559513",
    "events": 19,
    "done": [
     {
@@ -29,8 +59,98 @@
    ]
   },
   {
-   "tag": "B",
-   "sid": "conc-b-cd8c00",
+   "tag": "S2",
+   "sid": "conc-02-446e86",
+   "events": 19,
+   "done": [
+    {
+     "type": "done",
+     "ok": true,
+     "status": "done",
+     "events": 9,
+     "tokens": 0,
+     "backend": "dry"
+    }
+   ]
+  },
+  {
+   "tag": "S4",
+   "sid": "conc-04-c3ff1e",
+   "events": 19,
+   "done": [
+    {
+     "type": "done",
+     "ok": true,
+     "status": "done",
+     "events": 9,
+     "tokens": 0,
+     "backend": "dry"
+    }
+   ]
+  },
+  {
+   "tag": "S3",
+   "sid": "conc-03-863e2b",
+   "events": 19,
+   "done": [
+    {
+     "type": "done",
+     "ok": true,
+     "status": "done",
+     "events": 9,
+     "tokens": 0,
+     "backend": "dry"
+    }
+   ]
+  },
+  {
+   "tag": "S5",
+   "sid": "conc-05-fdb6a5",
+   "events": 19,
+   "done": [
+    {
+     "type": "done",
+     "ok": true,
+     "status": "done",
+     "events": 9,
+     "tokens": 0,
+     "backend": "dry"
+    }
+   ]
+  },
+  {
+   "tag": "S6",
+   "sid": "conc-06-6a0a4e",
+   "events": 19,
+   "done": [
+    {
+     "type": "done",
+     "ok": true,
+     "status": "done",
+     "events": 9,
+     "tokens": 0,
+     "backend": "dry"
+    }
+   ]
+  },
+  {
+   "tag": "S8",
+   "sid": "conc-08-577a00",
+   "events": 19,
+   "done": [
+    {
+     "type": "done",
+     "ok": true,
+     "status": "done",
+     "events": 9,
+     "tokens": 0,
+     "backend": "dry"
+    }
+   ]
+  },
+  {
+   "tag": "S7",
+   "sid": "conc-07-48f7eb",
    "events": 19,
    "done": [
     {

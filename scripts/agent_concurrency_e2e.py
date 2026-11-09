@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Two concurrent App Super Agent dry sessions; both must finish cleanly."""
-import json, ssl, threading, urllib.request, http.cookiejar, uuid
+import argparse, json, ssl, threading, urllib.request, http.cookiejar, uuid
 from pathlib import Path
 
 ROOT = Path(r"D:\Meta-DGTF-道生三阶模型")
@@ -40,15 +40,20 @@ def one(tag, sid):
     except Exception as exc:  # noqa: BLE001
         out["sessions"].append({"tag": tag, "sid": sid, "error": type(exc).__name__ + ": " + str(exc)})
 
-sid1 = "conc-a-" + uuid.uuid4().hex[:6]
-sid2 = "conc-b-" + uuid.uuid4().hex[:6]
-ts = [threading.Thread(target=one, args=("A", sid1)), threading.Thread(target=one, args=("B", sid2))]
+ap = argparse.ArgumentParser()
+ap.add_argument("--sessions", type=int, default=2)
+ARGS = ap.parse_args()
+N = max(1, min(16, int(ARGS.sessions or 2)))
+ts = []
+for i in range(N):
+    sid = "conc-%02d-%s" % (i + 1, uuid.uuid4().hex[:6])
+    ts.append(threading.Thread(target=one, args=("S%d" % (i + 1), sid)))
 for t in ts: t.start()
-for t in ts: t.join(timeout=120)
+for t in ts: t.join(timeout=180)
 for s in out["sessions"]:
     out["steps"].append({"step": "session_" + s["tag"], "ok": bool(s.get("done")) and not s.get("error"),
                          "detail": "events=%s done=%s" % (s.get("events"), bool(s.get("done")))})
-out["ok"] = all(x["ok"] for x in out["steps"]) and len({s["sid"] for s in out["sessions"]}) == 2
+out["ok"] = all(x["ok"] for x in out["steps"]) and len({s["sid"] for s in out["sessions"]}) == N
 (ROOT / "docs" / "agent_concurrency_e2e_latest.json").write_text(
     json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
 print(json.dumps(out, ensure_ascii=False))
