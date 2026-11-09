@@ -247,6 +247,17 @@ class WorkspaceTools:
                 "parameters": {"type": "object", "properties": {
                     "job_id": {"type": "string"}}, "required": ["job_id"]}}},
             {"type": "function", "function": {
+                "name": "read_docx", "description": "提取 .docx 文档正文（只读，标准库）",
+                "parameters": {"type": "object", "properties": {
+                    "path": {"type": "string"}}, "required": ["path"]}}},
+            {"type": "function", "function": {
+                "name": "read_xlsx", "description": "提取 .xlsx 工作表文本（只读，标准库）",
+                "parameters": {"type": "object", "properties": {
+                    "path": {"type": "string"},
+                    "sheet": {"type": "string", "description": "工作表序号，默认 1"},
+                    "max_rows": {"type": "integer", "description": "默认 200"}},
+                    "required": ["path"]}}},
+            {"type": "function", "function": {
                 "name": "update_plan", "description": "更新任务计划清单（只在当前运行内记录，不写文件）",
                 "parameters": {"type": "object", "properties": {
                     "steps": {"type": "array", "items": {"type": "object",
@@ -306,6 +317,10 @@ class WorkspaceTools:
                 return self._shell_output(args)
             if name == "shell_stop":
                 return self._shell_stop(args)
+            if name == "read_docx":
+                return self._read_docx(args)
+            if name == "read_xlsx":
+                return self._read_xlsx(args)
             if name == "update_plan":
                 return self._update_plan(args)
             if name == "browser_navigate":
@@ -523,6 +538,70 @@ class WorkspaceTools:
             self.browser.close()
         except Exception:
             pass
+
+    def _read_docx(self, args):
+        import zipfile
+        import xml.etree.ElementTree as ET
+        p = self._safe(args.get("path") or "")
+        if not p.is_file() or p.suffix.lower() != ".docx":
+            return {"ok": False, "error": "not_docx"}
+        try:
+            with zipfile.ZipFile(p) as z:
+                xml = z.read("word/document.xml")
+            root = ET.fromstring(xml)
+            texts = []
+            for para in root.iter("{http://schemas.openxmlformats.org/wordprocessingml/2006/main}p"):
+                vals = [t.text or "" for t in para.iter(
+                    "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}t")]
+                line = "".join(vals).strip()
+                if line:
+                    texts.append(line)
+            return {"ok": True, "output": "\n".join(texts)[:30000],
+                    "paragraphs": len(texts)}
+        except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+
+    def _read_xlsx(self, args):
+        import zipfile
+        import xml.etree.ElementTree as ET
+        p = self._safe(args.get("path") or "")
+        if not p.is_file() or p.suffix.lower() != ".xlsx":
+            return {"ok": False, "error": "not_xlsx"}
+        sheet = str(args.get("sheet") or "1")
+        max_rows = max(1, min(1000, int(args.get("max_rows") or 200)))
+        try:
+            with zipfile.ZipFile(p) as z:
+                shared = []
+                if "xl/sharedStrings.xml" in z.namelist():
+                    sroot = ET.fromstring(z.read("xl/sharedStrings.xml"))
+                    ns = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+                    for si in sroot.iter(ns + "si"):
+                        shared.append("".join(t.text or "" for t in si.iter(ns + "t")))
+                name = "xl/worksheets/sheet%s.xml" % sheet
+                if name not in z.namelist():
+                    return {"ok": False, "error": "sheet_not_found"}
+                root = ET.fromstring(z.read(name))
+            ns = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+            rows = []
+            for row in root.iter(ns + "row"):
+                vals = []
+                for c in row.iter(ns + "c"):
+                    v = c.find(ns + "v")
+                    value = "" if v is None else (v.text or "")
+                    if c.get("t") == "s":
+                        try:
+                            value = shared[int(value)]
+                        except Exception:
+                            pass
+                    vals.append(value)
+                if any(x.strip() for x in vals):
+                    rows.append("\t".join(vals))
+                if len(rows) >= max_rows:
+                    break
+            return {"ok": True, "output": "\n".join(rows)[:30000],
+                    "rows": len(rows)}
+        except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
 
     def _update_plan(self, args):
         steps = args.get("steps") or []
