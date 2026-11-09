@@ -12,8 +12,8 @@ class TestVersion(unittest.TestCase):
         self.assertEqual(parse(VERSION), (0, 2, 0))
 
     def test_bump(self):
-        self.assertEqual(bump("patch"), "V0.1.23")
-        self.assertEqual(bump("minor"), "V0.2.1")
+        self.assertEqual(bump("patch"), "V0.2.1")
+        self.assertEqual(bump("minor"), "V0.3.0")
         self.assertEqual(bump("major"), "V1.0.0")
 
 
