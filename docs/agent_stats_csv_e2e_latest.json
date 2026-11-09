@@ -1,0 +1,17 @@
+{
+ "ok": true,
+ "steps": [
+  {
+   "step": "csv_downloaded",
+   "ok": true,
+   "detail": "files=['super-agent-stats.csv']"
+  },
+  {
+   "step": "csv_header",
+   "ok": true,
+   "detail": "day,session_id,status,tokens,calls,cache_hits,cost_cny,task"
+  }
+ ],
+ "file": "D:\\Meta-DGTF-道生三阶模型\\_audit_tmp\\stats_csv_e2e\\super-agent-stats.csv",
+ "bytes": 1159
+}
