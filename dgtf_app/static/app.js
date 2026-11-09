@@ -2023,7 +2023,7 @@ async function startDgtfAgentRun(question) {
   dgtfAgentBusy = true;
   try {
     await loadDgtfAgentConfig(false);
-    await startAutonomousRun(question, dgtfAgentCfg);
+    await startAutonomousRun(superAgentTaskWithAttachments(question), dgtfAgentCfg);
   } catch (e) {
     const body = $('#runlog-body');
     if (body) {
@@ -4107,6 +4107,14 @@ function dshTaskWithAttachments(task) {
     return '- ' + x.name + '：' + x.path;
   }).join('\n');
   return task + '\n\n【粘贴附件】\n' + paths;
+}
+
+function superAgentTaskWithAttachments(task) {
+  if (!dshPasteFiles.length) return task;
+  const paths = dshPasteFiles.map(function (x) {
+    return '- ' + x.name + '：' + x.path;
+  }).join('\n');
+  return task + '\n\n【App 附件】\n' + paths;
 }
 
 async function attachAppPastedFiles(fileList) {
