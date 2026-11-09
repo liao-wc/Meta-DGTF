@@ -176,11 +176,17 @@ def _run_one(row):
                "--max-steps", "8", "--max-tool-steps", "4",
                "--max-tokens", "60000", "--max-wall", "180"]
         status = ""
-        with out.open("w", encoding="utf-8") as fh:
+        err_text = ""
+        err = out.with_suffix(".err")
+        with out.open("w", encoding="utf-8") as fh, err.open("w", encoding="utf-8") as eh:
             p = subprocess.Popen(cmd, cwd=str(ROOT), stdin=subprocess.DEVNULL,
-                                 stdout=fh, stderr=subprocess.DEVNULL,
+                                 stdout=fh, stderr=eh,
                                  text=True, encoding="utf-8", errors="replace")
             p.wait(timeout=180)
+        try:
+            err_text = err.read_text(encoding="utf-8", errors="replace").strip()[-2000:]
+        except Exception:
+            err_text = ""
         try:
             for line in out.read_text(encoding="utf-8", errors="replace").splitlines():
                 if not line.strip():
@@ -200,7 +206,8 @@ def _run_one(row):
                     r["last_run_at"] = time.time()
                     r["last_status"] = status
                     r["last_run_file"] = out.name
-                    r["last_error"] = "" if status == "done" else status
+                    r["last_error"] = ("" if status == "done"
+                                       else (status or err_text or "no_done_event"))
                     r["next_run_at"], r["retry_count"] = _next_after(r, status, time.time())
             _save(rows)
     except Exception:

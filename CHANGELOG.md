@@ -1,3 +1,9 @@
+【App 2.4.41（2026-11-10，PATCH · 定时任务错误文本）】
+【主题】App 2.4.40 → 2.4.41：定时任务失败记录 stderr。
+【改动】<run>.err；last_error 采集。
+【验证】无效后端 last_error PASS；App 版本一致性 PASS；Super Agent E2E 8/8。
+【回滚】恢复 DEVNULL；缓存串回退 2.4.40。
+
 【App 2.4.40（2026-11-10，PATCH · 定时任务重试）】
 【主题】App 2.4.39 → 2.4.40：失败 60s 重试最多 3 次。
 【改动】retry_count/last_error；成功重置；失败退避。

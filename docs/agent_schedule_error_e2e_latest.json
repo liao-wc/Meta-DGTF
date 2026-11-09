@@ -1,0 +1,11 @@
+{
+ "schema": "meta_dgtf_agent.schedule_error_e2e.v1",
+ "ts": "2026-11-10T07:41:00+08:00",
+ "schedule_id": "sch-91fb4fdfbe",
+ "backend": "bogus",
+ "last_status": "",
+ "retry_count": 1,
+ "last_error_head": "usage: autonomous_runner.py [-h] --task TASK [--backend {dry,v2}] ...",
+ "result": "PASS",
+ "note": "无效后端触发 argparse 错误；stderr 被写入 last_error；测试任务已删除。"
+}
