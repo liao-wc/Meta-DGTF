@@ -1713,6 +1713,16 @@ function initDgtfAgentConfig() {
   });
   const save = $('#dgtf-agent-config-save');
   if (save) save.addEventListener('click', saveDgtfAgentConfig);
+  const th = $('#dgtf-agent-thinking');
+  const md = $('#dgtf-agent-model');
+  if (th && md) {
+    th.addEventListener('change', function () {
+      if (th.value === 'on' && md.value !== 'deepseek-reasoner') md.value = 'deepseek-reasoner';
+    });
+    md.addEventListener('change', function () {
+      if (md.value !== 'deepseek-reasoner' && th.value === 'on') th.value = 'off';
+    });
+  }
   bindDgtfAgentSessions();
   loadDgtfAgentConfig(true).then(fillDgtfAgentConfig).catch(function () { fillDgtfAgentConfig(); });
 }

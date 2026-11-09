@@ -89,6 +89,11 @@ def load_config() -> dict:
                             else "workspace-write")
     cfg["rounds"] = max(1, min(6, int(cfg.get("rounds") or 1)))
     cfg["max_steps"] = max(1, min(32, int(cfg.get("max_steps") or 8)))
+    cfg["max_tool_steps"] = max(1, min(20, int(cfg.get("max_tool_steps") or 6)))
+    cfg["self_review"] = bool(cfg.get("self_review", True))
+    cfg["thinking"] = ("on" if (str(cfg.get("thinking") or "off") == "on"
+                                 and str(cfg.get("model") or "") == "deepseek-reasoner")
+                       else "off")
     cfg["max_tokens"] = max(0, min(400000, int(cfg.get("max_tokens") or 0)))
     cfg["max_wall_seconds"] = max(0.0, min(3600.0, float(cfg.get("max_wall_seconds") or 0)))
     return cfg
@@ -106,6 +111,17 @@ def save_config(updates: dict) -> dict:
     if "permission" in updates and updates.get("permission") in (
             "read-only", "workspace-write", "danger-full-access", "approval"):
         cfg["permission"] = updates["permission"]
+    if "max_tool_steps" in updates:
+        try:
+            cfg["max_tool_steps"] = max(1, min(20, int(updates.get("max_tool_steps") or 6)))
+        except (TypeError, ValueError):
+            pass
+    if "self_review" in updates:
+        cfg["self_review"] = bool(updates.get("self_review"))
+    if "thinking" in updates:
+        cfg["thinking"] = ("on" if (str(updates.get("thinking") or "off") == "on"
+                                     and str(cfg.get("model") or "") == "deepseek-reasoner")
+                           else "off")
     for key, lo, hi, cast in (("rounds", 1, 6, int),
                               ("max_steps", 1, 32, int),
                               ("max_tokens", 0, 400000, int),

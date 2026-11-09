@@ -69,6 +69,14 @@ class TestAgentConsole(unittest.TestCase):
         self.assertEqual(target.read_text(encoding="utf-8"), "old")
         target.unlink(missing_ok=True)
 
+    def test_thinking_guard(self):
+        from agent_console import save_config
+        cfg = save_config({"model": "deepseek-flash", "thinking": "on"})
+        self.assertEqual(cfg["thinking"], "off")
+        cfg = save_config({"model": "deepseek-reasoner", "thinking": "on"})
+        self.assertEqual(cfg["thinking"], "on")
+        save_config({"model": "deepseek-flash", "thinking": "off"})
+
     def test_history_payload(self):
         hist = [{"task": "t%d" % i, "final": "f%d" % i} for i in range(12)]
         payload = build_history_payload(hist)
