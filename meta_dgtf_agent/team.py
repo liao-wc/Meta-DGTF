@@ -280,10 +280,16 @@ class StatefulChainTeam:
                 state.stop_reason = sm.stop_reason or "state_machine_done"
         self._save(question, state, sm)
         report = OutputComposer().compose(state)
-        return {
+        result = {
             "schema": "meta_dgtf_agent.stateful_chain.v1",
             "question": question,
             "chain_order": order,
             "total": report,
             "state_machine": sm.snapshot(),
         }
+        try:
+            from .synthesis import TeamSynthesizer
+            result["synthesis"] = TeamSynthesizer().synthesize(result)
+        except Exception:  # noqa: BLE001
+            result["synthesis"] = {}
+        return result

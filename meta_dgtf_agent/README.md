@@ -1,10 +1,10 @@
-# Meta-DGTF-Agent（V0.1.9 状态机接真实 V2）
+# Meta-DGTF-Agent（V0.1.10 总 Agent 汇总四子结果）
 
 从 V2 完全体（commit 3a9241c）抽取的 Agent 认知内核。
 
-当前版本：V0.1.9
+当前版本：V0.1.10
 
-后续版本：V0.2.0 → V0.2.1 → ……（SemVer 展示带 V）
+后续版本：V0.1.11 → V0.1.12 → ……（SemVer 展示带 V）
 
 ## 快速开始
 
@@ -185,7 +185,8 @@ meta_dgtf_agent/
 ├─ jobs.py           异步 Job
 ├─ server.py         HTTP + Web
 ├─ client.py         DSH/App 客户端
-├─ team.py           V1链式 / 状态机 / 四子+总 / 同构\n├─ team_state.py     状态机 + 目标路线 + 子路线 + 父子帧\n├─ scripts/smoke_stateful_v2.py 真实 V2 状态机 smoke
+├─ team.py           V1链式 / 状态机 / 四子+总 / 同构\n├─ team_state.py     状态机 + 目标路线 + 子路线 + 父子帧
+├─ synthesis.py      四子结果汇总 / 裁决\n├─ scripts/smoke_stateful_v2.py 真实 V2 状态机 smoke
 ├─ web/index.html    异步页面
 ├─ adapters/
 ├─ cli.py

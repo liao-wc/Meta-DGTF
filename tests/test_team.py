@@ -98,6 +98,11 @@ class TestTeam(unittest.TestCase):
         self.assertEqual([s["step_id"] for s in out["total"]["steps"]], ["0", "1"])
         self.assertEqual(out["state_machine"]["executed"], ["0", "1"])
         self.assertTrue(any(x["action"] == "skip" for x in out["state_machine"]["trace"]))
+        self.assertEqual(out["synthesis"]["schema"],
+                         "meta_dgtf_agent.team_synthesis.v1")
+        self.assertEqual(out["synthesis"]["executed"], ["0", "1"])
+        self.assertEqual(out["synthesis"]["skipped"], ["both", "all"])
+        self.assertTrue(out["synthesis"]["answer"])
 
     def test_stateful_tension_and_reentry(self):
         class Rec:
