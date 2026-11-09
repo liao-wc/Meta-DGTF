@@ -9,6 +9,7 @@
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 from concurrent.futures import ThreadPoolExecutor
@@ -174,13 +175,14 @@ class BrowserSession:
 
 class WorkspaceTools:
     def __init__(self, root, permission="workspace-write", search_fn=None,
-                 approval_fn=None, changed=None, external_tools=None):
+                 approval_fn=None, changed=None, external_tools=None, backup_dir=None):
         self.root = Path(root).resolve()
         self.permission = str(permission or "workspace-write")
         self.search_fn = search_fn
         self.approval_fn = approval_fn
         self.changed = changed if changed is not None else []
         self.external_tools = dict(external_tools or {})
+        self.backup_dir = Path(backup_dir) if backup_dir else None
         self.browser = BrowserSession()
         self.shell_jobs = {}
         self.calls = 0
@@ -258,6 +260,10 @@ class WorkspaceTools:
                     "job_id": {"type": "string"}}, "required": ["job_id"]}}},
             {"type": "function", "function": {
                 "name": "read_docx", "description": "提取 .docx 文档正文（只读，标准库）",
+                "parameters": {"type": "object", "properties": {
+                    "path": {"type": "string"}}, "required": ["path"]}}},
+            {"type": "function", "function": {
+                "name": "revert_file", "description": "把当前运行中修改过的文件恢复到修改前（需备份）",
                 "parameters": {"type": "object", "properties": {
                     "path": {"type": "string"}}, "required": ["path"]}}},
             {"type": "function", "function": {
@@ -340,6 +346,8 @@ class WorkspaceTools:
                 return self._shell_stop(args)
             if name == "read_docx":
                 return self._read_docx(args)
+            if name == "revert_file":
+                return self._revert(args)
             if name == "read_pdf":
                 return self._read_pdf(args)
             if name == "read_pptx":
@@ -414,6 +422,55 @@ class WorkspaceTools:
         out = "\n".join(lines[:120])
         return out[:8000]
 
+    def _backup(self, rel):
+        if self.backup_dir is None:
+            return ""
+        try:
+            self.backup_dir.mkdir(parents=True, exist_ok=True)
+            src = self.root / rel
+            existed = src.is_file()
+            content = src.read_text(encoding="utf-8", errors="replace") if existed else ""
+            name = (hashlib.sha1(rel.encode("utf-8")).hexdigest()[:20]
+                    + "-" + str(time.time_ns()) + ".json")
+            path = self.backup_dir / name
+            path.write_text(json.dumps({"path": rel, "existed": existed,
+                                        "content": content}, ensure_ascii=False),
+                            encoding="utf-8")
+            return str(path)
+        except Exception:
+            return ""
+
+    def _revert(self, args):
+        rel = str(args.get("path") or "")
+        if not rel:
+            return {"ok": False, "error": "empty_path"}
+        if self.backup_dir is None or not self.backup_dir.is_dir():
+            return {"ok": False, "error": "no_backups"}
+        target = self._safe(rel)
+        best = None
+        for f in self.backup_dir.glob("*.json"):
+            try:
+                rec = json.loads(f.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            if rec.get("path") == rel:
+                if best is None or str(f.name) > str(best.get("_file") or ""):
+                    best = rec
+                    best["_file"] = f.name
+        if best is None:
+            return {"ok": False, "error": "backup_not_found"}
+        if best.get("existed"):
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(str(best.get("content") or ""), encoding="utf-8")
+        elif target.exists():
+            target.unlink()
+        try:
+            (self.backup_dir / str(best.get("_file") or "")).unlink()
+        except Exception:
+            pass
+        self.changed.append({"op": "revert", "path": rel})
+        return {"ok": True, "output": "reverted", "path": rel}
+
     def _write(self, args):
         if self.permission == "read-only":
             return {"ok": False, "error": "write_denied_read_only"}
@@ -424,13 +481,14 @@ class WorkspaceTools:
         if len(content.encode("utf-8")) > 200000:
             return {"ok": False, "error": "content_too_large"}
         p.parent.mkdir(parents=True, exist_ok=True)
-        old_text = p.read_text(encoding="utf-8", errors="replace") if p.is_file() else ""
-        p.write_text(content, encoding="utf-8")
         rel = str(p.relative_to(self.root)).replace("\\", "/")
+        old_text = p.read_text(encoding="utf-8", errors="replace") if p.is_file() else ""
+        backup = self._backup(rel)
+        p.write_text(content, encoding="utf-8")
         diff = self._diff(rel, old_text, content)
         self.changed.append({"op": "write", "path": rel,
                              "bytes": len(content.encode("utf-8")),
-                             "diff": diff[:4000]})
+                             "backup": backup, "diff": diff[:4000]})
         return {"ok": True, "output": "written", "path": rel,
                 "bytes": len(content.encode("utf-8")), "diff": diff}
 
@@ -454,12 +512,13 @@ class WorkspaceTools:
         if old not in text:
             return {"ok": False, "error": "old_text_not_found"}
         changed = text.replace(old, new, count)
-        p.write_text(changed, encoding="utf-8")
         rel = str(p.relative_to(self.root)).replace("\\", "/")
+        backup = self._backup(rel)
+        p.write_text(changed, encoding="utf-8")
         diff = self._diff(rel, text, changed)
         self.changed.append({"op": "edit", "path": rel,
                              "replaced": min(count, text.count(old)),
-                             "diff": diff[:4000]})
+                             "backup": backup, "diff": diff[:4000]})
         return {"ok": True, "output": "edited", "path": rel,
                 "replaced": min(count, text.count(old)), "diff": diff}
 
@@ -899,7 +958,7 @@ def run_dry(task, tools, emit):
 
 def run_autonomous(task, llm, root, emit, permission="workspace-write",
                    max_steps=8, max_tokens=0, max_wall_seconds=0.0,
-                   max_tool_steps=6, history=None, memory='', search_fn=None, self_review=True, external_tools=None, model='',
+                   max_tool_steps=6, history=None, memory='', search_fn=None, self_review=True, external_tools=None, model='', backup_dir='',
                    approval_fn=None):
     from .team import StatefulChainTeam
     tools = WorkspaceTools(root, permission=permission, search_fn=search_fn,
@@ -923,7 +982,8 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
     for _phase in PHASES:
         _tools = WorkspaceTools(root, permission=permission,
                                 search_fn=search_fn, approval_fn=approval_fn,
-                                changed=changed, external_tools=external_tools)
+                                changed=changed, external_tools=external_tools,
+                                backup_dir=backup_dir)
         phase_execs[_phase] = AutonomousPhaseExecutor(
             llm, _tools, task + hist_txt, emit, max_tool_steps=max_tool_steps,
             role="%s子Agent" % _phase)

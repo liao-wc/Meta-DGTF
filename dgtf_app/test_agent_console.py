@@ -7,8 +7,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "dgtf_app"))
 
 from agent_console import (build_history_payload, cancel_autonomous, health,
-                           list_sessions, load_session, load_trace, run_team,
-                           stream_autonomous)  # noqa: E402
+                           list_sessions, load_session, load_trace, rollback_backups,
+                           run_team, stream_autonomous)  # noqa: E402
 
 
 class TestAgentConsole(unittest.TestCase):
@@ -53,6 +53,21 @@ class TestAgentConsole(unittest.TestCase):
         self.assertEqual(hist[-1].get("task"), "检查工作区")
         self.assertIn("dry Super Agent", hist[-1].get("final", ""))
         self.assertFalse(cancel_autonomous("no-such-session"))
+
+    def test_rollback_backups(self):
+        import json as _json
+        from agent_console import BACKUP_DIR, ROOT
+        target = ROOT / "_audit_tmp" / "rollback_test.txt"
+        target.write_text("new", encoding="utf-8")
+        BACKUP_DIR.mkdir(parents=True, exist_ok=True)
+        bak = BACKUP_DIR / "unit-test-backup.json"
+        bak.write_text(_json.dumps({"path": str(target.relative_to(ROOT)),
+                                    "existed": True, "content": "old"}),
+                       encoding="utf-8")
+        out = rollback_backups([str(bak)])
+        self.assertTrue(out["ok"])
+        self.assertEqual(target.read_text(encoding="utf-8"), "old")
+        target.unlink(missing_ok=True)
 
     def test_history_payload(self):
         hist = [{"task": "t%d" % i, "final": "f%d" % i} for i in range(12)]

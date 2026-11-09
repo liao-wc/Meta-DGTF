@@ -60,6 +60,7 @@ ing代表进行态、过程、生成、变化；
   POST /api/agent/autonomous/stream   → 通用自主 Agent 事件流（App 对话框内）
   POST /api/agent/autonomous/cancel   → 取消当前自主 Agent
   POST /api/agent/autonomous/approve  → 批准/拒绝危险工具调用
+  POST /api/agent/rollback            → 按备份撤销 Super Agent 文件变更
 
 启动： python dgtf_app/server.py [--port 8765] [--verbose]
        python dgtf_app/server.py --lan                 # 同一局域网可访问（**无口令**，谁都能操作）
@@ -10408,6 +10409,13 @@ class Handler(BaseHTTPRequestHandler):
             self._post_body = b""
         self._post_body_read = True
 
+        if p == "/api/agent/rollback":
+            try:
+                from agent_console import rollback_backups as _agent_rollback
+                _payload = self._read_json() or {}
+                return self._json(_agent_rollback(_payload.get("backups") or []))
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/autonomous/stream":
             try:
                 from agent_console import load_config as _agent_load_cfg

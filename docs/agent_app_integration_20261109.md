@@ -110,7 +110,7 @@ python -m unittest dgtf_app.test_agent_console -v
 
 ~~~text
 GET /api/health             200
-GET /api/agent/team/health  200 version=V0.5.9
+GET /api/agent/team/health  200 version=V0.6.0
 GET /api/agent/config       200
 GET /                       200 含 pill-dgtf-agent 与 dgtf-agent-config-btn
 ~~~
@@ -235,6 +235,7 @@ Super Agent + v2 + permission=approval
 - run_shell background=true 启动后台任务，shell_output 轮询输出，shell_stop 停止。
 - MCP 额外暴露 resources_list / resource_read / prompts_list / prompt_get。
 - read_docx / read_xlsx / read_pptx / read_pdf 使用标准库解析文本。
+- 写/编辑前保存备份，App 结束时可点「撤销文件变更」。
 - browser_screenshot 返回 data:image/png 并在 App 对话页直接显示。
 - App 运行头显示 backend/model/permission；结束时显示 calls/tokens/status。
 - MCP：配置 mcp_config JSON 后，Super Agent 启动 stdio MCP server，工具名 mcp__server__tool；真实 v2 已用 mock MCP 验证。
