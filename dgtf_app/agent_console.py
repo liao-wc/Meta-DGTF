@@ -426,6 +426,7 @@ def capabilities() -> dict:
                 "python", "run_skill", "tool_details", "stats",
                 "notifications", "image_preview", "active_runs", "process_list",
                 "video_metadata", "yaml_config", "interactive_shell", "git_readonly", "git_write",
+                "browser_forms",
                 "strict_output", "write_early_stop", "review_gate",
                 "write_cache_invalidation",
             ],
