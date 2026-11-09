@@ -99,7 +99,8 @@ def _next_run(row, base=None):
 
 
 def add_schedule(task, interval_seconds=3600, backend="dry",
-                 permission="read-only", mode="interval", at_time="", cron=""):
+                 permission="read-only", mode="interval", at_time="", cron="",
+                 allow_unsafe=False):
     task = str(task or "").strip()
     if not task:
         return {"ok": False, "error": "empty_task"}
@@ -107,6 +108,10 @@ def add_schedule(task, interval_seconds=3600, backend="dry",
         interval = max(60, min(7 * 24 * 3600, int(interval_seconds or 3600)))
     except Exception:
         interval = 3600
+    backend = str(backend or "dry")
+    permission = str(permission or "read-only")
+    if not allow_unsafe and (backend != "dry" or permission != "read-only"):
+        return {"ok": False, "error": "unsafe_schedule_requires_allow_unsafe"}
     sid = "sch-" + uuid.uuid4().hex[:10]
     now = time.time()
     mode = str(mode or "interval")

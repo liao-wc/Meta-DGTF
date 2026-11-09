@@ -1,3 +1,9 @@
+【App 2.4.17（2026-11-10，PATCH · 定时任务安全策略）】
+【主题】App 2.4.16 → 2.4.17：定时任务默认 dry/read-only，非安全需显式 allow_unsafe。
+【改动】add_schedule allow_unsafe；API 透传；App 保持安全默认。
+【验证】非安全拒绝 PASS；allow_unsafe 创建 PASS；App 版本一致性 PASS；Super Agent E2E 8/8。
+【回滚】移除 allow_unsafe 校验；缓存串回退 2.4.16。
+
 【App 2.4.16（2026-11-10，PATCH · cron 定时）】
 【主题】App 2.4.15 → 2.4.16：定时任务支持 5 字段 cron。
 【改动】mode=cron；*、*/n、list、range；App 输入 cron */5 * * * *。
