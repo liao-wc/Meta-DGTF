@@ -1,4 +1,4 @@
-﻿param([Parameter(Mandatory=$true)][string]$Path)
+﻿param([Parameter(Mandatory=$true)][string]$Path, [string]$Language = "")
 $ErrorActionPreference = "Stop"
 Add-Type -AssemblyName System.Runtime.WindowsRuntime
 [Windows.Storage.StorageFile,Windows.Storage,ContentType=WindowsRuntime] | Out-Null
@@ -22,7 +22,15 @@ $file = Await ([Windows.Storage.StorageFile]::GetFileFromPathAsync($full)) ([Win
 $stream = Await ($file.OpenAsync([Windows.Storage.FileAccessMode]::Read)) ([Windows.Storage.Streams.IRandomAccessStream])
 $decoder = Await ([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($stream)) ([Windows.Graphics.Imaging.BitmapDecoder])
 $bitmap = Await ($decoder.GetSoftwareBitmapAsync()) ([Windows.Graphics.Imaging.SoftwareBitmap])
-$engine = [Windows.Media.Ocr.OcrEngine]::TryCreateFromUserProfileLanguages()
+$engine = $null
+if ($Language) {
+  [Windows.Globalization.Language,Windows.Globalization,ContentType=WindowsRuntime] | Out-Null
+  $langObj = New-Object Windows.Globalization.Language $Language
+  $engine = [Windows.Media.Ocr.OcrEngine]::TryCreateFromLanguage($langObj)
+}
+if ($null -eq $engine) {
+  $engine = [Windows.Media.Ocr.OcrEngine]::TryCreateFromUserProfileLanguages()
+}
 if ($null -eq $engine) { Write-Output '{"ok":false,"error":"no_ocr_engine"}'; exit 0 }
 $result = Await ($engine.RecognizeAsync($bitmap)) ([Windows.Media.Ocr.OcrResult])
 $lines = @()
