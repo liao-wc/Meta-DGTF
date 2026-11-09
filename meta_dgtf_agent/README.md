@@ -1,4 +1,4 @@
-# Meta-DGTF-Agent（v0.2 骨架）
+# Meta-DGTF-Agent（v0.3 骨架）
 
 从 V2 完全体（commit 3a9241c）抽取的 Agent 认知内核骨架。
 
@@ -8,37 +8,57 @@
 cd D:\Meta-DGTF-Agent
 python -m unittest discover -s tests -v
 python -m meta_dgtf_agent --goal "如何理解创造与秩序的关系？"
+python evals/run_eval.py
 ~~~
 
-默认 dry-run，只验证调度、checkpoint、guard、memory、tool 链路，不调用 LLM。
+默认 dry-run；真实 LLM 需注入 client，真实工具需注入 ToolRegistry。
 
 ## 目录
 
 ~~~text
 meta_dgtf_agent/
+├─ kernel.py         AgentKernel
 ├─ contracts.py      Agent 契约
 ├─ scheduler.py      AgentPlan / Budget
-├─ state.py          AgentState + JSON checkpoint
-├─ kernel.py         AgentKernel 主循环
-├─ guards.py         BasicGuard / EvidenceGuard
+├─ state.py          AgentState + checkpoint
+├─ guards.py         Guard
 ├─ memory.py         JsonlMemory
 ├─ runtime.py        ToolRegistry / DryRunExecutor
-├─ executors.py      V2 adapter / LLM executor / Tool executor
+├─ executors.py      V2 adapter / LLM / Tool
 ├─ composer.py       OutputComposer
-├─ adapters/v2_plane.py  V2 骨架映射
+├─ llm.py            OpenAI-compatible client
+├─ sandbox.py        SafeToolRegistry / ToolPermissionPolicy
+├─ v2_loader.py      真实 V2StandaloneLayerExecutor 注入
+├─ service.py        JSON-in/JSON-out AgentService
+├─ adapters/
 ├─ cli.py
 └─ __main__.py
+
+evals/
+├─ cases.json
+└─ run_eval.py
 ~~~
 
 ## 当前能力
 
 ~~~text
-AgentKernel：四阶段循环 / 预算 / 早停 / guard / resume
-V2StandaloneExecutorAdapter：接 V2 execute(entry, rounds, ctx)
-LLMStepExecutor：LLM JSON 步骤执行
-ToolStepExecutor：工具调用 + 危险工具审批位
+AgentKernel：四阶段 / 预算 / 早停 / guard / resume
+V2StandaloneExecutorAdapter：V2 execute 适配
+V2 loader：可注入真实 V2 executor
+LLMStepExecutor：LLM JSON 步骤
+OpenAICompatibleClient：真实 LLM client
+ToolStepExecutor：工具调用
+SafeToolRegistry：allow / deny / approval / budget
 OutputComposer：report JSON / Markdown
+AgentService：App/DSH 的 JSON 接口
 JsonlMemory / EventLog / checkpoint
+~~~
+
+## 测试
+
+~~~text
+13 tests PASS
+dry-run evals：3/3 PASS
 ~~~
 
 ## V2 映射
@@ -47,7 +67,7 @@ JsonlMemory / EventLog / checkpoint
 |---|---|
 | V2ExecutionPlane | AgentKernel |
 | RoundScheduler | Budget + step loop |
-| V2StandaloneLayerExecutor | V2StandaloneExecutorAdapter |
+| V2StandaloneLayerExecutor | V2StandaloneExecutorAdapter + v2_loader |
 | V1LayerAdapter | 不进入 Agent |
 | PromptGuards | Guard |
 | V2AnswerComposer | OutputComposer |
@@ -56,22 +76,6 @@ JsonlMemory / EventLog / checkpoint
 | external_validation | Guard / Evidence |
 | checkpoint | AgentState.save/load |
 
-## 测试
-
-~~~text
-10 tests PASS
-~~~
-
-覆盖：
-
-~~~text
-四阶段执行 / 早停 / 预算 / resume
-V2 execute 适配
-LLM JSON 执行
-工具调用 / 危险工具审批
-OutputComposer
-~~~
-
 ## 边界
 
 ~~~text
@@ -79,5 +83,6 @@ OutputComposer
 不自动执行危险工具
 不绕过人工确认
 默认四阶段是 DGTF 认知骨架
-真实 V2/LLM 运行仍需注入 client/executor
+dry-run 不是真实推理
+真实 V2/LLM 需要注入 client/executor
 ~~~

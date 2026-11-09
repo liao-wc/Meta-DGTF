@@ -6,7 +6,10 @@ from .contracts import (
 )
 from .executors import LLMStepExecutor, ToolStepExecutor, V2StandaloneExecutorAdapter
 from .kernel import AgentKernel
+from .llm import OpenAICompatibleClient
+from .sandbox import SafeToolRegistry, ToolPermissionPolicy
 from .scheduler import AgentPlan, Budget
+from .service import AgentService
 from .state import AgentState
 
 __all__ = [
@@ -14,5 +17,6 @@ __all__ = [
     "StepExecutor", "StepResult", "ToolCall", "ToolRegistry", "ToolResult",
     "ToolSpec", "Phase", "AgentKernel", "AgentPlan", "Budget", "AgentState",
     "OutputComposer", "LLMStepExecutor", "ToolStepExecutor",
-    "V2StandaloneExecutorAdapter",
+    "V2StandaloneExecutorAdapter", "OpenAICompatibleClient",
+    "SafeToolRegistry", "ToolPermissionPolicy", "AgentService",
 ]
