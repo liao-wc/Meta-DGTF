@@ -42,6 +42,62 @@ def run():
         return tools.call("list_archive", {"path": "x.zip"})["ok"] and             tools.call("extract_archive", {"path": "x.zip", "dest": "uz"})["ok"]
     check("archive", archive)
 
+    def sqlite():
+        import sqlite3
+        db = root / "e.db"
+        con = sqlite3.connect(str(db))
+        con.execute("create table t (id integer, name text)")
+        con.execute("insert into t values (1, 'a')")
+        con.commit()
+        con.close()
+        out = tools.call("sqlite_query", {"path": "e.db", "sql": "select * from t"})
+        return out["ok"] and out["count"] == 1
+    check("sqlite", sqlite)
+
+    def audio():
+        import wave
+        wav = root / "e.wav"
+        with wave.open(str(wav), "wb") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(8000)
+            w.writeframes(b"\x00\x00" * 800)
+        out = tools.call("read_audio", {"path": "e.wav"})
+        return out["ok"] and out["output"]["sample_rate"] == 8000
+    check("audio", audio)
+
+    def diff():
+        (root / "d1.txt").write_text("one\ntwo\n", encoding="utf-8")
+        (root / "d2.txt").write_text("one\nthree\n", encoding="utf-8")
+        out = tools.call("diff_files", {"path_a": "d1.txt", "path_b": "d2.txt"})
+        return out["ok"] and "-two" in out["output"] and "+three" in out["output"]
+    check("diff", diff)
+
+    def http():
+        import threading
+        from http.server import BaseHTTPRequestHandler, HTTPServer
+        class H(BaseHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+            def do_GET(self):
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(b'{"ok": true}')
+        srv = HTTPServer(("127.0.0.1", 0), H)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        try:
+            out = tools.call("http_request", {"url": "http://127.0.0.1:%d/x" % srv.server_port})
+            return out["ok"] and "ok" in out["output"]
+        finally:
+            srv.shutdown()
+            srv.server_close()
+    check("http", http)
+
+    def screenshot():
+        out = tools.call("screenshot", {"path": "e_screen.png"})
+        return out["ok"] and (root / "e_screen.png").is_file()
+    check("screenshot", screenshot)
+
     def image():
         png = base64.b64decode(
             "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Zl9sAAAAASUVORK5CYII=")
