@@ -1,4 +1,4 @@
-# Meta-DGTF-Agent（v0.1 骨架）
+# Meta-DGTF-Agent（v0.2 骨架）
 
 从 V2 完全体（commit 3a9241c）抽取的 Agent 认知内核骨架。
 
@@ -23,9 +23,22 @@ meta_dgtf_agent/
 ├─ guards.py         BasicGuard / EvidenceGuard
 ├─ memory.py         JsonlMemory
 ├─ runtime.py        ToolRegistry / DryRunExecutor
+├─ executors.py      V2 adapter / LLM executor / Tool executor
+├─ composer.py       OutputComposer
 ├─ adapters/v2_plane.py  V2 骨架映射
 ├─ cli.py
 └─ __main__.py
+~~~
+
+## 当前能力
+
+~~~text
+AgentKernel：四阶段循环 / 预算 / 早停 / guard / resume
+V2StandaloneExecutorAdapter：接 V2 execute(entry, rounds, ctx)
+LLMStepExecutor：LLM JSON 步骤执行
+ToolStepExecutor：工具调用 + 危险工具审批位
+OutputComposer：report JSON / Markdown
+JsonlMemory / EventLog / checkpoint
 ~~~
 
 ## V2 映射
@@ -34,14 +47,30 @@ meta_dgtf_agent/
 |---|---|
 | V2ExecutionPlane | AgentKernel |
 | RoundScheduler | Budget + step loop |
-| V2StandaloneLayerExecutor | StepExecutor（待接） |
+| V2StandaloneLayerExecutor | V2StandaloneExecutorAdapter |
 | V1LayerAdapter | 不进入 Agent |
 | PromptGuards | Guard |
-| V2AnswerComposer | 预留 OutputComposer |
-| runtime.py | ToolRegistry |
+| V2AnswerComposer | OutputComposer |
+| runtime.py | ToolRegistry / ToolStepExecutor |
 | v2_playbook.py | Memory / Skill |
 | external_validation | Guard / Evidence |
 | checkpoint | AgentState.save/load |
+
+## 测试
+
+~~~text
+10 tests PASS
+~~~
+
+覆盖：
+
+~~~text
+四阶段执行 / 早停 / 预算 / resume
+V2 execute 适配
+LLM JSON 执行
+工具调用 / 危险工具审批
+OutputComposer
+~~~
 
 ## 边界
 
@@ -50,5 +79,5 @@ meta_dgtf_agent/
 不自动执行危险工具
 不绕过人工确认
 默认四阶段是 DGTF 认知骨架
-真实 LLM/V2 executor 适配在下一阶段
+真实 V2/LLM 运行仍需注入 client/executor
 ~~~
