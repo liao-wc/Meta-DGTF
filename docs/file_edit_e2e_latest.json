@@ -1,0 +1,21 @@
+{
+ "schema": "meta_dgtf_agent.file_edit_e2e.v1",
+ "ts": "2026-11-09T19:20:00+08:00",
+ "task": "精确替换 super_agent_edit_note.txt 并读取确认",
+ "status": "done",
+ "final": "ok",
+ "tokens": 37249,
+ "calls": 8,
+ "cache_hits": 2,
+ "changed": [
+  {
+   "op": "edit",
+   "path": "_audit_tmp/super_agent_edit_note.txt",
+   "replaced": 1
+  }
+ ],
+ "content": "hello-super-agent-v2",
+ "single_edit": true,
+ "result": "PASS",
+ "note": "写任务自动提升工具步数 + 写后缓存失效；只编辑一次，内容正确。"
+}
