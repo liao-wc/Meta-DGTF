@@ -18,8 +18,15 @@ class TestAutonomous(unittest.TestCase):
         self.assertTrue(out["ok"])
         self.assertEqual((root / "x.txt").read_text(encoding="utf-8"), "ok")
         self.assertFalse(tools.call("read_file", {"path": "../outside.txt"})["ok"])
+        search = tools.call("search_text", {"pattern": "hello"})
+        self.assertTrue(search["ok"])
+        self.assertTrue(any("README.md" in x["path"] for x in search["output"]))
+        edit = tools.call("edit_file", {"path": "x.txt", "old_text": "ok", "new_text": "done"})
+        self.assertTrue(edit["ok"])
+        self.assertEqual((root / "x.txt").read_text(encoding="utf-8"), "done")
         ro = WorkspaceTools(root, "read-only")
         self.assertFalse(ro.call("write_file", {"path": "y.txt", "content": "x"})["ok"])
+        self.assertFalse(ro.call("edit_file", {"path": "x.txt", "old_text": "done", "new_text": "no"})["ok"])
 
     def test_dry_stream(self):
         root = Path(tempfile.mkdtemp())
