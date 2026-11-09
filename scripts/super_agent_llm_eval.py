@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Three-case real v2 Super Agent quality eval."""
+"""Four-case real v2 Super Agent quality eval."""
 import json
 import os
 import subprocess
@@ -56,6 +56,8 @@ def main():
                  "2.4.1", 30000, str(ROOT / "configs" / "mcp_filesystem.json")),
         run_case("write_file", "把 _audit_tmp/llm_eval_write.txt 中的 hello-write-eval 精确替换为 hello-write-eval-v2，然后只回答 ok。",
                  "ok", 25000, permission="workspace-write", check=check_write),
+        run_case("mcp_sampling", "调用 mcp__sample__ask 工具，把工具返回文本原样回答。",
+                 "sampled_result", 50000, str(ROOT / "configs" / "mcp_sampling.json")),
     ]
     res = {"schema": "meta_dgtf_agent.llm_eval.v1", "cases": cases,
            "passed": sum(1 for c in cases if c["ok"]), "total": len(cases),
