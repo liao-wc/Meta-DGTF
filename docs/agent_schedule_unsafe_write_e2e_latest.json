@@ -1,0 +1,20 @@
+{
+ "schema": "meta_dgtf_agent.schedule_unsafe_write_e2e.v1",
+ "ts": "2026-11-10T07:30:00+08:00",
+ "schedule_id": "sch-278e411183",
+ "backend": "v2",
+ "permission": "workspace-write",
+ "allow_unsafe": true,
+ "last_status": "done",
+ "run_file": "sch-278e411183_20261110_072859.ndjson",
+ "target": "_audit_tmp/schedule_unsafe2.txt",
+ "content": "scheduled-write-ok-2",
+ "prior_run": {
+  "schedule_id": "sch-487122389d",
+  "last_status": "blocked",
+  "file_written": true,
+  "note": "预算 20000 时文件写入但 blocked；提升到 60000 后 done"
+ },
+ "result": "PASS",
+ "note": "App「定时写」v2/workspace-write 真实执行写文件并 done；测试后删除任务。"
+}

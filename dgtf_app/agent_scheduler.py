@@ -161,8 +161,8 @@ def _run_one(row):
                "--task", str(row.get("task") or ""),
                "--backend", str(row.get("backend") or "dry"),
                "--permission", str(row.get("permission") or "read-only"),
-               "--max-steps", "6", "--max-tool-steps", "2",
-               "--max-tokens", "20000", "--max-wall", "120"]
+               "--max-steps", "8", "--max-tool-steps", "4",
+               "--max-tokens", "60000", "--max-wall", "180"]
         status = ""
         with out.open("w", encoding="utf-8") as fh:
             p = subprocess.Popen(cmd, cwd=str(ROOT), stdin=subprocess.DEVNULL,
