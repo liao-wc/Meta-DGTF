@@ -29,8 +29,9 @@ def main() -> int:
         "runtime": {"web": "off", "thinking": "off"},
     }
     llm = V2LLM(config, root=MAIN, thinking="disabled")
+    _use_v1 = os.getenv("DGTF_SMOKE_NATIVE", "0") != "1"
     ex = load_v2_executor(project_root=ROOT, llm=llm,
-                          use_v1_prompts=True)
+                          use_v1_prompts=_use_v1)
     ctx = {"question": "1+1等于几？", "fact_hint": "2",
            "round_total": 1, "web": "off", "thinking": "off"}
     out = ex.execute("0", 1, ctx)
