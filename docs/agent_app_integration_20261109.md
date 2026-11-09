@@ -154,6 +154,19 @@ GET /api/agent/sessions/<id>/trace
 → App「载入历史」按钮回放阶段/工具/最终答案
 ~~~
 
+## 会话历史回放 E2E
+
+~~~text
+选中历史会话 → 载入历史
+→ App 对话页显示「Super Agent · 历史运行」
+→ 阶段 0 / 工具 list_files / read_file
+→ 新会话清空
+→ 3/3 PASS
+~~~
+
+证据：docs/agent_history_e2e_latest.json / docs/agent_history_e2e_20261109.png
+可复跑：python scripts/agent_history_e2e.py
+
 ## 独立验收
 
 - 主仓集成提交 00a2796（当前已是祖先）。

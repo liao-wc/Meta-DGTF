@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "sid": "hist-3ddf1b40",
+  "steps": [
+    {
+      "step": "session_selected",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "history_replay",
+      "ok": true,
+      "detail": "Super Agent · 历史运行\nSuper Agent 启动 · dry · 工作区\n阶段 0 · 观察与展开 …\n🔧 list_files {\"limit\":20}\n✓ list_files · [\"CHANGELOG.md\",\"CODE_OF_CONDUCT.md\",\"CONTRIBUTING.md\",\"LICENSE\",\"NOTICE\",\"PROJECT_LAYOUT.md\",\"PROJECT_MAP.md\",\"README.md\",\"SECURITY.md\",\"THIRD_PARTY_NOTICES.md\",\"V2.2.126-发布报告.md\",\"V2.2.126-收束报告.md\",\"V2.3.0-发布报告.md\",\"V2.3.0-收束报告.md\",\"V2.3.1-发布报告.md\",\"V2.3.1-收束报告.md\",\"V2.4.1-发布报告.md\",\"V2.4.1-收束报告.md\",\"_h.err\",\"_h.out\"]\n已扫描工作区；这是 dry 自主流程，真实推理需要 v2 后端。\n阶段 0 完成 · 工作区扫描完成\n阶段 1 · 研究与执行 …\n🔧 read_file {\"path\":\"README.md\"}\n✓ read_file · # Meta-DGTF-道生三阶模型 > **仓库状态（2026-11-07）**：本仓库已转为私有，不再公开。App 停在 2"
+    },
+    {
+      "step": "new_session",
+      "ok": true,
+      "detail": "value="
+    }
+  ]
+}
