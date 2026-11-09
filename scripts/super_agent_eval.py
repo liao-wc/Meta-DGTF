@@ -86,6 +86,20 @@ def run():
         return out["ok"] and abs(out["duration_s"] - 5.0) < 0.01
     check("video", video)
 
+    def yaml():
+        out = tools.call("write_yaml", {"path": "e.yaml", "data": {"k": "v"}})
+        back = tools.call("read_yaml", {"path": "e.yaml"})
+        return out["ok"] and back["ok"] and back["output"].get("k") == "v"
+    check("yaml", yaml)
+
+    def git():
+        import subprocess
+        subprocess.run(["git", "init"], cwd=str(root), capture_output=True, text=True)
+        (root / "g.txt").write_text("g", encoding="utf-8")
+        out = tools.call("git_status", {})
+        return out["ok"] and "g.txt" in out["output"]
+    check("git_status", git)
+
     def diff():
         (root / "d1.txt").write_text("one\ntwo\n", encoding="utf-8")
         (root / "d2.txt").write_text("one\nthree\n", encoding="utf-8")
