@@ -40,6 +40,7 @@ def main() -> int:
     ap.add_argument("--history-file", default="")
     ap.add_argument("--model", default="")
     ap.add_argument("--mcp-config", default="")
+    ap.add_argument("--backup-dir", default="")
     args = ap.parse_args()
     external_tools, mcp_clients = {}, []
     try:
@@ -114,6 +115,7 @@ def main() -> int:
                        history=history, memory=memory,
                        external_tools=external_tools,
                        model=(args.model or "deepseek-flash"),
+                       backup_dir=args.backup_dir,
                        search_fn=lambda q: web.search(q, max_n=5),
                        approval_fn=approval_fn)
         for _c in mcp_clients:

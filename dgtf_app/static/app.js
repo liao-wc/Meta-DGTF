@@ -1871,6 +1871,14 @@ function autoEvent(ev, box, st) {
         return (x.op || 'write') + ' ' + (x.path || '');
       });
       autoAdd(box, 'rl-line', '变更文件：' + lines.join('; '));
+      const backups = (ev.changed || []).map(function (x) { return x.backup; }).filter(Boolean);
+      if (backups.length) {
+        const undo = document.createElement('button');
+        undo.className = 'ghost';
+        undo.textContent = '撤销文件变更';
+        undo.onclick = function () { rollbackSuperAgent(backups, box); };
+        box.appendChild(undo);
+      }
     }
     autoAdd(box, 'rl-line', '统计：calls=' + (st.calls || 0)
       + ' · tokens=' + (st.tokens || 0)
@@ -1887,6 +1895,23 @@ function autoEvent(ev, box, st) {
   }
 }
 
+
+
+async function rollbackSuperAgent(backups, box) {
+  try {
+    const r = await api('/api/agent/rollback', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({backups: backups})
+    });
+    if (r && r.ok) {
+      autoAdd(box, 'rl-line', '已撤销变更：' + (r.restored || []).join('; '));
+    } else {
+      autoAdd(box, 'rl-line', '撤销失败：' + JSON.stringify((r && r.failed) || r || {}).slice(0, 600));
+    }
+  } catch (e) {
+    autoAdd(box, 'rl-line', '撤销失败：' + e.message);
+  }
+}
 
 async function approveDgtfAgent(st, approvalId, approve, row) {
   const key = (st && (st.runId || st.sessionId)) || dgtfAgentRunId || dgtfAgentSession;

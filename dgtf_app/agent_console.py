@@ -10,6 +10,7 @@
 """
 from __future__ import annotations
 
+import json
 import os
 import threading
 from pathlib import Path
@@ -18,6 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 STATE_DIR = ROOT / "dgtf_memory" / "agent_console"
 CONFIG_PATH = STATE_DIR / "config.json"
 SESSION_DIR = STATE_DIR / "sessions"
+BACKUP_DIR = STATE_DIR / "backups"
 _LOCK = threading.Lock()
 _AUTO_ACTIVE = {}
 _AUTO_LOCK = threading.Lock()
@@ -282,6 +284,33 @@ def build_history_payload(history: list) -> dict:
     return {"history": hist[-8:], "memory": memory[-4000:]}
 
 
+def rollback_backups(paths: list) -> dict:
+    base = BACKUP_DIR.resolve()
+    done = []
+    failed = []
+    for raw in reversed(list(paths or [])):
+        try:
+            p = Path(str(raw)).resolve()
+            if not str(p).startswith(str(base)) or not p.is_file():
+                failed.append({"path": str(raw), "error": "not_allowed"})
+                continue
+            rec = json.loads(p.read_text(encoding="utf-8"))
+            target = (ROOT / str(rec.get("path") or "")).resolve()
+            if not str(target).startswith(str(ROOT.resolve())):
+                failed.append({"path": str(raw), "error": "bad_target"})
+                continue
+            if rec.get("existed"):
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text(str(rec.get("content") or ""), encoding="utf-8")
+            elif target.exists():
+                target.unlink()
+            p.unlink(missing_ok=True)
+            done.append(str(rec.get("path") or ""))
+        except Exception as exc:  # noqa: BLE001
+            failed.append({"path": str(raw), "error": str(exc)})
+    return {"ok": not failed, "restored": done, "failed": failed}
+
+
 def trace_path(sid: str):
     return SESSION_DIR / (_clean_session_id(sid) + ".trace.ndjson")
 
@@ -348,6 +377,7 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = ""):
            "--backend", backend,
            "--model", str(cfg.get("model") or "deepseek-flash"),
            "--mcp-config", str(cfg.get("mcp_config") or ""),
+           "--backup-dir", str(BACKUP_DIR / ("run-" + str(int(time.time() * 1000)))),
            "--permission", str(cfg.get("permission") or "workspace-write"),
            "--max-steps", str(max(1, int(cfg.get("max_steps") or 8))),
            "--max-tool-steps", "6",
