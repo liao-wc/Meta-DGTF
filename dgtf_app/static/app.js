@@ -2091,7 +2091,14 @@ function autoEvent(ev, box, st) {
         if (i) wrap.appendChild(document.createTextNode('; '));
         const a = document.createElement('a');
         a.href = '/api/agent/file?path=' + encodeURIComponent(x.path || '');
-        var _label = (x.op || 'write') + ' ' + (x.path || '');
+        var _icon = '📄';
+        if (x.op === 'download') {
+          var _m = String(x.mime || '');
+          _icon = _m.indexOf('image/') === 0 ? '🖼️' : _m.indexOf('video/') === 0 ? '🎬'
+            : _m.indexOf('audio/') === 0 ? '🎵' : _m === 'application/pdf' ? '📕'
+            : _m.indexOf('text/') === 0 || /json|csv|yaml/.test(_m) ? '📄' : '📦';
+        }
+        var _label = _icon + ' ' + (x.op || 'write') + ' ' + (x.path || '');
         if (x.op === 'download' && Number(x.size || 0) > 0) {
           _label += ' (' + (Number(x.size) / 1024).toFixed(1) + ' KB)';
         }

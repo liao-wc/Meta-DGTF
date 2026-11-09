@@ -1,3 +1,9 @@
+【App 2.4.7（2026-11-10，PATCH · 下载 MIME 图标）】
+【主题】App 2.4.6 → 2.4.7：下载文件按 MIME 显示图标。
+【改动】文本/图片/视频/音频/PDF/其他图标；保留大小与预览。
+【验证】App 版本一致性 PASS；App 全量检查 PASS；Super Agent E2E 8/8。
+【回滚】移除图标前缀；缓存串回退 2.4.6。
+
 【App 2.4.6（2026-11-10，PATCH · 下载 MIME）】
 【主题】App 2.4.5 → 2.4.6：下载文件显示 MIME 类型。
 【改动】op=download 显示 [mime]；与 Agent V0.10.29 changed.mime 对齐。
