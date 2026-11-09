@@ -20,6 +20,8 @@ def main(argv=None) -> int:
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--max-steps", type=int, default=8)
     ap.add_argument("--backend", choices=("dry", "v2"), default="dry")
+    ap.add_argument("--team", action="store_true")
+    ap.add_argument("--team-rounds", type=int, default=2)
     ap.add_argument("--serve", action="store_true")
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8790)
@@ -33,10 +35,27 @@ def main(argv=None) -> int:
         from .runtime import DryRunExecutor
         executor = DryRunExecutor()
 
+    team_runner = None
+    if args.team:
+        from .team import StatefulChainTeam
+        if args.backend == "v2":
+            phase_execs = {p: executor for p in ("0", "1", "both", "all")}
+        else:
+            from .runtime import DryRunExecutor
+            phase_execs = {p: DryRunExecutor() for p in ("0", "1", "both", "all")}
+        team_runner = StatefulChainTeam(
+            phase_execs, rounds=args.team_rounds,
+            checkpoint_path=".agent_state/team_chain.json")
+
+    if args.goal and team_runner is not None:
+        print(json.dumps(team_runner.run(args.goal), ensure_ascii=False, indent=2))
+        return 0
+
     if args.serve:
         from .server import AgentHTTPServer
         srv = AgentHTTPServer((args.host, args.port), executor,
-                              state_dir=".agent_state")
+                              state_dir=".agent_state",
+                              team_runner=team_runner)
         print("Meta-DGTF-Agent HTTP:", "http://%s:%s" % (args.host, args.port),
               "backend=" + args.backend, flush=True)
         try:

@@ -18,8 +18,9 @@ WEB_INDEX = Path(__file__).resolve().parent / "web" / "index.html"
 
 class AgentHTTPServer(ThreadingHTTPServer):
     def __init__(self, addr, executor, state_dir=".agent_state",
-                 plan_factory=None, budget=None):
+                 plan_factory=None, budget=None, team_runner=None):
         self.executor = executor
+        self.team_runner = team_runner
         self.state_dir = Path(state_dir)
         self.state_dir.mkdir(parents=True, exist_ok=True)
         self.plan_factory = plan_factory
@@ -105,6 +106,25 @@ class AgentRequestHandler(BaseHTTPRequestHandler):
         if not self._auth():
             return self._json({"ok": False, "error": "unauthorized"}, 401)
         p = urlparse(self.path).path
+        if p == "/team/run":
+            if self.server.team_runner is None:
+                return self._json({"ok": False, "error": "team_not_configured"}, 501)
+            try:
+                n = int(self.headers.get("Content-Length") or 0)
+                body = json.loads(self.rfile.read(n).decode("utf-8", "replace") or "{}")
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": "bad_json:" + str(exc)}, 400)
+            question = str(body.get("question") or "").strip()
+            if not question:
+                return self._json({"ok": False, "error": "question_required"}, 400)
+            try:
+                with self.server.lock:
+                    team = self.server.team_runner.run(
+                        question, resume=bool(body.get("resume")))
+                return self._json({"ok": True, "team": team})
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": "%s: %s" % (type(exc).__name__, exc)}, 500)
         if p.startswith("/approvals/") and (p.endswith("/approve")
                                            or p.endswith("/reject")):
             try:

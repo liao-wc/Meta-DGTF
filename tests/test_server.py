@@ -46,12 +46,13 @@ class TestServer(unittest.TestCase):
         self.assertIn("Meta-DGTF-Agent", body)
         self.assertIn("data-step=\"both\"", body)
         self.assertIn("id=\"approvals\"", body)
+        self.assertIn("id=\"team-run\"", body)
 
     def test_client_roundtrip(self):
         c = AgentClient("http://127.0.0.1:%s" % self.port)
         h = c.health()
         self.assertTrue(h["ok"])
-        self.assertEqual(h["version"], "V0.1.15")
+        self.assertEqual(h["version"], "V0.1.16")
         job = c.run("客户端测试")
         self.assertEqual(job["status"], "done")
         self.assertEqual(job["report"]["status"], "done")
@@ -59,6 +60,17 @@ class TestServer(unittest.TestCase):
         self.assertTrue(any(x["id"] == rec["id"] for x in c.approvals()))
         d = c.decide(rec["id"], True)
         self.assertEqual(d["status"], "approved")
+
+    def test_team_endpoint(self):
+        class FakeTeam:
+            def run(self, question, resume=False):
+                return {"schema": "fake.team", "question": question,
+                        "total": {"status": "done"}}
+        self.srv.team_runner = FakeTeam()
+        code, d = self._post("/team/run", {"question": "团队接口"})
+        self.assertEqual(code, 200)
+        self.assertTrue(d["ok"])
+        self.assertEqual(d["team"]["schema"], "fake.team")
 
     def test_approvals_api(self):
         rec = self.srv.approvals.request("rm", {"path": "x"}, "test")
