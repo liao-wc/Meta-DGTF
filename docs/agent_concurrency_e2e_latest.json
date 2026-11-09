@@ -12,7 +12,7 @@
    "detail": "events=19 done=True"
   },
   {
-   "step": "session_S5",
+   "step": "session_S2",
    "ok": true,
    "detail": "events=19 done=True"
   },
@@ -27,17 +27,7 @@
    "detail": "events=19 done=True"
   },
   {
-   "step": "session_S2",
-   "ok": true,
-   "detail": "events=19 done=True"
-  },
-  {
-   "step": "session_S13",
-   "ok": true,
-   "detail": "events=19 done=True"
-  },
-  {
-   "step": "session_S9",
+   "step": "session_S5",
    "ok": true,
    "detail": "events=19 done=True"
   },
@@ -47,12 +37,7 @@
    "detail": "events=19 done=True"
   },
   {
-   "step": "session_S8",
-   "ok": true,
-   "detail": "events=19 done=True"
-  },
-  {
-   "step": "session_S10",
+   "step": "session_S9",
    "ok": true,
    "detail": "events=19 done=True"
   },
@@ -62,12 +47,17 @@
    "detail": "events=19 done=True"
   },
   {
-   "step": "session_S16",
+   "step": "session_S7",
    "ok": true,
    "detail": "events=19 done=True"
   },
   {
-   "step": "session_S7",
+   "step": "session_S15",
+   "ok": true,
+   "detail": "events=19 done=True"
+  },
+  {
+   "step": "session_S8",
    "ok": true,
    "detail": "events=19 done=True"
   },
@@ -77,7 +67,17 @@
    "detail": "events=19 done=True"
   },
   {
-   "step": "session_S15",
+   "step": "session_S16",
+   "ok": true,
+   "detail": "events=19 done=True"
+  },
+  {
+   "step": "session_S10",
+   "ok": true,
+   "detail": "events=19 done=True"
+  },
+  {
+   "step": "session_S13",
    "ok": true,
    "detail": "events=19 done=True"
   }
@@ -85,7 +85,7 @@
  "sessions": [
   {
    "tag": "S3",
-   "sid": "conc-03-755f23",
+   "sid": "conc-03-6d22a0",
    "events": 19,
    "done": [
     {
@@ -100,52 +100,7 @@
   },
   {
    "tag": "S1",
-   "sid": "conc-01-887dfb",
-   "events": 19,
-   "done": [
-    {
-     "type": "done",
-     "ok": true,
-     "status": "done",
-     "events": 9,
-     "tokens": 0,
-     "backend": "dry"
-    }
-   ]
-  },
-  {
-   "tag": "S5",
-   "sid": "conc-05-7da685",
-   "events": 19,
-   "done": [
-    {
-     "type": "done",
-     "ok": true,
-     "status": "done",
-     "events": 9,
-     "tokens": 0,
-     "backend": "dry"
-    }
-   ]
-  },
-  {
-   "tag": "S4",
-   "sid": "conc-04-2ce4d9",
-   "events": 19,
-   "done": [
-    {
-     "type": "done",
-     "ok": true,
-     "status": "done",
-     "events": 9,
-     "tokens": 0,
-     "backend": "dry"
-    }
-   ]
-  },
-  {
-   "tag": "S6",
-   "sid": "conc-06-7a5724",
+   "sid": "conc-01-1e7946",
    "events": 19,
    "done": [
     {
@@ -160,7 +115,7 @@
   },
   {
    "tag": "S2",
-   "sid": "conc-02-8af496",
+   "sid": "conc-02-9b3ef8",
    "events": 19,
    "done": [
     {
@@ -174,8 +129,8 @@
    ]
   },
   {
-   "tag": "S13",
-   "sid": "conc-13-ff1fb5",
+   "tag": "S4",
+   "sid": "conc-04-e943a8",
    "events": 19,
    "done": [
     {
@@ -189,8 +144,23 @@
    ]
   },
   {
-   "tag": "S9",
-   "sid": "conc-09-ab469b",
+   "tag": "S6",
+   "sid": "conc-06-3a2d2c",
+   "events": 19,
+   "done": [
+    {
+     "type": "done",
+     "ok": true,
+     "status": "done",
+     "events": 9,
+     "tokens": 0,
+     "backend": "dry"
+    }
+   ]
+  },
+  {
+   "tag": "S5",
+   "sid": "conc-05-a98da0",
    "events": 19,
    "done": [
     {
@@ -205,7 +175,7 @@
   },
   {
    "tag": "S11",
-   "sid": "conc-11-8310c2",
+   "sid": "conc-11-680e4a",
    "events": 19,
    "done": [
     {
@@ -219,23 +189,8 @@
    ]
   },
   {
-   "tag": "S8",
-   "sid": "conc-08-6eb7ca",
-   "events": 19,
-   "done": [
-    {
-     "type": "done",
-     "ok": true,
-     "status": "done",
-     "events": 9,
-     "tokens": 0,
-     "backend": "dry"
-    }
-   ]
-  },
-  {
-   "tag": "S10",
-   "sid": "conc-10-85b94e",
+   "tag": "S9",
+   "sid": "conc-09-c660c9",
    "events": 19,
    "done": [
     {
@@ -250,22 +205,7 @@
   },
   {
    "tag": "S12",
-   "sid": "conc-12-393e7d",
-   "events": 19,
-   "done": [
-    {
-     "type": "done",
-     "ok": true,
-     "status": "done",
-     "events": 9,
-     "tokens": 0,
-     "backend": "dry"
-    }
-   ]
-  },
-  {
-   "tag": "S16",
-   "sid": "conc-16-adccfa",
+   "sid": "conc-12-40dc5d",
    "events": 19,
    "done": [
     {
@@ -280,22 +220,7 @@
   },
   {
    "tag": "S7",
-   "sid": "conc-07-b6b8e3",
-   "events": 19,
-   "done": [
-    {
-     "type": "done",
-     "ok": true,
-     "status": "done",
-     "events": 9,
-     "tokens": 0,
-     "backend": "dry"
-    }
-   ]
-  },
-  {
-   "tag": "S14",
-   "sid": "conc-14-6b9094",
+   "sid": "conc-07-0fba43",
    "events": 19,
    "done": [
     {
@@ -310,7 +235,82 @@
   },
   {
    "tag": "S15",
-   "sid": "conc-15-716006",
+   "sid": "conc-15-f81e92",
+   "events": 19,
+   "done": [
+    {
+     "type": "done",
+     "ok": true,
+     "status": "done",
+     "events": 9,
+     "tokens": 0,
+     "backend": "dry"
+    }
+   ]
+  },
+  {
+   "tag": "S8",
+   "sid": "conc-08-873ee5",
+   "events": 19,
+   "done": [
+    {
+     "type": "done",
+     "ok": true,
+     "status": "done",
+     "events": 9,
+     "tokens": 0,
+     "backend": "dry"
+    }
+   ]
+  },
+  {
+   "tag": "S14",
+   "sid": "conc-14-2ac020",
+   "events": 19,
+   "done": [
+    {
+     "type": "done",
+     "ok": true,
+     "status": "done",
+     "events": 9,
+     "tokens": 0,
+     "backend": "dry"
+    }
+   ]
+  },
+  {
+   "tag": "S16",
+   "sid": "conc-16-c3dd1b",
+   "events": 19,
+   "done": [
+    {
+     "type": "done",
+     "ok": true,
+     "status": "done",
+     "events": 9,
+     "tokens": 0,
+     "backend": "dry"
+    }
+   ]
+  },
+  {
+   "tag": "S10",
+   "sid": "conc-10-5e0d44",
+   "events": 19,
+   "done": [
+    {
+     "type": "done",
+     "ok": true,
+     "status": "done",
+     "events": 9,
+     "tokens": 0,
+     "backend": "dry"
+    }
+   ]
+  },
+  {
+   "tag": "S13",
+   "sid": "conc-13-ef116e",
    "events": 19,
    "done": [
     {
@@ -324,6 +324,14 @@
    ]
   }
  ],
- "wall_s": 1.274,
- "sessions_count": 16
+ "wall_s": 1.241,
+ "sessions_count": 16,
+ "resource": {
+  "app_pid": 13176,
+  "max_rss_mb": 166.2,
+  "cpu_s": 0.23,
+  "samples": 24,
+  "method": "PowerShell Get-Process 50ms 采样",
+  "note": "16 会话 dry 并发"
+ }
 }
