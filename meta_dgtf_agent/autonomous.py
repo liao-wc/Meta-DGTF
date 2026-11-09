@@ -12,7 +12,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import re
 import subprocess
 import sys
@@ -1745,7 +1745,8 @@ class AutonomousPhaseExecutor:
                 "name": "parallel_delegate",
                 "description": "并发执行多个可调用工具的子 Agent（最多 4 个）",
                 "parameters": {"type": "object", "properties": {
-                    "tasks": {"type": "array", "items": {"type": "string"}}},
+                    "tasks": {"type": "array", "items": {"type": "string"}},
+                    "timeout_seconds": {"type": "integer", "description": "整体超时，默认 120"}},
                     "required": ["tasks"]}}},
             {"type": "function", "function": {
                 "name": "delegate_task",
@@ -1776,8 +1777,16 @@ class AutonomousPhaseExecutor:
         last = ""
         try:
             for _ in range(max_steps):
-                msg = self.llm.chat(messages, temperature=0.2, max_tokens=800,
-                                    tools=sub.specs(), tool_choice="auto")
+                msg = None
+                for _attempt in range(2):
+                    try:
+                        msg = self.llm.chat(messages, temperature=0.2, max_tokens=800,
+                                            tools=sub.specs(), tool_choice="auto")
+                        break
+                    except Exception:
+                        if _attempt:
+                            raise
+                        time.sleep(0.5)
                 content = str(_msg_field(msg, "content", "") or "").strip()
                 calls = _msg_field(msg, "tool_calls", None) or []
                 if content:
@@ -1818,12 +1827,28 @@ class AutonomousPhaseExecutor:
         tasks = [str(x)[:1200] for x in (args.get("tasks") or []) if str(x).strip()][:4]
         if not tasks:
             return {"ok": False, "error": "empty_tasks"}
+        timeout = max(10, min(300, int(args.get("timeout_seconds") or 120)))
         def _one(task):
             return self._delegate_task({"task": task, "max_steps": 3}, phase)
-        with ThreadPoolExecutor(max_workers=min(4, len(tasks))) as pool:
-            rows = list(pool.map(_one, tasks))
+        rows = [None] * len(tasks)
+        ex = ThreadPoolExecutor(max_workers=min(4, len(tasks)))
+        futs = {ex.submit(_one, task): i for i, task in enumerate(tasks)}
+        try:
+            for fut in as_completed(futs, timeout=timeout):
+                i = futs[fut]
+                try:
+                    rows[i] = fut.result()
+                except Exception as exc:
+                    rows[i] = {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+        except Exception:
+            pass
+        finally:
+            ex.shutdown(wait=False)
+        for i, row in enumerate(rows):
+            if row is None:
+                rows[i] = {"ok": False, "error": "parallel_delegate_timeout"}
         return {"ok": all(bool(x.get("ok")) for x in rows),
-                "output": rows, "count": len(rows)}
+                "output": rows, "count": len(rows), "timeout_seconds": timeout}
 
     def _parallel_research(self, args):
         qs = [str(x)[:1200] for x in (args.get("questions") or []) if str(x).strip()]
