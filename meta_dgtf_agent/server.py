@@ -12,7 +12,8 @@ from urllib.parse import parse_qs, urlparse
 from .composer import OutputComposer
 from .service import AgentService
 
-VERSION = "0.4.0"
+VERSION = "0.7.0"
+WEB_INDEX = Path(__file__).resolve().parent / "web" / "index.html"
 
 
 class AgentHTTPServer(ThreadingHTTPServer):
@@ -58,6 +59,18 @@ class AgentRequestHandler(BaseHTTPRequestHandler):
         if not self._auth():
             return self._json({"ok": False, "error": "unauthorized"}, 401)
         p = urlparse(self.path).path
+        if p in ("/", "/index.html"):
+            try:
+                html = WEB_INDEX.read_text(encoding="utf-8")
+            except OSError:
+                return self._json({"ok": False, "error": "web_missing"}, 500)
+            data = html.encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
         if p == "/health":
             return self._json({"ok": True, "version": VERSION,
                                "service": "Meta-DGTF-Agent"})

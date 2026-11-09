@@ -37,6 +37,13 @@ class TestServer(unittest.TestCase):
         with urllib.request.urlopen(req, timeout=10) as r:
             return r.status, json.loads(r.read().decode("utf-8"))
 
+    def test_web_page(self):
+        with urllib.request.urlopen("http://127.0.0.1:%s/" % self.port, timeout=10) as r:
+            body = r.read().decode("utf-8")
+        self.assertEqual(r.status, 200)
+        self.assertIn("Meta-DGTF-Agent", body)
+        self.assertIn("data-step=\"both\"", body)
+
     def test_health_and_run(self):
         code, d = self._get("/health")
         self.assertEqual(code, 200)

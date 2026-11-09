@@ -1,4 +1,4 @@
-# Meta-DGTF-Agent（v0.6 骨架）
+# Meta-DGTF-Agent（v0.7 骨架）
 
 从 V2 完全体（commit 3a9241c）抽取的 Agent 认知内核骨架。
 
@@ -12,6 +12,22 @@ python evals/run_eval.py
 python -m meta_dgtf_agent --serve --port 8790
 ~~~
 
+浏览器打开：
+
+~~~text
+http://127.0.0.1:8790/
+~~~
+
+页面提供：
+
+~~~text
+目标输入
+四阶段灯：0 / 1 / both / all
+run / resume
+实时状态灯（运行中蓝色）
+步骤与 report JSON
+~~~
+
 ## 真实 V2 冒烟
 
 ~~~bash
@@ -23,14 +39,12 @@ python scripts/smoke_agent_v2.py
 已验证：
 
 ~~~text
-V2 单层：1 call / 296 tokens（native prompts）
-V2 单层：5 calls / 4,769 tokens（prompt port）
+V2 native 单层：1 call / 296 tokens
+V2 prompt port 单层：5 calls / 4,769 tokens
 AgentKernel + V2 四阶段：4 calls / 1,100 tokens
   steps: 0 / 1 / both / all
   status: done
 ~~~
-
-V2 native 路径的 NATIVE_PROMPTS 已补齐。
 
 ## 当前模块
 
@@ -49,21 +63,17 @@ meta_dgtf_agent/
 ├─ sandbox.py        SafeToolRegistry / ToolPermissionPolicy
 ├─ v2_loader.py      真实 V2StandaloneLayerExecutor 注入
 ├─ service.py        JSON-in/JSON-out AgentService
-├─ server.py         HTTP 服务：/health /run /resume /report
+├─ server.py         HTTP + Web UI
+├─ web/index.html    Agent 页面
 ├─ adapters/
 ├─ cli.py
 └─ __main__.py
 ~~~
 
-## App/DSH 入口
-
-~~~bash
-python -m meta_dgtf_agent --serve --host 127.0.0.1 --port 8790
-~~~
-
-接口：
+## HTTP / Web 接口
 
 ~~~text
+GET  /
 GET  /health
 GET  /report
 POST /run      {"question": "..."}
@@ -75,12 +85,13 @@ POST /resume   {"question": "..."}
 ~~~text
 DGTF_AGENT_TOKEN
 Header: X-Agent-Token
+Query:  ?t=...
 ~~~
 
 ## 测试
 
 ~~~text
-16 tests PASS
+17 tests PASS
 dry-run evals：3/3 PASS
 真实 V2 单层：PASS
 真实 Agent + V2 四阶段：PASS

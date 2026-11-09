@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meta-DGTF-Agent</title>
+<style>
+:root{--bg:#0e1116;--panel:#151a22;--line:#2a3240;--t1:#e8edf5;--t2:#8f9bad;--green:#35d07f;--blue:#5aa9ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--t1);font:14px/1.55 system-ui,Segoe UI,sans-serif}
+header{display:flex;align-items:center;gap:18px;padding:18px 24px;border-bottom:1px solid var(--line)}
+h1{font-size:18px;margin:0;font-weight:700}
+.lights{display:flex;gap:16px;margin-left:auto;margin-right:auto}
+.lights span{display:flex;align-items:center;gap:6px;color:var(--t2);font:600 12px ui-monospace,monospace}
+.lights i{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 8px rgba(53,208,127,.5)}
+.lights span.on i{background:var(--blue);box-shadow:0 0 10px rgba(90,169,255,.8)}
+main{max-width:980px;margin:24px auto;padding:0 18px}
+textarea{width:100%;min-height:92px;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--t1);padding:12px;font:inherit;resize:vertical}
+.row{display:flex;gap:10px;align-items:center;margin:12px 0}
+button{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:9px 18px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+label{color:var(--t2);font-size:13px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;white-space:pre-wrap;word-break:break-word;min-height:180px}
+.step{display:flex;gap:10px;border-bottom:1px solid var(--line);padding:8px 0;color:var(--t2)}
+.step b{color:var(--t1)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Meta-DGTF-Agent</h1>
+  <div class="lights" aria-label="四阶段状态">
+    <span data-step="0"><i></i>0</span>
+    <span data-step="1"><i></i>1</span>
+    <span data-step="both"><i></i>both</span>
+    <span data-step="all"><i></i>all</span>
+  </div>
+</header>
+<main>
+  <textarea id="q">如何理解创造与秩序的关系？</textarea>
+  <div class="row">
+    <button id="run">运行</button>
+    <label><input id="resume" type="checkbox"> 从 checkpoint 恢复</label>
+    <span id="hint"></span>
+  </div>
+  <div id="steps"></div>
+  <pre id="out">等待运行。</pre>
+</main>
+<script>
+var TOKEN = new URLSearchParams(location.search).get('t') || '';
+function authUrl(path) {
+  if (!TOKEN) return path;
+  return path + (path.indexOf('?') >= 0 ? '&' : '?') + 't=' + encodeURIComponent(TOKEN);
+}
+function setLights(running) {
+  document.querySelectorAll('.lights span').forEach(function (el) {
+    el.classList.toggle('on', running);
+  });
+}
+function renderSteps(report) {
+  var box = document.getElementById('steps');
+  box.innerHTML = '';
+  (report.steps || []).forEach(function (s) {
+    var d = document.createElement('div');
+    d.className = 'step';
+    d.innerHTML = '<b>' + s.step_id + '</b><span>' + (s.ok ? 'OK' : 'FAIL') + '</span><span>' + (s.summary || '') + '</span>';
+    box.appendChild(d);
+  });
+}
+async function run() {
+  var btn = document.getElementById('run');
+  var q = document.getElementById('q').value.trim();
+  if (!q) return;
+  btn.disabled = true;
+  setLights(true);
+  document.getElementById('out').textContent = '运行中…';
+  var resume = document.getElementById('resume').checked ? '&resume=1' : '';
+  try {
+    var r = await fetch(authUrl('/' + (resume ? 'resume' : 'run') + '?q=' + encodeURIComponent(q) + resume), {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'X-Agent-Token': TOKEN},
+      body: JSON.stringify({question: q, resume: !!resume})
+    });
+    var d = await r.json();
+    if (!d.ok) throw new Error(d.error || 'request failed');
+    var report = d.report || {};
+    renderSteps(report);
+    document.getElementById('out').textContent = JSON.stringify(report, null, 2);
+    document.getElementById('hint').textContent = 'status=' + (report.status || '') + ' · ' + (report.stop_reason || '');
+  } catch (e) {
+    document.getElementById('out').textContent = 'ERROR: ' + e.message;
+  } finally {
+    btn.disabled = false;
+    setLights(false);
+  }
+}
+document.getElementById('run').addEventListener('click', run);
+fetch(authUrl('/health'), {headers: {'X-Agent-Token': TOKEN}}).then(function (r) { return r.json(); }).then(function (d) {
+  document.getElementById('hint').textContent = d.ok ? ('service ' + d.version) : 'health failed';
+}).catch(function () {});
+</script>
+</body>
+</html>
