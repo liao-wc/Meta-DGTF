@@ -1720,9 +1720,19 @@ class AutonomousPhaseExecutor:
                   "read_docx", "read_xlsx", "read_pptx", "read_pdf",
                   "read_csv", "read_json", "read_skill", "list_skills"}
 
+    _MCP_READ_HINTS = ("read", "list", "get", "search", "resource", "prompt")
+
+    def _cacheable(self, name):
+        if name in self._CACHEABLE:
+            return True
+        if name.startswith("mcp__"):
+            low = name.lower()
+            return any(h in low for h in self._MCP_READ_HINTS)
+        return False
+
     def _call_tool(self, name, args):
         key = None
-        if name in self._CACHEABLE:
+        if self._cacheable(name):
             key = name + ":" + json.dumps(args or {}, ensure_ascii=False, sort_keys=True)
             if key in self.cache:
                 out = dict(self.cache[key])
