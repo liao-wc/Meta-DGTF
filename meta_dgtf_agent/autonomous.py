@@ -2706,6 +2706,17 @@ class AutonomousPhaseExecutor:
                 req_chars = 0
             key_args = dict(args)
             key_args.pop("max_chars", None)
+            _root = getattr(self.tools, "root", None)
+            if _root is not None:
+                for _k in ("path", "src", "dst"):
+                    if _k in key_args and key_args[_k]:
+                        try:
+                            _vp = Path(str(key_args[_k]))
+                            if not _vp.is_absolute():
+                                _vp = Path(_root) / _vp
+                            key_args[_k] = os.path.normcase(str(_vp.resolve()))
+                        except Exception:
+                            pass
             key = name + ":" + json.dumps(key_args, ensure_ascii=False, sort_keys=True)
             if key in self.cache:
                 old = self.cache[key]

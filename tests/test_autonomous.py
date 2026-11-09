@@ -332,6 +332,22 @@ class TestAutonomous(unittest.TestCase):
         finally:
             tools.close()
 
+    def test_tool_cache_path_forms(self):
+        from meta_dgtf_agent.autonomous import AutonomousPhaseExecutor
+        root = Path(tempfile.mkdtemp())
+        (root / "c.txt").write_text("cache-path", encoding="utf-8")
+        tools = WorkspaceTools(root, "workspace-write")
+        class FakeLLM:
+            total_tokens = 0
+        ex = AutonomousPhaseExecutor(FakeLLM(), tools, "task", lambda ev: None)
+        try:
+            a = ex._call_tool("read_file", {"path": "c.txt"})
+            b = ex._call_tool("read_file", {"path": str(root / "c.txt")})
+            self.assertTrue(a["ok"] and b["ok"])
+            self.assertTrue(b.get("_cached"), b)
+        finally:
+            tools.close()
+
     def test_git_add_commit(self):
         import subprocess
         root = Path(tempfile.mkdtemp())
