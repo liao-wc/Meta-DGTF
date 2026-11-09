@@ -1,0 +1,22 @@
+{
+ "schema": "meta_dgtf_agent.mcp_elicitation_interactive_e2e.v1",
+ "ts": "2026-11-10T06:02:00+08:00",
+ "server": "scripts/mcp_elicitation_server.py",
+ "config": "configs/mcp_elicitation.json",
+ "task": "调用 mcp__elicit__ask 工具，把工具返回文本原样回答。",
+ "responses": 3,
+ "actions": [
+  "accept",
+  "accept",
+  "accept"
+ ],
+ "content": {
+  "name": "alice"
+ },
+ "tool_output": "elicitation_result: {\"action\": \"accept\", \"content\": {\"name\": \"alice\"}}",
+ "status": "done",
+ "stop_reason": "rounds_done",
+ "tokens": 35951,
+ "calls": 8,
+ "note": "App/runner 交互式 elicitation 真实验收：3 次 accept，全部层执行，status=done。"
+}

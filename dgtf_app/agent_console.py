@@ -196,6 +196,7 @@ def _run_v2_subprocess(question: str, rounds: int, max_tokens: int,
     env = dict(os.environ)
     env["PYTHONUTF8"] = "1"
     env["PYTHONIOENCODING"] = "utf-8"
+    env["DGTF_ELICIT_INTERACTIVE"] = "1"
     try:
         proc = subprocess.run(cmd, cwd=str(ROOT), env=env,
                               capture_output=True, text=True,
@@ -287,6 +288,25 @@ def approve_autonomous(key: str, approval_id: str, approve: bool) -> bool:
     try:
         proc.stdin.write(_json.dumps({"approval_id": str(approval_id or ""),
                                       "approve": bool(approve)},
+                                     ensure_ascii=False) + "\n")
+        proc.stdin.flush()
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def elicitate_autonomous(key: str, elicit_id: str, action: str,
+                         content=None) -> bool:
+    import json as _json
+    key = str(key or "")
+    with _AUTO_LOCK:
+        proc = _AUTO_ACTIVE.get(key)
+    if proc is None or proc.stdin is None:
+        return False
+    try:
+        proc.stdin.write(_json.dumps({"elicit_id": str(elicit_id or ""),
+                                      "action": str(action or "decline"),
+                                      "content": content or {}},
                                      ensure_ascii=False) + "\n")
         proc.stdin.flush()
         return True
@@ -428,7 +448,8 @@ def capabilities() -> dict:
                 "video_metadata", "yaml_config", "interactive_shell", "git_readonly", "git_write",
                 "browser_forms", "browser_download", "download_tracking", "download_mime",
                 "write_auto_retry", "review_verdict", "review_negative_gate",
-                "mcp_sampling", "mcp_elicitation", "readonly_spec_pruning", "idempotent_edit",
+                "mcp_sampling", "mcp_elicitation", "mcp_elicitation_interactive",
+                "readonly_spec_pruning", "idempotent_edit",
                 "strict_output", "write_early_stop", "review_gate",
                 "write_cache_invalidation",
             ],

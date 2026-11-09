@@ -2052,6 +2052,32 @@ function autoEvent(ev, box, st) {
   } else if (ev.type === 'elicitation') {
     notifyDgtfAgent('MCP 请求输入', String(ev.message || '').slice(0, 200));
     autoAdd(box, 'rl-line', 'MCP 请求输入：' + String(ev.message || '') + '（已自动拒绝）');
+  } else if (ev.type === 'elicitation_required') {
+    notifyDgtfAgent('MCP 需要输入', String(ev.message || '').slice(0, 200));
+    const row = document.createElement('div');
+    row.className = 'rl-line';
+    row.textContent = 'MCP 请求输入：' + (ev.message || '');
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.placeholder = '输入内容';
+    input.style.marginLeft = '6px';
+    const ok = document.createElement('button');
+    ok.className = 'ghost';
+    ok.textContent = '提交';
+    const no = document.createElement('button');
+    no.className = 'ghost';
+    no.textContent = '拒绝';
+    ok.onclick = function () {
+      elicitateDgtfAgent(st, ev.elicit_id, 'accept', {value: input.value || ''}, row);
+    };
+    no.onclick = function () {
+      elicitateDgtfAgent(st, ev.elicit_id, 'decline', {}, row);
+    };
+    row.appendChild(input);
+    row.appendChild(ok);
+    row.appendChild(no);
+    box.appendChild(row);
+    const sc1 = $('#runlog-body'); if (sc1) sc1.scrollTop = sc1.scrollHeight;
   } else if (ev.type === 'review') {
     autoAdd(box, 'rl-round', '最终复核');
     autoAdd(box, 'rl-line', ev.text || '');
@@ -2266,6 +2292,23 @@ async function approveDgtfAgent(st, approvalId, approve, row) {
     }
   } catch (e) {
     if (row) row.textContent = '审批发送失败：' + e.message;
+  }
+}
+
+async function elicitateDgtfAgent(st, elicitId, action, content, row) {
+  const key = (st && (st.runId || st.sessionId)) || dgtfAgentRunId || dgtfAgentSession;
+  try {
+    const csrf = await ensureCsrf();
+    const r = await fetch('/api/agent/autonomous/elicitate', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'X-CSRF-Token': csrf},
+      body: JSON.stringify({session_id: key, run_id: (st && st.runId) || '',
+                            elicit_id: elicitId, action: action, content: content || {}})
+    });
+    const d = await r.json();
+    if (row) row.textContent = (action === 'accept' ? '✓ 已提交：' : '✗ 已拒绝：') + (elicitId || '') + (d && d.ok ? '' : '（未找到运行）');
+  } catch (e) {
+    if (row) row.textContent = '提交失败：' + e.message;
   }
 }
 

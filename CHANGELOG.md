@@ -1,3 +1,9 @@
+【App 2.4.11（2026-11-10，PATCH · 交互式 MCP Elicitation）】
+【主题】App 2.4.10 → 2.4.11：MCP elicitation 可在 App 内提交/拒绝。
+【改动】elicitation_required 表单；accept/decline 回写 runner；CLI 仍自动拒绝。
+【验证】App 版本一致性 PASS；App 全量检查 PASS；Super Agent E2E 8/8；真实交互 E2E PASS。
+【回滚】移除交互表单，回退自动拒绝；缓存串回退 2.4.10。
+
 【App 2.4.10（2026-11-10，PATCH · 失败任务重试）】
 【主题】App 2.4.9 → 2.4.10：失败/blocked Super Agent 任务可一键重试。
 【改动】最终答案区重试按钮；仅非 done 显示；复用任务与配置。
