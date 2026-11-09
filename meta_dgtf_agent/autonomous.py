@@ -558,7 +558,7 @@ def run_dry(task, tools, emit):
 
 def run_autonomous(task, llm, root, emit, permission="workspace-write",
                    max_steps=8, max_tokens=0, max_wall_seconds=0.0,
-                   max_tool_steps=6, history=None, memory='', search_fn=None,
+                   max_tool_steps=6, history=None, memory='', search_fn=None, self_review=True,
                    approval_fn=None):
     from .team import StatefulChainTeam
     tools = WorkspaceTools(root, permission=permission, search_fn=search_fn,
@@ -602,6 +602,29 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
     syn = out.get("synthesis") or {}
     answer = str(syn.get("answer") or total.get("answer") or "").strip()
     status = str(total.get("status") or "done")
+    review = ""
+    if self_review and answer and status == "done":
+        try:
+            _steps = "\n".join(
+                "- [%s] %s" % (str(s.get("step_id") or ""),
+                               str(s.get("summary") or "")[:1000])
+                for s in (total.get("steps") or [])[:8])
+            _r = llm.chat([
+                {"role": "system", "content":
+                 "你是 Super Agent 的最终复核器。只做复核，不修改答案。"
+                 "检查：任务是否完成、是否遗漏关键步骤、是否有未验证声明或风险。"
+                 "输出 2-4 句简体中文复核。不要输出工具调用。"},
+                {"role": "user", "content":
+                 "任务：%s\n最终答案：\n%s\n阶段摘要：\n%s"
+                 % (task[:1500], answer[:5000], _steps[:5000])},
+            ], temperature=0.1, max_tokens=500)
+            review = str(_msg_field(_r, "content", "") or "").strip()
+            if review:
+                emit({"type": "review", "text": _clip(review, 4000)})
+        except Exception as _exc:  # noqa: BLE001
+            emit({"type": "review", "text": "复核失败：%s: %s" % (type(_exc).__name__, _exc)})
+    if review:
+        total["review"] = review
     executed = list(syn.get("executed") or [])
     warning = ""
     if status == "blocked" and answer and all(p in executed for p in PHASES):
