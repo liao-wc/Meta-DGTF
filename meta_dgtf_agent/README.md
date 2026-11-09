@@ -1,10 +1,10 @@
-# Meta-DGTF-Agent（V0.9.9 Super Agent（音频元数据 + 浏览器按键/滚动 + 文件差异 + HTTP 请求 + 并行超时隔离 + 并行异常隔离 + 后台任务列表 + 系统信息 + 剪贴板 + 桌面截图 + 缓存命中统计 + MCP 只读缓存 + 并行子 Agent 超时/重试 + 并行工具型子 Agent + 工具型子 Agent + 图像元数据 + 过程答案识别修复 + 证据驱动答案修复 + 并行研究 + 检查点续跑 + 记忆去重/遗忘 + 压缩包工具 + 自定义指令 + 长期记忆 + 跨会话记忆 + run_skill + run_python + 复制/移动/目录 + 技能提示 + App 技能列表 + CSV/JSON + write_pdf + write_pptx + write_xlsx + write_docx + Reasoner 思考模式 + 推理模式 + 工具步数/复核开关 + find_files + MCP 审批 + 文件变更备份/回滚 + PDF 读取 + App 模型/统计显示 + pptx 读取 + 浏览器截图 + docx/xlsx 读取 + MCP resources/prompts + 后台 shell + 浏览器交互 + 最终复核 + 任务计划 + 长会话记忆 + 四子 Agent + 总控 + 审批 + diff））
+# Meta-DGTF-Agent（V0.10.0 Super Agent（读缓存 max_chars 归一 + 音频元数据 + 浏览器按键/滚动 + 文件差异 + HTTP 请求 + 并行超时隔离 + 并行异常隔离 + 后台任务列表 + 系统信息 + 剪贴板 + 桌面截图 + 缓存命中统计 + MCP 只读缓存 + 并行子 Agent 超时/重试 + 并行工具型子 Agent + 工具型子 Agent + 图像元数据 + 过程答案识别修复 + 证据驱动答案修复 + 并行研究 + 检查点续跑 + 记忆去重/遗忘 + 压缩包工具 + 自定义指令 + 长期记忆 + 跨会话记忆 + run_skill + run_python + 复制/移动/目录 + 技能提示 + App 技能列表 + CSV/JSON + write_pdf + write_pptx + write_xlsx + write_docx + Reasoner 思考模式 + 推理模式 + 工具步数/复核开关 + find_files + MCP 审批 + 文件变更备份/回滚 + PDF 读取 + App 模型/统计显示 + pptx 读取 + 浏览器截图 + docx/xlsx 读取 + MCP resources/prompts + 后台 shell + 浏览器交互 + 最终复核 + 任务计划 + 长会话记忆 + 四子 Agent + 总控 + 审批 + diff））
 
 从 V2 完全体（commit 3a9241c）抽取的 Agent 认知内核。
 
-当前版本：V0.9.9
+当前版本：V0.10.0
 
-后续版本：V0.10.0 → V0.10.1 → ……（SemVer 展示带 V）
+后续版本：V0.10.1 → V0.10.2 → ……（SemVer 展示带 V）
 
 ## 快速开始
 
@@ -235,6 +235,7 @@ meta_dgtf_agent/
 
 ~~~text
 78 tests PASS
+max_chars 读缓存：PASS
 浏览器按键/滚动：PASS
 缓存命中统计：PASS
 并行超时/重试：PASS
