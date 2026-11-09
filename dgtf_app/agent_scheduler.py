@@ -100,6 +100,17 @@ def _next_run(row, base=None):
     return base + max(60, int(row.get("interval_seconds") or 3600))
 
 
+def _next_after(row, status, now):
+    """Success resets retries; failure retries up to 3 times at 60s."""
+    retries = int(row.get("retry_count") or 0)
+    if str(status or "") == "done":
+        return _next_run(row, now), 0
+    retries += 1
+    if retries <= 3:
+        return min(now + 60, _next_run(row, now)), retries
+    return _next_run(row, now), 0
+
+
 def add_schedule(task, interval_seconds=3600, backend="dry",
                  permission="read-only", mode="interval", at_time="", cron="",
                  allow_unsafe=False, tz_offset=0):
@@ -130,7 +141,8 @@ def add_schedule(task, interval_seconds=3600, backend="dry",
            "mode": mode, "at_time": at_time, "cron": cron, "tz_offset": tz_offset,
            "enabled": True, "created_at": now,
            "last_run_at": None, "last_status": "", "last_run_file": "",
-           "missed_runs": 0, "last_missed_at": None}
+           "missed_runs": 0, "last_missed_at": None,
+           "retry_count": 0, "last_error": ""}
     try:
         row["next_run_at"] = _next_run(row, now)
     except Exception as exc:  # noqa: BLE001
@@ -188,7 +200,8 @@ def _run_one(row):
                     r["last_run_at"] = time.time()
                     r["last_status"] = status
                     r["last_run_file"] = out.name
-                    r["next_run_at"] = _next_run(r)
+                    r["last_error"] = "" if status == "done" else status
+                    r["next_run_at"], r["retry_count"] = _next_after(r, status, time.time())
             _save(rows)
     except Exception:
         pass

@@ -1,0 +1,26 @@
+{
+ "schema": "meta_dgtf_agent.schedule_retry.v1",
+ "ts": "2026-11-10T07:38:00+08:00",
+ "policy": {
+  "on_done": "retry_count=0; next=interval",
+  "on_failure": "retry_count+1; next=min(now+60, interval)",
+  "max_retries": 3,
+  "after_max": "next=interval; retry_count=0"
+ },
+ "unit": {
+  "blocked_1": {
+   "retry": 1,
+   "delay_s": 60.0
+  },
+  "blocked_4": {
+   "retry": 0,
+   "delay_s": 3600.0
+  },
+  "done": {
+   "retry": 0,
+   "delay_s": 3600.0
+  }
+ },
+ "result": "PASS",
+ "note": "重试策略单元验证；真实失败触发未构造。"
+}
