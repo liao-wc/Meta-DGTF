@@ -1,0 +1,27 @@
+{
+ "schema": "meta_dgtf_agent.shell_multi_session.v1",
+ "ts": "2026-11-10T07:58:00+08:00",
+ "opened": 5,
+ "sessions": [
+  "sh-9f826f2bcd",
+  "sh-e933d22324",
+  "sh-7afdcd3754",
+  "sh-83659edaca",
+  "sh-985aef4046"
+ ],
+ "reads": {
+  "0": true,
+  "1": true,
+  "2": true,
+  "3": true,
+  "4": true
+ },
+ "sixth_open": {
+  "ok": true,
+  "id": "sh-6e703a41e2"
+ },
+ "evicted_oldest": true,
+ "closed_all": true,
+ "result": "PASS",
+ "note": "5 会话并发 + 第6个自动淘汰最旧；全部 close。"
+}
