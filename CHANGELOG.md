@@ -1,3 +1,9 @@
+【App 2.4.23（2026-11-10，PATCH · 统计 CSV 导出）】
+【主题】App 2.4.22 → 2.4.23：统计面板导出最近运行 CSV。
+【改动】导出按钮；CSV 列 day/tokens/cost；recent day 字段；Blob 下载。
+【验证】App.js PASS；stats recent day PASS；App 版本一致性 PASS；Super Agent E2E 8/8。
+【回滚】移除导出按钮；缓存串回退 2.4.22。
+
 【App 2.4.22（2026-11-10，PATCH · 成本趋势图）】
 【主题】App 2.4.21 → 2.4.22：成本趋势 ASCII 柱状图。
 【改动】按最大成本归一柱高；无图表库依赖。
