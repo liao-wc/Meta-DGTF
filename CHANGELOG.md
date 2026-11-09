@@ -1,3 +1,9 @@
+【App 2.4.29（2026-11-10，PATCH · 阻断/错误率）】
+【主题】App 2.4.28 → 2.4.29：统计 blocked_rate/error_rate。
+【改动】stats 两个率；App 显示。
+【验证】stats PASS；App 版本一致性 PASS；Super Agent E2E 8/8。
+【回滚】移除两个率字段；缓存串回退 2.4.28。
+
 【App 2.4.28（2026-11-10，PATCH · 统计趋势分析）】
 【主题】App 2.4.27 → 2.4.28：活跃天/最佳日/单次完成成本。
 【改动】stats active_days/best_day/cost_per_done；App 显示。

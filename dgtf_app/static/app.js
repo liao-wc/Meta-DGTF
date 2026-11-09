@@ -1788,6 +1788,7 @@ async function loadDgtfAgentStats() {
       + ' cache=' + d.cache_hits + '（' + d.cache_rate + '）'
       + ' done率=' + (d.done_rate || 0) + ' 平均tokens=' + (d.avg_tokens || 0)
       + ' 活跃天=' + (d.active_days || 0) + ' 最佳日=' + (d.best_day || '-')
+      + ' 阻断率=' + (d.blocked_rate || 0) + ' 错误率=' + (d.error_rate || 0)
       + ' cost≈￥' + (d.cost_cny || 0) + '（单价 ' + (d.price_cny_per_m || 0) + '/M）'
       + ((d.cost_trend || []).length ? ('\n成本趋势：' + (function () {
         const tr = d.cost_trend || [];

@@ -563,6 +563,8 @@ def agent_stats(limit: int = 50) -> dict:
             "tokens": tokens, "calls": calls, "cache_hits": cache,
             "cache_rate": round(cache / max(1, calls), 3),
             "done_rate": round(len(done) / max(1, len(rows)), 3),
+            "blocked_rate": round(sum(1 for r in rows if r["status"] == "blocked") / max(1, len(rows)), 3),
+            "error_rate": round(sum(1 for r in rows if r["status"] == "error") / max(1, len(rows)), 3),
             "avg_tokens": round(tokens / max(1, len(rows)), 1),
             "avg_calls": round(calls / max(1, len(rows)), 2),
             "top_cache_tool": (max(cache_tools.items(), key=lambda kv: kv[1])[0]
