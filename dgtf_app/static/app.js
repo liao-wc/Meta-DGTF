@@ -1772,7 +1772,8 @@ async function loadDgtfAgentStats() {
     if (!d || !d.ok) { if (msg) msg.textContent = '统计失败：' + JSON.stringify(d && d.error || d); return; }
     const recent = (d.recent || []).slice(0, 5).map(function (r, i) {
       return (i + 1) + '. ' + (r.status || '?') + ' · tokens=' + (r.tokens || 0)
-        + ' · cache=' + (r.cache_hits || 0) + ' · ' + String(r.task || '').slice(0, 60);
+        + ' · ￥' + (r.cost_cny || 0) + ' · cache=' + (r.cache_hits || 0)
+        + ' · ' + String(r.task || '').slice(0, 60);
     }).join('\n');
     const cbt = Object.keys(d.cache_by_tool || {}).map(function (k) { return [k, d.cache_by_tool[k]]; })
       .sort(function (a, b) { return b[1] - a[1]; }).slice(0, 6)

@@ -548,6 +548,8 @@ def agent_stats(limit: int = 50) -> dict:
         _price = float((load_config() or {}).get("price_cny_per_m") or 0)
     except Exception:
         _price = 0.0
+    for r in rows:
+        r["cost_cny"] = round(r["tokens"] / 1000000.0 * _price, 4)
     return {"ok": True, "runs": len(rows), "done": len(done),
             "blocked": sum(1 for r in rows if r["status"] == "blocked"),
             "tokens": tokens, "calls": calls, "cache_hits": cache,
