@@ -279,6 +279,20 @@ class TestAutonomous(unittest.TestCase):
         self.assertIn("-two", out["output"])
         self.assertIn("+three", out["output"])
 
+    def test_git_add_commit(self):
+        import subprocess
+        root = Path(tempfile.mkdtemp())
+        subprocess.run(["git", "init"], cwd=str(root), capture_output=True, text=True)
+        subprocess.run(["git", "config", "user.email", "test@example.com"], cwd=str(root))
+        subprocess.run(["git", "config", "user.name", "Test"], cwd=str(root))
+        (root / "a.txt").write_text("x", encoding="utf-8")
+        tools = WorkspaceTools(root, "workspace-write")
+        self.assertTrue(tools.call("git_add", {"paths": ["a.txt"]})["ok"])
+        self.assertTrue(tools.call("git_commit", {"message": "add a"})["ok"])
+        log = tools.call("git_log", {"limit": 3})
+        self.assertTrue(log["ok"])
+        self.assertIn("add a", log["output"])
+
     def test_git_status(self):
         import subprocess
         root = Path(tempfile.mkdtemp())
