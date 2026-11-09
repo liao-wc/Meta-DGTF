@@ -308,6 +308,29 @@ def load_agent_skill(name: str) -> dict:
     return {"ok": True, "name": name, "title": title[:200], "content": text[:30000]}
 
 
+def test_mcp_config(path: str) -> dict:
+    _ensure_path()
+    from meta_dgtf_agent.mcp_client import build_external_tools, load_mcp_servers
+    p = Path(str(path or "")).resolve()
+    root = ROOT.resolve()
+    if not str(p).startswith(str(root)) or not p.is_file():
+        return {"ok": False, "error": "mcp_config_not_allowed"}
+    servers = load_mcp_servers(p)
+    clients = []
+    try:
+        external, clients = build_external_tools(servers, timeout=10)
+        return {"ok": True, "servers": list(servers), "tools": list(external),
+                "count": len(external)}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+    finally:
+        for c in clients:
+            try:
+                c.close()
+            except Exception:
+                pass
+
+
 def list_agent_skills() -> list:
     root = ROOT / "dgtf_memory" / "agent_skills"
     rows = []

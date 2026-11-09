@@ -1675,6 +1675,27 @@ async function loadDgtfAgentTrace() {
 
 
 
+
+async function testDgtfAgentMcp() {
+  const msg = $('#dgtf-agent-config-msg');
+  const path = val('#dgtf-agent-mcp');
+  if (!path) { if (msg) msg.textContent = '请先填写 MCP 配置路径'; return; }
+  try {
+    const r = await api('/api/agent/mcp/test', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({path: path})
+    });
+    if (r && r.ok) {
+      if (msg) msg.textContent = 'MCP 可用：' + (r.servers || []).join(',')
+        + ' · ' + (r.count || 0) + ' 个工具 · ' + (r.tools || []).join(', ');
+    } else {
+      if (msg) msg.textContent = 'MCP 测试失败：' + JSON.stringify(r && r.error || r).slice(0, 600);
+    }
+  } catch (e) {
+    if (msg) msg.textContent = 'MCP 测试失败：' + e.message;
+  }
+}
+
 async function loadDgtfAgentSkills() {
   const info = $('#dgtf-agent-skills-info');
   const msg = $('#dgtf-agent-config-msg');
@@ -1737,6 +1758,8 @@ function bindDgtfAgentSessions() {
   if (et) et.addEventListener('click', exportDgtfAgentTrace);
   const sk = $('#dgtf-agent-skills');
   if (sk) sk.addEventListener('click', loadDgtfAgentSkills);
+  const mcpTest = $('#dgtf-agent-mcp-test');
+  if (mcpTest) mcpTest.addEventListener('click', testDgtfAgentMcp);
   const sksel = $('#dgtf-agent-skill-select');
   if (sksel) sksel.addEventListener('change', async function () {
     const name = sksel.value;
