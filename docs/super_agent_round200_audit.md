@@ -50,7 +50,7 @@
 
 ## 已知缺口
 
-1. 图像 OCR / 音频转写未实现（无本地 OCR/ASR 依赖）。
+1. 图像 OCR / 音频转写已接入（Windows 本地引擎，WAV 范围内）。
 2. 交互 Shell 只有工具级，没有 App 独立实时终端面板。
 3. 1024 并发未稳定（512 稳定；4096 backlog 实验失败）。
 4. 真实全链质量评测 coverage=0 / answer_ready=false 仍常见。
