@@ -60,6 +60,22 @@ class TeamJobManager:
                          error="%s: %s" % (type(exc).__name__, exc),
                          current_step="", phase="")
 
+    def resume_for_approval(self, approval_id: str):
+        """审批通过后，恢复因审批阻塞的团队 job。"""
+        if not approval_id:
+            return ""
+        with self.lock:
+            for job in self.jobs.values():
+                team = job.get("team") or {}
+                total = team.get("total") or {}
+                if (job.get("status") == "needs_approval"
+                        and str(total.get("approval_id") or "") == str(approval_id)):
+                    question = str(job.get("question") or "")
+                    break
+            else:
+                return ""
+        return self.submit(question, resume=True)
+
     def get(self, jid):
         with self.lock:
             row = self.jobs.get(jid)

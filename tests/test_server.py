@@ -54,7 +54,7 @@ class TestServer(unittest.TestCase):
         c = AgentClient("http://127.0.0.1:%s" % self.port)
         h = c.health()
         self.assertTrue(h["ok"])
-        self.assertEqual(h["version"], "V0.1.19")
+        self.assertEqual(h["version"], "V0.1.20")
         job = c.run("客户端测试")
         self.assertEqual(job["status"], "done")
         self.assertEqual(job["report"]["status"], "done")
@@ -113,6 +113,36 @@ class TestServer(unittest.TestCase):
             if last["status"] in ("done", "error", "blocked", "needs_approval"):
                 break
         self.assertEqual(last["status"], "blocked")
+
+    def test_team_approval_resume(self):
+        class BlockedTeam:
+            def run(self, question, resume=False):
+                return {"total": {"status": "blocked",
+                                  "stop_reason": "approval_required",
+                                  "approval_id": "ap-team"}}
+        fake = BlockedTeam()
+        self.srv.team_runner = fake
+        self.srv.team_jobs = TeamJobManager(fake)
+        _c, d = self._post("/team/jobs", {"question": "团队审批"})
+        jid = d["job_id"]
+        last = None
+        for _ in range(50):
+            time.sleep(0.1)
+            _c, jd = self._get("/team/jobs/" + jid)
+            last = jd["job"]
+            if last["status"] in ("needs_approval", "error", "done"):
+                break
+        self.assertEqual(last["status"], "needs_approval")
+        # 直接造一条与 fake team approval_id 匹配的待审批记录
+        with self.srv.approvals.lock:
+            self.srv.approvals.records["ap-team"] = {
+                "id": "ap-team", "tool": "rm", "args": {"path": "x"},
+                "reason": "test", "status": "pending",
+                "created_at": time.time(), "decided_at": None, "note": "",
+            }
+        _c, ad = self._post("/approvals/ap-team/approve", {})
+        self.assertEqual(_c, 200)
+        self.assertTrue(ad["resumed_team_job_id"])
 
     def test_approvals_api(self):
         rec = self.srv.approvals.request("rm", {"path": "x"}, "test")
