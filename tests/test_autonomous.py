@@ -390,6 +390,34 @@ class TestAutonomous(unittest.TestCase):
         names = [x["name"] for x in listed["output"]]
         self.assertIn("a.txt", names)
 
+    def test_write_retry_path(self):
+        from types import SimpleNamespace
+        from meta_dgtf_agent.autonomous import run_autonomous
+        root = Path(tempfile.mkdtemp())
+        class FakeLLM:
+            def __init__(self):
+                self.total_tokens = 0
+                self.total_calls = 0
+                self.did_write = False
+            def chat(self, messages, **kw):
+                self.total_calls += 1
+                text = "\n".join(str(m.get("content") or "") for m in messages)
+                if "上一次没有产生任何文件变更" in text:
+                    if not self.did_write:
+                        self.did_write = True
+                        return SimpleNamespace(content="", tool_calls=[SimpleNamespace(
+                            id="c1", function=SimpleNamespace(name="write_file",
+                                                              arguments='{"path":"a.txt","content":"hello"}'))])
+                    return SimpleNamespace(content="done", tool_calls=[])
+                return SimpleNamespace(content="ok", tool_calls=[])
+        events = []
+        out = run_autonomous("创建 a.txt，内容 hello", FakeLLM(), root,
+                             lambda ev: events.append(ev), permission="workspace-write",
+                             max_steps=4, max_tool_steps=1, self_review=False)
+        self.assertTrue((root / "a.txt").is_file())
+        self.assertEqual((root / "a.txt").read_text(encoding="utf-8"), "hello")
+        self.assertTrue(any(e.get("type") == "retry" for e in events))
+
     def test_write_verified_after_read(self):
         from meta_dgtf_agent.autonomous import AutonomousPhaseExecutor
         root = Path(tempfile.mkdtemp())
