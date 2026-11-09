@@ -1,0 +1,13 @@
+{
+ "schema": "meta_dgtf_agent.review_gate_e2e.v1",
+ "ts": "2026-11-09T19:15:00+08:00",
+ "task": "精确替换 _audit_tmp/super_agent_edit_note.txt 内容并确认",
+ "review_negative": true,
+ "final_status": "blocked",
+ "done_ok": false,
+ "tokens": 19212,
+ "calls": 6,
+ "file_unchanged": true,
+ "result": "PASS",
+ "note": "模型只读取未编辑，复核判定未完成；done 事件 ok=false/status=blocked，最终答案附复核未通过，避免假成功。"
+}
