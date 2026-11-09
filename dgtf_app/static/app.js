@@ -1807,6 +1807,12 @@ function autoEvent(ev, box, st) {
     st.tools += 1;
     const args = JSON.stringify(ev.args || {});
     autoAdd(box, 'rl-line', '🔧 ' + ev.tool + ' ' + (args.length > 500 ? args.slice(0, 500) + '…' : args));
+  } else if (ev.type === 'plan') {
+    const rows = (ev.steps || []).map(function (x, i) {
+      return (i + 1) + '. ' + (x.step || '') + ' [' + (x.status || 'pending') + ']';
+    });
+    autoAdd(box, 'rl-round', '任务计划');
+    rows.forEach(function (r) { autoAdd(box, 'rl-line', r); });
   } else if (ev.type === 'tool_result') {
     const out = typeof ev.output === 'string' ? ev.output : JSON.stringify(ev.output || '');
     const line = (ev.ok ? '✓ ' : '✗ ') + (ev.tool || '') + ' · '
