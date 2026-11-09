@@ -6,8 +6,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "dgtf_app"))
 
-from agent_console import (cancel_autonomous, health, load_session, run_team,
-                           stream_autonomous)  # noqa: E402
+from agent_console import (cancel_autonomous, health, list_sessions,
+                           load_session, run_team, stream_autonomous)  # noqa: E402
 
 
 class TestAgentConsole(unittest.TestCase):
@@ -45,6 +45,7 @@ class TestAgentConsole(unittest.TestCase):
         self.assertTrue(any(e.get("type") == "done" for e in events))
         hist = load_session(sid)
         self.assertTrue(hist)
+        self.assertTrue(any(x.get("id") == sid for x in list_sessions()))
         self.assertEqual(hist[-1].get("task"), "检查工作区")
         self.assertIn("dry 自主 Agent", hist[-1].get("final", ""))
         self.assertFalse(cancel_autonomous("no-such-session"))

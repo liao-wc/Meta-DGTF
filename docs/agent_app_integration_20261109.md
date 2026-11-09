@@ -20,6 +20,8 @@ POST /api/agent/config
 POST /api/agent/team/run
 POST /api/agent/autonomous/stream
 POST /api/agent/autonomous/cancel
+GET  /api/agent/sessions
+GET  /api/agent/sessions/<id>
 ~~~
 
 ## 交互
@@ -37,10 +39,12 @@ POST /api/agent/autonomous/cancel
    - 最终答案
    - 完整 JSON（team 模式）
 7. Agent 面板 → DGTF-Agent 配置：
+   - 会话选择：新会话 / 历史会话恢复
    - 模式 autonomous / team
    - dry / v2 后端
    - 权限 read-only / workspace-write / danger-full-access
    - 最大步数
+   - 会话历史选择/新会话
    - team 轮次 1–6
    - token 上限
    - 墙钟上限（秒）

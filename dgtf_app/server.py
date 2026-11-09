@@ -53,6 +53,8 @@ ing代表进行态、过程、生成、变化；
   GET  /api/agent/team/health         → DGTF-Agent 后端状态
   GET  /api/agent/config              → DGTF-Agent 配置
   POST /api/agent/config              → 保存 DGTF-Agent 配置
+  GET  /api/agent/sessions            → 自主 Agent 会话列表
+  GET  /api/agent/sessions/<id>       → 自主 Agent 会话历史
   POST /api/agent/team/run            → 运行四子 Agent + 总 Agent（App 对话框内）
   POST /api/agent/autonomous/stream   → 通用自主 Agent 事件流（App 对话框内）
   POST /api/agent/autonomous/cancel   → 取消当前自主 Agent
@@ -9156,6 +9158,21 @@ class Handler(BaseHTTPRequestHandler):
             return self._serve_static(p[len("/static/"):])
 
         # DGTF-Agent 后端（App 对话框内使用；不接管 V1 生产链）
+        if p == "/api/agent/sessions":
+            try:
+                from agent_console import list_sessions as _agent_sessions
+                return self._json({"ok": True,
+                                   "sessions": _agent_sessions(30)})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p.startswith("/api/agent/sessions/"):
+            try:
+                from agent_console import load_session as _agent_load_session
+                _sid = p[len("/api/agent/sessions/"):]
+                return self._json({"ok": True, "session_id": _sid,
+                                   "history": _agent_load_session(_sid)})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/config":
             try:
                 from agent_console import load_config as _agent_load_config
