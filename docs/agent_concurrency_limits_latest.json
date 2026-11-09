@@ -1,0 +1,45 @@
+{
+ "schema": "meta_dgtf_agent.concurrency_limits.v1",
+ "ts": "2026-11-10T05:10:00+08:00",
+ "results": [
+  {
+   "sessions": 2,
+   "passed": 2,
+   "failed": 0
+  },
+  {
+   "sessions": 4,
+   "passed": 4,
+   "failed": 0
+  },
+  {
+   "sessions": 8,
+   "passed": 8,
+   "failed": 0
+  },
+  {
+   "sessions": 16,
+   "passed": 16,
+   "failed": 0
+  },
+  {
+   "sessions": 32,
+   "passed": 32,
+   "failed": 0,
+   "wall_s": 2.215,
+   "max_rss_mb": 166.6,
+   "cpu_s": 0.64
+  },
+  {
+   "sessions": 64,
+   "passed": 61,
+   "failed": 3,
+   "wall_s": 4.425,
+   "errors": [
+    "URLError WinError 10061 connection refused (S47/S49/S54)"
+   ]
+  }
+ ],
+ "stable_limit": 32,
+ "note": "64 会话时 3 个连接被 Windows 拒绝；32 会话稳定通过。App 并发对外建议上限 32。"
+}
