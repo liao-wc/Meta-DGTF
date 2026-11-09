@@ -799,6 +799,41 @@ class TestAutonomous(unittest.TestCase):
         finally:
             tools.browser.close()
 
+    def test_mcp_sampling(self):
+        import sys
+        from meta_dgtf_agent.mcp_client import MCPClient
+        root = Path(tempfile.mkdtemp())
+        srv = root / "srv.py"
+        srv.write_text("""import sys, json
+for line in sys.stdin:
+    try: msg = json.loads(line)
+    except Exception: continue
+    mid = msg.get("id"); method = msg.get("method")
+    if method == "initialize":
+        out = {"protocolVersion": "2024-11-05", "capabilities": {"sampling": {}}, "serverInfo": {"name": "t", "version": "1"}}
+    elif method == "tools/list":
+        out = {"tools": [{"name": "ask", "description": "", "inputSchema": {"type": "object"}}]}
+    elif method == "tools/call":
+        sys.stdout.write(json.dumps({"jsonrpc": "2.0", "id": 77, "method": "sampling/createMessage",
+            "params": {"messages": [{"role": "user", "content": {"type": "text", "text": "hello"}}], "maxTokens": 10}}) + chr(10))
+        sys.stdout.flush()
+        resp = json.loads(sys.stdin.readline())
+        out = {"content": [{"type": "text", "text": resp["result"]["content"]["text"]}]}
+    else:
+        out = {}
+    sys.stdout.write(json.dumps({"jsonrpc": "2.0", "id": mid, "result": out}) + chr(10))
+    sys.stdout.flush()
+""", encoding="utf-8")
+        c = MCPClient("t", [sys.executable, str(srv)], cwd=str(root),
+                      sampling_fn=lambda prompt: "sampled:" + str(prompt))
+        try:
+            c.start()
+            got = c.call_tool("ask", {})
+            self.assertTrue(got["ok"])
+            self.assertIn("sampled:", got["output"])
+        finally:
+            c.close()
+
     def test_mcp_client(self):
         import sys as _sys
         from meta_dgtf_agent.mcp_client import MCPClient
