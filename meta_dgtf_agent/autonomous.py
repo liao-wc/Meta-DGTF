@@ -265,6 +265,13 @@ class WorkspaceTools:
                 "parameters": {"type": "object", "properties": {
                     "job_id": {"type": "string"}}, "required": ["job_id"]}}},
             {"type": "function", "function": {
+                "name": "list_skills", "description": "列出 dgtf_memory/agent_skills 下的技能（只读）",
+                "parameters": {"type": "object", "properties": {}}}},
+            {"type": "function", "function": {
+                "name": "read_skill", "description": "读取指定 SKILL.md 技能说明（只读）",
+                "parameters": {"type": "object", "properties": {
+                    "name": {"type": "string"}}, "required": ["name"]}}},
+            {"type": "function", "function": {
                 "name": "read_csv", "description": "读取 CSV 文本（只读）",
                 "parameters": {"type": "object", "properties": {
                     "path": {"type": "string"},
@@ -399,6 +406,10 @@ class WorkspaceTools:
                 return self._shell_output(args)
             if name == "shell_stop":
                 return self._shell_stop(args)
+            if name == "list_skills":
+                return self._list_skills(args)
+            if name == "read_skill":
+                return self._read_skill(args)
             if name == "read_csv":
                 return self._read_csv(args)
             if name == "write_csv":
@@ -709,6 +720,41 @@ class WorkspaceTools:
             self.browser.close()
         except Exception:
             pass
+
+    def _skills_root(self):
+        return self.root / "dgtf_memory" / "agent_skills"
+
+    def _list_skills(self, args):
+        root = self._skills_root()
+        rows = []
+        try:
+            if root.is_dir():
+                for d in sorted(root.iterdir()):
+                    f = d / "SKILL.md"
+                    if d.is_dir() and f.is_file():
+                        text = f.read_text(encoding="utf-8", errors="replace")
+                        title = ""
+                        for line in text.splitlines():
+                            if line.strip().startswith("#"):
+                                title = line.strip("# ").strip()
+                                break
+                        rows.append({"name": d.name, "title": title[:200]})
+        except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+        return {"ok": True, "output": rows, "count": len(rows)}
+
+    def _read_skill(self, args):
+        name = str(args.get("name") or "").strip()
+        if not name or "/" in name or "\\" in name or name.startswith("."):
+            return {"ok": False, "error": "invalid_skill_name"}
+        f = self._skills_root() / name / "SKILL.md"
+        if not f.is_file():
+            return {"ok": False, "error": "skill_not_found"}
+        try:
+            text = f.read_text(encoding="utf-8", errors="replace")
+            return {"ok": True, "output": text[:30000], "name": name}
+        except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
 
     def _read_csv(self, args):
         import csv
