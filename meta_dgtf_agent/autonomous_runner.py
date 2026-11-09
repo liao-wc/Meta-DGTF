@@ -113,6 +113,7 @@ def main() -> int:
                        max_tool_steps=args.max_tool_steps,
                        history=history, memory=memory,
                        external_tools=external_tools,
+                       model=(args.model or "deepseek-flash"),
                        search_fn=lambda q: web.search(q, max_n=5),
                        approval_fn=approval_fn)
         for _c in mcp_clients:

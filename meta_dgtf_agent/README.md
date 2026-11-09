@@ -1,10 +1,10 @@
-# Meta-DGTF-Agent（V0.5.7 Super Agent（pptx 读取 + 浏览器截图 + docx/xlsx 读取 + MCP resources/prompts + 后台 shell + 浏览器交互 + 最终复核 + 任务计划 + 长会话记忆 + 四子 Agent + 总控 + 审批 + diff））
+# Meta-DGTF-Agent（V0.5.8 Super Agent（App 模型/统计显示 + pptx 读取 + 浏览器截图 + docx/xlsx 读取 + MCP resources/prompts + 后台 shell + 浏览器交互 + 最终复核 + 任务计划 + 长会话记忆 + 四子 Agent + 总控 + 审批 + diff））
 
 从 V2 完全体（commit 3a9241c）抽取的 Agent 认知内核。
 
-当前版本：V0.5.7
+当前版本：V0.5.8
 
-后续版本：V0.5.8 → V0.5.9 → ……（SemVer 展示带 V）
+后续版本：V0.5.9 → V0.6.0 → ……（SemVer 展示带 V）
 
 ## 快速开始
 
@@ -235,6 +235,7 @@ meta_dgtf_agent/
 
 ~~~text
 51 tests PASS
+App 运行头/统计：PASS
 pptx 读取：PASS
 浏览器截图：PASS
 MCP resources/prompts：PASS
