@@ -9206,6 +9206,13 @@ class Handler(BaseHTTPRequestHandler):
                 return
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p.startswith("/api/agent/skills/"):
+            try:
+                from agent_console import load_agent_skill as _agent_skill
+                _name = p[len("/api/agent/skills/"):]
+                return self._json(_agent_skill(_name))
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/skills":
             try:
                 from agent_console import list_agent_skills as _agent_skills

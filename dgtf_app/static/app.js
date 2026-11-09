@@ -1685,6 +1685,15 @@ async function loadDgtfAgentSkills() {
     });
     if (info) info.textContent = names.length ? '技能：' + names.join('、') : '技能：无';
     if (msg) msg.textContent = names.length ? ('可用技能：' + names.join('、')) : '暂无技能';
+    const sel = $('#dgtf-agent-skill-select');
+    if (sel) {
+      sel.innerHTML = '<option value="">选择技能查看</option>';
+      ((d && d.skills) || []).forEach(function (x) {
+        const o = document.createElement('option');
+        o.value = x.name; o.textContent = x.name;
+        sel.appendChild(o);
+      });
+    }
   } catch (e) {
     if (info) info.textContent = '技能加载失败';
   }
@@ -1728,6 +1737,18 @@ function bindDgtfAgentSessions() {
   if (et) et.addEventListener('click', exportDgtfAgentTrace);
   const sk = $('#dgtf-agent-skills');
   if (sk) sk.addEventListener('click', loadDgtfAgentSkills);
+  const sksel = $('#dgtf-agent-skill-select');
+  if (sksel) sksel.addEventListener('change', async function () {
+    const name = sksel.value;
+    const msg = $('#dgtf-agent-config-msg');
+    if (!name) return;
+    try {
+      const d = await api('/api/agent/skills/' + encodeURIComponent(name));
+      if (d && d.ok && msg) msg.textContent = (d.title || name) + '\n' + String(d.content || '').slice(0, 1200);
+    } catch (e) {
+      if (msg) msg.textContent = '技能读取失败：' + e.message;
+    }
+  });
   const nb = $('#dgtf-agent-new-session');
   if (nb) nb.addEventListener('click', function () {
     dgtfAgentSession = '';

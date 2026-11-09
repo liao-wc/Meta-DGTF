@@ -291,6 +291,23 @@ def approve_autonomous(key: str, approval_id: str, approve: bool) -> bool:
         return False
 
 
+def load_agent_skill(name: str) -> dict:
+    name = str(name or "").strip()
+    if not name or "/" in name or "\\" in name or name.startswith("."):
+        return {"ok": False, "error": "invalid_skill_name"}
+    root = ROOT / "dgtf_memory" / "agent_skills" / name
+    f = root / "SKILL.md"
+    if not f.is_file():
+        return {"ok": False, "error": "skill_not_found"}
+    text = f.read_text(encoding="utf-8", errors="replace")
+    title = ""
+    for line in text.splitlines():
+        if line.strip().startswith("#"):
+            title = line.strip("# ").strip()
+            break
+    return {"ok": True, "name": name, "title": title[:200], "content": text[:30000]}
+
+
 def list_agent_skills() -> list:
     root = ROOT / "dgtf_memory" / "agent_skills"
     rows = []
