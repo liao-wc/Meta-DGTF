@@ -286,6 +286,17 @@ class WorkspaceTools:
                 "parameters": {"type": "object", "properties": {
                     "path": {"type": "string"}}, "required": ["path"]}}},
             {"type": "function", "function": {
+                "name": "search_memory", "description": "检索历史 Super Agent 会话（只读）",
+                "parameters": {"type": "object", "properties": {
+                    "query": {"type": "string"},
+                    "limit": {"type": "integer", "description": "默认 10"}},
+                    "required": ["query"]}}},
+            {"type": "function", "function": {
+                "name": "read_memory", "description": "读取一个历史会话的历史/最终答案（只读）",
+                "parameters": {"type": "object", "properties": {
+                    "session_id": {"type": "string"}},
+                    "required": ["session_id"]}}},
+            {"type": "function", "function": {
                 "name": "run_skill", "description": "执行技能目录下的 run.py（需写权限/审批）",
                 "parameters": {"type": "object", "properties": {
                     "name": {"type": "string"},
@@ -442,6 +453,10 @@ class WorkspaceTools:
                 return self._move_file(args)
             if name == "make_dir":
                 return self._make_dir(args)
+            if name == "search_memory":
+                return self._search_memory(args)
+            if name == "read_memory":
+                return self._read_memory(args)
             if name == "run_skill":
                 return self._run_skill(args)
             if name == "list_skills":
@@ -833,6 +848,67 @@ class WorkspaceTools:
             p.mkdir(parents=True, exist_ok=True)
             rel = str(p.relative_to(self.root)).replace("\\", "/")
             return {"ok": True, "output": "created", "path": rel}
+        except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+
+    def _sessions_root(self):
+        return self.root / "dgtf_memory" / "agent_console" / "sessions"
+
+    def _search_memory(self, args):
+        q = str(args.get("query") or "").strip().lower()
+        if not q:
+            return {"ok": False, "error": "empty_query"}
+        limit = max(1, min(30, int(args.get("limit") or 10)))
+        root = self._sessions_root()
+        hits = []
+        try:
+            if root.is_dir():
+                for f in sorted(root.glob("*.json"), key=lambda x: x.stat().st_mtime, reverse=True)[:80]:
+                    try:
+                        hist = json.loads(f.read_text(encoding="utf-8"))
+                    except Exception:
+                        continue
+                    if not isinstance(hist, list):
+                        continue
+                    sid = f.stem
+                    for h in hist[-20:]:
+                        if not isinstance(h, dict):
+                            continue
+                        text = (str(h.get("task") or "") + "\n" + str(h.get("final") or ""))
+                        if q in text.lower():
+                            hits.append({"session_id": sid, "task": str(h.get("task") or "")[:300],
+                                         "final": str(h.get("final") or "")[:600],
+                                         "ts": h.get("ts")})
+                            break
+                    if len(hits) >= limit:
+                        break
+                if len(hits) < limit:
+                    for f in sorted(root.glob("*.trace.ndjson"), key=lambda x: x.stat().st_mtime, reverse=True)[:40]:
+                        sid = f.name[:-len(".trace.ndjson")]
+                        try:
+                            text = f.read_text(encoding="utf-8", errors="replace")
+                        except Exception:
+                            continue
+                        pos = text.lower().find(q)
+                        if pos >= 0:
+                            hits.append({"session_id": sid, "snippet": text[max(0, pos-160):pos+400]})
+                        if len(hits) >= limit:
+                            break
+        except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+        return {"ok": True, "output": hits[:limit], "count": len(hits[:limit])}
+
+    def _read_memory(self, args):
+        sid = str(args.get("session_id") or "").strip()
+        if not sid or not re.match(r"^[A-Za-z0-9_.-]{1,120}$", sid):
+            return {"ok": False, "error": "invalid_session_id"}
+        f = self._sessions_root() / (sid + ".json")
+        if not f.is_file():
+            return {"ok": False, "error": "session_not_found"}
+        try:
+            hist = json.loads(f.read_text(encoding="utf-8"))
+            rows = hist[-8:] if isinstance(hist, list) else []
+            return {"ok": True, "output": rows, "count": len(rows)}
         except Exception as exc:
             return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
 
