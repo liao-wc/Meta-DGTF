@@ -562,6 +562,11 @@ def agent_stats(limit: int = 50) -> dict:
             "blocked": sum(1 for r in rows if r["status"] == "blocked"),
             "tokens": tokens, "calls": calls, "cache_hits": cache,
             "cache_rate": round(cache / max(1, calls), 3),
+            "done_rate": round(len(done) / max(1, len(rows)), 3),
+            "avg_tokens": round(tokens / max(1, len(rows)), 1),
+            "avg_calls": round(calls / max(1, len(rows)), 2),
+            "top_cache_tool": (max(cache_tools.items(), key=lambda kv: kv[1])[0]
+                               if cache_tools else ""),
             "price_cny_per_m": _price,
             "cost_cny": round(tokens / 1000000.0 * _price, 4),
             "cost_trend": [{"day": k, "cost_cny": v}
