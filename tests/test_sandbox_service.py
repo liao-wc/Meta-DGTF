@@ -46,6 +46,16 @@ class TestSandboxService(unittest.TestCase):
         self.assertFalse(r3.ok)
         self.assertEqual(r3.error, "approval_required")
 
+    def test_v2_loader(self):
+        try:
+            from meta_dgtf_agent.v2_loader import load_v2_executor
+            from pathlib import Path as _P
+            ex = load_v2_executor(project_root=_P(__file__).resolve().parent.parent,
+                                  llm=object())
+            self.assertTrue(hasattr(ex, "execute"))
+        except ImportError:
+            self.skipTest("dgtf_v2 unavailable")
+
     def test_service_dry_run(self):
         svc = AgentService(DryRunExecutor(), state_dir=self.tmp / "state")
         report = svc.run("服务边界测试")
