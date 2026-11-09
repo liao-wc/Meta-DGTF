@@ -1668,6 +1668,7 @@ class AutonomousPhaseExecutor:
         self.max_tool_steps = max(1, int(max_tool_steps or 6))
         self.role = str(role or "")
         self.instructions = str(instructions or "")[:4000]
+        self.evidence = []
 
     def _tool_list(self):
         return self.tools.specs() + [{
@@ -1797,6 +1798,11 @@ class AutonomousPhaseExecutor:
                            "error": _clip(out.get("error", ""), 800),
                            "image": (out.get("image") or "")[:1200000],
                            "call_id": call_id})
+                if out.get("ok"):
+                    self.evidence.append({"phase": phase, "tool": name,
+                                          "output": _clip(out.get("output", ""), 1500)})
+                    if len(self.evidence) > 20:
+                        self.evidence = self.evidence[-20:]
                 messages.append({"role": "tool", "tool_call_id": call_id,
                                  "content": json.dumps(out, ensure_ascii=False)[:8000]})
         after_tokens = int(getattr(self.llm, "total_tokens", 0) or 0)
@@ -1905,6 +1911,40 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
     syn = out.get("synthesis") or {}
     answer = str(syn.get("answer") or total.get("answer") or "").strip()
     status = str(total.get("status") or "done")
+    evidence = []
+    for _ex in phase_execs.values():
+        evidence.extend(getattr(_ex, "evidence", []) or [])
+    evidence = evidence[-30:]
+    if evidence:
+        total["evidence"] = evidence
+    if not answer:
+        try:
+            _summaries = "\n".join(
+                "- [%s] %s" % (str(s.get("step_id") or ""),
+                               str(s.get("summary") or "")[:800])
+                for s in (total.get("steps") or [])[:8])
+            _ev = "\n".join(
+                "- [%s/%s] %s" % (str(x.get("phase") or ""),
+                                  str(x.get("tool") or ""),
+                                  str(x.get("output") or "")[:1200])
+                for x in evidence[-12:])
+            _fix = llm.chat([
+                {"role": "system", "content":
+                 "你是 Super Agent 交付层。只输出对用户任务的直接答案，最多 300 字；"
+                 "不要描述过程，不要空话，不要调用工具。若证据足够就给结论。"},
+                {"role": "user", "content":
+                 "任务：%s\n执行摘要：\n%s\n工具证据：\n%s"
+                 % (task[:1500], _summaries[:3000], _ev[:5000])},
+            ], temperature=0.1, max_tokens=800)
+            _fixed = str(_msg_field(_fix, "content", "") or "").strip()
+            if _fixed:
+                answer = _fixed
+                syn["answer"] = _fixed
+                total["answer"] = _fixed
+                emit({"type": "repair", "phase": "all",
+                      "text": "最终答案为空，已基于阶段摘要重生成。"})
+        except Exception:  # noqa: BLE001
+            pass
     review = ""
     if self_review and answer and status == "done":
         try:
@@ -1912,6 +1952,9 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
                 "- [%s] %s" % (str(s.get("step_id") or ""),
                                str(s.get("summary") or "")[:1000])
                 for s in (total.get("steps") or [])[:8])
+            _ev2 = "\n".join(
+                "- [%s] %s" % (str(x.get("tool") or ""), str(x.get("output") or "")[:800])
+                for x in evidence[-10:])
             _r = llm.chat([
                 {"role": "system", "content":
                  "你是 Super Agent 的最终复核器。只做复核，不修改答案。"
@@ -1919,7 +1962,8 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
                  "输出 2-4 句简体中文复核。不要输出工具调用。"},
                 {"role": "user", "content":
                  "任务：%s\n最终答案：\n%s\n阶段摘要：\n%s"
-                 % (task[:1500], answer[:5000], _steps[:5000])},
+                 % (task[:1500], answer[:5000],
+                    (_steps + "\n工具证据：\n" + _ev2)[:6000])},
             ], temperature=0.1, max_tokens=500)
             review = str(_msg_field(_r, "content", "") or "").strip()
             if review:
