@@ -261,6 +261,10 @@ class WorkspaceTools:
                 "parameters": {"type": "object", "properties": {
                     "path": {"type": "string"}}, "required": ["path"]}}},
             {"type": "function", "function": {
+                "name": "read_pdf", "description": "提取 .pdf 文本（只读，标准库基础解析）",
+                "parameters": {"type": "object", "properties": {
+                    "path": {"type": "string"}}, "required": ["path"]}}},
+            {"type": "function", "function": {
                 "name": "read_pptx", "description": "提取 .pptx 幻灯片文本（只读，标准库）",
                 "parameters": {"type": "object", "properties": {
                     "path": {"type": "string"}}, "required": ["path"]}}},
@@ -336,6 +340,8 @@ class WorkspaceTools:
                 return self._shell_stop(args)
             if name == "read_docx":
                 return self._read_docx(args)
+            if name == "read_pdf":
+                return self._read_pdf(args)
             if name == "read_pptx":
                 return self._read_pptx(args)
             if name == "read_xlsx":
@@ -579,6 +585,36 @@ class WorkspaceTools:
                     texts.append(line)
             return {"ok": True, "output": "\n".join(texts)[:30000],
                     "paragraphs": len(texts)}
+        except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+
+    def _read_pdf(self, args):
+        import zlib
+        p = self._safe(args.get("path") or "")
+        if not p.is_file() or p.suffix.lower() != ".pdf":
+            return {"ok": False, "error": "not_pdf"}
+        try:
+            raw = p.read_bytes()
+            out = []
+            for m in re.finditer(rb"stream\r?\n(.*?)endstream", raw, re.S):
+                chunk = m.group(1)
+                pre = raw[max(0, m.start() - 300):m.start()]
+                try:
+                    if b"FlateDecode" in pre:
+                        chunk = zlib.decompress(chunk)
+                except Exception:
+                    pass
+                text = chunk.decode("latin-1", "ignore")
+                for item in re.findall(r"\((?:\\.|[^\\)])*\)", text):
+                    val = item[1:-1]
+                    val = (val.replace("\\(", "(").replace("\\)", ")")
+                              .replace("\\\\", "\\"))
+                    val = re.sub(r"\\[0-9]{3}", " ", val)
+                    if val.strip():
+                        out.append(val)
+            joined = " ".join(out)
+            return {"ok": bool(joined), "output": joined[:30000],
+                    "chars": len(joined)}
         except Exception as exc:
             return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
 
