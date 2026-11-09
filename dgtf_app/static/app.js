@@ -1693,7 +1693,8 @@ let dgtfShellTimer = null;
 
 async function dgtfShellFetch(path, opts) {
   opts = opts || {};
-  let csrf = (typeof _csrfCache !== 'undefined' && _csrfCache) ? _csrfCache : '';
+  let csrf = _csrfFromCookie();
+  if (!csrf) csrf = (typeof _csrfCache !== 'undefined' && _csrfCache) ? _csrfCache : '';
   if (!csrf) csrf = await ensureCsrf();
   const headers = Object.assign({}, opts.headers || {}, {'X-CSRF-Token': csrf});
   const r = await fetch(path, Object.assign({}, opts, {headers: headers}));
