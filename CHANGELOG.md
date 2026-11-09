@@ -1,3 +1,9 @@
+【App 2.4.2（2026-11-10，PATCH · Super Agent 工作台）】
+【主题】App 2.4.1 → 2.4.2：Super Agent 能力清单、Git 概览、工具明细、通知、图片/视频预览、运行统计、后台状态接入。
+【改动】能力清单；Git 概览；工具调用明细导出；浏览器通知；图片/视频内联预览；运行统计；active runs；交互 Shell / Git 工具；写任务门禁/重试/严格输出/复核门禁。
+【验证】App 版本一致性 PASS；App 全量检查 PASS；App Agent 9 PASS；Super Agent E2E 8/8；审批 4/4；回放 3/3；Agent 91 PASS。
+【回滚】回退 App 2.4.1 提交与静态缓存串。
+
 【V2.4.1（2026-11-08，引擎 PATCH · 全设计链路）】
 【主题】引擎 2.4.0 → 2.4.1：状态机跨模式实际生效、遍历 pass 可执行、输出调度默认 hybrid、early_solve 与可判定圈数默认开启。
 【改动】统一 run 级 LayerScheduler；B 每波 before_layer 准入；A/C/D-H 预热后准入；dispatch.skipped 结构化对账；traversal_plan 三策略 executable；输出调度默认 hybrid；DGTF_EARLY_SOLVE 默认 1；min_rounds_judgeable 默认 true。
