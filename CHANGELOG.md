@@ -1,3 +1,9 @@
+【App 2.4.35（2026-11-10，PATCH · 单次终端）】
+【主题】App 2.4.34 → 2.4.35：App 内单次 PowerShell 终端。
+【改动】/api/agent/shell-exec；终端按钮；单次执行。
+【验证】shell-exec PASS；App 版本一致性 PASS；Super Agent E2E 8/8。
+【回滚】移除路由与按钮；缓存串回退 2.4.34。
+
 【App 2.4.34（2026-11-10，PATCH · 音频转写）】
 【主题】App 2.4.33 → 2.4.34：接入 Windows 语音识别。
 【改动】Agent V0.10.42 transcribe_audio；54 features/81 tools；只读可缓存。

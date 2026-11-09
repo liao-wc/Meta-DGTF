@@ -1,0 +1,10 @@
+{
+ "schema": "meta_dgtf_agent.app_shell_exec.v1",
+ "ts": "2026-11-10T07:18:00+08:00",
+ "command": "Write-Output shell-ok",
+ "exit": 0,
+ "stdout": "shell-ok\n",
+ "stderr": "",
+ "result": "PASS",
+ "note": "App 单次 PowerShell 终端；工作区根目录；15s 超时；输出截断。"
+}

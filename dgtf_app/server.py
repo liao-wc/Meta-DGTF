@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.4.34"
+APP_VERSION = "2.4.35"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -10553,6 +10553,24 @@ class Handler(BaseHTTPRequestHandler):
                 _aid = str(_payload.get("approval_id") or "")
                 _ok = _agent_approve(_key, _aid, bool(_payload.get("approve")))
                 return self._json({"ok": _ok, "key": _key, "approval_id": _aid})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/shell-exec":
+            try:
+                import subprocess
+                _payload = self._read_json() or {}
+                _cmd = str(_payload.get("command") or "").strip()[:2000]
+                if not _cmd:
+                    return self._json({"ok": False, "error": "empty_command"}, 400)
+                _timeout = max(1, min(30, int(_payload.get("timeout") or 10)))
+                _proc = subprocess.run(
+                    ["powershell", "-NoProfile", "-NonInteractive", "-Command", _cmd],
+                    cwd=str(Path(__file__).resolve().parent.parent), capture_output=True,
+                    text=True, timeout=_timeout,
+                    encoding="utf-8", errors="replace")
+                return self._json({"ok": True, "exit": _proc.returncode,
+                                   "stdout": (_proc.stdout or "")[:20000],
+                                   "stderr": (_proc.stderr or "")[:8000]})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/schedules":
