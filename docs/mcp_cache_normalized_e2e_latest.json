@@ -1,0 +1,50 @@
+{
+ "session_id": "cache-norm-e2e",
+ "events": 33,
+ "done": {
+  "ok": true,
+  "status": "done",
+  "tokens": 21519,
+  "calls": 5,
+  "cache_hits": 2
+ },
+ "final": "App 版本号是 **2.4.1**。",
+ "cached": [
+  [
+   "0",
+   "mcp__fs__read_file",
+   false
+  ],
+  [
+   "0",
+   "list_files",
+   false
+  ],
+  [
+   "1",
+   "mcp__fs__read_file",
+   true
+  ],
+  [
+   "both",
+   "mcp__fs__read_file",
+   true
+  ],
+  [
+   "both",
+   "mcp__fs__read_file",
+   false
+  ]
+ ],
+ "stats": {
+  "runs": 50,
+  "done": 49,
+  "tokens": 85962,
+  "cache_hits": 2,
+  "cache_rate": 0.083,
+  "cache_by_tool": {
+   "mcp__fs__read_file": 2
+  }
+ },
+ "result": "PASS"
+}
