@@ -1,3 +1,9 @@
+【App 2.4.18（2026-11-10，PATCH · 定时任务时区偏移）】
+【主题】App 2.4.17 → 2.4.18：cron/daily 支持 tz_offset（相对本地，分钟）。
+【改动】tz_offset -840..840；cron/daily 按偏移计算；API 透传。
+【验证】tz0/480 计算 PASS；App 版本一致性 PASS；Super Agent E2E 8/8。
+【回滚】移除 tz_offset；缓存串回退 2.4.17。
+
 【App 2.4.17（2026-11-10，PATCH · 定时任务安全策略）】
 【主题】App 2.4.16 → 2.4.17：定时任务默认 dry/read-only，非安全需显式 allow_unsafe。
 【改动】add_schedule allow_unsafe；API 透传；App 保持安全默认。
