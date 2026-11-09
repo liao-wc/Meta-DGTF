@@ -110,7 +110,7 @@ python -m unittest dgtf_app.test_agent_console -v
 
 ~~~text
 GET /api/health             200
-GET /api/agent/team/health  200 version=V0.10.37
+GET /api/agent/team/health  200 version=V0.10.38
 GET /api/agent/config       200
 GET /                       200 含 pill-dgtf-agent 与 dgtf-agent-config-btn
 ~~~
