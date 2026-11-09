@@ -1,3 +1,9 @@
+【App 2.4.27（2026-11-10，PATCH · cron 校验）】
+【主题】App 2.4.26 → 2.4.27：非法 cron 结构化拒绝。
+【改动】add_schedule 捕获 _next_run 异常；invalid_schedule；不写坏任务。
+【验证】非法/合法 cron PASS；App 版本一致性 PASS；Super Agent E2E 8/8。
+【回滚】移除异常捕获；缓存串回退 2.4.26。
+
 【App 2.4.26（2026-11-10，PATCH · 统计洞察）】
 【主题】App 2.4.25 → 2.4.26：统计增加 done 率/平均 tokens/调用/缓存工具。
 【改动】stats 洞察字段；App 显示。
