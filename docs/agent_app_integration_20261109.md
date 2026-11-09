@@ -207,6 +207,10 @@ Super Agent 变更文件为 png/jpg/webp/gif 时，App 对话页直接内联预�
 
 Super Agent 完成时，对话页提供「导出工具明细」，下载本次 tool_call/tool_result（含 phase、args、ok、cached、output）JSON。
 
+## 复核门禁
+
+当最终复核包含未完成/未执行/证据不足等结论时，done 事件强制 ok=false/status=blocked，最终答案追加[复核未通过]，避免假成功。真实文件替换未执行用例已验证（docs/review_gate_e2e_latest.json）。
+
 ## 浏览器通知
 
 Super Agent 配置 →「通知」开启后，完成/需要审批时用浏览器 Notification API 提醒；状态保存在 localStorage。
