@@ -648,10 +648,13 @@ class TestAutonomous(unittest.TestCase):
         tools = WorkspaceTools(root, "read-only")
         html = ("data:text/html,<html><body><button id='b' "
                 "onclick=\"document.getElementById('out').textContent='clicked'\">Go</button>"
+                "<select id='s'><option>a</option><option>b</option></select>"
                 "<div id='out'>init</div></body></html>")
         try:
             nav = tools.call("browser_navigate", {"url": html})
             self.assertTrue(nav["ok"])
+            sel = tools.call("browser_select", {"selector": "#s", "value": "b"})
+            self.assertTrue(sel["ok"])
             click = tools.call("browser_click", {"selector": "#b"})
             self.assertTrue(click["ok"])
             read = tools.call("browser_read", {})

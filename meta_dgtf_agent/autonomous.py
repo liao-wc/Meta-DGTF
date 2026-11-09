@@ -150,6 +150,21 @@ class BrowserSession:
             return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
         return self._state(max_chars)
 
+    def select(self, selector, value, max_chars=6000):
+        drv = self._ensure()
+        try:
+            from selenium.webdriver.support.ui import Select
+            el = drv.find_element("css selector", str(selector))
+            Select(el).select_by_visible_text(str(value))
+        except Exception:
+            try:
+                from selenium.webdriver.support.ui import Select
+                el = drv.find_element("css selector", str(selector))
+                Select(el).select_by_value(str(value))
+            except Exception as exc:  # noqa: BLE001
+                return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+        return self._state(max_chars)
+
     def press(self, key="ENTER", max_chars=6000):
         drv = self._ensure()
         from selenium.webdriver.common.keys import Keys
@@ -577,6 +592,12 @@ class WorkspaceTools:
                     "selector": {"type": "string"}, "text": {"type": "string"},
                     "submit": {"type": "boolean"}}, "required": ["selector", "text"]}}},
             {"type": "function", "function": {
+                "name": "browser_select", "description": "选择下拉框选项",
+                "parameters": {"type": "object", "properties": {
+                    "selector": {"type": "string"},
+                    "value": {"type": "string"}},
+                    "required": ["selector", "value"]}}},
+            {"type": "function", "function": {
                 "name": "browser_press", "description": "向当前页面发送按键（如 ENTER/TAB/ESCAPE）",
                 "parameters": {"type": "object", "properties": {
                     "key": {"type": "string"}}}}},
@@ -770,6 +791,10 @@ class WorkspaceTools:
                                          bool(args.get("submit")))
             if name == "browser_screenshot":
                 return self.browser.screenshot()
+            if name == "browser_select":
+                return self.browser.select(str(args.get("selector") or ""),
+                                           str(args.get("value") or ""),
+                                           int(args.get("max_chars") or 6000))
             if name == "browser_press":
                 return self.browser.press(str(args.get("key") or "ENTER"),
                                           int(args.get("max_chars") or 6000))
