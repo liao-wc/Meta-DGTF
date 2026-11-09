@@ -1691,6 +1691,15 @@ let dgtfShellId = null;
 let dgtfShellOffset = 0;
 let dgtfShellTimer = null;
 
+async function dgtfShellFetch(path, opts) {
+  opts = opts || {};
+  let csrf = (typeof _csrfCache !== 'undefined' && _csrfCache) ? _csrfCache : '';
+  if (!csrf) csrf = await ensureCsrf();
+  const headers = Object.assign({}, opts.headers || {}, {'X-CSRF-Token': csrf});
+  const r = await fetch(path, Object.assign({}, opts, {headers: headers}));
+  return r.json();
+}
+
 async function dgtfShellPoll() {
   if (!dgtfShellId) return;
   try {
@@ -1710,7 +1719,7 @@ async function dgtfShellOpen() {
   const out = $('#dgtf-shell-out');
   if (panel) panel.classList.remove('hidden');
   try {
-    const r = await api('/api/agent/shell/open', {method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+    const r = await dgtfShellFetch('/api/agent/shell/open', {method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
     if (!r || !r.ok) { if (out) out.textContent = '打开失败：' + JSON.stringify(r && r.error || r); return; }
     dgtfShellId = r.id; dgtfShellOffset = 0;
     if (out) out.textContent = '$ PowerShell ' + dgtfShellId + '\n';
@@ -1727,7 +1736,7 @@ async function dgtfShellSend() {
   if (!cmd || !dgtfShellId) return;
   if (inp) inp.value = '';
   try {
-    await api('/api/agent/shell/send', {method:'POST',headers:{'Content-Type':'application/json'},
+    await dgtfShellFetch('/api/agent/shell/send', {method:'POST',headers:{'Content-Type':'application/json'},
       body: JSON.stringify({id: dgtfShellId, command: cmd})});
     await dgtfShellPoll();
   } catch (e) { /* ignore */ }
@@ -1736,7 +1745,7 @@ async function dgtfShellSend() {
 async function dgtfShellClose() {
   if (dgtfShellTimer) { clearInterval(dgtfShellTimer); dgtfShellTimer = null; }
   try {
-    await api('/api/agent/shell/close', {method:'POST',headers:{'Content-Type':'application/json'},
+    await dgtfShellFetch('/api/agent/shell/close', {method:'POST',headers:{'Content-Type':'application/json'},
       body: JSON.stringify({id: dgtfShellId})});
   } catch (e) { /* ignore */ }
   dgtfShellId = null;
