@@ -110,6 +110,20 @@ class TestAutonomous(unittest.TestCase):
         finally:
             tools.close()
 
+    def test_skills(self):
+        root = Path(tempfile.mkdtemp())
+        d = root / "dgtf_memory" / "agent_skills" / "demo"
+        d.mkdir(parents=True)
+        (d / "SKILL.md").write_text("# Demo Skill\n\nSteps.", encoding="utf-8")
+        tools = WorkspaceTools(root, "read-only")
+        got = tools.call("list_skills", {})
+        self.assertTrue(got["ok"])
+        self.assertEqual(got["output"][0]["name"], "demo")
+        read = tools.call("read_skill", {"name": "demo"})
+        self.assertTrue(read["ok"])
+        self.assertIn("Demo Skill", read["output"])
+        self.assertFalse(tools.call("read_skill", {"name": "../x"})["ok"])
+
     def test_data_files(self):
         root = Path(tempfile.mkdtemp())
         tools = WorkspaceTools(root, "workspace-write")
