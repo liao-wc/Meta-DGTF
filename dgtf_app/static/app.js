@@ -1679,6 +1679,24 @@ async function loadDgtfAgentTrace() {
 
 
 
+
+async function loadDgtfAgentActive() {
+  const msg = $('#dgtf-agent-config-msg');
+  const btn = $('#dgtf-agent-active');
+  try {
+    const d = await api('/api/agent/active');
+    if (btn) btn.textContent = '运行中：' + (d && d.active || 0);
+    if (msg) {
+      const runs = (d && d.runs || []).filter(function (x) { return x.running; })
+        .map(function (x) { return x.key + ' pid=' + x.pid; });
+      msg.textContent = '后台运行：' + (d && d.active || 0)
+        + (runs.length ? ('\n' + runs.join('\n')) : '');
+    }
+  } catch (e) {
+    if (msg) msg.textContent = '后台状态读取失败：' + e.message;
+  }
+}
+
 async function loadDgtfAgentStats() {
   const msg = $('#dgtf-agent-config-msg');
   try {
@@ -1787,6 +1805,8 @@ function bindDgtfAgentSessions() {
   if (nt) nt.addEventListener('click', toggleDgtfNotify);
   const stbtn = $('#dgtf-agent-stats');
   if (stbtn) stbtn.addEventListener('click', loadDgtfAgentStats);
+  const actbtn = $('#dgtf-agent-active');
+  if (actbtn) actbtn.addEventListener('click', loadDgtfAgentActive);
   updateDgtfNotifyButton();
   const sk = $('#dgtf-agent-skills');
   if (sk) sk.addEventListener('click', loadDgtfAgentSkills);

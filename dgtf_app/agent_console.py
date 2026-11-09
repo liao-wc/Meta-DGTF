@@ -396,6 +396,26 @@ def trace_path(sid: str):
     return SESSION_DIR / (_clean_session_id(sid) + ".trace.ndjson")
 
 
+def active_autonomous() -> dict:
+    rows = []
+    seen = set()
+    try:
+        with _AUTO_LOCK:
+            for key, proc in list(_AUTO_ACTIVE.items()):
+                if proc is None:
+                    continue
+                pid = id(proc)
+                if pid in seen:
+                    continue
+                seen.add(pid)
+                rows.append({"key": str(key), "pid": getattr(proc, "pid", 0),
+                             "running": proc.poll() is None})
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+    return {"ok": True, "active": sum(1 for x in rows if x["running"]),
+            "runs": rows}
+
+
 def agent_stats(limit: int = 50) -> dict:
     import json
     rows = []
