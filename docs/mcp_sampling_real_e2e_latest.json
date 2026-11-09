@@ -1,0 +1,17 @@
+{
+ "schema": "meta_dgtf_agent.mcp_sampling_real_e2e.v1",
+ "ts": "2026-11-10T05:40:00+08:00",
+ "server": "scripts/mcp_sampling_server.py",
+ "config": "configs/mcp_sampling.json",
+ "task": "调用 mcp__sample__ask 工具，把工具返回文本原样回答。",
+ "tools": [
+  "mcp__sample__ask"
+ ],
+ "tool_output": "sampled_result: OK",
+ "final_contains": "sampled_result: OK",
+ "status": "blocked",
+ "stop_reason": "token_budget",
+ "tokens": 36995,
+ "calls": 9,
+ "note": "真实 MCP 服务端 sampling/createMessage 成功；LLM 回调返回 OK；任务因 25k token 预算 blocked，但采样链路 PASS。"
+}
