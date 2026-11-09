@@ -261,6 +261,10 @@ class WorkspaceTools:
                 "parameters": {"type": "object", "properties": {
                     "path": {"type": "string"}}, "required": ["path"]}}},
             {"type": "function", "function": {
+                "name": "read_pptx", "description": "提取 .pptx 幻灯片文本（只读，标准库）",
+                "parameters": {"type": "object", "properties": {
+                    "path": {"type": "string"}}, "required": ["path"]}}},
+            {"type": "function", "function": {
                 "name": "read_xlsx", "description": "提取 .xlsx 工作表文本（只读，标准库）",
                 "parameters": {"type": "object", "properties": {
                     "path": {"type": "string"},
@@ -332,6 +336,8 @@ class WorkspaceTools:
                 return self._shell_stop(args)
             if name == "read_docx":
                 return self._read_docx(args)
+            if name == "read_pptx":
+                return self._read_pptx(args)
             if name == "read_xlsx":
                 return self._read_xlsx(args)
             if name == "update_plan":
@@ -573,6 +579,31 @@ class WorkspaceTools:
                     texts.append(line)
             return {"ok": True, "output": "\n".join(texts)[:30000],
                     "paragraphs": len(texts)}
+        except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+
+    def _read_pptx(self, args):
+        import zipfile
+        import xml.etree.ElementTree as ET
+        p = self._safe(args.get("path") or "")
+        if not p.is_file() or p.suffix.lower() != ".pptx":
+            return {"ok": False, "error": "not_pptx"}
+        try:
+            ns = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
+            out = []
+            with zipfile.ZipFile(p) as z:
+                names = sorted(
+                    [n for n in z.namelist()
+                     if re.match(r"ppt/slides/slide\d+\.xml$", n)],
+                    key=lambda n: int(re.search(r"(\d+)\.xml$", n).group(1)))
+                for idx, name in enumerate(names, 1):
+                    root = ET.fromstring(z.read(name))
+                    texts = [t.text or "" for t in root.iter(ns + "t")]
+                    line = "".join(texts).strip()
+                    if line:
+                        out.append("[slide %d] %s" % (idx, line))
+            return {"ok": True, "output": "\n".join(out)[:30000],
+                    "slides": len(out)}
         except Exception as exc:
             return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
 
