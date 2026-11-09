@@ -380,6 +380,9 @@ class TestAutonomous(unittest.TestCase):
             out = tools.call("ocr_image", {"path": "ocr.png"})
             self.assertTrue(out.get("ok"), out)
             self.assertIn("HELLO", out.get("output") or "")
+            out2 = tools.call("ocr_image", {"path": "ocr.png", "language": "en-US"})
+            self.assertTrue(out2.get("ok"), out2)
+            self.assertIn("HELLO", out2.get("output") or "")
         finally:
             tools.close()
 

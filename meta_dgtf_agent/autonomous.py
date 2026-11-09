@@ -547,7 +547,9 @@ class WorkspaceTools:
             {"type": "function", "function": {
                 "name": "ocr_image", "description": "用 Windows OCR 识别图片中的文字（只读）",
                 "parameters": {"type": "object", "properties": {
-                    "path": {"type": "string"}}, "required": ["path"]}}},
+                    "path": {"type": "string"},
+                    "language": {"type": "string", "description": "可选，如 en-US / zh-Hans-CN"}},
+                    "required": ["path"]}}},
             {"type": "function", "function": {
                 "name": "transcribe_audio", "description": "用 Windows 语音识别转写 WAV 音频（只读）",
                 "parameters": {"type": "object", "properties": {
@@ -1787,11 +1789,13 @@ class WorkspaceTools:
             return {"ok": False, "error": "ocr_script_missing"}
         try:
             import subprocess
-            proc = subprocess.run(
-                ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass",
-                 "-File", str(script), "-Path", str(p)],
-                capture_output=True, text=True, timeout=60,
-                encoding="utf-8", errors="replace")
+            cmd = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass",
+                   "-File", str(script), "-Path", str(p)]
+            lang = str(args.get("language") or "").strip()
+            if lang:
+                cmd += ["-Language", lang]
+            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=60,
+                                  encoding="utf-8", errors="replace")
             raw = (proc.stdout or "").strip()
             if not raw:
                 return {"ok": False, "error": "ocr_empty: " + (proc.stderr or "")[:500]}
