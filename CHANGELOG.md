@@ -1,3 +1,9 @@
+【App 2.4.20（2026-11-10，PATCH · 最近运行成本）】
+【主题】App 2.4.19 → 2.4.20：最近运行列表显示单次成本。
+【改动】stats recent cost_cny；App 显示 ￥cost。
+【验证】recent cost PASS；App 版本一致性 PASS；Super Agent E2E 8/8。
+【回滚】移除 recent cost；缓存串回退 2.4.19。
+
 【App 2.4.19（2026-11-10，PATCH · 成本估算）】
 【主题】App 2.4.18 → 2.4.19：token 成本估算。
 【改动】price_cny_per_m；stats cost_cny；统计面板显示。
