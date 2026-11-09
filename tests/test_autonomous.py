@@ -53,6 +53,23 @@ class TestAutonomous(unittest.TestCase):
         self.assertTrue(tools2.call("write_file", {"path": "a.txt", "content": "x"})["ok"])
         self.assertIn("write_file", seen)
 
+    def test_browser_interaction(self):
+        root = Path(tempfile.mkdtemp())
+        tools = WorkspaceTools(root, "read-only")
+        html = ("data:text/html,<html><body><button id='b' "
+                "onclick=\"document.getElementById('out').textContent='clicked'\">Go</button>"
+                "<div id='out'>init</div></body></html>")
+        try:
+            nav = tools.call("browser_navigate", {"url": html})
+            self.assertTrue(nav["ok"])
+            click = tools.call("browser_click", {"selector": "#b"})
+            self.assertTrue(click["ok"])
+            read = tools.call("browser_read", {})
+            self.assertTrue(read["ok"])
+            self.assertIn("clicked", read["output"])
+        finally:
+            tools.browser.close()
+
     def test_mcp_client(self):
         import sys as _sys
         from meta_dgtf_agent.mcp_client import MCPClient
