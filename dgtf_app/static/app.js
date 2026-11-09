@@ -1860,7 +1860,28 @@ function autoEvent(ev, box, st) {
   } else if (ev.type === 'final') {
     st.final = String(ev.text || '');
     st.status = ev.status || st.status;
-    autoAdd(box, 'rl-summary', '最终答案\n' + st.final);
+    const sum = document.createElement('div');
+    sum.className = 'rl-summary rl-md';
+    const copy = document.createElement('button');
+    copy.className = 'ghost';
+    copy.textContent = '复制答案';
+    copy.style.float = 'right';
+    copy.onclick = function () {
+      try {
+        navigator.clipboard.writeText(st.final).then(function () {
+          copy.textContent = '已复制';
+        });
+      } catch (e) { copy.textContent = '复制失败'; }
+    };
+    sum.appendChild(copy);
+    const head = document.createElement('div');
+    head.className = 'rl-md-head';
+    head.textContent = '最终答案';
+    sum.appendChild(head);
+    const body = document.createElement('div');
+    body.innerHTML = renderMd(st.final);
+    sum.appendChild(body);
+    box.appendChild(sum);
   } else if (ev.type === 'done') {
     st.done = true;
     st.status = ev.status || st.status;

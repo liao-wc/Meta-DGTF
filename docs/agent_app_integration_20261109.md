@@ -155,6 +155,10 @@ GET /api/agent/sessions/<id>/trace
 → App「载入历史」按钮回放阶段/工具/最终答案
 ~~~
 
+## App 最终答案 Markdown
+
+Super Agent 最终答案在 App 内用 Markdown 渲染，并提供「复制答案」按钮。
+
 ## App 附件接入 Super Agent
 
 ~~~text
