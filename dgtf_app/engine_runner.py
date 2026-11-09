@@ -1245,9 +1245,15 @@ def read_archive(name: str) -> str | None:
 
 _LAYER_BANNER_RE = re.compile(
     r"【\s*(?P<entry>0|1|both|all)\s*】\s*(?:修行|研究|对撞|元)\s*DGTF")
+_LAYER_STOP_RE = re.compile(
+    r"(?:\[(?:修行|研究|对撞|元)层\]\s*停止|"
+    r"⏹\s*螺旋停止|(?:修行|研究|对撞|元)层完成)")
 
 def _active_layer_from_log(raw: str, done: bool) -> str:
-    """从引擎日志取「最后进入的层」，供读数台四灯实时显示。"""
+    """从引擎日志取「当前层」，供读数台四灯实时显示。
+
+    进入层横幅 → 蓝；出现该层停止/完成 → 绿；任务结束 → 绿。
+    """
     if done:
         return ""
     active = ""
@@ -1255,6 +1261,9 @@ def _active_layer_from_log(raw: str, done: bool) -> str:
         m = _LAYER_BANNER_RE.search(line)
         if m:
             active = m.group("entry")
+            continue
+        if active and _LAYER_STOP_RE.search(line):
+            active = ""
     return active
 
 
