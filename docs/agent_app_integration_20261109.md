@@ -187,6 +187,8 @@ Super Agent 配置 →「导出轨迹」→ 下载最近一次运行事件 JSON�
 
 真实 v2 验收：首轮在检查点写入后终止，次轮 --resume 从 1 层继续，未重复 0 层，最终答案正确。证据 docs/super_agent_resume_e2e_latest.json。
 
+App 路径验收：/api/agent/autonomous/stream resume=true 从检查点恢复，事件数 5，final=3+3 等于 6，完成后删除检查点。证据 docs/super_agent_app_resume_e2e_latest.json。
+
 Super Agent 每个会话在 dgtf_memory/agent_console/checkpoints/<sid>.json 保存状态机检查点；App「继续上次」以 resume=true 重启同一会话。
 
 ## 会话历史回放 E2E
