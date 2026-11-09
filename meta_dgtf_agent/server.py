@@ -12,6 +12,7 @@ from urllib.parse import parse_qs, urlparse
 from .approvals import ApprovalStore
 from .jobs import AgentJobManager
 from .service import AgentService
+from .team_jobs import TeamJobManager
 from .version import VERSION
 WEB_INDEX = Path(__file__).resolve().parent / "web" / "index.html"
 
@@ -29,6 +30,7 @@ class AgentHTTPServer(ThreadingHTTPServer):
                                     state_dir=self.state_dir,
                                     budget=budget)
         self.jobs = AgentJobManager(self.service)
+        self.team_jobs = TeamJobManager(team_runner) if team_runner else None
         self.approvals = ApprovalStore()
         self.lock = threading.Lock()
         super().__init__(addr, AgentRequestHandler)
@@ -83,6 +85,17 @@ class AgentRequestHandler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": "no_report"}, 404)
             return self._json({"ok": True,
                                "report": json.loads(rp.read_text(encoding="utf-8"))})
+        if p == "/team/jobs":
+            if self.server.team_jobs is None:
+                return self._json({"ok": False, "error": "team_not_configured"}, 501)
+            return self._json({"ok": True, "jobs": self.server.team_jobs.list()})
+        if p.startswith("/team/jobs/"):
+            if self.server.team_jobs is None:
+                return self._json({"ok": False, "error": "team_not_configured"}, 501)
+            job = self.server.team_jobs.get(p[len("/team/jobs/"):])
+            if not job:
+                return self._json({"ok": False, "error": "team_job_not_found"}, 404)
+            return self._json({"ok": True, "job": job})
         if p == "/approvals":
             q = parse_qs(urlparse(self.path).query)
             status = (q.get("status") or [""])[0]
@@ -106,6 +119,20 @@ class AgentRequestHandler(BaseHTTPRequestHandler):
         if not self._auth():
             return self._json({"ok": False, "error": "unauthorized"}, 401)
         p = urlparse(self.path).path
+        if p == "/team/jobs":
+            if self.server.team_jobs is None:
+                return self._json({"ok": False, "error": "team_not_configured"}, 501)
+            try:
+                n = int(self.headers.get("Content-Length") or 0)
+                body = json.loads(self.rfile.read(n).decode("utf-8", "replace") or "{}")
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": "bad_json:" + str(exc)}, 400)
+            question = str(body.get("question") or "").strip()
+            if not question:
+                return self._json({"ok": False, "error": "question_required"}, 400)
+            jid = self.server.team_jobs.submit(question,
+                                               resume=bool(body.get("resume")))
+            return self._json({"ok": True, "job_id": jid}, 202)
         if p == "/team/run":
             if self.server.team_runner is None:
                 return self._json({"ok": False, "error": "team_not_configured"}, 501)

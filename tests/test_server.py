@@ -9,6 +9,7 @@ from pathlib import Path
 
 from meta_dgtf_agent.client import AgentClient
 from meta_dgtf_agent.runtime import DryRunExecutor
+from meta_dgtf_agent.team_jobs import TeamJobManager
 from meta_dgtf_agent.server import AgentHTTPServer
 
 
@@ -52,7 +53,7 @@ class TestServer(unittest.TestCase):
         c = AgentClient("http://127.0.0.1:%s" % self.port)
         h = c.health()
         self.assertTrue(h["ok"])
-        self.assertEqual(h["version"], "V0.1.16")
+        self.assertEqual(h["version"], "V0.1.17")
         job = c.run("客户端测试")
         self.assertEqual(job["status"], "done")
         self.assertEqual(job["report"]["status"], "done")
@@ -71,6 +72,27 @@ class TestServer(unittest.TestCase):
         self.assertEqual(code, 200)
         self.assertTrue(d["ok"])
         self.assertEqual(d["team"]["schema"], "fake.team")
+
+    def test_team_async_job(self):
+        class FakeTeam:
+            def run(self, question, resume=False):
+                return {"schema": "fake.team", "question": question,
+                        "total": {"status": "done"}}
+        fake = FakeTeam()
+        self.srv.team_runner = fake
+        self.srv.team_jobs = TeamJobManager(fake)
+        code, d = self._post("/team/jobs", {"question": "团队异步"})
+        self.assertIn(code, (200, 202))
+        jid = d["job_id"]
+        last = None
+        for _ in range(50):
+            time.sleep(0.1)
+            _c, jd = self._get("/team/jobs/" + jid)
+            last = jd["job"]
+            if last["status"] in ("done", "error"):
+                break
+        self.assertEqual(last["status"], "done")
+        self.assertEqual(last["team"]["schema"], "fake.team")
 
     def test_approvals_api(self):
         rec = self.srv.approvals.request("rm", {"path": "x"}, "test")

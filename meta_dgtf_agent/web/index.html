@@ -58,6 +58,11 @@ function setActiveStep(step) {
     el.classList.toggle('on', String(el.dataset.step) === String(step || ''));
   });
 }
+function setAllLights(on) {
+  document.querySelectorAll('.lights span').forEach(function (el) {
+    el.classList.toggle('on', !!on);
+  });
+}
 function renderSteps(report) {
   var box = document.getElementById('steps');
   box.innerHTML = '';
@@ -155,18 +160,29 @@ async function teamRun() {
   if (!q) return;
   var btn = document.getElementById('team-run');
   btn.disabled = true;
-  setActiveStep('');
-  document.getElementById('out').textContent = '团队运行中…';
+  setAllLights(true);
+  document.getElementById('out').textContent = '团队提交中…';
   try {
-    var d = await jobRequest('/team/run', {question: q});
-    if (!d.ok) throw new Error(d.error || 'team failed');
-    document.getElementById('out').textContent = JSON.stringify(d.team, null, 2);
-    document.getElementById('hint').textContent = 'team · ' + ((d.team.total || {}).status || '');
+    var created = await jobRequest('/team/jobs', {question: q});
+    if (!created.ok) throw new Error(created.error || 'team job failed');
+    var last = null;
+    while (true) {
+      await sleep(700);
+      var d = await getJson('/team/jobs/' + encodeURIComponent(created.job_id));
+      if (!d.ok) throw new Error(d.error || 'team poll failed');
+      last = d.job || {};
+      document.getElementById('hint').textContent = 'team · ' + (last.status || '');
+      if (last.status === 'done' || last.status === 'error') break;
+    }
+    setAllLights(false);
+    if (last.status === 'error') throw new Error(last.error || 'team error');
+    document.getElementById('out').textContent = JSON.stringify(last.team, null, 2);
+    document.getElementById('hint').textContent = 'team · ' + (((last.team || {}).total || {}).status || 'done');
   } catch (e) {
     document.getElementById('out').textContent = 'ERROR: ' + e.message;
   } finally {
     btn.disabled = false;
-    setActiveStep('');
+    setAllLights(false);
   }
 }
 document.getElementById('run').addEventListener('click', run);
