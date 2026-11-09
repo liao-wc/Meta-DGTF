@@ -29,6 +29,9 @@ class TestAutonomous(unittest.TestCase):
         self.assertIn("+done", tools.changed[-1].get("diff", ""))
         web = WorkspaceTools(root, "read-only",
                              search_fn=lambda q: ([{"title": "t", "url": "u", "claim": "c"}], "ok"))
+        plan = tools.call("update_plan", {"steps": [{"step": "a", "status": "pending"}]})
+        self.assertTrue(plan["ok"])
+        self.assertEqual(plan["plan"][0]["step"], "a")
         search = web.call("web_search", {"query": "x"})
         self.assertTrue(search["ok"])
         self.assertEqual(search["output"][0]["url"], "u")

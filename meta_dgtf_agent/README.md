@@ -1,10 +1,10 @@
-# Meta-DGTF-Agent（V0.4.3 Super Agent（长会话记忆 + 模型选择 + 四子 Agent + 总控 + 审批 + 浏览器 + diff））
+# Meta-DGTF-Agent（V0.4.4 Super Agent（任务计划 + 长会话记忆 + 四子 Agent + 总控 + 审批 + 浏览器 + diff））
 
 从 V2 完全体（commit 3a9241c）抽取的 Agent 认知内核。
 
-当前版本：V0.4.3
+当前版本：V0.4.4
 
-后续版本：V0.4.4 → V0.4.5 → ……（SemVer 展示带 V）
+后续版本：V0.4.5 → V0.4.6 → ……（SemVer 展示带 V）
 
 ## 快速开始
 
@@ -177,7 +177,7 @@ run_autonomous(task, llm, root, emit, permission="workspace-write")
 
 - V2 四层状态机（policy=autonomous，强制四层）
 - 每层 LLM tool-calling 循环
-- 工具：list_files / read_file / write_file / edit_file / search_text / run_shell / fetch_url / web_search / browser_read
+- 工具：list_files / read_file / write_file / edit_file / search_text / run_shell / fetch_url / web_search / browser_read / update_plan
 - 事件流：start / phase / text / tool_call / tool_result / final / done
 - App 通过 /api/agent/autonomous/stream 流式显示在对话框内
 
@@ -229,6 +229,7 @@ meta_dgtf_agent/
 
 ~~~text
 46 tests PASS
+任务计划事件：PASS
 长会话摘要记忆：PASS
 文件变更清单：PASS
 App 自主流 E2E：8/8 PASS

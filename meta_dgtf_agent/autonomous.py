@@ -113,6 +113,13 @@ class WorkspaceTools:
                     "timeout": {"type": "integer", "description": "秒，默认 60"}},
                     "required": ["command"]}}},
             {"type": "function", "function": {
+                "name": "update_plan", "description": "更新任务计划清单（只在当前运行内记录，不写文件）",
+                "parameters": {"type": "object", "properties": {
+                    "steps": {"type": "array", "items": {"type": "object",
+                        "properties": {"step": {"type": "string"},
+                                       "status": {"type": "string"}}}}},
+                    "required": ["steps"]}}},
+            {"type": "function", "function": {
                 "name": "browser_read", "description": "用无头 Edge 读取网页渲染后的正文（只读）",
                 "parameters": {"type": "object", "properties": {
                     "url": {"type": "string"},
@@ -148,6 +155,8 @@ class WorkspaceTools:
                 return self._search(args)
             if name == "run_shell":
                 return self._shell(args)
+            if name == "update_plan":
+                return self._update_plan(args)
             if name == "browser_read":
                 return self._browser_read(args)
             if name == "web_search":
@@ -309,6 +318,19 @@ class WorkspaceTools:
         out = (r.stdout or "") + (("\n[stderr]\n" + r.stderr) if r.stderr else "")
         return {"ok": r.returncode == 0, "output": _clip(out, 8000),
                 "returncode": r.returncode}
+
+    def _update_plan(self, args):
+        steps = args.get("steps") or []
+        if not isinstance(steps, list):
+            return {"ok": False, "error": "steps_must_be_array"}
+        clean = []
+        for s in steps[:30]:
+            if isinstance(s, dict):
+                clean.append({"step": str(s.get("step") or "")[:300],
+                              "status": str(s.get("status") or "pending")[:30]})
+            else:
+                clean.append({"step": str(s)[:300], "status": "pending"})
+        return {"ok": True, "output": clean, "plan": clean}
 
     def _browser_read(self, args):
         url = str(args.get("url") or "").strip()
@@ -475,6 +497,9 @@ class AutonomousPhaseExecutor:
                 self.emit({"type": "tool_call", "phase": phase, "tool": name,
                            "args": args, "call_id": call_id})
                 out = self.tools.call(name, args)
+                if name == "update_plan" and out.get("ok"):
+                    self.emit({"type": "plan", "phase": phase,
+                               "steps": out.get("plan") or []})
                 self.emit({"type": "tool_result", "phase": phase, "tool": name,
                            "ok": bool(out.get("ok")), "output": _clip(out.get("output", ""), 4000),
                            "error": _clip(out.get("error", ""), 800),
