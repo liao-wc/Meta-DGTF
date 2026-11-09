@@ -2468,9 +2468,18 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
             emit({"type": "review", "text": "复核失败：%s: %s" % (type(_exc).__name__, _exc)})
     if review:
         total["review"] = review
+    _review_neg = ("未完成", "没有看到", "未执行", "无法证明", "关键步骤缺失",
+                   "未提供", "没有执行", "未发生")
+    review_blocked = False
+    if review and any(m in review for m in _review_neg):
+        status = "blocked"
+        review_blocked = True
+        answer = (answer + "\n\n[复核未通过] " + review[:1000]).strip()
+        total["answer"] = answer
     executed = list(syn.get("executed") or [])
     warning = ""
-    if status == "blocked" and answer and all(p in executed for p in PHASES):
+    if (status == "blocked" and not review_blocked and answer
+            and all(p in executed for p in PHASES)):
         # 四层都有答案，仅总量超预算：交付仍算完成，但保留成本告警。
         warning = "token_budget"
         status = "done"
