@@ -1,7 +1,7 @@
 {
  "ok": true,
  "app": "https://127.0.0.1:8765",
- "ts": 1794268371.5783024,
+ "ts": 1794268448.4879818,
  "n": 56,
  "fails": [],
  "warnings": [
@@ -17,77 +17,77 @@
   {
    "name": "GET /api/health",
    "ok": true,
-   "detail": "code=200 2484ms"
+   "detail": "code=200 3112ms"
   },
   {
    "name": "GET /api/config",
    "ok": true,
-   "detail": "code=200 6614ms"
+   "detail": "code=200 7203ms"
   },
   {
    "name": "GET /api/dashboard",
    "ok": true,
-   "detail": "code=200 575ms"
+   "detail": "code=200 163ms"
   },
   {
    "name": "GET /api/tasks",
    "ok": true,
-   "detail": "code=200 4ms"
+   "detail": "code=200 5ms"
   },
   {
    "name": "GET /api/agent/knowledge",
    "ok": true,
-   "detail": "code=200 12ms"
+   "detail": "code=200 33ms"
   },
   {
    "name": "GET /api/agent/hot-topics",
    "ok": true,
-   "detail": "code=200 5ms"
+   "detail": "code=200 6ms"
   },
   {
    "name": "GET /api/status/activity",
    "ok": true,
-   "detail": "code=200 19ms"
+   "detail": "code=200 4ms"
   },
   {
    "name": "GET /api/status/sidebar",
    "ok": true,
-   "detail": "code=200 474ms"
+   "detail": "code=200 455ms"
   },
   {
    "name": "GET /api/schedule/v2",
    "ok": true,
-   "detail": "code=200 256ms"
+   "detail": "code=200 247ms"
   },
   {
    "name": "GET /api/schedule/v2/online",
    "ok": true,
-   "detail": "code=200 50ms"
+   "detail": "code=200 53ms"
   },
   {
    "name": "GET /api/schedule/v2/pareto",
    "ok": true,
-   "detail": "code=200 225ms"
+   "detail": "code=200 210ms"
   },
   {
    "name": "GET /api/schedule/policy",
    "ok": true,
-   "detail": "code=200 22ms"
+   "detail": "code=200 28ms"
   },
   {
    "name": "GET /api/dsh/guard",
    "ok": true,
-   "detail": "code=200 318ms"
+   "detail": "code=200 317ms"
   },
   {
    "name": "GET /api/dsh/proposals",
    "ok": true,
-   "detail": "code=200 330ms"
+   "detail": "code=200 348ms"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.4.47"
+   "detail": "2.4.48"
   },
   {
    "name": "GET /static/index.html",
@@ -267,7 +267,7 @@
   {
    "name": "App 版本一致性",
    "ok": true,
-   "detail": "name\": \"静态查询串同版本\",\n   \"ok\": true,\n   \"detail\": \"['2.4.47']\"\n  },\n  {\n   \"name\": \"根 README 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.4.47\"\n  },\n  {\n   \"name\": \"App README 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.4.47\"\n  },\n  {\n   \"name\": \"PROJECT_LAYOUT 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.4.47\"\n  },\n  {\n "
+   "detail": "name\": \"静态查询串同版本\",\n   \"ok\": true,\n   \"detail\": \"['2.4.48']\"\n  },\n  {\n   \"name\": \"根 README 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.4.48\"\n  },\n  {\n   \"name\": \"App README 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.4.48\"\n  },\n  {\n   \"name\": \"PROJECT_LAYOUT 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.4.48\"\n  },\n  {\n "
   },
   {
    "name": "UI 自动化回归",
