@@ -175,9 +175,12 @@ class V1ChainTeam:
 class StatefulChainTeam:
     """总 Agent：按 V1 式状态机顺序跑 0/1/both/all，每层委托子 Agent。"""
 
-    def __init__(self, phase_executors: dict, route=None, max_steps: int = 16):
+    def __init__(self, phase_executors: dict, route=None, max_steps: int = 16,
+                 target_route=None, subroutes=None):
         self.phase_executors = dict(phase_executors or {})
         self.route = list(route or ("0", "1", "both", "all"))
+        self.target_route = list(target_route or self.route)
+        self.subroutes = subroutes
         self.max_steps = max(1, int(max_steps or 16))
 
     def run(self, question: str) -> dict:
@@ -190,7 +193,9 @@ class StatefulChainTeam:
         goal = AgentGoal(question=str(question))
         full = AgentPlan.four_phase(goal)
         steps = {str(s.step_id): s for s in full.steps}
-        sm = TeamStateMachine(self.route)
+        sm = TeamStateMachine(self.route,
+                             target_route=self.target_route,
+                             subroutes=self.subroutes)
         state = AgentState(run_id="", goal=goal, steps=list(full.steps))
         state.status = AgentStatus.RUNNING
         order = []

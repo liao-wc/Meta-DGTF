@@ -1,34 +1,88 @@
 # -*- coding: utf-8 -*-
-"""V1 式团队状态机：层顺序 / skip / jump / stop / trace。"""
+"""V1 式团队状态机：目标路线 / 子路线 / 父帧 / 子帧 / skip / jump / stop。"""
 from __future__ import annotations
 
 import time
+from dataclasses import dataclass, field
+
+
+@dataclass
+class RouteFrame:
+    fid: str
+    parent_id: str
+    route: list
+    kind: str = "root"
+    why: str = ""
+    queue: list = field(default_factory=list)
+
+    def __post_init__(self):
+        if not self.queue:
+            self.queue = list(self.route)
+
+    def snapshot(self) -> dict:
+        return {"id": self.fid, "parent_id": self.parent_id,
+                "route": list(self.route), "queue": list(self.queue),
+                "kind": self.kind, "why": self.why}
 
 
 class TeamStateMachine:
     PHASES = ("0", "1", "both", "all")
 
-    def __init__(self, route=None, policy: str = "dialectic"):
-        self.route = [str(x) for x in (route or self.PHASES)]
+    def __init__(self, route=None, policy: str = "dialectic",
+                 target_route=None, subroutes=None):
+        self.target_route = [str(x) for x in (target_route or route or self.PHASES)]
+        self.route = [str(x) for x in (route or self.target_route)]
         self.policy = str(policy or "dialectic")
-        self.queue = list(self.route)
+        self.subroutes = subroutes
+        self.frames = [RouteFrame("frame-0", "", self.target_route, "root")]
+        self._frame_seq = 0
         self.executed = []
         self.pending_jump = ""
+        self.current_subroute = ""
         self.trace = []
         self.stop_reason = ""
         self.state = {
-            "unknown_n": 0,
-            "candidates": 0,
-            "answers": 0,
-            "threads": 0,
-            "actions": 0,
-            "tension_seen": False,
-            "decision_goal": False,
+            "unknown_n": 0, "candidates": 0, "answers": 0,
+            "threads": 0, "actions": 0,
+            "tension_seen": False, "decision_goal": False,
         }
 
-    def _log(self, action: str, phase: str = "", why: str = ""):
-        self.trace.append({"ts": time.time(), "action": action,
-                           "phase": phase, "why": why})
+    @property
+    def current_frame(self) -> RouteFrame:
+        return self.frames[-1]
+
+    @property
+    def parent_frame(self):
+        return self.frames[-2] if len(self.frames) > 1 else None
+
+    def _log(self, action: str, phase: str = "", why: str = "", **kw):
+        row = {"ts": time.time(), "action": action,
+               "phase": phase, "why": why, "frame": self.current_frame.fid}
+        row.update(kw)
+        self.trace.append(row)
+
+    def push_subroute(self, route, why: str = "", kind: str = "subroute") -> str:
+        route = [str(x) for x in (route or [])]
+        if not route:
+            return ""
+        self._frame_seq += 1
+        fid = "frame-" + str(self._frame_seq)
+        parent = self.current_frame
+        self.frames.append(RouteFrame(fid, parent.fid, route, kind, why))
+        self.current_subroute = fid
+        self._log("frame_enter", why=why, child=fid, parent=parent.fid,
+                  route=route)
+        return fid
+
+    def pop_subroute(self, why: str = "") -> bool:
+        if len(self.frames) <= 1:
+            return False
+        child = self.frames.pop()
+        self.current_subroute = (self.frames[-1].fid
+                                 if len(self.frames) > 1 else "")
+        self._log("frame_exit", why=why, child=child.fid,
+                  parent=self.current_frame.fid)
+        return True
 
     def before(self, phase: str) -> dict:
         phase = str(phase)
@@ -46,19 +100,17 @@ class TeamStateMachine:
     def after(self, phase: str, result) -> None:
         phase = str(phase)
         data = dict(getattr(result, "data", None) or {})
+
         def _n(key):
             v = data.get(key)
             return len(v) if isinstance(v, list) else int(v or 0)
-        self.state["unknown_n"] = max(
-            int(self.state.get("unknown_n") or 0), _n("suspensions"))
-        self.state["candidates"] = max(
-            int(self.state.get("candidates") or 0), _n("candidates"))
-        self.state["answers"] = max(
-            int(self.state.get("answers") or 0), _n("answers"))
-        self.state["threads"] = max(
-            int(self.state.get("threads") or 0), _n("threads"))
-        self.state["actions"] = max(
-            int(self.state.get("actions") or 0), _n("actions"))
+
+        for key, src in (("unknown_n", "suspensions"),
+                         ("candidates", "candidates"),
+                         ("answers", "answers"),
+                         ("threads", "threads"),
+                         ("actions", "actions")):
+            self.state[key] = max(int(self.state.get(key) or 0), _n(src))
         if self.state["threads"] or data.get("tension"):
             self.state["tension_seen"] = True
         if data.get("decision"):
@@ -66,13 +118,17 @@ class TeamStateMachine:
         if phase not in self.executed:
             self.executed.append(phase)
         self._log("executed", phase, "ok" if getattr(result, "ok", False) else "fail")
-        if phase in ("both", "all") and self.state.get("unknown_n") and "0" in self.route:
+        if phase in ("both", "all") and self.state.get("unknown_n")                 and "0" in self.target_route:
             if self.pending_jump != "0":
                 self.pending_jump = "0"
                 self._log("jump", "0", "仍有未定/悬置，回跳 0")
         if getattr(result, "stop", False):
             self.stop_reason = "executor_stop"
             self._log("stop", phase, "executor_stop")
+        if isinstance(data.get("subroute"), (list, tuple)) and data.get("subroute"):
+            self.push_subroute(data["subroute"], str(data.get("subroute_why") or ""))
+        if bool(data.get("exit_subroute")):
+            self.pop_subroute("executor_exit_subroute")
 
     def next_phase(self) -> str:
         if self.stop_reason:
@@ -80,16 +136,31 @@ class TeamStateMachine:
         if self.pending_jump:
             p = self.pending_jump
             self.pending_jump = ""
-            if p not in self.executed or p == "0":
+            if p == "0":
                 return p
-        while self.queue:
-            p = self.queue.pop(0)
-            if p not in self.executed or p == "0":
-                return p
+        while self.frames:
+            frame = self.current_frame
+            while frame.queue:
+                p = frame.queue.pop(0)
+                if p not in self.executed or p == "0":
+                    return p
+            if len(self.frames) > 1:
+                self.pop_subroute("subroute_done")
+                continue
+            break
         return ""
 
     def snapshot(self) -> dict:
         return {"schema": "meta_dgtf_agent.team_state_machine.v1",
-                "policy": self.policy, "route": list(self.route),
-                "executed": list(self.executed), "state": dict(self.state),
-                "stop_reason": self.stop_reason, "trace": list(self.trace)}
+                "policy": self.policy,
+                "target_route": list(self.target_route),
+                "executed": list(self.executed),
+                "current_subroute": self.current_subroute,
+                "current_frame": self.current_frame.snapshot(),
+                "parent_frame": (self.parent_frame.snapshot()
+                                 if self.parent_frame else None),
+                "frames": [f.snapshot() for f in self.frames],
+                "state": dict(self.state),
+                "pending_jump": self.pending_jump,
+                "stop_reason": self.stop_reason,
+                "trace": list(self.trace)}

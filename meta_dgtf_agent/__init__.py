@@ -14,6 +14,7 @@ from .service import AgentService
 from .state import AgentState
 from .team import (AgentTeam, HierarchicalTeam, StatefulChainTeam,
                     V1ChainTeam)
+from .team_state import TeamStateMachine
 from .version import VERSION
 
 __all__ = [
@@ -22,5 +23,5 @@ __all__ = [
     "ToolSpec", "Phase", "AgentKernel", "AgentPlan", "Budget", "AgentState",
     "OutputComposer", "LLMStepExecutor", "ToolStepExecutor",
     "V2StandaloneExecutorAdapter", "OpenAICompatibleClient",
-    "SafeToolRegistry", "ToolPermissionPolicy", "AgentService", "AgentClient", "AgentTeam", "HierarchicalTeam", "V1ChainTeam", "StatefulChainTeam", "VERSION",
+    "SafeToolRegistry", "ToolPermissionPolicy", "AgentService", "AgentClient", "AgentTeam", "HierarchicalTeam", "V1ChainTeam", "StatefulChainTeam", "TeamStateMachine", "VERSION",
 ]

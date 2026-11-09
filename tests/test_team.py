@@ -7,6 +7,7 @@ from meta_dgtf_agent.runtime import DryRunExecutor
 from meta_dgtf_agent.service import AgentService
 from meta_dgtf_agent.team import (AgentTeam, HierarchicalTeam, StatefulChainTeam,
                                  V1ChainTeam, phase_plan)
+from meta_dgtf_agent.team_state import TeamStateMachine
 
 
 class TestTeam(unittest.TestCase):
@@ -23,6 +24,43 @@ class TestTeam(unittest.TestCase):
         self.assertEqual(out["failed"], 0)
         for name in ("a", "b"):
             self.assertEqual(out["agents"][name]["report"]["status"], "done")
+
+    def test_target_route_and_frames(self):
+        sm = TeamStateMachine(route=["0", "1", "both", "all"],
+                              target_route=["0", "1", "both", "all"])
+        self.assertEqual(sm.target_route, ["0", "1", "both", "all"])
+        root = sm.current_frame
+        child = sm.push_subroute(["0", "1"], "测试子路线")
+        self.assertEqual(sm.current_subroute, child)
+        self.assertEqual(sm.current_frame.parent_id, root.fid)
+        self.assertEqual(sm.parent_frame.fid, root.fid)
+        self.assertEqual(sm.next_phase(), "0")
+        self.assertTrue(sm.pop_subroute("子路线结束"))
+        self.assertEqual(sm.current_frame.fid, root.fid)
+        self.assertTrue(any(x["action"] == "frame_enter" for x in sm.trace))
+        self.assertTrue(any(x["action"] == "frame_exit" for x in sm.trace))
+
+    def test_stateful_subroute(self):
+        class Rec:
+            def __init__(self, phase):
+                self.phase = phase
+                self.n = 0
+
+            def execute(self, step, state):
+                from meta_dgtf_agent.contracts import StepResult
+                self.n += 1
+                data = {}
+                if self.phase == "1" and self.n == 1:
+                    data = {"subroute": ["0", "1"], "subroute_why": "测试"}
+                return StepResult(step.step_id, True, summary="ok", data=data)
+
+        ex = {p: Rec(p) for p in ("0", "1", "both", "all")}
+        out = StatefulChainTeam(ex).run("子路线测试")
+        sm = out["state_machine"]
+        self.assertEqual(sm["target_route"], ["0", "1", "both", "all"])
+        self.assertTrue(any(x["action"] == "frame_enter" for x in sm["trace"]))
+        self.assertTrue(any(x["action"] == "frame_exit" for x in sm["trace"]))
+        self.assertGreaterEqual(len(out["chain_order"]), 3)
 
     def test_stateful_skip(self):
         class Rec:
