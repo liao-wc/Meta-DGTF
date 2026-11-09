@@ -16,6 +16,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import re
 import subprocess
 import sys
+import threading
 import time
 import urllib.request
 from pathlib import Path
@@ -2672,6 +2673,8 @@ class AutonomousPhaseExecutor:
         self.evidence = []
         self.cache = cache if cache is not None else {}
         self.cache_hits = 0
+        self._cache_locks = {}
+        self._cache_locks_guard = threading.Lock()
         self.write_intent = any(k in str(task) for k in
                                 ("创建", "写入", "写文件", "修改", "替换", "编辑",
                                  "删除", "移动", "复制", "新建", "保存到", "生成文件"))
@@ -2694,6 +2697,14 @@ class AutonomousPhaseExecutor:
             low = name.lower()
             return any(h in low for h in self._MCP_READ_HINTS)
         return False
+
+    def _key_lock(self, key):
+        with self._cache_locks_guard:
+            lk = self._cache_locks.get(key)
+            if lk is None:
+                lk = threading.Lock()
+                self._cache_locks[key] = lk
+            return lk
 
     def _call_tool(self, name, args):
         args = dict(args or {})
@@ -2718,15 +2729,20 @@ class AutonomousPhaseExecutor:
                         except Exception:
                             pass
             key = name + ":" + json.dumps(key_args, ensure_ascii=False, sort_keys=True)
-            if key in self.cache:
-                old = self.cache[key]
-                old_text = str(old.get("output") or "")
-                if not req_chars or len(old_text) >= req_chars:
-                    out = dict(old)
-                    out["output"] = old_text[:req_chars] if req_chars else old_text
-                    out["_cached"] = True
-                    self.cache_hits += 1
-                    return out
+            with self._key_lock(key):
+                if key in self.cache:
+                    old = self.cache[key]
+                    old_text = str(old.get("output") or "")
+                    if not req_chars or len(old_text) >= req_chars:
+                        out = dict(old)
+                        out["output"] = old_text[:req_chars] if req_chars else old_text
+                        out["_cached"] = True
+                        self.cache_hits += 1
+                        return out
+                return self._call_tool_uncached(name, args, key, req_chars)
+        return self._call_tool_uncached(name, args, None, 0)
+
+    def _call_tool_uncached(self, name, args, key, req_chars):
         fetch_args = dict(args)
         if key is not None and req_chars:
             fetch_args["max_chars"] = max(req_chars, 4000)
