@@ -15,6 +15,7 @@ import os
 from concurrent.futures import ThreadPoolExecutor
 import re
 import subprocess
+import sys
 import time
 import urllib.request
 from pathlib import Path
@@ -265,6 +266,12 @@ class WorkspaceTools:
                 "parameters": {"type": "object", "properties": {
                     "job_id": {"type": "string"}}, "required": ["job_id"]}}},
             {"type": "function", "function": {
+                "name": "run_python", "description": "在工作区执行 Python 代码片段（需写权限/审批）",
+                "parameters": {"type": "object", "properties": {
+                    "code": {"type": "string"},
+                    "timeout": {"type": "integer", "description": "秒，默认 60"}},
+                    "required": ["code"]}}},
+            {"type": "function", "function": {
                 "name": "copy_file", "description": "复制文件（需写权限）",
                 "parameters": {"type": "object", "properties": {
                     "src": {"type": "string"}, "dst": {"type": "string"}},
@@ -420,6 +427,8 @@ class WorkspaceTools:
                 return self._shell_output(args)
             if name == "shell_stop":
                 return self._shell_stop(args)
+            if name == "run_python":
+                return self._run_python(args)
             if name == "copy_file":
                 return self._copy_file(args)
             if name == "move_file":
@@ -740,6 +749,28 @@ class WorkspaceTools:
             self.browser.close()
         except Exception:
             pass
+
+    def _run_python(self, args):
+        if self.permission == "read-only":
+            return {"ok": False, "error": "python_denied_read_only"}
+        if not self._ask("run_python", args):
+            return {"ok": False, "error": "approval_denied"}
+        code = str(args.get("code") or "")
+        if not code.strip():
+            return {"ok": False, "error": "empty_code"}
+        timeout = max(3, min(180, int(args.get("timeout") or 60)))
+        env = dict(os.environ)
+        env.setdefault("PYTHONUTF8", "1")
+        env.setdefault("PYTHONIOENCODING", "utf-8")
+        try:
+            r = subprocess.run([sys.executable, "-c", code], cwd=str(self.root),
+                               capture_output=True, text=True, encoding="utf-8",
+                               errors="replace", timeout=timeout, env=env)
+        except subprocess.TimeoutExpired:
+            return {"ok": False, "error": "python_timeout"}
+        out = (r.stdout or "") + (("\n[stderr]\n" + r.stderr) if r.stderr else "")
+        return {"ok": r.returncode == 0, "output": _clip(out, 12000),
+                "returncode": r.returncode}
 
     def _copy_file(self, args):
         import shutil
