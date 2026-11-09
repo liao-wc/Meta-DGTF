@@ -304,6 +304,21 @@ class TestAutonomous(unittest.TestCase):
         self.assertIn("os", out["output"])
         self.assertGreater(out["output"]["disk_total_gb"], 0)
 
+    def test_audio_metadata(self):
+        import wave
+        root = Path(tempfile.mkdtemp())
+        path = root / "a.wav"
+        with wave.open(str(path), "wb") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(8000)
+            w.writeframes(b"\x00\x00" * 800)
+        tools = WorkspaceTools(root, "read-only")
+        out = tools.call("read_audio", {"path": "a.wav"})
+        self.assertTrue(out["ok"])
+        self.assertEqual(out["output"]["sample_rate"], 8000)
+        self.assertAlmostEqual(out["duration_s"], 0.1, places=2)
+
     def test_image_metadata(self):
         import base64
         root = Path(tempfile.mkdtemp())
