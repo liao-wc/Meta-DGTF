@@ -533,7 +533,7 @@ def run_dry(task, tools, emit):
 
 def run_autonomous(task, llm, root, emit, permission="workspace-write",
                    max_steps=8, max_tokens=0, max_wall_seconds=0.0,
-                   max_tool_steps=6, history=None, search_fn=None,
+                   max_tool_steps=6, history=None, memory='', search_fn=None,
                    approval_fn=None):
     from .team import StatefulChainTeam
     tools = WorkspaceTools(root, permission=permission, search_fn=search_fn,
@@ -545,6 +545,8 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
           "agent": "super", "subagents": 4})
     hist = list(history or [])[-8:]
     hist_txt = ""
+    if memory:
+        hist_txt += "\n[更早会话摘要]\n" + str(memory)[:4000]
     for h in hist:
         if isinstance(h, dict) and h.get("task"):
             hist_txt += "\n[历史] 用户：%s\n[历史] 助手：%s" % (
