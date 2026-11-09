@@ -250,6 +250,9 @@ class TestAutonomous(unittest.TestCase):
         self.assertTrue(out["ok"])
         sid = out["session_id"]
         try:
+            listed = tools.call("list_interactive_shells", {})
+            self.assertTrue(listed["ok"])
+            self.assertTrue(any(x["session_id"] == sid for x in listed["output"]))
             tools.call("shell_read", {"session_id": sid, "wait_seconds": 1.0})
             self.assertTrue(tools.call("shell_send", {"session_id": sid, "text": "print(6*7)"})["ok"])
             got = tools.call("shell_read", {"session_id": sid, "wait_seconds": 1.0})
