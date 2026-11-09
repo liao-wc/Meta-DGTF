@@ -197,7 +197,7 @@ scripts/agent_concurrency_e2e.py --sessions N：N 个 App Super Agent dry 会话
 
 ## 成本估算
 
-App 2.4.19：配置 price_cny_per_m；/api/agent/stats 返回 cost_cny；统计面板显示 cost≈￥x（单价 y/M）；真实 v2 运行 17777 tokens，单价 1/M → cost 0.0178；recent 单次 cost 同步显示；cost_trend 按天输出（11-10 ￥0.0178）+ ASCII 柱状图；统计支持 CSV 导出（day/session/status/tokens/cost/task）。
+App 2.4.19：配置 price_cny_per_m；/api/agent/stats 返回 cost_cny；统计面板显示 cost≈￥x（单价 y/M）；真实 v2 运行 17777 tokens，单价 1/M → cost 0.0178；recent 单次 cost 同步显示；cost_trend 按天输出（11-10 ￥0.0178）+ ASCII 柱状图；统计支持 CSV 导出接口 /api/agent/stats.csv（day/session/status/tokens/cost/task），实测 21 行、下载头正确。
 
 ## 定时任务
 

@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.4.22"
+APP_VERSION = "2.4.24"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -9225,6 +9225,22 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 from agent_console import git_overview as _agent_git
                 return self._json(_agent_git())
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/stats.csv":
+            try:
+                from agent_console import agent_stats_csv as _agent_stats_csv
+                data = _agent_stats_csv().encode("utf-8")
+                self.send_response(200)
+                self._send_cookies()
+                self._security_headers()
+                self.send_header("Content-Type", "text/csv; charset=utf-8")
+                self.send_header("Content-Disposition", "attachment; filename=super-agent-stats.csv")
+                self.send_header("Content-Length", str(len(data)))
+                self.send_header("Cache-Control", "no-store, must-revalidate")
+                self.end_headers()
+                self.wfile.write(data)
+                return
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/schedules":
