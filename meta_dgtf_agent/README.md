@@ -1,10 +1,10 @@
-# Meta-DGTF-Agent（V0.10.15 Super Agent（Git 只读 + 交互 Shell + YAML 读写 + 视频元数据 + 写任务无变更门禁 + 进程列表 + 严格输出格式 + 写后提前结束 + CSV headers + 创建压缩包 + 复核状态一致 + 写任务可靠 + 写后缓存失效 + 复核门禁 + SQLite 查询 + 证据复用提示 + 读缓存归一 + 音频元数据 + 浏览器按键/滚动 + 文件差异 + HTTP 请求 + 并行超时隔离 + 并行异常隔离 + 后台任务列表 + 系统信息 + 剪贴板 + 桌面截图 + 缓存命中统计 + MCP 只读缓存 + 并行子 Agent 超时/重试 + 并行工具型子 Agent + 工具型子 Agent + 图像元数据 + 过程答案识别修复 + 证据驱动答案修复 + 并行研究 + 检查点续跑 + 记忆去重/遗忘 + 压缩包工具 + 自定义指令 + 长期记忆 + 跨会话记忆 + run_skill + run_python + 复制/移动/目录 + 技能提示 + App 技能列表 + CSV/JSON + write_pdf + write_pptx + write_xlsx + write_docx + Reasoner 思考模式 + 推理模式 + 工具步数/复核开关 + find_files + MCP 审批 + 文件变更备份/回滚 + PDF 读取 + App 模型/统计显示 + pptx 读取 + 浏览器截图 + docx/xlsx 读取 + MCP resources/prompts + 后台 shell + 浏览器交互 + 最终复核 + 任务计划 + 长会话记忆 + 四子 Agent + 总控 + 审批 + diff））
+# Meta-DGTF-Agent（V0.10.16 Super Agent（Git 暂存/提交 + Git 只读 + 交互 Shell + YAML 读写 + 视频元数据 + 写任务无变更门禁 + 进程列表 + 严格输出格式 + 写后提前结束 + CSV headers + 创建压缩包 + 复核状态一致 + 写任务可靠 + 写后缓存失效 + 复核门禁 + SQLite 查询 + 证据复用提示 + 读缓存归一 + 音频元数据 + 浏览器按键/滚动 + 文件差异 + HTTP 请求 + 并行超时隔离 + 并行异常隔离 + 后台任务列表 + 系统信息 + 剪贴板 + 桌面截图 + 缓存命中统计 + MCP 只读缓存 + 并行子 Agent 超时/重试 + 并行工具型子 Agent + 工具型子 Agent + 图像元数据 + 过程答案识别修复 + 证据驱动答案修复 + 并行研究 + 检查点续跑 + 记忆去重/遗忘 + 压缩包工具 + 自定义指令 + 长期记忆 + 跨会话记忆 + run_skill + run_python + 复制/移动/目录 + 技能提示 + App 技能列表 + CSV/JSON + write_pdf + write_pptx + write_xlsx + write_docx + Reasoner 思考模式 + 推理模式 + 工具步数/复核开关 + find_files + MCP 审批 + 文件变更备份/回滚 + PDF 读取 + App 模型/统计显示 + pptx 读取 + 浏览器截图 + docx/xlsx 读取 + MCP resources/prompts + 后台 shell + 浏览器交互 + 最终复核 + 任务计划 + 长会话记忆 + 四子 Agent + 总控 + 审批 + diff））
 
 从 V2 完全体（commit 3a9241c）抽取的 Agent 认知内核。
 
-当前版本：V0.10.15
+当前版本：V0.10.16
 
-后续版本：V0.10.16 → V0.10.17 → ……（SemVer 展示带 V）
+后续版本：V0.10.17 → V0.10.18 → ……（SemVer 展示带 V）
 
 ## 快速开始
 
@@ -183,7 +183,7 @@ run_autonomous(task, llm, root, emit, permission="workspace-write")
 
 - V2 四层状态机（policy=autonomous，强制四层）
 - 每层 LLM tool-calling 循环
-- 工具：list_files / find_files / read_file / write_file / edit_file / search_text / run_shell / shell_output / shell_stop / fetch_url / web_search / browser_navigate / browser_click / browser_type / browser_read / browser_screenshot / parallel_delegate 超时/异常隔离 / git_status/git_diff/git_log / shell_open/send/read/close / list_shell_jobs / diff_files / http_request / process_list / system_info / clipboard_read / clipboard_write / screenshot / sqlite_query / create_archive / read_yaml / write_yaml / read_video / read_audio / read_image / list_archive / extract_archive / remember / recall / forget / search_memory / read_memory / run_skill / run_python / copy_file / move_file / make_dir / list_skills / read_skill / read_csv / write_csv / read_json / write_json / write_docx / write_xlsx / write_pptx / write_pdf / read_docx / read_xlsx / read_pptx / read_pdf / revert_file / update_plan
+- 工具：list_files / find_files / read_file / write_file / edit_file / search_text / run_shell / shell_output / shell_stop / fetch_url / web_search / browser_navigate / browser_click / browser_type / browser_read / browser_screenshot / parallel_delegate 超时/异常隔离 / git_add/git_commit / git_status/git_diff/git_log / shell_open/send/read/close / list_shell_jobs / diff_files / http_request / process_list / system_info / clipboard_read / clipboard_write / screenshot / sqlite_query / create_archive / read_yaml / write_yaml / read_video / read_audio / read_image / list_archive / extract_archive / remember / recall / forget / search_memory / read_memory / run_skill / run_python / copy_file / move_file / make_dir / list_skills / read_skill / read_csv / write_csv / read_json / write_json / write_docx / write_xlsx / write_pptx / write_pdf / read_docx / read_xlsx / read_pptx / read_pdf / revert_file / update_plan
 - 事件流：start / phase / text / tool_call / tool_result / final / done
 - App 通过 /api/agent/autonomous/stream 流式显示在对话框内
 
@@ -234,7 +234,7 @@ meta_dgtf_agent/
 ## 测试
 
 ~~~text
-88 tests PASS
+89 tests PASS
 写任务无变更门禁：PASS
 严格输出格式：PASS
 写后提前结束：PASS
