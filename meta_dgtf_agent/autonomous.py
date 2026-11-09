@@ -644,6 +644,13 @@ class WorkspaceTools:
                 "parameters": {"type": "object", "properties": {
                     "path": {"type": "string"}}}}},
             {"type": "function", "function": {
+                "name": "git_branches", "description": "列出本地 git 分支（只读）",
+                "parameters": {"type": "object", "properties": {}}}},
+            {"type": "function", "function": {
+                "name": "git_show", "description": "查看 git 提交摘要（只读）",
+                "parameters": {"type": "object", "properties": {
+                    "ref": {"type": "string", "description": "默认 HEAD"}}}}},
+            {"type": "function", "function": {
                 "name": "git_log", "description": "查看最近 git 提交（只读）",
                 "parameters": {"type": "object", "properties": {
                     "limit": {"type": "integer", "description": "默认 10"}}}}},
@@ -818,6 +825,10 @@ class WorkspaceTools:
                 return self._git("status", "--porcelain", args)
             if name == "git_diff":
                 return self._git("diff", args.get("path") or "", args)
+            if name == "git_branches":
+                return self._git("branch", "--list", args)
+            if name == "git_show":
+                return self._git("show", "--stat", args, extra_args=[str(args.get("ref") or "HEAD")])
             if name == "git_log":
                 n = max(1, min(50, int(args.get("limit") or 10)))
                 return self._git("log", "--oneline", args, extra_args=["-%d" % n])
