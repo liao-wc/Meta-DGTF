@@ -298,6 +298,14 @@ class TestAutonomous(unittest.TestCase):
             srv.shutdown()
             srv.server_close()
 
+    def test_process_list(self):
+        root = Path(tempfile.mkdtemp())
+        tools = WorkspaceTools(root, "read-only")
+        out = tools.call("process_list", {"limit": 5})
+        self.assertTrue(out["ok"])
+        self.assertGreaterEqual(out["count"], 1)
+        self.assertIn("pid", out["output"][0])
+
     def test_system_info(self):
         root = Path(tempfile.mkdtemp())
         tools = WorkspaceTools(root, "read-only")
