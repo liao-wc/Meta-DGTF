@@ -1,3 +1,9 @@
+【App 2.4.43（2026-11-10，PATCH · 定时任务告警）】
+【主题】App 2.4.42 → 2.4.43：定时列表异常告警。
+【改动】last_error/非 done 计入；顶部告警行。
+【验证】App.js PASS；App 版本一致性 PASS；Super Agent E2E 8/8。
+【回滚】移除告警行；缓存串回退 2.4.42。
+
 【App 2.4.42（2026-11-10，PATCH · 定时错误显示）】
 【主题】App 2.4.41 → 2.4.42：定时列表显示 last_error。
 【改动】err=摘要；与 status/retry 联动。
