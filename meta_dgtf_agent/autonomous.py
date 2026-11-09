@@ -191,6 +191,16 @@ class WorkspaceTools:
         return {"ok": True, "output": text[:n], "path": str(p.relative_to(self.root)),
                 "truncated": len(text) > n}
 
+    @staticmethod
+    def _diff(rel, old, new):
+        import difflib
+        a = str(old or "").splitlines(keepends=False)
+        b = str(new or "").splitlines(keepends=False)
+        lines = list(difflib.unified_diff(a, b, fromfile="a/" + rel,
+                                          tofile="b/" + rel, lineterm=""))
+        out = "\n".join(lines[:120])
+        return out[:8000]
+
     def _write(self, args):
         if self.permission == "read-only":
             return {"ok": False, "error": "write_denied_read_only"}
@@ -201,12 +211,15 @@ class WorkspaceTools:
         if len(content.encode("utf-8")) > 200000:
             return {"ok": False, "error": "content_too_large"}
         p.parent.mkdir(parents=True, exist_ok=True)
+        old_text = p.read_text(encoding="utf-8", errors="replace") if p.is_file() else ""
         p.write_text(content, encoding="utf-8")
         rel = str(p.relative_to(self.root)).replace("\\", "/")
+        diff = self._diff(rel, old_text, content)
         self.changed.append({"op": "write", "path": rel,
-                             "bytes": len(content.encode("utf-8"))})
+                             "bytes": len(content.encode("utf-8")),
+                             "diff": diff[:4000]})
         return {"ok": True, "output": "written", "path": rel,
-                "bytes": len(content.encode("utf-8"))}
+                "bytes": len(content.encode("utf-8")), "diff": diff}
 
     def _edit(self, args):
         if self.permission == "read-only":
@@ -230,10 +243,12 @@ class WorkspaceTools:
         changed = text.replace(old, new, count)
         p.write_text(changed, encoding="utf-8")
         rel = str(p.relative_to(self.root)).replace("\\", "/")
+        diff = self._diff(rel, text, changed)
         self.changed.append({"op": "edit", "path": rel,
-                             "replaced": min(count, text.count(old))})
+                             "replaced": min(count, text.count(old)),
+                             "diff": diff[:4000]})
         return {"ok": True, "output": "edited", "path": rel,
-                "replaced": min(count, text.count(old))}
+                "replaced": min(count, text.count(old)), "diff": diff}
 
     def _search(self, args):
         import fnmatch

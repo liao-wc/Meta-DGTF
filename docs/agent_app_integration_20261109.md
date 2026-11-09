@@ -107,7 +107,7 @@ python -m unittest dgtf_app.test_agent_console -v
 
 ~~~text
 GET /api/health             200
-GET /api/agent/team/health  200 version=V0.4.0
+GET /api/agent/team/health  200 version=V0.4.1
 GET /api/agent/config       200
 GET /                       200 含 pill-dgtf-agent 与 dgtf-agent-config-btn
 ~~~
@@ -197,7 +197,7 @@ Super Agent + v2 + permission=approval
 
 - App 自主 Agent 使用流式请求；team 模式仍是同步请求。
 - App 端真实 v2 自主流已实测：27 条事件、calls 5、tokens 6025、11.8s、status done。
-- 写/编辑工具会回传 changed 清单，App 对话页显示变更文件。
+- 写/编辑工具会回传 changed 清单与 unified diff，App 对话页显示变更文件和 diff。
 - browser_read 已用无头 Edge 实测：读取 example.com 渲染正文成功。
 - 真实 v2 文件写入/编辑已实测：write_file → edit_file → read_file，文件内容 alpha→gamma，工具事件 64 条；单次 token 预算需按任务调高。
 - 真实 v2 联网搜索已实测：web_search 调 DeepSeek 搜索，返回官方 API Docs/新闻等来源 URL，并继续 fetch_url 读取原文。
