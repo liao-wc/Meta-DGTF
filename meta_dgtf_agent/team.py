@@ -173,38 +173,74 @@ class V1ChainTeam:
         }
 
 class StatefulChainTeam:
-    """总 Agent：按 V1 式状态机顺序跑 0/1/both/all，每层委托子 Agent。"""
+    """总 Agent：V1 式状态机顺序跑 0/1/both/all，每层委托子 Agent，可 checkpoint/resume。"""
 
     def __init__(self, phase_executors: dict, route=None, max_steps: int = 16,
-                 target_route=None, subroutes=None):
+                 target_route=None, subroutes=None, checkpoint_path=None):
         self.phase_executors = dict(phase_executors or {})
         self.route = list(route or ("0", "1", "both", "all"))
         self.target_route = list(target_route or self.route)
         self.subroutes = subroutes
         self.max_steps = max(1, int(max_steps or 16))
+        from pathlib import Path
+        self.checkpoint_path = Path(checkpoint_path) if checkpoint_path else None
 
-    def run(self, question: str) -> dict:
+    def _save(self, question, state, sm):
+        if not self.checkpoint_path:
+            return
+        import json
+        from pathlib import Path
+        p = Path(self.checkpoint_path)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps({
+            "schema": "meta_dgtf_agent.stateful_chain_ckpt.v1",
+            "question": question,
+            "state": state.to_dict(),
+            "state_machine": sm.snapshot(),
+        }, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    def _load(self):
+        import json
+        from pathlib import Path
+        if not self.checkpoint_path or not Path(self.checkpoint_path).is_file():
+            return None
+        return json.loads(Path(self.checkpoint_path).read_text(encoding="utf-8"))
+
+    def run(self, question: str, resume: bool = False) -> dict:
         from .composer import OutputComposer
-        from .contracts import AgentGoal, AgentStatus, AgentStep
+        from .contracts import AgentGoal, AgentStatus, StepResult
         from .scheduler import AgentPlan
         from .state import AgentState
         from .team_state import TeamStateMachine
 
-        goal = AgentGoal(question=str(question))
-        full = AgentPlan.four_phase(goal)
-        steps = {str(s.step_id): s for s in full.steps}
-        sm = TeamStateMachine(self.route,
-                             target_route=self.target_route,
-                             subroutes=self.subroutes)
-        state = AgentState(run_id="", goal=goal, steps=list(full.steps))
-        state.status = AgentStatus.RUNNING
+        loaded = self._load() if resume else None
+        if loaded:
+            question = str(loaded.get("question") or question)
+            sm = TeamStateMachine.from_snapshot(loaded.get("state_machine") or {})
+            state = AgentState.from_dict(loaded.get("state") or {})
+            state.status = AgentStatus.RUNNING
+            state.stop_reason = ""
+        else:
+            goal = AgentGoal(question=str(question))
+            full = AgentPlan.four_phase(goal)
+            sm = TeamStateMachine(self.route, target_route=self.target_route,
+                                  subroutes=self.subroutes)
+            state = AgentState(run_id="", goal=goal, steps=list(full.steps))
+            state.status = AgentStatus.RUNNING
+        steps = {str(s.step_id): s for s in (state.steps or [])}
+        if not steps:
+            full = AgentPlan.four_phase(state.goal)
+            state.steps = list(full.steps)
+            steps = {str(s.step_id): s for s in state.steps}
         order = []
+        exhausted = False
         for _ in range(self.max_steps):
             phase = sm.next_phase()
             if not phase:
                 break
             dec = sm.before(phase)
             if dec.get("action") == "skip":
+                self._save(question, state, sm)
                 continue
             step = steps.get(str(phase))
             if step is None:
@@ -212,7 +248,6 @@ class StatefulChainTeam:
                 break
             ex = self.phase_executors.get(str(phase))
             if ex is None:
-                from .contracts import StepResult
                 res = StepResult(step.step_id, False,
                                  errors=["no_phase_agent:" + str(phase)])
             else:
@@ -223,6 +258,7 @@ class StatefulChainTeam:
             state.outcomes.append(res)
             state.carry = list(getattr(res, "carry", None) or [])
             state.current_index = len(state.outcomes)
+            self._save(question, state, sm)
             if bool((res.data or {}).get("requires_approval")):
                 state.status = AgentStatus.BLOCKED
                 state.stop_reason = "approval_required"
@@ -231,9 +267,18 @@ class StatefulChainTeam:
                 state.status = AgentStatus.DONE if res.ok else AgentStatus.FAILED
                 state.stop_reason = "executor_stop"
                 break
+        else:
+            exhausted = True
         if state.status == AgentStatus.RUNNING:
-            state.status = AgentStatus.DONE
-            state.stop_reason = sm.stop_reason or "state_machine_done"
+            pending = bool(sm.pending_jump or len(sm.frames) > 1
+                           or any(f.queue for f in sm.frames))
+            if exhausted and pending:
+                state.status = AgentStatus.BLOCKED
+                state.stop_reason = "max_steps"
+            else:
+                state.status = AgentStatus.DONE
+                state.stop_reason = sm.stop_reason or "state_machine_done"
+        self._save(question, state, sm)
         report = OutputComposer().compose(state)
         return {
             "schema": "meta_dgtf_agent.stateful_chain.v1",

@@ -1,10 +1,10 @@
-# Meta-DGTF-Agent（V0.1.7 目标路线 / 子路线 / 父子帧）
+# Meta-DGTF-Agent（V0.1.8 状态机 checkpoint / resume）
 
 从 V2 完全体（commit 3a9241c）抽取的 Agent 认知内核。
 
-当前版本：V0.1.7
+当前版本：V0.1.8
 
-后续版本：V0.1.8 → V0.1.9 → ……（SemVer 展示带 V）
+后续版本：V0.1.9 → V0.2.0 → ……（SemVer 展示带 V）
 
 ## 快速开始
 
@@ -110,6 +110,16 @@ out = team.run("问题")
 print(out["total_done"], out["phase_done"])
 ~~~
 
+状态机 checkpoint / resume：
+
+~~~python
+from meta_dgtf_agent.team import StatefulChainTeam
+
+team = StatefulChainTeam(executors, checkpoint_path=".agent_state/chain.json")
+out1 = team.run("问题")          # max_steps 用尽时 blocked
+out2 = team.run("问题", resume=True)
+~~~
+
 目标路线 / 子路线 / 父子帧：
 
 ~~~python
@@ -185,7 +195,7 @@ meta_dgtf_agent/
 ## 测试
 
 ~~~text
-32 tests PASS
+33 tests PASS
 dry-run evals：3/3 PASS
 真实 V2 单层：PASS
 真实 Agent + V2 四阶段：PASS

@@ -62,6 +62,25 @@ class TestTeam(unittest.TestCase):
         self.assertTrue(any(x["action"] == "frame_exit" for x in sm["trace"]))
         self.assertGreaterEqual(len(out["chain_order"]), 3)
 
+    def test_stateful_checkpoint_resume(self):
+        class Rec:
+            def execute(self, step, state):
+                from meta_dgtf_agent.contracts import StepResult
+                return StepResult(step.step_id, True, summary="ok", data={})
+
+        tmp = Path(tempfile.mkdtemp()) / "ck.json"
+        ex = {p: Rec() for p in ("0", "1", "both", "all")}
+        t1 = StatefulChainTeam(ex, max_steps=2, checkpoint_path=tmp)
+        out1 = t1.run("检查点测试")
+        self.assertEqual(out1["total"]["status"], "blocked")
+        self.assertEqual(out1["total"]["stop_reason"], "max_steps")
+        self.assertTrue(tmp.is_file())
+        t2 = StatefulChainTeam(ex, max_steps=16, checkpoint_path=tmp)
+        out2 = t2.run("检查点测试", resume=True)
+        self.assertEqual(out2["total"]["status"], "done")
+        self.assertEqual([s["step_id"] for s in out2["total"]["steps"]],
+                         ["0", "1"])
+
     def test_stateful_skip(self):
         class Rec:
             def __init__(self):

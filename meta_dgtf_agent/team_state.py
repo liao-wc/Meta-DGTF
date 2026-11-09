@@ -150,6 +150,40 @@ class TeamStateMachine:
             break
         return ""
 
+    @classmethod
+    def from_snapshot(cls, snap: dict):
+        obj = cls.__new__(cls)
+        obj.target_route = list(snap.get("target_route") or [])
+        obj.route = list(obj.target_route)
+        obj.policy = str(snap.get("policy") or "dialectic")
+        obj.subroutes = None
+        obj.frames = []
+        for fr in (snap.get("frames") or []):
+            obj.frames.append(RouteFrame(
+                fid=str(fr.get("id") or ""),
+                parent_id=str(fr.get("parent_id") or ""),
+                route=list(fr.get("route") or []),
+                kind=str(fr.get("kind") or "root"),
+                why=str(fr.get("why") or ""),
+                queue=list(fr.get("queue") or []),
+            ))
+        if not obj.frames:
+            obj.frames = [RouteFrame("frame-0", "", obj.target_route, "root")]
+        _seq = 0
+        for f in obj.frames:
+            try:
+                _seq = max(_seq, int(str(f.fid).split("-")[-1]))
+            except Exception:  # noqa: BLE001
+                pass
+        obj._frame_seq = _seq
+        obj.executed = list(snap.get("executed") or [])
+        obj.pending_jump = str(snap.get("pending_jump") or "")
+        obj.current_subroute = str(snap.get("current_subroute") or "")
+        obj.trace = list(snap.get("trace") or [])
+        obj.stop_reason = str(snap.get("stop_reason") or "")
+        obj.state = dict(snap.get("state") or {})
+        return obj
+
     def snapshot(self) -> dict:
         return {"schema": "meta_dgtf_agent.team_state_machine.v1",
                 "policy": self.policy,
