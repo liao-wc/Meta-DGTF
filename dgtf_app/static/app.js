@@ -1782,7 +1782,14 @@ async function loadDgtfAgentStats() {
       + ' blocked=' + d.blocked + ' tokens=' + d.tokens + ' calls=' + d.calls
       + ' cache=' + d.cache_hits + '（' + d.cache_rate + '）'
       + ' cost≈￥' + (d.cost_cny || 0) + '（单价 ' + (d.price_cny_per_m || 0) + '/M）'
-      + ((d.cost_trend || []).length ? ('\n成本趋势：' + d.cost_trend.map(function (x) { return x.day + ' ￥' + x.cost_cny; }).join(' · ')) : '')
+      + ((d.cost_trend || []).length ? ('\n成本趋势：' + (function () {
+        const tr = d.cost_trend || [];
+        const mx = Math.max.apply(null, tr.map(function (x) { return Number(x.cost_cny) || 0; }).concat([0.0001]));
+        return tr.map(function (x) {
+          const n = Math.max(1, Math.round((Number(x.cost_cny) || 0) / mx * 10));
+          return x.day + ' ￥' + x.cost_cny + ' ' + '█'.repeat(n);
+        }).join(' · ');
+      })()) : '')
       + (cbt ? ('\n缓存工具：' + cbt) : '')
       + '\n' + recent;
   } catch (e) {
