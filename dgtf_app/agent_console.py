@@ -550,6 +550,7 @@ def agent_stats(limit: int = 50) -> dict:
         _price = 0.0
     import datetime as _dt
     _trend = {}
+    _cache_trend = {}
     _done_rate = len(done) / max(1, len(rows))
     _blocked_rate = sum(1 for r in rows if r["status"] == "blocked") / max(1, len(rows))
     _error_rate = sum(1 for r in rows if r["status"] == "error") / max(1, len(rows))
@@ -564,6 +565,9 @@ def agent_stats(limit: int = 50) -> dict:
             _day = "?"
         r["day"] = _day
         _trend[_day] = round(_trend.get(_day, 0.0) + r["cost_cny"], 4)
+        _ct = _cache_trend.setdefault(_day, {"hits": 0, "calls": 0})
+        _ct["hits"] += int(r.get("cache_hits") or 0)
+        _ct["calls"] += int(r.get("calls") or 0)
     return {"ok": True, "runs": len(rows), "done": len(done),
             "blocked": sum(1 for r in rows if r["status"] == "blocked"),
             "tokens": tokens, "calls": calls, "cache_hits": cache,
@@ -581,6 +585,9 @@ def agent_stats(limit: int = 50) -> dict:
             "cost_cny": round(tokens / 1000000.0 * _price, 4),
             "cost_trend": [{"day": k, "cost_cny": v}
                            for k, v in sorted(_trend.items())],
+            "cache_trend": [{"day": k, "hits": v["hits"], "calls": v["calls"],
+                             "rate": round(v["hits"] / max(1, v["calls"]), 3)}
+                            for k, v in sorted(_cache_trend.items())],
             "active_days": len(_trend),
             "best_day": (max(_trend.items(), key=lambda kv: kv[1])[0]
                          if _trend else ""),
