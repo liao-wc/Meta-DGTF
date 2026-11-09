@@ -110,7 +110,7 @@ python -m unittest dgtf_app.test_agent_console -v
 
 ~~~text
 GET /api/health             200
-GET /api/agent/team/health  200 version=V0.10.24
+GET /api/agent/team/health  200 version=V0.10.25
 GET /api/agent/config       200
 GET /                       200 含 pill-dgtf-agent 与 dgtf-agent-config-btn
 ~~~
@@ -197,7 +197,7 @@ App 配置 →「Git」→ GET /api/agent/git：返回工作区 git status（最
 
 ## 能力清单
 
-App 配置 →「能力」→ GET /api/agent/capabilities：4 子 Agent、41 项功能、76 个工具。
+App 配置 →「能力」→ GET /api/agent/capabilities：4 子 Agent、41 项功能、77 个工具。
 
 ## 后台运行状态
 
