@@ -32,8 +32,25 @@ def list_schedules():
         return _load()
 
 
+def _next_run(row, base=None):
+    base = float(base if base is not None else time.time())
+    if str(row.get("mode") or "") == "daily":
+        at = str(row.get("at_time") or "06:00")
+        try:
+            hh, mm = [int(x) for x in at.split(":", 1)]
+        except Exception:
+            hh, mm = 6, 0
+        lt = time.localtime(base)
+        cand = time.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday, hh, mm, 0,
+                            lt.tm_wday, lt.tm_yday, lt.tm_isdst))
+        if cand <= base + 1:
+            cand += 86400
+        return cand
+    return base + max(60, int(row.get("interval_seconds") or 3600))
+
+
 def add_schedule(task, interval_seconds=3600, backend="dry",
-                 permission="read-only"):
+                 permission="read-only", mode="interval", at_time=""):
     task = str(task or "").strip()
     if not task:
         return {"ok": False, "error": "empty_task"}
@@ -43,12 +60,15 @@ def add_schedule(task, interval_seconds=3600, backend="dry",
         interval = 3600
     sid = "sch-" + uuid.uuid4().hex[:10]
     now = time.time()
+    mode = "daily" if str(mode or "") == "daily" else "interval"
+    at_time = str(at_time or "").strip()
     row = {"id": sid, "task": task[:4000], "interval_seconds": interval,
            "backend": str(backend or "dry"), "permission": str(permission or "read-only"),
+           "mode": mode, "at_time": at_time,
            "enabled": True, "created_at": now,
-           "next_run_at": now + interval, "last_run_at": None,
-           "last_status": "", "last_run_file": "",
+           "last_run_at": None, "last_status": "", "last_run_file": "",
            "missed_runs": 0, "last_missed_at": None}
+    row["next_run_at"] = _next_run(row, now)
     with LOCK:
         rows = _load()
         rows.append(row)
@@ -101,7 +121,7 @@ def _run_one(row):
                     r["last_run_at"] = time.time()
                     r["last_status"] = status
                     r["last_run_file"] = out.name
-                    r["next_run_at"] = time.time() + max(60, int(r.get("interval_seconds") or 3600))
+                    r["next_run_at"] = _next_run(r)
             _save(rows)
     except Exception:
         pass

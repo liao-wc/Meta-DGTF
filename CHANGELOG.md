@@ -1,3 +1,9 @@
+【App 2.4.15（2026-11-10，PATCH · 每日定时）】
+【主题】App 2.4.14 → 2.4.15：定时任务支持每日固定时间。
+【改动】mode interval/daily；at_time HH:MM；App 输入 daily 06:30；保留 dry/read-only、并发 3、错过补偿。
+【验证】daily next_run PASS；API PASS；App 版本一致性 PASS；Super Agent E2E 8/8。
+【回滚】移除 daily 模式；缓存串回退 2.4.14。
+
 【App 2.4.14（2026-11-10，PATCH · 定时任务错过补偿）】
 【主题】App 2.4.13 → 2.4.14：定时任务记录错过轮次并补跑一次。
 【改动】missed_runs / last_missed_at；按 interval 计算错过；单次补跑。
