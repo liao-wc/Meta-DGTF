@@ -252,6 +252,39 @@ class TestAutonomous(unittest.TestCase):
         self.assertTrue(any(x["job_id"] == out["job_id"] for x in jobs["output"]))
         tools.call("shell_stop", {"job_id": out["job_id"]})
 
+    def test_http_request(self):
+        import threading
+        from http.server import BaseHTTPRequestHandler, HTTPServer
+        class H(BaseHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+            def do_GET(self):
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(b'{"ok": true}')
+            def do_POST(self):
+                n = int(self.headers.get("Content-Length") or 0)
+                body = self.rfile.read(n)
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(body)
+        srv = HTTPServer(("127.0.0.1", 0), H)
+        th = threading.Thread(target=srv.serve_forever, daemon=True)
+        th.start()
+        try:
+            root = Path(tempfile.mkdtemp())
+            tools = WorkspaceTools(root, "workspace-write")
+            url = "http://127.0.0.1:%d/x" % srv.server_port
+            got = tools.call("http_request", {"url": url})
+            self.assertTrue(got["ok"])
+            self.assertIn("ok", got["output"])
+            posted = tools.call("http_request", {"url": url, "method": "POST", "body": "hello"})
+            self.assertTrue(posted["ok"])
+            self.assertIn("hello", posted["output"])
+        finally:
+            srv.shutdown()
+            srv.server_close()
+
     def test_system_info(self):
         root = Path(tempfile.mkdtemp())
         tools = WorkspaceTools(root, "read-only")

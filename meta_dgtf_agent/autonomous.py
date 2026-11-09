@@ -460,6 +460,15 @@ class WorkspaceTools:
                     "max_results": {"type": "integer", "description": "默认 5"}},
                     "required": ["query"]}}},
             {"type": "function", "function": {
+                "name": "http_request", "description": "发起 HTTP(S) 请求（GET 只读；其它方法需审批）",
+                "parameters": {"type": "object", "properties": {
+                    "url": {"type": "string"},
+                    "method": {"type": "string", "description": "默认 GET"},
+                    "headers": {"type": "object"},
+                    "body": {"type": "string"},
+                    "timeout": {"type": "integer", "description": "秒，默认 30"}},
+                    "required": ["url"]}}},
+            {"type": "function", "function": {
                 "name": "fetch_url", "description": "读取一个 http(s) URL 的文本（只读）",
                 "parameters": {"type": "object", "properties": {
                     "url": {"type": "string"},
@@ -577,6 +586,8 @@ class WorkspaceTools:
                 return self.browser.read(int(args.get("max_chars") or 8000))
             if name == "web_search":
                 return self._web_search(args)
+            if name == "http_request":
+                return self._http_request(args)
             if name == "fetch_url":
                 return self._fetch(args)
             return {"ok": False, "error": "unknown_tool:" + str(name)}
@@ -929,6 +940,38 @@ class WorkspaceTools:
                          "running": bool(proc is not None and proc.poll() is None),
                          "returncode": (proc.poll() if proc is not None else None)})
         return {"ok": True, "output": rows, "count": len(rows)}
+
+    def _http_request(self, args):
+        import urllib.request
+        import urllib.error
+        url = str(args.get("url") or "").strip()
+        if not (url.startswith("http://") or url.startswith("https://")):
+            return {"ok": False, "error": "invalid_url"}
+        method = str(args.get("method") or "GET").upper()
+        if method not in ("GET", "POST", "PUT", "PATCH", "DELETE", "HEAD"):
+            return {"ok": False, "error": "invalid_method"}
+        if method != "GET" and not self._ask("http_request", args):
+            return {"ok": False, "error": "approval_denied"}
+        headers = args.get("headers") or {}
+        if not isinstance(headers, dict):
+            return {"ok": False, "error": "invalid_headers"}
+        body = args.get("body")
+        data = body.encode("utf-8") if isinstance(body, str) and method not in ("GET", "HEAD") else None
+        try:
+            req = urllib.request.Request(url, data=data, method=method,
+                                         headers={str(k): str(v) for k, v in headers.items()})
+            timeout = max(3, min(60, int(args.get("timeout") or 30)))
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                raw = r.read(300000)
+                text = raw.decode("utf-8", errors="replace")
+                return {"ok": 200 <= r.status < 400, "status": r.status,
+                        "content_type": r.headers.get("Content-Type", ""),
+                        "output": _clip(text, 12000)}
+        except urllib.error.HTTPError as exc:
+            return {"ok": False, "status": exc.code,
+                    "output": _clip(exc.read().decode("utf-8", errors="replace"), 4000)}
+        except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
 
     def _system_info(self, args):
         import platform
