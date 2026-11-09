@@ -41,6 +41,8 @@ def main() -> int:
     ap.add_argument("--model", default="")
     ap.add_argument("--mcp-config", default="")
     ap.add_argument("--backup-dir", default="")
+    ap.add_argument("--checkpoint-file", default="")
+    ap.add_argument("--resume", action="store_true")
     ap.add_argument("--no-review", action="store_true")
     ap.add_argument("--thinking", choices=("off", "on"), default="off")
     args = ap.parse_args()
@@ -123,6 +125,8 @@ def main() -> int:
                        model=(args.model or "deepseek-flash"),
                        backup_dir=args.backup_dir,
                        instructions=instructions,
+                       checkpoint_path=args.checkpoint_file,
+                       resume=bool(args.resume),
                        self_review=(not args.no_review),
                        search_fn=lambda q: web.search(q, max_n=5),
                        approval_fn=approval_fn)

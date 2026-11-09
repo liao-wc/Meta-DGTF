@@ -1823,7 +1823,7 @@ def run_dry(task, tools, emit):
 
 def run_autonomous(task, llm, root, emit, permission="workspace-write",
                    max_steps=8, max_tokens=0, max_wall_seconds=0.0,
-                   max_tool_steps=6, history=None, memory='', search_fn=None, self_review=True, external_tools=None, model='', backup_dir='', instructions='',
+                   max_tool_steps=6, history=None, memory='', search_fn=None, self_review=True, external_tools=None, model='', backup_dir='', instructions='', checkpoint_path='', resume=False,
                    approval_fn=None):
     from .team import StatefulChainTeam
     tools = WorkspaceTools(root, permission=permission, search_fn=search_fn,
@@ -1853,7 +1853,8 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
             llm, _tools, task + hist_txt, emit, max_tool_steps=max_tool_steps,
             role="%s子Agent" % _phase, instructions=instructions)
     import tempfile
-    ckpt = Path(tempfile.gettempdir()) / ("meta_agent_auto_%d.json" % int(time.time() * 1000))
+    ckpt = (Path(checkpoint_path) if checkpoint_path else
+            Path(tempfile.gettempdir()) / ("meta_agent_auto_%d.json" % int(time.time() * 1000)))
     team = StatefulChainTeam(
         phase_execs,
         rounds=1, max_steps=max(4, int(max_steps or 8)),
@@ -1865,7 +1866,7 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
              "status": "team_" + str(kind)}),
     )
     try:
-        out = team.run(task)
+        out = team.run(task, resume=bool(resume))
     finally:
         for _ex in phase_execs.values():
             try:
