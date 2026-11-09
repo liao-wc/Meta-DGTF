@@ -152,6 +152,18 @@ class TestAutonomous(unittest.TestCase):
         read_only = WorkspaceTools(root, "read-only")
         self.assertFalse(read_only.call("remember", {"text": "x"})["ok"])
 
+    def test_memory_forget(self):
+        root = Path(tempfile.mkdtemp())
+        tools = WorkspaceTools(root, "workspace-write")
+        self.assertTrue(tools.call("remember", {"text": "alpha"})["ok"])
+        self.assertTrue(tools.call("remember", {"text": "alpha"})["ok"])
+        got = tools.call("recall", {"query": "alpha"})
+        self.assertEqual(len(got["output"]), 1)
+        out = tools.call("forget", {"query": "alpha"})
+        self.assertTrue(out["ok"])
+        self.assertEqual(out["removed"], 1)
+        self.assertEqual(tools.call("recall", {"query": "alpha"})["count"], 0)
+
     def test_memory_tools(self):
         root = Path(tempfile.mkdtemp())
         sess = root / "dgtf_memory" / "agent_console" / "sessions"

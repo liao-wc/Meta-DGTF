@@ -301,6 +301,11 @@ class WorkspaceTools:
                     "tags": {"type": "array", "items": {"type": "string"}}},
                     "required": ["text"]}}},
             {"type": "function", "function": {
+                "name": "forget", "description": "删除匹配的长期记忆（需写权限/审批）",
+                "parameters": {"type": "object", "properties": {
+                    "query": {"type": "string"},
+                    "all": {"type": "boolean"}}, "required": ["query"]}}},
+            {"type": "function", "function": {
                 "name": "recall", "description": "按关键词检索长期记忆笔记（只读）",
                 "parameters": {"type": "object", "properties": {
                     "query": {"type": "string"},
@@ -480,6 +485,8 @@ class WorkspaceTools:
                 return self._extract_archive(args)
             if name == "remember":
                 return self._remember(args)
+            if name == "forget":
+                return self._forget(args)
             if name == "recall":
                 return self._recall(args)
             if name == "search_memory":
@@ -970,9 +977,49 @@ class WorkspaceTools:
         try:
             p = self._memory_path()
             p.parent.mkdir(parents=True, exist_ok=True)
+            if p.is_file():
+                for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+                    try:
+                        old = json.loads(line)
+                    except Exception:
+                        continue
+                    if str(old.get("text") or "") == text:
+                        return {"ok": True, "output": "already_remembered"}
             with p.open("a", encoding="utf-8") as f:
                 f.write(json.dumps(rec, ensure_ascii=False) + "\n")
             return {"ok": True, "output": "remembered"}
+        except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+
+    def _forget(self, args):
+        if self.permission == "read-only":
+            return {"ok": False, "error": "memory_denied_read_only"}
+        if not self._ask("forget", args):
+            return {"ok": False, "error": "approval_denied"}
+        q = str(args.get("query") or "").strip().lower()
+        if not q and not args.get("all"):
+            return {"ok": False, "error": "empty_query"}
+        p = self._memory_path()
+        if not p.is_file():
+            return {"ok": True, "output": "forgotten", "removed": 0}
+        kept = []
+        removed = 0
+        try:
+            for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+                if not line.strip():
+                    continue
+                try:
+                    rec = json.loads(line)
+                except Exception:
+                    continue
+                text = str(rec.get("text") or "")
+                tags = " ".join(str(x) for x in (rec.get("tags") or []))
+                if args.get("all") or q in (text + " " + tags).lower():
+                    removed += 1
+                else:
+                    kept.append(line)
+            p.write_text(("\n".join(kept) + "\n") if kept else "", encoding="utf-8")
+            return {"ok": True, "output": "forgotten", "removed": removed}
         except Exception as exc:
             return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
 
