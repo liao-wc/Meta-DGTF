@@ -1660,7 +1660,7 @@ def _msg_field(obj, key, default=None):
 
 
 class AutonomousPhaseExecutor:
-    def __init__(self, llm, tools, task, emit, max_tool_steps=6, role="", instructions=""):
+    def __init__(self, llm, tools, task, emit, max_tool_steps=6, role="", instructions="", cache=None):
         self.llm = llm
         self.tools = tools
         self.task = task
@@ -1669,6 +1669,24 @@ class AutonomousPhaseExecutor:
         self.role = str(role or "")
         self.instructions = str(instructions or "")[:4000]
         self.evidence = []
+        self.cache = cache if cache is not None else {}
+
+    _CACHEABLE = {"read_file", "list_files", "find_files", "search_text",
+                  "read_docx", "read_xlsx", "read_pptx", "read_pdf",
+                  "read_csv", "read_json", "read_skill", "list_skills"}
+
+    def _call_tool(self, name, args):
+        key = None
+        if name in self._CACHEABLE:
+            key = name + ":" + json.dumps(args or {}, ensure_ascii=False, sort_keys=True)
+            if key in self.cache:
+                out = dict(self.cache[key])
+                out["_cached"] = True
+                return out
+        out = self.tools.call(name, args)
+        if key is not None and out.get("ok"):
+            self.cache[key] = dict(out)
+        return out
 
     def _tool_list(self):
         return self.tools.specs() + [{
@@ -1779,7 +1797,7 @@ class AutonomousPhaseExecutor:
             parallel = [x for x in parsed if x[1] in safe_parallel]
             if len(parallel) > 1:
                 def _run_safe(item):
-                    return item[0], self.tools.call(item[1], item[2])
+                    return item[0], self._call_tool(item[1], item[2])
                 with ThreadPoolExecutor(max_workers=min(4, len(parallel))) as pool:
                     for cid, out in pool.map(_run_safe, parallel):
                         results[cid] = out
@@ -1789,7 +1807,7 @@ class AutonomousPhaseExecutor:
                 if name == "parallel_research":
                     out = self._parallel_research(args)
                 else:
-                    out = results.get(call_id) or self.tools.call(name, args)
+                    out = results.get(call_id) or self._call_tool(name, args)
                 if name == "update_plan" and out.get("ok"):
                     self.emit({"type": "plan", "phase": phase,
                                "steps": out.get("plan") or []})
@@ -1797,6 +1815,7 @@ class AutonomousPhaseExecutor:
                            "ok": bool(out.get("ok")), "output": _clip(out.get("output", ""), 4000),
                            "error": _clip(out.get("error", ""), 800),
                            "image": (out.get("image") or "")[:1200000],
+                           "cached": bool(out.get("_cached")),
                            "call_id": call_id})
                 if out.get("ok"):
                     self.evidence.append({"phase": phase, "tool": name,
@@ -1810,9 +1829,14 @@ class AutonomousPhaseExecutor:
         self.emit({"type": "phase", "phase": phase, "status": "done",
                    "summary": summary[:1200], "tokens": tokens,
                    "wall_s": round(time.time() - t0, 2)})
+        _carry = [summary[:500]] if summary else []
+        if self.evidence:
+            _carry.append("工具证据：" + " | ".join(
+                "%s: %s" % (x.get("tool"), str(x.get("output") or "")[:180])
+                for x in self.evidence[-4:])[:1500])
         return StepResult(step_id=phase, ok=ok, summary=summary[:4000],
                           errors=[err] if err else [],
-                          carry=[summary[:500]] if summary else [],
+                          carry=_carry,
                           tokens=tokens,
                           data={"phase": phase, "tool_calls": self.tools.calls})
 
@@ -1877,6 +1901,7 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
             hist_txt += "\n[历史] 用户：%s\n[历史] 助手：%s" % (
                 str(h.get("task"))[:800], str(h.get("final") or "")[:1200])
     phase_execs = {}
+    tool_cache = {}
     changed = []
     for _phase in PHASES:
         _tools = WorkspaceTools(root, permission=permission,
@@ -1885,7 +1910,8 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
                                 backup_dir=backup_dir)
         phase_execs[_phase] = AutonomousPhaseExecutor(
             llm, _tools, task + hist_txt, emit, max_tool_steps=max_tool_steps,
-            role="%s子Agent" % _phase, instructions=instructions)
+            role="%s子Agent" % _phase, instructions=instructions,
+            cache=tool_cache)
     import tempfile
     ckpt = (Path(checkpoint_path) if checkpoint_path else
             Path(tempfile.gettempdir()) / ("meta_agent_auto_%d.json" % int(time.time() * 1000)))
@@ -1917,7 +1943,10 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
     evidence = evidence[-30:]
     if evidence:
         total["evidence"] = evidence
-    if not answer:
+    _process_markers = ("我先", "我将", "正在", "我先按", "先读取", "先调用",
+                        "我现在", "接下来我")
+    _needs_answer_fix = (not answer) or any(m in answer for m in _process_markers)
+    if _needs_answer_fix:
         try:
             _summaries = "\n".join(
                 "- [%s] %s" % (str(s.get("step_id") or ""),
@@ -1942,7 +1971,7 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
                 syn["answer"] = _fixed
                 total["answer"] = _fixed
                 emit({"type": "repair", "phase": "all",
-                      "text": "最终答案为空，已基于阶段摘要重生成。"})
+                      "text": "最终答案缺失或为过程描述，已基于工具证据重生成。"})
         except Exception:  # noqa: BLE001
             pass
     review = ""
