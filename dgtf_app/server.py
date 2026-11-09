@@ -50,6 +50,9 @@ ing代表进行态、过程、生成、变化；
   GET  /api/outputs?q=&body=&days=…   → 历史产物列表 / 检索
   GET  /api/outputs/facets            → 筛选项集合
   GET  /api/outputs/<name>            → 单份产物正文
+  GET  /agent                         → Meta-DGTF-Agent 独立控制台
+  GET  /api/agent/team/health         → Agent 控制台后端状态
+  POST /api/agent/team/run            → 运行四子 Agent + 总 Agent（dry/v2）
 
 启动： python dgtf_app/server.py [--port 8765] [--verbose]
        python dgtf_app/server.py --lan                 # 同一局域网可访问（**无口令**，谁都能操作）
@@ -9148,6 +9151,16 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"csrf": _CSRF_TOKEN})
         if p.startswith("/static/"):
             return self._serve_static(p[len("/static/"):])
+        if p == "/agent":
+            return self._serve_static("agent.html")
+
+        # Agent 控制台（独立页面/API；不接管 App 的 V1 生产链）
+        if p == "/api/agent/team/health":
+            try:
+                from agent_console import health as _agent_health
+                return self._json(_agent_health())
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
 
         # 运行日志查看（白名单 + 尾部 512KB + 脱敏；不返回绝对路径）
         if p == "/api/logs":
@@ -10360,6 +10373,24 @@ class Handler(BaseHTTPRequestHandler):
         except Exception:
             self._post_body = b""
         self._post_body_read = True
+
+        if p == "/api/agent/team/run":
+            try:
+                from agent_console import run_team as _agent_run_team
+                _payload = self._read_json() or {}
+                _out = _agent_run_team(
+                    str(_payload.get("question") or ""),
+                    backend=str(_payload.get("backend") or "dry"),
+                    rounds=int(_payload.get("rounds") or 1),
+                    max_tokens=int(_payload.get("max_tokens") or 0),
+                    max_wall_seconds=float(_payload.get("max_wall_seconds") or 0),
+                )
+                return self._json(_out)
+            except ValueError as _exc:
+                return self._json({"ok": False, "error": str(_exc)}, 400)
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": "%s: %s" % (type(_exc).__name__, _exc)}, 500)
 
         if p.startswith("/api/external/module/") and p.endswith("/config"):
             try:
