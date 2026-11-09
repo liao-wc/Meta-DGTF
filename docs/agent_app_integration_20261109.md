@@ -103,7 +103,7 @@ python -m unittest dgtf_app.test_agent_console -v
 
 ~~~text
 GET /api/health             200
-GET /api/agent/team/health  200 version=V0.2.2
+GET /api/agent/team/health  200 version=V0.2.3
 GET /api/agent/config       200
 GET /                       200 含 pill-dgtf-agent 与 dgtf-agent-config-btn
 ~~~
@@ -180,6 +180,7 @@ python scripts/sync_agent_engine_snapshot.py
 - App 自主 Agent 使用流式请求；team 模式仍是同步请求。
 - App 端真实 v2 自主流已实测：27 条事件、calls 5、tokens 6025、11.8s、status done。
 - 真实 v2 文件写入/编辑已实测：write_file → edit_file → read_file，文件内容 alpha→gamma，工具事件 64 条；单次 token 预算需按任务调高。
+- 真实 v2 联网搜索已实测：web_search 调 DeepSeek 搜索，返回官方 API Docs/新闻等来源 URL，并继续 fetch_url 读取原文。
 - 自主 Agent 默认 dry，真实 v2 会产生 LLM 成本。
 - 自主模式已支持停止按钮与会话历史；恢复运行尚未做 UI。
 - 工具权限仅限工作区与基础命令；尚无工具审批 UI。
