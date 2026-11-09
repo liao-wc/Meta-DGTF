@@ -9,10 +9,10 @@ class TestVersion(unittest.TestCase):
     def test_format(self):
         self.assertRegex(VERSION, r"^V\d+\.\d+\.\d+$")
         self.assertEqual(VERSION, "V" + SEMVER)
-        self.assertEqual(parse(VERSION), (0, 7, 1))
+        self.assertEqual(parse(VERSION), (0, 7, 2))
 
     def test_bump(self):
-        self.assertEqual(bump("patch"), "V0.7.2")
+        self.assertEqual(bump("patch"), "V0.7.3")
         self.assertEqual(bump("minor"), "V0.8.0")
         self.assertEqual(bump("major"), "V1.0.0")
 

@@ -265,6 +265,20 @@ class WorkspaceTools:
                 "parameters": {"type": "object", "properties": {
                     "job_id": {"type": "string"}}, "required": ["job_id"]}}},
             {"type": "function", "function": {
+                "name": "copy_file", "description": "复制文件（需写权限）",
+                "parameters": {"type": "object", "properties": {
+                    "src": {"type": "string"}, "dst": {"type": "string"}},
+                    "required": ["src", "dst"]}}},
+            {"type": "function", "function": {
+                "name": "move_file", "description": "移动/重命名文件（需写权限）",
+                "parameters": {"type": "object", "properties": {
+                    "src": {"type": "string"}, "dst": {"type": "string"}},
+                    "required": ["src", "dst"]}}},
+            {"type": "function", "function": {
+                "name": "make_dir", "description": "创建工作目录（需写权限）",
+                "parameters": {"type": "object", "properties": {
+                    "path": {"type": "string"}}, "required": ["path"]}}},
+            {"type": "function", "function": {
                 "name": "list_skills", "description": "列出 dgtf_memory/agent_skills 下的技能（只读）",
                 "parameters": {"type": "object", "properties": {}}}},
             {"type": "function", "function": {
@@ -406,6 +420,12 @@ class WorkspaceTools:
                 return self._shell_output(args)
             if name == "shell_stop":
                 return self._shell_stop(args)
+            if name == "copy_file":
+                return self._copy_file(args)
+            if name == "move_file":
+                return self._move_file(args)
+            if name == "make_dir":
+                return self._make_dir(args)
             if name == "list_skills":
                 return self._list_skills(args)
             if name == "read_skill":
@@ -720,6 +740,61 @@ class WorkspaceTools:
             self.browser.close()
         except Exception:
             pass
+
+    def _copy_file(self, args):
+        import shutil
+        if self.permission == "read-only":
+            return {"ok": False, "error": "write_denied_read_only"}
+        if not self._ask("copy_file", args):
+            return {"ok": False, "error": "approval_denied"}
+        src = self._safe(args.get("src") or "")
+        dst = self._safe(args.get("dst") or "")
+        if not src.is_file():
+            return {"ok": False, "error": "src_not_file"}
+        rel = str(dst.relative_to(self.root)).replace("\\", "/")
+        backup = self._backup(rel)
+        try:
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src, dst)
+            self.changed.append({"op": "copy", "path": rel,
+                                 "backup": backup, "src": str(src.relative_to(self.root))})
+            return {"ok": True, "output": "copied", "path": rel}
+        except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+
+    def _move_file(self, args):
+        import shutil
+        if self.permission == "read-only":
+            return {"ok": False, "error": "write_denied_read_only"}
+        if not self._ask("move_file", args):
+            return {"ok": False, "error": "approval_denied"}
+        src = self._safe(args.get("src") or "")
+        dst = self._safe(args.get("dst") or "")
+        if not src.is_file():
+            return {"ok": False, "error": "src_not_file"}
+        rel = str(dst.relative_to(self.root)).replace("\\", "/")
+        backup = self._backup(rel)
+        try:
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(src), str(dst))
+            self.changed.append({"op": "move", "path": rel,
+                                 "backup": backup, "src": str(src.relative_to(self.root))})
+            return {"ok": True, "output": "moved", "path": rel}
+        except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+
+    def _make_dir(self, args):
+        if self.permission == "read-only":
+            return {"ok": False, "error": "write_denied_read_only"}
+        if not self._ask("make_dir", args):
+            return {"ok": False, "error": "approval_denied"}
+        p = self._safe(args.get("path") or "")
+        try:
+            p.mkdir(parents=True, exist_ok=True)
+            rel = str(p.relative_to(self.root)).replace("\\", "/")
+            return {"ok": True, "output": "created", "path": rel}
+        except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
 
     def _skills_root(self):
         return self.root / "dgtf_memory" / "agent_skills"

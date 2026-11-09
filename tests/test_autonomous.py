@@ -110,6 +110,16 @@ class TestAutonomous(unittest.TestCase):
         finally:
             tools.close()
 
+    def test_file_ops(self):
+        root = Path(tempfile.mkdtemp())
+        tools = WorkspaceTools(root, "workspace-write")
+        (root / "a.txt").write_text("hello", encoding="utf-8")
+        self.assertTrue(tools.call("make_dir", {"path": "sub"})["ok"])
+        self.assertTrue(tools.call("copy_file", {"src": "a.txt", "dst": "sub/b.txt"})["ok"])
+        self.assertTrue((root / "sub" / "b.txt").is_file())
+        self.assertTrue(tools.call("move_file", {"src": "sub/b.txt", "dst": "c.txt"})["ok"])
+        self.assertTrue((root / "c.txt").is_file())
+
     def test_skills(self):
         root = Path(tempfile.mkdtemp())
         d = root / "dgtf_memory" / "agent_skills" / "demo"
