@@ -1998,6 +1998,9 @@ class AutonomousPhaseExecutor:
                   "read_csv", "read_json", "read_skill", "list_skills"}
 
     _MCP_READ_HINTS = ("read", "list", "get", "search", "resource", "prompt")
+    _MUTATING = {"write_file", "edit_file", "move_file", "copy_file",
+                 "make_dir", "extract_archive", "run_shell", "run_python",
+                 "run_skill", "screenshot", "clipboard_write"}
 
     def _cacheable(self, name):
         if name in self._CACHEABLE:
@@ -2032,7 +2035,9 @@ class AutonomousPhaseExecutor:
         if key is not None and req_chars:
             fetch_args["max_chars"] = max(req_chars, 4000)
         out = self.tools.call(name, fetch_args)
-        if key is not None and out.get("ok"):
+        if out.get("ok") and name in self._MUTATING:
+            self.cache.clear()
+        if key is not None and out.get("ok") and name not in self._MUTATING:
             self.cache[key] = dict(out)
             if req_chars:
                 out["output"] = str(out.get("output") or "")[:req_chars]
@@ -2348,6 +2353,11 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
                    max_tool_steps=6, history=None, memory='', search_fn=None, self_review=True, external_tools=None, model='', backup_dir='', instructions='', checkpoint_path='', resume=False,
                    approval_fn=None):
     from .team import StatefulChainTeam
+
+    _write_intent = ("创建", "写入", "写文件", "修改", "替换", "编辑", "删除",
+                     "移动", "复制", "新建", "保存到", "生成文件")
+    if any(k in str(task) for k in _write_intent):
+        max_tool_steps = max(2, int(max_tool_steps or 6))
     tools = WorkspaceTools(root, permission=permission, search_fn=search_fn,
                            approval_fn=approval_fn)
     if llm is None:
