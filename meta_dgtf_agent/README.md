@@ -1,10 +1,10 @@
-# Meta-DGTF-Agent（V0.1.3 多 Agent）
+# Meta-DGTF-Agent（V0.1.4 四子 Agent + 总 Agent）
 
 从 V2 完全体（commit 3a9241c）抽取的 Agent 认知内核。
 
-当前版本：V0.1.3
+当前版本：V0.1.4
 
-后续版本：V0.1.4 → V0.1.5 → ……（SemVer 展示带 V）
+后续版本：V0.1.5 → V0.1.6 → ……（SemVer 展示带 V）
 
 ## 快速开始
 
@@ -96,7 +96,21 @@ POST /approvals/<id>/approve
 POST /approvals/<id>/reject
 ~~~
 
-## 多 Agent
+## 四子 Agent + 总 Agent
+
+~~~python
+from meta_dgtf_agent.team import HierarchicalTeam
+
+team = HierarchicalTeam.create(
+    {"0": ex0, "1": ex1, "both": ex_both, "all": ex_all},
+    total_executor,
+    ".agent_state/team",
+)
+out = team.run("问题")
+print(out["total_done"], out["phase_done"])
+~~~
+
+同构多 Agent：
 
 ~~~python
 from meta_dgtf_agent.team import AgentTeam
@@ -128,7 +142,7 @@ meta_dgtf_agent/
 ├─ jobs.py           异步 Job
 ├─ server.py         HTTP + Web
 ├─ client.py         DSH/App 客户端
-├─ team.py           多 Agent 并行
+├─ team.py           四子 Agent / 总 Agent / 同构 AgentTeam
 ├─ web/index.html    异步页面
 ├─ adapters/
 ├─ cli.py
@@ -138,7 +152,7 @@ meta_dgtf_agent/
 ## 测试
 
 ~~~text
-26 tests PASS
+27 tests PASS
 dry-run evals：3/3 PASS
 真实 V2 单层：PASS
 真实 Agent + V2 四阶段：PASS
