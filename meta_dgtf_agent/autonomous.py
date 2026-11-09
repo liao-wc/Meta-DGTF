@@ -195,6 +195,56 @@ class BrowserSession:
                 pass
 
 
+class InteractiveShell:
+    """Persistent text shell with stdin/stdout pipes."""
+    def __init__(self, cmd, cwd, env=None):
+        import threading
+        self.cmd = str(cmd)
+        self.proc = subprocess.Popen(
+            self.cmd, cwd=str(cwd), shell=True, stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+            encoding="utf-8", errors="replace", bufsize=1, env=env or dict(os.environ))
+        self._lock = threading.Lock()
+        self._lines = []
+        self._thread = threading.Thread(target=self._reader, daemon=True)
+        self._thread.start()
+
+    def _reader(self):
+        try:
+            for line in self.proc.stdout:
+                with self._lock:
+                    self._lines.append(line)
+                    if len(self._lines) > 5000:
+                        self._lines = self._lines[-2000:]
+        except Exception:
+            pass
+
+    def send(self, text):
+        if self.proc.poll() is not None:
+            return False
+        self.proc.stdin.write(str(text).rstrip("\n") + "\n")
+        self.proc.stdin.flush()
+        return True
+
+    def read(self, wait=0.8):
+        time.sleep(max(0.1, min(5.0, float(wait or 0.8))))
+        with self._lock:
+            text = "".join(self._lines)
+            self._lines = []
+        return text
+
+    def close(self):
+        try:
+            if self.proc.poll() is None:
+                self.proc.terminate()
+                self.proc.wait(timeout=3)
+        except Exception:
+            try:
+                self.proc.kill()
+            except Exception:
+                pass
+
+
 class WorkspaceTools:
     def __init__(self, root, permission="workspace-write", search_fn=None,
                  approval_fn=None, changed=None, external_tools=None, backup_dir=None):
@@ -207,6 +257,7 @@ class WorkspaceTools:
         self.backup_dir = Path(backup_dir) if backup_dir else None
         self.browser = BrowserSession()
         self.shell_jobs = {}
+        self.shells = {}
         self.calls = 0
 
     def _ask(self, tool, args):
@@ -279,6 +330,27 @@ class WorkspaceTools:
             {"type": "function", "function": {
                 "name": "list_shell_jobs", "description": "列出本次运行的后台 shell 任务状态（只读）",
                 "parameters": {"type": "object", "properties": {}}}},
+            {"type": "function", "function": {
+                "name": "shell_open", "description": "打开持久交互 shell（需写权限/审批）",
+                "parameters": {"type": "object", "properties": {
+                    "command": {"type": "string", "description": "默认 powershell -NoProfile -Command -"}}}}},
+            {"type": "function", "function": {
+                "name": "shell_send", "description": "向持久 shell 写入一行输入",
+                "parameters": {"type": "object", "properties": {
+                    "session_id": {"type": "string"},
+                    "text": {"type": "string"}},
+                    "required": ["session_id", "text"]}}},
+            {"type": "function", "function": {
+                "name": "shell_read", "description": "读取持久 shell 的新输出",
+                "parameters": {"type": "object", "properties": {
+                    "session_id": {"type": "string"},
+                    "wait_seconds": {"type": "number"}},
+                    "required": ["session_id"]}}},
+            {"type": "function", "function": {
+                "name": "shell_close", "description": "关闭持久 shell",
+                "parameters": {"type": "object", "properties": {
+                    "session_id": {"type": "string"}},
+                    "required": ["session_id"]}}},
             {"type": "function", "function": {
                 "name": "shell_output", "description": "读取后台命令输出",
                 "parameters": {"type": "object", "properties": {
@@ -570,6 +642,14 @@ class WorkspaceTools:
                 return self._shell(args)
             if name == "list_shell_jobs":
                 return self._list_shell_jobs(args)
+            if name == "shell_open":
+                return self._shell_open(args)
+            if name == "shell_send":
+                return self._shell_send(args)
+            if name == "shell_read":
+                return self._shell_read(args)
+            if name == "shell_close":
+                return self._shell_close(args)
             if name == "shell_output":
                 return self._shell_output(args)
             if name == "shell_stop":
@@ -883,6 +963,50 @@ class WorkspaceTools:
                         return {"ok": True, "output": rows, "truncated": True}
         return {"ok": True, "output": rows, "truncated": False}
 
+    def _shell_open(self, args):
+        if self.permission == "read-only":
+            return {"ok": False, "error": "shell_denied_read_only"}
+        if not self._ask("shell_open", args):
+            return {"ok": False, "error": "approval_denied"}
+        cmd = str(args.get("command") or "powershell -NoProfile -Command -")
+        env = dict(os.environ)
+        env.setdefault("PYTHONUTF8", "1")
+        env.setdefault("PYTHONIOENCODING", "utf-8")
+        try:
+            sh = InteractiveShell(cmd, self.root, env)
+        except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+        sid = "ish-%d" % int(time.time() * 1000)
+        self.shells[sid] = sh
+        return {"ok": True, "output": "shell opened", "session_id": sid, "pid": sh.proc.pid}
+
+    def _shell_send(self, args):
+        sid = str(args.get("session_id") or "")
+        sh = self.shells.get(sid)
+        if sh is None:
+            return {"ok": False, "error": "shell_not_found"}
+        try:
+            ok = sh.send(str(args.get("text") or ""))
+            return {"ok": ok, "output": "sent" if ok else "shell_exited"}
+        except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+
+    def _shell_read(self, args):
+        sid = str(args.get("session_id") or "")
+        sh = self.shells.get(sid)
+        if sh is None:
+            return {"ok": False, "error": "shell_not_found"}
+        out = sh.read(args.get("wait_seconds") or 0.8)
+        return {"ok": True, "output": _clip(out, 12000), "running": sh.proc.poll() is None}
+
+    def _shell_close(self, args):
+        sid = str(args.get("session_id") or "")
+        sh = self.shells.pop(sid, None)
+        if sh is None:
+            return {"ok": False, "error": "shell_not_found"}
+        sh.close()
+        return {"ok": True, "output": "closed"}
+
     def _shell(self, args):
         if self.permission == "read-only":
             return {"ok": False, "error": "shell_denied_read_only"}
@@ -942,6 +1066,12 @@ class WorkspaceTools:
             except Exception:
                 pass
         self.shell_jobs.clear()
+        for sh in list(self.shells.values()):
+            try:
+                sh.close()
+            except Exception:
+                pass
+        self.shells.clear()
         try:
             self.browser.close()
         except Exception:
