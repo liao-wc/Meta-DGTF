@@ -1790,6 +1790,7 @@ async function loadDgtfAgentStats() {
       + ' 活跃天=' + (d.active_days || 0) + ' 最佳日=' + (d.best_day || '-')
       + ' 阻断率=' + (d.blocked_rate || 0) + ' 错误率=' + (d.error_rate || 0)
       + ' 健康=' + (d.health_score || 0) + '/' + (d.health_label || '-')
+      + ((d.cache_trend || []).length ? ('\n缓存趋势：' + d.cache_trend.map(function (x) { return x.day + ' ' + x.hits + '/' + x.calls + ' (' + x.rate + ')'; }).join(' · ')) : '')
       + ' cost≈￥' + (d.cost_cny || 0) + '（单价 ' + (d.price_cny_per_m || 0) + '/M）'
       + ((d.cost_trend || []).length ? ('\n成本趋势：' + (function () {
         const tr = d.cost_trend || [];

@@ -1,3 +1,9 @@
+【App 2.4.31（2026-11-10，PATCH · 缓存趋势）】
+【主题】App 2.4.30 → 2.4.31：按天缓存趋势。
+【改动】stats cache_trend；App 显示。
+【验证】cache_trend PASS；App 版本一致性 PASS；Super Agent E2E 8/8。
+【回滚】移除 cache_trend；缓存串回退 2.4.30。
+
 【App 2.4.30（2026-11-10，PATCH · 统计健康评分）】
 【主题】App 2.4.29 → 2.4.30：统计 health_score/health_label。
 【改动】done/缓存/阻断错误加权评分；App 显示。
