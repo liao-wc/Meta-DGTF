@@ -2049,6 +2049,9 @@ function autoEvent(ev, box, st) {
   } else if (ev.type === 'error') {
     autoAdd(box, 'rl-line', '错误：' + (ev.error || ev.text || ''));
     st.error = ev.error || 'error';
+  } else if (ev.type === 'elicitation') {
+    notifyDgtfAgent('MCP 请求输入', String(ev.message || '').slice(0, 200));
+    autoAdd(box, 'rl-line', 'MCP 请求输入：' + String(ev.message || '') + '（已自动拒绝）');
   } else if (ev.type === 'review') {
     autoAdd(box, 'rl-round', '最终复核');
     autoAdd(box, 'rl-line', ev.text || '');
