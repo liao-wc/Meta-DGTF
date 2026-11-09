@@ -27,6 +27,9 @@ class TestAutonomous(unittest.TestCase):
         self.assertTrue(any(x.get("op") == "write" for x in tools.changed))
         self.assertTrue(any(x.get("op") == "edit" for x in tools.changed))
         self.assertIn("+done", tools.changed[-1].get("diff", ""))
+        found = tools.call("find_files", {"pattern": "*.txt", "limit": 10})
+        self.assertTrue(found["ok"])
+        self.assertIn("x.txt", found["output"])
         web = WorkspaceTools(root, "read-only",
                              search_fn=lambda q: ([{"title": "t", "url": "u", "claim": "c"}], "ok"))
         plan = tools.call("update_plan", {"steps": [{"step": "a", "status": "pending"}]})
@@ -191,6 +194,10 @@ class TestAutonomous(unittest.TestCase):
             res = tools.call("mcp__mock__resources_list", {})
             self.assertTrue(res["ok"])
             self.assertIn("mock://hello", res["output"])
+            denied = WorkspaceTools(Path(tempfile.mkdtemp()), "approval",
+                                    external_tools=ext,
+                                    approval_fn=lambda t, a: False)
+            self.assertFalse(denied.call("mcp__mock__echo", {"text": "x"})["ok"])
         finally:
             for c in clients:
                 c.close()
