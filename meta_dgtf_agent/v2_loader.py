@@ -8,7 +8,7 @@ from pathlib import Path
 
 
 def load_v2_executor(project_root: str | Path | None = None, llm=None,
-                     use_v1_prompts: bool = False):
+                     use_v1_prompts: bool = True):
     root = Path(project_root or os.getenv("DGTF_PROJECT_ROOT")
                 or r"D:\Meta-DGTF-Agent").resolve()
     engine = root / "dgtf_engine"

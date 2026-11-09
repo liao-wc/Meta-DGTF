@@ -1,4 +1,4 @@
-# Meta-DGTF-Agent（v0.4 骨架）
+# Meta-DGTF-Agent（v0.5 骨架）
 
 从 V2 完全体（commit 3a9241c）抽取的 Agent 认知内核骨架。
 
@@ -35,6 +35,27 @@ meta_dgtf_agent/
 └─ __main__.py
 ~~~
 
+## 真实 V2 冒烟
+
+~~~bash
+set DGTF_SMOKE_LIVE=1
+python scripts/smoke_v2_executor.py
+~~~
+
+已验证链路：
+
+~~~text
+V2LLM
+→ V2StandaloneLayerExecutor
+→ execute("0", 1, ctx)
+→ 5 calls / 4,769 tokens
+→ 返回 rendered / candidates / guard / self_check
+~~~
+
+注意：当前 V2 native 路径（use_v1_prompts=False）会触发
+NATIVE_PROMPTS 未定义；可用路径是默认
+use_v1_prompts=True（V2 prompt port）。
+
 ## App/DSH 入口
 
 ~~~bash
@@ -62,6 +83,7 @@ Header: X-Agent-Token
 ~~~text
 15 tests PASS
 dry-run evals：3/3 PASS
+真实 V2 smoke：PASS（5 calls / 4,769 tokens）
 ~~~
 
 ## 边界
