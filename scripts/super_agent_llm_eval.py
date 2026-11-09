@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Four-case real v2 Super Agent quality eval."""
+"""Five-case real v2 Super Agent quality eval."""
 import json
 import os
 import subprocess
@@ -58,6 +58,8 @@ def main():
                  "ok", 25000, permission="workspace-write", check=check_write),
         run_case("mcp_sampling", "调用 mcp__sample__ask 工具，把工具返回文本原样回答。",
                  "sampled_result", 50000, str(ROOT / "configs" / "mcp_sampling.json")),
+        run_case("mcp_elicitation", "调用 mcp__elicit__ask 工具，把工具返回文本原样回答。",
+                 "decline", 50000, str(ROOT / "configs" / "mcp_elicitation.json")),
     ]
     res = {"schema": "meta_dgtf_agent.llm_eval.v1", "cases": cases,
            "passed": sum(1 for c in cases if c["ok"]), "total": len(cases),
