@@ -1,0 +1,117 @@
+# -*- coding: utf-8 -*-
+"""Minimal Super Agent schedule store + daemon (dry backend default)."""
+from __future__ import annotations
+import json, subprocess, sys, threading, time, uuid
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SCHED_FILE = ROOT / "dgtf_memory" / "agent_schedules.json"
+RUN_DIR = ROOT / "dgtf_memory" / "agent_schedule_runs"
+LOCK = threading.Lock()
+THREAD = None
+RUNNING = set()
+
+
+def _load():
+    try:
+        data = json.loads(SCHED_FILE.read_text(encoding="utf-8"))
+        return list(data.get("schedules") or [])
+    except Exception:
+        return []
+
+
+def _save(rows):
+    SCHED_FILE.parent.mkdir(parents=True, exist_ok=True)
+    SCHED_FILE.write_text(json.dumps({"schedules": rows}, ensure_ascii=False, indent=1),
+                          encoding="utf-8")
+
+
+def list_schedules():
+    with LOCK:
+        return _load()
+
+
+def add_schedule(task, interval_seconds=3600, backend="dry",
+                 permission="read-only"):
+    task = str(task or "").strip()
+    if not task:
+        return {"ok": False, "error": "empty_task"}
+    try:
+        interval = max(60, min(7 * 24 * 3600, int(interval_seconds or 3600)))
+    except Exception:
+        interval = 3600
+    sid = "sch-" + uuid.uuid4().hex[:10]
+    now = time.time()
+    row = {"id": sid, "task": task[:4000], "interval_seconds": interval,
+           "backend": str(backend or "dry"), "permission": str(permission or "read-only"),
+           "enabled": True, "created_at": now,
+           "next_run_at": now + interval, "last_run_at": None}
+    with LOCK:
+        rows = _load()
+        rows.append(row)
+        _save(rows)
+    return {"ok": True, "schedule": row}
+
+
+def delete_schedule(sid):
+    sid = str(sid or "")
+    with LOCK:
+        rows = _load()
+        keep = [r for r in rows if str(r.get("id")) != sid]
+        _save(keep)
+    return {"ok": len(keep) != len(rows)}
+
+
+def _run_one(row):
+    sid = str(row.get("id"))
+    try:
+        RUN_DIR.mkdir(parents=True, exist_ok=True)
+        out = RUN_DIR / (sid + "_" + time.strftime("%Y%m%d_%H%M%S") + ".ndjson")
+        cmd = [sys.executable, str(ROOT / "meta_dgtf_agent" / "autonomous_runner.py"),
+               "--task", str(row.get("task") or ""),
+               "--backend", str(row.get("backend") or "dry"),
+               "--permission", str(row.get("permission") or "read-only"),
+               "--max-steps", "6", "--max-tool-steps", "2",
+               "--max-tokens", "20000", "--max-wall", "120"]
+        with out.open("w", encoding="utf-8") as fh:
+            p = subprocess.Popen(cmd, cwd=str(ROOT), stdin=subprocess.DEVNULL,
+                                 stdout=fh, stderr=subprocess.DEVNULL,
+                                 text=True, encoding="utf-8", errors="replace")
+            p.wait(timeout=180)
+        with LOCK:
+            rows = _load()
+            for r in rows:
+                if str(r.get("id")) == sid:
+                    r["last_run_at"] = time.time()
+                    r["next_run_at"] = time.time() + max(60, int(r.get("interval_seconds") or 3600))
+            _save(rows)
+    except Exception:
+        pass
+    finally:
+        RUNNING.discard(sid)
+
+
+def _loop():
+    while True:
+        try:
+            now = time.time()
+            for row in list(_load()):
+                if not row.get("enabled", True):
+                    continue
+                sid = str(row.get("id") or "")
+                if sid in RUNNING:
+                    continue
+                if float(row.get("next_run_at") or 0) <= now:
+                    RUNNING.add(sid)
+                    threading.Thread(target=_run_one, args=(row,), daemon=True).start()
+        except Exception:
+            pass
+        time.sleep(5)
+
+
+def start():
+    global THREAD
+    if THREAD is not None and THREAD.is_alive():
+        return
+    THREAD = threading.Thread(target=_loop, daemon=True)
+    THREAD.start()
