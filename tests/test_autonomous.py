@@ -53,6 +53,32 @@ class TestAutonomous(unittest.TestCase):
         self.assertTrue(tools2.call("write_file", {"path": "a.txt", "content": "x"})["ok"])
         self.assertIn("write_file", seen)
 
+    def test_document_readers(self):
+        import zipfile
+        root = Path(tempfile.mkdtemp())
+        docx = root / "a.docx"
+        with zipfile.ZipFile(docx, "w") as z:
+            z.writestr("word/document.xml",
+                       "<w:document xmlns:w='http://schemas.openxmlformats.org/wordprocessingml/2006/main'>"
+                       "<w:body><w:p><w:r><w:t>Hello DOCX</w:t></w:r></w:p></w:body></w:document>")
+        xlsx = root / "a.xlsx"
+        with zipfile.ZipFile(xlsx, "w") as z:
+            z.writestr("xl/sharedStrings.xml",
+                       "<sst xmlns='http://schemas.openxmlformats.org/spreadsheetml/2006/main'>"
+                       "<si><t>Name</t></si><si><t>Alice</t></si></sst>")
+            z.writestr("xl/worksheets/sheet1.xml",
+                       "<worksheet xmlns='http://schemas.openxmlformats.org/spreadsheetml/2006/main'>"
+                       "<sheetData><row><c t='s'><v>0</v></c><c t='s'><v>1</v></c></row>"
+                       "</sheetData></worksheet>")
+        tools = WorkspaceTools(root, "read-only")
+        d = tools.call("read_docx", {"path": "a.docx"})
+        self.assertTrue(d["ok"])
+        self.assertIn("Hello DOCX", d["output"])
+        x = tools.call("read_xlsx", {"path": "a.xlsx"})
+        self.assertTrue(x["ok"])
+        self.assertIn("Name", x["output"])
+        self.assertIn("Alice", x["output"])
+
     def test_background_shell(self):
         import sys as _sys
         root = Path(tempfile.mkdtemp())
