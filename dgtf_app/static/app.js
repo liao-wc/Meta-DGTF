@@ -1685,6 +1685,22 @@ async function loadDgtfAgentTrace() {
 
 
 
+
+async function runDgtfAgentShell() {
+  const msg = $('#dgtf-agent-config-msg');
+  const cmd = prompt('PowerShell 命令（单次执行，工作区根目录）：', 'Get-Location');
+  if (!cmd) return;
+  if (msg) msg.textContent = '执行中…';
+  try {
+    const r = await api('/api/agent/shell-exec', {method:'POST',headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({command: cmd, timeout: 15})});
+    if (!r || !r.ok) { if (msg) msg.textContent = '终端失败：' + JSON.stringify(r && r.error || r); return; }
+    if (msg) msg.textContent = 'exit=' + r.exit + '\n' + (r.stdout || '') + (r.stderr ? ('\n[stderr]\n' + r.stderr) : '');
+  } catch (e) {
+    if (msg) msg.textContent = '终端失败：' + e.message;
+  }
+}
+
 async function loadDgtfAgentSchedules() {
   const msg = $('#dgtf-agent-config-msg');
   try {
@@ -1923,6 +1939,8 @@ function bindDgtfAgentSessions() {
   if (gitbtn) gitbtn.addEventListener('click', loadDgtfAgentGit);
   const schedbtn = $('#dgtf-agent-schedules');
   if (schedbtn) schedbtn.addEventListener('click', loadDgtfAgentSchedules);
+  const shellbtn = $('#dgtf-agent-shell');
+  if (shellbtn) shellbtn.addEventListener('click', runDgtfAgentShell);
   updateDgtfNotifyButton();
   const sk = $('#dgtf-agent-skills');
   if (sk) sk.addEventListener('click', loadDgtfAgentSkills);
