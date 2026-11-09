@@ -399,6 +399,7 @@ def trace_path(sid: str):
 def agent_stats(limit: int = 50) -> dict:
     import json
     rows = []
+    cache_tools = {}
     try:
         files = sorted(SESSION_DIR.glob("*.trace.ndjson"),
                        key=lambda x: x.stat().st_mtime, reverse=True)[:max(1, int(limit))]
@@ -417,6 +418,9 @@ def agent_stats(limit: int = 50) -> dict:
                     typ = ev.get("type")
                     if typ == "start":
                         run["task"] = str(ev.get("task") or "")[:200]
+                    elif typ == "tool_result" and ev.get("cached"):
+                        _tool = str(ev.get("tool") or "unknown")
+                        cache_tools[_tool] = cache_tools.get(_tool, 0) + 1
                     elif typ == "done":
                         run["status"] = str(ev.get("status") or "")
                         run["tokens"] = int(ev.get("tokens") or 0)
@@ -436,6 +440,7 @@ def agent_stats(limit: int = 50) -> dict:
             "blocked": sum(1 for r in rows if r["status"] == "blocked"),
             "tokens": tokens, "calls": calls, "cache_hits": cache,
             "cache_rate": round(cache / max(1, calls), 3),
+            "cache_by_tool": cache_tools,
             "recent": rows[:20]}
 
 

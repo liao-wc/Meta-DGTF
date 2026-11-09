@@ -1688,9 +1688,14 @@ async function loadDgtfAgentStats() {
       return (i + 1) + '. ' + (r.status || '?') + ' · tokens=' + (r.tokens || 0)
         + ' · cache=' + (r.cache_hits || 0) + ' · ' + String(r.task || '').slice(0, 60);
     }).join('\n');
+    const cbt = Object.keys(d.cache_by_tool || {}).map(function (k) { return [k, d.cache_by_tool[k]]; })
+      .sort(function (a, b) { return b[1] - a[1]; }).slice(0, 6)
+      .map(function (x) { return x[0] + '=' + x[1]; }).join(' · ');
     if (msg) msg.textContent = '最近 ' + d.runs + ' 次：done=' + d.done
       + ' blocked=' + d.blocked + ' tokens=' + d.tokens + ' calls=' + d.calls
-      + ' cache=' + d.cache_hits + '（' + d.cache_rate + '）\n' + recent;
+      + ' cache=' + d.cache_hits + '（' + d.cache_rate + '）'
+      + (cbt ? ('\n缓存工具：' + cbt) : '')
+      + '\n' + recent;
   } catch (e) {
     if (msg) msg.textContent = '统计失败：' + e.message;
   }

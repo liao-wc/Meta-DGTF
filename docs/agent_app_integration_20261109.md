@@ -193,7 +193,7 @@ parallel_delegate：并发工具型子 Agent（最多 4，支持 timeout_seconds
 
 ## 运行统计
 
-App 配置 →「统计」→ GET /api/agent/stats：最近 50 次运行的 done/blocked/tokens/calls/cache_hits/cache_rate 与最近任务列表。
+App 配置 →「统计」→ GET /api/agent/stats：最近 50 次运行的 done/blocked/tokens/calls/cache_hits/cache_rate/cache_by_tool 与最近任务列表。
 
 ## 变更图片预览
 
