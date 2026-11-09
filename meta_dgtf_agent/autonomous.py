@@ -174,6 +174,18 @@ class BrowserSession:
             return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
         return self._state(max_chars)
 
+    def html(self, selector="body", max_chars=12000):
+        drv = self._ensure()
+        try:
+            el = drv.find_element("css selector", str(selector or "body"))
+            out = el.get_attribute("outerHTML") or ""
+            return {"ok": True, "output": _clip(out, int(max_chars or 12000))}
+        except Exception:
+            try:
+                return {"ok": True, "output": _clip(drv.page_source or "", int(max_chars or 12000))}
+            except Exception as exc:  # noqa: BLE001
+                return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+
     def wait(self, selector="", text="", timeout=10, max_chars=6000):
         from selenium.webdriver.support.ui import WebDriverWait
         drv = self._ensure()
@@ -617,6 +629,11 @@ class WorkspaceTools:
                     "selector": {"type": "string"}, "text": {"type": "string"},
                     "submit": {"type": "boolean"}}, "required": ["selector", "text"]}}},
             {"type": "function", "function": {
+                "name": "browser_html", "description": "读取页面元素 outerHTML",
+                "parameters": {"type": "object", "properties": {
+                    "selector": {"type": "string", "description": "默认 body"},
+                    "max_chars": {"type": "integer"}}}}},
+            {"type": "function", "function": {
                 "name": "browser_upload", "description": "向文件输入框上传工作区文件",
                 "parameters": {"type": "object", "properties": {
                     "selector": {"type": "string"},
@@ -835,6 +852,9 @@ class WorkspaceTools:
                                          bool(args.get("submit")))
             if name == "browser_screenshot":
                 return self.browser.screenshot()
+            if name == "browser_html":
+                return self.browser.html(str(args.get("selector") or "body"),
+                                         int(args.get("max_chars") or 12000))
             if name == "browser_upload":
                 _up = self._safe(args.get("path") or "")
                 if not _up.is_file():
