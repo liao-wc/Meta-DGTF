@@ -348,6 +348,25 @@ class TestAutonomous(unittest.TestCase):
         finally:
             tools.close()
 
+    def test_tool_cache_parallel_same_key(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from meta_dgtf_agent.autonomous import AutonomousPhaseExecutor
+        root = Path(tempfile.mkdtemp())
+        (root / "p.txt").write_text("parallel-cache", encoding="utf-8")
+        tools = WorkspaceTools(root, "workspace-write")
+        class FakeLLM:
+            total_tokens = 0
+        ex = AutonomousPhaseExecutor(FakeLLM(), tools, "task", lambda ev: None)
+        try:
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                fs = [pool.submit(ex._call_tool, "read_file", {"path": "p.txt"}) for _ in range(2)]
+                outs = [f.result() for f in fs]
+            self.assertTrue(all(o["ok"] for o in outs))
+            self.assertTrue(any(o.get("_cached") for o in outs), outs)
+            self.assertEqual(ex.cache_hits, 1)
+        finally:
+            tools.close()
+
     def test_git_add_commit(self):
         import subprocess
         root = Path(tempfile.mkdtemp())
