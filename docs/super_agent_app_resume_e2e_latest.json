@@ -1,0 +1,15 @@
+{
+ "schema": "meta_dgtf_agent.app_resume_e2e.v1",
+ "ts": "2026-11-09T18:10:00+08:00",
+ "session_id": "resume-app-e2e",
+ "task": "用一句话回答 3+3 等于几",
+ "checkpoint": "dgtf_memory/agent_console/checkpoints/resume-app-e2e.json",
+ "events": 5,
+ "final": "3+3 等于 6。",
+ "status": "done",
+ "tokens": 316,
+ "calls": 1,
+ "checkpoint_deleted_after_done": true,
+ "result": "PASS",
+ "note": "App /api/agent/autonomous/stream resume=true 从检查点恢复，未重复四层；完成后删除检查点。"
+}
