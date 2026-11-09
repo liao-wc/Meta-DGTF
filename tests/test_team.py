@@ -62,6 +62,21 @@ class TestTeam(unittest.TestCase):
         self.assertTrue(any(x["action"] == "frame_exit" for x in sm["trace"]))
         self.assertGreaterEqual(len(out["chain_order"]), 3)
 
+    def test_stateful_multi_round(self):
+        class Rec:
+            def execute(self, step, state):
+                from meta_dgtf_agent.contracts import StepResult
+                return StepResult(step.step_id, True, summary="ok", data={})
+
+        ex = {p: Rec() for p in ("0", "1", "both", "all")}
+        out = StatefulChainTeam(ex, rounds=2).run("两轮测试")
+        self.assertEqual(out["total"]["status"], "done")
+        self.assertEqual([s["step_id"] for s in out["total"]["steps"]],
+                         ["0", "1", "0", "1"])
+        self.assertTrue(any(x["action"] == "round_begin"
+                            for x in out["state_machine"]["trace"]))
+        self.assertEqual(out["total"]["stop_reason"], "rounds_done")
+
     def test_stateful_token_budget(self):
         class T:
             def execute(self, step, state):

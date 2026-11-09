@@ -173,11 +173,12 @@ class V1ChainTeam:
         }
 
 class StatefulChainTeam:
-    """总 Agent：V1 式状态机顺序跑 0/1/both/all，每层委托子 Agent，可 checkpoint/resume。"""
+    """总 Agent：V1 式状态机顺序跑多轮 0/1/both/all，可 checkpoint/resume。"""
 
     def __init__(self, phase_executors: dict, route=None, max_steps: int = 16,
                  target_route=None, subroutes=None, checkpoint_path=None,
-                 max_wall_seconds: float = 0.0, max_tokens: int = 0):
+                 max_wall_seconds: float = 0.0, max_tokens: int = 0,
+                 rounds: int = 1):
         self.phase_executors = dict(phase_executors or {})
         self.route = list(route or ("0", "1", "both", "all"))
         self.target_route = list(target_route or self.route)
@@ -185,42 +186,45 @@ class StatefulChainTeam:
         self.max_steps = max(1, int(max_steps or 16))
         self.max_wall_seconds = max(0.0, float(max_wall_seconds or 0))
         self.max_tokens = max(0, int(max_tokens or 0))
+        self.rounds = max(1, int(rounds or 1))
         from pathlib import Path
         self.checkpoint_path = Path(checkpoint_path) if checkpoint_path else None
 
-    def _save(self, question, state, sm):
+    def _save(self, question, state, sm, round_index):
         if not self.checkpoint_path:
             return
         import json
-        from pathlib import Path
-        p = Path(self.checkpoint_path)
+        p = self.checkpoint_path
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(json.dumps({
             "schema": "meta_dgtf_agent.stateful_chain_ckpt.v1",
             "question": question,
+            "round_index": int(round_index),
+            "rounds": int(self.rounds),
             "state": state.to_dict(),
             "state_machine": sm.snapshot(),
         }, ensure_ascii=False, indent=2), encoding="utf-8")
 
     def _load(self):
         import json
-        from pathlib import Path
-        if not self.checkpoint_path or not Path(self.checkpoint_path).is_file():
+        if not self.checkpoint_path or not self.checkpoint_path.is_file():
             return None
-        return json.loads(Path(self.checkpoint_path).read_text(encoding="utf-8"))
+        return json.loads(self.checkpoint_path.read_text(encoding="utf-8"))
 
     def run(self, question: str, resume: bool = False) -> dict:
+        import time as _time
         from .composer import OutputComposer
         from .contracts import AgentGoal, AgentStatus, StepResult
         from .scheduler import AgentPlan
         from .state import AgentState
         from .team_state import TeamStateMachine
 
-        import time as _time
         _t0 = _time.time()
         loaded = self._load() if resume else None
+        round_index = 0
         if loaded:
             question = str(loaded.get("question") or question)
+            round_index = int(loaded.get("round_index") or 0)
             sm = TeamStateMachine.from_snapshot(loaded.get("state_machine") or {})
             state = AgentState.from_dict(loaded.get("state") or {})
             state.status = AgentStatus.RUNNING
@@ -238,63 +242,78 @@ class StatefulChainTeam:
             state.steps = list(full.steps)
             steps = {str(s.step_id): s for s in state.steps}
         order = []
-        exhausted = False
-        for _ in range(self.max_steps):
-            phase = sm.next_phase()
-            if not phase:
-                break
-            dec = sm.before(phase)
-            if dec.get("action") == "skip":
-                self._save(question, state, sm)
-                continue
-            step = steps.get(str(phase))
-            if step is None:
-                sm.stop_reason = "unknown_phase:" + str(phase)
-                break
-            ex = self.phase_executors.get(str(phase))
-            if ex is None:
-                res = StepResult(step.step_id, False,
-                                 errors=["no_phase_agent:" + str(phase)])
+        while round_index < self.rounds and state.status == AgentStatus.RUNNING:
+            exhausted = False
+            for _ in range(self.max_steps):
+                phase = sm.next_phase()
+                if not phase:
+                    break
+                dec = sm.before(phase)
+                if dec.get("action") == "skip":
+                    self._save(question, state, sm, round_index)
+                    continue
+                step = steps.get(str(phase))
+                if step is None:
+                    sm.stop_reason = "unknown_phase:" + str(phase)
+                    break
+                ex = self.phase_executors.get(str(phase))
+                if ex is None:
+                    res = StepResult(step.step_id, False,
+                                     errors=["no_phase_agent:" + str(phase)])
+                else:
+                    step.carry = list(state.carry or [])
+                    order.append(str(phase))
+                    res = ex.execute(step, state)
+                sm.after(phase, res)
+                state.outcomes.append(res)
+                state.tokens += int(getattr(res, "tokens", 0) or 0)
+                state.carry = list(getattr(res, "carry", None) or [])
+                state.current_index = len(state.outcomes)
+                self._save(question, state, sm, round_index)
+                if self.max_tokens and state.tokens >= self.max_tokens:
+                    state.status = AgentStatus.BLOCKED
+                    state.stop_reason = "token_budget"
+                    self._save(question, state, sm, round_index)
+                    return self._result(question, order, state, sm)
+                if self.max_wall_seconds and (_time.time() - _t0) >= self.max_wall_seconds:
+                    state.status = AgentStatus.BLOCKED
+                    state.stop_reason = "wall_timeout"
+                    self._save(question, state, sm, round_index)
+                    return self._result(question, order, state, sm)
+                if bool((res.data or {}).get("requires_approval")):
+                    state.status = AgentStatus.BLOCKED
+                    state.stop_reason = "approval_required"
+                    self._save(question, state, sm, round_index)
+                    return self._result(question, order, state, sm)
+                if getattr(res, "stop", False):
+                    state.status = AgentStatus.DONE if res.ok else AgentStatus.FAILED
+                    state.stop_reason = "executor_stop"
+                    self._save(question, state, sm, round_index)
+                    return self._result(question, order, state, sm)
             else:
-                step.carry = list(state.carry or [])
-                order.append(str(phase))
-                res = ex.execute(step, state)
-            sm.after(phase, res)
-            state.outcomes.append(res)
-            state.tokens += int(getattr(res, "tokens", 0) or 0)
-            state.carry = list(getattr(res, "carry", None) or [])
-            state.current_index = len(state.outcomes)
-            self._save(question, state, sm)
-            if self.max_tokens and state.tokens >= self.max_tokens:
-                state.status = AgentStatus.BLOCKED
-                state.stop_reason = "token_budget"
-                self._save(question, state, sm)
-                break
-            if self.max_wall_seconds and (_time.time() - _t0) >= self.max_wall_seconds:
-                state.status = AgentStatus.BLOCKED
-                state.stop_reason = "wall_timeout"
-                self._save(question, state, sm)
-                break
-            if bool((res.data or {}).get("requires_approval")):
-                state.status = AgentStatus.BLOCKED
-                state.stop_reason = "approval_required"
-                break
-            if getattr(res, "stop", False):
-                state.status = AgentStatus.DONE if res.ok else AgentStatus.FAILED
-                state.stop_reason = "executor_stop"
-                break
-        else:
-            exhausted = True
-        if state.status == AgentStatus.RUNNING:
+                exhausted = True
             pending = bool(sm.pending_jump or len(sm.frames) > 1
                            or any(f.queue for f in sm.frames))
             if exhausted and pending:
                 state.status = AgentStatus.BLOCKED
                 state.stop_reason = "max_steps"
-            else:
+                self._save(question, state, sm, round_index)
+                break
+            round_index += 1
+            if round_index >= self.rounds:
                 state.status = AgentStatus.DONE
-                state.stop_reason = sm.stop_reason or "state_machine_done"
-        self._save(question, state, sm)
+                state.stop_reason = "rounds_done"
+                break
+            sm.begin_round()
+            self._save(question, state, sm, round_index)
+        if state.status == AgentStatus.RUNNING:
+            state.status = AgentStatus.DONE
+            state.stop_reason = sm.stop_reason or "state_machine_done"
+        self._save(question, state, sm, round_index)
+        return self._result(question, order, state, sm)
+
+    def _result(self, question, order, state, sm):
+        from .composer import OutputComposer
         report = OutputComposer().compose(state)
         result = {
             "schema": "meta_dgtf_agent.stateful_chain.v1",
