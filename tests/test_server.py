@@ -67,6 +67,30 @@ class TestServer(unittest.TestCase):
         self.assertEqual(code, 200)
         self.assertEqual(d["approval"]["status"], "approved")
 
+    def test_approval_auto_resume(self):
+        # 真实 approval 流程中 blocked job 已留下 checkpoint；这里先造一个。
+        self.srv.service.run("审批任务")
+        rec = self.srv.approvals.request("rm", {"path": "x"}, "auto")
+        with self.srv.jobs.lock:
+            self.srv.jobs.jobs["old-" + rec["id"]] = {
+                "id": "old-" + rec["id"], "question": "审批任务",
+                "resume": False, "status": "needs_approval",
+                "current_step": "", "phase": "",
+                "report": {"approval_id": rec["id"]},
+                "error": "", "created_at": time.time(),
+            }
+        code, d = self._post("/approvals/" + rec["id"] + "/approve", {})
+        self.assertEqual(code, 200)
+        self.assertTrue(d["resumed_job_id"])
+        last = None
+        for _ in range(50):
+            time.sleep(0.1)
+            _code, jd = self._get("/jobs/" + d["resumed_job_id"])
+            last = jd["job"]
+            if last["status"] in ("done", "error"):
+                break
+        self.assertEqual(last["status"], "done")
+
     def test_async_job(self):
         code, d = self._post("/jobs", {"question": "异步任务"})
         self.assertIn(code, (200, 202))

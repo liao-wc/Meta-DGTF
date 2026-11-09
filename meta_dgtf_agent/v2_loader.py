@@ -10,7 +10,7 @@ from pathlib import Path
 def load_v2_executor(project_root: str | Path | None = None, llm=None,
                      use_v1_prompts: bool = True):
     root = Path(project_root or os.getenv("DGTF_PROJECT_ROOT")
-                or r"D:\Meta-DGTF-Agent").resolve()
+                or r"D:\Meta-DGTF-道生三阶模型-Agent").resolve()
     engine = root / "dgtf_engine"
     if str(engine) not in sys.path:
         sys.path.insert(0, str(engine))

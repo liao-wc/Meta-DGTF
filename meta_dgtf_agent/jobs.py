@@ -56,6 +56,21 @@ class AgentJobManager:
                          error="%s: %s" % (type(exc).__name__, exc),
                          current_step="", phase="")
 
+    def resume_for_approval(self, approval_id: str):
+        """审批通过后，自动把等待审批的 job 用 checkpoint 恢复。"""
+        if not approval_id:
+            return ""
+        with self.lock:
+            for job in self.jobs.values():
+                report = job.get("report") or {}
+                if (job.get("status") == "needs_approval"
+                        and str(report.get("approval_id") or "") == str(approval_id)):
+                    question = str(job.get("question") or "")
+                    break
+            else:
+                return ""
+        return self.submit(question, resume=True)
+
     def get(self, job_id):
         with self.lock:
             job = self.jobs.get(job_id)

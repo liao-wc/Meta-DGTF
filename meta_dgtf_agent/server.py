@@ -120,7 +120,11 @@ class AgentRequestHandler(BaseHTTPRequestHandler):
                 note=str(body.get("note") or ""))
             if not rec:
                 return self._json({"ok": False, "error": "approval_not_found"}, 404)
-            return self._json({"ok": True, "approval": rec})
+            resumed = ""
+            if rec.get("status") == "approved":
+                resumed = self.server.jobs.resume_for_approval(rec.get("id"))
+            return self._json({"ok": True, "approval": rec,
+                               "resumed_job_id": resumed})
         if p not in ("/run", "/resume", "/jobs"):
             return self._json({"ok": False, "error": "not_found"}, 404)
         try:

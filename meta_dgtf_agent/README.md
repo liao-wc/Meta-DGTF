@@ -1,11 +1,11 @@
-# Meta-DGTF-Agent（v1.1 审批闭环）
+# Meta-DGTF-Agent（v1.2 审批自动恢复）
 
 从 V2 完全体（commit 3a9241c）抽取的 Agent 认知内核。
 
 ## 快速开始
 
 ~~~bash
-cd D:\Meta-DGTF-Agent
+cd D:\Meta-DGTF-道生三阶模型-Agent
 python -m unittest discover -s tests -v
 python -m meta_dgtf_agent --goal "如何理解创造与秩序的关系？"
 python evals/run_eval.py
@@ -123,11 +123,12 @@ meta_dgtf_agent/
 ## 测试
 
 ~~~text
-22 tests PASS
+23 tests PASS
 dry-run evals：3/3 PASS
 真实 V2 单层：PASS
 真实 Agent + V2 四阶段：PASS
 真实审批阻塞 / 批准 / resume：PASS
+审批通过自动 resume：PASS
 ~~~
 
 ## 边界
