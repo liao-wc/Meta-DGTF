@@ -1,0 +1,50 @@
+{
+ "schema": "meta_dgtf_agent.mcp_cache_e2e.v1",
+ "ts": "2026-11-09T18:42:00+08:00",
+ "task": "读取 README.md 前 100 字，然后只回答：项目 App 版本号是多少？",
+ "events": 30,
+ "tool_calls": [
+  [
+   "0",
+   "read_file"
+  ],
+  [
+   "1",
+   "read_file"
+  ],
+  [
+   "both",
+   "read_file"
+  ],
+  [
+   "all",
+   "read_file"
+  ]
+ ],
+ "cached_flags": [
+  [
+   "0",
+   false
+  ],
+  [
+   "1",
+   false
+  ],
+  [
+   "both",
+   false
+  ],
+  [
+   "all",
+   true
+  ]
+ ],
+ "cache_hits": 1,
+ "tokens": 18202,
+ "calls": 6,
+ "final": "App 版本号是 **2.4.1**。",
+ "status": "done",
+ "repair_triggered": true,
+ "result": "PASS",
+ "note": "真实 v2 MCP 任务；all 层命中缓存并返回 cached=true；最终答案经 evidence repair 正确。"
+}
