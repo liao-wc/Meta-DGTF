@@ -1796,7 +1796,10 @@ function autoEvent(ev, box, st) {
     st.sessionId = ev.session_id || st.sessionId || '';
     st.runId = ev.run_id || st.runId || '';
   } else if (ev.type === 'start') {
-    autoAdd(box, 'rl-round', 'Super Agent 启动 · ' + (ev.backend || '') + ' · 工作区 ' + (ev.root || ''));
+    autoAdd(box, 'rl-round', 'Super Agent 启动 · ' + (ev.backend || '')
+      + (ev.model ? ' · 模型 ' + ev.model : '')
+      + (ev.permission ? ' · 权限 ' + ev.permission : '')
+      + ' · 工作区 ' + (ev.root || ''));
   } else if (ev.type === 'phase') {
     if (ev.status === 'start') {
       autoAdd(box, 'rl-round', '阶段 ' + ev.phase + ' · ' + (ev.title || '') + ' …');
@@ -1869,6 +1872,9 @@ function autoEvent(ev, box, st) {
       });
       autoAdd(box, 'rl-line', '变更文件：' + lines.join('; '));
     }
+    autoAdd(box, 'rl-line', '统计：calls=' + (st.calls || 0)
+      + ' · tokens=' + (st.tokens || 0)
+      + ' · status=' + (st.status || 'done'));
     if (!ev.ok && dgtfAgentLastTask) {
       const retry = document.createElement('button');
       retry.className = 'ghost';

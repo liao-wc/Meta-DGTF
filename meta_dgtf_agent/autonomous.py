@@ -863,7 +863,7 @@ def run_dry(task, tools, emit):
 
 def run_autonomous(task, llm, root, emit, permission="workspace-write",
                    max_steps=8, max_tokens=0, max_wall_seconds=0.0,
-                   max_tool_steps=6, history=None, memory='', search_fn=None, self_review=True, external_tools=None,
+                   max_tool_steps=6, history=None, memory='', search_fn=None, self_review=True, external_tools=None, model='',
                    approval_fn=None):
     from .team import StatefulChainTeam
     tools = WorkspaceTools(root, permission=permission, search_fn=search_fn,
@@ -872,7 +872,8 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
         return run_dry(task, tools, emit)
     emit({"type": "start", "task": task, "backend": "v2",
           "permission": permission, "root": str(tools.root),
-          "agent": "super", "subagents": 4})
+          "agent": "super", "subagents": 4,
+          "model": str(model or "")})
     hist = list(history or [])[-8:]
     hist_txt = ""
     if memory:
