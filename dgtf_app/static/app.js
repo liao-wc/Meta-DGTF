@@ -2036,6 +2036,19 @@ function autoEvent(ev, box, st) {
         a.textContent = (x.op || 'write') + ' ' + (x.path || '');
         a.style.marginRight = '2px';
         wrap.appendChild(a);
+        if (/\.(png|jpe?g|webp|gif)$/i.test(String(x.path || ''))) {
+          const img = document.createElement('img');
+          img.src = '/api/agent/file?path=' + encodeURIComponent(x.path || '');
+          img.alt = x.path || 'image';
+          img.style.maxWidth = '100%';
+          img.style.marginTop = '6px';
+          img.style.borderRadius = '8px';
+          img.style.border = '1px solid rgba(128,128,128,.35)';
+          const imwrap = document.createElement('div');
+          imwrap.style.marginTop = '6px';
+          imwrap.appendChild(img);
+          box.appendChild(imwrap);
+        }
       });
       box.appendChild(wrap);
       const backups = (ev.changed || []).map(function (x) { return x.backup; }).filter(Boolean);
