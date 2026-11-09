@@ -34,7 +34,8 @@ class AgentKernel:
                  guard: Guard | None = None, memory: Memory | None = None,
                  budget: Budget | None = None,
                  checkpoint_path: str | Path | None = None,
-                 event_path: str | Path | None = None):
+                 event_path: str | Path | None = None,
+                 on_step=None):
         self.executor = executor
         self.plan = plan
         self.guard = guard or BasicGuard()
@@ -42,6 +43,15 @@ class AgentKernel:
         self.budget = budget or Budget(max_steps=max(1, len(plan.steps)))
         self.checkpoint_path = Path(checkpoint_path) if checkpoint_path else None
         self.events = EventLog(event_path)
+        self.on_step = on_step
+
+    def _notify(self, kind: str, step: AgentStep, state: AgentState, **data) -> None:
+        if not self.on_step:
+            return
+        try:
+            self.on_step(kind, step, state, **data)
+        except Exception:  # noqa: BLE001
+            pass
 
     def _new_state(self) -> AgentState:
         return AgentState(run_id="", goal=self.plan.goal,
@@ -72,6 +82,7 @@ class AgentKernel:
             step.carry = list(state.carry or [])
             state.current_index = idx
             self.events.append(state, "step_start", step=step.step_id)
+            self._notify("start", step, state)
             try:
                 result = self.executor.execute(step, state)
             except Exception as exc:  # noqa: BLE001
@@ -85,6 +96,7 @@ class AgentKernel:
             self.events.append(state, "step_end", step=step.step_id,
                                ok=result.ok, summary=result.summary[:300],
                                guard_reason=decision.reason)
+            self._notify("end", step, state, result=result)
             idx += 1
             state.current_index = idx
             state.touch()

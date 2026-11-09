@@ -51,9 +51,9 @@ function authUrl(path) {
   if (!TOKEN) return path;
   return path + (path.indexOf('?') >= 0 ? '&' : '?') + 't=' + encodeURIComponent(TOKEN);
 }
-function setLights(running) {
+function setActiveStep(step) {
   document.querySelectorAll('.lights span').forEach(function (el) {
-    el.classList.toggle('on', running);
+    el.classList.toggle('on', String(el.dataset.step) === String(step || ''));
   });
 }
 function renderSteps(report) {
@@ -66,23 +66,47 @@ function renderSteps(report) {
     box.appendChild(d);
   });
 }
+function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+async function jobRequest(path, body) {
+  var r = await fetch(authUrl(path), {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', 'X-Agent-Token': TOKEN},
+    body: JSON.stringify(body || {})
+  });
+  return await r.json();
+}
+async function getJson(path) {
+  var r = await fetch(authUrl(path), {headers: {'X-Agent-Token': TOKEN}});
+  return await r.json();
+}
 async function run() {
   var btn = document.getElementById('run');
   var q = document.getElementById('q').value.trim();
   if (!q) return;
   btn.disabled = true;
-  setLights(true);
-  document.getElementById('out').textContent = '运行中…';
-  var resume = document.getElementById('resume').checked ? '&resume=1' : '';
+  setActiveStep('');
+  document.getElementById('steps').innerHTML = '';
+  document.getElementById('out').textContent = '提交中…';
   try {
-    var r = await fetch(authUrl('/' + (resume ? 'resume' : 'run') + '?q=' + encodeURIComponent(q) + resume), {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json', 'X-Agent-Token': TOKEN},
-      body: JSON.stringify({question: q, resume: !!resume})
+    var created = await jobRequest('/jobs', {
+      question: q,
+      resume: document.getElementById('resume').checked
     });
-    var d = await r.json();
-    if (!d.ok) throw new Error(d.error || 'request failed');
-    var report = d.report || {};
+    if (!created.ok) throw new Error(created.error || 'job create failed');
+    var jobId = created.job_id;
+    var last = null;
+    while (true) {
+      await sleep(700);
+      var d = await getJson('/jobs/' + encodeURIComponent(jobId));
+      if (!d.ok) throw new Error(d.error || 'job get failed');
+      last = d.job || {};
+      setActiveStep(last.current_step || '');
+      document.getElementById('hint').textContent = last.status + ' · 当前 ' + (last.current_step || '-') + ' · ' + (last.phase || '');
+      if (last.status === 'done' || last.status === 'error') break;
+    }
+    setActiveStep('');
+    if (last.status === 'error') throw new Error(last.error || 'job error');
+    var report = last.report || {};
     renderSteps(report);
     document.getElementById('out').textContent = JSON.stringify(report, null, 2);
     document.getElementById('hint').textContent = 'status=' + (report.status || '') + ' · ' + (report.stop_reason || '');
@@ -90,11 +114,11 @@ async function run() {
     document.getElementById('out').textContent = 'ERROR: ' + e.message;
   } finally {
     btn.disabled = false;
-    setLights(false);
+    setActiveStep('');
   }
 }
 document.getElementById('run').addEventListener('click', run);
-fetch(authUrl('/health'), {headers: {'X-Agent-Token': TOKEN}}).then(function (r) { return r.json(); }).then(function (d) {
+getJson('/health').then(function (d) {
   document.getElementById('hint').textContent = d.ok ? ('service ' + d.version) : 'health failed';
 }).catch(function () {});
 </script>

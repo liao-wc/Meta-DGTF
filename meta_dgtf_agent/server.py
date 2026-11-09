@@ -9,10 +9,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from .composer import OutputComposer
+from .jobs import AgentJobManager
 from .service import AgentService
 
-VERSION = "0.7.0"
+VERSION = "0.8.0"
 WEB_INDEX = Path(__file__).resolve().parent / "web" / "index.html"
 
 
@@ -27,6 +27,7 @@ class AgentHTTPServer(ThreadingHTTPServer):
         self.service = AgentService(executor, plan_factory=plan_factory,
                                     state_dir=self.state_dir,
                                     budget=budget)
+        self.jobs = AgentJobManager(self.service)
         self.lock = threading.Lock()
         super().__init__(addr, AgentRequestHandler)
 
@@ -80,13 +81,20 @@ class AgentRequestHandler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": "no_report"}, 404)
             return self._json({"ok": True,
                                "report": json.loads(rp.read_text(encoding="utf-8"))})
+        if p == "/jobs":
+            return self._json({"ok": True, "jobs": self.server.jobs.list()})
+        if p.startswith("/jobs/"):
+            job = self.server.jobs.get(p[len("/jobs/"):])
+            if not job:
+                return self._json({"ok": False, "error": "job_not_found"}, 404)
+            return self._json({"ok": True, "job": job})
         return self._json({"ok": False, "error": "not_found"}, 404)
 
     def do_POST(self):
         if not self._auth():
             return self._json({"ok": False, "error": "unauthorized"}, 401)
         p = urlparse(self.path).path
-        if p not in ("/run", "/resume"):
+        if p not in ("/run", "/resume", "/jobs"):
             return self._json({"ok": False, "error": "not_found"}, 404)
         try:
             n = int(self.headers.get("Content-Length") or 0)
@@ -97,6 +105,9 @@ class AgentRequestHandler(BaseHTTPRequestHandler):
         if not question:
             return self._json({"ok": False, "error": "question_required"}, 400)
         resume = (p == "/resume") or bool(body.get("resume"))
+        if p == "/jobs":
+            jid = self.server.jobs.submit(question, resume=resume)
+            return self._json({"ok": True, "job_id": jid}, 202)
         try:
             with self.server.lock:
                 report = self.server.service.run(question, resume=resume)

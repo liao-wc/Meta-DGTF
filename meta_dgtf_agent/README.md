@@ -1,4 +1,4 @@
-# Meta-DGTF-Agent（v0.7 骨架）
+# Meta-DGTF-Agent（v0.8 骨架）
 
 从 V2 完全体（commit 3a9241c）抽取的 Agent 认知内核骨架。
 
@@ -18,14 +18,15 @@ python -m meta_dgtf_agent --serve --port 8790
 http://127.0.0.1:8790/
 ~~~
 
-页面提供：
+页面：
 
 ~~~text
 目标输入
-四阶段灯：0 / 1 / both / all
+四阶段灯 0 / 1 / both / all
+异步 submit / 实时轮询
+当前步骤灯变蓝
 run / resume
-实时状态灯（运行中蓝色）
-步骤与 report JSON
+report JSON
 ~~~
 
 ## 真实 V2 冒烟
@@ -42,15 +43,13 @@ python scripts/smoke_agent_v2.py
 V2 native 单层：1 call / 296 tokens
 V2 prompt port 单层：5 calls / 4,769 tokens
 AgentKernel + V2 四阶段：4 calls / 1,100 tokens
-  steps: 0 / 1 / both / all
-  status: done
 ~~~
 
 ## 当前模块
 
 ~~~text
 meta_dgtf_agent/
-├─ kernel.py         AgentKernel
+├─ kernel.py         AgentKernel（含 on_step 回调）
 ├─ contracts.py      Agent 契约
 ├─ scheduler.py      AgentPlan / Budget
 ├─ state.py          AgentState + checkpoint
@@ -63,8 +62,9 @@ meta_dgtf_agent/
 ├─ sandbox.py        SafeToolRegistry / ToolPermissionPolicy
 ├─ v2_loader.py      真实 V2StandaloneLayerExecutor 注入
 ├─ service.py        JSON-in/JSON-out AgentService
+├─ jobs.py           异步 Job 管理器
 ├─ server.py         HTTP + Web UI
-├─ web/index.html    Agent 页面
+├─ web/index.html    Agent 异步页面
 ├─ adapters/
 ├─ cli.py
 └─ __main__.py
@@ -76,8 +76,11 @@ meta_dgtf_agent/
 GET  /
 GET  /health
 GET  /report
+GET  /jobs
+GET  /jobs/<id>
 POST /run      {"question": "..."}
 POST /resume   {"question": "..."}
+POST /jobs     {"question": "..."}  → 202 job_id
 ~~~
 
 可选令牌：
@@ -91,7 +94,7 @@ Query:  ?t=...
 ## 测试
 
 ~~~text
-17 tests PASS
+18 tests PASS
 dry-run evals：3/3 PASS
 真实 V2 单层：PASS
 真实 Agent + V2 四阶段：PASS

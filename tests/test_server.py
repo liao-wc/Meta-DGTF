@@ -2,6 +2,7 @@
 import json
 import tempfile
 import threading
+import time
 import unittest
 import urllib.request
 from pathlib import Path
@@ -43,6 +44,22 @@ class TestServer(unittest.TestCase):
         self.assertEqual(r.status, 200)
         self.assertIn("Meta-DGTF-Agent", body)
         self.assertIn("data-step=\"both\"", body)
+
+    def test_async_job(self):
+        code, d = self._post("/jobs", {"question": "异步任务"})
+        self.assertIn(code, (200, 202))
+        self.assertTrue(d["ok"])
+        jid = d["job_id"]
+        last = None
+        for _ in range(50):
+            time.sleep(0.1)
+            code, jd = self._get("/jobs/" + jid)
+            self.assertEqual(code, 200)
+            last = jd["job"]
+            if last["status"] in ("done", "error"):
+                break
+        self.assertEqual(last["status"], "done")
+        self.assertEqual(last["report"]["status"], "done")
 
     def test_health_and_run(self):
         code, d = self._get("/health")

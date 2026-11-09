@@ -21,7 +21,7 @@ class AgentService:
         self.budget = budget or Budget()
         self.composer = OutputComposer()
 
-    def run(self, question: str, resume: bool = False) -> dict:
+    def run(self, question: str, resume: bool = False, on_step=None) -> dict:
         goal = AgentGoal(question=str(question))
         plan = self.plan_factory(goal)
         self.state_dir.mkdir(parents=True, exist_ok=True)
@@ -31,6 +31,7 @@ class AgentService:
             budget=self.budget,
             checkpoint_path=self.state_dir / "checkpoint.json",
             event_path=self.state_dir / "events.jsonl",
+            on_step=on_step,
         )
         state = kernel.resume() if resume else kernel.run()
         report = self.composer.compose(state)
