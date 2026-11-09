@@ -60,11 +60,21 @@
    "passed": 512,
    "failed": 0,
    "wall_s": 35.131,
+   "note": "request_queue_size=256 下 512/512 PASS"
+  },
+  {
+   "sessions": 1024,
+   "passed": 943,
+   "failed": 81,
+   "wall_s": 65.642,
    "max_rss_mb": 157.1,
    "cpu_s": 9.31,
-   "note": "request_queue_size=256 修复后 512/512 PASS"
+   "errors": [
+    "URLError WinError 10061 connection refused x81"
+   ],
+   "note": "512 以上开始出现线程/连接上限；1024 会话 943/1024"
   }
  ],
  "stable_limit": 512,
- "note": "request_queue_size=256 修复后 64/128/256/512 均通过；当前最高验证 512。"
+ "note": "request_queue_size=256 下 64/128/256/512 均通过；1024 会话 943/1024，81 个连接被拒。稳定上限取 512。"
 }
