@@ -171,6 +171,10 @@ Super Agent 最终答案在 App 内用 Markdown 渲染，并提供「复制答�
 → Agent 可用 read_file / read_docx / read_xlsx / read_pptx 读取
 ~~~
 
+## MCP 真实文件服务
+
+configs/mcp_filesystem.json 启动 scripts/mcp_fs_server.py，提供只读 list_files/read_file，过滤 .git/.env/凭据。App 测试 MCP 实测 6 tools。
+
 ## MCP 连通性测试
 
 App 配置 →「测试 MCP」→ POST /api/agent/mcp/test → 启动 MCP server、列出工具、自动关闭。

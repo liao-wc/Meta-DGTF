@@ -1,0 +1,1 @@
+{"ok": true, "servers": ["fs"], "tools": ["mcp__fs__list_files", "mcp__fs__read_file", "mcp__fs__resources_list", "mcp__fs__resource_read", "mcp__fs__prompts_list", "mcp__fs__prompt_get"], "count": 6}
