@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Two-case real v2 Super Agent quality eval."""
+"""Three-case real v2 Super Agent quality eval."""
 import json
 import os
 import subprocess
@@ -46,10 +46,16 @@ def run_case(name, task, expected, max_tokens, mcp="", permission="read-only", c
 
 
 def main():
+    wfile = ROOT / "_audit_tmp" / "llm_eval_write.txt"
+    wfile.write_text("hello-write-eval", encoding="utf-8")
+    def check_write():
+        return wfile.read_text(encoding="utf-8") == "hello-write-eval-v2"
     cases = [
         run_case("arithmetic", "用一句话回答 3+3 等于几", "6", 20000),
         run_case("mcp_version", "读取 README.md 前 100 字，然后只回答：项目 App 版本号是多少？不要描述过程。",
                  "2.4.1", 30000, str(ROOT / "configs" / "mcp_filesystem.json")),
+        run_case("write_file", "把 _audit_tmp/llm_eval_write.txt 中的 hello-write-eval 精确替换为 hello-write-eval-v2，然后只回答 ok。",
+                 "ok", 25000, permission="workspace-write", check=check_write),
     ]
     res = {"schema": "meta_dgtf_agent.llm_eval.v1", "cases": cases,
            "passed": sum(1 for c in cases if c["ok"]), "total": len(cases),
