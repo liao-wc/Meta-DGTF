@@ -1,10 +1,10 @@
-# Meta-DGTF-Agent（V0.5.1 Super Agent（浏览器交互 + MCP + 最终复核 + 任务计划 + 长会话记忆 + 四子 Agent + 总控 + 审批 + diff））
+# Meta-DGTF-Agent（V0.5.2 Super Agent（并行只读工具 + 浏览器交互 + MCP + 最终复核 + 任务计划 + 长会话记忆 + 四子 Agent + 总控 + 审批 + diff））
 
 从 V2 完全体（commit 3a9241c）抽取的 Agent 认知内核。
 
-当前版本：V0.5.1
+当前版本：V0.5.2
 
-后续版本：V0.5.2 → V0.5.3 → ……（SemVer 展示带 V）
+后续版本：V0.5.3 → V0.5.4 → ……（SemVer 展示带 V）
 
 ## 快速开始
 
@@ -235,6 +235,7 @@ meta_dgtf_agent/
 
 ~~~text
 49 tests PASS
+并行只读工具：PASS
 真实 v2 最终复核：PASS
 任务计划事件：PASS
 长会话摘要记忆：PASS

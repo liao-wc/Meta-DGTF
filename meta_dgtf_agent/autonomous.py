@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import os
+from concurrent.futures import ThreadPoolExecutor
 import re
 import subprocess
 import time
@@ -558,10 +559,19 @@ class AutonomousPhaseExecutor:
             ]
             messages.append({"role": "assistant", "content": content or None,
                              "tool_calls": assistant_calls})
+            safe_parallel = {"list_files", "read_file", "search_text"}
+            results = {}
+            parallel = [x for x in parsed if x[1] in safe_parallel]
+            if len(parallel) > 1:
+                def _run_safe(item):
+                    return item[0], self.tools.call(item[1], item[2])
+                with ThreadPoolExecutor(max_workers=min(4, len(parallel))) as pool:
+                    for cid, out in pool.map(_run_safe, parallel):
+                        results[cid] = out
             for call_id, name, args in parsed:
                 self.emit({"type": "tool_call", "phase": phase, "tool": name,
                            "args": args, "call_id": call_id})
-                out = self.tools.call(name, args)
+                out = results.get(call_id) or self.tools.call(name, args)
                 if name == "update_plan" and out.get("ok"):
                     self.emit({"type": "plan", "phase": phase,
                                "steps": out.get("plan") or []})
