@@ -386,6 +386,21 @@ class TestAutonomous(unittest.TestCase):
         bad = tools.call("sqlite_query", {"path": "x.db", "sql": "delete from t"})
         self.assertFalse(bad["ok"])
 
+    def test_video_metadata(self):
+        root = Path(tempfile.mkdtemp())
+        def box(typ, payload):
+            return (8 + len(payload)).to_bytes(4, "big") + typ + payload
+        ftyp = box(b"ftyp", b"isom" + b"\x00\x00\x00\x00" + b"isom")
+        mvhd_payload = (b"\x00\x00\x00\x00" + b"\x00" * 8
+                        + (1000).to_bytes(4, "big") + (5000).to_bytes(4, "big")
+                        + b"\x00" * 80)
+        moov = box(b"moov", box(b"mvhd", mvhd_payload))
+        (root / "v.mp4").write_bytes(ftyp + moov)
+        tools = WorkspaceTools(root, "read-only")
+        out = tools.call("read_video", {"path": "v.mp4"})
+        self.assertTrue(out["ok"])
+        self.assertAlmostEqual(out["duration_s"], 5.0, places=2)
+
     def test_audio_metadata(self):
         import wave
         root = Path(tempfile.mkdtemp())

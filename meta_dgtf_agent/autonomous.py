@@ -336,6 +336,10 @@ class WorkspaceTools:
                     "limit": {"type": "integer", "description": "最多返回行数，默认 100"}},
                     "required": ["path", "sql"]}}},
             {"type": "function", "function": {
+                "name": "read_video", "description": "读取 MP4 视频时长/尺寸元数据",
+                "parameters": {"type": "object", "properties": {
+                    "path": {"type": "string"}}, "required": ["path"]}}},
+            {"type": "function", "function": {
                 "name": "read_audio", "description": "读取 WAV 音频元数据（时长/采样率/声道）",
                 "parameters": {"type": "object", "properties": {
                     "path": {"type": "string"}}, "required": ["path"]}}},
@@ -581,6 +585,8 @@ class WorkspaceTools:
                 return self._screenshot(args)
             if name == "sqlite_query":
                 return self._sqlite_query(args)
+            if name == "read_video":
+                return self._read_video(args)
             if name == "read_audio":
                 return self._read_audio(args)
             if name == "read_image":
@@ -1192,6 +1198,63 @@ class WorkspaceTools:
                         "output": [list(r) for r in rows], "count": len(rows)}
             finally:
                 con.close()
+        except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+
+    def _read_video(self, args):
+        p = self._safe(args.get("path") or "")
+        if not p.is_file():
+            return {"ok": False, "error": "not_a_file"}
+        try:
+            data = p.read_bytes()
+            if data[4:8] != b"ftyp":
+                return {"ok": False, "error": "not_mp4"}
+
+            def boxes(start, end):
+                i = start
+                while i + 8 <= end:
+                    size = int.from_bytes(data[i:i + 4], "big")
+                    typ = data[i + 4:i + 8]
+                    header = 8
+                    if size == 1:
+                        size = int.from_bytes(data[i + 8:i + 16], "big")
+                        header = 16
+                    elif size == 0:
+                        size = end - i
+                    if size < header or i + size > end:
+                        break
+                    yield typ, i + header, i + size
+                    i += size
+
+            duration = 0.0
+            width = height = 0
+            for typ, s, e in boxes(0, len(data)):
+                if typ == b"moov":
+                    for typ2, s2, e2 in boxes(s, e):
+                        if typ2 == b"mvhd":
+                            ver = data[s2]
+                            if ver == 0:
+                                ts = int.from_bytes(data[s2 + 12:s2 + 16], "big")
+                                dur = int.from_bytes(data[s2 + 16:s2 + 20], "big")
+                            else:
+                                ts = int.from_bytes(data[s2 + 20:s2 + 24], "big")
+                                dur = int.from_bytes(data[s2 + 24:s2 + 32], "big")
+                            if ts:
+                                duration = round(dur / ts, 3)
+                        elif typ2 == b"trak":
+                            for typ3, s3, e3 in boxes(s2, e2):
+                                if typ3 == b"tkhd" and e3 - s3 > 80:
+                                    ver = data[s3]
+                                    off = 76 if ver == 0 else 88
+                                    if off + 8 <= e3 - s3:
+                                        w = int.from_bytes(data[s3 + off:s3 + off + 4], "big")
+                                        h = int.from_bytes(data[s3 + off + 4:s3 + off + 8], "big")
+                                        width = round(w / 65536)
+                                        height = round(h / 65536)
+            return {"ok": True, "output": {
+                "format": "mp4", "duration_s": duration,
+                "width": width, "height": height, "bytes": len(data)},
+                "duration_s": duration, "width": width, "height": height}
         except Exception as exc:
             return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
 
