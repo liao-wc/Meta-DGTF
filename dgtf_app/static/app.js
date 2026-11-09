@@ -1690,7 +1690,8 @@ async function loadDgtfAgentSchedules() {
     if (!d || !d.ok) { if (msg) msg.textContent = '定时任务读取失败：' + JSON.stringify(d && d.error || d); return; }
     let rows = d.schedules || [];
     let text = '定时任务（' + rows.length + '）：\n' + rows.map(function (s) {
-      return (s.id || '') + ' | ' + (s.interval_seconds || 0) + 's | ' + (s.enabled ? 'on' : 'off') + ' | ' + String(s.task || '').slice(0, 60);
+      return (s.id || '') + ' | ' + (s.interval_seconds || 0) + 's | ' + (s.enabled ? 'on' : 'off')
+        + ' | ' + (s.last_status || '-') + ' | ' + String(s.task || '').slice(0, 60);
     }).join('\n');
     const task = prompt(text + '\n\n新增任务（留空只查看/删除）：');
     if (task) {
