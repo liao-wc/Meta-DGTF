@@ -1,4 +1,4 @@
-# Meta-DGTF-Agent（v0.5 骨架）
+# Meta-DGTF-Agent（v0.6 骨架）
 
 从 V2 完全体（commit 3a9241c）抽取的 Agent 认知内核骨架。
 
@@ -11,6 +11,26 @@ python -m meta_dgtf_agent --goal "如何理解创造与秩序的关系？"
 python evals/run_eval.py
 python -m meta_dgtf_agent --serve --port 8790
 ~~~
+
+## 真实 V2 冒烟
+
+~~~bash
+set DGTF_SMOKE_LIVE=1
+python scripts/smoke_v2_executor.py
+python scripts/smoke_agent_v2.py
+~~~
+
+已验证：
+
+~~~text
+V2 单层：1 call / 296 tokens（native prompts）
+V2 单层：5 calls / 4,769 tokens（prompt port）
+AgentKernel + V2 四阶段：4 calls / 1,100 tokens
+  steps: 0 / 1 / both / all
+  status: done
+~~~
+
+V2 native 路径的 NATIVE_PROMPTS 已补齐。
 
 ## 当前模块
 
@@ -34,27 +54,6 @@ meta_dgtf_agent/
 ├─ cli.py
 └─ __main__.py
 ~~~
-
-## 真实 V2 冒烟
-
-~~~bash
-set DGTF_SMOKE_LIVE=1
-python scripts/smoke_v2_executor.py
-~~~
-
-已验证链路：
-
-~~~text
-V2LLM
-→ V2StandaloneLayerExecutor
-→ execute("0", 1, ctx)
-→ 5 calls / 4,769 tokens
-→ 返回 rendered / candidates / guard / self_check
-~~~
-
-注意：当前 V2 native 路径（use_v1_prompts=False）会触发
-NATIVE_PROMPTS 未定义；可用路径是默认
-use_v1_prompts=True（V2 prompt port）。
 
 ## App/DSH 入口
 
@@ -81,9 +80,10 @@ Header: X-Agent-Token
 ## 测试
 
 ~~~text
-15 tests PASS
+16 tests PASS
 dry-run evals：3/3 PASS
-真实 V2 smoke：PASS（5 calls / 4,769 tokens）
+真实 V2 单层：PASS
+真实 Agent + V2 四阶段：PASS
 ~~~
 
 ## 边界

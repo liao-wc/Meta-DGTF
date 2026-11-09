@@ -18,6 +18,32 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, Iterable, Optional, Protocol
 
 
+# native standalone 路径的短 prompt/schema。没有它时 use_v1_prompts=False
+# 会 NameError；V2 prompt port 仍是默认推荐路径，这里只修 native 回退。
+_NATIVE_PROMPTS = {
+    "0": (
+        "你是 V2 修行层生成器。展开问题，给候选与悬置。只输出 JSON。",
+        '{"rendered":"本层摘要","candidates":[{"desc":"候选","source":"阴|阳"}],'
+        '"suspensions":[],"amps":[],"untouched":[]}',
+    ),
+    "1": (
+        "你是 V2 研究层生成器。给答案候选、证据与未决。只输出 JSON。",
+        '{"rendered":"本层摘要","candidates":[{"id":"Q1","answer":"答案",'
+        '"label":"complete|partial|undecidable"}],"provenance":[],"suspensions":[]}',
+    ),
+    "both": (
+        "你是 V2 对撞层生成器。保留双方与败方，给张力与裁决。只输出 JSON。",
+        '{"rendered":"本层摘要","threads":[{"a":"甲","b":"乙"}],'
+        '"synthesis":"综合","adjudications":[],"defeated":[]}',
+    ),
+    "all": (
+        "你是 V2 元层生成器。给决策、动作、不做什么与残余风险。只输出 JSON。",
+        '{"rendered":"本层摘要","closure":{"decision":"决策"},'
+        '"actions":[],"not_do":[],"residual_risks":[],"provenance":[]}',
+    ),
+}
+
+
 @dataclass(frozen=True)
 class V2RunPlan:
     question: str
