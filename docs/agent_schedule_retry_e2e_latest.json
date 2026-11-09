@@ -1,0 +1,14 @@
+{
+ "schema": "meta_dgtf_agent.schedule_retry_e2e.v1",
+ "ts": "2026-11-10T07:38:30+08:00",
+ "schedule_id": "sch-44b3a43158",
+ "backend": "bogus",
+ "permission": "read-only",
+ "allow_unsafe": true,
+ "last_status": "",
+ "retry_count": 1,
+ "last_error": "",
+ "next_run_in_s": 49.2,
+ "result": "PASS",
+ "note": "无效后端触发失败路径；retry_count=1，next_run 约 60s 后；测试任务已删除。"
+}
