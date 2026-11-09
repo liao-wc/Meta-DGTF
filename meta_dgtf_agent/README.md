@@ -1,10 +1,10 @@
-# Meta-DGTF-Agent（V0.3.1 Super Agent（四子 Agent + 总控 + 审批 + 变更清单））
+# Meta-DGTF-Agent（V0.4.0 Super Agent（四子 Agent + 总控 + 审批 + 浏览器））
 
 从 V2 完全体（commit 3a9241c）抽取的 Agent 认知内核。
 
-当前版本：V0.3.1
+当前版本：V0.4.0
 
-后续版本：V0.3.2 → V0.3.3 → ……（SemVer 展示带 V）
+后续版本：V0.4.1 → V0.4.2 → ……（SemVer 展示带 V）
 
 ## 快速开始
 
@@ -177,7 +177,7 @@ run_autonomous(task, llm, root, emit, permission="workspace-write")
 
 - V2 四层状态机（policy=autonomous，强制四层）
 - 每层 LLM tool-calling 循环
-- 工具：list_files / read_file / write_file / edit_file / search_text / run_shell / fetch_url / web_search
+- 工具：list_files / read_file / write_file / edit_file / search_text / run_shell / fetch_url / web_search / browser_read
 - 事件流：start / phase / text / tool_call / tool_result / final / done
 - App 通过 /api/agent/autonomous/stream 流式显示在对话框内
 
@@ -228,7 +228,7 @@ meta_dgtf_agent/
 ## 测试
 
 ~~~text
-45 tests PASS
+46 tests PASS
 文件变更清单：PASS
 App 自主流 E2E：8/8 PASS
 App 接入：PASS（dry + 真实 V2）

@@ -49,6 +49,15 @@ class TestAutonomous(unittest.TestCase):
         self.assertTrue(tools2.call("write_file", {"path": "a.txt", "content": "x"})["ok"])
         self.assertIn("write_file", seen)
 
+    def test_browser_surface(self):
+        root = Path(tempfile.mkdtemp())
+        tools = WorkspaceTools(root, "read-only")
+        names = [x["function"]["name"] for x in tools.specs()]
+        self.assertIn("browser_read", names)
+        self.assertIn("web_search", names)
+        out = tools.call("browser_read", {"url": "ftp://example.com"})
+        self.assertFalse(out["ok"])
+
     def test_dry_stream(self):
         root = Path(tempfile.mkdtemp())
         (root / "README.md").write_text("# demo", encoding="utf-8")
