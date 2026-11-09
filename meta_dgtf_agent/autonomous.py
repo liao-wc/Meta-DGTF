@@ -78,6 +78,21 @@ class WorkspaceTools:
                     "content": {"type": "string"}},
                     "required": ["path", "content"]}}},
             {"type": "function", "function": {
+                "name": "edit_file", "description": "在工作区文本文件中做精确替换（需写权限）",
+                "parameters": {"type": "object", "properties": {
+                    "path": {"type": "string"},
+                    "old_text": {"type": "string"},
+                    "new_text": {"type": "string"},
+                    "count": {"type": "integer", "description": "替换次数，默认 1"}},
+                    "required": ["path", "old_text", "new_text"]}}},
+            {"type": "function", "function": {
+                "name": "search_text", "description": "在工作区文本文件中搜索字符串/正则（只读）",
+                "parameters": {"type": "object", "properties": {
+                    "pattern": {"type": "string"},
+                    "path": {"type": "string", "description": "相对路径，默认 ."},
+                    "max_results": {"type": "integer", "description": "默认 50"}},
+                    "required": ["pattern"]}}},
+            {"type": "function", "function": {
                 "name": "run_shell", "description": "在工作区运行命令（需写权限，禁止 push/reset）",
                 "parameters": {"type": "object", "properties": {
                     "command": {"type": "string"},
@@ -101,6 +116,10 @@ class WorkspaceTools:
                 return self._read(args)
             if name == "write_file":
                 return self._write(args)
+            if name == "edit_file":
+                return self._edit(args)
+            if name == "search_text":
+                return self._search(args)
             if name == "run_shell":
                 return self._shell(args)
             if name == "fetch_url":
@@ -153,6 +172,67 @@ class WorkspaceTools:
         p.write_text(content, encoding="utf-8")
         return {"ok": True, "output": "written", "path": str(p.relative_to(self.root)),
                 "bytes": len(content.encode("utf-8"))}
+
+    def _edit(self, args):
+        if self.permission == "read-only":
+            return {"ok": False, "error": "edit_denied_read_only"}
+        p = self._safe(args.get("path") or "")
+        if not p.is_file():
+            return {"ok": False, "error": "not_a_file"}
+        old = str(args.get("old_text") or "")
+        new = str(args.get("new_text") or "")
+        if not old:
+            return {"ok": False, "error": "old_text_empty"}
+        try:
+            count = max(1, min(50, int(args.get("count") or 1)))
+        except (TypeError, ValueError):
+            count = 1
+        text = p.read_text(encoding="utf-8", errors="replace")
+        if old not in text:
+            return {"ok": False, "error": "old_text_not_found"}
+        changed = text.replace(old, new, count)
+        p.write_text(changed, encoding="utf-8")
+        return {"ok": True, "output": "edited", "path": str(p.relative_to(self.root)),
+                "replaced": min(count, text.count(old))}
+
+    def _search(self, args):
+        import fnmatch
+        pattern = str(args.get("pattern") or "")
+        if not pattern:
+            return {"ok": False, "error": "pattern_empty"}
+        base = self._safe(args.get("path") or ".")
+        limit = max(1, min(200, int(args.get("max_results") or 50)))
+        try:
+            rx = re.compile(pattern, re.I)
+            use_rx = True
+        except re.error:
+            rx = None
+            use_rx = False
+        rows = []
+        for dirpath, dirnames, filenames in os.walk(base):
+            dirnames[:] = sorted(d for d in dirnames if d not in _SKIP_DIRS and not d.startswith("."))
+            for f in sorted(filenames):
+                if f.startswith(".") or f.endswith((".pyc", ".log", ".png", ".jpg", ".zip")):
+                    continue
+                full = Path(dirpath) / f
+                if full.stat().st_size > 2_000_000:
+                    continue
+                try:
+                    text = full.read_text(encoding="utf-8", errors="ignore")
+                except Exception:  # noqa: BLE001
+                    continue
+                for ln, line in enumerate(text.splitlines(), 1):
+                    hit = bool(rx.search(line)) if use_rx else (pattern.lower() in line.lower())
+                    if not hit:
+                        continue
+                    try:
+                        relp = str(full.relative_to(self.root)).replace("\\", "/")
+                    except ValueError:
+                        continue
+                    rows.append({"path": relp, "line": ln, "text": line[:300]})
+                    if len(rows) >= limit:
+                        return {"ok": True, "output": rows, "truncated": True}
+        return {"ok": True, "output": rows, "truncated": False}
 
     def _shell(self, args):
         if self.permission == "read-only":

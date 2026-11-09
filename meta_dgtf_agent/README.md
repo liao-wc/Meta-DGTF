@@ -1,10 +1,10 @@
-# Meta-DGTF-Agent（V0.2.1 自主会话 / 取消）
+# Meta-DGTF-Agent（V0.2.2 自主会话 / 文件编辑 / 搜索）
 
 从 V2 完全体（commit 3a9241c）抽取的 Agent 认知内核。
 
-当前版本：V0.2.1
+当前版本：V0.2.2
 
-后续版本：V0.2.2 → V0.2.3 → ……（SemVer 展示带 V）
+后续版本：V0.2.3 → V0.2.4 → ……（SemVer 展示带 V）
 
 ## 快速开始
 
@@ -172,7 +172,7 @@ run_autonomous(task, llm, root, emit, permission="workspace-write")
 
 - V2 四层状态机（policy=autonomous，强制四层）
 - 每层 LLM tool-calling 循环
-- 工具：list_files / read_file / write_file / run_shell / fetch_url
+- 工具：list_files / read_file / write_file / edit_file / search_text / run_shell / fetch_url
 - 事件流：start / phase / text / tool_call / tool_result / final / done
 - App 通过 /api/agent/autonomous/stream 流式显示在对话框内
 
