@@ -24,6 +24,8 @@ class TestAutonomous(unittest.TestCase):
         edit = tools.call("edit_file", {"path": "x.txt", "old_text": "ok", "new_text": "done"})
         self.assertTrue(edit["ok"])
         self.assertEqual((root / "x.txt").read_text(encoding="utf-8"), "done")
+        self.assertTrue(any(x.get("op") == "write" for x in tools.changed))
+        self.assertTrue(any(x.get("op") == "edit" for x in tools.changed))
         web = WorkspaceTools(root, "read-only",
                              search_fn=lambda q: ([{"title": "t", "url": "u", "claim": "c"}], "ok"))
         search = web.call("web_search", {"query": "x"})

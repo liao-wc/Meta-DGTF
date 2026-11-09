@@ -44,11 +44,12 @@ def _clip(s, n=4000):
 
 class WorkspaceTools:
     def __init__(self, root, permission="workspace-write", search_fn=None,
-                 approval_fn=None):
+                 approval_fn=None, changed=None):
         self.root = Path(root).resolve()
         self.permission = str(permission or "workspace-write")
         self.search_fn = search_fn
         self.approval_fn = approval_fn
+        self.changed = changed if changed is not None else []
         self.calls = 0
 
     def _ask(self, tool, args):
@@ -193,7 +194,10 @@ class WorkspaceTools:
             return {"ok": False, "error": "content_too_large"}
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(content, encoding="utf-8")
-        return {"ok": True, "output": "written", "path": str(p.relative_to(self.root)),
+        rel = str(p.relative_to(self.root)).replace("\\", "/")
+        self.changed.append({"op": "write", "path": rel,
+                             "bytes": len(content.encode("utf-8"))})
+        return {"ok": True, "output": "written", "path": rel,
                 "bytes": len(content.encode("utf-8"))}
 
     def _edit(self, args):
@@ -217,7 +221,10 @@ class WorkspaceTools:
             return {"ok": False, "error": "old_text_not_found"}
         changed = text.replace(old, new, count)
         p.write_text(changed, encoding="utf-8")
-        return {"ok": True, "output": "edited", "path": str(p.relative_to(self.root)),
+        rel = str(p.relative_to(self.root)).replace("\\", "/")
+        self.changed.append({"op": "edit", "path": rel,
+                             "replaced": min(count, text.count(old))})
+        return {"ok": True, "output": "edited", "path": rel,
                 "replaced": min(count, text.count(old))}
 
     def _search(self, args):
@@ -484,9 +491,11 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
             hist_txt += "\n[历史] 用户：%s\n[历史] 助手：%s" % (
                 str(h.get("task"))[:800], str(h.get("final") or "")[:1200])
     phase_execs = {}
+    changed = []
     for _phase in PHASES:
         _tools = WorkspaceTools(root, permission=permission,
-                                search_fn=search_fn, approval_fn=approval_fn)
+                                search_fn=search_fn, approval_fn=approval_fn,
+                                changed=changed)
         phase_execs[_phase] = AutonomousPhaseExecutor(
             llm, _tools, task + hist_txt, emit, max_tool_steps=max_tool_steps,
             role="%s子Agent" % _phase)
@@ -517,7 +526,7 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
           "stop_reason": total.get("stop_reason") or "",
           "executed": executed, "warning": warning})
     emit({"type": "done", "ok": status == "done", "status": status,
-          "warning": warning,
+          "warning": warning, "changed": changed[:100],
           "tokens": int(getattr(llm, "total_tokens", 0) or 0),
           "calls": int(getattr(llm, "total_calls", 0) or 0),
           "backend": "v2", "result": out})
