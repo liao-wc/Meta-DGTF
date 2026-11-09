@@ -60,10 +60,15 @@ def main() -> int:
         step("composer_button", True, d.title)
         step("panel_config_button", bool(d.find_elements(By.ID, "dgtf-agent-config-btn")))
         step("no_separate_console", not d.find_elements(By.ID, "agent-team-open"))
+        # 交互顺序：先点按钮选中，再输入问题，再发送运行
+        d.execute_script("document.querySelector('#pill-dgtf-agent').click()")
+        selected = d.execute_script(
+            "return document.querySelector('#pill-dgtf-agent').classList.contains('on')")
+        step("mode_selected", selected)
         q = d.find_element(By.ID, "question")
         q.clear()
         q.send_keys("1+1等于几？")
-        d.execute_script("document.querySelector('#pill-dgtf-agent').click()")
+        d.execute_script("document.querySelector('#run-btn').click()")
         WebDriverWait(d, 45).until(lambda x: "DGTF-Agent" in x.find_element(By.ID, "runlog-body").text)
         WebDriverWait(d, 45).until(lambda x: ("层摘要" in x.find_element(By.ID, "runlog-body").text)
                                    or ("运行失败" in x.find_element(By.ID, "runlog-body").text))

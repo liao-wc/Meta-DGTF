@@ -22,9 +22,9 @@ POST /api/agent/team/run
 
 ## 交互
 
-1. 在首屏输入框输入问题。
-2. 点输入框旁的 DGTF-Agent 按钮。
-3. App 展开对话页，运行四子 Agent + 总 Agent。
+1. 点输入框旁的 DGTF-Agent 按钮，按钮选中（高亮）。
+2. 输入问题。
+3. 按回车 / 发送键运行，App 展开对话页，运行四子 Agent + 总 Agent。
 4. 结果直接显示：
    - 状态 / 停止原因
    - 执行层 / 跳过层
@@ -130,7 +130,8 @@ POST /api/agent/team/run {backend: v2, question: 1+1等于几？}
 composer_button          PASS
 panel_config_button      PASS
 no_separate_console      PASS
-dialog_output            PASS（runlog-body 内出现 DGTF-Agent 状态机结果/层摘要）
+mode_selected            PASS（点选 DGTF-Agent 后按钮 on）
+dialog_output            PASS（输入问题并发送，runlog-body 内出现状态机结果/层摘要）
 config_box               PASS
 ~~~
 
