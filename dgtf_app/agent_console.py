@@ -396,6 +396,49 @@ def trace_path(sid: str):
     return SESSION_DIR / (_clean_session_id(sid) + ".trace.ndjson")
 
 
+def agent_stats(limit: int = 50) -> dict:
+    import json
+    rows = []
+    try:
+        files = sorted(SESSION_DIR.glob("*.trace.ndjson"),
+                       key=lambda x: x.stat().st_mtime, reverse=True)[:max(1, int(limit))]
+        for f in files:
+            sid = f.name[:-len(".trace.ndjson")]
+            run = {"session_id": sid, "task": "", "status": "", "tokens": 0,
+                   "calls": 0, "cache_hits": 0, "ts": f.stat().st_mtime}
+            try:
+                for line in f.read_text(encoding="utf-8", errors="replace").splitlines():
+                    if not line.strip():
+                        continue
+                    try:
+                        ev = json.loads(line)
+                    except Exception:
+                        continue
+                    typ = ev.get("type")
+                    if typ == "start":
+                        run["task"] = str(ev.get("task") or "")[:200]
+                    elif typ == "done":
+                        run["status"] = str(ev.get("status") or "")
+                        run["tokens"] = int(ev.get("tokens") or 0)
+                        run["calls"] = int(ev.get("calls") or 0)
+                        run["cache_hits"] = int(ev.get("cache_hits") or 0)
+                        run["changed"] = len(ev.get("changed") or [])
+            except Exception:
+                pass
+            rows.append(run)
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+    done = [r for r in rows if r["status"] == "done"]
+    tokens = sum(r["tokens"] for r in rows)
+    cache = sum(r["cache_hits"] for r in rows)
+    calls = sum(r["calls"] for r in rows)
+    return {"ok": True, "runs": len(rows), "done": len(done),
+            "blocked": sum(1 for r in rows if r["status"] == "blocked"),
+            "tokens": tokens, "calls": calls, "cache_hits": cache,
+            "cache_rate": round(cache / max(1, calls), 3),
+            "recent": rows[:20]}
+
+
 def load_trace(sid: str, limit: int = 500) -> list:
     import json
     rows = []

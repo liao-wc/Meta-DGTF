@@ -1678,6 +1678,24 @@ async function loadDgtfAgentTrace() {
 
 
 
+
+async function loadDgtfAgentStats() {
+  const msg = $('#dgtf-agent-config-msg');
+  try {
+    const d = await api('/api/agent/stats');
+    if (!d || !d.ok) { if (msg) msg.textContent = '统计失败：' + JSON.stringify(d && d.error || d); return; }
+    const recent = (d.recent || []).slice(0, 5).map(function (r, i) {
+      return (i + 1) + '. ' + (r.status || '?') + ' · tokens=' + (r.tokens || 0)
+        + ' · cache=' + (r.cache_hits || 0) + ' · ' + String(r.task || '').slice(0, 60);
+    }).join('\n');
+    if (msg) msg.textContent = '最近 ' + d.runs + ' 次：done=' + d.done
+      + ' blocked=' + d.blocked + ' tokens=' + d.tokens + ' calls=' + d.calls
+      + ' cache=' + d.cache_hits + '（' + d.cache_rate + '）\n' + recent;
+  } catch (e) {
+    if (msg) msg.textContent = '统计失败：' + e.message;
+  }
+}
+
 async function testDgtfAgentMcp() {
   const msg = $('#dgtf-agent-config-msg');
   const path = val('#dgtf-agent-mcp');
@@ -1762,6 +1780,8 @@ function bindDgtfAgentSessions() {
   if (rs) rs.addEventListener('click', resumeSuperAgent);
   const nt = $('#dgtf-agent-notify');
   if (nt) nt.addEventListener('click', toggleDgtfNotify);
+  const stbtn = $('#dgtf-agent-stats');
+  if (stbtn) stbtn.addEventListener('click', loadDgtfAgentStats);
   updateDgtfNotifyButton();
   const sk = $('#dgtf-agent-skills');
   if (sk) sk.addEventListener('click', loadDgtfAgentSkills);
