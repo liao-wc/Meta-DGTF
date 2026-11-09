@@ -54,7 +54,7 @@
 2. 持久交互终端 API 已实现（open/send/read/close）；App 面板 UI 暂缓。
 3. 1024 并发未稳定（512 稳定；4096 backlog 实验失败）。
 4. 真实全链质量评测 coverage=0 / answer_ready=false 仍常见。
-5. 定时任务 allow_unsafe 只有 API，没有 App 审批 UI。
+5. 定时任务 allow_unsafe 已有 App「定时写」勾选+确认。
 6. 成本窗口/计费模型尚未结算。
 
 ## 证据

@@ -1780,6 +1780,9 @@ async function loadDgtfAgentSchedules() {
     }).join('\n');
     const task = prompt(text + '\n\n新增任务（留空只查看/删除）：');
     if (task) {
+      const unsafeEl = $('#dgtf-agent-schedule-unsafe');
+      const unsafe = !!(unsafeEl && unsafeEl.checked);
+      if (unsafe && !window.confirm('危险：将创建 v2/workspace-write 的无人值守定时任务，确认继续？')) return;
       const sec = prompt('间隔秒数 / 每N分钟 / 每天 HH:MM / daily HH:MM / cron ...', '3600');
       if (sec) {
         let mode = 'interval', atTime = '', cronExpr = '', interval = Number(sec) || 3600;
@@ -1793,7 +1796,8 @@ async function loadDgtfAgentSchedules() {
         if (dm) { mode = 'daily'; atTime = dm[1]; interval = 86400; }
         if (cm) { mode = 'cron'; cronExpr = cm[1].trim(); interval = 60; }
         d = await api('/api/agent/schedules', {method:'POST',headers:{'Content-Type':'application/json'},
-          body: JSON.stringify({task: task, interval_seconds: interval, mode: mode, at_time: atTime, cron: cronExpr})});
+          body: JSON.stringify({task: task, interval_seconds: interval, mode: mode, at_time: atTime, cron: cronExpr,
+            backend: unsafe ? 'v2' : 'dry', permission: unsafe ? 'workspace-write' : 'read-only', allow_unsafe: unsafe})});
         if (!d || !d.ok) { if (msg) msg.textContent = '定时任务新增失败：' + JSON.stringify(d && d.error || d); return; }
         rows = (d.schedule ? rows.concat([d.schedule]) : rows);
       }
