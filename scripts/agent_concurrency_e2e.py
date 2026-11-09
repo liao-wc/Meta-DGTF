@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Two concurrent App Super Agent dry sessions; both must finish cleanly."""
-import argparse, json, ssl, threading, urllib.request, http.cookiejar, uuid
+import argparse, json, ssl, threading, time, urllib.request, http.cookiejar, uuid
 from pathlib import Path
 
 ROOT = Path(r"D:\Meta-DGTF-道生三阶模型")
@@ -21,6 +21,7 @@ def req(path, data=None, method=None, timeout=90):
 
 csrf = req("/api/csrf")[1]["csrf"]
 body = {"task": "检查工作区", "backend": "dry", "permission": "read-only"}
+started = time.perf_counter()
 out = {"ok": False, "steps": [], "sessions": []}
 
 def one(tag, sid):
@@ -53,6 +54,8 @@ for t in ts: t.join(timeout=180)
 for s in out["sessions"]:
     out["steps"].append({"step": "session_" + s["tag"], "ok": bool(s.get("done")) and not s.get("error"),
                          "detail": "events=%s done=%s" % (s.get("events"), bool(s.get("done")))})
+out["wall_s"] = round(time.perf_counter() - started, 3)
+out["sessions_count"] = N
 out["ok"] = all(x["ok"] for x in out["steps"]) and len({s["sid"] for s in out["sessions"]}) == N
 (ROOT / "docs" / "agent_concurrency_e2e_latest.json").write_text(
     json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
