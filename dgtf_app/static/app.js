@@ -1918,6 +1918,8 @@ function autoEvent(ev, box, st) {
     autoAdd(box, 'rl-line', ev.text || '');
   } else if (ev.type === 'tool_call') {
     st.tools += 1;
+    st.toolLog.push({type: 'call', phase: ev.phase || '', tool: ev.tool || '',
+                     args: ev.args || {}, ts: Date.now()});
     const args = JSON.stringify(ev.args || {});
     autoAdd(box, 'rl-line', '🔧 ' + ev.tool + ' ' + (args.length > 500 ? args.slice(0, 500) + '…' : args));
   } else if (ev.type === 'delegate') {
@@ -1929,6 +1931,10 @@ function autoEvent(ev, box, st) {
     autoAdd(box, 'rl-round', '任务计划');
     rows.forEach(function (r) { autoAdd(box, 'rl-line', r); });
   } else if (ev.type === 'tool_result') {
+    st.toolLog.push({type: 'result', phase: ev.phase || '', tool: ev.tool || '',
+                     ok: !!ev.ok, cached: !!ev.cached,
+                     output: String(ev.output || '').slice(0, 4000),
+                     error: ev.error || '', ts: Date.now()});
     const out = typeof ev.output === 'string' ? ev.output : JSON.stringify(ev.output || '');
     const line = (ev.ok ? '✓ ' : '✗ ') + (ev.tool || '') + ' · '
       + (out.length > 1200 ? out.slice(0, 1200) + '…' : out)
@@ -2021,6 +2027,22 @@ function autoEvent(ev, box, st) {
         box.appendChild(undo);
       }
     }
+    try {
+      const tl = document.createElement('button');
+      tl.className = 'ghost';
+      tl.textContent = '导出工具明细';
+      tl.onclick = function () {
+        const blob = new Blob([JSON.stringify({session_id: st.sessionId, run_id: st.runId,
+          status: st.status, tokens: st.tokens, calls: st.calls, tools: st.toolLog}, null, 2)],
+          {type: 'application/json'});
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'super-agent-tools-' + Date.now() + '.json';
+        document.body.appendChild(a); a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      };
+      box.appendChild(tl);
+    } catch (_) {}
     autoAdd(box, 'rl-line', '统计：calls=' + (st.calls || 0)
       + ' · tokens=' + (st.tokens || 0)
       + ' · cache=' + (ev.cache_hits || 0)
@@ -2085,7 +2107,7 @@ async function startAutonomousRun(question, cfg, resume) {
   body.innerHTML = '<div class="rl-lane rl-boot"><div class="rl-lane-head">Super Agent · 四子 Agent + 总控</div><div id="auto-events"></div></div>';
   const box = document.getElementById('auto-events');
   const st = {tools: 0, tokens: 0, calls: 0, final: '', status: 'running',
-              done: false, error: '', sessionId: '', runId: ''};
+              done: false, error: '', sessionId: '', runId: '', toolLog: []};
   const meta = $('#rl-meta');
   dgtfAgentStreaming = true;
   dgtfAgentRunId = '';
