@@ -122,6 +122,8 @@ def save_config(updates: dict) -> dict:
         cfg["thinking"] = ("on" if (str(updates.get("thinking") or "off") == "on"
                                      and str(cfg.get("model") or "") == "deepseek-reasoner")
                            else "off")
+    if "instructions" in updates:
+        cfg["instructions"] = str(updates.get("instructions") or "")[:4000]
     for key, lo, hi, cast in (("rounds", 1, 6, int),
                               ("max_steps", 1, 32, int),
                               ("max_tokens", 0, 400000, int),

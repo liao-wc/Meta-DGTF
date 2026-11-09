@@ -1574,6 +1574,7 @@ function fillDgtfAgentConfig() {
   set('#dgtf-agent-model', dgtfAgentCfg.model || 'deepseek-flash');
   set('#dgtf-agent-thinking', dgtfAgentCfg.thinking || 'off');
   set('#dgtf-agent-mcp', dgtfAgentCfg.mcp_config || '');
+  set('#dgtf-agent-instructions', dgtfAgentCfg.instructions || '');
   set('#dgtf-agent-tool-steps', dgtfAgentCfg.max_tool_steps || 6);
   const _rv = $('#dgtf-agent-self-review'); if (_rv) _rv.checked = dgtfAgentCfg.self_review !== false;
   set('#dgtf-agent-permission', dgtfAgentCfg.permission || 'workspace-write');
@@ -1596,6 +1597,7 @@ async function saveDgtfAgentConfig() {
         model: val('#dgtf-agent-model') || 'deepseek-flash',
         thinking: val('#dgtf-agent-thinking') || 'off',
         mcp_config: val('#dgtf-agent-mcp'),
+        instructions: val('#dgtf-agent-instructions'),
         max_tool_steps: Number(val('#dgtf-agent-tool-steps') || 6),
         self_review: !!(($('#dgtf-agent-self-review') || {}).checked),
         permission: val('#dgtf-agent-permission') || 'workspace-write',

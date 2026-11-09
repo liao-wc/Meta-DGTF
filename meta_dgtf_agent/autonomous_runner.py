@@ -99,6 +99,7 @@ def main() -> int:
             except Exception as _exc:  # noqa: BLE001
                 emit({"type": "error", "error": "mcp init: %s: %s" % (
                     type(_exc).__name__, _exc)})
+        instructions = os.getenv("DGTF_AGENT_INSTRUCTIONS", "")
         history = []
         memory = ""
         if args.history_file and Path(args.history_file).is_file():
@@ -121,6 +122,7 @@ def main() -> int:
                        external_tools=external_tools,
                        model=(args.model or "deepseek-flash"),
                        backup_dir=args.backup_dir,
+                       instructions=instructions,
                        self_review=(not args.no_review),
                        search_fn=lambda q: web.search(q, max_n=5),
                        approval_fn=approval_fn)
