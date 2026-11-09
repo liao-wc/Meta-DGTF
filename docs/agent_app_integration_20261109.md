@@ -179,6 +179,20 @@ python scripts/sync_agent_engine_snapshot.py
 
 源头默认是 Agent 仓的 dgtf_engine/dgtf_v2；同步只复制非 tests_*.py 的源码，不触碰主仓 dgtf_engine。
 
+## 审批 UI E2E
+
+~~~text
+Super Agent + v2 + permission=approval
+任务：写 _audit_tmp/approval_ui_e2e.txt
+→ 对话页出现 3 次审批按钮
+→ 点击批准
+→ 文件创建成功，内容 approved
+→ 4/4 PASS
+~~~
+
+证据：docs/agent_approval_e2e_latest.json / docs/agent_approval_e2e_20261109.png
+可复跑：python scripts/agent_approval_e2e.py（会调用真实 v2，产生成本）
+
 ## 已知限制
 
 - App 自主 Agent 使用流式请求；team 模式仍是同步请求。
