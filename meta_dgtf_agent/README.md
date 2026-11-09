@@ -1,10 +1,10 @@
-# Meta-DGTF-Agent（V0.2.0 通用自主 Agent）
+# Meta-DGTF-Agent（V0.2.1 自主会话 / 取消）
 
 从 V2 完全体（commit 3a9241c）抽取的 Agent 认知内核。
 
-当前版本：V0.2.0
+当前版本：V0.2.1
 
-后续版本：V0.2.1 → V0.2.2 → ……（SemVer 展示带 V）
+后续版本：V0.2.2 → V0.2.3 → ……（SemVer 展示带 V）
 
 ## 快速开始
 
@@ -224,6 +224,7 @@ meta_dgtf_agent/
 
 ~~~text
 44 tests PASS
+App 自主流 E2E：8/8 PASS
 App 接入：PASS（dry + 真实 V2）
 真实 V2 团队多轮：PASS（2 轮 / 4 calls / 961 tokens）
 团队评测：3/3 PASS

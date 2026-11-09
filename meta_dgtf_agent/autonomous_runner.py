@@ -37,6 +37,7 @@ def main() -> int:
     ap.add_argument("--max-tool-steps", type=int, default=6)
     ap.add_argument("--max-tokens", type=int, default=0)
     ap.add_argument("--max-wall", type=float, default=0.0)
+    ap.add_argument("--history-file", default="")
     args = ap.parse_args()
     try:
         from meta_dgtf_agent.autonomous import run_autonomous, run_dry, WorkspaceTools
@@ -53,12 +54,19 @@ def main() -> int:
         }
         env_root = Path(os.getenv("DGTF_ENV_ROOT") or ROOT)
         llm = V2LLM(config, root=env_root, thinking="disabled")
+        history = []
+        if args.history_file and Path(args.history_file).is_file():
+            try:
+                history = json.loads(Path(args.history_file).read_text(encoding="utf-8"))
+            except Exception:  # noqa: BLE001
+                history = []
         run_autonomous(args.task, llm, ROOT, emit,
                        permission=args.permission,
                        max_steps=args.max_steps,
                        max_tokens=args.max_tokens,
                        max_wall_seconds=args.max_wall,
-                       max_tool_steps=args.max_tool_steps)
+                       max_tool_steps=args.max_tool_steps,
+                       history=history)
         return 0
     except Exception as exc:  # noqa: BLE001
         traceback.print_exc(file=sys.stderr)
