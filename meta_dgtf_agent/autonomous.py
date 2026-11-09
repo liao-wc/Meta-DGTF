@@ -1527,13 +1527,14 @@ def _msg_field(obj, key, default=None):
 
 
 class AutonomousPhaseExecutor:
-    def __init__(self, llm, tools, task, emit, max_tool_steps=6, role=""):
+    def __init__(self, llm, tools, task, emit, max_tool_steps=6, role="", instructions=""):
         self.llm = llm
         self.tools = tools
         self.task = task
         self.emit = emit or (lambda ev: None)
         self.max_tool_steps = max(1, int(max_tool_steps or 6))
         self.role = str(role or "")
+        self.instructions = str(instructions or "")[:4000]
 
     def _tool_list(self):
         return self.tools.specs()
@@ -1548,13 +1549,14 @@ class AutonomousPhaseExecutor:
         before_tokens = int(getattr(self.llm, "total_tokens", 0) or 0)
         messages = [
             {"role": "system", "content":
-                "你是 Meta-DGTF Super Agent 的 %s 子 Agent；可用技能目录 dgtf_memory/agent_skills，需要复用流程时先 list_skills / read_skill。，当前在 V2 四层架构的 %s 层（%s）。"
+                "你是 Meta-DGTF Super Agent 的 %s 子 Agent；可用技能目录 dgtf_memory/agent_skills，需要复用流程时先 list_skills / read_skill。当前在 V2 四层架构的 %s 层（%s）。"
                 "工作区根目录：%s。权限：%s。"
                 "遵守：只操作工作区；绝不读取/泄露 .env、密钥、凭据；禁止 git push、"
                 "git reset --hard、删除工作区；需要用户确认的危险动作先说明。"
                 "可用工具时优先用工具获得事实，再写结论。最终用简体中文回答。"
+                "用户自定义指令（若为空则忽略）：%s"
                 % (self.role or phase, phase, PHASE_TITLES.get(phase, phase),
-                   self.tools.root, self.tools.permission)},
+                   self.tools.root, self.tools.permission, self.instructions)},
             {"role": "user", "content":
                 "任务：%s\n本层要求：%s\n当前 carry：%s"
                 % (self.task, PHASE_GUIDE.get(phase, ""),
@@ -1688,7 +1690,7 @@ def run_dry(task, tools, emit):
 
 def run_autonomous(task, llm, root, emit, permission="workspace-write",
                    max_steps=8, max_tokens=0, max_wall_seconds=0.0,
-                   max_tool_steps=6, history=None, memory='', search_fn=None, self_review=True, external_tools=None, model='', backup_dir='',
+                   max_tool_steps=6, history=None, memory='', search_fn=None, self_review=True, external_tools=None, model='', backup_dir='', instructions='',
                    approval_fn=None):
     from .team import StatefulChainTeam
     tools = WorkspaceTools(root, permission=permission, search_fn=search_fn,
@@ -1716,7 +1718,7 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
                                 backup_dir=backup_dir)
         phase_execs[_phase] = AutonomousPhaseExecutor(
             llm, _tools, task + hist_txt, emit, max_tool_steps=max_tool_steps,
-            role="%s子Agent" % _phase)
+            role="%s子Agent" % _phase, instructions=instructions)
     import tempfile
     ckpt = Path(tempfile.gettempdir()) / ("meta_agent_auto_%d.json" % int(time.time() * 1000))
     team = StatefulChainTeam(
