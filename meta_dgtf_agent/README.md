@@ -1,10 +1,10 @@
-# Meta-DGTF-Agent（V0.7.2 Super Agent（复制/移动/目录 + 技能提示 + App 技能列表 + CSV/JSON + write_pdf + write_pptx + write_xlsx + write_docx + Reasoner 思考模式 + 推理模式 + 工具步数/复核开关 + find_files + MCP 审批 + 文件变更备份/回滚 + PDF 读取 + App 模型/统计显示 + pptx 读取 + 浏览器截图 + docx/xlsx 读取 + MCP resources/prompts + 后台 shell + 浏览器交互 + 最终复核 + 任务计划 + 长会话记忆 + 四子 Agent + 总控 + 审批 + diff））
+# Meta-DGTF-Agent（V0.7.3 Super Agent（run_python + 复制/移动/目录 + 技能提示 + App 技能列表 + CSV/JSON + write_pdf + write_pptx + write_xlsx + write_docx + Reasoner 思考模式 + 推理模式 + 工具步数/复核开关 + find_files + MCP 审批 + 文件变更备份/回滚 + PDF 读取 + App 模型/统计显示 + pptx 读取 + 浏览器截图 + docx/xlsx 读取 + MCP resources/prompts + 后台 shell + 浏览器交互 + 最终复核 + 任务计划 + 长会话记忆 + 四子 Agent + 总控 + 审批 + diff））
 
 从 V2 完全体（commit 3a9241c）抽取的 Agent 认知内核。
 
-当前版本：V0.7.2
+当前版本：V0.7.3
 
-后续版本：V0.7.3 → V0.7.4 → ……（SemVer 展示带 V）
+后续版本：V0.7.4 → V0.7.5 → ……（SemVer 展示带 V）
 
 ## 快速开始
 
@@ -183,7 +183,7 @@ run_autonomous(task, llm, root, emit, permission="workspace-write")
 
 - V2 四层状态机（policy=autonomous，强制四层）
 - 每层 LLM tool-calling 循环
-- 工具：list_files / find_files / read_file / write_file / edit_file / search_text / run_shell / shell_output / shell_stop / fetch_url / web_search / browser_navigate / browser_click / browser_type / browser_read / browser_screenshot / copy_file / move_file / make_dir / list_skills / read_skill / read_csv / write_csv / read_json / write_json / write_docx / write_xlsx / write_pptx / write_pdf / read_docx / read_xlsx / read_pptx / read_pdf / revert_file / update_plan
+- 工具：list_files / find_files / read_file / write_file / edit_file / search_text / run_shell / shell_output / shell_stop / fetch_url / web_search / browser_navigate / browser_click / browser_type / browser_read / browser_screenshot / run_python / copy_file / move_file / make_dir / list_skills / read_skill / read_csv / write_csv / read_json / write_json / write_docx / write_xlsx / write_pptx / write_pdf / read_docx / read_xlsx / read_pptx / read_pdf / revert_file / update_plan
 - 事件流：start / phase / text / tool_call / tool_result / final / done
 - App 通过 /api/agent/autonomous/stream 流式显示在对话框内
 
@@ -234,7 +234,7 @@ meta_dgtf_agent/
 ## 测试
 
 ~~~text
-60 tests PASS
+61 tests PASS
 App 运行头/统计：PASS
 pptx 读取：PASS
 浏览器截图：PASS

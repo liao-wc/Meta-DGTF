@@ -110,6 +110,13 @@ class TestAutonomous(unittest.TestCase):
         finally:
             tools.close()
 
+    def test_run_python(self):
+        root = Path(tempfile.mkdtemp())
+        tools = WorkspaceTools(root, "workspace-write")
+        out = tools.call("run_python", {"code": "print(6*7)"})
+        self.assertTrue(out["ok"])
+        self.assertIn("42", out["output"])
+
     def test_file_ops(self):
         root = Path(tempfile.mkdtemp())
         tools = WorkspaceTools(root, "workspace-write")
