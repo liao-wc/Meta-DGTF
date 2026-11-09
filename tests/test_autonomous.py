@@ -127,6 +127,23 @@ class TestAutonomous(unittest.TestCase):
         self.assertTrue(tools.call("move_file", {"src": "sub/b.txt", "dst": "c.txt"})["ok"])
         self.assertTrue((root / "c.txt").is_file())
 
+    def test_parallel_research(self):
+        from types import SimpleNamespace
+        class FakeLLM:
+            def __init__(self):
+                self.total_tokens = 0
+                self.total_calls = 0
+            def chat(self, messages, **kw):
+                self.total_calls += 1
+                q = messages[-1]["content"]
+                return SimpleNamespace(content="answer:" + q)
+        from meta_dgtf_agent.autonomous import AutonomousPhaseExecutor
+        ex = AutonomousPhaseExecutor(FakeLLM(), None, "task", lambda ev: None)
+        out = ex._parallel_research({"questions": ["q1", "q2", "q3"]})
+        self.assertTrue(out["ok"])
+        self.assertEqual(out["count"], 3)
+        self.assertTrue(all(x["answer"].startswith("answer:") for x in out["output"]))
+
     def test_archive_tools(self):
         import zipfile
         root = Path(tempfile.mkdtemp())
