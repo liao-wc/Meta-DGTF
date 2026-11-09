@@ -47,7 +47,7 @@ class TestAgentConsole(unittest.TestCase):
         self.assertTrue(hist)
         self.assertTrue(any(x.get("id") == sid for x in list_sessions()))
         self.assertEqual(hist[-1].get("task"), "检查工作区")
-        self.assertIn("dry 自主 Agent", hist[-1].get("final", ""))
+        self.assertIn("dry Super Agent", hist[-1].get("final", ""))
         self.assertFalse(cancel_autonomous("no-such-session"))
 
     def test_empty_question(self):
