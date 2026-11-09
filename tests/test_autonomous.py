@@ -110,6 +110,17 @@ class TestAutonomous(unittest.TestCase):
         finally:
             tools.close()
 
+    def test_write_docx(self):
+        root = Path(tempfile.mkdtemp())
+        tools = WorkspaceTools(root, "workspace-write")
+        out = tools.call("write_docx", {"path": "out.docx",
+                                        "paragraphs": ["Hello DOCX", "第二段"]})
+        self.assertTrue(out["ok"])
+        read = tools.call("read_docx", {"path": "out.docx"})
+        self.assertTrue(read["ok"])
+        self.assertIn("Hello DOCX", read["output"])
+        self.assertIn("第二段", read["output"])
+
     def test_revert_file(self):
         root = Path(tempfile.mkdtemp())
         backup = Path(tempfile.mkdtemp())
