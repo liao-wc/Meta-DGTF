@@ -1,0 +1,21 @@
+{
+ "schema": "meta_dgtf_agent.readonly_spec_pruning_e2e.v1",
+ "ts": "2026-11-10T05:48:00+08:00",
+ "task": "读取 README.md 前 100 字，然后只回答：项目 App 版本号是多少？不要描述过程。",
+ "before": {
+  "tokens": 25026,
+  "calls": 5,
+  "note": "V0.10.32 全量 78 工具 spec"
+ },
+ "after": {
+  "tokens": 19401,
+  "calls": 5,
+  "cache_hits": 1,
+  "status": "done",
+  "note": "V0.10.33 只读 58 工具 spec"
+ },
+ "saved_tokens": 5625,
+ "saved_pct": 22.5,
+ "final": "App 版本号是 **2.4.1**。",
+ "result": "PASS"
+}
