@@ -1,10 +1,10 @@
-# Meta-DGTF-Agent（V0.5.6 Super Agent（浏览器截图 + docx/xlsx 读取 + MCP resources/prompts + 后台 shell + 浏览器交互 + 最终复核 + 任务计划 + 长会话记忆 + 四子 Agent + 总控 + 审批 + diff））
+# Meta-DGTF-Agent（V0.5.7 Super Agent（pptx 读取 + 浏览器截图 + docx/xlsx 读取 + MCP resources/prompts + 后台 shell + 浏览器交互 + 最终复核 + 任务计划 + 长会话记忆 + 四子 Agent + 总控 + 审批 + diff））
 
 从 V2 完全体（commit 3a9241c）抽取的 Agent 认知内核。
 
-当前版本：V0.5.6
+当前版本：V0.5.7
 
-后续版本：V0.5.7 → V0.5.8 → ……（SemVer 展示带 V）
+后续版本：V0.5.8 → V0.5.9 → ……（SemVer 展示带 V）
 
 ## 快速开始
 
@@ -183,7 +183,7 @@ run_autonomous(task, llm, root, emit, permission="workspace-write")
 
 - V2 四层状态机（policy=autonomous，强制四层）
 - 每层 LLM tool-calling 循环
-- 工具：list_files / read_file / write_file / edit_file / search_text / run_shell / shell_output / shell_stop / fetch_url / web_search / browser_navigate / browser_click / browser_type / browser_read / browser_screenshot / read_docx / read_xlsx / update_plan
+- 工具：list_files / read_file / write_file / edit_file / search_text / run_shell / shell_output / shell_stop / fetch_url / web_search / browser_navigate / browser_click / browser_type / browser_read / browser_screenshot / read_docx / read_xlsx / read_pptx / update_plan
 - 事件流：start / phase / text / tool_call / tool_result / final / done
 - App 通过 /api/agent/autonomous/stream 流式显示在对话框内
 
@@ -235,6 +235,7 @@ meta_dgtf_agent/
 
 ~~~text
 51 tests PASS
+pptx 读取：PASS
 浏览器截图：PASS
 MCP resources/prompts：PASS
 后台 shell：PASS

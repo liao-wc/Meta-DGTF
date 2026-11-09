@@ -71,6 +71,12 @@ class TestAutonomous(unittest.TestCase):
                        "<sheetData><row><c t='s'><v>0</v></c><c t='s'><v>1</v></c></row>"
                        "</sheetData></worksheet>")
         tools = WorkspaceTools(root, "read-only")
+        pptx = root / "a.pptx"
+        with zipfile.ZipFile(pptx, "w") as z:
+            z.writestr("ppt/slides/slide1.xml",
+                       "<p:sld xmlns:p='http://schemas.openxmlformats.org/presentationml/2006/main' "
+                       "xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main'>"
+                       "<a:t>Hello PPTX</a:t></p:sld>")
         d = tools.call("read_docx", {"path": "a.docx"})
         self.assertTrue(d["ok"])
         self.assertIn("Hello DOCX", d["output"])
@@ -78,6 +84,9 @@ class TestAutonomous(unittest.TestCase):
         self.assertTrue(x["ok"])
         self.assertIn("Name", x["output"])
         self.assertIn("Alice", x["output"])
+        pp = tools.call("read_pptx", {"path": "a.pptx"})
+        self.assertTrue(pp["ok"])
+        self.assertIn("Hello PPTX", pp["output"])
 
     def test_background_shell(self):
         import sys as _sys
