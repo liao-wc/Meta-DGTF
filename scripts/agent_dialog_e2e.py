@@ -81,7 +81,9 @@ def main() -> int:
         d.execute_script("document.querySelector('#dgtf-agent-config-btn').click()")
         WebDriverWait(d, 10).until(EC.visibility_of_element_located((By.ID, "dgtf-agent-config-box")))
         step("config_box", True)
-        d.save_screenshot(str(outdir / "agent_dialog_e2e.png"))
+        shot = ("agent_dialog_e2e_20261109.png" if args.write_docs
+                else "agent_dialog_e2e.png")
+        d.save_screenshot(str(outdir / shot))
         out["ok"] = all(s["ok"] for s in out["steps"])
     except Exception as exc:  # noqa: BLE001
         out["error"] = "%s: %s" % (type(exc).__name__, exc)
