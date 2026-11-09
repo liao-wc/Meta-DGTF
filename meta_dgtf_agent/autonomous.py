@@ -265,6 +265,12 @@ class WorkspaceTools:
                 "parameters": {"type": "object", "properties": {
                     "job_id": {"type": "string"}}, "required": ["job_id"]}}},
             {"type": "function", "function": {
+                "name": "write_xlsx", "description": "创建 .xlsx 工作表（标准库生成）",
+                "parameters": {"type": "object", "properties": {
+                    "path": {"type": "string"},
+                    "rows": {"type": "array", "items": {"type": "array"}}},
+                    "required": ["path", "rows"]}}},
+            {"type": "function", "function": {
                 "name": "write_docx", "description": "创建 .docx 文档（标准库生成）",
                 "parameters": {"type": "object", "properties": {
                     "path": {"type": "string"},
@@ -360,6 +366,8 @@ class WorkspaceTools:
                 return self._shell_output(args)
             if name == "shell_stop":
                 return self._shell_stop(args)
+            if name == "write_xlsx":
+                return self._write_xlsx(args)
             if name == "write_docx":
                 return self._write_docx(args)
             if name == "read_docx":
@@ -656,6 +664,86 @@ class WorkspaceTools:
             self.browser.close()
         except Exception:
             pass
+
+    def _write_xlsx(self, args):
+        import zipfile
+        from xml.sax.saxutils import escape
+        if self.permission == "read-only":
+            return {"ok": False, "error": "write_denied_read_only"}
+        if not self._ask("write_xlsx", args):
+            return {"ok": False, "error": "approval_denied"}
+        p = self._safe(args.get("path") or "")
+        if p.suffix.lower() != ".xlsx":
+            return {"ok": False, "error": "not_xlsx"}
+        rows = args.get("rows") or []
+        if not isinstance(rows, list):
+            return {"ok": False, "error": "rows_must_be_array"}
+        rel = str(p.relative_to(self.root)).replace("\\", "/")
+        backup = self._backup(rel)
+        shared = []
+        index = {}
+        sheet_rows = []
+        for r_idx, row in enumerate(rows[:1000], 1):
+            cells = []
+            for c_idx, val in enumerate((row or [])[:100], 1):
+                ref = ""
+                n = c_idx
+                while n:
+                    n, rem = divmod(n - 1, 26)
+                    ref = chr(65 + rem) + ref
+                ref += str(r_idx)
+                if isinstance(val, (int, float)) and not isinstance(val, bool):
+                    cells.append('<c r="%s"><v>%s</v></c>' % (ref, val))
+                else:
+                    s = str("" if val is None else val)
+                    if s not in index:
+                        index[s] = len(shared)
+                        shared.append(s)
+                    cells.append('<c r="%s" t="s"><v>%d</v></c>' % (ref, index[s]))
+            sheet_rows.append('<row r="%d">%s</row>' % (r_idx, "".join(cells)))
+        sst = "".join('<si><t xml:space="preserve">%s</t></si>' % escape(x) for x in shared)
+        types = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                 '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+                 '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+                 '<Default Extension="xml" ContentType="application/xml"/>'
+                 '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+                 '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+                 '<Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/>'
+                 '</Types>')
+        rels = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+                '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
+                '</Relationships>')
+        wb = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+              '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
+              'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+              '<sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets></workbook>')
+        wbrels = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                  '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+                  '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
+                  '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/>'
+                  '</Relationships>')
+        sheet = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                 '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+                 '<sheetData>%s</sheetData></worksheet>' % "".join(sheet_rows))
+        sst_xml = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                   '<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="%d" uniqueCount="%d">%s</sst>'
+                   % (len(shared), len(shared), sst))
+        try:
+            p.parent.mkdir(parents=True, exist_ok=True)
+            with zipfile.ZipFile(p, "w", zipfile.ZIP_DEFLATED) as z:
+                z.writestr("[Content_Types].xml", types)
+                z.writestr("_rels/.rels", rels)
+                z.writestr("xl/workbook.xml", wb)
+                z.writestr("xl/_rels/workbook.xml.rels", wbrels)
+                z.writestr("xl/worksheets/sheet1.xml", sheet)
+                z.writestr("xl/sharedStrings.xml", sst_xml)
+            self.changed.append({"op": "write_xlsx", "path": rel,
+                                 "backup": backup, "rows": len(rows)})
+            return {"ok": True, "output": "xlsx_written", "path": rel,
+                    "rows": len(rows)}
+        except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
 
     def _write_docx(self, args):
         import zipfile
