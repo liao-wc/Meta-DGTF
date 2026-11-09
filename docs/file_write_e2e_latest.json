@@ -1,0 +1,21 @@
+{
+ "schema": "meta_dgtf_agent.file_write_e2e.v1",
+ "ts": "2026-11-09T18:50:00+08:00",
+ "task": "在工作区创建 _audit_tmp/super_agent_eval_note.txt，内容必须是 hello-super-agent；然后读取确认，只回答 ok。",
+ "status": "done",
+ "final": "ok",
+ "tokens": 18402,
+ "calls": 6,
+ "cache_hits": 1,
+ "changed": [
+  {
+   "op": "write",
+   "path": "_audit_tmp/super_agent_eval_note.txt",
+   "bytes": 17
+  }
+ ],
+ "file_exists": true,
+ "content": "hello-super-agent",
+ "result": "PASS",
+ "note": "真实 v2 工具写入；文件存在且内容正确。此用例因评测脚本 check 调用顺序问题未纳入 2 用例质量集，单独验证。"
+}

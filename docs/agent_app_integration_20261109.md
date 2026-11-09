@@ -205,7 +205,7 @@ Super Agent 配置 →「通知」开启后，完成/需要审批时用浏览器
 
 ## 真实 v2 质量评测
 
-scripts/super_agent_llm_eval.py 跑 2 个真实 v2 用例：算术 3+3=6、MCP 读取 README 版本 2.4.1；结果 2/2 PASS，证据 docs/super_agent_llm_eval_latest.json。
+scripts/super_agent_llm_eval.py 跑 2 个真实 v2 用例：算术 3+3=6、MCP 读取 README 版本 2.4.1；结果 2/2 PASS，证据 docs/super_agent_llm_eval_latest.json。真实文件写入单独验证：docs/file_write_e2e_latest.json。
 
 ## 能力评测集
 

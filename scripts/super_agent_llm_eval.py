@@ -10,12 +10,12 @@ ROOT = Path(__file__).resolve().parent.parent
 RUNNER = ROOT / "meta_dgtf_agent" / "autonomous_runner.py"
 
 
-def run_case(name, task, expected, max_tokens, mcp=""):
+def run_case(name, task, expected, max_tokens, mcp="", permission="read-only", check=None):
     env = dict(os.environ)
     env["PYTHONUTF8"] = "1"
     env["PYTHONIOENCODING"] = "utf-8"
     cmd = [sys.executable, str(RUNNER), "--task", task, "--backend", "v2",
-           "--permission", "read-only", "--max-steps", "8",
+           "--permission", permission, "--max-steps", "8",
            "--max-tool-steps", "1", "--max-tokens", str(max_tokens),
            "--max-wall", "180"]
     if mcp:
@@ -30,11 +30,19 @@ def run_case(name, task, expected, max_tokens, mcp=""):
             pass
     final = next((str(r.get("text") or "") for r in rows if r.get("type") == "final"), "")
     done = next((r for r in rows if r.get("type") == "done"), {})
+    ok = bool(done.get("ok")) and expected in final
+    extra = ""
+    if check:
+        try:
+            extra = str(check())
+            ok = ok and bool(check())
+        except Exception as exc:
+            extra = "%s: %s" % (type(exc).__name__, exc)
+            ok = False
     return {"name": name, "task": task, "expected": expected,
             "final": final, "status": done.get("status"),
             "tokens": done.get("tokens"), "cache_hits": done.get("cache_hits"),
-            "ok": bool(done.get("ok")) and expected in final,
-            "calls": done.get("calls")}
+            "ok": ok, "calls": done.get("calls"), "check": extra}
 
 
 def main():
