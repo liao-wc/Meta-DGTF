@@ -2091,8 +2091,18 @@ function autoEvent(ev, box, st) {
         if (i) wrap.appendChild(document.createTextNode('; '));
         const a = document.createElement('a');
         a.href = '/api/agent/file?path=' + encodeURIComponent(x.path || '');
-        a.textContent = (x.op || 'write') + ' ' + (x.path || '');
+        var _label = (x.op || 'write') + ' ' + (x.path || '');
+        if (x.op === 'download' && Number(x.size || 0) > 0) {
+          _label += ' (' + (Number(x.size) / 1024).toFixed(1) + ' KB)';
+        }
+        a.textContent = _label;
         a.style.marginRight = '2px';
+        if (x.op === 'download' && !/\.(txt|md|json|csv|log|ya?ml|png|jpe?g|webp|gif|mp4|webm|ogg)$/i.test(String(x.path || ''))) {
+          const tip = document.createElement('span');
+          tip.textContent = ' 二进制文件，点击打开';
+          tip.style.opacity = '0.75';
+          wrap.appendChild(tip);
+        }
         wrap.appendChild(a);
         if (/\.(mp4|webm|ogg)$/i.test(String(x.path || ''))) {
           const vid = document.createElement('video');

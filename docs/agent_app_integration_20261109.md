@@ -197,7 +197,7 @@ scripts/agent_concurrency_e2e.py --sessions N：N 个 App Super Agent dry 会话
 
 ## 下载内容预览
 
-App 2.4.4：changed 中 op=download 的 txt/md/json/csv/log/yaml 文件显示「查看内容」，最多 4000 字符，可展开/收起。
+App 2.4.4/2.4.5：changed 中 op=download 显示文件大小；文本文件显示「查看内容」；二进制显示打开提示，最多 4000 字符，可展开/收起。
 
 ## Git 概览
 
