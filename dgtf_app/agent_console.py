@@ -32,6 +32,7 @@ DEFAULT_CONFIG = {
     "rounds": 1,
     "max_steps": 8,
     "max_tool_steps": 6,
+    "thinking": "off",
     "self_review": True,
     "max_tokens": 80000,
     "max_wall_seconds": 300,

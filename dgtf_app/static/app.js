@@ -14,7 +14,7 @@ let dgtfAgentStreaming = false;
 let dgtfAgentRunId = '';
 let dgtfAgentLastTask = '';
 let dgtfAgentSession = '';
-let dgtfAgentCfg = {mode: 'super', model: 'deepseek-flash', mcp_config: '', max_tool_steps: 6, self_review: true, backend: 'dry', permission: 'workspace-write', rounds: 1, max_steps: 8, max_tokens: 80000, max_wall_seconds: 300};
+let dgtfAgentCfg = {mode: 'super', model: 'deepseek-flash', thinking: 'off', mcp_config: '', max_tool_steps: 6, self_review: true, backend: 'dry', permission: 'workspace-write', rounds: 1, max_steps: 8, max_tokens: 80000, max_wall_seconds: 300};
 let dshSession = "";
 let dshCurrent = null;
 let dshAttachTaskId = null;
@@ -1572,6 +1572,7 @@ function fillDgtfAgentConfig() {
   const set = function (sel, v) { const el = $(sel); if (el) el.value = String(v == null ? '' : v); };
   set('#dgtf-agent-backend', dgtfAgentCfg.backend || 'dry');
   set('#dgtf-agent-model', dgtfAgentCfg.model || 'deepseek-flash');
+  set('#dgtf-agent-thinking', dgtfAgentCfg.thinking || 'off');
   set('#dgtf-agent-mcp', dgtfAgentCfg.mcp_config || '');
   set('#dgtf-agent-tool-steps', dgtfAgentCfg.max_tool_steps || 6);
   const _rv = $('#dgtf-agent-self-review'); if (_rv) _rv.checked = dgtfAgentCfg.self_review !== false;
@@ -1593,6 +1594,7 @@ async function saveDgtfAgentConfig() {
       body: JSON.stringify({
         backend: val('#dgtf-agent-backend'),
         model: val('#dgtf-agent-model') || 'deepseek-flash',
+        thinking: val('#dgtf-agent-thinking') || 'off',
         mcp_config: val('#dgtf-agent-mcp'),
         max_tool_steps: Number(val('#dgtf-agent-tool-steps') || 6),
         self_review: !!(($('#dgtf-agent-self-review') || {}).checked),
