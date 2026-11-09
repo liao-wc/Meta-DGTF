@@ -1,0 +1,11 @@
+{
+ "schema": "meta_dgtf_agent.concurrency_experiment.v1",
+ "ts": "2026-11-10T06:47:00+08:00",
+ "experiment": "listen backlog 4096 + 1024 sessions",
+ "sessions": 1024,
+ "ok": false,
+ "errors": 403,
+ "error": "WinError 10061 connection refused",
+ "result": "FAILED / reverted",
+ "note": "回退 4096 backlog；重启后 512 会话复测 512/512 PASS（wall 31.663s）。稳定上限保持 512。"
+}
