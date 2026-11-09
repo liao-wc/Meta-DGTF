@@ -201,7 +201,7 @@ App 2.4.19：配置 price_cny_per_m；/api/agent/stats 返回 cost_cny；统计�
 
 ## 定时任务
 
-App 2.4.12：定时任务 JSON 存储 + 后台 5s daemon；新增/查看/删除；默认 dry/read-only；输出写 dgtf_memory/agent_schedule_runs。并发上限 3，记录 last_status/last_run_file；4 个同时到期任务实测前 3 个同秒执行、第 4 个 5s 后执行，全部 done；错过补偿 missed_runs=2 且补跑一次 done；每日模式 daily HH:MM、cron */5 * * * *、tz_offset 0/480 计算 next_run 验证 PASS；App 输入支持 每N分钟/每小时/每天 HH:MM；非 dry/read-only 定时任务默认拒绝，需显式 allow_unsafe。
+App 2.4.12：定时任务 JSON 存储 + 后台 5s daemon；新增/查看/删除；默认 dry/read-only；输出写 dgtf_memory/agent_schedule_runs。并发上限 3，记录 last_status/last_run_file；4 个同时到期任务实测前 3 个同秒执行、第 4 个 5s 后执行，全部 done；错过补偿 missed_runs=2 且补跑一次 done；每日模式 daily HH:MM、cron */5 * * * *、tz_offset 0/480 计算 next_run 验证 PASS；App 输入支持 每N分钟/每小时/每天 HH:MM；真实 UI E2E：每5分钟 → interval=300 PASS。非 dry/read-only 定时任务默认拒绝，需显式 allow_unsafe。
 
 ## 失败任务重试
 

@@ -1,0 +1,15 @@
+{
+ "ok": true,
+ "steps": [
+  {
+   "step": "schedule_created",
+   "ok": true,
+   "detail": "[{'id': 'sch-33d18a1a3f', 'task': '自然语言测试', 'interval_seconds': 300, 'backend': 'dry', 'permission': 'read-only', 'mode': 'interval', 'at_time': '', 'cron': '', 'tz_offset': 0, 'enabled': True, 'created_at': 1794263892.3299963, 'last_run_at': None, 'last_status': '', 'last_run_file': '', 'missed_runs': 0, 'last_missed_at': None, 'next_run_at': 1794264192.3299963}]"
+  },
+  {
+   "step": "interval_300",
+   "ok": true,
+   "detail": "{'id': 'sch-33d18a1a3f', 'task': '自然语言测试', 'interval_seconds': 300, 'backend': 'dry', 'permission': 'read-only', 'mode': 'interval', 'at_time': '', 'cron': '', 'tz_offset': 0, 'enabled': True, 'created_at': 1794263892.3299963, 'last_run_at': None, 'last_status': '', 'last_run_file': '', 'missed_runs': 0, 'last_missed_at': None, 'next_run_at': 1794264192.3299963}"
+  }
+ ]
+}
