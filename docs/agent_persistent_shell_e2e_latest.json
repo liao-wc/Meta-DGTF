@@ -1,0 +1,11 @@
+{
+ "schema": "meta_dgtf_agent.app_persistent_shell.v1",
+ "ts": "2026-11-10T07:24:00+08:00",
+ "session_id": "sh-f50cd17c58",
+ "command": "Write-Output persistent-ok",
+ "output": "persistent-ok\n",
+ "offset": 14,
+ "close": true,
+ "result": "PASS",
+ "note": "App 持久 PowerShell 会话 open/send/read/close 全链路；输出轮询 offset 正常。"
+}

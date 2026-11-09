@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.4.35"
+APP_VERSION = "2.4.36"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -9243,6 +9243,15 @@ class Handler(BaseHTTPRequestHandler):
                 return
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/shell/read":
+            try:
+                from urllib.parse import parse_qs as _parse_qs
+                from interactive_shell import read as _sh_read
+                _q = _parse_qs(u.query)
+                return self._json(_sh_read((_q.get("id") or [""])[0],
+                                           (_q.get("offset") or ["0"])[0]))
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/schedules":
             try:
                 from agent_scheduler import list_schedules as _list_schedules
@@ -10571,6 +10580,26 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": True, "exit": _proc.returncode,
                                    "stdout": (_proc.stdout or "")[:20000],
                                    "stderr": (_proc.stderr or "")[:8000]})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/shell/open":
+            try:
+                from interactive_shell import open_session as _sh_open
+                return self._json(_sh_open())
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/shell/send":
+            try:
+                from interactive_shell import send as _sh_send
+                _payload = self._read_json() or {}
+                return self._json(_sh_send(_payload.get("id"), _payload.get("command")))
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/shell/close":
+            try:
+                from interactive_shell import close as _sh_close
+                _payload = self._read_json() or {}
+                return self._json(_sh_close(_payload.get("id")))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/schedules":

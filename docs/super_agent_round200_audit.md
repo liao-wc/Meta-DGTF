@@ -51,7 +51,7 @@
 ## 已知缺口
 
 1. 图像 OCR / 音频转写已接入（Windows 本地引擎，WAV 范围内）。
-2. App 已有单次终端；持久交互终端仍未实现。
+2. App 持久交互终端已实现（open/send/read/close）。
 3. 1024 并发未稳定（512 稳定；4096 backlog 实验失败）。
 4. 真实全链质量评测 coverage=0 / answer_ready=false 仍常见。
 5. 定时任务 allow_unsafe 只有 API，没有 App 审批 UI。

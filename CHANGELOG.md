@@ -1,3 +1,9 @@
+【App 2.4.36（2026-11-10，PATCH · 持久终端）】
+【主题】App 2.4.35 → 2.4.36：持久 PowerShell 交互终端。
+【改动】interactive_shell.py；shell open/send/read/close；App 交互面板。
+【验证】持久 echo PASS；App 版本一致性 PASS；Super Agent E2E 8/8。
+【回滚】移除 persistent shell；缓存串回退 2.4.35。
+
 【App 2.4.35（2026-11-10，PATCH · 单次终端）】
 【主题】App 2.4.34 → 2.4.35：App 内单次 PowerShell 终端。
 【改动】/api/agent/shell-exec；终端按钮；单次执行。
