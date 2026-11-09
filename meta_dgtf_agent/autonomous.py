@@ -150,6 +150,27 @@ class BrowserSession:
             return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
         return self._state(max_chars)
 
+    def press(self, key="ENTER", max_chars=6000):
+        drv = self._ensure()
+        from selenium.webdriver.common.keys import Keys
+        k = str(key or "ENTER").upper()
+        val = getattr(Keys, k, None)
+        if val is None:
+            return {"ok": False, "error": "unknown_key"}
+        try:
+            drv.find_element("tag name", "body").send_keys(val)
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+        return self._state(max_chars)
+
+    def scroll(self, dy=600, max_chars=6000):
+        drv = self._ensure()
+        try:
+            drv.execute_script("window.scrollBy(0, arguments[0]);", int(dy))
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+        return self._state(max_chars)
+
     def read(self, max_chars=6000):
         if self.drv is None:
             return {"ok": False, "error": "browser_not_open"}
@@ -446,6 +467,14 @@ class WorkspaceTools:
                     "selector": {"type": "string"}, "text": {"type": "string"},
                     "submit": {"type": "boolean"}}, "required": ["selector", "text"]}}},
             {"type": "function", "function": {
+                "name": "browser_press", "description": "向当前页面发送按键（如 ENTER/TAB/ESCAPE）",
+                "parameters": {"type": "object", "properties": {
+                    "key": {"type": "string"}}}}},
+            {"type": "function", "function": {
+                "name": "browser_scroll", "description": "滚动当前页面",
+                "parameters": {"type": "object", "properties": {
+                    "dy": {"type": "integer", "description": "像素，默认 600"}}}}},
+            {"type": "function", "function": {
                 "name": "browser_read", "description": "读取当前网页渲染正文；带 url 时先打开",
                 "parameters": {"type": "object", "properties": {
                     "url": {"type": "string"},
@@ -586,6 +615,12 @@ class WorkspaceTools:
                                          bool(args.get("submit")))
             if name == "browser_screenshot":
                 return self.browser.screenshot()
+            if name == "browser_press":
+                return self.browser.press(str(args.get("key") or "ENTER"),
+                                          int(args.get("max_chars") or 6000))
+            if name == "browser_scroll":
+                return self.browser.scroll(int(args.get("dy") or 600),
+                                           int(args.get("max_chars") or 6000))
             if name == "browser_read":
                 u = str(args.get("url") or "").strip()
                 if u:

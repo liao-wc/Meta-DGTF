@@ -496,6 +496,10 @@ class TestAutonomous(unittest.TestCase):
             self.assertIn("clicked", read["output"])
             shot = tools.call("browser_screenshot", {})
             self.assertTrue(shot["ok"])
+            press = tools.call("browser_press", {"key": "TAB"})
+            self.assertTrue(press["ok"])
+            scroll = tools.call("browser_scroll", {"dy": 100})
+            self.assertTrue(scroll["ok"])
             self.assertTrue(str(shot.get("image") or "").startswith("data:image/png;base64,"))
         finally:
             tools.browser.close()
