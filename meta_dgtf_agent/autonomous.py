@@ -286,6 +286,10 @@ class WorkspaceTools:
                 "parameters": {"type": "object", "properties": {
                     "path": {"type": "string"}}, "required": ["path"]}}},
             {"type": "function", "function": {
+                "name": "read_image", "description": "读取图片格式/尺寸/大小（只读，不解码像素）",
+                "parameters": {"type": "object", "properties": {
+                    "path": {"type": "string"}}, "required": ["path"]}}},
+            {"type": "function", "function": {
                 "name": "list_archive", "description": "列出 zip/tar 压缩包内容（只读）",
                 "parameters": {"type": "object", "properties": {
                     "path": {"type": "string"}}, "required": ["path"]}}},
@@ -479,6 +483,8 @@ class WorkspaceTools:
                 return self._move_file(args)
             if name == "make_dir":
                 return self._make_dir(args)
+            if name == "read_image":
+                return self._read_image(args)
             if name == "list_archive":
                 return self._list_archive(args)
             if name == "extract_archive":
@@ -884,6 +890,45 @@ class WorkspaceTools:
             p.mkdir(parents=True, exist_ok=True)
             rel = str(p.relative_to(self.root)).replace("\\", "/")
             return {"ok": True, "output": "created", "path": rel}
+        except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+
+    def _read_image(self, args):
+        p = self._safe(args.get("path") or "")
+        if not p.is_file():
+            return {"ok": False, "error": "not_a_file"}
+        raw = p.read_bytes()
+        try:
+            width = height = 0
+            fmt = "unknown"
+            if raw[:8] == b"\x89PNG\r\n\x1a\n" and len(raw) >= 24:
+                fmt = "png"
+                width = int.from_bytes(raw[16:20], "big")
+                height = int.from_bytes(raw[20:24], "big")
+            elif raw[:6] in (b"GIF87a", b"GIF89a"):
+                fmt = "gif"
+                width = int.from_bytes(raw[6:8], "little")
+                height = int.from_bytes(raw[8:10], "little")
+            elif raw[:2] == b"\xff\xd8":
+                fmt = "jpeg"
+                i = 2
+                while i + 9 < len(raw):
+                    if raw[i] != 0xFF:
+                        i += 1
+                        continue
+                    marker = raw[i + 1]
+                    if marker in (0xC0, 0xC1, 0xC2, 0xC3):
+                        height = int.from_bytes(raw[i + 5:i + 7], "big")
+                        width = int.from_bytes(raw[i + 7:i + 9], "big")
+                        break
+                    seg = int.from_bytes(raw[i + 2:i + 4], "big")
+                    i += 2 + seg
+            elif raw[:4] == b"RIFF" and raw[8:12] == b"WEBP":
+                fmt = "webp"
+            return {"ok": True, "output": {"format": fmt, "width": width,
+                                          "height": height, "bytes": len(raw)},
+                    "format": fmt, "width": width, "height": height,
+                    "bytes": len(raw)}
         except Exception as exc:
             return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
 
