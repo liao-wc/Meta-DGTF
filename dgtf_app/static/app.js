@@ -1691,14 +1691,18 @@ let dgtfShellId = null;
 let dgtfShellOffset = 0;
 let dgtfShellTimer = null;
 
-async function dgtfShellFetch(path, opts) {
+function dgtfShellFetch(path, opts) {
   opts = opts || {};
-  let csrf = _csrfFromCookie();
-  if (!csrf) csrf = (typeof _csrfCache !== 'undefined' && _csrfCache) ? _csrfCache : '';
-  if (!csrf) csrf = await ensureCsrf();
-  const headers = Object.assign({}, opts.headers || {}, {'X-CSRF-Token': csrf});
-  const r = await fetch(path, Object.assign({}, opts, {headers: headers}));
-  return r.json();
+  const method = String(opts.method || 'GET').toUpperCase();
+  const xhr = new XMLHttpRequest();
+  xhr.open(method, path, false);
+  const headers = Object.assign({}, opts.headers || {});
+  let csrf = (typeof _csrfFromCookie === 'function') ? _csrfFromCookie() : '';
+  if (!csrf && typeof _csrfCache !== 'undefined' && _csrfCache) csrf = _csrfCache;
+  if (csrf) headers['X-CSRF-Token'] = csrf;
+  Object.keys(headers).forEach(function (k) { xhr.setRequestHeader(k, headers[k]); });
+  xhr.send(opts.body || null);
+  try { return JSON.parse(xhr.responseText || '{}'); } catch (e) { return {}; }
 }
 
 async function dgtfShellPoll() {

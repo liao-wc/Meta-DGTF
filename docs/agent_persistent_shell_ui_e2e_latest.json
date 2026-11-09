@@ -1,0 +1,20 @@
+{
+ "ok": true,
+ "steps": [
+  {
+   "step": "shell_open",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "shell_output",
+   "ok": true,
+   "detail": "$ PowerShell sh-44c802a56e\nui-persistent-ok\n"
+  },
+  {
+   "step": "shell_close",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

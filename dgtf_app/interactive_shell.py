@@ -77,7 +77,9 @@ class ShellSession:
 def open_session():
     with LOCK:
         if len(SESSIONS) >= MAX_SESSIONS:
-            return {"ok": False, "error": "too_many_shell_sessions"}
+            oldest = min(SESSIONS.values(), key=lambda x: x.last)
+            SESSIONS.pop(oldest.id, None)
+            oldest.close()
         s = ShellSession()
         SESSIONS[s.id] = s
     return {"ok": True, "id": s.id}
