@@ -245,7 +245,7 @@ scripts/super_agent_llm_eval.py 跑 2 个真实 v2 用例：算术 3+3=6、MCP �
 
 ## 能力评测集
 
-scripts/super_agent_eval.py 覆盖文件/结构化写/归档/SQLite/音频/视频/浏览器 HTML/YAML/Git/差异/HTTP/截图/图像/MCP/App 桥接，最近结果 21/21 PASS，证据 docs/super_agent_eval_latest.json。
+scripts/super_agent_eval.py 覆盖文件/结构化写/归档/SQLite/音频/视频/浏览器 HTML/下载/YAML/Git/差异/HTTP/截图/图像/MCP/App 桥接，最近结果 22/22 PASS，证据 docs/super_agent_eval_latest.json。
 
 ## 检查点续跑
 

@@ -86,6 +86,31 @@ def run():
         return out["ok"] and abs(out["duration_s"] - 5.0) < 0.01
     check("video", video)
 
+    def download():
+        import http.server, threading
+        class H(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                body = (b"<a id='d' href='/f' download>dl</a>" if self.path == "/"
+                        else b"eval-download")
+                self.send_response(200)
+                if self.path == "/f":
+                    self.send_header("Content-Disposition", "attachment; filename=e.txt")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            def log_message(self, *a):
+                return
+        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        try:
+            tools.call("browser_navigate", {"url": "http://127.0.0.1:%d/" % srv.server_port})
+            got = tools.call("browser_download", {"selector": "#d", "timeout": 15})
+            return got["ok"] and Path(got["path"]).read_text(encoding="utf-8") == "eval-download"
+        finally:
+            tools.call("browser_close", {})
+            srv.shutdown()
+    check("browser_download", download)
+
     def browser():
         nav = tools.call("browser_navigate", {"url": "data:text/html,<html><body><div id='x'>hi</div></body></html>"})
         got = tools.call("browser_html", {"selector": "#x"})
