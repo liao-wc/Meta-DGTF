@@ -2,7 +2,7 @@
 """Meta-DGTF-Agent 版本：对外显示带 V，包元数据用 SemVer。"""
 from __future__ import annotations
 
-SEMVER = "0.4.4"
+SEMVER = "0.4.5"
 VERSION = "V" + SEMVER
 
 
