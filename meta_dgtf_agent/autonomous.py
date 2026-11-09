@@ -808,7 +808,8 @@ class WorkspaceTools:
                     "delete_file", "create_archive", "write_json", "write_csv",
                     "write_yaml", "run_shell", "run_python", "shell_open",
                     "shell_send", "shell_close", "run_skill", "clipboard_write",
-                    "browser_upload", "browser_download", "git_add", "git_commit"}
+                    "browser_upload", "browser_download", "browser_pdf",
+                    "git_add", "git_commit"}
             specs = [s for s in specs
                      if str((s.get("function") or {}).get("name") or "") not in deny]
         return specs

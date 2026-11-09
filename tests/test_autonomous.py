@@ -893,6 +893,7 @@ for line in sys.stdin:
         self.assertIn("read_file", ro_names)
         self.assertNotIn("write_file", ro_names)
         self.assertNotIn("run_shell", ro_names)
+        self.assertNotIn("browser_pdf", ro_names)
         self.assertIn("write_file", rw_names)
         self.assertLess(len(ro_names), len(rw_names))
 
