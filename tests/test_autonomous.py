@@ -157,15 +157,17 @@ class TestAutonomous(unittest.TestCase):
                 self.calls = 0
             def call(self, name, args):
                 self.calls += 1
-                return {"ok": True, "output": "data"}
+                return {"ok": True, "output": "x" * 5000}
         class FakeLLM:
             total_tokens = 0
         tools = FakeTools()
         ex = AutonomousPhaseExecutor(FakeLLM(), tools, "task", lambda ev: None)
-        a = ex._call_tool("mcp__fs__read_file", {"path": "x"})
-        b = ex._call_tool("mcp__fs__read_file", {"path": "x"})
+        a = ex._call_tool("mcp__fs__read_file", {"path": "x", "max_chars": 100})
+        b = ex._call_tool("mcp__fs__read_file", {"path": "x", "max_chars": 300})
         self.assertTrue(a["ok"])
+        self.assertEqual(len(a["output"]), 100)
         self.assertTrue(b.get("_cached"))
+        self.assertEqual(len(b["output"]), 300)
         self.assertEqual(tools.calls, 1)
 
     def test_parallel_delegate(self):
