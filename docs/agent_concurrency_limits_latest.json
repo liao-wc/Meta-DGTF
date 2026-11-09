@@ -45,8 +45,17 @@
    "max_rss_mb": 128.4,
    "cpu_s": 2.25,
    "note": "request_queue_size=256 修复后 128/128 PASS"
+  },
+  {
+   "sessions": 256,
+   "passed": 256,
+   "failed": 0,
+   "wall_s": 18.914,
+   "max_rss_mb": 139.6,
+   "cpu_s": 4.59,
+   "note": "request_queue_size=256 修复后 256/256 PASS"
   }
  ],
- "stable_limit": 128,
- "note": "request_queue_size=256 修复后 64/64 与 128/128 均通过；当前最高验证 128。"
+ "stable_limit": 256,
+ "note": "request_queue_size=256 修复后 64/64、128/128、256/256 均通过；当前最高验证 256。"
 }
