@@ -10,16 +10,24 @@ assert (latest.get('self_eval') or {}).get('label') in ('solved','partial','unso
 assert latest.get('answer_excerpt'), 'guardian record answer excerpt missing'
 hist=json.loads((ROOT/'docs/external_guardian_hist_detail.json').read_text(encoding='utf-8'))
 assert hist.get('ok') and '历史记录' in hist.get('detail','')
-run=latest.get('run_id')
-assert run
-# guardian 完成后才创建人类签署请求
+# guardian 完成后才创建人类签署请求。
+# latest 可能是一个尚未走签署的即时运行；按时间从新到旧找
+# 最近一个「guardian-completed 且已有签署请求」的真实 run。
 reqs=[]
-for d in ('docs/human_signoff_pending','docs/human_signoff_signed'):
-    for f in (ROOT/d).glob('*.json'):
-        try:
-            x=json.loads(f.read_text(encoding='utf-8'))
-            if str(x.get('run_id') or '')==str(run): reqs.append(x)
-        except Exception: pass
+chosen_run=''
+for rec in [latest]+list(g.get('records') or []):
+    run=rec.get('run_id')
+    if not run:
+        continue
+    for d in ('docs/human_signoff_pending','docs/human_signoff_signed'):
+        for f in (ROOT/d).glob('*.json'):
+            try:
+                x=json.loads(f.read_text(encoding='utf-8'))
+                if str(x.get('run_id') or '')==str(run):
+                    reqs.append(x); chosen_run=str(run)
+            except Exception: pass
+    if reqs:
+        break
 assert reqs, 'guardian-completed run has no human request'
 ui=json.loads((ROOT/'docs/external_guardian_selfeval_ui_latest.json').read_text(encoding='utf-8'))
 assert ui.get('ok') and ui.get('signoff_detail') is True

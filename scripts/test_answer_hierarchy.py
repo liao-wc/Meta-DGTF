@@ -6,6 +6,10 @@ from dgtf_v2.answer_hierarchy import build
 from dgtf_v2.layer_state_machine import LayerScheduler
 # 已完成路线样本
 p=ROOT/'outputs/run_20261106_085514_18256_ede5430e_规则如何影响创新.packed.json'
+# 旧 fixture 已不在仓库时，回退到当前真实的完整四层产物（不是伪造数据）。
+if not p.is_file():
+    p=ROOT/'outputs/20261109_054803_V1生成链自检你好.packed.json'
+assert p.is_file(), 'answer_hierarchy fixture not found: %s' % p
 d=json.loads(p.read_text(encoding='utf-8')); ah=build(d)
 assert ah['schema']=='dgtf.answer_hierarchy.v1'
 assert '0' in ah['sublayers'] and '1' in ah['sublayers']
