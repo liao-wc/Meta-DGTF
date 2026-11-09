@@ -1,0 +1,28 @@
+{
+ "schema": "meta_dgtf_agent.cache_pressure_e2e.v1",
+ "ts": "2026-11-10T07:00:00+08:00",
+ "session_id": "cache5-38123d65",
+ "status": "done",
+ "tokens": 60276,
+ "calls": 11,
+ "cache_hits": 6,
+ "task": "README/CHANGELOG 相对+绝对各读一次",
+ "app_stats": {
+  "runs": 50,
+  "tokens": 214025,
+  "cache_hits": 7,
+  "cache_rate": 0.179,
+  "health_score": 86,
+  "health_label": "good",
+  "cache_trend": [
+   {
+    "day": "11-10",
+    "hits": 7,
+    "calls": 39,
+    "rate": 0.179
+   }
+  ]
+ },
+ "result": "PASS",
+ "note": "4 个读取请求中重复的 6 次调用命中缓存（同一文件相对/绝对、跨阶段）。"
+}
