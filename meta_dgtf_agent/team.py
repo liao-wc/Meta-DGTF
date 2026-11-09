@@ -242,7 +242,9 @@ class StatefulChainTeam:
             state.steps = list(full.steps)
             steps = {str(s.step_id): s for s in state.steps}
         order = []
+        self._last_round_index = round_index
         while round_index < self.rounds and state.status == AgentStatus.RUNNING:
+            self._last_round_index = round_index
             exhausted = False
             for _ in range(self.max_steps):
                 phase = sm.next_phase()
@@ -318,6 +320,8 @@ class StatefulChainTeam:
         result = {
             "schema": "meta_dgtf_agent.stateful_chain.v1",
             "question": question,
+            "rounds": int(getattr(self, "rounds", 1) or 1),
+            "round_index": int(getattr(self, "_last_round_index", 0) or 0),
             "chain_order": order,
             "total": report,
             "state_machine": sm.snapshot(),

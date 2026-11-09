@@ -62,6 +62,25 @@ class TestTeam(unittest.TestCase):
         self.assertTrue(any(x["action"] == "frame_exit" for x in sm["trace"]))
         self.assertGreaterEqual(len(out["chain_order"]), 3)
 
+    def test_stateful_cross_round_carry(self):
+        seen = []
+
+        class Rec:
+            def execute(self, step, state):
+                from meta_dgtf_agent.contracts import StepResult
+                seen.append((step.step_id, list(state.carry or [])))
+                return StepResult(step.step_id, True, summary="ok",
+                                  carry=["carry-" + step.step_id], data={})
+
+        ex = {p: Rec() for p in ("0", "1", "both", "all")}
+        out = StatefulChainTeam(ex, rounds=2).run("跨轮 carry")
+        self.assertEqual(out["rounds"], 2)
+        self.assertEqual(out["round_index"], 1)
+        self.assertEqual(seen[0][0], "0")
+        self.assertEqual(seen[2][0], "0")
+        self.assertIn("carry-1", seen[2][1])
+        self.assertEqual(out["total"]["status"], "done")
+
     def test_stateful_multi_round(self):
         class Rec:
             def execute(self, step, state):
