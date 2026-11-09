@@ -101,6 +101,10 @@ class TestAutonomous(unittest.TestCase):
             out = c.call_tool("echo", {"text": "hello"})
             self.assertTrue(out["ok"])
             self.assertIn("ECHO:hello", out["output"])
+            self.assertTrue(c.list_resources())
+            self.assertIn("RESOURCE:", c.read_resource("mock://hello")["output"])
+            self.assertTrue(c.list_prompts())
+            self.assertIn("PROMPT:", c.get_prompt("review")["output"])
         finally:
             c.close()
 
@@ -112,6 +116,8 @@ class TestAutonomous(unittest.TestCase):
             {"mock": {"command": [_sys.executable, str(srv)]}})
         try:
             self.assertIn("mcp__mock__echo", ext)
+            self.assertIn("mcp__mock__resources_list", ext)
+            self.assertIn("mcp__mock__prompts_list", ext)
             tools = WorkspaceTools(Path(tempfile.mkdtemp()), "read-only",
                                    external_tools=ext)
             names = [x["function"]["name"] for x in tools.specs()]
@@ -119,6 +125,9 @@ class TestAutonomous(unittest.TestCase):
             out = tools.call("mcp__mock__echo", {"text": "x"})
             self.assertTrue(out["ok"])
             self.assertIn("ECHO:x", out["output"])
+            res = tools.call("mcp__mock__resources_list", {})
+            self.assertTrue(res["ok"])
+            self.assertIn("mock://hello", res["output"])
         finally:
             for c in clients:
                 c.close()

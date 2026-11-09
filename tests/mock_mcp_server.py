@@ -25,6 +25,18 @@ for line in sys.stdin:
                "serverInfo": {"name": "mock-mcp", "version": "0.1"}}
     elif method == "tools/list":
         res = {"tools": TOOLS}
+    elif method == "resources/list":
+        res = {"resources": [{"uri": "mock://hello", "name": "hello",
+                              "mimeType": "text/plain"}]}
+    elif method == "resources/read":
+        uri = (msg.get("params") or {}).get("uri")
+        res = {"contents": [{"uri": uri, "mimeType": "text/plain",
+                             "text": "RESOURCE:" + str(uri)}]}
+    elif method == "prompts/list":
+        res = {"prompts": [{"name": "review", "description": "review prompt"}]}
+    elif method == "prompts/get":
+        res = {"messages": [{"role": "user", "content": {
+            "type": "text", "text": "PROMPT:" + str((msg.get("params") or {}).get("name"))}}]}
     elif method == "tools/call":
         p = (msg.get("params") or {})
         if p.get("name") == "echo":

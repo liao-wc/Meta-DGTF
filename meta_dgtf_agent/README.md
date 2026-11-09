@@ -1,10 +1,10 @@
-# Meta-DGTF-Agent（V0.5.3 Super Agent（后台 shell + 并行只读工具 + 浏览器交互 + MCP + 最终复核 + 任务计划 + 长会话记忆 + 四子 Agent + 总控 + 审批 + diff））
+# Meta-DGTF-Agent（V0.5.4 Super Agent（MCP resources/prompts + 后台 shell + 浏览器交互 + 最终复核 + 任务计划 + 长会话记忆 + 四子 Agent + 总控 + 审批 + diff））
 
 从 V2 完全体（commit 3a9241c）抽取的 Agent 认知内核。
 
-当前版本：V0.5.3
+当前版本：V0.5.4
 
-后续版本：V0.5.4 → V0.5.5 → ……（SemVer 展示带 V）
+后续版本：V0.5.5 → V0.5.6 → ……（SemVer 展示带 V）
 
 ## 快速开始
 
@@ -171,7 +171,7 @@ Super Agent = 总控（V2 四层状态机）+ 0/1/both/all 四个子 Agent。
 ## MCP 外部工具
 
 通过 `--mcp-config` 读取 MCP servers JSON，启动 stdio MCP server，
-把工具暴露为 `mcp__<server>__<tool>`。真实 v2 已用 mock MCP server 验证：
+把工具暴露为 `mcp__<server>__<tool>`，并额外提供 resources_list / resource_read / prompts_list / prompt_get。真实 v2 已用 mock MCP server 验证：
 工具列表、调用、结果回传、最终复核全部通过。
 
 ## 通用自主 Agent
@@ -235,6 +235,7 @@ meta_dgtf_agent/
 
 ~~~text
 50 tests PASS
+MCP resources/prompts：PASS
 后台 shell：PASS
 并行只读工具：PASS
 真实 v2 最终复核：PASS
