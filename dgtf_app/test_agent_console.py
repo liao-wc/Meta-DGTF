@@ -6,8 +6,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "dgtf_app"))
 
-from agent_console import (cancel_autonomous, health, list_sessions,
-                           load_session, load_trace, run_team,
+from agent_console import (build_history_payload, cancel_autonomous, health,
+                           list_sessions, load_session, load_trace, run_team,
                            stream_autonomous)  # noqa: E402
 
 
@@ -53,6 +53,13 @@ class TestAgentConsole(unittest.TestCase):
         self.assertEqual(hist[-1].get("task"), "检查工作区")
         self.assertIn("dry Super Agent", hist[-1].get("final", ""))
         self.assertFalse(cancel_autonomous("no-such-session"))
+
+    def test_history_payload(self):
+        hist = [{"task": "t%d" % i, "final": "f%d" % i} for i in range(12)]
+        payload = build_history_payload(hist)
+        self.assertEqual(len(payload["history"]), 8)
+        self.assertIn("t0", payload["memory"])
+        self.assertIn("f0", payload["memory"])
 
     def test_empty_question(self):
         with self.assertRaises(ValueError):
