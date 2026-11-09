@@ -1,0 +1,15 @@
+{
+ "schema": "meta_dgtf_agent.review_gate_fix_e2e.v1",
+ "ts": "2026-11-10T05:00:00+08:00",
+ "task": "把 _audit_tmp/review_gate_write.txt 中的 hello-review-gate 精确替换为 hello-review-gate-v2，然后只回答 ok。",
+ "review": "复核结论：任务基本完成……未明确展示替换前完整原文……未发现明显未验证声明或破坏性风险。",
+ "final": "ok",
+ "status": "done",
+ "warning": "",
+ "changed": 1,
+ "content_after": "hello-review-gate-v2",
+ "tokens": 25135,
+ "calls": 6,
+ "result": "PASS",
+ "note": "正向复核包含‘未明确’‘未发现’不再被旧启发式阻断；status=done。"
+}
