@@ -31,6 +31,8 @@ DEFAULT_CONFIG = {
     "permission": "workspace-write",
     "rounds": 1,
     "max_steps": 8,
+    "max_tool_steps": 6,
+    "self_review": True,
     "max_tokens": 80000,
     "max_wall_seconds": 300,
 }
@@ -399,6 +401,8 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = ""):
                                 stderr=subprocess.DEVNULL,
                                 text=True, encoding="utf-8", errors="replace",
                                 bufsize=1)
+        if not cfg.get("self_review", True):
+            cmd.append("--no-review")
         with _AUTO_LOCK:
             _AUTO_ACTIVE[sid] = proc
             _AUTO_ACTIVE[rid] = proc

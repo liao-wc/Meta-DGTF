@@ -41,6 +41,7 @@ def main() -> int:
     ap.add_argument("--model", default="")
     ap.add_argument("--mcp-config", default="")
     ap.add_argument("--backup-dir", default="")
+    ap.add_argument("--no-review", action="store_true")
     args = ap.parse_args()
     external_tools, mcp_clients = {}, []
     try:
@@ -116,6 +117,7 @@ def main() -> int:
                        external_tools=external_tools,
                        model=(args.model or "deepseek-flash"),
                        backup_dir=args.backup_dir,
+                       self_review=(not args.no_review),
                        search_fn=lambda q: web.search(q, max_n=5),
                        approval_fn=approval_fn)
         for _c in mcp_clients:

@@ -400,6 +400,12 @@
         <span class="chip">步数</span>
         <input id="dgtf-agent-max-steps" class="pill dsh-sel" type="number" min="1" max="32" step="1"
                value="8" data-tip="Super Agent 最大阶段步数">
+        <span class="chip">工具步数</span>
+        <input id="dgtf-agent-tool-steps" class="pill dsh-sel" type="number" min="1" max="20" step="1"
+               value="6" data-tip="单个子 Agent 的工具循环上限">
+        <label class="pill mock-pill" data-tip="完成后执行一次最终复核">
+          <input type="checkbox" id="dgtf-agent-self-review" checked> 最终复核
+        </label>
         <span class="chip">轮次</span>
         <input id="dgtf-agent-rounds" class="pill dsh-sel" type="number" min="1" max="6" step="1"
                value="1" data-tip="团队模式轮次 1–6">
