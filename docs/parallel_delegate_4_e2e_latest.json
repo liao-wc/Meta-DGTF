@@ -1,0 +1,24 @@
+{
+ "schema": "meta_dgtf_agent.parallel_delegate_4_e2e.v1",
+ "ts": "2026-11-09T19:00:00+08:00",
+ "backend": "v2",
+ "model": "deepseek-flash",
+ "tasks": [
+  "1+1",
+  "2+2",
+  "3+3",
+  "4+4"
+ ],
+ "outputs": [
+  "1+1 等于 2。",
+  "2+2 等于 4。",
+  "3+3 等于 6。",
+  "4+4 等于 8。"
+ ],
+ "count": 4,
+ "calls": 4,
+ "tokens": 13352,
+ "timeout_seconds": 120,
+ "result": "PASS",
+ "note": "真实 V2LLM 四路并发子 Agent 全部返回正确答案；共享 LLM 实例未崩溃。"
+}
