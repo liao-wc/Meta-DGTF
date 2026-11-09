@@ -110,6 +110,17 @@ class TestAutonomous(unittest.TestCase):
         finally:
             tools.close()
 
+    def test_write_pptx(self):
+        root = Path(tempfile.mkdtemp())
+        tools = WorkspaceTools(root, "workspace-write")
+        out = tools.call("write_pptx", {"path": "out.pptx",
+                                        "slides": ["Hello PPTX", "第二页"]})
+        self.assertTrue(out["ok"])
+        read = tools.call("read_pptx", {"path": "out.pptx"})
+        self.assertTrue(read["ok"])
+        self.assertIn("Hello PPTX", read["output"])
+        self.assertIn("第二页", read["output"])
+
     def test_write_xlsx(self):
         root = Path(tempfile.mkdtemp())
         tools = WorkspaceTools(root, "workspace-write")

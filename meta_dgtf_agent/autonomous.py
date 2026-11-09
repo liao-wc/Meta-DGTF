@@ -265,6 +265,12 @@ class WorkspaceTools:
                 "parameters": {"type": "object", "properties": {
                     "job_id": {"type": "string"}}, "required": ["job_id"]}}},
             {"type": "function", "function": {
+                "name": "write_pptx", "description": "创建 .pptx 演示文稿（标准库生成）",
+                "parameters": {"type": "object", "properties": {
+                    "path": {"type": "string"},
+                    "slides": {"type": "array", "items": {"type": "string"}}},
+                    "required": ["path", "slides"]}}},
+            {"type": "function", "function": {
                 "name": "write_xlsx", "description": "创建 .xlsx 工作表（标准库生成）",
                 "parameters": {"type": "object", "properties": {
                     "path": {"type": "string"},
@@ -366,6 +372,8 @@ class WorkspaceTools:
                 return self._shell_output(args)
             if name == "shell_stop":
                 return self._shell_stop(args)
+            if name == "write_pptx":
+                return self._write_pptx(args)
             if name == "write_xlsx":
                 return self._write_xlsx(args)
             if name == "write_docx":
@@ -664,6 +672,76 @@ class WorkspaceTools:
             self.browser.close()
         except Exception:
             pass
+
+    def _write_pptx(self, args):
+        import zipfile
+        from xml.sax.saxutils import escape
+        if self.permission == "read-only":
+            return {"ok": False, "error": "write_denied_read_only"}
+        if not self._ask("write_pptx", args):
+            return {"ok": False, "error": "approval_denied"}
+        p = self._safe(args.get("path") or "")
+        if p.suffix.lower() != ".pptx":
+            return {"ok": False, "error": "not_pptx"}
+        slides = args.get("slides") or []
+        if not isinstance(slides, list):
+            return {"ok": False, "error": "slides_must_be_array"}
+        rel = str(p.relative_to(self.root)).replace("\\", "/")
+        backup = self._backup(rel)
+        ns_p = "http://schemas.openxmlformats.org/presentationml/2006/main"
+        ns_a = "http://schemas.openxmlformats.org/drawingml/2006/main"
+        ns_r = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+        slide_xmls = []
+        for text in slides[:100]:
+            slide_xmls.append(
+                '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                '<p:sld xmlns:p="%s" xmlns:a="%s" xmlns:r="%s">'
+                '<p:cSld><p:spTree><p:sp><p:txBody>'
+                '<a:bodyPr/><a:lstStyle/><a:p><a:r><a:t>%s</a:t></a:r></a:p>'
+                '</p:txBody></p:sp></p:spTree></p:cSld></p:sld>'
+                % (ns_p, ns_a, ns_r, escape(str(text))))
+        slide_ids = "".join(
+            '<p:sldId id="%d" r:id="rId%d"/>' % (256 + i, i + 1)
+            for i in range(len(slide_xmls)))
+        presentation = (
+            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            '<p:presentation xmlns:p="%s" xmlns:a="%s" xmlns:r="%s">'
+            '<p:sldMasterIdLst/><p:sldIdLst>%s</p:sldIdLst>'
+            '<p:sldSz cx="9144000" cy="6858000"/><p:notesSz cx="6858000" cy="9144000"/>'
+            '</p:presentation>' % (ns_p, ns_a, ns_r, slide_ids))
+        prels = ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                 '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">']
+        for i in range(len(slide_xmls)):
+            prels.append('<Relationship Id="rId%d" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide%d.xml"/>'
+                         % (i + 1, i + 1))
+        prels.append('</Relationships>')
+        types = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                 '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+                 '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+                 '<Default Extension="xml" ContentType="application/xml"/>'
+                 '<Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>'
+                 + "".join('<Override PartName="/ppt/slides/slide%d.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>' % (i + 1)
+                           for i in range(len(slide_xmls)))
+                 + '</Types>')
+        roots = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                 '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+                 '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/>'
+                 '</Relationships>')
+        try:
+            p.parent.mkdir(parents=True, exist_ok=True)
+            with zipfile.ZipFile(p, "w", zipfile.ZIP_DEFLATED) as z:
+                z.writestr("[Content_Types].xml", types)
+                z.writestr("_rels/.rels", roots)
+                z.writestr("ppt/presentation.xml", presentation)
+                z.writestr("ppt/_rels/presentation.xml.rels", "".join(prels))
+                for i, sx in enumerate(slide_xmls, 1):
+                    z.writestr("ppt/slides/slide%d.xml" % i, sx)
+            self.changed.append({"op": "write_pptx", "path": rel,
+                                 "backup": backup, "slides": len(slides)})
+            return {"ok": True, "output": "pptx_written", "path": rel,
+                    "slides": len(slides)}
+        except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
 
     def _write_xlsx(self, args):
         import zipfile
