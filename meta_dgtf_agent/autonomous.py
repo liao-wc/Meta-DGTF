@@ -2733,7 +2733,10 @@ class AutonomousPhaseExecutor:
                 if key in self.cache:
                     old = self.cache[key]
                     old_text = str(old.get("output") or "")
-                    if not req_chars or len(old_text) >= req_chars:
+                    _fetched = int(old.get("_cache_fetched_chars") or 0)
+                    _complete = (_fetched <= 0 or _fetched > len(old_text)
+                                 or (req_chars and len(old_text) >= req_chars))
+                    if _complete:
                         out = dict(old)
                         out["output"] = old_text[:req_chars] if req_chars else old_text
                         out["_cached"] = True
@@ -2758,7 +2761,12 @@ class AutonomousPhaseExecutor:
             if _rp and (_rp == _wp or _rp.endswith(_wp) or _wp.endswith(_rp)):
                 self.write_state["verified"] = True
         if key is not None and out.get("ok") and name not in self._MUTATING:
-            self.cache[key] = dict(out)
+            _entry = dict(out)
+            try:
+                _entry["_cache_fetched_chars"] = int(fetch_args.get("max_chars") or 0)
+            except (TypeError, ValueError):
+                _entry["_cache_fetched_chars"] = 0
+            self.cache[key] = _entry
             if req_chars:
                 out["output"] = str(out.get("output") or "")[:req_chars]
         return out
