@@ -1918,7 +1918,7 @@ function autoEvent(ev, box, st) {
     head.textContent = '最终答案';
     sum.appendChild(head);
     const body = document.createElement('div');
-    body.innerHTML = renderMd(st.final);
+    body.innerHTML = renderAgentMarkdown(st.final);
     sum.appendChild(body);
     box.appendChild(sum);
   } else if (ev.type === 'done') {
@@ -5047,6 +5047,48 @@ function renderMd(src) {
   }
   closeList();
   if (inCode) out.push('</pre>');
+  return out.join('\n');
+}
+
+function renderAgentMarkdown(src) {
+  const lines = String(src || '').split('\n');
+  const out = [];
+  let buf = [];
+  let inCode = false;
+  const fence = String.fromCharCode(96, 96, 96);
+  function flush() {
+    if (buf.length) { out.push(renderMd(buf.join('\n'))); buf = []; }
+  }
+  function cells(line) {
+    return line.trim().replace(/^\||\|$/g, '').split('|').map(function (x) {
+      return esc(x.trim());
+    });
+  }
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const tr = line.trim();
+    if (tr.indexOf(fence) === 0) { inCode = !inCode; buf.push(line); continue; }
+    if (!inCode && tr.startsWith('|') && i + 1 < lines.length
+        && /^\s*\|?[\s:|-]+\|?\s*$/.test(lines[i + 1])
+        && lines[i + 1].indexOf('-') >= 0) {
+      flush();
+      out.push('<table><thead><tr>'
+        + cells(lines[i]).map(function (x) { return '<th>' + x + '</th>'; }).join('')
+        + '</tr></thead><tbody>');
+      i += 2;
+      while (i < lines.length && lines[i].trim().startsWith('|')) {
+        out.push('<tr>'
+          + cells(lines[i]).map(function (x) { return '<td>' + x + '</td>'; }).join('')
+          + '</tr>');
+        i++;
+      }
+      i--;
+      out.push('</tbody></table>');
+      continue;
+    }
+    buf.push(line);
+  }
+  flush();
   return out.join('\n');
 }
 

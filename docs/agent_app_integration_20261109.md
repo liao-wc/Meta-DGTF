@@ -157,6 +157,9 @@ GET /api/agent/sessions/<id>/trace
 
 ## App 最终答案 Markdown
 
+支持标题、粗体、行内代码、代码块、列表、引用、分隔线和 GFM 表格。
+
+
 Super Agent 最终答案在 App 内用 Markdown 渲染，并提供「复制答案」按钮。
 
 ## App 附件接入 Super Agent

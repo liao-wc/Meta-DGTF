@@ -2035,3 +2035,7 @@ body.stage-empty main.stage{padding-bottom:20px}
 .rl-md h1,.rl-md h2,.rl-md h3{margin:8px 0 4px}
 .rl-md pre{white-space:pre-wrap;overflow:auto;background:rgba(127,127,127,.10);padding:8px;border-radius:6px}
 .rl-md code{background:rgba(127,127,127,.14);padding:1px 4px;border-radius:4px}
+
+.rl-md table{border-collapse:collapse;margin:8px 0;max-width:100%}
+.rl-md th,.rl-md td{border:1px solid rgba(127,127,127,.35);padding:4px 8px;vertical-align:top}
+.rl-md th{background:rgba(127,127,127,.12)}
