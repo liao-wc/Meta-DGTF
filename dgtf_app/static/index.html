@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.4.16">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.4.16">
-<link rel="stylesheet" href="/static/style.css?v=2.4.16">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.4.19">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.4.19">
+<link rel="stylesheet" href="/static/style.css?v=2.4.19">
 </head>
 <body class="stage-empty">
 
@@ -424,6 +424,9 @@
         <input id="dgtf-agent-max-wall" class="pill dsh-sel" type="number" min="0" step="30"
                value="300" data-tip="单次墙钟上限（秒）；0=不设上限">
         <span class="muted">秒</span>
+        <span class="chip">价格/百万token</span>
+        <input id="dgtf-agent-price" class="pill dsh-sel" type="number" min="0" step="0.01"
+               value="0" data-tip="用于估算成本；0=不估算">
         <button id="dgtf-agent-config-save" class="ghost" data-tip="保存 DGTF-Agent 配置（不影响 V1 主链）">保存配置</button>
         <span class="chip">会话</span>
         <select id="dgtf-agent-session" class="pill dsh-sel" data-tip="选择历史会话恢复上下文；新会话会清空当前会话">
@@ -705,6 +708,6 @@
 
 
 
-<script src="/static/app.js?v=2.4.16"></script>
+<script src="/static/app.js?v=2.4.19"></script>
 </body>
 </html>

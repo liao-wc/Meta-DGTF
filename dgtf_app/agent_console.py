@@ -37,6 +37,7 @@ DEFAULT_CONFIG = {
     "self_review": True,
     "max_tokens": 80000,
     "max_wall_seconds": 300,
+    "price_cny_per_m": 0.0,
 }
 
 
@@ -97,6 +98,7 @@ def load_config() -> dict:
                        else "off")
     cfg["max_tokens"] = max(0, min(400000, int(cfg.get("max_tokens") or 0)))
     cfg["max_wall_seconds"] = max(0.0, min(3600.0, float(cfg.get("max_wall_seconds") or 0)))
+    cfg["price_cny_per_m"] = max(0.0, min(10000.0, float(cfg.get("price_cny_per_m") or 0)))
     return cfg
 
 
@@ -128,7 +130,8 @@ def save_config(updates: dict) -> dict:
     for key, lo, hi, cast in (("rounds", 1, 6, int),
                               ("max_steps", 1, 32, int),
                               ("max_tokens", 0, 400000, int),
-                              ("max_wall_seconds", 0.0, 3600.0, float)):
+                              ("max_wall_seconds", 0.0, 3600.0, float),
+                              ("price_cny_per_m", 0.0, 10000.0, float)):
         if key in updates:
             try:
                 cfg[key] = max(lo, min(hi, cast(updates[key])))
@@ -541,10 +544,16 @@ def agent_stats(limit: int = 50) -> dict:
     tokens = sum(r["tokens"] for r in rows)
     cache = sum(r["cache_hits"] for r in rows)
     calls = sum(r["calls"] for r in rows)
+    try:
+        _price = float((load_config() or {}).get("price_cny_per_m") or 0)
+    except Exception:
+        _price = 0.0
     return {"ok": True, "runs": len(rows), "done": len(done),
             "blocked": sum(1 for r in rows if r["status"] == "blocked"),
             "tokens": tokens, "calls": calls, "cache_hits": cache,
             "cache_rate": round(cache / max(1, calls), 3),
+            "price_cny_per_m": _price,
+            "cost_cny": round(tokens / 1000000.0 * _price, 4),
             "cache_by_tool": cache_tools,
             "recent": rows[:20]}
 

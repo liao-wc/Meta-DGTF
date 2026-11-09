@@ -14,7 +14,7 @@ let dgtfAgentStreaming = false;
 let dgtfAgentRunId = '';
 let dgtfAgentLastTask = '';
 let dgtfAgentSession = '';
-let dgtfAgentCfg = {mode: 'super', model: 'deepseek-flash', thinking: 'off', mcp_config: '', max_tool_steps: 6, self_review: true, backend: 'dry', permission: 'workspace-write', rounds: 1, max_steps: 8, max_tokens: 80000, max_wall_seconds: 300};
+let dgtfAgentCfg = {mode: 'super', model: 'deepseek-flash', thinking: 'off', mcp_config: '', max_tool_steps: 6, self_review: true, backend: 'dry', permission: 'workspace-write', rounds: 1, max_steps: 8, max_tokens: 80000, max_wall_seconds: 300, price_cny_per_m: 0};
 let dshSession = "";
 let dshCurrent = null;
 let dshAttachTaskId = null;
@@ -1582,6 +1582,7 @@ function fillDgtfAgentConfig() {
   set('#dgtf-agent-rounds', dgtfAgentCfg.rounds || 1);
   set('#dgtf-agent-max-tokens', dgtfAgentCfg.max_tokens || 0);
   set('#dgtf-agent-max-wall', dgtfAgentCfg.max_wall_seconds || 0);
+  set('#dgtf-agent-price', dgtfAgentCfg.price_cny_per_m || 0);
 }
 
 async function saveDgtfAgentConfig() {
@@ -1604,7 +1605,8 @@ async function saveDgtfAgentConfig() {
         max_steps: Number(val('#dgtf-agent-max-steps') || 8),
         rounds: Number(val('#dgtf-agent-rounds') || 1),
         max_tokens: Number(val('#dgtf-agent-max-tokens') || 0),
-        max_wall_seconds: Number(val('#dgtf-agent-max-wall') || 0)
+        max_wall_seconds: Number(val('#dgtf-agent-max-wall') || 0),
+        price_cny_per_m: Number(val('#dgtf-agent-price') || 0)
       })
     });
     if (!r || !r.ok) throw new Error((r && r.error) || '保存失败');
@@ -1778,6 +1780,7 @@ async function loadDgtfAgentStats() {
     if (msg) msg.textContent = '最近 ' + d.runs + ' 次：done=' + d.done
       + ' blocked=' + d.blocked + ' tokens=' + d.tokens + ' calls=' + d.calls
       + ' cache=' + d.cache_hits + '（' + d.cache_rate + '）'
+      + ' cost≈￥' + (d.cost_cny || 0) + '（单价 ' + (d.price_cny_per_m || 0) + '/M）'
       + (cbt ? ('\n缓存工具：' + cbt) : '')
       + '\n' + recent;
   } catch (e) {
