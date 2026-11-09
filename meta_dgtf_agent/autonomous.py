@@ -2155,6 +2155,8 @@ class AutonomousPhaseExecutor:
                 "遵守：只操作工作区；绝不读取/泄露 .env、密钥、凭据；禁止 git push、"
                 "git reset --hard、删除工作区；需要用户确认的危险动作先说明。"
                 "可用工具时优先用工具获得事实，再写结论。最终用简体中文回答。"
+                "若当前 carry 已包含足够的工具证据，优先直接使用证据作答，"
+                "不要重复读取同一文件或重复调用相同工具。"
                 "用户自定义指令（若为空则忽略）：%s"
                 % (self.role or phase, phase, PHASE_TITLES.get(phase, phase),
                    self.tools.root, self.tools.permission, self.instructions)},
