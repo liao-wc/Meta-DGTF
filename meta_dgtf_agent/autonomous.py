@@ -895,9 +895,17 @@ class WorkspaceTools:
             if name == "browser_screenshot":
                 return self.browser.screenshot()
             if name == "browser_download":
-                return self.browser.download(str(args.get("selector") or ""),
-                                             int(args.get("timeout") or 20),
-                                             int(args.get("max_chars") or 6000))
+                _dl = self.browser.download(str(args.get("selector") or ""),
+                                            int(args.get("timeout") or 20),
+                                            int(args.get("max_chars") or 6000))
+                if _dl.get("ok") and self.changed is not None:
+                    try:
+                        _rel = Path(_dl["path"]).resolve().relative_to(self.root)
+                        self.changed.append({"op": "download", "path": str(_rel),
+                                             "size": int(_dl.get("size") or 0)})
+                    except Exception:
+                        pass
+                return _dl
             if name == "browser_html":
                 return self.browser.html(str(args.get("selector") or "body"),
                                          int(args.get("max_chars") or 12000))
