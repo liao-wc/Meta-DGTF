@@ -1686,6 +1686,63 @@ async function loadDgtfAgentTrace() {
 
 
 
+
+let dgtfShellId = null;
+let dgtfShellOffset = 0;
+let dgtfShellTimer = null;
+
+async function dgtfShellPoll() {
+  if (!dgtfShellId) return;
+  try {
+    const r = await api('/api/agent/shell/read?id=' + encodeURIComponent(dgtfShellId) + '&offset=' + dgtfShellOffset);
+    if (r && r.ok) {
+      if (r.output) {
+        const out = $('#dgtf-shell-out');
+        if (out) { out.textContent += r.output; out.scrollTop = out.scrollHeight; }
+      }
+      dgtfShellOffset = r.offset || dgtfShellOffset;
+    }
+  } catch (e) { /* keep polling */ }
+}
+
+async function dgtfShellOpen() {
+  const panel = $('#dgtf-shell-panel');
+  const out = $('#dgtf-shell-out');
+  if (panel) panel.classList.remove('hidden');
+  try {
+    const r = await api('/api/agent/shell/open', {method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+    if (!r || !r.ok) { if (out) out.textContent = '打开失败：' + JSON.stringify(r && r.error || r); return; }
+    dgtfShellId = r.id; dgtfShellOffset = 0;
+    if (out) out.textContent = '$ PowerShell ' + dgtfShellId + '\n';
+    if (dgtfShellTimer) clearInterval(dgtfShellTimer);
+    dgtfShellTimer = setInterval(dgtfShellPoll, 800);
+    const st = $('#dgtf-shell-status'); if (st) st.textContent = '已连接';
+  } catch (e) { if (out) out.textContent = '打开失败：' + e.message; }
+}
+
+async function dgtfShellSend() {
+  if (!dgtfShellId) { await dgtfShellOpen(); }
+  const inp = $('#dgtf-shell-input');
+  const cmd = inp ? inp.value : '';
+  if (!cmd || !dgtfShellId) return;
+  if (inp) inp.value = '';
+  try {
+    await api('/api/agent/shell/send', {method:'POST',headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({id: dgtfShellId, command: cmd})});
+    await dgtfShellPoll();
+  } catch (e) { /* ignore */ }
+}
+
+async function dgtfShellClose() {
+  if (dgtfShellTimer) { clearInterval(dgtfShellTimer); dgtfShellTimer = null; }
+  try {
+    await api('/api/agent/shell/close', {method:'POST',headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({id: dgtfShellId})});
+  } catch (e) { /* ignore */ }
+  dgtfShellId = null;
+  const st = $('#dgtf-shell-status'); if (st) st.textContent = '已关闭';
+}
+
 async function runDgtfAgentShell() {
   const msg = $('#dgtf-agent-config-msg');
   const cmd = prompt('PowerShell 命令（单次执行，工作区根目录）：', 'Get-Location');
@@ -1941,6 +1998,16 @@ function bindDgtfAgentSessions() {
   if (schedbtn) schedbtn.addEventListener('click', loadDgtfAgentSchedules);
   const shellbtn = $('#dgtf-agent-shell');
   if (shellbtn) shellbtn.addEventListener('click', runDgtfAgentShell);
+  const shelllive = $('#dgtf-agent-shell-live');
+  if (shelllive) shelllive.addEventListener('click', dgtfShellOpen);
+  const shellopen = $('#dgtf-shell-open');
+  if (shellopen) shellopen.addEventListener('click', dgtfShellOpen);
+  const shellclose = $('#dgtf-shell-close');
+  if (shellclose) shellclose.addEventListener('click', dgtfShellClose);
+  const shellsend = $('#dgtf-shell-send');
+  if (shellsend) shellsend.addEventListener('click', dgtfShellSend);
+  const shellinput = $('#dgtf-shell-input');
+  if (shellinput) shellinput.addEventListener('keydown', function (e) { if (e.key === 'Enter') dgtfShellSend(); });
   updateDgtfNotifyButton();
   const sk = $('#dgtf-agent-skills');
   if (sk) sk.addEventListener('click', loadDgtfAgentSkills);
