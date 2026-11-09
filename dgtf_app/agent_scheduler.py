@@ -10,6 +10,7 @@ RUN_DIR = ROOT / "dgtf_memory" / "agent_schedule_runs"
 LOCK = threading.Lock()
 THREAD = None
 RUNNING = set()
+MAX_RUNNING = 3
 
 
 def _load():
@@ -45,7 +46,8 @@ def add_schedule(task, interval_seconds=3600, backend="dry",
     row = {"id": sid, "task": task[:4000], "interval_seconds": interval,
            "backend": str(backend or "dry"), "permission": str(permission or "read-only"),
            "enabled": True, "created_at": now,
-           "next_run_at": now + interval, "last_run_at": None}
+           "next_run_at": now + interval, "last_run_at": None,
+           "last_status": "", "last_run_file": ""}
     with LOCK:
         rows = _load()
         rows.append(row)
@@ -73,16 +75,31 @@ def _run_one(row):
                "--permission", str(row.get("permission") or "read-only"),
                "--max-steps", "6", "--max-tool-steps", "2",
                "--max-tokens", "20000", "--max-wall", "120"]
+        status = ""
         with out.open("w", encoding="utf-8") as fh:
             p = subprocess.Popen(cmd, cwd=str(ROOT), stdin=subprocess.DEVNULL,
                                  stdout=fh, stderr=subprocess.DEVNULL,
                                  text=True, encoding="utf-8", errors="replace")
             p.wait(timeout=180)
+        try:
+            for line in out.read_text(encoding="utf-8", errors="replace").splitlines():
+                if not line.strip():
+                    continue
+                try:
+                    ev = json.loads(line)
+                except Exception:
+                    continue
+                if ev.get("type") == "done":
+                    status = str(ev.get("status") or "")
+        except Exception:
+            pass
         with LOCK:
             rows = _load()
             for r in rows:
                 if str(r.get("id")) == sid:
                     r["last_run_at"] = time.time()
+                    r["last_status"] = status
+                    r["last_run_file"] = out.name
                     r["next_run_at"] = time.time() + max(60, int(r.get("interval_seconds") or 3600))
             _save(rows)
     except Exception:
@@ -102,6 +119,8 @@ def _loop():
                 if sid in RUNNING:
                     continue
                 if float(row.get("next_run_at") or 0) <= now:
+                    if len(RUNNING) >= MAX_RUNNING:
+                        continue
                     RUNNING.add(sid)
                     threading.Thread(target=_run_one, args=(row,), daemon=True).start()
         except Exception:
