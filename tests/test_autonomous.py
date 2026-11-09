@@ -834,6 +834,41 @@ for line in sys.stdin:
         finally:
             c.close()
 
+    def test_mcp_elicitation(self):
+        import sys
+        from meta_dgtf_agent.mcp_client import MCPClient
+        root = Path(tempfile.mkdtemp())
+        srv = root / "srv.py"
+        srv.write_text("""import sys, json
+for line in sys.stdin:
+    try: msg = json.loads(line)
+    except Exception: continue
+    mid = msg.get("id"); method = msg.get("method")
+    if method == "initialize":
+        out = {"protocolVersion": "2024-11-05", "capabilities": {"elicitation": {}}, "serverInfo": {"name": "t", "version": "1"}}
+    elif method == "tools/list":
+        out = {"tools": [{"name": "ask", "description": "", "inputSchema": {"type": "object"}}]}
+    elif method == "tools/call":
+        sys.stdout.write(json.dumps({"jsonrpc": "2.0", "id": 88, "method": "elicitation/create",
+            "params": {"message": "name?", "requestedSchema": {"type": "object"}}}) + chr(10))
+        sys.stdout.flush()
+        resp = json.loads(sys.stdin.readline())
+        out = {"content": [{"type": "text", "text": json.dumps(resp.get("result"), ensure_ascii=False)}]}
+    else:
+        out = {}
+    sys.stdout.write(json.dumps({"jsonrpc": "2.0", "id": mid, "result": out}) + chr(10))
+    sys.stdout.flush()
+""", encoding="utf-8")
+        c = MCPClient("t", [sys.executable, str(srv)], cwd=str(root),
+                      elicit_fn=lambda p: {"action": "accept", "content": {"name": "alice"}})
+        try:
+            c.start()
+            got = c.call_tool("ask", {})
+            self.assertTrue(got["ok"])
+            self.assertIn("alice", got["output"])
+        finally:
+            c.close()
+
     def test_mcp_client(self):
         import sys as _sys
         from meta_dgtf_agent.mcp_client import MCPClient
