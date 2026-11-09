@@ -1807,6 +1807,12 @@ function autoEvent(ev, box, st) {
     st.status = ev.status || st.status;
     st.calls = ev.calls || st.calls;
     st.tokens = ev.tokens || st.tokens;
+    if ((ev.changed || []).length) {
+      const lines = (ev.changed || []).map(function (x) {
+        return (x.op || 'write') + ' ' + (x.path || '');
+      });
+      autoAdd(box, 'rl-line', '变更文件：' + lines.join('; '));
+    }
   } else if (ev.type === 'log') {
     autoAdd(box, 'rl-line', ev.text || '');
   }
