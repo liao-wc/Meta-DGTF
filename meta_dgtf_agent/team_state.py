@@ -84,6 +84,16 @@ class TeamStateMachine:
                   parent=self.current_frame.fid)
         return True
 
+    def begin_round(self) -> None:
+        """开始新一轮：重置路线队列/帧栈，保留层信号与 trace。"""
+        self.frames = [RouteFrame("frame-0", "", self.target_route, "root")]
+        self._frame_seq = 0
+        self.executed = []
+        self.current_subroute = ""
+        self.pending_jump = ""
+        self.stop_reason = ""
+        self._log("round_begin", why="spiral_round")
+
     def before(self, phase: str) -> dict:
         phase = str(phase)
         if phase == "both" and not self.state.get("tension_seen")                 and not self.state.get("decision_goal"):
