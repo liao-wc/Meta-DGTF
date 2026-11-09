@@ -2028,3 +2028,10 @@ body.stage-empty main.stage{padding-bottom:20px}
 .power-menu button:hover{background:rgba(255,255,255,.10)}
 .power-menu button[data-power-action="shutdown"]:hover{background:rgba(190,40,40,.55);color:#fff}
 
+
+/* Super Agent final Markdown */
+.rl-md-head{font-weight:600;margin-bottom:6px}
+.rl-md p{margin:6px 0;line-height:1.55}
+.rl-md h1,.rl-md h2,.rl-md h3{margin:8px 0 4px}
+.rl-md pre{white-space:pre-wrap;overflow:auto;background:rgba(127,127,127,.10);padding:8px;border-radius:6px}
+.rl-md code{background:rgba(127,127,127,.14);padding:1px 4px;border-radius:4px}
