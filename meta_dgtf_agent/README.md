@@ -1,10 +1,10 @@
-# Meta-DGTF-Agent（V0.1.20 团队审批自动恢复）
+# Meta-DGTF-Agent（V0.1.21 真实 V2 团队多轮）
 
 从 V2 完全体（commit 3a9241c）抽取的 Agent 认知内核。
 
-当前版本：V0.1.20
+当前版本：V0.1.21
 
-后续版本：V0.1.21 → V0.1.22 → ……（SemVer 展示带 V）
+后续版本：V0.1.22 → V0.1.23 → ……（SemVer 展示带 V）
 
 ## 快速开始
 
@@ -198,6 +198,7 @@ meta_dgtf_agent/
 
 ~~~text
 42 tests PASS
+真实 V2 团队多轮：PASS（2 轮 / 4 calls / 961 tokens）
 团队评测：3/3 PASS
 状态机 + 真实 V2：PASS（2 calls / 506 tokens）
 dry-run evals：3/3 PASS

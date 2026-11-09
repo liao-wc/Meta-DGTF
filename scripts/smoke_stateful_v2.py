@@ -34,14 +34,18 @@ def main() -> int:
                           use_v1_prompts=False)
     adapter = V2StandaloneExecutorAdapter(ex, {"0": 1, "1": 1,
                                                "both": 1, "all": 1})
+    _rounds = max(1, int(os.getenv("DGTF_SMOKE_ROUNDS", "1") or 1))
     with tempfile.TemporaryDirectory() as td:
         team = StatefulChainTeam(
             {p: adapter for p in ("0", "1", "both", "all")},
+            rounds=_rounds,
             checkpoint_path=Path(td) / "chain.json",
         )
         out = team.run("1+1等于几？")
     print(json.dumps({
         "ok": out["total"].get("status") == "done",
+        "rounds": out.get("rounds"),
+        "round_index": out.get("round_index"),
         "chain_order": out["chain_order"],
         "executed": out["state_machine"].get("executed"),
         "status": out["total"].get("status"),
