@@ -571,6 +571,10 @@ def agent_stats(limit: int = 50) -> dict:
             "cost_cny": round(tokens / 1000000.0 * _price, 4),
             "cost_trend": [{"day": k, "cost_cny": v}
                            for k, v in sorted(_trend.items())],
+            "active_days": len(_trend),
+            "best_day": (max(_trend.items(), key=lambda kv: kv[1])[0]
+                         if _trend else ""),
+            "cost_per_done": round((tokens / 1000000.0 * _price) / max(1, len(done)), 4),
             "cache_by_tool": cache_tools,
             "recent": rows[:20]}
 
