@@ -1776,7 +1776,9 @@ async function loadDgtfAgentSchedules() {
     let rows = d.schedules || [];
     let text = '定时任务（' + rows.length + '）：\n' + rows.map(function (s) {
       return (s.id || '') + ' | ' + (s.interval_seconds || 0) + 's | ' + (s.enabled ? 'on' : 'off')
-        + ' | ' + (s.last_status || '-') + ' | ' + String(s.task || '').slice(0, 60);
+        + ' | ' + (s.last_status || '-')
+        + (s.last_error ? (' | err=' + String(s.last_error).replace(/\s+/g, ' ').slice(0, 80)) : '')
+        + ' | ' + String(s.task || '').slice(0, 60);
     }).join('\n');
     const task = prompt(text + '\n\n新增任务（留空只查看/删除）：');
     if (task) {
