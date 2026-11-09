@@ -43,6 +43,51 @@ def _clip(s, n=4000):
     return s if len(s) <= n else s[:n] + "…<truncated>"
 
 
+class ShellJob:
+    """Background shell process with a reader thread and bounded output."""
+
+    def __init__(self, cmd, cwd, env=None):
+        from collections import deque
+        import threading
+        self.cmd = str(cmd)
+        self.lines = deque(maxlen=2000)
+        self.proc = subprocess.Popen(
+            self.cmd, cwd=str(cwd), shell=True, stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT, text=True, encoding="utf-8",
+            errors="replace", env=env or dict(os.environ))
+        self._thread = threading.Thread(target=self._reader, daemon=True)
+        self._thread.start()
+
+    def _reader(self):
+        try:
+            for line in self.proc.stdout:
+                self.lines.append(line)
+        except Exception:
+            pass
+
+    def snapshot(self):
+        return "".join(self.lines)[-12000:]
+
+    def running(self):
+        return self.proc.poll() is None
+
+    def stop(self):
+        if self.running():
+            try:
+                self.proc.terminate()
+                self.proc.wait(timeout=3)
+            except Exception:
+                try:
+                    self.proc.kill()
+                except Exception:
+                    pass
+        try:
+            if self.proc.stdout:
+                self.proc.stdout.close()
+        except Exception:
+            pass
+
+
 class BrowserSession:
     """Lazy persistent headless Edge session for one sub-agent."""
 
@@ -127,6 +172,7 @@ class WorkspaceTools:
         self.changed = changed if changed is not None else []
         self.external_tools = dict(external_tools or {})
         self.browser = BrowserSession()
+        self.shell_jobs = {}
         self.calls = 0
 
     def _ask(self, tool, args):
@@ -187,8 +233,19 @@ class WorkspaceTools:
                 "name": "run_shell", "description": "在工作区运行命令（需写权限，禁止 push/reset）",
                 "parameters": {"type": "object", "properties": {
                     "command": {"type": "string"},
-                    "timeout": {"type": "integer", "description": "秒，默认 60"}},
+                    "timeout": {"type": "integer", "description": "秒，默认 60"},
+                    "background": {"type": "boolean", "description": "后台运行，返回 job_id"}},
                     "required": ["command"]}}},
+            {"type": "function", "function": {
+                "name": "shell_output", "description": "读取后台命令输出",
+                "parameters": {"type": "object", "properties": {
+                    "job_id": {"type": "string"},
+                    "wait_seconds": {"type": "integer", "description": "最多等待秒数，默认 1"}},
+                    "required": ["job_id"]}}},
+            {"type": "function", "function": {
+                "name": "shell_stop", "description": "停止后台命令",
+                "parameters": {"type": "object", "properties": {
+                    "job_id": {"type": "string"}}, "required": ["job_id"]}}},
             {"type": "function", "function": {
                 "name": "update_plan", "description": "更新任务计划清单（只在当前运行内记录，不写文件）",
                 "parameters": {"type": "object", "properties": {
@@ -245,6 +302,10 @@ class WorkspaceTools:
                 return self._search(args)
             if name == "run_shell":
                 return self._shell(args)
+            if name == "shell_output":
+                return self._shell_output(args)
+            if name == "shell_stop":
+                return self._shell_stop(args)
             if name == "update_plan":
                 return self._update_plan(args)
             if name == "browser_navigate":
@@ -413,12 +474,55 @@ class WorkspaceTools:
         env = dict(os.environ)
         env.setdefault("PYTHONUTF8", "1")
         env.setdefault("PYTHONIOENCODING", "utf-8")
-        r = subprocess.run(cmd, cwd=str(self.root), shell=True,
-                           capture_output=True, text=True,
-                           encoding="utf-8", errors="replace", timeout=timeout, env=env)
+        if bool(args.get("background")):
+            job = ShellJob(cmd, self.root, env)
+            jid = "sh-%d" % int(time.time() * 1000)
+            self.shell_jobs[jid] = job
+            return {"ok": True, "output": "started", "job_id": jid}
+        try:
+            r = subprocess.run(cmd, cwd=str(self.root), shell=True,
+                               capture_output=True, text=True,
+                               encoding="utf-8", errors="replace",
+                               timeout=timeout, env=env)
+        except subprocess.TimeoutExpired:
+            return {"ok": False, "error": "shell_timeout",
+                    "hint": "可用 background=true 启动长任务"}
         out = (r.stdout or "") + (("\n[stderr]\n" + r.stderr) if r.stderr else "")
         return {"ok": r.returncode == 0, "output": _clip(out, 8000),
                 "returncode": r.returncode}
+
+    def _shell_output(self, args):
+        jid = str(args.get("job_id") or "")
+        job = self.shell_jobs.get(jid)
+        if job is None:
+            return {"ok": False, "error": "job_not_found"}
+        wait = max(0, min(10, int(args.get("wait_seconds") or 1)))
+        deadline = time.time() + wait
+        while job.running() and time.time() < deadline:
+            time.sleep(0.1)
+        return {"ok": True, "output": job.snapshot(),
+                "running": job.running(),
+                "returncode": None if job.running() else job.proc.returncode}
+
+    def _shell_stop(self, args):
+        jid = str(args.get("job_id") or "")
+        job = self.shell_jobs.pop(jid, None)
+        if job is None:
+            return {"ok": False, "error": "job_not_found"}
+        job.stop()
+        return {"ok": True, "output": "stopped", "job_id": jid}
+
+    def close(self):
+        for job in list(self.shell_jobs.values()):
+            try:
+                job.stop()
+            except Exception:
+                pass
+        self.shell_jobs.clear()
+        try:
+            self.browser.close()
+        except Exception:
+            pass
 
     def _update_plan(self, args):
         steps = args.get("steps") or []
@@ -677,7 +781,7 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
     finally:
         for _ex in phase_execs.values():
             try:
-                _ex.tools.browser.close()
+                _ex.tools.close()
             except Exception:  # noqa: BLE001
                 pass
     total = out.get("total") or {}
