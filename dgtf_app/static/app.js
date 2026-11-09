@@ -1774,7 +1774,9 @@ async function loadDgtfAgentSchedules() {
     let d = await api('/api/agent/schedules');
     if (!d || !d.ok) { if (msg) msg.textContent = '定时任务读取失败：' + JSON.stringify(d && d.error || d); return; }
     let rows = d.schedules || [];
-    let text = '定时任务（' + rows.length + '）：\n' + rows.map(function (s) {
+    const bad = rows.filter(function (s) { return s.last_error || (s.last_status && s.last_status !== 'done'); });
+    const warn = bad.length ? ('⚠ ' + bad.length + ' 个定时任务异常\n') : '';
+    let text = warn + '定时任务（' + rows.length + '）：\n' + rows.map(function (s) {
       return (s.id || '') + ' | ' + (s.interval_seconds || 0) + 's | ' + (s.enabled ? 'on' : 'off')
         + ' | ' + (s.last_status || '-')
         + (s.last_error ? (' | err=' + String(s.last_error).replace(/\s+/g, ' ').slice(0, 80)) : '')
