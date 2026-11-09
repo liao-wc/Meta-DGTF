@@ -37,11 +37,14 @@ class V2StandaloneExecutorAdapter:
         rounds = int(self.rounds.get(step.step_id, 1) or 1)
         ctx = {"question": state.goal.question, "carry": list(state.carry),
                "state": state}
+        _llm = getattr(self.executor, "llm", None)
+        _t0 = int(getattr(_llm, "total_tokens", 0) or 0)
         raw = self.executor.execute(step.step_id, rounds, ctx)
-        return _from_v2(step, raw)
+        _t1 = int(getattr(_llm, "total_tokens", 0) or 0)
+        return _from_v2(step, raw, max(0, _t1 - _t0))
 
 
-def _from_v2(step: AgentStep, raw: Any) -> StepResult:
+def _from_v2(step: AgentStep, raw: Any, tokens: int = 0) -> StepResult:
     if isinstance(raw, StepResult):
         return raw
     if not isinstance(raw, dict):
@@ -77,7 +80,7 @@ def _from_v2(step: AgentStep, raw: Any) -> StepResult:
     signal["v2_keys"] = sorted(raw.keys())[:30]
     return StepResult(step_id=step.step_id, ok=bool(summary or evidence),
                       summary=summary[:4000], evidence=evidence,
-                      carry=carry, stop=stop, data=signal)
+                      carry=carry, stop=stop, data=signal, tokens=int(tokens or 0))
 
 
 class LLMStepExecutor:
@@ -110,6 +113,7 @@ class LLMStepExecutor:
             carry=[str(x)[:160] for x in (obj.get("carry") or [])[:6]],
             stop=bool(obj.get("stop")),
             data=dict(obj.get("data") or {}),
+            tokens=int(obj.get("tokens") or 0),
         )
 
 

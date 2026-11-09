@@ -101,6 +101,7 @@ class AgentKernel:
                 return state
             state.outcomes.append(result)
             state.calls += 1
+            state.tokens += int(getattr(result, "tokens", 0) or 0)
             state.carry = list(decision.carry or result.carry or [])
             self.memory.remember(step, result)
             self.events.append(state, "step_end", step=step.step_id,

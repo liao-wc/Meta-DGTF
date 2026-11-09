@@ -62,6 +62,19 @@ class TestTeam(unittest.TestCase):
         self.assertTrue(any(x["action"] == "frame_exit" for x in sm["trace"]))
         self.assertGreaterEqual(len(out["chain_order"]), 3)
 
+    def test_stateful_token_budget(self):
+        class T:
+            def execute(self, step, state):
+                from meta_dgtf_agent.contracts import StepResult
+                return StepResult(step.step_id, True, summary="ok",
+                                  tokens=10, data={})
+
+        ex = {p: T() for p in ("0", "1", "both", "all")}
+        out = StatefulChainTeam(ex, max_tokens=15).run("token测试")
+        self.assertEqual(out["total"]["status"], "blocked")
+        self.assertEqual(out["total"]["stop_reason"], "token_budget")
+        self.assertGreaterEqual(len(out["total"]["steps"]), 2)
+
     def test_stateful_wall_timeout(self):
         import time
 

@@ -1,10 +1,10 @@
-# Meta-DGTF-Agent（V0.1.12 团队硬门禁）
+# Meta-DGTF-Agent（V0.1.13 Token / 成本硬门禁）
 
 从 V2 完全体（commit 3a9241c）抽取的 Agent 认知内核。
 
-当前版本：V0.1.12
+当前版本：V0.1.13
 
-后续版本：V0.1.13 → V0.1.14 → ……（SemVer 展示带 V）
+后续版本：V0.1.14 → V0.1.15 → ……（SemVer 展示带 V）
 
 ## 快速开始
 
@@ -186,6 +186,7 @@ meta_dgtf_agent/
 ├─ server.py         HTTP + Web
 ├─ client.py         DSH/App 客户端
 ├─ team.py           V1链式 / 状态机 / 四子+总 / 同构\n├─ team_state.py     状态机 + 目标路线 + 子路线 + 父子帧
+├─ synthesis.py      四子结果汇总 / 裁决
 ├─ synthesis.py      四子结果汇总 / 裁决\n├─ scripts/smoke_stateful_v2.py 真实 V2 状态机 smoke
 ├─ web/index.html    异步页面
 ├─ adapters/
@@ -196,7 +197,7 @@ meta_dgtf_agent/
 ## 测试
 
 ~~~text
-34 tests PASS
+35 tests PASS
 团队评测：3/3 PASS
 状态机 + 真实 V2：PASS（2 calls / 506 tokens）
 dry-run evals：3/3 PASS

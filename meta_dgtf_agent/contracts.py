@@ -50,6 +50,7 @@ class StepResult:
     carry: list[str] = field(default_factory=list)
     stop: bool = False
     data: dict = field(default_factory=dict)
+    tokens: int = 0
 
 
 @dataclass

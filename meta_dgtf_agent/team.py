@@ -177,13 +177,14 @@ class StatefulChainTeam:
 
     def __init__(self, phase_executors: dict, route=None, max_steps: int = 16,
                  target_route=None, subroutes=None, checkpoint_path=None,
-                 max_wall_seconds: float = 0.0):
+                 max_wall_seconds: float = 0.0, max_tokens: int = 0):
         self.phase_executors = dict(phase_executors or {})
         self.route = list(route or ("0", "1", "both", "all"))
         self.target_route = list(target_route or self.route)
         self.subroutes = subroutes
         self.max_steps = max(1, int(max_steps or 16))
         self.max_wall_seconds = max(0.0, float(max_wall_seconds or 0))
+        self.max_tokens = max(0, int(max_tokens or 0))
         from pathlib import Path
         self.checkpoint_path = Path(checkpoint_path) if checkpoint_path else None
 
@@ -260,9 +261,15 @@ class StatefulChainTeam:
                 res = ex.execute(step, state)
             sm.after(phase, res)
             state.outcomes.append(res)
+            state.tokens += int(getattr(res, "tokens", 0) or 0)
             state.carry = list(getattr(res, "carry", None) or [])
             state.current_index = len(state.outcomes)
             self._save(question, state, sm)
+            if self.max_tokens and state.tokens >= self.max_tokens:
+                state.status = AgentStatus.BLOCKED
+                state.stop_reason = "token_budget"
+                self._save(question, state, sm)
+                break
             if self.max_wall_seconds and (_time.time() - _t0) >= self.max_wall_seconds:
                 state.status = AgentStatus.BLOCKED
                 state.stop_reason = "wall_timeout"
