@@ -112,6 +112,9 @@ class TestAutonomous(unittest.TestCase):
             read = tools.call("browser_read", {})
             self.assertTrue(read["ok"])
             self.assertIn("clicked", read["output"])
+            shot = tools.call("browser_screenshot", {})
+            self.assertTrue(shot["ok"])
+            self.assertTrue(str(shot.get("image") or "").startswith("data:image/png;base64,"))
         finally:
             tools.browser.close()
 

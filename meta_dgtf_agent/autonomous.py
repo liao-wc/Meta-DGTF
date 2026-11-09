@@ -153,6 +153,16 @@ class BrowserSession:
             return {"ok": False, "error": "browser_not_open"}
         return self._state(max_chars)
 
+    def screenshot(self):
+        drv = self._ensure()
+        try:
+            b64 = drv.get_screenshot_as_base64()
+            return {"ok": True, "output": "screenshot",
+                    "image": "data:image/png;base64," + str(b64),
+                    "url": drv.current_url, "title": (drv.title or "")[:200]}
+        except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+
     def close(self):
         d, self.drv = self.drv, None
         if d is not None:
@@ -283,6 +293,9 @@ class WorkspaceTools:
                     "url": {"type": "string"},
                     "max_chars": {"type": "integer", "description": "默认 8000"}}}}},
             {"type": "function", "function": {
+                "name": "browser_screenshot", "description": "截取当前网页画面（返回 App 可显示图片）",
+                "parameters": {"type": "object", "properties": {}}}},
+            {"type": "function", "function": {
                 "name": "web_search", "description": "联网搜索最新信息（只读）",
                 "parameters": {"type": "object", "properties": {
                     "query": {"type": "string"},
@@ -331,6 +344,8 @@ class WorkspaceTools:
                 return self.browser.type(args.get("selector") or "",
                                          args.get("text") or "",
                                          bool(args.get("submit")))
+            if name == "browser_screenshot":
+                return self.browser.screenshot()
             if name == "browser_read":
                 u = str(args.get("url") or "").strip()
                 if u:
@@ -761,6 +776,7 @@ class AutonomousPhaseExecutor:
                 self.emit({"type": "tool_result", "phase": phase, "tool": name,
                            "ok": bool(out.get("ok")), "output": _clip(out.get("output", ""), 4000),
                            "error": _clip(out.get("error", ""), 800),
+                           "image": (out.get("image") or "")[:1200000],
                            "call_id": call_id})
                 messages.append({"role": "tool", "tool_call_id": call_id,
                                  "content": json.dumps(out, ensure_ascii=False)[:8000]})
