@@ -1609,6 +1609,55 @@ async function saveDgtfAgentConfig() {
   }
 }
 
+
+async function loadDgtfAgentSessions() {
+  const sel = $('#dgtf-agent-session');
+  if (!sel) return;
+  try {
+    const d = await api('/api/agent/sessions');
+    const rows = (d && d.sessions) || [];
+    const current = dgtfAgentSession || (function () {
+      try { return localStorage.getItem('dgtf_agent_session') || ''; } catch (_) { return ''; }
+    })();
+    sel.innerHTML = '<option value="">新会话</option>';
+    rows.forEach(function (x) {
+      const opt = document.createElement('option');
+      opt.value = x.id;
+      const label = (x.last_task || x.id).slice(0, 60);
+      opt.textContent = label + ' · ' + (x.n || 0) + ' 轮';
+      if (x.id === current) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    if (current) {
+      dgtfAgentSession = current;
+      sel.value = current;
+    }
+  } catch (_) {}
+}
+
+function bindDgtfAgentSessions() {
+  const sel = $('#dgtf-agent-session');
+  if (sel) sel.addEventListener('change', function () {
+    const sid = sel.value || '';
+    dgtfAgentSession = sid;
+    try {
+      if (sid) localStorage.setItem('dgtf_agent_session', sid);
+      else localStorage.removeItem('dgtf_agent_session');
+    } catch (_) {}
+    const m = $('#dgtf-agent-config-msg');
+    if (m) m.textContent = sid ? ('会话：' + sid) : '新会话';
+  });
+  const nb = $('#dgtf-agent-new-session');
+  if (nb) nb.addEventListener('click', function () {
+    dgtfAgentSession = '';
+    try { localStorage.removeItem('dgtf_agent_session'); } catch (_) {}
+    if (sel) sel.value = '';
+    const m = $('#dgtf-agent-config-msg');
+    if (m) m.textContent = '新会话';
+  });
+  loadDgtfAgentSessions();
+}
+
 function initDgtfAgentConfig() {
   const btn = $('#dgtf-agent-config-btn');
   const box = $('#dgtf-agent-config-box');
@@ -1617,12 +1666,14 @@ function initDgtfAgentConfig() {
     btn.classList.toggle('on', !hidden);
     if (!hidden) {
       loadDgtfAgentConfig(true).then(fillDgtfAgentConfig);
+      loadDgtfAgentSessions();
       const m = $('#dgtf-agent-config-msg');
       if (m) m.textContent = '配置已载入';
     }
   });
   const save = $('#dgtf-agent-config-save');
   if (save) save.addEventListener('click', saveDgtfAgentConfig);
+  bindDgtfAgentSessions();
   loadDgtfAgentConfig(true).then(fillDgtfAgentConfig).catch(function () { fillDgtfAgentConfig(); });
 }
 
@@ -1803,6 +1854,8 @@ async function startAutonomousRun(question, cfg) {
         if (st.sessionId) {
           dgtfAgentSession = st.sessionId;
           try { localStorage.setItem('dgtf_agent_session', dgtfAgentSession); } catch (_) {}
+          const ss = $('#dgtf-agent-session');
+          if (ss) ss.value = dgtfAgentSession;
         }
         if (st.runId) dgtfAgentRunId = st.runId;
         if (meta) meta.textContent = 'DGTF-Agent · 自主 · ' + (st.status || 'running')

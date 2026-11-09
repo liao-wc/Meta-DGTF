@@ -222,6 +222,31 @@ def save_session(sid: str, history: list) -> None:
         pass
 
 
+def list_sessions(limit: int = 20) -> list:
+    import json
+    rows = []
+    try:
+        if not SESSION_DIR.is_dir():
+            return []
+        for p in SESSION_DIR.glob("*.json"):
+            try:
+                hist = json.loads(p.read_text(encoding="utf-8"))
+                if not isinstance(hist, list) or not hist:
+                    continue
+                last = hist[-1] if isinstance(hist[-1], dict) else {}
+                rows.append({"id": p.stem,
+                             "updated_at": p.stat().st_mtime,
+                             "n": len(hist),
+                             "last_task": str(last.get("task") or "")[:200],
+                             "last_final": str(last.get("final") or "")[:300]})
+            except Exception:  # noqa: BLE001
+                continue
+    except Exception:  # noqa: BLE001
+        return []
+    rows.sort(key=lambda x: x.get("updated_at") or 0, reverse=True)
+    return rows[:max(1, min(100, int(limit or 20)))]
+
+
 def cancel_autonomous(key: str) -> bool:
     key = str(key or "")
     with _AUTO_LOCK:
@@ -319,6 +344,11 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = ""):
                 proc.kill()
             except Exception:  # noqa: BLE001
                 pass
+        try:
+            if proc is not None and proc.stdout is not None:
+                proc.stdout.close()
+        except Exception:  # noqa: BLE001
+            pass
         if final_text:
             history.append({"task": task, "final": final_text,
                             "ts": time.time(), "session_id": sid})
