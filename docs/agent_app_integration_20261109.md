@@ -110,7 +110,7 @@ python -m unittest dgtf_app.test_agent_console -v
 
 ~~~text
 GET /api/health             200
-GET /api/agent/team/health  200 version=V0.10.10
+GET /api/agent/team/health  200 version=V0.10.11
 GET /api/agent/config       200
 GET /                       200 含 pill-dgtf-agent 与 dgtf-agent-config-btn
 ~~~
@@ -212,6 +212,8 @@ Super Agent 变更文件为 png/jpg/webp/gif 时，App 对话页直接内联预�
 Super Agent 完成时，对话页提供「导出工具明细」，下载本次 tool_call/tool_result（含 phase、args、ok、cached、output）JSON。
 
 ## 写任务可靠性
+
+写意图任务若没有任何文件变更，done 强制 blocked/warning=write_not_executed，避免假成功。
 
 严格输出任务（只回答/只输出）会触发答案格式修复；真实替换用例最终仅输出 ok，复核通过，tokens 20180（docs/strict_output_e2e_latest.json）。
 
