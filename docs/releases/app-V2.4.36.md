@@ -2,13 +2,13 @@
 
 ## 主题
 
-App 内增加持久 PowerShell 交互终端。
+持久 PowerShell 终端后端 API（App UI 面板暂缓，单次终端保留）。
 
 ## 改动
 
 - dgtf_app/interactive_shell.py：每会话独立 PowerShell 进程 + 读取线程。
 - API：shell/open、shell/send、shell/read、shell/close。
-- App「交互」面板：输出区、命令输入、打开/关闭/发送。
+- App 暂不暴露持久面板；后端 API 已完成。
 - 最多 5 个会话；单次输出 20 万字符上限。
 
 ## 验证
