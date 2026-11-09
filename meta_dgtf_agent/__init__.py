@@ -12,6 +12,7 @@ from .sandbox import SafeToolRegistry, ToolPermissionPolicy
 from .scheduler import AgentPlan, Budget
 from .service import AgentService
 from .state import AgentState
+from .version import VERSION
 
 __all__ = [
     "AgentGoal", "AgentStatus", "AgentStep", "GuardDecision", "Memory",
@@ -19,5 +20,5 @@ __all__ = [
     "ToolSpec", "Phase", "AgentKernel", "AgentPlan", "Budget", "AgentState",
     "OutputComposer", "LLMStepExecutor", "ToolStepExecutor",
     "V2StandaloneExecutorAdapter", "OpenAICompatibleClient",
-    "SafeToolRegistry", "ToolPermissionPolicy", "AgentService", "AgentClient",
+    "SafeToolRegistry", "ToolPermissionPolicy", "AgentService", "AgentClient", "VERSION",
 ]

@@ -49,7 +49,9 @@ class TestServer(unittest.TestCase):
 
     def test_client_roundtrip(self):
         c = AgentClient("http://127.0.0.1:%s" % self.port)
-        self.assertTrue(c.health()["ok"])
+        h = c.health()
+        self.assertTrue(h["ok"])
+        self.assertEqual(h["version"], "V0.1.2")
         job = c.run("客户端测试")
         self.assertEqual(job["status"], "done")
         self.assertEqual(job["report"]["status"], "done")

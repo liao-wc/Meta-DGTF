@@ -12,8 +12,7 @@ from urllib.parse import parse_qs, urlparse
 from .approvals import ApprovalStore
 from .jobs import AgentJobManager
 from .service import AgentService
-
-VERSION = "1.1.0"
+from .version import VERSION
 WEB_INDEX = Path(__file__).resolve().parent / "web" / "index.html"
 
 

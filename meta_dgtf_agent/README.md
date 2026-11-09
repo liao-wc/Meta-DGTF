@@ -1,6 +1,10 @@
-# Meta-DGTF-Agent（v1.2 审批自动恢复）
+# Meta-DGTF-Agent（V0.1.2 审批自动恢复）
 
 从 V2 完全体（commit 3a9241c）抽取的 Agent 认知内核。
+
+当前版本：V0.1.2
+
+后续版本：V0.1.3 → V0.1.4 → ……（SemVer 展示带 V）
 
 ## 快速开始
 
@@ -123,7 +127,7 @@ meta_dgtf_agent/
 ## 测试
 
 ~~~text
-23 tests PASS
+25 tests PASS
 dry-run evals：3/3 PASS
 真实 V2 单层：PASS
 真实 Agent + V2 四阶段：PASS
