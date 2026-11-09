@@ -314,6 +314,16 @@ class TestAutonomous(unittest.TestCase):
         self.assertIn("os", out["output"])
         self.assertGreater(out["output"]["disk_total_gb"], 0)
 
+    def test_yaml_read_write(self):
+        root = Path(tempfile.mkdtemp())
+        tools = WorkspaceTools(root, "workspace-write")
+        out = tools.call("write_yaml", {"path": "a.yaml", "data": {"name": "dgtf", "n": 3}})
+        self.assertTrue(out["ok"])
+        got = tools.call("read_yaml", {"path": "a.yaml"})
+        self.assertTrue(got["ok"])
+        self.assertEqual(got["output"]["name"], "dgtf")
+        self.assertEqual(got["output"]["n"], 3)
+
     def test_write_json_csv(self):
         root = Path(tempfile.mkdtemp())
         tools = WorkspaceTools(root, "workspace-write")
