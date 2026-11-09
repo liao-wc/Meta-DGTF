@@ -306,6 +306,17 @@ class TestAutonomous(unittest.TestCase):
         self.assertIn("os", out["output"])
         self.assertGreater(out["output"]["disk_total_gb"], 0)
 
+    def test_write_json_csv(self):
+        root = Path(tempfile.mkdtemp())
+        tools = WorkspaceTools(root, "workspace-write")
+        j = tools.call("write_json", {"path": "a.json", "data": {"x": 1, "名": "值"}})
+        self.assertTrue(j["ok"])
+        self.assertIn("\"名\"", (root / "a.json").read_text(encoding="utf-8"))
+        c = tools.call("write_csv", {"path": "a.csv", "headers": ["id", "name"],
+                                     "rows": [[1, "a"], [2, "b"]]})
+        self.assertTrue(c["ok"])
+        self.assertIn("id,name", (root / "a.csv").read_text(encoding="utf-8"))
+
     def test_create_archive(self):
         root = Path(tempfile.mkdtemp())
         (root / "a.txt").write_text("a", encoding="utf-8")
