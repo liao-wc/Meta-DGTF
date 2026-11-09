@@ -36,8 +36,17 @@
    "failed": 0,
    "wall_s": 4.722,
    "note": "request_queue_size=256 修复后 64/64 PASS"
+  },
+  {
+   "sessions": 128,
+   "passed": 128,
+   "failed": 0,
+   "wall_s": 9.052,
+   "max_rss_mb": 128.4,
+   "cpu_s": 2.25,
+   "note": "request_queue_size=256 修复后 128/128 PASS"
   }
  ],
- "stable_limit": 64,
- "note": "request_queue_size=256 修复后 64 会话全部通过；稳定上限提升到 64。"
+ "stable_limit": 128,
+ "note": "request_queue_size=256 修复后 64/64 与 128/128 均通过；当前最高验证 128。"
 }
