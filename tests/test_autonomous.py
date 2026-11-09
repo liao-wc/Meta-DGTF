@@ -243,6 +243,20 @@ class TestAutonomous(unittest.TestCase):
         self.assertEqual(out["count"], 3)
         self.assertTrue(all(x["answer"].startswith("answer:") for x in out["output"]))
 
+    def test_interactive_shell(self):
+        root = Path(tempfile.mkdtemp())
+        tools = WorkspaceTools(root, "workspace-write")
+        out = tools.call("shell_open", {"command": "python -u -i"})
+        self.assertTrue(out["ok"])
+        sid = out["session_id"]
+        try:
+            tools.call("shell_read", {"session_id": sid, "wait_seconds": 1.0})
+            self.assertTrue(tools.call("shell_send", {"session_id": sid, "text": "print(6*7)"})["ok"])
+            got = tools.call("shell_read", {"session_id": sid, "wait_seconds": 1.0})
+            self.assertIn("42", got["output"])
+        finally:
+            tools.call("shell_close", {"session_id": sid})
+
     def test_list_shell_jobs(self):
         root = Path(tempfile.mkdtemp())
         tools = WorkspaceTools(root, "workspace-write")
