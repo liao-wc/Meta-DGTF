@@ -155,6 +155,15 @@ GET /api/agent/sessions/<id>/trace
 → App「载入历史」按钮回放阶段/工具/最终答案
 ~~~
 
+## App 附件接入 Super Agent
+
+~~~text
+回形针导入文件 → dgtf_app/anchors/<file>
+→ 选中 Super Agent 发送
+→ 任务自动附加【App 附件】路径列表
+→ Agent 可用 read_file / read_docx / read_xlsx / read_pptx 读取
+~~~
+
 ## 会话历史回放 E2E
 
 ~~~text
