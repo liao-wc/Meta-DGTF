@@ -1,10 +1,10 @@
-# Meta-DGTF-Agent（V0.7.0 Super Agent（技能目录 + CSV/JSON + write_pdf + write_pptx + write_xlsx + write_docx + Reasoner 思考模式 + 推理模式 + 工具步数/复核开关 + find_files + MCP 审批 + 文件变更备份/回滚 + PDF 读取 + App 模型/统计显示 + pptx 读取 + 浏览器截图 + docx/xlsx 读取 + MCP resources/prompts + 后台 shell + 浏览器交互 + 最终复核 + 任务计划 + 长会话记忆 + 四子 Agent + 总控 + 审批 + diff））
+# Meta-DGTF-Agent（V0.7.1 Super Agent（技能提示 + App 技能列表 + CSV/JSON + write_pdf + write_pptx + write_xlsx + write_docx + Reasoner 思考模式 + 推理模式 + 工具步数/复核开关 + find_files + MCP 审批 + 文件变更备份/回滚 + PDF 读取 + App 模型/统计显示 + pptx 读取 + 浏览器截图 + docx/xlsx 读取 + MCP resources/prompts + 后台 shell + 浏览器交互 + 最终复核 + 任务计划 + 长会话记忆 + 四子 Agent + 总控 + 审批 + diff））
 
 从 V2 完全体（commit 3a9241c）抽取的 Agent 认知内核。
 
-当前版本：V0.7.0
+当前版本：V0.7.1
 
-后续版本：V0.7.1 → V0.7.2 → ……（SemVer 展示带 V）
+后续版本：V0.7.2 → V0.7.3 → ……（SemVer 展示带 V）
 
 ## 快速开始
 
