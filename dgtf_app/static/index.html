@@ -381,13 +381,25 @@
       </div>
       <div class="searchbar tight dsh-agent-cfg hidden" id="dgtf-agent-config-box">
         <span class="muted">DGTF-Agent 配置</span>
+        <select class="pill dsh-sel" id="dgtf-agent-mode" data-tip="autonomous=通用自主 Agent；team=四子 Agent 单轮团队">
+          <option value="autonomous">模式：自主 Agent</option>
+          <option value="team">模式：四子团队</option>
+        </select>
         <select class="pill dsh-sel" id="dgtf-agent-backend" data-tip="dry=本地骨架自检；v2=真实 V2 + LLM">
           <option value="dry">后端：dry</option>
           <option value="v2">后端：v2</option>
         </select>
+        <select class="pill dsh-sel" id="dgtf-agent-permission" data-tip="自主 Agent 工具权限">
+          <option value="read-only">权限：只读</option>
+          <option value="workspace-write">权限：工作区读写</option>
+          <option value="danger-full-access">权限：完全访问（危险）</option>
+        </select>
+        <span class="chip">步数</span>
+        <input id="dgtf-agent-max-steps" class="pill dsh-sel" type="number" min="1" max="32" step="1"
+               value="8" data-tip="自主 Agent 最大阶段步数">
         <span class="chip">轮次</span>
         <input id="dgtf-agent-rounds" class="pill dsh-sel" type="number" min="1" max="6" step="1"
-               value="1" data-tip="团队轮次 1–6">
+               value="1" data-tip="团队模式轮次 1–6">
         <span class="chip">Token 上限</span>
         <input id="dgtf-agent-max-tokens" class="pill dsh-sel" type="number" min="0" step="1000"
                value="80000" data-tip="单次 token 上限；0=不设上限">

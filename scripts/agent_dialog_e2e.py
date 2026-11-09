@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import time
 from pathlib import Path
 
 from selenium import webdriver
@@ -70,12 +71,13 @@ def main() -> int:
         q.send_keys("1+1等于几？")
         d.execute_script("document.querySelector('#run-btn').click()")
         WebDriverWait(d, 45).until(lambda x: "DGTF-Agent" in x.find_element(By.ID, "runlog-body").text)
-        WebDriverWait(d, 45).until(lambda x: ("层摘要" in x.find_element(By.ID, "runlog-body").text)
-                                   or ("运行失败" in x.find_element(By.ID, "runlog-body").text))
+        WebDriverWait(d, 60).until(lambda x: ("阶段 0" in x.find_element(By.ID, "runlog-body").text)
+                                   or ("自主 Agent 失败" in x.find_element(By.ID, "runlog-body").text))
+        time.sleep(2)
         text = d.find_element(By.ID, "runlog-body").text
-        step("dialog_output", ("层摘要" in text) or ("状态：" in text), text[:700])
-        if "运行失败" in text:
-            raise AssertionError("agent_run_failed: " + text[:500])
+        step("dialog_output", ("阶段 0" in text) and ("最终答案" in text or "dry 自主 Agent" in text),
+             text[:900])
+        step("tool_event_visible", ("list_files" in text) or ("read_file" in text), text[:500])
         d.execute_script("openSheet('view-agent')")
         WebDriverWait(d, 15).until(EC.visibility_of_element_located((By.ID, "view-agent")))
         collapsed = d.execute_script(

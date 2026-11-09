@@ -96,6 +96,9 @@ class TeamStateMachine:
 
     def before(self, phase: str) -> dict:
         phase = str(phase)
+        if self.policy == "autonomous":
+            self._log("run", phase, "autonomous_policy")
+            return {"action": "run", "why": "autonomous_policy"}
         if phase == "both" and not self.state.get("tension_seen")                 and not self.state.get("decision_goal"):
             why = "无张力信号，状态机跳过 both"
             self._log("skip", phase, why)
