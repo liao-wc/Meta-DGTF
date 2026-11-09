@@ -1,3 +1,9 @@
+【App 2.4.4（2026-11-10，PATCH · 下载内容预览）】
+【主题】App 2.4.3 → 2.4.4：浏览器下载文本可在 changed 列表直接查看。
+【改动】download 文本文件「查看内容」；txt/md/json/csv/log/yaml；最多 4000 字符；展开/收起。
+【验证】App 版本一致性 PASS；App 全量检查 PASS；Super Agent E2E 8/8；Agent 93 PASS。
+【回滚】移除查看内容按钮；缓存串回退 2.4.3。
+
 【App 2.4.3（2026-11-10，PATCH · 并发监听队列）】
 【主题】App 2.4.2 → 2.4.3：修复 64 并发流式会话连接拒绝；request_queue_size=256。
 【改动】ThreadingHTTPServer backlog 256；并发脚本 2-64 会话；64/64 PASS；32 会话 RSS 166.6MB / CPU 0.64s。

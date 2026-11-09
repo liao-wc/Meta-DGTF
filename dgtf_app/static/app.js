@@ -2105,6 +2105,30 @@ function autoEvent(ev, box, st) {
           vwrap.appendChild(vid);
           box.appendChild(vwrap);
         }
+        if (x.op === 'download' && /\.(txt|md|json|csv|log|ya?ml)$/i.test(String(x.path || ''))) {
+          const btn = document.createElement('button');
+          btn.className = 'ghost';
+          btn.textContent = '查看内容';
+          btn.style.marginLeft = '4px';
+          const pre = document.createElement('pre');
+          pre.style.display = 'none';
+          pre.style.whiteSpace = 'pre-wrap';
+          pre.style.maxHeight = '220px';
+          pre.style.overflow = 'auto';
+          pre.style.marginTop = '6px';
+          btn.onclick = async function () {
+            if (pre.style.display !== 'none') { pre.style.display = 'none'; btn.textContent = '查看内容'; return; }
+            try {
+              const r = await fetch('/api/agent/file?path=' + encodeURIComponent(x.path || ''));
+              const txt = await r.text();
+              pre.textContent = txt.slice(0, 4000);
+              pre.style.display = 'block';
+              btn.textContent = '收起内容';
+            } catch (e) { pre.textContent = '读取失败：' + e.message; pre.style.display = 'block'; }
+          };
+          wrap.appendChild(btn);
+          wrap.appendChild(pre);
+        }
         if (/\.(png|jpe?g|webp|gif)$/i.test(String(x.path || ''))) {
           const img = document.createElement('img');
           img.src = '/api/agent/file?path=' + encodeURIComponent(x.path || '');
