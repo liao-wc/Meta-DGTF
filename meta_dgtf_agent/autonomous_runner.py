@@ -42,6 +42,7 @@ def main() -> int:
     ap.add_argument("--mcp-config", default="")
     ap.add_argument("--backup-dir", default="")
     ap.add_argument("--no-review", action="store_true")
+    ap.add_argument("--thinking", choices=("off", "on"), default="off")
     args = ap.parse_args()
     external_tools, mcp_clients = {}, []
     try:
@@ -60,7 +61,8 @@ def main() -> int:
             "runtime": {"web": "off", "thinking": "off"},
         }
         env_root = Path(os.getenv("DGTF_ENV_ROOT") or ROOT)
-        llm = V2LLM(config, root=env_root, thinking="disabled")
+        llm = V2LLM(config, root=env_root,
+                    thinking=("enabled" if args.thinking == "on" else "disabled"))
         web = V2WebClient(config, llm, root=env_root)
         approval_fn = None
         if str(args.permission) == "approval":
