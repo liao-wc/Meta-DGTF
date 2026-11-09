@@ -93,8 +93,9 @@ class ShellJob:
 class BrowserSession:
     """Lazy persistent headless Edge session for one sub-agent."""
 
-    def __init__(self):
+    def __init__(self, download_dir=None):
         self.drv = None
+        self.download_dir = Path(download_dir) if download_dir else None
 
     def _ensure(self):
         if self.drv is not None:
@@ -109,6 +110,17 @@ class BrowserSession:
                   "--disable-gpu", "--no-sandbox", "--disable-dev-shm-usage"):
             opts.add_argument(a)
         opts.accept_insecure_certs = True
+        if self.download_dir is not None:
+            try:
+                self.download_dir.mkdir(parents=True, exist_ok=True)
+                opts.add_experimental_option("prefs", {
+                    "download.default_directory": str(self.download_dir),
+                    "download.prompt_for_download": False,
+                    "download.directory_upgrade": True,
+                    "safebrowsing.enabled": True,
+                })
+            except Exception:
+                pass
         self.drv = webdriver.Edge(options=opts)
         self.drv.set_page_load_timeout(25)
         return self.drv
@@ -164,6 +176,30 @@ class BrowserSession:
             except Exception as exc:  # noqa: BLE001
                 return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
         return self._state(max_chars)
+
+    def download(self, selector, timeout=20, max_chars=6000):
+        drv = self._ensure()
+        base = self.download_dir
+        if base is None:
+            return {"ok": False, "error": "download_dir_missing"}
+        before = {p.name for p in base.glob("*") if p.is_file()}
+        try:
+            drv.find_element("css selector", str(selector)).click()
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+        deadline = time.time() + max(1, min(120, int(timeout or 20)))
+        got = None
+        while time.time() < deadline:
+            time.sleep(0.3)
+            cand = [p for p in base.glob("*") if p.is_file() and p.name not in before
+                    and not p.name.endswith(".crdownload")]
+            if cand:
+                got = max(cand, key=lambda p: p.stat().st_mtime)
+                break
+        if got is None:
+            return {"ok": False, "error": "download_timeout"}
+        return {"ok": True, "path": str(got), "size": got.stat().st_size,
+                "name": got.name, "output": str(got)[:max_chars]}
 
     def upload(self, selector, path, max_chars=6000):
         drv = self._ensure()
@@ -307,7 +343,7 @@ class WorkspaceTools:
         self.changed = changed if changed is not None else []
         self.external_tools = dict(external_tools or {})
         self.backup_dir = Path(backup_dir) if backup_dir else None
-        self.browser = BrowserSession()
+        self.browser = BrowserSession(self.root / "_downloads")
         self.shell_jobs = {}
         self.shells = {}
         self.calls = 0
@@ -629,6 +665,12 @@ class WorkspaceTools:
                     "selector": {"type": "string"}, "text": {"type": "string"},
                     "submit": {"type": "boolean"}}, "required": ["selector", "text"]}}},
             {"type": "function", "function": {
+                "name": "browser_download", "description": "点击链接并等待下载到工作区",
+                "parameters": {"type": "object", "properties": {
+                    "selector": {"type": "string"},
+                    "timeout": {"type": "integer", "description": "秒，默认 20"}},
+                    "required": ["selector"]}}},
+            {"type": "function", "function": {
                 "name": "browser_html", "description": "读取页面元素 outerHTML",
                 "parameters": {"type": "object", "properties": {
                     "selector": {"type": "string", "description": "默认 body"},
@@ -852,6 +894,10 @@ class WorkspaceTools:
                                          bool(args.get("submit")))
             if name == "browser_screenshot":
                 return self.browser.screenshot()
+            if name == "browser_download":
+                return self.browser.download(str(args.get("selector") or ""),
+                                             int(args.get("timeout") or 20),
+                                             int(args.get("max_chars") or 6000))
             if name == "browser_html":
                 return self.browser.html(str(args.get("selector") or "body"),
                                          int(args.get("max_chars") or 12000))
