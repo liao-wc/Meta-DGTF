@@ -127,6 +127,17 @@ class TestAutonomous(unittest.TestCase):
         self.assertTrue(tools.call("move_file", {"src": "sub/b.txt", "dst": "c.txt"})["ok"])
         self.assertTrue((root / "c.txt").is_file())
 
+    def test_long_term_memory(self):
+        root = Path(tempfile.mkdtemp())
+        tools = WorkspaceTools(root, "workspace-write")
+        out = tools.call("remember", {"text": "项目代号星图", "tags": ["project"]})
+        self.assertTrue(out["ok"])
+        got = tools.call("recall", {"query": "星图"})
+        self.assertTrue(got["ok"])
+        self.assertIn("项目代号星图", got["output"][0]["text"])
+        read_only = WorkspaceTools(root, "read-only")
+        self.assertFalse(read_only.call("remember", {"text": "x"})["ok"])
+
     def test_memory_tools(self):
         root = Path(tempfile.mkdtemp())
         sess = root / "dgtf_memory" / "agent_console" / "sessions"
