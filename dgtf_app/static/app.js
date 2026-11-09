@@ -1822,6 +1822,16 @@ function autoEvent(ev, box, st) {
       + (ev.error ? (' · ' + ev.error) : '');
     autoAdd(box, 'rl-line', line);
     if (ev.diff) autoAdd(box, 'rl-line', 'diff:\n' + String(ev.diff).slice(0, 3000));
+    if (ev.image) {
+      const img = document.createElement('img');
+      img.src = String(ev.image);
+      img.alt = 'browser screenshot';
+      img.style.maxWidth = '100%';
+      img.style.marginTop = '6px';
+      img.style.borderRadius = '8px';
+      img.style.border = '1px solid rgba(128,128,128,.35)';
+      box.appendChild(img);
+    }
   } else if (ev.type === 'approval_required') {
     const row = document.createElement('div');
     row.className = 'rl-line';
