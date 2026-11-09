@@ -193,7 +193,7 @@ parallel_delegate：并发工具型子 Agent（最多 4，支持 timeout_seconds
 
 ## 能力清单
 
-App 配置 →「能力」→ GET /api/agent/capabilities：4 子 Agent、35 项功能、59 个工具。
+App 配置 →「能力」→ GET /api/agent/capabilities：4 子 Agent、36 项功能、61 个工具。
 
 ## 后台运行状态
 
