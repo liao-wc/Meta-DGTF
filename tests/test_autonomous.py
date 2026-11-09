@@ -395,6 +395,15 @@ class TestAutonomous(unittest.TestCase):
         names = [x["name"] for x in listed["output"]]
         self.assertIn("a.txt", names)
 
+    def test_review_gate_positive_not_blocked(self):
+        from meta_dgtf_agent.autonomous import _review_is_negative
+        positive = ("复核：任务要求精确替换并只回答 ok，最终答案与回读证据一致。"
+                    "阶段摘要未明确说明校验通过，但工具证据完整，未发现关键步骤遗漏，整体任务完成。")
+        self.assertFalse(_review_is_negative(positive))
+        self.assertFalse(_review_is_negative("未发现遗漏，任务完成。"))
+        self.assertTrue(_review_is_negative("任务未完成，关键步骤缺失。"))
+        self.assertFalse(_review_is_negative("并非未完成，整体任务完成。"))
+
     def test_read_task_not_write_gate(self):
         from types import SimpleNamespace
         from meta_dgtf_agent.autonomous import run_autonomous
