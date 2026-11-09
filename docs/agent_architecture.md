@@ -3,6 +3,10 @@
 ~~~text
 Agent CLI / App / DSH
         ↓
+Agent HTTP Service (/run /resume /report)
+        ↓
+AgentService
+        ↓
 AgentKernel（调度 + budget + checkpoint）
         ↓
 AgentPlan（四阶段：0 / 1 / both / all）
@@ -29,12 +33,16 @@ LLMStepExecutor.execute(step, state)
 ToolStepExecutor.execute(step, state)
   → ToolRegistry.call()
   → StepResult（危险工具 approval_required）
+
+AgentHTTPServer
+  → /health /run /resume /report
 ~~~
 
 ## 下一阶段
 
-1. 真实 V2 LLM/executor 注入
-2. 工具权限沙箱与人工审批通道
-3. App/DSH 入口
-4. 长任务 resume 与多 Agent
-5. Agent 评测集
+1. 真实 LLM smoke
+2. 真实 V2 executor 端到端
+3. App/DSH 页面接 HTTP 服务
+4. 工具审批 UI
+5. 长任务 resume / 多 Agent
+6. 真实 Agent 评测集

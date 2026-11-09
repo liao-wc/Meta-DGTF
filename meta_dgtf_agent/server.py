@@ -1,0 +1,93 @@
+# -*- coding: utf-8 -*-
+"""Agent HTTP 服务：App/DSH 的最小 JSON 入口。"""
+from __future__ import annotations
+
+import json
+import os
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+from .composer import OutputComposer
+from .service import AgentService
+
+VERSION = "0.4.0"
+
+
+class AgentHTTPServer(ThreadingHTTPServer):
+    def __init__(self, addr, executor, state_dir=".agent_state",
+                 plan_factory=None, budget=None):
+        self.executor = executor
+        self.state_dir = Path(state_dir)
+        self.state_dir.mkdir(parents=True, exist_ok=True)
+        self.plan_factory = plan_factory
+        self.budget = budget
+        self.service = AgentService(executor, plan_factory=plan_factory,
+                                    state_dir=self.state_dir,
+                                    budget=budget)
+        self.lock = threading.Lock()
+        super().__init__(addr, AgentRequestHandler)
+
+
+class AgentRequestHandler(BaseHTTPRequestHandler):
+    server_version = "MetaDGTFAgent/" + VERSION
+
+    def log_message(self, fmt, *args):
+        return  # 静默；由调用方决定日志
+
+    def _json(self, obj, status=200):
+        data = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _auth(self) -> bool:
+        expected = os.getenv("DGTF_AGENT_TOKEN", "").strip()
+        if not expected:
+            return True
+        got = (self.headers.get("X-Agent-Token") or "").strip()
+        if not got:
+            q = parse_qs(urlparse(self.path).query)
+            got = (q.get("t") or [""])[0]
+        return got == expected
+
+    def do_GET(self):
+        if not self._auth():
+            return self._json({"ok": False, "error": "unauthorized"}, 401)
+        p = urlparse(self.path).path
+        if p == "/health":
+            return self._json({"ok": True, "version": VERSION,
+                               "service": "Meta-DGTF-Agent"})
+        if p == "/report":
+            rp = self.server.state_dir / "report.json"
+            if not rp.is_file():
+                return self._json({"ok": False, "error": "no_report"}, 404)
+            return self._json({"ok": True,
+                               "report": json.loads(rp.read_text(encoding="utf-8"))})
+        return self._json({"ok": False, "error": "not_found"}, 404)
+
+    def do_POST(self):
+        if not self._auth():
+            return self._json({"ok": False, "error": "unauthorized"}, 401)
+        p = urlparse(self.path).path
+        if p not in ("/run", "/resume"):
+            return self._json({"ok": False, "error": "not_found"}, 404)
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+            body = json.loads(self.rfile.read(n).decode("utf-8", "replace") or "{}")
+        except Exception as exc:  # noqa: BLE001
+            return self._json({"ok": False, "error": "bad_json:" + str(exc)}, 400)
+        question = str(body.get("question") or "").strip()
+        if not question:
+            return self._json({"ok": False, "error": "question_required"}, 400)
+        resume = (p == "/resume") or bool(body.get("resume"))
+        try:
+            with self.server.lock:
+                report = self.server.service.run(question, resume=resume)
+            return self._json({"ok": True, "report": report})
+        except Exception as exc:  # noqa: BLE001
+            return self._json({"ok": False,
+                               "error": "%s: %s" % (type(exc).__name__, exc)}, 500)

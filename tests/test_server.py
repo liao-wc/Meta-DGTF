@@ -1,0 +1,50 @@
+# -*- coding: utf-8 -*-
+import json
+import tempfile
+import threading
+import unittest
+import urllib.request
+from pathlib import Path
+
+from meta_dgtf_agent.runtime import DryRunExecutor
+from meta_dgtf_agent.server import AgentHTTPServer
+
+
+class TestServer(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.srv = AgentHTTPServer(("127.0.0.1", 0), DryRunExecutor(),
+                                   state_dir=self.tmp / "state")
+        self.port = self.srv.server_address[1]
+        self.th = threading.Thread(target=self.srv.serve_forever, daemon=True)
+        self.th.start()
+
+    def tearDown(self):
+        self.srv.shutdown()
+        self.srv.server_close()
+        self.th.join(timeout=2)
+
+    def _get(self, path):
+        with urllib.request.urlopen("http://127.0.0.1:%s%s" % (self.port, path),
+                                    timeout=10) as r:
+            return r.status, json.loads(r.read().decode("utf-8"))
+
+    def _post(self, path, body):
+        req = urllib.request.Request(
+            "http://127.0.0.1:%s%s" % (self.port, path),
+            data=json.dumps(body, ensure_ascii=False).encode(),
+            headers={"Content-Type": "application/json"}, method="POST")
+        with urllib.request.urlopen(req, timeout=10) as r:
+            return r.status, json.loads(r.read().decode("utf-8"))
+
+    def test_health_and_run(self):
+        code, d = self._get("/health")
+        self.assertEqual(code, 200)
+        self.assertTrue(d["ok"])
+        code, d = self._post("/run", {"question": "服务测试"})
+        self.assertEqual(code, 200)
+        self.assertTrue(d["ok"])
+        self.assertEqual(d["report"]["status"], "done")
+        code, d = self._get("/report")
+        self.assertEqual(code, 200)
+        self.assertTrue(d["report"]["run_id"])
