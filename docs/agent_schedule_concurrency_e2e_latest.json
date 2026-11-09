@@ -1,0 +1,31 @@
+{
+ "schema": "meta_dgtf_agent.schedule_concurrency_e2e.v1",
+ "ts": "2026-11-10T06:15:00+08:00",
+ "schedules": 4,
+ "interval_seconds": 60,
+ "backend": "dry",
+ "permission": "read-only",
+ "batch1": [
+  "sch-bf344f28d4",
+  "sch-e8dbbe56d7",
+  "sch-527797289b"
+ ],
+ "batch1_last_run_at": [
+  1794262442.2548118,
+  1794262442.2722971,
+  1794262442.2641723
+ ],
+ "batch2": [
+  "sch-19873260c6"
+ ],
+ "batch2_last_run_at": 1794262447.2242043,
+ "batch2_delay_s": 5,
+ "statuses": [
+  "done",
+  "done",
+  "done",
+  "done"
+ ],
+ "result": "PASS",
+ "note": "4 个同时到期任务，前 3 个同秒执行，第 4 个在下一轮 5s 后执行；MAX_RUNNING=3 生效。"
+}

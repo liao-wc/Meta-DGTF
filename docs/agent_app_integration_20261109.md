@@ -197,7 +197,7 @@ scripts/agent_concurrency_e2e.py --sessions N：N 个 App Super Agent dry 会话
 
 ## 定时任务
 
-App 2.4.12：定时任务 JSON 存储 + 后台 5s daemon；新增/查看/删除；默认 dry/read-only；输出写 dgtf_memory/agent_schedule_runs。并发上限 3，记录 last_status/last_run_file；真实到期执行 1 次，done=true。
+App 2.4.12：定时任务 JSON 存储 + 后台 5s daemon；新增/查看/删除；默认 dry/read-only；输出写 dgtf_memory/agent_schedule_runs。并发上限 3，记录 last_status/last_run_file；4 个同时到期任务实测前 3 个同秒执行、第 4 个 5s 后执行，全部 done。
 
 ## 失败任务重试
 
