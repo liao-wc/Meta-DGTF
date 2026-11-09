@@ -1715,6 +1715,7 @@ class AutonomousPhaseExecutor:
         self.instructions = str(instructions or "")[:4000]
         self.evidence = []
         self.cache = cache if cache is not None else {}
+        self.cache_hits = 0
 
     _CACHEABLE = {"read_file", "list_files", "find_files", "search_text",
                   "read_docx", "read_xlsx", "read_pptx", "read_pdf",
@@ -1737,6 +1738,7 @@ class AutonomousPhaseExecutor:
             if key in self.cache:
                 out = dict(self.cache[key])
                 out["_cached"] = True
+                self.cache_hits += 1
                 return out
         out = self.tools.call(name, args)
         if key is not None and out.get("ok"):
@@ -2110,6 +2112,9 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
     evidence = evidence[-30:]
     if evidence:
         total["evidence"] = evidence
+    cache_hits = sum(int(getattr(_ex, "cache_hits", 0) or 0)
+                     for _ex in phase_execs.values())
+    total["cache_hits"] = cache_hits
     _process_markers = ("我先", "我将", "正在", "我先按", "先读取", "先调用",
                         "我现在", "接下来我")
     _needs_answer_fix = (not answer) or any(m in answer for m in _process_markers)
@@ -2181,5 +2186,6 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
           "warning": warning, "changed": changed[:100],
           "tokens": int(getattr(llm, "total_tokens", 0) or 0),
           "calls": int(getattr(llm, "total_calls", 0) or 0),
+          "cache_hits": int(total.get("cache_hits") or 0),
           "backend": "v2", "result": out})
     return out
