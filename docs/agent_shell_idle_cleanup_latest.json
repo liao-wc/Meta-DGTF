@@ -1,0 +1,14 @@
+{
+ "schema": "meta_dgtf_agent.shell_cleanup.v1",
+ "ts": "2026-11-10T07:56:00+08:00",
+ "idle_seconds": 1800,
+ "cleanup_interval_s": 60,
+ "unit": {
+  "opened": "sh-74e081c953",
+  "forced_idle_s": 100,
+  "cleaned": 1,
+  "remaining": []
+ },
+ "result": "PASS",
+ "note": "空闲清理单元验证；UI E2E 同时 PASS。"
+}
