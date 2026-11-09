@@ -42,6 +42,14 @@ def run():
         return tools.call("list_archive", {"path": "x.zip"})["ok"] and             tools.call("extract_archive", {"path": "x.zip", "dest": "uz"})["ok"]
     check("archive", archive)
 
+    def structured_write():
+        j = tools.call("write_json", {"path": "e.json", "data": {"x": 1}})
+        c = tools.call("write_csv", {"path": "e.csv", "headers": ["id"], "rows": [[1]]})
+        z = tools.call("create_archive", {"archive": "e.zip", "paths": ["e.json", "e.csv"]})
+        return (j["ok"] and c["ok"] and z["ok"]
+                and (root / "e.zip").is_file())
+    check("structured_write", structured_write)
+
     def sqlite():
         import sqlite3
         db = root / "e.db"
