@@ -1,3 +1,9 @@
+【App 2.4.19（2026-11-10，PATCH · 成本估算）】
+【主题】App 2.4.18 → 2.4.19：token 成本估算。
+【改动】price_cny_per_m；stats cost_cny；统计面板显示。
+【验证】配置/统计 PASS；App 版本一致性 PASS；Super Agent E2E 8/8。
+【回滚】移除 price/cost；缓存串回退 2.4.18。
+
 【App 2.4.18（2026-11-10，PATCH · 定时任务时区偏移）】
 【主题】App 2.4.17 → 2.4.18：cron/daily 支持 tz_offset（相对本地，分钟）。
 【改动】tz_offset -840..840；cron/daily 按偏移计算；API 透传。
