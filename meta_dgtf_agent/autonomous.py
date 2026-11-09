@@ -545,6 +545,10 @@ class WorkspaceTools:
                 "parameters": {"type": "object", "properties": {
                     "path": {"type": "string"}}, "required": ["path"]}}},
             {"type": "function", "function": {
+                "name": "ocr_image", "description": "用 Windows OCR 识别图片中的文字（只读）",
+                "parameters": {"type": "object", "properties": {
+                    "path": {"type": "string"}}, "required": ["path"]}}},
+            {"type": "function", "function": {
                 "name": "list_archive", "description": "列出 zip/tar 压缩包内容（只读）",
                 "parameters": {"type": "object", "properties": {
                     "path": {"type": "string"}}, "required": ["path"]}}},
@@ -876,6 +880,8 @@ class WorkspaceTools:
                 return self._read_video(args)
             if name == "read_audio":
                 return self._read_audio(args)
+            if name == "ocr_image":
+                return self._ocr_image(args)
             if name == "read_image":
                 return self._read_image(args)
             if name == "list_archive":
@@ -1736,6 +1742,31 @@ class WorkspaceTools:
                     "bytes": p.stat().st_size},
                     "duration_s": round(frames / max(1, rate), 3)}
         except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+
+    def _ocr_image(self, args):
+        p = self._safe(args.get("path") or "")
+        if not p.is_file():
+            return {"ok": False, "error": "not_found"}
+        script = Path(__file__).resolve().parent / "ocr_image.ps1"
+        if not script.is_file():
+            return {"ok": False, "error": "ocr_script_missing"}
+        try:
+            import subprocess
+            proc = subprocess.run(
+                ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass",
+                 "-File", str(script), "-Path", str(p)],
+                capture_output=True, text=True, timeout=60,
+                encoding="utf-8", errors="replace")
+            raw = (proc.stdout or "").strip()
+            if not raw:
+                return {"ok": False, "error": "ocr_empty: " + (proc.stderr or "")[:500]}
+            data = json.loads(raw.splitlines()[-1])
+            if not data.get("ok"):
+                return {"ok": False, "error": str(data.get("error") or "ocr_failed")}
+            return {"ok": True, "output": str(data.get("text") or ""),
+                    "lang": str(data.get("lang") or "")}
+        except Exception as exc:  # noqa: BLE001
             return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
 
     def _read_image(self, args):
@@ -2680,7 +2711,7 @@ class AutonomousPhaseExecutor:
                                  "删除", "移动", "复制", "新建", "保存到", "生成文件"))
         self.write_state = write_state if write_state is not None else {}
 
-    _CACHEABLE = {"read_file", "list_files", "find_files", "search_text",
+    _CACHEABLE = {"read_file", "list_files", "find_files", "search_text", "ocr_image",
                   "read_docx", "read_xlsx", "read_pptx", "read_pdf",
                   "read_csv", "read_json", "read_skill", "list_skills"}
 
