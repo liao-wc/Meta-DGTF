@@ -195,6 +195,10 @@ parallel_delegate：并发工具型子 Agent（最多 4，支持 timeout_seconds
 
 App 配置 →「统计」→ GET /api/agent/stats：最近 50 次运行的 done/blocked/tokens/calls/cache_hits/cache_rate 与最近任务列表。
 
+## 变更图片预览
+
+Super Agent 变更文件为 png/jpg/webp/gif 时，App 对话页直接内联预览（GET /api/agent/file）。桌面截图实测 69451 bytes。
+
 ## 工具调用明细
 
 Super Agent 完成时，对话页提供「导出工具明细」，下载本次 tool_call/tool_result（含 phase、args、ok、cached、output）JSON。
