@@ -1,5 +1,5 @@
 [project]
 name = "meta-dgtf-agent"
-version = "0.4.0"
+version = "0.4.1"
 description = "Meta-DGTF-Agent cognition kernel extracted from V2 skeleton"
 requires-python = ">=3.10"
