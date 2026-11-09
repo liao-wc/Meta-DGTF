@@ -44,12 +44,13 @@ def _clip(s, n=4000):
 
 class WorkspaceTools:
     def __init__(self, root, permission="workspace-write", search_fn=None,
-                 approval_fn=None, changed=None):
+                 approval_fn=None, changed=None, external_tools=None):
         self.root = Path(root).resolve()
         self.permission = str(permission or "workspace-write")
         self.search_fn = search_fn
         self.approval_fn = approval_fn
         self.changed = changed if changed is not None else []
+        self.external_tools = dict(external_tools or {})
         self.calls = 0
 
     def _ask(self, tool, args):
@@ -137,12 +138,13 @@ class WorkspaceTools:
                     "url": {"type": "string"},
                     "max_chars": {"type": "integer"}},
                     "required": ["url"]}}},
-        ]
-
+        ] + [v["spec"] for v in self.external_tools.values()]
     def call(self, name: str, args: dict) -> dict:
         self.calls += 1
         args = args or {}
         try:
+            if name in self.external_tools:
+                return self.external_tools[name]["call"](args)
             if name == "list_files":
                 return self._list(args)
             if name == "read_file":
@@ -558,7 +560,7 @@ def run_dry(task, tools, emit):
 
 def run_autonomous(task, llm, root, emit, permission="workspace-write",
                    max_steps=8, max_tokens=0, max_wall_seconds=0.0,
-                   max_tool_steps=6, history=None, memory='', search_fn=None, self_review=True,
+                   max_tool_steps=6, history=None, memory='', search_fn=None, self_review=True, external_tools=None,
                    approval_fn=None):
     from .team import StatefulChainTeam
     tools = WorkspaceTools(root, permission=permission, search_fn=search_fn,
@@ -581,7 +583,7 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
     for _phase in PHASES:
         _tools = WorkspaceTools(root, permission=permission,
                                 search_fn=search_fn, approval_fn=approval_fn,
-                                changed=changed)
+                                changed=changed, external_tools=external_tools)
         phase_execs[_phase] = AutonomousPhaseExecutor(
             llm, _tools, task + hist_txt, emit, max_tool_steps=max_tool_steps,
             role="%s子Agent" % _phase)
