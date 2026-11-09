@@ -1,0 +1,96 @@
+# -*- coding: utf-8 -*-
+"""DGTF-Agent 对话框内集成 E2E（Edge headless，可复跑）。
+
+验证：
+- 输入框旁 DGTF-Agent 按钮
+- 结果写入 App 对话展开页 #runlog-body
+- Agent 面板 DGTF-Agent 配置按钮/配置框
+- 不存在独立控制台入口
+
+默认把证据写到 _audit_tmp/；--write-docs 才写 docs/。
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+from pathlib import Path
+
+from selenium import webdriver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.edge.options import Options
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.support.ui import WebDriverWait
+
+ROOT = Path(__file__).resolve().parent.parent
+EDGE = os.environ.get("DGTF_EDGE") or r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--base", default="https://127.0.0.1:8765")
+    ap.add_argument("--token", default="")
+    ap.add_argument("--token-file", default="")
+    ap.add_argument("--write-docs", action="store_true")
+    args = ap.parse_args()
+    token = args.token.strip()
+    if not token:
+        tf = Path(args.token_file) if args.token_file else ROOT / "dgtf_memory" / ".access_token"
+        token = tf.read_text(encoding="utf-8").strip()
+    outdir = ROOT / ("docs" if args.write_docs else "_audit_tmp")
+    outdir.mkdir(parents=True, exist_ok=True)
+    opts = Options()
+    if Path(EDGE).is_file():
+        opts.binary_location = EDGE
+    for a in ["--headless=new", "--ignore-certificate-errors", "--disable-gpu", "--no-sandbox"]:
+        opts.add_argument(a)
+    opts.accept_insecure_certs = True
+    out = {"ok": False, "steps": []}
+    d = None
+    try:
+        d = webdriver.Edge(options=opts)
+
+        def step(name, ok, detail=""):
+            out["steps"].append({"step": name, "ok": bool(ok), "detail": str(detail)[:500]})
+            if not ok:
+                raise AssertionError(name + ": " + str(detail))
+
+        d.get(args.base.rstrip("/") + "/?t=" + token + "&e2e=1")
+        WebDriverWait(d, 25).until(EC.presence_of_element_located((By.ID, "pill-dgtf-agent")))
+        step("composer_button", True, d.title)
+        step("panel_config_button", bool(d.find_elements(By.ID, "dgtf-agent-config-btn")))
+        step("no_separate_console", not d.find_elements(By.ID, "agent-team-open"))
+        q = d.find_element(By.ID, "question")
+        q.clear()
+        q.send_keys("1+1等于几？")
+        d.execute_script("document.querySelector('#pill-dgtf-agent').click()")
+        WebDriverWait(d, 45).until(lambda x: "DGTF-Agent" in x.find_element(By.ID, "runlog-body").text)
+        WebDriverWait(d, 45).until(lambda x: ("层摘要" in x.find_element(By.ID, "runlog-body").text)
+                                   or ("运行失败" in x.find_element(By.ID, "runlog-body").text))
+        text = d.find_element(By.ID, "runlog-body").text
+        step("dialog_output", ("层摘要" in text) or ("状态：" in text), text[:700])
+        if "运行失败" in text:
+            raise AssertionError("agent_run_failed: " + text[:500])
+        d.execute_script("openSheet('view-agent')")
+        WebDriverWait(d, 15).until(EC.visibility_of_element_located((By.ID, "view-agent")))
+        d.execute_script("document.querySelector('#dgtf-agent-config-btn').click()")
+        WebDriverWait(d, 10).until(EC.visibility_of_element_located((By.ID, "dgtf-agent-config-box")))
+        step("config_box", True)
+        d.save_screenshot(str(outdir / "agent_dialog_e2e.png"))
+        out["ok"] = all(s["ok"] for s in out["steps"])
+    except Exception as exc:  # noqa: BLE001
+        out["error"] = "%s: %s" % (type(exc).__name__, exc)
+    finally:
+        if d is not None:
+            try:
+                d.quit()
+            except Exception:  # noqa: BLE001
+                pass
+    (outdir / "agent_dialog_e2e_latest.json").write_text(
+        json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps(out, ensure_ascii=False))
+    return 0 if out["ok"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

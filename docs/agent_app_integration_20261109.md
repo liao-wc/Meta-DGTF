@@ -135,6 +135,7 @@ config_box               PASS
 ~~~
 
 测试产物：docs/agent_dialog_e2e_latest.json / docs/agent_dialog_e2e_20261109.png。
+可复跑脚本：python scripts/agent_dialog_e2e.py（默认写 _audit_tmp；--write-docs 才写 docs）。
 
 ## Agent 引擎快照同步
 
