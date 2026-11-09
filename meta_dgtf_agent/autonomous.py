@@ -286,6 +286,15 @@ class WorkspaceTools:
                 "parameters": {"type": "object", "properties": {
                     "path": {"type": "string"}}, "required": ["path"]}}},
             {"type": "function", "function": {
+                "name": "list_archive", "description": "列出 zip/tar 压缩包内容（只读）",
+                "parameters": {"type": "object", "properties": {
+                    "path": {"type": "string"}}, "required": ["path"]}}},
+            {"type": "function", "function": {
+                "name": "extract_archive", "description": "解压 zip/tar 到工作区子目录（需写权限/审批）",
+                "parameters": {"type": "object", "properties": {
+                    "path": {"type": "string"},
+                    "dest": {"type": "string"}}, "required": ["path", "dest"]}}},
+            {"type": "function", "function": {
                 "name": "remember", "description": "写入一条长期记忆笔记（需写权限）",
                 "parameters": {"type": "object", "properties": {
                     "text": {"type": "string"},
@@ -465,6 +474,10 @@ class WorkspaceTools:
                 return self._move_file(args)
             if name == "make_dir":
                 return self._make_dir(args)
+            if name == "list_archive":
+                return self._list_archive(args)
+            if name == "extract_archive":
+                return self._extract_archive(args)
             if name == "remember":
                 return self._remember(args)
             if name == "recall":
@@ -866,6 +879,79 @@ class WorkspaceTools:
             return {"ok": True, "output": "created", "path": rel}
         except Exception as exc:
             return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+
+    def _list_archive(self, args):
+        import zipfile
+        import tarfile
+        p = self._safe(args.get("path") or "")
+        if not p.is_file():
+            return {"ok": False, "error": "not_a_file"}
+        rows = []
+        try:
+            if zipfile.is_zipfile(p):
+                with zipfile.ZipFile(p) as z:
+                    for info in z.infolist()[:500]:
+                        rows.append({"name": info.filename, "size": info.file_size})
+            elif tarfile.is_tarfile(p):
+                with tarfile.open(p) as tf:
+                    for m in tf.getmembers()[:500]:
+                        rows.append({"name": m.name, "size": m.size})
+            else:
+                return {"ok": False, "error": "not_archive"}
+        except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+        return {"ok": True, "output": rows, "count": len(rows)}
+
+    def _extract_archive(self, args):
+        import zipfile
+        import tarfile
+        if self.permission == "read-only":
+            return {"ok": False, "error": "write_denied_read_only"}
+        if not self._ask("extract_archive", args):
+            return {"ok": False, "error": "approval_denied"}
+        p = self._safe(args.get("path") or "")
+        dest = self._safe(args.get("dest") or "")
+        if not p.is_file():
+            return {"ok": False, "error": "not_a_file"}
+        extracted = []
+        try:
+            dest.mkdir(parents=True, exist_ok=True)
+            if zipfile.is_zipfile(p):
+                with zipfile.ZipFile(p) as z:
+                    for info in z.infolist():
+                        target = (dest / info.filename).resolve()
+                        if not str(target).startswith(str(dest.resolve())):
+                            continue
+                        if info.is_dir():
+                            target.mkdir(parents=True, exist_ok=True)
+                            continue
+                        target.parent.mkdir(parents=True, exist_ok=True)
+                        with z.open(info) as src, target.open("wb") as out:
+                            out.write(src.read())
+                        extracted.append(str(target.relative_to(self.root)).replace("\\", "/"))
+            elif tarfile.is_tarfile(p):
+                with tarfile.open(p) as tf:
+                    for m in tf.getmembers():
+                        target = (dest / m.name).resolve()
+                        if not str(target).startswith(str(dest.resolve())):
+                            continue
+                        if m.isdir():
+                            target.mkdir(parents=True, exist_ok=True)
+                            continue
+                        if not m.isfile():
+                            continue
+                        target.parent.mkdir(parents=True, exist_ok=True)
+                        with tf.extractfile(m) as src, target.open("wb") as out:
+                            out.write(src.read())
+                        extracted.append(str(target.relative_to(self.root)).replace("\\", "/"))
+            else:
+                return {"ok": False, "error": "not_archive"}
+        except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+        self.changed.append({"op": "extract", "path": str(dest.relative_to(self.root)),
+                             "files": len(extracted)})
+        return {"ok": True, "output": "extracted", "files": len(extracted),
+                "paths": extracted[:200]}
 
     def _memory_path(self):
         return self.root / "dgtf_memory" / "agent_memory" / "notes.jsonl"

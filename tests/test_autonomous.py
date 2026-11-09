@@ -127,6 +127,20 @@ class TestAutonomous(unittest.TestCase):
         self.assertTrue(tools.call("move_file", {"src": "sub/b.txt", "dst": "c.txt"})["ok"])
         self.assertTrue((root / "c.txt").is_file())
 
+    def test_archive_tools(self):
+        import zipfile
+        root = Path(tempfile.mkdtemp())
+        z = root / "a.zip"
+        with zipfile.ZipFile(z, "w") as f:
+            f.writestr("dir/hello.txt", "hello archive")
+        tools = WorkspaceTools(root, "workspace-write")
+        listed = tools.call("list_archive", {"path": "a.zip"})
+        self.assertTrue(listed["ok"])
+        self.assertIn("dir/hello.txt", [x["name"] for x in listed["output"]])
+        out = tools.call("extract_archive", {"path": "a.zip", "dest": "unpacked"})
+        self.assertTrue(out["ok"])
+        self.assertTrue((root / "unpacked" / "dir" / "hello.txt").is_file())
+
     def test_long_term_memory(self):
         root = Path(tempfile.mkdtemp())
         tools = WorkspaceTools(root, "workspace-write")
