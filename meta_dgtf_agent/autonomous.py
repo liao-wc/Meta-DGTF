@@ -286,6 +286,18 @@ class WorkspaceTools:
                 "parameters": {"type": "object", "properties": {
                     "path": {"type": "string"}}, "required": ["path"]}}},
             {"type": "function", "function": {
+                "name": "remember", "description": "写入一条长期记忆笔记（需写权限）",
+                "parameters": {"type": "object", "properties": {
+                    "text": {"type": "string"},
+                    "tags": {"type": "array", "items": {"type": "string"}}},
+                    "required": ["text"]}}},
+            {"type": "function", "function": {
+                "name": "recall", "description": "按关键词检索长期记忆笔记（只读）",
+                "parameters": {"type": "object", "properties": {
+                    "query": {"type": "string"},
+                    "limit": {"type": "integer", "description": "默认 10"}},
+                    "required": ["query"]}}},
+            {"type": "function", "function": {
                 "name": "search_memory", "description": "检索历史 Super Agent 会话（只读）",
                 "parameters": {"type": "object", "properties": {
                     "query": {"type": "string"},
@@ -453,6 +465,10 @@ class WorkspaceTools:
                 return self._move_file(args)
             if name == "make_dir":
                 return self._make_dir(args)
+            if name == "remember":
+                return self._remember(args)
+            if name == "recall":
+                return self._recall(args)
             if name == "search_memory":
                 return self._search_memory(args)
             if name == "read_memory":
@@ -848,6 +864,53 @@ class WorkspaceTools:
             p.mkdir(parents=True, exist_ok=True)
             rel = str(p.relative_to(self.root)).replace("\\", "/")
             return {"ok": True, "output": "created", "path": rel}
+        except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+
+    def _memory_path(self):
+        return self.root / "dgtf_memory" / "agent_memory" / "notes.jsonl"
+
+    def _remember(self, args):
+        if self.permission == "read-only":
+            return {"ok": False, "error": "memory_denied_read_only"}
+        text = str(args.get("text") or "").strip()
+        if not text:
+            return {"ok": False, "error": "empty_text"}
+        tags = args.get("tags") or []
+        if not isinstance(tags, list):
+            tags = [str(tags)]
+        rec = {"ts": time.time(), "text": text[:4000],
+               "tags": [str(x)[:60] for x in tags[:20]]}
+        try:
+            p = self._memory_path()
+            p.parent.mkdir(parents=True, exist_ok=True)
+            with p.open("a", encoding="utf-8") as f:
+                f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+            return {"ok": True, "output": "remembered"}
+        except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+
+    def _recall(self, args):
+        q = str(args.get("query") or "").strip().lower()
+        if not q:
+            return {"ok": False, "error": "empty_query"}
+        limit = max(1, min(30, int(args.get("limit") or 10)))
+        rows = []
+        p = self._memory_path()
+        try:
+            if p.is_file():
+                for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+                    if not line.strip():
+                        continue
+                    try:
+                        rec = json.loads(line)
+                    except Exception:
+                        continue
+                    text = str(rec.get("text") or "")
+                    tags = " ".join(str(x) for x in (rec.get("tags") or []))
+                    if q in (text + " " + tags).lower():
+                        rows.append(rec)
+            return {"ok": True, "output": rows[-limit:], "count": len(rows[-limit:])}
         except Exception as exc:
             return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
 
