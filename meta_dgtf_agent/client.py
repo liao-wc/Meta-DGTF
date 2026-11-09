@@ -64,3 +64,15 @@ class AgentClient:
 
     def report(self, job: dict) -> dict:
         return dict((job or {}).get("report") or {})
+
+    def approvals(self, status: str = "pending") -> list:
+        d = self._request("GET", "/approvals?status=" + quote(status))
+        return list(d.get("approvals") or [])
+
+    def decide(self, approval_id: str, approve: bool, note: str = "") -> dict:
+        d = self._request("POST", "/approvals/" + quote(approval_id) +
+                          ("/approve" if approve else "/reject"),
+                          {"note": note})
+        if not d.get("ok"):
+            raise RuntimeError("approval_failed: " + str(d.get("error") or d))
+        return dict(d.get("approval") or {})

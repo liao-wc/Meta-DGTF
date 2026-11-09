@@ -1,10 +1,12 @@
 # -*- coding: utf-8 -*-
 import json
 import unittest
+from pathlib import Path
 
+from meta_dgtf_agent.approvals import ApprovalStore
 from meta_dgtf_agent.composer import OutputComposer
-from meta_dgtf_agent.contracts import (AgentGoal, AgentStep, Phase,
-                                       ToolSpec)
+from meta_dgtf_agent.contracts import (AgentGoal, AgentStatus, AgentStep,
+                                       Phase, ToolSpec)
 from meta_dgtf_agent.executors import (LLMStepExecutor,
                                        ToolStepExecutor,
                                        V2StandaloneExecutorAdapter)
@@ -65,6 +67,46 @@ class TestExecutors(unittest.TestCase):
         self.assertFalse(blocked.ok)
         self.assertTrue(blocked.stop)
         self.assertEqual(blocked.errors, ["approval_required"])
+
+    def test_approval_gate(self):
+        reg = SimpleToolRegistry()
+        reg.register(ToolSpec("rm", "danger"), lambda path="": "DEL:" + path)
+        store = ApprovalStore()
+        ex = ToolStepExecutor(reg, "rm", lambda step, state: {"path": "x"},
+                              dangerous=True, approvals=store)
+        first = ex.execute(self._step("0"), None)
+        self.assertFalse(first.ok)
+        self.assertTrue(first.stop)
+        self.assertTrue(first.data["approval_id"])
+        recs = store.list("pending")
+        self.assertEqual(len(recs), 1)
+        store.decide(recs[0]["id"], True, "ok")
+        second = ex.execute(self._step("0"), None)
+        self.assertTrue(second.ok)
+
+    def test_kernel_blocked_on_approval(self):
+        class Blocked:
+            def execute(self, step, state):
+                from meta_dgtf_agent.contracts import StepResult
+                return StepResult(step.step_id, False, stop=True,
+                                  errors=["approval_required"],
+                                  data={"requires_approval": True,
+                                        "approval_id": "ap-1"})
+        class Pass:
+            def execute(self, step, state):
+                from meta_dgtf_agent.contracts import StepResult
+                return StepResult(step.step_id, True, summary="pass")
+        import tempfile
+        goal = AgentGoal(question="审批测试")
+        plan = AgentPlan.four_phase(goal)
+        ck = Path(tempfile.mkdtemp()) / "ck.json"
+        k = AgentKernel(Blocked(), plan, checkpoint_path=ck)
+        st = k.run()
+        self.assertEqual(st.status, AgentStatus.BLOCKED)
+        self.assertEqual(st.stop_reason, "approval_required")
+        k2 = AgentKernel(Pass(), plan, checkpoint_path=ck)
+        st2 = k2.resume()
+        self.assertEqual(st2.status, AgentStatus.DONE)
 
     def test_composer(self):
         k = AgentKernel(None, AgentPlan.four_phase(AgentGoal("q")),

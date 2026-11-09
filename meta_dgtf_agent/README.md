@@ -1,4 +1,4 @@
-# Meta-DGTF-Agent（v1.0 客户端闭环）
+# Meta-DGTF-Agent（v1.1 审批闭环）
 
 从 V2 完全体（commit 3a9241c）抽取的 Agent 认知内核。
 
@@ -9,7 +9,21 @@ cd D:\Meta-DGTF-Agent
 python -m unittest discover -s tests -v
 python -m meta_dgtf_agent --goal "如何理解创造与秩序的关系？"
 python evals/run_eval.py
+~~~
+
+## 两种后端
+
+dry-run：
+
+~~~bash
 python -m meta_dgtf_agent --serve --port 8790
+~~~
+
+真实 V2：
+
+~~~bash
+set DGTF_ENV_ROOT=D:\Meta-DGTF-道生三阶模型
+python -m meta_dgtf_agent --serve --backend v2 --port 8790
 ~~~
 
 浏览器：
@@ -18,35 +32,71 @@ python -m meta_dgtf_agent --serve --port 8790
 http://127.0.0.1:8790/
 ~~~
 
-## 真实 V2
+## 页面能力
 
-~~~bash
-set DGTF_ENV_ROOT=D:\Meta-DGTF-道生三阶模型
-python -m meta_dgtf_agent --serve --backend v2 --port 8790
+~~~text
+目标输入
+四阶段灯 0 / 1 / both / all
+异步 submit / 实时轮询
+当前步骤灯变蓝
+待审批列表：批准 / 拒绝
+run / resume
+report JSON
 ~~~
 
-## DSH/App 客户端
+## 审批闭环
 
-~~~bash
-python scripts/agent_client.py --url http://127.0.0.1:8790 \
-  --question "如何理解创造与秩序的关系？"
+危险工具执行时：
+
+~~~text
+ToolStepExecutor
+→ ApprovalStore.request
+→ StepResult.requires_approval
+→ AgentKernel status=blocked
+→ job status=needs_approval
+→ Web/API 显示待审批
+→ approve
+→ 用 checkpoint resume
 ~~~
 
-Python：
+接口：
+
+~~~text
+GET  /approvals?status=pending
+GET  /approvals/<id>
+POST /approvals/<id>/approve
+POST /approvals/<id>/reject
+~~~
+
+客户端：
 
 ~~~python
 from meta_dgtf_agent.client import AgentClient
-
 c = AgentClient("http://127.0.0.1:8790")
-job = c.run("问题")
-print(job["report"])
+c.approvals()
+c.decide("ap-...", True)
+~~~
+
+## HTTP
+
+~~~text
+GET  /health
+GET  /report
+GET  /jobs
+GET  /jobs/<id>
+GET  /approvals
+POST /run
+POST /resume
+POST /jobs
+POST /approvals/<id>/approve
+POST /approvals/<id>/reject
 ~~~
 
 ## 当前模块
 
 ~~~text
 meta_dgtf_agent/
-├─ kernel.py         AgentKernel（on_step）
+├─ kernel.py         AgentKernel（on_step / approval block）
 ├─ contracts.py      Agent 契约
 ├─ scheduler.py      AgentPlan / Budget
 ├─ state.py          AgentState + checkpoint
@@ -54,6 +104,7 @@ meta_dgtf_agent/
 ├─ memory.py         JsonlMemory
 ├─ runtime.py        ToolRegistry / DryRunExecutor
 ├─ executors.py      V2 / LLM / Tool
+├─ approvals.py      人工审批队列
 ├─ composer.py       OutputComposer
 ├─ llm.py            OpenAI-compatible client
 ├─ sandbox.py        SafeToolRegistry / ToolPermissionPolicy
@@ -69,32 +120,21 @@ meta_dgtf_agent/
 └─ __main__.py
 ~~~
 
-## HTTP
-
-~~~text
-GET  /health
-GET  /report
-GET  /jobs
-GET  /jobs/<id>
-POST /run
-POST /resume
-POST /jobs
-~~~
-
 ## 测试
 
 ~~~text
-19 tests PASS
+22 tests PASS
 dry-run evals：3/3 PASS
 真实 V2 单层：PASS
 真实 Agent + V2 四阶段：PASS
+真实审批阻塞 / 批准 / resume：PASS
 ~~~
 
 ## 边界
 
 ~~~text
 不是通用 Agent 产品
-不自动执行危险工具
+危险工具默认需要审批
 不绕过人工确认
 默认四阶段是 DGTF 认知骨架
 dry-run 不是真实推理

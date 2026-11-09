@@ -47,7 +47,9 @@ class AgentJobManager:
             with self.run_lock:
                 report = self.service.run(question, resume=resume,
                                           on_step=cb)
-            self._update(job_id, status="done", report=report,
+            _status = ("needs_approval"
+                       if report.get("status") == "blocked" else "done")
+            self._update(job_id, status=_status, report=report,
                          current_step="", phase="")
         except Exception as exc:  # noqa: BLE001
             self._update(job_id, status="error",

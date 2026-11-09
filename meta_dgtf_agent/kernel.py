@@ -89,6 +89,16 @@ class AgentKernel:
                 result = StepResult(step_id=step.step_id, ok=False,
                                     errors=["%s: %s" % (type(exc).__name__, exc)])
             decision = self.guard.check(step, result, state)
+            if bool((result.data or {}).get("requires_approval")):
+                state.status = AgentStatus.BLOCKED
+                state.stop_reason = "approval_required"
+                state.touch()
+                self._checkpoint(state)
+                self.events.append(state, "approval_required",
+                                   step=step.step_id,
+                                   approval_id=str((result.data or {}).get("approval_id") or ""))
+                self._notify("blocked", step, state, result=result)
+                return state
             state.outcomes.append(result)
             state.calls += 1
             state.carry = list(decision.carry or result.carry or [])

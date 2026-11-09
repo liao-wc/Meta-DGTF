@@ -43,6 +43,7 @@ pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padd
     <span id="hint"></span>
   </div>
   <div id="steps"></div>
+  <div id="approvals" class="approvals">待审批：无</div>
   <pre id="out">等待运行。</pre>
 </main>
 <script>
@@ -110,6 +111,7 @@ async function run() {
     renderSteps(report);
     document.getElementById('out').textContent = JSON.stringify(report, null, 2);
     document.getElementById('hint').textContent = 'status=' + (report.status || '') + ' · ' + (report.stop_reason || '');
+    loadApprovals();
   } catch (e) {
     document.getElementById('out').textContent = 'ERROR: ' + e.message;
   } finally {
@@ -117,7 +119,39 @@ async function run() {
     setActiveStep('');
   }
 }
+async function loadApprovals() {
+  var box = document.getElementById('approvals');
+  if (!box) return;
+  try {
+    var d = await getJson('/approvals?status=pending');
+    var rows = d.approvals || [];
+    if (!rows.length) { box.textContent = '待审批：无'; return; }
+    box.innerHTML = '待审批：';
+    rows.forEach(function (r) {
+      var line = document.createElement('div');
+      line.className = 'approval';
+      line.innerHTML = '<b>' + r.tool + '</b> ' + JSON.stringify(r.args || {}) +
+        ' <button data-approve="' + r.id + '">批准</button>' +
+        ' <button data-reject="' + r.id + '">拒绝</button>';
+      box.appendChild(line);
+    });
+    box.querySelectorAll('[data-approve]').forEach(function (b) {
+      b.addEventListener('click', function () { decide(b.dataset.approve, true); });
+    });
+    box.querySelectorAll('[data-reject]').forEach(function (b) {
+      b.addEventListener('click', function () { decide(b.dataset.reject, false); });
+    });
+  } catch (e) {
+    box.textContent = '审批列表读取失败：' + e.message;
+  }
+}
+async function decide(rid, approve) {
+  await jobRequest('/approvals/' + encodeURIComponent(rid) + (approve ? '/approve' : '/reject'), {});
+  loadApprovals();
+}
 document.getElementById('run').addEventListener('click', run);
+loadApprovals();
+setInterval(loadApprovals, 3000);
 getJson('/health').then(function (d) {
   document.getElementById('hint').textContent = d.ok ? ('service ' + d.version) : 'health failed';
 }).catch(function () {});

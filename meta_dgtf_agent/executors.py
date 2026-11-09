@@ -112,20 +112,35 @@ class ToolStepExecutor:
     def __init__(self, registry: ToolRegistry, tool: str,
                  args_builder: Callable[[AgentStep, AgentState], dict] | None = None,
                  dangerous: bool = False,
-                 approve: Callable[[AgentStep, dict], bool] | None = None):
+                 approve: Callable[[AgentStep, dict], bool] | None = None,
+                 approvals=None):
         self.registry = registry
         self.tool = tool
         self.args_builder = args_builder or (lambda step, state: {})
         self.dangerous = bool(dangerous)
         self.approve = approve or (lambda step, args: False)
+        self.approvals = approvals
 
     def execute(self, step: AgentStep, state: AgentState) -> StepResult:
         args = dict(self.args_builder(step, state) or {})
-        if self.dangerous and not self.approve(step, args):
-            return StepResult(step_id=step.step_id, ok=False, stop=True,
-                              errors=["approval_required"],
-                              summary="工具调用需要人工批准",
-                              data={"tool": self.tool, "requires_approval": True})
+        if self.dangerous:
+            _ok = self.approve(step, args)
+            if not _ok and self.approvals is not None:
+                _ok = bool(self.approvals.is_approved(self.tool, args))
+            if not _ok:
+                aid = ""
+                if self.approvals is not None:
+                    try:
+                        aid = str(self.approvals.request(
+                            self.tool, args, "危险工具审批").get("id") or "")
+                    except Exception:  # noqa: BLE001
+                        aid = ""
+                return StepResult(step_id=step.step_id, ok=False, stop=True,
+                                  errors=["approval_required"],
+                                  summary="工具调用需要人工批准",
+                                  data={"tool": self.tool,
+                                        "requires_approval": True,
+                                        "approval_id": aid})
         res = self.registry.call(ToolCall(tool=self.tool, args=args,
                                           call_id=step.step_id))
         return StepResult(step_id=step.step_id, ok=res.ok,

@@ -45,6 +45,7 @@ class TestServer(unittest.TestCase):
         self.assertEqual(r.status, 200)
         self.assertIn("Meta-DGTF-Agent", body)
         self.assertIn("data-step=\"both\"", body)
+        self.assertIn("id=\"approvals\"", body)
 
     def test_client_roundtrip(self):
         c = AgentClient("http://127.0.0.1:%s" % self.port)
@@ -52,6 +53,19 @@ class TestServer(unittest.TestCase):
         job = c.run("客户端测试")
         self.assertEqual(job["status"], "done")
         self.assertEqual(job["report"]["status"], "done")
+        rec = self.srv.approvals.request("rm", {"path": "x"})
+        self.assertTrue(any(x["id"] == rec["id"] for x in c.approvals()))
+        d = c.decide(rec["id"], True)
+        self.assertEqual(d["status"], "approved")
+
+    def test_approvals_api(self):
+        rec = self.srv.approvals.request("rm", {"path": "x"}, "test")
+        code, d = self._get("/approvals?status=pending")
+        self.assertEqual(code, 200)
+        self.assertTrue(any(x["id"] == rec["id"] for x in d["approvals"]))
+        code, d = self._post("/approvals/" + rec["id"] + "/approve", {})
+        self.assertEqual(code, 200)
+        self.assertEqual(d["approval"]["status"], "approved")
 
     def test_async_job(self):
         code, d = self._post("/jobs", {"question": "异步任务"})

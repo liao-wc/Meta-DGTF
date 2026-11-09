@@ -24,6 +24,7 @@ class OutputComposer:
             "status": state.status.value,
             "answer": (last.summary if last else ""),
             "stop_reason": state.stop_reason,
+            "approval_id": str((((last.data or {}) if last else {}).get("approval_id")) or ""),
             "steps": steps,
             "evidence": evidence[:40],
             "unresolved_carry": list(state.carry or []),

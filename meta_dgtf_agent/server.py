@@ -9,10 +9,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
+from .approvals import ApprovalStore
 from .jobs import AgentJobManager
 from .service import AgentService
 
-VERSION = "0.8.0"
+VERSION = "1.1.0"
 WEB_INDEX = Path(__file__).resolve().parent / "web" / "index.html"
 
 
@@ -28,6 +29,7 @@ class AgentHTTPServer(ThreadingHTTPServer):
                                     state_dir=self.state_dir,
                                     budget=budget)
         self.jobs = AgentJobManager(self.service)
+        self.approvals = ApprovalStore()
         self.lock = threading.Lock()
         super().__init__(addr, AgentRequestHandler)
 
@@ -81,6 +83,16 @@ class AgentRequestHandler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": "no_report"}, 404)
             return self._json({"ok": True,
                                "report": json.loads(rp.read_text(encoding="utf-8"))})
+        if p == "/approvals":
+            q = parse_qs(urlparse(self.path).query)
+            status = (q.get("status") or [""])[0]
+            return self._json({"ok": True,
+                               "approvals": self.server.approvals.list(status)})
+        if p.startswith("/approvals/"):
+            rec = self.server.approvals.get(p[len("/approvals/"):])
+            if not rec:
+                return self._json({"ok": False, "error": "approval_not_found"}, 404)
+            return self._json({"ok": True, "approval": rec})
         if p == "/jobs":
             return self._json({"ok": True, "jobs": self.server.jobs.list()})
         if p.startswith("/jobs/"):
@@ -94,6 +106,21 @@ class AgentRequestHandler(BaseHTTPRequestHandler):
         if not self._auth():
             return self._json({"ok": False, "error": "unauthorized"}, 401)
         p = urlparse(self.path).path
+        if p.startswith("/approvals/") and (p.endswith("/approve")
+                                           or p.endswith("/reject")):
+            try:
+                n = int(self.headers.get("Content-Length") or 0)
+                body = json.loads(self.rfile.read(n).decode("utf-8", "replace") or "{}")
+            except Exception:
+                body = {}
+            _parts = p.split("/")
+            rid = _parts[2] if len(_parts) > 2 else ""
+            rec = self.server.approvals.decide(
+                rid, approve=p.endswith("/approve"),
+                note=str(body.get("note") or ""))
+            if not rec:
+                return self._json({"ok": False, "error": "approval_not_found"}, 404)
+            return self._json({"ok": True, "approval": rec})
         if p not in ("/run", "/resume", "/jobs"):
             return self._json({"ok": False, "error": "not_found"}, 404)
         try:
