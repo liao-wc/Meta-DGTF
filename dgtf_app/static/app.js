@@ -1790,7 +1790,14 @@ async function loadDgtfAgentStats() {
       + ' 活跃天=' + (d.active_days || 0) + ' 最佳日=' + (d.best_day || '-')
       + ' 阻断率=' + (d.blocked_rate || 0) + ' 错误率=' + (d.error_rate || 0)
       + ' 健康=' + (d.health_score || 0) + '/' + (d.health_label || '-')
-      + ((d.cache_trend || []).length ? ('\n缓存趋势：' + d.cache_trend.map(function (x) { return x.day + ' ' + x.hits + '/' + x.calls + ' (' + x.rate + ')'; }).join(' · ')) : '')
+      + ((d.cache_trend || []).length ? ('\n缓存趋势：' + (function () {
+        const tr = d.cache_trend || [];
+        const mx = Math.max.apply(null, tr.map(function (x) { return Number(x.rate) || 0; }).concat([0.0001]));
+        return tr.map(function (x) {
+          const n = Math.max(1, Math.round((Number(x.rate) || 0) / mx * 10));
+          return x.day + ' ' + x.hits + '/' + x.calls + ' (' + x.rate + ') ' + '█'.repeat(n);
+        }).join(' · ');
+      })()) : '')
       + ' cost≈￥' + (d.cost_cny || 0) + '（单价 ' + (d.price_cny_per_m || 0) + '/M）'
       + ((d.cost_trend || []).length ? ('\n成本趋势：' + (function () {
         const tr = d.cost_trend || [];
