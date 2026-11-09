@@ -60,10 +60,13 @@ def main() -> int:
     h = json.loads(body) if st == 200 else {}
     checks.append({"name": "agent_health", "ok": st == 200 and bool(h.get("ok")),
                    "version": h.get("version"), "backends": h.get("backends")})
-    st, body = req("/agent")
-    checks.append({"name": "agent_page", "ok": st == 200 and "Meta-DGTF-Agent" in body})
     st, body = req("/")
-    checks.append({"name": "app_entry", "ok": st == 200 and "agent-team-open" in body})
+    checks.append({"name": "composer_entry", "ok": st == 200 and "id=\"pill-dgtf-agent\"" in body})
+    checks.append({"name": "panel_config_entry", "ok": st == 200 and "id=\"dgtf-agent-config-btn\"" in body})
+    st, body = req("/api/agent/config")
+    cfg = json.loads(body) if st == 200 else {}
+    checks.append({"name": "agent_config", "ok": st == 200 and bool(cfg.get("ok")),
+                   "config": cfg.get("config")})
     st, body = req("/api/csrf")
     csrf = json.loads(body).get("csrf") if st == 200 else ""
     checks.append({"name": "csrf", "ok": bool(csrf)})

@@ -50,9 +50,10 @@ ing代表进行态、过程、生成、变化；
   GET  /api/outputs?q=&body=&days=…   → 历史产物列表 / 检索
   GET  /api/outputs/facets            → 筛选项集合
   GET  /api/outputs/<name>            → 单份产物正文
-  GET  /agent                         → Meta-DGTF-Agent 独立控制台
-  GET  /api/agent/team/health         → Agent 控制台后端状态
-  POST /api/agent/team/run            → 运行四子 Agent + 总 Agent（dry/v2）
+  GET  /api/agent/team/health         → DGTF-Agent 后端状态
+  GET  /api/agent/config              → DGTF-Agent 配置
+  POST /api/agent/config              → 保存 DGTF-Agent 配置
+  POST /api/agent/team/run            → 运行四子 Agent + 总 Agent（App 对话框内）
 
 启动： python dgtf_app/server.py [--port 8765] [--verbose]
        python dgtf_app/server.py --lan                 # 同一局域网可访问（**无口令**，谁都能操作）
@@ -9151,10 +9152,14 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"csrf": _CSRF_TOKEN})
         if p.startswith("/static/"):
             return self._serve_static(p[len("/static/"):])
-        if p == "/agent":
-            return self._serve_static("agent.html")
 
-        # Agent 控制台（独立页面/API；不接管 App 的 V1 生产链）
+        # DGTF-Agent 后端（App 对话框内使用；不接管 V1 生产链）
+        if p == "/api/agent/config":
+            try:
+                from agent_console import load_config as _agent_load_config
+                return self._json({"ok": True, "config": _agent_load_config()})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/team/health":
             try:
                 from agent_console import health as _agent_health
@@ -10374,6 +10379,14 @@ class Handler(BaseHTTPRequestHandler):
             self._post_body = b""
         self._post_body_read = True
 
+        if p == "/api/agent/config":
+            try:
+                from agent_console import save_config as _agent_save_config
+                _payload = self._read_json() or {}
+                _cfg = _agent_save_config(_payload)
+                return self._json({"ok": True, "config": _cfg})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/team/run":
             try:
                 from agent_console import run_team as _agent_run_team

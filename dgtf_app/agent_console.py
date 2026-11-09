@@ -16,7 +16,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 STATE_DIR = ROOT / "dgtf_memory" / "agent_console"
+CONFIG_PATH = STATE_DIR / "config.json"
 _LOCK = threading.Lock()
+DEFAULT_CONFIG = {
+    "backend": "dry",
+    "rounds": 1,
+    "max_tokens": 80000,
+    "max_wall_seconds": 300,
+}
 
 
 def _ensure_path():
@@ -50,6 +57,46 @@ def _v2_configured() -> bool:
     return ("API_KEY" in text) and ("=" in text)
 
 
+def load_config() -> dict:
+    cfg = dict(DEFAULT_CONFIG)
+    try:
+        import json
+        if CONFIG_PATH.is_file():
+            raw = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+            if isinstance(raw, dict):
+                cfg.update(raw)
+    except Exception:  # noqa: BLE001
+        pass
+    cfg["backend"] = str(cfg.get("backend") if cfg.get("backend") in ("dry", "v2") else "dry")
+    cfg["rounds"] = max(1, min(6, int(cfg.get("rounds") or 1)))
+    cfg["max_tokens"] = max(0, min(200000, int(cfg.get("max_tokens") or 0)))
+    cfg["max_wall_seconds"] = max(0.0, min(3600.0, float(cfg.get("max_wall_seconds") or 0)))
+    return cfg
+
+
+def save_config(updates: dict) -> dict:
+    cfg = load_config()
+    updates = updates or {}
+    if "backend" in updates and updates.get("backend") in ("dry", "v2"):
+        cfg["backend"] = updates["backend"]
+    for key, lo, hi, cast in (("rounds", 1, 6, int),
+                              ("max_tokens", 0, 200000, int),
+                              ("max_wall_seconds", 0.0, 3600.0, float)):
+        if key in updates:
+            try:
+                cfg[key] = max(lo, min(hi, cast(updates[key])))
+            except (TypeError, ValueError):
+                pass
+    try:
+        import json
+        STATE_DIR.mkdir(parents=True, exist_ok=True)
+        CONFIG_PATH.write_text(json.dumps(cfg, ensure_ascii=False, indent=2),
+                               encoding="utf-8")
+    except Exception:  # noqa: BLE001
+        pass
+    return cfg
+
+
 def health() -> dict:
     return {
         "ok": True,
@@ -57,8 +104,9 @@ def health() -> dict:
         "version": _version(),
         "backends": {"dry": True, "v2": _v2_configured()},
         "modes": ["team"],
+        "config": load_config(),
         "state_dir": str(STATE_DIR.relative_to(ROOT).as_posix()),
-        "note": "Agent 控制台为独立页面与独立 API；不接管 App 的 V1 生产链。",
+        "note": "DGTF-Agent 后端服务；由 App 输入框按钮触发，结果显示在对话展开页内；不接管 V1 生产链。",
     }
 
 
