@@ -1,10 +1,10 @@
-# Meta-DGTF-Agent（V0.2.3 自主会话 / 文件编辑 / 联网搜索）
+# Meta-DGTF-Agent（V0.3.0 Super Agent（四子 Agent + 总控 + 审批））
 
 从 V2 完全体（commit 3a9241c）抽取的 Agent 认知内核。
 
-当前版本：V0.2.3
+当前版本：V0.3.0
 
-后续版本：V0.2.4 → V0.2.5 → ……（SemVer 展示带 V）
+后续版本：V0.3.1 → V0.3.2 → ……（SemVer 展示带 V）
 
 ## 快速开始
 
@@ -163,6 +163,11 @@ out = AgentTeam(agents, max_workers=2).run("问题")
 print(out["done"], out["failed"])
 ~~~
 
+## Super Agent
+
+Super Agent = 总控（V2 四层状态机）+ 0/1/both/all 四个子 Agent。
+每个子 Agent 独立 LLM 工具循环，共享 carry / 会话历史 / 工具权限。
+
 ## 通用自主 Agent
 
 ~~~python
@@ -223,7 +228,7 @@ meta_dgtf_agent/
 ## 测试
 
 ~~~text
-44 tests PASS
+45 tests PASS
 App 自主流 E2E：8/8 PASS
 App 接入：PASS（dry + 真实 V2）
 真实 V2 团队多轮：PASS（2 轮 / 4 calls / 961 tokens）

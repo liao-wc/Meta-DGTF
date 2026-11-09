@@ -33,6 +33,20 @@ class TestAutonomous(unittest.TestCase):
         self.assertFalse(ro.call("write_file", {"path": "y.txt", "content": "x"})["ok"])
         self.assertFalse(ro.call("edit_file", {"path": "x.txt", "old_text": "done", "new_text": "no"})["ok"])
 
+    def test_approval_mode_tools(self):
+        root = Path(tempfile.mkdtemp())
+        seen = []
+
+        def ask(tool, args):
+            seen.append(tool)
+            return tool != "write_file"  # write denied, others allowed
+
+        tools = WorkspaceTools(root, "approval", approval_fn=ask)
+        self.assertFalse(tools.call("write_file", {"path": "a.txt", "content": "x"})["ok"])
+        tools2 = WorkspaceTools(root, "approval", approval_fn=lambda t, a: True)
+        self.assertTrue(tools2.call("write_file", {"path": "a.txt", "content": "x"})["ok"])
+        self.assertIn("write_file", seen)
+
     def test_dry_stream(self):
         root = Path(tempfile.mkdtemp())
         (root / "README.md").write_text("# demo", encoding="utf-8")

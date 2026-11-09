@@ -56,6 +56,29 @@ def main() -> int:
         env_root = Path(os.getenv("DGTF_ENV_ROOT") or ROOT)
         llm = V2LLM(config, root=env_root, thinking="disabled")
         web = V2WebClient(config, llm, root=env_root)
+        approval_fn = None
+        if str(args.permission) == "approval":
+            def approval_fn(tool, tool_args):
+                import time as _t
+                aid = "ap-" + str(_t.time_ns())
+                emit({"type": "approval_required", "approval_id": aid,
+                      "tool": tool, "args": tool_args})
+                line = ""
+                try:
+                    line = sys.stdin.readline()
+                except Exception:  # noqa: BLE001
+                    line = ""
+                ok = False
+                if line.strip():
+                    try:
+                        d = json.loads(line)
+                        ok = bool(d.get("approve")) and (
+                            not d.get("approval_id") or d.get("approval_id") == aid)
+                    except Exception:  # noqa: BLE001
+                        ok = False
+                emit({"type": "approval_result", "approval_id": aid,
+                      "approved": ok, "tool": tool})
+                return ok
         history = []
         if args.history_file and Path(args.history_file).is_file():
             try:
@@ -69,7 +92,8 @@ def main() -> int:
                        max_wall_seconds=args.max_wall,
                        max_tool_steps=args.max_tool_steps,
                        history=history,
-                       search_fn=lambda q: web.search(q, max_n=5))
+                       search_fn=lambda q: web.search(q, max_n=5),
+                       approval_fn=approval_fn)
         return 0
     except Exception as exc:  # noqa: BLE001
         traceback.print_exc(file=sys.stderr)
