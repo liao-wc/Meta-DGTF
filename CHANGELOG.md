@@ -1,3 +1,9 @@
+【App 2.4.30（2026-11-10，PATCH · 统计健康评分）】
+【主题】App 2.4.29 → 2.4.30：统计 health_score/health_label。
+【改动】done/缓存/阻断错误加权评分；App 显示。
+【验证】stats health PASS；App 版本一致性 PASS；Super Agent E2E 8/8。
+【回滚】移除 health 字段；缓存串回退 2.4.29。
+
 【App 2.4.29（2026-11-10，PATCH · 阻断/错误率）】
 【主题】App 2.4.28 → 2.4.29：统计 blocked_rate/error_rate。
 【改动】stats 两个率；App 显示。
