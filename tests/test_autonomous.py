@@ -306,6 +306,23 @@ class TestAutonomous(unittest.TestCase):
         self.assertIn("os", out["output"])
         self.assertGreater(out["output"]["disk_total_gb"], 0)
 
+    def test_cache_invalidated_by_edit(self):
+        from types import SimpleNamespace
+        from meta_dgtf_agent.autonomous import AutonomousPhaseExecutor
+        root = Path(tempfile.mkdtemp())
+        (root / "a.txt").write_text("hello", encoding="utf-8")
+        tools = WorkspaceTools(root, "workspace-write")
+        class FakeLLM:
+            total_tokens = 0
+        ex = AutonomousPhaseExecutor(FakeLLM(), tools, "task", lambda ev: None)
+        first = ex._call_tool("read_file", {"path": "a.txt"})
+        self.assertEqual(first["output"], "hello")
+        edited = ex._call_tool("edit_file", {"path": "a.txt", "old_text": "hello", "new_text": "world"})
+        self.assertTrue(edited["ok"])
+        second = ex._call_tool("read_file", {"path": "a.txt"})
+        self.assertFalse(second.get("_cached"))
+        self.assertEqual(second["output"], "world")
+
     def test_sqlite_query(self):
         import sqlite3
         root = Path(tempfile.mkdtemp())
