@@ -2,11 +2,11 @@
 
 ## 版本
 
-- Agent：V0.10.33
+- Agent：V0.10.34
 - App：2.4.9
 - Engine：V2.4.1
-- 能力：49 features / 78 tools
-- 测试：Agent 97 PASS；App Agent 9 PASS；确定性评测 22/22；真实 v2 质量评测 5/5
+- 能力：50 features / 78 tools
+- 测试：Agent 98 PASS；App Agent 9 PASS；确定性评测 22/22；真实 v2 质量评测 5/5
 
 ## 核心能力
 
@@ -30,6 +30,7 @@
 
 - 只读 spec 裁剪：78→58，实测 token 25026→19401（-22.5%）。
 - 写门禁只读误判修复：只对写意图任务启用。
+- 重复编辑幂等：new_text 已存在时跳过，防止后缀叠加。
 - 复核门禁：明确负向结论才阻断。
 - App 2.4.3：request_queue_size=256，64/128/256/512 会话并发通过。
 - MCP Sampling/Elicitation：真实服务端验收；elicitation 默认安全拒绝。
