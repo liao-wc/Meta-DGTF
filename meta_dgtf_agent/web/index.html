@@ -200,7 +200,7 @@ async function teamRun() {
       last = d.job || {};
       setActiveStep(last.current_step || '');
       document.getElementById('hint').textContent = 'team · ' + (last.status || '') + ' · ' + (last.current_step || '-');
-      if (last.status === 'done' || last.status === 'error') break;
+      if (['done', 'error', 'blocked', 'needs_approval'].indexOf(last.status) >= 0) break;
     }
     setActiveStep('');
     if (last.status === 'error') throw new Error(last.error || 'team error');

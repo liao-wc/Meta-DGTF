@@ -48,7 +48,12 @@ class TeamJobManager:
                     if "on_step" not in str(exc):
                         raise
                     out = self.team.run(question, resume=resume)
-            self._update(jid, status="done", team=out,
+            _tot = dict((out or {}).get("total") or {})
+            _st = str(_tot.get("status") or "done")
+            if _st == "blocked":
+                if str(_tot.get("stop_reason") or "") == "approval_required":
+                    _st = "needs_approval"
+            self._update(jid, status=_st, team=out,
                          current_step="", phase="")
         except Exception as exc:  # noqa: BLE001
             self._update(jid, status="error",

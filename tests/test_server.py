@@ -54,7 +54,7 @@ class TestServer(unittest.TestCase):
         c = AgentClient("http://127.0.0.1:%s" % self.port)
         h = c.health()
         self.assertTrue(h["ok"])
-        self.assertEqual(h["version"], "V0.1.18")
+        self.assertEqual(h["version"], "V0.1.19")
         job = c.run("客户端测试")
         self.assertEqual(job["status"], "done")
         self.assertEqual(job["report"]["status"], "done")
@@ -94,6 +94,25 @@ class TestServer(unittest.TestCase):
                 break
         self.assertEqual(last["status"], "done")
         self.assertEqual(last["team"]["schema"], "fake.team")
+
+    def test_team_blocked_status(self):
+        class BlockedTeam:
+            def run(self, question, resume=False):
+                return {"total": {"status": "blocked",
+                                  "stop_reason": "token_budget"}}
+        fake = BlockedTeam()
+        self.srv.team_runner = fake
+        self.srv.team_jobs = TeamJobManager(fake)
+        _c, d = self._post("/team/jobs", {"question": "团队阻塞"})
+        jid = d["job_id"]
+        last = None
+        for _ in range(50):
+            time.sleep(0.1)
+            _c, jd = self._get("/team/jobs/" + jid)
+            last = jd["job"]
+            if last["status"] in ("done", "error", "blocked", "needs_approval"):
+                break
+        self.assertEqual(last["status"], "blocked")
 
     def test_approvals_api(self):
         rec = self.srv.approvals.request("rm", {"path": "x"}, "test")
