@@ -445,6 +445,7 @@ def capabilities() -> dict:
                 "fetch_url", "http_request", "web_search",
                 "browser_navigate", "browser_click", "browser_type",
                 "browser_read", "browser_screenshot", "browser_press",
+                "browser_select",
                 "browser_scroll", "sqlite_query", "system_info", "process_list",
                 "clipboard_read", "clipboard_write", "remember", "recall",
                 "forget", "search_memory", "read_memory", "update_plan",
