@@ -92,10 +92,20 @@ def main() -> int:
                       "approved": ok, "tool": tool})
                 return ok
         from meta_dgtf_agent.mcp_client import build_external_tools, load_mcp_servers
+        def _mcp_sampling(prompt):
+            try:
+                _r = llm.chat([
+                    {"role": "system", "content": "你是 MCP 采样助手，只回答被请求的内容。"},
+                    {"role": "user", "content": str(prompt)[:4000]},
+                ], temperature=0.1, max_tokens=500)
+                return str(getattr(_r, "content", "") or "")
+            except Exception as _exc:  # noqa: BLE001
+                return "sampling_error: %s: %s" % (type(_exc).__name__, _exc)
         if args.mcp_config:
             try:
                 servers = load_mcp_servers(args.mcp_config)
-                external_tools, mcp_clients = build_external_tools(servers)
+                external_tools, mcp_clients = build_external_tools(
+                    servers, sampling_fn=_mcp_sampling)
                 emit({"type": "mcp", "servers": list(servers),
                       "tools": list(external_tools)})
             except Exception as _exc:  # noqa: BLE001
