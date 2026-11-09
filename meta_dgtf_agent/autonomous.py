@@ -265,6 +265,12 @@ class WorkspaceTools:
                 "parameters": {"type": "object", "properties": {
                     "job_id": {"type": "string"}}, "required": ["job_id"]}}},
             {"type": "function", "function": {
+                "name": "write_pdf", "description": "创建简单文本 .pdf（标准库生成，ASCII）",
+                "parameters": {"type": "object", "properties": {
+                    "path": {"type": "string"},
+                    "paragraphs": {"type": "array", "items": {"type": "string"}}},
+                    "required": ["path", "paragraphs"]}}},
+            {"type": "function", "function": {
                 "name": "write_pptx", "description": "创建 .pptx 演示文稿（标准库生成）",
                 "parameters": {"type": "object", "properties": {
                     "path": {"type": "string"},
@@ -372,6 +378,8 @@ class WorkspaceTools:
                 return self._shell_output(args)
             if name == "shell_stop":
                 return self._shell_stop(args)
+            if name == "write_pdf":
+                return self._write_pdf(args)
             if name == "write_pptx":
                 return self._write_pptx(args)
             if name == "write_xlsx":
@@ -672,6 +680,58 @@ class WorkspaceTools:
             self.browser.close()
         except Exception:
             pass
+
+    def _write_pdf(self, args):
+        if self.permission == "read-only":
+            return {"ok": False, "error": "write_denied_read_only"}
+        if not self._ask("write_pdf", args):
+            return {"ok": False, "error": "approval_denied"}
+        p = self._safe(args.get("path") or "")
+        if p.suffix.lower() != ".pdf":
+            return {"ok": False, "error": "not_pdf"}
+        paras = args.get("paragraphs") or []
+        if not isinstance(paras, list):
+            return {"ok": False, "error": "paragraphs_must_be_array"}
+        rel = str(p.relative_to(self.root)).replace("\\", "/")
+        backup = self._backup(rel)
+        def _esc(s):
+            return (str(s).replace("\\", "\\\\").replace("(", "\\(")
+                    .replace(")", "\\)").replace("\n", " "))
+        lines = ["BT", "/F1 12 Tf", "72 720 Td"]
+        for i, raw in enumerate(paras[:200]):
+            lines.append("(%s) Tj" % _esc(raw))
+            if i != len(paras[:200]) - 1:
+                lines.append("0 -18 Td")
+        lines.append("ET")
+        content = ("\n".join(lines)).encode("latin-1", "replace")
+        objs = []
+        objs.append(b"<< /Type /Catalog /Pages 2 0 R >>")
+        objs.append(b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>")
+        objs.append(b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] "
+                    b"/Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>")
+        objs.append(b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>")
+        objs.append(b"<< /Length " + str(len(content)).encode() + b" >>\nstream\n" + content + b"\nendstream")
+        out = bytearray(b"%PDF-1.4\n")
+        offsets = [0]
+        for i, o in enumerate(objs, 1):
+            offsets.append(len(out))
+            out += ("%d 0 obj\n" % i).encode() + o + b"\nendobj\n"
+        xref = len(out)
+        out += ("xref\n0 %d\n" % (len(objs) + 1)).encode()
+        out += b"0000000000 65535 f \n"
+        for off in offsets[1:]:
+            out += ("%010d 00000 n \n" % off).encode()
+        out += ("trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n"
+                % (len(objs) + 1, xref)).encode()
+        try:
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(bytes(out))
+            self.changed.append({"op": "write_pdf", "path": rel,
+                                 "backup": backup, "paragraphs": len(paras)})
+            return {"ok": True, "output": "pdf_written", "path": rel,
+                    "paragraphs": len(paras), "bytes": len(out)}
+        except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
 
     def _write_pptx(self, args):
         import zipfile
