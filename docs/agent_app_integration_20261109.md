@@ -110,7 +110,7 @@ python -m unittest dgtf_app.test_agent_console -v
 
 ~~~text
 GET /api/health             200
-GET /api/agent/team/health  200 version=V0.7.1
+GET /api/agent/team/health  200 version=V0.7.2
 GET /api/agent/config       200
 GET /                       200 含 pill-dgtf-agent 与 dgtf-agent-config-btn
 ~~~
@@ -245,7 +245,7 @@ Super Agent + v2 + permission=approval
 - 一次返回多个 list_files/read_file/search_text 调用时并行执行，结果顺序不变。
 - run_shell background=true 启动后台任务，shell_output 轮询输出，shell_stop 停止。
 - MCP 额外暴露 resources_list / resource_read / prompts_list / prompt_get。
-- list_skills/read_skill 从 dgtf_memory/agent_skills 读取技能；App 配置有「技能」按钮和 /api/agent/skills 列表；read_csv/write_csv/read_json/write_json；write_docx / write_xlsx / write_pptx / write_pdf 生成 Office/PDF；read_docx / read_xlsx / read_pptx / read_pdf 使用标准库解析文本。
+- copy_file/move_file/make_dir 文件操作；list_skills/read_skill 从 dgtf_memory/agent_skills 读取技能；App 配置有「技能」按钮和 /api/agent/skills 列表；read_csv/write_csv/read_json/write_json；write_docx / write_xlsx / write_pptx / write_pdf 生成 Office/PDF；read_docx / read_xlsx / read_pptx / read_pdf 使用标准库解析文本。
 - 写/编辑前保存备份，App 结束时可点「撤销文件变更」。
 - MCP 外部工具在 approval 权限下同样需要审批。
 - browser_screenshot 返回 data:image/png 并在 App 对话页直接显示。
