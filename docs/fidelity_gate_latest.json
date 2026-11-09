@@ -1,13 +1,13 @@
 {
  "schema": "dgtf.fidelity_gate.v1",
- "ts": "2026-11-08 21:06:52",
+ "ts": "2026-11-09 11:44:43",
  "checks": [
   {
    "name": "trace_invariants",
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/dgtf_trace_check.py --latest 20 --completed-only --strict",
     "rc": 0,
-    "stdout_tail": "pack                                           fidelity hard_failures legit_abstain\n20261105_144039_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261108_182548_AI时代教育应优先培养什么能力请给出.packed.json   1.0000 —            yes\n20261108_181935_长江的长度是多少千米.packed.json           1.0000 —            yes\n20261108_181812_2024年中国GDP总量是多少亿元.packed.json    1.0000 —            yes\njs_final_verify_规则如何影响创新.packed.json             1.0000 —            yes\n20261106_130100_帧栈修复后E2E.packed.json             1.0000 —            yes\n20261106_124839_帧栈暂停恢复E2E.packed.json            1.0000 —            yes\nrun_20261106_113616_25664_ac6a88a7_如何减少认知偏差.pa   1.0000 —            yes\nrun_20261106_113616_13152_bdff1cd0_如何设计有效的反馈循环   1.0000 —            yes\nrun_20261106_113616_26736_8c32de29_城市热岛效应为何夜间更   1.0000 —            yes\nrun_20261106_112344_21900_edfb4aa5_为什么会出现群体极化.   1.0000 —            yes\nrun_20261106_112344_11232_5d845c28_规则与创新如何相互塑造   1.0000 —            yes\n20261106_073451_宇宙为什么存在.packed.json              1.0000 —            yes\n20261106_053200_宇宙为什么存在.packed.json              1.0000 —            yes\n20261106_004448_宇宙为什么存在.packed.json              1.0000 —            yes\n20261105_221716_宇宙为什么存在.packed.json              1.0000 —            yes\n20261105_210056_宇宙为什么存在.packed.json              1.0000 —            yes\n20261105_190800_规则如何影响创新.packed.json             1.0000 —            yes\n20261105_173812_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261105_154533_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\nSUMMARY: n=20 hard_failures=0 legit_abstain=20\n",
+    "stdout_tail": "pack                                           fidelity hard_failures legit_abstain\n20261109_052802_B模式自检道是什么.packed.json            1.0000 —            yes\n20261108_222556_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261108_222440_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261108_221734_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261108_221646_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261108_221507_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261108_221356_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261108_221201_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\nrun_20261106_085514_18256_ede5430e_规则如何影响创新.pa   1.0000 —            yes\n20261105_144039_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261108_182548_AI时代教育应优先培养什么能力请给出.packed.json   1.0000 —            yes\n20261108_181935_长江的长度是多少千米.packed.json           1.0000 —            yes\n20261108_181812_2024年中国GDP总量是多少亿元.packed.json    1.0000 —            yes\njs_final_verify_规则如何影响创新.packed.json             1.0000 —            yes\n20261106_130100_帧栈修复后E2E.packed.json             1.0000 —            yes\n20261106_124839_帧栈暂停恢复E2E.packed.json            1.0000 —            yes\nrun_20261106_113616_25664_ac6a88a7_如何减少认知偏差.pa   1.0000 —            yes\nrun_20261106_113616_13152_bdff1cd0_如何设计有效的反馈循环   1.0000 —            yes\nrun_20261106_113616_26736_8c32de29_城市热岛效应为何夜间更   1.0000 —            yes\nrun_20261106_112344_21900_edfb4aa5_为什么会出现群体极化.   1.0000 —            yes\nSUMMARY: n=20 hard_failures=0 legit_abstain=20\n",
     "stderr_tail": ""
    }
   },
@@ -88,7 +88,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_fullchain_audit.py",
     "rc": 0,
-    "stdout_tail": "out -> D:\\Meta-DGTF-道生三阶模型\\docs\\fullchain_latest.json\n{\n \"ok\": true,\n \"pack\": \"20261105_144039_如何理解创造与秩序的关系.packed.json\",\n \"stages\": [\n  {\n   \"stage\": \"find_pack\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"local_service\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"cloud_credential\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"engine_selection\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"app_sidecar\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"dgtf_trace\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"dao_semantic\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"research_agenda\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"sidecar_trace_contract\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"traversal_policies\",\n   \"ok\": true\n  }\n ]\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "out -> D:\\Meta-DGTF-道生三阶模型\\docs\\fullchain_latest.json\n{\n \"ok\": true,\n \"pack\": \"20261109_052802_B模式自检道是什么.packed.json\",\n \"stages\": [\n  {\n   \"stage\": \"find_pack\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"local_service\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"cloud_credential\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"engine_selection\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"app_sidecar\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"dgtf_trace\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"dao_semantic\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"research_agenda\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"sidecar_trace_contract\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"traversal_policies\",\n   \"ok\": true\n  }\n ]\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -115,7 +115,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_dao_eml_ab.py",
     "rc": 0,
-    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"0\": 0,\n   \"1\": 0,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"0\": 0,\n   \"1\": 0,\n   \"all\": 1,\n   \"both\": 1\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -124,7 +124,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_state_route_ab.py",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 20,\n \"skipped_layers_total\": 4,\n \"risk_rows\": 0,\n \"examples\": [\n  {\n   \"pack\": \"20261105_144039_如何理解创造与秩序的关系.packed.json\",\n   \"qtype\": \"decision\",\n   \"actual\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"selected\": [\n    \"all\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"20261108_182548_AI时代教育应优先培养什么能力请给出.packed.json\",\n   \"qtype\": \"boundary\",\n   \"actual\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"selected\": [\n    \"0\",\n    \"all\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"20261108_181935_长江的长度是多少千米.packed.json\",\n   \"qtype\": \"fact\",\n   \"actual\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"selected\": [\n    \"1\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\"\n   ],\n   \"skipped\": [\n    \"both\",\n    \"all\"\n   ],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"20261108_181812_2024年中国GDP总量是多少亿元.packed.json\",\n   \"qtype\": \"fact\",\n   \"actual\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"selected\": [\n    \"1\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\"\n   ],\n   \"skipped\": [\n    \"both\",\n    \"all\"\n   ],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"run_20261107_124712_24616_38b3968d_强追溯验证.packed.json\",\n   \"qtype\": \"fact\",\n   \"actual\": [\n    \"1\",\n    \"0\"\n   ],\n   \"selected\": [\n    \"1\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  }\n ]\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"n\": 20,\n \"skipped_layers_total\": 5,\n \"risk_rows\": 0,\n \"examples\": [\n  {\n   \"pack\": \"20261109_054803_V1生成链自检你好.packed.json\",\n   \"qtype\": \"fact\",\n   \"actual\": [\n    \"0\",\n    \"1\"\n   ],\n   \"selected\": [\n    \"1\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"20261109_052802_B模式自检道是什么.packed.json\",\n   \"qtype\": \"fact\",\n   \"actual\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"selected\": [\n    \"1\",\n    \"both\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\",\n    \"both\"\n   ],\n   \"skipped\": [\n    \"all\"\n   ],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"20261108_222556_如何理解创造与秩序的关系.packed.json\",\n   \"qtype\": \"decision\",\n   \"actual\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"selected\": [\n    \"all\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"20261108_222440_如何理解创造与秩序的关系.packed.json\",\n   \"qtype\": \"decision\",\n   \"actual\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"selected\": [\n    \"all\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"20261108_221734_如何理解创造与秩序的关系.packed.json\",\n   \"qtype\": \"decision\",\n   \"actual\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"selected\": [\n    \"all\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  }\n ]\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -151,7 +151,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_layer_scheduler_replay.py",
     "rc": 0,
-    "stdout_tail": "planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"both\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"all\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"20261105_144039_如何理解创造与秩序的关系.packed.json\"\n  },\n  {\n   \"route\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"both\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"all\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"20261108_182548_AI时代教育应优先培养什么能力请给出.packed.json\"\n  },\n  {\n   \"route\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"planned_skips\": [\n    \"both\",\n    \"all\"\n   ],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"both\",\n     \"planned\": \"skip\",\n     \"why\": \"无张力信号（0/1 无 threads/amps，题面无冲突）\"\n    },\n    {\n     \"layer\": \"all\",\n     \"planned\": \"skip\",\n     \"why\": \"无整合/决策目标且无已观测张力，状态机按策略跳过 all\"\n    }\n   ],\n   \"pack\": \"20261108_181935_长江的长度是多少千米.packed.json\"\n  },\n  {\n   \"route\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"planned_skips\": [\n    \"both\",\n    \"all\"\n   ],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"both\",\n     \"planned\": \"skip\",\n     \"why\": \"无张力信号（0/1 无 threads/amps，题面无冲突）\"\n    },\n    {\n     \"layer\": \"all\",\n     \"planned\": \"skip\",\n     \"why\": \"无整合/决策目标且无已观测张力，状态机按策略跳过 all\"\n    }\n   ],\n   \"pack\": \"20261108_181812_2024年中国GDP总量是多少亿元.packed.json\"\n  }\n ]\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"n\": 20,\n \"entries\": 64,\n \"planned_skips\": 4,\n \"risk_rows\": 0,\n \"guard\": {},\n \"examples\": [\n  {\n   \"route\": [\n    \"0\",\n    \"1\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"20261109_054803_V1生成链自检你好.packed.json\"\n  },\n  {\n   \"route\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"both\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"all\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"20261109_052802_B模式自检道是什么.packed.json\"\n  },\n  {\n   \"route\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"both\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"all\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"20261108_222556_如何理解创造与秩序的关系.packed.json\"\n  },\n  {\n   \"route\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"both\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"all\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"20261108_222440_如何理解创造与秩序的关系.packed.json\"\n  }\n ]\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -439,7 +439,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_traversal_policy_route_audit.py",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 20,\n \"counts\": {\n  \"descend\": 1,\n  \"ascend\": 18,\n  \"dialectic\": 1\n },\n \"cost_if_all_dialectic\": 4338120,\n \"cost_if_suggested\": 1860848,\n \"estimated_saving_ratio\": 0.571\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"n\": 20,\n \"counts\": {\n  \"descend\": 0,\n  \"ascend\": 19,\n  \"dialectic\": 1\n },\n \"cost_if_all_dialectic\": 4338120,\n \"cost_if_suggested\": 1866676,\n \"estimated_saving_ratio\": 0.57\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -1716,9 +1716,9 @@
    "name": "answer_hierarchy",
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_answer_hierarchy.py",
-    "rc": 1,
-    "stdout_tail": "",
-    "stderr_tail": "json.loads(p.read_text(encoding='utf-8')); ah=build(d)\n                 ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\pathlib\\_local.py\", line 546, in read_text\n    return PathBase.read_text(self, encoding, errors, newline)\n           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\pathlib\\_abc.py\", line 632, in read_text\n    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:\n         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\pathlib\\_local.py\", line 537, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: 'D:\\\\Meta-DGTF-道生三阶模型\\\\outputs\\\\run_20261106_085514_18256_ede5430e_规则如何影响创新.packed.json'\n"
+    "rc": 0,
+    "stdout_tail": "TOTAL 0 FAIL answer hierarchy + arbitrary layer reentry\n",
+    "stderr_tail": ""
    }
   },
   {
@@ -1779,9 +1779,9 @@
    "name": "external_guardian",
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_external_guardian.py",
-    "rc": 1,
-    "stdout_tail": "",
-    "stderr_tail": "Traceback (most recent call last):\n  File \"D:\\Meta-DGTF-道生三阶模型\\scripts\\test_external_guardian.py\", line 23, in <module>\n    assert reqs, 'guardian-completed run has no human request'\n           ^^^^\nAssertionError: guardian-completed run has no human request\n"
+    "rc": 0,
+    "stdout_tail": "TOTAL 0 FAIL external guardian: three validations aggregate, then human signoff; App page shows guardian\n",
+    "stderr_tail": ""
    }
   },
   {
@@ -1807,7 +1807,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_global_hotkey.py",
     "rc": 0,
-    "stdout_tail": "TOTAL 0 FAIL global hotkey: environment N/A (registered=false, reason=)\n",
+    "stdout_tail": "TOTAL 0 FAIL global hotkey: server-level Ctrl+Alt+A registered and triggered\n",
     "stderr_tail": ""
    }
   },
@@ -2140,7 +2140,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/gate_browser_e2e.py",
     "rc": 0,
-    "stdout_tail": "{\"ok\": true, \"steps\": [{\"step\": \"load_app\", \"ok\": true, \"detail\": \"Meta-DGTF · 个人工作台\"}, {\"step\": \"drawer_open\", \"ok\": true, \"detail\": \"drawer.open=True\"}, {\"step\": \"signoff_page\", \"ok\": true, \"detail\": \"已签署库（0）\"}, {\"step\": \"signed_list\", \"ok\": true, \"detail\": \"最终验收包 · human_signed_partial\\n门禁：379/-　待签：3　已签：17\\n私有包 sha256：33e7b63263ac8a5f8ddf41859e8b879a5019f1ae8aa032798758e73d25c82eeb\\n请在下方待签库选择产物；签署记录会绑定此验收包哈希。\\n签署库概况\\n待签署：1　已签署：37\\n人类结论：solved 3　partial 26　unsolved 8　rejected 0\\n最近签署：20261108_181737　结论：solved　签署人：aL　时间：2026-11-08T18:38:44\\n全部结论\\nsolved\\npartial\\nu\"}, {\"step\": \"signed_detail\", \"ok\": true, \"detail\": \"已签署 · 20261106_182411 · 宇宙为什么存在 | 已签署产物\\nrun_id：20261106_182411\\n问题：宇宙为什么存在\\n答案摘要：【整体命题】保守但明确的整体判断是：宇宙为什么存在目前无法给出终极原因，只能作为可失败观测尚未挂上的悬置问题处理，不能把“未见原因”当成“已否证原因”。 不能判定“宇宙为什么存在”的终极原因；能判定的是：这个问题目前只能被拆成可操作的否定尝试与边界划分，无法给出存在原因本身。已确定的是：要区分“不能否定”与“还没试过否定”，必须做一次真否定尝试，其最小形状是先登记预期否证条件（写清“若见 X 则判为否”），再检索，最后记录“未见 X”或“未检索到 X”；否则“失败”与“未做”在现有记录上不可分。原句边界可\"}, {\"step\": \"external_detail\", \"ok\": true, \"detail\": \"外部验证 · AI 双评 明细 | AI 双评\\n问题：如何理解创造与秩序的关系？\\n答案摘要：创造与秩序不是先后或对立的两极，而是互为条件的生成结构。秩序为创造提供可辨识的约束、记忆与可组合单元：没有规则、边界和稳定预期，新异之物无法被识别、保存或复用，创造就退化为噪声。反过来，秩序并非自足，它由持续的创造活动维持和修正：规则在被反复应用、偏离和重新解释中才获得生命力，完全封闭的秩序会僵化为重复。可把二者理解为“约束下的生成”：秩序是创造得以发生的语法，创造是秩序得以更新的语义。二者关系呈层级与时间性：短期看创造常表现为对既有秩序的偏离甚至破坏；中期看成功创造会被制度化，转化为新秩序；长期看秩序与创造交替充当对方的前提。因此关键不\"}, {\"step\": \"version_button_hidden\", \"ok\": true, \"detail\": \"displayed=False\"}], \"error\": \"\"}\n\n",
+    "stdout_tail": "{\"ok\": true, \"steps\": [{\"step\": \"load_app\", \"ok\": true, \"detail\": \"Meta-DGTF · 个人工作台\"}, {\"step\": \"drawer_open\", \"ok\": true, \"detail\": \"drawer.open=True\"}, {\"step\": \"signoff_page\", \"ok\": true, \"detail\": \"已签署库（70）\"}, {\"step\": \"signed_list\", \"ok\": true, \"detail\": \"最终验收包 · human_signed_partial\\n门禁：379/-　待签：3　已签：17\\n私有包 sha256：33e7b63263ac8a5f8ddf41859e8b879a5019f1ae8aa032798758e73d25c82eeb\\n请在下方待签库选择产物；签署记录会绑定此验收包哈希。\\n签署库概况\\n待签署：0　已签署：70\\n人类结论：solved 4　partial 55　unsolved 9　rejected 2\\n最近签署：20261109_041728　结论：partial　签署人：aL　时间：2026-11-09T07:40:25\\n全部结论\\nsolved\\npartial\\n\"}, {\"step\": \"signed_detail\", \"ok\": true, \"detail\": \"已签署 · 20261106_182411 · 宇宙为什么存在 | 已签署产物\\nrun_id：20261106_182411\\n问题：宇宙为什么存在\\n答案摘要：【整体命题】保守但明确的整体判断是：宇宙为什么存在目前无法给出终极原因，只能作为可失败观测尚未挂上的悬置问题处理，不能把“未见原因”当成“已否证原因”。 不能判定“宇宙为什么存在”的终极原因；能判定的是：这个问题目前只能被拆成可操作的否定尝试与边界划分，无法给出存在原因本身。已确定的是：要区分“不能否定”与“还没试过否定”，必须做一次真否定尝试，其最小形状是先登记预期否证条件（写清“若见 X 则判为否”），再检索，最后记录“未见 X”或“未检索到 X”；否则“失败”与“未做”在现有记录上不可分。原句边界可\"}, {\"step\": \"external_detail\", \"ok\": true, \"detail\": \"外部验证 · AI 双评 明细 | AI 双评\\n问题：四层完整自检：你好\\n答案摘要：对「你好」的四层完整自检，此刻可给出的结论是：这句招呼不构成待答的题，四层自检对它的正确处理是「记录为空、判定为不判、不生成实质回答」。具体落法如下。 第一层（接收层）：落一笔记录——「已收到输入：一句招呼；内容为空；未转为任务」。这一层只做接收与留痕，不做定性，也不作答。 第二层（判据层）：落「判据缺，未判」。零输入下没有可量的对象，硬给 0 或 1 都是伪造判定；能判出「不判」本身即为判得动，故本层合格而非失败。 第三层（传递层）：落「上一层记录为：判据缺，未判」。此层只承接、不改性质，明确标注「本层无新增内容可检」。 第四层（汇总层）：落「\"}, {\"step\": \"version_button_hidden\", \"ok\": true, \"detail\": \"displayed=False\"}], \"error\": \"\"}\n\n",
     "stderr_tail": ""
    }
   },
@@ -3472,7 +3472,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_zero_cloud_e2e.py",
     "rc": 0,
-    "stdout_tail": "{\"schema\": \"dgtf.zero_cloud_e2e.v1\", \"ts\": \"2026-11-08 21:08:58\", \"ok\": true, \"wall_s\": 0.8, \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.4.1\", \"live_name\": \"run_20261107_124712_24616_38b3968d_强追溯验证.md\", \"live_n_categories\": 14, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
+    "stdout_tail": "{\"schema\": \"dgtf.zero_cloud_e2e.v1\", \"ts\": \"2026-11-09 11:46:15\", \"ok\": true, \"wall_s\": 0.95, \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.4.1\", \"live_name\": \"20261109_054803_V1生成链自检你好.md\", \"live_n_categories\": 15, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"hierarchy\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
     "stderr_tail": ""
    }
   },
@@ -3574,7 +3574,7 @@
  },
  "claims_ledger": true,
  "claims_has_speculative": true,
- "pass": 393,
- "fail": 2,
- "ok": false
+ "pass": 395,
+ "fail": 0,
+ "ok": true
 }
