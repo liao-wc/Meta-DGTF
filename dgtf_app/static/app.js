@@ -1673,6 +1673,27 @@ async function loadDgtfAgentTrace() {
   }
 }
 
+
+async function exportDgtfAgentTrace() {
+  const sel = $('#dgtf-agent-session');
+  const sid = (sel && sel.value) || dgtfAgentSession || '';
+  const msg = $('#dgtf-agent-config-msg');
+  if (!sid) { if (msg) msg.textContent = '请先选择一个历史会话'; return; }
+  try {
+    const d = await api('/api/agent/sessions/' + encodeURIComponent(sid) + '/trace');
+    const blob = new Blob([JSON.stringify(d, null, 2)], {type: 'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'super-agent-trace-' + sid + '.json';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    if (msg) msg.textContent = '已导出轨迹：' + ((d.events || []).length) + ' 条事件';
+  } catch (e) {
+    if (msg) msg.textContent = '导出失败：' + e.message;
+  }
+}
+
 function bindDgtfAgentSessions() {
   const sel = $('#dgtf-agent-session');
   if (sel) sel.addEventListener('change', function () {
@@ -1687,6 +1708,8 @@ function bindDgtfAgentSessions() {
   });
   const lt = $('#dgtf-agent-load-trace');
   if (lt) lt.addEventListener('click', loadDgtfAgentTrace);
+  const et = $('#dgtf-agent-export-trace');
+  if (et) et.addEventListener('click', exportDgtfAgentTrace);
   const nb = $('#dgtf-agent-new-session');
   if (nb) nb.addEventListener('click', function () {
     dgtfAgentSession = '';
