@@ -113,6 +113,12 @@ class WorkspaceTools:
                     "timeout": {"type": "integer", "description": "秒，默认 60"}},
                     "required": ["command"]}}},
             {"type": "function", "function": {
+                "name": "browser_read", "description": "用无头 Edge 读取网页渲染后的正文（只读）",
+                "parameters": {"type": "object", "properties": {
+                    "url": {"type": "string"},
+                    "max_chars": {"type": "integer", "description": "默认 8000"}},
+                    "required": ["url"]}}},
+            {"type": "function", "function": {
                 "name": "web_search", "description": "联网搜索最新信息（只读）",
                 "parameters": {"type": "object", "properties": {
                     "query": {"type": "string"},
@@ -142,6 +148,8 @@ class WorkspaceTools:
                 return self._search(args)
             if name == "run_shell":
                 return self._shell(args)
+            if name == "browser_read":
+                return self._browser_read(args)
             if name == "web_search":
                 return self._web_search(args)
             if name == "fetch_url":
@@ -286,6 +294,42 @@ class WorkspaceTools:
         out = (r.stdout or "") + (("\n[stderr]\n" + r.stderr) if r.stderr else "")
         return {"ok": r.returncode == 0, "output": _clip(out, 8000),
                 "returncode": r.returncode}
+
+    def _browser_read(self, args):
+        url = str(args.get("url") or "").strip()
+        if not re.match(r"^https?://", url, re.I):
+            return {"ok": False, "error": "only_http_s"}
+        n = max(500, min(30000, int(args.get("max_chars") or 8000)))
+        try:
+            from selenium import webdriver
+            from selenium.webdriver.edge.options import Options
+            opts = Options()
+            edge = os.getenv("DGTF_EDGE") or r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+            if Path(edge).is_file():
+                opts.binary_location = edge
+            for a in ("--headless=new", "--ignore-certificate-errors",
+                      "--disable-gpu", "--no-sandbox", "--disable-dev-shm-usage"):
+                opts.add_argument(a)
+            opts.accept_insecure_certs = True
+            drv = webdriver.Edge(options=opts)
+            try:
+                drv.set_page_load_timeout(25)
+                drv.get(url)
+                time.sleep(1.2)
+                title = drv.title or ""
+                text = drv.execute_script(
+                    "return document.body ? document.body.innerText : ''") or ""
+                if not str(text).strip():
+                    text = drv.page_source or ""
+            finally:
+                try:
+                    drv.quit()
+                except Exception:  # noqa: BLE001
+                    pass
+            return {"ok": True, "output": str(text)[:n], "title": title[:300],
+                    "url": url, "truncated": len(str(text)) > n}
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
 
     def _web_search(self, args):
         query = str(args.get("query") or "").strip()
