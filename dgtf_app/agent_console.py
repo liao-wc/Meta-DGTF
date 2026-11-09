@@ -428,7 +428,7 @@ def capabilities() -> dict:
                 "video_metadata", "yaml_config", "interactive_shell", "git_readonly", "git_write",
                 "browser_forms", "browser_download", "download_tracking", "download_mime",
                 "write_auto_retry", "review_verdict", "review_negative_gate",
-                "mcp_sampling", "mcp_elicitation",
+                "mcp_sampling", "mcp_elicitation", "readonly_spec_pruning",
                 "strict_output", "write_early_stop", "review_gate",
                 "write_cache_invalidation",
             ],
