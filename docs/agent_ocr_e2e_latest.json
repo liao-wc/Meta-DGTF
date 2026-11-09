@@ -1,0 +1,14 @@
+{
+ "schema": "meta_dgtf_agent.ocr_e2e.v1",
+ "ts": "2026-11-10T07:08:00+08:00",
+ "session_id": "ocr-c9313437",
+ "task": "用 ocr_image 识别 _audit_tmp/ocr_test.png",
+ "status": "done",
+ "tokens": 25593,
+ "calls": 6,
+ "result": "HELLO OCR 123",
+ "features": 53,
+ "tools": 80,
+ "result_status": "PASS",
+ "note": "App 内真实 v2 任务调用 Windows OCR，输出 HELLO OCR 123；只读，无副作用。"
+}

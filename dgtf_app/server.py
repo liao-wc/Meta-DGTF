@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.4.32"
+APP_VERSION = "2.4.33"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()

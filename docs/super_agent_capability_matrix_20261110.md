@@ -2,10 +2,10 @@
 
 ## 版本
 
-- Agent：V0.10.40
+- Agent：V0.10.41
 - App：2.4.9
 - Engine：V2.4.1
-- 能力：51 features / 78 tools
+- 能力：53 features / 80 tools
 - 测试：Agent 98 PASS；App Agent 9 PASS；确定性评测 22/22；真实 v2 质量评测 5/5
 
 ## 核心能力

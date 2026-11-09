@@ -195,6 +195,10 @@ parallel_delegate：并发工具型子 Agent（最多 4，支持 timeout_seconds
 
 scripts/agent_concurrency_e2e.py --sessions N：N 个 App Super Agent dry 会话并发（2/4/8/16/32/64/128/256/512 实测通过；1024 有 81 个连接被拒），各自 19 个事件、done=true，互不串流；16 会话总墙钟约 1.24s，峰值 RSS 约 166MB，CPU 约 0.23s；32 会话约 2.22s，RSS 约 167MB，CPU 约 0.64s；64/128/256/512 会话均全部通过（request_queue_size=256）；1024 会话 943/1024，稳定上限取 512。
 
+## OCR
+
+Agent V0.10.41：ocr_image（Windows.Media.Ocr）。App 2.4.33 能力清单 53/80；真实 v2 任务识别 HELLO OCR 123，status=done / 25593 tokens。
+
 ## 成本估算
 
 App 2.4.19：配置 price_cny_per_m；/api/agent/stats 返回 cost_cny；统计面板显示 cost≈￥x（单价 y/M）；真实 v2 运行 17777 tokens，单价 1/M → cost 0.0178；recent 单次 cost 同步显示；cost_trend 按天输出（11-10 ￥0.0178）+ ASCII 柱状图；统计洞察 done_rate/avg_tokens/avg_calls/top_cache_tool + active_days/best_day/cost_per_done + blocked_rate/error_rate + health_score/health_label + cache_trend 已接入（11-10 7/39 0.179）+ ASCII 柱状图；统计支持 CSV 导出接口 /api/agent/stats.csv（day/session/status/tokens/cost/task），实测 21 行、下载头正确；Edge headless 点击导出真实下载 super-agent-stats.csv（1159 bytes / 8 列表头）PASS。
