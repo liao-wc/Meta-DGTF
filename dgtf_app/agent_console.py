@@ -610,6 +610,22 @@ def agent_stats_csv(limit: int = 50) -> str:
     return out.getvalue()
 
 
+def delete_session(sid: str) -> dict:
+    import re
+    raw = str(sid or "").strip()
+    if not re.fullmatch(r"[A-Za-z0-9_.-]{1,80}", raw):
+        return {"ok": False, "error": "invalid_session_id"}
+    removed = []
+    for p in (_session_path(raw), trace_path(raw), CHECKPOINT_DIR / (raw + ".json")):
+        try:
+            if p.is_file():
+                p.unlink()
+                removed.append(p.name)
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+    return {"ok": True, "removed": removed, "session_id": raw}
+
+
 def load_trace(sid: str, limit: int = 500) -> list:
     import json
     rows = []
