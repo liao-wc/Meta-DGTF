@@ -1,0 +1,17 @@
+{
+ "schema": "meta_dgtf_agent.schedule_unsafe_e2e.v1",
+ "ts": "2026-11-10T07:26:00+08:00",
+ "without_allow_unsafe": {
+  "ok": false,
+  "error": "unsafe_schedule_requires_allow_unsafe"
+ },
+ "with_allow_unsafe": {
+  "ok": true,
+  "id": "sch-10b961cde8",
+  "backend": "v2",
+  "permission": "workspace-write"
+ },
+ "deleted_after_test": true,
+ "result": "PASS",
+ "note": "App 2.4.37 定时写 checkbox+confirm 路径；API 层 allow_unsafe 显式放行。"
+}

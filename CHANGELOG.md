@@ -1,3 +1,9 @@
+【App 2.4.37（2026-11-10，PATCH · 定时写审批）】
+【主题】App 2.4.36 → 2.4.37：定时任务「定时写」显式勾选+二次确认。
+【改动】checkbox；confirm；allow_unsafe v2/workspace-write。
+【验证】allow_unsafe API PASS；App 版本一致性 PASS；Super Agent E2E 8/8。
+【回滚】移除 checkbox/unsafe；缓存串回退 2.4.36。
+
 【App 2.4.36（2026-11-10，PATCH · 持久终端 API）】
 【主题】App 2.4.35 → 2.4.36：持久 PowerShell 终端后端 API（UI 暂缓）。
 【改动】interactive_shell.py；shell open/send/read/close；App 交互面板。
