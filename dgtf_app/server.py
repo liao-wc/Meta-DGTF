@@ -6445,16 +6445,14 @@ def _sidebar_llm_cached():
 
 _PRODUCT_ACTIVITY = {"initialized": False, "last_mtime": 0.0,
                       "last_count": 0, "until": 0.0, "last_file": ""}
+_PRODUCT_ACTIVITY_SCAN = {"thread": None, "last_start": 0.0}
 _ACTIVITY_CACHE = {"t": 0.0, "val": None}
 _DSH_ASOF_CACHE = {"t": 0.0, "val": None}
 _DSH_WEB_BASE_CACHE = {"t": 0.0, "base": ""}
 
 
-def _product_activity_probe():
-    """实时产物活动：只有 outputs 下 .md/.json 真正新增或更新才亮，持续 5 秒。"""
+def _product_activity_scan_once():
     import os as _os
-    import time as _t
-    now = _t.time()
     newest = 0.0
     last_file = ""
     count = 0
@@ -6480,15 +6478,38 @@ def _product_activity_probe():
                     continue
     except Exception:
         pass
-    if not _PRODUCT_ACTIVITY["initialized"]:
-        _PRODUCT_ACTIVITY.update({"initialized": True, "last_mtime": newest,
-                                  "last_count": count, "until": 0.0})
-        return False
-    if newest > float(_PRODUCT_ACTIVITY.get("last_mtime") or 0):
-        _PRODUCT_ACTIVITY.update({"last_mtime": newest, "last_count": count,
-                                  "until": now + 5.0, "last_file": last_file})
-    active = now <= float(_PRODUCT_ACTIVITY.get("until") or 0)
-    return bool(active)
+    return newest, last_file, count
+
+
+def _product_activity_scan_worker():
+    try:
+        import time as _t
+        newest, last_file, count = _product_activity_scan_once()
+        now = _t.time()
+        if not _PRODUCT_ACTIVITY["initialized"]:
+            _PRODUCT_ACTIVITY.update({"initialized": True, "last_mtime": newest,
+                                      "last_count": count, "until": 0.0})
+            return
+        if newest > float(_PRODUCT_ACTIVITY.get("last_mtime") or 0):
+            _PRODUCT_ACTIVITY.update({"last_mtime": newest, "last_count": count,
+                                      "until": now + 5.0, "last_file": last_file})
+    finally:
+        _PRODUCT_ACTIVITY_SCAN["thread"] = None
+
+
+def _product_activity_probe():
+    """实时产物活动：扫描异步化，避免 outputs 很大时冷启动阻塞 activity 接口。"""
+    import threading as _th
+    import time as _t
+    _s = _PRODUCT_ACTIVITY_SCAN
+    now = _t.time()
+    _thr = _s.get("thread")
+    if (not _thr or not _thr.is_alive()) and now - float(_s.get("last_start") or 0) > 30.0:
+        _s["last_start"] = now
+        _thr = _th.Thread(target=_product_activity_scan_worker, daemon=True)
+        _s["thread"] = _thr
+        _thr.start()
+    return bool(now <= float(_PRODUCT_ACTIVITY.get("until") or 0))
 
 
 def _sidebar_status_cached():
@@ -9475,9 +9496,17 @@ class Handler(BaseHTTPRequestHandler):
                     else:
                         _web = _web or str(_w or "").strip().lower() in (
                             "1", "true", "on", "yes", "auto", "web", "--web")
+                # activity 接口不能被 DSH RPC 冷启动阻塞：只读已有缓存。
+                # 缓存为空时先在后台刷新，本次先返回 false。
                 _dsh_run = False
                 try:
-                    _dsh_run = bool((_dsh_current_asof() or {}).get("running"))
+                    _dc = globals().get("_DSH_ASOF_CACHE") or {}
+                    _dv = _dc.get("val") or {}
+                    _dsh_run = bool(_dv.get("running")) and (
+                        _at.time() - float(_dc.get("t") or 0) < 30.0)
+                    if not _dc.get("val"):
+                        import threading as _thr_dsh
+                        _thr_dsh.Thread(target=_dsh_current_asof, daemon=True).start()
                 except Exception:
                     _dsh_run = False
                 _payload = {"ok": True, "running": len(_run),

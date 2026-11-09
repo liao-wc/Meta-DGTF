@@ -1,6 +1,6 @@
 {
   "schema": "dgtf.layer_scheduler_chain.v1",
-  "generated_at": "2026-11-08T17:27:41+08:00",
+  "generated_at": "2026-11-09T07:59:41+08:00",
   "items": {
     "default_b": {
       "pack": "outputs\\_e2e_local\\20261108_171711_默认策略兼容性是否保留请给出一句结论.packed.json",
@@ -98,7 +98,7 @@
       ]
     },
     "serial": {
-      "pack": "outputs\\_e2e_local\\20261108_171809_串行默认兼容性是否保留请给出一句结论.packed.json",
+      "pack": "outputs\\_invalid_test_packs\\20261108_171809_串行默认兼容性是否保留请给出一句结论.packed.json",
       "policy": "dialectic",
       "enforce": true,
       "shadow": false,

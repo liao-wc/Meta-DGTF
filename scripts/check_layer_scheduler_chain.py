@@ -6,8 +6,12 @@ from pathlib import Path
 ROOT=Path('.').resolve()
 OUT=ROOT/'docs'/'layer_scheduler_chain_latest.json'
 def pick(prefix):
-    fs=sorted((ROOT/'outputs/_e2e_local').glob(prefix+'*.packed.json'), key=lambda p:p.stat().st_mtime)
-    return fs[-1] if fs else None
+    # 旧 serial 证据在 _invalid_test_packs 中；优先正式 e2e，再回退到该真实 pack。
+    for sub in ('_e2e_local', '_invalid_test_packs'):
+        fs=sorted((ROOT/'outputs'/sub).glob(prefix+'*.packed.json'), key=lambda p:p.stat().st_mtime)
+        if fs:
+            return fs[-1]
+    return None
 def summarize(p):
     if p is None: return {'found':False}
     d=json.loads(p.read_text(encoding='utf-8'));ls=d.get('layer_scheduler') or {};dp=d.get('dispatch') or {}
