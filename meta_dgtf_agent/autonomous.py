@@ -43,9 +43,10 @@ def _clip(s, n=4000):
 
 
 class WorkspaceTools:
-    def __init__(self, root, permission="workspace-write"):
+    def __init__(self, root, permission="workspace-write", search_fn=None):
         self.root = Path(root).resolve()
         self.permission = str(permission or "workspace-write")
+        self.search_fn = search_fn
         self.calls = 0
 
     def _safe(self, rel: str) -> Path:
@@ -99,6 +100,12 @@ class WorkspaceTools:
                     "timeout": {"type": "integer", "description": "秒，默认 60"}},
                     "required": ["command"]}}},
             {"type": "function", "function": {
+                "name": "web_search", "description": "联网搜索最新信息（只读）",
+                "parameters": {"type": "object", "properties": {
+                    "query": {"type": "string"},
+                    "max_results": {"type": "integer", "description": "默认 5"}},
+                    "required": ["query"]}}},
+            {"type": "function", "function": {
                 "name": "fetch_url", "description": "读取一个 http(s) URL 的文本（只读）",
                 "parameters": {"type": "object", "properties": {
                     "url": {"type": "string"},
@@ -122,6 +129,8 @@ class WorkspaceTools:
                 return self._search(args)
             if name == "run_shell":
                 return self._shell(args)
+            if name == "web_search":
+                return self._web_search(args)
             if name == "fetch_url":
                 return self._fetch(args)
             return {"ok": False, "error": "unknown_tool:" + str(name)}
@@ -252,6 +261,26 @@ class WorkspaceTools:
         out = (r.stdout or "") + (("\n[stderr]\n" + r.stderr) if r.stderr else "")
         return {"ok": r.returncode == 0, "output": _clip(out, 8000),
                 "returncode": r.returncode}
+
+    def _web_search(self, args):
+        query = str(args.get("query") or "").strip()
+        if not query:
+            return {"ok": False, "error": "query_empty"}
+        if not self.search_fn:
+            return {"ok": False, "error": "web_search_disabled"}
+        n = max(1, min(10, int(args.get("max_results") or 5)))
+        try:
+            res, status = self.search_fn(query)
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+        rows = []
+        for r in (res or [])[:n]:
+            if isinstance(r, dict):
+                rows.append({"title": str(r.get("title") or "")[:200],
+                             "url": str(r.get("url") or r.get("source") or "")[:400],
+                             "claim": str(r.get("claim") or r.get("summary") or "")[:1200],
+                             "date": str(r.get("date") or "")})
+        return {"ok": bool(rows), "output": rows, "status": str(status or "")}
 
     def _fetch(self, args):
         url = str(args.get("url") or "").strip()
@@ -406,9 +435,9 @@ def run_dry(task, tools, emit):
 
 def run_autonomous(task, llm, root, emit, permission="workspace-write",
                    max_steps=8, max_tokens=0, max_wall_seconds=0.0,
-                   max_tool_steps=6, history=None):
+                   max_tool_steps=6, history=None, search_fn=None):
     from .team import StatefulChainTeam
-    tools = WorkspaceTools(root, permission=permission)
+    tools = WorkspaceTools(root, permission=permission, search_fn=search_fn)
     if llm is None:
         return run_dry(task, tools, emit)
     emit({"type": "start", "task": task, "backend": "v2",

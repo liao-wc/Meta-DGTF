@@ -44,16 +44,18 @@ def main() -> int:
         if args.backend == "dry":
             run_dry(args.task, WorkspaceTools(ROOT, args.permission), emit)
             return 0
-        from dgtf_v2.runtime import V2LLM
+        from dgtf_v2.runtime import V2LLM, V2WebClient
         config = {
             "api": {"timeout": 120, "max_retries": 1},
-            "web_search": {"enabled": False},
+            "web_search": {"enabled": True, "backend": "deepseek",
+                           "timeout_seconds": 25},
             "scheduler": {"v2": {"prompt_chain": False, "layer_internal": False}},
             "actions": {"all_v2": False},
             "runtime": {"web": "off", "thinking": "off"},
         }
         env_root = Path(os.getenv("DGTF_ENV_ROOT") or ROOT)
         llm = V2LLM(config, root=env_root, thinking="disabled")
+        web = V2WebClient(config, llm, root=env_root)
         history = []
         if args.history_file and Path(args.history_file).is_file():
             try:
@@ -66,7 +68,8 @@ def main() -> int:
                        max_tokens=args.max_tokens,
                        max_wall_seconds=args.max_wall,
                        max_tool_steps=args.max_tool_steps,
-                       history=history)
+                       history=history,
+                       search_fn=lambda q: web.search(q, max_n=5))
         return 0
     except Exception as exc:  # noqa: BLE001
         traceback.print_exc(file=sys.stderr)
