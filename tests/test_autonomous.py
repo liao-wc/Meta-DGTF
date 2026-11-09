@@ -306,6 +306,20 @@ class TestAutonomous(unittest.TestCase):
         self.assertIn("os", out["output"])
         self.assertGreater(out["output"]["disk_total_gb"], 0)
 
+    def test_create_archive(self):
+        root = Path(tempfile.mkdtemp())
+        (root / "a.txt").write_text("a", encoding="utf-8")
+        (root / "d").mkdir()
+        (root / "d" / "b.txt").write_text("b", encoding="utf-8")
+        tools = WorkspaceTools(root, "workspace-write")
+        out = tools.call("create_archive", {"archive": "out.zip", "paths": ["a.txt", "d"]})
+        self.assertTrue(out["ok"])
+        self.assertEqual(out["files"], 2)
+        self.assertTrue((root / "out.zip").is_file())
+        listed = tools.call("list_archive", {"path": "out.zip"})
+        names = [x["name"] for x in listed["output"]]
+        self.assertIn("a.txt", names)
+
     def test_cache_invalidated_by_edit(self):
         from types import SimpleNamespace
         from meta_dgtf_agent.autonomous import AutonomousPhaseExecutor

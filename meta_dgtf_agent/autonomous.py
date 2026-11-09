@@ -343,6 +343,12 @@ class WorkspaceTools:
                 "parameters": {"type": "object", "properties": {
                     "path": {"type": "string"}}, "required": ["path"]}}},
             {"type": "function", "function": {
+                "name": "create_archive", "description": "把文件/目录打包成 zip（需写权限/审批）",
+                "parameters": {"type": "object", "properties": {
+                    "archive": {"type": "string"},
+                    "paths": {"type": "array", "items": {"type": "string"}}},
+                    "required": ["archive", "paths"]}}},
+            {"type": "function", "function": {
                 "name": "extract_archive", "description": "解压 zip/tar 到工作区子目录（需写权限/审批）",
                 "parameters": {"type": "object", "properties": {
                     "path": {"type": "string"},
@@ -574,6 +580,8 @@ class WorkspaceTools:
                 return self._read_image(args)
             if name == "list_archive":
                 return self._list_archive(args)
+            if name == "create_archive":
+                return self._create_archive(args)
             if name == "extract_archive":
                 return self._extract_archive(args)
             if name == "remember":
@@ -1229,6 +1237,42 @@ class WorkspaceTools:
         except Exception as exc:
             return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
         return {"ok": True, "output": rows, "count": len(rows)}
+
+    def _create_archive(self, args):
+        import zipfile
+        if self.permission == "read-only":
+            return {"ok": False, "error": "write_denied_read_only"}
+        if not self._ask("create_archive", args):
+            return {"ok": False, "error": "approval_denied"}
+        dest = self._safe(args.get("archive") or "archive.zip")
+        if dest.suffix.lower() not in (".zip", ""):
+            return {"ok": False, "error": "only_zip_supported"}
+        if not dest.suffix:
+            dest = dest.with_suffix(".zip")
+        paths = args.get("paths") or []
+        if not isinstance(paths, list) or not paths:
+            return {"ok": False, "error": "empty_paths"}
+        files = []
+        for raw in paths[:100]:
+            p = self._safe(str(raw))
+            if p.is_file():
+                files.append((p, p.relative_to(self.root)))
+            elif p.is_dir():
+                for f in p.rglob("*"):
+                    if f.is_file():
+                        files.append((f, f.relative_to(self.root)))
+        try:
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED) as z:
+                for f, rel in files:
+                    z.write(f, str(rel).replace("\\", "/"))
+        except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+        self.changed.append({"op": "archive", "path": str(dest.relative_to(self.root)),
+                             "files": len(files)})
+        return {"ok": True, "output": "archive created",
+                "path": str(dest.relative_to(self.root)).replace("\\", "/"),
+                "files": len(files), "bytes": dest.stat().st_size}
 
     def _extract_archive(self, args):
         import zipfile
