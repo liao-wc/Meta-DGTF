@@ -1,3 +1,9 @@
+【App 2.4.10（2026-11-10，PATCH · 失败任务重试）】
+【主题】App 2.4.9 → 2.4.10：失败/blocked Super Agent 任务可一键重试。
+【改动】最终答案区重试按钮；仅非 done 显示；复用任务与配置。
+【验证】App 版本一致性 PASS；App 全量检查 PASS；Super Agent E2E 8/8。
+【回滚】移除重试按钮；缓存串回退 2.4.9。
+
 【App 2.4.9（2026-11-10，PATCH · MCP Elicitation 提示）】
 【主题】App 2.4.8 → 2.4.9：MCP elicitation 请求在 App 中可见。
 【改动】elicitation 事件渲染；通知；自动拒绝状态提示。
