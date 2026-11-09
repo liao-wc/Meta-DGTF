@@ -1243,6 +1243,21 @@ def read_archive(name: str) -> str | None:
         return None
 
 
+_LAYER_BANNER_RE = re.compile(
+    r"【\s*(?P<entry>0|1|both|all)\s*】\s*(?:修行|研究|对撞|元)\s*DGTF")
+
+def _active_layer_from_log(raw: str, done: bool) -> str:
+    """从引擎日志取「最后进入的层」，供读数台四灯实时显示。"""
+    if done:
+        return ""
+    active = ""
+    for line in str(raw or "").splitlines():
+        m = _LAYER_BANNER_RE.search(line)
+        if m:
+            active = m.group("entry")
+    return active
+
+
 def read_layers(tid: str) -> dict | None:
     """四层各自的日志（**已过滤**）+ 统计，给运行台的四层面板用。
 
@@ -1298,6 +1313,7 @@ def read_layers(tid: str) -> dict | None:
         "stats": _stats,
         "stats_by_id": {k: _stats.get(v) for k, v in _id_map.items()},
         "hidden": hidden,
+        "active_layer": _active_layer_from_log(raw, done),
         "done": done,
         "status": task["status"],
         "started_at": task.get("started_at"),

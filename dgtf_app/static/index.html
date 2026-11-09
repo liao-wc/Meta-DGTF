@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.4.1-human-authority">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.4.1-human-authority">
-<link rel="stylesheet" href="/static/style.css?v=2.4.1-human-authority">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.4.1-lights">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.4.1-lights">
+<link rel="stylesheet" href="/static/style.css?v=2.4.1-lights">
 </head>
 <body class="stage-empty">
 
@@ -159,6 +159,13 @@
 <div id="sheet" class="sheet hidden">
   <div class="sheet-head">
     <span id="sheet-title" class="sheet-title"></span>
+    <!-- 读数台头部四灯：0 / 1 / both / all；默认绿，进入该层变蓝 -->
+    <div id="layer-lights" class="layer-lights" hidden aria-label="四层运行状态">
+      <span class="ll" data-entry="0" title="0 修行"><i></i><b>0</b></span>
+      <span class="ll" data-entry="1" title="1 研究"><i></i><b>1</b></span>
+      <span class="ll" data-entry="both" title="both 对撞"><i></i><b>both</b></span>
+      <span class="ll" data-entry="all" title="all 元"><i></i><b>all</b></span>
+    </div>
     <!-- ★ R28：各页的「计数 / 时间 / 说明」挪到标题旁当**描述**（面板内不再重复一条标题行） -->
     <span id="sheet-desc" class="sheet-desc">
       <span class="sd" data-for="dash-stats">更新时间 <span id="stats-asof"></span></span>
@@ -624,6 +631,6 @@
 
 
 
-<script src="/static/app.js?v=2.4.1-human-authority"></script>
+<script src="/static/app.js?v=2.4.1-lights"></script>
 </body>
 </html>

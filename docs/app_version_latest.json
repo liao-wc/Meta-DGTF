@@ -2,7 +2,7 @@
  "ok": true,
  "version": "2.4.1",
  "cache_tags": [
-  "2.4.1-human-authority"
+  "2.4.1-lights"
  ],
  "checks": [
   {
@@ -13,7 +13,7 @@
   {
    "name": "静态查询串同版本",
    "ok": true,
-   "detail": "['2.4.1-human-authority']"
+   "detail": "['2.4.1-lights']"
   },
   {
    "name": "根 README 当前版本",
