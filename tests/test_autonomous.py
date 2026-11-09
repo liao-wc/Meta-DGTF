@@ -186,6 +186,21 @@ class TestAutonomous(unittest.TestCase):
         self.assertEqual(out["count"], 3)
         self.assertTrue(all(x["output"] == "done" for x in out["output"]))
 
+    def test_parallel_delegate_timeout(self):
+        import time
+        from meta_dgtf_agent.autonomous import AutonomousPhaseExecutor
+        class FakeLLM:
+            total_tokens = 0
+        ex = AutonomousPhaseExecutor(FakeLLM(), None, "task", lambda ev: None)
+        def slow(args, phase="all"):
+            time.sleep(12)
+            return {"ok": True, "output": "late"}
+        ex._delegate_task = slow
+        out = ex._parallel_delegate({"tasks": ["a", "b"], "timeout_seconds": 10})
+        self.assertEqual(out["count"], 2)
+        self.assertFalse(out["ok"])
+        self.assertTrue(all(x.get("error") == "parallel_delegate_timeout" for x in out["output"]))
+
     def test_parallel_delegate_partial_failure(self):
         from types import SimpleNamespace
         from meta_dgtf_agent.autonomous import AutonomousPhaseExecutor
