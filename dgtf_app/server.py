@@ -9213,6 +9213,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_agent_skill(_name))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/git":
+            try:
+                from agent_console import git_overview as _agent_git
+                return self._json(_agent_git())
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/capabilities":
             try:
                 from agent_console import capabilities as _agent_caps

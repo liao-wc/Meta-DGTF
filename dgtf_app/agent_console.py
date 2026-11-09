@@ -396,6 +396,22 @@ def trace_path(sid: str):
     return SESSION_DIR / (_clean_session_id(sid) + ".trace.ndjson")
 
 
+def git_overview() -> dict:
+    import subprocess
+    try:
+        st = subprocess.run(["git", "status", "--porcelain"], cwd=str(ROOT),
+                            capture_output=True, text=True, encoding="utf-8",
+                            errors="replace", timeout=15)
+        lg = subprocess.run(["git", "log", "--oneline", "-5"], cwd=str(ROOT),
+                            capture_output=True, text=True, encoding="utf-8",
+                            errors="replace", timeout=15)
+        return {"ok": st.returncode == 0,
+                "status": (st.stdout or "").strip().splitlines()[:200],
+                "log": (lg.stdout or "").strip().splitlines()[:20]}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+
+
 def capabilities() -> dict:
     return {"ok": True, "mode": "super",
             "subagents": ["0", "1", "both", "all"],
