@@ -427,7 +427,7 @@ def capabilities() -> dict:
                 "notifications", "image_preview", "active_runs", "process_list",
                 "video_metadata", "yaml_config", "interactive_shell", "git_readonly", "git_write",
                 "browser_forms", "browser_download", "download_tracking", "download_mime",
-                "write_auto_retry", "review_verdict", "review_negative_gate",
+                "write_auto_retry", "review_verdict", "review_negative_gate", "mcp_sampling",
                 "strict_output", "write_early_stop", "review_gate",
                 "write_cache_invalidation",
             ],

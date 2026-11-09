@@ -15,7 +15,7 @@ class MCPError(RuntimeError):
 class MCPClient:
     """One MCP server over stdio, JSON-RPC 2.0 line protocol."""
 
-    def __init__(self, name, command, cwd=None, env=None, timeout=20):
+    def __init__(self, name, command, cwd=None, env=None, timeout=20, sampling_fn=None):
         self.name = str(name or "mcp")
         self.command = [str(x) for x in (command or [])]
         self.cwd = str(cwd or ".")
@@ -25,6 +25,7 @@ class MCPClient:
         self._id = 0
         self._lock = threading.Lock()
         self.tools = []
+        self.sampling_fn = sampling_fn
 
     def _write(self, obj):
         data = json.dumps(obj, ensure_ascii=False) + "\n"
@@ -44,11 +45,52 @@ class MCPClient:
                 msg = json.loads(line)
             except Exception:  # noqa: BLE001
                 continue
+            if msg.get("method"):
+                self._handle_server_request(msg)
+                continue
             if msg.get("id") == want_id:
                 if msg.get("error"):
                     raise MCPError(str(msg["error"]))
                 return msg.get("result") or {}
         raise MCPError("mcp timeout: " + self.name)
+
+    def _handle_server_request(self, msg):
+        mid = msg.get("id")
+        method = str(msg.get("method") or "")
+        if mid is None:
+            return
+        if method == "ping":
+            self._write({"jsonrpc": "2.0", "id": mid, "result": {}})
+            return
+        if method == "sampling/createMessage":
+            try:
+                text = self._sample(msg.get("params") or {})
+                self._write({"jsonrpc": "2.0", "id": mid, "result": {
+                    "role": "assistant",
+                    "content": {"type": "text", "text": str(text)},
+                    "model": "deepseek-flash"}})
+            except Exception as exc:  # noqa: BLE001
+                self._write({"jsonrpc": "2.0", "id": mid, "error": {
+                    "code": -32603, "message": str(exc)}})
+            return
+        self._write({"jsonrpc": "2.0", "id": mid, "error": {
+            "code": -32601, "message": "method not supported: " + method}})
+
+    def _sample(self, params):
+        if self.sampling_fn is None:
+            raise MCPError("sampling not configured")
+        parts = []
+        for m in (params.get("messages") or []):
+            content = m.get("content")
+            if isinstance(content, list):
+                text = "\n".join(str(x.get("text") or "") for x in content
+                                  if isinstance(x, dict))
+            elif isinstance(content, dict):
+                text = str(content.get("text") or "")
+            else:
+                text = str(content or "")
+            parts.append("%s: %s" % (m.get("role") or "user", text))
+        return self.sampling_fn("\n".join(parts))
 
     def request(self, method, params=None):
         with self._lock:
@@ -163,7 +205,7 @@ def load_mcp_servers(path):
     return dict(data.get("servers") or {})
 
 
-def build_external_tools(servers, timeout=20):
+def build_external_tools(servers, timeout=20, sampling_fn=None):
     """Start servers and return (external_tools, clients)."""
     external = {}
     clients = []
@@ -172,7 +214,8 @@ def build_external_tools(servers, timeout=20):
             cfg = dict(cfg or {})
             client = MCPClient(
                 name, cfg.get("command") or [], cwd=cfg.get("cwd"),
-                env=cfg.get("env"), timeout=cfg.get("timeout") or timeout)
+                env=cfg.get("env"), timeout=cfg.get("timeout") or timeout,
+                sampling_fn=sampling_fn)
             tools = client.start()
             clients.append(client)
             for tool in tools:
