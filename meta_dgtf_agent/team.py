@@ -126,3 +126,48 @@ class AgentTeam:
             "wall_s": round(time.time() - t0, 3),
             "agents": results,
         }
+
+class PhaseDelegatingExecutor:
+    """总 Agent 的 StepExecutor：每一步交给对应的层子 Agent，保持 V1 式顺序。"""
+
+    def __init__(self, phase_executors: dict):
+        self.phase_executors = dict(phase_executors or {})
+        self.phase_results = {}
+        self.order = []
+
+    def execute(self, step, state):
+        ex = self.phase_executors.get(str(step.step_id))
+        if ex is None:
+            from .contracts import StepResult
+            return StepResult(step_id=step.step_id, ok=False,
+                              errors=["no_phase_agent:" + str(step.step_id)])
+        self.order.append(step.step_id)
+        res = ex.execute(step, state)
+        self.phase_results[step.step_id] = res
+        return res
+
+
+class V1ChainTeam:
+    """V1 主链式多 Agent：总 Agent 顺序跑 0/1/both/all，每层委托给子 Agent。"""
+
+    def __init__(self, phase_executors: dict, state_dir=".agent_state/v1_chain"):
+        self.phase_executors = dict(phase_executors or {})
+        self.state_dir = state_dir
+        self.chain = PhaseDelegatingExecutor(self.phase_executors)
+
+    def run(self, question: str, resume: bool = False) -> dict:
+        from .service import AgentService
+        from pathlib import Path
+        svc = AgentService(self.chain, state_dir=Path(self.state_dir))
+        report = svc.run(question, resume=resume)
+        return {
+            "schema": "meta_dgtf_agent.v1_chain_team.v1",
+            "question": question,
+            "total": report,
+            "chain_order": list(self.chain.order),
+            "phase_results": {
+                k: {"ok": v.ok, "summary": v.summary,
+                    "evidence": v.evidence, "carry": v.carry}
+                for k, v in self.chain.phase_results.items()
+            },
+        }

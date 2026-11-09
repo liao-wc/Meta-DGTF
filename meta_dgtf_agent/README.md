@@ -1,10 +1,10 @@
-# Meta-DGTF-Agent（V0.1.4 四子 Agent + 总 Agent）
+# Meta-DGTF-Agent（V0.1.5 V1 主链式多 Agent）
 
 从 V2 完全体（commit 3a9241c）抽取的 Agent 认知内核。
 
-当前版本：V0.1.4
+当前版本：V0.1.5
 
-后续版本：V0.1.5 → V0.1.6 → ……（SemVer 展示带 V）
+后续版本：V0.1.6 → V0.1.7 → ……（SemVer 展示带 V）
 
 ## 快速开始
 
@@ -110,6 +110,17 @@ out = team.run("问题")
 print(out["total_done"], out["phase_done"])
 ~~~
 
+V1 主链式多 Agent：
+
+~~~python
+from meta_dgtf_agent.team import V1ChainTeam
+
+team = V1ChainTeam({"0": ex0, "1": ex1,
+                    "both": ex_both, "all": ex_all})
+out = team.run("问题")
+print(out["chain_order"], out["total"]["status"])
+~~~
+
 同构多 Agent：
 
 ~~~python
@@ -142,7 +153,7 @@ meta_dgtf_agent/
 ├─ jobs.py           异步 Job
 ├─ server.py         HTTP + Web
 ├─ client.py         DSH/App 客户端
-├─ team.py           四子 Agent / 总 Agent / 同构 AgentTeam
+├─ team.py           V1链式 / 四子+总 / 同构 AgentTeam
 ├─ web/index.html    异步页面
 ├─ adapters/
 ├─ cli.py
@@ -152,7 +163,7 @@ meta_dgtf_agent/
 ## 测试
 
 ~~~text
-27 tests PASS
+28 tests PASS
 dry-run evals：3/3 PASS
 真实 V2 单层：PASS
 真实 Agent + V2 四阶段：PASS
