@@ -2626,6 +2626,13 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
             emit({"type": "review", "text": "复核失败：%s: %s" % (type(_exc).__name__, _exc)})
     if review:
         total["review"] = review
+    if _write_intent and not changed and status == "done":
+        status = "blocked"
+        warning = "write_not_executed"
+        answer = (answer + "\n\n[未检测到文件变更] 写任务未产生任何文件变更，已阻断成功状态。").strip()
+        total["status"] = "blocked"
+        total["stop_reason"] = "write_not_executed"
+        total["answer"] = answer
     _review_neg = ("未完成", "没有看到", "未执行", "无法证明", "关键步骤缺失",
                    "未提供", "没有执行", "未发生")
     review_blocked = False
