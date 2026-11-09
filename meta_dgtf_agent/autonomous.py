@@ -165,6 +165,15 @@ class BrowserSession:
                 return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
         return self._state(max_chars)
 
+    def upload(self, selector, path, max_chars=6000):
+        drv = self._ensure()
+        try:
+            el = drv.find_element("css selector", str(selector))
+            el.send_keys(str(path))
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+        return self._state(max_chars)
+
     def wait(self, selector="", text="", timeout=10, max_chars=6000):
         from selenium.webdriver.support.ui import WebDriverWait
         drv = self._ensure()
@@ -608,6 +617,12 @@ class WorkspaceTools:
                     "selector": {"type": "string"}, "text": {"type": "string"},
                     "submit": {"type": "boolean"}}, "required": ["selector", "text"]}}},
             {"type": "function", "function": {
+                "name": "browser_upload", "description": "向文件输入框上传工作区文件",
+                "parameters": {"type": "object", "properties": {
+                    "selector": {"type": "string"},
+                    "path": {"type": "string"}},
+                    "required": ["selector", "path"]}}},
+            {"type": "function", "function": {
                 "name": "browser_wait", "description": "等待元素或文本出现",
                 "parameters": {"type": "object", "properties": {
                     "selector": {"type": "string"},
@@ -820,6 +835,13 @@ class WorkspaceTools:
                                          bool(args.get("submit")))
             if name == "browser_screenshot":
                 return self.browser.screenshot()
+            if name == "browser_upload":
+                _up = self._safe(args.get("path") or "")
+                if not _up.is_file():
+                    return {"ok": False, "error": "not_a_file"}
+                return self.browser.upload(str(args.get("selector") or ""),
+                                           str(_up),
+                                           int(args.get("max_chars") or 6000))
             if name == "browser_wait":
                 return self.browser.wait(str(args.get("selector") or ""),
                                          str(args.get("text") or ""),

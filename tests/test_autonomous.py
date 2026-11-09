@@ -696,14 +696,18 @@ class TestAutonomous(unittest.TestCase):
 
     def test_browser_interaction(self):
         root = Path(tempfile.mkdtemp())
+        (root / "upload.txt").write_text("up", encoding="utf-8")
         tools = WorkspaceTools(root, "read-only")
         html = ("data:text/html,<html><body><button id='b' "
                 "onclick=\"document.getElementById('out').textContent='clicked'\">Go</button>"
                 "<select id='s'><option>a</option><option>b</option></select>"
+                "<input type='file' id='up'>"
                 "<div id='out'>init</div></body></html>")
         try:
             nav = tools.call("browser_navigate", {"url": html})
             self.assertTrue(nav["ok"])
+            up = tools.call("browser_upload", {"selector": "#up", "path": "upload.txt"})
+            self.assertTrue(up["ok"])
             wait1 = tools.call("browser_wait", {"selector": "#b", "timeout": 5})
             self.assertTrue(wait1["ok"])
             wait2 = tools.call("browser_wait", {"text": "init", "timeout": 5})
