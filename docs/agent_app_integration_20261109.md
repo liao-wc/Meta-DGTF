@@ -202,7 +202,8 @@ Super Agent + v2 + permission=approval
 - 真实 v2 文件写入/编辑已实测：write_file → edit_file → read_file，文件内容 alpha→gamma，工具事件 64 条；单次 token 预算需按任务调高。
 - 真实 v2 联网搜索已实测：web_search 调 DeepSeek 搜索，返回官方 API Docs/新闻等来源 URL，并继续 fetch_url 读取原文。
 - 自主 Agent 默认 dry，真实 v2 会产生 LLM 成本。
-- 自主模式已支持停止按钮与会话历史；恢复运行尚未做 UI。
+- 自主模式已支持停止按钮、会话历史；失败/阻塞时可点「重试 Super Agent」。
+- 恢复运行尚未做 UI。
 - 工具参数 JSON 非法时，Super Agent 自动重试一次；仍失败则记录错误，不破坏主链。
 - 工具权限仅限工作区与基础命令；尚无工具审批 UI。
 - 尚未达到 DSH 的完整多轮会话、审批 UI、浏览器自动化与全量工具生态。
