@@ -1742,6 +1742,12 @@ class AutonomousPhaseExecutor:
                     "questions": {"type": "array", "items": {"type": "string"}}},
                     "required": ["questions"]}}},
             {"type": "function", "function": {
+                "name": "parallel_delegate",
+                "description": "并发执行多个可调用工具的子 Agent（最多 4 个）",
+                "parameters": {"type": "object", "properties": {
+                    "tasks": {"type": "array", "items": {"type": "string"}}},
+                    "required": ["tasks"]}}},
+            {"type": "function", "function": {
                 "name": "delegate_task",
                 "description": "把独立子任务交给一个可调用工具的子 Agent；返回其结论",
                 "parameters": {"type": "object", "properties": {
@@ -1807,6 +1813,17 @@ class AutonomousPhaseExecutor:
                 sub.close()
             except Exception:
                 pass
+
+    def _parallel_delegate(self, args, phase="all"):
+        tasks = [str(x)[:1200] for x in (args.get("tasks") or []) if str(x).strip()][:4]
+        if not tasks:
+            return {"ok": False, "error": "empty_tasks"}
+        def _one(task):
+            return self._delegate_task({"task": task, "max_steps": 3}, phase)
+        with ThreadPoolExecutor(max_workers=min(4, len(tasks))) as pool:
+            rows = list(pool.map(_one, tasks))
+        return {"ok": all(bool(x.get("ok")) for x in rows),
+                "output": rows, "count": len(rows)}
 
     def _parallel_research(self, args):
         qs = [str(x)[:1200] for x in (args.get("questions") or []) if str(x).strip()]
@@ -1915,7 +1932,9 @@ class AutonomousPhaseExecutor:
             for call_id, name, args in parsed:
                 self.emit({"type": "tool_call", "phase": phase, "tool": name,
                            "args": args, "call_id": call_id})
-                if name == "delegate_task":
+                if name == "parallel_delegate":
+                    out = self._parallel_delegate(args, phase)
+                elif name == "delegate_task":
                     out = self._delegate_task(args, phase)
                 elif name == "parallel_research":
                     out = self._parallel_research(args)

@@ -149,6 +149,24 @@ class TestAutonomous(unittest.TestCase):
         self.assertTrue(out["ok"])
         self.assertIn("子任务完成", out["output"])
 
+    def test_parallel_delegate(self):
+        from types import SimpleNamespace
+        from meta_dgtf_agent.autonomous import AutonomousPhaseExecutor
+        root = Path(tempfile.mkdtemp())
+        tools = WorkspaceTools(root, "read-only")
+        class FakeLLM:
+            def __init__(self):
+                self.total_tokens = 0
+                self.total_calls = 0
+            def chat(self, messages, **kw):
+                self.total_calls += 1
+                return SimpleNamespace(content="done", tool_calls=[])
+        ex = AutonomousPhaseExecutor(FakeLLM(), tools, "task", lambda ev: None)
+        out = ex._parallel_delegate({"tasks": ["a", "b", "c"]})
+        self.assertTrue(out["ok"])
+        self.assertEqual(out["count"], 3)
+        self.assertTrue(all(x["output"] == "done" for x in out["output"]))
+
     def test_parallel_research(self):
         from types import SimpleNamespace
         class FakeLLM:
