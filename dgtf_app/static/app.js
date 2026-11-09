@@ -2095,6 +2095,9 @@ function autoEvent(ev, box, st) {
         if (x.op === 'download' && Number(x.size || 0) > 0) {
           _label += ' (' + (Number(x.size) / 1024).toFixed(1) + ' KB)';
         }
+        if (x.op === 'download' && x.mime) {
+          _label += ' [' + x.mime + ']';
+        }
         a.textContent = _label;
         a.style.marginRight = '2px';
         if (x.op === 'download' && !/\.(txt|md|json|csv|log|ya?ml|png|jpe?g|webp|gif|mp4|webm|ogg)$/i.test(String(x.path || ''))) {

@@ -110,7 +110,7 @@ python -m unittest dgtf_app.test_agent_console -v
 
 ~~~text
 GET /api/health             200
-GET /api/agent/team/health  200 version=V0.10.28
+GET /api/agent/team/health  200 version=V0.10.29
 GET /api/agent/config       200
 GET /                       200 含 pill-dgtf-agent 与 dgtf-agent-config-btn
 ~~~
@@ -197,7 +197,7 @@ scripts/agent_concurrency_e2e.py --sessions N：N 个 App Super Agent dry 会话
 
 ## 下载内容预览
 
-App 2.4.4/2.4.5：changed 中 op=download 显示文件大小；文本文件显示「查看内容」；二进制显示打开提示，最多 4000 字符，可展开/收起。
+App 2.4.4/2.4.5/2.4.6：changed 中 op=download 显示文件大小与 MIME；文本文件显示「查看内容」；二进制显示打开提示，最多 4000 字符，可展开/收起。
 
 ## Git 概览
 
@@ -205,7 +205,7 @@ App 配置 →「Git」→ GET /api/agent/git：返回工作区 git status（最
 
 ## 能力清单
 
-App 配置 →「能力」→ GET /api/agent/capabilities：4 子 Agent、44 项功能、78 个工具。
+App 配置 →「能力」→ GET /api/agent/capabilities：4 子 Agent、45 项功能、78 个工具。
 
 ## 后台运行状态
 

@@ -1,3 +1,9 @@
+【App 2.4.6（2026-11-10，PATCH · 下载 MIME）】
+【主题】App 2.4.5 → 2.4.6：下载文件显示 MIME 类型。
+【改动】op=download 显示 [mime]；与 Agent V0.10.29 changed.mime 对齐。
+【验证】App 版本一致性 PASS；App 全量检查 PASS；Super Agent E2E 8/8；Agent 93 PASS。
+【回滚】移除 mime 显示；缓存串回退 2.4.5。
+
 【App 2.4.5（2026-11-10，PATCH · 下载大小/类型）】
 【主题】App 2.4.4 → 2.4.5：下载文件显示 KB 大小与二进制提示。
 【改动】download 显示大小；二进制提示；文本查看；图片/视频内联预览。
