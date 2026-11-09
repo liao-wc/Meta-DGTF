@@ -202,6 +202,14 @@ class BrowserSession:
                 return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
         return self._state(max_chars)
 
+    def pdf(self):
+        drv = self._ensure()
+        try:
+            data = drv.execute_cdp_cmd("Page.printToPDF", {"printBackground": True})
+            return {"ok": True, "data": str(data.get("data") or "")}
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+
     def download(self, selector, timeout=20, max_chars=6000):
         drv = self._ensure()
         base = self.download_dir
@@ -690,6 +698,10 @@ class WorkspaceTools:
                     "selector": {"type": "string"}, "text": {"type": "string"},
                     "submit": {"type": "boolean"}}, "required": ["selector", "text"]}}},
             {"type": "function", "function": {
+                "name": "browser_pdf", "description": "把当前页面打印为工作区 PDF",
+                "parameters": {"type": "object", "properties": {
+                    "path": {"type": "string", "description": "默认 browser_page.pdf"}}}}},
+            {"type": "function", "function": {
                 "name": "browser_download", "description": "点击链接并等待下载到工作区",
                 "parameters": {"type": "object", "properties": {
                     "selector": {"type": "string"},
@@ -928,6 +940,8 @@ class WorkspaceTools:
                                          bool(args.get("submit")))
             if name == "browser_screenshot":
                 return self.browser.screenshot()
+            if name == "browser_pdf":
+                return self._browser_pdf(args)
             if name == "browser_download":
                 _dl = self.browser.download(str(args.get("selector") or ""),
                                             int(args.get("timeout") or 20),
@@ -1250,6 +1264,26 @@ class WorkspaceTools:
             return {"ok": False, "error": "shell_not_found"}
         sh.close()
         return {"ok": True, "output": "closed"}
+
+    def _browser_pdf(self, args):
+        if self.permission == "read-only":
+            return {"ok": False, "error": "pdf_denied_read_only"}
+        if not self._ask("browser_pdf", args):
+            return {"ok": False, "error": "approval_denied"}
+        p = self._safe(args.get("path") or "browser_page.pdf")
+        got = self.browser.pdf()
+        if not got.get("ok"):
+            return got
+        try:
+            import base64
+            raw = base64.b64decode(got.get("data") or "")
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(raw)
+            rel = str(p.relative_to(self.root)).replace(chr(92), "/")
+            self.changed.append({"op": "pdf", "path": rel, "size": len(raw)})
+            return {"ok": True, "output": "pdf written", "path": rel, "size": len(raw)}
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
 
     def _shell(self, args):
         if self.permission == "read-only":
