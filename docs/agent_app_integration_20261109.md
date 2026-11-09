@@ -209,6 +209,8 @@ Super Agent 完成时，对话页提供「导出工具明细」，下载本次 t
 
 ## 写任务可靠性
 
+写后读取验证会触发 StepResult.stop，状态机跳过剩余层；真实替换用例只跑 0/1 层，tokens 20269（docs/write_early_stop_e2e_latest.json）。
+
 写意图任务自动提升 max_tool_steps>=2；写操作后清空读缓存，避免用旧内容重复编辑。真实替换用例只编辑一次，内容正确（docs/file_edit_e2e_latest.json）。
 
 ## 复核门禁

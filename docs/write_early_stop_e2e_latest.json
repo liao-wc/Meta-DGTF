@@ -1,0 +1,21 @@
+{
+ "schema": "meta_dgtf_agent.write_early_stop.v1",
+ "ts": "2026-11-09T19:25:00+08:00",
+ "task": "精确替换文件并读取确认",
+ "phases": [
+  "0",
+  "1"
+ ],
+ "stop_reason": "executor_stop",
+ "tokens": 20269,
+ "calls": 5,
+ "changed": [
+  {
+   "op": "edit",
+   "replaced": 1
+  }
+ ],
+ "content": "hello-super-agent-v2",
+ "result": "PASS",
+ "note": "写后读取验证触发 stop，跳过 both/all 两层；token 从 37872 降到 20269。"
+}
