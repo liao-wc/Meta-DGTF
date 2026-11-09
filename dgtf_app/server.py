@@ -9213,6 +9213,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_agent_skill(_name))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/active":
+            try:
+                from agent_console import active_autonomous as _agent_active
+                return self._json(_agent_active())
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/stats":
             try:
                 from agent_console import agent_stats as _agent_stats
