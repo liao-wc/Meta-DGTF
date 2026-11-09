@@ -122,7 +122,7 @@ POST /api/agent/team/run {backend: v2, question: 1+1等于几？}
 - app-chain 独立验收 task-4：5/5 PASS，0 FAIL（旧独立控制台验收基线）。
 - gates 独立验收 task-6 / task-8：fidelity gate 395 PASS / 0 FAIL / ok=true，工作树精确还原。
 - task-8 对应 HEAD 4aa14fe；当前 UI 选中模式提交为 31584a4，App 健康报当前 HEAD。
-- 对话框内接入 Edge 无头 E2E：6/6 PASS（按钮选中 / 输入后发送 / 对话页输出 / Agent 面板配置框 / 无独立控制台入口）。
+- 对话框内接入 Edge 无头 E2E：7/7 PASS（按钮选中 / 输入后发送 / 对话页输出 / 配置默认折叠 / 点击配置按钮展开 / 无独立控制台入口）。
 
 ### 对话框 UI E2E
 
@@ -132,7 +132,8 @@ panel_config_button      PASS
 no_separate_console      PASS
 mode_selected            PASS（点选 DGTF-Agent 后按钮 on）
 dialog_output            PASS（输入问题并发送，runlog-body 内出现状态机结果/层摘要）
-config_box               PASS
+config_collapsed         PASS（配置框默认 display:none）
+config_box               PASS（点配置按钮后才展开）
 ~~~
 
 测试产物：docs/agent_dialog_e2e_latest.json / docs/agent_dialog_e2e_20261109.png。

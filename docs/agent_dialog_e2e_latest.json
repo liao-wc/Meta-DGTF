@@ -27,6 +27,11 @@
       "detail": "DGTF-Agent · 四子 Agent + 总 Agent\n状态机结果\n状态：\ndone\n停止：\nrounds_done\n执行：\n0 / 1\n跳过：\nboth / all\n问题：\n1+1等于几？\n[dry-run] 已完成阶段 1：研究与取证\n层摘要\n[0]\n[dry-run] 已完成阶段 0：观察与展开\n[1]\n[dry-run] 已完成阶段 1：研究与取证\n完整 Agent JSON"
     },
     {
+      "step": "config_collapsed",
+      "ok": true,
+      "detail": ""
+    },
+    {
       "step": "config_box",
       "ok": true,
       "detail": ""

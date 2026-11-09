@@ -1521,6 +1521,7 @@ select:focus{border-color:var(--accent)}
 .dsh-ctl{display:none}
 body.dsh-mode .dsh-ctl{display:inline-flex;align-items:center}
 #dsh-config-box.hidden{display:none}
+#dgtf-agent-config-box.hidden{display:none}
 .dsh-sel{background:rgba(0,0,0,.22);border:1px solid var(--hair);color:var(--t2);
   border-radius:999px;padding:6px 9px;font-size:12px;font-family:var(--f-mono);outline:none}
 /* 原生下拉在深色抽屉里会继承浅色文字却用白色选项底 ⇒ 选中项看不见 */

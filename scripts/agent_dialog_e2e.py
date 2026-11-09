@@ -78,6 +78,9 @@ def main() -> int:
             raise AssertionError("agent_run_failed: " + text[:500])
         d.execute_script("openSheet('view-agent')")
         WebDriverWait(d, 15).until(EC.visibility_of_element_located((By.ID, "view-agent")))
+        collapsed = d.execute_script(
+            "return getComputedStyle(document.querySelector('#dgtf-agent-config-box')).display === 'none'")
+        step("config_collapsed", collapsed)
         d.execute_script("document.querySelector('#dgtf-agent-config-btn').click()")
         WebDriverWait(d, 10).until(EC.visibility_of_element_located((By.ID, "dgtf-agent-config-box")))
         step("config_box", True)
