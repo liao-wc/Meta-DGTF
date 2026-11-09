@@ -203,6 +203,17 @@ class TestAutonomous(unittest.TestCase):
         self.assertEqual(out["count"], 3)
         self.assertTrue(all(x["answer"].startswith("answer:") for x in out["output"]))
 
+    def test_list_shell_jobs(self):
+        root = Path(tempfile.mkdtemp())
+        tools = WorkspaceTools(root, "workspace-write")
+        out = tools.call("run_shell", {"command": "python -c \"import time; time.sleep(2)\"",
+                                       "background": True})
+        self.assertTrue(out["ok"])
+        jobs = tools.call("list_shell_jobs", {})
+        self.assertTrue(jobs["ok"])
+        self.assertTrue(any(x["job_id"] == out["job_id"] for x in jobs["output"]))
+        tools.call("shell_stop", {"job_id": out["job_id"]})
+
     def test_system_info(self):
         root = Path(tempfile.mkdtemp())
         tools = WorkspaceTools(root, "read-only")
