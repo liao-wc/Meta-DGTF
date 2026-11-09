@@ -110,7 +110,7 @@ python -m unittest dgtf_app.test_agent_console -v
 
 ~~~text
 GET /api/health             200
-GET /api/agent/team/health  200 version=V0.10.9
+GET /api/agent/team/health  200 version=V0.10.10
 GET /api/agent/config       200
 GET /                       200 含 pill-dgtf-agent 与 dgtf-agent-config-btn
 ~~~
@@ -315,7 +315,7 @@ Super Agent + v2 + permission=approval
 - 一次返回多个 list_files/read_file/search_text 调用时并行执行，结果顺序不变。
 - run_shell background=true 启动后台任务，shell_output 轮询输出，shell_stop 停止。
 - MCP 额外暴露 resources_list / resource_read / prompts_list / prompt_get。
-- instructions 自定义指令会拼入四子 Agent 系统提示；parallel_delegate 超时/单任务失败隔离；list_shell_jobs 后台任务状态；browser_press/browser_scroll 浏览器按键滚动；diff_files 文件差异；http_request HTTP(S) 请求；system_info 系统信息；clipboard_read/clipboard_write 剪贴板；screenshot 桌面截图（1536x864 实测）；create_archive 打包 zip；sqlite_query 只读 SQLite 查询；read_audio WAV 音频元数据；read_image 图像格式/尺寸元数据；list_archive/extract_archive 压缩包处理；remember/recall/forget 长期记忆（去重/遗忘）；search_memory/read_memory 读取历史会话；run_skill 执行 skill/run.py；run_python 在工作区执行代码；copy_file/move_file/make_dir 文件操作；list_skills/read_skill 从 dgtf_memory/agent_skills 读取技能；App 配置有「技能」按钮和 /api/agent/skills 列表；read_csv/write_csv/read_json/write_json；write_docx / write_xlsx / write_pptx / write_pdf 生成 Office/PDF；read_docx / read_xlsx / read_pptx / read_pdf 使用标准库解析文本。
+- instructions 自定义指令会拼入四子 Agent 系统提示；parallel_delegate 超时/单任务失败隔离；list_shell_jobs 后台任务状态；browser_press/browser_scroll 浏览器按键滚动；diff_files 文件差异；http_request HTTP(S) 请求；process_list 进程列表；system_info 系统信息；clipboard_read/clipboard_write 剪贴板；screenshot 桌面截图（1536x864 实测）；create_archive 打包 zip；sqlite_query 只读 SQLite 查询；read_audio WAV 音频元数据；read_image 图像格式/尺寸元数据；list_archive/extract_archive 压缩包处理；remember/recall/forget 长期记忆（去重/遗忘）；search_memory/read_memory 读取历史会话；run_skill 执行 skill/run.py；run_python 在工作区执行代码；copy_file/move_file/make_dir 文件操作；list_skills/read_skill 从 dgtf_memory/agent_skills 读取技能；App 配置有「技能」按钮和 /api/agent/skills 列表；read_csv/write_csv/read_json/write_json；write_docx / write_xlsx / write_pptx / write_pdf 生成 Office/PDF；read_docx / read_xlsx / read_pptx / read_pdf 使用标准库解析文本。
 - 写/编辑前保存备份，App 结束时可点「撤销文件变更」。
 - MCP 外部工具在 approval 权限下同样需要审批。
 - browser_screenshot 返回 data:image/png 并在 App 对话页直接显示。
