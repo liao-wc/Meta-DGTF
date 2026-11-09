@@ -2072,7 +2072,7 @@ def _msg_field(obj, key, default=None):
 
 
 class AutonomousPhaseExecutor:
-    def __init__(self, llm, tools, task, emit, max_tool_steps=6, role="", instructions="", cache=None):
+    def __init__(self, llm, tools, task, emit, max_tool_steps=6, role="", instructions="", cache=None, write_state=None):
         self.llm = llm
         self.tools = tools
         self.task = task
@@ -2083,6 +2083,10 @@ class AutonomousPhaseExecutor:
         self.evidence = []
         self.cache = cache if cache is not None else {}
         self.cache_hits = 0
+        self.write_intent = any(k in str(task) for k in
+                                ("创建", "写入", "写文件", "修改", "替换", "编辑",
+                                 "删除", "移动", "复制", "新建", "保存到", "生成文件"))
+        self.write_state = write_state if write_state is not None else {}
 
     _CACHEABLE = {"read_file", "list_files", "find_files", "search_text",
                   "read_docx", "read_xlsx", "read_pptx", "read_pdf",
@@ -2129,6 +2133,14 @@ class AutonomousPhaseExecutor:
         out = self.tools.call(name, fetch_args)
         if out.get("ok") and name in self._MUTATING:
             self.cache.clear()
+            _wp = str(args.get("path") or args.get("archive") or "").strip()
+            if _wp:
+                self.write_state["last_write_path"] = _wp
+        if out.get("ok") and name == "read_file" and self.write_state.get("last_write_path"):
+            _wp = str(self.write_state.get("last_write_path") or "")
+            _rp = str(args.get("path") or "").strip()
+            if _rp and (_rp == _wp or _rp.endswith(_wp) or _wp.endswith(_rp)):
+                self.write_state["verified"] = True
         if key is not None and out.get("ok") and name not in self._MUTATING:
             self.cache[key] = dict(out)
             if req_chars:
@@ -2398,8 +2410,10 @@ class AutonomousPhaseExecutor:
         return StepResult(step_id=phase, ok=ok, summary=summary[:4000],
                           errors=[err] if err else [],
                           carry=_carry,
+                          stop=bool(self.write_intent and self.write_state.get("verified")),
                           tokens=tokens,
-                          data={"phase": phase, "tool_calls": self.tools.calls})
+                          data={"phase": phase, "tool_calls": self.tools.calls,
+                                "write_verified": bool(self.write_state.get("verified"))})
 
 
 def run_dry(task, tools, emit):
@@ -2468,6 +2482,7 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
                 str(h.get("task"))[:800], str(h.get("final") or "")[:1200])
     phase_execs = {}
     tool_cache = {}
+    write_state = {}
     changed = []
     for _phase in PHASES:
         _tools = WorkspaceTools(root, permission=permission,
@@ -2477,7 +2492,7 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
         phase_execs[_phase] = AutonomousPhaseExecutor(
             llm, _tools, task + hist_txt, emit, max_tool_steps=max_tool_steps,
             role="%s子Agent" % _phase, instructions=instructions,
-            cache=tool_cache)
+            cache=tool_cache, write_state=write_state)
     import tempfile
     ckpt = (Path(checkpoint_path) if checkpoint_path else
             Path(tempfile.gettempdir()) / ("meta_agent_auto_%d.json" % int(time.time() * 1000)))
