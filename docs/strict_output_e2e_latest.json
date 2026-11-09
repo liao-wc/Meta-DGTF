@@ -1,0 +1,23 @@
+{
+ "schema": "meta_dgtf_agent.strict_output_e2e.v1",
+ "ts": "2026-11-09T19:30:00+08:00",
+ "task": "精确替换并读取确认，只回答 ok",
+ "phases": [
+  "0",
+  "1"
+ ],
+ "stop_reason": "executor_stop",
+ "final": "ok",
+ "review": "通过",
+ "tokens": 20180,
+ "calls": 5,
+ "changed": [
+  {
+   "op": "edit",
+   "replaced": 1
+  }
+ ],
+ "content": "hello-super-agent-v2",
+ "result": "PASS",
+ "note": "严格输出任务触发答案格式修复，最终只输出 ok；写后验证提前结束只跑 0/1 层。"
+}
