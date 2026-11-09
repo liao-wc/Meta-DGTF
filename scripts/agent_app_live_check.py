@@ -17,15 +17,22 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TOKEN = (ROOT / "dgtf_memory" / ".access_token").read_text(encoding="utf-8").strip()
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", default="https://127.0.0.1:8765")
+    ap.add_argument("--token", default="")
+    ap.add_argument("--token-file", default="")
     ap.add_argument("--v2", action="store_true")
     args = ap.parse_args()
     base = args.base.rstrip("/")
+    if args.token:
+        token = args.token.strip()
+    elif args.token_file:
+        token = Path(args.token_file).read_text(encoding="utf-8").strip()
+    else:
+        token = (ROOT / "dgtf_memory" / ".access_token").read_text(encoding="utf-8").strip()
     ctx = ssl._create_unverified_context() if base.startswith("https://") else None
     jar = http.cookiejar.CookieJar()
     handlers = [urllib.request.HTTPCookieProcessor(jar)]
@@ -40,7 +47,7 @@ def main() -> int:
         if data is not None:
             body = json.dumps(data, ensure_ascii=False).encode("utf-8")
             h["Content-Type"] = "application/json"
-        url = base + path + sep + "t=" + TOKEN
+        url = base + path + sep + "t=" + token
         r = op.open(urllib.request.Request(
             url, data=body, headers=h,
             method="POST" if data is not None else "GET"), timeout=timeout)
