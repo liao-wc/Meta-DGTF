@@ -1,3 +1,9 @@
+【App 2.4.33（2026-11-10，PATCH · OCR 能力）】
+【主题】App 2.4.32 → 2.4.33：接入 Windows OCR。
+【改动】Agent V0.10.41 ocr_image；53 features/80 tools；只读可缓存。
+【验证】OCR PASS；Agent 102 PASS；App 版本一致性 PASS；Super Agent E2E 8/8。
+【回滚】移除 ocr_image；缓存串回退 2.4.32。
+
 【App 2.4.32（2026-11-10，PATCH · 缓存趋势图）】
 【主题】App 2.4.31 → 2.4.32：缓存趋势 ASCII 柱状图。
 【改动】按最大命中率归一柱高；无图表库依赖。
