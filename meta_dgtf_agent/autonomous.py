@@ -460,6 +460,13 @@ class WorkspaceTools:
                     "max_results": {"type": "integer", "description": "默认 5"}},
                     "required": ["query"]}}},
             {"type": "function", "function": {
+                "name": "diff_files", "description": "比较两个文本文件的 unified diff（只读）",
+                "parameters": {"type": "object", "properties": {
+                    "path_a": {"type": "string"},
+                    "path_b": {"type": "string"},
+                    "context": {"type": "integer", "description": "上下文行数，默认 3"}},
+                    "required": ["path_a", "path_b"]}}},
+            {"type": "function", "function": {
                 "name": "http_request", "description": "发起 HTTP(S) 请求（GET 只读；其它方法需审批）",
                 "parameters": {"type": "object", "properties": {
                     "url": {"type": "string"},
@@ -586,6 +593,8 @@ class WorkspaceTools:
                 return self.browser.read(int(args.get("max_chars") or 8000))
             if name == "web_search":
                 return self._web_search(args)
+            if name == "diff_files":
+                return self._diff_files(args)
             if name == "http_request":
                 return self._http_request(args)
             if name == "fetch_url":
@@ -940,6 +949,24 @@ class WorkspaceTools:
                          "running": bool(proc is not None and proc.poll() is None),
                          "returncode": (proc.poll() if proc is not None else None)})
         return {"ok": True, "output": rows, "count": len(rows)}
+
+    def _diff_files(self, args):
+        import difflib
+        a = self._safe(args.get("path_a") or "")
+        b = self._safe(args.get("path_b") or "")
+        if not a.is_file() or not b.is_file():
+            return {"ok": False, "error": "not_a_file"}
+        try:
+            al = a.read_text(encoding="utf-8", errors="replace").splitlines()
+            bl = b.read_text(encoding="utf-8", errors="replace").splitlines()
+            ctx = max(0, min(10, int(args.get("context") or 3)))
+            rows = list(difflib.unified_diff(al, bl, fromfile=str(a.relative_to(self.root)),
+                                             tofile=str(b.relative_to(self.root)), lineterm="", n=ctx))
+            text = "\n".join(rows)
+            return {"ok": True, "output": _clip(text, 12000),
+                    "changed": bool(text), "lines": len(rows)}
+        except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
 
     def _http_request(self, args):
         import urllib.request
