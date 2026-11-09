@@ -107,6 +107,18 @@ class TestAutonomous(unittest.TestCase):
         finally:
             tools.close()
 
+    def test_pdf_reader(self):
+        root = Path(tempfile.mkdtemp())
+        pdf = root / "a.pdf"
+        body = (b"%PDF-1.4\n1 0 obj << /Length 44 >>\nstream\n"
+                b"BT /F1 12 Tf 72 720 Td (Hello PDF) Tj ET\n"
+                b"endstream\nendobj\n%%EOF\n")
+        pdf.write_bytes(body)
+        tools = WorkspaceTools(root, "read-only")
+        out = tools.call("read_pdf", {"path": "a.pdf"})
+        self.assertTrue(out["ok"])
+        self.assertIn("Hello PDF", out["output"])
+
     def test_browser_interaction(self):
         root = Path(tempfile.mkdtemp())
         tools = WorkspaceTools(root, "read-only")
