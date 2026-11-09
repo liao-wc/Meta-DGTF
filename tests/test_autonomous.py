@@ -1,0 +1,39 @@
+# -*- coding: utf-8 -*-
+import tempfile
+import unittest
+from pathlib import Path
+
+from meta_dgtf_agent.autonomous import WorkspaceTools, run_dry
+
+
+class TestAutonomous(unittest.TestCase):
+    def test_workspace_tools(self):
+        root = Path(tempfile.mkdtemp())
+        (root / "README.md").write_text("hello", encoding="utf-8")
+        tools = WorkspaceTools(root, "workspace-write")
+        out = tools.call("read_file", {"path": "README.md"})
+        self.assertTrue(out["ok"])
+        self.assertIn("hello", out["output"])
+        out = tools.call("write_file", {"path": "x.txt", "content": "ok"})
+        self.assertTrue(out["ok"])
+        self.assertEqual((root / "x.txt").read_text(encoding="utf-8"), "ok")
+        self.assertFalse(tools.call("read_file", {"path": "../outside.txt"})["ok"])
+        ro = WorkspaceTools(root, "read-only")
+        self.assertFalse(ro.call("write_file", {"path": "y.txt", "content": "x"})["ok"])
+
+    def test_dry_stream(self):
+        root = Path(tempfile.mkdtemp())
+        (root / "README.md").write_text("# demo", encoding="utf-8")
+        tools = WorkspaceTools(root, "read-only")
+        events = []
+        run_dry("检查", tools, events.append)
+        types = [e.get("type") for e in events]
+        self.assertIn("start", types)
+        self.assertIn("tool_call", types)
+        self.assertIn("final", types)
+        self.assertIn("done", types)
+        self.assertTrue([e for e in events if e.get("type") == "done"][-1]["ok"])
+
+
+if __name__ == "__main__":
+    unittest.main()

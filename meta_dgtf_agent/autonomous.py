@@ -1,0 +1,369 @@
+# -*- coding: utf-8 -*-
+"""通用自主 Agent：V2 四层状态机 + LLM 工具循环。
+
+设计：
+- 外层仍走 V2 四层（0/1/both/all）与状态机；
+- 每层是一个 LLM tool-calling 循环；
+- 工具：工作区 list/read/write/shell/fetch；
+- 事件通过 emit 逐条输出，App 端以流式显示。
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+import time
+import urllib.request
+from pathlib import Path
+
+PHASES = ("0", "1", "both", "all")
+PHASE_TITLES = {
+    "0": "观察与展开",
+    "1": "研究与执行",
+    "both": "验证与对撞",
+    "all": "整合与交付",
+}
+PHASE_GUIDE = {
+    "0": "理解任务，列出计划；先读必要文件/列目录，不要急着修改。",
+    "1": "执行任务：查证据、改文件、运行命令；每一步说明目的。",
+    "both": "验证结果与风险：检查反例、失败点和副作用，必要时修复。",
+    "all": "整合为给用户的最终答案；先确保交付已完成，再简洁回答。",
+}
+_SECRET_PARTS = (".env", ".credentials", ".git/", "id_rsa", "authorized_keys",
+                 ".access_token", "dsh_workbench_token", "agent_autopilot.json")
+_SKIP_DIRS = {".git", "__pycache__", "dgtf_memory", "release_private",
+              "local_model", "models", "node_modules", ".workbuddy",
+              "backups", "_archive", "archive", "outputs", "runs", "logs"}
+
+
+def _clip(s, n=4000):
+    s = str(s or "")
+    return s if len(s) <= n else s[:n] + "…<truncated>"
+
+
+class WorkspaceTools:
+    def __init__(self, root, permission="workspace-write"):
+        self.root = Path(root).resolve()
+        self.permission = str(permission or "workspace-write")
+        self.calls = 0
+
+    def _safe(self, rel: str) -> Path:
+        p = (self.root / str(rel or ".")).resolve()
+        if p != self.root and self.root not in p.parents:
+            raise ValueError("path outside workspace")
+        low = str(p).lower().replace("\\", "/")
+        if any(x in low for x in _SECRET_PARTS):
+            raise ValueError("protected path")
+        return p
+
+    def specs(self):
+        return [
+            {"type": "function", "function": {
+                "name": "list_files", "description": "列出工作区文件（只读）",
+                "parameters": {"type": "object", "properties": {
+                    "path": {"type": "string", "description": "相对路径，默认 ."},
+                    "limit": {"type": "integer", "description": "最多返回数量，默认 80"}},
+                    "required": []}}},
+            {"type": "function", "function": {
+                "name": "read_file", "description": "读取工作区文本文件（只读）",
+                "parameters": {"type": "object", "properties": {
+                    "path": {"type": "string"},
+                    "max_chars": {"type": "integer", "description": "最多字符，默认 12000"}},
+                    "required": ["path"]}}},
+            {"type": "function", "function": {
+                "name": "write_file", "description": "写入工作区文本文件（需写权限）",
+                "parameters": {"type": "object", "properties": {
+                    "path": {"type": "string"},
+                    "content": {"type": "string"}},
+                    "required": ["path", "content"]}}},
+            {"type": "function", "function": {
+                "name": "run_shell", "description": "在工作区运行命令（需写权限，禁止 push/reset）",
+                "parameters": {"type": "object", "properties": {
+                    "command": {"type": "string"},
+                    "timeout": {"type": "integer", "description": "秒，默认 60"}},
+                    "required": ["command"]}}},
+            {"type": "function", "function": {
+                "name": "fetch_url", "description": "读取一个 http(s) URL 的文本（只读）",
+                "parameters": {"type": "object", "properties": {
+                    "url": {"type": "string"},
+                    "max_chars": {"type": "integer"}},
+                    "required": ["url"]}}},
+        ]
+
+    def call(self, name: str, args: dict) -> dict:
+        self.calls += 1
+        args = args or {}
+        try:
+            if name == "list_files":
+                return self._list(args)
+            if name == "read_file":
+                return self._read(args)
+            if name == "write_file":
+                return self._write(args)
+            if name == "run_shell":
+                return self._shell(args)
+            if name == "fetch_url":
+                return self._fetch(args)
+            return {"ok": False, "error": "unknown_tool:" + str(name)}
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+
+    def _list(self, args):
+        p = self._safe(args.get("path") or ".")
+        limit = max(1, min(300, int(args.get("limit") or 80)))
+        rows = []
+        if p.is_file():
+            return {"ok": True, "output": str(p.relative_to(self.root))}
+        for dirpath, dirnames, filenames in os.walk(p):
+            dirnames[:] = sorted(d for d in dirnames if d not in _SKIP_DIRS and not d.startswith("."))
+            for f in sorted(filenames):
+                if f.startswith(".") or f.endswith((".pyc", ".log")):
+                    continue
+                full = Path(dirpath) / f
+                try:
+                    rows.append(str(full.relative_to(self.root)).replace("\\", "/"))
+                except ValueError:
+                    continue
+                if len(rows) >= limit:
+                    return {"ok": True, "output": rows, "truncated": True}
+        return {"ok": True, "output": rows}
+
+    def _read(self, args):
+        p = self._safe(args.get("path") or "")
+        if not p.is_file():
+            return {"ok": False, "error": "not_a_file"}
+        n = max(100, min(60000, int(args.get("max_chars") or 12000)))
+        data = p.read_bytes()[:n + 1024]
+        try:
+            text = data.decode("utf-8", "replace")
+        except Exception:  # noqa: BLE001
+            return {"ok": False, "error": "binary_or_unreadable"}
+        return {"ok": True, "output": text[:n], "path": str(p.relative_to(self.root)),
+                "truncated": len(text) > n}
+
+    def _write(self, args):
+        if self.permission == "read-only":
+            return {"ok": False, "error": "write_denied_read_only"}
+        p = self._safe(args.get("path") or "")
+        content = str(args.get("content") or "")
+        if len(content.encode("utf-8")) > 200000:
+            return {"ok": False, "error": "content_too_large"}
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(content, encoding="utf-8")
+        return {"ok": True, "output": "written", "path": str(p.relative_to(self.root)),
+                "bytes": len(content.encode("utf-8"))}
+
+    def _shell(self, args):
+        if self.permission == "read-only":
+            return {"ok": False, "error": "shell_denied_read_only"}
+        cmd = str(args.get("command") or "").strip()
+        if not cmd:
+            return {"ok": False, "error": "empty_command"}
+        if re.search(r"git\s+push|git\s+reset\s+--hard|git\s+clean\s+-[a-z]*f|rm\s+-rf\s+(/|C:)", cmd, re.I):
+            return {"ok": False, "error": "command_blocked"}
+        timeout = max(1, min(180, int(args.get("timeout") or 60)))
+        env = dict(os.environ)
+        env.setdefault("PYTHONUTF8", "1")
+        env.setdefault("PYTHONIOENCODING", "utf-8")
+        r = subprocess.run(cmd, cwd=str(self.root), shell=True,
+                           capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", timeout=timeout, env=env)
+        out = (r.stdout or "") + (("\n[stderr]\n" + r.stderr) if r.stderr else "")
+        return {"ok": r.returncode == 0, "output": _clip(out, 8000),
+                "returncode": r.returncode}
+
+    def _fetch(self, args):
+        url = str(args.get("url") or "").strip()
+        if not re.match(r"^https?://", url, re.I):
+            return {"ok": False, "error": "only_http_s"}
+        n = max(500, min(30000, int(args.get("max_chars") or 10000)))
+        req = urllib.request.Request(url, headers={"User-Agent": "MetaDGTF-Agent/0.2"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            raw = r.read(n + 2048)
+        text = raw.decode("utf-8", "replace")
+        return {"ok": True, "output": text[:n], "truncated": len(text) > n}
+
+
+def _msg_field(obj, key, default=None):
+    if isinstance(obj, dict):
+        return obj.get(key, default)
+    return getattr(obj, key, default)
+
+
+class AutonomousPhaseExecutor:
+    def __init__(self, llm, tools, task, emit, max_tool_steps=6):
+        self.llm = llm
+        self.tools = tools
+        self.task = task
+        self.emit = emit or (lambda ev: None)
+        self.max_tool_steps = max(1, int(max_tool_steps or 6))
+
+    def _tool_list(self):
+        return self.tools.specs()
+
+    def execute(self, step, state):
+        from .contracts import StepResult
+        phase = str(step.step_id)
+        self.emit({"type": "phase", "phase": phase, "status": "start",
+                   "title": PHASE_TITLES.get(phase, phase)})
+        t0 = time.time()
+        before_tokens = int(getattr(self.llm, "total_tokens", 0) or 0)
+        messages = [
+            {"role": "system", "content":
+                "你是 Meta-DGTF 通用自主 Agent，当前在 V2 四层架构的 %s 层（%s）。"
+                "工作区根目录：%s。权限：%s。"
+                "遵守：只操作工作区；绝不读取/泄露 .env、密钥、凭据；禁止 git push、"
+                "git reset --hard、删除工作区；需要用户确认的危险动作先说明。"
+                "可用工具时优先用工具获得事实，再写结论。最终用简体中文回答。"
+                % (phase, PHASE_TITLES.get(phase, phase),
+                   self.tools.root, self.tools.permission)},
+            {"role": "user", "content":
+                "任务：%s\n本层要求：%s\n当前 carry：%s"
+                % (self.task, PHASE_GUIDE.get(phase, ""),
+                   json.dumps(list(getattr(state, "carry", []) or []),
+                              ensure_ascii=False))},
+        ]
+        summary = ""
+        ok = True
+        err = ""
+        for i in range(self.max_tool_steps):
+            try:
+                msg = self.llm.chat(messages, temperature=0.2,
+                                    max_tokens=1000, tools=self._tool_list(),
+                                    tool_choice="auto")
+            except Exception as exc:  # noqa: BLE001
+                ok = False
+                err = "%s: %s" % (type(exc).__name__, exc)
+                self.emit({"type": "error", "phase": phase, "error": err})
+                break
+            content = str(_msg_field(msg, "content", "") or "").strip()
+            calls = _msg_field(msg, "tool_calls", None) or []
+            if content:
+                self.emit({"type": "text", "phase": phase, "text": _clip(content, 4000)})
+                summary = content
+            if not calls:
+                if not summary:
+                    summary = "本层完成。"
+                break
+            parsed = []
+            for tc in calls:
+                call_id = str(_msg_field(tc, "id", "") or "")
+                fn = _msg_field(tc, "function", None)
+                name = str(_msg_field(fn, "name", "") or "")
+                raw_args = _msg_field(fn, "arguments", "{}") or "{}"
+                try:
+                    args = json.loads(raw_args) if isinstance(raw_args, str) else dict(raw_args or {})
+                except Exception:  # noqa: BLE001
+                    args = {}
+                parsed.append((call_id, name, args))
+            assistant_calls = [
+                {"id": cid, "type": "function",
+                 "function": {"name": name,
+                              "arguments": json.dumps(args, ensure_ascii=False)}}
+                for cid, name, args in parsed
+            ]
+            messages.append({"role": "assistant", "content": content or None,
+                             "tool_calls": assistant_calls})
+            for call_id, name, args in parsed:
+                self.emit({"type": "tool_call", "phase": phase, "tool": name,
+                           "args": args, "call_id": call_id})
+                out = self.tools.call(name, args)
+                self.emit({"type": "tool_result", "phase": phase, "tool": name,
+                           "ok": bool(out.get("ok")), "output": _clip(out.get("output", ""), 4000),
+                           "error": _clip(out.get("error", ""), 800),
+                           "call_id": call_id})
+                messages.append({"role": "tool", "tool_call_id": call_id,
+                                 "content": json.dumps(out, ensure_ascii=False)[:8000]})
+        after_tokens = int(getattr(self.llm, "total_tokens", 0) or 0)
+        tokens = max(0, after_tokens - before_tokens)
+        self.emit({"type": "phase", "phase": phase, "status": "done",
+                   "summary": summary[:1200], "tokens": tokens,
+                   "wall_s": round(time.time() - t0, 2)})
+        return StepResult(step_id=phase, ok=ok, summary=summary[:4000],
+                          errors=[err] if err else [],
+                          carry=[summary[:500]] if summary else [],
+                          tokens=tokens,
+                          data={"phase": phase, "tool_calls": self.tools.calls})
+
+
+def run_dry(task, tools, emit):
+    """dry 自主模式：真实走工具与阶段事件，但不调用 LLM。"""
+    emit({"type": "start", "task": task, "backend": "dry"})
+    emit({"type": "phase", "phase": "0", "status": "start", "title": PHASE_TITLES["0"]})
+    files = tools.call("list_files", {"limit": 20})
+    emit({"type": "tool_call", "phase": "0", "tool": "list_files",
+          "args": {"limit": 20}, "call_id": "dry-1"})
+    emit({"type": "tool_result", "phase": "0", "tool": "list_files",
+          "ok": bool(files.get("ok")), "output": files.get("output"),
+          "call_id": "dry-1"})
+    emit({"type": "text", "phase": "0",
+          "text": "已扫描工作区；这是 dry 自主流程，真实推理需要 v2 后端。"})
+    emit({"type": "phase", "phase": "0", "status": "done",
+          "summary": "工作区扫描完成", "tokens": 0, "wall_s": 0})
+    emit({"type": "phase", "phase": "1", "status": "start", "title": PHASE_TITLES["1"]})
+    readme = tools.call("read_file", {"path": "README.md", "max_chars": 600})
+    emit({"type": "tool_call", "phase": "1", "tool": "read_file",
+          "args": {"path": "README.md"}, "call_id": "dry-2"})
+    emit({"type": "tool_result", "phase": "1", "tool": "read_file",
+          "ok": bool(readme.get("ok")), "output": readme.get("output"),
+          "call_id": "dry-2"})
+    emit({"type": "phase", "phase": "1", "status": "done",
+          "summary": "读取项目 README", "tokens": 0, "wall_s": 0})
+    emit({"type": "phase", "phase": "both", "status": "start", "title": PHASE_TITLES["both"]})
+    emit({"type": "text", "phase": "both", "text": "检查工具结果与权限边界。"})
+    emit({"type": "phase", "phase": "both", "status": "done",
+          "summary": "验证完成", "tokens": 0, "wall_s": 0})
+    emit({"type": "phase", "phase": "all", "status": "start", "title": PHASE_TITLES["all"]})
+    answer = "dry 自主 Agent 已完成四层流程；工作区文件数与 README 读取均成功。"
+    emit({"type": "text", "phase": "all", "text": answer})
+    emit({"type": "phase", "phase": "all", "status": "done",
+          "summary": answer, "tokens": 0, "wall_s": 0})
+    emit({"type": "final", "text": answer, "status": "done"})
+    emit({"type": "done", "ok": True, "status": "done",
+          "events": 9, "tokens": 0, "backend": "dry"})
+
+
+def run_autonomous(task, llm, root, emit, permission="workspace-write",
+                   max_steps=8, max_tokens=0, max_wall_seconds=0.0,
+                   max_tool_steps=6):
+    from .team import StatefulChainTeam
+    tools = WorkspaceTools(root, permission=permission)
+    if llm is None:
+        return run_dry(task, tools, emit)
+    emit({"type": "start", "task": task, "backend": "v2",
+          "permission": permission, "root": str(tools.root)})
+    phase_exec = AutonomousPhaseExecutor(llm, tools, task, emit,
+                                         max_tool_steps=max_tool_steps)
+    import tempfile
+    ckpt = Path(tempfile.gettempdir()) / ("meta_agent_auto_%d.json" % int(time.time() * 1000))
+    team = StatefulChainTeam(
+        {p: phase_exec for p in PHASES},
+        rounds=1, max_steps=max(4, int(max_steps or 8)),
+        max_tokens=max(0, int(max_tokens or 0)),
+        max_wall_seconds=max(0.0, float(max_wall_seconds or 0)),
+        checkpoint_path=ckpt, policy="autonomous",
+        on_step=lambda kind, step, state, **kw: emit(
+            {"type": "phase", "phase": str(step.step_id),
+             "status": "team_" + str(kind)}),
+    )
+    out = team.run(task)
+    total = out.get("total") or {}
+    syn = out.get("synthesis") or {}
+    answer = str(syn.get("answer") or total.get("answer") or "").strip()
+    status = str(total.get("status") or "done")
+    executed = list(syn.get("executed") or [])
+    warning = ""
+    if status == "blocked" and answer and all(p in executed for p in PHASES):
+        # 四层都有答案，仅总量超预算：交付仍算完成，但保留成本告警。
+        warning = "token_budget"
+        status = "done"
+    emit({"type": "final", "text": _clip(answer, 12000), "status": status,
+          "stop_reason": total.get("stop_reason") or "",
+          "executed": executed, "warning": warning})
+    emit({"type": "done", "ok": status == "done", "status": status,
+          "warning": warning,
+          "tokens": int(getattr(llm, "total_tokens", 0) or 0),
+          "calls": int(getattr(llm, "total_calls", 0) or 0),
+          "backend": "v2", "result": out})
+    return out

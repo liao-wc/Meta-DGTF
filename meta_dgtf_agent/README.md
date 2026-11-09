@@ -1,10 +1,10 @@
-# Meta-DGTF-Agent（V0.1.22 App 接入 + V2 独立运行器）
+# Meta-DGTF-Agent（V0.2.0 通用自主 Agent）
 
 从 V2 完全体（commit 3a9241c）抽取的 Agent 认知内核。
 
-当前版本：V0.1.22
+当前版本：V0.2.0
 
-后续版本：V0.1.23 → V0.1.24 → ……（SemVer 展示带 V）
+后续版本：V0.2.1 → V0.2.2 → ……（SemVer 展示带 V）
 
 ## 快速开始
 
@@ -163,6 +163,19 @@ out = AgentTeam(agents, max_workers=2).run("问题")
 print(out["done"], out["failed"])
 ~~~
 
+## 通用自主 Agent
+
+~~~python
+from meta_dgtf_agent.autonomous import run_autonomous
+run_autonomous(task, llm, root, emit, permission="workspace-write")
+~~~
+
+- V2 四层状态机（policy=autonomous，强制四层）
+- 每层 LLM tool-calling 循环
+- 工具：list_files / read_file / write_file / run_shell / fetch_url
+- 事件流：start / phase / text / tool_call / tool_result / final / done
+- App 通过 /api/agent/autonomous/stream 流式显示在对话框内
+
 ## App 接入
 
 本包已接入主项目 App 2.4.1：
@@ -210,7 +223,7 @@ meta_dgtf_agent/
 ## 测试
 
 ~~~text
-42 tests PASS
+44 tests PASS
 App 接入：PASS（dry + 真实 V2）
 真实 V2 团队多轮：PASS（2 轮 / 4 calls / 961 tokens）
 团队评测：3/3 PASS
