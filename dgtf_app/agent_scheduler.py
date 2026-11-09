@@ -59,7 +59,7 @@ def _cron_field(spec, lo, hi):
     return out or set(range(lo, hi + 1))
 
 
-def _cron_next(expr, base, limit_days=370):
+def _cron_next(expr, base, limit_days=370, tz_offset=0):
     parts = str(expr or "").split()
     if len(parts) != 5:
         raise ValueError("cron must have 5 fields: m h dom mon dow")
@@ -68,39 +68,41 @@ def _cron_next(expr, base, limit_days=370):
     doms = _cron_field(parts[2], 1, 31)
     months = _cron_field(parts[3], 1, 12)
     dows = _cron_field(parts[4].replace("7", "0"), 0, 6)
-    t = int(base // 60 * 60) + 60
+    off = int(tz_offset or 0) * 60
+    t = int((base + off) // 60 * 60) + 60
     for _ in range(int(limit_days) * 24 * 60):
         lt = time.localtime(t)
         if (lt.tm_min in mins and lt.tm_hour in hours and lt.tm_mday in doms
                 and lt.tm_mon in months and (lt.tm_wday + 1) % 7 in dows):
-            return float(t)
+            return float(t - off)
         t += 60
     raise ValueError("cron next run not found")
 
 
 def _next_run(row, base=None):
     base = float(base if base is not None else time.time())
+    off = int(row.get("tz_offset") or 0) * 60
     if str(row.get("mode") or "") == "cron":
-        return _cron_next(str(row.get("cron") or ""), base)
-    base = float(base if base is not None else time.time())
+        return _cron_next(str(row.get("cron") or ""), base,
+                          tz_offset=int(row.get("tz_offset") or 0))
     if str(row.get("mode") or "") == "daily":
         at = str(row.get("at_time") or "06:00")
         try:
             hh, mm = [int(x) for x in at.split(":", 1)]
         except Exception:
             hh, mm = 6, 0
-        lt = time.localtime(base)
+        lt = time.localtime(base + off)
         cand = time.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday, hh, mm, 0,
                             lt.tm_wday, lt.tm_yday, lt.tm_isdst))
         if cand <= base + 1:
             cand += 86400
-        return cand
+        return cand - off
     return base + max(60, int(row.get("interval_seconds") or 3600))
 
 
 def add_schedule(task, interval_seconds=3600, backend="dry",
                  permission="read-only", mode="interval", at_time="", cron="",
-                 allow_unsafe=False):
+                 allow_unsafe=False, tz_offset=0):
     task = str(task or "").strip()
     if not task:
         return {"ok": False, "error": "empty_task"}
@@ -119,9 +121,13 @@ def add_schedule(task, interval_seconds=3600, backend="dry",
         mode = "interval"
     at_time = str(at_time or "").strip()
     cron = str(cron or "").strip()
+    try:
+        tz_offset = max(-840, min(840, int(tz_offset or 0)))
+    except Exception:
+        tz_offset = 0
     row = {"id": sid, "task": task[:4000], "interval_seconds": interval,
            "backend": str(backend or "dry"), "permission": str(permission or "read-only"),
-           "mode": mode, "at_time": at_time, "cron": cron,
+           "mode": mode, "at_time": at_time, "cron": cron, "tz_offset": tz_offset,
            "enabled": True, "created_at": now,
            "last_run_at": None, "last_status": "", "last_run_file": "",
            "missed_runs": 0, "last_missed_at": None}
