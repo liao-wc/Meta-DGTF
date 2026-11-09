@@ -266,6 +266,30 @@ def approve_autonomous(key: str, approval_id: str, approve: bool) -> bool:
         return False
 
 
+def trace_path(sid: str):
+    return SESSION_DIR / (_clean_session_id(sid) + ".trace.ndjson")
+
+
+def load_trace(sid: str, limit: int = 500) -> list:
+    import json
+    rows = []
+    try:
+        p = trace_path(sid)
+        if not p.is_file():
+            return []
+        for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                rows.append(json.loads(line))
+            except Exception:  # noqa: BLE001
+                continue
+    except Exception:  # noqa: BLE001
+        return []
+    return rows[-max(1, min(2000, int(limit or 500))):]
+
+
 def cancel_autonomous(key: str) -> bool:
     key = str(key or "")
     with _AUTO_LOCK:
@@ -317,6 +341,7 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = ""):
     env["PYTHONIOENCODING"] = "utf-8"
     proc = None
     final_text = ""
+    trace_events = []
     saw_done = False
     yield {"type": "session", "session_id": sid, "run_id": rid}
     try:
@@ -338,6 +363,9 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = ""):
             except Exception:  # noqa: BLE001
                 yield {"type": "log", "text": line[:3000]}
                 continue
+            trace_events.append(ev)
+            if len(trace_events) > 800:
+                trace_events = trace_events[-800:]
             if ev.get("type") == "final":
                 final_text = str(ev.get("text") or "")
             if ev.get("type") == "done":
@@ -370,6 +398,13 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = ""):
                 proc.stdout.close()
             if proc is not None and proc.stdin is not None:
                 proc.stdin.close()
+        except Exception:  # noqa: BLE001
+            pass
+        try:
+            SESSION_DIR.mkdir(parents=True, exist_ok=True)
+            trace_path(sid).write_text(
+                "\n".join(json.dumps(e, ensure_ascii=False) for e in trace_events),
+                encoding="utf-8")
         except Exception:  # noqa: BLE001
             pass
         if final_text:

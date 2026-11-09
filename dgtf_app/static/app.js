@@ -1636,6 +1636,35 @@ async function loadDgtfAgentSessions() {
   } catch (_) {}
 }
 
+
+async function loadDgtfAgentTrace() {
+  const sel = $('#dgtf-agent-session');
+  const sid = (sel && sel.value) || dgtfAgentSession || '';
+  const msg = $('#dgtf-agent-config-msg');
+  if (!sid) { if (msg) msg.textContent = '请先选择一个历史会话'; return; }
+  try {
+    const d = await api('/api/agent/sessions/' + encodeURIComponent(sid) + '/trace');
+    const events = (d && d.events) || [];
+    if (!events.length) { if (msg) msg.textContent = '该会话暂无运行过程'; return; }
+    dgtfAgentViewActive = true;
+    const box = $('#runlog'), body = $('#runlog-body');
+    if (!box || !body) return;
+    box.classList.remove('hidden', 'fading');
+    document.body.classList.remove('stage-empty');
+    document.body.classList.add('stage-run');
+    const q = $('#rl-question'); if (q) q.textContent = '历史会话 · ' + sid;
+    const meta = $('#rl-meta'); if (meta) meta.textContent = 'Super Agent · 历史运行过程';
+    const bd = $('#rl-badge'); if (bd) { bd.className = 'badge done'; bd.textContent = '历史'; }
+    body.innerHTML = '<div class="rl-lane rl-boot"><div class="rl-lane-head">Super Agent · 历史运行</div><div id="auto-events"></div></div>';
+    const evbox = document.getElementById('auto-events');
+    const st = {tools: 0, tokens: 0, calls: 0, final: '', status: 'done', done: true, error: '', sessionId: sid, runId: ''};
+    events.forEach(function (ev) { autoEvent(ev, evbox, st); });
+    if (msg) msg.textContent = '已载入历史过程：' + events.length + ' 条事件';
+  } catch (e) {
+    if (msg) msg.textContent = '载入失败：' + e.message;
+  }
+}
+
 function bindDgtfAgentSessions() {
   const sel = $('#dgtf-agent-session');
   if (sel) sel.addEventListener('change', function () {
@@ -1648,6 +1677,8 @@ function bindDgtfAgentSessions() {
     const m = $('#dgtf-agent-config-msg');
     if (m) m.textContent = sid ? ('会话：' + sid) : '新会话';
   });
+  const lt = $('#dgtf-agent-load-trace');
+  if (lt) lt.addEventListener('click', loadDgtfAgentTrace);
   const nb = $('#dgtf-agent-new-session');
   if (nb) nb.addEventListener('click', function () {
     dgtfAgentSession = '';
