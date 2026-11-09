@@ -1,0 +1,25 @@
+{
+ "schema": "meta_dgtf_agent.session_delete.v1",
+ "ts": "2026-11-10T08:05:00+08:00",
+ "before": [
+  "del-test.json",
+  "del-test.trace.ndjson",
+  "del-test.json"
+ ],
+ "delete": {
+  "ok": true,
+  "removed": [
+   "del-test.json",
+   "del-test.trace.ndjson",
+   "del-test.json"
+  ],
+  "session_id": "del-test"
+ },
+ "after": [],
+ "invalid_id": {
+  "ok": false,
+  "error": "invalid_session_id"
+ },
+ "result": "PASS",
+ "note": "3 个会话文件删除成功；../evil 被拒绝。"
+}

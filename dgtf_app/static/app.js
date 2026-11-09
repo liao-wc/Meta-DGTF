@@ -2001,6 +2001,27 @@ async function exportDgtfAgentTrace() {
   }
 }
 
+
+async function deleteDgtfAgentSession() {
+  const sel = $('#dgtf-agent-session');
+  const sid = (sel && sel.value) || dgtfAgentSession || '';
+  const msg = $('#dgtf-agent-config-msg');
+  if (!sid) { if (msg) msg.textContent = '请先选择一个历史会话'; return; }
+  if (!window.confirm('删除会话 ' + sid + '？该操作删除 trace/session/checkpoint 文件。')) return;
+  try {
+    const d = await api('/api/agent/sessions/delete', {method:'POST',headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({session_id: sid})});
+    if (!d || !d.ok) { if (msg) msg.textContent = '删除失败：' + JSON.stringify(d && d.error || d); return; }
+    dgtfAgentSession = '';
+    if (sel) sel.value = '';
+    try { localStorage.removeItem('dgtf_agent_session'); } catch (_) {}
+    if (msg) msg.textContent = '已删除会话：' + sid + '（' + (d.removed || []).length + ' 个文件）';
+    loadDgtfAgentSessions();
+  } catch (e) {
+    if (msg) msg.textContent = '删除失败：' + e.message;
+  }
+}
+
 function bindDgtfAgentSessions() {
   const sel = $('#dgtf-agent-session');
   if (sel) sel.addEventListener('change', function () {
@@ -2064,6 +2085,8 @@ function bindDgtfAgentSessions() {
       if (msg) msg.textContent = '技能读取失败：' + e.message;
     }
   });
+  const db = $('#dgtf-agent-delete-session');
+  if (db) db.addEventListener('click', deleteDgtfAgentSession);
   const nb = $('#dgtf-agent-new-session');
   if (nb) nb.addEventListener('click', function () {
     dgtfAgentSession = '';
