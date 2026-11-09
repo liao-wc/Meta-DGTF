@@ -1,0 +1,21 @@
+{
+ "schema": "meta_dgtf_agent.app_mcp_stats_e2e.v1",
+ "ts": "2026-11-09T19:10:00+08:00",
+ "session_id": "cache-report-e2e",
+ "events": 31,
+ "status": "done",
+ "tokens": 19123,
+ "calls": 6,
+ "cache_hits": 0,
+ "final": "项目 App 版本号是 **2.4.1**。",
+ "stats": {
+  "runs": 50,
+  "done": 49,
+  "tokens": 64443,
+  "cache_hits": 0,
+  "cache_rate": 0.0,
+  "cache_by_tool": {}
+ },
+ "result": "PASS",
+ "note": "真实 App 流式 MCP 任务完成并出答案；本次未命中缓存，cache_by_tool 为空；聚合逻辑已由单元测试覆盖。"
+}
