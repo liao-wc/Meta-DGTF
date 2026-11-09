@@ -265,6 +265,27 @@ class WorkspaceTools:
                 "parameters": {"type": "object", "properties": {
                     "job_id": {"type": "string"}}, "required": ["job_id"]}}},
             {"type": "function", "function": {
+                "name": "read_csv", "description": "读取 CSV 文本（只读）",
+                "parameters": {"type": "object", "properties": {
+                    "path": {"type": "string"},
+                    "max_rows": {"type": "integer", "description": "默认 200"}},
+                    "required": ["path"]}}},
+            {"type": "function", "function": {
+                "name": "write_csv", "description": "写入 CSV（需写权限）",
+                "parameters": {"type": "object", "properties": {
+                    "path": {"type": "string"},
+                    "rows": {"type": "array", "items": {"type": "array"}}},
+                    "required": ["path", "rows"]}}},
+            {"type": "function", "function": {
+                "name": "read_json", "description": "读取 JSON 文件（只读）",
+                "parameters": {"type": "object", "properties": {
+                    "path": {"type": "string"}}, "required": ["path"]}}},
+            {"type": "function", "function": {
+                "name": "write_json", "description": "写入 JSON 文件（需写权限）",
+                "parameters": {"type": "object", "properties": {
+                    "path": {"type": "string"},
+                    "data": {}}, "required": ["path", "data"]}}},
+            {"type": "function", "function": {
                 "name": "write_pdf", "description": "创建简单文本 .pdf（标准库生成，ASCII）",
                 "parameters": {"type": "object", "properties": {
                     "path": {"type": "string"},
@@ -378,6 +399,14 @@ class WorkspaceTools:
                 return self._shell_output(args)
             if name == "shell_stop":
                 return self._shell_stop(args)
+            if name == "read_csv":
+                return self._read_csv(args)
+            if name == "write_csv":
+                return self._write_csv(args)
+            if name == "read_json":
+                return self._read_json(args)
+            if name == "write_json":
+                return self._write_json(args)
             if name == "write_pdf":
                 return self._write_pdf(args)
             if name == "write_pptx":
@@ -680,6 +709,78 @@ class WorkspaceTools:
             self.browser.close()
         except Exception:
             pass
+
+    def _read_csv(self, args):
+        import csv
+        p = self._safe(args.get("path") or "")
+        if not p.is_file():
+            return {"ok": False, "error": "not_a_file"}
+        try:
+            rows = []
+            with p.open("r", encoding="utf-8", errors="replace", newline="") as f:
+                for row in csv.reader(f):
+                    rows.append(row)
+                    if len(rows) >= max(1, min(2000, int(args.get("max_rows") or 200))):
+                        break
+            return {"ok": True, "output": rows, "rows": len(rows)}
+        except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+
+    def _read_json(self, args):
+        p = self._safe(args.get("path") or "")
+        if not p.is_file():
+            return {"ok": False, "error": "not_a_file"}
+        try:
+            data = json.loads(p.read_text(encoding="utf-8", errors="replace"))
+            return {"ok": True, "output": data}
+        except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+
+    def _write_csv(self, args):
+        import csv
+        if self.permission == "read-only":
+            return {"ok": False, "error": "write_denied_read_only"}
+        if not self._ask("write_csv", args):
+            return {"ok": False, "error": "approval_denied"}
+        p = self._safe(args.get("path") or "")
+        if p.suffix.lower() != ".csv":
+            return {"ok": False, "error": "not_csv"}
+        rows = args.get("rows") or []
+        if not isinstance(rows, list):
+            return {"ok": False, "error": "rows_must_be_array"}
+        rel = str(p.relative_to(self.root)).replace("\\", "/")
+        backup = self._backup(rel)
+        try:
+            p.parent.mkdir(parents=True, exist_ok=True)
+            with p.open("w", encoding="utf-8", newline="") as f:
+                w = csv.writer(f)
+                for row in rows[:5000]:
+                    w.writerow(row if isinstance(row, list) else [row])
+            self.changed.append({"op": "write_csv", "path": rel,
+                                 "backup": backup, "rows": len(rows)})
+            return {"ok": True, "output": "csv_written", "path": rel,
+                    "rows": len(rows)}
+        except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+
+    def _write_json(self, args):
+        if self.permission == "read-only":
+            return {"ok": False, "error": "write_denied_read_only"}
+        if not self._ask("write_json", args):
+            return {"ok": False, "error": "approval_denied"}
+        p = self._safe(args.get("path") or "")
+        if p.suffix.lower() != ".json":
+            return {"ok": False, "error": "not_json"}
+        rel = str(p.relative_to(self.root)).replace("\\", "/")
+        backup = self._backup(rel)
+        try:
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(json.dumps(args.get("data"), ensure_ascii=False,
+                                    indent=2)[:1000000], encoding="utf-8")
+            self.changed.append({"op": "write_json", "path": rel, "backup": backup})
+            return {"ok": True, "output": "json_written", "path": rel}
+        except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
 
     def _write_pdf(self, args):
         if self.permission == "read-only":
