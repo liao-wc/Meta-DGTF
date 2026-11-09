@@ -62,6 +62,7 @@ ing代表进行态、过程、生成、变化；
   POST /api/agent/autonomous/approve  → 批准/拒绝危险工具调用
   POST /api/agent/rollback            → 按备份撤销 Super Agent 文件变更
   GET  /api/agent/skills              → Super Agent 可用技能
+  GET  /api/agent/file?path=...       → 下载 Super Agent 变更/产物文件
 
 启动： python dgtf_app/server.py [--port 8765] [--verbose]
        python dgtf_app/server.py --lan                 # 同一局域网可访问（**无口令**，谁都能操作）
@@ -9183,6 +9184,26 @@ class Handler(BaseHTTPRequestHandler):
                 _sid = p[len("/api/agent/sessions/"):]
                 return self._json({"ok": True, "session_id": _sid,
                                    "history": _agent_load_session(_sid)})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/file":
+            try:
+                _rel = (q.get("path") or [""])[0]
+                _fp = (Path(__file__).resolve().parent.parent / _rel).resolve()
+                _root = Path(__file__).resolve().parent.parent.resolve()
+                _blocked = any(x in _rel.replace("\\", "/") for x in
+                                ("..", ".env", "/.git", "agent_keys", "id_rsa"))
+                if _blocked or not str(_fp).startswith(str(_root)) or not _fp.is_file():
+                    return self._json({"ok": False, "error": "file_not_allowed"}, 403)
+                _data = _fp.read_bytes()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/octet-stream")
+                self.send_header("Content-Length", str(len(_data)))
+                self.send_header("Content-Disposition",
+                                 'attachment; filename="%s"' % _fp.name.replace('"', ""))
+                self.end_headers()
+                self.wfile.write(_data)
+                return
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/skills":

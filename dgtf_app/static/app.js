@@ -1945,10 +1945,18 @@ function autoEvent(ev, box, st) {
     st.calls = ev.calls || st.calls;
     st.tokens = ev.tokens || st.tokens;
     if ((ev.changed || []).length) {
-      const lines = (ev.changed || []).map(function (x) {
-        return (x.op || 'write') + ' ' + (x.path || '');
+      const wrap = document.createElement('div');
+      wrap.className = 'rl-line';
+      wrap.appendChild(document.createTextNode('变更文件：'));
+      (ev.changed || []).forEach(function (x, i) {
+        if (i) wrap.appendChild(document.createTextNode('; '));
+        const a = document.createElement('a');
+        a.href = '/api/agent/file?path=' + encodeURIComponent(x.path || '');
+        a.textContent = (x.op || 'write') + ' ' + (x.path || '');
+        a.style.marginRight = '2px';
+        wrap.appendChild(a);
       });
-      autoAdd(box, 'rl-line', '变更文件：' + lines.join('; '));
+      box.appendChild(wrap);
       const backups = (ev.changed || []).map(function (x) { return x.backup; }).filter(Boolean);
       if (backups.length) {
         const undo = document.createElement('button');

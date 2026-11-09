@@ -2039,3 +2039,5 @@ body.stage-empty main.stage{padding-bottom:20px}
 .rl-md table{border-collapse:collapse;margin:8px 0;max-width:100%}
 .rl-md th,.rl-md td{border:1px solid rgba(127,127,127,.35);padding:4px 8px;vertical-align:top}
 .rl-md th{background:rgba(127,127,127,.12)}
+
+.rl-line a{color:var(--blue,#4a90e2);text-decoration:underline;word-break:break-all}

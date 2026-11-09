@@ -171,6 +171,10 @@ Super Agent 最终答案在 App 内用 Markdown 渲染，并提供「复制答�
 → Agent 可用 read_file / read_docx / read_xlsx / read_pptx 读取
 ~~~
 
+## 产物下载
+
+Super Agent 变更文件在 App 对话页显示为链接，可经 /api/agent/file?path=... 下载；.env/密钥/路径穿越被拒绝。
+
 ## 轨迹导出
 
 Super Agent 配置 →「导出轨迹」→ 下载最近一次运行事件 JSON。
