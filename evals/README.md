@@ -24,3 +24,11 @@ Agent Kernel 是否完整走完计划
 工具调用审计
 人工接管
 ~~~
+
+## Team 状态机评测
+
+~~~bash
+python evals/run_team_eval.py
+~~~
+
+覆盖 no_signal / tension / subroute。

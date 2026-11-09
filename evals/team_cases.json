@@ -1,0 +1,5 @@
+[
+ {"id":"no_signal","expect_executed":["0","1"],"expect_skipped":["both","all"]},
+ {"id":"tension","expect_executed":["0","1","both","all"],"expect_skipped":[]},
+ {"id":"subroute","expect_frame":true}
+]
