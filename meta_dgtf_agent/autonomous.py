@@ -256,6 +256,9 @@ class WorkspaceTools:
                     "background": {"type": "boolean", "description": "后台运行，返回 job_id"}},
                     "required": ["command"]}}},
             {"type": "function", "function": {
+                "name": "list_shell_jobs", "description": "列出本次运行的后台 shell 任务状态（只读）",
+                "parameters": {"type": "object", "properties": {}}}},
+            {"type": "function", "function": {
                 "name": "shell_output", "description": "读取后台命令输出",
                 "parameters": {"type": "object", "properties": {
                     "job_id": {"type": "string"},
@@ -485,6 +488,8 @@ class WorkspaceTools:
                 return self._search(args)
             if name == "run_shell":
                 return self._shell(args)
+            if name == "list_shell_jobs":
+                return self._list_shell_jobs(args)
             if name == "shell_output":
                 return self._shell_output(args)
             if name == "shell_stop":
@@ -914,6 +919,16 @@ class WorkspaceTools:
             return {"ok": True, "output": "created", "path": rel}
         except Exception as exc:
             return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+
+    def _list_shell_jobs(self, args):
+        rows = []
+        for jid, job in list(self.shell_jobs.items()):
+            proc = getattr(job, "proc", None)
+            rows.append({"job_id": jid,
+                         "command": str(getattr(job, "cmd", ""))[:300],
+                         "running": bool(proc is not None and proc.poll() is None),
+                         "returncode": (proc.poll() if proc is not None else None)})
+        return {"ok": True, "output": rows, "count": len(rows)}
 
     def _system_info(self, args):
         import platform
