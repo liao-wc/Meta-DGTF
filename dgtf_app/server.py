@@ -61,6 +61,7 @@ ing代表进行态、过程、生成、变化；
   POST /api/agent/autonomous/cancel   → 取消当前自主 Agent
   POST /api/agent/autonomous/approve  → 批准/拒绝危险工具调用
   POST /api/agent/rollback            → 按备份撤销 Super Agent 文件变更
+  GET  /api/agent/skills              → Super Agent 可用技能
 
 启动： python dgtf_app/server.py [--port 8765] [--verbose]
        python dgtf_app/server.py --lan                 # 同一局域网可访问（**无口令**，谁都能操作）
@@ -9184,6 +9185,12 @@ class Handler(BaseHTTPRequestHandler):
                                    "history": _agent_load_session(_sid)})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/skills":
+            try:
+                from agent_console import list_agent_skills as _agent_skills
+                return self._json({"ok": True, "skills": _agent_skills()})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/config":
             try:
                 from agent_console import load_config as _agent_load_config
@@ -10414,6 +10421,12 @@ class Handler(BaseHTTPRequestHandler):
                 from agent_console import rollback_backups as _agent_rollback
                 _payload = self._read_json() or {}
                 return self._json(_agent_rollback(_payload.get("backups") or []))
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/skills":
+            try:
+                from agent_console import list_agent_skills as _agent_skills
+                return self._json({"ok": True, "skills": _agent_skills()})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/autonomous/stream":

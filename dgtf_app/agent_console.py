@@ -291,6 +291,25 @@ def approve_autonomous(key: str, approval_id: str, approve: bool) -> bool:
         return False
 
 
+def list_agent_skills() -> list:
+    root = ROOT / "dgtf_memory" / "agent_skills"
+    rows = []
+    try:
+        if root.is_dir():
+            for d in sorted(root.iterdir()):
+                f = d / "SKILL.md"
+                if d.is_dir() and f.is_file():
+                    title = ""
+                    for line in f.read_text(encoding="utf-8", errors="replace").splitlines():
+                        if line.strip().startswith("#"):
+                            title = line.strip("# ").strip()
+                            break
+                    rows.append({"name": d.name, "title": title[:200]})
+    except Exception:
+        return []
+    return rows
+
+
 def build_history_payload(history: list) -> dict:
     hist = list(history or [])
     older = hist[:-8]
