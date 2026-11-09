@@ -107,6 +107,19 @@ class TestAutonomous(unittest.TestCase):
         finally:
             tools.close()
 
+    def test_revert_file(self):
+        root = Path(tempfile.mkdtemp())
+        backup = Path(tempfile.mkdtemp())
+        tools = WorkspaceTools(root, "workspace-write", backup_dir=backup)
+        (root / "x.txt").write_text("old", encoding="utf-8")
+        tools.call("write_file", {"path": "x.txt", "content": "new"})
+        tools.call("edit_file", {"path": "x.txt", "old_text": "new", "new_text": "newer"})
+        out = tools.call("revert_file", {"path": "x.txt"})
+        self.assertTrue(out["ok"])
+        self.assertEqual((root / "x.txt").read_text(encoding="utf-8"), "new")
+        self.assertTrue(tools.call("revert_file", {"path": "x.txt"})["ok"])
+        self.assertEqual((root / "x.txt").read_text(encoding="utf-8"), "old")
+
     def test_pdf_reader(self):
         root = Path(tempfile.mkdtemp())
         pdf = root / "a.pdf"
