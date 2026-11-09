@@ -19,6 +19,7 @@ GET  /api/agent/config
 POST /api/agent/config
 POST /api/agent/team/run
 POST /api/agent/autonomous/stream
+POST /api/agent/autonomous/cancel
 ~~~
 
 ## 交互
@@ -27,6 +28,8 @@ POST /api/agent/autonomous/stream
 2. 输入任务/问题。
 3. 按回车 / 发送键运行，App 展开对话页。
 4. 默认 autonomous 模式：四层状态机 + LLM 工具循环，过程（阶段/工具调用/工具结果/最后答案）实时流入对话页。
+   - 同一会话连续发送会携带最近历史（多轮）。
+   - 运行中可点「停止 Agent」取消。
 5. 配置可切回 team 模式（四子 Agent 单轮团队）。
 6. 结果直接显示：
    - 阶段进度（0/1/both/all）
@@ -93,14 +96,14 @@ team 模式：
 
 ~~~text
 python -m unittest dgtf_app.test_agent_console -v
-4 tests OK
+5 tests OK
 ~~~
 
 ### App 入口
 
 ~~~text
 GET /api/health             200
-GET /api/agent/team/health  200 version=V0.2.0
+GET /api/agent/team/health  200 version=V0.2.1
 GET /api/agent/config       200
 GET /                       200 含 pill-dgtf-agent 与 dgtf-agent-config-btn
 ~~~
@@ -177,7 +180,8 @@ python scripts/sync_agent_engine_snapshot.py
 - App 自主 Agent 使用流式请求；team 模式仍是同步请求。
 - App 端真实 v2 自主流已实测：27 条事件、calls 5、tokens 6025、11.8s、status done。
 - 自主 Agent 默认 dry，真实 v2 会产生 LLM 成本。
-- 自主模式暂不支持中途取消/恢复 UI；工具权限仅限工作区与基础命令。
+- 自主模式已支持停止按钮与会话历史；恢复运行尚未做 UI。
+- 工具权限仅限工作区与基础命令；尚无工具审批 UI。
 - 尚未达到 DSH 的完整多轮会话、审批 UI、浏览器自动化与全量工具生态。
 - 状态机无张力时会跳过 both/all，这是 V1 式门控行为，不是失败。
 - 控制台不接管 App 原有 V1 任务链，也不改写 App 任务产物。

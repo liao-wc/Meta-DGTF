@@ -17,7 +17,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 STATE_DIR = ROOT / "dgtf_memory" / "agent_console"
 CONFIG_PATH = STATE_DIR / "config.json"
+SESSION_DIR = STATE_DIR / "sessions"
 _LOCK = threading.Lock()
+_AUTO_ACTIVE = {}
+_AUTO_LOCK = threading.Lock()
 DEFAULT_CONFIG = {
     "mode": "autonomous",
     "backend": "dry",
@@ -183,11 +186,62 @@ def _run_v2_subprocess(question: str, rounds: int, max_tokens: int,
     return data
 
 
-def stream_autonomous(task: str, cfg: dict | None = None):
-    """启动自主 Agent 子进程，逐条 yield NDJSON 事件。"""
+def _clean_session_id(sid: str) -> str:
+    import re
+    import time
+    sid = str(sid or "").strip()
+    if re.fullmatch(r"[A-Za-z0-9_.-]{1,80}", sid or ""):
+        return sid
+    return "auto-" + str(int(time.time() * 1000))
+
+
+def _session_path(sid: str):
+    return SESSION_DIR / (sid + ".json")
+
+
+def load_session(sid: str) -> list:
+    import json
+    try:
+        p = _session_path(sid)
+        if p.is_file():
+            data = json.loads(p.read_text(encoding="utf-8"))
+            return list(data if isinstance(data, list) else [])
+    except Exception:  # noqa: BLE001
+        pass
+    return []
+
+
+def save_session(sid: str, history: list) -> None:
+    import json
+    try:
+        SESSION_DIR.mkdir(parents=True, exist_ok=True)
+        _session_path(sid).write_text(
+            json.dumps(list(history or [])[-30:], ensure_ascii=False, indent=2),
+            encoding="utf-8")
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def cancel_autonomous(key: str) -> bool:
+    key = str(key or "")
+    with _AUTO_LOCK:
+        proc = _AUTO_ACTIVE.get(key)
+    if proc is None:
+        return False
+    try:
+        proc.kill()
+    except Exception:  # noqa: BLE001
+        return False
+    return True
+
+
+def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = ""):
+    """启动自主 Agent 子进程，逐条 yield NDJSON 事件；支持多轮会话与取消。"""
     import json
     import subprocess
     import sys
+    import tempfile
+    import time
     cfg = cfg or load_config()
     task = str(task or "").strip()
     if not task:
@@ -197,6 +251,13 @@ def stream_autonomous(task: str, cfg: dict | None = None):
     if not runner.is_file():
         yield {"type": "error", "error": "agent_autonomous_runner_missing"}
         return
+    sid = _clean_session_id(session_id)
+    history = load_session(sid)
+    SESSION_DIR.mkdir(parents=True, exist_ok=True)
+    import secrets
+    rid = "run-" + secrets.token_hex(5)
+    hist_file = Path(tempfile.gettempdir()) / ("dgtf_auto_hist_" + rid + ".json")
+    hist_file.write_text(json.dumps(history[-8:], ensure_ascii=False), encoding="utf-8")
     backend = str(cfg.get("backend") or "dry")
     cmd = [sys.executable, str(runner), "--task", task[:4000],
            "--backend", backend,
@@ -204,34 +265,64 @@ def stream_autonomous(task: str, cfg: dict | None = None):
            "--max-steps", str(max(1, int(cfg.get("max_steps") or 8))),
            "--max-tool-steps", "6",
            "--max-tokens", str(max(0, int(cfg.get("max_tokens") or 0))),
-           "--max-wall", str(max(0.0, float(cfg.get("max_wall_seconds") or 0)))]
+           "--max-wall", str(max(0.0, float(cfg.get("max_wall_seconds") or 0))),
+           "--history-file", str(hist_file)]
     env = dict(os.environ)
     env["PYTHONUTF8"] = "1"
     env["PYTHONIOENCODING"] = "utf-8"
     proc = None
+    final_text = ""
+    saw_done = False
+    yield {"type": "session", "session_id": sid, "run_id": rid}
     try:
         proc = subprocess.Popen(cmd, cwd=str(ROOT), env=env,
                                 stdout=subprocess.PIPE,
                                 stderr=subprocess.DEVNULL,
                                 text=True, encoding="utf-8", errors="replace",
                                 bufsize=1)
+        with _AUTO_LOCK:
+            _AUTO_ACTIVE[sid] = proc
+            _AUTO_ACTIVE[rid] = proc
         for line in proc.stdout or []:
             line = line.strip()
             if not line:
                 continue
             try:
-                yield json.loads(line)
+                ev = json.loads(line)
             except Exception:  # noqa: BLE001
                 yield {"type": "log", "text": line[:3000]}
-        proc.wait(timeout=10)
+                continue
+            if ev.get("type") == "final":
+                final_text = str(ev.get("text") or "")
+            if ev.get("type") == "done":
+                saw_done = True
+            yield ev
+        try:
+            proc.wait(timeout=10)
+        except Exception:  # noqa: BLE001
+            pass
+        if not saw_done:
+            yield {"type": "done", "ok": False, "status": "cancelled",
+                   "session_id": sid}
     except Exception as exc:  # noqa: BLE001
         yield {"type": "error", "error": "%s: %s" % (type(exc).__name__, exc)}
     finally:
+        with _AUTO_LOCK:
+            _AUTO_ACTIVE.pop(sid, None)
+            _AUTO_ACTIVE.pop(rid, None)
+        try:
+            hist_file.unlink()
+        except Exception:  # noqa: BLE001
+            pass
         if proc is not None and proc.poll() is None:
             try:
                 proc.kill()
             except Exception:  # noqa: BLE001
                 pass
+        if final_text:
+            history.append({"task": task, "final": final_text,
+                            "ts": time.time(), "session_id": sid})
+            save_session(sid, history)
 
 
 def run_team(question: str, backend: str = "dry", rounds: int = 1,

@@ -55,6 +55,7 @@ ing代表进行态、过程、生成、变化；
   POST /api/agent/config              → 保存 DGTF-Agent 配置
   POST /api/agent/team/run            → 运行四子 Agent + 总 Agent（App 对话框内）
   POST /api/agent/autonomous/stream   → 通用自主 Agent 事件流（App 对话框内）
+  POST /api/agent/autonomous/cancel   → 取消当前自主 Agent
 
 启动： python dgtf_app/server.py [--port 8765] [--verbose]
        python dgtf_app/server.py --lan                 # 同一局域网可访问（**无口令**，谁都能操作）
@@ -10393,15 +10394,24 @@ class Handler(BaseHTTPRequestHandler):
                            "max_wall_seconds"):
                     if _k in _payload and _payload.get(_k) not in (None, ""):
                         _cfg[_k] = _payload[_k]
+                _sid = str(_payload.get("session_id") or "")
                 self._stream_open()
                 try:
-                    for _ev in _agent_stream(_task, _cfg):
+                    for _ev in _agent_stream(_task, _cfg, _sid):
                         self._stream_write(_ev)
                 except Exception as _exc:
                     self._stream_write({"type": "error",
                                         "error": "%s: %s" % (type(_exc).__name__, _exc)})
                 return
             except Exception as _exc:
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/autonomous/cancel":
+            try:
+                from agent_console import cancel_autonomous as _agent_cancel
+                _payload = self._read_json() or {}
+                _key = str(_payload.get("session_id") or _payload.get("run_id") or "")
+                return self._json({"ok": _agent_cancel(_key), "key": _key})
+            except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/config":
             try:

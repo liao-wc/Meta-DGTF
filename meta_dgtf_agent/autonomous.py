@@ -326,14 +326,20 @@ def run_dry(task, tools, emit):
 
 def run_autonomous(task, llm, root, emit, permission="workspace-write",
                    max_steps=8, max_tokens=0, max_wall_seconds=0.0,
-                   max_tool_steps=6):
+                   max_tool_steps=6, history=None):
     from .team import StatefulChainTeam
     tools = WorkspaceTools(root, permission=permission)
     if llm is None:
         return run_dry(task, tools, emit)
     emit({"type": "start", "task": task, "backend": "v2",
           "permission": permission, "root": str(tools.root)})
-    phase_exec = AutonomousPhaseExecutor(llm, tools, task, emit,
+    hist = list(history or [])[-8:]
+    hist_txt = ""
+    for h in hist:
+        if isinstance(h, dict) and h.get("task"):
+            hist_txt += "\n[历史] 用户：%s\n[历史] 助手：%s" % (
+                str(h.get("task"))[:800], str(h.get("final") or "")[:1200])
+    phase_exec = AutonomousPhaseExecutor(llm, tools, task + hist_txt, emit,
                                          max_tool_steps=max_tool_steps)
     import tempfile
     ckpt = Path(tempfile.gettempdir()) / ("meta_agent_auto_%d.json" % int(time.time() * 1000))
