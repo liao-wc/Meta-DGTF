@@ -205,7 +205,7 @@ App 2.4.35：/api/agent/shell-exec，单次 PowerShell 命令，工作区根目�
 
 ## OCR/ASR 准确率
 
-合成样本：OCR 3/3 精确（中英），ASR 1/3 精确；低置信度案例误识别明显，需人工复核。证据 docs/agent_ocr_asr_accuracy_latest.json。
+合成样本：OCR 3/3 精确（中英），ASR 1/3 精确；低置信度案例误识别明显；transcribe_audio 已返回 low_confidence（阈值0.5）。证据 docs/agent_ocr_asr_accuracy_latest.json。
 
 ## 音频转写
 

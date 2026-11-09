@@ -1,0 +1,15 @@
+{
+ "schema": "meta_dgtf_agent.asr_confidence.v1",
+ "ts": "2026-11-10T07:50:00+08:00",
+ "result": {
+  "ok": true,
+  "output": "Tell all agent this is a test",
+  "confidence": 0.483992428,
+  "low_confidence": true,
+  "lang": "en-US"
+ },
+ "low_confidence": true,
+ "threshold": 0.5,
+ "test": "asr_1.wav",
+ "conclusion": "low_confidence=true (0.484) PASS"
+}
