@@ -2077,6 +2077,17 @@ function autoEvent(ev, box, st) {
         a.textContent = (x.op || 'write') + ' ' + (x.path || '');
         a.style.marginRight = '2px';
         wrap.appendChild(a);
+        if (/\.(mp4|webm|ogg)$/i.test(String(x.path || ''))) {
+          const vid = document.createElement('video');
+          vid.src = '/api/agent/file?path=' + encodeURIComponent(x.path || '');
+          vid.controls = true;
+          vid.style.maxWidth = '100%';
+          vid.style.marginTop = '6px';
+          vid.style.borderRadius = '8px';
+          const vwrap = document.createElement('div');
+          vwrap.appendChild(vid);
+          box.appendChild(vwrap);
+        }
         if (/\.(png|jpe?g|webp|gif)$/i.test(String(x.path || ''))) {
           const img = document.createElement('img');
           img.src = '/api/agent/file?path=' + encodeURIComponent(x.path || '');
