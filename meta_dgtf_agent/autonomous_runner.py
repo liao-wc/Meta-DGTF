@@ -101,11 +101,15 @@ def main() -> int:
                 return str(getattr(_r, "content", "") or "")
             except Exception as _exc:  # noqa: BLE001
                 return "sampling_error: %s: %s" % (type(_exc).__name__, _exc)
+        def _mcp_elicit(params):
+            emit({"type": "elicitation", "message": str((params or {}).get("message") or "")[:1000],
+                  "declined": True})
+            return {"action": "decline"}
         if args.mcp_config:
             try:
                 servers = load_mcp_servers(args.mcp_config)
                 external_tools, mcp_clients = build_external_tools(
-                    servers, sampling_fn=_mcp_sampling)
+                    servers, sampling_fn=_mcp_sampling, elicit_fn=_mcp_elicit)
                 emit({"type": "mcp", "servers": list(servers),
                       "tools": list(external_tools)})
             except Exception as _exc:  # noqa: BLE001
