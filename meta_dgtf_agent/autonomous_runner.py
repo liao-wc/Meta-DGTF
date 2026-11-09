@@ -62,7 +62,9 @@ def main() -> int:
         }
         env_root = Path(os.getenv("DGTF_ENV_ROOT") or ROOT)
         llm = V2LLM(config, root=env_root,
-                    thinking=("enabled" if args.thinking == "on" else "disabled"))
+                    thinking=("enabled" if (args.thinking == "on"
+                                        and args.model == "deepseek-reasoner")
+                          else "disabled"))
         web = V2WebClient(config, llm, root=env_root)
         approval_fn = None
         if str(args.permission) == "approval":
