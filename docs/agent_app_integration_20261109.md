@@ -173,6 +173,8 @@ Super Agent 最终答案在 App 内用 Markdown 渲染，并提供「复制答�
 
 ## MCP 真实文件服务
 
+真实 v2 任务已实际调用 mcp__fs__read_file / list_files；20k token 预算下 both 层阻塞，MCP 调用本身成功。证据 docs/mcp_filesystem_super_agent_e2e_latest.json。
+
 configs/mcp_filesystem.json 启动 scripts/mcp_fs_server.py，提供只读 list_files/read_file，过滤 .git/.env/凭据。App 测试 MCP 实测 6 tools。
 
 ## MCP 连通性测试
