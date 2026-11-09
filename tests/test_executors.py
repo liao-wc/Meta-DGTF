@@ -23,6 +23,8 @@ class FakeV2:
     def execute(self, entry, rounds, ctx):
         self.calls.append((entry, rounds, ctx["question"]))
         return {"rendered": "v2-" + entry, "provenance": [{"id": "p1"}],
+                "candidates": [{"id": "c1"}], "suspensions": ["u1"],
+                "threads": ["t1"], "actions": ["a1"],
                 "stop_reason": "", "self_check": {"carry": ["c1"]}}
 
 
@@ -47,6 +49,8 @@ class TestExecutors(unittest.TestCase):
         self.assertEqual(out.summary, "v2-0")
         self.assertEqual(fake.calls[0], ("0", 2, "q"))
         self.assertEqual(out.carry, ["c1"])
+        self.assertEqual(out.data["candidates"][0]["id"], "c1")
+        self.assertEqual(out.data["threads"], ["t1"])
 
     def test_llm_executor(self):
         out = LLMStepExecutor(FakeLLM()).execute(

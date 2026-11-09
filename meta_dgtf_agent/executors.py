@@ -67,10 +67,17 @@ def _from_v2(step: AgentStep, raw: Any) -> StepResult:
     if isinstance(sc, dict) and isinstance(sc.get("carry"), list):
         carry = [str(x)[:160] for x in sc["carry"][:4]]
     stop = bool(raw.get("stop") or str(raw.get("stop_reason") or "").strip())
+    signal = {}
+    for k in ("candidates", "suspensions", "threads", "actions", "answers"):
+        if isinstance(raw.get(k), list):
+            signal[k] = raw.get(k)
+    cl = raw.get("closure") or {}
+    if isinstance(cl, dict) and cl.get("decision"):
+        signal["decision"] = str(cl.get("decision"))
+    signal["v2_keys"] = sorted(raw.keys())[:30]
     return StepResult(step_id=step.step_id, ok=bool(summary or evidence),
                       summary=summary[:4000], evidence=evidence,
-                      carry=carry, stop=stop,
-                      data={"v2_keys": sorted(raw.keys())[:30]})
+                      carry=carry, stop=stop, data=signal)
 
 
 class LLMStepExecutor:
