@@ -302,13 +302,15 @@ class TestAutonomous(unittest.TestCase):
         srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         root = Path(tempfile.mkdtemp())
-        tools = WorkspaceTools(root, "read-only")
+        changed = []
+        tools = WorkspaceTools(root, "read-only", changed=changed)
         try:
             nav = tools.call("browser_navigate", {"url": "http://127.0.0.1:%d/" % srv.server_port})
             self.assertTrue(nav["ok"])
             got = tools.call("browser_download", {"selector": "#d", "timeout": 15})
             self.assertTrue(got["ok"], got)
             self.assertEqual(Path(got["path"]).read_text(encoding="utf-8"), "hello-download")
+            self.assertTrue(any(x.get("op") == "download" for x in changed))
         finally:
             tools.close()
             srv.shutdown()
