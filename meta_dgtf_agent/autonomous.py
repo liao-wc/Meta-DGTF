@@ -286,6 +286,13 @@ class WorkspaceTools:
                 "parameters": {"type": "object", "properties": {
                     "path": {"type": "string"}}, "required": ["path"]}}},
             {"type": "function", "function": {
+                "name": "run_skill", "description": "执行技能目录下的 run.py（需写权限/审批）",
+                "parameters": {"type": "object", "properties": {
+                    "name": {"type": "string"},
+                    "args": {"type": "object", "description": "传给技能的参数"},
+                    "timeout": {"type": "integer", "description": "秒，默认 60"}},
+                    "required": ["name"]}}},
+            {"type": "function", "function": {
                 "name": "list_skills", "description": "列出 dgtf_memory/agent_skills 下的技能（只读）",
                 "parameters": {"type": "object", "properties": {}}}},
             {"type": "function", "function": {
@@ -435,6 +442,8 @@ class WorkspaceTools:
                 return self._move_file(args)
             if name == "make_dir":
                 return self._make_dir(args)
+            if name == "run_skill":
+                return self._run_skill(args)
             if name == "list_skills":
                 return self._list_skills(args)
             if name == "read_skill":
@@ -826,6 +835,33 @@ class WorkspaceTools:
             return {"ok": True, "output": "created", "path": rel}
         except Exception as exc:
             return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+
+    def _run_skill(self, args):
+        name = str(args.get("name") or "").strip()
+        if not name or "/" in name or "\\" in name or name.startswith("."):
+            return {"ok": False, "error": "invalid_skill_name"}
+        if self.permission == "read-only":
+            return {"ok": False, "error": "skill_denied_read_only"}
+        script = self._skills_root() / name / "run.py"
+        if not script.is_file():
+            return {"ok": False, "error": "skill_script_not_found"}
+        if not self._ask("run_skill", args):
+            return {"ok": False, "error": "approval_denied"}
+        timeout = max(3, min(180, int(args.get("timeout") or 60)))
+        env = dict(os.environ)
+        env.setdefault("PYTHONUTF8", "1")
+        env.setdefault("PYTHONIOENCODING", "utf-8")
+        env["DGTF_SKILL_ARGS"] = json.dumps(args.get("args") or {}, ensure_ascii=False)
+        env["DGTF_SKILL_NAME"] = name
+        try:
+            r = subprocess.run([sys.executable, str(script)], cwd=str(self.root),
+                               capture_output=True, text=True, encoding="utf-8",
+                               errors="replace", timeout=timeout, env=env)
+        except subprocess.TimeoutExpired:
+            return {"ok": False, "error": "skill_timeout"}
+        out = (r.stdout or "") + (("\n[stderr]\n" + r.stderr) if r.stderr else "")
+        return {"ok": r.returncode == 0, "output": _clip(out, 12000),
+                "returncode": r.returncode, "skill": name}
 
     def _skills_root(self):
         return self.root / "dgtf_memory" / "agent_skills"
