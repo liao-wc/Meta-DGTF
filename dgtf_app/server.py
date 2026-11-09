@@ -10457,6 +10457,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": True, "skills": _agent_skills()})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/mcp/test":
+            try:
+                from agent_console import test_mcp_config as _mcp_test
+                _payload = self._read_json() or {}
+                return self._json(_mcp_test(_payload.get("path") or ""))
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/autonomous/stream":
             try:
                 from agent_console import load_config as _agent_load_cfg
