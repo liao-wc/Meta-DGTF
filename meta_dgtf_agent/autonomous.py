@@ -2976,6 +2976,27 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
         total["status"] = "blocked"
         total["stop_reason"] = "write_not_executed"
         total["answer"] = answer
+        emit({"type": "retry", "phase": "write", "text": "未检测到文件变更，自动重试一次写操作。"})
+        try:
+            _rt = WorkspaceTools(root, permission=permission, search_fn=search_fn,
+                                 approval_fn=approval_fn, changed=changed,
+                                 external_tools=external_tools, backup_dir=backup_dir)
+            _rex = AutonomousPhaseExecutor(llm, _rt, task, emit, max_tool_steps=4,
+                                           role="写重试子Agent", instructions=instructions)
+            _rout = _rex._delegate_task({
+                "task": "上一次没有产生任何文件变更。必须实际调用写工具完成以下任务，不要只回答：\n" + str(task)[:3000],
+                "max_steps": 4}, phase="write")
+            _rt.close()
+            if changed:
+                status = "done"
+                warning = ""
+                total["status"] = "done"
+                total["stop_reason"] = "write_retry_done"
+                answer = str(_rout.get("output") or "已自动重试完成文件变更").strip()
+                total["answer"] = answer
+                emit({"type": "retry", "phase": "write", "text": "自动重试产生文件变更，已恢复成功。"})
+        except Exception as _exc:  # noqa: BLE001
+            emit({"type": "retry", "phase": "write", "text": "自动重试失败：%s: %s" % (type(_exc).__name__, _exc)})
     _review_neg = ("未完成", "没有看到", "未执行", "无法证明", "关键步骤缺失",
                    "未提供", "没有执行", "未发生")
     review_blocked = False
