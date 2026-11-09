@@ -1,3 +1,9 @@
+【App 2.4.34（2026-11-10，PATCH · 音频转写）】
+【主题】App 2.4.33 → 2.4.34：接入 Windows 语音识别。
+【改动】Agent V0.10.42 transcribe_audio；54 features/81 tools；只读可缓存。
+【验证】ASR PASS；Agent 103 PASS；真实 v2 ASR PASS；App 版本一致性 PASS；E2E 8/8。
+【回滚】移除 transcribe_audio；缓存串回退 2.4.33。
+
 【App 2.4.33（2026-11-10，PATCH · OCR 能力）】
 【主题】App 2.4.32 → 2.4.33：接入 Windows OCR。
 【改动】Agent V0.10.41 ocr_image；53 features/80 tools；只读可缓存。

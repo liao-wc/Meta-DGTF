@@ -1,0 +1,15 @@
+{
+ "schema": "meta_dgtf_agent.asr_e2e.v1",
+ "ts": "2026-11-10T07:12:00+08:00",
+ "session_id": "asr-b58d0d4f",
+ "task": "transcribe_audio _audit_tmp/speech_en.wav en-US",
+ "status": "done",
+ "tokens": 26117,
+ "calls": 6,
+ "recognized": "Tell all agent this is a test",
+ "confidence": 0.483992428,
+ "features": 54,
+ "tools": 81,
+ "result": "PASS",
+ "note": "App 内真实 v2 任务调用 Windows 语音识别；只读，无副作用。"
+}

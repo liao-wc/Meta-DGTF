@@ -195,6 +195,10 @@ parallel_delegate：并发工具型子 Agent（最多 4，支持 timeout_seconds
 
 scripts/agent_concurrency_e2e.py --sessions N：N 个 App Super Agent dry 会话并发（2/4/8/16/32/64/128/256/512 实测通过；1024 有 81 个连接被拒），各自 19 个事件、done=true，互不串流；16 会话总墙钟约 1.24s，峰值 RSS 约 166MB，CPU 约 0.23s；32 会话约 2.22s，RSS 约 167MB，CPU 约 0.64s；64/128/256/512 会话均全部通过（request_queue_size=256）；1024 会话 943/1024，稳定上限取 512。
 
+## 音频转写
+
+Agent V0.10.42：transcribe_audio（System.Speech，WAV/en-US/zh-CN）。App 2.4.34 能力清单 54/81；真实 v2 任务识别 Tell all agent this is a test，status=done / 26117 tokens。
+
 ## OCR
 
 Agent V0.10.41：ocr_image（Windows.Media.Ocr）。App 2.4.33 能力清单 53/80；真实 v2 任务识别 HELLO OCR 123，status=done / 25593 tokens。
