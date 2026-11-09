@@ -310,6 +310,11 @@ class WorkspaceTools:
                 "parameters": {"type": "object", "properties": {
                     "path": {"type": "string"}}, "required": ["path"]}}},
             {"type": "function", "function": {
+                "name": "process_list", "description": "列出当前进程（只读，可按名称过滤）",
+                "parameters": {"type": "object", "properties": {
+                    "filter": {"type": "string"},
+                    "limit": {"type": "integer"}}}}},
+            {"type": "function", "function": {
                 "name": "system_info", "description": "读取系统/CPU/磁盘基本信息（只读）",
                 "parameters": {"type": "object", "properties": {}}}},
             {"type": "function", "function": {
@@ -564,6 +569,8 @@ class WorkspaceTools:
                 return self._move_file(args)
             if name == "make_dir":
                 return self._make_dir(args)
+            if name == "process_list":
+                return self._process_list(args)
             if name == "system_info":
                 return self._system_info(args)
             if name == "clipboard_read":
@@ -1055,6 +1062,35 @@ class WorkspaceTools:
         except urllib.error.HTTPError as exc:
             return {"ok": False, "status": exc.code,
                     "output": _clip(exc.read().decode("utf-8", errors="replace"), 4000)}
+        except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+
+    def _process_list(self, args):
+        try:
+            limit = max(1, min(100, int(args.get("limit") or 30)))
+        except (TypeError, ValueError):
+            limit = 30
+        flt = str(args.get("filter") or "").strip()
+        try:
+            import json as _json
+            ps = ("Get-Process | Select-Object Id,ProcessName,CPU,WorkingSet64 "
+                  "| ConvertTo-Json -Compress")
+            r = subprocess.run(["powershell", "-NoProfile", "-Command", ps],
+                               capture_output=True, text=True, encoding="utf-8",
+                               errors="replace", timeout=15)
+            data = _json.loads((r.stdout or "").strip() or "[]")
+            if isinstance(data, dict):
+                data = [data]
+            rows = []
+            for x in data:
+                name = str(x.get("ProcessName") or "")
+                if flt and flt.lower() not in name.lower():
+                    continue
+                rows.append({"pid": x.get("Id"), "name": name,
+                             "cpu": x.get("CPU"),
+                             "mem_mb": round((x.get("WorkingSet64") or 0) / 1e6, 1)})
+            rows = rows[:limit]
+            return {"ok": True, "output": rows, "count": len(rows)}
         except Exception as exc:
             return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
 
