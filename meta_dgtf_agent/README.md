@@ -1,10 +1,10 @@
-# Meta-DGTF-Agent（V0.6.1 Super Agent（find_files + MCP 审批 + 文件变更备份/回滚 + PDF 读取 + App 模型/统计显示 + pptx 读取 + 浏览器截图 + docx/xlsx 读取 + MCP resources/prompts + 后台 shell + 浏览器交互 + 最终复核 + 任务计划 + 长会话记忆 + 四子 Agent + 总控 + 审批 + diff））
+# Meta-DGTF-Agent（V0.6.2 Super Agent（工具步数/复核开关 + find_files + MCP 审批 + 文件变更备份/回滚 + PDF 读取 + App 模型/统计显示 + pptx 读取 + 浏览器截图 + docx/xlsx 读取 + MCP resources/prompts + 后台 shell + 浏览器交互 + 最终复核 + 任务计划 + 长会话记忆 + 四子 Agent + 总控 + 审批 + diff））
 
 从 V2 完全体（commit 3a9241c）抽取的 Agent 认知内核。
 
-当前版本：V0.6.1
+当前版本：V0.6.2
 
-后续版本：V0.6.2 → V0.6.3 → ……（SemVer 展示带 V）
+后续版本：V0.6.3 → V0.6.4 → ……（SemVer 展示带 V）
 
 ## 快速开始
 
