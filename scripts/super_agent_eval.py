@@ -111,6 +111,13 @@ def run():
             srv.shutdown()
     check("browser_download", download)
 
+    def browser_pdf():
+        nav = tools.call("browser_navigate", {"url": "data:text/html,<html><body>pdf</body></html>"})
+        got = tools.call("browser_pdf", {"path": "eval.pdf"})
+        tools.call("browser_close", {})
+        return nav["ok"] and got["ok"] and (root / "eval.pdf").read_bytes().startswith(b"%PDF")
+    check("browser_pdf", browser_pdf)
+
     def browser():
         nav = tools.call("browser_navigate", {"url": "data:text/html,<html><body><div id='x'>hi</div></body></html>"})
         got = tools.call("browser_html", {"selector": "#x"})
