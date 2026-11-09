@@ -2529,7 +2529,12 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
     total["cache_hits"] = cache_hits
     _process_markers = ("我先", "我将", "正在", "我先按", "先读取", "先调用",
                         "我现在", "接下来我")
-    _needs_answer_fix = (not answer) or any(m in answer for m in _process_markers)
+    _strict_output = any(k in str(task) for k in
+                         ("只回答", "只输出", "只需要回答", "一句话回答"))
+    _needs_answer_fix = ((not answer) or any(m in answer for m in _process_markers)
+                         or (_strict_output and (len(answer) > 80
+                                                 or "目的：" in answer
+                                                 or "执行摘要" in answer)))
     if _needs_answer_fix:
         try:
             _summaries = "\n".join(
