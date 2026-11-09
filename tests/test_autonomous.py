@@ -110,6 +110,20 @@ class TestAutonomous(unittest.TestCase):
         finally:
             tools.close()
 
+    def test_data_files(self):
+        root = Path(tempfile.mkdtemp())
+        tools = WorkspaceTools(root, "workspace-write")
+        out = tools.call("write_csv", {"path": "d.csv", "rows": [["a", "b"], ["1", "2"]]})
+        self.assertTrue(out["ok"])
+        got = tools.call("read_csv", {"path": "d.csv"})
+        self.assertTrue(got["ok"])
+        self.assertEqual(got["output"][0], ["a", "b"])
+        out = tools.call("write_json", {"path": "d.json", "data": {"a": 1}})
+        self.assertTrue(out["ok"])
+        got = tools.call("read_json", {"path": "d.json"})
+        self.assertTrue(got["ok"])
+        self.assertEqual(got["output"]["a"], 1)
+
     def test_write_pdf(self):
         root = Path(tempfile.mkdtemp())
         tools = WorkspaceTools(root, "workspace-write")
