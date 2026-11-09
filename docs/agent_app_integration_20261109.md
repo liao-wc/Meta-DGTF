@@ -203,6 +203,10 @@ App 2.4.36：interactive_shell.py，多会话 PowerShell API；真实 open/send/
 
 App 2.4.35：/api/agent/shell-exec，单次 PowerShell 命令，工作区根目录；实测 Write-Output shell-ok → exit=0。
 
+## OCR/ASR 准确率
+
+合成样本：OCR 3/3 精确（中英），ASR 1/3 精确；低置信度案例误识别明显，需人工复核。证据 docs/agent_ocr_asr_accuracy_latest.json。
+
 ## 音频转写
 
 Agent V0.10.42：transcribe_audio（System.Speech，WAV/en-US/zh-CN）。App 2.4.34 能力清单 54/81；真实 v2 任务识别 Tell all agent this is a test，status=done / 26117 tokens。

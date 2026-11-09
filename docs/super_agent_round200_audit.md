@@ -50,7 +50,7 @@
 
 ## 已知缺口
 
-1. 图像 OCR / 音频转写已接入（Windows 本地引擎，WAV 范围内）。
+1. 图像 OCR / 音频转写已接入；合成样本 OCR 3/3、ASR 1/3，低置信度需复核。
 2. 持久交互终端 API 已实现（open/send/read/close）；App 面板 UI 暂缓。
 3. 1024 并发未稳定（512 稳定；4096 backlog 实验失败）。
 4. 真实全链质量评测 coverage=0 / answer_ready=false 仍常见。

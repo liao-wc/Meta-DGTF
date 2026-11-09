@@ -1,0 +1,86 @@
+{
+ "schema": "meta_dgtf_agent.ocr_asr_accuracy.v1",
+ "ts": "2026-11-10T07:46:00+08:00",
+ "ocr": [
+  {
+   "file": "ocr_en1.png",
+   "ok": true,
+   "output": "HELLO OCR 123",
+   "lang": "zh-Hans-CN",
+   "score": {
+    "exact": true,
+    "contains": true,
+    "expected": "helloocr123",
+    "got": "helloocr123"
+   }
+  },
+  {
+   "file": "ocr_en2.png",
+   "ok": true,
+   "output": "Meta-DGTF Agent 2026",
+   "lang": "zh-Hans-CN",
+   "score": {
+    "exact": true,
+    "contains": true,
+    "expected": "metadgtfagent2026",
+    "got": "metadgtfagent2026"
+   }
+  },
+  {
+   "file": "ocr_zh1.png",
+   "ok": true,
+   "output": "道 生 三 阶 模 型",
+   "lang": "zh-Hans-CN",
+   "score": {
+    "exact": true,
+    "contains": true,
+    "expected": "道生三阶模型",
+    "got": "道生三阶模型"
+   }
+  }
+ ],
+ "asr": [
+  {
+   "file": "asr_1.wav",
+   "ok": true,
+   "output": "Tell all agent this is a test",
+   "confidence": 0.483992428,
+   "score": {
+    "exact": false,
+    "contains": false,
+    "expected": "helloagentthisisatest",
+    "got": "tellallagentthisisatest"
+   }
+  },
+  {
+   "file": "asr_2.wav",
+   "ok": true,
+   "output": "The quick brown fox jumps over the lazy dog",
+   "confidence": 0.6250489,
+   "score": {
+    "exact": true,
+    "contains": true,
+    "expected": "thequickbrownfoxjumpsoverthelazydog",
+    "got": "thequickbrownfoxjumpsoverthelazydog"
+   }
+  },
+  {
+   "file": "asr_3.wav",
+   "ok": true,
+   "output": "All the Nippon Bay doors",
+   "confidence": 0.30184567,
+   "score": {
+    "exact": false,
+    "contains": false,
+    "expected": "openthepodbaydoors",
+    "got": "allthenipponbaydoors"
+   }
+  }
+ ],
+ "ocr_exact": 3,
+ "ocr_contains": 3,
+ "asr_exact": 1,
+ "asr_contains": 1,
+ "total": 6,
+ "note": "3 张合成图 + 3 条合成英文 WAV；normalize 去除空白/标点。ASR 1/3 精确，低置信度案例存在误识别。"
+}
