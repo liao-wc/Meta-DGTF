@@ -1144,6 +1144,12 @@ class WorkspaceTools:
         text = p.read_text(encoding="utf-8", errors="replace")
         if old not in text:
             return {"ok": False, "error": "old_text_not_found"}
+        # 幂等保护：若 new_text 已在文件中，再次把 old_text 换 new_text 会叠加后缀
+        # （hello-v2 -> hello-v2-v2）。此时跳过重复编辑。
+        if new and new != old and new in text and old in text:
+            return {"ok": True, "output": "already_applied", "path": str(p.relative_to(self.root)).replace(chr(92), "/"),
+                    "replaced": 0, "no_change": True,
+                    "note": "new_text already present; duplicate edit skipped"}
         changed = text.replace(old, new, count)
         rel = str(p.relative_to(self.root)).replace("\\", "/")
         backup = self._backup(rel)
