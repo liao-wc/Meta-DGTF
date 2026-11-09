@@ -195,6 +195,10 @@ parallel_delegate：并发工具型子 Agent（最多 4，支持 timeout_seconds
 
 scripts/agent_concurrency_e2e.py --sessions N：N 个 App Super Agent dry 会话并发（2/4/8/16/32/64/128/256/512 实测通过；1024 有 81 个连接被拒），各自 19 个事件、done=true，互不串流；16 会话总墙钟约 1.24s，峰值 RSS 约 166MB，CPU 约 0.23s；32 会话约 2.22s，RSS 约 167MB，CPU 约 0.64s；64/128/256/512 会话均全部通过（request_queue_size=256）；1024 会话 943/1024，稳定上限取 512。
 
+## 定时任务
+
+App 2.4.12：定时任务 JSON 存储 + 后台 5s daemon；新增/查看/删除；默认 dry/read-only；输出写 dgtf_memory/agent_schedule_runs。真实到期执行 1 次，done=true。
+
 ## 失败任务重试
 
 App 2.4.10：Super Agent 最终状态非 done 时显示「重试本次任务」，复用最近任务与当前配置。

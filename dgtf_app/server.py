@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.4.11"
+APP_VERSION = "2.4.12"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -747,6 +747,11 @@ def make_server(host: str, port: int, token: str = "", verbose: bool = False):
     srv = _QuietThreadingHTTPServer((host, port), Handler)
     srv.verbose = verbose
     srv.daemon_threads = True
+    try:
+        from agent_scheduler import start as _start_scheduler
+        _start_scheduler()
+    except Exception:
+        pass
     try:
         _sched_auto_ensure()
     except Exception:
@@ -9222,6 +9227,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_agent_git())
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/schedules":
+            try:
+                from agent_scheduler import list_schedules as _list_schedules
+                return self._json({"ok": True, "schedules": _list_schedules()})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/capabilities":
             try:
                 from agent_console import capabilities as _agent_caps
@@ -10526,6 +10537,23 @@ class Handler(BaseHTTPRequestHandler):
                 _aid = str(_payload.get("approval_id") or "")
                 _ok = _agent_approve(_key, _aid, bool(_payload.get("approve")))
                 return self._json({"ok": _ok, "key": _key, "approval_id": _aid})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/schedules":
+            try:
+                from agent_scheduler import add_schedule as _add_schedule
+                _payload = self._read_json() or {}
+                return self._json(_add_schedule(
+                    _payload.get("task"), _payload.get("interval_seconds") or 3600,
+                    _payload.get("backend") or "dry",
+                    _payload.get("permission") or "read-only"))
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/schedules/delete":
+            try:
+                from agent_scheduler import delete_schedule as _del_schedule
+                _payload = self._read_json() or {}
+                return self._json(_del_schedule(_payload.get("id")))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/autonomous/elicitate":

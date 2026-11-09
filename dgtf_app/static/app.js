@@ -1682,6 +1682,37 @@ async function loadDgtfAgentTrace() {
 
 
 
+
+async function loadDgtfAgentSchedules() {
+  const msg = $('#dgtf-agent-config-msg');
+  try {
+    let d = await api('/api/agent/schedules');
+    if (!d || !d.ok) { if (msg) msg.textContent = '定时任务读取失败：' + JSON.stringify(d && d.error || d); return; }
+    let rows = d.schedules || [];
+    let text = '定时任务（' + rows.length + '）：\n' + rows.map(function (s) {
+      return (s.id || '') + ' | ' + (s.interval_seconds || 0) + 's | ' + (s.enabled ? 'on' : 'off') + ' | ' + String(s.task || '').slice(0, 60);
+    }).join('\n');
+    const task = prompt(text + '\n\n新增任务（留空只查看/删除）：');
+    if (task) {
+      const sec = prompt('间隔秒数（最小 60）', '3600');
+      if (sec) {
+        d = await api('/api/agent/schedules', {method:'POST',headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({task: task, interval_seconds: Number(sec) || 3600})});
+        if (!d || !d.ok) { if (msg) msg.textContent = '定时任务新增失败：' + JSON.stringify(d && d.error || d); return; }
+        rows = (d.schedule ? rows.concat([d.schedule]) : rows);
+      }
+    }
+    const del = prompt((rows.length ? rows.map(function (s) { return s.id; }).join('\n') : '无') + '\n\n输入要删除的任务 ID（留空跳过）：');
+    if (del) {
+      await api('/api/agent/schedules/delete', {method:'POST',headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({id: del})});
+    }
+    if (msg) msg.textContent = '定时任务已更新；后台每 5s 检查一次，dry 默认只读执行。';
+  } catch (e) {
+    if (msg) msg.textContent = '定时任务操作失败：' + e.message;
+  }
+}
+
 async function loadDgtfAgentGit() {
   const msg = $('#dgtf-agent-config-msg');
   try {
@@ -1840,6 +1871,8 @@ function bindDgtfAgentSessions() {
   if (capsbtn) capsbtn.addEventListener('click', loadDgtfAgentCapabilities);
   const gitbtn = $('#dgtf-agent-git');
   if (gitbtn) gitbtn.addEventListener('click', loadDgtfAgentGit);
+  const schedbtn = $('#dgtf-agent-schedules');
+  if (schedbtn) schedbtn.addEventListener('click', loadDgtfAgentSchedules);
   updateDgtfNotifyButton();
   const sk = $('#dgtf-agent-skills');
   if (sk) sk.addEventListener('click', loadDgtfAgentSkills);

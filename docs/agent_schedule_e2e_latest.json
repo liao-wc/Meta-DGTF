@@ -1,0 +1,15 @@
+{
+ "schema": "meta_dgtf_agent.schedule_e2e.v1",
+ "ts": "2026-11-10T06:10:40+08:00",
+ "schedule_id": "sch-80daf9853a",
+ "task": "只回答 scheduled-ok",
+ "interval_seconds": 60,
+ "backend": "dry",
+ "permission": "read-only",
+ "last_run_at": 1794262232.9265583,
+ "run_file": "dgtf_memory/agent_schedule_runs/sch-80daf9853a_20261110_061032.ndjson",
+ "run_file_bytes": 2615,
+ "done_event": true,
+ "delete_after_test": true,
+ "result": "PASS"
+}
