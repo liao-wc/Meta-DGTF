@@ -149,6 +149,25 @@ class TestAutonomous(unittest.TestCase):
         self.assertTrue(out["ok"])
         self.assertIn("子任务完成", out["output"])
 
+    def test_tool_cache(self):
+        from types import SimpleNamespace
+        from meta_dgtf_agent.autonomous import AutonomousPhaseExecutor
+        class FakeTools:
+            def __init__(self):
+                self.calls = 0
+            def call(self, name, args):
+                self.calls += 1
+                return {"ok": True, "output": "data"}
+        class FakeLLM:
+            total_tokens = 0
+        tools = FakeTools()
+        ex = AutonomousPhaseExecutor(FakeLLM(), tools, "task", lambda ev: None)
+        a = ex._call_tool("mcp__fs__read_file", {"path": "x"})
+        b = ex._call_tool("mcp__fs__read_file", {"path": "x"})
+        self.assertTrue(a["ok"])
+        self.assertTrue(b.get("_cached"))
+        self.assertEqual(tools.calls, 1)
+
     def test_parallel_delegate(self):
         from types import SimpleNamespace
         from meta_dgtf_agent.autonomous import AutonomousPhaseExecutor
