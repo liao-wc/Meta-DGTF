@@ -295,6 +295,11 @@ class TestAutonomous(unittest.TestCase):
         log = tools.call("git_log", {"limit": 3})
         self.assertTrue(log["ok"])
         self.assertIn("add a", log["output"])
+        br = tools.call("git_branches", {})
+        self.assertTrue(br["ok"])
+        self.assertIn("*", br["output"])
+        show = tools.call("git_show", {"ref": "HEAD"})
+        self.assertTrue(show["ok"])
 
     def test_git_status(self):
         import subprocess
