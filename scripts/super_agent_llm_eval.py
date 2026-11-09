@@ -56,7 +56,7 @@ def main():
                  "2.4.1", 30000, str(ROOT / "configs" / "mcp_filesystem.json")),
         run_case("write_file", "把 _audit_tmp/llm_eval_write.txt 中的 hello-write-eval 精确替换为 hello-write-eval-v2，然后只回答 ok。",
                  "ok", 25000, permission="workspace-write", check=check_write),
-        run_case("mcp_sampling", "调用 mcp__sample__ask 工具，把工具返回文本原样回答。",
+        run_case("mcp_sampling", "调用 mcp__sample__ask 工具，把工具返回的完整文本原样回答，必须包含 sampled_result。",
                  "sampled_result", 50000, str(ROOT / "configs" / "mcp_sampling.json")),
         run_case("mcp_elicitation", "调用 mcp__elicit__ask 工具，把工具返回文本原样回答。",
                  "decline", 50000, str(ROOT / "configs" / "mcp_elicitation.json")),
