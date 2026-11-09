@@ -252,6 +252,17 @@ class TestAutonomous(unittest.TestCase):
         self.assertTrue(any(x["job_id"] == out["job_id"] for x in jobs["output"]))
         tools.call("shell_stop", {"job_id": out["job_id"]})
 
+    def test_diff_files(self):
+        root = Path(tempfile.mkdtemp())
+        (root / "a.txt").write_text("one\ntwo\n", encoding="utf-8")
+        (root / "b.txt").write_text("one\nthree\n", encoding="utf-8")
+        tools = WorkspaceTools(root, "read-only")
+        out = tools.call("diff_files", {"path_a": "a.txt", "path_b": "b.txt"})
+        self.assertTrue(out["ok"])
+        self.assertTrue(out["changed"])
+        self.assertIn("-two", out["output"])
+        self.assertIn("+three", out["output"])
+
     def test_http_request(self):
         import threading
         from http.server import BaseHTTPRequestHandler, HTTPServer
