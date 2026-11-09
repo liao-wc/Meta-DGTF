@@ -18,13 +18,16 @@ GET  /api/agent/team/health
 GET  /api/agent/config
 POST /api/agent/config
 POST /api/agent/team/run
+POST /api/agent/autonomous/stream
 ~~~
 
 ## 交互
 
 1. 点输入框旁的 DGTF-Agent 按钮，按钮选中（高亮）。
-2. 输入问题。
-3. 按回车 / 发送键运行，App 展开对话页，运行四子 Agent + 总 Agent。
+2. 输入任务/问题。
+3. 按回车 / 发送键运行，App 展开对话页。
+4. 默认 autonomous 模式：四层状态机 + LLM 工具循环，过程（阶段/工具调用/工具结果/最后答案）实时流入对话页。
+5. 配置可切回 team 模式（四子 Agent 单轮团队）。
 4. 结果直接显示：
    - 状态 / 停止原因
    - 执行层 / 跳过层
@@ -122,7 +125,7 @@ POST /api/agent/team/run {backend: v2, question: 1+1等于几？}
 - app-chain 独立验收 task-4：5/5 PASS，0 FAIL（旧独立控制台验收基线）。
 - gates 独立验收 task-6 / task-8：fidelity gate 395 PASS / 0 FAIL / ok=true，工作树精确还原。
 - task-8 对应 HEAD 4aa14fe；当前 UI 选中模式提交为 31584a4，App 健康报当前 HEAD。
-- 对话框内接入 Edge 无头 E2E：7/7 PASS（按钮选中 / 输入后发送 / 对话页输出 / 配置默认折叠 / 点击配置按钮展开 / 无独立控制台入口）。
+- 对话框内接入 Edge 无头 E2E：8/8 PASS（按钮选中 / 输入后发送 / 对话页输出 / 工具事件可见 / 配置默认折叠 / 点击配置按钮展开 / 无独立控制台入口）。
 
 ### 对话框 UI E2E
 
@@ -131,7 +134,8 @@ composer_button          PASS
 panel_config_button      PASS
 no_separate_console      PASS
 mode_selected            PASS（点选 DGTF-Agent 后按钮 on）
-dialog_output            PASS（输入问题并发送，runlog-body 内出现状态机结果/层摘要）
+dialog_output            PASS（自主流阶段/工具/最终答案进入 runlog-body）
+tool_event_visible       PASS（list_files/read_file 工具事件可见）
 config_collapsed         PASS（配置框默认 display:none）
 config_box               PASS（点配置按钮后才展开）
 ~~~

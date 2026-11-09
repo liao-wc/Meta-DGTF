@@ -19,8 +19,11 @@ STATE_DIR = ROOT / "dgtf_memory" / "agent_console"
 CONFIG_PATH = STATE_DIR / "config.json"
 _LOCK = threading.Lock()
 DEFAULT_CONFIG = {
+    "mode": "autonomous",
     "backend": "dry",
+    "permission": "workspace-write",
     "rounds": 1,
+    "max_steps": 8,
     "max_tokens": 80000,
     "max_wall_seconds": 300,
 }
@@ -67,9 +70,14 @@ def load_config() -> dict:
                 cfg.update(raw)
     except Exception:  # noqa: BLE001
         pass
+    cfg["mode"] = str(cfg.get("mode") if cfg.get("mode") in ("autonomous", "team") else "autonomous")
     cfg["backend"] = str(cfg.get("backend") if cfg.get("backend") in ("dry", "v2") else "dry")
+    cfg["permission"] = str(cfg.get("permission") if cfg.get("permission") in
+                            ("read-only", "workspace-write", "danger-full-access")
+                            else "workspace-write")
     cfg["rounds"] = max(1, min(6, int(cfg.get("rounds") or 1)))
-    cfg["max_tokens"] = max(0, min(200000, int(cfg.get("max_tokens") or 0)))
+    cfg["max_steps"] = max(1, min(32, int(cfg.get("max_steps") or 8)))
+    cfg["max_tokens"] = max(0, min(400000, int(cfg.get("max_tokens") or 0)))
     cfg["max_wall_seconds"] = max(0.0, min(3600.0, float(cfg.get("max_wall_seconds") or 0)))
     return cfg
 
@@ -77,10 +85,16 @@ def load_config() -> dict:
 def save_config(updates: dict) -> dict:
     cfg = load_config()
     updates = updates or {}
+    if "mode" in updates and updates.get("mode") in ("autonomous", "team"):
+        cfg["mode"] = updates["mode"]
     if "backend" in updates and updates.get("backend") in ("dry", "v2"):
         cfg["backend"] = updates["backend"]
+    if "permission" in updates and updates.get("permission") in (
+            "read-only", "workspace-write", "danger-full-access"):
+        cfg["permission"] = updates["permission"]
     for key, lo, hi, cast in (("rounds", 1, 6, int),
-                              ("max_tokens", 0, 200000, int),
+                              ("max_steps", 1, 32, int),
+                              ("max_tokens", 0, 400000, int),
                               ("max_wall_seconds", 0.0, 3600.0, float)):
         if key in updates:
             try:
@@ -167,6 +181,58 @@ def _run_v2_subprocess(question: str, rounds: int, max_tokens: int,
     if not data.get("ok"):
         raise RuntimeError("agent_v2_failed: " + str(data.get("error") or ""))
     return data
+
+
+def stream_autonomous(task: str, cfg: dict | None = None):
+    """启动自主 Agent 子进程，逐条 yield NDJSON 事件。"""
+    import json
+    import subprocess
+    import sys
+    cfg = cfg or load_config()
+    task = str(task or "").strip()
+    if not task:
+        yield {"type": "error", "error": "task_required"}
+        return
+    runner = ROOT / "meta_dgtf_agent" / "autonomous_runner.py"
+    if not runner.is_file():
+        yield {"type": "error", "error": "agent_autonomous_runner_missing"}
+        return
+    backend = str(cfg.get("backend") or "dry")
+    cmd = [sys.executable, str(runner), "--task", task[:4000],
+           "--backend", backend,
+           "--permission", str(cfg.get("permission") or "workspace-write"),
+           "--max-steps", str(max(1, int(cfg.get("max_steps") or 8))),
+           "--max-tool-steps", "6",
+           "--max-tokens", str(max(0, int(cfg.get("max_tokens") or 0))),
+           "--max-wall", str(max(0.0, float(cfg.get("max_wall_seconds") or 0)))]
+    env = dict(os.environ)
+    env["PYTHONUTF8"] = "1"
+    env["PYTHONIOENCODING"] = "utf-8"
+    proc = None
+    try:
+        proc = subprocess.Popen(cmd, cwd=str(ROOT), env=env,
+                                stdout=subprocess.PIPE,
+                                stderr=subprocess.DEVNULL,
+                                text=True, encoding="utf-8", errors="replace",
+                                bufsize=1)
+        for line in proc.stdout or []:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                yield json.loads(line)
+            except Exception:  # noqa: BLE001
+                yield {"type": "log", "text": line[:3000]}
+        rc = proc.wait(timeout=10)
+        yield {"type": "exit", "returncode": int(rc)}
+    except Exception as exc:  # noqa: BLE001
+        yield {"type": "error", "error": "%s: %s" % (type(exc).__name__, exc)}
+    finally:
+        if proc is not None and proc.poll() is None:
+            try:
+                proc.kill()
+            except Exception:  # noqa: BLE001
+                pass
 
 
 def run_team(question: str, backend: str = "dry", rounds: int = 1,

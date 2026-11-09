@@ -1,0 +1,71 @@
+# -*- coding: utf-8 -*-
+"""App 侧通用自主 Agent 子进程：NDJSON 事件流。"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import traceback
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+ENGINE = HERE / "_engine"
+if not (ENGINE / "dgtf_v2").is_dir():
+    ENGINE = ROOT / "dgtf_engine"
+for _p in (str(ROOT), str(ROOT / "dgtf_engine")):
+    if _p not in sys.path:
+        sys.path.append(_p)
+sys.path.insert(0, str(ENGINE))
+
+
+def emit(ev):
+    try:
+        sys.stdout.write(json.dumps(ev, ensure_ascii=False) + "\n")
+        sys.stdout.flush()
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--task", required=True)
+    ap.add_argument("--backend", choices=("dry", "v2"), default="dry")
+    ap.add_argument("--permission", default="workspace-write")
+    ap.add_argument("--max-steps", type=int, default=8)
+    ap.add_argument("--max-tool-steps", type=int, default=6)
+    ap.add_argument("--max-tokens", type=int, default=0)
+    ap.add_argument("--max-wall", type=float, default=0.0)
+    args = ap.parse_args()
+    try:
+        from meta_dgtf_agent.autonomous import run_autonomous, run_dry, WorkspaceTools
+        if args.backend == "dry":
+            run_dry(args.task, WorkspaceTools(ROOT, args.permission), emit)
+            return 0
+        from dgtf_v2.runtime import V2LLM
+        config = {
+            "api": {"timeout": 120, "max_retries": 1},
+            "web_search": {"enabled": False},
+            "scheduler": {"v2": {"prompt_chain": False, "layer_internal": False}},
+            "actions": {"all_v2": False},
+            "runtime": {"web": "off", "thinking": "off"},
+        }
+        env_root = Path(os.getenv("DGTF_ENV_ROOT") or ROOT)
+        llm = V2LLM(config, root=env_root, thinking="disabled")
+        run_autonomous(args.task, llm, ROOT, emit,
+                       permission=args.permission,
+                       max_steps=args.max_steps,
+                       max_tokens=args.max_tokens,
+                       max_wall_seconds=args.max_wall,
+                       max_tool_steps=args.max_tool_steps)
+        return 0
+    except Exception as exc:  # noqa: BLE001
+        traceback.print_exc(file=sys.stderr)
+        emit({"type": "error", "error": "%s: %s" % (type(exc).__name__, exc)})
+        emit({"type": "done", "ok": False, "status": "error"})
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

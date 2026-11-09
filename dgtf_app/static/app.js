@@ -10,7 +10,7 @@ let dgtfAgentViewActive = false;  // DGTF-Agent 结果占用对话展开页时�
 let dgtfAgentMode = false;        // 选中后：输入问题 → 发送才运行
 let dgtfAgentCfgLoaded = false;
 let dgtfAgentBusy = false;
-let dgtfAgentCfg = {backend: 'dry', rounds: 1, max_tokens: 80000, max_wall_seconds: 300};
+let dgtfAgentCfg = {mode: 'autonomous', backend: 'dry', permission: 'workspace-write', rounds: 1, max_steps: 8, max_tokens: 80000, max_wall_seconds: 300};
 let dshSession = "";
 let dshCurrent = null;
 let dshAttachTaskId = null;
@@ -1566,7 +1566,10 @@ async function loadDgtfAgentConfig(force) {
 
 function fillDgtfAgentConfig() {
   const set = function (sel, v) { const el = $(sel); if (el) el.value = String(v == null ? '' : v); };
+  set('#dgtf-agent-mode', dgtfAgentCfg.mode || 'autonomous');
   set('#dgtf-agent-backend', dgtfAgentCfg.backend || 'dry');
+  set('#dgtf-agent-permission', dgtfAgentCfg.permission || 'workspace-write');
+  set('#dgtf-agent-max-steps', dgtfAgentCfg.max_steps || 8);
   set('#dgtf-agent-rounds', dgtfAgentCfg.rounds || 1);
   set('#dgtf-agent-max-tokens', dgtfAgentCfg.max_tokens || 0);
   set('#dgtf-agent-max-wall', dgtfAgentCfg.max_wall_seconds || 0);
@@ -1581,7 +1584,10 @@ async function saveDgtfAgentConfig() {
     const r = await api('/api/agent/config', {
       method: 'POST', headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({
+        mode: val('#dgtf-agent-mode') || 'autonomous',
         backend: val('#dgtf-agent-backend'),
+        permission: val('#dgtf-agent-permission') || 'workspace-write',
+        max_steps: Number(val('#dgtf-agent-max-steps') || 8),
         rounds: Number(val('#dgtf-agent-rounds') || 1),
         max_tokens: Number(val('#dgtf-agent-max-tokens') || 0),
         max_wall_seconds: Number(val('#dgtf-agent-max-wall') || 0)
@@ -1591,8 +1597,8 @@ async function saveDgtfAgentConfig() {
     dgtfAgentCfg = Object.assign({}, dgtfAgentCfg, r.config || {});
     dgtfAgentCfgLoaded = true;
     fillDgtfAgentConfig();
-    if (msg) msg.textContent = '已保存：' + dgtfAgentCfg.backend + ' / ' + dgtfAgentCfg.rounds + ' 轮';
-    if (typeof agentLogAction === 'function') agentLogAction('DGTF-Agent配置', dgtfAgentCfg.backend + ' / ' + dgtfAgentCfg.rounds + ' 轮', true);
+    if (msg) msg.textContent = '已保存：' + dgtfAgentCfg.mode + ' / ' + dgtfAgentCfg.backend + ' / ' + dgtfAgentCfg.permission;
+    if (typeof agentLogAction === 'function') agentLogAction('DGTF-Agent配置', dgtfAgentCfg.mode + ' / ' + dgtfAgentCfg.backend + ' / ' + dgtfAgentCfg.permission, true);
   } catch (e) {
     if (msg) msg.textContent = '保存失败：' + e.message;
   } finally {
@@ -1685,6 +1691,119 @@ function renderDgtfAgentResult(question, d) {
   updateRlBar();
 }
 
+
+function autoAdd(box, cls, text) {
+  const el = document.createElement('div');
+  el.className = cls || 'rl-line';
+  el.textContent = String(text == null ? '' : text);
+  box.appendChild(el);
+  const sc = $('#runlog-body');
+  if (sc) sc.scrollTop = sc.scrollHeight;
+  return el;
+}
+
+function autoEvent(ev, box, st) {
+  if (!ev || !ev.type) return;
+  if (ev.type === 'start') {
+    autoAdd(box, 'rl-round', '自主 Agent 启动 · ' + (ev.backend || '') + ' · 工作区 ' + (ev.root || ''));
+  } else if (ev.type === 'phase') {
+    if (ev.status === 'start') {
+      autoAdd(box, 'rl-round', '阶段 ' + ev.phase + ' · ' + (ev.title || '') + ' …');
+    } else if (ev.status === 'done') {
+      autoAdd(box, 'rl-line', '阶段 ' + ev.phase + ' 完成 · ' + (ev.summary || '').slice(0, 500));
+    }
+  } else if (ev.type === 'text') {
+    autoAdd(box, 'rl-line', ev.text || '');
+  } else if (ev.type === 'tool_call') {
+    st.tools += 1;
+    const args = JSON.stringify(ev.args || {});
+    autoAdd(box, 'rl-line', '🔧 ' + ev.tool + ' ' + (args.length > 500 ? args.slice(0, 500) + '…' : args));
+  } else if (ev.type === 'tool_result') {
+    const out = typeof ev.output === 'string' ? ev.output : JSON.stringify(ev.output || '');
+    const line = (ev.ok ? '✓ ' : '✗ ') + (ev.tool || '') + ' · '
+      + (out.length > 1200 ? out.slice(0, 1200) + '…' : out)
+      + (ev.error ? (' · ' + ev.error) : '');
+    autoAdd(box, 'rl-line', line);
+  } else if (ev.type === 'error') {
+    autoAdd(box, 'rl-line', '错误：' + (ev.error || ev.text || ''));
+    st.error = ev.error || 'error';
+  } else if (ev.type === 'final') {
+    st.final = String(ev.text || '');
+    st.status = ev.status || st.status;
+    autoAdd(box, 'rl-summary', '最终答案\n' + st.final);
+  } else if (ev.type === 'done') {
+    st.done = true;
+    st.status = ev.status || st.status;
+    st.calls = ev.calls || st.calls;
+    st.tokens = ev.tokens || st.tokens;
+  } else if (ev.type === 'log') {
+    autoAdd(box, 'rl-line', ev.text || '');
+  }
+}
+
+async function startAutonomousRun(question, cfg) {
+  showDgtfAgentShell(question);
+  const body = $('#runlog-body');
+  if (!body) return;
+  body.innerHTML = '<div class="rl-lane rl-boot"><div class="rl-lane-head">DGTF-Agent · 通用自主 Agent</div><div id="auto-events"></div></div>';
+  const box = document.getElementById('auto-events');
+  const st = {tools: 0, tokens: 0, calls: 0, final: '', status: 'running', done: false, error: ''};
+  const meta = $('#rl-meta');
+  try {
+    const csrf = await ensureCsrf();
+    const resp = await fetch('/api/agent/autonomous/stream', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'X-CSRF-Token': csrf},
+      body: JSON.stringify({
+        task: question,
+        backend: cfg.backend || 'dry',
+        permission: cfg.permission || 'workspace-write',
+        max_steps: Number(cfg.max_steps || 8),
+        max_tokens: Number(cfg.max_tokens || 0),
+        max_wall_seconds: Number(cfg.max_wall_seconds || 0)
+      })
+    });
+    if (!resp.ok || !resp.body) {
+      let txt = '';
+      try { txt = await resp.text(); } catch (_) {}
+      throw new Error('HTTP ' + resp.status + (txt ? (' ' + txt.slice(0, 300)) : ''));
+    }
+    const reader = resp.body.getReader();
+    const dec = new TextDecoder('utf-8');
+    let buf = '';
+    while (true) {
+      const chunk = await reader.read();
+      if (chunk.done) break;
+      buf += dec.decode(chunk.value, {stream: true});
+      while (buf.indexOf('\n') >= 0) {
+        const idx = buf.indexOf('\n');
+        const line = buf.slice(0, idx).trim();
+        buf = buf.slice(idx + 1);
+        if (!line) continue;
+        let ev = null;
+        try { ev = JSON.parse(line); } catch (_) { continue; }
+        autoEvent(ev, box, st);
+        if (meta) meta.textContent = 'DGTF-Agent · 自主 · ' + (st.status || 'running')
+          + ' · 工具 ' + st.tools + ' · tokens ' + (st.tokens || 0);
+      }
+    }
+    if (buf.trim()) {
+      try { autoEvent(JSON.parse(buf.trim()), box, st); } catch (_) {}
+    }
+    if (!st.done && !st.error) st.status = 'done';
+    const bd = $('#rl-badge');
+    if (bd) { bd.className = 'badge ' + (st.error ? 'done' : 'done'); bd.textContent = st.error ? '失败' : '完成'; }
+    if (meta) meta.textContent = 'DGTF-Agent · 自主 · ' + (st.status || 'done')
+      + ' · 工具 ' + st.tools + ' · tokens ' + (st.tokens || 0);
+    if (typeof agentLogAction === 'function') {
+      agentLogAction('DGTF-Agent自主', (st.error ? '失败：' + st.error : '完成'), !st.error);
+    }
+  } catch (e) {
+    autoAdd(box, 'rl-line', '自主 Agent 失败：' + (e.message || String(e)));
+    const bd = $('#rl-badge'); if (bd) { bd.className = 'badge done'; bd.textContent = '失败'; }
+  }
+}
+
 async function startDgtfAgentRun(question) {
   question = String(question || '').trim();
   setDgtfAgentMode(false);
@@ -1694,6 +1813,10 @@ async function startDgtfAgentRun(question) {
   try {
     await loadDgtfAgentConfig(false);
     const cfg = dgtfAgentCfg;
+    if ((cfg.mode || 'autonomous') === 'autonomous') {
+      await startAutonomousRun(question, cfg);
+      return;
+    }
     showDgtfAgentShell(question);
     const q = $('#question');
     if (q) { q.value = ''; q.style.height = ''; }

@@ -178,7 +178,7 @@ class StatefulChainTeam:
     def __init__(self, phase_executors: dict, route=None, max_steps: int = 16,
                  target_route=None, subroutes=None, checkpoint_path=None,
                  max_wall_seconds: float = 0.0, max_tokens: int = 0,
-                 rounds: int = 1, on_step=None):
+                 rounds: int = 1, on_step=None, policy: str = "dialectic"):
         self.phase_executors = dict(phase_executors or {})
         self.route = list(route or ("0", "1", "both", "all"))
         self.target_route = list(target_route or self.route)
@@ -188,6 +188,7 @@ class StatefulChainTeam:
         self.max_tokens = max(0, int(max_tokens or 0))
         self.rounds = max(1, int(rounds or 1))
         self.on_step = on_step
+        self.policy = str(policy or "dialectic")
         from pathlib import Path
         self.checkpoint_path = Path(checkpoint_path) if checkpoint_path else None
 
@@ -234,7 +235,7 @@ class StatefulChainTeam:
             goal = AgentGoal(question=str(question))
             full = AgentPlan.four_phase(goal)
             sm = TeamStateMachine(self.route, target_route=self.target_route,
-                                  subroutes=self.subroutes)
+                                  subroutes=self.subroutes, policy=self.policy)
             state = AgentState(run_id="", goal=goal, steps=list(full.steps))
             state.status = AgentStatus.RUNNING
         steps = {str(s.step_id): s for s in (state.steps or [])}
