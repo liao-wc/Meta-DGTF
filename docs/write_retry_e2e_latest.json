@@ -1,0 +1,11 @@
+{
+ "schema": "meta_dgtf_agent.write_retry_test.v1",
+ "ts": "2026-11-10T04:45:00+08:00",
+ "test": "test_write_retry_path",
+ "fake_llm": true,
+ "retry_triggered": true,
+ "file": "a.txt",
+ "content": "hello",
+ "result": "PASS",
+ "note": "fake LLM 首次只回答不写，写门禁触发 retry；重试子 Agent 调用 write_file 后文件生成，done 恢复成功。"
+}
