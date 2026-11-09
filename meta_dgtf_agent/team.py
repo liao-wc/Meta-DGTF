@@ -171,3 +171,69 @@ class V1ChainTeam:
                 for k, v in self.chain.phase_results.items()
             },
         }
+
+class StatefulChainTeam:
+    """总 Agent：按 V1 式状态机顺序跑 0/1/both/all，每层委托子 Agent。"""
+
+    def __init__(self, phase_executors: dict, route=None, max_steps: int = 16):
+        self.phase_executors = dict(phase_executors or {})
+        self.route = list(route or ("0", "1", "both", "all"))
+        self.max_steps = max(1, int(max_steps or 16))
+
+    def run(self, question: str) -> dict:
+        from .composer import OutputComposer
+        from .contracts import AgentGoal, AgentStatus, AgentStep
+        from .scheduler import AgentPlan
+        from .state import AgentState
+        from .team_state import TeamStateMachine
+
+        goal = AgentGoal(question=str(question))
+        full = AgentPlan.four_phase(goal)
+        steps = {str(s.step_id): s for s in full.steps}
+        sm = TeamStateMachine(self.route)
+        state = AgentState(run_id="", goal=goal, steps=list(full.steps))
+        state.status = AgentStatus.RUNNING
+        order = []
+        for _ in range(self.max_steps):
+            phase = sm.next_phase()
+            if not phase:
+                break
+            dec = sm.before(phase)
+            if dec.get("action") == "skip":
+                continue
+            step = steps.get(str(phase))
+            if step is None:
+                sm.stop_reason = "unknown_phase:" + str(phase)
+                break
+            ex = self.phase_executors.get(str(phase))
+            if ex is None:
+                from .contracts import StepResult
+                res = StepResult(step.step_id, False,
+                                 errors=["no_phase_agent:" + str(phase)])
+            else:
+                step.carry = list(state.carry or [])
+                order.append(str(phase))
+                res = ex.execute(step, state)
+            sm.after(phase, res)
+            state.outcomes.append(res)
+            state.carry = list(getattr(res, "carry", None) or [])
+            state.current_index = len(state.outcomes)
+            if bool((res.data or {}).get("requires_approval")):
+                state.status = AgentStatus.BLOCKED
+                state.stop_reason = "approval_required"
+                break
+            if getattr(res, "stop", False):
+                state.status = AgentStatus.DONE if res.ok else AgentStatus.FAILED
+                state.stop_reason = "executor_stop"
+                break
+        if state.status == AgentStatus.RUNNING:
+            state.status = AgentStatus.DONE
+            state.stop_reason = sm.stop_reason or "state_machine_done"
+        report = OutputComposer().compose(state)
+        return {
+            "schema": "meta_dgtf_agent.stateful_chain.v1",
+            "question": question,
+            "chain_order": order,
+            "total": report,
+            "state_machine": sm.snapshot(),
+        }

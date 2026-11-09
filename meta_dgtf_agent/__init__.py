@@ -12,7 +12,8 @@ from .sandbox import SafeToolRegistry, ToolPermissionPolicy
 from .scheduler import AgentPlan, Budget
 from .service import AgentService
 from .state import AgentState
-from .team import AgentTeam, HierarchicalTeam, V1ChainTeam
+from .team import (AgentTeam, HierarchicalTeam, StatefulChainTeam,
+                    V1ChainTeam)
 from .version import VERSION
 
 __all__ = [
@@ -21,5 +22,5 @@ __all__ = [
     "ToolSpec", "Phase", "AgentKernel", "AgentPlan", "Budget", "AgentState",
     "OutputComposer", "LLMStepExecutor", "ToolStepExecutor",
     "V2StandaloneExecutorAdapter", "OpenAICompatibleClient",
-    "SafeToolRegistry", "ToolPermissionPolicy", "AgentService", "AgentClient", "AgentTeam", "HierarchicalTeam", "V1ChainTeam", "VERSION",
+    "SafeToolRegistry", "ToolPermissionPolicy", "AgentService", "AgentClient", "AgentTeam", "HierarchicalTeam", "V1ChainTeam", "StatefulChainTeam", "VERSION",
 ]

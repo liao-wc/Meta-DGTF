@@ -5,8 +5,8 @@ from pathlib import Path
 
 from meta_dgtf_agent.runtime import DryRunExecutor
 from meta_dgtf_agent.service import AgentService
-from meta_dgtf_agent.team import (AgentTeam, HierarchicalTeam, V1ChainTeam,
-                                 phase_plan)
+from meta_dgtf_agent.team import (AgentTeam, HierarchicalTeam, StatefulChainTeam,
+                                 V1ChainTeam, phase_plan)
 
 
 class TestTeam(unittest.TestCase):
@@ -23,6 +23,53 @@ class TestTeam(unittest.TestCase):
         self.assertEqual(out["failed"], 0)
         for name in ("a", "b"):
             self.assertEqual(out["agents"][name]["report"]["status"], "done")
+
+    def test_stateful_skip(self):
+        class Rec:
+            def __init__(self):
+                self.calls = []
+
+            def execute(self, step, state):
+                from meta_dgtf_agent.contracts import StepResult
+                self.calls.append(step.step_id)
+                return StepResult(step.step_id, True, summary="ok", data={})
+
+        ex = Rec()
+        team = StatefulChainTeam({p: ex for p in ("0", "1", "both", "all")})
+        out = team.run("状态机跳过测试")
+        self.assertEqual(out["chain_order"], ["0", "1"])
+        self.assertEqual([s["step_id"] for s in out["total"]["steps"]], ["0", "1"])
+        self.assertEqual(out["state_machine"]["executed"], ["0", "1"])
+        self.assertTrue(any(x["action"] == "skip" for x in out["state_machine"]["trace"]))
+
+    def test_stateful_tension_and_reentry(self):
+        class Rec:
+            def __init__(self, phase):
+                self.phase = phase
+                self.calls = 0
+
+            def execute(self, step, state):
+                from meta_dgtf_agent.contracts import StepResult
+                self.calls += 1
+                data = {}
+                if self.phase == "0":
+                    data = {"suspensions": ["u1"], "threads": ["t1"],
+                            "candidates": ["c1"]}
+                elif self.phase == "1":
+                    data = {"candidates": [{"id": "Q1", "answer": "a"}]}
+                elif self.phase == "both":
+                    data = {"threads": ["t1"], "candidates": ["c1"]}
+                elif self.phase == "all":
+                    data = {"actions": ["act1"], "decision": "keep"}
+                return StepResult(step.step_id, True, summary="ok", data=data)
+
+        ex = {p: Rec(p) for p in ("0", "1", "both", "all")}
+        out = StatefulChainTeam(ex).run("状态机张力测试")
+        self.assertEqual(out["chain_order"][:3], ["0", "1", "both"])
+        self.assertIn("all", out["chain_order"])
+        self.assertIn("0", out["chain_order"][3:])
+        self.assertIn("all", out["state_machine"]["executed"])
+        self.assertTrue(out["state_machine"]["state"]["tension_seen"])
 
     def test_v1_chain_team(self):
         calls = []
