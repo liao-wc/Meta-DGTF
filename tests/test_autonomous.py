@@ -127,6 +127,28 @@ class TestAutonomous(unittest.TestCase):
         self.assertTrue(tools.call("move_file", {"src": "sub/b.txt", "dst": "c.txt"})["ok"])
         self.assertTrue((root / "c.txt").is_file())
 
+    def test_delegate_task(self):
+        from types import SimpleNamespace
+        from meta_dgtf_agent.autonomous import AutonomousPhaseExecutor
+        root = Path(tempfile.mkdtemp())
+        (root / "x.txt").write_text("hi", encoding="utf-8")
+        tools = WorkspaceTools(root, "read-only")
+        class FakeLLM:
+            def __init__(self):
+                self.total_tokens = 0
+                self.total_calls = 0
+            def chat(self, messages, **kw):
+                self.total_calls += 1
+                if self.total_calls == 1:
+                    return SimpleNamespace(content="", tool_calls=[SimpleNamespace(
+                        id="c1", function=SimpleNamespace(name="list_files",
+                                                          arguments='{"limit":5}'))])
+                return SimpleNamespace(content="子任务完成", tool_calls=[])
+        ex = AutonomousPhaseExecutor(FakeLLM(), tools, "task", lambda ev: None)
+        out = ex._delegate_task({"task": "看看文件", "max_steps": 2})
+        self.assertTrue(out["ok"])
+        self.assertIn("子任务完成", out["output"])
+
     def test_parallel_research(self):
         from types import SimpleNamespace
         class FakeLLM:
