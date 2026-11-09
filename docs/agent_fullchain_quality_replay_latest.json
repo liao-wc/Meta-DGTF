@@ -1,0 +1,13 @@
+{
+ "schema": "meta_dgtf_agent.fullchain_quality_replay.v1",
+ "ts": "2026-11-10T08:01:00+08:00",
+ "total_packed": 128,
+ "raw_ready": 12,
+ "process_ready": 40,
+ "ready": 10,
+ "verified": 1,
+ "ready_but_process_false": 0,
+ "layer1_citations_positive": 53,
+ "result": "REPLAYED",
+ "note": "离线质量回放；ready=10/128，verified=1/128，真实全链质量仍是缺口。"
+}
