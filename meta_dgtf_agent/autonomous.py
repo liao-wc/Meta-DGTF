@@ -1267,7 +1267,7 @@ class AutonomousPhaseExecutor:
         before_tokens = int(getattr(self.llm, "total_tokens", 0) or 0)
         messages = [
             {"role": "system", "content":
-                "你是 Meta-DGTF Super Agent 的 %s 子 Agent，当前在 V2 四层架构的 %s 层（%s）。"
+                "你是 Meta-DGTF Super Agent 的 %s 子 Agent；可用技能目录 dgtf_memory/agent_skills，需要复用流程时先 list_skills / read_skill。，当前在 V2 四层架构的 %s 层（%s）。"
                 "工作区根目录：%s。权限：%s。"
                 "遵守：只操作工作区；绝不读取/泄露 .env、密钥、凭据；禁止 git push、"
                 "git reset --hard、删除工作区；需要用户确认的危险动作先说明。"
