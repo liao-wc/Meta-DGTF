@@ -7,6 +7,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c =>
 let dshMode = false;
 let dshViewActive = false;  // 只有显式发起/打开 DSH 会话后才切进 DSH 视图
 let dgtfAgentViewActive = false;  // DGTF-Agent 结果占用对话展开页时，普通任务轮询不得覆盖
+let dgtfAgentMode = false;        // 选中后：输入问题 → 发送才运行
 let dgtfAgentCfgLoaded = false;
 let dgtfAgentBusy = false;
 let dgtfAgentCfg = {backend: 'dry', rounds: 1, max_tokens: 80000, max_wall_seconds: 300};
@@ -1686,6 +1687,7 @@ function renderDgtfAgentResult(question, d) {
 
 async function startDgtfAgentRun(question) {
   question = String(question || '').trim();
+  setDgtfAgentMode(false);
   if (!question) { alert('请先输入问题'); return; }
   if (dgtfAgentBusy) return;
   dgtfAgentBusy = true;
@@ -2015,8 +2017,27 @@ function stopWhisper() {
 }
 
 
+function setDgtfAgentMode(on) {
+  dgtfAgentMode = !!on;
+  const p = $('#pill-dgtf-agent');
+  if (p) p.classList.toggle('on', dgtfAgentMode);
+  const q = $('#question');
+  if (dgtfAgentMode) {
+    if (dshMode) toggleDshMode(false);
+    agentTaskMode = false;
+    if (q) applyPlaceholder('DGTF-Agent：输入问题后按回车/发送键运行（结果展开在当前对话页）', false);
+  } else if (!dshMode) {
+    if (q) applyPlaceholder(Q_PLACEHOLDER, false);
+  }
+}
+
 function toggleDshMode(on) {
-  if (on) dgtfAgentViewActive = false;
+  if (on) {
+    dgtfAgentViewActive = false;
+    dgtfAgentMode = false;
+    const p = document.querySelector('#pill-dgtf-agent');
+    if (p) p.classList.remove('on');
+  }
   dshMode = !!on;
   const p = document.querySelector('#pill-dsh');
   const q = document.querySelector('#question');
@@ -2791,6 +2812,10 @@ async function startRun() {
   logFollow = true;
   const question = $('#question').value.trim();
   if (!question) { alert('请先输入问题'); return; }
+  if (dgtfAgentMode) {
+    setDgtfAgentMode(false);
+    return startDgtfAgentRun(question);
+  }
   if (dshMode) {
     const _dshTask = dshTaskWithAttachments(question);
     if (dshConversation && dshConversation.external !== 'dsh-current') {
@@ -4942,6 +4967,7 @@ function newChat() {
      Meta-DGTF 与 DSH 的原对话分别保留在任务历史 / DSH 会话库里，可随时回溯。 */
   chatMode = 'live'; activeChat = null; followLatest = false;
   dgtfAgentViewActive = false;
+  setDgtfAgentMode(false);
   logFollow = true;
   archivedTask = null;
   archiveLanes = { text: {}, stats: {}, meta: {} };
@@ -8071,8 +8097,7 @@ initDgtfAgentConfig();
   });
   const _dgtfPill = $('#pill-dgtf-agent');
   if (_dgtfPill) _dgtfPill.addEventListener('click', () => {
-    const q = $('#question');
-    startDgtfAgentRun(q ? q.value : '');
+    setDgtfAgentMode(!dgtfAgentMode);
   });
   const _dshNew = $('#dsh-new-session');
   if (_dshNew) _dshNew.addEventListener('click', () => {

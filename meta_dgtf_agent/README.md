@@ -175,7 +175,7 @@ POST /api/agent/team/run
 ~~~
 
 App 侧桥接：dgtf_app/agent_console.py。
-输入框旁 DGTF-Agent 按钮触发，结果显示在 App 对话展开页内；
+点选输入框旁 DGTF-Agent 按钮后，再输入问题并发送；结果显示在 App 对话展开页内；
 Agent 面板提供 DGTF-Agent 配置按钮；不再提供独立控制台。
 v2 后端由 v2_team_runner.py 在独立子进程运行，避免与主 dgtf_v2 冲突。
 
