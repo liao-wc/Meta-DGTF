@@ -596,6 +596,26 @@ function fmtTime(ts) {
      并把用户正在往上翻的滚动位置强行拉到底。 */
 const LANE_NAMES = ['修行', '研究', '对撞', '元'];
 const lanes = { tid: null, text: {}, stats: {}, meta: {}, head: '' };
+let activeLayer = '';
+
+/* 读数台头部四灯：默认绿；当前执行层蓝；只在读数台页可见。 */
+function syncLayerLightsVisibility() {
+  const box = $('#layer-lights');
+  if (!box) return;
+  const sheet = $('#sheet');
+  const dash = $('#dash-stats');
+  box.hidden = !(sheet && !sheet.classList.contains('hidden')
+                 && dash && dash.classList.contains('active'));
+}
+function setLayerLights(entry) {
+  activeLayer = String(entry || '');
+  const box = $('#layer-lights');
+  if (!box) return;
+  box.querySelectorAll('.ll').forEach(function (el) {
+    el.classList.toggle('on', String(el.dataset.entry || '') === activeLayer);
+  });
+  syncLayerLightsVisibility();
+}
 
 /* ── 「历史对话」：当前在看哪一次会话 ────────────────────────────
    chatMode: 'live'   —— 内存里的任务，日志实时跟随；
@@ -1355,13 +1375,14 @@ function renderMeta() {
 }
 
 async function pollLanes() {
-  if (chatMode === 'archive') return;      // 看归档会话：不跟实时
+  if (chatMode === 'archive') { setLayerLights(''); return; }      // 看归档会话：不跟实时
   const ids = Object.keys(taskData);
   if (!ids.length) {
     if (lanes.tid !== null) {
       lanes.tid = null; lanes.text = {}; lanes.meta = {};
       renderTasks(); renderMeta();
     }
+    setLayerLights('');
     return;
   }
   const tid = currentTaskId();
@@ -1377,6 +1398,7 @@ async function pollLanes() {
     lanes.head = r.head || (r.layers || {})['__head__'] || '';
     lanes.stats = r.stats || {};
     lanes.meta = { started_at: r.started_at, tok: r.tok, balance: r.balance };
+    setLayerLights(r.active_layer || '');
     renderTasks();
     renderMeta();
   } catch (_) { /* 忽略 */ }
@@ -5060,6 +5082,7 @@ function openSheet(key) {
   document.querySelectorAll('#sheet .sheet-page').forEach(p => {
     p.classList.toggle('active', p.id === key);
   });
+  syncLayerLightsVisibility();
   const t = $('#sheet-title');
   if (t) t.textContent = SHEET_TITLES[key] || key;
   /* ★ R28：标题旁只显示**当前这一页**的描述（计数 / 更新时间 / 说明） */
@@ -5265,6 +5288,7 @@ function closeSheet() {
   }
   sheet.classList.add('hidden');
   document.body.classList.remove('panel-open');
+  syncLayerLightsVisibility();
   /* ★ R27：面板是「从抽屉点进来的」，关掉它就把抽屉**弹回原位**。 */
   if (sheetFromDrawer) { sheetFromDrawer = false; openDrawer(); }
 }
