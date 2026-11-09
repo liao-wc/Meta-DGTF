@@ -110,6 +110,18 @@ class TestAutonomous(unittest.TestCase):
         finally:
             tools.close()
 
+    def test_write_xlsx(self):
+        root = Path(tempfile.mkdtemp())
+        tools = WorkspaceTools(root, "workspace-write")
+        out = tools.call("write_xlsx", {"path": "out.xlsx",
+                                        "rows": [["Name", "Age"], ["Alice", 20]]})
+        self.assertTrue(out["ok"])
+        read = tools.call("read_xlsx", {"path": "out.xlsx"})
+        self.assertTrue(read["ok"])
+        self.assertIn("Name", read["output"])
+        self.assertIn("Alice", read["output"])
+        self.assertIn("20", read["output"])
+
     def test_write_docx(self):
         root = Path(tempfile.mkdtemp())
         tools = WorkspaceTools(root, "workspace-write")
