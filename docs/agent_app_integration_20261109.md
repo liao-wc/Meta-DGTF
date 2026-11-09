@@ -28,15 +28,17 @@ POST /api/agent/autonomous/stream
 3. 按回车 / 发送键运行，App 展开对话页。
 4. 默认 autonomous 模式：四层状态机 + LLM 工具循环，过程（阶段/工具调用/工具结果/最后答案）实时流入对话页。
 5. 配置可切回 team 模式（四子 Agent 单轮团队）。
-4. 结果直接显示：
-   - 状态 / 停止原因
-   - 执行层 / 跳过层
-   - 总 Agent 汇总答案
-   - 各层摘要
-   - 完整 Agent JSON（折叠）
-5. Agent 面板 → DGTF-Agent 配置：
+6. 结果直接显示：
+   - 阶段进度（0/1/both/all）
+   - 工具调用与工具结果
+   - 最终答案
+   - 完整 JSON（team 模式）
+7. Agent 面板 → DGTF-Agent 配置：
+   - 模式 autonomous / team
    - dry / v2 后端
-   - rounds 1–6
+   - 权限 read-only / workspace-write / danger-full-access
+   - 最大步数
+   - team 轮次 1–6
    - token 上限
    - 墙钟上限（秒）
 
@@ -62,10 +64,13 @@ v2 后端走独立子进程：
 ~~~text
 App
 → dgtf_app/agent_console.py
-→ meta_dgtf_agent/v2_team_runner.py
+→ meta_dgtf_agent/autonomous_runner.py（自主模式）
 → meta_dgtf_agent/_engine/dgtf_v2（独立 V2 运行时）
 → V2LLM
-→ StatefulChainTeam
+→ V2 四层状态机 + LLM 工具循环
+
+team 模式：
+→ meta_dgtf_agent/v2_team_runner.py → StatefulChainTeam
 ~~~
 
 这样避免 App 进程与主 dgtf_v2 的模块缓存冲突，也不把 V2 execution plane 接管回主链。
@@ -88,19 +93,30 @@ App
 
 ~~~text
 python -m unittest dgtf_app.test_agent_console -v
-3 tests OK
+4 tests OK
 ~~~
 
 ### App 入口
 
 ~~~text
 GET /api/health             200
-GET /api/agent/team/health  200 version=V0.1.22
+GET /api/agent/team/health  200 version=V0.2.0
 GET /api/agent/config       200
 GET /                       200 含 pill-dgtf-agent 与 dgtf-agent-config-btn
 ~~~
 
-### dry
+### dry autonomous
+
+~~~text
+POST /api/agent/autonomous/stream {backend: dry}
+→ NDJSON 事件流
+→ start / phase / tool_call / tool_result / text / final / done
+→ 阶段 0/1/both/all 全部出现
+→ 工具 list_files / read_file 可见
+→ status done
+~~~
+
+### dry team
 
 ~~~text
 POST /api/agent/team/run {backend: dry, rounds: 2}
@@ -109,14 +125,16 @@ POST /api/agent/team/run {backend: dry, rounds: 2}
 → steps 4
 ~~~
 
-### 真实 v2
+### 真实 v2 autonomous
 
 ~~~text
-POST /api/agent/team/run {backend: v2, question: 1+1等于几？}
-→ status done
-→ chain_order 0 / 1
-→ calls 2 / tokens 457
-→ answer 标准算术下答案为 2
+autonomous_runner --backend v2 --permission workspace-write
+任务：读取 README.md，用一句话告诉我这个项目当前版本和用途
+→ 四层状态机全部执行
+→ 工具调用：list_files / read_file / run_shell
+→ 最终答案：V2.4.1 / 单文件四层螺旋推理引擎 + 本地 Web 工作台
+→ 事件 50 条
+→ 约 32751 tokens（单次上限内；实际成本以模型计费为准）
 ~~~
 
 ## 独立验收
@@ -156,7 +174,10 @@ python scripts/sync_agent_engine_snapshot.py
 
 ## 已知限制
 
-- App 控制台为同步请求；真实 v2 可能等待数十秒。
+- App 自主 Agent 使用流式请求；team 模式仍是同步请求。
+- 自主 Agent 默认 dry，真实 v2 会产生 LLM 成本。
+- 自主模式暂不支持中途取消/恢复 UI；工具权限仅限工作区与基础命令。
+- 尚未达到 DSH 的完整多轮会话、审批 UI、浏览器自动化与全量工具生态。
 - 状态机无张力时会跳过 both/all，这是 V1 式门控行为，不是失败。
 - 控制台不接管 App 原有 V1 任务链，也不改写 App 任务产物。
 - 不在本接入中自动发版或 push。

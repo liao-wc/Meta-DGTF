@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "dgtf_app"))
 
-from agent_console import health, run_team  # noqa: E402
+from agent_console import health, run_team, stream_autonomous  # noqa: E402
 
 
 class TestAgentConsole(unittest.TestCase):
@@ -22,6 +22,18 @@ class TestAgentConsole(unittest.TestCase):
         self.assertEqual(out["schema"], "meta_dgtf_app.agent_console.v1")
         self.assertEqual(out["team"]["total"]["status"], "done")
         self.assertEqual(out["team"]["chain_order"], ["0", "1"])
+
+    def test_dry_autonomous_stream(self):
+        cfg = {"backend": "dry", "permission": "workspace-write",
+               "max_steps": 8, "max_tokens": 80000, "max_wall_seconds": 120}
+        events = list(stream_autonomous("检查工作区", cfg))
+        types = [e.get("type") for e in events]
+        self.assertIn("start", types)
+        self.assertIn("tool_call", types)
+        self.assertIn("final", types)
+        self.assertIn("done", types)
+        done = [e for e in events if e.get("type") == "done"][-1]
+        self.assertTrue(done.get("ok"))
 
     def test_empty_question(self):
         with self.assertRaises(ValueError):
