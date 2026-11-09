@@ -1,0 +1,11 @@
+{
+ "servers": {
+  "sample": {
+   "command": [
+    "python",
+    "D:\\Meta-DGTF-道生三阶模型\\scripts\\mcp_sampling_server.py"
+   ],
+   "cwd": "D:\\Meta-DGTF-道生三阶模型"
+  }
+ }
+}
