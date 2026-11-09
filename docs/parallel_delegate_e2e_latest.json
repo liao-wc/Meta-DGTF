@@ -1,0 +1,21 @@
+{
+ "schema": "meta_dgtf_agent.parallel_delegate_e2e.v1",
+ "ts": "2026-11-09T18:35:00+08:00",
+ "backend": "v2",
+ "model": "deepseek-flash",
+ "tasks": [
+  "用一句话回答 1+1 等于几",
+  "用一句话回答 2+2 等于几",
+  "用一句话回答 3+3 等于几"
+ ],
+ "outputs": [
+  "1+1 等于 2。",
+  "2+2 等于 4。",
+  "3+3 等于 6。"
+ ],
+ "count": 3,
+ "calls": 3,
+ "tokens": 9831,
+ "result": "PASS",
+ "note": "真实 V2LLM 并发调用 3 个子 Agent，全部返回正确答案；共享 LLM 实例未崩溃。"
+}
