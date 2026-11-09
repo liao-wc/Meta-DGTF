@@ -2913,6 +2913,25 @@ def run_dry(task, tools, emit):
           "events": 9, "tokens": 0, "backend": "dry"})
 
 
+def _review_is_negative(text):
+    """Only explicit negative verdicts block; positive reviews often contain 未发现/未明确."""
+    t = str(text or "").strip()
+    if not t:
+        return False
+    strong = ("复核未通过", "不通过", "未通过", "任务未完成", "未完成关键",
+              "关键步骤缺失", "存在关键遗漏", "未执行关键", "无法证明完成",
+              "建议阻断", "不建议通过", "复核失败")
+    if any(x in t for x in strong):
+        return True
+    # “未完成”单独出现时，排除“并非未完成 / 不存在未完成”等否定语境
+    if "未完成" in t:
+        for prefix in ("并非", "不是", "不存在", "没有", "无"):
+            if prefix + "未完成" in t:
+                return False
+        return True
+    return False
+
+
 def run_autonomous(task, llm, root, emit, permission="workspace-write",
                    max_steps=8, max_tokens=0, max_wall_seconds=0.0,
                    max_tool_steps=6, history=None, memory='', search_fn=None, self_review=True, external_tools=None, model='', backup_dir='', instructions='', checkpoint_path='', resume=False,
@@ -3077,10 +3096,8 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
                 emit({"type": "retry", "phase": "write", "text": "自动重试产生文件变更，已恢复成功。"})
         except Exception as _exc:  # noqa: BLE001
             emit({"type": "retry", "phase": "write", "text": "自动重试失败：%s: %s" % (type(_exc).__name__, _exc)})
-    _review_neg = ("未完成", "没有看到", "未执行", "无法证明", "关键步骤缺失",
-                   "未提供", "没有执行", "未发生")
     review_blocked = False
-    if review and any(m in review for m in _review_neg):
+    if review and _review_is_negative(review):
         status = "blocked"
         review_blocked = True
         total["status"] = "blocked"
