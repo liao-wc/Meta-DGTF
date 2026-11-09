@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.4.44">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.4.44">
-<link rel="stylesheet" href="/static/style.css?v=2.4.44">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.4.47">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.4.47">
+<link rel="stylesheet" href="/static/style.css?v=2.4.47">
 </head>
 <body class="stage-empty">
 
@@ -443,6 +443,19 @@
         <button id="dgtf-agent-git" class="ghost" data-tip="查看工作区 Git 状态与最近提交">Git</button>
         <button id="dgtf-agent-schedules" class="ghost" data-tip="查看/新增/删除 Super Agent 定时任务">定时</button>
         <label class="pill mock-pill" data-tip="危险：定时任务以 v2/workspace-write 执行，需确认"><input type="checkbox" id="dgtf-agent-schedule-unsafe"> 定时写</label>
+        <button id="dgtf-agent-shell-live" class="ghost" data-tip="打开持久 PowerShell 会话">交互</button>
+        <div id="dgtf-shell-panel" class="hidden" style="width:100%;margin-top:8px">
+          <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px">
+            <button id="dgtf-shell-open" class="ghost">打开持久终端</button>
+            <button id="dgtf-shell-close" class="ghost">关闭</button>
+            <span id="dgtf-shell-status" class="muted"></span>
+          </div>
+          <pre id="dgtf-shell-out" style="max-height:200px;overflow:auto;background:#0f1115;color:#dfe6e9;padding:8px;border-radius:6px;font-size:12px;white-space:pre-wrap"></pre>
+          <div style="display:flex;gap:6px;margin-top:6px">
+            <input id="dgtf-shell-input" class="pill" style="flex:1" placeholder="PowerShell 命令">
+            <button id="dgtf-shell-send" class="ghost">发送</button>
+          </div>
+        </div>
         <button id="dgtf-agent-shell" class="ghost" data-tip="在本地工作区执行一条 PowerShell 命令">终端</button>
         <button id="dgtf-agent-export-trace" class="ghost" data-tip="导出选中会话最近一次运行事件 JSON">导出轨迹</button>
         <button id="dgtf-agent-skills" class="ghost" data-tip="查看 Super Agent 可用技能">技能</button>
@@ -711,6 +724,6 @@
 
 
 
-<script src="/static/app.js?v=2.4.44"></script>
+<script src="/static/app.js?v=2.4.47"></script>
 </body>
 </html>
