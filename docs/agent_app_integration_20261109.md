@@ -197,7 +197,7 @@ App 配置 →「运行中」→ GET /api/agent/active：返回当前 Super Agen
 
 ## 运行统计
 
-App 配置 →「统计」→ GET /api/agent/stats：最近 50 次运行的 done/blocked/tokens/calls/cache_hits/cache_rate/cache_by_tool 与最近任务列表。真实 App MCP 任务 2.4.1 已验证（docs/cache_report_e2e_latest.json）。max_chars 归一后真实任务 cache_hits=2，cache_by_tool={"mcp__fs__read_file":2}（docs/mcp_cache_normalized_e2e_latest.json）。
+App 配置 →「统计」→ GET /api/agent/stats：最近 50 次运行的 done/blocked/tokens/calls/cache_hits/cache_rate/cache_by_tool 与最近任务列表。真实 App MCP 任务 2.4.1 已验证（docs/cache_report_e2e_latest.json）。max_chars 归一后真实任务 cache_hits=2，cache_by_tool={"mcp__fs__read_file":2}（docs/mcp_cache_normalized_e2e_latest.json）。证据复用提示后同类任务 calls=5/cache_hits=2/tokens=19357，三阶段读取（docs/evidence_reuse_e2e_latest.json）。
 
 ## 变更图片预览
 

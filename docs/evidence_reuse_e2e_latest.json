@@ -1,0 +1,29 @@
+{
+ "events": 29,
+ "done": {
+  "ok": true,
+  "status": "done",
+  "tokens": 19357,
+  "calls": 5,
+  "cache_hits": 2
+ },
+ "tools": [
+  [
+   "0",
+   "mcp__fs__read_file",
+   false
+  ],
+  [
+   "1",
+   "mcp__fs__read_file",
+   true
+  ],
+  [
+   "both",
+   "mcp__fs__read_file",
+   true
+  ]
+ ],
+ "final": "2.4.1",
+ "result": "PASS"
+}
