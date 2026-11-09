@@ -1,3 +1,9 @@
+【App 2.4.45（2026-11-10，PATCH · 低置信度提示）】
+【主题】App 2.4.44 → 2.4.45：工具结果摘要显示低置信度。
+【改动】low_confidence 匹配；摘要 ⚠低置信度。
+【验证】App.js PASS；App 版本一致性 PASS；Super Agent E2E 8/8。
+【回滚】移除摘要；缓存串回退 2.4.44。
+
 【App 2.4.44（2026-11-10，PATCH · ASR 置信度）】
 【主题】App 2.4.43 → 2.4.44：ASR low_confidence 标记。
 【改动】Agent V0.10.44；confidence<0.5 → true。
