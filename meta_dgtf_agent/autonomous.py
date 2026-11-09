@@ -1775,8 +1775,10 @@ class WorkspaceTools:
             data = json.loads(raw.splitlines()[-1])
             if not data.get("ok"):
                 return {"ok": False, "error": str(data.get("error") or "asr_failed")}
+            _conf = float(data.get("confidence") or 0.0)
             return {"ok": True, "output": str(data.get("text") or ""),
-                    "confidence": data.get("confidence"), "lang": lang}
+                    "confidence": _conf, "low_confidence": _conf < 0.5,
+                    "lang": lang}
         except Exception as exc:  # noqa: BLE001
             return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
 
