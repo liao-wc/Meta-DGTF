@@ -116,6 +116,15 @@ python scripts/agent_app_live_check.py --base https://127.0.0.1:8765 --v2
 
 自检只读检查 health / /agent / 入口 / CSRF / dry 团队；加 --v2 才产生真实 LLM 调用。
 
+## 独立验收
+
+- 主仓集成提交 00a2796（当前已是祖先）；运行时主仓 HEAD 为 260dd95。
+- app-chain 独立验收 task-4：5/5 PASS，0 FAIL。
+  - 页面 / API / 单元测试 / V1 隔离 / Agent V0.1.22 全部 PASS。
+  - /agent 页面 9824 bytes；dry rounds=2 得到 0/1/0/1，steps=4，done。
+  - 无口令访问 401；空题 400。
+- 真实 v2 验收：正式 App https://127.0.0.1:8765 返回 status=done、chain 0/1、calls 2、tokens 457。
+
 ## Agent 引擎快照同步
 
 App 的 v2 后端使用隔离快照：
