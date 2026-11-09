@@ -324,6 +324,13 @@ class WorkspaceTools:
                 "parameters": {"type": "object", "properties": {
                     "path": {"type": "string", "description": "相对路径，默认 screenshot.png"}}}}},
             {"type": "function", "function": {
+                "name": "sqlite_query", "description": "对 SQLite 文件执行只读 SELECT 查询",
+                "parameters": {"type": "object", "properties": {
+                    "path": {"type": "string"},
+                    "sql": {"type": "string"},
+                    "limit": {"type": "integer", "description": "最多返回行数，默认 100"}},
+                    "required": ["path", "sql"]}}},
+            {"type": "function", "function": {
                 "name": "read_audio", "description": "读取 WAV 音频元数据（时长/采样率/声道）",
                 "parameters": {"type": "object", "properties": {
                     "path": {"type": "string"}}, "required": ["path"]}}},
@@ -559,6 +566,8 @@ class WorkspaceTools:
                 return self._clipboard_write(args)
             if name == "screenshot":
                 return self._screenshot(args)
+            if name == "sqlite_query":
+                return self._sqlite_query(args)
             if name == "read_audio":
                 return self._read_audio(args)
             if name == "read_image":
@@ -1116,6 +1125,31 @@ class WorkspaceTools:
         return {"ok": True, "output": "screenshot saved",
                 "path": str(p.relative_to(self.root)).replace("\\", "/"),
                 "bytes": p.stat().st_size}
+
+    def _sqlite_query(self, args):
+        import sqlite3
+        p = self._safe(args.get("path") or "")
+        if not p.is_file():
+            return {"ok": False, "error": "not_a_file"}
+        sql = str(args.get("sql") or "").strip()
+        if not re.match(r"^(select|with|pragma|explain)\b", sql, re.I):
+            return {"ok": False, "error": "only_readonly_select"}
+        try:
+            limit = max(1, min(500, int(args.get("limit") or 100)))
+        except (TypeError, ValueError):
+            limit = 100
+        try:
+            con = sqlite3.connect("file:%s?mode=ro" % p.as_posix(), uri=True)
+            try:
+                cur = con.execute(sql)
+                cols = [d[0] for d in (cur.description or [])]
+                rows = cur.fetchmany(limit)
+                return {"ok": True, "columns": cols,
+                        "output": [list(r) for r in rows], "count": len(rows)}
+            finally:
+                con.close()
+        except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
 
     def _read_audio(self, args):
         import wave
