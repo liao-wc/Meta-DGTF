@@ -223,7 +223,7 @@ meta_dgtf_agent/
 ## 测试
 
 ~~~text
-45 tests PASS
+44 tests PASS
 App 自主流 E2E：8/8 PASS
 App 接入：PASS（dry + 真实 V2）
 真实 V2 团队多轮：PASS（2 轮 / 4 calls / 961 tokens）
