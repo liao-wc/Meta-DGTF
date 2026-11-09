@@ -1,0 +1,114 @@
+# Meta-DGTF-Agent 接入 App（2026-11-09）
+
+## 结论
+
+App 2.4.1 已增加独立 Agent 控制台入口：
+
+~~~text
+GET  /agent
+GET  /api/agent/team/health
+POST /api/agent/team/run
+~~~
+
+控制台使用四子 Agent + 总 Agent 的 V1 式状态机，支持：
+
+~~~text
+0 / 1 / both / all
+目标路线 / 子路线
+父帧 / 子帧
+skip / jump / reentry
+checkpoint / resume
+synthesis
+dry / v2 两个后端
+~~~
+
+## 隔离边界
+
+~~~text
+App 现有 V1 任务链：不动
+dgtf_engine 主 V2 调度：不动
+scheduler.v2.enabled：仍为 false
+execution_plane：仍为 off
+~~~
+
+Agent 代码位于根目录：
+
+~~~text
+meta_dgtf_agent/
+~~~
+
+v2 后端走独立子进程：
+
+~~~text
+App
+→ dgtf_app/agent_console.py
+→ meta_dgtf_agent/v2_team_runner.py
+→ meta_dgtf_agent/_engine/dgtf_v2（独立 V2 运行时）
+→ V2LLM
+→ StatefulChainTeam
+~~~
+
+这样避免 App 进程与主 dgtf_v2 的模块缓存冲突，也不把 V2 execution plane 接管回主链。
+
+## 页面与入口
+
+- App Agent 面板工具栏：Agent Team 控制台 ↗
+- 直接地址：/agent
+- 控制台页面：dgtf_app/static/agent.html
+- 桥接层：dgtf_app/agent_console.py
+- 路由：dgtf_app/server.py
+
+## 成本与安全
+
+- 默认 dry 后端；v2 需显式选择。
+- App 桥接默认单次上限：
+  - DGTF_AGENT_MAX_TOKENS=80000
+  - DGTF_AGENT_MAX_WALL=300
+- v2 子进程上限为 max_wall + 180s 外部超时。
+- v2 调用串行化。
+- 沿用 App 的访问口令 / Origin / CSRF 鉴权。
+- 不读取密钥值，只检查本机 .env 是否配置。
+
+## 验证记录
+
+### 单元
+
+~~~text
+python -m unittest dgtf_app.test_agent_console -v
+3 tests OK
+~~~
+
+### App 路由
+
+~~~text
+GET /api/health             200
+GET /api/agent/team/health  200 version=V0.1.22
+GET /agent                  200 9440 bytes
+GET /                       200 含 agent-team-open
+~~~
+
+### dry
+
+~~~text
+POST /api/agent/team/run {backend: dry, rounds: 2}
+→ status done
+→ chain_order 0 / 1 / 0 / 1
+→ steps 4
+~~~
+
+### 真实 v2
+
+~~~text
+POST /api/agent/team/run {backend: v2, question: 1+1等于几？}
+→ status done
+→ chain_order 0 / 1
+→ calls 2 / tokens 505
+→ answer 标准算术下答案为 2
+~~~
+
+## 已知限制
+
+- App 控制台为同步请求；真实 v2 可能等待数十秒。
+- 状态机无张力时会跳过 both/all，这是 V1 式门控行为，不是失败。
+- 控制台不接管 App 原有 V1 任务链，也不改写 App 任务产物。
+- 不在本接入中自动发版或 push。

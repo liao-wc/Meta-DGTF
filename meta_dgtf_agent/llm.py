@@ -1,0 +1,44 @@
+# -*- coding: utf-8 -*-
+"""OpenAI-compatible LLM client：真实 LLM 注入点，不在导入时联网。"""
+from __future__ import annotations
+
+import json
+import os
+import urllib.request
+
+
+class OpenAICompatibleClient:
+    def __init__(self, base_url: str | None = None, model: str = "deepseek-chat",
+                 api_key_env: str = "DEEPSEEK_API_KEY", timeout: float = 120.0):
+        self.base_url = (base_url or os.getenv("DGTF_LLM_BASE_URL")
+                         or "https://api.deepseek.com/v1").rstrip("/")
+        self.model = model
+        self.api_key_env = api_key_env
+        self.timeout = float(timeout)
+
+    @property
+    def url(self) -> str:
+        return self.base_url + "/chat/completions"
+
+    def body(self, system: str, user: str, json_mode: bool = False) -> dict:
+        b = {"model": self.model,
+             "messages": [{"role": "system", "content": system},
+                          {"role": "user", "content": user}],
+             "temperature": 0.2}
+        if json_mode:
+            b["response_format"] = {"type": "json_object"}
+        return b
+
+    def complete(self, system: str, user: str, json_mode: bool = False) -> str:
+        key = os.getenv(self.api_key_env, "").strip()
+        if not key:
+            raise RuntimeError("LLM API key missing: " + self.api_key_env)
+        data = json.dumps(self.body(system, user, json_mode), ensure_ascii=False).encode("utf-8")
+        req = urllib.request.Request(
+            self.url, data=data,
+            headers={"Content-Type": "application/json",
+                     "Authorization": "Bearer " + key},
+            method="POST")
+        with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+            d = json.loads(resp.read().decode("utf-8", "replace"))
+        return str(((d.get("choices") or [{}])[0].get("message") or {}).get("content") or "")

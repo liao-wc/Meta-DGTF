@@ -1,0 +1,234 @@
+# Meta-DGTF-Agent（V0.1.22 App 接入 + V2 独立运行器）
+
+从 V2 完全体（commit 3a9241c）抽取的 Agent 认知内核。
+
+当前版本：V0.1.22
+
+后续版本：V0.1.23 → V0.1.24 → ……（SemVer 展示带 V）
+
+## 快速开始
+
+~~~bash
+cd D:\Meta-DGTF-道生三阶模型-Agent
+python -m unittest discover -s tests -v
+python -m meta_dgtf_agent --goal "如何理解创造与秩序的关系？"
+python evals/run_eval.py
+~~~
+
+## 两种后端
+
+dry-run：
+
+~~~bash
+python -m meta_dgtf_agent --serve --port 8790
+~~~
+
+真实 V2：
+
+~~~bash
+set DGTF_ENV_ROOT=D:\Meta-DGTF-道生三阶模型
+python -m meta_dgtf_agent --serve --backend v2 --port 8790
+~~~
+
+浏览器：
+
+~~~text
+http://127.0.0.1:8790/
+~~~
+
+## 页面能力
+
+~~~text
+目标输入
+四阶段灯 0 / 1 / both / all
+异步 submit / 实时轮询
+当前步骤灯变蓝
+待审批列表：批准 / 拒绝
+run / resume
+report JSON
+~~~
+
+## 审批闭环
+
+危险工具执行时：
+
+~~~text
+ToolStepExecutor
+→ ApprovalStore.request
+→ StepResult.requires_approval
+→ AgentKernel status=blocked
+→ job status=needs_approval
+→ Web/API 显示待审批
+→ approve
+→ 用 checkpoint resume
+~~~
+
+接口：
+
+~~~text
+GET  /approvals?status=pending
+GET  /approvals/<id>
+POST /approvals/<id>/approve
+POST /approvals/<id>/reject
+~~~
+
+客户端：
+
+~~~python
+from meta_dgtf_agent.client import AgentClient
+c = AgentClient("http://127.0.0.1:8790")
+c.approvals()
+c.decide("ap-...", True)
+~~~
+
+## HTTP
+
+~~~text
+GET  /health
+GET  /report
+GET  /jobs
+GET  /jobs/<id>
+GET  /approvals
+POST /run
+POST /resume
+POST /jobs
+POST /approvals/<id>/approve
+POST /approvals/<id>/reject
+~~~
+
+## 四子 Agent + 总 Agent
+
+~~~python
+from meta_dgtf_agent.team import HierarchicalTeam
+
+team = HierarchicalTeam.create(
+    {"0": ex0, "1": ex1, "both": ex_both, "all": ex_all},
+    total_executor,
+    ".agent_state/team",
+)
+out = team.run("问题")
+print(out["total_done"], out["phase_done"])
+~~~
+
+状态机 checkpoint / resume：
+
+~~~python
+from meta_dgtf_agent.team import StatefulChainTeam
+
+team = StatefulChainTeam(executors, checkpoint_path=".agent_state/chain.json")
+out1 = team.run("问题")          # max_steps 用尽时 blocked
+out2 = team.run("问题", resume=True)
+~~~
+
+目标路线 / 子路线 / 父子帧：
+
+~~~python
+from meta_dgtf_agent.team_state import TeamStateMachine
+
+sm = TeamStateMachine(target_route=["0", "1", "both", "all"])
+fid = sm.push_subroute(["0", "1"], "子路线")
+sm.pop_subroute("结束")
+print(sm.snapshot()["frames"])
+~~~
+
+V1 主链 + 状态机：
+
+~~~python
+from meta_dgtf_agent.team import StatefulChainTeam
+
+team = StatefulChainTeam({"0": ex0, "1": ex1,
+                          "both": ex_both, "all": ex_all})
+out = team.run("问题")
+print(out["chain_order"], out["state_machine"]["executed"])
+~~~
+
+V1 主链式多 Agent：
+
+~~~python
+from meta_dgtf_agent.team import V1ChainTeam
+
+team = V1ChainTeam({"0": ex0, "1": ex1,
+                    "both": ex_both, "all": ex_all})
+out = team.run("问题")
+print(out["chain_order"], out["total"]["status"])
+~~~
+
+同构多 Agent：
+
+~~~python
+from meta_dgtf_agent.team import AgentTeam
+
+agents = [("a", service_a), ("b", service_b)]
+out = AgentTeam(agents, max_workers=2).run("问题")
+print(out["done"], out["failed"])
+~~~
+
+## App 接入
+
+本包已接入主项目 App 2.4.1：
+
+~~~text
+GET  /agent
+GET  /api/agent/team/health
+POST /api/agent/team/run
+~~~
+
+App 侧桥接：dgtf_app/agent_console.py。
+v2 后端由 v2_team_runner.py 在独立子进程运行，避免与主 dgtf_v2 冲突。
+
+## 当前模块
+
+~~~text
+meta_dgtf_agent/
+├─ kernel.py         AgentKernel（on_step / approval block）
+├─ contracts.py      Agent 契约
+├─ scheduler.py      AgentPlan / Budget
+├─ state.py          AgentState + checkpoint
+├─ guards.py         Guard
+├─ memory.py         JsonlMemory
+├─ runtime.py        ToolRegistry / DryRunExecutor
+├─ executors.py      V2 / LLM / Tool
+├─ approvals.py      人工审批队列
+├─ composer.py       OutputComposer
+├─ llm.py            OpenAI-compatible client
+├─ sandbox.py        SafeToolRegistry / ToolPermissionPolicy
+├─ v2_loader.py      真实 V2StandaloneLayerExecutor
+├─ runtime_factory.py dry/v2 装配
+├─ service.py        AgentService
+├─ jobs.py           异步 Job
+├─ server.py         HTTP + Web
+├─ client.py         DSH/App 客户端
+├─ team.py           V1链式 / 状态机 / 四子+总 / 同构\n├─ team_state.py     状态机 + 目标路线 + 子路线 + 父子帧
+├─ synthesis.py      四子结果汇总 / 裁决
+├─ synthesis.py      四子结果汇总 / 裁决\n├─ scripts/smoke_stateful_v2.py 真实 V2 状态机 smoke
+├─ web/index.html    异步页面
+├─ adapters/
+├─ cli.py
+└─ __main__.py
+~~~
+
+## 测试
+
+~~~text
+42 tests PASS
+App 接入：PASS（dry + 真实 V2）
+真实 V2 团队多轮：PASS（2 轮 / 4 calls / 961 tokens）
+团队评测：3/3 PASS
+状态机 + 真实 V2：PASS（2 calls / 506 tokens）
+dry-run evals：3/3 PASS
+真实 V2 单层：PASS
+真实 Agent + V2 四阶段：PASS
+真实审批阻塞 / 批准 / resume：PASS
+审批通过自动 resume：PASS
+~~~
+
+## 边界
+
+~~~text
+不是通用 Agent 产品
+危险工具默认需要审批
+不绕过人工确认
+默认四阶段是 DGTF 认知骨架
+dry-run 不是真实推理
+真实 V2 需要 DGTF_ENV_ROOT 下的 API key
+~~~
