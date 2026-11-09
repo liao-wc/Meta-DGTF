@@ -54,6 +54,25 @@ class TestAgentConsole(unittest.TestCase):
         self.assertIn("dry Super Agent", hist[-1].get("final", ""))
         self.assertFalse(cancel_autonomous("no-such-session"))
 
+    def test_agent_stats_cache_by_tool(self):
+        import json
+        import tempfile
+        from unittest.mock import patch
+        import agent_console as ac
+        root = Path(tempfile.mkdtemp())
+        rows = [
+            {"type": "start", "task": "缓存测试"},
+            {"type": "tool_result", "tool": "mcp__fs__read_file", "cached": True},
+            {"type": "done", "status": "done", "tokens": 10, "calls": 1, "cache_hits": 1},
+        ]
+        (root / "s1.trace.ndjson").write_text(
+            "\n".join(json.dumps(x, ensure_ascii=False) for x in rows), encoding="utf-8")
+        with patch.object(ac, "SESSION_DIR", root):
+            out = ac.agent_stats(5)
+        self.assertTrue(out["ok"])
+        self.assertEqual(out["cache_hits"], 1)
+        self.assertEqual(out["cache_by_tool"].get("mcp__fs__read_file"), 1)
+
     def test_rollback_backups(self):
         import json as _json
         from agent_console import BACKUP_DIR, ROOT
