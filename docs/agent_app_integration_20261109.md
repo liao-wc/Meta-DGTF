@@ -191,6 +191,10 @@ Super Agent 配置 →「导出轨迹」→ 下载最近一次运行事件 JSON�
 
 parallel_delegate：并发工具型子 Agent（最多 4，支持 timeout_seconds 与单次重试）；真实 v2 并发 3 个子 Agent 已验证（calls=3/tokens=9831，证据 docs/parallel_delegate_e2e_latest.json）。delegate_task：把独立子任务交给可调用工具的子 Agent；parallel_research：最多 6 个并行研究子 Agent（不执行工具）。
 
+## 能力评测集
+
+scripts/super_agent_eval.py 覆盖文件/归档/图像/MCP/App 桥接，最近结果 11/11 PASS，证据 docs/super_agent_eval_latest.json。
+
 ## 检查点续跑
 
 真实 v2 验收：首轮在检查点写入后终止，次轮 --resume 从 1 层继续，未重复 0 层，最终答案正确。证据 docs/super_agent_resume_e2e_latest.json。
