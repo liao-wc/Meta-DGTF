@@ -1760,6 +1760,9 @@ function bindDgtfAgentSessions() {
   if (et) et.addEventListener('click', exportDgtfAgentTrace);
   const rs = $('#dgtf-agent-resume');
   if (rs) rs.addEventListener('click', resumeSuperAgent);
+  const nt = $('#dgtf-agent-notify');
+  if (nt) nt.addEventListener('click', toggleDgtfNotify);
+  updateDgtfNotifyButton();
   const sk = $('#dgtf-agent-skills');
   if (sk) sk.addEventListener('click', loadDgtfAgentSkills);
   const mcpTest = $('#dgtf-agent-mcp-test');
@@ -1943,6 +1946,7 @@ function autoEvent(ev, box, st) {
       box.appendChild(img);
     }
   } else if (ev.type === 'approval_required') {
+    notifyDgtfAgent('Super Agent 需要审批', (ev.tool || '') + ' ' + JSON.stringify(ev.args || {}).slice(0, 200));
     const row = document.createElement('div');
     row.className = 'rl-line';
     row.textContent = '⚠ 需要审批：' + (ev.tool || '') + ' ' + JSON.stringify(ev.args || {});
@@ -1965,6 +1969,7 @@ function autoEvent(ev, box, st) {
     autoAdd(box, 'rl-round', '最终复核');
     autoAdd(box, 'rl-line', ev.text || '');
   } else if (ev.type === 'final') {
+    notifyDgtfAgent('Super Agent 完成', (ev.status || 'done') + ' · tokens=' + (st.tokens || 0));
     st.final = String(ev.text || '');
     st.status = ev.status || st.status;
     const sum = document.createElement('div');
@@ -2184,6 +2189,35 @@ async function cancelDgtfAgent(st) {
   }
 }
 
+
+
+function dgtfNotifyOn() {
+  try { return localStorage.getItem('dgtf_agent_notify') === '1'; } catch (_) { return false; }
+}
+
+function updateDgtfNotifyButton() {
+  const b = $('#dgtf-agent-notify');
+  if (b) b.textContent = '通知：' + (dgtfNotifyOn() ? '开' : '关');
+}
+
+async function toggleDgtfNotify() {
+  if (!('Notification' in window)) { alert('当前浏览器不支持通知'); return; }
+  if (!dgtfNotifyOn()) {
+    const p = await Notification.requestPermission();
+    if (p !== 'granted') { alert('通知权限未开启'); return; }
+    try { localStorage.setItem('dgtf_agent_notify', '1'); } catch (_) {}
+  } else {
+    try { localStorage.setItem('dgtf_agent_notify', '0'); } catch (_) {}
+  }
+  updateDgtfNotifyButton();
+}
+
+function notifyDgtfAgent(title, body) {
+  try {
+    if (!dgtfNotifyOn() || !('Notification' in window) || Notification.permission !== 'granted') return;
+    new Notification(title, {body: String(body || '').slice(0, 240)});
+  } catch (_) {}
+}
 
 async function resumeSuperAgent() {
   const sel = $('#dgtf-agent-session');
