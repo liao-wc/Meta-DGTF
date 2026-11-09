@@ -341,8 +341,8 @@ class TestAutonomous(unittest.TestCase):
             total_tokens = 0
         ex = AutonomousPhaseExecutor(FakeLLM(), tools, "task", lambda ev: None)
         try:
-            a = ex._call_tool("read_file", {"path": "c.txt"})
-            b = ex._call_tool("read_file", {"path": str(root / "c.txt")})
+            a = ex._call_tool("read_file", {"path": "c.txt", "max_chars": 4000})
+            b = ex._call_tool("read_file", {"path": str(root / "c.txt"), "max_chars": 4000})
             self.assertTrue(a["ok"] and b["ok"])
             self.assertTrue(b.get("_cached"), b)
         finally:
