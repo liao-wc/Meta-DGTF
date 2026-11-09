@@ -124,6 +124,10 @@ python scripts/agent_app_live_check.py --base https://127.0.0.1:8765 --v2
   - /agent 页面 9824 bytes；dry rounds=2 得到 0/1/0/1，steps=4，done。
   - 无口令访问 401；空题 400。
 - 真实 v2 验收：正式 App https://127.0.0.1:8765 返回 status=done、chain 0/1、calls 2、tokens 457。
+- gates 独立验收 task-5 首轮因 8799 端口占用为 394/1；task-6 释放 8799 并带正确 PYTHONPATH 复跑：**395 PASS / 0 FAIL / ok=true**，工作树快照精确还原。
+- App 健康：app.version=2.4.1、engine=Meta-DGTF-V2.4.1.py、app_version_check 9/9 PASS。
+- 发布包构建验证：dgtf_update_2.4.1.zip 包含 meta_dgtf_agent、dgtf_app/static/agent.html、dgtf_app/agent_console.py、vendored V2 运行时。
+- 当前主仓 HEAD：98044ec（Agent 接入提交 00a2796 为祖先）。
 
 ## Agent 引擎快照同步
 
