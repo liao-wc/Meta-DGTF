@@ -110,7 +110,7 @@ python -m unittest dgtf_app.test_agent_console -v
 
 ~~~text
 GET /api/health             200
-GET /api/agent/team/health  200 version=V0.5.4
+GET /api/agent/team/health  200 version=V0.5.5
 GET /api/agent/config       200
 GET /                       200 含 pill-dgtf-agent 与 dgtf-agent-config-btn
 ~~~
@@ -225,6 +225,7 @@ Super Agent + v2 + permission=approval
 - 一次返回多个 list_files/read_file/search_text 调用时并行执行，结果顺序不变。
 - run_shell background=true 启动后台任务，shell_output 轮询输出，shell_stop 停止。
 - MCP 额外暴露 resources_list / resource_read / prompts_list / prompt_get。
+- read_docx / read_xlsx 使用标准库解析 .docx / .xlsx 文本。
 - MCP：配置 mcp_config JSON 后，Super Agent 启动 stdio MCP server，工具名 mcp__server__tool；真实 v2 已用 mock MCP 验证。
 - 完成前追加最终复核事件，显示在 App 对话页。
 - browser_read 已用无头 Edge 实测：读取 example.com 渲染正文成功。
