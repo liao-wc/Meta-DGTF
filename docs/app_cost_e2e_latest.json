@@ -1,0 +1,15 @@
+{
+ "schema": "meta_dgtf_agent.app_cost_e2e.v1",
+ "ts": "2026-11-10T06:30:00+08:00",
+ "session_id": "cost-2025694f",
+ "task": "用一句话回答 3+3 等于几",
+ "backend": "v2",
+ "status": "done",
+ "tokens": 17777,
+ "calls": 5,
+ "price_cny_per_m": 1.0,
+ "cost_cny": 0.0178,
+ "stats_runs": 50,
+ "result": "PASS",
+ "note": "App 内真实 v2 运行后，统计面板返回 tokens=17777、cost≈0.0178；测试后单价恢复 0。"
+}
