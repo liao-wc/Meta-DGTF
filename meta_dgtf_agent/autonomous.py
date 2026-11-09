@@ -1238,6 +1238,50 @@ class WorkspaceTools:
             return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
         return {"ok": True, "output": rows, "count": len(rows)}
 
+    def _write_json(self, args):
+        if self.permission == "read-only":
+            return {"ok": False, "error": "write_denied_read_only"}
+        if not self._ask("write_json", args):
+            return {"ok": False, "error": "approval_denied"}
+        p = self._safe(args.get("path") or "data.json")
+        try:
+            p.parent.mkdir(parents=True, exist_ok=True)
+            text = json.dumps(args.get("data"), ensure_ascii=False, indent=2)
+            p.write_text(text, encoding="utf-8")
+        except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+        self.changed.append({"op": "write_json", "path": str(p.relative_to(self.root)),
+                             "bytes": p.stat().st_size})
+        return {"ok": True, "output": "written", "path": str(p.relative_to(self.root)),
+                "bytes": p.stat().st_size}
+
+    def _write_csv(self, args):
+        if self.permission == "read-only":
+            return {"ok": False, "error": "write_denied_read_only"}
+        if not self._ask("write_csv", args):
+            return {"ok": False, "error": "approval_denied"}
+        p = self._safe(args.get("path") or "data.csv")
+        rows = args.get("rows") or []
+        if not isinstance(rows, list):
+            return {"ok": False, "error": "rows_must_be_list"}
+        try:
+            import csv
+            p.parent.mkdir(parents=True, exist_ok=True)
+            with p.open("w", encoding="utf-8", newline="") as f:
+                w = csv.writer(f)
+                headers = args.get("headers")
+                if isinstance(headers, list) and headers:
+                    w.writerow(headers)
+                for row in rows[:50000]:
+                    if isinstance(row, (list, tuple)):
+                        w.writerow(row)
+        except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+        self.changed.append({"op": "write_csv", "path": str(p.relative_to(self.root)),
+                             "bytes": p.stat().st_size})
+        return {"ok": True, "output": "written", "path": str(p.relative_to(self.root)),
+                "rows": len(rows), "bytes": p.stat().st_size}
+
     def _create_archive(self, args):
         import zipfile
         if self.permission == "read-only":
@@ -1579,6 +1623,9 @@ class WorkspaceTools:
             p.parent.mkdir(parents=True, exist_ok=True)
             with p.open("w", encoding="utf-8", newline="") as f:
                 w = csv.writer(f)
+                headers = args.get("headers")
+                if isinstance(headers, list) and headers:
+                    w.writerow(headers)
                 for row in rows[:5000]:
                     w.writerow(row if isinstance(row, list) else [row])
             self.changed.append({"op": "write_csv", "path": rel,
@@ -2044,7 +2091,8 @@ class AutonomousPhaseExecutor:
     _MCP_READ_HINTS = ("read", "list", "get", "search", "resource", "prompt")
     _MUTATING = {"write_file", "edit_file", "move_file", "copy_file",
                  "make_dir", "extract_archive", "run_shell", "run_python",
-                 "run_skill", "screenshot", "clipboard_write"}
+                 "run_skill", "screenshot", "clipboard_write",
+                 "write_json", "write_csv", "create_archive"}
 
     def _cacheable(self, name):
         if name in self._CACHEABLE:
