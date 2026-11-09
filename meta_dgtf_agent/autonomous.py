@@ -549,6 +549,12 @@ class WorkspaceTools:
                 "parameters": {"type": "object", "properties": {
                     "path": {"type": "string"}}, "required": ["path"]}}},
             {"type": "function", "function": {
+                "name": "transcribe_audio", "description": "用 Windows 语音识别转写 WAV 音频（只读）",
+                "parameters": {"type": "object", "properties": {
+                    "path": {"type": "string"},
+                    "language": {"type": "string", "description": "默认 en-US"}},
+                    "required": ["path"]}}},
+            {"type": "function", "function": {
                 "name": "list_archive", "description": "列出 zip/tar 压缩包内容（只读）",
                 "parameters": {"type": "object", "properties": {
                     "path": {"type": "string"}}, "required": ["path"]}}},
@@ -880,6 +886,8 @@ class WorkspaceTools:
                 return self._read_video(args)
             if name == "read_audio":
                 return self._read_audio(args)
+            if name == "transcribe_audio":
+                return self._transcribe_audio(args)
             if name == "ocr_image":
                 return self._ocr_image(args)
             if name == "read_image":
@@ -1742,6 +1750,32 @@ class WorkspaceTools:
                     "bytes": p.stat().st_size},
                     "duration_s": round(frames / max(1, rate), 3)}
         except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+
+    def _transcribe_audio(self, args):
+        p = self._safe(args.get("path") or "")
+        if not p.is_file():
+            return {"ok": False, "error": "not_found"}
+        script = Path(__file__).resolve().parent / "transcribe_audio.ps1"
+        if not script.is_file():
+            return {"ok": False, "error": "asr_script_missing"}
+        lang = str(args.get("language") or "en-US")
+        try:
+            import subprocess
+            proc = subprocess.run(
+                ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass",
+                 "-File", str(script), "-Path", str(p), "-Language", lang],
+                capture_output=True, text=True, timeout=90,
+                encoding="utf-8", errors="replace")
+            raw = (proc.stdout or "").strip()
+            if not raw:
+                return {"ok": False, "error": "asr_empty: " + (proc.stderr or "")[:500]}
+            data = json.loads(raw.splitlines()[-1])
+            if not data.get("ok"):
+                return {"ok": False, "error": str(data.get("error") or "asr_failed")}
+            return {"ok": True, "output": str(data.get("text") or ""),
+                    "confidence": data.get("confidence"), "lang": lang}
+        except Exception as exc:  # noqa: BLE001
             return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
 
     def _ocr_image(self, args):
@@ -2711,7 +2745,7 @@ class AutonomousPhaseExecutor:
                                  "删除", "移动", "复制", "新建", "保存到", "生成文件"))
         self.write_state = write_state if write_state is not None else {}
 
-    _CACHEABLE = {"read_file", "list_files", "find_files", "search_text", "ocr_image",
+    _CACHEABLE = {"read_file", "list_files", "find_files", "search_text", "ocr_image", "transcribe_audio",
                   "read_docx", "read_xlsx", "read_pptx", "read_pdf",
                   "read_csv", "read_json", "read_skill", "list_skills"}
 
