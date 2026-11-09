@@ -12,6 +12,7 @@ let dgtfAgentCfgLoaded = false;
 let dgtfAgentBusy = false;
 let dgtfAgentStreaming = false;
 let dgtfAgentRunId = '';
+let dgtfAgentLastTask = '';
 let dgtfAgentSession = '';
 let dgtfAgentCfg = {mode: 'super', model: 'deepseek-flash', backend: 'dry', permission: 'workspace-write', rounds: 1, max_steps: 8, max_tokens: 80000, max_wall_seconds: 300};
 let dshSession = "";
@@ -1816,6 +1817,13 @@ function autoEvent(ev, box, st) {
       });
       autoAdd(box, 'rl-line', '变更文件：' + lines.join('; '));
     }
+    if (!ev.ok && dgtfAgentLastTask) {
+      const retry = document.createElement('button');
+      retry.className = 'ghost';
+      retry.textContent = '重试 Super Agent';
+      retry.onclick = function () { startDgtfAgentRun(dgtfAgentLastTask); };
+      box.appendChild(retry);
+    }
   } else if (ev.type === 'log') {
     autoAdd(box, 'rl-line', ev.text || '');
   }
@@ -1845,6 +1853,7 @@ async function approveDgtfAgent(st, approvalId, approve, row) {
 }
 
 async function startAutonomousRun(question, cfg) {
+  dgtfAgentLastTask = String(question || '');
   showDgtfAgentShell(question);
   const body = $('#runlog-body');
   if (!body) return;
@@ -1921,6 +1930,13 @@ async function startAutonomousRun(question, cfg) {
     }
   } catch (e) {
     autoAdd(box, 'rl-line', 'Super Agent 失败：' + (e.message || String(e)));
+    if (dgtfAgentLastTask) {
+      const retry2 = document.createElement('button');
+      retry2.className = 'ghost';
+      retry2.textContent = '重试 Super Agent';
+      retry2.onclick = function () { startDgtfAgentRun(dgtfAgentLastTask); };
+      box.appendChild(retry2);
+    }
     const bd = $('#rl-badge'); if (bd) { bd.className = 'badge done'; bd.textContent = '失败'; }
   } finally {
     dgtfAgentStreaming = false;
