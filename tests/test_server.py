@@ -7,6 +7,7 @@ import unittest
 import urllib.request
 from pathlib import Path
 
+from meta_dgtf_agent.client import AgentClient
 from meta_dgtf_agent.runtime import DryRunExecutor
 from meta_dgtf_agent.server import AgentHTTPServer
 
@@ -44,6 +45,13 @@ class TestServer(unittest.TestCase):
         self.assertEqual(r.status, 200)
         self.assertIn("Meta-DGTF-Agent", body)
         self.assertIn("data-step=\"both\"", body)
+
+    def test_client_roundtrip(self):
+        c = AgentClient("http://127.0.0.1:%s" % self.port)
+        self.assertTrue(c.health()["ok"])
+        job = c.run("客户端测试")
+        self.assertEqual(job["status"], "done")
+        self.assertEqual(job["report"]["status"], "done")
 
     def test_async_job(self):
         code, d = self._post("/jobs", {"question": "异步任务"})

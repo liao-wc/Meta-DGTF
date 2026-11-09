@@ -1,4 +1,5 @@
 """Meta-DGTF-Agent 认知内核（从 V2 完全体骨架抽取）。"""
+from .client import AgentClient
 from .composer import OutputComposer
 from .contracts import (
     AgentGoal, AgentStatus, AgentStep, GuardDecision, Memory, StepExecutor,
@@ -18,5 +19,5 @@ __all__ = [
     "ToolSpec", "Phase", "AgentKernel", "AgentPlan", "Budget", "AgentState",
     "OutputComposer", "LLMStepExecutor", "ToolStepExecutor",
     "V2StandaloneExecutorAdapter", "OpenAICompatibleClient",
-    "SafeToolRegistry", "ToolPermissionPolicy", "AgentService",
+    "SafeToolRegistry", "ToolPermissionPolicy", "AgentService", "AgentClient",
 ]
