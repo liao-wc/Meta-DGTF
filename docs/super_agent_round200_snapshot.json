@@ -1,0 +1,31 @@
+{
+ "health": {
+  "name": "Meta-DGTF",
+  "version": "2.4.32",
+  "commit": "4a8997cec36b"
+ },
+ "engine": {
+  "file": "Meta-DGTF-V2.4.1.py",
+  "version": "2.4.1",
+  "layers": [
+   "0",
+   "1",
+   "both",
+   "all"
+  ],
+  "eml": true,
+  "scheduler": true
+ },
+ "team": "V0.10.40",
+ "features": 52,
+ "tools": 79,
+ "stats": {
+  "runs": 50,
+  "tokens": 214025,
+  "cache_hits": 7,
+  "cache_rate": 0.179,
+  "health_score": 86,
+  "health_label": "good",
+  "cost_cny": 0.0
+ }
+}
