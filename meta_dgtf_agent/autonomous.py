@@ -265,6 +265,12 @@ class WorkspaceTools:
                 "parameters": {"type": "object", "properties": {
                     "job_id": {"type": "string"}}, "required": ["job_id"]}}},
             {"type": "function", "function": {
+                "name": "write_docx", "description": "创建 .docx 文档（标准库生成）",
+                "parameters": {"type": "object", "properties": {
+                    "path": {"type": "string"},
+                    "paragraphs": {"type": "array", "items": {"type": "string"}}},
+                    "required": ["path", "paragraphs"]}}},
+            {"type": "function", "function": {
                 "name": "read_docx", "description": "提取 .docx 文档正文（只读，标准库）",
                 "parameters": {"type": "object", "properties": {
                     "path": {"type": "string"}}, "required": ["path"]}}},
@@ -354,6 +360,8 @@ class WorkspaceTools:
                 return self._shell_output(args)
             if name == "shell_stop":
                 return self._shell_stop(args)
+            if name == "write_docx":
+                return self._write_docx(args)
             if name == "read_docx":
                 return self._read_docx(args)
             if name == "revert_file":
@@ -648,6 +656,50 @@ class WorkspaceTools:
             self.browser.close()
         except Exception:
             pass
+
+    def _write_docx(self, args):
+        import zipfile
+        from xml.sax.saxutils import escape
+        if self.permission == "read-only":
+            return {"ok": False, "error": "write_denied_read_only"}
+        if not self._ask("write_docx", args):
+            return {"ok": False, "error": "approval_denied"}
+        p = self._safe(args.get("path") or "")
+        if p.suffix.lower() != ".docx":
+            return {"ok": False, "error": "not_docx"}
+        paras = args.get("paragraphs") or []
+        if not isinstance(paras, list):
+            return {"ok": False, "error": "paragraphs_must_be_array"}
+        rel = str(p.relative_to(self.root)).replace("\\", "/")
+        backup = self._backup(rel)
+        body = "".join(
+            '<w:p><w:r><w:t xml:space="preserve">%s</w:t></w:r></w:p>'
+            % escape(str(x)) for x in paras[:500])
+        doc = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+               '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+               '<w:body>%s<w:sectPr/></w:body></w:document>' % body)
+        types = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                 '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+                 '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+                 '<Default Extension="xml" ContentType="application/xml"/>'
+                 '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
+                 '</Types>')
+        rels = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+                '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>'
+                '</Relationships>')
+        try:
+            p.parent.mkdir(parents=True, exist_ok=True)
+            with zipfile.ZipFile(p, "w", zipfile.ZIP_DEFLATED) as z:
+                z.writestr("[Content_Types].xml", types)
+                z.writestr("_rels/.rels", rels)
+                z.writestr("word/document.xml", doc)
+            self.changed.append({"op": "write_docx", "path": rel,
+                                 "backup": backup, "paragraphs": len(paras)})
+            return {"ok": True, "output": "docx_written", "path": rel,
+                    "paragraphs": len(paras)}
+        except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
 
     def _read_docx(self, args):
         import zipfile
