@@ -1670,7 +1670,32 @@ class AutonomousPhaseExecutor:
         self.instructions = str(instructions or "")[:4000]
 
     def _tool_list(self):
-        return self.tools.specs()
+        return self.tools.specs() + [{
+            "type": "function", "function": {
+                "name": "parallel_research",
+                "description": "并发调用多个研究子 Agent；每个问题独立 LLM，不执行工具",
+                "parameters": {"type": "object", "properties": {
+                    "questions": {"type": "array", "items": {"type": "string"}}},
+                    "required": ["questions"]}}}]
+
+    def _parallel_research(self, args):
+        qs = [str(x)[:1200] for x in (args.get("questions") or []) if str(x).strip()]
+        qs = qs[:6]
+        if not qs:
+            return {"ok": False, "error": "empty_questions"}
+        def _one(q):
+            try:
+                r = self.llm.chat([
+                    {"role": "system", "content":
+                     "你是 Super Agent 的并行研究子 Agent。只回答给定问题，简洁给出来源边界与结论；不要调用工具。"},
+                    {"role": "user", "content": q},
+                ], temperature=0.3, max_tokens=700)
+                return {"question": q, "answer": str(_msg_field(r, "content", "") or "")[:3000]}
+            except Exception as exc:
+                return {"question": q, "answer": "", "error": "%s: %s" % (type(exc).__name__, exc)}
+        with ThreadPoolExecutor(max_workers=min(4, len(qs))) as pool:
+            rows = list(pool.map(_one, qs))
+        return {"ok": True, "output": rows, "count": len(rows)}
 
     def execute(self, step, state):
         from .contracts import StepResult
@@ -1760,7 +1785,10 @@ class AutonomousPhaseExecutor:
             for call_id, name, args in parsed:
                 self.emit({"type": "tool_call", "phase": phase, "tool": name,
                            "args": args, "call_id": call_id})
-                out = results.get(call_id) or self.tools.call(name, args)
+                if name == "parallel_research":
+                    out = self._parallel_research(args)
+                else:
+                    out = results.get(call_id) or self.tools.call(name, args)
                 if name == "update_plan" and out.get("ok"):
                     self.emit({"type": "plan", "phase": phase,
                                "steps": out.get("plan") or []})
