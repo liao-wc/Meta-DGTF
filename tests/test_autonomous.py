@@ -53,6 +53,25 @@ class TestAutonomous(unittest.TestCase):
         self.assertTrue(tools2.call("write_file", {"path": "a.txt", "content": "x"})["ok"])
         self.assertIn("write_file", seen)
 
+    def test_background_shell(self):
+        import sys as _sys
+        root = Path(tempfile.mkdtemp())
+        tools = WorkspaceTools(root, "workspace-write")
+        cmd = '"%s" -c "import time; time.sleep(0.2); print(12345)"' % _sys.executable
+        try:
+            out = tools.call("run_shell", {"command": cmd, "background": True})
+            self.assertTrue(out["ok"])
+            jid = out["job_id"]
+            last = ""
+            for _ in range(20):
+                got = tools.call("shell_output", {"job_id": jid, "wait_seconds": 1})
+                last = got.get("output") or ""
+                if "12345" in last and not got.get("running"):
+                    break
+            self.assertIn("12345", last)
+        finally:
+            tools.close()
+
     def test_browser_interaction(self):
         root = Path(tempfile.mkdtemp())
         tools = WorkspaceTools(root, "read-only")
