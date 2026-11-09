@@ -22,6 +22,7 @@ POST /api/agent/autonomous/stream
 POST /api/agent/autonomous/cancel
 GET  /api/agent/sessions
 GET  /api/agent/sessions/<id>
+GET  /api/agent/sessions/<id>/trace
 ~~~
 
 ## 交互
@@ -40,6 +41,7 @@ GET  /api/agent/sessions/<id>
    - 完整 JSON（team 模式）
 7. Agent 面板 → DGTF-Agent 配置：
    - 会话选择：新会话 / 历史会话恢复
+   - 载入历史：把最近一次运行过程回放到对话页
    - 模式：Super Agent（唯一）
    - dry / v2 后端
    - 权限 read-only / workspace-write / danger-full-access / approval
@@ -142,6 +144,14 @@ autonomous_runner --backend v2 --permission workspace-write
 → 最终答案：V2.4.1 / 单文件四层螺旋推理引擎 + 本地 Web 工作台
 → 事件 50 条
 → 约 32751 tokens（单次上限内；实际成本以模型计费为准）
+~~~
+
+## 会话历史回放
+
+~~~text
+GET /api/agent/sessions/<id>/trace
+→ 最近一次事件流
+→ App「载入历史」按钮回放阶段/工具/最终答案
 ~~~
 
 ## 独立验收

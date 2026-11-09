@@ -55,6 +55,7 @@ ing代表进行态、过程、生成、变化；
   POST /api/agent/config              → 保存 DGTF-Agent 配置
   GET  /api/agent/sessions            → 自主 Agent 会话列表
   GET  /api/agent/sessions/<id>       → 自主 Agent 会话历史
+  GET  /api/agent/sessions/<id>/trace → 自主 Agent 最近一次运行事件
   POST /api/agent/team/run            → 运行四子 Agent + 总 Agent（App 对话框内）
   POST /api/agent/autonomous/stream   → 通用自主 Agent 事件流（App 对话框内）
   POST /api/agent/autonomous/cancel   → 取消当前自主 Agent
@@ -9164,6 +9165,14 @@ class Handler(BaseHTTPRequestHandler):
                 from agent_console import list_sessions as _agent_sessions
                 return self._json({"ok": True,
                                    "sessions": _agent_sessions(30)})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p.startswith("/api/agent/sessions/") and p.endswith("/trace"):
+            try:
+                from agent_console import load_trace as _agent_load_trace
+                _sid = p[len("/api/agent/sessions/"):-len("/trace")]
+                return self._json({"ok": True, "session_id": _sid,
+                                   "events": _agent_load_trace(_sid)})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p.startswith("/api/agent/sessions/"):
