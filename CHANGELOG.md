@@ -1,3 +1,9 @@
+【App 2.4.44（2026-11-10，PATCH · ASR 置信度）】
+【主题】App 2.4.43 → 2.4.44：ASR low_confidence 标记。
+【改动】Agent V0.10.44；confidence<0.5 → true。
+【验证】ASR 字段 PASS；Agent 103 PASS；App 版本一致性 PASS；E2E 8/8。
+【回滚】移除 low_confidence；缓存串回退 2.4.43。
+
 【App 2.4.43（2026-11-10，PATCH · 定时任务告警）】
 【主题】App 2.4.42 → 2.4.43：定时列表异常告警。
 【改动】last_error/非 done 计入；顶部告警行。
