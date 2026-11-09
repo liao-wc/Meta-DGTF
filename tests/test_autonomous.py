@@ -127,6 +127,20 @@ class TestAutonomous(unittest.TestCase):
         self.assertTrue(tools.call("move_file", {"src": "sub/b.txt", "dst": "c.txt"})["ok"])
         self.assertTrue((root / "c.txt").is_file())
 
+    def test_memory_tools(self):
+        root = Path(tempfile.mkdtemp())
+        sess = root / "dgtf_memory" / "agent_console" / "sessions"
+        sess.mkdir(parents=True)
+        (sess / "s1.json").write_text(
+            '[{"task":"修复登录问题","final":"已修复登录重试"}]', encoding="utf-8")
+        tools = WorkspaceTools(root, "read-only")
+        got = tools.call("search_memory", {"query": "登录"})
+        self.assertTrue(got["ok"])
+        self.assertEqual(got["output"][0]["session_id"], "s1")
+        got = tools.call("read_memory", {"session_id": "s1"})
+        self.assertTrue(got["ok"])
+        self.assertIn("修复登录问题", got["output"][0]["task"])
+
     def test_run_skill(self):
         root = Path(tempfile.mkdtemp())
         d = root / "dgtf_memory" / "agent_skills" / "demo"
