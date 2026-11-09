@@ -131,7 +131,11 @@ def add_schedule(task, interval_seconds=3600, backend="dry",
            "enabled": True, "created_at": now,
            "last_run_at": None, "last_status": "", "last_run_file": "",
            "missed_runs": 0, "last_missed_at": None}
-    row["next_run_at"] = _next_run(row, now)
+    try:
+        row["next_run_at"] = _next_run(row, now)
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": "invalid_schedule: %s: %s" % (
+            type(exc).__name__, exc)}
     with LOCK:
         rows = _load()
         rows.append(row)
