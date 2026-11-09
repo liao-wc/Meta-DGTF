@@ -383,6 +383,22 @@ class TestAutonomous(unittest.TestCase):
         finally:
             tools.close()
 
+    def test_transcribe_audio(self):
+        import shutil
+        import sys as _sys
+        if _sys.platform != "win32":
+            self.skipTest("windows asr")
+        src = Path(__file__).resolve().parent / "fixtures" / "speech_en.wav"
+        root = Path(tempfile.mkdtemp())
+        shutil.copy2(src, root / "s.wav")
+        tools = WorkspaceTools(root, "read-only")
+        try:
+            out = tools.call("transcribe_audio", {"path": "s.wav", "language": "en-US"})
+            self.assertTrue(out.get("ok"), out)
+            self.assertTrue(str(out.get("output") or "").strip(), out)
+        finally:
+            tools.close()
+
     def test_git_add_commit(self):
         import subprocess
         root = Path(tempfile.mkdtemp())
