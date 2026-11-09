@@ -395,6 +395,24 @@ class TestAutonomous(unittest.TestCase):
         names = [x["name"] for x in listed["output"]]
         self.assertIn("a.txt", names)
 
+    def test_read_task_not_write_gate(self):
+        from types import SimpleNamespace
+        from meta_dgtf_agent.autonomous import run_autonomous
+        root = Path(tempfile.mkdtemp())
+        class FakeLLM:
+            def __init__(self):
+                self.total_tokens = 0
+                self.total_calls = 0
+            def chat(self, messages, **kw):
+                self.total_calls += 1
+                return SimpleNamespace(content="2.4.1", tool_calls=[])
+        events = []
+        out = run_autonomous("读取 README.md，只回答 App 版本号。", FakeLLM(), root,
+                             lambda ev: events.append(ev), permission="read-only",
+                             max_steps=4, max_tool_steps=1, self_review=False)
+        self.assertNotIn("[未检测到文件变更]", str((out.get("total") or {}).get("answer") or ""))
+        self.assertFalse(any(e.get("type") == "retry" for e in events))
+
     def test_write_retry_path(self):
         from types import SimpleNamespace
         from meta_dgtf_agent.autonomous import run_autonomous
