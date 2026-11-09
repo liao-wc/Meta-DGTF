@@ -62,6 +62,24 @@ class TestTeam(unittest.TestCase):
         self.assertTrue(any(x["action"] == "frame_exit" for x in sm["trace"]))
         self.assertGreaterEqual(len(out["chain_order"]), 3)
 
+    def test_stateful_on_step(self):
+        events = []
+
+        class Rec:
+            def execute(self, step, state):
+                from meta_dgtf_agent.contracts import StepResult
+                return StepResult(step.step_id, True, summary="ok", data={})
+
+        def cb(kind, step, state, **data):
+            events.append((kind, step.step_id))
+
+        ex = {p: Rec() for p in ("0", "1", "both", "all")}
+        out = StatefulChainTeam(ex).run("进度测试", on_step=cb)
+        self.assertEqual(out["total"]["status"], "done")
+        self.assertIn(("start", "0"), events)
+        self.assertIn(("end", "0"), events)
+        self.assertLess(events.index(("start", "0")), events.index(("end", "0")))
+
     def test_stateful_cross_round_carry(self):
         seen = []
 

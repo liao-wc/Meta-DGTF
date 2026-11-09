@@ -1,10 +1,10 @@
-# Meta-DGTF-Agent（V0.1.17 团队异步 Job）
+# Meta-DGTF-Agent（V0.1.18 团队页面进度与结果）
 
 从 V2 完全体（commit 3a9241c）抽取的 Agent 认知内核。
 
-当前版本：V0.1.17
+当前版本：V0.1.18
 
-后续版本：V0.1.18 → V0.1.19 → ……（SemVer 展示带 V）
+后续版本：V0.1.19 → V0.1.20 → ……（SemVer 展示带 V）
 
 ## 快速开始
 
@@ -197,7 +197,7 @@ meta_dgtf_agent/
 ## 测试
 
 ~~~text
-39 tests PASS
+40 tests PASS
 团队评测：3/3 PASS
 状态机 + 真实 V2：PASS（2 calls / 506 tokens）
 dry-run evals：3/3 PASS

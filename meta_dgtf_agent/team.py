@@ -178,7 +178,7 @@ class StatefulChainTeam:
     def __init__(self, phase_executors: dict, route=None, max_steps: int = 16,
                  target_route=None, subroutes=None, checkpoint_path=None,
                  max_wall_seconds: float = 0.0, max_tokens: int = 0,
-                 rounds: int = 1):
+                 rounds: int = 1, on_step=None):
         self.phase_executors = dict(phase_executors or {})
         self.route = list(route or ("0", "1", "both", "all"))
         self.target_route = list(target_route or self.route)
@@ -187,6 +187,7 @@ class StatefulChainTeam:
         self.max_wall_seconds = max(0.0, float(max_wall_seconds or 0))
         self.max_tokens = max(0, int(max_tokens or 0))
         self.rounds = max(1, int(rounds or 1))
+        self.on_step = on_step
         from pathlib import Path
         self.checkpoint_path = Path(checkpoint_path) if checkpoint_path else None
 
@@ -211,7 +212,7 @@ class StatefulChainTeam:
             return None
         return json.loads(self.checkpoint_path.read_text(encoding="utf-8"))
 
-    def run(self, question: str, resume: bool = False) -> dict:
+    def run(self, question: str, resume: bool = False, on_step=None) -> dict:
         import time as _time
         from .composer import OutputComposer
         from .contracts import AgentGoal, AgentStatus, StepResult
@@ -265,7 +266,18 @@ class StatefulChainTeam:
                 else:
                     step.carry = list(state.carry or [])
                     order.append(str(phase))
+                    _cb = on_step or self.on_step
+                    if _cb:
+                        try:
+                            _cb("start", step, state)
+                        except Exception:  # noqa: BLE001
+                            pass
                     res = ex.execute(step, state)
+                    if _cb:
+                        try:
+                            _cb("end", step, state, result=res)
+                        except Exception:  # noqa: BLE001
+                            pass
                 sm.after(phase, res)
                 state.outcomes.append(res)
                 state.tokens += int(getattr(res, "tokens", 0) or 0)

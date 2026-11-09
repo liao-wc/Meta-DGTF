@@ -23,6 +23,7 @@ class TeamJobManager:
         with self.lock:
             self.jobs[jid] = {"id": jid, "question": question,
                               "resume": bool(resume), "status": "queued",
+                              "current_step": "", "phase": "",
                               "team": None, "error": "",
                               "created_at": time.time()}
         threading.Thread(target=self._run, args=(jid, question, resume),
@@ -31,13 +32,28 @@ class TeamJobManager:
 
     def _run(self, jid, question, resume):
         self._update(jid, status="running")
+
+        def cb(kind, step, state, **data):
+            if kind == "start":
+                self._update(jid, current_step=str(step.step_id),
+                             phase=str(getattr(step.phase, "value", step.phase)))
+            elif kind == "end":
+                self._update(jid, current_step="", phase="")
+
         try:
             with self.run_lock:
-                out = self.team.run(question, resume=resume)
-            self._update(jid, status="done", team=out)
+                try:
+                    out = self.team.run(question, resume=resume, on_step=cb)
+                except TypeError as exc:
+                    if "on_step" not in str(exc):
+                        raise
+                    out = self.team.run(question, resume=resume)
+            self._update(jid, status="done", team=out,
+                         current_step="", phase="")
         except Exception as exc:  # noqa: BLE001
             self._update(jid, status="error",
-                         error="%s: %s" % (type(exc).__name__, exc))
+                         error="%s: %s" % (type(exc).__name__, exc),
+                         current_step="", phase="")
 
     def get(self, jid):
         with self.lock:
