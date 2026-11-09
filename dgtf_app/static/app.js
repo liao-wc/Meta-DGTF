@@ -1640,7 +1640,7 @@ function showDgtfAgentShell(question) {
   const retry = $('#rl-retry'); if (retry) retry.classList.add('hidden');
   const earlier = $('#rl-earlier'); if (earlier) earlier.classList.add('hidden');
   const files = $('#rl-files'); if (files) files.innerHTML = '';
-  body.innerHTML = '<div class="rl-lane rl-boot"><div class="rl-lane-head">DGTF-Agent · 四子 Agent + 总 Agent</div>'
+  body.innerHTML = '<div class="rl-lane rl-boot"><div class="rl-lane-head">DGTF-Agent · 运行中</div>'
     + '<div class="rl-line"><span class="rl-txt">运行中…（dry 秒级；v2 真实 LLM 可能需要数十秒）</span></div></div>';
   body.dataset.html = body.innerHTML;
   body.scrollTop = 0;

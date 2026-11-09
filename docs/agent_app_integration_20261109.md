@@ -140,7 +140,7 @@ autonomous_runner --backend v2 --permission workspace-write
 ## 独立验收
 
 - 主仓集成提交 00a2796（当前已是祖先）。
-- app-chain 独立验收 task-4：5/5 PASS，0 FAIL（旧独立控制台验收基线）。
+- app-chain 独立验收 task-4：5/5 PASS；task-11：6/6 PASS（自主流/UI/配置/无控制台/V1/测试）。
 - gates 独立验收 task-6 / task-8：fidelity gate 395 PASS / 0 FAIL / ok=true，工作树精确还原。
 - task-8 对应 HEAD 4aa14fe；当前 UI 选中模式提交为 31584a4，App 健康报当前 HEAD。
 - 对话框内接入 Edge 无头 E2E：8/8 PASS（按钮选中 / 输入后发送 / 对话页输出 / 工具事件可见 / 配置默认折叠 / 点击配置按钮展开 / 无独立控制台入口）。
@@ -175,6 +175,7 @@ python scripts/sync_agent_engine_snapshot.py
 ## 已知限制
 
 - App 自主 Agent 使用流式请求；team 模式仍是同步请求。
+- App 端真实 v2 自主流已实测：27 条事件、calls 5、tokens 6025、11.8s、status done。
 - 自主 Agent 默认 dry，真实 v2 会产生 LLM 成本。
 - 自主模式暂不支持中途取消/恢复 UI；工具权限仅限工作区与基础命令。
 - 尚未达到 DSH 的完整多轮会话、审批 UI、浏览器自动化与全量工具生态。

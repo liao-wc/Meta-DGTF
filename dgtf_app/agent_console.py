@@ -223,8 +223,7 @@ def stream_autonomous(task: str, cfg: dict | None = None):
                 yield json.loads(line)
             except Exception:  # noqa: BLE001
                 yield {"type": "log", "text": line[:3000]}
-        rc = proc.wait(timeout=10)
-        yield {"type": "exit", "returncode": int(rc)}
+        proc.wait(timeout=10)
     except Exception as exc:  # noqa: BLE001
         yield {"type": "error", "error": "%s: %s" % (type(exc).__name__, exc)}
     finally:
