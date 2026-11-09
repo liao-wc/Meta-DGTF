@@ -110,7 +110,7 @@ python -m unittest dgtf_app.test_agent_console -v
 
 ~~~text
 GET /api/health             200
-GET /api/agent/team/health  200 version=V0.8.2
+GET /api/agent/team/health  200 version=V0.8.3
 GET /api/agent/config       200
 GET /                       200 含 pill-dgtf-agent 与 dgtf-agent-config-btn
 ~~~
@@ -173,7 +173,7 @@ Super Agent 最终答案在 App 内用 Markdown 渲染，并提供「复制答�
 
 ## MCP 真实文件服务
 
-真实 v2 任务已实际调用 mcp__fs__read_file / list_files；all 层答案为空时触发 repair，基于工具证据重生成，最终答案 2.4.1。证据 docs/mcp_filesystem_super_agent_e2e_latest.json。
+真实 v2 任务已实际调用 mcp__fs__read_file / list_files；all 层答案为空或为过程描述时触发 repair，基于工具证据重生成，最终答案 2.4.1。证据 docs/mcp_filesystem_super_agent_e2e_latest.json。
 
 configs/mcp_filesystem.json 启动 scripts/mcp_fs_server.py，提供只读 list_files/read_file，过滤 .git/.env/凭据。App 测试 MCP 实测 6 tools。
 
