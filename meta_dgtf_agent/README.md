@@ -1,10 +1,10 @@
-# Meta-DGTF-Agent（V0.1.21 真实 V2 团队多轮）
+# Meta-DGTF-Agent（V0.1.22 App 接入 + V2 独立运行器）
 
 从 V2 完全体（commit 3a9241c）抽取的 Agent 认知内核。
 
-当前版本：V0.1.21
+当前版本：V0.1.22
 
-后续版本：V0.1.22 → V0.1.23 → ……（SemVer 展示带 V）
+后续版本：V0.1.23 → V0.1.24 → ……（SemVer 展示带 V）
 
 ## 快速开始
 
@@ -163,6 +163,19 @@ out = AgentTeam(agents, max_workers=2).run("问题")
 print(out["done"], out["failed"])
 ~~~
 
+## App 接入
+
+本包已接入主项目 App 2.4.1：
+
+~~~text
+GET  /agent
+GET  /api/agent/team/health
+POST /api/agent/team/run
+~~~
+
+App 侧桥接：dgtf_app/agent_console.py。
+v2 后端由 v2_team_runner.py 在独立子进程运行，避免与主 dgtf_v2 冲突。
+
 ## 当前模块
 
 ~~~text
@@ -198,6 +211,7 @@ meta_dgtf_agent/
 
 ~~~text
 42 tests PASS
+App 接入：PASS（dry + 真实 V2）
 真实 V2 团队多轮：PASS（2 轮 / 4 calls / 961 tokens）
 团队评测：3/3 PASS
 状态机 + 真实 V2：PASS（2 calls / 506 tokens）
