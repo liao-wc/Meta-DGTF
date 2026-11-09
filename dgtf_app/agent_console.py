@@ -396,6 +396,40 @@ def trace_path(sid: str):
     return SESSION_DIR / (_clean_session_id(sid) + ".trace.ndjson")
 
 
+def capabilities() -> dict:
+    return {"ok": True, "mode": "super",
+            "subagents": ["0", "1", "both", "all"],
+            "features": [
+                "v2_state_machine", "parallel_delegate", "delegate_task",
+                "parallel_research", "mcp_tools_resources_prompts",
+                "skills", "long_term_memory", "cross_session_memory",
+                "checkpoint_resume", "approval", "self_review",
+                "browser", "web_search", "http_request", "sqlite",
+                "office_pdf_csv_json", "archive", "image_audio_metadata",
+                "screenshot", "clipboard", "system_info", "shell_background",
+                "python", "run_skill", "tool_details", "stats",
+                "notifications", "image_preview", "active_runs",
+            ],
+            "tools": [
+                "read_file", "write_file", "edit_file", "copy_file", "move_file",
+                "make_dir", "list_files", "find_files", "search_text", "diff_files",
+                "read_json", "write_json", "read_csv", "write_csv",
+                "list_archive", "extract_archive", "create_archive",
+                "read_image", "read_audio", "screenshot", "read_pdf",
+                "read_docx", "read_xlsx", "read_pptx", "read_text",
+                "run_shell", "shell_output", "shell_stop", "list_shell_jobs",
+                "run_python", "run_skill", "list_skills", "read_skill",
+                "fetch_url", "http_request", "web_search",
+                "browser_navigate", "browser_click", "browser_type",
+                "browser_read", "browser_screenshot", "browser_press",
+                "browser_scroll", "sqlite_query", "system_info",
+                "clipboard_read", "clipboard_write", "remember", "recall",
+                "forget", "search_memory", "read_memory", "update_plan",
+                "revert_file", "delegate_task", "parallel_delegate",
+                "parallel_research",
+            ]}
+
+
 def active_autonomous() -> dict:
     rows = []
     seen = set()
