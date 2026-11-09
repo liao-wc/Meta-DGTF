@@ -548,14 +548,23 @@ def agent_stats(limit: int = 50) -> dict:
         _price = float((load_config() or {}).get("price_cny_per_m") or 0)
     except Exception:
         _price = 0.0
+    import datetime as _dt
+    _trend = {}
     for r in rows:
         r["cost_cny"] = round(r["tokens"] / 1000000.0 * _price, 4)
+        try:
+            _day = _dt.datetime.fromtimestamp(float(r.get("ts") or 0)).strftime("%m-%d")
+        except Exception:
+            _day = "?"
+        _trend[_day] = round(_trend.get(_day, 0.0) + r["cost_cny"], 4)
     return {"ok": True, "runs": len(rows), "done": len(done),
             "blocked": sum(1 for r in rows if r["status"] == "blocked"),
             "tokens": tokens, "calls": calls, "cache_hits": cache,
             "cache_rate": round(cache / max(1, calls), 3),
             "price_cny_per_m": _price,
             "cost_cny": round(tokens / 1000000.0 * _price, 4),
+            "cost_trend": [{"day": k, "cost_cny": v}
+                           for k, v in sorted(_trend.items())],
             "cache_by_tool": cache_tools,
             "recent": rows[:20]}
 

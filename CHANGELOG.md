@@ -1,3 +1,9 @@
+【App 2.4.21（2026-11-10，PATCH · 成本趋势）】
+【主题】App 2.4.20 → 2.4.21：统计面板按天成本趋势。
+【改动】cost_trend；App 显示成本趋势。
+【验证】cost_trend PASS；App 版本一致性 PASS；Super Agent E2E 8/8。
+【回滚】移除 cost_trend；缓存串回退 2.4.20。
+
 【App 2.4.20（2026-11-10，PATCH · 最近运行成本）】
 【主题】App 2.4.19 → 2.4.20：最近运行列表显示单次成本。
 【改动】stats recent cost_cny；App 显示 ￥cost。
