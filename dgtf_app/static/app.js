@@ -1839,6 +1839,9 @@ function autoEvent(ev, box, st) {
   } else if (ev.type === 'error') {
     autoAdd(box, 'rl-line', '错误：' + (ev.error || ev.text || ''));
     st.error = ev.error || 'error';
+  } else if (ev.type === 'review') {
+    autoAdd(box, 'rl-round', '最终复核');
+    autoAdd(box, 'rl-line', ev.text || '');
   } else if (ev.type === 'final') {
     st.final = String(ev.text || '');
     st.status = ev.status || st.status;
