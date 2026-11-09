@@ -110,7 +110,7 @@ python -m unittest dgtf_app.test_agent_console -v
 
 ~~~text
 GET /api/health             200
-GET /api/agent/team/health  200 version=V0.7.9
+GET /api/agent/team/health  200 version=V0.8.0
 GET /api/agent/config       200
 GET /                       200 含 pill-dgtf-agent 与 dgtf-agent-config-btn
 ~~~
@@ -182,6 +182,10 @@ Super Agent 变更文件在 App 对话页显示为链接，可经 /api/agent/fil
 ## 轨迹导出
 
 Super Agent 配置 →「导出轨迹」→ 下载最近一次运行事件 JSON。
+
+## 检查点续跑
+
+Super Agent 每个会话在 dgtf_memory/agent_console/checkpoints/<sid>.json 保存状态机检查点；App「继续上次」以 resume=true 重启同一会话。
 
 ## 会话历史回放 E2E
 

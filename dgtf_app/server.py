@@ -10474,13 +10474,16 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json({"ok": False, "error": "task_required"}, 400)
                 _cfg = _agent_load_cfg()
                 for _k in ("backend", "permission", "max_steps", "max_tokens",
+                           "max_tool_steps", "thinking", "instructions",
+                           "self_review", "model", "mcp_config",
                            "max_wall_seconds"):
                     if _k in _payload and _payload.get(_k) not in (None, ""):
                         _cfg[_k] = _payload[_k]
                 _sid = str(_payload.get("session_id") or "")
                 self._stream_open()
                 try:
-                    for _ev in _agent_stream(_task, _cfg, _sid):
+                    for _ev in _agent_stream(_task, _cfg, _sid,
+                                            bool(_payload.get("resume"))):
                         self._stream_write(_ev)
                 except Exception as _exc:
                     self._stream_write({"type": "error",

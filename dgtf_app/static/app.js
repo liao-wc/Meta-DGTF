@@ -1758,6 +1758,8 @@ function bindDgtfAgentSessions() {
   if (lt) lt.addEventListener('click', loadDgtfAgentTrace);
   const et = $('#dgtf-agent-export-trace');
   if (et) et.addEventListener('click', exportDgtfAgentTrace);
+  const rs = $('#dgtf-agent-resume');
+  if (rs) rs.addEventListener('click', resumeSuperAgent);
   const sk = $('#dgtf-agent-skills');
   if (sk) sk.addEventListener('click', loadDgtfAgentSkills);
   const mcpTest = $('#dgtf-agent-mcp-test');
@@ -2067,7 +2069,7 @@ async function approveDgtfAgent(st, approvalId, approve, row) {
   }
 }
 
-async function startAutonomousRun(question, cfg) {
+async function startAutonomousRun(question, cfg, resume) {
   dgtfAgentLastTask = String(question || '');
   showDgtfAgentShell(question);
   const body = $('#runlog-body');
@@ -2098,7 +2100,8 @@ async function startAutonomousRun(question, cfg) {
         max_steps: Number(cfg.max_steps || 8),
         max_tokens: Number(cfg.max_tokens || 0),
         max_wall_seconds: Number(cfg.max_wall_seconds || 0),
-        session_id: dgtfAgentSession || ''
+        session_id: dgtfAgentSession || '',
+        resume: !!resume
       })
     });
     if (!resp.ok || !resp.body) {
@@ -2176,6 +2179,25 @@ async function cancelDgtfAgent(st) {
   } catch (e) {
     if (typeof agentLogAction === 'function') agentLogAction('Super Agent停止', '失败：' + e.message, false);
   }
+}
+
+
+async function resumeSuperAgent() {
+  const sel = $('#dgtf-agent-session');
+  let sid = (sel && sel.value) || dgtfAgentSession || '';
+  if (!sid) {
+    try { sid = localStorage.getItem('dgtf_agent_session') || ''; } catch (_) {}
+  }
+  if (!sid) { alert('请先选择/创建会话'); return; }
+  try { localStorage.setItem('dgtf_agent_session', sid); } catch (_) {}
+  const d = await api('/api/agent/sessions/' + encodeURIComponent(sid));
+  const hist = (d && d.history) || [];
+  if (!hist.length) { alert('该会话没有可继续的任务'); return; }
+  const last = hist[hist.length - 1];
+  const task = String(last.task || '').trim();
+  if (!task) { alert('上次任务为空，无法继续'); return; }
+  await loadDgtfAgentConfig(false);
+  await startAutonomousRun(task, dgtfAgentCfg, true);
 }
 
 async function startDgtfAgentRun(question) {

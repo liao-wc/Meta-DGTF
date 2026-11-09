@@ -20,6 +20,7 @@ STATE_DIR = ROOT / "dgtf_memory" / "agent_console"
 CONFIG_PATH = STATE_DIR / "config.json"
 SESSION_DIR = STATE_DIR / "sessions"
 BACKUP_DIR = STATE_DIR / "backups"
+CHECKPOINT_DIR = STATE_DIR / "checkpoints"
 _LOCK = threading.Lock()
 _AUTO_ACTIVE = {}
 _AUTO_LOCK = threading.Lock()
@@ -428,7 +429,7 @@ def cancel_autonomous(key: str) -> bool:
     return True
 
 
-def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = ""):
+def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = "", resume: bool = False):
     """启动自主 Agent 子进程，逐条 yield NDJSON 事件；支持多轮会话与取消。"""
     import json
     import subprocess
@@ -460,10 +461,16 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = ""):
            "--backup-dir", str(BACKUP_DIR / ("run-" + str(int(time.time() * 1000)))),
            "--permission", str(cfg.get("permission") or "workspace-write"),
            "--max-steps", str(max(1, int(cfg.get("max_steps") or 8))),
-           "--max-tool-steps", "6",
+           "--max-tool-steps", str(max(1, int(cfg.get("max_tool_steps") or 6))),
+           "--checkpoint-file", str(CHECKPOINT_DIR / (sid + ".json")),
            "--max-tokens", str(max(0, int(cfg.get("max_tokens") or 0))),
            "--max-wall", str(max(0.0, float(cfg.get("max_wall_seconds") or 0))),
+           "--thinking", str(cfg.get("thinking") or "off"),
            "--history-file", str(hist_file)]
+    if resume:
+        cmd.append("--resume")
+    if not cfg.get("self_review", True):
+        cmd.append("--no-review")
     env = dict(os.environ)
     env["PYTHONUTF8"] = "1"
     env["PYTHONIOENCODING"] = "utf-8"
@@ -471,6 +478,7 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = ""):
     final_text = ""
     trace_events = []
     saw_done = False
+    run_ok = False
     yield {"type": "session", "session_id": sid, "run_id": rid}
     try:
         proc = subprocess.Popen(cmd, cwd=str(ROOT), env=env,
@@ -479,8 +487,6 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = ""):
                                 stderr=subprocess.DEVNULL,
                                 text=True, encoding="utf-8", errors="replace",
                                 bufsize=1)
-        if not cfg.get("self_review", True):
-            cmd.append("--no-review")
         with _AUTO_LOCK:
             _AUTO_ACTIVE[sid] = proc
             _AUTO_ACTIVE[rid] = proc
@@ -500,6 +506,7 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = ""):
                 final_text = str(ev.get("text") or "")
             if ev.get("type") == "done":
                 saw_done = True
+                run_ok = bool(ev.get("ok"))
             yield ev
         try:
             proc.wait(timeout=10)
@@ -528,6 +535,11 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = ""):
                 proc.stdout.close()
             if proc is not None and proc.stdin is not None:
                 proc.stdin.close()
+        except Exception:  # noqa: BLE001
+            pass
+        try:
+            if run_ok:
+                (CHECKPOINT_DIR / (sid + ".json")).unlink(missing_ok=True)
         except Exception:  # noqa: BLE001
             pass
         try:
