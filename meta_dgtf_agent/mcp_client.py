@@ -102,6 +102,28 @@ class MCPClient:
                 "output": "\n".join(parts)[:12000],
                 "raw": result}
 
+    def list_resources(self):
+        out = self.request("resources/list", {})
+        return list(out.get("resources") or [])
+
+    def read_resource(self, uri):
+        out = self.request("resources/read", {"uri": str(uri)})
+        parts = []
+        for item in (out.get("contents") or []):
+            if isinstance(item, dict):
+                parts.append(str(item.get("text") or item.get("blob") or ""))
+        return {"ok": True, "output": "\n".join(parts)[:12000], "raw": out}
+
+    def list_prompts(self):
+        out = self.request("prompts/list", {})
+        return list(out.get("prompts") or [])
+
+    def get_prompt(self, name, arguments=None):
+        out = self.request("prompts/get", {
+            "name": str(name), "arguments": dict(arguments or {})})
+        return {"ok": True, "output": json.dumps(out, ensure_ascii=False)[:12000],
+                "raw": out}
+
     def close(self):
         p, self.proc = self.proc, None
         if p is None:
@@ -168,6 +190,43 @@ def build_external_tools(servers, timeout=20):
                         "parameters": schema}},
                     "call": (lambda c=client, tn=tname: (lambda args: c.call_tool(tn, args)))(),
                 }
+            prefix = "mcp__%s__" % _safe(name)
+            external[prefix + "resources_list"] = {
+                "spec": {"type": "function", "function": {
+                    "name": prefix + "resources_list",
+                    "description": "MCP %s 资源列表" % name,
+                    "parameters": {"type": "object", "properties": {}}}},
+                "call": (lambda c=client: (lambda args: {
+                    "ok": True,
+                    "output": json.dumps(c.list_resources(), ensure_ascii=False)[:12000]}))(),
+            }
+            external[prefix + "resource_read"] = {
+                "spec": {"type": "function", "function": {
+                    "name": prefix + "resource_read",
+                    "description": "MCP %s 读取资源" % name,
+                    "parameters": {"type": "object", "properties": {
+                        "uri": {"type": "string"}}, "required": ["uri"]}}},
+                "call": (lambda c=client: (lambda args: c.read_resource(args.get("uri") or "")))(),
+            }
+            external[prefix + "prompts_list"] = {
+                "spec": {"type": "function", "function": {
+                    "name": prefix + "prompts_list",
+                    "description": "MCP %s 提示词列表" % name,
+                    "parameters": {"type": "object", "properties": {}}}},
+                "call": (lambda c=client: (lambda args: {
+                    "ok": True,
+                    "output": json.dumps(c.list_prompts(), ensure_ascii=False)[:12000]}))(),
+            }
+            external[prefix + "prompt_get"] = {
+                "spec": {"type": "function", "function": {
+                    "name": prefix + "prompt_get",
+                    "description": "MCP %s 获取提示词" % name,
+                    "parameters": {"type": "object", "properties": {
+                        "name": {"type": "string"},
+                        "arguments": {"type": "object"}}, "required": ["name"]}}},
+                "call": (lambda c=client: (lambda args: c.get_prompt(
+                    args.get("name") or "", args.get("arguments") or {})))(),
+            }
     except Exception:
         for c in clients:
             c.close()
