@@ -1,10 +1,10 @@
-# Meta-DGTF-Agent（V0.1.11 团队状态机评测）
+# Meta-DGTF-Agent（V0.1.12 团队硬门禁）
 
 从 V2 完全体（commit 3a9241c）抽取的 Agent 认知内核。
 
-当前版本：V0.1.11
+当前版本：V0.1.12
 
-后续版本：V0.1.12 → V0.1.13 → ……（SemVer 展示带 V）
+后续版本：V0.1.13 → V0.1.14 → ……（SemVer 展示带 V）
 
 ## 快速开始
 
@@ -196,7 +196,7 @@ meta_dgtf_agent/
 ## 测试
 
 ~~~text
-33 tests PASS
+34 tests PASS
 团队评测：3/3 PASS
 状态机 + 真实 V2：PASS（2 calls / 506 tokens）
 dry-run evals：3/3 PASS

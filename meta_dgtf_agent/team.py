@@ -176,12 +176,14 @@ class StatefulChainTeam:
     """总 Agent：V1 式状态机顺序跑 0/1/both/all，每层委托子 Agent，可 checkpoint/resume。"""
 
     def __init__(self, phase_executors: dict, route=None, max_steps: int = 16,
-                 target_route=None, subroutes=None, checkpoint_path=None):
+                 target_route=None, subroutes=None, checkpoint_path=None,
+                 max_wall_seconds: float = 0.0):
         self.phase_executors = dict(phase_executors or {})
         self.route = list(route or ("0", "1", "both", "all"))
         self.target_route = list(target_route or self.route)
         self.subroutes = subroutes
         self.max_steps = max(1, int(max_steps or 16))
+        self.max_wall_seconds = max(0.0, float(max_wall_seconds or 0))
         from pathlib import Path
         self.checkpoint_path = Path(checkpoint_path) if checkpoint_path else None
 
@@ -213,6 +215,8 @@ class StatefulChainTeam:
         from .state import AgentState
         from .team_state import TeamStateMachine
 
+        import time as _time
+        _t0 = _time.time()
         loaded = self._load() if resume else None
         if loaded:
             question = str(loaded.get("question") or question)
@@ -259,6 +263,11 @@ class StatefulChainTeam:
             state.carry = list(getattr(res, "carry", None) or [])
             state.current_index = len(state.outcomes)
             self._save(question, state, sm)
+            if self.max_wall_seconds and (_time.time() - _t0) >= self.max_wall_seconds:
+                state.status = AgentStatus.BLOCKED
+                state.stop_reason = "wall_timeout"
+                self._save(question, state, sm)
+                break
             if bool((res.data or {}).get("requires_approval")):
                 state.status = AgentStatus.BLOCKED
                 state.stop_reason = "approval_required"

@@ -62,6 +62,21 @@ class TestTeam(unittest.TestCase):
         self.assertTrue(any(x["action"] == "frame_exit" for x in sm["trace"]))
         self.assertGreaterEqual(len(out["chain_order"]), 3)
 
+    def test_stateful_wall_timeout(self):
+        import time
+
+        class Slow:
+            def execute(self, step, state):
+                from meta_dgtf_agent.contracts import StepResult
+                time.sleep(0.02)
+                return StepResult(step.step_id, True, summary="ok", data={})
+
+        ex = {p: Slow() for p in ("0", "1", "both", "all")}
+        team = StatefulChainTeam(ex, max_wall_seconds=0.005)
+        out = team.run("墙钟测试")
+        self.assertEqual(out["total"]["status"], "blocked")
+        self.assertEqual(out["total"]["stop_reason"], "wall_timeout")
+
     def test_stateful_checkpoint_resume(self):
         class Rec:
             def execute(self, step, state):
