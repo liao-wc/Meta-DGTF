@@ -2073,6 +2073,18 @@ function autoEvent(ev, box, st) {
       } catch (e) { copy.textContent = '复制失败'; }
     };
     sum.appendChild(copy);
+    if (st.status && st.status !== 'done') {
+      const retry = document.createElement('button');
+      retry.className = 'ghost';
+      retry.textContent = '重试本次任务';
+      retry.style.float = 'right';
+      retry.style.marginRight = '6px';
+      retry.onclick = function () {
+        if (dgtfAgentBusy) return;
+        startDgtfAgentRun(dgtfAgentLastTask);
+      };
+      sum.appendChild(retry);
+    }
     const head = document.createElement('div');
     head.className = 'rl-md-head';
     head.textContent = '最终答案';
