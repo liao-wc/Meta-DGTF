@@ -1,3 +1,9 @@
+【App 2.4.24（2026-11-10，PATCH · 统计 CSV 接口）】
+【主题】App 2.4.23 → 2.4.24：统计 CSV 后端接口。
+【改动】GET /api/agent/stats.csv；下载头；App 直接指向接口。
+【验证】CSV 接口 PASS；App 版本一致性 PASS；Super Agent E2E 8/8。
+【回滚】移除 stats.csv 路由；缓存串回退 2.4.23。
+
 【App 2.4.23（2026-11-10，PATCH · 统计 CSV 导出）】
 【主题】App 2.4.22 → 2.4.23：统计面板导出最近运行 CSV。
 【改动】导出按钮；CSV 列 day/tokens/cost；recent day 字段；Blob 下载。

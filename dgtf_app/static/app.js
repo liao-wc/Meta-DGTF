@@ -1800,20 +1800,11 @@ async function loadDgtfAgentStats() {
 async function exportDgtfAgentStats() {
   const msg = $('#dgtf-agent-config-msg');
   try {
-    const d = await api('/api/agent/stats');
-    if (!d || !d.ok) { if (msg) msg.textContent = '导出失败：' + JSON.stringify(d && d.error || d); return; }
-    const rows = [['day,session_id,status,tokens,calls,cache_hits,cost_cny,task']];
-    (d.recent || []).forEach(function (r) {
-      const task = String(r.task || '').replace(/"/g, '""');
-      rows.push([r.day || '', r.session_id || '', r.status || '', r.tokens || 0, r.calls || 0,
-        r.cache_hits || 0, r.cost_cny || 0, '"' + task + '"'].join(','));
-    });
-    const blob = new Blob([rows.join('\n')], {type: 'text/csv;charset=utf-8'});
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'super-agent-stats-' + Date.now() + '.csv';
+    a.href = '/api/agent/stats.csv';
+    a.download = 'super-agent-stats.csv';
     document.body.appendChild(a); a.click(); a.remove();
-    if (msg) msg.textContent = '统计已导出：' + (d.recent || []).length + ' 行';
+    if (msg) msg.textContent = '统计 CSV 已开始下载';
   } catch (e) {
     if (msg) msg.textContent = '导出失败：' + e.message;
   }

@@ -570,6 +570,20 @@ def agent_stats(limit: int = 50) -> dict:
             "recent": rows[:20]}
 
 
+def agent_stats_csv(limit: int = 50) -> str:
+    import csv
+    import io
+    d = agent_stats(limit=limit)
+    out = io.StringIO()
+    w = csv.writer(out)
+    w.writerow(["day", "session_id", "status", "tokens", "calls", "cache_hits", "cost_cny", "task"])
+    for r in (d.get("recent") or []):
+        w.writerow([r.get("day") or "", r.get("session_id") or "", r.get("status") or "",
+                    r.get("tokens") or 0, r.get("calls") or 0, r.get("cache_hits") or 0,
+                    r.get("cost_cny") or 0, str(r.get("task") or "")])
+    return out.getvalue()
+
+
 def load_trace(sid: str, limit: int = 500) -> list:
     import json
     rows = []
