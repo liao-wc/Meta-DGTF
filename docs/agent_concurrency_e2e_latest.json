@@ -1,0 +1,47 @@
+{
+ "ok": true,
+ "steps": [
+  {
+   "step": "session_A",
+   "ok": true,
+   "detail": "events=19 done=True"
+  },
+  {
+   "step": "session_B",
+   "ok": true,
+   "detail": "events=19 done=True"
+  }
+ ],
+ "sessions": [
+  {
+   "tag": "A",
+   "sid": "conc-a-4dd798",
+   "events": 19,
+   "done": [
+    {
+     "type": "done",
+     "ok": true,
+     "status": "done",
+     "events": 9,
+     "tokens": 0,
+     "backend": "dry"
+    }
+   ]
+  },
+  {
+   "tag": "B",
+   "sid": "conc-b-cd8c00",
+   "events": 19,
+   "done": [
+    {
+     "type": "done",
+     "ok": true,
+     "status": "done",
+     "events": 9,
+     "tokens": 0,
+     "backend": "dry"
+    }
+   ]
+  }
+ ]
+}

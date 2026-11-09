@@ -191,6 +191,10 @@ Super Agent 配置 →「导出轨迹」→ 下载最近一次运行事件 JSON�
 
 parallel_delegate：并发工具型子 Agent（最多 4，支持 timeout_seconds 与单次重试）；真实 v2 并发 3 个子 Agent（calls=3/tokens=9831）与 4 路并发（calls=4/tokens=13352）均已通过，证据 docs/parallel_delegate_e2e_latest.json、docs/parallel_delegate_4_e2e_latest.json。delegate_task：把独立子任务交给可调用工具的子 Agent；parallel_research：最多 6 个并行研究子 Agent（不执行工具）。
 
+## 并发会话
+
+scripts/agent_concurrency_e2e.py：两个 App Super Agent dry 会话并发，各自 19 个事件、done=true，互不串流。
+
 ## Git 概览
 
 App 配置 →「Git」→ GET /api/agent/git：返回工作区 git status（最多 200 行）与最近 5 条提交；只读。
