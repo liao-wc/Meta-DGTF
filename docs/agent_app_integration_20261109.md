@@ -197,7 +197,7 @@ scripts/agent_concurrency_e2e.py --sessions N：N 个 App Super Agent dry 会话
 
 ## 持久终端
 
-App 2.4.36：interactive_shell.py，多会话 PowerShell；真实 open/send/read/close，persistent-ok PASS。
+App 2.4.36：interactive_shell.py，多会话 PowerShell API；真实 open/send/read/close，persistent-ok PASS。App 面板 UI 已回退，暂不暴露。
 
 ## 单次终端
 
