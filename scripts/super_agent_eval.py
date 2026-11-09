@@ -74,6 +74,18 @@ def run():
         return out["ok"] and out["output"]["sample_rate"] == 8000
     check("audio", audio)
 
+    def video():
+        def box(typ, payload):
+            return (8 + len(payload)).to_bytes(4, "big") + typ + payload
+        ftyp = box(b"ftyp", b"isom" + b"\x00\x00\x00\x00" + b"isom")
+        mvhd = box(b"mvhd", b"\x00\x00\x00\x00" + b"\x00" * 8
+                   + (1000).to_bytes(4, "big") + (5000).to_bytes(4, "big")
+                   + b"\x00" * 80)
+        (root / "e.mp4").write_bytes(ftyp + box(b"moov", mvhd))
+        out = tools.call("read_video", {"path": "e.mp4"})
+        return out["ok"] and abs(out["duration_s"] - 5.0) < 0.01
+    check("video", video)
+
     def diff():
         (root / "d1.txt").write_text("one\ntwo\n", encoding="utf-8")
         (root / "d2.txt").write_text("one\nthree\n", encoding="utf-8")
