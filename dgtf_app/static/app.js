@@ -3208,7 +3208,9 @@ function dshEventHtml(ev, idx) {
     const shown = full.length > 6000
       ? (full.slice(0, 6000) + '\n…（已截断，共 ' + full.length + ' 字符）')
       : full;
+    const lowConf = /low_confidence["']?\s*[:=]\s*(true|True)/.test(full);
     return '<details class="rl-fold" data-dsh-key="' + dk + '"><summary>工具结果 · ' + (ok ? '成功' : '失败')
+      + (lowConf ? ' · ⚠低置信度' : '')
       + (ev.nested ? '（子调用）' : '')
       + '</summary><div class="rl-fold-body"><div class="rl-line"><span class="rl-txt">' + esc(shown) + '</span></div></div></details>';
   }
