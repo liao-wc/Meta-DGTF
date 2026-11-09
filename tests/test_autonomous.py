@@ -127,6 +127,20 @@ class TestAutonomous(unittest.TestCase):
         self.assertTrue(tools.call("move_file", {"src": "sub/b.txt", "dst": "c.txt"})["ok"])
         self.assertTrue((root / "c.txt").is_file())
 
+    def test_run_skill(self):
+        root = Path(tempfile.mkdtemp())
+        d = root / "dgtf_memory" / "agent_skills" / "demo"
+        d.mkdir(parents=True)
+        (d / "SKILL.md").write_text("# Demo\n", encoding="utf-8")
+        (d / "run.py").write_text(
+            "import os, json\nprint('SKILL', os.environ.get('DGTF_SKILL_NAME'))\n"
+            "print(os.environ.get('DGTF_SKILL_ARGS'))\n", encoding="utf-8")
+        tools = WorkspaceTools(root, "workspace-write")
+        out = tools.call("run_skill", {"name": "demo", "args": {"x": 1}})
+        self.assertTrue(out["ok"])
+        self.assertIn("SKILL demo", out["output"])
+        self.assertIn('"x": 1', out["output"])
+
     def test_skills(self):
         root = Path(tempfile.mkdtemp())
         d = root / "dgtf_memory" / "agent_skills" / "demo"
