@@ -1,10 +1,10 @@
-# Meta-DGTF-Agent（V0.3.0 Super Agent（四子 Agent + 总控 + 审批））
+# Meta-DGTF-Agent（V0.3.1 Super Agent（四子 Agent + 总控 + 审批 + 变更清单））
 
 从 V2 完全体（commit 3a9241c）抽取的 Agent 认知内核。
 
-当前版本：V0.3.0
+当前版本：V0.3.1
 
-后续版本：V0.3.1 → V0.3.2 → ……（SemVer 展示带 V）
+后续版本：V0.3.2 → V0.3.3 → ……（SemVer 展示带 V）
 
 ## 快速开始
 
@@ -229,6 +229,7 @@ meta_dgtf_agent/
 
 ~~~text
 45 tests PASS
+文件变更清单：PASS
 App 自主流 E2E：8/8 PASS
 App 接入：PASS（dry + 真实 V2）
 真实 V2 团队多轮：PASS（2 轮 / 4 calls / 961 tokens）
