@@ -424,6 +424,7 @@ def capabilities() -> dict:
                 "run_shell", "shell_output", "shell_stop", "list_shell_jobs",
                 "git_status", "git_diff", "git_log", "git_add", "git_commit",
                 "shell_open", "shell_send", "shell_read", "shell_close",
+                "list_interactive_shells",
                 "run_python", "run_skill", "list_skills", "read_skill",
                 "fetch_url", "http_request", "web_search",
                 "browser_navigate", "browser_click", "browser_type",

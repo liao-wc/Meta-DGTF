@@ -335,6 +335,9 @@ class WorkspaceTools:
                 "parameters": {"type": "object", "properties": {
                     "command": {"type": "string", "description": "默认 powershell -NoProfile -Command -"}}}}},
             {"type": "function", "function": {
+                "name": "list_interactive_shells", "description": "列出当前持久交互 shell 会话（只读）",
+                "parameters": {"type": "object", "properties": {}}}},
+            {"type": "function", "function": {
                 "name": "shell_send", "description": "向持久 shell 写入一行输入",
                 "parameters": {"type": "object", "properties": {
                     "session_id": {"type": "string"},
@@ -665,6 +668,8 @@ class WorkspaceTools:
                 return self._list_shell_jobs(args)
             if name == "shell_open":
                 return self._shell_open(args)
+            if name == "list_interactive_shells":
+                return self._list_interactive_shells(args)
             if name == "shell_send":
                 return self._shell_send(args)
             if name == "shell_read":
@@ -1011,6 +1016,13 @@ class WorkspaceTools:
         sid = "ish-%d" % int(time.time() * 1000)
         self.shells[sid] = sh
         return {"ok": True, "output": "shell opened", "session_id": sid, "pid": sh.proc.pid}
+
+    def _list_interactive_shells(self, args):
+        rows = [{"session_id": sid,
+                 "pid": getattr(sh.proc, "pid", 0),
+                 "running": sh.proc.poll() is None}
+                for sid, sh in list(self.shells.items())]
+        return {"ok": True, "output": rows, "count": len(rows)}
 
     def _shell_send(self, args):
         sid = str(args.get("session_id") or "")
