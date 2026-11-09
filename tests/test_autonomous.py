@@ -367,6 +367,22 @@ class TestAutonomous(unittest.TestCase):
         finally:
             tools.close()
 
+    def test_ocr_image(self):
+        import shutil
+        import sys as _sys
+        if _sys.platform != "win32":
+            self.skipTest("windows ocr")
+        src = Path(__file__).resolve().parent / "fixtures" / "ocr_sample.png"
+        root = Path(tempfile.mkdtemp())
+        shutil.copy2(src, root / "ocr.png")
+        tools = WorkspaceTools(root, "read-only")
+        try:
+            out = tools.call("ocr_image", {"path": "ocr.png"})
+            self.assertTrue(out.get("ok"), out)
+            self.assertIn("HELLO", out.get("output") or "")
+        finally:
+            tools.close()
+
     def test_git_add_commit(self):
         import subprocess
         root = Path(tempfile.mkdtemp())
