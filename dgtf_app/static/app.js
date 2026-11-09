@@ -1768,6 +1768,21 @@ async function runDgtfAgentShell() {
   }
 }
 
+
+async function refreshDgtfScheduleBadge() {
+  const btn = $('#dgtf-agent-schedules');
+  if (!btn) return;
+  try {
+    const d = await api('/api/agent/schedules');
+    if (!d || !d.ok) return;
+    const bad = (d.schedules || []).filter(function (s) {
+      return s.last_error || (s.last_status && s.last_status !== 'done');
+    });
+    btn.textContent = bad.length ? ('定时⚠' + bad.length) : '定时';
+    btn.title = bad.length ? (bad.length + ' 个定时任务异常') : 'Super Agent 定时任务';
+  } catch (e) { /* ignore */ }
+}
+
 async function loadDgtfAgentSchedules() {
   const msg = $('#dgtf-agent-config-msg');
   try {
@@ -2014,6 +2029,8 @@ function bindDgtfAgentSessions() {
   if (gitbtn) gitbtn.addEventListener('click', loadDgtfAgentGit);
   const schedbtn = $('#dgtf-agent-schedules');
   if (schedbtn) schedbtn.addEventListener('click', loadDgtfAgentSchedules);
+  refreshDgtfScheduleBadge();
+  setInterval(refreshDgtfScheduleBadge, 30000);
   const shellbtn = $('#dgtf-agent-shell');
   if (shellbtn) shellbtn.addEventListener('click', runDgtfAgentShell);
   const shelllive = $('#dgtf-agent-shell-live');
