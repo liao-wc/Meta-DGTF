@@ -1779,6 +1779,7 @@ function autoEvent(ev, box, st) {
       + (out.length > 1200 ? out.slice(0, 1200) + '…' : out)
       + (ev.error ? (' · ' + ev.error) : '');
     autoAdd(box, 'rl-line', line);
+    if (ev.diff) autoAdd(box, 'rl-line', 'diff:\n' + String(ev.diff).slice(0, 3000));
   } else if (ev.type === 'approval_required') {
     const row = document.createElement('div');
     row.className = 'rl-line';
