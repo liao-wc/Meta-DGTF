@@ -1,3 +1,9 @@
+【App 2.4.40（2026-11-10，PATCH · 定时任务重试）】
+【主题】App 2.4.39 → 2.4.40：失败 60s 重试最多 3 次。
+【改动】retry_count/last_error；成功重置；失败退避。
+【验证】重试策略 PASS；App 版本一致性 PASS；Super Agent E2E 8/8。
+【回滚】移除重试字段；缓存串回退 2.4.39。
+
 【App 2.4.39（2026-11-10，PATCH · OCR 语言选项）】
 【主题】App 2.4.38 → 2.4.39：ocr_image language 参数。
 【改动】Agent V0.10.43；语言不可用回退用户配置。
