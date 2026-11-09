@@ -53,6 +53,40 @@ class TestAutonomous(unittest.TestCase):
         self.assertTrue(tools2.call("write_file", {"path": "a.txt", "content": "x"})["ok"])
         self.assertIn("write_file", seen)
 
+    def test_mcp_client(self):
+        import sys as _sys
+        from meta_dgtf_agent.mcp_client import MCPClient
+        srv = Path(__file__).parent / "mock_mcp_server.py"
+        c = MCPClient("mock", [_sys.executable, str(srv)])
+        try:
+            tools = c.start()
+            names = [t.get("name") for t in tools]
+            self.assertIn("echo", names)
+            out = c.call_tool("echo", {"text": "hello"})
+            self.assertTrue(out["ok"])
+            self.assertIn("ECHO:hello", out["output"])
+        finally:
+            c.close()
+
+    def test_mcp_external_tools(self):
+        import sys as _sys
+        from meta_dgtf_agent.mcp_client import build_external_tools
+        srv = Path(__file__).parent / "mock_mcp_server.py"
+        ext, clients = build_external_tools(
+            {"mock": {"command": [_sys.executable, str(srv)]}})
+        try:
+            self.assertIn("mcp__mock__echo", ext)
+            tools = WorkspaceTools(Path(tempfile.mkdtemp()), "read-only",
+                                   external_tools=ext)
+            names = [x["function"]["name"] for x in tools.specs()]
+            self.assertIn("mcp__mock__echo", names)
+            out = tools.call("mcp__mock__echo", {"text": "x"})
+            self.assertTrue(out["ok"])
+            self.assertIn("ECHO:x", out["output"])
+        finally:
+            for c in clients:
+                c.close()
+
     def test_browser_surface(self):
         root = Path(tempfile.mkdtemp())
         tools = WorkspaceTools(root, "read-only")

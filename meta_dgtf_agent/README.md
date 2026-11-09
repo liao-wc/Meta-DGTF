@@ -1,10 +1,10 @@
-# Meta-DGTF-Agent（V0.4.5 Super Agent（最终复核 + 任务计划 + 长会话记忆 + 四子 Agent + 总控 + 审批 + 浏览器 + diff））
+# Meta-DGTF-Agent（V0.5.0 Super Agent（MCP + 最终复核 + 任务计划 + 长会话记忆 + 四子 Agent + 总控 + 审批 + 浏览器 + diff））
 
 从 V2 完全体（commit 3a9241c）抽取的 Agent 认知内核。
 
-当前版本：V0.4.5
+当前版本：V0.5.0
 
-后续版本：V0.4.6 → V0.4.7 → ……（SemVer 展示带 V）
+后续版本：V0.5.1 → V0.5.2 → ……（SemVer 展示带 V）
 
 ## 快速开始
 
@@ -168,6 +168,12 @@ print(out["done"], out["failed"])
 Super Agent = 总控（V2 四层状态机）+ 0/1/both/all 四个子 Agent。
 每个子 Agent 独立 LLM 工具循环，共享 carry / 会话历史 / 工具权限。
 
+## MCP 外部工具
+
+通过 `--mcp-config` 读取 MCP servers JSON，启动 stdio MCP server，
+把工具暴露为 `mcp__<server>__<tool>`。真实 v2 已用 mock MCP server 验证：
+工具列表、调用、结果回传、最终复核全部通过。
+
 ## 通用自主 Agent
 
 ~~~python
@@ -228,7 +234,7 @@ meta_dgtf_agent/
 ## 测试
 
 ~~~text
-46 tests PASS
+48 tests PASS
 真实 v2 最终复核：PASS
 任务计划事件：PASS
 长会话摘要记忆：PASS
