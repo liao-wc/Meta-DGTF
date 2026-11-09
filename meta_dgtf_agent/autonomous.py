@@ -1974,17 +1974,34 @@ class AutonomousPhaseExecutor:
         return False
 
     def _call_tool(self, name, args):
+        args = dict(args or {})
         key = None
+        req_chars = 0
         if self._cacheable(name):
-            key = name + ":" + json.dumps(args or {}, ensure_ascii=False, sort_keys=True)
+            try:
+                req_chars = max(0, int(args.get("max_chars") or 0))
+            except (TypeError, ValueError):
+                req_chars = 0
+            key_args = dict(args)
+            key_args.pop("max_chars", None)
+            key = name + ":" + json.dumps(key_args, ensure_ascii=False, sort_keys=True)
             if key in self.cache:
-                out = dict(self.cache[key])
-                out["_cached"] = True
-                self.cache_hits += 1
-                return out
-        out = self.tools.call(name, args)
+                old = self.cache[key]
+                old_text = str(old.get("output") or "")
+                if not req_chars or len(old_text) >= req_chars:
+                    out = dict(old)
+                    out["output"] = old_text[:req_chars] if req_chars else old_text
+                    out["_cached"] = True
+                    self.cache_hits += 1
+                    return out
+        fetch_args = dict(args)
+        if key is not None and req_chars:
+            fetch_args["max_chars"] = max(req_chars, 4000)
+        out = self.tools.call(name, fetch_args)
         if key is not None and out.get("ok"):
             self.cache[key] = dict(out)
+            if req_chars:
+                out["output"] = str(out.get("output") or "")[:req_chars]
         return out
 
     def _tool_list(self):
