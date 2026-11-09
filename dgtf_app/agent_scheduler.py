@@ -47,7 +47,8 @@ def add_schedule(task, interval_seconds=3600, backend="dry",
            "backend": str(backend or "dry"), "permission": str(permission or "read-only"),
            "enabled": True, "created_at": now,
            "next_run_at": now + interval, "last_run_at": None,
-           "last_status": "", "last_run_file": ""}
+           "last_status": "", "last_run_file": "",
+           "missed_runs": 0, "last_missed_at": None}
     with LOCK:
         rows = _load()
         rows.append(row)
@@ -121,6 +122,16 @@ def _loop():
                 if float(row.get("next_run_at") or 0) <= now:
                     if len(RUNNING) >= MAX_RUNNING:
                         continue
+                    _interval = max(60, int(row.get("interval_seconds") or 3600))
+                    _missed = max(0, int((now - float(row.get("next_run_at") or now)) // _interval))
+                    if _missed:
+                        with LOCK:
+                            _rows = _load()
+                            for _r in _rows:
+                                if str(_r.get("id")) == sid:
+                                    _r["missed_runs"] = int(_r.get("missed_runs") or 0) + _missed
+                                    _r["last_missed_at"] = now
+                            _save(_rows)
                     RUNNING.add(sid)
                     threading.Thread(target=_run_one, args=(row,), daemon=True).start()
         except Exception:
