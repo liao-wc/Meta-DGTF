@@ -90,6 +90,31 @@ class ShellJob:
             pass
 
 
+def _guess_mime(path):
+    import mimetypes
+    try:
+        mt, _ = mimetypes.guess_type(str(path))
+    except Exception:
+        mt = None
+    if mt:
+        return mt
+    try:
+        head = Path(path).read_bytes()[:8]
+    except Exception:
+        return "application/octet-stream"
+    if head.startswith(b"%PDF"):
+        return "application/pdf"
+    if head.startswith(b"\x89PNG"):
+        return "image/png"
+    if head.startswith(b"\xff\xd8"):
+        return "image/jpeg"
+    if head.startswith(b"PK"):
+        return "application/zip"
+    if head.startswith(b"\x1f\x8b"):
+        return "application/gzip"
+    return "application/octet-stream"
+
+
 class BrowserSession:
     """Lazy persistent headless Edge session for one sub-agent."""
 
@@ -902,7 +927,8 @@ class WorkspaceTools:
                     try:
                         _rel = Path(_dl["path"]).resolve().relative_to(self.root)
                         self.changed.append({"op": "download", "path": str(_rel),
-                                             "size": int(_dl.get("size") or 0)})
+                                             "size": int(_dl.get("size") or 0),
+                                             "mime": _guess_mime(_rel)})
                     except Exception:
                         pass
                 return _dl

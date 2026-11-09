@@ -310,7 +310,9 @@ class TestAutonomous(unittest.TestCase):
             got = tools.call("browser_download", {"selector": "#d", "timeout": 15})
             self.assertTrue(got["ok"], got)
             self.assertEqual(Path(got["path"]).read_text(encoding="utf-8"), "hello-download")
-            self.assertTrue(any(x.get("op") == "download" for x in changed))
+            dl = [x for x in changed if x.get("op") == "download"]
+            self.assertTrue(dl)
+            self.assertTrue(str(dl[0].get("mime") or "").startswith("text/plain"))
         finally:
             tools.close()
             srv.shutdown()
