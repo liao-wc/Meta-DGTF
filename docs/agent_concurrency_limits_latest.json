@@ -32,14 +32,12 @@
   },
   {
    "sessions": 64,
-   "passed": 61,
-   "failed": 3,
-   "wall_s": 4.425,
-   "errors": [
-    "URLError WinError 10061 connection refused (S47/S49/S54)"
-   ]
+   "passed": 64,
+   "failed": 0,
+   "wall_s": 4.722,
+   "note": "request_queue_size=256 修复后 64/64 PASS"
   }
  ],
- "stable_limit": 32,
- "note": "64 会话时 3 个连接被 Windows 拒绝；32 会话稳定通过。App 并发对外建议上限 32。"
+ "stable_limit": 64,
+ "note": "request_queue_size=256 修复后 64 会话全部通过；稳定上限提升到 64。"
 }

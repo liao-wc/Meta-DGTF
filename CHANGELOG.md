@@ -1,3 +1,9 @@
+【App 2.4.3（2026-11-10，PATCH · 并发监听队列）】
+【主题】App 2.4.2 → 2.4.3：修复 64 并发流式会话连接拒绝；request_queue_size=256。
+【改动】ThreadingHTTPServer backlog 256；并发脚本 2-64 会话；64/64 PASS；32 会话 RSS 166.6MB / CPU 0.64s。
+【验证】App 版本一致性 PASS；App 全量检查 PASS；Super Agent E2E 8/8；Agent 92 PASS。
+【回滚】恢复 request_queue_size 默认 5；缓存串回退 2.4.2。
+
 【App 2.4.2（2026-11-10，PATCH · Super Agent 工作台）】
 【主题】App 2.4.1 → 2.4.2：Super Agent 能力清单、Git 概览、工具明细、通知、图片/视频预览、运行统计、后台状态接入。
 【改动】能力清单；Git 概览；工具调用明细导出；浏览器通知；图片/视频内联预览；运行统计；active runs；交互 Shell / Git 工具；写任务门禁/重试/严格输出/复核门禁。

@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.4.2"
+APP_VERSION = "2.4.3"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -707,6 +707,9 @@ def read_log_tail(name: str, tail: int = _LOG_DEFAULT_LINES) -> dict:
 
 class _QuietThreadingHTTPServer(ThreadingHTTPServer):
     """ThreadingHTTPServer that does not log normal client disconnect errors."""
+
+    # Windows 默认 backlog 很小，并发流式会话一多会直接拒绝连接。
+    request_queue_size = 256
 
     def handle_error(self, request, client_address):
         import sys as _sys
