@@ -165,6 +165,22 @@ class BrowserSession:
                 return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
         return self._state(max_chars)
 
+    def wait(self, selector="", text="", timeout=10, max_chars=6000):
+        from selenium.webdriver.support.ui import WebDriverWait
+        drv = self._ensure()
+        try:
+            if selector:
+                WebDriverWait(drv, max(1, min(60, int(timeout or 10)))).until(
+                    lambda d: d.find_elements("css selector", str(selector)))
+            elif text:
+                WebDriverWait(drv, max(1, min(60, int(timeout or 10)))).until(
+                    lambda d: str(text) in (d.execute_script("return document.body ? document.body.innerText : ''") or ""))
+            else:
+                time.sleep(max(0.2, min(10.0, float(timeout or 1))))
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+        return self._state(max_chars)
+
     def press(self, key="ENTER", max_chars=6000):
         drv = self._ensure()
         from selenium.webdriver.common.keys import Keys
@@ -592,6 +608,12 @@ class WorkspaceTools:
                     "selector": {"type": "string"}, "text": {"type": "string"},
                     "submit": {"type": "boolean"}}, "required": ["selector", "text"]}}},
             {"type": "function", "function": {
+                "name": "browser_wait", "description": "等待元素或文本出现",
+                "parameters": {"type": "object", "properties": {
+                    "selector": {"type": "string"},
+                    "text": {"type": "string"},
+                    "timeout": {"type": "integer", "description": "秒，默认 10"}}}}},
+            {"type": "function", "function": {
                 "name": "browser_select", "description": "选择下拉框选项",
                 "parameters": {"type": "object", "properties": {
                     "selector": {"type": "string"},
@@ -798,6 +820,11 @@ class WorkspaceTools:
                                          bool(args.get("submit")))
             if name == "browser_screenshot":
                 return self.browser.screenshot()
+            if name == "browser_wait":
+                return self.browser.wait(str(args.get("selector") or ""),
+                                         str(args.get("text") or ""),
+                                         int(args.get("timeout") or 10),
+                                         int(args.get("max_chars") or 6000))
             if name == "browser_select":
                 return self.browser.select(str(args.get("selector") or ""),
                                            str(args.get("value") or ""),

@@ -704,6 +704,10 @@ class TestAutonomous(unittest.TestCase):
         try:
             nav = tools.call("browser_navigate", {"url": html})
             self.assertTrue(nav["ok"])
+            wait1 = tools.call("browser_wait", {"selector": "#b", "timeout": 5})
+            self.assertTrue(wait1["ok"])
+            wait2 = tools.call("browser_wait", {"text": "init", "timeout": 5})
+            self.assertTrue(wait2["ok"])
             sel = tools.call("browser_select", {"selector": "#s", "value": "b"})
             self.assertTrue(sel["ok"])
             click = tools.call("browser_click", {"selector": "#b"})
