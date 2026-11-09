@@ -1740,7 +1740,73 @@ class AutonomousPhaseExecutor:
                 "description": "并发调用多个研究子 Agent；每个问题独立 LLM，不执行工具",
                 "parameters": {"type": "object", "properties": {
                     "questions": {"type": "array", "items": {"type": "string"}}},
-                    "required": ["questions"]}}}]
+                    "required": ["questions"]}}},
+            {"type": "function", "function": {
+                "name": "delegate_task",
+                "description": "把独立子任务交给一个可调用工具的子 Agent；返回其结论",
+                "parameters": {"type": "object", "properties": {
+                    "task": {"type": "string"},
+                    "max_steps": {"type": "integer", "description": "默认 3"}},
+                    "required": ["task"]}}}]
+
+    def _delegate_task(self, args, phase="all"):
+        task = str(args.get("task") or "").strip()
+        if not task:
+            return {"ok": False, "error": "empty_task"}
+        max_steps = max(1, min(5, int(args.get("max_steps") or 3)))
+        self.emit({"type": "delegate", "phase": phase, "task": task[:500]})
+        sub = WorkspaceTools(self.tools.root, self.tools.permission,
+                             search_fn=self.tools.search_fn,
+                             approval_fn=self.tools.approval_fn,
+                             changed=self.tools.changed,
+                             external_tools=self.tools.external_tools,
+                             backup_dir=self.tools.backup_dir)
+        messages = [
+            {"role": "system", "content":
+             "你是 Super Agent 的子 Agent。只完成交给你的子任务，可调用工具；"
+             "不要扩展任务范围。最终用简体中文给出结论。"},
+            {"role": "user", "content": task[:3000]},
+        ]
+        last = ""
+        try:
+            for _ in range(max_steps):
+                msg = self.llm.chat(messages, temperature=0.2, max_tokens=800,
+                                    tools=sub.specs(), tool_choice="auto")
+                content = str(_msg_field(msg, "content", "") or "").strip()
+                calls = _msg_field(msg, "tool_calls", None) or []
+                if content:
+                    last = content
+                if not calls:
+                    return {"ok": True, "output": last or content, "delegated": True}
+                parsed = []
+                for tc in calls:
+                    cid = str(_msg_field(tc, "id", "") or "")
+                    fn = _msg_field(tc, "function", None)
+                    name = str(_msg_field(fn, "name", "") or "")
+                    raw = _msg_field(fn, "arguments", "{}") or "{}"
+                    try:
+                        a = json.loads(raw) if isinstance(raw, str) else dict(raw or {})
+                    except Exception:
+                        a = {}
+                    parsed.append((cid, name, a))
+                assistant_calls = [
+                    {"id": cid, "type": "function",
+                     "function": {"name": name, "arguments": json.dumps(a, ensure_ascii=False)}}
+                    for cid, name, a in parsed]
+                messages.append({"role": "assistant", "content": content or None,
+                                 "tool_calls": assistant_calls})
+                for cid, name, a in parsed:
+                    out = sub.call(name, a)
+                    messages.append({"role": "tool", "tool_call_id": cid,
+                                     "content": json.dumps(out, ensure_ascii=False)[:6000]})
+            return {"ok": True, "output": last or "子任务未形成结论", "delegated": True}
+        except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+        finally:
+            try:
+                sub.close()
+            except Exception:
+                pass
 
     def _parallel_research(self, args):
         qs = [str(x)[:1200] for x in (args.get("questions") or []) if str(x).strip()]
@@ -1849,7 +1915,9 @@ class AutonomousPhaseExecutor:
             for call_id, name, args in parsed:
                 self.emit({"type": "tool_call", "phase": phase, "tool": name,
                            "args": args, "call_id": call_id})
-                if name == "parallel_research":
+                if name == "delegate_task":
+                    out = self._delegate_task(args, phase)
+                elif name == "parallel_research":
                     out = self._parallel_research(args)
                 else:
                     out = results.get(call_id) or self._call_tool(name, args)
