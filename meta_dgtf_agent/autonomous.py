@@ -417,6 +417,15 @@ class WorkspaceTools:
                     "rows": {"type": "array", "items": {"type": "array"}}},
                     "required": ["path", "rows"]}}},
             {"type": "function", "function": {
+                "name": "read_yaml", "description": "读取 YAML 文件（只读）",
+                "parameters": {"type": "object", "properties": {
+                    "path": {"type": "string"}}, "required": ["path"]}}},
+            {"type": "function", "function": {
+                "name": "write_yaml", "description": "写入 YAML 文件（需写权限/审批）",
+                "parameters": {"type": "object", "properties": {
+                    "path": {"type": "string"},
+                    "data": {}}, "required": ["path", "data"]}}},
+            {"type": "function", "function": {
                 "name": "read_json", "description": "读取 JSON 文件（只读）",
                 "parameters": {"type": "object", "properties": {
                     "path": {"type": "string"}}, "required": ["path"]}}},
@@ -617,6 +626,10 @@ class WorkspaceTools:
                 return self._read_csv(args)
             if name == "write_csv":
                 return self._write_csv(args)
+            if name == "read_yaml":
+                return self._read_yaml(args)
+            if name == "write_yaml":
+                return self._write_yaml(args)
             if name == "read_json":
                 return self._read_json(args)
             if name == "write_json":
@@ -1336,6 +1349,35 @@ class WorkspaceTools:
         except Exception as exc:
             return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
         return {"ok": True, "output": rows, "count": len(rows)}
+
+    def _read_yaml(self, args):
+        import yaml
+        p = self._safe(args.get("path") or "")
+        if not p.is_file():
+            return {"ok": False, "error": "not_a_file"}
+        try:
+            data = yaml.safe_load(p.read_text(encoding="utf-8", errors="replace"))
+            return {"ok": True, "output": data}
+        except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+
+    def _write_yaml(self, args):
+        import yaml
+        if self.permission == "read-only":
+            return {"ok": False, "error": "write_denied_read_only"}
+        if not self._ask("write_yaml", args):
+            return {"ok": False, "error": "approval_denied"}
+        p = self._safe(args.get("path") or "data.yaml")
+        try:
+            p.parent.mkdir(parents=True, exist_ok=True)
+            text = yaml.safe_dump(args.get("data"), allow_unicode=True, sort_keys=False)
+            p.write_text(text, encoding="utf-8")
+        except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+        self.changed.append({"op": "write_yaml", "path": str(p.relative_to(self.root)),
+                             "bytes": p.stat().st_size})
+        return {"ok": True, "output": "written", "path": str(p.relative_to(self.root)),
+                "bytes": p.stat().st_size}
 
     def _write_json(self, args):
         if self.permission == "read-only":
@@ -2195,7 +2237,7 @@ class AutonomousPhaseExecutor:
     _MUTATING = {"write_file", "edit_file", "move_file", "copy_file",
                  "make_dir", "extract_archive", "run_shell", "run_python",
                  "run_skill", "screenshot", "clipboard_write",
-                 "write_json", "write_csv", "create_archive"}
+                 "write_json", "write_csv", "write_yaml", "create_archive"}
 
     def _cacheable(self, name):
         if name in self._CACHEABLE:
