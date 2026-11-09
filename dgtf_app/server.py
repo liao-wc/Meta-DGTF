@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.4.14"
+APP_VERSION = "2.4.15"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -10546,7 +10546,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_add_schedule(
                     _payload.get("task"), _payload.get("interval_seconds") or 3600,
                     _payload.get("backend") or "dry",
-                    _payload.get("permission") or "read-only"))
+                    _payload.get("permission") or "read-only",
+                    _payload.get("mode") or "interval",
+                    _payload.get("at_time") or ""))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/schedules/delete":
