@@ -1,3 +1,9 @@
+【App 2.4.38（2026-11-10，PATCH · 定时任务预算）】
+【主题】App 2.4.37 → 2.4.38：定时任务预算 8 步/4 工具/60000 tokens/180s。
+【改动】避免真实 v2 写任务因 token 不足 blocked。
+【验证】定时写文件 PASS；预算复测；App 版本一致性 PASS；Super Agent E2E 8/8。
+【回滚】恢复原预算；缓存串回退 2.4.37。
+
 【App 2.4.37（2026-11-10，PATCH · 定时写审批）】
 【主题】App 2.4.36 → 2.4.37：定时任务「定时写」显式勾选+二次确认。
 【改动】checkbox；confirm；allow_unsafe v2/workspace-write。
