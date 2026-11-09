@@ -556,6 +556,7 @@ def agent_stats(limit: int = 50) -> dict:
             _day = _dt.datetime.fromtimestamp(float(r.get("ts") or 0)).strftime("%m-%d")
         except Exception:
             _day = "?"
+        r["day"] = _day
         _trend[_day] = round(_trend.get(_day, 0.0) + r["cost_cny"], 4)
     return {"ok": True, "runs": len(rows), "done": len(done),
             "blocked": sum(1 for r in rows if r["status"] == "blocked"),
