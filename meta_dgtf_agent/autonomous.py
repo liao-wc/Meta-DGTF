@@ -286,6 +286,13 @@ class WorkspaceTools:
                 "parameters": {"type": "object", "properties": {
                     "path": {"type": "string"}}, "required": ["path"]}}},
             {"type": "function", "function": {
+                "name": "clipboard_read", "description": "读取 Windows 剪贴板文本（只读）",
+                "parameters": {"type": "object", "properties": {}}}},
+            {"type": "function", "function": {
+                "name": "clipboard_write", "description": "写入 Windows 剪贴板文本（需写权限/审批）",
+                "parameters": {"type": "object", "properties": {
+                    "text": {"type": "string"}}, "required": ["text"]}}},
+            {"type": "function", "function": {
                 "name": "screenshot", "description": "截取当前桌面到工作区 PNG（需写权限/审批）",
                 "parameters": {"type": "object", "properties": {
                     "path": {"type": "string", "description": "相对路径，默认 screenshot.png"}}}}},
@@ -487,6 +494,10 @@ class WorkspaceTools:
                 return self._move_file(args)
             if name == "make_dir":
                 return self._make_dir(args)
+            if name == "clipboard_read":
+                return self._clipboard_read(args)
+            if name == "clipboard_write":
+                return self._clipboard_write(args)
             if name == "screenshot":
                 return self._screenshot(args)
             if name == "read_image":
@@ -898,6 +909,33 @@ class WorkspaceTools:
             return {"ok": True, "output": "created", "path": rel}
         except Exception as exc:
             return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+
+    def _clipboard_read(self, args):
+        try:
+            r = subprocess.run(["powershell", "-NoProfile", "-Command",
+                                "Get-Clipboard -Raw"],
+                               capture_output=True, text=True, encoding="utf-8",
+                               errors="replace", timeout=10)
+            return {"ok": True, "output": _clip(r.stdout or "", 12000)}
+        except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+
+    def _clipboard_write(self, args):
+        if self.permission == "read-only":
+            return {"ok": False, "error": "write_denied_read_only"}
+        if not self._ask("clipboard_write", args):
+            return {"ok": False, "error": "approval_denied"}
+        text = str(args.get("text") or "")
+        try:
+            r = subprocess.run(["powershell", "-NoProfile", "-Command",
+                                "$input | Set-Clipboard"],
+                               input=text, capture_output=True, text=True,
+                               encoding="utf-8", errors="replace", timeout=10)
+        except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+        if r.returncode != 0:
+            return {"ok": False, "error": "clipboard_write_failed: " + (r.stderr or "")[-300:]}
+        return {"ok": True, "output": "clipboard written", "chars": len(text)}
 
     def _screenshot(self, args):
         if self.permission == "read-only":
