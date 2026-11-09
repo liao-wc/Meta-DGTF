@@ -1,0 +1,19 @@
+{
+ "schema": "meta_dgtf_agent.cache_hit_e2e.v1",
+ "ts": "2026-11-10T06:57:00+08:00",
+ "session_id": "cache4-5dca7770",
+ "status": "done",
+ "tokens": 36068,
+ "calls": 7,
+ "cache_hits": 1,
+ "app_stats": {
+  "runs": 50,
+  "tokens": 153749,
+  "cache_hits": 1,
+  "cache_rate": 0.036,
+  "health_score": 72,
+  "health_label": "warn"
+ },
+ "result": "PASS",
+ "note": "相对/绝对路径读取同一短文件，第二次命中缓存；V0.10.40 修复 _cache_fetched_chars 短文件误判。"
+}
