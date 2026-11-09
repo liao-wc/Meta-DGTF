@@ -83,7 +83,7 @@ python -m unittest dgtf_app.test_agent_console -v
 ~~~text
 GET /api/health             200
 GET /api/agent/team/health  200 version=V0.1.22
-GET /agent                  200 9440 bytes
+GET /agent                  200 9824 bytes
 GET /                       200 含 agent-team-open
 ~~~
 
@@ -110,10 +110,22 @@ POST /api/agent/team/run {backend: v2, question: 1+1等于几？}
 
 ~~~bash
 python scripts/agent_app_live_check.py --base https://127.0.0.1:8765
+python scripts/agent_app_live_check.py --base http://127.0.0.1:8799 --token testtoken
 python scripts/agent_app_live_check.py --base https://127.0.0.1:8765 --v2
 ~~~
 
 自检只读检查 health / /agent / 入口 / CSRF / dry 团队；加 --v2 才产生真实 LLM 调用。
+
+## Agent 引擎快照同步
+
+App 的 v2 后端使用隔离快照：
+
+~~~bash
+python scripts/sync_agent_engine_snapshot.py --check
+python scripts/sync_agent_engine_snapshot.py
+~~~
+
+源头默认是 Agent 仓的 dgtf_engine/dgtf_v2；同步只复制非 tests_*.py 的源码，不触碰主仓 dgtf_engine。
 
 ## 已知限制
 
