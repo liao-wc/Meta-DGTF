@@ -550,6 +550,12 @@ def agent_stats(limit: int = 50) -> dict:
         _price = 0.0
     import datetime as _dt
     _trend = {}
+    _done_rate = len(done) / max(1, len(rows))
+    _blocked_rate = sum(1 for r in rows if r["status"] == "blocked") / max(1, len(rows))
+    _error_rate = sum(1 for r in rows if r["status"] == "error") / max(1, len(rows))
+    _cache_rate = cache / max(1, calls)
+    _health = int(round(100 * max(0.0, min(1.0, 0.7 * _done_rate + 0.2 * min(1.0, _cache_rate * 5)
+                                            - 0.1 * (_blocked_rate + _error_rate)))))
     for r in rows:
         r["cost_cny"] = round(r["tokens"] / 1000000.0 * _price, 4)
         try:
@@ -565,6 +571,8 @@ def agent_stats(limit: int = 50) -> dict:
             "done_rate": round(len(done) / max(1, len(rows)), 3),
             "blocked_rate": round(sum(1 for r in rows if r["status"] == "blocked") / max(1, len(rows)), 3),
             "error_rate": round(sum(1 for r in rows if r["status"] == "error") / max(1, len(rows)), 3),
+            "health_score": _health,
+            "health_label": ("good" if _health >= 80 else "warn" if _health >= 60 else "risk"),
             "avg_tokens": round(tokens / max(1, len(rows)), 1),
             "avg_calls": round(calls / max(1, len(rows)), 2),
             "top_cache_tool": (max(cache_tools.items(), key=lambda kv: kv[1])[0]
