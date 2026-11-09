@@ -331,6 +331,19 @@ class TestAutonomous(unittest.TestCase):
         names = [x["name"] for x in listed["output"]]
         self.assertIn("a.txt", names)
 
+    def test_write_verified_after_read(self):
+        from meta_dgtf_agent.autonomous import AutonomousPhaseExecutor
+        root = Path(tempfile.mkdtemp())
+        (root / "a.txt").write_text("hello", encoding="utf-8")
+        tools = WorkspaceTools(root, "workspace-write")
+        class FakeLLM:
+            total_tokens = 0
+        ex = AutonomousPhaseExecutor(FakeLLM(), tools, "替换文件内容", lambda ev: None)
+        ex._call_tool("edit_file", {"path": "a.txt", "old_text": "hello", "new_text": "world"})
+        self.assertFalse(ex.write_state.get("verified"))
+        ex._call_tool("read_file", {"path": "a.txt"})
+        self.assertTrue(ex.write_state.get("verified"))
+
     def test_cache_invalidated_by_edit(self):
         from types import SimpleNamespace
         from meta_dgtf_agent.autonomous import AutonomousPhaseExecutor
