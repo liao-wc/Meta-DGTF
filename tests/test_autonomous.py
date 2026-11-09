@@ -186,6 +186,29 @@ class TestAutonomous(unittest.TestCase):
         self.assertEqual(out["count"], 3)
         self.assertTrue(all(x["output"] == "done" for x in out["output"]))
 
+    def test_parallel_delegate_partial_failure(self):
+        from types import SimpleNamespace
+        from meta_dgtf_agent.autonomous import AutonomousPhaseExecutor
+        root = Path(tempfile.mkdtemp())
+        tools = WorkspaceTools(root, "read-only")
+        class FakeLLM:
+            def __init__(self):
+                self.total_tokens = 0
+                self.total_calls = 0
+            def chat(self, messages, **kw):
+                self.total_calls += 1
+                q = messages[-1]["content"]
+                if "bad" in q:
+                    raise RuntimeError("injected failure")
+                return SimpleNamespace(content="ok:" + q, tool_calls=[])
+        ex = AutonomousPhaseExecutor(FakeLLM(), tools, "task", lambda ev: None)
+        out = ex._parallel_delegate({"tasks": ["good1", "bad", "good2"]})
+        self.assertFalse(out["ok"])
+        self.assertEqual(out["count"], 3)
+        self.assertTrue(out["output"][0]["ok"])
+        self.assertFalse(out["output"][1]["ok"])
+        self.assertTrue(out["output"][2]["ok"])
+
     def test_parallel_research(self):
         from types import SimpleNamespace
         class FakeLLM:
