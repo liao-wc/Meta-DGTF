@@ -430,6 +430,29 @@ class TestAutonomous(unittest.TestCase):
         names = [x["name"] for x in listed["output"]]
         self.assertIn("a.txt", names)
 
+    def test_review_gate_negative_blocks(self):
+        from types import SimpleNamespace
+        from meta_dgtf_agent.autonomous import run_autonomous
+        root = Path(tempfile.mkdtemp())
+        class FakeLLM:
+            def __init__(self):
+                self.total_tokens = 0
+                self.total_calls = 0
+            def chat(self, messages, **kw):
+                self.total_calls += 1
+                text = "\n".join(str(m.get("content") or "") for m in messages)
+                if "最终复核器" in text:
+                    return SimpleNamespace(content="任务未完成，关键步骤缺失。", tool_calls=[])
+                return SimpleNamespace(content="ok", tool_calls=[])
+        events = []
+        out = run_autonomous("回答问题", FakeLLM(), root,
+                             lambda ev: events.append(ev), permission="read-only",
+                             max_steps=4, max_tool_steps=1, self_review=True)
+        done = [e for e in events if e.get("type") == "done"][-1]
+        self.assertEqual(done.get("status"), "blocked")
+        self.assertEqual(done.get("warning"), "review_incomplete")
+        self.assertIn("[复核未通过]", str((out.get("total") or {}).get("answer") or ""))
+
     def test_review_gate_positive_not_blocked(self):
         from meta_dgtf_agent.autonomous import _review_is_negative
         positive = ("复核：任务要求精确替换并只回答 ok，最终答案与回读证据一致。"
