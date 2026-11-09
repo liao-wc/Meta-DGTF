@@ -82,9 +82,15 @@ def main() -> int:
                       "approved": ok, "tool": tool})
                 return ok
         history = []
+        memory = ""
         if args.history_file and Path(args.history_file).is_file():
             try:
-                history = json.loads(Path(args.history_file).read_text(encoding="utf-8"))
+                _h = json.loads(Path(args.history_file).read_text(encoding="utf-8"))
+                if isinstance(_h, dict):
+                    history = list(_h.get("history") or [])
+                    memory = str(_h.get("memory") or "")
+                else:
+                    history = list(_h or [])
             except Exception:  # noqa: BLE001
                 history = []
         run_autonomous(args.task, llm, ROOT, emit,
@@ -93,7 +99,7 @@ def main() -> int:
                        max_tokens=args.max_tokens,
                        max_wall_seconds=args.max_wall,
                        max_tool_steps=args.max_tool_steps,
-                       history=history,
+                       history=history, memory=memory,
                        search_fn=lambda q: web.search(q, max_n=5),
                        approval_fn=approval_fn)
         return 0

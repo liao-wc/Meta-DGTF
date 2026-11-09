@@ -266,6 +266,18 @@ def approve_autonomous(key: str, approval_id: str, approve: bool) -> bool:
         return False
 
 
+def build_history_payload(history: list) -> dict:
+    hist = list(history or [])
+    older = hist[:-8]
+    memory = ""
+    for h in older[-20:]:
+        if not isinstance(h, dict):
+            continue
+        memory += "- 任务：%s → 结论：%s\n" % (
+            str(h.get("task") or "")[:200], str(h.get("final") or "")[:500])
+    return {"history": hist[-8:], "memory": memory[-4000:]}
+
+
 def trace_path(sid: str):
     return SESSION_DIR / (_clean_session_id(sid) + ".trace.ndjson")
 
@@ -325,7 +337,8 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = ""):
     import secrets
     rid = "run-" + secrets.token_hex(5)
     hist_file = Path(tempfile.gettempdir()) / ("dgtf_auto_hist_" + rid + ".json")
-    hist_file.write_text(json.dumps(history[-8:], ensure_ascii=False), encoding="utf-8")
+    hist_file.write_text(json.dumps(build_history_payload(history), ensure_ascii=False),
+                        encoding="utf-8")
     backend = str(cfg.get("backend") or "dry")
     cmd = [sys.executable, str(runner), "--task", task[:4000],
            "--backend", backend,

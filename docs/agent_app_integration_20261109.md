@@ -41,6 +41,7 @@ GET  /api/agent/sessions/<id>/trace
    - 完整 JSON（team 模式）
 7. Agent 面板 → DGTF-Agent 配置：
    - 会话选择：新会话 / 历史会话恢复
+   - 长会话：旧轮次自动压缩成 memory 摘要，最近 8 轮保留
    - 载入历史：把最近一次运行过程回放到对话页
    - 模式：Super Agent（唯一）
    - dry / v2 后端
@@ -109,7 +110,7 @@ python -m unittest dgtf_app.test_agent_console -v
 
 ~~~text
 GET /api/health             200
-GET /api/agent/team/health  200 version=V0.4.2
+GET /api/agent/team/health  200 version=V0.4.3
 GET /api/agent/config       200
 GET /                       200 含 pill-dgtf-agent 与 dgtf-agent-config-btn
 ~~~
