@@ -881,6 +881,19 @@ for line in sys.stdin:
         self.assertIn("write_file", rw_names)
         self.assertLess(len(ro_names), len(rw_names))
 
+    def test_edit_duplicate_noop(self):
+        root = Path(tempfile.mkdtemp())
+        (root / "a.txt").write_text("hello-eval", encoding="utf-8")
+        tools = WorkspaceTools(root, "workspace-write")
+        first = tools.call("edit_file", {"path": "a.txt", "old_text": "hello-eval",
+                                         "new_text": "hello-eval-v2"})
+        self.assertTrue(first["ok"])
+        second = tools.call("edit_file", {"path": "a.txt", "old_text": "hello-eval",
+                                          "new_text": "hello-eval-v2"})
+        self.assertTrue(second["ok"])
+        self.assertTrue(second.get("no_change"))
+        self.assertEqual((root / "a.txt").read_text(encoding="utf-8"), "hello-eval-v2")
+
     def test_mcp_client(self):
         import sys as _sys
         from meta_dgtf_agent.mcp_client import MCPClient
