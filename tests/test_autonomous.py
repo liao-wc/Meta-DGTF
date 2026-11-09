@@ -706,6 +706,9 @@ class TestAutonomous(unittest.TestCase):
         try:
             nav = tools.call("browser_navigate", {"url": html})
             self.assertTrue(nav["ok"])
+            html = tools.call("browser_html", {"selector": "body"})
+            self.assertTrue(html["ok"])
+            self.assertIn("id=\"b\"", html["output"])
             up = tools.call("browser_upload", {"selector": "#up", "path": "upload.txt"})
             self.assertTrue(up["ok"])
             wait1 = tools.call("browser_wait", {"selector": "#b", "timeout": 5})
