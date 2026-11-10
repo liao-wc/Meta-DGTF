@@ -23,14 +23,16 @@ def estimate_tokens(text) -> int:
 
 
 class CachingLLM:
-    def __init__(self, llm, cache_dir=None, ttl_seconds=7 * 24 * 3600):
+    def __init__(self, llm, cache_dir=None, ttl_seconds=7 * 24 * 3600, budget_tokens=0):
         self.llm = llm
         self.cache_path = Path(cache_dir or "runs/cache") / "llm_cache.json"
         self.ttl = int(ttl_seconds)
         self.calls = 0
         self.hits = 0
         self.estimated_input_tokens = 0
+        self.budget_tokens = int(budget_tokens or 0)
         self.estimated_saved_tokens = 0
+        self.budget_hit = False
 
     def _load(self):
         try:
@@ -53,6 +55,9 @@ class CachingLLM:
             self.hits += 1
             self.estimated_saved_tokens += int(hit.get("tokens") or 0)
             return SimpleNamespace(content=str(hit.get("content") or ""), tool_calls=[])
+        if self.budget_tokens and self.estimated_input_tokens >= self.budget_tokens:
+            self.budget_hit = True
+            raise RuntimeError("cost_budget_exceeded")
         resp = self.llm.chat(messages, **kwargs)
         self.calls += 1
         content = str(getattr(resp, "content", "") or "")
@@ -71,4 +76,43 @@ class CachingLLM:
                 "hit_rate": round(self.hits / total, 4) if total else 0.0,
                 "estimated_tokens": self.estimated_input_tokens,
                 "estimated_saved_tokens": self.estimated_saved_tokens,
+                "budget_tokens": self.budget_tokens,
+                "budget_hit": self.budget_hit,
                 "cache_path": str(self.cache_path)}
+
+
+class RunCache:
+    """Whole-run result cache: identical task/root/model never calls the model again."""
+
+    def __init__(self, path=None, ttl_seconds=24 * 3600):
+        self.path = Path(path or "runs/cache/run_results.json")
+        self.ttl = int(ttl_seconds)
+
+    def _load(self):
+        try:
+            return json.loads(self.path.read_text(encoding="utf-8"))
+        except Exception:
+            return {}
+
+    def _key(self, task, root, model, version):
+        raw = json.dumps({"task": str(task or ""), "root": str(Path(root).resolve()),
+                          "model": str(model or ""), "version": str(version or "")},
+                         ensure_ascii=False, sort_keys=True)
+        return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+    def get(self, task, root, model, version=""):
+        key = self._key(task, root, model, version)
+        data = self._load().get(key)
+        if not data or time.time() - float(data.get("ts") or 0) >= self.ttl:
+            return None
+        snap = data.get("snapshot")
+        return snap if isinstance(snap, dict) else None
+
+    def put(self, task, root, model, snapshot, version=""):
+        key = self._key(task, root, model, version)
+        data = self._load()
+        data[key] = {"ts": time.time(), "snapshot": snapshot}
+        if len(data) > 200:
+            data = dict(sorted(data.items(), key=lambda kv: kv[1].get("ts") or 0)[-150:])
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")

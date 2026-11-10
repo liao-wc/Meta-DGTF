@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
-from dgtf_super_agent.src.cost_optimizer import CachingLLM
+from dgtf_super_agent.src.cost_optimizer import CachingLLM, RunCache
 
 
 class Fake:
@@ -24,3 +24,9 @@ class TestCostOptimizer(unittest.TestCase):
         self.assertEqual(f.calls, 1)
         self.assertEqual(c.stats()["hits"], 1)
         self.assertEqual(c.stats()["calls"], 1)
+
+    def test_run_cache(self):
+        c = RunCache(Path(tempfile.mkdtemp()) / "runs.json")
+        self.assertIsNone(c.get("t", ".", "m", "v"))
+        c.put("t", ".", "m", {"run_id": "r1", "status": "done"}, "v")
+        self.assertEqual(c.get("t", ".", "m", "v")["run_id"], "r1")

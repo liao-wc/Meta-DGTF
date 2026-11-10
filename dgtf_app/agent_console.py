@@ -770,16 +770,20 @@ def v2main_run(task: str, mode: str = "auto") -> dict:
             from dgtf_super_agent.src.llm import OpenAICompatibleClient as _LLM
             from dgtf_super_agent.src.v2_chain_runner import run_auto_chain
             _base, _model, _llm_source = _v2main_llm_target()
+            _budget = int(_os.getenv("DGTF_V2MAIN_BUDGET_TOKENS", "30000") or 0)
             snap, path = run_auto_chain(q, ROOT, ROOT / "runs" / "v2main",
-                                        llm=_LLM(base_url=_base, model=_model))
+                                        llm=_LLM(base_url=_base, model=_model),
+                                        budget_tokens=_budget)
         elif mm == "llm":
             import os as _os
             from dgtf_super_agent.src.llm import OpenAICompatibleClient
             from dgtf_super_agent.src.v2_chain_runner import run_llm_chain
             _base, _model, _llm_source = _v2main_llm_target()
             _llm = OpenAICompatibleClient(base_url=_base, model=_model)
+            _budget = int(_os.getenv("DGTF_V2MAIN_BUDGET_TOKENS", "30000") or 0)
             snap, path = run_llm_chain(q, ROOT, ROOT / "runs" / "v2main",
-                                       llm=_llm, max_tool_steps=2)
+                                       llm=_llm, max_tool_steps=2,
+                                       budget_tokens=_budget)
         else:
             from dgtf_super_agent.src.v2_chain_runner import run_workspace_chain
             snap, path = run_workspace_chain(q, ROOT, ROOT / "runs" / "v2main")
@@ -795,6 +799,7 @@ def v2main_run(task: str, mode: str = "auto") -> dict:
                 "error": err_text,
                 "saved": str(path),
                 "llm_source": locals().get("_llm_source", ""),
+                "cached": bool(snap.get("cached")),
                 "schema": snap.get("schema"),
                 "mode": snap.get("mode") or mm,
                 "fallback_reason": snap.get("fallback_reason") or ""}
@@ -902,8 +907,16 @@ def v2main_cost() -> dict:
         except Exception:
             continue
     total = calls + hits
+    run_cache = ROOT / "runs" / "v2main" / "cache" / "run_results.json"
+    run_entries = {}
+    try:
+        run_entries = json.loads(run_cache.read_text(encoding="utf-8")) if run_cache.is_file() else {}
+    except Exception:
+        run_entries = {}
     return {"ok": True, "cache_entries": len(entries),
             "cache_bytes": cache.stat().st_size if cache.is_file() else 0,
+            "run_cache_entries": len(run_entries),
+            "run_cache_bytes": run_cache.stat().st_size if run_cache.is_file() else 0,
             "calls": calls, "hits": hits,
             "hit_rate": round(hits / total, 4) if total else 0.0,
             "estimated_saved_tokens": saved,

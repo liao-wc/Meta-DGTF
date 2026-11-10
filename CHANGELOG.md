@@ -1,3 +1,9 @@
+【App 2.5.3（2026-11-10，PATCH · 整运行缓存）】
+【主题】App 2.5.2 → 2.5.3：整运行缓存 + token 预算。
+【改动】RunCache；cached；预算。
+【验证】Agent 117 PASS；App/全检/UI E2E。
+【回滚】清空 runs/v2main/cache/run_results.json；回退2.5.2。
+
 【App 2.5.2（2026-11-10，PATCH · 本地模型优先）】
 【主题】App 2.5.1 → 2.5.2：Super-Agent 本地优先。
 【改动】local-first；缓存；V2成本。
