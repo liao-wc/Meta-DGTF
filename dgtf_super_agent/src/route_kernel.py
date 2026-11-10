@@ -67,6 +67,7 @@ class FixedPolicy(RoutePolicy):
             "run_id": snap.get("run_id") or ("route-" + uuid.uuid4().hex[:10]),
             "task": self.task, "mode": "fixed", "policy": self.name,
             "route_name": "fixed",
+            "route_path": ["fixed"], "subroute": "",
             "route": ["0", "1", "both", "all"],
             "status": snap.get("status") or "done",
             "answer": str(snap.get("answer") or ""),
@@ -164,6 +165,7 @@ class StatePolicy(RoutePolicy):
             "schema": "meta_dgtf.super_agent.route_kernel.v1",
             "run_id": run_id, "task": self.task, "mode": "state",
             "policy": self.name, "route_name": "state",
+            "route_path": ["state"], "subroute": "",
             "route": list(out.get("chain_order") or route),
             "status": status, "answer": answer,
             "lanes": lanes,
@@ -184,8 +186,9 @@ class StatePolicy(RoutePolicy):
 
 
 class StateRoute(StatePolicy):
-    """Default route: Team state machine."""
+    """Default route: Team state machine with state-driven subroutes."""
     name = "state"
+    subroutes = {}  # filled below
 
 
 class FixedRoute(FixedPolicy):
@@ -194,6 +197,22 @@ class FixedRoute(FixedPolicy):
 
 
 ROUTES = {"state": StateRoute, "fixed": FixedRoute}
+StateRoute.subroutes = {"fixed": FixedRoute}
+
+
+def _fixed_subroute_reason(task, snap):
+    """State-driven choice of fixed as a subroute (not only fallback)."""
+    if any(k in str(task or "") for k in ("固定四层", "固定路线", "全路线",
+                                          "完整四层", "全四层", "all lanes")):
+        return "explicit_fixed_route"
+    skipped = [str(x) for x in (snap.get("skipped") or [])]
+    if "both" in skipped or "all" in skipped:
+        return "state_skipped_lanes"
+    if _needs_fallback(snap):
+        return "state_incomplete"
+    return ""
+
+
 
 
 def _needs_fallback(snap):
@@ -236,12 +255,21 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                               route=route, policy=policy,
                               checkpoint_file=checkpoint_file)
     snap = primary.run()
-    if fallback and _needs_fallback(snap):
-        emit({"type": "fallback", "from": "state", "to": "fixed",
-              "text": "状态机未完成或复核未通过，回退固定四层路线"})
+    reason = _fixed_subroute_reason(task, snap)
+    if reason and (fallback or reason == "explicit_fixed_route"):
+        emit({"type": "subroute", "from": "state", "to": "fixed",
+              "reason": reason,
+              "text": "状态驱动子路线：state → fixed（" + reason + "）"})
         fixed = ROUTES["fixed"](task, root, out_dir, emit).run()
-        fixed["fallback_from"] = "state"
+        fixed["route_path"] = ["state", "fixed"]
+        fixed["subroute"] = "fixed"
+        fixed["subroute_reason"] = reason
+        if reason == "state_incomplete":
+            fixed["fallback_from"] = "state"
         fixed["primary_status"] = snap.get("status")
         fixed["primary_answer"] = snap.get("answer") or ""
         snap = fixed
+    else:
+        snap["route_path"] = snap.get("route_path") or ["state"]
+        snap["subroute"] = snap.get("subroute") or ""
     return snap
