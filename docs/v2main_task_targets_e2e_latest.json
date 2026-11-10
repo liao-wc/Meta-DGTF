@@ -1,0 +1,43 @@
+{
+ "schema": "meta_dgtf.v2main_task_targets_e2e.v1",
+ "ts": "2026-11-10T14:30:00+08:00",
+ "ok": true,
+ "task": "读取 CHANGELOG.md 并搜索 2.4.99",
+ "calls": [
+  [
+   "list_files",
+   {
+    "limit": 20
+   }
+  ],
+  [
+   "list_files",
+   {
+    "limit": 50
+   }
+  ],
+  [
+   "read_file",
+   {
+    "path": "CHANGELOG.md",
+    "max_chars": 1200
+   }
+  ],
+  [
+   "search_text",
+   {
+    "pattern": "2.4.99",
+    "limit": 10
+   }
+  ],
+  [
+   "list_files",
+   {
+    "limit": 5
+   }
+  ]
+ ],
+ "final_chars": 2688,
+ "result": "PASS",
+ "note": "workspace 任务解析生效，读取/搜索目标进入实际工具参数。"
+}
