@@ -28,7 +28,7 @@ DEFAULT_CONFIG = {
     "mode": "super",
     "model": "deepseek-flash",
     "mcp_config": "",
-    "backend": "v2main",
+    "backend": "team",
     "permission": "workspace-write",
     "rounds": 1,
     "max_steps": 8,
@@ -85,11 +85,14 @@ def load_config() -> dict:
                 if not raw.get("v2main_migrated"):
                     raw["backend"] = "v2main"
                     raw["v2main_migrated"] = True
-                    try:
-                        CONFIG_PATH.write_text(json.dumps(raw, ensure_ascii=False, indent=2),
-                                               encoding="utf-8")
-                    except Exception:
-                        pass
+                if not raw.get("team_default_migrated"):
+                    raw["backend"] = "team"
+                    raw["team_default_migrated"] = True
+                try:
+                    CONFIG_PATH.write_text(json.dumps(raw, ensure_ascii=False, indent=2),
+                                           encoding="utf-8")
+                except Exception:
+                    pass
                 cfg.update(raw)
     except Exception:  # noqa: BLE001
         pass
