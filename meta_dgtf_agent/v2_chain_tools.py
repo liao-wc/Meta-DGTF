@@ -17,7 +17,11 @@ def make_workspace_executor(root, permission="read-only"):
                 str(x) for x in (r.get("output") or [])[:20])
             return {"output": out, "status": "done" if r.get("ok") else "error",
                     "closure": {"lane": "0"}, "tool_events": 1,
-                    "tools": ["list_files"]}
+                    "tools": ["list_files"],
+                    "tool_details": [{"tool": "list_files",
+                                      "args": {"limit": 20},
+                                      "ok": bool(r.get("ok")),
+                                      "summary": str(r.get("output"))[:120]}]}
         if lane == "1":
             files = [str(x) for x in (tools.call("list_files", {"limit": 50}).get("output") or [])]
             target = "README.md" if "README.md" in files else (files[0] if files else "")
@@ -28,19 +32,30 @@ def make_workspace_executor(root, permission="read-only"):
                 out = "工作区没有可读取文件。"
             return {"output": out, "status": "done",
                     "closure": {"lane": "1", "file": target}, "tool_events": 2,
-                    "tools": ["list_files", "read_file"]}
+                    "tools": ["list_files", "read_file"],
+                    "tool_details": [
+                        {"tool": "list_files", "args": {"limit": 50},
+                         "ok": True, "summary": str(files)[:120]},
+                        {"tool": "read_file",
+                         "args": {"path": target, "max_chars": 1200},
+                         "ok": True, "summary": str(out)[:120]}]}
         if lane == "both":
             r = tools.call("search_text", {"pattern": "Super-Agent", "limit": 10})
             out = "关键字检索：\n" + "\n".join(
                 str(x) for x in (r.get("output") or [])[:10])
             return {"output": out, "status": "done",
                     "closure": {"lane": "both"}, "tool_events": 1,
-                    "tools": ["search_text"]}
+                    "tools": ["search_text"],
+                    "tool_details": [{"tool": "search_text",
+                                      "args": {"pattern": "Super-Agent", "limit": 10},
+                                      "ok": True, "summary": str(out)[:120]}]}
         r = tools.call("list_files", {"limit": 5})
         out = "收束：共 %d 个顶层文件。" % len(r.get("output") or [])
         return {"output": out, "status": "done",
                 "closure": {"lane": "all", "count": len(r.get("output") or [])},
-                "tool_events": 1, "tools": ["list_files"]}
+                "tool_events": 1, "tools": ["list_files"],
+                "tool_details": [{"tool": "list_files", "args": {"limit": 5},
+                                  "ok": True, "summary": str(out)[:120]}]}
 
     return executor
 

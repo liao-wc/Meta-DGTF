@@ -1,0 +1,42 @@
+{
+ "schema": "meta_dgtf.dialog_v2main_tool_details_e2e.v1",
+ "ts": "2026-11-10T13:42:00+08:00",
+ "ok": true,
+ "tool_calls": [
+  [
+   "list_files",
+   {
+    "limit": 20
+   }
+  ],
+  [
+   "list_files",
+   {
+    "limit": 50
+   }
+  ],
+  [
+   "read_file",
+   {
+    "path": "README.md",
+    "max_chars": 1200
+   }
+  ],
+  [
+   "search_text",
+   {
+    "pattern": "Super-Agent",
+    "limit": 10
+   }
+  ],
+  [
+   "list_files",
+   {
+    "limit": 5
+   }
+  ]
+ ],
+ "final_chars": 3031,
+ "result": "PASS",
+ "note": "v2main 对话框工具事件带 args/output 摘要。"
+}

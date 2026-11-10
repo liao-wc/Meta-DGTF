@@ -62,11 +62,13 @@ def main() -> int:
                 if typ == "phase_start":
                     emit({"type": "phase", "phase": phase, "status": "start"})
                 elif typ == "layer_done":
-                    for tool in (data.get("tools") or []):
-                        emit({"type": "tool_call", "phase": phase,
-                              "tool": str(tool), "args": {}})
-                        emit({"type": "tool_result", "phase": phase,
-                              "tool": str(tool), "ok": True})
+                    for td in (data.get("tool_details") or []):
+                        tool = str(td.get("tool") or "")
+                        emit({"type": "tool_call", "phase": phase, "tool": tool,
+                              "args": td.get("args") or {}})
+                        emit({"type": "tool_result", "phase": phase, "tool": tool,
+                              "ok": bool(td.get("ok", True)),
+                              "output": str(td.get("summary") or "")[:300]})
                     emit({"type": "phase", "phase": phase,
                           "status": str(data.get("status") or ""),
                           "summary": "V2主链 %s 完成，%d 字" % (
