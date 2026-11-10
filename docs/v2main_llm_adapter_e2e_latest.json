@@ -1,0 +1,14 @@
+{
+ "schema": "meta_dgtf.v2main_llm_adapter_e2e.v1",
+ "ts": "2026-11-10T11:02:00+08:00",
+ "ok": true,
+ "agent_version": "V0.10.53",
+ "app_version": "2.4.84",
+ "features": 57,
+ "v2main_llm": true,
+ "tests": {
+  "agent": "112 PASS"
+ },
+ "result": "PASS",
+ "note": "独立 V2 主链支持 LLM/阶段工具适配，仍不导入 DGTF 生产引擎。"
+}

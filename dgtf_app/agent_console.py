@@ -733,7 +733,7 @@ def capabilities() -> dict:
                 "readonly_spec_pruning", "idempotent_edit", "browser_pdf", "image_ocr", "audio_transcription",
                 "strict_output", "write_early_stop", "review_gate",
                 "write_cache_invalidation", "mainchain_final_review",
-                "mainchain_review_gray",
+                "mainchain_review_gray", "v2main_llm",
             ],
             "tools": [
                 "read_file", "write_file", "edit_file", "copy_file", "move_file",
