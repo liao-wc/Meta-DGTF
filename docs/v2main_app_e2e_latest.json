@@ -1,0 +1,20 @@
+{
+ "schema": "meta_dgtf.v2main_app_e2e.v1",
+ "ts": "2026-11-10T10:56:00+08:00",
+ "ok": true,
+ "run_id": "sa-4664db91b9e4",
+ "status": "done",
+ "lanes": [
+  "0",
+  "1",
+  "both",
+  "all"
+ ],
+ "schema_run": "meta_dgtf.super_agent.v2_mainchain.v1",
+ "review": {
+  "review_repairs": 0
+ },
+ "saved": "runs/v2main/sa-4664db91b9e4.json",
+ "result": "PASS",
+ "note": "App 调用独立 Super-Agent V2 主链，使用工作区工具，不依赖 DGTF V2 生产引擎。"
+}

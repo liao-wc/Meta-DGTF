@@ -690,6 +690,29 @@ def fullchain_status(app_version: str = "") -> dict:
             "chain": ["app", "agent", "v2_engine", "review"]}
 
 
+def v2main_run(task: str) -> dict:
+    """Run the standalone Super-Agent V2 main chain on the workspace.
+
+    Uses only meta_dgtf_agent (A). No DGTF-V2 production engine imports.
+    """
+    q = str(task or "").strip()
+    if not q:
+        return {"ok": False, "error": "task_required"}
+    try:
+        from meta_dgtf_agent.v2_chain_runner import run_workspace_chain
+        snap, path = run_workspace_chain(q, ROOT, ROOT / "runs" / "v2main")
+        return {"ok": snap.get("status") == "done",
+                "run_id": snap.get("run_id"),
+                "status": snap.get("status"),
+                "lanes": [x.get("lane") for x in (snap.get("lanes") or [])],
+                "answer": str(snap.get("answer") or "")[:4000],
+                "review": snap.get("review") or {},
+                "saved": str(path),
+                "schema": snap.get("schema")}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+
+
 def capabilities() -> dict:
     return {"ok": True, "mode": "super",
             "subagents": ["0", "1", "both", "all"],

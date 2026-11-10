@@ -2219,6 +2219,32 @@ async function showDgtfAgentProduction() {
   }
 }
 
+
+async function runDgtfAgentV2Main() {
+  const msg = $('#dgtf-agent-config-msg');
+  const q = window.prompt('独立 V2 主链任务', '检查工作区');
+  if (!q) return;
+  try {
+    const d = dgtfShellFetch('/api/agent/v2main/run', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({task: q})
+    });
+    if (!d || !d.ok) {
+      if (msg) msg.textContent = 'V2 主链失败：' + JSON.stringify((d && (d.error || d.status)) || d);
+      return;
+    }
+    const lines = ['独立 V2 主链：' + (d.run_id || '-'),
+      'schema：' + (d.schema || '-') + ' · status=' + (d.status || '-'),
+      '层：' + ((d.lanes || []).join(' → ') || '-'),
+      '复核：repairs=' + (((d.review || {}).review_repairs) || 0),
+      '落盘：' + ((d.saved || '-').split('\\').pop() || '-'),
+      '答案预览：' + String(d.answer || '').slice(0, 300)];
+    if (msg) msg.textContent = lines.join('\n');
+  } catch (e) {
+    if (msg) msg.textContent = 'V2 主链失败：' + e.message;
+  }
+}
+
 function bindDgtfAgentSessions() {
   const sel = $('#dgtf-agent-session');
   if (sel) sel.addEventListener('change', function () {
@@ -2306,6 +2332,8 @@ function bindDgtfAgentSessions() {
   if (uh) uh.addEventListener('click', showDgtfAgentUnifiedHistory);
   const pr = $('#dgtf-agent-production');
   if (pr) pr.addEventListener('click', showDgtfAgentProduction);
+  const v2 = $('#dgtf-agent-v2main');
+  if (v2) v2.addEventListener('click', runDgtfAgentV2Main);
   const nb = $('#dgtf-agent-new-session');
   if (nb) nb.addEventListener('click', function () {
     dgtfAgentSession = '';

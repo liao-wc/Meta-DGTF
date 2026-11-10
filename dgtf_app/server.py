@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.4.80"
+APP_VERSION = "2.4.83"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -10597,6 +10597,13 @@ class Handler(BaseHTTPRequestHandler):
                 from agent_console import test_mcp_config as _mcp_test
                 _payload = self._read_json() or {}
                 return self._json(_mcp_test(_payload.get("path") or ""))
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/v2main/run":
+            try:
+                from agent_console import v2main_run as _v2main_run
+                _payload = self._read_json() or {}
+                return self._json(_v2main_run(_payload.get("task") or ""))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/autonomous/stream":
