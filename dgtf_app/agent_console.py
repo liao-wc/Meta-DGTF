@@ -854,6 +854,32 @@ def _remote_allowed() -> bool:
     return True
 
 
+def _deterministic_answer(task: str) -> str:
+    import datetime as _dt
+    import re as _re
+    q = str(task or "").strip()
+    if not q:
+        return ""
+    if any(k in q for k in ("现在几点", "当前时间", "今天日期", "今天几号")):
+        now = _dt.datetime.now()
+        if "时间" in q or "几点" in q:
+            return now.strftime("%Y-%m-%d %H:%M:%S")
+        return now.strftime("%Y-%m-%d")
+    m = _re.search(r"(?<![0-9.])([0-9][0-9+\-*/().%\s]{0,40})", q)
+    if not m:
+        return ""
+    expr = m.group(1).strip()
+    if not _re.search(r"[+\-*/%]", expr) or not _re.fullmatch(r"[0-9+\-*/().%\s]+", expr):
+        return ""
+    try:
+        val = eval(expr, {"__builtins__": {}}, {})  # digits/operators only, guarded above
+        if isinstance(val, float) and val.is_integer():
+            val = int(val)
+        return str(val)
+    except Exception:
+        return ""
+
+
 def _is_workspace_task(task: str) -> bool:
     q = str(task or "").strip()
     if not q or len(q) > 200:
@@ -972,7 +998,27 @@ def v2main_run(task: str, mode: str = "auto") -> dict:
             sys.path.insert(0, str(ROOT))
         _load_v2main_env()
         mm = str(mode or "auto")
-        if mm == "auto" and _is_workspace_task(q):
+        _det = _deterministic_answer(q) if mm in ("auto", "llm") else ""
+        if _det:
+            import json as _json
+            import time as _time
+            import uuid as _uuid
+            rid = "det-" + _uuid.uuid4().hex[:10]
+            snap = {"schema": "meta_dgtf.super_agent.v2_mainchain.v1",
+                    "run_id": rid, "task": q, "status": "done",
+                    "lanes": [{"lane": "deterministic", "status": "done",
+                               "chars": len(_det), "output": _det}],
+                    "answer": _det, "review": {"negative": False,
+                                              "text": "确定性任务，零模型"},
+                    "errors": [], "cached": False,
+                    "cost": {"calls": 0, "hits": 0, "estimated_tokens": 0,
+                             "estimated_saved_tokens": 0}}
+            path = ROOT / "runs" / "v2main" / (rid + ".json")
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(_json.dumps(snap, ensure_ascii=False, indent=1),
+                            encoding="utf-8")
+            _llm_source = "deterministic"
+        elif mm == "auto" and _is_workspace_task(q):
             from dgtf_super_agent.src.v2_chain_runner import run_workspace_chain
             snap, path = run_workspace_chain(q, ROOT, ROOT / "runs" / "v2main")
             _llm_source = "workspace_auto"
