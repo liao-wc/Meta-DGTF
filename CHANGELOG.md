@@ -1,3 +1,9 @@
+【App 2.4.64（2026-11-10，PATCH · 修复前后字数）】
+【主题】App 2.4.63 → 2.4.64：repair before_chars/chars/delta。
+【改动】事件字段；App/复核记录显示。
+【验证】Agent 104 PASS；App 版本一致性 PASS；E2E 8/8。
+【回滚】移除字段；缓存串回退 2.4.63。
+
 【App 2.4.63（2026-11-10，PATCH · 复核判定/字数）】
 【主题】App 2.4.62 → 2.4.63：review negative、repair attempt/chars。
 【改动】事件字段；App/复核记录显示。
