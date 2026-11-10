@@ -1,3 +1,9 @@
+【App 2.4.98（2026-11-10，PATCH · v2main 运行ID）】
+【主题】App 2.4.97 → 2.4.98：对话框显示 v2main run_id。
+【改动】done 显示 run_id/saved。
+【验证】App.js PASS；App 版本一致性 PASS；E2E 8/8。
+【回滚】移除显示；缓存串回退 2.4.97。
+
 【App 2.4.97（2026-11-10，PATCH · 对话框 v2main）】
 【主题】App 2.4.96 → 2.4.97：对话框独立 V2 主链后端。
 【改动】--backend v2main；workspace 工具；事件流。
