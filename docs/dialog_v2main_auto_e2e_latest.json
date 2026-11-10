@@ -1,0 +1,10 @@
+{
+ "schema": "meta_dgtf.dialog_v2main_auto_e2e.v1",
+ "ts": "2026-11-10T14:42:00+08:00",
+ "ok": true,
+ "backend": "v2main",
+ "final_chars": 306,
+ "error": null,
+ "result": "PASS",
+ "note": "v2main 对话框改为 auto：优先 LLM，失败回退 workspace。"
+}

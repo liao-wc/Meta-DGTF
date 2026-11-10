@@ -38,12 +38,12 @@ if __name__ == "__main__":
 
 
 def run_llm_chain(task, root=".", out_dir="runs", llm=None,
-                  model="deepseek-chat", max_tool_steps=4):
+                  model="deepseek-chat", max_tool_steps=4, emit=None):
     """Run the standalone V2 chain with a real (or injected) LLM."""
     if llm is None:
         from .llm import OpenAICompatibleClient
         llm = OpenAICompatibleClient(model=model)
-    chain = SuperAgentV2MainChain(task)
+    chain = SuperAgentV2MainChain(task, emit=emit)
     executor = make_phase_executor(llm, root, task,
                                    max_tool_steps=max_tool_steps)
     snapshot = chain.run(executor, make_llm_review(llm), make_llm_repair(llm))
@@ -51,11 +51,11 @@ def run_llm_chain(task, root=".", out_dir="runs", llm=None,
     return snapshot, path
 
 
-def run_auto_chain(task, root=".", out_dir="runs", llm=None):
+def run_auto_chain(task, root=".", out_dir="runs", llm=None, emit=None):
     """Prefer LLM; fall back to workspace when unavailable/failed."""
     reason = ""
     try:
-        snap, path = run_llm_chain(task, root, out_dir, llm=llm)
+        snap, path = run_llm_chain(task, root, out_dir, llm=llm, emit=emit)
         if snap.get("status") == "done" and str(snap.get("answer") or "").strip():
             snap["mode"] = "llm"
             Path(path).write_text(json.dumps(snap, ensure_ascii=False, indent=1),
@@ -64,7 +64,7 @@ def run_auto_chain(task, root=".", out_dir="runs", llm=None):
         reason = "llm_not_done:%s" % snap.get("status")
     except Exception as exc:  # noqa: BLE001
         reason = "%s: %s" % (type(exc).__name__, exc)
-    snap, path = run_workspace_chain(task, root, out_dir)
+    snap, path = run_workspace_chain(task, root, out_dir, emit=emit)
     snap["mode"] = "workspace"
     snap["fallback_reason"] = reason
     Path(path).write_text(json.dumps(snap, ensure_ascii=False, indent=1),
