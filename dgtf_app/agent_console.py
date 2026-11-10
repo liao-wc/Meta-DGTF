@@ -454,7 +454,7 @@ def capabilities() -> dict:
                 "mcp_sampling", "mcp_elicitation", "mcp_elicitation_interactive",
                 "readonly_spec_pruning", "idempotent_edit", "browser_pdf", "image_ocr", "audio_transcription",
                 "strict_output", "write_early_stop", "review_gate",
-                "write_cache_invalidation",
+                "write_cache_invalidation", "mainchain_final_review",
             ],
             "tools": [
                 "read_file", "write_file", "edit_file", "copy_file", "move_file",
@@ -552,6 +552,10 @@ def agent_stats(limit: int = 50) -> dict:
     repairs = sum(r.get("review_repairs") or 0 for r in rows)
     _repair_deltas = [int(x) for r in rows for x in (r.get("repair_deltas") or [])]
     repair_delta_sum = sum(_repair_deltas)
+    _repair_runs = [r for r in rows if int(r.get("review_repairs") or 0) > 0]
+    repair_success_runs = sum(1 for r in _repair_runs if str(r.get("status") or "") == "done")
+    repair_failed_runs = len(_repair_runs) - repair_success_runs
+    repair_success_rate = round(repair_success_runs / max(1, len(_repair_runs)), 3)
     try:
         _price = float((load_config() or {}).get("price_cny_per_m") or 0)
     except Exception:
@@ -587,6 +591,9 @@ def agent_stats(limit: int = 50) -> dict:
             "repair_delta_sum": repair_delta_sum,
             "repair_improved": sum(1 for x in _repair_deltas if x > 0),
             "repair_worsened": sum(1 for x in _repair_deltas if x < 0),
+            "repair_success_runs": repair_success_runs,
+            "repair_failed_runs": repair_failed_runs,
+            "repair_success_rate": repair_success_rate,
             "done_rate": round(len(done) / max(1, len(rows)), 3),
             "blocked_rate": round(sum(1 for r in rows if r["status"] == "blocked") / max(1, len(rows)), 3),
             "error_rate": round(sum(1 for r in rows if r["status"] == "error") / max(1, len(rows)), 3),
