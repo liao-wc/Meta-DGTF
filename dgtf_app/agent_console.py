@@ -813,6 +813,17 @@ def _v2main_local_retry(task: str):
         return None
 
 
+def _local_result_weak(snap: dict) -> bool:
+    if not isinstance(snap, dict):
+        return True
+    if snap.get("status") != "done":
+        return True
+    review = snap.get("review") or {}
+    if isinstance(review, dict) and review.get("negative"):
+        return True
+    return len(str(snap.get("answer") or "").strip()) < 20
+
+
 def v2main_run(task: str, mode: str = "auto") -> dict:
     """Run the standalone Super-Agent V2 main chain on the workspace.
 
@@ -864,6 +875,11 @@ def v2main_run(task: str, mode: str = "auto") -> dict:
         else:
             from dgtf_super_agent.src.v2_chain_runner import run_workspace_chain
             snap, path = run_workspace_chain(q, ROOT, ROOT / "runs" / "v2main")
+        if str(locals().get("_llm_source", "")).startswith("local") and _local_result_weak(snap):
+            _retry = _v2main_local_retry(q)
+            if _retry and _retry[0].get("status") == "done":
+                snap, path, _llm_source = _retry
+                _llm_source = "local_retry"
         try:
             import json as _json
             import time as _time

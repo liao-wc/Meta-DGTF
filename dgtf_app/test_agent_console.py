@@ -12,6 +12,12 @@ from agent_console import (build_history_payload, cancel_autonomous, health,
 
 
 class TestAgentConsole(unittest.TestCase):
+    def test_local_result_weak(self):
+        import agent_console as ac
+        self.assertTrue(ac._local_result_weak({"status": "error"}))
+        self.assertTrue(ac._local_result_weak({"status": "done", "answer": ""}))
+        self.assertFalse(ac._local_result_weak({"status": "done", "answer": "这是一个足够长的正常答案，用于测试质量重试判定。"}))
+
     def test_v2main_remote_route(self):
         import agent_console as ac
         self.assertFalse(ac._needs_remote_llm("只回答 ok"))
