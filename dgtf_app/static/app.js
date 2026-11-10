@@ -2400,6 +2400,7 @@ async function showDgtfAgentOverview() {
       '后端：v2main / dry · 本地优先：' + ((c && c.local_available) ? '可用' : '不可用') + ' · 缓存命中率：' + Math.round(((c && c.hit_rate) || 0) * 100) + '%',
       '节省 tokens：' + ((c && c.estimated_saved_tokens) || 0) + ' · 整运行缓存：' + ((c && c.run_cache_entries) || 0) + ' 条 · 来源：' + Object.keys((c && c.by_source) || {}).join('/'),
       '降级：' + ((c && c.fallback_count) || 0) + ' 次 · 本地重试：' + ((c && c.retry_count) || 0) + ' 次 · 远程24h：' + ((c && c.remote_runs_24h) || 0) + '/' + ((c && c.remote_daily_cap) || 0),
+      '平均质量：' + ((c && c.avg_quality) || 0),
       '最近运行：' + (last.run_id || '-') + ' · ' + (last.status || '-') + ' · ' + (last.answer_chars || 0) + ' 字'
     ].join('\n');
   } catch (e) { box.textContent = 'Super-Agent 概览失败：' + e.message; }

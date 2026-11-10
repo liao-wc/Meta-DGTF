@@ -890,6 +890,24 @@ def _local_result_weak(snap: dict) -> bool:
     return len(str(snap.get("answer") or "").strip()) < 20
 
 
+def _v2main_quality(snap: dict) -> int:
+    if not isinstance(snap, dict):
+        return 0
+    score = 0
+    if snap.get("status") == "done":
+        score += 50
+    answer = str(snap.get("answer") or "").strip()
+    score += min(25, len(answer) // 40)
+    review = snap.get("review") or {}
+    if isinstance(review, dict) and not review.get("negative"):
+        score += 15
+    if len(snap.get("lanes") or []) >= 4:
+        score += 10
+    if not (snap.get("errors") or []):
+        score += 5
+    return min(100, score)
+
+
 def v2main_run(task: str, mode: str = "auto") -> dict:
     """Run the standalone Super-Agent V2 main chain on the workspace.
 
@@ -954,6 +972,7 @@ def v2main_run(task: str, mode: str = "auto") -> dict:
             rec = {"ts": _time.time(), "run_id": snap.get("run_id"),
                    "source": locals().get("_llm_source", "workspace"),
                    "cached": bool(snap.get("cached")),
+                "quality": _v2main_quality(snap),
                    "cost": snap.get("cost") or {}}
             with ledger.open("a", encoding="utf-8") as f:
                 f.write(_json.dumps(rec, ensure_ascii=False) + "\n")
@@ -972,6 +991,7 @@ def v2main_run(task: str, mode: str = "auto") -> dict:
                 "saved": str(path),
                 "llm_source": locals().get("_llm_source", ""),
                 "cached": bool(snap.get("cached")),
+                "quality": _v2main_quality(snap),
                 "schema": snap.get("schema"),
                 "mode": snap.get("mode") or mm,
                 "fallback_reason": snap.get("fallback_reason") or ""}
@@ -1082,6 +1102,7 @@ def v2main_cost() -> dict:
     ledger = ROOT / "runs" / "v2main" / "cost_ledger.jsonl"
     by_source = {}
     recent = []
+    qualities = []
     try:
         for line in (ledger.read_text(encoding="utf-8").splitlines() if ledger.is_file() else []):
             try:
@@ -1098,6 +1119,7 @@ def v2main_cost() -> dict:
             slot["saved_tokens"] += int(c.get("estimated_saved_tokens") or 0)
             recent.append({"source": src, "cached": bool(rec.get("cached")),
                            "saved_tokens": int(c.get("estimated_saved_tokens") or 0)})
+            qualities.append(int(rec.get("quality") or 0))
     except Exception:
         pass
     run_cache = ROOT / "runs" / "v2main" / "cache" / "run_results.json"
@@ -1123,6 +1145,7 @@ def v2main_cost() -> dict:
             "remote_token_budget": _remote_token_budget(),
             "remote_api_enabled": bool(load_config().get("remote_api_enabled")),
             "remote_remaining": max(0, _remote_daily_cap() - _remote_runs_24h()) if _remote_daily_cap() else -1,
+            "avg_quality": round(sum(qualities) / len(qualities), 1) if qualities else 0.0,
             "fallback_count": int((by_source.get("local_fallback") or {}).get("runs") or 0),
             "retry_count": int((by_source.get("local_retry") or {}).get("runs") or 0),
             "by_source": by_source,
