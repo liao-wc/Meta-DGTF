@@ -9421,6 +9421,15 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": True, "config": _agent_load_config()})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/queue":
+            try:
+                from dgtf_super_agent.src.task_queue import TaskQueue
+                _q = TaskQueue(Path(__file__).resolve().parent.parent
+                               / "dgtf_memory" / "super_agent_queue.json")
+                return self._json({"ok": True, "tasks": _q.list(),
+                                   "stats": _q.stats()})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/team/health":
             try:
                 from agent_console import health as _agent_health
@@ -10799,6 +10808,24 @@ class Handler(BaseHTTPRequestHandler):
                 _payload = self._read_json() or {}
                 _cfg = _agent_save_config(_payload)
                 return self._json({"ok": True, "config": _cfg})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p in ("/api/agent/queue", "/api/agent/queue/cancel", "/api/agent/queue/retry"):
+            try:
+                from dgtf_super_agent.src.task_queue import TaskQueue
+                _q = TaskQueue(Path(__file__).resolve().parent.parent
+                               / "dgtf_memory" / "super_agent_queue.json")
+                _payload = self._read_json() or {}
+                if p == "/api/agent/queue":
+                    return self._json({"ok": True, "task": _q.enqueue(
+                        _payload.get("task") or "",
+                        priority=_payload.get("priority") or 0,
+                        max_attempts=_payload.get("max_attempts") or 2,
+                        config=_payload.get("config") or {})})
+                _tid = str(_payload.get("task_id") or "")
+                if p.endswith("/cancel"):
+                    return self._json({"ok": True, "task": _q.cancel(_tid)})
+                return self._json({"ok": True, "task": _q.retry(_tid)})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/team/run":

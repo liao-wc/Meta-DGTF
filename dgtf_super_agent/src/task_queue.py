@@ -1,0 +1,131 @@
+"""Persistent Super Agent task queue with priority/retry/cancel."""
+from __future__ import annotations
+
+import json
+import time
+import uuid
+from pathlib import Path
+
+
+class TaskQueue:
+    def __init__(self, path):
+        self.path = Path(path)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+
+    def _load(self):
+        try:
+            if self.path.is_file():
+                data = json.loads(self.path.read_text(encoding="utf-8"))
+                if isinstance(data, dict):
+                    return list(data.get("tasks") or [])
+        except Exception:
+            pass
+        return []
+
+    def _save(self, tasks):
+        tmp = self.path.with_suffix(".tmp")
+        tmp.write_text(json.dumps({"tasks": tasks[-500:]},
+                                  ensure_ascii=False, indent=1),
+                       encoding="utf-8")
+        tmp.replace(self.path)
+
+    def enqueue(self, task, priority=0, max_attempts=2, config=None):
+        text = str(task or "").strip()
+        if not text:
+            raise ValueError("task_required")
+        tasks = self._load()
+        row = {"id": "q-" + uuid.uuid4().hex[:10], "task": text[:4000],
+               "priority": int(priority or 0), "status": "queued",
+               "attempts": 0, "max_attempts": max(1, int(max_attempts or 1)),
+               "config": dict(config or {}), "created": time.time(),
+               "started": 0.0, "finished": 0.0, "result": "",
+               "error": ""}
+        tasks.append(row)
+        self._save(tasks)
+        return dict(row)
+
+    def list(self, status="", limit=100):
+        rows = self._load()
+        if status:
+            rows = [r for r in rows if r.get("status") == status]
+        rows.sort(key=lambda r: (-int(r.get("priority") or 0),
+                                 float(r.get("created") or 0)))
+        return rows[:max(1, int(limit or 100))]
+
+    def get(self, task_id):
+        for row in self._load():
+            if row.get("id") == task_id:
+                return dict(row)
+        return None
+
+    def claim(self):
+        tasks = self._load()
+        queued = [r for r in tasks if r.get("status") == "queued"]
+        queued.sort(key=lambda r: (-int(r.get("priority") or 0),
+                                   float(r.get("created") or 0)))
+        if not queued:
+            return None
+        row = queued[0]
+        row["status"] = "running"
+        row["attempts"] = int(row.get("attempts") or 0) + 1
+        row["started"] = time.time()
+        self._save(tasks)
+        return dict(row)
+
+    def complete(self, task_id, result=""):
+        return self._update(task_id, status="done", result=str(result or "")[:20000],
+                            finished=time.time(), error="")
+
+    def fail(self, task_id, error=""):
+        tasks = self._load()
+        for row in tasks:
+            if row.get("id") != task_id:
+                continue
+            row["error"] = str(error or "")[:4000]
+            if int(row.get("attempts") or 0) < int(row.get("max_attempts") or 1):
+                row["status"] = "queued"
+            else:
+                row["status"] = "error"
+                row["finished"] = time.time()
+            self._save(tasks)
+            return dict(row)
+        return None
+
+    def cancel(self, task_id):
+        tasks = self._load()
+        for row in tasks:
+            if row.get("id") == task_id:
+                if row.get("status") in ("queued", "running"):
+                    row["status"] = "cancelled"
+                    row["finished"] = time.time()
+                    self._save(tasks)
+                return dict(row)
+        return None
+
+    def retry(self, task_id):
+        tasks = self._load()
+        for row in tasks:
+            if row.get("id") == task_id and row.get("status") in ("error", "cancelled"):
+                row["status"] = "queued"
+                row["attempts"] = 0
+                row["finished"] = 0.0
+                row["error"] = ""
+                self._save(tasks)
+                return dict(row)
+        return None
+
+    def _update(self, task_id, **fields):
+        tasks = self._load()
+        for row in tasks:
+            if row.get("id") == task_id:
+                row.update(fields)
+                self._save(tasks)
+                return dict(row)
+        return None
+
+    def stats(self):
+        rows = self._load()
+        out = {"total": len(rows)}
+        for key in ("queued", "running", "done", "error", "cancelled"):
+            out[key] = sum(1 for r in rows if r.get("status") == key)
+        return out
