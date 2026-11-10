@@ -1,3 +1,9 @@
+【App 2.4.82（2026-11-10，PATCH · 生产修复建议）】
+【主题】App 2.4.81 → 2.4.82：生产复核负向修复建议。
+【改动】repair_hints；App 显示。
+【验证】adapter 2 PASS；App 版本一致性 PASS；E2E 8/8。
+【回滚】移除 repair_hints；缓存串回退 2.4.81。
+
 【App 2.4.81（2026-11-10，PATCH · 生产产物复核）】
 【主题】App 2.4.80 → 2.4.81：生产 packed 结构自动复核。
 【改动】review_packed；Review 写入状态；App 显示。
