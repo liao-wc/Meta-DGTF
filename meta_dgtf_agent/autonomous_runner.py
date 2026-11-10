@@ -51,8 +51,7 @@ def main() -> int:
     try:
         from meta_dgtf_agent.autonomous import run_autonomous, run_dry, WorkspaceTools
         if args.backend == "v2main":
-            from meta_dgtf_agent.v2_chain_runner import run_auto_chain
-            from meta_dgtf_agent.llm import OpenAICompatibleClient
+            from meta_dgtf_agent.v2_chain_runner import run_workspace_chain
             emit({"type": "start", "task": args.task, "backend": "v2main",
                   "phase": "0", "status": "team_start"})
 
@@ -76,15 +75,7 @@ def main() -> int:
                     emit({"type": "review", "text": str(data.get("text") or "")[:1000],
                           "negative": data.get("negative")})
 
-            _base = (os.getenv("DGTF_V2MAIN_LLM_BASE_URL")
-                     or os.getenv("DGTF_BASE_URL")
-                     or ("https://api.deepseek.com/v1"
-                         if os.getenv("DEEPSEEK_API_KEY")
-                         else "http://127.0.0.1:8773/v1"))
-            _model = (os.getenv("DGTF_V2MAIN_LLM_MODEL")
-                      or ("deepseek-chat" if os.getenv("DEEPSEEK_API_KEY") else "local"))
-            _llm = OpenAICompatibleClient(base_url=_base, model=_model)
-            snap, path = run_auto_chain(args.task, ROOT,
+            snap, path = run_workspace_chain(args.task, ROOT,
                                         ROOT / "runs" / "v2main",
                                         llm=_llm, emit=_chain_emit)
             emit({"type": "final", "text": str(snap.get("answer") or ""),
