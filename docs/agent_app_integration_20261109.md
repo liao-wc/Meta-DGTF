@@ -217,7 +217,7 @@ Agent V0.10.41：ocr_image（Windows.Media.Ocr）。App 2.4.33 能力清单 53/8
 
 ## 会话删除
 
-App 2.4.49/2.4.50：delete_session API 删除 session/trace/checkpoint；App「删除会话」按钮；历史会话下拉改同步 XHR 后可见。删除 API 已验证，UI 自动化仍 Flaky。
+App 2.4.49/2.4.50：delete_session API 删除 session/trace/checkpoint；App「删除会话」按钮；历史会话下拉改同步 XHR 后可见。删除 API 已验证；删除 UI 通过 textContent 验证 PASS（Selenium .text 曾误读）。
 
 ## 成本估算
 
