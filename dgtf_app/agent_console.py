@@ -435,6 +435,36 @@ def git_overview() -> dict:
         return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
 
 
+def production_latest() -> dict:
+    """Adapt the latest real production packed artifact into unified V2 state."""
+    import json
+    import sys
+    engine_dir = str(ROOT / "dgtf_engine")
+    if engine_dir not in sys.path:
+        sys.path.insert(0, engine_dir)
+    try:
+        from dgtf_v2.production_adapter import build_from_packed, find_latest_packed
+        f = find_latest_packed(ROOT / "outputs")
+        if f is None:
+            return {"ok": False, "error": "no_packed_artifact"}
+        packed = json.loads(f.read_text(encoding="utf-8", errors="replace"))
+        out = build_from_packed(packed, run_id="production-" + f.stem[:60])
+        stored = ""
+        try:
+            p = SESSION_DIR / (out["run_id"] + ".unified.json")
+            p.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+            stored = str(p)
+        except Exception:
+            stored = ""
+        ex = out.get("execution") or {}
+        return {"ok": True, "source": f.name, "stored": stored,
+                "question": out.get("question"), "answer": out.get("answer"),
+                "layers": (ex.get("mainchain") or {}).get("layers") or [],
+                "schema": out.get("schema")}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+
+
 def unified_history(limit: int = 30) -> dict:
     """List persisted unified state snapshots."""
     import json

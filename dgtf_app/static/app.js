@@ -2197,6 +2197,24 @@ async function showDgtfAgentUnifiedHistory() {
   }
 }
 
+
+async function showDgtfAgentProduction() {
+  const msg = $('#dgtf-agent-config-msg');
+  try {
+    const d = dgtfShellFetch('/api/agent/fullchain/production/latest');
+    if (!d || !d.ok) { if (msg) msg.textContent = '生产适配失败：' + JSON.stringify((d && d.error) || d); return; }
+    const lines = ['生产适配：' + (d.source || '-'),
+      'schema：' + (d.schema || '-'),
+      '问题：' + String(d.question || '').slice(0, 120),
+      '层：' + ((d.layers || []).join(' → ') || '-'),
+      '落盘：' + ((d.stored || '-').split('\\\\').pop() || '-'),
+      '答案预览：' + String(d.answer || '').slice(0, 160)];
+    if (msg) msg.textContent = lines.join('\n');
+  } catch (e) {
+    if (msg) msg.textContent = '生产适配失败：' + e.message;
+  }
+}
+
 function bindDgtfAgentSessions() {
   const sel = $('#dgtf-agent-session');
   if (sel) sel.addEventListener('change', function () {
@@ -2282,6 +2300,8 @@ function bindDgtfAgentSessions() {
   if (mc) mc.addEventListener('click', runDgtfAgentMainchain);
   const uh = $('#dgtf-agent-unified-history');
   if (uh) uh.addEventListener('click', showDgtfAgentUnifiedHistory);
+  const pr = $('#dgtf-agent-production');
+  if (pr) pr.addEventListener('click', showDgtfAgentProduction);
   const nb = $('#dgtf-agent-new-session');
   if (nb) nb.addEventListener('click', function () {
     dgtfAgentSession = '';
