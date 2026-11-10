@@ -39,6 +39,7 @@ class TeamStateMachine:
         self.executed = []
         self.pending_jump = ""
         self.current_subroute = ""
+        self.frame_history = []
         self.trace = []
         self.stop_reason = ""
         self.state = {
@@ -68,7 +69,10 @@ class TeamStateMachine:
         self._frame_seq += 1
         fid = "frame-" + str(self._frame_seq)
         parent = self.current_frame
-        self.frames.append(RouteFrame(fid, parent.fid, route, kind, why))
+        child = RouteFrame(fid, parent.fid, route, kind, why)
+        self.frames.append(child)
+        self.frame_history.append({"action": "enter", "frame": child.snapshot(),
+                                   "parent": parent.fid, "why": why})
         self.current_subroute = fid
         self._log("frame_enter", why=why, child=fid, parent=parent.fid,
                   route=route)
@@ -78,6 +82,8 @@ class TeamStateMachine:
         if len(self.frames) <= 1:
             return False
         child = self.frames.pop()
+        self.frame_history.append({"action": "exit", "frame": child.snapshot(),
+                                   "parent": self.current_frame.fid, "why": why})
         self.current_subroute = (self.frames[-1].fid
                                  if len(self.frames) > 1 else "")
         self._log("frame_exit", why=why, child=child.fid,
@@ -192,6 +198,7 @@ class TeamStateMachine:
         obj.executed = list(snap.get("executed") or [])
         obj.pending_jump = str(snap.get("pending_jump") or "")
         obj.current_subroute = str(snap.get("current_subroute") or "")
+        obj.frame_history = list(snap.get("frame_history") or [])
         obj.trace = list(snap.get("trace") or [])
         obj.stop_reason = str(snap.get("stop_reason") or "")
         obj.state = dict(snap.get("state") or {})
@@ -204,6 +211,7 @@ class TeamStateMachine:
                 "executed": list(self.executed),
                 "current_subroute": self.current_subroute,
                 "current_frame": self.current_frame.snapshot(),
+                "frame_history": list(self.frame_history),
                 "parent_frame": (self.parent_frame.snapshot()
                                  if self.parent_frame else None),
                 "frames": [f.snapshot() for f in self.frames],

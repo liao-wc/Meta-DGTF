@@ -132,6 +132,12 @@ class StatePolicy(RoutePolicy):
                     data["tension"] = True
                 if lane == "1":
                     data["decision"] = True
+                if lane == "all" and policy.outer_rounds >= 1:
+                    # 状态机子路线：all 层结束后压入一个 0 层复核子帧
+                    data["subroute"] = ["0"]
+                    data["subroute_why"] = "all层触发子路线复核"
+                    policy.emit({"type": "text",
+                                 "text": "子路线入栈：0（父帧 frame-0）"})
                 return StepResult(step_id=lane, ok=ok,
                                   summary="\n\n".join(outputs),
                                   data=data)
