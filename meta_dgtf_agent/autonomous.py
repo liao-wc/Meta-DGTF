@@ -3277,8 +3277,7 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
                       "text": "最终答案缺失或为过程描述，已基于工具证据重生成。"})
         except Exception:  # noqa: BLE001
             pass
-    review = ""
-    if self_review and answer and status == "done":
+    def _review_answer(ans):
         try:
             _steps = "\n".join(
                 "- [%s] %s" % (str(s.get("step_id") or ""),
@@ -3294,14 +3293,49 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
                  "输出 2-4 句简体中文复核。不要输出工具调用。"},
                 {"role": "user", "content":
                  "任务：%s\n最终答案：\n%s\n阶段摘要：\n%s"
-                 % (task[:1500], answer[:5000],
+                 % (task[:1500], ans[:5000],
                     (_steps + "\n工具证据：\n" + _ev2)[:6000])},
             ], temperature=0.1, max_tokens=500)
-            review = str(_msg_field(_r, "content", "") or "").strip()
-            if review:
-                emit({"type": "review", "text": _clip(review, 4000)})
+            return str(_msg_field(_r, "content", "") or "").strip()
         except Exception as _exc:  # noqa: BLE001
             emit({"type": "review", "text": "复核失败：%s: %s" % (type(_exc).__name__, _exc)})
+            return ""
+
+    review = ""
+    review_repairs = 0
+    if self_review and answer and status == "done":
+        review = _review_answer(answer)
+        if review:
+            emit({"type": "review", "text": _clip(review, 4000)})
+        while review and _review_is_negative(review) and review_repairs < 2:
+            review_repairs += 1
+            emit({"type": "repair", "phase": "review",
+                  "text": "复核未通过，自动修复第 %d 次。" % review_repairs})
+            try:
+                _rr = llm.chat([
+                    {"role": "system", "content":
+                     "你是 Super Agent 的自动修复器。根据复核意见修订最终答案，"
+                     "只输出修订后的答案，不要输出工具调用或解释。"},
+                    {"role": "user", "content":
+                     "任务：%s\n原答案：\n%s\n复核意见：\n%s"
+                     % (task[:1500], answer[:6000], review[:2500])},
+                ], temperature=0.1, max_tokens=1200)
+                revised = str(_msg_field(_rr, "content", "") or "").strip()
+                if not revised or revised == answer:
+                    break
+                answer = revised
+                total["answer"] = answer
+                emit({"type": "repair", "phase": "review",
+                      "text": "已根据复核意见生成修订答案。"})
+                review = _review_answer(answer)
+                if review:
+                    emit({"type": "review", "text": _clip(review, 4000)})
+            except Exception as _exc:  # noqa: BLE001
+                emit({"type": "repair", "phase": "review",
+                      "text": "自动修复失败：%s: %s" % (type(_exc).__name__, _exc)})
+                break
+    if review_repairs:
+        total["review_repairs"] = review_repairs
     if review:
         total["review"] = review
     if any(k in str(task) for k in _write_intent) and not changed and status == "done":
