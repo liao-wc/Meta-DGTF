@@ -2323,6 +2323,15 @@ async function showDgtfAgentV2MainHealth() {
       'done率：' + Math.round((d.done_rate || 0) * 100) + '% · 平均字数：' + (d.avg_chars || 0),
       '告警：' + (((d.alerts || []).length) ? d.alerts.join(',') : '无')
     ].join('\n');
+    const _alerts = (d.alerts || []).filter(function (x) { return x !== 'remote_disabled'; });
+    if (_alerts.length && typeof Notification !== 'undefined'
+        && Notification.permission === 'granted') {
+      const _key = _alerts.join(',');
+      if (window.__lastV2CostAlert !== _key) {
+        window.__lastV2CostAlert = _key;
+        try { new Notification('Super-Agent 远程成本告警', {body: _alerts.join(',')}); } catch (_) {}
+      }
+    }
     if ((d.alerts || []).length && typeof Notification !== 'undefined'
         && Notification.permission === 'granted') {
       const key = String(d.score) + ':' + d.alerts.join(',');
