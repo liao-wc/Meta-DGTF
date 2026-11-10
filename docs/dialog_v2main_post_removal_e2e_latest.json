@@ -1,0 +1,14 @@
+{
+ "schema": "meta_dgtf.dialog_v2main_post_removal_e2e.v1",
+ "ts": "2026-11-10T15:00:00+08:00",
+ "ok": true,
+ "backend": "v2main",
+ "tool_events": true,
+ "final": "工作区文件...",
+ "steps": [
+  "v2main_final",
+  "tool_events"
+ ],
+ "result": "PASS",
+ "note": "移除B遗留后 v2main UI 修复：去掉 _llm/ENGINE 残留。"
+}

@@ -72,7 +72,7 @@ def main() -> int:
 
             snap, path = run_workspace_chain(args.task, ROOT,
                                         ROOT / "runs" / "v2main",
-                                        llm=_llm, emit=_chain_emit)
+                                        emit=_chain_emit)
             emit({"type": "final", "text": str(snap.get("answer") or ""),
                   "status": str(snap.get("status") or ""),
                   "stop_reason": "v2main_done", "executed": ["0", "1", "both", "all"]})
@@ -83,8 +83,6 @@ def main() -> int:
         if args.backend == "dry":
             run_dry(args.task, WorkspaceTools(ROOT, args.permission), emit)
             return 0
-        if str(ENGINE) not in sys.path:
-            sys.path.insert(0, str(ENGINE))
         emit({"type": "error",
               "error": "backend v2 removed: use v2main (standalone)"})
         emit({"type": "done", "ok": False, "status": "error"})
