@@ -138,6 +138,7 @@ class LayerScheduler:
                                   self.dialectic_entry, max_depth=8)
         except Exception:  # noqa: BLE001
             self.jump_stack = None
+        self.review = {}
         self.state = {
             "unknown_n": 0, "candidates0": 0, "amps0": 0,
             "answers1": 0, "citations1": 0,
@@ -753,6 +754,11 @@ class LayerScheduler:
                            "enforced": self.enforce, "shadow": not self.enforce})
         return self.queue_policy(target, why)
 
+    def note_review(self, review: dict | None = None) -> dict:
+        """Attach the V2 final review result to the layer state machine."""
+        self.review = dict(review or {})
+        return dict(self.review)
+
     def should_stop(self) -> bool:
         return bool((self.goal or {}).get("can_stop"))
 
@@ -767,6 +773,7 @@ class LayerScheduler:
                 "entry_route": list(self.entry_route), "route": list(self.route),
                 "enforce": self.enforce, "shadow": not self.enforce,
                 "state": dict(self.state), "guard": dict(self.guard),
+                "review": dict(self.review or {}),
                 "added": list(self.added_layers),
                 "max_added": self.max_added,
                 "jump_count": int(self.jump_count),
