@@ -85,6 +85,9 @@ class GlobalMemory:
         for row in self._load():
             if row.get("channel") not in self.channels:
                 continue
+            _ans = str(row.get("answer") or "").strip()
+            if _ans.startswith("长期记忆") or _ans.startswith("三通道会话记忆"):
+                continue
             blob = (str(row.get("task") or "") + " "
                     + str(row.get("answer") or "")).lower()
             hits = sum(1 for t in terms if t[:24] in blob)

@@ -38,6 +38,8 @@ class RouteMemory:
         out = []
         for channel in self.channels:
             for row in rows.get(channel) or []:
+                if str(row.get("answer") or "").strip().startswith("长期记忆"):
+                    continue
                 blob = (str(row.get("task") or "") + " "
                         + str(row.get("answer") or "") + " "
                         + str(row.get("context") or "") + " "

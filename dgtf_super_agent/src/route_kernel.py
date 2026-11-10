@@ -207,6 +207,39 @@ class FixedPolicy(RoutePolicy):
         }
 
 
+def _compose_answer(task, parts, steps):
+    """Turn lane dumps into a readable final answer."""
+    cleaned = []
+    for p in parts:
+        p = str(p or "").strip()
+        if not p:
+            continue
+        if p.startswith("长期记忆") or p.startswith("三通道会话记忆"):
+            continue
+        if p not in cleaned:
+            cleaned.append(p)
+    low = str(task or "").lower()
+    if any(k in low for k in ("你好", "hello", "hi", "嗨")):
+        return "你好，Super Agent 已就绪。"
+    all_parts = [str(s.get("summary") or "").strip()
+                 for s in (steps or []) if str(s.get("step_id")) == "all"]
+    all_txt = all_parts[-1] if all_parts else ""
+    if any(k in low for k in ("工作区", "文件", "目录", "项目")):
+        head = all_txt or "已完成工作区检查。"
+        files = []
+        if cleaned:
+            for line in cleaned[0].splitlines():
+                line = line.strip()
+                if line.endswith((".md", ".py", ".txt", ".yaml", ".yml",
+                                  ".json", ".toml")):
+                    files.append(line)
+        body = "\n".join(files[:15])
+        return head + (("\n主要文件：\n" + body) if body else "")
+    if cleaned:
+        return "\n\n".join(cleaned)
+    return str(all_txt or "").strip()
+
+
 class StatePolicy(RoutePolicy):
     name = "state"
 
@@ -320,8 +353,6 @@ class StatePolicy(RoutePolicy):
                 outputs = []
                 all_tools = []
                 ok = True
-                if lane == "0" and policy._memory_context:
-                    outputs.append(policy._memory_context)
                 if lane == "0":
                     if policy._retrieval_cache is None:
                         _rq = ((policy._engine_queries or [""])[0]
@@ -437,8 +468,9 @@ class StatePolicy(RoutePolicy):
             txt = str(s.get("summary") or "").strip()
             if txt and txt not in parts:
                 parts.append(txt)
-        answer = "\n\n".join(parts).strip() or str(
-            syn.get("answer") or total.get("answer") or "").strip()
+        answer = _compose_answer(self.task, parts, total.get("steps") or [])
+        if not answer:
+            answer = str(syn.get("answer") or total.get("answer") or "").strip()
         review_text = structural_review(answer)
         negative = review_text.startswith("复核未通过")
         status = "blocked" if negative else str(total.get("status") or "done")

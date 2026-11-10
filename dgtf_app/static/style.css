@@ -2211,3 +2211,28 @@ body.sa-config-open #sheet { background: rgba(8,9,10,.70) !important; }
 
 #sa-history-back, #dsh-history-back { height:24px; font-size:11.5px; padding:0 8px; border-radius:999px; }
 #sa-history-back.hidden, #dsh-history-back.hidden { display:none !important; }
+
+
+/* Super Agent 处理过程对比度修复：浅色过程卡上不要用浅灰字 */
+#runlog.sa-chat .runlog-body{color:#111827}
+#runlog.sa-chat .sa-process{color:#111827}
+#runlog.sa-chat .sa-process .rl-lane-head{color:#374151;font-size:12.5px;font-weight:600}
+#runlog.sa-chat .sa-process .rl-round{color:#374151}
+#runlog.sa-chat .sa-process .rl-line{color:#374151}
+#runlog.sa-chat .sa-process .rl-lab{color:#1d4ed8}
+#runlog.sa-chat .sa-process .rl-txt{color:#111827}
+#runlog.sa-chat .sa-process .rl-summary{color:#111827}
+#runlog.sa-chat .sa-process .rl-diag,
+#runlog.sa-chat .sa-process .rl-susp{color:#4B5563}
+#runlog.sa-chat .sa-process a{color:#1d4ed8}
+#runlog.sa-chat .sa-process code{color:#111827;background:#E5E7EB}
+#runlog.sa-chat .sa-process b{color:#111827}
+#runlog.sa-chat .rl-summary .rl-md-head{color:#4B5563}
+#runlog.sa-chat .rl-md,
+#runlog.sa-chat .rl-md p,
+#runlog.sa-chat .rl-md li{color:#111827}
+
+/* 任务队列：配置页深色底上的低对比文字 */
+#dgtf-agent-queue-list{color:var(--t1)}
+#dgtf-agent-queue-list .muted{color:var(--t2)}
+.sa-queue-row .pill{color:var(--t1);border-color:var(--hair)}
