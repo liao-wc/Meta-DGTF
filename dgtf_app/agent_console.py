@@ -1097,6 +1097,22 @@ def v2main_llm_status() -> dict:
                      "设置 DEEPSEEK_API_KEY 或启动 127.0.0.1:8773 本地模型")}
 
 
+def v2main_export(limit: int = 20) -> dict:
+    import json as _json
+    import time as _time
+    root = ROOT / "runs" / "v2main"
+    files = sorted(root.glob("*.json"), key=lambda x: x.stat().st_mtime,
+                   reverse=True)[:max(1, min(100, int(limit or 20)))] if root.is_dir() else []
+    runs = []
+    for f in files:
+        try:
+            runs.append(_json.loads(f.read_text(encoding="utf-8")))
+        except Exception:
+            continue
+    return {"ok": True, "generated_at": _time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+            "runs": runs, "cost": v2main_cost()}
+
+
 def v2main_cost_report() -> dict:
     import json as _json
     import time as _time
