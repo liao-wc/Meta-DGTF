@@ -3,6 +3,7 @@
 
 Uses only Super-Agent tools (no DGTF production engine imports).
 """
+import os
 import re
 from pathlib import Path
 
@@ -82,6 +83,12 @@ def structural_review(answer: str) -> str:
     return "复核未通过：缺少工作区文件或收束输出。"
 
 
+_TASK_CHARS = max(500, int(os.getenv("DGTF_V2MAIN_TASK_CHARS", "2400") or 2400))
+_ANSWER_CHARS = max(1000, int(os.getenv("DGTF_V2MAIN_ANSWER_CHARS", "4000") or 4000))
+_REVIEW_TOKENS = max(100, int(os.getenv("DGTF_V2MAIN_REVIEW_TOKENS", "350") or 350))
+_REPAIR_TOKENS = max(200, int(os.getenv("DGTF_V2MAIN_REPAIR_TOKENS", "800") or 800))
+
+
 def make_phase_executor(llm, root, task, emit=None, max_tool_steps=4,
                         permission="workspace-write"):
     """Wire the existing Super-Agent phase executor into V2 lanes."""
@@ -94,7 +101,7 @@ def make_phase_executor(llm, root, task, emit=None, max_tool_steps=4,
                                      max_tool_steps=max_tool_steps,
                                      role="V2主链-" + str(lane))
         prompt = ("V2 主链阶段 %s：围绕任务完成本层工作，输出结论与证据。"
-                  "任务：%s" % (lane, str(task)[:3000]))
+                  "任务：%s" % (lane, str(task)[:_TASK_CHARS]))
         out = ex._delegate_task({"task": prompt, "max_steps": max_tool_steps},
                                 phase=str(lane))
         if out and out.get("ok") is False:
@@ -118,8 +125,8 @@ def make_llm_review(llm):
             {"role": "system", "content":
              "你是 Super-Agent V2 主链最终复核器。只做复核，不修改答案。"
              "输出 2-4 句简体中文复核。"},
-            {"role": "user", "content": "最终答案：\n" + str(answer or "")[:6000]},
-        ], temperature=0.1, max_tokens=500)
+            {"role": "user", "content": "最终答案：\n" + str(answer or "")[:_ANSWER_CHARS]},
+        ], temperature=0.1, max_tokens=_REVIEW_TOKENS)
         return str(getattr(r, "content", "") or "").strip()
     return review
 
@@ -131,7 +138,7 @@ def make_llm_repair(llm):
              "你是 Super-Agent V2 主链自动修复器。根据复核意见修订答案，"
              "只输出修订后的答案。"},
             {"role": "user", "content": "原答案：\n%s\n复核：\n%s"
-             % (str(answer or "")[:6000], str(review_text or "")[:2500])},
-        ], temperature=0.1, max_tokens=1200)
+             % (str(answer or "")[:_ANSWER_CHARS], str(review_text or "")[:2000])},
+        ], temperature=0.1, max_tokens=_REPAIR_TOKENS)
         return str(getattr(r, "content", "") or "").strip()
     return repair
