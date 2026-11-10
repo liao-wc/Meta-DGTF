@@ -1,0 +1,17 @@
+{
+ "schema": "meta_dgtf.unified_state_machine_e2e.v1",
+ "ts": "2026-11-10T10:00:00+08:00",
+ "ok": true,
+ "session_id": "negrep-d7b2ccdf",
+ "single_state_machine": true,
+ "final_status": "blocked",
+ "agent_phases": 16,
+ "mainchain_layers": [
+  "0",
+  "1",
+  "both",
+  "all"
+ ],
+ "result": "PASS",
+ "note": "两套状态机以 UnifiedSuperAgentStateMachine 单对象呈现；Agent/主链/复核写入同一 ExecutionState。"
+}

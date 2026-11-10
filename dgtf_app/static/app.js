@@ -2132,23 +2132,23 @@ async function showDgtfAgentExecution() {
   const msg = $('#dgtf-agent-config-msg');
   if (!sid) { if (msg) msg.textContent = '请先选择一个历史会话'; return; }
   try {
-    const d = dgtfShellFetch('/api/agent/fullchain/execution?id=' + encodeURIComponent(sid));
-    if (!d || !d.ok) { if (msg) msg.textContent = '统一状态失败：' + JSON.stringify((d && d.error) || d); return; }
-    const ex = d.execution || {};
+    const d = dgtfShellFetch('/api/agent/fullchain/unified?id=' + encodeURIComponent(sid));
+    if (!d || !d.ok) { if (msg) msg.textContent = '统一状态机失败：' + JSON.stringify((d && d.error) || d); return; }
+    const u = d.unified || {};
+    const ex = u.execution || {};
     const a = ex.agent || {};
     const m = ex.mainchain || {};
     const rv = a.review || {};
-    const lines = ['统一执行状态：' + (ex.run_id || sid),
-      'schema：' + (ex.schema || '-'),
+    const lines = ['统一状态机：' + (u.schema || '-'),
+      'single_state_machine：' + !!(u.single_state_machine),
+      'run_id：' + (u.run_id || sid) + ' · final=' + (u.final_status || '-'),
       'Agent 阶段：' + ((a.phases || []).length) + ' · 事件：' + ((a.events || []).length),
       '主链层：' + ((m.layers || []).join(' → ') || '-'),
-      '状态机写入：' + (((d.mainchain || {}).ingested_phases) || 0) + ' 个 Agent 阶段',
-      '复核：repairs=' + (rv.review_repairs || 0)
-        + ' · deltas=' + JSON.stringify(rv.repair_deltas || []),
+      '复核：repairs=' + (rv.review_repairs || 0),
       '统一 trace：' + ((ex.trace || []).length) + ' 条'];
     if (msg) msg.textContent = lines.join('\n');
   } catch (e) {
-    if (msg) msg.textContent = '统一状态失败：' + e.message;
+    if (msg) msg.textContent = '统一状态机失败：' + e.message;
   }
 }
 
