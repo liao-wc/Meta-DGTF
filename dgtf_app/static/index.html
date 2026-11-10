@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.5.7">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.5.7">
-<link rel="stylesheet" href="/static/style.css?v=2.5.7">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.6.0">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.6.0">
+<link rel="stylesheet" href="/static/style.css?v=2.6.0">
 </head>
 <body class="stage-empty">
 
@@ -414,6 +414,7 @@
                value="6" data-tip="单个子 Agent 的工具循环上限">
         <label class="pill mock-pill" data-tip="完成后执行一次最终复核">
           <input type="checkbox" id="dgtf-agent-self-review" checked> 最终复核
+          <label class="pill" data-tip="默认关闭：关闭后不调用远程 API，复杂任务也走本地"><input type="checkbox" id="dgtf-agent-remote-enabled"> 允许远程 API</label>
         </label>
         <span class="chip">轮次</span>
         <input id="dgtf-agent-rounds" class="pill dsh-sel" type="number" min="1" max="6" step="1"
@@ -743,6 +744,6 @@
 
 
 
-<script src="/static/app.js?v=2.5.7"></script>
+<script src="/static/app.js?v=2.6.0"></script>
 </body>
 </html>

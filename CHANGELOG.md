@@ -1,3 +1,8 @@
+【App 2.6.0（2026-11-10，MINOR · 远程API默认关闭）】
+【主题】App 2.5.9 → 2.6.0：默认零远程 API。
+【改动】remote_api_enabled；面板开关。
+【验证】默认False；复杂任务本地；App/全检/UI E2E。
+
 【App 2.5.9（2026-11-10，PATCH · 远程API上限）】
 【主题】App 2.5.8 → 2.5.9：远程 API 每日上限。
 【改动】REMOTE_DAILY_CAP；超限本地。

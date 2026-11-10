@@ -39,6 +39,7 @@ DEFAULT_CONFIG = {
     "max_wall_seconds": 300,
     "price_cny_per_m": 0.0,
     "v2main_migrated": True,
+    "remote_api_enabled": False,
 }
 
 
@@ -108,6 +109,7 @@ def load_config() -> dict:
     cfg["max_tokens"] = max(0, min(400000, int(cfg.get("max_tokens") or 0)))
     cfg["max_wall_seconds"] = max(0.0, min(3600.0, float(cfg.get("max_wall_seconds") or 0)))
     cfg["price_cny_per_m"] = max(0.0, min(10000.0, float(cfg.get("price_cny_per_m") or 0)))
+    cfg["remote_api_enabled"] = bool(cfg.get("remote_api_enabled", False))
     return cfg
 
 
@@ -789,7 +791,7 @@ def _v2main_llm_target(task: str = "") -> tuple[str, str, str]:
     if prefer_local and _local_llm_available() and not _needs_remote_llm(task):
         return "http://127.0.0.1:8773/v1", "local", "local_simple"
     if prefer_local and _local_llm_available() and _needs_remote_llm(task):
-        if _os.getenv("DEEPSEEK_API_KEY") and _remote_allowed():
+        if _os.getenv("DEEPSEEK_API_KEY") and _remote_allowed() and bool(load_config().get("remote_api_enabled")):
             return "https://api.deepseek.com/v1", "deepseek-chat", "deepseek_complex"
         return "http://127.0.0.1:8773/v1", "local", "local_complex"
     base = _os.getenv("DGTF_BASE_URL") or "https://api.deepseek.com/v1"
@@ -1033,6 +1035,7 @@ def v2main_cost() -> dict:
             "local_first": str(__import__("os").getenv("DGTF_V2MAIN_LOCAL_FIRST", "1")) != "0",
             "remote_runs_24h": _remote_runs_24h(),
             "remote_daily_cap": _remote_daily_cap(),
+            "remote_api_enabled": bool(load_config().get("remote_api_enabled")),
             "remote_remaining": max(0, _remote_daily_cap() - _remote_runs_24h()) if _remote_daily_cap() else -1,
             "by_source": by_source,
             "recent": recent[-10:],

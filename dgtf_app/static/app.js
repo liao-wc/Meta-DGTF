@@ -1577,6 +1577,7 @@ function fillDgtfAgentConfig() {
   set('#dgtf-agent-instructions', dgtfAgentCfg.instructions || '');
   set('#dgtf-agent-tool-steps', dgtfAgentCfg.max_tool_steps || 6);
   const _rv = $('#dgtf-agent-self-review'); if (_rv) _rv.checked = dgtfAgentCfg.self_review !== false;
+  const _re = $('#dgtf-agent-remote-enabled'); if (_re) _re.checked = !!dgtfAgentCfg.remote_api_enabled;
   set('#dgtf-agent-permission', dgtfAgentCfg.permission || 'workspace-write');
   set('#dgtf-agent-max-steps', dgtfAgentCfg.max_steps || 8);
   set('#dgtf-agent-rounds', dgtfAgentCfg.rounds || 1);
@@ -1601,6 +1602,7 @@ async function saveDgtfAgentConfig() {
         instructions: val('#dgtf-agent-instructions'),
         max_tool_steps: Number(val('#dgtf-agent-tool-steps') || 6),
         self_review: !!(($('#dgtf-agent-self-review') || {}).checked),
+        remote_api_enabled: !!(($('#dgtf-agent-remote-enabled') || {}).checked),
         permission: val('#dgtf-agent-permission') || 'workspace-write',
         max_steps: Number(val('#dgtf-agent-max-steps') || 8),
         rounds: Number(val('#dgtf-agent-rounds') || 1),
