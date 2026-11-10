@@ -1905,6 +1905,7 @@ async function loadDgtfAgentStats() {
       + ' blocked=' + d.blocked + ' tokens=' + d.tokens + ' calls=' + d.calls
       + ' cache=' + d.cache_hits + '（' + d.cache_rate + '）'
       + ' done率=' + (d.done_rate || 0) + ' 平均tokens=' + (d.avg_tokens || 0)
+      + ' 复核修复=' + (d.review_repairs || 0) + '/' + (d.runs_with_repair || 0) + '次运行'
       + ' 活跃天=' + (d.active_days || 0) + ' 最佳日=' + (d.best_day || '-')
       + ' 阻断率=' + (d.blocked_rate || 0) + ' 错误率=' + (d.error_rate || 0)
       + ' 健康=' + (d.health_score || 0) + '/' + (d.health_label || '-')
