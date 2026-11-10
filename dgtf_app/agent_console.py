@@ -515,6 +515,7 @@ def agent_stats(limit: int = 50) -> dict:
             sid = f.name[:-len(".trace.ndjson")]
             run = {"session_id": sid, "task": "", "status": "", "tokens": 0,
                    "calls": 0, "cache_hits": 0, "review_repairs": 0,
+                   "repair_deltas": [], "repair_delta_sum": 0,
                    "ts": f.stat().st_mtime}
             try:
                 for line in f.read_text(encoding="utf-8", errors="replace").splitlines():
@@ -536,6 +537,8 @@ def agent_stats(limit: int = 50) -> dict:
                         run["calls"] = int(ev.get("calls") or 0)
                         run["cache_hits"] = int(ev.get("cache_hits") or 0)
                         run["review_repairs"] = int(ev.get("review_repairs") or 0)
+                        run["repair_deltas"] = [int(x) for x in (ev.get("repair_deltas") or [])]
+                        run["repair_delta_sum"] = int(ev.get("repair_delta_sum") or 0)
                         run["changed"] = len(ev.get("changed") or [])
             except Exception:
                 pass
@@ -547,6 +550,8 @@ def agent_stats(limit: int = 50) -> dict:
     cache = sum(r["cache_hits"] for r in rows)
     calls = sum(r["calls"] for r in rows)
     repairs = sum(r.get("review_repairs") or 0 for r in rows)
+    _repair_deltas = [int(x) for r in rows for x in (r.get("repair_deltas") or [])]
+    repair_delta_sum = sum(_repair_deltas)
     try:
         _price = float((load_config() or {}).get("price_cny_per_m") or 0)
     except Exception:
@@ -579,6 +584,9 @@ def agent_stats(limit: int = 50) -> dict:
             "cache_rate": round(cache / max(1, calls), 3),
             "review_repairs": repairs,
             "runs_with_repair": sum(1 for r in rows if int(r.get("review_repairs") or 0) > 0),
+            "repair_delta_sum": repair_delta_sum,
+            "repair_improved": sum(1 for x in _repair_deltas if x > 0),
+            "repair_worsened": sum(1 for x in _repair_deltas if x < 0),
             "done_rate": round(len(done) / max(1, len(rows)), 3),
             "blocked_rate": round(sum(1 for r in rows if r["status"] == "blocked") / max(1, len(rows)), 3),
             "error_rate": round(sum(1 for r in rows if r["status"] == "error") / max(1, len(rows)), 3),
