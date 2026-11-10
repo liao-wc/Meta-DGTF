@@ -70,22 +70,23 @@ def main() -> int:
         q.clear()
         q.send_keys("1+1等于几？")
         d.execute_script("document.querySelector('#run-btn').click()")
-        WebDriverWait(d, 45).until(lambda x: "Super Agent" in x.find_element(By.ID, "runlog-body").text)
+        WebDriverWait(d, 45).until(lambda x: "Super-Agent" in x.find_element(By.ID, "runlog-body").text)
         WebDriverWait(d, 60).until(lambda x: ("阶段 0" in x.find_element(By.ID, "runlog-body").text)
+                                   or ("阶段 layer:0" in x.find_element(By.ID, "runlog-body").text)
                                    or ("自主 Agent 失败" in x.find_element(By.ID, "runlog-body").text))
         time.sleep(2)
         text = d.find_element(By.ID, "runlog-body").text
-        step("dialog_output", ("阶段 0" in text) and ("最终答案" in text or "dry Super Agent" in text),
+        step("dialog_output", (("阶段 0" in text) or ("阶段 layer:0" in text)) and ("最终答案" in text or "dry Super-Agent" in text),
              text[:900])
         step("tool_event_visible", ("list_files" in text) or ("read_file" in text), text[:500])
         d.execute_script("openSheet('view-agent')")
         WebDriverWait(d, 15).until(EC.visibility_of_element_located((By.ID, "view-agent")))
         collapsed = d.execute_script(
-            "return getComputedStyle(document.querySelector('#dgtf-agent-config-box')).display === 'none'")
-        step("config_collapsed", collapsed)
+            "return getComputedStyle(document.querySelector('#view-agent-config')).display === 'none'")
+        step("config_page_collapsed", collapsed)
         d.execute_script("document.querySelector('#dgtf-agent-config-btn').click()")
         WebDriverWait(d, 10).until(EC.visibility_of_element_located((By.ID, "dgtf-agent-config-box")))
-        step("config_box", True)
+        step("config_page", True)
         shot = ("agent_dialog_e2e_20261109.png" if args.write_docs
                 else "agent_dialog_e2e.png")
         d.save_screenshot(str(outdir / shot))

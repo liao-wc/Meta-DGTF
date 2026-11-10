@@ -2593,16 +2593,16 @@ function bindDgtfAgentSessions() {
 function initDgtfAgentConfig() {
   const btn = $('#dgtf-agent-config-btn');
   const box = $('#dgtf-agent-config-box');
-  if (btn && box) btn.addEventListener('click', function () {
-    const hidden = box.classList.toggle('hidden');
-    btn.classList.toggle('on', !hidden);
-    if (!hidden) {
-      loadDgtfAgentConfig(true).then(fillDgtfAgentConfig);
-      loadDgtfAgentSessions();
-      const m = $('#dgtf-agent-config-msg');
-      if (m) m.textContent = '配置已载入';
-    }
+  if (btn) btn.addEventListener('click', function () {
+    openSheet('view-agent-config');
+    btn.classList.add('on');
+    loadDgtfAgentConfig(true).then(fillDgtfAgentConfig);
+    loadDgtfAgentSessions();
+    const m = $('#dgtf-agent-config-msg');
+    if (m) m.textContent = '配置已载入';
   });
+  const back = $('#dgtf-agent-config-back');
+  if (back) back.addEventListener('click', function () { openSheet('view-agent'); });
   const save = $('#dgtf-agent-config-save');
   if (save) save.addEventListener('click', saveDgtfAgentConfig);
   const th = $('#dgtf-agent-thinking');
@@ -6759,7 +6759,8 @@ const SHEET_TITLES = {
   'view-signoff': '人类签署',
   'view-backup': '备份恢复',
   'view-external': '外部验证',
-  'view-agent': 'Agent 面板',
+  'view-agent': 'Super-Agent 面板',
+  'view-agent-config': 'Super-Agent 配置',
   'adv-group-page': '高级参数',      // 分组名由页内小标题承担，顶部不重复
 };
 
