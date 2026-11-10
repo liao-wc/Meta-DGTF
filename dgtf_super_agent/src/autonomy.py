@@ -37,6 +37,21 @@ def local_model_available(base_url="http://127.0.0.1:8773/v1",
         return False
 
 
+_PLANS = {
+    "direct": ["识别日常/身份意图", "直接回答", "记录结果"],
+    "workspace": ["观察工作区", "研究与取证", "对撞与裁决", "整合与行动", "结构复核"],
+    "advanced": ["识别工具意图", "选择工具", "执行工具", "检查结果", "合成答案"],
+    "answer_local": ["判断问题类型", "本地模型回答", "质量门控"],
+    "answer_remote": ["判断问题类型", "远程模型回答", "质量门控"],
+    "production": ["检查生产引擎", "组装生产参数", "执行完整生产链", "收集产物"],
+    "dsh_current": ["连接当前 DSH", "提交任务", "轮询会话", "返回结果"],
+}
+
+
+def plan_for(executor):
+    return list(_PLANS.get(str(executor or ""), ["执行任务", "复核结果"]))
+
+
 def choose_executor(task, *, permission="read-only", local_available=None,
                     local_base_url="http://127.0.0.1:8773/v1",
                     remote_enabled=False, remote_key_env="DEEPSEEK_API_KEY",
@@ -50,6 +65,7 @@ def choose_executor(task, *, permission="read-only", local_available=None,
 
     def result(name, confidence, note):
         return {"executor": name, "confidence": round(confidence, 2),
+                "plan": plan_for(name),
                 "reasons": reasons + [note], "task": str(task or "")[:500],
                 "feedback": {k: v for k, v in feedback.items()
                              if k in ("state", "fixed", "advanced",

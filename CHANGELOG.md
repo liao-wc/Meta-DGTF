@@ -1,3 +1,8 @@
+【App 2.10.20（2026-11-11，PATCH · 自主调度与 DSH 后端）】
+【主题】App 2.10.19 → 2.10.20：Super Agent 自主选择执行器、DSH 当前会话后端、本地/远程模型路由与错误重试。
+【改动】autonomy 执行器选择与决策面板；dsh_current 后端；本地模型下拉与远程回落；自动重试与 MALFORMED_RESPONSE 识别；历史/队列/记忆维护。
+【验证】App 全量检查、Super Agent 对话框 E2E、v2main UI E2E、版本一致性。
+
 【App 2.10.19（2026-11-10，PATCH · 取消与历史样式）】
 【主题】App 2.10.18 → 2.10.19：Super Agent可取消；历史蓝色样式。
 【改动】按钮切换；历史入口样式。

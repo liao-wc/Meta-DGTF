@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ts": 1794328021.7120903,
+ "ts": 1794349615.7980824,
  "reviewed": 0,
  "updated": 0,
  "closed": 0,
@@ -8,10 +8,23 @@
  "skipped": 4,
  "details": [],
  "knowledge": {
-  "reviewed": 0,
-  "updated": 0,
+  "reviewed": 3,
+  "updated": 3,
   "closed": 0,
   "skipped": 61,
-  "details": []
+  "details": [
+   {
+    "id": "prop-kn-276d34d8efa81c06",
+    "triage": "observe"
+   },
+   {
+    "id": "prop-kn-64d1e100699681b9",
+    "triage": "observe"
+   },
+   {
+    "id": "prop-kn-fc453fda20e82307",
+    "triage": "observe"
+   }
+  ]
  }
 }
