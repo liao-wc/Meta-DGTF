@@ -215,6 +215,10 @@ Agent V0.10.42：transcribe_audio（System.Speech，WAV/en-US/zh-CN）。App 2.4
 
 Agent V0.10.41：ocr_image（Windows.Media.Ocr）。App 2.4.33 能力清单 53/80；真实 v2 任务识别 HELLO OCR 123，status=done / 25593 tokens。
 
+## 会话删除
+
+App 2.4.49/2.4.50：delete_session API 删除 session/trace/checkpoint；App「删除会话」按钮；历史会话下拉改同步 XHR 后可见。删除 API 已验证，UI 自动化仍 Flaky。
+
 ## 成本估算
 
 App 2.4.19：配置 price_cny_per_m；/api/agent/stats 返回 cost_cny；统计面板显示 cost≈￥x（单价 y/M）；真实 v2 运行 17777 tokens，单价 1/M → cost 0.0178；recent 单次 cost 同步显示；cost_trend 按天输出（11-10 ￥0.0178）+ ASCII 柱状图；统计洞察 done_rate/avg_tokens/avg_calls/top_cache_tool + active_days/best_day/cost_per_done + blocked_rate/error_rate + health_score/health_label + cache_trend 已接入（11-10 7/39 0.179）+ ASCII 柱状图；统计支持 CSV 导出接口 /api/agent/stats.csv（day/session/status/tokens/cost/task），实测 21 行、下载头正确；Edge headless 点击导出真实下载 super-agent-stats.csv（1159 bytes / 8 列表头）PASS。
