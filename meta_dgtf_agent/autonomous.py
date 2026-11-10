@@ -3303,6 +3303,7 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
 
     review = ""
     review_repairs = 0
+    repair_deltas = []
     if self_review and answer and status in ("done", "blocked"):
         review = _review_answer(answer)
         if review:
@@ -3326,6 +3327,7 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
                 if not revised or revised == answer:
                     break
                 answer = revised
+                repair_deltas.append(len(answer) - before_chars)
                 total["answer"] = answer
                 emit({"type": "repair", "phase": "review", "attempt": review_repairs,
                       "before_chars": before_chars, "chars": len(answer),
@@ -3397,5 +3399,7 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
           "calls": int(getattr(llm, "total_calls", 0) or 0),
           "cache_hits": int(total.get("cache_hits") or 0),
           "review_repairs": int(total.get("review_repairs") or 0),
+          "repair_deltas": list(repair_deltas),
+          "repair_delta_sum": sum(repair_deltas),
           "backend": "v2", "result": out})
     return out
