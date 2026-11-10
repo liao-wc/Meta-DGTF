@@ -84,7 +84,8 @@ class StatePolicy(RoutePolicy):
 
     def __init__(self, task, root, out_dir, emit, permission="read-only",
                  max_steps=8, max_tokens=0, max_wall=0.0, route=None,
-                 policy="dialectic", checkpoint_file=""):
+                 policy="dialectic", checkpoint_file="",
+                 outer_rounds=1, layer_spiral_rounds=1):
         super().__init__(task, root, out_dir, emit)
         self.permission = permission
         self.max_steps = max_steps
@@ -93,6 +94,8 @@ class StatePolicy(RoutePolicy):
         self.route = list(route or ("0", "1", "both", "all"))
         self.policy = policy
         self.checkpoint_file = checkpoint_file
+        self.outer_rounds = max(1, int(outer_rounds or 1))
+        self.layer_spiral_rounds = max(1, int(layer_spiral_rounds or 1))
 
     def run(self):
         from .team import StatefulChainTeam
@@ -107,10 +110,20 @@ class StatePolicy(RoutePolicy):
 
             def execute(self, step, state):
                 lane = self.lane
-                raw = workspace(lane, {"task": getattr(state.goal, "question", "")})
-                _emit_tools(policy.emit, lane, raw.get("tool_details") or [])
-                ok = str(raw.get("status") or "done") == "done"
-                data = {"tool_details": raw.get("tool_details") or [],
+                outputs = []
+                all_tools = []
+                ok = True
+                for _spiral in range(max(1, policy.layer_spiral_rounds)):
+                    raw = workspace(lane, {"task": getattr(state.goal, "question", "")})
+                    _emit_tools(policy.emit, lane, raw.get("tool_details") or [])
+                    if str(raw.get("status") or "done") != "done":
+                        ok = False
+                    text = str(raw.get("output") or "").strip()
+                    if text and text not in outputs:
+                        outputs.append(text)
+                    all_tools.extend(raw.get("tool_details") or [])
+                data = {"tool_details": all_tools,
+                        "layer_spiral_rounds": policy.layer_spiral_rounds,
                         "candidates": 1 if lane == "0" else 0,
                         "answers": 1 if lane == "1" else 0,
                         "threads": 1 if lane == "both" else 0,
@@ -120,7 +133,7 @@ class StatePolicy(RoutePolicy):
                 if lane == "1":
                     data["decision"] = True
                 return StepResult(step_id=lane, ok=ok,
-                                  summary=str(raw.get("output") or ""),
+                                  summary="\n\n".join(outputs),
                                   data=data)
 
         def on_step(kind, step, state, **kw):
@@ -135,7 +148,8 @@ class StatePolicy(RoutePolicy):
 
         team = StatefulChainTeam(
             {lane: _LaneExecutor(lane) for lane in route},
-            route=route, target_route=route, rounds=1,
+            route=route, target_route=route,
+            rounds=max(1, int(self.outer_rounds or 1)),
             max_steps=max(4, int(self.max_steps or 8)),
             max_tokens=max(0, int(self.max_tokens or 0)),
             max_wall_seconds=max(0.0, float(self.max_wall or 0)),
@@ -230,7 +244,8 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                      emit=None, permission="read-only", max_steps=8,
                      max_tokens=0, max_wall=0.0, route=None,
                      policy="dialectic", checkpoint_file="",
-                     fallback=True, route_name=None):
+                     fallback=True, route_name=None,
+                     outer_rounds=1, layer_spiral_rounds=1):
     """Run a route inside mate_dgtf_super_agent.
 
     Routes:
@@ -253,7 +268,9 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                               permission=permission, max_steps=max_steps,
                               max_tokens=max_tokens, max_wall=max_wall,
                               route=route, policy=policy,
-                              checkpoint_file=checkpoint_file)
+                              checkpoint_file=checkpoint_file,
+                              outer_rounds=outer_rounds,
+                              layer_spiral_rounds=layer_spiral_rounds)
     snap = primary.run()
     reason = _fixed_subroute_reason(task, snap)
     if reason and (fallback or reason == "explicit_fixed_route"):

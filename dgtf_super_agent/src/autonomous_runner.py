@@ -44,6 +44,8 @@ def main() -> int:
     ap.add_argument("--thinking", choices=("off", "on"), default="off")
     ap.add_argument("--team-route", default="0,1,both,all")
     ap.add_argument("--team-policy", default="dialectic")
+    ap.add_argument("--outer-rounds", type=int, default=1)
+    ap.add_argument("--layer-spiral-rounds", type=int, default=1)
     args = ap.parse_args()
     external_tools, mcp_clients = {}, []
     try:
@@ -64,7 +66,9 @@ def main() -> int:
                 max_steps=args.max_steps, max_tokens=args.max_tokens,
                 max_wall=args.max_wall, route=route,
                 policy=str(args.team_policy or "dialectic"),
-                checkpoint_file=args.checkpoint_file)
+                checkpoint_file=args.checkpoint_file,
+                outer_rounds=max(1, int(args.outer_rounds or 1)),
+                layer_spiral_rounds=max(1, int(args.layer_spiral_rounds or 1)))
             status = str(snap.get("status") or "done")
             emit({"type": "final", "text": str(snap.get("answer") or ""),
                   "status": status,

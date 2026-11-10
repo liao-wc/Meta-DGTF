@@ -31,6 +31,8 @@ DEFAULT_CONFIG = {
     "backend": "dgtf_super_agent",
     "permission": "workspace-write",
     "rounds": 1,
+    "outer_rounds": 1,
+    "layer_spiral_rounds": 1,
     "max_steps": 8,
     "max_tool_steps": 6,
     "thinking": "off",
@@ -112,6 +114,8 @@ def load_config() -> dict:
     cfg["price_cny_per_m"] = max(0.0, min(10000.0, float(cfg.get("price_cny_per_m") or 0)))
     cfg["remote_api_enabled"] = bool(cfg.get("remote_api_enabled", False))
     cfg["quality_threshold"] = max(0, min(100, int(cfg.get("quality_threshold") or 50)))
+    cfg["outer_rounds"] = max(1, min(4, int(cfg.get("outer_rounds") or 1)))
+    cfg["layer_spiral_rounds"] = max(1, min(4, int(cfg.get("layer_spiral_rounds") or 1)))
     return cfg
 
 
@@ -149,6 +153,8 @@ def save_config(updates: dict) -> dict:
     if "instructions" in updates:
         cfg["instructions"] = str(updates.get("instructions") or "")[:4000]
     for key, lo, hi, cast in (("rounds", 1, 6, int),
+                              ("outer_rounds", 1, 4, int),
+                              ("layer_spiral_rounds", 1, 4, int),
                               ("max_steps", 1, 32, int),
                               ("max_tokens", 0, 400000, int),
                               ("max_wall_seconds", 0.0, 3600.0, float),
@@ -1772,6 +1778,8 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = "", 
            "--permission", str(cfg.get("permission") or "workspace-write"),
            "--max-steps", str(max(1, int(cfg.get("max_steps") or 8))),
            "--max-tool-steps", str(max(1, int(cfg.get("max_tool_steps") or 6))),
+           "--outer-rounds", str(max(1, int(cfg.get("outer_rounds") or 1))),
+           "--layer-spiral-rounds", str(max(1, int(cfg.get("layer_spiral_rounds") or 1))),
            "--checkpoint-file", str(CHECKPOINT_DIR / (sid + ".json")),
            "--max-tokens", str(max(0, int(cfg.get("max_tokens") or 0))),
            "--max-wall", str(max(0.0, float(cfg.get("max_wall_seconds") or 0))),
