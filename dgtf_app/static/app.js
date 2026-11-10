@@ -1711,6 +1711,34 @@ function loadSaHistory(sid) {
 }
 
 
+async function loadDgtfAgentModels() {
+  const sel = $('#dgtf-agent-llm-model');
+  if (!sel) return;
+  const cur = sel.value || (dgtfAgentCfg && dgtfAgentCfg.llm_model) || 'local';
+  try {
+    const r = await api('/api/agent/models');
+    const rows = (r && r.models) || [];
+    sel.innerHTML = rows.map(m => '<option value="' + esc(m.id) + '">'
+      + esc(m.label || m.id) + '</option>').join('');
+    if (!rows.some(m => m.id === cur)) {
+      const op = document.createElement('option');
+      op.value = cur; op.textContent = cur;
+      sel.appendChild(op);
+    }
+    sel.value = cur;
+  } catch (_) {
+    if (sel.options.length <= 1) {
+      [['local','local（当前服务）'],['Qwen2.5-0.5B-Instruct','Qwen2.5-0.5B-Instruct'],
+       ['Qwen2.5-1.5B-Instruct','Qwen2.5-1.5B-Instruct'],
+       ['DeepSeek-R1-Distill-Qwen-1.5B','DeepSeek-R1-Distill-Qwen-1.5B']].forEach(pair => {
+        const op = document.createElement('option'); op.value = pair[0]; op.textContent = pair[1];
+        sel.appendChild(op);
+      });
+      sel.value = cur;
+    }
+  }
+}
+
 async function loadDgtfAgentQueue() {
   const box = $('#dgtf-agent-queue-list');
   if (!box) return;
@@ -2763,6 +2791,7 @@ function initDgtfAgentConfig() {
     loadDgtfAgentConfig(true).then(fillDgtfAgentConfig);
     loadDgtfAgentSessions();
     loadDgtfAgentQueue();
+    loadDgtfAgentModels();
     const m = $('#dgtf-agent-config-msg');
     if (m) m.textContent = '配置已载入';
   });

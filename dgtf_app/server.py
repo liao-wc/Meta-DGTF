@@ -9421,6 +9421,17 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": True, "config": _agent_load_config()})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/models":
+            try:
+                _models = [{"id": "local", "label": "local（当前 8773 服务）"}]
+                _mdir = Path(__file__).resolve().parent.parent / "local_model" / "models"
+                if _mdir.is_dir():
+                    for _d in sorted(_mdir.iterdir()):
+                        if _d.is_dir() and (_d / "config.json").is_file():
+                            _models.append({"id": _d.name, "label": _d.name})
+                return self._json({"ok": True, "models": _models})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/queue":
             try:
                 from dgtf_super_agent.src.task_queue import TaskQueue
