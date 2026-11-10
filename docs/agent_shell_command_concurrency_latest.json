@@ -1,0 +1,18 @@
+{
+ "schema": "meta_dgtf_agent.shell_command_concurrency.v1",
+ "ts": "2026-11-10T08:23:00+08:00",
+ "sessions": 5,
+ "command": "Start-Sleep -Seconds 2; Write-Output slow-N",
+ "outputs": {
+  "slow-0": true,
+  "slow-1": true,
+  "slow-2": true,
+  "slow-3": true,
+  "slow-4": true
+ },
+ "elapsed_s": 3.2,
+ "all_ok": true,
+ "closed_all": true,
+ "result": "PASS",
+ "note": "5 个独立 PowerShell 各睡眠 2s 后输出，总墙钟 3.2s，命令并行执行。"
+}
