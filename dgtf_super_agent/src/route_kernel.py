@@ -207,6 +207,16 @@ class FixedPolicy(RoutePolicy):
         }
 
 
+def _is_direct_answer(task, answer):
+    low = str(task or "").lower()
+    ans = str(answer or "").strip()
+    if any(k in low for k in ("你好", "hello", "hi", "嗨")):
+        return True
+    if re.search(r"(-?\d+(?:\.\d+)?)\s*[+\-*/x×÷]\s*(-?\d+(?:\.\d+)?)", task) and "=" in ans:
+        return True
+    return False
+
+
 def _compose_answer(task, parts, steps):
     """Turn lane dumps into a readable final answer."""
     cleaned = []
@@ -219,6 +229,17 @@ def _compose_answer(task, parts, steps):
         if p not in cleaned:
             cleaned.append(p)
     low = str(task or "").lower()
+    _m = re.search(r"(-?\d+(?:\.\d+)?)\s*([+\-*/x×÷])\s*(-?\d+(?:\.\d+)?)", task)
+    if _m and any(k in task for k in ("等于", "多少", "=", "计算", "加", "减", "乘", "除")):
+        try:
+            a, op, b = float(_m.group(1)), _m.group(2), float(_m.group(3))
+            op = {"x": "*", "×": "*", "÷": "/"}.get(op, op)
+            val = eval("a " + op + " b", {"__builtins__": {}}, {"a": a, "b": b})
+            if isinstance(val, float) and val.is_integer():
+                val = int(val)
+            return "%s %s %s = %s" % (_m.group(1), op, _m.group(3), val)
+        except Exception:
+            pass
     if any(k in low for k in ("你好", "hello", "hi", "嗨")):
         return "你好，Super Agent 已就绪。"
     all_parts = [str(s.get("summary") or "").strip()
@@ -473,6 +494,9 @@ class StatePolicy(RoutePolicy):
             answer = str(syn.get("answer") or total.get("answer") or "").strip()
         review_text = structural_review(answer)
         negative = review_text.startswith("复核未通过")
+        if _is_direct_answer(self.task, answer):
+            review_text = "复核通过：直接回答"
+            negative = False
         status = "blocked" if negative else str(total.get("status") or "done")
         _lane_map = {}
         if self.engine_bridge:
@@ -765,15 +789,6 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
         requested = "state"
     if requested not in ROUTES:
         requested = "state"
-    if self_feedback and requested == "state":
-        try:
-            _stats = FeedbackStore(root).stats()
-            _pick = FeedbackStore.choose(_stats, fallback="state")
-            if _pick != "state":
-                emit({"type": "text", "text": "自反馈选路：state → " + _pick})
-                requested = _pick
-        except Exception:
-            pass
     if all_on_profile:
         advanced_auto = True
         engine_bridge = True

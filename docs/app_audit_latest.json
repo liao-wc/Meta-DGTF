@@ -1,7 +1,7 @@
 {
  "ok": true,
  "app": "https://127.0.0.1:8765",
- "ts": 1794323326.1821408,
+ "ts": 1794323833.4659739,
  "n": 56,
  "fails": [],
  "warnings": [
@@ -16,27 +16,27 @@
   {
    "name": "GET /api/health",
    "ok": true,
-   "detail": "code=200 601ms"
+   "detail": "code=200 991ms"
   },
   {
    "name": "GET /api/config",
    "ok": true,
-   "detail": "code=200 705ms"
+   "detail": "code=200 1080ms"
   },
   {
    "name": "GET /api/dashboard",
    "ok": true,
-   "detail": "code=200 392ms"
+   "detail": "code=200 2635ms"
   },
   {
    "name": "GET /api/tasks",
    "ok": true,
-   "detail": "code=200 26ms"
+   "detail": "code=200 23ms"
   },
   {
    "name": "GET /api/agent/knowledge",
    "ok": true,
-   "detail": "code=200 21ms"
+   "detail": "code=200 22ms"
   },
   {
    "name": "GET /api/agent/hot-topics",
@@ -51,22 +51,22 @@
   {
    "name": "GET /api/status/sidebar",
    "ok": true,
-   "detail": "code=200 367ms"
+   "detail": "code=200 645ms"
   },
   {
    "name": "GET /api/schedule/v2",
    "ok": true,
-   "detail": "code=200 252ms"
+   "detail": "code=200 306ms"
   },
   {
    "name": "GET /api/schedule/v2/online",
    "ok": true,
-   "detail": "code=200 37ms"
+   "detail": "code=200 35ms"
   },
   {
    "name": "GET /api/schedule/v2/pareto",
    "ok": true,
-   "detail": "code=200 304ms"
+   "detail": "code=200 296ms"
   },
   {
    "name": "GET /api/schedule/policy",
@@ -76,12 +76,12 @@
   {
    "name": "GET /api/dsh/guard",
    "ok": true,
-   "detail": "code=200 354ms"
+   "detail": "code=200 394ms"
   },
   {
    "name": "GET /api/dsh/proposals",
    "ok": true,
-   "detail": "code=200 400ms"
+   "detail": "code=200 445ms"
   },
   {
    "name": "静态缓存版本一致",

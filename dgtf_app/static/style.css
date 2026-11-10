@@ -2236,3 +2236,22 @@ body.sa-config-open #sheet { background: rgba(8,9,10,.70) !important; }
 #dgtf-agent-queue-list{color:var(--t1)}
 #dgtf-agent-queue-list .muted{color:var(--t2)}
 .sa-queue-row .pill{color:var(--t1);border-color:var(--hair)}
+
+
+/* 实际运行日志是浅色画布：默认白字会变成“白底白字” */
+.runlog, .runlog-body { color: #111827; }
+.runlog-head { color: #111827; }
+.runlog-body .rl-line { color: #4B5563; }
+.runlog-body .rl-txt { color: #111827; }
+.runlog-body .rl-round { color: #374151; }
+.runlog-body .rl-summary { color: #111827; }
+.runlog-body .rl-diag,
+.runlog-body .rl-susp { color: #4B5563; }
+.runlog-body .rl-lab { color: #1d4ed8; }
+.runlog-body .rl-md,
+.runlog-body .rl-md p,
+.runlog-body .rl-md li,
+.runlog-body .rl-md td,
+.runlog-body .rl-md th { color: #111827; }
+.runlog-body .rl-md-head { color: #4B5563; }
+.runlog-body a { color: #1d4ed8; }
