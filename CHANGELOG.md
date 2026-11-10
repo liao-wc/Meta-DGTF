@@ -1,3 +1,8 @@
+【App 2.9.5（2026-11-10，PATCH · 零模型统计）】
+【主题】App 2.9.4 → 2.9.5：零模型含确定性。
+【改动】zero_model_runs/rate。
+【验证】App/全检/UI E2E。
+
 【App 2.9.4（2026-11-10，PATCH · 确定性零模型）】
 【主题】App 2.9.3 → 2.9.4：算术/时间零模型。
 【改动】deterministic；source deterministic。
