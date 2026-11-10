@@ -3303,7 +3303,7 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
 
     review = ""
     review_repairs = 0
-    if self_review and answer and status == "done":
+    if self_review and answer and status in ("done", "blocked"):
         review = _review_answer(answer)
         if review:
             emit({"type": "review", "text": _clip(review, 4000)})
