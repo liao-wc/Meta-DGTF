@@ -4,7 +4,9 @@ import argparse
 import json
 from pathlib import Path
 
-from .v2_chain_tools import make_workspace_executor, structural_review
+from .v2_chain_tools import (make_llm_repair, make_llm_review,
+                             make_phase_executor, make_workspace_executor,
+                             structural_review)
 from .v2_mainchain import SuperAgentV2MainChain
 
 
@@ -33,3 +35,17 @@ def main(argv=None):
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+def run_llm_chain(task, root=".", out_dir="runs", llm=None,
+                  model="deepseek-chat", max_tool_steps=4):
+    """Run the standalone V2 chain with a real (or injected) LLM."""
+    if llm is None:
+        from .llm import OpenAICompatibleClient
+        llm = OpenAICompatibleClient(model=model)
+    chain = SuperAgentV2MainChain(task)
+    executor = make_phase_executor(llm, root, task,
+                                   max_tool_steps=max_tool_steps)
+    snapshot = chain.run(executor, make_llm_review(llm), make_llm_repair(llm))
+    path = chain.persist(Path(out_dir) / (snapshot["run_id"] + ".json"))
+    return snapshot, path

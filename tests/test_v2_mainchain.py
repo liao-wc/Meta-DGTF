@@ -77,6 +77,21 @@ class V2MainChainTests(unittest.TestCase):
         self.assertEqual(out["status"], "done")
         self.assertIn("阶段输出", out["answer"])
 
+    def test_run_llm_chain_injected(self):
+        from types import SimpleNamespace
+        from meta_dgtf_agent.v2_chain_runner import run_llm_chain
+        class FakeLLM:
+            def chat(self, messages, **kw):
+                text = "\n".join(str(m.get("content") or "") for m in messages)
+                if "最终复核器" in text:
+                    return SimpleNamespace(content="复核通过：任务已完成。", tool_calls=[])
+                return SimpleNamespace(content="LLM 阶段输出", tool_calls=[])
+        d = Path(tempfile.mkdtemp())
+        snap, path = run_llm_chain("测试", d, d / "runs", llm=FakeLLM())
+        self.assertEqual(snap["status"], "done")
+        self.assertIn("LLM 阶段输出", snap["answer"])
+        self.assertTrue(Path(path).is_file())
+
     def test_source_has_no_b_import(self):
         src = Path(__file__).resolve().parents[1] / "meta_dgtf_agent" / "v2_mainchain.py"
         for line in src.read_text(encoding="utf-8").splitlines():
