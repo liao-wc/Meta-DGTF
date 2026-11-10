@@ -566,6 +566,7 @@ class TestAutonomous(unittest.TestCase):
                              max_steps=4, max_tool_steps=1, self_review=True)
         done = [e for e in events if e.get("type") == "done"][-1]
         self.assertEqual(done.get("status"), "done")
+        self.assertEqual(done.get("review_repairs"), 1)
         self.assertEqual((out.get("total") or {}).get("review_repairs"), 1)
         self.assertGreaterEqual(llm.reviews, 2)
         self.assertTrue(any(e.get("type") == "repair" and "自动修复" in str(e.get("text"))

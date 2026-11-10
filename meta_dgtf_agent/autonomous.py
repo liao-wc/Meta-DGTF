@@ -3391,5 +3391,6 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
           "tokens": int(getattr(llm, "total_tokens", 0) or 0),
           "calls": int(getattr(llm, "total_calls", 0) or 0),
           "cache_hits": int(total.get("cache_hits") or 0),
+          "review_repairs": int(total.get("review_repairs") or 0),
           "backend": "v2", "result": out})
     return out
