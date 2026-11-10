@@ -37,6 +37,7 @@ DEFAULT_CONFIG = {
     "advanced_auto": True,
     "advanced_params_bridge": True,
     "dgtf_engine_bridge": True,
+    "all_on_profile": True,
     "max_steps": 8,
     "max_tool_steps": 6,
     "thinking": "off",
@@ -129,6 +130,7 @@ def load_config() -> dict:
     cfg["advanced_auto"] = bool(cfg.get("advanced_auto", True))
     cfg["advanced_params_bridge"] = bool(cfg.get("advanced_params_bridge", True))
     cfg["dgtf_engine_bridge"] = bool(cfg.get("dgtf_engine_bridge", True))
+    cfg["all_on_profile"] = bool(cfg.get("all_on_profile", True))
     return cfg
 
 
@@ -163,6 +165,8 @@ def save_config(updates: dict) -> dict:
         cfg["thinking"] = ("on" if (str(updates.get("thinking") or "off") == "on"
                                      and str(cfg.get("model") or "") == "deepseek-reasoner")
                            else "off")
+    if "all_on_profile" in updates:
+        cfg["all_on_profile"] = bool(updates.get("all_on_profile"))
     if "dgtf_engine_bridge" in updates:
         cfg["dgtf_engine_bridge"] = bool(updates.get("dgtf_engine_bridge"))
     if "advanced_params_bridge" in updates:
@@ -1904,6 +1908,7 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = "", 
            "--web-domain-tiers", str(_bridge.get("web_domain_tiers") or ""),
            "--advanced-auto" if (cfg.get("advanced_auto", True) or _bridge.get("advanced_auto")) else "--no-advanced-auto",
            "--dgtf-engine-bridge" if cfg.get("dgtf_engine_bridge", True) else "--no-dgtf-engine-bridge",
+           "--all-on-profile" if cfg.get("all_on_profile", True) else "--no-all-on-profile",
            "--checkpoint-file", str(CHECKPOINT_DIR / (sid + ".json")),
            "--max-tokens", str(max(0, int(cfg.get("max_tokens") or 0))),
            "--max-wall", str(max(0.0, float(cfg.get("max_wall_seconds") or 0))),

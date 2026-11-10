@@ -96,11 +96,33 @@ def run_engine_bridge(task, lanes, pools, answer, quality=None):
         return {"block": bool(should_block(gates)),
                 "keys": sorted(dict(gates or {}).keys())[:20]}
 
+    def _answer_hygiene():
+        from dgtf_v2.answer_hygiene import guard
+        return guard(packed, str(answer or ""))
+
+    def _quality():
+        from dgtf_v2.quality_definition import definition, rubric_quality
+        return {"definition": definition(), "rubric": rubric_quality(100.0)}
+
+    def _provenance():
+        from dgtf_v2.provenance import engine_version, question_fingerprint
+        return {"engine": engine_version(),
+                "fingerprint": question_fingerprint(str(task or ""))}
+
+    def _answer_candidates():
+        from dgtf_v2.answer_candidates import extract
+        rows = extract(str(task or ""), packed["views"], str(answer or ""), limit=5)
+        return {"count": len(rows or [])}
+
     for name, fn in (("core_duty", _core_duty),
                      ("channel_memory", _channel_memory),
                      ("process_ledger", _process_ledger),
                      ("fact_flow", _fact_flow),
-                     ("answer_gates", _answer_gates)):
+                     ("answer_gates", _answer_gates),
+                     ("answer_hygiene", _answer_hygiene),
+                     ("quality_definition", _quality),
+                     ("provenance", _provenance),
+                     ("answer_candidates", _answer_candidates)):
         _call(name, fn)
     report["ok"] = not bool(report["warnings"])
     return report

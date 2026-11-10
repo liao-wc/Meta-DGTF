@@ -211,7 +211,7 @@ class StatePolicy(RoutePolicy):
                  memory_channels="content,context,self",
                  actions_decompose=True, actions_early_solve=True,
                  convergence_window=2, web_domain_tiers="",
-                 engine_bridge=True):
+                 engine_bridge=True, all_on_profile=True):
         super().__init__(task, root, out_dir, emit)
         self.permission = permission
         self.max_steps = max_steps
@@ -235,7 +235,8 @@ class StatePolicy(RoutePolicy):
         self.actions_early_solve = bool(actions_early_solve)
         self.convergence_window = max(1, int(convergence_window or 2))
         self.web_domain_tiers = str(web_domain_tiers or "")
-        self.engine_bridge = bool(engine_bridge)
+        self.engine_bridge = bool(engine_bridge or all_on_profile)
+        self.all_on_profile = bool(all_on_profile)
         self._retrieval_cache = None
         self._retrieval_emitted = False
 
@@ -587,7 +588,7 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                      memory_channels="content,context,self",
                      actions_decompose=True, actions_early_solve=True,
                      convergence_window=2, web_domain_tiers="",
-                     engine_bridge=True):
+                     engine_bridge=True, all_on_profile=True):
     """Run a route inside mate_dgtf_super_agent.
 
     Routes:
@@ -604,6 +605,9 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
         requested = "state"
     if requested not in ROUTES:
         requested = "state"
+    if all_on_profile:
+        advanced_auto = True
+        engine_bridge = True
     if (requested == "state" and bool(advanced_auto)
             and _advanced_intent(task)
             and str(permission or "").lower() != "read-only"):
@@ -636,7 +640,8 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                               actions_early_solve=actions_early_solve,
                               convergence_window=convergence_window,
                               web_domain_tiers=web_domain_tiers,
-                              engine_bridge=engine_bridge)
+                              engine_bridge=engine_bridge,
+                              all_on_profile=all_on_profile)
     snap = primary.run()
     reason = _fixed_subroute_reason(task, snap)
     if reason and (fallback or reason == "explicit_fixed_route"):
