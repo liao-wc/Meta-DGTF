@@ -2222,7 +2222,7 @@ async function showDgtfAgentProduction() {
 
 async function runDgtfAgentV2Main(mode) {
   const msg = $('#dgtf-agent-config-msg');
-  const mm = mode === 'llm' ? 'llm' : 'workspace';
+  const mm = mode === 'llm' ? 'llm' : (mode === 'workspace' ? 'workspace' : 'auto');
   const q = window.prompt(mm === 'llm' ? '独立 V2 主链（LLM）任务' : '独立 V2 主链任务', '检查工作区');
   if (!q) return;
   try {
@@ -2235,7 +2235,7 @@ async function runDgtfAgentV2Main(mode) {
       return;
     }
     const lines = ['独立 V2 主链：' + (d.run_id || '-'),
-      'schema：' + (d.schema || '-') + ' · status=' + (d.status || '-') + ' · mode=' + mm,
+      'schema：' + (d.schema || '-') + ' · status=' + (d.status || '-') + ' · mode=' + mm + ((d.fallback_reason) ? (' · fallback=' + d.fallback_reason) : ''),
       '层：' + ((d.lanes || []).join(' → ') || '-'),
       '复核：repairs=' + (((d.review || {}).review_repairs) || 0),
       '落盘：' + ((d.saved || '-').split('\\').pop() || '-'),
@@ -2256,7 +2256,7 @@ async function showDgtfAgentV2MainHistory() {
     const lines = ['独立 V2 主链历史：' + rows.length + ' 条'];
     rows.slice(0, 20).forEach(function (r) {
       lines.push((r.run_id || '-') + ' · ' + (r.status || '-')
-        + ' · chars=' + (r.answer_chars || 0)
+        + ' · ' + (r.mode || '-') + ' · chars=' + (r.answer_chars || 0)
         + ' · repairs=' + (r.review_repairs || 0));
     });
     if (msg) msg.textContent = lines.join('\n');
@@ -2353,7 +2353,7 @@ function bindDgtfAgentSessions() {
   const pr = $('#dgtf-agent-production');
   if (pr) pr.addEventListener('click', showDgtfAgentProduction);
   const v2 = $('#dgtf-agent-v2main');
-  if (v2) v2.addEventListener('click', function () { runDgtfAgentV2Main('workspace'); });
+  if (v2) v2.addEventListener('click', function () { runDgtfAgentV2Main('auto'); });
   const v2l = $('#dgtf-agent-v2main-llm');
   if (v2l) v2l.addEventListener('click', function () { runDgtfAgentV2Main('llm'); });
   const v2h = $('#dgtf-agent-v2main-history');

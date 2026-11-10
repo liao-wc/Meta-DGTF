@@ -1,3 +1,9 @@
+【App 2.4.88（2026-11-10，PATCH · V2主链 auto）】
+【主题】App 2.4.87 → 2.4.88：V2 主链 auto 回退。
+【改动】run_auto_chain；App 默认 auto；历史 mode。
+【验证】auto fallback PASS；Agent 115 PASS；App 版本一致性 PASS；E2E 8/8。
+【回滚】回退 V0.10.55；缓存串回退 2.4.87。
+
 【App 2.4.87（2026-11-10，PATCH · V2主链错误传播）】
 【主题】App 2.4.86 → 2.4.87：V2 主链阶段错误传播。
 【改动】阶段失败→error；主链 error；LLM 模式明确失败。

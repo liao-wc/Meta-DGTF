@@ -690,7 +690,7 @@ def fullchain_status(app_version: str = "") -> dict:
             "chain": ["app", "agent", "v2_engine", "review"]}
 
 
-def v2main_run(task: str, mode: str = "workspace") -> dict:
+def v2main_run(task: str, mode: str = "auto") -> dict:
     """Run the standalone Super-Agent V2 main chain on the workspace.
 
     Uses only meta_dgtf_agent (A). No DGTF-V2 production engine imports.
@@ -702,7 +702,11 @@ def v2main_run(task: str, mode: str = "workspace") -> dict:
         import sys
         if str(ROOT) not in sys.path:
             sys.path.insert(0, str(ROOT))
-        if str(mode or "workspace") == "llm":
+        mm = str(mode or "auto")
+        if mm == "auto":
+            from meta_dgtf_agent.v2_chain_runner import run_auto_chain
+            snap, path = run_auto_chain(q, ROOT, ROOT / "runs" / "v2main")
+        elif mm == "llm":
             from meta_dgtf_agent.v2_chain_runner import run_llm_chain
             snap, path = run_llm_chain(q, ROOT, ROOT / "runs" / "v2main")
         else:
@@ -715,7 +719,9 @@ def v2main_run(task: str, mode: str = "workspace") -> dict:
                 "answer": str(snap.get("answer") or "")[:4000],
                 "review": snap.get("review") or {},
                 "saved": str(path),
-                "schema": snap.get("schema")}
+                "schema": snap.get("schema"),
+                "mode": snap.get("mode") or mm,
+                "fallback_reason": snap.get("fallback_reason") or ""}
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
 
@@ -736,6 +742,8 @@ def v2main_history(limit: int = 30) -> dict:
                     "status": d.get("status") or "",
                     "lanes": [x.get("lane") for x in (d.get("lanes") or [])],
                     "answer_chars": len(str(d.get("answer") or "")),
+                    "mode": d.get("mode") or "",
+                    "fallback_reason": d.get("fallback_reason") or "",
                     "review_repairs": int((d.get("review") or {}).get("review_repairs") or 0),
                     "ts": f.stat().st_mtime})
             except Exception:
