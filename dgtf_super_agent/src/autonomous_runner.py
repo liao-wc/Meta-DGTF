@@ -48,127 +48,37 @@ def main() -> int:
     external_tools, mcp_clients = {}, []
     try:
         from dgtf_super_agent.src.autonomous import run_autonomous, run_dry, WorkspaceTools
-        if args.backend == "team":
-            from dgtf_super_agent.src.team import StatefulChainTeam
-            from dgtf_super_agent.src.v2_chain_tools import (
-                make_workspace_executor, structural_review)
-            from dgtf_super_agent.src.contracts import StepResult
-
+        if args.backend in ("team", "v2main"):
+            from dgtf_super_agent.src.route_kernel import run_route_kernel
+            mode = "state" if args.backend == "team" else "fixed"
             route = [x.strip() for x in str(args.team_route or "").split(",")
                      if x.strip()]
             route = route or ["0", "1", "both", "all"]
-            emit({"type": "start", "task": args.task, "backend": "team",
+            emit({"type": "start", "task": args.task,
+                  "backend": args.backend, "route_mode": mode,
                   "permission": args.permission, "root": str(ROOT),
                   "model": "workspace", "subagents": 4})
-            workspace = make_workspace_executor(ROOT, permission=args.permission)
-
-            class _WorkspacePhaseExecutor:
-                def __init__(self, lane):
-                    self.lane = lane
-
-                def execute(self, step, state):
-                    lane = self.lane
-                    raw = workspace(lane, {"task": getattr(state.goal, "question", "")})
-                    for td in (raw.get("tool_details") or []):
-                        tool = str(td.get("tool") or "")
-                        emit({"type": "tool_call", "phase": lane, "tool": tool,
-                              "args": td.get("args") or {}})
-                        emit({"type": "tool_result", "phase": lane, "tool": tool,
-                              "ok": bool(td.get("ok", True)),
-                              "output": str(td.get("summary") or "")[:1200]})
-                    ok = str(raw.get("status") or "done") == "done"
-                    data = {"tool_details": raw.get("tool_details") or [],
-                            "candidates": 1 if lane == "0" else 0,
-                            "answers": 1 if lane == "1" else 0,
-                            "threads": 1 if lane == "both" else 0,
-                            "actions": 1 if lane == "all" else 0}
-                    if lane == "0":
-                        data["tension"] = True
-                    if lane == "1":
-                        data["decision"] = True
-                    return StepResult(step_id=lane, ok=ok,
-                                      summary=str(raw.get("output") or ""),
-                                      data=data)
-
-            execs = {lane: _WorkspacePhaseExecutor(lane) for lane in route}
-            def _team_step(kind, step, state, **kw):
-                phase = str(step.step_id)
-                if str(kind) == "start":
-                    emit({"type": "phase", "phase": phase, "status": "start",
-                          "title": str(getattr(step, "title", "") or "")})
-                else:
-                    res = kw.get("result")
-                    emit({"type": "phase", "phase": phase, "status": "done",
-                          "summary": str(getattr(res, "summary", "") or "")[:500]})
-
-            team = StatefulChainTeam(
-                execs, route=route, target_route=route,
-                rounds=1, max_steps=max(4, int(args.max_steps or 8)),
-                max_tokens=max(0, int(args.max_tokens or 0)),
-                max_wall_seconds=max(0.0, float(args.max_wall or 0)),
-                checkpoint_path=(Path(args.checkpoint_file)
-                                 if args.checkpoint_file else None),
+            snap = run_route_kernel(
+                args.task, ROOT, ROOT / "runs" / "v2main",
+                mode=mode, emit=emit, permission=args.permission,
+                max_steps=args.max_steps, max_tokens=args.max_tokens,
+                max_wall=args.max_wall, route=route,
                 policy=str(args.team_policy or "dialectic"),
-                on_step=_team_step)
-            out = team.run(args.task, resume=bool(args.resume))
-            total = out.get("total") or {}
-            syn = out.get("synthesis") or {}
-            _parts = []
-            for _s in (total.get("steps") or []):
-                _txt = str(_s.get("summary") or "").strip()
-                if _txt and _txt not in _parts:
-                    _parts.append(_txt)
-            answer = "\n\n".join(_parts).strip() or str(
-                syn.get("answer") or total.get("answer") or "").strip()
-            status = str(total.get("status") or "done")
-            review = structural_review(answer)
-            emit({"type": "review", "text": review,
-                  "negative": review.startswith("复核未通过")})
-            emit({"type": "final", "text": answer, "status": status,
-                  "stop_reason": total.get("stop_reason") or "",
-                  "executed": list(syn.get("executed") or []),
-                  "skipped": list(syn.get("skipped") or [])})
-            emit({"type": "done", "ok": status == "done", "status": status,
-                  "run_id": total.get("run_id") or "",
-                  "executed": list(syn.get("executed") or []),
-                  "skipped": list(syn.get("skipped") or []),
-                  "review_repairs": 0, "tokens": 0, "calls": 0,
-                  "backend": "team"})
-            return 0
-        if args.backend == "v2main":
-            from dgtf_super_agent.src.v2_chain_runner import run_workspace_chain
-            emit({"type": "start", "task": args.task, "backend": "v2main",
-                  "phase": "0", "status": "team_start"})
-
-            def _chain_emit(ev):
-                typ = str(ev.get("type") or "")
-                phase = str(ev.get("phase") or "")
-                data = ev.get("data") or {}
-                if typ == "layer_done":
-                    for td in (data.get("tool_details") or []):
-                        tool = str(td.get("tool") or "")
-                        emit({"type": "tool_call", "phase": phase, "tool": tool,
-                              "args": td.get("args") or {}})
-                        emit({"type": "tool_result", "phase": phase, "tool": tool,
-                              "ok": bool(td.get("ok", True)),
-                              "output": str(td.get("summary") or "")[:300]})
-                    emit({"type": "phase", "phase": phase,
-                          "status": str(data.get("status") or ""),
-                          "summary": "V2主链 %s 完成，%d 字" % (
-                              phase, data.get("chars") or 0)})
-                elif typ == "review":
-                    emit({"type": "review", "text": str(data.get("text") or "")[:1000],
-                          "negative": data.get("negative")})
-
-            snap, path = run_workspace_chain(args.task, ROOT,
-                                        ROOT / "runs" / "v2main",
-                                        emit=_chain_emit)
+                checkpoint_file=args.checkpoint_file)
+            status = str(snap.get("status") or "done")
             emit({"type": "final", "text": str(snap.get("answer") or ""),
-                  "status": str(snap.get("status") or ""),
-                  "stop_reason": "v2main_done", "executed": ["0", "1", "both", "all"]})
-            emit({"type": "done", "ok": snap.get("status") == "done",
-                  "status": snap.get("status"), "review_repairs": 0,
-                  "run_id": snap.get("run_id"), "saved": str(path)})
+                  "status": status,
+                  "stop_reason": "route_" + mode + "_done",
+                  "executed": list(snap.get("executed") or []),
+                  "skipped": list(snap.get("skipped") or [])})
+            emit({"type": "done", "ok": status == "done", "status": status,
+                  "run_id": snap.get("run_id") or "",
+                  "saved": snap.get("saved") or "",
+                  "route_mode": mode,
+                  "executed": list(snap.get("executed") or []),
+                  "skipped": list(snap.get("skipped") or []),
+                  "review_repairs": 0, "tokens": 0, "calls": 0,
+                  "backend": args.backend})
             return 0
         if args.backend == "dry":
             run_dry(args.task, WorkspaceTools(ROOT, args.permission), emit)
