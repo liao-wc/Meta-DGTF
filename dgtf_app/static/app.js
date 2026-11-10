@@ -1784,6 +1784,9 @@ async function refreshDgtfScheduleBadge() {
     });
     btn.textContent = bad.length ? ('定时⚠' + bad.length) : '定时';
     btn.title = bad.length ? (bad.length + ' 个定时任务异常') : 'Super Agent 定时任务';
+    try {
+      document.title = (bad.length ? ('⚠' + bad.length + ' · ') : '') + 'Meta-DGTF · 个人工作台';
+    } catch (_) {}
   } catch (e) { /* ignore */ }
 }
 
