@@ -41,6 +41,10 @@ _SKIP_DIRS = {".git", "__pycache__", "dgtf_memory", "release_private",
               "backups", "_archive", "archive", "outputs", "runs", "logs"}
 
 
+_TOOL_RESULT_CHARS = max(1000, int(__import__("os").getenv("DGTF_V2MAIN_TOOL_RESULT_CHARS", "4000") or 4000))
+_SUB_TASK_CHARS = max(800, int(__import__("os").getenv("DGTF_V2MAIN_SUB_TASK_CHARS", "2400") or 2400))
+
+
 def _clip(s, n=4000):
     s = str(s or "")
     return s if len(s) <= n else s[:n] + "…<truncated>"
@@ -2881,7 +2885,7 @@ class AutonomousPhaseExecutor:
             {"role": "system", "content":
              "你是 Super Agent 的子 Agent。只完成交给你的子任务，可调用工具；"
              "不要扩展任务范围。最终用简体中文给出结论。"},
-            {"role": "user", "content": task[:3000]},
+            {"role": "user", "content": task[:_SUB_TASK_CHARS]},
         ]
         last = ""
         try:
@@ -2922,7 +2926,7 @@ class AutonomousPhaseExecutor:
                 for cid, name, a in parsed:
                     out = sub.call(name, a)
                     messages.append({"role": "tool", "tool_call_id": cid,
-                                     "content": json.dumps(out, ensure_ascii=False)[:6000]})
+                                     "content": json.dumps(out, ensure_ascii=False)[:_TOOL_RESULT_CHARS]})
             return {"ok": True, "output": last or "子任务未形成结论", "delegated": True}
         except Exception as exc:
             return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
