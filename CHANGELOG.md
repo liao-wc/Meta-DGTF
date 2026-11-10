@@ -1,3 +1,9 @@
+【App 2.4.87（2026-11-10，PATCH · V2主链错误传播）】
+【主题】App 2.4.86 → 2.4.87：V2 主链阶段错误传播。
+【改动】阶段失败→error；主链 error；LLM 模式明确失败。
+【验证】workspace done；LLM error；Agent 114 PASS；App 版本一致性 PASS；E2E 8/8。
+【回滚】回退 V0.10.54；缓存串回退 2.4.86。
+
 【App 2.4.86（2026-11-10，PATCH · V2主链历史）】
 【主题】App 2.4.85 → 2.4.86：独立 V2 主链历史。
 【改动】history API；App 按钮。

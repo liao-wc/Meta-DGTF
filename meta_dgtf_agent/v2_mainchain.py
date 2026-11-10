@@ -175,9 +175,13 @@ class SuperAgentV2MainChain:
             context["lane:" + lane] = {"status": out.status,
                                        "chars": len(out.output)}
         self.synthesize()
-        if review_fn is not None:
+        errors = [{"lane": x.lane, "error": x.error}
+                  for x in self.lanes if x.status == "error" or x.error]
+        if review_fn is not None and self.answer:
             self.review_and_repair(review_fn, repair_fn)
             self.status = "blocked" if self.review.get("negative") else "done"
+        elif errors:
+            self.status = "error"
         else:
             self.status = "done"
         self._enter("final")
@@ -201,6 +205,8 @@ class SuperAgentV2MainChain:
             ],
             "answer": self.answer,
             "review": dict(self.review),
+            "errors": [{"lane": x.lane, "error": x.error}
+                       for x in self.lanes if x.error],
             "closure": dict(self.closure),
             "trace": list(self.trace),
         }
