@@ -778,9 +778,42 @@ def _remote_runs_24h() -> int:
     return n
 
 
+def _remote_hourly_cap() -> int:
+    import os as _os
+    try:
+        return max(0, int(_os.getenv("DGTF_V2MAIN_REMOTE_HOURLY_CAP", "3") or 0))
+    except Exception:
+        return 3
+
+
+def _remote_runs_1h() -> int:
+    import json as _json
+    import time as _time
+    ledger = ROOT / "runs" / "v2main" / "cost_ledger.jsonl"
+    now = _time.time()
+    n = 0
+    try:
+        for line in (ledger.read_text(encoding="utf-8").splitlines() if ledger.is_file() else []):
+            try:
+                rec = _json.loads(line)
+            except Exception:
+                continue
+            src = str(rec.get("source") or "")
+            if "deepseek" in src and now - float(rec.get("ts") or 0) < 3600:
+                n += 1
+    except Exception:
+        pass
+    return n
+
+
 def _remote_allowed() -> bool:
     cap = _remote_daily_cap()
-    return cap == 0 or _remote_runs_24h() < cap
+    hcap = _remote_hourly_cap()
+    if cap and _remote_runs_24h() >= cap:
+        return False
+    if hcap and _remote_runs_1h() >= hcap:
+        return False
+    return True
 
 
 def _v2main_llm_target(task: str = "") -> tuple[str, str, str]:
@@ -1051,6 +1084,8 @@ def v2main_cost() -> dict:
             "estimated_saved_tokens": saved,
             "local_available": _local_llm_available(),
             "local_first": str(__import__("os").getenv("DGTF_V2MAIN_LOCAL_FIRST", "1")) != "0",
+            "remote_runs_1h": _remote_runs_1h(),
+            "remote_hourly_cap": _remote_hourly_cap(),
             "remote_runs_24h": _remote_runs_24h(),
             "remote_daily_cap": _remote_daily_cap(),
             "remote_api_enabled": bool(load_config().get("remote_api_enabled")),
