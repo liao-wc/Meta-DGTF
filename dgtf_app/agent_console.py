@@ -28,7 +28,7 @@ DEFAULT_CONFIG = {
     "mode": "super",
     "model": "deepseek-flash",
     "mcp_config": "",
-    "backend": "dry",
+    "backend": "v2main",
     "permission": "workspace-write",
     "rounds": 1,
     "max_steps": 8,
