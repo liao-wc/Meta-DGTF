@@ -53,6 +53,7 @@ class SuperAgentV2MainChain:
     run_id: str = ""
     max_lanes: int = 4
     max_review_repairs: int = 2
+    max_lane_retries: int = 1
     state: str = "created"
     lanes: list = field(default_factory=list)
     trace: list = field(default_factory=list)
@@ -172,8 +173,16 @@ class SuperAgentV2MainChain:
         context = {"task": self.task, "run_id": self.run_id}
         for lane in LANES[:self.max_lanes]:
             out = self.run_lane(executor, lane, context)
+            attempts = 0
+            while out.status == "error" and attempts < self.max_lane_retries:
+                attempts += 1
+                self._event("layer:" + lane, "layer_retry",
+                            {"attempt": attempts, "error": out.error})
+                self.lanes.pop()
+                out = self.run_lane(executor, lane, context)
             context["lane:" + lane] = {"status": out.status,
-                                       "chars": len(out.output)}
+                                       "chars": len(out.output),
+                                       "attempts": attempts + 1}
         self.synthesize()
         errors = [{"lane": x.lane, "error": x.error}
                   for x in self.lanes if x.status == "error" or x.error]

@@ -112,6 +112,21 @@ class V2MainChainTests(unittest.TestCase):
         self.assertTrue(snap.get("fallback_reason"))
         self.assertEqual(snap["status"], "done")
 
+    def test_lane_retry(self):
+        calls = {"n": 0}
+        def ex(lane, ctx):
+            if lane == "1":
+                calls["n"] += 1
+                if calls["n"] == 1:
+                    return {"status": "error", "error": "transient"}
+            return {"output": "O" + lane}
+        chain = SuperAgentV2MainChain("测试任务")
+        out = chain.run(ex)
+        self.assertEqual(out["status"], "done")
+        self.assertTrue(any(e.get("type") == "layer_retry" for e in out["trace"]))
+        self.assertEqual([x["lane"] for x in out["lanes"]],
+                         ["0", "1", "both", "all"])
+
     def test_source_has_no_b_import(self):
         src = Path(__file__).resolve().parents[1] / "meta_dgtf_agent" / "v2_mainchain.py"
         for line in src.read_text(encoding="utf-8").splitlines():
