@@ -47,14 +47,16 @@ def _layer_retrieval(task, mode, root='.'):
         if envf.is_file():
             for ln in envf.read_text(encoding="utf-8", errors="replace").splitlines():
                 for key in ("DGTF_API_KEY", "DEEPSEEK_API_KEY",
-                            "TAVILY_API_KEY", "Super-Agent_API_KEY"):
+                            "TAVILY_API_KEY", "Super_Agent_API_KEY",
+                            "Super-Agent_API_KEY"):
                     if ln.startswith(key + "="):
                         os.environ.setdefault(key, ln.split("=", 1)[1].strip().strip('"').strip("'"))
     except Exception:
         pass
-    _sa = str(os.getenv("Super-Agent_API_KEY") or "").strip()
+    _sa = str(os.getenv("Super_Agent_API_KEY")
+              or os.getenv("Super-Agent_API_KEY") or "").strip()
     if _sa:
-        # 检索链路统一使用 Super-Agent_API_KEY
+        # 检索链路统一使用 Super_Agent_API_KEY（兼容旧连字符名）
         os.environ.setdefault("DGTF_API_KEY", _sa)
         os.environ.setdefault("DEEPSEEK_API_KEY", _sa)
     items = []

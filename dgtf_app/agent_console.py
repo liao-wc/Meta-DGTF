@@ -745,13 +745,14 @@ def _load_v2main_env() -> dict:
             if k and v and k not in os.environ:
                 os.environ[k] = v
                 loaded[k] = True
-    _sa = str(os.getenv("Super-Agent_API_KEY") or "").strip()
+    _sa = str(os.getenv("Super_Agent_API_KEY")
+              or os.getenv("Super-Agent_API_KEY") or "").strip()
     _dgtf = str(os.getenv("DGTF_API_KEY") or "").strip()
     if _sa:
         os.environ["DEEPSEEK_API_KEY"] = _sa
         os.environ["DGTF_API_KEY"] = _sa
-        loaded["DEEPSEEK_API_KEY"] = "Super-Agent_API_KEY"
-        loaded["DGTF_API_KEY"] = "Super-Agent_API_KEY"
+        loaded["DEEPSEEK_API_KEY"] = "Super_Agent_API_KEY"
+        loaded["DGTF_API_KEY"] = "Super_Agent_API_KEY"
     elif _dgtf and not os.getenv("DEEPSEEK_API_KEY"):
         os.environ["DEEPSEEK_API_KEY"] = _dgtf
         loaded["DEEPSEEK_API_KEY"] = "DGTF_API_KEY"
