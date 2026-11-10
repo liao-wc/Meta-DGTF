@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
-from dgtf_super_agent.src.cost_optimizer import CachingLLM, RunCache, normalize_task, compress_messages
+from dgtf_super_agent.src.cost_optimizer import CachingLLM, RunCache, normalize_task, compress_messages, workspace_fingerprint
 
 
 class Fake:
@@ -35,3 +35,8 @@ class TestCostOptimizer(unittest.TestCase):
         long_msgs = compress_messages([{"role": "user", "content": "x" * 20000}], 1000)
         self.assertLess(len(long_msgs[0]["content"]), 1200)
         self.assertTrue(long_msgs[0]["content"].endswith("[compressed]"))
+        d = Path(tempfile.mkdtemp())
+        f1 = workspace_fingerprint(d)
+        (d / "a.txt").write_text("x", encoding="utf-8")
+        f2 = workspace_fingerprint(d)
+        self.assertNotEqual(f1, f2)

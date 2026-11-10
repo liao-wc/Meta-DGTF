@@ -110,6 +110,27 @@ def normalize_task(text) -> str:
     return s
 
 
+def workspace_fingerprint(root, limit=200) -> str:
+    """Cheap top-level workspace fingerprint; prevents stale run-cache hits."""
+    base = Path(root)
+    rows = []
+    skip = {"__pycache__", ".git", "outputs", "runs", "cache", "logs",
+            "_audit_tmp", "_archive", "dgtf_memory"}
+    try:
+        for p in sorted(base.iterdir(), key=lambda x: x.name)[:limit]:
+            if p.name in skip or p.name.startswith("."):
+                continue
+            try:
+                st = p.stat()
+                rows.append([p.name, int(st.st_mtime_ns), int(st.st_size)])
+            except Exception:
+                continue
+    except Exception:
+        return ""
+    raw = json.dumps(rows, ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
 class RunCache:
     """Whole-run result cache: identical task/root/model never calls the model again."""
 
@@ -123,22 +144,23 @@ class RunCache:
         except Exception:
             return {}
 
-    def _key(self, task, root, model, version):
+    def _key(self, task, root, model, version, fingerprint=""):
         raw = json.dumps({"task": normalize_task(task), "root": str(Path(root).resolve()),
-                          "model": str(model or ""), "version": str(version or "")},
+                          "model": str(model or ""), "version": str(version or ""),
+                          "fp": str(fingerprint or "")},
                          ensure_ascii=False, sort_keys=True)
         return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
-    def get(self, task, root, model, version=""):
-        key = self._key(task, root, model, version)
+    def get(self, task, root, model, version="", fingerprint=""):
+        key = self._key(task, root, model, version, fingerprint)
         data = self._load().get(key)
         if not data or time.time() - float(data.get("ts") or 0) >= self.ttl:
             return None
         snap = data.get("snapshot")
         return snap if isinstance(snap, dict) else None
 
-    def put(self, task, root, model, snapshot, version=""):
-        key = self._key(task, root, model, version)
+    def put(self, task, root, model, snapshot, version="", fingerprint=""):
+        key = self._key(task, root, model, version, fingerprint)
         data = self._load()
         data[key] = {"ts": time.time(), "snapshot": snapshot}
         if len(data) > 200:
