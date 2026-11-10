@@ -46,6 +46,7 @@ class LaneOutcome:
     emit: object = None
     tool_events: int = 0
     tools: list = field(default_factory=list)
+    tool_details: list = field(default_factory=list)
     error: str = ""
 
 
@@ -101,6 +102,7 @@ class SuperAgentV2MainChain:
                 closure=dict(raw.get("closure") or {}),
                 tool_events=int(raw.get("tool_events") or 0),
                 tools=[str(x) for x in (raw.get("tools") or [])],
+                tool_details=list(raw.get("tool_details") or []),
                 error=str(raw.get("error") or ""),
             )
         except Exception as exc:  # noqa: BLE001
@@ -109,7 +111,7 @@ class SuperAgentV2MainChain:
         self.lanes.append(out)
         self._event("layer:" + lane, "layer_done", {
             "status": out.status, "chars": len(out.output),
-            "tools": list(out.tools),
+            "tools": list(out.tools), "tool_details": list(out.tool_details),
             "tool_events": out.tool_events, "error": out.error})
         return out
 
@@ -219,7 +221,8 @@ class SuperAgentV2MainChain:
             "lanes": [
                 {"lane": x.lane, "status": x.status,
                  "chars": len(x.output), "tool_events": x.tool_events,
-                 "tools": list(x.tools), "error": x.error, "closure": x.closure}
+                 "tools": list(x.tools), "tool_details": list(x.tool_details),
+                 "error": x.error, "closure": x.closure}
                 for x in self.lanes
             ],
             "answer": self.answer,
