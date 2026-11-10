@@ -27,7 +27,7 @@ def emit(ev):
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--task", required=True)
-    ap.add_argument("--backend", choices=("dry", "v2main"), default="dry")
+    ap.add_argument("--backend", choices=("dry", "v2main"), default="v2main")
     ap.add_argument("--permission", default="workspace-write")
     ap.add_argument("--max-steps", type=int, default=8)
     ap.add_argument("--max-tool-steps", type=int, default=6)
