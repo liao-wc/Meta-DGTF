@@ -1314,6 +1314,9 @@ def v2main_cost() -> dict:
             "quality_distribution": {"low": sum(1 for q in qualities if q < 60),
                                      "mid": sum(1 for q in qualities if 60 <= q < 80),
                                      "high": sum(1 for q in qualities if q >= 80)},
+            "zero_model_runs": int((by_source.get("workspace_auto") or {}).get("runs") or 0),
+            "zero_model_rate": round((int((by_source.get("workspace_auto") or {}).get("runs") or 0)
+                                      / max(1, sum(int(v.get("runs") or 0) for v in by_source.values()))), 4),
             "fallback_count": int((by_source.get("local_fallback") or {}).get("runs") or 0),
             "retry_count": int((by_source.get("local_retry") or {}).get("runs") or 0),
             "quality_threshold": _quality_threshold(),
