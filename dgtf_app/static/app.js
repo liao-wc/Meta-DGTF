@@ -2298,6 +2298,10 @@ async function showDgtfAgentV2MainDetail() {
       '层：' + ((s.lanes || []).map(function (x) { return x.lane + ':' + x.status; }).join(' → ') || '-'),
       '复核修复：' + (((s.review || {}).review_repairs) || 0),
       'trace：' + (d.trace || 0) + ' 条 · 答案 ' + (d.answer_chars || 0) + ' 字',
+      '时间线：',
+      ((s.trace || []).slice(-12).map(function (ev) {
+        return '  ' + String(ev.phase || '-') + ' / ' + String(ev.type || '-');
+      }).join('\n') || '  -'),
       '答案预览：' + String(s.answer || '').slice(0, 250)
     ].join('\n');
   } catch (e) {
