@@ -49,6 +49,18 @@ class V2MainChainTests(unittest.TestCase):
         self.assertTrue(review_is_negative("复核未通过：任务未完成。"))
         self.assertFalse(review_is_negative("复核通过：任务已完成。"))
 
+    def test_workspace_chain(self):
+        from meta_dgtf_agent.v2_chain_runner import run_workspace_chain
+        d = Path(tempfile.mkdtemp())
+        (d / "README.md").write_text("Super-Agent workspace", encoding="utf-8")
+        (d / "a.txt").write_text("a", encoding="utf-8")
+        snap, path = run_workspace_chain("检查工作区", d, d / "runs")
+        self.assertEqual(snap["status"], "done")
+        self.assertEqual([x["lane"] for x in snap["lanes"]],
+                         ["0", "1", "both", "all"])
+        self.assertTrue(Path(path).is_file())
+        self.assertIn("工作区文件", snap["answer"])
+
     def test_source_has_no_b_import(self):
         src = Path(__file__).resolve().parents[1] / "meta_dgtf_agent" / "v2_mainchain.py"
         for line in src.read_text(encoding="utf-8").splitlines():
