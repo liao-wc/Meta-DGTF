@@ -1907,6 +1907,8 @@ async function loadDgtfAgentStats() {
       + ' cache=' + d.cache_hits + '（' + d.cache_rate + '）'
       + ' done率=' + (d.done_rate || 0) + ' 平均tokens=' + (d.avg_tokens || 0)
       + ' 复核修复=' + (d.review_repairs || 0) + '/' + (d.runs_with_repair || 0) + '次运行'
+      + ' 修复字数=' + ((d.repair_delta_sum || 0) >= 0 ? '+' : '') + (d.repair_delta_sum || 0)
+      + '(提升' + (d.repair_improved || 0) + '/变差' + (d.repair_worsened || 0) + ')'
       + ((d.review_trend || []).length ? ('\n复核修复趋势：' + (function () {
         const tr = d.review_trend || [];
         const mx = Math.max.apply(null, tr.map(function (x) { return Number(x.review_repairs) || 0; }).concat([1]));
