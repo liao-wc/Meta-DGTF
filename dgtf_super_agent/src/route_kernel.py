@@ -66,6 +66,7 @@ class FixedPolicy(RoutePolicy):
             "schema": "meta_dgtf.super_agent.route_kernel.v1",
             "run_id": snap.get("run_id") or ("route-" + uuid.uuid4().hex[:10]),
             "task": self.task, "mode": "fixed", "policy": self.name,
+            "route_name": "fixed",
             "route": ["0", "1", "both", "all"],
             "status": snap.get("status") or "done",
             "answer": str(snap.get("answer") or ""),
@@ -162,7 +163,7 @@ class StatePolicy(RoutePolicy):
         snapshot = {
             "schema": "meta_dgtf.super_agent.route_kernel.v1",
             "run_id": run_id, "task": self.task, "mode": "state",
-            "policy": self.name,
+            "policy": self.name, "route_name": "state",
             "route": list(out.get("chain_order") or route),
             "status": status, "answer": answer,
             "lanes": lanes,
@@ -182,6 +183,19 @@ class StatePolicy(RoutePolicy):
         return snapshot
 
 
+class StateRoute(StatePolicy):
+    """Default route: Team state machine."""
+    name = "state"
+
+
+class FixedRoute(FixedPolicy):
+    """Fallback route: fixed four lanes."""
+    name = "fixed"
+
+
+ROUTES = {"state": StateRoute, "fixed": FixedRoute}
+
+
 def _needs_fallback(snap):
     if not snap:
         return True
@@ -197,24 +211,35 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                      emit=None, permission="read-only", max_steps=8,
                      max_tokens=0, max_wall=0.0, route=None,
                      policy="dialectic", checkpoint_file="",
-                     fallback=True):
-    """Run one switchable policy; state policy can fall back to fixed."""
+                     fallback=True, route_name=None):
+    """Run a route inside mate_dgtf_super_agent.
+
+    Routes:
+      state  -> StateRoute (default)
+      fixed  -> FixedRoute (fallback / explicit)
+    """
     emit = emit or (lambda ev: None)
     if not str(task or "").strip():
         raise ValueError("task_required")
-    mode = str(mode or "state").lower()
-    if mode == "fixed":
-        return FixedPolicy(task, root, out_dir, emit).run()
-    primary = StatePolicy(task, root, out_dir, emit,
-                          permission=permission, max_steps=max_steps,
-                          max_tokens=max_tokens, max_wall=max_wall,
-                          route=route, policy=policy,
-                          checkpoint_file=checkpoint_file)
+    requested = str(route_name or mode or "state").lower()
+    if requested == "v2main":
+        requested = "fixed"
+    if requested == "team":
+        requested = "state"
+    if requested not in ROUTES:
+        requested = "state"
+    if requested == "fixed":
+        return ROUTES["fixed"](task, root, out_dir, emit).run()
+    primary = ROUTES["state"](task, root, out_dir, emit,
+                              permission=permission, max_steps=max_steps,
+                              max_tokens=max_tokens, max_wall=max_wall,
+                              route=route, policy=policy,
+                              checkpoint_file=checkpoint_file)
     snap = primary.run()
     if fallback and _needs_fallback(snap):
         emit({"type": "fallback", "from": "state", "to": "fixed",
-              "text": "状态机未完成或复核未通过，回退固定四层"})
-        fixed = FixedPolicy(task, root, out_dir, emit).run()
+              "text": "状态机未完成或复核未通过，回退固定四层路线"})
+        fixed = ROUTES["fixed"](task, root, out_dir, emit).run()
         fixed["fallback_from"] = "state"
         fixed["primary_status"] = snap.get("status")
         fixed["primary_answer"] = snap.get("answer") or ""
