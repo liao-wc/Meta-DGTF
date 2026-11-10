@@ -637,6 +637,35 @@ def delete_session(sid: str) -> dict:
     return {"ok": True, "removed": removed, "session_id": raw}
 
 
+def review_events(sid: str, limit: int = 100) -> dict:
+    import json
+    raw = str(sid or "").strip()
+    if not raw:
+        return {"ok": False, "error": "empty_session_id"}
+    p = trace_path(raw)
+    if not p.is_file():
+        return {"ok": False, "error": "not_found"}
+    rows = []
+    try:
+        for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                ev = json.loads(line)
+            except Exception:
+                continue
+            typ = ev.get("type")
+            if typ in ("review", "repair", "final", "done"):
+                rows.append({"type": typ, "text": str(ev.get("text") or "")[:2000],
+                             "phase": str(ev.get("phase") or ""),
+                             "status": str(ev.get("status") or ""),
+                             "review_repairs": int(ev.get("review_repairs") or 0)})
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+    return {"ok": True, "session_id": raw, "events": rows[-max(1, int(limit)):]}
+
+
 def load_trace(sid: str, limit: int = 500) -> list:
     import json
     rows = []

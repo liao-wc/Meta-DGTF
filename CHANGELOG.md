@@ -1,3 +1,9 @@
+【App 2.4.62（2026-11-10，PATCH · 复核记录）】
+【主题】App 2.4.61 → 2.4.62：会话复核/自动修复记录查看。
+【改动】reviews API；App 按钮。
+【验证】API PASS；App 版本一致性 PASS；E2E 8/8。
+【回滚】移除按钮/路由；缓存串回退 2.4.61。
+
 【App 2.4.61（2026-11-10，PATCH · 复核修复 CSV）】
 【主题】App 2.4.60 → 2.4.61：review_repairs 进入 CSV/最近列表。
 【改动】stats.csv 列；列表 repair=N。

@@ -2040,6 +2040,26 @@ async function deleteDgtfAgentSession() {
   }
 }
 
+
+async function showDgtfAgentReviews() {
+  const sel = $('#dgtf-agent-session');
+  const sid = (sel && sel.value) || dgtfAgentSession || '';
+  const msg = $('#dgtf-agent-config-msg');
+  if (!sid) { if (msg) msg.textContent = '请先选择一个历史会话'; return; }
+  try {
+    const d = dgtfShellFetch('/api/agent/sessions/reviews?id=' + encodeURIComponent(sid));
+    if (!d || !d.ok) { if (msg) msg.textContent = '复核记录读取失败：' + JSON.stringify(d && d.error || d); return; }
+    const rows = d.events || [];
+    if (msg) msg.textContent = '复核记录（' + sid + '，' + rows.length + ' 条）\n'
+      + rows.map(function (e) {
+          return e.type + (e.phase ? ('[' + e.phase + ']') : '') + (e.review_repairs ? (' repairs=' + e.review_repairs) : '')
+            + '：' + String(e.text || '').slice(0, 220);
+        }).join('\n');
+  } catch (e) {
+    if (msg) msg.textContent = '复核记录读取失败：' + e.message;
+  }
+}
+
 function bindDgtfAgentSessions() {
   const sel = $('#dgtf-agent-session');
   if (sel) sel.addEventListener('change', function () {
@@ -2113,6 +2133,8 @@ function bindDgtfAgentSessions() {
   });
   const db = $('#dgtf-agent-delete-session');
   if (db) db.addEventListener('click', deleteDgtfAgentSession);
+  const rv = $('#dgtf-agent-reviews');
+  if (rv) rv.addEventListener('click', showDgtfAgentReviews);
   const nb = $('#dgtf-agent-new-session');
   if (nb) nb.addEventListener('click', function () {
     dgtfAgentSession = '';
