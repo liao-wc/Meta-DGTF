@@ -1239,6 +1239,15 @@ def v2main_cost() -> dict:
             qualities.append(_quality_from_record(rec))
     except Exception:
         pass
+    last_alert = {}
+    try:
+        alert_path = ROOT / "runs" / "v2main" / "cost_alerts.jsonl"
+        if alert_path.is_file():
+            lines = alert_path.read_text(encoding="utf-8").splitlines()
+            if lines:
+                last_alert = json.loads(lines[-1])
+    except Exception:
+        last_alert = {}
     run_cache = ROOT / "runs" / "v2main" / "cache" / "run_results.json"
     run_entries = {}
     try:
