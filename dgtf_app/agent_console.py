@@ -880,7 +880,7 @@ def _v2main_local_retry(task: str):
         from dgtf_super_agent.src.v2_chain_runner import run_auto_chain
         snap, path = run_auto_chain(task, ROOT, ROOT / "runs" / "v2main",
                                     llm=_LLM(base_url="http://127.0.0.1:8773/v1",
-                                             model="local"))
+                                             model="local", timeout=30.0))
         return snap, path, "local_fallback"
     except Exception:
         return None
@@ -940,7 +940,7 @@ def _v2main_remote_retry(task: str):
         from dgtf_super_agent.src.v2_chain_runner import run_auto_chain
         snap, path = run_auto_chain(task, ROOT, ROOT / "runs" / "v2main",
                                     llm=_LLM(base_url="https://api.deepseek.com/v1",
-                                             model="deepseek-chat"),
+                                             model="deepseek-chat", timeout=60.0),
                                     budget_tokens=int(_os.getenv("DGTF_V2MAIN_BUDGET_TOKENS", "30000") or 0))
         return snap, path, "deepseek_quality"
     except Exception:
@@ -967,8 +967,10 @@ def v2main_run(task: str, mode: str = "auto") -> dict:
             from dgtf_super_agent.src.v2_chain_runner import run_auto_chain
             _base, _model, _llm_source = _v2main_llm_target(q)
             _budget = int(_os.getenv("DGTF_V2MAIN_BUDGET_TOKENS", "30000") or 0)
+            _timeout = 30.0 if "127.0.0.1" in _base or "localhost" in _base else 60.0
             snap, path = run_auto_chain(q, ROOT, ROOT / "runs" / "v2main",
-                                        llm=_LLM(base_url=_base, model=_model),
+                                        llm=_LLM(base_url=_base, model=_model,
+                                                 timeout=_timeout),
                                         budget_tokens=_budget)
             if _llm_source == "deepseek_complex" and (snap.get("status") != "done"
                                                        or snap.get("mode") == "workspace"):
@@ -980,7 +982,9 @@ def v2main_run(task: str, mode: str = "auto") -> dict:
             from dgtf_super_agent.src.llm import OpenAICompatibleClient
             from dgtf_super_agent.src.v2_chain_runner import run_llm_chain
             _base, _model, _llm_source = _v2main_llm_target(q)
-            _llm = OpenAICompatibleClient(base_url=_base, model=_model)
+            _timeout = 30.0 if "127.0.0.1" in _base or "localhost" in _base else 60.0
+            _llm = OpenAICompatibleClient(base_url=_base, model=_model,
+                                          timeout=_timeout)
             _budget = int(_os.getenv("DGTF_V2MAIN_BUDGET_TOKENS", "30000") or 0)
             try:
                 snap, path = run_llm_chain(q, ROOT, ROOT / "runs" / "v2main",
