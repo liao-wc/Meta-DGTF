@@ -2265,6 +2265,24 @@ async function showDgtfAgentV2MainHistory() {
   }
 }
 
+
+async function showDgtfAgentV2MainStats() {
+  const msg = $('#dgtf-agent-config-msg');
+  try {
+    const d = dgtfShellFetch('/api/agent/v2main/stats');
+    if (!d || !d.ok) { if (msg) msg.textContent = 'V2 统计失败：' + JSON.stringify((d && d.error) || d); return; }
+    if (msg) msg.textContent = [
+      '独立 V2 主链统计',
+      '运行：' + (d.total || 0) + ' · done=' + (d.done || 0) + ' · error=' + (d.error || 0),
+      '平均答案字数：' + (d.avg_chars || 0),
+      '复核修复：' + (d.review_repairs || 0) + ' · 回退运行：' + (d.fallbacks || 0),
+      '模式：' + JSON.stringify(d.modes || {})
+    ].join('\n');
+  } catch (e) {
+    if (msg) msg.textContent = 'V2 统计失败：' + e.message;
+  }
+}
+
 function bindDgtfAgentSessions() {
   const sel = $('#dgtf-agent-session');
   if (sel) sel.addEventListener('change', function () {
@@ -2358,6 +2376,8 @@ function bindDgtfAgentSessions() {
   if (v2l) v2l.addEventListener('click', function () { runDgtfAgentV2Main('llm'); });
   const v2h = $('#dgtf-agent-v2main-history');
   if (v2h) v2h.addEventListener('click', showDgtfAgentV2MainHistory);
+  const v2s = $('#dgtf-agent-v2main-stats');
+  if (v2s) v2s.addEventListener('click', showDgtfAgentV2MainStats);
   const nb = $('#dgtf-agent-new-session');
   if (nb) nb.addEventListener('click', function () {
     dgtfAgentSession = '';

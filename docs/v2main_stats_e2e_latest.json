@@ -1,0 +1,13 @@
+{
+ "schema": "meta_dgtf.v2main_stats_e2e.v1",
+ "ts": "2026-11-10T12:06:00+08:00",
+ "ok": true,
+ "total": 7,
+ "done": 5,
+ "error": 2,
+ "avg_chars": 1888.4,
+ "review_repairs": 0,
+ "fallbacks": 0,
+ "result": "PASS",
+ "note": "V2 主链统计可读；旧快照无 mode，新运行会带 mode。"
+}
