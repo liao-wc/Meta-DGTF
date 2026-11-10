@@ -1157,6 +1157,24 @@ def _log_cost_alerts(alerts) -> int:
         return 0
 
 
+def _quality_from_record(rec: dict) -> int:
+    try:
+        q = int(rec.get("quality") or 0)
+    except Exception:
+        q = 0
+    if q > 0:
+        return q
+    rid = str(rec.get("run_id") or "")
+    if not rid:
+        return 0
+    path = ROOT / "runs" / "v2main" / (rid + ".json")
+    try:
+        snap = json.loads(path.read_text(encoding="utf-8"))
+        return _v2main_quality(snap)
+    except Exception:
+        return 0
+
+
 def v2main_cost() -> dict:
     """Estimate API cost savings from the persistent LLM cache."""
     import json
@@ -1199,7 +1217,7 @@ def v2main_cost() -> dict:
             slot["saved_tokens"] += int(c.get("estimated_saved_tokens") or 0)
             recent.append({"source": src, "cached": bool(rec.get("cached")),
                            "saved_tokens": int(c.get("estimated_saved_tokens") or 0)})
-            qualities.append(int(rec.get("quality") or 0))
+            qualities.append(_quality_from_record(rec))
     except Exception:
         pass
     run_cache = ROOT / "runs" / "v2main" / "cache" / "run_results.json"

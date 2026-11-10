@@ -1,3 +1,8 @@
+【App 2.8.2（2026-11-10，PATCH · 质量分兼容）】
+【主题】App 2.8.1 → 2.8.2：旧台账质量回算。
+【改动】_quality_from_record。
+【验证】App/全检/UI E2E。
+
 【App 2.8.1（2026-11-10，PATCH · 阈值UI验证）】
 【主题】App 2.8.0 → 2.8.1：阈值UI验证；告警台账显示。
 【改动】E2E；alert_log_count。
