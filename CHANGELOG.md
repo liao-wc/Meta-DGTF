@@ -1,3 +1,9 @@
+【App 2.4.97（2026-11-10，PATCH · 对话框 v2main）】
+【主题】App 2.4.96 → 2.4.97：对话框独立 V2 主链后端。
+【改动】--backend v2main；workspace 工具；事件流。
+【验证】对话框 v2main PASS；final 3031；App 版本一致性 PASS；E2E 8/8。
+【回滚】移除 v2main 选项；缓存串回退 2.4.96。
+
 【App 2.4.96（2026-11-10，PATCH · V2 lane 重试）】
 【主题】App 2.4.95 → 2.4.96：V2 主链 lane 失败重试。
 【改动】max_lane_retries=1；layer_retry。

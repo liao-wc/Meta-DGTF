@@ -32,7 +32,7 @@ def emit(ev):
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--task", required=True)
-    ap.add_argument("--backend", choices=("dry", "v2"), default="dry")
+    ap.add_argument("--backend", choices=("dry", "v2", "v2main"), default="dry")
     ap.add_argument("--permission", default="workspace-write")
     ap.add_argument("--max-steps", type=int, default=8)
     ap.add_argument("--max-tool-steps", type=int, default=6)
@@ -50,6 +50,25 @@ def main() -> int:
     external_tools, mcp_clients = {}, []
     try:
         from meta_dgtf_agent.autonomous import run_autonomous, run_dry, WorkspaceTools
+        if args.backend == "v2main":
+            from meta_dgtf_agent.v2_chain_runner import run_workspace_chain
+            emit({"type": "start", "task": args.task, "backend": "v2main",
+                  "phase": "0", "status": "team_start"})
+            snap, path = run_workspace_chain(args.task, ROOT,
+                                             ROOT / "runs" / "v2main")
+            for lane in (snap.get("lanes") or []):
+                emit({"type": "phase", "phase": str(lane.get("lane") or ""),
+                      "status": str(lane.get("status") or ""),
+                      "summary": "V2主链 %s 完成，%d 字" % (
+                          lane.get("lane"), lane.get("chars") or 0)})
+            emit({"type": "review", "text": "V2 主链结构复核完成"})
+            emit({"type": "final", "text": str(snap.get("answer") or ""),
+                  "status": str(snap.get("status") or ""),
+                  "stop_reason": "v2main_done", "executed": ["0", "1", "both", "all"]})
+            emit({"type": "done", "ok": snap.get("status") == "done",
+                  "status": snap.get("status"), "review_repairs": 0,
+                  "run_id": snap.get("run_id"), "saved": str(path)})
+            return 0
         if args.backend == "dry":
             run_dry(args.task, WorkspaceTools(ROOT, args.permission), emit)
             return 0

@@ -1,0 +1,22 @@
+{
+ "schema": "meta_dgtf.dialog_v2main_e2e.v1",
+ "ts": "2026-11-10T13:10:00+08:00",
+ "ok": true,
+ "backend": "v2main",
+ "events": [
+  "session",
+  "start",
+  "phase",
+  "phase",
+  "phase",
+  "phase",
+  "review",
+  "final",
+  "done"
+ ],
+ "final_chars": 3031,
+ "done_status": "done",
+ "no_dgtf_engine": true,
+ "result": "PASS",
+ "note": "对话框 v2main 后端可用，仅工作区工具，不依赖 B。"
+}
