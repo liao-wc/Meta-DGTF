@@ -5533,7 +5533,8 @@ def _conv_reconcile_on_start():
 
 
 _CONV_LIST_CACHE = {"t": 0.0, "val": None, "limit": 0}
-_CONV_LIST_TTL = 1.0
+_CONV_ROW_CACHE = {}
+_CONV_LIST_TTL = 10.0
 
 
 def _conv_list_cached(limit=50):
@@ -5550,6 +5551,24 @@ def _conv_list_cached(limit=50):
     return val
 
 
+def _conv_read_cached(p):
+    import json as _json
+    try:
+        st = p.stat()
+        key = str(p)
+        sig = (st.st_mtime_ns, st.st_size)
+        hit = _CONV_ROW_CACHE.get(key)
+        if hit and hit[0] == sig:
+            return hit[1]
+        c = _json.loads(p.read_text(encoding="utf-8", errors="replace"))
+        if len(_CONV_ROW_CACHE) > 1200:
+            _CONV_ROW_CACHE.clear()
+        _CONV_ROW_CACHE[key] = (sig, c)
+        return c
+    except Exception:
+        return None
+
+
 def _conv_list(limit=50):
     import json as _json
     rows = []
@@ -5558,9 +5577,8 @@ def _conv_list(limit=50):
         files = sorted(_conv_dir().glob("*.json"),
                        key=lambda p: p.stat().st_mtime, reverse=True)[:max(1, int(limit))]
         for p in files:
-            try:
-                c = _json.loads(p.read_text(encoding="utf-8", errors="replace"))
-            except Exception:
+            c = _conv_read_cached(p)
+            if c is None:
                 continue
             turns = c.get("turns") or []
             _cid = c.get("id") or p.stem
@@ -5570,10 +5588,6 @@ def _conv_list(limit=50):
             if _external != "dsh-current":
                 if _busy and not _active:
                     _conv_mark_stale(c)
-                    try:
-                        p.write_text(_json.dumps(c, ensure_ascii=False, indent=1), encoding="utf-8")
-                    except Exception:
-                        pass
                     turns = c.get("turns") or []
                     _busy = False
             elif _cid != _active_current and (c.get("running") or _busy):
@@ -5582,10 +5596,6 @@ def _conv_list(limit=50):
                 for t in turns:
                     if str(t.get("status")) in ("queued", "running"):
                         t["status"] = "done"
-                try:
-                    p.write_text(_json.dumps(c, ensure_ascii=False, indent=1), encoding="utf-8")
-                except Exception:
-                    pass
                 _busy = False
             running = (bool(c.get("running")) and _cid == _active_current) if _external == "dsh-current" else bool(_busy and _active)
             stale = False if _external == "dsh-current" else bool(_busy and not _active)

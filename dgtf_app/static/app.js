@@ -2654,6 +2654,7 @@ function bindDgtfAgentSessions() {
 }
 
 function initDgtfAgentConfig() {
+  setTimeout(function () { try { loadDshChats(); } catch (_) {} }, 1800);
   const _dshHistSel = $('#dsh-history-select');
   if (_dshHistSel) _dshHistSel.onfocus = function () {
     if (_dshHistSel.options.length <= 1) loadDshChatsSync();
@@ -3815,9 +3816,8 @@ function setDshHistoryOpen(on) {
 async function resumeDshChat(id) {
   if (!id) return;
   if (String(id).indexOf('dsh-current-') === 0) {
-    /* ★ V2.0.2：切成该逻辑会话（服务端 /api/dsh/chat/<id> 会返回它自己的时段切片），
-       每个会话只展示当时的记录；不跳成全段实时视图。 */
-    try { await resumeDshCurrentConversation(id); } catch (_) {}
+    /* 先清空实时切片；GUI 当前会话切换失败不阻塞历史载入 */
+    resumeDshCurrentConversation(id).catch(function () {});
     resetDshLiveEvents();
   }
   stopDshConvPoll();
