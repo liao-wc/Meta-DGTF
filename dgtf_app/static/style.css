@@ -2181,5 +2181,15 @@ body.sa-config-open #sheet { background: rgba(8,9,10,.70) !important; }
 #sa-history-wrap #sa-history-select { max-width:150px; height:30px; font-size:12px; }
 
 .sa-history-corner { display:flex; align-items:center; }
-.sa-history-corner #sa-history-select { max-width:190px; height:32px; font-size:12px; background:#16171C; color:#F5F7FA; border:1px solid rgba(255,255,255,.18); }
+
 .sa-history-corner.hidden { display:none !important; }
+
+/* Super Agent 历史会话入口：与原生对话头部的蓝色链接一致 */
+#sa-history-wrap #sa-history-select {
+  max-width: 170px; height: 26px; font-size: 12px;
+  background: transparent; color: var(--log-blue, #232F9E);
+  border: 1px solid var(--log-hair, rgba(0,0,0,.12));
+  border-radius: 6px; padding: 0 6px;
+  font-family: var(--f-body);
+}
+#sa-history-wrap #sa-history-select:hover { border-color: var(--log-blue, #232F9E); }

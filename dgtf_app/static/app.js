@@ -9749,8 +9749,7 @@ initDgtfAgentConfig();
   });
   const _dgtfPill = $('#pill-dgtf-agent');
   if (_dgtfPill) _dgtfPill.addEventListener('click', () => {
-    if (!dgtfAgentMode) setDgtfAgentMode(true);
-    else showSaHistoryOptions();
+    setDgtfAgentMode(!dgtfAgentMode);
   });
   const _dshNew = $('#dsh-new-session');
   if (_dshNew) _dshNew.addEventListener('click', () => {
