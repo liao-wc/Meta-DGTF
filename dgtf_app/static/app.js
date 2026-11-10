@@ -2393,6 +2393,20 @@ async function showDgtfAgentOverview() {
   } catch (e) { box.textContent = 'Super-Agent 概览失败：' + e.message; }
 }
 
+async function showDgtfAgentV2MainTrend() {
+  const msg = $('#dgtf-agent-config-msg');
+  try {
+    const d = dgtfShellFetch('/api/agent/v2main/cost');
+    if (!d || !d.ok) { if (msg) msg.textContent = 'V2 趋势失败：' + JSON.stringify(d); return; }
+    const rows = (d.recent || []).map(function (x, i) {
+      return (i + 1) + '. ' + (x.source || '-') + (x.cached ? ' [缓存]' : '') + ' · ' + (x.saved_tokens || 0) + ' tok';
+    });
+    if (msg) msg.textContent = ['最近成本趋势：'].concat(rows).concat([
+      '24h 远程：' + (d.remote_runs_24h || 0) + '/' + (d.remote_daily_cap || 0)
+    ]).join('\n');
+  } catch (e) { if (msg) msg.textContent = 'V2 趋势失败：' + e.message; }
+}
+
 function bindDgtfAgentSessions() {
   const sel = $('#dgtf-agent-session');
   if (sel) sel.addEventListener('change', function () {
@@ -2498,6 +2512,8 @@ function bindDgtfAgentSessions() {
   if (v2ct) v2ct.addEventListener('click', showDgtfAgentV2MainCost);
   const v2ov = $('#dgtf-agent-v2main-overview');
   if (v2ov) v2ov.addEventListener('click', showDgtfAgentOverview);
+  const v2tr = $('#dgtf-agent-v2main-trend');
+  if (v2tr) v2tr.addEventListener('click', showDgtfAgentV2MainTrend);
   const nb = $('#dgtf-agent-new-session');
   if (nb) nb.addEventListener('click', function () {
     dgtfAgentSession = '';
