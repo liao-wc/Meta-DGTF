@@ -109,6 +109,7 @@ def main() -> int:
                 all_on_profile=bool(args.all_on_profile),
                 production_engine=bool(args.production_engine),
                 resume=bool(args.resume),
+                mcp_config=args.mcp_config,
                 advanced_auto=bool(args.advanced_auto))
             status = str(snap.get("status") or "done")
             emit({"type": "final", "text": str(snap.get("answer") or ""),

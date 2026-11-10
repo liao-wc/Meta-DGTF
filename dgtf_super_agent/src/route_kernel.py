@@ -220,7 +220,7 @@ class StatePolicy(RoutePolicy):
                  actions_decompose=True, actions_early_solve=True,
                  convergence_window=2, web_domain_tiers="",
                  engine_bridge=True, all_on_profile=True,
-                 resume=False):
+                 resume=False, mcp_config=""):
         super().__init__(task, root, out_dir, emit)
         self.permission = permission
         self.max_steps = max_steps
@@ -247,6 +247,7 @@ class StatePolicy(RoutePolicy):
         self.engine_bridge = bool(engine_bridge or all_on_profile)
         self.all_on_profile = bool(all_on_profile)
         self.resume = bool(resume)
+        self.mcp_config = str(mcp_config or "")
         self._retrieval_cache = None
         self._retrieval_emitted = False
 
@@ -533,12 +534,13 @@ class AdvancedPolicy(RoutePolicy):
     name = "advanced"
 
     def __init__(self, task, root, out_dir, emit, permission="workspace-write",
-                 max_steps=8, max_tokens=0, max_wall=0.0):
+                 max_steps=8, max_tokens=0, max_wall=0.0, mcp_config=""):
         super().__init__(task, root, out_dir, emit)
         self.permission = permission
         self.max_steps = max_steps
         self.max_tokens = max_tokens
         self.max_wall = max_wall
+        self.mcp_config = str(mcp_config or "")
 
     def run(self):
         from .autonomous import run_autonomous
@@ -549,6 +551,18 @@ class AdvancedPolicy(RoutePolicy):
                 or "http://127.0.0.1:8773/v1")
         model = os.getenv("DGTF_V2MAIN_LLM_MODEL") or "local"
         llm = OpenAICompatibleClient(base_url=base, model=model, timeout=90.0)
+        external_tools, mcp_clients = {}, []
+        if self.mcp_config:
+            try:
+                from .mcp_client import load_mcp_servers, build_external_tools
+                cfg_path = Path(self.mcp_config)
+                if not cfg_path.is_absolute():
+                    cfg_path = self.root / cfg_path
+                servers = load_mcp_servers(cfg_path)
+                external_tools, mcp_clients = build_external_tools(servers)
+                self.emit({"type": "text", "text": "MCP动态工具：%d 个" % len(external_tools)})
+            except Exception as exc:
+                self.emit({"type": "text", "text": "MCP加载失败：" + str(exc)[:200]})
         captured = {"final": "", "status": "done"}
 
         def _emit(ev):
@@ -561,12 +575,20 @@ class AdvancedPolicy(RoutePolicy):
                 return
             self.emit(ev)
 
-        run_autonomous(self.task, llm, self.root, _emit,
-                       permission=self.permission,
-                       max_steps=self.max_steps,
-                       max_tokens=self.max_tokens,
-                       max_wall_seconds=self.max_wall,
-                       max_tool_steps=6, self_review=False)
+        try:
+            run_autonomous(self.task, llm, self.root, _emit,
+                           permission=self.permission,
+                           max_steps=self.max_steps,
+                           max_tokens=self.max_tokens,
+                           max_wall_seconds=self.max_wall,
+                           max_tool_steps=6, self_review=False,
+                           external_tools=external_tools)
+        finally:
+            for _c in mcp_clients:
+                try:
+                    _c.close()
+                except Exception:
+                    pass
         answer = captured["final"].strip()
         status = captured["status"] if answer else "blocked"
         return {"schema": "meta_dgtf.super_agent.route_kernel.v1",
@@ -635,7 +657,7 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                      actions_decompose=True, actions_early_solve=True,
                      convergence_window=2, web_domain_tiers="",
                      engine_bridge=True, all_on_profile=True,
-                     production_engine=True, resume=False):
+                     production_engine=True, resume=False, mcp_config=""):
     """Run a route inside mate_dgtf_super_agent.
 
     Routes:
@@ -668,7 +690,8 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
         emit({"type": "text", "text": "高级能力自适应：启用写/浏览器/命令工具"})
         adv = AdvancedPolicy(task, root, out_dir, emit,
                              permission=permission, max_steps=max_steps,
-                             max_tokens=max_tokens, max_wall=max_wall).run()
+                             max_tokens=max_tokens, max_wall=max_wall,
+                             mcp_config=mcp_config).run()
         if adv.get("status") == "done" and adv.get("answer"):
             return adv
         emit({"type": "text", "text": "高级能力未完成，回退状态机基础路线"})
@@ -696,7 +719,7 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                               web_domain_tiers=web_domain_tiers,
                               engine_bridge=engine_bridge,
                               all_on_profile=all_on_profile,
-                              resume=resume)
+                              resume=resume, mcp_config=mcp_config)
     snap = primary.run()
     reason = _fixed_subroute_reason(task, snap)
     if reason and (fallback or reason == "explicit_fixed_route"):
