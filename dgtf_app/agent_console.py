@@ -908,6 +908,24 @@ def _v2main_quality(snap: dict) -> int:
     return min(100, score)
 
 
+def _v2main_remote_retry(task: str):
+    import os as _os
+    if not bool(load_config().get("remote_api_enabled")) or not _remote_allowed():
+        return None
+    if not _os.getenv("DEEPSEEK_API_KEY"):
+        return None
+    try:
+        from dgtf_super_agent.src.llm import OpenAICompatibleClient as _LLM
+        from dgtf_super_agent.src.v2_chain_runner import run_auto_chain
+        snap, path = run_auto_chain(task, ROOT, ROOT / "runs" / "v2main",
+                                    llm=_LLM(base_url="https://api.deepseek.com/v1",
+                                             model="deepseek-chat"),
+                                    budget_tokens=int(_os.getenv("DGTF_V2MAIN_BUDGET_TOKENS", "30000") or 0))
+        return snap, path, "deepseek_quality"
+    except Exception:
+        return None
+
+
 def v2main_run(task: str, mode: str = "auto") -> dict:
     """Run the standalone Super-Agent V2 main chain on the workspace.
 
@@ -964,6 +982,11 @@ def v2main_run(task: str, mode: str = "auto") -> dict:
             if _retry and _retry[0].get("status") == "done":
                 snap, path, _llm_source = _retry
                 _llm_source = "local_retry"
+        if (str(locals().get("_llm_source", "")).startswith("local")
+                and _v2main_quality(snap) < 50):
+            _remote = _v2main_remote_retry(q)
+            if _remote and _v2main_quality(_remote[0]) > _v2main_quality(snap):
+                snap, path, _llm_source = _remote
         try:
             import json as _json
             import time as _time
