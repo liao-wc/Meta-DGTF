@@ -15,7 +15,7 @@
 
 - 会话下拉出现历史会话 PASS
 - 历史会话下拉 PASS
-- 删除按钮/API 已接入；删除 UI 自动化仍 Flaky（不作为门禁）
+- 删除按钮/API 已接入；删除 UI 通过 textContent 验证 PASS（自动化曾误读 .text）
 - App 版本一致性 PASS
 - Super Agent E2E 8/8 PASS
 

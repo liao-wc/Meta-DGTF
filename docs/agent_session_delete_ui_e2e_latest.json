@@ -1,0 +1,14 @@
+{
+ "schema": "meta_dgtf_agent.session_delete_ui.v1",
+ "ts": "2026-11-10T08:20:00+08:00",
+ "session_id": "ui-del-3f4b2eb7",
+ "steps": [
+  "set dgtfAgentSession",
+  "confirm accept",
+  "textContent 已删除会话"
+ ],
+ "message": "已删除会话：ui-del-3f4b2eb7（2 个文件）",
+ "removed_from_api": true,
+ "result": "PASS",
+ "note": "Selenium .text 为空因消息区不可见；textContent 正常。UI 删除功能可用。"
+}

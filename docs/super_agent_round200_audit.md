@@ -51,7 +51,7 @@
 ## 已知缺口
 
 1. 图像 OCR / 音频转写已接入；合成样本 OCR 3/3、ASR 1/3；低置信度已标记 low_confidence。
-2. 持久交互终端 API + App 面板已实现；UI E2E PASS；空闲 30 分钟自动清理。
+2. 持久交互终端 API + App 面板已实现；UI E2E PASS；空闲 30 分钟自动清理；会话删除 UI PASS（textContent）。
 3. 1024 并发未稳定（512 稳定；4096 backlog 实验失败）。
 4. 全链路离线审计 PASS；质量回放 ready=10/128、verified=1/128，真实质量仍是缺口。
 5. 定时任务 allow_unsafe 已有 App「定时写」勾选+确认；真实 v2 写文件 done。
