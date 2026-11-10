@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 import json
 import tempfile
 import threading
@@ -54,8 +54,8 @@ class TestServer(unittest.TestCase):
         c = AgentClient("http://127.0.0.1:%s" % self.port)
         h = c.health()
         self.assertTrue(h["ok"])
-        self.assertEqual(h["version"], "V0.10.55")
-        job = c.run("客户端测试")
+        self.assertEqual(h["version"], "V0.10.56")
+        job = c.run("瀹㈡埛绔祴璇?)
         self.assertEqual(job["status"], "done")
         self.assertEqual(job["report"]["status"], "done")
         rec = self.srv.approvals.request("rm", {"path": "x"})
@@ -69,7 +69,7 @@ class TestServer(unittest.TestCase):
                 return {"schema": "fake.team", "question": question,
                         "total": {"status": "done"}}
         self.srv.team_runner = FakeTeam()
-        code, d = self._post("/team/run", {"question": "团队接口"})
+        code, d = self._post("/team/run", {"question": "鍥㈤槦鎺ュ彛"})
         self.assertEqual(code, 200)
         self.assertTrue(d["ok"])
         self.assertEqual(d["team"]["schema"], "fake.team")
@@ -82,7 +82,7 @@ class TestServer(unittest.TestCase):
         fake = FakeTeam()
         self.srv.team_runner = fake
         self.srv.team_jobs = TeamJobManager(fake)
-        code, d = self._post("/team/jobs", {"question": "团队异步"})
+        code, d = self._post("/team/jobs", {"question": "鍥㈤槦寮傛"})
         self.assertIn(code, (200, 202))
         jid = d["job_id"]
         last = None
@@ -103,7 +103,7 @@ class TestServer(unittest.TestCase):
         fake = BlockedTeam()
         self.srv.team_runner = fake
         self.srv.team_jobs = TeamJobManager(fake)
-        _c, d = self._post("/team/jobs", {"question": "团队阻塞"})
+        _c, d = self._post("/team/jobs", {"question": "鍥㈤槦闃诲"})
         jid = d["job_id"]
         last = None
         for _ in range(50):
@@ -123,7 +123,7 @@ class TestServer(unittest.TestCase):
         fake = BlockedTeam()
         self.srv.team_runner = fake
         self.srv.team_jobs = TeamJobManager(fake)
-        _c, d = self._post("/team/jobs", {"question": "团队审批"})
+        _c, d = self._post("/team/jobs", {"question": "鍥㈤槦瀹℃壒"})
         jid = d["job_id"]
         last = None
         for _ in range(50):
@@ -133,7 +133,7 @@ class TestServer(unittest.TestCase):
             if last["status"] in ("needs_approval", "error", "done"):
                 break
         self.assertEqual(last["status"], "needs_approval")
-        # 直接造一条与 fake team approval_id 匹配的待审批记录
+        # 鐩存帴閫犱竴鏉′笌 fake team approval_id 鍖归厤鐨勫緟瀹℃壒璁板綍
         with self.srv.approvals.lock:
             self.srv.approvals.records["ap-team"] = {
                 "id": "ap-team", "tool": "rm", "args": {"path": "x"},
@@ -154,12 +154,11 @@ class TestServer(unittest.TestCase):
         self.assertEqual(d["approval"]["status"], "approved")
 
     def test_approval_auto_resume(self):
-        # 真实 approval 流程中 blocked job 已留下 checkpoint；这里先造一个。
-        self.srv.service.run("审批任务")
+        # 鐪熷疄 approval 娴佺▼涓?blocked job 宸茬暀涓?checkpoint锛涜繖閲屽厛閫犱竴涓€?        self.srv.service.run("瀹℃壒浠诲姟")
         rec = self.srv.approvals.request("rm", {"path": "x"}, "auto")
         with self.srv.jobs.lock:
             self.srv.jobs.jobs["old-" + rec["id"]] = {
-                "id": "old-" + rec["id"], "question": "审批任务",
+                "id": "old-" + rec["id"], "question": "瀹℃壒浠诲姟",
                 "resume": False, "status": "needs_approval",
                 "current_step": "", "phase": "",
                 "report": {"approval_id": rec["id"]},
@@ -178,7 +177,7 @@ class TestServer(unittest.TestCase):
         self.assertEqual(last["status"], "done")
 
     def test_async_job(self):
-        code, d = self._post("/jobs", {"question": "异步任务"})
+        code, d = self._post("/jobs", {"question": "寮傛浠诲姟"})
         self.assertIn(code, (200, 202))
         self.assertTrue(d["ok"])
         jid = d["job_id"]
@@ -197,10 +196,11 @@ class TestServer(unittest.TestCase):
         code, d = self._get("/health")
         self.assertEqual(code, 200)
         self.assertTrue(d["ok"])
-        code, d = self._post("/run", {"question": "服务测试"})
+        code, d = self._post("/run", {"question": "鏈嶅姟娴嬭瘯"})
         self.assertEqual(code, 200)
         self.assertTrue(d["ok"])
         self.assertEqual(d["report"]["status"], "done")
         code, d = self._get("/report")
         self.assertEqual(code, 200)
         self.assertTrue(d["report"]["run_id"])
+

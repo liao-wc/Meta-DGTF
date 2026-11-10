@@ -99,6 +99,19 @@ class V2MainChainTests(unittest.TestCase):
         self.assertEqual(out["status"], "error")
         self.assertTrue(out.get("errors"))
 
+    def test_auto_falls_back_when_llm_fails(self):
+        from types import SimpleNamespace
+        from meta_dgtf_agent.v2_chain_runner import run_auto_chain
+        class BadLLM:
+            def chat(self, messages, **kw):
+                raise RuntimeError("no model")
+        d = Path(tempfile.mkdtemp())
+        (d / "README.md").write_text("x", encoding="utf-8")
+        snap, path = run_auto_chain("检查工作区", d, d / "runs", llm=BadLLM())
+        self.assertEqual(snap["mode"], "workspace")
+        self.assertTrue(snap.get("fallback_reason"))
+        self.assertEqual(snap["status"], "done")
+
     def test_source_has_no_b_import(self):
         src = Path(__file__).resolve().parents[1] / "meta_dgtf_agent" / "v2_mainchain.py"
         for line in src.read_text(encoding="utf-8").splitlines():
