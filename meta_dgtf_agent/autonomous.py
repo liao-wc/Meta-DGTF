@@ -3306,10 +3306,11 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
     if self_review and answer and status in ("done", "blocked"):
         review = _review_answer(answer)
         if review:
-            emit({"type": "review", "text": _clip(review, 4000)})
+            emit({"type": "review", "text": _clip(review, 4000),
+                  "negative": bool(_review_is_negative(review))})
         while review and _review_is_negative(review) and review_repairs < 2:
             review_repairs += 1
-            emit({"type": "repair", "phase": "review",
+            emit({"type": "repair", "phase": "review", "attempt": review_repairs,
                   "text": "复核未通过，自动修复第 %d 次。" % review_repairs})
             try:
                 _rr = llm.chat([
@@ -3325,11 +3326,13 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
                     break
                 answer = revised
                 total["answer"] = answer
-                emit({"type": "repair", "phase": "review",
+                emit({"type": "repair", "phase": "review", "attempt": review_repairs,
+                      "chars": len(answer),
                       "text": "已根据复核意见生成修订答案。"})
                 review = _review_answer(answer)
                 if review:
-                    emit({"type": "review", "text": _clip(review, 4000)})
+                    emit({"type": "review", "text": _clip(review, 4000),
+                          "negative": bool(_review_is_negative(review))})
             except Exception as _exc:  # noqa: BLE001
                 emit({"type": "repair", "phase": "review",
                       "text": "自动修复失败：%s: %s" % (type(_exc).__name__, _exc)})
