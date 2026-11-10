@@ -611,11 +611,13 @@ def agent_stats_csv(limit: int = 50) -> str:
     d = agent_stats(limit=limit)
     out = io.StringIO()
     w = csv.writer(out)
-    w.writerow(["day", "session_id", "status", "tokens", "calls", "cache_hits", "cost_cny", "task"])
+    w.writerow(["day", "session_id", "status", "tokens", "calls", "cache_hits",
+                "review_repairs", "cost_cny", "task"])
     for r in (d.get("recent") or []):
         w.writerow([r.get("day") or "", r.get("session_id") or "", r.get("status") or "",
                     r.get("tokens") or 0, r.get("calls") or 0, r.get("cache_hits") or 0,
-                    r.get("cost_cny") or 0, str(r.get("task") or "")])
+                    r.get("review_repairs") or 0, r.get("cost_cny") or 0,
+                    str(r.get("task") or "")])
     return out.getvalue()
 
 
