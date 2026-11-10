@@ -1,0 +1,14 @@
+{
+ "schema": "meta_dgtf.v2main_auto_mode_persist_e2e.v1",
+ "ts": "2026-11-10T12:42:00+08:00",
+ "ok": true,
+ "mode": "llm",
+ "status": "done",
+ "chars": 14,
+ "modes": {
+  "llm": 1,
+  "unknown": 14
+ },
+ "result": "PASS",
+ "note": "auto 持久化 mode；新运行历史/统计显示 llm。"
+}
