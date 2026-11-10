@@ -2970,7 +2970,9 @@ function autoEvent(ev, box, st) {
     autoAdd(box, 'rl-line', ev.text || '');
   } else if (ev.type === 'delta') {
     st.final = String(st.final || '') + String(ev.text || '');
-    let ssum = box.querySelector('.rl-summary.sa-streaming');
+    const _run = box.closest && box.closest('.sa-run');
+    const _host = (_run && _run.querySelector('.sa-final')) || box;
+    let ssum = _host.querySelector('.rl-summary.sa-streaming');
     if (!ssum) {
       ssum = document.createElement('div');
       ssum.className = 'rl-summary rl-md sa-streaming';
@@ -2981,16 +2983,19 @@ function autoEvent(ev, box, st) {
       sbody.className = 'sa-stream-body';
       ssum.appendChild(shead);
       ssum.appendChild(sbody);
-      box.appendChild(ssum);
+      _host.appendChild(ssum);
     }
     const sb = ssum.querySelector('.sa-stream-body');
     if (sb) sb.innerHTML = renderAgentMarkdown(st.final);
     ssum.dataset.len = String(st.final.length);
-    if (box.scrollHeight - box.scrollTop - box.clientHeight < 80) {
-      box.scrollTop = box.scrollHeight;
+    const _sc = box.closest && box.closest('.runlog-body');
+    if (_sc && _sc.scrollHeight - _sc.scrollTop - _sc.clientHeight < 100) {
+      _sc.scrollTop = _sc.scrollHeight;
     }
   } else if (ev.type === 'final') {
-    const _oldStream = box.querySelector('.rl-summary.sa-streaming');
+    const _runFinal = box.closest && box.closest('.sa-run');
+    const _finalHost = (_runFinal && _runFinal.querySelector('.sa-final')) || box;
+    const _oldStream = _finalHost.querySelector('.rl-summary.sa-streaming');
     if (_oldStream) _oldStream.remove();
     notifyDgtfAgent('Super Agent 完成', (ev.status || 'done') + ' · tokens=' + (st.tokens || 0));
     st.final = String(ev.text || '');
@@ -3028,7 +3033,7 @@ function autoEvent(ev, box, st) {
     const body = document.createElement('div');
     body.innerHTML = renderAgentMarkdown(st.final);
     sum.appendChild(body);
-    box.appendChild(sum);
+    _finalHost.appendChild(sum);
   } else if (ev.type === 'done') {
     st.done = true;
     st.status = ev.status || st.status;
@@ -3234,21 +3239,35 @@ async function startAutonomousRun(question, cfg, resume) {
   let box = null;
   if (_continue) {
     const lane = document.createElement('div');
-    lane.className = 'rl-lane';
+    lane.className = 'rl-lane sa-run';
     const qline = document.createElement('div');
-    qline.className = 'rl-round';
-    qline.textContent = '你：' + String(question || '');
+    qline.className = 'sa-user-line';
+    qline.textContent = String(question || '');
     lane.appendChild(qline);
+    const details = document.createElement('details');
+    details.className = 'sa-process-details';
+    details.open = true;
+    const summary = document.createElement('summary');
+    summary.textContent = '处理过程';
+    details.appendChild(summary);
     const ev = document.createElement('div');
     ev.id = 'auto-events-' + Date.now().toString(36);
-    lane.appendChild(ev);
+    details.appendChild(ev);
+    lane.appendChild(details);
+    const finalHost = document.createElement('div');
+    finalHost.className = 'sa-final';
+    lane.appendChild(finalHost);
     body.appendChild(lane);
     box = ev;
     body.scrollTop = body.scrollHeight;
     dgtfAgentViewActive = true;
   } else {
     showDgtfAgentShell(question);
-    body.innerHTML = '<div class="rl-lane rl-boot"><div class="rl-lane-head">Super Agent · 四子 Agent + 总控</div><div id="auto-events"></div></div>';
+    body.innerHTML = '<div class="rl-lane rl-boot sa-run">'
+      + '<div class="rl-lane-head">Super Agent</div>'
+      + '<details class="sa-process-details" open><summary>处理过程</summary>'
+      + '<div id="auto-events"></div></details>'
+      + '<div class="sa-final"></div></div>';
     box = document.getElementById('auto-events');
   }
   dgtfAgentHasUI = true;
