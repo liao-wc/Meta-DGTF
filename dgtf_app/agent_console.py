@@ -1130,6 +1130,33 @@ def v2main_health() -> dict:
             "total": total, "done": done, "error": errors}
 
 
+def _log_cost_alerts(alerts) -> int:
+    import json as _json
+    import time as _time
+    items = [str(x) for x in (alerts or []) if str(x)]
+    if not items:
+        return 0
+    path = ROOT / "runs" / "v2main" / "cost_alerts.jsonl"
+    key = ",".join(sorted(items))
+    try:
+        last = ""
+        if path.is_file():
+            lines = path.read_text(encoding="utf-8").splitlines()
+            if lines:
+                last = ",".join(sorted(_json.loads(lines[-1]).get("alerts") or []))
+        if key != last:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with path.open("a", encoding="utf-8") as f:
+                f.write(_json.dumps({"ts": _time.time(), "alerts": items},
+                                    ensure_ascii=False) + "\n")
+    except Exception:
+        pass
+    try:
+        return sum(1 for _ in path.open(encoding="utf-8"))
+    except Exception:
+        return 0
+
+
 def v2main_cost() -> dict:
     """Estimate API cost savings from the persistent LLM cache."""
     import json
@@ -1181,7 +1208,7 @@ def v2main_cost() -> dict:
         run_entries = json.loads(run_cache.read_text(encoding="utf-8")) if run_cache.is_file() else {}
     except Exception:
         run_entries = {}
-    return {"ok": True, "cache_entries": len(entries),
+    result = {"ok": True, "cache_entries": len(entries),
             "cache_bytes": cache.stat().st_size if cache.is_file() else 0,
             "run_cache_entries": len(run_entries),
             "run_cache_bytes": run_cache.stat().st_size if run_cache.is_file() else 0,
@@ -1209,6 +1236,8 @@ def v2main_cost() -> dict:
                       (["remote_daily_near_cap"] if _remote_daily_cap() and _remote_runs_24h() >= max(1, _remote_daily_cap() - 2) else []) +
                       (["remote_token_near_budget"] if _remote_token_budget() and _remote_tokens_24h() >= int(_remote_token_budget() * 0.8) else []),
             "cache_path": str(cache)}
+    result["alert_log_count"] = _log_cost_alerts(result.get("alerts") or [])
+    return result
 
 
 def v2main_stats() -> dict:
