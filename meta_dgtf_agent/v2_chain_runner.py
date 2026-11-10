@@ -10,8 +10,8 @@ from .v2_chain_tools import (make_llm_repair, make_llm_review,
 from .v2_mainchain import SuperAgentV2MainChain
 
 
-def run_workspace_chain(task, root=".", out_dir="runs", self_review=True):
-    chain = SuperAgentV2MainChain(task)
+def run_workspace_chain(task, root=".", out_dir="runs", self_review=True, emit=None):
+    chain = SuperAgentV2MainChain(task, emit=emit)
     executor = make_workspace_executor(root)
     snapshot = chain.run(executor, structural_review if self_review else None)
     path = chain.persist(Path(out_dir) / (snapshot["run_id"] + ".json"))

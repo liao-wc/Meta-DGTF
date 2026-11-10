@@ -1,0 +1,19 @@
+{
+ "schema": "meta_dgtf.dialog_v2main_realtime_e2e.v1",
+ "ts": "2026-11-10T13:32:00+08:00",
+ "ok": true,
+ "events": [
+  "session",
+  "start",
+  "phase",
+  "tool_call",
+  "tool_result",
+  "phase",
+  "review",
+  "final",
+  "done"
+ ],
+ "final_chars": 3031,
+ "result": "PASS",
+ "note": "v2main 阶段/工具事件随执行实时输出。"
+}

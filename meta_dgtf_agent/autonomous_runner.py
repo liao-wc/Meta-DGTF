@@ -54,19 +54,30 @@ def main() -> int:
             from meta_dgtf_agent.v2_chain_runner import run_workspace_chain
             emit({"type": "start", "task": args.task, "backend": "v2main",
                   "phase": "0", "status": "team_start"})
+
+            def _chain_emit(ev):
+                typ = str(ev.get("type") or "")
+                phase = str(ev.get("phase") or "")
+                data = ev.get("data") or {}
+                if typ == "phase_start":
+                    emit({"type": "phase", "phase": phase, "status": "start"})
+                elif typ == "layer_done":
+                    for tool in (data.get("tools") or []):
+                        emit({"type": "tool_call", "phase": phase,
+                              "tool": str(tool), "args": {}})
+                        emit({"type": "tool_result", "phase": phase,
+                              "tool": str(tool), "ok": True})
+                    emit({"type": "phase", "phase": phase,
+                          "status": str(data.get("status") or ""),
+                          "summary": "V2主链 %s 完成，%d 字" % (
+                              phase, data.get("chars") or 0)})
+                elif typ == "review":
+                    emit({"type": "review", "text": str(data.get("text") or "")[:1000],
+                          "negative": data.get("negative")})
+
             snap, path = run_workspace_chain(args.task, ROOT,
-                                             ROOT / "runs" / "v2main")
-            for lane in (snap.get("lanes") or []):
-                for tool in (lane.get("tools") or []):
-                    emit({"type": "tool_call", "phase": str(lane.get("lane") or ""),
-                          "tool": str(tool), "args": {}})
-                    emit({"type": "tool_result", "phase": str(lane.get("lane") or ""),
-                          "tool": str(tool), "ok": True})
-                emit({"type": "phase", "phase": str(lane.get("lane") or ""),
-                      "status": str(lane.get("status") or ""),
-                      "summary": "V2主链 %s 完成，%d 字" % (
-                          lane.get("lane"), lane.get("chars") or 0)})
-            emit({"type": "review", "text": "V2 主链结构复核完成"})
+                                             ROOT / "runs" / "v2main",
+                                             emit=_chain_emit)
             emit({"type": "final", "text": str(snap.get("answer") or ""),
                   "status": str(snap.get("status") or ""),
                   "stop_reason": "v2main_done", "executed": ["0", "1", "both", "all"]})
