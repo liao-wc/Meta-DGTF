@@ -1,3 +1,8 @@
+【App 2.7.1（2026-11-10，PATCH · Mate-DGTF灵魂）】
+【主题】App 2.7.0 → 2.7.1：Super-Agent 注入 Mate-DGTF 灵魂。
+【改动】soul.py；提示注入；概览显示。
+【验证】Agent 117 PASS；App/全检/UI E2E。
+
 【App 2.7.0（2026-11-10，MINOR · 成本告警通知）】
 【主题】App 2.6.9 → 2.7.0：远程成本告警通知。
 【改动】Notification；去重。

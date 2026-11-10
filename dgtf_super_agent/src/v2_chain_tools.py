@@ -6,6 +6,7 @@ Uses only Super-Agent tools (no DGTF production engine imports).
 import os
 import re
 from pathlib import Path
+from .soul import with_soul
 
 
 def _task_targets(task):
@@ -100,8 +101,8 @@ def make_phase_executor(llm, root, task, emit=None, max_tool_steps=4,
         ex = AutonomousPhaseExecutor(llm, tools, task, emit,
                                      max_tool_steps=max_tool_steps,
                                      role="V2主链-" + str(lane))
-        prompt = ("V2 主链阶段 %s：围绕任务完成本层工作，输出结论与证据。"
-                  "任务：%s" % (lane, str(task)[:_TASK_CHARS]))
+        prompt = with_soul("V2 主链阶段 %s：围绕任务完成本层工作，输出结论与证据。"
+                           "任务：%s" % (lane, str(task)[:_TASK_CHARS]))
         out = ex._delegate_task({"task": prompt, "max_steps": max_tool_steps},
                                 phase=str(lane))
         if out and out.get("ok") is False:
@@ -123,7 +124,7 @@ def make_llm_review(llm):
     def review(answer):
         r = llm.chat([
             {"role": "system", "content":
-             "你是 Super-Agent V2 主链最终复核器。只做复核，不修改答案。"
+             with_soul("你是 Super-Agent V2 主链最终复核器。只做复核，不修改答案。") +
              "输出 2-4 句简体中文复核。"},
             {"role": "user", "content": "最终答案：\n" + str(answer or "")[:_ANSWER_CHARS]},
         ], temperature=0.1, max_tokens=_REVIEW_TOKENS)
@@ -135,7 +136,7 @@ def make_llm_repair(llm):
     def repair(answer, review_text):
         r = llm.chat([
             {"role": "system", "content":
-             "你是 Super-Agent V2 主链自动修复器。根据复核意见修订答案，"
+             with_soul("你是 Super-Agent V2 主链自动修复器。根据复核意见修订答案，") +
              "只输出修订后的答案。"},
             {"role": "user", "content": "原答案：\n%s\n复核：\n%s"
              % (str(answer or "")[:_ANSWER_CHARS], str(review_text or "")[:2000])},
