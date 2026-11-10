@@ -2427,7 +2427,10 @@ async function showDgtfAgentV2MainTrend() {
       const v = d.by_source[k];
       return k + '：' + (v.runs || 0) + ' 次 / ' + (v.saved_tokens || 0) + ' tok';
     });
-    if (msg) msg.textContent = ['成本趋势：' + (spark || '-')].concat(rows).concat([
+    const qv = (d.quality_recent || []);
+    const qchars = '▁▂▃▄▅▆▇█';
+    const qspark = qv.map(function (v) { return qchars[Math.min(7, Math.max(0, Math.floor(Number(v) / 100 * 7)))]; }).join('');
+    if (msg) msg.textContent = ['成本趋势：' + (spark || '-'), '质量趋势：' + (qspark || '-')].concat(rows).concat([
       '24h 远程：' + (d.remote_runs_24h || 0) + '/' + (d.remote_daily_cap || 0),
       '按来源：'
     ]).concat(srcRows).join('\n');

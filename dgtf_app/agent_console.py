@@ -1240,6 +1240,7 @@ def v2main_cost() -> dict:
     by_source = {}
     recent = []
     qualities = []
+    quality_recent = []
     try:
         for line in (ledger.read_text(encoding="utf-8").splitlines() if ledger.is_file() else []):
             try:
@@ -1256,7 +1257,9 @@ def v2main_cost() -> dict:
             slot["saved_tokens"] += int(c.get("estimated_saved_tokens") or 0)
             recent.append({"source": src, "cached": bool(rec.get("cached")),
                            "saved_tokens": int(c.get("estimated_saved_tokens") or 0)})
-            qualities.append(_quality_from_record(rec))
+            _q = _quality_from_record(rec)
+            qualities.append(_q)
+            quality_recent.append(_q)
     except Exception:
         pass
     last_alert = {}
@@ -1292,6 +1295,7 @@ def v2main_cost() -> dict:
             "remote_api_enabled": bool(load_config().get("remote_api_enabled")),
             "remote_remaining": max(0, _remote_daily_cap() - _remote_runs_24h()) if _remote_daily_cap() else -1,
             "avg_quality": round(sum(qualities) / len(qualities), 1) if qualities else 0.0,
+            "quality_recent": quality_recent[-10:],
             "quality_distribution": {"low": sum(1 for q in qualities if q < 60),
                                      "mid": sum(1 for q in qualities if 60 <= q < 80),
                                      "high": sum(1 for q in qualities if q >= 80)},
