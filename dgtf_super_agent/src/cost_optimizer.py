@@ -22,8 +22,26 @@ def estimate_tokens(text) -> int:
     return max(1, len(str(text or "")) // 4)
 
 
+def compress_messages(messages, max_chars=12000):
+    """Keep the longest prompt under a char budget; preserve roles/order."""
+    out = []
+    total = 0
+    for m in (messages or []):
+        if isinstance(m, dict):
+            c = str(m.get("content") or "")
+            if total + len(c) > int(max_chars) > 0:
+                room = max(200, int(max_chars) - total)
+                c = c[:room] + "\n...[compressed]"
+            out.append({**m, "content": c})
+            total += len(c)
+        else:
+            out.append(m)
+    return out
+
+
 class CachingLLM:
-    def __init__(self, llm, cache_dir=None, ttl_seconds=7 * 24 * 3600, budget_tokens=0):
+    def __init__(self, llm, cache_dir=None, ttl_seconds=7 * 24 * 3600, budget_tokens=0,
+                 max_prompt_chars=12000):
         self.llm = llm
         self.cache_path = Path(cache_dir or "runs/cache") / "llm_cache.json"
         self.ttl = int(ttl_seconds)
@@ -33,6 +51,7 @@ class CachingLLM:
         self.budget_tokens = int(budget_tokens or 0)
         self.estimated_saved_tokens = 0
         self.budget_hit = False
+        self.max_prompt_chars = int(max_prompt_chars or 0)
 
     def _load(self):
         try:
@@ -46,6 +65,7 @@ class CachingLLM:
                                    encoding="utf-8")
 
     def chat(self, messages, **kwargs):
+        messages = compress_messages(messages, self.max_prompt_chars)
         model = str(getattr(self.llm, "model", "unknown"))
         key = _key(messages, model, kwargs.get("max_tokens"))
         now = time.time()
@@ -81,6 +101,15 @@ class CachingLLM:
                 "cache_path": str(self.cache_path)}
 
 
+def normalize_task(text) -> str:
+    """Normalize wording for semantic run-cache hits (no external model)."""
+    s = str(text or "").lower()
+    for _w in ("请", "帮我", "帮忙", "一下", "谢谢", "please"):
+        s = s.replace(_w, "")
+    s = "".join(ch for ch in s if ch.isalnum())
+    return s
+
+
 class RunCache:
     """Whole-run result cache: identical task/root/model never calls the model again."""
 
@@ -95,7 +124,7 @@ class RunCache:
             return {}
 
     def _key(self, task, root, model, version):
-        raw = json.dumps({"task": str(task or ""), "root": str(Path(root).resolve()),
+        raw = json.dumps({"task": normalize_task(task), "root": str(Path(root).resolve()),
                           "model": str(model or ""), "version": str(version or "")},
                          ensure_ascii=False, sort_keys=True)
         return hashlib.sha256(raw.encode("utf-8")).hexdigest()
