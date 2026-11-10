@@ -1,3 +1,9 @@
+【App 2.4.96（2026-11-10，PATCH · V2 lane 重试）】
+【主题】App 2.4.95 → 2.4.96：V2 主链 lane 失败重试。
+【改动】max_lane_retries=1；layer_retry。
+【验证】lane retry PASS；Agent 116 PASS；App 版本一致性 PASS；E2E 8/8。
+【回滚】回退 V0.10.58；缓存串回退 2.4.95。
+
 【App 2.4.95（2026-11-10，PATCH · V2健康告警通知）】
 【主题】App 2.4.94 → 2.4.95：V2 健康告警浏览器通知。
 【改动】alerts 去重通知。
