@@ -15,10 +15,10 @@ ROOT = HERE.parent
 ENGINE = HERE / "_engine"
 if not (ENGINE / "dgtf_v2").is_dir():
     ENGINE = ROOT / "dgtf_engine"
-for _p in (str(ROOT), str(ROOT / "dgtf_engine")):
+for _p in (str(ROOT),):
     if _p not in sys.path:
         sys.path.append(_p)
-sys.path.insert(0, str(ENGINE))
+# B's V2 path is added only inside the legacy backend=v2 branch.
 
 
 def emit(ev):
@@ -88,6 +88,8 @@ def main() -> int:
         if args.backend == "dry":
             run_dry(args.task, WorkspaceTools(ROOT, args.permission), emit)
             return 0
+        if str(ENGINE) not in sys.path:
+            sys.path.insert(0, str(ENGINE))
         from dgtf_v2.runtime import V2LLM, V2WebClient
         config = {
             "api": {"timeout": 120, "max_retries": 1,
