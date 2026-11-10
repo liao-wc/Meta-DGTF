@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from meta_dgtf_agent.autonomous import WorkspaceTools, run_dry
+from dgtf_super_agent.src.autonomous import WorkspaceTools, run_dry
 
 
 class TestAutonomous(unittest.TestCase):
@@ -129,7 +129,7 @@ class TestAutonomous(unittest.TestCase):
 
     def test_delegate_task(self):
         from types import SimpleNamespace
-        from meta_dgtf_agent.autonomous import AutonomousPhaseExecutor
+        from dgtf_super_agent.src.autonomous import AutonomousPhaseExecutor
         root = Path(tempfile.mkdtemp())
         (root / "x.txt").write_text("hi", encoding="utf-8")
         tools = WorkspaceTools(root, "read-only")
@@ -151,7 +151,7 @@ class TestAutonomous(unittest.TestCase):
 
     def test_tool_cache(self):
         from types import SimpleNamespace
-        from meta_dgtf_agent.autonomous import AutonomousPhaseExecutor
+        from dgtf_super_agent.src.autonomous import AutonomousPhaseExecutor
         class FakeTools:
             def __init__(self):
                 self.calls = 0
@@ -172,7 +172,7 @@ class TestAutonomous(unittest.TestCase):
 
     def test_parallel_delegate(self):
         from types import SimpleNamespace
-        from meta_dgtf_agent.autonomous import AutonomousPhaseExecutor
+        from dgtf_super_agent.src.autonomous import AutonomousPhaseExecutor
         root = Path(tempfile.mkdtemp())
         tools = WorkspaceTools(root, "read-only")
         class FakeLLM:
@@ -190,7 +190,7 @@ class TestAutonomous(unittest.TestCase):
 
     def test_parallel_delegate_timeout(self):
         import time
-        from meta_dgtf_agent.autonomous import AutonomousPhaseExecutor
+        from dgtf_super_agent.src.autonomous import AutonomousPhaseExecutor
         class FakeLLM:
             total_tokens = 0
         ex = AutonomousPhaseExecutor(FakeLLM(), None, "task", lambda ev: None)
@@ -205,7 +205,7 @@ class TestAutonomous(unittest.TestCase):
 
     def test_parallel_delegate_partial_failure(self):
         from types import SimpleNamespace
-        from meta_dgtf_agent.autonomous import AutonomousPhaseExecutor
+        from dgtf_super_agent.src.autonomous import AutonomousPhaseExecutor
         root = Path(tempfile.mkdtemp())
         tools = WorkspaceTools(root, "read-only")
         class FakeLLM:
@@ -236,7 +236,7 @@ class TestAutonomous(unittest.TestCase):
                 self.total_calls += 1
                 q = messages[-1]["content"]
                 return SimpleNamespace(content="answer:" + q)
-        from meta_dgtf_agent.autonomous import AutonomousPhaseExecutor
+        from dgtf_super_agent.src.autonomous import AutonomousPhaseExecutor
         ex = AutonomousPhaseExecutor(FakeLLM(), None, "task", lambda ev: None)
         out = ex._parallel_research({"questions": ["q1", "q2", "q3"]})
         self.assertTrue(out["ok"])
@@ -333,7 +333,7 @@ class TestAutonomous(unittest.TestCase):
             tools.close()
 
     def test_tool_cache_path_forms(self):
-        from meta_dgtf_agent.autonomous import AutonomousPhaseExecutor
+        from dgtf_super_agent.src.autonomous import AutonomousPhaseExecutor
         root = Path(tempfile.mkdtemp())
         (root / "c.txt").write_text("cache-path", encoding="utf-8")
         tools = WorkspaceTools(root, "workspace-write")
@@ -350,7 +350,7 @@ class TestAutonomous(unittest.TestCase):
 
     def test_tool_cache_parallel_same_key(self):
         from concurrent.futures import ThreadPoolExecutor
-        from meta_dgtf_agent.autonomous import AutonomousPhaseExecutor
+        from dgtf_super_agent.src.autonomous import AutonomousPhaseExecutor
         root = Path(tempfile.mkdtemp())
         (root / "p.txt").write_text("parallel-cache", encoding="utf-8")
         tools = WorkspaceTools(root, "workspace-write")
@@ -518,7 +518,7 @@ class TestAutonomous(unittest.TestCase):
 
     def test_review_gate_negative_blocks(self):
         from types import SimpleNamespace
-        from meta_dgtf_agent.autonomous import run_autonomous
+        from dgtf_super_agent.src.autonomous import run_autonomous
         root = Path(tempfile.mkdtemp())
         class FakeLLM:
             def __init__(self):
@@ -541,7 +541,7 @@ class TestAutonomous(unittest.TestCase):
 
     def test_review_auto_repair_positive(self):
         from types import SimpleNamespace
-        from meta_dgtf_agent.autonomous import run_autonomous
+        from dgtf_super_agent.src.autonomous import run_autonomous
         root = Path(tempfile.mkdtemp())
         class FakeLLM:
             def __init__(self):
@@ -580,7 +580,7 @@ class TestAutonomous(unittest.TestCase):
                             and "before_chars" in e and "delta" in e for e in events))
 
     def test_review_gate_positive_not_blocked(self):
-        from meta_dgtf_agent.autonomous import _review_is_negative
+        from dgtf_super_agent.src.autonomous import _review_is_negative
         positive = ("复核：任务要求精确替换并只回答 ok，最终答案与回读证据一致。"
                     "阶段摘要未明确说明校验通过，但工具证据完整，未发现关键步骤遗漏，整体任务完成。")
         self.assertFalse(_review_is_negative(positive))
@@ -590,7 +590,7 @@ class TestAutonomous(unittest.TestCase):
 
     def test_read_task_not_write_gate(self):
         from types import SimpleNamespace
-        from meta_dgtf_agent.autonomous import run_autonomous
+        from dgtf_super_agent.src.autonomous import run_autonomous
         root = Path(tempfile.mkdtemp())
         class FakeLLM:
             def __init__(self):
@@ -608,7 +608,7 @@ class TestAutonomous(unittest.TestCase):
 
     def test_write_retry_path(self):
         from types import SimpleNamespace
-        from meta_dgtf_agent.autonomous import run_autonomous
+        from dgtf_super_agent.src.autonomous import run_autonomous
         root = Path(tempfile.mkdtemp())
         class FakeLLM:
             def __init__(self):
@@ -635,7 +635,7 @@ class TestAutonomous(unittest.TestCase):
         self.assertTrue(any(e.get("type") == "retry" for e in events))
 
     def test_write_verified_after_read(self):
-        from meta_dgtf_agent.autonomous import AutonomousPhaseExecutor
+        from dgtf_super_agent.src.autonomous import AutonomousPhaseExecutor
         root = Path(tempfile.mkdtemp())
         (root / "a.txt").write_text("hello", encoding="utf-8")
         tools = WorkspaceTools(root, "workspace-write")
@@ -649,7 +649,7 @@ class TestAutonomous(unittest.TestCase):
 
     def test_cache_invalidated_by_edit(self):
         from types import SimpleNamespace
-        from meta_dgtf_agent.autonomous import AutonomousPhaseExecutor
+        from dgtf_super_agent.src.autonomous import AutonomousPhaseExecutor
         root = Path(tempfile.mkdtemp())
         (root / "a.txt").write_text("hello", encoding="utf-8")
         tools = WorkspaceTools(root, "workspace-write")
@@ -927,7 +927,7 @@ class TestAutonomous(unittest.TestCase):
 
     def test_mcp_sampling(self):
         import sys
-        from meta_dgtf_agent.mcp_client import MCPClient
+        from dgtf_super_agent.src.mcp_client import MCPClient
         root = Path(tempfile.mkdtemp())
         srv = root / "srv.py"
         srv.write_text("""import sys, json
@@ -962,7 +962,7 @@ for line in sys.stdin:
 
     def test_mcp_elicitation(self):
         import sys
-        from meta_dgtf_agent.mcp_client import MCPClient
+        from dgtf_super_agent.src.mcp_client import MCPClient
         root = Path(tempfile.mkdtemp())
         srv = root / "srv.py"
         srv.write_text("""import sys, json
@@ -1023,7 +1023,7 @@ for line in sys.stdin:
 
     def test_mcp_client(self):
         import sys as _sys
-        from meta_dgtf_agent.mcp_client import MCPClient
+        from dgtf_super_agent.src.mcp_client import MCPClient
         srv = Path(__file__).parent / "mock_mcp_server.py"
         c = MCPClient("mock", [_sys.executable, str(srv)])
         try:
@@ -1042,7 +1042,7 @@ for line in sys.stdin:
 
     def test_mcp_external_tools(self):
         import sys as _sys
-        from meta_dgtf_agent.mcp_client import build_external_tools
+        from dgtf_super_agent.src.mcp_client import build_external_tools
         srv = Path(__file__).parent / "mock_mcp_server.py"
         ext, clients = build_external_tools(
             {"mock": {"command": [_sys.executable, str(srv)]}})

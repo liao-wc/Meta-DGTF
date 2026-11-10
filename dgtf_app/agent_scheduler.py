@@ -169,7 +169,7 @@ def _run_one(row):
     try:
         RUN_DIR.mkdir(parents=True, exist_ok=True)
         out = RUN_DIR / (sid + "_" + time.strftime("%Y%m%d_%H%M%S") + ".ndjson")
-        cmd = [sys.executable, str(ROOT / "dgtf_super-agent" / "meta_dgtf_agent" / "autonomous_runner.py"),
+        cmd = [sys.executable, str(ROOT / "dgtf_super_agent" / "src" / "autonomous_runner.py"),
                "--task", str(row.get("task") or ""),
                "--backend", str(row.get("backend") or "dry"),
                "--permission", str(row.get("permission") or "read-only"),

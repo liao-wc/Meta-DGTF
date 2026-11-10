@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from meta_dgtf_agent.v2_mainchain import (SCHEMA, LANES,
+from dgtf_super_agent.src.v2_mainchain import (SCHEMA, LANES,
                                           SuperAgentV2MainChain,
                                           review_is_negative)
 
@@ -50,7 +50,7 @@ class V2MainChainTests(unittest.TestCase):
         self.assertFalse(review_is_negative("复核通过：任务已完成。"))
 
     def test_workspace_chain(self):
-        from meta_dgtf_agent.v2_chain_runner import run_workspace_chain
+        from dgtf_super_agent.src.v2_chain_runner import run_workspace_chain
         d = Path(tempfile.mkdtemp())
         (d / "README.md").write_text("Super-Agent workspace", encoding="utf-8")
         (d / "a.txt").write_text("a", encoding="utf-8")
@@ -63,7 +63,7 @@ class V2MainChainTests(unittest.TestCase):
 
     def test_llm_phase_executor(self):
         from types import SimpleNamespace
-        from meta_dgtf_agent.v2_chain_tools import make_llm_review, make_phase_executor
+        from dgtf_super_agent.src.v2_chain_tools import make_llm_review, make_phase_executor
         class FakeLLM:
             def chat(self, messages, **kw):
                 text = "\n".join(str(m.get("content") or "") for m in messages)
@@ -79,7 +79,7 @@ class V2MainChainTests(unittest.TestCase):
 
     def test_run_llm_chain_injected(self):
         from types import SimpleNamespace
-        from meta_dgtf_agent.v2_chain_runner import run_llm_chain
+        from dgtf_super_agent.src.v2_chain_runner import run_llm_chain
         class FakeLLM:
             def chat(self, messages, **kw):
                 text = "\n".join(str(m.get("content") or "") for m in messages)
@@ -101,7 +101,7 @@ class V2MainChainTests(unittest.TestCase):
 
     def test_auto_falls_back_when_llm_fails(self):
         from types import SimpleNamespace
-        from meta_dgtf_agent.v2_chain_runner import run_auto_chain
+        from dgtf_super_agent.src.v2_chain_runner import run_auto_chain
         class BadLLM:
             def chat(self, messages, **kw):
                 raise RuntimeError("no model")
@@ -128,7 +128,7 @@ class V2MainChainTests(unittest.TestCase):
                          ["0", "1", "both", "all"])
 
     def test_task_aware_workspace(self):
-        from meta_dgtf_agent.v2_chain_runner import run_workspace_chain
+        from dgtf_super_agent.src.v2_chain_runner import run_workspace_chain
         d = Path(tempfile.mkdtemp())
         (d / "README.md").write_text("TARGET README CONTENT", encoding="utf-8")
         (d / "notes.txt").write_text("Super-Agent marker", encoding="utf-8")
@@ -137,7 +137,7 @@ class V2MainChainTests(unittest.TestCase):
         self.assertIn("TARGET README CONTENT", snap["answer"])
 
     def test_source_has_no_b_import(self):
-        src = Path(__file__).resolve().parents[1] / "meta_dgtf_agent" / "v2_mainchain.py"
+        src = Path(__file__).resolve().parents[1] / "src" / "v2_mainchain.py"
         for line in src.read_text(encoding="utf-8").splitlines():
             stripped = line.strip()
             self.assertFalse(stripped.startswith("import dgtf"),

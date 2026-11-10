@@ -11,7 +11,8 @@ import uuid
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent
+SUPER = HERE.parent
+ROOT = SUPER.parent
 if str(ROOT) not in sys.path:
     sys.path.append(str(ROOT))
 
@@ -44,9 +45,9 @@ def main() -> int:
     args = ap.parse_args()
     external_tools, mcp_clients = {}, []
     try:
-        from meta_dgtf_agent.autonomous import run_autonomous, run_dry, WorkspaceTools
+        from dgtf_super_agent.src.autonomous import run_autonomous, run_dry, WorkspaceTools
         if args.backend == "v2main":
-            from meta_dgtf_agent.v2_chain_runner import run_workspace_chain
+            from dgtf_super_agent.src.v2_chain_runner import run_workspace_chain
             emit({"type": "start", "task": args.task, "backend": "v2main",
                   "phase": "0", "status": "team_start"})
 

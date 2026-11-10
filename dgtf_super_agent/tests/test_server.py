@@ -16,13 +16,13 @@ from pathlib import Path
 
 
 
-from meta_dgtf_agent.client import AgentClient
+from dgtf_super_agent.src.client import AgentClient
 
-from meta_dgtf_agent.runtime import DryRunExecutor
+from dgtf_super_agent.src.runtime import DryRunExecutor
 
-from meta_dgtf_agent.team_jobs import TeamJobManager
+from dgtf_super_agent.src.team_jobs import TeamJobManager
 
-from meta_dgtf_agent.server import AgentHTTPServer
+from dgtf_super_agent.src.server import AgentHTTPServer
 
 
 

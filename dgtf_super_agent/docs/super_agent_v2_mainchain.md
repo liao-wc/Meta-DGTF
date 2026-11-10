@@ -12,12 +12,12 @@ Super-Agent 独立项目内的 V2 主链，不依赖、不导入 DGTF V2 生产�
 
 ## 模块
 
-- meta_dgtf_agent/v2_mainchain.py
+- src/v2_mainchain.py
   - SuperAgentV2MainChain
   - LaneOutcome
   - review_is_negative
-- meta_dgtf_agent/v2_chain_cli.py
-  - python -m meta_dgtf_agent.v2_chain_cli 任务 --self-review
+- src/v2_chain_cli.py
+  - python -m src.v2_chain_cli 任务 --self-review
 
 ## 状态
 

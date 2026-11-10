@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "dgtf_app"))
 
-from meta_dgtf_agent.autonomous import WorkspaceTools  # noqa: E402
+from dgtf_super_agent.src.autonomous import WorkspaceTools  # noqa: E402
 
 
 def run():
@@ -180,7 +180,7 @@ def run():
     check("image", image)
 
     def mcp():
-        from meta_dgtf_agent.mcp_client import build_external_tools, load_mcp_servers
+        from dgtf_super_agent.src.mcp_client import build_external_tools, load_mcp_servers
         servers = load_mcp_servers(ROOT / "configs" / "mcp_filesystem.json")
         ext, clients = build_external_tools(servers)
         try:

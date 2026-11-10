@@ -11,7 +11,7 @@
 ## 合并到主项目
 
 - tests/：115 个测试 + fixtures
-- meta_dgtf_agent：与主项目一致
+- src：与主项目一致
 - scripts/standalone_no_b_audit.py
 - docs/super_agent_v2_mainchain.md
 - docs/standalone_no_b_audit_latest.json

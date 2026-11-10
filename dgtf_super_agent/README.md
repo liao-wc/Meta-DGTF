@@ -4,7 +4,7 @@
 
 ## 目录分类
 
-- meta_dgtf_agent/   Python 包（主链、工具、运行器、CLI）
+- src/   Python 包（主链、工具、运行器、CLI）
 - tests/             115 个单元测试与 fixtures
 - docs/              主链设计、验收、归档说明
 - scripts/           独立审计脚本
@@ -12,14 +12,14 @@
 
 ## 主链入口
 
-    python -m meta_dgtf_agent.v2_chain_cli --task "检查工作区" --mode workspace
+    python -m src.v2_chain_cli --task "检查工作区" --mode workspace
 
 ## 测试
 
-    python -m unittest discover -s dgtf_super-agent/tests -t dgtf_super-agent
+    python -m unittest discover -s dgtf_super_agent/tests -t dgtf_super_agent
 
 ## 边界
 
 - v2main 不导入 dgtf_engine / dgtf_v2
 - 主项目 dgtf_engine 保留为 DGTF 自身生产引擎
-- App 通过 sys.path 注入 dgtf_super-agent 后导入 meta_dgtf_agent
+- App 通过 sys.path 注入 dgtf_super_agent 后导入 src

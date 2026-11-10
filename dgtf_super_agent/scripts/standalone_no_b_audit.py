@@ -4,7 +4,7 @@ import json, subprocess, sys
 from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parent.parent.parent
-SUPER = PROJECT / "dgtf_super-agent"
+SUPER = PROJECT / "dgtf_super_agent"
 ROOT = SUPER
 FILES = ["meta_dgtf_agent/v2_mainchain.py", "meta_dgtf_agent/v2_chain_tools.py",
          "meta_dgtf_agent/v2_chain_runner.py", "meta_dgtf_agent/v2_chain_cli.py"]
@@ -16,7 +16,7 @@ for rel in FILES:
     checks.append({"file": rel, "ok": not bad, "bad": bad})
 
 code = ("import sys, tempfile; sys.path.insert(0, r'%s');" % SUPER +
-        "from meta_dgtf_agent.v2_chain_runner import run_workspace_chain;"
+        "from dgtf_super_agent.src.v2_chain_runner import run_workspace_chain;"
         "d=tempfile.mkdtemp();"
         "run_workspace_chain('t', d, d+'/runs');"
         "print('dgtf_v2' in sys.modules, 'dgtf_engine' in sys.modules)")

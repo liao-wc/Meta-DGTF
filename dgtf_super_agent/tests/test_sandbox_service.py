@@ -4,11 +4,11 @@ import shutil
 import unittest
 from pathlib import Path
 
-from meta_dgtf_agent.contracts import ToolCall, ToolSpec
-from meta_dgtf_agent.llm import OpenAICompatibleClient
-from meta_dgtf_agent.runtime import DryRunExecutor, SimpleToolRegistry
-from meta_dgtf_agent.sandbox import SafeToolRegistry, ToolPermissionPolicy
-from meta_dgtf_agent.service import AgentService
+from dgtf_super_agent.src.contracts import ToolCall, ToolSpec
+from dgtf_super_agent.src.llm import OpenAICompatibleClient
+from dgtf_super_agent.src.runtime import DryRunExecutor, SimpleToolRegistry
+from dgtf_super_agent.src.sandbox import SafeToolRegistry, ToolPermissionPolicy
+from dgtf_super_agent.src.service import AgentService
 
 
 class TestSandboxService(unittest.TestCase):

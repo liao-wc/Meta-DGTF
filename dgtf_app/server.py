@@ -147,7 +147,7 @@ STATIC_DIR = APP_DIR / "static"
 sys.path.insert(0, str(APP_DIR))
 # V2 物理分类：核心包在 dgtf_engine/dgtf_v2/
 sys.path.insert(0, str(APP_DIR.parent / "dgtf_engine"))
-sys.path.insert(0, str(APP_DIR.parent / "dgtf_super-agent"))
+sys.path.insert(0, str(APP_DIR.parent / "dgtf_super_agent"))
 
 import dashboard as dash  # noqa: E402
 import daosheng_mode  # noqa: E402  ★ T3 道生专属模式（三体动态最优计划）

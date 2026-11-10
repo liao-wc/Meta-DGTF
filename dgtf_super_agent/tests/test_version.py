@@ -2,7 +2,7 @@
 import re
 import unittest
 
-from meta_dgtf_agent.version import SEMVER, VERSION, bump, parse
+from dgtf_super_agent.src.version import SEMVER, VERSION, bump, parse
 
 
 class TestVersion(unittest.TestCase):
