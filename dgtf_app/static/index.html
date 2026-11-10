@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.4.97">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.4.97">
-<link rel="stylesheet" href="/static/style.css?v=2.4.97">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.4.99">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.4.99">
+<link rel="stylesheet" href="/static/style.css?v=2.4.99">
 </head>
 <body class="stage-empty">
 
@@ -384,7 +384,6 @@
         <span class="chip">模式：Super Agent</span>
         <select class="pill dsh-sel" id="dgtf-agent-backend" data-tip="dry=本地骨架自检；v2=真实 V2 + LLM">
           <option value="dry">后端：dry</option>
-          <option value="v2">后端：v2</option>
           <option value="v2main">后端：v2main（独立主链）</option>
         </select>
         <input class="pill" id="dgtf-agent-mcp" placeholder="MCP 配置路径（可选）" data-tip="MCP servers JSON；留空不启用">
@@ -448,6 +447,7 @@
         <button id="dgtf-agent-v2main-stats" class="ghost" data-tip="查看独立 V2 主链统计">V2统计</button>
         <button id="dgtf-agent-v2main-detail" class="ghost" data-tip="查看某次 V2 主链运行详情">V2详情</button>
         <button id="dgtf-agent-v2main-health" class="ghost" data-tip="查看独立 V2 主链健康评分">V2健康</button>
+        <button id="dgtf-agent-v2main-export" class="ghost" data-tip="导出最近一次 V2 主链运行 JSON">V2导出</button>
         <button id="dgtf-agent-load-trace" class="ghost" data-tip="把选中会话最近一次运行过程载入对话页">载入历史</button>
         <button id="dgtf-agent-resume" class="ghost" data-tip="从会话检查点继续上次未完成的 Super Agent 运行">继续上次</button>
         <button id="dgtf-agent-notify" class="ghost" data-tip="Super Agent 完成/需要审批时发送浏览器通知">通知：关</button>
@@ -740,6 +740,6 @@
 
 
 
-<script src="/static/app.js?v=2.4.97"></script>
+<script src="/static/app.js?v=2.4.99"></script>
 </body>
 </html>
