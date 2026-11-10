@@ -860,6 +860,14 @@ def _deterministic_answer(task: str) -> str:
     q = str(task or "").strip()
     if not q:
         return ""
+    if "时间戳" in q and ("现在" in q or "当前" in q):
+        return str(int(_dt.datetime.now().timestamp()))
+    if "本月" in q or "这个月" in q:
+        return _dt.datetime.now().strftime("%Y-%m")
+    if "星期几" in q or "周几" in q:
+        return "星期" + "一二三四五六日"[_dt.datetime.now().weekday()]
+    if "今年" in q and ("哪一年" in q or "年份" in q):
+        return str(_dt.datetime.now().year)
     if any(k in q for k in ("现在几点", "当前时间", "今天日期", "今天几号")):
         now = _dt.datetime.now()
         if "时间" in q or "几点" in q:
@@ -937,6 +945,9 @@ def _local_result_weak(snap: dict) -> bool:
 def _v2main_quality(snap: dict) -> int:
     if not isinstance(snap, dict):
         return 0
+    lanes = snap.get("lanes") or []
+    if lanes and str((lanes[0] or {}).get("lane") or "") in ("deterministic", "workspace_auto"):
+        return 100
     score = 0
     if snap.get("status") == "done":
         score += 50
@@ -1302,6 +1313,7 @@ def v2main_cost() -> dict:
     recent = []
     qualities = []
     quality_recent = []
+    cached_runs = 0
     try:
         for line in (ledger.read_text(encoding="utf-8").splitlines() if ledger.is_file() else []):
             try:
@@ -1313,6 +1325,9 @@ def v2main_cost() -> dict:
             slot = by_source.setdefault(src, {"runs": 0, "calls": 0, "hits": 0,
                                               "saved_tokens": 0})
             slot["runs"] += 1
+            if rec.get("cached"):
+                slot["cached"] = int(slot.get("cached") or 0) + 1
+                cached_runs += 1
             slot["calls"] += int(c.get("calls") or 0)
             slot["hits"] += int(c.get("hits") or 0)
             slot["saved_tokens"] += int(c.get("estimated_saved_tokens") or 0)
@@ -1360,6 +1375,7 @@ def v2main_cost() -> dict:
             "quality_distribution": {"low": sum(1 for q in qualities if q < 60),
                                      "mid": sum(1 for q in qualities if 60 <= q < 80),
                                      "high": sum(1 for q in qualities if q >= 80)},
+            "cached_runs": cached_runs,
             "zero_model_runs": (int((by_source.get("workspace_auto") or {}).get("runs") or 0)
                                 + int((by_source.get("deterministic") or {}).get("runs") or 0)),
             "zero_model_rate": round(((int((by_source.get("workspace_auto") or {}).get("runs") or 0)
