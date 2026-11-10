@@ -2124,7 +2124,7 @@ function initDgtfAgentConfig() {
     });
   }
   bindDgtfAgentSessions();
-  setTimeout(function () { loadDgtfAgentSessions(); }, 1500);
+  loadDgtfAgentSessions();
   loadDgtfAgentConfig(true).then(fillDgtfAgentConfig).catch(function () { fillDgtfAgentConfig(); });
 }
 
