@@ -690,7 +690,7 @@ def fullchain_status(app_version: str = "") -> dict:
             "chain": ["app", "agent", "v2_engine", "review"]}
 
 
-def v2main_run(task: str) -> dict:
+def v2main_run(task: str, mode: str = "workspace") -> dict:
     """Run the standalone Super-Agent V2 main chain on the workspace.
 
     Uses only meta_dgtf_agent (A). No DGTF-V2 production engine imports.
@@ -699,8 +699,15 @@ def v2main_run(task: str) -> dict:
     if not q:
         return {"ok": False, "error": "task_required"}
     try:
-        from meta_dgtf_agent.v2_chain_runner import run_workspace_chain
-        snap, path = run_workspace_chain(q, ROOT, ROOT / "runs" / "v2main")
+        import sys
+        if str(ROOT) not in sys.path:
+            sys.path.insert(0, str(ROOT))
+        if str(mode or "workspace") == "llm":
+            from meta_dgtf_agent.v2_chain_runner import run_llm_chain
+            snap, path = run_llm_chain(q, ROOT, ROOT / "runs" / "v2main")
+        else:
+            from meta_dgtf_agent.v2_chain_runner import run_workspace_chain
+            snap, path = run_workspace_chain(q, ROOT, ROOT / "runs" / "v2main")
         return {"ok": snap.get("status") == "done",
                 "run_id": snap.get("run_id"),
                 "status": snap.get("status"),

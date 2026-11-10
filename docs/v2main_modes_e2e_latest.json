@@ -1,0 +1,27 @@
+{
+ "schema": "meta_dgtf.v2main_modes_e2e.v1",
+ "ts": "2026-11-10T11:14:00+08:00",
+ "ok": true,
+ "workspace": {
+  "status": "done",
+  "run_id": "sa-bca54ae1a2c2",
+  "lanes": [
+   "0",
+   "1",
+   "both",
+   "all"
+  ]
+ },
+ "llm": {
+  "status": "done",
+  "run_id": "sa-125d4e3cfa6a",
+  "lanes": [
+   "0",
+   "1",
+   "both",
+   "all"
+  ]
+ },
+ "result": "PASS",
+ "note": "App 独立 V2 主链 workspace 与 llm 模式均完成，不依赖 DGTF 生产引擎。"
+}

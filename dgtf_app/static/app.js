@@ -2220,21 +2220,22 @@ async function showDgtfAgentProduction() {
 }
 
 
-async function runDgtfAgentV2Main() {
+async function runDgtfAgentV2Main(mode) {
   const msg = $('#dgtf-agent-config-msg');
-  const q = window.prompt('独立 V2 主链任务', '检查工作区');
+  const mm = mode === 'llm' ? 'llm' : 'workspace';
+  const q = window.prompt(mm === 'llm' ? '独立 V2 主链（LLM）任务' : '独立 V2 主链任务', '检查工作区');
   if (!q) return;
   try {
     const d = dgtfShellFetch('/api/agent/v2main/run', {
       method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({task: q})
+      body: JSON.stringify({task: q, mode: mm})
     });
     if (!d || !d.ok) {
       if (msg) msg.textContent = 'V2 主链失败：' + JSON.stringify((d && (d.error || d.status)) || d);
       return;
     }
     const lines = ['独立 V2 主链：' + (d.run_id || '-'),
-      'schema：' + (d.schema || '-') + ' · status=' + (d.status || '-'),
+      'schema：' + (d.schema || '-') + ' · status=' + (d.status || '-') + ' · mode=' + mm,
       '层：' + ((d.lanes || []).join(' → ') || '-'),
       '复核：repairs=' + (((d.review || {}).review_repairs) || 0),
       '落盘：' + ((d.saved || '-').split('\\').pop() || '-'),
@@ -2333,7 +2334,9 @@ function bindDgtfAgentSessions() {
   const pr = $('#dgtf-agent-production');
   if (pr) pr.addEventListener('click', showDgtfAgentProduction);
   const v2 = $('#dgtf-agent-v2main');
-  if (v2) v2.addEventListener('click', runDgtfAgentV2Main);
+  if (v2) v2.addEventListener('click', function () { runDgtfAgentV2Main('workspace'); });
+  const v2l = $('#dgtf-agent-v2main-llm');
+  if (v2l) v2l.addEventListener('click', function () { runDgtfAgentV2Main('llm'); });
   const nb = $('#dgtf-agent-new-session');
   if (nb) nb.addEventListener('click', function () {
     dgtfAgentSession = '';
