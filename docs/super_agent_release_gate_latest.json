@@ -6,19 +6,19 @@
    "name": "agent_tests",
    "ok": true,
    "returncode": 0,
-   "tail": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\unittest\\case.py:606: ResourceWarning: unclosed <socket.socket fd=416, family=2, type=1, proto=0, laddr=('127.0.0.1', 63866)>\n  if method() is not None:\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n----------------------------------------------------------------------\nRan 103 tests in 44.671s\n\nOK"
+   "tail": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\unittest\\case.py:606: ResourceWarning: unclosed <socket.socket fd=352, family=2, type=1, proto=0, laddr=('127.0.0.1', 55195)>\n  if method() is not None:\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n----------------------------------------------------------------------\nRan 104 tests in 45.412s\n\nOK"
   },
   {
    "name": "app_agent_tests",
    "ok": true,
    "returncode": 0,
-   "tail": "----------------------------------------------------------------------\nRan 9 tests in 1.900s\n\nOK"
+   "tail": "----------------------------------------------------------------------\nRan 9 tests in 2.497s\n\nOK"
   },
   {
    "name": "super_agent_e2e",
    "ok": true,
    "returncode": 0,
-   "tail": " 0 · 观察与展开 …\\n🔧 list_files {\\\"limit\\\":20}\\n✓ list_files · [\\\"CHANGELOG.md\\\",\\\"CODE_OF_CONDUCT.md\\\",\\\"CONTRIBUTING.md\\\",\\\"LICENSE\\\",\\\"NOTICE\\\",\\\"PROJECT_LAYOUT.md\\\",\\\"PROJECT_MAP.md\\\",\\\"README.md\\\",\\\"SECURITY.md\\\",\\\"THIRD_PARTY_NOTICES.md\\\",\\\"V2.2.126-发布报告.md\\\",\\\"V2.2.126-收束报告.md\\\",\\\"V2.3.0-发布报告.md\\\",\\\"V2.3.0-收束报告.md\\\",\\\"V2.3.1-发布报告.md\\\",\\\"V2.3.1-收束报告.md\\\",\\\"V2.4.1-发布报告.md\\\",\\\"V2.4.1-收束报告.md\\\",\\\"_afc2447.out\\\",\\\"_eval.out\\\"]\\n已扫描工作区；这是 dry 自主流程，真实推理需要 v2 后端。\\n阶段 0 完成 · 工作区扫描完成\\n阶段 1 · 研\"}, {\"step\": \"config_collapsed\", \"ok\": true, \"detail\": \"\"}, {\"step\": \"config_box\", \"ok\": true, \"detail\": \"\"}]}"
+   "tail": " 0 · 观察与展开 …\\n🔧 list_files {\\\"limit\\\":20}\\n✓ list_files · [\\\"CHANGELOG.md\\\",\\\"CODE_OF_CONDUCT.md\\\",\\\"CONTRIBUTING.md\\\",\\\"LICENSE\\\",\\\"NOTICE\\\",\\\"PROJECT_LAYOUT.md\\\",\\\"PROJECT_MAP.md\\\",\\\"README.md\\\",\\\"SECURITY.md\\\",\\\"THIRD_PARTY_NOTICES.md\\\",\\\"V2.2.126-发布报告.md\\\",\\\"V2.2.126-收束报告.md\\\",\\\"V2.3.0-发布报告.md\\\",\\\"V2.3.0-收束报告.md\\\",\\\"V2.3.1-发布报告.md\\\",\\\"V2.3.1-收束报告.md\\\",\\\"V2.4.1-发布报告.md\\\",\\\"V2.4.1-收束报告.md\\\",\\\"_afc2447.out\\\",\\\"_afc2454b.out\\\"]\\n已扫描工作区；这是 dry 自主流程，真实推理需要 v2 后端。\\n阶段 0 完成 · 工作区扫描完成\\n阶段 1\"}, {\"step\": \"config_collapsed\", \"ok\": true, \"detail\": \"\"}, {\"step\": \"config_box\", \"ok\": true, \"detail\": \"\"}]}"
   },
   {
    "name": "super_agent_eval",
@@ -30,10 +30,10 @@
  "health": {
   "app": {
    "name": "Meta-DGTF",
-   "version": "2.4.50",
-   "commit": "2f78b86131b6"
+   "version": "2.4.55",
+   "commit": "374a50c3b7bd"
   },
-  "agent_team": "V0.10.44",
+  "agent_team": "V0.10.45",
   "features": 54,
   "tools": 81
  }

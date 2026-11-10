@@ -4,13 +4,13 @@
 
 | 项 | 值 |
 |---|---|
-| Agent | V0.10.44 |
-| App | 2.4.54 |
+| Agent | V0.10.45 |
+| App | 2.4.55 |
 | Engine | Meta-DGTF-V2.4.1 |
-| 主仓 HEAD | 72eaf87 |
+| 主仓 HEAD | 374a50c |
 | 能力 | 54 features / 81 tools |
-| App health | 2.4.54 |
-| Agent team health | V0.10.44 |
+| App health | 2.4.55 |
+| Agent team health | V0.10.45 |
 
 ## 目标
 
@@ -26,7 +26,7 @@
 - HTTP / 浏览器导航/表单/上传/下载/HTML/PDF / 截图
 - MCP tools/resources/prompts + Sampling + Elicitation（App 交互）
 - 定时任务：interval/daily/cron/自然语言/时区/并发3/错过补偿/安全默认/cron校验/定时写审批/真实v2写/失败重试/错误文本/告警/徽标/标题/通知
-- 写门禁 / 自动重试 / 幂等编辑 / 明确复核 / 严格输出
+- 写门禁 / 自动重试 / 幂等编辑 / 自动复核修复 / 严格输出
 - 跨阶段读取缓存（真实多文件 6 命中）/ 只读工具裁剪
 - 1024 同时连接（HTTP 256 线程池）
 - App：能力清单、统计洞察、趋势、健康、成本、CSV、工具明细、预览、Elicitation、终端、会话删除、失败重试
