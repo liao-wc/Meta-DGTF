@@ -435,6 +435,32 @@ def git_overview() -> dict:
         return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
 
 
+def unified_history(limit: int = 30) -> dict:
+    """List persisted unified state snapshots."""
+    import json
+    rows = []
+    try:
+        files = sorted(SESSION_DIR.glob("*.unified.json"),
+                       key=lambda x: x.stat().st_mtime, reverse=True)[:max(1, int(limit))]
+        for f in files:
+            try:
+                d = json.loads(f.read_text(encoding="utf-8"))
+                ex = d.get("execution") or {}
+                rows.append({
+                    "session_id": f.name[:-len(".unified.json")],
+                    "final_status": d.get("final_status") or "",
+                    "single_state_machine": bool(d.get("single_state_machine")),
+                    "phases": len((ex.get("agent") or {}).get("phases") or []),
+                    "layers": list((ex.get("mainchain") or {}).get("layers") or []),
+                    "review_repairs": int((ex.get("agent") or {}).get("review", {}).get("review_repairs") or 0),
+                    "ts": f.stat().st_mtime})
+            except Exception:
+                continue
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+    return {"ok": True, "rows": rows}
+
+
 def mainchain_unified_run(question: str) -> dict:
     """Run the V2 main-chain reference orchestrator under one unified state machine."""
     import sys
