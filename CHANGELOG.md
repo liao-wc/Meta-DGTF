@@ -1,3 +1,9 @@
+【App 2.4.58（2026-11-10，PATCH · 复核修复趋势）】
+【主题】App 2.4.57 → 2.4.58：按天复核修复趋势。
+【改动】review_trend；App 显示。
+【验证】review_trend PASS；App 版本一致性 PASS；Super Agent E2E 8/8。
+【回滚】移除 review_trend；缓存串回退 2.4.57。
+
 【App 2.4.57（2026-11-10，PATCH · 复核修复统计）】
 【主题】App 2.4.56 → 2.4.57：复核修复数进入 done/stats/UI。
 【改动】review_repairs；runs_with_repair；统计显示。
