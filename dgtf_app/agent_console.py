@@ -803,6 +803,25 @@ def v2main_stats() -> dict:
             "fallbacks": sum(1 for r in rows if r["fallback"])}
 
 
+def v2main_detail(run_id: str) -> dict:
+    """Read one standalone V2 main-chain snapshot."""
+    import json
+    import re
+    rid = str(run_id or "").strip()
+    if not re.fullmatch(r"[A-Za-z0-9_.-]{1,100}", rid):
+        return {"ok": False, "error": "invalid_run_id"}
+    p = ROOT / "runs" / "v2main" / (rid + ".json")
+    if not p.is_file():
+        return {"ok": False, "error": "not_found"}
+    try:
+        snap = json.loads(p.read_text(encoding="utf-8"))
+        return {"ok": True, "run_id": rid, "snapshot": snap,
+                "answer_chars": len(str(snap.get("answer") or "")),
+                "trace": len(snap.get("trace") or [])}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+
+
 def capabilities() -> dict:
     return {"ok": True, "mode": "super",
             "subagents": ["0", "1", "both", "all"],
