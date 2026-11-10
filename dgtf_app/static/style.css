@@ -2050,8 +2050,8 @@ body.stage-empty main.stage{padding-bottom:20px}
   gap: 8px 10px;
   align-items: center;
   padding: 12px;
-  background: var(--soft, #151922);
-  border: 1px solid var(--hair, #2a2f3a);
+  background: #F7F8FA;
+  border: 1px solid rgba(0,0,0,.08);
   border-radius: 10px;
 }
 #view-agent-config .dsh-agent-cfg .search-wrap,
@@ -2062,11 +2062,11 @@ body.stage-empty main.stage{padding-bottom:20px}
 
 
 /* Super-Agent 对话视图：更接近 DSH 对话 */
-#runlog.sa-chat { max-width: 980px; margin: 0 auto; }
-#runlog.sa-chat .runlog-head { border-bottom: 1px solid var(--hair, #242b36); padding-bottom: 8px; }
+#runlog.sa-chat { max-width: 980px; margin: 0 auto; color: #111827; }
+#runlog.sa-chat .runlog-head { border-bottom: 1px solid rgba(0,0,0,.08); padding-bottom: 8px; }
 #runlog.sa-chat .runlog-body {
   display: flex; flex-direction: column; gap: 6px;
-  padding: 18px 20px 26px; background: #0d1117;
+  padding: 18px 20px 26px; background: transparent;
 }
 #runlog.sa-chat .sa-msg { display: flex; margin: 6px 0 10px; }
 #runlog.sa-chat .sa-user { justify-content: flex-end; }
@@ -2076,25 +2076,25 @@ body.stage-empty main.stage{padding-bottom:20px}
   box-shadow: 0 1px 2px rgba(0,0,0,.25);
 }
 #runlog.sa-chat .sa-process {
-  background: #121821; border: 1px solid #232c3a; border-radius: 12px;
+  background: #F6F7F9; border: 1px solid #E5E7EB; border-radius: 12px;
   padding: 10px 12px; margin: 6px 0;
 }
 #runlog.sa-chat .sa-process .rl-lane-head { color: #9fb0c8; font-size: 12px; }
 #runlog.sa-chat .rl-round {
-  background: #121821; border: 1px solid #232c3a; border-radius: 10px;
-  padding: 7px 11px; margin: 3px 0; color: #c9d4e4; font-size: 12.5px;
+  background: #F6F7F9; border: 1px solid #E5E7EB; border-radius: 10px;
+  padding: 7px 11px; margin: 3px 0; color: #374151; font-size: 12.5px;
 }
 #runlog.sa-chat .rl-line {
-  color: #93a1b5; font-size: 12.5px; line-height: 1.65; padding: 1px 6px;
+  color: #4B5563; font-size: 12.5px; line-height: 1.65; padding: 1px 6px;
   overflow-wrap: anywhere;
 }
 #runlog.sa-chat .rl-summary.sa-assistant {
-  background: #121821; border: 1px solid #2a3648; border-radius: 12px;
-  padding: 13px 15px; margin: 10px 0 4px; color: #e8eef7;
-  box-shadow: 0 2px 10px rgba(0,0,0,.18);
+  background: #FFFFFF; border: 1px solid #D9DEE7; border-radius: 12px;
+  padding: 13px 15px; margin: 10px 0 4px; color: #111827;
+  box-shadow: 0 2px 10px rgba(0,0,0,.06);
 }
 #runlog.sa-chat .rl-summary .rl-md-head {
-  color: #8ea4c2; font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
+  color: #6B7280; font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
   margin-bottom: 8px;
 }
 #runlog.sa-chat .rl-summary .ghost { margin-bottom: 6px; }
@@ -2110,4 +2110,5 @@ body.stage-empty main.stage{padding-bottom:20px}
 
 body.sa-mode .composer{border-color:rgba(94,106,210,.45)}
 body.sa-mode #pill-dgtf-agent{outline:1px solid rgba(94,106,210,.55)}
-#sa-conv-bar .dsh-conv-current{color:#c7d2fe}
+#sa-conv-bar .dsh-conv-current{color:#374151;font-weight:600}
+#sa-conv-bar #sa-conv-status{color:#166534;border-color:#BBF7D0;background:#F0FDF4}
