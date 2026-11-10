@@ -20,6 +20,24 @@ def run_workspace_chain(task, root=".", out_dir="runs", self_review=True, emit=N
     _hit = _cache.get(task, root, "workspace", _ver, _fp)
     if _hit:
         _hit["cached"] = True
+        # 缓存命中也要把当时的工具过程回放给界面，避免只剩“最终答案”
+        if emit:
+            for lane in (_hit.get("lanes") or []):
+                try:
+                    emit({"type": "layer_done",
+                          "phase": str(lane.get("lane") or ""),
+                          "data": {"tool_details": lane.get("tool_details") or [],
+                                   "status": lane.get("status") or "done",
+                                   "chars": lane.get("chars") or 0}})
+                except Exception:
+                    pass
+            try:
+                rv = _hit.get("review") or {}
+                emit({"type": "review",
+                      "data": {"text": "缓存命中：复用上次复核结果",
+                               "negative": bool(rv.get("negative"))}})
+            except Exception:
+                pass
         return _hit, Path(out_dir) / (str(_hit.get("run_id")) + ".json")
     chain = SuperAgentV2MainChain(task, emit=emit)
     executor = make_workspace_executor(root)
