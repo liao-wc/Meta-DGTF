@@ -2369,7 +2369,8 @@ async function showDgtfAgentV2MainCost() {
       '估算节省 tokens：' + (d.estimated_saved_tokens || 0),
       '本地优先：' + (d.local_first ? '是' : '否') + ' · 本地可用：' + (d.local_available ? '是' : '否'),
       '远程 API：1h ' + (d.remote_runs_1h || 0) + '/' + (d.remote_hourly_cap || 0) + ' · 24h ' + (d.remote_runs_24h || 0) + '/' + (d.remote_daily_cap || 0) + ' · 剩余 ' + (d.remote_remaining < 0 ? '不限' : d.remote_remaining),
-      '按来源：' + Object.keys(d.by_source || {}).map(function(k){var v=d.by_source[k]; return k+'='+(v.runs||0)+'次/'+(v.saved_tokens||0)+'tok';}).join(' · ')
+      '按来源：' + Object.keys(d.by_source || {}).map(function(k){var v=d.by_source[k]; return k+'='+(v.runs||0)+'次/'+(v.saved_tokens||0)+'tok';}).join(' · '),
+      '告警：' + (((d.alerts || []).length) ? d.alerts.join(',') : '无')
     ].join('\n');
   } catch (e) { if (msg) msg.textContent = 'V2 成本失败：' + e.message; }
 }

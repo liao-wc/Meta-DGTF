@@ -1094,6 +1094,9 @@ def v2main_cost() -> dict:
             "retry_count": int((by_source.get("local_retry") or {}).get("runs") or 0),
             "by_source": by_source,
             "recent": recent[-10:],
+            "alerts": (["remote_disabled"] if not bool(load_config().get("remote_api_enabled")) else []) +
+                      (["remote_hourly_near_cap"] if _remote_hourly_cap() and _remote_runs_1h() >= max(1, _remote_hourly_cap() - 1) else []) +
+                      (["remote_daily_near_cap"] if _remote_daily_cap() and _remote_runs_24h() >= max(1, _remote_daily_cap() - 2) else []),
             "cache_path": str(cache)}
 
 
