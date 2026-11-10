@@ -1906,7 +1906,14 @@ async function loadDgtfAgentStats() {
       + ' cache=' + d.cache_hits + '（' + d.cache_rate + '）'
       + ' done率=' + (d.done_rate || 0) + ' 平均tokens=' + (d.avg_tokens || 0)
       + ' 复核修复=' + (d.review_repairs || 0) + '/' + (d.runs_with_repair || 0) + '次运行'
-      + ((d.review_trend || []).length ? ('\n复核修复趋势：' + d.review_trend.map(function (x) { return x.day + ' ' + x.review_repairs; }).join(' · ')) : '')
+      + ((d.review_trend || []).length ? ('\n复核修复趋势：' + (function () {
+        const tr = d.review_trend || [];
+        const mx = Math.max.apply(null, tr.map(function (x) { return Number(x.review_repairs) || 0; }).concat([1]));
+        return tr.map(function (x) {
+          const n = Math.max(1, Math.round((Number(x.review_repairs) || 0) / mx * 10));
+          return x.day + ' ' + x.review_repairs + ' ' + '█'.repeat(n);
+        }).join(' · ');
+      })()) : '')
       + ' 活跃天=' + (d.active_days || 0) + ' 最佳日=' + (d.best_day || '-')
       + ' 阻断率=' + (d.blocked_rate || 0) + ' 错误率=' + (d.error_rate || 0)
       + ' 健康=' + (d.health_score || 0) + '/' + (d.health_label || '-')
@@ -2494,7 +2501,12 @@ function autoEvent(ev, box, st) {
     autoAdd(box, 'rl-line', '统计：calls=' + (st.calls || 0)
       + ' · tokens=' + (st.tokens || 0)
       + ' · cache=' + (ev.cache_hits || 0)
+      + ' · review_repairs=' + (ev.review_repairs || 0)
       + ' · status=' + (st.status || 'done'));
+    if (!ev.ok && Number(ev.review_repairs || 0) >= 2) {
+      autoAdd(box, 'rl-line', '⚠ 自动修复达到上限，复核仍未通过，已阻断。');
+      notifyDgtfAgent('自动修复达到上限', '复核仍未通过，已阻断');
+    }
     if (!ev.ok && dgtfAgentLastTask) {
       const retry = document.createElement('button');
       retry.className = 'ghost';
