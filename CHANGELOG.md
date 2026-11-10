@@ -1,3 +1,9 @@
+【App 2.4.85（2026-11-10，PATCH · V2主链LLM模式）】
+【主题】App 2.4.84 → 2.4.85：V2 主链 workspace/llm 模式。
+【改动】mode；两个按钮；LLM 需 Key。
+【验证】Agent 113 PASS；workspace PASS；App 版本一致性 PASS；E2E 8/8。
+【回滚】回退 V0.10.53；缓存串回退 2.4.84。
+
 【App 2.4.84（2026-11-10，PATCH · V2主链 LLM 适配）】
 【主题】App 2.4.83 → 2.4.84：独立 V2 主链 LLM 适配。
 【改动】phase executor/review/repair；能力 v2main_llm。
