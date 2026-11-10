@@ -511,6 +511,13 @@
             <label class="sa-field"><span>轮次</span><input id="dgtf-agent-rounds" class="pill" type="number" min="1" max="6" value="1"></label>
             <label class="sa-field"><span>外层螺旋轮次</span><input id="dgtf-agent-outer-rounds" class="pill" type="number" min="1" max="4" value="1"></label>
             <label class="sa-field"><span>层内螺旋轮次</span><input id="dgtf-agent-layer-spiral-rounds" class="pill" type="number" min="1" max="4" value="1"></label>
+            <label class="sa-field"><span>层内检索</span>
+              <select id="dgtf-agent-layer-retrieval" class="pill">
+                <option value="auto">auto（按需检索/爬取）</option>
+                <option value="local">local（只查本地知识库）</option>
+                <option value="off">off（关闭）</option>
+              </select>
+            </label>
             <label class="sa-field"><span>Token 上限</span><input id="dgtf-agent-max-tokens" class="pill" type="number" min="0" step="1000" value="80000"></label>
             <label class="sa-field"><span>墙钟上限（秒）</span><input id="dgtf-agent-max-wall" class="pill" type="number" min="0" step="30" value="300"></label>
             <label class="sa-field"><span>价格 / 百万 token</span><input id="dgtf-agent-price" class="pill" type="number" min="0" step="0.01" value="0"></label>

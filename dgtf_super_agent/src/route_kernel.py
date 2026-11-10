@@ -8,6 +8,8 @@ The unified kernel owns the policy contract and the fallback state -> fixed.
 from __future__ import annotations
 
 import json
+import os
+import re
 import uuid
 from pathlib import Path
 
@@ -23,6 +25,79 @@ def _emit_tools(emit, lane, details):
         emit({"type": "tool_result", "phase": str(lane), "tool": tool,
               "ok": bool(td.get("ok", True)),
               "output": str(td.get("summary") or "")[:1200]})
+
+
+_RETRIEVAL_CUES = ("最新", "检索", "搜索", "资料", "研究", "新闻", "官网", "论文",
+                   "爬取", "联网", "外部", "参考", "来源", "查一下", "查找")
+
+
+def _layer_retrieval(task, mode, root='.'):
+    """Layer-internal retrieval: local knowledge + optional HTTP refresh/fetch."""
+    mode = str(mode or "off").lower()
+    if mode == "off":
+        return {"items": [], "mode": mode, "query": ""}
+    q = str(task or "").strip()
+    if not q:
+        return {"items": [], "mode": mode, "query": ""}
+    if mode == "auto" and not any(k in q for k in _RETRIEVAL_CUES):
+        return {"items": [], "mode": mode, "query": q, "skipped": "no_cue"}
+    # load search keys from project .env if present
+    try:
+        envf = Path(__file__).resolve().parents[2] / ".env"
+        if envf.is_file():
+            for ln in envf.read_text(encoding="utf-8", errors="replace").splitlines():
+                for key in ("DGTF_API_KEY", "DEEPSEEK_API_KEY", "TAVILY_API_KEY"):
+                    if ln.startswith(key + "="):
+                        os.environ.setdefault(key, ln.split("=", 1)[1].strip().strip('"').strip("'"))
+    except Exception:
+        pass
+    items = []
+    if mode == "auto":
+        try:
+            from dgtf_v2.agent_bridge import refresh_knowledge_http
+            res = refresh_knowledge_http([q[:500]], return_stats=True, limit=3)
+            items = list(res.get("items") or [])
+        except Exception:
+            items = []
+    if not items:
+        try:
+            from dgtf_v2.agent_bridge import read_knowledge
+            rows = read_knowledge(limit=300)
+            terms = [x for x in re.split(r"\s+", q.lower()) if len(x) >= 2]
+            for it in rows:
+                blob = (str(it.get("title") or "") + " "
+                        + str(it.get("claim") or it.get("summary") or "")
+                        + " " + str(it.get("content") or "")).lower()
+                if any(x[:24] in blob for x in terms):
+                    items.append(dict(it))
+                if len(items) >= 3:
+                    break
+        except Exception:
+            items = []
+    if not items:
+        try:
+            base = Path(root)
+            terms = [x for x in re.split(r"\s+", q.lower()) if len(x) >= 2]
+            cands = [base / "README.md", base / "CHANGELOG.md"]
+            cands += list((base / "docs").glob("*.md"))[:120]
+            for fp in cands:
+                if not fp.is_file():
+                    continue
+                text = fp.read_text(encoding="utf-8", errors="replace")[:200000]
+                low = text.lower()
+                if not any(term[:24] in low for term in terms):
+                    continue
+                idx = min([low.find(term[:24]) for term in terms
+                           if term[:24] in low] or [0])
+                excerpt = text[max(0, idx - 80): idx + 320].strip()
+                items.append({"title": fp.name, "claim": excerpt,
+                              "url": str(fp.relative_to(base)),
+                              "fetched": True, "content": excerpt})
+                if len(items) >= 3:
+                    break
+        except Exception:
+            pass
+    return {"items": items[:3], "mode": mode, "query": q}
 
 
 class RoutePolicy:
@@ -85,7 +160,8 @@ class StatePolicy(RoutePolicy):
     def __init__(self, task, root, out_dir, emit, permission="read-only",
                  max_steps=8, max_tokens=0, max_wall=0.0, route=None,
                  policy="dialectic", checkpoint_file="",
-                 outer_rounds=1, layer_spiral_rounds=1):
+                 outer_rounds=1, layer_spiral_rounds=1,
+                 layer_retrieval="auto"):
         super().__init__(task, root, out_dir, emit)
         self.permission = permission
         self.max_steps = max_steps
@@ -96,6 +172,9 @@ class StatePolicy(RoutePolicy):
         self.checkpoint_file = checkpoint_file
         self.outer_rounds = max(1, int(outer_rounds or 1))
         self.layer_spiral_rounds = max(1, int(layer_spiral_rounds or 1))
+        self.layer_retrieval = str(layer_retrieval or "auto").lower()
+        self._retrieval_cache = None
+        self._retrieval_emitted = False
 
     def run(self):
         from .team import StatefulChainTeam
@@ -113,6 +192,28 @@ class StatePolicy(RoutePolicy):
                 outputs = []
                 all_tools = []
                 ok = True
+                if lane == "0":
+                    if policy._retrieval_cache is None:
+                        policy._retrieval_cache = _layer_retrieval(
+                            getattr(state.goal, "question", ""),
+                            policy.layer_retrieval, policy.root)
+                    ret = policy._retrieval_cache
+                    if ret.get("items") and not policy._retrieval_emitted:
+                        policy._retrieval_emitted = True
+                        policy.emit({"type": "tool_call", "phase": lane,
+                                     "tool": "knowledge.retrieve",
+                                     "args": {"query": ret.get("query") or ""}})
+                        policy.emit({"type": "tool_result", "phase": lane,
+                                     "tool": "knowledge.retrieve", "ok": True,
+                                     "output": "检索/爬取 %d 条" % len(ret["items"])})
+                        lines = ["层内检索与爬取："]
+                        for it in ret["items"]:
+                            title = str(it.get("title") or "")
+                            claim = str(it.get("claim") or it.get("summary") or "")[:240]
+                            url = str(it.get("url") or "")
+                            lines.append("- " + title + ("（" + url + "）" if url else "")
+                                         + ("：" + claim if claim else ""))
+                        outputs.append("\n".join(lines))
                 for _spiral in range(max(1, policy.layer_spiral_rounds)):
                     raw = workspace(lane, {"task": getattr(state.goal, "question", "")})
                     _emit_tools(policy.emit, lane, raw.get("tool_details") or [])
@@ -251,7 +352,8 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                      max_tokens=0, max_wall=0.0, route=None,
                      policy="dialectic", checkpoint_file="",
                      fallback=True, route_name=None,
-                     outer_rounds=1, layer_spiral_rounds=1):
+                     outer_rounds=1, layer_spiral_rounds=1,
+                     layer_retrieval="auto"):
     """Run a route inside mate_dgtf_super_agent.
 
     Routes:
@@ -276,7 +378,8 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                               route=route, policy=policy,
                               checkpoint_file=checkpoint_file,
                               outer_rounds=outer_rounds,
-                              layer_spiral_rounds=layer_spiral_rounds)
+                              layer_spiral_rounds=layer_spiral_rounds,
+                              layer_retrieval=layer_retrieval)
     snap = primary.run()
     reason = _fixed_subroute_reason(task, snap)
     if reason and (fallback or reason == "explicit_fixed_route"):

@@ -18,7 +18,7 @@ let modeView = {active: '', sa: null, dsh: null};
 let historyView = {sa: false, dsh: false};
 let historyReturn = {sa: null, dsh: null};
 let dgtfAgentSession = '';
-let dgtfAgentCfg = {mode: 'super', model: 'deepseek-flash', thinking: 'off', mcp_config: '', max_tool_steps: 6, self_review: true, backend: 'dgtf_super_agent', permission: 'workspace-write', rounds: 1, outer_rounds: 1, layer_spiral_rounds: 1, max_steps: 8, max_tokens: 80000, max_wall_seconds: 300, price_cny_per_m: 0};
+let dgtfAgentCfg = {mode: 'super', model: 'deepseek-flash', thinking: 'off', mcp_config: '', max_tool_steps: 6, self_review: true, backend: 'dgtf_super_agent', permission: 'workspace-write', rounds: 1, outer_rounds: 1, layer_spiral_rounds: 1, layer_retrieval: 'auto', max_steps: 8, max_tokens: 80000, max_wall_seconds: 300, price_cny_per_m: 0};
 let dshSession = "";
 let dshCurrent = null;
 let dshAttachTaskId = null;
@@ -1588,6 +1588,7 @@ function fillDgtfAgentConfig() {
   set('#dgtf-agent-rounds', dgtfAgentCfg.rounds || 1);
   set('#dgtf-agent-outer-rounds', dgtfAgentCfg.outer_rounds || 1);
   set('#dgtf-agent-layer-spiral-rounds', dgtfAgentCfg.layer_spiral_rounds || 1);
+  set('#dgtf-agent-layer-retrieval', dgtfAgentCfg.layer_retrieval || 'auto');
   set('#dgtf-agent-max-tokens', dgtfAgentCfg.max_tokens || 0);
   set('#dgtf-agent-max-wall', dgtfAgentCfg.max_wall_seconds || 0);
   set('#dgtf-agent-price', dgtfAgentCfg.price_cny_per_m || 0);
@@ -1616,6 +1617,7 @@ async function saveDgtfAgentConfig() {
         rounds: Number(val('#dgtf-agent-rounds') || 1),
         outer_rounds: Number(val('#dgtf-agent-outer-rounds') || 1),
         layer_spiral_rounds: Number(val('#dgtf-agent-layer-spiral-rounds') || 1),
+        layer_retrieval: val('#dgtf-agent-layer-retrieval') || 'auto',
         max_tokens: Number(val('#dgtf-agent-max-tokens') || 0),
         max_wall_seconds: Number(val('#dgtf-agent-max-wall') || 0),
         price_cny_per_m: Number(val('#dgtf-agent-price') || 0)

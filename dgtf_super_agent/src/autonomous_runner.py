@@ -46,6 +46,7 @@ def main() -> int:
     ap.add_argument("--team-policy", default="dialectic")
     ap.add_argument("--outer-rounds", type=int, default=1)
     ap.add_argument("--layer-spiral-rounds", type=int, default=1)
+    ap.add_argument("--layer-retrieval", default="auto")
     args = ap.parse_args()
     external_tools, mcp_clients = {}, []
     try:
@@ -68,7 +69,8 @@ def main() -> int:
                 policy=str(args.team_policy or "dialectic"),
                 checkpoint_file=args.checkpoint_file,
                 outer_rounds=max(1, int(args.outer_rounds or 1)),
-                layer_spiral_rounds=max(1, int(args.layer_spiral_rounds or 1)))
+                layer_spiral_rounds=max(1, int(args.layer_spiral_rounds or 1)),
+                layer_retrieval=args.layer_retrieval)
             status = str(snap.get("status") or "done")
             emit({"type": "final", "text": str(snap.get("answer") or ""),
                   "status": status,

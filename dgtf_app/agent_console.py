@@ -33,6 +33,7 @@ DEFAULT_CONFIG = {
     "rounds": 1,
     "outer_rounds": 1,
     "layer_spiral_rounds": 1,
+    "layer_retrieval": "auto",
     "max_steps": 8,
     "max_tool_steps": 6,
     "thinking": "off",
@@ -116,6 +117,8 @@ def load_config() -> dict:
     cfg["quality_threshold"] = max(0, min(100, int(cfg.get("quality_threshold") or 50)))
     cfg["outer_rounds"] = max(1, min(4, int(cfg.get("outer_rounds") or 1)))
     cfg["layer_spiral_rounds"] = max(1, min(4, int(cfg.get("layer_spiral_rounds") or 1)))
+    _ret = str(cfg.get("layer_retrieval") or "auto").lower()
+    cfg["layer_retrieval"] = _ret if _ret in ("off", "local", "auto") else "auto"
     return cfg
 
 
@@ -150,6 +153,9 @@ def save_config(updates: dict) -> dict:
         cfg["thinking"] = ("on" if (str(updates.get("thinking") or "off") == "on"
                                      and str(cfg.get("model") or "") == "deepseek-reasoner")
                            else "off")
+    if "layer_retrieval" in updates:
+        _ret = str(updates.get("layer_retrieval") or "auto").lower()
+        cfg["layer_retrieval"] = _ret if _ret in ("off", "local", "auto") else "auto"
     if "instructions" in updates:
         cfg["instructions"] = str(updates.get("instructions") or "")[:4000]
     for key, lo, hi, cast in (("rounds", 1, 6, int),
@@ -1780,6 +1786,7 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = "", 
            "--max-tool-steps", str(max(1, int(cfg.get("max_tool_steps") or 6))),
            "--outer-rounds", str(max(1, int(cfg.get("outer_rounds") or 1))),
            "--layer-spiral-rounds", str(max(1, int(cfg.get("layer_spiral_rounds") or 1))),
+           "--layer-retrieval", str(cfg.get("layer_retrieval") or "auto"),
            "--checkpoint-file", str(CHECKPOINT_DIR / (sid + ".json")),
            "--max-tokens", str(max(0, int(cfg.get("max_tokens") or 0))),
            "--max-wall", str(max(0.0, float(cfg.get("max_wall_seconds") or 0))),
