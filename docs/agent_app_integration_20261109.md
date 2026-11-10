@@ -215,6 +215,10 @@ Agent V0.10.42：transcribe_audio（System.Speech，WAV/en-US/zh-CN）。App 2.4
 
 Agent V0.10.41：ocr_image（Windows.Media.Ocr）。App 2.4.33 能力清单 53/80；真实 v2 任务识别 HELLO OCR 123，status=done / 25593 tokens。
 
+## 1024 会话队列
+
+同时连接 1024 未稳定（512 稳定）；改为客户端队列 128 workers 后，1024/1024 会话完成，wall 65.99s。证据 docs/agent_concurrency_queue_latest.json。
+
 ## 会话删除
 
 App 2.4.49/2.4.50：delete_session API 删除 session/trace/checkpoint；App「删除会话」按钮；历史会话下拉改同步 XHR 后可见。删除 API 已验证；删除 UI 通过 textContent 验证 PASS（Selenium .text 曾误读）。
