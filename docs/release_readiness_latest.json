@@ -3,8 +3,8 @@
  "app_version": "2.4.1",
  "engine_version": "V2.4.1",
  "gate": {
-  "pass": 391,
-  "fail": 4
+  "pass": 393,
+  "fail": 2
  },
  "claims": {
   "ok": true,
@@ -24,13 +24,13 @@
  },
  "cloud_endpoints_ok": true,
  "cloud_dialectic_start_ok": true,
- "tags_count": 340,
+ "tags_count": 344,
  "latest_tags": [
-  "engine-V2.2.99",
-  "engine-V2.3.0",
-  "engine-V2.3.1",
   "engine-V2.4.1",
-  "engine-v1.30.4"
+  "engine-v1.30.4",
+  "phase1-20261108_2205",
+  "phase1-restored-20261109",
+  "v2.4.1"
  ],
  "blockers": [
   "fidelity_gate fail",

@@ -1,10 +1,316 @@
 {
  "schema": "dgtf.layer_scheduler_replay.v0",
  "n": 20,
- "entries": 48,
+ "entries": 64,
  "planned_skips": 4,
  "risk_rows": 0,
  "rows": [
+  {
+   "route": [
+    "0",
+    "1"
+   ],
+   "planned_skips": [],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    }
+   ],
+   "pack": "20261109_054803_V1生成链自检你好.packed.json"
+  },
+  {
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "planned_skips": [],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "both",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "all",
+     "planned": "run",
+     "why": ""
+    }
+   ],
+   "pack": "20261109_052802_B模式自检道是什么.packed.json"
+  },
+  {
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "planned_skips": [],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "both",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "all",
+     "planned": "run",
+     "why": ""
+    }
+   ],
+   "pack": "20261108_222556_如何理解创造与秩序的关系.packed.json"
+  },
+  {
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "planned_skips": [],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "both",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "all",
+     "planned": "run",
+     "why": ""
+    }
+   ],
+   "pack": "20261108_222440_如何理解创造与秩序的关系.packed.json"
+  },
+  {
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "planned_skips": [],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "both",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "all",
+     "planned": "run",
+     "why": ""
+    }
+   ],
+   "pack": "20261108_221734_如何理解创造与秩序的关系.packed.json"
+  },
+  {
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "planned_skips": [],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "both",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "all",
+     "planned": "run",
+     "why": ""
+    }
+   ],
+   "pack": "20261108_221646_如何理解创造与秩序的关系.packed.json"
+  },
+  {
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "planned_skips": [],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "both",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "all",
+     "planned": "run",
+     "why": ""
+    }
+   ],
+   "pack": "20261108_221507_如何理解创造与秩序的关系.packed.json"
+  },
+  {
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "planned_skips": [],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "both",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "all",
+     "planned": "run",
+     "why": ""
+    }
+   ],
+   "pack": "20261108_221356_如何理解创造与秩序的关系.packed.json"
+  },
+  {
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "planned_skips": [],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "both",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "all",
+     "planned": "run",
+     "why": ""
+    }
+   ],
+   "pack": "20261108_221201_如何理解创造与秩序的关系.packed.json"
+  },
+  {
+   "route": [
+    "1",
+    "0"
+   ],
+   "planned_skips": [],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    }
+   ],
+   "pack": "run_20261106_085514_18256_ede5430e_规则如何影响创新.packed.json"
+  },
   {
    "route": [
     "0",
@@ -268,216 +574,6 @@
     }
    ],
    "pack": "run_20261107_084704_22096_0dc20136_模式full端到端.packed.json"
-  },
-  {
-   "route": [
-    "1",
-    "0"
-   ],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [
-    {
-     "layer": "1",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    }
-   ],
-   "pack": "run_20261107_084631_17208_743d174e_模式replace端到端.packed.json"
-  },
-  {
-   "route": [
-    "1",
-    "0"
-   ],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [
-    {
-     "layer": "1",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    }
-   ],
-   "pack": "run_20261107_084204_6608_87eeb60c_默认hybrid直接应用验证.packed.json"
-  },
-  {
-   "route": [
-    "1",
-    "0"
-   ],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [
-    {
-     "layer": "1",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    }
-   ],
-   "pack": "run_20261107_084049_8052_41e3ad62_输出模式replace验证.packed.json"
-  },
-  {
-   "route": [
-    "1",
-    "0"
-   ],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [
-    {
-     "layer": "1",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    }
-   ],
-   "pack": "run_20261107_083458_4112_e6ba27c9_架构三处一致性验证.packed.json"
-  },
-  {
-   "route": [
-    "1",
-    "0"
-   ],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [
-    {
-     "layer": "1",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    }
-   ],
-   "pack": "run_20261107_081409_10080_90eeb62c_输出调度验证.packed.json"
-  },
-  {
-   "route": [
-    "1",
-    "0"
-   ],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [
-    {
-     "layer": "1",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    }
-   ],
-   "pack": "run_20261107_080836_20488_ad7d3e96_暂存发布验证.packed.json"
-  },
-  {
-   "route": [
-    "1",
-    "0"
-   ],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [
-    {
-     "layer": "1",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    }
-   ],
-   "pack": "run_20261107_074953_2704_9873c2a3_五段审计验证.packed.json"
-  },
-  {
-   "route": [
-    "1",
-    "0"
-   ],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [
-    {
-     "layer": "1",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    }
-   ],
-   "pack": "run_20261107_074733_7984_da7ffa3f_审计三段验证.packed.json"
-  },
-  {
-   "route": [
-    "1",
-    "0"
-   ],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [
-    {
-     "layer": "1",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    }
-   ],
-   "pack": "run_20261106_142147_25292_f7e94740_桥接验证2.packed.json"
-  },
-  {
-   "route": [
-    "1",
-    "0"
-   ],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [
-    {
-     "layer": "1",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    }
-   ],
-   "pack": "run_20261106_142101_4784_7bd8bfb7_桥接验证.packed.json"
   }
  ],
  "guard": {},

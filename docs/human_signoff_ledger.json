@@ -11899,5 +11899,2365 @@
       "public_key": "3rvX64H4Wd4IxUu/YYxttbRvDm9yL9nEhpUG4Jw+tOM=",
       "value": "lt8bp1yY1Tzuuk3+Mv0E6lDrq+ycRPDHiYKvufxQuTxUoyvBC5iDAFlcsKkLp67+2jW4ZV1sy8mMmDHFGy8gDQ=="
     }
+  },
+  {
+    "schema": "dgtf.human_signoff.v1",
+    "run_id": "20261109_050958",
+    "answer_sha": "26a70e65d70c0c53",
+    "answer_excerpt": "直接回答：你好。通道通，能接话。这一圈没有可答的问题，只有一句招呼；能确认的只此一条。要往下走，请给出对象、层面或材料中的至少一项。\n\n整合后的回答：\n- 你好。通道是通的，我能接话。但到这一步为止，没有题目、没有材料、没有层面，所以没有两个已完成的形状可以正面相撞——[0] 和 [1] 都落在同一处：把「你好」判为开场动作，可判定的只有通道通。两边没有差异面，撞上去只是同一句话的两次落点，此处未生第三者。能定的只有一条：要推进，需要你给出对象、层面、材料中的至少一项。\n\n已确定：\n- 暂无新增确定\n\n未判定/空白：\n- 它更像处境而非题目；先不钉死，保持到下一圈看是否出现具体所指。\n- 编出来的题目会把处境钉死成待答题目，违反本层允许未生；保持到对方给出实际指向为止，状态：悬置中。\n- 编出来就把处境钉死成待答题目；保持到对方给出实际指向，状态：悬置中。\n- 编出来就把处境钉死成待答题目，违反允许未生；保持到对方给出实际指向，状态：悬置中。\n\n保留张力：\n- 【五、标出撞不动的地方（&）】\n\n残余风险：\n- 把开场动作误当任务，会朝错方向铺开\n- 缺项清单（对象/层面/材料）是否穷尽，未验\n\n证伪条件：你给出具体对象、层面或材料中的任一项，或说明这声招呼就是任务开场。",
+    "answer_summary": {
+      "answer": "直接回答：你好。通道通，能接话。这一圈没有可答的问题，只有一句招呼；能确认的只此一条。要往下走，请给出对象、层面或材料中的至少一项。\n\n整合后的回答：\n- 你好。通道是通的，我能接话。但到这一步为止，没有题目、没有材料、没有层面，所以没有两个已完成的形状可以正面相撞——[0] 和 [1] 都落在同一处：把「你好」判为开场动作，可判定的只有通道通。两边没有差异面，撞上去只是同一句话的两次落点，此处未生第三者。能定的只有一条：要推进，需要你给出对象、层面、材料中的至少一项。\n\n已确定：\n- 暂无新增确定\n\n未判定/空白：\n- 它更像处境而非题目；先不钉死，保持到下一圈看是否出现具体所指。\n- 编出来的题目会把处境钉死成待答题目，违反本层允许未生；保持到对方给出实际指向为止，状态：悬置中。\n- 编出来就把处境钉死成待答题目；保持到对方给出实际指向，状态：悬置中。\n- 编出来就把处境钉死成待答题目，违反允许未生；保持到对方给出实际指向，状态：悬置中。\n\n保留张力：\n- 【五、标出撞不动的地方（&）】\n\n残余风险：\n- 把开场动作误当任务，会朝错方向铺开\n- 缺项清单（对象/层面/材料）是否穷尽，未验\n\n证伪条件：你给出具体对象、层面或材料中的任一项，或说明这声招呼就是任务开场。",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "answer_source": "v2_composer",
+      "answer_status": "v2_composed_unverified",
+      "answer_contract": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "groups": {
+          "整合后的回答": {
+            "ok": true,
+            "hit": "整合",
+            "keywords": [
+              "整合",
+              "整体",
+              "收束",
+              "归纳"
+            ]
+          },
+          "保留的张力/未判定": {
+            "ok": true,
+            "hit": "张力",
+            "keywords": [
+              "张力",
+              "悬置",
+              "未判定",
+              "未知"
+            ]
+          },
+          "残余风险": {
+            "ok": true,
+            "hit": "残余",
+            "keywords": [
+              "残余",
+              "风险",
+              "未交代"
+            ]
+          },
+          "证伪条件": {
+            "ok": true,
+            "hit": "证伪",
+            "keywords": [
+              "证伪",
+              "反例",
+              "推翻"
+            ]
+          }
+        },
+        "coverage": 1.0,
+        "missing": [],
+        "checked_chars": 543,
+        "note": "契约覆盖审计；不证明答案真实/正确"
+      }
+    },
+    "answer_source": "v2_composer",
+    "answer_status": "v2_composed_unverified",
+    "answer_quality": "unverified",
+    "answer_contract": {
+      "schema": "dgtf.answer_contract_audit.v1",
+      "policy": "dialectic",
+      "groups": {
+        "整合后的回答": {
+          "ok": true,
+          "hit": "整合",
+          "keywords": [
+            "整合",
+            "整体",
+            "收束",
+            "归纳"
+          ]
+        },
+        "保留的张力/未判定": {
+          "ok": true,
+          "hit": "张力",
+          "keywords": [
+            "张力",
+            "悬置",
+            "未判定",
+            "未知"
+          ]
+        },
+        "残余风险": {
+          "ok": true,
+          "hit": "残余",
+          "keywords": [
+            "残余",
+            "风险",
+            "未交代"
+          ]
+        },
+        "证伪条件": {
+          "ok": true,
+          "hit": "证伪",
+          "keywords": [
+            "证伪",
+            "反例",
+            "推翻"
+          ]
+        }
+      },
+      "coverage": 1.0,
+      "missing": [],
+      "checked_chars": 543,
+      "note": "契约覆盖审计；不证明答案真实/正确"
+    },
+    "answer_hierarchy": {
+      "schema": "dgtf.answer_hierarchy.v1",
+      "levels": [
+        "sublayer",
+        "subgoal",
+        "route",
+        "convergence",
+        "stop"
+      ],
+      "sublayers": {
+        "0": {
+          "layer": "0",
+          "answer": "看到什么：只有一句「你好」，没有题目、材料、上游。它是开场动作，不是待答问题。直接回应：你好。我这边通道是通的，能接话。边界与不确定性：我不知道你要谈什么，也不确定这声招呼是寒暄还是任务开场——这一点没有后续信息就判不了（&）。哪些还没看清：对象、层面、材料全缺。我决定不碰什么：不替你编题目、不假装有据可引；一编就把处境钉死，保持到你说出实际指向，状态悬置。与问题相处的姿态：先让它还是它自己，等它自己长出内容。",
+          "answer_sha": "9586f97c253b964c",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 16,
+            "amps": 8,
+            "threads": 0,
+            "suspensions": 4
+          },
+          "stop_reason": "",
+          "trace_id": "layer-0"
+        },
+        "1": {
+          "layer": "1",
+          "answer": "「你好」不是问题，是开场动作。可判定的只有一条：通道通，能接话。寒暄还是任务开场，判不了，标 &。本层钉出的着力处是缺项：对象、层面、材料三项全空。不编题目、不假引据，等你说出实际指向再动。此处未生新面。",
+          "answer_sha": "72f210aada75791b",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 12,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          },
+          "stop_reason": "",
+          "trace_id": "layer-1"
+        },
+        "both": {
+          "layer": "both",
+          "answer": "你好，通道通、能接话。可判定的只此一条；要推进需你给出对象/层面/材料之一。两边无差异面可撞，此处未生。&：寒暄还是任务开场判不了。线头：缺项是否穷尽未验。",
+          "answer_sha": "eaf6a3fc3d661b4f",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 5,
+            "suspensions": 0
+          },
+          "stop_reason": "",
+          "trace_id": "layer-both"
+        },
+        "all": {
+          "layer": "all",
+          "answer": "你好，通道通、能接话。可判定的只此一条：这是开场动作，不是待答问题。悬置（单列）：寒暄还是任务开场，判不了，标 &，保持到你给出指向。缺项三项：对象、层面、材料。不编题目、不假引据，等你说出实际指向再动。此处未生新面。",
+          "answer_sha": "6d24f0d45eebb7ef",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          },
+          "stop_reason": "",
+          "trace_id": "layer-all"
+        }
+      },
+      "subgoals": [],
+      "subgoal_n": 0,
+      "subgoal_signal": "missing",
+      "route_answer": {
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "policy": "",
+        "route_goal": "",
+        "answer": "直接回答：你好。通道通，能接话。这一圈没有可答的问题，只有一句招呼；能确认的只此一条。要往下走，请给出对象、层面或材料中的至少一项。\n\n整合后的回答：\n- 你好。通道是通的，我能接话。但到这一步为止，没有题目、没有材料、没有层面，所以没有两个已完成的形状可以正面相撞——[0] 和 [1] 都落在同一处：把「你好」判为开场动作，可判定的只有通道通。两边没有差异面，撞上去只是同一句话的两次落点，此处未生第三者。能定的只有一条：要推进，需要你给出对象、层面、材料中的至少一项。\n\n已确定：\n- 暂无新增确定\n\n未判定/空白：\n- 它更像处境而非题目；先不钉死，保持到下一圈看是否出现具体所指。\n- 编出来的题目会把处境钉死成待答题目，违反本层允许未生；保持到对方给出实际指向为止，状态：悬置中。\n- 编出来就把处境钉死成待答题目；保持到对方给出实际指向，状态：悬置中。\n- 编出来就把处境钉死成待答题目，违反允许未生；保持到对方给出实际指向，状态：悬置中。\n\n保留张力：\n- 【五、标出撞不动的地方（&）】\n\n残余风险：\n- 把开场动作误当任务，会朝错方向铺开\n- 缺项清单（对象/层面/材料）是否穷尽，未验\n\n证伪条件：你给出具体对象、层面或材料中的任一项，或说明这声招呼就是任务开场。",
+        "answer_sha": "527a6b8308c15efe",
+        "answer_source": "v2_composer",
+        "answer_status": "v2_composed_unverified",
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "status": "partial_route",
+        "contract": {},
+        "audit": {
+          "schema": "dgtf.answer_contract_audit.v1",
+          "policy": "dialectic",
+          "groups": {
+            "整合后的回答": {
+              "ok": true,
+              "hit": "整合",
+              "keywords": [
+                "整合",
+                "整体",
+                "收束",
+                "归纳"
+              ]
+            },
+            "保留的张力/未判定": {
+              "ok": true,
+              "hit": "张力",
+              "keywords": [
+                "张力",
+                "悬置",
+                "未判定",
+                "未知"
+              ]
+            },
+            "残余风险": {
+              "ok": true,
+              "hit": "残余",
+              "keywords": [
+                "残余",
+                "风险",
+                "未交代"
+              ]
+            },
+            "证伪条件": {
+              "ok": true,
+              "hit": "证伪",
+              "keywords": [
+                "证伪",
+                "反例",
+                "推翻"
+              ]
+            }
+          },
+          "coverage": 1.0,
+          "missing": [],
+          "checked_chars": 543,
+          "note": "契约覆盖审计；不证明答案真实/正确"
+        },
+        "completed_at": "2026-11-09T05:11:19",
+        "trace_id": "route"
+      },
+      "convergence_answer": {},
+      "stop_answer": {},
+      "final": {
+        "answer": "直接回答：你好。通道通，能接话。这一圈没有可答的问题，只有一句招呼；能确认的只此一条。要往下走，请给出对象、层面或材料中的至少一项。\n\n整合后的回答：\n- 你好。通道是通的，我能接话。但到这一步为止，没有题目、没有材料、没有层面，所以没有两个已完成的形状可以正面相撞——[0] 和 [1] 都落在同一处：把「你好」判为开场动作，可判定的只有通道通。两边没有差异面，撞上去只是同一句话的两次落点，此处未生第三者。能定的只有一条：要推进，需要你给出对象、层面、材料中的至少一项。\n\n已确定：\n- 暂无新增确定\n\n未判定/空白：\n- 它更像处境而非题目；先不钉死，保持到下一圈看是否出现具体所指。\n- 编出来的题目会把处境钉死成待答题目，违反本层允许未生；保持到对方给出实际指向为止，状态：悬置中。\n- 编出来就把处境钉死成待答题目；保持到对方给出实际指向，状态：悬置中。\n- 编出来就把处境钉死成待答题目，违反允许未生；保持到对方给出实际指向，状态：悬置中。\n\n保留张力：\n- 【五、标出撞不动的地方（&）】\n\n残余风险：\n- 把开场动作误当任务，会朝错方向铺开\n- 缺项清单（对象/层面/材料）是否穷尽，未验\n\n证伪条件：你给出具体对象、层面或材料中的任一项，或说明这声招呼就是任务开场。",
+        "answer_sha": "527a6b8308c15efe",
+        "answer_source": "v2_composer",
+        "answer_status": "v2_composed_unverified",
+        "answer_ready": false,
+        "answer_quality": "unverified"
+      },
+      "trace": [
+        {
+          "seq": 1,
+          "layer": null,
+          "action": "subgoal_signal",
+          "why": "oracle 未给出子目标；按当前层状态继续选择",
+          "at": "2026-11-09T05:11:19",
+          "n": 0,
+          "signal": "missing"
+        },
+        {
+          "seq": 2,
+          "layer": "0",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-09T05:11:19",
+          "answer_sha": "9586f97c253b964c",
+          "counts": {
+            "candidates": 16,
+            "amps": 8,
+            "threads": 0,
+            "suspensions": 4
+          }
+        },
+        {
+          "seq": 3,
+          "layer": "1",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-09T05:11:19",
+          "answer_sha": "72f210aada75791b",
+          "counts": {
+            "candidates": 12,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 4,
+          "layer": "both",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-09T05:11:19",
+          "answer_sha": "eaf6a3fc3d661b4f",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 5,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 5,
+          "layer": "all",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-09T05:11:19",
+          "answer_sha": "6d24f0d45eebb7ef",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 6,
+          "layer": null,
+          "action": "route_answer",
+          "why": "最终路线答案",
+          "at": "2026-11-09T05:11:19",
+          "route": [
+            "0",
+            "1",
+            "both",
+            "all"
+          ],
+          "answer_sha": "527a6b8308c15efe"
+        }
+      ],
+      "trace_n": 6,
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "built_at": "2026-11-09T05:11:19"
+    },
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "solve_decision": {},
+    "items": [],
+    "reviewer": "aL",
+    "label": "partial",
+    "comment": "",
+    "signed_at": "2026-11-09T07:35:43",
+    "artifact_trace": {},
+    "final_acceptance_packet_sha": "",
+    "final_acceptance_status": "",
+    "human_quality": "human_partial",
+    "human_ready": false,
+    "authority": "human_signoff",
+    "status": "signed",
+    "signer_type": "human",
+    "prev_hash": "cc4b5f541c65d31b5976b874b7d6e3ec1df3dcc1d07a3f822096470604235065",
+    "record_hash": "126e3cbe7c10374d6923b19f204807e326d0835b22613f48c64a627672edd654",
+    "trusted_timestamp": {
+      "status": "rfc3161_verified",
+      "trusted": true,
+      "trust_scope": "public-tsa",
+      "provider": "rfc3161",
+      "hash": "126e3cbe7c10374d6923b19f204807e326d0835b22613f48c64a627672edd654",
+      "timestamp_utc": "2026-11-08T23:35:44+00:00",
+      "tsa_url": "https://freetsa.org/tsr",
+      "tsa_cert_sha256": "8bfb0305bb64e2571ca507552ef3245cb1c2fee8728e0ff8689225081ea13467",
+      "chain_ok": true,
+      "chain_reason": "ok",
+      "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验",
+      "token": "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"
+    },
+    "signature": {
+      "alg": "ed25519-human",
+      "key_id": "cdaf44bdf79f462f",
+      "reviewer_hash": "0ee102f67c209e6c",
+      "public_key": "3rvX64H4Wd4IxUu/YYxttbRvDm9yL9nEhpUG4Jw+tOM=",
+      "value": "jB5XfOfpyk8fMYg/T4nbig+Rnrnpbb9fvMHxUSDD9bM53aFMA6MCTeT28dVBw2x/brUB+ie92Ly3sezwD8N0AQ=="
+    }
+  },
+  {
+    "schema": "dgtf.human_signoff.v1",
+    "run_id": "20261109_050115",
+    "answer_sha": "dc842005142eae35",
+    "answer_excerpt": "直接回答：在元层自检里，能定的只有位置关系，道的内容此处未生。具体三条：一，「道是什么」把道摆成待定义的对象，「道生四层」把道摆成生成者，这两个位置不重合，不能用同一个「是」回答；二，同时占住这两个位置的回答自相矛盾，这是判据，不是定义；三，用四层查四层是自指，结论不独立，这不是证据不足。\n\n整合后的回答：\n- 两个 view 在这一点上已经对齐：道的内容性定义在本层未生，能定的只有位置关系——「是什么」把道摆成待定义对象，「道生四层」把道摆成生成者，这两个位置不能用同一个「是」回答。正面相撞后撞出的第三者不是道的定义，而是一条判据：任何对「道是什么」的回答，若同时占住「待定义对象」和「生成者」两个位置，就自相矛盾；自检若用四层查四层，结论不独立，这是自指结构，不是证据不足。\n\n已确定：\n- 暂无新增确定\n\n未判定/空白：\n- 层内无文本考据、无上游产物，任何定义都会是把立场偏好写成事实；保持到有可引据材料为止，状态：空置。\n- 本层是修行层，任务是摊开处境而非钉死答案；给定义会把未生的一面提前封死。保持到下一轮或明确要求定义时，状态：开放。\n- 需要上游层对「生」的用法有交代，本层无据可依，强行判定属于编。保持至有上游文本，状态：悬置。\n\n保留张力：\n- 自检的产出是：这一问在四层逻辑中是一个语法冲突点，不是一个待填的内容空位\n- 这个产出既满足了端A的「必须产出新判断」（新判断是：冲突点在语法层，不在内容层），又不违反端B的「不封死内容」（因为查的是问句的语法位置，不是道的谓词）\n- 上游[0]说「先问它在问什么，再谈它是什么」——这里生成的是：它在问什么，本身就是一个可查的结构，而且这个结构查完之后，「它是什么」仍然未生，但未生的理由变了：不是因为不敢碰，而是因为问句的语法冲突没有被解决之前，任何内容填充都会同时落进两个不重合的位置\n- 端A要的内容性定义仍然没有被给",
+    "answer_summary": {
+      "answer": "直接回答：在元层自检里，能定的只有位置关系，道的内容此处未生。具体三条：一，「道是什么」把道摆成待定义的对象，「道生四层」把道摆成生成者，这两个位置不重合，不能用同一个「是」回答；二，同时占住这两个位置的回答自相矛盾，这是判据，不是定义；三，用四层查四层是自指，结论不独立，这不是证据不足。\n\n整合后的回答：\n- 两个 view 在这一点上已经对齐：道的内容性定义在本层未生，能定的只有位置关系——「是什么」把道摆成待定义对象，「道生四层」把道摆成生成者，这两个位置不能用同一个「是」回答。正面相撞后撞出的第三者不是道的定义，而是一条判据：任何对「道是什么」的回答，若同时占住「待定义对象」和「生成者」两个位置，就自相矛盾；自检若用四层查四层，结论不独立，这是自指结构，不是证据不足。\n\n已确定：\n- 暂无新增确定\n\n未判定/空白：\n- 层内无文本考据、无上游产物，任何定义都会是把立场偏好写成事实；保持到有可引据材料为止，状态：空置。\n- 本层是修行层，任务是摊开处境而非钉死答案；给定义会把未生的一面提前封死。保持到下一轮或明确要求定义时，状态：开放。\n- 需要上游层对「生」的用法有交代，本层无据可依，强行判定属于编。保持至有上游文本，状态：悬置。\n\n保留张力：\n- 自检的产出是：这一问在四层逻辑中是一个语法冲突点，不是一个待填的内容空位\n- 这个产出既满足了端A的「必须产出新判断」（新判断是：冲突点在语法层，不在内容层），又不违反端B的「不封死内容」（因为查的是问句的语法位置，不是道的谓词）\n- 上游[0]说「先问它在问什么，再谈它是什么」——这里生成的是：它在问什么，本身就是一个可查的结构，而且这个结构查完之后，「它是什么」仍然未生，但未生的理由变了：不是因为不敢碰，而是因为问句的语法冲突没有被解决之前，任何内容填充都会同时落进两个不重合的位置\n- 端A要的内容性定义仍然没有被给出，且对撞后给出的不给出理由更强了（语法冲突未解），但内容本身仍然空着\n- 内容仍然未生，但未生的理由从「不敢碰」升级为「语法冲突未解之前填入必落双位」\n- 第五步标出的三项撞不动处划定了本次自检的边界\n\n残余风险：\n- 自指未被解除：用四层查四层，任何自检结论都带这层不独立，后续若引用需带此标记\n- 「生」的用法空缺会持续影响位置判断，一旦上游给出生成义，第一条判据需重估\n- 把位置关系当成对道的回答，是本次最可能的误读方式\n\n证伪条件：上游明确交代「生」是生成还是排序；或出现一个既占待定义对象位置、又占生成者位置而不自相矛盾的回答；或给出一个不依赖四层自身的独立检查口径。",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "answer_source": "v2_composer",
+      "answer_status": "v2_composed_unverified",
+      "answer_contract": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "groups": {
+          "整合后的回答": {
+            "ok": true,
+            "hit": "整合",
+            "keywords": [
+              "整合",
+              "整体",
+              "收束",
+              "归纳"
+            ]
+          },
+          "保留的张力/未判定": {
+            "ok": true,
+            "hit": "张力",
+            "keywords": [
+              "张力",
+              "悬置",
+              "未判定",
+              "未知"
+            ]
+          },
+          "残余风险": {
+            "ok": true,
+            "hit": "残余",
+            "keywords": [
+              "残余",
+              "风险",
+              "未交代"
+            ]
+          },
+          "证伪条件": {
+            "ok": true,
+            "hit": "证伪",
+            "keywords": [
+              "证伪",
+              "反例",
+              "推翻"
+            ]
+          }
+        },
+        "coverage": 1.0,
+        "missing": [],
+        "checked_chars": 1091,
+        "note": "契约覆盖审计；不证明答案真实/正确"
+      }
+    },
+    "answer_source": "v2_composer",
+    "answer_status": "v2_composed_unverified",
+    "answer_quality": "unverified",
+    "answer_contract": {
+      "schema": "dgtf.answer_contract_audit.v1",
+      "policy": "dialectic",
+      "groups": {
+        "整合后的回答": {
+          "ok": true,
+          "hit": "整合",
+          "keywords": [
+            "整合",
+            "整体",
+            "收束",
+            "归纳"
+          ]
+        },
+        "保留的张力/未判定": {
+          "ok": true,
+          "hit": "张力",
+          "keywords": [
+            "张力",
+            "悬置",
+            "未判定",
+            "未知"
+          ]
+        },
+        "残余风险": {
+          "ok": true,
+          "hit": "残余",
+          "keywords": [
+            "残余",
+            "风险",
+            "未交代"
+          ]
+        },
+        "证伪条件": {
+          "ok": true,
+          "hit": "证伪",
+          "keywords": [
+            "证伪",
+            "反例",
+            "推翻"
+          ]
+        }
+      },
+      "coverage": 1.0,
+      "missing": [],
+      "checked_chars": 1091,
+      "note": "契约覆盖审计；不证明答案真实/正确"
+    },
+    "answer_hierarchy": {
+      "schema": "dgtf.answer_hierarchy.v1",
+      "levels": [
+        "sublayer",
+        "subgoal",
+        "route",
+        "convergence",
+        "stop"
+      ],
+      "sublayers": {
+        "0": {
+          "layer": "0",
+          "answer": "看到什么：这一问的语法把道摆成一个待定义的对象，而「道生四层」又把道摆成生成者；两个位置不重合，自检的难点在这里，不在道的具体内容。哪些还没看清：一是「生」是生成还是排序，本层无据；二是自检的自指结构——用四层查四层，查的人和被查的是同一个，结论无法独立。我决定不碰什么：不碰道的内容性定义，因为修行层要先让问题还是它自己，提前定义会把未生的一面封死；不碰生成/排序之争，因为缺上游对「生」的用法交代，硬判就是编。多久：到下一轮或明确要求定义时。状态：开放。与问题相处的姿态：把它当作一个处境而不是一道待答题——先问「它在问什么」，再谈「它是什么」；此处能定的只有位置关系，内容此处未生。",
+          "answer_sha": "a1d09bfaad4b8a6d",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 12,
+            "amps": 13,
+            "threads": 0,
+            "suspensions": 3
+          },
+          "stop_reason": "",
+          "trace_id": "layer-0"
+        },
+        "1": {
+          "layer": "1",
+          "answer": "这一问的难点不在道的内容，在两个位置不重合：「是什么」把道摆成待定义对象，「道生四层」把道摆成生成者。可定的：这两个位置不能用同一个「是」回答；用四层查四层给不出独立结论，这是自指，不是证据不足。未定的：「生」是生成还是排序，本层无据。主动不碰：道的内容性定义，理由与到期条件已记。此处未生的是道的内容本身。",
+          "answer_sha": "5064b2b37574baf6",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 8,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          },
+          "stop_reason": "",
+          "trace_id": "layer-1"
+        },
+        "both": {
+          "layer": "both",
+          "answer": "两 view 已对齐：道的内容未生，能定的是位置关系。相撞撞出的不是定义，是一条判据——同时占住「待定义对象」与「生成者」两个位置的回答自相矛盾；用四层查四层是自指，结论不独立。& 在「生」是生成还是排序，本层无据，撞不动。",
+          "answer_sha": "3390a17030192407",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 3,
+            "suspensions": 0
+          },
+          "stop_reason": "",
+          "trace_id": "layer-both"
+        },
+        "all": {
+          "layer": "all",
+          "answer": "这一问的语法把道摆成待定义的对象，「道生四层」又把道摆成生成者，两个位置不重合，自检的难点在这里，不在道的具体内容。能定的只有位置关系：这两个位置不能用同一个「是」回答；同时占住两处的回答自相矛盾，这是判据；用四层查四层是自指，结论不独立，不是证据不足。未定的是「生」是生成还是排序，本层无据。道的内容本身此处未生，不碰，理由与到期条件已记。整体与局部的不可通约处：局部（每个 view）都只交出位置关系，整体要的是定义，两者对不上，不拿「两者都对」搪塞。",
+          "answer_sha": "b105d3a68144fda9",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          },
+          "stop_reason": "",
+          "trace_id": "layer-all"
+        }
+      },
+      "subgoals": [],
+      "subgoal_n": 0,
+      "subgoal_signal": "missing",
+      "route_answer": {
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "policy": "",
+        "route_goal": "",
+        "answer": "直接回答：在元层自检里，能定的只有位置关系，道的内容此处未生。具体三条：一，「道是什么」把道摆成待定义的对象，「道生四层」把道摆成生成者，这两个位置不重合，不能用同一个「是」回答；二，同时占住这两个位置的回答自相矛盾，这是判据，不是定义；三，用四层查四层是自指，结论不独立，这不是证据不足。\n\n整合后的回答：\n- 两个 view 在这一点上已经对齐：道的内容性定义在本层未生，能定的只有位置关系——「是什么」把道摆成待定义对象，「道生四层」把道摆成生成者，这两个位置不能用同一个「是」回答。正面相撞后撞出的第三者不是道的定义，而是一条判据：任何对「道是什么」的回答，若同时占住「待定义对象」和「生成者」两个位置，就自相矛盾；自检若用四层查四层，结论不独立，这是自指结构，不是证据不足。\n\n已确定：\n- 暂无新增确定\n\n未判定/空白：\n- 层内无文本考据、无上游产物，任何定义都会是把立场偏好写成事实；保持到有可引据材料为止，状态：空置。\n- 本层是修行层，任务是摊开处境而非钉死答案；给定义会把未生的一面提前封死。保持到下一轮或明确要求定义时，状态：开放。\n- 需要上游层对「生」的用法有交代，本层无据可依，强行判定属于编。保持至有上游文本，状态：悬置。\n\n保留张力：\n- 自检的产出是：这一问在四层逻辑中是一个语法冲突点，不是一个待填的内容空位\n- 这个产出既满足了端A的「必须产出新判断」（新判断是：冲突点在语法层，不在内容层），又不违反端B的「不封死内容」（因为查的是问句的语法位置，不是道的谓词）\n- 上游[0]说「先问它在问什么，再谈它是什么」——这里生成的是：它在问什么，本身就是一个可查的结构，而且这个结构查完之后，「它是什么」仍然未生，但未生的理由变了：不是因为不敢碰，而是因为问句的语法冲突没有被解决之前，任何内容填充都会同时落进两个不重合的位置\n- 端A要的内容性定义仍然没有被给出，且对撞后给出的不给出理由更强了（语法冲突未解），但内容本身仍然空着\n- 内容仍然未生，但未生的理由从「不敢碰」升级为「语法冲突未解之前填入必落双位」\n- 第五步标出的三项撞不动处划定了本次自检的边界\n\n残余风险：\n- 自指未被解除：用四层查四层，任何自检结论都带这层不独立，后续若引用需带此标记\n- 「生」的用法空缺会持续影响位置判断，一旦上游给出生成义，第一条判据需重估\n- 把位置关系当成对道的回答，是本次最可能的误读方式\n\n证伪条件：上游明确交代「生」是生成还是排序；或出现一个既占待定义对象位置、又占生成者位置而不自相矛盾的回答；或给出一个不依赖四层自身的独立检查口径。",
+        "answer_sha": "39e47637fd1b549a",
+        "answer_source": "v2_composer",
+        "answer_status": "v2_composed_unverified",
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "status": "partial_route",
+        "contract": {},
+        "audit": {
+          "schema": "dgtf.answer_contract_audit.v1",
+          "policy": "dialectic",
+          "groups": {
+            "整合后的回答": {
+              "ok": true,
+              "hit": "整合",
+              "keywords": [
+                "整合",
+                "整体",
+                "收束",
+                "归纳"
+              ]
+            },
+            "保留的张力/未判定": {
+              "ok": true,
+              "hit": "张力",
+              "keywords": [
+                "张力",
+                "悬置",
+                "未判定",
+                "未知"
+              ]
+            },
+            "残余风险": {
+              "ok": true,
+              "hit": "残余",
+              "keywords": [
+                "残余",
+                "风险",
+                "未交代"
+              ]
+            },
+            "证伪条件": {
+              "ok": true,
+              "hit": "证伪",
+              "keywords": [
+                "证伪",
+                "反例",
+                "推翻"
+              ]
+            }
+          },
+          "coverage": 1.0,
+          "missing": [],
+          "checked_chars": 1091,
+          "note": "契约覆盖审计；不证明答案真实/正确"
+        },
+        "completed_at": "2026-11-09T05:02:51",
+        "trace_id": "route"
+      },
+      "convergence_answer": {},
+      "stop_answer": {},
+      "final": {
+        "answer": "直接回答：在元层自检里，能定的只有位置关系，道的内容此处未生。具体三条：一，「道是什么」把道摆成待定义的对象，「道生四层」把道摆成生成者，这两个位置不重合，不能用同一个「是」回答；二，同时占住这两个位置的回答自相矛盾，这是判据，不是定义；三，用四层查四层是自指，结论不独立，这不是证据不足。\n\n整合后的回答：\n- 两个 view 在这一点上已经对齐：道的内容性定义在本层未生，能定的只有位置关系——「是什么」把道摆成待定义对象，「道生四层」把道摆成生成者，这两个位置不能用同一个「是」回答。正面相撞后撞出的第三者不是道的定义，而是一条判据：任何对「道是什么」的回答，若同时占住「待定义对象」和「生成者」两个位置，就自相矛盾；自检若用四层查四层，结论不独立，这是自指结构，不是证据不足。\n\n已确定：\n- 暂无新增确定\n\n未判定/空白：\n- 层内无文本考据、无上游产物，任何定义都会是把立场偏好写成事实；保持到有可引据材料为止，状态：空置。\n- 本层是修行层，任务是摊开处境而非钉死答案；给定义会把未生的一面提前封死。保持到下一轮或明确要求定义时，状态：开放。\n- 需要上游层对「生」的用法有交代，本层无据可依，强行判定属于编。保持至有上游文本，状态：悬置。\n\n保留张力：\n- 自检的产出是：这一问在四层逻辑中是一个语法冲突点，不是一个待填的内容空位\n- 这个产出既满足了端A的「必须产出新判断」（新判断是：冲突点在语法层，不在内容层），又不违反端B的「不封死内容」（因为查的是问句的语法位置，不是道的谓词）\n- 上游[0]说「先问它在问什么，再谈它是什么」——这里生成的是：它在问什么，本身就是一个可查的结构，而且这个结构查完之后，「它是什么」仍然未生，但未生的理由变了：不是因为不敢碰，而是因为问句的语法冲突没有被解决之前，任何内容填充都会同时落进两个不重合的位置\n- 端A要的内容性定义仍然没有被给出，且对撞后给出的不给出理由更强了（语法冲突未解），但内容本身仍然空着\n- 内容仍然未生，但未生的理由从「不敢碰」升级为「语法冲突未解之前填入必落双位」\n- 第五步标出的三项撞不动处划定了本次自检的边界\n\n残余风险：\n- 自指未被解除：用四层查四层，任何自检结论都带这层不独立，后续若引用需带此标记\n- 「生」的用法空缺会持续影响位置判断，一旦上游给出生成义，第一条判据需重估\n- 把位置关系当成对道的回答，是本次最可能的误读方式\n\n证伪条件：上游明确交代「生」是生成还是排序；或出现一个既占待定义对象位置、又占生成者位置而不自相矛盾的回答；或给出一个不依赖四层自身的独立检查口径。",
+        "answer_sha": "39e47637fd1b549a",
+        "answer_source": "v2_composer",
+        "answer_status": "v2_composed_unverified",
+        "answer_ready": false,
+        "answer_quality": "unverified"
+      },
+      "trace": [
+        {
+          "seq": 1,
+          "layer": null,
+          "action": "subgoal_signal",
+          "why": "oracle 未给出子目标；按当前层状态继续选择",
+          "at": "2026-11-09T05:02:51",
+          "n": 0,
+          "signal": "missing"
+        },
+        {
+          "seq": 2,
+          "layer": "0",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-09T05:02:51",
+          "answer_sha": "a1d09bfaad4b8a6d",
+          "counts": {
+            "candidates": 12,
+            "amps": 13,
+            "threads": 0,
+            "suspensions": 3
+          }
+        },
+        {
+          "seq": 3,
+          "layer": "1",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-09T05:02:51",
+          "answer_sha": "5064b2b37574baf6",
+          "counts": {
+            "candidates": 8,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 4,
+          "layer": "both",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-09T05:02:51",
+          "answer_sha": "3390a17030192407",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 3,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 5,
+          "layer": "all",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-09T05:02:51",
+          "answer_sha": "b105d3a68144fda9",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 6,
+          "layer": null,
+          "action": "route_answer",
+          "why": "最终路线答案",
+          "at": "2026-11-09T05:02:51",
+          "route": [
+            "0",
+            "1",
+            "both",
+            "all"
+          ],
+          "answer_sha": "39e47637fd1b549a"
+        }
+      ],
+      "trace_n": 6,
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "built_at": "2026-11-09T05:02:51"
+    },
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "solve_decision": {},
+    "items": [],
+    "reviewer": "aL",
+    "label": "partial",
+    "comment": "",
+    "signed_at": "2026-11-09T07:38:57",
+    "artifact_trace": {},
+    "final_acceptance_packet_sha": "",
+    "final_acceptance_status": "",
+    "human_quality": "human_partial",
+    "human_ready": false,
+    "authority": "human_signoff",
+    "status": "signed",
+    "signer_type": "human",
+    "prev_hash": "126e3cbe7c10374d6923b19f204807e326d0835b22613f48c64a627672edd654",
+    "record_hash": "d5ef85f34cbf46fccca9187eb607fd28b55fb5d41c5c1658dab76671015bac95",
+    "trusted_timestamp": {
+      "status": "rfc3161_verified",
+      "trusted": true,
+      "trust_scope": "public-tsa",
+      "provider": "rfc3161",
+      "hash": "d5ef85f34cbf46fccca9187eb607fd28b55fb5d41c5c1658dab76671015bac95",
+      "timestamp_utc": "2026-11-08T23:38:59+00:00",
+      "tsa_url": "https://freetsa.org/tsr",
+      "tsa_cert_sha256": "8bfb0305bb64e2571ca507552ef3245cb1c2fee8728e0ff8689225081ea13467",
+      "chain_ok": true,
+      "chain_reason": "ok",
+      "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验",
+      "token": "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"
+    },
+    "signature": {
+      "alg": "ed25519-human",
+      "key_id": "cdaf44bdf79f462f",
+      "reviewer_hash": "0ee102f67c209e6c",
+      "public_key": "3rvX64H4Wd4IxUu/YYxttbRvDm9yL9nEhpUG4Jw+tOM=",
+      "value": "O43pjcY4Taw7y0DtSrwxyV7Vcgth/HU5i3+kTtxsUjOhfsnbmBt16tioAELYY4Ne0LB5jySFgGjXUPedzWPLCw=="
+    }
+  },
+  {
+    "schema": "dgtf.human_signoff.v1",
+    "run_id": "20261109_045600",
+    "answer_sha": "9e263eab5a183c13",
+    "answer_excerpt": "直接回答：这一轮没有可收拢的内容：输入只有一句问候，没有对象、没有题目、没有可检验的断言。元层对整体与局部做对撞的前提不成立——没有局部可问“为何凑成我”，整体也无从回答“漏了什么”。此处未生。\n\n整合后的回答：\n- 两个 view 在这一点上完全对齐：输入只有「你好」，没有可检验的题目，意图不可判定。它们不是两个可对撞的形状，而是同一判断的两次陈述。正面相撞没有产生任何原本不存在于任一方的东西。此处未生。\n\n已确定：\n- 暂无新增确定\n\n未判定/空白：\n- 没有内容可展开，硬展开就是凑数；保持到对方给出实际内容为止，状态：悬置\n- 它可能只是招呼，不是提问；先不替它补内容，保持到出现第二个信号为止，状态：悬置\n\n保留张力：\n- & “你好”背后有没有意图，撞不动\n- & “不判定”能维持多久，撞不动\n\n残余风险：\n- 若下一句仍无具体指向，本层将持续空转\n- 把“此处未生”误读为已完成一次分析\n\n证伪条件：出现一个具体指向：一个要办的事、一个要判的题、或一个可检验的断言。届时整体与局部才有可对撞的形状。",
+    "answer_summary": {
+      "answer": "直接回答：这一轮没有可收拢的内容：输入只有一句问候，没有对象、没有题目、没有可检验的断言。元层对整体与局部做对撞的前提不成立——没有局部可问“为何凑成我”，整体也无从回答“漏了什么”。此处未生。\n\n整合后的回答：\n- 两个 view 在这一点上完全对齐：输入只有「你好」，没有可检验的题目，意图不可判定。它们不是两个可对撞的形状，而是同一判断的两次陈述。正面相撞没有产生任何原本不存在于任一方的东西。此处未生。\n\n已确定：\n- 暂无新增确定\n\n未判定/空白：\n- 没有内容可展开，硬展开就是凑数；保持到对方给出实际内容为止，状态：悬置\n- 它可能只是招呼，不是提问；先不替它补内容，保持到出现第二个信号为止，状态：悬置\n\n保留张力：\n- & “你好”背后有没有意图，撞不动\n- & “不判定”能维持多久，撞不动\n\n残余风险：\n- 若下一句仍无具体指向，本层将持续空转\n- 把“此处未生”误读为已完成一次分析\n\n证伪条件：出现一个具体指向：一个要办的事、一个要判的题、或一个可检验的断言。届时整体与局部才有可对撞的形状。",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "answer_source": "v2_composer",
+      "answer_status": "v2_composed_unverified",
+      "answer_contract": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "groups": {
+          "整合后的回答": {
+            "ok": true,
+            "hit": "整合",
+            "keywords": [
+              "整合",
+              "整体",
+              "收束",
+              "归纳"
+            ]
+          },
+          "保留的张力/未判定": {
+            "ok": true,
+            "hit": "张力",
+            "keywords": [
+              "张力",
+              "悬置",
+              "未判定",
+              "未知"
+            ]
+          },
+          "残余风险": {
+            "ok": true,
+            "hit": "残余",
+            "keywords": [
+              "残余",
+              "风险",
+              "未交代"
+            ]
+          },
+          "证伪条件": {
+            "ok": true,
+            "hit": "证伪",
+            "keywords": [
+              "证伪",
+              "反例",
+              "推翻"
+            ]
+          }
+        },
+        "coverage": 1.0,
+        "missing": [],
+        "checked_chars": 459,
+        "note": "契约覆盖审计；不证明答案真实/正确"
+      }
+    },
+    "answer_source": "v2_composer",
+    "answer_status": "v2_composed_unverified",
+    "answer_quality": "unverified",
+    "answer_contract": {
+      "schema": "dgtf.answer_contract_audit.v1",
+      "policy": "dialectic",
+      "groups": {
+        "整合后的回答": {
+          "ok": true,
+          "hit": "整合",
+          "keywords": [
+            "整合",
+            "整体",
+            "收束",
+            "归纳"
+          ]
+        },
+        "保留的张力/未判定": {
+          "ok": true,
+          "hit": "张力",
+          "keywords": [
+            "张力",
+            "悬置",
+            "未判定",
+            "未知"
+          ]
+        },
+        "残余风险": {
+          "ok": true,
+          "hit": "残余",
+          "keywords": [
+            "残余",
+            "风险",
+            "未交代"
+          ]
+        },
+        "证伪条件": {
+          "ok": true,
+          "hit": "证伪",
+          "keywords": [
+            "证伪",
+            "反例",
+            "推翻"
+          ]
+        }
+      },
+      "coverage": 1.0,
+      "missing": [],
+      "checked_chars": 459,
+      "note": "契约覆盖审计；不证明答案真实/正确"
+    },
+    "answer_hierarchy": {
+      "schema": "dgtf.answer_hierarchy.v1",
+      "levels": [
+        "sublayer",
+        "subgoal",
+        "route",
+        "convergence",
+        "stop"
+      ],
+      "sublayers": {
+        "0": {
+          "layer": "0",
+          "answer": "看到什么：只有一句「你好」。没有对象、没有背景、没有要办的事。已显形的只有「开口」这个动作。哪些还没看清：它是不是问题、要问什么、对谁问，全空。& 想从这句里读出意图，撞不动，缺第二个信号。我决定不碰什么：不替它补出一个题目，不假装已经知道它要什么；为什么：补出来的都是我的，不是它的；多久：等到下一句或下一个具体指向；状态：悬置。与问题相处的姿态：先让它还是它自己，此处未生。",
+          "answer_sha": "9e16d232028a6aaf",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 4,
+            "amps": 1,
+            "threads": 0,
+            "suspensions": 2
+          },
+          "stop_reason": "",
+          "trace_id": "layer-0"
+        },
+        "1": {
+          "layer": "1",
+          "answer": "已显形的只有「开口」这个动作，没有可研究的题目。可判定：当前输入不含可检验的提问内容。不可判定：意图。不替它补题目，等下一句具体指向。此处未生。",
+          "answer_sha": "a64e7eea1cdf5b44",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 5,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          },
+          "stop_reason": "",
+          "trace_id": "layer-1"
+        },
+        "both": {
+          "layer": "both",
+          "answer": "两边对齐在同一判断上，无可对撞的两个形状，此处未生。共同盲区（线头）：意图与题目全空，等下一句具体指向。&：从单句问候推意图，缺第二个信号，撞不动。",
+          "answer_sha": "5b5cf811d78ab789",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 2,
+            "suspensions": 0
+          },
+          "stop_reason": "",
+          "trace_id": "layer-both"
+        },
+        "all": {
+          "layer": "all",
+          "answer": "输入只有「你好」，无对象、无背景、无待办。已显形的仅是“开口”这一动作，不含可检验内容。元层要做的整体—局部对撞缺两个形状，撞不动，标 &。不补题目、不猜意图，悬置到下一句具体指向。此处未生。",
+          "answer_sha": "ce58a859b81ad84a",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          },
+          "stop_reason": "",
+          "trace_id": "layer-all"
+        }
+      },
+      "subgoals": [],
+      "subgoal_n": 0,
+      "subgoal_signal": "missing",
+      "route_answer": {
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "policy": "",
+        "route_goal": "",
+        "answer": "直接回答：这一轮没有可收拢的内容：输入只有一句问候，没有对象、没有题目、没有可检验的断言。元层对整体与局部做对撞的前提不成立——没有局部可问“为何凑成我”，整体也无从回答“漏了什么”。此处未生。\n\n整合后的回答：\n- 两个 view 在这一点上完全对齐：输入只有「你好」，没有可检验的题目，意图不可判定。它们不是两个可对撞的形状，而是同一判断的两次陈述。正面相撞没有产生任何原本不存在于任一方的东西。此处未生。\n\n已确定：\n- 暂无新增确定\n\n未判定/空白：\n- 没有内容可展开，硬展开就是凑数；保持到对方给出实际内容为止，状态：悬置\n- 它可能只是招呼，不是提问；先不替它补内容，保持到出现第二个信号为止，状态：悬置\n\n保留张力：\n- & “你好”背后有没有意图，撞不动\n- & “不判定”能维持多久，撞不动\n\n残余风险：\n- 若下一句仍无具体指向，本层将持续空转\n- 把“此处未生”误读为已完成一次分析\n\n证伪条件：出现一个具体指向：一个要办的事、一个要判的题、或一个可检验的断言。届时整体与局部才有可对撞的形状。",
+        "answer_sha": "33b2f6209baa9f51",
+        "answer_source": "v2_composer",
+        "answer_status": "v2_composed_unverified",
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "status": "partial_route",
+        "contract": {},
+        "audit": {
+          "schema": "dgtf.answer_contract_audit.v1",
+          "policy": "dialectic",
+          "groups": {
+            "整合后的回答": {
+              "ok": true,
+              "hit": "整合",
+              "keywords": [
+                "整合",
+                "整体",
+                "收束",
+                "归纳"
+              ]
+            },
+            "保留的张力/未判定": {
+              "ok": true,
+              "hit": "张力",
+              "keywords": [
+                "张力",
+                "悬置",
+                "未判定",
+                "未知"
+              ]
+            },
+            "残余风险": {
+              "ok": true,
+              "hit": "残余",
+              "keywords": [
+                "残余",
+                "风险",
+                "未交代"
+              ]
+            },
+            "证伪条件": {
+              "ok": true,
+              "hit": "证伪",
+              "keywords": [
+                "证伪",
+                "反例",
+                "推翻"
+              ]
+            }
+          },
+          "coverage": 1.0,
+          "missing": [],
+          "checked_chars": 459,
+          "note": "契约覆盖审计；不证明答案真实/正确"
+        },
+        "completed_at": "2026-11-09T04:56:46",
+        "trace_id": "route"
+      },
+      "convergence_answer": {},
+      "stop_answer": {},
+      "final": {
+        "answer": "直接回答：这一轮没有可收拢的内容：输入只有一句问候，没有对象、没有题目、没有可检验的断言。元层对整体与局部做对撞的前提不成立——没有局部可问“为何凑成我”，整体也无从回答“漏了什么”。此处未生。\n\n整合后的回答：\n- 两个 view 在这一点上完全对齐：输入只有「你好」，没有可检验的题目，意图不可判定。它们不是两个可对撞的形状，而是同一判断的两次陈述。正面相撞没有产生任何原本不存在于任一方的东西。此处未生。\n\n已确定：\n- 暂无新增确定\n\n未判定/空白：\n- 没有内容可展开，硬展开就是凑数；保持到对方给出实际内容为止，状态：悬置\n- 它可能只是招呼，不是提问；先不替它补内容，保持到出现第二个信号为止，状态：悬置\n\n保留张力：\n- & “你好”背后有没有意图，撞不动\n- & “不判定”能维持多久，撞不动\n\n残余风险：\n- 若下一句仍无具体指向，本层将持续空转\n- 把“此处未生”误读为已完成一次分析\n\n证伪条件：出现一个具体指向：一个要办的事、一个要判的题、或一个可检验的断言。届时整体与局部才有可对撞的形状。",
+        "answer_sha": "33b2f6209baa9f51",
+        "answer_source": "v2_composer",
+        "answer_status": "v2_composed_unverified",
+        "answer_ready": false,
+        "answer_quality": "unverified"
+      },
+      "trace": [
+        {
+          "seq": 1,
+          "layer": null,
+          "action": "subgoal_signal",
+          "why": "oracle 未给出子目标；按当前层状态继续选择",
+          "at": "2026-11-09T04:56:46",
+          "n": 0,
+          "signal": "missing"
+        },
+        {
+          "seq": 2,
+          "layer": "0",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-09T04:56:46",
+          "answer_sha": "9e16d232028a6aaf",
+          "counts": {
+            "candidates": 4,
+            "amps": 1,
+            "threads": 0,
+            "suspensions": 2
+          }
+        },
+        {
+          "seq": 3,
+          "layer": "1",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-09T04:56:46",
+          "answer_sha": "a64e7eea1cdf5b44",
+          "counts": {
+            "candidates": 5,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 4,
+          "layer": "both",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-09T04:56:46",
+          "answer_sha": "5b5cf811d78ab789",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 2,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 5,
+          "layer": "all",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-09T04:56:46",
+          "answer_sha": "ce58a859b81ad84a",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 6,
+          "layer": null,
+          "action": "route_answer",
+          "why": "最终路线答案",
+          "at": "2026-11-09T04:56:46",
+          "route": [
+            "0",
+            "1",
+            "both",
+            "all"
+          ],
+          "answer_sha": "33b2f6209baa9f51"
+        }
+      ],
+      "trace_n": 6,
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "built_at": "2026-11-09T04:56:46"
+    },
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "solve_decision": {},
+    "items": [],
+    "reviewer": "aL",
+    "label": "partial",
+    "comment": "",
+    "signed_at": "2026-11-09T07:39:34",
+    "artifact_trace": {},
+    "final_acceptance_packet_sha": "",
+    "final_acceptance_status": "",
+    "human_quality": "human_partial",
+    "human_ready": false,
+    "authority": "human_signoff",
+    "status": "signed",
+    "signer_type": "human",
+    "prev_hash": "d5ef85f34cbf46fccca9187eb607fd28b55fb5d41c5c1658dab76671015bac95",
+    "record_hash": "933dbcdca968f25b55ac00cdc6025c4c4dac3464d8922f8d641ea58407c2e163",
+    "trusted_timestamp": {
+      "status": "rfc3161_verified",
+      "trusted": true,
+      "trust_scope": "public-tsa",
+      "provider": "rfc3161",
+      "hash": "933dbcdca968f25b55ac00cdc6025c4c4dac3464d8922f8d641ea58407c2e163",
+      "timestamp_utc": "2026-11-08T23:39:35+00:00",
+      "tsa_url": "https://freetsa.org/tsr",
+      "tsa_cert_sha256": "8bfb0305bb64e2571ca507552ef3245cb1c2fee8728e0ff8689225081ea13467",
+      "chain_ok": true,
+      "chain_reason": "ok",
+      "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验",
+      "token": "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"
+    },
+    "signature": {
+      "alg": "ed25519-human",
+      "key_id": "cdaf44bdf79f462f",
+      "reviewer_hash": "0ee102f67c209e6c",
+      "public_key": "3rvX64H4Wd4IxUu/YYxttbRvDm9yL9nEhpUG4Jw+tOM=",
+      "value": "X8yEh8WE6y9YrvRUpDGKFv0UegLDB9UyM+rycUoG1Jh++XZKUq5X/hDWUnVqxUmBJcMGw257Gf234+5uyCH1Aw=="
+    }
+  },
+  {
+    "schema": "dgtf.human_signoff.v1",
+    "run_id": "20261109_045207",
+    "answer_sha": "2b5a943103478376",
+    "answer_excerpt": "直接回答：本层不产出实质答案：输入只有「你好」，没有事实、没有外部证据、没有上游内容，元层没有可对撞的整体与局部。此处未生。\n\n整合后的回答：\n- 两个 view 都指向同一件事：输入只有「你好」，没有事实、没有证据、没有上游，因此没有可对撞的两个已完成形状。它们不是两个可相撞的 view，而是对同一空场的两次确认。此处未生。\n\n已确定：\n- 暂无新增确定\n\n未判定/空白：\n- 它没有指向任何具体事，展开只能靠我替它编内容；保持到对方给出实际内容为止，状态：悬置\n\n保留张力：\n- 没有整体与局部的张力，没有可分离的子问题，元层未生成\n\n残余风险：\n- 把「此处未生」误读为拒绝回应，实际是等实际内容进来再钉支点\n- 对方可能期待寒暄式回应，本层按契约不给装饰性内容\n\n证伪条件：对方给出任何具体内容（一个问题、一段材料、一个待判的事），空场即被填上，本层即可开始整体与局部的对撞。",
+    "answer_summary": {
+      "answer": "直接回答：本层不产出实质答案：输入只有「你好」，没有事实、没有外部证据、没有上游内容，元层没有可对撞的整体与局部。此处未生。\n\n整合后的回答：\n- 两个 view 都指向同一件事：输入只有「你好」，没有事实、没有证据、没有上游，因此没有可对撞的两个已完成形状。它们不是两个可相撞的 view，而是对同一空场的两次确认。此处未生。\n\n已确定：\n- 暂无新增确定\n\n未判定/空白：\n- 它没有指向任何具体事，展开只能靠我替它编内容；保持到对方给出实际内容为止，状态：悬置\n\n保留张力：\n- 没有整体与局部的张力，没有可分离的子问题，元层未生成\n\n残余风险：\n- 把「此处未生」误读为拒绝回应，实际是等实际内容进来再钉支点\n- 对方可能期待寒暄式回应，本层按契约不给装饰性内容\n\n证伪条件：对方给出任何具体内容（一个问题、一段材料、一个待判的事），空场即被填上，本层即可开始整体与局部的对撞。",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "answer_source": "v2_composer",
+      "answer_status": "v2_composed_unverified",
+      "answer_contract": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "groups": {
+          "整合后的回答": {
+            "ok": true,
+            "hit": "整合",
+            "keywords": [
+              "整合",
+              "整体",
+              "收束",
+              "归纳"
+            ]
+          },
+          "保留的张力/未判定": {
+            "ok": true,
+            "hit": "张力",
+            "keywords": [
+              "张力",
+              "悬置",
+              "未判定",
+              "未知"
+            ]
+          },
+          "残余风险": {
+            "ok": true,
+            "hit": "残余",
+            "keywords": [
+              "残余",
+              "风险",
+              "未交代"
+            ]
+          },
+          "证伪条件": {
+            "ok": true,
+            "hit": "证伪",
+            "keywords": [
+              "证伪",
+              "反例",
+              "推翻"
+            ]
+          }
+        },
+        "coverage": 1.0,
+        "missing": [],
+        "checked_chars": 393,
+        "note": "契约覆盖审计；不证明答案真实/正确"
+      }
+    },
+    "answer_source": "v2_composer",
+    "answer_status": "v2_composed_unverified",
+    "answer_quality": "unverified",
+    "answer_contract": {
+      "schema": "dgtf.answer_contract_audit.v1",
+      "policy": "dialectic",
+      "groups": {
+        "整合后的回答": {
+          "ok": true,
+          "hit": "整合",
+          "keywords": [
+            "整合",
+            "整体",
+            "收束",
+            "归纳"
+          ]
+        },
+        "保留的张力/未判定": {
+          "ok": true,
+          "hit": "张力",
+          "keywords": [
+            "张力",
+            "悬置",
+            "未判定",
+            "未知"
+          ]
+        },
+        "残余风险": {
+          "ok": true,
+          "hit": "残余",
+          "keywords": [
+            "残余",
+            "风险",
+            "未交代"
+          ]
+        },
+        "证伪条件": {
+          "ok": true,
+          "hit": "证伪",
+          "keywords": [
+            "证伪",
+            "反例",
+            "推翻"
+          ]
+        }
+      },
+      "coverage": 1.0,
+      "missing": [],
+      "checked_chars": 393,
+      "note": "契约覆盖审计；不证明答案真实/正确"
+    },
+    "answer_hierarchy": {
+      "schema": "dgtf.answer_hierarchy.v1",
+      "levels": [
+        "sublayer",
+        "subgoal",
+        "route",
+        "convergence",
+        "stop"
+      ],
+      "sublayers": {
+        "0": {
+          "layer": "0",
+          "answer": "看到什么：只有一句「你好」，没有事实、没有外部证据、没有上游内容。哪些还没看清：它是开场还是过场，不知道；要谈什么，不知道。我决定不碰什么：不替这句话编出议题，因为一编就是把推断写成事实；保持到对方给出实际内容，状态悬置。与问题相处的姿态：此处未生，等它自己长出来。",
+          "answer_sha": "6575b10cec09c45e",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 4,
+            "amps": 1,
+            "threads": 0,
+            "suspensions": 1
+          },
+          "stop_reason": "",
+          "trace_id": "layer-0"
+        },
+        "1": {
+          "layer": "1",
+          "answer": "输入只有「你好」，无事实、无证据、无上游。可判定的只有一条：此处没有可研究内容，本层不产出实质答案。不替这句话编议题——编了就是把推断写成事实。此处未生，等实际内容进来再钉支点。",
+          "answer_sha": "9615b59196d929b7",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 4,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          },
+          "stop_reason": "",
+          "trace_id": "layer-1"
+        },
+        "both": {
+          "layer": "both",
+          "answer": "两个 view 指向同一空场，无可对撞的两端，此处未生。不替「你好」编议题。等实际内容进来再钉支点。",
+          "answer_sha": "2589db5cea77c942",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 1,
+            "suspensions": 0
+          },
+          "stop_reason": "",
+          "trace_id": "layer-both"
+        },
+        "all": {
+          "layer": "all",
+          "answer": "输入只有一句「你好」。没有事实、没有外部证据、没有上游内容，元层没有可对撞的两端：整体无从问局部「为何凑成我」，局部也无从问整体「你漏了什么」。两个 view 指向同一空场，& 不成立，因为撞不动的前提是先有东西可撞。此处未生。不替这句话编议题——编了就是把推断写成事实。等实际内容进来，再按「哪个局部还没被整体消化」重新切。",
+          "answer_sha": "c4e1d62bb6194c1e",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          },
+          "stop_reason": "",
+          "trace_id": "layer-all"
+        }
+      },
+      "subgoals": [],
+      "subgoal_n": 0,
+      "subgoal_signal": "missing",
+      "route_answer": {
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "policy": "",
+        "route_goal": "",
+        "answer": "直接回答：本层不产出实质答案：输入只有「你好」，没有事实、没有外部证据、没有上游内容，元层没有可对撞的整体与局部。此处未生。\n\n整合后的回答：\n- 两个 view 都指向同一件事：输入只有「你好」，没有事实、没有证据、没有上游，因此没有可对撞的两个已完成形状。它们不是两个可相撞的 view，而是对同一空场的两次确认。此处未生。\n\n已确定：\n- 暂无新增确定\n\n未判定/空白：\n- 它没有指向任何具体事，展开只能靠我替它编内容；保持到对方给出实际内容为止，状态：悬置\n\n保留张力：\n- 没有整体与局部的张力，没有可分离的子问题，元层未生成\n\n残余风险：\n- 把「此处未生」误读为拒绝回应，实际是等实际内容进来再钉支点\n- 对方可能期待寒暄式回应，本层按契约不给装饰性内容\n\n证伪条件：对方给出任何具体内容（一个问题、一段材料、一个待判的事），空场即被填上，本层即可开始整体与局部的对撞。",
+        "answer_sha": "6f1ec6a0e5a0d80f",
+        "answer_source": "v2_composer",
+        "answer_status": "v2_composed_unverified",
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "status": "partial_route",
+        "contract": {},
+        "audit": {
+          "schema": "dgtf.answer_contract_audit.v1",
+          "policy": "dialectic",
+          "groups": {
+            "整合后的回答": {
+              "ok": true,
+              "hit": "整合",
+              "keywords": [
+                "整合",
+                "整体",
+                "收束",
+                "归纳"
+              ]
+            },
+            "保留的张力/未判定": {
+              "ok": true,
+              "hit": "张力",
+              "keywords": [
+                "张力",
+                "悬置",
+                "未判定",
+                "未知"
+              ]
+            },
+            "残余风险": {
+              "ok": true,
+              "hit": "残余",
+              "keywords": [
+                "残余",
+                "风险",
+                "未交代"
+              ]
+            },
+            "证伪条件": {
+              "ok": true,
+              "hit": "证伪",
+              "keywords": [
+                "证伪",
+                "反例",
+                "推翻"
+              ]
+            }
+          },
+          "coverage": 1.0,
+          "missing": [],
+          "checked_chars": 393,
+          "note": "契约覆盖审计；不证明答案真实/正确"
+        },
+        "completed_at": "2026-11-09T04:52:49",
+        "trace_id": "route"
+      },
+      "convergence_answer": {},
+      "stop_answer": {},
+      "final": {
+        "answer": "直接回答：本层不产出实质答案：输入只有「你好」，没有事实、没有外部证据、没有上游内容，元层没有可对撞的整体与局部。此处未生。\n\n整合后的回答：\n- 两个 view 都指向同一件事：输入只有「你好」，没有事实、没有证据、没有上游，因此没有可对撞的两个已完成形状。它们不是两个可相撞的 view，而是对同一空场的两次确认。此处未生。\n\n已确定：\n- 暂无新增确定\n\n未判定/空白：\n- 它没有指向任何具体事，展开只能靠我替它编内容；保持到对方给出实际内容为止，状态：悬置\n\n保留张力：\n- 没有整体与局部的张力，没有可分离的子问题，元层未生成\n\n残余风险：\n- 把「此处未生」误读为拒绝回应，实际是等实际内容进来再钉支点\n- 对方可能期待寒暄式回应，本层按契约不给装饰性内容\n\n证伪条件：对方给出任何具体内容（一个问题、一段材料、一个待判的事），空场即被填上，本层即可开始整体与局部的对撞。",
+        "answer_sha": "6f1ec6a0e5a0d80f",
+        "answer_source": "v2_composer",
+        "answer_status": "v2_composed_unverified",
+        "answer_ready": false,
+        "answer_quality": "unverified"
+      },
+      "trace": [
+        {
+          "seq": 1,
+          "layer": null,
+          "action": "subgoal_signal",
+          "why": "oracle 未给出子目标；按当前层状态继续选择",
+          "at": "2026-11-09T04:52:49",
+          "n": 0,
+          "signal": "missing"
+        },
+        {
+          "seq": 2,
+          "layer": "0",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-09T04:52:49",
+          "answer_sha": "6575b10cec09c45e",
+          "counts": {
+            "candidates": 4,
+            "amps": 1,
+            "threads": 0,
+            "suspensions": 1
+          }
+        },
+        {
+          "seq": 3,
+          "layer": "1",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-09T04:52:49",
+          "answer_sha": "9615b59196d929b7",
+          "counts": {
+            "candidates": 4,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 4,
+          "layer": "both",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-09T04:52:49",
+          "answer_sha": "2589db5cea77c942",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 1,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 5,
+          "layer": "all",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-09T04:52:49",
+          "answer_sha": "c4e1d62bb6194c1e",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 6,
+          "layer": null,
+          "action": "route_answer",
+          "why": "最终路线答案",
+          "at": "2026-11-09T04:52:49",
+          "route": [
+            "0",
+            "1",
+            "both",
+            "all"
+          ],
+          "answer_sha": "6f1ec6a0e5a0d80f"
+        }
+      ],
+      "trace_n": 6,
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "built_at": "2026-11-09T04:52:49"
+    },
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "solve_decision": {},
+    "items": [],
+    "reviewer": "aL",
+    "label": "partial",
+    "comment": "",
+    "signed_at": "2026-11-09T07:39:47",
+    "artifact_trace": {},
+    "final_acceptance_packet_sha": "",
+    "final_acceptance_status": "",
+    "human_quality": "human_partial",
+    "human_ready": false,
+    "authority": "human_signoff",
+    "status": "signed",
+    "signer_type": "human",
+    "prev_hash": "933dbcdca968f25b55ac00cdc6025c4c4dac3464d8922f8d641ea58407c2e163",
+    "record_hash": "5d93123a2f779c284a1ac1a458f8fa9ca4999b4739698684cbb72d0b2bea0547",
+    "trusted_timestamp": {
+      "status": "rfc3161_verified",
+      "trusted": true,
+      "trust_scope": "public-tsa",
+      "provider": "rfc3161",
+      "hash": "5d93123a2f779c284a1ac1a458f8fa9ca4999b4739698684cbb72d0b2bea0547",
+      "timestamp_utc": "2026-11-08T23:39:48+00:00",
+      "tsa_url": "https://freetsa.org/tsr",
+      "tsa_cert_sha256": "8bfb0305bb64e2571ca507552ef3245cb1c2fee8728e0ff8689225081ea13467",
+      "chain_ok": true,
+      "chain_reason": "ok",
+      "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验",
+      "token": "MIISCQYJKoZIhvcNAQcCoIIR+jCCEfYCAQMxDzANBglghkgBZQMEAgMFADCCAYQGCyqGSIb3DQEJEAEEoIIBcwSCAW8wggFrAgEBBgQqAwQBMC8wCwYJYIZIAWUDBAIBBCCe2vk8oS6eIwPP3F6cRUoufJjBvR1s+OXwI4LvkIn55AIECdwHbhgPMjAyNjExMDgyMzM5NDhaAQH/oIIBE6SCAQ8wggELMREwDwYDVQQKDAhGcmVlIFRTQTEMMAoGA1UECwwDVFNBMXYwdAYDVQQNDG1UaGlzIGNlcnRpZmljYXRlIGRpZ2l0YWxseSBzaWducyBkb2N1bWVudHMgYW5kIHRpbWUgc3RhbXAgcmVxdWVzdHMgbWFkZSB1c2luZyB0aGUgZnJlZXRzYS5vcmcgb25saW5lIHNlcnZpY2VzMRgwFgYDVQQDDA93d3cuZnJlZXRzYS5vcmcxJDAiBgkqhkiG9w0BCQEWFWJ1c2lsZXphc0BtYWlsYm94Lm9yZzESMBAGA1UEBwwJV3VlcnpidXJnMQswCQYDVQQGEwJERTEPMA0GA1UECAwGQmF5ZXJuoIIOZzCCBmAwggRIoAMCAQICCQDC6YYWDajpzTANBgkqhkiG9w0BAQ0FADCBlTERMA8GA1UEChMIRnJlZSBUU0ExEDAOBgNVBAsTB1Jvb3QgQ0ExGDAWBgNVBAMTD3d3dy5mcmVldHNhLm9yZzEiMCAGCSqGSIb3DQEJARYTYnVzaWxlemFzQGdtYWlsLmNvbTESMBAGA1UEBxMJV3VlcnpidXJnMQ8wDQYDVQQIEwZCYXllcm4xCzAJBgNVBAYTAkRFMB4XDTI2MDIxNTE5NDQyMloXDTQwMDIwMjE5NDQyMlowggELMREwDwYDVQQKDAhGcmVlIFRTQTEMMAoGA1UECwwDVFNBMXYwdAYDVQQNDG1UaGlzIGNlcnRpZmljYXRlIGRpZ2l0YWxseSBzaWducyBkb2N1bWVudHMgYW5kIHRpbWUgc3RhbXAgcmVxdWVzdHMgbWFkZSB1c2luZyB0aGUgZnJlZXRzYS5vcmcgb25saW5lIHNlcnZpY2VzMRgwFgYDVQQDDA93d3cuZnJlZXRzYS5vcmcxJDAiBgkqhkiG9w0BCQEWFWJ1c2lsZXphc0BtYWlsYm94Lm9yZzESMBAGA1UEBwwJV3VlcnpidXJnMQswCQYDVQQGEwJERTEPMA0GA1UECAwGQmF5ZXJuMHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEohXhobLWy4cYsdKOFALpjUsB1FJTntwwb7PH2LOfNMAA1ufaKhkgsdeW6etU0pl5MC5tSVuPF52yy4sz+mbY3L7IVdx/bs9m0ud7IA14YNcC2yIQLa2gvnxwsrR3rlWro4IB5jCCAeIwCQYDVR0TBAIwADAdBgNVHQ4EFgQUFcC9JuvUXYLRXZMmMS/vcLKLRl4wHwYDVR0jBBgwFoAU+lUNjDRmUUNM9+ezp2yVr3rmpJcwCwYDVR0PBAQDAgbAMBYGA1UdJQEB/wQMMAoGCCsGAQUFBwMIMGwGCCsGAQUFBwEBBGAwXjAzBggrBgEFBQcwAoYnaHR0cDovL3d3dy5mcmVldHNhLm9yZy9maWxlcy9jYWNlcnQucGVtMCcGCCsGAQUFBzABhhtodHRwOi8vd3d3LmZyZWV0c2Eub3JnOjI1NjAwNwYDVR0fBDAwLjAsoCqgKIYmaHR0cDovL3d3dy5mcmVldHNhLm9yZy9jcmwvcm9vdF9jYS5jcmwwgcgGA1UdIASBwDCBvTCBugYDKwUIMIGyMDMGCCsGAQUFBwIBFidodHRwOi8vd3d3LmZyZWV0c2Eub3JnL2ZyZWV0c2FfY3BzLmh0bWwwMgYIKwYBBQUHAgEWJmh0dHA6Ly93d3cuZnJlZXRzYS5vcmcvZnJlZXRzYV9jcHMucGRmMEcGCCsGAQUFBwICMDsaOUZyZWVUU0EgdHJ1c3RlZCB0aW1lc3RhbXBpbmcgU29mdHdhcmUgYXMgYSBTZXJ2aWNlIChTYWFTKTANBgkqhkiG9w0BAQ0FAAOCAgEAazFUv2H53zK9M4mZ3rAVDqwzUazTYLdyIDDQ8DYcJeqClh1SIZWJzP+W6JY326WUwG6r8RyN87U9P7MMUDqk2reagSUQGP1R9Z/0+DPbg40rrt6n4dGR+Ty/RDaqFVuOIuTU/850Hr9jBlzgB8M/ZGcMM8/TBV+oWxoQalmvp5QKm+2O9ihc4995tTlR8VdlpeGA/X/dW2UxaVBBluCrW5JsaX/4hiD2n+Fh6aAVvzuhM6HzCmJc+Ml8hAYdMEUVcl5bS64/jBR6oXvj7DAZZav3QmjuFvxfgLhxJbu2lGFjAEnpaYVgCYlLDTK+RwKHgkkoIpan9QkqFgvpOnuN9+BcpviMuHLDHsfjxuK0nalyVUPgFhHUWo0jyoe8g36TZHZzusqkCf7UnddV0OXC9DPY1rgg9cx5YAPrvkdnK8t8qNt4w+6kxi4WalL1wslooB99P0P0V44w8K3OAyYkPoEWNBYXU2Kpb4DAT6+C3CSpzZLIr3Y/pG8+21Um6wQM0YmsyvZfONf+VzLT/Qbw9ISgqUBbz/T0oAgvBEJyqoEntuhUiQWgEHAOU5yvDReI5GxJQcX/88oez9yIx7KN+Y7YFFg9f4rYPQSVm2FMCeLXyC6QdhdMG5NRnGQwg2aMlt1397awKc/2Xfd4Bd46HPR4fURb3ikc1kO3XVLd3oEwggf/MIIF56ADAgECAgkAwemGFg2o6YAwDQYJKoZIhvcNAQENBQAwgZUxETAPBgNVBAoTCEZyZWUgVFNBMRAwDgYDVQQLEwdSb290IENBMRgwFgYDVQQDEw93d3cuZnJlZXRzYS5vcmcxIjAgBgkqhkiG9w0BCQEWE2J1c2lsZXphc0BnbWFpbC5jb20xEjAQBgNVBAcTCVd1ZXJ6YnVyZzEPMA0GA1UECBMGQmF5ZXJuMQswCQYDVQQGEwJERTAeFw0xNjAzMTMwMTUyMTNaFw00MTAzMDcwMTUyMTNaMIGVMREwDwYDVQQKEwhGcmVlIFRTQTEQMA4GA1UECxMHUm9vdCBDQTEYMBYGA1UEAxMPd3d3LmZyZWV0c2Eub3JnMSIwIAYJKoZIhvcNAQkBFhNidXNpbGV6YXNAZ21haWwuY29tMRIwEAYDVQQHEwlXdWVyemJ1cmcxDzANBgNVBAgTBkJheWVybjELMAkGA1UEBhMCREUwggIiMA0GCSqGSIb3DQEBAQUAA4ICDwAwggIKAoICAQC2Ao4OMDLxERDZZM2pS50CeOGUKukTqqWZB82ml5OZW9msfjO62f43BNocAamNIa/j9ZGlnXBncFFnmY9QFnIuCrRish9DkXHSz8xFk/NzWveUpasxH2wBDHiY3jPXXEUQ7nb0vR0UmM8X0wPwal3Z95bMbKm2V6Vv4+pP77585rahjT41owzuX/Fw0c85ozPT/aiWTSLbaFsp5WG+iQ8KqEWHOy6Eqyarg5/+j63p0juzHmHSc8ybiAZJGF+r7PoFNGAKupAbYU4uhUWC3qIib8Gc199SvtUNh3fNmYjAU6P8fcMoegaKT/ErcTzZgDZm6VU4VFb/OPgCmM9rk4VukiR3SmbPHN0Rwvjv2FID10WLJWZLE+1jnN7U/4ET1sxTU9JylHPDwwcVfHIqpbXdC/stbDixuTdJyIHsYAJtCJUbOCS9cbrLzkc669Y28LkYtKLI/0aU8HRXry1vHPglVNF3D9ef9dMU3NEEzdyryUE4BW388Bfn64Vy/VL3AUTxiNoF9YI/WN0GKX5zh77S13LBPagmZgEEX+QS3XCYbAyYe6c0S5A3OHUW0ljniFtR+JaLfyYBITvEy0yF+P8LhK9qmIM3zfuBho9+zzHcpnFtfsLdgCwWcmKeXABSyzV90pqvxD9hWzsf+dThzgjHHHPh/rt9xWozYhMp6e1sIwIDAQABo4ICTjCCAkowDAYDVR0TBAUwAwEB/zAOBgNVHQ8BAf8EBAMCAcYwHQYDVR0OBBYEFPpVDYw0ZlFDTPfns6dsla965qSXMIHKBgNVHSMEgcIwgb+AFPpVDYw0ZlFDTPfns6dsla965qSXoYGbpIGYMIGVMREwDwYDVQQKEwhGcmVlIFRTQTEQMA4GA1UECxMHUm9vdCBDQTEYMBYGA1UEAxMPd3d3LmZyZWV0c2Eub3JnMSIwIAYJKoZIhvcNAQkBFhNidXNpbGV6YXNAZ21haWwuY29tMRIwEAYDVQQHEwlXdWVyemJ1cmcxDzANBgNVBAgTBkJheWVybjELMAkGA1UEBhMCREWCCQDB6YYWDajpgDAzBgNVHR8ELDAqMCigJqAkhiJodHRwOi8vd3d3LmZyZWV0c2Eub3JnL3Jvb3RfY2EuY3JsMIHPBgNVHSAEgccwgcQwgcEGCisGAQQBgfIkAQEwgbIwMwYIKwYBBQUHAgEWJ2h0dHA6Ly93d3cuZnJlZXRzYS5vcmcvZnJlZXRzYV9jcHMuaHRtbDAyBggrBgEFBQcCARYmaHR0cDovL3d3dy5mcmVldHNhLm9yZy9mcmVldHNhX2Nwcy5wZGYwRwYIKwYBBQUHAgIwOxo5RnJlZVRTQSB0cnVzdGVkIHRpbWVzdGFtcGluZyBTb2Z0d2FyZSBhcyBhIFNlcnZpY2UgKFNhYVMpMDcGCCsGAQUFBwEBBCswKTAnBggrBgEFBQcwAYYbaHR0cDovL3d3dy5mcmVldHNhLm9yZzoyNTYwMA0GCSqGSIb3DQEBDQUAA4ICAQBor36/k4Vi70zrO1gL4vr2zDWiZ3KWLz2VkB+lYwyH0JGYmEzooGoz+KnCgu2fHLEaxsI+FxCO5O/Ob7KU3pXBMyYiVXJVIsphlx1KO394JQ37jUruwPsZWbFkEAUgucEOZMYmYuStTQq64imPyUj8Tpno2ea4/b5EBBIex8FCLqyyydcyjgc5bmC087uAOtSlVcgP77U/hed2SgqftK/DmfTNL1+/WHEFxggc89BTN7a7fRsBC3SfSIjJEvNpa6G2kC13t9/ARsBKDMHsT40YXi2lXft7wqIDbGIZJGpPmd27bx+Ck5jzuAPcCtkNy1m+9MJ8d0BLmQQ7eCcYZ5kRUsOZ8Sy/xMYlrcCWNVrkTjQhAOxRelAuLwb5QLjUNZm7wRVPiudhoLDVVftKE5HU80IK+NvxLy1925133OFTeAQHSvF15PLW1Vs0tdb33L3TFzCvVkgNTAz/FD+eg7wVGGbQug8LvcR/4nhkF2u9bBq4XfMl7fd3iJvERxvz+nPlbMWR6LFgzaeweGoewErDsk+i4o1dGeXkgATV4WaoPILsb9VPs4Xrr3EzqFtS3kbbUkThw0ro025xL5/ODUk9fT7dWGxhmOPsPm6WNG9BesnyIeCv8zqPagse9MAjYwt2raqNkUM4JezEHEmluYsYHH2jDpl6uVTHPCzYBa/amTGCAeswggHnAgEBMIGjMIGVMREwDwYDVQQKEwhGcmVlIFRTQTEQMA4GA1UECxMHUm9vdCBDQTEYMBYGA1UEAxMPd3d3LmZyZWV0c2Eub3JnMSIwIAYJKoZIhvcNAQkBFhNidXNpbGV6YXNAZ21haWwuY29tMRIwEAYDVQQHEwlXdWVyemJ1cmcxDzANBgNVBAgTBkJheWVybjELMAkGA1UEBhMCREUCCQDC6YYWDajpzTANBglghkgBZQMEAgMFAKCBuDAaBgkqhkiG9w0BCQMxDQYLKoZIhvcNAQkQAQQwHAYJKoZIhvcNAQkFMQ8XDTI2MTEwODIzMzk0OFowKwYLKoZIhvcNAQkQAgwxHDAaMBgwFgQUSB/VPFNNOEGAwChlGaA2+YhUR2YwTwYJKoZIhvcNAQkEMUIEQC+wVrMgO3K8JgVZRY/OMhcpKixRNvsI67D+bfabxz1q5g/GXT6Ovr8ND1MYbneXSCrUwZczF/YeDJRb+uz9srgwCgYIKoZIzj0EAwQEZjBkAjBZx+3Xy4Fj7TIzh0GA+zF7SoAWRSERUs/Qz1hqbeLvWCMXLLJKxEkby/dYYPeVJJgCMHEGLNiADNAHxryBfCbpSXjo5xlJzb6CjEkA16smBq2amnBY7kojuxHpIY35wXK/WQ=="
+    },
+    "signature": {
+      "alg": "ed25519-human",
+      "key_id": "cdaf44bdf79f462f",
+      "reviewer_hash": "0ee102f67c209e6c",
+      "public_key": "3rvX64H4Wd4IxUu/YYxttbRvDm9yL9nEhpUG4Jw+tOM=",
+      "value": "E9AMHL41QWpi3WNEctyRHl2dlglp9kiXvwf7qYC1icVTzZgjL9XDk00MsqBLtC8r3mEfZsFqQeK+gRkC0bjeCw=="
+    }
+  },
+  {
+    "schema": "dgtf.human_signoff.v1",
+    "run_id": "20261109_044908",
+    "answer_sha": "73d93834a67c2e5c",
+    "answer_excerpt": "直接回答：「你好」是一句招呼，不是待答题目；它先是一个处境：有人在门口，还没说要什么。；这声招呼是关于什么的：是开场、是试探、是误发、还是把这里当成可以说话的地方——都还没显形。；「你好」之后本来该有下一句，现在没有；缺口在下一句，不在这一句。；把招呼当问题处理，会立刻逼出一个假任务；先允许它只是招呼。；输入只有「你好」两个字，没有可指认的实质问题内容；此处未生。\n\n整合后的回答：\n- 与直接回答一致，不重复。\n\n已确定：\n- 暂无新增确定\n\n未判定/空白：\n- 第一圈就追问会把未成形的意图钉成题目；保持到本轮结束，状态：放开\n- 输入无内容可摊，强行展开就是凑数；保持到下一圈用户给出实质问题为止，状态：悬置中\n- 两圈下来仍无任何依据，补意图就是编；保持到用户给出实质内容为止，状态：悬置中\n- 上一圈已定不追问，本圈不改；追问会把未成形意图钉成题目，状态：放开\n- 追问会把未成形的意图钉成题目；保持到本轮结束，状态：放开\n\n保留张力：\n- 暂无\n\n残余风险：\n- 尚无外部证据闭环，结论仍可能被新证据推翻\n\n证伪条件：若出现与当前直接回答相矛盾的可观察证据，或关键未判定项被证实，本回答应被推翻。",
+    "answer_summary": {
+      "answer": "直接回答：「你好」是一句招呼，不是待答题目；它先是一个处境：有人在门口，还没说要什么。；这声招呼是关于什么的：是开场、是试探、是误发、还是把这里当成可以说话的地方——都还没显形。；「你好」之后本来该有下一句，现在没有；缺口在下一句，不在这一句。；把招呼当问题处理，会立刻逼出一个假任务；先允许它只是招呼。；输入只有「你好」两个字，没有可指认的实质问题内容；此处未生。\n\n整合后的回答：\n- 与直接回答一致，不重复。\n\n已确定：\n- 暂无新增确定\n\n未判定/空白：\n- 第一圈就追问会把未成形的意图钉成题目；保持到本轮结束，状态：放开\n- 输入无内容可摊，强行展开就是凑数；保持到下一圈用户给出实质问题为止，状态：悬置中\n- 两圈下来仍无任何依据，补意图就是编；保持到用户给出实质内容为止，状态：悬置中\n- 上一圈已定不追问，本圈不改；追问会把未成形意图钉成题目，状态：放开\n- 追问会把未成形的意图钉成题目；保持到本轮结束，状态：放开\n\n保留张力：\n- 暂无\n\n残余风险：\n- 尚无外部证据闭环，结论仍可能被新证据推翻\n\n证伪条件：若出现与当前直接回答相矛盾的可观察证据，或关键未判定项被证实，本回答应被推翻。",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "answer_source": "v2_composer",
+      "answer_status": "v2_composed_unverified",
+      "answer_contract": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "groups": {
+          "整合后的回答": {
+            "ok": true,
+            "hit": "整合",
+            "keywords": [
+              "整合",
+              "整体",
+              "收束",
+              "归纳"
+            ]
+          },
+          "保留的张力/未判定": {
+            "ok": true,
+            "hit": "张力",
+            "keywords": [
+              "张力",
+              "悬置",
+              "未判定",
+              "未知"
+            ]
+          },
+          "残余风险": {
+            "ok": true,
+            "hit": "残余",
+            "keywords": [
+              "残余",
+              "风险",
+              "未交代"
+            ]
+          },
+          "证伪条件": {
+            "ok": true,
+            "hit": "证伪",
+            "keywords": [
+              "证伪",
+              "反例",
+              "推翻"
+            ]
+          }
+        },
+        "coverage": 1.0,
+        "missing": [],
+        "checked_chars": 505,
+        "note": "契约覆盖审计；不证明答案真实/正确"
+      }
+    },
+    "answer_source": "v2_composer",
+    "answer_status": "v2_composed_unverified",
+    "answer_quality": "unverified",
+    "answer_contract": {
+      "schema": "dgtf.answer_contract_audit.v1",
+      "policy": "dialectic",
+      "groups": {
+        "整合后的回答": {
+          "ok": true,
+          "hit": "整合",
+          "keywords": [
+            "整合",
+            "整体",
+            "收束",
+            "归纳"
+          ]
+        },
+        "保留的张力/未判定": {
+          "ok": true,
+          "hit": "张力",
+          "keywords": [
+            "张力",
+            "悬置",
+            "未判定",
+            "未知"
+          ]
+        },
+        "残余风险": {
+          "ok": true,
+          "hit": "残余",
+          "keywords": [
+            "残余",
+            "风险",
+            "未交代"
+          ]
+        },
+        "证伪条件": {
+          "ok": true,
+          "hit": "证伪",
+          "keywords": [
+            "证伪",
+            "反例",
+            "推翻"
+          ]
+        }
+      },
+      "coverage": 1.0,
+      "missing": [],
+      "checked_chars": 505,
+      "note": "契约覆盖审计；不证明答案真实/正确"
+    },
+    "answer_hierarchy": {
+      "schema": "dgtf.answer_hierarchy.v1",
+      "levels": [
+        "sublayer",
+        "subgoal",
+        "route",
+        "convergence",
+        "stop"
+      ],
+      "sublayers": {
+        "0": {
+          "layer": "0",
+          "answer": "看到什么：三轮输入都是「你好」，事实、外部证据、上游池三栏全空。能指认的只有一条：没有可深入的料。\n\n哪些还没看清：它是开场还是问题本身，三轮未定（&）；下一句会不会来，不知道。\n\n我决定不碰什么、为什么、多久、状态：不追问「你想问什么」，追问会把未成形意图钉成题目，保持到本轮结束，状态放开；不对「你好」做实质解读或补意图，无据可依，保持到用户给出实质内容，状态悬置中。\n\n与问题相处的姿态：它现在只是招呼。收束轮能定的就这一条，其余此处未生。",
+          "answer_sha": "c93bd18876eb2a4f",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 30,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 10
+          },
+          "stop_reason": "",
+          "trace_id": "layer-0"
+        },
+        "1": {
+          "layer": "1",
+          "answer": "三轮输入都是「你好」，事实、外部证据、上游池三栏全空。能定的只有一条：当前输入是招呼，不含命题、不含待答疑问、不含数据，没有可深入的料。未定的是它算开场还是问题本身，缺的是用户后续实质内容，不是分析深度。不追问「你想问什么」，不补意图——追问会把未成形意图钉成题目，补意图是把推断写成事实。其余此处未生。",
+          "answer_sha": "2245ed80c17035e1",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 22,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          },
+          "stop_reason": "",
+          "trace_id": "layer-1"
+        }
+      },
+      "subgoals": [],
+      "subgoal_n": 0,
+      "subgoal_signal": "missing",
+      "route_answer": {
+        "route": [
+          "0",
+          "1"
+        ],
+        "policy": "",
+        "route_goal": "",
+        "answer": "直接回答：「你好」是一句招呼，不是待答题目；它先是一个处境：有人在门口，还没说要什么。；这声招呼是关于什么的：是开场、是试探、是误发、还是把这里当成可以说话的地方——都还没显形。；「你好」之后本来该有下一句，现在没有；缺口在下一句，不在这一句。；把招呼当问题处理，会立刻逼出一个假任务；先允许它只是招呼。；输入只有「你好」两个字，没有可指认的实质问题内容；此处未生。\n\n整合后的回答：\n- 与直接回答一致，不重复。\n\n已确定：\n- 暂无新增确定\n\n未判定/空白：\n- 第一圈就追问会把未成形的意图钉成题目；保持到本轮结束，状态：放开\n- 输入无内容可摊，强行展开就是凑数；保持到下一圈用户给出实质问题为止，状态：悬置中\n- 两圈下来仍无任何依据，补意图就是编；保持到用户给出实质内容为止，状态：悬置中\n- 上一圈已定不追问，本圈不改；追问会把未成形意图钉成题目，状态：放开\n- 追问会把未成形的意图钉成题目；保持到本轮结束，状态：放开\n\n保留张力：\n- 暂无\n\n残余风险：\n- 尚无外部证据闭环，结论仍可能被新证据推翻\n\n证伪条件：若出现与当前直接回答相矛盾的可观察证据，或关键未判定项被证实，本回答应被推翻。",
+        "answer_sha": "d82bd557e948f354",
+        "answer_source": "v2_composer",
+        "answer_status": "v2_composed_unverified",
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "status": "partial_route",
+        "contract": {},
+        "audit": {
+          "schema": "dgtf.answer_contract_audit.v1",
+          "policy": "dialectic",
+          "groups": {
+            "整合后的回答": {
+              "ok": true,
+              "hit": "整合",
+              "keywords": [
+                "整合",
+                "整体",
+                "收束",
+                "归纳"
+              ]
+            },
+            "保留的张力/未判定": {
+              "ok": true,
+              "hit": "张力",
+              "keywords": [
+                "张力",
+                "悬置",
+                "未判定",
+                "未知"
+              ]
+            },
+            "残余风险": {
+              "ok": true,
+              "hit": "残余",
+              "keywords": [
+                "残余",
+                "风险",
+                "未交代"
+              ]
+            },
+            "证伪条件": {
+              "ok": true,
+              "hit": "证伪",
+              "keywords": [
+                "证伪",
+                "反例",
+                "推翻"
+              ]
+            }
+          },
+          "coverage": 1.0,
+          "missing": [],
+          "checked_chars": 505,
+          "note": "契约覆盖审计；不证明答案真实/正确"
+        },
+        "completed_at": "2026-11-09T04:49:53",
+        "trace_id": "route"
+      },
+      "convergence_answer": {},
+      "stop_answer": {},
+      "final": {
+        "answer": "直接回答：「你好」是一句招呼，不是待答题目；它先是一个处境：有人在门口，还没说要什么。；这声招呼是关于什么的：是开场、是试探、是误发、还是把这里当成可以说话的地方——都还没显形。；「你好」之后本来该有下一句，现在没有；缺口在下一句，不在这一句。；把招呼当问题处理，会立刻逼出一个假任务；先允许它只是招呼。；输入只有「你好」两个字，没有可指认的实质问题内容；此处未生。\n\n整合后的回答：\n- 与直接回答一致，不重复。\n\n已确定：\n- 暂无新增确定\n\n未判定/空白：\n- 第一圈就追问会把未成形的意图钉成题目；保持到本轮结束，状态：放开\n- 输入无内容可摊，强行展开就是凑数；保持到下一圈用户给出实质问题为止，状态：悬置中\n- 两圈下来仍无任何依据，补意图就是编；保持到用户给出实质内容为止，状态：悬置中\n- 上一圈已定不追问，本圈不改；追问会把未成形意图钉成题目，状态：放开\n- 追问会把未成形的意图钉成题目；保持到本轮结束，状态：放开\n\n保留张力：\n- 暂无\n\n残余风险：\n- 尚无外部证据闭环，结论仍可能被新证据推翻\n\n证伪条件：若出现与当前直接回答相矛盾的可观察证据，或关键未判定项被证实，本回答应被推翻。",
+        "answer_sha": "d82bd557e948f354",
+        "answer_source": "v2_composer",
+        "answer_status": "v2_composed_unverified",
+        "answer_ready": false,
+        "answer_quality": "unverified"
+      },
+      "trace": [
+        {
+          "seq": 1,
+          "layer": null,
+          "action": "subgoal_signal",
+          "why": "oracle 未给出子目标；按当前层状态继续选择",
+          "at": "2026-11-09T04:49:53",
+          "n": 0,
+          "signal": "missing"
+        },
+        {
+          "seq": 2,
+          "layer": "0",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-09T04:49:53",
+          "answer_sha": "c93bd18876eb2a4f",
+          "counts": {
+            "candidates": 30,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 10
+          }
+        },
+        {
+          "seq": 3,
+          "layer": "1",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-09T04:49:53",
+          "answer_sha": "2245ed80c17035e1",
+          "counts": {
+            "candidates": 22,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 4,
+          "layer": null,
+          "action": "route_answer",
+          "why": "最终路线答案",
+          "at": "2026-11-09T04:49:53",
+          "route": [
+            "0",
+            "1"
+          ],
+          "answer_sha": "d82bd557e948f354"
+        }
+      ],
+      "trace_n": 4,
+      "route": [
+        "0",
+        "1"
+      ],
+      "built_at": "2026-11-09T04:49:53"
+    },
+    "route": [
+      "0",
+      "1"
+    ],
+    "solve_decision": {},
+    "items": [],
+    "reviewer": "aL",
+    "label": "partial",
+    "comment": "",
+    "signed_at": "2026-11-09T07:40:08",
+    "artifact_trace": {},
+    "final_acceptance_packet_sha": "",
+    "final_acceptance_status": "",
+    "human_quality": "human_partial",
+    "human_ready": false,
+    "authority": "human_signoff",
+    "status": "signed",
+    "signer_type": "human",
+    "prev_hash": "5d93123a2f779c284a1ac1a458f8fa9ca4999b4739698684cbb72d0b2bea0547",
+    "record_hash": "ec07d5a7343fd61f21580e5d0b8a0e989194faeece2a9a2f93e6a726ae07a188",
+    "trusted_timestamp": {
+      "status": "rfc3161_verified",
+      "trusted": true,
+      "trust_scope": "public-tsa",
+      "provider": "rfc3161",
+      "hash": "ec07d5a7343fd61f21580e5d0b8a0e989194faeece2a9a2f93e6a726ae07a188",
+      "timestamp_utc": "2026-11-08T23:40:09+00:00",
+      "tsa_url": "https://freetsa.org/tsr",
+      "tsa_cert_sha256": "8bfb0305bb64e2571ca507552ef3245cb1c2fee8728e0ff8689225081ea13467",
+      "chain_ok": true,
+      "chain_reason": "ok",
+      "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验",
+      "token": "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"
+    },
+    "signature": {
+      "alg": "ed25519-human",
+      "key_id": "cdaf44bdf79f462f",
+      "reviewer_hash": "0ee102f67c209e6c",
+      "public_key": "3rvX64H4Wd4IxUu/YYxttbRvDm9yL9nEhpUG4Jw+tOM=",
+      "value": "FDsS1pSLe5m8y7t7PClV4KXvko38roJ1DWfuDNVgm7eoF7h8ZWn0RrvxtiwjpqFH//B9QuoyN07pJEchzaBCDg=="
+    }
+  },
+  {
+    "schema": "dgtf.human_signoff.v1",
+    "run_id": "20261109_041728",
+    "answer_sha": "eb3d3be86c0eae0f",
+    "answer_excerpt": "直接回答：本轮只能定分类动作，不能给具体调整方案：把单年与长期均值、承诺与执行、阈值叙事与过冲管理、减缓与适应及损失损害四条分开，并先剔除把相关当因果。全链路端点（起止在哪、算到哪一步为止）撞不动，是 &；指标、基线、时空边界、政策工具与代价的对应是线头。具体调整方案此处未生。\n\n整合后的回答：\n- 这一问走到收束，能定的只有分类动作，撞不出任何具体调整方案。两个已完成的形状——[0]的“先让它还是处境”与[1]的“四条必须分开”——正面相撞后，没有生出第三者：前者要求不钉成待答题目，后者已经把问题钉成四组待分的类别。这不是折中能解决的，因为两者对“这一问现在是什么”的判断不同。\n\n已确定：\n- 暂无新增确定\n\n未判定/空白：\n- 缺指标、基线、时空边界与政策工具清单，给出即编造\n- 需观测与归因证据支撑，本层无据，不碰；保持至有数据进入；状态：悬置\n- 涉及分配判断与国别数据，超出本层可核实范围，不碰；状态：悬置\n\n保留张力：\n- 上游自己承认端点“撞不动”（&），指标、基线、时空边界、政策工具与代价对应全是“线头”\n- ## 五、标出撞不动的地方（&）\n- **结论：以下三处对撞撞不动，标为&\n- **&1：三条候选链（承诺-执行链、排放-升温链、治理工具-效果链）之间的选择，无法从本层逻辑中推出\n- 上游[0]说端点“撞不动”，对撞之后这个判断没有被推翻，只是被细化为“三条链的选择撞不动”\n- **&2：政策工具与代价对应这根线头的“产出条件未明确”状态，无法通过对撞消除\n\n残余风险：\n- 四条分类若被当成结论，会掩盖方案层仍为空\n- 全链路端点未定，任何后续指标选择都可能选错边界\n- 无观测与归因证据时，方案讨论容易滑回阈值叙事\n\n证伪条件：有官方观测或同行评审数据进入，能给出具体指标、基线、时空边界，并能把政策工具与代价对应起来；或全链路端点被明确划定，使 & 转",
+    "answer_summary": {
+      "answer": "直接回答：本轮只能定分类动作，不能给具体调整方案：把单年与长期均值、承诺与执行、阈值叙事与过冲管理、减缓与适应及损失损害四条分开，并先剔除把相关当因果。全链路端点（起止在哪、算到哪一步为止）撞不动，是 &；指标、基线、时空边界、政策工具与代价的对应是线头。具体调整方案此处未生。\n\n整合后的回答：\n- 这一问走到收束，能定的只有分类动作，撞不出任何具体调整方案。两个已完成的形状——[0]的“先让它还是处境”与[1]的“四条必须分开”——正面相撞后，没有生出第三者：前者要求不钉成待答题目，后者已经把问题钉成四组待分的类别。这不是折中能解决的，因为两者对“这一问现在是什么”的判断不同。\n\n已确定：\n- 暂无新增确定\n\n未判定/空白：\n- 缺指标、基线、时空边界与政策工具清单，给出即编造\n- 需观测与归因证据支撑，本层无据，不碰；保持至有数据进入；状态：悬置\n- 涉及分配判断与国别数据，超出本层可核实范围，不碰；状态：悬置\n\n保留张力：\n- 上游自己承认端点“撞不动”（&），指标、基线、时空边界、政策工具与代价对应全是“线头”\n- ## 五、标出撞不动的地方（&）\n- **结论：以下三处对撞撞不动，标为&\n- **&1：三条候选链（承诺-执行链、排放-升温链、治理工具-效果链）之间的选择，无法从本层逻辑中推出\n- 上游[0]说端点“撞不动”，对撞之后这个判断没有被推翻，只是被细化为“三条链的选择撞不动”\n- **&2：政策工具与代价对应这根线头的“产出条件未明确”状态，无法通过对撞消除\n\n残余风险：\n- 四条分类若被当成结论，会掩盖方案层仍为空\n- 全链路端点未定，任何后续指标选择都可能选错边界\n- 无观测与归因证据时，方案讨论容易滑回阈值叙事\n\n证伪条件：有官方观测或同行评审数据进入，能给出具体指标、基线、时空边界，并能把政策工具与代价对应起来；或全链路端点被明确划定，使 & 转为可讨论的边界问题。",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "answer_source": "v2_composer",
+      "answer_status": "v2_composed_unverified",
+      "answer_contract": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "groups": {
+          "整合后的回答": {
+            "ok": true,
+            "hit": "整合",
+            "keywords": [
+              "整合",
+              "整体",
+              "收束",
+              "归纳"
+            ]
+          },
+          "保留的张力/未判定": {
+            "ok": true,
+            "hit": "张力",
+            "keywords": [
+              "张力",
+              "悬置",
+              "未判定",
+              "未知"
+            ]
+          },
+          "残余风险": {
+            "ok": true,
+            "hit": "残余",
+            "keywords": [
+              "残余",
+              "风险",
+              "未交代"
+            ]
+          },
+          "证伪条件": {
+            "ok": true,
+            "hit": "证伪",
+            "keywords": [
+              "证伪",
+              "反例",
+              "推翻"
+            ]
+          }
+        },
+        "coverage": 1.0,
+        "missing": [],
+        "checked_chars": 810,
+        "note": "契约覆盖审计；不证明答案真实/正确"
+      }
+    },
+    "answer_source": "v2_composer",
+    "answer_status": "v2_composed_unverified",
+    "answer_quality": "unverified",
+    "answer_contract": {
+      "schema": "dgtf.answer_contract_audit.v1",
+      "policy": "dialectic",
+      "groups": {
+        "整合后的回答": {
+          "ok": true,
+          "hit": "整合",
+          "keywords": [
+            "整合",
+            "整体",
+            "收束",
+            "归纳"
+          ]
+        },
+        "保留的张力/未判定": {
+          "ok": true,
+          "hit": "张力",
+          "keywords": [
+            "张力",
+            "悬置",
+            "未判定",
+            "未知"
+          ]
+        },
+        "残余风险": {
+          "ok": true,
+          "hit": "残余",
+          "keywords": [
+            "残余",
+            "风险",
+            "未交代"
+          ]
+        },
+        "证伪条件": {
+          "ok": true,
+          "hit": "证伪",
+          "keywords": [
+            "证伪",
+            "反例",
+            "推翻"
+          ]
+        }
+      },
+      "coverage": 1.0,
+      "missing": [],
+      "checked_chars": 810,
+      "note": "契约覆盖审计；不证明答案真实/正确"
+    },
+    "answer_hierarchy": {
+      "schema": "dgtf.answer_hierarchy.v1",
+      "levels": [
+        "sublayer",
+        "subgoal",
+        "route",
+        "convergence",
+        "stop"
+      ],
+      "sublayers": {
+        "0": {
+          "layer": "0",
+          "answer": "看到什么：这一问目前只有骨架——链路未定、指标未定、证据未进。已显形的是几条必须先分开的东西：单年与长期均值、承诺与执行、阈值叙事与过冲管理、适应与损失损害；以及一条须先剔除的误判（相关当因果）。哪些还没看清：全链路的起止端点（& 撞不动）；哪条指标、哪条基线、哪段时空边界（线头）；政策工具与代价的对应（线头）。我决定不碰什么、为什么、多久、状态：不碰具体阈值年份与代价分配测算，因本层无观测与归因证据，保持到有数据进入，状态悬置。与问题相处的姿态：先让它还是处境，不钉成待答题目；此处未生的是任何具体调整方案。",
+          "answer_sha": "caf9abc2a469f4b5",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 13,
+            "amps": 3,
+            "threads": 0,
+            "suspensions": 3
+          },
+          "stop_reason": "",
+          "trace_id": "layer-0"
+        },
+        "1": {
+          "layer": "1",
+          "answer": "本层能定的只有分类动作：单年与长期均值、承诺与执行、阈值叙事与过冲管理、减缓与适应及损失损害，四条必须分开，并先剔除相关当因果。全链路端点撞不动（&），指标、基线、时空边界与政策工具代价对应均为线头。具体调整方案此处未生；阈值年份与代价分配测算主动悬置，等数据进入。",
+          "answer_sha": "7a1786be6d1caff1",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 10,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          },
+          "stop_reason": "",
+          "trace_id": "layer-1"
+        },
+        "both": {
+          "layer": "both",
+          "answer": "收束：只定分类动作，四条分开、剔除相关当因果；具体调整方案此处未生；阈值年份与代价测算悬置；全链路端点是 &；[0]与[1]在“是否已钉成待答题目”上正面相撞，未生第三者。",
+          "answer_sha": "758d164ef2e9982c",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 4,
+            "suspensions": 0
+          },
+          "stop_reason": "",
+          "trace_id": "layer-both"
+        },
+        "all": {
+          "layer": "all",
+          "answer": "本层只落一件事：四条必须分开——单年与长期均值、承诺与执行、阈值叙事与过冲管理、减缓与适应及损失损害；并先剔除相关当因果。全链路端点撞不动，记为 &；指标、基线、时空边界、工具与代价对应是线头。具体调整方案此处未生，不凑。",
+          "answer_sha": "56cc54d5c98f5983",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          },
+          "stop_reason": "",
+          "trace_id": "layer-all"
+        }
+      },
+      "subgoals": [],
+      "subgoal_n": 0,
+      "subgoal_signal": "missing",
+      "route_answer": {
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "policy": "",
+        "route_goal": "",
+        "answer": "直接回答：本轮只能定分类动作，不能给具体调整方案：把单年与长期均值、承诺与执行、阈值叙事与过冲管理、减缓与适应及损失损害四条分开，并先剔除把相关当因果。全链路端点（起止在哪、算到哪一步为止）撞不动，是 &；指标、基线、时空边界、政策工具与代价的对应是线头。具体调整方案此处未生。\n\n整合后的回答：\n- 这一问走到收束，能定的只有分类动作，撞不出任何具体调整方案。两个已完成的形状——[0]的“先让它还是处境”与[1]的“四条必须分开”——正面相撞后，没有生出第三者：前者要求不钉成待答题目，后者已经把问题钉成四组待分的类别。这不是折中能解决的，因为两者对“这一问现在是什么”的判断不同。\n\n已确定：\n- 暂无新增确定\n\n未判定/空白：\n- 缺指标、基线、时空边界与政策工具清单，给出即编造\n- 需观测与归因证据支撑，本层无据，不碰；保持至有数据进入；状态：悬置\n- 涉及分配判断与国别数据，超出本层可核实范围，不碰；状态：悬置\n\n保留张力：\n- 上游自己承认端点“撞不动”（&），指标、基线、时空边界、政策工具与代价对应全是“线头”\n- ## 五、标出撞不动的地方（&）\n- **结论：以下三处对撞撞不动，标为&\n- **&1：三条候选链（承诺-执行链、排放-升温链、治理工具-效果链）之间的选择，无法从本层逻辑中推出\n- 上游[0]说端点“撞不动”，对撞之后这个判断没有被推翻，只是被细化为“三条链的选择撞不动”\n- **&2：政策工具与代价对应这根线头的“产出条件未明确”状态，无法通过对撞消除\n\n残余风险：\n- 四条分类若被当成结论，会掩盖方案层仍为空\n- 全链路端点未定，任何后续指标选择都可能选错边界\n- 无观测与归因证据时，方案讨论容易滑回阈值叙事\n\n证伪条件：有官方观测或同行评审数据进入，能给出具体指标、基线、时空边界，并能把政策工具与代价对应起来；或全链路端点被明确划定，使 & 转为可讨论的边界问题。",
+        "answer_sha": "eaebfe763fa645df",
+        "answer_source": "v2_composer",
+        "answer_status": "v2_composed_unverified",
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "status": "partial_route",
+        "contract": {},
+        "audit": {
+          "schema": "dgtf.answer_contract_audit.v1",
+          "policy": "dialectic",
+          "groups": {
+            "整合后的回答": {
+              "ok": true,
+              "hit": "整合",
+              "keywords": [
+                "整合",
+                "整体",
+                "收束",
+                "归纳"
+              ]
+            },
+            "保留的张力/未判定": {
+              "ok": true,
+              "hit": "张力",
+              "keywords": [
+                "张力",
+                "悬置",
+                "未判定",
+                "未知"
+              ]
+            },
+            "残余风险": {
+              "ok": true,
+              "hit": "残余",
+              "keywords": [
+                "残余",
+                "风险",
+                "未交代"
+              ]
+            },
+            "证伪条件": {
+              "ok": true,
+              "hit": "证伪",
+              "keywords": [
+                "证伪",
+                "反例",
+                "推翻"
+              ]
+            }
+          },
+          "coverage": 1.0,
+          "missing": [],
+          "checked_chars": 810,
+          "note": "契约覆盖审计；不证明答案真实/正确"
+        },
+        "completed_at": "2026-11-09T04:18:50",
+        "trace_id": "route"
+      },
+      "convergence_answer": {},
+      "stop_answer": {},
+      "final": {
+        "answer": "直接回答：本轮只能定分类动作，不能给具体调整方案：把单年与长期均值、承诺与执行、阈值叙事与过冲管理、减缓与适应及损失损害四条分开，并先剔除把相关当因果。全链路端点（起止在哪、算到哪一步为止）撞不动，是 &；指标、基线、时空边界、政策工具与代价的对应是线头。具体调整方案此处未生。\n\n整合后的回答：\n- 这一问走到收束，能定的只有分类动作，撞不出任何具体调整方案。两个已完成的形状——[0]的“先让它还是处境”与[1]的“四条必须分开”——正面相撞后，没有生出第三者：前者要求不钉成待答题目，后者已经把问题钉成四组待分的类别。这不是折中能解决的，因为两者对“这一问现在是什么”的判断不同。\n\n已确定：\n- 暂无新增确定\n\n未判定/空白：\n- 缺指标、基线、时空边界与政策工具清单，给出即编造\n- 需观测与归因证据支撑，本层无据，不碰；保持至有数据进入；状态：悬置\n- 涉及分配判断与国别数据，超出本层可核实范围，不碰；状态：悬置\n\n保留张力：\n- 上游自己承认端点“撞不动”（&），指标、基线、时空边界、政策工具与代价对应全是“线头”\n- ## 五、标出撞不动的地方（&）\n- **结论：以下三处对撞撞不动，标为&\n- **&1：三条候选链（承诺-执行链、排放-升温链、治理工具-效果链）之间的选择，无法从本层逻辑中推出\n- 上游[0]说端点“撞不动”，对撞之后这个判断没有被推翻，只是被细化为“三条链的选择撞不动”\n- **&2：政策工具与代价对应这根线头的“产出条件未明确”状态，无法通过对撞消除\n\n残余风险：\n- 四条分类若被当成结论，会掩盖方案层仍为空\n- 全链路端点未定，任何后续指标选择都可能选错边界\n- 无观测与归因证据时，方案讨论容易滑回阈值叙事\n\n证伪条件：有官方观测或同行评审数据进入，能给出具体指标、基线、时空边界，并能把政策工具与代价对应起来；或全链路端点被明确划定，使 & 转为可讨论的边界问题。",
+        "answer_sha": "eaebfe763fa645df",
+        "answer_source": "v2_composer",
+        "answer_status": "v2_composed_unverified",
+        "answer_ready": false,
+        "answer_quality": "unverified"
+      },
+      "trace": [
+        {
+          "seq": 1,
+          "layer": null,
+          "action": "subgoal_signal",
+          "why": "oracle 未给出子目标；按当前层状态继续选择",
+          "at": "2026-11-09T04:18:50",
+          "n": 0,
+          "signal": "missing"
+        },
+        {
+          "seq": 2,
+          "layer": "0",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-09T04:18:50",
+          "answer_sha": "caf9abc2a469f4b5",
+          "counts": {
+            "candidates": 13,
+            "amps": 3,
+            "threads": 0,
+            "suspensions": 3
+          }
+        },
+        {
+          "seq": 3,
+          "layer": "1",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-09T04:18:50",
+          "answer_sha": "7a1786be6d1caff1",
+          "counts": {
+            "candidates": 10,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 4,
+          "layer": "both",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-09T04:18:50",
+          "answer_sha": "758d164ef2e9982c",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 4,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 5,
+          "layer": "all",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-09T04:18:50",
+          "answer_sha": "56cc54d5c98f5983",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 6,
+          "layer": null,
+          "action": "route_answer",
+          "why": "最终路线答案",
+          "at": "2026-11-09T04:18:50",
+          "route": [
+            "0",
+            "1",
+            "both",
+            "all"
+          ],
+          "answer_sha": "eaebfe763fa645df"
+        }
+      ],
+      "trace_n": 6,
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "built_at": "2026-11-09T04:18:50"
+    },
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "solve_decision": {},
+    "items": [],
+    "reviewer": "aL",
+    "label": "partial",
+    "comment": "",
+    "signed_at": "2026-11-09T07:40:25",
+    "artifact_trace": {},
+    "final_acceptance_packet_sha": "",
+    "final_acceptance_status": "",
+    "human_quality": "human_partial",
+    "human_ready": false,
+    "authority": "human_signoff",
+    "status": "signed",
+    "signer_type": "human",
+    "prev_hash": "ec07d5a7343fd61f21580e5d0b8a0e989194faeece2a9a2f93e6a726ae07a188",
+    "record_hash": "258f21b1b0b92036899c0272782aea012aeac005434a77ae9508ead925de1e3c",
+    "trusted_timestamp": {
+      "status": "rfc3161_verified",
+      "trusted": true,
+      "trust_scope": "public-tsa",
+      "provider": "rfc3161",
+      "hash": "258f21b1b0b92036899c0272782aea012aeac005434a77ae9508ead925de1e3c",
+      "timestamp_utc": "2026-11-08T23:40:26+00:00",
+      "tsa_url": "https://freetsa.org/tsr",
+      "tsa_cert_sha256": "8bfb0305bb64e2571ca507552ef3245cb1c2fee8728e0ff8689225081ea13467",
+      "chain_ok": true,
+      "chain_reason": "ok",
+      "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验",
+      "token": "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"
+    },
+    "signature": {
+      "alg": "ed25519-human",
+      "key_id": "cdaf44bdf79f462f",
+      "reviewer_hash": "0ee102f67c209e6c",
+      "public_key": "3rvX64H4Wd4IxUu/YYxttbRvDm9yL9nEhpUG4Jw+tOM=",
+      "value": "itWEJjz/qrCzoVkO+KPQoDlr08XUKnDLFp8GtWxTf4o8AV06aa23xGg+nLF/CU8K/imRcr+gSuaJfaf/IKk8Bw=="
+    }
   }
 ]

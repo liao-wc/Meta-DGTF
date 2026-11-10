@@ -1,27 +1,27 @@
 {
  "schema": "dgtf.dao_audit.v0",
- "ts": "2026-11-08 21:06:57",
+ "ts": "2026-11-09 11:44:46",
  "charter_hash": "34bab8ceb08b90e581d90a49f36a0cb404dacc6d835f3b42d5e088404aa8c1f6",
  "charter_version": "0.1",
  "n": 10,
  "packs": [
-  "20261105_144039_如何理解创造与秩序的关系.packed.json",
-  "20261108_182548_AI时代教育应优先培养什么能力请给出.packed.json",
-  "20261108_181935_长江的长度是多少千米.packed.json",
-  "20261108_181812_2024年中国GDP总量是多少亿元.packed.json",
-  "run_20261107_124712_24616_38b3968d_强追溯验证.packed.json",
-  "run_20261107_110031_8800_ca49420b_自动验证后进入待签署.packed.json",
-  "run_20261107_095618_9244_ce64f6b1_引擎240验证.packed.json",
-  "run_20261107_094724_12904_eb5138c0_外部验证接入验证.packed.json",
-  "run_20261107_084740_3336_f6d7a02d_模式hybrid端到端.packed.json",
-  "run_20261107_084704_22096_0dc20136_模式full端到端.packed.json"
+  "20261109_054803_V1生成链自检你好.packed.json",
+  "20261109_052802_B模式自检道是什么.packed.json",
+  "20261108_222556_如何理解创造与秩序的关系.packed.json",
+  "20261108_222440_如何理解创造与秩序的关系.packed.json",
+  "20261108_221734_如何理解创造与秩序的关系.packed.json",
+  "20261108_221646_如何理解创造与秩序的关系.packed.json",
+  "20261108_221507_如何理解创造与秩序的关系.packed.json",
+  "20261108_221356_如何理解创造与秩序的关系.packed.json",
+  "20261108_221201_如何理解创造与秩序的关系.packed.json",
+  "run_20261106_085514_18256_ede5430e_规则如何影响创新.packed.json"
  ],
  "questions": [
   {
    "q": "当前指标是否在遮蔽问题？",
    "answer": "pending_human",
    "signal": {
-    "closure_candidate": 10
+    "closure_candidate": 9
    }
   },
   {
@@ -32,7 +32,7 @@
    "q": "当前闭合是否过早？",
    "answer": "warnings",
    "signal": {
-    "closure_candidate": 10
+    "closure_candidate": 9
    }
   },
   {
@@ -46,14 +46,14 @@
    "q": "& 是否被强行消解？",
    "answer": "warnings",
    "signal": {
-    "both_entered_but_no_tension": 3
+    "both_entered_but_no_tension": 8
    }
   },
   {
    "q": "all 是否只是清空 leftover？",
    "answer": "warnings",
    "signal": {
-    "closure_candidate": 10
+    "closure_candidate": 9
    }
   },
   {
@@ -64,7 +64,7 @@
    "q": "本轮是否允许被质疑/回退？",
    "answer": "pending_human",
    "signal": {
-    "falsifiability_weak": 10
+    "falsifiability_weak": 9
    }
   }
  ],

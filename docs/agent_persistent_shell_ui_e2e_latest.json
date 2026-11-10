@@ -9,7 +9,7 @@
   {
    "step": "shell_output",
    "ok": true,
-   "detail": "$ PowerShell sh-44c802a56e\nui-persistent-ok\n"
+   "detail": "$ PowerShell sh-b0d2567578\nui-persistent-ok\n"
   },
   {
    "step": "shell_close",
