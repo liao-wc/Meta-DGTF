@@ -44,6 +44,9 @@ DEFAULT_CONFIG = {
     "answer_llm": True,
     "llm_base_url": "http://127.0.0.1:8773/v1",
     "llm_model": "local",
+    "remote_base_url": "https://api.deepseek.com/v1",
+    "remote_model": "deepseek-chat",
+    "remote_key_env": "DEEPSEEK_API_KEY",
     "max_steps": 8,
     "max_tool_steps": 6,
     "thinking": "off",
@@ -143,6 +146,9 @@ def load_config() -> dict:
     cfg["answer_llm"] = bool(cfg.get("answer_llm", True))
     cfg["llm_base_url"] = str(cfg.get("llm_base_url") or "http://127.0.0.1:8773/v1")
     cfg["llm_model"] = str(cfg.get("llm_model") or "local")
+    cfg["remote_base_url"] = str(cfg.get("remote_base_url") or "https://api.deepseek.com/v1")
+    cfg["remote_model"] = str(cfg.get("remote_model") or "deepseek-chat")
+    cfg["remote_key_env"] = str(cfg.get("remote_key_env") or "DEEPSEEK_API_KEY")
     return cfg
 
 
@@ -181,6 +187,12 @@ def save_config(updates: dict) -> dict:
         cfg["long_term_memory"] = bool(updates.get("long_term_memory"))
     if "llm_base_url" in updates:
         cfg["llm_base_url"] = str(updates.get("llm_base_url") or "http://127.0.0.1:8773/v1")
+    if "remote_base_url" in updates:
+        cfg["remote_base_url"] = str(updates.get("remote_base_url") or "https://api.deepseek.com/v1")
+    if "remote_model" in updates:
+        cfg["remote_model"] = str(updates.get("remote_model") or "deepseek-chat")
+    if "remote_key_env" in updates:
+        cfg["remote_key_env"] = str(updates.get("remote_key_env") or "DEEPSEEK_API_KEY")
     if "llm_model" in updates:
         cfg["llm_model"] = str(updates.get("llm_model") or "local")
     if "answer_llm" in updates:
@@ -1939,6 +1951,10 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = "", 
            "--answer-llm" if cfg.get("answer_llm", True) else "--no-answer-llm",
            "--llm-base-url", str(cfg.get("llm_base_url") or "http://127.0.0.1:8773/v1"),
            "--llm-model", str(cfg.get("llm_model") or "local"),
+           "--remote-enabled" if cfg.get("remote_api_enabled") else "--no-remote-enabled",
+           "--remote-base-url", str(cfg.get("remote_base_url") or "https://api.deepseek.com/v1"),
+           "--remote-model", str(cfg.get("remote_model") or "deepseek-chat"),
+           "--remote-key-env", str(cfg.get("remote_key_env") or "DEEPSEEK_API_KEY"),
            "--checkpoint-file", str(CHECKPOINT_DIR / (sid + ".json")),
            "--max-tokens", str(max(0, int(cfg.get("max_tokens") or 0))),
            "--max-wall", str(max(0.0, float(cfg.get("max_wall_seconds") or 0))),

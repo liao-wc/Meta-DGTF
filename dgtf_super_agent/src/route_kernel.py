@@ -628,29 +628,52 @@ def _general_question(task):
     return any(k in low for k in cues)
 
 
+def _prefer_remote(task):
+    low = str(task or "").lower()
+    if len(low) >= 80:
+        return True
+    return any(k in low for k in ("最新", "新闻", "分析", "比较", "为什么",
+                                  "如何", "方案", "建议", "研究", "解释",
+                                  "区别", "趋势", "原因"))
+
+
 class AnswerPolicy(RoutePolicy):
     """General Q&A via the local OpenAI-compatible model (no file dump)."""
     name = "answer"
 
     def __init__(self, task, root, out_dir, emit, max_tokens=1024,
-                 max_wall=0.0, llm_base_url="", llm_model=""):
+                 max_wall=0.0, llm_base_url="", llm_model="",
+                 provider="local", remote_base_url="",
+                 remote_model="", remote_key_env="DEEPSEEK_API_KEY"):
         super().__init__(task, root, out_dir, emit)
         self.max_tokens = max(256, int(max_tokens or 1024))
         self.max_wall = float(max_wall or 0.0)
         self.llm_base_url = str(llm_base_url or "")
         self.llm_model = str(llm_model or "")
+        self.provider = str(provider or "local")
+        self.remote_base_url = str(remote_base_url or "")
+        self.remote_model = str(remote_model or "")
+        self.remote_key_env = str(remote_key_env or "DEEPSEEK_API_KEY")
 
     def run(self):
         from .llm import OpenAICompatibleClient
-        base = (self.llm_base_url
-                or os.getenv("DGTF_V2MAIN_LLM_BASE_URL")
-                or os.getenv("DGTF_LLM_BASE_URL")
-                or "http://127.0.0.1:8773/v1")
-        model = (self.llm_model
-                 or os.getenv("DGTF_V2MAIN_LLM_MODEL") or "local")
+        if self.provider == "remote":
+            base = self.remote_base_url or "https://api.deepseek.com/v1"
+            model = self.remote_model or "deepseek-chat"
+            key_env = self.remote_key_env
+            self.emit({"type": "text", "text": "执行器选择：远程 API"})
+        else:
+            base = (self.llm_base_url
+                    or os.getenv("DGTF_V2MAIN_LLM_BASE_URL")
+                    or os.getenv("DGTF_LLM_BASE_URL")
+                    or "http://127.0.0.1:8773/v1")
+            model = (self.llm_model
+                     or os.getenv("DGTF_V2MAIN_LLM_MODEL") or "local")
+            key_env = "DEEPSEEK_API_KEY"
+            self.emit({"type": "text", "text": "执行器选择：本地模型"})
         llm = OpenAICompatibleClient(base_url=base, model=model,
+                                     api_key_env=key_env,
                                      timeout=max(30.0, self.max_wall or 90.0))
-        self.emit({"type": "text", "text": "问答路线：本地模型直接回答"})
 
         def _bad(a):
             a = str(a or "").strip()
@@ -689,8 +712,10 @@ class AnswerPolicy(RoutePolicy):
                 raise RuntimeError("model returned invalid JSON")
             return {"schema": "meta_dgtf.super_agent.route_kernel.v1",
                     "run_id": "ans-" + uuid.uuid4().hex[:10],
-                    "task": self.task, "mode": "answer", "policy": self.name,
-                    "route_name": "answer", "route_path": ["answer"],
+                    "task": self.task, "mode": "answer_" + self.provider,
+                    "policy": self.name,
+                    "route_name": "answer", "provider": self.provider,
+                    "route_path": ["answer", self.provider],
                     "subroute": "", "route": [], "status": "done",
                     "answer": answer,
                     "lanes": [{"lane": "answer", "status": "done",
@@ -699,7 +724,8 @@ class AnswerPolicy(RoutePolicy):
                                "negative": False, "review_repairs": 0},
                     "state_machine": {}, "pools": {}, "cached": False}
         except Exception as exc:
-            msg = ("通用问答模型不可用：" + type(exc).__name__ + ": "
+            msg = ("通用问答模型不可用（" + self.provider + "）："
+                   + type(exc).__name__ + ": "
                    + str(exc)[:300] + "\n请确认本地模型 127.0.0.1:8773 已启动。")
             return {"schema": "meta_dgtf.super_agent.route_kernel.v1",
                     "run_id": "ans-" + uuid.uuid4().hex[:10],
@@ -918,7 +944,9 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                      engine_bridge=True, all_on_profile=True,
                      production_engine=True, resume=False, mcp_config="",
                      long_term_memory=True, self_feedback=True,
-                     answer_llm=True, llm_base_url="", llm_model=""):
+                     answer_llm=True, llm_base_url="", llm_model="",
+                     remote_enabled=False, remote_base_url="",
+                     remote_model="", remote_key_env="DEEPSEEK_API_KEY"):
     """Run a route inside mate_dgtf_super_agent.
 
     Routes:
@@ -979,13 +1007,33 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
         emit({"type": "text", "text": "高级能力未完成，回退通用问答"})
     if (requested == "state" and bool(answer_llm)
             and _general_question(task)):
-        emit({"type": "text", "text": "通用问题：转到问答模型，不做工作区审计"})
-        ans = AnswerPolicy(task, root, out_dir, emit,
-                           max_tokens=max(512, int(max_tokens or 0) or 1024),
-                           max_wall=max_wall,
-                           llm_base_url=llm_base_url,
-                           llm_model=llm_model).run()
-        return _finalize_feedback(ans, task, root, out_dir,
+        emit({"type": "text", "text": "通用问题：Super Agent 选择执行器"})
+        _providers = []
+        _remote_ok = bool(remote_enabled
+                          and os.getenv(str(remote_key_env or "DEEPSEEK_API_KEY")))
+        if _remote_ok and _prefer_remote(task):
+            _providers = ["remote", "local"]
+        elif _remote_ok:
+            _providers = ["local", "remote"]
+        else:
+            _providers = ["local"]
+        _last = None
+        for _prov in _providers:
+            ans = AnswerPolicy(task, root, out_dir, emit,
+                               max_tokens=max(512, int(max_tokens or 0) or 1024),
+                               max_wall=max_wall,
+                               llm_base_url=llm_base_url,
+                               llm_model=llm_model,
+                               provider=_prov,
+                               remote_base_url=remote_base_url,
+                               remote_model=remote_model,
+                               remote_key_env=remote_key_env).run()
+            _last = ans
+            if ans.get("status") == "done" and ans.get("answer"):
+                return _finalize_feedback(ans, task, root, out_dir,
+                                          long_term=long_term_memory,
+                                          self_feedback=self_feedback)
+        return _finalize_feedback(_last, task, root, out_dir,
                                   long_term=long_term_memory,
                                   self_feedback=self_feedback)
     if requested == "fixed":
