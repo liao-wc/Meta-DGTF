@@ -1,0 +1,17 @@
+{
+ "schema": "meta_dgtf.v2main_error_propagation_e2e.v1",
+ "ts": "2026-11-10T11:34:00+08:00",
+ "ok": true,
+ "workspace": {
+  "ok": true,
+  "status": "done",
+  "chars": 3305
+ },
+ "llm": {
+  "ok": false,
+  "status": "error",
+  "chars": 0
+ },
+ "result": "PASS",
+ "note": "失败阶段不再伪装 done；workspace 正常，llm 模式当前明确 error。"
+}
