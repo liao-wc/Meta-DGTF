@@ -44,7 +44,7 @@ DEFAULT_CONFIG = {
 
 def _ensure_path():
     import sys
-    for p in (str(ROOT), str(ROOT / "dgtf_engine")):
+    for p in (str(ROOT), str(ROOT / "dgtf_engine"), str(ROOT / "dgtf_super-agent")):
         if p not in sys.path:
             sys.path.insert(0, p)
 
@@ -1215,7 +1215,7 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = "", 
     if not task:
         yield {"type": "error", "error": "task_required"}
         return
-    runner = ROOT / "meta_dgtf_agent" / "autonomous_runner.py"
+    runner = ROOT / "dgtf_super-agent" / "meta_dgtf_agent" / "autonomous_runner.py"
     if not runner.is_file():
         yield {"type": "error", "error": "agent_autonomous_runner_missing"}
         return

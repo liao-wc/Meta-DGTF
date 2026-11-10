@@ -74,13 +74,13 @@ v2 后端走独立子进程：
 ~~~text
 App
 → dgtf_app/agent_console.py
-→ meta_dgtf_agent/autonomous_runner.py（自主模式）
-→ meta_dgtf_agent/_engine/dgtf_v2（独立 V2 运行时）
+→ dgtf_super-agent/meta_dgtf_agent/autonomous_runner.py（自主模式）
+→ 已移除：_engine B 副本
 → V2LLM
 → V2 四层状态机 + LLM 工具循环
 
 team 模式：
-→ meta_dgtf_agent/v2_team_runner.py → StatefulChainTeam
+→ 已移除：v2_team_runner
 ~~~
 
 这样避免 App 进程与主 dgtf_v2 的模块缓存冲突，也不把 V2 execution plane 接管回主链。

@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-RUNNER = ROOT / "meta_dgtf_agent" / "autonomous_runner.py"
+RUNNER = ROOT / "dgtf_super-agent" / "meta_dgtf_agent" / "autonomous_runner.py"
 
 
 def run_case(name, task, expected, max_tokens, mcp="", permission="read-only", check=None):
