@@ -5,6 +5,7 @@ from pathlib import Path
 from dgtf_v2.agent_state_bridge import build_execution
 from dgtf_v2.execution_state import (add_event, new_execution, set_agent_phase,
                                      set_mainchain_layers, set_review, snapshot)
+from dgtf_v2.layer_state_machine import LayerScheduler
 
 
 class ExecutionStateTests(unittest.TestCase):
@@ -42,6 +43,13 @@ class ExecutionStateTests(unittest.TestCase):
         self.assertEqual(ex["mainchain"]["layers"], ["L0"])
         self.assertEqual(ex["agent"]["review"]["review_repairs"], 1)
         self.assertTrue(ex["mainchain"]["review"]["ok"])
+        sm = LayerScheduler("s")
+        sm.attach_execution(ex)
+        n = sm.ingest_agent_execution(ex)
+        self.assertGreaterEqual(n, 1)
+        sm.note_review({"ok": True, "review_repairs": 1})
+        sm.record_to_execution(ex)
+        self.assertIn("0", ex["mainchain"]["layers"])
 
 
 if __name__ == "__main__":

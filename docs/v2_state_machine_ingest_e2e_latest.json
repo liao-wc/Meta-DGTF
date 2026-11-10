@@ -1,0 +1,18 @@
+{
+ "schema": "meta_dgtf.v2_state_machine_ingest_e2e.v1",
+ "ts": "2026-11-10T09:48:00+08:00",
+ "ok": true,
+ "session_id": "negrep-d7b2ccdf",
+ "ingested_phases": 16,
+ "mainchain_layers": [
+  "0",
+  "1",
+  "both",
+  "all"
+ ],
+ "mainchain_review": {
+  "review_repairs": 2
+ },
+ "result": "PASS",
+ "note": "Super-Agent 16 个阶段写入主链 LayerScheduler，主链层/复核回写 ExecutionState。"
+}

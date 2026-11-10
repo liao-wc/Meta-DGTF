@@ -139,6 +139,7 @@ class LayerScheduler:
         except Exception:  # noqa: BLE001
             self.jump_stack = None
         self.review = {}
+        self.execution = {}
         self.state = {
             "unknown_n": 0, "candidates0": 0, "amps0": 0,
             "answers1": 0, "citations1": 0,
@@ -754,9 +755,53 @@ class LayerScheduler:
                            "enforced": self.enforce, "shadow": not self.enforce})
         return self.queue_policy(target, why)
 
+    def attach_execution(self, execution: dict | None = None) -> dict:
+        """Attach a shared V2 ExecutionState to this state machine."""
+        self.execution = dict(execution or {})
+        return dict(self.execution)
+
+    def ingest_agent_execution(self, execution: dict | None = None,
+                               max_phases: int = 50) -> int:
+        """Write Super-Agent phase results into the main-chain state machine."""
+        ex = dict(execution or getattr(self, "execution", {}) or {})
+        phases = (((ex.get("agent") or {}).get("phases")) or [])[:max(0, int(max_phases))]
+        n = 0
+        for p in phases:
+            row = {"action": "agent_phase", "layer": str(p.get("phase") or ""),
+                   "status": str(p.get("status") or ""), "agent": True,
+                   "ts": p.get("ts")}
+            self.trace.append(row)
+            n += 1
+        self.review = dict((ex.get("agent") or {}).get("review") or self.review or {})
+        return n
+
+    def record_to_execution(self, execution: dict | None = None) -> dict:
+        """Write main-chain layers/review back into the shared ExecutionState."""
+        ex = dict(execution or getattr(self, "execution", {}) or {})
+        if not ex:
+            return {}
+        try:
+            from .execution_state import set_mainchain_layers, set_review
+            layers = [str(x.get("layer")) for x in self.trace
+                      if isinstance(x, dict) and x.get("status") == "done"
+                      and x.get("layer")]
+            set_mainchain_layers(ex, layers[-32:], {"goal": self.goal})
+            if self.review:
+                set_review(ex, self.review, plane="mainchain")
+        except Exception:
+            pass
+        self.execution = ex
+        return dict(ex.get("mainchain") or {})
+
     def note_review(self, review: dict | None = None) -> dict:
         """Attach the V2 final review result to the layer state machine."""
         self.review = dict(review or {})
+        if getattr(self, "execution", None):
+            try:
+                from .execution_state import set_review
+                set_review(self.execution, self.review, plane="both")
+            except Exception:
+                pass
         return dict(self.review)
 
     def should_stop(self) -> bool:

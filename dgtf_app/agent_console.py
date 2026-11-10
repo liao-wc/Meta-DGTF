@@ -449,8 +449,19 @@ def unified_execution(sid: str) -> dict:
         sys.path.insert(0, engine_dir)
     try:
         from dgtf_v2.agent_state_bridge import build_execution
+        from dgtf_v2.layer_state_machine import LayerScheduler
         ex = build_execution(p, raw)
-        return {"ok": True, "session_id": raw, "execution": ex}
+        sm = LayerScheduler("agent:" + raw)
+        sm.attach_execution(ex)
+        ingested = sm.ingest_agent_execution(ex)
+        if (ex.get("agent") or {}).get("review"):
+            sm.note_review(ex["agent"]["review"])
+        sm.record_to_execution(ex)
+        ex.setdefault("mainchain", {})["scheduler"] = sm.snapshot()
+        return {"ok": True, "session_id": raw, "execution": ex,
+                "mainchain": {"ingested_phases": ingested,
+                              "layers": (ex.get("mainchain") or {}).get("layers") or [],
+                              "review": (ex.get("mainchain") or {}).get("review") or {}}}
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
 
