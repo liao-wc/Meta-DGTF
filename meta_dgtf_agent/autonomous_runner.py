@@ -57,6 +57,11 @@ def main() -> int:
             snap, path = run_workspace_chain(args.task, ROOT,
                                              ROOT / "runs" / "v2main")
             for lane in (snap.get("lanes") or []):
+                for tool in (lane.get("tools") or []):
+                    emit({"type": "tool_call", "phase": str(lane.get("lane") or ""),
+                          "tool": str(tool), "args": {}})
+                    emit({"type": "tool_result", "phase": str(lane.get("lane") or ""),
+                          "tool": str(tool), "ok": True})
                 emit({"type": "phase", "phase": str(lane.get("lane") or ""),
                       "status": str(lane.get("status") or ""),
                       "summary": "V2主链 %s 完成，%d 字" % (

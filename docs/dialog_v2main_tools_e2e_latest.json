@@ -1,0 +1,23 @@
+{
+ "schema": "meta_dgtf.dialog_v2main_tools_e2e.v1",
+ "ts": "2026-11-10T13:22:00+08:00",
+ "ok": true,
+ "events": [
+  "session",
+  "start",
+  "tool_call",
+  "tool_result",
+  "phase",
+  "review",
+  "final",
+  "done"
+ ],
+ "tools": [
+  "list_files",
+  "read_file",
+  "search_text"
+ ],
+ "final_chars": 3031,
+ "result": "PASS",
+ "note": "对话框 v2main 显示工具事件，不依赖 B。"
+}

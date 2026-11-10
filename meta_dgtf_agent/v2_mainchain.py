@@ -44,6 +44,7 @@ class LaneOutcome:
     status: str = "done"
     closure: dict = field(default_factory=dict)
     tool_events: int = 0
+    tools: list = field(default_factory=list)
     error: str = ""
 
 
@@ -92,6 +93,7 @@ class SuperAgentV2MainChain:
                 status=str(raw.get("status") or "done"),
                 closure=dict(raw.get("closure") or {}),
                 tool_events=int(raw.get("tool_events") or 0),
+                tools=[str(x) for x in (raw.get("tools") or [])],
                 error=str(raw.get("error") or ""),
             )
         except Exception as exc:  # noqa: BLE001
@@ -209,7 +211,7 @@ class SuperAgentV2MainChain:
             "lanes": [
                 {"lane": x.lane, "status": x.status,
                  "chars": len(x.output), "tool_events": x.tool_events,
-                 "error": x.error, "closure": x.closure}
+                 "tools": list(x.tools), "error": x.error, "closure": x.closure}
                 for x in self.lanes
             ],
             "answer": self.answer,
