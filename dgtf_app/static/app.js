@@ -2822,6 +2822,10 @@ function autoEvent(ev, box, st) {
       };
       box.appendChild(tl);
     } catch (_) {}
+    if (ev.run_id) {
+      autoAdd(box, 'rl-line', 'V2 主链运行：' + String(ev.run_id)
+        + ((ev.saved) ? (' · 落盘 ' + String(ev.saved).split('\\').pop()) : ''));
+    }
     autoAdd(box, 'rl-line', '统计：calls=' + (st.calls || 0)
       + ' · tokens=' + (st.tokens || 0)
       + ' · cache=' + (ev.cache_hits || 0)
