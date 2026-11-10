@@ -62,7 +62,7 @@ def make_workspace_executor(root, permission="read-only"):
                     "closure": {"lane": "both"}, "tool_events": 1,
                     "tools": ["search_text"],
                     "tool_details": [{"tool": "search_text",
-                                      "args": {"pattern": "Super-Agent", "limit": 10},
+                                      "args": {"pattern": task_search or "Super-Agent", "limit": 10},
                                       "ok": True, "summary": str(out)[:120]}]}
         r = tools.call("list_files", {"limit": 5})
         out = "收束：共 %d 个顶层文件。" % len(r.get("output") or [])
