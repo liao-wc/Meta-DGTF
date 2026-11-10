@@ -1,0 +1,56 @@
+{
+ "schema": "meta_dgtf.v2_fullchain_e2e.v1",
+ "ok": true,
+ "checks": [
+  {
+   "name": "app_health",
+   "ok": true,
+   "detail": "2.4.70"
+  },
+  {
+   "name": "agent_team",
+   "ok": true,
+   "detail": "V0.10.50"
+  },
+  {
+   "name": "fullchain_ok",
+   "ok": true,
+   "detail": "['app', 'agent', 'v2_engine', 'review']"
+  },
+  {
+   "name": "v2_engine_review",
+   "ok": true,
+   "detail": "{'ok': True, 'version': 'V2.4.1', 'path': 'dgtf_engine/dgtf_v2', 'final_review': True, 'state_machine_review': True, 'orchestrator_review': True}"
+  },
+  {
+   "name": "state_machine_review",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "agent_component",
+   "ok": true,
+   "detail": "V0.10.50"
+  },
+  {
+   "name": "review_stats",
+   "ok": true,
+   "detail": "{'ok': True, 'review_repairs': 6, 'runs_with_repair': 3, 'repair_success_runs': 0, 'repair_failed_runs': 3, 'repair_success_rate': 0.0}"
+  },
+  {
+   "name": "mainchain_capability",
+   "ok": true,
+   "detail": "55"
+  },
+  {
+   "name": "final_review_loop",
+   "ok": true,
+   "detail": "{'schema': 'dgtf.final_review.v1', 'question': '全链路测试', 'answer': '原答案\\n补充关键步骤。', 'review': '复核通过：任务已完成。', 'negative': False, 'reviews': [{'attempt': 0, 'review': '复核未通过：答案不完整。', 'negative': True}, {'attempt': 1, 'review': '复核通过：任务已完成。', 'negative': False}], 'repairs': [{'attempt': 1, 'review': '复核未通过：答案不完整。', 'before_chars': 3, 'chars': 11, 'delta': 8}], 'review_repairs': 1, 'repair_deltas': [8], 'repair_delta_sum': 8, 'ok': True}"
+  },
+  {
+   "name": "state_machine_note",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}
