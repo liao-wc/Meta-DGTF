@@ -16,6 +16,7 @@ from pathlib import Path
 from .v2_chain_tools import make_workspace_executor, structural_review
 from .contracts import StepResult
 from .route_memory import RouteMemory
+from .layer_pools import PoolBook
 
 
 def _emit_tools(emit, lane, details):
@@ -189,6 +190,7 @@ class FixedPolicy(RoutePolicy):
             "lanes": snap.get("lanes") or [],
             "review": snap.get("review") or {},
             "state_machine": {},
+            "pools": {},
             "cached": bool(snap.get("cached")),
             "saved": str(path),
         }
@@ -239,6 +241,7 @@ class StatePolicy(RoutePolicy):
 
         route = self.route
         policy = self
+        self._pools = PoolBook()
         workspace = make_workspace_executor(self.root, permission=self.permission)
         self._memory = None
         self._memory_context = ""
@@ -282,6 +285,14 @@ class StatePolicy(RoutePolicy):
                         policy.emit({"type": "tool_result", "phase": lane,
                                      "tool": "knowledge.retrieve", "ok": True,
                                      "output": "检索/爬取 %d 条" % len(ret["items"])})
+                        for it in ret["items"]:
+                            policy._pools.add("0", "web_results", {
+                                "title": it.get("title"),
+                                "url": it.get("url"),
+                                "claim": it.get("claim") or it.get("summary")})
+                            policy._pools.add("1", "web_results", {
+                                "title": it.get("title"),
+                                "url": it.get("url")})
                         lines = ["层内检索与爬取："]
                         for it in ret["items"]:
                             title = str(it.get("title") or "")
@@ -301,17 +312,34 @@ class StatePolicy(RoutePolicy):
                     if text and text not in outputs:
                         outputs.append(text)
                     all_tools.extend(raw.get("tool_details") or [])
+                    _pool = policy._pools.get(lane)
+                    for td in (raw.get("tool_details") or []):
+                        _pool.add("evidence", {"tool": td.get("tool"),
+                                               "summary": td.get("summary")})
+                    _lines = [x.strip() for x in text.splitlines() if x.strip()]
+                    if lane == "0":
+                        for x in _lines[:6]:
+                            _pool.add("candidates", {"text": x})
+                    elif lane == "1":
+                        for x in _lines[:6]:
+                            _pool.add("evidence", {"text": x})
+                    elif lane == "both":
+                        for x in _lines[:8]:
+                            _pool.add("threads", {"text": x})
+                    elif lane == "all":
+                        _pool.add("actions", {"text": text[:500]})
                     if policy.layer_spiral_rounds <= 0 and text and ok:
                         break
+                _sig = policy._pools.signals()
                 data = {"tool_details": all_tools,
                         "layer_spiral_rounds": policy.layer_spiral_rounds,
-                        "candidates": 1 if lane == "0" else 0,
+                        "candidates": _sig.get("candidates", 0),
                         "answers": 1 if lane == "1" else 0,
-                        "threads": 1 if lane == "both" else 0,
-                        "actions": 1 if lane == "all" else 0}
-                if lane == "0":
+                        "threads": _sig.get("threads", 0),
+                        "actions": _sig.get("actions", 0)}
+                if _sig.get("tension") or lane == "0":
                     data["tension"] = True
-                if lane == "1":
+                if _sig.get("decision") or lane == "1":
                     data["decision"] = True
                 if lane == "all" and policy.actions_decompose:
                     # 状态机子路线：all 层结束后压入一个 0 层复核子帧
@@ -375,11 +403,16 @@ class StatePolicy(RoutePolicy):
             "review": {"text": review_text, "negative": negative,
                        "review_repairs": 0},
             "state_machine": out.get("state_machine") or {},
+            "pools": self._pools.snapshot(),
             "executed": list(syn.get("executed") or []),
             "skipped": list(syn.get("skipped") or []),
             "cached": False,
         }
         self.emit({"type": "review", "text": review_text, "negative": negative})
+        _counts = {lane: sum((self._pools.snapshot().get("counts", {}).get(lane) or {}).values())
+                   for lane in ("0", "1", "both", "all")}
+        self.emit({"type": "text", "text": "四层池：" + " / ".join(
+            "%s=%d" % (k, v) for k, v in _counts.items())})
         p = self.out_dir / (run_id + ".json")
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(json.dumps(snapshot, ensure_ascii=False, indent=1),
@@ -439,7 +472,7 @@ class AdvancedPolicy(RoutePolicy):
                 "route": [],
                 "status": status, "answer": answer, "lanes": [],
                 "review": {"text": "高级能力路由", "negative": status != "done"},
-                "state_machine": {}, "cached": False}
+                "state_machine": {}, "pools": {}, "cached": False}
 
 
 class StateRoute(StatePolicy):
