@@ -2255,3 +2255,6 @@ body.sa-config-open #sheet { background: rgba(8,9,10,.70) !important; }
 .runlog-body .rl-md th { color: #111827; }
 .runlog-body .rl-md-head { color: #4B5563; }
 .runlog-body a { color: #1d4ed8; }
+
+
+.sa-streaming .sa-stream-body::after{content:"▌";color:#1d4ed8;margin-left:2px;animation:pulse 1s infinite}

@@ -6,6 +6,7 @@ import argparse
 import json
 import os
 import sys
+import time
 import traceback
 import uuid
 from pathlib import Path
@@ -118,7 +119,12 @@ def main() -> int:
                 self_feedback=bool(args.self_feedback),
                 advanced_auto=bool(args.advanced_auto))
             status = str(snap.get("status") or "done")
-            emit({"type": "final", "text": str(snap.get("answer") or ""),
+            _ans = str(snap.get("answer") or "")
+            for _i in range(0, len(_ans), 48):
+                emit({"type": "delta", "text": _ans[_i:_i + 48],
+                      "offset": _i})
+                time.sleep(0.004)
+            emit({"type": "final", "text": _ans,
                   "status": status,
                   "stop_reason": "route_" + mode + "_done",
                   "executed": list(snap.get("executed") or []),

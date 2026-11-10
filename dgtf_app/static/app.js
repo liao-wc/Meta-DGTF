@@ -2968,7 +2968,30 @@ function autoEvent(ev, box, st) {
       + (ev.attempt ? (' · 第' + ev.attempt + '次') : '')
       + (ev.chars ? (' · ' + ev.chars + '字' + (typeof ev.delta === 'number' ? (' (' + (ev.delta >= 0 ? '+' : '') + ev.delta + ')') : '')) : ''));
     autoAdd(box, 'rl-line', ev.text || '');
+  } else if (ev.type === 'delta') {
+    st.final = String(st.final || '') + String(ev.text || '');
+    let ssum = box.querySelector('.rl-summary.sa-streaming');
+    if (!ssum) {
+      ssum = document.createElement('div');
+      ssum.className = 'rl-summary rl-md sa-streaming';
+      const shead = document.createElement('div');
+      shead.className = 'rl-md-head';
+      shead.textContent = '生成中…';
+      const sbody = document.createElement('div');
+      sbody.className = 'sa-stream-body';
+      ssum.appendChild(shead);
+      ssum.appendChild(sbody);
+      box.appendChild(ssum);
+    }
+    const sb = ssum.querySelector('.sa-stream-body');
+    if (sb) sb.innerHTML = renderAgentMarkdown(st.final);
+    ssum.dataset.len = String(st.final.length);
+    if (box.scrollHeight - box.scrollTop - box.clientHeight < 80) {
+      box.scrollTop = box.scrollHeight;
+    }
   } else if (ev.type === 'final') {
+    const _oldStream = box.querySelector('.rl-summary.sa-streaming');
+    if (_oldStream) _oldStream.remove();
     notifyDgtfAgent('Super Agent 完成', (ev.status || 'done') + ' · tokens=' + (st.tokens || 0));
     st.final = String(ev.text || '');
     st.status = ev.status || st.status;
