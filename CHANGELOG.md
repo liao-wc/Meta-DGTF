@@ -1,3 +1,9 @@
+【App 2.4.94（2026-11-10，PATCH · V2主链健康）】
+【主题】App 2.4.93 → 2.4.94：V2 主链健康评分。
+【改动】health API；App「V2健康」。
+【验证】health 88 good；App 版本一致性 PASS；E2E 8/8。
+【回滚】移除按钮/路由；缓存串回退 2.4.93。
+
 【App 2.4.93（2026-11-10，PATCH · Super 密钥接入）】
 【主题】App 2.4.92 → 2.4.93：V2 主链读取 .env Super-Agent_API_KEY。
 【改动】环境加载；密钥优先级；LLM success。
