@@ -18,7 +18,7 @@ let modeView = {active: '', sa: null, dsh: null};
 let historyView = {sa: false, dsh: false};
 let historyReturn = {sa: null, dsh: null};
 let dgtfAgentSession = '';
-let dgtfAgentCfg = {mode: 'super', model: 'deepseek-flash', thinking: 'off', mcp_config: '', max_tool_steps: 6, self_review: true, backend: 'dgtf_super_agent', permission: 'workspace-write', rounds: 1, outer_rounds: 0, layer_spiral_rounds: 0, layer_retrieval: 'auto', advanced_auto: true, max_steps: 8, max_tokens: 80000, max_wall_seconds: 300, price_cny_per_m: 0};
+let dgtfAgentCfg = {mode: 'super', model: 'deepseek-flash', thinking: 'off', mcp_config: '', max_tool_steps: 6, self_review: true, backend: 'dgtf_super_agent', permission: 'workspace-write', rounds: 1, outer_rounds: 0, layer_spiral_rounds: 0, layer_retrieval: 'auto', advanced_auto: true, advanced_params_bridge: true, max_steps: 8, max_tokens: 80000, max_wall_seconds: 300, price_cny_per_m: 0};
 let dshSession = "";
 let dshCurrent = null;
 let dshAttachTaskId = null;
@@ -1581,6 +1581,7 @@ function fillDgtfAgentConfig() {
   set('#dgtf-agent-instructions', dgtfAgentCfg.instructions || '');
   set('#dgtf-agent-tool-steps', dgtfAgentCfg.max_tool_steps || 6);
   const _rv = $('#dgtf-agent-self-review'); if (_rv) _rv.checked = dgtfAgentCfg.self_review !== false;
+  const _ap = $('#dgtf-agent-advanced-params'); if (_ap) _ap.checked = dgtfAgentCfg.advanced_params_bridge !== false;
   const _aa = $('#dgtf-agent-advanced-auto'); if (_aa) _aa.checked = dgtfAgentCfg.advanced_auto !== false;
   const _re = $('#dgtf-agent-remote-enabled'); if (_re) _re.checked = !!dgtfAgentCfg.remote_api_enabled;
   set('#dgtf-agent-quality-threshold', dgtfAgentCfg.quality_threshold || 50);
@@ -1620,6 +1621,7 @@ async function saveDgtfAgentConfig() {
         layer_spiral_rounds: Number(val('#dgtf-agent-layer-spiral-rounds') || 0),
         layer_retrieval: val('#dgtf-agent-layer-retrieval') || 'auto',
         advanced_auto: !!(($('#dgtf-agent-advanced-auto') || {}).checked),
+        advanced_params_bridge: !!(($('#dgtf-agent-advanced-params') || {}).checked),
         max_tokens: Number(val('#dgtf-agent-max-tokens') || 0),
         max_wall_seconds: Number(val('#dgtf-agent-max-wall') || 0),
         price_cny_per_m: Number(val('#dgtf-agent-price') || 0)

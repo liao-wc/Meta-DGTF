@@ -31,7 +31,7 @@ _RETRIEVAL_CUES = ("最新", "检索", "搜索", "资料", "研究", "新闻", "
                    "爬取", "联网", "外部", "参考", "来源", "查一下", "查找")
 
 
-def _layer_retrieval(task, mode, root='.'):
+def _layer_retrieval(task, mode, root='.', limit=3):
     """Layer-internal retrieval: local knowledge + optional HTTP refresh/fetch."""
     mode = str(mode or "off").lower()
     if mode == "off":
@@ -107,7 +107,7 @@ def _layer_retrieval(task, mode, root='.'):
                     break
         except Exception:
             pass
-    return {"items": items[:3], "mode": mode, "query": q}
+    return {"items": items[:max(1, int(limit or 3))], "mode": mode, "query": q}
 
 
 _ADVANCED_CUES = ("创建", "写入", "写文件", "修改", "替换", "编辑", "删除",
@@ -182,7 +182,8 @@ class StatePolicy(RoutePolicy):
                  max_steps=8, max_tokens=0, max_wall=0.0, route=None,
                  policy="dialectic", checkpoint_file="",
                  outer_rounds=0, layer_spiral_rounds=0,
-                 layer_retrieval="auto"):
+                 layer_retrieval="auto", auto_max_rounds=4,
+                 retrieval_items=3):
         super().__init__(task, root, out_dir, emit)
         self.permission = permission
         self.max_steps = max_steps
@@ -194,6 +195,8 @@ class StatePolicy(RoutePolicy):
         self.outer_rounds = max(0, int(outer_rounds or 0))
         self.layer_spiral_rounds = max(0, int(layer_spiral_rounds or 0))
         self.layer_retrieval = str(layer_retrieval or "auto").lower()
+        self.auto_max_rounds = max(1, min(4, int(auto_max_rounds or 4)))
+        self.retrieval_items = max(1, min(6, int(retrieval_items or 3)))
         self._retrieval_cache = None
         self._retrieval_emitted = False
 
@@ -217,7 +220,8 @@ class StatePolicy(RoutePolicy):
                     if policy._retrieval_cache is None:
                         policy._retrieval_cache = _layer_retrieval(
                             getattr(state.goal, "question", ""),
-                            policy.layer_retrieval, policy.root)
+                            policy.layer_retrieval, policy.root,
+                            policy.retrieval_items)
                     ret = policy._retrieval_cache
                     if ret.get("items") and not policy._retrieval_emitted:
                         policy._retrieval_emitted = True
@@ -281,7 +285,8 @@ class StatePolicy(RoutePolicy):
         team = StatefulChainTeam(
             {lane: _LaneExecutor(lane) for lane in route},
             route=route, target_route=route,
-            rounds=(self.outer_rounds if self.outer_rounds > 0 else 4),
+            rounds=(self.outer_rounds if self.outer_rounds > 0
+                    else self.auto_max_rounds),
             auto_rounds=(self.outer_rounds <= 0),
             max_steps=max(4, int(self.max_steps or 8)),
             max_tokens=max(0, int(self.max_tokens or 0)),
@@ -431,7 +436,8 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                      policy="dialectic", checkpoint_file="",
                      fallback=True, route_name=None,
                      outer_rounds=0, layer_spiral_rounds=0,
-                     layer_retrieval="auto", advanced_auto=True):
+                     layer_retrieval="auto", advanced_auto=True,
+                     auto_max_rounds=4, retrieval_items=3):
     """Run a route inside mate_dgtf_super_agent.
 
     Routes:
@@ -467,7 +473,9 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                               checkpoint_file=checkpoint_file,
                               outer_rounds=outer_rounds,
                               layer_spiral_rounds=layer_spiral_rounds,
-                              layer_retrieval=layer_retrieval)
+                              layer_retrieval=layer_retrieval,
+                              auto_max_rounds=auto_max_rounds,
+                              retrieval_items=retrieval_items)
     snap = primary.run()
     reason = _fixed_subroute_reason(task, snap)
     if reason and (fallback or reason == "explicit_fixed_route"):

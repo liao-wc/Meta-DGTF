@@ -35,6 +35,7 @@ DEFAULT_CONFIG = {
     "layer_spiral_rounds": 0,
     "layer_retrieval": "auto",
     "advanced_auto": True,
+    "advanced_params_bridge": True,
     "max_steps": 8,
     "max_tool_steps": 6,
     "thinking": "off",
@@ -125,6 +126,7 @@ def load_config() -> dict:
     _ret = str(cfg.get("layer_retrieval") or "auto").lower()
     cfg["layer_retrieval"] = _ret if _ret in ("off", "local", "auto") else "auto"
     cfg["advanced_auto"] = bool(cfg.get("advanced_auto", True))
+    cfg["advanced_params_bridge"] = bool(cfg.get("advanced_params_bridge", True))
     return cfg
 
 
@@ -159,6 +161,8 @@ def save_config(updates: dict) -> dict:
         cfg["thinking"] = ("on" if (str(updates.get("thinking") or "off") == "on"
                                      and str(cfg.get("model") or "") == "deepseek-reasoner")
                            else "off")
+    if "advanced_params_bridge" in updates:
+        cfg["advanced_params_bridge"] = bool(updates.get("advanced_params_bridge"))
     if "advanced_auto" in updates:
         cfg["advanced_auto"] = bool(updates.get("advanced_auto"))
     if "layer_retrieval" in updates:
@@ -1763,6 +1767,50 @@ def cancel_autonomous(key: str) -> bool:
     return True
 
 
+_ADV_PARAM_CACHE = {"t": 0.0, "val": None}
+
+
+def _advanced_param_bridge() -> dict:
+    """Read selected advanced params for Super Agent, without exposing secrets."""
+    import time as _t
+    now = _t.time()
+    if _ADV_PARAM_CACHE["val"] is not None and now - float(_ADV_PARAM_CACHE["t"] or 0) < 30:
+        return dict(_ADV_PARAM_CACHE["val"])
+    out = {"enabled": True, "auto_max_rounds": 4,
+           "retrieval": "auto", "retrieval_items": 3}
+    try:
+        try:
+            import params as _params
+        except Exception:
+            import sys as _sys
+            _sys.path.insert(0, str(Path(__file__).resolve().parent))
+            import params as _params
+        data = _params.load_params()
+        vals = {}
+        for g in (data.get("groups") or []):
+            for it in (g.get("items") or []):
+                vals[str(it.get("key") or "")] = it.get("value")
+        if vals.get("auto.enabled") is False:
+            out["auto_max_rounds"] = 1
+        try:
+            out["auto_max_rounds"] = max(1, min(4, int(
+                vals.get("auto.fact_flow.rounds_max") or out["auto_max_rounds"])))
+        except (TypeError, ValueError):
+            pass
+        if vals.get("web_search.enabled") is False:
+            out["retrieval"] = "off"
+        try:
+            out["retrieval_items"] = max(1, min(3, int(
+                vals.get("web_search.quota.per_run_total") or 3)))
+        except (TypeError, ValueError):
+            pass
+    except Exception:
+        pass
+    _ADV_PARAM_CACHE["t"] = now
+    _ADV_PARAM_CACHE["val"] = dict(out)
+    return out
+
+
 def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = "", resume: bool = False):
     """启动自主 Agent 子进程，逐条 yield NDJSON 事件；支持多轮会话与取消。"""
     import json
@@ -1788,6 +1836,7 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = "", 
     hist_file.write_text(json.dumps(build_history_payload(history), ensure_ascii=False),
                         encoding="utf-8")
     backend = str(cfg.get("backend") or "dry")
+    _bridge = _advanced_param_bridge() if cfg.get("advanced_params_bridge", True) else {}
     cmd = [sys.executable, str(runner), "--task", task[:4000],
            "--backend", backend,
            "--model", str(cfg.get("model") or "deepseek-flash"),
@@ -1798,7 +1847,9 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = "", 
            "--max-tool-steps", str(max(1, int(cfg.get("max_tool_steps") or 6))),
            "--outer-rounds", str(max(0, int(cfg.get("outer_rounds") or 0))),
            "--layer-spiral-rounds", str(max(0, int(cfg.get("layer_spiral_rounds") or 0))),
-           "--layer-retrieval", str(cfg.get("layer_retrieval") or "auto"),
+           "--layer-retrieval", str(_bridge.get("retrieval") or cfg.get("layer_retrieval") or "auto"),
+           "--auto-max-rounds", str(int(_bridge.get("auto_max_rounds") or 4)),
+           "--retrieval-items", str(int(_bridge.get("retrieval_items") or 3)),
            "--advanced-auto" if cfg.get("advanced_auto", True) else "--no-advanced-auto",
            "--checkpoint-file", str(CHECKPOINT_DIR / (sid + ".json")),
            "--max-tokens", str(max(0, int(cfg.get("max_tokens") or 0))),
