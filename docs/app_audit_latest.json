@@ -1,7 +1,7 @@
 {
  "ok": true,
  "app": "https://127.0.0.1:8765",
- "ts": 1794281566.8161895,
+ "ts": 1794282623.4497135,
  "n": 56,
  "fails": [],
  "warnings": [
@@ -17,57 +17,57 @@
   {
    "name": "GET /api/health",
    "ok": true,
-   "detail": "code=200 793ms"
+   "detail": "code=200 813ms"
   },
   {
    "name": "GET /api/config",
    "ok": true,
-   "detail": "code=200 863ms"
+   "detail": "code=200 4723ms"
   },
   {
    "name": "GET /api/dashboard",
    "ok": true,
-   "detail": "code=200 489ms"
+   "detail": "code=200 2042ms"
   },
   {
    "name": "GET /api/tasks",
    "ok": true,
-   "detail": "code=200 23ms"
+   "detail": "code=200 5ms"
   },
   {
    "name": "GET /api/agent/knowledge",
    "ok": true,
-   "detail": "code=200 22ms"
+   "detail": "code=200 14ms"
   },
   {
    "name": "GET /api/agent/hot-topics",
    "ok": true,
-   "detail": "code=200 24ms"
+   "detail": "code=200 6ms"
   },
   {
    "name": "GET /api/status/activity",
    "ok": true,
-   "detail": "code=200 16ms"
+   "detail": "code=200 5ms"
   },
   {
    "name": "GET /api/status/sidebar",
    "ok": true,
-   "detail": "code=200 605ms"
+   "detail": "code=200 586ms"
   },
   {
    "name": "GET /api/schedule/v2",
    "ok": true,
-   "detail": "code=200 203ms"
+   "detail": "code=200 233ms"
   },
   {
    "name": "GET /api/schedule/v2/online",
    "ok": true,
-   "detail": "code=200 59ms"
+   "detail": "code=200 51ms"
   },
   {
    "name": "GET /api/schedule/v2/pareto",
    "ok": true,
-   "detail": "code=200 240ms"
+   "detail": "code=200 254ms"
   },
   {
    "name": "GET /api/schedule/policy",
@@ -77,12 +77,12 @@
   {
    "name": "GET /api/dsh/guard",
    "ok": true,
-   "detail": "code=200 415ms"
+   "detail": "code=200 347ms"
   },
   {
    "name": "GET /api/dsh/proposals",
    "ok": true,
-   "detail": "code=200 370ms"
+   "detail": "code=200 356ms"
   },
   {
    "name": "静态缓存版本一致",
@@ -272,7 +272,7 @@
   {
    "name": "UI 自动化回归",
    "ok": true,
-   "detail": "me\": \"点击后仍停留在首屏\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"历史按钮仍不存在\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"退出 DSH 模式\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"退出后回到首屏\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"读数台可打开\",\n   \"ok\": true,\n   \"detail\": \"das"
+   "detail": "e\": \"点击后仍停留在首屏\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"历史按钮仍不存在\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"退出 DSH 模式\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"退出后回到首屏\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"读数台可打开\",\n   \"ok\": true,\n   \"detail\": \"dash"
   },
   {
    "name": "_app_err_8765.log 无 Traceback",

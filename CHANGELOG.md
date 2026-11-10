@@ -1,3 +1,9 @@
+【App 2.5.0（2026-11-10，MINOR · v2main 唯一生产后端）】
+【主题】App 2.4.99 → 2.5.0：Super-Agent 配置强制迁移 v2main；旧 v2 归档。
+【改动】配置迁移 v2main_migrated；默认 v2main；dry 保留开发。
+【验证】App 测试 9 PASS；全检 PASS；v2main UI E2E PASS；版本一致性 PASS。
+【回滚】恢复 2.4.99；删除迁移标记。
+
 【App 2.4.99（2026-11-10，PATCH · V2导出）】
 【主题】App 2.4.98 → 2.4.99：V2 主链运行导出。
 【改动】__lastV2RunId；V2导出。
