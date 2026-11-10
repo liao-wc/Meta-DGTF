@@ -859,7 +859,8 @@ def _is_workspace_task(task: str) -> bool:
     if not q or len(q) > 200:
         return False
     keys = ("检查工作区", "查看工作区", "列出", "读取", "搜索", "查找", "检索",
-            "文件", "目录", "README", "CHANGELOG")
+            "文件", "目录", "README", "CHANGELOG", "统计", "数量", "多少个",
+            "有多少", "顶层", "文件列表")
     return any(k in q for k in keys) and not any(
         k in q for k in ("深度", "研究", "论证", "代码", "调试", "证明", "架构"))
 

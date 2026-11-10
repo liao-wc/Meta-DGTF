@@ -41,6 +41,7 @@ _SKIP_DIRS = {".git", "__pycache__", "dgtf_memory", "release_private",
               "backups", "_archive", "archive", "outputs", "runs", "logs"}
 
 
+_SUB_MAX_TOKENS = max(100, int(__import__("os").getenv("DGTF_V2MAIN_SUB_MAX_TOKENS", "600") or 600))
 _TOOL_RESULT_CHARS = max(1000, int(__import__("os").getenv("DGTF_V2MAIN_TOOL_RESULT_CHARS", "4000") or 4000))
 _SUB_TASK_CHARS = max(800, int(__import__("os").getenv("DGTF_V2MAIN_SUB_TASK_CHARS", "2400") or 2400))
 
@@ -2893,7 +2894,7 @@ class AutonomousPhaseExecutor:
                 msg = None
                 for _attempt in range(2):
                     try:
-                        msg = self.llm.chat(messages, temperature=0.2, max_tokens=800,
+                        msg = self.llm.chat(messages, temperature=0.2, max_tokens=_SUB_MAX_TOKENS,
                                             tools=sub.specs(), tool_choice="auto")
                         break
                     except Exception:
