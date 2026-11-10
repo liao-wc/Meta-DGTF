@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.4.49"
+APP_VERSION = "2.4.54"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -717,6 +717,28 @@ class _QuietThreadingHTTPServer(ThreadingHTTPServer):
         if et and issubclass(et, (ConnectionResetError, ConnectionAbortedError, BrokenPipeError)):
             return
         return super().handle_error(request, client_address)
+
+    def server_bind(self):
+        super().server_bind()
+        try:
+            from concurrent.futures import ThreadPoolExecutor
+            self._http_pool = ThreadPoolExecutor(max_workers=256,
+                                                 thread_name_prefix="dgtf-http")
+        except Exception:
+            self._http_pool = None
+
+    def process_request(self, request, client_address):
+        if getattr(self, "_http_pool", None) is not None:
+            self._http_pool.submit(self.process_request_thread, request, client_address)
+        else:
+            super().process_request(request, client_address)
+
+    def server_close(self):
+        try:
+            self._http_pool.shutdown(wait=False)
+        except Exception:
+            pass
+        super().server_close()
 
 
 def make_server(host: str, port: int, token: str = "", verbose: bool = False):

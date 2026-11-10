@@ -217,7 +217,7 @@ Agent V0.10.41：ocr_image（Windows.Media.Ocr）。App 2.4.33 能力清单 53/8
 
 ## 1024 会话队列
 
-同时连接 1024 未稳定（512 稳定）；改为客户端队列 128 workers 后，1024/1024 会话完成，wall 65.99s。证据 docs/agent_concurrency_queue_latest.json。
+HTTP 256 工作线程池后，1024 同时连接 1024/1024 完成（65.41s）；512 回归 512/512（33.84s）。证据 docs/agent_concurrency_queue_latest.json。
 
 ## 会话删除
 
