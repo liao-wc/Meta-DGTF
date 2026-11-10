@@ -49,6 +49,8 @@ def main() -> int:
     ap.add_argument("--layer-retrieval", default="auto")
     ap.add_argument("--auto-max-rounds", type=int, default=4)
     ap.add_argument("--retrieval-items", type=int, default=3)
+    ap.add_argument("--retrieval-ttl-hours", type=int, default=24)
+    ap.add_argument("--retrieval-retries", type=int, default=2)
     ap.add_argument("--advanced-auto", dest="advanced_auto", action="store_true", default=True)
     ap.add_argument("--no-advanced-auto", dest="advanced_auto", action="store_false")
     args = ap.parse_args()
@@ -77,6 +79,8 @@ def main() -> int:
                 layer_retrieval=args.layer_retrieval,
                 auto_max_rounds=max(1, int(args.auto_max_rounds or 4)),
                 retrieval_items=max(1, int(args.retrieval_items or 3)),
+                retrieval_ttl_hours=max(1, int(args.retrieval_ttl_hours or 24)),
+                retrieval_retries=max(0, int(args.retrieval_retries or 2)),
                 advanced_auto=bool(args.advanced_auto))
             status = str(snap.get("status") or "done")
             emit({"type": "final", "text": str(snap.get("answer") or ""),

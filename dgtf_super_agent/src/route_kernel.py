@@ -31,7 +31,10 @@ _RETRIEVAL_CUES = ("最新", "检索", "搜索", "资料", "研究", "新闻", "
                    "爬取", "联网", "外部", "参考", "来源", "查一下", "查找")
 
 
-def _layer_retrieval(task, mode, root='.', limit=3):
+_RETRIEVAL_CACHE = {}
+
+
+def _layer_retrieval(task, mode, root='.', limit=3, ttl_hours=24, retries=2):
     """Layer-internal retrieval: local knowledge + optional HTTP refresh/fetch."""
     mode = str(mode or "off").lower()
     if mode == "off":
@@ -41,6 +44,12 @@ def _layer_retrieval(task, mode, root='.', limit=3):
         return {"items": [], "mode": mode, "query": ""}
     if mode == "auto" and not any(k in q for k in _RETRIEVAL_CUES):
         return {"items": [], "mode": mode, "query": q, "skipped": "no_cue"}
+    import time as _time
+    _key = (str(root), str(mode), str(task)[:800], int(limit or 3))
+    _now = _time.time()
+    _hit = _RETRIEVAL_CACHE.get(_key)
+    if _hit and _now - float(_hit[0] or 0) < max(1, int(ttl_hours or 24)) * 3600:
+        return dict(_hit[1])
     # load search keys from project .env if present
     try:
         envf = Path(__file__).resolve().parents[2] / ".env"
@@ -63,12 +72,17 @@ def _layer_retrieval(task, mode, root='.', limit=3):
         os.environ["DEEPSEEK_API_KEY"] = _sa
     items = []
     if mode == "auto":
-        try:
-            from dgtf_v2.agent_bridge import refresh_knowledge_http
-            res = refresh_knowledge_http([q[:500]], return_stats=True, limit=3)
-            items = list(res.get("items") or [])
-        except Exception:
-            items = []
+        for _attempt in range(max(0, int(retries or 0)) + 1):
+            try:
+                from dgtf_v2.agent_bridge import refresh_knowledge_http
+                res = refresh_knowledge_http([q[:500]], return_stats=True, limit=3)
+                items = list(res.get("items") or [])
+                if items or _attempt >= max(0, int(retries or 0)):
+                    break
+            except Exception:
+                items = []
+                if _attempt >= max(0, int(retries or 0)):
+                    break
     if not items:
         try:
             from dgtf_v2.agent_bridge import read_knowledge
@@ -107,7 +121,11 @@ def _layer_retrieval(task, mode, root='.', limit=3):
                     break
         except Exception:
             pass
-    return {"items": items[:max(1, int(limit or 3))], "mode": mode, "query": q}
+    result = {"items": items[:max(1, int(limit or 3))], "mode": mode, "query": q}
+    _RETRIEVAL_CACHE[_key] = (_now, result)
+    if len(_RETRIEVAL_CACHE) > 200:
+        _RETRIEVAL_CACHE.clear()
+    return dict(result)
 
 
 _ADVANCED_CUES = ("创建", "写入", "写文件", "修改", "替换", "编辑", "删除",
@@ -183,7 +201,8 @@ class StatePolicy(RoutePolicy):
                  policy="dialectic", checkpoint_file="",
                  outer_rounds=0, layer_spiral_rounds=0,
                  layer_retrieval="auto", auto_max_rounds=4,
-                 retrieval_items=3):
+                 retrieval_items=3, retrieval_ttl_hours=24,
+                 retrieval_retries=2):
         super().__init__(task, root, out_dir, emit)
         self.permission = permission
         self.max_steps = max_steps
@@ -197,6 +216,8 @@ class StatePolicy(RoutePolicy):
         self.layer_retrieval = str(layer_retrieval or "auto").lower()
         self.auto_max_rounds = max(1, min(4, int(auto_max_rounds or 4)))
         self.retrieval_items = max(1, min(6, int(retrieval_items or 3)))
+        self.retrieval_ttl_hours = max(1, int(retrieval_ttl_hours or 24))
+        self.retrieval_retries = max(0, int(retrieval_retries or 2))
         self._retrieval_cache = None
         self._retrieval_emitted = False
 
@@ -221,7 +242,9 @@ class StatePolicy(RoutePolicy):
                         policy._retrieval_cache = _layer_retrieval(
                             getattr(state.goal, "question", ""),
                             policy.layer_retrieval, policy.root,
-                            policy.retrieval_items)
+                            policy.retrieval_items,
+                            policy.retrieval_ttl_hours,
+                            policy.retrieval_retries)
                     ret = policy._retrieval_cache
                     if ret.get("items") and not policy._retrieval_emitted:
                         policy._retrieval_emitted = True
@@ -437,7 +460,8 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                      fallback=True, route_name=None,
                      outer_rounds=0, layer_spiral_rounds=0,
                      layer_retrieval="auto", advanced_auto=True,
-                     auto_max_rounds=4, retrieval_items=3):
+                     auto_max_rounds=4, retrieval_items=3,
+                     retrieval_ttl_hours=24, retrieval_retries=2):
     """Run a route inside mate_dgtf_super_agent.
 
     Routes:
@@ -475,7 +499,9 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                               layer_spiral_rounds=layer_spiral_rounds,
                               layer_retrieval=layer_retrieval,
                               auto_max_rounds=auto_max_rounds,
-                              retrieval_items=retrieval_items)
+                              retrieval_items=retrieval_items,
+                              retrieval_ttl_hours=retrieval_ttl_hours,
+                              retrieval_retries=retrieval_retries)
     snap = primary.run()
     reason = _fixed_subroute_reason(task, snap)
     if reason and (fallback or reason == "explicit_fixed_route"):

@@ -1777,7 +1777,9 @@ def _advanced_param_bridge() -> dict:
     if _ADV_PARAM_CACHE["val"] is not None and now - float(_ADV_PARAM_CACHE["t"] or 0) < 30:
         return dict(_ADV_PARAM_CACHE["val"])
     out = {"enabled": True, "auto_max_rounds": 4,
-           "retrieval": "auto", "retrieval_items": 3}
+           "retrieval": "auto", "retrieval_items": 3,
+           "retrieval_ttl_hours": 24, "retrieval_retries": 2,
+           "advanced_auto": True}
     try:
         try:
             import params as _params
@@ -1793,12 +1795,25 @@ def _advanced_param_bridge() -> dict:
         if vals.get("auto.enabled") is False:
             out["auto_max_rounds"] = 1
         try:
-            out["auto_max_rounds"] = max(1, min(4, int(
-                vals.get("auto.fact_flow.rounds_max") or out["auto_max_rounds"])))
+            _rounds = int(vals.get("auto.fact_flow.rounds_max") or out["auto_max_rounds"])
+            _extra = int(vals.get("spiral.all_extra_rounds") or 0)
+            _cap = int(vals.get("spiral.budget_per_round_cap") or 12)
+            _cap = max(1, min(4, _cap if _cap <= 4 else 4))
+            out["auto_max_rounds"] = max(1, min(4, _rounds + max(0, _extra), _cap))
         except (TypeError, ValueError):
             pass
         if vals.get("web_search.enabled") is False:
             out["retrieval"] = "off"
+        try:
+            out["retrieval_ttl_hours"] = max(1, min(168, int(
+                vals.get("web_search.cache_ttl_hours") or 24)))
+            out["retrieval_retries"] = max(0, min(5, int(
+                vals.get("web_search.max_retries") or 2)))
+        except (TypeError, ValueError):
+            pass
+        if vals.get("all_on") is True:
+            out["advanced_auto"] = True
+            out["retrieval"] = "auto"
         try:
             out["retrieval_items"] = max(1, min(3, int(
                 vals.get("web_search.quota.per_run_total") or 3)))
@@ -1850,7 +1865,9 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = "", 
            "--layer-retrieval", str(_bridge.get("retrieval") or cfg.get("layer_retrieval") or "auto"),
            "--auto-max-rounds", str(int(_bridge.get("auto_max_rounds") or 4)),
            "--retrieval-items", str(int(_bridge.get("retrieval_items") or 3)),
-           "--advanced-auto" if cfg.get("advanced_auto", True) else "--no-advanced-auto",
+           "--retrieval-ttl-hours", str(int(_bridge.get("retrieval_ttl_hours") or 24)),
+           "--retrieval-retries", str(int(_bridge.get("retrieval_retries") or 2)),
+           "--advanced-auto" if (cfg.get("advanced_auto", True) or _bridge.get("advanced_auto")) else "--no-advanced-auto",
            "--checkpoint-file", str(CHECKPOINT_DIR / (sid + ".json")),
            "--max-tokens", str(max(0, int(cfg.get("max_tokens") or 0))),
            "--max-wall", str(max(0.0, float(cfg.get("max_wall_seconds") or 0))),
