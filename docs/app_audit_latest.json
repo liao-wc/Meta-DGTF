@@ -1,7 +1,7 @@
 {
  "ok": true,
  "app": "https://127.0.0.1:8765",
- "ts": 1794294498.399821,
+ "ts": 1794295718.3397248,
  "n": 54,
  "fails": [],
  "warnings": [
@@ -17,22 +17,22 @@
   {
    "name": "GET /api/health",
    "ok": true,
-   "detail": "code=200 1022ms"
+   "detail": "code=200 794ms"
   },
   {
    "name": "GET /api/config",
    "ok": true,
-   "detail": "code=200 965ms"
+   "detail": "code=200 4900ms"
   },
   {
    "name": "GET /api/dashboard",
    "ok": true,
-   "detail": "code=200 2337ms"
+   "detail": "code=200 2059ms"
   },
   {
    "name": "GET /api/tasks",
    "ok": true,
-   "detail": "code=200 5ms"
+   "detail": "code=200 25ms"
   },
   {
    "name": "GET /api/agent/knowledge",
@@ -42,7 +42,7 @@
   {
    "name": "GET /api/agent/hot-topics",
    "ok": true,
-   "detail": "code=200 31ms"
+   "detail": "code=200 26ms"
   },
   {
    "name": "GET /api/status/activity",
@@ -52,42 +52,42 @@
   {
    "name": "GET /api/status/sidebar",
    "ok": true,
-   "detail": "code=200 817ms"
+   "detail": "code=200 578ms"
   },
   {
    "name": "GET /api/schedule/v2",
    "ok": true,
-   "detail": "code=200 280ms"
+   "detail": "code=200 227ms"
   },
   {
    "name": "GET /api/schedule/v2/online",
    "ok": true,
-   "detail": "code=200 36ms"
+   "detail": "code=200 30ms"
   },
   {
    "name": "GET /api/schedule/v2/pareto",
    "ok": true,
-   "detail": "code=200 391ms"
+   "detail": "code=200 223ms"
   },
   {
    "name": "GET /api/schedule/policy",
    "ok": true,
-   "detail": "code=200 6ms"
+   "detail": "code=200 5ms"
   },
   {
    "name": "GET /api/dsh/guard",
    "ok": true,
-   "detail": "code=200 388ms"
+   "detail": "code=200 333ms"
   },
   {
    "name": "GET /api/dsh/proposals",
    "ok": true,
-   "detail": "code=200 438ms"
+   "detail": "code=200 405ms"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.8.8"
+   "detail": "2.9.0"
   },
   {
    "name": "GET /static/index.html",
@@ -267,7 +267,7 @@
   {
    "name": "App 版本一致性",
    "ok": true,
-   "detail": "  {\n   \"name\": \"静态查询串同版本\",\n   \"ok\": true,\n   \"detail\": \"['2.8.8']\"\n  },\n  {\n   \"name\": \"根 README 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.8.8\"\n  },\n  {\n   \"name\": \"App README 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.8.8\"\n  },\n  {\n   \"name\": \"PROJECT_LAYOUT 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.8.8\"\n  },\n "
+   "detail": "  {\n   \"name\": \"静态查询串同版本\",\n   \"ok\": true,\n   \"detail\": \"['2.9.0']\"\n  },\n  {\n   \"name\": \"根 README 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.9.0\"\n  },\n  {\n   \"name\": \"App README 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.9.0\"\n  },\n  {\n   \"name\": \"PROJECT_LAYOUT 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.9.0\"\n  },\n "
   },
   {
    "name": "UI 自动化回归",

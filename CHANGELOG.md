@@ -1,3 +1,8 @@
+【App 2.9.0（2026-11-10，MINOR · 工作区零模型）】
+【主题】App 2.8.8 → 2.9.0：工作区任务零模型。
+【改动】workspace_auto；workspace 缓存；预算20000。
+【验证】Agent 117 PASS；App/全检/UI E2E。
+
 【App 2.8.8（2026-11-10，PATCH · 质量趋势）】
 【主题】App 2.8.7 → 2.8.8：质量趋势。
 【改动】quality_recent；趋势。

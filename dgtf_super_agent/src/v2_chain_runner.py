@@ -14,10 +14,19 @@ from .soul import SOUL_VERSION
 
 
 def run_workspace_chain(task, root=".", out_dir="runs", self_review=True, emit=None):
+    _fp = workspace_fingerprint(root)
+    _cache = RunCache(Path(out_dir) / "cache" / "run_results.json")
+    _ver = VERSION + "|" + SOUL_VERSION
+    _hit = _cache.get(task, root, "workspace", _ver, _fp)
+    if _hit:
+        _hit["cached"] = True
+        return _hit, Path(out_dir) / (str(_hit.get("run_id")) + ".json")
     chain = SuperAgentV2MainChain(task, emit=emit)
     executor = make_workspace_executor(root)
     snapshot = chain.run(executor, structural_review if self_review else None)
+    snapshot["cached"] = False
     path = chain.persist(Path(out_dir) / (snapshot["run_id"] + ".json"))
+    _cache.put(task, root, "workspace", snapshot, _ver, _fp)
     return snapshot, path
 
 
