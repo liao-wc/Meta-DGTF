@@ -58,6 +58,8 @@ def run_auto_chain(task, root=".", out_dir="runs", llm=None):
         snap, path = run_llm_chain(task, root, out_dir, llm=llm)
         if snap.get("status") == "done" and str(snap.get("answer") or "").strip():
             snap["mode"] = "llm"
+            Path(path).write_text(json.dumps(snap, ensure_ascii=False, indent=1),
+                                  encoding="utf-8")
             return snap, path
         reason = "llm_not_done:%s" % snap.get("status")
     except Exception as exc:  # noqa: BLE001
@@ -65,4 +67,6 @@ def run_auto_chain(task, root=".", out_dir="runs", llm=None):
     snap, path = run_workspace_chain(task, root, out_dir)
     snap["mode"] = "workspace"
     snap["fallback_reason"] = reason
+    Path(path).write_text(json.dumps(snap, ensure_ascii=False, indent=1),
+                          encoding="utf-8")
     return snap, path
