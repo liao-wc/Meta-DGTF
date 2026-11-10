@@ -1,3 +1,9 @@
+【App 2.4.73（2026-11-10，PATCH · 主链复核灰度）】
+【主题】App 2.4.72 → 2.4.73：主链 review_fn 灰度开关。
+【改动】review_hook；fullchain review_gray；能力清单。
+【验证】hook tests 3 PASS；fullchain PASS；App 版本一致性 PASS；E2E 8/8。
+【回滚】移除 hook/展示；缓存串回退 2.4.72。
+
 【App 2.4.72（2026-11-10，PATCH · 状态机写入）】
 【主题】App 2.4.71 → 2.4.72：ExecutionState ↔ LayerScheduler。
 【改动】attach/ingest/record；App 显示写入阶段。

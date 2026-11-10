@@ -479,6 +479,7 @@ def fullchain_status(app_version: str = "") -> dict:
         from dgtf_v2.final_review import review_and_repair, is_negative
         from dgtf_v2.layer_state_machine import LayerScheduler
         from dgtf_v2.orchestrator import Orchestrator
+        from dgtf_v2.review_hook import mainchain_review_enabled
         sm = LayerScheduler("fullchain")
         sm.note_review({"ok": True, "source": "fullchain"})
         snap = sm.snapshot()
@@ -487,6 +488,7 @@ def fullchain_status(app_version: str = "") -> dict:
             "final_review": callable(review_and_repair),
             "state_machine_review": bool(snap.get("review")),
             "orchestrator_review": hasattr(Orchestrator().run, "__call__"),
+            "review_gray": bool(mainchain_review_enabled()),
         }
     except Exception as exc:  # noqa: BLE001
         ok = False
@@ -558,6 +560,7 @@ def capabilities() -> dict:
                 "readonly_spec_pruning", "idempotent_edit", "browser_pdf", "image_ocr", "audio_transcription",
                 "strict_output", "write_early_stop", "review_gate",
                 "write_cache_invalidation", "mainchain_final_review",
+                "mainchain_review_gray",
             ],
             "tools": [
                 "read_file", "write_file", "edit_file", "copy_file", "move_file",
