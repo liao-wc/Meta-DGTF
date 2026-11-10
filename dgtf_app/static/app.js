@@ -1737,7 +1737,9 @@ async function loadDgtfAgentTrace(sidArg) {
     box.classList.remove('hidden', 'fading');
     document.body.classList.remove('stage-empty');
     document.body.classList.add('stage-run');
-    const q = $('#rl-question'); if (q) q.textContent = '历史会话 · ' + sid;
+    const _srow = (saHistoryRows || []).find(function (x) { return x.id === sid; });
+    const _stitle = (_srow && (_srow.last_task || _srow.title)) || ('历史会话 · ' + sid);
+    const q = $('#rl-question'); if (q) q.textContent = _stitle;
     const meta = $('#rl-meta'); if (meta) meta.textContent = 'Super Agent · 历史运行过程';
     const bd = $('#rl-badge'); if (bd) { bd.className = 'badge done'; bd.textContent = '历史'; }
     body.innerHTML = '<div class="rl-lane rl-boot"><div class="rl-lane-head">Super Agent · 历史运行</div><div id="auto-events"></div></div>';
@@ -3882,6 +3884,9 @@ async function resumeDshChat(id) {
   await loadDshChats();
   setDshHistoryOpen(false);
   renderDshView();
+  const _drow = (dshChats || []).find(function (c) { return c.id === id; });
+  const _dtitle = _drow && (_drow.title || _drow.last_task);
+  if (_dtitle) { const _q = $('#rl-question'); if (_q) _q.textContent = _dtitle; }
 }
 function startDshHistoryPoll() {
   stopDshHistoryPoll();
