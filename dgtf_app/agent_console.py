@@ -908,6 +908,14 @@ def _v2main_quality(snap: dict) -> int:
     return min(100, score)
 
 
+def _quality_threshold() -> int:
+    import os as _os
+    try:
+        return max(0, min(100, int(_os.getenv("DGTF_V2MAIN_QUALITY_THRESHOLD", "50") or 50)))
+    except Exception:
+        return 50
+
+
 def _v2main_remote_retry(task: str):
     import os as _os
     if not bool(load_config().get("remote_api_enabled")) or not _remote_allowed():
@@ -983,7 +991,7 @@ def v2main_run(task: str, mode: str = "auto") -> dict:
                 snap, path, _llm_source = _retry
                 _llm_source = "local_retry"
         if (str(locals().get("_llm_source", "")).startswith("local")
-                and _v2main_quality(snap) < 50):
+                and _v2main_quality(snap) < _quality_threshold()):
             _remote = _v2main_remote_retry(q)
             if _remote and _v2main_quality(_remote[0]) > _v2main_quality(snap):
                 snap, path, _llm_source = _remote
@@ -1171,6 +1179,7 @@ def v2main_cost() -> dict:
             "avg_quality": round(sum(qualities) / len(qualities), 1) if qualities else 0.0,
             "fallback_count": int((by_source.get("local_fallback") or {}).get("runs") or 0),
             "retry_count": int((by_source.get("local_retry") or {}).get("runs") or 0),
+            "quality_threshold": _quality_threshold(),
             "by_source": by_source,
             "recent": recent[-10:],
             "alerts": (["remote_disabled"] if not bool(load_config().get("remote_api_enabled")) else []) +
