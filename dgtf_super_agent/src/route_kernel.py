@@ -207,6 +207,37 @@ class FixedPolicy(RoutePolicy):
         }
 
 
+def _conversation_answer(task):
+    """Small-talk / identity questions do not need the four-layer audit."""
+    low = str(task or "").strip().lower()
+    if not low:
+        return ""
+    identity = ("你是谁", "你叫什么", "你的名字", "介绍一下你自己",
+                "自我介绍", "你是什么", "who are you")
+    if any(k in low for k in identity):
+        return ("我是 Meta-DGTF Super Agent。"
+                "当前后端是 dgtf_super_agent 统一路由内核："
+                "四层状态机、四层池/总池、层内检索、三通道记忆、"
+                "长期记忆、自反馈学习，以及 DGTF 引擎运行中复用。")
+    ability = ("你能做什么", "你会什么", "有什么能力", "能干什么",
+               "可以做什么", "what can you do")
+    if any(k in low for k in ability):
+        return ("我可以执行四层任务：观察、研究、对撞、收束；"
+                "支持工作区读写、检索/爬取、浏览器、命令、MCP、"
+                "按需生产引擎、任务队列、长期记忆和自反馈学习。"
+                "直接发任务即可。")
+    thanks = ("谢谢", "感谢", "thank")
+    if any(k in low for k in thanks):
+        return "不客气，继续发任务就行。"
+    bye = ("再见", "拜拜", "bye")
+    if any(k in low for k in bye):
+        return "再见，随时继续。"
+    greet = ("你好", "您好", "hello", "hi", "嗨", "在吗")
+    if any(k in low for k in greet) and len(low) <= 20:
+        return "你好，我是 Super Agent，直接发任务就行。"
+    return ""
+
+
 def _is_direct_answer(task, answer):
     low = str(task or "").lower()
     ans = str(answer or "").strip()
@@ -789,6 +820,21 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
         requested = "state"
     if requested not in ROUTES:
         requested = "state"
+    _direct = _conversation_answer(task)
+    if _direct:
+        emit({"type": "text", "text": "直接回答：身份/日常问题，跳过四层工具链"})
+        snap = {"schema": "meta_dgtf.super_agent.route_kernel.v1",
+                "run_id": "direct-" + uuid.uuid4().hex[:10],
+                "task": task, "mode": "direct", "policy": "direct",
+                "route_name": "direct", "route_path": ["direct"],
+                "subroute": "", "route": [], "status": "done",
+                "answer": _direct, "lanes": [],
+                "review": {"text": "复核通过：直接回答", "negative": False,
+                           "review_repairs": 0},
+                "state_machine": {}, "pools": {}, "cached": False}
+        return _finalize_feedback(snap, task, root, out_dir,
+                                  long_term=long_term_memory,
+                                  self_feedback=self_feedback)
     if all_on_profile:
         advanced_auto = True
         engine_bridge = True
