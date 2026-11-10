@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 
 LANES = ("0", "1", "both", "all")
+POOL_KEYS = ("0", "1", "both", "all", "total")
 KINDS = ("candidates", "sub_questions", "web_results", "threads",
          "actions", "evidence")
 
@@ -58,18 +59,23 @@ class LayerPool:
 class PoolBook:
     def __init__(self, max_items=24):
         self.pools = {lane: LayerPool(lane, max_items=max_items) for lane in LANES}
+        self.pools["total"] = LayerPool("total", max_items=max_items * 4)
 
     def add(self, lane, kind, item):
         lane = str(lane or "")
         if lane not in self.pools:
             lane = "all"
-        return self.pools[lane].add(kind, item)
+        ok = self.pools[lane].add(kind, item)
+        if lane != "total":
+            self.pools["total"].add(kind, dict(item) if isinstance(item, dict)
+                                    else {"text": str(item)})
+        return ok
 
     def get(self, lane):
         return self.pools.get(str(lane), LayerPool(str(lane)))
 
     def counts(self):
-        return {lane: self.pools[lane].snapshot() for lane in LANES}
+        return {lane: self.pools[lane].snapshot() for lane in POOL_KEYS}
 
     def signals(self):
         c = {k: sum(self.pools[l].count(k) for l in LANES) for k in KINDS}
@@ -78,7 +84,8 @@ class PoolBook:
         return c
 
     def snapshot(self):
-        return {"lanes": LANES, "counts": {
+        return {"lanes": POOL_KEYS, "counts": {
             lane: {k: self.pools[lane].count(k) for k in KINDS}
-            for lane in LANES},
-            "pools": {lane: self.pools[lane].snapshot() for lane in LANES}}
+            for lane in POOL_KEYS},
+            "pools": {lane: self.pools[lane].snapshot() for lane in POOL_KEYS},
+            "total": self.pools["total"].snapshot()}

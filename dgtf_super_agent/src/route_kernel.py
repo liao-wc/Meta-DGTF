@@ -251,11 +251,18 @@ class StatePolicy(RoutePolicy):
                 max_items=self.memory_items, max_chars=self.memory_chars,
                 channels=self.memory_channels)
             _rows = self._memory.recall(self.task, limit=3)
+            self._memory_recalled = list(_rows)
             if _rows:
-                self._memory_context = "会话记忆：\n" + "\n".join(
-                    "- " + r.get("task", "") + " → " + r.get("answer", "")
+                self._memory_context = "三通道会话记忆：\n" + "\n".join(
+                    "- [" + str(r.get("channel") or "content") + "] "
+                    + str(r.get("task", "")) + " → " + str(r.get("answer", ""))
+                    + ((" | context=" + str(r.get("context"))[:300])
+                       if r.get("context") else "")
+                    + ((" | self=" + str(r.get("self"))[:300])
+                       if r.get("self") else "")
                     for r in _rows)
-                self.emit({"type": "text", "text": "会话记忆已载入：" + str(len(_rows)) + " 条"})
+                self.emit({"type": "text", "text": "三通道会话记忆已载入："
+                           + str(len(_rows)) + " 条"})
 
         class _LaneExecutor:
             def __init__(self, lane):
@@ -312,22 +319,22 @@ class StatePolicy(RoutePolicy):
                     if text and text not in outputs:
                         outputs.append(text)
                     all_tools.extend(raw.get("tool_details") or [])
-                    _pool = policy._pools.get(lane)
                     for td in (raw.get("tool_details") or []):
-                        _pool.add("evidence", {"tool": td.get("tool"),
-                                               "summary": td.get("summary")})
+                        policy._pools.add(lane, "evidence", {
+                            "tool": td.get("tool"),
+                            "summary": td.get("summary")})
                     _lines = [x.strip() for x in text.splitlines() if x.strip()]
                     if lane == "0":
                         for x in _lines[:6]:
-                            _pool.add("candidates", {"text": x})
+                            policy._pools.add(lane, "candidates", {"text": x})
                     elif lane == "1":
                         for x in _lines[:6]:
-                            _pool.add("evidence", {"text": x})
+                            policy._pools.add(lane, "evidence", {"text": x})
                     elif lane == "both":
                         for x in _lines[:8]:
-                            _pool.add("threads", {"text": x})
+                            policy._pools.add(lane, "threads", {"text": x})
                     elif lane == "all":
-                        _pool.add("actions", {"text": text[:500]})
+                        policy._pools.add(lane, "actions", {"text": text[:500]})
                     if policy.layer_spiral_rounds <= 0 and text and ok:
                         break
                 _sig = policy._pools.signals()
@@ -404,14 +411,17 @@ class StatePolicy(RoutePolicy):
                        "review_repairs": 0},
             "state_machine": out.get("state_machine") or {},
             "pools": self._pools.snapshot(),
+            "memory": {"channels": list(self.memory_channels),
+                       "recalled": len(getattr(self, "_memory_recalled", []) or [])},
             "executed": list(syn.get("executed") or []),
             "skipped": list(syn.get("skipped") or []),
             "cached": False,
         }
         self.emit({"type": "review", "text": review_text, "negative": negative})
-        _counts = {lane: sum((self._pools.snapshot().get("counts", {}).get(lane) or {}).values())
-                   for lane in ("0", "1", "both", "all")}
-        self.emit({"type": "text", "text": "四层池：" + " / ".join(
+        _snap = self._pools.snapshot()
+        _counts = {lane: sum((_snap.get("counts", {}).get(lane) or {}).values())
+                   for lane in ("0", "1", "both", "all", "total")}
+        self.emit({"type": "text", "text": "四层池 + 总池：" + " / ".join(
             "%s=%d" % (k, v) for k, v in _counts.items())})
         p = self.out_dir / (run_id + ".json")
         p.parent.mkdir(parents=True, exist_ok=True)
@@ -419,7 +429,13 @@ class StatePolicy(RoutePolicy):
                      encoding="utf-8")
         snapshot["saved"] = str(p)
         if self._memory is not None and status == "done":
-            self._memory.remember(self.task, answer)
+            _ctx = "pools=" + json.dumps(_counts, ensure_ascii=False)[:800]
+            _self_note = ("route=state status=%s layers=%s frames=%s"
+                          % (status, len(snapshot.get("lanes") or []),
+                             len((snapshot.get("state_machine") or {}).get(
+                                 "frame_history") or [])))
+            self._memory.remember(self.task, answer,
+                                  context=_ctx, self_note=_self_note)
         return snapshot
 
 
