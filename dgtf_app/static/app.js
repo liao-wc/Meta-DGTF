@@ -1623,11 +1623,11 @@ async function saveDgtfAgentConfig() {
 }
 
 
-async function loadDgtfAgentSessions() {
+function loadDgtfAgentSessions() {
   const sel = $('#dgtf-agent-session');
   if (!sel) return;
   try {
-    const d = await api('/api/agent/sessions');
+    const d = dgtfShellFetch('/api/agent/sessions');
     const rows = (d && d.sessions) || [];
     const current = dgtfAgentSession || (function () {
       try { return localStorage.getItem('dgtf_agent_session') || ''; } catch (_) { return ''; }
@@ -2009,7 +2009,7 @@ async function deleteDgtfAgentSession() {
   if (!sid) { if (msg) msg.textContent = '请先选择一个历史会话'; return; }
   if (!window.confirm('删除会话 ' + sid + '？该操作删除 trace/session/checkpoint 文件。')) return;
   try {
-    const d = await api('/api/agent/sessions/delete', {method:'POST',headers:{'Content-Type':'application/json'},
+    const d = dgtfShellFetch('/api/agent/sessions/delete', {method:'POST',headers:{'Content-Type':'application/json'},
       body: JSON.stringify({session_id: sid})});
     if (!d || !d.ok) { if (msg) msg.textContent = '删除失败：' + JSON.stringify(d && d.error || d); return; }
     dgtfAgentSession = '';
@@ -2124,6 +2124,7 @@ function initDgtfAgentConfig() {
     });
   }
   bindDgtfAgentSessions();
+  setTimeout(function () { loadDgtfAgentSessions(); }, 1500);
   loadDgtfAgentConfig(true).then(fillDgtfAgentConfig).catch(function () { fillDgtfAgentConfig(); });
 }
 
