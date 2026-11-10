@@ -2208,6 +2208,8 @@ async function showDgtfAgentProduction() {
       '问题：' + String(d.question || '').slice(0, 120),
       '层：' + ((d.layers || []).join(' → ') || '-'),
       '落盘：' + ((d.stored || '-').split('\\\\').pop() || '-'),
+      '自动复核：' + (((d.review || {}).negative) ? '负向' : '正向')
+        + ' · ' + String((d.review || {}).review || '').slice(0, 160),
       '答案预览：' + String(d.answer || '').slice(0, 160)];
     if (msg) msg.textContent = lines.join('\n');
   } catch (e) {

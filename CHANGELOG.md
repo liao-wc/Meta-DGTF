@@ -1,3 +1,9 @@
+【App 2.4.81（2026-11-10，PATCH · 生产产物复核）】
+【主题】App 2.4.80 → 2.4.81：生产 packed 结构自动复核。
+【改动】review_packed；Review 写入状态；App 显示。
+【验证】adapter 2 PASS；API PASS；App 版本一致性 PASS；E2E 8/8。
+【回滚】移除复核；缓存串回退 2.4.80。
+
 【App 2.4.80（2026-11-10，PATCH · 生产产物适配）】
 【主题】App 2.4.79 → 2.4.80：生产 packed 产物接入统一状态。
 【改动】production_adapter；API；App 按钮。

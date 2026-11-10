@@ -15,6 +15,13 @@ class ProductionAdapterTests(unittest.TestCase):
         self.assertEqual(len(ex["agent"]["phases"]), 4)
         self.assertEqual(out["answer"], "final answer")
         self.assertTrue(any(x["type"] == "packed" for x in ex["trace"]))
+        self.assertTrue(out["review"]["ok"])
+        self.assertFalse(out["review"]["negative"])
+
+    def test_empty_answer_review_negative(self):
+        out = build_from_packed({"question": "q", "route": [], "self_text": ""})
+        self.assertFalse(out["review"]["ok"])
+        self.assertTrue(out["review"]["negative"])
 
 
 if __name__ == "__main__":

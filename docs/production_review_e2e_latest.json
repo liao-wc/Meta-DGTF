@@ -1,0 +1,20 @@
+{
+ "schema": "meta_dgtf.production_review_e2e.v1",
+ "ts": "2026-11-10T10:34:00+08:00",
+ "ok": true,
+ "source": "20261110_053559_前三季度全国地表水ⅠⅢ类水质861.packed.json",
+ "review": {
+  "ok": true,
+  "negative": false,
+  "review": "复核通过：生产产物包含最终答案与 4 个主链层，结构完整。",
+  "answer_chars": 1424,
+  "layers": [
+   "0",
+   "1",
+   "both",
+   "all"
+  ]
+ },
+ "result": "PASS",
+ "note": "生产 packed 自动结构复核正向；空答案/无层会负向。"
+}

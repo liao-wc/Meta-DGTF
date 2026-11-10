@@ -460,7 +460,7 @@ def production_latest() -> dict:
         return {"ok": True, "source": f.name, "stored": stored,
                 "question": out.get("question"), "answer": out.get("answer"),
                 "layers": (ex.get("mainchain") or {}).get("layers") or [],
-                "schema": out.get("schema")}
+                "schema": out.get("schema"), "review": out.get("review") or {}}
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
 
