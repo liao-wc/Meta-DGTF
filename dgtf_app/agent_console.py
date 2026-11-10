@@ -435,6 +435,49 @@ def git_overview() -> dict:
         return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
 
 
+def unified_state_machine(sid: str) -> dict:
+    """Return one Super-Agent state machine (Agent + main-chain layers)."""
+    import json
+    import sys
+    raw = str(sid or "").strip()
+    if not raw:
+        return {"ok": False, "error": "empty_session_id"}
+    p = trace_path(raw)
+    if not p.is_file():
+        return {"ok": False, "error": "not_found"}
+    engine_dir = str(ROOT / "dgtf_engine")
+    if engine_dir not in sys.path:
+        sys.path.insert(0, engine_dir)
+    try:
+        from dgtf_v2.agent_state_bridge import build_execution
+        from dgtf_v2.unified_state_machine import UnifiedSuperAgentStateMachine
+        ex = build_execution(p, raw)
+        sm = UnifiedSuperAgentStateMachine(raw, "")
+        sm.execution = ex
+        sm.layers.attach_execution(ex)
+        phases = [str(x.get("phase") or "") for x in ((ex.get("agent") or {}).get("phases") or [])]
+        ordered = []
+        for x in phases:
+            if x and x not in ordered:
+                ordered.append(x)
+        if ordered:
+            sm.layers.ingest_agent_execution(ex, max_phases=200)
+            sm.mainchain_layers(ordered, {"source": "agent_phases"})
+        if (ex.get("agent") or {}).get("review"):
+            sm.review(ex["agent"]["review"])
+        for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+            try:
+                ev = json.loads(line)
+            except Exception:
+                continue
+            if ev.get("type") == "done":
+                sm.agent_closed = True
+                sm.final_status_override = str(ev.get("status") or "done")
+        return {"ok": True, "session_id": raw, "unified": sm.snapshot()}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+
+
 def unified_execution(sid: str) -> dict:
     """Build the shared V2 execution state from a Super-Agent session trace."""
     import sys

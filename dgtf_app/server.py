@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.4.71"
+APP_VERSION = "2.4.74"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -9206,6 +9206,14 @@ class Handler(BaseHTTPRequestHandler):
                 _sid = p[len("/api/agent/sessions/"):-len("/trace")]
                 return self._json({"ok": True, "session_id": _sid,
                                    "events": _agent_load_trace(_sid)})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/fullchain/unified":
+            try:
+                from urllib.parse import parse_qs as _parse_qs
+                from agent_console import unified_state_machine as _unified_state_machine
+                _q = _parse_qs(u.query)
+                return self._json(_unified_state_machine((_q.get("id") or [""])[0]))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/fullchain/execution":

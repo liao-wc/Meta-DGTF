@@ -1,3 +1,9 @@
+【App 2.4.74（2026-11-10，PATCH · 统一状态机）】
+【主题】App 2.4.73 → 2.4.74：两套状态机合并为 UnifiedSuperAgentStateMachine。
+【改动】unified_state_machine；API；App 视图。
+【验证】unified tests 1 PASS；API PASS；App 版本一致性 PASS；E2E 8/8。
+【回滚】移除 unified 模块/路由；缓存串回退 2.4.73。
+
 【App 2.4.73（2026-11-10，PATCH · 主链复核灰度）】
 【主题】App 2.4.72 → 2.4.73：主链 review_fn 灰度开关。
 【改动】review_hook；fullchain review_gray；能力清单。
