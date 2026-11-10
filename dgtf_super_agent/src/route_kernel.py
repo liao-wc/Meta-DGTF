@@ -110,6 +110,17 @@ def _layer_retrieval(task, mode, root='.'):
     return {"items": items[:3], "mode": mode, "query": q}
 
 
+_ADVANCED_CUES = ("创建", "写入", "写文件", "修改", "替换", "编辑", "删除",
+                   "移动", "复制", "重命名", "运行", "执行", "命令", "终端",
+                   "shell", "python", "浏览器", "打开网页", "访问", "抓取",
+                   "爬取", "pdf", "docx", "xlsx", "图片", "音频", "视频",
+                   "识别", "转录", "压缩", "解压", "git")
+
+
+def _advanced_intent(task):
+    return any(k in str(task or "") for k in _ADVANCED_CUES)
+
+
 class RoutePolicy:
     """Minimal policy contract used by the unified kernel."""
 
@@ -321,6 +332,58 @@ class StatePolicy(RoutePolicy):
         return snapshot
 
 
+class AdvancedPolicy(RoutePolicy):
+    """Dynamic advanced capability route (write/browser/shell/office tools)."""
+    name = "advanced"
+
+    def __init__(self, task, root, out_dir, emit, permission="workspace-write",
+                 max_steps=8, max_tokens=0, max_wall=0.0):
+        super().__init__(task, root, out_dir, emit)
+        self.permission = permission
+        self.max_steps = max_steps
+        self.max_tokens = max_tokens
+        self.max_wall = max_wall
+
+    def run(self):
+        from .autonomous import run_autonomous
+        from .llm import OpenAICompatibleClient
+
+        base = (os.getenv("DGTF_V2MAIN_LLM_BASE_URL")
+                or os.getenv("DGTF_LLM_BASE_URL")
+                or "http://127.0.0.1:8773/v1")
+        model = os.getenv("DGTF_V2MAIN_LLM_MODEL") or "local"
+        llm = OpenAICompatibleClient(base_url=base, model=model, timeout=90.0)
+        captured = {"final": "", "status": "done"}
+
+        def _emit(ev):
+            typ = str(ev.get("type") or "")
+            if typ == "final":
+                captured["final"] = str(ev.get("text") or "")
+                captured["status"] = str(ev.get("status") or "done")
+                return
+            if typ in ("start", "done"):
+                return
+            self.emit(ev)
+
+        run_autonomous(self.task, llm, self.root, _emit,
+                       permission=self.permission,
+                       max_steps=self.max_steps,
+                       max_tokens=self.max_tokens,
+                       max_wall_seconds=self.max_wall,
+                       max_tool_steps=6, self_review=False)
+        answer = captured["final"].strip()
+        status = captured["status"] if answer else "blocked"
+        return {"schema": "meta_dgtf.super_agent.route_kernel.v1",
+                "run_id": "adv-" + uuid.uuid4().hex[:10],
+                "task": self.task, "mode": "advanced",
+                "policy": self.name, "route_name": "advanced",
+                "route_path": ["advanced"], "subroute": "",
+                "route": [],
+                "status": status, "answer": answer, "lanes": [],
+                "review": {"text": "高级能力路由", "negative": status != "done"},
+                "state_machine": {}, "cached": False}
+
+
 class StateRoute(StatePolicy):
     """Default route: Team state machine with state-driven subroutes."""
     name = "state"
@@ -368,7 +431,7 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                      policy="dialectic", checkpoint_file="",
                      fallback=True, route_name=None,
                      outer_rounds=0, layer_spiral_rounds=0,
-                     layer_retrieval="auto"):
+                     layer_retrieval="auto", advanced_auto=True):
     """Run a route inside mate_dgtf_super_agent.
 
     Routes:
@@ -385,6 +448,16 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
         requested = "state"
     if requested not in ROUTES:
         requested = "state"
+    if (requested == "state" and bool(advanced_auto)
+            and _advanced_intent(task)
+            and str(permission or "").lower() != "read-only"):
+        emit({"type": "text", "text": "高级能力自适应：启用写/浏览器/命令工具"})
+        adv = AdvancedPolicy(task, root, out_dir, emit,
+                             permission=permission, max_steps=max_steps,
+                             max_tokens=max_tokens, max_wall=max_wall).run()
+        if adv.get("status") == "done" and adv.get("answer"):
+            return adv
+        emit({"type": "text", "text": "高级能力未完成，回退状态机基础路线"})
     if requested == "fixed":
         return ROUTES["fixed"](task, root, out_dir, emit).run()
     primary = ROUTES["state"](task, root, out_dir, emit,

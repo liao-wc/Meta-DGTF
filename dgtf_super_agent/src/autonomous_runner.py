@@ -47,6 +47,8 @@ def main() -> int:
     ap.add_argument("--outer-rounds", type=int, default=1)
     ap.add_argument("--layer-spiral-rounds", type=int, default=1)
     ap.add_argument("--layer-retrieval", default="auto")
+    ap.add_argument("--advanced-auto", dest="advanced_auto", action="store_true", default=True)
+    ap.add_argument("--no-advanced-auto", dest="advanced_auto", action="store_false")
     args = ap.parse_args()
     external_tools, mcp_clients = {}, []
     try:
@@ -70,7 +72,8 @@ def main() -> int:
                 checkpoint_file=args.checkpoint_file,
                 outer_rounds=max(0, int(args.outer_rounds or 0)),
                 layer_spiral_rounds=max(0, int(args.layer_spiral_rounds or 0)),
-                layer_retrieval=args.layer_retrieval)
+                layer_retrieval=args.layer_retrieval,
+                advanced_auto=bool(args.advanced_auto))
             status = str(snap.get("status") or "done")
             emit({"type": "final", "text": str(snap.get("answer") or ""),
                   "status": status,
