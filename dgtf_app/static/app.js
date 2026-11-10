@@ -1741,6 +1741,24 @@ async function loadDgtfAgentModels() {
   }
 }
 
+async function loadDgtfAgentAutonomy() {
+  const box = $('#dgtf-agent-autonomy-list');
+  if (!box) return;
+  try {
+    const r = await api('/api/agent/autonomy');
+    const rows = (r && r.items) || [];
+    if (!rows.length) { box.textContent = '暂无自主调度记录'; return; }
+    box.innerHTML = rows.slice(-10).reverse().map(x => {
+      const ex = String(x.executor || '');
+      const why = (x.reasons || []).join('；');
+      const task = String(x.task || '').slice(0, 60);
+      return '<div style="padding:3px 0;border-bottom:1px solid rgba(255,255,255,.06)">'
+        + '<b style="color:#93C5FD">' + esc(ex) + '</b> · ' + esc(why)
+        + '<div style="color:var(--t3)">' + esc(task) + '</div></div>';
+    }).join('');
+  } catch (e) { box.textContent = '读取失败：' + e.message; }
+}
+
 async function loadDgtfAgentQueue() {
   const box = $('#dgtf-agent-queue-list');
   if (!box) return;
@@ -2768,6 +2786,8 @@ function initDgtfAgentConfig() {
   if (_dshHistSel) _dshHistSel.onfocus = function () {
     if (_dshHistSel.options.length <= 1) loadDshChatsSync();
   };
+  const aref = $('#dgtf-agent-autonomy-refresh');
+  if (aref) aref.addEventListener('click', loadDgtfAgentAutonomy);
   const qadd = $('#dgtf-agent-queue-add');
   if (qadd) qadd.addEventListener('click', addDgtfAgentQueueTask);
   const qref = $('#dgtf-agent-queue-refresh');
@@ -2794,6 +2814,7 @@ function initDgtfAgentConfig() {
     loadDgtfAgentSessions();
     loadDgtfAgentQueue();
     loadDgtfAgentModels();
+    loadDgtfAgentAutonomy();
     const m = $('#dgtf-agent-config-msg');
     if (m) m.textContent = '配置已载入';
   });
