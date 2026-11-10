@@ -6,13 +6,13 @@
    "name": "agent_tests",
    "ok": true,
    "returncode": 0,
-   "tail": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\unittest\\case.py:606: ResourceWarning: unclosed <socket.socket fd=352, family=2, type=1, proto=0, laddr=('127.0.0.1', 55195)>\n  if method() is not None:\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n----------------------------------------------------------------------\nRan 104 tests in 45.412s\n\nOK"
+   "tail": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\unittest\\case.py:606: ResourceWarning: unclosed <socket.socket fd=436, family=2, type=1, proto=0, laddr=('127.0.0.1', 50491)>\n  if method() is not None:\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n----------------------------------------------------------------------\nRan 104 tests in 45.026s\n\nOK"
   },
   {
    "name": "app_agent_tests",
    "ok": true,
    "returncode": 0,
-   "tail": "----------------------------------------------------------------------\nRan 9 tests in 2.497s\n\nOK"
+   "tail": "----------------------------------------------------------------------\nRan 9 tests in 2.756s\n\nOK"
   },
   {
    "name": "super_agent_e2e",
@@ -25,16 +25,22 @@
    "ok": true,
    "returncode": 0,
    "tail": "oad\", \"ok\": true, \"detail\": \"True\"}, {\"name\": \"browser_pdf\", \"ok\": true, \"detail\": \"True\"}, {\"name\": \"browser_html\", \"ok\": true, \"detail\": \"True\"}, {\"name\": \"yaml\", \"ok\": true, \"detail\": \"True\"}, {\"name\": \"git_status\", \"ok\": true, \"detail\": \"True\"}, {\"name\": \"diff\", \"ok\": true, \"detail\": \"True\"}, {\"name\": \"http\", \"ok\": true, \"detail\": \"True\"}, {\"name\": \"screenshot\", \"ok\": true, \"detail\": \"True\"}, {\"name\": \"image\", \"ok\": true, \"detail\": \"True\"}, {\"name\": \"mcp_filesystem\", \"ok\": true, \"detail\": \"True\"}, {\"name\": \"app_bridge\", \"ok\": true, \"detail\": \"True\"}], \"passed\": 23, \"total\": 23, \"ok\": true}"
+  },
+  {
+   "name": "v2_fullchain_e2e",
+   "ok": true,
+   "returncode": 0,
+   "tail": "{\"ok\": true, \"checks\": [{\"name\": \"app_health\", \"ok\": true}, {\"name\": \"agent_team\", \"ok\": true}, {\"name\": \"fullchain_ok\", \"ok\": true}, {\"name\": \"v2_engine_review\", \"ok\": true}, {\"name\": \"state_machine_review\", \"ok\": true}, {\"name\": \"agent_component\", \"ok\": true}, {\"name\": \"review_stats\", \"ok\": true}, {\"name\": \"mainchain_capability\", \"ok\": true}, {\"name\": \"final_review_loop\", \"ok\": true}, {\"name\": \"state_machine_note\", \"ok\": true}]}"
   }
  ],
  "health": {
   "app": {
    "name": "Meta-DGTF",
-   "version": "2.4.55",
-   "commit": "374a50c3b7bd"
+   "version": "2.4.70",
+   "commit": "8879c1e00864"
   },
-  "agent_team": "V0.10.45",
-  "features": 54,
+  "agent_team": "V0.10.50",
+  "features": 55,
   "tools": 81
  }
 }

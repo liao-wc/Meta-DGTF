@@ -28,6 +28,7 @@ run("agent_tests", [sys.executable, "-m", "unittest", "discover", "-s", "tests",
 run("app_agent_tests", [sys.executable, "-m", "unittest", "dgtf_app.test_agent_console", "-q"], ROOT)
 run("super_agent_e2e", [sys.executable, "scripts/agent_dialog_e2e.py"], ROOT)
 run("super_agent_eval", [sys.executable, "scripts/super_agent_eval.py"], ROOT)
+run("v2_fullchain_e2e", [sys.executable, "scripts/super_agent_v2_fullchain_e2e.py"], ROOT)
 
 health = {}
 try:
