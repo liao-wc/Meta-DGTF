@@ -2168,7 +2168,8 @@ async function runDgtfAgentMainchain() {
       'schema：' + (u.schema || '-') + ' · single=' + !!(u.single_state_machine),
       'final：' + (u.final_status || '-') + ' · quality=' + (d.quality || 0),
       '主链层：' + (((ex.mainchain || {}).layers || []).join(' → ') || '-'),
-      'stop：' + (d.stop_reason || '-')];
+      'stop：' + (d.stop_reason || '-'),
+      '落盘：' + ((d.stored || '-').split('\\').pop() || '-')];
     if (msg) msg.textContent = lines.join('\n');
   } catch (e) {
     if (msg) msg.textContent = '主链运行失败：' + e.message;
