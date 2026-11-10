@@ -1,0 +1,20 @@
+{
+ "schema": "meta_dgtf.dialog_v2main_dedupe_e2e.v1",
+ "ts": "2026-11-10T14:02:00+08:00",
+ "ok": true,
+ "events": [
+  "list_files",
+  "阶段 layer:0 完成",
+  "list_files",
+  "read_file",
+  "阶段 layer:1 完成",
+  "search_text",
+  "阶段 layer:both 完成",
+  "list_files",
+  "阶段 layer:all 完成",
+  "最终复核 正向",
+  "最终答案"
+ ],
+ "result": "PASS",
+ "note": "去除 phase_start 重复事件；每层只在完成后显示一次。"
+}

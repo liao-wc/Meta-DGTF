@@ -1,24 +1,15 @@
 {
- "schema": "meta_dgtf.dialog_v2main_ui_e2e.v1",
- "ts": "2026-11-10T13:50:00+08:00",
  "ok": true,
- "backend": "v2main",
  "steps": [
-  "v2main_final",
-  "tool_events"
- ],
- "events": [
-  "阶段 layers",
-  "阶段 layer:0",
-  "list_files",
-  "阶段 layer:1",
-  "read_file",
-  "search_text",
-  "阶段 review",
-  "最终复核 正向",
-  "阶段 final",
-  "最终答案"
- ],
- "result": "PASS",
- "note": "App 对话框 v2main 真实 UI 跑通，工具事件/复核/最终答案可见。"
+  {
+   "step": "v2main_final",
+   "ok": true,
+   "detail": "Super Agent · 四子 Agent + 总控\nSuper Agent 启动 · v2main · 工作区\n🔧 list_files {\"limit\":20}\n✓ list_files · ['CHANGELOG.md', 'CODE_OF_CONDUCT.md', 'CONTRIBUTING.md', 'LICENSE', 'NOTICE', 'PROJECT_LAYOUT.md', 'PROJECT_MAP.md', 'R\n阶段 layer:0 完成 · V2主链 layer:0 完成，298 字\n🔧 list_files {\"limit\":50}\n✓ list_files · ['CHANGELOG.md', 'CODE_OF_CONDUCT.md', 'CONTRIBUTING.md', 'LICENSE', 'NOTICE', 'PROJECT_LAYOUT.md', 'PROJECT_MAP.md', 'R\n🔧 read_file {\"path\":\"README.md\",\"max_chars\":1200}\n✓ read_file · 文件 README.md 摘录： # Meta-DGTF-道生三阶模型 > **仓库状态（2026-11-07）**：本仓库已转为私有，不再公开。App 停在 2.4.1，不再公开构建/发版/更新；未来如需公开，只公开独立的 engi\n阶段 layer:1 完成 · V2主链 layer:1 完成，1217 字\n🔧 search_text {\"pattern\":\"Super-Agent\",\"limit\":10}\n✓ search_text · 关键字检索： {'path': 'CHANGELOG.md', 'line': 38, 'text': '【主题】App 2.4.92 → 2.4.93：V2 主链读取 .env Super-Agent_API_KEY。'} {'path'\n阶段 layer:both 完成 · V2主链 layer:both 完成，1497 字\n🔧 list_files {\"limit\":5}\n✓ list_files · 收束：共 5 个顶层文件。\n阶段 layer:all 完成 · V2主链 layer:all 完成，13 字\n最终复核 · 正向\n复核通过：工作区四层输出齐全，任务已完成。\n复制答案\n最终答案\n工作区文件：\nCHANGELOG.md\nCODE_OF_CONDUCT.md\nCONTRIBUTING.md\nLICENSE\nNOTICE\nPROJECT_LAYOUT.md\nPROJECT_MAP.md\nREADME.md\nSECURITY.md\nTHIRD_PARTY_NOTICES.md\nV2.2.126-发布报告.md\nV2.2.126-收束报告.md\nV2.3.0-"
+  },
+  {
+   "step": "tool_events",
+   "ok": true,
+   "detail": ""
+  }
+ ]
 }
