@@ -1627,6 +1627,23 @@ async function saveDgtfAgentConfig() {
 }
 
 
+function loadSaHistoryOptions() {
+  const sel = $('#sa-history-select');
+  if (!sel) return;
+  try {
+    const d = dgtfShellFetch('/api/agent/sessions');
+    const rows = (d && d.sessions) || [];
+    sel.innerHTML = '<option value="">历史会话</option>';
+    rows.forEach(function (x) {
+      const opt = document.createElement('option');
+      opt.value = x.id;
+      opt.textContent = (x.last_task || x.id).slice(0, 42) + ' · ' + (x.n || 0) + ' 轮';
+      sel.appendChild(opt);
+    });
+  } catch (_) {}
+}
+
+
 function loadDgtfAgentSessions() {
   const sel = $('#dgtf-agent-session');
   if (!sel) return;
@@ -2603,6 +2620,17 @@ function initDgtfAgentConfig() {
   });
   const back = $('#dgtf-agent-config-back');
   if (back) back.addEventListener('click', function () { openSheet('view-agent'); });
+  const hsload = $('#sa-history-load');
+  if (hsload) hsload.addEventListener('click', function () {
+    const hs = $('#sa-history-select');
+    const sid = hs && hs.value;
+    if (!sid) return;
+    const cs = $('#dgtf-agent-session');
+    if (cs) cs.value = sid;
+    dgtfAgentSession = sid;
+    try { localStorage.setItem('dgtf_agent_session', sid); } catch (_) {}
+    loadDgtfAgentTrace();
+  });
   const save = $('#dgtf-agent-config-save');
   if (save) save.addEventListener('click', saveDgtfAgentConfig);
   const th = $('#dgtf-agent-thinking');
@@ -4315,7 +4343,10 @@ async function startRun() {
   const question = $('#question').value.trim();
   if (!question) { alert('请先输入问题'); return; }
   if (dgtfAgentMode) {
-    return startDgtfAgentRun(question);
+    const _saq = $('#question');
+    if (_saq) { _saq.value = ''; _saq.style.height = ''; }
+    playSendFx(question, function () { startDgtfAgentRun(question); });
+    return;
   }
   if (dshMode) {
     const _dshTask = dshTaskWithAttachments(question);
