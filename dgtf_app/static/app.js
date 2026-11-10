@@ -2432,6 +2432,21 @@ async function showDgtfAgentV2MainTrend() {
   } catch (e) { if (msg) msg.textContent = 'V2 趋势失败：' + e.message; }
 }
 
+async function exportDgtfAgentV2Cost() {
+  const msg = $('#dgtf-agent-config-msg');
+  try {
+    const d = dgtfShellFetch('/api/agent/v2main/cost/report');
+    if (!d || !d.ok) { if (msg) msg.textContent = 'V2 成本导出失败：' + JSON.stringify(d); return; }
+    const blob = new Blob([JSON.stringify(d, null, 2)], {type: 'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'super-agent-cost-' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    if (msg) msg.textContent = '已导出 Super-Agent 成本报告';
+  } catch (e) { if (msg) msg.textContent = 'V2 成本导出失败：' + e.message; }
+}
+
 function bindDgtfAgentSessions() {
   const sel = $('#dgtf-agent-session');
   if (sel) sel.addEventListener('change', function () {
@@ -2539,6 +2554,8 @@ function bindDgtfAgentSessions() {
   if (v2ov) v2ov.addEventListener('click', showDgtfAgentOverview);
   const v2tr = $('#dgtf-agent-v2main-trend');
   if (v2tr) v2tr.addEventListener('click', showDgtfAgentV2MainTrend);
+  const v2ce = $('#dgtf-agent-v2main-cost-export');
+  if (v2ce) v2ce.addEventListener('click', exportDgtfAgentV2Cost);
   const nb = $('#dgtf-agent-new-session');
   if (nb) nb.addEventListener('click', function () {
     dgtfAgentSession = '';

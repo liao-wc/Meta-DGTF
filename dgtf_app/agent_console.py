@@ -1097,6 +1097,15 @@ def v2main_llm_status() -> dict:
                      "设置 DEEPSEEK_API_KEY 或启动 127.0.0.1:8773 本地模型")}
 
 
+def v2main_cost_report() -> dict:
+    import time
+    d = v2main_cost()
+    d["report"] = True
+    d["generated_at"] = time.strftime("%Y-%m-%dT%H:%M:%S%z")
+    d["app_version"] = VERSION if "VERSION" in globals() else ""
+    return d
+
+
 def v2main_health() -> dict:
     """Health for the standalone V2 main chain."""
     s = v2main_stats()
