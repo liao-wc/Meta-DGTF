@@ -22,6 +22,7 @@ class ProductionAdapterTests(unittest.TestCase):
         out = build_from_packed({"question": "q", "route": [], "self_text": ""})
         self.assertFalse(out["review"]["ok"])
         self.assertTrue(out["review"]["negative"])
+        self.assertGreaterEqual(len(out["review"].get("repair_hints") or []), 2)
 
 
 if __name__ == "__main__":

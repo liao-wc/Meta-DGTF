@@ -1,0 +1,21 @@
+{
+ "schema": "meta_dgtf.production_repair_hints_e2e.v1",
+ "ts": "2026-11-10T10:40:00+08:00",
+ "ok": true,
+ "positive_review": {
+  "negative": false,
+  "repair_hints": []
+ },
+ "negative_case": {
+  "missing": [
+   "最终答案为空",
+   "主链层为空"
+  ],
+  "repair_hints": [
+   "检查 self_text / 最终答案是否落盘",
+   "检查 route/views 是否记录层级"
+  ]
+ },
+ "result": "PASS",
+ "note": "正向无建议；负向给出可执行修复建议。"
+}

@@ -16,15 +16,18 @@ def review_packed(out: dict) -> dict:
     answer = str((out or {}).get("answer") or "").strip()
     layers = list(((out or {}).get("execution") or {}).get("mainchain", {}).get("layers") or [])
     missing = []
+    hints = []
     if not answer:
         missing.append("最终答案为空")
+        hints.append("检查 self_text / 最终答案是否落盘")
     if not layers:
         missing.append("主链层为空")
+        hints.append("检查 route/views 是否记录层级")
     negative = bool(missing)
     review = ("复核未通过：" + "；".join(missing) + "。") if negative else (
         "复核通过：生产产物包含最终答案与 %d 个主链层，结构完整。" % len(layers))
     return {"ok": not negative, "negative": negative, "review": review,
-            "missing": missing, "layers": layers,
+            "missing": missing, "repair_hints": hints, "layers": layers,
             "answer_chars": len(answer)}
 
 

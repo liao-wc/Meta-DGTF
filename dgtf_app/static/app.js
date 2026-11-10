@@ -2209,7 +2209,9 @@ async function showDgtfAgentProduction() {
       '层：' + ((d.layers || []).join(' → ') || '-'),
       '落盘：' + ((d.stored || '-').split('\\\\').pop() || '-'),
       '自动复核：' + (((d.review || {}).negative) ? '负向' : '正向')
-        + ' · ' + String((d.review || {}).review || '').slice(0, 160),
+        + ' · ' + String((d.review || {}).review || '').slice(0, 160)
+        + ((((d.review || {}).repair_hints) || []).length
+          ? ('\n修复建议：' + d.review.repair_hints.join('；')) : ''),
       '答案预览：' + String(d.answer || '').slice(0, 160)];
     if (msg) msg.textContent = lines.join('\n');
   } catch (e) {
