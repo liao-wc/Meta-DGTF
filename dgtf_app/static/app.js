@@ -1896,6 +1896,7 @@ async function loadDgtfAgentStats() {
     const recent = (d.recent || []).slice(0, 5).map(function (r, i) {
       return (i + 1) + '. ' + (r.status || '?') + ' · tokens=' + (r.tokens || 0)
         + ' · ￥' + (r.cost_cny || 0) + ' · cache=' + (r.cache_hits || 0)
+        + ' · repair=' + (r.review_repairs || 0)
         + ' · ' + String(r.task || '').slice(0, 60);
     }).join('\n');
     const cbt = Object.keys(d.cache_by_tool || {}).map(function (k) { return [k, d.cache_by_tool[k]]; })
