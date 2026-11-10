@@ -120,10 +120,12 @@ def main() -> int:
                 advanced_auto=bool(args.advanced_auto))
             status = str(snap.get("status") or "done")
             _ans = str(snap.get("answer") or "")
-            for _i in range(0, len(_ans), 48):
-                emit({"type": "delta", "text": _ans[_i:_i + 48],
+            _chunks = max(1, (len(_ans) + 11) // 12)
+            _delay = min(0.02, 2.5 / _chunks)
+            for _i in range(0, len(_ans), 12):
+                emit({"type": "delta", "text": _ans[_i:_i + 12],
                       "offset": _i})
-                time.sleep(0.004)
+                time.sleep(_delay)
             emit({"type": "final", "text": _ans,
                   "status": status,
                   "stop_reason": "route_" + mode + "_done",
