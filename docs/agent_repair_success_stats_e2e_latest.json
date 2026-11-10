@@ -1,0 +1,12 @@
+{
+ "schema": "meta_dgtf_agent.repair_success_stats_e2e.v1",
+ "ts": "2026-11-10T09:25:00+08:00",
+ "review_repairs": 6,
+ "runs_with_repair": 3,
+ "repair_success_runs": 0,
+ "repair_failed_runs": 3,
+ "repair_success_rate": 0.0,
+ "repair_delta_sum": 1693,
+ "result": "PASS",
+ "note": "3 个发生自动修复的会话最终均 blocked，成功率 0%；统计口径正确。"
+}
