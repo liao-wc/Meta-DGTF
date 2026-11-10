@@ -2246,6 +2246,25 @@ async function runDgtfAgentV2Main(mode) {
   }
 }
 
+
+async function showDgtfAgentV2MainHistory() {
+  const msg = $('#dgtf-agent-config-msg');
+  try {
+    const d = dgtfShellFetch('/api/agent/v2main/history');
+    if (!d || !d.ok) { if (msg) msg.textContent = 'V2 历史失败：' + JSON.stringify((d && d.error) || d); return; }
+    const rows = d.rows || [];
+    const lines = ['独立 V2 主链历史：' + rows.length + ' 条'];
+    rows.slice(0, 20).forEach(function (r) {
+      lines.push((r.run_id || '-') + ' · ' + (r.status || '-')
+        + ' · chars=' + (r.answer_chars || 0)
+        + ' · repairs=' + (r.review_repairs || 0));
+    });
+    if (msg) msg.textContent = lines.join('\n');
+  } catch (e) {
+    if (msg) msg.textContent = 'V2 历史失败：' + e.message;
+  }
+}
+
 function bindDgtfAgentSessions() {
   const sel = $('#dgtf-agent-session');
   if (sel) sel.addEventListener('change', function () {
@@ -2337,6 +2356,8 @@ function bindDgtfAgentSessions() {
   if (v2) v2.addEventListener('click', function () { runDgtfAgentV2Main('workspace'); });
   const v2l = $('#dgtf-agent-v2main-llm');
   if (v2l) v2l.addEventListener('click', function () { runDgtfAgentV2Main('llm'); });
+  const v2h = $('#dgtf-agent-v2main-history');
+  if (v2h) v2h.addEventListener('click', showDgtfAgentV2MainHistory);
   const nb = $('#dgtf-agent-new-session');
   if (nb) nb.addEventListener('click', function () {
     dgtfAgentSession = '';

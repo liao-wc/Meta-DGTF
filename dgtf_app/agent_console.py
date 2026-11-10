@@ -720,6 +720,31 @@ def v2main_run(task: str, mode: str = "workspace") -> dict:
         return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
 
 
+def v2main_history(limit: int = 30) -> dict:
+    """List standalone V2 main-chain run snapshots (no DGTF engine)."""
+    import json
+    rows = []
+    try:
+        root = ROOT / "runs" / "v2main"
+        files = sorted(root.glob("*.json"), key=lambda x: x.stat().st_mtime,
+                       reverse=True) if root.is_dir() else []
+        for f in files[:max(1, int(limit))]:
+            try:
+                d = json.loads(f.read_text(encoding="utf-8"))
+                rows.append({
+                    "run_id": d.get("run_id") or f.stem,
+                    "status": d.get("status") or "",
+                    "lanes": [x.get("lane") for x in (d.get("lanes") or [])],
+                    "answer_chars": len(str(d.get("answer") or "")),
+                    "review_repairs": int((d.get("review") or {}).get("review_repairs") or 0),
+                    "ts": f.stat().st_mtime})
+            except Exception:
+                continue
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+    return {"ok": True, "rows": rows}
+
+
 def capabilities() -> dict:
     return {"ok": True, "mode": "super",
             "subagents": ["0", "1", "both", "all"],

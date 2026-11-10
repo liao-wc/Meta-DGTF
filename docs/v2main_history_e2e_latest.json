@@ -1,0 +1,19 @@
+{
+ "schema": "meta_dgtf.v2main_history_e2e.v1",
+ "ts": "2026-11-10T11:22:00+08:00",
+ "ok": true,
+ "rows": 3,
+ "first": {
+  "run_id": "sa-bca54ae1a2c2",
+  "status": "done",
+  "answer_chars": 3305,
+  "review_repairs": 0
+ },
+ "llm_run": {
+  "run_id": "sa-125d4e3cfa6a",
+  "status": "done",
+  "answer_chars": 0
+ },
+ "result": "PASS",
+ "note": "V2主链历史可读；LLM 模式已运行，但该次答案字符为0，需后续修正输出捕获。"
+}

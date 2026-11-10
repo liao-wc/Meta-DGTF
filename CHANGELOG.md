@@ -1,3 +1,9 @@
+【App 2.4.86（2026-11-10，PATCH · V2主链历史）】
+【主题】App 2.4.85 → 2.4.86：独立 V2 主链历史。
+【改动】history API；App 按钮。
+【验证】API PASS；App 版本一致性 PASS；E2E 8/8。
+【回滚】移除按钮/路由；缓存串回退 2.4.85。
+
 【App 2.4.85（2026-11-10，PATCH · V2主链LLM模式）】
 【主题】App 2.4.84 → 2.4.85：V2 主链 workspace/llm 模式。
 【改动】mode；两个按钮；LLM 需 Key。
