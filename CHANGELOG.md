@@ -1,3 +1,9 @@
+【App 2.4.84（2026-11-10，PATCH · V2主链 LLM 适配）】
+【主题】App 2.4.83 → 2.4.84：独立 V2 主链 LLM 适配。
+【改动】phase executor/review/repair；能力 v2main_llm。
+【验证】Agent 112 PASS；App 版本一致性 PASS；E2E 8/8。
+【回滚】回退 V0.10.52；缓存串回退 2.4.83。
+
 【App 2.4.83（2026-11-10，PATCH · 独立 V2 主链接入）】
 【主题】App 2.4.82 → 2.4.83：独立 Super-Agent V2 主链接入 App。
 【改动】v2main_run；POST 路由；App 按钮。

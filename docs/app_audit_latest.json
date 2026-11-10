@@ -1,7 +1,7 @@
 {
  "ok": true,
  "app": "https://127.0.0.1:8765",
- "ts": 1794276861.6124873,
+ "ts": 1794277085.6124063,
  "n": 56,
  "fails": [],
  "warnings": [
@@ -17,77 +17,77 @@
   {
    "name": "GET /api/health",
    "ok": true,
-   "detail": "code=200 780ms"
+   "detail": "code=200 777ms"
   },
   {
    "name": "GET /api/config",
    "ok": true,
-   "detail": "code=200 829ms"
+   "detail": "code=200 906ms"
   },
   {
    "name": "GET /api/dashboard",
    "ok": true,
-   "detail": "code=200 2012ms"
+   "detail": "code=200 2025ms"
   },
   {
    "name": "GET /api/tasks",
    "ok": true,
-   "detail": "code=200 26ms"
+   "detail": "code=200 25ms"
   },
   {
    "name": "GET /api/agent/knowledge",
    "ok": true,
-   "detail": "code=200 12ms"
+   "detail": "code=200 23ms"
   },
   {
    "name": "GET /api/agent/hot-topics",
    "ok": true,
-   "detail": "code=200 19ms"
+   "detail": "code=200 24ms"
   },
   {
    "name": "GET /api/status/activity",
    "ok": true,
-   "detail": "code=200 15ms"
+   "detail": "code=200 5ms"
   },
   {
    "name": "GET /api/status/sidebar",
    "ok": true,
-   "detail": "code=200 579ms"
+   "detail": "code=200 632ms"
   },
   {
    "name": "GET /api/schedule/v2",
    "ok": true,
-   "detail": "code=200 219ms"
+   "detail": "code=200 196ms"
   },
   {
    "name": "GET /api/schedule/v2/online",
    "ok": true,
-   "detail": "code=200 34ms"
+   "detail": "code=200 28ms"
   },
   {
    "name": "GET /api/schedule/v2/pareto",
    "ok": true,
-   "detail": "code=200 235ms"
+   "detail": "code=200 259ms"
   },
   {
    "name": "GET /api/schedule/policy",
    "ok": true,
-   "detail": "code=200 4ms"
+   "detail": "code=200 18ms"
   },
   {
    "name": "GET /api/dsh/guard",
    "ok": true,
-   "detail": "code=200 338ms"
+   "detail": "code=200 350ms"
   },
   {
    "name": "GET /api/dsh/proposals",
    "ok": true,
-   "detail": "code=200 378ms"
+   "detail": "code=200 361ms"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.4.83"
+   "detail": "2.4.84"
   },
   {
    "name": "GET /static/index.html",
@@ -267,12 +267,12 @@
   {
    "name": "App 版本一致性",
    "ok": true,
-   "detail": "name\": \"静态查询串同版本\",\n   \"ok\": true,\n   \"detail\": \"['2.4.83']\"\n  },\n  {\n   \"name\": \"根 README 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.4.83\"\n  },\n  {\n   \"name\": \"App README 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.4.83\"\n  },\n  {\n   \"name\": \"PROJECT_LAYOUT 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.4.83\"\n  },\n  {\n "
+   "detail": "name\": \"静态查询串同版本\",\n   \"ok\": true,\n   \"detail\": \"['2.4.84']\"\n  },\n  {\n   \"name\": \"根 README 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.4.84\"\n  },\n  {\n   \"name\": \"App README 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.4.84\"\n  },\n  {\n   \"name\": \"PROJECT_LAYOUT 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.4.84\"\n  },\n  {\n "
   },
   {
    "name": "UI 自动化回归",
    "ok": true,
-   "detail": "e\": \"点击后仍停留在首屏\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"历史按钮仍不存在\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"退出 DSH 模式\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"退出后回到首屏\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"读数台可打开\",\n   \"ok\": true,\n   \"detail\": \"dash"
+   "detail": "me\": \"点击后仍停留在首屏\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"历史按钮仍不存在\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"退出 DSH 模式\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"退出后回到首屏\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"读数台可打开\",\n   \"ok\": true,\n   \"detail\": \"das"
   },
   {
    "name": "_app_err_8765.log 无 Traceback",

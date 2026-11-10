@@ -47,3 +47,52 @@ def structural_review(answer: str) -> str:
     if "工作区文件" in text and "收束：" in text:
         return "复核通过：工作区四层输出齐全，任务已完成。"
     return "复核未通过：缺少工作区文件或收束输出。"
+
+
+def make_phase_executor(llm, root, task, emit=None, max_tool_steps=4,
+                        permission="workspace-write"):
+    """Wire the existing Super-Agent phase executor into V2 lanes."""
+    from .autonomous import AutonomousPhaseExecutor, WorkspaceTools
+    tools = WorkspaceTools(Path(root), permission=permission)
+    emit = emit or (lambda ev: None)
+
+    def executor(lane, context):
+        ex = AutonomousPhaseExecutor(llm, tools, task, emit,
+                                     max_tool_steps=max_tool_steps,
+                                     role="V2主链-" + str(lane))
+        prompt = ("V2 主链阶段 %s：围绕任务完成本层工作，输出结论与证据。"
+                  "任务：%s" % (lane, str(task)[:3000]))
+        out = ex._delegate_task({"task": prompt, "max_steps": max_tool_steps},
+                                phase=str(lane))
+        text = str((out or {}).get("output") or "").strip()
+        return {"output": text,
+                "status": "done" if text else "error",
+                "closure": {"lane": lane},
+                "tool_events": len(getattr(ex, "evidence", []) or [])}
+
+    return executor
+
+
+def make_llm_review(llm):
+    def review(answer):
+        r = llm.chat([
+            {"role": "system", "content":
+             "你是 Super-Agent V2 主链最终复核器。只做复核，不修改答案。"
+             "输出 2-4 句简体中文复核。"},
+            {"role": "user", "content": "最终答案：\n" + str(answer or "")[:6000]},
+        ], temperature=0.1, max_tokens=500)
+        return str(getattr(r, "content", "") or "").strip()
+    return review
+
+
+def make_llm_repair(llm):
+    def repair(answer, review_text):
+        r = llm.chat([
+            {"role": "system", "content":
+             "你是 Super-Agent V2 主链自动修复器。根据复核意见修订答案，"
+             "只输出修订后的答案。"},
+            {"role": "user", "content": "原答案：\n%s\n复核：\n%s"
+             % (str(answer or "")[:6000], str(review_text or "")[:2500])},
+        ], temperature=0.1, max_tokens=1200)
+        return str(getattr(r, "content", "") or "").strip()
+    return repair

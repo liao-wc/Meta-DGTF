@@ -29,6 +29,28 @@ class OpenAICompatibleClient:
             b["response_format"] = {"type": "json_object"}
         return b
 
+    def chat(self, messages, temperature: float = 0.2, max_tokens: int | None = None,
+             **kwargs) -> object:
+        """OpenAI-compatible chat used by the standalone V2 chain."""
+        from types import SimpleNamespace
+        key = os.getenv(self.api_key_env, "").strip()
+        if not key:
+            raise RuntimeError("LLM API key missing: " + self.api_key_env)
+        body = {"model": self.model, "messages": list(messages or []),
+                "temperature": float(temperature)}
+        if max_tokens:
+            body["max_tokens"] = int(max_tokens)
+        data = json.dumps(body, ensure_ascii=False).encode("utf-8")
+        req = urllib.request.Request(
+            self.url, data=data,
+            headers={"Content-Type": "application/json",
+                     "Authorization": "Bearer " + key},
+            method="POST")
+        with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+            d = json.loads(resp.read().decode("utf-8", "replace"))
+        content = str(((d.get("choices") or [{}])[0].get("message") or {}).get("content") or "")
+        return SimpleNamespace(content=content, tool_calls=[])
+
     def complete(self, system: str, user: str, json_mode: bool = False) -> str:
         key = os.getenv(self.api_key_env, "").strip()
         if not key:
