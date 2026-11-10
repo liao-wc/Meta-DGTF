@@ -1,0 +1,13 @@
+{
+ "schema": "meta_dgtf.v2_mainchain_review_gray_e2e.v1",
+ "ts": "2026-11-10T09:54:00+08:00",
+ "ok": true,
+ "review_gray": false,
+ "features": 56,
+ "gray_feature": true,
+ "tests": {
+  "tests_review_hook": "3 PASS"
+ },
+ "result": "PASS",
+ "note": "主链 review_fn 灰度默认关闭；开启需 DGTF_MAINCHAIN_REVIEW=1。"
+}

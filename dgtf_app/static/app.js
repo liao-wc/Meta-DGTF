@@ -2079,7 +2079,8 @@ async function showDgtfAgentFullchain() {
     lines.push('Agent：' + (((c.agent || {}).version) || '-'));
     lines.push('V2 引擎：' + (((c.v2_engine || {}).version) || '-')
       + ' · final_review=' + !!(c.v2_engine || {}).final_review
-      + ' · state_machine_review=' + !!(c.v2_engine || {}).state_machine_review);
+      + ' · state_machine_review=' + !!(c.v2_engine || {}).state_machine_review
+      + ' · review_gray=' + !!(c.v2_engine || {}).review_gray);
     const r = c.review || {};
     lines.push('复核：repairs=' + (r.review_repairs || 0)
       + ' · success=' + (r.repair_success_runs || 0)
