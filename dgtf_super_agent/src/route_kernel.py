@@ -54,11 +54,13 @@ def _layer_retrieval(task, mode, root='.'):
     except Exception:
         pass
     _sa = str(os.getenv("Super_Agent_API_KEY")
-              or os.getenv("Super-Agent_API_KEY") or "").strip()
+              or os.getenv("Super-Agent_API_KEY")
+              or os.getenv("DGTF_API_KEY")
+              or os.getenv("DEEPSEEK_API_KEY") or "").strip()
     if _sa:
-        # 检索链路统一使用 Super_Agent_API_KEY（兼容旧连字符名）
-        os.environ.setdefault("DGTF_API_KEY", _sa)
-        os.environ.setdefault("DEEPSEEK_API_KEY", _sa)
+        # 优先级：Super_Agent_API_KEY → DGTF_API_KEY → DEEPSEEK_API_KEY
+        os.environ["DGTF_API_KEY"] = _sa
+        os.environ["DEEPSEEK_API_KEY"] = _sa
     items = []
     if mode == "auto":
         try:
