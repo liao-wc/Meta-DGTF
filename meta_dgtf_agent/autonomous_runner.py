@@ -59,9 +59,7 @@ def main() -> int:
                 typ = str(ev.get("type") or "")
                 phase = str(ev.get("phase") or "")
                 data = ev.get("data") or {}
-                if typ == "phase_start":
-                    emit({"type": "phase", "phase": phase, "status": "start"})
-                elif typ == "layer_done":
+                if typ == "layer_done":
                     for td in (data.get("tool_details") or []):
                         tool = str(td.get("tool") or "")
                         emit({"type": "tool_call", "phase": phase, "tool": tool,
