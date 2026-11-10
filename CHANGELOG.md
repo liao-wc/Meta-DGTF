@@ -1,3 +1,9 @@
+【App 2.4.72（2026-11-10，PATCH · 状态机写入）】
+【主题】App 2.4.71 → 2.4.72：ExecutionState ↔ LayerScheduler。
+【改动】attach/ingest/record；App 显示写入阶段。
+【验证】execution tests 2 PASS；API PASS；App 版本一致性 PASS；E2E 8/8。
+【回滚】移除调用；缓存串回退 2.4.71。
+
 【App 2.4.71（2026-11-10，PATCH · 统一执行状态）】
 【主题】App 2.4.70 → 2.4.71：Agent trace → V2 ExecutionState。
 【改动】execution_state/agent_state_bridge；App 统一状态。

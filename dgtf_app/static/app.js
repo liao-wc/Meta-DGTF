@@ -2141,6 +2141,7 @@ async function showDgtfAgentExecution() {
       'schema：' + (ex.schema || '-'),
       'Agent 阶段：' + ((a.phases || []).length) + ' · 事件：' + ((a.events || []).length),
       '主链层：' + ((m.layers || []).join(' → ') || '-'),
+      '状态机写入：' + (((d.mainchain || {}).ingested_phases) || 0) + ' 个 Agent 阶段',
       '复核：repairs=' + (rv.review_repairs || 0)
         + ' · deltas=' + JSON.stringify(rv.repair_deltas || []),
       '统一 trace：' + ((ex.trace || []).length) + ' 条'];
