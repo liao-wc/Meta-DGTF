@@ -3,7 +3,21 @@
 
 Uses only Super-Agent tools (no DGTF production engine imports).
 """
+import re
 from pathlib import Path
+
+
+def _task_targets(task):
+    task = str(task or "")
+    read = ""
+    search = ""
+    m = re.search(r"(?:读取|查看|打开|读)\s*([^\s，。；]+)", task)
+    if m:
+        read = m.group(1).strip("'\"")
+    m = re.search(r"(?:搜索|查找|检索)\s*([^\s，。；]+)", task)
+    if m:
+        search = m.group(1).strip("'\"")
+    return read, search
 
 
 def make_workspace_executor(root, permission="read-only"):
@@ -11,6 +25,7 @@ def make_workspace_executor(root, permission="read-only"):
     tools = WorkspaceTools(Path(root), permission=permission)
 
     def executor(lane, context):
+        task_read, task_search = _task_targets(context.get("task"))
         if lane == "0":
             r = tools.call("list_files", {"limit": 20})
             out = "工作区文件：\n" + "\n".join(
@@ -24,7 +39,7 @@ def make_workspace_executor(root, permission="read-only"):
                                       "summary": str(r.get("output"))[:120]}]}
         if lane == "1":
             files = [str(x) for x in (tools.call("list_files", {"limit": 50}).get("output") or [])]
-            target = "README.md" if "README.md" in files else (files[0] if files else "")
+            target = task_read or ("README.md" if "README.md" in files else (files[0] if files else ""))
             if target:
                 r = tools.call("read_file", {"path": target, "max_chars": 1200})
                 out = "文件 %s 摘录：\n%s" % (target, str(r.get("output") or "")[:1200])
@@ -40,7 +55,7 @@ def make_workspace_executor(root, permission="read-only"):
                          "args": {"path": target, "max_chars": 1200},
                          "ok": True, "summary": str(out)[:120]}]}
         if lane == "both":
-            r = tools.call("search_text", {"pattern": "Super-Agent", "limit": 10})
+            r = tools.call("search_text", {"pattern": task_search or "Super-Agent", "limit": 10})
             out = "关键字检索：\n" + "\n".join(
                 str(x) for x in (r.get("output") or [])[:10])
             return {"output": out, "status": "done",
