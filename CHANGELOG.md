@@ -1,3 +1,8 @@
+【App 2.7.6（2026-11-10，PATCH · 质量阈值UI）】
+【主题】App 2.7.5 → 2.7.6：质量阈值UI。
+【改动】quality_threshold 配置/输入。
+【验证】App/全检/UI E2E。
+
 【App 2.7.5（2026-11-10，PATCH · 质量阈值）】
 【主题】App 2.7.4 → 2.7.5：质量阈值可配置。
 【改动】QUALITY_THRESHOLD。

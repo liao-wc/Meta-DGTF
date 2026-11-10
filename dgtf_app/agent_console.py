@@ -40,6 +40,7 @@ DEFAULT_CONFIG = {
     "price_cny_per_m": 0.0,
     "v2main_migrated": True,
     "remote_api_enabled": False,
+    "quality_threshold": 50,
 }
 
 
@@ -110,6 +111,7 @@ def load_config() -> dict:
     cfg["max_wall_seconds"] = max(0.0, min(3600.0, float(cfg.get("max_wall_seconds") or 0)))
     cfg["price_cny_per_m"] = max(0.0, min(10000.0, float(cfg.get("price_cny_per_m") or 0)))
     cfg["remote_api_enabled"] = bool(cfg.get("remote_api_enabled", False))
+    cfg["quality_threshold"] = max(0, min(100, int(cfg.get("quality_threshold") or 50)))
     return cfg
 
 
@@ -134,6 +136,11 @@ def save_config(updates: dict) -> dict:
         cfg["self_review"] = bool(updates.get("self_review"))
     if "remote_api_enabled" in updates:
         cfg["remote_api_enabled"] = bool(updates.get("remote_api_enabled"))
+    if "quality_threshold" in updates:
+        try:
+            cfg["quality_threshold"] = max(0, min(100, int(updates.get("quality_threshold") or 50)))
+        except (TypeError, ValueError):
+            pass
     if "thinking" in updates:
         cfg["thinking"] = ("on" if (str(updates.get("thinking") or "off") == "on"
                                      and str(cfg.get("model") or "") == "deepseek-reasoner")
@@ -910,8 +917,14 @@ def _v2main_quality(snap: dict) -> int:
 
 def _quality_threshold() -> int:
     import os as _os
+    raw = _os.getenv("DGTF_V2MAIN_QUALITY_THRESHOLD")
+    if raw:
+        try:
+            return max(0, min(100, int(raw)))
+        except Exception:
+            pass
     try:
-        return max(0, min(100, int(_os.getenv("DGTF_V2MAIN_QUALITY_THRESHOLD", "50") or 50)))
+        return max(0, min(100, int(load_config().get("quality_threshold") or 50)))
     except Exception:
         return 50
 
