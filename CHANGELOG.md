@@ -1,3 +1,8 @@
+【App 2.8.3（2026-11-10，PATCH · 质量分布）】
+【主题】App 2.8.2 → 2.8.3：质量分布。
+【改动】quality_distribution。
+【验证】App/全检/UI E2E。
+
 【App 2.8.2（2026-11-10，PATCH · 质量分兼容）】
 【主题】App 2.8.1 → 2.8.2：旧台账质量回算。
 【改动】_quality_from_record。
