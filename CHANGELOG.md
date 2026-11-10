@@ -1,3 +1,8 @@
+【App 2.10.13（2026-11-10，PATCH · Super Agent 命名）】
+【主题】App 2.10.12 → 2.10.13：按钮/工具栏改名。
+【改动】Super-Agent → Super Agent。
+【验证】App/全检/UI E2E。
+
 【App 2.10.12（2026-11-10，PATCH · 发送特效/历史）】
 【主题】App 2.10.11 → 2.10.12：Super-Agent发送特效与头部历史。
 【改动】playSendFx；sa-history。

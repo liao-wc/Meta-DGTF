@@ -4,7 +4,7 @@
   {
    "step": "v2main_final",
    "ok": true,
-   "detail": "Super-Agent · 四子 Agent + 总控\nSuper-Agent 启动 · v2main · 工作区\n🔧 list_files {\"limit\":20}\n✓ list_files · ['CHANGELOG.md', 'CODE_OF_CONDUCT.md', 'CONTRIBUTING.md', 'LICENSE', 'NOTICE', 'PROJECT_LAYOUT.md', 'PROJECT_MAP.md', 'R\n阶段 layer:0 完成 · V2主链 layer:0 完成，255 字\n🔧 list_files {\"limit\":50}\n✓ list_files · ['CHANGELOG.md', 'CODE_OF_CONDUCT.md', 'CONTRIBUTING.md', 'LICENSE', 'NOTICE', 'PROJECT_LAYOUT.md', 'PROJECT_MAP.md', 'R\n🔧 read_file {\"path\":\"README.md\",\"max_chars\":1200}\n✓ read_file · 文件 README.md 摘录： # Meta-DGTF-道生三阶模型 > **仓库状态（2026-11-07）**：本仓库已转为私有，不再公开。App 停在 2.4.1，不再公开构建/发版/更新；未来如需公开，只公开独立的 engi\n阶段 layer:1 完成 · V2主链 layer:1 完成，1217 字\n🔧 search_text {\"pattern\":\"Super-Agent\",\"limit\":10}\n✓ search_text · 关键字检索： {'path': 'CHANGELOG.md', 'line': 2, 'text': '【主题】App 2.10.11 → 2.10.12：Super-Agent发送特效与头部历史。'} {'path': 'CHANGELO\n阶段 layer:both 完成 · V2主链 layer:both 完成，929 字\n🔧 list_files {\"limit\":5}\n✓ list_files · 收束：共 5 个顶层文件。\n阶段 layer:all 完成 · V2主链 layer:all 完成，13 字\n最终复核 · 正向\n复核通过：工作区四层输出齐全，任务已完成。\n复制答案\n最终答案\n工作区文件：\nCHANGELOG.md\nCODE_OF_CONDUCT.md\nCONTRIBUTING.md\nLICENSE\nNOTICE\nPROJECT_LAYOUT.md\nPROJECT_MAP.md\nREADME.md\nSECURITY.md\nTHIRD_PARTY_NOTICES.md\n_d.err\n_d.out\n_f.out\n_r.out\n_u.err\n_u.out\n"
+   "detail": "Super-Agent · 四子 Agent + 总控\nSuper-Agent 启动 · v2main · 工作区\n🔧 list_files {\"limit\":20}\n✓ list_files · ['CHANGELOG.md', 'CODE_OF_CONDUCT.md', 'CONTRIBUTING.md', 'LICENSE', 'NOTICE', 'PROJECT_LAYOUT.md', 'PROJECT_MAP.md', 'R\n阶段 layer:0 完成 · V2主链 layer:0 完成，278 字\n🔧 list_files {\"limit\":50}\n✓ list_files · ['CHANGELOG.md', 'CODE_OF_CONDUCT.md', 'CONTRIBUTING.md', 'LICENSE', 'NOTICE', 'PROJECT_LAYOUT.md', 'PROJECT_MAP.md', 'R\n🔧 read_file {\"path\":\"README.md\",\"max_chars\":1200}\n✓ read_file · 文件 README.md 摘录： # Meta-DGTF-道生三阶模型 > **仓库状态（2026-11-07）**：本仓库已转为私有，不再公开。App 停在 2.4.1，不再公开构建/发版/更新；未来如需公开，只公开独立的 engi\n阶段 layer:1 完成 · V2主链 layer:1 完成，1217 字\n🔧 search_text {\"pattern\":\"Super-Agent\",\"limit\":10}\n✓ search_text · 关键字检索： {'path': 'CHANGELOG.md', 'line': 3, 'text': '【改动】Super-Agent → Super Agent。'} {'path': 'CHANGELOG.md', 'line': 7,\n阶段 layer:both 完成 · V2主链 layer:both 完成，918 字\n🔧 list_files {\"limit\":5}\n✓ list_files · 收束：共 5 个顶层文件。\n阶段 layer:all 完成 · V2主链 layer:all 完成，13 字\n最终复核 · 正向\n复核通过：工作区四层输出齐全，任务已完成。\n复制答案\n最终答案\n工作区文件：\nCHANGELOG.md\nCODE_OF_CONDUCT.md\nCONTRIBUTING.md\nLICENSE\nNOTICE\nPROJECT_LAYOUT.md\nPROJECT_MAP.md\nREADME.md\nSECURITY.md\nTHIRD_PARTY_NOTICES.md\n_d.err\n_d.out\n_f.out\n_u.err\n_u.out\ndgtf_co"
   },
   {
    "step": "tool_events",
@@ -14,7 +14,7 @@
   {
    "step": "super_agent_overview",
    "ok": true,
-   "detail": "Super-Agent · Mate-DGTF 灵魂 v1 · App 2.10.12 · 健康 98 good · 模式 unknown/llm\n后端：v2main / dry · 本地优先：可用 · 缓存命中率：25%\n节省 tokens：723 · 整运行缓存：86 条 · 来源：local_simple/env/local_fallback/workspace_auto/deterministic\n降级：1 次 · 本地重试：0 次 · 远程24h：0/10\n零模型任务：10 次 · 占比：63% · 缓存复用：1 次\n平均质量：83.6 · 阈值：50 · 告警台账：1 条\n质量分布"
+   "detail": "Super Agent · Mate-DGTF 灵魂 v1 · App 2.10.13 · 健康 98 good · 模式 unknown/llm\n后端：v2main / dry · 本地优先：可用 · 缓存命中率：25%\n节省 tokens：723 · 整运行缓存：92 条 · 来源：local_simple/env/local_fallback/workspace_auto/deterministic\n降级：1 次 · 本地重试：0 次 · 远程24h：0/10\n零模型任务：10 次 · 占比：63% · 缓存复用：1 次\n平均质量：83.6 · 阈值：50 · 告警台账：1 条\n质量分布"
   },
   {
    "step": "remote_toggle_save",
