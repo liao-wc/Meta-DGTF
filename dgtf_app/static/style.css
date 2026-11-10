@@ -2206,3 +2206,6 @@ body.sa-config-open #sheet { background: rgba(8,9,10,.70) !important; }
 #dsh-history-wrap { display:flex; align-items:center; }
 #dsh-history-wrap.hidden { display:none !important; }
 #dsh-history-select { max-width:170px; }
+
+#sa-history-back, #dsh-history-back { height:24px; font-size:11.5px; padding:0 8px; border-radius:999px; }
+#sa-history-back.hidden, #dsh-history-back.hidden { display:none !important; }

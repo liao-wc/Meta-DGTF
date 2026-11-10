@@ -15,6 +15,8 @@ let dgtfAgentRunId = '';
 let dgtfAgentLastTask = '';
 let dgtfAgentHasUI = false;
 let modeView = {active: '', sa: null, dsh: null};
+let historyView = {sa: false, dsh: false};
+let historyReturn = {sa: null, dsh: null};
 let dgtfAgentSession = '';
 let dgtfAgentCfg = {mode: 'super', model: 'deepseek-flash', thinking: 'off', mcp_config: '', max_tool_steps: 6, self_review: true, backend: 'dry', permission: 'workspace-write', rounds: 1, max_steps: 8, max_tokens: 80000, max_wall_seconds: 300, price_cny_per_m: 0};
 let dshSession = "";
@@ -1723,6 +1725,10 @@ async function loadDgtfAgentTrace(sidArg) {
       return;
     }
     if (modeView.active === 'dsh') saveModeView();
+    if (modeView.active === 'sa' && !historyView.sa) {
+      const _cur = snapshotRlView();
+      if (_cur) { historyReturn.sa = _cur; historyView.sa = true; showHistoryBack('sa', true); }
+    }
     modeView.active = 'sa';
     dgtfAgentViewActive = true;
     dgtfAgentHasUI = true;
@@ -2654,6 +2660,10 @@ function bindDgtfAgentSessions() {
 }
 
 function initDgtfAgentConfig() {
+  const _saBack = $('#sa-history-back');
+  if (_saBack) _saBack.addEventListener('click', function () { returnFromHistory('sa'); });
+  const _dshBack = $('#dsh-history-back');
+  if (_dshBack) _dshBack.addEventListener('click', function () { returnFromHistory('dsh'); });
   setTimeout(function () { try { loadDshChats(); } catch (_) {} }, 1800);
   const _dshHistSel = $('#dsh-history-select');
   if (_dshHistSel) _dshHistSel.onfocus = function () {
@@ -3607,14 +3617,13 @@ function stopWhisper() {
 }
 
 
-function captureModeView(mode) {
-  if (!mode) return;
+function snapshotRlView() {
   const body = $('#runlog-body');
   const rl = $('#runlog');
-  if (!body || !rl || !body.innerHTML.trim()) return;
+  if (!body || !rl || !body.innerHTML.trim()) return null;
   const q = $('#rl-question'), meta = $('#rl-meta'), bd = $('#rl-badge');
   const bar = $('#dsh-conv-bar');
-  modeView[mode] = {
+  return {
     body: body.innerHTML,
     question: q ? q.textContent : '',
     meta: meta ? meta.textContent : '',
@@ -3627,10 +3636,7 @@ function captureModeView(mode) {
   };
 }
 
-function saveModeView() { captureModeView(modeView.active); }
-
-function restoreModeView(mode) {
-  const v = modeView[mode];
+function restoreSnapshot(mode, v) {
   if (!v) return false;
   const body = $('#runlog-body'), rl = $('#runlog');
   if (!body || !rl) return false;
@@ -3654,6 +3660,44 @@ function restoreModeView(mode) {
   dgtfAgentViewActive = mode === 'sa';
   dshViewActive = mode === 'dsh';
   return true;
+}
+
+function captureModeView(mode) {
+  if (!mode || historyView[mode]) return;
+  const v = snapshotRlView();
+  if (v) modeView[mode] = v;
+}
+
+function saveModeView() { captureModeView(modeView.active); }
+
+function showHistoryBack(mode, on) {
+  const el = mode === 'sa' ? $('#sa-history-back') : $('#dsh-history-back');
+  if (el) el.classList.toggle('hidden', !on);
+}
+
+function restoreModeView(mode) {
+  const v = modeView[mode];
+  if (!v) return false;
+  const ok = restoreSnapshot(mode, v);
+  if (ok) {
+    historyView[mode] = false;
+    historyReturn[mode] = null;
+    showHistoryBack(mode, false);
+  }
+  return ok;
+}
+
+function returnFromHistory(mode) {
+  const v = historyReturn[mode];
+  if (!v) return false;
+  const ok = restoreSnapshot(mode, v);
+  if (ok) {
+    modeView[mode] = v;
+    historyView[mode] = false;
+    historyReturn[mode] = null;
+    showHistoryBack(mode, false);
+  }
+  return ok;
 }
 
 
@@ -3815,6 +3859,10 @@ function setDshHistoryOpen(on) {
 }
 async function resumeDshChat(id) {
   if (!id) return;
+  if (!historyView.dsh && modeView.active === 'dsh') {
+    const _cur = snapshotRlView();
+    if (_cur) { historyReturn.dsh = _cur; historyView.dsh = true; showHistoryBack('dsh', true); }
+  }
   if (String(id).indexOf('dsh-current-') === 0) {
     /* 先清空实时切片；GUI 当前会话切换失败不阻塞历史载入 */
     resumeDshCurrentConversation(id).catch(function () {});
@@ -6737,6 +6785,10 @@ function newChat() {
   setRunBtn('send');
   stopWhisper();
   modeView = {active: '', sa: null, dsh: null};
+  historyView = {sa: false, dsh: false};
+  historyReturn = {sa: null, dsh: null};
+  showHistoryBack('sa', false);
+  showHistoryBack('dsh', false);
   dgtfAgentHasUI = false;
   dgtfAgentLastTask = '';
   const sah = $('#sa-history-select'); if (sah) sah.value = '';
