@@ -57,6 +57,14 @@ try:
         time.sleep(2)
         cfg = req("/api/agent/config").get("config") or {}
         out["steps"].append({"step": "remote_toggle_restore", "ok": not cfg.get("remote_api_enabled"), "detail": str(cfg.get("remote_api_enabled"))})
+        d.execute_script("document.querySelector('#dgtf-agent-quality-threshold').value=40; document.querySelector('#dgtf-agent-config-save').click()")
+        time.sleep(2)
+        cfg = req("/api/agent/config").get("config") or {}
+        out["steps"].append({"step": "quality_threshold_save", "ok": int(cfg.get("quality_threshold") or 0) == 40, "detail": str(cfg.get("quality_threshold"))})
+        d.execute_script("document.querySelector('#dgtf-agent-quality-threshold').value=50; document.querySelector('#dgtf-agent-config-save').click()")
+        time.sleep(2)
+        cfg = req("/api/agent/config").get("config") or {}
+        out["steps"].append({"step": "quality_threshold_restore", "ok": int(cfg.get("quality_threshold") or 0) == 50, "detail": str(cfg.get("quality_threshold"))})
         out["ok"] = all(s["ok"] for s in out["steps"])
     finally:
         d.quit()

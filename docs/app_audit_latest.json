@@ -1,7 +1,7 @@
 {
  "ok": true,
  "app": "https://127.0.0.1:8765",
- "ts": 1794293607.3618636,
+ "ts": 1794293713.3158386,
  "n": 54,
  "fails": [],
  "warnings": [
@@ -17,27 +17,27 @@
   {
    "name": "GET /api/health",
    "ok": true,
-   "detail": "code=200 862ms"
+   "detail": "code=200 957ms"
   },
   {
    "name": "GET /api/config",
    "ok": true,
-   "detail": "code=200 971ms"
+   "detail": "code=200 1196ms"
   },
   {
    "name": "GET /api/dashboard",
    "ok": true,
-   "detail": "code=200 4121ms"
+   "detail": "code=200 2252ms"
   },
   {
    "name": "GET /api/tasks",
    "ok": true,
-   "detail": "code=200 5ms"
+   "detail": "code=200 6ms"
   },
   {
    "name": "GET /api/agent/knowledge",
    "ok": true,
-   "detail": "code=200 14ms"
+   "detail": "code=200 17ms"
   },
   {
    "name": "GET /api/agent/hot-topics",
@@ -47,27 +47,27 @@
   {
    "name": "GET /api/status/activity",
    "ok": true,
-   "detail": "code=200 7ms"
+   "detail": "code=200 6ms"
   },
   {
    "name": "GET /api/status/sidebar",
    "ok": true,
-   "detail": "code=200 695ms"
+   "detail": "code=200 749ms"
   },
   {
    "name": "GET /api/schedule/v2",
    "ok": true,
-   "detail": "code=200 263ms"
+   "detail": "code=200 245ms"
   },
   {
    "name": "GET /api/schedule/v2/online",
    "ok": true,
-   "detail": "code=200 72ms"
+   "detail": "code=200 51ms"
   },
   {
    "name": "GET /api/schedule/v2/pareto",
    "ok": true,
-   "detail": "code=200 316ms"
+   "detail": "code=200 293ms"
   },
   {
    "name": "GET /api/schedule/policy",
@@ -77,17 +77,17 @@
   {
    "name": "GET /api/dsh/guard",
    "ok": true,
-   "detail": "code=200 394ms"
+   "detail": "code=200 386ms"
   },
   {
    "name": "GET /api/dsh/proposals",
    "ok": true,
-   "detail": "code=200 391ms"
+   "detail": "code=200 419ms"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.8.0"
+   "detail": "2.8.1"
   },
   {
    "name": "GET /static/index.html",
@@ -262,12 +262,12 @@
   {
    "name": "关键文件完整性",
    "ok": true,
-   "detail": ",\n \"files\": [\n  {\n   \"file\": \"dgtf_app/server.py\",\n   \"ok\": true,\n   \"size\": 604708,\n   \"error\": \"\"\n  },\n  {\n   \"file\": \"dgtf_app/engine_runner.py\",\n   \"ok\": true,\n   \"size\": 60045,\n   \"error\": \"\"\n  },\n  {\n   \"file\": \"dgtf_app/static/app.js\",\n   \"ok\": true,\n   \"size\": 566989,\n   \"error\": \"\"\n  },\n  {"
+   "detail": ",\n \"files\": [\n  {\n   \"file\": \"dgtf_app/server.py\",\n   \"ok\": true,\n   \"size\": 604708,\n   \"error\": \"\"\n  },\n  {\n   \"file\": \"dgtf_app/engine_runner.py\",\n   \"ok\": true,\n   \"size\": 60045,\n   \"error\": \"\"\n  },\n  {\n   \"file\": \"dgtf_app/static/app.js\",\n   \"ok\": true,\n   \"size\": 567056,\n   \"error\": \"\"\n  },\n  {"
   },
   {
    "name": "App 版本一致性",
    "ok": true,
-   "detail": "  {\n   \"name\": \"静态查询串同版本\",\n   \"ok\": true,\n   \"detail\": \"['2.8.0']\"\n  },\n  {\n   \"name\": \"根 README 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.8.0\"\n  },\n  {\n   \"name\": \"App README 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.8.0\"\n  },\n  {\n   \"name\": \"PROJECT_LAYOUT 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.8.0\"\n  },\n "
+   "detail": "  {\n   \"name\": \"静态查询串同版本\",\n   \"ok\": true,\n   \"detail\": \"['2.8.1']\"\n  },\n  {\n   \"name\": \"根 README 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.8.1\"\n  },\n  {\n   \"name\": \"App README 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.8.1\"\n  },\n  {\n   \"name\": \"PROJECT_LAYOUT 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.8.1\"\n  },\n "
   },
   {
    "name": "UI 自动化回归",
