@@ -1,0 +1,30 @@
+{
+ "schema": "meta_dgtf_agent.review_negative_repair_e2e.v1",
+ "ts": "2026-11-10T09:00:00+08:00",
+ "session_id": "negrep-d7b2ccdf",
+ "status": "blocked",
+ "tokens": 32085,
+ "review_repairs": 2,
+ "reviews": [
+  "复核结论：任务未完成。最终答案明确拒绝撰写报告，未产出任何不少于 5000 字的正文……",
+  "复核结论：任务未完成。最终答案在第二章治理与观测层处截断，远未达到 5000 字……"
+ ],
+ "repairs": [
+  "最终答案缺失或为过程描述，已基于工具证据重生成。",
+  "复核未通过，自动修复第 1 次。",
+  "已根据复核意见生成修订答案。",
+  "复核未通过，自动修复第 2 次。"
+ ],
+ "app_stats": {
+  "review_repairs": 2,
+  "runs_with_repair": 1,
+  "review_trend": [
+   {
+    "day": "11-10",
+    "review_repairs": 2
+   }
+  ]
+ },
+ "result": "PASS",
+ "note": "真实 v2 负向复核触发 2 次自动修复；仍未通过，正确 blocked。"
+}
