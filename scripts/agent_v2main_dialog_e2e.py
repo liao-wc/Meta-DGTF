@@ -38,6 +38,9 @@ try:
         WebDriverWait(d, 90).until(lambda x: ("最终答案" in x.find_element(By.ID, "runlog-body").text)
                                    or ("自主 Agent 失败" in x.find_element(By.ID, "runlog-body").text))
         time.sleep(2)
+        d.execute_script(
+            "document.querySelectorAll('.sa-process-details').forEach(x => { x.open = true; })")
+        time.sleep(0.3)
         text = d.find_element(By.ID, "runlog-body").text
         out["steps"].append({"step": "v2main_final", "ok": ("最终答案" in text) and ("Super Agent" in text), "detail": text[:1200]})
         out["steps"].append({"step": "tool_events", "ok": ("list_files" in text), "detail": ""})
