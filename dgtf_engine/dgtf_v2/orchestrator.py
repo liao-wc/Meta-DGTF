@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 
 from .contracts import (Budget, ENTRY_ORDER, LAYER_CONTRACTS, LayerResult,
                         LayerState)
+from .final_review import review_and_repair
 from .memory import MemoryLake
 from .scheduler import Action, ScheduleTrace, Scheduler, WorldState
 
@@ -161,10 +162,12 @@ class RunReport:
     closure: dict
     memory_stats: dict
     markdown: str = ""
+    review: dict = field(default_factory=dict)
 
     def to_dict(self) -> dict:
         return {"question": self.question, "trace": self.trace.to_dict(),
-                "closure": self.closure, "memory": self.memory_stats}
+                "closure": self.closure, "memory": self.memory_stats,
+                "review": dict(self.review or {})}
 
 
 class Orchestrator:
@@ -176,7 +179,8 @@ class Orchestrator:
         self.scheduler = scheduler or Scheduler(self.memory)
 
     def run(self, question: str, *, max_tokens: int = 20000,
-            max_calls: int = 12, max_rounds: int = 12) -> RunReport:
+            max_calls: int = 12, max_rounds: int = 12,
+            review_fn=None, repair_fn=None) -> RunReport:
         budget = Budget(max_tokens=max_tokens, max_calls=max_calls,
                         max_rounds=max_rounds)
         trace = self.scheduler.run(self.executor, question, budget,
@@ -185,8 +189,19 @@ class Orchestrator:
         closure = dict(state.closure) if state else {}
         self.memory.consolidate("v2-final", min_support=2)
         md = self._markdown(question, trace, closure)
+        review = {}
+        if review_fn is not None:
+            review = review_and_repair(question, md, review_fn, repair_fn)
+            if review.get("answer"):
+                md = str(review["answer"])
+            if state is not None and hasattr(state, "note_review"):
+                try:
+                    state.note_review(review)
+                except Exception:
+                    pass
         return RunReport(question=question, trace=trace, closure=closure,
-                         memory_stats=self.memory.stats(), markdown=md)
+                         memory_stats=self.memory.stats(), markdown=md,
+                         review=review)
 
     def _markdown(self, question: str, trace: ScheduleTrace,
                   closure: dict) -> str:
