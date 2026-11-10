@@ -1,0 +1,14 @@
+{
+ "schema": "meta_dgtf_agent.review_verdict_fields_e2e.v1",
+ "ts": "2026-11-10T09:08:00+08:00",
+ "session_id": "revfield-1d411625",
+ "status": "done",
+ "review_repairs": 0,
+ "review": {
+  "negative": false,
+  "text": "复核通过：任务要求只回答 2，最终答案正是“2”，未遗漏关键步骤。"
+ },
+ "repairs": [],
+ "result": "PASS",
+ "note": "真实 v2 复核事件带 negative=false；修复事件字段 attempt/chars 由单测覆盖。"
+}
