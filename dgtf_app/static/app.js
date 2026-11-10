@@ -2399,12 +2399,22 @@ async function showDgtfAgentV2MainTrend() {
   try {
     const d = dgtfShellFetch('/api/agent/v2main/cost');
     if (!d || !d.ok) { if (msg) msg.textContent = 'V2 趋势失败：' + JSON.stringify(d); return; }
-    const rows = (d.recent || []).map(function (x, i) {
+    const recent = d.recent || [];
+    const vals = recent.map(function (x) { return Number(x.saved_tokens || 0); });
+    const max = Math.max(1, Math.max.apply(null, vals));
+    const chars = '▁▂▃▄▅▆▇█';
+    const spark = vals.map(function (v) { return chars[Math.min(7, Math.floor(v / max * 7))]; }).join('');
+    const rows = recent.map(function (x, i) {
       return (i + 1) + '. ' + (x.source || '-') + (x.cached ? ' [缓存]' : '') + ' · ' + (x.saved_tokens || 0) + ' tok';
     });
-    if (msg) msg.textContent = ['最近成本趋势：'].concat(rows).concat([
-      '24h 远程：' + (d.remote_runs_24h || 0) + '/' + (d.remote_daily_cap || 0)
-    ]).join('\n');
+    const srcRows = Object.keys(d.by_source || {}).map(function (k) {
+      const v = d.by_source[k];
+      return k + '：' + (v.runs || 0) + ' 次 / ' + (v.saved_tokens || 0) + ' tok';
+    });
+    if (msg) msg.textContent = ['成本趋势：' + (spark || '-')].concat(rows).concat([
+      '24h 远程：' + (d.remote_runs_24h || 0) + '/' + (d.remote_daily_cap || 0),
+      '按来源：'
+    ]).concat(srcRows).join('\n');
   } catch (e) { if (msg) msg.textContent = 'V2 趋势失败：' + e.message; }
 }
 
