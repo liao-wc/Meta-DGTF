@@ -17,7 +17,7 @@ from .v2_chain_tools import make_workspace_executor, structural_review
 from .contracts import StepResult
 from .route_memory import RouteMemory
 from .layer_pools import PoolBook
-from .dgtf_engine_bridge import run_engine_bridge
+from .dgtf_engine_bridge import engine_prepare, run_engine_bridge
 
 
 def _emit_tools(emit, lane, details):
@@ -246,6 +246,18 @@ class StatePolicy(RoutePolicy):
         policy = self
         self._pools = PoolBook()
         workspace = make_workspace_executor(self.root, permission=self.permission)
+        self._engine_prep = {}
+        self._engine_queries = []
+        self._engine_report = {}
+        if self.engine_bridge:
+            try:
+                self._engine_prep = engine_prepare(self.task)
+                self._engine_queries = list(self._engine_prep.get("queries") or [])
+                self.emit({"type": "text", "text": "DGTF运行前：分类="
+                           + str(self._engine_prep.get("profile") or "")
+                           + " 查询=" + str(len(self._engine_queries))})
+            except Exception:
+                self._engine_prep = {}
         self._memory = None
         self._memory_context = ""
         if self.session_id:
@@ -280,8 +292,10 @@ class StatePolicy(RoutePolicy):
                     outputs.append(policy._memory_context)
                 if lane == "0":
                     if policy._retrieval_cache is None:
+                        _rq = ((policy._engine_queries or [""])[0]
+                               or getattr(state.goal, "question", ""))
                         policy._retrieval_cache = _layer_retrieval(
-                            getattr(state.goal, "question", ""),
+                            _rq,
                             policy.layer_retrieval, policy.root,
                             policy.retrieval_items,
                             policy.retrieval_ttl_hours,
@@ -396,6 +410,30 @@ class StatePolicy(RoutePolicy):
         review_text = structural_review(answer)
         negative = review_text.startswith("复核未通过")
         status = "blocked" if negative else str(total.get("status") or "done")
+        _lane_map = {}
+        if self.engine_bridge:
+            try:
+                _lane_map = {str(x.get("step_id") or ""): {
+                    "lane": str(x.get("step_id") or ""),
+                    "output": str(x.get("summary") or ""),
+                    "status": "done" if x.get("ok") else "error"}
+                    for x in (total.get("steps") or [])}
+                self._engine_report = run_engine_bridge(
+                    self.task, _lane_map,
+                    (self._pools.snapshot().get("pools") or {}),
+                    answer, quality={"score": 100 if status == "done" else 0})
+                _gates = (self._engine_report.get("modules") or {}).get(
+                    "answer_gates") or {}
+                if _gates.get("block"):
+                    negative = True
+                    status = "blocked"
+                    review_text = review_text + "；DGTF answer_gates 阻断"
+                self.emit({"type": "text", "text": "DGTF运行中："
+                           + ",".join(sorted((self._engine_report.get("modules") or {}).keys()))
+                           + "；repair=" + str(len(self._engine_report.get("repairs") or []))})
+            except Exception as _exc:
+                self._engine_report = {"ok": False,
+                                       "error": "%s: %s" % (type(_exc).__name__, _exc)}
         run_id = str(total.get("run_id") or ("route-" + uuid.uuid4().hex[:10]))
         lanes = [{"lane": str(s.get("step_id") or ""),
                   "status": "done" if s.get("ok") else "error",
@@ -419,6 +457,7 @@ class StatePolicy(RoutePolicy):
             "executed": list(syn.get("executed") or []),
             "skipped": list(syn.get("skipped") or []),
             "cached": False,
+            "dgtf_engine": self._engine_report or {},
         }
         self.emit({"type": "review", "text": review_text, "negative": negative})
         _snap = self._pools.snapshot()
@@ -430,18 +469,6 @@ class StatePolicy(RoutePolicy):
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(json.dumps(snapshot, ensure_ascii=False, indent=1),
                      encoding="utf-8")
-        if self.engine_bridge:
-            try:
-                _lane_map = {str(x.get("lane") or ""): x for x in lanes}
-                _rep = run_engine_bridge(self.task, _lane_map,
-                                         (snapshot.get("pools") or {}).get("pools") or {},
-                                         answer, quality={"score": 100 if status == "done" else 0})
-                snapshot["dgtf_engine"] = _rep
-                self.emit({"type": "text", "text": "DGTF引擎复用："
-                           + ",".join(sorted((_rep.get("modules") or {}).keys()))})
-            except Exception as _exc:
-                snapshot["dgtf_engine"] = {"ok": False,
-                                           "error": "%s: %s" % (type(_exc).__name__, _exc)}
         snapshot["saved"] = str(p)
         if self._memory is not None and status == "done":
             _ctx = "pools=" + json.dumps(_counts, ensure_ascii=False)[:800]

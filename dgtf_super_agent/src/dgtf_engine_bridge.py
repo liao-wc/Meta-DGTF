@@ -39,6 +39,21 @@ def _packed(task, lanes, pools, answer):
             "answer": str(answer or "")}
 
 
+def engine_prepare(task):
+    """Run fact/query analysis before the route starts."""
+    _ensure_engine()
+    out = {"ok": True, "profile": "", "queries": [], "warnings": []}
+    try:
+        from dgtf_v2.fact_flow import classify_question, extract_queries
+        prof = classify_question(str(task or ""))
+        out["profile"] = getattr(prof, "kind", "") or str(prof)[:120]
+        out["queries"] = list(extract_queries(str(task or ""), limit=3) or [])
+    except Exception as exc:
+        out["ok"] = False
+        out["warnings"].append("%s: %s" % (type(exc).__name__, exc))
+    return out
+
+
 def run_engine_bridge(task, lanes, pools, answer, quality=None):
     """Run safe, side-effect-free DGTF helpers and return a report."""
     _ensure_engine()
