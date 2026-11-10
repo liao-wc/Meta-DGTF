@@ -2175,6 +2175,27 @@ async function runDgtfAgentMainchain() {
   }
 }
 
+
+async function showDgtfAgentUnifiedHistory() {
+  const msg = $('#dgtf-agent-config-msg');
+  try {
+    const d = dgtfShellFetch('/api/agent/fullchain/history');
+    if (!d || !d.ok) { if (msg) msg.textContent = '统一历史失败：' + JSON.stringify((d && d.error) || d); return; }
+    const rows = d.rows || [];
+    if (!rows.length) { if (msg) msg.textContent = '暂无统一状态历史'; return; }
+    const lines = ['统一状态历史：' + rows.length + ' 条'];
+    rows.slice(0, 20).forEach(function (r) {
+      lines.push(r.session_id + ' · ' + (r.final_status || '-')
+        + ' · phases=' + (r.phases || 0)
+        + ' · layers=' + ((r.layers || []).join('/') || '-')
+        + ' · repairs=' + (r.review_repairs || 0));
+    });
+    if (msg) msg.textContent = lines.join('\n');
+  } catch (e) {
+    if (msg) msg.textContent = '统一历史失败：' + e.message;
+  }
+}
+
 function bindDgtfAgentSessions() {
   const sel = $('#dgtf-agent-session');
   if (sel) sel.addEventListener('change', function () {
@@ -2258,6 +2279,8 @@ function bindDgtfAgentSessions() {
   if (ux) ux.addEventListener('click', showDgtfAgentExecution);
   const mc = $('#dgtf-agent-mainchain');
   if (mc) mc.addEventListener('click', runDgtfAgentMainchain);
+  const uh = $('#dgtf-agent-unified-history');
+  if (uh) uh.addEventListener('click', showDgtfAgentUnifiedHistory);
   const nb = $('#dgtf-agent-new-session');
   if (nb) nb.addEventListener('click', function () {
     dgtfAgentSession = '';

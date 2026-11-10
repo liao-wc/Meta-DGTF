@@ -1,0 +1,20 @@
+{
+ "schema": "meta_dgtf.unified_history_e2e.v1",
+ "ts": "2026-11-10T10:16:00+08:00",
+ "ok": true,
+ "rows": 1,
+ "first": {
+  "session_id": "negrep-d7b2ccdf",
+  "final_status": "blocked",
+  "phases": 16,
+  "layers": [
+   "0",
+   "1",
+   "both",
+   "all"
+  ],
+  "review_repairs": 2
+ },
+ "result": "PASS",
+ "note": "统一状态历史从 unified.json 只读列出。"
+}
