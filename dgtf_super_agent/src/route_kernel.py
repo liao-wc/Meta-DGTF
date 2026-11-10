@@ -10,6 +10,8 @@ from __future__ import annotations
 import json
 import os
 import re
+import subprocess
+import sys
 import uuid
 from pathlib import Path
 
@@ -142,6 +144,12 @@ def _advanced_intent(task):
     return any(k in str(task or "") for k in _ADVANCED_CUES)
 
 
+def _production_intent(task):
+    return any(k in str(task or "") for k in
+               ("生产引擎", "整跑", "完整DGTF", "完整 DGTF", "深度生产",
+                "生产链整跑", "生产链"))
+
+
 class RoutePolicy:
     """Minimal policy contract used by the unified kernel."""
 
@@ -211,7 +219,8 @@ class StatePolicy(RoutePolicy):
                  memory_channels="content,context,self",
                  actions_decompose=True, actions_early_solve=True,
                  convergence_window=2, web_domain_tiers="",
-                 engine_bridge=True, all_on_profile=True):
+                 engine_bridge=True, all_on_profile=True,
+                 resume=False):
         super().__init__(task, root, out_dir, emit)
         self.permission = permission
         self.max_steps = max_steps
@@ -237,6 +246,7 @@ class StatePolicy(RoutePolicy):
         self.web_domain_tiers = str(web_domain_tiers or "")
         self.engine_bridge = bool(engine_bridge or all_on_profile)
         self.all_on_profile = bool(all_on_profile)
+        self.resume = bool(resume)
         self._retrieval_cache = None
         self._retrieval_emitted = False
 
@@ -398,7 +408,7 @@ class StatePolicy(RoutePolicy):
             checkpoint_path=(Path(self.checkpoint_file)
                              if self.checkpoint_file else None),
             policy=str(self.policy or "dialectic"), on_step=on_step)
-        out = team.run(self.task)
+        out = team.run(self.task, resume=self.resume)
         total = out.get("total") or {}
         syn = out.get("synthesis") or {}
         parts = []
@@ -480,6 +490,42 @@ class StatePolicy(RoutePolicy):
             self._memory.remember(self.task, answer,
                                   context=_ctx, self_note=_self_note)
         return snapshot
+
+
+class ProductionPolicy(RoutePolicy):
+    """On-demand deep production engine run (explicit task cue only)."""
+    name = "production"
+
+    def run(self):
+        engine = (self.root / "dgtf_engine" / "dgtf_v2" / "engine"
+                  / "Meta-DGTF-V2.4.1.py")
+        if not engine.is_file():
+            return {"status": "blocked", "answer": "",
+                    "route_name": "production", "route_path": ["production"],
+                    "policy": self.name, "error": "engine_missing"}
+        self.emit({"type": "text", "text": "按需生产引擎：开始整跑"})
+        try:
+            proc = subprocess.run(
+                [sys.executable, str(engine), self.task, "--mode", "auto"],
+                cwd=str(self.root), capture_output=True, text=True,
+                encoding="utf-8", errors="replace", timeout=900)
+            out = (proc.stdout or "").strip()
+            err = (proc.stderr or "").strip()
+            answer = out[-8000:] if out else err[-4000:]
+            status = "done" if proc.returncode == 0 and answer else "blocked"
+        except Exception as exc:
+            answer = ""
+            status = "blocked"
+            err = "%s: %s" % (type(exc).__name__, exc)
+        return {"schema": "meta_dgtf.super_agent.route_kernel.v1",
+                "run_id": "prod-" + uuid.uuid4().hex[:10],
+                "task": self.task, "mode": "production",
+                "policy": self.name, "route_name": "production",
+                "route_path": ["production"], "subroute": "",
+                "route": [], "status": status, "answer": answer,
+                "lanes": [], "review": {"text": "生产引擎整跑",
+                                        "negative": status != "done"},
+                "state_machine": {}, "pools": {}, "cached": False}
 
 
 class AdvancedPolicy(RoutePolicy):
@@ -588,7 +634,8 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                      memory_channels="content,context,self",
                      actions_decompose=True, actions_early_solve=True,
                      convergence_window=2, web_domain_tiers="",
-                     engine_bridge=True, all_on_profile=True):
+                     engine_bridge=True, all_on_profile=True,
+                     production_engine=True, resume=False):
     """Run a route inside mate_dgtf_super_agent.
 
     Routes:
@@ -608,6 +655,13 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
     if all_on_profile:
         advanced_auto = True
         engine_bridge = True
+    if (requested == "state" and bool(production_engine)
+            and _production_intent(task)):
+        emit({"type": "text", "text": "按需生产引擎：命中显式深任务"})
+        prod = ProductionPolicy(task, root, out_dir, emit).run()
+        if prod.get("status") == "done" and prod.get("answer"):
+            return prod
+        emit({"type": "text", "text": "生产引擎未完成，回退统一路由内核"})
     if (requested == "state" and bool(advanced_auto)
             and _advanced_intent(task)
             and str(permission or "").lower() != "read-only"):
@@ -641,7 +695,8 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                               convergence_window=convergence_window,
                               web_domain_tiers=web_domain_tiers,
                               engine_bridge=engine_bridge,
-                              all_on_profile=all_on_profile)
+                              all_on_profile=all_on_profile,
+                              resume=resume)
     snap = primary.run()
     reason = _fixed_subroute_reason(task, snap)
     if reason and (fallback or reason == "explicit_fixed_route"):

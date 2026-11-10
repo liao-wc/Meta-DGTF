@@ -65,6 +65,8 @@ def main() -> int:
     ap.add_argument("--no-dgtf-engine-bridge", dest="dgtf_engine_bridge", action="store_false")
     ap.add_argument("--all-on-profile", dest="all_on_profile", action="store_true", default=True)
     ap.add_argument("--no-all-on-profile", dest="all_on_profile", action="store_false")
+    ap.add_argument("--production-engine", dest="production_engine", action="store_true", default=True)
+    ap.add_argument("--no-production-engine", dest="production_engine", action="store_false")
     ap.add_argument("--advanced-auto", dest="advanced_auto", action="store_true", default=True)
     ap.add_argument("--no-advanced-auto", dest="advanced_auto", action="store_false")
     args = ap.parse_args()
@@ -105,6 +107,8 @@ def main() -> int:
                 web_domain_tiers=args.web_domain_tiers,
                 engine_bridge=bool(args.dgtf_engine_bridge),
                 all_on_profile=bool(args.all_on_profile),
+                production_engine=bool(args.production_engine),
+                resume=bool(args.resume),
                 advanced_auto=bool(args.advanced_auto))
             status = str(snap.get("status") or "done")
             emit({"type": "final", "text": str(snap.get("answer") or ""),
