@@ -124,7 +124,10 @@ def make_llm_review(llm):
     def review(answer):
         r = llm.chat([
             {"role": "system", "content":
-             with_soul("你是 Super-Agent V2 主链最终复核器。只做复核，不修改答案。") +
+             with_soul("你是 Super-Agent V2 主链最终复核器。只做复核，不修改答案。"
+                       "检查：是否区分 0 未知/1 确定/ing 过程；"
+                       "是否显形 & 张力与 (all) 收束；不确定处是否标注未生/待证。"
+                       "若缺失关键结构，明确写负向结论。") +
              "输出 2-4 句简体中文复核。"},
             {"role": "user", "content": "最终答案：\n" + str(answer or "")[:_ANSWER_CHARS]},
         ], temperature=0.1, max_tokens=_REVIEW_TOKENS)
@@ -136,7 +139,8 @@ def make_llm_repair(llm):
     def repair(answer, review_text):
         r = llm.chat([
             {"role": "system", "content":
-             with_soul("你是 Super-Agent V2 主链自动修复器。根据复核意见修订答案，") +
+             with_soul("你是 Super-Agent V2 主链自动修复器。保持 Mate-DGTF 0-1-ing 结构，"
+                       "根据复核意见修订答案，") +
              "只输出修订后的答案。"},
             {"role": "user", "content": "原答案：\n%s\n复核：\n%s"
              % (str(answer or "")[:_ANSWER_CHARS], str(review_text or "")[:2000])},
