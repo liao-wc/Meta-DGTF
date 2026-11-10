@@ -2627,7 +2627,6 @@ function showDgtfAgentShell(question) {
   if (!box || !body) return null;
   box.classList.remove('hidden');
   box.classList.remove('fading');
-  box.classList.add('sa-chat');
   document.body.classList.remove('stage-empty');
   document.body.classList.add('stage-run');
   const q = $('#rl-question'); if (q) q.textContent = question;
@@ -2638,30 +2637,8 @@ function showDgtfAgentShell(question) {
   const retry = $('#rl-retry'); if (retry) retry.classList.add('hidden');
   const earlier = $('#rl-earlier'); if (earlier) earlier.classList.add('hidden');
   const files = $('#rl-files'); if (files) files.innerHTML = '';
-  body.innerHTML = '';
-  const userMsg = document.createElement('div');
-  userMsg.className = 'sa-msg sa-user';
-  const userBubble = document.createElement('div');
-  userBubble.className = 'sa-bubble';
-  userBubble.textContent = String(question || '');
-  userMsg.appendChild(userBubble);
-  body.appendChild(userMsg);
-  const toolsBar = document.createElement('div');
-  toolsBar.className = 'sa-tools-bar';
-  const toolsBtn = document.createElement('button');
-  toolsBtn.className = 'ghost';
-  toolsBtn.textContent = '收起处理过程';
-  toolsBtn.onclick = function () {
-    const on = box.classList.toggle('sa-hide-tools');
-    toolsBtn.textContent = on ? '展开处理过程' : '收起处理过程';
-  };
-  toolsBar.appendChild(toolsBtn);
-  body.appendChild(toolsBar);
-  const boot = document.createElement('div');
-  boot.className = 'rl-lane rl-boot sa-process';
-  boot.innerHTML = '<div class="rl-lane-head">Super-Agent · 运行中</div>'
-    + '<div class="rl-line"><span class="rl-txt">运行中…（dry 秒级；v2 真实 LLM 可能需要数十秒）</span></div>';
-  body.appendChild(boot);
+  body.innerHTML = '<div class="rl-lane rl-boot"><div class="rl-lane-head">Super-Agent · 运行中</div>'
+    + '<div class="rl-line"><span class="rl-txt">运行中…（dry 秒级；v2 真实 LLM 可能需要数十秒）</span></div></div>';
   body.dataset.html = body.innerHTML;
   body.scrollTop = 0;
   updateRlBar();
@@ -2745,7 +2722,7 @@ function autoEvent(ev, box, st) {
     st.toolLog.push({type: 'call', phase: ev.phase || '', tool: ev.tool || '',
                      args: ev.args || {}, ts: Date.now()});
     const args = JSON.stringify(ev.args || {});
-    autoAdd(box, 'rl-line sa-tool', '🔧 ' + ev.tool + ' ' + (args.length > 500 ? args.slice(0, 500) + '…' : args));
+    autoAdd(box, 'rl-line', '🔧 ' + ev.tool + ' ' + (args.length > 500 ? args.slice(0, 500) + '…' : args));
   } else if (ev.type === 'delegate') {
     autoAdd(box, 'rl-round', '委派子 Agent：' + (ev.task || '').slice(0, 300));
   } else if (ev.type === 'plan') {
@@ -2763,8 +2740,8 @@ function autoEvent(ev, box, st) {
     const line = (ev.ok ? '✓ ' : '✗ ') + (ev.tool || '') + ' · '
       + (out.length > 1200 ? out.slice(0, 1200) + '…' : out)
       + (ev.error ? (' · ' + ev.error) : '');
-    autoAdd(box, 'rl-line sa-tool', line);
-    if (ev.diff) autoAdd(box, 'rl-line sa-tool', 'diff:\n' + String(ev.diff).slice(0, 3000));
+    autoAdd(box, 'rl-line', line);
+    if (ev.diff) autoAdd(box, 'rl-line', 'diff:\n' + String(ev.diff).slice(0, 3000));
     if (ev.image) {
       const img = document.createElement('img');
       img.src = String(ev.image);
@@ -2837,7 +2814,7 @@ function autoEvent(ev, box, st) {
     st.final = String(ev.text || '');
     st.status = ev.status || st.status;
     const sum = document.createElement('div');
-    sum.className = 'rl-summary rl-md sa-assistant';
+    sum.className = 'rl-summary rl-md';
     const copy = document.createElement('button');
     copy.className = 'ghost';
     copy.textContent = '复制答案';
@@ -2870,10 +2847,6 @@ function autoEvent(ev, box, st) {
     body.innerHTML = renderAgentMarkdown(st.final);
     sum.appendChild(body);
     box.appendChild(sum);
-    const _sc = $('#runlog-body'); if (_sc) _sc.scrollTop = _sc.scrollHeight;
-    setTimeout(function () {
-      try { sum.scrollIntoView({block: 'start'}); } catch (_) {}
-    }, 80);
   } else if (ev.type === 'done') {
     st.done = true;
     st.status = ev.status || st.status;
@@ -2994,16 +2967,7 @@ function autoEvent(ev, box, st) {
       };
       box.appendChild(tl);
     } catch (_) {}
-    if (ev.run_id) {
-      window.__lastV2RunId = String(ev.run_id);
-      autoAdd(box, 'rl-line', 'V2 主链运行：' + String(ev.run_id)
-        + ((ev.saved) ? (' · 落盘 ' + String(ev.saved).split('\\').pop()) : ''));
-    }
-    autoAdd(box, 'rl-line', '统计：calls=' + (st.calls || 0)
-      + ' · tokens=' + (st.tokens || 0)
-      + ' · cache=' + (ev.cache_hits || 0)
-      + ' · review_repairs=' + (ev.review_repairs || 0)
-      + ' · status=' + (st.status || 'done'));
+    if (ev.run_id) window.__lastV2RunId = String(ev.run_id);
     if (!ev.ok && Number(ev.review_repairs || 0) >= 2) {
       autoAdd(box, 'rl-line', '⚠ 自动修复达到上限，复核仍未通过，已阻断。');
       notifyDgtfAgent('自动修复达到上限', '复核仍未通过，已阻断');
@@ -3083,24 +3047,6 @@ async function startAutonomousRun(question, cfg, resume) {
   const body = $('#runlog-body');
   if (!body) return;
   body.innerHTML = '<div class="rl-lane rl-boot"><div class="rl-lane-head">Super-Agent · 四子 Agent + 总控</div><div id="auto-events"></div></div>';
-  const userMsg = document.createElement('div');
-  userMsg.className = 'sa-msg sa-user';
-  const userBubble = document.createElement('div');
-  userBubble.className = 'sa-bubble';
-  userBubble.textContent = String(question || '');
-  userMsg.appendChild(userBubble);
-  body.insertBefore(userMsg, body.firstChild);
-  const toolsBar = document.createElement('div');
-  toolsBar.className = 'sa-tools-bar';
-  const toolsBtn = document.createElement('button');
-  toolsBtn.className = 'ghost';
-  toolsBtn.textContent = '收起处理过程';
-  toolsBtn.onclick = function () {
-    const on = document.getElementById('runlog').classList.toggle('sa-hide-tools');
-    toolsBtn.textContent = on ? '展开处理过程' : '收起处理过程';
-  };
-  toolsBar.appendChild(toolsBtn);
-  body.insertBefore(toolsBar, userMsg.nextSibling);
   const box = document.getElementById('auto-events');
   const st = {tools: 0, tokens: 0, calls: 0, final: '', status: 'running',
               done: false, error: '', sessionId: '', runId: '', toolLog: []};
@@ -3574,15 +3520,7 @@ function setDgtfAgentMode(on) {
   dgtfAgentMode = !!on;
   const p = $('#pill-dgtf-agent');
   if (p) p.classList.toggle('on', dgtfAgentMode);
-  const rl = $('#runlog');
-  if (rl && !dgtfAgentMode) rl.classList.remove('sa-chat');
-  document.body.classList.toggle('sa-mode', dgtfAgentMode);
-  const sabar = $('#sa-conv-bar');
-  if (sabar) {
-    sabar.classList.toggle('hidden', !dgtfAgentMode);
-    const sst = $('#sa-conv-status');
-    if (sst) sst.textContent = (dgtfAgentCfg && dgtfAgentCfg.backend) || 'v2main';
-  }
+
   const q = $('#question');
   if (dgtfAgentMode) {
     if (dshMode) toggleDshMode(false);

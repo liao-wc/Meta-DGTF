@@ -5,12 +5,12 @@
 一个**单文件四层螺旋推理引擎** + **V2 三平面核心** + **本地 Web 工作台**：
 修行 / 研究 / 对撞 / 元，跑出可审计、可回放、可融合的产物。
 
-- **当前版本**：V2.4.1（引擎 V2.4.1 / App 2.10.7；本地链路全生命周期守护 + health 读数 + 本地档预设；道生专属模式 + 三体动态计划 + 预算守卫）
+- **当前版本**：V2.4.1（引擎 V2.4.1 / App 2.10.8；本地链路全生命周期守护 + health 读数 + 本地档预设；道生专属模式 + 三体动态计划 + 预算守卫）
 - **生产引擎**：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py
 - **发布说明**：docs/releases/V2.4.1.md
 - **状态快照**：docs/项目状态快照_20261108.md
 - **V2 核心**：dgtf_engine/dgtf_v2/
-- **人用界面**：dgtf_app/（App 2.10.7，DSH Web 端口自愈 + 发送提速 + 读数台 + 本地链路两段守护 + 道生专属模式 + DSH 本对话实时镜像 + 健康读数缓存）
+- **人用界面**：dgtf_app/（App 2.10.8，DSH Web 端口自愈 + 发送提速 + 读数台 + 本地链路两段守护 + 道生专属模式 + DSH 本对话实时镜像 + 健康读数缓存）
 - **本地链路**：dgtf_local_llm/（8772 推理服务，fp32 底座 + CUDA graph 采样/复用）+ scripts/local_model/openai_shim.py（8773 OpenAI 适配层）
 - **融合实现**：单引擎内联（Meta-DGTF-V2.4.1.py）；V2.1 外部模块仅作回滚参考
 - **历史清单**：dgtf_engine/dgtf_v2/history_manifest.json
@@ -19,7 +19,7 @@
 - **App 能力与设计**：docs/App能力与功能设计_20261103.md（能力/功能/配置边界同步）
 
 > 这份 README 只写能被验证的事；详细来源、能力、版本演化见 docs/history/。
-> **2026-11-07 发布同步（引擎 V2.4.1 / App 2.10.7）**
+> **2026-11-07 发布同步（引擎 V2.4.1 / App 2.10.8）**
 > 
 > 一页看全「能力 ↔ 证据 ↔ 已知限制」：[docs/能力与证据矩阵_20261030.md](docs/能力与证据矩阵_20261030.md)。：V2 **73/73（1243 checks，SKIP 0）**；fast_gate **29/29**（动态选最高版引擎；含发布流程门自检；audit70 71/0）；
 > App selftest **481/0**（自动门）；一键验收 **PASS 30 / SKIP 0 / FAIL 0**；发布流程门 **PASS（N/A 项带原因）**；动态配置/优先成本 **132/132**、更优/route 安全门 **30/30**、全链路真跑 **25/25**、道生统一模式 **27/27**、自动模式真跑 **12/12**；服务适配器 self_check=v8b / self_check_min=v9b / dual_judge=judge_v3 / route=qwen05b_v1。
@@ -269,7 +269,7 @@ local_model\envs\dgtf_llm_env\Scripts\python.exe -m pip check
 
 | 路径 | 是什么 |
 |---|---|
-| dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py | 当前生产引擎（App 2.10.7 冻结） |
+| dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py | 当前生产引擎（App 2.10.8 冻结） |
 | dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.19.py | 上一基线（输入驱动自动模式 + 动态调整） |
 | dgtf_local_llm/ + scripts/local_model/openai_shim.py | 本地链路：8772 推理服务 / 8773 OpenAI 适配层 |
 | configs/本地模型-全链路.yaml | App 本地档预设（零 API 成本链路） |
@@ -331,11 +331,11 @@ local_model\envs\dgtf_llm_env\Scripts\python.exe -m pip check
 
 ## 九、当前收束
 
-- 版本：引擎 V2.4.1（App 2.10.7 最终冻结）
+- 版本：引擎 V2.4.1（App 2.10.8 最终冻结）
 - 历史版本：178 个快照（V1.0 → V2.0.0）
 - 能力轴：17 条，readiness=1.00
 - 行为臂：5 个（v1_spiral / v1_frontier / v2_contract / v2_pareto / fusion_full）
-- 当前状态：App 2.10.7 私有冻结；引擎 V2.4.1；门禁 395/395
+- 当前状态：App 2.10.8 私有冻结；引擎 V2.4.1；门禁 395/395
 - 历史发布说明：docs/releases/ 仅作历史归档；App 不再发版
 - **优化交付（Round 1–83）**：`docs/最终交付说明-20261026.md`、
   `docs/验收总览-20261026.md`、`docs/ab_evidence_20261025.md`（§1–§78）

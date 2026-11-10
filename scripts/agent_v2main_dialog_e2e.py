@@ -35,11 +35,11 @@ try:
         d.execute_script("document.querySelector('#pill-dgtf-agent').click()")
         q = d.find_element(By.ID, "question"); q.clear(); q.send_keys("检查工作区")
         d.execute_script("document.querySelector('#run-btn').click()")
-        WebDriverWait(d, 90).until(lambda x: ("V2 主链运行" in x.find_element(By.ID, "runlog-body").text)
+        WebDriverWait(d, 90).until(lambda x: ("最终答案" in x.find_element(By.ID, "runlog-body").text)
                                    or ("自主 Agent 失败" in x.find_element(By.ID, "runlog-body").text))
         time.sleep(2)
         text = d.find_element(By.ID, "runlog-body").text
-        out["steps"].append({"step": "v2main_final", "ok": "V2 主链运行" in text, "detail": text[:1200]})
+        out["steps"].append({"step": "v2main_final", "ok": ("最终答案" in text) and ("Super-Agent" in text), "detail": text[:1200]})
         out["steps"].append({"step": "tool_events", "ok": ("list_files" in text), "detail": ""})
         d.execute_script("openSheet('view-agent')")
         WebDriverWait(d, 15).until(lambda x: x.find_elements(By.ID, "dgtf-agent-config-btn"))
