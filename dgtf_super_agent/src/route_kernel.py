@@ -15,6 +15,7 @@ from pathlib import Path
 
 from .v2_chain_tools import make_workspace_executor, structural_review
 from .contracts import StepResult
+from .route_memory import RouteMemory
 
 
 def _emit_tools(emit, lane, details):
@@ -202,7 +203,11 @@ class StatePolicy(RoutePolicy):
                  outer_rounds=0, layer_spiral_rounds=0,
                  layer_retrieval="auto", auto_max_rounds=4,
                  retrieval_items=3, retrieval_ttl_hours=24,
-                 retrieval_retries=2):
+                 retrieval_retries=2, session_id="", memory_items=10,
+                 memory_chars=1200,
+                 memory_channels="content,context,self",
+                 actions_decompose=True, actions_early_solve=True,
+                 convergence_window=2, web_domain_tiers=""):
         super().__init__(task, root, out_dir, emit)
         self.permission = permission
         self.max_steps = max_steps
@@ -218,6 +223,14 @@ class StatePolicy(RoutePolicy):
         self.retrieval_items = max(1, min(6, int(retrieval_items or 3)))
         self.retrieval_ttl_hours = max(1, int(retrieval_ttl_hours or 24))
         self.retrieval_retries = max(0, int(retrieval_retries or 2))
+        self.session_id = str(session_id or "")
+        self.memory_items = max(1, int(memory_items or 10))
+        self.memory_chars = max(200, int(memory_chars or 1200))
+        self.memory_channels = [x.strip() for x in str(memory_channels or "").split(",") if x.strip()]
+        self.actions_decompose = bool(actions_decompose)
+        self.actions_early_solve = bool(actions_early_solve)
+        self.convergence_window = max(1, int(convergence_window or 2))
+        self.web_domain_tiers = str(web_domain_tiers or "")
         self._retrieval_cache = None
         self._retrieval_emitted = False
 
@@ -227,6 +240,19 @@ class StatePolicy(RoutePolicy):
         route = self.route
         policy = self
         workspace = make_workspace_executor(self.root, permission=self.permission)
+        self._memory = None
+        self._memory_context = ""
+        if self.session_id:
+            self._memory = RouteMemory(
+                self.out_dir / "memory" / (self.session_id + ".json"),
+                max_items=self.memory_items, max_chars=self.memory_chars,
+                channels=self.memory_channels)
+            _rows = self._memory.recall(self.task, limit=3)
+            if _rows:
+                self._memory_context = "会话记忆：\n" + "\n".join(
+                    "- " + r.get("task", "") + " → " + r.get("answer", "")
+                    for r in _rows)
+                self.emit({"type": "text", "text": "会话记忆已载入：" + str(len(_rows)) + " 条"})
 
         class _LaneExecutor:
             def __init__(self, lane):
@@ -237,6 +263,8 @@ class StatePolicy(RoutePolicy):
                 outputs = []
                 all_tools = []
                 ok = True
+                if lane == "0" and policy._memory_context:
+                    outputs.append(policy._memory_context)
                 if lane == "0":
                     if policy._retrieval_cache is None:
                         policy._retrieval_cache = _layer_retrieval(
@@ -285,7 +313,7 @@ class StatePolicy(RoutePolicy):
                     data["tension"] = True
                 if lane == "1":
                     data["decision"] = True
-                if lane == "all":
+                if lane == "all" and policy.actions_decompose:
                     # 状态机子路线：all 层结束后压入一个 0 层复核子帧
                     data["subroute"] = ["0"]
                     data["subroute_why"] = "all层触发子路线复核"
@@ -310,7 +338,7 @@ class StatePolicy(RoutePolicy):
             route=route, target_route=route,
             rounds=(self.outer_rounds if self.outer_rounds > 0
                     else self.auto_max_rounds),
-            auto_rounds=(self.outer_rounds <= 0),
+            auto_rounds=(self.outer_rounds <= 0 and self.actions_early_solve),
             max_steps=max(4, int(self.max_steps or 8)),
             max_tokens=max(0, int(self.max_tokens or 0)),
             max_wall_seconds=max(0.0, float(self.max_wall or 0)),
@@ -357,6 +385,8 @@ class StatePolicy(RoutePolicy):
         p.write_text(json.dumps(snapshot, ensure_ascii=False, indent=1),
                      encoding="utf-8")
         snapshot["saved"] = str(p)
+        if self._memory is not None and status == "done":
+            self._memory.remember(self.task, answer)
         return snapshot
 
 
@@ -461,7 +491,11 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                      outer_rounds=0, layer_spiral_rounds=0,
                      layer_retrieval="auto", advanced_auto=True,
                      auto_max_rounds=4, retrieval_items=3,
-                     retrieval_ttl_hours=24, retrieval_retries=2):
+                     retrieval_ttl_hours=24, retrieval_retries=2,
+                     session_id="", memory_items=10, memory_chars=1200,
+                     memory_channels="content,context,self",
+                     actions_decompose=True, actions_early_solve=True,
+                     convergence_window=2, web_domain_tiers=""):
     """Run a route inside mate_dgtf_super_agent.
 
     Routes:
@@ -501,7 +535,15 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                               auto_max_rounds=auto_max_rounds,
                               retrieval_items=retrieval_items,
                               retrieval_ttl_hours=retrieval_ttl_hours,
-                              retrieval_retries=retrieval_retries)
+                              retrieval_retries=retrieval_retries,
+                              session_id=session_id,
+                              memory_items=memory_items,
+                              memory_chars=memory_chars,
+                              memory_channels=memory_channels,
+                              actions_decompose=actions_decompose,
+                              actions_early_solve=actions_early_solve,
+                              convergence_window=convergence_window,
+                              web_domain_tiers=web_domain_tiers)
     snap = primary.run()
     reason = _fixed_subroute_reason(task, snap)
     if reason and (fallback or reason == "explicit_fixed_route"):

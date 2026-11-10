@@ -51,6 +51,16 @@ def main() -> int:
     ap.add_argument("--retrieval-items", type=int, default=3)
     ap.add_argument("--retrieval-ttl-hours", type=int, default=24)
     ap.add_argument("--retrieval-retries", type=int, default=2)
+    ap.add_argument("--session-id", default="")
+    ap.add_argument("--memory-items", type=int, default=10)
+    ap.add_argument("--memory-chars", type=int, default=1200)
+    ap.add_argument("--memory-channels", default="content,context,self")
+    ap.add_argument("--actions-decompose", dest="actions_decompose", action="store_true", default=True)
+    ap.add_argument("--no-actions-decompose", dest="actions_decompose", action="store_false")
+    ap.add_argument("--actions-early-solve", dest="actions_early_solve", action="store_true", default=True)
+    ap.add_argument("--no-actions-early-solve", dest="actions_early_solve", action="store_false")
+    ap.add_argument("--convergence-window", type=int, default=2)
+    ap.add_argument("--web-domain-tiers", default="")
     ap.add_argument("--advanced-auto", dest="advanced_auto", action="store_true", default=True)
     ap.add_argument("--no-advanced-auto", dest="advanced_auto", action="store_false")
     args = ap.parse_args()
@@ -81,6 +91,14 @@ def main() -> int:
                 retrieval_items=max(1, int(args.retrieval_items or 3)),
                 retrieval_ttl_hours=max(1, int(args.retrieval_ttl_hours or 24)),
                 retrieval_retries=max(0, int(args.retrieval_retries or 2)),
+                session_id=args.session_id,
+                memory_items=max(1, int(args.memory_items or 10)),
+                memory_chars=max(200, int(args.memory_chars or 1200)),
+                memory_channels=args.memory_channels,
+                actions_decompose=bool(args.actions_decompose),
+                actions_early_solve=bool(args.actions_early_solve),
+                convergence_window=max(1, int(args.convergence_window or 2)),
+                web_domain_tiers=args.web_domain_tiers,
                 advanced_auto=bool(args.advanced_auto))
             status = str(snap.get("status") or "done")
             emit({"type": "final", "text": str(snap.get("answer") or ""),

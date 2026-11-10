@@ -1779,7 +1779,11 @@ def _advanced_param_bridge() -> dict:
     out = {"enabled": True, "auto_max_rounds": 4,
            "retrieval": "auto", "retrieval_items": 3,
            "retrieval_ttl_hours": 24, "retrieval_retries": 2,
-           "advanced_auto": True}
+           "advanced_auto": True,
+           "memory_items": 10, "memory_chars": 1200,
+           "memory_channels": "content,context,self",
+           "actions_decompose": True, "actions_early_solve": True,
+           "convergence_window": 2, "web_domain_tiers": ""}
     try:
         try:
             import params as _params
@@ -1814,6 +1818,25 @@ def _advanced_param_bridge() -> dict:
         if vals.get("all_on") is True:
             out["advanced_auto"] = True
             out["retrieval"] = "auto"
+        try:
+            out["memory_items"] = max(1, min(50, int(
+                vals.get("memory.shape_items") or 10)))
+            out["memory_chars"] = max(200, min(8000, int(
+                vals.get("memory.shape_chars") or 1200)))
+            _ch = vals.get("memory.channels")
+            if isinstance(_ch, str) and _ch.strip():
+                out["memory_channels"] = _ch.strip()
+            out["actions_decompose"] = bool(
+                vals.get("actions.decompose_question", True))
+            out["actions_early_solve"] = bool(
+                vals.get("actions.early_solve.enabled", True))
+            out["convergence_window"] = max(1, min(6, int(
+                vals.get("spiral.convergence_window") or 2)))
+            _tiers = vals.get("web_search.domain_tier_rules")
+            if isinstance(_tiers, (list, dict)):
+                out["web_domain_tiers"] = str(_tiers)
+        except (TypeError, ValueError):
+            pass
         try:
             out["retrieval_items"] = max(1, min(3, int(
                 vals.get("web_search.quota.per_run_total") or 3)))
@@ -1867,6 +1890,14 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = "", 
            "--retrieval-items", str(int(_bridge.get("retrieval_items") or 3)),
            "--retrieval-ttl-hours", str(int(_bridge.get("retrieval_ttl_hours") or 24)),
            "--retrieval-retries", str(int(_bridge.get("retrieval_retries") or 2)),
+           "--session-id", sid,
+           "--memory-items", str(int(_bridge.get("memory_items") or 10)),
+           "--memory-chars", str(int(_bridge.get("memory_chars") or 1200)),
+           "--memory-channels", str(_bridge.get("memory_channels") or "content,context,self"),
+           "--actions-decompose" if _bridge.get("actions_decompose", True) else "--no-actions-decompose",
+           "--actions-early-solve" if _bridge.get("actions_early_solve", True) else "--no-actions-early-solve",
+           "--convergence-window", str(int(_bridge.get("convergence_window") or 2)),
+           "--web-domain-tiers", str(_bridge.get("web_domain_tiers") or ""),
            "--advanced-auto" if (cfg.get("advanced_auto", True) or _bridge.get("advanced_auto")) else "--no-advanced-auto",
            "--checkpoint-file", str(CHECKPOINT_DIR / (sid + ".json")),
            "--max-tokens", str(max(0, int(cfg.get("max_tokens") or 0))),
