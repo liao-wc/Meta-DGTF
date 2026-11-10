@@ -2107,3 +2107,7 @@ body.stage-empty main.stage{padding-bottom:20px}
 #runlog.sa-chat #auto-events { display: flex; flex-direction: column; gap: 2px; }
 #runlog.sa-chat #auto-events .sa-assistant { order: 9999; margin-top: 10px; }
 #runlog.sa-chat #auto-events .ghost { order: 9998; align-self: flex-start; }
+
+body.sa-mode .composer{border-color:rgba(94,106,210,.45)}
+body.sa-mode #pill-dgtf-agent{outline:1px solid rgba(94,106,210,.55)}
+#sa-conv-bar .dsh-conv-current{color:#c7d2fe}

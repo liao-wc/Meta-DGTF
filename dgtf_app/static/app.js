@@ -3576,6 +3576,13 @@ function setDgtfAgentMode(on) {
   if (p) p.classList.toggle('on', dgtfAgentMode);
   const rl = $('#runlog');
   if (rl && !dgtfAgentMode) rl.classList.remove('sa-chat');
+  document.body.classList.toggle('sa-mode', dgtfAgentMode);
+  const sabar = $('#sa-conv-bar');
+  if (sabar) {
+    sabar.classList.toggle('hidden', !dgtfAgentMode);
+    const sst = $('#sa-conv-status');
+    if (sst) sst.textContent = (dgtfAgentCfg && dgtfAgentCfg.backend) || 'v2main';
+  }
   const q = $('#question');
   if (dgtfAgentMode) {
     if (dshMode) toggleDshMode(false);
