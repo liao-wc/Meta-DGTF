@@ -1,3 +1,9 @@
+【App 2.4.53（2026-11-10，PATCH · 定时通知）】
+【主题】App 2.4.52 → 2.4.53：定时异常浏览器通知。
+【改动】通知按钮；granted 后异常数变化发 Notification。
+【验证】App.js PASS；App 版本一致性 PASS；Super Agent E2E 8/8。
+【回滚】移除通知；缓存串回退 2.4.52。
+
 【App 2.4.52（2026-11-10，PATCH · 标题告警）】
 【主题】App 2.4.51 → 2.4.52：定时异常标题告警。
 【改动】document.title ⚠N 前缀。
