@@ -772,6 +772,37 @@ def v2main_llm_status() -> dict:
             "hint": "" if key else "设置 DEEPSEEK_API_KEY 后重启 App 以启用 LLM 模式"}
 
 
+def v2main_stats() -> dict:
+    """Aggregate standalone V2 main-chain runs."""
+    import json
+    rows = []
+    try:
+        root = ROOT / "runs" / "v2main"
+        files = list(root.glob("*.json")) if root.is_dir() else []
+        for f in files:
+            try:
+                d = json.loads(f.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            rows.append({"status": d.get("status") or "",
+                         "mode": d.get("mode") or "",
+                         "chars": len(str(d.get("answer") or "")),
+                         "repairs": int((d.get("review") or {}).get("review_repairs") or 0),
+                         "fallback": d.get("fallback_reason") or ""})
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+    modes = {}
+    for r in rows:
+        modes[r["mode"] or "unknown"] = modes.get(r["mode"] or "unknown", 0) + 1
+    return {"ok": True, "total": len(rows),
+            "done": sum(1 for r in rows if r["status"] == "done"),
+            "error": sum(1 for r in rows if r["status"] == "error"),
+            "avg_chars": round(sum(r["chars"] for r in rows) / max(1, len(rows)), 1),
+            "review_repairs": sum(r["repairs"] for r in rows),
+            "modes": modes,
+            "fallbacks": sum(1 for r in rows if r["fallback"])}
+
+
 def capabilities() -> dict:
     return {"ok": True, "mode": "super",
             "subagents": ["0", "1", "both", "all"],
