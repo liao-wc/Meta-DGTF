@@ -3,22 +3,22 @@
  "ok": true,
  "checks": [
   {
-   "file": "meta_dgtf_agent/v2_mainchain.py",
+   "file": "src/v2_mainchain.py",
    "ok": true,
    "bad": []
   },
   {
-   "file": "meta_dgtf_agent/v2_chain_tools.py",
+   "file": "src/v2_chain_tools.py",
    "ok": true,
    "bad": []
   },
   {
-   "file": "meta_dgtf_agent/v2_chain_runner.py",
+   "file": "src/v2_chain_runner.py",
    "ok": true,
    "bad": []
   },
   {
-   "file": "meta_dgtf_agent/v2_chain_cli.py",
+   "file": "src/v2_chain_cli.py",
    "ok": true,
    "bad": []
   },

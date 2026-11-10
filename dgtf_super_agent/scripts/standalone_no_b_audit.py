@@ -6,8 +6,8 @@ from pathlib import Path
 PROJECT = Path(__file__).resolve().parent.parent.parent
 SUPER = PROJECT / "dgtf_super_agent"
 ROOT = SUPER
-FILES = ["meta_dgtf_agent/v2_mainchain.py", "meta_dgtf_agent/v2_chain_tools.py",
-         "meta_dgtf_agent/v2_chain_runner.py", "meta_dgtf_agent/v2_chain_cli.py"]
+FILES = ["src/v2_mainchain.py", "src/v2_chain_tools.py",
+         "src/v2_chain_runner.py", "src/v2_chain_cli.py"]
 checks = []
 for rel in FILES:
     text = (ROOT / rel).read_text(encoding="utf-8")
@@ -15,7 +15,7 @@ for rel in FILES:
            if ln.strip().startswith(("import dgtf", "from dgtf"))]
     checks.append({"file": rel, "ok": not bad, "bad": bad})
 
-code = ("import sys, tempfile; sys.path.insert(0, r'%s');" % SUPER +
+code = ("import sys, tempfile; sys.path.insert(0, r'%s');" % PROJECT +
         "from dgtf_super_agent.src.v2_chain_runner import run_workspace_chain;"
         "d=tempfile.mkdtemp();"
         "run_workspace_chain('t', d, d+'/runs');"
