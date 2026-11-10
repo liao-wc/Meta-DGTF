@@ -10,6 +10,7 @@ from .v2_chain_tools import (make_llm_repair, make_llm_review,
 from .v2_mainchain import SuperAgentV2MainChain
 from .cost_optimizer import CachingLLM, RunCache, workspace_fingerprint
 from .version import VERSION
+from .soul import SOUL_VERSION
 
 
 def run_workspace_chain(task, root=".", out_dir="runs", self_review=True, emit=None):
@@ -49,7 +50,8 @@ def run_llm_chain(task, root=".", out_dir="runs", llm=None,
     _model = str(getattr(llm, "model", model))
     _run_cache = RunCache(Path(out_dir) / "cache" / "run_results.json")
     _fp = workspace_fingerprint(root)
-    _hit = _run_cache.get(task, root, _model, VERSION, _fp)
+    _cache_ver = VERSION + "|" + SOUL_VERSION
+    _hit = _run_cache.get(task, root, _model, _cache_ver, _fp)
     if _hit:
         _hit["cached"] = True
         return _hit, Path(out_dir) / (str(_hit.get("run_id")) + ".json")
@@ -63,7 +65,7 @@ def run_llm_chain(task, root=".", out_dir="runs", llm=None,
     path = chain.persist(Path(out_dir) / (snapshot["run_id"] + ".json"))
     snapshot["cost"] = llm.stats()
     snapshot["cached"] = False
-    _run_cache.put(task, root, _model, snapshot, VERSION, _fp)
+    _run_cache.put(task, root, _model, snapshot, _cache_ver, _fp)
     Path(path).write_text(json.dumps(snapshot, ensure_ascii=False, indent=1),
                           encoding="utf-8")
     return snapshot, path
