@@ -1,0 +1,24 @@
+{
+ "schema": "meta_dgtf.dialog_v2main_ui_e2e.v1",
+ "ts": "2026-11-10T13:50:00+08:00",
+ "ok": true,
+ "backend": "v2main",
+ "steps": [
+  "v2main_final",
+  "tool_events"
+ ],
+ "events": [
+  "阶段 layers",
+  "阶段 layer:0",
+  "list_files",
+  "阶段 layer:1",
+  "read_file",
+  "search_text",
+  "阶段 review",
+  "最终复核 正向",
+  "阶段 final",
+  "最终答案"
+ ],
+ "result": "PASS",
+ "note": "App 对话框 v2main 真实 UI 跑通，工具事件/复核/最终答案可见。"
+}
