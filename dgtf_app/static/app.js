@@ -1784,6 +1784,11 @@ async function refreshDgtfScheduleBadge() {
     });
     btn.textContent = bad.length ? ('定时⚠' + bad.length) : '定时';
     btn.title = bad.length ? (bad.length + ' 个定时任务异常') : 'Super Agent 定时任务';
+    if (bad.length && typeof Notification !== 'undefined' && Notification.permission === 'granted'
+        && window.__lastScheduleNotify !== bad.length) {
+      window.__lastScheduleNotify = bad.length;
+      try { new Notification('Super Agent 定时任务异常', {body: bad.length + ' 个任务异常，请查看定时列表'}); } catch (_) {}
+    }
     try {
       document.title = (bad.length ? ('⚠' + bad.length + ' · ') : '') + 'Meta-DGTF · 个人工作台';
     } catch (_) {}
@@ -2059,6 +2064,14 @@ function bindDgtfAgentSessions() {
   if (schedbtn) schedbtn.addEventListener('click', loadDgtfAgentSchedules);
   refreshDgtfScheduleBadge();
   setInterval(refreshDgtfScheduleBadge, 30000);
+  const notifyBtn = $('#dgtf-agent-notify');
+  if (notifyBtn) notifyBtn.addEventListener('click', function () {
+    if (typeof Notification === 'undefined') { alert('当前浏览器不支持通知'); return; }
+    Notification.requestPermission().then(function (p) {
+      const msg = $('#dgtf-agent-config-msg');
+      if (msg) msg.textContent = p === 'granted' ? '通知已开启' : ('通知权限：' + p);
+    });
+  });
   const shellbtn = $('#dgtf-agent-shell');
   if (shellbtn) shellbtn.addEventListener('click', runDgtfAgentShell);
   const shelllive = $('#dgtf-agent-shell-live');
