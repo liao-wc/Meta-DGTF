@@ -2089,8 +2089,38 @@ async function showDgtfAgentFullchain() {
     lines.push('健康：' + (h.score || 0) + ' ' + (h.grade || '-')
       + ((h.alerts || []).length ? (' · 告警=' + h.alerts.join(',')) : ''));
     if (msg) msg.textContent = lines.join('\n');
+    if ((h.alerts || []).length && typeof Notification !== 'undefined'
+        && Notification.permission === 'granted') {
+      const key = h.score + ':' + h.alerts.join(',');
+      if (window.__lastFullchainAlert !== key) {
+        window.__lastFullchainAlert = key;
+        try { new Notification('V2 全链路健康告警', {body: (h.score || 0) + ' ' + (h.grade || '') + ' · ' + h.alerts.join(',')}); } catch (_) {}
+      }
+    }
   } catch (e) {
     if (msg) msg.textContent = '全链路状态失败：' + e.message;
+  }
+}
+
+
+function exportDgtfAgentReviews() {
+  const sel = $('#dgtf-agent-session');
+  const sid = (sel && sel.value) || dgtfAgentSession || '';
+  const msg = $('#dgtf-agent-config-msg');
+  if (!sid) { if (msg) msg.textContent = '请先选择一个历史会话'; return; }
+  try {
+    const d = dgtfShellFetch('/api/agent/sessions/reviews?id=' + encodeURIComponent(sid));
+    if (!d || !d.ok) { if (msg) msg.textContent = '导出失败：' + JSON.stringify((d && d.error) || d); return; }
+    const blob = new Blob([JSON.stringify(d, null, 2)], {type: 'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'agent-reviews-' + sid + '.json';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    if (msg) msg.textContent = '已导出复核记录：' + sid + '（' + ((d.events || []).length) + ' 条）';
+  } catch (e) {
+    if (msg) msg.textContent = '导出失败：' + e.message;
   }
 }
 
@@ -2169,6 +2199,8 @@ function bindDgtfAgentSessions() {
   if (db) db.addEventListener('click', deleteDgtfAgentSession);
   const rv = $('#dgtf-agent-reviews');
   if (rv) rv.addEventListener('click', showDgtfAgentReviews);
+  const ex = $('#dgtf-agent-export-reviews');
+  if (ex) ex.addEventListener('click', exportDgtfAgentReviews);
   const fc = $('#dgtf-agent-fullchain');
   if (fc) fc.addEventListener('click', showDgtfAgentFullchain);
   const nb = $('#dgtf-agent-new-session');
