@@ -1,8 +1,8 @@
-# -*- coding: utf-8 -*-
-"""Meta-DGTF-Agent 版本：对外显示带 V，包元数据用 SemVer。"""
+﻿# -*- coding: utf-8 -*-
+"""Meta-DGTF-Agent 鐗堟湰锛氬澶栨樉绀哄甫 V锛屽寘鍏冩暟鎹敤 SemVer銆?""
 from __future__ import annotations
 
-SEMVER = "0.10.56"
+SEMVER = "0.10.57"
 VERSION = "V" + SEMVER
 
 
@@ -23,3 +23,4 @@ def bump(part: str = "patch") -> str:
     else:
         patch += 1
     return "V%d.%d.%d" % (major, minor, patch)
+
