@@ -2288,3 +2288,16 @@ body.sa-config-open #sheet { background: rgba(8,9,10,.70) !important; }
 .sa-run .sa-final .rl-md-head{color:#4B5563;font-size:11px;letter-spacing:.08em;
   text-transform:uppercase;margin-bottom:8px}
 .sa-run .sa-final .ghost{margin-bottom:6px}
+
+
+/* Super Agent 过程分组：阶段 / 工具 / 命令 / 系统 */
+#runlog-body .sa-grouped{display:flex;flex-direction:column;gap:6px;padding:2px 0 4px}
+.sa-group{border:1px solid #E5E7EB;border-radius:9px;background:#fff;padding:0 9px 4px}
+.sa-group>summary{cursor:pointer;color:#374151;font-size:12px;font-weight:600;
+  padding:6px 2px;list-style:none;user-select:none}
+.sa-group>summary::-webkit-details-marker{display:none}
+.sa-group>summary::before{content:"▸ ";color:#9CA3AF}
+.sa-group[open]>summary::before{content:"▾ "}
+.sa-group-body{padding:2px 2px 4px}
+.sa-group .rl-line{color:#4B5563;font-size:12.5px;padding:1px 4px}
+.sa-group .rl-round{color:#374151;font-size:12.5px;padding:1px 4px}

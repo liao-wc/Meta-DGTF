@@ -120,6 +120,7 @@ def main() -> int:
                 advanced_auto=bool(args.advanced_auto))
             status = str(snap.get("status") or "done")
             _ans = str(snap.get("answer") or "")
+            emit({"type": "process_done"})
             _chunks = max(1, (len(_ans) + 11) // 12)
             _delay = min(0.02, 2.5 / _chunks)
             for _i in range(0, len(_ans), 12):

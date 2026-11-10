@@ -70,10 +70,15 @@ def main() -> int:
         q.clear()
         q.send_keys("1+1等于几？")
         d.execute_script("document.querySelector('#run-btn').click()")
-        WebDriverWait(d, 45).until(lambda x: "Super Agent" in x.find_element(By.ID, "runlog-body").text)
         WebDriverWait(d, 60).until(lambda x: ("最终答案" in x.find_element(By.ID, "runlog-body").text)
                                    or ("自主 Agent 失败" in x.find_element(By.ID, "runlog-body").text))
         time.sleep(2)
+        collapsed = d.execute_script(
+            "return Array.from(document.querySelectorAll('.sa-process-details')).every(x => !x.open)")
+        step("process_collapsed", collapsed)
+        d.execute_script(
+            "document.querySelectorAll('.sa-process-details').forEach(x => { x.open = true; })")
+        time.sleep(0.3)
         text = d.find_element(By.ID, "runlog-body").text
         step("dialog_output", (("阶段 0" in text) or ("阶段 layer:0" in text)) and ("最终答案" in text or "dry Super Agent" in text),
              text[:900])

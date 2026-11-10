@@ -2848,11 +2848,23 @@ function renderDgtfAgentResult(question, d) {
 }
 
 
-function autoAdd(box, cls, text) {
+function saGroupsHtml() {
+  return '<details class="sa-group sa-g-stage" open><summary>阶段</summary><div class="sa-group-body"></div></details>'
+    + '<details class="sa-group sa-g-tool" open><summary>工具</summary><div class="sa-group-body"></div></details>'
+    + '<details class="sa-group sa-g-cmd" open><summary>命令</summary><div class="sa-group-body"></div></details>'
+    + '<details class="sa-group sa-g-system" open><summary>系统</summary><div class="sa-group-body"></div></details>';
+}
+
+function autoAdd(box, cls, text, cat) {
   const el = document.createElement('div');
   el.className = cls || 'rl-line';
   el.textContent = String(text == null ? '' : text);
-  box.appendChild(el);
+  let host = box;
+  if (cat && box && box.classList && box.classList.contains('sa-grouped')) {
+    const g = box.querySelector('.sa-g-' + cat + ' .sa-group-body');
+    if (g) host = g;
+  }
+  host.appendChild(el);
   const sc = $('#runlog-body');
   if (sc) sc.scrollTop = sc.scrollHeight;
   return el;
@@ -2870,25 +2882,25 @@ function autoEvent(ev, box, st) {
       + ' · 工作区 ' + (ev.root || ''));
   } else if (ev.type === 'phase') {
     if (ev.status === 'start') {
-      autoAdd(box, 'rl-round', '阶段 ' + ev.phase + ' · ' + (ev.title || '') + ' …');
+      autoAdd(box, 'rl-round', '阶段 ' + ev.phase + ' · ' + (ev.title || '') + ' …', 'stage');
     } else if (ev.status === 'done') {
-      autoAdd(box, 'rl-line', '阶段 ' + ev.phase + ' 完成 · ' + (ev.summary || '').slice(0, 500));
+      autoAdd(box, 'rl-line', '阶段 ' + ev.phase + ' 完成 · ' + (ev.summary || '').slice(0, 500), 'stage');
     }
   } else if (ev.type === 'text') {
-    autoAdd(box, 'rl-line', ev.text || '');
+    autoAdd(box, 'rl-line', ev.text || '', 'system');
   } else if (ev.type === 'tool_call') {
     st.tools += 1;
     st.toolLog.push({type: 'call', phase: ev.phase || '', tool: ev.tool || '',
                      args: ev.args || {}, ts: Date.now()});
     const args = JSON.stringify(ev.args || {});
-    autoAdd(box, 'rl-line', '🔧 ' + ev.tool + ' ' + (args.length > 500 ? args.slice(0, 500) + '…' : args));
+    autoAdd(box, 'rl-line', '🔧 ' + ev.tool + ' ' + (args.length > 500 ? args.slice(0, 500) + '…' : args), (/(shell|command|bash|powershell|python|terminal)/i.test(String(ev.tool||'')) ? 'cmd' : 'tool'));
   } else if (ev.type === 'delegate') {
-    autoAdd(box, 'rl-round', '委派子 Agent：' + (ev.task || '').slice(0, 300));
+    autoAdd(box, 'rl-round', '委派子 Agent：' + (ev.task || '').slice(0, 300), 'stage');
   } else if (ev.type === 'plan') {
     const rows = (ev.steps || []).map(function (x, i) {
       return (i + 1) + '. ' + (x.step || '') + ' [' + (x.status || 'pending') + ']';
     });
-    autoAdd(box, 'rl-round', '任务计划');
+    autoAdd(box, 'rl-round', '任务计划', 'stage');
     rows.forEach(function (r) { autoAdd(box, 'rl-line', r); });
   } else if (ev.type === 'tool_result') {
     st.toolLog.push({type: 'result', phase: ev.phase || '', tool: ev.tool || '',
@@ -2899,7 +2911,7 @@ function autoEvent(ev, box, st) {
     const line = (ev.ok ? '✓ ' : '✗ ') + (ev.tool || '') + ' · '
       + (out.length > 1200 ? out.slice(0, 1200) + '…' : out)
       + (ev.error ? (' · ' + ev.error) : '');
-    autoAdd(box, 'rl-line', line);
+    autoAdd(box, 'rl-line', line, (/(shell|command|bash|powershell|python|terminal)/i.test(String(ev.tool||'')) ? 'cmd' : 'tool'));
     if (ev.diff) autoAdd(box, 'rl-line', 'diff:\n' + String(ev.diff).slice(0, 3000));
     if (ev.image) {
       const img = document.createElement('img');
@@ -2961,13 +2973,23 @@ function autoEvent(ev, box, st) {
     box.appendChild(row);
     const sc1 = $('#runlog-body'); if (sc1) sc1.scrollTop = sc1.scrollHeight;
   } else if (ev.type === 'review') {
-    autoAdd(box, 'rl-round', '最终复核' + (ev.negative === true ? ' · 负向' : (ev.negative === false ? ' · 正向' : '')));
-    autoAdd(box, 'rl-line', ev.text || '');
+    autoAdd(box, 'rl-round', '最终复核' + (ev.negative === true ? ' · 负向' : (ev.negative === false ? ' · 正向' : '')), 'stage');
+    autoAdd(box, 'rl-line', ev.text || '', 'stage');
   } else if (ev.type === 'repair') {
     autoAdd(box, 'rl-round', '自动修复'
       + (ev.attempt ? (' · 第' + ev.attempt + '次') : '')
       + (ev.chars ? (' · ' + ev.chars + '字' + (typeof ev.delta === 'number' ? (' (' + (ev.delta >= 0 ? '+' : '') + ev.delta + ')') : '')) : ''));
     autoAdd(box, 'rl-line', ev.text || '');
+  } else if (ev.type === 'process_done') {
+    const _pdRun = box.closest && box.closest('.sa-run');
+    if (_pdRun) {
+      const _pd = _pdRun.querySelector('.sa-process-details');
+      if (_pd) {
+        _pd.open = false;
+        const _sm = _pd.querySelector('summary');
+        if (_sm) _sm.textContent = '处理过程（已完成，点击展开）';
+      }
+    }
   } else if (ev.type === 'delta') {
     st.final = String(st.final || '') + String(ev.text || '');
     const _run = box.closest && box.closest('.sa-run');
@@ -2995,6 +3017,14 @@ function autoEvent(ev, box, st) {
   } else if (ev.type === 'final') {
     const _runFinal = box.closest && box.closest('.sa-run');
     const _finalHost = (_runFinal && _runFinal.querySelector('.sa-final')) || box;
+    if (_runFinal) {
+      const _pd = _runFinal.querySelector('.sa-process-details');
+      if (_pd) {
+        _pd.open = false;
+        const _sm = _pd.querySelector('summary');
+        if (_sm) _sm.textContent = '处理过程（已完成，点击展开）';
+      }
+    }
     const _oldStream = _finalHost.querySelector('.rl-summary.sa-streaming');
     if (_oldStream) _oldStream.remove();
     notifyDgtfAgent('Super Agent 完成', (ev.status || 'done') + ' · tokens=' + (st.tokens || 0));
@@ -3252,6 +3282,8 @@ async function startAutonomousRun(question, cfg, resume) {
     details.appendChild(summary);
     const ev = document.createElement('div');
     ev.id = 'auto-events-' + Date.now().toString(36);
+    ev.className = 'sa-grouped';
+    ev.innerHTML = saGroupsHtml();
     details.appendChild(ev);
     lane.appendChild(details);
     const finalHost = document.createElement('div');
@@ -3266,7 +3298,7 @@ async function startAutonomousRun(question, cfg, resume) {
     body.innerHTML = '<div class="rl-lane rl-boot sa-run">'
       + '<div class="rl-lane-head">Super Agent</div>'
       + '<details class="sa-process-details" open><summary>处理过程</summary>'
-      + '<div id="auto-events"></div></details>'
+      + '<div id="auto-events" class="sa-grouped">' + saGroupsHtml() + '</div></details>'
       + '<div class="sa-final"></div></div>';
     box = document.getElementById('auto-events');
   }
