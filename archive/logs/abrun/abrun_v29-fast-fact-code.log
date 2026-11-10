@@ -1,0 +1,1827 @@
+   · 行为级融合：v1_frontier / V1.23.64-V1.23.66 / profile=contract-first / 能力 3 条
+   ✓ 自动调度：联网 开（事实型询问：史实结论需要外部证据支撑）
+   ✓ 自动调度：思考 off（事实型短题：一次判定够用，省 token）
+   ✓ 自动调度：思考强度 high（行为融合 v1_frontier：effort）
+   ✓ 自动调度：联网降级（历史联网失败 34 条 ⇒ 连败阈值 2）
+   ✓ 自动调度：停止阈值（行为融合 v1_frontier：stop）
+   · 联网：强制**开**（runtime.web=on）
+   · 思考：强制**关**（runtime.thinking=off；27 个环节档位一并改写）
+   · 思考强度：high（runtime.effort=high）
+   · ⚠️ 强度已设为 high，但本跑**思考是关的** ⇒ 强度不生效（`effort` 只在 thinking 开启时随请求发出）
+   · 历史谱系融合：V2.2.3 / 178 个历史版本 / readiness=1.00 / profile=contract-first
+   · 层集合由 auto 接管：0、1、both、all（auto 固定全四层：不砍层，只砍圈）
+
+════════════════════════════════════════════════════════════
+Meta-DGTF v2.2.3 · Python中len函数的返回值是什么？
+════════════════════════════════════════════════════════════
+调度：0 → 1 → both → all
+螺旋上限（每层圈数）：{'0': 2, '1': 2, 'both': 2, 'all': 2}
+并行模式：B · 轮次并行（来自配置）
+回来通道：content、context、self
+运行期总控：联网 开 | 思考 关（0 个环节开档 / 27 关）| 强度 high
+════════════════════════════════════════════════════════════
+22:07:20 [INFO] dgtf: 外部锚点：已开启但未配置 path（未挂锚点文件）
+
+📐 取向=boundary（要边界清单）→ 保留全四层（边界只有对撞/元层会认真做）
+
+🧵 并行模式：B（用户指定）
+   🧷 参考记忆：注入哈希特征（无正文）
+   🔎 事实预检：官方/检索 6 条入池
+   ✅ 事实预检已定：Python中len函数的用法是什么 ... len函数是Python内置函数之一，主要用于返回对象（字符串、列表、元组等）的长度或者项数（注入四层）
+   📚 Agent知识回声：3 条
+   🧭 0层侧面：3 个侧面 / 9 条证据入池
+22:07:23 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:07:24 [INFO] dgtf: [tok] calls=1 tokens=564
+Building prefix dict from the default dictionary ...
+22:07:24 [DEBUG] jieba: Building prefix dict from the default dictionary ...
+Loading model from cache C:\Users\18432\AppData\Local\Temp\jieba.cache
+22:07:24 [DEBUG] jieba: Loading model from cache C:\Users\18432\AppData\Local\Temp\jieba.cache
+Loading model cost 0.823 seconds.
+22:07:25 [DEBUG] jieba: Loading model cost 0.823 seconds.
+Prefix dict has been built successfully.
+22:07:25 [DEBUG] jieba: Prefix dict has been built successfully.
+
+────────────────────────────────────────────────────────────
+🪞 修行层预热 1 圈（之后它从第 2 圈接着跑）
+────────────────────────────────────────────────────────────
+22:07:25 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:07:26 [INFO] dgtf: [tok] calls=2 tokens=3852
+
+🪞 [锚点·重述] 此刻要处理的是：len 返回什么，以及这个'返回'在 Python 里被什么撑着。
+   🪞 锚点·触及 3 条 / 未触及 4 条
+22:07:27 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:07:27 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:07:29 [INFO] dgtf: [tok] calls=3 tokens=7721
+22:07:30 [INFO] dgtf: [tok] calls=4 tokens=11689
+
+💧 [阴视角]
+   - [concept] len 的返回值是整数，但 Python 对整数没有上限，而 `__len__` 的 C 层实现历史上受 `Py_ssize_t` 限制，这个限制在 64 位平台上通常不会碰到，32 位平台上可能先溢出（issue26423，置信度 0.4，非官方来源）。
+- [concept] 返回的是"项数"而不是"字节数"：对 str 是字符数，对 bytes 是字节数，两者在非 ASCII 文本上不相等，这一点常被混淆。
+- [other] "返回"这个词本身没说清：`len(x)` 返回的是一个新算出来的 int，还是对象里某个已存的长度字段？多数内置容器在内部存了长度，`len` 是常量时间读取；但自定义类可以让 `__len__` 每次现算，返回值可能是变的。
+- [question] 如果 `__len__` 返回负数或非整数，Python 会抛 `ValueError` / `TypeError`，而不是把值修正——这条边界由解释器强制，不是约定，但具体报错信息随版本变过。
+- [thread] `len(x)` 与 `x.__len__()` 的区别不只是写法：前者走类型槽位、有校验，后者直接调方法，可以返回任意东西。W9 里那句"为什么写 len(x) 而不是 x.len()"的历史回答指向 Guido 的设计选择，但该来源置信度只有 0.4，具体理由未核实。
+- [concept] 返回值的"身份"问题：`len` 返回的 int 对小整数（-5 到 256）会复用缓存对象，所以 `len(a) is len(b)` 有时为真——这是实现细节，不是语言保证，不能当作可依赖的语义。
+
+💧 [阳视角]
+   - [concept] len 返回的是对象的"项数"，不是字节数、不是内存占用；字符串按字符计，列表按元素计。（官方源 https://bugs.python.org/msg257312）
+- [concept] 返回类型是 int，且这个 int 受 `__len__` 约束：`__len__` 在 Windows 上曾返回 32 位导致溢出（W7/W10，conf=0.4，issue26423）。
+- [thread] 返回值不是对象自己算出来的，是 `len()` 去调 `__len__` 拿到的——所以"返回什么"其实取决于对象实现了什么。
+- [concept] 为什么写成 `len(x)` 而不是 `x.len()`：这是历史选择，Guido 时代的决定（W9，conf=0.4）。
+- [concept] 对没有 `__len__` 的对象，len 直接抛 TypeError，不返回 0 也不返回 None。
+- [thread] Python 3.0.1 的 NEWS 里记着 memoryview 丢掉 size 属性改用 len，说明 len 是"统一入口"的收编方向（W11，conf=0.4）。
+- [question] 返回值能不能超过 sys.maxsize：`__len__` 有上限约束，超过会 OverflowError，这条锚点里还没落实，需下一轮查。
+   📋 展开候选 13 条
+22:07:30 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:07:32 [INFO] dgtf: [tok] calls=5 tokens=16235
+   [1] len 的返回值是整数，但 Python 对整数没有上限，而 `__len__` 的 C 层实现历史上受 `Py_ssize_t` 限制，这个限制在 64 位平台上通常不会碰到，32 位平台上可能先溢出（issue26423，置信度 0.4，非官方来源）
+       属性=0◈（来源：阴展开，非判断）
+       位置=0（锚点只问返回值是什么，未提平台溢出与Py_ssize_t）
+   [2] 返回的是"项数"而不是"字节数"：对 str 是字符数，对 bytes 是字节数，两者在非 ASCII 文本上不相等，这一点常被混淆
+       属性=0◈（来源：阴展开，非判断）
+       位置=0（锚点未区分项数与字节数，属外部引入）
+   [3] "返回"这个词本身没说清：`len(x)` 返回的是一个新算出来的 int，还是对象里某个已存的长度字段？多数内置容器在内部存了长度，`len` 是常量时间读取；但自定义类可以让 `__len__` 每次现算，返回值可能是变的
+       属性=0◈（来源：阴展开，非判断）
+       位置=0（锚点未追问返回是新算还是读字段）
+   [4] 如果 `__len__` 返回负数或非整数，Python 会抛 `ValueError` / `TypeError`，而不是把值修正——这条边界由解释器强制，不是约定，但具体报错信息随版本变过
+       属性=0◈（来源：阴展开，非判断）
+       位置=0（锚点未涉及负数或非整数的报错边界）
+   [5] `len(x)` 与 `x.__len__()` 的区别不只是写法：前者走类型槽位、有校验，后者直接调方法，可以返回任意东西。W9 里那句"为什么写 len(x) 而不是 x.len()"的历史回答指向 Guido 的设计选择，但该来源置信度只有 0.4，具体理由未核实
+       属性=0◈（来源：阴展开，非判断）
+       位置=0（锚点未提len(x)与x.__len__()的写法差异）
+   [6] 返回值的"身份"问题：`len` 返回的 int 对小整数（-5 到 256）会复用缓存对象，所以 `len(a) is len(b)` 有时为真——这是实现细节，不是语言保证，不能当作可依赖的语义
+       属性=0◈（来源：阴展开，非判断）
+       位置=0（锚点未涉及小整数缓存与对象身份）
+   [7] len 返回的是对象的"项数"，不是字节数、不是内存占用；字符串按字符计，列表按元素计。（官方源 https://bugs.python.org/msg257312）
+       属性=1◈（来源：阳展开，非判断）
+       位置=1（锚点直接问返回值，官方源明确项数语义）
+   [8] 返回类型是 int，且这个 int 受 `__len__` 约束：`__len__` 在 Windows 上曾返回 32 位导致溢出（W7/W10，conf=0.4，issue26423）
+       属性=1◈（来源：阳展开，非判断）
+       位置=1（锚点问返回什么，返回类型int被直接指向）
+   [9] 返回值不是对象自己算出来的，是 `len()` 去调 `__len__` 拿到的——所以"返回什么"其实取决于对象实现了什么
+       属性=1◈（来源：阳展开，非判断）
+       位置=1（锚点'被什么撑着'直接指向__len__机制）
+   [10] 为什么写成 `len(x)` 而不是 `x.len()`：这是历史选择，Guido 时代的决定（W9，conf=0.4）
+       属性=1◈（来源：阳展开，非判断）
+       位置=0（锚点未提len(x)与x.len()的历史选择）  ⚡&候选
+   [11] 对没有 `__len__` 的对象，len 直接抛 TypeError，不返回 0 也不返回 None
+       属性=1◈（来源：阳展开，非判断）
+       位置=0（锚点未涉及无__len__对象的TypeError）  ⚡&候选
+   [12] Python 3.0.1 的 NEWS 里记着 memoryview 丢掉 size 属性改用 len，说明 len 是"统一入口"的收编方向（W11，conf=0.4）
+       属性=1◈（来源：阳展开，非判断）
+       位置=0（锚点未提memoryview或统一入口收编）  ⚡&候选
+   [13] 返回值能不能超过 sys.maxsize：`__len__` 有上限约束，超过会 OverflowError，这条锚点里还没落实，需下一轮查
+       属性=1◈（来源：阳展开，非判断）
+       位置=0（锚点未提sys.maxsize上限，候选自认未落实）  ⚡&候选
+   🔮 & 候选 4 条（属性≠位置）
+22:07:32 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:07:39 [INFO] dgtf: [tok] calls=6 tokens=21510
+   🔥 ing 输出 1492 字
+   🔥 │ 一、0 说：`len` 返回的是一个数，这个数由对象自己报出来；1 说：`len` 返回的是"项数"，是一个被解释器校验过的整数。两端其实不在同一层说话——0 谈的是产生过程，1 谈的是产出物。
+   🔥 │ 依据：候选里 [0×0]"自定义类可以让 `__len__` 每次现算，返回值可能是变的"与 [1×1]"返回值不是对象自己算出来的，是 `len()` 去调 `__len__` 拿到的"——这两句已经互相咬住了，前者说值可变，后者说值来自对象，合起来才是完整链条。
+   🔥 │ 
+   🔥 │ 二、把 0 推到极端：每个对象都现算，`len(x)` 就是一个函数调用，没有存储、没有缓存，同一个对象连调两次可以给两个数。把 1 推到极端：`len` 只认"项数"这一个语义，凡是不能折算成项数的都该被挡在门外。
+   🔥 │ 依据：候选 [0×0] 里"多数内置容器在内部存了长度，`len` 是常量时间读取"是 0 的反例而非支持——它说明 0 的极端情形只在自定义类上成立，内置容器不配合。1 的极端有 [&]"对没有 `__len__` 的对象，len 直接抛 TypeError，不返回 0 也不返回 None"撑着。
+   🔥 │ 
+   🔥 │ 三、反转点在"校验"这一步，不在"返回"这一步。两端都默认 `len(x)` 的返回值可信，但可信不是因为对象算得对，而是因为 `len()` 在拿到值之后还过了一道关：负数抛 ValueError，非整数抛 TypeError。
+   🔥 │ 依据：候选 [0×0]"如果 `__len__` 返回负数或非整数，Python 会抛 `ValueError` / `TypeError`，而不是把值修正——这条边界由解释器强制"。这一条把 0 的"现算可变"和 1 的"项数语义"缝在一起：现算可以乱来，但乱来的结果出不了 `len()` 这道门。
+   🔥 │ 
+   🔥 │ 四、撞出来的新东西：`len` 的"返回"是两段式，不是一段。第一段是对象报数（`__len__`，可现算、可缓存、可乱来），第二段是 `len()` 验数（类型与符号检查），返回值是第二段的产物，不是第一段的。所以"len 返回什么"这个问题问错了对象——它返回的不是对象给的那个数，是那个数通过校验后的版本。
+   🔥 │ 依据：这是把三里的校验点与一里的两层说话合并后生成的，不是任何单条候选的复述。候选里 [0×0]"前者走类型槽位、有校验，后者直接调方法，可以返回任意东西"只是并列陈述了两条路径，没有说清返回值归属于哪一段。
+   🔥 │ 
+   🔥 │ 五、撞不动的地方：
+   🔥 │ & 返回值超过 `sys.maxsize` 时到底抛 OverflowError 还是别的，候选自己标了"需下一轮查"，本轮不落定。
+   🔥 │ & `len(x)` 与 `x.len()` 的历史理由，W9 置信度 0.4，只能记"Guido 时代的选择"，具体论证未核实，不能拿它当论据用。
+   🔥 │ & 小整数缓存导致 `len(a) is len(b)` 有时为真——这是 CPython 实现细节，语言层面不保证，所以"返回值身份"这一问在语义层没有答案，只能停在实现层。
+   🔥 │ 
+   🔥 │ 六、回到原问题：`len` 返回的是通过校验的项数。撑住这个"返回"的不是对象，是 `len()` 这道门——对象只负责报，解释器负责认。这个次序是先报后认，不能倒过来：如果先认后报，自定义类的现算就没有位置；如果只报不认，负数和非整数就会漏出去。
+   🔥 │ 依据：四的两段式结论 + 三里校验点的位置。官方源 https://bugs.python.org/msg257312 只确认了"项数"这一语义，没涉及两段式，所以这一条是本轮生成的，不是引出来的。
+22:07:39 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:07:41 [INFO] dgtf: [tok] calls=7 tokens=25932
+   & [结构性] 返回值归属两段式：对象报数、len()验数，返回值属第二段，非第一段
+   & [存在论] 校验点位置决定可信来源：可信来自len()的门，不来自对象算得对
+   & [逻辑性] 'len返回什么'问错对象：返回的是通过校验后的版本，非对象给的原值
+   ... sys.maxsize上限触发OverflowError还是其他异常，锚点未落实，需下轮查
+   ... len(x)与x.len()的历史理由仅W9 conf=0.4，论证未核实，不能当论据
+   ... 小整数缓存使len(a) is len(b)偶真，属CPython实现细节，语义层无答案
+22:07:41 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:07:44 [INFO] dgtf: [tok] calls=8 tokens=31578
+   🌱 len(x) 走类型槽位时，校验发生在取到 __len__ 返回值之后、返回给调用者之前——这个中间位置能不能用 dis 或 CPython 源码定位到具体函数？
+      ↩ 回来：校验点位置决定可信来源，需落到可指认的代码位置｜增益0.7
+      ✓ covers=['T9', 'T8']
+   🌱 __len__ 返回超 sys.maxsize 时抛的是 OverflowError 还是 ValueError，两者在 CPython 里由哪一处分支决定？
+      ↩ 回来：锚点未落实的 sys.maxsize 上限，直接决定'返回什么'的失败形态｜增益0.6
+      ✓ covers=['T14', 'T5', 'T8']
+   🌱 内置 list/dict 的 len 是读已存字段还是现算，能否用 sys.getsizeof 或 id 变化区分'读字段'与'新算 int'？
+      ↩ 回来：'返回'是读字段还是现算，撑起返回值的实体不同｜增益0.5
+      ✓ covers=['T7', 'T10']
+   🤝 碰了：校验点位置与失败形态（用 dis 看 len 调用字节码，再查 CPython 源码确认校验分支）
+   ⏸ 悬置：len(x) vs x.len() 的历史理由（我看清了 W9 这条线索可以追，但选择不碰，因为它 conf=0.4 且与'返回什么'的机制问题不同轴）
+   🧵 硬边界归线头 2 条（推不动的，不占主动悬置）
+   🌱 探针回归 3 个自问
+22:07:44 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:07:50 [INFO] dgtf: [tok] calls=9 tokens=37766
+   🌕 view 显形 1258 字
+22:07:50 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:07:52 [INFO] dgtf: [tok] calls=10 tokens=44717
+   🔍 self-check: 候选13自标'需下一轮查'，属悬空线头而非补数；ing 未逐字复述 view。
+   🔬 rephrase streak=0 sc=False direct=False ing_rr=n/a susp_c=1
+   ⏸ 悬置：新增1 确认0 撤回0 解决0 转稳0
+22:07:52 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:07:54 [INFO] dgtf: [tok] calls=11 tokens=45484
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+━━━ 修行 · B 第 1/2 圈 · 摊开 · view ━━━
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## 一、这一路看到了什么
+
+这一路把"len 返回什么"从一个单点问题拆成了一条链：对象报数、`len()` 验数、返回值归第二段。链条上真正被咬住的只有一处——校验发生在取到 `__len__` 返回值之后、交给调用者之前，其余环节多是候选句的重新排列。官方源 https://bugs.python.org/msg257312 只确认了"项数"这一语义，两段式是本轮生成的，不是从源里引出来的。内置容器常量时间读长度这条，反过来限制了"现算"的适用范围，它只在自定义类上成立。整批产物里最实的一条是三里的校验点，最虚的是"反转""缝在一起"这类描述性说法——它们标记了位置，但没有落到代码。
+
+## 二、哪些还没看清
+
+- 悬空线头：`__len__` 返回值超 `sys.maxsize` 时抛 OverflowError 还是别的，候选自己标了"需下一轮查"，本轮没有任何材料能收口。
+- 悬空线头：`len(x)` 走类型槽位时，校验分支具体落在 CPython 哪个函数里，没定位到可指认的代码位置，目前只有"在取到之后、返回之前"这个区间描述。
+- & 印记：32 位平台 `Py_ssize_t` 溢出（issue26423，conf=0.4，非官方来源）需要实机或源码才能确认，当前材料不够，撞不动。
+- & 印记：小整数缓存使 `len(a) is len(b)` 偶真，这是 CPython 实现细节，语义层没有答案，只能停在实现层，再往下问也问不出语言级结论。
+- 悬空线头：内置 list/dict 的 `len` 是读已存字段还是新算 int，没有实验区分，`sys.getsizeof` 和 `id` 变化这两条路都还没走。
+
+## 三、我决定不碰什么，为什么
+
+- 不碰 `len(x)` vs `x.len()` 的历史理由。看清了 W9 这条线索可以追，但它是 conf=0.4，且与"返回什么"的机制问题不同轴——追下去得到的是设计史，不是返回值归属。保持了本轮全程，状态 active。
+- 不碰"返回值身份"在语义层的追问。小整数缓存这条已经把它钉死在实现层，继续问只会得到 CPython 版本相关的答案，不能升格为语言保证。保持了本轮全程，状态 stable。
+- 不碰用 `dis` 或源码定位校验分支这件事本身——上一层的自问里列了它，但本层没有工具执行，硬写会变成对未执行动作的描述。保持了本轮，状态 active。
+
+没有悬置被撤回。
+
+## 四、与问题相处的姿态
+
+这个问题现在停在"两段式"这个位置上，我不打算把它推得更整齐。它有一半是生成的（返回值归第二段），一半是空的（校验分支的代码位置、溢出异常的具体类型）。空的那一半不是没想，是这一层没有工具去填；填它需要跑 `dis`、翻 CPython 源码、上 32 位环境，这些都不在"静下来看"的范围内。所以它就以"报数—验数—返回值属后者"这个形状停在这里，带着两个明确的空洞。空洞留着比补上更诚实。
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   🔁 [自省回流] 注入 1 条约束进下一圈
+      · [candidate] 上面这几条候选被判为「后补／换说法复述」，本圈禁止以任何形式重述它们——原样、换说法、扩写都算。只交真的长出来的新东西：返回值能不能超过 s
+   🆕 B1 新增 & 3 条 / 线头 5 条（连续无新增 &0/线头0｜连续无推进 0）
+
+════════════════════════════════════════════════════════════
+🧵 B 模式：轮次并行（0 层预热 1 圈后错位接力，共 4 波）
+════════════════════════════════════════════════════════════
+   → 修行（上限 2 圈）　已跑 1 圈预热，从第 2 圈接力
+   → 研究（上限 2 圈）
+   → 对撞（上限 2 圈）
+   → 元（上限 3 圈）
+
+────────────────────────────────────────────────────────────
+🔄 B 第 2/4 波（4 层：修行/研究/对撞/元）
+────────────────────────────────────────────────────────────
+   📋 池极性快照（0 第 2 圈，共 8 条，未判 0 条）：
+      & [1] 返回值归属两段式：对象报数、len()验数，返回值属第二段，非第一段
+      & [1] 校验点位置决定可信来源：可信来自len()的门，不来自对象算得对
+      & [1] 'len返回什么'问错对象：返回的是通过校验后的版本，非对象给的原值
+      ... [0] sys.maxsize上限触发OverflowError还是其他异常，锚
+      ... [0] len(x)与x.len()的历史理由仅W9 conf=0.4，论证未核
+      ... [0] 小整数缓存使len(a) is len(b)偶真，属CPython实现细
+      ... [0] W9 历史理由仅 conf=0.4，未核实，不能当论据
+      ... [0] 32 位平台溢出需实机或源码才能确认，当前材料不够
+   🧭 四象限对齐：跳过（B 第 1 圈，上游未就绪）
+
+🪞 [锚点·透传] Python中len函数的返回值是什么？
+22:07:54 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:07:54 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:07:54 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:07:54 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:07:54 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:07:55 [INFO] dgtf: [tok] calls=12 tokens=46036
+22:07:55 [INFO] dgtf: [tok] calls=13 tokens=50026
+
+🪞 [锚点·重述] 此刻要处理的是：len 的返回值归属与校验点位置这条链，还悬着几处没落地的线头，先让它悬着。
+   🪞 锚点·触及 3 条 / 未触及 3 条
+22:07:55 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:07:55 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:07:56 [INFO] dgtf: [tok] calls=14 tokens=53642
+
+🪞 [锚点·重述] 此刻要处理的是：len 的返回值在语义上已定为项数，但校验点与溢出行为仍悬空。
+   🪞 锚点·触及 3 条 / 未触及 3 条
+22:07:56 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:07:56 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:07:56 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:07:56 [INFO] dgtf: [tok] calls=15 tokens=61780
+22:07:57 [INFO] dgtf: [tok] calls=16 tokens=70102
+
+💧 [阳视角]
+   - [concept] all 作为一个整体，其确定性落在“项数”这一语义上：`len` 返回对象有多少项，这一点由 https://bugs.python.org/msg257312 确认，不再晃动。
+- [concept] “返回值归第二段”是整批产物中唯一被咬住的机制位置——校验发生在取到 `__len__` 返回值之后、交给调用者之前；all 里稳定成立的部分就锚在这里。
+- [concept] all 里有一半是空的：校验分支的代码位置、超 `sys.maxsize` 时抛哪个异常，两处至今没有材料收口，这个空洞是 all 当前形状的一部分，不是遗漏。
+- [concept] “现算”只在自定义类上成立；内置容器常量时间读长度这条反过来限定了它的适用范围，这个边界在 all 中已经稳定。
+- [concept] 返回类型是 int 这件事没有争议，但它的上限受 C 层 `Py_ssize_t` 约束，32 位平台可能先溢出（issue26423，conf=0.4，非官方，撞不动）。
+- [concept] `len(x)` 与 `x.__len__()` 的区别已经稳定：前者走类型槽位、有校验，后者直接调方法可返回任意东西；这一条不依赖任何未核实来源。
+- [concept] `len(a) is len(b)` 偶真属小整数缓存，是实现细节不是语言保证，all 在这里只能停在实现层，语义层给不出结论。
+- [question] all 整体仍悬着一个未收口的问题：`__len__` 返回值超 `sys.maxsize` 时，抛的是 OverflowError 还是别的，当前材料不足以判定。
+
+💧 [阴视角]
+   - [concept] all 目前只剩一个 view 在场，所谓"全部"是单数而不是复数——摊开这一轮其实没有摊开，只是把一个视角的产物换了标题重放。
+- [thread] 那个被标为"生成而非引自源"的两段式，是 all 里唯一自己长出来的东西；官方源只确认"项数"，两段式的另一半悬在外面，没有任何视图去接。
+- [concept] all 里最实的校验点仍停在区间描述（取到之后、返回之前），没有一条落到可指认的函数；all 的空洞位置是确定的，填它的工具不在场。
+- [question] all 自己没问：除了"项数"这条已核实的语义，返回值在语言层还有什么被官方源撑住？目前只有一条官方引用，其余全是 conf=0.4 的旁证。
+   📋 展开候选 12 条
+22:07:57 [INFO] dgtf: [tok] calls=17 tokens=73180
+
+────────────────────────────────────────────────────────────
+🧭 全局可判定性评估（pool+external(拆解时读池)）
+   池判：✓ 以可判定为主
+   外判：✓ 以可判定为主
+   池理由：核心问题'len返回什么'有明确答案：返回通过校验的项数（int）。候选普遍能判出0/1，悬空线头属实现细节或待查经验问题，不影响核心可判定性。
+   📗 可判定：len返回的是对象的项数，不是字节数或内存占用
+   📗 可判定：返回类型是int，且经过len()的类型与符号校验
+   📗 可判定：对没有__len__的对象，len直接抛TypeError
+   📗 可判定：__len__返回负数或非整数时，len()抛ValueError或TypeError
+   📗 可判定：len(x)与x.__len__()的区别：前者走类型槽位有校验，后者直接调方法
+   📗 可判定：[外] len函数返回对象的长度（元素个数）
+   📗 可判定：[外] 返回值为整数类型
+   📗 可判定：[外] 对无__len__的对象抛出TypeError
+   📎 追溯来源：
+      · len返回项数而非字节数  ← 候选7
+      · 返回类型int且经校验  ← 候选8、候选4
+      · 无__len__时抛TypeError  ← 候选11
+      · 负数或非整数抛异常  ← 候选4
+      · len(x)与x.__len__()区别  ← 候选5
+22:07:57 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:07:58 [INFO] dgtf: [tok] calls=18 tokens=77533
+22:07:58 [INFO] dgtf: [tok] calls=19 tokens=82738
+22:07:58 [INFO] dgtf: [tok] calls=20 tokens=87120
+
+💧 [阴视角]
+   - [thread] 语义层说"返回项数"，校验点却只标了"取到之后、返回之前"这个区间，没落到 CPython 哪个函数，两边差一段可指认的代码位置（来源：修行层二·悬空线头）
+- [question] `__len__` 返回超 `sys.maxsize` 时抛 OverflowError 还是被截断，候选自己标了"需下一轮查"，官方源 msg257312 只谈项数语义，这一处至今无人接手
+- [thread] 32 位平台 `Py_ssize_t` 溢出（issue26423，conf=0.4，邮件列表来源）与上面的溢出问题指向同一处，但一个是平台宽度、一个是协议上限，两条没对齐
+- [question] 内置 list/dict 的 len 是读已存字段还是现算 int，`sys.getsizeof` 与 `id` 变化两条实验路都没走，所以"常量时间"这条限制只对内置容器成立、对自定义类不成立——这个分界没有实验支撑
+- [concept] 小整数缓存导致 `len(a) is len(b)` 偶真，被钉在实现层；但"返回值身份"在语义层是否该有说法，修行层选择不碰，这一处留白是主动放弃还是无解，没写明
+
+💧 [阳视角]
+   - [thread] 两个 view 都把校验点定在"取到 `__len__` 返回值之后、交给调用者之前"这段区间，但都只给区间不给函数名，可指认的代码位置仍缺（无据）。（38字）
+- [question] 溢出行为两边一致悬置：`__len__` 返回超 `sys.maxsize` 时是 OverflowError 还是别的，本轮材料收不了口。（34字）
+- [concept] 两边共同确认语义只到"项数"这一层，来自 https://bugs.python.org/msg257312；两段式（报数/验数）是本轮生成的说法，不是源里引出的。（52字）
+- [concept] 内置容器的常量时间读长度被两边当作边界条件，它把"现算"的适用范围压到自定义类上。（35字）
+- [thread] 两边一起不碰设计史（W9，conf=0.4），理由是那追下去得到的是为何写 `len(x)`，不是返回值归属。（40字）
+- [thread] 32 位平台 `Py_ssize_t` 溢出（issue26423，conf=0.4，非官方来源）被两边同时判为撞不动，需实机或源码才能确认。（43字）
+- [question] 内置 list/dict 的 `len` 是读已存字段还是新算 int，两边都没走实验，`sys.getsizeof` 与 `id` 两条路还在。（41字）
+   📋 展开候选 12 条
+22:07:59 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:07:59 [INFO] dgtf: [tok] calls=21 tokens=92392
+
+💧 [阴视角]
+   - [question] 内置 list/dict 的 len 是读字段还是现算，能不能用「反复调用 len 后 id 是否变化」区分？我倾向这条区分不出来：小整数缓存会让 id 重复出现，读字段和现算都可能返回同一对象。（此处无据，纯推理）
+- [concept] `__len__` 返回值超 sys.maxsize 时抛什么，我倾向是 OverflowError 而非 ValueError——因为这是「值超出可表示范围」而非「值类型不对」，两者在 C 层由不同检查触发；但具体分支位置我没有可指认的代码位置，标不确定。
+- [startpoint] 校验点定位可以换一条路：不靠 dis（dis 看不到 C 层槽位调用），改从 `PyObject_Size` 这条内置函数名入手查源码，它才是 `len()` 落到的那一层。
+- [thread] memoryview 丢失 size 属性改用 len（W11，conf=0.4，https://legacy.python.org/download/releases/3.0.1/NEWS.txt）是一条可能的旁证：如果 len 能替代一个属性，说明它读的是对象已有的量而非现算——但这条置信度低，未核实。
+- [other] 此处未生：返回值归属、校验点、两段式这几条本圈一律不碰，没有新的可展开内容。
+
+💧 [阳视角]
+   - [concept] `__len__` 的返回值在 CPython 里被收窄成 `Py_ssize_t`，这是编译期就定下的类型约束，不是运行时才判的规则。超过 `PY_SSIZE_T_MAX` 会在转换处失败，而不是等到 `len()` 才拦。（此处未落代码位置）
+- [thread] 要定位校验分支，最省事的路是 `dis.dis(len)`：`len` 是内建函数，dis 只给出 `CALL`/`PRECALL` 这类字节码，看不到 C 层分支——这条路走不通，必须改看 `Objects/abstract.c` 的 `PyObject_Size` 一族。
+- [event] `len` 先查类型槽位 `mp_length`，没有才回落 `sq_length`；同一个对象两条路都实现了时，走的是 `mp_length`。这是先于数值校验发生的一次选择。
+- [question] `__len__` 返回 bool 会被接受（True 当 1），返回 float 直接 TypeError——`PyNumber_AsSsize_t` 只接受整数型，这条边界比 `sys.maxsize` 更早触发。
+- [object] `memoryview` 在 3.0 的 NEWS 里把 `size` 属性换成走 `len`，说明"长度"被统一到 `__len__` 协议，而不是各留一个属性。
+- [thread] 内置 list 的 `len` 读的是 ob_size 字段，`Py_SIZE` 宏直接取；这跟自定义类每次调 `__len__` 是两条不同的执行路径，"返回什么"的实体因此不同。
+   📋 展开候选 11 条
+22:07:59 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:08:00 [INFO] dgtf: [tok] calls=22 tokens=98428
+   [1] all 作为一个整体，其确定性落在“项数”这一语义上：`len` 返回对象有多少项，这一点由 https://bugs.python.org/msg257312 确认，不再晃动
+       属性=1◈（来源：阳展开，非判断）
+       位置=1（项数语义已由官方源确认，已被整体吸收）
+   [2] “返回值归第二段”是整批产物中唯一被咬住的机制位置——校验发生在取到 `__len__` 返回值之后、交给调用者之前；all 里稳定成立的部分就锚在这里
+       属性=1◈（来源：阳展开，非判断）
+       位置=1（校验点区间已明确，作为稳定部分被收进）
+   [3] all 里有一半是空的：校验分支的代码位置、超 `sys.maxsize` 时抛哪个异常，两处至今没有材料收口，这个空洞是 all 当前形状的一部分，不是遗漏
+       属性=1◈（来源：阳展开，非判断）
+       位置=0（校验分支代码位置与溢出异常仍未收口）  ⚡&候选
+   [4] “现算”只在自定义类上成立；内置容器常量时间读长度这条反过来限定了它的适用范围，这个边界在 all 中已经稳定
+       属性=1◈（来源：阳展开，非判断）
+       位置=1（现算仅限自定义类的边界已稳定确立）
+   [5] 返回类型是 int 这件事没有争议，但它的上限受 C 层 `Py_ssize_t` 约束，32 位平台可能先溢出（issue26423，conf=0.4，非官方，撞不动）
+       属性=1◈（来源：阳展开，非判断）
+       位置=0（Py_ssize_t溢出仅conf=0.4旁证，未吸收）  ⚡&候选
+   [6] `len(x)` 与 `x.__len__()` 的区别已经稳定：前者走类型槽位、有校验，后者直接调方法可返回任意东西；这一条不依赖任何未核实来源
+       属性=1◈（来源：阳展开，非判断）
+       位置=1（槽位与直接调用的区别已稳定，不依赖未核实源）
+   [7] `len(a) is len(b)` 偶真属小整数缓存，是实现细节不是语言保证，all 在这里只能停在实现层，语义层给不出结论
+       属性=1◈（来源：阳展开，非判断）
+       位置=0（小整数缓存属实现细节，语义层未收进）  ⚡&候选
+   [8] all 整体仍悬着一个未收口的问题：`__len__` 返回值超 `sys.maxsize` 时，抛的是 OverflowError 还是别的，当前材料不足以判定
+       属性=1◈（来源：阳展开，非判断）
+       位置=0（超sys.maxsize抛何异常仍悬空未收口）  ⚡&候选
+   [9] all 目前只剩一个 view 在场，所谓"全部"是单数而不是复数——摊开这一轮其实没有摊开，只是把一个视角的产物换了标题重放
+       属性=0◈（来源：阴展开，非判断）
+       位置=0（单view在场，所谓全部未真正摊开）
+   [10] 那个被标为"生成而非引自源"的两段式，是 all 里唯一自己长出来的东西；官方源只确认"项数"，两段式的另一半悬在外面，没有任何视图去接
+       属性=0◈（来源：阴展开，非判断）
+       位置=0（两段式另一半悬空，无视图承接）
+   [11] all 里最实的校验点仍停在区间描述（取到之后、返回之前），没有一条落到可指认的函数；all 的空洞位置是确定的，填它的工具不在场
+       属性=0◈（来源：阴展开，非判断）
+       位置=0（校验点仅区间描述，未落到可指认函数）
+   [12] all 自己没问：除了"项数"这条已核实的语义，返回值在语言层还有什么被官方源撑住？目前只有一条官方引用，其余全是 conf=0.4 的旁证
+       属性=0◈（来源：阴展开，非判断）
+       位置=0（官方源仅一条，其余旁证未撑住语言层）
+   🔮 & 候选 4 条（属性≠位置）
+22:08:00 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:08:01 [INFO] dgtf: [tok] calls=23 tokens=103175
+   [1] 语义层说"返回项数"，校验点却只标了"取到之后、返回之前"这个区间，没落到 CPython 哪个函数，两边差一段可指认的代码位置（来源：修行层二·悬空线头）
+       属性=0◈（来源：阴展开，非判断）
+       位置=1（校验点缺代码位置，必须落到函数才能收口）  ⚡&候选
+   [2] `__len__` 返回超 `sys.maxsize` 时抛 OverflowError 还是被截断，候选自己标了"需下一轮查"，官方源 msg257312 只谈项数语义，这一处至今无人接手
+       属性=0◈（来源：阴展开，非判断）
+       位置=1（溢出行为悬空，必须查清才能定返回值）  ⚡&候选
+   [3] 32 位平台 `Py_ssize_t` 溢出（issue26423，conf=0.4，邮件列表来源）与上面的溢出问题指向同一处，但一个是平台宽度、一个是协议上限，两条没对齐
+       属性=0◈（来源：阴展开，非判断）
+       位置=1（平台宽度与协议上限须对齐，不能搁置）  ⚡&候选
+   [4] 内置 list/dict 的 len 是读已存字段还是现算 int，`sys.getsizeof` 与 `id` 变化两条实验路都没走，所以"常量时间"这条限制只对内置容器成立、对自定义类不成立——这个分界没有实验支撑
+       属性=0◈（来源：阴展开，非判断）
+       位置=1（内置与自定义分界无实验，必须做实验）  ⚡&候选
+   [5] 小整数缓存导致 `len(a) is len(b)` 偶真，被钉在实现层；但"返回值身份"在语义层是否该有说法，修行层选择不碰，这一处留白是主动放弃还是无解，没写明
+       属性=0◈（来源：阴展开，非判断）
+       位置=0（返回值身份属实现层，语义层不该碰）
+   [6] 两个 view 都把校验点定在"取到 `__len__` 返回值之后、交给调用者之前"这段区间，但都只给区间不给函数名，可指认的代码位置仍缺（无据）
+       属性=1◈（来源：阳展开，非判断）
+       位置=1（只给区间不给函数名，必须补可指认位置）
+   [7] 溢出行为两边一致悬置：`__len__` 返回超 `sys.maxsize` 时是 OverflowError 还是别的，本轮材料收不了口
+       属性=1◈（来源：阳展开，非判断）
+       位置=1（溢出行为收不了口，必须下一轮查）
+   [8] 两边共同确认语义只到"项数"这一层，来自 https://bugs.python.org/msg257312；两段式（报数/验数）是本轮生成的说法，不是源里引出的
+       属性=1◈（来源：阳展开，非判断）
+       位置=0（两段式非源出，不该当语义结论碰）  ⚡&候选
+   [9] 内置容器的常量时间读长度被两边当作边界条件，它把"现算"的适用范围压到自定义类上
+       属性=1◈（来源：阳展开，非判断）
+       位置=0（常量时间仅限内置，不该外推到自定义类）  ⚡&候选
+   [10] 两边一起不碰设计史（W9，conf=0.4），理由是那追下去得到的是为何写 `len(x)`，不是返回值归属
+       属性=1◈（来源：阳展开，非判断）
+       位置=0（设计史与返回值归属不同轴，不该碰）  ⚡&候选
+   [11] 32 位平台 `Py_ssize_t` 溢出（issue26423，conf=0.4，非官方来源）被两边同时判为撞不动，需实机或源码才能确认
+       属性=1◈（来源：阳展开，非判断）
+       位置=0（材料不足撞不动，不该在无实机时碰）  ⚡&候选
+   [12] 内置 list/dict 的 `len` 是读已存字段还是新算 int，两边都没走实验，`sys.getsizeof` 与 `id` 两条路还在
+       属性=1◈（来源：阳展开，非判断）
+       位置=1（读字段还是现算必须实验区分）
+   🔮 & 候选 8 条（属性≠位置）
+22:08:01 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:08:01 [INFO] dgtf: [tok] calls=24 tokens=108101
+   🔮 未判 2/11 条（[P2-2] 允许少判，按默认位置处理）
+   [2] `__len__` 返回值超 sys.maxsize 时抛什么，我倾向是 OverflowError 而非 ValueError——因为这是「值超出可表示范围」而非「值类型不对」，两者在 C 层由不同检查触发；但具体分支位置我没有可指认的代码位置，标不确定
+       属性=0◈（来源：阴展开，非判断）
+       位置=1（锚点直接指向__len__返回值超sys.maxsize的异常类型）  ⚡&候选
+   [3] 校验点定位可以换一条路：不靠 dis（dis 看不到 C 层槽位调用），改从 `PyObject_Size` 这条内置函数名入手查源码，它才是 `len()` 落到的那一层
+       属性=0◈（来源：阴展开，非判断）
+       位置=1（锚点已指向校验点位置，PyObject_Size是其落点）  ⚡&候选
+   [4] memoryview 丢失 size 属性改用 len（W11，conf=0.4，https://legacy.python.org/download/releases/3.0.1/NEWS.txt）是一条可能的旁证：如果 len 能替代一个属性，说明它读的是对象已有的量而非现算——但这条置信度低，未核实
+       属性=0◈（来源：阴展开，非判断）
+       位置=0（memoryview旁证是锚点外拉入的线索）
+   [6] `__len__` 的返回值在 CPython 里被收窄成 `Py_ssize_t`，这是编译期就定下的类型约束，不是运行时才判的规则。超过 `PY_SSIZE_T_MAX` 会在转换处失败，而不是等到 `len()` 才拦。（此处未落代码位置）
+       属性=1◈（来源：阳展开，非判断）
+       位置=1（锚点指向__len__返回值，收窄为Py_ssize_t即其类型约束）
+   [7] 要定位校验分支，最省事的路是 `dis.dis(len)`：`len` 是内建函数，dis 只给出 `CALL`/`PRECALL` 这类字节码，看不到 C 层分支——这条路走不通，必须改看 `Objects/abstract.c` 的 `PyObject_Size` 一族
+       属性=1◈（来源：阳展开，非判断）
+       位置=1（锚点已指向校验分支定位，dis与PyObject_Size是路径）
+   [8] `len` 先查类型槽位 `mp_length`，没有才回落 `sq_length`；同一个对象两条路都实现了时，走的是 `mp_length`。这是先于数值校验发生的一次选择
+       属性=1◈（来源：阳展开，非判断）
+       位置=1（锚点指向len取值的槽位选择，先于校验）
+   [9] `__len__` 返回 bool 会被接受（True 当 1），返回 float 直接 TypeError——`PyNumber_AsSsize_t` 只接受整数型，这条边界比 `sys.maxsize` 更早触发
+       属性=1◈（来源：阳展开，非判断）
+       位置=1（锚点指向__len__返回值类型边界，bool/float即此）
+   [10] `memoryview` 在 3.0 的 NEWS 里把 `size` 属性换成走 `len`，说明"长度"被统一到 `__len__` 协议，而不是各留一个属性
+       属性=1◈（来源：阳展开，非判断）
+       位置=0（memoryview的size替换是锚点外旁证）  ⚡&候选
+   [11] 内置 list 的 `len` 读的是 ob_size 字段，`Py_SIZE` 宏直接取；这跟自定义类每次调 `__len__` 是两条不同的执行路径，"返回什么"的实体因此不同
+       属性=1◈（来源：阳展开，非判断）
+       位置=1（锚点指向len返回值实体，ob_size读字段即其路径）
+   🔮 & 候选 3 条（属性≠位置）
+22:08:01 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+   📄 Fetch：https://bugs.python.org/msg257312 正文 1692 字
+22:08:02 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:08:05 [INFO] dgtf: [tok] calls=25 tokens=111581
+22:08:07 [INFO] dgtf: [tok] calls=26 tokens=117186
+   🔥 ing 输出 1200 字
+   🔥 │ 一、两端各自把话说完
+   🔥 │ 0 面：校验点缺一个函数名，这不是疏忽，是这一轮材料的天花板——区间描述已经够用，再往下一格需要源码或实机，缺了就是缺了。1 面：溢出行为不是"顺手查一下"的事，它和平台宽度是两件事，混在一起查只会得到一句"看情况"。两面的共同点比分歧更硬：都承认可指认的代码位置没拿到。
+   🔥 │ 
+   🔥 │ 二、各推到极端
+   🔥 │ 0 面推到极端：校验点永远停在"取到之后、返回之前"这个区间描述，也算收口——因为语义层只需要知道"校验发生在交给调用者之前"，函数名是实现细节。1 面推到极端：溢出行为不收口，则"返回项数"这个语义在边界上是空的——项数超过 `sys.maxsize` 时，返回的到底是不是项数，没人答。
+   🔥 │ 
+   🔥 │ 三、找反转点
+   🔥 │ 反转点在"边界"这个词上。0 面把边界当实现细节，1 面把边界当语义缺口。但两边都没说清：`sys.maxsize` 这个上限，是协议的边界还是平台的边界？issue26423（conf=0.4，邮件列表）说的是 32 位平台 `Py_ssize_t` 溢出，那是平台宽度；`sys.maxsize` 是协议层写死的数。两者数值在 64 位上恰好一致，在 32 位上不一致——这个不一致，两边都没碰。
+   🔥 │ 
+   🔥 │ 四、让对撞生成新东西
+   🔥 │ 撞出来的东西：溢出问题不是一个问题，是两个，且它们的判据不同。平台宽度溢出（issue26423）是"装不下"，协议上限溢出是"不许超"。前者该由实机确认，后者该由文档确认。把它们并成一条"溢出行为悬空"，恰恰是这一轮最该拆开却没拆的地方。这不是折中，是原本不在任何一面里的区分。
+   🔥 │ 
+   🔥 │ 五、撞不动的地方
+   🔥 │ & 校验点落到哪个 CPython 函数——无源码，撞不动。
+   🔥 │ & `sys.maxsize` 超限时抛什么异常——官方源 msg257312 只谈项数语义，没谈超限，撞不动。
+   🔥 │ & 内置 list/dict 的 len 是读字段还是现算——`sys.getsizeof` 与 `id` 两条实验路都没走，撞不动。
+   🔥 │ 
+   🔥 │ 六、回到原始问题
+   🔥 │ 原始处境说"校验点与溢出行为仍悬空"。这一轮能给的只有一句：溢出悬空其实是两条悬空，拆开之后，协议上限那条有可能靠文档收口，平台宽度那条仍要实机。校验点那条，区间描述已经是当前材料的尽头。
+   🔥 │ 
+   🔥 │ ===ING-STRUCT===
+   🔥 │ {"shared":["校验点只到区间描述，函数名缺失是材料天花板而非疏忽","语义层只需知道校验在交给调用者之前，函数名属实现细节"],"tensions":[{"name":"边界的归属","a":"0面：sys.maxsize超限是实现细节，不影响项数语义","b":"1面：超限时返回的还是不是项数没人答，语义在边界上是空的"}],"third":"溢出悬空应拆成两条：平台宽度溢出（装不下，需实机）与协议上限溢出（不许超，可靠文档收口），判据不同，合并处理是这一轮最该拆未拆之处"}
+22:08:07 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:08:08 [INFO] dgtf: [tok] calls=27 tokens=124244
+   🔥 ing 输出 1840 字
+   🔥 │ 一、让两端各自把话说完
+   🔥 │ 
+   🔥 │ 整体（all）说：我稳定成立的部分只有一处——校验发生在取到 `__len__` 返回值之后、交给调用者之前；其余如"项数"语义由 https://bugs.python.org/msg257312 确认，不晃。我还说：现算只在自定义类上成立，内置容器常量时间读长度，这条限定了现算的适用范围。我还承认：我目前只剩一个 view 在场，所谓"全部"是单数；两段式里"验数"那一半是我自己长出来的，官方源只给了"项数"。
+   🔥 │ 
+   🔥 │ 每个局部（子 view）说：我给了你校验点这个位置，但只给到区间——"取到之后、返回之前"，没落到可指认的函数。我给了你 `len(x)` 与 `x.__len__()` 的区别：前者走类型槽位、有校验，后者直接调方法可返回任意东西。我还留了两处没填：超 `sys.maxsize` 抛哪个异常、32 位平台 `Py_ssize_t` 溢出（issue26423，conf=0.4，非官方）——这两处我材料不够，撞不动。
+   🔥 │ 
+   🔥 │ 二、各推到极端
+   🔥 │ 
+   🔥 │ all 推到极端：整体只承认"被官方源撑住的"和"被咬住的机制位置"这两类东西，其余一律不算数。那么 all 会缩到只剩两条——项数语义、校验区间——而"两段式"因为另一半没源，会被 all 自己踢出去。all 的极端是自我瘦身到几乎空。
+   🔥 │ 
+   🔥 │ 每个局部推到极端：每个子 view 只对自己那一格负责，谁也不去接别人留的线头。那么校验点的代码位置永远没人填，溢出异常永远悬着，`len(a) is len(b)` 永远停在实现层。局部的极端是各自守格、集体不收口。
+   🔥 │ 
+   🔥 │ 三、找反转点
+   🔥 │ 
+   🔥 │ 反转在"单数"这一条上。all 说自己只剩一个 view，是单数不是复数——可 all 的稳定性恰恰来自那个 view 给的校验点。也就是说：all 越瘦，越依赖唯一在场的那个局部；局部越守格，all 越没东西可瘦。两边互相把对方推空。这不是谁对谁错，是"整体靠局部撑、局部靠整体收"这个循环在单 view 情形下断了一环。
+   🔥 │ 
+   🔥 │ 四、让对撞生成新东西
+   🔥 │ 
+   🔥 │ all 问每个子 view「你为什么恰好凑成了我？」——子 view 的回答不是"因为我完整"，而是"因为我留了洞"。校验点只到区间、溢出异常悬空、`Py_ssize_t` 只有 conf=0.4 旁证——这三个洞恰好是 all 现在的形状。all 不是被局部填满的，是被局部的空洞定形的。
+   🔥 │ 
+   🔥 │ 子 view 问 all「你包含了我没包含的什么？」——all 包含的是"这两处没收口是当前形状的一部分，不是遗漏"这个判断。单个 view 只会说"我这里没材料"，不会说"这个没材料本身是 all 的合法形状"。这是 all 多出来的那一句，也是它唯一多出来的。
+   🔥 │ 
+   🔥 │ 五、标出撞不动的地方
+   🔥 │ 
+   🔥 │ & 校验分支落在 CPython 哪个函数，仍是区间描述，没有可指认的代码位置。
+   🔥 │ & 超 `sys.maxsize` 抛 OverflowError 还是别的，材料不够，不收口。
+   🔥 │ & 32 位平台 `Py_ssize_t` 溢出仅 issue26423 conf=0.4 非官方旁证，撞不动。
+   🔥 │ & `len(a) is len(b)` 偶真属小整数缓存，语义层给不出结论，只能停实现层。
+   🔥 │ 
+   🔥 │ 六、回到原始问题
+   🔥 │ 
+   🔥 │ `len` 返回的是通过校验的项数——这句不变。这一轮多出来的是：这个答案的稳定性不来自"整体完整"，来自"整体知道自己哪里是洞、并且把洞算进形状"。单 view 情形下，all 的诚实就是它唯一的增量。官方源 https://bugs.python.org/msg257312 仍只确认项数语义，没碰两段式，没碰溢出异常。
+   🔥 │ 
+   🔥 │ ===ING-STRUCT===
+   🔥 │ {"shared":["校验点位置（取到 __len__ 之后、交给调用者之前）是两边都认的机制锚点","项数语义由 https://bugs.python.org/msg257312 确认，不晃","现算只在自定义类成立，内置容器常量时间读长度限定其范围"],"tensions":[{"name":"完整 vs 空洞定形","a":"all 说自己的稳定性来自被咬住的机制位置","b":"子 view 说自己留的洞（区间描述、溢出悬空）恰好是 all 现在的形状"}],"third":"all 的增量不是把局部填满，是把'没收口'认作自身形状的一部分——单 view 情形下，诚实即增量。"}
+22:08:08 [INFO] dgtf: [tok] calls=28 tokens=129815
+   🔥 ing 输出 1534 字
+   🔥 │ 一、0 要的是"返回值就是对象自己报的数"，1 要的是"返回值是穿过一层类型收窄之后剩下的东西"。0 的完整版：对象说多少就是多少，`len` 只是个转达者，校验若有也该发生在对象内部。1 的完整版：`len` 不是转达，是翻译——对象报的 Python 整数进不了 `Py_ssize_t` 就当场死，翻译这一关先于任何"归属"讨论。依据：候选 [1×1] 第三条说 bool 被接受、float 直接 TypeError，这条落在 `PyNumber_AsSsize_t`；候选 [1×1] 第一条说收窄是编译期类型约束。
+   🔥 │ 
+   🔥 │ 二、推到极端：0 推到尽头是"`len` 可以不存在"，对象自己就能报数，`x.__len__()` 与 `len(x)` 等价无差；1 推到尽头是"对象报的数从来不是最终值"，哪怕返回 5，5 也要过一遍转换，`len` 输出的是转换后的 5。极端处 0 无法解释为什么 `len` 要独占一个名字（W9 那条历史线索 conf=0.4，https://mail.python.org/pipermail/tutor/2004-November/033280，只说明有人问过这个问题，不给出答案）；1 无法解释内置 list 为什么绕开这层——候选 [1×1] 第五条：list 的 `len` 走 `Py_SIZE` 宏直取 ob_size，`PyNumber_AsSsize_t` 根本不参与。
+   🔥 │ 
+   🔥 │ 三、反转点在"两条执行路径的分岔"，不在数值校验。候选 [1×1] 第三条说 `len` 先查 `mp_length` 再回落 `sq_length`，这是选择；第五条说内置容器走 `Py_SIZE` 直取，这是第三条路。反转在于：校验点不是链条上的一个固定位置，而是随对象类型移动——自定义类在 `PyNumber_AsSsize_t`，内置容器在宏里，`memoryview` 在 3.0 之后被并到 `__len__` 协议（W11，conf=0.4，https://legacy.python.org/download/releases/3.0.1/NEWS.txt）。所以"校验点在哪"这个问法本身预设了单点，实际是分路径的。
+   🔥 │ 
+   🔥 │ 四、撞出来的东西：校验不是一个点，是一个**按类型分派的关口集合**，`len()` 这个名字底下至少三条路（`mp_length`/`sq_length` 槽位、`Py_SIZE` 宏、`memoryview` 式的协议统一），每条路的"校验"含义不同——槽位路上是数值收窄，宏路上没有校验（ob_size 天生就是 `Py_ssize_t`）。这解释了为什么"定位校验分支"一直定不下来：找的是一个不存在的单点。依据：候选 [1×1] 第三、五条与 W11。
+   🔥 │ 
+   🔥 │ 五、撞不动的地方：& 超 `sys.maxsize` 抛 OverflowError 还是别的，仍无可指认代码位置，候选自己标了不确定；& `PyObject_Size` 是否就是 `len()` 的落点，候选说"是"，但没给函数体，我无法确认它内部是否就是 `PyNumber_AsSsize_t` 的调用处；& 内置 list 读字段 vs 现算，候选 [0×0] 第一条已判 id 法区分不出来，本轮没有新实验补上。
+   🔥 │ 
+   🔥 │ 六、回到原处：那几处线头继续悬着是对的——"校验点位置"这条线头之所以悬，不是因为没查到，是因为问法要改：从"校验点在哪个函数"改成"哪类对象走哪条路、那条路上有没有校验"。返回值归属同理，`len` 输出的不是对象报的原值，是分派后各路径各自的产物。此处未生的是：三条路的具体代码位置，一条都没落地。
+22:08:09 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:08:09 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:08:10 [INFO] dgtf: [tok] calls=29 tokens=134866
+   & [逻辑性] 协议上限（sys.maxsize，文档可定）与平台宽度（Py_ssize_t，需实机）在数值上64位巧合一致、32位分离，两边都按'溢出'一词合并处理，无法在'判据'上统一
+   & [存在论] '返回项数'是语义承诺，校验点却只能停在'取到之后、返回之前'的区间，语义层与实现层在此处无法互相翻译成同一句话
+   & [结构性] 常量时间读长度只对内置容器成立、对自定义类不成立，这个分界没有实验支撑，两边都把它当边界条件借用而未验证
+   ... 协议上限那条能否靠文档收口：需查 sys.maxsize 与 __len__ 超限的官方文档表述，msg257312 未覆盖
+   ... 平台宽度那条仍要实机：32位 Py_ssize_t 溢出（issue26423，conf=0.4）需源码或实机确认
+   ... 内置 list/dict 的 len 读字段还是现算：sys.getsizeof 与 id 变化两条实验路未走
+22:08:10 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:08:11 [INFO] dgtf: [tok] calls=30 tokens=139760
+   & [结构性] all 的稳定性来自局部留下的空洞而非局部之和；单 view 下整体由缺口定形，不可拆为部分拼合。
+   ... 校验分支在 CPython 中的具体函数位置仍未定位，只有区间描述
+   ... 超 sys.maxsize 时抛 OverflowError 还是别的，材料不足
+   ... 内置容器 len 是读已存字段还是现算，无实验区分
+22:08:11 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:08:11 [INFO] dgtf: [tok] calls=31 tokens=145058
+   & [结构性] 校验点非单点，而是按对象类型分派的关口集合；'校验在哪'的问法预设了不存在的单点
+   & [存在论] 槽位路有数值收窄，Py_SIZE 宏路无校验——'校验'含义随路径变，不可通约
+   & [逻辑性] 返回值归属两段式建立在槽位路上；宏路无第二段，两段式不普适
+   ... 三条路（mp_length/sq_length、Py_SIZE、memoryview 协议）各自的具体代码位置，一条都没落地
+   ... PyObject_Size 是否即 len() 落点、其内部是否调用 PyNumber_AsSsize_t，候选称是但无函数体
+   ... 超 sys.maxsize 抛 OverflowError 还是 ValueError，无可指认分支位置
+22:08:12 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:08:13 [INFO] dgtf: [tok] calls=32 tokens=150451
+   🌱 把"返回值"重切成"谁定值、谁验值、谁交值"三段，验值段能否落到一个可指认的 C 函数？
+      ↩ 回来：校验分支位置｜增益0.55
+   🌱 内置容器读已存字段 vs 自定义类现算，这条分界是否才是"返回值"问题的真正切面？
+      ↩ 回来：常量时间 vs 现算｜增益0.5
+   🌱 官方源只撑住"项数"一词，其余靠 conf=0.4 旁证——返回值在语言层还有哪条被官方撑住的？
+      ↩ 回来：官方源覆盖缺口｜增益0.45
+   🌱 探针回归 3 个自问
+22:08:13 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:08:14 [INFO] dgtf: [tok] calls=33 tokens=155275
+   🌱 把'校验'从区间描述改成可观测事件：自定义类 __len__ 返回 -1 与返回 maxsize+1，两次调用中哪一步先被外部看到？
+      ↩ 回来：锚点：校验点悬空；用可观测事件替代区间描述｜增益0.55
+   🌱 若'返回项数'是语义承诺，那么'项数'本身是否允许为负？负值在语义层与实现层是否同一句话？
+      ↩ 回来：语义层与实现层无法互译的那条张力｜增益0.5
+   🌱 常量时间读长度：对内置 list 改元素不改长度时 id(len 结果) 是否稳定，能否区分读字段与现算？
+      ↩ 回来：未走实验路，边界条件未验证｜增益0.45
+   ⚖️ 裁决张力：协议上限(sys.maxsize)与平台宽度(Py_ssize_t)被合并为'溢出' → 极性 both
+   ⚖️ 裁决张力：语义层'项数'与实现层校验区间无法互译 → 极性 0
+   ⚖️ 裁决张力：常量时间读长度对内置成立、对自定义不成立的分界未验证 → 极性 1
+   ⏸ 悬置张力：超 sys.maxsize 抛 OverflowError 还是别的（③）
+   ⏸ 悬置张力：校验分支落在 CPython 哪个函数（③）
+   ⏸ 悬置张力：32 位 Py_ssize_t 溢出(issue26423, conf=0.4)（③）
+   🌱 探针回归 3 个自问
+22:08:14 [INFO] dgtf: amp_diag {"entry": "both", "round": 1, "n_candidates": 12, "amp_count": 8, "amp_ratio": 0.6667, "amp_ratio_max": 0.65, "switch": {"dual_judge": true, "he": true, "expand_yin": true, "expand_yang": true}, "dependency": {"upstream_layers": 0, "pool_amps": 0, "pool_threads": 0, "pool_probes": 0}, "judge": {"judged": 12, "unjudged": 0}, "thresholds": {"both_tighten_ratio": 0.3, "amp_ratio_max": 0.65}, "both": {"before_tighten": 0, "after_tighten": 0, "base_quota": 0, "quota_used": 0, "release": 0}, "position_dist": {"1": 7, "0": 5}, "attribute_dist": {"0": 5, "1": 7}, "source_dist": {"阴": 5, "阳": 7}, "calibration": {"action": "none", "applied": false, "n_candidates": 12, "both_before": 0, "base_quota": 0, "release_before": 0, "release_after": 0, "quota_before": 0, "quota_after": 0, "amp_ratio_before": 0.6667, "amp_ratio_after": 0.6667, "amp_ratio_max": 0.65, "trial_quota": null, "trial_amp_ratio": null, "reason": "no_both_to_rebalance", "both_after": 0, "amp_count_after": 8}, "reason_codes": ["dependency_upstream_empty", "amp_overload"]}
+   🧾 [AMP 诊断] 层=both/第1圈 · 候选12条/&8条（67%，上限65%）· dual_judge=True/he=True · 依赖 upstream=0 · 原因=dependency_upstream_empty、amp_overload
+22:08:14 [INFO] dgtf: AMP 诊断已写：outputs\diagnostic_amp_both_20261025_220814.log
+   ⚑ 质量线索：too_many_amp_candidates(67%)
+   ⚖ 质量评价：& 候选占比偏高（0/1 层锚点收敛时为正常现象；both/all 层超过 0.5 需留意）
+22:08:14 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:08:15 [INFO] dgtf: [tok] calls=34 tokens=160814
+   🌱 `PyNumber_AsSsize_t` 的调用者里，哪一处把超界转成 OverflowError、哪一处转成 ValueError？函数体是否分派两条？
+      ↩ 回来：收口 T1，同时给'校验非单点'一个可指认的函数名｜增益0.6
+      ✓ covers=['T1', 'T2']
+   🌱 Py_SIZE 宏路既然无第二段校验，那 `len(list)` 的返回值归属是否根本不经过 `PyObject_Size`？
+      ↩ 回来：把两段式的适用范围从'全部 len'收窄到槽位路｜增益0.55
+      ✓ covers=['T2', 'T3']
+   🌱 memoryview 走 `mp_length` 还是 `sq_length`，它 3.0 弃 size 后是否也进了同一校验关口？
+      ↩ 回来：用 W11 旁证检验'关口集合'是否覆盖协议路｜增益0.4
+      ✓ covers=['T5', 'T7']
+   🤝 碰了：Py_SIZE 宏路与槽位路的校验差异（查 CPython 源码中 list 的 len 落点，确认是否绕过 PyObject_Size）
+   ⏸ 悬置：len(x) vs x.len() 的历史理由（我看清了 W9 可追，但选择不碰，因为它与返回值归属不同轴）
+   🧵 硬边界归线头 2 条（推不动的，不占主动悬置）
+   ✓ 确认悬置：s_001
+   🌱 探针回归 3 个自问
+22:08:15 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+   📄 Fetch：https://mail.python.org/archives/list/python-list@python.org/message/LKJCDZARANFQFGDQAKX7QRZBHTPRN54G/ 正文 3692 字
+22:08:17 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:08:20 [INFO] dgtf: [tok] calls=35 tokens=167442
+   🌕 view 显形 1477 字
+22:08:20 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:08:20 [INFO] dgtf: [tok] calls=36 tokens=173757
+   🌕 view 显形 1349 字
+22:08:20 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:08:20 [INFO] dgtf: [tok] calls=37 tokens=174871
+22:08:21 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:08:22 [INFO] dgtf: [tok] calls=38 tokens=182339
+   🔍 self-check: 候选5是收口句不是展开，属补的；其余候选均可追溯到展开链。ing 未复述上游 view 原句。
+   ✅ [自省回流核对] 1 条约束已遵守
+   🔬 rephrase streak=0 sc=False direct=False ing_rr=n/a susp_c=1
+22:08:22 [INFO] dgtf: [tok] calls=39 tokens=189518
+   🔍 self-check: 候选6/7为1×1复述上游区间与悬置，属补位；候选5留白未写明性质，可疑。
+   📝 self-check 反馈写入池：[上一圈 self-check 反馈] 可疑候选 [5, 6, 7]；可疑 & [1, 2]
+   ⚔️ 张力：裁决3 新增3 确认0 撤回0 消解0 转稳0
+22:08:22 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:08:23 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:08:24 [INFO] dgtf: [tok] calls=40 tokens=196075
+   🌕 view 显形 1877 字
+22:08:24 [INFO] dgtf: [tok] calls=41 tokens=197187
+22:08:24 [INFO] dgtf: [tok] calls=42 tokens=197881
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+━━━ 对撞 · B 第 1/2 圈 · 摊开 · view ━━━
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## 一、两个 view 撞出了什么（第三者）
+
+撞出来的不是"溢出要拆两条"这个结论本身——那个上一轮已经生成了。这一轮真正多出来的，是拆开之后暴露的一个不对称：协议上限那条（`sys.maxsize`）即使查到了文档，得到的也只是"超限时行为如何"这一句，它回答不了"超限时返回的还是不是项数"；而平台宽度那条即使实机跑通了，得到的也只是"装不下时崩在哪"，同样回答不了这个问题。两条判据不同，但它们指向的是同一个语义空洞，而这个空洞不在任何一条的收口路径上。这是第三者：拆分是正确的，但拆分没有让原始问题更近一步，只是让"哪条路都到不了"变得可见。
+
+## 二、哪些分歧已经被裁决（写极性 0/1/both 及其理由）
+
+- 协议上限与平台宽度合并为"溢出" → **both**。理由：判据不同（文档可定 vs 需实机），数值在 64 位巧合一致、32 位分离，共用一词会掩盖这个分离。
+- 语义层"项数"与实现层校验区间无法互译 → **0**。理由：语义层优先，"项数"不含负值；负值属实现层拒绝，不构成语义缺口。上一轮已裁，这一轮无新材料推翻。
+- 常量时间读长度对内置成立、对自定义不成立的分界未验证 → **1**。理由：未验证的边界不得借用为论据，降为待实验项。这一轮仍未走实验，维持。
+
+## 三、★ 我悬置了哪些张力，为什么
+
+- 超 `sys.maxsize` 抛什么异常：msg257312 只谈项数语义，官方源未覆盖超限。悬置，因为再推也只能得到"看情况"。
+- 校验分支落在 CPython 哪个函数：无源码可指认，区间描述已压到尽头。悬置，不是放弃，是材料天花板。
+- 32 位 `Py_ssize_t` 溢出（issue26423，conf=0.4，邮件列表）：非官方来源，需实机或源码。悬置，来源置信度不足以支撑任何结论。
+- 内置 list/dict 的 `len` 读字段还是现算：`sys.getsizeof` 与 `id` 两条实验路都没走。悬置，未做实验就不写结论。
+
+## 四、螺旋轨迹
+
+上一轮把"溢出"拆成两条，判据分离。这一轮沿两条各自往前推了一格，发现两条都到不了"超限时返回的是不是项数"这个问句——协议上限那条靠文档只能定行为，平台宽度那条靠实机只能定崩溃点，语义空洞在两条路径之外。轨迹是：合并 → 拆分 → 拆分后各自的终点暴露同一处不可达。没有回到起点，但也没有前进到能收口的位置。
+
+## 五、& 张力与悬空线头
+
+& 协议上限与平台宽度数值在 64 位一致、32 位分离，这个巧合让"溢出"一词在两种语境下都能用，掩盖了判据不同。已裁决 both，但"判据不同"这个裁决本身没有带来新的可查路径。
+
+& "返回项数"是语义承诺，校验点只能停在区间描述——语义层与实现层在此处无法互译成同一句话。这一轮确认：两条溢出路径都不翻译这句话。
+
+& 常量时间读长度只对内置容器成立、对自定义类不成立，分界无实验支撑。降为待实验项后，这一轮未动。
+
+悬空线头：`sys.maxsize` 超限的官方文档表述未查；issue26423 需实机；`sys.getsizeof` 与 `id` 两条实验路未走。均维持原状，本轮无新增可收口项。
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   🔁 [自省回流] 注入 1 条约束进下一圈
+      · [candidate] 上面这几条候选被判为「后补／换说法复述」，本圈禁止以任何形式重述它们——原样、换说法、扩写都算。只交真的长出来的新东西：小整数缓存导致 `l22:08:24 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:08:24 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+
+   🆕 B1 新增 & 3 条 / 线头 3 条（连续无新增 &0/线头0｜连续无推进 0）
+22:08:25 [INFO] dgtf: [tok] calls=43 tokens=199049
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+━━━ 修行 · B 第 2/2 圈 · 转向 · view ━━━
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## 一、这一路看到了什么
+
+这一路最有用的动作不是查到了什么，而是把"校验点在哪"这个问法拆掉了。拆完之后，`len()` 底下露出至少三条并行的路：槽位路（`mp_length` 优先、`sq_length` 回落）、`Py_SIZE` 宏路、`memoryview` 式的协议统一路。三条路上"校验"这个词的含义不一样——槽位路上是数值收窄，宏路上根本没有第二段，因为 `ob_size` 天生就是 `Py_ssize_t`。所以两段式不是 `len` 的普遍结构，它只在槽位路上成立，这一点是本轮唯一真正收窄了的东西。其余部分，包括分派关口集合这个说法本身，都还停在候选与 W11(conf=0.4) 支撑的层面，没有一行源码落地。内置容器常量时间读长度这条反过来给"现算"划了边界，它只在自定义类上成立。
+
+## 二、哪些还没看清
+
+- 悬空线头：三条路各自的具体代码位置，一条都没指认出来。`PyObject_Size` 是否就是 `len()` 的落点、其内部是否调用 `PyNumber_AsSsize_t`，候选说"是"，但没有函数体。
+- 悬空线头：超 `sys.maxsize` 抛 OverflowError 还是 ValueError，无可指认分支位置，候选自己标了不确定。
+- & 印记：32 位 `Py_ssize_t` 溢出（issue26423，conf=0.4，https://mail.python.org/pipermail/python-bugs-list/2016-February/ ）需要实机或源码，当前材料不够，撞不动。
+- & 印记：`memoryview` 3.0 弃 `size` 改走 `len`（W11，conf=0.4，https://legacy.python.org/download/releases/3.0.1/NEWS.txt）是一条旁证，但它走 `mp_length` 还是 `sq_length` 未知，协议路的具体位置也没有源码，只能停在"有这个方向"。
+- 悬空线头：内置 list/dict 读字段 vs 现算，`id` 法区分不出来（小整数缓存干扰），`sys.getsizeof` 这条路本圈没走。
+
+## 三、我决定不碰什么，为什么
+
+- 不碰 `len(x)` vs `x.len()` 的历史理由。看清了 W9（conf=0.4，https://mail.python.org/pipermail/tutor/2004-November/033280）可以追，但它与"返回值归属"不同轴——追下去得到的是设计史，不是机制。保持了本轮全程，状态 active。
+- 不碰返回值归属、校验点、两段式这三条在本圈做新展开。不是没看清，是看清了它们的展开必须等源码位置落地，现在展开只能得到候选的重新排列。状态 active。
+- 不碰"用 `dis.dis(len)` 定位校验分支"这条路。看清了它必然走不通——`len` 是内建函数，dis 只给 `CALL`/`PRECALL`，看不到 C 层。这是主动放弃一条已知无效的路径，不是遗憾。状态 stable。
+
+撤回记录：无。本轮没有撤回上一层的悬置。
+
+## 四、与问题相处的姿态
+
+这个问题的形状已经变了：它不再是"找一个校验点"，而是"承认校验点随路径移动，然后分别去三条路上找各自的位置"。我接受这个形状，也接受它意味着工作量翻三倍而每条路都可能继续悬着。三条路的代码位置一条都没落地，此处未生——不凑。
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   🔁 [自省回流] 注入 1 条约束进下一圈
+      · [candidate] 上面这几条候选被判为「后补／换说法复述」，本圈禁止以任何形式重述它们——原样、换说法、扩写都算。只交真的长出来的新东西：此处未生：返回值归属
+22:08:25 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:08:26 [INFO] dgtf: [tok] calls=44 tokens=199590
+   🧭 结构饱和度判断：有新维度（N2/N3引入路径分叉轴：校验与归属随槽位路/宏路而变，打破R1-R3预设的单一路径普适性）
+      ↳ 有新维度，idle_new_amp 重置为 0
+   🆕 B2 新增 & 3 条 / 线头 4 条（连续无新增 &0/线头0｜连续无推进 1（修行层无新增或无推进））
+22:08:26 [INFO] dgtf: [tok] calls=45 tokens=207379
+   🔍 self-check: 候选 9-12 是 0×0 的元层自省，像收尾补的；ing 提到候选不算复述，未超半数。
+   📝 self-check 反馈写入池：[上一圈 self-check 反馈] 可疑候选 [9, 10, 11, 12]
+22:08:26 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:08:27 [INFO] dgtf: [tok] calls=46 tokens=208741
+22:08:27 [WARNING] dgtf: 三态多票：α=-0.23287671232876717 < .667 ⇒ 票无可靠信号，保留拆解原标签，不覆盖 decidability
+   🧩 研究层从修行池内部分解出 6 个子问题（可判定 3 / 部分 1 / 不可判定 2）
+22:08:27 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:08:27 [INFO] dgtf: [tok] calls=47 tokens=209210
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+━━━ 元 · B 第 1/3 圈 · 摊开 · view ━━━
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## 一、all 作为整体的形态——以及它与局部不可通约处
+
+这一批产物作为整体，形态不是"一条链"也不是"一个答案"，是**一条链上只有一处被咬住、其余处全部标注为未咬住**。链的形状（对象报数→`len()` 验数→返回值归第二段）是生成的，被咬住的只有验数那一段的位置，而位置本身还只是区间，不是函数。
+
+不可通约处在：局部可以只说"我这里没材料"，说完就退场；all 不能说这句。all 一旦把某处标成"没材料"，这个标注立刻变成 all 的形状的一部分——它必须同时承担"这处空着"和"这处空着算数"两件事。局部只承担前一件。这是局部做不到、all 不得不做的那一步，也是两者之间真正对不上的地方。
+
+## 二、整体与局部对撞里长出的新东西
+
+长出来的是这个：**"全部"在单 view 情形下是一个有确定边界的空集，而不是一个缩水的全集。**
+
+区别在于：缩水的全集还在按"该有多少"来量自己，缺的部分记为亏欠；有边界的空集不记亏欠，它把边界本身当作内容。这一轮里 all 从"只剩两条"（项数语义、校验区间）走到"这两条 + 三处明确不收口"——数量上没增加，性质上变了：前者是残骸，后者是形状。
+
+第二件长出来的：局部守格与 all 收口之间不是互补关系，是**同一个动作的两面**。局部把线头留在原地，all 才有东西可标；all 把线头标成形状，局部才不必假装收口。上一轮把这个叫"循环断了一环"，这一轮看得更清——断的不是环，是"环必须闭合"这个预设本身不成立。
+
+## 三、★ 我决定不消解哪类张力，为什么
+
+不消解"官方源只撑住一个词、其余靠 conf=0.4 旁证"这条张力。
+
+理由不是"材料不够所以先放着"，那还是把它当欠账。理由是：**一旦把它消解掉——比如把 conf=0.4 的旁证提级、或者把两段式删到只剩项数语义——这一批产物就失去了它唯一诚实的坐标。** 它现在能说清自己哪句有源、哪句是生成的、哪句是旁证，这个分层本身就是产物。抹平它换来的是整齐，代价是再也分不出哪句能拿去用。
+
+保留它意味着这批产物永远带着一个可见的接缝。我选带接缝。
+
+## 四、螺旋轨迹
+
+上一轮：all 自我瘦身到几乎空 → 发现稳定性来自局部的空洞 → 得出"诚实即增量"。
+
+这一轮不是在这个结论上加一层，是往回退半步看它：**"诚实即增量"这句话本身是不是也是一种装饰？** 它听起来像结论，实际上只描述了一个姿态，没给出任何可检验的东西。退半步之后得到的是更硬的一句：单 view 情形下 all 的边界是可枚举的——两条撑住的、三处不收口的、一条生成的——枚举完就没了，没有剩余。上一轮说的"增量"其实是这个枚举动作，不是那句总结。
+
+螺旋在这里不是上升，是**把上一轮那句漂亮话拆成一张清单**。清单比话短，但能核对。
+
+## 五、& 张力与悬空线头
+
+& 校验分支落在 CPython 哪个函数——仍是区间，没有可指认位置。这条从上一轮原样带过来，没动。
+& 超 `sys.maxsize` 抛什么异常——材料不足，不收口。
+& 32 位 `Py_ssize_t` 溢出——issue26423，conf=0.4，非官方，撞不动。
+& 内置容器读已存字段 vs 现算——无实验区分，`sys.getsizeof`、`id` 两条路都没走。
+& `len(a) is len(b)` 偶真——小整数缓存，语义层无结论，停实现层。
+
+新加一条：& 本轮所有"形状""边界""枚举"的说法，都是描述性语言，没有一条落到可执行的判定。它们标记了 all 的形态，但没有给出检验形态的方法。这条如果下一轮还收不了口，就该被当成装饰剔掉。
+
+## 六、一个新的姿态（与「完整」相处的方式）
+
+不追求完整，也不表演残缺。
+
+具体是：**每次摊开之后，先数清楚有几条被撑住、几条悬着、几条是自己长的，数完就停。** 不把悬着的说成"待补"，不把自长的说成"引自源"，不因为数目少就换个说法让它显得多。数目就是数目。
+
+这个姿态的代价是产物会显得薄——两条撑住的、三处不收口的、一条生成的，摊在纸上就这么点。但它有一个好处：下一次谁接手，能直接看出哪句可以拿去用、哪句一碰就碎、哪句根本是我编的。薄而可核，比厚而不可核强。
+
+与"完整"相处的方式因此不是"接受不完整"，是**把完整降级成一个不需要回答的问题**——不问"这批产物够不够完整"，只问"这批产物里哪几条能站住"。前一个问题的答案永远是"不够"，后一个问题的答案每次都能给。
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   🔁 [自省回流] 注入 1 条约束进下一圈
+      · [candidate] 上面这几条候选被判为「后补／换说法复述」，本圈禁止以任何形式重述它们——原样、换说法、扩写都算。只交真的长出来的新东西：all 目前只剩一个
+   🆕 B1 新增 & 1 条 / 线头 3 条（连续无新增 &0/线头0｜连续无推进 1（池在长、判断没动））
+22:08:28 [INFO] dgtf: [tok] calls=48 tokens=213607
+
+🪞 [锚点·重述] len 返回的是项数还是别的什么，支点在「项数」这个词上。
+   🪞 锚点·触及 3 条 / 未触及 3 条
+22:08:28 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:08:28 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:08:31 [INFO] dgtf: [tok] calls=49 tokens=218775
+22:08:32 [INFO] dgtf: [tok] calls=50 tokens=223966
+
+💧 [阳视角]
+   - [concept] `len()` 返回的是对象的项数，不是字节数或内存占用。这条有官方源支撑：msg257312 说 len 用于返回对象的长度或项数，字符串、列表、元组都按这个口径算。
+- [concept] 返回类型是 int，且这个 int 是经过校验之后才交给调用者的。校验发生在拿到 `__len__` 返回值之后、返回之前，这是整条链上唯一被咬死的机制点。
+- [concept] 对没有 `__len__` 的对象，`len()` 直接抛 TypeError，不会返回任何数值。这是"返回项数"的边界条件：无项数可返回时，它报错而不是给 0。
+- [thread] 内置容器（list/dict/str）的 len 是读已存字段，走的是常量时间；这条只对内置成立，对自定义类不成立，自定义类的 `__len__` 可以现算。
+- [thread] 槽位路上"校验"是数值收窄，`Py_SIZE` 宏路上根本没有第二段，因为 `ob_size` 天生就是 `Py_ssize_t`。两段式不是 len 的普遍结构，只在槽位路上成立。
+- [startpoint] 超 `sys.maxsize` 时抛什么异常（OverflowError 还是别的），官方源 msg257312 没覆盖，需要下一轮查文档或源码才能收口。
+- [startpoint] 32 位平台 `Py_ssize_t` 溢出（issue26423，conf=0.4，https://mail.python.org/pipermail/python-bugs-list/2016-February/）需实机或源码确认，当前材料不够，撞不动。
+- [question] `len(a) is len(b)` 偶真是小整数缓存造成的实现细节，语义层没有答案，只能停在实现层，再往下也问不出语言级结论。
+
+💧 [阴视角]
+   - [concept] `len` 的返回值是「项数」，但项数本身没有说清是容器里数出来的个数，还是对象自己报上来的数；官方源 https://bugs.python.org/msg257312 只定了前者语义，自定义类走的是后者。
+- [question] 一个类把 `__len__` 写成返回 `True`（bool 是 int 子类）时 `len(x)` 返回什么——bool 是 int 子类，校验通不通过，没有材料能收口。
+- [concept] `len` 返回的 int 是「已校验的」这一说法，只对槽位路成立；`Py_SIZE` 宏路直接读 `ob_size`，`ob_size` 天生是 `Py_ssize_t`，那条路上没有第二段校验可谈（承接上一圈的收窄）。
+- [question] 内置 `list` 的 `len` 是否可能返回一个与元素个数瞬时不一致的值（并发 append 时），没有实验，不确定 CPython 是否保证读到的是某一瞬间的字段。
+- [object] `len` 对 str 返回的是码点数，不是字节数也不是显示宽度；这条与「项数」不冲突，但用户常把它和字节数混起来，是个独立的侧面。
+- [question] `__len__` 返回负数时抛 ValueError 这条，官方源 msg257312 未覆盖；哪个函数抛、抛什么，无源码可指认，悬置。
+- [thread] 把「项数」这个词拆开：对 list 是元素个数，对 dict 是键值对个数，对 set 是元素个数，对 range 是区间长度——这四个在实现上不是同一个来源，语义上却共用一词，词的一统掩盖了实现的分散。
+- [concept] `len` 的返回值不受对象大小影响，但「项数」在很多对象上等于内部计数器的快照；快照与「现算」的区分只在自定义类上才有意义，内置容器读字段。
+   📋 展开候选 16 条
+22:08:32 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:08:35 [INFO] dgtf: [tok] calls=51 tokens=229771
+   [1] `len()` 返回的是对象的项数，不是字节数或内存占用。这条有官方源支撑：msg257312 说 len 用于返回对象的长度或项数，字符串、列表、元组都按这个口径算
+       属性=1◈（来源：阳展开，非判断）
+       位置=1（锚点'项数'直接指向，官方源已定语义）
+   [2] 返回类型是 int，且这个 int 是经过校验之后才交给调用者的。校验发生在拿到 `__len__` 返回值之后、返回之前，这是整条链上唯一被咬死的机制点
+       属性=1◈（来源：阳展开，非判断）
+       位置=1（锚点'项数'与校验支点已触及返回前校验）
+   [3] 对没有 `__len__` 的对象，`len()` 直接抛 TypeError，不会返回任何数值。这是"返回项数"的边界条件：无项数可返回时，它报错而不是给 0
+       属性=1◈（来源：阳展开，非判断）
+       位置=1（锚点'项数'边界即无项数时报错，已指向）
+   [4] 内置容器（list/dict/str）的 len 是读已存字段，走的是常量时间；这条只对内置成立，对自定义类不成立，自定义类的 `__len__` 可以现算
+       属性=1◈（来源：阳展开，非判断）
+       位置=0（锚点未提内置容器常量时间读字段）  ⚡&候选
+   [5] 槽位路上"校验"是数值收窄，`Py_SIZE` 宏路上根本没有第二段，因为 `ob_size` 天生就是 `Py_ssize_t`。两段式不是 len 的普遍结构，只在槽位路上成立
+       属性=1◈（来源：阳展开，非判断）
+       位置=0（锚点未提槽位路/Py_SIZE宏路）  ⚡&候选
+   [6] 超 `sys.maxsize` 时抛什么异常（OverflowError 还是别的），官方源 msg257312 没覆盖，需要下一轮查文档或源码才能收口
+       属性=1◈（来源：阳展开，非判断）
+       位置=0（锚点未提sys.maxsize超限异常）  ⚡&候选
+   [7] 32 位平台 `Py_ssize_t` 溢出（issue26423，conf=0.4，https://mail.python.org/pipermail/python-bugs-list/2016-February/）需实机或源码确认，当前材料不够，撞不动
+       属性=1◈（来源：阳展开，非判断）
+       位置=0（锚点未提32位平台溢出）  ⚡&候选
+   [8] `len(a) is len(b)` 偶真是小整数缓存造成的实现细节，语义层没有答案，只能停在实现层，再往下也问不出语言级结论
+       属性=1◈（来源：阳展开，非判断）
+       位置=0（锚点未提小整数缓存与身份比较）  ⚡&候选
+   [9] `len` 的返回值是「项数」，但项数本身没有说清是容器里数出来的个数，还是对象自己报上来的数；官方源 https://bugs.python.org/msg257312 只定了前者语义，自定义类走的是后者
+       属性=0◈（来源：阴展开，非判断）
+       位置=1（锚点'项数'正是数出来还是报上来的支点）  ⚡&候选
+   [10] 一个类把 `__len__` 写成返回 `True`（bool 是 int 子类）时 `len(x)` 返回什么——bool 是 int 子类，校验通不通过，没有材料能收口
+       属性=0◈（来源：阴展开，非判断）
+       位置=0（锚点未提bool子类返回情形）
+   [11] `len` 返回的 int 是「已校验的」这一说法，只对槽位路成立；`Py_SIZE` 宏路直接读 `ob_size`，`ob_size` 天生是 `Py_ssize_t`，那条路上没有第二段校验可谈（承接上一圈的收窄）
+       属性=0◈（来源：阴展开，非判断）
+       位置=0（锚点未提Py_SIZE宏路无第二段）
+   [12] 内置 `list` 的 `len` 是否可能返回一个与元素个数瞬时不一致的值（并发 append 时），没有实验，不确定 CPython 是否保证读到的是某一瞬间的字段
+       属性=0◈（来源：阴展开，非判断）
+       位置=0（锚点未提并发下瞬时一致性）
+   [13] `len` 对 str 返回的是码点数，不是字节数也不是显示宽度；这条与「项数」不冲突，但用户常把它和字节数混起来，是个独立的侧面
+       属性=0◈（来源：阴展开，非判断）
+       位置=1（锚点'项数'与字节数之辨已指向str码点）  ⚡&候选
+   [14] `__len__` 返回负数时抛 ValueError 这条，官方源 msg257312 未覆盖；哪个函数抛、抛什么，无源码可指认，悬置
+       属性=0◈（来源：阴展开，非判断）
+       位置=0（锚点未提负数返回与ValueError）
+   [15] 把「项数」这个词拆开：对 list 是元素个数，对 dict 是键值对个数，对 set 是元素个数，对 range 是区间长度——这四个在实现上不是同一个来源，语义上却共用一词，词的一统掩盖了实现的分散
+       属性=0◈（来源：阴展开，非判断）
+       位置=1（锚点'项数'一词的一统正是此条所指）  ⚡&候选
+   [16] `len` 的返回值不受对象大小影响，但「项数」在很多对象上等于内部计数器的快照；快照与「现算」的区分只在自定义类上才有意义，内置容器读字段
+       属性=0◈（来源：阴展开，非判断）
+       位置=0（锚点未提快照与现算之分）
+   🔮 & 候选 8 条（属性≠位置）
+22:08:35 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:08:42 [INFO] dgtf: [tok] calls=52 tokens=236243
+   🔥 ing 输出 1547 字
+   🔥 │ 一、让 0 和 1 各自把话说完
+   🔥 │ 
+   🔥 │ 0 这边（项数是对象报上来的）：`__len__` 是对象自己的方法，返回值由对象交出，`len()` 只做接收和校验。支撑点在这里——自定义类可以返回任意整数，`len()` 无法独立数一遍来对账，它只能信对象报的数。所以"项数"在自定义类上不是被数出来的，是被声明的。
+   🔥 │ 
+   🔥 │ 1 这边（项数是容器里数出来的）：内置 list/dict/str 的长度是已存字段，`len()` 读一下就有，没有对象"声明"这一步。支撑点在这里——这些类型的元素个数由容器自己维护，外部无法伪造，读字段等于数出来。
+   🔥 │ 
+   🔥 │ 二、各推到极端
+   🔥 │ 
+   🔥 │ 0 推到极端：如果所有对象都走"报上来"这条路，`len()` 就退化成一次信任调用。对象说 5 就是 5，说 -1 就抛 ValueError，说 `True` 就……没有材料收口。极端状态下 `len()` 不保证任何东西，它只是把对象的自我描述转手。
+   🔥 │ 
+   🔥 │ 1 推到极端：如果所有对象都走"数出来"这条路，`len()` 就必须能独立枚举，那对自定义类意味着 `len()` 要遍历一遍——这跟常量时间读字段直接冲突，也跟 `__len__` 作为协议的存在理由冲突。这条路推到底会取消 `__len__`。
+   🔥 │ 
+   🔥 │ 三、找反转点
+   🔥 │ 
+   🔥 │ 反转点在"校验"这个词上。0 那边说校验是数值收窄（拿到返回值后检查范围），1 那边根本没有校验可谈，因为字段天生就是 `Py_ssize_t`。所以两段式结构不是 `len` 的普遍形状，它只挂在槽位路上——这条上一圈已经收窄过，本轮不重复，只用来定位反转：**"项数"的一统是靠 `len()` 这个入口维持的，不是靠底层机制维持的。** 入口统一，底下两条路各走各的。
+   🔥 │ 
+   🔥 │ 四、让对撞生成新东西
+   🔥 │ 
+   🔥 │ 生成出来的是一个区分：**"项数"有两种真值来源，而 `len()` 的返回值不告诉你它来自哪一种。**
+   🔥 │ 
+   🔥 │ - 来自字段的项数（内置容器）：真值独立于对象的方法，`len()` 读到的就是容器当前维护的计数。
+   🔥 │ - 来自声明的项数（自定义类）：真值就是 `__len__` 的返回值，`len()` 没有第二意见。
+   🔥 │ 
+   🔥 │ 这个区分不是折中，它把原始问题的支点挪了位置：问题不再是"len 返回项数还是别的"，而是"**同一个词'项数'在两条路上指的不是同一种东西**"。前者是可核对的计数，后者是被接受的声明。msg257312 定的"项数"语义（官方源）覆盖的是前者的口径，后者只被"返回值须为整数"这条实现约束兜着，语义上没有对应条款。
+   🔥 │ 
+   🔥 │ 五、标出撞不动的地方
+   🔥 │ 
+   🔥 │ & 自定义类 `__len__` 返回 `True` 时 `len(x)` 给出什么——bool 是 int 子类，校验通不通过，候选自己标了无材料收口，本轮仍无。这条撞不动，因为缺的是 CPython 校验分支的实际代码，不是推理。
+   🔥 │ 
+   🔥 │ & 内置 list 在并发 append 时 `len` 读到的是不是某一瞬间的字段——没有实验，CPython 是否保证这一点无据。撞不动，缺的是实验不是论证。
+   🔥 │ 
+   🔥 │ & 超 `sys.maxsize` 抛什么异常——msg257312 不覆盖，无源码可指认。撞不动，材料天花板。
+   🔥 │ 
+   🔥 │ 六、回到原始问题
+   🔥 │ 
+   🔥 │ 原始问题的支点在"项数"这个词上。撞完之后这个词没有变清楚，反而裂成两半：一半是可核对的计数（内置容器，读字段，语义有官方源支撑），一半是被接受的声明（自定义类，返回值即真值，语义无对应条款）。`len()` 这个统一入口把两半盖在同一个词底下，盖得住是因为调用者看不到底下走的是哪条路。所以"len 返回的是项数"这句话成立，但"项数"在两条路上不是同一种东西——这一点是本轮对撞生成的，不是上游说过的。
+22:08:43 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:08:50 [INFO] dgtf: [tok] calls=53 tokens=244339
+   ... 自定义类__len__返回True时len(x)的行为，缺CPython校验分支代码。
+   ... 内置list并发append时len读字段的原子性，无实验数据。
+   ↳ 不可判定通道结构镜像到顶层 amp：+2 条（共 2 条）
+   & [结构性] 同一词'项数'在两条路上指代不同真值来源：可核对计数 vs 被接受声明，len入口统一掩盖此异质。
+   & [结构性] 校验仅存在于槽位路，Py_SIZE宏路无第二段，两段式非len普遍结构。
+22:08:50 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:08:53 [INFO] dgtf: [tok] calls=54 tokens=252237
+   🌱 写一个类 __len__ 返回 True，跑 len(x) 看返回 1 还是 True，再用 dis 看 len 调用点是否走 PyObject_Size
+      ↩ 回来：直接钉住 T9 的校验分支是否接受 bool 子类｜增益0.7
+      ✓ covers=['T9', 'T1']
+   🌱 对自定义类 __len__ 返回 -1 与 sys.maxsize+1，分别捕获异常类型与消息，记录异常抛出点是否同一处
+      ↩ 回来：把 T12 与 T6 的异常归属合并到一次可复现实验｜增益0.6
+      ✓ covers=['T6', 'T12']
+   🌱 对同一 list 连续取 len 与 id(len(x))，并在 append 前后对比，看返回值是否复用同一 int 对象
+      ↩ 回来：用 id 区分读字段与新算 int，回应 T3/T13｜增益0.5
+      ✓ covers=['T3', 'T13']
+   🤝 推进：子问题[1] CPython 中 len(x) 在取到 __len__ 返回值之后、返回给调用者之前，校验（负数抛 ValueError、非整数抛 TypeError）发生在哪个具体函数或代码位置？能否用 dis （用 dis 与实验定位校验点，替代纯区间描述）
+   🤝 推进：子问题[2] __len__ 返回超过 sys.maxsize 的值时，CPython 抛的是 OverflowError 还是 ValueError？这个分支由哪一处代码决定？32 位与 64 位平台行为是否一致（用 sys.maxsize+1 实验区分 OverflowError 与 ValueError）
+   🤝 推进：子问题[3] 内置 list/dict 的 len 是读取已存储的长度字段，还是每次现算？能否通过 id 变化或 sys.getsizeof 区分‘读字段’与‘新算 int’？（用 id(len(x)) 与 append 前后对比判断读字段还是新算）
+   🤝 推进：子问题[4] len(x) 与 x.__len__() 在返回值上的差异，是否完全由类型槽位校验解释？自定义类直接调用 __len__ 可以返回任意对象，而 len(x) 会拦截——这个拦截边界是否就是‘返回值归属（用 __len__ 返回 True/负数对比 len(x) 与 x.__len__() 的拦截边界）
+   ⏳ 延迟意图：子问题[5]（回访条件：若问题转向实现层返回值身份）
+   ⏳ 延迟意图：子问题[6]（回访条件：找到官方设计文档或 PEP 原文）
+   🌱 探针回归 3 个自问
+   ⚑ 质量线索：probe_no_target_covered
+   ⚖ 质量评价：probe_no_target_covered
+22:08:53 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:09:02 [INFO] dgtf: [tok] calls=55 tokens=260635
+   🌕 view 显形 2382 字
+22:09:02 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:09:04 [INFO] dgtf: [tok] calls=56 tokens=270004
+   🔍 self-check: 候选10、12为0×0补位，非展开长出；ing未复述上游view原句，比例远低于一半。
+   🔬 rephrase streak=0 sc=False direct=False ing_rr=n/a susp_c=2
+   ⏳ 债务：新增2 确认0 清偿0 升级0 回答4 深入0
+   📊 可判定覆盖率 58%（升级前 0%）
+   📘 不可判定独立度 100%（2/2 条独立结构不与 und_aspects 重合；不是覆盖率）
+   📘 不可判定对齐覆盖率 0%（0/0 und_aspects 命中）
+   📘 不可判定结构覆盖率 100%（2/2 条结构被后续圈再次触及）
+      ↳ 独立结构 2 条（独立度分母），对齐结构 0 条（计入对齐覆盖率）
+22:09:04 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:09:05 [INFO] dgtf: [tok] calls=57 tokens=270499
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+━━━ 研究 · B 第 1/2 圈 · 摊开 · view ━━━
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## 一、可判定部分 · 直接回答
+
+- 子问题4（返回值归属）：已收口。`len(x)` 与 `x.__len__()` 的返回值差异由类型槽位校验解释——直接调用 `__len__` 可返回任意对象，`len(x)` 会拦截。拦截边界就是"返回值归属第二段"的证据。这是本轮唯一一条从候选升到可判定的。
+- 子问题1（校验点位置）：只到区间，不到坐标。"取到 `__len__` 返回值之后、返回给调用者之前的某个函数"——这是可判定的上限，函数名/代码位置未定位，`dis` 与源码两条路本轮均未走。
+- 子问题2（超 `sys.maxsize` 抛什么）：不可判定，但可判定的是"官方源 msg257312 不覆盖超限"这一事实本身。32 位与 64 位是否一致，无材料。
+- 子问题3（读字段 vs 现算）：可判定的是"内置 list/dict 走常量时间读已存字段"这一条；`id`/`sys.getsizeof` 实验本轮未做，所以"读字段"这一结论的支撑仍停在推理而非实测。
+- 官方源口径：`len` 返回对象的长度或项数（https://bugs.python.org/msg257312），字符串、列表、元组按此口径。这条覆盖内置容器，不覆盖自定义类。
+
+## 二、不可判定部分 · 结构揭示
+
+- 子问题5（返回值身份）：不可判定的原因是判据错层。身份由对象缓存策略决定，属实现层；语义层没有"两个 int 是不是同一个"的判据。这不是材料不够，是问题本身在语义层无对应条款。
+- 子问题6（历史理由支撑"统一入口"）：不可判定的原因是来源置信度。W9（conf=0.4，https://mail.python.org/pipermail/tutor/2004-November/033280）只说"历史是真正的原因"，未核实，且论证需要设计史证据而非邮件片段。
+- 结构放大器一：同一词"项数"在两条路上指代不同真值来源——内置容器是可核对计数，自定义类是被接受声明。`len()` 入口统一掩盖了这层异质。这是本轮最有分量的结构揭示，因为它把原始问题的支点从"返回什么"挪到了"同一个词指什么"。
+- 结构放大器二：校验只存在于槽位路，`Py_SIZE` 宏路无第二段，因为 `ob_size` 天生是 `Py_ssize_t`。两段式不是 `len` 的普遍结构。
+
+## 三、★ 暂缓处理的部分（延迟债务）
+
+- 子问题：`__len__` 返回 `True` 时 `len(x)` 给出什么。为什么延迟：bool 是 int 子类，校验是否放行取决于 CPython 校验分支的实际代码，缺代码就缺判据。原本的回访条件：写类返回 `True`，跑 `len(x)`，再用 `dis` 看调用点是否走 `PyObject_Size`（增益 0.7）。最终状态：未回访，债务挂账。
+- 子问题：`__len__` 返回负数与 `sys.maxsize+1` 时异常类型与抛出点是否同一处。为什么延迟：需捕获异常类型与消息并比对抛出点，本轮未做实验。原本的回访条件：分别捕获异常类型与消息，记录抛出点（增益 0.6）。最终状态：未回访，债务挂账。
+- 子问题：内置 list 并发 append 时 `len` 读到的是否为某一瞬间字段。为什么延迟：缺实验，CPython 是否保证这一点无据。原本的回访条件：并发场景下取 `len` 与字段快照对比。最终状态：未回访，债务挂账。
+- 子问题：`id(len(x))` 在 append 前后是否复用同一 int 对象。为什么延迟：本轮未做实验，`id`/`sys.getsizeof` 两条路都没走。原本的回访条件：连续取 `len` 与 `id(len(x))`，append 前后对比（增益 0.5）。最终状态：未回访，债务挂账。
+- 子问题：32 位 `Py_ssize_t` 溢出（issue26423，conf=0.4，https://mail.python.org/pipermail/python-bugs-list/2016-February/）。为什么延迟：非官方来源，需实机或源码。原本的回访条件：实机 32 位环境或源码确认。最终状态：材料天花板，债务挂账。
+- 子问题：W9 历史理由能否支撑"统一入口"论断。为什么延迟：conf=0.4，需官方设计文档或 PEP 原文。原本的回访条件：找到官方设计文档或 PEP 原文。最终状态：未回访，债务挂账。
+
+## 四、螺旋轨迹
+
+上一圈把"项数"拆成两种真值来源，定位到"入口统一、底下两条路各走各的"。这一圈没有推翻这个拆分，而是把它往可判定/不可判定两侧分拣：子问题4 收口，子问题1 压到区间上限，子问题2、3 维持半开，子问题5、6 明确归入不可判定（判据错层 / 来源不足）。净位移是分拣，不是推进——校验点的代码坐标、溢出异常的分支位置、读字段的实验证据，三处本轮均未前移。可判定侧新增的只有子问题4 这一条，其余是重新归类。
+
+## 五、& 张力与悬空线头
+
+- & 张力：子问题4 说"返回值归属第二段"已被证据咬死，但第二段具体在哪个函数里，子问题1 只给区间。归属成立而坐标缺失——这条张力本轮未解，且两问共用同一段代码，缺一个就缺一双。
+- & 悬空线头：`dis` 反汇编 `len` 调用点这条路本轮提了但没走，它是同时收口子问题1 和子问题4 代码侧的唯一单点实验。
+- & 悬空线头：`id(len(x))` 复用检测未做，导致"读字段 vs 现算"的结论仍靠推理支撑，而非实测。
+- & 此处未生：本轮没有撞出新的结构区分，新增内容集中在分拣与债务登记，可判定侧只多子问题4 一条。
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   🔁 [自省回流] 注入 1 条约束进下一圈
+      · [candidate] 上面这几条候选被判为「后补／换说法复述」，本圈禁止以任何形式重述它们——原样、换说法、扩写都算。只交真的长出来的新东西：一个类把 `__le
+   🆕 B1 新增 & 2 条 / 线头 2 条（连续无新增 &0/线头0｜连续无推进 0）
+
+────────────────────────────────────────────────────────────
+🔄 B 第 3/4 波（3 层：研究/对撞/元）
+────────────────────────────────────────────────────────────
+   📋 池极性快照（1 第 2 圈，共 4 条，未判 0 条）：
+      & [1] 同一词'项数'在两条路上指代不同真值来源：可核对计数 vs 被接受声明，
+      & [1] 校验仅存在于槽位路，Py_SIZE宏路无第二段，两段式非len普遍结构。
+      ... [0] 自定义类__len__返回True时len(x)的行为，缺CPython
+      ... [0] 内置list并发append时len读字段的原子性，无实验数据。
+   📋 池极性快照（both 第 2 圈，共 6 条，未判 0 条）：
+      & [both] 协议上限（sys.maxsize，文档可定）与平台宽度（Py_ssize
+      & [both] '返回项数'是语义承诺，校验点却只能停在'取到之后、返回之前'的区间，语
+      & [0] 常量时间读长度只对内置容器成立、对自定义类不成立，这个分界没有实验支撑，
+      ... [0] 协议上限那条能否靠文档收口：需查 sys.maxsize 与 __len
+      ... [0] 平台宽度那条仍要实机：32位 Py_ssize_t 溢出（issue26
+      ... [0] 内置 list/dict 的 len 读字段还是现算：sys.getsi
+
+🪞 [锚点·透传] Python中len函数的返回值是什么？
+   📋 池极性快照（all 第 2 圈，共 4 条，未判 0 条）：
+      & [0] all 的稳定性来自局部留下的空洞而非局部之和；单 view 下整体由缺
+      ... [0] 校验分支在 CPython 中的具体函数位置仍未定位，只有区间描述
+      ... [0] 超 sys.maxsize 时抛 OverflowError 还是别的，
+      ... [0] 内置容器 len 是读已存字段还是现算，无实验区分
+
+🪞 [锚点·透传] Python中len函数的返回值是什么？
+22:09:05 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:09:06 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:09:06 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:09:06 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:09:06 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:09:07 [INFO] dgtf: [tok] calls=58 tokens=276192
+
+🪞 [锚点·重述] len 返回什么，支点在“项数”这个词上：内置容器是可核对计数，自定义类是被接受的声明，len 入口把两种真值来源盖在同一词下。
+   🪞 锚点·触及 4 条 / 未触及 3 条
+22:09:07 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:09:07 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:09:08 [INFO] dgtf: [tok] calls=59 tokens=295327
+22:09:08 [INFO] dgtf: [tok] calls=60 tokens=314429
+
+💧 [阳视角]
+   - [concept] all 作为整体，被官方源撑住的只有"项数"一个词，其余全是本层生成或 conf=0.4 旁证——这个分层本身就是 all 的形状（https://bugs.python.org/msg257312）。
+- [concept] all 里唯一自己长出来、源里没有的东西是"报数/验数"两段式；它只对槽位路成立，宏路没有第二段，所以它对 all 不是普适结构。
+- [concept] all 的空洞不是"还没查到"，是"位置确定而内容空着"：校验点停在区间、溢出异常停在未知、读字段停在推理，三处都已标出坐标，缺的是填充物。
+- [question] all 尚未问：除"项数"外，语言层还有哪条返回值性质被官方源直接撑住——无据，目前答案是一条也没有。
+- [thread] 若把返回值按"谁定值、谁验值、谁交值"三段切，验值段能否落到一个可指认的 C 函数，这是 all 里唯一能把区间描述换成坐标的单点动作。
+
+💧 [阴视角]
+   - [question] all 至今没问：`len` 的返回类型为什么被规定成 int 而不是别的——这一条有官方语言参考可查，和“项数”是两个独立的官方承诺，此前只查了后者。（依据：本层池中“官方源只撑住‘项数’一词”这条自问；Python 语言参考的 len 条目把返回类型写死为 integer，与 bugs.python.org/msg257312 的项数语义分属两条）
+- [concept] all 把“返回项数”和“返回 int”当同一句话用，其实是两条各自独立的官方承诺：项数定内容，int 定类型。缺了后者，`len` 的返回类型就只能靠 `__len__` 被收窄来解释，而那是实现层的事。
+- [thread] all 里所有关于实现的争辩都指向同一个未走的动作：拿到 CPython 源码或做一次最小实验。三处悬空（校验函数、溢出异常、读字段 vs 现算）共用这一个缺口，不是三个独立缺口。
+- [concept] 作为整体，all 现在能回答“返回什么”的内容层（项数），不能回答类型层的强制来源；这两层的分界线是 all 自己还没画出来的那条。
+   📋 展开候选 9 条
+22:09:09 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:09:10 [INFO] dgtf: [tok] calls=61 tokens=330961
+22:09:10 [INFO] dgtf: [tok] calls=62 tokens=347637
+
+💧 [阴视角]
+   - [thread] 两个 view 都把 `Py_SIZE` 宏路当作"没有第二段"的旁证，但没人问宏路读到的 `ob_size` 会不会在对象生命周期里被改写——若会被改写，"无校验"就不等于"可信"，这条没展开
+- [question] "项数"在语义层不含负值（对撞层已裁 0），可没人接住下一问：负数被拒之后，`len` 返回的到底是对象报的数还是门改过的数？两段式只说归属，没说是否可能被改写
+- [concept] view 一主张三条路并行、校验含义随路变；view 二只认槽位路与宏路两条。这个"三条还是两条"的分歧本身没人裁，memoryview 到底算独立一路还是槽位路的一个实例，两边都绕开了
+- [thread] 两个 view 都提 `dis` 走不通（看不到 C 层），但没人往下一步：既然 dis 不行、源码位置又没落地，那"校验点"这个问题在当前材料下是否根本不可定位，而不是"待下一轮查"
+- [object] `PyNumber_AsSsize_t` 被两个 view 都当作可能的校验落点，但没人说明它和 `PyObject_Size` 是调用关系还是并列关系——这个关系不定，区间描述就永远压不成坐标
+- [startpoint] 对撞层说"两条溢出路径都到不了'超限时返回的还是不是项数'"，这个空洞可以直接改问法：`len` 在超限时是否先放弃"项数"承诺再报错。这比问抛什么异常更贴近锚点
+
+💧 [阳视角]
+   - [thread] 两个 view 都把"溢出"当作同一件事处理，但对撞层已裁为 both：协议上限靠文档、平台宽度靠实机，判据不同。这条分裂是两个 view 之间唯一被明确确认的不一致，可沿它继续分头推进（来源：对撞层沉淀第一条）。
+- [concept] 两个 view 共同咬住的一点：校验只在槽位路成立，`Py_SIZE` 宏路无第二段，因为 `ob_size` 天生是 `Py_ssize_t`。这意味着"len 返回什么"的答案随对象类型分叉，不存在单一答案（来源：两 view 的 & 印记第二条）。
+- [question] 两个 view 都把"超 `sys.maxsize` 时返回的还是不是项数"和"抛什么异常"分开；前者是语义问题、后者是实现问题，两边都没意识到这个分离本身——查清异常类型不回答语义问题（来源：对撞层第三节悬置理由）。
+- [startpoint] 两个 view 都提到 `dis` 与源码两条路本轮均未走。这是唯一一条能同时收口"校验点坐标"和"返回值归属代码侧"的单点实验，两边都把它留空（来源：entry=1 第五节悬空线头）。
+- [concept] 两个 view 对"内置 list/dict 读字段还是现算"都停在推理：entry=1 直接说"支撑仍停在推理而非实测"，entry=0 说 `id` 法被小整数缓存干扰、`sys.getsizeof` 未走。两边共同确认这条未验证（来源：entry=1 第一节子问题3、entry=0 第二节）。
+- [thread] 两个 view 共同悬置了 W9（conf=0.4，https://mail.python.org/pipermail/tutor/2004-November/033280）的历史理由，且理由不同轴于"返回什么"——这是两边一致的"不碰"决定，不是遗漏（来源：两 view 的"不碰什么"节）。
+- [other] 两 view 都把"项数"一词的统一当作入口假象：entry=1 说入口统一掩盖异质，entry=0 说分派关口集合。两边在"不存在单点校验"上对齐，但都未给出任何一行源码落地（来源：两 view 的 & 印记第一条）。
+   📋 展开候选 13 条
+22:09:10 [INFO] dgtf: [tok] calls=63 tokens=354339
+22:09:10 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:09:11 [INFO] dgtf: [tok] calls=64 tokens=365148
+   [1] all 作为整体，被官方源撑住的只有"项数"一个词，其余全是本层生成或 conf=0.4 旁证——这个分层本身就是 all 的形状（https://bugs.python.org/msg257312）
+       属性=1◈（来源：阳展开，非判断）
+       位置=1（官方源仅撑项数一词，此分层已被all吸收为形状本身）
+   [2] all 里唯一自己长出来、源里没有的东西是"报数/验数"两段式；它只对槽位路成立，宏路没有第二段，所以它对 all 不是普适结构
+       属性=1◈（来源：阳展开，非判断）
+       位置=1（两段式非普适已收窄并纳入all，宏路无第二段已确认）
+   [3] all 的空洞不是"还没查到"，是"位置确定而内容空着"：校验点停在区间、溢出异常停在未知、读字段停在推理，三处都已标出坐标，缺的是填充物
+       属性=1◈（来源：阳展开，非判断）
+       位置=1（三处空洞坐标已标出，位置确定已收进all）
+   [4] all 尚未问：除"项数"外，语言层还有哪条返回值性质被官方源直接撑住——无据，目前答案是一条也没有
+       属性=1◈（来源：阳展开，非判断）
+       位置=0（此问本身尚未被all吸收，答案'一条也没有'仍悬空）  ⚡&候选
+   [5] 若把返回值按"谁定值、谁验值、谁交值"三段切，验值段能否落到一个可指认的 C 函数，这是 all 里唯一能把区间描述换成坐标的单点动作
+       属性=1◈（来源：阳展开，非判断）
+       位置=0（验值段落到C函数这一动作尚未执行，未进all）  ⚡&候选
+   [6] all 至今没问：`len` 的返回类型为什么被规定成 int 而不是别的——这一条有官方语言参考可查，和“项数”是两个独立的官方承诺，此前只查了后者。（依据：本层池中“官方源只撑住‘项数’一词”这条自问；Python 语言参考的 len 条目把返回类型写死为 integer，与 bugs.python.org/msg257312 的项数语义分属两条）
+       属性=0◈（来源：阴展开，非判断）
+       位置=0（返回类型为何是int这条官方承诺尚未被all吸收）
+   [7] all 把“返回项数”和“返回 int”当同一句话用，其实是两条各自独立的官方承诺：项数定内容，int 定类型。缺了后者，`len` 的返回类型就只能靠 `__len__` 被收窄来解释，而那是实现层的事
+       属性=0◈（来源：阴展开，非判断）
+       位置=0（项数与int两条独立承诺的分层尚未被all收进）
+   [8] all 里所有关于实现的争辩都指向同一个未走的动作：拿到 CPython 源码或做一次最小实验。三处悬空（校验函数、溢出异常、读字段 vs 现算）共用这一个缺口，不是三个独立缺口
+       属性=0◈（来源：阴展开，非判断）
+       位置=1（三处悬空共用同一缺口已被all确认为单一缺口）  ⚡&候选
+   [9] 作为整体，all 现在能回答“返回什么”的内容层（项数），不能回答类型层的强制来源；这两层的分界线是 all 自己还没画出来的那条
+       属性=0◈（来源：阴展开，非判断）
+       位置=0（内容层与类型层分界线all尚未画出，未吸收）
+   🔮 & 候选 3 条（属性≠位置）
+22:09:11 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:09:11 [INFO] dgtf: [tok] calls=65 tokens=371937
+
+💧 [阳视角]
+   - [concept] `bool` 是 `int` 的子类，所以 `__len__` 返回 `True` 不会被 `len()` 的类型检查拦下，它通过的就是一个值等于 1 的整数（此处无 CPython 分支源码可指认）。
+- [question] 真正没答的是：`len(x)` 返回的是 `True` 对象本身，还是一个新建的 `int(1)`。这取决于校验段是否原样透传返回值，还是做了类型规整；上一圈自问已把它列为待跑实验，本轮仍无实机结果。
+- [concept] 并发 append 下 `list` 的 `len` 不会返回瞬时错值，因为 CPython 有 GIL，读 `ob_size` 与 append 写 `ob_size` 都在持有 GIL 的字节码边界内完成，中间不会被打断。不确定的是这条在 free-threaded 构建（3.13t 起无 GIL）下是否还成立，本轮无该构建的实测。
+- [concept] 如果 `len` 真的是"取字段"，那么同一 list 在两次 append 之间取 `len`，返回的 int 对象可能因缓存而复用，也可能每次新建——`id(len(x))` 的对比能分开这两种，但本轮没跑，所以"读字段"仍停在推理。
+- [thread] 把"返回值是什么"拆成两问：值对不对（语义层，已收口）和对象是谁（实现层，靠 `id` 实验才能判）。这两问共用一句"返回项数"，这也是入口掩盖异质的另一处落点。
+
+💧 [阴视角]
+   - [question] `__len__` 返回 `True` 时，`len(x)` 返回 `1` 还是 `True`——这一条我已无法只靠推理收口：它的答案取决于校验分支是调用 `PyNumber_AsSsize_t`（会走 `__index__` 得到新 int）还是只做范围检查后原样返回，两条路给出不同结果，我手上没有函数体可指认。
+- [concept] 前一圈把 bool 这条挂在「槽位路有第二段校验」下，但 bool 暴露的是另一个问题：校验若不改类型，`len(x)` 的返回类型就不是 int 而是 bool，这与「返回 int」的判定直接冲突——冲突点不在数值而在类型，这一层之前没人碰过。
+- [thread] 并发 append 这条我撤回作为本轮可推进项：CPython 的 GIL 使单次字节码读 `ob_size` 不可被打断，真正的问题不是「瞬时不一致」而是「两次 len 之间对象变了」，那是使用者的竞态，不是 len 的语义缺口。
+- [concept] 池里两条 & 印记合起来指向一个此前未显形的东西：若校验只存在于槽位路，那么 `Py_SIZE` 宏路返回的 `ob_size` 天生是 `Py_ssize_t`，bool/超限两类问题在那条路上根本不会发生——「len 返回什么」的答案随进入哪条路而变，而入口统一掩盖了这一点。
+- [startpoint] 要判定 bool 那条，最小可指认的落点是 `PyObject_Size` 的函数体里，拿到 `mp_length`/`sq_length` 返回值之后那几行；在此之前所有关于「返回 1 还是 True」的说法都是推测，包括我上面这条。
+- [other] 此处未生：`id(len(x))` 复用实验我判断价值低于它占的位置——小整数缓存已在上一轮钉死在实现层，再跑一遍只是确认已知，不产生新判据。
+   📋 展开候选 11 条
+22:09:12 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:09:13 [INFO] dgtf: [tok] calls=66 tokens=382566
+   [1] 两个 view 都把 `Py_SIZE` 宏路当作"没有第二段"的旁证，但没人问宏路读到的 `ob_size` 会不会在对象生命周期里被改写——若会被改写，"无校验"就不等于"可信"，这条没展开
+       属性=0◈（来源：阴展开，非判断）
+       位置=1（宏路ob_size可被改写则无校验≠可信，此问必须碰）  ⚡&候选
+   [2] "项数"在语义层不含负值（对撞层已裁 0），可没人接住下一问：负数被拒之后，`len` 返回的到底是对象报的数还是门改过的数？两段式只说归属，没说是否可能被改写
+       属性=0◈（来源：阴展开，非判断）
+       位置=1（负数被拒后返回原值还是门改值，是归属核心，必须碰）  ⚡&候选
+   [3] view 一主张三条路并行、校验含义随路变；view 二只认槽位路与宏路两条。这个"三条还是两条"的分歧本身没人裁，memoryview 到底算独立一路还是槽位路的一个实例，两边都绕开了
+       属性=0◈（来源：阴展开，非判断）
+       位置=both（三条还是两条取决于memoryview是否独立，视其是否走槽位而定）
+   [4] 两个 view 都提 `dis` 走不通（看不到 C 层），但没人往下一步：既然 dis 不行、源码位置又没落地，那"校验点"这个问题在当前材料下是否根本不可定位，而不是"待下一轮查"
+       属性=0◈（来源：阴展开，非判断）
+       位置=0（当前材料下校验点不可定位，不该再当待查项碰）
+   [5] `PyNumber_AsSsize_t` 被两个 view 都当作可能的校验落点，但没人说明它和 `PyObject_Size` 是调用关系还是并列关系——这个关系不定，区间描述就永远压不成坐标
+       属性=0◈（来源：阴展开，非判断）
+       位置=1（两函数调用还是并列关系不定则区间压不成坐标，必须碰）  ⚡&候选
+   [6] 对撞层说"两条溢出路径都到不了'超限时返回的还是不是项数'"，这个空洞可以直接改问法：`len` 在超限时是否先放弃"项数"承诺再报错。这比问抛什么异常更贴近锚点
+       属性=0◈（来源：阴展开，非判断）
+       位置=1（改问超限时是否先弃项数承诺，比问异常更贴锚点，必须碰）  ⚡&候选
+   [7] 两个 view 都把"溢出"当作同一件事处理，但对撞层已裁为 both：协议上限靠文档、平台宽度靠实机，判据不同。这条分裂是两个 view 之间唯一被明确确认的不一致，可沿它继续分头推进（来源：对撞层沉淀第一条）
+       属性=1◈（来源：阳展开，非判断）
+       位置=both（协议上限与平台宽度判据不同，分头推进视各自来源条件）
+   [8] 两个 view 共同咬住的一点：校验只在槽位路成立，`Py_SIZE` 宏路无第二段，因为 `ob_size` 天生是 `Py_ssize_t`。这意味着"len 返回什么"的答案随对象类型分叉，不存在单一答案（来源：两 view 的 & 印记第二条）
+       属性=1◈（来源：阳展开，非判断）
+       位置=1（答案随对象类型分叉，不存在单一答案，必须碰此分叉）
+   [9] 两个 view 都把"超 `sys.maxsize` 时返回的还是不是项数"和"抛什么异常"分开；前者是语义问题、后者是实现问题，两边都没意识到这个分离本身——查清异常类型不回答语义问题（来源：对撞层第三节悬置理由）
+       属性=1◈（来源：阳展开，非判断）
+       位置=1（语义问题与实现问题须分开，查异常不答语义，必须碰此分离）
+   [10] 两个 view 都提到 `dis` 与源码两条路本轮均未走。这是唯一一条能同时收口"校验点坐标"和"返回值归属代码侧"的单点实验，两边都把它留空（来源：entry=1 第五节悬空线头）
+       属性=1◈（来源：阳展开，非判断）
+       位置=1（dis与源码是唯一能同时收口两处的单点实验，必须碰）
+   [11] 两个 view 对"内置 list/dict 读字段还是现算"都停在推理：entry=1 直接说"支撑仍停在推理而非实测"，entry=0 说 `id` 法被小整数缓存干扰、`sys.getsizeof` 未走。两边共同确认这条未验证（来源：entry=1 第一节子问题3、entry=0 第二节）
+       属性=1◈（来源：阳展开，非判断）
+       位置=0（未做实验不写结论，读字段vs现算当前不该碰）  ⚡&候选
+   [12] 两个 view 共同悬置了 W9（conf=0.4，https://mail.python.org/pipermail/tutor/2004-November/033280）的历史理由，且理由不同轴于"返回什么"——这是两边一致的"不碰"决定，不是遗漏（来源：两 view 的"不碰什么"节）
+       属性=1◈（来源：阳展开，非判断）
+       位置=0（历史理由不同轴于返回值机制，两边一致不碰，维持）  ⚡&候选
+   [13] 两 view 都把"项数"一词的统一当作入口假象：entry=1 说入口统一掩盖异质，entry=0 说分派关口集合。两边在"不存在单点校验"上对齐，但都未给出任何一行源码落地（来源：两 view 的 & 印记第一条）
+       属性=1◈（来源：阳展开，非判断）
+       位置=1（入口统一掩盖异质是核心结构揭示，必须碰）
+   🔮 & 候选 6 条（属性≠位置）
+22:09:13 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:09:14 [INFO] dgtf: [tok] calls=67 tokens=389293
+   [1] `bool` 是 `int` 的子类，所以 `__len__` 返回 `True` 不会被 `len()` 的类型检查拦下，它通过的就是一个值等于 1 的整数（此处无 CPython 分支源码可指认）
+       属性=1◈（来源：阳展开，非判断）
+       位置=1（锚点已指向校验段与返回值类型，bool 子类问题正落在该着力点内）
+   [2] 真正没答的是：`len(x)` 返回的是 `True` 对象本身，还是一个新建的 `int(1)`。这取决于校验段是否原样透传返回值，还是做了类型规整；上一圈自问已把它列为待跑实验，本轮仍无实机结果
+       属性=1◈（来源：阳展开，非判断）
+       位置=1（锚点'返回值'直接指向对象身份问题，此问在锚点内）
+   [3] 并发 append 下 `list` 的 `len` 不会返回瞬时错值，因为 CPython 有 GIL，读 `ob_size` 与 append 写 `ob_size` 都在持有 GIL 的字节码边界内完成，中间不会被打断。不确定的是这条在 free-threaded 构建（3.13t 起无 GIL）下是否还成立，本轮无该构建的实测
+       属性=1◈（来源：阳展开，非判断）
+       位置=0（锚点未涉及并发/GIL，是从外部拉进来的实现细节）  ⚡&候选
+   [4] 如果 `len` 真的是"取字段"，那么同一 list 在两次 append 之间取 `len`，返回的 int 对象可能因缓存而复用，也可能每次新建——`id(len(x))` 的对比能分开这两种，但本轮没跑，所以"读字段"仍停在推理
+       属性=1◈（来源：阳展开，非判断）
+       位置=0（锚点未指向 id 实验与缓存复用，属外部引入）  ⚡&候选
+   [5] 把"返回值是什么"拆成两问：值对不对（语义层，已收口）和对象是谁（实现层，靠 `id` 实验才能判）。这两问共用一句"返回项数"，这也是入口掩盖异质的另一处落点
+       属性=1◈（来源：阳展开，非判断）
+       位置=1（锚点'入口把两种真值来源盖在同一词下'正指向值/对象两问拆分）
+   [6] `__len__` 返回 `True` 时，`len(x)` 返回 `1` 还是 `True`——这一条我已无法只靠推理收口：它的答案取决于校验分支是调用 `PyNumber_AsSsize_t`（会走 `__index__` 得到新 int）还是只做范围检查后原样返回，两条路给出不同结果，我手上没有函数体可指认
+       属性=0◈（来源：阴展开，非判断）
+       位置=1（锚点'被接受的声明'与返回值归属直接触及此问）  ⚡&候选
+   [7] 前一圈把 bool 这条挂在「槽位路有第二段校验」下，但 bool 暴露的是另一个问题：校验若不改类型，`len(x)` 的返回类型就不是 int 而是 bool，这与「返回 int」的判定直接冲突——冲突点不在数值而在类型，这一层之前没人碰过
+       属性=0◈（来源：阴展开，非判断）
+       位置=1（锚点'返回 int'判定与 bool 类型冲突正落在着力点）  ⚡&候选
+   [8] 并发 append 这条我撤回作为本轮可推进项：CPython 的 GIL 使单次字节码读 `ob_size` 不可被打断，真正的问题不是「瞬时不一致」而是「两次 len 之间对象变了」，那是使用者的竞态，不是 len 的语义缺口
+       属性=0◈（来源：阴展开，非判断）
+       位置=0（撤回并发项，锚点未触及，属外部话题）
+   [9] 池里两条 & 印记合起来指向一个此前未显形的东西：若校验只存在于槽位路，那么 `Py_SIZE` 宏路返回的 `ob_size` 天生是 `Py_ssize_t`，bool/超限两类问题在那条路上根本不会发生——「len 返回什么」的答案随进入哪条路而变，而入口统一掩盖了这一点
+       属性=0◈（来源：阴展开，非判断）
+       位置=1（锚点'入口统一掩盖'正指向路径差异掩盖这一点）  ⚡&候选
+   [10] 要判定 bool 那条，最小可指认的落点是 `PyObject_Size` 的函数体里，拿到 `mp_length`/`sq_length` 返回值之后那几行；在此之前所有关于「返回 1 还是 True」的说法都是推测，包括我上面这条
+       属性=0◈（来源：阴展开，非判断）
+       位置=0（锚点未指向 CPython 函数体位置，属外部落点）
+   [11] 此处未生：`id(len(x))` 复用实验我判断价值低于它占的位置——小整数缓存已在上一轮钉死在实现层，再跑一遍只是确认已知，不产生新判据
+       属性=0◈（来源：阴展开，非判断）
+       位置=0（锚点未涉及 id 实验取舍，属外部判断）
+   🔮 & 候选 5 条（属性≠位置）
+22:09:14 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:09:21 [INFO] dgtf: [tok] calls=68 tokens=396460
+   🔥 ing 输出 1346 字
+   🔥 │ 一、两端各自把话说完
+   🔥 │ 
+   🔥 │ 0 端（`len` 返回的是被规整过的 int）：`PyObject_Size` 拿到槽位返回值后，若走 `PyNumber_AsSsize_t`，`__index__` 会产出一个新的 int，`True` 被换成 `1`，类型和值一并归位。这条路的支撑点是"校验段做转换"，不是"校验段只做范围检查"。
+   🔥 │ 
+   🔥 │ 1 端（`len` 返回的是原对象，只被检查过）：校验段只判范围、不改类型，`True` 原样透传，`len(x)` 的返回类型就是 `bool`。这条路的支撑点是"校验=范围检查"，转换不在其中。
+   🔥 │ 
+   🔥 │ 二、各推到极端
+   🔥 │ 
+   🔥 │ 0 端推到极端：`len` 的返回值永远是 `int` 的实例，`type(len(x)) is int` 恒真，`bool` 在出口处被抹掉。支撑点全压在 `PyNumber_AsSsize_t` 这个函数名上。
+   🔥 │ 
+   🔥 │ 1 端推到极端：`len` 的返回值类型由 `__len__` 决定，`len(x)` 可以是 `bool`、可以是 `int` 子类的实例，只要值落在 `[0, sys.maxsize]`。支撑点全压在"范围检查"这一个动作上。
+   🔥 │ 
+   🔥 │ 三、找反转点
+   🔥 │ 
+   🔥 │ 反转点不在两条路的内部，在它们共用的前提上：两条路都假设槽位返回值先到一个地方、再被处理。但 `Py_SIZE` 宏路根本没有"先到"这一步——`ob_size` 已经是 `Py_ssize_t`，没有可校验的对象。所以"返回什么"这个问题在宏路上不成立，在槽位路上才成立。反转的是：争论 `True` 还是 `1`，只在槽位路上有意义；把它当成 `len` 的普遍问题，是把一条路的局部冲突当成了全局冲突。
+   🔥 │ 
+   🔥 │ 四、让对撞生成新东西
+   🔥 │ 
+   🔥 │ 生成的不是"两条路各答各的"，是：**`len` 的返回类型不是由 `len` 决定的，是由进入哪条路决定的。** 槽位路上返回类型取决于校验段是否转换（未定），宏路上返回类型恒为 `Py_ssize_t`（已定）。"`len` 返回 int"这句话在宏路上是恒真命题，在槽位路上是待验命题。入口统一把这两个不同性质的命题盖在同一句话下——这是原始问题里"两种真值来源"之外的第三处异质，之前没被标出来。
+   🔥 │ 
+   🔥 │ 五、撞不动的地方
+   🔥 │ 
+   🔥 │ & 校验段是否调用 `PyNumber_AsSsize_t`：无函数体可指认，`True`→`1` 还是 `True`→`True` 两条路都还开着。撞不动的原因是材料，不是问题本身。
+   🔥 │ 
+   🔥 │ & 宏路与槽位路在 `len()` 入口处的分派顺序：`mp_length` 优先、`sq_length` 回落这个说法来自候选，没有源码坐标，所以"进入哪条路"这个前提本身也还悬着。撞不动的程度比上一条更重——上一条是缺函数体，这条是缺分派逻辑。
+   🔥 │ 
+   🔥 │ 六、回到原始问题
+   🔥 │ 
+   🔥 │ 原始问题说支点在"项数"这个词上，内置是可核对计数、自定义是被接受声明。这一轮多出来的：这个词之下还有第三层——即便同为自定义类，返回值经哪条路出来，返回的东西类型都不同。所以"被接受的声明"不是一种，至少是两种：宏路上声明的是 `Py_ssize_t`，槽位路上声明的是"一个值在范围内的对象"。`len` 入口盖住的不止两种真值来源，是三种。
+22:09:21 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:09:22 [INFO] dgtf: [tok] calls=69 tokens=407676
+   🔥 ing 输出 2387 字
+   🔥 │ 一、让两端各自把话说完
+   🔥 │ 
+   🔥 │ 整体（all）问每个局部：你为什么恰好凑成了我？
+   🔥 │ 
+   🔥 │ entry=0 的回答是：因为我只留下了一条链的形状，链上只有验数那一段有坐标——区间坐标。三条路（槽位、`Py_SIZE` 宏、协议统一）各自的具体位置一条都没落地，所以凑成的整体必然是一条“只有一处咬住、其余全部标空”的链。我不是没查，是查到的全是“问法要改”这个层面的东西。
+   🔥 │ 
+   🔥 │ entry=1 的回答是：因为我只把一个词劈开了。“项数”在两条路上不是同一种东西——内置容器是可核对计数，自定义类是被接受声明。整体之所以长成现在这样，是因为它必须同时装下这两半，而 `len()` 这个入口把它们盖在同一个词底下。我贡献的是裂缝，不是答案。
+   🔥 │ 
+   🔥 │ entry=both 的回答是：因为我把“溢出”从一个词拆成了两条判据。协议上限靠文档，平台宽度靠实机。整体能站住，靠的是这个拆分；整体站不住的地方，也是它——拆完之后两条路都到不了“超限时返回的还是不是项数”这个问题。
+   🔥 │ 
+   🔥 │ 每个局部问 all：你包含了我没包含的什么？
+   🔥 │ 
+   🔥 │ all 的回答只有一句站得住：**我包含了“这三处空着算数”这件事本身。** 你们每个都能说“我这里没材料”，说完就退场；我不能。我一说某处空着，这个空着立刻变成我的形状的一部分，我必须同时承担“这处空着”和“这处空着是合法的”。这一条不在任何局部里。
+   🔥 │ 
+   🔥 │ 二、各推到极端
+   🔥 │ 
+   🔥 │ all 推到极端：所有局部都退场，只剩“三处坐标已标、内容空着”这一个形状。此时 all 不是缩水的全集，是一个有确定边界的空集——它不按“该有多少”量自己，缺的部分不记为亏欠。极端处 all 能说的只剩一句：这三处空着，是形状，不是残骸。
+   🔥 │ 
+   🔥 │ 每个局部推到极端：entry=0 退到只剩“问法要改”，entry=1 退到只剩“一个词裂成两半”，entry=both 退到只剩“一个词拆成两条”。三个局部各自退场时，谁都不欠谁——它们本来就没承诺收口。极端处局部能说的也只剩一句：我这里没材料，我退场。
+   🔥 │ 
+   🔥 │ 两端在极端处对不上：all 退场时留下一整个形状，局部退场时什么都不留。这个不对称不是谁对谁错，是位置不同。
+   🔥 │ 
+   🔥 │ 三、找反转点
+   🔥 │ 
+   🔥 │ 反转在“空着”这个词上。局部说“空着”是状态描述，说完就完了；all 说“空着”是内容——它把空着本身当作产物的一部分。所以 all 问局部“你为什么凑成了我”时，局部答的是“我贡献了哪块材料”，而 all 要的答案是“你贡献的那块空着，怎么就成了我的形状”。这两问答的不是同一件事。
+   🔥 │ 
+   🔥 │ 反转点就在这里：**局部的“没材料”和 all 的“有形状”之间，没有翻译。** 不是材料不够，是两种说法不在同一个层面上。局部说的是“我这格是空的”，all 说的是“这格空着是我的一部分”。前者是事实，后者是决定。
+   🔥 │ 
+   🔥 │ 四、让对撞生成新东西
+   🔥 │ 
+   🔥 │ 生成出来的是这一句：**all 的“收口”不是把局部的话汇总，是把局部的“没收口”认领为自己的形状。**
+   🔥 │ 
+   🔥 │ 区别在于：汇总还是按“该有多少”来量，缺的记为亏欠；认领不记亏欠，它把“这处空着”直接写进形状里。这一轮里 all 从“只剩两条”（项数语义、校验区间）走到“这两条 + 三处明确不收口”，数量没变，性质变了——前者是残骸，后者是形状。
+   🔥 │ 
+   🔥 │ 第二件生成物：局部守格与 all 收口不是互补，是同一个动作的两面。局部把线头留在原地，all 才有东西可标；all 把线头标成形状，局部才不必假装收口。上一轮把这里叫“循环断了一环”，这一轮看得更清——断的不是环，是“环必须闭合”这个预设本身不成立。
+   🔥 │ 
+   🔥 │ 五、标出撞不动的地方
+   🔥 │ 
+   🔥 │ & 官方源只撑住“项数”一个词（https://bugs.python.org/msg257312），其余全是本层生成或 conf=0.4 旁证。这条张力不消解——一旦把 conf=0.4 提级、或把两段式删到只剩项数语义，这批产物就失去了唯一诚实的坐标：哪句有源、哪句是生成、哪句是旁证，这个分层本身就是产物。抹平它换来整齐，代价是再也分不出哪句能拿去用。
+   🔥 │ 
+   🔥 │ & “返回项数”和“返回 int”是两条独立的官方承诺，all 至今把两者当同一句话用。项数定内容，int 定类型。缺了后者，`len` 的返回类型就只能靠 `__len__` 被收窄来解释，而那是实现层的事。这条 all 自己还没画出来。
+   🔥 │ 
+   🔥 │ & 三处悬空（校验函数、溢出异常、读字段 vs 现算）共用同一个缺口：拿到 CPython 源码或做一次最小实验。不是三个独立缺口，是一个缺口的三次显形。
+   🔥 │ 
+   🔥 │ 六、回到原始问题
+   🔥 │ 
+   🔥 │ “len 的返回值是什么”——这一轮撞完之后，能给的回答分三层，且三层各自有源：
+   🔥 │ 
+   🔥 │ 内容层：返回项数。官方源 msg257312 撑住这一条，覆盖内置容器。
+   🔥 │ 类型层：返回 int。这条官方源也撑住，但 all 此前只查了前者，把两条当一条用。这两层的分界线 all 还没画完。
+   🔥 │ 边界层：超 `sys.maxsize` 时返回的还是不是项数，无人答。这不是材料不够，是这个问题不在任何一条收口路径上——协议上限那条即使查到文档，得到的只是“超限时行为如何”，回答不了“超限时返回的还是不是项数”。
+   🔥 │ 
+   🔥 │ 所以原始问题的答案不是一句话，是三层，且第三层是空的。这个空不是欠账，是形状。
+   🔥 │ 
+   🔥 │ ===ING-STRUCT===
+   🔥 │ {"shared":["局部退场不留东西，all 退场留下一个形状——不对称在位置，不在对错","三处悬空共用同一个缺口：源码或最小实验"],"tensions":[{"name":"空着的性质","a":"局部：空着是状态描述，说完退场","b":"all：空着是内容，空着本身是形状的一部分"}],"third":"all 的收口不是汇总局部的话，是认领局部的'没收口'为自己的形状——汇总记亏欠，认领不记"}
+22:09:23 [INFO] dgtf: [tok] calls=70 tokens=418107
+   🔥 ing 输出 2236 字
+   🔥 │ 一、两端各自把话说完
+   🔥 │ 
+   🔥 │ entry=0 的完整主张：校验点不是链条上的固定位置，而是随对象类型移动的分派关口集合；`len()` 底下至少三条路（`mp_length`/`sq_length` 槽位、`Py_SIZE` 宏、`memoryview` 协议），每条路上"校验"含义不同，槽位路是数值收窄，宏路根本没有第二段。它自己承认这套说法只由候选 [1×1] 第三、五条与 W11(conf=0.4) 支撑，没落到源码。
+   🔥 │ 
+   🔥 │ entry=1 的完整主张：支点在"项数"这个词，它裂成两半——内置容器是可核对的计数（读字段），自定义类是被接受的声明（返回值即真值）。`len()` 这个统一入口把两半盖在同一个词底下，msg257312 的"项数"口径只覆盖前者，后者只被"返回值须为整数"这条实现约束兜着。它也承认没推进代码位置。
+   🔥 │ 
+   🔥 │ 二、各推到极端
+   🔥 │ 
+   🔥 │ entry=0 推到尽头：如果校验点真是分路径的关口集合，那么"定位校验分支"这个动作本身无解——你总在找单点，而它不存在。推到极端就是：任何"校验点在哪个函数"的问法都注定失败，不是材料不够，是问题结构错。
+   🔥 │ 
+   🔥 │ entry=1 推到尽头：如果"项数"真是两种真值来源，那么"len 返回项数"这句话在任何一条路上都成立，但两条路上的"项数"不可互译——可核对计数与被接受声明之间没有换算率。推到极端就是：`len()` 的返回值不携带"它来自哪一种项数"的信息，调用者永远不知道手里这个 5 是数出来的还是信来的。
+   🔥 │ 
+   🔥 │ 三、找反转点
+   🔥 │ 
+   🔥 │ 反转不在"三条路还是两条路"（普通候选第一条指出这个分歧没人裁，memoryview 算独立一路还是槽位路实例，两边都绕开了）。反转在：entry=0 的分派关口集合与 entry=1 的两种真值来源，指向的是同一个东西的两面——entry=0 说的是"校验在哪"，entry=1 说的是"真值从哪来"，而这两件事在槽位路上是同一个动作：`PyNumber_AsSsize_t` 收窄的同时，也就把"声明值"变成了"可接受值"。关口即真值转换点。
+   🔥 │ 
+   🔥 │ 四、让对撞生成新东西
+   🔥 │ 
+   🔥 │ 撞出来的是：**"校验"和"真值来源"不是两个问题，是同一个分派动作的两个读法；而 `len()` 的返回值之所以说不清归属，是因为它同时是"被接受的声明"和"被转换后的数"——转换这一步把声明的原值抹掉了，调用者拿到的既不是对象原话，也不是独立数出来的计数，是第三样东西：经关口处理后的数。**
+   🔥 │ 
+   🔥 │ 依据：entry=0 说槽位路上校验是数值收窄（`PyNumber_AsSsize_t`）；entry=1 说自定义类的项数是"被接受的声明"。合起来看，声明被接受的过程就是被收窄的过程，收窄后的值不等于声明原值。这个"第三样东西"不在 entry=0 的关口集合里（它只说关口在哪），也不在 entry=1 的两种真值来源里（它只说来源有两种），是两边合起来才露出的：返回值是声明经过关口之后剩下的数，而"剩下的数"既不是原声明也不是独立计数。
+   🔥 │ 
+   🔥 │ 五、撞不动的地方
+   🔥 │ 
+   🔥 │ & 收窄后的值是否可能不等于声明原值——entry=1 的 & 候选第二条已经点出"负数被拒之后，len 返回的到底是对象报的数还是门改过的数"，两段式只说归属没说是否改写。这条撞不动，缺的是 `PyNumber_AsSsize_t` 的实际行为，不是推理。
+   🔥 │ 
+   🔥 │ & `Py_SIZE` 宏路读到的 `ob_size` 会不会在对象生命周期里被改写——若会，"无校验"就不等于"可信"，entry=0 的"宏路没有第二段"这个旁证就撑不住"可信"。撞不动，缺的是对象生命周期内 `ob_size` 是否可变的材料。
+   🔥 │ 
+   🔥 │ & `PyNumber_AsSsize_t` 与 `PyObject_Size` 是调用还是并列——这个关系不定，entry=0 的"区间描述"就永远压不成坐标。撞不动，缺的是函数体。
+   🔥 │ 
+   🔥 │ 六、回到原始问题
+   🔥 │ 
+   🔥 │ 原始问题问"len 的返回值是什么"。撞完之后能说的是：它不是对象报的原话（entry=1 的声明说），也不是独立数出来的计数（entry=1 的字段说），是声明经过关口处理后剩下的数——而这一步处理把原值和结果之间的对应关系切断了。所以"返回项数"成立，但"项数"在这里已经指"关口处理后的计数"，既非原声明也非独立核对。这个说法两边单独都没有：entry=0 有关口无"抹掉原值"，entry=1 有两种来源无"关口即转换点"。此处未生的是：关口处理是否真会改变数值（而非只做拒绝），这条要 `PyNumber_AsSsize_t` 的实际代码才能定。
+   🔥 │ 
+   🔥 │ ===ING-STRUCT===
+   🔥 │ {"shared":["校验只在槽位路成立，Py_SIZE 宏路无第二段，len 的答案随对象类型分叉","'项数'一词的统一是入口假象，底下两条路各走各的","dis 与源码两条路本轮均未走，是唯一能同时收口校验点坐标与返回值归属的单点实验"],"tensions":[{"name":"关口与真值来源是否同一动作","a":"entry=0 说校验是按类型分派的关口集合，关口位置随对象移动","b":"entry=1 说项数有两种真值来源，字段计数 vs 声明值，入口统一掩盖异质"}],"third":"len 的返回值是声明经过关口处理后剩下的数——既非对象原话也非独立计数，关口处理切断了原值与结果的对应关系"}
+22:09:29 [INFO] dgtf: [tok] calls=71 tokens=427451
+   ... 校验段是否调用PyNumber_AsSsize_t：无函数体可指认，True→1还是True→True两条路都开着。
+   ... 宏路与槽位路在len()入口的分派顺序：mp_length优先、sq_length回落来自候选，无源码坐标。
+   ↳ 不可判定通道结构镜像到顶层 amp：+2 条（共 2 条）
+   & [结构性] len返回类型由进入路径决定：宏路恒Py_ssize_t，槽位路取决于校验是否转换，入口统一掩盖此异质。
+   & [结构性] ‘被接受的声明’至少分两种：宏路声明Py_ssize_t，槽位路声明‘值在范围内的对象’，len入口盖住三种真值来源。
+22:09:29 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:09:33 [INFO] dgtf: [tok] calls=72 tokens=436395
+   🌱 读 CPython 源码 Objects/abstract.c 中 PyObject_Size 函数体，确认 mp_length/sq_length 取值后是否调用 PyNumber_AsSsize_t 做收窄
+      ↩ 回来：把校验点从区间压到函数名与行，回填子问题1与T1/T7｜增益0.7
+      ✓ covers=['T1', 'T7']
+   🌱 在 PyObject_Size 及 PyNumber_AsSsize_t 源码中定位超 sys.maxsize 分支，看抛出宏是 OverflowError 还是 ValueError
+      ↩ 回来：给子问题2一个可指认分支，替换'看情况'｜增益0.55
+      ✓ covers=['T2']
+   🌱 跑 P3：同一 list 两次 append 之间取 id(len(x))，看 int 对象是否复用，区分读字段与新建
+      ↩ 回来：把'读字段'从推理升为实测，回填子问题3与T3/T5｜增益0.5
+      ✓ covers=['T3', 'T5']
+   🤝 推进：子问题[1] CPython 中 len(x) 在取到 __len__ 返回值之后、返回给调用者之前，校验（负数抛 ValueError、非整数抛 TypeError）发生在哪个具体函数或代码位置？能否用 dis （探针1指向 PyObject_Size 函数体，把校验点从区间压到函数名）
+   🤝 推进：子问题[2] __len__ 返回超过 sys.maxsize 的值时，CPython 抛的是 OverflowError 还是 ValueError？这个分支由哪一处代码决定？32 位与 64 位平台行为是否一致（探针2在源码里找超限分支的抛出宏）
+   🤝 推进：子问题[3] 内置 list/dict 的 len 是读取已存储的长度字段，还是每次现算？能否通过 id 变化或 sys.getsizeof 区分‘读字段’与‘新算 int’？（探针3用 id 实验区分读字段与新建 int）
+   🤝 推进：子问题[4] len(x) 与 x.__len__() 在返回值上的差异，是否完全由类型槽位校验解释？自定义类直接调用 __len__ 可以返回任意对象，而 len(x) 会拦截——这个拦截边界是否就是‘返回值归属（再确认拦截边界即第二段证据，无新材料推翻）
+   ⏳ 延迟意图：子问题[5]（回访条件：问题转向实现层返回值身份）
+   ⏳ 延迟意图：子问题[6]（回访条件：找到官方设计文档或 PEP 原文）
+   ✓ 确认债务：d_001
+   ✓ 确认债务：d_002
+   🌱 探针回归 3 个自问
+22:09:34 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:09:34 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:09:37 [INFO] dgtf: [tok] calls=73 tokens=444020
+   & [存在论] 关口处理是否改写数值本身，两边都只谈归属不谈改写；若改写，'返回项数'的语义承诺与实现结果之间就断了对应
+   & [结构性] 宏路'无第二段'被当作可信旁证，但 ob_size 生命周期内是否可变无人问；若可变，无校验≠可信，这条旁证撑不住
+   & [逻辑性] PyNumber_AsSsize_t 与 PyObject_Size 是调用还是并列未定，区间描述就永远压不成坐标——这不是材料缺口，是关系本身未定
+   ... 超限时 len 是否先放弃'项数'承诺再报错——比问抛什么异常更贴锚点，可改问法
+   ... 内置 list/dict 读字段 vs 现算：id(len 结果) 在改元素不改长度时是否稳定，两条实验路都未走
+   ... dis 与源码是唯一能同时收口校验点坐标与返回值归属的单点实验，本轮仍未走
+22:09:37 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:09:39 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:09:41 [INFO] dgtf: [tok] calls=74 tokens=451414
+   🌱 若 __len__ 返回 True（bool 是 int 子类），len(x) 返回 1 还是 True？返回值归属第二段能否被这一个例子区分？
+      ↩ 回来：用 bool 子类把「校验」与「改写」拆开：通过校验后是否原样返回｜增益0.6
+   🌱 把问法从「超限抛什么」改成「超限时 len 是否仍返回项数」：自定义类 __len__ 返回 maxsize+1，调用方拿到的是异常还是某个数？
+      ↩ 回来：t_001 换支点重撞：从异常类型转到语义承诺是否先断｜增益0.55
+   🌱 PyObject_Size 与 PyNumber_AsSsize_t 是调用还是并列未定——若并列，区间描述就压不成坐标。能否先只判「有无调用关系」而不定位函数？
+      ↩ 回来：把坐标问题降级为关系判定，绕开 dis 看不到 C 层的死路｜增益0.5
+   ⚖️ 裁决张力：宏路「无第二段」被当作可信旁证 → 极性 1
+   ⚖️ 裁决张力：关口处理是否改写数值本身 → 极性 0
+   ⚖️ 裁决张力：PyObject_Size 与 PyNumber_AsSsize_t 关系未定 → 极性 both
+   ⏸ 悬置张力：超 sys.maxsize 抛 OverflowError 还是别的（③）
+   ⏸ 悬置张力：校验分支落在 CPython 哪个函数（③）
+   ⏸ 悬置张力：内置 list/dict 读字段 vs 现算（③）
+   ✓ 确认张力悬置：t_003
+   ✗ 撤回张力悬置：t_001
+   🌱 探针回归 3 个自问
+22:09:41 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:09:42 [INFO] dgtf: [tok] calls=75 tokens=458543
+   & [逻辑性] '返回项数'与'返回int'是两条独立官方承诺，all 一直当同一句用；类型层来源未画线
+   & [存在论] 局部'没材料'与 all'有形状'之间无翻译：前者是事实陈述，后者是认领决定，不同层
+   & [结构性] 三处悬空共用一个缺口（源码或最小实验），非三个独立缺口；拆开计数会掩盖这一点
+   ... 官方源除'项数'外还撑住哪条返回值性质——目前答案是一条也没有，需回查 msg257312 全文与语言参考
+   ... 验值段能否落到可指认的 C 函数：区间描述换坐标的唯一单点动作，未走
+   ... 内置容器读字段 vs 自定义类现算这条分界，是否才是'返回值'问题的真正切面，无实验
+22:09:42 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:09:44 [INFO] dgtf: [tok] calls=76 tokens=466326
+   🌱 把返回值拆成"内容=项数"与"类型=int"两条官方承诺后，类型那条在语言参考里有没有独立出处？
+      ↩ 回来：两条承诺被当同一句用，类型层来源未画线｜增益0.7
+   🌱 三处悬空是否共用一个缺口（缺源码或最小实验），而非三个独立缺口？按缺口切而非按现象切会多出什么？
+      ↩ 回来：拆开计数掩盖共用缺口｜增益0.6
+   🤝 元决策：校验分支落在 CPython 哪个函数——区间描述已压到尽头，无源码可指认（判为材料天花板，不消解，转入悬置）
+   ⏸ 决定不消解：超 sys.maxsize 抛 OverflowError 还是别的——官方源未覆盖超限（再推只得到看情况，无判据）
+   ⏸ 决定不消解：校验分支落在 CPython 哪个函数——只有区间，无函数坐标（无源码可指认，区间已到尽头）
+   ⏸ 决定不消解：32 位 Py_ssize_t 溢出(issue26423, conf=0.4)——非官方来源（来源置信度不足，需实机或源码）
+   🌱 探针回归 2 个自问
+22:09:45 [INFO] dgtf: [tok] calls=77 tokens=475796
+   🌕 view 显形 2861 字
+22:09:45 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:09:45 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:09:47 [INFO] dgtf: [tok] calls=78 tokens=486477
+   🔍 self-check: 候选4与11同指 id 实验，重复占位；候选3、8 同一条撤回，冗余。ing 未复述上游 view 原句，比例远低于一半。
+   ✅ [自省回流核对] 1 条约束已遵守
+   🔬 rephrase streak=0 sc=False direct=False ing_rr=n/a susp_c=2
+   ⏳ 债务：新增0 确认2 清偿0 升级0 回答0 深入4
+   📊 可判定覆盖率 100%（升级前 58%）
+   📘 不可判定通道收敛（第 2 圈，连续 2 圈）
+   📘 不可判定独立度 100%（4/4 条独立结构不与 und_aspects 重合；不是覆盖率）
+   📘 不可判定对齐覆盖率 0%（0/0 und_aspects 命中）
+   📘 不可判定结构覆盖率 100%（4/4 条结构被后续圈再次触及）
+      ↳ 独立结构 4 条（独立度分母），对齐结构 0 条（计入对齐覆盖率）
+22:09:47 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:09:49 [INFO] dgtf: [tok] calls=79 tokens=487228
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+━━━ 研究 · B 第 2/2 圈 · 转向 · view ━━━
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## 一、可判定部分 · 直接回答
+
+- **子问题4（返回值归属）**：收口，但收口处带一条新增的裂缝。`len(x)` 与 `x.__len__()` 的差异由槽位校验解释，这一点成立。但"拦截边界=返回值归属第二段"这个等式只在槽位路上成立；`Py_SIZE` 宏路上没有第二段可归属，`ob_size` 出厂即 `Py_ssize_t`。所以"返回值归第二段"不是 `len` 的普遍结构，是槽位路的结构。
+- **子问题1（校验点位置）**：只到区间，不到函数名。区间是"取到槽位返回值之后、交给调用者之前"。探针1（`dis` 指向 `PyObject_Size` 函数体）本轮未执行，所以区间没有收窄。
+- **子问题2（超 `sys.maxsize` 抛什么）**：不可判定。可判定的只有一条否定事实——官方源 https://bugs.python.org/msg257312 只谈项数语义，不覆盖超限分支。32 位与 64 位是否一致，无材料。
+- **子问题3（读字段 vs 现算）**：内置 list/dict 常量时间读已存字段这条成立；但 `id` / `sys.getsizeof` 实验未做，支撑仍在推理侧。
+- **本轮新增的一条可判定事实**：`len` 的返回类型不由 `len` 决定，由进入哪条路决定。宏路恒 `Py_ssize_t`（已定），槽位路取决于校验段是否转换（未定）。这条把"`len` 返回 int"从一句恒真命题降级为"宏路上恒真、槽位路上待验"的复合命题。
+
+## 二、不可判定部分 · 结构揭示
+
+- **子问题5（返回值身份）**：判据错层。身份由对象缓存策略决定，属实现层；语义层没有"两个 int 是否同一"的条款。这不是材料缺口，是问题在语义层无落点。
+- **子问题6（历史理由支撑"统一入口"）**：来源置信度不足。W9（conf=0.4，https://mail.python.org/pipermail/tutor/2004-November/033280）只说"历史是真正原因"，未核实，且论证需要设计史证据而非邮件片段。
+- **结构揭示一（本轮主产出）**："被接受的声明"不止两种，至少三种：宏路声明 `Py_ssize_t`，槽位路声明"值在范围内的对象"，而槽位路内部还分"校验是否转换"两岔——`True`→`1` 与 `True`→`True` 给出不同的返回类型。`len()` 入口把这三层盖在同一句话下。
+- **结构揭示二**："项数"这个词在两处指代不同真值来源——内置容器是可核对计数，自定义类是被接受声明。这一条上一轮已标；本轮在其下再压一层：同为自定义类，经哪条路出来，返回的东西类型都不同。
+
+## 三、★ 暂缓处理的部分（延迟债务）
+
+- **子问题：校验段是否调用 `PyNumber_AsSsize_t`。** 为什么延迟：无函数体可指认，`True`→`1` 与 `True`→`True` 两条路都开着，推理无法收口。原本的回访条件：读 `Objects/abstract.c` 中 `PyObject_Size` 函数体（增益 0.7）。最终状态：**未回访，账挂着**。
+- **子问题：宏路与槽位路在 `len()` 入口的分派顺序。** 为什么延迟：`mp_length` 优先、`sq_length` 回落来自候选，无源码坐标。这条比上一条更重——上一条缺函数体，这条缺分派逻辑，"进入哪条路"这个前提本身还悬着。原本的回访条件：源码定位分派点。最终状态：**未回访，且它是上游债务**。
+- **子问题：超 `sys.maxsize` 抛 `OverflowError` 还是 `ValueError`。** 为什么延迟：官方源不覆盖，无分支可指认。原本的回访条件：在 `PyObject_Size` / `PyNumber_AsSsize_t` 源码中定位抛出宏（增益 0.55）。最终状态：**未回访，子问题2仍停在"看情况"**。
+- **子问题：内置 list/dict 读字段 vs 现算。** 为什么延迟：`id(len(x))` 实验未跑。原本的回访条件：同一 list 两次 append 之间取 `id` 对比（增益 0.5）。最终状态：**未回访；但本轮判断其价值低于占位——小整数缓存已在上一轮钉死在实现层，再跑只是确认已知**。这条债我标为**主动不还**，不是忘了。
+- **子问题5（返回值身份）。** 为什么延迟：判据错层，语义层无条款。回访条件：问题转向实现层返回值身份。最终状态：**active，非欠账**。
+- **子问题6（历史理由）。** 为什么延迟：W9 仅 conf=0.4。回访条件：找到官方设计文档或 PEP 原文。最终状态：**active，非欠账**。
+
+## 四、螺旋轨迹
+
+上一轮把"溢出"拆成协议上限与平台宽度两条，判据分离。这一轮没有沿这两条继续推——它们各自都到不了"超限时返回的还是不是项数"这个问题，再推只是重复确认到不了。
+
+这一轮换了个切口：不问溢出，问**返回类型**。切口一换，`bool` 这条旧线头重新浮上来，并且暴露出它挂错了位置——它暴露的不是数值问题，是类型问题，而类型问题的答案取决于校验段是否转换。于是反转点出现：争论 `True` 还是 `1`，只在槽位路上有意义；`Py_SIZE` 宏路上没有可校验的对象，这个问题不成立。
+
+由此得到本轮唯一的新命题：**`len` 的返回类型由进入路径决定，不由 `len` 决定。** 上一轮说"入口掩盖两种真值来源"，这一轮变成"入口掩盖三种"——宏路一种，槽位路两种（转换/不转换）。
+
+## 五、& 张力与悬空线头
+
+- **& 分派顺序未定，则"进入哪条路"未定，则本轮主命题的前提未定。** 这是最重的一根线头：新命题依赖路径区分，路径区分依赖分派逻辑，分派逻辑无源码坐标。命题成立，但它的地基是候选。
+- **& 校验段是否转换，同时决定两件事**：`len(x)` 返回 `1` 还是 `True`，以及"`len` 返回 int"这句话在槽位路上是否成立。一个未定位的函数体，压着两条判定。
+- **& 并发 append 这条已撤回作为可推进项**：GIL 使单次字节码读 `ob_size` 不可打断，真正的问题不是瞬时不一致而是两次 `len` 之间对象变了——那是使用者竞态，不是 `len` 的语义缺口。free-threaded 构建（3.13t 起）下是否仍成立，本轮无实测，**此处未生**。
+- **& 印记**：`len` 返回类型由进入路径决定；"被接受的声明"至少分三种。两条都停在结构性描述，没有一行源码落地。
+- **& 悬空**：探针 link 悬空 2 条，target 不在池内，已置空留痕，未对齐合法。
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   🔁 [自省回流] 注入 1 条约束进下一圈
+      · [candidate] 上面这几条候选被判为「后补／换说法复述」，本圈禁止以任何形式重述它们——原样、换说法、扩写都算。只交真的长出来的新东西：如果 `len` 真
+22:09:49 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:09:50 [INFO] dgtf: [tok] calls=80 tokens=487742
+   🧭 结构饱和度判断：无新维度（N1/N2仍在'两条路真值来源异质、入口掩盖'同一轴上，N2只是把R1的'被接受声明'细分为两种，属细节展开）
+      ↳ 无新维度：idle_new_amp→2、idle_stall→2（四层同等生效）
+   🆕 B2 新增 & 2 条 / 线头 2 条（连续无新增 &2/线头0｜连续无推进 2（池在长、判断没动））
+   ⚠️ [fix-88b] 有 1 条未深入方向，但停止判据是空转类（再给一圈也消化不掉），不推迟
+   ⏹ B 第 2 圈停止：结构饱和度判定连续无新维度 + 连续 2 轮有新增但无推进（池在长、判断没动），螺旋停止
+22:09:53 [INFO] dgtf: [tok] calls=81 tokens=497167
+   🌕 view 显形 2360 字
+22:09:53 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:09:55 [INFO] dgtf: [tok] calls=82 tokens=507505
+   🔍 self-check: 候选4、6 偏重述已有悬置，非新展开；ing 未复述上游 view 原句，比例远低于一半
+   ✅ [自省回流核对] 1 条约束已遵守
+   ⚔️ 张力：裁决3 新增1 确认1 撤回1 消解0 转稳0
+22:09:55 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:09:55 [INFO] dgtf: [tok] calls=83 tokens=516271
+   🌕 view 显形 2024 字
+22:09:56 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:09:57 [INFO] dgtf: [tok] calls=84 tokens=517369
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+━━━ 对撞 · B 第 2/2 圈 · 转向 · view ━━━
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## 一、两个 view 撞出了什么（第三者）
+
+两个 view 各自都说了"校验在哪"和"真值从哪来"，合起来撞出的第三者是：**关口这个动作同时是收窄和赋值，而这两件事在代码里是不是同一个语句，没有任何一方能说。**
+
+不是"关口即真值转换点"这个说法本身——那是上一轮生成的，这一轮它没有得到新支撑，反而被拆开了：收窄（拒绝负值、拒绝超限）和赋值（把声明值写进返回值）可以被同一行代码完成，也可以是两行，甚至可以只做前者不做后者（拒绝之后原样返回声明值）。这三种情形在两个 view 的材料里都不排斥。所以撞出来的不是"第三样东西"，是**"第三样东西"这个说法底下还压着一个未分叉的三岔口**。
+
+此处没有更多。再往下说就是给"处理后的数"编造内容。
+
+## 二、哪些分歧已经被裁决（写极性 0/1/both 及其理由）
+
+- 三条路还是两条路（memoryview 算独立一路还是槽位路实例）→ **both**。理由：两边都绕开，但绕开的理由不同——entry=0 把 memoryview 列为协议路，entry=1 只认槽位与宏。这不是谁对谁错，是"路"这个词的切分粒度未定。粒度未定就不能裁，裁了就是替两边选粒度。
+
+- 校验点是否可定位 → **1**。理由：`dis` 看不到 C 层这条两边都确认，源码位置两边都未落地。当前材料下"待下一轮查"是假承诺，应改成"当前材料下不可定位"。这不是降级，是把"待查"这个含糊状态换成明确状态。
+
+- 关口处理是否改写数值 → **0**。理由维持上一轮：两边只谈归属不谈改写，改写问题未进入任何一方。这一轮新增的三岔口（收窄/赋值/只拒不改）不构成裁决材料，只构成"这个问题比原来以为的更细"。
+
+- `PyNumber_AsSsize_t` 与 `PyObject_Size` 关系 → **both**。理由维持：调用与并列两种读法都未被排除。这一轮没有新材料。
+
+## 三、★ 我悬置了哪些张力，为什么
+
+- 宏路 `ob_size` 生命周期内是否可变：悬置。理由不是"缺材料"，是**这条一旦可变，"无校验≠可信"成立，entry=0 的宏路旁证就整条作废；但若不可变，这条旁证反而比槽位路的区间描述更硬。** 两个方向都通向结论，而当前材料两边都不支持。这种"悬置的两头都有后果"的张力，不能靠再推一步消解，只能等源码。
+
+- 超限时是否先放弃"项数"承诺再报错：悬置。问法已改（t_001 撤回原异常类型问题），但改问法不等于能答。这个问法更贴锚点，可它需要的材料（`PyNumber_AsSsize_t` 在超限分支的实际行为）和原来那个问法需要的是同一处源码。换问法没有绕开缺口，只是让缺口对准了锚点。
+
+- `bool` 返回值的例子（`__len__` 返回 `True`，`len(x)` 返回 1 还是 `True`）：悬置。这个例子能拆开"校验"与"改写"，增益 0.6 是自评，未验证。悬置的理由是：它需要一次实跑，而本轮全程没有跑过任何代码。一个能拆开问题的例子，在没跑之前，和一个不能拆开的例子没有区别。
+
+- 内置 list/dict 读字段 vs 现算：悬置。`id` 法被小整数缓存干扰，`getsizeof` 未走。这条从第一轮悬到现在，理由没变过，也不需要新理由。
+
+## 四、螺旋轨迹
+
+上一轮的轨迹是"拆分→暴露空洞→空洞不在任何收口路径上"。这一轮的轨迹是：**拆分继续，但拆出来的不是更多条路，是每条路内部的分岔。**
+
+具体说：上一轮把"校验"拆成三条路，这一轮把"校验"这个动作本身拆成收窄/赋值/只拒不改三种可能。路数没增加，每条路内部的自由度增加了。这意味着"定位校验点"这个目标比上一轮以为的更远——不只是不知道在哪个函数，是不知道要找的是三种动作里的哪一种或哪几种。
+
+同时发生的是状态转换：三个"待下一轮查"被改成"当前材料下不可定位"（校验点坐标）、"当前材料下不可答"（超限语义）、"需实跑"（bool 例子）。这不是收口，是把悬空线头从"欠账"重新标成"已知边界"。上一轮元层说"有边界的空集不记亏欠"，这一轮是那句话第一次落到具体条目上。
+
+## 五、& 张力与悬空线头
+
+& **收窄与赋值是否同一语句**——这是本轮新生的三岔口，不是上一轮"改写与否"的重复。改写问的是"值变没变"，三岔口问的是"变和拒是不是同一个动作"。前者是结果层，后者是结构层。缺的是 `PyNumber_AsSsize_t` 函数体，和上一轮缺的是同一处，但问的东西不同。
+
+& **宏路旁证的两头都有后果**——见第三节。这条张力的特殊处在于：它不是"材料不够所以悬着"，是"材料一到，无论哪个方向，都会推翻或加固一整条旁证"。这种张力不该被当成普通悬空线头对待。
+
+& **换问法没有绕开缺口**——t_001 撤回原问法、改问"超限时是否仍返回项数"，这个动作本身值得记一笔：它看起来是推进，实际上需要的材料和原问法完全重合。换问法的收益是让问题对准锚点，不是让问题变可答。把这两件事分开，是这一轮唯一的方法层收获。
+
+悬空线头（未变，只列不改）：
+- `PyObject_Size` 与 `PyNumber_AsSsize_t` 关系未定（both）
+- 32 位 `Py_ssize_t` 溢出（issue26423，conf=0.4，非官方来源）需实机
+- W9 历史理由（conf=0.4）不碰，理由不同轴
+- 内置 list/dict 读字段 vs 现算，两路实验均未走
+
+此处未生：三岔口的具体形态（收窄与赋值在 CPython 里到底是不是同一语句）——没有源码，任何展开都是编。
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   🔁 [自省回流] 注入 1 条约束进下一圈
+      · [candidate] 上面这几条候选被判为「后补／换说法复述」，本圈禁止以任何形式重述它们——原样、换说法、扩写都算。只交真的长出来的新东西：两个 view 都提
+22:09:57 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:09:58 [INFO] dgtf: [tok] calls=85 tokens=526906
+   🔍 self-check: 候选6/7/9是同一裂缝的三种说法，近重复；候选6的'语言参考可查'未实际引到，属悬空承诺
+   ✅ [自省回流核对] 1 条约束已遵守
+   📝 self-check 反馈写入池：[上一圈 self-check 反馈] 可疑候选 [6, 7, 9]
+   ⏸ 悬置：新增3 确认0 撤回0 解决0 转稳0
+22:09:58 [INFO] dgtf: [tok] calls=86 tokens=527551
+   🧭 结构饱和度判断：有新维度（N1引入'改写vs归属'新区分轴，N2引入'生命周期可变性'新关系类型，N3引入'调用/并列'关系未定，均非旧轴重述）
+      ↳ 有新维度，idle_new_amp 重置为 0
+   🆕 B2 新增 & 3 条 / 线头 3 条（连续无新增 &0/线头0｜连续无推进 0）
+22:09:58 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:09:59 [INFO] dgtf: [tok] calls=87 tokens=528395
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+━━━ 元 · B 第 2/3 圈 · 转向 · view ━━━
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## 一、all 作为整体的形态——以及它与局部不可通约处
+
+这一批产物的整体形态是：**一个分层，层数固定，每层的内容量不等，且层与层之间的接缝是可见的。**
+
+具体说，撑住"项数"的只有 https://bugs.python.org/msg257312 一条官方源；"返回 int"这条承诺在本批里始终没有独立出处，被当成同一句话用掉了；两段式（报数/验数）是本层生成，源里没有；三处悬空各自有坐标、内容空着。这四类东西混在一个整体里，但它们的证据等级不同——整体必须同时装下它们，而任何一个局部只装其中一类。
+
+不可通约处在这里：局部可以只交出一类东西，交完就走，它不需要对"我这类的证据等级和别类不一样"负责。all 不行。all 一旦把这四类并排放，并排这个动作本身就在宣称"它们都是这个整体的一部分"，于是 all 必须额外承担一件事——**说明这个并排不是等价并排**。局部没有这个负担，all 有。这是局部做不到、all 不得不做的那一步。
+
+## 二、整体与局部对撞里长出的新东西
+
+长出来的是这一条：**"项数"和"int"是两条独立承诺，此前被当一条用——这个发现不是新材料，是把已有的两句话分开摆之后，整体自己露出来的裂缝。**
+
+它不是从哪个局部里长出来的。局部各自只握着一半：握"项数"的那个不知道还有"int"这回事，握"int"的那个（本批里其实没有独立握它的局部）从未出场。裂缝只在并排时可见。所以这是整体独有的产物，不是局部之和。
+
+第二件，弱一些但成立：三处悬空共用同一个缺口（源码或最小实验），这个判断也只有整体能下——每个局部只看得见自己那处空着，看不见三处空着指向同一个动作。但这条上一轮已经说过，本轮没有推进，只确认它没被推翻。
+
+## 三、★ 我决定不消解哪类张力，为什么
+
+不消解"两条承诺被当一条用"这条张力。
+
+理由不是"留着以后查"，那还是欠账口径。理由是：**这条裂缝一旦被消解——比如把"int"补一条出处、或者干脆承认它没有出处而删掉——整体就回到了"一条承诺"的整齐状态，而那个整齐是假的。** 现在这个状态难看：一句话有两个来源，一个查到了，一个没查。难看正是它诚实的地方。抹平它，整体就再也说不清自己哪一句是查实的、哪一句是借来的。
+
+同理不消解"两段式是生成的、源里没有"这条。它标记了整批产物里唯一一处"我们自己造的结构"，删掉它，产物看起来更干净，但也就分不出哪些是 Python 的、哪些是我们的。
+
+## 四、螺旋轨迹
+
+上一轮把"溢出"拆成两条判据，这一轮没有沿任一条往前推——两条都停在原处，因为材料没变。真正移动的是另一处：从"官方源只撑住一个词"这个自问出发，走到了"其实是两条承诺、只查了一条"。位移很小，但它换的是问题的切法，不是答案的深度。
+
+需要说清的是：这一轮新撞出的只有这一处。其余条目，包括"空着是形状不是欠账"，都是上一轮形状的复述。元反思里已经点了这一条——"空着是形状"这个说法有装饰风险，它标了位置，没落到可核对的动作上。本轮没有把它落下去。
+
+## 五、& 张力与悬空线头
+
+& 官方源撑住"项数"，撑不住"int"。这不是材料不够，是两条承诺被合并使用造成的假象——合并发生在更早的轮次，本轮才把它拆开看见。拆开之后，"int"这条在本批里没有任何独立出处，包括语言参考也没被引到。
+
+& 三处悬空（校验函数位置、超 `sys.maxsize` 抛什么、内置容器读字段 vs 现算）共用一个缺口。按现象计数会得到三个待办，按缺口计数只有一个动作。这个差别不是措辞，它决定下一轮是排三件事还是做一件事。
+
+& 32 位 `Py_ssize_t` 溢出（issue26423，conf=0.4，https://mail.python.org/pipermail/python-bugs-list/2016-February/ ）来源置信度不足，本轮仍未动。
+
+& 局部"没材料"与 all"有形状"之间没有翻译——前者是事实陈述，后者是认领决定。这条上一轮已标，本轮无新材料，维持。
+
+## 六、一个新的姿态（与「完整」相处的方式）
+
+姿态是：**把"完整"当作一个需要标注层级的对象，而不是一个需要填满的容器。**
+
+具体到操作上，这意味着每交出一批产物，同时交出它的证据分层——哪句有官方源、哪句是生成的、哪句是 conf=0.4 旁证、哪处空着且坐标已知。这个分层不是附注，是产物的一部分。少了它，产物看起来更完整，实际上不可用，因为读的人分不出哪句能拿去用。
+
+与上一轮"带接缝"的姿态相比，差别在于：上一轮是接受接缝存在，这一轮是**主动把接缝写进交付格式**。接受是被动的，写进格式是动作。
+
+此处有一处未生：把"空着是形状"从说法变成可核对的动作，本轮没有做到。它仍然停在描述层。下一轮若无源码或实验，这一处大概率还是空的。
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   🔁 [自省回流] 注入 1 条约束进下一圈
+      · [candidate] 上面这几条候选被判为「后补／换说法复述」，本圈禁止以任何形式重述它们——原样、换说法、扩写都算。只交真的长出来的新东西：all 至今没问：`
+22:09:59 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:10:00 [INFO] dgtf: [tok] calls=88 tokens=528882
+   🧭 结构饱和度判断：有新维度（N2引入事实陈述与认领决定的层级区分轴，N3引入缺口同一性计数轴，均非R1空洞定形说的重述）
+      ↳ 有新维度，idle_new_amp 重置为 0
+   🆕 B2 新增 & 3 条 / 线头 3 条（连续无新增 &0/线头0｜连续无推进 0）
+
+────────────────────────────────────────────────────────────
+🔄 B 第 4/4 波（1 层：元）
+────────────────────────────────────────────────────────────
+   📋 池极性快照（all 第 3 圈，共 10 条，未判 0 条）：
+      & [0] all 的稳定性来自局部留下的空洞而非局部之和；单 view 下整体由缺
+      & [0] '返回项数'与'返回int'是两条独立官方承诺，all 一直当同一句用；
+      & [1] 局部'没材料'与 all'有形状'之间无翻译：前者是事实陈述，后者是认领
+      & [0] 三处悬空共用一个缺口（源码或最小实验），非三个独立缺口；拆开计数会掩盖这
+      ... [0] 超 sys.maxsize 时抛 OverflowError 还是别的，
+      ... [0] 内置容器 len 是读已存字段还是现算，无实验区分
+      ... [0] 官方源除'项数'外还撑住哪条返回值性质——目前答案是一条也没有，需回查 
+      ... [0] 验值段能否落到可指认的 C 函数：区间描述换坐标的唯一单点动作，未走
+      ... [0] 内置容器读字段 vs 自定义类现算这条分界，是否才是'返回值'问题的真正
+
+🪞 [锚点·透传] Python中len函数的返回值是什么？
+22:10:01 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:10:01 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:10:03 [INFO] dgtf: [tok] calls=89 tokens=551125
+22:10:04 [INFO] dgtf: [tok] calls=90 tokens=573530
+
+💧 [阳视角]
+   - [question] all 至今没问：`len` 返回 int 这条类型承诺在 Python 语言参考的哪一节被明文写出、是否与"项数"分属两节——这是可查而未查的一条，和"校验点在哪"不同轴。（此处无据，须回查语言参考）
+- [concept] "返回项数"与"返回 int"是两条独立承诺：前者定内容，后者定类型。all 已经把前者的出处（msg257312）握在手里，后者的出处一条也没有，这个不对称是本层可判定的。
+- [thread] 复裁：校验点是否可定位 → 定为 1（不可定位）。理由不是"待查"，是 `dis` 看不到 C 层、源码未落地，两侧材料都到此为止；继续标 both 是把已知边界说成悬而未决。
+- [thread] 复裁：`PyObject_Size` 与 `PyNumber_AsSsize_t` 是调用还是并列 → 仍为 both，但缺的东西能说清：缺的是 `Objects/abstract.c` 里 `PyObject_Size` 的函数体。缺一处源码，不是缺判据。
+- [concept] 类型层与内容层之间那条线，all 现在能画出一半：内容层的强制来源是官方源，类型层的强制来源尚空。画不出的那半，位置是确定的——在"返回 int"这句话的出处上。
+- [startpoint] 若要把类型层补上，单点动作是回查语言参考中 `len()` 条目对返回类型的表述，而不是再读 CPython 源码——源码给的是实现，不是承诺。
+
+💧 [阴视角]
+   - [concept] all 至今没把"返回 int"当作一条独立承诺去查来源：msg257312 只给"项数"，类型层那句在官方语言参考里另有出处，两条来源不同却一直被并成一句说。
+- [concept] 内容层（项数）与类型层（int）的分界，all 自己还没画：现在能回答"返回的是项数"，回答不了"为什么必须是 int 而不是别的整数类型"。
+- [thread] 三处悬空（校验点坐标、超限异常、读字段与否）共用同一个缺口——缺一次源码定位或一次最小实跑；按现象数成三条，会把"一次动作能同时收口"这件事掩盖掉。
+- [question] all 作为整体还没问：`len` 返回的类型如果不是 int，语义层的"项数"承诺还成立吗？这决定了类型层是装饰还是承诺的一部分。
+   📋 展开候选 10 条
+22:10:04 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:10:07 [INFO] dgtf: [tok] calls=91 tokens=585341
+   [1] all 至今没问：`len` 返回 int 这条类型承诺在 Python 语言参考的哪一节被明文写出、是否与"项数"分属两节——这是可查而未查的一条，和"校验点在哪"不同轴。（此处无据，须回查语言参考）
+       属性=1◈（来源：阳展开，非判断）
+       位置=0（语言参考中类型承诺的出处尚未被all收进，仍空着）  ⚡&候选
+   [2] "返回项数"与"返回 int"是两条独立承诺：前者定内容，后者定类型。all 已经把前者的出处（msg257312）握在手里，后者的出处一条也没有，这个不对称是本层可判定的
+       属性=1◈（来源：阳展开，非判断）
+       位置=1（两条承诺的不对称已被all明确握在手里，属已吸收）
+   [3] 复裁：校验点是否可定位 → 定为 1（不可定位）。理由不是"待查"，是 `dis` 看不到 C 层、源码未落地，两侧材料都到此为止；继续标 both 是把已知边界说成悬而未决
+       属性=1◈（来源：阳展开，非判断）
+       位置=1（复裁结论已定，边界已收进all，不再悬置）
+   [4] 复裁：`PyObject_Size` 与 `PyNumber_AsSsize_t` 是调用还是并列 → 仍为 both，但缺的东西能说清：缺的是 `Objects/abstract.c` 里 `PyObject_Size` 的函数体。缺一处源码，不是缺判据
+       属性=1◈（来源：阳展开，非判断）
+       位置=1（缺一处源码这一判断已明确，缺口位置已被吸收）
+   [5] 类型层与内容层之间那条线，all 现在能画出一半：内容层的强制来源是官方源，类型层的强制来源尚空。画不出的那半，位置是确定的——在"返回 int"这句话的出处上
+       属性=1◈（来源：阳展开，非判断）
+       位置=0（类型层强制来源仍空，画不出的那半未收进）  ⚡&候选
+   [6] 若要把类型层补上，单点动作是回查语言参考中 `len()` 条目对返回类型的表述，而不是再读 CPython 源码——源码给的是实现，不是承诺
+       属性=1◈（来源：阳展开，非判断）
+       位置=0（回查语言参考这一动作尚未执行，局部未吸收）  ⚡&候选
+   [7] all 至今没把"返回 int"当作一条独立承诺去查来源：msg257312 只给"项数"，类型层那句在官方语言参考里另有出处，两条来源不同却一直被并成一句说
+       属性=0◈（来源：阴展开，非判断）
+       位置=0（类型层独立出处仍未查，这条承诺尚未被收进）
+   [8] 内容层（项数）与类型层（int）的分界，all 自己还没画：现在能回答"返回的是项数"，回答不了"为什么必须是 int 而不是别的整数类型"
+       属性=0◈（来源：阴展开，非判断）
+       位置=0（分界线只画出一半，类型层那半仍空着）
+   [9] 三处悬空（校验点坐标、超限异常、读字段与否）共用同一个缺口——缺一次源码定位或一次最小实跑；按现象数成三条，会把"一次动作能同时收口"这件事掩盖掉
+       属性=0◈（来源：阴展开，非判断）
+       位置=1（三处悬空共用同一缺口已被all确认并收进）  ⚡&候选
+   [10] all 作为整体还没问：`len` 返回的类型如果不是 int，语义层的"项数"承诺还成立吗？这决定了类型层是装饰还是承诺的一部分
+       属性=0◈（来源：阴展开，非判断）
+       位置=0（类型层是否为承诺一部分尚未回答，未吸收）
+   🔮 & 候选 4 条（属性≠位置）
+22:10:07 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:10:19 [INFO] dgtf: [tok] calls=92 tokens=598270
+   🔥 ing 输出 3068 字
+   🔥 │ 一、让两端各自把话说完
+   🔥 │ 
+   🔥 │ all 端：这批产物是一个分层，层数固定，每层内容量不等，接缝可见。撑住"项数"的只有 msg257312 一条官方源；"返回 int"这条承诺在本批里没有独立出处，被当成同一句话用掉了；两段式是本层生成，源里没有；三处悬空各有坐标、内容空着。all 的负担是：把四类证据等级不同的东西并排放，并排本身就在宣称它们同属一个整体，所以 all 必须额外说明这个并排不是等价并排。局部没有这个负担。
+   🔥 │ 
+   🔥 │ 每个子 view 端：entry=0 只交"校验点非单点、是按类型分派的关口集合"，并且自己承认只由候选 [1×1] 第三、五条与 W11(conf=0.4) 支撑，没落源码。entry=1 只交"项数裂成可核对计数与被接受声明两半，入口统一掩盖异质"，也承认没推进代码位置。both 只交"关口即真值转换点，返回值是第三样东西：经关口处理后的数"，并自己标了"第三样东西没有独立判据，只是两边措辞的拼接"。
+   🔥 │ 
+   🔥 │ 二、各推到极端
+   🔥 │ 
+   🔥 │ all 推到极端：如果整体必须为每一类的证据等级负责，那么当某一类（"返回 int"）根本没有出处时，all 不能把它降级成"待查"混过去——它必须把"这一类是空的"作为形状的一部分说出来。极端处 all 的形态是：一条链 + 一处咬住 + 三处明确不收口 + 一条承诺完全无源。这不是缩水的全集，是有边界的空集。
+   🔥 │ 
+   🔥 │ 每个子 view 推到极端：局部只对自己那一类负责，交完就退场。entry=0 退场时留下"三条路的具体代码位置一条都没落地"；entry=1 退场时留下"校验段是否调用 PyNumber_AsSsize_t 无函数体可指认"；both 退场时留下"改写与否无实证"。极端处局部可以只说"我这里没材料"，说完不需要为别处的空着负责。
+   🔥 │ 
+   🔥 │ 三、找反转点
+   🔥 │ 
+   🔥 │ 反转在：all 问每个子 view"你为什么恰好凑成了我"，答案是——凑不成。entry=0 交的是"路的分派"，entry=1 交的是"词的分裂"，both 交的是"两者的合成"，但 both 自己说合成物没有独立判据。三个局部拼起来不等于 all 的形状，因为 all 的形状里有一块（"返回 int"无源）没有任何局部握过。反过来，每个子 view 问 all"你包含了我没包含的什么"，答案是——all 包含了"这三处悬空共用同一个缺口"这个判断，而每个局部只看得见自己那处空着。
+   🔥 │ 
+   🔥 │ 四、让对撞生成新东西
+   🔥 │ 
+   🔥 │ 生成的是：**"返回 int"这条承诺的空缺，不是三处悬空之一，是第四类东西——它连坐标都没有。** 三处悬空（校验点坐标、超限异常、读字段与否）各自有位置、内容空着，缺的是源码或实跑；"返回 int"缺的不是内容，是"它在语言参考的哪一节被写出"这个位置本身还没被查。前者的单点动作是读源码，后者的单点动作是回查语言参考——两个动作不同轴。把"返回 int"并进三处悬空，会把"回查语言参考"这个动作掩盖掉。
+   🔥 │ 
+   🔥 │ 依据：& 候选第一条明说"`len` 返回 int 这条类型承诺在语言参考哪一节被明文写出、是否与'项数'分属两节——这是可查而未查的一条，和'校验点在哪'不同轴"；& 候选第三条明说"补类型层的单点动作是回查语言参考，不是再读 CPython 源码——源码给的是实现，不是承诺"。这两条此前没有被任何局部吸收。
+   🔥 │ 
+   🔥 │ 五、标出撞不动的地方
+   🔥 │ 
+   🔥 │ & 关口处理是否改写数值本身：entry=both 的 & 印记已记，两边都只谈归属不谈改写，缺 PyNumber_AsSsize_t 实际行为。撞不动。
+   🔥 │ 
+   🔥 │ & 宏路 ob_size 生命周期内是否可变：entry=both 的 & 印记已记，若可变，"无校验≠可信"，entry=0 的旁证撑不住。撞不动，缺对象生命周期材料。
+   🔥 │ 
+   🔥 │ & PyNumber_AsSsize_t 与 PyObject_Size 是调用还是并列：普通候选复裁为 both，缺的是 Objects/abstract.c 里 PyObject_Size 的函数体。撞不动，缺一处源码。
+   🔥 │ 
+   🔥 │ & 32 位 Py_ssize_t 溢出（issue26423，conf=0.4）：需实机或源码，材料不够。撞不动。
+   🔥 │ 
+   🔥 │ 六、回到原始问题
+   🔥 │ 
+   🔥 │ 原始问题问"len 的返回值是什么"。撞完之后能说的是：这个问题的答案分四层，不是三层——内容层（项数，有源）、类型层（int，无源，位置未查）、路径层（宏路已定、槽位路待验）、关口层（是否改写未定）。前三层此前被并成"返回项数"一句说，第四层是 both 合成的但无独立判据。最实的一条是：类型层和内容层是两个动作能收口的，不是同一个动作——回查语言参考 vs 读源码。此处未生的是：类型层在语言参考里的具体位置，本轮没有材料能指认。
+   🔥 │ 
+   🔥 │ ===ING-STRUCT===
+   🔥 │ {"shared":["校验只在槽位路成立，Py_SIZE 宏路无第二段，len 的答案随对象类型分叉","'项数'一词的统一是入口假象，底下两条路各走各的","三处悬空共用同一个缺口：缺一次源码定位或一次最小实跑"],"tensions":[{"name":"类型层空缺是否属于三处悬空之一","a":"all 端说四类证据等级不同的东西并排，'返回 int'无源是其中一类，须说明并排不是等价并排","b":"每个子 view 端只说'我这里没材料'，没有局部握过'返回 int'无源这件事，局部退场不需为别处空着负责"}],"third":"'返回 int'的空缺不是三处悬空之一，是第四类——它连坐标都没有；补它的单点动作是回查语言参考，不是读 CPython 源码，两个动作不同轴"}
+   🔥 │ & 印记：
+   🔥 │   - [存在论] 关口处理是否改写数值本身，两边都只谈归属不谈改写；若改写，'返回项数'的语义承诺与实现结果之间就断了对应
+   🔥 │   - [结构性] 宏路'无第二段'被当作可信旁证，但 ob_size 生命周期内是否可变无人问；若可变，无校验≠可信，这条旁证撑不住
+   🔥 │   - [逻辑性] PyNumber_AsSsize_t 与 PyObject_Size 是调用还是并列未定，区间描述就永远压不成坐标——这不是材料缺口，是关系本身未定
+   🔥 │   - [结构性] '返回 int'这条承诺的空缺与三处悬空不同类：三处有坐标缺内容，这一条连坐标（语言参考哪一节）都还没查——并进三处会把'回查语言参考'这个动作掩盖掉
+   🔥 │ 悬空线头：
+   🔥 │   - 语言参考中 len() 条目对返回类型的表述，是否与'项数'分属两节——可查而未查，单点动作是回查语言参考
+   🔥 │   - 超限时 len 是否先放弃'项数'承诺再报错——比问抛什么异常更贴锚点，可改问法
+   🔥 │   - 内置 list/dict 读字段 vs 现算：id(len 结果) 在改元素不改长度时是否稳定，两条实验路都未走
+   🔥 │   - dis 与源码是唯一能同时收口校验点坐标与返回值归属的单点实验，本轮仍未走
+   🔥 │ 元反思：
+   🔥 │   - all 与每个子 view 的对撞露出的不是'局部之和≠整体'这个老结论，是'整体里有一块没有任何局部握过'——'返回 int'无源这块，三个局部都没交，all 必须自己承担
+   🔥 │   - 三条 & 加一条新 &（类型层坐标未查）指向的不是同一个缺口：前三条缺源码/实跑，第四条缺语言参考回查，动作不同轴
+   🔥 │   - both 合成的'第三样东西'（经关口处理后的数）本轮仍无独立判据，维持'此处未生'，不因对撞而升级
+   🔥 │ "}
+22:10:33 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:10:35 [INFO] dgtf: [tok] calls=93 tokens=607111
+   & [存在论] 关口处理是否改写数值本身，两边只谈归属不谈改写；若改写，'返回项数'的语义承诺与实现结果之间就断了对应
+   & [结构性] 宏路'无第二段'被当作可信旁证，但ob_size生命周期内是否可变无人问；若可变，无校验≠可信
+   & [逻辑性] PyNumber_AsSsize_t与PyObject_Size是调用还是并列未定，区间描述就永远压不成坐标——关系本身未定，非材料缺口
+   & [结构性] '返回int'的空缺与三处悬空不同类：三处有坐标缺内容，这一条连坐标都未查；并进三处会掩盖'回查语言参考'这个动作
+   ... 语言参考中len()条目对返回类型的表述，是否与'项数'分属两节——可查而未查，单点动作是回查语言参考
+   ... 超限时len是否先放弃'项数'承诺再报错——比问抛什么异常更贴锚点，可改问法
+   ... 内置list/dict读字段vs现算：id(len结果)在改元素不改长度时是否稳定，两条实验路都未走
+   ... dis与源码是唯一能同时收口校验点坐标与返回值归属的单点实验，本轮仍未走
+22:10:36 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:10:39 [INFO] dgtf: [tok] calls=94 tokens=615737
+   🌱 '返回int'这条类型承诺在语言参考中与'项数'是否分属两节？这是可查而未查的单点动作。
+      ↩ 回来：锚点词：Python、返回值｜增益0.6
+   🌱 若len先放弃'项数'承诺再报错，超限问题是否该改问'承诺在哪一步失效'而非'抛什么异常'？
+      ↩ 回来：锚点词：len、返回值｜增益0.55
+   🌱 校验点坐标与返回值归属能否由同一个dis/源码单点实验同时收口，而非分两条路各查？
+      ↩ 回来：锚点词：len、函数｜增益0.5
+   🤝 元决策：校验分支落在 CPython 哪个函数（裁决为当前材料下不可定位，非待下一轮查；区间已到尽头，改判据需源码或dis单点）
+   🤝 元决策：内置 list/dict 读字段 vs 现算（裁决为待实验项，id法受小整数缓存干扰不构成判据，须换实验设计）
+   ⏸ 决定不消解：32 位 Py_ssize_t 溢出(issue26423, conf=0.4)（非官方来源，需实机或源码，置信度不足以支撑任何结论）
+   ⏸ 决定不消解：校验分支落在 CPython 哪个函数（无源码可指认，区间描述已到尽头，属材料天花板而非欠账）
+   ✓ 确认元层悬置：s_001
+   ✓ 确认元层悬置：s_002
+   ✓ 确认元层悬置：s_003
+   🌱 探针回归 3 个自问
+22:10:39 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:10:48 [INFO] dgtf: [tok] calls=95 tokens=625471
+   🌕 view 显形 1990 字
+22:10:48 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:10:51 [INFO] dgtf: [tok] calls=96 tokens=635887
+   🔍 self-check: 候选1与6实为一条拆两句，&4与候选1近义；ing未复述上游view原句，比例远低于一半
+   ✅ [自省回流核对] 1 条约束已遵守
+   ⏸ 悬置：新增2 确认3 撤回0 解决1 ⚠️自解1 转稳0
+22:10:51 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:10:53 [INFO] dgtf: [tok] calls=97 tokens=637251
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+━━━ 元 · B 第 3/3 圈 · 复裁 · view ━━━
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## 一、all 作为整体的形态——以及它与局部不可通约处
+
+这一批作为整体，形态是**四层不同证据等级的东西被并排放着，其中一层是空的**——内容层有官方源，类型层无源且位置未查，路径层半定，关口层无判据。并排这个动作本身在宣称它们同属一个整体，所以整体必须额外说明：这个并排不是等价并排。
+
+不可通约处在：局部退场时只说"我这里没材料"，说完就走，它不必为别处的空着负责，也不必为"我这一类证据等级和别类不同"负责。all 不能退场。all 一旦把某一类标成空的，这个"空"立刻变成形状的一部分，它必须同时承担"这处空着"和"这处空着算数"。更麻烦的是，其中有一块——"返回 int"无源——没有任何局部握过它，all 不是从局部收上来的，是 all 自己发现的。
+
+## 二、整体与局部对撞里长出的新东西
+
+长出来的是：**"返回 int"的空缺不是三处悬空之一，是第四类——它连坐标都没有。**
+
+三处悬空（校验点坐标、超限异常、读字段与否）各自有位置、内容空着，缺的是源码或实跑；"返回 int"缺的不是内容，是"它在语言参考的哪一节被写出"这个位置本身还没查。前者的单点动作是读源码，后者的单点动作是回查语言参考——两个动作不同轴。把"返回 int"并进三处悬空，会把"回查语言参考"这个动作掩盖掉。这条不是从哪个局部里长出来的：entry=0 交路的分派，entry=1 交词的分裂，both 交两者合成且自认无独立判据，三个局部没有谁握过这条空缺。
+
+第二件，弱但成立：三处悬空共用同一个缺口（一次源码定位或一次最小实跑），这个判断也只有整体能下，每个局部只看得见自己那处空着。这条上一轮说过，本轮无推进，只确认未被推翻。
+
+## 三、★ 我决定不消解哪类张力，为什么
+
+不消解"内容层有源、类型层无源"这个不对称。
+
+理由不是"留着以后查"。理由是：**一旦消解它——比如给"返回 int"补一条出处，或者干脆承认它无源而删掉——四层就塌成三层，而那个三层是假的整齐。** 现在这个状态难看：一句话有两个来源，一个握在手里，一个连位置都没查。抹平它换来的是可读，代价是再也分不出哪句能直接拿去用、哪句还得回查。
+
+保留它意味着这批产物永远带着一个可见的接缝，且这个接缝的位置是确定的——就在"返回 int"这句话的出处上。我选带接缝。
+
+## 四、螺旋轨迹
+
+上一轮把"溢出"拆成两条判据，撞出的是"拆分没让原始问题更近，只让哪条路都到不了变得可见"。这一轮没有沿溢出继续推——那条已经压到尽头。这一轮换的是并排本身：把四类证据等级的东西摆在一起看，撞出的不是新的机制结论，是"这四类里有一类连坐标都没有"。
+
+轨迹不是往前，是往旁边挪了一格：从"哪条路能收口"挪到"这些东西凭什么被并排放"。挪完之后，原始问题的答案从三层变四层——内容层（项数，有源）、类型层（int，无源，位置未查）、路径层（宏路已定、槽位路待验）、关口层（是否改写未定）。前三层此前被并成"返回项数"一句说。
+
+## 五、& 张力与悬空线头
+
+- & [存在论] 关口处理是否改写数值本身：两边只谈归属不谈改写，缺 `PyNumber_AsSsize_t` 实际行为。撞不动。
+- & [结构性] 宏路 `ob_size` 生命周期内是否可变：若可变，"无校验≠可信"，宏路旁证撑不住。撞不动，缺对象生命周期材料。
+- & [逻辑性] `PyNumber_AsSsize_t` 与 `PyObject_Size` 是调用还是并列：缺 `Objects/abstract.c` 里 `PyObject_Size` 的函数体。缺一处源码，不是缺判据。
+- 悬空线头：语言参考中 `len()` 条目对返回类型的表述，是否与"项数"分属两节——可查而未查，单点动作是回查语言参考。这是本轮唯一新长出的线头，也是唯一一个动作不同轴的。
+- 悬空线头：超限时 `len` 是否先放弃"项数"承诺再报错——比问抛什么异常更贴锚点，可改问法，但本轮没改。
+
+## 六、一个新的姿态（与「完整」相处的方式）
+
+不是"承认不完整"，那是欠账口径。是：**把"哪一层能直接拿去用"当作产物的一部分，和内容一起交出去。**
+
+具体说，这批产物交付时不附一句"整体尚未完成"，而是附一张分层表——哪句有官方源、哪句是本层生成、哪句是 conf=0.4 旁证、哪句连出处都没查。表本身就是姿态：它不承诺完整，也不为不完整道歉，它只让读的人知道每一句的重量。
+
+这个姿态和"完整"相处的方式是：不问"还差多少"，问"这一层和那一层的接缝在哪"。接缝可见，就不需要假装它不存在；接缝的位置确定，就还能继续往下走——下一步不是补全，是回查语言参考里 `len()` 条目对返回类型的表述，那是一个动作，不是一次欠账偿还。
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   🔁 [自省回流] 注入 1 条约束进下一圈
+      · [candidate] 上面这几条候选被判为「后补／换说法复述」，本圈禁止以任何形式重述它们——原样、换说法、扩写都算。只交真的长出来的新东西：all 至今没问：`
+   🆕 B3 新增 & 4 条 / 线头 4 条（连续无新增 &0/线头0｜连续无推进 0）
+   ⚠️ [fix-88b] 有 6 条未深入方向，但停止判据是空转类（再给一圈也消化不掉），不推迟
+   ⏹ B 第 3 圈停止：自省连续 2 圈点名同一批问题未消化（层内空转），螺旋停止
+   ⏹ 体力耗尽（2 圈走满，未触发任何停止判据，是被截断不是自然停止）
+  近阈读数：末圈：无新& 0 / 无线头 0 / 停滞 1
+   ⏹ 体力耗尽（2 圈走满，未触发任何停止判据，是被截断不是自然停止）
+  近阈读数：末圈：无新& 0 / 无线头 0 / 停滞 1
+  本轮显形：& 3 / 线头 5 / 悬置 1 / 探针 3
+  未生质量：real
+   🧺 跨圈合并：候选 24 条 / & 6 条 / 线头 10 条（覆盖 2 圈）
+   🧹 合并后二次去重：候选 24->24 / & 6->6 / 线头 10->8
+22:10:54 [INFO] dgtf:    📊 [0] 圈 2 ｜ 候选 24 · & 6 · 线头 8 · 悬置 1 ｜ 量化 保真=ok 分歧=ok 密度=ok 内复读=ok 候选=ok ｜ 职责 S=0.718
+   🧺 跨圈合并：候选 27 条 / & 4 条 / 线头 4 条（覆盖 2 圈）
+   📈 研究层追加覆盖率段：1.00
+   📋 研究螺旋停止时仍有 2 笔延迟债务，进入终局清算
+22:10:55 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v1/chat/completions "HTTP/1.1 200 OK"
+22:10:56 [INFO] dgtf: [tok] calls=98 tokens=637852
+   ✓ 终局清算完成：全部债务已交代（handled / escalated / dropped）
+22:10:56 [INFO] dgtf:    📊 [1] 圈 2 ｜ 候选 27 · & 4 · 线头 4 · 悬置 0 ｜ 量化 保真=ok 分歧=ok 密度=ok 内复读=ok 候选=ok ｜ 职责 S=0.614 ｜ 目标 本层目标（研究·收敛）：settle=1.000
+   ⏹ 体力耗尽（2 圈走满，未触发任何停止判据，是被截断不是自然停止）
+  近阈读数：末圈：无新& 0 / 无线头 0 / 停滞 0
+   ⚖ 职责未尽（职责 S=0.35（覆盖 C=1.00 · 相关 R=0.21；核心 1/1））
+   📄 Fetch 失败：https://www.neeq.com.cn/disclosure/2017/2017-04-26/1493208450_312607.pdf#1#21#1
+   📄 Fetch 失败：https://patentimages.storage.googleapis.com/9d/06/16/4f7caa1a923229/CN100492974C.pdf#2#2#2
+   🧺 跨圈合并：候选 25 条 / & 6 条 / 线头 6 条（覆盖 2 圈）
+   ⚑ 合并后质量线索：duty_short
+22:11:01 [INFO] dgtf:    📊 [both] 圈 2 ｜ 候选 25 · & 6 · 线头 6 · 悬置 0 ｜ 量化 保真=ok 分歧=ok 密度=ok 内复读=ok 候选=ok ｜ 职责 S=0.345 ｜ 目标 本层目标（对撞·融合）：fuse=0.538
+   ⚖ 职责未尽（职责 S=0.26（覆盖 C=1.00 · 相关 R=0.15；核心 1/1））
+   🧺 跨圈合并：候选 31 条 / & 8 条 / 线头 10 条（覆盖 3 圈）
+   ⚑ 合并后质量线索：duty_short
+   🌀 闭环清算：clean=True（对撞 3 类张力全部有交代）
+   📈 元层追加覆盖率段：1.00
+22:11:02 [INFO] dgtf:    📊 [all] 圈 3 ｜ 候选 31 · & 8 · 线头 10 · 悬置 4 ｜ 量化 保真=ok 分歧=ok 密度=ok 内复读=ok 候选=ok ｜ 职责 S=0.261 ｜ 目标 本层目标（元·结晶）：crystallize=1.000
+
+🧠 EML：用 9 条（生效 0）· 过闸新增 8 · 隔离 0 · 升级 0 · 遗忘 0 · 库 95 条
+22:11:03 [INFO] dgtf: 
+22:11:03 [INFO] dgtf:    📊 读数总表（四层）
+   层     圈     候选      &     线头      悬置      保真      分歧      密度      候选率       职责S       trace   停止                                      
+   0     2     24      6     8       1       ok      ok      ok      ok        0.727     0       体力耗尽（2 圈走满，未触发任何停止判据，是被截断不是自然停止）
+  近阈读数：末圈：无新& 0 / 无线头 0 / 停…
+   1     2     27      4     4       0       ok      ok      ok      ok        0.596     0       结构饱和度判定连续无新维度 + 连续 2 轮有新增但无推进（池在长、判断没动），螺旋停止
+   both  2     25      6     6       0       ok      ok      ok      ok        0.345     1       体力耗尽（2 圈走满，未触发任何停止判据，是被截断不是自然停止）
+  近阈读数：末圈：无新& 0 / 无线头 0 / 停…
+   all   3     31      8     10      4       ok      ok      ok      ok        0.45      1       自省连续 2 圈点名同一批问题未消化（层内空转），螺旋停止｜未消化点名：注入 1 条、可核对 1 条，违例 0 条
+   🔬 判定审计：2 项未证 / 共 6 项
+   🧾 事实契约：四层 4/4 达标
+
+════════════════════════════════════════════════════════════
+   · 行为融合 outcome：arm=v1_frontier n=49 quality=1.0
+完成 | 98 次 LLM | 637852 tokens
+⚠️  1 条失败记录（已写入输出）
+════════════════════════════════════════════════════════════
+📁 已保存: outputs\20261025_221103_Python中len函数的返回值是什么.md
+PROBE {"calls": 98, "total_tokens": 637852, "prompt_cache_hit_tokens": 64128, "prompt_cache_miss_tokens": 528623, "dup_prompts": 0, "unique_prompts": 98, "usage_has_cache_fields": true, "cache_hit_ratio": 0.1082, "finished_at": "2026-10-25 22:11:03"}

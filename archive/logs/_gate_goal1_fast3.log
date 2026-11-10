@@ -1,0 +1,35 @@
+PASS facet
+PASS api_policy
+PASS self_feedback
+PASS input_sanity
+PASS vision
+PASS agent_bridge
+PASS agent_repair
+PASS agent_worker
+PASS agent_daemon
+PASS compile
+FAIL structural_diversity
+PASS A1 全同立场 + 因果模板 → homogeneous
+PASS A2 论据类型单一可定位
+PASS A3 样本能定位字段与行号
+PASS A4 全同立场但论据类型多样 → 不判同构
+PASS A5 立场已多样 → 不判同构
+PASS A6 论据分类器可单测
+PASS A7 同构计数口径
+PASS B1 命中时触发一次重采样
+FAIL B2 复检只调用一次且不带降级重试
+PASS B3 结构改善才采用
+PASS B4 立场种类确实上升
+PASS B5 每层预算只记一次
+PASS B6 第二次只提示不重采样
+PASS B7 未重采样时原候选不变
+PASS C1 重采样前命中 position_all_same_structural
+PASS C2 重采样后同构计数下降（1 → 0）
+PASS C3 判定函数未被改写（flag 名仍是原口径）
+FAIL C4 质量检查留下结构诊断读数
+
+PASS 16 / FAIL 2
+
+PASS audit70
+
+FAST GATE PASS 11 / FAIL 1

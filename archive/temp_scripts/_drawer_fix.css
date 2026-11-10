@@ -1,0 +1,4 @@
+
+/* 侧栏：按钮间距拉大后，去掉导航负位移，避免盖住环境信息/产物行 */
+.drawer-body{overflow-y:auto}
+.drawer-nav{transform:none}

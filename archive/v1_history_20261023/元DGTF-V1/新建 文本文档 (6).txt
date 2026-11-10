@@ -1,0 +1,144 @@
+# ============================================================
+# 元 DGTF 配置文件
+# 适配版本：v1.21.14
+#
+# 加载方式：
+#   1. 与脚本同目录，命名为 dgtf_config.yaml（默认）
+#   2. 或显式：python 元DGTF-V1.21.14.py -c 路径/xxx.yaml
+#
+# 合并规则：
+#   只写想改的字段；未写的用 DEFAULT_CONFIG 里的默认。
+#   不修改源码、不写回文件，只在运行时读入。
+# ============================================================
+
+# ── API ────────────────────────────────────────────────────
+# key 建议留空，从环境变量 DGTF_API_KEY 读，避免进版本库
+api:
+  key: ""
+  base_url: "https://api.deepseek.com/v1"
+  default_model: "deepseek-chat"           # 一般调用
+  reasoner_model: "deepseek-reasoner"      # ing / view 走长思考
+  timeout: 240                             # 单次请求超时（秒）
+  max_retries: 3                           # 失败重试次数
+  retry_backoff: 1.8                       # 退避基数：t, t², t³...
+
+# ── 动作开关（v1.21.14 新增） ─────────────────────────────
+# 每个会调 LLM 的步骤都能单独开关。
+# 关掉的项走 fallback，不中断主流程。
+#
+# 优先级：
+#   actions 段 > output 段（向后兼容别名） > 内置默认
+#
+# 向后兼容：
+#   output.plain_speak      ≡ actions.plain_speak
+#   output.layer_summary    ≡ actions.summarize_views
+#   output.self_check       ≡ actions.self_check
+actions:
+
+  # —— 全局 ——
+  assess_decidability: true      # 全局可判定性评估
+                                 #   关：默认 decidable，不判
+
+  # —— 研究层前置 ——
+  decompose_question: true       # 把问题拆成子问题
+                                 #   关：无子问题，可判定通道空
+
+  # —— 每层每圈 ——
+  re_anchor: true                # 锚点重述
+                                 #   关：用原始问题（both/all 用透传）
+  expand_yin: true               # 阴视角展开
+                                 #   关：无阴候选
+  expand_yang: true              # 阳视角展开
+                                 #   关：无阳候选
+  dual_judge: true               # 对偶判断（判 position）
+                                 #   关：全部候选 position=0
+  ing: true                      # ing 对撞
+                                 #   关：collision="（此处未生）"
+  he: true                       # & 沉淀
+                                 #   关：无 & / 线头入池
+  phase_probe: true              # 探针回归
+                                 #   关：无探针，下一轮无 seeds
+  manifest: true                 # view 生成
+                                 #   关：view 显示占位字串
+  self_check: true               # 自省
+                                 #   关：无自省（v1.21.13 起本就在
+                                 #       quality_flags 空时也不跑）
+
+  # —— 展示层（默认关） ——
+  plain_speak: false             # 每圈 view 后打【大白话】
+  summarize_views: false         # 层末打【全层总结 + 大白话】
+
+  # —— 层间 / 收尾 ——
+  re_evaluate_pool: true         # 极性重估
+                                 #   v1.21.14 起：每圈都跑（不再等新增）
+                                 #   关：polarity 只保留写入时的初始值
+  settle_research: true          # 研究层终局清算
+                                 #   关：延迟债务走确定性兜底
+
+# ── 输出（保留原字段，向后兼容） ─────────────────────────
+output:
+  save_dir: "outputs"            # 结果 md 保存目录
+  verbose: true                  # 关掉则不打过程日志
+
+  # 以下三个是 actions 的别名（被 actions 段覆盖）
+  # 保留是为了兼容旧 yaml；新写建议用 actions 段
+  plain_speak: false
+  layer_summary: false
+  show_dual_judge: true          # 是否打对偶判断逐条
+  self_check: true
+
+# ── 探针 ──────────────────────────────────────────────────
+probe:
+  min_gain: 0.3                  # 探针最低增益门槛
+  select_n: 3                    # 每圈选进下一轮的探针上限
+
+# ── 记忆通道 ──────────────────────────────────────────────
+# channels 决定哪几路历史喂给下一层
+#   content : 池（& / 线头 / 探针）
+#   context : 上游层背景
+#   self    : 「上一次我是谁」的自我记忆
+memory:
+  channels:
+    - content
+    - context
+    - self
+  self_layers: 4                 # self 保留最近 N 层
+  shape_items: 6                 # 喂给 LLM 的条目数上限
+  shape_chars: 900               # 每条截断字数
+
+# ── 螺旋控制 ──────────────────────────────────────────────
+spiral:
+
+  # —— 圈数 ——
+  soft_max: 3                    # 软上限：到此后检查产物相似度
+  hard_max: 12                   # 硬上限：任何层不超此圈数
+                                 #   注：交互模式下用户显式给的圈数不受此约束
+
+  # —— 停止判据 1：产物相似度 ——
+  stop_similarity: 0.8           # 相邻两圈产物相似度 ≥ 此值则停
+
+  # —— 停止判据 2：悬置稳定 ——
+  stable_need: 2                 # 稳定悬置 ≥ 此数 且到软上限则停
+  stable_layers: 3               # 悬置连续 N 层确认才转「stable」
+  batch_similarity: 0.6          # 判「同批」的相似度门槛
+
+  # —— 停止判据 3：idle ——
+  idle_limit: 2                  # 连续 N 圈无新元决策则停
+  round_idle_limit: 2            # 圈间「无新增」计数上限
+  new_item_similarity: 0.75      # 判「新增」的相似度门槛
+  round_window: 2                # 比对近 N 圈的窗口
+  round_stall_limit: 2           # 「有新增无推进」连续 N 圈则停
+
+  # —— 入池去重 ——
+  rehash_similarity: 0.6         # 与池中已有 ≥ 此相似度视为重复
+
+  # —— 研究层双通道 ——
+  stall_streak_limit: 2          # 通道停滞连续 N 圈视为停
+  min_distance_improvement: 0.03 # qdist 每圈最小改善
+  re_eval_every_n: 1             # 每 N 圈极性重估一次（v1.21.14 默认 1）
+  re_eval_recent_k: 10           # 重估只看最近 K 条
+
+  # —— 层内覆盖 ——
+  per_entry:
+    all:
+      stable_layers: 2           # 元层悬置转稳更快（默认 3 → 2）

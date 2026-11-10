@@ -1,0 +1,6 @@
+
+/* 标签不加粗；状态区再缩小/上移，按钮同步上移 */
+.env .env-k,.env .env-v,.env .env-v b{font-size:10px !important}
+.env .env-k{font-weight:400 !important}
+.env{line-height:18px !important;transform:translateY(-20px)}
+.drawer-nav{margin-top:-15px;margin-bottom:auto;transform:none}

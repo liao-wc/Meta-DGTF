@@ -1,0 +1,1070 @@
+import os
+import re
+import sys
+import json
+import time
+import argparse
+from datetime import datetime
+from pathlib import Path
+from collections import Counter
+
+import openai
+
+try:
+    import yaml
+    HAS_YAML = True
+except ImportError:
+    HAS_YAML = False
+
+
+# ============================================
+# 用户约束过滤词表
+# ============================================
+NEGATIVE_WORDS = ("不愿意", "不想要", "拒绝", "不考虑", "不做", "不想", "不能", "不行", "排除", "不接")
+POSITIVE_WORDS = ("可以接受", "愿意接受", "可以", "愿意", "能够")
+
+# 空集判定短语
+EMPTY_SET_PATTERNS = (
+    "为空集", "是空集", "合法路径为空集", "不存在合法路径",
+    "确定为零", "确定没有", "确定不存在", "无解",
+    "路径为空", "合法路径确认关闭",
+)
+
+
+DEFAULT_CONFIG = {
+    "api": {"key": "sk-98a0241bc7bb4f2dab8d7309c665994f", "base_url": "https://api.deepseek.com/v1",
+            "model": "deepseek-chat", "timeout": 90},
+    "context": {"enabled": False, "dir": "context", "top_k": 3, "max_chars_per_doc": 3000},
+    "web_search": {"enabled": False, "provider": "", "api_key": "", "max_results": 5},
+    "interaction": {
+        "enabled": True, "ask_mode_on_start": True,
+        "ask_continue_each_round": True, "ask_questions_when_stuck": True,
+        "max_questions_per_round": 3,
+        "dedup_questions": True, "question_dedup_threshold": 0.6,
+        "allow_symbolic_commands": True,
+    },
+    "exploration_modes": {
+        "direct": {"label": "直达", "description": "1轮",
+                   "soft_max_rounds": 1, "hard_max_rounds": 1,
+                   "forbidden_topics": ["不得质疑问题本身是否成立"],
+                   "meta_tension_as": "permanent"},
+        "balanced": {"label": "平衡", "description": "3轮",
+                     "soft_max_rounds": 3, "hard_max_rounds": 6,
+                     "forbidden_topics": ["不得质疑问题本身是否成立"],
+                     "meta_tension_as": "permanent"},
+        "deep": {"label": "深潜", "description": "7轮",
+                 "soft_max_rounds": 7, "hard_max_rounds": 15,
+                 "forbidden_topics": [], "meta_tension_as": "resolvable"},
+        "custom": {"label": "自定义", "description": "逐项配置",
+                   "soft_max_rounds": 3, "hard_max_rounds": 10,
+                   "forbidden_topics": [], "meta_tension_as": "permanent"},
+    },
+    "phases": {
+        "phase_0": {"temperature": 1.3, "max_tokens": 800,
+                    "system": "你处于【0态·潜能发散】。自由联想、疯狂假设。禁止下结论。\n【用户拒绝】：{user_constraints}\n【用户补充】：{user_supplement}"},
+        "evidence": {"temperature": 0.5, "max_tokens": 900,
+                     "system": "你处于【证据态】。罗列已知事实。禁止编造数字。\n【用户拒绝】：{user_constraints}"},
+        "phase_1": {"temperature": 0.2, "max_tokens": 800,
+                    "system": "你处于【1态·结构收敛】。基于证据给出最确定的单一结论。\n【用户拒绝】（禁止推荐）：{user_constraints}\n【用户补充】：{user_supplement}"},
+        "phase_ing": {"temperature": 0.75, "max_tokens": 1600,
+                      "system": "你处于【ing态·张力融合】。五步输出，第五步分六段。\n【用户拒绝】：{user_constraints}\n【用户补充】：{user_supplement}"},
+    },
+    "tension_detector": {
+        "enabled": True, "temperature": 0.3, "max_tokens": 1400,
+        "system": ("你是张力检测器。六分类：resolved/conditional/action_choice/"
+                   "user_constraint/resolvable/permanent。"
+                   "元矛盾处理：{meta_tension_handling}。"
+                   "已问过的问题：{asked_questions}。"
+                   "只对resolvable提取pending_questions，最多3个。"
+                   '输出JSON：{"resolved":[],"conditional":[],"action_choice":[],'
+                   '"user_constraint":[],"resolvable":[],"permanent":[],"pending_questions":[]}')
+    },
+    "recursion": {
+        "enabled": True, "soft_max_rounds": 3, "hard_max_rounds": 6,
+        "extend_if": {"has_resolvable": True, "new_actions_min": 3},
+        "early_stop_if": {"no_new_actions": True, "no_resolvable": True, "high_similarity": True},
+        "similarity_threshold": 0.5, "new_action_check": True,
+        "empty_set_early_stop": True, "conclusion_similarity_threshold": 0.8,
+    },
+    "output": {"save_dir": "outputs", "verbose": True, "save_tension_log": True},
+}
+
+
+# ============================================
+# 交互模块
+# ============================================
+class Interaction:
+    @staticmethod
+    def ask_mode(engine):
+        modes = engine.config["exploration_modes"]
+        print("\n" + "="*64)
+        print("  选择探索模式")
+        print("="*64)
+        order = ["direct", "balanced", "deep", "custom"]
+        for i, key in enumerate(order, 1):
+            m = modes[key]
+            marker = " ← 默认" if key == "balanced" else ""
+            print(f"  [{i}] {m['label']}：{m['description']}{marker}")
+        print("="*64)
+
+        while True:
+            try:
+                choice = input("请选择 [1-4，回车=2]> ").strip() or "2"
+            except (EOFError, KeyboardInterrupt):
+                choice = "2"
+            if choice in ("1", "2", "3", "4"):
+                key = order[int(choice) - 1]
+                break
+            print("无效输入")
+
+        mode_cfg = dict(modes[key])
+        if key == "custom":
+            mode_cfg = Interaction.ask_custom(engine, mode_cfg)
+
+        print(f"\n✓ 已选：{mode_cfg['label']} | "
+              f"软上限 {mode_cfg['soft_max_rounds']} | "
+              f"硬上限 {mode_cfg['hard_max_rounds']}")
+        return mode_cfg
+
+    @staticmethod
+    def ask_custom(engine, base_cfg):
+        cfg = dict(base_cfg)
+        print("\n--- 自定义配置 ---")
+        try:
+            v = input(f"软上限轮数 [默认 {cfg['soft_max_rounds']}]> ").strip()
+            if v:
+                cfg["soft_max_rounds"] = max(1, int(v))
+        except (ValueError, EOFError):
+            pass
+        try:
+            v = input(f"硬上限轮数 [默认 {cfg['hard_max_rounds']}]> ").strip()
+            if v:
+                cfg["hard_max_rounds"] = max(cfg["soft_max_rounds"], int(v))
+        except (ValueError, EOFError):
+            pass
+
+        print("\n选择禁区（逗号分隔）：")
+        print("  [1] 不得质疑问题本身是否成立")
+        print("  [2] 不得讨论提问者的真实动机")
+        print("  [3] 不得将问题诊断为某种症状")
+        print("  [0] 无禁区")
+        try:
+            v = input("请选择 [默认 1,2]> ").strip() or "1,2"
+        except (EOFError, KeyboardInterrupt):
+            v = "1,2"
+        topics = {"1": "不得质疑问题本身是否成立",
+                  "2": "不得讨论提问者的真实动机",
+                  "3": "不得将问题诊断为某种症状"}
+        if v == "0":
+            cfg["forbidden_topics"] = []
+        else:
+            cfg["forbidden_topics"] = [topics[k] for k in v.split(",") if k.strip() in topics]
+
+        print("\n元矛盾处理：")
+        print("  [1] 归永久性")
+        print("  [2] 归未解决")
+        try:
+            v = input("请选择 [默认 1]> ").strip() or "1"
+        except (EOFError, KeyboardInterrupt):
+            v = "1"
+        cfg["meta_tension_as"] = "resolvable" if v == "2" else "permanent"
+        return cfg
+
+    @staticmethod
+    def ask_continue(rnd, resolvable, new_actions):
+        print("\n" + "-"*64)
+        print(f"  第 {rnd} 轮结束 | 未解决 {resolvable} | 新增动作 {new_actions}")
+        print("-"*64)
+        print("  [回车]  继续下一轮")
+        print("  [all]   立即收敛")
+        print("  [stop]  停止递归")
+        print("  [1]     下一轮跳过0态")
+        print("  [0]     下一轮跳过1态")
+        print("-"*64)
+
+        while True:
+            try:
+                cmd = input("指令> ").strip().lower()
+            except (EOFError, KeyboardInterrupt):
+                return {"action": "stop"}
+            if cmd == "":
+                return {"action": "continue"}
+            if cmd in ("all", "(all)"):
+                return {"action": "converge"}
+            if cmd in ("stop", "q", "quit"):
+                return {"action": "stop"}
+            if cmd == "1":
+                return {"action": "force_1"}
+            if cmd == "0":
+                return {"action": "force_0"}
+            print("无效指令")
+
+    @staticmethod
+    def ask_questions(questions, max_q=3):
+        answers = {}
+        if not questions:
+            return answers
+        questions = questions[:max_q]
+
+        print("\n" + "="*64)
+        print("  📋 条件探针")
+        print("="*64)
+        print(f"  共 {len(questions)} 个问题（最多{max_q}个）")
+        print(f"  输入 [skip] 跳过 | [unknown] 不确定")
+        print("="*64)
+
+        for i, q in enumerate(questions, 1):
+            if isinstance(q, dict):
+                qid = q.get("id", i)
+                q_text = (q.get("question") or q.get("问题")
+                          or q.get("描述") or str(q))
+                q_why = q.get("why") or q.get("为什么") or ""
+                options = q.get("options") or q.get("选项") or []
+            else:
+                qid = i
+                q_text = str(q)
+                q_why = ""
+                options = []
+
+            print(f"\n--- 问题 {i}/{len(questions)} ---")
+            print(f"❓ {q_text}")
+            if q_why:
+                print(f"   （为什么问：{q_why}）")
+            if options and isinstance(options, list):
+                for j, opt in enumerate(options, 1):
+                    print(f"   [{j}] {opt}")
+
+            while True:
+                try:
+                    ans = input("你的回答> ").strip()
+                except (EOFError, KeyboardInterrupt):
+                    ans = "skip"
+                if not ans:
+                    continue
+                if ans.lower() in ("skip", "跳过"):
+                    answers[qid] = {"skip": True}
+                    print("   → 已跳过")
+                    break
+                if ans.lower() in ("unknown", "不知道", "不确定"):
+                    answers[qid] = {"unknown": True}
+                    print("   → 已记录为不确定")
+                    break
+                if options and ans.isdigit() and 1 <= int(ans) <= len(options):
+                    answers[qid] = {"answer": options[int(ans) - 1]}
+                    print(f"   → 已选择：{options[int(ans) - 1]}")
+                    break
+                answers[qid] = {"answer": ans}
+                print(f"   → 已记录：{ans}")
+                break
+        return answers
+
+
+# ============================================
+# 外部事实库
+# ============================================
+class ContextStore:
+    def __init__(self, cfg):
+        self.cfg = cfg
+        self.docs = []
+        if cfg.get("enabled"):
+            self._load()
+
+    def _load(self):
+        d = Path(self.cfg["dir"])
+        if not d.exists():
+            return
+        for p in d.glob("**/*"):
+            if p.suffix.lower() in (".txt", ".md"):
+                try:
+                    text = p.read_text(encoding="utf-8")
+                    self.docs.append({"path": str(p),
+                                      "text": text[: self.cfg["max_chars_per_doc"]]})
+                except Exception as e:
+                    print(f"⚠️ 读取失败 {p}: {e}")
+        print(f"📚 已加载 {len(self.docs)} 篇上下文文档")
+
+    def retrieve(self, question):
+        if not self.docs:
+            return ""
+        q_chars = set(c for c in question if c.isalnum())
+        scored = []
+        for d in self.docs:
+            score = sum(1 for c in q_chars if c in d["text"])
+            scored.append((score, d))
+        scored.sort(reverse=True, key=lambda x: x[0])
+        top = scored[: self.cfg["top_k"]]
+        if not top or top[0][0] == 0:
+            return ""
+        return "\n\n---\n\n".join(f"【来自 {d['path']}】\n{d['text']}" for _, d in top)
+
+
+# ============================================
+# 引擎
+# ============================================
+class DGTFEngine:
+    def __init__(self, config_path="dgtf_config.yaml"):
+        self.config = self._load_config(config_path)
+        api_cfg = self.config["api"]
+        key = api_cfg.get("key") or os.getenv("DGTF_API_KEY") or os.getenv("OPENAI_API_KEY")
+        if not key:
+            print("❌ 没找到API密钥。请设置 DGTF_API_KEY")
+            sys.exit(1)
+        self.client = openai.OpenAI(
+            api_key=key, base_url=api_cfg["base_url"],
+            timeout=api_cfg.get("timeout", 90)
+        )
+        self.model = api_cfg["model"]
+        self.context_store = ContextStore(self.config.get("context", {}))
+        self.log = []
+        self.mode_cfg = None
+
+    def _load_config(self, path):
+        if HAS_YAML and Path(path).exists():
+            with open(path, "r", encoding="utf-8") as f:
+                user_cfg = yaml.safe_load(f) or {}
+            merged = json.loads(json.dumps(DEFAULT_CONFIG))
+            for section, val in user_cfg.items():
+                if isinstance(val, dict) and section in merged:
+                    merged[section].update(val)
+                else:
+                    merged[section] = val
+            return merged
+        return DEFAULT_CONFIG
+
+    def _call(self, system, user, temperature, max_tokens, json_mode=False):
+        kwargs = dict(
+            model=self.model,
+            messages=[
+                {"role": "system", "content": system},
+                {"role": "user", "content": user},
+            ],
+            temperature=temperature,
+            max_tokens=max_tokens,
+        )
+        if json_mode:
+            kwargs["response_format"] = {"type": "json_object"}
+        resp = self.client.chat.completions.create(**kwargs)
+        return resp.choices[0].message.content
+
+    def _fill_template(self, template, user_supplement="", user_constraints="",
+                       asked_questions=""):
+        forbidden = self.mode_cfg.get("forbidden_topics", []) if self.mode_cfg else []
+        ftext = "\n".join(f"  - {t}" for t in forbidden) if forbidden else "  （无）"
+        stext = user_supplement if user_supplement else "  （无）"
+        ctext = user_constraints if user_constraints else "  （无）"
+        qtext = asked_questions if asked_questions else "  （无）"
+        return (template.replace("{forbidden_topics}", ftext)
+                .replace("{user_supplement}", stext)
+                .replace("{user_constraints}", ctext)
+                .replace("{asked_questions}", qtext))
+
+    def _build_tension_system(self, asked_questions=""):
+        cfg = self.config["tension_detector"]
+        mode = self.mode_cfg.get("meta_tension_as", "permanent") if self.mode_cfg else "permanent"
+        handling = ("元矛盾一律归入 permanent，不得归入 resolvable"
+                    if mode == "permanent"
+                    else "元矛盾按普通矛盾处理，可归入 resolvable")
+        qtext = asked_questions if asked_questions else "  （无）"
+        return (cfg["system"]
+                .replace("{meta_tension_handling}", handling)
+                .replace("{asked_questions}", qtext))
+
+    # ---------- 四态 ----------
+    def _phase_0(self, question, prior_tensions="", prior_conclusion="",
+                 user_supplement="", user_constraints="", temp_override=None):
+        cfg = self.config["phases"]["phase_0"]
+        temp = temp_override if temp_override is not None else cfg["temperature"]
+        parts = [f"【原始问题】\n{question}"]
+        if user_supplement:
+            parts.append(f"【用户补充信息】\n{user_supplement}")
+        if user_constraints:
+            parts.append(f"【用户已明确拒绝的方向】\n{user_constraints}")
+        if prior_tensions:
+            parts.append(f"【上轮遗留矛盾】\n{prior_tensions}\n\n请优先围绕这些矛盾发散。")
+        if prior_conclusion:
+            parts.append(f"【上轮结论供参考】\n{prior_conclusion}")
+        sys_prompt = self._fill_template(cfg["system"], user_supplement, user_constraints)
+        return self._call(sys_prompt, "\n\n".join(parts), temp, cfg["max_tokens"])
+
+    def _phase_evidence(self, question, r0, context_text="", user_constraints=""):
+        cfg = self.config["phases"]["evidence"]
+        parts = [f"【原始问题】\n{question}", f"【0态发散内容供参考】\n{r0}"]
+        if context_text:
+            parts.append(f"【外部事实库片段】\n{context_text}\n\n请优先使用这些片段里的事实。")
+        sys_prompt = self._fill_template(cfg["system"], "", user_constraints)
+        return self._call(sys_prompt, "\n\n".join(parts),
+                          cfg["temperature"], cfg["max_tokens"])
+
+    def _phase_1(self, question, evidence, prior_conclusion="",
+                 user_supplement="", user_constraints=""):
+        cfg = self.config["phases"]["phase_1"]
+        parts = [f"【原始问题】\n{question}", f"【证据态提供的事实】\n{evidence}"]
+        if user_supplement:
+            parts.append(f"【用户补充信息（视为事实）】\n{user_supplement}")
+        if user_constraints:
+            parts.append(f"【用户已明确拒绝的方向】\n{user_constraints}")
+        if prior_conclusion:
+            parts.append(f"【上轮结论】\n{prior_conclusion}\n\n"
+                         f"请剔除上轮的妥协，给出更硬的判断。\n"
+                         f"注意：若上轮结论里包含用户已拒绝的方向，必须删除。")
+        sys_prompt = self._fill_template(cfg["system"], user_supplement, user_constraints)
+        return self._call(sys_prompt, "\n\n".join(parts),
+                          cfg["temperature"], cfg["max_tokens"])
+
+    def _phase_ing(self, question, r0, evidence, r1, prior_tensions="",
+                   user_supplement="", user_constraints=""):
+        cfg = self.config["phases"]["phase_ing"]
+        parts = [
+            f"【原始问题】\n{question}",
+            f"【0态发散版】\n{r0}",
+            f"【证据态】\n{evidence}",
+            f"【1态收敛版】\n{r1}",
+        ]
+        if user_supplement:
+            parts.append(f"【用户补充信息（视为事实）】\n{user_supplement}")
+        if user_constraints:
+            parts.append(f"【用户已明确拒绝的方向】\n{user_constraints}")
+        if prior_tensions:
+            parts.append(f"【上轮遗留矛盾】\n{prior_tensions}\n\n请在第五步明确回应。")
+        parts.append("请开始你的五步调解。")
+        sys_prompt = self._fill_template(cfg["system"], user_supplement, user_constraints)
+        return self._call(sys_prompt, "\n\n".join(parts),
+                          cfg["temperature"], cfg["max_tokens"])
+
+    # ---------- 归一化 ----------
+    @staticmethod
+    def _normalize_tension_list(raw_list):
+        if not isinstance(raw_list, list):
+            return []
+        normalized = []
+        for i, item in enumerate(raw_list, start=1):
+            if isinstance(item, dict):
+                item.setdefault("id", i)
+                if "描述" not in item:
+                    item["描述"] = (item.get("description") or item.get("desc")
+                                    or item.get("tension") or item.get("矛盾")
+                                    or item.get("claim") or item.get("condition")
+                                    or str(item))
+                if "条件" not in item and "condition" in item:
+                    item["条件"] = item["condition"]
+                if "满足条件后的路径" not in item and "conclusion" in item:
+                    item["满足条件后的路径"] = item["conclusion"]
+                if "为什么没有方向" not in item and "解决路径" in item:
+                    item["为什么没有方向"] = item["解决路径"]
+                if "为什么是约束" not in item and "为什么" in item:
+                    item["为什么是约束"] = item["为什么"]
+                normalized.append(item)
+            else:
+                normalized.append({
+                    "id": i, "描述": str(item),
+                    "如何消解的": "", "条件": "", "满足条件后的路径": "",
+                    "用户需要决定什么": "", "为什么是约束": "",
+                    "为什么没有方向": "", "为什么永久": "",
+                })
+        return normalized
+
+    @staticmethod
+    def _normalize_questions(raw_list):
+        if not isinstance(raw_list, list):
+            return []
+        normalized = []
+        for i, item in enumerate(raw_list, start=1):
+            if isinstance(item, dict):
+                item.setdefault("id", i)
+                if "question" not in item:
+                    item["question"] = (item.get("问题") or item.get("描述")
+                                        or item.get("矛盾") or str(item))
+                if "why" not in item:
+                    item["why"] = (item.get("为什么") or item.get("原因") or "")
+                if "options" not in item:
+                    item["options"] = (item.get("选项") or [])
+                if not isinstance(item["options"], list):
+                    item["options"] = []
+                item.setdefault("related_tension_id", None)
+                normalized.append(item)
+            else:
+                normalized.append({
+                    "id": i, "question": str(item), "why": "",
+                    "options": [], "related_tension_id": None,
+                })
+        return normalized
+
+    @staticmethod
+    def _extract_keywords(text, top_n=8):
+        if not text:
+            return set()
+        stopwords = set("的了是在和与或及之于以及为此则就也都还但而所以因为如果那么这那这些那些一种一个进行已经可以通过")
+        text = re.sub(r"[^\u4e00-\u9fa5a-zA-Z0-9]", "", str(text))
+        keywords = []
+        for n in (2, 3, 4):
+            for i in range(len(text) - n + 1):
+                frag = text[i:i+n]
+                if any(c in stopwords for c in frag):
+                    continue
+                keywords.append(frag)
+        return set(k for k, _ in Counter(keywords).most_common(top_n * 3))
+
+    def _tensions_overlap_v2(self, prev_list, curr_list, threshold=0.5):
+        if not prev_list or not curr_list:
+            return False
+        prev_kw = set()
+        for p in prev_list:
+            prev_kw |= self._extract_keywords(p.get("描述", ""))
+        matches = 0
+        for c in curr_list:
+            c_kw = self._extract_keywords(c.get("描述", ""))
+            if not c_kw:
+                continue
+            if len(c_kw & prev_kw) / len(c_kw) >= threshold:
+                matches += 1
+        return matches >= max(1, len(curr_list) // 2 + 1)
+
+    @staticmethod
+    def _extract_actions(text):
+        if not text:
+            return set()
+        action_verbs = r"(卖|买|找|去|打|借|问|挂|注册|联系|申请|拨|发|写|填|查|跑|做|捡|送|退|换|开口|打听|摸|翻)"
+        pattern = rf"{action_verbs}[\u4e00-\u9fa5a-zA-Z0-9]{{2,8}}"
+        return set(re.findall(pattern, text))
+
+    # ---------- v3.5: 用户约束过滤 ----------
+    @staticmethod
+    def _filter_user_constraints(constraints):
+        """只保留明确否定表达。过滤掉'可以接受/愿意'这类放宽表达"""
+        if not constraints:
+            return []
+        filtered = []
+        for c in constraints:
+            desc = (str(c.get("描述", "")) if isinstance(c, dict) else str(c))
+            if not desc:
+                continue
+            has_neg = any(w in desc for w in NEGATIVE_WORDS)
+            has_pos = any(w in desc for w in POSITIVE_WORDS)
+            if has_neg:
+                filtered.append(c)           # 明确否定，保留
+            elif has_pos and not has_neg:
+                continue                     # 明确肯定，丢弃
+            else:
+                filtered.append(c)           # 中性表达，保守保留
+        return filtered
+
+    # ---------- v3.5: 空集判定 ----------
+    @staticmethod
+    def _is_empty_set_conclusion(text):
+        if not text:
+            return False
+        return any(p in text for p in EMPTY_SET_PATTERNS)
+
+    # ---------- v3.5: 结论重复判定 ----------
+    def _conclusions_similar(self, prev_text, curr_text, threshold=0.8):
+        if not prev_text or not curr_text:
+            return False
+        prev_kw = self._extract_keywords(prev_text, top_n=15)
+        curr_kw = self._extract_keywords(curr_text, top_n=15)
+        if not prev_kw or not curr_kw:
+            return False
+        overlap = len(prev_kw & curr_kw) / len(curr_kw)
+        return overlap >= threshold
+
+    # ---------- v3.5: 问题去重 ----------
+    def _filter_duplicate_questions(self, questions, asked_keywords, threshold=0.6):
+        """过滤与历史已问过问题重合度过高的问题"""
+        if not questions or not asked_keywords:
+            return questions
+        filtered = []
+        for q in questions:
+            q_text = (q.get("question", "") if isinstance(q, dict) else str(q))
+            q_kw = self._extract_keywords(q_text, top_n=8)
+            if not q_kw:
+                filtered.append(q)
+                continue
+            is_dup = False
+            for hist_kw in asked_keywords:
+                if not hist_kw:
+                    continue
+                overlap = len(q_kw & hist_kw) / max(len(q_kw), 1)
+                if overlap >= threshold:
+                    is_dup = True
+                    break
+            if not is_dup:
+                filtered.append(q)
+        return filtered
+
+    def _build_asked_questions_summary(self, asked_keywords):
+        """把已问过问题的关键词整理成文本，给检测器参考"""
+        if not asked_keywords:
+            return ""
+        lines = []
+        for i, kw_set in enumerate(asked_keywords, 1):
+            if kw_set:
+                sample = "、".join(list(kw_set)[:5])
+                lines.append(f"  - 第{i}轮已问过（关键词）：{sample}")
+        return "\n".join(lines) if lines else ""
+
+    # ---------- 张力检测 ----------
+    def _detect_tensions(self, ing_output, asked_summary=""):
+        empty = {"resolved": [], "conditional": [], "action_choice": [],
+                 "user_constraint": [], "resolvable": [], "permanent": [],
+                 "pending_questions": [],
+                 "resolved_count": 0, "conditional_count": 0,
+                 "action_choice_count": 0, "user_constraint_count": 0,
+                 "resolvable_count": 0, "permanent_count": 0}
+        cfg = self.config.get("tension_detector", {})
+        if not cfg.get("enabled"):
+            return empty
+        try:
+            raw = self._call(self._build_tension_system(asked_summary), ing_output,
+                             cfg["temperature"], cfg["max_tokens"], json_mode=True)
+            data = json.loads(raw)
+            if "tensions" in data and "resolvable" not in data:
+                data["resolvable"] = data["tensions"]
+
+            for k in ("resolved", "conditional", "action_choice",
+                      "user_constraint", "resolvable", "permanent"):
+                data[k] = self._normalize_tension_list(data.get(k, []))
+
+            # v3.5: 过滤 user_constraint
+            data["user_constraint"] = self._filter_user_constraints(data["user_constraint"])
+
+            for k in ("resolved", "conditional", "action_choice",
+                      "user_constraint", "resolvable", "permanent"):
+                data[f"{k}_count"] = len(data[k])
+
+            max_q = self.config["interaction"].get("max_questions_per_round", 3)
+            data["pending_questions"] = self._normalize_questions(
+                data.get("pending_questions", []))[:max_q]
+
+            return data
+        except Exception as e:
+            print(f"⚠️ 张力检测失败: {e}")
+            return empty
+
+    # ---------- 主流程 ----------
+    def run(self, question):
+        start = time.time()
+        interaction_enabled = self.config["interaction"].get("enabled", True)
+        ask_q = self.config["interaction"].get("ask_questions_when_stuck", True)
+        max_q_per_round = self.config["interaction"].get("max_questions_per_round", 3)
+        dedup_q = self.config["interaction"].get("dedup_questions", True)
+        dedup_threshold = self.config["interaction"].get("question_dedup_threshold", 0.6)
+
+        if interaction_enabled and self.config["interaction"].get("ask_mode_on_start", True):
+            self.mode_cfg = Interaction.ask_mode(self)
+        else:
+            self.mode_cfg = self.config["exploration_modes"]["balanced"]
+
+        rec_cfg = self.config["recursion"]
+        rec_cfg["soft_max_rounds"] = self.mode_cfg["soft_max_rounds"]
+        rec_cfg["hard_max_rounds"] = self.mode_cfg["hard_max_rounds"]
+
+        soft_max = rec_cfg.get("soft_max_rounds", 3)
+        hard_max = rec_cfg.get("hard_max_rounds", 6)
+        extend_cfg = rec_cfg.get("extend_if", {})
+        new_action_check = rec_cfg.get("new_action_check", True)
+        sim_threshold = rec_cfg.get("similarity_threshold", 0.5)
+        empty_set_stop = rec_cfg.get("empty_set_early_stop", True)
+        conclusion_sim_threshold = rec_cfg.get("conclusion_similarity_threshold", 0.8)
+        base_temp_0 = self.config["phases"]["phase_0"]["temperature"]
+        ask_continue = (interaction_enabled
+                        and self.config["interaction"].get("ask_continue_each_round", True))
+
+        context_text = ""
+        if self.context_store.docs:
+            context_text = self.context_store.retrieve(question)
+            if context_text:
+                print(f"📚 命中外部事实库片段")
+
+        print(f"\n{'='*64}\n🤔 提问: {question}\n{'='*64}")
+        print(f"   模式: {self.mode_cfg['label']} | 软上限 {soft_max} | 硬上限 {hard_max}")
+
+        prior_tensions_text = ""
+        prior_conclusion = ""
+        prior_r1 = ""                       # v3.5: 上一轮1态输出，用于结论重复检测
+        prior_resolvable = []
+        prior_actions = set()
+        current_supplement = ""
+        current_constraints = ""
+        asked_keywords = []                 # v3.5: 累积已问过问题的关键词
+        final_ing = ""
+        tension_history = []
+        supplement_history = []
+        stop_reason = ""
+
+        rnd = 1
+        force_mode = None
+
+        while True:
+            if rnd > hard_max:
+                stop_reason = f"已达硬上限 {hard_max} 轮"
+                break
+
+            temp_0 = max(0.7, base_temp_0 - 0.2 * (rnd - 1))
+            print(f"\n🌀 ========== 第 {rnd} 轮递归 ==========")
+            if rnd > 1:
+                print(f"   （0态温度 {temp_0:.2f}）")
+            if current_supplement:
+                print(f"   （含用户补充信息 {len(current_supplement)} 字）")
+            if current_constraints:
+                print(f"   （含用户约束 {len(current_constraints)} 字）")
+
+            # 0态
+            if force_mode == "skip_0":
+                print("🌊 [0态] 用户指令：跳过")
+                r0 = prior_conclusion or "（跳过0态）"
+                force_mode = None
+            else:
+                print("🌊 [0态] 潜能发散...")
+                r0 = self._phase_0(question, prior_tensions_text, prior_conclusion,
+                                   current_supplement, current_constraints,
+                                   temp_override=temp_0)
+                if self.config["output"]["verbose"]:
+                    print(f"\n💡 [0态]\n{r0}\n")
+
+            # 证据态
+            print("🔍 [证据态] 事实逼供...")
+            evidence = self._phase_evidence(question, r0, context_text, current_constraints)
+            if self.config["output"]["verbose"]:
+                print(f"\n🔍 [证据态]\n{evidence}\n")
+
+            # 1态
+            if force_mode == "skip_1":
+                print("📐 [1态] 用户指令：跳过")
+                r1 = "（跳过1态）"
+                force_mode = None
+            else:
+                print("📐 [1态] 结构收敛...")
+                r1 = self._phase_1(question, evidence, prior_conclusion,
+                                   current_supplement, current_constraints)
+                if self.config["output"]["verbose"]:
+                    print(f"\n📐 [1态]\n{r1}\n")
+
+            # ing态
+            print("☯️ [ing态] 张力融合...")
+            ring = self._phase_ing(question, r0, evidence, r1,
+                                   prior_tensions_text, current_supplement,
+                                   current_constraints)
+            print(f"\n☯️ [ing态]\n{ring}\n")
+
+            final_ing = ring
+            prior_conclusion = ring
+
+            # 张力检测
+            print("🔬 [张力检测器] 扫描并六分类...")
+            asked_summary = self._build_asked_questions_summary(asked_keywords)
+            tension = self._detect_tensions(ring, asked_summary)
+            tension_history.append({"round": rnd, **tension})
+
+            resolved = tension.get("resolved_count", 0)
+            conditional = tension.get("conditional_count", 0)
+            action_choice = tension.get("action_choice_count", 0)
+            user_constraint = tension.get("user_constraint_count", 0)
+            resolvable = tension.get("resolvable_count", 0)
+            permanent = tension.get("permanent_count", 0)
+            pending_q = tension.get("pending_questions", [])
+
+            print(f"   → 已解决 {resolved} | 条件性 {conditional} | "
+                  f"行动选择 {action_choice} | 用户约束 {user_constraint} | "
+                  f"未解决 {resolvable} | 永久 {permanent} | 待问 {len(pending_q)}")
+
+            for t in tension.get("resolved", []):
+                print(f"   ✓ {str(t.get('描述',''))[:60]}")
+            for t in tension.get("conditional", []):
+                print(f"   ◐ {str(t.get('描述',''))[:60]}")
+            for t in tension.get("action_choice", []):
+                print(f"   ▶ {str(t.get('描述',''))[:60]}")
+            for t in tension.get("user_constraint", []):
+                print(f"   ⛔ {str(t.get('描述',''))[:60]}")
+            for t in tension.get("resolvable", []):
+                print(f"   ⚡ {str(t.get('描述',''))[:60]}")
+            for t in tension.get("permanent", []):
+                print(f"   🧘 {str(t.get('描述',''))[:60]}")
+
+            # 累积用户约束
+            new_constraints = [str(t.get("描述", ""))
+                               for t in tension.get("user_constraint", [])
+                               if isinstance(t, dict) and t.get("描述")]
+            if new_constraints:
+                addition = "\n".join(f"- {c}" for c in new_constraints)
+                current_constraints = (current_constraints + "\n" + addition
+                                       if current_constraints else addition)
+                print(f"   ⛔ 累积用户约束 {len(new_constraints)} 条")
+
+            # 新动作
+            curr_actions = self._extract_actions(ring) if new_action_check else set()
+            new_actions = curr_actions - prior_actions
+            if new_action_check:
+                print(f"   🔎 本轮 {len(curr_actions)} 动作，新增 {len(new_actions)}")
+
+            self.log.append({
+                "round": rnd, "temp_0": temp_0,
+                "phase_0_len": len(r0), "evidence_len": len(evidence),
+                "phase_1_len": len(r1), "phase_ing_len": len(ring),
+                "resolved_count": resolved, "conditional_count": conditional,
+                "action_choice_count": action_choice,
+                "user_constraint_count": user_constraint,
+                "resolvable_count": resolvable, "permanent_count": permanent,
+                "pending_questions_count": len(pending_q),
+                "new_actions_count": len(new_actions),
+                "mode": self.mode_cfg["label"],
+            })
+
+            # ---------- 早停 ----------
+            curr_resolvable = tension.get("resolvable", [])
+
+            # 早停1：无resolvable
+            if resolvable == 0:
+                stop_reason = f"第 {rnd} 轮：无纯未解决矛盾"
+                print(f"🧘 {stop_reason}，终止。")
+                break
+
+            # 早停2：无新动作
+            if new_action_check and prior_actions and len(new_actions) == 0:
+                stop_reason = f"第 {rnd} 轮：无新动作"
+                print(f"🛑 {stop_reason}，终止。")
+                break
+
+            # 早停3：语义重复
+            if prior_resolvable and self._tensions_overlap_v2(
+                    prior_resolvable, curr_resolvable, sim_threshold):
+                stop_reason = f"第 {rnd} 轮：与上轮语义重复"
+                print(f"🛑 {stop_reason}，终止。")
+                break
+
+            # 早停4（v3.5）：空集判定
+            if empty_set_stop and rnd >= 2 and self._is_empty_set_conclusion(r1):
+                stop_reason = f"第 {rnd} 轮：1态判定为空集（约束无解），提前终止"
+                print(f"🧘 {stop_reason}")
+                break
+
+            # 早停5（v3.5）：结论重复
+            if (prior_r1 and rnd >= 2 and
+                    self._conclusions_similar(prior_r1, r1, conclusion_sim_threshold)):
+                stop_reason = f"第 {rnd} 轮：结论与上轮高度相似（重复摩擦），终止"
+                print(f"🛑 {stop_reason}")
+                break
+
+            # 更新 prior_r1
+            prior_r1 = r1
+
+            # ---------- 条件探针 ----------
+            if ask_q and pending_q and interaction_enabled and rnd < hard_max:
+                # v3.5: 去重
+                if dedup_q and asked_keywords:
+                    before = len(pending_q)
+                    pending_q = self._filter_duplicate_questions(
+                        pending_q, asked_keywords, dedup_threshold)
+                    if len(pending_q) < before:
+                        print(f"   🔁 去重：{before} → {len(pending_q)} 个问题")
+
+                if pending_q:
+                    print(f"\n📋 [条件探针] {len(pending_q)} 个问题（上限{max_q_per_round}）")
+                    answers = Interaction.ask_questions(pending_q, max_q_per_round)
+                    supplement_history.append({"round": rnd, "qa": answers})
+
+                    supplement_parts = []
+                    skipped_ids = set()
+                    for q in pending_q:
+                        if isinstance(q, dict):
+                            qid = q.get("id")
+                            q_text = q.get("question", "")
+                        else:
+                            qid = None
+                            q_text = str(q)
+
+                        # 记录问题关键词，用于下一轮去重
+                        if q_text:
+                            q_kw = self._extract_keywords(q_text, top_n=8)
+                            if q_kw:
+                                asked_keywords.append(q_kw)
+
+                        a = answers.get(qid, {}) if qid is not None else {}
+                        if a.get("skip"):
+                            if qid is not None:
+                                skipped_ids.add(qid)
+                            supplement_parts.append(f"【问题】{q_text}\n【用户】跳过")
+                        elif a.get("unknown"):
+                            supplement_parts.append(f"【问题】{q_text}\n【用户】不确定")
+                        elif a.get("answer"):
+                            supplement_parts.append(
+                                f"【问题】{q_text}\n【用户】{a.get('answer')}")
+
+                    if supplement_parts:
+                        new_supplement = "\n\n".join(supplement_parts)
+                        current_supplement = (current_supplement + "\n\n" + new_supplement
+                                              if current_supplement else new_supplement)
+                        print(f"\n✓ 已收集 {len(supplement_parts)} 条补充信息")
+
+                    if skipped_ids:
+                        promoted = []
+                        for t in curr_resolvable:
+                            if isinstance(t, dict) and t.get("id") in skipped_ids:
+                                promoted.append(t)
+                        for t in promoted:
+                            curr_resolvable.remove(t)
+                            tension["permanent"].append({
+                                "id": t.get("id"),
+                                "描述": t.get("描述", ""),
+                                "为什么永久": "用户跳过",
+                            })
+                        tension["resolvable_count"] = len(curr_resolvable)
+                        resolvable = len(curr_resolvable)
+                else:
+                    print(f"   🔁 所有问题均与历史重复，跳过本轮提问")
+
+            # 用户交互
+            if ask_continue:
+                user_choice = Interaction.ask_continue(rnd, resolvable, len(new_actions))
+                action = user_choice["action"]
+                if action == "stop":
+                    stop_reason = f"第 {rnd} 轮：用户主动停止"
+                    print(f"🛑 {stop_reason}")
+                    break
+                if action == "converge":
+                    stop_reason = f"第 {rnd} 轮：用户指令收敛"
+                    print(f"🧘 {stop_reason}")
+                    break
+                if action == "force_1":
+                    force_mode = "skip_0"
+                if action == "force_0":
+                    force_mode = "skip_1"
+
+            # 软上限
+            if rnd >= soft_max and not force_mode:
+                has_resolvable = resolvable >= 1
+                enough_new = len(new_actions) >= extend_cfg.get("new_actions_min", 3)
+                can_extend = has_resolvable and enough_new and rnd < hard_max
+                if can_extend:
+                    print(f"🔄 软上限 {soft_max} 到，续期")
+                else:
+                    reasons = []
+                    if not has_resolvable:
+                        reasons.append("无未解决矛盾")
+                    if not enough_new:
+                        reasons.append(f"新动作仅 {len(new_actions)} 个")
+                    stop_reason = f"第 {rnd} 轮：软上限，{', '.join(reasons)}"
+                    print(f"🛑 {stop_reason}，终止。")
+                    break
+
+            prior_resolvable = curr_resolvable
+            prior_actions = curr_actions
+            prior_tensions_text = "\n".join(
+                f"- {t.get('描述','')}（为什么没方向: {t.get('为什么没有方向','')}）"
+                for t in curr_resolvable if isinstance(t, dict)
+            )
+            print(f"↩️ 进入下一轮 (...)")
+            rnd += 1
+
+        elapsed = time.time() - start
+        print(f"\n{'='*64}")
+        print(f"✨ 修行完成 | 耗时 {elapsed:.1f}s | 递归 {len(self.log)} 轮")
+        print(f"🛑 停止原因: {stop_reason}")
+        print(f"{'='*64}\n")
+
+        self._save(question, final_ing, tension_history, stop_reason, supplement_history)
+        return final_ing
+
+    def _save(self, question, answer, tension_history, stop_reason, supplement_history):
+        save_dir = Path(self.config["output"]["save_dir"])
+        save_dir.mkdir(parents=True, exist_ok=True)
+        ts = datetime.now().strftime("%Y%m%d_%H%M%S")
+        safe_q = "".join(c for c in question[:20]
+                         if c.isalnum() or c in "，。？ ") or "question"
+        path = save_dir / f"{ts}_{safe_q}.md"
+
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(f"# DGTF 对话记录 (v3.5 反冗余版)\n\n")
+            f.write(f"**时间**: {datetime.now().isoformat()}\n\n")
+            f.write(f"**问题**: {question}\n\n")
+            f.write(f"**探索模式**: {self.mode_cfg['label']}\n\n")
+            f.write(f"**递归轮数**: {len(tension_history)} 轮\n\n")
+            f.write(f"**停止原因**: {stop_reason}\n\n---\n\n{answer}\n\n---\n\n")
+
+            if supplement_history:
+                f.write(f"## 📋 条件探针记录\n\n")
+                for sh in supplement_history:
+                    f.write(f"### 第 {sh['round']} 轮\n\n")
+                    for qid, ans in sh["qa"].items():
+                        if ans.get("skip"):
+                            f.write(f"- 问题#{qid}: [跳过]\n")
+                        elif ans.get("unknown"):
+                            f.write(f"- 问题#{qid}: [不确定]\n")
+                        else:
+                            f.write(f"- 问题#{qid}: {ans.get('answer', '')}\n")
+                    f.write("\n")
+
+            f.write(f"## 修行日志\n```json\n"
+                    f"{json.dumps(self.log, ensure_ascii=False, indent=2)}\n```\n\n")
+
+            def dump_category(key, title, extra_field):
+                items = []
+                for th in tension_history:
+                    for t in th.get(key, []):
+                        if isinstance(t, dict):
+                            items.append({"round": th.get("round"), **t})
+                if items:
+                    f.write(f"## {title}\n\n")
+                    for t in items:
+                        f.write(f"- **第{t.get('round')}轮**: {t.get('描述','')}\n")
+                        if t.get(extra_field):
+                            f.write(f"  - {extra_field}: {t.get(extra_field)}\n")
+                    f.write("\n")
+
+            dump_category("resolved", "✓ 已消解矛盾", "如何消解的")
+            dump_category("conditional", "◐ 条件性解", "条件")
+            dump_category("action_choice", "▶ 行动选择", "用户需要决定什么")
+            dump_category("user_constraint", "⛔ 用户约束（永久归档）", "为什么是约束")
+            dump_category("resolvable", "⚡ 未解决矛盾", "为什么没有方向")
+            dump_category("permanent", "🧘 永久性张力", "为什么永久")
+
+            if self.config["output"].get("save_tension_log"):
+                f.write(f"## 张力演化史\n```json\n"
+                        f"{json.dumps(tension_history, ensure_ascii=False, indent=2)}\n```\n")
+
+        print(f"📁 已保存: {path}")
+
+
+# ============================================
+# CLI
+# ============================================
+def main():
+    parser = argparse.ArgumentParser(description="DGTF 道生三阶引擎 v3.5")
+    parser.add_argument("question", nargs="*", help="问题")
+    parser.add_argument("-c", "--config", default="dgtf_config.yaml")
+    parser.add_argument("--auto", action="store_true")
+    parser.add_argument("--quiet", action="store_true")
+    parser.add_argument("--use-context", action="store_true")
+    args = parser.parse_args()
+
+    engine = DGTFEngine(args.config)
+    if args.auto:
+        engine.config["interaction"]["enabled"] = False
+    if args.quiet:
+        engine.config["output"]["verbose"] = False
+    if args.use_context:
+        engine.config["context"]["enabled"] = True
+        engine.context_store = ContextStore(engine.config["context"])
+
+    if args.question:
+        engine.run(" ".join(args.question))
+        return
+
+    print("\n" + "="*64)
+    print("  DGTF v3.5 · 反冗余版（输入 q 退出）")
+    print("="*64)
+
+    while True:
+        try:
+            q = input("\n你问> ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print("\n👋 再见")
+            break
+        if q.lower() in ("q", "quit", "exit", "退出"):
+            print("👋 再见")
+            break
+        if not q:
+            q = "现在开始做什么能马上赚钱"
+        engine.run(q)
+
+
+if __name__ == "__main__":
+    main()

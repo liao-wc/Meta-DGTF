@@ -1,0 +1,187 @@
+# ============================================================
+# DGTF v6.65 · 双模式 · 哲学伴侣 + 研究助手
+# 配置文件
+# ============================================================
+# 说明：
+#   1. 所有字段都是可选的，缺失的会使用代码内默认值
+#   2. api.key 强烈建议不要写在这里，用环境变量 DGTF_API_KEY
+#   3. 搜索主源用 bing_cn（百度爬虫解析质量差，留作 fallback）
+#   4. v6.65 新增字段已用 ★ 标注
+# ============================================================
+
+# ============================================================
+# API 配置
+# ============================================================
+api:
+  # key: 留空。请使用环境变量 DGTF_API_KEY
+  # 如确需写在这里（不推荐），直接填 sk-xxx
+  key: ""
+
+  base_url: "https://api.deepseek.com/v1"
+
+  # 非思考模式，用于：展开、对偶判断、& 融合、探针
+  default_model: "deepseek-chat"
+
+  # 思考模式，用于：ing 修行、final 生成
+  # 若用 OpenAI，可改为 "gpt-4o" 或留空（代码会自动回退 default_model）
+  reasoner_model: "deepseek-reasoner"
+
+  # 超时（秒）。reasoner 响应慢，建议 >= 120
+  timeout: 180
+
+  # 失败重试次数和指数退避倍率
+  max_retries: 3
+  retry_backoff: 1.8
+
+# ============================================================
+# 交互配置
+# ============================================================
+interaction:
+  enabled: true                # false 等价于 --auto
+  input_timeout: 10            # 倒计时秒数（Windows 显示倒计时，Linux 静默超时）
+  show_philosophy: true        # 启动时打印哲学宣言
+  ask_origin: true             # 询问起点（0/1/all/随机）
+  ask_mode_search: true        # 询问是否联网
+  show_dual_judge: true        # 显示对偶判断的阴视/阳视
+
+# ============================================================
+# 联网搜索配置
+# ============================================================
+search:
+  # 主搜索源。选项：
+  #   bing_cn    - Bing 中国站，免 key，国内可用（推荐）
+  #   baidu      - 百度，免 key，解析质量一般
+  #   bocha      - 博查 AI 搜索，需 key，质量最好
+  #   duckduckgo - 免 key，需梯子
+  #   tavily     - 需 key + 梯子
+  #   serper     - 需 key + 梯子
+  provider: "bing_cn"
+
+  # 若 provider 是 bocha/tavily/serper，填入 key。
+  # 更推荐用环境变量（命令行 --search 时自动读取）：
+  #   BOCHA_API_KEY / TAVILY_API_KEY / SERPER_API_KEY
+  # 免 key 的源（bing_cn / baidu / duckduckgo）此项无意义
+  api_key: ""
+
+  # 每次取前 N 条
+  max_results: 5
+
+  # 每条 snippet 最大字符数
+  max_chars_per_result: 500
+
+  # 注：v6.65 代码对同一 query 无条件缓存，此项已无效
+  # 保留仅为向后兼容
+  cache_per_layer: true
+
+# ============================================================
+# 节奏（模式）配置
+# ============================================================
+modes:
+  instant:
+    label: "一念"
+    description: "1层"
+    soft_max: 1
+    hard_max: 1
+
+  flow:
+    label: "流转"
+    description: "3层"
+    soft_max: 3
+    hard_max: 5
+
+  deep:
+    label: "深潜"
+    description: "7层"
+    soft_max: 7
+    hard_max: 10
+
+  boundless:
+    label: "无涯"
+    description: "至 all 或 12 层"
+    soft_max: 12
+    hard_max: 12
+
+  custom:
+    label: "自定义"
+    description: "逐项配置"
+    soft_max: 3
+    hard_max: 6
+
+# ============================================================
+# 池子配置
+# ============================================================
+pool:
+  # 种子检索：只带最相关的 top-K 条参与展开/ing/探针
+  retrieve_top_k: 15
+
+  # 相似度阈值：>= 此值的条目合并
+  compress_threshold: 0.75
+
+  # 每 N 层压缩一次池子
+  compress_every_n: 1
+
+  # 池子增长低于此值视为"饱和"
+  growth_epsilon: 5
+
+  # 连续 N 层饱和则自然停止
+  saturation_streak: 2
+
+  # ★ v6.65 新增：单个池的上限。超出后淘汰最旧条目。
+  # 防止长对话（无涯/自定义大量层）时池子无限膨胀。
+  # 设为 0 或负数表示不限制。
+  max_pool_size: 200
+
+# ============================================================
+# 各阶段配置
+# ============================================================
+phases:
+  # 阴视角展开：发散，温度高
+  yin_view:
+    model: "deepseek-chat"
+    temperature: 1.3
+    max_tokens: 1800
+
+  # 阳视角展开：偏结构，温度中
+  yang_view:
+    model: "deepseek-chat"
+    temperature: 0.9
+    max_tokens: 2000
+
+  # 对偶判断：从阴阳两面看每个候选，低温
+  # v6.65 起，产物 + 线头也合并到这一次调用（每层省 1 次 LLM）
+  dual_judge:
+    model: "deepseek-chat"
+    temperature: 0.3
+    max_tokens: 3000
+
+  # ing 修行对撞：最复杂，用 reasoner，max_tokens 要给够
+  # 注：reasoner 模式不支持 temperature，配置中不写
+  ing:
+    model: "deepseek-reasoner"
+    max_tokens: 7000
+
+  # & 融合：生成产物 + & 印记 + 线头
+  he:
+    model: "deepseek-chat"
+    temperature: 0.4
+    max_tokens: 3500
+
+  # 探针：从池子生发下一层方向
+  probe:
+    model: "deepseek-chat"
+    temperature: 0.6
+    max_tokens: 2500
+
+  # all 判据：判断是否收敛
+  check_all:
+    model: "deepseek-chat"
+    temperature: 0.2
+    max_tokens: 2000
+
+# ============================================================
+# 输出配置
+# ============================================================
+output:
+  save_dir: "outputs"       # 结果保存目录
+  verbose: true             # 是否打印中间过程
+  export_json: true         # 是否同时导出 JSON（含 pool_evictions 字段）

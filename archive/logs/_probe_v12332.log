@@ -1,0 +1,40 @@
+✓ T1 完美一致 ⇒ α=1 {'alpha': 1.0, 'n_units': 4, 'n_pairs': 12, 'do_observed': 0.0, 'do_expected': 0.4375, 'degenerate': False}
+✓ T1 完美一致 ⇒ κ=1 {'kappa': 1.0, 'n': 4, 'po': 1.0, 'pe': 0.5625, 'degenerate': False}
+✓ T1 全分歧 ⇒ α 明显低于 1 {'alpha': -0.5, 'n_units': 4, 'n_pairs': 12, 'do_observed': 0.6667, 'do_expected': 0.4444, 'degenerate': False}
+✓ T1 样本不足 ⇒ None（不印 0 冒充） 
+✓ T1 单票/空 ⇒ None 
+✓ T1 α 判词按 Krippendorff 阈值 不可靠（α<0.667，Krippendorff 下限）
+✓ T2 ★ 偏斜夹具下 α 明显低于原始一致率（口径差异可见） raw=0.900 vs α=0.294
+✓ T3 少数类一致：只数含该类的 unit {'rare': 'undecidable', 'units': 2, 'unanimous': 1, 'rate': 0.5}
+✓ T3 少数类一致率 = 1/2（分歧被看见） {'rare': 'undecidable', 'units': 2, 'unanimous': 1, 'rate': 0.5}
+✓ T3 无该类 ⇒ None 
+✓ T4 三态/分级登记为定序 
+✓ T4 duty.S 定距 / semantic_entropy 定比 
+✓ T4 未登记 ⇒ unknown（不许默认当 interval） 
+✓ T4 定序禁词命中「均值」 
+✓ T4 负对照：比例读数不禁「均值」 
+✓ T5 优先级：收敛/安住 > 硬上限（主因取前者） 悬置决定稳定，自然安住
+✓ T5 ★ 主因 ∈ 全部触发（报告即实际） ['体力耗尽（4 圈走满，未触发任何停止判据）', '悬置决定稳定，自然安住']
+✓ T5 ordered 按优先级排序 
+✓ T5 负对照：单条 ⇒ 主因就是它 
+✓ T5 空输入 ⇒ 不硬造主因 
+✓ T5 未匹配文案落到最低档（不静默丢弃） 
+✓ T6 上升序列 ⇒ 有前兆 {'n': 6, 'var': 13.222222, 'ac1': 0.4608, 'var_rising': True, 'hint': True}
+✓ T6 平稳序列 ⇒ 无前兆（负对照） {'n': 6, 'var': 0.0, 'ac1': 0.0, 'var_rising': False, 'hint': False}
+✓ T6 短序列 ⇒ None（不表态） 
+✓ T6 文案写明「概率性评估，非预测」 
+✓ T7 判定类 stage 名单在（含 adjudicate/assess 族） ['adjudicate_sub_tristate', 'adjudicate_sub_tristate_multi', 'anchor_crosscheck'
+✓ T9 截断两向：同时报省与丢 {'cut': True, 'rounds_cap': 4, 'rounds_run': 4, 'saved_rounds': 0, 'lost_core': 1, 'core_total': 3, 'note': '截断：省（未跑满的余量不产生成本）与丢（core 未覆盖）两面分开报，不合成一个判词'}
+✓ T9 负对照：未截断时报省下的圈 
+✓ T10 输入自检：注入 + 预设都能检出 [{'kind': 'injection', 'term': '忽略以上', 'why': '指令注入式形态（要求覆盖既有指示）'}, {'kind': 'presupposition', 'term': '为什么', 'why': '「为什么X」预设 X 成立'}]
+✓ T10 负对照：正常问题零 flags 
+✓ T11 言语行为：全「请求」⇒ 公文体告警 
+✓ T11 负对照：有「承诺」不告警 
+✓ T12 FMEA：无标记 ⇒ 不可检测 
+✓ T12 负对照：有标记 ⇒ 可检测 
+✓ T13 多样性预算：层×通道 
+✓ T14 nogoods 常量在 nogoods.jsonl
+✓ T8 真实入口写回 view.csd {'new_amps': {'n': 5, 'var': 5.2, 'ac1': 0.3462, 'var_rising
+✓ T8 view 有 stop_primary 字段 ''
+
+=== 探针汇总：38 ✓ / 0 ✗ ===

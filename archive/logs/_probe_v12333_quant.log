@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "C:\Users\18432\Desktop\元DGTF-多模并行架构\_probe_v12333_quant.py", line 33, in <module>
+    _orig_note = m.DGTF._quant_note
+                 ^^^^^^^^^^^^^^^^^^
+AttributeError: type object 'DGTF' has no attribute '_quant_note'

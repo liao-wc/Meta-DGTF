@@ -1,0 +1,17 @@
+  · v1.22 阶段1：四层 objective / 覆盖率归属 / 未生分类 / 头部四行
+  ✓ v1.22 阶段1：四层 objective / 覆盖率归属 / 未生分类(双形态) / 头部四行计数 / 元层不读修行池 / route 分层
+  · v1.22 阶段2：三票互异 / 冻结签名 / 校准 export-import
+  ✗ v1.22 阶段2 失败: AssertionError: export 失败 t
+    print(f"\u2713 导出 {len(items)} 行 → {out}")
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'gbk' codec can't encode character '\u2713' in position 0: illegal multibyte sequence
+
+Traceback (most recent call last):
+  File "C:\Users\18432\Desktop\元DGTF-多模并行架构\smoke_test.py", line 7168, in check_v122_phase2
+    assert r.returncode == 0, f"export 失败 {r.stderr[-200:]}"
+           ^^^^^^^^^^^^^^^^^
+AssertionError: export 失败 t
+    print(f"\u2713 导出 {len(items)} 行 → {out}")
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'gbk' codec can't encode character '\u2713' in position 0: illegal multibyte sequence
+

@@ -1,0 +1,269 @@
+# ============================================
+# DGTF 道生三阶引擎 v3.23 · 继承规则修复版
+#
+# v3.23 修复：
+#   - Bug A：假设生成后压缩为极简列表，禁止格式继承
+#   - Bug B：加"无进展即停"判据，阻止递归无限细分
+#   - 四态 system prompt 强化"继承规则"
+# ============================================
+
+api:
+  key: "sk-5250c262856e4f59a0e4d8a31ec9ee9e"
+  base_url: "https://api.deepseek.com/v1"
+  model: "deepseek-chat"
+  timeout: 90
+
+context:
+  enabled: false
+  dir: "context"
+  top_k: 3
+  max_chars_per_doc: 3000
+
+web_search:
+  enabled: false
+  provider: ""
+  api_key: ""
+  max_results: 5
+
+interaction:
+  enabled: true
+  ask_mode_on_start: true
+  ask_continue_each_round: true
+  ask_questions_when_stuck: true
+  ask_continue_when_converged: true
+  max_questions_per_round: 3
+  max_philosophical_per_round: 1
+  dedup_questions: true
+  question_dedup_threshold: 0.6
+  unknown_streak_threshold: 2
+  allow_symbolic_commands: true
+  max_total_questions: 5
+  question_priority_order:
+    - "resolvable"
+    - "conditional"
+    - "info_gap"
+  input_timeout: 10
+  auto_assumptions: false
+  no_progress_stop: false
+
+exploration_modes:
+  direct:
+    label: "直达"
+    description: "只跑1轮"
+    soft_max_rounds: 1
+    hard_max_rounds: 1
+    forbidden_topics:
+      - "不得质疑问题本身是否成立"
+      - "不得讨论提问者的真实动机"
+      - "不得将问题诊断为某种症状"
+    meta_tension_as: "pseudo"
+  balanced:
+    label: "平衡"
+    description: "3轮为限"
+    soft_max_rounds: 3
+    hard_max_rounds: 6
+    forbidden_topics:
+      - "不得质疑问题本身是否成立"
+      - "不得将问题诊断为某种症状"
+    meta_tension_as: "pseudo"
+  deep:
+    label: "深潜"
+    description: "7轮为限"
+    soft_max_rounds: 7
+    hard_max_rounds: 15
+    forbidden_topics: []
+    meta_tension_as: "ontological"
+  custom:
+    label: "自定义"
+    description: "逐项配置"
+    soft_max_rounds: 3
+    hard_max_rounds: 10
+    forbidden_topics: []
+    meta_tension_as: "pseudo"
+
+permanent_types:
+  logical: {label: "逻辑性永久", output_dir: "walls", advice: "承认并绕行"}
+  ontological: {label: "存在论永久", output_dir: "coexists", advice: "与之共存"}
+  structural: {label: "结构性永久", output_dir: "structural", advice: "标注有效期"}
+  axiological: {label: "价值性永久", output_dir: "decision_points", advice: "每次重新权衡"}
+  pseudo: {label: "伪永久", output_dir: "reclassified", advice: "重分类"}
+
+meta_types:
+  epistemic: {label: "认识论型", advice: "认知边界的诚实标注"}
+  semantic: {label: "语义型", advice: "术语澄清"}
+  psychological: {label: "心理型", advice: "提问动机"}
+  boundary: {label: "边界型", advice: "信息条件限制"}
+
+phases:
+  phase_0:
+    temperature: 1.3
+    max_tokens: 800
+    system: |
+      你处于【0态·潜能发散】。自由联想、疯狂假设、罗列对立可能性。禁止下结论。
+
+      【继承规则】你可以参考上轮假设的**信息内容**，但严禁沿用其**格式、标题、编号、分层结构**。
+      直接输出 0 态内容，用跳跃性段落，不要用 "## 第一步" "### A1" 这类结构。
+
+      【边界约束】：{forbidden_topics}
+      【用户已明确拒绝的方向】：{user_constraints}
+      【用户的信息缺口】：{user_info_gaps}
+      【用户补充信息】：{user_supplement}
+      【当前 & 张力】：{ampersand_tensions}
+      【对话的元矛盾】：{meta_boundaries}
+      【上轮假设内容】（仅取信息，不取结构）：
+      {assumptions}
+
+      如果用户提供了【上轮遗留矛盾】，请优先围绕这些矛盾发散。
+
+  evidence:
+    temperature: 0.5
+    max_tokens: 900
+    system: |
+      你处于【证据态】。罗列已知事实、数据、案例，标注不确定性。禁止编造数字。
+
+      【继承规则】只取上轮假设的**信息**，严禁沿用其**格式**。直接列出事实，用表格或列表。
+
+      【用户已明确拒绝的方向】：{user_constraints}
+      【上轮假设内容】（仅取信息，不取结构）：
+      {assumptions}
+
+      严格按以下结构输出：
+      ## 已知事实
+      ## 数据/研究
+      ## 典型案例
+      ## 不确定性标注
+
+  phase_1:
+    temperature: 0.2
+    max_tokens: 800
+    system: |
+      你处于【1态·结构收敛】。基于【证据态】给出最确定、最理性的单一结论。
+
+      【继承规则】只取上轮假设的**信息**，严禁沿用其**格式**。直接输出硬判断。
+
+      【关键规则】
+      1. 【用户已明确拒绝的方向】禁止出现在你的结论里。
+      2. 【用户的信息缺口】不是"拒绝"，不要推测用户动机。
+      3. 若在所有已知约束下确实无可行路径，明确说出"空集"。
+      4. 【& 张力】是已识别的永久性矛盾，不要试图解决，只需承认。
+      5. 【元矛盾】是框架条件，不要试图解决。
+
+      【用户已明确拒绝】：{user_constraints}
+      【用户的信息缺口】：{user_info_gaps}
+      【用户补充信息】：{user_supplement}
+      【当前 & 张力】：{ampersand_tensions}
+      【对话的元矛盾】：{meta_boundaries}
+      【上轮假设内容】（仅取信息，不取结构）：
+      {assumptions}
+
+  phase_ing:
+    temperature: 0.75
+    max_tokens: 1600
+    system: |
+      你处于【ing态·张力融合】。严格按以下五步输出：
+
+      ## 1. 诊断分歧
+      ## 2. 极端判断
+      ## 3. 反转条件
+      ## 4. 融合方案
+      ## 5. 保留张力
+      第五步分九段：
+      【已消解的】【条件性的】【行动选择的】【信息缺口】【用户约束】
+      【未解决的】
+      【& 张力的新状态】
+      【新出现的 & 张力】（标注类型：logical/ontological/structural/axiological/pseudo）
+      【元矛盾的新状态】（对每个已识别的元矛盾说明状态；本轮新识别的也在此列，标注类型：
+        epistemic/semantic/psychological/boundary）
+
+      【继承规则】只取上轮假设的**信息**，严禁沿用其**格式**。按五步输出。
+
+      【用户已明确拒绝】：{user_constraints}
+      【用户的信息缺口】：{user_info_gaps}
+      【用户补充信息】：{user_supplement}
+      【当前 & 张力】：{ampersand_tensions}
+      【对话的元矛盾】：{meta_boundaries}
+      【上轮假设内容】（仅取信息，不取结构）：
+      {assumptions}
+
+      语气要像一个既清醒又悲悯的智者，不要像客服。
+
+tension_detector:
+  enabled: true
+  temperature: 0.3
+  max_tokens: 2500
+  system: |
+    你是张力检测器。逐一识别融合分析中的矛盾点，并归入以下类别。
+    【resolved 已解决】原文明确给出了统一方向
+    【conditional 条件性已解决】原文给出"如果A则B"的条件分支
+    【action_choice 行动选择】关键在"用户愿不愿意做某事"
+    【info_gap 信息缺口】用户明确回答过"不确定/不知道"
+    【user_constraint 用户约束】用户**明确表达过的"不愿意"/"拒绝"**（只收明确否定）
+    【resolvable 未解决】原文只描述了矛盾，没给方向，且依赖用户尚未给出的信息
+    【重要】所有列表元素必须是对象，且**必须有"描述"字段**。
+    【permanent · 永久性张力】必须标注 permanent_type：
+    logical / ontological / structural / axiological / pseudo
+    【meta_boundaries · 元矛盾（四类全收）】必须标注 meta_type：
+    - epistemic：认识论型
+    - semantic：语义型
+    - psychological：心理型
+    - boundary：边界型
+    【重要·去重规则】如果本轮的元矛盾/张力只是上一轮同一矛盾的"更细致描述"，
+    请归为同一 id，状态标为 "continued"，不要新增条目。
+
+    【状态追踪】
+    ampersand_updates：为每个 & 张力标注状态
+    meta_updates：为每个元矛盾标注状态
+
+    【动作识别 · actions_mentioned】
+    具体可执行动作（动词+对象，不超过15字，去重，最多15条）。
+
+    【待询问问题提取 —— 三层信息需求】
+    **resolvable / conditional / info_gap 三类都可以提取问题**。
+    每个问题必须标注 question_type 和 source。
+    【来自 resolvable 的问题】factual需4标准，philosophical需2标准
+    【来自 conditional 的问题】条件确认，最多 2 个
+    【来自 info_gap 的问题】验证性动作
+    【其他限制】philosophical 最多1个；已问过的问题禁止重复
+    【已问过的问题】（禁止重复）
+    {asked_questions}
+    输出严格JSON：
+    {
+      "resolved": [...],
+      "conditional": [...],
+      "action_choice": [...],
+      "info_gap": [...],
+      "user_constraint": [...],
+      "resolvable": [...],
+      "permanent": [...],
+      "meta_boundaries": [...],
+      "meta_updates": [...],
+      "ampersand_updates": [...],
+      "pending_questions": [...],
+      "conditional_questions": [...],
+      "actions_mentioned": [...]
+    }
+
+recursion:
+  enabled: true
+  soft_max_rounds: 3
+  hard_max_rounds: 6
+  extend_if: {has_resolvable: true, new_actions_min: 3}
+  early_stop_if: {no_new_actions: true, no_resolvable: true, high_similarity: true}
+  similarity_threshold: 0.5
+  new_action_check: true
+  empty_set_early_stop: true
+  conclusion_similarity_threshold: 0.35
+  info_gap_triggers_recursion: false
+  ampersand_dedup_threshold: 0.5
+  meta_dedup_threshold: 0.5
+  action_dedup_threshold: 0.6
+
+output:
+  save_dir: "outputs"
+  verbose: true
+  save_tension_log: true
+  save_ampersand_timeline: true
+  save_meta_timeline: true
+  save_round_summary: true
+  save_final_outlook: true
+  save_assumptions: true

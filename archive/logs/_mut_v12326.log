@@ -1,0 +1,16 @@
+==================================================================================
+v1.23.26 变异体（打 sim3 尺子 / BM25 通道 / 池内阈值 / covers 校验）
+==================================================================================
+
+[正对照] 真文件（无变异）
+Building prefix dict from the default dictionary ...
+Loading model from cache C:\Users\18432\AppData\Local\Temp\jieba.cache
+Loading model cost 0.987 seconds.
+Prefix dict has been built successfully.
+  ✗ [v12326] [B] 不相干对因 BM25 被抬高（0.0 -> 0.4423137410624831）
+  ✗ [v12326] [B] 相关对在 BM25 语料下反而降分
+Traceback (most recent call last):
+  File "C:\Users\18432\Desktop\元DGTF-多模并行架构\_mut_v12326.py", line 150, in <module>
+    assert _r, "★ 正对照失败：真文件下 check_v12326_sim3 没判绿"
+           ^^
+AssertionError: ★ 正对照失败：真文件下 check_v12326_sim3 没判绿

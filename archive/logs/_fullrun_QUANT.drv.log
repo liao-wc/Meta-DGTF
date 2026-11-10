@@ -1,0 +1,40 @@
+[module] 元DGTF-V1.23.33.py  __version__=1.23.33
+   · [all_on] playbook.mode：'shadow' → 'on'（EML 经验记忆生效（跨跑学习闭环））
+   · [all_on] stop.anytime_alpha：0.0 → 0.05（anytime-valid 停止判据生效（δ=0.05））
+   · [all_on] auto.bandit.enabled：False → True（预算 bandit 生效（探索必留痕））
+   · [all_on] belief.merge_semantic：False → True（语义归并生效（换说法记为复现））
+   · [all_on] belief.sem_entropy_thr：0.3 → 'rel'（语义熵改用本批相对分位）
+   · [all_on] web_search.enabled：False → True（联网检索）
+   · [all_on] external_anchor.as_evidence：'off' → 'gate'（锚点作 gate 证据）
+   · [all_on] api.thinking.default：'disabled' → 'enabled'（思考档默认开）
+[全开清单]（单一真相源 = 引擎 _ALL_ON_ITEMS；本脚本只回读，不另存）
+   auto.enabled                 期望=True       ✓  # 自适应调度总开关
+   playbook.mode                期望='on'       ✓  # EML 经验记忆生效（跨跑学习闭环）
+   stop.anytime_alpha           期望=0.05       ✓  # anytime-valid 停止判据生效（δ=0.05）
+   auto.bandit.enabled          期望=True       ✓  # 预算 bandit 生效（探索必留痕）
+   belief.merge_semantic        期望=True       ✓  # 语义归并生效（换说法记为复现）
+   belief.sem_entropy_thr       期望='rel'      ✓  # 语义熵改用本批相对分位
+   web_search.enabled           期望=True       ✓  # 联网检索
+   external_anchor.as_evidence  期望='gate'     ✓  # 锚点作 gate 证据
+   api.thinking.default         期望='enabled'  ✓  # 思考档默认开
+   api.thinking.effort          期望='high'     ✓  # 思考强度 high
+[route] ['0', '1', 'both', 'all'] | [rounds] {'0': 2, '1': 2, 'both': 2, 'all': 2}（CSD/发散需 ≥4 圈）
+[mode] serial
+[run_id] QUANT_20261014_145000（真跑记账；无 id 的调用被 EML 闸判匿名跳过）
+[timing] 3555s = 59.3min
+[counts] calls=136 tokens=1331059
+📁 已保存: C:\Users\18432\Desktop\元DGTF-多模并行架构\outputs\20261014_154915_只用被动观测能否排除外部驱动或测量滤波制.md
+[artifacts] C:\Users\18432\Desktop\元DGTF-多模并行架构\outputs\20261014_154915_只用被动观测能否排除外部驱动或测量滤波制.md
+[摘要] _fullrun_QUANT.json
+[层目标] _fullrun_QUANT.goals.json
+   0     {"excavate": 0.0, "converging": false, "n_aspects": 12}
+   1     {"settle": 1.0, "pseudo_convergence": false, "converging": false}
+   both  {"fuse": 0.8519, "sem_stagnation": 0.1481, "n_new": 6}
+   all   {"crystallize": 1.0, "n_hits": 4}
+[各环节量化] _fullrun_QUANT.quant.json
+   0     {}
+   1     {}
+   both  {}
+   all   {}
+   [读数总条数] 0（0 ⇒ 能力存在但不可达，需回查）
+[DONE] 退出码 0

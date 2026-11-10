@@ -1,0 +1,9 @@
+
+/* 侧栏最终：元DGTF 居中，状态左对齐、整体上移、行距更小、按钮再上移 */
+.drawer-head{justify-content:center;padding:8px 14px}
+.drawer-body{padding-top:4px}
+.env{padding:2px 2px 0 6px;line-height:20px !important}
+.env .env-k,.env .env-v,.env .env-v b{line-height:20px !important}
+.env .env-v b{font-family:var(--f-mono);font-size:10.5px}
+.env-inline{display:inline;white-space:nowrap}
+.drawer-nav{margin-top:-14px;margin-bottom:auto;transform:none}

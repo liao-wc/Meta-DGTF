@@ -1,0 +1,56 @@
+
+==============================================================================
+[T1_fact_anchor] 科学家是什么时候发现中微子的？它的别名叫什么？
+   事实型 + 锚点核查（serial / tier / 离线验证 / 内部批判）
+   route=['0', '1'] rounds={'0': 3, '1': 3}
+   退出码 0｜耗时 0.1 min
+   |     self.thinking_default = _th.get("default") or None
+   |                             ^^^^^^^
+   | AttributeError: 'bool' object has no attribute 'get'
+   | 
+   | [timing] 0s = 0.0min
+   | [DONE] 退出码 0
+
+==============================================================================
+[T2_open_duel] AI 会先取代设计师还是程序员？
+   开放二元对撞（规则 B / 张力 / 裁决维度）
+   route=['0', '1', 'both'] rounds={'0': 3, '1': 3, 'both': 3}
+   退出码 0｜耗时 0.1 min
+   |     self.thinking_default = _th.get("default") or None
+   |                             ^^^^^^^
+   | AttributeError: 'bool' object has no attribute 'get'
+   | 
+   | [timing] 0s = 0.0min
+   | [DONE] 退出码 0
+
+==============================================================================
+[T3_multi_goal] 如何利用AI来帮助人类实现财富自由甚至文明升级？
+   多目标并列（followup / 职责守卫 / 跨跑对比）
+   route=['0', '1', 'both'] rounds={'0': 4, '1': 4, 'both': 4}
+   退出码 0｜耗时 0.1 min
+   |     self.thinking_default = _th.get("default") or None
+   |                             ^^^^^^^
+   | AttributeError: 'bool' object has no attribute 'get'
+   | 
+   | [timing] 0s = 0.0min
+   | [DONE] 退出码 0
+
+==============================================================================
+[T4_meta_closure] 元DGTF 这套方法本身能不能给出可判定的结论？
+   元问题闭环（元层清算 / 三态 α·κ / 多样性预算）
+   route=['0', '1', 'both', 'all'] rounds={'0': 3, '1': 3, 'both': 3, 'all': 5}
+   退出码 0｜耗时 0.1 min
+   |     self.thinking_default = _th.get("default") or None
+   |                             ^^^^^^^
+   | AttributeError: 'bool' object has no attribute 'get'
+   | 
+   | [timing] 0s = 0.0min
+   | [DONE] 退出码 0
+
+==============================================================================
+矩阵跑批汇总：
+  T1_fact_anchor   退出码 0   0.1 min
+  T2_open_duel     退出码 0   0.1 min
+  T3_multi_goal    退出码 0   0.1 min
+  T4_meta_closure  退出码 0   0.1 min
+完成 4 / 4 题

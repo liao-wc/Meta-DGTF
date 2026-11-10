@@ -1,0 +1,199 @@
+# ============================================================
+# DGTF v9.2 · 元 DGTF · 配置文件
+# 修行 / 研究 / 对撞 / 全息
+# ============================================================
+# 用法：
+#   1. 把它放在和 dgtf.py 同目录，命名为 dgtf_config.yaml
+#   2. 或使用 -c / --config 指定路径
+#   3. 环境变量优先级最高：DGTF_API_KEY / DGTF_BASE_URL / DGTF_MODEL
+# ============================================================
+
+# ============================================================
+# API
+# ============================================================
+api:
+  # 建议留空，用环境变量 DGTF_API_KEY 或 OPENAI_API_KEY
+  key: ""
+  base_url: https://api.deepseek.com/v1
+  # 通用模型（用于阴、阳、对偶判断、he 等）
+  default_model: deepseek-chat
+  # 推理模型（用于 ing、研究视图、对撞生成）
+  reasoner_model: deepseek-reasoner
+  timeout: 180
+  max_retries: 3
+  retry_backoff: 1.8
+
+# ============================================================
+# 交互
+# ============================================================
+interaction:
+  enabled: true
+  input_timeout: 10            # 各交互输入超时秒数
+  extend_timeout: 15           # 软上限后询问的超时
+  show_philosophy: true        # 是否显示哲学头
+  ask_mode_search: true        # 是否询问搜索模式（纯内部 / 联网）
+  ask_crystallize: true        # 是否询问结晶模式
+  show_dual_judge: true        # 是否显示对偶判断详情
+
+# ============================================================
+# 联网搜索（仅 ResearchDGTF 用）
+# ============================================================
+search:
+  provider: bing_cn            # bing_cn / baidu / bocha / duckduckgo / tavily / serper
+  api_key: ""                  # 或 BOCHA_API_KEY / TAVILY_API_KEY 环境变量
+  max_results: 5
+  max_chars_per_result: 500
+  cache_per_layer: true
+
+# ============================================================
+# 节奏
+# ============================================================
+modes:
+  instant:
+    label: 一念
+    description: 1层
+    soft_max: 1
+    hard_max: 1
+  flow:
+    label: 流转
+    description: 3层
+    soft_max: 3
+    hard_max: 5
+  deep:
+    label: 深潜
+    description: 7层
+    soft_max: 7
+    hard_max: 10
+  boundless:
+    label: 无涯
+    description: 至收敛或 12 层
+    soft_max: 12
+    hard_max: 12
+  custom:
+    label: 自定义
+    description: 逐项配置
+    soft_max: 3
+    hard_max: 6
+
+# ============================================================
+# [v9.2 新增] 修行四相闭环（PracticeDGTF 专用）
+# ============================================================
+# 修行是四相闭环：阴 → 阳 → ing → &
+# 与研究显化（双通道）不同：
+#   - 不追求覆盖率，追求"静默自然安住"
+#   - & 有生命史（新生/延续/转化/消解）
+#   - 线头池支持用户回应
+#   - 温度随轮递减（浮动 → 收束）
+# ============================================================
+practice:
+  # ---- 四相各自的模型和参数 ----
+  yin:
+    # 建议留空，用 default_model
+    model: ""
+    temperature: 1.3           # 阴是浮动的，温度高
+    max_tokens: 1400
+  yang:
+    # 用 reasoner 模型
+    model: deepseek-reasoner
+    max_tokens: 2500
+  ing:
+    # 用 reasoner 模型（顿悟需要深度推理）
+    model: deepseek-reasoner
+    max_tokens: 5000
+  he:
+    # 用 chat 模型（沉淀 & 印记）
+    model: deepseek-chat
+    temperature: 0.4
+    max_tokens: 2500
+
+  # ---- 阴温度衰减 ----
+  # 每轮阴的温度降低多少，让修行逐步收束
+  # 第 N 轮阴温度 = max(floor, base_temp - decay * (N-1))
+  yin_temperature_decay: 0.15
+  yin_temperature_floor: 0.7
+
+  # ---- 自然安住判据 ----
+  silent_streak_limit: 2       # 连续 N 轮无新生 &、无线头新增 → 自然安住
+  similar_streak_limit: 2      # 连续 N 轮阳高度相似 → 自然安住
+  similar_threshold: 0.8       # 相似度阈值
+
+# ============================================================
+# 池（v9.2 精简）
+# ============================================================
+pool:
+  compress_threshold: 0.75     # 去重相似度阈值
+  max_pool_size: 200           # 池子上限
+
+# ============================================================
+# 各阶段 LLM 参数（ResearchDGTF 用）
+# ============================================================
+phases:
+  # ---- 阴阳展开（研究模式的"初始候选生成"）----
+  yin_view:
+    model: deepseek-chat
+    temperature: 1.3
+    max_tokens: 1800
+  yang_view:
+    model: deepseek-chat
+    temperature: 0.9
+    max_tokens: 2000
+
+  # ---- 对偶判断（0 / 1 / both）----
+  dual_judge:
+    model: deepseek-chat
+    temperature: 0.3
+    max_tokens: 3000
+
+  # ---- ing 六步对撞 ----
+  ing:
+    model: deepseek-reasoner
+    max_tokens: 7000
+
+  # ---- he 双通道融合 ----
+  he_dual:
+    model: deepseek-chat
+    temperature: 0.4
+    max_tokens: 4500
+
+  # ---- 探针 ----
+  probe:
+    model: deepseek-chat
+    temperature: 0.6
+    max_tokens: 2500
+
+  # ---- 覆盖率检查 ----
+  coverage:
+    model: ""                  # 空=用 default_model
+    temperature: 0.3
+    max_tokens: 2200
+
+  # ---- 可判定性评估（三态）----
+  decidability:
+    model: ""
+    temperature: 0.2
+    max_tokens: 1100
+
+  # ---- 锚点重述 ----
+  re_anchor:
+    model: ""
+    temperature: 0.4
+    max_tokens: 900
+
+# ============================================================
+# 归用 · 结晶
+# ============================================================
+crystal:
+  model: ""                    # 空=用 reasoner_model
+  json_model: ""               # 空=用 default_model
+  max_tokens: 4000
+  # 自动结晶模式（当交互关闭时使用）
+  # 可填: ["plain"] / ["plain", "steps"] / ["plain", "steps", "code", "insight"] 等
+  auto_modes: []
+
+# ============================================================
+# 输出
+# ============================================================
+output:
+  save_dir: outputs
+  verbose: true
+  export_json: true

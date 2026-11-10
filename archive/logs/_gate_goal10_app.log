@@ -1,0 +1,388 @@
+  ✓ 首页可访问且含标题
+  ✓ 首页引用静态资源
+  ✓ 运行日志：解掉 .log 的 264px 上限（否则日志区下半截留空）  — flex:1 1 auto;min-height:0;max-height:none;overflow:auto;
+  marg
+  ✓ 运行日志：面板在「深究」区撑满剩余高度  — flex:1 1 auto;width:100%;max-width:1080px;margin:0 auto
+  ✓ 运行日志：默认隐藏、点「开始深究」后才出现（四张层卡已从页面移除）
+  ✓ 极简首屏：面板收进左侧抽屉（默认移出屏外 + **淡出**，.open 才拉进来）  — position:fixed;left:0;top:0;bottom:0;z-index:60;
+  width
+  ✓ 极简首屏：空态居中、运行态日志占主位（body 上的 stage-* 切换）
+  ✓ 输入框为对话式（功能胶囊 + 圆形发送键；旧的 composer-actions 已移除）
+  ✓ 首屏三个入口都在（抽屉 / 搜索对话产物 / 开启新对话），描述走**悬停气泡**  — data-tip=41
+  ✓ 搜索浮层 + 文件导入入口都在（浮层默认隐藏）
+  ✓ 抽屉里是**八个**按钮（含历史对话与 Agent 面板）、各自指向一个面板  — nav-btn=8
+  ✓ ⑦ 参数页只剩**两个**出口：保存 + 恢复出厂设置（`adv-once` 已从界面删掉）  — adv-once=False
+  ✓ ⑦ 底栏是 `.sheet` 的**直接子项**（参数两页共用 ⇒ 首页也有恢复出厂设置）  — adv-actions=17826 sheet-body=7865 search-overlay=23431 底栏前的 sheet-body 个数=1
+  ✓ ⑦ 底栏显隐由 JS 按当前页控制（`syncAdvBar` 在参数两页显示）  — 调用点=True
+  ✓ ⑦ 「恢复出厂设置」文案到位（不再是「恢复默认配置」）
+  ✓ ⑦ 保存按钮**居中**：左有 `.sa-spacer` 隐形占位（与右侧「恢复」等宽）  — grid-column:1;grid-row:1;visibility:hidden;height:0;overflow
+  ✓ 「保存」写**用户配置**（不是出厂 yaml、也不只写内存）
+  ✓ 「保存」提交的是**全部**待保存键（跨分组 + CLM），不是只有当前一组
+  ✓ 「保存」= 保存**并退出**（用户要求「保存参数改动设置并退出」）  — 函数体 1325 字符
+  ✓ ★R38 CLI 输入框**带 value 回显**（原 bug 就是只给 placeholder ⇒ 切走再回来值没了）
+  ✓ ★R38 CLI 输入框用 `data-adv`（**不是** `data-cfg` —— 它不属于 yaml 配置）
+  ✓ ★R38 事件委托**同时认** `[data-cfg]` 和 `[data-adv]`（CLM 改动才记得住）
+  ✓ ★R38 `rememberAdv` 认 `dataset.adv`（否则 CLM 键进不了 advOverrides）
+  ✓ ★R38 `collectOpts` 把 CLM 键**分流到 opts 顶层**（不能混进 overrides 写进临时 config）
+  ✓ ★R38 CLM 键**清空 ⇒ 从 opts 删掉**（不是下发空串）
+  ✓ ★R38 前端从 `/api/params` 的 `cli` 字段取已保存值（advCliSaved）
+  ✓ 「恢复出厂设置」按钮存在且打 `/api/params/reset`（删用户配置 ⇒ 回落出厂）
+  ✓ 改了但没保存的项**看得见**（分组按钮「N 项待保存」+ 保存键置灰/点亮）
+  ✓ 保存结果有**可见反馈**（toast 挂 #sheet 上 ⇒ 切页不丢）
+  ✓ 参数写回**只写用户配置**（出厂 dgtf_config.yaml 全程只读）
+  ✓ 用户配置由本模块自己 dump（出厂 yaml 那 1600+ 行注释不再有被抹的风险）
+  ✓ 高级参数页只列分组按钮，点一个进新页看该组参数
+  ✓ ★ 任务**起跑就落活痕迹**（`outputs/<tid>.run.json`，服务被强杀也留得下）
+  ✓ ★ 收尾**必归档**：异常分支也走 `_finalize`（原来直接 return ⇒ 三处都查不到）
+  ✓ ★ 服务启动时**回填孤儿任务**（有活痕迹但没跑完 ⇒ 标 interrupted + 原因）
+  ✓ ★ 前端认识 `interrupted` 并把**原因**显示出来（历史对话 / 最近跑过）
+  ✓ ★ 中断痕迹能被**产物库**收录（带 status/error，题目从元信息取）
+  ✓ 按钮描述改成**悬停气泡**：背景透明 + **文字灰色**（.tip，挂 body 的 fixed 气泡）  — data-tip=41
+  ✓ 侧边栏按钮只留名字 ⇒ **高度自适应**（不再被描述撑成两行）  — nb-name=8
+  ✓ 运行日志：层标题蓝粗、**名称与内容同一行**、正文只改绿
+  ✓ 日志语义排版：轮次/步骤/小标题**蓝粗**；噪声过滤；view 全文**默认展开**
+  ✓ 日志排版细则：`##` 去掉 / `🔥 │` 前缀去掉 / `[N]` 属性插在**序号与内容之间** / 悬置还原
+  ✓ 日志头：题目**蓝色 + 与元信息同档字号**、与元信息**同栏居中**（`.rl-head-c`）+ 链接深绿/深蓝
+  ✓ 详情卡片背景 **20% 不透明**（同类：搜索框 / 结果框一起，R24 统一）
+  ✓ 按钮**只留图标**（说明走 data-tip）+ 入口钮 34px + 发送键渐变 + 箭头 22px 加粗
+  ✓ 发送的**星光动画**：粒子 + 问题残影 + **落点后才露日志并点亮**
+  ✓ 侧边栏：头部/环境**居中**、按钮**图标贴左 + 文字居中**；环境白字、状态点按是否配置着色
+  ✓ 元信息：**除数字外一律蓝 + 加大加粗**（含「秒/tokens」单位）、整栏居中、含「终止」时间
+  ✓ 参数面板：标签统一**居中**、行列自适应、保存按钮调大
+  ✓ 输入框：内容与占位**居中**，发送时问题先在框内散成星光再飞走（三段动画）
+  ✓ 内嵌图形（品牌/欢迎语方块标）**放大加粗**；文件链接**默认绿、悬停蓝**且贴右
+  ✓ mock（演练/验收）产物**不入产物库** + 5 分钟自动回收 + 导出接口齐备
+  ✓ mock 识别**行为级**：逐层产物（无 .run.json）也拦得住；真跑产物照常入库  — 扫到=['20260101_000001_真跑样例.md', '20260101_000001_真跑样例.run.json']
+  ✓ 日志层界**两代都认**（老式 `━━━ 层 ·` + 现行 `【N】层 DGTF`），四层不再全空  — old[修行=34,研究=34] new[修行=66,对撞=38,研究=0]
+  ✓ 前端归档分层器**与后端同口径**（也认 `【N】层 DGTF` 横幅）
+  ✓ 参数面板：标签**定高两行** + 控件贴底 ⇒ 同一行的输入框/下拉**竖直对齐**
+  ✓ 日志头**三段自适应**（左：状态徽章 / 中：题目+元信息**同栏居中** / 右：三个链接）；读数台每行**居中自适应**
+  ✓ 日志页背景 **全透明** + 日志色板**加深**（深蓝/深绿/纯黑数字，白画布上读得清）
+  ✓ 日志字号**自适应**（clamp：正文字号随窗口高度伸缩；层标题走 --rl-h1 变量）  — margin:0;font-family:var(--f-mono);font-size:clamp(13.5px,1.
+  ✓ **画布底色**改成纯白（`--canvas`），暗面（抽屉/代码块）仍用 `--ground`
+  ✓ 日志里的**数字统一墨黑**（原来白，在灰画布上不可见）
+  ✓ 抽屉：**环境信息贴顶**、七个按钮在剩余空间里**上下居中**、落款仍在最底
+  ✓ 画布变浅 ⇒ 落在画布上的前景改深：左上三个圆钮 + 欢迎语
+  ✓ 读数台：面板**不自己铺色**（整页那层 10% 就是背景）+ 内容**放大**（clamp）+ **竖向居中**
+  ✓ 日志**数字统一缩小一档**（`.92em`）且**不加粗**（400）+ 行内 em 间距自适应
+  ✓ 滚动条滑块是**中性灰**（纯白画布与暗抽屉上都看得见）
+  ✓ 输入框**不出滚动条**（textarea#question 的 webkit 滚动条已隐藏）
+  ✓ 时长单位「秒/分/时」**在 `<b>` 之外**（数字墨黑、单位蓝）
+  ✓ 参数标签**单行**（超长省略号）+ 完整文本挂 `title`
+  ✓ 三个圆按钮**加粗高亮**（笔画 2.1 / 图标 17px）
+  ✓ 发送：问题**逐字裂解成星光** + 输入框换上「引擎已启动」寄语（随进度轮换）
+  ✓ 批量导出改**两步勾选**：产物库与检索库都先进入选择模式、再导出选中的
+  ✓ 导出按钮不再压住内容（条目 / 组头右侧让位）
+  ✓ 日志 / json **也入产物库**，并带 `kind`(md/log/json) 与 `layer`(总/层) 分类标签
+  ✓ 日志产物的详情用**与日志页同一套**渲染（过滤 + 语义排版）
+  ✓ `[标志]` 统一蓝（标志蓝 + 内容绿）；`属性=/位置=` 归正文绿
+  ✓ 会话**独立并行**：新对话不清空别的会话；点会话直接进会话（面板/抽屉都让位）
+  ✓ 历史对话：`/api/chats` 可用 + 面板页/按钮/打开逻辑都在（会话各自成页）  — 会话 16 条
+  ✓ 重发时**先收起日志**（只变透明、保留占位 ⇒ 输入框不跳位）+ 动画落点后再露
+  ✓ 参数标签统一成「键（中文说明）」（和 CLI 参数同格式）  — 参数项 268 项，全带中文说明
+  ✓ 模型下拉只给服务端支持的 ID（deepseek-flash / deepseek-v4-pro）  — ['deepseek-flash', 'deepseek-v4-pro']
+  ✓ effort 下拉不含引擎不认的 medium  — ['auto', 'low', 'high', 'max']
+  ✓ 外链只允许 http(s)（挡 javascript: 注入）
+  ✓ 发送键可切成**终止键**（同一按钮两形态 + 调 /cancel 终止）
+  ✓ 手动终止：按日志重建**部分产物**并标注状态（cancelled / partial）
+  ✓ 六个面板都在同一个面板页容器里（点按钮切换页）
+  ✓ ③ 面板层 = **固定覆盖 + 85% 透明**（主视图不隐藏 ⇒ 背景仍隐约可见）  — position:fixed;inset:0;z-index:65;display:flex;flex-direction:column;
+
+  ✓ **开面板把抽屉收回、关面板把抽屉弹回**（面板即本页内容，抽屉让位）
+  ✓ ③ 面板页就地覆盖成**暗面浅字档**（--t1 近白 / --hair 白 10% / --s1 深底）
+  ✓ 演练模式已挪到输入框那一排（胶囊，与深度思考/智能搜索同排）
+  ✓ ③ 面板**一层到底 85% 透明**（卡片不再自己铺色）+ 语义色换暗面亮档  — position:fixed;inset:0;z-index:65;display:flex;flex-dire
+  ✓ ③ 列表行悬停改成**暗面淡白洗**（85% 暗底上不再用近黑 .06 洗底）
+  ✓ ③ 面板内容字体**整档翻白 + 加粗**（--t2/--t3 都是浅灰，标题纯白 700）
+  ✓ 层标题里的 token 单位**写全**（`tokens`，不再是 `tok`）
+  ✓ **刷新页面回到首屏**（`followLatest` 初值 false ⇒ 不自动铺出上一条任务）
+  ✓ 面板里**不再重复一条标题行**：计数/时间/说明挪到 sheet-head 当描述  — panel-head=1 sd=6
+  ✓ 抽屉顶部的按钮图形与左上角「面板」键**一致**（R30）  — 面板图形出现 2 次
+  ✓ 发送键：图标（箭头 / 终止方块）占**按钮的 25%**（32px 钮 → 14px 图标）+ 整个按钮高亮
+  ✓ 三个链接与「运行状态」徽章**同一套绿**（字色/底色/描边都对齐）+ 前面一个灯
+  ✓ **运行中也能看见这三个按钮**（待生成态 .pend：不可点，但**不降透明度**）
+  ✓ 列表行：**时间/大小挪到标题同一行**、且上下边距收紧
+  ✓ 参数控件**内容居中**（输入框 / 下拉当前值）
+  ✓ 下拉悬停背景＝**85% 透明的淡洗**（不再是近黑的 --ground）
+  ✓ 日志**收官/结论句**（停止 / 产物已落盘 / 完成）改**蓝色加深**（不跟正文绿）
+  ✓ ⑥ 日志滚动条＝**可拖的圆点**（隐藏原生、自绘 #rl-bar 跟滚动走 / 可拖）
+  ✓ 抽屉按钮组居中后**整体上移一段**（transform:translateY(clamp(…))）  — display:flex;flex-direction:column;gap:clamp(8px, 1.6vh, 16p
+  ✓ 面板内容区可滚（flex:1 + min-height:0，否则长列表被撑破裁掉）
+  ✓ 层级链正确：详情浮层 90 > 下拉菜单 80（面板已在本页流内，不再压浮层）  — position:fixed;inset:0;z-index:90;display:fl
+  ✓ 参数**值**默认灰（标签深色 / 值灰，读起来分层）
+  ✓ 下拉菜单是 **fixed 且层级 80**（跳出面板裁剪 / 不会被盖住）  — display:none;position:fixed;z-index:80;max-heigh
+  ✓ 参数标签 / 读数台标签**默认白色**
+  ✓ 信息行：**只有时间日期**推到右边（.ms-right），其余一律靠左
+  ✓ 圆按钮统一：34px、背景透明、图标白色（只留图标）  — position:relative;display:inline-flex;align-items:ce
+  ✓ 抽屉打开时首屏让位：主区**纯 translate 平移**（width 恒 100%，不再改宽度）  — transform:translateX(var(--shift-half));
+  padding-left:
+  ✓ ④ 让位量**封顶为视口一半**（窄视口下右侧恒留一半可见 ⇒「展开右边看不见」修掉）
+  ✓ ④ ★R38 让位时给主区**左右对称**补偿内边距（内容在被让出的半幅里居中）
+  ✓ ④ 运行态内容宽度在让位时**同步收窄**（否则右缘仍被顶出视口）
+  ✓ ④ ★R38 平移**放慢到 .6s**（主区 + 抽屉都慢，用户要求「平移速度慢一点」）  — flex:1 1 auto;min-height:0;width:100%;display:flex;flex-directio
+  ✓ ④ ★R38 抽屉让位时**淡出**（opacity 也进过渡，不是硬切）  — position:fixed;left:0;top:0;bottom:0;z-index:60;
+  width:var(--d
+  ✓ ④ ★R38 抽屉打开时透明度**复原到 1**（否则展开后是半透明的一层灰膜）  — .drawer.open{transform:none;opacity:1}
+/* 抽屉头：**
+  ✓ ① 后端把日志共有头（`__head__`）随 /layers 一起下发
+  ✓ ① 前端把 head 渲成**日志开头块**（`.rl-lane.rl-boot`），不再整段丢掉
+  ✓ ① 开头块有样式（与层块区分：一道轻下边分隔）  — border-bottom:1px solid var(--log-hair);padding-bottom:10px;marg
+  ✓ ① mock 引擎也在开头打同样的启动信息（演示 / 自检能看到）
+  ✓ ② 日志区字号**收敛成两个变量**（--rl-h1 / --rl-h2，一处改全齐）
+  ✓ ② 层标题与「第 N/M 圈」**共用 --rl-h1**（字号 / 行高一致 ⇒ 观感齐）  — font-size:var(--rl-h1);margin:12px 0 5px;line-height:1.35
+  ✓ ② 小标题 / 步骤 / 名称标签 / 属性**共用 --rl-h2**（规范统一 + 自适应）
+  ✓ ③ 面板背景**漆黑透明**（rgba(8,9,10,.85)，仍 85% 透明度）  — position:fixed;inset:0;z-index:65;display:flex;flex-directio
+  ✓ ③ 面板内字色翻成**浅档**（--t1 近白 / 全局加粗）
+  ✓ ③ 面板标题**纯白 + 700**（加粗高亮）  — flex:0 0 auto;font-family:var(--f-display);font-weight:700;
+
+  ✓ ③ 参数标签在暗面上**白字加粗**
+  ✓ ③ 保存反馈浮层翻成**暗面**（不再是 rgba(255,255,255,.96) 白底黑字）  — position:fixed;left:50%;bottom:74px;transform:translate(-50%
+  ✓ ③ 浮层三态（ok/warn/err）同步翻成**暗底亮字**
+  ✓ ③ 「N 项待保存」小标 / 只读密钥胶囊翻成**暗面亮字**
+  ✓ ③ 危险键（恢复出厂设置）hover 翻成**亮红字 + 淡红底**  — background:rgba(255,107,107,.14);color:#FFB4AA
+  ✓ ③ 禁用态 hover 用**主题字色**（不再写死 #1F2229 深字）
+  ✓ ⑤ 状态胶囊 `.chip`：字号**上调到 clamp 档**（原 11px 比旁边 12~14.5 小）  — display:inline-flex;align-items:center;gap:5px;font-size:clamp(1
+  ✓ ⑤ `.chip` **加粗 600**（与右侧链接 700 同观感）
+  ✓ ⑤ `.chip` 圆角改成**胶囊 20px**（原来 4px 方角，与被对齐的链接不一致）
+  ✓ ⑤ 运行状态徽章 `.badge` 与三个链接 `.rl-files a` **字号 / 粗细完全一致**
+  ✓ ⑤ 前面的点改成**实心高亮灯**：6px + currentColor + 同色光晕（三处一致）
+  ✓ ④ 产物导出键 `.item .exp` / `.wg-exp` 字色 = **亮档 --t1**（原来灰 --t3）  — position:absolute;right:8px;top:8px;height:22px;padding:0 8px;
+ 
+  ✓ ④ 导出键悬停翻**纯白**（在深色条目上要看得见）  — color:#FFFFFF;border-color:var(--hair)
+  ✓ ④ 联网库时间行 `.wg-meta` = **亮档 --t1 + 500**（图 5 那一栏）  — flex:0 0 auto;font-size:11px;color:var(--t1);font-weight:500;
+  
+  ✓ ④ 产物条目时间 `.item .t .t-r` = **亮档 --t1 + 500**  — flex:0 0 auto;display:inline-flex;align-items:center;gap:10px;
+ 
+  ✓ ④ 历史对话时间 `.hist .m` / `.q-r` = **亮档 --t1 + 500**（与上面同一套）  — display:flex;align-items:center;gap:10px;color:var(--t1)
+  ✓ ④ 「为什么这么判」保持**次级灰 --t3**（不能整片刷白 ⇒ 就没了层次）  — flex:1 1 auto;min-width:0;color:var(--t3);font-size:11px
+  ✓ ⑤ 三胶囊按任务状态挂 `st-*` 容器类（前端从 t.status 拼）
+  ✓ ⑤ `.rl-files.st-running` 与左徽章 `.runlog-head .badge.running` 同色**且同底**（同源 --st-running-c/-bg，其值 #2F3AA8 紫）  — color:var(--st-running-c);border-color:var(--st-running-bd);back
+  ✓ ⑤ `.rl-files.st-queued` 与左徽章 `.runlog-head .badge.queued` 同色**且同底**（同源 --st-queued-c/-bg，其值 #8A6414 琥珀）  — color:var(--st-queued-c);border-color:var(--st-queued-bd);backgr
+  ✓ ⑤ `.rl-files.st-error` 与左徽章 `.runlog-head .badge.error` 同色**且同底**（同源 --st-error-c/-bg，其值 #B42318 红）  — color:var(--st-error-c);border-color:var(--st-error-bd);backgrou
+  ✓ ⑤ 取消 / 中断 / 已停 归到**同一档**（与 `.badge` 的归法一致：都走 --st-queued-*）
+  ✓ ⑤ running 态的胶囊**灯在脉动**（与左徽章同一套 pulse，不是静态绿点）  — animation:pulse 1.3s var(--ease) infinite
+  ✓ ⑤ 三胶囊**四档齐备**：running / queued / error / done 各有一条 `st-*`  — 缺=[]
+  ✓ ⑤ 三胶囊**完成态基线** = 左徽章同款绿（`.rl-files a` 也走 --st-done-*）  — display:inline-flex;align-items:center;gap:6px;   font-family:va
+  ✓ ⑤ `.rl-files.st-done` 与左徽章 `.runlog-head .badge.done` 同色**且同底**（同源 --st-done-c/-bg，其值 #1E7A34 绿）  — color:var(--st-done-c);border-color:var(--st-done-bd);ba
+  ✓ ⑥ 原生细长滚动条**隐藏**（scrollbar-width:none + ::-webkit-scrollbar 宽 0）
+  ✓ ⑥ 自绘滚动条 = **圆形点**（border-radius:50% + 12px 见方）  — position:fixed;right:2px;width:12px;height:12px;border-radius:50
+  ✓ ⑥ 圆点**可点可拖**（pointer-events:auto + cursor:grab / grabbing）
+  ✓ ⑥ 拖拽**真的接线**（bindRlBarDrag：pointerdown/move/up + setPointerCapture）
+  ✓ ⑥ 拖动时**禁止滚动事件回写位置**（rlDragging 闸，避免与 scroll 抢 ⇒ 抖）
+  ✓ 本地资料库的「现成锚点快照」默认展开
+  ✓ 联网检索结果库有聚合/过滤控件
+  ✓ 高级参数下拉改自绘（原生 select + data-cfg 已不存在）
+  ✓ config 返回引擎名  — 元DGTF-V1.30.0.py
+  ✓ config 不泄露密钥值
+  ✓ 产物列表非空  — 共 300 份
+  ✓ 关键词检索命中  — 命中 9
+  ✓ facets 含四个维度
+  ✓ 工作台读数接口可用（轮次 / 累计 / 跑完浅跑 / 历史）  — 轮次 410 / 文件 440 / 有读数 120
+  ✓ 读数台报覆盖率（不把「有读数的几轮」当全体）  — packed 120 · 停止可判 125
+  ✓ 层产物不重复计入「深究轮次」（合成样本）  — 主 ['20261010_125123_A.md'] / 层 ['20261010_125123_A.元.md']
+  ✓ 浅跑判据：被截断 N>0 才算浅跑，半角/全角冒号都认（合成样本）  — 全角 4/0 · 截断 2 · 半角 1
+  ✓ 累计 token 只累加有读数的轮次（合成样本：覆盖率 1/2）  — {'calls': 3, 'tokens': 100, 'covered': 1}
+  ✓ ★R39 `RL_STAR`：`**…**` 整行归 title（原来整行绿、`**` 原样露出）
+  ✓ ★R39 `RL_SUBQ`：`子问题[5]` 这类带框序号小标题归 title
+  ✓ ★R39 有 `deStar()`，且 title / rlInline / rlPlain 三处都调它（星号不许露出）
+  ✓ ★R39 标题 / 步骤 / 轮次那一档是**蓝**（--log-blue + 700）  — align-self:center;text-align:center;
+  color:var(--log-blue)
+  ✓ ★R39 有 `rlMarked()` + `RL_MARK_HEAD`，`content` 分支改走它
+  ✓ ★R39 `RL_MARK_HEAD` = 可选 `&` + 可选列表点 + 可选前缀词 + `[框]`
+  ✓ ★R39 `.rl-mark` 也是**蓝**（与 `.rl-lab` 同源变量 --log-blue）  — color:var(--log-blue);font-weight:700
+  ✓ ★R39 滚动点 `#rl-bar` 底色改**蓝**（不再是 rgba(0,0,0,.34) 黑点）  — position:fixed;right:2px;width:12px;height:12px;border-radius:50%;
+  b
+  ✓ ★R40 滚动点**贴页面最右缘**（`position:fixed` + `right:2px`）  — position:fixed;right:2px;width:12px;height:12px;border-radius:50%;
+  b
+  ✓ ★R39 `.runlog-head` 上定义四档状态色变量 --st-*-c/-bd/-bg  — 缺：
+  ✓ ★R39 徽章四档**引用**这组变量（不再各写一份硬编码色）  — color:var(--st-running-c);border-color:var(--st-running-
+  ✓ ★R39 三个胶囊（`.rl-files.st-* a`）引用**同一组**变量 ⇒ 左右同色  — color:var(--st-running-c);border-color:var(--st-running-
+  ✓ ★R39 `.rl-fold` **不再** overflow:hidden（折叠块里的行不许被裁）  — width:100%;margin:7px 0;border:1px solid var(--log-hair);border-
+  ✓ ★R39 底栏改 `1fr auto 1fr` 三列网格：保存落在**中间列**（与右侧按钮宽无关）  — display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+ 
+  ✓ ★R40 抽 `rlTrack()` 作**唯一**轨迹来源（视口坐标，滚动 + 拖拽共用同一 lo/hi）  — rlTrack() 出现 4 次（应 1 定义 + 3 调用）
+  ✓ ★R39 拖拽改用 `[t.lo, t.hi]`，旧口径 `[0, track]` 已消失
+  ✓ ★R40 轨迹下端取 min(正文区底, 日志框底) − 直径（圆点不许钻出日志窗口）
+  ✓ ★R39 `pollLanes()` 把 `r.head` 并 `r.layers['__head__']` 接进 `lanes.head`
+  ✓ ★R39 渲染侧再兜一次（`src.head || src['__head__']`），老后端也能出开头块
+  ✓ ★R39 首屏提示语**两处同步**（index.html 的 placeholder + app.js 的 Q_PLACEHOLDER）  — html=True js=True
+  ✓ ★R40 底栏左右内边距**对齐 .sheet-body**（保存与上方内容同一中心轴）  — sheet-body='flex:1 1 auto;min-height:0;displ'  actions='display:grid;grid-template-colum'
+  ✓ ★R40 「恢复出厂设置」**贴右**（`justify-self:end`，不再停在中间偏右）  — grid-column:3;grid-row:1;justify-self:end
+  ✓ ★R40 底栏**真能被隐藏**：`.sheet-actions.hidden{display:none}` 在（两类 > 单类）  — rule='display:none'
+  ✓ ★R40 底栏显隐仍由 `syncAdvBar()` 按页控制（只在进阶参数两页显示）
+  ✓ ★R40 json 胶囊指向 `*.packed.json`（不再是 `.run.json`）
+  ✓ ★R40 服务端放行 `.packed.json`（`read_archive` 的白名单）
+  ✓ ★R40 JSON 打开时**美化**（`stringify(…, 2)`，否则 3000 行挤成一行）
+  ✓ ★R40 缺 `.packed.json`（mock / 早期产物）时**回落** `.run.json`，不报错
+  ✓ ★R40 产物 md 里「整块就是一个文件名」的代码框 → 可点链接（`linkifyFileBlocks`）
+  ✓ ★R40 `#rl-bar` 移出 `#runlog`、挂到 body 下（否则 fixed 的包含块是 main）  — runlog=18817 composer=19306
+  ✓ ★R40 圆点 `z-index` 低于全屏面板（`#sheet`=65 / `#detail`=90），高于正文
+  ✓ ★R40 页面滚动时圆点跟着重算（补了 window 的 scroll 监听，passive）
+  ✓ ★R40 欢迎语有独立节点（`#welcome-text`），文案由 JS 写
+  ✓ ★R40 欢迎语按**本地小时**分档（`pickWelcome(h)` 纯函数 + 24 小时全覆盖）
+  ✓ ★R40 欢迎语只在 `init()` 里写**一次**（不随日志渲染抖动）
+  ✓ ★R41 分组行**左右预留相等**（原来左 37 / 右 52 ⇒ 标题被推左）  — left=52px right=52px
+  ✓ ★R41 标题**自己不带内边距**（那 24px 右内边距是抽屉那套用的）  — left=0 right=0
+  ✓ ★R41 图标 / 项数 / 「N 项待保存」小标都**离开文档流**（谁也推不动标题）  — svg=absolute em=absolute pill=absolute
+  ✓ ★R41 **算出来**：标题盒中心 == 底栏中心（同一根轴）  — 标题 500.0 vs 底栏 500.0
+  ✓ ★R42 默认仍**只监听 127.0.0.1**（`--host` 的默认值没被改掉）
+  ✓ ★R42 `--lan` ⇒ 绑 `0.0.0.0`（语义化写法，不是让用户自己记 IP）
+  ✓ ★R42 启动时**打印局域网网址**（自己探本机内网 IP，省得去 ipconfig）
+  ✓ ★R42 口令闸在 `do_GET` / `do_POST` **各一处**（两处都不漏）
+  ✓ ★R42 口令**默认为空即全放行** ⇒ 不改默认行为（只在 `--token` 时生效）
+  ✓ ★R42 首次带 `?t=` 进来就**种 cookie**（手机上存书签即可，不用做登录页）  — auth_note 出现 3 次
+  ✓ ★R42 口令太短**拒绝启动**（不留一个没保护的监听）
+  ✓ ★R42 抽 `make_server()`：验收能在**同一个进程**里起服务（sandbox 会清子进程）
+  ✓ ★R44 读数台**自动刷新**（5s 一轮，且只在「读数台」这页可见时拉）
+  ✓ ★R44 切到「读数台」时**立刻**拉一次（不等下一个周期）
+  ✓ ★R44 点**对话框**（含胶囊 / 回形针 / 发送键）⇒ 收起抽屉
+  ✓ ★R44 点**首屏空白区**也收起（只在空态判定，不动运行态）
+  ✓ ★R44 首屏文案两处同步（index.html 的 placeholder + app.js 的 Q_PLACEHOLDER）
+  ✓ ★R44 输入框字号**调小一档**（≤14px）  — width:100%;background:transparent;color:var(--t1
+  ✓ ★R44 `updateRlBar()` 里判「日志窗口自己是否可见」（隐藏就一律不画点）
+  ✓ ★R44 空态那条**早返回**路径也会收一次点（否则点会留在上次的位置）
+  ✓ ★R44 首屏以**欢迎语/输入框空隙中心**为基准上下左右居中
+  ✓ ★R44 导入控件是**真按钮**点隐藏 input（不再靠 label 转发）
+  ✓ ★R44 前端按**字节**读（`ArrayBuffer` + base64），不再 `File.text()`
+  ✓ ★R44 前端有上限与分批（50 个 / 单文件 100MB / 每批 48MB）
+  ✓ ★R44 逐文件结果摆出来（成功 / 失败原因），不再「点了没反应」
+  ✓ ★R44 服务端上限：单次 50 个 / 单文件 100MB
+  ✓ ★R44 上传体积闸（超过就 413，别把内存吃光）
+  ✓ ★R44 入参**双形态**：`{name,b64}`（二进制）与 `{name,content}`（老的文本）都收
+  ✓ ★R44 原始文件留档 `anchors/_raw/`（解析失败也不丢原件）
+  ✓ ★R44 删除时**原件一起删**（不留孤儿）
+  ✓ ★R44 长文档**分块**进锚点（原来只取前 2000 字）
+  ✓ ★R44 解析器只依赖标准库（本机没有 pypdf/python-docx/PIL/tesseract）
+  ✓ ★R44 解析器覆盖 docx/xlsx/pptx/pdf/图片/OLE/纯文本
+  ✓ ★R44 解析失败**不静默**：返回 ok=False + 原因（不抛异常）
+  ✓ ★R45 有**可展开的已导入清单** `#attach-panel`
+  ✓ ★R45 清单里每行有**文件名 + 大小 + 删除**
+  ✓ ★R45 清单有**关闭**键，且绑了收起
+  ✓ ★R45/R48-3 点**回形针本身**即可展开清单（不再依赖那个已移除的角标）
+  ✓ ★R45 导入成功后**自动展开清单**（结果送到眼前，不用去抽屉翻）
+  ✓ ★R45 删除走真实接口 `/api/library/delete`
+  ✓ ★R45 `loadLocal()` 同步刷徽章与清单（切页 / 删除后不残留旧数）
+  ✓ ★R45 服务端按「任务」聚类（`cluster_groups`），不只是按 query 平铺
+  ✓ ★R45 派生判据用**引擎自己的形态**（不硬编码业务词）
+  ✓ ★R45 子问题**就近挂到根问题**（时间不晚于它、最近的那个）
+  ✓ ★R45 全是子问题（无根）时不丢组（原样返回）
+  ✓ ★R45 前端渲染成**树**（`.web-cluster` > 根 + `.wg-kids` > 子）
+  ✓ ★R45 前端有**同形兜底** `clusterLocal`（旧后端也不降级）
+  ✓ ★R45 CSS 用**缩进 + 竖线**表达从属（.wg-kids 的声明体非空）
+  ✓ ★R45 `updateRlBar()` 把「页面状态」也当判据（stage-empty / panel-open）
+  ✓ ★R45 CSS **状态兜底**：首屏 / 面板态下强制 `#rl-bar` 不可见（不依赖 JS）
+  ✓ ★R45 兜底规则**压得过** `.on`（带 !important 的 opacity:0）
+  ✓ ★R45 兜底规则排在 `#rl-bar.on` **之后**（同特异性下靠源顺序覆盖）
+  ✓ ★R45 另一条早退路径（空白新会话）也收点
+  ✓ ★R46 找得到 `#anchor-file` 的 change 处理器
+  ✓ ★R46 取 files **先拷成数组**（`[...e.target.files]`）—— 否则清 value 会连带清空
+  ✓ ★R46 **不许**出现「先存活引用再清 value」的致命组合
+  ✓ ★R46 清 value（保证同一文件能再选一次）仍在，且判据用**快照后的长度**
+  ✓ ★R47 `read_local()` 查找链含导入目录 `ANCHORS_DIR`（否则点开必 not found）
+  ✓ ★R47 全文件**没有死代码尾巴**（`return None` 之后不留语句）—— 判据此前只扫 `read_local`，漏掉了 `_safe_read` 里的同一颗雷
+  ✓ ★R47 `read_local()` 的读盘**全部经 `_safe_read`**（无裸 read_text 绕过白名单）
+  ✓ ★R47 `_safe_read()` **自身**也不含裸 read_text 之外的读盘（它只该有那一条 `p.read_text` 实现本体）
+  ✓ ★R47 富格式解析稿 `<原名>.txt` 也能读到（docx/pdf 点开不该 404）
+  ✓ ★R47 只读**文本类白名单**扩展名（`.env` 天然被挡，不靠黑名单列不全）
+  ✓ ★R47 点开头文件名一律不读（`.env` / `.netrc` / `.gitignore`）
+  ✓ ★R47 落盘前**再挡一次**扩展名（防别处绕过白名单）
+  ✓ ★R47 详情接口的 `name` 是**解码后**的文件名（不是 %E8 编码串）
+  ✓ ★R47 小窗**脱离文档流**（`absolute` / `fixed` 皆可，不许 `static`/`relative`）
+  ✓ ★R47 定位基准 `.composer` 有 `position:relative`
+  ✓ ★R47 小窗**不再**在输入框下方撑开（老写法 margin:8px 4px 2px 已去）
+  ✓ ★R47 列表渲染成**图标格** `.ap-tile`（不再是 `.ap-row` 整行）
+  ✓ ★R47 每个图标里有删除键（`data-apdel` 复用原删除链路）
+  ✓ ★R47 删除键的字面是 **×** 且带无障碍标签
+  ✓ ★R47/R48-2 角标 × 贴在图标的**右上角**（偏移量为负、左右等量 —— 不写死具体 px，R48-2 已按比例缩到 14px）
+  ✓ ★R47 角标 × **常显**（`opacity:1`）—— 用户原话「右上角标一个 x 按钮」，做成悬停才显等于没实现（第一版就是这么错的，截图里整个 × 看不见）
+  ✓ ★R47/R48 小窗定位**交给 JS 现算**（`position:fixed` + `placeAttachPanel()`）—— 落点按回形针的真实坐标算；纯 CSS 做不到（回形针在输入框内部，而它的 x 是 flex 排出来的、随胶囊文字长度变）
+  ✓ ★R47 小窗**不许**再贴输入框上沿（老写法 `bottom:calc(100% +` 已去）—— 窄屏 `@media` 的兜底不算（那是有意的降级）
+  ✓ ★R48 定位**主路径 = 回形针右侧**（用户图2 的要求，不再是输入框正上方）
+  ✓ ★R48 有**降级链**：右侧放不下 ⇒ 回形针正上方（`r.top - M - h`）
+  ✓ ★R48 取**发送键的左缘**当右墙（压住发送键 = 没法发消息，是硬约束）
+  ✓ ★R48 与回形针**垂直居中**（视觉上是「从回形针旁边长出来」）
+  ✓ ★R47 定位取的是**回形针按钮**的真实坐标（`#attach-btn`）
+  ✓ ★R48-2 图标格**变小**了（≤ 44×48，原来是 52×56）—— 判据守「比原来小」，不写死具体 px
+  ✓ ★R48-2 角标 × 也跟着缩（≤ 14px，跟图标比例不失衡）
+  ✓ ★R48-2 小窗**收窄**（≤ 280px）—— 要落进输入框内部，宽了必撞发送键
+  ✓ ★R47 图标按扩展名给字形（零依赖，不引图标库）
+  ✓ ★R47 图标下标签过长时保留头尾（这些文件名前缀高度相同，必须能分辨）
+  ✓ ★R48-1 `importFiles()` 内**不再写**那行提示（用户图1「这里不要显示」）—— 判据限定在该函数体内，且读的是**去注释后**的源码
+  ✓ 新会话回首屏：清当前视图、保留历史/DSH 附加数据、不显示输入框提示
+  ✓ ★R48-1 导入结果改由**小窗/抽屉**承载（`#import-detail` 逐文件列结果）
+  ✓ ★R48-1 那行元素本身保留、且**空着不占位**（`.attach-msg:empty{display:none}`）
+  ✓ ★R48-3 回形针**不再有数字气泡**—— 页面 / 样式表 / 脚本三处都搜不到那个标识符（含注释）
+  ✓ ★R48-3 数量改由**小窗标题 + 回形针悬停提示**表达（角标没了但数量没丢）
+  ✓ ★R48-3 点**回形针本身**分派：有已导入文件 ⇒ 开关小窗；没有 ⇒ 开文件选择框
+  ✓ 参数往返：列表型键回写成列表、嵌套结构保持原样（真跑崩因）  — channels=['content', 'context', 'self']
+  ✓ 参数往返有判别力（单值 → ['self']，不是字符串 'self'）  — ['self']
+  ✓ 参数「保存」真的写回用户配置文件（值变了）  — saved=['api.default_model', 'api.timeout']
+  ✓ 写回按原类型还原（数字仍 int，不是字符串）  — timeout=333
+  ✓ ★ 出厂 dgtf_config.yaml **一个字节都没动**（这是「恢复默认」能成立的前提）  — 187666 字节
+  ✓ ★ 写回文件是**用户配置**（用户配置里有 → 出厂配置里没有）  — _selftest_user_cfg.yaml: timeout=333
+  ✓ 生效值 = **用户配置优先 + 出厂兜底**（改了的是用户值，没改的仍是出厂值）  — model=deepseek-chat
+  ✓ 写回**幂等**（同样覆盖连跑两次，第二次全 unchanged）  — saved=[] unchanged=['api.default_model', 'api.timeout']
+  ✓ ★「恢复默认配置」删掉用户配置后，值**回落到出厂**  — model 回到 deepseek-flash
+  ✓ ★ 恢复默认**只删用户配置、绝不动出厂 yaml**（否则就没有「默认」可言了）  — 187666 字节
+  ✓ 「恢复默认」对**已无用户配置**的情况幂等（ok 且 removed=False）  — {'ok': True, 'removed': False, 'user_file': '_selftest_user_cfg.yaml', 'error': None}
+  ✓ 密钥键**拒绝写回**（前端不给 data-cfg + 后端再挡一层）  — skipped=['api.key', 'web_search.api_key_env']
+  ✓ 密钥键在 /api/params 里标成只读且**不回传值**  — 只读键 3 个
+  ✓ ★R38 CLM 键**名单本身**正确（12 个，与引擎 CLI flag 逐字对齐）  — CLI_KEYS=('route', 'rounds', 'channels', 'parallel', 'web', 'thinking', 'effort', 'orientation', 'landing', 'decidability', 'appendix', 'keep')
+  ✓ ★R38 前端 ADV 表的键与后端 CLI_KEYS **同集合**（两条来源对账，防空表式假绿）  — 前端缺=[]
+  ✓ ★R38 CLM 参数能保存进用户配置的 `cli:` 段  — saved=['cli.route', 'cli.rounds', 'api.default_model'] missing=[]
+  ✓ ★R38 `cli:` 段在文件里**真是分段**（不是把 `cli.route` 写成扁平键名）  — 含 cli: 段=True
+  ✓ ★R38 CLM 参数能**读回**（前端回显用户上次保存的值靠它）  — load_cli_saved()={'rounds': '3', 'route': '1'}
+  ✓ ★R38 CLM 参数保存**不影响**同一次提交里的普通 yaml 键（两条路互不干扰）  — model='deepseek-reasoner'
+  ✓ ★R38 出厂 dgtf_config.yaml 在 CLM 保存后仍**逐字节未动**  — 187666 字节
+  ✓ ★R38 `cli.<不在 12 个里>` 被判 missing（不能靠前缀蒙混写进去）  — missing=['cli.not_a_real_flag'] saved=[]
+  ✓ ★R38 `clear_cli_saved()` 清掉 cli 段（CLM 参数「每执行一次任务清零」）  — removed=2 剩余={}
+  ✓ ★R38 清零**只动 cli 段**，同文件里用户保存的普通键一字不动  — model='deepseek-reasoner' cli残留=[]
+  ✓ ★R38 清零**幂等**（已无 cli 段 ⇒ ok / removed=0 / 文件不重写）  — {'ok': True, 'removed': 0, 'error': None}
+  ✓ ★R38 清零后出厂 yaml 仍**逐字节未动**  — 187666 字节
+  ✓ ★R38 `/api/params` 下发 `cli` 字段（前端 buildAdv 回显用），且不在 groups 里  — cli={}
+  ✓ ★R38 反向对账：走 HTTP 存 `cli.route=7` 后，`/api/params` 的 `cli` 真有它（不是空表）  — cli={'route': '7'}
+  ✓ ★R38 `cli` 键**不算**「用户改过的 yaml 键」（user_keys 里不能混进 CLI 键）  — user_keys=[]
+  ✓ ★R38 两向对账：`user_keys` **有**普通键 `api.timeout`、**没有** CLM 键 `cli.route`  — user_keys=['api.timeout']
+  ✓ ★R38 `_finalize()` 收尾时真调 `_clear_cli_after_run(task)`（跑完任务清零这条路）  — 函数体 514 字符
+  ✓ ★R38 清零失败**留痕不静默**：结果写进 task（cli_cleared / cli_clear_error）
+  ✓ ★ 孤儿任务被回填成 `interrupted` 并**写明原因**（崩溃的任务不再凭空消失）  — 回填 1 条 → interrupted
+  ✓ ★ 回填**只认活痕迹**：正常归档（done）一条不动（对照臂）  — done
+  ✓ ★ `live` 闸单独可判：status=running 但 live=False 的**历史遗留**不许被回填  — running
+  ✓ ★ 回填**幂等**：已 interrupted 的不会二次改写  — interrupted
+  ✓ ★ 无产物时归档 stamp = 任务 id（就地覆盖活痕迹，不留 running 孤儿）
+  ✓ ★ 收尾清活痕迹时**不会误删刚归档的那份**（同名即留，防自噬）
+  ✓ ★ dashboard 的「历史对话」带出 `error`（中断/失败能显示原因）
+  ✓ ★ 孤儿痕迹被产物库收录时**带出原因与题目**（不是光秃秃一个戳）  — status=interrupted q='产物库中断痕迹样本'
+  ✓ 本地资料库接口可用（导入列表 + 锚点候选）  — 导入 0 / 候选 9
+  ✓ 联网检索库接口可用（历史命中汇总）  — 127 份产物
+  ✓ 联网读数解析出了条数/环节（全量样本里找联网跑次）  — 样本 127 份；联网跑次 117 份，例：—— 收 22 条（W1、W2、W3、W4、W5、W6…；0 个环节；tier 
+  ✓ 联网命中条目带内容与链接  — 800 条 · https://cryptorank.io/news/feed/1969
+  ✓ 联网命中按问题聚合（结果库接口）  — 136 组 · 首组 6/6 条
+  ✓ 聚合去重判据（合成样本：同问题同链接只留一条、跨组不吃）  — Q2:1of1/Q1:2of3
+  ✓ 聚合去重有判别力（换掉 url 后去重数必须变）  — 3of3
+  ✓ 本地资料库可导入文件  — ['_selftest_anchor.md']
+  ✓ 导入后进了列表、锚点快照跟着重建  — 锚点 1 条
+  ✓ 本地资料库可删除导入  — {'ok': True}
+  ✓ 创建任务返回 id  — 20261021_112220_112911
+  ✓ 任务跑完  — done
+  ✓ 实时日志有分层输出  — 3436 字节
+  ✓ 分层接口：四层齐、且各层只落自己那段  — 修行:754、研究:1147、对撞:361、元:742
+  ✓ 分层接口带实时 token 读数  — calls=31 tokens=31846
+  ✓ [tok] 读数行不进卡片日志
+  ✓ ★R39 /layers 带**日志共有头**（载入调度配置 / 调度 / 并行模式 …）  — 327 字符
+  ✓ ★R39 负对照：这几行**不在四层里任何一层**（所以前端只能靠 `head` 那一条路拿到）
+  ✓ 每层带自己的起始时间与 token 消耗  — since=1792552945.4557016 tokens=6149
+  ✓ 四层 token 之和 ≤ 全局读数  — 层和=31846 全局=31846
+  ✓ 跑完后日志已折叠留痕/全文框  — 折叠 136 行
+  ✓ 原始模式保留完整内容（运行中用它）  — 8431 字节
+  ✓ 任务定位到产物  — 20261021_112225_应用端到端自检 mock.md
+  ✓ 取回产物正文  — 1680 字节
+  ✓ 运行归档已生成（log + json）  — 20261021_112225_应用端到端自检 mock.run.log / 20261021_112225_应用端到端自检 mock.run.json
+  ✓ 归档 log 可读且保留留痕原文  — 8195 字节
+  ✓ 产物详情接口可用
+  ✓ 每层产物已落盘（md / run.log / json）  — 修行、研究、对撞、元
+  ✓ 层 md 的共有头部与原总产物一致  — 头部 640 字符
+  ✓ mock 的量化格式与真引擎对齐（两向对账 · 防漂移）  — 两边均有【各环节量化】段=True；真引擎有 _QUANT_LABELS=True；mock 用到的键在真引擎里找不到=[]（mock 键 5 个）
+  · 已清理自检产物与归档：20261021_112225_应用端到端自检 mock.md
+
+结果：PASS 371 / FAIL 0

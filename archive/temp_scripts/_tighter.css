@@ -1,0 +1,5 @@
+
+/* 再紧凑：字号/行距再小一点，整体与按钮同步再上移 */
+.env .env-k,.env .env-v,.env .env-v b{font-size:9.5px !important;line-height:16px !important;font-weight:400 !important}
+.env{line-height:16px !important;transform:translateY(-25px)}
+.drawer-nav{margin-top:-20px;margin-bottom:auto;transform:none}

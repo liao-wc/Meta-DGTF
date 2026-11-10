@@ -1,0 +1,16 @@
+  ✓ M1 A1 untouched id 被抹空 —— 判据判红（判别力成立）
+  ✓ M2 A1 id 口径分叉（ZZ{n}） —— 判据判红（判别力成立）
+  ✓ M3 E2 floor 回到 0.0 —— 判据判红（判别力成立）
+Building prefix dict from the default dictionary ...
+Loading model from cache C:\Users\18432\AppData\Local\Temp\jieba.cache
+Loading model cost 0.858 seconds.
+Prefix dict has been built successfully.
+  ✓ M4 D2 revoked 砍掉独立性门槛 —— 判据判红（判别力成立）
+  ✓ M5 D2 登记嵌回守卫 —— 判据判红（判别力成立）
+  ✓ M6 D3 刷新调用点摘除 —— 判据判红（判别力成立）
+  ✓ M7 E1 gains 键取错字段 —— 判据判红（判别力成立）
+  ✓ M8 Pool.to_dict 出口删除 —— 判据判红（判别力成立）
+  ✓ M9 D3 分组退化成全池混合 —— 判据判红（判别力成立）
+  ✓ M10 D3 阈值拨回 0.70 —— 判据判红（判别力成立）
+
+变异体：10 通过 / 0 失败

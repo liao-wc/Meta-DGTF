@@ -1,0 +1,1 @@
+$env:PYTHONUTF8="1"; $env:PYTHONIOENCODING="utf-8"; $env:CODEBUDDY_SAFE_DELETE_ENABLED="0"; python _run_gate.py _gate_goal3_fast.log -- python fast_gate.py 2>&1 | Select-Object -Last 2; "FAST=$LASTEXITCODE"; "DONE"

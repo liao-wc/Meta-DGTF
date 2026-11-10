@@ -1,0 +1,1347 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+元 DGTF · v1.4
+
+在 v1.0 基础上加入五道"防造假"防线：
+
+    [动作 1] 流程顺序强制 —— 五步分离，中间产物先落盘
+    [动作 2] 反漂亮约束 —— 每个生成 prompt 里都带
+    [动作 3] self-check —— 跑完一次后 LLM 回看自己
+    [动作 4] 允许空 —— 取消数量硬约束
+    [动作 5] quality_flags —— 可量化检查，如实记录
+
+v1.4 落实「对偶判断的语义分层」：
+    v1.3 的四层共用一句'本性偏向哪端 / 此刻落在哪端'，
+    但 0/1 层、both 层、all 层的 0 和 1 说的不是同一件事。
+    结果：判出来属性永远等于位置，& 候选 0 条，
+    '属性与位置不一致的地方是 & 的出生地'这条根失效。
+    v1.4 新增 _dual_judge_spec()，按层给出 0/1 定义与两个维度的问法，
+    并要求两个维度独立作答。
+
+v1.3 落实「方法唯一」：
+    v1.2 的 both / all 层只做了一次 LLM 调用，且只写了阴视角，
+    与 0 / 1 层的「阴阳双展开」不是同一个方法。
+    v1.3 把 _expand_from_views() 补成阴+阳两次调用，
+    并把 msg 128 / msg 132 定下的分层 0/1 语义写进 prompt。
+
+v1.2 修一个致命的诚实性 bug：
+    v1.1 的 _ing() 在 LLM 失败/空返回时 catch 掉异常并 return ""；
+    下游 _he() 见到空串就按"此处未生"处理。
+    于是**调用失败被系统性地伪装成了"未生"**。
+    一个以诚实为立身之本的系统，最核心的一步在说谎。
+
+v1.2 改动：
+    1. LLM.call 空内容视为失败，耗尽重试后 raise，不再返回 ""
+    2. View 增加 errors 字段，失败被记录并渲染出来
+    3. _ing 失败后用 default_model 降级重试一次
+    4. "（此处未生）"只保留给真正的"无候选"情形
+    5. _he 的 meta 落进 View 并渲染（v1.1 算出来就丢了）
+    6. reasoner max_tokens 下限 8000，timeout 180 -> 240
+
+改动集中在：
+    - ANTI_PRETTY 常量
+    - View 增加 quality_flags / self_check 字段
+    - 所有 prompt 顶部插入反漂亮约束
+    - 展开 prompt 从"4-6条"改为"0-8条"
+    - 新增 _self_check() 和 _quality_check()
+    - save_result 打印质量线索
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import os
+import re
+import sys
+import time
+from dataclasses import dataclass, field, asdict
+from datetime import datetime
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+import openai
+
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
+
+try:
+    import yaml
+    HAS_YAML = True
+except ImportError:
+    HAS_YAML = False
+
+try:
+    import jieba
+    HAS_JIEBA = True
+except ImportError:
+    HAS_JIEBA = False
+
+
+__version__ = "1.4"
+
+logger = logging.getLogger("dgtf")
+
+
+# ============================================================
+# 常量
+# ============================================================
+KINDS = {
+    "concept": "概念", "event": "事件", "person": "人", "object": "物品",
+    "startpoint": "新起点", "question": "探针问题", "thread": "悬空线头",
+    "meta": "元反思", "other": "其他",
+}
+
+AMP_TYPES = {
+    "logical": "逻辑性", "ontological": "存在论",
+    "structural": "结构性", "axiological": "价值性", "pseudo": "伪合",
+}
+
+_STOPWORDS = set(
+    "的了是在和与或及之于以及为此则就也都还但而所以因为如果那么这那这些那些"
+    "一种一个进行已经可以通过我们你们他们它们什么怎么如何为何哪些这个那个哪个"
+)
+
+
+# [动作 2] 反漂亮约束 —— 所有生成 prompt 都要带
+ANTI_PRETTY = """
+【反漂亮约束 · 最重要】
+1. 不总结：不许用"综上所述"、"从本质上看"、"归根结底"、"总的来说"、
+   "由此可见"、"不难发现"、"在这个意义上"。
+2. 不装饰：不许比喻堆叠、不许华丽词藻、不许排比、不许排比式对仗。
+3. 允许未生：如果这次撞不出新东西，就诚实说"此处未生"。
+   宁可空，也不要凑数。宁少，也不要多。
+"""
+
+
+# 用于 quality_flags 的套话黑名单
+_BOILERPLATE = (
+    "综上所述", "从本质上看", "归根结底", "总的来说",
+    "由此可见", "不难发现", "在这个意义上", "总而言之",
+)
+
+
+def _tokenize(text: str) -> List[str]:
+    if not text:
+        return []
+    text = re.sub(r"[^\u4e00-\u9fa5a-zA-Z0-9]", "", str(text))
+    if not text:
+        return []
+    if HAS_JIEBA:
+        return [t for t in jieba.cut(text) if len(t) >= 2 and t not in _STOPWORDS]
+    return [text[i:i+2] for i in range(len(text) - 1)]
+
+
+def _kw(text: str, top_n: int = 8) -> set:
+    toks = _tokenize(text)
+    if not toks:
+        return set()
+    from collections import Counter
+    return {k for k, _ in Counter(toks).most_common(top_n * 2)}
+
+
+def _similar(a: str, b: str, threshold: float = 0.75) -> bool:
+    a = (a or "").strip()
+    b = (b or "").strip()
+    if not a or not b:
+        return False
+    if a == b:
+        return True
+    if min(len(a), len(b)) <= 8:
+        return a in b or b in a
+    ka, kb = _kw(a), _kw(b)
+    if not ka or not kb:
+        return a == b
+    return len(ka & kb) / max(len(ka), len(kb)) >= threshold
+
+
+# ============================================================
+# 数据结构
+# ============================================================
+@dataclass
+class Candidate:
+    """候选 = 属性 + 位置。"""
+    desc: str
+    kind: str = "concept"
+
+    attribute: str = "0"
+    position: str = "0"
+
+    why_attribute: str = ""
+    why_position: str = ""
+
+    @property
+    def is_amp_candidate(self) -> bool:
+        return self.attribute != self.position
+
+    def to_dict(self) -> dict:
+        d = asdict(self)
+        d["is_amp_candidate"] = self.is_amp_candidate
+        return d
+
+
+@dataclass
+class Amp:
+    desc: str
+    type: str = "ontological"
+    source: str = ""
+
+
+@dataclass
+class Thread:
+    desc: str
+    kind: str = "thread"
+
+
+@dataclass
+class View:
+    """一次 DGTF 运行的全部形状。"""
+    entry: str
+    anchor: str = ""
+    candidates: List[dict] = field(default_factory=list)
+    collision: str = ""
+    amps: List[dict] = field(default_factory=list)
+    threads: List[dict] = field(default_factory=list)
+    meta: List[str] = field(default_factory=list)
+    rendered: str = ""
+
+    # [动作 3+5] 质量线索
+    quality_flags: List[str] = field(default_factory=list)
+    self_check: dict = field(default_factory=dict)
+
+    # v1.2：失败必须留下痕迹，不许假装"未生"
+    errors: List[str] = field(default_factory=list)
+
+    def add_error(self, where: str, e: Exception):
+        self.errors.append(f"{where} 失败：{type(e).__name__}: {e}")
+        return self
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+
+@dataclass
+class Pool:
+    amps: List[dict] = field(default_factory=list)
+    threads: List[dict] = field(default_factory=list)
+    meta: List[str] = field(default_factory=list)
+
+    def merge(self, amps, threads, meta):
+        for a in amps:
+            if not any(_similar(a.get("desc", ""), x.get("desc", ""), 0.9)
+                       for x in self.amps):
+                self.amps.append(a)
+        for t in threads:
+            if not any(_similar(t.get("desc", ""), x.get("desc", ""), 0.9)
+                       for x in self.threads):
+                self.threads.append(t)
+        for m in meta:
+            if m and m not in self.meta:
+                self.meta.append(m)
+
+    def to_dict(self) -> dict:
+        return {"amps": self.amps, "threads": self.threads, "meta": self.meta}
+
+
+@dataclass
+class Input:
+    question: Optional[str] = None
+    upstream_views: List[View] = field(default_factory=list)
+    upstream_pools: List[Pool] = field(default_factory=list)
+
+    @property
+    def is_base(self) -> bool:
+        return self.question is not None
+
+
+# ============================================================
+# LLM
+# ============================================================
+class LLM:
+    def __init__(self, config: dict):
+        api_cfg = config["api"]
+        key = (os.getenv("DGTF_API_KEY") or os.getenv("OPENAI_API_KEY")
+               or api_cfg.get("key") or "").strip()
+        if not key:
+            raise RuntimeError("未找到 API Key。请设置 DGTF_API_KEY。")
+        self.client = openai.OpenAI(
+            api_key=key,
+            base_url=api_cfg.get("base_url", "https://api.deepseek.com/v1"),
+            timeout=api_cfg.get("timeout", 240),
+        )
+        self.default_model = api_cfg.get("default_model", "deepseek-chat")
+        self.reasoner_model = api_cfg.get("reasoner_model", "deepseek-reasoner")
+        self.max_retries = int(api_cfg.get("max_retries", 3))
+        self.backoff = float(api_cfg.get("retry_backoff", 1.8))
+        self.total_calls = 0
+        self.total_tokens = 0
+
+    @staticmethod
+    def _is_reasoner(name: str) -> bool:
+        n = (name or "").lower()
+        return "reasoner" in n or "-r1" in n or "reasoning" in n
+
+    def call(self, system, user, temperature=0.6, max_tokens=3000,
+             json_mode=False, model=None):
+        model = model or self.default_model
+        is_r = self._is_reasoner(model)
+        kwargs: Dict[str, Any] = {
+            "model": model,
+            "messages": [
+                {"role": "system", "content": system},
+                {"role": "user", "content": user},
+            ],
+            "max_tokens": max_tokens,
+        }
+        if not is_r:
+            kwargs["temperature"] = temperature
+            if json_mode:
+                kwargs["response_format"] = {"type": "json_object"}
+        if json_mode:
+            system += "\n\n【重要】只输出一个合法 JSON 对象。"
+            if is_r:
+                system += "\n【再次强调】必须能被 json.loads 直接解析。"
+            kwargs["messages"][0]["content"] = system
+        if is_r:
+            kwargs["max_tokens"] = max(max_tokens, 8000)
+
+        last_err = None
+        for attempt in range(1, self.max_retries + 1):
+            try:
+                resp = self.client.chat.completions.create(**kwargs)
+                content = resp.choices[0].message.content or ""
+                usage = getattr(resp, "usage", None)
+                if usage:
+                    self.total_tokens += getattr(usage, "total_tokens", 0) or 0
+                self.total_calls += 1
+                if content.strip():
+                    return content
+                # v1.2：空内容 = 失败。绝不静默返回 ""，
+                # 否则下游会把"调用失败"读成"此处未生"。
+                last_err = last_err or RuntimeError("LLM 返回空内容")
+                logger.warning("返回空内容(%d/%d)", attempt, self.max_retries)
+                if attempt < self.max_retries:
+                    time.sleep(self.backoff ** attempt)
+                    continue
+            except Exception as e:
+                last_err = e
+                logger.warning("调用失败(%d/%d): %s", attempt, self.max_retries, e)
+                if attempt < self.max_retries:
+                    time.sleep(self.backoff ** attempt)
+        raise RuntimeError(
+            f"LLM 连续 {self.max_retries} 次失败: {last_err}")
+
+    @staticmethod
+    def parse_json(raw: str) -> Optional[dict]:
+        if not raw:
+            return None
+        raw = raw.strip()
+        raw = re.sub(r"^```(?:json)?\s*", "", raw)
+        raw = re.sub(r"\s*```$", "", raw)
+        try:
+            return json.loads(raw)
+        except json.JSONDecodeError:
+            pass
+        s, e = raw.find("{"), raw.rfind("}")
+        if s != -1 and e > s:
+            chunk = raw[s:e+1]
+            try:
+                return json.loads(chunk)
+            except json.JSONDecodeError:
+                try:
+                    fixed = re.sub(r",\s*([}\]])", r"\1", chunk)
+                    return json.loads(fixed)
+                except Exception:
+                    return None
+        return None
+
+
+# ============================================================
+# DGTF 核心
+# ============================================================
+class DGTF:
+    def __init__(self, entry: str, llm: LLM, config: dict):
+        assert entry in ("0", "1", "both", "all")
+        self.entry = entry
+        self.llm = llm
+        self.config = config
+        self.verbose = config["output"].get("verbose", True)
+        self.show_dual = config["output"].get("show_dual_judge", True)
+        self.do_self_check = config["output"].get("self_check", True)
+
+    def vp(self, *args):
+        if self.verbose:
+            print(*args)
+
+    # ---------- 主入口 ----------
+    def run(self, inp: Input, pool: Pool) -> View:
+        view = View(entry=self.entry)
+
+        # [动作 1] 五步强制分离。
+        # 每一步的产物先写入 view，下一步再读 view 的字段。
+
+        # ─── 第 1 步：锚点重述 ───
+        view.anchor = self._re_anchor(inp, pool)
+        self.vp(f"\n🪞 [锚点] {view.anchor}")
+
+        # ─── 第 2 步：阴阳展开 ───
+        candidates = self._expand(inp, pool, view.anchor)
+        self.vp(f"   📋 展开候选 {len(candidates)} 条")
+        if not candidates:
+            self.vp("   ⚠️ 本次未展开出候选——这不是失败，是此处未生")
+
+        # ─── 第 3 步：对偶判断 ───
+        candidates = self._dual_judge(candidates, inp, view.anchor)
+        view.candidates = [c.to_dict() for c in candidates]
+        amp_cands = [c for c in candidates if c.is_amp_candidate]
+        self.vp(f"   🔮 & 候选 {len(amp_cands)} 条（属性≠位置）")
+
+        # ─── 第 4 步：ing 对撞 ───
+        try:
+            view.collision = self._ing(candidates, inp, view.anchor, view)
+            self.vp(f"   🔥 ing 输出 {len(view.collision)} 字")
+        except Exception as e:
+            # v1.2：ing 整体失败 → 记录，collision 留空串而不是"未生"
+            view.add_error("ing", e)
+            view.collision = ""
+            self.vp(f"   ✗ ing 失败：{e}")
+
+        # ─── 第 5 步：& 沉淀 ───
+        try:
+            amps, threads, meta = self._he(
+                view.collision, amp_cands, pool)
+        except Exception as e:
+            view.add_error("&", e)
+            amps, threads, meta = [], [], []
+        view.amps = amps
+        view.threads = threads
+        view.meta = meta
+
+        # [动作 5] 可量化检查（在 self-check 之前）
+        view.quality_flags = self._quality_check(view, pool)
+        if view.quality_flags:
+            self.vp(f"   ⚑ 质量线索：{', '.join(view.quality_flags)}")
+
+        # [动作 3] self-check（LLM 回看）
+        if self.do_self_check:
+            view.self_check = self._self_check(view)
+            if view.self_check.get("notes"):
+                self.vp(f"   🔍 self-check: {view.self_check['notes']}")
+
+        # ─── 显化 ───
+        view.rendered = self._render(view, inp)
+
+        # [动作 4] 回流到池（允许空）
+        pool.merge(amps, threads, meta)
+
+        return view
+
+    # ---------- 锚点重述 ----------
+    def _re_anchor(self, inp: Input, pool: Pool) -> str:
+        if inp.is_base:
+            base = inp.question
+            ctx = "（第一层）"
+        else:
+            base = "；".join(
+                f"[{v.entry}] {v.rendered[:120]}" for v in inp.upstream_views)
+            ctx = "；".join(
+                f"&{len(p.amps)} 线头{len(p.threads)}"
+                for p in inp.upstream_pools) or "（无上游池）"
+        if pool.amps or pool.threads:
+            ctx += f"；本层池 &{len(pool.amps)} 线头{len(pool.threads)}"
+
+        # [动作 2] 加反漂亮约束
+        system = (
+            "你是【锚点重述者】。\n"
+            "把输入重述成当下要处理的那个问题/处境。\n"
+            "不改变本质，只让它成为'此刻的问题'。\n"
+            "输出一句话，≤80 字，不要 JSON，不要解释。\n"
+            + ANTI_PRETTY
+        )
+        user = f"【输入】\n{base}\n\n【上下文】\n{ctx}"
+        try:
+            out = self.llm.call(system, user, 0.3, 300)
+            return out.strip().split("\n")[0][:120]
+        except Exception:
+            return base[:120]
+
+    # ---------- 阴阳展开 ----------
+    def _expand(self, inp: Input, pool: Pool, anchor: str) -> List[Candidate]:
+        if inp.is_base:
+            return self._expand_from_question(inp.question, pool, anchor)
+        return self._expand_from_views(inp.upstream_views, pool, anchor)
+
+    def _expand_from_question(self, question, pool, anchor) -> List[Candidate]:
+        if self.entry == "0":
+            order = [("阴", self._yin_prompt()),
+                     ("阳", self._yang_prompt())]
+        else:
+            order = [("阳", self._yang_prompt()),
+                     ("阴", self._yin_prompt())]
+
+        pool_text = self._pool_text(pool)
+        seen = []
+        out: List[Candidate] = []
+
+        for label, prompt in order:
+            self.vp(f"\n💧 [{label}视角]")
+            user = (
+                f"【原始问题】\n{question}\n\n"
+                f"【锚点重述】\n{anchor}\n\n"
+                f"【池】\n{pool_text}"
+            )
+            try:
+                raw = self.llm.call(prompt, user, 0.9, 1500)
+            except Exception as e:
+                logger.warning("展开失败: %s", e)
+                continue
+            self.vp(f"   {raw[:200]}")
+            for line in raw.splitlines():
+                c = self._parse_candidate_line(line)
+                if not c:
+                    continue
+                if any(_similar(c.desc, s, 0.85) for s in seen):
+                    continue
+                seen.append(c.desc)
+                out.append(c)
+        return out
+
+    def _expand_from_views(self, views, pool, anchor) -> List[Candidate]:
+        # v1.3：阴阳双展开。both / all 层与 0 / 1 层用同一个方法。
+        # 顺序按"先让哪一端说话"：
+        #   both 从 0 侧起 —— 未对齐处是张力所在，也是 & 的出生地
+        #   all  从 1 侧起 —— "全部都已经在"是既成，先确认成的，再看没收进去的
+        views_text = "\n\n".join(
+            f"【view-{i+1}｜entry={v.entry}】\n{v.rendered}"
+            for i, v in enumerate(views)
+        )
+        pool_text = self._pool_text(pool)
+
+        if self.entry == "both":
+            order = [("阴", self._both_yin_prompt()),
+                     ("阳", self._both_yang_prompt())]
+        else:
+            order = [("阳", self._all_yang_prompt()),
+                     ("阴", self._all_yin_prompt())]
+
+        seen: List[str] = []
+        out: List[Candidate] = []
+        for label, prompt in order:
+            self.vp(f"\n💧 [{label}视角]")
+            user = (
+                f"【原始问题】\n{anchor}\n\n"
+                f"{views_text}\n\n【池】\n{pool_text}"
+            )
+            try:
+                raw = self.llm.call(prompt, user, 0.9, 1500)
+            except Exception as e:
+                logger.warning("展开失败(%s): %s", label, e)
+                continue
+            self.vp(f"   {raw[:200]}")
+            for line in raw.splitlines():
+                c = self._parse_candidate_line(line)
+                if not c:
+                    continue
+                if any(_similar(c.desc, s, 0.85) for s in seen):
+                    continue
+                seen.append(c.desc)
+                out.append(c)
+        return out
+
+    def _yin_prompt(self) -> str:
+        # [动作 4] 取消数量硬约束
+        return (
+            "你处于【0 · 阴视角】。\n"
+            "0 是尚未显形的那一面。\n"
+            "从锚点里看出去，找出还没显形的部分。\n"
+            "输出 0-8 条。如果没有值得显形的候选，就只输出一行：'（无）'\n"
+            "每行格式：- [kind] 描述（20-80字）\n"
+            "kind: concept/event/person/object/startpoint/question/thread/other\n"
+            "不要解释，不要标题。\n"
+            + ANTI_PRETTY
+        )
+
+    def _yang_prompt(self) -> str:
+        return (
+            "你处于【1 · 阳视角】。\n"
+            "1 是已经显形的那一面。\n"
+            "从锚点里看出去，找出已经显形的部分。\n"
+            "输出 0-8 条。如果没有值得显形的候选，就只输出一行：'（无）'\n"
+            "每行格式：- [kind] 描述（20-80字）\n"
+            "kind: concept/event/person/object/startpoint/question/thread/other\n"
+            "不要解释，不要标题。\n"
+            + ANTI_PRETTY
+        )
+
+    # ---------- v1.3：both / all 的分层阴阳 prompt ----------
+    def _both_yin_prompt(self) -> str:
+        """对撞 · 阴 · 0 侧：两个 view 之间还不对齐的部分。"""
+        return (
+            "你处于【对撞 · 阴视角】。\n"
+            "两个 view 已经给出。\n"
+            "这里的 0 是：两个 view 之间还不对齐、还悬空、还没成形的部分。\n"
+            "阴视角看这些：\n"
+            "  - 一边说了，另一边没有呼应的\n"
+            "  - 两边都提到，但角度不同、对不上的\n"
+            "  - 两边都绕开、谁也没碰的\n"
+            "候选是'关系'，不是'立场'。\n"
+            "不要把任一 view 的内容直接搬过来当候选。\n"
+            "输出 0-8 条。如果没有值得显形的候选，就只输出一行：'（无）'\n"
+            "每行格式：- [kind] 描述（20-80字）\n"
+            "kind: concept/event/person/object/startpoint/question/thread/other\n"
+            "不要解释，不要标题。\n"
+            + ANTI_PRETTY
+        )
+
+    def _both_yang_prompt(self) -> str:
+        """对撞 · 阳 · 1 侧：两个 view 之间已经对齐的部分。"""
+        return (
+            "你处于【对撞 · 阳视角】。\n"
+            "两个 view 已经给出。\n"
+            "这里的 1 是：两个 view 之间已经对齐、已经确定、已经成形的部分。\n"
+            "阳视角看这些：\n"
+            "  - 两边明确对齐的\n"
+            "  - 两边共同确认的\n"
+            "  - 两边共同悬置的（一起不碰，也算一种确定）\n"
+            "候选是'关系'，不是'立场'。\n"
+            "不要把任一 view 的内容直接搬过来当候选。\n"
+            "输出 0-8 条。如果没有值得显形的候选，就只输出一行：'（无）'\n"
+            "每行格式：- [kind] 描述（20-80字）\n"
+            "kind: concept/event/person/object/startpoint/question/thread/other\n"
+            "不要解释，不要标题。\n"
+            + ANTI_PRETTY
+        )
+
+    def _all_yang_prompt(self) -> str:
+        """元 · 阳 · 1 侧：all 已被确认 / 局部已被吸收。"""
+        return (
+            "你处于【元 · 阳视角】。\n"
+            "多个 view 已经给出，它们加在一起代表'全部'。\n"
+            "这里的 1 是：all 作为整体已经被看见、已经被确认的部分，\n"
+            "以及 all 里已经被吸收进去的局部。\n"
+            "阳视角看这些：\n"
+            "  - 这几个 view 共同确认了什么\n"
+            "  - 其中已经稳定成立、不再晃动的部分\n"
+            "  - '全部都已经在'这件事本身，落在哪里是确定的\n"
+            "候选的对象是 all 这个状态本身，不是任何一个 view 的内容。\n"
+            "输出 0-8 条。如果没有值得显形的候选，就只输出一行：'（无）'\n"
+            "每行格式：- [kind] 描述（20-80字）\n"
+            "kind: concept/event/person/object/startpoint/question/thread/other\n"
+            "不要解释，不要标题。\n"
+            + ANTI_PRETTY
+        )
+
+    def _all_yin_prompt(self) -> str:
+        """元 · 阴 · 0 侧：all 还没被看见 / 局部还没被吸收。"""
+        return (
+            "你处于【元 · 阴视角】。\n"
+            "多个 view 已经给出，它们加在一起代表'全部'。\n"
+            "这里的 0 是：all 作为整体还没被看见的部分，\n"
+            "以及 all 里还没被吸收进去的局部。\n"
+            "阴视角看这些：\n"
+            "  - 为什么恰好是这几个 view，而不是别的\n"
+            "  - 它们加在一起就够成'全部'吗，缺了什么\n"
+            "  - 哪个局部还悬在外面，没被整体收进去\n"
+            "候选的对象是 all 这个状态本身，不是任何一个 view 的内容。\n"
+            "输出 0-8 条。如果没有值得显形的候选，就只输出一行：'（无）'\n"
+            "每行格式：- [kind] 描述（20-80字）\n"
+            "kind: concept/event/person/object/startpoint/question/thread/other\n"
+            "不要解释，不要标题。\n"
+            + ANTI_PRETTY
+        )
+
+    def _pool_text(self, pool: Pool) -> str:
+        lines = []
+        if pool.amps:
+            lines.append("& 印记：")
+            for a in pool.amps[-8:]:
+                lines.append(f"  - {a.get('desc','')}")
+        if pool.threads:
+            lines.append("悬空线头：")
+            for t in pool.threads[-8:]:
+                lines.append(f"  - {t.get('desc','')}")
+        return "\n".join(lines) or "（空）"
+
+    @staticmethod
+    def _parse_candidate_line(line: str) -> Optional[Candidate]:
+        line = line.strip()
+        if line in ("（无）", "(无)", "无"):
+            return None
+        m = re.match(r"^[-•·]\s*(?:\[(\w+)\]\s*)?(.+)$", line)
+        if not m:
+            return None
+        kind = (m.group(1) or "concept").lower()
+        if kind not in KINDS:
+            kind = "concept"
+        desc = re.sub(r"[。；;]+$", "", m.group(2).strip()).strip()
+        if not desc or len(desc) < 5 or len(desc) > 200:
+            return None
+        if desc.count("?") > 2 or desc.count("...") > 1:
+            return None
+        return Candidate(desc=desc, kind=kind)
+
+    # ---------- 对偶判断 ----------
+    # ---------- v1.4：对偶判断的分层语义 ----------
+    def _dual_judge_spec(self) -> str:
+        """每一层的 0/1 说的不是同一件事，所以两个维度的问法必须按层给。
+
+        0/1 层：0 = 还没显形的一面，1 = 已经显形的一面
+        both 层：0 = 两个 view 之间不对齐的部分，1 = 已对齐的部分
+        all 层：0 = 整体还没被看见 / 局部还没被吸收，1 = 已被确认 / 已被吸收
+        """
+        if self.entry == "both":
+            return (
+                "【本层 0/1 的含义】\n"
+                "  0 = 两个 view 之间还不对齐、还悬空、还没成形的部分\n"
+                "  1 = 两个 view 之间已经对齐、已经确定、已经成形的部分\n"
+                "  both = 两个 view 各自成立，但不可通约\n"
+                "【属性】它本性上是'共鸣'还是'张力'？\n"
+                "  共鸣 → 1；张力 → 0；两端各自成立不可通约 → both\n"
+                "【位置】此刻它落在'已经对齐'还是'还没对齐'？\n"
+                "  已经对齐 → 1；还没对齐 → 0；两端同时成立 → both\n"
+            )
+        if self.entry == "all":
+            return (
+                "【本层 0/1 的含义】\n"
+                "  0 = all 作为整体还没被看见；all 里还没被吸收的局部\n"
+                "  1 = all 作为整体已经被确认；all 里已经被吸收的局部\n"
+                "  both = 整体与局部两端对称且都不可去除\n"
+                "【属性】all 作为整体，它还没被看见（0）"
+                "还是已经被确认（1）？\n"
+                "【位置】这个局部，还没被整体吸收（0）"
+                "还是已经被吸收（1）？\n"
+            )
+        return (
+            "【本层 0/1 的含义】\n"
+            "  0 = 还没显形的那一面\n"
+            "  1 = 已经显形的那一面\n"
+            "  both = 两端对称且都不可去除\n"
+            "【属性】它的本性偏向哪端？\n"
+            "【位置】它此刻落在哪端？\n"
+        )
+
+    def _dual_judge(self, candidates, inp, anchor) -> List[Candidate]:
+        if not candidates:
+            return []
+        cand_text = "\n".join(
+            f"{i+1}. [{c.kind}] {c.desc}" for i, c in enumerate(candidates))
+        system = (
+            "你是【对偶判断者】。\n"
+            + self._dual_judge_spec() +
+            "两个维度**独立作答**：先判属性，再判位置，\n"
+            "不要回看前一个答案去迁就后一个。\n"
+            "两者不一致是常态，不是错误——不一致处正是 & 的出生地。\n"
+            "both 只在真的看不出偏向时才用；\n"
+            "不要为了省事把两端都填 both，那是逃避判断。\n"
+            "严格 JSON：\n"
+            '{"judgments":[{"idx":1,"attribute":"0|1|both",'
+            '"position":"0|1|both","why_attribute":"≤30字",'
+            '"why_position":"≤30字"}]}'
+        )
+        user = f"【原始问题/处境】\n{anchor}\n\n【候选列表】\n{cand_text}"
+        try:
+            raw = self.llm.call(system, user, 0.3, 3000, json_mode=True)
+        except Exception as e:
+            logger.warning("对偶判断失败: %s", e)
+            return candidates
+
+        data = self.llm.parse_json(raw) or {}
+        jmap = {}
+        for j in data.get("judgments", []):
+            if not isinstance(j, dict):
+                continue
+            try:
+                idx = int(j.get("idx", 0))
+            except (ValueError, TypeError):
+                continue
+            jmap[idx] = j
+
+        for i, c in enumerate(candidates, 1):
+            j = jmap.get(i)
+            if not j:
+                continue
+            a = str(j.get("attribute", "0")).lower()
+            p = str(j.get("position", "0")).lower()
+            c.attribute = a if a in ("0", "1", "both") else "0"
+            c.position = p if p in ("0", "1", "both") else "0"
+            c.why_attribute = str(j.get("why_attribute", ""))[:200]
+            c.why_position = str(j.get("why_position", ""))[:200]
+            if self.show_dual:
+                self.vp(
+                    f"   [{i}] {c.desc[:50]}\n"
+                    f"       属性={c.attribute}（{c.why_attribute}）\n"
+                    f"       位置={c.position}（{c.why_position}）"
+                    + ("  ⚡&候选" if c.is_amp_candidate else ""))
+        return candidates
+
+    # ---------- ing 对撞 ----------
+    def _ing(self, candidates, inp, anchor,
+             view: Optional[View] = None) -> str:
+        # v1.2：只有"确实没有候选"才是未生。调用失败必须抛出去。
+        if not candidates:
+            return "（此处未生）"
+        amp_cands = [c for c in candidates if c.is_amp_candidate]
+        normal = [c for c in candidates if not c.is_amp_candidate]
+
+        cand_text = "\n".join(
+            f"- [{c.attribute}×{c.position}] {c.desc}" for c in normal)
+        amp_text = "\n".join(
+            f"- {c.desc}（{c.why_attribute}｜{c.why_position}）"
+            for c in amp_cands) or "（无）"
+
+        if inp.is_base:
+            object_desc = "这个问题里的 0 和 1"
+        elif self.entry == "both":
+            object_desc = "两个 view 之间的张力"
+        else:
+            object_desc = "整体与局部之间的张力"
+
+        # [动作 2] 反漂亮约束
+        system = (
+            "你处于【ing · 对撞】。\n"
+            f"对撞的对象是：{object_desc}\n"
+            "按六步展开：\n"
+            "一、让两端各自把话说完\n"
+            "二、各推到极端\n"
+            "三、找反转点\n"
+            "四、让对撞生成新东西（不是折中，是生成）\n"
+            "五、标出撞不动的地方（用 '&' 标记）\n"
+            "六、回到原始问题/处境\n"
+            "语气：清醒、克制，不煽情，不客服。\n"
+            + ANTI_PRETTY
+        )
+        user = (
+            f"【原始问题/处境】\n{anchor}\n\n"
+            f"【普通候选】\n{cand_text}\n\n"
+            f"【& 候选（属性≠位置）】\n{amp_text}"
+        )
+        try:
+            return self.llm.call(system, user, 0.7, 4000,
+                                  model=self.llm.reasoner_model)
+        except Exception as e:
+            # v1.2：reasoner 挂了不代表"未生"，降级到 chat 再试一次。
+            msg = f"ing(reasoner) 失败：{type(e).__name__}: {e}"
+            logger.warning(msg)
+            if view is not None:
+                view.add_error("ing/reasoner", e)
+            self.vp("   ⚠️ reasoner 失败，降级到 chat 模型重试")
+            try:
+                out = self.llm.call(system, user, 0.7, 4000)
+                if view is not None:
+                    view.errors.append("ing 已降级为 chat 模型产出")
+                return out
+            except Exception as e2:
+                if view is not None:
+                    view.add_error("ing/chat-fallback", e2)
+                raise RuntimeError(
+                    f"{msg}；降级重试亦失败：{e2}") from e2
+
+    # ---------- & 沉淀 ----------
+    def _he(self, collision, amp_candidates, pool) -> Tuple[List[dict], List[dict], List[str]]:
+        if not collision:
+            # 空串 = 上游 ing 失败或未生，都不该在这里假装产出
+            logger.warning("& 收到空 collision，跳过沉淀")
+            return [], [], []
+        if collision == "（此处未生）":
+            return [], [], []
+        existing = self._pool_text(pool)
+        amp_hint = "\n".join(f"- {c.desc}" for c in amp_candidates) or "（无）"
+
+        # [动作 2] 反漂亮约束
+        system = (
+            "你处于【& · 阴阳结合】。\n"
+            "从 ing 输出里沉淀出'撞不开'的东西。\n"
+            "一、& 印记（0-4 条，不要凑）：\n"
+            "   每条标注类型：logical/ontological/structural/"
+            "axiological/pseudo\n"
+            "二、悬空线头（0-3 条）：还没走完的方向\n"
+            "三、元反思（0-2 条）\n"
+            "如果本次确实没有新 &，amps 返回空数组。\n"
+            "严格 JSON：\n"
+            '{"amps":[{"desc":"≤60字","type":"ontological"}],'
+            '"threads":["..."],"meta":["..."]}\n'
+            + ANTI_PRETTY
+        )
+        user = (
+            f"【ing 输出】\n{collision}\n\n"
+            f"【属性≠位置的 & 候选】\n{amp_hint}\n\n"
+            f"【已存在的 & 与线头】\n{existing}"
+        )
+        try:
+            raw = self.llm.call(system, user, 0.3, 2000, json_mode=True)
+        except Exception as e:
+            logger.warning("& 失败: %s", e)
+            return [], [], []
+
+        data = self.llm.parse_json(raw) or {}
+        amps_in = data.get("amps", [])
+        threads_in = data.get("threads", [])
+        meta_in = data.get("meta", [])
+
+        amps = []
+        for a in amps_in:
+            if not isinstance(a, dict):
+                continue
+            desc = str(a.get("desc", "")).strip()[:200]
+            if not desc or len(desc) < 5:
+                continue
+            t = str(a.get("type", "ontological")).lower()
+            if t not in AMP_TYPES:
+                t = "ontological"
+            amps.append({"desc": desc, "type": t, "source": self.entry})
+
+        threads = []
+        for t in threads_in:
+            desc = str(t).strip()[:200]
+            if not desc or len(desc) < 5:
+                continue
+            threads.append({"desc": desc, "kind": "thread"})
+
+        meta = [str(m).strip()[:200] for m in meta_in if str(m).strip()]
+
+        for a in amps:
+            self.vp(f"   & [{AMP_TYPES[a['type']]}] {a['desc']}")
+        for t in threads:
+            self.vp(f"   ... {t['desc']}")
+        if not amps and not threads:
+            self.vp("   （本次无 & 印记，无线头——此处一片澄明）")
+
+        return amps, threads, meta
+
+    # ---------- [动作 5] quality_flags ----------
+    def _quality_check(self, view: View, pool: Pool) -> List[str]:
+        flags = []
+
+        # 1. attribute 全同
+        attrs = [c.get("attribute", "0") for c in view.candidates]
+        if attrs and len(set(attrs)) == 1:
+            flags.append("attribute_all_same")
+
+        # 2. position 全同
+        poss = [c.get("position", "0") for c in view.candidates]
+        if poss and len(set(poss)) == 1:
+            flags.append("position_all_same")
+
+        # 3. 有候选但没有 & 候选
+        amp_cands = [c for c in view.candidates if c.get("is_amp_candidate")]
+        if view.candidates and not amp_cands:
+            flags.append("no_amp_candidates")
+
+        # 3b. v1.4：属性或位置大量填 both = 判断在偷懒
+        for dim in ("attribute", "position"):
+            vals = [c.get(dim, "0") for c in view.candidates]
+            if vals and vals.count("both") / len(vals) > 0.6:
+                flags.append(f"judge_mostly_both({dim})")
+
+        # 4. & 候选占比 > 50%
+        if view.candidates:
+            ratio = len(amp_cands) / len(view.candidates)
+            if ratio > 0.5:
+                flags.append(f"too_many_amp_candidates({ratio:.0%})")
+
+        # 5. ing 里出现套话
+        if any(p in (view.collision or "") for p in _BOILERPLATE):
+            flags.append("ing_has_boilerplate")
+
+        # 5b. v1.2：有候选但 ing 没产出 = 一定是失败，不是未生
+        if view.candidates and not view.collision:
+            flags.append("ing_empty_with_candidates")
+
+        # 6. 候选与池高度重合
+        pool_descs = [a.get("desc", "") for a in pool.amps] + \
+                     [t.get("desc", "") for t in pool.threads]
+        if view.candidates and pool_descs:
+            overlap = sum(
+                1 for c in view.candidates
+                if any(_similar(c.get("desc", ""), pd, 0.85)
+                       for pd in pool_descs)
+            )
+            if overlap / len(view.candidates) > 0.7:
+                flags.append("candidates_overlap_pool")
+
+        return flags
+
+    # ---------- [动作 3] self-check ----------
+    def _self_check(self, view: View) -> dict:
+        if not view.candidates and not view.amps:
+            return {"notes": "本次内容为空白，无需回看"}
+
+        cand_lines = "\n".join(
+            f"{i+1}. [{c.get('attribute','0')}×{c.get('position','0')}] "
+            f"{c.get('desc','')}"
+            for i, c in enumerate(view.candidates))
+        amp_lines = "\n".join(
+            f"{i+1}. [{a.get('type','?')}] {a.get('desc','')}"
+            for i, a in enumerate(view.amps))
+
+        system = (
+            "你是【自我回看者】。\n"
+            "回看这次运行，如实回答：\n"
+            "1. 有没有哪条候选，是后面补的，不是从展开里长出来的？\n"
+            "2. 有没有哪条 &，是为了凑数？\n"
+            "3. ing 是不是把两端的话重新排了一遍？\n"
+            "4. 如果撞不出新东西，我有没有诚实说'未生'？\n"
+            "严格 JSON：\n"
+            '{"suspicious_candidates":[1,2],'
+            '"suspicious_amps":[1],'
+            '"ing_rephrased":false,'
+            '"honest_about_empty":true,'
+            '"notes":"≤80字"}'
+        )
+        user = (
+            f"【锚点】\n{view.anchor}\n\n"
+            f"【候选】\n{cand_lines}\n\n"
+            f"【& 印记】\n{amp_lines}\n\n"
+            f"【ing 输出】\n{view.collision[:1500]}"
+        )
+        try:
+            raw = self.llm.call(system, user, 0.3, 1500, json_mode=True)
+        except Exception as e:
+            logger.warning("self-check 失败: %s", e)
+            return {}
+
+        data = self.llm.parse_json(raw) or {}
+        return {
+            "suspicious_candidates": [
+                int(x) for x in data.get("suspicious_candidates", [])
+                if isinstance(x, (int, float, str)) and str(x).isdigit()
+            ],
+            "suspicious_amps": [
+                int(x) for x in data.get("suspicious_amps", [])
+                if isinstance(x, (int, float, str)) and str(x).isdigit()
+            ],
+            "ing_rephrased": bool(data.get("ing_rephrased", False)),
+            "honest_about_empty": bool(data.get("honest_about_empty", True)),
+            "notes": str(data.get("notes", ""))[:200],
+        }
+
+    # ---------- 显化 ----------
+    def _render(self, view: View, inp: Input) -> str:
+        cand_lines = []
+        for c in view.candidates:
+            tag = f"[{c['attribute']}×{c['position']}]"
+            mark = "  ⚡&" if c.get("is_amp_candidate") else ""
+            cand_lines.append(f"  {tag} {c['desc']}{mark}")
+
+        amp_lines = [f"  - [{AMP_TYPES.get(a['type'],'?')}] {a['desc']}"
+                     for a in view.amps]
+        thread_lines = [f"  ... {t['desc']}" for t in view.threads]
+
+        section_label = {
+            "0": "修行", "1": "研究",
+            "both": "对撞", "all": "元",
+        }[view.entry]
+
+        meta_lines = [f"  ∘ {m}" for m in view.meta]
+        err_lines = [f"  ✗ {e}" for e in view.errors]
+
+        lines = [
+            f"━━━ {section_label} · entry={view.entry} ━━━",
+            "",
+            f"【锚点】{view.anchor}",
+            "",
+            "【候选】",
+            *(cand_lines or ["  （无）"]),
+            "",
+            "【ing 对撞】",
+            view.collision or "（未生）",
+            "",
+            "【& 印记】",
+            *(amp_lines or ["  （无）"]),
+            "",
+            "【悬空线头】",
+            *(thread_lines or ["  （无）"]),
+        ]
+        if meta_lines:
+            lines += ["", "【元反思】", *meta_lines]
+        if err_lines:
+            lines += ["", "【失败记录】", *err_lines]
+        if view.quality_flags:
+            lines += ["", f"【质量线索】{', '.join(view.quality_flags)}"]
+        if view.self_check and view.self_check.get("notes"):
+            lines += ["", f"【自省】{view.self_check['notes']}"]
+
+        return "\n".join(lines)
+
+
+# ============================================================
+# 元 DGTF
+# ============================================================
+class MetaDGTF:
+    def __init__(self, config: dict):
+        self.config = config
+        self.llm = LLM(config)
+        self.pools: Dict[str, Pool] = {
+            "0": Pool(), "1": Pool(), "both": Pool(), "all": Pool(),
+        }
+        self.verbose = config["output"].get("verbose", True)
+
+    def vp(self, *args):
+        if self.verbose:
+            print(*args)
+
+    def run(self, question: str,
+            route: Optional[List[str]] = None,
+            keep: Optional[Dict[str, str]] = None) -> dict:
+        route = route or ["0", "1", "both", "all"]
+        keep = keep or {k: "all" for k in route}
+
+        results: Dict[str, View] = {}
+
+        if "0" in route:
+            self.vp(f"\n{'═'*60}\n【0】修行 DGTF\n{'═'*60}")
+            inp = Input(question=question)
+            results["0"] = DGTF("0", self.llm, self.config).run(
+                inp, self.pools["0"])
+            self._apply_keep(self.pools["0"], keep.get("0", "all"))
+
+        if "1" in route:
+            self.vp(f"\n{'═'*60}\n【1】研究 DGTF\n{'═'*60}")
+            inp = Input(question=question)
+            results["1"] = DGTF("1", self.llm, self.config).run(
+                inp, self.pools["1"])
+            self._apply_keep(self.pools["1"], keep.get("1", "all"))
+
+        if "both" in route:
+            if "0" in results and "1" in results:
+                self.vp(f"\n{'═'*60}\n【both】对撞 DGTF\n{'═'*60}")
+                inp = Input(
+                    upstream_views=[results["0"], results["1"]],
+                    upstream_pools=[self.pools["0"], self.pools["1"]],
+                )
+                results["both"] = DGTF("both", self.llm, self.config).run(
+                    inp, self.pools["both"])
+                self._apply_keep(self.pools["both"], keep.get("both", "all"))
+            else:
+                self.vp("   ⚠️ 对撞需要修行+研究，跳过")
+
+        if "all" in route:
+            upstream = [results[k] for k in ("0", "1", "both") if k in results]
+            if len(upstream) >= 2:
+                self.vp(f"\n{'═'*60}\n【all】元 DGTF\n{'═'*60}")
+                inp = Input(
+                    upstream_views=upstream,
+                    upstream_pools=[self.pools[k]
+                                    for k in ("0", "1", "both")
+                                    if k in results],
+                )
+                results["all"] = DGTF("all", self.llm, self.config).run(
+                    inp, self.pools["all"])
+                self._apply_keep(self.pools["all"], keep.get("all", "all"))
+            else:
+                self.vp("   ⚠️ 元需要至少两个上游 view，跳过")
+
+        return {
+            "question": question,
+            "route": route,
+            "keep": keep,
+            "views": {k: v.to_dict() for k, v in results.items()},
+            "pools": {k: p.to_dict() for k, p in self.pools.items()},
+            "llm_calls": self.llm.total_calls,
+            "llm_tokens": self.llm.total_tokens,
+        }
+
+    @staticmethod
+    def _apply_keep(pool: Pool, mode: str):
+        if mode == "none":
+            pool.amps = []
+            pool.threads = []
+            pool.meta = []
+        elif mode == "amps":
+            pool.threads = []
+            pool.meta = []
+        elif mode == "threads":
+            pool.amps = []
+            pool.meta = []
+
+
+# ============================================================
+# 保存
+# ============================================================
+def save_result(result: dict, save_dir: str = "outputs") -> Path:
+    d = Path(save_dir)
+    d.mkdir(parents=True, exist_ok=True)
+    ts = datetime.now().strftime("%Y%m%d_%H%M%S")
+    safe_q = "".join(c for c in result["question"][:20]
+                     if c.isalnum() or c in "，。？ ") or "question"
+    md = d / f"{ts}_{safe_q}.md"
+
+    with open(md, "w", encoding="utf-8") as f:
+        f.write(f"# 元 DGTF · {result['question']}\n\n")
+        f.write(f"**时间**: {datetime.now().isoformat()}\n\n")
+        f.write(f"**路由**: {' → '.join(result['route'])}\n\n")
+        f.write(f"**保留**: {result['keep']}\n\n")
+        f.write(f"**资源**: {result['llm_calls']} 次 LLM | "
+                f"{result['llm_tokens']} tokens\n\n")
+        f.write("---\n\n")
+
+        for key in ("0", "1", "both", "all"):
+            v = result["views"].get(key)
+            if not v:
+                continue
+            f.write(f"## {key}\n\n")
+            f.write(f"**锚点**：{v['anchor']}\n\n")
+            f.write("**候选**：\n")
+            for c in v["candidates"]:
+                tag = f"[{c['attribute']}×{c['position']}]"
+                mark = " ⚡" if c.get("is_amp_candidate") else ""
+                f.write(f"- {tag} {c['desc']}{mark}\n")
+            f.write(f"\n**ing 对撞**：\n\n{v['collision']}\n\n")
+            f.write("**& 印记**：\n")
+            for a in v["amps"]:
+                f.write(f"- [{AMP_TYPES.get(a.get('type',''),'?')}] "
+                        f"{a.get('desc','')}\n")
+            f.write("\n**悬空线头**：\n")
+            for t in v["threads"]:
+                f.write(f"- {t.get('desc','')}\n")
+            if v.get("meta"):
+                f.write("\n**元反思**：\n")
+                for m in v["meta"]:
+                    f.write(f"- {m}\n")
+            if v.get("errors"):
+                f.write("\n**失败记录**（不是未生，是没跑出来）：\n")
+                for e in v["errors"]:
+                    f.write(f"- {e}\n")
+            if v.get("quality_flags"):
+                f.write(f"\n**质量线索**：{', '.join(v['quality_flags'])}\n")
+            if v.get("self_check"):
+                sc = v["self_check"]
+                f.write("\n**自省**：\n")
+                f.write(f"- 可疑候选：{sc.get('suspicious_candidates', [])}\n")
+                f.write(f"- 可疑 &：{sc.get('suspicious_amps', [])}\n")
+                f.write(f"- ing 复述：{sc.get('ing_rephrased')}\n")
+                f.write(f"- 诚实承认空：{sc.get('honest_about_empty')}\n")
+                if sc.get("notes"):
+                    f.write(f"- 备注：{sc['notes']}\n")
+            f.write("\n---\n\n")
+
+        f.write("## 池\n\n")
+        for k, p in result["pools"].items():
+            f.write(f"### {k} 池\n\n")
+            f.write(f"- & 印记 {len(p['amps'])} 条\n")
+            f.write(f"- 悬空线头 {len(p['threads'])} 条\n\n")
+
+    print(f"📁 已保存: {md}")
+    return md
+
+
+# ============================================================
+# 默认配置
+# ============================================================
+DEFAULT_CONFIG = {
+    "api": {
+        "key": "",
+        "base_url": os.getenv("DGTF_BASE_URL", "https://api.deepseek.com/v1"),
+        "default_model": os.getenv("DGTF_MODEL", "deepseek-chat"),
+        "reasoner_model": os.getenv("DGTF_REASONER_MODEL", "deepseek-reasoner"),
+        "timeout": 240, "max_retries": 3, "retry_backoff": 1.8,
+    },
+    "output": {
+        "save_dir": "outputs",
+        "verbose": True,
+        "show_dual_judge": True,
+        "self_check": True,   # [动作 3] 开关
+    },
+}
+
+
+def _deep_merge(base, override):
+    r = dict(base)
+    for k, v in override.items():
+        if k in r and isinstance(r[k], dict) and isinstance(v, dict):
+            r[k] = _deep_merge(r[k], v)
+        else:
+            r[k] = v
+    return r
+
+
+def load_config(path: str) -> dict:
+    cfg = json.loads(json.dumps(DEFAULT_CONFIG))
+    if HAS_YAML and Path(path).exists():
+        with open(path, "r", encoding="utf-8") as f:
+            user_cfg = yaml.safe_load(f) or {}
+        cfg = _deep_merge(cfg, user_cfg)
+    return cfg
+
+
+# ============================================================
+# 主入口
+# ============================================================
+def main():
+    parser = argparse.ArgumentParser(description=f"元 DGTF v{__version__}")
+    parser.add_argument("question", nargs="*", help="问题")
+    parser.add_argument("-c", "--config", default="dgtf_config.yaml")
+    parser.add_argument("--route", default="0,1,both,all",
+                        help="走哪些入口，逗号分隔。默认 0,1,both,all")
+    parser.add_argument("--keep", default="",
+                        help="保留模式。如 '0:none,1:amps'。默认全留")
+    parser.add_argument("--no-self-check", action="store_true",
+                        help="关闭 self-check")
+    parser.add_argument("--quiet", action="store_true", help="关闭 verbose")
+    parser.add_argument("--debug", action="store_true", help="调试日志")
+    args = parser.parse_args()
+
+    logging.basicConfig(
+        level=logging.DEBUG if args.debug else logging.INFO,
+        format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+        datefmt="%H:%M:%S",
+    )
+    for n in ("httpx", "httpxcore", "openai", "urllib3"):
+        logging.getLogger(n).setLevel(logging.WARNING)
+
+    cfg = load_config(args.config)
+    if args.quiet:
+        cfg["output"]["verbose"] = False
+    if args.no_self_check:
+        cfg["output"]["self_check"] = False
+
+    route = [x.strip() for x in args.route.split(",") if x.strip()]
+    keep = {}
+    if args.keep:
+        for piece in args.keep.split(","):
+            if ":" in piece:
+                k, v = piece.split(":", 1)
+                keep[k.strip()] = v.strip()
+
+    meta = MetaDGTF(cfg)
+
+    if args.question:
+        question = " ".join(args.question)
+    else:
+        try:
+            question = input("你问> ").strip()
+        except (EOFError, KeyboardInterrupt):
+            return
+        if not question:
+            return
+
+    print(f"\n{'═'*60}")
+    print(f"元 DGTF · {question}")
+    print(f"{'═'*60}")
+    print(f"路由：{' → '.join(route)}")
+    if keep:
+        print(f"保留：{keep}")
+    print(f"反漂亮约束：开")
+    print(f"self-check：{'开' if cfg['output']['self_check'] else '关'}")
+    print(f"{'═'*60}")
+
+    result = meta.run(question, route=route, keep=keep)
+
+    print(f"\n{'═'*60}")
+    print(f"完成 | {result['llm_calls']} 次 LLM | "
+          f"{result['llm_tokens']} tokens")
+    n_err = sum(len(v.get("errors", []))
+                for v in result["views"].values())
+    if n_err:
+        print(f"⚠️  {n_err} 条失败记录（已写入输出；是没跑出来，不是未生）")
+    print(f"{'═'*60}")
+
+    save_result(result, cfg["output"]["save_dir"])
+
+
+if __name__ == "__main__":
+    main()

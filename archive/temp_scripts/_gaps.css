@@ -1,0 +1,4 @@
+
+/* 侧栏：头部→状态、状态→按钮 两段间隔拉大且相等 */
+.drawer-body{padding-top:28px}
+.drawer-nav{margin-top:-6px;margin-bottom:auto;transform:none}

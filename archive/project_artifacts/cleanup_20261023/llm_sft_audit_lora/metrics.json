@@ -1,0 +1,1 @@
+{"epoch":1,"train_loss":0.055,"val_loss":0.1308,"sec":135.7,"route_exact":0.429,"round_mae":1.5,"n":14,"model":"Qwen/Qwen2.5-0.5B-Instruct","adapter":"llm_sft/_audit_lora"}

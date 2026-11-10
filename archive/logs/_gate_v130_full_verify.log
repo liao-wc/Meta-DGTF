@@ -1,0 +1,28 @@
+═══ v1.22 验收 · phase=all · src=鍏僁GTF-V1.30.0.py ═══
+  ⚠️  模块加载失败：[Errno 2] No such file or directory: 'C:\\Users\\18432\\Desktop\\元DGTF-多模并行架构\\鍏僁GTF-V1.30.0.py'
+Traceback (most recent call last):
+  File "C:\Users\18432\Desktop\元DGTF-多模并行架构\_v122_verify.py", line 2706, in main
+    mod = load_module(src)
+  File "C:\Users\18432\Desktop\元DGTF-多模并行架构\_v122_verify.py", line 291, in load_module
+    spec.loader.exec_module(mod)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^
+  File "<frozen importlib._bootstrap_external>", line 1019, in exec_module
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\18432\\Desktop\\元DGTF-多模并行架构\\鍏僁GTF-V1.30.0.py'
+Traceback (most recent call last):
+  File "C:\Users\18432\Desktop\元DGTF-多模并行架构\_v122_verify.py", line 2728, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "C:\Users\18432\Desktop\元DGTF-多模并行架构\_v122_verify.py", line 2711, in main
+    global_checks(src)
+    ~~~~~~~~~~~~~^^^^^
+  File "C:\Users\18432\Desktop\元DGTF-多模并行架构\_v122_verify.py", line 898, in global_checks
+    c = crlf_ok(src)
+  File "C:\Users\18432\Desktop\元DGTF-多模并行架构\_v122_verify.py", line 173, in crlf_ok
+    b = Path(path).read_bytes()
+  File "C:\Users\18432\AppData\Local\Programs\Python\Python313\Lib\pathlib\_abc.py", line 625, in read_bytes
+    with self.open(mode='rb') as f:
+         ~~~~~~~~~^^^^^^^^^^^
+  File "C:\Users\18432\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\18432\\Desktop\\元DGTF-多模并行架构\\鍏僁GTF-V1.30.0.py'
