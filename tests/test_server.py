@@ -54,7 +54,7 @@ class TestServer(unittest.TestCase):
         c = AgentClient("http://127.0.0.1:%s" % self.port)
         h = c.health()
         self.assertTrue(h["ok"])
-        self.assertEqual(h["version"], "V0.10.46")
+        self.assertEqual(h["version"], "V0.10.47")
         job = c.run("客户端测试")
         self.assertEqual(job["status"], "done")
         self.assertEqual(job["report"]["status"], "done")

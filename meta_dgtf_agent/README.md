@@ -1,10 +1,10 @@
-# Meta-DGTF-Agent（V0.10.46 Super Agent（复核修复统计 + 自动复核修复 + ASR 低置信度标记 + OCR 语言选项 + Windows OCR + 音频转写 + 短文件缓存修复 + 并发缓存锁 + 缓存路径归一化 + 只读 PDF 裁剪 + 浏览器 PDF + MCP Elicitation 交互 + 重复编辑幂等 + 只读工具裁剪 + MCP Elicitation + Sampling + 复核负向阻断测试 + 下载 MIME + 下载变更追踪 + 浏览器下载 + 复核门禁判定 + 浏览器 HTML + 浏览器上传 + 浏览器等待 + 写门禁修复 + Git 分支/Show + 写失败自动重试真测试 + 写失败自动重试 + 浏览器下拉选择 + 交互 Shell 列表 + Git 暂存/提交 + Git 只读 + 交互 Shell + YAML 读写 + 视频元数据 + 写任务无变更门禁 + 进程列表 + 严格输出格式 + 写后提前结束 + CSV headers + 创建压缩包 + 复核状态一致 + 写任务可靠 + 写后缓存失效 + 复核门禁 + SQLite 查询 + 证据复用提示 + 读缓存归一 + 音频元数据 + 浏览器按键/滚动 + 文件差异 + HTTP 请求 + 并行超时隔离 + 并行异常隔离 + 后台任务列表 + 系统信息 + 剪贴板 + 桌面截图 + 缓存命中统计 + MCP 只读缓存 + 并行子 Agent 超时/重试 + 并行工具型子 Agent + 工具型子 Agent + 图像元数据 + 过程答案识别修复 + 证据驱动答案修复 + 并行研究 + 检查点续跑 + 记忆去重/遗忘 + 压缩包工具 + 自定义指令 + 长期记忆 + 跨会话记忆 + run_skill + run_python + 复制/移动/目录 + 技能提示 + App 技能列表 + CSV/JSON + write_pdf + write_pptx + write_xlsx + write_docx + Reasoner 思考模式 + 推理模式 + 工具步数/复核开关 + find_files + MCP 审批 + 文件变更备份/回滚 + PDF 读取 + App 模型/统计显示 + pptx 读取 + 浏览器截图 + docx/xlsx 读取 + MCP resources/prompts + 后台 shell + 浏览器交互 + 最终复核 + 任务计划 + 长会话记忆 + 四子 Agent + 总控 + 审批 + diff））
+# Meta-DGTF-Agent（V0.10.47 Super Agent（token预算复核 + 复核修复统计 + 自动复核修复 + ASR 低置信度标记 + OCR 语言选项 + Windows OCR + 音频转写 + 短文件缓存修复 + 并发缓存锁 + 缓存路径归一化 + 只读 PDF 裁剪 + 浏览器 PDF + MCP Elicitation 交互 + 重复编辑幂等 + 只读工具裁剪 + MCP Elicitation + Sampling + 复核负向阻断测试 + 下载 MIME + 下载变更追踪 + 浏览器下载 + 复核门禁判定 + 浏览器 HTML + 浏览器上传 + 浏览器等待 + 写门禁修复 + Git 分支/Show + 写失败自动重试真测试 + 写失败自动重试 + 浏览器下拉选择 + 交互 Shell 列表 + Git 暂存/提交 + Git 只读 + 交互 Shell + YAML 读写 + 视频元数据 + 写任务无变更门禁 + 进程列表 + 严格输出格式 + 写后提前结束 + CSV headers + 创建压缩包 + 复核状态一致 + 写任务可靠 + 写后缓存失效 + 复核门禁 + SQLite 查询 + 证据复用提示 + 读缓存归一 + 音频元数据 + 浏览器按键/滚动 + 文件差异 + HTTP 请求 + 并行超时隔离 + 并行异常隔离 + 后台任务列表 + 系统信息 + 剪贴板 + 桌面截图 + 缓存命中统计 + MCP 只读缓存 + 并行子 Agent 超时/重试 + 并行工具型子 Agent + 工具型子 Agent + 图像元数据 + 过程答案识别修复 + 证据驱动答案修复 + 并行研究 + 检查点续跑 + 记忆去重/遗忘 + 压缩包工具 + 自定义指令 + 长期记忆 + 跨会话记忆 + run_skill + run_python + 复制/移动/目录 + 技能提示 + App 技能列表 + CSV/JSON + write_pdf + write_pptx + write_xlsx + write_docx + Reasoner 思考模式 + 推理模式 + 工具步数/复核开关 + find_files + MCP 审批 + 文件变更备份/回滚 + PDF 读取 + App 模型/统计显示 + pptx 读取 + 浏览器截图 + docx/xlsx 读取 + MCP resources/prompts + 后台 shell + 浏览器交互 + 最终复核 + 任务计划 + 长会话记忆 + 四子 Agent + 总控 + 审批 + diff））
 
 从 V2 完全体（commit 3a9241c）抽取的 Agent 认知内核。
 
-当前版本：V0.10.46
+当前版本：V0.10.47
 
-后续版本：V0.10.47 → V0.10.48 → ……（SemVer 展示带 V）
+后续版本：V0.10.48 → V0.10.49 → ……（SemVer 展示带 V）
 
 ## 快速开始
 
@@ -253,6 +253,7 @@ Windows 音频转写：PASS
 ASR 低置信度标记：PASS
 自动复核修复：PASS
 复核修复统计：PASS
+token 预算阻断复核：PASS
 只读 spec 裁剪 78→58：PASS
 重复编辑幂等：PASS
 browser_upload：PASS
