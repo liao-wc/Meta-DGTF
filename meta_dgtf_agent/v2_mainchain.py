@@ -63,6 +63,7 @@ class SuperAgentV2MainChain:
     review: dict = field(default_factory=dict)
     status: str = "created"
     closure: dict = field(default_factory=dict)
+    emit: object = None
 
     def __post_init__(self):
         if not self.run_id:
