@@ -1,3 +1,15 @@
+【App 2.4.76（2026-11-10，PATCH · 统一状态回放）】
+【主题】App 2.4.75 → 2.4.76：unified.json 回放。
+【改动】playback；App 模式显示。
+【验证】API PASS；App 版本一致性 PASS；E2E 8/8。
+【回滚】恢复仅重建；缓存串回退 2.4.75。
+
+【App 2.4.75（2026-11-10，PATCH · 统一状态落盘）】
+【主题】App 2.4.74 → 2.4.75：sessions/<sid>.unified.json。
+【改动】落盘；删除清理；App 显示。
+【验证】API PASS；文件 PASS；App 版本一致性 PASS；E2E 8/8。
+【回滚】停止落盘/清理；缓存串回退 2.4.74。
+
 【App 2.4.74（2026-11-10，PATCH · 统一状态机）】
 【主题】App 2.4.73 → 2.4.74：两套状态机合并为 UnifiedSuperAgentStateMachine。
 【改动】unified_state_machine；API；App 视图。

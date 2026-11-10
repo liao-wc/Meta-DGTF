@@ -2145,7 +2145,9 @@ async function showDgtfAgentExecution() {
       'Agent 阶段：' + ((a.phases || []).length) + ' · 事件：' + ((a.events || []).length),
       '主链层：' + ((m.layers || []).join(' → ') || '-'),
       '复核：repairs=' + (rv.review_repairs || 0),
-      '统一 trace：' + ((ex.trace || []).length) + ' 条'];
+      '统一 trace：' + ((ex.trace || []).length) + ' 条',
+      '落盘：' + ((d.stored || '-').split('\\').pop() || '-')
+      + ' · 模式：' + (d.playback ? '回放' : '实时')];
     if (msg) msg.textContent = lines.join('\n');
   } catch (e) {
     if (msg) msg.textContent = '统一状态机失败：' + e.message;

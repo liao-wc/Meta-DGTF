@@ -445,6 +445,14 @@ def unified_state_machine(sid: str) -> dict:
     p = trace_path(raw)
     if not p.is_file():
         return {"ok": False, "error": "not_found"}
+    upath = SESSION_DIR / (raw + ".unified.json")
+    try:
+        if upath.is_file() and p.stat().st_mtime <= upath.stat().st_mtime:
+            snap = json.loads(upath.read_text(encoding="utf-8"))
+            return {"ok": True, "session_id": raw, "unified": snap,
+                    "stored": str(upath), "playback": True}
+    except Exception:
+        pass
     engine_dir = str(ROOT / "dgtf_engine")
     if engine_dir not in sys.path:
         sys.path.insert(0, engine_dir)
@@ -473,7 +481,17 @@ def unified_state_machine(sid: str) -> dict:
             if ev.get("type") == "done":
                 sm.agent_closed = True
                 sm.final_status_override = str(ev.get("status") or "done")
-        return {"ok": True, "session_id": raw, "unified": sm.snapshot()}
+        snap = sm.snapshot()
+        stored = ""
+        try:
+            out = SESSION_DIR / (raw + ".unified.json")
+            out.write_text(json.dumps(snap, ensure_ascii=False, indent=1),
+                           encoding="utf-8")
+            stored = str(out)
+        except Exception:
+            stored = ""
+        return {"ok": True, "session_id": raw, "unified": snap,
+                "stored": stored, "playback": False}
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
 
@@ -791,7 +809,9 @@ def delete_session(sid: str) -> dict:
     if not re.fullmatch(r"[A-Za-z0-9_.-]{1,80}", raw):
         return {"ok": False, "error": "invalid_session_id"}
     removed = []
-    for p in (_session_path(raw), trace_path(raw), CHECKPOINT_DIR / (raw + ".json")):
+    for p in (_session_path(raw), trace_path(raw),
+              SESSION_DIR / (raw + ".unified.json"),
+              CHECKPOINT_DIR / (raw + ".json")):
         try:
             if p.is_file():
                 p.unlink()
