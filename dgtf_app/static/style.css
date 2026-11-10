@@ -2175,3 +2175,7 @@ body.sa-config-open #sheet { background: rgba(8,9,10,.70) !important; }
 .sa-actions { display:flex; align-items:center; gap:12px; padding-top:2px; }
 .sa-actions .primary { min-width:120px; }
 @media (max-width:760px){ .sa-span2 { grid-column:auto; } }
+
+#sa-history-wrap { display:flex; align-items:center; min-width:0; }
+#sa-history-wrap.hidden { display:none !important; }
+#sa-history-wrap #sa-history-select { max-width:150px; height:30px; font-size:12px; }

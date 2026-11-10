@@ -1627,23 +1627,39 @@ async function saveDgtfAgentConfig() {
 }
 
 
+let saHistoryRows = null;
+
+function renderSaHistoryOptions() {
+  const sel = $('#sa-history-select');
+  if (!sel) return;
+  const rows = saHistoryRows;
+  sel.innerHTML = '<option value="">' + (rows ? '载入历史会话' : '载入历史会话') + '</option>';
+  (rows || []).forEach(function (x) {
+    const opt = document.createElement('option');
+    opt.value = x.id;
+    opt.textContent = (x.last_task || x.id).slice(0, 42) + ' · ' + (x.n || 0) + ' 轮';
+    sel.appendChild(opt);
+  });
+  sel.onchange = function () {
+    if (sel.value) loadSaHistory(sel.value);
+  };
+  sel.onfocus = function () {
+    if (!saHistoryRows) loadSaHistoryOptions();
+  };
+}
+
 function loadSaHistoryOptions() {
   const sel = $('#sa-history-select');
   if (!sel) return;
   try {
     const d = dgtfShellFetch('/api/agent/sessions');
-    const rows = (d && d.sessions) || [];
-    sel.innerHTML = '<option value="">载入历史会话</option>';
-    rows.forEach(function (x) {
-      const opt = document.createElement('option');
-      opt.value = x.id;
-      opt.textContent = (x.last_task || x.id).slice(0, 42) + ' · ' + (x.n || 0) + ' 轮';
-      sel.appendChild(opt);
-    });
-    sel.onchange = function () {
-      if (sel.value) loadSaHistory(sel.value);
-    };
+    saHistoryRows = (d && d.sessions) || [];
+    renderSaHistoryOptions();
   } catch (_) {}
+}
+
+function showSaHistoryOptions() {
+  renderSaHistoryOptions();
 }
 
 
@@ -1665,11 +1681,11 @@ function loadSaHistory(sid) {
 }
 
 
-function loadDgtfAgentSessions() {
+async function loadDgtfAgentSessions() {
   const sel = $('#dgtf-agent-session');
   if (!sel) return;
   try {
-    const d = dgtfShellFetch('/api/agent/sessions');
+    const d = await api('/api/agent/sessions');
     const rows = (d && d.sessions) || [];
     const current = dgtfAgentSession || (function () {
       try { return localStorage.getItem('dgtf_agent_session') || ''; } catch (_) { return ''; }
@@ -3564,7 +3580,7 @@ function setDgtfAgentMode(on) {
   if (p) p.classList.toggle('on', dgtfAgentMode);
   const hwrap = $('#sa-history-wrap');
   if (hwrap) hwrap.classList.toggle('hidden', !dgtfAgentMode);
-  if (dgtfAgentMode) loadSaHistoryOptions();
+  if (dgtfAgentMode) showSaHistoryOptions();
 
   const q = $('#question');
   if (dgtfAgentMode) {
@@ -3582,6 +3598,8 @@ function toggleDshMode(on) {
     dgtfAgentMode = false;
     const p = document.querySelector('#pill-dgtf-agent');
     if (p) p.classList.remove('on');
+    const hw = document.querySelector('#sa-history-wrap');
+    if (hw) hw.classList.add('hidden');
   }
   dshMode = !!on;
   const p = document.querySelector('#pill-dsh');

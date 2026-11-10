@@ -42,6 +42,11 @@ try:
         out["steps"].append({"step": "v2main_final", "ok": ("最终答案" in text) and ("Super Agent" in text), "detail": text[:1200]})
         out["steps"].append({"step": "tool_events", "ok": ("list_files" in text), "detail": ""})
         try:
+            d.execute_script("document.querySelector('#sa-history-select').focus()")
+            try:
+                WebDriverWait(d, 10).until(lambda x: len(x.execute_script("return Array.from(document.querySelector('#sa-history-select').options).map(o=>o.value).filter(Boolean)")) > 0)
+            except Exception:
+                pass
             opts = d.execute_script("return Array.from(document.querySelector('#sa-history-select').options).map(o=>o.value).filter(Boolean)")
             if opts:
                 d.execute_script("const s=document.querySelector('#sa-history-select'); s.value=s.options[1].value; s.dispatchEvent(new Event('change'));")
