@@ -2,7 +2,7 @@
 """Agent 控制台 ⇄ App 的受控桥接层。
 
 只做三件事：
-1. 懒加载仓库根的 meta_dgtf_agent（dry / v2 两种后端）；
+1. 懒加载 dgtf_super_agent.src（dry / v2main 两种后端）；
 2. 跑 V1 式团队状态机（四子 Agent + 总 Agent）；
 3. 返回可直接 JSON 序列化的报告。
 
@@ -44,7 +44,7 @@ DEFAULT_CONFIG = {
 
 def _ensure_path():
     import sys
-    for p in (str(ROOT), str(ROOT / "dgtf_engine"), str(ROOT / "dgtf_super-agent")):
+    for p in (str(ROOT), str(ROOT / "dgtf_engine"), str(ROOT / "dgtf_super_agent")):
         if p not in sys.path:
             sys.path.insert(0, p)
 
@@ -52,7 +52,7 @@ def _ensure_path():
 def _version() -> str:
     _ensure_path()
     try:
-        from meta_dgtf_agent.version import VERSION
+        from dgtf_super_agent.src.version import VERSION
         return str(VERSION)
     except Exception:  # noqa: BLE001
         return "unknown"
@@ -172,15 +172,15 @@ def health() -> dict:
 def _build_team(backend: str, rounds: int, max_tokens: int = 0,
                 max_wall_seconds: float = 0.0):
     _ensure_path()
-    from meta_dgtf_agent.team import StatefulChainTeam
+    from dgtf_super_agent.src.team import StatefulChainTeam
     backend = (backend or "dry").strip().lower()
     if backend == "v2":
-        from meta_dgtf_agent.runtime_factory import build_v2_step_executor
+        from dgtf_super_agent.src.runtime_factory import build_v2_step_executor
         adapter, _llm = build_v2_step_executor(
             project_root=ROOT, env_root=ROOT, use_v1_prompts=False)
         execs = {p: adapter for p in ("0", "1", "both", "all")}
     else:
-        from meta_dgtf_agent.runtime import DryRunExecutor
+        from dgtf_super_agent.src.runtime import DryRunExecutor
         execs = {p: DryRunExecutor() for p in ("0", "1", "both", "all")}
     STATE_DIR.mkdir(parents=True, exist_ok=True)
     return StatefulChainTeam(
@@ -345,7 +345,7 @@ def load_agent_skill(name: str) -> dict:
 
 def test_mcp_config(path: str) -> dict:
     _ensure_path()
-    from meta_dgtf_agent.mcp_client import build_external_tools, load_mcp_servers
+    from dgtf_super_agent.src.mcp_client import build_external_tools, load_mcp_servers
     p = Path(str(path or "")).resolve()
     root = ROOT.resolve()
     if not str(p).startswith(str(root)) or not p.is_file():
@@ -653,7 +653,7 @@ def fullchain_status(app_version: str = "") -> dict:
         ok = False
         components["v2_engine"] = {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
     try:
-        from meta_dgtf_agent.version import SEMVER as _agent_ver
+        from dgtf_super_agent.src.version import SEMVER as _agent_ver
         components["agent"] = {"ok": True, "version": "V" + str(_agent_ver)}
     except Exception as exc:  # noqa: BLE001
         ok = False
@@ -729,7 +729,7 @@ def _load_v2main_env() -> dict:
 def v2main_run(task: str, mode: str = "auto") -> dict:
     """Run the standalone Super-Agent V2 main chain on the workspace.
 
-    Uses only meta_dgtf_agent (A). No DGTF-V2 production engine imports.
+    Uses only dgtf_super_agent.src (A). No DGTF-V2 production engine imports.
     """
     q = str(task or "").strip()
     if not q:
@@ -742,8 +742,8 @@ def v2main_run(task: str, mode: str = "auto") -> dict:
         mm = str(mode or "auto")
         if mm == "auto":
             import os as _os
-            from meta_dgtf_agent.llm import OpenAICompatibleClient as _LLM
-            from meta_dgtf_agent.v2_chain_runner import run_auto_chain
+            from dgtf_super_agent.src.llm import OpenAICompatibleClient as _LLM
+            from dgtf_super_agent.src.v2_chain_runner import run_auto_chain
             _base = (_os.getenv("DGTF_V2MAIN_LLM_BASE_URL")
                      or _os.getenv("DGTF_BASE_URL")
                      or ("https://api.deepseek.com/v1"
@@ -755,8 +755,8 @@ def v2main_run(task: str, mode: str = "auto") -> dict:
                                         llm=_LLM(base_url=_base, model=_model))
         elif mm == "llm":
             import os as _os
-            from meta_dgtf_agent.llm import OpenAICompatibleClient
-            from meta_dgtf_agent.v2_chain_runner import run_llm_chain
+            from dgtf_super_agent.src.llm import OpenAICompatibleClient
+            from dgtf_super_agent.src.v2_chain_runner import run_llm_chain
             _base = (_os.getenv("DGTF_V2MAIN_LLM_BASE_URL")
                      or _os.getenv("DGTF_BASE_URL")
                      or ("https://api.deepseek.com/v1"
@@ -768,7 +768,7 @@ def v2main_run(task: str, mode: str = "auto") -> dict:
             snap, path = run_llm_chain(q, ROOT, ROOT / "runs" / "v2main",
                                        llm=_llm, max_tool_steps=2)
         else:
-            from meta_dgtf_agent.v2_chain_runner import run_workspace_chain
+            from dgtf_super_agent.src.v2_chain_runner import run_workspace_chain
             snap, path = run_workspace_chain(q, ROOT, ROOT / "runs" / "v2main")
         errs = snap.get("errors") or []
         err_text = "; ".join(str(x.get("error") or "") for x in errs if x.get("error"))
@@ -823,7 +823,7 @@ def v2main_llm_status() -> dict:
     key = str(os.getenv("DEEPSEEK_API_KEY") or "").strip()
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
-    from meta_dgtf_agent.llm import OpenAICompatibleClient
+    from dgtf_super_agent.src.llm import OpenAICompatibleClient
     c = OpenAICompatibleClient()
     local = ""
     try:
@@ -1215,7 +1215,7 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = "", 
     if not task:
         yield {"type": "error", "error": "task_required"}
         return
-    runner = ROOT / "dgtf_super-agent" / "meta_dgtf_agent" / "autonomous_runner.py"
+    runner = ROOT / "dgtf_super_agent" / "src" / "autonomous_runner.py"
     if not runner.is_file():
         yield {"type": "error", "error": "agent_autonomous_runner_missing"}
         return
