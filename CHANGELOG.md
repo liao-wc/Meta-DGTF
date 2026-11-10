@@ -1,3 +1,9 @@
+【App 2.4.77（2026-11-10，PATCH · 主链统一运行）】
+【主题】App 2.4.76 → 2.4.77：主链编排器跑在统一状态机下。
+【改动】unified_runner；mainchain API；App 按钮。
+【验证】runner tests 2 PASS；API PASS；App 版本一致性 PASS；E2E 8/8。
+【回滚】移除按钮/runner；缓存串回退 2.4.76。
+
 【App 2.4.76（2026-11-10，PATCH · 统一状态回放）】
 【主题】App 2.4.75 → 2.4.76：unified.json 回放。
 【改动】playback；App 模式显示。

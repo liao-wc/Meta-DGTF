@@ -435,6 +435,28 @@ def git_overview() -> dict:
         return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
 
 
+def mainchain_unified_run(question: str) -> dict:
+    """Run the V2 main-chain reference orchestrator under one unified state machine."""
+    import sys
+    q = str(question or "").strip()
+    if not q:
+        return {"ok": False, "error": "empty_question"}
+    engine_dir = str(ROOT / "dgtf_engine")
+    if engine_dir not in sys.path:
+        sys.path.insert(0, engine_dir)
+    try:
+        from dgtf_v2.unified_runner import UnifiedMainchainRunner
+        out = UnifiedMainchainRunner().run(q)
+        snap = out.get("snapshot") or {}
+        rep = out.get("report")
+        return {"ok": True, "question": q,
+                "unified": snap,
+                "quality": getattr(getattr(rep, "trace", None), "quality", 0.0),
+                "stop_reason": getattr(getattr(rep, "trace", None), "stop_reason", "")}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+
+
 def unified_state_machine(sid: str) -> dict:
     """Return one Super-Agent state machine (Agent + main-chain layers)."""
     import json

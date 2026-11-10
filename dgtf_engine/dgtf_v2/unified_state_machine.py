@@ -39,9 +39,8 @@ class UnifiedSuperAgentStateMachine:
 
     def close(self, status: str = "done") -> dict:
         self.agent_closed = True
-        snap = snapshot(self.execution)
-        snap["final_status"] = str(status)
-        return snap
+        self.final_status_override = str(status)
+        return self.snapshot()
 
     def snapshot(self) -> dict:
         return {
