@@ -1,3 +1,9 @@
+【App 2.4.52（2026-11-10，PATCH · 标题告警）】
+【主题】App 2.4.51 → 2.4.52：定时异常标题告警。
+【改动】document.title ⚠N 前缀。
+【验证】App.js PASS；App 版本一致性 PASS；Super Agent E2E 8/8。
+【回滚】移除 title；缓存串回退 2.4.51。
+
 【App 2.4.51（2026-11-10，PATCH · 会话下拉即时加载）】
 【主题】App 2.4.50 → 2.4.51：启动即同步加载历史会话。
 【改动】loadDgtfAgentSessions 立即调用。
