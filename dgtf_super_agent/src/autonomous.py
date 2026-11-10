@@ -3176,7 +3176,8 @@ def _review_is_negative(text):
 def run_autonomous(task, llm, root, emit, permission="workspace-write",
                    max_steps=8, max_tokens=0, max_wall_seconds=0.0,
                    max_tool_steps=6, history=None, memory='', search_fn=None, self_review=True, external_tools=None, model='', backup_dir='', instructions='', checkpoint_path='', resume=False,
-                   approval_fn=None):
+                   approval_fn=None, route=None, target_route=None,
+                   subroutes=None, policy="autonomous"):
     from .team import StatefulChainTeam
 
     _write_intent = ("创建", "写入", "写文件", "修改", "替换", "编辑", "删除",
@@ -3216,11 +3217,12 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
     ckpt = (Path(checkpoint_path) if checkpoint_path else
             Path(tempfile.gettempdir()) / ("meta_agent_auto_%d.json" % int(time.time() * 1000)))
     team = StatefulChainTeam(
-        phase_execs,
+        phase_execs, route=route, target_route=target_route,
+        subroutes=subroutes,
         rounds=1, max_steps=max(4, int(max_steps or 8)),
         max_tokens=max(0, int(max_tokens or 0)),
         max_wall_seconds=max(0.0, float(max_wall_seconds or 0)),
-        checkpoint_path=ckpt, policy="autonomous",
+        checkpoint_path=ckpt, policy=str(policy or "autonomous"),
         on_step=lambda kind, step, state, **kw: emit(
             {"type": "phase", "phase": str(step.step_id),
              "status": "team_" + str(kind)}),

@@ -96,7 +96,7 @@ def load_config() -> dict:
     cfg["mode"] = "super"
     cfg["model"] = str(cfg.get("model") or "deepseek-flash")[:80]
     cfg["mcp_config"] = str(cfg.get("mcp_config") or "")[:500]
-    cfg["backend"] = str(cfg.get("backend") if cfg.get("backend") in ("dry", "v2main") else "dry")
+    cfg["backend"] = str(cfg.get("backend") if cfg.get("backend") in ("dry", "v2main", "team") else "dry")
     cfg["permission"] = str(cfg.get("permission") if cfg.get("permission") in
                             ("read-only", "workspace-write", "danger-full-access", "approval")
                             else "workspace-write")
@@ -118,7 +118,7 @@ def load_config() -> dict:
 def save_config(updates: dict) -> dict:
     cfg = load_config()
     updates = updates or {}
-    if "backend" in updates and updates.get("backend") in ("dry", "v2main"):
+    if "backend" in updates and updates.get("backend") in ("dry", "v2main", "team"):
         cfg["backend"] = updates["backend"]
     if "model" in updates:
         cfg["model"] = str(updates.get("model") or "deepseek-flash")[:80]
@@ -172,7 +172,7 @@ def health() -> dict:
         "ok": True,
         "service": "meta-dgtf-agent",
         "version": _version(),
-        "backends": {"dry": True, "v2main": True},
+        "backends": {"dry": True, "v2main": True, "team": True},
         "modes": ["team"],
         "config": load_config(),
         "state_dir": str(STATE_DIR.relative_to(ROOT).as_posix()),
