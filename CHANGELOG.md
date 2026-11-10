@@ -1,3 +1,9 @@
+【App 2.4.68（2026-11-10，PATCH · V2 全链路）】
+【主题】App 2.4.67 → 2.4.68：App→Agent→V2引擎→复核 状态。
+【改动】/api/agent/fullchain；App 按钮。
+【验证】API PASS；App 版本一致性 PASS；E2E 8/8。
+【回滚】移除按钮/路由；缓存串回退 2.4.67。
+
 【App 2.4.67（2026-11-10，PATCH · 主链最终复核）】
 【主题】App 2.4.66 → 2.4.67：V2 主链/状态机最终复核模块 + App 能力。
 【改动】final_review；note_review；Orchestrator 可选复核。

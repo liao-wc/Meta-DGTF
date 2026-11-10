@@ -1909,6 +1909,8 @@ async function loadDgtfAgentStats() {
       + ' 复核修复=' + (d.review_repairs || 0) + '/' + (d.runs_with_repair || 0) + '次运行'
       + ' 修复字数=' + ((d.repair_delta_sum || 0) >= 0 ? '+' : '') + (d.repair_delta_sum || 0)
       + '(提升' + (d.repair_improved || 0) + '/变差' + (d.repair_worsened || 0) + ')'
+      + ' 修复成功率=' + Math.round((d.repair_success_rate || 0) * 100) + '%'
+      + (d.repair_success_rate != null && d.repair_success_rate < 0.5 ? ' ⚠' : '')
       + ((d.review_trend || []).length ? ('\n复核修复趋势：' + (function () {
         const tr = d.review_trend || [];
         const mx = Math.max.apply(null, tr.map(function (x) { return Number(x.review_repairs) || 0; }).concat([1]));
@@ -2062,6 +2064,33 @@ async function showDgtfAgentReviews() {
   }
 }
 
+
+async function showDgtfAgentFullchain() {
+  const msg = $('#dgtf-agent-config-msg');
+  try {
+    const d = dgtfShellFetch('/api/agent/fullchain');
+    if (!d || !d.ok) {
+      if (msg) msg.textContent = '全链路状态失败：' + JSON.stringify((d && d.error) || d);
+      return;
+    }
+    const c = d.components || {};
+    const lines = ['V2 全链路：' + ((d.chain || []).join(' → '))];
+    lines.push('App：' + (((c.app || {}).version) || '-'));
+    lines.push('Agent：' + (((c.agent || {}).version) || '-'));
+    lines.push('V2 引擎：' + (((c.v2_engine || {}).version) || '-')
+      + ' · final_review=' + !!(c.v2_engine || {}).final_review
+      + ' · state_machine_review=' + !!(c.v2_engine || {}).state_machine_review);
+    const r = c.review || {};
+    lines.push('复核：repairs=' + (r.review_repairs || 0)
+      + ' · success=' + (r.repair_success_runs || 0)
+      + ' · failed=' + (r.repair_failed_runs || 0)
+      + ' · rate=' + Math.round((r.repair_success_rate || 0) * 100) + '%');
+    if (msg) msg.textContent = lines.join('\n');
+  } catch (e) {
+    if (msg) msg.textContent = '全链路状态失败：' + e.message;
+  }
+}
+
 function bindDgtfAgentSessions() {
   const sel = $('#dgtf-agent-session');
   if (sel) sel.addEventListener('change', function () {
@@ -2137,6 +2166,8 @@ function bindDgtfAgentSessions() {
   if (db) db.addEventListener('click', deleteDgtfAgentSession);
   const rv = $('#dgtf-agent-reviews');
   if (rv) rv.addEventListener('click', showDgtfAgentReviews);
+  const fc = $('#dgtf-agent-fullchain');
+  if (fc) fc.addEventListener('click', showDgtfAgentFullchain);
   const nb = $('#dgtf-agent-new-session');
   if (nb) nb.addEventListener('click', function () {
     dgtfAgentSession = '';

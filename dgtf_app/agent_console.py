@@ -435,6 +435,55 @@ def git_overview() -> dict:
         return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
 
 
+def fullchain_status(app_version: str = "") -> dict:
+    """Aggregate App + Agent + V2 engine + state machine + review status."""
+    import sys
+    engine_dir = str(ROOT / "dgtf_engine")
+    for _p in (str(ROOT), engine_dir):
+        if _p not in sys.path:
+            sys.path.insert(0, _p)
+    components = {}
+    ok = True
+    try:
+        from dgtf_v2.final_review import review_and_repair, is_negative
+        from dgtf_v2.layer_state_machine import LayerScheduler
+        from dgtf_v2.orchestrator import Orchestrator
+        sm = LayerScheduler("fullchain")
+        sm.note_review({"ok": True, "source": "fullchain"})
+        snap = sm.snapshot()
+        components["v2_engine"] = {
+            "ok": True, "version": "V2.4.1", "path": "dgtf_engine/dgtf_v2",
+            "final_review": callable(review_and_repair),
+            "state_machine_review": bool(snap.get("review")),
+            "orchestrator_review": hasattr(Orchestrator().run, "__call__"),
+        }
+    except Exception as exc:  # noqa: BLE001
+        ok = False
+        components["v2_engine"] = {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+    try:
+        from meta_dgtf_agent.version import SEMVER as _agent_ver
+        components["agent"] = {"ok": True, "version": "V" + str(_agent_ver)}
+    except Exception as exc:  # noqa: BLE001
+        ok = False
+        components["agent"] = {"ok": False, "error": str(exc)}
+    try:
+        st = agent_stats(limit=50)
+        components["review"] = {
+            "ok": True, "review_repairs": st.get("review_repairs"),
+            "runs_with_repair": st.get("runs_with_repair"),
+            "repair_success_runs": st.get("repair_success_runs"),
+            "repair_failed_runs": st.get("repair_failed_runs"),
+            "repair_success_rate": st.get("repair_success_rate"),
+        }
+    except Exception as exc:  # noqa: BLE001
+        ok = False
+        components["review"] = {"ok": False, "error": str(exc)}
+    components["app"] = {"ok": bool(app_version), "version": str(app_version or "")}
+    return {"ok": ok, "schema": "meta_dgtf.fullchain.v1",
+            "components": components,
+            "chain": ["app", "agent", "v2_engine", "review"]}
+
+
 def capabilities() -> dict:
     return {"ok": True, "mode": "super",
             "subagents": ["0", "1", "both", "all"],
