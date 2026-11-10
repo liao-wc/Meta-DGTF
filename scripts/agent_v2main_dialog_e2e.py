@@ -1,0 +1,55 @@
+# -*- coding: utf-8 -*-
+"""Dialog E2E for backend=v2main (standalone Super-Agent V2 chain)."""
+import json, ssl, time, urllib.request, http.cookiejar
+from pathlib import Path
+from selenium import webdriver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.edge.options import Options
+from selenium.webdriver.support.ui import WebDriverWait
+
+ROOT = Path(__file__).resolve().parent.parent
+TOK = (ROOT / "dgtf_memory" / ".access_token").read_text(encoding="utf-8").strip()
+BASE = "https://127.0.0.1:8765"
+ctx = ssl._create_unverified_context(); jar = http.cookiejar.CookieJar()
+op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar),
+                                 urllib.request.HTTPSHandler(context=ctx))
+def req(path, data=None):
+    b = json.dumps(data).encode() if data is not None else None
+    h = {"Content-Type": "application/json"} if b is not None else {}
+    r = op.open(urllib.request.Request(BASE + path + "?t=" + TOK, data=b, headers=h,
+                                       method="POST" if b is not None else "GET"), timeout=60)
+    return json.loads(r.read().decode("utf-8", "replace"))
+old = req("/api/agent/config").get("config") or {}
+try:
+    cfg = dict(old); cfg["backend"] = "v2main"; cfg["permission"] = "read-only"
+    req("/api/agent/config", cfg)
+    opts = Options(); opts.binary_location = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+    for a in ["--headless=new", "--ignore-certificate-errors", "--disable-gpu", "--no-sandbox"]:
+        opts.add_argument(a)
+    opts.accept_insecure_certs = True
+    out = {"ok": False, "steps": []}
+    d = webdriver.Edge(options=opts)
+    try:
+        d.get(BASE + "/?t=" + TOK + "&e2e=1")
+        WebDriverWait(d, 25).until(lambda x: x.find_elements(By.ID, "pill-dgtf-agent"))
+        d.execute_script("document.querySelector('#pill-dgtf-agent').click()")
+        q = d.find_element(By.ID, "question"); q.clear(); q.send_keys("检查工作区")
+        d.execute_script("document.querySelector('#run-btn').click()")
+        WebDriverWait(d, 90).until(lambda x: ("V2 主链运行" in x.find_element(By.ID, "runlog-body").text)
+                                   or ("自主 Agent 失败" in x.find_element(By.ID, "runlog-body").text))
+        time.sleep(2)
+        text = d.find_element(By.ID, "runlog-body").text
+        out["steps"].append({"step": "v2main_final", "ok": "V2 主链运行" in text, "detail": text[:1200]})
+        out["steps"].append({"step": "tool_events", "ok": ("list_files" in text), "detail": ""})
+        out["ok"] = all(s["ok"] for s in out["steps"])
+    finally:
+        d.quit()
+finally:
+    try:
+        cfg = dict(old); req("/api/agent/config", cfg)
+    except Exception:
+        pass
+(ROOT / "docs" / "agent_v2main_dialog_e2e_latest.json").write_text(
+    json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+print(json.dumps(out, ensure_ascii=False)[:2500])
+raise SystemExit(0 if out.get("ok") else 1)
