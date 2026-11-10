@@ -833,6 +833,30 @@ def v2main_llm_status() -> dict:
                      "设置 DEEPSEEK_API_KEY 或启动 127.0.0.1:8773 本地模型")}
 
 
+def v2main_health() -> dict:
+    """Health for the standalone V2 main chain."""
+    s = v2main_stats()
+    if not s.get("ok"):
+        return s
+    total = int(s.get("total") or 0)
+    done = int(s.get("done") or 0)
+    errors = int(s.get("error") or 0)
+    avg = float(s.get("avg_chars") or 0)
+    done_rate = done / max(1, total)
+    score = int(round(done_rate * 70 + min(1.0, avg / 500.0) * 30))
+    alerts = []
+    if errors:
+        alerts.append("runs_error")
+    if total and done_rate < 0.8:
+        alerts.append("done_rate_low")
+    if total and avg < 40:
+        alerts.append("avg_answer_short")
+    grade = "good" if score >= 85 else ("warn" if score >= 60 else "bad")
+    return {"ok": True, "score": score, "grade": grade, "alerts": alerts,
+            "done_rate": round(done_rate, 3), "avg_chars": avg,
+            "total": total, "done": done, "error": errors}
+
+
 def v2main_stats() -> dict:
     """Aggregate standalone V2 main-chain runs."""
     import json

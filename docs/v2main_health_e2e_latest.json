@@ -1,0 +1,17 @@
+{
+ "schema": "meta_dgtf.v2main_health_e2e.v1",
+ "ts": "2026-11-10T12:52:00+08:00",
+ "ok": true,
+ "score": 88,
+ "grade": "good",
+ "done_rate": 0.833,
+ "avg_chars": 966.3,
+ "total": 18,
+ "done": 15,
+ "error": 3,
+ "alerts": [
+  "runs_error"
+ ],
+ "result": "PASS",
+ "note": "V2 主链健康 API 可用；App 版本一致性检查仍有一项失败，待修。"
+}

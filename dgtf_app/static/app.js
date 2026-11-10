@@ -2309,6 +2309,23 @@ async function showDgtfAgentV2MainDetail() {
   }
 }
 
+
+async function showDgtfAgentV2MainHealth() {
+  const msg = $('#dgtf-agent-config-msg');
+  try {
+    const d = dgtfShellFetch('/api/agent/v2main/health');
+    if (!d || !d.ok) { if (msg) msg.textContent = 'V2 健康失败：' + JSON.stringify((d && d.error) || d); return; }
+    if (msg) msg.textContent = [
+      '独立 V2 主链健康：' + (d.score || 0) + ' ' + (d.grade || '-'),
+      '运行：' + (d.total || 0) + ' · done=' + (d.done || 0) + ' · error=' + (d.error || 0),
+      'done率：' + Math.round((d.done_rate || 0) * 100) + '% · 平均字数：' + (d.avg_chars || 0),
+      '告警：' + (((d.alerts || []).length) ? d.alerts.join(',') : '无')
+    ].join('\n');
+  } catch (e) {
+    if (msg) msg.textContent = 'V2 健康失败：' + e.message;
+  }
+}
+
 function bindDgtfAgentSessions() {
   const sel = $('#dgtf-agent-session');
   if (sel) sel.addEventListener('change', function () {
@@ -2406,6 +2423,8 @@ function bindDgtfAgentSessions() {
   if (v2s) v2s.addEventListener('click', showDgtfAgentV2MainStats);
   const v2d = $('#dgtf-agent-v2main-detail');
   if (v2d) v2d.addEventListener('click', showDgtfAgentV2MainDetail);
+  const v2hh = $('#dgtf-agent-v2main-health');
+  if (v2hh) v2hh.addEventListener('click', showDgtfAgentV2MainHealth);
   const nb = $('#dgtf-agent-new-session');
   if (nb) nb.addEventListener('click', function () {
     dgtfAgentSession = '';
