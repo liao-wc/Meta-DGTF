@@ -1,0 +1,14 @@
+{
+ "schema": "meta_dgtf.v2_unified_execution_e2e.v1",
+ "ts": "2026-11-10T09:40:00+08:00",
+ "ok": true,
+ "session_id": "negrep-d7b2ccdf",
+ "execution": {
+  "schema": "meta_dgtf.execution_state.v1",
+  "agent_phases": 16,
+  "trace": 44,
+  "review_repairs": 2
+ },
+ "result": "PASS",
+ "note": "Super-Agent trace 可转为统一 ExecutionState；旧会话无 repair_deltas 属预期。"
+}

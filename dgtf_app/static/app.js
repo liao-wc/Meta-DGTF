@@ -2124,6 +2124,32 @@ function exportDgtfAgentReviews() {
   }
 }
 
+
+async function showDgtfAgentExecution() {
+  const sel = $('#dgtf-agent-session');
+  const sid = (sel && sel.value) || dgtfAgentSession || '';
+  const msg = $('#dgtf-agent-config-msg');
+  if (!sid) { if (msg) msg.textContent = '请先选择一个历史会话'; return; }
+  try {
+    const d = dgtfShellFetch('/api/agent/fullchain/execution?id=' + encodeURIComponent(sid));
+    if (!d || !d.ok) { if (msg) msg.textContent = '统一状态失败：' + JSON.stringify((d && d.error) || d); return; }
+    const ex = d.execution || {};
+    const a = ex.agent || {};
+    const m = ex.mainchain || {};
+    const rv = a.review || {};
+    const lines = ['统一执行状态：' + (ex.run_id || sid),
+      'schema：' + (ex.schema || '-'),
+      'Agent 阶段：' + ((a.phases || []).length) + ' · 事件：' + ((a.events || []).length),
+      '主链层：' + ((m.layers || []).join(' → ') || '-'),
+      '复核：repairs=' + (rv.review_repairs || 0)
+        + ' · deltas=' + JSON.stringify(rv.repair_deltas || []),
+      '统一 trace：' + ((ex.trace || []).length) + ' 条'];
+    if (msg) msg.textContent = lines.join('\n');
+  } catch (e) {
+    if (msg) msg.textContent = '统一状态失败：' + e.message;
+  }
+}
+
 function bindDgtfAgentSessions() {
   const sel = $('#dgtf-agent-session');
   if (sel) sel.addEventListener('change', function () {
@@ -2203,6 +2229,8 @@ function bindDgtfAgentSessions() {
   if (ex) ex.addEventListener('click', exportDgtfAgentReviews);
   const fc = $('#dgtf-agent-fullchain');
   if (fc) fc.addEventListener('click', showDgtfAgentFullchain);
+  const ux = $('#dgtf-agent-execution');
+  if (ux) ux.addEventListener('click', showDgtfAgentExecution);
   const nb = $('#dgtf-agent-new-session');
   if (nb) nb.addEventListener('click', function () {
     dgtfAgentSession = '';
