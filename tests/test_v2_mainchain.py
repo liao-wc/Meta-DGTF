@@ -1,0 +1,63 @@
+# -*- coding: utf-8 -*-
+import tempfile
+import unittest
+from pathlib import Path
+
+from meta_dgtf_agent.v2_mainchain import (SCHEMA, LANES,
+                                          SuperAgentV2MainChain,
+                                          review_is_negative)
+
+
+class V2MainChainTests(unittest.TestCase):
+    def test_run_without_review(self):
+        chain = SuperAgentV2MainChain("测试任务")
+        out = chain.run(lambda lane, ctx: {"output": "L" + lane})
+        self.assertEqual(out["schema"], SCHEMA)
+        self.assertEqual(out["status"], "done")
+        self.assertEqual([x["lane"] for x in out["lanes"]], list(LANES))
+        self.assertIn("L0", out["answer"])
+        self.assertIn("Lall", out["answer"])
+
+    def test_review_repair_pass(self):
+        n = {"i": 0}
+        def review(answer):
+            n["i"] += 1
+            return "复核未通过：答案不完整。" if n["i"] == 1 else "复核通过：任务已完成。"
+        chain = SuperAgentV2MainChain("测试任务")
+        out = chain.run(lambda lane, ctx: {"output": "O" + lane}, review,
+                        lambda a, r: a + "\n补充。")
+        self.assertEqual(out["status"], "done")
+        self.assertEqual(out["review"]["review_repairs"], 1)
+        self.assertTrue(out["review"]["reviews"][-1]["negative"] is False)
+
+    def test_review_limit_blocks(self):
+        chain = SuperAgentV2MainChain("测试任务")
+        out = chain.run(lambda lane, ctx: {"output": "O" + lane},
+                        lambda a: "复核未通过：任务未完成。",
+                        lambda a, r: a + " 补充。")
+        self.assertEqual(out["status"], "blocked")
+        self.assertEqual(out["review"]["review_repairs"], 2)
+
+    def test_persist(self):
+        d = Path(tempfile.mkdtemp())
+        chain = SuperAgentV2MainChain("测试任务")
+        chain.run(lambda lane, ctx: {"output": "O" + lane})
+        p = chain.persist(d / "run.json")
+        self.assertTrue(Path(p).is_file())
+
+    def test_negative_markers(self):
+        self.assertTrue(review_is_negative("复核未通过：任务未完成。"))
+        self.assertFalse(review_is_negative("复核通过：任务已完成。"))
+
+    def test_source_has_no_b_import(self):
+        src = Path(__file__).resolve().parents[1] / "meta_dgtf_agent" / "v2_mainchain.py"
+        for line in src.read_text(encoding="utf-8").splitlines():
+            stripped = line.strip()
+            self.assertFalse(stripped.startswith("import dgtf"),
+                             "must not import DGTF production chain")
+            self.assertFalse(stripped.startswith("from dgtf"),
+                             "must not import DGTF production chain")
+
+
+if __name__ == "__main__":
+    unittest.main()
