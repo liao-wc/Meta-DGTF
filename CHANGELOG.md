@@ -1,3 +1,9 @@
+【App 2.4.89（2026-11-10，PATCH · V2主链LLM诊断）】
+【主题】App 2.4.88 → 2.4.89：LLM 模式诊断。
+【改动】llm_status；errors/error；App 显示。
+【验证】status PASS；错误原因 PASS；App 版本一致性 PASS；E2E 8/8。
+【回滚】移除诊断；缓存串回退 2.4.88。
+
 【App 2.4.88（2026-11-10，PATCH · V2主链 auto）】
 【主题】App 2.4.87 → 2.4.88：V2 主链 auto 回退。
 【改动】run_auto_chain；App 默认 auto；历史 mode。
