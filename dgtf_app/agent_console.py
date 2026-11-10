@@ -435,6 +435,26 @@ def git_overview() -> dict:
         return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
 
 
+def unified_execution(sid: str) -> dict:
+    """Build the shared V2 execution state from a Super-Agent session trace."""
+    import sys
+    raw = str(sid or "").strip()
+    if not raw:
+        return {"ok": False, "error": "empty_session_id"}
+    p = trace_path(raw)
+    if not p.is_file():
+        return {"ok": False, "error": "not_found"}
+    engine_dir = str(ROOT / "dgtf_engine")
+    if engine_dir not in sys.path:
+        sys.path.insert(0, engine_dir)
+    try:
+        from dgtf_v2.agent_state_bridge import build_execution
+        ex = build_execution(p, raw)
+        return {"ok": True, "session_id": raw, "execution": ex}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+
+
 def fullchain_status(app_version: str = "") -> dict:
     """Aggregate App + Agent + V2 engine + state machine + review status."""
     import sys

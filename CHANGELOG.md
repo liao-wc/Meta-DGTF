@@ -1,3 +1,9 @@
+【App 2.4.71（2026-11-10，PATCH · 统一执行状态）】
+【主题】App 2.4.70 → 2.4.71：Agent trace → V2 ExecutionState。
+【改动】execution_state/agent_state_bridge；App 统一状态。
+【验证】execution tests 2 PASS；API PASS；App 版本一致性 PASS；E2E 8/8。
+【回滚】移除按钮/路由；缓存串回退 2.4.70。
+
 【App 2.4.70（2026-11-10，PATCH · 复核导出/健康通知）】
 【主题】App 2.4.69 → 2.4.70：复核 JSON 导出；全链路健康通知。
 【改动】导出复核按钮；health alerts 通知。
