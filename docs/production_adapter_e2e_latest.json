@@ -1,0 +1,17 @@
+{
+ "schema": "meta_dgtf.production_adapter_e2e.v1",
+ "ts": "2026-11-10T10:28:00+08:00",
+ "ok": true,
+ "source": "20261110_053559_前三季度全国地表水ⅠⅢ类水质861.packed.json",
+ "layers": [
+  "0",
+  "1",
+  "both",
+  "all"
+ ],
+ "execution_schema": "meta_dgtf.execution_state.v1",
+ "question": "前三季度全国地表水Ⅰ—Ⅲ类水质86.1%，改善来自哪里？",
+ "stored": "production-20261110_053559_前三季度全国地表水ⅠⅢ类水质861.packed.unified.json",
+ "result": "PASS",
+ "note": "真实生产 packed 产物适配为统一 ExecutionState，未修改生产引擎。"
+}
