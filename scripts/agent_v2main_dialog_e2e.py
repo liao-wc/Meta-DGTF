@@ -47,6 +47,16 @@ try:
         WebDriverWait(d, 20).until(lambda x: "Super-Agent" in x.find_element(By.ID, "dgtf-agent-overview").text)
         ov = d.find_element(By.ID, "dgtf-agent-overview").text
         out["steps"].append({"step": "super_agent_overview", "ok": ("Super-Agent" in ov), "detail": ov[:300]})
+        d.execute_script("document.querySelector('#dgtf-agent-config-btn').click()")
+        WebDriverWait(d, 10).until(lambda x: x.find_elements(By.ID, "dgtf-agent-remote-enabled"))
+        d.execute_script("document.querySelector('#dgtf-agent-remote-enabled').checked=true; document.querySelector('#dgtf-agent-config-save').click()")
+        time.sleep(2)
+        cfg = req("/api/agent/config").get("config") or {}
+        out["steps"].append({"step": "remote_toggle_save", "ok": bool(cfg.get("remote_api_enabled")), "detail": str(cfg.get("remote_api_enabled"))})
+        d.execute_script("document.querySelector('#dgtf-agent-remote-enabled').checked=false; document.querySelector('#dgtf-agent-config-save').click()")
+        time.sleep(2)
+        cfg = req("/api/agent/config").get("config") or {}
+        out["steps"].append({"step": "remote_toggle_restore", "ok": not cfg.get("remote_api_enabled"), "detail": str(cfg.get("remote_api_enabled"))})
         out["ok"] = all(s["ok"] for s in out["steps"])
     finally:
         d.quit()

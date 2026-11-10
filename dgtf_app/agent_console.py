@@ -132,6 +132,8 @@ def save_config(updates: dict) -> dict:
             pass
     if "self_review" in updates:
         cfg["self_review"] = bool(updates.get("self_review"))
+    if "remote_api_enabled" in updates:
+        cfg["remote_api_enabled"] = bool(updates.get("remote_api_enabled"))
     if "thinking" in updates:
         cfg["thinking"] = ("on" if (str(updates.get("thinking") or "off") == "on"
                                      and str(cfg.get("model") or "") == "deepseek-reasoner")
