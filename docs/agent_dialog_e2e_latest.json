@@ -32,6 +32,11 @@
       "detail": "Super-Agent · 四子 Agent + 总控\nSuper-Agent 启动 · v2main · 工作区\n🔧 list_files {\"limit\":20}\n✓ list_files · ['CHANGELOG.md', 'CODE_OF_CONDUCT.md', 'CONTRIBUTING.md', 'LICENSE', 'NOTICE', 'PROJECT_LAYOUT.md', 'PROJECT_MAP.md', 'R\n阶段 layer:0 完成 · V2主链 layer:0 完成，278 字\n🔧 list_files {\"limit\":50}\n✓ list_files · ['CHANGELOG.md', 'CODE_OF_CONDUCT.md', 'CONTRIBUTING.md', 'LICENSE', 'NOTICE', 'PROJECT_LAYOUT.md', 'PROJECT_MAP.md', 'R\n🔧 read_file {\"path\":\"README.md\",\"max_chars\":1200}\n✓ read_file · 文件 README.md 摘录："
     },
     {
+      "step": "mode_persistent",
+      "ok": true,
+      "detail": ""
+    },
+    {
       "step": "config_page_collapsed",
       "ok": true,
       "detail": ""

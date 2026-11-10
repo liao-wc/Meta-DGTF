@@ -2050,8 +2050,8 @@ body.stage-empty main.stage{padding-bottom:20px}
   gap: 8px 10px;
   align-items: center;
   padding: 12px;
-  background: #F7F8FA;
-  border: 1px solid rgba(0,0,0,.08);
+  background: var(--s1);
+  border: 1px solid var(--hair);
   border-radius: 10px;
 }
 #view-agent-config .dsh-agent-cfg .search-wrap,
@@ -2112,3 +2112,45 @@ body.sa-mode .composer{border-color:rgba(94,106,210,.45)}
 body.sa-mode #pill-dgtf-agent{outline:1px solid rgba(94,106,210,.55)}
 #sa-conv-bar .dsh-conv-current{color:#374151;font-weight:600}
 #sa-conv-bar #sa-conv-status{color:#166534;border-color:#BBF7D0;background:#F0FDF4}
+
+/* 配置页只保留配置控件：隐藏运行/工具类按钮 */
+#view-agent-config .dsh-agent-cfg > button:not(#dgtf-agent-config-save):not(#dgtf-agent-mcp-test):not(#dgtf-agent-new-session):not(#dgtf-agent-delete-session) {
+  display: none !important;
+}
+#view-agent-config #dgtf-shell-panel,
+#view-agent-config #dgtf-agent-skill-select,
+#view-agent-config #dgtf-agent-skills-info,
+#view-agent-config #dgtf-agent-notify,
+#view-agent-config #dgtf-agent-stats-export,
+#view-agent-config #dgtf-agent-export-trace,
+#view-agent-config #dgtf-agent-load-trace,
+#view-agent-config #dgtf-agent-resume,
+#view-agent-config #dgtf-agent-caps,
+#view-agent-config #dgtf-agent-git,
+#view-agent-config #dgtf-agent-schedules,
+#view-agent-config #dgtf-agent-shell-live,
+#view-agent-config #dgtf-agent-shell,
+#view-agent-config #dgtf-agent-v2main,
+#view-agent-config #dgtf-agent-v2main-llm,
+#view-agent-config #dgtf-agent-v2main-history,
+#view-agent-config #dgtf-agent-v2main-stats,
+#view-agent-config #dgtf-agent-v2main-detail,
+#view-agent-config #dgtf-agent-v2main-health,
+#view-agent-config #dgtf-agent-v2main-export,
+#view-agent-config #dgtf-agent-v2main-cost,
+#view-agent-config #dgtf-agent-v2main-overview,
+#view-agent-config #dgtf-agent-v2main-trend,
+#view-agent-config #dgtf-agent-v2main-cost-export,
+#view-agent-config #dgtf-agent-v2main-export-all,
+#view-agent-config #dgtf-agent-reviews,
+#view-agent-config #dgtf-agent-export-reviews,
+#view-agent-config #dgtf-agent-fullchain,
+#view-agent-config #dgtf-agent-execution,
+#view-agent-config #dgtf-agent-mainchain,
+#view-agent-config #dgtf-agent-unified-history,
+#view-agent-config #dgtf-agent-production,
+#view-agent-config #dgtf-agent-active,
+#view-agent-config #dgtf-agent-stats { display: none !important; }
+#view-agent-config .mock-pill:has(#dgtf-agent-schedule-unsafe) { display: none !important; }
+#view-agent-config .dsh-agent-cfg { background: var(--s1); border-color: var(--hair); }
+#view-agent-config .dsh-agent-cfg .chip { color: var(--t2); }
