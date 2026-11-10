@@ -1,3 +1,8 @@
+【App 2.6.8（2026-11-10，PATCH · 远程token预算）】
+【主题】App 2.6.7 → 2.6.8：远程token预算。
+【改动】REMOTE_TOKEN_BUDGET 120000；80%告警。
+【验证】App/全检/UI E2E。
+
 【App 2.6.7（2026-11-10，PATCH · 成本告警）】
 【主题】App 2.6.6 → 2.6.7：成本告警。
 【改动】alerts。

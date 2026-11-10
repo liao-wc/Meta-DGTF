@@ -806,12 +806,43 @@ def _remote_runs_1h() -> int:
     return n
 
 
+def _remote_token_budget() -> int:
+    import os as _os
+    try:
+        return max(0, int(_os.getenv("DGTF_V2MAIN_REMOTE_TOKEN_BUDGET", "120000") or 0))
+    except Exception:
+        return 120000
+
+
+def _remote_tokens_24h() -> int:
+    import json as _json
+    import time as _time
+    ledger = ROOT / "runs" / "v2main" / "cost_ledger.jsonl"
+    now = _time.time()
+    n = 0
+    try:
+        for line in (ledger.read_text(encoding="utf-8").splitlines() if ledger.is_file() else []):
+            try:
+                rec = _json.loads(line)
+            except Exception:
+                continue
+            src = str(rec.get("source") or "")
+            if "deepseek" in src and now - float(rec.get("ts") or 0) < 86400:
+                n += int((rec.get("cost") or {}).get("estimated_tokens") or 0)
+    except Exception:
+        pass
+    return n
+
+
 def _remote_allowed() -> bool:
     cap = _remote_daily_cap()
     hcap = _remote_hourly_cap()
     if cap and _remote_runs_24h() >= cap:
         return False
     if hcap and _remote_runs_1h() >= hcap:
+        return False
+    budget = _remote_token_budget()
+    if budget and _remote_tokens_24h() >= budget:
         return False
     return True
 
@@ -1088,6 +1119,8 @@ def v2main_cost() -> dict:
             "remote_hourly_cap": _remote_hourly_cap(),
             "remote_runs_24h": _remote_runs_24h(),
             "remote_daily_cap": _remote_daily_cap(),
+            "remote_tokens_24h": _remote_tokens_24h(),
+            "remote_token_budget": _remote_token_budget(),
             "remote_api_enabled": bool(load_config().get("remote_api_enabled")),
             "remote_remaining": max(0, _remote_daily_cap() - _remote_runs_24h()) if _remote_daily_cap() else -1,
             "fallback_count": int((by_source.get("local_fallback") or {}).get("runs") or 0),
@@ -1096,7 +1129,8 @@ def v2main_cost() -> dict:
             "recent": recent[-10:],
             "alerts": (["remote_disabled"] if not bool(load_config().get("remote_api_enabled")) else []) +
                       (["remote_hourly_near_cap"] if _remote_hourly_cap() and _remote_runs_1h() >= max(1, _remote_hourly_cap() - 1) else []) +
-                      (["remote_daily_near_cap"] if _remote_daily_cap() and _remote_runs_24h() >= max(1, _remote_daily_cap() - 2) else []),
+                      (["remote_daily_near_cap"] if _remote_daily_cap() and _remote_runs_24h() >= max(1, _remote_daily_cap() - 2) else []) +
+                      (["remote_token_near_budget"] if _remote_token_budget() and _remote_tokens_24h() >= int(_remote_token_budget() * 0.8) else []),
             "cache_path": str(cache)}
 
 
