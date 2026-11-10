@@ -279,10 +279,16 @@ def save_session(sid: str, history: list) -> None:
 def list_sessions(limit: int = 20) -> list:
     import json
     rows = []
+    limit = max(1, min(100, int(limit or 20)))
     try:
         if not SESSION_DIR.is_dir():
             return []
-        for p in SESSION_DIR.glob("*.json"):
+        files = sorted(SESSION_DIR.glob("*.json"),
+                       key=lambda x: x.stat().st_mtime, reverse=True)
+        # 只读最新的一小批：会话列表只需要前 N 个有效会话
+        for p in files[:max(40, limit * 5)]:
+            if len(rows) >= limit:
+                break
             try:
                 hist = json.loads(p.read_text(encoding="utf-8"))
                 if not isinstance(hist, list) or not hist:
@@ -298,7 +304,7 @@ def list_sessions(limit: int = 20) -> list:
     except Exception:  # noqa: BLE001
         return []
     rows.sort(key=lambda x: x.get("updated_at") or 0, reverse=True)
-    return rows[:max(1, min(100, int(limit or 20)))]
+    return rows[:limit]
 
 
 def approve_autonomous(key: str, approval_id: str, approve: bool) -> bool:

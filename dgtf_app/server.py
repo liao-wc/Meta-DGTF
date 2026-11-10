@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.8.6"
+APP_VERSION = "2.10.9"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -6378,7 +6378,7 @@ def _v2_shadow_status(limit=0):
 
 
 _HEALTH_CACHE = {"t": 0.0, "val": None}
-_HEALTH_CACHE_TTL = 2.0
+_HEALTH_CACHE_TTL = 5.0
 
 
 def _app_health_cached():
