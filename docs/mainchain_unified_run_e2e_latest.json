@@ -1,0 +1,17 @@
+{
+ "schema": "meta_dgtf.mainchain_unified_run_e2e.v1",
+ "ts": "2026-11-10T10:10:00+08:00",
+ "ok": true,
+ "schema_machine": "meta_dgtf.unified_state_machine.v1",
+ "single": true,
+ "final_status": "done",
+ "layers": [
+  "0",
+  "1",
+  "both",
+  "all"
+ ],
+ "quality": 1.0,
+ "result": "PASS",
+ "note": "V2 主链参考编排器在统一状态机下运行完成（mock 层执行器）。"
+}

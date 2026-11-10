@@ -2154,6 +2154,27 @@ async function showDgtfAgentExecution() {
   }
 }
 
+
+async function runDgtfAgentMainchain() {
+  const msg = $('#dgtf-agent-config-msg');
+  const q = window.prompt('V2 主链测试问题', '检查工作区并给出结论');
+  if (!q) return;
+  try {
+    const d = dgtfShellFetch('/api/agent/fullchain/mainchain?q=' + encodeURIComponent(q));
+    if (!d || !d.ok) { if (msg) msg.textContent = '主链运行失败：' + JSON.stringify((d && d.error) || d); return; }
+    const u = d.unified || {};
+    const ex = u.execution || {};
+    const lines = ['主链运行：' + q,
+      'schema：' + (u.schema || '-') + ' · single=' + !!(u.single_state_machine),
+      'final：' + (u.final_status || '-') + ' · quality=' + (d.quality || 0),
+      '主链层：' + (((ex.mainchain || {}).layers || []).join(' → ') || '-'),
+      'stop：' + (d.stop_reason || '-')];
+    if (msg) msg.textContent = lines.join('\n');
+  } catch (e) {
+    if (msg) msg.textContent = '主链运行失败：' + e.message;
+  }
+}
+
 function bindDgtfAgentSessions() {
   const sel = $('#dgtf-agent-session');
   if (sel) sel.addEventListener('change', function () {
@@ -2235,6 +2256,8 @@ function bindDgtfAgentSessions() {
   if (fc) fc.addEventListener('click', showDgtfAgentFullchain);
   const ux = $('#dgtf-agent-execution');
   if (ux) ux.addEventListener('click', showDgtfAgentExecution);
+  const mc = $('#dgtf-agent-mainchain');
+  if (mc) mc.addEventListener('click', runDgtfAgentMainchain);
   const nb = $('#dgtf-agent-new-session');
   if (nb) nb.addEventListener('click', function () {
     dgtfAgentSession = '';
