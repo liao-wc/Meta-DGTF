@@ -2335,6 +2335,26 @@ async function showDgtfAgentV2MainHealth() {
   }
 }
 
+
+async function exportDgtfAgentV2Main() {
+  const msg = $('#dgtf-agent-config-msg');
+  const rid = window.__lastV2RunId || window.prompt('V2 主链 run_id', '');
+  if (!rid) { if (msg) msg.textContent = '没有可导出的 V2 主链运行'; return; }
+  try {
+    const d = dgtfShellFetch('/api/agent/v2main/detail?id=' + encodeURIComponent(rid));
+    if (!d || !d.ok) { if (msg) msg.textContent = 'V2 导出失败：' + JSON.stringify((d && d.error) || d); return; }
+    const blob = new Blob([JSON.stringify(d, null, 2)], {type: 'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'v2main-' + rid + '.json';
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    if (msg) msg.textContent = '已导出 V2 主链：' + rid;
+  } catch (e) {
+    if (msg) msg.textContent = 'V2 导出失败：' + e.message;
+  }
+}
+
 function bindDgtfAgentSessions() {
   const sel = $('#dgtf-agent-session');
   if (sel) sel.addEventListener('change', function () {
@@ -2434,6 +2454,8 @@ function bindDgtfAgentSessions() {
   if (v2d) v2d.addEventListener('click', showDgtfAgentV2MainDetail);
   const v2hh = $('#dgtf-agent-v2main-health');
   if (v2hh) v2hh.addEventListener('click', showDgtfAgentV2MainHealth);
+  const v2ex = $('#dgtf-agent-v2main-export');
+  if (v2ex) v2ex.addEventListener('click', exportDgtfAgentV2Main);
   const nb = $('#dgtf-agent-new-session');
   if (nb) nb.addEventListener('click', function () {
     dgtfAgentSession = '';
@@ -2823,6 +2845,7 @@ function autoEvent(ev, box, st) {
       box.appendChild(tl);
     } catch (_) {}
     if (ev.run_id) {
+      window.__lastV2RunId = String(ev.run_id);
       autoAdd(box, 'rl-line', 'V2 主链运行：' + String(ev.run_id)
         + ((ev.saved) ? (' · 落盘 ' + String(ev.saved).split('\\').pop()) : ''));
     }
