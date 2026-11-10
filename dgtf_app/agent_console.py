@@ -42,6 +42,7 @@ DEFAULT_CONFIG = {
     "long_term_memory": True,
     "self_feedback": True,
     "answer_llm": True,
+    "autonomy_enabled": True,
     "llm_base_url": "http://127.0.0.1:8773/v1",
     "llm_model": "local",
     "remote_base_url": "https://api.deepseek.com/v1",
@@ -144,6 +145,7 @@ def load_config() -> dict:
     cfg["long_term_memory"] = bool(cfg.get("long_term_memory", True))
     cfg["self_feedback"] = bool(cfg.get("self_feedback", True))
     cfg["answer_llm"] = bool(cfg.get("answer_llm", True))
+    cfg["autonomy_enabled"] = bool(cfg.get("autonomy_enabled", True))
     cfg["llm_base_url"] = str(cfg.get("llm_base_url") or "http://127.0.0.1:8773/v1")
     cfg["llm_model"] = str(cfg.get("llm_model") or "local")
     cfg["remote_base_url"] = str(cfg.get("remote_base_url") or "https://api.deepseek.com/v1")
@@ -195,6 +197,8 @@ def save_config(updates: dict) -> dict:
         cfg["remote_key_env"] = str(updates.get("remote_key_env") or "DEEPSEEK_API_KEY")
     if "llm_model" in updates:
         cfg["llm_model"] = str(updates.get("llm_model") or "local")
+    if "autonomy_enabled" in updates:
+        cfg["autonomy_enabled"] = bool(updates.get("autonomy_enabled"))
     if "answer_llm" in updates:
         cfg["answer_llm"] = bool(updates.get("answer_llm"))
     if "self_feedback" in updates:
@@ -1949,6 +1953,7 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = "", 
            "--long-term-memory" if cfg.get("long_term_memory", True) else "--no-long-term-memory",
            "--self-feedback" if cfg.get("self_feedback", True) else "--no-self-feedback",
            "--answer-llm" if cfg.get("answer_llm", True) else "--no-answer-llm",
+           "--autonomy-enabled" if cfg.get("autonomy_enabled", True) else "--no-autonomy-enabled",
            "--llm-base-url", str(cfg.get("llm_base_url") or "http://127.0.0.1:8773/v1"),
            "--llm-model", str(cfg.get("llm_model") or "local"),
            "--remote-enabled" if cfg.get("remote_api_enabled") else "--no-remote-enabled",

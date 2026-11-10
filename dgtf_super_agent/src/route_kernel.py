@@ -22,6 +22,7 @@ from .layer_pools import PoolBook
 from .dgtf_engine_bridge import engine_prepare, run_engine_bridge
 from .global_memory import GlobalMemory
 from .feedback import FeedbackStore
+from .autonomy import choose_executor, record_decision
 
 
 def _emit_tools(emit, lane, details):
@@ -946,7 +947,9 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                      long_term_memory=True, self_feedback=True,
                      answer_llm=True, llm_base_url="", llm_model="",
                      remote_enabled=False, remote_base_url="",
-                     remote_model="", remote_key_env="DEEPSEEK_API_KEY"):
+                     remote_model="", remote_key_env="DEEPSEEK_API_KEY",
+                     autonomy_enabled=True, prefer_dsh=False,
+                     dsh_available=False):
     """Run a route inside mate_dgtf_super_agent.
 
     Routes:
@@ -963,6 +966,23 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
         requested = "state"
     if requested not in ROUTES:
         requested = "state"
+    _decision = None
+    if bool(autonomy_enabled):
+        try:
+            _decision = choose_executor(
+                task, permission=permission,
+                remote_enabled=bool(remote_enabled),
+                remote_key_env=str(remote_key_env or "DEEPSEEK_API_KEY"),
+                production_enabled=bool(production_engine),
+                advanced_auto=bool(advanced_auto),
+                prefer_dsh=bool(prefer_dsh),
+                dsh_available=bool(dsh_available))
+            record_decision(root, _decision)
+            emit({"type": "text", "text": "自主调度："
+                  + str(_decision.get("executor") or "")
+                  + "（" + "；".join(_decision.get("reasons") or []) + "）"})
+        except Exception:
+            _decision = None
     _direct = _conversation_answer(task)
     if _direct:
         emit({"type": "text", "text": "直接回答：身份/日常问题，跳过四层工具链"})
@@ -982,7 +1002,8 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
         advanced_auto = True
         engine_bridge = True
     if (requested == "state" and bool(production_engine)
-            and _production_intent(task)):
+            and ((_decision or {}).get("executor") == "production"
+                 or _production_intent(task))):
         emit({"type": "text", "text": "按需生产引擎：命中显式深任务"})
         prod = ProductionPolicy(task, root, out_dir, emit).run()
         if prod.get("status") == "done" and prod.get("answer"):
@@ -991,7 +1012,8 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                                       self_feedback=self_feedback)
         emit({"type": "text", "text": "生产引擎未完成，回退统一路由内核"})
     if (requested == "state" and bool(advanced_auto)
-            and _advanced_intent(task)
+            and (((_decision or {}).get("executor") == "advanced")
+                 or _advanced_intent(task))
             and str(permission or "").lower() != "read-only"):
         emit({"type": "text", "text": "高级能力自适应：启用写/浏览器/命令工具"})
         adv = AdvancedPolicy(task, root, out_dir, emit,
@@ -1006,7 +1028,9 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                                       self_feedback=self_feedback)
         emit({"type": "text", "text": "高级能力未完成，回退通用问答"})
     if (requested == "state" and bool(answer_llm)
-            and _general_question(task)):
+            and (((_decision or {}).get("executor") in
+                  ("answer_local", "answer_remote"))
+                 or _general_question(task))):
         emit({"type": "text", "text": "通用问题：Super Agent 选择执行器"})
         _providers = []
         _remote_ok = bool(remote_enabled

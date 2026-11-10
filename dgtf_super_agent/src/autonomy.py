@@ -1,0 +1,120 @@
+"""Autonomous executor selection for the unified Super Agent."""
+from __future__ import annotations
+
+import json
+import os
+import re
+import time
+import urllib.request
+from pathlib import Path
+
+EXECUTORS = ("direct", "production", "advanced", "workspace",
+             "answer_local", "answer_remote", "dsh_current")
+
+_WORKSPACE = ("工作区", "文件", "目录", "项目", "仓库", "代码", "readme",
+              "changelog", "列出", "检查", "扫描", "整理", "目录结构",
+              "顶层文件")
+_ADVANCED = ("创建", "写入", "写文件", "修改", "替换", "编辑", "删除",
+             "移动", "复制", "重命名", "运行", "执行", "命令", "终端",
+             "shell", "python", "浏览器", "打开网页", "访问", "抓取",
+             "爬取", "pdf", "docx", "xlsx", "图片", "音频", "视频",
+             "识别", "转录", "压缩", "解压", "git")
+_PRODUCTION = ("生产引擎", "整跑", "完整dgtf", "完整 dgtf", "深度生产",
+               "生产链整跑", "生产链")
+_REMOTE = ("最新", "新闻", "分析", "比较", "为什么", "如何", "方案",
+           "建议", "研究", "解释", "区别", "趋势", "原因")
+
+
+def local_model_available(base_url="http://127.0.0.1:8773/v1",
+                          timeout=1.2):
+    base = str(base_url or "").rstrip("/")
+    if not base:
+        return False
+    try:
+        with urllib.request.urlopen(base + "/models", timeout=timeout) as r:
+            return r.status < 500
+    except Exception:
+        return False
+
+
+def choose_executor(task, *, permission="read-only", local_available=None,
+                    local_base_url="http://127.0.0.1:8773/v1",
+                    remote_enabled=False, remote_key_env="DEEPSEEK_API_KEY",
+                    production_enabled=True, advanced_auto=True,
+                    prefer_dsh=False, dsh_available=False,
+                    feedback=None):
+    """Choose one executor and explain why. Pure, no side effects."""
+    low = str(task or "").strip().lower()
+    reasons = []
+    feedback = feedback or {}
+
+    def result(name, confidence, note):
+        return {"executor": name, "confidence": round(confidence, 2),
+                "reasons": reasons + [note], "task": str(task or "")[:500],
+                "feedback": {k: v for k, v in feedback.items()
+                             if k in ("state", "fixed", "advanced",
+                                      "production")},
+                "ts": time.time()}
+
+    # identity / arithmetic / greetings
+    if any(k in low for k in ("你是谁", "你叫什么", "你能做什么", "你会什么",
+                              "自我介绍", "你好", "hello", "hi", "嗨",
+                              "谢谢", "再见")):
+        return result("direct", 0.99, "身份/日常问题")
+    if re.search(r"-?\d+(?:\.\d+)?\s*[+\-*/x×÷]\s*-?\d+", task):
+        if any(k in task for k in ("等于", "多少", "=", "计算", "加", "减",
+                                   "乘", "除")):
+            return result("direct", 0.99, "算术直接回答")
+
+    if production_enabled and any(k in low for k in _PRODUCTION):
+        return result("production", 0.95, "显式生产引擎任务")
+    if advanced_auto and str(permission or "").lower() != "read-only" \
+            and any(k in low for k in _ADVANCED):
+        return result("advanced", 0.88, "命中写/浏览器/命令工具意图")
+    if any(k in low for k in _WORKSPACE):
+        return result("workspace", 0.9, "工作区/项目文件任务")
+
+    if prefer_dsh and dsh_available:
+        return result("dsh_current", 0.86, "用户选择当前 DSH 会话")
+    remote_ok = bool(remote_enabled and os.getenv(str(remote_key_env or "")))
+    if remote_ok and (any(k in low for k in _REMOTE) or len(low) >= 80):
+        return result("answer_remote", 0.84, "复杂问题优先远程 API")
+    if local_available is None:
+        local_available = local_model_available(local_base_url)
+    if local_available:
+        return result("answer_local", 0.82, "本地模型可用")
+    if remote_ok:
+        return result("answer_remote", 0.72, "本地不可用，回落远程 API")
+    return result("answer_local", 0.3, "本地不可用，尝试本地并报告错误")
+
+
+def log_path(root):
+    return Path(root) / "runs" / "v2main" / "autonomy_log.json"
+
+
+def record_decision(root, decision):
+    p = log_path(root)
+    try:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        data = []
+        if p.is_file():
+            try:
+                old = json.loads(p.read_text(encoding="utf-8"))
+                data = list(old.get("items") or []) if isinstance(old, dict) else []
+            except Exception:
+                data = []
+        data.append(decision)
+        p.write_text(json.dumps({"items": data[-100:]},
+                                ensure_ascii=False, indent=1),
+                     encoding="utf-8")
+    except Exception:
+        pass
+
+
+def last_decisions(root, limit=20):
+    p = log_path(root)
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+        return list(data.get("items") or [])[-max(1, int(limit or 20)):]
+    except Exception:
+        return []

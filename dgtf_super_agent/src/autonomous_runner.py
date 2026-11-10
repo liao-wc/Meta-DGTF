@@ -76,6 +76,8 @@ def main() -> int:
     ap.add_argument("--no-answer-llm", dest="answer_llm", action="store_false")
     ap.add_argument("--llm-base-url", default="http://127.0.0.1:8773/v1")
     ap.add_argument("--llm-model", default="local")
+    ap.add_argument("--autonomy-enabled", dest="autonomy_enabled", action="store_true", default=True)
+    ap.add_argument("--no-autonomy-enabled", dest="autonomy_enabled", action="store_false")
     ap.add_argument("--remote-enabled", dest="remote_enabled", action="store_true", default=False)
     ap.add_argument("--no-remote-enabled", dest="remote_enabled", action="store_false")
     ap.add_argument("--remote-base-url", default="https://api.deepseek.com/v1")
@@ -129,6 +131,7 @@ def main() -> int:
                 answer_llm=bool(args.answer_llm),
                 llm_base_url=str(args.llm_base_url or ""),
                 llm_model=str(args.llm_model or ""),
+                autonomy_enabled=bool(args.autonomy_enabled),
                 remote_enabled=bool(args.remote_enabled),
                 remote_base_url=str(args.remote_base_url or ""),
                 remote_model=str(args.remote_model or ""),
