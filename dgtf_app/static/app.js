@@ -8029,6 +8029,7 @@ async function refreshAgentAll() {
     await Promise.allSettled(jobs);
     if (msg) msg.textContent = '已刷新 Agent 面板全部库：队列/结果/知识/热点/DSH会话/DSH产物/提案/运行/V2/审计/资料库/联网库/最近跑过';
     updateAgentLibStamps(false);
+    if (typeof showDgtfAgentOverview === 'function') showDgtfAgentOverview();
     agentLogAction('刷新全部库', '队列/结果/知识/DSH会话/产物/提案/资料库/联网库', true);
   } catch (e) {
     if (msg) msg.textContent = '刷新失败：' + e.message;

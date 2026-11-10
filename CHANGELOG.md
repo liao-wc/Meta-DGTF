@@ -1,3 +1,8 @@
+【App 2.7.7（2026-11-10，PATCH · 刷新联动）】
+【主题】App 2.7.6 → 2.7.7：刷新全部联动概览。
+【改动】refreshAgentAll。
+【验证】App/全检/UI E2E。
+
 【App 2.7.6（2026-11-10，PATCH · 质量阈值UI）】
 【主题】App 2.7.5 → 2.7.6：质量阈值UI。
 【改动】quality_threshold 配置/输入。
