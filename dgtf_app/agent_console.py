@@ -41,6 +41,9 @@ DEFAULT_CONFIG = {
     "production_engine_enabled": True,
     "long_term_memory": True,
     "self_feedback": True,
+    "answer_llm": True,
+    "llm_base_url": "http://127.0.0.1:8773/v1",
+    "llm_model": "local",
     "max_steps": 8,
     "max_tool_steps": 6,
     "thinking": "off",
@@ -137,6 +140,9 @@ def load_config() -> dict:
     cfg["production_engine_enabled"] = bool(cfg.get("production_engine_enabled", True))
     cfg["long_term_memory"] = bool(cfg.get("long_term_memory", True))
     cfg["self_feedback"] = bool(cfg.get("self_feedback", True))
+    cfg["answer_llm"] = bool(cfg.get("answer_llm", True))
+    cfg["llm_base_url"] = str(cfg.get("llm_base_url") or "http://127.0.0.1:8773/v1")
+    cfg["llm_model"] = str(cfg.get("llm_model") or "local")
     return cfg
 
 
@@ -173,6 +179,12 @@ def save_config(updates: dict) -> dict:
                            else "off")
     if "long_term_memory" in updates:
         cfg["long_term_memory"] = bool(updates.get("long_term_memory"))
+    if "llm_base_url" in updates:
+        cfg["llm_base_url"] = str(updates.get("llm_base_url") or "http://127.0.0.1:8773/v1")
+    if "llm_model" in updates:
+        cfg["llm_model"] = str(updates.get("llm_model") or "local")
+    if "answer_llm" in updates:
+        cfg["answer_llm"] = bool(updates.get("answer_llm"))
     if "self_feedback" in updates:
         cfg["self_feedback"] = bool(updates.get("self_feedback"))
     if "production_engine_enabled" in updates:
@@ -1924,6 +1936,9 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = "", 
            "--production-engine" if cfg.get("production_engine_enabled", True) else "--no-production-engine",
            "--long-term-memory" if cfg.get("long_term_memory", True) else "--no-long-term-memory",
            "--self-feedback" if cfg.get("self_feedback", True) else "--no-self-feedback",
+           "--answer-llm" if cfg.get("answer_llm", True) else "--no-answer-llm",
+           "--llm-base-url", str(cfg.get("llm_base_url") or "http://127.0.0.1:8773/v1"),
+           "--llm-model", str(cfg.get("llm_model") or "local"),
            "--checkpoint-file", str(CHECKPOINT_DIR / (sid + ".json")),
            "--max-tokens", str(max(0, int(cfg.get("max_tokens") or 0))),
            "--max-wall", str(max(0.0, float(cfg.get("max_wall_seconds") or 0))),

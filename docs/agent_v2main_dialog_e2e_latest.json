@@ -1,14 +1,14 @@
 {
- "ok": false,
+ "ok": true,
  "steps": [
   {
    "step": "v2main_final",
    "ok": true,
-   "detail": "处理过程（已完成，点击展开）\n复制答案\n最终答案\n工作区文件：\nCHANGELOG.md\nCODE_OF_CONDUCT.md\nCONTRIBUTING.md\nLICENSE\nNOTICE\nPROJECT_LAYOUT.md\nPROJECT_MAP.md\nREADME.md\nSECURITY.md\nTHIRD_PARTY_NOTICES.md\n_d.err\n_d.out\n_f.out\n_u.err\n_u.out\ndgtf_config.yaml\nfast_gate.py\nrequirements-local-model.txt\nrequirements-ui.txt\nrequirements.txt\n文件 README.md 摘录：\n# Meta-DGTF-道生三阶模型\n> 仓库状态（2026-11-07）：本仓库已转为私有，不再公开。App 停在 2.4.1，不再公开构建/发版/更新；未来如需公开，只公开独立的 engine-only 仓库和引擎 Release。公开 GitHub Pages / raw / Release 入口已关闭。\n一个单文件四层螺旋推理引擎 + V2 三平面核心 + 本地 Web 工作台：\n修行 / 研究 / 对撞 / 元，跑出可审计、可回放、可融合的产物。\n- 当前版本：V2.4.1（引擎 V2.4.1 / App 2.10.19；本地链路全生命周期守护 + health 读数 + 本地档预设；道生专属模式 + 三体动态计划 + 预算守卫）\n- 生产引擎：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py\n- 发布说明：docs/releases/V2.4.1.md\n- 状态快照：docs/项目状态快照_20261108.md\n- V2 核心：dgtf_engine/dgtf_v2/\n- 人用界面：dgtf_app/（App 2.10.19，DSH Web 端口自愈 + 发送提速 + 读数台 + 本地链路两段守护 + 道生专属模式 + DSH 本对话实时镜像 + 健康读数缓存）\n- 本地链路：dgtf_local_llm/（8772 推理服务，fp32 底座 + CUDA graph 采样/复用）+ scripts/local_model/openai_shim.py（8773 OpenAI 适配层）\n- 融合实现：单引擎内联（Meta-DGTF-V2.4.1.py）；V2.1 外部模块仅作回滚参考\n- 历史清单：dgtf_engine/dgtf_v2/history_manifest.json\n- 版本规范：dgtf_engine/dgtf_v2/NAMING.md\n- 历史归档：元DGTF-V1历史归档-20261023.zip（V1.0 → V1.30.4）\n- App 能力与设计"
+   "detail": "处理过程（已完成，点击展开）\n阶段\n阶段 0 · 观察与展开 …\n阶段 0 完成 · 工作区文件： CHANGELOG.md CODE_OF_CONDUCT.md CONTRIBUTING.md LICENSE NOTICE PROJECT_LAYOUT.md PROJECT_MAP.md README.md SECURITY.md THIRD_PARTY_NOTICES.md _u.err _u.out dgtf_config.yaml fast_gate.py requirements-local-model.txt requirements-ui.txt requirements.txt smoke_test.py _audit_tmp/_ab_review.py _audit_tmp/_ab_test_update.py\n阶段 1 · 研究与取证 …\n阶段 1 完成 · 文件 README.md 摘录： # Meta-DGTF-道生三阶模型 > **仓库状态（2026-11-07）**：本仓库已转为私有，不再公开。App 停在 2.4.1，不再公开构建/发版/更新；未来如需公开，只公开独立的 engine-only 仓库和引擎 Release。公开 GitHub Pages / raw / Release 入口已关闭。 一个**单文件四层螺旋推理引擎** + **V2 三平面核心** + **本地 Web 工作台**： 修行 / 研究 / 对撞 / 元，跑出可审计、可回放、可融合的产物。 - **当前版本**：V2.4.1（引擎 V2.4.1 / App 2.10.19；本地链路全生命周期守护 + health 读数 + 本地档预设；道生专属模式 + 三体动态计划 + 预算守卫） - **生产引擎**：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py - **发布说明**：docs/releases/V2.4.1.md - **状态快照**：docs/项目状态快照_20261108.\n阶段 both · 对撞与裁决 …\n阶段 both 完成 · 关键字检索： {'path': 'CHANGELOG.md', 'line': 2, 'text': '【主题】App 2.10.18 → 2.10.19：Super Agent可取消；历史蓝色样式。'} {'path': 'CHANGELOG.md', 'line': 21, 'text': '【App 2.10.15（2026-11-10，PATCH · Super Agent 全量命名）】'} {'path': 'CHANGELOG.md', 'line': 22, 'text': '【主题】App 2.10.14 → 2.10.15：统一 Super Age"
   },
   {
    "step": "tool_events",
-   "ok": false,
+   "ok": true,
    "detail": ""
   },
   {
@@ -19,7 +19,7 @@
   {
    "step": "super_agent_overview",
    "ok": true,
-   "detail": "Super Agent · Mate-DGTF 灵魂 v1 · App 2.10.19 · 健康 96 good · 模式 state/unknown/llm\n后端：dgtf_super_agent / dry · 本地优先：可用 · 缓存命中率：0%\n节省 tokens：0 · 整运行缓存：154 条 · 来源：local_simple/env/local_fallback/workspace_auto/deterministic\n降级：1 次 · 本地重试：0 次 · 远程24h：0/10\n零模型任务：10 次 · 占比：63% · 缓存复用：1 次\n平均质量：83.6 · 阈值：50 ·"
+   "detail": "Super Agent · Mate-DGTF 灵魂 v1 · App 2.10.19 · 健康 96 good · 模式 state/unknown/llm\n后端：dgtf_super_agent / dry · 本地优先：可用 · 缓存命中率：0%\n节省 tokens：0 · 整运行缓存：156 条 · 来源：local_simple/env/local_fallback/workspace_auto/deterministic\n降级：1 次 · 本地重试：0 次 · 远程24h：0/10\n零模型任务：10 次 · 占比：63% · 缓存复用：1 次\n平均质量：83.6 · 阈值：50 ·"
   },
   {
    "step": "remote_toggle_save",

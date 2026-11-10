@@ -18,7 +18,7 @@ let modeView = {active: '', sa: null, dsh: null};
 let historyView = {sa: false, dsh: false};
 let historyReturn = {sa: null, dsh: null};
 let dgtfAgentSession = '';
-let dgtfAgentCfg = {mode: 'super', model: 'deepseek-flash', thinking: 'off', mcp_config: '', max_tool_steps: 6, self_review: true, backend: 'dgtf_super_agent', permission: 'workspace-write', rounds: 1, outer_rounds: 0, layer_spiral_rounds: 0, layer_retrieval: 'auto', advanced_auto: true, advanced_params_bridge: true, dgtf_engine_bridge: true, all_on_profile: true, production_engine_enabled: true, long_term_memory: true, self_feedback: true, max_steps: 8, max_tokens: 80000, max_wall_seconds: 300, price_cny_per_m: 0};
+let dgtfAgentCfg = {mode: 'super', model: 'deepseek-flash', thinking: 'off', mcp_config: '', max_tool_steps: 6, self_review: true, backend: 'dgtf_super_agent', permission: 'workspace-write', rounds: 1, outer_rounds: 0, layer_spiral_rounds: 0, layer_retrieval: 'auto', advanced_auto: true, advanced_params_bridge: true, dgtf_engine_bridge: true, all_on_profile: true, production_engine_enabled: true, long_term_memory: true, self_feedback: true, answer_llm: true, llm_base_url: 'http://127.0.0.1:8773/v1', llm_model: 'local', max_steps: 8, max_tokens: 80000, max_wall_seconds: 300, price_cny_per_m: 0};
 let dshSession = "";
 let dshCurrent = null;
 let dshAttachTaskId = null;
@@ -1582,6 +1582,9 @@ function fillDgtfAgentConfig() {
   set('#dgtf-agent-tool-steps', dgtfAgentCfg.max_tool_steps || 6);
   const _rv = $('#dgtf-agent-self-review'); if (_rv) _rv.checked = dgtfAgentCfg.self_review !== false;
   const _lt = $('#dgtf-agent-long-term-memory'); if (_lt) _lt.checked = dgtfAgentCfg.long_term_memory !== false;
+  set('#dgtf-agent-llm-base', dgtfAgentCfg.llm_base_url || 'http://127.0.0.1:8773/v1');
+  set('#dgtf-agent-llm-model', dgtfAgentCfg.llm_model || 'local');
+  const _al = $('#dgtf-agent-answer-llm'); if (_al) _al.checked = dgtfAgentCfg.answer_llm !== false;
   const _sf = $('#dgtf-agent-self-feedback'); if (_sf) _sf.checked = dgtfAgentCfg.self_feedback !== false;
   const _pe = $('#dgtf-agent-production-engine'); if (_pe) _pe.checked = dgtfAgentCfg.production_engine_enabled !== false;
   const _ao = $('#dgtf-agent-all-on'); if (_ao) _ao.checked = dgtfAgentCfg.all_on_profile !== false;
@@ -1632,6 +1635,9 @@ async function saveDgtfAgentConfig() {
         production_engine_enabled: !!(($('#dgtf-agent-production-engine') || {}).checked),
         long_term_memory: !!(($('#dgtf-agent-long-term-memory') || {}).checked),
         self_feedback: !!(($('#dgtf-agent-self-feedback') || {}).checked),
+        answer_llm: !!(($('#dgtf-agent-answer-llm') || {}).checked),
+        llm_base_url: val('#dgtf-agent-llm-base') || 'http://127.0.0.1:8773/v1',
+        llm_model: val('#dgtf-agent-llm-model') || 'local',
         max_tokens: Number(val('#dgtf-agent-max-tokens') || 0),
         max_wall_seconds: Number(val('#dgtf-agent-max-wall') || 0),
         price_cny_per_m: Number(val('#dgtf-agent-price') || 0)

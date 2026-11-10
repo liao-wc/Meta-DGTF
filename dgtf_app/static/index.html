@@ -506,6 +506,8 @@
         <section class="sa-sec">
           <div class="sa-sec-h">任务执行</div>
           <div class="sa-grid">
+            <label class="sa-field"><span>本地模型地址</span><input id="dgtf-agent-llm-base" class="pill" placeholder="http://127.0.0.1:8773/v1"></label>
+            <label class="sa-field"><span>本地模型名</span><input id="dgtf-agent-llm-model" class="pill" placeholder="local"></label>
             <label class="sa-field"><span>最大步数</span><input id="dgtf-agent-max-steps" class="pill" type="number" min="1" max="32" value="8"></label>
             <label class="sa-field"><span>工具步数</span><input id="dgtf-agent-tool-steps" class="pill" type="number" min="1" max="20" value="6"></label>
             <label class="sa-field"><span>轮次</span><input id="dgtf-agent-rounds" class="pill" type="number" min="1" max="6" value="1"></label>
@@ -518,6 +520,7 @@
             <label class="sa-check"><input type="checkbox" id="dgtf-agent-production-engine" checked> 生产引擎整跑（仅显式深任务）</label>
             <label class="sa-check"><input type="checkbox" id="dgtf-agent-long-term-memory" checked> 长期跨会话记忆</label>
             <label class="sa-check"><input type="checkbox" id="dgtf-agent-self-feedback" checked> 自反馈学习</label>
+            <label class="sa-check"><input type="checkbox" id="dgtf-agent-answer-llm" checked> 通用问答使用本地模型</label>
             <label class="sa-field"><span>层内检索</span>
               <select id="dgtf-agent-layer-retrieval" class="pill">
                 <option value="auto">auto（按需检索/爬取）</option>

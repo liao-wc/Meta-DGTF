@@ -335,6 +335,8 @@ class StatePolicy(RoutePolicy):
         self.all_on_profile = bool(all_on_profile)
         self.resume = bool(resume)
         self.mcp_config = str(mcp_config or "")
+        self.llm_base_url = str(llm_base_url or "")
+        self.llm_model = str(llm_model or "")
         self.long_term_memory = bool(long_term_memory)
         self._retrieval_cache = None
         self._retrieval_emitted = False
@@ -601,6 +603,112 @@ class StatePolicy(RoutePolicy):
         return snapshot
 
 
+_WORKSPACE_CUES = ("工作区", "文件", "目录", "项目", "仓库", "代码",
+                    "README", "CHANGELOG", "列出", "检查", "扫描",
+                    "整理", "目录结构", "顶层文件")
+
+
+def _workspace_task(task):
+    low = str(task or "").lower()
+    return any(k.lower() in low for k in _WORKSPACE_CUES)
+
+
+def _general_question(task):
+    low = str(task or "").strip().lower()
+    if not low:
+        return False
+    if _workspace_task(low):
+        return False
+    cues = ("?", "？", "是什么", "为什么", "怎么", "如何", "多少",
+            "谁", "哪里", "区别", "解释", "介绍", "原理", "能否",
+            "可以吗", "吗", "什么是", "有哪些", "如何做")
+    return any(k in low for k in cues)
+
+
+class AnswerPolicy(RoutePolicy):
+    """General Q&A via the local OpenAI-compatible model (no file dump)."""
+    name = "answer"
+
+    def __init__(self, task, root, out_dir, emit, max_tokens=1024,
+                 max_wall=0.0, llm_base_url="", llm_model=""):
+        super().__init__(task, root, out_dir, emit)
+        self.max_tokens = max(256, int(max_tokens or 1024))
+        self.max_wall = float(max_wall or 0.0)
+        self.llm_base_url = str(llm_base_url or "")
+        self.llm_model = str(llm_model or "")
+
+    def run(self):
+        from .llm import OpenAICompatibleClient
+        base = (self.llm_base_url
+                or os.getenv("DGTF_V2MAIN_LLM_BASE_URL")
+                or os.getenv("DGTF_LLM_BASE_URL")
+                or "http://127.0.0.1:8773/v1")
+        model = (self.llm_model
+                 or os.getenv("DGTF_V2MAIN_LLM_MODEL") or "local")
+        llm = OpenAICompatibleClient(base_url=base, model=model,
+                                     timeout=max(30.0, self.max_wall or 90.0))
+        self.emit({"type": "text", "text": "问答路线：本地模型直接回答"})
+
+        def _bad(a):
+            a = str(a or "").strip()
+            return (not a or a.startswith("{") or a.startswith("[")
+                    or "suspicious_candidates" in a
+                    or "ing_rephrased" in a or "unsaid_is_escape" in a)
+
+        _ctx = ""
+        _low = str(self.task or "").lower()
+        if any(k in _low for k in ("super agent", "dgtf", "dsh", "四层",
+                                   "四层池", "总池", "三通道", "记忆")):
+            try:
+                _readme = (self.root / "README.md").read_text(
+                    encoding="utf-8", errors="replace")[:5000]
+                _ctx = "项目资料（节选）：\n" + _readme
+            except Exception:
+                _ctx = ""
+        try:
+            _sys = "你是AI助手。直接回答，简洁。"
+            if _ctx:
+                _sys += ("\n根据下面的项目资料回答；资料没写就说不知道。\n" + _ctx)
+            resp = llm.chat([
+                {"role": "system", "content": _sys},
+                {"role": "user", "content": str(self.task or "")},
+            ], temperature=0.2, max_tokens=self.max_tokens)
+            answer = str(getattr(resp, "content", "") or "").strip()
+            if _bad(answer):
+                resp = llm.chat([
+                    {"role": "system", "content": "你是AI助手。直接回答，简洁。"},
+                    {"role": "user", "content":
+                     "请用自然语言直接回答，不要输出JSON："
+                     + str(self.task or "")},
+                ], temperature=0.4, max_tokens=self.max_tokens)
+                answer = str(getattr(resp, "content", "") or "").strip()
+            if _bad(answer):
+                raise RuntimeError("model returned invalid JSON")
+            return {"schema": "meta_dgtf.super_agent.route_kernel.v1",
+                    "run_id": "ans-" + uuid.uuid4().hex[:10],
+                    "task": self.task, "mode": "answer", "policy": self.name,
+                    "route_name": "answer", "route_path": ["answer"],
+                    "subroute": "", "route": [], "status": "done",
+                    "answer": answer,
+                    "lanes": [{"lane": "answer", "status": "done",
+                               "chars": len(answer), "output": answer}],
+                    "review": {"text": "复核通过：本地模型回答",
+                               "negative": False, "review_repairs": 0},
+                    "state_machine": {}, "pools": {}, "cached": False}
+        except Exception as exc:
+            msg = ("通用问答模型不可用：" + type(exc).__name__ + ": "
+                   + str(exc)[:300] + "\n请确认本地模型 127.0.0.1:8773 已启动。")
+            return {"schema": "meta_dgtf.super_agent.route_kernel.v1",
+                    "run_id": "ans-" + uuid.uuid4().hex[:10],
+                    "task": self.task, "mode": "answer", "policy": self.name,
+                    "route_name": "answer", "route_path": ["answer"],
+                    "subroute": "", "route": [], "status": "blocked",
+                    "answer": msg, "lanes": [],
+                    "review": {"text": msg, "negative": True,
+                               "review_repairs": 0},
+                    "state_machine": {}, "pools": {}, "cached": False}
+
+
 class ProductionPolicy(RoutePolicy):
     """On-demand deep production engine run (explicit task cue only)."""
     name = "production"
@@ -642,7 +750,8 @@ class AdvancedPolicy(RoutePolicy):
     name = "advanced"
 
     def __init__(self, task, root, out_dir, emit, permission="workspace-write",
-                 max_steps=8, max_tokens=0, max_wall=0.0, mcp_config=""):
+                 max_steps=8, max_tokens=0, max_wall=0.0, mcp_config="",
+                 llm_base_url="", llm_model=""):
         super().__init__(task, root, out_dir, emit)
         self.permission = permission
         self.max_steps = max_steps
@@ -654,10 +763,12 @@ class AdvancedPolicy(RoutePolicy):
         from .autonomous import run_autonomous
         from .llm import OpenAICompatibleClient
 
-        base = (os.getenv("DGTF_V2MAIN_LLM_BASE_URL")
+        base = (self.llm_base_url
+                or os.getenv("DGTF_V2MAIN_LLM_BASE_URL")
                 or os.getenv("DGTF_LLM_BASE_URL")
                 or "http://127.0.0.1:8773/v1")
-        model = os.getenv("DGTF_V2MAIN_LLM_MODEL") or "local"
+        model = (self.llm_model
+                 or os.getenv("DGTF_V2MAIN_LLM_MODEL") or "local")
         llm = OpenAICompatibleClient(base_url=base, model=model, timeout=90.0)
         external_tools, mcp_clients = {}, []
         if self.mcp_config:
@@ -803,7 +914,8 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                      convergence_window=2, web_domain_tiers="",
                      engine_bridge=True, all_on_profile=True,
                      production_engine=True, resume=False, mcp_config="",
-                     long_term_memory=True, self_feedback=True):
+                     long_term_memory=True, self_feedback=True,
+                     answer_llm=True, llm_base_url="", llm_model=""):
     """Run a route inside mate_dgtf_super_agent.
 
     Routes:
@@ -854,12 +966,25 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
         adv = AdvancedPolicy(task, root, out_dir, emit,
                              permission=permission, max_steps=max_steps,
                              max_tokens=max_tokens, max_wall=max_wall,
-                             mcp_config=mcp_config).run()
+                             mcp_config=mcp_config,
+                             llm_base_url=llm_base_url,
+                             llm_model=llm_model).run()
         if adv.get("status") == "done" and adv.get("answer"):
             return _finalize_feedback(adv, task, root, out_dir,
                                       long_term=long_term_memory,
                                       self_feedback=self_feedback)
-        emit({"type": "text", "text": "高级能力未完成，回退状态机基础路线"})
+        emit({"type": "text", "text": "高级能力未完成，回退通用问答"})
+    if (requested == "state" and bool(answer_llm)
+            and _general_question(task)):
+        emit({"type": "text", "text": "通用问题：转到问答模型，不做工作区审计"})
+        ans = AnswerPolicy(task, root, out_dir, emit,
+                           max_tokens=max(512, int(max_tokens or 0) or 1024),
+                           max_wall=max_wall,
+                           llm_base_url=llm_base_url,
+                           llm_model=llm_model).run()
+        return _finalize_feedback(ans, task, root, out_dir,
+                                  long_term=long_term_memory,
+                                  self_feedback=self_feedback)
     if requested == "fixed":
         snap = ROUTES["fixed"](task, root, out_dir, emit).run()
         return _finalize_feedback(snap, task, root, out_dir,

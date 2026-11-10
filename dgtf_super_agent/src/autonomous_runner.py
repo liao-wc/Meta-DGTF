@@ -72,6 +72,10 @@ def main() -> int:
     ap.add_argument("--no-long-term-memory", dest="long_term_memory", action="store_false")
     ap.add_argument("--self-feedback", dest="self_feedback", action="store_true", default=True)
     ap.add_argument("--no-self-feedback", dest="self_feedback", action="store_false")
+    ap.add_argument("--answer-llm", dest="answer_llm", action="store_true", default=True)
+    ap.add_argument("--no-answer-llm", dest="answer_llm", action="store_false")
+    ap.add_argument("--llm-base-url", default="http://127.0.0.1:8773/v1")
+    ap.add_argument("--llm-model", default="local")
     ap.add_argument("--advanced-auto", dest="advanced_auto", action="store_true", default=True)
     ap.add_argument("--no-advanced-auto", dest="advanced_auto", action="store_false")
     args = ap.parse_args()
@@ -117,6 +121,9 @@ def main() -> int:
                 mcp_config=args.mcp_config,
                 long_term_memory=bool(args.long_term_memory),
                 self_feedback=bool(args.self_feedback),
+                answer_llm=bool(args.answer_llm),
+                llm_base_url=str(args.llm_base_url or ""),
+                llm_model=str(args.llm_model or ""),
                 advanced_auto=bool(args.advanced_auto))
             status = str(snap.get("status") or "done")
             _ans = str(snap.get("answer") or "")
