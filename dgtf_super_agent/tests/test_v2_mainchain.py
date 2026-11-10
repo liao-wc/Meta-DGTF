@@ -52,7 +52,7 @@ class V2MainChainTests(unittest.TestCase):
     def test_workspace_chain(self):
         from dgtf_super_agent.src.v2_chain_runner import run_workspace_chain
         d = Path(tempfile.mkdtemp())
-        (d / "README.md").write_text("Super-Agent workspace", encoding="utf-8")
+        (d / "README.md").write_text("Super Agent workspace", encoding="utf-8")
         (d / "a.txt").write_text("a", encoding="utf-8")
         snap, path = run_workspace_chain("检查工作区", d, d / "runs")
         self.assertEqual(snap["status"], "done")
@@ -131,8 +131,8 @@ class V2MainChainTests(unittest.TestCase):
         from dgtf_super_agent.src.v2_chain_runner import run_workspace_chain
         d = Path(tempfile.mkdtemp())
         (d / "README.md").write_text("TARGET README CONTENT", encoding="utf-8")
-        (d / "notes.txt").write_text("Super-Agent marker", encoding="utf-8")
-        snap, _ = run_workspace_chain("读取 README.md 并搜索 Super-Agent", d, d / "runs")
+        (d / "notes.txt").write_text("Super Agent marker", encoding="utf-8")
+        snap, _ = run_workspace_chain("读取 README.md 并搜索 Super Agent", d, d / "runs")
         self.assertEqual(snap["status"], "done")
         self.assertIn("TARGET README CONTENT", snap["answer"])
 

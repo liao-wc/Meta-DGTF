@@ -1479,7 +1479,7 @@ class WorkspaceTools:
             msg = str(args.get("message") or "").strip()
             if not msg:
                 return {"ok": False, "error": "empty_message"}
-            cmd = ["commit", "-m", msg]
+            cmd = ["-c", "commit.gpgsign=false", "commit", "-m", msg]
         try:
             r = subprocess.run(["git"] + cmd, cwd=str(self.root), capture_output=True,
                                text=True, encoding="utf-8", errors="replace", timeout=60)

@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""Super-Agent V2 standalone main chain.
+"""Super Agent V2 standalone main chain.
 
 This module merges the useful shape of two earlier chains:
-  * Super-Agent orchestration: phases, tool loops, final answer, auto review.
+  * Super Agent orchestration: phases, tool loops, final answer, auto review.
   * DGTF V2 layer chain: 0/1/both/all lanes, closure, budgeted execution.
 
 It deliberately imports NOTHING from dgtf_engine / DGTF-V2 production chain.

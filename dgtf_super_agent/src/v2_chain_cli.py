@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Standalone Super-Agent V2 main-chain demo/CLI (no DGTF production chain)."""
+"""Standalone Super Agent V2 main-chain demo/CLI (no DGTF production chain)."""
 import argparse
 import json
 import sys
@@ -23,7 +23,7 @@ def demo_review(answer):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Super-Agent V2 standalone main chain")
+    ap = argparse.ArgumentParser(description="Super Agent V2 standalone main chain")
     ap.add_argument("task", nargs="?", default="演示任务")
     ap.add_argument("--out", default="runs")
     ap.add_argument("--self-review", action="store_true")

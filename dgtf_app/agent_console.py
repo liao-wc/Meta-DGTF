@@ -551,7 +551,7 @@ def mainchain_unified_run(question: str) -> dict:
 
 
 def unified_state_machine(sid: str) -> dict:
-    """Return one Super-Agent state machine (Agent + main-chain layers)."""
+    """Return one Super Agent state machine (Agent + main-chain layers)."""
     import json
     import sys
     raw = str(sid or "").strip()
@@ -612,7 +612,7 @@ def unified_state_machine(sid: str) -> dict:
 
 
 def unified_execution(sid: str) -> dict:
-    """Build the shared V2 execution state from a Super-Agent session trace."""
+    """Build the shared V2 execution state from a Super Agent session trace."""
     import sys
     raw = str(sid or "").strip()
     if not raw:
@@ -1002,7 +1002,7 @@ def _v2main_remote_retry(task: str):
 
 
 def v2main_run(task: str, mode: str = "auto") -> dict:
-    """Run the standalone Super-Agent V2 main chain on the workspace.
+    """Run the standalone Super Agent V2 main chain on the workspace.
 
     Uses only dgtf_super_agent.src (A). No DGTF-V2 production engine imports.
     """

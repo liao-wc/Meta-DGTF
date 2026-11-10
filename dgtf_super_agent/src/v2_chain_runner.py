@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Run the standalone Super-Agent V2 main chain on a workspace (no DGTF engine)."""
+"""Run the standalone Super Agent V2 main chain on a workspace (no DGTF engine)."""
 import argparse
 import json
 from pathlib import Path
@@ -31,7 +31,7 @@ def run_workspace_chain(task, root=".", out_dir="runs", self_review=True, emit=N
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Super-Agent V2 standalone workspace chain")
+    ap = argparse.ArgumentParser(description="Super Agent V2 standalone workspace chain")
     ap.add_argument("task", nargs="?", default="检查工作区")
     ap.add_argument("--root", default=".")
     ap.add_argument("--out", default="runs")

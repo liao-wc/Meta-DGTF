@@ -1,8 +1,8 @@
-# Super-Agent 成本优化与 App 接入验收（2026-11-10）
+# Super Agent 成本优化与 App 接入验收（2026-11-10）
 
 ## 目标
 
-以最低远程 API 费用打造具备 Mate-DGTF 灵魂的 Super-Agent，并接入 App、改造 Super-Agent 面板。
+以最低远程 API 费用打造具备 Mate-DGTF 灵魂的 Super Agent，并接入 App、改造 Super Agent 面板。
 
 ## 一、远程费用控制（默认 0）
 
@@ -42,8 +42,8 @@
 
 ## 四、App 接入与面板
 
-- 侧边栏：Super-Agent
-- 面板：Super-Agent 配置
+- 侧边栏：Super Agent
+- 面板：Super Agent 配置
 - V2概览、V2成本、V2趋势
 - V2历史、V2详情、V2统计
 - V2健康、V2导出、V2成本导出、V2全导出
@@ -61,7 +61,7 @@
 | v2main UI E2E | PASS |
 | App 版本一致性 | PASS |
 | App | 2.8.8 |
-| Super-Agent | V0.10.59 |
+| Super Agent | V0.10.59 |
 
 ## 六、边界与残余
 

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""Workspace-backed executor/review for the standalone Super-Agent V2 chain.
+"""Workspace-backed executor/review for the standalone Super Agent V2 chain.
 
-Uses only Super-Agent tools (no DGTF production engine imports).
+Uses only Super Agent tools (no DGTF production engine imports).
 """
 import os
 import re
@@ -57,14 +57,14 @@ def make_workspace_executor(root, permission="read-only"):
                          "args": {"path": target, "max_chars": 1200},
                          "ok": True, "summary": str(out)[:120]}]}
         if lane == "both":
-            r = tools.call("search_text", {"pattern": task_search or "Super-Agent", "limit": 10})
+            r = tools.call("search_text", {"pattern": task_search or "Super Agent", "limit": 10})
             out = "关键字检索：\n" + "\n".join(
                 str(x) for x in (r.get("output") or [])[:10])
             return {"output": out, "status": "done",
                     "closure": {"lane": "both"}, "tool_events": 1,
                     "tools": ["search_text"],
                     "tool_details": [{"tool": "search_text",
-                                      "args": {"pattern": task_search or "Super-Agent", "limit": 10},
+                                      "args": {"pattern": task_search or "Super Agent", "limit": 10},
                                       "ok": True, "summary": str(out)[:120]}]}
         r = tools.call("list_files", {"limit": 5})
         out = "收束：共 %d 个顶层文件。" % len(r.get("output") or [])
@@ -92,7 +92,7 @@ _REPAIR_TOKENS = max(200, int(os.getenv("DGTF_V2MAIN_REPAIR_TOKENS", "600") or 8
 
 def make_phase_executor(llm, root, task, emit=None, max_tool_steps=4,
                         permission="workspace-write"):
-    """Wire the existing Super-Agent phase executor into V2 lanes."""
+    """Wire the existing Super Agent phase executor into V2 lanes."""
     from .autonomous import AutonomousPhaseExecutor, WorkspaceTools
     tools = WorkspaceTools(Path(root), permission=permission)
     emit = emit or (lambda ev: None)
@@ -124,7 +124,7 @@ def make_llm_review(llm):
     def review(answer):
         r = llm.chat([
             {"role": "system", "content":
-             with_soul("你是 Super-Agent V2 主链最终复核器。只做复核，不修改答案。"
+             with_soul("你是 Super Agent V2 主链最终复核器。只做复核，不修改答案。"
                        "检查：是否区分 0 未知/1 确定/ing 过程；"
                        "是否显形 & 张力与 (all) 收束；不确定处是否标注未生/待证。"
                        "若缺失关键结构，明确写负向结论。") +
@@ -139,7 +139,7 @@ def make_llm_repair(llm):
     def repair(answer, review_text):
         r = llm.chat([
             {"role": "system", "content":
-             with_soul("你是 Super-Agent V2 主链自动修复器。保持 Mate-DGTF 0-1-ing 结构，"
+             with_soul("你是 Super Agent V2 主链自动修复器。保持 Mate-DGTF 0-1-ing 结构，"
                        "根据复核意见修订答案，") +
              "只输出修订后的答案。"},
             {"role": "user", "content": "原答案：\n%s\n复核：\n%s"

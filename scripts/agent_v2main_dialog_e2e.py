@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Dialog E2E for backend=v2main (standalone Super-Agent V2 chain)."""
+"""Dialog E2E for backend=v2main (standalone Super Agent V2 chain)."""
 import json, ssl, time, urllib.request, http.cookiejar
 from pathlib import Path
 from selenium import webdriver
@@ -39,7 +39,7 @@ try:
                                    or ("自主 Agent 失败" in x.find_element(By.ID, "runlog-body").text))
         time.sleep(2)
         text = d.find_element(By.ID, "runlog-body").text
-        out["steps"].append({"step": "v2main_final", "ok": ("最终答案" in text) and ("Super-Agent" in text), "detail": text[:1200]})
+        out["steps"].append({"step": "v2main_final", "ok": ("最终答案" in text) and ("Super Agent" in text), "detail": text[:1200]})
         out["steps"].append({"step": "tool_events", "ok": ("list_files" in text), "detail": ""})
         try:
             opts = d.execute_script("return Array.from(document.querySelector('#sa-history-select').options).map(o=>o.value).filter(Boolean)")
@@ -54,9 +54,9 @@ try:
         d.execute_script("openSheet('view-agent')")
         WebDriverWait(d, 15).until(lambda x: x.find_elements(By.ID, "dgtf-agent-config-btn"))
         d.execute_script("document.querySelector('#dgtf-agent-config-btn').click()")
-        WebDriverWait(d, 20).until(lambda x: ("Super-Agent" in x.find_element(By.ID, "dgtf-agent-overview").text or "Super Agent" in x.find_element(By.ID, "dgtf-agent-overview").text))
+        WebDriverWait(d, 20).until(lambda x: ("Super Agent" in x.find_element(By.ID, "dgtf-agent-overview").text or "Super Agent" in x.find_element(By.ID, "dgtf-agent-overview").text))
         ov = d.find_element(By.ID, "dgtf-agent-overview").text
-        out["steps"].append({"step": "super_agent_overview", "ok": (("Super-Agent" in ov) or ("Super Agent" in ov)), "detail": ov[:300]})
+        out["steps"].append({"step": "super_agent_overview", "ok": (("Super Agent" in ov) or ("Super Agent" in ov)), "detail": ov[:300]})
         WebDriverWait(d, 10).until(lambda x: x.find_elements(By.ID, "dgtf-agent-remote-enabled"))
         d.execute_script("document.querySelector('#dgtf-agent-remote-enabled').checked=true; document.querySelector('#dgtf-agent-config-save').click()")
         time.sleep(2)
