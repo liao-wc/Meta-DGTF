@@ -92,6 +92,13 @@ class V2MainChainTests(unittest.TestCase):
         self.assertIn("LLM 阶段输出", snap["answer"])
         self.assertTrue(Path(path).is_file())
 
+    def test_lane_error_marks_error(self):
+        chain = SuperAgentV2MainChain("测试任务")
+        out = chain.run(lambda lane, ctx: ({"status": "error", "error": "boom"}
+                                           if lane == "1" else {"output": "O" + lane}))
+        self.assertEqual(out["status"], "error")
+        self.assertTrue(out.get("errors"))
+
     def test_source_has_no_b_import(self):
         src = Path(__file__).resolve().parents[1] / "meta_dgtf_agent" / "v2_mainchain.py"
         for line in src.read_text(encoding="utf-8").splitlines():

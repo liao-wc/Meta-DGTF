@@ -64,9 +64,15 @@ def make_phase_executor(llm, root, task, emit=None, max_tool_steps=4,
                   "任务：%s" % (lane, str(task)[:3000]))
         out = ex._delegate_task({"task": prompt, "max_steps": max_tool_steps},
                                 phase=str(lane))
+        if out and out.get("ok") is False:
+            return {"output": "", "status": "error",
+                    "error": str(out.get("error") or "phase_failed"),
+                    "closure": {"lane": lane},
+                    "tool_events": len(getattr(ex, "evidence", []) or [])}
         text = str((out or {}).get("output") or "").strip()
         return {"output": text,
                 "status": "done" if text else "error",
+                "error": "" if text else "empty_phase_output",
                 "closure": {"lane": lane},
                 "tool_events": len(getattr(ex, "evidence", []) or [])}
 
