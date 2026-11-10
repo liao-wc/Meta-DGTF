@@ -17,6 +17,7 @@ from .v2_chain_tools import make_workspace_executor, structural_review
 from .contracts import StepResult
 from .route_memory import RouteMemory
 from .layer_pools import PoolBook
+from .dgtf_engine_bridge import run_engine_bridge
 
 
 def _emit_tools(emit, lane, details):
@@ -209,7 +210,8 @@ class StatePolicy(RoutePolicy):
                  memory_chars=1200,
                  memory_channels="content,context,self",
                  actions_decompose=True, actions_early_solve=True,
-                 convergence_window=2, web_domain_tiers=""):
+                 convergence_window=2, web_domain_tiers="",
+                 engine_bridge=True):
         super().__init__(task, root, out_dir, emit)
         self.permission = permission
         self.max_steps = max_steps
@@ -233,6 +235,7 @@ class StatePolicy(RoutePolicy):
         self.actions_early_solve = bool(actions_early_solve)
         self.convergence_window = max(1, int(convergence_window or 2))
         self.web_domain_tiers = str(web_domain_tiers or "")
+        self.engine_bridge = bool(engine_bridge)
         self._retrieval_cache = None
         self._retrieval_emitted = False
 
@@ -427,6 +430,18 @@ class StatePolicy(RoutePolicy):
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(json.dumps(snapshot, ensure_ascii=False, indent=1),
                      encoding="utf-8")
+        if self.engine_bridge:
+            try:
+                _lane_map = {str(x.get("lane") or ""): x for x in lanes}
+                _rep = run_engine_bridge(self.task, _lane_map,
+                                         (snapshot.get("pools") or {}).get("pools") or {},
+                                         answer, quality={"score": 100 if status == "done" else 0})
+                snapshot["dgtf_engine"] = _rep
+                self.emit({"type": "text", "text": "DGTF引擎复用："
+                           + ",".join(sorted((_rep.get("modules") or {}).keys()))})
+            except Exception as _exc:
+                snapshot["dgtf_engine"] = {"ok": False,
+                                           "error": "%s: %s" % (type(_exc).__name__, _exc)}
         snapshot["saved"] = str(p)
         if self._memory is not None and status == "done":
             _ctx = "pools=" + json.dumps(_counts, ensure_ascii=False)[:800]
@@ -544,7 +559,8 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                      session_id="", memory_items=10, memory_chars=1200,
                      memory_channels="content,context,self",
                      actions_decompose=True, actions_early_solve=True,
-                     convergence_window=2, web_domain_tiers=""):
+                     convergence_window=2, web_domain_tiers="",
+                     engine_bridge=True):
     """Run a route inside mate_dgtf_super_agent.
 
     Routes:
@@ -592,7 +608,8 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                               actions_decompose=actions_decompose,
                               actions_early_solve=actions_early_solve,
                               convergence_window=convergence_window,
-                              web_domain_tiers=web_domain_tiers)
+                              web_domain_tiers=web_domain_tiers,
+                              engine_bridge=engine_bridge)
     snap = primary.run()
     reason = _fixed_subroute_reason(task, snap)
     if reason and (fallback or reason == "explicit_fixed_route"):

@@ -61,6 +61,8 @@ def main() -> int:
     ap.add_argument("--no-actions-early-solve", dest="actions_early_solve", action="store_false")
     ap.add_argument("--convergence-window", type=int, default=2)
     ap.add_argument("--web-domain-tiers", default="")
+    ap.add_argument("--dgtf-engine-bridge", dest="dgtf_engine_bridge", action="store_true", default=True)
+    ap.add_argument("--no-dgtf-engine-bridge", dest="dgtf_engine_bridge", action="store_false")
     ap.add_argument("--advanced-auto", dest="advanced_auto", action="store_true", default=True)
     ap.add_argument("--no-advanced-auto", dest="advanced_auto", action="store_false")
     args = ap.parse_args()
@@ -99,6 +101,7 @@ def main() -> int:
                 actions_early_solve=bool(args.actions_early_solve),
                 convergence_window=max(1, int(args.convergence_window or 2)),
                 web_domain_tiers=args.web_domain_tiers,
+                engine_bridge=bool(args.dgtf_engine_bridge),
                 advanced_auto=bool(args.advanced_auto))
             status = str(snap.get("status") or "done")
             emit({"type": "final", "text": str(snap.get("answer") or ""),

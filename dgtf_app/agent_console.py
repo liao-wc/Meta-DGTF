@@ -36,6 +36,7 @@ DEFAULT_CONFIG = {
     "layer_retrieval": "auto",
     "advanced_auto": True,
     "advanced_params_bridge": True,
+    "dgtf_engine_bridge": True,
     "max_steps": 8,
     "max_tool_steps": 6,
     "thinking": "off",
@@ -127,6 +128,7 @@ def load_config() -> dict:
     cfg["layer_retrieval"] = _ret if _ret in ("off", "local", "auto") else "auto"
     cfg["advanced_auto"] = bool(cfg.get("advanced_auto", True))
     cfg["advanced_params_bridge"] = bool(cfg.get("advanced_params_bridge", True))
+    cfg["dgtf_engine_bridge"] = bool(cfg.get("dgtf_engine_bridge", True))
     return cfg
 
 
@@ -161,6 +163,8 @@ def save_config(updates: dict) -> dict:
         cfg["thinking"] = ("on" if (str(updates.get("thinking") or "off") == "on"
                                      and str(cfg.get("model") or "") == "deepseek-reasoner")
                            else "off")
+    if "dgtf_engine_bridge" in updates:
+        cfg["dgtf_engine_bridge"] = bool(updates.get("dgtf_engine_bridge"))
     if "advanced_params_bridge" in updates:
         cfg["advanced_params_bridge"] = bool(updates.get("advanced_params_bridge"))
     if "advanced_auto" in updates:
@@ -1899,6 +1903,7 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = "", 
            "--convergence-window", str(int(_bridge.get("convergence_window") or 2)),
            "--web-domain-tiers", str(_bridge.get("web_domain_tiers") or ""),
            "--advanced-auto" if (cfg.get("advanced_auto", True) or _bridge.get("advanced_auto")) else "--no-advanced-auto",
+           "--dgtf-engine-bridge" if cfg.get("dgtf_engine_bridge", True) else "--no-dgtf-engine-bridge",
            "--checkpoint-file", str(CHECKPOINT_DIR / (sid + ".json")),
            "--max-tokens", str(max(0, int(cfg.get("max_tokens") or 0))),
            "--max-wall", str(max(0.0, float(cfg.get("max_wall_seconds") or 0))),
