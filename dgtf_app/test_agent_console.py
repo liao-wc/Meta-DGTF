@@ -12,6 +12,11 @@ from agent_console import (build_history_payload, cancel_autonomous, health,
 
 
 class TestAgentConsole(unittest.TestCase):
+    def test_v2main_remote_route(self):
+        import agent_console as ac
+        self.assertFalse(ac._needs_remote_llm("只回答 ok"))
+        self.assertTrue(ac._needs_remote_llm("请深度研究并给出论证报告"))
+        self.assertTrue(ac._needs_remote_llm("长" * 400))
     def test_health(self):
         h = health()
         self.assertTrue(h["ok"])

@@ -737,15 +737,28 @@ def _local_llm_available() -> bool:
         return False
 
 
-def _v2main_llm_target() -> tuple[str, str, str]:
+def _needs_remote_llm(task: str) -> bool:
+    q = str(task or "")
+    if len(q) >= 300:
+        return True
+    keys = ("深度", "研究", "论证", "报告", "方案", "代码", "调试", "证明",
+            "数学", "分析", "对比", "规划", "为什么", "设计", "架构", "多步")
+    return any(k in q for k in keys)
+
+
+def _v2main_llm_target(task: str = "") -> tuple[str, str, str]:
     import os as _os
     base = _os.getenv("DGTF_V2MAIN_LLM_BASE_URL") or ""
     model = _os.getenv("DGTF_V2MAIN_LLM_MODEL") or ""
     if base and model:
         return base, model, "env"
     prefer_local = str(_os.getenv("DGTF_V2MAIN_LOCAL_FIRST", "1")) != "0"
-    if prefer_local and _local_llm_available():
-        return "http://127.0.0.1:8773/v1", "local", "local"
+    if prefer_local and _local_llm_available() and not _needs_remote_llm(task):
+        return "http://127.0.0.1:8773/v1", "local", "local_simple"
+    if prefer_local and _local_llm_available() and _needs_remote_llm(task):
+        if _os.getenv("DEEPSEEK_API_KEY"):
+            return "https://api.deepseek.com/v1", "deepseek-chat", "deepseek_complex"
+        return "http://127.0.0.1:8773/v1", "local", "local_complex"
     base = _os.getenv("DGTF_BASE_URL") or "https://api.deepseek.com/v1"
     model = "deepseek-chat" if _os.getenv("DEEPSEEK_API_KEY") else "local"
     return base, model, "deepseek" if _os.getenv("DEEPSEEK_API_KEY") else "fallback"
@@ -769,7 +782,7 @@ def v2main_run(task: str, mode: str = "auto") -> dict:
             import os as _os
             from dgtf_super_agent.src.llm import OpenAICompatibleClient as _LLM
             from dgtf_super_agent.src.v2_chain_runner import run_auto_chain
-            _base, _model, _llm_source = _v2main_llm_target()
+            _base, _model, _llm_source = _v2main_llm_target(q)
             _budget = int(_os.getenv("DGTF_V2MAIN_BUDGET_TOKENS", "30000") or 0)
             snap, path = run_auto_chain(q, ROOT, ROOT / "runs" / "v2main",
                                         llm=_LLM(base_url=_base, model=_model),
@@ -778,7 +791,7 @@ def v2main_run(task: str, mode: str = "auto") -> dict:
             import os as _os
             from dgtf_super_agent.src.llm import OpenAICompatibleClient
             from dgtf_super_agent.src.v2_chain_runner import run_llm_chain
-            _base, _model, _llm_source = _v2main_llm_target()
+            _base, _model, _llm_source = _v2main_llm_target(q)
             _llm = OpenAICompatibleClient(base_url=_base, model=_model)
             _budget = int(_os.getenv("DGTF_V2MAIN_BUDGET_TOKENS", "30000") or 0)
             snap, path = run_llm_chain(q, ROOT, ROOT / "runs" / "v2main",

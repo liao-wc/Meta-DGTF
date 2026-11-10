@@ -1,3 +1,9 @@
+【App 2.5.4（2026-11-10，PATCH · 质量路由）】
+【主题】App 2.5.3 → 2.5.4：简单任务本地、复杂任务远程。
+【改动】_needs_remote_llm；llm_source。
+【验证】App 10 PASS；全检/UI E2E。
+【回滚】DGTF_V2MAIN_LOCAL_FIRST=0；回退2.5.3。
+
 【App 2.5.3（2026-11-10，PATCH · 整运行缓存）】
 【主题】App 2.5.2 → 2.5.3：整运行缓存 + token 预算。
 【改动】RunCache；cached；预算。
