@@ -10705,6 +10705,50 @@ class Handler(BaseHTTPRequestHandler):
                         _cfg[_k] = _payload[_k]
                 _sid = str(_payload.get("session_id") or "")
                 self._stream_open()
+                if str(_cfg.get("backend") or "") == "dsh_current":
+                    try:
+                        import time as _time
+                        _before = int(_dsh_current_messages(limit=1).get("as_of") or 0)
+                        _started = _dsh_current_prompt(_task)
+                        self._stream_write({"type": "start", "task": _task,
+                            "backend": "dsh_current", "model": "DSH current session",
+                            "permission": "current-session",
+                            "root": str(Path(__file__).resolve().parent.parent)})
+                        self._stream_write({"type": "text",
+                            "text": str(_started.get("text") or "已交给当前 DSH 会话")})
+                        _deadline = _time.time() + max(60.0, float(_cfg.get("max_wall_seconds") or 300))
+                        _last = ""
+                        while _time.time() < _deadline:
+                            _now = _dsh_current_messages(limit=200)
+                            for _m in (_now.get("messages") or []):
+                                try:
+                                    if int(_m.get("seq") or 0) <= _before:
+                                        continue
+                                except Exception:
+                                    continue
+                                if str(_m.get("role") or "") == "assistant":
+                                    _txt = str(_m.get("text") or "").strip()
+                                    if _txt:
+                                        _last = _txt
+                            if _last and not bool(_now.get("running")):
+                                break
+                            _time.sleep(0.7)
+                        if not _last:
+                            raise RuntimeError("DSH 当前会话在超时内没有返回")
+                        for _i in range(0, len(_last), 12):
+                            self._stream_write({"type": "delta", "text": _last[_i:_i + 12]})
+                            _time.sleep(0.004)
+                        self._stream_write({"type": "final", "text": _last,
+                                            "status": "done",
+                                            "stop_reason": "dsh_current_done"})
+                        self._stream_write({"type": "done", "ok": True,
+                                            "status": "done", "backend": "dsh_current"})
+                    except Exception as _exc:
+                        self._stream_write({"type": "error",
+                                            "error": "%s: %s" % (type(_exc).__name__, _exc)})
+                        self._stream_write({"type": "done", "ok": False,
+                                            "status": "error", "backend": "dsh_current"})
+                    return
                 try:
                     for _ev in _agent_stream(_task, _cfg, _sid,
                                             bool(_payload.get("resume"))):

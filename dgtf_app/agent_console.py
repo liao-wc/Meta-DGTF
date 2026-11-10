@@ -98,7 +98,7 @@ def load_config() -> dict:
         if CONFIG_PATH.is_file():
             raw = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
             if isinstance(raw, dict):
-                if str(raw.get("backend") or "") not in ("dry", "dgtf_super_agent"):
+                if str(raw.get("backend") or "") not in ("dry", "dgtf_super_agent", "dsh_current"):
                     raw["backend"] = "dgtf_super_agent"
                 raw["unified_migrated"] = True
                 if not raw.get("spiral_auto_migrated"):
