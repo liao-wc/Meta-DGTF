@@ -2321,6 +2321,15 @@ async function showDgtfAgentV2MainHealth() {
       'done率：' + Math.round((d.done_rate || 0) * 100) + '% · 平均字数：' + (d.avg_chars || 0),
       '告警：' + (((d.alerts || []).length) ? d.alerts.join(',') : '无')
     ].join('\n');
+    if ((d.alerts || []).length && typeof Notification !== 'undefined'
+        && Notification.permission === 'granted') {
+      const key = String(d.score) + ':' + d.alerts.join(',');
+      if (window.__lastV2HealthAlert !== key) {
+        window.__lastV2HealthAlert = key;
+        try { new Notification('V2 主链健康告警',
+          {body: String(d.score) + ' ' + String(d.grade || '') + ' · ' + d.alerts.join(',')}); } catch (_) {}
+      }
+    }
   } catch (e) {
     if (msg) msg.textContent = 'V2 健康失败：' + e.message;
   }
