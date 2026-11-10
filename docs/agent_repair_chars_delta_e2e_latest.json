@@ -1,0 +1,23 @@
+{
+ "schema": "meta_dgtf_agent.repair_chars_delta_e2e.v1",
+ "ts": "2026-11-10T09:14:00+08:00",
+ "session_id": "delta-4a699d9d",
+ "status": "blocked",
+ "review_repairs": 2,
+ "repairs": [
+  {
+   "attempt": 1,
+   "before_chars": 1357,
+   "chars": 2153,
+   "delta": 796
+  },
+  {
+   "attempt": 2,
+   "before_chars": 2153,
+   "chars": 2113,
+   "delta": -40
+  }
+ ],
+ "result": "PASS",
+ "note": "真实 v2：第1次修复增加796字，第2次减少40字，仍负向，正确 blocked；修复前后字数可用于质量评估。"
+}
