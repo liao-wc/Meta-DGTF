@@ -38,6 +38,7 @@ DEFAULT_CONFIG = {
     "max_tokens": 80000,
     "max_wall_seconds": 300,
     "price_cny_per_m": 0.0,
+    "v2main_migrated": True,
 }
 
 
@@ -79,6 +80,14 @@ def load_config() -> dict:
         if CONFIG_PATH.is_file():
             raw = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
             if isinstance(raw, dict):
+                if not raw.get("v2main_migrated"):
+                    raw["backend"] = "v2main"
+                    raw["v2main_migrated"] = True
+                    try:
+                        CONFIG_PATH.write_text(json.dumps(raw, ensure_ascii=False, indent=2),
+                                               encoding="utf-8")
+                    except Exception:
+                        pass
                 cfg.update(raw)
     except Exception:  # noqa: BLE001
         pass
