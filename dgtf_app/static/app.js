@@ -13,6 +13,7 @@ let dgtfAgentBusy = false;
 let dgtfAgentStreaming = false;
 let dgtfAgentRunId = '';
 let dgtfAgentLastTask = '';
+let dgtfAgentHasUI = false;
 let dgtfAgentSession = '';
 let dgtfAgentCfg = {mode: 'super', model: 'deepseek-flash', thinking: 'off', mcp_config: '', max_tool_steps: 6, self_review: true, backend: 'dry', permission: 'workspace-write', rounds: 1, max_steps: 8, max_tokens: 80000, max_wall_seconds: 300, price_cny_per_m: 0};
 let dshSession = "";
@@ -1721,6 +1722,7 @@ async function loadDgtfAgentTrace(sidArg) {
       return;
     }
     dgtfAgentViewActive = true;
+    dgtfAgentHasUI = true;
     const box = $('#runlog'), body = $('#runlog-body');
     if (!box || !body) return;
     box.classList.remove('hidden', 'fading');
@@ -3101,11 +3103,32 @@ async function elicitateDgtfAgent(st, elicitId, action, content, row) {
 
 async function startAutonomousRun(question, cfg, resume) {
   dgtfAgentLastTask = String(question || '');
-  showDgtfAgentShell(question);
   const body = $('#runlog-body');
   if (!body) return;
-  body.innerHTML = '<div class="rl-lane rl-boot"><div class="rl-lane-head">Super Agent · 四子 Agent + 总控</div><div id="auto-events"></div></div>';
-  const box = document.getElementById('auto-events');
+  const rl = $('#runlog');
+  const _continue = !!(dgtfAgentMode && dgtfAgentHasUI && rl && !rl.classList.contains('hidden')
+                      && body.children.length && !resume);
+  let box = null;
+  if (_continue) {
+    const lane = document.createElement('div');
+    lane.className = 'rl-lane';
+    const qline = document.createElement('div');
+    qline.className = 'rl-round';
+    qline.textContent = '你：' + String(question || '');
+    lane.appendChild(qline);
+    const ev = document.createElement('div');
+    ev.id = 'auto-events-' + Date.now().toString(36);
+    lane.appendChild(ev);
+    body.appendChild(lane);
+    box = ev;
+    body.scrollTop = body.scrollHeight;
+    dgtfAgentViewActive = true;
+  } else {
+    showDgtfAgentShell(question);
+    body.innerHTML = '<div class="rl-lane rl-boot"><div class="rl-lane-head">Super Agent · 四子 Agent + 总控</div><div id="auto-events"></div></div>';
+    box = document.getElementById('auto-events');
+  }
+  dgtfAgentHasUI = true;
   const st = {tools: 0, tokens: 0, calls: 0, final: '', status: 'running',
               done: false, error: '', sessionId: '', runId: '', toolLog: []};
   const meta = $('#rl-meta');
@@ -3575,7 +3598,9 @@ function stopWhisper() {
 
 
 function setDgtfAgentMode(on) {
+  const _was = dgtfAgentMode;
   dgtfAgentMode = !!on;
+  if (!dgtfAgentMode || !_was) dgtfAgentHasUI = false;
   const p = $('#pill-dgtf-agent');
   if (p) p.classList.toggle('on', dgtfAgentMode);
   const hwrap = $('#sa-history-wrap');
@@ -3584,7 +3609,7 @@ function setDgtfAgentMode(on) {
 
   const q = $('#question');
   if (dgtfAgentMode) {
-    if (dshMode) toggleDshMode(false);
+    if (dshMode) toggleDshMode(false, true);
     agentTaskMode = false;
     if (q) applyPlaceholder('Super Agent：输入问题后按回车/发送键运行（结果展开在当前对话页）', false);
   } else if (!dshMode) {
@@ -3592,10 +3617,11 @@ function setDgtfAgentMode(on) {
   }
 }
 
-function toggleDshMode(on) {
+function toggleDshMode(on, silent) {
   if (on) {
     dgtfAgentViewActive = false;
     dgtfAgentMode = false;
+    dgtfAgentHasUI = false;
     const p = document.querySelector('#pill-dgtf-agent');
     if (p) p.classList.remove('on');
     const hw = document.querySelector('#sa-history-wrap');
@@ -3630,7 +3656,7 @@ function toggleDshMode(on) {
     const elapsed = document.querySelector('#dsh-elapsed');
     if (elapsed) elapsed.classList.add('hidden');
     dshViewActive = false;
-    renderTasks();
+    if (!silent) renderTasks();
   }
 }
 const DSH_CONV_KEY = 'dgtf_dsh_current_conv';
@@ -9719,12 +9745,12 @@ initDgtfAgentConfig();
   if (_agentAuto) _agentAuto.addEventListener('click', () => autoAgent('full'));
   const _dshPill = $('#pill-dsh');
   if (_dshPill) _dshPill.addEventListener('click', () => {
-    if (dshMode) toggleDshMode(false);
-    else toggleDshMode(true);
+    toggleDshMode(!dshMode, true);
   });
   const _dgtfPill = $('#pill-dgtf-agent');
   if (_dgtfPill) _dgtfPill.addEventListener('click', () => {
-    setDgtfAgentMode(!dgtfAgentMode);
+    if (!dgtfAgentMode) setDgtfAgentMode(true);
+    else showSaHistoryOptions();
   });
   const _dshNew = $('#dsh-new-session');
   if (_dshNew) _dshNew.addEventListener('click', () => {

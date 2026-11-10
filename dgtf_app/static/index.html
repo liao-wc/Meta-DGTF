@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.17">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.17">
-<link rel="stylesheet" href="/static/style.css?v=2.10.17">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.18">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.18">
+<link rel="stylesheet" href="/static/style.css?v=2.10.18">
 </head>
 <body class="stage-empty">
 
@@ -37,11 +37,6 @@
 </div>
 
 <div class="corner-actions right">
-  <span id="sa-history-wrap" class="sa-history-corner hidden">
-    <select id="sa-history-select" class="pill dsh-sel" data-tip="选择即载入 Super Agent 历史会话">
-      <option value="">载入历史会话</option>
-    </select>
-  </span>
   <button id="close-service-btn" class="icon-btn close-service" data-tip="电源：关机 / 重启" aria-label="电源">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path d="M12 3v8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
@@ -591,6 +586,11 @@
       <span class="rl-head-c"><span id="rl-question"></span><span id="rl-meta" class="rl-meta"></span></span>
       <span class="rl-head-r">
         <span id="dsh-elapsed" class="dsh-elapsed hidden"></span><span id="rl-files" class="rl-files"></span>
+        <span id="sa-history-wrap" class="hidden">
+          <select id="sa-history-select" class="pill dsh-sel" data-tip="选择即载入 Super Agent 历史会话">
+            <option value="">载入历史会话</option>
+          </select>
+        </span>
       </span>
     </div>
     <div id="dsh-conv-bar" class="dsh-conv-bar hidden">
@@ -732,6 +732,6 @@
 
 
 
-<script src="/static/app.js?v=2.10.17"></script>
+<script src="/static/app.js?v=2.10.18"></script>
 </body>
 </html>
