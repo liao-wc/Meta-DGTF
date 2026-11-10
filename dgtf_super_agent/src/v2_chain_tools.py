@@ -84,10 +84,10 @@ def structural_review(answer: str) -> str:
     return "复核未通过：缺少工作区文件或收束输出。"
 
 
-_TASK_CHARS = max(500, int(os.getenv("DGTF_V2MAIN_TASK_CHARS", "2400") or 2400))
-_ANSWER_CHARS = max(1000, int(os.getenv("DGTF_V2MAIN_ANSWER_CHARS", "4000") or 4000))
-_REVIEW_TOKENS = max(100, int(os.getenv("DGTF_V2MAIN_REVIEW_TOKENS", "350") or 350))
-_REPAIR_TOKENS = max(200, int(os.getenv("DGTF_V2MAIN_REPAIR_TOKENS", "800") or 800))
+_TASK_CHARS = max(500, int(os.getenv("DGTF_V2MAIN_TASK_CHARS", "2000") or 2400))
+_ANSWER_CHARS = max(1000, int(os.getenv("DGTF_V2MAIN_ANSWER_CHARS", "3000") or 4000))
+_REVIEW_TOKENS = max(100, int(os.getenv("DGTF_V2MAIN_REVIEW_TOKENS", "300") or 350))
+_REPAIR_TOKENS = max(200, int(os.getenv("DGTF_V2MAIN_REPAIR_TOKENS", "600") or 800))
 
 
 def make_phase_executor(llm, root, task, emit=None, max_tool_steps=4,
