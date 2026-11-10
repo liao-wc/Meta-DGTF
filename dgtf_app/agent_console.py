@@ -690,6 +690,33 @@ def fullchain_status(app_version: str = "") -> dict:
             "chain": ["app", "agent", "v2_engine", "review"]}
 
 
+def _load_v2main_env() -> dict:
+    """Load LLM credentials from the main project's .env without printing them."""
+    import os
+    p = ROOT / ".env"
+    loaded = {}
+    if p.is_file():
+        for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+            s = line.strip()
+            if not s or s.startswith("#") or "=" not in s:
+                continue
+            k, v = s.split("=", 1)
+            k = k.strip()
+            v = v.strip().strip('"').strip("'")
+            if k and v and k not in os.environ:
+                os.environ[k] = v
+                loaded[k] = True
+    _sa = str(os.getenv("Super-Agent_API_KEY") or "").strip()
+    _dgtf = str(os.getenv("DGTF_API_KEY") or "").strip()
+    if _sa:
+        os.environ["DEEPSEEK_API_KEY"] = _sa
+        loaded["DEEPSEEK_API_KEY"] = "Super-Agent_API_KEY"
+    elif _dgtf and not os.getenv("DEEPSEEK_API_KEY"):
+        os.environ["DEEPSEEK_API_KEY"] = _dgtf
+        loaded["DEEPSEEK_API_KEY"] = "DGTF_API_KEY"
+    return loaded
+
+
 def v2main_run(task: str, mode: str = "auto") -> dict:
     """Run the standalone Super-Agent V2 main chain on the workspace.
 
@@ -702,13 +729,35 @@ def v2main_run(task: str, mode: str = "auto") -> dict:
         import sys
         if str(ROOT) not in sys.path:
             sys.path.insert(0, str(ROOT))
+        _load_v2main_env()
         mm = str(mode or "auto")
         if mm == "auto":
+            import os as _os
+            from meta_dgtf_agent.llm import OpenAICompatibleClient as _LLM
             from meta_dgtf_agent.v2_chain_runner import run_auto_chain
-            snap, path = run_auto_chain(q, ROOT, ROOT / "runs" / "v2main")
+            _base = (_os.getenv("DGTF_V2MAIN_LLM_BASE_URL")
+                     or _os.getenv("DGTF_BASE_URL")
+                     or ("https://api.deepseek.com/v1"
+                         if _os.getenv("DEEPSEEK_API_KEY")
+                         else "http://127.0.0.1:8773/v1"))
+            _model = (_os.getenv("DGTF_V2MAIN_LLM_MODEL")
+                      or ("deepseek-chat" if _os.getenv("DEEPSEEK_API_KEY") else "local"))
+            snap, path = run_auto_chain(q, ROOT, ROOT / "runs" / "v2main",
+                                        llm=_LLM(base_url=_base, model=_model))
         elif mm == "llm":
+            import os as _os
+            from meta_dgtf_agent.llm import OpenAICompatibleClient
             from meta_dgtf_agent.v2_chain_runner import run_llm_chain
-            snap, path = run_llm_chain(q, ROOT, ROOT / "runs" / "v2main")
+            _base = (_os.getenv("DGTF_V2MAIN_LLM_BASE_URL")
+                     or _os.getenv("DGTF_BASE_URL")
+                     or ("https://api.deepseek.com/v1"
+                         if _os.getenv("DEEPSEEK_API_KEY")
+                         else "http://127.0.0.1:8773/v1"))
+            _model = (_os.getenv("DGTF_V2MAIN_LLM_MODEL")
+                      or ("deepseek-chat" if _os.getenv("DEEPSEEK_API_KEY") else "local"))
+            _llm = OpenAICompatibleClient(base_url=_base, model=_model)
+            snap, path = run_llm_chain(q, ROOT, ROOT / "runs" / "v2main",
+                                       llm=_llm, max_tool_steps=2)
         else:
             from meta_dgtf_agent.v2_chain_runner import run_workspace_chain
             snap, path = run_workspace_chain(q, ROOT, ROOT / "runs" / "v2main")
@@ -761,15 +810,27 @@ def v2main_llm_status() -> dict:
     """Report whether the standalone V2 chain can use a real LLM."""
     import os
     import sys
+    _load_v2main_env()
     key = str(os.getenv("DEEPSEEK_API_KEY") or "").strip()
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
     from meta_dgtf_agent.llm import OpenAICompatibleClient
     c = OpenAICompatibleClient()
-    return {"ok": True, "configured": bool(key),
+    local = ""
+    try:
+        import urllib.request as _u
+        with _u.urlopen("http://127.0.0.1:8773/v1/models", timeout=3) as _r:
+            local = "http://127.0.0.1:8773/v1" if _r.status == 200 else ""
+    except Exception:
+        local = ""
+    configured = bool(key) or bool(local)
+    return {"ok": True, "configured": configured,
             "api_key_env": "DEEPSEEK_API_KEY",
-            "base_url": c.base_url, "model": c.model,
-            "hint": "" if key else "设置 DEEPSEEK_API_KEY 后重启 App 以启用 LLM 模式"}
+            "base_url": (c.base_url if key else (local or c.base_url)),
+            "model": (c.model if key else ("local" if local else c.model)),
+            "local_endpoint": local,
+            "hint": ("" if configured else
+                     "设置 DEEPSEEK_API_KEY 或启动 127.0.0.1:8773 本地模型")}
 
 
 def v2main_stats() -> dict:

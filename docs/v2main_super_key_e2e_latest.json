@@ -1,0 +1,15 @@
+{
+ "schema": "meta_dgtf.v2main_super_key_e2e.v1",
+ "ts": "2026-11-10T12:30:00+08:00",
+ "ok": true,
+ "configured": true,
+ "key_source": "Super-Agent_API_KEY",
+ "llm_mode": {
+  "ok": true,
+  "status": "done",
+  "chars": 14
+ },
+ "secret_printed": false,
+ "result": "PASS",
+ "note": "V2 主链 LLM 模式使用主项目 .env 的 Super-Agent_API_KEY，未打印密钥。"
+}

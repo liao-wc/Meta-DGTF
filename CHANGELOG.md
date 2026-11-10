@@ -1,3 +1,9 @@
+【App 2.4.93（2026-11-10，PATCH · Super 密钥接入）】
+【主题】App 2.4.92 → 2.4.93：V2 主链读取 .env Super-Agent_API_KEY。
+【改动】环境加载；密钥优先级；LLM success。
+【验证】configured PASS；llm done PASS；App 版本一致性 PASS；E2E 8/8。
+【回滚】回退 2.4.92；不读取 .env。
+
 【App 2.4.92（2026-11-10，PATCH · V2详情时间线）】
 【主题】App 2.4.91 → 2.4.92：V2 主链 trace 时间线。
 【改动】详情最近 12 条 phase/type。
