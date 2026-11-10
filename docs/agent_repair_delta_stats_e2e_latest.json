@@ -1,0 +1,21 @@
+{
+ "schema": "meta_dgtf_agent.repair_delta_stats_e2e.v1",
+ "ts": "2026-11-10T09:19:00+08:00",
+ "session_id": "dstat-165de530",
+ "status": "blocked",
+ "review_repairs": 2,
+ "repair_deltas": [
+  1695,
+  -2
+ ],
+ "repair_delta_sum": 1693,
+ "app_stats": {
+  "review_repairs": 6,
+  "runs_with_repair": 3,
+  "repair_delta_sum": 1693,
+  "repair_improved": 1,
+  "repair_worsened": 1
+ },
+ "result": "PASS",
+ "note": "第1次修复+1695字，第2次-2字；总+1693；stats 汇总正确。"
+}
