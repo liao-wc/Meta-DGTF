@@ -475,8 +475,19 @@ def mainchain_unified_run(question: str) -> dict:
         out = UnifiedMainchainRunner().run(q)
         snap = out.get("snapshot") or {}
         rep = out.get("report")
+        stored = ""
+        try:
+            import json as _json
+            import uuid as _uuid
+            sid = "mainchain-" + _uuid.uuid4().hex[:10]
+            snap["run_id"] = sid
+            p = SESSION_DIR / (sid + ".unified.json")
+            p.write_text(_json.dumps(snap, ensure_ascii=False, indent=1), encoding="utf-8")
+            stored = str(p)
+        except Exception:
+            stored = ""
         return {"ok": True, "question": q,
-                "unified": snap,
+                "unified": snap, "stored": stored,
                 "quality": getattr(getattr(rep, "trace", None), "quality", 0.0),
                 "stop_reason": getattr(getattr(rep, "trace", None), "stop_reason", "")}
     except Exception as exc:  # noqa: BLE001

@@ -1,0 +1,20 @@
+{
+ "schema": "meta_dgtf.mainchain_run_persist_e2e.v1",
+ "ts": "2026-11-10T10:22:00+08:00",
+ "ok": true,
+ "stored": "mainchain-ba44982f43.unified.json",
+ "exists": true,
+ "history_rows": 2,
+ "first": {
+  "session_id": "mainchain-ba44982f43",
+  "final_status": "done",
+  "layers": [
+   "0",
+   "1",
+   "both",
+   "all"
+  ]
+ },
+ "result": "PASS",
+ "note": "主链统一运行结果落盘并进入统一历史。"
+}
