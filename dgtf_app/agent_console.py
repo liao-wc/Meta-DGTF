@@ -663,7 +663,9 @@ def review_events(sid: str, limit: int = 100) -> dict:
                              "review_repairs": int(ev.get("review_repairs") or 0),
                              "negative": bool(ev.get("negative")) if "negative" in ev else None,
                              "attempt": int(ev.get("attempt") or 0),
-                             "chars": int(ev.get("chars") or 0)})
+                             "before_chars": int(ev.get("before_chars") or 0),
+                             "chars": int(ev.get("chars") or 0),
+                             "delta": int(ev.get("delta") or 0)})
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
     return {"ok": True, "session_id": raw, "events": rows[-max(1, int(limit)):]}

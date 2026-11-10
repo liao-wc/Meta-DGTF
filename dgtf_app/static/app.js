@@ -2363,7 +2363,7 @@ function autoEvent(ev, box, st) {
   } else if (ev.type === 'repair') {
     autoAdd(box, 'rl-round', '自动修复'
       + (ev.attempt ? (' · 第' + ev.attempt + '次') : '')
-      + (ev.chars ? (' · ' + ev.chars + '字') : ''));
+      + (ev.chars ? (' · ' + ev.chars + '字' + (typeof ev.delta === 'number' ? (' (' + (ev.delta >= 0 ? '+' : '') + ev.delta + ')') : '')) : ''));
     autoAdd(box, 'rl-line', ev.text || '');
   } else if (ev.type === 'final') {
     notifyDgtfAgent('Super Agent 完成', (ev.status || 'done') + ' · tokens=' + (st.tokens || 0));
