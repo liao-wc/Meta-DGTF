@@ -43,6 +43,7 @@ class LaneOutcome:
     output: str = ""
     status: str = "done"
     closure: dict = field(default_factory=dict)
+    emit: object = None
     tool_events: int = 0
     tools: list = field(default_factory=list)
     error: str = ""
@@ -75,6 +76,11 @@ class SuperAgentV2MainChain:
         row = {"ts": time.time(), "phase": str(phase), "type": str(typ),
                "data": dict(data or {})}
         self.trace.append(row)
+        if callable(self.emit):
+            try:
+                self.emit(dict(row))
+            except Exception:
+                pass
         return row
 
     def _enter(self, phase: str) -> None:
@@ -102,6 +108,7 @@ class SuperAgentV2MainChain:
         self.lanes.append(out)
         self._event("layer:" + lane, "layer_done", {
             "status": out.status, "chars": len(out.output),
+            "tools": list(out.tools),
             "tool_events": out.tool_events, "error": out.error})
         return out
 
