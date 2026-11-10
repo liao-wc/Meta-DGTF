@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.9.7">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.9.7">
-<link rel="stylesheet" href="/static/style.css?v=2.9.7">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.1">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.1">
+<link rel="stylesheet" href="/static/style.css?v=2.10.1">
 </head>
 <body class="stage-empty">
 
@@ -341,7 +341,6 @@
         <button id="agent-kn-dedupe" class="ghost" data-tip="清理技术知识库中的重复条目（保留最新一条）">库去重</button>
         <span class="muted" id="agent-msg"></span>
       </div>
-      <div id="dgtf-agent-overview" class="muted" style="padding:8px 18px;white-space:pre-wrap;line-height:1.7">Super-Agent 概览：点击「V2概览」加载</div>
       <div class="agent-live" id="agent-action-log" role="status" aria-live="polite"
            data-tip="实时信息屏：所有动作与库/DSH 状态变更都汇总到这里，单行自动覆盖">
         <span class="agent-live-dot" aria-hidden="true"></span>
@@ -462,9 +461,9 @@
     </section>
 
     <section id="view-agent-config" class="panel sheet-page">
-      <div class="searchbar tight">
-        <button id="dgtf-agent-config-back" class="ghost" data-tip="返回 Super-Agent 面板">← 返回 Super-Agent</button>
-        <span class="muted">Super-Agent 配置与运行</span>
+      <div class="searchbar tight" style="display:flex;justify-content:space-between;align-items:center">
+        <span class="muted" style="font-weight:600">运行配置</span>
+        <button id="dgtf-agent-config-back" class="ghost" data-tip="返回 Super-Agent 面板">返回 Super-Agent →</button>
       </div>
       <div class="scroll" style="padding:12px 18px">
       <div class="searchbar tight dsh-agent-cfg" id="dgtf-agent-config-box">
@@ -576,6 +575,7 @@
         <span class="muted" id="dgtf-agent-skills-info"></span>
         <span class="muted" id="dgtf-agent-config-msg"></span>
       </div>
+      <div id="dgtf-agent-overview" class="muted" style="padding:10px 12px;margin-top:12px;background:var(--soft,#151922);border:1px solid var(--hair,#2a2f3a);border-radius:10px;white-space:pre-wrap;line-height:1.7">Super-Agent 概览：点击「V2概览」加载</div>
       </div>
     </section>
 
@@ -760,6 +760,6 @@
 
 
 
-<script src="/static/app.js?v=2.9.7"></script>
+<script src="/static/app.js?v=2.10.1"></script>
 </body>
 </html>

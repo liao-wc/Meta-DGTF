@@ -24,20 +24,20 @@
     {
       "step": "dialog_output",
       "ok": true,
-      "detail": "DGTF-Agent · 通用自主 Agent\n自主 Agent 启动 · dry · 工作区\n阶段 0 · 观察与展开 …\n🔧 list_files {\"limit\":20}\n✓ list_files · [\"CHANGELOG.md\",\"CODE_OF_CONDUCT.md\",\"CONTRIBUTING.md\",\"LICENSE\",\"NOTICE\",\"PROJECT_LAYOUT.md\",\"PROJECT_MAP.md\",\"README.md\",\"SECURITY.md\",\"THIRD_PARTY_NOTICES.md\",\"V2.2.126-发布报告.md\",\"V2.2.126-收束报告.md\",\"V2.3.0-发布报告.md\",\"V2.3.0-收束报告.md\",\"V2.3.1-发布报告.md\",\"V2.3.1-收束报告.md\",\"V2.4.1-发布报告.md\",\"V2.4.1-收束报告.md\",\"_e2e.err\",\"_e2e.out\"]\n已扫描工作区；这是 dry 自主流程，真实推理需要 v2 后端。\n阶段 0 完成 · 工作区扫描完成\n阶段 1 · 研究与执行 …\n🔧 rea"
+      "detail": "Super-Agent · 四子 Agent + 总控\nSuper-Agent 启动 · v2main · 工作区\n🔧 list_files {\"limit\":20}\n✓ list_files · ['CHANGELOG.md', 'CODE_OF_CONDUCT.md', 'CONTRIBUTING.md', 'LICENSE', 'NOTICE', 'PROJECT_LAYOUT.md', 'PROJECT_MAP.md', 'R\n阶段 layer:0 完成 · V2主链 layer:0 完成，278 字\n🔧 list_files {\"limit\":50}\n✓ list_files · ['CHANGELOG.md', 'CODE_OF_CONDUCT.md', 'CONTRIBUTING.md', 'LICENSE', 'NOTICE', 'PROJECT_LAYOUT.md', 'PROJECT_MAP.md', 'R\n🔧 read_file {\"path\":\"README.md\",\"max_chars\":1200}\n✓ read_file · 文件 README.md 摘录："
     },
     {
       "step": "tool_event_visible",
       "ok": true,
-      "detail": "DGTF-Agent · 通用自主 Agent\n自主 Agent 启动 · dry · 工作区\n阶段 0 · 观察与展开 …\n🔧 list_files {\"limit\":20}\n✓ list_files · [\"CHANGELOG.md\",\"CODE_OF_CONDUCT.md\",\"CONTRIBUTING.md\",\"LICENSE\",\"NOTICE\",\"PROJECT_LAYOUT.md\",\"PROJECT_MAP.md\",\"README.md\",\"SECURITY.md\",\"THIRD_PARTY_NOTICES.md\",\"V2.2.126-发布报告.md\",\"V2.2.126-收束报告.md\",\"V2.3.0-发布报告.md\",\"V2.3.0-收束报告.md\",\"V2.3.1-发布报告.md\",\"V2.3.1-收束报告.md\",\"V2.4.1-发布报告.md\",\"V2.4.1-收束报告.md\",\"_e2e.err\",\"_e2e.out\"]\n已扫描工作区；这是 dry 自主流程，真实推理需要 v2 后端。\n阶段 0 完成 · 工作区扫描完成\n阶段 1 · 研究与执行 …\n🔧 rea"
+      "detail": "Super-Agent · 四子 Agent + 总控\nSuper-Agent 启动 · v2main · 工作区\n🔧 list_files {\"limit\":20}\n✓ list_files · ['CHANGELOG.md', 'CODE_OF_CONDUCT.md', 'CONTRIBUTING.md', 'LICENSE', 'NOTICE', 'PROJECT_LAYOUT.md', 'PROJECT_MAP.md', 'R\n阶段 layer:0 完成 · V2主链 layer:0 完成，278 字\n🔧 list_files {\"limit\":50}\n✓ list_files · ['CHANGELOG.md', 'CODE_OF_CONDUCT.md', 'CONTRIBUTING.md', 'LICENSE', 'NOTICE', 'PROJECT_LAYOUT.md', 'PROJECT_MAP.md', 'R\n🔧 read_file {\"path\":\"README.md\",\"max_chars\":1200}\n✓ read_file · 文件 README.md 摘录："
     },
     {
-      "step": "config_collapsed",
+      "step": "config_page_collapsed",
       "ok": true,
       "detail": ""
     },
     {
-      "step": "config_box",
+      "step": "config_page",
       "ok": true,
       "detail": ""
     }

@@ -79,6 +79,8 @@ def main() -> int:
         step("dialog_output", (("阶段 0" in text) or ("阶段 layer:0" in text)) and ("最终答案" in text or "dry Super-Agent" in text),
              text[:900])
         step("tool_event_visible", ("list_files" in text) or ("read_file" in text), text[:500])
+        on = d.execute_script("return document.querySelector('#pill-dgtf-agent').classList.contains('on')")
+        step("mode_persistent", on)
         d.execute_script("openSheet('view-agent')")
         WebDriverWait(d, 15).until(EC.visibility_of_element_located((By.ID, "view-agent")))
         collapsed = d.execute_script(

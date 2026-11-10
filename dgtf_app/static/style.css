@@ -2041,3 +2041,21 @@ body.stage-empty main.stage{padding-bottom:20px}
 .rl-md th{background:rgba(127,127,127,.12)}
 
 .rl-line a{color:var(--blue,#4a90e2);text-decoration:underline;word-break:break-all}
+
+
+/* Super-Agent 配置页：卡片化网格布局 */
+#view-agent-config .dsh-agent-cfg {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 8px 10px;
+  align-items: center;
+  padding: 12px;
+  background: var(--soft, #151922);
+  border: 1px solid var(--hair, #2a2f3a);
+  border-radius: 10px;
+}
+#view-agent-config .dsh-agent-cfg .search-wrap,
+#view-agent-config .dsh-agent-cfg textarea { grid-column: 1 / -1; }
+#view-agent-config .dsh-agent-cfg .ghost { width: 100%; }
+#view-agent-config .dsh-agent-cfg .chip { white-space: nowrap; }
+#view-agent-config .dsh-agent-cfg .muted { overflow-wrap: anywhere; }
