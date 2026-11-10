@@ -3312,6 +3312,7 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
             review_repairs += 1
             emit({"type": "repair", "phase": "review", "attempt": review_repairs,
                   "text": "复核未通过，自动修复第 %d 次。" % review_repairs})
+            before_chars = len(answer)
             try:
                 _rr = llm.chat([
                     {"role": "system", "content":
@@ -3327,7 +3328,8 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
                 answer = revised
                 total["answer"] = answer
                 emit({"type": "repair", "phase": "review", "attempt": review_repairs,
-                      "chars": len(answer),
+                      "before_chars": before_chars, "chars": len(answer),
+                      "delta": len(answer) - before_chars,
                       "text": "已根据复核意见生成修订答案。"})
                 review = _review_answer(answer)
                 if review:

@@ -574,7 +574,8 @@ class TestAutonomous(unittest.TestCase):
         self.assertTrue(any(e.get("type") == "review" and e.get("negative") is True
                             for e in events))
         self.assertTrue(any(e.get("type") == "repair" and e.get("attempt") == 1
-                            and int(e.get("chars") or 0) > 0 for e in events))
+                            and int(e.get("chars") or 0) > 0
+                            and "before_chars" in e and "delta" in e for e in events))
 
     def test_review_gate_positive_not_blocked(self):
         from meta_dgtf_agent.autonomous import _review_is_negative
