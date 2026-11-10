@@ -28,7 +28,7 @@ DEFAULT_CONFIG = {
     "mode": "super",
     "model": "deepseek-flash",
     "mcp_config": "",
-    "backend": "team",
+    "backend": "unified",
     "permission": "workspace-write",
     "rounds": 1,
     "max_steps": 8,
@@ -82,12 +82,9 @@ def load_config() -> dict:
         if CONFIG_PATH.is_file():
             raw = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
             if isinstance(raw, dict):
-                if not raw.get("v2main_migrated"):
-                    raw["backend"] = "v2main"
-                    raw["v2main_migrated"] = True
-                if not raw.get("team_default_migrated"):
-                    raw["backend"] = "team"
-                    raw["team_default_migrated"] = True
+                if str(raw.get("backend") or "") in ("v2main", "team", "", "None"):
+                    raw["backend"] = "unified"
+                raw["unified_migrated"] = True
                 try:
                     CONFIG_PATH.write_text(json.dumps(raw, ensure_ascii=False, indent=2),
                                            encoding="utf-8")
@@ -99,7 +96,7 @@ def load_config() -> dict:
     cfg["mode"] = "super"
     cfg["model"] = str(cfg.get("model") or "deepseek-flash")[:80]
     cfg["mcp_config"] = str(cfg.get("mcp_config") or "")[:500]
-    cfg["backend"] = str(cfg.get("backend") if cfg.get("backend") in ("dry", "v2main", "team") else "dry")
+    cfg["backend"] = str({"v2main":"unified","team":"unified","unified":"unified","dry":"dry"}.get(str(cfg.get("backend")), "unified"))
     cfg["permission"] = str(cfg.get("permission") if cfg.get("permission") in
                             ("read-only", "workspace-write", "danger-full-access", "approval")
                             else "workspace-write")
@@ -121,8 +118,9 @@ def load_config() -> dict:
 def save_config(updates: dict) -> dict:
     cfg = load_config()
     updates = updates or {}
-    if "backend" in updates and updates.get("backend") in ("dry", "v2main", "team"):
-        cfg["backend"] = updates["backend"]
+    if "backend" in updates:
+        _b = {"v2main":"unified","team":"unified","unified":"unified","dry":"dry"}.get(str(updates.get("backend")), "unified")
+        cfg["backend"] = _b
     if "model" in updates:
         cfg["model"] = str(updates.get("model") or "deepseek-flash")[:80]
     if "mcp_config" in updates:
@@ -175,7 +173,7 @@ def health() -> dict:
         "ok": True,
         "service": "meta-dgtf-agent",
         "version": _version(),
-        "backends": {"dry": True, "v2main": True, "team": True},
+        "backends": {"dry": True, "unified": True},
         "modes": ["team"],
         "config": load_config(),
         "state_dir": str(STATE_DIR.relative_to(ROOT).as_posix()),

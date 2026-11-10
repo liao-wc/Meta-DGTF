@@ -28,7 +28,7 @@ def emit(ev):
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--task", required=True)
-    ap.add_argument("--backend", choices=("dry", "v2main", "team"), default="v2main")
+    ap.add_argument("--backend", choices=("dry", "unified", "team", "v2main"), default="v2main")
     ap.add_argument("--permission", default="workspace-write")
     ap.add_argument("--max-steps", type=int, default=8)
     ap.add_argument("--max-tool-steps", type=int, default=6)
@@ -48,9 +48,9 @@ def main() -> int:
     external_tools, mcp_clients = {}, []
     try:
         from dgtf_super_agent.src.autonomous import run_autonomous, run_dry, WorkspaceTools
-        if args.backend in ("team", "v2main"):
+        if args.backend in ("unified", "team", "v2main"):
             from dgtf_super_agent.src.route_kernel import run_route_kernel
-            mode = "state" if args.backend == "team" else "fixed"
+            mode = "fixed" if args.backend == "v2main" else "state"
             route = [x.strip() for x in str(args.team_route or "").split(",")
                      if x.strip()]
             route = route or ["0", "1", "both", "all"]

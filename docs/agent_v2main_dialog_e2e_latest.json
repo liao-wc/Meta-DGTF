@@ -4,7 +4,7 @@
   {
    "step": "v2main_final",
    "ok": true,
-   "detail": "Super Agent · 四子 Agent + 总控\nSuper Agent 启动 · v2main · 模型 workspace · 权限 read-only · 工作区 D:\\Meta-DGTF-道生三阶模型\n🔧 list_files {\"limit\":20}\n✓ list_files · ['CHANGELOG.md', 'CODE_OF_CONDUCT.md', 'CONTRIBUTING.md', 'LICENSE', 'NOTICE', 'PROJECT_LAYOUT.md', 'PROJECT_MAP.md', 'R\n阶段 layer:0 完成 · 固定主链 layer:0 完成，278 字\n🔧 list_files {\"limit\":50}\n✓ list_files · ['CHANGELOG.md', 'CODE_OF_CONDUCT.md', 'CONTRIBUTING.md', 'LICENSE', 'NOTICE', 'PROJECT_LAYOUT.md', 'PROJECT_MAP.md', 'R\n🔧 read_file {\"path\":\"README.md\",\"max_chars\":1200}\n✓ read_file · 文件 README.md 摘录： # Meta-DGTF-道生三阶模型 > **仓库状态（2026-11-07）**：本仓库已转为私有，不再公开。App 停在 2.4.1，不再公开构建/发版/更新；未来如需公开，只公开独立的 engi\n阶段 layer:1 完成 · 固定主链 layer:1 完成，1217 字\n🔧 search_text {\"pattern\":\"Super Agent\",\"limit\":10}\n✓ search_text · 关键字检索： {'path': 'CHANGELOG.md', 'line': 2, 'text': '【主题】App 2.10.18 → 2.10.19：Super Agent可取消；历史蓝色样式。'} {'path': 'CHANGEL\n阶段 layer:both 完成 · 固定主链 layer:both 完成，978 字\n🔧 list_files {\"limit\":5}\n✓ list_files · 收束：共 5 个顶层文件。\n阶段 layer:all 完成 · 固定主链 layer:all 完成，13 字\n最终复核 · 正向\n复核通过：工作区四层输出齐全，任务已完成。\n复制答案\n最终答案\n工作区文件：\nCHANGELOG.md\nCODE_OF_CONDUCT.md\nCONTRIBUTING.md\nLICENSE\nNOTICE\nPROJECT_LAYOUT.md\nPROJECT_MAP.md\nREADME.md\nSECURITY.md\nTHIRD_PARTY_NOT"
+   "detail": "Super Agent · 四子 Agent + 总控\nSuper Agent 启动 · unified · 模型 workspace · 权限 read-only · 工作区 D:\\Meta-DGTF-道生三阶模型\n阶段 0 · 观察与展开 …\n🔧 list_files {\"limit\":20}\n✓ list_files · ['CHANGELOG.md', 'CODE_OF_CONDUCT.md', 'CONTRIBUTING.md', 'LICENSE', 'NOTICE', 'PROJECT_LAYOUT.md', 'PROJECT_MAP.md', 'R\n阶段 0 完成 · 工作区文件： CHANGELOG.md CODE_OF_CONDUCT.md CONTRIBUTING.md LICENSE NOTICE PROJECT_LAYOUT.md PROJECT_MAP.md README.md SECURITY.md THIRD_PARTY_NOTICES.md _d.err _d.out _f.out _u.err _u.out dgtf_config.yaml fast_gate.py requirements-local-model.txt requirements-ui.txt requirements.txt\n阶段 1 · 研究与取证 …\n🔧 list_files {\"limit\":50}\n✓ list_files · ['CHANGELOG.md', 'CODE_OF_CONDUCT.md', 'CONTRIBUTING.md', 'LICENSE', 'NOTICE', 'PROJECT_LAYOUT.md', 'PROJECT_MAP.md', 'R\n🔧 read_file {\"path\":\"README.md\",\"max_chars\":1200}\n✓ read_file · 文件 README.md 摘录： # Meta-DGTF-道生三阶模型 > **仓库状态（2026-11-07）**：本仓库已转为私有，不再公开。App 停在 2.4.1，不再公开构建/发版/更新；未来如需公开，只公开独立的 engi\n阶段 1 完成 · 文件 README.md 摘录： # Meta-DGTF-道生三阶模型 > **仓库状态（2026-11-07）**：本仓库已转为私有，不再公开。App 停在 2.4.1，不再公开构建/发版/更新；未来如需公开，只公开独立的 engine-only 仓库和引擎 Release。公开 GitHub Pages / raw / Release 入口已关闭。 一个**单文件四层螺旋推理引擎** + **V2 三平面核心** + **本地 Web 工作台**： 修行 / 研究 / 对撞 / 元，跑出可审计、可回放、"
   },
   {
    "step": "tool_events",
@@ -19,7 +19,7 @@
   {
    "step": "super_agent_overview",
    "ok": true,
-   "detail": "Super Agent · Mate-DGTF 灵魂 v1 · App 2.10.19 · 健康 98 good · 模式 state/unknown/llm\n后端：v2main / dry · 本地优先：可用 · 缓存命中率：25%\n节省 tokens：723 · 整运行缓存：141 条 · 来源：local_simple/env/local_fallback/workspace_auto/deterministic\n降级：1 次 · 本地重试：0 次 · 远程24h：0/10\n零模型任务：10 次 · 占比：63% · 缓存复用：1 次\n平均质量：83.6 · 阈值：50 · 告警台账：1"
+   "detail": "Super Agent · Mate-DGTF 灵魂 v1 · App 2.10.19 · 健康 98 good · 模式 state/unknown/llm\n后端：unified / dry · 本地优先：可用 · 缓存命中率：20%\n节省 tokens：580 · 整运行缓存：141 条 · 来源：local_simple/env/local_fallback/workspace_auto/deterministic\n降级：1 次 · 本地重试：0 次 · 远程24h：0/10\n零模型任务：10 次 · 占比：63% · 缓存复用：1 次\n平均质量：83.6 · 阈值：50 · 告警台账："
   },
   {
    "step": "remote_toggle_save",
