@@ -14,6 +14,7 @@ let dgtfAgentStreaming = false;
 let dgtfAgentRunId = '';
 let dgtfAgentLastTask = '';
 let dgtfAgentHasUI = false;
+let modeView = {active: '', sa: null, dsh: null};
 let dgtfAgentSession = '';
 let dgtfAgentCfg = {mode: 'super', model: 'deepseek-flash', thinking: 'off', mcp_config: '', max_tool_steps: 6, self_review: true, backend: 'dry', permission: 'workspace-write', rounds: 1, max_steps: 8, max_tokens: 80000, max_wall_seconds: 300, price_cny_per_m: 0};
 let dshSession = "";
@@ -1721,6 +1722,8 @@ async function loadDgtfAgentTrace(sidArg) {
       const mm = $('#rl-meta'); if (mm) mm.textContent = '历史会话 · 暂无运行过程';
       return;
     }
+    if (modeView.active === 'dsh') saveModeView();
+    modeView.active = 'sa';
     dgtfAgentViewActive = true;
     dgtfAgentHasUI = true;
     const box = $('#runlog'), body = $('#runlog-body');
@@ -2651,6 +2654,10 @@ function bindDgtfAgentSessions() {
 }
 
 function initDgtfAgentConfig() {
+  const _dshHistSel = $('#dsh-history-select');
+  if (_dshHistSel) _dshHistSel.onfocus = function () {
+    if (_dshHistSel.options.length <= 1) loadDshChatsSync();
+  };
   const btn = $('#dgtf-agent-config-btn');
   const box = $('#dgtf-agent-config-box');
   if (btn) btn.addEventListener('click', function () {
@@ -3105,6 +3112,7 @@ async function startAutonomousRun(question, cfg, resume) {
   dgtfAgentLastTask = String(question || '');
   const body = $('#runlog-body');
   if (!body) return;
+  if (modeView.active === 'dsh') saveModeView();
   const rl = $('#runlog');
   const _continue = !!(dgtfAgentMode && dgtfAgentHasUI && rl && !rl.classList.contains('hidden')
                       && body.children.length && !resume);
@@ -3129,6 +3137,7 @@ async function startAutonomousRun(question, cfg, resume) {
     box = document.getElementById('auto-events');
   }
   dgtfAgentHasUI = true;
+  modeView.active = 'sa';
   const st = {tools: 0, tokens: 0, calls: 0, final: '', status: 'running',
               done: false, error: '', sessionId: '', runId: '', toolLog: []};
   const meta = $('#rl-meta');
@@ -3597,6 +3606,56 @@ function stopWhisper() {
 }
 
 
+function captureModeView(mode) {
+  if (!mode) return;
+  const body = $('#runlog-body');
+  const rl = $('#runlog');
+  if (!body || !rl || !body.innerHTML.trim()) return;
+  const q = $('#rl-question'), meta = $('#rl-meta'), bd = $('#rl-badge');
+  const bar = $('#dsh-conv-bar');
+  modeView[mode] = {
+    body: body.innerHTML,
+    question: q ? q.textContent : '',
+    meta: meta ? meta.textContent : '',
+    badgeClass: bd ? bd.className : '',
+    badgeText: bd ? bd.textContent : '',
+    barClass: bar ? bar.className : '',
+    barCurrent: ($('#dsh-conv-current') || {}).textContent || '',
+    barRunning: ($('#dsh-conv-running') || {}).textContent || '',
+    hidden: rl.classList.contains('hidden')
+  };
+}
+
+function saveModeView() { captureModeView(modeView.active); }
+
+function restoreModeView(mode) {
+  const v = modeView[mode];
+  if (!v) return false;
+  const body = $('#runlog-body'), rl = $('#runlog');
+  if (!body || !rl) return false;
+  body.innerHTML = v.body;
+  delete body.dataset.html;
+  const q = $('#rl-question'), meta = $('#rl-meta'), bd = $('#rl-badge');
+  if (q) q.textContent = v.question;
+  if (meta) meta.textContent = v.meta;
+  if (bd) { bd.className = v.badgeClass; bd.textContent = v.badgeText; }
+  const bar = $('#dsh-conv-bar');
+  if (bar) {
+    bar.className = v.barClass;
+    const c1 = $('#dsh-conv-current'), c2 = $('#dsh-conv-running');
+    if (c1) c1.textContent = v.barCurrent;
+    if (c2) c2.textContent = v.barRunning;
+  }
+  rl.classList.remove('hidden', 'fading');
+  document.body.classList.remove('stage-empty');
+  document.body.classList.add('stage-run');
+  modeView.active = mode;
+  dgtfAgentViewActive = mode === 'sa';
+  dshViewActive = mode === 'dsh';
+  return true;
+}
+
+
 function setDgtfAgentMode(on) {
   const _was = dgtfAgentMode;
   dgtfAgentMode = !!on;
@@ -3632,6 +3691,10 @@ function toggleDshMode(on, silent) {
   const q = document.querySelector('#question');
   if (p) p.classList.toggle('on', dshMode);
   document.body.classList.toggle('dsh-mode', dshMode);
+  const dhw = $('#dsh-history-wrap');
+  if (dhw) dhw.classList.toggle('hidden', !dshMode);
+  const shw = $('#sa-history-wrap');
+  if (shw) shw.classList.toggle('hidden', dshMode || !dgtfAgentMode);
   dshAttachTaskId = null;  // 模式隔离：不再把普通任务自动挂到 DSH 会话
   if (q) applyPlaceholder(dshMode
     ? 'DSH Agent：输入任务，读取项目文件 / outputs 产物 / app 导入文件…'
@@ -3661,10 +3724,39 @@ function toggleDshMode(on, silent) {
 }
 const DSH_CONV_KEY = 'dgtf_dsh_current_conv';
 
+function renderDshHistoryOptions() {
+  const sel = $('#dsh-history-select');
+  if (!sel) return;
+  sel.innerHTML = '<option value="">载入历史会话</option>';
+  (dshChats || []).forEach(function (c) {
+    const opt = document.createElement('option');
+    opt.value = c.id;
+    opt.textContent = (c.last_task || c.id || '').slice(0, 38) + ' · ' + (c.turns || 0) + ' 轮';
+    sel.appendChild(opt);
+  });
+  sel.onchange = function () {
+    if (sel.value) resumeDshChat(sel.value);
+  };
+  sel.onfocus = function () {
+    if (sel.options.length <= 1) loadDshChatsSync();
+  };
+}
+
+
+function loadDshChatsSync() {
+  try {
+    const d = dgtfShellFetch('/api/dsh/chats');
+    dshChats = (d && d.chats) || [];
+    renderDshHistoryOptions();
+  } catch (_) {}
+}
+
+
 async function loadDshChats() {
   try {
     const r = await api('/api/dsh/chats');
     dshChats = (r && r.chats) || [];
+    renderDshHistoryOptions();
   } catch (_) { /* 历史列表失败不影响当前会话 */ }
   updateDshConvBar();
   if (dshHistoryOpen) renderDshHistory();
@@ -4038,6 +4130,8 @@ async function cancelDshCurrent() {
 }
 
 function renderDshView() {
+  if (modeView.active === 'sa') saveModeView();
+  modeView.active = 'dsh';
   if (!dshMode) return;  // 普通模式不得被异步 DSH 轮询覆盖
   dshViewActive = true;   // 显式进入 DSH 视图
   updateDshConvBar();
@@ -9745,11 +9839,19 @@ initDgtfAgentConfig();
   if (_agentAuto) _agentAuto.addEventListener('click', () => autoAgent('full'));
   const _dshPill = $('#pill-dsh');
   if (_dshPill) _dshPill.addEventListener('click', () => {
-    toggleDshMode(!dshMode, true);
+    if (dshMode) { toggleDshMode(false, true); return; }
+    saveModeView();
+    if (dgtfAgentMode) setDgtfAgentMode(false);
+    toggleDshMode(true, true);
+    restoreModeView('dsh');
   });
   const _dgtfPill = $('#pill-dgtf-agent');
   if (_dgtfPill) _dgtfPill.addEventListener('click', () => {
-    setDgtfAgentMode(!dgtfAgentMode);
+    if (dgtfAgentMode) { setDgtfAgentMode(false); return; }
+    saveModeView();
+    if (dshMode) toggleDshMode(false, true);
+    setDgtfAgentMode(true);
+    restoreModeView('sa');
   });
   const _dshNew = $('#dsh-new-session');
   if (_dshNew) _dshNew.addEventListener('click', () => {

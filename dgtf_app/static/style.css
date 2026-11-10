@@ -2193,3 +2193,16 @@ body.sa-config-open #sheet { background: rgba(8,9,10,.70) !important; }
   font-family: var(--f-body);
 }
 #sa-history-wrap #sa-history-select:hover { border-color: var(--log-blue, #232F9E); }
+
+/* 历史会话徽章：两个模式统一 */
+.history-badge {
+  height: 24px !important; font-size: 11.5px !important; padding: 0 9px !important;
+  border-radius: 999px !important;
+  background: rgba(35,47,158,.06) !important;
+  color: #232F9E !important;
+  border: 1px solid rgba(35,47,158,.28) !important;
+  font-family: inherit !important;
+}
+#dsh-history-wrap { display:flex; align-items:center; }
+#dsh-history-wrap.hidden { display:none !important; }
+#dsh-history-select { max-width:170px; }
