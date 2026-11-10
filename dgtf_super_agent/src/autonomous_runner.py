@@ -67,6 +67,10 @@ def main() -> int:
     ap.add_argument("--no-all-on-profile", dest="all_on_profile", action="store_false")
     ap.add_argument("--production-engine", dest="production_engine", action="store_true", default=True)
     ap.add_argument("--no-production-engine", dest="production_engine", action="store_false")
+    ap.add_argument("--long-term-memory", dest="long_term_memory", action="store_true", default=True)
+    ap.add_argument("--no-long-term-memory", dest="long_term_memory", action="store_false")
+    ap.add_argument("--self-feedback", dest="self_feedback", action="store_true", default=True)
+    ap.add_argument("--no-self-feedback", dest="self_feedback", action="store_false")
     ap.add_argument("--advanced-auto", dest="advanced_auto", action="store_true", default=True)
     ap.add_argument("--no-advanced-auto", dest="advanced_auto", action="store_false")
     args = ap.parse_args()
@@ -110,6 +114,8 @@ def main() -> int:
                 production_engine=bool(args.production_engine),
                 resume=bool(args.resume),
                 mcp_config=args.mcp_config,
+                long_term_memory=bool(args.long_term_memory),
+                self_feedback=bool(args.self_feedback),
                 advanced_auto=bool(args.advanced_auto))
             status = str(snap.get("status") or "done")
             emit({"type": "final", "text": str(snap.get("answer") or ""),

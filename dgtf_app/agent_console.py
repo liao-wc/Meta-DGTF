@@ -39,6 +39,8 @@ DEFAULT_CONFIG = {
     "dgtf_engine_bridge": True,
     "all_on_profile": True,
     "production_engine_enabled": True,
+    "long_term_memory": True,
+    "self_feedback": True,
     "max_steps": 8,
     "max_tool_steps": 6,
     "thinking": "off",
@@ -133,6 +135,8 @@ def load_config() -> dict:
     cfg["dgtf_engine_bridge"] = bool(cfg.get("dgtf_engine_bridge", True))
     cfg["all_on_profile"] = bool(cfg.get("all_on_profile", True))
     cfg["production_engine_enabled"] = bool(cfg.get("production_engine_enabled", True))
+    cfg["long_term_memory"] = bool(cfg.get("long_term_memory", True))
+    cfg["self_feedback"] = bool(cfg.get("self_feedback", True))
     return cfg
 
 
@@ -167,6 +171,10 @@ def save_config(updates: dict) -> dict:
         cfg["thinking"] = ("on" if (str(updates.get("thinking") or "off") == "on"
                                      and str(cfg.get("model") or "") == "deepseek-reasoner")
                            else "off")
+    if "long_term_memory" in updates:
+        cfg["long_term_memory"] = bool(updates.get("long_term_memory"))
+    if "self_feedback" in updates:
+        cfg["self_feedback"] = bool(updates.get("self_feedback"))
     if "production_engine_enabled" in updates:
         cfg["production_engine_enabled"] = bool(updates.get("production_engine_enabled"))
     if "all_on_profile" in updates:
@@ -1914,6 +1922,8 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = "", 
            "--dgtf-engine-bridge" if cfg.get("dgtf_engine_bridge", True) else "--no-dgtf-engine-bridge",
            "--all-on-profile" if cfg.get("all_on_profile", True) else "--no-all-on-profile",
            "--production-engine" if cfg.get("production_engine_enabled", True) else "--no-production-engine",
+           "--long-term-memory" if cfg.get("long_term_memory", True) else "--no-long-term-memory",
+           "--self-feedback" if cfg.get("self_feedback", True) else "--no-self-feedback",
            "--checkpoint-file", str(CHECKPOINT_DIR / (sid + ".json")),
            "--max-tokens", str(max(0, int(cfg.get("max_tokens") or 0))),
            "--max-wall", str(max(0.0, float(cfg.get("max_wall_seconds") or 0))),

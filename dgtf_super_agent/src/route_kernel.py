@@ -20,6 +20,8 @@ from .contracts import StepResult
 from .route_memory import RouteMemory
 from .layer_pools import PoolBook
 from .dgtf_engine_bridge import engine_prepare, run_engine_bridge
+from .global_memory import GlobalMemory
+from .feedback import FeedbackStore
 
 
 def _emit_tools(emit, lane, details):
@@ -220,7 +222,7 @@ class StatePolicy(RoutePolicy):
                  actions_decompose=True, actions_early_solve=True,
                  convergence_window=2, web_domain_tiers="",
                  engine_bridge=True, all_on_profile=True,
-                 resume=False, mcp_config=""):
+                 resume=False, mcp_config="", long_term_memory=True):
         super().__init__(task, root, out_dir, emit)
         self.permission = permission
         self.max_steps = max_steps
@@ -248,6 +250,7 @@ class StatePolicy(RoutePolicy):
         self.all_on_profile = bool(all_on_profile)
         self.resume = bool(resume)
         self.mcp_config = str(mcp_config or "")
+        self.long_term_memory = bool(long_term_memory)
         self._retrieval_cache = None
         self._retrieval_emitted = False
 
@@ -290,6 +293,23 @@ class StatePolicy(RoutePolicy):
                     for r in _rows)
                 self.emit({"type": "text", "text": "三通道会话记忆已载入："
                            + str(len(_rows)) + " 条"})
+        if self.long_term_memory:
+            try:
+                _gm = GlobalMemory(self.root)
+                _grows = _gm.recall(self.task, limit=3)
+                self._global_recalled = list(_grows)
+                if _grows:
+                    _gctx = "长期记忆：\n" + "\n".join(
+                        "- [" + str(r.get("channel") or "content") + "] "
+                        + str(r.get("task") or "") + " → "
+                        + str(r.get("answer") or "")[:500] for r in _grows)
+                    self._memory_context = (self._memory_context + "\n" + _gctx).strip()
+                    self.emit({"type": "text", "text": "长期记忆已载入："
+                               + str(len(_grows)) + " 条"})
+            except Exception:
+                self._global_recalled = []
+        else:
+            self._global_recalled = []
 
         class _LaneExecutor:
             def __init__(self, lane):
@@ -465,7 +485,8 @@ class StatePolicy(RoutePolicy):
             "state_machine": out.get("state_machine") or {},
             "pools": self._pools.snapshot(),
             "memory": {"channels": list(self.memory_channels),
-                       "recalled": len(getattr(self, "_memory_recalled", []) or [])},
+                       "recalled": len(getattr(self, "_memory_recalled", []) or []),
+                       "long_term_recalled": len(getattr(self, "_global_recalled", []) or [])},
             "executed": list(syn.get("executed") or []),
             "skipped": list(syn.get("skipped") or []),
             "cached": False,
@@ -643,6 +664,43 @@ def _needs_fallback(snap):
     return bool(review.get("negative"))
 
 
+def _finalize_feedback(snap, task, root, out_dir, long_term=True,
+                       self_feedback=True):
+    if not snap:
+        return snap
+    status = str(snap.get("status") or "")
+    review = snap.get("review") or {}
+    quality = (snap.get("review") or {}).get("quality")
+    if quality is None:
+        quality = 100 if status == "done" and not review.get("negative") else 0
+    tools = sum(1 for lane in (snap.get("lanes") or [])
+                for _ in (lane.get("tool_details") or []))
+    route = str(snap.get("route_name") or snap.get("mode") or "state")
+    answer = str(snap.get("answer") or "")
+    if self_feedback:
+        try:
+            fb = FeedbackStore(root)
+            rw = fb.record(route, status=status or "error", quality=quality,
+                           tools=tools,
+                           review_negative=bool(review.get("negative")),
+                           latency=0.0, task=task)
+            snap["feedback"] = {"reward": rw, "stats": fb.stats()}
+        except Exception as exc:
+            snap["feedback"] = {"error": "%s: %s" % (type(exc).__name__, exc)}
+    if long_term and answer:
+        try:
+            gm = GlobalMemory(root)
+            gm.remember(task, answer, channel="content",
+                        context="route=" + route + " status=" + status,
+                        self_note=json.dumps(snap.get("feedback") or {},
+                                             ensure_ascii=False)[:600],
+                        quality=quality, route=route)
+            snap["global_memory"] = gm.snapshot()
+        except Exception as exc:
+            snap["global_memory"] = {"error": "%s: %s" % (type(exc).__name__, exc)}
+    return snap
+
+
 def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                      emit=None, permission="read-only", max_steps=8,
                      max_tokens=0, max_wall=0.0, route=None,
@@ -657,7 +715,8 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                      actions_decompose=True, actions_early_solve=True,
                      convergence_window=2, web_domain_tiers="",
                      engine_bridge=True, all_on_profile=True,
-                     production_engine=True, resume=False, mcp_config=""):
+                     production_engine=True, resume=False, mcp_config="",
+                     long_term_memory=True, self_feedback=True):
     """Run a route inside mate_dgtf_super_agent.
 
     Routes:
@@ -674,6 +733,15 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
         requested = "state"
     if requested not in ROUTES:
         requested = "state"
+    if self_feedback and requested == "state":
+        try:
+            _stats = FeedbackStore(root).stats()
+            _pick = FeedbackStore.choose(_stats, fallback="state")
+            if _pick != "state":
+                emit({"type": "text", "text": "自反馈选路：state → " + _pick})
+                requested = _pick
+        except Exception:
+            pass
     if all_on_profile:
         advanced_auto = True
         engine_bridge = True
@@ -682,7 +750,9 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
         emit({"type": "text", "text": "按需生产引擎：命中显式深任务"})
         prod = ProductionPolicy(task, root, out_dir, emit).run()
         if prod.get("status") == "done" and prod.get("answer"):
-            return prod
+            return _finalize_feedback(prod, task, root, out_dir,
+                                      long_term=long_term_memory,
+                                      self_feedback=self_feedback)
         emit({"type": "text", "text": "生产引擎未完成，回退统一路由内核"})
     if (requested == "state" and bool(advanced_auto)
             and _advanced_intent(task)
@@ -693,10 +763,15 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                              max_tokens=max_tokens, max_wall=max_wall,
                              mcp_config=mcp_config).run()
         if adv.get("status") == "done" and adv.get("answer"):
-            return adv
+            return _finalize_feedback(adv, task, root, out_dir,
+                                      long_term=long_term_memory,
+                                      self_feedback=self_feedback)
         emit({"type": "text", "text": "高级能力未完成，回退状态机基础路线"})
     if requested == "fixed":
-        return ROUTES["fixed"](task, root, out_dir, emit).run()
+        snap = ROUTES["fixed"](task, root, out_dir, emit).run()
+        return _finalize_feedback(snap, task, root, out_dir,
+                                  long_term=long_term_memory,
+                                  self_feedback=self_feedback)
     primary = ROUTES["state"](task, root, out_dir, emit,
                               permission=permission, max_steps=max_steps,
                               max_tokens=max_tokens, max_wall=max_wall,
@@ -719,7 +794,8 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                               web_domain_tiers=web_domain_tiers,
                               engine_bridge=engine_bridge,
                               all_on_profile=all_on_profile,
-                              resume=resume, mcp_config=mcp_config)
+                              resume=resume, mcp_config=mcp_config,
+                              long_term_memory=long_term_memory)
     snap = primary.run()
     reason = _fixed_subroute_reason(task, snap)
     if reason and (fallback or reason == "explicit_fixed_route"):
@@ -738,4 +814,6 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
     else:
         snap["route_path"] = snap.get("route_path") or ["state"]
         snap["subroute"] = snap.get("subroute") or ""
-    return snap
+    return _finalize_feedback(snap, task, root, out_dir,
+                              long_term=long_term_memory,
+                              self_feedback=self_feedback)

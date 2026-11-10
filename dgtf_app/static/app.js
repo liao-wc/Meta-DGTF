@@ -18,7 +18,7 @@ let modeView = {active: '', sa: null, dsh: null};
 let historyView = {sa: false, dsh: false};
 let historyReturn = {sa: null, dsh: null};
 let dgtfAgentSession = '';
-let dgtfAgentCfg = {mode: 'super', model: 'deepseek-flash', thinking: 'off', mcp_config: '', max_tool_steps: 6, self_review: true, backend: 'dgtf_super_agent', permission: 'workspace-write', rounds: 1, outer_rounds: 0, layer_spiral_rounds: 0, layer_retrieval: 'auto', advanced_auto: true, advanced_params_bridge: true, dgtf_engine_bridge: true, all_on_profile: true, production_engine_enabled: true, max_steps: 8, max_tokens: 80000, max_wall_seconds: 300, price_cny_per_m: 0};
+let dgtfAgentCfg = {mode: 'super', model: 'deepseek-flash', thinking: 'off', mcp_config: '', max_tool_steps: 6, self_review: true, backend: 'dgtf_super_agent', permission: 'workspace-write', rounds: 1, outer_rounds: 0, layer_spiral_rounds: 0, layer_retrieval: 'auto', advanced_auto: true, advanced_params_bridge: true, dgtf_engine_bridge: true, all_on_profile: true, production_engine_enabled: true, long_term_memory: true, self_feedback: true, max_steps: 8, max_tokens: 80000, max_wall_seconds: 300, price_cny_per_m: 0};
 let dshSession = "";
 let dshCurrent = null;
 let dshAttachTaskId = null;
@@ -1581,6 +1581,8 @@ function fillDgtfAgentConfig() {
   set('#dgtf-agent-instructions', dgtfAgentCfg.instructions || '');
   set('#dgtf-agent-tool-steps', dgtfAgentCfg.max_tool_steps || 6);
   const _rv = $('#dgtf-agent-self-review'); if (_rv) _rv.checked = dgtfAgentCfg.self_review !== false;
+  const _lt = $('#dgtf-agent-long-term-memory'); if (_lt) _lt.checked = dgtfAgentCfg.long_term_memory !== false;
+  const _sf = $('#dgtf-agent-self-feedback'); if (_sf) _sf.checked = dgtfAgentCfg.self_feedback !== false;
   const _pe = $('#dgtf-agent-production-engine'); if (_pe) _pe.checked = dgtfAgentCfg.production_engine_enabled !== false;
   const _ao = $('#dgtf-agent-all-on'); if (_ao) _ao.checked = dgtfAgentCfg.all_on_profile !== false;
   const _de = $('#dgtf-agent-dgtf-engine'); if (_de) _de.checked = dgtfAgentCfg.dgtf_engine_bridge !== false;
@@ -1628,6 +1630,8 @@ async function saveDgtfAgentConfig() {
         dgtf_engine_bridge: !!(($('#dgtf-agent-dgtf-engine') || {}).checked),
         all_on_profile: !!(($('#dgtf-agent-all-on') || {}).checked),
         production_engine_enabled: !!(($('#dgtf-agent-production-engine') || {}).checked),
+        long_term_memory: !!(($('#dgtf-agent-long-term-memory') || {}).checked),
+        self_feedback: !!(($('#dgtf-agent-self-feedback') || {}).checked),
         max_tokens: Number(val('#dgtf-agent-max-tokens') || 0),
         max_wall_seconds: Number(val('#dgtf-agent-max-wall') || 0),
         price_cny_per_m: Number(val('#dgtf-agent-price') || 0)
