@@ -1,3 +1,8 @@
+【App 2.5.8（2026-11-10，PATCH · 远程失败本地降级）】
+【主题】App 2.5.7 → 2.5.8：远程失败本地重试。
+【改动】local_fallback。
+【验证】远程不可用→done/local_fallback；App/全检/UI E2E。
+
 【App 2.5.7（2026-11-10，PATCH · 概览修复）】
 【主题】App 2.5.6 → 2.5.7：概览字段修复。
 【改动】App版本；rows/answer_chars。

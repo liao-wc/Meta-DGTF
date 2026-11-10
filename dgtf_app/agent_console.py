@@ -764,6 +764,20 @@ def _v2main_llm_target(task: str = "") -> tuple[str, str, str]:
     return base, model, "deepseek" if _os.getenv("DEEPSEEK_API_KEY") else "fallback"
 
 
+def _v2main_local_retry(task: str):
+    if not _local_llm_available():
+        return None
+    try:
+        from dgtf_super_agent.src.llm import OpenAICompatibleClient as _LLM
+        from dgtf_super_agent.src.v2_chain_runner import run_auto_chain
+        snap, path = run_auto_chain(task, ROOT, ROOT / "runs" / "v2main",
+                                    llm=_LLM(base_url="http://127.0.0.1:8773/v1",
+                                             model="local"))
+        return snap, path, "local_fallback"
+    except Exception:
+        return None
+
+
 def v2main_run(task: str, mode: str = "auto") -> dict:
     """Run the standalone Super-Agent V2 main chain on the workspace.
 
@@ -787,6 +801,11 @@ def v2main_run(task: str, mode: str = "auto") -> dict:
             snap, path = run_auto_chain(q, ROOT, ROOT / "runs" / "v2main",
                                         llm=_LLM(base_url=_base, model=_model),
                                         budget_tokens=_budget)
+            if _llm_source == "deepseek_complex" and (snap.get("status") != "done"
+                                                       or snap.get("mode") == "workspace"):
+                _retry = _v2main_local_retry(q)
+                if _retry and _retry[0].get("status") == "done":
+                    snap, path, _llm_source = _retry
         elif mm == "llm":
             import os as _os
             from dgtf_super_agent.src.llm import OpenAICompatibleClient
@@ -794,9 +813,19 @@ def v2main_run(task: str, mode: str = "auto") -> dict:
             _base, _model, _llm_source = _v2main_llm_target(q)
             _llm = OpenAICompatibleClient(base_url=_base, model=_model)
             _budget = int(_os.getenv("DGTF_V2MAIN_BUDGET_TOKENS", "30000") or 0)
-            snap, path = run_llm_chain(q, ROOT, ROOT / "runs" / "v2main",
-                                       llm=_llm, max_tool_steps=2,
-                                       budget_tokens=_budget)
+            try:
+                snap, path = run_llm_chain(q, ROOT, ROOT / "runs" / "v2main",
+                                           llm=_llm, max_tool_steps=2,
+                                           budget_tokens=_budget)
+            except Exception:
+                _retry = _v2main_local_retry(q)
+                if not _retry:
+                    raise
+                snap, path, _llm_source = _retry
+            if _llm_source not in ("local_simple", "local_complex", "local_fallback") and snap.get("status") != "done":
+                _retry = _v2main_local_retry(q)
+                if _retry and _retry[0].get("status") == "done":
+                    snap, path, _llm_source = _retry
         else:
             from dgtf_super_agent.src.v2_chain_runner import run_workspace_chain
             snap, path = run_workspace_chain(q, ROOT, ROOT / "runs" / "v2main")
