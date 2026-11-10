@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.10">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.10">
-<link rel="stylesheet" href="/static/style.css?v=2.10.10">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.11">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.11">
+<link rel="stylesheet" href="/static/style.css?v=2.10.11">
 </head>
 <body class="stage-empty">
 
@@ -466,114 +466,79 @@
         <button id="dgtf-agent-config-back" class="ghost" data-tip="返回 Super-Agent 面板">返回 Super-Agent →</button>
       </div>
       <div class="scroll" style="padding:12px 18px">
-      <div class="searchbar tight dsh-agent-cfg" id="dgtf-agent-config-box">
-        <span class="muted">Super-Agent 配置</span>
-        <span class="chip">模式：Super-Agent</span>
-        <select class="pill dsh-sel" id="dgtf-agent-backend" data-tip="v2main=独立 V2 主链；dry=本地开发自检">
-          <option value="v2main">后端：v2main（独立主链）</option>
-          <option value="dry">后端：dry（开发）</option>
-        </select>
-        <input class="pill" id="dgtf-agent-mcp" placeholder="MCP 配置路径（可选）" data-tip="MCP servers JSON；留空不启用">
-        <button id="dgtf-agent-mcp-test" class="ghost" data-tip="启动 MCP server 并列出工具">测试 MCP</button>
-        <textarea id="dgtf-agent-instructions" class="pill" rows="2"
-                  placeholder="自定义指令（可选，最多 4000 字）"
-                  style="min-width:260px;resize:vertical"></textarea>
-        <select class="pill dsh-sel" id="dgtf-agent-model" data-tip="v2 后端使用的模型">
-          <option value="deepseek-flash">模型：Flash</option>
-          <option value="deepseek-reasoner">模型：Reasoner</option>
-        </select>
-        <select class="pill dsh-sel" id="dgtf-agent-thinking" data-tip="推理模式：标准 / 思考">
-          <option value="off">推理：标准</option>
-          <option value="on">推理：思考</option>
-        </select>
-        <select class="pill dsh-sel" id="dgtf-agent-permission" data-tip="Super-Agent 工具权限">
-          <option value="read-only">权限：只读</option>
-          <option value="workspace-write">权限：工作区读写</option>
-          <option value="danger-full-access">权限：完全访问（危险）</option>
-          <option value="approval">权限：写入/命令需确认</option>
-        </select>
-        <span class="chip">步数</span>
-        <input id="dgtf-agent-max-steps" class="pill dsh-sel" type="number" min="1" max="32" step="1"
-               value="8" data-tip="Super-Agent 最大阶段步数">
-        <span class="chip">工具步数</span>
-        <input id="dgtf-agent-tool-steps" class="pill dsh-sel" type="number" min="1" max="20" step="1"
-               value="6" data-tip="单个子 Agent 的工具循环上限">
-        <label class="pill mock-pill" data-tip="完成后执行一次最终复核">
-          <input type="checkbox" id="dgtf-agent-self-review" checked> 最终复核
-          <label class="pill" data-tip="默认关闭：关闭后不调用远程 API，复杂任务也走本地"><input type="checkbox" id="dgtf-agent-remote-enabled"> 允许远程 API</label>
-          <input id="dgtf-agent-quality-threshold" class="pill dsh-sel" type="number" min="0" max="100" step="1" value="50" data-tip="质量阈值：低于此值才考虑远程升级">
-        </label>
-        <span class="chip">轮次</span>
-        <input id="dgtf-agent-rounds" class="pill dsh-sel" type="number" min="1" max="6" step="1"
-               value="1" data-tip="团队模式轮次 1–6">
-        <span class="chip">Token 上限</span>
-        <input id="dgtf-agent-max-tokens" class="pill dsh-sel" type="number" min="0" step="1000"
-               value="80000" data-tip="单次 token 上限；0=不设上限">
-        <span class="chip">墙钟上限</span>
-        <input id="dgtf-agent-max-wall" class="pill dsh-sel" type="number" min="0" step="30"
-               value="300" data-tip="单次墙钟上限（秒）；0=不设上限">
-        <span class="muted">秒</span>
-        <span class="chip">价格/百万token</span>
-        <input id="dgtf-agent-price" class="pill dsh-sel" type="number" min="0" step="0.01"
-               value="0" data-tip="用于估算成本；0=不估算">
-        <button id="dgtf-agent-config-save" class="ghost" data-tip="保存 Super-Agent 配置（不影响 V1 主链）">保存配置</button>
-        <span class="chip">会话</span>
-        <select id="dgtf-agent-session" class="pill dsh-sel" data-tip="选择历史会话恢复上下文；新会话会清空当前会话">
-          <option value="">新会话</option>
-        </select>
-        <button id="dgtf-agent-new-session" class="ghost" data-tip="清空当前 Super-Agent 会话上下文">新会话</button>
-        <button id="dgtf-agent-delete-session" class="ghost" data-tip="删除选中的历史会话文件">删除会话</button>
-        <button id="dgtf-agent-reviews" class="ghost" data-tip="查看选中会话的复核/自动修复记录">复核记录</button>
-        <button id="dgtf-agent-export-reviews" class="ghost" data-tip="导出选中会话的复核记录 JSON">导出复核</button>
-        <button id="dgtf-agent-fullchain" class="ghost" data-tip="查看 App→Agent→V2引擎→复核 全链路状态">全链路</button>
-        <button id="dgtf-agent-execution" class="ghost" data-tip="查看选中会话的统一 V2 ExecutionState">统一状态</button>
-        <button id="dgtf-agent-mainchain" class="ghost" data-tip="运行 V2 主链参考编排器并查看统一状态">主链运行</button>
-        <button id="dgtf-agent-unified-history" class="ghost" data-tip="查看已落盘的统一状态历史">统一历史</button>
-        <button id="dgtf-agent-production" class="ghost" data-tip="将最新真实生产 packed 产物适配为统一 V2 状态">生产适配</button>
-        <button id="dgtf-agent-v2main" class="ghost" data-tip="运行独立 Super-Agent V2 主链（不依赖 DGTF 生产引擎）">V2主链</button>
-        <button id="dgtf-agent-v2main-llm" class="ghost" data-tip="用真实 LLM 运行独立 V2 主链">V2主链LLM</button>
-        <button id="dgtf-agent-v2main-history" class="ghost" data-tip="查看独立 V2 主链历史运行">V2历史</button>
-        <button id="dgtf-agent-v2main-stats" class="ghost" data-tip="查看独立 V2 主链统计">V2统计</button>
-        <button id="dgtf-agent-v2main-detail" class="ghost" data-tip="查看某次 V2 主链运行详情">V2详情</button>
-        <button id="dgtf-agent-v2main-health" class="ghost" data-tip="查看独立 V2 主链健康评分">V2健康</button>
-        <button id="dgtf-agent-v2main-export" class="ghost" data-tip="导出最近一次 V2 主链运行 JSON">V2导出</button>
-        <button id="dgtf-agent-v2main-cost" class="ghost" data-tip="查看 LLM 缓存命中与节省 tokens">V2成本</button>
-        <button id="dgtf-agent-v2main-overview" class="ghost" data-tip="Super-Agent 一屏概览：版本/后端/缓存/最近运行">V2概览</button>
-        <button id="dgtf-agent-v2main-trend" class="ghost" data-tip="查看最近成本趋势与来源">V2趋势</button>
-        <button id="dgtf-agent-v2main-cost-export" class="ghost" data-tip="导出成本/缓存/远程预算 JSON">V2成本导出</button>
-        <button id="dgtf-agent-v2main-export-all" class="ghost" data-tip="导出最近运行 + 成本完整记录">V2全导出</button>
-        <button id="dgtf-agent-load-trace" class="ghost" data-tip="把选中会话最近一次运行过程载入对话页">载入历史</button>
-        <button id="dgtf-agent-resume" class="ghost" data-tip="从会话检查点继续上次未完成的 Super-Agent 运行">继续上次</button>
-        <button id="dgtf-agent-notify" class="ghost" data-tip="Super-Agent 完成/需要审批时发送浏览器通知">通知：关</button>
-        <button id="dgtf-agent-stats" class="ghost" data-tip="最近运行的成功率/Token/缓存统计">统计</button>
-        <button id="dgtf-agent-stats-export" class="ghost" data-tip="导出最近运行统计 CSV">导出统计</button>
-        <button id="dgtf-agent-active" class="ghost" data-tip="当前是否有 Super-Agent 子进程在运行">运行中：?</button>
-        <button id="dgtf-agent-caps" class="ghost" data-tip="查看 Super-Agent 能力与工具清单">能力</button>
-        <button id="dgtf-agent-git" class="ghost" data-tip="查看工作区 Git 状态与最近提交">Git</button>
-        <button id="dgtf-agent-schedules" class="ghost" data-tip="查看/新增/删除 Super-Agent 定时任务">定时</button>
-        <label class="pill mock-pill" data-tip="危险：定时任务以 v2/workspace-write 执行，需确认"><input type="checkbox" id="dgtf-agent-schedule-unsafe"> 定时写</label>
-        <button id="dgtf-agent-notify" class="ghost" data-tip="允许浏览器通知定时任务异常">通知</button>
-        <button id="dgtf-agent-shell-live" class="ghost" data-tip="打开持久 PowerShell 会话">交互</button>
-        <div id="dgtf-shell-panel" class="hidden" style="width:100%;margin-top:8px">
-          <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px">
-            <button id="dgtf-shell-open" class="ghost">打开持久终端</button>
-            <button id="dgtf-shell-close" class="ghost">关闭</button>
-            <span id="dgtf-shell-status" class="muted"></span>
+      <div class="sa-config" id="dgtf-agent-config-box">
+        <section class="sa-sec">
+          <div class="sa-sec-h">后端与模型</div>
+          <div class="sa-grid">
+            <label class="sa-field"><span>后端</span>
+              <select id="dgtf-agent-backend" class="pill">
+                <option value="v2main">v2main（独立主链）</option>
+                <option value="dry">dry（开发）</option>
+              </select>
+            </label>
+            <label class="sa-field"><span>模型</span>
+              <select id="dgtf-agent-model" class="pill">
+                <option value="deepseek-flash">Flash</option>
+                <option value="deepseek-reasoner">Reasoner</option>
+              </select>
+            </label>
+            <label class="sa-field"><span>推理</span>
+              <select id="dgtf-agent-thinking" class="pill">
+                <option value="off">标准</option>
+                <option value="on">思考</option>
+              </select>
+            </label>
+            <label class="sa-field"><span>权限</span>
+              <select id="dgtf-agent-permission" class="pill">
+                <option value="read-only">只读</option>
+                <option value="workspace-write">工作区读写</option>
+                <option value="danger-full-access">完全访问</option>
+                <option value="approval">写入/命令需确认</option>
+              </select>
+            </label>
+            <label class="sa-field sa-span2"><span>MCP 配置路径</span>
+              <div class="sa-inline">
+                <input id="dgtf-agent-mcp" class="pill" placeholder="可选；留空不启用">
+                <button id="dgtf-agent-mcp-test" class="ghost">测试 MCP</button>
+              </div>
+            </label>
           </div>
-          <pre id="dgtf-shell-out" style="max-height:200px;overflow:auto;background:#0f1115;color:#dfe6e9;padding:8px;border-radius:6px;font-size:12px;white-space:pre-wrap"></pre>
-          <div style="display:flex;gap:6px;margin-top:6px">
-            <input id="dgtf-shell-input" class="pill" style="flex:1" placeholder="PowerShell 命令">
-            <button id="dgtf-shell-send" class="ghost">发送</button>
+        </section>
+        <section class="sa-sec">
+          <div class="sa-sec-h">任务执行</div>
+          <div class="sa-grid">
+            <label class="sa-field"><span>最大步数</span><input id="dgtf-agent-max-steps" class="pill" type="number" min="1" max="32" value="8"></label>
+            <label class="sa-field"><span>工具步数</span><input id="dgtf-agent-tool-steps" class="pill" type="number" min="1" max="20" value="6"></label>
+            <label class="sa-field"><span>轮次</span><input id="dgtf-agent-rounds" class="pill" type="number" min="1" max="6" value="1"></label>
+            <label class="sa-field"><span>Token 上限</span><input id="dgtf-agent-max-tokens" class="pill" type="number" min="0" step="1000" value="80000"></label>
+            <label class="sa-field"><span>墙钟上限（秒）</span><input id="dgtf-agent-max-wall" class="pill" type="number" min="0" step="30" value="300"></label>
+            <label class="sa-field"><span>价格 / 百万 token</span><input id="dgtf-agent-price" class="pill" type="number" min="0" step="0.01" value="0"></label>
           </div>
+        </section>
+        <section class="sa-sec">
+          <div class="sa-sec-h">复核与远程</div>
+          <div class="sa-grid">
+            <label class="sa-check"><input type="checkbox" id="dgtf-agent-self-review" checked> 最终复核</label>
+            <label class="sa-check"><input type="checkbox" id="dgtf-agent-remote-enabled"> 允许远程 API</label>
+            <label class="sa-field"><span>质量阈值</span><input id="dgtf-agent-quality-threshold" class="pill" type="number" min="0" max="100" step="1" value="50"></label>
+          </div>
+        </section>
+        <section class="sa-sec">
+          <div class="sa-sec-h">自定义指令</div>
+          <textarea id="dgtf-agent-instructions" class="pill" rows="4" placeholder="可选，最多 4000 字"></textarea>
+        </section>
+        <section class="sa-sec">
+          <div class="sa-sec-h">会话</div>
+          <div class="sa-inline">
+            <select id="dgtf-agent-session" class="pill"><option value="">新会话</option></select>
+            <button id="dgtf-agent-new-session" class="ghost">新会话</button>
+            <button id="dgtf-agent-delete-session" class="ghost">删除会话</button>
+          </div>
+        </section>
+        <div class="sa-actions">
+          <button id="dgtf-agent-config-save" class="ghost primary">保存配置</button>
+          <span class="muted" id="dgtf-agent-config-msg"></span>
         </div>
-        <button id="dgtf-agent-shell" class="ghost" data-tip="在本地工作区执行一条 PowerShell 命令">终端</button>
-        <button id="dgtf-agent-export-trace" class="ghost" data-tip="导出选中会话最近一次运行事件 JSON">导出轨迹</button>
-        <button id="dgtf-agent-skills" class="ghost" data-tip="查看 Super-Agent 可用技能">技能</button>
-        <select class="pill dsh-sel" id="dgtf-agent-skill-select" data-tip="选择技能查看 SKILL.md">
-          <option value="">选择技能查看</option>
-        </select>
-        <span class="muted" id="dgtf-agent-skills-info"></span>
-        <span class="muted" id="dgtf-agent-config-msg"></span>
       </div>
       <div id="dgtf-agent-overview" class="muted" style="padding:10px 12px;margin-top:12px;background:var(--s1);border:1px solid var(--hair);border-radius:10px;white-space:pre-wrap;line-height:1.7">Super-Agent 概览：点击「V2概览」加载</div>
       </div>
@@ -760,6 +725,6 @@
 
 
 
-<script src="/static/app.js?v=2.10.10"></script>
+<script src="/static/app.js?v=2.10.11"></script>
 </body>
 </html>

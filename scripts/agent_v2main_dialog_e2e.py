@@ -44,13 +44,9 @@ try:
         d.execute_script("openSheet('view-agent')")
         WebDriverWait(d, 15).until(lambda x: x.find_elements(By.ID, "dgtf-agent-config-btn"))
         d.execute_script("document.querySelector('#dgtf-agent-config-btn').click()")
-        WebDriverWait(d, 15).until(lambda x: x.find_elements(By.ID, "dgtf-agent-overview"))
-        WebDriverWait(d, 15).until(lambda x: x.find_elements(By.ID, "dgtf-agent-v2main-overview"))
-        d.execute_script("document.querySelector('#dgtf-agent-v2main-overview').click()")
         WebDriverWait(d, 20).until(lambda x: "Super-Agent" in x.find_element(By.ID, "dgtf-agent-overview").text)
         ov = d.find_element(By.ID, "dgtf-agent-overview").text
         out["steps"].append({"step": "super_agent_overview", "ok": ("Super-Agent" in ov), "detail": ov[:300]})
-        d.execute_script("document.querySelector('#dgtf-agent-config-btn').click()")
         WebDriverWait(d, 10).until(lambda x: x.find_elements(By.ID, "dgtf-agent-remote-enabled"))
         d.execute_script("document.querySelector('#dgtf-agent-remote-enabled').checked=true; document.querySelector('#dgtf-agent-config-save').click()")
         time.sleep(2)

@@ -6833,6 +6833,7 @@ document.addEventListener('click', function (e) {
 });
 
 function openSheet(key) {
+  document.body.classList.toggle('sa-config-open', key === 'view-agent-config');
   if (key === 'view-agent-config' && typeof showDgtfAgentOverview === 'function') {
     setTimeout(function () { showDgtfAgentOverview(); }, 50);
   }
