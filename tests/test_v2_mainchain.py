@@ -61,6 +61,22 @@ class V2MainChainTests(unittest.TestCase):
         self.assertTrue(Path(path).is_file())
         self.assertIn("工作区文件", snap["answer"])
 
+    def test_llm_phase_executor(self):
+        from types import SimpleNamespace
+        from meta_dgtf_agent.v2_chain_tools import make_llm_review, make_phase_executor
+        class FakeLLM:
+            def chat(self, messages, **kw):
+                text = "\n".join(str(m.get("content") or "") for m in messages)
+                if "最终复核器" in text:
+                    return SimpleNamespace(content="复核通过：任务已完成。", tool_calls=[])
+                return SimpleNamespace(content="阶段输出", tool_calls=[])
+        d = Path(tempfile.mkdtemp())
+        chain = SuperAgentV2MainChain("测试任务")
+        ex = make_phase_executor(FakeLLM(), d, "测试任务")
+        out = chain.run(ex, make_llm_review(FakeLLM()))
+        self.assertEqual(out["status"], "done")
+        self.assertIn("阶段输出", out["answer"])
+
     def test_source_has_no_b_import(self):
         src = Path(__file__).resolve().parents[1] / "meta_dgtf_agent" / "v2_mainchain.py"
         for line in src.read_text(encoding="utf-8").splitlines():
