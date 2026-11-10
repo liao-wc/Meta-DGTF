@@ -28,7 +28,7 @@ DEFAULT_CONFIG = {
     "mode": "super",
     "model": "deepseek-flash",
     "mcp_config": "",
-    "backend": "mate_dgtf_super_agent",
+    "backend": "dgtf_super_agent",
     "permission": "workspace-write",
     "rounds": 1,
     "max_steps": 8,
@@ -82,8 +82,8 @@ def load_config() -> dict:
         if CONFIG_PATH.is_file():
             raw = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
             if isinstance(raw, dict):
-                if str(raw.get("backend") or "") in ("v2main", "team", "unified", "", "None"):
-                    raw["backend"] = "mate_dgtf_super_agent"
+                if str(raw.get("backend") or "") not in ("dry", "dgtf_super_agent"):
+                    raw["backend"] = "dgtf_super_agent"
                 raw["unified_migrated"] = True
                 try:
                     CONFIG_PATH.write_text(json.dumps(raw, ensure_ascii=False, indent=2),
@@ -96,7 +96,7 @@ def load_config() -> dict:
     cfg["mode"] = "super"
     cfg["model"] = str(cfg.get("model") or "deepseek-flash")[:80]
     cfg["mcp_config"] = str(cfg.get("mcp_config") or "")[:500]
-    cfg["backend"] = str({"v2main":"mate_dgtf_super_agent","team":"mate_dgtf_super_agent","unified":"mate_dgtf_super_agent","mate_dgtf_super_agent":"mate_dgtf_super_agent","dry":"dry"}.get(str(cfg.get("backend")), "mate_dgtf_super_agent"))
+    cfg["backend"] = str({"v2main":"dgtf_super_agent","team":"dgtf_super_agent","unified":"dgtf_super_agent","dgtf_super_agent":"dgtf_super_agent","dry":"dry"}.get(str(cfg.get("backend")), "dgtf_super_agent"))
     cfg["permission"] = str(cfg.get("permission") if cfg.get("permission") in
                             ("read-only", "workspace-write", "danger-full-access", "approval")
                             else "workspace-write")
@@ -119,7 +119,7 @@ def save_config(updates: dict) -> dict:
     cfg = load_config()
     updates = updates or {}
     if "backend" in updates:
-        _b = {"v2main":"mate_dgtf_super_agent","team":"mate_dgtf_super_agent","unified":"mate_dgtf_super_agent","mate_dgtf_super_agent":"mate_dgtf_super_agent","dry":"dry"}.get(str(updates.get("backend")), "mate_dgtf_super_agent")
+        _b = {"v2main":"dgtf_super_agent","team":"dgtf_super_agent","unified":"dgtf_super_agent","dgtf_super_agent":"dgtf_super_agent","dry":"dry"}.get(str(updates.get("backend")), "dgtf_super_agent")
         cfg["backend"] = _b
     if "model" in updates:
         cfg["model"] = str(updates.get("model") or "deepseek-flash")[:80]
@@ -173,7 +173,7 @@ def health() -> dict:
         "ok": True,
         "service": "meta-dgtf-agent",
         "version": _version(),
-        "backends": {"dry": True, "mate_dgtf_super_agent": True},
+        "backends": {"dry": True, "dgtf_super_agent": True},
         "modes": ["team"],
         "config": load_config(),
         "state_dir": str(STATE_DIR.relative_to(ROOT).as_posix()),

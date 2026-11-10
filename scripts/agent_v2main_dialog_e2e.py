@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Dialog E2E for backend=mate_dgtf_super_agent (standalone Super Agent V2 chain)."""
+"""Dialog E2E for backend=dgtf_super_agent (standalone Super Agent V2 chain)."""
 import json, ssl, time, urllib.request, http.cookiejar
 from pathlib import Path
 from selenium import webdriver
@@ -21,7 +21,7 @@ def req(path, data=None):
     return json.loads(r.read().decode("utf-8", "replace"))
 old = req("/api/agent/config").get("config") or {}
 try:
-    cfg = dict(old); cfg["backend"] = "mate_dgtf_super_agent"; cfg["permission"] = "read-only"
+    cfg = dict(old); cfg["backend"] = "dgtf_super_agent"; cfg["permission"] = "read-only"
     req("/api/agent/config", cfg)
     opts = Options(); opts.binary_location = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
     for a in ["--headless=new", "--ignore-certificate-errors", "--disable-gpu", "--no-sandbox"]:

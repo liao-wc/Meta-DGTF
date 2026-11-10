@@ -18,7 +18,7 @@ let modeView = {active: '', sa: null, dsh: null};
 let historyView = {sa: false, dsh: false};
 let historyReturn = {sa: null, dsh: null};
 let dgtfAgentSession = '';
-let dgtfAgentCfg = {mode: 'super', model: 'deepseek-flash', thinking: 'off', mcp_config: '', max_tool_steps: 6, self_review: true, backend: 'mate_dgtf_super_agent', permission: 'workspace-write', rounds: 1, max_steps: 8, max_tokens: 80000, max_wall_seconds: 300, price_cny_per_m: 0};
+let dgtfAgentCfg = {mode: 'super', model: 'deepseek-flash', thinking: 'off', mcp_config: '', max_tool_steps: 6, self_review: true, backend: 'dgtf_super_agent', permission: 'workspace-write', rounds: 1, max_steps: 8, max_tokens: 80000, max_wall_seconds: 300, price_cny_per_m: 0};
 let dshSession = "";
 let dshCurrent = null;
 let dshAttachTaskId = null;
@@ -1574,7 +1574,7 @@ async function loadDgtfAgentConfig(force) {
 
 function fillDgtfAgentConfig() {
   const set = function (sel, v) { const el = $(sel); if (el) el.value = String(v == null ? '' : v); };
-  set('#dgtf-agent-backend', dgtfAgentCfg.backend || 'mate_dgtf_super_agent');
+  set('#dgtf-agent-backend', dgtfAgentCfg.backend || 'dgtf_super_agent');
   set('#dgtf-agent-model', dgtfAgentCfg.model || 'deepseek-flash');
   set('#dgtf-agent-thinking', dgtfAgentCfg.thinking || 'off');
   set('#dgtf-agent-mcp', dgtfAgentCfg.mcp_config || '');
@@ -2470,7 +2470,7 @@ async function showDgtfAgentOverview() {
     const last = (hist && ((hist.rows && hist.rows[0]) || (hist.runs && hist.runs[0]))) || {};
     box.textContent = [
       'Super Agent · Mate-DGTF 灵魂 v1 · App ' + ((app && app.app && app.app.version) || '-') + ' · 健康 ' + ((h && h.score) || 0) + ' ' + ((h && h.grade) || '') + ' · 模式 ' + ((s && s.modes && Object.keys(s.modes).join('/')) || '-'),
-      '后端：mate_dgtf_super_agent / dry · 本地优先：' + ((c && c.local_available) ? '可用' : '不可用') + ' · 缓存命中率：' + Math.round(((c && c.hit_rate) || 0) * 100) + '%',
+      '后端：dgtf_super_agent / dry · 本地优先：' + ((c && c.local_available) ? '可用' : '不可用') + ' · 缓存命中率：' + Math.round(((c && c.hit_rate) || 0) * 100) + '%',
       '节省 tokens：' + ((c && c.estimated_saved_tokens) || 0) + ' · 整运行缓存：' + ((c && c.run_cache_entries) || 0) + ' 条 · 来源：' + Object.keys((c && c.by_source) || {}).join('/'),
       '降级：' + ((c && c.fallback_count) || 0) + ' 次 · 本地重试：' + ((c && c.retry_count) || 0) + ' 次 · 远程24h：' + ((c && c.remote_runs_24h) || 0) + '/' + ((c && c.remote_daily_cap) || 0),
       '零模型任务：' + ((c && c.zero_model_runs) || 0) + ' 次 · 占比：' + Math.round(((c && c.zero_model_rate) || 0) * 100) + '% · 缓存复用：' + ((c && c.cached_runs) || 0) + ' 次',
