@@ -1,0 +1,11 @@
+{
+ "schema": "meta_dgtf.v2main_detail_e2e.v1",
+ "ts": "2026-11-10T12:10:00+08:00",
+ "ok": true,
+ "run_id": "sa-a4a148f8e433",
+ "status": "done",
+ "answer_chars": 3305,
+ "trace": 16,
+ "result": "PASS",
+ "note": "V2 主链详情可读；App 显示状态/lanes/复核/trace/答案预览。"
+}

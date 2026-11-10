@@ -2283,6 +2283,28 @@ async function showDgtfAgentV2MainStats() {
   }
 }
 
+
+async function showDgtfAgentV2MainDetail() {
+  const msg = $('#dgtf-agent-config-msg');
+  const rid = window.prompt('V2 主链 run_id', '');
+  if (!rid) return;
+  try {
+    const d = dgtfShellFetch('/api/agent/v2main/detail?id=' + encodeURIComponent(rid));
+    if (!d || !d.ok) { if (msg) msg.textContent = 'V2 详情失败：' + JSON.stringify((d && d.error) || d); return; }
+    const s = d.snapshot || {};
+    if (msg) msg.textContent = [
+      'V2 主链详情：' + (d.run_id || rid),
+      '状态：' + (s.status || '-') + ' · state=' + (s.state || '-'),
+      '层：' + ((s.lanes || []).map(function (x) { return x.lane + ':' + x.status; }).join(' → ') || '-'),
+      '复核修复：' + (((s.review || {}).review_repairs) || 0),
+      'trace：' + (d.trace || 0) + ' 条 · 答案 ' + (d.answer_chars || 0) + ' 字',
+      '答案预览：' + String(s.answer || '').slice(0, 250)
+    ].join('\n');
+  } catch (e) {
+    if (msg) msg.textContent = 'V2 详情失败：' + e.message;
+  }
+}
+
 function bindDgtfAgentSessions() {
   const sel = $('#dgtf-agent-session');
   if (sel) sel.addEventListener('change', function () {
@@ -2378,6 +2400,8 @@ function bindDgtfAgentSessions() {
   if (v2h) v2h.addEventListener('click', showDgtfAgentV2MainHistory);
   const v2s = $('#dgtf-agent-v2main-stats');
   if (v2s) v2s.addEventListener('click', showDgtfAgentV2MainStats);
+  const v2d = $('#dgtf-agent-v2main-detail');
+  if (v2d) v2d.addEventListener('click', showDgtfAgentV2MainDetail);
   const nb = $('#dgtf-agent-new-session');
   if (nb) nb.addEventListener('click', function () {
     dgtfAgentSession = '';
