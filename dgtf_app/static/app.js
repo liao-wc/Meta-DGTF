@@ -1633,14 +1633,35 @@ function loadSaHistoryOptions() {
   try {
     const d = dgtfShellFetch('/api/agent/sessions');
     const rows = (d && d.sessions) || [];
-    sel.innerHTML = '<option value="">历史会话</option>';
+    sel.innerHTML = '<option value="">载入历史会话</option>';
     rows.forEach(function (x) {
       const opt = document.createElement('option');
       opt.value = x.id;
       opt.textContent = (x.last_task || x.id).slice(0, 42) + ' · ' + (x.n || 0) + ' 轮';
       sel.appendChild(opt);
     });
+    sel.onchange = function () {
+      if (sel.value) loadSaHistory(sel.value);
+    };
   } catch (_) {}
+}
+
+
+function loadSaHistory(sid) {
+  sid = String(sid || '').trim();
+  if (!sid) return;
+  dgtfAgentSession = sid;
+  try { localStorage.setItem('dgtf_agent_session', sid); } catch (_) {}
+  const cs = $('#dgtf-agent-session');
+  if (cs) {
+    if (!Array.from(cs.options || []).some(function (o) { return o.value === sid; })) {
+      const o = document.createElement('option');
+      o.value = sid; o.textContent = sid;
+      cs.appendChild(o);
+    }
+    cs.value = sid;
+  }
+  loadDgtfAgentTrace(sid);
 }
 
 
@@ -1670,15 +1691,19 @@ function loadDgtfAgentSessions() {
 }
 
 
-async function loadDgtfAgentTrace() {
+async function loadDgtfAgentTrace(sidArg) {
   const sel = $('#dgtf-agent-session');
-  const sid = (sel && sel.value) || dgtfAgentSession || '';
+  const sid = String(sidArg || (sel && sel.value) || dgtfAgentSession || '');
   const msg = $('#dgtf-agent-config-msg');
   if (!sid) { if (msg) msg.textContent = '请先选择一个历史会话'; return; }
   try {
     const d = await api('/api/agent/sessions/' + encodeURIComponent(sid) + '/trace');
     const events = (d && d.events) || [];
-    if (!events.length) { if (msg) msg.textContent = '该会话暂无运行过程'; return; }
+    if (!events.length) {
+      if (msg) msg.textContent = '该会话暂无运行过程';
+      const mm = $('#rl-meta'); if (mm) mm.textContent = '历史会话 · 暂无运行过程';
+      return;
+    }
     dgtfAgentViewActive = true;
     const box = $('#runlog'), body = $('#runlog-body');
     if (!box || !body) return;
@@ -2620,17 +2645,6 @@ function initDgtfAgentConfig() {
   });
   const back = $('#dgtf-agent-config-back');
   if (back) back.addEventListener('click', function () { openSheet('view-agent'); });
-  const hsload = $('#sa-history-load');
-  if (hsload) hsload.addEventListener('click', function () {
-    const hs = $('#sa-history-select');
-    const sid = hs && hs.value;
-    if (!sid) return;
-    const cs = $('#dgtf-agent-session');
-    if (cs) cs.value = sid;
-    dgtfAgentSession = sid;
-    try { localStorage.setItem('dgtf_agent_session', sid); } catch (_) {}
-    loadDgtfAgentTrace();
-  });
   const save = $('#dgtf-agent-config-save');
   if (save) save.addEventListener('click', saveDgtfAgentConfig);
   const th = $('#dgtf-agent-thinking');
@@ -3548,12 +3562,15 @@ function setDgtfAgentMode(on) {
   dgtfAgentMode = !!on;
   const p = $('#pill-dgtf-agent');
   if (p) p.classList.toggle('on', dgtfAgentMode);
+  const hwrap = $('#sa-history-wrap');
+  if (hwrap) hwrap.classList.toggle('hidden', !dgtfAgentMode);
+  if (dgtfAgentMode) loadSaHistoryOptions();
 
   const q = $('#question');
   if (dgtfAgentMode) {
     if (dshMode) toggleDshMode(false);
     agentTaskMode = false;
-    if (q) applyPlaceholder('Super-Agent：输入问题后按回车/发送键运行（结果展开在当前对话页）', false);
+    if (q) applyPlaceholder('Super Agent：输入问题后按回车/发送键运行（结果展开在当前对话页）', false);
   } else if (!dshMode) {
     if (q) applyPlaceholder(Q_PLACEHOLDER, false);
   }

@@ -1,7 +1,7 @@
 {
  "ok": true,
  "app": "https://127.0.0.1:8765",
- "ts": 1794303016.8151069,
+ "ts": 1794303215.8992066,
  "n": 56,
  "fails": [],
  "warnings": [
@@ -17,27 +17,27 @@
   {
    "name": "GET /api/health",
    "ok": true,
-   "detail": "code=200 673ms"
+   "detail": "code=200 873ms"
   },
   {
    "name": "GET /api/config",
    "ok": true,
-   "detail": "code=200 730ms"
+   "detail": "code=200 894ms"
   },
   {
    "name": "GET /api/dashboard",
    "ok": true,
-   "detail": "code=200 708ms"
+   "detail": "code=200 1991ms"
   },
   {
    "name": "GET /api/tasks",
    "ok": true,
-   "detail": "code=200 18ms"
+   "detail": "code=200 5ms"
   },
   {
    "name": "GET /api/agent/knowledge",
    "ok": true,
-   "detail": "code=200 24ms"
+   "detail": "code=200 13ms"
   },
   {
    "name": "GET /api/agent/hot-topics",
@@ -47,47 +47,47 @@
   {
    "name": "GET /api/status/activity",
    "ok": true,
-   "detail": "code=200 6ms"
+   "detail": "code=200 5ms"
   },
   {
    "name": "GET /api/status/sidebar",
    "ok": true,
-   "detail": "code=200 410ms"
+   "detail": "code=200 526ms"
   },
   {
    "name": "GET /api/schedule/v2",
    "ok": true,
-   "detail": "code=200 272ms"
+   "detail": "code=200 182ms"
   },
   {
    "name": "GET /api/schedule/v2/online",
    "ok": true,
-   "detail": "code=200 41ms"
+   "detail": "code=200 37ms"
   },
   {
    "name": "GET /api/schedule/v2/pareto",
    "ok": true,
-   "detail": "code=200 302ms"
+   "detail": "code=200 273ms"
   },
   {
    "name": "GET /api/schedule/policy",
    "ok": true,
-   "detail": "code=200 7ms"
+   "detail": "code=200 8ms"
   },
   {
    "name": "GET /api/dsh/guard",
    "ok": true,
-   "detail": "code=200 457ms"
+   "detail": "code=200 403ms"
   },
   {
    "name": "GET /api/dsh/proposals",
    "ok": true,
-   "detail": "code=200 397ms"
+   "detail": "code=200 393ms"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.10.13"
+   "detail": "2.10.14"
   },
   {
    "name": "GET /static/index.html",
@@ -262,17 +262,17 @@
   {
    "name": "关键文件完整性",
    "ok": true,
-   "detail": ",\n \"files\": [\n  {\n   \"file\": \"dgtf_app/server.py\",\n   \"ok\": true,\n   \"size\": 605031,\n   \"error\": \"\"\n  },\n  {\n   \"file\": \"dgtf_app/engine_runner.py\",\n   \"ok\": true,\n   \"size\": 60045,\n   \"error\": \"\"\n  },\n  {\n   \"file\": \"dgtf_app/static/app.js\",\n   \"ok\": true,\n   \"size\": 569541,\n   \"error\": \"\"\n  },\n  {"
+   "detail": ",\n \"files\": [\n  {\n   \"file\": \"dgtf_app/server.py\",\n   \"ok\": true,\n   \"size\": 605031,\n   \"error\": \"\"\n  },\n  {\n   \"file\": \"dgtf_app/engine_runner.py\",\n   \"ok\": true,\n   \"size\": 60045,\n   \"error\": \"\"\n  },\n  {\n   \"file\": \"dgtf_app/static/app.js\",\n   \"ok\": true,\n   \"size\": 570034,\n   \"error\": \"\"\n  },\n  {"
   },
   {
    "name": "App 版本一致性",
    "ok": true,
-   "detail": "静态查询串同版本\",\n   \"ok\": true,\n   \"detail\": \"['2.10.13']\"\n  },\n  {\n   \"name\": \"根 README 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.10.13\"\n  },\n  {\n   \"name\": \"App README 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.10.13\"\n  },\n  {\n   \"name\": \"PROJECT_LAYOUT 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.10.13\"\n  },\n  {\n   \"n"
+   "detail": "静态查询串同版本\",\n   \"ok\": true,\n   \"detail\": \"['2.10.14']\"\n  },\n  {\n   \"name\": \"根 README 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.10.14\"\n  },\n  {\n   \"name\": \"App README 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.10.14\"\n  },\n  {\n   \"name\": \"PROJECT_LAYOUT 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.10.14\"\n  },\n  {\n   \"n"
   },
   {
    "name": "UI 自动化回归",
    "ok": true,
-   "detail": "\": \"点击后仍停留在首屏\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"历史按钮仍不存在\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"退出 DSH 模式\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"退出后回到首屏\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"读数台可打开\",\n   \"ok\": true,\n   \"detail\": \"dash-"
+   "detail": "e\": \"点击后仍停留在首屏\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"历史按钮仍不存在\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"退出 DSH 模式\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"退出后回到首屏\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"读数台可打开\",\n   \"ok\": true,\n   \"detail\": \"dash"
   },
   {
    "name": "_app_err_8765.log 无 Traceback",

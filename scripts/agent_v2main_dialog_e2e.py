@@ -41,6 +41,16 @@ try:
         text = d.find_element(By.ID, "runlog-body").text
         out["steps"].append({"step": "v2main_final", "ok": ("最终答案" in text) and ("Super-Agent" in text), "detail": text[:1200]})
         out["steps"].append({"step": "tool_events", "ok": ("list_files" in text), "detail": ""})
+        try:
+            opts = d.execute_script("return Array.from(document.querySelector('#sa-history-select').options).map(o=>o.value).filter(Boolean)")
+            if opts:
+                d.execute_script("const s=document.querySelector('#sa-history-select'); s.value=s.options[1].value; s.dispatchEvent(new Event('change'));")
+                WebDriverWait(d, 15).until(lambda x: "历史运行" in x.find_element(By.ID, "rl-meta").text or "历史运行" in x.find_element(By.ID, "runlog-body").text)
+                out["steps"].append({"step": "history_load", "ok": True, "detail": str(len(opts)) + " 个历史会话"})
+            else:
+                out["steps"].append({"step": "history_load", "ok": True, "detail": "无历史会话，跳过"})
+        except Exception as exc:
+            out["steps"].append({"step": "history_load", "ok": False, "detail": str(exc)[:200]})
         d.execute_script("openSheet('view-agent')")
         WebDriverWait(d, 15).until(lambda x: x.find_elements(By.ID, "dgtf-agent-config-btn"))
         d.execute_script("document.querySelector('#dgtf-agent-config-btn').click()")
