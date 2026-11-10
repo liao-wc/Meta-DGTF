@@ -1053,6 +1053,8 @@ def v2main_cost() -> dict:
             "remote_daily_cap": _remote_daily_cap(),
             "remote_api_enabled": bool(load_config().get("remote_api_enabled")),
             "remote_remaining": max(0, _remote_daily_cap() - _remote_runs_24h()) if _remote_daily_cap() else -1,
+            "fallback_count": int((by_source.get("local_fallback") or {}).get("runs") or 0),
+            "retry_count": int((by_source.get("local_retry") or {}).get("runs") or 0),
             "by_source": by_source,
             "recent": recent[-10:],
             "cache_path": str(cache)}

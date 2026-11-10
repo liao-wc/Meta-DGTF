@@ -1,3 +1,8 @@
+【App 2.6.3（2026-11-10，PATCH · 概览统计）】
+【主题】App 2.6.2 → 2.6.3：概览降级/重试统计。
+【改动】fallback_count/retry_count。
+【验证】App/全检/UI E2E。
+
 【App 2.6.2（2026-11-10，PATCH · 本地质量重试）】
 【主题】App 2.6.1 → 2.6.2：本地弱结果重试。
 【改动】_local_result_weak；local_retry。
