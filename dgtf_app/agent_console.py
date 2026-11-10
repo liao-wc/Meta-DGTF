@@ -866,6 +866,36 @@ def v2main_health() -> dict:
             "total": total, "done": done, "error": errors}
 
 
+def v2main_cost() -> dict:
+    """Estimate API cost savings from the persistent LLM cache."""
+    import json
+    cache = ROOT / "runs" / "v2main" / "cache" / "llm_cache.json"
+    entries = {}
+    try:
+        entries = json.loads(cache.read_text(encoding="utf-8")) if cache.is_file() else {}
+    except Exception:
+        entries = {}
+    calls = hits = saved = 0
+    run_dir = ROOT / "runs" / "v2main"
+    for f in (sorted(run_dir.glob("*.json"), key=lambda x: x.stat().st_mtime, reverse=True)[:200]
+              if run_dir.is_dir() else []):
+        try:
+            snap = json.loads(f.read_text(encoding="utf-8"))
+            c = snap.get("cost") or {}
+            calls += int(c.get("calls") or 0)
+            hits += int(c.get("hits") or 0)
+            saved += int(c.get("estimated_saved_tokens") or 0)
+        except Exception:
+            continue
+    total = calls + hits
+    return {"ok": True, "cache_entries": len(entries),
+            "cache_bytes": cache.stat().st_size if cache.is_file() else 0,
+            "calls": calls, "hits": hits,
+            "hit_rate": round(hits / total, 4) if total else 0.0,
+            "estimated_saved_tokens": saved,
+            "cache_path": str(cache)}
+
+
 def v2main_stats() -> dict:
     """Aggregate standalone V2 main-chain runs."""
     import json

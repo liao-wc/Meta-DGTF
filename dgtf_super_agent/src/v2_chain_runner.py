@@ -8,6 +8,7 @@ from .v2_chain_tools import (make_llm_repair, make_llm_review,
                              make_phase_executor, make_workspace_executor,
                              structural_review)
 from .v2_mainchain import SuperAgentV2MainChain
+from .cost_optimizer import CachingLLM
 
 
 def run_workspace_chain(task, root=".", out_dir="runs", self_review=True, emit=None):
@@ -43,11 +44,16 @@ def run_llm_chain(task, root=".", out_dir="runs", llm=None,
     if llm is None:
         from .llm import OpenAICompatibleClient
         llm = OpenAICompatibleClient(model=model)
+    if not isinstance(llm, CachingLLM):
+        llm = CachingLLM(llm, cache_dir=Path(out_dir) / "cache")
     chain = SuperAgentV2MainChain(task, emit=emit)
     executor = make_phase_executor(llm, root, task,
                                    max_tool_steps=max_tool_steps)
     snapshot = chain.run(executor, make_llm_review(llm), make_llm_repair(llm))
     path = chain.persist(Path(out_dir) / (snapshot["run_id"] + ".json"))
+    snapshot["cost"] = llm.stats()
+    Path(path).write_text(json.dumps(snapshot, ensure_ascii=False, indent=1),
+                          encoding="utf-8")
     return snapshot, path
 
 

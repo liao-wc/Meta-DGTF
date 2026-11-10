@@ -1,0 +1,11 @@
+{
+ "schema": "meta_dgtf.super_agent.cost_cache_e2e.v1",
+ "ts": "2026-11-10T13:35:00+08:00",
+ "ok": true,
+ "cache_entries": 5,
+ "calls": 5,
+ "hits": 5,
+ "hit_rate": 0.5,
+ "estimated_saved_tokens": 143,
+ "note": "第二次相同任务完全命中缓存；5 次调用对应 5 次命中。"
+}

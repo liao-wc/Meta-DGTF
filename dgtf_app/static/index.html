@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.4.99">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.4.99">
-<link rel="stylesheet" href="/static/style.css?v=2.4.99">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.5.1">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.5.1">
+<link rel="stylesheet" href="/static/style.css?v=2.5.1">
 </head>
 <body class="stage-empty">
 
@@ -66,12 +66,12 @@
     <div class="env" id="env-info"></div>
 
     <nav class="drawer-nav">
-      <button class="nav-btn" data-sheet="view-agent" data-tip="DSH 接管：队列/知识/会话/提案只读展示 + 实时信息屏；执行动作统一交给当前 DeepSeek Harness 对话" aria-label="DSH Agent">
+      <button class="nav-btn" data-sheet="view-agent" data-tip="Super-Agent：队列/知识/会话/提案 + 实时信息屏；执行动作统一交给当前 DeepSeek Harness 对话" aria-label="Super-Agent">
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <rect x="4" y="7.2" width="16" height="12" rx="3" stroke="currentColor" stroke-width="1.7"/>
       <path d="M12 3.4V7.2M8.6 12.2h.01M15.4 12.2h.01M9 16.2h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
     </svg>
-    <span class="nb-name">DSH Agent</span>
+    <span class="nb-name">Super-Agent</span>
   </button>
       <button class="nav-btn" data-sheet="adv-panel" data-tip="模型 / 档位 / 开关，留空 = auto">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -175,7 +175,7 @@
       <span class="sd" data-for="view-local"><span id="local-count"></span></span>
       <span class="sd" data-for="view-web"><span id="web-count"></span></span>
       <span class="sd" data-for="view-external"><span id="external-desc"></span></span>
-      <span class="sd" data-for="view-agent">Agent 面板只读展示队列/知识/会话/提案；执行动作统一交给当前 DeepSeek Harness 对话，状态和动作变化实时汇总到信息屏。</span>
+      <span class="sd" data-for="view-agent">Super-Agent 面板展示队列/知识/会话/提案；执行动作统一交给当前 DeepSeek Harness 对话，状态和动作变化实时汇总到信息屏。</span>
     </span>
     <button id="sheet-close" class="icon-btn" data-tip="关闭面板（Esc）" aria-label="关闭面板">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -330,7 +330,7 @@
       <div class="searchbar tight agent-toolbar">
         <button id="agent-refresh" class="ghost" data-tip="刷新 Agent 面板全部库：队列/结果/知识/DSH会话/DSH产物/提案/运行/V2/审计/资料库/联网库">刷新全部库</button>
         <button id="dsh-config-btn" class="ghost" data-tip="DSH 功能配置：模型 / 推理强度 / 联网 / 权限 / DSH守护巡检间隔，与 Harness 对话框配置项对应">DSH 配置</button>
-        <button id="dgtf-agent-config-btn" class="ghost" data-tip="Super Agent 配置：dry/v2、权限、步数、会话、token/墙钟上限；在输入框旁按钮运行，结果直接展开在对话页">Super Agent 配置</button>
+        <button id="dgtf-agent-config-btn" class="ghost" data-tip="Super-Agent 配置：dry/v2main、权限、步数、会话、token/墙钟上限；在输入框旁按钮运行，结果直接展开在对话页">Super-Agent 配置</button>
         <button id="agent-auto" class="ghost" data-tip="交由当前 DeepSeek Harness 对话执行：自动流程闭环 + 安全提案自动修复（Agent 面板不再提供输入框）">DSH 接管：闭环 + 修复</button>
         <button id="agent-autopilot-btn" class="ghost" data-tip="DSH守护：开关交由当前 DeepSeek Harness 对话执行，不在 app 内起本地守护进程">DSH守护：关</button>
         <button id="agent-knowledge-btn" class="ghost" data-tip="统一知识检索：检索/爬取官方权威、最新、高置信、高相关资料，并在 DSH 会话中展示过程">知识检索</button>
@@ -380,9 +380,9 @@
         <span class="muted" id="dsh-config-msg"></span>
       </div>
       <div class="searchbar tight dsh-agent-cfg hidden" id="dgtf-agent-config-box">
-        <span class="muted">Super Agent 配置</span>
-        <span class="chip">模式：Super Agent</span>
-        <select class="pill dsh-sel" id="dgtf-agent-backend" data-tip="dry=本地骨架自检；v2=真实 V2 + LLM">
+        <span class="muted">Super-Agent 配置</span>
+        <span class="chip">模式：Super-Agent</span>
+        <select class="pill dsh-sel" id="dgtf-agent-backend" data-tip="v2main=独立 V2 主链；dry=本地开发自检">
           <option value="v2main">后端：v2main（独立主链）</option>
           <option value="dry">后端：dry（开发）</option>
         </select>
@@ -399,7 +399,7 @@
           <option value="off">推理：标准</option>
           <option value="on">推理：思考</option>
         </select>
-        <select class="pill dsh-sel" id="dgtf-agent-permission" data-tip="Super Agent 工具权限">
+        <select class="pill dsh-sel" id="dgtf-agent-permission" data-tip="Super-Agent 工具权限">
           <option value="read-only">权限：只读</option>
           <option value="workspace-write">权限：工作区读写</option>
           <option value="danger-full-access">权限：完全访问（危险）</option>
@@ -407,7 +407,7 @@
         </select>
         <span class="chip">步数</span>
         <input id="dgtf-agent-max-steps" class="pill dsh-sel" type="number" min="1" max="32" step="1"
-               value="8" data-tip="Super Agent 最大阶段步数">
+               value="8" data-tip="Super-Agent 最大阶段步数">
         <span class="chip">工具步数</span>
         <input id="dgtf-agent-tool-steps" class="pill dsh-sel" type="number" min="1" max="20" step="1"
                value="6" data-tip="单个子 Agent 的工具循环上限">
@@ -427,12 +427,12 @@
         <span class="chip">价格/百万token</span>
         <input id="dgtf-agent-price" class="pill dsh-sel" type="number" min="0" step="0.01"
                value="0" data-tip="用于估算成本；0=不估算">
-        <button id="dgtf-agent-config-save" class="ghost" data-tip="保存 DGTF-Agent 配置（不影响 V1 主链）">保存配置</button>
+        <button id="dgtf-agent-config-save" class="ghost" data-tip="保存 Super-Agent 配置（不影响 V1 主链）">保存配置</button>
         <span class="chip">会话</span>
         <select id="dgtf-agent-session" class="pill dsh-sel" data-tip="选择历史会话恢复上下文；新会话会清空当前会话">
           <option value="">新会话</option>
         </select>
-        <button id="dgtf-agent-new-session" class="ghost" data-tip="清空当前 Super Agent 会话上下文">新会话</button>
+        <button id="dgtf-agent-new-session" class="ghost" data-tip="清空当前 Super-Agent 会话上下文">新会话</button>
         <button id="dgtf-agent-delete-session" class="ghost" data-tip="删除选中的历史会话文件">删除会话</button>
         <button id="dgtf-agent-reviews" class="ghost" data-tip="查看选中会话的复核/自动修复记录">复核记录</button>
         <button id="dgtf-agent-export-reviews" class="ghost" data-tip="导出选中会话的复核记录 JSON">导出复核</button>
@@ -448,15 +448,16 @@
         <button id="dgtf-agent-v2main-detail" class="ghost" data-tip="查看某次 V2 主链运行详情">V2详情</button>
         <button id="dgtf-agent-v2main-health" class="ghost" data-tip="查看独立 V2 主链健康评分">V2健康</button>
         <button id="dgtf-agent-v2main-export" class="ghost" data-tip="导出最近一次 V2 主链运行 JSON">V2导出</button>
+        <button id="dgtf-agent-v2main-cost" class="ghost" data-tip="查看 LLM 缓存命中与节省 tokens">V2成本</button>
         <button id="dgtf-agent-load-trace" class="ghost" data-tip="把选中会话最近一次运行过程载入对话页">载入历史</button>
-        <button id="dgtf-agent-resume" class="ghost" data-tip="从会话检查点继续上次未完成的 Super Agent 运行">继续上次</button>
-        <button id="dgtf-agent-notify" class="ghost" data-tip="Super Agent 完成/需要审批时发送浏览器通知">通知：关</button>
+        <button id="dgtf-agent-resume" class="ghost" data-tip="从会话检查点继续上次未完成的 Super-Agent 运行">继续上次</button>
+        <button id="dgtf-agent-notify" class="ghost" data-tip="Super-Agent 完成/需要审批时发送浏览器通知">通知：关</button>
         <button id="dgtf-agent-stats" class="ghost" data-tip="最近运行的成功率/Token/缓存统计">统计</button>
         <button id="dgtf-agent-stats-export" class="ghost" data-tip="导出最近运行统计 CSV">导出统计</button>
-        <button id="dgtf-agent-active" class="ghost" data-tip="当前是否有 Super Agent 子进程在运行">运行中：?</button>
-        <button id="dgtf-agent-caps" class="ghost" data-tip="查看 Super Agent 能力与工具清单">能力</button>
+        <button id="dgtf-agent-active" class="ghost" data-tip="当前是否有 Super-Agent 子进程在运行">运行中：?</button>
+        <button id="dgtf-agent-caps" class="ghost" data-tip="查看 Super-Agent 能力与工具清单">能力</button>
         <button id="dgtf-agent-git" class="ghost" data-tip="查看工作区 Git 状态与最近提交">Git</button>
-        <button id="dgtf-agent-schedules" class="ghost" data-tip="查看/新增/删除 Super Agent 定时任务">定时</button>
+        <button id="dgtf-agent-schedules" class="ghost" data-tip="查看/新增/删除 Super-Agent 定时任务">定时</button>
         <label class="pill mock-pill" data-tip="危险：定时任务以 v2/workspace-write 执行，需确认"><input type="checkbox" id="dgtf-agent-schedule-unsafe"> 定时写</label>
         <button id="dgtf-agent-notify" class="ghost" data-tip="允许浏览器通知定时任务异常">通知</button>
         <button id="dgtf-agent-shell-live" class="ghost" data-tip="打开持久 PowerShell 会话">交互</button>
@@ -474,7 +475,7 @@
         </div>
         <button id="dgtf-agent-shell" class="ghost" data-tip="在本地工作区执行一条 PowerShell 命令">终端</button>
         <button id="dgtf-agent-export-trace" class="ghost" data-tip="导出选中会话最近一次运行事件 JSON">导出轨迹</button>
-        <button id="dgtf-agent-skills" class="ghost" data-tip="查看 Super Agent 可用技能">技能</button>
+        <button id="dgtf-agent-skills" class="ghost" data-tip="查看 Super-Agent 可用技能">技能</button>
         <select class="pill dsh-sel" id="dgtf-agent-skill-select" data-tip="选择技能查看 SKILL.md">
           <option value="">选择技能查看</option>
         </select>
@@ -597,7 +598,7 @@
   <div id="runlog" class="runlog hidden">
     <!-- ★ R28：徽章贴左 · **题目与元信息同一栏、一起居中**（题目蓝色、与元信息同字号）· 链接贴右 -->
     <div class="runlog-head">
-      <span class="rl-head-l"><span id="rl-badge" class="badge"></span><button type="button" id="dgtf-agent-stop" class="rl-retry hidden" data-tip="停止当前Super Agent">停止 Agent</button><button type="button" id="rl-retry" class="rl-retry hidden" data-tip="用同一个问题新开一次跑次（新任务，不改旧任务）">重试</button><button type="button" id="rl-earlier" class="rl-retry hidden" style="color:var(--t2);background:transparent;border-color:var(--log-hair)" data-tip="向上载入「DSH 本对话」本会话更早的事件（与 DSH GUI 同一条会话）">载入更早</button></span>
+      <span class="rl-head-l"><span id="rl-badge" class="badge"></span><button type="button" id="dgtf-agent-stop" class="rl-retry hidden" data-tip="停止当前Super-Agent">停止 Agent</button><button type="button" id="rl-retry" class="rl-retry hidden" data-tip="用同一个问题新开一次跑次（新任务，不改旧任务）">重试</button><button type="button" id="rl-earlier" class="rl-retry hidden" style="color:var(--t2);background:transparent;border-color:var(--log-hair)" data-tip="向上载入「DSH 本对话」本会话更早的事件（与 DSH GUI 同一条会话）">载入更早</button></span>
       <span class="rl-head-c"><span id="rl-question"></span><span id="rl-meta" class="rl-meta"></span></span>
       <span class="rl-head-r"><span id="dsh-elapsed" class="dsh-elapsed hidden"></span><span id="rl-files" class="rl-files"></span></span>
     </div>
@@ -627,11 +628,11 @@
         </svg>
         <span class="p-name">DSH Agent</span>
       </button>
-      <button type="button" class="pill" id="pill-dgtf-agent" data-tip="先点选 Super Agent，再输入任务并发送；四子 Agent + 总控过程直接展开在对话页内">
+      <button type="button" class="pill" id="pill-dgtf-agent" data-tip="先点选 Super-Agent，再输入任务并发送；四子 Agent + 总控过程直接展开在对话页内">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M12 4l7 4v8l-7 4-7-4V8l7-4zM12 4v16M5 8l14 8M19 8L5 16" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
         </svg>
-        <span class="p-name">Super Agent</span>
+        <span class="p-name">Super-Agent</span>
       </button>
       <button type="button" id="attach-btn" class="pill" data-tip="导入本地资料：解析/分块参与 BGE+BM25 RAG；原文留档，不训练、不外发、可删除（单文件≤100MB，单次≤50）" aria-label="导入文件">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -740,6 +741,6 @@
 
 
 
-<script src="/static/app.js?v=2.4.99"></script>
+<script src="/static/app.js?v=2.5.1"></script>
 </body>
 </html>

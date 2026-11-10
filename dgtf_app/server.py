@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.5.0"
+APP_VERSION = "2.5.1"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -9233,6 +9233,12 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 from agent_console import v2main_health as _v2main_health
                 return self._json(_v2main_health())
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/v2main/cost":
+            try:
+                from agent_console import v2main_cost as _v2main_cost
+                return self._json(_v2main_cost())
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/v2main/stats":

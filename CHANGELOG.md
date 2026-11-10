@@ -1,3 +1,9 @@
+【App 2.5.1（2026-11-10，PATCH · Super-Agent 成本优化）】
+【主题】App 2.5.0 → 2.5.1：Super-Agent 面板 + LLM 缓存。
+【改动】Super-Agent 命名；LLM 缓存；V2成本。
+【验证】Agent 116 PASS；App/全检/UI E2E。
+【回滚】回退 2.5.0；清空 runs/v2main/cache。
+
 【App 2.5.0（2026-11-10，MINOR · v2main 唯一生产后端）】
 【主题】App 2.4.99 → 2.5.0：Super-Agent 配置强制迁移 v2main；旧 v2 归档。
 【改动】配置迁移 v2main_migrated；默认 v2main；dry 保留开发。
