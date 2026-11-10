@@ -726,6 +726,31 @@ def _load_v2main_env() -> dict:
     return loaded
 
 
+def _local_llm_available() -> bool:
+    try:
+        import json as _json
+        import urllib.request as _ur
+        d = _json.loads(_ur.urlopen("http://127.0.0.1:8773/v1/models",
+                                    timeout=1.5).read().decode("utf-8", "replace"))
+        return bool(d.get("data"))
+    except Exception:
+        return False
+
+
+def _v2main_llm_target() -> tuple[str, str, str]:
+    import os as _os
+    base = _os.getenv("DGTF_V2MAIN_LLM_BASE_URL") or ""
+    model = _os.getenv("DGTF_V2MAIN_LLM_MODEL") or ""
+    if base and model:
+        return base, model, "env"
+    prefer_local = str(_os.getenv("DGTF_V2MAIN_LOCAL_FIRST", "1")) != "0"
+    if prefer_local and _local_llm_available():
+        return "http://127.0.0.1:8773/v1", "local", "local"
+    base = _os.getenv("DGTF_BASE_URL") or "https://api.deepseek.com/v1"
+    model = "deepseek-chat" if _os.getenv("DEEPSEEK_API_KEY") else "local"
+    return base, model, "deepseek" if _os.getenv("DEEPSEEK_API_KEY") else "fallback"
+
+
 def v2main_run(task: str, mode: str = "auto") -> dict:
     """Run the standalone Super-Agent V2 main chain on the workspace.
 
@@ -744,26 +769,14 @@ def v2main_run(task: str, mode: str = "auto") -> dict:
             import os as _os
             from dgtf_super_agent.src.llm import OpenAICompatibleClient as _LLM
             from dgtf_super_agent.src.v2_chain_runner import run_auto_chain
-            _base = (_os.getenv("DGTF_V2MAIN_LLM_BASE_URL")
-                     or _os.getenv("DGTF_BASE_URL")
-                     or ("https://api.deepseek.com/v1"
-                         if _os.getenv("DEEPSEEK_API_KEY")
-                         else "http://127.0.0.1:8773/v1"))
-            _model = (_os.getenv("DGTF_V2MAIN_LLM_MODEL")
-                      or ("deepseek-chat" if _os.getenv("DEEPSEEK_API_KEY") else "local"))
+            _base, _model, _llm_source = _v2main_llm_target()
             snap, path = run_auto_chain(q, ROOT, ROOT / "runs" / "v2main",
                                         llm=_LLM(base_url=_base, model=_model))
         elif mm == "llm":
             import os as _os
             from dgtf_super_agent.src.llm import OpenAICompatibleClient
             from dgtf_super_agent.src.v2_chain_runner import run_llm_chain
-            _base = (_os.getenv("DGTF_V2MAIN_LLM_BASE_URL")
-                     or _os.getenv("DGTF_BASE_URL")
-                     or ("https://api.deepseek.com/v1"
-                         if _os.getenv("DEEPSEEK_API_KEY")
-                         else "http://127.0.0.1:8773/v1"))
-            _model = (_os.getenv("DGTF_V2MAIN_LLM_MODEL")
-                      or ("deepseek-chat" if _os.getenv("DEEPSEEK_API_KEY") else "local"))
+            _base, _model, _llm_source = _v2main_llm_target()
             _llm = OpenAICompatibleClient(base_url=_base, model=_model)
             snap, path = run_llm_chain(q, ROOT, ROOT / "runs" / "v2main",
                                        llm=_llm, max_tool_steps=2)
@@ -781,6 +794,7 @@ def v2main_run(task: str, mode: str = "auto") -> dict:
                 "errors": errs,
                 "error": err_text,
                 "saved": str(path),
+                "llm_source": locals().get("_llm_source", ""),
                 "schema": snap.get("schema"),
                 "mode": snap.get("mode") or mm,
                 "fallback_reason": snap.get("fallback_reason") or ""}
@@ -893,6 +907,8 @@ def v2main_cost() -> dict:
             "calls": calls, "hits": hits,
             "hit_rate": round(hits / total, 4) if total else 0.0,
             "estimated_saved_tokens": saved,
+            "local_available": _local_llm_available(),
+            "local_first": str(__import__("os").getenv("DGTF_V2MAIN_LOCAL_FIRST", "1")) != "0",
             "cache_path": str(cache)}
 
 

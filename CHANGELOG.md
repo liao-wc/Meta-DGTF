@@ -1,3 +1,9 @@
+【App 2.5.2（2026-11-10，PATCH · 本地模型优先）】
+【主题】App 2.5.1 → 2.5.2：Super-Agent 本地优先。
+【改动】local-first；缓存；V2成本。
+【验证】Agent 116 PASS；App/全检/UI E2E。
+【回滚】DGTF_V2MAIN_LOCAL_FIRST=0；回退 2.5.1。
+
 【App 2.5.1（2026-11-10，PATCH · Super-Agent 成本优化）】
 【主题】App 2.5.0 → 2.5.1：Super-Agent 面板 + LLM 缓存。
 【改动】Super-Agent 命名；LLM 缓存；V2成本。

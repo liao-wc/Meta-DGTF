@@ -2363,7 +2363,8 @@ async function showDgtfAgentV2MainCost() {
     if (msg) msg.textContent = [
       'V2 成本缓存：' + (d.cache_entries || 0) + ' 条 / ' + (d.cache_bytes || 0) + ' B',
       '调用：' + (d.calls || 0) + ' · 命中：' + (d.hits || 0) + ' · 命中率：' + Math.round((d.hit_rate || 0) * 100) + '%',
-      '估算节省 tokens：' + (d.estimated_saved_tokens || 0)
+      '估算节省 tokens：' + (d.estimated_saved_tokens || 0),
+      '本地优先：' + (d.local_first ? '是' : '否') + ' · 本地可用：' + (d.local_available ? '是' : '否')
     ].join('\n');
   } catch (e) { if (msg) msg.textContent = 'V2 成本失败：' + e.message; }
 }
