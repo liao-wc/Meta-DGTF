@@ -307,7 +307,8 @@ class StatePolicy(RoutePolicy):
                  actions_decompose=True, actions_early_solve=True,
                  convergence_window=2, web_domain_tiers="",
                  engine_bridge=True, all_on_profile=True,
-                 resume=False, mcp_config="", long_term_memory=True):
+                 resume=False, mcp_config="", long_term_memory=True,
+                 llm_base_url="", llm_model=""):
         super().__init__(task, root, out_dir, emit)
         self.permission = permission
         self.max_steps = max_steps
@@ -616,6 +617,8 @@ def _workspace_task(task):
 def _general_question(task):
     low = str(task or "").strip().lower()
     if not low:
+        return False
+    if re.search(r"-?\d+(?:\.\d+)?\s*[+\-*/x×÷]\s*-?\d+", task):
         return False
     if _workspace_task(low):
         return False
@@ -1013,7 +1016,9 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                               engine_bridge=engine_bridge,
                               all_on_profile=all_on_profile,
                               resume=resume, mcp_config=mcp_config,
-                              long_term_memory=long_term_memory)
+                              long_term_memory=long_term_memory,
+                              llm_base_url=llm_base_url,
+                              llm_model=llm_model)
     snap = primary.run()
     reason = _fixed_subroute_reason(task, snap)
     if reason and (fallback or reason == "explicit_fixed_route"):
