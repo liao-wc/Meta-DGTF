@@ -1,0 +1,103 @@
+Building prefix dict from the default dictionary ...
+Loading model from cache C:\Users\18432\AppData\Local\Temp\jieba.cache
+Loading model cost 0.955 seconds.
+Prefix dict has been built successfully.
+对偶判断命中 0/1，降级重试（候选减半）
+   ⚠️ [api.thinking] 形状非法（bool，应为 mapping）⇒ 已降级为 {}；请检查 dgtf_config.yaml 的 api.thinking 段是否被整段覆盖成了标量。
+   ⚠️ [api.thinking] 形状非法（str，应为 mapping）⇒ 已降级为 {}；请检查 dgtf_config.yaml 的 api.thinking 段是否被整段覆盖成了标量。
+   ⚠️ [api.thinking] 形状非法（int，应为 mapping）⇒ 已降级为 {}；请检查 dgtf_config.yaml 的 api.thinking 段是否被整段覆盖成了标量。
+  OK v1.23.32 学科吸收（α/κ · 尺度 · 级联 · 成本两分 · CSD）全过
+  OK v1.23.33 AutoTune（帕累托 · 层集膝盖 · 圈数+1 · 不瞎猜 · 纯读 · 四层目标读数 · 目标入运行 · 三阶段决策 · archive 开放探索）全过
+  ✓ v1.23.34 提示词优化（VOICE/EVIDENCE/EXPLORE_FORMAT 三常量接线 · 格式契约未动 · 反漂亮未削弱 · 内容级引用/管道级禁止 · ing 输出结构 · mock 分流字样保留 · 运行期拼接正确）全过
+  ✓ v1.23.36 联网全接（30 环节一键覆盖 · 上下文注入 · 四层全可注 · 开关精确 · 拒因可追溯 · 控制面已接线）全过
+  ✓ v1.23.36 读数全量显示（每层一行 · 结束总表 · 产物 Markdown 表 · 三处同源 · 走 logger 不受 verbose 控制）全过
+  ✓ v1.23.36 心跳级调度（主动触发 · 全过控制面 · 幂等 · 默认零行为差 · 不写配置）全过
+  ✓ v1.23.36 EML 两向对账（生成侧 ['action_hint', 'carve_first', 'note_cost_no_gain', 'rounds_delta', 'thinking_hint', 'tri_advisory_only'] ↔ 应用侧 ['action_hint', 'carve_first', 'duty_floor', 'note_cost_no_gain', 'rounds_delta', 'thinking_hint', 'tri_advisory_only'] ↔ 豁免 [] · 无学而不做 · 无过期登记）全过
+  ✓ v1.23.36 联网按需协议（三件齐 · 调用点真接 · JSON/逐行/畸形容错 · 单字不丢 · 截量生效 · 声明真驱动消费者 · 无声明零调用）全过
+  ✓ v1.23.37 圈级心跳（池增量代理 · 只改一处 · 首圈不动 · 零增量放宽 · 有增量不放宽）全过
+  ✓ v1.23.40 回喂 stage 兜底（None ⇒ 真实环节名 · 显式不受影响 · 入池带环节名）全过
+  ✓ v1.23.40 强制放宽（表 12 个含 decompose_* · force=true 每圈放行 · 默认有增量不放宽/零增量仍放宽 · 留痕可辨）全过
+  ✓ v1.23.41 P1 目标读数收尾刷新（产物 goal_verdict == 最终 view 读数，元层不再恒 0.500、修行层同步）全过
+  ✓ v1.23.41 P2 excavate 口径统一（声明/docstring 标距离型 · 取值仍=边际新增率 · 产物显示带「趋零即挖尽」提示）全过
+  ✓ v1.23.41 P3+P4 停因归因（截断附近阈读数 · 自省未消化附点名 · 普通停因不误加）全过
+  ✓ v1.23.42 P1 shape_of 窗口化（limit=0 逐字零行为差 · limit>0 变短+计数表头 · 接线在源码里）全过
+  ✓ v1.23.43 P2 早停（单标量增益方向统一 · 无上一圈=None · 默认关零行为差 · 饱和命中 · 有进展不误停）全过
+  ✓ v1.23.44 P3 EML 阈值冷启自适应（默认零行为差 · 小库降门槛 · 大库不降 · 质量闸不被绕 · 遗忘默认不动）全过
+  ✓ v1.23.45 P4 输出内复读率（全同≈1 · 段间重复>0.6 · 全新鲜≈0 · 短/空=None · 两标签表+接线在源码）全过
+  ✓ v1.23.46 P5 职责 S 口径对称化（默认零行为差 · C>0 而 R=0 复现 · 跨句窗口让 R 上升 · 转发在源码）全过
+  ✓ v1.23.47 P2b 阈值跨跑建议（无可证据=不表态 · 质量不差⇒抬高 · 质量差⇒保持 · learn 带出 · 只建议不写配置）全过
+  ✓ v1.23.48 P3b EML 语义近重合并（精确仍去重 · 默认值差=两条 · True 并成一条 · action.key 不同不并）全过
+   · [all_on] playbook.mode：'shadow' → 'on'（EML 经验记忆生效（跨跑学习闭环））
+   · [all_on] stop.anytime_alpha：0.0 → 0.05（anytime-valid 停止判据生效（δ=0.05））
+   · [all_on] auto.bandit.enabled：False → True（预算 bandit 生效（探索必留痕））
+   · [all_on] belief.merge_semantic：False → True（语义归并生效（换说法记为复现））
+   · [all_on] belief.sem_entropy_thr：0.3 → 'rel'（语义熵改用本批相对分位）
+   · [all_on] web_search.enabled：False → True（联网检索）
+   · [all_on] external_anchor.as_evidence：'off' → 'gate'（锚点作 gate 证据）
+   · [all_on] api.thinking.default：'disabled' → 'enabled'（思考档默认开）
+   · [all_on] actions.merge_expand：False → True（阴阳展开合并成一次调用（降本开关，出厂关））
+
+🧵 并行模式：serial（用户指定）
+
+🎰 预算 bandit：建议每层上限 3 圈（探索；scores=[None, None, None]）
+   ⚠️ 圈数只指定了 ['0']，1/both/all 按已给值的中位数 1 补 （不用 hard_max，否则这层会白跑到 12 圈）
+
+────────────────────────────────────────────────────────────
+🎛 调度：修行　圈数上限 修行1
+
+════════════════════════════════════════════════════════════
+【0】修行 DGTF（螺旋上限 1 圈）
+════════════════════════════════════════════════════════════
+   ⚑ 锚点保真度偏低 0.00（关键词覆盖 0.00）——重述可能已跑偏，下游会跟着偏
+
+🪞 [锚点·重述] - [concept] 占位候选：一段足够长的占位输出，用来过解析门槛。- [concept] 占位候选：一段足够长的占位输出，用来过解析门槛。
+
+💧 [合并展开 阴+阳]
+   - [concept] 占位候选：一段足够长的占位输出，用来过解析门槛。- [concept] 占位候选：一段足够长的占位输出，用来过解析门槛。
+   ⚠️ 合并输出缺「===== 阳 =====」分段标记，补跑阳视角（不丢内容）
+   📋 展开候选 1 条
+   🔮 & 候选 0 条（属性≠位置）
+   🔥 ing 输出 72 字
+   ⚑ ing 输出内复读率 0.48（>=0.30 ⇒ 段间/段内逐字重复，集合式信号看不见）
+   🔥 │ - [concept] 占位候选：一段足够长的占位输出，用来过解析门槛。- [concept] 占位候选：一段足够长的占位输出，用来过解析门槛。
+   （本次无 & 印记，无线头——此处一片澄明）
+   ⏹ [E6] 本轮无探针（no_candidate，seen=0）
+   ⚠️ 本层空转（没碰、没新悬置、没探针）
+   🌱 探针回归：此处无自问可回归（允许空）
+   ⚑ 质量线索：position_all_same_structural, expand_imbalanced, no_amp_candidates
+   ⚖ 质量评价：阴阳展开批次不均：某一边几乎没产出候选（单边输出也少，疑似 LLM 偷懒）
+   🌕 view 显形 72 字
+   🔬 rephrase streak=0 sc=False direct=False ing_rr=n/a susp_c=0
+   🔄 极性重估：不适用
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+━━━ 修行 · 第 1/1 圈 · 摊开 · view ━━━
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+- [concept] 占位候选：一段足够长的占位输出，用来过解析门槛。- [concept] 占位候选：一段足够长的占位输出，用来过解析门槛。
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   🔬 [fix-78 diag] entry=0 复述=0 （参数 0 / view 0）｜自省点名未消=0 soft_max=2
+   ⏹ 体力耗尽（1 圈走满，未触发任何停止判据，是被截断不是自然停止）
+  近阈读数：末圈：无新& 1 / 无线头 1 / 停滞 1View.from_dict：忽略非字段键 ['touch_rate']（多半是 to_dict 补的 property）
+View.from_dict：忽略非字段键 ['touch_rate']（多半是 to_dict 补的 property）
+
+   ⏹ 体力耗尽（1 圈走满，未触发任何停止判据，是被截断不是自然停止）
+  近阈读数：末圈：无新& 1 / 无线头 1 / 停滞 1
+  本轮显形：& 0 / 线头 0 / 悬置 0 / 探针 0
+  未生质量：lazy
+   ⚖ 职责未尽（职责 S=0.00（覆盖 C=0.00 · 相关 R=0.00；核心 0/2）；缺核心 2 项：一个领域里那些被当作常识的东西是怎么来的、它靠不靠得住）
+   🧺 跨圈合并：候选 1 条 / & 0 条 / 线头 0 条（覆盖 1 圈）
+   ⚑ 合并后质量线索：position_all_same_structural, expand_imbalanced, no_amp_candidates, duty_short
+
+────────────────────────────────────────────────────────────
+🧭 全局可判定性评估（pool+external(拆解时读池)）
+   池判：✓ 以可判定为主
+   外判：✓ 以可判定为主
+   池理由：
+
+🧠 EML：用 0 条（生效 0）· 过闸新增 2 · 隔离 0 · 升级 0 · 遗忘 0 · 库 2 条
+  ✓ v1.23.49 跑中快照（回环 · 原子无残骸 · 过期⇒interrupted+why · 新鲜不动 · 幂等 · 不起线程的两种情形 · 起停闭环落 done · **出厂默认配置下端到端真落盘**）全过
+  ✓ v1.23.50 断点续跑（构造性：快照含层 0 ⇒ 续跑**不重跑**已完成层、逐字复用 + 池还原 + 只跑缺层；负对照：题面不同/mode 非 serial 拒绝；记账 + route 死捕获 + 墙钟预算优雅停 paused）全过
+  ✓ v1.23.39 按需联网四层一致（修行层声明即查 · 非按需仍受开关 · 总闸/配额照旧 · on_demand 单一来源）全过
+  ✓ v1.23.38 放宽目标表（12 个成员全部在 web_search.stages 里，两向对账过）全过
+  ✓ v1.23.38 联网按需回喂（池复用 · searcher 零调用 · stage 不匹配不复用 · 无池退回原行为）全过
+CHAIN_RESULT= True

@@ -1,0 +1,22 @@
+✓ E1 两段本地服务都在（8772 推理 + 8773 适配）
+✓ E2 App 的 `params.build_temp_config()` 生成了本地档配置
+✓ E3 生成本地档确实指向 8773 适配层（覆盖生效，不是出厂值）
+✓ E4 App 的 `engine_runner.build_cmd()` 拼出的命令带 `--config`
+✓ E5 命令指向的是引擎目录里**最高版本**（App 自动选版）
+   引擎退出码=0 墙钟=16.2s 调用数(日志)=15
+✓ E6 引擎跑完并正常退出（不是被超时杀掉）
+✓ E7 落了新产物（链路真的走到底，而不是中途断了）
+✓ E7b ★ e2e 产物落在独立目录（不污染生产质量统计）
+✓ E8 ★ 真实入口产物里有 `quality.answer_gates`（此前只有静态接线判据）
+✓ E9 answer_gates 的读数非空（有 relevance 与 agreement 两个维度）
+✓ E10 relevance 给了分档结论（不是空壳）
+✓ E10b ★ 真跑产物里 `quality.answer_ready_reason` 出口存在且非空（未就绪必须给原因，不能留空）
+✓ E10c 三出口同源：quality / decision_trace / answer_summary 的就绪原因一致
+✓ E11 ★ 成本归因无盲区：没有 `unknown` 桶（所有调用都带 stage）
+✓ E12 成本归因桶非空（本地模型确实被调用了）
+✓ E13 熔断留痕字段在产物里（llm_cb_opened / llm_cb_skipped）
+✓ E14 调用计数 > 0（本地模型真的被调了，不是空跑）
+✓ E15 ★ 成本：整跑墙钟在预算内（压缩前单次调用就要 110s）
+   证据 → D:\Meta-DGTF-道生三阶模型\docs\e2e_app_local_latest.json
+────────────────────────────────────────────────────────────
+18/18 通过

@@ -1,0 +1,8 @@
+
+/* 侧栏状态：原格式紧凑行，每行同一盏灯 */
+.env{line-height:1.65;padding:8px 2px 2px;text-align:center}
+.env-line{display:block;margin:1px 0;font-size:11.5px}
+.env-line .dot{margin-right:5px}
+.env-line .env-k{color:var(--t3);font-size:11.5px}
+.env-line .env-v{color:var(--t1);font-size:11.5px}
+.env-line .env-v b{font-size:11.5px}

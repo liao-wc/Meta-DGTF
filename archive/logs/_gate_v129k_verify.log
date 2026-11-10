@@ -1,0 +1,40 @@
+═══ v1.22 验收 · phase=all · src=元DGTF-V1.29.0.py ═══
+  ⚠️  模块加载失败：expected an indented block after 'try' statement on line 23308 (元DGTF-V1.29.0.py, line 23309)
+  ✅ [G.crlf] CRLF 一致：bare_lf=0 crr_lf=0
+  ❌ FAIL [G.parse] AST 解析失败 expected an indented block after 'try' statement on line 23308 (<unknown>, line 23309)
+  ℹ️  差异规模：707 块 / +16072 -6088（19609 → 29593 行）
+  ✅ [G.smokeSRC] smoke_test.SRC = 元DGTF-V1.29.0.py
+  ✅ [G.del] 纯删除行 974（授权预算 1400）；改写行 5114（如实报，不计删）
+  ❌ FAIL [G.mech] 授权清单外的机制未被移除（符号消失 1 项：AST 对比失败：expected an indented block after 'try' statement on line 23308 (<unknown>, line 23309)）
+Traceback (most recent call last):
+  File "C:\Users\18432\Desktop\元DGTF-多模并行架构\_v122_verify.py", line 2706, in main
+    mod = load_module(src)
+  File "C:\Users\18432\Desktop\元DGTF-多模并行架构\_v122_verify.py", line 291, in load_module
+    spec.loader.exec_module(mod)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^
+  File "<frozen importlib._bootstrap_external>", line 1019, in exec_module
+  File "C:\Users\18432\Desktop\元DGTF-多模并行架构\元DGTF-V1.29.0.py", line 23309
+    _cl = getattr(self, "_web_client", None)
+    ^^^
+IndentationError: expected an indented block after 'try' statement on line 23308
+Traceback (most recent call last):
+  File "C:\Users\18432\Desktop\元DGTF-多模并行架构\_v122_verify.py", line 2728, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "C:\Users\18432\Desktop\元DGTF-多模并行架构\_v122_verify.py", line 2711, in main
+    global_checks(src)
+    ~~~~~~~~~~~~~^^^^^
+  File "C:\Users\18432\Desktop\元DGTF-多模并行架构\_v122_verify.py", line 929, in global_checks
+    sh = function_shrunk(BASELINE, src)
+  File "C:\Users\18432\Desktop\元DGTF-多模并行架构\_v122_verify.py", line 241, in function_shrunk
+    sa, sb = _symbols(a), _symbols(b)
+                          ~~~~~~~~^^^
+  File "C:\Users\18432\Desktop\元DGTF-多模并行架构\_v122_verify.py", line 214, in _symbols
+    tree = ast.parse(Path(path).read_text(encoding="utf-8"))
+  File "C:\Users\18432\AppData\Local\Programs\Python\Python313\Lib\ast.py", line 50, in parse
+    return compile(source, filename, mode, flags,
+                   _feature_version=feature_version, optimize=optimize)
+  File "<unknown>", line 23309
+    _cl = getattr(self, "_web_client", None)
+    ^^^
+IndentationError: expected an indented block after 'try' statement on line 23308

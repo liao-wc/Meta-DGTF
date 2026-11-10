@@ -1,0 +1,13 @@
+
+=== 轮询开始 10-15 03:46:03 ===
+[03:46:03] 行 891    calls 47   圈 5   完成层 0,1              读数行 1  DONE 否 | 尾: [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v
+[03:51:03] 行 1205   calls 60   圈 5   完成层 0,1              读数行 1  DONE 否 | 尾: [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v
+[03:56:03] 行 1523   calls 74   圈 6   完成层 0,1              读数行 1  DONE 否 | 尾: [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v
+[04:01:03] 行 1808   calls 86   圈 10  完成层 0,1,both         读数行 2  DONE 否 | 尾: [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v
+[04:06:03] 行 2066   calls 97   圈 10  完成层 0,1,both         读数行 2  DONE 否 | 尾: [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v
+[04:11:03] 行 2321   calls 109  圈 10  完成层 0,1,both         读数行 2  DONE 否 | 尾: [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v
+[04:16:03] 行 2533   calls 118  圈 10  完成层 0,1,both         读数行 2  DONE 否 | 尾: [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v
+[04:21:03] 行 2825   calls 128  圈 12  完成层 0,1,both,all     读数行 3  DONE 否 | 尾: [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/v
+[04:26:03] 行 3064   calls 137  圈 12  完成层 0,1,both,all     读数行 3  DONE 否 | 尾:    🔥 │ {"shared":["停若不落到一笔上，与未查完在记录上同形（0 与 all 都指向）","只报名不带过
+[04:31:03] 行 3189   calls 143  圈 14  完成层 0,1,both,all     读数行 4  DONE 是 | 尾: [DONE] 退出码 0
+=== 真跑完成，轮询退出 ===

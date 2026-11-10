@@ -1,0 +1,552 @@
+41:        - 只移动池条目，不碰 suspensions/deferrals/duel_suspensions
+384:def _tokenize(text: str) -> List[str]:
+395:def _kw(text: str, top_n: int = 8) -> set:
+403:def _sim_ratio(a: str, b: str) -> float:
+419:def _similar(a: str, b: str, threshold: float = 0.75) -> bool:
+441:def _same_batch(a: List[str], b: List[str], thr: float) -> bool:
+448:def drop_rehashes(items: List[dict], existing: List[dict],
+470:def _spiral_for(config: dict, entry: str) -> dict:
+479:def _turn_stable(items: List[dict], layer: int, cfg: dict) -> int:
+486:    def batch_of(l: int) -> List[str]:
+509:def update_suspensions(pool, view, layer: int, cfg: dict) -> dict:
+550:            cl = x.setdefault("confirmed_layers", [])
+588:DEFERRAL_STATUS = ("deferred", "handled", "escalated", "dropped")
+592:def _valid_revisit(cond: str) -> bool:
+599:def coverage_of(pool, cfg: dict) -> Optional[float]:
+613:    deferred_ids = {d.get("sub_id") for d in pool.deferrals
+614:                    if d.get("status") == "deferred"}
+619:        elif s.get("id") in deferred_ids:
+624:def deferred_ratio_of(pool) -> float:
+629:    deferred_ids = {d.get("sub_id") for d in pool.deferrals
+630:                    if d.get("status") == "deferred"}
+631:    n = sum(1 for s in subs if s.get("id") in deferred_ids)
+635:def update_deferrals(pool, view, layer: int, cfg: dict) -> dict:
+654:        for d in pool.deferrals:
+655:            if d.get("sub_id") == sid and d.get("status") == "deferred":
+660:    for d in (view.deferrals or []):
+673:        if any(x.get("sub_id") == sid and x.get("status") == "deferred"
+674:               for x in pool.deferrals):
+676:        pool.deferrals.append({
+677:            "id": f"d_{len(pool.deferrals) + 1:03d}",
+684:            "status": "deferred",
+690:    ok = {str(r.get("deferral_id", "")) for r in (view.reconfirmations or [])}
+691:    for x in pool.deferrals:
+692:        if x["status"] == "deferred" and x["id"] in ok:
+696:    done = {str(r.get("deferral_id", "")): str(r.get("how", "")).strip()
+698:    for x in pool.deferrals:
+699:        if x["status"] == "deferred" and x["id"] in done:
+711:        for x in pool.deferrals:
+712:            if x.get("sub_id") == sid and x["status"] == "deferred":
+721:def settle_deferrals(pool, layer: int) -> dict:
+722:    left = [d for d in pool.deferrals if d["status"] == "deferred"]
+742:def _align_suspensions_and_deferrals(practice_pool, research_pool,
+748:    research_def = list(research_pool.deferrals)
+757:                 for d in research_def] + \
+807:def _quadrant_text(alignment: dict) -> str:
+823:def update_duel_suspensions(pool, view, layer: int, cfg: dict) -> dict:
+865:            cl = x.setdefault("confirmed_layers", [])
+904:def _tighten_both(cands: List[dict],
+920:    def sym(e: dict) -> float:
+956:    def __init__(self, name: str, min_stall_limit: int = 2,
+970:    def update_decidable(self, coverage_ratio: float,
+984:    def update_undecidable(self, structural_amps: List[str],
+999:    def is_stalled(self) -> bool:
+1002:    def mark_converged(self, layer: int):
+1006:    def get_state(self) -> dict:
+1040:    def is_amp_candidate(self) -> bool:
+1049:    def amp_kind(self) -> str:
+1056:    def to_dict(self) -> dict:
+1081:    def to_dict(self) -> dict:
+1090:    candidates: List[dict] = field(default_factory=list)
+1092:    amps: List[dict] = field(default_factory=list)
+1093:    threads: List[dict] = field(default_factory=list)
+1094:    probes: List[dict] = field(default_factory=list)
+1095:    meta: List[str] = field(default_factory=list)
+1100:    decidable_product: dict = field(default_factory=dict)
+1101:    undecidable_product: dict = field(default_factory=dict)
+1104:    covered_aspects: List[str] = field(default_factory=list)
+1105:    uncovered_aspects: List[str] = field(default_factory=list)
+1107:    untouched: List[dict] = field(default_factory=list)
+1108:    suspensions: List[dict] = field(default_factory=list)
+1109:    engagements: List[dict] = field(default_factory=list)
+1110:    reconfirmations: List[dict] = field(default_factory=list)
+1111:    revocations: List[dict] = field(default_factory=list)
+1112:    deferrals: List[dict] = field(default_factory=list)
+1113:    resolutions: List[dict] = field(default_factory=list)
+1114:    escalations: List[dict] = field(default_factory=list)
+1115:    settlement: dict = field(default_factory=dict)
+1116:    adjudications: List[dict] = field(default_factory=list)
+1117:    duel_suspensions: List[dict] = field(default_factory=list)
+1118:    meta_closure: dict = field(default_factory=dict)
+1121:    roles_run: List[str] = field(default_factory=list)
+1123:    round_log: List[dict] = field(default_factory=list)
+1124:    rehashed: List[dict] = field(default_factory=list)
+1129:    quality_flags: List[str] = field(default_factory=list)
+1131:    self_check: dict = field(default_factory=dict)
+1133:    errors: List[str] = field(default_factory=list)
+1136:    def shape_of(v: "View") -> str:
+1178:        if v.deferrals:
+1180:            for d in v.deferrals:
+1208:    def speech_of(v: "View") -> str:
+1228:    def add_error(self, where: str, e: Exception):
+1232:    def to_dict(self) -> dict:
+1244:    def check(ch: str) -> str:
+1251:    def context_of(results: dict, pools: dict, cfg: dict) -> str:
+1271:    def accumulate_self(prev, entry: str, view, cfg: dict):
+1281:    def self_text_of(blocks) -> str:
+1286:def select_probe_focus(pool: "Pool", new_probes: List[dict],
+1325:    def fresh(text):
+1333:    def take(score_fn):
+1353:    amps: List[dict] = field(default_factory=list)
+1354:    threads: List[dict] = field(default_factory=list)
+1355:    probes: List[dict] = field(default_factory=list)
+1356:    meta: List[str] = field(default_factory=list)
+1357:    suspensions: List[dict] = field(default_factory=list)
+1358:    sub_questions: List[dict] = field(default_factory=list)
+1359:    deferrals: List[dict] = field(default_factory=list)
+1360:    escalations: List[dict] = field(default_factory=list)
+1361:    duel_suspensions: List[dict] = field(default_factory=list)
+1362:    duel_alignment: dict = field(default_factory=dict)
+1363:    engagements: List[dict] = field(default_factory=list)
+1367:    decidable_channel: dict = field(default_factory=dict)
+1368:    undecidable_channel: dict = field(default_factory=dict)
+1370:    def merge(self, amps, threads, meta, probes=None, suspensions=None):
+1397:    def add_decidable(self, product: dict):
+1412:    def add_undecidable(self, product: dict):
+1432:    def to_dict(self) -> dict:
+1437:                "deferrals": self.deferrals,
+1449:    upstream_views: List[View] = field(default_factory=list)
+1450:    upstream_pools: List[Pool] = field(default_factory=list)
+1452:    seed_probes: List[dict] = field(default_factory=list)
+1455:    key_terms: List[str] = field(default_factory=list)
+1456:    upstream_untouched: List[List[dict]] = field(default_factory=list)
+1461:    def is_base(self) -> bool:
+1469:    def __init__(self, config: dict):
+1480:        self.default_model = api_cfg.get("default_model", "deepseek-chat")
+1491:    def _is_reasoner(name: str) -> bool:
+1495:    def call(self, system, user, temperature=0.6, max_tokens=3000,
+1497:        model = model or self.default_model
+1551:    def parse_json(raw: str) -> Optional[dict]:
+1578:    def __init__(self, entry: str, llm: LLM, config: dict,
+1603:    def vp(self, *args):
+1608:    def _assess_decidability(self, question: str) -> dict:
+1659:        def _list(key):
+1689:    def _self_block(self) -> str:
+1697:    def _pool_shape(self, pool: "Pool", label: str = "") -> str:
+1707:                 for d in pool.deferrals[-limit:]
+1708:                 if d.get("status") == "deferred"]
+1721:    def _call_long(self, system, user, temperature, max_tokens,
+1753:    def run(self, inp: Input, pool: Pool) -> View:
+1872:    def _re_anchor(self, inp: Input, pool: Pool):
+1916:    def _expand(self, inp: Input, pool: Pool, anchor: str) -> List[Candidate]:
+1927:    def _role_text(role: str, round_no: int = 0) -> str:
+1943:    def _seed_text(seeds) -> str:
+1951:    def _expand_from_question(self, question, pool, anchor,
+1991:    def _expand_from_views(self, views, pool, anchor,
+2070:    def _yin_prompt(self) -> str:
+2083:    def _yang_prompt(self) -> str:
+2096:    def _both_yin_prompt(self) -> str:
+2115:    def _both_yang_prompt(self) -> str:
+2134:    def _all_yang_prompt(self) -> str:
+2153:    def _all_yin_prompt(self) -> str:
+2172:    def _pool_text(self, pool: Pool) -> str:
+2201:    def _parse_candidate_line(line: str) -> Optional[Candidate]:
+2222:    def _dual_judge_spec(self) -> str:
+2225:    def _judge_context(self, inp: Input, anchor: str) -> str:
+2240:    def _extract_judgments(data: dict) -> dict:
+2266:    def _dual_judge(self, candidates, inp, anchor,
+2378:    def _ing(self, candidates, inp, anchor,
+2468:    def _he(self, collision, amp_candidates, pool) -> Tuple[
+2688:    def _decompose_question(self, question: str) -> List[dict]:
+2704:    def _decompose_normal(self, question, dec_aspects, und_aspects) -> List[dict]:
+2721:        subs = self._parse_subs(raw, default_decidability="decidable")
+2724:    def _decompose_hybrid(self, question, dec_aspects, und_aspects) -> List[dict]:
+2741:        subs = self._parse_subs(raw, default_decidability="decidable")
+2744:    def _decompose_koan(self, question) -> List[dict]:
+2777:    def _ensure_undecidable_subs(subs: List[dict],
+2798:    def _parse_subs(raw: str, default_decidability="decidable") -> List[dict]:
+2819:            dec = str(sq.get("decidability", default_decidability)).lower()
+2821:                dec = default_decidability
+2829:    def _parse_json_safe(raw: str) -> Optional[dict]:
+2833:    def _target_text(self, view: "View", inp: Input) -> str:
+2859:    def _probe_research(self, view: "View", inp: Input, pool: Pool) -> List[dict]:
+2877:        open_def = [d for d in pool.deferrals if d.get("status") == "deferred"]
+2878:        def_text = "\n".join(
+2884:            for d in open_def) or "（无）"
+2886:        if not residue and not subs_text.strip("（无）") and not open_def:
+2906:            "5. deferrals：暂缓的子问题。**必须给 revisit_condition**。\n"
+2913:            '"deferrals":[{"sub_id":3,"reason":"≤40字",'
+2915:            '"reconfirmations":[{"deferral_id":"d_001","reason":"≤30字"}],'
+2916:            '"resolutions":[{"deferral_id":"d_002","how":"≤40字"}],'
+2926:            f"【上一层的延迟债务】\n{def_text}\n\n"
+2945:        if deferred_ratio_of(pool) > 0.6 and open_def:
+2981:        def _sub_text(sid):
+2999:        for d in (data.get("deferrals") or []):
+3008:            view.deferrals.append({
+3016:                    "deferral_id": str(r.get("deferral_id", "")).strip(),
+3021:                    "deferral_id": str(r.get("deferral_id", "")).strip(),
+3046:        for d in view.deferrals:
+3050:            self.vp(f"   ✓ 确认债务：{r['deferral_id']}")
+3052:            self.vp(f"   ✔ 清偿：{r['deferral_id']}")
+3058:        if (not view.engagements and not view.deferrals
+3066:    def _probe_duel(self, view: "View", inp: Input, pool: Pool) -> List[dict]:
+3201:    def _probe_meta(self, view: "View", inp: Input, pool: Pool) -> List[dict]:
+3345:    def _phase_probe(self, view: "View", inp: Input, pool: Pool) -> List[dict]:
+3492:    def _why_position_diversity(cands: List[dict]) -> float:
+3517:    def _dump_position_diagnostic(self, view: View, anchor: str,
+3558:    def _quality_check(self, view: View, pool: Pool,
+3671:    def _quality_verdict(self, flags: List[str]) -> str:
+3715:    def _self_check(self, view: View) -> dict:
+3779:    def _manifest(self, view: View, inp: Input) -> str:
+3820:        if view.deferrals:
+3824:                for d in view.deferrals))
+3827:                f"  - {r.get('deferral_id','')}：{r.get('how','')}"
+3941:    def _render(self, view: View, inp: Input) -> str:
+4012:        if view.deferrals:
+4016:                        for d in view.deferrals]]
+4019:                      *[f"  - {r.get('deferral_id','')}：{r.get('how','')}"
+4090:    def __init__(self, config: dict):
+4098:        self._mcfg = config.setdefault("memory", {})
+4099:        m = self._mcfg.setdefault("channels", list(CHANNELS))
+4107:    def vp(self, *args):
+4112:    def _plain_speak(self, text: str, original_question: str) -> str:
+4138:    def _summarize_views(self, views: List[dict],
+4175:    def _rounds_plan(self, rounds):
+4195:    def _plan_dispatch(self, route):
+4217:    def run(self, question: str,
+4257:        def run_layer(entry: str, make_inp, n_rounds: int = 0) -> View:
+4282:                    _align_suspensions_and_deferrals(
+4345:                    st = update_deferrals(
+4637:            if entry == "1" and self.pools["1"].deferrals:
+4649:                    view.deferrals = [dict(d)
+4650:                                      for d in self.pools["1"].deferrals]
+4653:                            d["status"] == "deferred"
+4654:                            for d in self.pools["1"].deferrals),
+4656:                            1 for d in self.pools["1"].deferrals
+4692:        def _inp_base(s, role="", rno=0):
+4698:        def _inp_duel(s, role="", rno=0):
+4712:        def _inp_meta(s, role="", rno=0):
+4761:    def _context_if_on(self) -> str:
+4766:    def _assess_decidability(self, question: str) -> dict:
+4772:    def _re_evaluate_pool(self, entry: str, pool: Pool,
+4835:    def _settle_research(self, layer: int) -> dict:
+4837:        left = [d for d in pool.deferrals if d["status"] == "deferred"]
+4854:            '{"settlements":[{"deferral_id":"d_001","decision":"handled|escalated|dropped",'
+4866:            return settle_deferrals(pool, layer)
+4870:            did = str(s.get("deferral_id", "")).strip()
+4894:        leftover = sum(1 for d in pool.deferrals if d["status"] == "deferred")
+4897:    def _settle_meta(self) -> dict:
+4925:    def _totalize_all_pool(self):
+4947:            for d in src.deferrals:
+4950:                                  for x in dst.deferrals):
+4951:                    dst.deferrals.append(d)
+4968:    def _apply_keep(pool: Pool, mode: str):
+4978:            pool.deferrals.clear()
+4991:                           "suspensions", "deferrals", "duel_suspensions"):
+5016:                           ("deferrals", pool.deferrals),
+5030:def save_result(result: dict, save_dir: str = "outputs") -> Path:
+5142:            if v.get("deferrals"):
+5144:                for d in v["deferrals"]:
+5267:            if p.get("deferrals"):
+5268:                f.write(f"- 延迟债务 {len(p['deferrals'])} 条\n")
+5292:        r_def = pools.get("1", {}).get("deferrals", [])
+5302:        for d in r_def:
+5304:        if not r_def:
+5319:            for j, d in enumerate(r_def):
+5346:        "default_model": os.getenv("DGTF_MODEL", "deepseek-chat"),
+5393:def _deep_merge(base, override):
+5403:def load_config(path: str) -> dict:
+5415:def _ask_question():
+5425:def _ask_config():
+5443:def _parse_channels(channels_str):
+5453:def _ask_continue():
+5462:def _interactive_run(cfg):
+5481:        cfg_result = _ask_config()
+5541:def _ask_question():
+5551:def _ask_config():
+5569:def _parse_channels(channels_str):
+5579:def _ask_continue():
+5588:def _interactive_run(cfg):
+5607:        cfg_result = _ask_config()
+5667:def main():
+5670:    parser.add_argument("-c", "--config", default="dgtf_config.yaml")
+5671:    parser.add_argument("--route", default="0,1,both,all")
+5672:    parser.add_argument("--keep", default="")
+5673:    parser.add_argument("--channels", default="")
+5674:    parser.add_argument("--rounds", default="0")
+41:        - 只移动池条目，不碰 suspensions/deferrals/duel_suspensions
+384:def _tokenize(text: str) -> List[str]:
+395:def _kw(text: str, top_n: int = 8) -> set:
+403:def _sim_ratio(a: str, b: str) -> float:
+419:def _similar(a: str, b: str, threshold: float = 0.75) -> bool:
+441:def _same_batch(a: List[str], b: List[str], thr: float) -> bool:
+448:def drop_rehashes(items: List[dict], existing: List[dict],
+470:def _spiral_for(config: dict, entry: str) -> dict:
+479:def _turn_stable(items: List[dict], layer: int, cfg: dict) -> int:
+486:    def batch_of(l: int) -> List[str]:
+509:def update_suspensions(pool, view, layer: int, cfg: dict) -> dict:
+550:            cl = x.setdefault("confirmed_layers", [])
+588:DEFERRAL_STATUS = ("deferred", "handled", "escalated", "dropped")
+592:def _valid_revisit(cond: str) -> bool:
+599:def coverage_of(pool, cfg: dict) -> Optional[float]:
+613:    deferred_ids = {d.get("sub_id") for d in pool.deferrals
+614:                    if d.get("status") == "deferred"}
+619:        elif s.get("id") in deferred_ids:
+624:def deferred_ratio_of(pool) -> float:
+629:    deferred_ids = {d.get("sub_id") for d in pool.deferrals
+630:                    if d.get("status") == "deferred"}
+631:    n = sum(1 for s in subs if s.get("id") in deferred_ids)
+635:def update_deferrals(pool, view, layer: int, cfg: dict) -> dict:
+654:        for d in pool.deferrals:
+655:            if d.get("sub_id") == sid and d.get("status") == "deferred":
+660:    for d in (view.deferrals or []):
+673:        if any(x.get("sub_id") == sid and x.get("status") == "deferred"
+674:               for x in pool.deferrals):
+676:        pool.deferrals.append({
+677:            "id": f"d_{len(pool.deferrals) + 1:03d}",
+684:            "status": "deferred",
+690:    ok = {str(r.get("deferral_id", "")) for r in (view.reconfirmations or [])}
+691:    for x in pool.deferrals:
+692:        if x["status"] == "deferred" and x["id"] in ok:
+696:    done = {str(r.get("deferral_id", "")): str(r.get("how", "")).strip()
+698:    for x in pool.deferrals:
+699:        if x["status"] == "deferred" and x["id"] in done:
+711:        for x in pool.deferrals:
+712:            if x.get("sub_id") == sid and x["status"] == "deferred":
+721:def settle_deferrals(pool, layer: int) -> dict:
+722:    left = [d for d in pool.deferrals if d["status"] == "deferred"]
+742:def _align_suspensions_and_deferrals(practice_pool, research_pool,
+748:    research_def = list(research_pool.deferrals)
+757:                 for d in research_def] + \
+807:def _quadrant_text(alignment: dict) -> str:
+823:def update_duel_suspensions(pool, view, layer: int, cfg: dict) -> dict:
+865:            cl = x.setdefault("confirmed_layers", [])
+904:def _tighten_both(cands: List[dict],
+920:    def sym(e: dict) -> float:
+956:    def __init__(self, name: str, min_stall_limit: int = 2,
+970:    def update_decidable(self, coverage_ratio: float,
+984:    def update_undecidable(self, structural_amps: List[str],
+999:    def is_stalled(self) -> bool:
+1002:    def mark_converged(self, layer: int):
+1006:    def get_state(self) -> dict:
+1040:    def is_amp_candidate(self) -> bool:
+1049:    def amp_kind(self) -> str:
+1056:    def to_dict(self) -> dict:
+1081:    def to_dict(self) -> dict:
+1090:    candidates: List[dict] = field(default_factory=list)
+1092:    amps: List[dict] = field(default_factory=list)
+1093:    threads: List[dict] = field(default_factory=list)
+1094:    probes: List[dict] = field(default_factory=list)
+1095:    meta: List[str] = field(default_factory=list)
+1100:    decidable_product: dict = field(default_factory=dict)
+1101:    undecidable_product: dict = field(default_factory=dict)
+1104:    covered_aspects: List[str] = field(default_factory=list)
+1105:    uncovered_aspects: List[str] = field(default_factory=list)
+1107:    untouched: List[dict] = field(default_factory=list)
+1108:    suspensions: List[dict] = field(default_factory=list)
+1109:    engagements: List[dict] = field(default_factory=list)
+1110:    reconfirmations: List[dict] = field(default_factory=list)
+1111:    revocations: List[dict] = field(default_factory=list)
+1112:    deferrals: List[dict] = field(default_factory=list)
+1113:    resolutions: List[dict] = field(default_factory=list)
+1114:    escalations: List[dict] = field(default_factory=list)
+1115:    settlement: dict = field(default_factory=dict)
+1116:    adjudications: List[dict] = field(default_factory=list)
+1117:    duel_suspensions: List[dict] = field(default_factory=list)
+1118:    meta_closure: dict = field(default_factory=dict)
+1121:    roles_run: List[str] = field(default_factory=list)
+1123:    round_log: List[dict] = field(default_factory=list)
+1124:    rehashed: List[dict] = field(default_factory=list)
+1129:    quality_flags: List[str] = field(default_factory=list)
+1131:    self_check: dict = field(default_factory=dict)
+1133:    errors: List[str] = field(default_factory=list)
+1136:    def shape_of(v: "View") -> str:
+1178:        if v.deferrals:
+1180:            for d in v.deferrals:
+1208:    def speech_of(v: "View") -> str:
+1228:    def add_error(self, where: str, e: Exception):
+1232:    def to_dict(self) -> dict:
+1244:    def check(ch: str) -> str:
+1251:    def context_of(results: dict, pools: dict, cfg: dict) -> str:
+1271:    def accumulate_self(prev, entry: str, view, cfg: dict):
+1281:    def self_text_of(blocks) -> str:
+1286:def select_probe_focus(pool: "Pool", new_probes: List[dict],
+1325:    def fresh(text):
+1333:    def take(score_fn):
+1353:    amps: List[dict] = field(default_factory=list)
+1354:    threads: List[dict] = field(default_factory=list)
+1355:    probes: List[dict] = field(default_factory=list)
+1356:    meta: List[str] = field(default_factory=list)
+1357:    suspensions: List[dict] = field(default_factory=list)
+1358:    sub_questions: List[dict] = field(default_factory=list)
+1359:    deferrals: List[dict] = field(default_factory=list)
+1360:    escalations: List[dict] = field(default_factory=list)
+1361:    duel_suspensions: List[dict] = field(default_factory=list)
+1362:    duel_alignment: dict = field(default_factory=dict)
+1363:    engagements: List[dict] = field(default_factory=list)
+1367:    decidable_channel: dict = field(default_factory=dict)
+1368:    undecidable_channel: dict = field(default_factory=dict)
+1370:    def merge(self, amps, threads, meta, probes=None, suspensions=None):
+1397:    def add_decidable(self, product: dict):
+1412:    def add_undecidable(self, product: dict):
+1432:    def to_dict(self) -> dict:
+1437:                "deferrals": self.deferrals,
+1449:    upstream_views: List[View] = field(default_factory=list)
+1450:    upstream_pools: List[Pool] = field(default_factory=list)
+1452:    seed_probes: List[dict] = field(default_factory=list)
+1455:    key_terms: List[str] = field(default_factory=list)
+1456:    upstream_untouched: List[List[dict]] = field(default_factory=list)
+1461:    def is_base(self) -> bool:
+1469:    def __init__(self, config: dict):
+1480:        self.default_model = api_cfg.get("default_model", "deepseek-chat")
+1491:    def _is_reasoner(name: str) -> bool:
+1495:    def call(self, system, user, temperature=0.6, max_tokens=3000,
+1497:        model = model or self.default_model
+1551:    def parse_json(raw: str) -> Optional[dict]:
+1578:    def __init__(self, entry: str, llm: LLM, config: dict,
+1603:    def vp(self, *args):
+1608:    def _assess_decidability(self, question: str) -> dict:
+1659:        def _list(key):
+1689:    def _self_block(self) -> str:
+1697:    def _pool_shape(self, pool: "Pool", label: str = "") -> str:
+1707:                 for d in pool.deferrals[-limit:]
+1708:                 if d.get("status") == "deferred"]
+1721:    def _call_long(self, system, user, temperature, max_tokens,
+1753:    def run(self, inp: Input, pool: Pool) -> View:
+1872:    def _re_anchor(self, inp: Input, pool: Pool):
+1916:    def _expand(self, inp: Input, pool: Pool, anchor: str) -> List[Candidate]:
+1927:    def _role_text(role: str, round_no: int = 0) -> str:
+1943:    def _seed_text(seeds) -> str:
+1951:    def _expand_from_question(self, question, pool, anchor,
+1991:    def _expand_from_views(self, views, pool, anchor,
+2070:    def _yin_prompt(self) -> str:
+2083:    def _yang_prompt(self) -> str:
+2096:    def _both_yin_prompt(self) -> str:
+2115:    def _both_yang_prompt(self) -> str:
+2134:    def _all_yang_prompt(self) -> str:
+2153:    def _all_yin_prompt(self) -> str:
+2172:    def _pool_text(self, pool: Pool) -> str:
+2201:    def _parse_candidate_line(line: str) -> Optional[Candidate]:
+2222:    def _dual_judge_spec(self) -> str:
+2225:    def _judge_context(self, inp: Input, anchor: str) -> str:
+2240:    def _extract_judgments(data: dict) -> dict:
+2266:    def _dual_judge(self, candidates, inp, anchor,
+2378:    def _ing(self, candidates, inp, anchor,
+2468:    def _he(self, collision, amp_candidates, pool) -> Tuple[
+2688:    def _decompose_question(self, question: str) -> List[dict]:
+2704:    def _decompose_normal(self, question, dec_aspects, und_aspects) -> List[dict]:
+2721:        subs = self._parse_subs(raw, default_decidability="decidable")
+2724:    def _decompose_hybrid(self, question, dec_aspects, und_aspects) -> List[dict]:
+2741:        subs = self._parse_subs(raw, default_decidability="decidable")
+2744:    def _decompose_koan(self, question) -> List[dict]:
+2777:    def _ensure_undecidable_subs(subs: List[dict],
+2798:    def _parse_subs(raw: str, default_decidability="decidable") -> List[dict]:
+2819:            dec = str(sq.get("decidability", default_decidability)).lower()
+2821:                dec = default_decidability
+2829:    def _parse_json_safe(raw: str) -> Optional[dict]:
+2833:    def _target_text(self, view: "View", inp: Input) -> str:
+2859:    def _probe_research(self, view: "View", inp: Input, pool: Pool) -> List[dict]:
+2877:        open_def = [d for d in pool.deferrals if d.get("status") == "deferred"]
+2878:        def_text = "\n".join(
+2884:            for d in open_def) or "（无）"
+2886:        if not residue and not subs_text.strip("（无）") and not open_def:
+2906:            "5. deferrals：暂缓的子问题。**必须给 revisit_condition**。\n"
+2913:            '"deferrals":[{"sub_id":3,"reason":"≤40字",'
+2915:            '"reconfirmations":[{"deferral_id":"d_001","reason":"≤30字"}],'
+2916:            '"resolutions":[{"deferral_id":"d_002","how":"≤40字"}],'
+2926:            f"【上一层的延迟债务】\n{def_text}\n\n"
+2945:        if deferred_ratio_of(pool) > 0.6 and open_def:
+2981:        def _sub_text(sid):
+2999:        for d in (data.get("deferrals") or []):
+3008:            view.deferrals.append({
+3016:                    "deferral_id": str(r.get("deferral_id", "")).strip(),
+3021:                    "deferral_id": str(r.get("deferral_id", "")).strip(),
+3046:        for d in view.deferrals:
+3050:            self.vp(f"   ✓ 确认债务：{r['deferral_id']}")
+3052:            self.vp(f"   ✔ 清偿：{r['deferral_id']}")
+3058:        if (not view.engagements and not view.deferrals
+3066:    def _probe_duel(self, view: "View", inp: Input, pool: Pool) -> List[dict]:
+3201:    def _probe_meta(self, view: "View", inp: Input, pool: Pool) -> List[dict]:
+3345:    def _phase_probe(self, view: "View", inp: Input, pool: Pool) -> List[dict]:
+3492:    def _why_position_diversity(cands: List[dict]) -> float:
+3517:    def _dump_position_diagnostic(self, view: View, anchor: str,
+3558:    def _quality_check(self, view: View, pool: Pool,
+3671:    def _quality_verdict(self, flags: List[str]) -> str:
+3715:    def _self_check(self, view: View) -> dict:
+3779:    def _manifest(self, view: View, inp: Input) -> str:
+3820:        if view.deferrals:
+3824:                for d in view.deferrals))
+3827:                f"  - {r.get('deferral_id','')}：{r.get('how','')}"
+3941:    def _render(self, view: View, inp: Input) -> str:
+4012:        if view.deferrals:
+4016:                        for d in view.deferrals]]
+4019:                      *[f"  - {r.get('deferral_id','')}：{r.get('how','')}"
+4090:    def __init__(self, config: dict):
+4098:        self._mcfg = config.setdefault("memory", {})
+4099:        m = self._mcfg.setdefault("channels", list(CHANNELS))
+4107:    def vp(self, *args):
+4112:    def _plain_speak(self, text: str, original_question: str) -> str:
+4138:    def _summarize_views(self, views: List[dict],
+4175:    def _rounds_plan(self, rounds):
+4195:    def _plan_dispatch(self, route):
+4217:    def run(self, question: str,
+4257:        def run_layer(entry: str, make_inp, n_rounds: int = 0) -> View:
+4282:                    _align_suspensions_and_deferrals(
+4345:                    st = update_deferrals(
+4637:            if entry == "1" and self.pools["1"].deferrals:
+4649:                    view.deferrals = [dict(d)
+4650:                                      for d in self.pools["1"].deferrals]
+4653:                            d["status"] == "deferred"
+4654:                            for d in self.pools["1"].deferrals),
+4656:                            1 for d in self.pools["1"].deferrals
+4692:        def _inp_base(s, role="", rno=0):
+4698:        def _inp_duel(s, role="", rno=0):
+4712:        def _inp_meta(s, role="", rno=0):
+4761:    def _context_if_on(self) -> str:
+4766:    def _assess_decidability(self, question: str) -> dict:
+4772:    def _re_evaluate_pool(self, entry: str, pool: Pool,
+4835:    def _settle_research(self, layer: int) -> dict:
+4837:        left = [d for d in pool.deferrals if d["status"] == "deferred"]
+4854:            '{"settlements":[{"deferral_id":"d_001","decision":"handled|escalated|dropped",'
+4866:            return settle_deferrals(pool, layer)
+4870:            did = str(s.get("deferral_id", "")).strip()
+4894:        leftover = sum(1 for d in pool.deferrals if d["status"] == "deferred")
+4897:    def _settle_meta(self) -> dict:
+4925:    def _totalize_all_pool(self):
+4947:            for d in src.deferrals:
+4950:                                  for x in dst.deferrals):
+4951:                    dst.deferrals.append(d)
+4968:    def _apply_keep(pool: Pool, mode: str):
+4978:            pool.deferrals.clear()
+4991:                           "suspensions", "deferrals", "duel_suspensions"):
+5016:                           ("deferrals", pool.deferrals),
+5030:def save_result(result: dict, save_dir: str = "outputs") -> Path:
+5142:            if v.get("deferrals"):
+5144:                for d in v["deferrals"]:
+5267:            if p.get("deferrals"):
+5268:                f.write(f"- 延迟债务 {len(p['deferrals'])} 条\n")
+5292:        r_def = pools.get("1", {}).get("deferrals", [])
+5302:        for d in r_def:
+5304:        if not r_def:
+5319:            for j, d in enumerate(r_def):
+5346:        "default_model": os.getenv("DGTF_MODEL", "deepseek-chat"),
+5393:def _deep_merge(base, override):
+5403:def load_config(path: str) -> dict:
+5415:def _ask_question():
+5425:def _ask_config():
+5443:def _parse_channels(channels_str):
+5453:def _ask_continue():
+5462:def _interactive_run(cfg):
+5541:def _ask_question():
+5551:def _ask_config():
+5569:def _parse_channels(channels_str):
+5579:def _ask_continue():
+5588:def _interactive_run(cfg):
+5667:def main():
+5670:    parser.add_argument("-c", "--config", default="dgtf_config.yaml")
+5671:    parser.add_argument("--route", default="0,1,both,all")
+5672:    parser.add_argument("--keep", default="")
+5673:    parser.add_argument("--channels", default="")
+5674:    parser.add_argument("--rounds", default="0")
+5715:        _interactive_run(cfg)
+5720:        _interactive_run(cfg)

@@ -1,0 +1,3 @@
+
+/* 面板打开时隐藏首屏欢迎/输入，避免穿透到面板下面 */
+body.panel-open #welcome,body.panel-open .composer{visibility:hidden}

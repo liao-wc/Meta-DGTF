@@ -1,0 +1,13 @@
+PASS self_feedback
+PASS api_policy
+PASS facet
+PASS agent_bridge
+PASS input_sanity
+PASS vision
+PASS agent_worker
+PASS agent_repair
+PASS agent_daemon
+PASS compile
+PASS audit70
+
+FAST GATE PASS 11 / FAIL 0

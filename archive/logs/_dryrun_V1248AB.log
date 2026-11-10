@@ -1,0 +1,152 @@
+   · [all_on] playbook.mode：'shadow' → 'on'（EML 经验记忆生效（跨跑学习闭环））
+   · [all_on] stop.anytime_alpha：0.0 → 0.05（anytime-valid 停止判据生效（δ=0.05））
+   · [all_on] auto.bandit.enabled：False → True（预算 bandit 生效（探索必留痕））
+   · [all_on] belief.merge_semantic：False → True（语义归并生效（换说法记为复现））
+   · [all_on] belief.sem_entropy_thr：0.3 → 'rel'（语义熵改用本批相对分位）
+   · [all_on] web_search.enabled：False → True（联网检索）
+   · [all_on] external_anchor.as_evidence：'off' → 'gate'（锚点作 gate 证据）
+   · [all_on] api.thinking.default：'disabled' → 'enabled'（思考档默认开）
+   · [all_on] actions.merge_expand：False → True（阴阳展开合并成一次调用（降本开关，出厂关））
+[A] 新键回读：{'spiral.shape_limit': 0, 'stop.gain_floor': 0.0, 'memory.eml_adaptive': False, 'memory.eml_semantic_merge': False, 'duty.span_tolerant': False}
+
+🧵 并行模式：serial（用户指定）
+
+🎰 预算 bandit：建议每层上限 3 圈（探索；scores=[None, None, None]）
+   ⚠️ 圈数只指定了 ['0']，1/both/all 按已给值的中位数 1 补 （不用 hard_max，否则这层会白跑到 12 圈）
+Building prefix dict from the default dictionary ...
+Loading model from cache C:\Users\18432\AppData\Local\Temp\jieba.cache
+Loading model cost 0.858 seconds.
+Prefix dict has been built successfully.
+
+────────────────────────────────────────────────────────────
+🎛 调度：修行　圈数上限 修行1
+
+════════════════════════════════════════════════════════════
+【0】修行 DGTF（螺旋上限 1 圈）
+════════════════════════════════════════════════════════════
+   ⚑ 锚点保真度偏低 0.00（关键词覆盖 0.00）——重述可能已跑偏，下游会跟着偏
+
+🪞 [锚点·重述] - [concept] 占位候选：一段足够长的占位输出，用来过解析门槛。- [concept] 占位候选：一段足够长的占位输出，用来过解析门槛。
+
+💧 [合并展开 阴+阳]
+   - [concept] 占位候选：一段足够长的占位输出，用来过解析门槛。- [concept] 占位候选：一段足够长的占位输出，用来过解析门槛。
+   ⚠️ 合并输出缺「===== 阳 =====」分段标记，补跑阳视角（不丢内容）
+   📋 展开候选 1 条
+对偶判断命中 0/1，降级重试（候选减半）
+   🔮 & 候选 0 条（属性≠位置）
+   🔥 ing 输出 72 字
+   ⚑ ing 输出内复读率 0.48（>=0.30 ⇒ 段间/段内逐字重复，集合式信号看不见）
+   🔥 │ - [concept] 占位候选：一段足够长的占位输出，用来过解析门槛。- [concept] 占位候选：一段足够长的占位输出，用来过解析门槛。
+   （本次无 & 印记，无线头——此处一片澄明）
+   ⏹ [E6] 本轮无探针（no_candidate，seen=0）
+   ⚠️ 本层空转（没碰、没新悬置、没探针）
+   🌱 探针回归：此处无自问可回归（允许空）
+   ⚑ 质量线索：position_all_same_structural, expand_imbalanced, no_amp_candidates
+   ⚖ 质量评价：阴阳展开批次不均：某一边几乎没产出候选（单边输出也少，疑似 LLM 偷懒）
+   🌕 view 显形 72 字
+   🔬 rephrase streak=0 sc=False direct=False ing_rr=n/a susp_c=0
+   🔄 极性重估：不适用
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+━━━ 修行 · 第 1/1 圈 · 摊开 · view ━━━
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+- [concept] 占位候选：一段足够长的占位输出，用来过解析门槛。- [concept] 占位候选：一段足够长的占位输出，用来过解析门槛。
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   🔬 [fix-78 diag] entry=0 复述=0 （参数 0 / view 0）｜自省点名未消=0 soft_max=2
+   ⏹ 体力耗尽（1 圈走满，未触发任何停止判据，是被截断不是自然停止）
+  近阈读数：末圈：无新& 1 / 无线头 1 / 停滞 1
+   ⏹ 体力耗尽（1 圈走满，未触发任何停止判据，是被截断不是自然停止）
+  近阈读数：末圈：无新& 1 / 无线头 1 / 停滞 1
+  本轮显形：& 0 / 线头 0 / 悬置 0 / 探针 0
+  未生质量：lazy
+   ⚖ 职责未尽（职责 S=0.00（覆盖 C=0.00 · 相关 R=0.00；核心 0/2）；缺核心 2 项：一个领域里那些被当作常识的东西是怎么来的、它靠不靠得住）
+   🧺 跨圈合并：候选 1 条 / & 0 条 / 线头 0 条（覆盖 1 圈）
+   ⚑ 合并后质量线索：position_all_same_structural, expand_imbalanced, no_amp_candidates, duty_short
+
+────────────────────────────────────────────────────────────
+🧭 全局可判定性评估（pool+external(拆解时读池)）
+   池判：✓ 以可判定为主
+   外判：✓ 以可判定为主
+   池理由：
+
+🧠 EML：用 0 条（生效 0）· 过闸新增 2 · 隔离 0 · 升级 0 · 遗忘 0 · 库 2 条
+
+🧠 EML：用 0 条（生效 0）· 过闸新增 2 · 隔离 0 · 升级 0 · 遗忘 0 · 库 2 条
+[A] id=DRY_A_1792123973 | calls=0 | tokens=0 | playbook.mode=on
+[A] duty_trace(层0) 末条={"round": 1, "S": 0.0, "C": 0.0, "R": 0.0}
+   · [all_on] playbook.mode：'shadow' → 'on'（EML 经验记忆生效（跨跑学习闭环））
+   · [all_on] stop.anytime_alpha：0.0 → 0.05（anytime-valid 停止判据生效（δ=0.05））
+   · [all_on] auto.bandit.enabled：False → True（预算 bandit 生效（探索必留痕））
+   · [all_on] belief.merge_semantic：False → True（语义归并生效（换说法记为复现））
+   · [all_on] belief.sem_entropy_thr：0.3 → 'rel'（语义熵改用本批相对分位）
+   · [all_on] web_search.enabled：False → True（联网检索）
+   · [all_on] external_anchor.as_evidence：'off' → 'gate'（锚点作 gate 证据）
+   · [all_on] api.thinking.default：'disabled' → 'enabled'（思考档默认开）
+   · [all_on] actions.merge_expand：False → True（阴阳展开合并成一次调用（降本开关，出厂关））
+[B] 新键回读：{'spiral.shape_limit': 8, 'stop.gain_floor': 0.01, 'memory.eml_adaptive': True, 'memory.eml_semantic_merge': True, 'duty.span_tolerant': True}
+
+🧵 并行模式：serial（用户指定）
+
+🎰 预算 bandit：建议每层上限 3 圈（探索；scores=[None, None, None]）
+   ⚠️ 圈数只指定了 ['0']，1/both/all 按已给值的中位数 1 补 （不用 hard_max，否则这层会白跑到 12 圈）
+
+────────────────────────────────────────────────────────────
+🎛 调度：修行　圈数上限 修行1
+
+════════════════════════════════════════════════════════════
+【0】修行 DGTF（螺旋上限 1 圈）
+════════════════════════════════════════════════════════════
+   ⚑ 锚点保真度偏低 0.00（关键词覆盖 0.00）——重述可能已跑偏，下游会跟着偏
+
+🪞 [锚点·重述] - [concept] 占位候选：一段足够长的占位输出，用来过解析门槛。- [concept] 占位候选：一段足够长的占位输出，用来过解析门槛。
+
+💧 [合并展开 阴+阳]
+   - [concept] 占位候选：一段足够长的占位输出，用来过解析门槛。- [concept] 占位候选：一段足够长的占位输出，用来过解析门槛。
+   ⚠️ 合并输出缺「===== 阳 =====」分段标记，补跑阳视角（不丢内容）
+   📋 展开候选 1 条
+对偶判断命中 0/1，降级重试（候选减半）
+   🔮 & 候选 0 条（属性≠位置）
+   🔥 ing 输出 72 字
+   ⚑ ing 输出内复读率 0.48（>=0.30 ⇒ 段间/段内逐字重复，集合式信号看不见）
+   🔥 │ - [concept] 占位候选：一段足够长的占位输出，用来过解析门槛。- [concept] 占位候选：一段足够长的占位输出，用来过解析门槛。
+   （本次无 & 印记，无线头——此处一片澄明）
+   ⏹ [E6] 本轮无探针（no_candidate，seen=0）
+   ⚠️ 本层空转（没碰、没新悬置、没探针）
+   🌱 探针回归：此处无自问可回归（允许空）
+   ⚑ 质量线索：position_all_same_structural, expand_imbalanced, no_amp_candidates
+   ⚖ 质量评价：阴阳展开批次不均：某一边几乎没产出候选（单边输出也少，疑似 LLM 偷懒）
+   🌕 view 显形 72 字
+   🔬 rephrase streak=0 sc=False direct=False ing_rr=n/a susp_c=0
+   🔄 极性重估：不适用
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+━━━ 修行 · 第 1/1 圈 · 摊开 · view ━━━
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+- [concept] 占位候选：一段足够长的占位输出，用来过解析门槛。- [concept] 占位候选：一段足够长的占位输出，用来过解析门槛。
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   🔬 [fix-78 diag] entry=0 复述=0 （参数 0 / view 0）｜自省点名未消=0 soft_max=2
+   ⏹ 体力耗尽（1 圈走满，未触发任何停止判据，是被截断不是自然停止）
+  近阈读数：末圈：无新& 1 / 无线头 1 / 停滞 1
+   ⏹ 体力耗尽（1 圈走满，未触发任何停止判据，是被截断不是自然停止）
+  近阈读数：末圈：无新& 1 / 无线头 1 / 停滞 1
+  本轮显形：& 0 / 线头 0 / 悬置 0 / 探针 0
+  未生质量：lazy
+   ⚖ 职责未尽（职责 S=0.00（覆盖 C=0.00 · 相关 R=0.00；核心 0/2）；缺核心 2 项：一个领域里那些被当作常识的东西是怎么来的、它靠不靠得住）
+   🧺 跨圈合并：候选 1 条 / & 0 条 / 线头 0 条（覆盖 1 圈）
+   ⚑ 合并后质量线索：position_all_same_structural, expand_imbalanced, no_amp_candidates, duty_short
+
+────────────────────────────────────────────────────────────
+🧭 全局可判定性评估（pool+external(拆解时读池)）
+   池判：✓ 以可判定为主
+   外判：✓ 以可判定为主
+   池理由：
+
+🧠 EML：用 0 条（生效 0）· 过闸新增 2 · 隔离 0 · 升级 0 · 遗忘 0 · 库 2 条
+
+🧠 EML：用 0 条（生效 0）· 过闸新增 2 · 隔离 0 · 升级 0 · 遗忘 0 · 库 2 条
+[B] id=DRY_B_1792123976 | calls=0 | tokens=0 | playbook.mode=on
+[B] duty_trace(层0) 末条={"round": 1, "S": 0.0, "C": 0.0, "R": 0.0}
+
+=== 干跑结论 ===
+  ✓ cfg 构建/新键开关/run_id 记账/_eml_finish/产物结构 全通（未调用任何 API）
+  ⇒ 可以开真跑。

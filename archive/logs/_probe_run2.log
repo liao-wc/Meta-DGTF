@@ -1,0 +1,29 @@
+[module] 元DGTF-V1.23.33.py  __version__=1.23.33
+   · [all_on] playbook.mode：'shadow' → 'on'（EML 经验记忆生效（跨跑学习闭环））
+   · [all_on] stop.anytime_alpha：0.0 → 0.05（anytime-valid 停止判据生效（δ=0.05））
+   · [all_on] auto.bandit.enabled：False → True（预算 bandit 生效（探索必留痕））
+   · [all_on] belief.merge_semantic：False → True（语义归并生效（换说法记为复现））
+   · [all_on] belief.sem_entropy_thr：0.3 → 'rel'（语义熵改用本批相对分位）
+   · [all_on] web_search.enabled：False → True（联网检索）
+   · [all_on] external_anchor.as_evidence：'off' → 'gate'（锚点作 gate 证据）
+   · [all_on] api.thinking.default：'disabled' → 'enabled'（思考档默认开）
+[全开清单]（单一真相源 = 引擎 _ALL_ON_ITEMS；本脚本只回读，不另存）
+   auto.enabled                 期望=True       ✓  # 自适应调度总开关
+   playbook.mode                期望='on'       ✓  # EML 经验记忆生效（跨跑学习闭环）
+   stop.anytime_alpha           期望=0.05       ✓  # anytime-valid 停止判据生效（δ=0.05）
+   auto.bandit.enabled          期望=True       ✓  # 预算 bandit 生效（探索必留痕）
+   belief.merge_semantic        期望=True       ✓  # 语义归并生效（换说法记为复现）
+   belief.sem_entropy_thr       期望='rel'      ✓  # 语义熵改用本批相对分位
+   web_search.enabled           期望=True       ✓  # 联网检索
+   external_anchor.as_evidence  期望='gate'     ✓  # 锚点作 gate 证据
+   api.thinking.default         期望='enabled'  ✓  # 思考档默认开
+   api.thinking.effort          期望='high'     ✓  # 思考强度 high
+[route] ['0', '1'] | [rounds] {'0': 1, '1': 1}（CSD/发散需 ≥4 圈）
+[mode] serial
+[run_id] PROBE2_20261014_083233（真跑记账；无 id 的调用被 EML 闸判匿名跳过）
+[timing] 980s = 16.3min
+[counts] calls=38 tokens=231316
+📁 已保存: C:\Users\18432\Desktop\元DGTF-多模并行架构\outputs\20261014_084853_AI会先取代设计师还是程序员.md
+[artifacts] C:\Users\18432\Desktop\元DGTF-多模并行架构\outputs\20261014_084853_AI会先取代设计师还是程序员.md
+[摘要] _fullrun_PROBE2.json
+[DONE] 退出码 0

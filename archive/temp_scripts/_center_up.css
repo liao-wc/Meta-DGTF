@@ -1,0 +1,4 @@
+
+/* 状态信息水平居中并整体上移 10px，按钮同步上移 10px */
+.env{text-align:center;transform:translateY(-15px)}
+.drawer-nav{margin-top:-10px;margin-bottom:auto;transform:none}

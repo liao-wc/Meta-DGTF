@@ -1,0 +1,3 @@
+
+/* 状态值统一加粗高亮 */
+.env .env-v,.env .env-v b{font-weight:700;color:#fff;text-shadow:0 0 8px rgba(255,255,255,.22)}

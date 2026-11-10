@@ -1,0 +1,5 @@
+  后台任务恢复：20 条（运行中标记 interrupted）
+  HTTPS 已启用：自签名证书 C:\Users\18432\Desktop\元DGTF-多模并行架构\dgtf_memory\tls\server-chain.pem
+  首次使用请运行 scripts/trust_https_cert.ps1 信任本机证书
+元DGTF 应用已启动： https://127.0.0.1:8765/?t=3I7WUKg-bVyMY2bMwOwY8S12I8urreLQ
+  本机访问口令已自动生成/启用：只保存在本进程内存；请用上面带 ?t= 的网址打开

@@ -1,0 +1,195 @@
+# ============================================================
+# DGTF v6.66 · 双模式 · 哲学伴侣 + 研究助手 + 归用结晶
+# 配置文件
+# ============================================================
+# 说明：
+#   1. 所有字段都是可选的，缺失的会使用代码内默认值
+#   2. api.key 强烈建议不要写在这里，用环境变量 DGTF_API_KEY
+#   3. 搜索主源用 bing_cn（百度爬虫解析质量差，留作 fallback）
+#   4. v6.66 新增字段已用 ★ 标注
+# ============================================================
+
+# ============================================================
+# API 配置
+# ============================================================
+api:
+  key: ""
+  base_url: "https://api.deepseek.com/v1"
+
+  # 非思考模式：展开、对偶判断、& 融合、探针、结晶 JSON 阶段
+  default_model: "deepseek-chat"
+
+  # 思考模式：ing 修行、final 生成、大白话结晶
+  # 若用 OpenAI，可改为 "gpt-4o" 或留空
+  reasoner_model: "deepseek-reasoner"
+
+  timeout: 180
+  max_retries: 3
+  retry_backoff: 1.8
+
+# ============================================================
+# 交互配置
+# ============================================================
+interaction:
+  enabled: true
+  input_timeout: 10
+  show_philosophy: true
+  ask_origin: true
+  ask_mode_search: true
+  ask_crystallize: true
+  show_dual_judge: true
+
+# ============================================================
+# 联网搜索配置
+# ============================================================
+search:
+  # bing_cn / baidu / bocha / duckduckgo / tavily / serper
+  provider: "bing_cn"
+
+  # 仅 bocha/tavily/serper 需要 key
+  # 更推荐用环境变量：BOCHA_API_KEY / TAVILY_API_KEY / SERPER_API_KEY
+  api_key: ""
+
+  max_results: 5
+  max_chars_per_result: 500
+
+  # 注：v6.66 代码对同一 query 无条件缓存，此项已无效
+  cache_per_layer: true
+
+# ============================================================
+# 节奏（模式）配置
+# ============================================================
+modes:
+  instant:
+    label: "一念"
+    description: "1层"
+    soft_max: 1
+    hard_max: 1
+
+  flow:
+    label: "流转"
+    description: "3层"
+    soft_max: 3
+    hard_max: 5
+
+  deep:
+    label: "深潜"
+    description: "7层"
+    soft_max: 7
+    hard_max: 10
+
+  boundless:
+    label: "无涯"
+    description: "至 all 或 12 层"
+    soft_max: 12
+    hard_max: 12
+
+  custom:
+    label: "自定义"
+    description: "逐项配置"
+    soft_max: 3
+    hard_max: 6
+
+# ============================================================
+# 池子配置
+# ============================================================
+pool:
+  retrieve_top_k: 15
+  compress_threshold: 0.75
+  compress_every_n: 1
+  growth_epsilon: 5
+  saturation_streak: 2
+
+  # 单个池的上限，超出淘汰最旧
+  max_pool_size: 200
+
+  # ★ v6.66：& 印记门槛。低于此值 all 判据不通过。
+  # 原硬编码为 5，改配置化并降到 3
+  amp_min_count: 3
+
+# ============================================================
+# 各阶段配置
+# ============================================================
+phases:
+  yin_view:
+    model: "deepseek-chat"
+    temperature: 1.3
+    max_tokens: 1800
+
+  yang_view:
+    model: "deepseek-chat"
+    temperature: 0.9
+    max_tokens: 2000
+
+  dual_judge:
+    model: "deepseek-chat"
+    temperature: 0.3
+    max_tokens: 3000
+
+  ing:
+    model: "deepseek-reasoner"
+    max_tokens: 7000
+
+  he:
+    model: "deepseek-chat"
+    temperature: 0.4
+    max_tokens: 3500
+
+  probe:
+    model: "deepseek-chat"
+    temperature: 0.6
+    max_tokens: 2500
+
+  check_all:
+    model: "deepseek-chat"
+    temperature: 0.2
+    max_tokens: 2000
+
+  # ★ v6.66：all 输出生成的 token 上限
+  # 原硬编码 4000，因 reasoner 思维链吃 token，改为 8000
+  render_all:
+    max_tokens: 8000
+
+# ============================================================
+# 归用 · 结晶配置
+# ============================================================
+crystal:
+  # 非 JSON 输出（大白话）用此模型。留空 = reasoner_model
+  model: ""
+
+  # ★ v6.66：JSON 输出（步骤/代码/启发）用此模型。
+  # 留空 = default_model
+  # 原因：reasoner 不支持 response_format，纯靠 prompt 约束 JSON
+  #       容易解析失败
+  json_model: ""
+
+  max_tokens: 4000
+
+  # --auto 模式下的默认结晶形态
+  # 可选: plain / steps / code / insight
+  auto_modes: []
+
+
+# ============================================================
+# 第二视角系统（v6.71-SP2 新增）
+# ============================================================
+second_perspective:
+  enabled: true
+  # after_main_end: 主系统任何停止都触发（推荐）
+  # after_main_all: 只在主系统判 all 时触发（原设计）
+  trigger: "after_main_end"
+  max_layers: 3
+  perspective: "buddhist"
+  align_model: ""
+  align_temperature: 0.3
+  align_max_tokens: 1500
+  # 视角定义保留在代码 DEFAULT_CONFIG，如需覆盖可在此补
+
+
+# ============================================================
+# 输出配置
+# ============================================================
+output:
+  save_dir: "outputs"
+  verbose: true
+  export_json: true

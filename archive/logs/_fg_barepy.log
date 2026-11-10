@@ -1,0 +1,32 @@
+PASS facet
+PASS api_policy
+PASS self_feedback
+PASS vision
+PASS input_sanity
+FAIL structural_diversity
+PASS A1 全同立场 + 因果模板 → homogeneous
+PASS A2 论据类型单一可定位
+PASS A3 样本能定位字段与行号
+PASS A4 全同立场但论据类型多样 → 不判同构
+PASS A5 立场已多样 → 不判同构
+PASS A6 论据分类器可单测
+PASS A7 同构计数口径
+
+FAIL audit70
+Traceback (most recent call last):
+  File "d:\Meta-DGTF-道生三阶模型\_probe_v1232_audit.py", line 52, in <module>
+    spec.loader.exec_module(mod)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^
+  File "<frozen importlib._bootstrap_external>", line 1023, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "D:\Meta-DGTF-道生三阶模型\dgtf_engine\dgtf_v2\engine\Meta-DGTF-V2.2.3.py", line 68, in <module>
+    import openai
+ModuleNotFoundError: No module named 'openai'
+
+PASS agent_repair
+PASS agent_bridge
+PASS agent_worker
+PASS agent_daemon
+PASS compile
+
+FAST GATE PASS 10 / FAIL 2

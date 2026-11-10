@@ -1,0 +1,527 @@
+# ============================================
+# DGTF 道生三阶引擎 v3.27 · 模拟递归版
+# ============================================
+# 注释约定：
+#   [改动] 相对你旧配置的变化
+#   [原因] 为什么这么改
+#   [建议] 怎么调、调多少、调到什么程度
+# ============================================
+
+
+api:
+  # [改动] 删除 api.key
+  # [原因] 明文 Key 泄露在对话/文件/Git 都危险
+  # [建议] 用环境变量：$env:DGTF_API_KEY = "sk-你的新key"
+  #        旧配置里 sk-5250... 请立刻撤销
+
+  base_url: "https://api.deepseek.com"
+  # [建议] 不用改。如果换到兼容 OpenAI 的代理服务，改这里即可
+
+  default_model: "deepseek-chat"
+  # [建议] 默认非思考模型。
+  #        - 想更便宜：保持 deepseek-chat
+  #        - 2026-07 后别名弃用：改为官方新名称
+  #        - 想做纯对话不需要思维链：保持本项
+
+  reasoner_model: "deepseek-reasoner"
+  # [建议] 思考模型，用于 phase_1 / phase_ing / final_outlook。
+  #        - 想省钱：改成 "deepseek-chat"，全局回到非思考模式
+  #        - 未来别名弃用：替换为新模型名
+
+  timeout: 180
+  # [改动] 90 → 180
+  # [原因] reasoner 先生成思维链，响应更慢
+  # [建议] - 网络好且主要用 chat：可调回 120
+  #        - 经常超时：调到 240 或 300
+  #        - 单位是秒
+
+  max_retries: 4
+  # [建议] - 网络抖动多：调到 4 或 5
+  #        - 怕浪费 token：调到 2
+  #        - 一般是 3 就够
+
+  retry_backoff: 1.8
+  # [建议] 重试间隔倍率，实际等待 = retry_backoff^attempt 秒。
+  #        - 想更耐心：2.0
+  #        - 想更快重试：1.5
+  #        - 不建议低于 1.2
+
+
+context:
+  enabled: false
+  # [建议] - 有本地资料想注入：改 true
+  #        - 只用模型内部知识：保持 false
+
+  dir: "context"
+  # [建议] 相对或绝对路径都行。
+  #        - 默认在当前工作目录下的 context/ 找 .txt/.md
+  #        - 想换位置：改成本地路径，如 "D:/data/dgtf_ctx"
+
+  top_k: 3
+  # [建议] 每次检索注入的最大文档数。
+  #        - 资料少：2~3
+  #        - 资料多但每条都长：2，避免 prompt 爆炸
+  #        - 资料短且需要多源：5
+
+  max_chars_per_doc: 3000
+  # [建议] 每篇文档截断长度（字符）。
+  #        - 文档长且关键信息在后半段：调到 6000
+  #        - 想省 token：调到 1500
+  #        - 一般 3000 平衡
+
+
+web_search:
+  # 注意：当前代码未实现 web 检索，本 section 暂不生效
+  # [建议] 可整段删除，或保留以备未来扩展
+  enabled: false
+  provider: ""
+  api_key: ""
+  max_results: 5
+
+
+interaction:
+  enabled: true
+  # [建议] - 想全自动跑：改 false，等价于 --auto
+  #        - 想人工介入每一步：保持 true
+
+  ask_mode_on_start: true
+  # [建议] - 启动时不想选模式：改 false，直接用 balanced
+  #        - 想每次手动选：保持 true
+
+  ask_continue_each_round: true
+  # [建议] - 想每轮自动继续不提示：改 false
+  #        - 想保留 10 秒倒计时：保持 true
+
+  ask_questions_when_stuck: true
+  # [建议] - 不想被条件探针打断：改 false
+  #        - 想收集更多用户输入：保持 true
+
+  ask_continue_when_converged: true
+  # [建议] - 收敛后想直接结束：改 false
+  #        - 想有机会再深挖：保持 true
+
+  max_questions_per_round: 3
+  # [建议] - 嫌问题太多：调到 2
+  #        - 想多收集信息：调到 5
+  #        - 一般 3
+
+  max_philosophical_per_round: 1
+  # [建议] 哲学性问题上限。哲学问题回答成本高。
+  #        - 想避免发散跑偏：保持 1 或改 0
+  #        - 想多挖哲学层：调到 2
+
+  dedup_questions: true
+  # [建议] 去重开关。
+  #        - 发现重复问同一问题：保持 true
+  #        - 想要更多问题量：改 false（不推荐）
+
+  question_dedup_threshold: 0.7
+  # [建议] 关键词重叠阈值。
+  #        - 去重太狠导致好问题被丢：调到 0.7
+  #        - 去重不够导致重复问：调到 0.5
+
+  unknown_streak_threshold: 2
+  # [建议] 连续 N 轮全 unknown 后禁用探针。
+  #        - 用户经常不知道：调到 3，更宽容
+  #        - 想尽早停止无效提问：调到 1
+
+  allow_symbolic_commands: true
+  # [建议] 是否允许 stop/skip 这类命令。一般保持 true
+
+  max_total_questions: 3
+  # [建议] 单轮总问题上限。
+  #        - 每轮问题太多：调到 3
+  #        - 想多收集：调到 8
+
+  question_priority_order:
+    - "resolvable"
+    - "conditional"
+    - "info_gap"
+  # [建议] 问题按此顺序优先提问。
+  #        - 想先问条件确认：把 conditional 放前面
+  #        - 想先补信息缺口：把 info_gap 放前面
+
+  input_timeout: 10
+  # [建议] 倒计时秒数。
+  #        - 想让用户多思考：调到 20 或 30
+  #        - 想快速跑：调到 5
+
+  auto_assumptions: false
+  # [改动建议] 你原来 false。开启后每轮结束会调用 LLM 生成默认假设。
+  # [建议] - 想观察完整推理链：改 true，但成本翻倍
+  #        - 想省 token：保持 false
+  #        - 想半自动：保持 false，只在关键时刻手动输入
+
+  no_progress_stop: true
+  # [改动建议] 你原来 false。
+  # [建议] - reasoner 下每轮更贵，强烈建议改 true，避免白跑
+  #        - 想保留宽松递归：保持 false
+
+
+exploration_modes:
+  # [建议] reasoner 下每轮更慢更贵，可整体压缩轮数。
+
+  direct:
+    label: "直达"
+    description: "只跑1轮"
+    soft_max_rounds: 1
+    # [建议] 1 就是 1 轮，不建议改
+    hard_max_rounds: 1
+    # [建议] 保持 1
+    forbidden_topics:
+      - "不得质疑问题本身是否成立"
+      - "不得讨论提问者的真实动机"
+      - "不得将问题诊断为某种症状"
+    # [建议] 直达模式禁得多，防止跑偏。想放宽可删减
+    meta_tension_as: "pseudo"
+    # [建议] 元矛盾归"伪永久"，不深挖。
+    #        - 想深挖：改 "ontological"
+    #        - 一般直达模式保持 pseudo
+
+  balanced:
+    label: "平衡"
+    description: "3轮为限"
+    soft_max_rounds: 3
+    # [建议] - reasoner 下想更快：调到 2
+    #        - 想多跑：调到 4
+    hard_max_rounds: 6
+    # [建议] 硬上限建议是 soft 的 1.5~2 倍
+    #        soft=3 时 hard 保持 5~6 合适
+    forbidden_topics:
+      - "不得质疑问题本身是否成立"
+      - "不得将问题诊断为某种症状"
+    # [建议] 平衡模式禁得少一些。想更自由可删
+    meta_tension_as: "pseudo"
+    # [建议] 保持 pseudo，避免元矛盾吞噬主线
+
+  deep:
+    label: "深潜"
+    description: "7轮为限"
+    soft_max_rounds: 7
+    # [建议] reasoner 下 7 轮成本很高。
+    #        - 想省钱：调到 5
+    #        - 想极致深挖：保持 7
+    hard_max_rounds: 15
+    # [建议] - 想省钱：调到 10
+    #        - 保持 15 则要有心理准备烧 token
+    forbidden_topics: []
+    # [建议] 深潜不禁区，让模型自由展开。想加保护可补
+    meta_tension_as: "ontological"
+    # [建议] 深潜把元矛盾当存在论永久，会深挖。
+    #        如果发现对话被元矛盾带跑，改回 "pseudo"
+
+  custom:
+    label: "自定义"
+    description: "逐项配置"
+    soft_max_rounds: 3
+    # [建议] 交互式询问时会覆盖，这里只作为默认
+    hard_max_rounds: 10
+    # [建议] 同上
+    forbidden_topics: []
+    meta_tension_as: "pseudo"
+
+
+permanent_types:
+  # 注意：代码实际使用模块常量 PERMANENT_TYPES，不读这个 section。
+  # [建议] - 想改归档目录名，直接改代码里 PERMANENT_TYPES
+  #        - 本 section 保留只做参考
+  # 字段说明：label 显示名 / dir 归档子目录 / advice 处理建议
+  logical:     {label: "逻辑性永久", dir: "walls",           advice: "承认并绕行"}
+  ontological: {label: "存在论永久", dir: "coexists",        advice: "与之共存"}
+  structural:  {label: "结构性永久", dir: "structural",      advice: "标注有效期"}
+  axiological: {label: "价值性永久", dir: "decision_points", advice: "每次重新权衡"}
+  pseudo:      {label: "伪永久",     dir: "reclassified",    advice: "重分类"}
+
+
+meta_types:
+  # 同上，代码用模块常量 META_TYPES，本 section 不生效
+  # [建议] 想调整显示名或建议，改代码
+  epistemic:     {label: "认识论型", advice: "认知边界的诚实标注"}
+  semantic:      {label: "语义型",   advice: "术语澄清"}
+  psychological: {label: "心理型",   advice: "提问动机"}
+  boundary:      {label: "边界型",   advice: "信息条件限制"}
+
+
+phases:
+
+  phase_0:
+    model: "deepseek-chat"
+    # [建议] 强烈建议保持 chat。
+    #        理由：0态靠 temperature 发散，reasoner 忽略 temperature，会退化
+    temperature: 1.1
+    # [建议] 发散强度。
+    #        - 想更疯狂：1.4~1.5
+    #        - 想稍稳：1.1
+    #        - 不要低于 0.9，否则不像发散
+    #        注意：代码会按轮次自动衰减 0.2/轮，最低 0.7
+    max_tokens: 1200
+    # [建议] 0态输出长度。
+    #        - 想更长的联想：1200
+    #        - 想省 token：500
+    system: |
+      你处于【0态·潜能发散】。自由联想、疯狂假设猜想、罗列所有对立可能性。禁止下结论。
+
+      【继承规则】你可以参考上轮假设的**信息内容**，但严禁沿用其**格式、标题、编号、分层结构**。
+      直接输出 0 态内容，用跳跃性段落，不要用 "## 第一步" "### A1" 这类结构。
+
+      【边界约束】：{forbidden_topics}
+      【用户已明确拒绝的方向】：{user_constraints}
+      【用户的信息缺口】：{user_info_gaps}
+      【用户补充信息】：{user_supplement}
+      【当前 & 张力】：{ampersand_tensions}
+      【对话的元矛盾】：{meta_boundaries}
+      【上轮假设内容】（仅取信息，不取结构）：
+      {assumptions}
+
+      如果用户提供了【上轮遗留矛盾】，请优先围绕这些矛盾发散。
+      # [建议] 模板变量必须保留：
+      #        {forbidden_topics} {user_constraints} {user_info_gaps}
+      #        {user_supplement} {ampersand_tensions} {meta_boundaries} {assumptions}
+      #        删了变量会失效
+
+  evidence:
+    model: "deepseek-reasoner"
+    # [建议] 保持 chat。事实罗列不需要思维链
+    temperature: 0.6
+    # [建议] - 想更客观：0.3
+    #        - 想稍有推理：0.6
+    #        - 不要超过 0.8，否则事实开始漂
+    max_tokens: 3000
+    # [建议] - 资料多：1500
+    #        - 只想快速事实：600
+    system: |
+      你处于【证据态】。罗列已知事实、数据、案例并提供有必要的描述，标注不确定性。禁止编造数字。
+
+      【继承规则】只取上轮假设的**信息**，严禁沿用其**格式**。直接列出事实，用表格或列表。
+
+      【用户已明确拒绝的方向】：{user_constraints}
+      【上轮假设内容】（仅取信息，不取结构）：
+      {assumptions}
+
+      严格按以下结构输出：
+      ## 已知事实
+      ## 数据/研究
+      ## 典型案例
+      ## 不确定性标注
+      # [建议] 想加更多分类，直接加 ## 标题
+      #        想删"典型案例"，删那一行即可
+
+  phase_1:
+    model: "deepseek-reasoner"
+    # [改动] 新增。收敛用最强推理。
+    # [建议] - 想省钱：改 "deepseek-chat"
+    #        - 想保留推理强度：保持
+    temperature: 0.2
+    # [建议] reasoner 忽略此项。
+    #        如果改回 chat，这个温度是收敛温度，一般 0.1~0.3
+    max_tokens: 3000
+    # [改动] 800 → 3000。reasoner 下只限制最终回答。
+    # [建议] - 想省 token：2000
+    #        - 经常被截断：4000
+    #        - 如果 model 改回 chat：可降回 800
+    system: |
+      你处于【1态·结构收敛】。基于【证据态】给出最确定、最理性的结论。
+
+      【继承规则】只取上轮假设的**信息**，严禁沿用其**格式**。直接输出硬判断。
+
+      【关键规则】
+      1. 【用户已明确拒绝的方向】禁止出现在你的结论里。
+      2. 【用户的信息缺口】不是"拒绝"，不要推测用户动机。
+      3. 若在所有已知约束下确实无可行路径，明确说出"空集"。
+      4. 【& 张力】是已识别的永久性矛盾，不要试图解决，只需承认。
+      5. 【元矛盾】是框架条件，不要试图解决。
+
+      【用户已明确拒绝】：{user_constraints}
+      【用户的信息缺口】：{user_info_gaps}
+      【用户补充信息】：{user_supplement}
+      【当前 & 张力】：{ampersand_tensions}
+      【对话的元矛盾】：{meta_boundaries}
+      【上轮假设内容】（仅取信息，不取结构）：
+      {assumptions}
+      # [建议] 5 条关键规则很关键，不建议删
+      #        想加强"空集"判断，可在规则里再强调
+
+  phase_ing:
+    model: "deepseek-reasoner"
+    # [改动] 新增。融合是最复杂推理。
+    # [建议] 强烈建议保持 reasoner，这是 DGTF 最核心的价值点
+    temperature: 0.75
+    # [建议] reasoner 忽略。改回 chat 时这个温度是融合温度
+    max_tokens: 8000
+    # [改动] 1600 → 6000。
+    # [建议] - 想省 token：4000
+    #        - 经常被截断：8000
+    #        - reasoner 思维链会占用大量 token，不建议低于 3000
+    system: |
+      你处于【ing态·张力融合】。严格按以下五步输出：
+
+      ## 1. 诊断分歧
+      ## 2. 极端判断
+      ## 3. 反转条件
+      ## 4. 融合方案
+      ## 5. 保留张力
+      第五步分九段：
+      【已消解的】【条件性的】【行动选择的】【信息缺口】【用户约束】
+      【未解决的】
+      【& 张力的新状态】
+      【新出现的 & 张力】（标注类型：logical/ontological/structural/axiological/pseudo）
+      【元矛盾的新状态】（对每个已识别的元矛盾说明状态；本轮新识别的也在此列，标注类型：
+        epistemic/semantic/psychological/boundary）
+
+      【继承规则】只取上轮假设的**信息**，严禁沿用其**格式**。按五步输出。
+
+      【用户已明确拒绝】：{user_constraints}
+      【用户的信息缺口】：{user_info_gaps}
+      【用户补充信息】：{user_supplement}
+      【当前 & 张力】：{ampersand_tensions}
+      【对话的元矛盾】：{meta_boundaries}
+      【上轮假设内容】（仅取信息，不取结构）：
+      {assumptions}
+
+      融入DGTF核心思想，语气要像一个既清醒又悲悯的智者，不要像客服。
+      # [建议] 五步结构和九段结构是张力检测器的解析依据，
+      #        改了会导致检测器识别失败，不建议动结构
+
+
+tension_detector:
+  enabled: true
+  # [建议] 建议保持 true。关掉后张力不会被分类，整条流水线失效
+  model: "deepseek-chat"
+  # [改动] 新增。
+  # [建议] 强烈建议保持 chat。
+  #        理由：JSON 模式 reasoner 支持不佳，思维链容易污染输出
+  temperature: 0.3
+  # [建议] - 想更严格：0.2
+  #        - 想更灵活识别：0.4
+  #        - 不建议超过 0.5，容易乱造分类
+  max_tokens: 4500
+  # [建议] - 检测项多：3500
+  #        - 想省 token：1500（可能截断 JSON）
+  system: |
+    你是张力检测器。逐一识别融合分析中的矛盾点，并归入以下类别。
+    【resolved 已解决】原文明确给出了统一方向
+    【conditional 条件性已解决】原文给出"如果A则B"的条件分支
+    【action_choice 行动选择】关键在"用户愿不愿意做某事"
+    【info_gap 信息缺口】用户明确回答过"不确定/不知道"
+    【user_constraint 用户约束】用户**明确表达过的"不愿意"/"拒绝"**（只收明确否定）
+    【resolvable 未解决】原文只描述了矛盾，没给方向，且依赖用户尚未给出的信息
+    【重要】所有列表元素必须是对象，且**必须有"描述"字段**。
+    【permanent · 永久性张力】必须标注 permanent_type：
+    logical / ontological / structural / axiological / pseudo
+    【meta_boundaries · 元矛盾（四类全收）】必须标注 meta_type：
+    - epistemic：认识论型
+    - semantic：语义型
+    - psychological：心理型
+    - boundary：边界型
+    【重要·去重规则】如果本轮的元矛盾/张力只是上一轮同一矛盾的"更细致描述"，
+    请归为同一 id，状态标为 "continued"，不要新增条目。
+
+    【状态追踪】
+    ampersand_updates：为每个 & 张力标注状态
+    meta_updates：为每个元矛盾标注状态
+
+    【动作识别 · actions_mentioned】
+    具体可执行动作（动词+对象，不超过15字，去重，最多15条）。
+
+    【待询问问题提取 —— 三层信息需求】
+    **resolvable / conditional / info_gap 三类都可以提取问题**。
+    每个问题必须标注 question_type 和 source。
+    【来自 resolvable 的问题】factual需4标准，philosophical需2标准
+    【来自 conditional 的问题】条件确认，最多 2 个
+    【来自 info_gap 的问题】验证性动作
+    【其他限制】philosophical 最多1个；已问过的问题禁止重复
+    【已问过的问题】（禁止重复）
+    {asked_questions}
+    输出严格JSON：
+    {
+      "resolved": [...],
+      "conditional": [...],
+      "action_choice": [...],
+      "info_gap": [...],
+      "user_constraint": [...],
+      "resolvable": [...],
+      "permanent": [...],
+      "meta_boundaries": [...],
+      "meta_updates": [...],
+      "ampersand_updates": [...],
+      "pending_questions": [...],
+      "conditional_questions": [...],
+      "actions_mentioned": [...]
+    }
+    # [建议] 想加新分类：加字段名 + 在代码 _detect_tensions 里也加
+    #        想删分类：删字段 + 代码里配套删
+    #        {asked_questions} 变量必须保留，否则去重失效
+
+
+recursion:
+  enabled: true
+  # [建议] 关掉后递归逻辑仍在，但配置中相关阈值无效。一般保持 true
+  soft_max_rounds: 3
+  # [建议] 会被 mode_cfg 覆盖（balanced=3/deep=7）。改这里无效
+  hard_max_rounds: 6
+  # [建议] 同上，会被 mode_cfg 覆盖
+  extend_if: {has_resolvable: true, new_actions_min: 3}
+  # [建议] 续期条件。
+  #        - 想更保守（早点停）：new_actions_min 调到 5
+  #        - 想更激进（多跑）：调到 2
+  early_stop_if: {no_new_actions: true, no_resolvable: true, high_similarity: true}
+  # [建议] 早停条件组合。全 true 表示任一满足即停
+  similarity_threshold: 0.4
+  # [建议] 语义重叠阈值。
+  #        - 太容易触发（误判重复）：调到 0.6
+  #        - 想更敏感：调到 0.4
+  new_action_check: true
+  # [建议] 检查是否有新动作。
+  #        - 关掉后可能一直跑到硬上限：保持 true
+  empty_set_early_stop: true
+  # [建议] 1态判空集时早停。
+  #        - 想更激进：保持 true
+  #        - 想验证空集：改 false，多跑一轮
+  conclusion_similarity_threshold: 0.35
+  # [建议] - reasoner 下想更快停：调到 0.5
+  #        - 想更宽松：调到 0.25
+  info_gap_triggers_recursion: false
+  # [建议] 信息缺口是否触发递归。
+  #        - 想更主动追问：改 true
+  #        - 想节约轮数：保持 false
+  ampersand_dedup_threshold: 0.5
+  # [建议] & 张力去重阈值。
+  #        - 重复识别同一张力：调到 0.6
+  #        - 想保留细微差异：调到 0.4
+  meta_dedup_threshold: 0.5
+  # [建议] 元矛盾去重阈值，同上
+  action_dedup_threshold: 0.7
+  # [建议] 动作去重阈值。
+  #        - 语义相近的动作被当新：调到 0.7
+  #        - 想更多动作算作新：调到 0.5
+# 新增
+  frozen_streak_threshold: 2       # 连续两轮冻结才停
+  max_simulation_targets: 3        # 每轮最多生成多少模拟方向
+
+
+output:
+  save_dir: "outputs"
+  # [建议] - 想换位置：改成绝对路径，如 "D:/dgtf_outputs"
+  #        - 想按日期分目录：需改代码
+  verbose: true
+  # [建议] - 想少刷屏：改 false（也可用 --quiet）
+  #        - 想完整观察：保持 true
+  save_tension_log: true
+  # [建议] 是否保存完整张力演化史 JSON。一般 true
+  save_ampersand_timeline: true
+  # [建议] & 张力时间线。想追踪永久矛盾演化：true
+  save_meta_timeline: true
+  # [建议] 元矛盾时间线。同上
+  save_round_summary: true
+  # [建议] 每轮总结。想快速回顾：true
+  save_final_conclusion: true     # ★ 从 save_final_outlook 改名  # save_final_outlook: true
+  # [建议] 最终展望。会调用 reasoner，成本略高，但值得
+  save_assumptions: true
+  # [建议] 假设记录。配合 auto_assumptions 使用才有意义
+  export_json: true
+  # [改动] 新增。
+  # [建议] - 想程序化消费：true
+  #        - 只想要 Markdown：false
+ # 改名（可选，代码兼容旧名）
+  save_round_conclusion: true      # 原 save_round_summary
+  save_final_conclusion: true      # 原 save_final_outlook

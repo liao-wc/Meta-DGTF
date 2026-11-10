@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "C:\Users\18432\Desktop\元DGTF-多模并行架构\dgtf_app\selftest.py", line 2529, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "C:\Users\18432\Desktop\元DGTF-多模并行架构\dgtf_app\selftest.py", line 853, in main
+    ap.add_argument("--base", default=os.environ.get(
+                                      ^^
+NameError: name 'os' is not defined. Did you mean: 'oi'? Or did you forget to import 'os'?

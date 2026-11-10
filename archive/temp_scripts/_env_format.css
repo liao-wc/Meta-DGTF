@@ -1,0 +1,5 @@
+
+/* 状态行：标签统一灰色，值统一为引擎值的白色等宽格式 */
+.env .env-k{color:var(--t3)}
+.env .env-v{color:#fff;font-family:var(--f-mono);font-size:10.5px}
+.env .env-v b{color:#fff;font-family:var(--f-mono);font-size:10.5px}

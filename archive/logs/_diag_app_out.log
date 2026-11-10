@@ -1,0 +1,11 @@
+  后台任务恢复：5 条（运行中标记 interrupted）
+  HTTPS 已启用：自签名证书 D:\Meta-DGTF-道生三阶模型\dgtf_memory\tls\server-chain.pem
+  首次使用请运行 scripts/trust_https_cert.ps1 信任本机证书
+Meta-DGTF 应用已启动： https://127.0.0.1:8766
+  本机访问口令已启用：不在启动日志打印；请运行 scripts/show_access_url.ps1 获取带口令地址，或读取 dgtf_memory/.access_token
+  （只监听本机；要让同一局域网访问，加 --lan）
+  访问口令已启用：网址要带 ?t=<口令>（首次打开会自动记进 cookie）
+  引擎：Meta-DGTF-V2.2.0.py
+  mock：关    并发上限：3
+  BGE embedding：后台初始化（不阻塞启动；就绪后 health 可见）
+  Ctrl+C 停止

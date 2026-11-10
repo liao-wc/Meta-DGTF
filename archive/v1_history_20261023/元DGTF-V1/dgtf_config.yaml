@@ -1,0 +1,169 @@
+# ============================================================
+# 元 DGTF · 配置文件（v1.21.36）
+# ============================================================
+# 用法：
+#   1. 只写想覆盖的字段。其他会自动用 DEFAULT_CONFIG 补全。
+#   2. 顶层必须是 mapping（key: value），不能是列表/scalar。
+#   3. 缩进必须一致（统一用 2 空格，不要用 Tab）。
+#   4. 键后必须有冒号。
+#   5. 同一个顶层 key 不要重复定义。
+#   备份：move dgtf_config.yaml dgtf_config.yaml.v12135.bak
+#
+# v1.21.36 相对 v1.21.35 的配置变化：
+#   无新增字段。
+#   [fix-62] / [fix-63] / [fix-64] / [fix-65] 全部走既有字段，
+#   无需新增配置；行为变化由代码逻辑控制。
+#
+#   本次唯一可能需要调整的字段是 spiral.per_entry["0"].hard_max：
+#     - v1.21.35 DEFAULT 是 6
+#     - 若你上次跑出 hard_max=4，说明旧 config 覆盖了它
+#     - 下面已按 DEFAULT=6 写回；若要改回 4，见该字段注释
+# ============================================================
+
+# ------------------------------------------------------------
+# API 连接（key 建议用环境变量，不写在这里）
+# ------------------------------------------------------------
+api:
+  # 建议留空，从环境变量读：
+  #   export DGTF_API_KEY="sk-xxx"
+  # 或 .env 文件里写 DGTF_API_KEY=sk-xxx
+  key: ""
+  base_url: "https://api.deepseek.com/v1"
+  default_model: "deepseek-chat"
+  reasoner_model: "deepseek-reasoner"
+  timeout: 240
+  max_retries: 3
+  retry_backoff: 1.8
+
+# ------------------------------------------------------------
+# 展示开关（只影响日志/终端显示，不影响逻辑）
+# ------------------------------------------------------------
+output:
+  save_dir: "outputs"
+  verbose: true             # 是否打印详细过程日志
+  show_dual_judge: true     # 是否打印对偶判断逐条细节
+  show_ing: false           # 是否在终端打 ing 全文
+  show_manifest: false      # 是否在终端打 view 全文
+  self_check: true          # 是否跑 self-check（省 1 次 LLM 调用/圈）
+  plain_speak: false        # 兼容旧字段（等价于 actions.plain_speak）
+  layer_summary: false      # 兼容旧字段（等价于 actions.summarize_views）
+
+# ------------------------------------------------------------
+# 逻辑开关（决定"做不做某一步"）
+# ------------------------------------------------------------
+actions:
+  # ---- 层间调度 ----
+  assess_decidability: true         # 全局可判定性评估
+  decompose_question: true          # 子问题分解（研究层）
+  decidability_source: "pool"       # pool / external / pool_only
+  decompose_source: "pool"          # pool / external
+
+  # ---- 层内动作（每层每圈依次执行）----
+  re_anchor: true                   # 锚点重述
+  expand_yin: true                  # 阴视角展开
+  expand_yang: true                 # 阳视角展开
+  dual_judge: true                  # 对偶判断
+  ing: true                         # ing 对撞
+  he: true                          # & 沉淀
+  phase_probe: true                 # 探针回归
+  manifest: true                    # view 显形
+  self_check: true                  # self-check
+
+  # ---- 展示类 ----
+  plain_speak: false                # 大白话复述（增 1 次 LLM 调用）
+  summarize_views: false            # 全层总结（增 1 次 LLM 调用）
+
+  # ---- 池维护 ----
+  re_evaluate_pool: true            # 极性重估
+  settle_research: true             # 终局清算
+
+# ------------------------------------------------------------
+# 探针筛选
+# ------------------------------------------------------------
+probe:
+  min_gain: 0.3             # 低于此值的探针被丢弃
+  select_n: 3               # 每圈最多带进下一轮的探针数
+
+# ------------------------------------------------------------
+# 三通道记忆
+# ------------------------------------------------------------
+memory:
+  # content = 内容通道 / context = 背景通道 / self = 自我通道
+  channels: [content, context, self]
+  self_layers: 4            # self 通道保留最近 N 层的 manifest
+  shape_items: 6            # 池形状里每类最多列几条
+  shape_chars: 900          # 池形状里每条最多取多少字符
+
+# ------------------------------------------------------------
+# 螺旋停止 / 循环判据
+# ------------------------------------------------------------
+spiral:
+  # ---- 圈数上限 ----
+  soft_max: 3               # 超过此圈数后开始看自然安住判据
+  hard_max: 12              # 无论如何不超过此圈数
+
+  # ---- 自然安住判据（软最大后触发）----
+  stop_similarity: 0.8      # 前后两圈产物相似度 ≥ 此值 → 安住
+  stable_need: 2            # 稳定悬置数 ≥ 此值 → 安住
+  stable_layers: 3          # 悬置连续 N 层被确认 → 转 stable
+  batch_similarity: 0.6     # 判断"同批次"的相似度阈值
+
+  # ---- 元层闭环清算 ----
+  meta_cover_similarity: 0.6
+
+  # ---- 空转判据 ----
+  idle_limit: 2             # 连续 N 圈 view.idle → 停止
+  round_idle_limit: 2       # 连续 N 圈无新 & → "沉淀完了"
+
+  # ---- 新 & 判定（A + B 双判据）----
+  new_item_similarity: 0.55 # 字面相似度（A）
+  new_item_overlap: 0.55    # overlap coefficient（B，主判据）
+
+  # ---- 结构饱和度检查 ----
+  # v1.21.29 起：只对研究层（entry=="1"）和元层（entry=="all"）触发
+  # v1.21.34 [fix-51]：元层改为软判据，不直接推 idle_new_amp
+  structure_saturation_enabled: true
+  structure_saturation_every_n: 2   # 每 2 圈触发一次
+
+  # ---- 跨圈比对窗口 ----
+  round_window: 2
+  # v1.21.36 [fix-63]：修行层 stalled 判据已修正为
+  #   "无新增 或 有新增但无推进"；该字段仍适用
+  round_stall_limit: 2
+
+  # ---- 反重复 ----
+  rehash_similarity: 0.6
+
+  # ---- 双通道追踪器 ----
+  stall_streak_limit: 2
+  min_distance_improvement: 0.03
+
+  # ---- 双通道收敛窗口（v1.21.32 [fix-42]）----
+  convergence_window: 2
+
+  # ---- 元层额外圈数（v1.21.35 [fix-61]）----
+  # 元层闭环未清算时，可在基础圈数之外多跑最多 N 圈去尝试清算。
+  # v1.21.36 [fix-62]：只有 unsettled 数量比上圈下降时才允许推迟；
+  #                   连续 2 圈不下降则直接停。
+  all_extra_rounds: 2
+
+  # ---- 极性重估 ----
+  re_eval_every_n: 1        # 每几圈重估一次（1 = 每圈）
+  re_eval_recent_k: 10
+
+  # ---- 每层最少圈数（拦截早停）----
+  min_rounds:
+    "0": 0                  # 修行：允许早停
+    "1": 2                  # 研究：至少 2 圈
+    "both": 0               # 对撞：允许早停
+    "all": 0                # 元：允许早停
+
+  # ---- 按层覆盖参数 ----
+  per_entry:
+    "0":
+      # v1.21.35 DEFAULT 是 6。
+      # 若你上次跑出 hard_max=4，说明旧 config 里覆盖了这个值。
+      # 6 圈给 [fix-63] 留空间；若想改回 4，把 6 改成 4。
+      hard_max: 6
+    "all":
+      stable_layers: 2      # 元层更快转稳

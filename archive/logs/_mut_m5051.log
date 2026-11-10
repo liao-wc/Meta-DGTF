@@ -1,0 +1,11 @@
+X 干净基线不绿：
+    ⚠️ [api.thinking] 形状非法（bool，应为 mapping）⇒ 已降级为 {}；请检查 dgtf_config.yaml 的 api.thinking 段是否被整段覆盖成了标量。
+   ⚠️ [api.thinking] 形状非法（str，应为 mapping）⇒ 已降级为 {}；请检查 dgtf_config.yaml 的 api.thinking 段是否被整段覆盖成了标量。
+   ⚠️ [api.thinking] 形状非法（int，应为 mapping）⇒ 已降级为 {}；请检查 dgtf_config.yaml 的 api.thinking 段是否被整段覆盖成了标量。
+  OK v1.23.32 学科吸收（α/κ · 尺度 · 级联 · 成本两分 · CSD）全过
+  X [量化] `_quant_note` 真实调用点应为 3 处（实得 4）
+Building prefix dict from the default dictionary ...
+Loading model from cache C:\Users\18432\AppData\Local\Temp\jieba.cache
+Loading model cost 0.682 seconds.
+Prefix dict has been built successfully.
+
