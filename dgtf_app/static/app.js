@@ -2328,6 +2328,9 @@ function autoEvent(ev, box, st) {
   } else if (ev.type === 'review') {
     autoAdd(box, 'rl-round', '最终复核');
     autoAdd(box, 'rl-line', ev.text || '');
+  } else if (ev.type === 'repair') {
+    autoAdd(box, 'rl-round', '自动修复');
+    autoAdd(box, 'rl-line', ev.text || '');
   } else if (ev.type === 'final') {
     notifyDgtfAgent('Super Agent 完成', (ev.status || 'done') + ' · tokens=' + (st.tokens || 0));
     st.final = String(ev.text || '');
