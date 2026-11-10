@@ -6736,6 +6736,11 @@ function newChat() {
   document.body.classList.add('stage-empty');
   setRunBtn('send');
   stopWhisper();
+  modeView = {active: '', sa: null, dsh: null};
+  dgtfAgentHasUI = false;
+  dgtfAgentLastTask = '';
+  const sah = $('#sa-history-select'); if (sah) sah.value = '';
+  const dhh = $('#dsh-history-select'); if (dhh) dhh.value = '';
   updateRlBar();
   closeSearch();
   closeDrawer();
