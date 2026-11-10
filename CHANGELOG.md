@@ -1,3 +1,8 @@
+【App 2.8.4（2026-11-10，PATCH · 成本报告对比）】
+【主题】App 2.8.3 → 2.8.4：成本报告对比。
+【改动】cost_reports；delta。
+【验证】App/全检/UI E2E。
+
 【App 2.8.3（2026-11-10，PATCH · 质量分布）】
 【主题】App 2.8.2 → 2.8.3：质量分布。
 【改动】quality_distribution。

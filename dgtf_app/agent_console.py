@@ -1098,11 +1098,30 @@ def v2main_llm_status() -> dict:
 
 
 def v2main_cost_report() -> dict:
-    import time
+    import json as _json
+    import time as _time
     d = v2main_cost()
     d["report"] = True
-    d["generated_at"] = time.strftime("%Y-%m-%dT%H:%M:%S%z")
+    d["generated_at"] = _time.strftime("%Y-%m-%dT%H:%M:%S%z")
     d["app_version"] = VERSION if "VERSION" in globals() else ""
+    report_dir = ROOT / "runs" / "v2main" / "cost_reports"
+    report_dir.mkdir(parents=True, exist_ok=True)
+    files = sorted(report_dir.glob("*.json"), key=lambda x: x.stat().st_mtime)
+    previous = {}
+    try:
+        previous = _json.loads(files[-1].read_text(encoding="utf-8")) if files else {}
+    except Exception:
+        previous = {}
+    keys = ("calls", "hits", "estimated_saved_tokens", "cache_entries",
+            "run_cache_entries", "remote_runs_24h", "remote_tokens_24h")
+    d["previous"] = {k: previous.get(k) for k in keys if k in previous}
+    d["delta"] = {k: int(d.get(k) or 0) - int(previous.get(k) or 0) for k in keys}
+    path = report_dir / (_time.strftime("%Y%m%d_%H%M%S") + ".json")
+    try:
+        path.write_text(_json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+        d["saved_report"] = str(path)
+    except Exception:
+        pass
     return d
 
 
