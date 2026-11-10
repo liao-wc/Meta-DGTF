@@ -746,6 +746,39 @@ def _needs_remote_llm(task: str) -> bool:
     return any(k in q for k in keys)
 
 
+def _remote_daily_cap() -> int:
+    import os as _os
+    try:
+        return max(0, int(_os.getenv("DGTF_V2MAIN_REMOTE_DAILY_CAP", "10") or 0))
+    except Exception:
+        return 10
+
+
+def _remote_runs_24h() -> int:
+    import json as _json
+    import time as _time
+    ledger = ROOT / "runs" / "v2main" / "cost_ledger.jsonl"
+    now = _time.time()
+    n = 0
+    try:
+        for line in (ledger.read_text(encoding="utf-8").splitlines() if ledger.is_file() else []):
+            try:
+                rec = _json.loads(line)
+            except Exception:
+                continue
+            src = str(rec.get("source") or "")
+            if "deepseek" in src and now - float(rec.get("ts") or 0) < 86400:
+                n += 1
+    except Exception:
+        pass
+    return n
+
+
+def _remote_allowed() -> bool:
+    cap = _remote_daily_cap()
+    return cap == 0 or _remote_runs_24h() < cap
+
+
 def _v2main_llm_target(task: str = "") -> tuple[str, str, str]:
     import os as _os
     base = _os.getenv("DGTF_V2MAIN_LLM_BASE_URL") or ""
@@ -756,7 +789,7 @@ def _v2main_llm_target(task: str = "") -> tuple[str, str, str]:
     if prefer_local and _local_llm_available() and not _needs_remote_llm(task):
         return "http://127.0.0.1:8773/v1", "local", "local_simple"
     if prefer_local and _local_llm_available() and _needs_remote_llm(task):
-        if _os.getenv("DEEPSEEK_API_KEY"):
+        if _os.getenv("DEEPSEEK_API_KEY") and _remote_allowed():
             return "https://api.deepseek.com/v1", "deepseek-chat", "deepseek_complex"
         return "http://127.0.0.1:8773/v1", "local", "local_complex"
     base = _os.getenv("DGTF_BASE_URL") or "https://api.deepseek.com/v1"
@@ -998,6 +1031,9 @@ def v2main_cost() -> dict:
             "estimated_saved_tokens": saved,
             "local_available": _local_llm_available(),
             "local_first": str(__import__("os").getenv("DGTF_V2MAIN_LOCAL_FIRST", "1")) != "0",
+            "remote_runs_24h": _remote_runs_24h(),
+            "remote_daily_cap": _remote_daily_cap(),
+            "remote_remaining": max(0, _remote_daily_cap() - _remote_runs_24h()) if _remote_daily_cap() else -1,
             "by_source": by_source,
             "recent": recent[-10:],
             "cache_path": str(cache)}
