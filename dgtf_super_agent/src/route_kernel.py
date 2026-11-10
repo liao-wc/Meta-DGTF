@@ -170,7 +170,7 @@ class StatePolicy(RoutePolicy):
     def __init__(self, task, root, out_dir, emit, permission="read-only",
                  max_steps=8, max_tokens=0, max_wall=0.0, route=None,
                  policy="dialectic", checkpoint_file="",
-                 outer_rounds=1, layer_spiral_rounds=1,
+                 outer_rounds=0, layer_spiral_rounds=0,
                  layer_retrieval="auto"):
         super().__init__(task, root, out_dir, emit)
         self.permission = permission
@@ -180,8 +180,8 @@ class StatePolicy(RoutePolicy):
         self.route = list(route or ("0", "1", "both", "all"))
         self.policy = policy
         self.checkpoint_file = checkpoint_file
-        self.outer_rounds = max(1, int(outer_rounds or 1))
-        self.layer_spiral_rounds = max(1, int(layer_spiral_rounds or 1))
+        self.outer_rounds = max(0, int(outer_rounds or 0))
+        self.layer_spiral_rounds = max(0, int(layer_spiral_rounds or 0))
         self.layer_retrieval = str(layer_retrieval or "auto").lower()
         self._retrieval_cache = None
         self._retrieval_emitted = False
@@ -224,7 +224,9 @@ class StatePolicy(RoutePolicy):
                             lines.append("- " + title + ("（" + url + "）" if url else "")
                                          + ("：" + claim if claim else ""))
                         outputs.append("\n".join(lines))
-                for _spiral in range(max(1, policy.layer_spiral_rounds)):
+                _layer_max = (policy.layer_spiral_rounds
+                              if policy.layer_spiral_rounds > 0 else 4)
+                for _spiral in range(_layer_max):
                     raw = workspace(lane, {"task": getattr(state.goal, "question", "")})
                     _emit_tools(policy.emit, lane, raw.get("tool_details") or [])
                     if str(raw.get("status") or "done") != "done":
@@ -233,6 +235,8 @@ class StatePolicy(RoutePolicy):
                     if text and text not in outputs:
                         outputs.append(text)
                     all_tools.extend(raw.get("tool_details") or [])
+                    if policy.layer_spiral_rounds <= 0 and text and ok:
+                        break
                 data = {"tool_details": all_tools,
                         "layer_spiral_rounds": policy.layer_spiral_rounds,
                         "candidates": 1 if lane == "0" else 0,
@@ -243,7 +247,7 @@ class StatePolicy(RoutePolicy):
                     data["tension"] = True
                 if lane == "1":
                     data["decision"] = True
-                if lane == "all" and policy.outer_rounds >= 1:
+                if lane == "all":
                     # 状态机子路线：all 层结束后压入一个 0 层复核子帧
                     data["subroute"] = ["0"]
                     data["subroute_why"] = "all层触发子路线复核"
@@ -266,7 +270,8 @@ class StatePolicy(RoutePolicy):
         team = StatefulChainTeam(
             {lane: _LaneExecutor(lane) for lane in route},
             route=route, target_route=route,
-            rounds=max(1, int(self.outer_rounds or 1)),
+            rounds=(self.outer_rounds if self.outer_rounds > 0 else 4),
+            auto_rounds=(self.outer_rounds <= 0),
             max_steps=max(4, int(self.max_steps or 8)),
             max_tokens=max(0, int(self.max_tokens or 0)),
             max_wall_seconds=max(0.0, float(self.max_wall or 0)),
@@ -362,7 +367,7 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                      max_tokens=0, max_wall=0.0, route=None,
                      policy="dialectic", checkpoint_file="",
                      fallback=True, route_name=None,
-                     outer_rounds=1, layer_spiral_rounds=1,
+                     outer_rounds=0, layer_spiral_rounds=0,
                      layer_retrieval="auto"):
     """Run a route inside mate_dgtf_super_agent.
 

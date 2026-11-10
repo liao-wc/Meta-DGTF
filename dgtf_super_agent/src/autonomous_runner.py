@@ -68,8 +68,8 @@ def main() -> int:
                 max_wall=args.max_wall, route=route,
                 policy=str(args.team_policy or "dialectic"),
                 checkpoint_file=args.checkpoint_file,
-                outer_rounds=max(1, int(args.outer_rounds or 1)),
-                layer_spiral_rounds=max(1, int(args.layer_spiral_rounds or 1)),
+                outer_rounds=max(0, int(args.outer_rounds or 0)),
+                layer_spiral_rounds=max(0, int(args.layer_spiral_rounds or 0)),
                 layer_retrieval=args.layer_retrieval)
             status = str(snap.get("status") or "done")
             emit({"type": "final", "text": str(snap.get("answer") or ""),

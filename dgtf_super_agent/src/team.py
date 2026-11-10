@@ -178,7 +178,8 @@ class StatefulChainTeam:
     def __init__(self, phase_executors: dict, route=None, max_steps: int = 16,
                  target_route=None, subroutes=None, checkpoint_path=None,
                  max_wall_seconds: float = 0.0, max_tokens: int = 0,
-                 rounds: int = 1, on_step=None, policy: str = "dialectic"):
+                 rounds: int = 1, on_step=None, policy: str = "dialectic",
+                 auto_rounds: bool = False):
         self.phase_executors = dict(phase_executors or {})
         self.route = list(route or ("0", "1", "both", "all"))
         self.target_route = list(target_route or self.route)
@@ -187,6 +188,7 @@ class StatefulChainTeam:
         self.max_wall_seconds = max(0.0, float(max_wall_seconds or 0))
         self.max_tokens = max(0, int(max_tokens or 0))
         self.rounds = max(1, int(rounds or 1))
+        self.auto_rounds = bool(auto_rounds)
         self.on_step = on_step
         self.policy = str(policy or "dialectic")
         from pathlib import Path
@@ -307,6 +309,14 @@ class StatefulChainTeam:
                     return self._result(question, order, state, sm)
             else:
                 exhausted = True
+            if self.auto_rounds and state.status == AgentStatus.RUNNING:
+                _ok = bool(state.outcomes) and all(
+                    bool(getattr(x, "ok", False)) for x in state.outcomes)
+                if _ok:
+                    state.status = AgentStatus.DONE
+                    state.stop_reason = "target_complete"
+                    self._save(question, state, sm, round_index)
+                    break
             pending = bool(sm.pending_jump or len(sm.frames) > 1
                            or any(f.queue for f in sm.frames))
             if exhausted and pending:
