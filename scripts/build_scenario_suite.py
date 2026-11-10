@@ -7,7 +7,7 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "benchmarks" / "scenarios_v1" / "cases.json"
+OUT = ROOT / "artifacts" / "benchmarks" / "scenarios_v1" / "cases.json"
 DOC = ROOT / "docs" / "scenario_suite_latest.json"
 CASES = [
  {"id":"SC-01","domain":"daily_life","scenario":"diagnosis","complexity":"simple",

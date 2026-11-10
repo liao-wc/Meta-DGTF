@@ -1,0 +1,1791 @@
+{
+ "generated_at": "2026-11-10 07:55:03",
+ "total_packed": 128,
+ "skipped": [],
+ "raw_ready": 12,
+ "process_ready": 40,
+ "ready": 10,
+ "verified": 1,
+ "historical_raw_ready_but_process_false": 2,
+ "ready_but_process_false": 0,
+ "layer1_citations_positive": 53,
+ "rows": [
+  {
+   "file": "20261110_053559_前三季度全国地表水ⅠⅢ类水质861.packed.json",
+   "question": "前三季度全国地表水Ⅰ—Ⅲ类水质86.1%，改善来自哪里？",
+   "tokens": 133777,
+   "raw_answer_ready": false,
+   "process_ready": true,
+   "answer_ready": false,
+   "answer_quality": "needs_evidence",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": true,
+    "1": true,
+    "both": true,
+    "all": true
+   },
+   "hard_gaps": [
+    "conflict_unresolved",
+    "uncovered:改善来自"
+   ],
+   "flags": [
+    "duty_short",
+    "expand_imbalanced_benign",
+    "no_amp_at_all",
+    "position_all_same_structural",
+    "all_closure_gaps"
+   ]
+  },
+  {
+   "file": "20261109_233837_截至10月末我国外汇储备34052亿美元.packed.json",
+   "question": "截至10月末我国外汇储备34052亿美元，说明了什么？",
+   "tokens": 132687,
+   "raw_answer_ready": false,
+   "process_ready": true,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": true,
+    "1": true,
+    "both": true,
+    "all": true
+   },
+   "hard_gaps": [],
+   "flags": [
+    "action_incomplete",
+    "duty_short",
+    "expand_imbalanced_benign",
+    "no_amp_at_all",
+    "not_do_missing",
+    "position_all_same_structural",
+    "all_closure_gaps"
+   ]
+  },
+  {
+   "file": "20261109_173752_北京首次发现隋代长城遗存对长城史研究意.packed.json",
+   "question": "北京首次发现隋代长城遗存，对长城史研究意味着什么？",
+   "tokens": 107020,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": true,
+    "1": true,
+    "both": true,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "position_all_same_structural",
+    "all_closure_gaps"
+   ]
+  },
+  {
+   "file": "20261109_054803_V1生成链自检你好.packed.json",
+   "question": "V1生成链自检：你好",
+   "tokens": 99664,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": true,
+    "1": true,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "probe_no_target_covered",
+    "all_closure_unavailable"
+   ]
+  },
+  {
+   "file": "20261109_052802_B模式自检道是什么.packed.json",
+   "question": "B模式自检：道是什么？",
+   "tokens": 601322,
+   "raw_answer_ready": false,
+   "process_ready": true,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 8,
+   "standard_layers": {
+    "0": true,
+    "1": true,
+    "both": true,
+    "all": true
+   },
+   "hard_gaps": [],
+   "flags": [
+    "probe_no_target_covered"
+   ]
+  },
+  {
+   "file": "20261108_222556_如何理解创造与秩序的关系.packed.json",
+   "question": "如何理解创造与秩序的关系？",
+   "tokens": 11239,
+   "raw_answer_ready": false,
+   "process_ready": true,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": true,
+    "1": true,
+    "both": true,
+    "all": true
+   },
+   "hard_gaps": [],
+   "flags": [
+    "action_incomplete",
+    "duty_short",
+    "expand_imbalanced_benign",
+    "no_amp_candidates",
+    "not_do_missing",
+    "position_all_same_structural",
+    "all_closure_gaps",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "20261108_222440_如何理解创造与秩序的关系.packed.json",
+   "question": "如何理解创造与秩序的关系？",
+   "tokens": 11264,
+   "raw_answer_ready": false,
+   "process_ready": true,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": true,
+    "1": true,
+    "both": true,
+    "all": true
+   },
+   "hard_gaps": [],
+   "flags": [
+    "action_incomplete",
+    "duty_short",
+    "expand_imbalanced_benign",
+    "no_amp_candidates",
+    "not_do_missing",
+    "position_all_same_structural",
+    "all_closure_gaps",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "20261108_221734_如何理解创造与秩序的关系.packed.json",
+   "question": "如何理解创造与秩序的关系？",
+   "tokens": 7944,
+   "raw_answer_ready": false,
+   "process_ready": true,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": true,
+    "1": true,
+    "both": true,
+    "all": true
+   },
+   "hard_gaps": [],
+   "flags": [
+    "action_incomplete",
+    "duty_short",
+    "not_do_missing",
+    "all_closure_gaps",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "20261108_221646_如何理解创造与秩序的关系.packed.json",
+   "question": "如何理解创造与秩序的关系？",
+   "tokens": 7757,
+   "raw_answer_ready": false,
+   "process_ready": true,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": true,
+    "1": true,
+    "both": true,
+    "all": true
+   },
+   "hard_gaps": [],
+   "flags": [
+    "action_incomplete",
+    "duty_short",
+    "not_do_missing",
+    "all_closure_gaps",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "20261108_221507_如何理解创造与秩序的关系.packed.json",
+   "question": "如何理解创造与秩序的关系？",
+   "tokens": 7717,
+   "raw_answer_ready": false,
+   "process_ready": true,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": true,
+    "1": true,
+    "both": true,
+    "all": true
+   },
+   "hard_gaps": [],
+   "flags": [
+    "action_incomplete",
+    "duty_short",
+    "not_do_missing",
+    "all_closure_gaps",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "20261108_221356_如何理解创造与秩序的关系.packed.json",
+   "question": "如何理解创造与秩序的关系？",
+   "tokens": 7379,
+   "raw_answer_ready": false,
+   "process_ready": true,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": true,
+    "1": true,
+    "both": true,
+    "all": true
+   },
+   "hard_gaps": [],
+   "flags": [
+    "action_incomplete",
+    "duty_short",
+    "not_do_missing",
+    "all_closure_gaps",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "20261108_221201_如何理解创造与秩序的关系.packed.json",
+   "question": "如何理解创造与秩序的关系？",
+   "tokens": 7504,
+   "raw_answer_ready": false,
+   "process_ready": true,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": true,
+    "1": true,
+    "both": true,
+    "all": true
+   },
+   "hard_gaps": [],
+   "flags": [
+    "action_incomplete",
+    "duty_short",
+    "not_do_missing",
+    "all_closure_gaps",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "run_20261106_085514_18256_ede5430e_规则如何影响创新.packed.json",
+   "question": "规则如何影响创新？",
+   "tokens": 120774,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 4,
+   "standard_layers": {
+    "0": true,
+    "1": true,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "probe_no_target_covered",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "20261105_144039_如何理解创造与秩序的关系.packed.json",
+   "question": "如何理解创造与秩序的关系？",
+   "tokens": 121216,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 4,
+   "standard_layers": {
+    "0": true,
+    "1": true,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "probe_no_target_covered",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "20261108_182548_AI时代教育应优先培养什么能力请给出.packed.json",
+   "question": "AI 时代教育应优先培养什么能力？请给出整合后的回答、保留的张力、残余风险与证伪条件。",
+   "tokens": 18062,
+   "raw_answer_ready": false,
+   "process_ready": true,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": true,
+    "1": true,
+    "both": true,
+    "all": true
+   },
+   "hard_gaps": [],
+   "flags": [
+    "duty_short",
+    "position_all_same",
+    "all_closure_gaps",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "20261108_181935_长江的长度是多少千米.packed.json",
+   "question": "长江的长度是多少千米？",
+   "tokens": 21620,
+   "raw_answer_ready": false,
+   "process_ready": true,
+   "answer_ready": false,
+   "answer_quality": "needs_evidence",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": true,
+    "1": true,
+    "both": true,
+    "all": true
+   },
+   "hard_gaps": [],
+   "flags": [
+    "duty_short",
+    "expand_imbalanced",
+    "no_amp_at_all",
+    "no_amp_candidates",
+    "position_all_same_structural",
+    "all_closure_gaps",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "20261108_181812_2024年中国GDP总量是多少亿元.packed.json",
+   "question": "2024年中国GDP总量是多少亿元？",
+   "tokens": 9115,
+   "raw_answer_ready": false,
+   "process_ready": true,
+   "answer_ready": false,
+   "answer_quality": "needs_evidence",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": true,
+    "1": true,
+    "both": true,
+    "all": true
+   },
+   "hard_gaps": [
+    "conflict_unresolved"
+   ],
+   "flags": [
+    "duty_short",
+    "expand_imbalanced",
+    "position_all_same_structural",
+    "too_many_amp_candidates(100%)",
+    "all_closure_gaps",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "run_20261107_124712_24616_38b3968d_强追溯验证.packed.json",
+   "question": "强追溯验证",
+   "tokens": 730,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": false,
+    "1": false,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "run_20261107_110031_8800_ca49420b_自动验证后进入待签署.packed.json",
+   "question": "自动验证后进入待签署",
+   "tokens": 688,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": false,
+    "1": false,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "run_20261107_095618_9244_ce64f6b1_引擎240验证.packed.json",
+   "question": "引擎2.4.0验证",
+   "tokens": 764,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": false,
+    "1": false,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "run_20261107_094724_12904_eb5138c0_外部验证接入验证.packed.json",
+   "question": "外部验证接入验证",
+   "tokens": 739,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": false,
+    "1": false,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "run_20261107_084740_3336_f6d7a02d_模式hybrid端到端.packed.json",
+   "question": "模式hybrid端到端",
+   "tokens": 673,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": false,
+    "1": false,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "run_20261107_084704_22096_0dc20136_模式full端到端.packed.json",
+   "question": "模式full端到端",
+   "tokens": 905,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": false,
+    "1": false,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "run_20261107_084631_17208_743d174e_模式replace端到端.packed.json",
+   "question": "模式replace端到端",
+   "tokens": 852,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": false,
+    "1": false,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "run_20261107_084204_6608_87eeb60c_默认hybrid直接应用验证.packed.json",
+   "question": "默认hybrid直接应用验证",
+   "tokens": 711,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": false,
+    "1": false,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "run_20261107_084049_8052_41e3ad62_输出模式replace验证.packed.json",
+   "question": "输出模式replace验证",
+   "tokens": 825,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": false,
+    "1": false,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "run_20261107_083458_4112_e6ba27c9_架构三处一致性验证.packed.json",
+   "question": "架构三处一致性验证",
+   "tokens": 675,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": false,
+    "1": false,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "run_20261107_081409_10080_90eeb62c_输出调度验证.packed.json",
+   "question": "输出调度验证",
+   "tokens": 646,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": false,
+    "1": false,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "run_20261107_080836_20488_ad7d3e96_暂存发布验证.packed.json",
+   "question": "暂存发布验证",
+   "tokens": 767,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": false,
+    "1": false,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "run_20261107_074953_2704_9873c2a3_五段审计验证.packed.json",
+   "question": "五段审计验证",
+   "tokens": 938,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": false,
+    "1": false,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "run_20261107_074733_7984_da7ffa3f_审计三段验证.packed.json",
+   "question": "审计三段验证",
+   "tokens": 896,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": false,
+    "1": false,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "run_20261106_142147_25292_f7e94740_桥接验证2.packed.json",
+   "question": "桥接验证2",
+   "tokens": 703,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": false,
+    "1": false,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "run_20261106_142101_4784_7bd8bfb7_桥接验证.packed.json",
+   "question": "桥接验证",
+   "tokens": 707,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": false,
+    "1": false,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "run_20261106_141708_24476_deaae367_如何设计DeepSeekHarnes.packed.json",
+   "question": "如何设计 DeepSeek Harness 的可恢复工作流？",
+   "tokens": 592,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": false,
+    "1": false,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "run_20261106_141212_15872_cf19efd2_DeepSeekHarness是什么.packed.json",
+   "question": "DeepSeek Harness 是什么？",
+   "tokens": 1864,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": false,
+    "1": false,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "duty_short",
+    "all_closure_gaps",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "js_final_verify_规则如何影响创新.packed.json",
+   "question": "规则如何影响创新？",
+   "tokens": 244946,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 4,
+   "standard_layers": {
+    "0": true,
+    "1": true,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "probe_no_target_covered",
+    "unsaid_overused(4)",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "20261106_130455_帧栈settle后E2E.packed.json",
+   "question": "帧栈settle后E2E",
+   "tokens": 49120,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": true,
+    "1": false,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "lazy_empty",
+    "all_closure_unavailable"
+   ]
+  },
+  {
+   "file": "20261106_130100_帧栈修复后E2E.packed.json",
+   "question": "帧栈修复后E2E",
+   "tokens": 156658,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 8,
+   "standard_layers": {
+    "0": true,
+    "1": true,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "all_closure_unavailable"
+   ]
+  },
+  {
+   "file": "20261106_124839_帧栈暂停恢复E2E.packed.json",
+   "question": "帧栈暂停恢复E2E",
+   "tokens": 146505,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": true,
+    "1": true,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable"
+   ]
+  },
+  {
+   "file": "run_20261106_113616_25664_ac6a88a7_如何减少认知偏差.packed.json",
+   "question": "如何减少认知偏差？",
+   "tokens": 122880,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 6,
+   "standard_layers": {
+    "0": true,
+    "1": true,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "run_20261106_113616_13152_bdff1cd0_如何设计有效的反馈循环.packed.json",
+   "question": "如何设计有效的反馈循环？",
+   "tokens": 129350,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 4,
+   "standard_layers": {
+    "0": true,
+    "1": true,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "too_many_amp_candidates(80%)",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "run_20261106_113616_26736_8c32de29_城市热岛效应为何夜间更强.packed.json",
+   "question": "城市热岛效应为何夜间更强？",
+   "tokens": 121748,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 4,
+   "standard_layers": {
+    "0": true,
+    "1": true,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "candidates_backfilled(sc:15)",
+    "probe_no_target_covered",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "run_20261106_112344_21900_edfb4aa5_为什么会出现群体极化.packed.json",
+   "question": "为什么会出现群体极化？",
+   "tokens": 120652,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 4,
+   "standard_layers": {
+    "0": true,
+    "1": true,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "unsaid_overused(4)",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "run_20261106_112344_11232_5d845c28_规则与创新如何相互塑造.packed.json",
+   "question": "规则与创新如何相互塑造？",
+   "tokens": 116077,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 4,
+   "standard_layers": {
+    "0": true,
+    "1": true,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "run_20261106_100243_11400_4fcff7ab_V2报告验证2.packed.json",
+   "question": "V2报告验证2",
+   "tokens": 1110,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": false,
+    "1": false,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "run_20261106_100149_26200_6b23f49b_V2报告验证.packed.json",
+   "question": "V2报告验证",
+   "tokens": 1084,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": false,
+    "1": false,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "run_20261106_095245_23268_b5efc922_MD分层验证.packed.json",
+   "question": "MD分层验证",
+   "tokens": 1263,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": false,
+    "1": false,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "run_20261106_094252_25664_907bb402_MD设计验证.packed.json",
+   "question": "MD设计验证",
+   "tokens": 561,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": false,
+    "1": false,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "20261106_092409_PausedUIE2E.packed.json",
+   "question": "Paused UI E2E",
+   "tokens": 51105,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": true,
+    "1": false,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "duty_short",
+    "lazy_empty",
+    "all_closure_unavailable"
+   ]
+  },
+  {
+   "file": "run_20261106_084134_7612_97745e85_并发A验证.packed.json",
+   "question": "并发A验证",
+   "tokens": 1038,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": false,
+    "1": false,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "run_20261106_084134_5260_ca3db916_并发B验证.packed.json",
+   "question": "并发B验证",
+   "tokens": 904,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": false,
+    "1": false,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "run_20261106_083518_18196_5a5110e4_并发场景B.packed.json",
+   "question": "并发场景B",
+   "tokens": 1255,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": false,
+    "1": false,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "run_20261106_082617_7612_4b28fdb2_并发场景A.packed.json",
+   "question": "并发场景A",
+   "tokens": 1292,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": false,
+    "1": false,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "20261106_073451_宇宙为什么存在.packed.json",
+   "question": "宇宙为什么存在？",
+   "tokens": 126421,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 2,
+   "standard_layers": {
+    "0": true,
+    "1": true,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "20261106_053200_宇宙为什么存在.packed.json",
+   "question": "宇宙为什么存在？",
+   "tokens": 369375,
+   "raw_answer_ready": false,
+   "process_ready": true,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 2,
+   "standard_layers": {
+    "0": true,
+    "1": true,
+    "both": true,
+    "all": true
+   },
+   "hard_gaps": [],
+   "flags": [
+    "unsaid_overused(4)"
+   ]
+  },
+  {
+   "file": "20261106_004448_宇宙为什么存在.packed.json",
+   "question": "宇宙为什么存在？",
+   "tokens": 381380,
+   "raw_answer_ready": false,
+   "process_ready": true,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 4,
+   "standard_layers": {
+    "0": true,
+    "1": true,
+    "both": true,
+    "all": true
+   },
+   "hard_gaps": [],
+   "flags": [
+    "probe_no_target_covered",
+    "unsaid_overused(3)"
+   ]
+  },
+  {
+   "file": "20261106_001005_宇宙为什么存在.packed.json",
+   "question": "宇宙为什么存在？",
+   "tokens": 563,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 6,
+   "standard_layers": {
+    "0": false,
+    "1": false,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "20261106_000942_宇宙为什么存在.packed.json",
+   "question": "宇宙为什么存在？",
+   "tokens": 563,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 6,
+   "standard_layers": {
+    "0": false,
+    "1": false,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "20261106_000920_宇宙为什么存在.packed.json",
+   "question": "宇宙为什么存在？",
+   "tokens": 53729,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 6,
+   "standard_layers": {
+    "0": false,
+    "1": true,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "20261105_221716_宇宙为什么存在.packed.json",
+   "question": "宇宙为什么存在？",
+   "tokens": 117594,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 2,
+   "standard_layers": {
+    "0": true,
+    "1": true,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "20261105_221329_宇宙为什么存在.packed.json",
+   "question": "宇宙为什么存在？",
+   "tokens": 52350,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 2,
+   "standard_layers": {
+    "0": false,
+    "1": true,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "20261105_220820_宇宙为什么存在.packed.json",
+   "question": "宇宙为什么存在？",
+   "tokens": 564,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 6,
+   "standard_layers": {
+    "0": false,
+    "1": false,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "20261105_220753_宇宙为什么存在.packed.json",
+   "question": "宇宙为什么存在？",
+   "tokens": 55241,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 6,
+   "standard_layers": {
+    "0": false,
+    "1": true,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "20261105_220018_宇宙为什么存在.packed.json",
+   "question": "宇宙为什么存在？",
+   "tokens": 54324,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 4,
+   "standard_layers": {
+    "0": false,
+    "1": true,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "20261105_214146_宇宙为什么存在.packed.json",
+   "question": "宇宙为什么存在？",
+   "tokens": 56238,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 4,
+   "standard_layers": {
+    "0": false,
+    "1": true,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "20261105_213941_宇宙为什么存在.packed.json",
+   "question": "宇宙为什么存在？",
+   "tokens": 57298,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 4,
+   "standard_layers": {
+    "0": false,
+    "1": true,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "20261105_213740_宇宙为什么存在.packed.json",
+   "question": "宇宙为什么存在？",
+   "tokens": 54615,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 4,
+   "standard_layers": {
+    "0": false,
+    "1": true,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "probe_no_target_covered",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "20261105_213533_宇宙为什么存在.packed.json",
+   "question": "宇宙为什么存在？",
+   "tokens": 49082,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 4,
+   "standard_layers": {
+    "0": false,
+    "1": true,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "probe_no_target_covered",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "20261105_212622_宇宙为什么存在.packed.json",
+   "question": "宇宙为什么存在？",
+   "tokens": 49626,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": false,
+    "1": true,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "20261105_212448_宇宙为什么存在.packed.json",
+   "question": "宇宙为什么存在？",
+   "tokens": 48644,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 4,
+   "standard_layers": {
+    "0": false,
+    "1": true,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "probe_no_target_covered",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "20261105_212250_宇宙为什么存在.packed.json",
+   "question": "宇宙为什么存在？",
+   "tokens": 49211,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": true,
+    "1": false,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "20261105_212055_宇宙为什么存在.packed.json",
+   "question": "宇宙为什么存在？",
+   "tokens": 49337,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 6,
+   "standard_layers": {
+    "0": false,
+    "1": true,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "20261105_210056_宇宙为什么存在.packed.json",
+   "question": "宇宙为什么存在？",
+   "tokens": 49235,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": true,
+    "1": true,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "20261105_205913_宇宙为什么存在.packed.json",
+   "question": "宇宙为什么存在？",
+   "tokens": 51623,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 4,
+   "standard_layers": {
+    "0": false,
+    "1": true,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "probe_no_target_covered",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "20261105_205035_大螺旋外层零成本验证.packed.json",
+   "question": "大螺旋外层零成本验证",
+   "tokens": 745,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": false,
+    "1": false,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "duty_short",
+    "all_closure_gaps",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "20261105_190800_规则如何影响创新.packed.json",
+   "question": "规则如何影响创新？",
+   "tokens": 1376259,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": true,
+    "1": true,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "action_incomplete",
+    "probe_no_target_covered",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+   "question": "如何理解创造与秩序的关系？",
+   "tokens": 886529,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": true,
+    "1": false,
+    "both": true,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "20261105_175732_自动policy零成本验证.packed.json",
+   "question": "自动policy零成本验证",
+   "tokens": 798,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": false,
+    "1": false,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "duty_short",
+    "all_closure_gaps",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "20261105_174827_路线契约审计验收.packed.json",
+   "question": "路线契约审计验收",
+   "tokens": 774,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": false,
+    "1": false,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "duty_short",
+    "all_closure_gaps",
+    "core_audit_gaps"
+   ]
+  },
+  {
+   "file": "20261105_173812_如何理解创造与秩序的关系.packed.json",
+   "question": "如何理解创造与秩序的关系？",
+   "tokens": 128145,
+   "raw_answer_ready": false,
+   "process_ready": false,
+   "answer_ready": false,
+   "answer_quality": "unverified",
+   "citations_layer1": 0,
+   "standard_layers": {
+    "0": true,
+    "1": true,
+    "both": false,
+    "all": false
+   },
+   "hard_gaps": [],
+   "flags": [
+    "probe_no_target_covered",
+    "too_many_amp_candidates(85%)",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ]
+  }
+ ]
+}

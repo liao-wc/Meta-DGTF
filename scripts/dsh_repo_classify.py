@@ -82,7 +82,7 @@ def main() -> int:
         print(json.dumps(counts, ensure_ascii=False, indent=1))
         return 0
     # classify + write report
-    report_dir = ROOT / "reports"
+    report_dir = ROOT / "artifacts" / "reports"
     report_dir.mkdir(exist_ok=True)
     payload = {"total": len(files), "counts": counts,
                "categories": {k: v[:2000] for k, v in by.items()}}

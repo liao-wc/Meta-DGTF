@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "research" / "agenda_v0.json"
+SRC = ROOT / "artifacts" / "research" / "agenda_v0.json"
 REQ = ("id", "question", "working_hypothesis", "observable", "prediction",
        "falsifier", "minimal_experiment", "status")
 

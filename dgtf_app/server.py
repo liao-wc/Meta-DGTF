@@ -9598,7 +9598,7 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/backup/list":
             try:
                 import json as _j, hashlib as _h
-                _bd = Path(__file__).resolve().parent.parent / "backups"
+                _bd = Path(__file__).resolve().parent.parent / "artifacts" / "backups"
                 _rows = []
                 if _bd.is_dir():
                     for _f in sorted(_bd.glob("*.dgtfbak")) + sorted(_bd.glob("*.zip")):
@@ -10860,7 +10860,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 _sd = self._read_json() or {}
                 _root = Path(__file__).resolve().parent.parent
-                _bd = _root / "backups"
+                _bd = _root / "artifacts" / "backups"
                 if p == "/api/backup/create":
                     _pw = str(_sd.get("password") or "")
                     if len(_pw) < 6:
@@ -10891,7 +10891,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 _root = Path(__file__).resolve().parent.parent
                 _bf = _root / "docs" / "external_benchmark_latest.json"
-                _cf = _root / "benchmarks" / "external_v1" / "cases.json"
+                _cf = _root / "artifacts" / "benchmarks" / "external_v1" / "cases.json"
                 if not _bf.is_file():
                     return self._json({"ok": False, "error": "benchmark_run_missing"}, 404)
                 _raw = _bf.read_bytes()

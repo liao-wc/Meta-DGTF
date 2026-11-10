@@ -62,7 +62,7 @@ def check():
 
 
 def download(manifest: dict, out_dir=None):
-    out = Path(out_dir or ROOT / "updates"); out.mkdir(parents=True, exist_ok=True)
+    out = Path(out_dir or ROOT / "artifacts" / "updates"); out.mkdir(parents=True, exist_ok=True)
     url = str(manifest.get("url") or "")
     if not url:
         return {"ok": False, "error": "missing_url"}

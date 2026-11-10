@@ -25,8 +25,8 @@ _load_env()
 OUTDIR = ROOT / "outputs" / "_e2e_local"
 REPORT = ROOT / "docs" / "multidomain_eval_latest.json"
 CASE_DIR = ROOT / "docs" / "multidomain_eval_cases"
-CHOICE = ROOT / "benchmarks" / "external_v1" / "cases_multidomain_v1.json"
-SCEN = ROOT / "benchmarks" / "scenarios_v1" / "cases.json"
+CHOICE = ROOT / "artifacts" / "benchmarks" / "external_v1" / "cases_multidomain_v1.json"
+SCEN = ROOT / "artifacts" / "benchmarks" / "scenarios_v1" / "cases.json"
 DEFAULT_IDS = ["CEVAL-19", "MMLU-35", "SC-01", "SC-07"]
 
 

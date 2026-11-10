@@ -13,9 +13,13 @@
     docs/            设计与发布文档（含 docs/index.html 静态门户、docs/releases/ 发布说明）
       releases/      每版公开发布说明 V<版本>.md + App 发布说明
       releases/history/  历史发布/收束报告（118 个版本 / 234 份，INDEX.md 为索引）
-    reports/         安全、迁移、验收报告 + repo_classification.* 机器分类报告
-    audits/          审计证据
-    bench/           评测与基准
+    artifacts/       过程产物分类
+      reports/       运行/质量/分类报告
+      audits/        审计证据
+      bench/         评测与基准
+      benchmarks/    评测数据集
+      research/      研究议程
+      backups/       项目备份
     configs/         配置预设
     scripts/         启动、同步、部署、安全、发布门、仓库分类
     dgtf_local_llm/  本地模型 OpenAI 兼容层（8773 适配层）
@@ -101,3 +105,15 @@
 - V2 命名：见 dgtf_engine/dgtf_v2/NAMING.md
 - fast_gate：15 / 15 PASS（动态选最高版引擎）
 - selftest：455 / 455 PASS（含本地链路 11 项）
+
+
+## 2026-11-10 根目录再分类
+
+| 类别 | 位置 |
+|---|---|
+| 标准文件/配置/依赖 | 根目录 |
+| 门禁入口 | fast_gate.py / smoke_test.py |
+| 过程产物 | artifacts/ |
+| 临时根文件 | _archive/root_cleanup_20261110/ |
+| 当前发布报告 | docs/releases/ |
+| 运行时被占用日志 | _tsa_lan_*.log（暂留） |

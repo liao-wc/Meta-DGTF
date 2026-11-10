@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CE = ROOT / "_audit_tmp" / "ceval" / "ceval" / "formal_ceval" / "dev"
 MM = ROOT / "_audit_tmp" / "mmlu" / "mmlu" / "dev"
-OUT = ROOT / "benchmarks" / "external_v1" / "cases_multidomain_v1.json"
+OUT = ROOT / "artifacts" / "benchmarks" / "external_v1" / "cases_multidomain_v1.json"
 DOC = ROOT / "docs" / "multidomain_benchmark_latest.json"
 
 CE_SUBJECTS = [

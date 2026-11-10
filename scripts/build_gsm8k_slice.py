@@ -6,8 +6,8 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-BASE = ROOT / "benchmarks" / "external_v1" / "cases.json"
-SLICE = ROOT / "benchmarks" / "external_v1" / "cases_gsm8k_25.json"
+BASE = ROOT / "artifacts" / "benchmarks" / "external_v1" / "cases.json"
+SLICE = ROOT / "artifacts" / "benchmarks" / "external_v1" / "cases_gsm8k_25.json"
 RAW = ROOT / "_audit_tmp" / "gsm8k" / "gsm8k" / "test.jsonl"
 OUT = ROOT / "docs" / "external_benchmark_gsm8k_slice_latest.json"
 SOURCE = "https://raw.githubusercontent.com/openai/grade-school-math/master/grade_school_math/data/test.jsonl"

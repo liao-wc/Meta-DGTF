@@ -78,8 +78,8 @@ def main():
                                          if (r.get("citations_layer1") or 0) > 0),
         "rows": rows[:80],
     }
-    (ROOT / "reports").mkdir(exist_ok=True)
-    (ROOT / "reports" / "goal_quality_replay.json").write_text(
+    (ROOT / "artifacts" / "reports").mkdir(exist_ok=True)
+    (ROOT / "artifacts" / "reports" / "goal_quality_replay.json").write_text(
         json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     lines = ["# 质量门离线重放", "", "- generated: " + out["generated_at"],
              "- packed: %d" % out["total_packed"],
@@ -97,7 +97,7 @@ def main():
         lines.append("| %s | %s | %s | %s | %s | %s |" % (
             r["file"], r["raw_answer_ready"], r["process_ready"],
             r["answer_quality"], r["citations_layer1"], ",".join(r["hard_gaps"])))
-    (ROOT / "reports" / "goal_quality_replay.md").write_text(
+    (ROOT / "artifacts" / "reports" / "goal_quality_replay.md").write_text(
         "\n".join(lines) + "\n", encoding="utf-8")
     print(json.dumps({k: out[k] for k in ("total_packed", "raw_ready",
                                          "process_ready", "ready", "verified",
