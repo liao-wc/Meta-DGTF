@@ -571,6 +571,10 @@ class TestAutonomous(unittest.TestCase):
         self.assertGreaterEqual(llm.reviews, 2)
         self.assertTrue(any(e.get("type") == "repair" and "自动修复" in str(e.get("text"))
                             for e in events))
+        self.assertTrue(any(e.get("type") == "review" and e.get("negative") is True
+                            for e in events))
+        self.assertTrue(any(e.get("type") == "repair" and e.get("attempt") == 1
+                            and int(e.get("chars") or 0) > 0 for e in events))
 
     def test_review_gate_positive_not_blocked(self):
         from meta_dgtf_agent.autonomous import _review_is_negative
