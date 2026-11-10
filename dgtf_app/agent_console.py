@@ -712,12 +712,16 @@ def v2main_run(task: str, mode: str = "auto") -> dict:
         else:
             from meta_dgtf_agent.v2_chain_runner import run_workspace_chain
             snap, path = run_workspace_chain(q, ROOT, ROOT / "runs" / "v2main")
+        errs = snap.get("errors") or []
+        err_text = "; ".join(str(x.get("error") or "") for x in errs if x.get("error"))
         return {"ok": snap.get("status") == "done",
                 "run_id": snap.get("run_id"),
                 "status": snap.get("status"),
                 "lanes": [x.get("lane") for x in (snap.get("lanes") or [])],
                 "answer": str(snap.get("answer") or "")[:4000],
                 "review": snap.get("review") or {},
+                "errors": errs,
+                "error": err_text,
                 "saved": str(path),
                 "schema": snap.get("schema"),
                 "mode": snap.get("mode") or mm,
@@ -751,6 +755,21 @@ def v2main_history(limit: int = 30) -> dict:
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
     return {"ok": True, "rows": rows}
+
+
+def v2main_llm_status() -> dict:
+    """Report whether the standalone V2 chain can use a real LLM."""
+    import os
+    import sys
+    key = str(os.getenv("DEEPSEEK_API_KEY") or "").strip()
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from meta_dgtf_agent.llm import OpenAICompatibleClient
+    c = OpenAICompatibleClient()
+    return {"ok": True, "configured": bool(key),
+            "api_key_env": "DEEPSEEK_API_KEY",
+            "base_url": c.base_url, "model": c.model,
+            "hint": "" if key else "设置 DEEPSEEK_API_KEY 后重启 App 以启用 LLM 模式"}
 
 
 def capabilities() -> dict:

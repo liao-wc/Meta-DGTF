@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.4.88"
+APP_VERSION = "2.4.89"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -9212,6 +9212,12 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 from agent_console import production_latest as _production_latest
                 return self._json(_production_latest())
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/v2main/llm_status":
+            try:
+                from agent_console import v2main_llm_status as _v2main_llm_status
+                return self._json(_v2main_llm_status())
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/v2main/history":

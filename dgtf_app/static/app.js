@@ -2231,7 +2231,7 @@ async function runDgtfAgentV2Main(mode) {
       body: JSON.stringify({task: q, mode: mm})
     });
     if (!d || !d.ok) {
-      if (msg) msg.textContent = 'V2 主链失败：' + JSON.stringify((d && (d.error || d.status)) || d);
+      if (msg) msg.textContent = 'V2 主链失败：' + String((d && (d.error || d.status)) || JSON.stringify(d));
       return;
     }
     const lines = ['独立 V2 主链：' + (d.run_id || '-'),

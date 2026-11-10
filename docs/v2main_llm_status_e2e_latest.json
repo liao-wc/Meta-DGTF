@@ -1,0 +1,12 @@
+{
+ "schema": "meta_dgtf.v2main_llm_status_e2e.v1",
+ "ts": "2026-11-10T11:58:00+08:00",
+ "ok": true,
+ "configured": false,
+ "api_key_env": "DEEPSEEK_API_KEY",
+ "llm_route_status": "error",
+ "workspace_route_status": "done",
+ "auto_fallback": "workspace",
+ "result": "PASS",
+ "note": "LLM 模式失败根因：DEEPSEEK_API_KEY 未配置；auto/workspace 不受影响。"
+}
