@@ -1,3 +1,9 @@
+【App 2.5.5（2026-11-10，PATCH · 成本台账）】
+【主题】App 2.5.4 → 2.5.5：成本台账与分账。
+【改动】cost_ledger；by_source；recent。
+【验证】App/全检/UI E2E。
+【回滚】删除 cost_ledger；回退2.5.4。
+
 【App 2.5.4（2026-11-10，PATCH · 质量路由）】
 【主题】App 2.5.3 → 2.5.4：简单任务本地、复杂任务远程。
 【改动】_needs_remote_llm；llm_source。

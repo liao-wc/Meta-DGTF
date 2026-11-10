@@ -800,6 +800,19 @@ def v2main_run(task: str, mode: str = "auto") -> dict:
         else:
             from dgtf_super_agent.src.v2_chain_runner import run_workspace_chain
             snap, path = run_workspace_chain(q, ROOT, ROOT / "runs" / "v2main")
+        try:
+            import json as _json
+            import time as _time
+            ledger = ROOT / "runs" / "v2main" / "cost_ledger.jsonl"
+            ledger.parent.mkdir(parents=True, exist_ok=True)
+            rec = {"ts": _time.time(), "run_id": snap.get("run_id"),
+                   "source": locals().get("_llm_source", "workspace"),
+                   "cached": bool(snap.get("cached")),
+                   "cost": snap.get("cost") or {}}
+            with ledger.open("a", encoding="utf-8") as f:
+                f.write(_json.dumps(rec, ensure_ascii=False) + "\n")
+        except Exception:
+            pass
         errs = snap.get("errors") or []
         err_text = "; ".join(str(x.get("error") or "") for x in errs if x.get("error"))
         return {"ok": snap.get("status") == "done",
@@ -920,6 +933,27 @@ def v2main_cost() -> dict:
         except Exception:
             continue
     total = calls + hits
+    ledger = ROOT / "runs" / "v2main" / "cost_ledger.jsonl"
+    by_source = {}
+    recent = []
+    try:
+        for line in (ledger.read_text(encoding="utf-8").splitlines() if ledger.is_file() else []):
+            try:
+                rec = json.loads(line)
+            except Exception:
+                continue
+            src = str(rec.get("source") or "unknown")
+            c = rec.get("cost") or {}
+            slot = by_source.setdefault(src, {"runs": 0, "calls": 0, "hits": 0,
+                                              "saved_tokens": 0})
+            slot["runs"] += 1
+            slot["calls"] += int(c.get("calls") or 0)
+            slot["hits"] += int(c.get("hits") or 0)
+            slot["saved_tokens"] += int(c.get("estimated_saved_tokens") or 0)
+            recent.append({"source": src, "cached": bool(rec.get("cached")),
+                           "saved_tokens": int(c.get("estimated_saved_tokens") or 0)})
+    except Exception:
+        pass
     run_cache = ROOT / "runs" / "v2main" / "cache" / "run_results.json"
     run_entries = {}
     try:
@@ -935,6 +969,8 @@ def v2main_cost() -> dict:
             "estimated_saved_tokens": saved,
             "local_available": _local_llm_available(),
             "local_first": str(__import__("os").getenv("DGTF_V2MAIN_LOCAL_FIRST", "1")) != "0",
+            "by_source": by_source,
+            "recent": recent[-10:],
             "cache_path": str(cache)}
 
 
