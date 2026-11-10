@@ -10742,6 +10742,10 @@ class Handler(BaseHTTPRequestHandler):
                             _time.sleep(0.7)
                         if not _last:
                             raise RuntimeError("DSH 当前会话在超时内没有返回")
+                        if any(_mk in _last for _mk in
+                               ("MALFORMED_RESPONSE", "tool input is invalid JSON")):
+                            raise RuntimeError("DSH 模型工具调用 JSON 无效："
+                                               + _last[:300])
                         for _i in range(0, len(_last), 12):
                             self._stream_write({"type": "delta", "text": _last[_i:_i + 12]})
                             _time.sleep(0.004)

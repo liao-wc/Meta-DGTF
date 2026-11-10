@@ -23,6 +23,7 @@ from .dgtf_engine_bridge import engine_prepare, run_engine_bridge
 from .global_memory import GlobalMemory
 from .feedback import FeedbackStore
 from .autonomy import choose_executor, record_decision
+from .retry import retry_call
 
 
 def _emit_tools(emit, lane, details):
@@ -696,18 +697,20 @@ class AnswerPolicy(RoutePolicy):
             _sys = "你是AI助手。直接回答，简洁。"
             if _ctx:
                 _sys += ("\n根据下面的项目资料回答；资料没写就说不知道。\n" + _ctx)
-            resp = llm.chat([
+            resp = retry_call(lambda: llm.chat([
                 {"role": "system", "content": _sys},
                 {"role": "user", "content": str(self.task or "")},
-            ], temperature=0.2, max_tokens=self.max_tokens)
+            ], temperature=0.2, max_tokens=self.max_tokens), attempts=2,
+                on_retry=lambda i, e: self.emit(
+                    {"type": "text", "text": "问答自动重试 %d：%s" % (i, str(e)[:120])}))
             answer = str(getattr(resp, "content", "") or "").strip()
             if _bad(answer):
-                resp = llm.chat([
+                resp = retry_call(lambda: llm.chat([
                     {"role": "system", "content": "你是AI助手。直接回答，简洁。"},
                     {"role": "user", "content":
                      "请用自然语言直接回答，不要输出JSON："
                      + str(self.task or "")},
-                ], temperature=0.4, max_tokens=self.max_tokens)
+                ], temperature=0.4, max_tokens=self.max_tokens), attempts=2)
                 answer = str(getattr(resp, "content", "") or "").strip()
             if _bad(answer):
                 raise RuntimeError("model returned invalid JSON")
@@ -949,7 +952,7 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                      remote_enabled=False, remote_base_url="",
                      remote_model="", remote_key_env="DEEPSEEK_API_KEY",
                      autonomy_enabled=True, prefer_dsh=False,
-                     dsh_available=False):
+                     dsh_available=False, auto_retry=True):
     """Run a route inside mate_dgtf_super_agent.
 
     Routes:
@@ -1091,7 +1094,13 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                               long_term_memory=long_term_memory,
                               llm_base_url=llm_base_url,
                               llm_model=llm_model)
-    snap = primary.run()
+    if auto_retry:
+        snap = retry_call(primary.run, attempts=2,
+                          on_retry=lambda i, e: emit(
+                              {"type": "text", "text": "路线自动重试 %d：%s"
+                               % (i, str(e)[:120])}))
+    else:
+        snap = primary.run()
     reason = _fixed_subroute_reason(task, snap)
     if reason and (fallback or reason == "explicit_fixed_route"):
         emit({"type": "subroute", "from": "state", "to": "fixed",
