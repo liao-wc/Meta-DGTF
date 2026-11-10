@@ -1,3 +1,9 @@
+【App 2.4.69（2026-11-10，PATCH · 全链路健康）】
+【主题】App 2.4.68 → 2.4.69：全链路健康评分/等级/告警。
+【改动】fullchain health；App 显示。
+【验证】health PASS；App 版本一致性 PASS；E2E 8/8。
+【回滚】移除 health；缓存串回退 2.4.68。
+
 【App 2.4.68（2026-11-10，PATCH · V2 全链路）】
 【主题】App 2.4.67 → 2.4.68：App→Agent→V2引擎→复核 状态。
 【改动】/api/agent/fullchain；App 按钮。
