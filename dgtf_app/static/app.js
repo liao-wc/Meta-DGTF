@@ -2085,6 +2085,9 @@ async function showDgtfAgentFullchain() {
       + ' · success=' + (r.repair_success_runs || 0)
       + ' · failed=' + (r.repair_failed_runs || 0)
       + ' · rate=' + Math.round((r.repair_success_rate || 0) * 100) + '%');
+    const h = d.health || {};
+    lines.push('健康：' + (h.score || 0) + ' ' + (h.grade || '-')
+      + ((h.alerts || []).length ? (' · 告警=' + h.alerts.join(',')) : ''));
     if (msg) msg.textContent = lines.join('\n');
   } catch (e) {
     if (msg) msg.textContent = '全链路状态失败：' + e.message;

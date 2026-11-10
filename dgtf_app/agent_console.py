@@ -479,8 +479,31 @@ def fullchain_status(app_version: str = "") -> dict:
         ok = False
         components["review"] = {"ok": False, "error": str(exc)}
     components["app"] = {"ok": bool(app_version), "version": str(app_version or "")}
+    score = 0
+    alerts = []
+    if components["app"].get("ok"):
+        score += 20
+    else:
+        alerts.append("app_down")
+    if components["agent"].get("ok"):
+        score += 20
+    else:
+        alerts.append("agent_down")
+    if components["v2_engine"].get("ok"):
+        score += 30
+    else:
+        alerts.append("v2_engine_down")
+    rate = float((components.get("review") or {}).get("repair_success_rate") or 0)
+    score += int(round(30 * max(0.0, min(1.0, rate))))
+    if rate < 0.5:
+        alerts.append("repair_success_low")
+    failed = int((components.get("review") or {}).get("repair_failed_runs") or 0)
+    if failed > 0:
+        alerts.append("repair_failed_runs")
+    grade = "good" if score >= 85 else ("warn" if score >= 60 else "bad")
     return {"ok": ok, "schema": "meta_dgtf.fullchain.v1",
             "components": components,
+            "health": {"score": score, "grade": grade, "alerts": alerts},
             "chain": ["app", "agent", "v2_engine", "review"]}
 
 
