@@ -1,3 +1,14 @@
+【App 2.5.7（2026-11-10，PATCH · 概览修复）】
+【主题】App 2.5.6 → 2.5.7：概览字段修复。
+【改动】App版本；rows/answer_chars。
+【验证】UI E2E。
+
+【App 2.5.6（2026-11-10，PATCH · Super-Agent 概览）】
+【主题】App 2.5.5 → 2.5.6：Super-Agent 一屏概览。
+【改动】V2概览。
+【验证】App/全检/概览 E2E。
+【回滚】回退2.5.5。
+
 【App 2.5.5（2026-11-10，PATCH · 成本台账）】
 【主题】App 2.5.4 → 2.5.5：成本台账与分账。
 【改动】cost_ledger；by_source；recent。

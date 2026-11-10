@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.5.1">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.5.1">
-<link rel="stylesheet" href="/static/style.css?v=2.5.1">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.5.7">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.5.7">
+<link rel="stylesheet" href="/static/style.css?v=2.5.7">
 </head>
 <body class="stage-empty">
 
@@ -341,6 +341,7 @@
         <button id="agent-kn-dedupe" class="ghost" data-tip="清理技术知识库中的重复条目（保留最新一条）">库去重</button>
         <span class="muted" id="agent-msg"></span>
       </div>
+      <div id="dgtf-agent-overview" class="muted" style="padding:8px 18px;white-space:pre-wrap;line-height:1.7">Super-Agent 概览：点击「V2概览」加载</div>
       <div class="agent-live" id="agent-action-log" role="status" aria-live="polite"
            data-tip="实时信息屏：所有动作与库/DSH 状态变更都汇总到这里，单行自动覆盖">
         <span class="agent-live-dot" aria-hidden="true"></span>
@@ -449,6 +450,7 @@
         <button id="dgtf-agent-v2main-health" class="ghost" data-tip="查看独立 V2 主链健康评分">V2健康</button>
         <button id="dgtf-agent-v2main-export" class="ghost" data-tip="导出最近一次 V2 主链运行 JSON">V2导出</button>
         <button id="dgtf-agent-v2main-cost" class="ghost" data-tip="查看 LLM 缓存命中与节省 tokens">V2成本</button>
+        <button id="dgtf-agent-v2main-overview" class="ghost" data-tip="Super-Agent 一屏概览：版本/后端/缓存/最近运行">V2概览</button>
         <button id="dgtf-agent-load-trace" class="ghost" data-tip="把选中会话最近一次运行过程载入对话页">载入历史</button>
         <button id="dgtf-agent-resume" class="ghost" data-tip="从会话检查点继续上次未完成的 Super-Agent 运行">继续上次</button>
         <button id="dgtf-agent-notify" class="ghost" data-tip="Super-Agent 完成/需要审批时发送浏览器通知">通知：关</button>
@@ -741,6 +743,6 @@
 
 
 
-<script src="/static/app.js?v=2.5.1"></script>
+<script src="/static/app.js?v=2.5.7"></script>
 </body>
 </html>

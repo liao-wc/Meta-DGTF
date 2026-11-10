@@ -41,6 +41,12 @@ try:
         text = d.find_element(By.ID, "runlog-body").text
         out["steps"].append({"step": "v2main_final", "ok": "V2 主链运行" in text, "detail": text[:1200]})
         out["steps"].append({"step": "tool_events", "ok": ("list_files" in text), "detail": ""})
+        d.execute_script("openSheet('view-agent')")
+        WebDriverWait(d, 15).until(lambda x: x.find_elements(By.ID, "dgtf-agent-v2main-overview"))
+        d.execute_script("document.querySelector('#dgtf-agent-v2main-overview').click()")
+        WebDriverWait(d, 20).until(lambda x: "Super-Agent" in x.find_element(By.ID, "dgtf-agent-overview").text)
+        ov = d.find_element(By.ID, "dgtf-agent-overview").text
+        out["steps"].append({"step": "super_agent_overview", "ok": ("Super-Agent" in ov), "detail": ov[:300]})
         out["ok"] = all(s["ok"] for s in out["steps"])
     finally:
         d.quit()

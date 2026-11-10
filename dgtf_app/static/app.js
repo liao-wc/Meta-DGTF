@@ -2371,6 +2371,25 @@ async function showDgtfAgentV2MainCost() {
   } catch (e) { if (msg) msg.textContent = 'V2 成本失败：' + e.message; }
 }
 
+async function showDgtfAgentOverview() {
+  const box = $('#dgtf-agent-overview');
+  if (!box) return;
+  try {
+    const h = dgtfShellFetch('/api/agent/v2main/health');
+    const c = dgtfShellFetch('/api/agent/v2main/cost');
+    const s = dgtfShellFetch('/api/agent/v2main/stats');
+    const hist = dgtfShellFetch('/api/agent/v2main/history?limit=1');
+    const app = dgtfShellFetch('/api/health');
+    const last = (hist && ((hist.rows && hist.rows[0]) || (hist.runs && hist.runs[0]))) || {};
+    box.textContent = [
+      'Super-Agent · App ' + ((app && app.app && app.app.version) || '-') + ' · 健康 ' + ((h && h.score) || 0) + ' ' + ((h && h.grade) || '') + ' · 模式 ' + ((s && s.modes && Object.keys(s.modes).join('/')) || '-'),
+      '后端：v2main / dry · 本地优先：' + ((c && c.local_available) ? '可用' : '不可用') + ' · 缓存命中率：' + Math.round(((c && c.hit_rate) || 0) * 100) + '%',
+      '节省 tokens：' + ((c && c.estimated_saved_tokens) || 0) + ' · 整运行缓存：' + ((c && c.run_cache_entries) || 0) + ' 条 · 来源：' + Object.keys((c && c.by_source) || {}).join('/'),
+      '最近运行：' + (last.run_id || '-') + ' · ' + (last.status || '-') + ' · ' + (last.answer_chars || 0) + ' 字'
+    ].join('\n');
+  } catch (e) { box.textContent = 'Super-Agent 概览失败：' + e.message; }
+}
+
 function bindDgtfAgentSessions() {
   const sel = $('#dgtf-agent-session');
   if (sel) sel.addEventListener('change', function () {
@@ -2474,6 +2493,8 @@ function bindDgtfAgentSessions() {
   if (v2ex) v2ex.addEventListener('click', exportDgtfAgentV2Main);
   const v2ct = $('#dgtf-agent-v2main-cost');
   if (v2ct) v2ct.addEventListener('click', showDgtfAgentV2MainCost);
+  const v2ov = $('#dgtf-agent-v2main-overview');
+  if (v2ov) v2ov.addEventListener('click', showDgtfAgentOverview);
   const nb = $('#dgtf-agent-new-session');
   if (nb) nb.addEventListener('click', function () {
     dgtfAgentSession = '';
