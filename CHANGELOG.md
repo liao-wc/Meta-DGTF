@@ -1,3 +1,8 @@
+【App 2.6.9（2026-11-10，PATCH · 自动概览）】
+【主题】App 2.6.8 → 2.6.9：面板自动概览。
+【改动】openSheet自动刷新。
+【验证】App/全检/UI E2E。
+
 【App 2.6.8（2026-11-10，PATCH · 远程token预算）】
 【主题】App 2.6.7 → 2.6.8：远程token预算。
 【改动】REMOTE_TOKEN_BUDGET 120000；80%告警。

@@ -6790,6 +6790,9 @@ document.addEventListener('click', function (e) {
 });
 
 function openSheet(key) {
+  if (key === 'view-agent' && typeof showDgtfAgentOverview === 'function') {
+    setTimeout(function () { showDgtfAgentOverview(); }, 50);
+  }
   const sheet = $('#sheet');
   if (!sheet) return;
   /* ★ R27：面板不再是「另起一页的全屏浮层」，而是**本页的内容** ⇒
