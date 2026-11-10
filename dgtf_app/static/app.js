@@ -1705,6 +1705,47 @@ function loadSaHistory(sid) {
 }
 
 
+async function loadDgtfAgentQueue() {
+  const box = $('#dgtf-agent-queue-list');
+  if (!box) return;
+  try {
+    const r = await api('/api/agent/queue');
+    const rows = (r && r.tasks) || [];
+    if (!rows.length) { box.textContent = '队列为空'; return; }
+    const cn = {queued:'排队', running:'执行中', done:'完成', error:'失败', cancelled:'已取消'};
+    box.innerHTML = rows.map(t => {
+      const id = String(t.id || '');
+      const canCancel = t.status === 'queued' || t.status === 'running';
+      const canRetry = t.status === 'error' || t.status === 'cancelled';
+      const head = '<div class="sa-queue-row" style="display:flex;gap:6px;align-items:center;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.06)">';
+      return head +
+        '<span class="muted" style="font-size:10px">' + esc(id.slice(0,10)) + '</span>' +
+        '<span class="pill" style="font-size:10px">' + (cn[t.status] || esc(t.status)) + '</span>' +
+        '<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(t.task || '') + '</span>' +
+        '<span class="muted" style="font-size:10px">P' + (Number(t.priority)||0) + '</span>' +
+        (canCancel ? '<button class="ghost" data-qcancel="' + esc(id) + '" style="font-size:10px">取消</button>' : '') +
+        (canRetry ? '<button class="ghost" data-qretry="' + esc(id) + '" style="font-size:10px">重试</button>' : '') +
+        '</div>';
+    }).join('');
+  } catch (e) { box.textContent = '队列读取失败：' + e.message; }
+}
+
+async function addDgtfAgentQueueTask() {
+  const task = ($('#dgtf-agent-queue-task') || {}).value || '';
+  if (!task.trim()) return;
+  const pr = Number((($('#dgtf-agent-queue-priority') || {}).value || 1));
+  try {
+    await api('/api/agent/queue', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({task, priority: pr, max_attempts: 2,
+        config: {permission: 'read-only', outer_rounds: 0,
+                 layer_retrieval: 'auto', advanced_auto: true,
+                 dgtf_engine_bridge: true, long_term_memory: true,
+                 self_feedback: true}})});
+    if ($('#dgtf-agent-queue-task')) $('#dgtf-agent-queue-task').value = '';
+    await loadDgtfAgentQueue();
+  } catch (e) { alert('入队失败：' + e.message); }
+}
+
 async function loadDgtfAgentSessions() {
   const sel = $('#dgtf-agent-session');
   if (!sel) return;
@@ -2691,6 +2732,23 @@ function initDgtfAgentConfig() {
   if (_dshHistSel) _dshHistSel.onfocus = function () {
     if (_dshHistSel.options.length <= 1) loadDshChatsSync();
   };
+  const qadd = $('#dgtf-agent-queue-add');
+  if (qadd) qadd.addEventListener('click', addDgtfAgentQueueTask);
+  const qref = $('#dgtf-agent-queue-refresh');
+  if (qref) qref.addEventListener('click', loadDgtfAgentQueue);
+  const qbox = $('#dgtf-agent-queue-list');
+  if (qbox) qbox.addEventListener('click', async function (e) {
+    const b = e.target.closest && e.target.closest('button[data-qcancel],button[data-qretry]');
+    if (!b) return;
+    const id = b.getAttribute('data-qcancel') || b.getAttribute('data-qretry');
+    const action = b.hasAttribute('data-qcancel') ? 'cancel' : 'retry';
+    try {
+      await api('/api/agent/queue/' + action, {method:'POST',
+        headers:{'Content-Type':'application/json'}, body: JSON.stringify({task_id: id})});
+      await loadDgtfAgentQueue();
+    } catch (err) { alert('队列操作失败：' + err.message); }
+  });
+
   const btn = $('#dgtf-agent-config-btn');
   const box = $('#dgtf-agent-config-box');
   if (btn) btn.addEventListener('click', function () {
@@ -2698,6 +2756,7 @@ function initDgtfAgentConfig() {
     btn.classList.add('on');
     loadDgtfAgentConfig(true).then(fillDgtfAgentConfig);
     loadDgtfAgentSessions();
+    loadDgtfAgentQueue();
     const m = $('#dgtf-agent-config-msg');
     if (m) m.textContent = '配置已载入';
   });

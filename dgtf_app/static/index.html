@@ -543,6 +543,17 @@
           <textarea id="dgtf-agent-instructions" class="pill" rows="4" placeholder="可选，最多 4000 字"></textarea>
         </section>
         <section class="sa-sec">
+          <div class="sa-sec-h">任务队列</div>
+          <div class="sa-row" style="gap:6px;flex-wrap:wrap">
+            <input id="dgtf-agent-queue-task" class="pill" style="flex:1 1 240px" placeholder="输入要入队的任务">
+            <input id="dgtf-agent-queue-priority" class="pill" type="number" min="0" max="9" value="1" style="width:64px" title="优先级">
+            <button id="dgtf-agent-queue-add" class="ghost">入队</button>
+            <button id="dgtf-agent-queue-refresh" class="ghost">刷新</button>
+          </div>
+          <div class="muted" style="font-size:11px;margin:4px 0">Worker：python scripts/agent_queue_worker.py --once</div>
+          <div id="dgtf-agent-queue-list" class="sa-queue" style="max-height:180px;overflow:auto;font-size:12px"></div>
+        </section>
+        <section class="sa-sec">
           <div class="sa-sec-h">会话</div>
           <div class="sa-inline">
             <select id="dgtf-agent-session" class="pill"><option value="">新会话</option></select>
