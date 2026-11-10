@@ -1,0 +1,13 @@
+{
+ "schema": "meta_dgtf_agent.review_budget_e2e.v1",
+ "ts": "2026-11-10T08:55:00+08:00",
+ "session_id": "repair2-31a76a6c",
+ "task": "P=NP 证明/明确说明",
+ "status": "done",
+ "tokens": 23227,
+ "review_emitted": true,
+ "review_repairs": 0,
+ "review_head": "复核结论：任务已正确完成……符合兜底要求。",
+ "result": "PASS",
+ "note": "token 预算 blocked + answer 时自动复核已触发；本次复核正向，无需修复。"
+}
