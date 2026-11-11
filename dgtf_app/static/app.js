@@ -4372,30 +4372,7 @@ async function loadSaDshTranscript() {
     const evs = (d && d.events) || [];
     const last = evs.slice(-24);
     let html = '';
-    last.forEach(function (ev) {
-      const t = String(ev.type || '');
-      if (t === 'status') {
-        if (ev.phase === 'turn_start')
-          html += '<div class="dsh-status">▸ 开始 turn ' + esc(ev.turn || '') + '</div>';
-        else if (ev.phase === 'step_start')
-          html += '<div class="dsh-status">· step ' + esc(ev.step || '') + '</div>';
-      } else if (t === 'thinking' && ev.text) {
-        html += '<details class="dsh-think"><summary>思考</summary><pre>'
-          + esc(String(ev.text).slice(0, 6000)) + '</pre></details>';
-      } else if (t === 'tool_call') {
-        html += '<div class="dsh-tool"><b>🔧 ' + esc(ev.tool || 'tool')
-          + '</b><pre>' + esc(JSON.stringify(ev.input || {}, null, 2).slice(0, 4000))
-          + '</pre></div>';
-      } else if (t === 'tool_result') {
-        html += '<details class="dsh-tool-res"><summary>工具结果 '
-          + esc(ev.status || '') + '</summary><pre>'
-          + esc(String(ev.result || '').slice(0, 6000)) + '</pre></details>';
-      } else if (t === 'assistant' || t === 'user' || t === 'text') {
-        const role = (t === 'user' ? 'user' : 'assistant');
-        html += '<div class="dsh-msg ' + role + '">'
-          + esc(String(ev.text || ev.content || '').slice(0, 8000)) + '</div>';
-      }
-    });
+    last.forEach(function (ev) { html += dshEventHtml(ev); });
     if (!last.length) html += '<div style="color:var(--t3)">暂无过程</div>';
     body.innerHTML = '<div class="rl-lane rl-boot rl-dsh-live">'
       + '<div class="rl-lane-head">DSH 会话</div>'
@@ -10177,6 +10154,36 @@ function closeDshAgent() {
   const ov = document.querySelector('#dsh-overlay');
   if (ov) ov.classList.add('hidden');
 }
+function dshEventHtml(ev) {
+  if (!ev || !ev.type) return '';
+  if (ev.type === 'status') {
+    if (ev.phase === 'turn_start')
+      return '<div class="dsh-status">▸ 开始 turn ' + esc(ev.turn || '') + '</div>';
+    if (ev.phase === 'step_start')
+      return '<div class="dsh-status">· step ' + esc(ev.step || '') + '</div>';
+    return '';
+  }
+  if (ev.type === 'thinking' && ev.text) {
+    return '<details class="dsh-think"><summary>思考</summary><pre>'
+      + esc(String(ev.text).slice(0, 12000)) + '</pre></details>';
+  }
+  if (ev.type === 'tool_call') {
+    return '<div class="dsh-tool"><b>🔧 ' + esc(ev.tool || 'tool')
+      + '</b><pre>' + esc(JSON.stringify(ev.input || {}, null, 2).slice(0, 8000))
+      + '</pre></div>';
+  }
+  if (ev.type === 'tool_result') {
+    return '<details class="dsh-tool-res"><summary>工具结果 '
+      + esc(ev.status || '') + '</summary><pre>'
+      + esc(String(ev.result || '').slice(0, 12000)) + '</pre></details>';
+  }
+  if (ev.type === 'text' && ev.text) {
+    return '<div class="dsh-msg assistant">'
+      + esc(String(ev.text).slice(0, 12000)) + '</div>';
+  }
+  return '';
+}
+
 function renderDshEvent(ev) {
   if (!ev || !ev.type) return;
   if (ev.type === 'session') {
@@ -10185,26 +10192,7 @@ function renderDshEvent(ev) {
     if (s) s.textContent = '会话 ' + (dshSession || '—');
     return;
   }
-  if (ev.type === 'status') {
-    if (ev.phase === 'turn_start') dshAppend('<div class="dsh-status">▸ 开始 turn ' + esc(ev.turn || '') + '</div>');
-    else if (ev.phase === 'step_start') dshAppend('<div class="dsh-status">· step ' + esc(ev.step || '') + '</div>');
-    return;
-  }
-  if (ev.type === 'thinking' && ev.text) {
-    dshAppend('<details class="dsh-think"><summary>思考</summary><pre>' + esc(ev.text) + '</pre></details>');
-    return;
-  }
-  if (ev.type === 'tool_call') {
-    dshAppend('<div class="dsh-tool"><b>🔧 ' + esc(ev.tool || 'tool') + '</b><pre>' + esc(JSON.stringify(ev.input || {}, null, 2)) + '</pre></div>');
-    return;
-  }
-  if (ev.type === 'tool_result') {
-    dshAppend('<details class="dsh-tool-res"><summary>工具结果 ' + esc(ev.status || '') + '</summary><pre>' + esc(String(ev.result || '').slice(0, 12000)) + '</pre></details>');
-    return;
-  }
-  if (ev.type === 'text' && ev.text) {
-    dshAppend('<div class="dsh-msg assistant">' + esc(ev.text) + '</div>');
-  }
+  dshAppend(dshEventHtml(ev));
 }
 async function sendDshAgent() {
   const taskEl = document.querySelector('#dsh-task');
