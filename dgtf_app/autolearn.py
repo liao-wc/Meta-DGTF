@@ -44,9 +44,27 @@ def extract_completed_turn(events):
         return None
     if "<goal_round>" in task or "goal_round" in task[:80]:
         return None
-    # 去掉 App 入口包装，保留真正任务
-    if "来自Meta-DGTF app" in task and "\n\n" in task:
-        task = task.rsplit("\n\n", 1)[-1].strip() or task
+    # 去掉治理层/App 入口包装，保留真正任务；最多迭代清理几层嵌套。
+    for _ in range(5):
+        _before = task
+        if "原任务：\n" in task:
+            task = task.rsplit("原任务：\n", 1)[-1].split("\n\n上一轮答案", 1)[0]
+        if "任务：\n" in task:
+            task = task.rsplit("任务：\n", 1)[-1]
+        elif "\n\n任务：" in task:
+            task = task.rsplit("\n\n任务：", 1)[-1]
+        elif "来自Meta-DGTF app" in task and "\n\n" in task:
+            task = task.rsplit("\n\n", 1)[-1]
+        for _prefix in ("来自 Super Agent（由 DSH 接管）：",
+                        "来自 Super Agent 委派任务：",
+                        "来自 Super Agent（由 DSH 接管）： "):
+            if task.startswith(_prefix):
+                task = task[len(_prefix):]
+        task = task.strip()
+        if task == _before:
+            break
+    if not task:
+        return None
     sig = hashlib.sha256((task + "\n---\n" + answer).encode(
         "utf-8", "replace")).hexdigest()[:24]
     return {"task": task[:1000], "answer": answer[:4000],

@@ -24,6 +24,41 @@ class TestAutoLearn(unittest.TestCase):
         self.assertEqual(t["task"], "检查 README 第一行")
         self.assertIn("README", t["answer"])
 
+    def test_governed_prompt_task_extracted(self):
+        ev = [
+            {"type": "status", "phase": "turn_start", "seq": 1, "idx": 0},
+            {"type": "user", "seq": 2, "idx": 0,
+             "text": "【Super Agent 治理层】\n规则……\n任务：\n请只回复：收到。"},
+            {"type": "text", "seq": 3, "idx": 0, "text": "收到。"},
+            {"type": "status", "phase": "turn_end", "seq": 4, "idx": 0},
+        ]
+        turn = autolearn.extract_completed_turn(ev)
+        self.assertEqual(turn["task"], "请只回复：收到。")
+
+    def test_retry_prompt_task_extracted(self):
+        ev = [
+            {"type": "status", "phase": "turn_start", "seq": 1, "idx": 0},
+            {"type": "user", "seq": 2, "idx": 0,
+             "text": "【Super Agent 自我迭代】\n原任务：\n请只回复：收到。\n\n上一轮答案：\n收到。"},
+            {"type": "text", "seq": 3, "idx": 0, "text": "收到。"},
+            {"type": "status", "phase": "turn_end", "seq": 4, "idx": 0},
+        ]
+        turn = autolearn.extract_completed_turn(ev)
+        self.assertEqual(turn["task"], "请只回复：收到。")
+
+    def test_nested_retry_prompt_task_extracted(self):
+        ev = [
+            {"type": "status", "phase": "turn_start", "seq": 1, "idx": 0},
+            {"type": "user", "seq": 2, "idx": 0,
+             "text": "来自Meta-DGTF app 的入口任务。\n\n【Super Agent 自我迭代】\n"
+                     "原任务：\n任务：\n来自 Super Agent（由 DSH 接管）：请只回复：收到。\n\n"
+                     "上一轮答案：\n收到。"},
+            {"type": "text", "seq": 3, "idx": 0, "text": "收到。"},
+            {"type": "status", "phase": "turn_end", "seq": 4, "idx": 0},
+        ]
+        turn = autolearn.extract_completed_turn(ev)
+        self.assertEqual(turn["task"], "请只回复：收到。")
+
     def test_goal_round_skipped(self):
         ev = self._events()
         ev[1]["text"] = "<goal_round>\nObjective: x"
