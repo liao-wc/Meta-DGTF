@@ -2017,12 +2017,23 @@ async function loadSaArchitecture() {
     const sc = await api('/api/agent/self_check');
     const g = (sc && sc.guard) || {};
     const exec = sc && sc.dsh_takeover_super ? 'DSH（接管）' : '本地 Super Agent';
+    let dshLine = '';
+    try {
+      const dm = await api('/api/dsh/current/messages?limit=50');
+      const msgs = (dm && dm.messages) || [];
+      let chars = 0;
+      msgs.forEach(function (m) { chars += String((m && m.text) || '').length; });
+      const est = Math.max(0, Math.round(chars / 4));
+      dshLine = '├ DSH会话：' + (dm.running ? '运行中' : '空闲')
+        + ' · ' + msgs.length + ' 条 · ≈' + est + ' tokens\n';
+    } catch (e) {}
     box.textContent =
       'Super Agent 架构（控制面）\n'
       + '├ 目标：' + (sc.goal_phase || '-') + ' · 执行器 deterministic\n'
       + '├ 执行器：' + exec + '\n'
       + '├ 守护：App ' + (g.app_ok ? 'OK' : '异常')
       + ' / DSH ' + (g.dsh_ok ? 'OK' : '异常') + '\n'
+      + dshLine
       + '├ 代码门：' + (sc.code_patches || 0) + ' pending\n'
       + '└ 记忆：EML n=' + (sc.eml_n || 0) + ' · 技能 ' + (sc.skills || 0) + '/50';
   } catch (e) { box.textContent = 'Super Agent 架构：读取失败'; }
