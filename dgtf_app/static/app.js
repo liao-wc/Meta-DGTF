@@ -1902,6 +1902,18 @@ async function loadGoalBar() {
   } catch (e) {}
 }
 
+async function runGoalNextRound() {
+  try {
+    await api('/api/agent/goal/execute', {method:'POST',
+      headers:{'Content-Type':'application/json'}, body:'{}'});
+    if (typeof closeDrawer === 'function') closeDrawer();
+    if (typeof closeSheet === 'function') closeSheet();
+    if (typeof openGoalExecutionConversation === 'function') {
+      await openGoalExecutionConversation();
+    }
+  } catch (e) { alert('立即执行目标失败：' + e.message); }
+}
+
 async function saveGoalBudget() {
   const cd = Number(($('#dgtf-agent-goal-cd') || {}).value || 30);
   const mx = Number(($('#dgtf-agent-goal-max') || {}).value || 100);
@@ -10614,7 +10626,8 @@ initDgtfAgentConfig();
    ['#dgtf-agent-goal-toggle', toggleGoalBar],
    ['#dgtf-agent-goal-edit', editGoalBar],
    ['#dgtf-agent-goal-delete', deleteGoalBar],
-   ['#dgtf-agent-goal-budget-save', saveGoalBudget]].forEach(function (it) {
+   ['#dgtf-agent-goal-budget-save', saveGoalBudget],
+   ['#dgtf-agent-goal-run', runGoalNextRound]].forEach(function (it) {
     const el = $(it[0]);
     if (el) el.addEventListener('click', it[1]);
   });
