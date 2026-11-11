@@ -1338,7 +1338,8 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
         emit({"type": "text", "text": "生产引擎未完成，回退统一路由内核"})
     if (requested == "state" and bool(advanced_auto)
             and (((_decision or {}).get("executor") == "advanced")
-                 or _advanced_intent(task))
+                 or (_advanced_intent(task)
+                     and not str(preferred_executor or "")))
             and str(permission or "").lower() != "read-only"):
         emit({"type": "text", "text": "高级能力自适应：启用写/浏览器/命令工具"})
         _adv_base = llm_base_url
