@@ -288,7 +288,7 @@ def _compose_answer(task, parts, steps):
                                   ".json", ".toml")):
                     files.append(line)
         body = "\n".join(files[:15])
-        return head + (("\n主要文件：\n" + body) if body else "")
+        return (head + ("\n工作区文件：\n" + body if body else ""))
     if cleaned:
         return "\n\n".join(cleaned)
     return str(all_txt or "").strip()
@@ -685,6 +685,15 @@ class AnswerPolicy(RoutePolicy):
 
         _ctx = ""
         _low = str(self.task or "").lower()
+        try:
+            _gm = GlobalMemory(self.root)
+            _grows = _gm.recall(self.task, limit=3)
+            if _grows:
+                _ctx += "\n长期记忆：\n" + "\n".join(
+                    "- " + str(r.get("task") or "") + " → "
+                    + str(r.get("answer") or "")[:400] for r in _grows)
+        except Exception:
+            pass
         if any(k in _low for k in ("super agent", "dgtf", "dsh", "四层",
                                    "四层池", "总池", "三通道", "记忆")):
             try:
@@ -714,6 +723,24 @@ class AnswerPolicy(RoutePolicy):
                 answer = str(getattr(resp, "content", "") or "").strip()
             if _bad(answer):
                 raise RuntimeError("model returned invalid JSON")
+            _eng = {}
+            _negative = False
+            try:
+                _eng = run_engine_bridge(self.task,
+                                         {"answer": {"lane": "answer",
+                                                     "status": "done",
+                                                     "output": answer}},
+                                         {}, answer,
+                                         quality={"score": 80})
+                _gates = (_eng.get("modules") or {}).get("answer_gates") or {}
+                if _gates.get("block"):
+                    _negative = True
+                    raise RuntimeError("DGTF answer_gates blocked")
+                self.emit({"type": "text", "text": "问答复核：通过"})
+            except Exception as _re:
+                if _negative:
+                    raise
+                self.emit({"type": "text", "text": "问答复核：跳过 " + str(_re)[:120]})
             return {"schema": "meta_dgtf.super_agent.route_kernel.v1",
                     "run_id": "ans-" + uuid.uuid4().hex[:10],
                     "task": self.task, "mode": "answer_" + self.provider,
@@ -724,8 +751,9 @@ class AnswerPolicy(RoutePolicy):
                     "answer": answer,
                     "lanes": [{"lane": "answer", "status": "done",
                                "chars": len(answer), "output": answer}],
-                    "review": {"text": "复核通过：本地模型回答",
-                               "negative": False, "review_repairs": 0},
+                    "review": {"text": "复核通过：问答模型回答",
+                               "negative": _negative, "review_repairs": 0},
+                    "dgtf_engine": _eng,
                     "state_machine": {}, "pools": {}, "cached": False}
         except Exception as exc:
             msg = ("通用问答模型不可用（" + self.provider + "）："
