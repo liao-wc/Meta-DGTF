@@ -1666,26 +1666,34 @@ function renderSaHistoryOptions() {
   const sel = $('#sa-history-select');
   if (!sel) return;
   const rows = saHistoryRows;
-  sel.innerHTML = '<option value="">' + (rows ? '载入历史会话' : '载入历史会话') + '</option>';
+  sel.innerHTML = '<option value="">载入历史会话</option>';
   (rows || []).forEach(function (x) {
     const opt = document.createElement('option');
-    opt.value = x.id;
-    opt.textContent = (x.last_task || x.id).slice(0, 42) + ' · ' + (x.n || 0) + ' 轮';
+    const kind = x.kind === 'dsh' ? 'dsh' : 'sa';
+    opt.value = kind + ':' + x.id;
+    opt.textContent = (kind === 'dsh' ? '[DSH] ' : '[SA] ')
+      + ((x.title || x.last_task || x.id) + '').slice(0, 36)
+      + ' · ' + (x.n || x.turns || 0) + ' 轮';
     sel.appendChild(opt);
   });
   sel.onchange = function () {
-    if (sel.value) loadSaHistory(sel.value);
+    const v = String(sel.value || '');
+    if (!v) return;
+    const kind = v.indexOf('dsh:') === 0 ? 'dsh' : 'sa';
+    const id = v.slice(kind === 'dsh' ? 4 : 3);
+    if (kind === 'dsh') { resumeDshChat(id).catch(function () {}); }
+    else { loadSaHistory(id); }
   };
   sel.onfocus = function () {
     if (!saHistoryRows) loadSaHistoryOptions();
   };
 }
 
-function loadSaHistoryOptions() {
+async function loadSaHistoryOptions() {
   const sel = $('#sa-history-select');
   if (!sel) return;
   try {
-    const d = dgtfShellFetch('/api/agent/sessions');
+    const d = await api('/api/super_agent/sessions');
     saHistoryRows = (d && d.sessions) || [];
     renderSaHistoryOptions();
   } catch (_) {}
@@ -2572,7 +2580,7 @@ async function loadDgtfAgentSessions() {
   const sel = $('#dgtf-agent-session');
   if (!sel) return;
   try {
-    const d = await api('/api/agent/sessions');
+    const d = await api('/api/super_agent/sessions');
     const rows = (d && d.sessions) || [];
     const current = dgtfAgentSession || (function () {
       try { return localStorage.getItem('dgtf_agent_session') || ''; } catch (_) { return ''; }
@@ -2581,13 +2589,38 @@ async function loadDgtfAgentSessions() {
     rows.forEach(function (x) {
       const opt = document.createElement('option');
       opt.value = x.id;
-      const label = (x.last_task || x.id).slice(0, 60);
-      opt.textContent = label + ' · ' + (x.n || 0) + ' 轮';
+      opt.dataset.kind = x.kind === 'dsh' ? 'dsh' : 'sa';
+      const label = (x.title || x.last_task || x.id || '').slice(0, 54);
+      opt.textContent = (opt.dataset.kind === 'dsh' ? '[DSH] ' : '[SA] ')
+        + label + ' · ' + (x.n || 0) + ' 轮';
       if (x.id === current) opt.selected = true;
       sel.appendChild(opt);
     });
+    sel.onchange = function () {
+      const opt = sel.selectedOptions && sel.selectedOptions[0];
+      if (!opt) return;
+      const kind = opt.dataset.kind || 'sa';
+      const id = sel.value;
+      if (kind === 'dsh') {
+        resumeDshChat(id).catch(function () {});
+        setTimeout(function () {
+          sel.value = dgtfAgentSession || '';
+        }, 0);
+        return;
+      }
+      if (id) {
+        dgtfAgentSession = id;
+        try { localStorage.setItem('dgtf_agent_session', id); } catch (_) {}
+        loadDgtfAgentTrace(id);
+      }
+    };
     if (current) {
       dgtfAgentSession = current;
+      if (!Array.from(sel.options).some(function (o) { return o.value === current; })) {
+        const o = document.createElement('option');
+        o.value = current; o.textContent = current; o.dataset.kind = 'sa';
+        sel.appendChild(o);
+      }
       sel.value = current;
     }
   } catch (_) {}
@@ -5217,15 +5250,31 @@ const DSH_CONV_KEY = 'dgtf_dsh_current_conv';
 function renderDshHistoryOptions() {
   const sel = $('#dsh-history-select');
   if (!sel) return;
+  const rows = saHistoryRows || (dshChats || []).map(function (c) {
+    return {kind: 'dsh', id: c.id, title: c.last_task || c.title,
+            n: c.turns, updated_at: c.updated_at};
+  });
   sel.innerHTML = '<option value="">载入历史会话</option>';
-  (dshChats || []).forEach(function (c) {
+  rows.forEach(function (x) {
     const opt = document.createElement('option');
-    opt.value = c.id;
-    opt.textContent = (c.last_task || c.id || '').slice(0, 38) + ' · ' + (c.turns || 0) + ' 轮';
+    const kind = x.kind === 'sa' ? 'sa' : 'dsh';
+    opt.value = kind + ':' + x.id;
+    opt.textContent = (kind === 'sa' ? '[SA] ' : '[DSH] ')
+      + ((x.title || x.last_task || x.id) + '').slice(0, 36)
+      + ' · ' + (x.n || x.turns || 0) + ' 轮';
     sel.appendChild(opt);
   });
   sel.onchange = function () {
-    if (sel.value) resumeDshChat(sel.value);
+    const v = String(sel.value || '');
+    if (!v) return;
+    const kind = v.indexOf('sa:') === 0 ? 'sa' : 'dsh';
+    const id = v.slice(kind === 'sa' ? 3 : 4);
+    if (kind === 'sa') {
+      if (typeof setDgtfAgentMode === 'function') setDgtfAgentMode(true);
+      loadSaHistory(id);
+    } else {
+      resumeDshChat(id).catch(function () {});
+    }
   };
   sel.onfocus = function () {
     if (sel.options.length <= 1) loadDshChatsSync();
@@ -5235,8 +5284,9 @@ function renderDshHistoryOptions() {
 
 function loadDshChatsSync() {
   try {
-    const d = dgtfShellFetch('/api/dsh/chats');
-    dshChats = (d && d.chats) || [];
+    const d = dgtfShellFetch('/api/super_agent/sessions');
+    saHistoryRows = (d && d.sessions) || saHistoryRows || [];
+    dshChats = saHistoryRows.filter(function (x) { return x.kind === 'dsh'; });
     renderDshHistoryOptions();
   } catch (_) {}
 }
@@ -5244,8 +5294,9 @@ function loadDshChatsSync() {
 
 async function loadDshChats() {
   try {
-    const r = await api('/api/dsh/chats');
-    dshChats = (r && r.chats) || [];
+    const r = await api('/api/super_agent/sessions');
+    saHistoryRows = (r && r.sessions) || saHistoryRows || [];
+    dshChats = saHistoryRows.filter(function (x) { return x.kind === 'dsh'; });
     renderDshHistoryOptions();
   } catch (_) { /* 历史列表失败不影响当前会话 */ }
   updateDshConvBar();
@@ -7959,13 +8010,18 @@ function applyEnvActivity() {
   });
 }
 
+let _activityBusy = false;
 async function loadActivity() {
-  if (document.visibilityState === 'hidden') return;
+  if (_activityBusy || document.visibilityState === 'hidden') return;
+  _activityBusy = true;
   try {
     const r = await api('/api/status/activity');
     lastActivity = (r && r.flags) || {};
     applyEnvActivity();
-  } catch (_) {}
+  } catch (_) {
+  } finally {
+    _activityBusy = false;
+  }
 }
 
 async function loadConfig() {
@@ -10999,8 +11055,8 @@ initDgtfAgentConfig();
   loadConfig();
   setInterval(refreshAgentDshLive, 5000);
   // 侧栏环境信息：4s 轻量刷新；完整配置/演练开关仍 30s 一轮
-  setInterval(refreshEnvInfoFast, 4000);
-  setInterval(loadActivity, 2000);
+  setInterval(refreshEnvInfoFast, 700);
+  setInterval(loadActivity, 700);
   setInterval(refreshV2Panel, 10000);
   loadActivity();
   setInterval(() => { if (document.visibilityState !== 'hidden') loadConfig(); }, 30000);

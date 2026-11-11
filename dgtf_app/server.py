@@ -6835,10 +6835,24 @@ def _product_activity_probe():
     return bool(now <= float(_PRODUCT_ACTIVITY.get("until") or 0))
 
 
+
+_DSH_GUARD_CACHE = {"t": 0.0, "val": None}
+
+
+def _dsh_guard_status_cached():
+    import time as _t
+    now = _t.time()
+    if _DSH_GUARD_CACHE["val"] is not None and now - float(_DSH_GUARD_CACHE["t"] or 0) < 1.0:
+        return _DSH_GUARD_CACHE["val"]
+    val = _dsh_guard_status()
+    _DSH_GUARD_CACHE["t"] = now
+    _DSH_GUARD_CACHE["val"] = val
+    return val
+
 def _sidebar_status_cached():
     import time as _t
     now = _t.time()
-    if _SIDEBAR_CACHE["val"] is not None and now - float(_SIDEBAR_CACHE["t"] or 0) < 2:
+    if _SIDEBAR_CACHE["val"] is not None and now - float(_SIDEBAR_CACHE["t"] or 0) < 0.5:
         return _SIDEBAR_CACHE["val"]
     eng = runner.find_engine()
     dsh = Path(os.getenv("DSH_BIN") or str(Path(os.getenv("LOCALAPPDATA", "")) /
@@ -6853,7 +6867,7 @@ def _sidebar_status_cached():
                    "checks": {"engine_file": bool(eng.is_file()),
                               "dsh_headless": bool(dsh.is_file())}},
         "llm": _sidebar_llm_cached(),
-        "guard": _dsh_guard_status(), "fast": True,
+        "guard": _dsh_guard_status_cached(), "fast": True,
     }
     _SIDEBAR_CACHE["t"] = now; _SIDEBAR_CACHE["val"] = val
     return val
@@ -11152,7 +11166,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 import time as _at
                 _ac = _ACTIVITY_CACHE
-                if _ac.get("val") is not None and _at.time() - float(_ac.get("t") or 0) < 30.0:
+                if _ac.get("val") is not None and _at.time() - float(_ac.get("t") or 0) < 0.8:
                     return self._json(_ac["val"])
                 _ts = runner.list_tasks()
                 _run = [t for t in _ts if str(t.get("status")) in ("running", "queued", "starting", "pending")]
@@ -11472,6 +11486,29 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"sessions": _list_dsh_sessions()})
         if p == "/api/dsh/chats":
             return self._json({"chats": _conv_list_cached(50)})
+        if p == "/api/super_agent/sessions":
+            try:
+                from agent_console import list_sessions as _sa_list_sessions
+                _rows = []
+                for _x in _sa_list_sessions(50):
+                    _rows.append({"kind": "sa", "id": str(_x.get("id") or ""),
+                                  "title": str(_x.get("last_task") or _x.get("id") or ""),
+                                  "n": int(_x.get("n") or 0),
+                                  "updated_at": float(_x.get("updated_at") or 0),
+                                  "preview": str(_x.get("last_final") or "")[:160]})
+                for _c in _conv_list_cached(50):
+                    _ts = float(_c.get("updated_at") or _c.get("created_at") or 0)
+                    if _ts > 1e12:
+                        _ts = _ts / 1000.0
+                    _rows.append({"kind": "dsh", "id": str(_c.get("id") or ""),
+                                  "title": str(_c.get("title") or _c.get("last_task") or _c.get("id") or ""),
+                                  "n": int(_c.get("turns") or 0),
+                                  "updated_at": _ts,
+                                  "running": bool(_c.get("running"))})
+                _rows.sort(key=lambda _r: float(_r.get("updated_at") or 0), reverse=True)
+                return self._json({"ok": True, "sessions": _rows})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/git/status":
             return self._json(_git_status())
         if p == "/api/agent/daemon":
