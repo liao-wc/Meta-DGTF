@@ -2352,3 +2352,31 @@ html[data-theme="light"] .icon-btn:hover{background:rgba(15,23,42,.06)}
 
 html[data-theme="light"] #app-live-status{background:rgba(255,255,255,.94) !important;color:var(--t2) !important;border-color:var(--hair) !important}
 html[data-theme="light"] .tip{background:#FFFFFF;color:#111827;border-color:var(--hair-2)}
+
+html[data-theme="light"] .sheet{
+  background:rgba(247,248,250,.95) !important;
+  --t1:#111827;--t2:#4B5563;--t3:#6B7280;
+  --hair:rgba(15,23,42,.10);--hair-2:rgba(15,23,42,.18);
+  --s1:#FFFFFF;--s2:#F1F3F6;--s3:#E8EBF0;
+  color:#111827;
+}
+html[data-theme="light"] .sheet .grid input,
+html[data-theme="light"] .sheet .grid select,
+html[data-theme="light"] .sheet .sa-field input,
+html[data-theme="light"] .sheet .sa-field select,
+html[data-theme="light"] .sheet .dd-btn,
+html[data-theme="light"] .sheet .ck{background:#FFFFFF !important;color:#111827 !important;border-color:rgba(15,23,42,.18) !important}
+html[data-theme="light"] .sheet .icon-btn{color:#111827;border-color:rgba(15,23,42,.20)}
+html[data-theme="light"] .sheet .icon-btn:hover{background:rgba(15,23,42,.06);color:#111827}
+html[data-theme="light"] .sheet .nav-btn{color:#111827}
+html[data-theme="light"] .sheet .nav-btn:hover{background:rgba(15,23,42,.06)}
+html[data-theme="light"] .sheet .panel,
+html[data-theme="light"] .sheet .advanced{background:rgba(255,255,255,.72);border-color:rgba(15,23,42,.10)}
+html[data-theme="light"] .sheet-actions button.ghost{background:#FFFFFF;color:#111827;border-color:rgba(15,23,42,.18)}
+html[data-theme="light"] .sheet-actions button.ghost:hover{background:rgba(15,23,42,.06);color:#111827}
+html[data-theme="light"] .sheet-desc code{background:rgba(15,23,42,.06);color:#4338CA}
+
+html[data-theme="light"] body.sa-config-open #sheet,
+html[data-theme="light"] body.panel-open #sheet{background:rgba(247,248,250,.96) !important}
+html[data-theme="light"] #sheet .searchbar,
+html[data-theme="light"] #sheet .scroll{background:transparent !important;color:#111827}
