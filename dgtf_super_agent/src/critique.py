@@ -107,9 +107,15 @@ def hint(root, goal):
 def improvement_goal(root):
     c = None
     for _r in reversed(summary(root, 200).get("critiques") or []):
-        if str(_r.get("assessment")) != "success":
-            c = _r
-            break
+        if str(_r.get("assessment")) == "success":
+            continue
+        # 防止自改进任务递归引用自己的失败：只从非“分析失败任务”的
+        # 原始失败里生成下一轮改进目标。
+        _g = str(_r.get("goal") or "").lstrip()
+        if _g.startswith("请分析以下失败任务"):
+            continue
+        c = _r
+        break
     if not c:
         return None
     return ("请分析以下失败任务并给出 3 条可执行改进建议，不要修改代码：\n"
