@@ -5950,36 +5950,10 @@ function saChildName(sid) {
   sid = String(sid || "");
   if (!sid) return "子会话";
   if (sid === String(window.__mainSaSession || "")) return "主会话";
-  const known = window.__saChildNames[sid];
-  if (known) return known;
-  window.__saChildSeq = Number(window.__saChildSeq || 0) + 1;
-  const name = "子" + window.__saChildSeq;
-  window.__saChildNames[sid] = name;
-  _saPersistChildNames();
-  try {
-    api("/api/dsh/session/rename", {method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({session_id: sid, title: name})}).catch(function () {});
-  } catch (_) {}
-  return name;
+  // 名称唯一来源：服务端 app_conversation_state；前端不再生成/改名。
+  return String((window.__saChildNames || {})[sid] || "子会话");
 }
 
-
-async function syncSessionNamesToGui() {
-  const jobs = [];
-  const main = String(window.__mainSaSession || "");
-  if (main) {
-    jobs.push(api("/api/dsh/session/rename", {method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({session_id: main, title: "主会话"})}).catch(function () {}));
-  }
-  sortedChildSessions().forEach(function (c) {
-    jobs.push(api("/api/dsh/session/rename", {method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({session_id: c.sid, title: c.name})}).catch(function () {}));
-  });
-  try { await Promise.allSettled(jobs); } catch (_) {}
-}
 
 function saSessionHeaderLabel(kind, sid) {
   kind = String(kind || "");
@@ -8820,7 +8794,6 @@ function applyServerAppState(d) {
   const st = (d && d.state) || {};
   if (st.main_session_id) {
     window.__mainSaSession = String(st.main_session_id);
-    try { localStorage.setItem("dgtf_main_dsh_session", window.__mainSaSession); } catch (_) {}
   }
   if (Array.isArray(st.children)) {
     const names = {};
@@ -8834,10 +8807,6 @@ function applyServerAppState(d) {
     });
     window.__saChildNames = names;
     window.__saChildSeq = maxIdx;
-    try {
-      localStorage.setItem("dgtf_child_names", JSON.stringify(names));
-      localStorage.setItem("dgtf_child_seq", String(maxIdx));
-    } catch (_) {}
     const arr = st.children.slice().sort(function (a, b) {
       return (Number(a.index) || 0) - (Number(b.index) || 0);
     });
@@ -8903,144 +8872,9 @@ async function pinSaSession(sid) {
   return false;
 }
 
-async function saIdleChildSession() {
-  const main = String(window.__mainSaSession || "");
-  if (!main) return "";
-  try {
-    const d = await api("/api/dsh/child_session?main=" + encodeURIComponent(main));
-    const sid = String((d && d.session_id) || "");
-    if (sid && sid !== main) {
-      window.__childSaSession = sid;
-      return sid;
-    }
-  } catch (_) {}
-  return "";
-}
-
-async function chooseSaEntrySession() {
-  const main = String(window.__mainSaSession || "");
-  let child = String(window.__childSaSession || "");
-  if (!child) child = await saIdleChildSession();
-  const running = await saRunningSet();
-  if (window.__saPreferMain) {
-    if (main && !running.has(main)) return main;
-    if (child && !running.has(child)) return child;
-    return main || child || null;
-  }
-  if (child && !running.has(child)) return child;
-  if (main && !running.has(main)) return main;
-  return main || child || null;
-}
-
-
-async function choosePrioritySession() {
-  const main = String(window.__mainSaSession || "");
-  let child = String(window.__childSaSession || "");
-  if (!child) child = await saIdleChildSession();
-  const running = await saRunningSet();
-  if (main && !running.has(main)) return {sid: main, kind: "main"};
-  if (child && !running.has(child)) return {sid: child, kind: "child"};
-  return null; // 主/子都在运行或不存在 → 新建
-}
-
-
 window.__saPendingEntry = null;
 window.__saPendingPromise = null;
 window.__saPendingMode = "";
-
-function saKindOf(sid) {
-  sid = String(sid || "");
-  if (sid && sid === String(window.__mainSaSession || "")) return "main";
-  if (sid && sid === String(window.__childSaSession || "")) return "child";
-  return "";
-}
-
-
-function sortedChildSessions() {
-  const main = String(window.__mainSaSession || "");
-  const names = window.__saChildNames || {};
-  if (main && Object.prototype.hasOwnProperty.call(names, main)) {
-    delete names[main];
-    _saPersistChildNames();
-  }
-  return Object.keys(names).map(function (sid) {
-    const name = String(names[sid] || "");
-    const idx = Number(String(name).replace(/\D/g, "")) || 0;
-    // 子1/子2 优先级再次互换：子1 先，子2 后，子3 起按编号。
-    const rank = idx === 1 ? 10 : (idx === 2 ? 20 : idx * 10);
-    return {sid: sid, name: name, idx: idx, rank: rank};
-  }).sort(function (a, b) { return (a.rank - b.rank) || (a.idx - b.idx); });
-}
-
-async function pickNextSession(mode) {
-  const main = String(window.__mainSaSession || "");
-  const children = sortedChildSessions();
-  const running = await saRunningSet();
-  const cur = String(window.__saCurrentSid || "");
-  const curKind = String(window.__saSelectedKind || saKindOf(cur));
-
-  if (mode === "complete") {
-    // 完成后进入：空闲主 → 空闲子1 → 空闲子2 → 以此类推。
-    if (main && !running.has(main)) return {sid: main, kind: "main"};
-    for (let i = 0; i < children.length; i++) {
-      const c = children[i];
-      if (!running.has(c.sid)) return {sid: c.sid, kind: "child", name: c.name};
-    }
-    return null;
-  }
-
-  if (curKind === "main") {
-    // 当前主会话：空闲子1 → 子2 → 子3…
-    for (let i = 0; i < children.length; i++) {
-      const c = children[i];
-      if (!running.has(c.sid)) {
-        return {sid: c.sid, kind: "child", name: c.name};
-      }
-    }
-    return null;
-  }
-
-  // 当前子会话（含子1/子2/子3）：空闲主 → 空闲子1 → 空闲子2 → 以此类推。
-  if (main && !running.has(main)) return {sid: main, kind: "main"};
-  for (let i = 0; i < children.length; i++) {
-    const c = children[i];
-    if (!running.has(c.sid)) return {sid: c.sid, kind: "child", name: c.name};
-  }
-  return null;
-}
-
-async function createNewCurrentSession(title) {
-  const r = await newDshCurrentConversation(title || '新对话',
-    {silent: true, newSession: true, forceNew: true});
-  const conv = (r && r.conversation) || {};
-  const sid = String(conv.session_id || '');
-  if (!sid) throw new Error('新会话创建失败');
-  let kind = 'child';
-  if (!window.__mainSaSession) {
-    window.__mainSaSession = sid;
-    try { localStorage.setItem("dgtf_main_dsh_session", sid); } catch (_) {}
-    kind = 'main';
-  } else if (sid === window.__mainSaSession) {
-    kind = 'main';
-  } else {
-    window.__childSaSession = sid;
-    kind = 'child';
-  }
-  window.__saCurrentSid = sid;
-  if (kind === 'child') saChildName(sid);
-  await pinSaSession(sid);
-  return {sid: sid, kind: kind, title: String(conv.title || title || '新对话')};
-}
-
-async function prepareNewChatTarget(token) {
-  const pick = await pickNextSession('newchat');
-  if (pick) {
-    await pinSaSession(pick.sid);
-    return pick;
-  }
-  return await createNewCurrentSession('新对话');
-}
-
 
 async function resolvePendingEntryServer() {
   try {
@@ -9055,25 +8889,6 @@ async function resolvePendingEntryServer() {
   } catch (_) {
     return null;
   }
-}
-
-async function resolvePendingEntry() {
-  if (window.__saPendingPromise) {
-    try { await window.__saPendingPromise; } catch (_) {}
-  }
-  let pick = window.__saPendingEntry;
-  if (!pick && window.__saPendingMode === 'complete') {
-    pick = await pickNextSession('complete');
-    if (pick) await pinSaSession(pick.sid);
-    else pick = await createNewCurrentSession('新对话');
-  }
-  if (pick) {
-    window.__saPendingEntry = null;
-    window.__saPendingMode = '';
-    window.__saCurrentSid = pick.sid;
-    window.__saSelectedKind = pick.kind || saKindOf(pick.sid);
-  }
-  return pick;
 }
 
 async function finishSaConversationHome() {
@@ -12005,15 +11820,8 @@ initDgtfAgentConfig();
           window.__mainSaSession = d.session_id;
           try { localStorage.setItem("dgtf_main_dsh_session", d.session_id); } catch (_) {}
         }
-        if (!window.__childSaSession) {
-          saIdleChildSession().then(function () {
-            if (window.__childSaSession) saChildName(window.__childSaSession);
-            syncSessionNamesToGui();
-          });
-        } else {
-          saChildName(window.__childSaSession);
-          syncSessionNamesToGui();
-        }
+        // 主/子会话、命名、pending 全部由服务端状态机加载。
+        loadServerAppState();
       }).catch(function () {});
     } catch (_) {}
   }, 900);
