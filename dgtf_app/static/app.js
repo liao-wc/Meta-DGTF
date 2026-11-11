@@ -1778,14 +1778,16 @@ async function loadDgtfAgentProposals() {
 let goalExecAutoShown = false;
 
 async function maybeAutoShowGoalExecution() {
-  if (goalExecAutoShown) return;
+  if (goalExecTimer) return;
   if (typeof dshMode !== 'undefined' && dshMode) return;
   if (typeof dgtfAgentBusy !== 'undefined' && dgtfAgentBusy) return;
   if (typeof agentTaskMode !== 'undefined' && agentTaskMode) return;
   try {
     const r = await api('/api/agent/goal/execution');
     const m = (r && r.mission) || null;
-    if (!m || !(m.status === 'queued' || m.status === 'running')) return;
+    if (!m || !(m.status === 'queued' || m.status === 'running'
+        || (m.status === 'done' && m.result))) return;
+    if (goalExecAutoShown && m.status === 'done') return;
     goalExecAutoShown = true;
     await openGoalExecutionConversation();
   } catch (e) {}
@@ -1836,6 +1838,7 @@ setInterval(function () {
   try {
     if (Date.now() - __dgtfIdleAt < 30000) return;
     if (typeof dshMode !== 'undefined' && dshMode) return;
+    if (goalExecTimer) return;
     const q = document.querySelector('#question');
     if (q && (document.activeElement === q || String(q.value || '').trim())) return;
     const log = (document.querySelector('#runlog-body') || {}).innerText || '';

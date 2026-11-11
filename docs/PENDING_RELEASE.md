@@ -36,3 +36,4 @@
 - 目标 active 自动创建执行 mission；修复 mission 存储并发写失败
 - /目标 在 Super Agent 对话视图实时显示目标任务步骤与结果
 - App 首屏自动显示运行中的目标执行 Super Agent 会话
+- 目标执行中保持 Super Agent 对话实时视图，阻止空闲切 DSH；静态缓存串更新
