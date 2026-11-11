@@ -2709,8 +2709,6 @@ html[data-theme="native"] .drawer-foot{
 }
 html[data-theme="native"] .env,
 html[data-theme="native"] .env *{color:#2563EB !important}
-html[data-theme="native"] .env .env-dot,
-html[data-theme="native"] .env .dot{background:#2563EB !important}
 html[data-theme="native"] .version-hint{color:#2563EB !important}
 /* 侧边栏状态信息：只隐藏数值，保留标签 */
 html[data-theme="native"] #env-info .env-v{display:none !important}
