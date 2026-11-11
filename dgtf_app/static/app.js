@@ -1668,7 +1668,7 @@ function renderSaHistoryOptions() {
   const rows = saHistoryRows;
   sel.innerHTML = '<option value="">载入历史会话</option>'
     + (window.__mainSaSession ? '<option value="__main_live__">主会话（实时）</option>' : '')
-    + (window.__childSaSession ? '<option value="__child_live__">子会话（实时）</option>' : '')
+    + (window.__childSaSession ? ('<option value="__child_live__">' + esc(saChildName(window.__childSaSession)) + '（实时）</option>') : '')
     + '<option value="__live__">当前会话（实时）</option>';
   (rows || []).forEach(function (x) {
     const opt = document.createElement('option');
@@ -1688,7 +1688,8 @@ function renderSaHistoryOptions() {
       return;
     }
     if (v === '__child_live__') {
-      switchSaSessionLive(window.__childSaSession, 'child', '子会话（实时）');
+      switchSaSessionLive(window.__childSaSession, 'child',
+        saSessionHeaderLabel('child', window.__childSaSession));
       return;
     }
     const kind = v.indexOf('dsh:') === 0 ? 'dsh' : 'sa';
@@ -4670,9 +4671,9 @@ async function loadSaDshTranscript(historyLimit) {
     // 切换主/子会话后，标题与状态必须跟当前 pin 会话一致，不能沿用上一会话的头部。
     try {
       const _kind = String(window.__saSelectedKind || "");
+      const _sidNow = String(window.__saCurrentSid || d.session_id || '');
       const _q = document.getElementById('rl-question');
-      if (_q) _q.textContent = _kind === 'main' ? '主会话（实时）'
-        : (_kind === 'child' ? '子会话（实时）' : '当前会话（实时）');
+      if (_q) _q.textContent = saSessionHeaderLabel(_kind, _sidNow);
       const _m = document.getElementById('rl-meta');
       if (_m) {
         const _st = d.running ? '运行中' : '已结束';
@@ -5415,7 +5416,7 @@ function switchSaSessionLive(sid, kind, label) {
     _saRenderedSeq = 0; _saRenderedIdx = -1; _saFinalShownSeq = 0;
     window.__lastDshEvKey = null;
     const _q = document.getElementById('rl-question');
-    if (_q) _q.textContent = label || '当前会话（实时）';
+    if (_q) _q.textContent = label || saSessionHeaderLabel(kind, sid);
     const _m = document.getElementById('rl-meta');
     if (_m) _m.textContent = '实时会话';
     if (!dgtfAgentMode && typeof setDgtfAgentMode === 'function') setDgtfAgentMode(true);
@@ -5440,8 +5441,7 @@ function returnToLiveSa() {
   window.__saSelectedKind = _sid && _sid === window.__mainSaSession ? 'main'
     : (_sid && _sid === window.__childSaSession ? 'child' : '');
   const _q = document.getElementById('rl-question');
-  if (_q) _q.textContent = window.__saSelectedKind === 'main' ? '主会话（实时）'
-    : (window.__saSelectedKind === 'child' ? '子会话（实时）' : '当前会话（实时）');
+  if (_q) _q.textContent = saSessionHeaderLabel(window.__saSelectedKind, _sid);
   const _m = document.getElementById('rl-meta');
   if (_m) _m.textContent = '实时会话';
   if (!dgtfAgentMode && typeof setDgtfAgentMode === 'function') setDgtfAgentMode(true);
@@ -5904,6 +5904,42 @@ window.__saCurrentSid = window.__saCurrentSid || null;
 window.__mainSaSession = window.__mainSaSession || (function () {
   try { return localStorage.getItem("dgtf_main_dsh_session") || ""; } catch (_) { return ""; }
 })();
+window.__saChildNames = (function () {
+  try { return JSON.parse(localStorage.getItem("dgtf_child_names") || "{}") || {}; }
+  catch (_) { return {}; }
+})();
+window.__saChildSeq = (function () {
+  try { return Number(localStorage.getItem("dgtf_child_seq") || 0) || 0; }
+  catch (_) { return 0; }
+})();
+
+function _saPersistChildNames() {
+  try { localStorage.setItem("dgtf_child_names", JSON.stringify(window.__saChildNames)); } catch (_) {}
+  try { localStorage.setItem("dgtf_child_seq", String(window.__saChildSeq || 0)); } catch (_) {}
+}
+
+function saChildName(sid) {
+  sid = String(sid || "");
+  if (!sid) return "子会话";
+  const known = window.__saChildNames[sid];
+  if (known) return known;
+  window.__saChildSeq = Number(window.__saChildSeq || 0) + 1;
+  const name = "子" + window.__saChildSeq;
+  window.__saChildNames[sid] = name;
+  _saPersistChildNames();
+  return name;
+}
+
+function saSessionHeaderLabel(kind, sid) {
+  kind = String(kind || "");
+  sid = String(sid || "");
+  if (kind === "main" || (!kind && sid && sid === String(window.__mainSaSession || "")))
+    return "主会话（实时）";
+  if (kind === "child" || (!kind && sid && sid === String(window.__childSaSession || "")))
+    return saChildName(sid) + "（实时）";
+  return "当前会话（实时）";
+}
+
 
 let _saFinalShownSeq = 0;
 function ensureFinalAssistantVisible(evs) {
@@ -6505,8 +6541,7 @@ async function startRun() {
         _saRenderedSeq = 0; _saRenderedIdx = -1; _saFinalShownSeq = 0;
         window.__lastDshEvKey = null;
         const _q = document.getElementById('rl-question');
-        if (_q) _q.textContent = _pending.kind === 'main' ? '主会话（实时）'
-          : (_pending.kind === 'child' ? '子会话（实时）' : '当前会话（实时）');
+        if (_q) _q.textContent = saSessionHeaderLabel(_pending.kind, _pending.sid);
         const _m = document.getElementById('rl-meta');
         if (_m) _m.textContent = '实时会话';
         if (!dgtfAgentMode && typeof setDgtfAgentMode === 'function') setDgtfAgentMode(true);
@@ -8845,6 +8880,7 @@ async function createNewCurrentSession(title) {
     kind = 'child';
   }
   window.__saCurrentSid = sid;
+  if (kind === 'child') saChildName(sid);
   await pinSaSession(sid);
   return {sid: sid, kind: kind, title: String(conv.title || title || '新对话')};
 }
@@ -11796,7 +11832,13 @@ initDgtfAgentConfig();
           window.__mainSaSession = d.session_id;
           try { localStorage.setItem("dgtf_main_dsh_session", d.session_id); } catch (_) {}
         }
-        if (!window.__childSaSession) saIdleChildSession();
+        if (!window.__childSaSession) {
+          saIdleChildSession().then(function () {
+            if (window.__childSaSession) saChildName(window.__childSaSession);
+          });
+        } else {
+          saChildName(window.__childSaSession);
+        }
       }).catch(function () {});
     } catch (_) {}
   }, 900);
