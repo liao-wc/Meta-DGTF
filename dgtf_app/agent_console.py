@@ -2054,6 +2054,7 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = "", 
     env["PYTHONIOENCODING"] = "utf-8"
     proc = None
     final_text = ""
+    final_executed = []
     trace_events = []
     saw_done = False
     run_ok = False
@@ -2082,6 +2083,7 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = "", 
                 trace_events = trace_events[-800:]
             if ev.get("type") == "final":
                 final_text = str(ev.get("text") or "")
+                final_executed = list(ev.get("executed") or [])
             if ev.get("type") == "done":
                 saw_done = True
                 run_ok = bool(ev.get("ok"))
@@ -2131,6 +2133,21 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = "", 
             history.append({"task": task, "final": final_text,
                             "ts": time.time(), "session_id": sid})
             save_session(sid, history)
+            try:
+                _steps = [{"title": "route", "status": "done",
+                           "detail": "route=" + str(_x)}
+                          for _x in final_executed[:8]] or [
+                    {"title": "route", "status": "done", "detail": "route=answer"}]
+                _m = {"id": rid, "goal": task,
+                      "status": "done" if run_ok else "failed",
+                      "attempts": 1, "steps": _steps}
+                if run_ok:
+                    from dgtf_super_agent.src.sa_eml import observe as _sa_obs
+                    _sa_obs(ROOT, _m)
+                    from dgtf_super_agent.src.self_learning import record as _sl_rec
+                    _sl_rec(ROOT, _m)
+            except Exception:  # noqa: BLE001
+                pass
 
 
 def run_team(question: str, backend: str = "dry", rounds: int = 1,

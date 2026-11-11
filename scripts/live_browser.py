@@ -2,6 +2,8 @@
 """Client for the fixed visible App browser (port 9223)."""
 import json
 import sys
+import time
+import urllib.error
 import urllib.request
 
 BASE = "http://127.0.0.1:9223"
@@ -9,15 +11,26 @@ BASE = "http://127.0.0.1:9223"
 
 def call(path, data=None, timeout=60):
     body = json.dumps(data or {}, ensure_ascii=False).encode("utf-8")
-    req = urllib.request.Request(BASE + path, data=body,
-                                 headers={"Content-Type": "application/json"},
-                                 method="POST")
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            return json.loads(r.read().decode("utf-8", "replace"))
-    except Exception:
-        with urllib.request.urlopen(BASE + path, timeout=timeout) as r:
-            return json.loads(r.read().decode("utf-8", "replace"))
+    last = None
+    for _ in range(6):
+        req = urllib.request.Request(BASE + path, data=body,
+                                     headers={"Content-Type": "application/json"},
+                                     method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return json.loads(r.read().decode("utf-8", "replace"))
+        except urllib.error.HTTPError as exc:
+            last = exc
+            if exc.code >= 500:
+                time.sleep(1)
+                continue
+            raise
+        except Exception as exc:
+            last = exc
+            time.sleep(1)
+    if last is not None:
+        raise last
+    raise RuntimeError("browser_call_failed")
 
 
 def status():
