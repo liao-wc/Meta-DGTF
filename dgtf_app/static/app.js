@@ -4837,13 +4837,17 @@ function insertSaUserBubble(text) {
     '<div class="sa-msg sa-user"><div class="sa-bubble">' + esc(String(text || "")) + '</div></div>');
   const rows = body.querySelectorAll('.sa-msg.sa-user');
   const bubble = rows.length ? rows[rows.length - 1] : null;
-  /* 自己发消息：立刻追到自己的气泡，不沿用“看历史不跳底”的规则。 */
+  /* 自己发消息：先同步追到气泡，保证后续飞行特效拿到的落点是最终位置。 */
+  body.scrollTop = body.scrollHeight;
+  if (bubble && bubble.scrollIntoView) {
+    bubble.scrollIntoView({block: 'end', behavior: 'auto'});
+  }
+  logFollow = true;
   requestAnimationFrame(function () {
     if (bubble && bubble.scrollIntoView) {
       bubble.scrollIntoView({block: 'end', behavior: 'auto'});
     }
     body.scrollTop = body.scrollHeight;
-    logFollow = true;
   });
   return bubble;
 }
