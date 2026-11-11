@@ -81,10 +81,19 @@ try:
     except Exception as exc:
         mark("gray_switch_ui", False, str(exc)[:300])
 
+    # generate an improvement task through the visible UI
+    try:
+        d.execute_script("document.querySelector('#dgtf-agent-self-improve-run').click()")
+        time.sleep(4)
+        _cit = d.find_element(By.ID, "dgtf-agent-critique-list").text
+        mark("self_improve_ui", ("已生成改进任务" in _cit), _cit[:200])
+    except Exception as exc:
+        mark("self_improve_ui", False, str(exc)[:300])
+
     # submit a live mission through the real UI
     d.execute_script("""
       const g=document.querySelector('#dgtf-agent-mission-goal');
-      if(g) g.value='计算500+500';
+      if(g) g.value='计算600+600';
       const b=document.querySelector('#dgtf-agent-mission-run');
       if(b) b.click();
     """)
@@ -94,9 +103,9 @@ try:
     while time.time() < deadline:
         time.sleep(2)
         last = d.find_element(By.ID, "dgtf-agent-mission-list").text
-        if "500 + 500 = 1000" in last and "done" in last:
+        if "600 + 600 = 1200" in last and "done" in last:
             break
-    mark("ui_mission", ("500 + 500 = 1000" in last), last[:500])
+    mark("ui_mission", ("600 + 600 = 1200" in last), last[:500])
 
     try:
         d.execute_script(

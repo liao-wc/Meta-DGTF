@@ -1774,6 +1774,30 @@ async function loadDgtfAgentProposals() {
   } catch (e) { box.textContent = '读取失败：' + e.message; }
 }
 
+async function runDgtfAgentSelfImprove() {
+  try {
+    const r = await api('/api/agent/self_improve', {method:'POST',
+      headers:{'Content-Type':'application/json'}, body:'{}'});
+    if (!r || !r.ok) { alert('生成失败：' + ((r && r.error) || 'unknown')); return; }
+    await loadDgtfAgentMissions();
+    await loadDgtfAgentCritiques();
+    const box = $('#dgtf-agent-critique-list');
+    if (box) box.textContent = '已生成改进任务：' + ((r.mission || {}).id || '');
+  } catch (e) { alert('生成失败：' + e.message); }
+}
+
+async function resolveLatestProposal() {
+  try {
+    const r = await api('/api/agent/proposals');
+    const opens = (r.proposals || []).filter(x => x.status === 'open');
+    if (!opens.length) { alert('没有 open 提案'); return; }
+    const pid = opens[opens.length - 1].id;
+    await api('/api/agent/proposals/' + encodeURIComponent(pid) + '/resolve',
+      {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+    await loadDgtfAgentProposals();
+  } catch (e) { alert('解析失败：' + e.message); }
+}
+
 async function loadDgtfAgentCritiques() {
   const box = $('#dgtf-agent-critique-list');
   if (!box) return;
@@ -3061,6 +3085,10 @@ function initDgtfAgentConfig() {
   if (pref) pref.addEventListener('click', loadDgtfAgentProposals);
   const cref = $('#dgtf-agent-critique-refresh');
   if (cref) cref.addEventListener('click', loadDgtfAgentCritiques);
+  const sir = $('#dgtf-agent-self-improve-run');
+  if (sir) sir.addEventListener('click', runDgtfAgentSelfImprove);
+  const pres = $('#dgtf-agent-proposal-resolve');
+  if (pres) pres.addEventListener('click', resolveLatestProposal);
   const kref = $('#dgtf-agent-sa-skills-refresh');
   if (kref) kref.addEventListener('click', loadDgtfAgentSaSkills);
   const sref = $('#dgtf-agent-saeml-refresh');

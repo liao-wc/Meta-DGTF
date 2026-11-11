@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ts": "2026-11-11T12:33:12",
+ "ts": "2026-11-11T12:34:54",
  "steps": [
   {
    "name": "panels_loaded",
@@ -10,22 +10,22 @@
   {
    "name": "sa_eml",
    "ok": true,
-   "detail": "样本：33（真实 30，合成 3），模式：shadow，active 一致：2/2，shadow 观察：18\narithmetic：18/19，平均尝试 1\ngeneral：8/9，平均尝试 1\nfile：2/2，平均尝试 1\nshadow：可优先尝试路由 state（18）\nshadow：可优先尝试路由 agent_loop（3）\nshadow：可优先尝试路由 state（5）\n晋升候选：ari"
+   "detail": "样本：34（真实 31，合成 3），模式：shadow，active 一致：2/2，shadow 观察：19\narithmetic：19/20，平均尝试 1\ngeneral：8/9，平均尝试 1\nfile：2/2，平均尝试 1\nshadow：可优先尝试路由 state（19）\nshadow：可优先尝试路由 agent_loop（3）\nshadow：可优先尝试路由 state（5）\n晋升候选：ari"
   },
   {
    "name": "sa_eml_metric_split",
    "ok": true,
-   "detail": "样本：33（真实 30，合成 3），模式：shadow，active 一致：2/2，shadow 观察：18\narithmetic：18/19，平均尝试 1\ngeneral：8/9，平均尝试 1\nfile：2/2，平均尝试 1\nshadow：可优先尝试路由 state（18）\nshadow：可优先尝试路由 agent_loop（3）\nshadow：可优先尝试路由 state（5）\n晋升候选：ari"
+   "detail": "样本：34（真实 31，合成 3），模式：shadow，active 一致：2/2，shadow 观察：19\narithmetic：19/20，平均尝试 1\ngeneral：8/9，平均尝试 1\nfile：2/2，平均尝试 1\nshadow：可优先尝试路由 state（19）\nshadow：可优先尝试路由 agent_loop（3）\nshadow：可优先尝试路由 state（5）\n晋升候选：ari"
   },
   {
    "name": "skills",
    "ok": true,
-   "detail": "技能数：13\narithmetic ×1：critique_hint / 计算400+400\narithmetic ×1：critique_hint / 计算300+300\narithmetic ×1：critique_hint / 计算200+200\narithmetic ×3：critique_hint / 计算100+100\nfile ×1：帮我完成一个多步任务：检查当前工作区顶层文件数并总"
+   "detail": "技能数：14\narithmetic ×1：critique_hint / 计算500+500\narithmetic ×1：critique_hint / 计算400+400\narithmetic ×1：critique_hint / 计算300+300\narithmetic ×1：critique_hint / 计算200+200\narithmetic ×3：critique_hint / 计算1"
   },
   {
    "name": "critique",
    "ok": true,
-   "detail": "总数：20\nsuccess:19 / verification_failed:1\n将本次成功路径写入技能库，供相似任务复用 ×19\n检查验收条件；优先补全缺失证据，其次调整阶段产出 ×1"
+   "detail": "总数：21\nsuccess:20 / verification_failed:1\n将本次成功路径写入技能库，供相似任务复用 ×20\n检查验收条件；优先补全缺失证据，其次调整阶段产出 ×1"
   },
   {
    "name": "proposals",
@@ -35,17 +35,22 @@
   {
    "name": "gray_active_ui",
    "ok": true,
-   "detail": "样本：33（真实 30，合成 3），模式：active，active 一致：2/2，shadow 观察：18\narithmetic：18/19，平均尝试 1\ngeneral：8/9，平均尝试 1\nfile：2/2，平均尝试 1\nshadow：可优先尝试路由 state（18）\nshadow：可优先尝试路由 agent_loop（3）\nshadow：可优先尝试"
+   "detail": "样本：34（真实 31，合成 3），模式：active，active 一致：2/2，shadow 观察：19\narithmetic：19/20，平均尝试 1\ngeneral：8/9，平均尝试 1\nfile：2/2，平均尝试 1\nshadow：可优先尝试路由 state（19）\nshadow：可优先尝试路由 agent_loop（3）\nshadow：可优先尝试"
   },
   {
    "name": "gray_rollback_ui",
    "ok": true,
-   "detail": "样本：33（真实 30，合成 3），模式：shadow，active 一致：2/2，shadow 观察：18\narithmetic：18/19，平均尝试 1\ngeneral：8/9，平均尝试 1\nfile：2/2，平均尝试 1\nshadow：可优先尝试路由 state（18）\nshadow：可优先尝试路由 agent_loop（3）\nshadow：可优先尝试"
+   "detail": "样本：34（真实 31，合成 3），模式：shadow，active 一致：2/2，shadow 观察：19\narithmetic：19/20，平均尝试 1\ngeneral：8/9，平均尝试 1\nfile：2/2，平均尝试 1\nshadow：可优先尝试路由 state（19）\nshadow：可优先尝试路由 agent_loop（3）\nshadow：可优先尝试"
+  },
+  {
+   "name": "self_improve_ui",
+   "ok": true,
+   "detail": "已生成改进任务：mission-0ad2986f8c"
   },
   {
    "name": "ui_mission",
    "ok": true,
-   "detail": "mission-d61455c0 · done\n计算500+500\n计算500+500 → 500 + 500 = 1000\nmission-447ea7c9 · done\n计算400+400\n计算400+400 → 400 + 400 = 800\nmission-130854ce · done\n计算300+300\n计算300+300 → 300 + 300 = 600\nmission-3ceca848 · done\n计算200+200\n计算200+200 → 200 + 200 = 400\nmission-c863a05e · done\n计算100+100\n计算100+100 → 100 + 100 = 200\nmission-7a5df6c1 · done\n计算100+100\n计算100+100 → 100 + 100 = 200\nmission-aff1b7ee · done\n计算100+100\n计算100+100 → 100 + 100 = 200\nmission-69614a05 · done\n帮我完成一个多步任务：检查当前工作区顶层文件数并总结\n帮我完成一个多步任务：检查当"
+   "detail": "mission-5d70e67d · done\n计算600+600\n计算600+600 → 600 + 600 = 1200\nmission-0ad2986f · done\n请分析以下失败任务并给出 3 条可执行改进建议，不要修改代码： 失败目标：先计算1+1 失败评估：verification_failed 错误：verify_m\n请分析以下失败任务并给出 3 条可执行改进建议，不要修改代码： 失败目标：先计算1+1 失败评估：verification_failed 错误：verify_missing:NO_CRIT_XYZ 已有建议：检查验收条件；优先补全缺失证据，\nmission-d61455c0 · done\n计算500+500\n计算500+500 → 500 + 500 = 1000\nmission-447ea7c9 · done\n计算400+400\n计算400+400 → 400 + 400 = 800\nmission-130854ce · done\n计算300+300\n计算300+300 → 300 + 300 = 600\nmission-3ceca848 · done\n"
   },
   {
    "name": "ready",
