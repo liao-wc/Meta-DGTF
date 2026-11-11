@@ -90,3 +90,15 @@ def summary(root, limit=20):
     return {"ok": True, "n": len(rows),
             "assessments": assessments, "lessons": lessons,
             "critiques": rows[-max(1, int(limit or 20)):]}
+
+
+def hint(root, goal):
+    from .self_learning import category as _cat
+    cat = _cat(goal)
+    for r in reversed(summary(root, 200).get("critiques") or []):
+        if _cat(r.get("goal")) != cat:
+            continue
+        if str(r.get("assessment")) == "success":
+            continue
+        return r
+    return None

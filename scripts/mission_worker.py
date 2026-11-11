@@ -131,6 +131,7 @@ def main():
         out.mkdir(parents=True, exist_ok=True)
         _sa_pref = ""
         _skill_ctx = ""
+        _crit_ctx = ""
         try:
             from dgtf_super_agent.src.sa_eml import (recommend as _sa_rec,
                                                      get_mode as _sa_mode,
@@ -173,6 +174,11 @@ def main():
             pass
         events = []
         try:
+            from dgtf_super_agent.src.self_learning import category as _ctx_cat
+            _ctx_category = _ctx_cat(row.get("goal"))
+        except Exception:
+            _ctx_category = "general"
+        try:
             from dgtf_super_agent.src.skill_library import retrieve as _skill_get
             _skills = _skill_get(ROOT, row.get("goal"), 2)
             if _skills:
@@ -180,11 +186,24 @@ def main():
                 add_step(ROOT, mid, "skill_hint", "done",
                          "id=%s steps=%s" % (_sk.get("id"),
                                              " / ".join((_sk.get("steps") or [])[:4])))
-                _skill_ctx = ("可参考历史成功经验："
-                              + "；".join((_sk.get("steps") or [])[:5])
-                              + "\n\n")
+                if _ctx_category not in ("arithmetic",):
+                    _skill_ctx = ("可参考历史成功经验："
+                                  + "；".join((_sk.get("steps") or [])[:5])
+                                  + "\n\n")
         except Exception:
             _skills = []
+        try:
+            from dgtf_super_agent.src.critique import hint as _crit_hint
+            _ch = _crit_hint(ROOT, row.get("goal"))
+            if _ch:
+                _na = str(_ch.get("next_action") or "")
+                add_step(ROOT, mid, "critique_hint", "done",
+                         "assessment=%s next=%s"
+                         % (_ch.get("assessment"), _na[:160]))
+                if _na and _ctx_category not in ("arithmetic",):
+                    _crit_ctx = ("历史 Critique 建议：" + _na + "\n\n")
+        except Exception:
+            pass
         try:
             steps = plan_steps(row["goal"])
             done = list(row.get("progress") or [])
@@ -197,8 +216,8 @@ def main():
                 if done:
                     _task = ("当前子任务：" + _step
                              + "\n\n前序结果：\n" + "\n".join(done))
-                elif _skill_ctx:
-                    _task = _skill_ctx + "当前子任务：" + _step
+                elif _skill_ctx or _crit_ctx:
+                    _task = _crit_ctx + _skill_ctx + "当前子任务：" + _step
                 _ev = []
                 _snap = run_route_kernel(
                     _task, ROOT, out, mode="state",
