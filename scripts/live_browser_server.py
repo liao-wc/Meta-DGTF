@@ -26,6 +26,10 @@ driver = webdriver.Edge(options=opts)
 driver.get(URL)
 WebDriverWait(driver, 30).until(
     lambda d: d.find_elements(By.ID, "pill-dgtf-agent"))
+try:
+    driver.fullscreen_window()
+except Exception:
+    pass
 
 
 class Handler(BaseHTTPRequestHandler):
