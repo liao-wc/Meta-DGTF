@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.70-ux11">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.70-ux11">
-<link rel="stylesheet" href="/static/style.css?v=2.10.70-ux11">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.70-ux12">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.70-ux12">
+<link rel="stylesheet" href="/static/style.css?v=2.10.70-ux12">
 </head>
 <body class="stage-empty">
 <div id="app-live-status" style="position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9999;font-size:11px;color:var(--t3);background:rgba(20,20,24,.72);border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:4px 12px;pointer-events:none;white-space:nowrap">Super Agent 状态：载入中…</div>
@@ -478,6 +478,20 @@
           <input type="checkbox" id="dgtf-agent-dsh-take-super">
           <span>由 DSH 接管 Super Agent</span>
         </label>
+        <div style="border:1px solid var(--hair);border-radius:9px;padding:8px;margin:0 0 10px">
+          <div style="font-size:11px;color:var(--t2);margin-bottom:6px">DSH 配置（由 Super Agent 管理）</div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;font-size:10.5px;color:var(--t3)">
+            <select id="dgtf-agent-sa-dsh-model" class="pill"><option value="deepseek-flash">Flash</option><option value="deepseek-reasoner">Reasoner</option></select>
+            <select id="dgtf-agent-sa-dsh-effort" class="pill"><option value="default">默认推理</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="max">Max</option></select>
+            <select id="dgtf-agent-sa-dsh-network" class="pill"><option value="0">联网关</option><option value="1">联网授权</option></select>
+            <select id="dgtf-agent-sa-dsh-perm" class="pill"><option value="read-only">只读</option><option value="workspace-write">读写</option><option value="danger-full-access">完全访问</option><option value="auto">自动审查</option></select>
+            <input id="dgtf-agent-sa-dsh-interval" type="number" min="1" max="1440" value="10" style="width:52px;background:transparent;border:1px solid var(--hair);color:var(--t2);border-radius:4px;padding:1px 3px">
+            <span>分钟/轮</span>
+            <button id="dgtf-agent-sa-dsh-save" class="ghost" style="font-size:10.5px;padding:1px 6px">保存 DSH 配置</button>
+            <span id="dgtf-agent-sa-dsh-msg"></span>
+          </div>
+        </div>
+
         <div id="dgtf-agent-goal-budget" style="font-size:10.5px;color:var(--t3);margin:-4px 0 4px"></div>
         <div style="display:flex;align-items:center;gap:6px;margin:0 0 8px;font-size:10.5px;color:var(--t3)">
           <span id="dgtf-agent-code-gate">代码门：载入中</span>
@@ -900,6 +914,6 @@
 
 
 
-<script src="/static/app.js?v=2.10.70-ux11"></script>
+<script src="/static/app.js?v=2.10.70-ux12"></script>
 </body>
 </html>

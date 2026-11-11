@@ -1990,6 +1990,49 @@ async function deleteGoalBar() {
   await saveGoalBar({delete: true});
 }
 
+async function loadSaDshConfig() {
+  try {
+    const r = await api('/api/dsh/config');
+    const c = (r && r.config) || {};
+    const set = function (sel, v) { const el = $(sel); if (el && v != null) el.value = String(v); };
+    set('#dgtf-agent-sa-dsh-model', c.model);
+    set('#dgtf-agent-sa-dsh-effort', c.effort);
+    set('#dgtf-agent-sa-dsh-perm', c.permission);
+    set('#dgtf-agent-sa-dsh-network', c.network === 'public' ? '1' : '0');
+    try {
+      const g = await api('/api/dsh/guard');
+      const iv = $('#dgtf-agent-sa-dsh-interval');
+      if (iv) iv.value = String(Math.max(1, Math.round(Number(g.interval || 600) / 60)));
+      const msg = $('#dgtf-agent-sa-dsh-msg');
+      if (msg) msg.textContent = '已载入';
+    } catch (e) {}
+  } catch (e) {}
+}
+
+async function saveSaDshConfig() {
+  const val = function (sel) { const el = $(sel); return el ? el.value : ''; };
+  const msg = $('#dgtf-agent-sa-dsh-msg');
+  try {
+    const r = await api('/api/dsh/config', {method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({model: val('#dgtf-agent-sa-dsh-model'),
+        effort: val('#dgtf-agent-sa-dsh-effort'),
+        permission: val('#dgtf-agent-sa-dsh-perm'),
+        network: val('#dgtf-agent-sa-dsh-network') === '1' ? 'public' : 'off'})});
+    if (!r || !r.ok) throw new Error((r && r.error) || '保存失败');
+    let iv = parseInt(val('#dgtf-agent-sa-dsh-interval') || '10', 10);
+    if (!isFinite(iv) || iv < 1) iv = 10;
+    if (iv > 1440) iv = 1440;
+    await api('/api/dsh/guard', {method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({interval: iv * 60})});
+    if (msg) msg.textContent = '已保存';
+    if (typeof loadDgtfAgentGoal === 'function') loadDgtfAgentGoal();
+  } catch (e) {
+    if (msg) msg.textContent = '保存失败：' + e.message;
+  }
+}
+
 async function loadDgtfAgentGoal() {
   const box = $('#dgtf-agent-current-goal');
   if (!box) return;
@@ -3497,6 +3540,7 @@ function initDgtfAgentConfig() {
     loadDgtfAgentProposals();
     loadDgtfAgentModelHealth();
     loadDgtfAgentGoal();
+    if (typeof loadSaDshConfig === 'function') loadSaDshConfig();
     if (typeof loadCodeGate === 'function') loadCodeGate();
     loadDshTakeoverToggle();
     const m = $('#dgtf-agent-config-msg');
@@ -10665,7 +10709,8 @@ initDgtfAgentConfig();
    ['#dgtf-agent-goal-delete', deleteGoalBar],
    ['#dgtf-agent-goal-budget-save', saveGoalBudget],
    ['#dgtf-agent-goal-run', runGoalNextRound],
-   ['#dgtf-agent-code-apply', applyCodeGate]].forEach(function (it) {
+   ['#dgtf-agent-code-apply', applyCodeGate],
+   ['#dgtf-agent-sa-dsh-save', saveSaDshConfig]].forEach(function (it) {
     const el = $(it[0]);
     if (el) el.addEventListener('click', it[1]);
   });
