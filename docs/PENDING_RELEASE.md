@@ -310,3 +310,4 @@
 - 自学习支持受控 events/dry_run 回放：真实答案门阻断时 quality=40、返回重试提示且不落盘
 - 修复自学习把治理 prompt/自我重试 prompt 当成任务：多层剥离任务：、原任务：、App 入口包装，真实事件回放任务正确且不再误 blocked
 - DGTF DSH工具套件：list/verify/engine/memory recall/remember；治理提示先 list 再调用
+- 学习记录新增答案预览/门控 verdict；/api/dsh/learning/sample 提供学习效果抽样

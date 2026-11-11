@@ -11884,6 +11884,16 @@ class Handler(BaseHTTPRequestHandler):
                                    "session_id": (_cand[0] if _cand else "")})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/dsh/learning/sample":
+            try:
+                from autolearn import sample_learning as _learn_sample
+                _sid = str((q.get("session_id") or [""])[0] or "")
+                _limit = int((q.get("limit") or ["5"])[0] or 5)
+                return self._json({"ok": True,
+                                   "samples": _learn_sample(limit=_limit,
+                                                            session_id=_sid)})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/dsh/learning/search":
             try:
                 from autolearn import search_learning as _learn_search

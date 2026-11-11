@@ -172,6 +172,20 @@ def learning_stats(session_id="", path=None):
 
 
 
+
+def _answer_preview(text, limit=300):
+    s = re.sub(r"(?i)(bearer\s+)[A-Za-z0-9._\-]+", r"\1***", str(text or ""))
+    s = re.sub(r"sk-[A-Za-z0-9]{8,}", "sk-***", s)
+    s = re.sub(r"(?i)(api[_-]?key|token|secret|password)\s*[:=]\s*\S+",
+               r"\1=***", s)
+    return re.sub(r"\s+", " ", s).strip()[:limit]
+
+
+def sample_learning(limit=5, session_id="", path=None):
+    rows = recent_learning(limit=200, session_id=session_id, path=path)
+    return rows[:max(1, min(20, int(limit or 5)))]
+
+
 def search_learning(query, limit=100, session_id="", path=None):
     q = str(query or "").strip().lower()
     rows = recent_learning(limit=500, session_id=session_id, path=path)
@@ -306,8 +320,9 @@ def learn(session_id, events, root=None, state_path=None, log_path=None,
                "blocked": blocked, "remembered": remembered}
     _save_state(st, state_path)
     row = {"ts": int(time.time()), "session_id": sid,
-           "task": turn["task"][:240], "quality": quality,
-           "blocked": blocked, "remembered": remembered,
+           "task": turn["task"][:240], "answer_preview": _answer_preview(turn["answer"]),
+           "quality": quality, "blocked": blocked, "remembered": remembered,
+           "gates_verdict": str((gates or {}).get("verdict") or ""),
            "gates": gates, "last_seq": turn["last_seq"]}
     _append_log(row, log_path)
     return {"ok": True, "learned": True, "task": turn["task"][:240],

@@ -82,6 +82,11 @@ class TestAutoLearn(unittest.TestCase):
         self.assertEqual(row["session_id"], "s1")
         recent = autolearn.recent_learning(limit=10, session_id="s1", path=log)
         self.assertEqual(len(recent), 1)
+        self.assertIn("README", recent[0].get("answer_preview") or "")
+        self.assertIn(recent[0].get("gates_verdict") or "",
+                      ("pass", "caveat", "blocked", ""))
+        sample = autolearn.sample_learning(limit=5, session_id="s1", path=log)
+        self.assertEqual(len(sample), 1)
         stats = autolearn.learning_stats(session_id="s1", path=log)
         self.assertEqual(stats["total"], 1)
         self.assertEqual(stats["remembered"], 1)
