@@ -5008,6 +5008,50 @@ function stopSaDshEmbed() {
   }
 }
 
+function currentThemeMode() {
+  try {
+    const m = localStorage.getItem('dgtf_theme') || 'system';
+    return (m === 'light' || m === 'dark') ? m : 'system';
+  } catch (e) { return 'system'; }
+}
+
+function resolveTheme(mode) {
+  if (mode === 'light' || mode === 'dark') return mode;
+  try {
+    return window.matchMedia &&
+      window.matchMedia('(prefers-color-scheme: light)').matches
+      ? 'light' : 'dark';
+  } catch (e) { return 'dark'; }
+}
+
+function applyTheme(mode) {
+  const m = (mode === 'light' || mode === 'dark') ? mode : 'system';
+  const resolved = resolveTheme(m);
+  if (resolved === 'light') document.documentElement.dataset.theme = 'light';
+  else delete document.documentElement.dataset.theme;
+  try { localStorage.setItem('dgtf_theme', m); } catch (e) {}
+  const btn = document.getElementById('theme-toggle');
+  if (btn) {
+    btn.dataset.tip = m === 'system' ? '主题：跟随系统（点击切换）'
+      : (m === 'light' ? '主题：亮色（点击切换）' : '主题：暗色（点击切换）');
+  }
+  const menu = document.getElementById('theme-menu');
+  if (menu) {
+    menu.querySelectorAll('[data-theme-mode]').forEach(function (b) {
+      b.classList.toggle('on', b.dataset.themeMode === m);
+    });
+  }
+}
+
+function toggleTheme() {
+  const menu = document.getElementById('theme-menu');
+  if (menu) {
+    menu.classList.toggle('hidden');
+    return;
+  }
+  applyTheme(currentThemeMode() === 'dark' ? 'light' : 'dark');
+}
+
 function setDgtfAgentMode(on) {
   const _was = dgtfAgentMode;
   dgtfAgentMode = !!on;
@@ -11258,6 +11302,30 @@ initDgtfAgentConfig();
   if (_agentNew) _agentNew.addEventListener('click', () => autoAgent('task'));
   const _agentAuto = $('#agent-auto');
   if (_agentAuto) _agentAuto.addEventListener('click', () => autoAgent('full'));
+  const _themeBtn = $('#theme-toggle');
+  if (_themeBtn) _themeBtn.addEventListener('click', toggleTheme);
+  document.querySelectorAll('[data-theme-mode]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      applyTheme(b.dataset.themeMode);
+      const m = document.getElementById('theme-menu');
+      if (m) m.classList.add('hidden');
+    });
+  });
+  applyTheme(currentThemeMode());
+  try {
+    const mq = window.matchMedia('(prefers-color-scheme: light)');
+    if (mq && mq.addEventListener) {
+      mq.addEventListener('change', function () {
+        if (currentThemeMode() === 'system') applyTheme('system');
+      });
+    }
+  } catch (e) {}
+  document.addEventListener('click', function (e) {
+    const m = document.getElementById('theme-menu');
+    if (!m || m.classList.contains('hidden')) return;
+    if (e.target === _themeBtn || (e.target.closest && e.target.closest('#theme-menu'))) return;
+    m.classList.add('hidden');
+  });
   const _dshPill = $('#pill-dsh');
   if (_dshPill) _dshPill.addEventListener('click', () => {
     if (dshMode) { toggleDshMode(false, true); return; }

@@ -1,3 +1,7 @@
+【App 2.10.74（2026-11-11，PATCH · 亮色/暗色/跟随系统主题）】
+【主题】顶栏主题菜单；亮色/暗色/跟随系统；prefers-color-scheme 自动跟随；localStorage 持久化。
+【验证】亮色、暗色、跟随系统、主题菜单、版本检查、实机验收。
+
 【App 2.10.73（2026-11-11，PATCH · 暗色工作台与旧 DSH Agent 视图）】
 【主题】画布回归暗色；Super Agent 输出复用旧 DSH Agent 整段会话视图；修复白底浅字。
 【改动】canvas 暗色；运行区文字浅色；renderDshView 复用；self_check 守护误报修复；SA EML 一致性过滤；隐藏重复内嵌面板。

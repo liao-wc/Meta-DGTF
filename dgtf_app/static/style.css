@@ -2310,3 +2310,45 @@ body.sa-config-open #sheet { background: rgba(8,9,10,.70) !important; }
 .sa-group-body{padding:2px 2px 4px}
 .sa-group .rl-line{color:#4B5563;font-size:12.5px;padding:1px 4px}
 .sa-group .rl-round{color:#374151;font-size:12.5px;padding:1px 4px}
+
+/* ── 亮色主题 ─────────────────────────────────────────────── */
+html[data-theme="light"]{
+  --ground:#F3F4F6;
+  --canvas:#F7F8FA;
+  --s1:#FFFFFF;
+  --s2:#F1F3F6;
+  --s3:#E8EBF0;
+  --hair:rgba(15,23,42,.10);
+  --hair-2:rgba(15,23,42,.16);
+  --t1:#111827;
+  --t2:#4B5563;
+  --t3:#6B7280;
+  --shadow:0 1px 2px rgba(15,23,42,.08);
+  --shadow-lg:0 16px 48px rgba(15,23,42,.18);
+}
+html[data-theme="light"] body{background:var(--canvas);color:var(--t1)}
+html[data-theme="light"] #app-live-status{background:rgba(255,255,255,.92);border-color:var(--hair);color:var(--t2)}
+html[data-theme="light"] .composer{background:#FFFFFF;border-color:var(--hair-2);box-shadow:0 8px 30px rgba(15,23,42,.08)}
+html[data-theme="light"] .composer textarea{color:var(--t1)}
+html[data-theme="light"] #runlog{background:#FFFFFF;border-color:var(--hair)}
+html[data-theme="light"] .runlog-body{background:#FFFFFF;color:var(--t1)}
+html[data-theme="light"] .rl-lane,html[data-theme="light"] .rl-lane-head{color:var(--t2)}
+html[data-theme="light"] .rl-line,html[data-theme="light"] .rl-txt{color:var(--t1)}
+html[data-theme="light"] .item,html[data-theme="light"] .agent-sec,html[data-theme="light"] .searchbar,html[data-theme="light"] .config-box{background:#FFFFFF;color:var(--t1);border-color:var(--hair)}
+html[data-theme="light"] .dsh-log{background:#FFFFFF;border-color:var(--hair)}
+html[data-theme="light"] .dsh-msg.assistant{background:#F3F4F6;border-color:var(--hair);color:var(--t1)}
+html[data-theme="light"] .dsh-msg.user{background:#E0E7FF;color:#1E1B4B}
+html[data-theme="light"] .dsh-think pre,html[data-theme="light"] .dsh-tool-res pre,html[data-theme="light"] .dsh-tool pre{background:#F3F4F6;color:#111827}
+html[data-theme="light"] .dsh-tool{color:#4C1D95;border-left-color:#6D5DFC}
+html[data-theme="light"] .dsh-status{color:#6B7280}
+html[data-theme="light"] .drawer{background:#FFFFFF;color:var(--t1)}
+html[data-theme="light"] .sheet{background:#FFFFFF;color:var(--t1)}
+html[data-theme="light"] .ghost,html[data-theme="light"] .pill{background:#FFFFFF;border-color:var(--hair-2);color:var(--t1)}
+html[data-theme="light"] #goal-bar{background:#FFFFFF;border-color:var(--hair)}
+html[data-theme="light"] .icon-btn{color:#4B5563}
+html[data-theme="light"] .icon-btn:hover{background:rgba(15,23,42,.06)}
+
+.power-menu button.on{color:var(--accent)}
+
+html[data-theme="light"] #app-live-status{background:rgba(255,255,255,.94) !important;color:var(--t2) !important;border-color:var(--hair) !important}
+html[data-theme="light"] .tip{background:#FFFFFF;color:#111827;border-color:var(--hair-2)}

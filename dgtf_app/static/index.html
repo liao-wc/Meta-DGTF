@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.73-release">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.73-release">
-<link rel="stylesheet" href="/static/style.css?v=2.10.73-release">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.74-release">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.74-release">
+<link rel="stylesheet" href="/static/style.css?v=2.10.74-release">
 </head>
 <body class="stage-empty">
+<script>try{var _tm=localStorage.getItem('dgtf_theme')||'system';var _lt=(_tm==='light')||(_tm==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches);if(_lt)document.documentElement.dataset.theme='light';}catch(e){}</script>
 <div id="app-live-status" style="position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9999;font-size:11px;color:var(--t3);background:rgba(20,20,24,.72);border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:4px 12px;pointer-events:none;white-space:nowrap">Super Agent 状态：载入中…</div>
 
 <!-- 左上角三个按钮：抽屉（面板）/ 搜索对话产物 / 开启新对话
@@ -38,6 +39,17 @@
 </div>
 
 <div class="corner-actions right">
+  <button id="theme-toggle" class="icon-btn" data-tip="切换亮色 / 暗色主题" aria-label="切换主题">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.7"/>
+      <path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M18.5 5.5l-1.4 1.4M6.9 17.1l-1.4 1.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+    </svg>
+  </button>
+  <div id="theme-menu" class="power-menu hidden">
+    <button type="button" data-theme-mode="system">跟随系统</button>
+    <button type="button" data-theme-mode="light">亮色</button>
+    <button type="button" data-theme-mode="dark">暗色</button>
+  </div>
   <button id="close-service-btn" class="icon-btn close-service" data-tip="电源：关机 / 重启" aria-label="电源">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path d="M12 3v8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
@@ -916,6 +928,6 @@
 
 
 
-<script src="/static/app.js?v=2.10.73-release"></script>
+<script src="/static/app.js?v=2.10.74-release"></script>
 </body>
 </html>
