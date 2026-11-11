@@ -946,6 +946,25 @@ class AdvancedPolicy(RoutePolicy):
                 self.emit({"type": "text", "text": "DSH委托工具：dsh_task / dsh_status / dsh_cancel"})
         except Exception:
             pass
+        try:
+            from .dgtf_tools import status as _dgtf_status, read_artifact as _dgtf_read
+            external_tools["dgtf_status"] = {
+                "spec": {"type": "function", "function": {
+                    "name": "dgtf_status",
+                    "description": "读取 DGTF 生产引擎状态与最近产物。",
+                    "parameters": {"type": "object", "properties": {}}}},
+                "call": lambda args: _dgtf_status(self.root)}
+            external_tools["dgtf_artifact"] = {
+                "spec": {"type": "function", "function": {
+                    "name": "dgtf_artifact",
+                    "description": "读取 DGTF 产物库中的文件内容。",
+                    "parameters": {"type": "object", "properties": {
+                        "name": {"type": "string"}}, "required": ["name"]}}},
+                "call": lambda args: _dgtf_read(
+                    self.root, (args or {}).get("name") or "")}
+            self.emit({"type": "text", "text": "DGTF引擎工具：dgtf_status / dgtf_artifact"})
+        except Exception:
+            pass
         if self.mcp_config:
             try:
                 from .mcp_client import load_mcp_servers, build_external_tools

@@ -1741,6 +1741,18 @@ async function loadDgtfAgentModels() {
   }
 }
 
+async function loadDgtfAgentDgtf() {
+  const box = $('#dgtf-agent-dgtf-status');
+  if (!box) return;
+  try {
+    const r = await api('/api/agent/dgtf/status');
+    if (!r || !r.ok) { box.textContent = 'DGTF 引擎不可用'; return; }
+    box.innerHTML = '引擎版本：' + esc(r.version || '-')
+      + '<br>状态：可用'
+      + '<br>最近产物：' + esc((r.recent_artifacts || []).slice(0, 2).join(' / ') || '无');
+  } catch (e) { box.textContent = '读取失败：' + e.message; }
+}
+
 async function loadDgtfAgentAutonomy() {
   const box = $('#dgtf-agent-autonomy-list');
   if (!box) return;
@@ -2793,6 +2805,8 @@ function initDgtfAgentConfig() {
   };
   const aref = $('#dgtf-agent-autonomy-refresh');
   if (aref) aref.addEventListener('click', loadDgtfAgentAutonomy);
+  const dref = $('#dgtf-agent-dgtf-refresh');
+  if (dref) dref.addEventListener('click', loadDgtfAgentDgtf);
   const qadd = $('#dgtf-agent-queue-add');
   if (qadd) qadd.addEventListener('click', addDgtfAgentQueueTask);
   const qref = $('#dgtf-agent-queue-refresh');
@@ -2828,6 +2842,7 @@ function initDgtfAgentConfig() {
     loadDgtfAgentQueue();
     loadDgtfAgentModels();
     loadDgtfAgentAutonomy();
+    loadDgtfAgentDgtf();
     const m = $('#dgtf-agent-config-msg');
     if (m) m.textContent = '配置已载入';
   });

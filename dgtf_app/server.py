@@ -9421,6 +9421,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": True, "config": _agent_load_config()})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/dgtf/status":
+            try:
+                from dgtf_super_agent.src.dgtf_tools import status as _dgtf_status
+                return self._json(_dgtf_status(
+                    Path(__file__).resolve().parent.parent))
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/autonomy":
             try:
                 from dgtf_super_agent.src.autonomy import last_decisions
