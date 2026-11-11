@@ -4451,7 +4451,6 @@ async function pollGoalExec() {
   try {
     const r = await api('/api/agent/goal/execution');
     const m = (r && r.mission) || null;
-    if (m) renderGoalExecMission(m);
     loadSaDshTranscript();
     if (m && (m.status === 'queued' || m.status === 'running')) {
       goalExecTimer = setTimeout(pollGoalExec, 2500);
@@ -4464,14 +4463,11 @@ async function pollGoalExec() {
 async function openGoalExecutionConversation() {
   if (typeof closeSheet === 'function') closeSheet();
   if (typeof closeDrawer === 'function') closeDrawer();
+  // 统一输出：目标执行不再单独开“目标执行”内联页，
+  // 一律回到 Super Agent 的 DSH 会话视图。
   if (typeof setDgtfAgentMode === 'function') setDgtfAgentMode(true);
-  if (typeof toggleDshMode === 'function' && dshMode) toggleDshMode(false, true);
-  const body = $('#runlog-body');
-  if (body) {
-    body.innerHTML = '<div class="rl-lane rl-boot"><div class="rl-lane-head">Super Agent · 目标执行</div>'
-      + '<div class="rl-line"><span class="rl-txt">正在读取目标执行任务…</span></div></div>';
-  }
-  await pollGoalExec();
+  if (typeof startSaDshEmbed === 'function') startSaDshEmbed();
+  try { await loadSaDshTranscript(); } catch (e) {}
 }
 
 async function stopGoal() {
@@ -5204,7 +5200,7 @@ function updateDshConvBar() {
   if (cur) {
     cur.textContent = dshConversationId
       ? ('当前会话 ' + dshConversationId + (turns.length ? (' · ' + turns.length + ' 轮') : ''))
-      : (dshCurrent ? ('当前 · ' + (dshCurrent.session || '内联 Agent')) : '新 DSH 会话');
+      : (dshCurrent ? ('当前 · ' + (dshCurrent.session || 'Super Agent 当前会话')) : '新 DSH 会话');
   }
   if (run) {
     const oldRunning = (dshChats || []).filter(c => c.running
