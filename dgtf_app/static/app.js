@@ -5954,6 +5954,23 @@ function saChildName(sid) {
   return name;
 }
 
+
+async function syncSessionNamesToGui() {
+  const jobs = [];
+  const main = String(window.__mainSaSession || "");
+  if (main) {
+    jobs.push(api("/api/dsh/session/rename", {method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({session_id: main, title: "主会话"})}).catch(function () {}));
+  }
+  sortedChildSessions().forEach(function (c) {
+    jobs.push(api("/api/dsh/session/rename", {method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({session_id: c.sid, title: c.name})}).catch(function () {}));
+  });
+  try { await Promise.allSettled(jobs); } catch (_) {}
+}
+
 function saSessionHeaderLabel(kind, sid) {
   kind = String(kind || "");
   sid = String(sid || "");
@@ -8872,8 +8889,10 @@ function sortedChildSessions() {
   return Object.keys(names).map(function (sid) {
     const name = String(names[sid] || "");
     const idx = Number(String(name).replace(/\D/g, "")) || 0;
-    return {sid: sid, name: name, idx: idx};
-  }).sort(function (a, b) { return a.idx - b.idx; });
+    // 子1/子2 优先级互换：子2 先，子1 后，子3 起按编号。
+    const rank = idx === 1 ? 20 : (idx === 2 ? 10 : idx * 10);
+    return {sid: sid, name: name, idx: idx, rank: rank};
+  }).sort(function (a, b) { return (a.rank - b.rank) || (a.idx - b.idx); });
 }
 
 async function pickNextSession(mode) {
@@ -8894,10 +8913,11 @@ async function pickNextSession(mode) {
   }
 
   if (curKind === "main") {
-    // 当前主会话：新会话从子2开始找空闲，子1不参与。
+    // 当前主会话：子1/子2 优先级互换后，跳过子2，优先空闲子1，再次子3…
     for (let i = 0; i < children.length; i++) {
       const c = children[i];
-      if (c.idx >= 2 && !running.has(c.sid)) {
+      if (c.idx === 2) continue;
+      if (!running.has(c.sid)) {
         return {sid: c.sid, kind: "child", name: c.name};
       }
     }
@@ -11886,9 +11906,11 @@ initDgtfAgentConfig();
         if (!window.__childSaSession) {
           saIdleChildSession().then(function () {
             if (window.__childSaSession) saChildName(window.__childSaSession);
+            syncSessionNamesToGui();
           });
         } else {
           saChildName(window.__childSaSession);
+          syncSessionNamesToGui();
         }
       }).catch(function () {});
     } catch (_) {}
