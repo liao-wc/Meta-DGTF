@@ -96,6 +96,14 @@ def _claim_lock_path(root):
     return _dir(root) / ".claim.lock"
 
 
+def higher_priority_queued(root, priority):
+    for row in list_missions(root, 200):
+        if (row.get("status") == "queued"
+                and int(row.get("priority") or 0) > int(priority or 0)):
+            return row
+    return None
+
+
 def claim_next(root, stale_seconds=1200):
     """Claim one mission with a cross-process lock."""
     import os

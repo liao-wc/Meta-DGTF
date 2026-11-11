@@ -130,6 +130,7 @@ def main():
             steps = plan_steps(row["goal"])
             done = list(row.get("progress") or [])
             last_err = ""
+            preempted = False
             for _idx, _step in enumerate(steps):
                 if _idx < len(done):
                     continue
@@ -166,7 +167,23 @@ def main():
                 update(ROOT, mid, progress=done,
                        current_step=_idx + 1, error="",
                        heartbeat=time.time(), owner_pid=os.getpid())
-            if done and not last_err:
+                try:
+                    from dgtf_super_agent.src.mission import higher_priority_queued
+                    _hp = higher_priority_queued(
+                        ROOT, int(row.get("priority") or 0))
+                except Exception:
+                    _hp = None
+                if _hp:
+                    add_step(ROOT, mid, "preempted", "queued",
+                             "higher priority: " + str(_hp.get("id")))
+                    update(ROOT, mid, status="queued", owner_pid=0,
+                           error="preempted_by_higher_priority",
+                           heartbeat=time.time())
+                    preempted = True
+                    break
+            if preempted:
+                pass
+            elif done and not last_err:
                 _result = "\n\n".join(done)[:12000]
                 _cfg = row.get("config") or {}
                 _must = [str(x) for x in (_cfg.get("require_terms") or [])]
