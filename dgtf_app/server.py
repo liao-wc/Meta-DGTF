@@ -9187,6 +9187,14 @@ def _sa_goal_load():
 
 def _sa_goal_save(data):
     import json as _j
+    try:
+        _prev = _sa_goal_load()
+        if _prev:
+            _bp = Path(__file__).resolve().parent.parent / "dgtf_memory" / "super_agent_goal_backup.json"
+            _bp.write_text(_j.dumps(_prev, ensure_ascii=False, indent=1),
+                           encoding="utf-8")
+    except Exception:
+        pass
     if bool((data or {}).get("delete")):
         try:
             _sa_goal_path().unlink()

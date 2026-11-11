@@ -90,3 +90,4 @@
 - App 2.10.71：DSH 内嵌架构、代码门 UI、worker 热替换、active 路由修复
 - 首屏只保留 Super Agent 模式；DSH 会话/产物库改名为 Super Agent 会话库/产物库
 - self_check 不再同步自探针 App，避免自身阻塞导致守护误报异常
+- 目标保存/删除前自动写 super_agent_goal_backup.json，防误删丢失
