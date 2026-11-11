@@ -10,6 +10,37 @@ import urllib.request
 _LLM_CACHE_STATS = {"calls": 0, "hit": 0, "miss": 0}
 
 
+
+_BUDGET_STATE = {"day": "", "remote": 0, "total": 0}
+
+
+def _today():
+    import time as _time
+    return _time.strftime("%Y-%m-%d")
+
+
+def budget_stats():
+    return {"day": _BUDGET_STATE["day"],
+            "remote_calls": _BUDGET_STATE["remote"],
+            "total_calls": _BUDGET_STATE["total"],
+            "remote_daily_limit": int(os.getenv("DGTF_REMOTE_DAILY_LIMIT", "0") or 0),
+            "llm_daily_limit": int(os.getenv("DGTF_LLM_DAILY_LIMIT", "0") or 0)}
+
+
+def _budget_reserve(remote):
+    day = _today()
+    if _BUDGET_STATE["day"] != day:
+        _BUDGET_STATE.update({"day": day, "remote": 0, "total": 0})
+    remote_limit = int(os.getenv("DGTF_REMOTE_DAILY_LIMIT", "0") or 0)
+    total_limit = int(os.getenv("DGTF_LLM_DAILY_LIMIT", "0") or 0)
+    if total_limit and _BUDGET_STATE["total"] >= total_limit:
+        raise RuntimeError("llm_daily_budget_exceeded")
+    if remote and remote_limit and _BUDGET_STATE["remote"] >= remote_limit:
+        raise RuntimeError("remote_daily_budget_exceeded")
+    _BUDGET_STATE["total"] += 1
+    if remote:
+        _BUDGET_STATE["remote"] += 1
+
 def cache_stats() -> dict:
     """进程内统计：本次进程所有 LLM 调用的缓存命中 token 数。"""
     return dict(_LLM_CACHE_STATS)
@@ -51,6 +82,7 @@ class OpenAICompatibleClient:
              **kwargs) -> object:
         """OpenAI-compatible chat, including tool_calls parsing."""
         from types import SimpleNamespace
+        _budget_reserve(not self._is_local())
         key = self._key()
         if not key and not self._is_local():
             raise RuntimeError("LLM API key missing: " + self.api_key_env)
@@ -91,6 +123,7 @@ class OpenAICompatibleClient:
         return SimpleNamespace(content=content, tool_calls=tools, usage=usage)
 
     def complete(self, system: str, user: str, json_mode: bool = False) -> str:
+        _budget_reserve(not self._is_local())
         key = os.getenv(self.api_key_env, "").strip()
         if not key:
             raise RuntimeError("LLM API key missing: " + self.api_key_env)

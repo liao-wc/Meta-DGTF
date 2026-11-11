@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -89,5 +90,49 @@ class TestRunCachePersistent(unittest.TestCase):
         rc.clear()
         self.assertIsNone(rc.get("task", ".", "model", "v1", "fp"))
         self.assertEqual(rc.stats()["hits"], 0)
+
+class TestCacheCorrectness(unittest.TestCase):
+    def test_memory_fingerprint_changes(self):
+        from dgtf_super_agent.src.cost_optimizer import memory_fingerprint
+        root = Path(tempfile.mkdtemp())
+        a = memory_fingerprint(root)
+        path = root / "runs" / "v2main"
+        path.mkdir(parents=True)
+        (path / "global_memory.json").write_text('{"items": []}', encoding="utf-8")
+        b = memory_fingerprint(root)
+        self.assertNotEqual(a, b)
+
+    def test_time_sensitive_bypass(self):
+        from dgtf_super_agent.src import route_kernel as rk
+        self.assertTrue(rk._is_time_sensitive("今天最新价格是多少"))
+        self.assertFalse(rk._is_time_sensitive("解释一下这个概念"))
+        self.assertTrue(rk._ANSWER_PROMPT_VERSION.startswith("answer-v3"))
+
+    def test_remote_daily_budget(self):
+        import os
+        from unittest import mock
+        from dgtf_super_agent.src import llm as llm_mod
+        payload = {"choices": [{"message": {"content": "ok"}}],
+                   "usage": {"total_tokens": 1}}
+        class R:
+            def read(self): return json.dumps(payload).encode()
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+        old = dict(llm_mod._BUDGET_STATE)
+        try:
+            llm_mod._BUDGET_STATE.update({"day": "", "remote": 0, "total": 0})
+            with mock.patch.dict(os.environ, {
+                    "DEEPSEEK_API_KEY": "test-key",
+                    "DGTF_REMOTE_DAILY_LIMIT": "1"}), \
+                    mock.patch("urllib.request.urlopen", return_value=R()):
+                c = llm_mod.OpenAICompatibleClient(
+                    base_url="https://api.deepseek.com/v1")
+                c.chat([{"role": "user", "content": "x"}])
+                with self.assertRaises(RuntimeError):
+                    c.chat([{"role": "user", "content": "y"}])
+        finally:
+            llm_mod._BUDGET_STATE.clear()
+            llm_mod._BUDGET_STATE.update(old)
+
 
 

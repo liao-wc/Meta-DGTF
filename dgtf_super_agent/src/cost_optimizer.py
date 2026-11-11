@@ -7,7 +7,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import time
+from contextlib import contextmanager
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -166,6 +168,65 @@ def redact_for_cache(value):
         return value
     return value
 
+
+
+
+def memory_fingerprint(root) -> str:
+    """长期记忆文件指纹；记忆变化必须使答案缓存失效。"""
+    path = Path(root) / "runs" / "v2main" / "global_memory.json"
+    try:
+        if not path.is_file():
+            return "memory:absent"
+        data = path.read_bytes()
+        return "memory:" + hashlib.sha256(data).hexdigest()[:24]
+    except Exception:
+        return "memory:error"
+
+
+@contextmanager
+def key_lock(root, key, timeout=180.0):
+    """跨进程按键加锁：同一缓存键只允许一次真实运行。"""
+    base = Path(root) / "dgtf_memory" / "cache" / "locks"
+    try:
+        base.mkdir(parents=True, exist_ok=True)
+    except Exception:
+        yield
+        return
+    name = hashlib.sha256(str(key).encode("utf-8", "replace")).hexdigest()[:24]
+    path = base / (name + ".lock")
+    deadline = time.time() + max(1.0, float(timeout or 0))
+    fd = None
+    while True:
+        try:
+            fd = os.open(str(path), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            os.write(fd, str(os.getpid()).encode("ascii", "ignore"))
+            break
+        except FileExistsError:
+            try:
+                if time.time() - path.stat().st_mtime > max(60.0, float(timeout or 0) * 2):
+                    path.unlink()
+                    continue
+            except Exception:
+                pass
+            if time.time() >= deadline:
+                yield
+                return
+            time.sleep(0.1)
+        except Exception:
+            yield
+            return
+    try:
+        yield
+    finally:
+        try:
+            if fd is not None:
+                os.close(fd)
+        except Exception:
+            pass
+        try:
+            path.unlink()
+        except Exception:
+            pass
 
 class RunCache:
     """Whole-run result cache: identical task/root/model never calls the model again."""

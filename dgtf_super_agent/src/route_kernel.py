@@ -8,6 +8,7 @@ The unified kernel owns the policy contract and the fallback state -> fixed.
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import os
 import re
@@ -20,7 +21,8 @@ import uuid
 from pathlib import Path
 
 from .v2_chain_tools import make_workspace_executor, structural_review
-from .cost_optimizer import RunCache, workspace_fingerprint
+from .cost_optimizer import (RunCache, key_lock, memory_fingerprint,
+                             workspace_fingerprint)
 from .contracts import StepResult
 from .route_memory import RouteMemory
 from .layer_pools import PoolBook
@@ -704,7 +706,22 @@ def _prefer_remote(task):
 
 
 _ANSWER_CACHE = {}
-_ANSWER_CACHE_STATS = {"hit": 0, "miss": 0}
+_ANSWER_CACHE_STATS = {"hit": 0, "miss": 0, "fresh_skip": 0}
+_ANSWER_PROMPT_VERSION = "answer-v3"
+try:
+    _ANSWER_PROMPT_VERSION += "-" + hashlib.sha256(
+        Path(__file__).read_bytes()).hexdigest()[:12]
+except Exception:
+    pass
+
+
+def _is_time_sensitive(task):
+    low = str(task or "").lower()
+    cues = ("最新", "今天", "今日", "现在", "当前", "实时", "新闻", "价格",
+            "汇率", "天气", "版本", "刚刚", "本周", "本月", "今年", "截至")
+    return any(k in low for k in cues)
+
+
 _ANSWER_RUN_CACHE_STATS = {"hit": 0, "miss": 0, "put": 0}
 _ANSWER_RUN_CACHES = {}
 _FP_CACHE = {}
@@ -742,6 +759,20 @@ def _workspace_fingerprint(root):
     return fp
 
 
+_ANSWER_INFLIGHT = {}
+_ANSWER_INFLIGHT_GUARD = threading.Lock()
+
+
+def _answer_inflight_lock(key):
+    with _ANSWER_INFLIGHT_GUARD:
+        lock = _ANSWER_INFLIGHT.get(key)
+        if lock is None:
+            lock = threading.Lock()
+            _ANSWER_INFLIGHT[key] = lock
+    lock.acquire()
+    return lock
+
+
 def answer_run_cache_stats():
     out = {"stats": dict(_ANSWER_RUN_CACHE_STATS), "caches": []}
     for rc in _ANSWER_RUN_CACHES.values():
@@ -760,7 +791,7 @@ def clear_answer_run_cache():
             pass
     _ANSWER_RUN_CACHE_STATS.update({"hit": 0, "miss": 0, "put": 0})
     _ANSWER_CACHE.clear()
-    _ANSWER_CACHE_STATS.update({"hit": 0, "miss": 0})
+    _ANSWER_CACHE_STATS.update({"hit": 0, "miss": 0, "fresh_skip": 0})
 
 
 _ANSWER_CACHE_TTL = float(os.getenv("DGTF_ANSWER_CACHE_TTL", "1800") or 1800)
@@ -820,6 +851,19 @@ class AnswerPolicy(RoutePolicy):
         self.remote_key_env = str(remote_key_env or "DEEPSEEK_API_KEY")
 
     def run(self):
+        # 同一缓存键在进程内单飞，并加跨进程文件锁：
+        # 并发重复任务只允许一次真实 API 调用，其余等待后命中缓存。
+        _lock_key = "%s|%s|%s|%s" % (self.provider, self.task,
+                                    self.max_tokens, self.root)
+        _local = _answer_inflight_lock(_lock_key)
+        try:
+            _timeout = float(os.getenv("DGTF_CACHE_LOCK_TIMEOUT", "180") or 180)
+            with key_lock(self.root, _lock_key, timeout=_timeout):
+                return self._run_impl()
+        finally:
+            _local.release()
+
+    def _run_impl(self):
         from .llm import OpenAICompatibleClient
         if self.provider == "remote":
             base = self.remote_base_url or "https://api.deepseek.com/v1"
@@ -835,11 +879,16 @@ class AnswerPolicy(RoutePolicy):
                      or os.getenv("DGTF_V2MAIN_LLM_MODEL") or "local")
             key_env = "DEEPSEEK_API_KEY"
             self.emit({"type": "text", "text": "执行器选择：本地模型"})
-        _fp = _workspace_fingerprint(self.root)
-        _run_cache = _answer_run_cache(self.root)
-        if _run_cache is not None:
+        _fresh = _is_time_sensitive(self.task)
+        _fp = (_workspace_fingerprint(self.root) + "|"
+               + memory_fingerprint(self.root))
+        _run_cache = None if _fresh else _answer_run_cache(self.root)
+        if _fresh:
+            _ANSWER_CACHE_STATS["fresh_skip"] += 1
+            self.emit({"type": "text", "text": "时效性问题，跳过结果缓存"})
+        elif _run_cache is not None:
             _persist = _run_cache.get(self.task, self.root, model,
-                                      "answer-v2", _fp)
+                                      _ANSWER_PROMPT_VERSION, _fp)
             if _persist:
                 _persist["cached"] = True
                 _ANSWER_RUN_CACHE_STATS["hit"] += 1
@@ -848,13 +897,13 @@ class AnswerPolicy(RoutePolicy):
             _ANSWER_RUN_CACHE_STATS["miss"] += 1
         _cache_key = _answer_cache_key(self.provider, model, self.task,
                                        self.max_tokens, _fp)
-        _cached = _answer_cache_get(_cache_key)
+        _cached = None if _fresh else _answer_cache_get(_cache_key)
         if _cached:
             _cached["cached"] = True
             self.emit({"type": "text", "text": "问答缓存命中，跳过 API 调用"})
             if _run_cache is not None:
                 _run_cache.put(self.task, self.root, model, _cached,
-                               "answer-v2", _fp)
+                               _ANSWER_PROMPT_VERSION, _fp)
                 _ANSWER_RUN_CACHE_STATS["put"] += 1
             return _cached
         llm = OpenAICompatibleClient(base_url=base, model=model,
@@ -993,11 +1042,12 @@ class AnswerPolicy(RoutePolicy):
                                "negative": _negative, "review_repairs": 0},
                     "dgtf_engine": _eng,
                     "state_machine": {}, "pools": {}, "cached": False}
-            _answer_cache_put(_cache_key, _res)
-            if _run_cache is not None:
-                _run_cache.put(self.task, self.root, model, _res,
-                               "answer-v2", _fp)
-                _ANSWER_RUN_CACHE_STATS["put"] += 1
+            if not _fresh:
+                _answer_cache_put(_cache_key, _res)
+                if _run_cache is not None:
+                    _run_cache.put(self.task, self.root, model, _res,
+                                   _ANSWER_PROMPT_VERSION, _fp)
+                    _ANSWER_RUN_CACHE_STATS["put"] += 1
             return _res
         except Exception as exc:
             msg = ("通用问答模型不可用（" + self.provider + "）："
