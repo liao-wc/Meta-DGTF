@@ -105,3 +105,17 @@ def submit(task, timeout=240, poll=0.7):
     return {"ok": True, "answer": last,
             "session_id": (session_info().get("active") or {}).get("session_id"),
             "mode": "current-session"}
+
+
+def cancel():
+    try:
+        return _post("/api/dsh/current/cancel", {}, timeout=15)
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
+
+
+def status():
+    info = session_info()
+    active = info.get("active") or {}
+    return {"ok": bool(info.get("ok")), "session_id": active.get("session_id"),
+            "title": active.get("title"), "active": active}

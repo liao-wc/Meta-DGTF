@@ -930,7 +930,20 @@ class AdvancedPolicy(RoutePolicy):
                     "call": lambda args: _dsh_submit(
                         str((args or {}).get("task") or ""),
                         timeout=min(180.0, max(30.0, self.max_wall or 120.0)))}
-                self.emit({"type": "text", "text": "DSH委托工具：可用"})
+                from .dsh_client import status as _dsh_status, cancel as _dsh_cancel
+                external_tools["dsh_status"] = {
+                    "spec": {"type": "function", "function": {
+                        "name": "dsh_status",
+                        "description": "读取当前 DSH 会话状态。",
+                        "parameters": {"type": "object", "properties": {}}}},
+                    "call": lambda args: _dsh_status()}
+                external_tools["dsh_cancel"] = {
+                    "spec": {"type": "function", "function": {
+                        "name": "dsh_cancel",
+                        "description": "取消当前 DSH 会话正在执行的任务。",
+                        "parameters": {"type": "object", "properties": {}}}},
+                    "call": lambda args: _dsh_cancel()}
+                self.emit({"type": "text", "text": "DSH委托工具：dsh_task / dsh_status / dsh_cancel"})
         except Exception:
             pass
         if self.mcp_config:
