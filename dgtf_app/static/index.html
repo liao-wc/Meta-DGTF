@@ -7,7 +7,7 @@
 <title>Meta-DGTF · 个人工作台</title>
 <link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.60-release">
 <link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.60-release">
-<link rel="stylesheet" href="/static/style.css?v=2.10.60-goal1">
+<link rel="stylesheet" href="/static/style.css?v=2.10.60-goal2">
 </head>
 <body class="stage-empty">
 <div id="app-live-status" style="position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9999;font-size:11px;color:var(--t3);background:rgba(20,20,24,.72);border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:4px 12px;pointer-events:none;white-space:nowrap">Super Agent 状态：载入中…</div>
@@ -742,6 +742,12 @@
     <div id="runlog-body" class="runlog-body scroll"></div>
   </div>
 
+  <div id="goal-bar" class="hidden" style="display:flex;align-items:center;gap:8px;margin:0 auto 8px;max-width:960px;padding:8px 12px;border:1px solid var(--hair);background:var(--s1);border-radius:12px;font-size:12px;color:var(--t2)">
+    <button id="goal-bar-toggle" class="ghost" style="padding:2px 6px" data-tip="暂停/继续目标">⏸</button>
+    <span id="goal-bar-text" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
+    <button id="goal-bar-edit" class="ghost" style="padding:2px 6px" data-tip="编辑目标">✎</button>
+    <button id="goal-bar-delete" class="ghost" style="padding:2px 6px" data-tip="删除目标">🗑</button>
+  </div>
   <div class="composer">
     <textarea id="question" rows="1" spellcheck="false"
       placeholder="输入 /目标 + 任务或问题，按当前目标自动执行；也可直接发给Meta-DGTF ..."></textarea>
@@ -874,6 +880,6 @@
 
 
 
-<script src="/static/app.js?v=2.10.60-goal1"></script>
+<script src="/static/app.js?v=2.10.60-goal2"></script>
 </body>
 </html>

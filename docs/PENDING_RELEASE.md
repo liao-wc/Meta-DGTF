@@ -39,3 +39,4 @@
 - 目标执行中保持 Super Agent 对话实时视图，阻止空闲切 DSH；静态缓存串更新
 - 目标连续多轮自动推进：round1 done → round2 running，携带上一轮结果摘要
 - mission/queue worker 启动与子命令全部 CREATE_NO_WINDOW；实机无命令窗口
+- 输入框上方目标栏：进行中/已暂停、暂停继续、编辑、删除

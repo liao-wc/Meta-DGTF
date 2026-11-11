@@ -9170,6 +9170,12 @@ def _sa_goal_load():
 
 def _sa_goal_save(data):
     import json as _j
+    if bool((data or {}).get("delete")):
+        try:
+            _sa_goal_path().unlink()
+        except Exception:
+            pass
+        return {}
     rec = _sa_goal_load()
     if "objective" in (data or {}):
         rec["objective"] = str(data.get("objective") or "")[:4000]
@@ -9257,6 +9263,7 @@ def _goal_execute_once(force=False):
             if m.get("status") == "running":
                 _owner = int(m.get("owner_pid") or 0)
                 _alive = False
+                _stale = (_t.time() - float(m.get("updated") or 0)) > 120
                 if _owner > 0:
                     try:
                         import os as _os4
@@ -9264,7 +9271,9 @@ def _goal_execute_once(force=False):
                         _alive = True
                     except Exception:
                         _alive = False
-                if not _alive:
+                if _owner <= 0 and not _stale:
+                    return None
+                if not _alive and (_owner > 0 or _stale):
                     m["status"] = "queued"
                     m["owner_pid"] = 0
                     m["error"] = "owner_dead_requeued"
@@ -10181,7 +10190,10 @@ class Handler(BaseHTTPRequestHandler):
                 _rows5 = [m for m in _lm5(_root5, 100)
                           if str((m.get("config") or {}).get("source")
                                  or "") == "goal"]
-                _row5 = _rows5[0] if _rows5 else None
+                _active5 = [m for m in _rows5
+                            if m.get("status") in ("queued", "running")]
+                _row5 = (_active5[0] if _active5
+                         else (_rows5[0] if _rows5 else None))
                 return self._json({"ok": True, "mission": _row5})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)

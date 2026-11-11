@@ -1827,6 +1827,7 @@ async function loadAppLiveStatus() {
 }
 try {
   loadAppLiveStatus();
+  loadGoalBar();
   setInterval(loadAppLiveStatus, 15000);
 } catch (e) {}
 let __dgtfIdleAt = Date.now();
@@ -1859,6 +1860,57 @@ async function loadDgtfAgentWorkers() {
     box.textContent = '任务执行器：' + alive + ' 个运行中 / '
       + ws.length + ' 个槽位';
   } catch (e) { box.textContent = '任务执行器：状态不可用'; }
+}
+
+let goalBarState = null;
+
+async function loadGoalBar() {
+  const bar = $('#goal-bar');
+  if (!bar) return;
+  try {
+    const r = await api('/api/agent/goal');
+    const g = (r && r.goal) || {};
+    goalBarState = g.objective ? g : null;
+    if (!g.objective) { bar.classList.add('hidden'); bar.style.display = 'none'; return; }
+    bar.classList.remove('hidden');
+    bar.style.display = 'flex';
+    const active = g.phase === 'active';
+    const toggle = $('#goal-bar-toggle');
+    if (toggle) { toggle.textContent = active ? '⏸' : '▶'; toggle.title = active ? '暂停目标' : '继续目标'; }
+    const txt = $('#goal-bar-text');
+    if (txt) txt.textContent = (active ? '进行中的目标 ' : '已暂停的目标 ')
+      + String(g.objective || '');
+  } catch (e) {}
+}
+
+async function saveGoalBar(payload) {
+  await api('/api/agent/goal', {method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify(payload)});
+  await loadGoalBar();
+  if (typeof loadDgtfAgentGoal === 'function') loadDgtfAgentGoal();
+}
+
+async function toggleGoalBar() {
+  const g = goalBarState || {};
+  const next = g.phase === 'active' ? 'paused' : 'active';
+  if (next === 'paused' && typeof stopGoalExecPoll === 'function') stopGoalExecPoll();
+  await saveGoalBar({phase: next});
+}
+
+async function editGoalBar() {
+  const g = goalBarState || {};
+  const v = prompt('编辑当前目标：', String(g.objective || ''));
+  if (v == null) return;
+  const text = String(v).trim();
+  if (!text) return;
+  await saveGoalBar({objective: text, phase: 'active'});
+}
+
+async function deleteGoalBar() {
+  if (!confirm('删除当前目标？')) return;
+  if (typeof stopGoalExecPoll === 'function') stopGoalExecPoll();
+  await saveGoalBar({delete: true});
 }
 
 async function loadDgtfAgentGoal() {
@@ -10431,6 +10483,11 @@ initDgtfAgentConfig();
   setInterval(refreshHotTopics, 30000);
   startPlaceholderRotation();        // ★ 首屏提示语/热门问题每 10s 交替
   $('#run-btn').addEventListener('click', onRunBtn);
+  [['#goal-bar-toggle', toggleGoalBar], ['#goal-bar-edit', editGoalBar],
+   ['#goal-bar-delete', deleteGoalBar]].forEach(function (it) {
+    const el = $(it[0]);
+    if (el) el.addEventListener('click', it[1]);
+  });
   /* 任务完成徽章 → 回到首屏（只处理 done；运行中/失败不响应）。 */
   const _rlBadge = $('#rl-badge');
   if (_rlBadge) _rlBadge.addEventListener('click', () => {
