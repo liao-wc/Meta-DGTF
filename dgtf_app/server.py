@@ -2985,6 +2985,18 @@ def _dsh_current_prompt(task: str, dry_run: bool = False, mode: str = "queue") -
         "content": [{"type": "text", "text": wrapped}],
         "clientTimeZone": "Asia/Shanghai",
     }})
+    try:
+        _act_p = _dsh_active_load()
+        _cid_p = str(_act_p.get("conversation_id") or "")
+        if _cid_p:
+            _conv_p = _conv_load(_cid_p)
+            if _conv_p:
+                _conv_p["empty"] = False
+                _conv_p["updated_at"] = __import__("time").time()
+                _conv_save(_conv_p)
+                _dsh_active_save(dict(_act_p, title=_conv_p.get("title") or "对话"))
+    except Exception:
+        pass
     return {"ok": True, "mode": "current-session", "session_id": sid,
             "accepted": bool(val.get("accepted")), "delivery": mode,
             "busy": bool(_busy),
@@ -6058,6 +6070,51 @@ def _new_dsh_current_conversation(title="新对话", new_session=False):
     import time as _t
     sid = ""
     if new_session:
+        # 已有“空白工作区会话”时直接复用，不重复建会话。
+        try:
+            _act = _dsh_active_load()
+            _cid = str(_act.get("conversation_id") or "")
+            _conv = _conv_load(_cid) if _cid else None
+            if (_conv and _conv.get("empty")
+                    and str(_conv.get("external") or "") == "dsh-current"
+                    and str(_conv.get("session_id") or "")):
+                _conv["title"] = str(title or "新对话")
+                _conv["updated_at"] = _t.time()
+                _conv_save(_conv)
+                return _conv
+        except Exception:
+            pass
+        # 没有空白会话时，优先切入当前工作区里已有的空闲会话。
+        try:
+            _project = str(Path(__file__).resolve().parent.parent)
+            _cur_sid = _dsh_pin_get()
+            _items = _dsh_current_rpc("session/list", {"_request": {}},
+                                      timeout=20).get("items") or []
+            _idle = [x for x in _items
+                     if str(x.get("cwd") or "") == _project
+                     and not bool(x.get("running"))
+                     and str(x.get("sessionId") or "") != _cur_sid]
+            _idle.sort(key=lambda x: float(x.get("updatedAt") or 0), reverse=True)
+            for _cand in _idle:
+                _csid = str(_cand.get("sessionId") or "")
+                best = None
+                for _f in _conv_dir().glob("*.json"):
+                    try:
+                        _cc = _conv_load(_f.stem)
+                        if (str(_cc.get("session_id") or "") == _csid
+                                and str(_cc.get("external") or "") == "dsh-current"):
+                            if best is None or float(_cc.get("updated_at") or 0) > float(best.get("updated_at") or 0):
+                                best = _cc
+                    except Exception:
+                        continue
+                if best:
+                    try:
+                        _conv_save(dict(best, title=str(title or "新对话")))
+                        return _resume_dsh_current_conversation(best["id"])
+                    except Exception:
+                        continue
+        except Exception:
+            pass
         try:
             _project = str(Path(__file__).resolve().parent.parent)
             _v = _dsh_current_rpc("session/create",
@@ -6076,6 +6133,7 @@ def _new_dsh_current_conversation(title="新对话", new_session=False):
     cid = "dsh-current-" + sid + "-" + str(int(_t.time() * 1000))
     now = _t.time()
     conv = {"id": cid, "session_id": sid, "external": "dsh-current",
+            "empty": True,
             "start_seq": int(info["as_of"]), "created_at": now,
             "updated_at": now, "running": bool(info["running"]),
             "turns": [{"id": "turn-init", "task": str(title or "新对话"),
