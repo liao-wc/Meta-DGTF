@@ -132,7 +132,9 @@ def main():
         _sa_pref = ""
         try:
             from dgtf_super_agent.src.sa_eml import (recommend as _sa_rec,
-                                                     get_mode as _sa_mode)
+                                                     get_mode as _sa_mode,
+                                                     should_apply as _sa_should)
+            from dgtf_super_agent.src.self_learning import category as _sa_cat
             _rec = _sa_rec(ROOT, row.get("goal"))
             _rec_row = _rec.get("recommendation") or {}
             _rr = str(_rec_row.get("route") or "")
@@ -142,8 +144,7 @@ def main():
                          "recommended=%s mode=%s" % (_rr, _sm))
                 update(ROOT, mid, sa_eml_recommended=_rr,
                        sa_eml_mode=_sm)
-                if _sm == "active" and _rr in ("agent_loop", "advanced",
-                                               "production"):
+                if _sa_should(ROOT, _sa_cat(row.get("goal")), _rr):
                     _sa_pref = _rr
                     update(ROOT, mid, sa_eml_applied=True)
                     add_step(ROOT, mid, "sa_eml_apply", "done",

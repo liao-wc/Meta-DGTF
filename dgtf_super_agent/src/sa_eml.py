@@ -39,6 +39,33 @@ def set_mode(root, mode):
     return m
 
 
+def get_policy(root):
+    import json as _json
+    d = {"mode": "shadow", "categories": [], "routes":
+         ["agent_loop", "advanced", "production"]}
+    try:
+        raw = _json.loads(mode_path(root).read_text(encoding="utf-8"))
+        d["mode"] = str(raw.get("mode") or "shadow")
+        d["categories"] = [str(x) for x in (raw.get("categories") or [])]
+        d["routes"] = [str(x) for x in
+                       (raw.get("routes") or d["routes"])]
+    except Exception:
+        pass
+    return d
+
+
+def should_apply(root, category, route):
+    p = get_policy(root)
+    if p.get("mode") != "active":
+        return False
+    if str(route) not in (p.get("routes") or []):
+        return False
+    cats = p.get("categories") or []
+    if cats and str(category) not in cats:
+        return False
+    return True
+
+
 def record_active_failure(root, threshold=2):
     import json as _json
     p = mode_path(root)
