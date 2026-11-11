@@ -4431,7 +4431,7 @@ async function loadSaDshTranscript() {
     renderOldDshAgentView(d, evs);
     return;
     let html = '';
-    last.forEach(function (ev) { html += dshEventHtml(ev); });
+    last.forEach(function (ev) { html += saDshEventHtml(ev); });
     if (!last.length) html += '<div style="color:var(--t3)">暂无过程</div>';
     const _st = (d && d.running) ? '运行中' : '已结束';
     const _meta = 'DSH 会话 · ' + _st
@@ -10261,7 +10261,7 @@ function closeDshAgent() {
   const ov = document.querySelector('#dsh-overlay');
   if (ov) ov.classList.add('hidden');
 }
-function dshEventHtml(ev) {
+function saDshEventHtml(ev) {
   if (!ev || !ev.type) return '';
   if (ev.type === 'status') {
     if (ev.phase === 'turn_start')
@@ -10299,7 +10299,7 @@ function renderDshEvent(ev) {
     if (s) s.textContent = '会话 ' + (dshSession || '—');
     return;
   }
-  dshAppend(dshEventHtml(ev));
+  dshAppend(saDshEventHtml(ev));
 }
 async function sendDshAgent() {
   const taskEl = document.querySelector('#dsh-task');
