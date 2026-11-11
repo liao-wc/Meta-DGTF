@@ -2749,3 +2749,7 @@ html[data-theme="native"] .drawer-head .drawer-theme{position:absolute;right:48p
 
 /* 主题菜单必须高于抽屉，抽屉内点击也能看见 */
 #theme-menu{z-index:90 !important}
+
+/* 主题按钮统一放在抽屉左上角 */
+html[data-theme="native"] .drawer-head .drawer-theme,
+.drawer-head .drawer-theme{left:10px !important;right:auto !important}
