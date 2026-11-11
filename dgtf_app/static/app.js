@@ -4828,13 +4828,20 @@ function insertSaUserBubble(text) {
   const body = document.getElementById("runlog-body");
   if (!body) return null;
   enterDgtfAgentConversation();
-  const followBottom = saAtBottom(body);
   _saOptimisticText = String(text || "");
   body.insertAdjacentHTML("beforeend",
     '<div class="sa-msg sa-user"><div class="sa-bubble">' + esc(String(text || "")) + '</div></div>');
-  if (followBottom) body.scrollTop = body.scrollHeight;
   const rows = body.querySelectorAll('.sa-msg.sa-user');
-  return rows.length ? rows[rows.length - 1] : null;
+  const bubble = rows.length ? rows[rows.length - 1] : null;
+  /* 自己发消息：立刻追到自己的气泡，不沿用“看历史不跳底”的规则。 */
+  requestAnimationFrame(function () {
+    if (bubble && bubble.scrollIntoView) {
+      bubble.scrollIntoView({block: 'end', behavior: 'auto'});
+    }
+    body.scrollTop = body.scrollHeight;
+    logFollow = true;
+  });
+  return bubble;
 }
 async function startDgtfAgentRun(question) {
   question = String(question || '').trim();
