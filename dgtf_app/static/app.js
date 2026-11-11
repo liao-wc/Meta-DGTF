@@ -1990,6 +1990,24 @@ async function deleteGoalBar() {
   await saveGoalBar({delete: true});
 }
 
+async function loadSaArchitecture() {
+  const box = $('#dgtf-agent-architecture');
+  if (!box) return;
+  try {
+    const sc = await api('/api/agent/self_check');
+    const g = (sc && sc.guard) || {};
+    const exec = sc && sc.dsh_takeover_super ? 'DSH（接管）' : '本地 Super Agent';
+    box.textContent =
+      'Super Agent 架构（控制面）\n'
+      + '├ 目标：' + (sc.goal_phase || '-') + ' · 执行器 deterministic\n'
+      + '├ 执行器：' + exec + '\n'
+      + '├ 守护：App ' + (g.app_ok ? 'OK' : '异常')
+      + ' / DSH ' + (g.dsh_ok ? 'OK' : '异常') + '\n'
+      + '├ 代码门：' + (sc.code_patches || 0) + ' pending\n'
+      + '└ 记忆：EML n=' + (sc.eml_n || 0) + ' · 技能 ' + (sc.skills || 0) + '/50';
+  } catch (e) { box.textContent = 'Super Agent 架构：读取失败'; }
+}
+
 async function loadSaDshConfig() {
   try {
     const r = await api('/api/dsh/config');
@@ -3541,6 +3559,7 @@ function initDgtfAgentConfig() {
     loadDgtfAgentModelHealth();
     loadDgtfAgentGoal();
     if (typeof loadSaDshConfig === 'function') loadSaDshConfig();
+    if (typeof loadSaArchitecture === 'function') loadSaArchitecture();
     if (typeof loadCodeGate === 'function') loadCodeGate();
     loadDshTakeoverToggle();
     const m = $('#dgtf-agent-config-msg');
