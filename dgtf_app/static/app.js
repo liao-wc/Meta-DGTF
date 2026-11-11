@@ -8966,8 +8966,8 @@ function sortedChildSessions() {
   return Object.keys(names).map(function (sid) {
     const name = String(names[sid] || "");
     const idx = Number(String(name).replace(/\D/g, "")) || 0;
-    // 子1/子2 优先级互换：子2 先，子1 后，子3 起按编号。
-    const rank = idx === 1 ? 20 : (idx === 2 ? 10 : idx * 10);
+    // 子1/子2 优先级再次互换：子1 先，子2 后，子3 起按编号。
+    const rank = idx === 1 ? 10 : (idx === 2 ? 20 : idx * 10);
     return {sid: sid, name: name, idx: idx, rank: rank};
   }).sort(function (a, b) { return (a.rank - b.rank) || (a.idx - b.idx); });
 }
@@ -8990,10 +8990,10 @@ async function pickNextSession(mode) {
   }
 
   if (curKind === "main") {
-    // 当前主会话：子1/子2 优先级互换后，跳过子2，优先空闲子1，再次子3…
+    // 当前主会话：子1/子2 优先级互换后，跳过子1，优先空闲子2，再次子3…
     for (let i = 0; i < children.length; i++) {
       const c = children[i];
-      if (c.idx === 2) continue;
+      if (c.idx === 1) continue;
       if (!running.has(c.sid)) {
         return {sid: c.sid, kind: "child", name: c.name};
       }

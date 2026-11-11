@@ -138,13 +138,13 @@ def child_name(state, sid):
 
 
 def priority_children(state):
-    """子1/子2 优先级互换：子2、子1、子3、子4……"""
+    """子1/子2 优先级再次互换：子1、子2、子3、子4……"""
     def rank(c):
         idx = int(c.get("index") or _index(c.get("name"), 0) or 0)
         if idx == 1:
-            return 20
-        if idx == 2:
             return 10
+        if idx == 2:
+            return 20
         return idx * 10
     return sorted(list(state.get("children") or []),
                   key=lambda c: (rank(c), int(c.get("index") or 0)))
@@ -169,10 +169,10 @@ def pick_target(state, mode, running):
         return None
 
     if cur_kind == "main":
-        # 主会话开新会话：跳过子2，优先空闲子1，再次子3……
+        # 主会话开新会话：跳过子1，优先空闲子2，再次子3……
         for c in children:
             sid = str(c.get("session_id") or "")
-            if int(c.get("index") or 0) == 2:
+            if int(c.get("index") or 0) == 1:
                 continue
             if sid and sid not in running:
                 return {"sid": sid, "kind": "child",

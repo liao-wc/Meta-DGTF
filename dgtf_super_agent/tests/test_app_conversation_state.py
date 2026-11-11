@@ -20,23 +20,23 @@ class TestAppConversationState(unittest.TestCase):
     def test_priority_order(self):
         st = self._state()
         self.assertEqual([c["name"] for c in acs.priority_children(st)],
-                         ["子2", "子1", "子3"])
+                         ["子1", "子2", "子3"])
 
     def test_complete_priority(self):
         st = self._state()
-        self.assertEqual(acs.pick_target(st, "complete", ["m"])["sid"], "c2")
+        self.assertEqual(acs.pick_target(st, "complete", ["m"])["sid"], "c1")
         self.assertEqual(acs.pick_target(st, "complete", [])["sid"], "m")
 
-    def test_main_new_chat_skips_child2(self):
+    def test_main_new_chat_skips_child1(self):
         st = self._state()
-        self.assertEqual(acs.pick_target(st, "newchat", ["m"])["sid"], "c1")
-        self.assertEqual(acs.pick_target(st, "newchat", ["m", "c1"])["sid"], "c3")
+        self.assertEqual(acs.pick_target(st, "newchat", ["m"])["sid"], "c2")
+        self.assertEqual(acs.pick_target(st, "newchat", ["m", "c2"])["sid"], "c3")
 
     def test_child_new_chat(self):
         st = self._state()
         st["current_session_id"] = "c1"
         st["selected_kind"] = "child"
-        self.assertEqual(acs.pick_target(st, "newchat", ["m"])["sid"], "c2")
+        self.assertEqual(acs.pick_target(st, "newchat", ["m"])["sid"], "c1")
         self.assertEqual(acs.pick_target(st, "newchat", [])["sid"], "m")
 
     def test_pending_roundtrip(self):
