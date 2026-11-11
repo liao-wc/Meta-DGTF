@@ -9722,7 +9722,8 @@ class Handler(BaseHTTPRequestHandler):
                                          if w.get("alive")),
                     "workers_slots": len(_wsd.get("workers") or []),
                     "skills": (_sk2.get("n") or 0),
-                    "eml_n": (_sum2.get("n") or 0)})
+                    "eml_n": (_sum2.get("n") or 0),
+                    "version": APP_VERSION})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/missions":

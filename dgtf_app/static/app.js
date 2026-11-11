@@ -1796,7 +1796,8 @@ async function loadAppLiveStatus() {
       + ' · 执行器 ' + alive
       + (sc && sc.ok ? (' · 待办 ' + (sc.queued || 0)
           + ' / 提案 ' + (sc.open_proposals || 0)
-          + ' / 动作 ' + (sc.open_actions || 0)) : '');
+          + ' / 动作 ' + (sc.open_actions || 0)
+          + ' · v' + (sc.version || '')) : '');
   } catch (e) { box.textContent = 'Super Agent 状态：不可用'; }
 }
 try {
