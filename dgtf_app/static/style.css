@@ -2699,3 +2699,16 @@ html[data-theme="native"] .drawer-head .brand,
 html[data-theme="native"] .drawer-head .brand *,
 html[data-theme="native"] .drawer-head .icon-btn{color:#000 !important}
 html[data-theme="native"] .drawer-foot-label{color:#000 !important;opacity:1 !important}
+/* 侧边栏头尾再收小；侧边栏再向右展开；状态信息蓝色 */
+:root{--drawer-w:min(466px, max(260px, calc((100vw - 880px) / 2)))}
+html[data-theme="native"] .drawer-head,
+html[data-theme="native"] .drawer-foot{
+  height:42px !important;
+  min-height:42px !important;
+  padding:0 12px !important;
+}
+html[data-theme="native"] .env,
+html[data-theme="native"] .env *{color:#2563EB !important}
+html[data-theme="native"] .env .env-dot,
+html[data-theme="native"] .env .dot{background:#2563EB !important}
+html[data-theme="native"] .version-hint{color:#2563EB !important}
