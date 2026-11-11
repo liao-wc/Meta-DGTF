@@ -45,7 +45,7 @@ def _save_state(root, rec):
         pass
 
 
-def _probe(url, timeout=2.0):
+def _probe(url, timeout=3.5):
     last = False
     for _i in range(3):
         try:
