@@ -452,6 +452,39 @@ def main():
                 continue
 
 
+
+        # 简单文件读取 / App 版本检查：本地确定性，零模型。
+        _fm = re.search(r"读取\s*([^\s，。]+?)\s*第一行", str(row.get("goal") or ""))
+        if _fm:
+            try:
+                _rel = _fm.group(1).strip().strip("\"'")
+                _fp = Path(_rel)
+                if not _fp.is_absolute():
+                    _fp = ROOT / _rel
+                for _cand in (_fp, _fp.with_suffix(".md"), _fp.with_suffix(".txt")):
+                    if _cand.exists() and _cand.is_file():
+                        _fp = _cand
+                        break
+                _line = _fp.read_text(encoding="utf-8", errors="replace").splitlines()[0]
+                _txt = "文件：%s\n第一行：%s" % (_rel, _line)
+                add_step(ROOT, mid, "file_reader", "done", _txt[:180])
+                finish(ROOT, mid, "done", result=_txt)
+                continue
+            except Exception as _exc_fr:
+                add_step(ROOT, mid, "file_reader", "error", str(_exc_fr)[:200])
+        if re.search(r"App\s*版本|版本号", str(row.get("goal") or ""), re.I):
+            try:
+                _sp = (ROOT / "dgtf_app" / "server.py").read_text(
+                    encoding="utf-8", errors="replace")
+                _vm = re.search(r'APP_VERSION\s*=\s*"([^"]+)"', _sp)
+                _ver = _vm.group(1) if _vm else "unknown"
+                _txt = "当前 App 版本：" + _ver
+                add_step(ROOT, mid, "version_check", "done", _txt)
+                finish(ROOT, mid, "done", result=_txt)
+                continue
+            except Exception as _exc_vc:
+                add_step(ROOT, mid, "version_check", "error", str(_exc_vc)[:200])
+
         # 简单算术任务：本地确定性求解，零模型调用，避免路由/模型波动导致失败。
         _am = re.search(r"计算\s*(-?\d+)\s*([+\-*/])\s*(-?\d+)", str(row.get("goal") or ""))
         if _am:
