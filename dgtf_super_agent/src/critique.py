@@ -102,3 +102,18 @@ def hint(root, goal):
             continue
         return r
     return None
+
+
+def improvement_goal(root):
+    c = None
+    for _r in reversed(summary(root, 200).get("critiques") or []):
+        if str(_r.get("assessment")) != "success":
+            c = _r
+            break
+    if not c:
+        return None
+    return ("请分析以下失败任务并给出 3 条可执行改进建议，不要修改代码：\n"
+            "失败目标：" + str(c.get("goal") or "")[:800] + "\n"
+            "失败评估：" + str(c.get("assessment") or "") + "\n"
+            "错误：" + str(c.get("error") or "")[:500] + "\n"
+            "已有建议：" + str(c.get("next_action") or "")[:500])

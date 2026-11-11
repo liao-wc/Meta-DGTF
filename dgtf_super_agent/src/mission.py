@@ -28,11 +28,28 @@ def _load(root, mid):
 
 
 def _save(root, row):
+    import os as _os
+    import time as _time
+    import uuid as _uuid
     p = _path(root, row["id"])
-    tmp = p.with_suffix(".tmp")
+    tmp = p.with_name(p.name + "." + str(_os.getpid()) + "."
+                      + _uuid.uuid4().hex[:8] + ".tmp")
     tmp.write_text(json.dumps(row, ensure_ascii=False, indent=1),
                    encoding="utf-8")
-    tmp.replace(p)
+    last = None
+    for _i in range(20):
+        try:
+            _os.replace(str(tmp), str(p))
+            return
+        except Exception as exc:
+            last = exc
+            _time.sleep(0.05)
+    try:
+        tmp.unlink()
+    except Exception:
+        pass
+    if last:
+        raise last
 
 
 def _pid_alive(pid):

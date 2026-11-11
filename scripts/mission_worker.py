@@ -23,7 +23,11 @@ def plan_steps(goal):
     text = str(goal or "").strip()
     if not text:
         return []
-    parts = _re.split(r"(?:先|再|然后|最后|；|;|\n)", text)
+    # Multi-line structured prompts must stay a single task. Only explicit
+    # single-line sequential instructions are split into stages.
+    if "\n" in text or "\r" in text:
+        return [text]
+    parts = _re.split(r"(?:先|再|然后|最后|；|;)", text)
     out = []
     for p in parts:
         p = p.strip(" ，,。.；;：:")

@@ -11235,6 +11235,23 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": _agent_cancel(_key), "key": _key})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/self_improve":
+            try:
+                from dgtf_super_agent.src.critique import improvement_goal as _imp
+                from dgtf_super_agent.src.mission import create as _m_create
+                from agent_console import ensure_mission_worker as _em
+                _g = _imp(Path(__file__).resolve().parent.parent)
+                if not _g:
+                    return self._json({"ok": False, "error": "no_failure_critique"}, 400)
+                _row = _m_create(
+                    Path(__file__).resolve().parent.parent, _g,
+                    max_attempts=1, permission="read-only", max_wall=180,
+                    config={"source": "critique", "adaptive_retry": False},
+                    priority=5)
+                _wr = _em(0)
+                return self._json({"ok": True, "mission": _row, "worker": _wr})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/missions":
             try:
                 from dgtf_super_agent.src.mission import create as _m_create
