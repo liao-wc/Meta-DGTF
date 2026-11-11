@@ -1949,7 +1949,9 @@ async function loadDgtfAgentGoal() {
         const b = (await api('/api/agent/goal/budget')).budget || {};
         bud.textContent = '目标预算：今日 ' + (b.day_rounds || 0) + '/'
           + (b.max_rounds_per_day || 100) + ' 轮 · 间隔 '
-          + (b.cooldown_minutes || 30) + ' 分钟';
+          + (b.cooldown_minutes || 30) + ' 分钟 · 估算 ¥'
+          + Number(b.est_cost_cny || 0).toFixed(2)
+          + '（' + (b.calls || 0) + ' 次调用）';
       } catch (e) { bud.textContent = ''; }
     }
   } catch (e) { box.textContent = '当前目标：读取失败'; }

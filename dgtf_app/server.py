@@ -9378,6 +9378,11 @@ def _goal_budget_now(rec):
         rec["day_rounds"] = 0
     rec.setdefault("cooldown_minutes", 30)
     rec.setdefault("max_rounds_per_day", 100)
+    rec.setdefault("price_cny_per_m", 2.0)
+    rec.setdefault("calls", 0)
+    rec.setdefault("est_input_tokens", 0)
+    rec.setdefault("est_output_tokens", 0)
+    rec.setdefault("est_cost_cny", 0.0)
     return rec
 
 
@@ -9482,6 +9487,15 @@ def _goal_execute_once(force=False):
         rec["rounds"] = _round_no
         rec["day_rounds"] = int(rec.get("day_rounds") or 0) + 1
         rec["runs"] = int(rec.get("runs") or 0) + 1
+        _in_est = max(1, len(_goal_text) // 3)
+        _out_est = 800
+        rec["calls"] = int(rec.get("calls") or 0) + 1
+        rec["est_input_tokens"] = int(rec.get("est_input_tokens") or 0) + _in_est
+        rec["est_output_tokens"] = int(rec.get("est_output_tokens") or 0) + _out_est
+        _price = float(rec.get("price_cny_per_m") or 2.0)
+        rec["est_cost_cny"] = round(
+            (int(rec.get("est_input_tokens") or 0)
+             + int(rec.get("est_output_tokens") or 0)) / 1e6 * _price, 4)
         _goal_run_state_save(rec)
         try:
             from agent_console import ensure_mission_worker as _emw3
@@ -13274,6 +13288,8 @@ class Handler(BaseHTTPRequestHandler):
                 _b["cooldown_minutes"] = max(1, int(data.get("cooldown_minutes") or 30))
             if "max_rounds_per_day" in data:
                 _b["max_rounds_per_day"] = max(1, int(data.get("max_rounds_per_day") or 100))
+            if "price_cny_per_m" in data:
+                _b["price_cny_per_m"] = max(0.0, float(data.get("price_cny_per_m") or 2.0))
             _goal_run_state_save(_b)
             return self._json({"ok": True, "budget": _b})
         if p == "/api/agent/goal/stop":
