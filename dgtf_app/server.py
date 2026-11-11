@@ -11298,6 +11298,16 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": True, "mode": _m})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        _m_prop = re.match(r"^/api/agent/proposals/([^/]+)/resolve$", p)
+        if _m_prop:
+            try:
+                from dgtf_super_agent.src.proposals import resolve as _prop_resolve
+                _row = _prop_resolve(
+                    Path(__file__).resolve().parent.parent,
+                    unquote(_m_prop.group(1)), "resolved")
+                return self._json(_row)
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/config":
             try:
                 from agent_console import save_config as _agent_save_config
