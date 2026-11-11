@@ -110,21 +110,32 @@ def normalize_task(text) -> str:
     return s
 
 
-def workspace_fingerprint(root, limit=200) -> str:
-    """Cheap top-level workspace fingerprint; prevents stale run-cache hits."""
+def workspace_fingerprint(root, limit=800) -> str:
+    """有界递归工作区指纹；检测 docs/src 等深层文件变化，防止旧缓存。"""
+    import os as _os
     base = Path(root)
     rows = []
     skip = {"__pycache__", ".git", "outputs", "runs", "cache", "logs",
-            "_audit_tmp", "_archive", "dgtf_memory"}
+            "_audit_tmp", "_archive", "dgtf_memory", "node_modules",
+            "backups", "_archive"}
     try:
-        for p in sorted(base.iterdir(), key=lambda x: x.name)[:limit]:
-            if p.name in skip or p.name.startswith("."):
-                continue
-            try:
-                st = p.stat()
-                rows.append([p.name, int(st.st_mtime_ns), int(st.st_size)])
-            except Exception:
-                continue
+        for dirpath, dirnames, filenames in _os.walk(base):
+            dirnames[:] = sorted(d for d in dirnames
+                                 if d not in skip and not d.startswith("."))
+            for name in sorted(filenames):
+                if name.startswith("."):
+                    continue
+                p = Path(dirpath) / name
+                try:
+                    st = p.stat()
+                except Exception:
+                    continue
+                rows.append([str(p.relative_to(base)), int(st.st_mtime_ns),
+                             int(st.st_size)])
+                if len(rows) >= int(limit):
+                    break
+            if len(rows) >= int(limit):
+                break
     except Exception:
         return ""
     raw = json.dumps(rows, ensure_ascii=False, separators=(",", ":"))

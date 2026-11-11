@@ -40,6 +40,11 @@ class TestCostOptimizer(unittest.TestCase):
         (d / "a.txt").write_text("x", encoding="utf-8")
         f2 = workspace_fingerprint(d)
         self.assertNotEqual(f1, f2)
+        nested = d / "docs"
+        nested.mkdir()
+        (nested / "a.md").write_text("deep", encoding="utf-8")
+        f3 = workspace_fingerprint(d)
+        self.assertNotEqual(f2, f3)
 
 class TestRouteLocalFirst(unittest.TestCase):
     def test_prefer_remote_is_cost_aware(self):
@@ -79,6 +84,8 @@ class TestRunCachePersistent(unittest.TestCase):
         self.assertNotIn("sk-1234567890abcdef", hit["answer"])
         self.assertEqual(rc.stats()["hits"], 1)
         self.assertEqual(rc.stats()["writes"], 1)
+        # 工作区指纹变化后，同一个任务不得命中旧缓存
+        self.assertIsNone(rc.get("task", ".", "model", "v1", "fp-changed"))
         rc.clear()
         self.assertIsNone(rc.get("task", ".", "model", "v1", "fp"))
         self.assertEqual(rc.stats()["hits"], 0)
