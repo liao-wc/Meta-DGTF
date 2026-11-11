@@ -4079,6 +4079,72 @@ async function runGoalAuto() {
   }
 }
 
+let goalExecTimer = null;
+
+function stopGoalExecPoll() {
+  if (goalExecTimer) { clearTimeout(goalExecTimer); goalExecTimer = null; }
+}
+
+function renderGoalExecMission(m) {
+  const body = $('#runlog-body');
+  if (!body) return;
+  const st = String((m && m.status) || 'queued');
+  const steps = (m && m.steps) || [];
+  let html = '<div class="rl-lane rl-boot"><div class="rl-lane-head">Super Agent · 目标执行</div>'
+    + '<div class="rl-line"><span class="rl-txt"><b>目标</b>：' + esc(String((m && m.goal) || '')) + '</span></div>'
+    + '<div class="rl-line"><span class="rl-txt">mission=' + esc(String((m && m.id) || '')) + ' · ' + esc(st) + '</span></div></div>';
+  html += '<div class="rl-lane"><div class="rl-lane-head">执行过程</div>';
+  steps.forEach(function (s) {
+    html += '<div class="rl-line"><span class="rl-txt">· ' + esc(String(s.title || ''))
+      + ' [' + esc(String(s.status || '')) + '] '
+      + esc(String(s.detail || '').slice(0, 400)) + '</span></div>';
+  });
+  if (!steps.length) html += '<div class="rl-line"><span class="rl-txt">等待执行…</span></div>';
+  html += '</div>';
+  if (st === 'done') {
+    html += '<div class="rl-lane"><div class="rl-lane-head">最终结果</div>'
+      + '<div class="rl-line"><span class="rl-txt">' + esc(String((m && m.result) || '').slice(0, 8000)) + '</span></div></div>';
+  } else if (st === 'failed') {
+    html += '<div class="rl-lane"><div class="rl-lane-head">执行失败</div>'
+      + '<div class="rl-line"><span class="rl-txt">' + esc(String((m && m.error) || '')) + '</span></div></div>';
+  }
+  body.innerHTML = html;
+  body.dataset.html = body.innerHTML;
+  const bd = $('#rl-badge');
+  if (bd) {
+    bd.className = 'badge ' + (st === 'done' ? 'ok' : (st === 'failed' ? 'error' : 'running'));
+    bd.textContent = st === 'done' ? '完成' : (st === 'failed' ? '失败' : '目标执行中');
+  }
+  body.scrollTop = body.scrollHeight;
+}
+
+async function pollGoalExec() {
+  stopGoalExecPoll();
+  try {
+    const r = await api('/api/agent/goal/execution');
+    const m = (r && r.mission) || null;
+    if (m) renderGoalExecMission(m);
+    if (m && (m.status === 'queued' || m.status === 'running')) {
+      goalExecTimer = setTimeout(pollGoalExec, 2500);
+    }
+  } catch (e) {
+    goalExecTimer = setTimeout(pollGoalExec, 4000);
+  }
+}
+
+async function openGoalExecutionConversation() {
+  if (typeof closeSheet === 'function') closeSheet();
+  if (typeof closeDrawer === 'function') closeDrawer();
+  if (typeof setDgtfAgentMode === 'function') setDgtfAgentMode(true);
+  if (typeof toggleDshMode === 'function' && dshMode) toggleDshMode(false, true);
+  const body = $('#runlog-body');
+  if (body) {
+    body.innerHTML = '<div class="rl-lane rl-boot"><div class="rl-lane-head">Super Agent · 目标执行</div>'
+      + '<div class="rl-line"><span class="rl-txt">正在读取目标执行任务…</span></div></div>';
+  }
+  await pollGoalExec();
+}
+
 async function startGoalInput(raw) {
   const rest = String(raw || '').replace(/^\/目标\s*/, '').trim();
   try {
@@ -4092,6 +4158,13 @@ async function startGoalInput(raw) {
     const task = rest || objective;
     const q = $('#question');
     if (q) { q.value = ''; q.style.height = ''; }
+    if (!rest) {
+      try {
+        await api('/api/agent/goal/execute', {method:'POST',
+          headers:{'Content-Type':'application/json'}, body:'{}'});
+      } catch (e) {}
+      return openGoalExecutionConversation();
+    }
     if (dshMode) {
       const d = await api('/api/dsh/direct', {method:'POST',
         headers:{'Content-Type':'application/json'},

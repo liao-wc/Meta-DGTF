@@ -10126,6 +10126,18 @@ class Handler(BaseHTTPRequestHandler):
                     Path(__file__).resolve().parent.parent))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/goal/execution":
+            try:
+                from dgtf_super_agent.src.mission import (
+                    list_missions as _lm5)
+                _root5 = Path(__file__).resolve().parent.parent
+                _rows5 = [m for m in _lm5(_root5, 100)
+                          if str((m.get("config") or {}).get("source")
+                                 or "") == "goal"]
+                _row5 = _rows5[0] if _rows5 else None
+                return self._json({"ok": True, "mission": _row5})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/goal":
             if self.command == "GET":
                 return self._json({"ok": True, "goal": _sa_goal_load()})
