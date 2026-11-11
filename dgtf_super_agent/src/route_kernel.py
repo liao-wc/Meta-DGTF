@@ -965,6 +965,17 @@ class AdvancedPolicy(RoutePolicy):
             self.emit({"type": "text", "text": "DGTF引擎工具：dgtf_status / dgtf_artifact"})
         except Exception:
             pass
+        try:
+            from .status import status as _sa_status
+            external_tools["super_agent_status"] = {
+                "spec": {"type": "function", "function": {
+                    "name": "super_agent_status",
+                    "description": "读取 Super Agent 自身、DSH、DGTF、队列和反馈状态。",
+                    "parameters": {"type": "object", "properties": {}}}},
+                "call": lambda args: _sa_status(self.root)}
+            self.emit({"type": "text", "text": "自检工具：super_agent_status"})
+        except Exception:
+            pass
         if self.mcp_config:
             try:
                 from .mcp_client import load_mcp_servers, build_external_tools
