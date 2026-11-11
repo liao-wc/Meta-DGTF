@@ -11432,7 +11432,7 @@ class Handler(BaseHTTPRequestHandler):
             _ekey = ("dsh_events", _since, _evlim, bool(_full), _before)
             try:
                 _ev = _perf_cached(
-                    _ekey, 4.0,
+                    _ekey, 1.0,
                     lambda: (_dsh_current_events_full(_since, _evlim, _before)
                              if _full else _dsh_current_events(_since, _evlim)))
                 return self._json(_ev)

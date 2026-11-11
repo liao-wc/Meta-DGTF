@@ -4794,7 +4794,11 @@ async function startDshSuperAgentTakeover(question) {
     const _staySa = !!dgtfAgentMode;
     if (!_staySa && typeof toggleDshMode === 'function') toggleDshMode(true);
     if (!_staySa && typeof openDshCurrentLiveView === 'function') openDshCurrentLiveView();
-    if (_staySa) { enterDgtfAgentConversation(); }
+    if (_staySa) {
+      enterDgtfAgentConversation();
+      /* 发送后立刻补拉一次，不等下一个轮询周期。 */
+      setTimeout(function () { loadSaDshTranscript().catch(function () {}); }, 250);
+    }
   } catch (e) {
     if (body) body.innerHTML = '<div class="rl-lane rl-boot"><div class="rl-lane-head">DSH 接管失败</div>'
       + '<div class="rl-line"><span class="rl-txt">' + esc(e.message || String(e)) + '</span></div></div>';
@@ -5291,7 +5295,7 @@ function startSaDshEmbed() {
       window._saTranscriptBusy = true;
       Promise.resolve(loadSaDshTranscript()).catch(function () {})
         .finally(function () { window._saTranscriptBusy = false; });
-    }, 5000);
+    }, 1800);
   }
 }
 
@@ -8706,10 +8710,10 @@ function playSendFx(question, onDone, targetEl) {
     setTimeout(() => p.remove(), 920 + i * 18);
   }
 
-  // ③ 粒子落点：先回调（露日志），再把日志面板**点亮**
+  // ③ 发送请求不等待飞行动画；动画独立完成落点/点亮。
+  done();
   const land = 780 + N * 18;
   setTimeout(() => {
-    done();
     if (_toBubble && to && to.isConnected) {
       const bub = to.querySelector('.sa-bubble') || to;
       bub.classList.add('lit');
