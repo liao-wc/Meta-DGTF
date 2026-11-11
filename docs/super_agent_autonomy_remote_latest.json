@@ -1,7 +1,7 @@
 {
  "ok": true,
- "passed": 5,
- "total": 5,
+ "passed": 6,
+ "total": 6,
  "completion_rate": 1.0,
  "remote": true,
  "items": [
@@ -12,7 +12,7 @@
    "status": "done",
    "ok": true,
    "answer": "我是 Meta-DGTF Super Agent。当前后端是 dgtf_super_agent 统一路由内核：四层状态机、四层池/总池、层内检索、三通道记忆、长期记忆、自反馈学习，以及 DGTF 引擎运行中复用。",
-   "wall_s": 0.03
+   "wall_s": 0.05
   },
   {
    "name": "arithmetic",
@@ -21,7 +21,7 @@
    "status": "done",
    "ok": true,
    "answer": "1 + 1 = 2",
-   "wall_s": 0.1
+   "wall_s": 0.15
   },
   {
    "name": "workspace",
@@ -29,8 +29,8 @@
    "route": "state",
    "status": "done",
    "ok": true,
-   "answer": "收束：共 5 个顶层文件。\n工作区文件：\nCHANGELOG.md\nCODE_OF_CONDUCT.md\nCONTRIBUTING.md\nPROJECT_LAYOUT.md\nPROJECT_MAP.md\nREADME.md\nSECURITY.md\nTHIRD_PARTY_NOTICES.md\ndgtf_config.yaml\nfast_gate.py\nrequirements-local-model.txt\nrequirements-ui.txt\nrequirements.txt\nsmoke_test.py",
-   "wall_s": 0.05
+   "answer": "收束：共 5 个顶层文件。\n工作区文件：\nCHANGELOG.md\nCODE_OF_CONDUCT.md\nCONTRIBUTING.md\nPROJECT_LAYOUT.md\nPROJECT_MAP.md\nREADME.md\nSECURITY.md\nTHIRD_PARTY_NOTICES.md\ndgtf_config.yaml\nfast_gate.py\nrequirements-local-model.txt\nrequirements-ui.txt\nrequirements.txt\nsmoke_test.py\n_audit_tmp/_ab_review.py",
+   "wall_s": 0.08
   },
   {
    "name": "local_qa",
@@ -39,7 +39,7 @@
    "status": "done",
    "ok": true,
    "answer": "巴黎",
-   "wall_s": 0.28
+   "wall_s": 0.3
   },
   {
    "name": "remote_agent_loop_read",
@@ -50,11 +50,49 @@
     "find_files",
     "read_file",
     "read_file",
-    "list_files"
+    "find_files"
    ],
-   "answer": "**任务已完成。**\n\n`README.md` 第一行内容为：\n\n```\n# Meta-DGTF-道生三阶模型\n```\n\n即一级标题「Meta-DGTF-道生三阶模型」。\n\n补充说明（已核验）：\n- 根目录下 `README.md` 唯一，无同名歧义文件；\n- 文件无 BOM，首行判定无偏移；CRLF 换行不影响行边界；\n- 读取未截断，首行完整。\n\n（第二行起为仓库状态说明：2026-11-07 起仓库已转私有，App 停在 2.4.1，不再公开构建/发版。）",
-   "wall_s": 15.25
+   "answer": "**任务已完成。**\n\n`README.md`（根目录）第一行内容为：\n\n```\n# Meta-DGTF-道生三阶模型\n```\n\n即一级标题 **Meta-DGTF-道生三阶模型**。\n\n补充说明：\n- 读取的是**根目录** `README.md`，工作区内另有 30+ 个同名副本（`archive/`、`docs/`、`dgtf_app/` 等），首行可能不同，已排除误读。\n- 文件编码正常，中文无乱码；首行即标题，非空行，无截断。",
+   "wall_s": 16.97
+  },
+  {
+   "name": "remote_agent_loop_git",
+   "ok": true,
+   "route": "agent_loop",
+   "tools": [
+    "list_files",
+    "git_status",
+    "git_branches",
+    "git_log",
+    "git_show",
+    "git_diff",
+    "git_status",
+    "git_branches",
+    "git_log",
+    "git_show",
+    "git_diff",
+    "git_status",
+    "git_branches",
+    "git_log",
+    "git_show",
+    "git_diff",
+    "read_file",
+    "search_text",
+    "read_json",
+    "read_json",
+    "search_text",
+    "git_diff",
+    "git_diff",
+    "git_diff",
+    "git_status",
+    "git_branches",
+    "git_log",
+    "git_show",
+    "git_diff"
+   ],
+   "answer": "## Git 状态总结\n\n**当前分支：`main`**（本地共 4 个分支）\n\n| 分支 | 说明 |\n|---|---|\n| `main` | 当前所在分支（带 `*`） |\n| `agent-v2-skeleton` | V2 骨架分支 |\n| `dual-judge-local` | 双判本地分支 |\n| `backup/pre-v230-rollback-20261104` | v2.30 之前的回滚备份 |\n\n**最近提交（HEAD 起 10 条）**\n\n```\n895cd8d  test(super-agent): autonomy completion suite 100 percent   ← HEAD\n30e8a62  release(app): 2.10.24 dgtf engine tools\n82cc777  feat(super-agent): DGTF sta",
+   "wall_s": 60.75
   }
  ],
- "ts": "2026-11-11T09:09:43"
+ "ts": "2026-11-11T09:12:45"
 }
