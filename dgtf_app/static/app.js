@@ -4553,6 +4553,7 @@ function renderOldDshAgentView(d, evs) {
 
 
 let _saRenderedSeq = 0;
+let _saRenderedIdx = -1;
 
 let _saAutoBottomTimer = null;
 function _saScheduleAutoBottom() {
@@ -4584,7 +4585,9 @@ function appendSaDshEvents(evs) {
   let appended = 0;
   (evs || []).forEach(function (ev) {
     const q = _saEvSeq(ev);
-    if (_saRenderedSeq && q && q <= _saRenderedSeq) return;
+    const qi = Number(ev && ev.idx) || 0;
+    if (_saRenderedSeq && q && (q < _saRenderedSeq
+        || (q === _saRenderedSeq && qi <= _saRenderedIdx))) return;
     if (ev && ev.type === "user") {
       const txt = cleanSaUserText(ev.text);
       if (_saOptimisticText && txt === _saOptimisticText) {
@@ -4594,9 +4597,12 @@ function appendSaDshEvents(evs) {
       }
       if (_saOptimisticText) _saOptimisticText = "";
     }
-    const html = dshEventHtml(ev, _saRenderedSeq || 0);
+    const html = dshEventHtml(ev, qi);
     if (html) { body.insertAdjacentHTML("beforeend", html); appended++; }
-    if (q) _saRenderedSeq = Math.max(_saRenderedSeq, q);
+    if (q) {
+      if (q > _saRenderedSeq) { _saRenderedSeq = q; _saRenderedIdx = qi; }
+      else if (q === _saRenderedSeq && qi > _saRenderedIdx) _saRenderedIdx = qi;
+    }
   });
   if (appended && followBottom) body.scrollTop = body.scrollHeight;
 }
@@ -4626,6 +4632,10 @@ async function loadSaDshTranscript() {
         renderOldDshAgentView(d, evs);
         _saRenderedSeq = evs.reduce(function (mx, ev) {
           return Math.max(mx, _saEvSeq(ev));
+        }, 0);
+        _saRenderedIdx = evs.reduce(function (mx, ev) {
+          return _saEvSeq(ev) === _saRenderedSeq
+            ? Math.max(mx, Number(ev.idx) || 0) : mx;
         }, 0);
       }
     } else {
@@ -8543,7 +8553,7 @@ function newChat() {
   toggleDshMode(false);
   const rb = $('#runlog-body');
   if (rb) { rb.innerHTML = ''; delete rb.dataset.html; }
-  _saRenderedSeq = 0; _saOptimisticText = ''; _saFinalShownSeq = 0;
+  _saRenderedSeq = 0; _saRenderedIdx = -1; _saOptimisticText = ''; _saFinalShownSeq = 0;
   const rl = $('#runlog');
   if (rl) rl.classList.add('hidden');
   const q = $('#question');
