@@ -1,3 +1,8 @@
+【App 2.10.72（2026-11-11，PATCH · Super Agent 融合 DSH 过程）】
+【主题】Super Agent 视图与 DSH 会话视图融合；空闲切换、目标绑定、active 自动升降级。
+【改动】内嵌 DSH 过程；5 秒刷新；空闲切 Super Agent；单模式；会话库/产物库改名；目标绑定与漂移检测；SA EML 自动升降级；file 先验 state；worker 热替换。
+【验证】App 全检、融合过程、空闲切换、目标绑定、active 8/8、版本检查、实机浏览器验收。
+
 【App 2.10.71（2026-11-11，PATCH · DSH 内嵌架构）】
 【主题】App 2.10.70 → 2.10.71：DSH 内嵌 Super Agent、代码门 UI、worker 热替换、active 路由修复。
 【改动】DSH 配置内嵌；DSH 执行器接管；架构卡；DSH 会话内嵌目标视图；代码门 API/UI；mission/queue worker 源码版本热替换；SA EML active 层路由过滤与类别先验；deterministic 目标本地检查；目标计划即时关闭与自动应用补丁。

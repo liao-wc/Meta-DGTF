@@ -98,3 +98,4 @@
 - SA EML 自动升降级：一致性达标自动 active，active failures≥2 自动回退 shadow
 - Super Agent 视图融合 DSH 会话过程：内嵌显示思考/工具调用/工具结果/助手输出
 - 空闲自动切换到 Super Agent 融合 DSH 过程视图，不再切独立 DSH 视图
+- App 2.10.72：DSH 视图内嵌 Super Agent 模式、目标绑定、active 自动升降级
