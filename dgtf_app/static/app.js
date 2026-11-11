@@ -10621,6 +10621,13 @@ initDgtfAgentConfig();
     toggleDshMode(true, true);
     restoreModeView('dsh');
   });
+  const _dshLive = $('#pill-dsh-live');
+  if (_dshLive) _dshLive.addEventListener('click', () => {
+    saveModeView();
+    if (dgtfAgentMode) setDgtfAgentMode(false);
+    toggleDshMode(true, true);
+    if (typeof openDshCurrentLiveView === 'function') openDshCurrentLiveView();
+  });
   const _dgtfPill = $('#pill-dgtf-agent');
   if (_dgtfPill) _dgtfPill.addEventListener('click', () => {
     if (dgtfAgentMode) { setDgtfAgentMode(false); return; }
