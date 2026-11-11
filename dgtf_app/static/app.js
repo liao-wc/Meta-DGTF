@@ -1741,6 +1741,26 @@ async function loadDgtfAgentModels() {
   }
 }
 
+async function loadDgtfAgentLearning() {
+  const box = $('#dgtf-agent-learning-list');
+  if (!box) return;
+  try {
+    const r = await api('/api/agent/learning');
+    if (!r || !r.ok) { box.textContent = '学习状态不可用'; return; }
+    const cats = r.categories || {};
+    const lines = Object.keys(cats).map(k => {
+      const c = cats[k];
+      return '<div>' + esc(k) + '：' + c.done + '/' + c.n
+        + ' 成功，平均尝试 ' + c.avg_attempts + '</div>';
+    });
+    const hints = (r.hints || []).map(h => '<div style="color:var(--t3)">'
+      + esc(h) + '</div>');
+    box.innerHTML = (lines.join('') || '暂无学习数据')
+      + (hints.length ? '<hr style="border-color:rgba(255,255,255,.08)">'
+          + hints.join('') : '');
+  } catch (e) { box.textContent = '读取失败：' + e.message; }
+}
+
 async function loadDgtfAgentMissions() {
   const box = $('#dgtf-agent-mission-list');
   if (!box) return;
@@ -2919,6 +2939,8 @@ function initDgtfAgentConfig() {
   if (tk) tk.addEventListener('click', runDgtfAgentDshTakeover);
   const tt = $('#dgtf-agent-dsh-takeover-toggle');
   if (tt) tt.addEventListener('change', saveDshTakeoverToggle);
+  const lref = $('#dgtf-agent-learning-refresh');
+  if (lref) lref.addEventListener('click', loadDgtfAgentLearning);
   const mrun = $('#dgtf-agent-mission-run');
   if (mrun) mrun.addEventListener('click', submitDgtfAgentMission);
   const mref = $('#dgtf-agent-mission-refresh');
@@ -2963,6 +2985,7 @@ function initDgtfAgentConfig() {
     loadDgtfAgentDgtf();
     loadDgtfAgentDshIso();
     loadDgtfAgentMissions();
+    loadDgtfAgentLearning();
     loadDshTakeoverToggle();
     const m = $('#dgtf-agent-config-msg');
     if (m) m.textContent = '配置已载入';

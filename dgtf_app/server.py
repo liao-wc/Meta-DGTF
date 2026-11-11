@@ -9578,6 +9578,13 @@ class Handler(BaseHTTPRequestHandler):
                     unquote(_m_job.group(1))))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/learning":
+            try:
+                from dgtf_super_agent.src.self_learning import summary as _sl_sum
+                return self._json(_sl_sum(
+                    Path(__file__).resolve().parent.parent))
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/workers":
             try:
                 from dgtf_super_agent.src.worker_audit import workers_status as _ws

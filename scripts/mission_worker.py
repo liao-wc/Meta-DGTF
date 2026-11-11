@@ -129,6 +129,25 @@ def main():
                  "第 %s 次尝试" % row.get("attempts"))
         out = ROOT / "runs" / "v2main" / "missions" / mid
         out.mkdir(parents=True, exist_ok=True)
+        try:
+            from dgtf_super_agent.src.self_learning import (summary as _sl_sum,
+                                                            category as _sl_cat)
+            _cfg0 = row.get("config") or {}
+            if _cfg0.get("adaptive_retry", True):
+                _stats = _sl_sum(ROOT).get("categories") or {}
+                _cat = _sl_cat(row.get("goal"))
+                _b = _stats.get(_cat) or {}
+                if (int(_b.get("n") or 0) >= 2
+                        and float(_b.get("success_rate") or 0) < 0.6
+                        and int(row.get("max_attempts") or 1) < 5):
+                    _nm = min(5, int(row.get("max_attempts") or 1) + 1)
+                    update(ROOT, mid, max_attempts=_nm)
+                    row["max_attempts"] = _nm
+                    add_step(ROOT, mid, "learning_adjust", "done",
+                             "category=%s success=%s max_attempts=%s"
+                             % (_cat, _b.get("success_rate"), _nm))
+        except Exception:
+            pass
         events = []
         try:
             steps = plan_steps(row["goal"])
@@ -290,6 +309,15 @@ def main():
                        next_retry_at=retry_backoff(row), error=err)
             else:
                 finish(ROOT, mid, "failed", error=err)
+        try:
+            from dgtf_super_agent.src.mission import get as _m_get
+            from dgtf_super_agent.src.self_learning import record as _sl_record
+            _cur = _m_get(ROOT, mid) or {}
+            if _cur.get("status") in ("done", "failed"):
+                _sl_record(ROOT, _cur)
+                update(ROOT, mid, learning_recorded=True)
+        except Exception:
+            pass
         if a.once:
             break
     try:
