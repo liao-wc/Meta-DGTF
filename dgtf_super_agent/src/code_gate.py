@@ -80,7 +80,8 @@ def apply(root, proposal_id, run_tests=True):
     fp = (root / str(row.get("file") or "")).resolve()
     if not fp.is_file():
         return {"ok": False, "error": "file_missing"}
-    original = fp.read_text(encoding="utf-8", errors="replace")
+    with open(fp, "r", encoding="utf-8", errors="replace", newline="") as fh:
+        original = fh.read()
     old = str(row.get("old") or "")
     if old not in original:
         row["status"] = "stale"
@@ -89,7 +90,8 @@ def apply(root, proposal_id, run_tests=True):
     backup = _dir(root) / "backups" / (str(proposal_id) + "." + fp.name + ".bak")
     backup.write_text(original, encoding="utf-8")
     patched = original.replace(old, str(row.get("new") or ""), 1)
-    fp.write_text(patched, encoding="utf-8")
+    with open(fp, "w", encoding="utf-8", newline="") as fh:
+        fh.write(patched)
     checks = []
     try:
         if fp.suffix == ".py":
@@ -111,7 +113,8 @@ def apply(root, proposal_id, run_tests=True):
         _save_row(root, row)
         return {"ok": True, "proposal": row, "checks": checks}
     except Exception as exc:
-        fp.write_text(original, encoding="utf-8")
+        with open(fp, "w", encoding="utf-8", newline="") as fh:
+            fh.write(original)
         row.update({"status": "rolled_back", "error": str(exc),
                     "checks": checks, "rolled_back": time.time()})
         _save_row(root, row)
