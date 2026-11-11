@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.10.27"
+APP_VERSION = "2.10.28"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -3002,6 +3002,42 @@ def _dsh_current_messages(limit: int = 80) -> dict:
     except Exception:
         pass
     return out
+
+
+def _dsh_session_messages(sid: str, limit: int = 80) -> dict:
+    """Read messages from an arbitrary DSH session (not only the pinned one)."""
+    sid = str(sid or "")
+    if not sid:
+        raise ValueError("session_id_required")
+    limit = max(1, min(200, int(limit or 80)))
+    items = _dsh_current_rpc("session/list", {"_request": {}}).get("items") or []
+    cur = next((x for x in items if str(x.get("sessionId") or "") == sid), {})
+    as_of = int((cur.get("projections") or {}).get("asOfSeq") or 0)
+    req = {"address": {"kind": "session", "sessionId": sid},
+           "throughSeq": as_of, "maxMessages": max(300, limit * 4)}
+    records = _dsh_current_rpc("session/page", {"request": req}).get("records") or []
+    msgs = []
+    for rec in records:
+        ev = (rec or {}).get("event") or {}
+        et = str(ev.get("type") or "")
+        data = ev.get("data") or {}
+        if et not in ("user/message", "assistant/message"):
+            continue
+        def _txt(blocks):
+            out = []
+            for b in blocks or []:
+                if isinstance(b, dict) and b.get("type") == "text" and b.get("text"):
+                    out.append(str(b.get("text")))
+            return "\n".join(out).strip()
+        if et == "user/message":
+            role, text = "user", _txt(data.get("content"))
+        else:
+            role, text = "assistant", _txt((data.get("message") or {}).get("content"))
+        if text:
+            msgs.append({"seq": int(ev.get("seq") or 0), "role": role,
+                         "text": text[:4000], "time": ev.get("time") or 0})
+    return {"ok": True, "session_id": sid, "as_of": as_of,
+            "running": bool(cur.get("running")), "messages": msgs[-limit:]}
 
 
 _DSH_GUARD_LOCK = None
@@ -9945,6 +9981,61 @@ class Handler(BaseHTTPRequestHandler):
         if m:
             since = int((q.get("since") or ["0"])[0] or 0)
             return self._json(_auto_job_get(m.group(1), since) or {"error": "job not found"})
+        if p == "/api/dsh/isolated/sessions":
+            try:
+                from dgtf_super_agent.src.dsh_client import isolated_sessions as _iso_list
+                return self._json({"ok": True, "sessions": _iso_list(50)})
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
+        _m_iso = re.match(r"^/api/dsh/isolated/sessions/([^/]+)$", p)
+        if _m_iso:
+            try:
+                import json as _json
+                from dgtf_super_agent.src.dsh_client import isolated_root as _iso_root
+                _d = _iso_root() / unquote(_m_iso.group(1))
+                _meta = {}
+                _msgs = {}
+                if (_d / "meta.json").is_file():
+                    _meta = _json.loads((_d / "meta.json").read_text(encoding="utf-8"))
+                if (_d / "messages.json").is_file():
+                    _msgs = _json.loads((_d / "messages.json").read_text(encoding="utf-8"))
+                return self._json({"ok": True, "session": _meta,
+                                   "messages": _msgs.get("messages") or [],
+                                   "workspace": str(_d)})
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/dsh/sessions/new":
+            try:
+                _v = _dsh_current_rpc("session/create", {"request": {}})
+                return self._json({"ok": True, "session_id": _v.get("sessionId"),
+                                   "agentPreset": _v.get("agentPreset")})
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 502)
+        if p == "/api/dsh/sessions/prompt":
+            data = self._read_json() or {}
+            sid = str(data.get("session_id") or "")
+            task = str(data.get("task") or "").strip()[:8000]
+            if not sid or not task:
+                return self._json({"ok": False, "error": "session_id_and_task_required"}, 400)
+            try:
+                _v = _dsh_current_rpc("session/prompt", {"request": {
+                    "requestId": "dgtf-" + secrets.token_hex(12),
+                    "sessionId": sid, "mode": str(data.get("mode") or "queue"),
+                    "content": [{"type": "text", "text": task}],
+                    "clientTimeZone": "Asia/Shanghai"}})
+                return self._json({"ok": True, "session_id": sid,
+                                   "accepted": bool(_v.get("accepted"))})
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 502)
+        _m_sess_cancel = re.match(r"^/api/dsh/sessions/([^/]+)/cancel$", p)
+        if _m_sess_cancel:
+            try:
+                sid = unquote(_m_sess_cancel.group(1))
+                _v = _dsh_current_rpc("session/cancel", {"request": {"sessionId": sid}})
+                return self._json({"ok": True, "session_id": sid,
+                                   "accepted": bool(_v.get("accepted"))})
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 502)
         if p == "/api/dsh/current/conversation":
             _active = _dsh_active_load()
             _cid = str(_active.get("conversation_id") or "")
@@ -9981,6 +10072,17 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json({"ok": False, "error": str(exc)}, 502)
             try:
                 return self._json(_dsh_current_events(_since, _evlim))
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 502)
+        _m_sess = re.match(r"^/api/dsh/sessions/([^/]+)/messages$", p)
+        if _m_sess:
+            try:
+                _lim = int((q.get("limit") or ["80"])[0] or 80)
+            except (TypeError, ValueError):
+                _lim = 80
+            try:
+                return self._json(_dsh_session_messages(
+                    unquote(_m_sess.group(1)), _lim))
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 502)
         if p == "/api/dsh/current/messages":
@@ -12010,6 +12112,38 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/dsh/guard":
             data = self._read_json()
             return self._json(_dsh_guard_set(data))
+        if p == "/api/dsh/sessions/new":
+            try:
+                _v = _dsh_current_rpc("session/create", {"request": {}})
+                return self._json({"ok": True, "session_id": _v.get("sessionId"),
+                                   "agentPreset": _v.get("agentPreset")})
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 502)
+        if p == "/api/dsh/sessions/prompt":
+            data = self._read_json() or {}
+            sid = str(data.get("session_id") or "")
+            task = str(data.get("task") or "").strip()[:8000]
+            if not sid or not task:
+                return self._json({"ok": False, "error": "session_id_and_task_required"}, 400)
+            try:
+                _v = _dsh_current_rpc("session/prompt", {"request": {
+                    "requestId": "dgtf-" + secrets.token_hex(12),
+                    "sessionId": sid, "mode": str(data.get("mode") or "queue"),
+                    "content": [{"type": "text", "text": task}],
+                    "clientTimeZone": "Asia/Shanghai"}})
+                return self._json({"ok": True, "session_id": sid,
+                                   "accepted": bool(_v.get("accepted"))})
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 502)
+        _m_sess_cancel = re.match(r"^/api/dsh/sessions/([^/]+)/cancel$", p)
+        if _m_sess_cancel:
+            try:
+                sid = unquote(_m_sess_cancel.group(1))
+                _v = _dsh_current_rpc("session/cancel", {"request": {"sessionId": sid}})
+                return self._json({"ok": True, "session_id": sid,
+                                   "accepted": bool(_v.get("accepted"))})
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 502)
         if p == "/api/dsh/current/conversation":
             data = self._read_json()
             try:

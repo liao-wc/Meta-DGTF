@@ -1,3 +1,8 @@
+【App 2.10.28（2026-11-11，PATCH · DSH隔离会话归档）】
+【主题】App 2.10.27 → 2.10.28：DSH隔离会话创建、项目内归档与追溯面板。
+【改动】session/create；隔离任务；messages/meta归档；App隔离会话API/面板。
+【验证】隔离会话1+1返回2，归档done/5消息，App全检。
+
 【App 2.10.27（2026-11-11，PATCH · 队列自动Worker）】
 【主题】App 2.10.26 → 2.10.27：任务队列入队后自动启动 Worker 并执行。
 【改动】ensure_queue_worker；队列API返回worker状态；项目根导入修复。

@@ -50,6 +50,50 @@ def _post(path, payload, timeout=30):
         return json.loads(r.read().decode("utf-8", "replace"))
 
 
+def isolated_root():
+    p = _root() / "dgtf_memory" / "dsh_isolated_sessions"
+    p.mkdir(parents=True, exist_ok=True)
+    return p
+
+
+def _save_trace(session_id, task, status, answer="", meta_extra=None):
+    d = isolated_root() / str(session_id)
+    d.mkdir(parents=True, exist_ok=True)
+    meta = {"session_id": str(session_id), "task": str(task or "")[:4000],
+            "status": str(status or ""), "workspace": str(d),
+            "project_root": str(_root()), "updated": time.time()}
+    meta.update(meta_extra or {})
+    (d / "meta.json").write_text(
+        json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
+    return d
+
+
+def _save_session_snapshot(session_id):
+    try:
+        m = _get("/api/dsh/sessions/" + str(session_id) + "/messages?limit=200",
+                 timeout=30)
+    except Exception:
+        return
+    d = isolated_root() / str(session_id)
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "messages.json").write_text(
+        json.dumps(m, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def isolated_sessions(limit=50):
+    rows = []
+    for d in sorted(isolated_root().iterdir(), key=lambda x: x.stat().st_mtime,
+                    reverse=True)[:max(1, int(limit or 50))]:
+        if not d.is_dir():
+            continue
+        try:
+            meta = json.loads((d / "meta.json").read_text(encoding="utf-8"))
+        except Exception:
+            meta = {"session_id": d.name}
+        rows.append(meta)
+    return rows
+
+
 def available(timeout=3):
     try:
         d = _get("/api/dsh/current/conversation", timeout=timeout)
@@ -119,3 +163,59 @@ def status():
     active = info.get("active") or {}
     return {"ok": bool(info.get("ok")), "session_id": active.get("session_id"),
             "title": active.get("title"), "active": active}
+
+
+def new_session():
+    return _post("/api/dsh/sessions/new", {}, timeout=30)
+
+
+def submit_isolated(task, timeout=240, poll=0.8):
+    """Create a fresh DSH session, run task there, return answer."""
+    text = str(task or "").strip()
+    if not text:
+        raise ValueError("task_required")
+    ns = new_session()
+    if not ns.get("ok") or not ns.get("session_id"):
+        raise RuntimeError("dsh_new_session_failed: " + str(ns.get("error") or ""))
+    sid = str(ns.get("session_id"))
+    _save_trace(sid, text, "running")
+    prompt = _post("/api/dsh/sessions/prompt",
+                   {"session_id": sid, "task": text[:8000], "mode": "queue"},
+                   timeout=30)
+    if not prompt.get("ok"):
+        raise RuntimeError("dsh_prompt_failed: " + str(prompt.get("error") or ""))
+    deadline = time.time() + max(15.0, float(timeout or 240))
+    last = ""
+    while time.time() < deadline:
+        try:
+            m = _get("/api/dsh/sessions/" + sid + "/messages?limit=200",
+                     timeout=30)
+        except Exception:
+            time.sleep(poll)
+            continue
+        for row in (m.get("messages") or []):
+            if str(row.get("role") or "") == "assistant":
+                txt = str(row.get("text") or "").strip()
+                if txt:
+                    last = txt
+        if last and not bool(m.get("running")):
+            break
+        time.sleep(max(0.2, float(poll or 0.8)))
+    if not last:
+        _save_trace(sid, text, "timeout")
+        _save_session_snapshot(sid)
+        raise RuntimeError("dsh_isolated_timeout")
+    _save_session_snapshot(sid)
+    d = _save_trace(sid, text, "done", last,
+                    {"answer": last[:4000]})
+    return {"ok": True, "answer": last, "session_id": sid,
+            "isolated": True, "mode": "isolated-session",
+            "workspace": str(d)}
+
+
+def cancel_isolated(session_id):
+    try:
+        return _post("/api/dsh/sessions/" + str(session_id) + "/cancel", {},
+                     timeout=15)
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}

@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.26">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.26">
-<link rel="stylesheet" href="/static/style.css?v=2.10.26">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.28">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.28">
+<link rel="stylesheet" href="/static/style.css?v=2.10.28">
 </head>
 <body class="stage-empty">
 
@@ -548,6 +548,13 @@
           <textarea id="dgtf-agent-instructions" class="pill" rows="4" placeholder="可选，最多 4000 字"></textarea>
         </section>
         <section class="sa-sec">
+          <div class="sa-sec-h">DSH 隔离会话</div>
+          <div class="sa-row" style="gap:6px">
+            <button id="dgtf-agent-dsh-iso-refresh" class="ghost">刷新隔离会话</button>
+          </div>
+          <div id="dgtf-agent-dsh-iso-list" style="max-height:150px;overflow:auto;font-size:11px;color:var(--t2);margin-top:6px"></div>
+        </section>
+        <section class="sa-sec">
           <div class="sa-sec-h">DGTF 引擎</div>
           <div class="sa-row" style="gap:6px">
             <button id="dgtf-agent-dgtf-refresh" class="ghost">刷新引擎状态</button>
@@ -790,6 +797,6 @@
 
 
 
-<script src="/static/app.js?v=2.10.26"></script>
+<script src="/static/app.js?v=2.10.28"></script>
 </body>
 </html>

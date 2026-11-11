@@ -947,7 +947,17 @@ class AdvancedPolicy(RoutePolicy):
                         "description": "取消当前 DSH 会话正在执行的任务。",
                         "parameters": {"type": "object", "properties": {}}}},
                     "call": lambda args: _dsh_cancel()}
-                self.emit({"type": "text", "text": "DSH委托工具：dsh_task / dsh_status / dsh_cancel"})
+                from .dsh_client import submit_isolated as _dsh_isolated
+                external_tools["dsh_isolated_task"] = {
+                    "spec": {"type": "function", "function": {
+                        "name": "dsh_isolated_task",
+                        "description": "创建一个新的隔离 DSH 会话执行子任务，返回答案。",
+                        "parameters": {"type": "object", "properties": {
+                            "task": {"type": "string"}}, "required": ["task"]}}},
+                    "call": lambda args: _dsh_isolated(
+                        str((args or {}).get("task") or "")[:8000],
+                        timeout=min(180.0, max(45.0, self.max_wall or 120.0)))}
+                self.emit({"type": "text", "text": "DSH委托工具：dsh_task / dsh_isolated_task / dsh_status / dsh_cancel"})
         except Exception:
             pass
         try:

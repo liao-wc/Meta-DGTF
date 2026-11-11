@@ -1741,6 +1741,22 @@ async function loadDgtfAgentModels() {
   }
 }
 
+async function loadDgtfAgentDshIso() {
+  const box = $('#dgtf-agent-dsh-iso-list');
+  if (!box) return;
+  try {
+    const r = await api('/api/dsh/isolated/sessions');
+    const rows = (r && r.sessions) || [];
+    if (!rows.length) { box.textContent = '暂无隔离会话'; return; }
+    box.innerHTML = rows.slice(0, 8).map(x => {
+      return '<div style="padding:3px 0;border-bottom:1px solid rgba(255,255,255,.06)">'
+        + '<b>' + esc(String(x.session_id || '').slice(0, 24)) + '</b> · '
+        + esc(x.status || '') + '<div style="color:var(--t3)">'
+        + esc(String(x.task || '').slice(0, 70)) + '</div></div>';
+    }).join('');
+  } catch (e) { box.textContent = '读取失败：' + e.message; }
+}
+
 async function loadDgtfAgentDgtf() {
   const box = $('#dgtf-agent-dgtf-status');
   if (!box) return;
@@ -2827,6 +2843,8 @@ function initDgtfAgentConfig() {
   if (aref) aref.addEventListener('click', loadDgtfAgentAutonomy);
   const dref = $('#dgtf-agent-dgtf-refresh');
   if (dref) dref.addEventListener('click', loadDgtfAgentDgtf);
+  const iref = $('#dgtf-agent-dsh-iso-refresh');
+  if (iref) iref.addEventListener('click', loadDgtfAgentDshIso);
   const dsub = $('#dgtf-agent-dgtf-submit');
   if (dsub) dsub.addEventListener('click', submitDgtfAgentEngineJob);
   const qadd = $('#dgtf-agent-queue-add');
@@ -2865,6 +2883,7 @@ function initDgtfAgentConfig() {
     loadDgtfAgentModels();
     loadDgtfAgentAutonomy();
     loadDgtfAgentDgtf();
+    loadDgtfAgentDshIso();
     const m = $('#dgtf-agent-config-msg');
     if (m) m.textContent = '配置已载入';
   });
