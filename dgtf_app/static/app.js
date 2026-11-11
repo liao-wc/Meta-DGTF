@@ -9946,6 +9946,22 @@ async function startDshCurrentRun(question) {
   renderDshView();
   try {
     const r = await submitDshCurrentTask(question, _steer ? 'steer' : 'queue');
+    if (r && r.mode === 'super-agent-takeover') {
+      dshCurrent.status = r.ok ? 'done' : 'error';
+      dshCurrent.running = false;
+      dshCurrent.events.push({
+        type: 'text',
+        text: 'Super Agent 接管执行结果：\n' + (r.text || '（无文本结果）')
+          + (r.route ? '\nroute=' + r.route : '')
+          + (r.tools && r.tools.length ? '\ntools=' + r.tools.join(',') : '')
+      });
+      renderDshView();
+      clearDshPasteFiles();
+      if (typeof agentLogAction === 'function') {
+        agentLogAction('Super Agent 接管', String(r.route || ''), true);
+      }
+      return;
+    }
     dshCurrent.events.push({ type: 'text', text: r.text || '已进入当前 DSH 对话队列' });
     renderDshView();
     startDshViewPoll();
