@@ -71,6 +71,13 @@ class TestAutonomySystems(unittest.TestCase):
         self.assertEqual(len(q.recover_stale(60)), 1)
         self.assertEqual(q.get(row["id"])["status"], "queued")
 
+    def test_agent_loop_timeout(self):
+        import time
+        from dgtf_super_agent.src.route_kernel import _run_with_timeout
+        ok, val, timed = _run_with_timeout(lambda: time.sleep(2), 0.2)
+        self.assertFalse(ok)
+        self.assertTrue(timed)
+
 
 if __name__ == "__main__":
     unittest.main()

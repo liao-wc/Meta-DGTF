@@ -12,6 +12,8 @@ import os
 import re
 import subprocess
 import sys
+import threading
+import queue
 import uuid
 from pathlib import Path
 
@@ -207,6 +209,29 @@ class FixedPolicy(RoutePolicy):
             "cached": bool(snap.get("cached")),
             "saved": str(path),
         }
+
+
+def _run_with_timeout(fn, timeout, label="agent_loop"):
+    """Run fn in a daemon thread; return (ok, value, elapsed)."""
+    q = queue.Queue(maxsize=1)
+    def _target():
+        try:
+            q.put((True, fn()))
+        except Exception as exc:  # noqa: BLE001
+            q.put((False, exc))
+    th = threading.Thread(target=_target, daemon=True,
+                          name="sa-" + str(label))
+    th.start()
+    th.join(max(0.05, float(timeout or 120)))
+    if th.is_alive():
+        return False, None, True
+    try:
+        ok, val = q.get_nowait()
+    except queue.Empty:
+        return False, None, False
+    if not ok:
+        raise val
+    return True, val, False
 
 
 def _looks_bad_answer(a):
@@ -1131,13 +1156,26 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
             emit({"type": "text", "text": "自主执行循环：远程模型"})
         else:
             emit({"type": "text", "text": "自主执行循环：本地模型"})
-        _loop = AdvancedPolicy(task, root, out_dir, emit,
-                               permission=permission, max_steps=max_steps,
-                               max_tokens=max_tokens, max_wall=max_wall,
-                               mcp_config=mcp_config,
-                               llm_base_url=_loop_base,
-                               llm_model=_loop_model,
-                               api_key_env=_loop_key_env).run()
+        _loop_policy = AdvancedPolicy(task, root, out_dir, emit,
+                                      permission=permission, max_steps=min(4, max_steps),
+                                      max_tokens=max_tokens, max_wall=max_wall,
+                                      mcp_config=mcp_config,
+                                      llm_base_url=_loop_base,
+                                      llm_model=_loop_model,
+                                      api_key_env=_loop_key_env)
+        _timeout = max(30.0, min(180.0, float(max_wall or 0) or 120.0))
+        try:
+            _ok, _loop, _timed_out = _run_with_timeout(
+                _loop_policy.run, _timeout, "agent_loop")
+        except Exception as _le:
+            emit({"type": "text", "text": "自主执行循环异常："
+                  + str(_le)[:200]})
+            _ok, _loop, _timed_out = False, {"status": "blocked", "answer": ""}, False
+        if _timed_out:
+            emit({"type": "text", "text": "自主执行循环超时，自动转问答模型"})
+            if _decision is not None:
+                _decision["executor"] = "answer_local"
+            _loop = {"status": "blocked", "answer": ""}
         if (_loop.get("status") == "done" and _loop.get("answer")
                 and not _looks_bad_answer(_loop.get("answer"))):
             _loop["route_path"] = ["agent_loop"]
