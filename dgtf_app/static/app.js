@@ -5060,22 +5060,23 @@ function stopSaDshEmbed() {
 
 function currentThemeMode() {
   try {
-    const m = localStorage.getItem('dgtf_theme') || 'system';
-    return (m === 'light' || m === 'dark') ? m : 'system';
-  } catch (e) { return 'system'; }
+    const m = localStorage.getItem('dgtf_theme') || 'native';
+    return (m === 'light' || m === 'dark' || m === 'native') ? m : 'system';
+  } catch (e) { return 'native'; }
 }
 
 function resolveTheme(mode) {
-  if (mode === 'light' || mode === 'dark') return mode;
+  if (mode === 'light' || mode === 'dark' || mode === 'native') return mode;
   try {
+    // 跟随系统：系统亮色 → 亮色；否则回到 App 原生暗色
     return window.matchMedia &&
       window.matchMedia('(prefers-color-scheme: light)').matches
-      ? 'light' : 'dark';
-  } catch (e) { return 'dark'; }
+      ? 'light' : 'native';
+  } catch (e) { return 'native'; }
 }
 
 function applyTheme(mode) {
-  const m = (mode === 'light' || mode === 'dark') ? mode : 'system';
+  const m = (mode === 'light' || mode === 'dark' || mode === 'native') ? mode : 'system';
   const resolved = resolveTheme(m);
   document.documentElement.dataset.theme = resolved;
   try { localStorage.setItem('dgtf_theme', m); } catch (e) {}

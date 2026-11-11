@@ -2527,3 +2527,30 @@ html[data-theme="light"] .sheet .sa-field input,
 html[data-theme="light"] .sheet .sa-field select{
   background:var(--s2);color:var(--t1);border-color:var(--hair-2);
 }
+
+/* ── 原生主题（默认）：保留引入亮/暗主题之前的 App 配色 ───── */
+html[data-theme="native"]{
+  color-scheme:dark;
+  --ground:#08090A;
+  --canvas:#08090A;
+  --s1:#16171C;
+  --s2:#1E1F25;
+  --s3:#26272E;
+  --hair:rgba(255,255,255,.06);
+  --hair-2:rgba(255,255,255,.10);
+  --t1:#F7F8F8;
+  --t2:#9CA3AF;
+  --t3:#6B7280;
+  --accent:#5E6AD2;
+  --accent-hi:#7078DE;
+  --code:#A78BFA;
+  --ok:#3FB950;
+  --err:#F85149;
+  --warn:#D29922;
+}
+html[data-theme="native"] body{background:var(--canvas);color:var(--t1)}
+/* 原生模式不套用 v2 亮/暗组件覆盖，回到基础样式 */
+html[data-theme="native"] .rl-fold{background:rgba(255,255,255,.03)}
+html[data-theme="native"] .composer{background:var(--s1);border-color:var(--hair)}
+html[data-theme="native"] #runlog{background:#0F0F10;border-color:var(--hair)}
+html[data-theme="native"] .runlog-body{background:#0F0F10;color:var(--t1)}
