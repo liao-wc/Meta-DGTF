@@ -4631,7 +4631,7 @@ async function loadSaDshTranscript() {
     } else {
       appendSaDshEvents(evs);
     }
-    if (!d.running) openFinalAssistantFolds();
+    if (!d.running) { openFinalAssistantFolds(); ensureFinalAssistantVisible(evs); }
     document.body.classList.remove('stage-empty');
     document.body.classList.add('stage-run');
     return;
@@ -4789,6 +4789,8 @@ async function startDshSuperAgentTakeover(question) {
     }
     if (_delivery === 'steer') setSaBubbleState(_lastBubble, '已插话');
     else if (_wasBusy) setSaBubbleState(_lastBubble, '排队');
+    /* 任务已带上附件路径并提交成功，清空输入框附件预览。 */
+    try { clearDshPasteFiles(); } catch (_) {}
     if (typeof agentLogAction === 'function') {
       agentLogAction('DSH接管Super Agent', question.slice(0,80), true);
     }
@@ -5706,6 +5708,31 @@ function dshEventHtml(ev, idx) {
   return '';
 }
 
+
+let _saFinalShownSeq = 0;
+function ensureFinalAssistantVisible(evs) {
+  const body = document.getElementById("runlog-body");
+  if (!body) return;
+  let last = null;
+  (evs || []).forEach(function (e) {
+    if (e && e.type === "text" && e.text) last = e;
+  });
+  if (!last) return;
+  const q = _saEvSeq(last);
+  const needle = String(last.text || "").slice(0, 80);
+  let found = null;
+  body.querySelectorAll('details.rl-fold').forEach(function (d) {
+    const s = d.querySelector("summary");
+    if (s && /助手回复/.test(String(s.textContent || ""))
+        && String(d.textContent || "").indexOf(needle) >= 0) found = d;
+  });
+  if (found) { found.open = true; return; }
+  if (q && q === _saFinalShownSeq) return;
+  _saFinalShownSeq = q || Date.now();
+  body.insertAdjacentHTML("beforeend", dshEventHtml(last, q || 0));
+  openFinalAssistantFolds();
+  body.scrollTop = body.scrollHeight;
+}
 function openFinalAssistantFolds() {
   const body = document.getElementById("runlog-body");
   if (!body) return;
@@ -8516,7 +8543,7 @@ function newChat() {
   toggleDshMode(false);
   const rb = $('#runlog-body');
   if (rb) { rb.innerHTML = ''; delete rb.dataset.html; }
-  _saRenderedSeq = 0; _saOptimisticText = '';
+  _saRenderedSeq = 0; _saOptimisticText = ''; _saFinalShownSeq = 0;
   const rl = $('#runlog');
   if (rl) rl.classList.add('hidden');
   const q = $('#question');
