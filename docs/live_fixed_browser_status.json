@@ -1,0 +1,51 @@
+{
+ "ok": true,
+ "ts": "2026-11-11T12:37:19",
+ "steps": [
+  {
+   "name": "browser_status",
+   "ok": true,
+   "detail": "https://127.0.0.1:8765/?t=4d8db3f1a6ab228ca2ac98aedecd17160aede388f06937360c5556473a71a4ed"
+  },
+  {
+   "name": "config_open",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "sa_eml",
+   "ok": true,
+   "detail": "样本：36（真实 33，合成 3），模式：shadow，active 一致：2/2，shadow 观察：21\narithmetic：21/22，平均尝试 1\ngeneral：8/9，平均尝试 1\nfile：2/2，平均尝试 1\nshadow：可优先尝试路由 state（20）\nshadow：可优先尝试路由 agent_loop（3）\nshadow：可优先尝试路由 state（5）\n晋升候选：ari"
+  },
+  {
+   "name": "skills",
+   "ok": true,
+   "detail": "技能数：15\narithmetic ×1：critique_hint / 计算600+600\narithmetic ×1：critique_hint / 计算500+500\narithmetic ×1：critique_hint / 计算400+400\narithmetic ×1：critique_hint / 计算300+300\narithmetic ×1：critique_hint / 计算2"
+  },
+  {
+   "name": "critique",
+   "ok": true,
+   "detail": "总数：23\nsuccess:22 / verification_failed:1\n将本次成功路径写入技能库，供相似任务复用 ×22\n检查验收条件；优先补全缺失证据，其次调整阶段产出 ×1"
+  },
+  {
+   "name": "proposals",
+   "ok": true,
+   "detail": "提案数：2\nprop-0ad2986f8c · open\n请分析以下失败任务并给出 3 条可执行改进建议，不要修改代码： 失败目标：先计算1+1 失败评估：verification_failed 错误：verify_missing:NO_CRIT_XYZ 已有建议：检查验收条件；优先补全缺失证据，其次调整阶段产出 → **失败分析** - 目标“计算1+1”没有定义可验证的\nprop-ede562"
+  },
+  {
+   "name": "ui_mission",
+   "ok": true,
+   "detail": "mission-6d79b0bb · done\n计算800+800\n计算800+800 → 800 + 800 = 1600\nmission-5d70e67d · done\n计算600+600\n计算600+600 → 600 + 600 = 1200\nmission-0ad2986f · done\n请分析以下失败任务并给出 3 条可执行改进建议，不要修改代码： 失败目标：先计算1+1 失败评估：verification_failed 错误：verify_m\n请分析以下失败任务并给出 3 条可执行改进建议，不要修改代码： 失败目标：先计算1+1 失败评估：verification_failed 错误：verify_missing:NO_CRIT_XYZ 已有建议：检查验收条件；优先补全缺失证据，\nmission-d61455c0 · done\n计算500+500\n计算500+500 → 50"
+  },
+  {
+   "name": "screenshot",
+   "ok": true,
+   "detail": "D:\\Meta-DGTF-道生三阶模型\\docs\\live_fixed_browser_20261111.png"
+  },
+  {
+   "name": "ready",
+   "ok": true,
+   "detail": "fixed browser left open"
+  }
+ ]
+}
