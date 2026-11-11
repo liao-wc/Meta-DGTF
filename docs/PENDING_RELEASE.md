@@ -29,3 +29,4 @@
 - self_check/状态条显示 DSH 委派学习计数与守护健康
 - 修复 MALFORMED 误判助手自述导致重复重试；增加轮次重试上限（2 次/120s）
 - Super Agent 恢复后自动继续未回复的 DSH 轮次（needs_resume）
+- App 显示当前目标（已暂停/进行中）与目标全文；/api/agent/goal

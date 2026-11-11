@@ -1839,6 +1839,18 @@ async function loadDgtfAgentWorkers() {
   } catch (e) { box.textContent = '任务执行器：状态不可用'; }
 }
 
+async function loadDgtfAgentGoal() {
+  const box = $('#dgtf-agent-current-goal');
+  if (!box) return;
+  try {
+    const r = await api('/api/agent/goal');
+    const g = (r && r.goal) || {};
+    const phase = g.phase === 'paused' ? '已暂停' : (g.phase || '未设置');
+    box.textContent = '当前目标（' + phase + '）：\n'
+      + (g.objective || '暂无目标');
+  } catch (e) { box.textContent = '当前目标：读取失败'; }
+}
+
 async function loadDgtfAgentModelHealth() {
   const box = $('#dgtf-agent-model-health');
   if (!box) return;
@@ -3312,6 +3324,7 @@ function initDgtfAgentConfig() {
     loadDgtfAgentCritiques();
     loadDgtfAgentProposals();
     loadDgtfAgentModelHealth();
+    loadDgtfAgentGoal();
     loadDshTakeoverToggle();
     const m = $('#dgtf-agent-config-msg');
     if (m) m.textContent = '配置已载入';

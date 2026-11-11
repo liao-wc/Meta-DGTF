@@ -9144,6 +9144,66 @@ def _start_super_agent_guard():
     _SUPER_GUARD_STATE["started"] = True
 
 
+def _sa_goal_path():
+    d = Path(__file__).resolve().parent.parent / "dgtf_memory"
+    d.mkdir(parents=True, exist_ok=True)
+    return d / "super_agent_goal.json"
+
+
+def _sa_goal_load():
+    import json as _j
+    try:
+        return _j.loads(_sa_goal_path().read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def _sa_goal_save(data):
+    import json as _j
+    rec = _sa_goal_load()
+    if "objective" in (data or {}):
+        rec["objective"] = str(data.get("objective") or "")[:4000]
+    if "phase" in (data or {}):
+        rec["phase"] = str(data.get("phase") or "active")
+    rec["updated"] = __import__("time").time()
+    _sa_goal_path().write_text(
+        _j.dumps(rec, ensure_ascii=False, indent=1), encoding="utf-8")
+    return rec
+
+
+def _startup_self_check_mission():
+    """On server startup, queue a Super Agent self-check mission once."""
+    import json as _json
+    import time as _t
+    root = Path(__file__).resolve().parent.parent
+    d = root / "dgtf_memory"
+    d.mkdir(parents=True, exist_ok=True)
+    marker = d / "super_agent_startup_mission.json"
+    try:
+        rec = _json.loads(marker.read_text(encoding="utf-8"))
+    except Exception:
+        rec = {}
+    if float(rec.get("last_at") or 0) + 600 > _t.time():
+        return None
+    try:
+        from dgtf_super_agent.src.mission import (
+            list_missions as _lm3, create as _mc3)
+        if any(m.get("status") in ("queued", "running")
+               for m in _lm3(root, 30)):
+            return None
+        row = _mc3(root,
+                   "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
+                   max_attempts=1, permission="read-only", max_wall=120,
+                   config={"source": "guard", "adaptive_retry": False},
+                   priority=0)
+        marker.write_text(_json.dumps(
+            {"last_at": _t.time(), "mission_id": row.get("id")},
+            ensure_ascii=False, indent=1), encoding="utf-8")
+        return row
+    except Exception:
+        return None
+
+
 _SUPERVISOR_STATE = {"started": False}
 _AUTO_IMPROVE_LAST = [0.0]
 
@@ -9193,6 +9253,10 @@ def _start_supervisor():
                daemon=True).start()
     try:
         _start_super_agent_guard()
+    except Exception:
+        pass
+    try:
+        _startup_self_check_mission()
     except Exception:
         pass
     _SUPERVISOR_STATE["started"] = True
@@ -9971,6 +10035,11 @@ class Handler(BaseHTTPRequestHandler):
                     Path(__file__).resolve().parent.parent))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/goal":
+            if self.command == "GET":
+                return self._json({"ok": True, "goal": _sa_goal_load()})
+            data = self._read_json() or {}
+            return self._json({"ok": True, "goal": _sa_goal_save(data)})
         if p == "/api/agent/self_check":
             try:
                 _root = Path(__file__).resolve().parent.parent
