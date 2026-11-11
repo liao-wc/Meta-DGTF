@@ -1875,7 +1875,8 @@ async function loadGoalBar() {
     const _mBar = (ex && ex.mission) || {};
     const _runningBar = _mBar.status === 'queued' || _mBar.status === 'running';
     const _startingBar = Date.now() < (window.__goalStartingUntil || 0);
-    const _showBar = !!g.objective && (_runningBar || _startingBar);
+    const _showBar = !!g.objective && (_runningBar
+      || (_startingBar && !_mBar.status));
     if (!_showBar) { bar.classList.add('hidden'); bar.style.display = 'none'; return; }
     bar.classList.remove('hidden');
     bar.style.display = 'flex';
