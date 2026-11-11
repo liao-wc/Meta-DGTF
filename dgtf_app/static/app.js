@@ -1925,12 +1925,24 @@ async function loadDgtfAgentMissions() {
     const r = await api('/api/agent/missions');
     const rows = (r && r.missions) || [];
     if (!rows.length) { box.textContent = '暂无自主任务'; return; }
-    box.innerHTML = rows.slice(0, 8).map(x => {
-      return '<div style="padding:4px 0;border-bottom:1px solid rgba(255,255,255,.06)">'
+    box.innerHTML = rows.slice(0, 8).map((x, idx) => {
+      const showSteps = idx === 0 || x.status === 'queued' || x.status === 'running';
+      const steps = (x.steps || []).map(function (s) {
+        const st = String(s.status || '');
+        const color = st === 'done' ? 'var(--ok,#5c9)' : (st === 'error' ? 'var(--bad,#d77)' : 'var(--t3)');
+        return '<div style="padding-left:8px;color:' + color + '">'
+          + '· ' + esc(String(s.title || '').slice(0, 100))
+          + ' [' + esc(st) + ']'
+          + (s.detail ? ' <span style="color:var(--t3)">'
+              + esc(String(s.detail).slice(0, 140)) + '</span>' : '')
+          + '</div>';
+      }).join('');
+      return '<div style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08)">'
         + '<b>' + esc(String(x.id || '').slice(0, 16)) + '</b> · '
-        + esc(x.status || '') + '<div style="color:var(--t3)">'
-        + esc(String(x.goal || '').slice(0, 80)) + '</div>'
-        + (x.result ? '<div style="color:var(--t3)">' + esc(String(x.result).slice(0, 120)) + '</div>' : '')
+        + esc(x.status || '') + ' · steps=' + (x.steps || []).length
+        + '<div style="color:var(--t2)">' + esc(String(x.goal || '').slice(0, 80)) + '</div>'
+        + (showSteps && steps ? '<div style="max-height:220px;overflow:auto;margin-top:3px;font-size:10.5px;line-height:1.5">' + steps + '</div>' : '')
+        + (x.result ? '<div style="color:var(--t3);margin-top:2px">' + esc(String(x.result).slice(0, 160)) + '</div>' : '')
         + '</div>';
     }).join('');
     const active = rows.some(x => x.status === 'queued' || x.status === 'running');
