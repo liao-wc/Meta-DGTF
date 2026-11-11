@@ -81,3 +81,4 @@
 - 过滤 SA EML 层路由推荐（0/1/both/all），按类别约束 active 推荐
 - SA EML active 切换时重置一致性基线，避免历史无效推荐污染
 - SA EML active 使用类别先验路由（无历史推荐时），active 路由一致 3/3
+- mission_worker 增加 SA EML 类别先验兜底与错误记录

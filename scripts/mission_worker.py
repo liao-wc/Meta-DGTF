@@ -184,6 +184,11 @@ def main():
             _rec = _sa_rec(ROOT, row.get("goal"))
             _rec_row = _rec.get("recommendation") or {}
             _rr = str(_rec_row.get("route") or "")
+            if not _rr:
+                _cat_prior = _sa_cat(row.get("goal"))
+                _rr = {"arithmetic": "state", "dsh": "state",
+                       "file": "advanced", "browser": "advanced"}.get(
+                           _cat_prior, "")
             _sm = _sa_mode(ROOT)
             if _rr:
                 add_step(ROOT, mid, "sa_eml_hint", "done",
@@ -195,8 +200,12 @@ def main():
                     update(ROOT, mid, sa_eml_applied=True)
                     add_step(ROOT, mid, "sa_eml_apply", "done",
                              "active preferred=" + _rr)
-        except Exception:
-            pass
+        except Exception as _exc_sa:
+            try:
+                add_step(ROOT, mid, "sa_eml_error", "error",
+                         "%s: %s" % (type(_exc_sa).__name__, _exc_sa))
+            except Exception:
+                pass
         try:
             from dgtf_super_agent.src.self_learning import (summary as _sl_sum,
                                                             category as _sl_cat)
