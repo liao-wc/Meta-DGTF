@@ -51,6 +51,16 @@ def _alive(pid):
         pid = int(pid or 0)
         if pid <= 0:
             return False
+        if os.name == "nt":
+            import ctypes
+            h = ctypes.windll.kernel32.OpenProcess(0x1000, False, pid)
+            if not h:
+                return False
+            code = ctypes.c_ulong()
+            ctypes.windll.kernel32.GetExitCodeProcess(
+                h, ctypes.byref(code))
+            ctypes.windll.kernel32.CloseHandle(h)
+            return code.value == 259
         os.kill(pid, 0)
         return True
     except Exception:

@@ -192,6 +192,15 @@ def main():
     remote = bool(os.getenv("DEEPSEEK_API_KEY")) and _remote_allowed()
     _last_work = time.time()
     while True:
+        # 持续刷新 pidfile：控制面用 pidfile 判断 worker 是否存活。
+        try:
+            if pidfile.read_text(encoding="utf-8").strip() != str(os.getpid()):
+                pidfile.write_text(str(os.getpid()), encoding="utf-8")
+        except Exception:
+            try:
+                pidfile.write_text(str(os.getpid()), encoding="utf-8")
+            except Exception:
+                pass
         row = claim_next(ROOT)
         if not row:
             if a.once:
