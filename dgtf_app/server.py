@@ -9578,6 +9578,13 @@ class Handler(BaseHTTPRequestHandler):
                     unquote(_m_job.group(1))))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/workers":
+            try:
+                from dgtf_super_agent.src.worker_audit import workers_status as _ws
+                return self._json(_ws(
+                    Path(__file__).resolve().parent.parent))
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/missions":
             try:
                 from dgtf_super_agent.src.mission import list_missions as _m_list

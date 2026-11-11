@@ -95,6 +95,11 @@ def main():
     pidfile = ROOT / "dgtf_memory" / _pidname
     pidfile.parent.mkdir(parents=True, exist_ok=True)
     pidfile.write_text(str(os.getpid()), encoding="utf-8")
+    try:
+        from dgtf_super_agent.src.worker_audit import log as _wa_log
+        _wa_log(ROOT, "mission_worker_up", slot=_slot, pid=os.getpid())
+    except Exception:
+        pass
     remote = bool(os.getenv("DEEPSEEK_API_KEY"))
     _last_work = time.time()
     while True:
@@ -109,6 +114,12 @@ def main():
             continue
         _last_work = time.time()
         mid = row["id"]
+        try:
+            from dgtf_super_agent.src.worker_audit import log as _wa_log
+            _wa_log(ROOT, "mission_claimed", mission=mid,
+                    slot=_slot, attempt=row.get("attempts"))
+        except Exception:
+            pass
         update(ROOT, mid, owner_pid=os.getpid(), heartbeat=time.time())
         add_step(ROOT, mid, "claim", "running",
                  "第 %s 次尝试" % row.get("attempts"))
@@ -252,6 +263,11 @@ def main():
                 finish(ROOT, mid, "failed", error=err)
         if a.once:
             break
+    try:
+        from dgtf_super_agent.src.worker_audit import log as _wa_log
+        _wa_log(ROOT, "mission_worker_down", slot=_slot, pid=os.getpid())
+    except Exception:
+        pass
     try:
         pidfile.unlink()
     except Exception:

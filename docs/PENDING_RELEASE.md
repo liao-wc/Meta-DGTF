@@ -22,6 +22,7 @@
 - 双 Worker 并行执行
 - Mission Worker 动态扩容至 3
 - Worker 空闲自动退出
+- Worker 生命周期审计 API/事件
 - DSH 入口级接管 API/面板
 - DSH 接管开关（本对话入口先交给 Super Agent）
 - Super Agent 先处理任务，再决定是否调用 DSH

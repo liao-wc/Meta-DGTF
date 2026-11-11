@@ -1854,6 +1854,11 @@ def ensure_mission_worker(slot=0) -> dict:
             cwd=str(root), stdout=open(log, "ab"), stderr=subprocess.STDOUT,
             **kw)
         pid_file.write_text(str(proc.pid), encoding="utf-8")
+        try:
+            from dgtf_super_agent.src.worker_audit import log as _wa_log
+            _wa_log(root, "mission_worker_start", slot=_slot, pid=proc.pid)
+        except Exception:
+            pass
         return {"ok": True, "running": True, "pid": proc.pid, "started": True}
     except Exception as exc:
         return {"ok": False, "error": str(exc)}
