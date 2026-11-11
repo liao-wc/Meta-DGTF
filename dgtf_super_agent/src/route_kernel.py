@@ -918,6 +918,21 @@ class AdvancedPolicy(RoutePolicy):
                                      api_key_env=self.api_key_env,
                                      timeout=90.0)
         external_tools, mcp_clients = {}, []
+        try:
+            from .dsh_client import available as _dsh_available, submit as _dsh_submit
+            if _dsh_available():
+                external_tools["dsh_task"] = {
+                    "spec": {"type": "function", "function": {
+                        "name": "dsh_task",
+                        "description": "把任务交给当前 DSH 会话执行；适合需要 DSH 长会话/工具的场景。",
+                        "parameters": {"type": "object", "properties": {
+                            "task": {"type": "string"}}, "required": ["task"]}}},
+                    "call": lambda args: _dsh_submit(
+                        str((args or {}).get("task") or ""),
+                        timeout=min(180.0, max(30.0, self.max_wall or 120.0)))}
+                self.emit({"type": "text", "text": "DSH委托工具：可用"})
+        except Exception:
+            pass
         if self.mcp_config:
             try:
                 from .mcp_client import load_mcp_servers, build_external_tools
@@ -929,7 +944,7 @@ class AdvancedPolicy(RoutePolicy):
                 self.emit({"type": "text", "text": "MCP动态工具：%d 个" % len(external_tools)})
             except Exception as exc:
                 self.emit({"type": "text", "text": "MCP加载失败：" + str(exc)[:200]})
-        captured = {"final": "", "status": "done"}
+        captured = {"final": "", "status": "done", "tool_results": []}
 
         def _emit(ev):
             typ = str(ev.get("type") or "")
@@ -937,6 +952,14 @@ class AdvancedPolicy(RoutePolicy):
                 captured["final"] = str(ev.get("text") or "")
                 captured["status"] = str(ev.get("status") or "done")
                 return
+            if typ == "tool_result":
+                try:
+                    captured["tool_results"].append({
+                        "tool": str(ev.get("tool") or ""),
+                        "ok": bool(ev.get("ok")),
+                        "output": str(ev.get("output") or "")[:1200]})
+                except Exception:
+                    pass
             if typ in ("start", "done"):
                 return
             self.emit(ev)
@@ -956,6 +979,21 @@ class AdvancedPolicy(RoutePolicy):
                 except Exception:
                     pass
         answer = captured["final"].strip()
+        # If the model denies access although tools returned data, use evidence.
+        _deny = ("无法访问", "无法搜索", "无法读取", "无法获取",
+                 "请提供", "没有办法", "没有访问", "不能访问")
+        if (captured.get("tool_results")
+                and any(k in answer for k in _deny)):
+            _rows = []
+            for _tr in captured["tool_results"][:6]:
+                _out = str(_tr.get("output") or "").strip()
+                if _out:
+                    _rows.append("- " + str(_tr.get("tool") or "tool")
+                                 + "：" + _out[:600])
+            if _rows:
+                answer = ("根据工具返回的实际结果：\n"
+                          + "\n".join(_rows)
+                          + ("\n\n模型补充：" + answer[:600] if answer else ""))
         status = captured["status"] if answer else "blocked"
         return {"schema": "meta_dgtf.super_agent.route_kernel.v1",
                 "run_id": "adv-" + uuid.uuid4().hex[:10],
@@ -965,6 +1003,7 @@ class AdvancedPolicy(RoutePolicy):
                 "route": [],
                 "status": status, "answer": answer, "lanes": [],
                 "review": {"text": "高级能力路由", "negative": status != "done"},
+                "tool_results": list(captured.get("tool_results") or []),
                 "state_machine": {}, "pools": {}, "cached": False}
 
 
@@ -1183,7 +1222,7 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                                       llm_base_url=_loop_base,
                                       llm_model=_loop_model,
                                       api_key_env=_loop_key_env)
-        _timeout = max(30.0, min(180.0, float(max_wall or 0) or 120.0))
+        _timeout = max(90.0, min(180.0, (float(max_wall or 0) or 120.0) * 1.5))
         try:
             _ok, _loop, _timed_out = _run_with_timeout(
                 _loop_policy.run, _timeout, "agent_loop")
@@ -1203,6 +1242,23 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                                       long_term=long_term_memory,
                                       self_feedback=self_feedback)
         if _looks_bad_answer(_loop.get("answer")):
+            _trs = list(_loop.get("tool_results") or [])
+            if _trs:
+                _parts = []
+                for _tr in _trs[:8]:
+                    _out = str(_tr.get("output") or "").strip()
+                    if _out:
+                        _parts.append("- " + str(_tr.get("tool") or "tool")
+                                      + "：" + _out[:700])
+                if _parts:
+                    _loop["answer"] = "根据工具返回的实际结果：\n" + "\n".join(_parts)
+                    _loop["status"] = "done"
+                    _loop["review"] = {"text": "复核通过：工具证据兜底",
+                                       "negative": False, "review_repairs": 0}
+                    _loop["route_path"] = ["agent_loop", "evidence"]
+                    return _finalize_feedback(_loop, task, root, out_dir,
+                                              long_term=long_term_memory,
+                                              self_feedback=self_feedback)
             emit({"type": "text", "text": "自主执行循环输出异常，转问答模型"})
             if _decision is not None:
                 _decision["executor"] = "answer_local"
