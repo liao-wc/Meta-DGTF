@@ -19,7 +19,38 @@ def status():
         return None
 
 
+def focus():
+    """Bring the Meta-DGTF Edge window to the foreground (Windows)."""
+    try:
+        import ctypes
+        from ctypes import wintypes
+        user32 = ctypes.windll.user32
+        found = []
+        EnumProc = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND,
+                                      wintypes.LPARAM)
+
+        def _cb(hwnd, _):
+            n = user32.GetWindowTextLengthW(hwnd)
+            if n:
+                buf = ctypes.create_unicode_buffer(n + 1)
+                user32.GetWindowTextW(hwnd, buf, n + 1)
+                if "Meta-DGTF" in buf.value:
+                    found.append((hwnd, buf.value))
+            return True
+
+        user32.EnumWindows(EnumProc(_cb), 0)
+        if not found:
+            return {"ok": False, "error": "window_not_found"}
+        hwnd, title = found[0]
+        user32.ShowWindow(hwnd, 9)
+        user32.SetForegroundWindow(hwnd)
+        return {"ok": True, "title": title}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
+
+
 def ensure():
+    focus()
     st = status()
     if st and st.get("ok"):
         return {"ok": True, "running": True, "status": st, "restarted": False}
