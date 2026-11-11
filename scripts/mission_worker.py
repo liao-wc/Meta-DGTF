@@ -56,6 +56,7 @@ def main():
             time.sleep(max(0.5, a.interval))
             continue
         mid = row["id"]
+        update(ROOT, mid, owner_pid=os.getpid(), heartbeat=time.time())
         add_step(ROOT, mid, "claim", "running",
                  "第 %s 次尝试" % row.get("attempts"))
         out = ROOT / "runs" / "v2main" / "missions" / mid
@@ -94,11 +95,13 @@ def main():
                 if not _ok:
                     last_err = str(_snap.get("error") or "step_not_done")
                     update(ROOT, mid, progress=done,
-                           current_step=_idx, error=last_err)
+                           current_step=_idx, error=last_err,
+                           heartbeat=time.time())
                     break
                 done.append("%s → %s" % (_step, _ans[:1200]))
                 update(ROOT, mid, progress=done,
-                       current_step=_idx + 1, error="")
+                       current_step=_idx + 1, error="",
+                       heartbeat=time.time(), owner_pid=os.getpid())
             if done and not last_err:
                 add_step(ROOT, mid, "verify", "done",
                          "all %d stage(s) completed" % len(done))

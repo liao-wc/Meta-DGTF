@@ -35,6 +35,18 @@ def _save(root, row):
     tmp.replace(p)
 
 
+def _pid_alive(pid):
+    try:
+        pid = int(pid or 0)
+        if pid <= 0:
+            return False
+        import os
+        os.kill(pid, 0)
+        return True
+    except Exception:
+        return False
+
+
 def create(root, goal, max_attempts=3, permission="read-only",
            max_wall=180, config=None):
     text = str(goal or "").strip()
@@ -83,9 +95,13 @@ def claim_next(root, stale_seconds=1200):
     now = time.time()
     for row in list_missions(root, 200):
         if row.get("status") == "running":
-            if now - float(row.get("updated") or 0) > stale_seconds:
-                row.update({"status": "queued", "error": "stale_recovered",
-                            "updated": now})
+            _owner = row.get("owner_pid")
+            _stale = now - float(row.get("updated") or 0) > stale_seconds
+            if (_owner and not _pid_alive(_owner)) or _stale:
+                row.update({"status": "queued",
+                            "error": "owner_dead" if (_owner and not _pid_alive(_owner))
+                                     else "stale_recovered",
+                            "owner_pid": 0, "updated": now})
                 _save(root, row)
             else:
                 continue
@@ -97,6 +113,7 @@ def claim_next(root, stale_seconds=1200):
             _save(root, row)
             continue
         row["status"] = "running"
+        row["owner_pid"] = 0
         row["attempts"] = int(row.get("attempts") or 0) + 1
         row["updated"] = now
         _save(root, row)
