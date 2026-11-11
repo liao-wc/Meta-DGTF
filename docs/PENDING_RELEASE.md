@@ -29,6 +29,8 @@
 - Critique API
 - Critique 汇总/lessons
 - Critique App 面板
+- 技能库记忆整理/去重
+- 技能复用次数计数
 
 下一小批量节点：2.10.50。
 

@@ -20,19 +20,44 @@ def _tokens(text):
                           str(text or "").lower()))
 
 
+_NOISE = {"claim", "verify", "replan", "sa_eml_hint",
+          "sa_eml_apply", "sa_eml_failure_warn",
+          "sa_eml_autorollback", "learning_adjust", "preempted",
+          "skill_hint"}
+
+
+def _sig(category, steps, routes):
+    clean = [str(s) for s in (steps or []) if str(s) not in _NOISE]
+    rts = sorted(set(str(r).split("/", 1)[0] for r in (routes or [])))
+    return (str(category) + "|" + "|".join(clean) + "|" + "|".join(rts))
+
+
+def _load(root):
+    p = _path(root)
+    rows = []
+    if p.is_file():
+        for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+            try:
+                rows.append(json.loads(line))
+            except Exception:
+                pass
+    return rows
+
+
+def _save(root, rows):
+    p = _path(root)
+    tmp = p.with_suffix(".tmp")
+    tmp.write_text("".join(json.dumps(x, ensure_ascii=False) + chr(10)
+                           for x in rows), encoding="utf-8")
+    tmp.replace(p)
+
+
 def record(root, mission):
     if not mission or mission.get("status") != "done":
         return
     mid = str(mission.get("id") or "")
     if not mid:
         return
-    p = _path(root)
-    try:
-        if p.is_file() and mid in p.read_text(encoding="utf-8",
-                                                errors="replace"):
-            return
-    except Exception:
-        pass
     steps = [str(s.get("title") or "") for s in (mission.get("steps") or [])
              if s.get("title") not in ("claim", "verify", "replan",
                                        "sa_eml_hint", "sa_eml_apply",
@@ -48,13 +73,36 @@ def record(root, mission):
             tools.extend([x for x in detail.split("tools=", 1)[1].split(",") if x])
         if "route=" in detail:
             routes.append(detail.split("route=", 1)[1].split(" ", 1)[0])
-    rec = {"id": mid, "at": time.time(),
-           "category": category(mission.get("goal")),
-           "goal": str(mission.get("goal") or "")[:300],
-           "steps": steps[:10], "tools": list(dict.fromkeys(tools))[:20],
-           "routes": list(dict.fromkeys(routes))[:8]}
-    with open(p, "a", encoding="utf-8") as fh:
-        fh.write(json.dumps(rec, ensure_ascii=False) + chr(10))
+    cat = category(mission.get("goal"))
+    sig = _sig(cat, steps, routes)
+    rows = _load(root)
+    # curate existing duplicates + update matching signature
+    curated = []
+    seen = {}
+    for r in rows:
+        rs = _sig(r.get("category"), r.get("steps") or [], r.get("routes") or [])
+        if rs in seen:
+            prev = seen[rs]
+            prev["n"] = int(prev.get("n") or 1) + int(r.get("n") or 1)
+            prev["last_at"] = max(float(prev.get("last_at") or 0),
+                                  float(r.get("at") or 0))
+            continue
+        r["n"] = int(r.get("n") or 1)
+        r["last_at"] = max(float(r.get("at") or 0), float(r.get("last_at") or 0))
+        seen[rs] = r
+        curated.append(r)
+    if sig in seen:
+        hit = seen[sig]
+        hit["n"] = int(hit.get("n") or 1) + 1
+        hit["last_at"] = time.time()
+    else:
+        curated.append({"id": mid, "at": time.time(), "last_at": time.time(),
+                        "n": 1, "category": cat,
+                        "goal": str(mission.get("goal") or "")[:300],
+                        "steps": steps[:10],
+                        "tools": list(dict.fromkeys(tools))[:20],
+                        "routes": list(dict.fromkeys(routes))[:8]})
+    _save(root, curated[-200:])
 
 
 def retrieve(root, goal, limit=3):

@@ -1781,7 +1781,8 @@ async function loadDgtfAgentSkills() {
     if (!r || !r.ok) { box.textContent = '技能库不可用'; return; }
     const rows = (r.skills || []).slice().reverse().slice(0, 6).map(x => {
       return '<div style="color:var(--t3)">' + esc(x.category || '')
-        + '：' + esc(String((x.steps || []).join(' / ')).slice(0, 100)) + '</div>';
+        + ' ×' + (x.n || 1) + '：'
+        + esc(String((x.steps || []).join(' / ')).slice(0, 100)) + '</div>';
     });
     box.innerHTML = '技能数：' + (r.n || 0) + (rows.join('') || '');
   } catch (e) { box.textContent = '读取失败：' + e.message; }
