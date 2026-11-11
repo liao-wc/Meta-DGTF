@@ -1,3 +1,8 @@
+【App 2.10.40（2026-11-11，PATCH · 自主任务闭环与自学习）】
+【主题】App 2.10.31 → 2.10.40：目标级自主任务、多阶段/验收/并行Worker、自学习与DSH接管开关。
+【改动】mission持久化与拆解；阶段恢复；优先级/抢占/并行/动态扩容/空闲回收；require验收；replan修复；Worker审计；self_learning与自适应重试；DSH接管入口与开关。
+【验证】多阶段2/4/6、3 Worker并行、抢占恢复、自学习成功率0.5→max_attempts2、App全检/E2E。
+
 【App 2.10.31（2026-11-11，PATCH · 自主Worker守护）】
 【主题】App 2.10.30 → 2.10.31：Supervisor自动拉起queue/mission Worker。
 【改动】后台supervisor；Worker被杀自动恢复；mission继续执行。
