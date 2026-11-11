@@ -4553,6 +4553,20 @@ function renderOldDshAgentView(d, evs) {
 
 
 let _saRenderedSeq = 0;
+
+let _saAutoBottomTimer = null;
+function _saScheduleAutoBottom() {
+  if (_saAutoBottomTimer) clearTimeout(_saAutoBottomTimer);
+  _saAutoBottomTimer = setTimeout(function () {
+    if (document.visibilityState === "hidden") return;
+    const body = document.getElementById("runlog-body");
+    if (!body) return;
+    if (saAtBottom(body)) return;
+    body.scrollTop = body.scrollHeight;
+    logFollow = true;
+  }, 10000);
+}
+function _saTouchActivityForBottom() { _saScheduleAutoBottom(); }
 function saAtBottom(el) {
   if (!el) return true;
   return (el.scrollHeight - el.scrollTop - el.clientHeight) <= 48;
@@ -11303,6 +11317,11 @@ initDgtfAgentConfig();
   setInterval(refreshHotTopics, 30000);
   startPlaceholderRotation();        // ★ 首屏提示语/热门问题每 10s 交替
   $('#run-btn').addEventListener('click', onRunBtn);
+  /* 用户 10 秒没点击/滑动/查看，自动追到底部。 */
+  ["pointerdown", "click", "keydown", "touchstart", "scroll"].forEach(function (ev) {
+    document.addEventListener(ev, _saTouchActivityForBottom, {capture: true, passive: true});
+  });
+  _saScheduleAutoBottom();
   const _dstb = $('#dgtf-agent-dsh-take-super');
   if (_dstb) _dstb.addEventListener('change', function () {
     dgtfAgentCfg.dsh_super_agent_takeover = !!_dstb.checked;
