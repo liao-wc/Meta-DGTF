@@ -1823,7 +1823,7 @@ async function loadDgtfAgentSaSkills() {
         + ' ×' + (x.n || 1) + '：'
         + esc(String((x.steps || []).join(' / ')).slice(0, 100)) + '</div>';
     });
-    box.innerHTML = '技能数：' + (r.n || 0) + (rows.join('') || '');
+    box.innerHTML = '技能数：' + (r.n || 0) + '/' + (r.capacity || 50) + (rows.join('') || '');
   } catch (e) { box.textContent = '读取失败：' + e.message; }
 }
 
@@ -1943,6 +1943,7 @@ async function loadDgtfAgentMissions() {
         + '<div style="color:var(--t2)">' + esc(String(x.goal || '').slice(0, 80)) + '</div>'
         + (showSteps && steps ? '<div style="max-height:220px;overflow:auto;margin-top:3px;font-size:10.5px;line-height:1.5">' + steps + '</div>' : '')
         + (x.result ? '<div style="color:var(--t3);margin-top:2px">' + esc(String(x.result).slice(0, 160)) + '</div>' : '')
+        + (x.status === 'failed' ? '<button class="ghost" onclick="retryDgtfAgentMission(\'' + esc(x.id) + '\')">重跑</button>' : '')
         + '</div>';
     }).join('');
     const active = rows.some(x => x.status === 'queued' || x.status === 'running');
@@ -1954,6 +1955,15 @@ async function loadDgtfAgentMissions() {
       }, 2000);
     }
   } catch (e) { box.textContent = '读取失败：' + e.message; }
+}
+
+async function retryDgtfAgentMission(id) {
+  try {
+    const r = await api('/api/agent/missions/' + encodeURIComponent(id) + '/retry',
+      {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+    if (!r || !r.ok) { alert('重跑失败：' + ((r && r.error) || 'unknown')); return; }
+    await loadDgtfAgentMissions();
+  } catch (e) { alert('重跑失败：' + e.message); }
 }
 
 async function submitDgtfAgentMission() {

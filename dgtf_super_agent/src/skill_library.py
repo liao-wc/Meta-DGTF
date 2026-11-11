@@ -58,7 +58,29 @@ def migrate(root):
             order.append(sig)
     curated = [out[s] for s in order]
     _save(root, curated[-200:])
+    try:
+        curated = enforce_limit(root)
+    except Exception:
+        pass
     return curated
+
+
+MAX_SKILLS = 50
+
+
+def _retention_score(row):
+    n = int(row.get("n") or 1)
+    last = float(row.get("last_at") or row.get("at") or 0)
+    return n * 2 + last
+
+
+def enforce_limit(root, max_skills=MAX_SKILLS):
+    rows = _load(root)
+    if len(rows) <= max_skills:
+        return rows
+    rows = sorted(rows, key=_retention_score, reverse=True)[:max_skills]
+    _save(root, rows)
+    return rows
 
 
 def _sig(category, steps, routes):
@@ -186,4 +208,5 @@ def summary(root, limit=20):
                 rows.append(json.loads(line))
             except Exception:
                 pass
-    return {"ok": True, "n": len(rows), "skills": rows[-limit:]}
+    return {"ok": True, "n": len(rows), "capacity": MAX_SKILLS,
+            "skills": rows[-limit:]}
