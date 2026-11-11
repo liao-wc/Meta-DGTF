@@ -1823,6 +1823,7 @@ async function loadAppLiveStatus() {
           + (sc.goal_phase ? (' · 目标 '
               + (sc.goal_phase === 'active' ? '进行中' : '已暂停')) : '')) : '');
   } catch (e) { box.textContent = 'Super Agent 状态：不可用'; }
+  try { if (typeof loadGoalBar === 'function') loadGoalBar(); } catch (e) {}
   maybeAutoShowGoalExecution();
 }
 try {
@@ -1873,7 +1874,12 @@ async function loadGoalBar() {
       api('/api/agent/goal/execution').catch(() => null)]);
     const g = (r && r.goal) || {};
     goalBarState = g.objective ? g : null;
-    if (!g.objective) { bar.classList.add('hidden'); bar.style.display = 'none'; return; }
+    const _mBar = (ex && ex.mission) || {};
+    const _runningBar = _mBar.status === 'queued' || _mBar.status === 'running';
+    const _startingBar = Date.now() < (window.__goalStartingUntil || 0);
+    const _showBar = !!g.objective && (_runningBar || _startingBar
+      || g.phase === 'paused');
+    if (!_showBar) { bar.classList.add('hidden'); bar.style.display = 'none'; return; }
     bar.classList.remove('hidden');
     bar.style.display = 'flex';
     const active = g.phase === 'active';
@@ -4230,6 +4236,8 @@ async function openGoalExecutionConversation() {
 
 async function startGoalInput(raw) {
   const rest = String(raw || '').replace(/^\/目标\s*/, '').trim();
+  window.__goalStartingUntil = Date.now() + 15000;
+  if (typeof loadGoalBar === 'function') loadGoalBar();
   try {
     const r = await api('/api/agent/goal');
     const g = (r && r.goal) || {};
@@ -4246,6 +4254,7 @@ async function startGoalInput(raw) {
         await api('/api/agent/goal/execute', {method:'POST',
           headers:{'Content-Type':'application/json'}, body:'{}'});
       } catch (e) {}
+      if (typeof loadGoalBar === 'function') loadGoalBar();
       return openGoalExecutionConversation();
     }
     if (dshMode) {
