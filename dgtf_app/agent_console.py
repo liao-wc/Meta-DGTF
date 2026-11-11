@@ -2146,6 +2146,16 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = "", 
                     _sa_obs(ROOT, _m)
                     from dgtf_super_agent.src.self_learning import record as _sl_rec
                     _sl_rec(ROOT, _m)
+                    try:
+                        from dgtf_super_agent.src.skill_library import record as _sk_rec
+                        _sk_rec(ROOT, _m)
+                    except Exception:
+                        pass
+                    try:
+                        from dgtf_super_agent.src.critique import record as _cr_rec
+                        _cr_rec(ROOT, _m)
+                    except Exception:
+                        pass
             except Exception:  # noqa: BLE001
                 pass
 
