@@ -3492,6 +3492,7 @@ function initDgtfAgentConfig() {
     loadDgtfAgentProposals();
     loadDgtfAgentModelHealth();
     loadDgtfAgentGoal();
+    if (typeof loadCodeGate === 'function') loadCodeGate();
     loadDshTakeoverToggle();
     const m = $('#dgtf-agent-config-msg');
     if (m) m.textContent = '配置已载入';

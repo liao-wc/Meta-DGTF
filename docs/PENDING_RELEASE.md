@@ -75,3 +75,4 @@
 - 目标配置新增“立即执行下一轮”，立即打开目标执行对话
 - 新增 /api/agent/code_gate 列表与 apply；第二个真实补丁应用成功
 - Super Agent 配置显示 pending 代码补丁并可一键应用（编译+单测门禁）
+- 打开 Super Agent 配置立即加载代码门 pending 数；UI 应用补丁已验证
