@@ -19,3 +19,4 @@
 - DSH 本对话入口任务强制由 Super Agent 接管（配置或前缀触发）
 - MALFORMED 自动重述增加基线，避免历史消息重放
 - DSH 入口任务由 Super Agent 执行，结果显示在 App DSH 实时视图
+- 从 Super Agent 面板/配置接管 DSH 的可见操作流程截图
