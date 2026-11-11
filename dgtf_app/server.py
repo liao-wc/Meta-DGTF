@@ -9291,6 +9291,45 @@ def _goal_failure_action(rows):
         return None
 
 
+def _goal_success_action(rows):
+    """Turn a completed goal round's next-step hint into an improvement action."""
+    import json as _json
+    import time as _t
+    try:
+        latest = next((m for m in rows if m.get("status") == "done"
+                       and str(m.get("result") or "").strip()), None)
+        if not latest:
+            return None
+        sig = "goal-next:" + str(latest.get("id") or "")
+        p = Path(__file__).resolve().parent.parent / "dgtf_memory" / "improvement_actions.jsonl"
+        rows_a = []
+        if p.is_file():
+            for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+                try:
+                    rows_a.append(_json.loads(line))
+                except Exception:
+                    pass
+        if any(str(x.get("signature")) == sig for x in rows_a):
+            return None
+        if any(str(x.get("source") or "") == "goal_plan"
+               and str(x.get("status") or "") == "open" for x in rows_a):
+            return None
+        text = str(latest.get("result") or "")
+        idx = text.rfind("下一步")
+        step = (text[idx:idx + 400] if idx >= 0 else text[-300:]).strip()
+        rec = {"id": "goal-next-" + str(int(_t.time())),
+               "proposal_id": "", "signature": sig,
+               "action": ("目标第%s轮下一步：%s"
+                          % ((latest.get("config") or {}).get("round") or "?", step)),
+               "status": "open", "at": _t.time(),
+               "source": "goal_plan"}
+        with open(p, "a", encoding="utf-8") as fh:
+            fh.write(_json.dumps(rec, ensure_ascii=False) + chr(10))
+        return rec
+    except Exception:
+        return None
+
+
 def _goal_execute_once(force=False):
     """Queue one autonomous Super Agent mission for the active goal."""
     import time as _t
@@ -9310,6 +9349,7 @@ def _goal_execute_once(force=False):
         _rows4 = _lm4(root, 50)
         try:
             _goal_failure_action(_rows4)
+            _goal_success_action(_rows4)
         except Exception:
             pass
         _last_result = ""
