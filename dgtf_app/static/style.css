@@ -2715,3 +2715,56 @@ html[data-theme="native"] #env-info .env-v{display:none !important}
 /* 侧边栏头/底透明 */
 html[data-theme="native"] .drawer-head,
 html[data-theme="native"] .drawer-foot{background:transparent !important}
+/* 三处区域：80% 深色背景 + 白色字体 */
+html[data-theme="native"] .drawer,
+html[data-theme="native"] .composer,
+html[data-theme="native"] #runlog,
+html[data-theme="native"] .runlog-body{background:rgba(14,17,24,.80) !important}
+html[data-theme="native"] .drawer,
+html[data-theme="native"] .drawer *,
+html[data-theme="native"] .composer,
+html[data-theme="native"] .composer textarea,
+html[data-theme="native"] .composer .pill,
+html[data-theme="native"] #runlog-body,
+html[data-theme="native"] .rl-line,
+html[data-theme="native"] .rl-txt,
+html[data-theme="native"] .rl-summary,
+html[data-theme="native"] .rl-fold,
+html[data-theme="native"] .rl-fold>summary,
+html[data-theme="native"] .dsh-status,
+html[data-theme="native"] .dsh-msg,
+html[data-theme="native"] .dsh-tool,
+html[data-theme="native"] .dsh-think,
+html[data-theme="native"] .dsh-tool-res{color:#FFFFFF !important}
+html[data-theme="native"] .composer textarea::placeholder{color:#C9CDD6 !important}
+/* 按钮改深色玻璃底白字 */
+html[data-theme="native"] #drawer button,
+html[data-theme="native"] #drawer .nav-btn,
+html[data-theme="native"] #drawer .nav-btn span,
+html[data-theme="native"] .composer button,
+html[data-theme="native"] .composer .pill,
+html[data-theme="native"] #runlog button{
+  background:rgba(255,255,255,.10) !important;
+  color:#FFFFFF !important;
+  border-color:rgba(255,255,255,.22) !important;
+}
+html[data-theme="native"] #drawer button:hover,
+html[data-theme="native"] #drawer .nav-btn:hover,
+html[data-theme="native"] .composer button:hover,
+html[data-theme="native"] #runlog button:hover{background:rgba(255,255,255,.18) !important}
+/* 对话折叠块深色底 */
+html[data-theme="native"] .rl-fold{background:rgba(255,255,255,.06) !important}
+html[data-theme="native"] .rl-fold>summary{color:#9DB5FF !important}
+html[data-theme="native"] .rl-fold-body{border-top-color:rgba(255,255,255,.10) !important}
+html[data-theme="native"] .dsh-msg.assistant{background:rgba(255,255,255,.07) !important;border-color:rgba(255,255,255,.14) !important}
+html[data-theme="native"] .dsh-tool pre,
+html[data-theme="native"] .dsh-think pre,
+html[data-theme="native"] .dsh-tool-res pre{background:rgba(255,255,255,.07) !important;color:#FFFFFF !important;border-color:rgba(255,255,255,.12) !important}
+/* 顶部 Super Agent 状态条：80% 透明底 + 白字 */
+#app-live-status{
+  background:rgba(14,17,24,.80) !important;
+  color:#FFFFFF !important;
+  border-color:rgba(255,255,255,.18) !important;
+}
+#app-live-status,
+#app-live-status *{color:#FFFFFF !important}
