@@ -4443,9 +4443,16 @@ async function loadSaDshTranscript() {
                     queued: '排队'}[gm.status] || gm.status;
         const rn = (gm.config && gm.config.round)
           ? (' · 第 ' + gm.config.round + ' 轮') : '';
-        body2.insertAdjacentHTML('afterbegin',
-          '<div class="dsh-status">目标轮次 · ' + esc(st) + esc(rn)
-          + '</div>');
+        let _gh = '<div class="dsh-status">目标轮次 · ' + esc(st)
+          + esc(rn) + '</div>';
+        const _gres = String(gm.result || '').trim();
+        if (_gres) {
+          _gh += '<details class="rl-fold" open><summary>目标执行结果·'
+            + esc(rn ? rn.replace(' · ', '') : '') + '</summary>'
+            + '<div class="rl-fold-body"><div class="rl-line"><span class="rl-txt">'
+            + esc(_gres.slice(0, 4000)) + '</span></div></div></details>';
+        }
+        body2.insertAdjacentHTML('afterbegin', _gh);
       }
     } catch (e) {}
     return;
