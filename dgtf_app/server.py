@@ -14337,11 +14337,22 @@ class Handler(BaseHTTPRequestHandler):
             if len(task) > 8000:
                 task = task[:8000]
             try:
+                _prompt = _governed_task_prompt(task)
+                _meta = {}
+                try:
+                    from super_agent_governor import build as _gov_build
+                    _g = _gov_build(task)
+                    if _g.get("prompt"):
+                        _prompt = _g["prompt"]
+                        _meta = _g.get("meta") or {}
+                except Exception:
+                    pass
                 _out = _dsh_current_prompt(
-                    _governed_task_prompt(task),
+                    _prompt,
                     dry_run=bool(data.get("dry_run")),
                     mode=str(data.get("mode") or "queue"))
-                _out["governance"] = "super-agent-v1"
+                _out["governance"] = "super-agent-v2"
+                _out["governance_meta"] = _meta
                 return self._json(_out)
             except ValueError as exc:
                 return self._json({"ok": False, "error": str(exc)}, 400)
