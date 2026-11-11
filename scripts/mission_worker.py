@@ -403,6 +403,17 @@ def main():
                     _prop_rec(ROOT, _cur)
                 except Exception:
                     pass
+                try:
+                    if (_cur.get("status") == "failed"
+                            and str((_cur.get("config") or {}).get("source")
+                                    or "") != "critique"):
+                        from dgtf_super_agent.src.improve_loop import maybe_queue as _auto_imp
+                        _ai = _auto_imp(ROOT, _cur)
+                        if _ai.get("queued"):
+                            add_step(ROOT, mid, "auto_improve_queued", "done",
+                                     "mission=" + str((_ai.get("mission") or {}).get("id")))
+                except Exception:
+                    pass
                 if (_cur.get("status") == "failed"
                         and _cur.get("sa_eml_applied")):
                     try:
