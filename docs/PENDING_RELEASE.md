@@ -167,3 +167,4 @@
 - App 2.10.96：无边框加宽侧边栏
 - 侧边栏头/底同高48px白底，个人工作台黑字
 - mission worker 增加单实例锁，修复双 worker 并发导致的自改进任务误失败；建议写入自改进记忆
+- mission worker 单实例锁按 slot 隔离，支持多 slot 并行且防同 slot 重复

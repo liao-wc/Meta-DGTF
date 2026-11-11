@@ -56,9 +56,9 @@ def _pid_alive(pid):
         return False
 
 
-def _acquire_single_instance():
+def _acquire_single_instance(slot=0):
     """One mission worker per slot: atomic lock file + live-pid check."""
-    lock = ROOT / "dgtf_memory" / "super_agent_mission_worker.lock"
+    lock = ROOT / "dgtf_memory" / ("super_agent_mission_worker_%d.lock" % int(slot or 0))
     lock.parent.mkdir(parents=True, exist_ok=True)
     for _ in range(3):
         try:
@@ -160,9 +160,6 @@ def repair_answer(prompt):
 
 
 def main():
-    _lock = _acquire_single_instance()
-    if _lock is None:
-        return
     ap = argparse.ArgumentParser()
     ap.add_argument("--interval", type=float, default=2.0)
     ap.add_argument("--once", action="store_true")
@@ -179,6 +176,9 @@ def main():
     from dgtf_super_agent.src.route_kernel import run_route_kernel
 
     _slot = max(0, int(getattr(a, "slot", 0) or 0))
+    _lock = _acquire_single_instance(_slot)
+    if _lock is None:
+        return
     _pidname = "mission_worker.pid" if _slot == 0 else ("mission_worker.%d.pid" % _slot)
     pidfile = ROOT / "dgtf_memory" / _pidname
     pidfile.parent.mkdir(parents=True, exist_ok=True)
