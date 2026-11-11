@@ -1868,6 +1868,8 @@ async function loadDgtfAgentLearning() {
   } catch (e) { box.textContent = '读取失败：' + e.message; }
 }
 
+let dgtfAgentMissionTimer = 0;
+
 async function loadDgtfAgentMissions() {
   const box = $('#dgtf-agent-mission-list');
   if (!box) return;
@@ -1883,6 +1885,14 @@ async function loadDgtfAgentMissions() {
         + (x.result ? '<div style="color:var(--t3)">' + esc(String(x.result).slice(0, 120)) + '</div>' : '')
         + '</div>';
     }).join('');
+    const active = rows.some(x => x.status === 'queued' || x.status === 'running');
+    if (dgtfAgentMissionTimer) { clearTimeout(dgtfAgentMissionTimer); dgtfAgentMissionTimer = 0; }
+    if (active) {
+      dgtfAgentMissionTimer = setTimeout(function () {
+        dgtfAgentMissionTimer = 0;
+        loadDgtfAgentMissions();
+      }, 2000);
+    }
   } catch (e) { box.textContent = '读取失败：' + e.message; }
 }
 
