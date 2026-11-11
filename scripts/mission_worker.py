@@ -262,10 +262,28 @@ def main():
                 try:
                     from dgtf_super_agent.src.code_gate import (
                         list_proposals as _cg_list)
-                    _pending_patches = [x for x in _cg_list(ROOT, 100)
+                    _latest_cg = {}
+                    for _x_cg in _cg_list(ROOT, 200):
+                        _latest_cg[_x_cg.get("id")] = _x_cg
+                    _pending_patches = [x for x in _latest_cg.values()
                                         if str(x.get("status")) == "pending"]
                 except Exception:
                     _pending_patches = []
+                _cg_apply_result = None
+                if _pending_patches:
+                    try:
+                        from dgtf_super_agent.src.code_gate import (
+                            apply as _cg_apply2)
+                        _cg_apply_result = _cg_apply2(
+                            ROOT, _pending_patches[0].get("id"),
+                            run_tests=True)
+                        add_step(ROOT, mid, "code_gate_apply",
+                                 "done" if _cg_apply_result.get("ok") else "error",
+                                 "id=%s ok=%s" % (
+                                     _pending_patches[0].get("id"),
+                                     _cg_apply_result.get("ok")))
+                    except Exception as _exc_cg:
+                        _cg_apply_result = {"ok": False, "error": str(_exc_cg)}
                 _lines = [
                     "检查项：App/DSH 守护、目标轮次、mission 队列、失败样本、待办动作、版本/测试、代码门",
                     "可验证结果：",
@@ -275,6 +293,10 @@ def main():
                     "- failed mission：%d" % len(_failed),
                     "- open actions：%d" % len(_open_actions),
                     "- pending code patches：%d" % len(_pending_patches),
+                    "- code gate apply：%s" % (
+                        "none" if not _cg_apply_result
+                        else ("ok" if _cg_apply_result.get("ok")
+                              else "failed:" + str(_cg_apply_result.get("error"))[:120])),
                     "- 时间：%s" % _time_det.strftime("%Y-%m-%d %H:%M:%S"),
                     "下一步：" + ("复核并应用/回滚 pending 代码门补丁。"
                                   if _pending_patches
