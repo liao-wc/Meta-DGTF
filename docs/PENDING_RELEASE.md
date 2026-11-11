@@ -12,6 +12,8 @@
 - 最终验收器（require_terms）
 - 验收失败自动重跑
 - 自动修复规划（replan step）
+- DSH 入口级接管 API/面板
+- Super Agent 先处理任务，再决定是否调用 DSH
 - mission owner_pid/heartbeat
 - Worker 死亡后自动重新领取
 - 已完成阶段跨重试/跨进程跳过

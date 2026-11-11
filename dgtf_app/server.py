@@ -12214,6 +12214,38 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/dsh/guard":
             data = self._read_json()
             return self._json(_dsh_guard_set(data))
+        if p == "/api/agent/dsh/takeover":
+            try:
+                import os as _os
+                import time as _t
+                from dgtf_super_agent.src.route_kernel import run_route_kernel as _rrun
+                _p = self._read_json() or {}
+                _task = str(_p.get("task") or "").strip()[:8000]
+                if not _task:
+                    return self._json({"ok": False, "error": "task_required"}, 400)
+                _root = Path(__file__).resolve().parent.parent
+                _out = _root / "runs" / "v2main" / "dsh_takeover" / ("run-" + str(int(_t.time())))
+                _out.mkdir(parents=True, exist_ok=True)
+                _ev = []
+                _snap = _rrun(
+                    _task, _root, _out, mode="state",
+                    emit=lambda ev: _ev.append(ev), fallback=True,
+                    permission="workspace-write", max_wall=120,
+                    autonomy_enabled=True, auto_retry=True,
+                    remote_enabled=bool(_os.getenv("DEEPSEEK_API_KEY")),
+                    remote_base_url="https://api.deepseek.com/v1",
+                    remote_model="deepseek-chat",
+                    remote_key_env="DEEPSEEK_API_KEY")
+                _tools = [e.get("tool") for e in _ev
+                          if e.get("type") == "tool_call"]
+                return self._json({
+                    "ok": _snap.get("status") == "done",
+                    "answer": _snap.get("answer") or "",
+                    "route": "/".join(_snap.get("route_path") or []),
+                    "tools": _tools,
+                    "status": _snap.get("status")})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/dsh/sessions/new":
             try:
                 _v = _dsh_current_rpc("session/create", {"request": {}})

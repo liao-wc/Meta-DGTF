@@ -557,6 +557,14 @@
           <div id="dgtf-agent-mission-list" style="max-height:180px;overflow:auto;font-size:11px;color:var(--t2);margin-top:6px"></div>
         </section>
         <section class="sa-sec">
+          <div class="sa-sec-h">DSH 接管（Super Agent 入口）</div>
+          <div class="sa-row" style="gap:6px">
+            <input id="dgtf-agent-dsh-takeover-task" class="pill" style="flex:1 1 220px" placeholder="任务先交给 Super Agent，由它决定是否调用 DSH">
+            <button id="dgtf-agent-dsh-takeover-run" class="ghost">接管执行</button>
+          </div>
+          <div id="dgtf-agent-dsh-takeover-out" style="font-size:11px;color:var(--t2);margin-top:6px;white-space:pre-wrap"></div>
+        </section>
+        <section class="sa-sec">
           <div class="sa-sec-h">DSH 隔离会话</div>
           <div class="sa-row" style="gap:6px">
             <button id="dgtf-agent-dsh-iso-refresh" class="ghost">刷新隔离会话</button>

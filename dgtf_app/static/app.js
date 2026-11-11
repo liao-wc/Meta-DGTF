@@ -1772,6 +1772,23 @@ async function submitDgtfAgentMission() {
   } catch (e) { alert('提交失败：' + e.message); }
 }
 
+async function runDgtfAgentDshTakeover() {
+  const inp = $('#dgtf-agent-dsh-takeover-task');
+  const out = $('#dgtf-agent-dsh-takeover-out');
+  const task = (inp && inp.value || '').trim();
+  if (!task) return;
+  if (out) out.textContent = 'Super Agent 接管执行中…';
+  try {
+    const r = await api('/api/agent/dsh/takeover', {method:'POST',
+      headers:{'Content-Type':'application/json'}, body: JSON.stringify({task})});
+    if (out) {
+      out.textContent = (r && r.ok ? '[route] ' + (r.route || '') + '\n' : '失败：')
+        + ((r && (r.answer || r.error)) || 'unknown');
+    }
+    if (inp) inp.value = '';
+  } catch (e) { if (out) out.textContent = '失败：' + e.message; }
+}
+
 async function loadDgtfAgentDshIso() {
   const box = $('#dgtf-agent-dsh-iso-list');
   if (!box) return;
@@ -2876,6 +2893,8 @@ function initDgtfAgentConfig() {
   if (dref) dref.addEventListener('click', loadDgtfAgentDgtf);
   const iref = $('#dgtf-agent-dsh-iso-refresh');
   if (iref) iref.addEventListener('click', loadDgtfAgentDshIso);
+  const tk = $('#dgtf-agent-dsh-takeover-run');
+  if (tk) tk.addEventListener('click', runDgtfAgentDshTakeover);
   const mrun = $('#dgtf-agent-mission-run');
   if (mrun) mrun.addEventListener('click', submitDgtfAgentMission);
   const mref = $('#dgtf-agent-mission-refresh');
