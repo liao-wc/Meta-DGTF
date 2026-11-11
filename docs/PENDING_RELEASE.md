@@ -213,3 +213,4 @@
 - mission worker 增加读取文件前 N 行确定性处理
 - mission worker 增加白名单单元测试确定性执行，零模型
 - App 2.11.16：收束版，确定性能力与闭环
+- APP 性能优化：status/sa_eml/DSH事件服务端缓存；DSH轮询700→1500ms；后台标签暂停；移除会话内目标执行结果注入

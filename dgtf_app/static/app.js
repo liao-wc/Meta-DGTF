@@ -4476,28 +4476,6 @@ async function loadSaDshTranscript() {
     renderOldDshAgentView(d, evs);
     document.body.classList.remove('stage-empty');
     document.body.classList.add('stage-run');
-    try {
-      const ge = await api('/api/agent/goal/execution');
-      const gm = (ge && ge.mission) || null;
-      const body2 = document.getElementById('runlog-body');
-      if (gm && body2 && (gm.status === 'done' || gm.status === 'failed'
-          || gm.status === 'running' || gm.status === 'queued')) {
-        const st = {done: '完成', failed: '失败', running: '执行中',
-                    queued: '排队'}[gm.status] || gm.status;
-        const rn = (gm.config && gm.config.round)
-          ? (' · 第 ' + gm.config.round + ' 轮') : '';
-        let _gh = '<div class="dsh-status">目标轮次 · ' + esc(st)
-          + esc(rn) + '</div>';
-        const _gres = String(gm.result || '').trim();
-        if (_gres) {
-          _gh += '<details class="rl-fold" open><summary>目标执行结果·'
-            + esc(rn ? rn.replace(' · ', '') : '') + '</summary>'
-            + '<div class="rl-fold-body"><div class="rl-line"><span class="rl-txt">'
-            + esc(_gres.slice(0, 4000)) + '</span></div></div></details>';
-        }
-        body2.insertAdjacentHTML('afterbegin', _gh);
-      }
-    } catch (e) {}
     return;
     let html = '';
     last.forEach(function (ev) { html += saDshEventHtml(ev); });
@@ -5090,7 +5068,12 @@ let saDshEmbedTimer = null;
 function startSaDshEmbed() {
   loadSaDshTranscript();
   if (!saDshEmbedTimer) {
-    saDshEmbedTimer = setInterval(loadSaDshTranscript, 5000);
+    saDshEmbedTimer = setInterval(function () {
+      if (document.visibilityState === 'hidden' || window._saTranscriptBusy) return;
+      window._saTranscriptBusy = true;
+      Promise.resolve(loadSaDshTranscript()).catch(function () {})
+        .finally(function () { window._saTranscriptBusy = false; });
+    }, 5000);
   }
 }
 
@@ -10407,7 +10390,7 @@ let dshLiveState = {running: false, queued: false, turn: 0, step: 0, inbox: 0, a
 let dshLiveError = '';
 let dshPendingScrollAnchor = null;
 const DSH_LIVE_BATCH = 200;      // 首次载入最近约 200 条
-const DSH_LIVE_POLL_MS = 700;    // 与 DSH GUI 实时同步的轮询间隔
+const DSH_LIVE_POLL_MS = 1500;    // 与 DSH GUI 实时同步的轮询间隔
 const DSH_LIVE_MAX_EVENTS = 4000;
 
 function resetDshLiveEvents() {
@@ -10556,7 +10539,12 @@ async function syncDshCurrentView() {
 function startDshViewPoll() {
   stopDshViewPoll();
   syncDshCurrentView();
-  dshViewPollTimer = setInterval(syncDshCurrentView, DSH_LIVE_POLL_MS);
+  dshViewPollTimer = setInterval(function () {
+    if (document.visibilityState === 'hidden' || window._dshSyncBusy) return;
+    window._dshSyncBusy = true;
+    Promise.resolve(syncDshCurrentView()).catch(function () {})
+      .finally(function () { window._dshSyncBusy = false; });
+  }, DSH_LIVE_POLL_MS);
 }
 
 async function loadEarlierDshEvents() {

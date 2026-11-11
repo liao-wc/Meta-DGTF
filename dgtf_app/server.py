@@ -3112,6 +3112,23 @@ _DSH_GUARD_THREAD = None
 _DSH_GUARD_STOP = None
 
 
+
+_PERF_CACHE = {}
+
+
+def _perf_cached(key, ttl, fn):
+    import time as _t
+    now = _t.time()
+    hit = _PERF_CACHE.get(key)
+    if hit and now - hit[0] <= float(ttl):
+        return hit[1]
+    val = fn()
+    if len(_PERF_CACHE) > 300:
+        for _k in list(_PERF_CACHE)[:150]:
+            _PERF_CACHE.pop(_k, None)
+    _PERF_CACHE[key] = (now, val)
+    return val
+
 def _dsh_config_path():
     d = Path(__file__).resolve().parent.parent / "dgtf_memory"
     d.mkdir(parents=True, exist_ok=True)
@@ -10476,8 +10493,10 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/agent/status":
             try:
                 from dgtf_super_agent.src.status import status as _sa_status
-                return self._json(_sa_status(
-                    Path(__file__).resolve().parent.parent))
+                _root_st = Path(__file__).resolve().parent.parent
+                return self._json(_perf_cached(
+                    ("agent_status",), 1.0,
+                    lambda: _sa_status(_root_st)))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/model_health":
@@ -10573,8 +10592,10 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/agent/sa_eml":
             try:
                 from dgtf_super_agent.src.sa_eml import summary as _sa_sum
-                return self._json(_sa_sum(
-                    Path(__file__).resolve().parent.parent))
+                _root_em = Path(__file__).resolve().parent.parent
+                return self._json(_perf_cached(
+                    ("sa_eml_summary",), 2.0,
+                    lambda: _sa_sum(_root_em)))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/eml":
@@ -11342,17 +11363,17 @@ class Handler(BaseHTTPRequestHandler):
             #   before 向上回看）；不带 full 的旧调用保持原样（兼容旧调用方）。
             _full = str((q.get("full") or [""])[0] or "").strip().lower() in (
                 "1", "true", "yes", "on")
-            if _full:
-                try:
-                    _before = int((q.get("before") or ["0"])[0] or 0)
-                except (TypeError, ValueError):
-                    _before = 0
-                try:
-                    return self._json(_dsh_current_events_full(_since, _evlim, _before))
-                except Exception as exc:  # noqa: BLE001
-                    return self._json({"ok": False, "error": str(exc)}, 502)
             try:
-                return self._json(_dsh_current_events(_since, _evlim))
+                _before = int((q.get("before") or ["0"])[0] or 0)
+            except (TypeError, ValueError):
+                _before = 0
+            _ekey = ("dsh_events", _since, _evlim, bool(_full), _before)
+            try:
+                _ev = _perf_cached(
+                    _ekey, 4.0,
+                    lambda: (_dsh_current_events_full(_since, _evlim, _before)
+                             if _full else _dsh_current_events(_since, _evlim)))
+                return self._json(_ev)
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 502)
         _m_rec = re.match(r"^/api/dsh/sessions/([^/]+)/records$", p)
@@ -12449,6 +12470,10 @@ class Handler(BaseHTTPRequestHandler):
                 _p = self._read_json() or {}
                 _m = _sa_set(Path(__file__).resolve().parent.parent,
                              str(_p.get("mode") or "shadow"), manual=True)
+                try:
+                    _PERF_CACHE.pop(("sa_eml_summary",), None)
+                except Exception:
+                    pass
                 return self._json({"ok": True, "mode": _m})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
