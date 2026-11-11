@@ -13,6 +13,23 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 
+def plan_steps(goal):
+    """Deterministic multi-stage split for explicit sequential goals."""
+    import re as _re
+    text = str(goal or "").strip()
+    if not text:
+        return []
+    parts = _re.split(r"(?:先|再|然后|最后|；|;|\n)", text)
+    out = []
+    for p in parts:
+        p = p.strip(" ，,。.；;：:")
+        if p and len(p) >= 2:
+            out.append(p)
+    if len(out) >= 2:
+        return out[:6]
+    return [text]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--interval", type=float, default=2.0)
@@ -45,30 +62,47 @@ def main():
         out.mkdir(parents=True, exist_ok=True)
         events = []
         try:
-            snap = run_route_kernel(
-                row["goal"], ROOT, out, mode="state",
-                emit=lambda ev: events.append(ev), fallback=True,
-                permission=row.get("permission") or "read-only",
-                max_wall=float(row.get("max_wall") or 180),
-                autonomy_enabled=True, auto_retry=True,
-                remote_enabled=remote,
-                remote_base_url="https://api.deepseek.com/v1",
-                remote_model="deepseek-chat",
-                remote_key_env="DEEPSEEK_API_KEY")
-            tools = [e.get("tool") for e in events
-                     if e.get("type") == "tool_call"]
-            route = "/".join(snap.get("route_path") or [])
-            ans = str(snap.get("answer") or "")
-            add_step(ROOT, mid, "execute", "done",
-                     "route=%s tools=%s" % (route, ",".join(tools[:20])))
-            if snap.get("status") == "done" and ans:
-                finish(ROOT, mid, "done", result=ans)
+            steps = plan_steps(row["goal"])
+            done = []
+            last_err = ""
+            for _idx, _step in enumerate(steps):
+                _task = _step
+                if done:
+                    _task = ("当前子任务：" + _step
+                             + "\n\n前序结果：\n" + "\n".join(done))
+                _ev = []
+                _snap = run_route_kernel(
+                    _task, ROOT, out, mode="state",
+                    emit=lambda ev: _ev.append(ev), fallback=True,
+                    permission=row.get("permission") or "read-only",
+                    max_wall=float(row.get("max_wall") or 180),
+                    autonomy_enabled=True, auto_retry=True,
+                    remote_enabled=remote,
+                    remote_base_url="https://api.deepseek.com/v1",
+                    remote_model="deepseek-chat",
+                    remote_key_env="DEEPSEEK_API_KEY")
+                _route = "/".join(_snap.get("route_path") or [])
+                _ans = str(_snap.get("answer") or "")
+                _tools = [e.get("tool") for e in _ev
+                          if e.get("type") == "tool_call"]
+                _ok = _snap.get("status") == "done" and bool(_ans)
+                add_step(ROOT, mid, _step[:160],
+                         "done" if _ok else "error",
+                         "route=%s tools=%s" % (_route, ",".join(_tools[:12])))
+                if not _ok:
+                    last_err = str(_snap.get("error") or "step_not_done")
+                    break
+                done.append("%s → %s" % (_step, _ans[:1200]))
+            if done and not last_err:
+                finish(ROOT, mid, "done",
+                       result="\n\n".join(done)[:12000])
             else:
-                err = str(snap.get("error") or "mission_not_done")
                 if int(row.get("attempts") or 0) < int(row.get("max_attempts") or 3):
-                    update(ROOT, mid, status="queued", error=err)
+                    update(ROOT, mid, status="queued",
+                           error=last_err or "mission_not_done")
                 else:
-                    finish(ROOT, mid, "failed", error=err)
+                    finish(ROOT, mid, "failed",
+                           error=last_err or "mission_not_done")
         except Exception as exc:
             err = "%s: %s" % (type(exc).__name__, exc)
             add_step(ROOT, mid, "exception", "error", err + " | " + traceback.format_exc()[-1500:])
