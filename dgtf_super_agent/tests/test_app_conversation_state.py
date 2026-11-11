@@ -27,10 +27,10 @@ class TestAppConversationState(unittest.TestCase):
         self.assertEqual(acs.pick_target(st, "complete", ["m"])["sid"], "c1")
         self.assertEqual(acs.pick_target(st, "complete", [])["sid"], "m")
 
-    def test_main_new_chat_skips_child1(self):
+    def test_main_new_chat(self):
         st = self._state()
-        self.assertEqual(acs.pick_target(st, "newchat", ["m"])["sid"], "c2")
-        self.assertEqual(acs.pick_target(st, "newchat", ["m", "c2"])["sid"], "c3")
+        self.assertEqual(acs.pick_target(st, "newchat", ["m"])["sid"], "c1")
+        self.assertEqual(acs.pick_target(st, "newchat", ["m", "c1"])["sid"], "c2")
 
     def test_child_new_chat(self):
         st = self._state()

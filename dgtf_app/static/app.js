@@ -8990,10 +8990,9 @@ async function pickNextSession(mode) {
   }
 
   if (curKind === "main") {
-    // 当前主会话：子1/子2 优先级互换后，跳过子1，优先空闲子2，再次子3…
+    // 当前主会话：空闲子1 → 子2 → 子3…
     for (let i = 0; i < children.length; i++) {
       const c = children[i];
-      if (c.idx === 1) continue;
       if (!running.has(c.sid)) {
         return {sid: c.sid, kind: "child", name: c.name};
       }

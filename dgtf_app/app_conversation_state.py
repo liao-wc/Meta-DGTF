@@ -169,11 +169,9 @@ def pick_target(state, mode, running):
         return None
 
     if cur_kind == "main":
-        # 主会话开新会话：跳过子1，优先空闲子2，再次子3……
+        # 主会话开新会话：空闲子1 → 子2 → 子3……
         for c in children:
             sid = str(c.get("session_id") or "")
-            if int(c.get("index") or 0) == 1:
-                continue
             if sid and sid not in running:
                 return {"sid": sid, "kind": "child",
                         "name": str(c.get("name") or "")}
