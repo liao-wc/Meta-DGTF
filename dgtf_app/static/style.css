@@ -2802,3 +2802,10 @@ body:not(.stage-empty) #app-live-status{display:none !important}
 #runlog-body .sa-bubble{max-width:78%;padding:10px 14px;border-radius:14px 14px 4px 14px;
   background:#1D4ED8 !important;color:#fff !important;font-size:14px;line-height:1.6;
   white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+
+/* 用户气泡：透明背景 */
+#runlog-body .sa-bubble{background:transparent !important;color:var(--t1) !important;
+  border:1px solid var(--hair);box-shadow:none !important}
+
+html[data-theme="native"] #runlog-body .sa-bubble,
+html[data-theme="light"] #runlog-body .sa-bubble{color:#111827 !important}
