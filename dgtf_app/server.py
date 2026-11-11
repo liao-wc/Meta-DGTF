@@ -9481,8 +9481,16 @@ class Handler(BaseHTTPRequestHandler):
                 from dgtf_super_agent.src.task_queue import TaskQueue
                 _q = TaskQueue(Path(__file__).resolve().parent.parent
                                / "dgtf_memory" / "super_agent_queue.json")
+                _stats = _q.stats()
+                _worker = None
+                if int(_stats.get("queued") or 0) > 0:
+                    try:
+                        from agent_console import ensure_queue_worker as _ensure_worker
+                        _worker = _ensure_worker()
+                    except Exception as _we:
+                        _worker = {"ok": False, "error": str(_we)}
                 return self._json({"ok": True, "tasks": _q.list(),
-                                   "stats": _q.stats()})
+                                   "stats": _stats, "worker": _worker})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/team/health":
