@@ -40,3 +40,4 @@
 - 目标连续多轮自动推进：round1 done → round2 running，携带上一轮结果摘要
 - mission/queue worker 启动与子命令全部 CREATE_NO_WINDOW；实机无命令窗口
 - 输入框上方目标栏：进行中/已暂停、暂停继续、编辑、删除
+- 守护 App/DSH 探针增加 3 次重试；清理旧 MALFORMED 误判状态

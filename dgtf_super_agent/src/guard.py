@@ -44,12 +44,16 @@ def _save_state(root, rec):
 
 
 def _probe(url, timeout=2.0):
-    try:
-        ctx = ssl._create_unverified_context()
-        with urllib.request.urlopen(url, timeout=timeout, context=ctx) as r:
-            return bool(r.status < 500)
-    except Exception:
-        return False
+    last = False
+    for _i in range(3):
+        try:
+            ctx = ssl._create_unverified_context()
+            with urllib.request.urlopen(url, timeout=timeout, context=ctx) as r:
+                return bool(r.status < 500)
+        except Exception:
+            last = False
+            time.sleep(0.1)
+    return last
 
 
 def _port_open(url, timeout=2.0):
@@ -215,6 +219,28 @@ def observe_error(root, kind, detail, source="super_agent"):
     return rec
 
 
+def _goal_auto_resume(root, app_ok, dsh_ok):
+    if not (app_ok and dsh_ok):
+        return
+    p = _d(root) / "super_agent_goal.json"
+    try:
+        rec = json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return
+    if (str(rec.get("phase") or "") != "paused"
+            or str(rec.get("paused_reason") or "") != "error"):
+        return
+    rec["phase"] = "active"
+    rec["auto_resumed_at"] = time.time()
+    rec["resume_count"] = int(rec.get("resume_count") or 0) + 1
+    rec.pop("paused_reason", None)
+    try:
+        p.write_text(json.dumps(rec, ensure_ascii=False, indent=1),
+                     encoding="utf-8")
+    except Exception:
+        pass
+
+
 def tick(root, app_url="https://127.0.0.1:8765"):
     """Super Agent guard tick: check App and DSH, update ownership state."""
     tok = ""
@@ -246,6 +272,7 @@ def tick(root, app_url="https://127.0.0.1:8765"):
     else:
         state.pop("dsh_error", None)
     _save_state(root, state)
+    _goal_auto_resume(root, app_ok, dsh_ok)
     return state
 
 
