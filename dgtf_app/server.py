@@ -10432,6 +10432,8 @@ class Handler(BaseHTTPRequestHandler):
                     workers_status as _ws2)
                 from dgtf_super_agent.src.guard import (
                     status as _gs2, tick as _gt2)
+                from dgtf_super_agent.src.code_gate import (
+                    list_proposals as _cg2)
                 _ms2 = _lm2(_root, 100)
                 _need2 = sum(1 for m in _ms2
                              if m.get("status") in ("queued", "running"))
@@ -10468,6 +10470,11 @@ class Handler(BaseHTTPRequestHandler):
                     "dsh_takeover_super": bool(
                         __import__("agent_console").load_config().get(
                             "dsh_super_agent_takeover", True)),
+                    "code_patches": sum(
+                        1 for _x in (lambda _rows: {
+                            _r.get("id"): _r for _r in _rows
+                        }.values())(_cg2(_root, 200))
+                        if str(_x.get("status")) == "pending"),
                     "version": APP_VERSION,
                     "guard": {"owner": _gd2.get("owner"),
                               "app_ok": bool(_gst.get("app_ok")),

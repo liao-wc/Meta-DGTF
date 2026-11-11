@@ -71,3 +71,4 @@
 - deterministic 目标轮次检查 pending code_gate 补丁并纳入下一步
 - code_gate 实跑：扩大 MALFORMED 识别范围，编译+单测通过后应用
 - code_gate 应用补丁时保留原文件换行，避免整文件行尾变更
+- self_check/状态条显示 pending code_gate 补丁数（按最新状态去重）
