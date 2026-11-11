@@ -584,6 +584,11 @@
             <button id="dgtf-agent-saeml-active" class="ghost">启用灰度</button>
             <button id="dgtf-agent-saeml-shadow" class="ghost">回滚 Shadow</button>
           </div>
+          <div class="sa-row" style="gap:6px;margin-top:6px">
+            <input id="dgtf-agent-saeml-categories" class="pill" style="flex:1 1 160px" placeholder="分类白名单（逗号分隔，空=全部）">
+            <input id="dgtf-agent-saeml-routes" class="pill" style="flex:1 1 180px" placeholder="路由白名单（逗号分隔）">
+            <button id="dgtf-agent-saeml-save-policy" class="ghost">保存灰度策略</button>
+          </div>
           <div id="dgtf-agent-saeml-list" style="max-height:150px;overflow:auto;font-size:11px;color:var(--t2);margin-top:6px"></div>
         </section>
         <section class="sa-sec">

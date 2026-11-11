@@ -9583,6 +9583,13 @@ class Handler(BaseHTTPRequestHandler):
                     unquote(_m_job.group(1))))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/sa_eml/policy":
+            try:
+                from dgtf_super_agent.src.sa_eml import get_policy as _sa_pol
+                return self._json({"ok": True, "policy": _sa_pol(
+                    Path(__file__).resolve().parent.parent)})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/sa_eml/mode":
             try:
                 from dgtf_super_agent.src.sa_eml import get_mode as _sa_mode
@@ -11311,6 +11318,17 @@ class Handler(BaseHTTPRequestHandler):
                     Path(__file__).resolve().parent.parent,
                     unquote(_m_prop.group(1)), "resolved")
                 return self._json(_row)
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/sa_eml/policy":
+            try:
+                from dgtf_super_agent.src.sa_eml import set_policy as _sa_setpol
+                _p = self._read_json() or {}
+                _pol = _sa_setpol(
+                    Path(__file__).resolve().parent.parent,
+                    categories=_p.get("categories") or [],
+                    routes=_p.get("routes") or [])
+                return self._json({"ok": True, "policy": _pol})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/config":

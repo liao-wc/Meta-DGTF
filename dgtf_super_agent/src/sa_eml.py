@@ -54,6 +54,22 @@ def get_policy(root):
     return d
 
 
+def set_policy(root, categories=None, routes=None):
+    import json as _json
+    p = mode_path(root)
+    try:
+        d = _json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        d = {"mode": "shadow"}
+    d["categories"] = [str(x) for x in (categories or [])]
+    d["routes"] = [str(x) for x in (routes or [])]
+    d["updated"] = time.time()
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(_json.dumps(d, ensure_ascii=False, indent=1),
+                 encoding="utf-8")
+    return get_policy(root)
+
+
 def should_apply(root, category, route):
     p = get_policy(root)
     if p.get("mode") != "active":

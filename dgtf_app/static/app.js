@@ -1827,6 +1827,29 @@ async function loadDgtfAgentSaSkills() {
   } catch (e) { box.textContent = '读取失败：' + e.message; }
 }
 
+async function loadSaEmlPolicy() {
+  try {
+    const r = await api('/api/agent/sa_eml/policy');
+    const pol = (r && r.policy) || {};
+    const c = $('#dgtf-agent-saeml-categories');
+    const rt = $('#dgtf-agent-saeml-routes');
+    if (c) c.value = (pol.categories || []).join(',');
+    if (rt) rt.value = (pol.routes || []).join(',');
+  } catch (e) { /* ignore */ }
+}
+
+async function saveSaEmlPolicy() {
+  const c = ($('#dgtf-agent-saeml-categories') || {}).value || '';
+  const rt = ($('#dgtf-agent-saeml-routes') || {}).value || '';
+  const split = s => s.split(',').map(x => x.trim()).filter(Boolean);
+  try {
+    const r = await api('/api/agent/sa_eml/policy', {method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({categories: split(c), routes: split(rt)})});
+    if (r && r.ok) await loadSaEmlPolicy();
+  } catch (e) { alert('保存失败：' + e.message); }
+}
+
 async function loadDgtfAgentSaEml() {
   const box = $('#dgtf-agent-saeml-list');
   if (!box) return;
@@ -3093,6 +3116,8 @@ function initDgtfAgentConfig() {
   if (kref) kref.addEventListener('click', loadDgtfAgentSaSkills);
   const sref = $('#dgtf-agent-saeml-refresh');
   if (sref) sref.addEventListener('click', loadDgtfAgentSaEml);
+  const spol = $('#dgtf-agent-saeml-save-policy');
+  if (spol) spol.addEventListener('click', saveSaEmlPolicy);
   const sact = $('#dgtf-agent-saeml-active');
   if (sact) sact.addEventListener('click', function () { setSaEmlMode('active'); });
   const ssha = $('#dgtf-agent-saeml-shadow');
@@ -3148,6 +3173,7 @@ function initDgtfAgentConfig() {
     loadDgtfAgentLearning();
     loadDgtfAgentEml();
     loadDgtfAgentSaEml();
+    loadSaEmlPolicy();
     loadDgtfAgentSaSkills();
     loadDgtfAgentCritiques();
     loadDgtfAgentProposals();
