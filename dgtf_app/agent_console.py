@@ -1835,13 +1835,27 @@ def ensure_mission_worker(slot=0) -> dict:
     _slot = max(0, int(slot or 0))
     _pidname = "mission_worker.pid" if _slot == 0 else ("mission_worker.%d.pid" % _slot)
     pid_file = root / "dgtf_memory" / _pidname
+    version_file = root / "dgtf_memory" / (_pidname.replace(
+        ".pid", ".version"))
+    expected_ver = str(script.stat().st_mtime_ns)
     try:
         if pid_file.is_file():
             pid = int(pid_file.read_text(encoding="utf-8").strip() or 0)
             if pid:
                 try:
                     os.kill(pid, 0)
-                    return {"ok": True, "running": True, "pid": pid}
+                    _ver = ""
+                    try:
+                        _ver = version_file.read_text(encoding="utf-8").strip()
+                    except Exception:
+                        pass
+                    if _ver == expected_ver:
+                        return {"ok": True, "running": True, "pid": pid}
+                    # Source changed: replace the stale worker with current code.
+                    try:
+                        os.kill(pid, 9)
+                    except Exception:
+                        pass
                 except Exception:
                     pass
     except Exception:
@@ -1862,6 +1876,10 @@ def ensure_mission_worker(slot=0) -> dict:
             cwd=str(root), stdout=open(log, "ab"), stderr=subprocess.STDOUT,
             **kw)
         pid_file.write_text(str(proc.pid), encoding="utf-8")
+        try:
+            version_file.write_text(expected_ver, encoding="utf-8")
+        except Exception:
+            pass
         try:
             from dgtf_super_agent.src.worker_audit import log as _wa_log
             _wa_log(root, "mission_worker_start", slot=_slot, pid=proc.pid)

@@ -84,3 +84,4 @@
 - mission_worker 增加 SA EML 类别先验兜底与错误记录
 - DSH 配置（模型/推理/联网/权限/巡检间隔）嵌入 Super Agent 配置页并可保存
 - Super Agent 配置显示架构控制面与 DSH/确定性/代码门/记忆状态
+- mission worker 源码版本 sidecar：代码变更后自动替换旧 worker，避免旧逻辑常驻
