@@ -9370,6 +9370,17 @@ def _goal_close_plan(rows):
     return None
 
 
+def _goal_budget_now(rec):
+    import datetime as _dt
+    today = _dt.date.today().isoformat()
+    if str(rec.get("day") or "") != today:
+        rec["day"] = today
+        rec["day_rounds"] = 0
+    rec.setdefault("cooldown_minutes", 30)
+    rec.setdefault("max_rounds_per_day", 100)
+    return rec
+
+
 def _goal_execute_once(force=False):
     """Queue one autonomous Super Agent mission for the active goal."""
     import time as _t
@@ -9380,8 +9391,17 @@ def _goal_execute_once(force=False):
     if not objective:
         return None
     root = Path(__file__).resolve().parent.parent
-    rec = _goal_run_state_load()
-    if (not force and float(rec.get("last_at") or 0) + 60 > _t.time()):
+    rec = _goal_budget_now(_goal_run_state_load())
+    _max_day = int(rec.get("max_rounds_per_day") or 100)
+    if int(rec.get("day_rounds") or 0) >= _max_day:
+        goal["phase"] = "paused"
+        goal["paused_reason"] = "daily_budget"
+        _sa_goal_save(goal)
+        _goal_run_state_save(rec)
+        return None
+    _cool = max(1, int(rec.get("cooldown_minutes") or 30)) * 60
+    if (not force and float(rec.get("last_at") or 0) + _cool > _t.time()):
+        _goal_run_state_save(rec)
         return None
     try:
         from dgtf_super_agent.src.mission import (
@@ -9460,6 +9480,7 @@ def _goal_execute_once(force=False):
         rec["last_at"] = _t.time()
         rec["last_id"] = row.get("id")
         rec["rounds"] = _round_no
+        rec["day_rounds"] = int(rec.get("day_rounds") or 0) + 1
         rec["runs"] = int(rec.get("runs") or 0) + 1
         _goal_run_state_save(rec)
         try:
@@ -10337,6 +10358,10 @@ class Handler(BaseHTTPRequestHandler):
                     Path(__file__).resolve().parent.parent))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/goal/budget":
+            _b6 = _goal_budget_now(_goal_run_state_load())
+            _goal_run_state_save(_b6)
+            return self._json({"ok": True, "budget": _b6})
         if p == "/api/agent/goal/execution":
             try:
                 from dgtf_super_agent.src.mission import (
@@ -13242,11 +13267,24 @@ class Handler(BaseHTTPRequestHandler):
             except Exception:
                 pass
             return self._json({"ok": True, "goal": _saved})
+        if p == "/api/agent/goal/budget":
+            data = self._read_json() or {}
+            _b = _goal_budget_now(_goal_run_state_load())
+            if "cooldown_minutes" in data:
+                _b["cooldown_minutes"] = max(1, int(data.get("cooldown_minutes") or 30))
+            if "max_rounds_per_day" in data:
+                _b["max_rounds_per_day"] = max(1, int(data.get("max_rounds_per_day") or 100))
+            _goal_run_state_save(_b)
+            return self._json({"ok": True, "budget": _b})
         if p == "/api/agent/goal/stop":
             try:
                 return self._json({"ok": True, **_goal_stop()})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/goal/budget":
+            _b = _goal_budget_now(_goal_run_state_load())
+            _goal_run_state_save(_b)
+            return self._json({"ok": True, "budget": _b})
         if p == "/api/agent/goal/execute":
             try:
                 _row = _goal_execute_once(force=True)

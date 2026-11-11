@@ -1943,6 +1943,15 @@ async function loadDgtfAgentGoal() {
     if (tb) tb.textContent = g.phase === 'paused' ? '继续目标' : '暂停目标';
     const acts = $('#dgtf-agent-goal-actions');
     if (acts) acts.style.display = g.objective ? 'flex' : 'none';
+    const bud = $('#dgtf-agent-goal-budget');
+    if (bud) {
+      try {
+        const b = (await api('/api/agent/goal/budget')).budget || {};
+        bud.textContent = '目标预算：今日 ' + (b.day_rounds || 0) + '/'
+          + (b.max_rounds_per_day || 100) + ' 轮 · 间隔 '
+          + (b.cooldown_minutes || 30) + ' 分钟';
+      } catch (e) { bud.textContent = ''; }
+    }
   } catch (e) { box.textContent = '当前目标：读取失败'; }
 }
 
