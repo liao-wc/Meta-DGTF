@@ -79,6 +79,7 @@ def main():
     ap.add_argument("--interval", type=float, default=2.0)
     ap.add_argument("--once", action="store_true")
     ap.add_argument("--slot", type=int, default=0)
+    ap.add_argument("--idle-exit", type=float, default=120.0)
     a = ap.parse_args()
     try:
         from dgtf_app.agent_console import _load_v2main_env
@@ -95,13 +96,18 @@ def main():
     pidfile.parent.mkdir(parents=True, exist_ok=True)
     pidfile.write_text(str(os.getpid()), encoding="utf-8")
     remote = bool(os.getenv("DEEPSEEK_API_KEY"))
+    _last_work = time.time()
     while True:
         row = claim_next(ROOT)
         if not row:
             if a.once:
                 break
+            if (float(getattr(a, "idle_exit", 120.0) or 0) > 0
+                    and time.time() - _last_work > float(a.idle_exit)):
+                break
             time.sleep(max(0.5, a.interval))
             continue
+        _last_work = time.time()
         mid = row["id"]
         update(ROOT, mid, owner_pid=os.getpid(), heartbeat=time.time())
         add_step(ROOT, mid, "claim", "running",
