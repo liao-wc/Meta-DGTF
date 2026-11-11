@@ -2954,7 +2954,15 @@ def _dsh_current_prompt(task: str, dry_run: bool = False, mode: str = "queue") -
     task = str(task or "").strip()
     if not task:
         raise ValueError("task 不能为空")
-    mode = "steer" if str(mode or "").strip() == "steer" else "queue"
+    _mode_raw = str(mode or "").strip()
+    if _mode_raw == "auto":
+        import time as _t_auto
+        _dc = globals().get("_DSH_ASOF_CACHE") or {}
+        _dv = _dc.get("val") or {}
+        _run = bool(_dv.get("running")) and (
+            _t_auto.time() - float(_dc.get("t") or 0) < 5.0)
+        _mode_raw = "steer" if _run else "queue"
+    mode = "steer" if _mode_raw == "steer" else "queue"
     sid = _dsh_current_session_id()
     if not sid:
         raise RuntimeError("DSH 当前会话 id 为空")

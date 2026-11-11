@@ -4747,12 +4747,25 @@ async function startDshSuperAgentTakeover(question) {
       + '<div class="rl-line"><span class="rl-txt">任务已交给 DSH 本对话执行。</span></div></div>';
     body.dataset.html = body.innerHTML;
   }
+  const _bubbleRows = body ? body.querySelectorAll('.sa-msg.sa-user') : [];
+  const _lastBubble = _bubbleRows.length ? _bubbleRows[_bubbleRows.length - 1] : null;
   try {
-    const r = await api('/api/dsh/direct', {method:'POST',
+    let r = await api('/api/dsh/direct', {method:'POST',
       headers:{'Content-Type':'application/json'},
       body: JSON.stringify({task: '来自 Super Agent（由 DSH 接管）：' + question,
-                            mode:'queue'})});
+                            mode:'auto'})});
     if (!r || !r.ok) throw new Error((r && r.error) || 'DSH 接管失败');
+    let _delivery = String(r.delivery || 'queue');
+    if (_delivery === 'steer' && !r.accepted) {
+      /* 插话没被接收 → 自动退回排队，并在气泡上标明。 */
+      r = await api('/api/dsh/direct', {method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({task: '来自 Super Agent（由 DSH 接管）：' + question,
+                              mode:'queue'})});
+      if (!r || !r.ok) throw new Error((r && r.error) || 'DSH 排队失败');
+      _delivery = 'queue';
+    }
+    setSaBubbleState(_lastBubble, _delivery === 'steer' ? '已插话' : '排队');
     if (typeof agentLogAction === 'function') {
       agentLogAction('DSH接管Super Agent', question.slice(0,80), true);
     }
@@ -4767,6 +4780,20 @@ async function startDshSuperAgentTakeover(question) {
 }
 
 
+
+function setSaBubbleState(bubbleRow, text) {
+  if (!bubbleRow) return;
+  const b = bubbleRow.querySelector ? (bubbleRow.querySelector(".sa-bubble") || bubbleRow) : null;
+  if (!b) return;
+  let s = b.querySelector(".sa-bubble-state");
+  if (!s) {
+    s = document.createElement("span");
+    s.className = "sa-bubble-state";
+    b.appendChild(s);
+  }
+  s.textContent = String(text || "");
+  s.classList.toggle("queued", String(text || "").indexOf("排队") >= 0);
+}
 function enterDgtfAgentConversation() {
   const rl = document.getElementById("runlog");
   document.body.classList.remove("stage-empty");
@@ -4790,7 +4817,8 @@ async function startDgtfAgentRun(question) {
   question = String(question || '').trim();
   if (!question) { alert('请先输入问题'); return; }
   if (dgtfAgentCfg && dgtfAgentCfg.dsh_super_agent_takeover !== false) {
-    return startDshSuperAgentTakeover(question);
+    /* Super Agent 接管也要把已导入附件路径带上，否则 DSH 看不到附件。 */
+    return startDshSuperAgentTakeover(superAgentTaskWithAttachments(question));
   }
   if (/让\s*DSH|由\s*DSH|DSH\s*执行|交给\s*DSH/i.test(question)) {
     return startSuperAgentDshDelegation(question);
