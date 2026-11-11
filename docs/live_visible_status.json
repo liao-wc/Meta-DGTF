@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ts": "2026-11-11T12:31:46",
+ "ts": "2026-11-11T12:33:12",
  "steps": [
   {
    "name": "panels_loaded",
@@ -10,22 +10,22 @@
   {
    "name": "sa_eml",
    "ok": true,
-   "detail": "样本：32（真实 29，合成 3），模式：shadow，active 一致：2/2，shadow 观察：17\narithmetic：17/18，平均尝试 1\ngeneral：8/9，平均尝试 1\nfile：2/2，平均尝试 1\nshadow：可优先尝试路由 state（17）\nshadow：可优先尝试路由 agent_loop（3）\nshadow：可优先尝试路由 state（5）\n晋升候选：ari"
+   "detail": "样本：33（真实 30，合成 3），模式：shadow，active 一致：2/2，shadow 观察：18\narithmetic：18/19，平均尝试 1\ngeneral：8/9，平均尝试 1\nfile：2/2，平均尝试 1\nshadow：可优先尝试路由 state（18）\nshadow：可优先尝试路由 agent_loop（3）\nshadow：可优先尝试路由 state（5）\n晋升候选：ari"
   },
   {
    "name": "sa_eml_metric_split",
    "ok": true,
-   "detail": "样本：32（真实 29，合成 3），模式：shadow，active 一致：2/2，shadow 观察：17\narithmetic：17/18，平均尝试 1\ngeneral：8/9，平均尝试 1\nfile：2/2，平均尝试 1\nshadow：可优先尝试路由 state（17）\nshadow：可优先尝试路由 agent_loop（3）\nshadow：可优先尝试路由 state（5）\n晋升候选：ari"
+   "detail": "样本：33（真实 30，合成 3），模式：shadow，active 一致：2/2，shadow 观察：18\narithmetic：18/19，平均尝试 1\ngeneral：8/9，平均尝试 1\nfile：2/2，平均尝试 1\nshadow：可优先尝试路由 state（18）\nshadow：可优先尝试路由 agent_loop（3）\nshadow：可优先尝试路由 state（5）\n晋升候选：ari"
   },
   {
    "name": "skills",
    "ok": true,
-   "detail": "技能数：12\narithmetic ×1：critique_hint / 计算300+300\narithmetic ×1：critique_hint / 计算200+200\narithmetic ×3：critique_hint / 计算100+100\nfile ×1：帮我完成一个多步任务：检查当前工作区顶层文件数并总结\ngeneral ×1：帮我完成一个多步任务：检查当前项目结构并总结\nfile"
+   "detail": "技能数：13\narithmetic ×1：critique_hint / 计算400+400\narithmetic ×1：critique_hint / 计算300+300\narithmetic ×1：critique_hint / 计算200+200\narithmetic ×3：critique_hint / 计算100+100\nfile ×1：帮我完成一个多步任务：检查当前工作区顶层文件数并总"
   },
   {
    "name": "critique",
    "ok": true,
-   "detail": "总数：19\nsuccess:18 / verification_failed:1\n将本次成功路径写入技能库，供相似任务复用 ×18\n检查验收条件；优先补全缺失证据，其次调整阶段产出 ×1"
+   "detail": "总数：20\nsuccess:19 / verification_failed:1\n将本次成功路径写入技能库，供相似任务复用 ×19\n检查验收条件；优先补全缺失证据，其次调整阶段产出 ×1"
   },
   {
    "name": "proposals",
@@ -33,9 +33,19 @@
    "detail": "提案数：1\nprop-ede5621c88 · resolved\n请分析以下失败任务并给出 3 条可执行改进建议，不要修改代码： 失败目标：先计算1+1 失败评估：verification_failed 错误：verify_missing:NO_CRIT_XYZ 已有建议：检查验收条件；优先补全缺失证据，其次调整阶段产出 → **失败分析** - 目标“计算1+1”本身没有可验证的"
   },
   {
+   "name": "gray_active_ui",
+   "ok": true,
+   "detail": "样本：33（真实 30，合成 3），模式：active，active 一致：2/2，shadow 观察：18\narithmetic：18/19，平均尝试 1\ngeneral：8/9，平均尝试 1\nfile：2/2，平均尝试 1\nshadow：可优先尝试路由 state（18）\nshadow：可优先尝试路由 agent_loop（3）\nshadow：可优先尝试"
+  },
+  {
+   "name": "gray_rollback_ui",
+   "ok": true,
+   "detail": "样本：33（真实 30，合成 3），模式：shadow，active 一致：2/2，shadow 观察：18\narithmetic：18/19，平均尝试 1\ngeneral：8/9，平均尝试 1\nfile：2/2，平均尝试 1\nshadow：可优先尝试路由 state（18）\nshadow：可优先尝试路由 agent_loop（3）\nshadow：可优先尝试"
+  },
+  {
    "name": "ui_mission",
    "ok": true,
-   "detail": "mission-447ea7c9 · done\n计算400+400\n计算400+400 → 400 + 400 = 800\nmission-130854ce · done\n计算300+300\n计算300+300 → 300 + 300 = 600\nmission-3ceca848 · done\n计算200+200\n计算200+200 → 200 + 200 = 400\nmission-c863a05e · done\n计算100+100\n计算100+100 → 100 + 100 = 200\nmission-7a5df6c1 · done\n计算100+100\n计算100+100 → 100 + 100 = 200\nmission-aff1b7ee · done\n计算100+100\n计算100+100 → 100 + 100 = 200\nmission-69614a05 · done\n帮我完成一个多步任务：检查当前工作区顶层文件数并总结\n帮我完成一个多步任务：检查当前工作区顶层文件数并总结 → ## 结论：顶层文件共 **25 个**（carry 中的“27 个”有误） ### 实测清单（"
+   "detail": "mission-d61455c0 · done\n计算500+500\n计算500+500 → 500 + 500 = 1000\nmission-447ea7c9 · done\n计算400+400\n计算400+400 → 400 + 400 = 800\nmission-130854ce · done\n计算300+300\n计算300+300 → 300 + 300 = 600\nmission-3ceca848 · done\n计算200+200\n计算200+200 → 200 + 200 = 400\nmission-c863a05e · done\n计算100+100\n计算100+100 → 100 + 100 = 200\nmission-7a5df6c1 · done\n计算100+100\n计算100+100 → 100 + 100 = 200\nmission-aff1b7ee · done\n计算100+100\n计算100+100 → 100 + 100 = 200\nmission-69614a05 · done\n帮我完成一个多步任务：检查当前工作区顶层文件数并总结\n帮我完成一个多步任务：检查当"
   },
   {
    "name": "ready",

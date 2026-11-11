@@ -23,3 +23,4 @@
 - 任务列表自动轮询刷新
 - SA EML active/shadow 一致性口径分离
 - 可见实机验收更新（active/shadow 指标）
+- 可见灰度开关实机验收

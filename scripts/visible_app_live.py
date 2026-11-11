@@ -68,10 +68,23 @@ try:
     """)
     time.sleep(1)
 
+    # operate the visible SA EML gray switch and rollback
+    try:
+        d.execute_script("document.querySelector('#dgtf-agent-saeml-active').click()")
+        time.sleep(2)
+        _active_txt = d.find_element(By.ID, "dgtf-agent-saeml-list").text
+        mark("gray_active_ui", "模式：active" in _active_txt, _active_txt[:180])
+        d.execute_script("document.querySelector('#dgtf-agent-saeml-shadow').click()")
+        time.sleep(2)
+        _shadow_txt = d.find_element(By.ID, "dgtf-agent-saeml-list").text
+        mark("gray_rollback_ui", "模式：shadow" in _shadow_txt, _shadow_txt[:180])
+    except Exception as exc:
+        mark("gray_switch_ui", False, str(exc)[:300])
+
     # submit a live mission through the real UI
     d.execute_script("""
       const g=document.querySelector('#dgtf-agent-mission-goal');
-      if(g) g.value='计算400+400';
+      if(g) g.value='计算500+500';
       const b=document.querySelector('#dgtf-agent-mission-run');
       if(b) b.click();
     """)
@@ -81,9 +94,9 @@ try:
     while time.time() < deadline:
         time.sleep(2)
         last = d.find_element(By.ID, "dgtf-agent-mission-list").text
-        if "400 + 400 = 800" in last and "done" in last:
+        if "500 + 500 = 1000" in last and "done" in last:
             break
-    mark("ui_mission", ("400 + 400 = 800" in last), last[:500])
+    mark("ui_mission", ("500 + 500 = 1000" in last), last[:500])
 
     try:
         d.execute_script(
