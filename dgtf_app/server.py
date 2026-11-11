@@ -3152,6 +3152,70 @@ def _dsh_config_options():
     }
 
 
+
+def _dsh_gui_patch_path():
+    return Path.home() / ".dsh" / "profiles" / "desktop" / "cordis.patch.yml"
+
+
+def _dsh_gui_read():
+    """Read the desktop GUI model defaults from cordis.patch.yml."""
+    out = {"ok": False, "model": "", "effort": "", "profile": ""}
+    try:
+        p = _dsh_gui_patch_path()
+        if not p.exists():
+            return out
+        txt = p.read_text(encoding="utf-8", errors="replace")
+        import re as _re
+        m = _re.search(r"(?ms)^- id: agent-default-model\n(.*?)(?=^- id:|\Z)", txt)
+        if m:
+            blk = m.group(1)
+            mm = _re.search(r"(?m)^\s*model:\s*(\S+)", blk)
+            me = _re.search(r"(?m)^\s*reasoningEffort:\s*(\S+)", blk)
+            out["model"] = mm.group(1) if mm else ""
+            out["effort"] = me.group(1) if me else ""
+        out["ok"] = bool(m)
+        out["profile"] = str(p)
+    except Exception as exc:
+        out["error"] = str(exc)
+    return out
+
+
+def _dsh_gui_apply(model, effort):
+    """Sync model/effort into the desktop GUI profile patch (new session applies)."""
+    try:
+        p = _dsh_gui_patch_path()
+        txt = p.read_text(encoding="utf-8") if p.exists() else ""
+        import re as _re, time as _time
+        m = _re.search(r"(?ms)^- id: agent-default-model\n(.*?)(?=^- id:|\Z)", txt)
+        if not m:
+            block = ("- id: agent-default-model\n"
+                     "  name: \"@deepseek-ai/dsh-agent-default-model\"\n"
+                     "  config:\n"
+                     "    provider: deepseek-official\n"
+                     "    model: %s\n"
+                     "    reasoningEffort: %s\n") % (model, effort or "max")
+            txt = txt.rstrip() + "\n" + block
+        else:
+            blk = m.group(1)
+            blk = _re.sub(r"(?m)^(\s*)model:.*$", r"\1model: " + model, blk, count=1)
+            if effort:
+                if _re.search(r"(?m)^\s*reasoningEffort:", blk):
+                    blk = _re.sub(r"(?m)^(\s*)reasoningEffort:.*$",
+                                  r"\1reasoningEffort: " + effort, blk, count=1)
+                else:
+                    blk = blk.rstrip() + "\n    reasoningEffort: " + effort + "\n"
+            txt = txt[:m.start(1)] + blk + txt[m.end(1):]
+        bak = p.with_name(p.name + ".dgtf-backup-" + _time.strftime("%Y%m%d_%H%M%S"))
+        try:
+            bak.write_text(txt if not p.exists() else p.read_text(encoding="utf-8"), encoding="utf-8")
+        except Exception:
+            pass
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(txt, encoding="utf-8")
+        return _dsh_gui_read()
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
+
 def _dsh_config_load():
     import json as _json
     rec = dict(_DSH_CONFIG_DEFAULTS)
@@ -3186,6 +3250,68 @@ def _dsh_config_save(data):
         pass
     return rec
 
+
+
+def _dsh_projection_path():
+    try:
+        sid = _dsh_pin_get()
+    except Exception:
+        sid = ""
+    base = (Path.home() / ".dsh" / "storages" / "session_projcache"
+            / "sessions")
+    p = base / ("session-" + str(sid) + ".json") if sid else None
+    if p and p.exists():
+        return p
+    # Fallback: newest projection file (no DSH RPC, avoids UI stalls).
+    try:
+        files = sorted(base.glob("session-*.json"),
+                       key=lambda x: x.stat().st_mtime, reverse=True)
+        if files:
+            return files[0]
+    except Exception:
+        pass
+    return None
+
+
+def _dsh_projection_rows():
+    import json as _json
+    p = _dsh_projection_path()
+    if not p:
+        return {}
+    try:
+        rec = _json.loads(p.read_text(encoding="utf-8", errors="replace"))
+        return (rec.get("record") or {}).get("rows") or {}
+    except Exception:
+        return {}
+
+
+def _dsh_current_usage():
+    rows = _dsh_projection_rows()
+    u = (rows.get("tokenUsage") or {}).get("val") or {}
+    tot = u.get("totals") or {}
+    last = u.get("last") or {}
+    ctx = (rows.get("contextPressure") or {}).get("val") or {}
+    sid = ""
+    try:
+        sid = _dsh_current_session_id()
+    except Exception:
+        sid = ""
+    return {
+        "ok": bool(tot),
+        "totals": tot,
+        "last": last,
+        "context": {"surface_tokens": ctx.get("surfaceTokens"),
+                    "pressure_tokens": ctx.get("pressureTokens")},
+        "source": "dsh_session_projection",
+        "session_id": sid,
+    }
+
+
+def _dsh_current_goal_state():
+    rows = _dsh_projection_rows()
+    val = (rows.get("goal") or {}).get("val") or {}
+    cur = val.get("current") or {}
+    return cur.get("goal") or {}
 
 def _dsh_current_events(since: int = 0, limit: int = 300) -> dict:
     """当前 DSH 会话的逐条事件（文本/思考/工具/状态），供 app 对话视图实时追加。"""
@@ -9239,7 +9365,33 @@ def _sa_goal_binding(data=None):
 
 def _sa_goal_binding_status():
     import time as _t
+    import json as _j
     rec = _sa_goal_load()
+    # Auto-sync from the live DSH goal projection (no manual binding needed).
+    try:
+        _dg = _dsh_current_goal_state()
+        if _dg.get("id"):
+            _b = rec.get("dsh_goal") or {}
+            _changed = (_b.get("id") != _dg.get("id")
+                        or _b.get("phase") != _dg.get("phase")
+                        or _b.get("revision") != _dg.get("revision")
+                        or _t.time() - float(_b.get("synced_at") or 0) > 60)
+            if _changed:
+                _b = {
+                    "id": str(_dg.get("id") or ""),
+                    "phase": str(_dg.get("phase") or ""),
+                    "revision": _dg.get("revision"),
+                    "max_goal_rounds": _dg.get("max_goal_rounds"),
+                    "synced_at": _t.time(),
+                    "source": "dsh_projection_auto_sync",
+                }
+                rec["dsh_goal"] = _b
+                rec["updated"] = _t.time()
+                _sa_goal_path().write_text(
+                    _j.dumps(rec, ensure_ascii=False, indent=1),
+                    encoding="utf-8")
+    except Exception:
+        pass
     b = rec.get("dsh_goal") or {}
     if not b.get("id"):
         return {"status": "unbound", "id": ""}
@@ -11156,7 +11308,12 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"ok": True, "takeover": _dsh_takeover_load()})
         if p == "/api/dsh/config":
             return self._json({"ok": True, "config": _dsh_config_load(),
-                               "options": _dsh_config_options()})
+                               "options": _dsh_config_options(),
+                               "gui": _dsh_gui_read()})
+        if p == "/api/dsh/current/usage":
+            return self._json(_dsh_current_usage())
+        if p == "/api/dsh/current/goal":
+            return self._json({"ok": True, "goal": _dsh_current_goal_state()})
         if p == "/api/dsh/guard":
             return self._json(_dsh_guard_status())
         if p == "/api/super_agent/guard":
@@ -13411,8 +13568,12 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/dsh/config":
             data = self._read_json()
             conf = _dsh_config_save(data)
+            _gui = _dsh_gui_apply(conf.get("model") or "",
+                                  "" if conf.get("effort") == "default"
+                                  else conf.get("effort") or "")
             return self._json({"ok": True, "config": conf,
-                               "options": _dsh_config_options()})
+                               "options": _dsh_config_options(),
+                               "gui": _gui})
         if p == "/api/dsh/guard":
             data = self._read_json()
             return self._json(_dsh_guard_set(data))

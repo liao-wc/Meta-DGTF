@@ -206,3 +206,4 @@
 - Windows 下 worker 存活检测改 ctypes OpenProcess，修复执行器显示0；worker 每轮刷新 pidfile
 - App 2.11.13：worker 存活检测
 - App 2.11.14：历史自改进失败归档
+- DSH 设置同步到 GUI profile；DSH 真实 token 用量接口；目标绑定从 DSH 投影自动同步

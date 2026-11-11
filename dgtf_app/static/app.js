@@ -2029,17 +2029,37 @@ async function loadSaArchitecture() {
     const exec = sc && sc.dsh_takeover_super ? 'DSH（接管）' : '本地 Super Agent';
     let dshLine = '';
     try {
-      const dm = await api('/api/dsh/current/events?full=1&limit=60');
-      const evs = (dm && dm.events) || [];
-      let chars = 0;
-      evs.forEach(function (ev) {
-        chars += String((ev && ev.text) || '').length;
-        chars += String((ev && ev.result) || '').length;
-        try { chars += JSON.stringify((ev && ev.input) || {}).length; } catch (e) {}
-      });
-      const est = Math.max(0, Math.round(chars / 4));
-      dshLine = '├ DSH会话：' + (dm.running ? '运行中' : '空闲')
-        + ' · ' + evs.length + ' 事件 · ≈' + est + ' tokens\n';
+      const du = await api('/api/dsh/current/usage');
+      if (du && du.ok) {
+        const t = du.totals || {};
+        const f = function (n) { return Number(n || 0).toLocaleString('zh-CN'); };
+        dshLine = '├ DSH用量（真实）：输入 ' + f(t.uncachedInputTokens)
+          + ' · 输出 ' + f(t.outputTokens)
+          + ' · 缓存读 ' + f(t.cacheReadTokens) + '\n';
+      } else {
+        const dm = await api('/api/dsh/current/events?full=1&limit=60');
+        const evs = (dm && dm.events) || [];
+        let chars = 0;
+        evs.forEach(function (ev) {
+          chars += String((ev && ev.text) || '').length;
+          chars += String((ev && ev.result) || '').length;
+          try { chars += JSON.stringify((ev && ev.input) || {}).length; } catch (e) {}
+        });
+        const est = Math.max(0, Math.round(chars / 4));
+        dshLine = '├ DSH会话：' + (dm.running ? '运行中' : '空闲')
+          + ' · ' + evs.length + ' 事件 · ≈' + est + ' tokens\n';
+      }
+    } catch (e) {}
+    let bindLine = '';
+    try {
+      const gj = await api('/api/agent/goal');
+      const b = ((gj && gj.goal) || {}).binding_status || {};
+      if (b.id) {
+        bindLine = '├ 目标绑定：' + (b.status || '-')
+          + ' · DSH ' + (b.phase || '-')
+          + ' · rev ' + (b.revision == null ? '-' : b.revision)
+          + (b.source === 'dsh_projection_auto_sync' ? ' · 自动同步' : '') + '\n';
+      }
     } catch (e) {}
     box.textContent =
       'Super Agent 架构（控制面）\n'
@@ -2048,6 +2068,7 @@ async function loadSaArchitecture() {
       + '├ 守护：App ' + (g.app_ok ? 'OK' : '异常')
       + ' / DSH ' + (g.dsh_ok ? 'OK' : '异常') + '\n'
       + dshLine
+      + bindLine
       + '├ 代码门：' + (sc.code_patches || 0) + ' pending\n'
       + '└ 记忆：EML n=' + (sc.eml_n || 0) + ' · 技能 ' + (sc.skills || 0) + '/50'
       + ' · 自改进 ' + (sc.self_improve_advisories || 0) + ' 条';
@@ -2059,8 +2080,9 @@ async function loadSaDshConfig() {
     const r = await api('/api/dsh/config');
     const c = (r && r.config) || {};
     const set = function (sel, v) { const el = $(sel); if (el && v != null) el.value = String(v); };
-    set('#dgtf-agent-sa-dsh-model', c.model);
-    set('#dgtf-agent-sa-dsh-effort', c.effort);
+    const gui = (r && r.gui) || {};
+    set('#dgtf-agent-sa-dsh-model', gui.ok && gui.model ? gui.model : c.model);
+    set('#dgtf-agent-sa-dsh-effort', gui.ok && gui.effort ? gui.effort : c.effort);
     set('#dgtf-agent-sa-dsh-perm', c.permission);
     set('#dgtf-agent-sa-dsh-network', c.network === 'public' ? '1' : '0');
     try {
@@ -2068,7 +2090,9 @@ async function loadSaDshConfig() {
       const iv = $('#dgtf-agent-sa-dsh-interval');
       if (iv) iv.value = String(Math.max(1, Math.round(Number(g.interval || 600) / 60)));
       const msg = $('#dgtf-agent-sa-dsh-msg');
-      if (msg) msg.textContent = '已载入';
+      if (msg) msg.textContent = gui.ok
+        ? ('已连接 GUI：' + (gui.model || '?') + ' / ' + (gui.effort || '?'))
+        : '已载入（未读到 GUI 配置）';
     } catch (e) {}
   } catch (e) {}
 }
@@ -2090,7 +2114,10 @@ async function saveSaDshConfig() {
     await api('/api/dsh/guard', {method:'POST',
       headers:{'Content-Type':'application/json'},
       body: JSON.stringify({interval: iv * 60})});
-    if (msg) msg.textContent = '已保存';
+    const gui = (r && r.gui) || {};
+    if (msg) msg.textContent = gui.ok
+      ? ('已保存并同步 GUI：' + (gui.model || '?') + ' / ' + (gui.effort || '?') + '（新会话生效）')
+      : '已保存（GUI 同步失败）';
     if (typeof loadDgtfAgentGoal === 'function') loadDgtfAgentGoal();
   } catch (e) {
     if (msg) msg.textContent = '保存失败：' + e.message;
