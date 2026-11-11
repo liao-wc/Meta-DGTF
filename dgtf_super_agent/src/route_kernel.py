@@ -1199,7 +1199,7 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                      remote_model="", remote_key_env="DEEPSEEK_API_KEY",
                      autonomy_enabled=True, prefer_dsh=False,
                      dsh_available=False, auto_retry=True,
-                     preferred_executor=""):
+                     preferred_executor="", hints=None):
     """Run a route inside mate_dgtf_super_agent.
 
     Routes:
@@ -1207,6 +1207,9 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
       fixed  -> FixedRoute (fallback / explicit)
     """
     emit = emit or (lambda ev: None)
+    hints = list(hints or [])
+    if hints:
+        emit({"type": "hints", "items": hints})
     if not str(task or "").strip():
         raise ValueError("task_required")
     requested = str(route_name or mode or "state").lower()

@@ -130,8 +130,7 @@ def main():
         out = ROOT / "runs" / "v2main" / "missions" / mid
         out.mkdir(parents=True, exist_ok=True)
         _sa_pref = ""
-        _skill_ctx = ""
-        _crit_ctx = ""
+        _hints = []
         try:
             from dgtf_super_agent.src.sa_eml import (recommend as _sa_rec,
                                                      get_mode as _sa_mode,
@@ -200,8 +199,10 @@ def main():
                 add_step(ROOT, mid, "critique_hint", "done",
                          "assessment=%s next=%s"
                          % (_ch.get("assessment"), _na[:160]))
-                if _na and _ctx_category not in ("arithmetic",):
-                    _crit_ctx = ("历史 Critique 建议：" + _na + "\n\n")
+                if _na:
+                    _hints.append({"kind": "critique",
+                                   "assessment": _ch.get("assessment"),
+                                   "next_action": _na})
         except Exception:
             pass
         try:
@@ -216,8 +217,8 @@ def main():
                 if done:
                     _task = ("当前子任务：" + _step
                              + "\n\n前序结果：\n" + "\n".join(done))
-                elif _skill_ctx or _crit_ctx:
-                    _task = _crit_ctx + _skill_ctx + "当前子任务：" + _step
+                elif _hints:
+                    _task = _step
                 _ev = []
                 _snap = run_route_kernel(
                     _task, ROOT, out, mode="state",
@@ -229,7 +230,7 @@ def main():
                     remote_base_url="https://api.deepseek.com/v1",
                     remote_model="deepseek-chat",
                     remote_key_env="DEEPSEEK_API_KEY",
-                    preferred_executor=_sa_pref)
+                    preferred_executor=_sa_pref, hints=_hints)
                 _route = "/".join(_snap.get("route_path") or [])
                 _ans = str(_snap.get("answer") or "")
                 _tools = [e.get("tool") for e in _ev
