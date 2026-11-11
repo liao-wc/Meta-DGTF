@@ -5714,8 +5714,8 @@ function dshEventHtml(ev, idx) {
   }
   if (ev.type === 'text' && ev.text) {
     /* 主要信息：思考/工具之后再单独显示为正文卡片，不藏进折叠。 */
-    return '<div class="sa-main-reply"><div class="sa-main-label">主要信息</div>'
-      + '<div class="sa-main-body">' + esc(ev.text) + '</div></div>';
+    return '<div class="sa-main-reply"><div class="sa-main-body">'
+      + esc(ev.text) + '</div></div>';
   }
   return '';
 }
