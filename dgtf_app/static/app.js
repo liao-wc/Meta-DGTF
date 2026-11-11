@@ -4374,8 +4374,12 @@ async function loadSaDshTranscript() {
     let html = '';
     last.forEach(function (ev) { html += dshEventHtml(ev); });
     if (!last.length) html += '<div style="color:var(--t3)">暂无过程</div>';
+    const _st = (d && d.running) ? '运行中' : '已结束';
+    const _meta = 'DSH 会话 · ' + _st
+      + (d && d.turn ? (' · turn ' + d.turn) : '')
+      + (d && d.step ? (' · step ' + d.step) : '');
     body.innerHTML = '<div class="rl-lane rl-boot rl-dsh-live">'
-      + '<div class="rl-lane-head">DSH 会话</div>'
+      + '<div class="rl-lane-head">' + esc(_meta) + '</div>'
       + '<div class="dsh-log" style="border:0;border-radius:0;background:transparent;padding:0">'
       + html + '</div></div>';
     body.scrollTop = body.scrollHeight;

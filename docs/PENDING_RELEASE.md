@@ -104,3 +104,4 @@
 - self_check 以当前请求作为 App 在线证据，避免负载下自探针误报 app_ok=false
 - Super Agent 输出与 DSH 视图共用 dshEventHtml 渲染器，保证一致
 - SA EML active 一致性忽略无实际路由的样本，避免空 routes 误判不一致
+- Super Agent 原生 DSH 输出显示运行状态/turn/step
