@@ -428,6 +428,26 @@ class StatePolicy(RoutePolicy):
                     self._memory_context = (self._memory_context + "\n" + _gctx).strip()
                     self.emit({"type": "text", "text": "长期记忆已载入："
                                + str(len(_grows)) + " 条"})
+                try:
+                    import json as _json
+                    _ap = Path(self.root) / "dgtf_memory" / "improvement_actions.jsonl"
+                    _acts = []
+                    if _ap.is_file():
+                        for _ln in _ap.read_text(encoding="utf-8", errors="replace").splitlines():
+                            try:
+                                _row = _json.loads(_ln)
+                            except Exception:
+                                continue
+                            if str(_row.get("status")) == "done" and _row.get("action"):
+                                _acts.append(str(_row.get("action"))[:240])
+                    if _acts:
+                        self._memory_context = (
+                            self._memory_context + "\n历史改进动作：\n"
+                            + "\n".join("- " + x for x in _acts[-3:])).strip()
+                        self.emit({"type": "text", "text": "改进动作已载入："
+                                   + str(len(_acts[-3:])) + " 条"})
+                except Exception:
+                    pass
             except Exception:
                 self._global_recalled = []
         else:
