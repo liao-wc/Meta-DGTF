@@ -8793,17 +8793,40 @@ async function openGovernanceHistory() {
   ov.classList.remove("hidden");
   try {
     const sid = String(window.__saCurrentSid || "");
-    const d = await api("/api/dsh/governance/recent?limit=30"
-      + (sid ? ("&session_id=" + encodeURIComponent(sid)) : ""));
-    const rows = (d && d.records) || [];
-    if (!rows.length) {
-      list.innerHTML = '<div class="gov-sub">当前会话暂无治理记录。</div>';
+    const qs = sid ? ("&session_id=" + encodeURIComponent(sid)) : "";
+    const parts = await Promise.all([
+      api("/api/dsh/governance/recent?limit=30" + qs).catch(function () { return null; }),
+      api("/api/dsh/learning/recent?limit=30" + qs).catch(function () { return null; }),
+      api("/api/dsh/learning/stats" + (sid ? ("?session_id=" + encodeURIComponent(sid)) : "")).catch(function () { return null; }),
+    ]);
+    const govRows = ((parts[0] || {}).records || []).map(function (r) {
+      return {kind: "gov", ts: Number(r.ts) || 0, r: r};
+    });
+    const learnRows = ((parts[1] || {}).records || []).map(function (r) {
+      return {kind: "learn", ts: Number(r.ts) || 0, r: r};
+    });
+    const merged = govRows.concat(learnRows).sort(function (a, b) { return b.ts - a.ts; });
+    const st = (parts[2] || {}).stats || {};
+    const head = '<div class="gov-stats">学习累计 ' + (st.total || 0)
+      + ' · 已记忆 ' + (st.remembered || 0)
+      + ' · blocked ' + (st.blocked || 0)
+      + ' · 平均质量 ' + (st.avg_quality || 0) + '</div>';
+    if (!merged.length) {
+      list.innerHTML = head + '<div class="gov-sub">当前会话暂无可展示记录。</div>';
       return;
     }
-    list.innerHTML = rows.map(function (r) {
+    list.innerHTML = head + merged.map(function (x) {
+      const r = x.r || {};
       const t = new Date((Number(r.ts) || 0) * 1000);
       const ts = isNaN(t.getTime()) ? "-" : t.toLocaleString();
       const task = String(r.task || "（无任务摘要）");
+      if (x.kind === "learn") {
+        return '<div class="gov-row"><span class="gov-time">' + esc(ts) + '</span>'
+          + '<div class="gov-main"><div class="gov-line">学习：' + esc(task) + '</div>'
+          + '<div class="gov-sub">质量 ' + esc(String(r.quality || 0))
+          + ' · ' + (r.blocked ? "门控未通过" : "门控通过")
+          + ' · ' + (r.remembered ? "已写入记忆" : "未写入记忆") + '</div></div></div>';
+      }
       return '<div class="gov-row"><span class="gov-time">' + esc(ts) + '</span>'
         + '<div class="gov-main"><div class="gov-line">' + esc(task) + '</div>'
         + '<div class="gov-sub">' + esc(String(r.route || "未分类"))

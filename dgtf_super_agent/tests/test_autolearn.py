@@ -45,6 +45,12 @@ class TestAutoLearn(unittest.TestCase):
         self.assertTrue(log.exists())
         row = json.loads(log.read_text(encoding="utf-8").splitlines()[0])
         self.assertEqual(row["session_id"], "s1")
+        recent = autolearn.recent_learning(limit=10, session_id="s1", path=log)
+        self.assertEqual(len(recent), 1)
+        stats = autolearn.learning_stats(session_id="s1", path=log)
+        self.assertEqual(stats["total"], 1)
+        self.assertEqual(stats["remembered"], 1)
+        self.assertEqual(stats["blocked"], 0)
 
 
 if __name__ == "__main__":

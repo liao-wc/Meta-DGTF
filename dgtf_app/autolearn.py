@@ -83,6 +83,44 @@ def _append_log(row, path=None):
         pass
 
 
+
+def recent_learning(limit=50, session_id="", path=None):
+    limit = max(1, min(500, int(limit or 50)))
+    rows = []
+    try:
+        p = Path(path or LOG_PATH)
+        if not p.is_file():
+            return []
+        for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+            try:
+                row = json.loads(line)
+            except Exception:
+                continue
+            if not isinstance(row, dict):
+                continue
+            if session_id and str(row.get("session_id") or "") != str(session_id):
+                continue
+            rows.append(row)
+    except Exception:
+        return []
+    return rows[-limit:][::-1]
+
+
+def learning_stats(session_id="", path=None):
+    rows = recent_learning(limit=500, session_id=session_id, path=path)
+    total = len(rows)
+    blocked = sum(1 for r in rows if r.get("blocked"))
+    remembered = sum(1 for r in rows if r.get("remembered"))
+    qualities = [float(r.get("quality") or 0) for r in rows]
+    return {
+        "total": total,
+        "blocked": blocked,
+        "remembered": remembered,
+        "avg_quality": round(sum(qualities) / total, 1) if total else 0.0,
+        "last_ts": int(rows[0].get("ts") or 0) if rows else 0,
+    }
+
+
 def learn(session_id, events, root=None, state_path=None, log_path=None):
     turn = extract_completed_turn(events)
     if not turn:

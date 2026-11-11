@@ -11884,6 +11884,24 @@ class Handler(BaseHTTPRequestHandler):
                                    "session_id": (_cand[0] if _cand else "")})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/dsh/learning/recent":
+            try:
+                from autolearn import recent_learning as _learn_recent
+                _sid = str((q.get("session_id") or [""])[0] or "")
+                _limit = int((q.get("limit") or ["50"])[0] or 50)
+                return self._json({"ok": True,
+                                   "records": _learn_recent(limit=_limit,
+                                                            session_id=_sid)})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/dsh/learning/stats":
+            try:
+                from autolearn import learning_stats as _learn_stats
+                _sid = str((q.get("session_id") or [""])[0] or "")
+                return self._json({"ok": True,
+                                   "stats": _learn_stats(session_id=_sid)})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/dsh/governance/last":
             try:
                 from governance_log import last as _gov_last
