@@ -5672,6 +5672,15 @@ function saUserBubbleHtml(ev) {
   return '<div class="sa-msg sa-user"><div class="sa-bubble">'
     + esc(txt) + '</div></div>';
 }
+
+function dshSummaryBrief(text, maxLen) {
+  let s = String(text || "").replace(/\r/g, "").trim();
+  if (!s) return "";
+  s = s.replace(/^```[a-zA-Z0-9_-]*\s*/g, "").replace(/```\s*$/g, "");
+  const line = (s.split("\n").map(function (x) { return x.trim(); })
+    .filter(Boolean)[0] || s);
+  return line.replace(/\s+/g, " ").slice(0, maxLen || 72);
+}
 function dshEventHtml(ev, idx) {
   const dk = dshFoldKey(ev, idx);
   if (!ev || !ev.type) return '';
@@ -5689,14 +5698,19 @@ function dshEventHtml(ev, idx) {
     return saUserBubbleHtml(ev);
   }
   if (ev.type === 'thinking' && ev.text) {
-    return '<details class="rl-fold" data-dsh-key="' + dk + '"><summary>思考过程（模型原始推理）</summary><div class="rl-fold-body"><div class="rl-line"><span class="rl-txt muted">' + esc(ev.text) + '</span></div></div></details>';
+    const _brief = dshSummaryBrief(ev.text, 64);
+    return '<details class="rl-fold" data-dsh-key="' + dk + '"><summary>思考过程'
+      + (_brief ? (' · ' + esc(_brief)) : '')
+      + '</summary><div class="rl-fold-body"><div class="rl-line"><span class="rl-txt muted">' + esc(ev.text) + '</span></div></div></details>';
   }
   if (ev.type === 'tool_call') {
     const zh = dshToolLabel(ev.tool);
     const brief = dshArgBrief(ev.input);
+    const what = (ev.input && (ev.input.description || ev.input.task))
+      ? dshSummaryBrief(ev.input.description || ev.input.task, 72) : brief;
     const nest = ev.nested ? ' ↳ ' : ' ';
-    return '<details class="rl-fold" data-dsh-key="' + dk + '"><summary>🔧' + nest + esc(zh) + ' · ' + esc(ev.tool || '工具')
-      + (brief ? (' · ' + esc(brief)) : '')
+    return '<details class="rl-fold" data-dsh-key="' + dk + '"><summary>🔧' + nest + esc(zh)
+      + (what ? ('：' + esc(what)) : (' · ' + esc(ev.tool || '工具')))
       + '</summary><div class="rl-fold-body"><div class="rl-line"><span class="rl-txt">'
       + esc(String(JSON.stringify(ev.input || {})).slice(0, 12000)) + '</span></div></div></details>';
   }
