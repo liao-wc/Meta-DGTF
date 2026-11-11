@@ -9330,6 +9330,25 @@ def _goal_success_action(rows):
         return None
 
 
+def _goal_open_next_action(root):
+    import json as _json
+    p = Path(root) / "dgtf_memory" / "improvement_actions.jsonl"
+    if not p.is_file():
+        return None
+    try:
+        for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+            try:
+                rec = _json.loads(line)
+            except Exception:
+                continue
+            if (str(rec.get("source") or "") == "goal_plan"
+                    and str(rec.get("status") or "") == "open"):
+                return rec
+    except Exception:
+        pass
+    return None
+
+
 def _goal_execute_once(force=False):
     """Queue one autonomous Super Agent mission for the active goal."""
     import time as _t
@@ -9365,6 +9384,9 @@ def _goal_execute_once(force=False):
                       + "\n请输出：检查项、可验证结果、下一步；不要运行长命令。")
         if _last_result:
             _goal_text += "\n上一轮结果摘要：" + _last_result[:200]
+        _next_rec = _goal_open_next_action(root)
+        if _next_rec:
+            _goal_text += "\n上一步计划：" + str(_next_rec.get("action") or "")[:300]
         for m in _lm4(root, 50):
             if (str((m.get("config") or {}).get("source") or "") != "goal"):
                 continue
@@ -9410,6 +9432,13 @@ def _goal_execute_once(force=False):
                    config={"source": "goal", "adaptive_retry": False,
                            "round": _round_no, "executor": "answer"},
                    priority=0)
+        if _next_rec:
+            try:
+                from dgtf_super_agent.src.proposals import (
+                    resolve_action as _ra_next)
+                _ra_next(root, _next_rec.get("id"))
+            except Exception:
+                pass
         rec["last_at"] = _t.time()
         rec["last_id"] = row.get("id")
         rec["rounds"] = _round_no
