@@ -1868,7 +1868,9 @@ async function loadGoalBar() {
   const bar = $('#goal-bar');
   if (!bar) return;
   try {
-    const r = await api('/api/agent/goal');
+    const [r, ex] = await Promise.all([
+      api('/api/agent/goal'),
+      api('/api/agent/goal/execution').catch(() => null)]);
     const g = (r && r.goal) || {};
     goalBarState = g.objective ? g : null;
     if (!g.objective) { bar.classList.add('hidden'); bar.style.display = 'none'; return; }
@@ -1878,8 +1880,17 @@ async function loadGoalBar() {
     const toggle = $('#goal-bar-toggle');
     if (toggle) { toggle.textContent = active ? '⏸' : '▶'; toggle.title = active ? '暂停目标' : '继续目标'; }
     const txt = $('#goal-bar-text');
-    if (txt) txt.textContent = (active ? '进行中的目标 ' : '已暂停的目标 ')
-      + String(g.objective || '');
+    if (txt) {
+      const m = (ex && ex.mission) || {};
+      const rn = (m.config && m.config.round) ? String(m.config.round) : '';
+      const st = {queued: '排队', running: '执行中', done: '完成',
+                  failed: '失败', paused: '暂停'}[String(m.status || '')] || '';
+      const extra = rn ? (' · 第' + rn + '轮' + (st ? ' ' + st : '')) : '';
+      txt.textContent = (active ? '进行中的目标' : '已暂停的目标')
+        + extra + ' · ' + String(g.objective || '');
+      txt.title = String(g.objective || '');
+      bar.title = String(g.objective || '');
+    }
   } catch (e) {}
 }
 
