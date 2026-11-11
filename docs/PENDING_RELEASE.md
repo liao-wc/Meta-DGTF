@@ -201,3 +201,4 @@
 - App 2.11.10：全局单 worker
 - mission worker 增加文件读取与 App 版本检查确定性处理，零模型完成
 - App 2.11.11：文件与版本确定性
+- DSH 配置卡片注明 App 内生效与 GUI 会话独立
