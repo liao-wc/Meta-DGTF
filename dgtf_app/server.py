@@ -8942,8 +8942,43 @@ def _super_guard_watch():
         data = _dsh_current_messages(limit=200)
     except Exception:
         return rec
-    if bool(data.get("running")):
+    _running = bool(data.get("running"))
+    if _running:
+        rec["was_running"] = True
+        _super_guard_save(rec)
         return rec
+    try:
+        from dgtf_super_agent.src.guard import (
+            needs_turn_retry as _need_retry)
+        if _need_retry(data.get("messages") or [],
+                       bool(rec.get("was_running")), False):
+            prompt = ("上一轮 DSH 轮次异常结束且没有助手回复。"
+                      "请继续完成上一条用户任务；如工具 JSON 失败，"
+                      "请直接用自然语言给出最终答案，不要重复复杂工具调用。")
+            try:
+                _dsh_current_prompt(prompt, mode="queue")
+                rec["repairs"] = int(rec.get("repairs") or 0) + 1
+                rec["turn_repairs"] = int(rec.get("turn_repairs") or 0) + 1
+                rec["last_repair_at"] = now
+                rec["last_repair_reason"] = "turn_error_auto_retry"
+                rec["was_running"] = False
+                _super_guard_save(rec)
+                try:
+                    from dgtf_super_agent.src.guard import (
+                        observe_error as _sg_obs5)
+                    _sg_obs5(Path(__file__).resolve().parent.parent,
+                             "dsh_turn_error",
+                             "turn ended without assistant reply",
+                             source="super_agent_turn_retry")
+                except Exception:
+                    pass
+                return rec
+            except Exception:
+                pass
+    except Exception:
+        pass
+    rec["was_running"] = False
+    _super_guard_save(rec)
     _seqs = []
     for _m in data.get("messages") or []:
         try:
@@ -9860,7 +9895,8 @@ class Handler(BaseHTTPRequestHandler):
                     summary as _sk_sum2)
                 from dgtf_super_agent.src.worker_audit import (
                     workers_status as _ws2)
-                _ms2 = _lm2(_root, 100)
+                from dgtf_super_agent.src.guard import (
+                    status as _gs2, tick as _gt2)
                 _need2 = sum(1 for m in _ms2
                              if m.get("status") in ("queued", "running"))
                 if _need2 > 0:
@@ -9876,6 +9912,9 @@ class Handler(BaseHTTPRequestHandler):
                 _wsd = _ws2(_root)
                 _sum2 = _sas2(_root)
                 _sk2 = _sk_sum2(_root)
+                _gt2(_root)
+                _gd2 = _gs2(_root)
+                _gst = _gd2.get("state") or {}
                 return self._json({
                     "ok": True,
                     "mode": _sum2.get("mode"),
@@ -9889,7 +9928,11 @@ class Handler(BaseHTTPRequestHandler):
                     "workers_slots": len(_wsd.get("workers") or []),
                     "skills": (_sk2.get("n") or 0),
                     "eml_n": (_sum2.get("n") or 0),
-                    "version": APP_VERSION})
+                    "version": APP_VERSION,
+                    "guard": {"owner": _gd2.get("owner"),
+                              "app_ok": bool(_gst.get("app_ok")),
+                              "dsh_ok": bool(_gst.get("dsh_ok")),
+                              "auto_repairs": int(_gd2.get("auto_repairs") or 0)}})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/missions":
@@ -10531,6 +10574,20 @@ class Handler(BaseHTTPRequestHandler):
                     unquote(_m_sess.group(1)), _lim))
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 502)
+        if p == "/api/dsh/current/status":
+            try:
+                _sid, _cur, _items = _dsh_current_session_item()
+                _vals = ((_cur.get("projections") or {}).get("values") or {})
+                return self._json({
+                    "ok": True, "session_id": _sid,
+                    "running": bool(_cur.get("running")),
+                    "keys": sorted(_cur.keys()),
+                    "status": _cur.get("status") or _cur.get("sessionStatus"),
+                    "lastError": _cur.get("lastError") or _cur.get("error") or "",
+                    "updatedAt": _cur.get("updatedAt"),
+                    "inbox": {k: len(v or []) for k, v in _vals.items() if isinstance(v, list)}})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/dsh/current/messages":
             try:
                 _lim = int((q.get("limit") or ["80"])[0] or 80)
