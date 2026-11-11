@@ -2809,3 +2809,9 @@ body:not(.stage-empty) #app-live-status{display:none !important}
 
 html[data-theme="native"] #runlog-body .sa-bubble,
 html[data-theme="light"] #runlog-body .sa-bubble{color:#111827 !important}
+
+/* 用户气泡：白色背景 */
+#runlog-body .sa-bubble{background:#FFFFFF !important;color:#111827 !important;
+  border:1px solid var(--hair);box-shadow:0 1px 2px rgba(0,0,0,.06) !important}
+
+#runlog-body .sa-bubble{border-color:rgba(0,0,0,.12) !important}
