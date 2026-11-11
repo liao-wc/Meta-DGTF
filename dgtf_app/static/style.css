@@ -2715,3 +2715,26 @@ html[data-theme="light"] .drawer{background:rgba(255,255,255,.80) !important}
 html[data-theme="light"] .composer{background:rgba(255,255,255,.80) !important}
 html[data-theme="light"] #runlog,
 html[data-theme="light"] .runlog-body{background:rgba(255,255,255,.80) !important}
+
+/* 全透明表面（alpha 0），无玻璃模糊 */
+html[data-theme="native"] .drawer,
+html[data-theme="dark"] .drawer,
+html[data-theme="light"] .drawer{background:transparent !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
+html[data-theme="native"] .composer,
+html[data-theme="dark"] .composer,
+html[data-theme="light"] .composer{background:transparent !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
+html[data-theme="native"] #runlog,
+html[data-theme="native"] .runlog-body,
+html[data-theme="dark"] #runlog,
+html[data-theme="dark"] .runlog-body,
+html[data-theme="light"] #runlog,
+html[data-theme="light"] .runlog-body{background:transparent !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
+/* 原生主题白页面：透明输入卡/侧边栏上的文字改深色 */
+html[data-theme="native"] .composer textarea{color:#1F2229 !important}
+html[data-theme="native"] .composer textarea::placeholder{color:#6B7280 !important}
+html[data-theme="native"] .drawer,
+html[data-theme="native"] .drawer .brand,
+html[data-theme="native"] .drawer .nav-btn,
+html[data-theme="native"] .drawer .nav-btn span,
+html[data-theme="native"] .drawer .drawer-foot-label{color:#1F2229 !important}
+html[data-theme="native"] .drawer .nav-btn{background:transparent !important;border-color:transparent !important}
