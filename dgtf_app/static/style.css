@@ -2790,3 +2790,8 @@ html[data-theme="native"] #runlog-body .rl-fold-body{border-top:0 !important}
 body.panel-open #app-live-status,
 body.drawer-open #app-live-status,
 body:not(.stage-empty) #app-live-status{display:none !important}
+
+/* 状态灯：不可用=灰；有活动=蓝；不可用时不允许活动蓝覆盖 */
+#env-info .dot.no,
+#env-info .dot.no.active{background:var(--t3) !important;box-shadow:none !important}
+#env-info .dot.active{background:#3B82F6 !important;box-shadow:0 0 0 3px rgba(59,130,246,.2),0 0 8px rgba(59,130,246,.75) !important}

@@ -11194,10 +11194,18 @@ class Handler(BaseHTTPRequestHandler):
                         _thr_dsh.Thread(target=_dsh_current_asof, daemon=True).start()
                 except Exception:
                     _dsh_run = False
+                _local_llm = False
+                for _t in _run:
+                    _o = _t.get("opts") or {}
+                    _lm = str(_o.get("llm") or _o.get("provider")
+                              or _o.get("model") or "").strip().lower()
+                    if "local" in _lm or "qwen" in _lm:
+                        _local_llm = True
+                        break
                 _payload = {"ok": True, "running": len(_run),
                             "flags": {"app": bool(_run), "engine": bool(_run),
                                       "model": any(not (t.get("opts") or {}).get("mock") for t in _run),
-                                      "web": bool(_web), "local_llm": False,
+                                      "web": bool(_web), "local_llm": _local_llm,
                                       "agent": bool(_run) or bool(_dsh_run),
                                       "products": _product_activity_probe()},
                             "product_activity": {"last_mtime": _PRODUCT_ACTIVITY.get("last_mtime"),
