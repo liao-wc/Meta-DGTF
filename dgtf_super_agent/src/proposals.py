@@ -84,7 +84,64 @@ def record_from_mission(root, mission):
     return rec
 
 
+def backfill_signatures(root):
+    """Fill signatures for legacy proposals from their mission records."""
+    rows = _load(root)
+    changed = False
+    for row in rows:
+        if row.get("signature"):
+            continue
+        mid = str(row.get("mission_id") or "")
+        if not mid:
+            continue
+        try:
+            from .mission import get
+            m = get(root, mid)
+            if m:
+                row["signature"] = _signature(m)
+                changed = True
+        except Exception:
+            pass
+    if changed:
+        _save(root, rows)
+    return {"ok": True, "updated": changed, "n": len(rows)}
+
+
+def dedupe_history(root):
+    """Merge legacy proposals that share the same failure signature."""
+    rows = _load(root)
+    groups = {}
+    order = []
+    for row in rows:
+        sig = str(row.get("signature") or row.get("id") or "")
+        if sig not in groups:
+            groups[sig] = []
+            order.append(sig)
+        groups[sig].append(row)
+    merged = []
+    changed = False
+    for sig in order:
+        group = groups[sig]
+        keep = group[0]
+        if len(group) > 1:
+            changed = True
+            keep["duplicate_count"] = (int(keep.get("duplicate_count") or 0)
+                                       + len(group) - 1)
+            keep["merged_ids"] = [r.get("id") for r in group[1:]]
+            if any(r.get("status") == "open" for r in group):
+                keep["status"] = "open"
+        merged.append(keep)
+    if changed:
+        _save(root, merged)
+    return {"ok": True, "merged": changed, "n": len(merged)}
+
+
 def list_proposals(root, limit=50):
+    try:
+        backfill_signatures(root)
+        dedupe_history(root)
+    except Exception:
+        pass
     rows = _load(root)
     return {"ok": True, "n": len(rows),
             "proposals": rows[-max(1, int(limit or 50)):]}
