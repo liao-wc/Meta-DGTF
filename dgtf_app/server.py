@@ -2901,6 +2901,38 @@ def _dsh_current_session_item():
     return sid, cur, items
 
 
+def _dsh_super_agent_takeover(task: str) -> dict:
+    """Entry takeover: Super Agent handles the DSH prompt first."""
+    import os as _os
+    import time as _t
+    from dgtf_super_agent.src.route_kernel import run_route_kernel as _rrun
+    text = str(task or "").strip()
+    if not text:
+        raise ValueError("task 不能为空")
+    root = Path(__file__).resolve().parent.parent
+    out = root / "runs" / "v2main" / "dsh_takeover" / ("run-" + str(int(_t.time())))
+    out.mkdir(parents=True, exist_ok=True)
+    ev = []
+    snap = _rrun(text, root, out, mode="state", emit=lambda x: ev.append(x),
+                 fallback=True, permission="workspace-write", max_wall=120,
+                 autonomy_enabled=True, auto_retry=True,
+                 remote_enabled=bool(_os.getenv("DEEPSEEK_API_KEY")),
+                 remote_base_url="https://api.deepseek.com/v1",
+                 remote_model="deepseek-chat",
+                 remote_key_env="DEEPSEEK_API_KEY")
+    tools = [e.get("tool") for e in ev if e.get("type") == "tool_call"]
+    try:
+        sid = _dsh_current_session_id()
+    except Exception:
+        sid = ""
+    return {"ok": snap.get("status") == "done",
+            "mode": "super-agent-takeover",
+            "session_id": sid, "accepted": True,
+            "text": snap.get("answer") or "",
+            "route": "/".join(snap.get("route_path") or []),
+            "tools": tools}
+
+
 def _dsh_current_prompt(task: str, dry_run: bool = False, mode: str = "queue") -> dict:
     task = str(task or "").strip()
     if not task:
@@ -12295,12 +12327,32 @@ class Handler(BaseHTTPRequestHandler):
                                    "accepted": bool(val.get("accepted"))})
             except Exception as exc:
                 return self._json({"ok": False, "error": str(exc)}, 502)
+        if p == "/api/dsh/direct":
+            data = self._read_json()
+            task = str(data.get("task") or "").strip()
+            if len(task) > 8000:
+                task = task[:8000]
+            try:
+                return self._json(_dsh_current_prompt(
+                    task, dry_run=bool(data.get("dry_run")),
+                    mode=str(data.get("mode") or "queue")))
+            except ValueError as exc:
+                return self._json({"ok": False, "error": str(exc)}, 400)
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 502)
         if p == "/api/dsh/current":
             data = self._read_json()
             task = str(data.get("task") or "").strip()
             if len(task) > 8000:
                 task = task[:8000]
             try:
+                try:
+                    from agent_console import load_config as _dsh_cfg_load
+                    _take = bool(_dsh_cfg_load().get("dsh_takeover"))
+                except Exception:
+                    _take = False
+                if _take and not bool(data.get("dry_run")):
+                    return self._json(_dsh_super_agent_takeover(task))
                 return self._json(_dsh_current_prompt(
                     task, dry_run=bool(data.get("dry_run")),
                     mode=str(data.get("mode") or "queue")))

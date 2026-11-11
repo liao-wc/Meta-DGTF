@@ -126,7 +126,7 @@ def submit(task, timeout=240, poll=0.7):
         before = int(_get("/api/dsh/current/messages?limit=1").get("as_of") or 0)
     except Exception:
         before = 0
-    started = _post("/api/dsh/current", {"task": text[:8000],
+    started = _post("/api/dsh/direct", {"task": text[:8000],
                                          "mode": "queue"}, timeout=30)
     if not started.get("ok"):
         raise RuntimeError(str(started.get("error") or "dsh_submit_failed"))

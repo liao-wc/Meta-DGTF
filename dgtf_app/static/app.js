@@ -1772,6 +1772,28 @@ async function submitDgtfAgentMission() {
   } catch (e) { alert('提交失败：' + e.message); }
 }
 
+async function loadDshTakeoverToggle() {
+  const cb = $('#dgtf-agent-dsh-takeover-toggle');
+  if (!cb) return;
+  try {
+    const r = await api('/api/agent/config');
+    cb.checked = !!(r && r.config && r.config.dsh_takeover);
+  } catch (e) { /* ignore */ }
+}
+
+async function saveDshTakeoverToggle() {
+  const cb = $('#dgtf-agent-dsh-takeover-toggle');
+  const out = $('#dgtf-agent-dsh-takeover-out');
+  if (!cb) return;
+  try {
+    const r = await api('/api/agent/config', {method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({dsh_takeover: !!cb.checked})});
+    if (out) out.textContent = '接管开关：' + (cb.checked ? '已开启' : '已关闭')
+      + (r && r.ok ? '' : '（保存失败）');
+  } catch (e) { if (out) out.textContent = '保存失败：' + e.message; }
+}
+
 async function runDgtfAgentDshTakeover() {
   const inp = $('#dgtf-agent-dsh-takeover-task');
   const out = $('#dgtf-agent-dsh-takeover-out');
@@ -2895,6 +2917,8 @@ function initDgtfAgentConfig() {
   if (iref) iref.addEventListener('click', loadDgtfAgentDshIso);
   const tk = $('#dgtf-agent-dsh-takeover-run');
   if (tk) tk.addEventListener('click', runDgtfAgentDshTakeover);
+  const tt = $('#dgtf-agent-dsh-takeover-toggle');
+  if (tt) tt.addEventListener('change', saveDshTakeoverToggle);
   const mrun = $('#dgtf-agent-mission-run');
   if (mrun) mrun.addEventListener('click', submitDgtfAgentMission);
   const mref = $('#dgtf-agent-mission-refresh');
@@ -2939,6 +2963,7 @@ function initDgtfAgentConfig() {
     loadDgtfAgentDgtf();
     loadDgtfAgentDshIso();
     loadDgtfAgentMissions();
+    loadDshTakeoverToggle();
     const m = $('#dgtf-agent-config-msg');
     if (m) m.textContent = '配置已载入';
   });

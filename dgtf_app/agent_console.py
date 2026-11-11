@@ -57,6 +57,7 @@ DEFAULT_CONFIG = {
     "price_cny_per_m": 0.0,
     "v2main_migrated": True,
     "remote_api_enabled": False,
+    "dsh_takeover": False,
     "quality_threshold": 50,
 }
 
@@ -176,6 +177,8 @@ def save_config(updates: dict) -> dict:
         cfg["self_review"] = bool(updates.get("self_review"))
     if "remote_api_enabled" in updates:
         cfg["remote_api_enabled"] = bool(updates.get("remote_api_enabled"))
+    if "dsh_takeover" in updates:
+        cfg["dsh_takeover"] = bool(updates.get("dsh_takeover"))
     if "quality_threshold" in updates:
         try:
             cfg["quality_threshold"] = max(0, min(100, int(updates.get("quality_threshold") or 50)))

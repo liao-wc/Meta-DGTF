@@ -13,6 +13,7 @@
 - 验收失败自动重跑
 - 自动修复规划（replan step）
 - DSH 入口级接管 API/面板
+- DSH 接管开关（本对话入口先交给 Super Agent）
 - Super Agent 先处理任务，再决定是否调用 DSH
 - mission owner_pid/heartbeat
 - Worker 死亡后自动重新领取
