@@ -2778,3 +2778,10 @@ html[data-theme="native"] .composer button[aria-pressed="true"]{
 html[data-theme="native"] #runlog .rl-fold,
 html[data-theme="native"] #runlog-body .rl-fold,
 html[data-theme="native"] #runlog .sa-process-details{background:transparent !important}
+
+/* 过程折叠板去掉边框 */
+html[data-theme="native"] #runlog .rl-fold,
+html[data-theme="native"] #runlog-body .rl-fold,
+html[data-theme="native"] #runlog .sa-process-details{border:0 !important; box-shadow:none !important}
+html[data-theme="native"] #runlog .rl-fold-body,
+html[data-theme="native"] #runlog-body .rl-fold-body{border-top:0 !important}
