@@ -18,8 +18,9 @@ RULES = (
     "5. 保持当前 DSH 会话，不自行另开新会话或分叉上下文。\n"
     "6. 不重复读取同一文件、不重复调用相同工具；证据足够就收敛。\n"
     "7. 最终用简体中文给出：做了什么、验证结果、未解决项。\n"
-    "8. 需要 DGTF 引擎/门控验证时，可调用：\n"
-    "   python scripts/dgtf_tool.py verify --task \"任务\" --answer \"答案\"\n"
+    "8. 需要 DGTF 引擎/门控验证/长期记忆时，可先运行：\n"
+    "   python scripts/dgtf_tool.py list\n"
+    "   再按返回的工具命令调用（verify/engine/memory）。\n"
 ) 
 
 
