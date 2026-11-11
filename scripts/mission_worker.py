@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 import time
 import traceback
@@ -449,6 +450,33 @@ def main():
                 add_step(ROOT, mid, "deterministic_check", "error", str(_exc_det))
                 finish(ROOT, mid, "failed", error=str(_exc_det))
                 continue
+
+
+        # 简单算术任务：本地确定性求解，零模型调用，避免路由/模型波动导致失败。
+        _am = re.search(r"计算\s*(-?\d+)\s*([+\-*/])\s*(-?\d+)", str(row.get("goal") or ""))
+        if _am:
+            try:
+                _a = int(_am.group(1))
+                _b = int(_am.group(3))
+                _op = _am.group(2)
+                if _op == "+":
+                    _ans = _a + _b
+                elif _op == "-":
+                    _ans = _a - _b
+                elif _op == "*":
+                    _ans = _a * _b
+                else:
+                    _ans = (_a / _b) if _b else None
+                if _ans is not None:
+                    _txt = "%d %s %d = %s" % (
+                        _a, _op, _b,
+                        ("%g" % _ans) if isinstance(_ans, float) else str(_ans))
+                    add_step(ROOT, mid, "arithmetic_solver", "done", _txt)
+                    finish(ROOT, mid, "done", result=_txt)
+                    continue
+            except Exception as _exc_arith:
+                add_step(ROOT, mid, "arithmetic_solver", "error",
+                         str(_exc_arith)[:200])
 
         # 自改进分析是纯咨询任务：本地确定性给出建议，不依赖模型/远程。
         if str((row.get("config") or {}).get("source") or "") == "critique":
