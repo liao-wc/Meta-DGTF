@@ -2738,3 +2738,27 @@ html[data-theme="native"] .drawer .nav-btn,
 html[data-theme="native"] .drawer .nav-btn span,
 html[data-theme="native"] .drawer .drawer-foot-label{color:#1F2229 !important}
 html[data-theme="native"] .drawer .nav-btn{background:transparent !important;border-color:transparent !important}
+
+/* 原生主题按钮：白色背景 */
+html[data-theme="native"] button.ghost,
+html[data-theme="native"] .ghost,
+html[data-theme="native"] .pill,
+html[data-theme="native"] .icon-btn,
+html[data-theme="native"] .drawer .nav-btn,
+html[data-theme="native"] select.pill,
+html[data-theme="native"] button.pill{
+  background:#FFFFFF !important;
+  color:#1F2229 !important;
+  border-color:rgba(15,23,42,.16) !important;
+}
+html[data-theme="native"] button.ghost:hover,
+html[data-theme="native"] .ghost:hover,
+html[data-theme="native"] .pill:hover,
+html[data-theme="native"] .icon-btn:hover,
+html[data-theme="native"] .drawer .nav-btn:hover{
+  background:#F3F4F6 !important;
+  color:#111827 !important;
+}
+html[data-theme="native"] .drawer .nav-btn span{color:#1F2229 !important}
+/* 发送/停止主按钮保持强调色 */
+html[data-theme="native"] #run-btn{background:var(--accent);color:#fff;border-color:transparent}
