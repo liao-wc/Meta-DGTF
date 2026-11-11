@@ -9255,6 +9255,42 @@ def _goal_stop():
     return {"stopped": stopped, "goal": goal}
 
 
+def _goal_failure_action(rows):
+    """Record a self-reflection improvement action for a failed goal round."""
+    import json as _json
+    import time as _t
+    try:
+        latest = next((m for m in rows if m.get("status") == "failed"), None)
+        if not latest:
+            return None
+        sig = "goal-round:" + str(latest.get("id") or "")
+        p = Path(__file__).resolve().parent.parent / "dgtf_memory" / "improvement_actions.jsonl"
+        rows_a = []
+        if p.is_file():
+            for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+                try:
+                    rows_a.append(_json.loads(line))
+                except Exception:
+                    pass
+        if any(str(x.get("signature")) == sig for x in rows_a):
+            return None
+        if any(str(x.get("source") or "") == "goal_reflection"
+               and str(x.get("status") or "") == "open" for x in rows_a):
+            return None
+        _round = (latest.get("config") or {}).get("round") or ""
+        rec = {"id": "goal-fail-" + str(int(_t.time())),
+               "proposal_id": "", "signature": sig,
+               "action": ("目标第%s轮失败：检查失败原因，下一轮采用可验证的最小任务或降级执行。"
+                          % (_round or "?")),
+               "status": "open", "at": _t.time(),
+               "source": "goal_reflection"}
+        with open(p, "a", encoding="utf-8") as fh:
+            fh.write(_json.dumps(rec, ensure_ascii=False) + chr(10))
+        return rec
+    except Exception:
+        return None
+
+
 def _goal_execute_once(force=False):
     """Queue one autonomous Super Agent mission for the active goal."""
     import time as _t
@@ -9272,6 +9308,10 @@ def _goal_execute_once(force=False):
         from dgtf_super_agent.src.mission import (
             list_missions as _lm4, create as _mc4)
         _rows4 = _lm4(root, 50)
+        try:
+            _goal_failure_action(_rows4)
+        except Exception:
+            pass
         _last_result = ""
         _round_no = int(rec.get("rounds") or 0) + 1
         for _m4 in _rows4:
