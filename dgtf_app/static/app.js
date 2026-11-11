@@ -5422,7 +5422,9 @@ function switchSaSessionLive(sid, kind, label) {
   sid = String(sid || "");
   if (!sid) return Promise.resolve(false);
   return pinSaSession(sid).then(function () {
-    if (kind === 'child' && sid) window.__childSaSession = sid;
+    if (kind === 'child' && sid && sid !== String(window.__mainSaSession || "")) {
+      window.__childSaSession = sid;
+    }
     window.__saPendingEntry = null;
     window.__saPendingMode = "";
     window.__saPendingPromise = null;
@@ -5937,6 +5939,7 @@ function _saPersistChildNames() {
 function saChildName(sid) {
   sid = String(sid || "");
   if (!sid) return "子会话";
+  if (sid === String(window.__mainSaSession || "")) return "主会话";
   const known = window.__saChildNames[sid];
   if (known) return known;
   window.__saChildSeq = Number(window.__saChildSeq || 0) + 1;
@@ -5954,7 +5957,7 @@ function saChildName(sid) {
 function saSessionHeaderLabel(kind, sid) {
   kind = String(kind || "");
   sid = String(sid || "");
-  if (kind === "main" || (!kind && sid && sid === String(window.__mainSaSession || "")))
+  if (kind === "main" || (sid && sid === String(window.__mainSaSession || "")))
     return "主会话（实时）";
   if (kind === "child" || (!kind && sid && sid === String(window.__childSaSession || "")))
     return saChildName(sid) + "（实时）";
@@ -8808,6 +8811,7 @@ async function pinSaSession(sid) {
 
 async function saIdleChildSession() {
   const main = String(window.__mainSaSession || "");
+  if (!main) return "";
   try {
     const d = await api("/api/dsh/child_session?main=" + encodeURIComponent(main));
     const sid = String((d && d.session_id) || "");
@@ -8857,29 +8861,55 @@ function saKindOf(sid) {
   return "";
 }
 
+
+function sortedChildSessions() {
+  const main = String(window.__mainSaSession || "");
+  const names = window.__saChildNames || {};
+  if (main && Object.prototype.hasOwnProperty.call(names, main)) {
+    delete names[main];
+    _saPersistChildNames();
+  }
+  return Object.keys(names).map(function (sid) {
+    const name = String(names[sid] || "");
+    const idx = Number(String(name).replace(/\D/g, "")) || 0;
+    return {sid: sid, name: name, idx: idx};
+  }).sort(function (a, b) { return a.idx - b.idx; });
+}
+
 async function pickNextSession(mode) {
   const main = String(window.__mainSaSession || "");
-  let child = String(window.__childSaSession || "");
-  if (!child) child = await saIdleChildSession();
+  const children = sortedChildSessions();
   const running = await saRunningSet();
   const cur = String(window.__saCurrentSid || "");
   const curKind = String(window.__saSelectedKind || saKindOf(cur));
+
   if (mode === "complete") {
+    // 完成后进入：空闲主 → 空闲子1 → 空闲子2 → 以此类推。
     if (main && !running.has(main)) return {sid: main, kind: "main"};
-    if (child && !running.has(child)) return {sid: child, kind: "child"};
+    for (let i = 0; i < children.length; i++) {
+      const c = children[i];
+      if (!running.has(c.sid)) return {sid: c.sid, kind: "child", name: c.name};
+    }
     return null;
   }
-  // 新对话：从当前会话出发，优先切到另一类空闲会话。
+
   if (curKind === "main") {
-    if (child && !running.has(child)) return {sid: child, kind: "child"};
+    // 当前主会话：新会话从子2开始找空闲，子1不参与。
+    for (let i = 0; i < children.length; i++) {
+      const c = children[i];
+      if (c.idx >= 2 && !running.has(c.sid)) {
+        return {sid: c.sid, kind: "child", name: c.name};
+      }
+    }
     return null;
   }
-  if (curKind === "child") {
-    if (main && !running.has(main)) return {sid: main, kind: "main"};
-    return null;
-  }
+
+  // 当前子会话（含子1/子2/子3）：空闲主 → 空闲子1 → 空闲子2 → 以此类推。
   if (main && !running.has(main)) return {sid: main, kind: "main"};
-  if (child && !running.has(child)) return {sid: child, kind: "child"};
+  for (let i = 0; i < children.length; i++) {
+    const c = children[i];
+    if (!running.has(c.sid)) return {sid: c.sid, kind: "child", name: c.name};
+  }
   return null;
 }
 
