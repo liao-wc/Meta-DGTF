@@ -1821,6 +1821,7 @@ async function loadDgtfAgentProposals() {
 let goalExecAutoShown = false;
 
 async function maybeAutoShowGoalExecution() {
+  if (Date.now() < (window.__suppressAutoConversationUntil || 0)) return;
   if (goalExecTimer) return;
   if (Date.now() < (window.__goalStoppedUntil || 0)) return;
   if (typeof dshMode !== 'undefined' && dshMode) return;
@@ -4610,6 +4611,7 @@ async function loadSaDshTranscript() {
   const _panel = document.getElementById('sa-embedded-dsh');
   if (_panel) _panel.classList.add('hidden');
   if (!dgtfAgentMode) return;
+  if (window.__saFirstScreenHold) return;
   if (historyView.sa) return;
 
   const body = document.getElementById('runlog-body');
@@ -4676,6 +4678,7 @@ async function pollGoalExec() {
 }
 
 async function openGoalExecutionConversation() {
+  window.__saFirstScreenHold = false;
   if (typeof closeSheet === 'function') closeSheet();
   if (typeof closeDrawer === 'function') closeDrawer();
   // 统一输出：目标执行不再单独开“目标执行”内联页，
@@ -4834,6 +4837,7 @@ function setSaBubbleState(bubbleRow, text) {
   s.classList.toggle("queued", String(text || "").indexOf("排队") >= 0);
 }
 function enterDgtfAgentConversation() {
+  window.__saFirstScreenHold = false;
   const rl = document.getElementById("runlog");
   document.body.classList.remove("stage-empty");
   document.body.classList.add("stage-run");
@@ -8541,6 +8545,10 @@ async function openChat(c) {
 function newChat() {
   const wasDsh = dshMode;
   const wasSa = dgtfAgentMode;
+  /* 新对话后给首屏 30 秒静默期，避免目标/会话自动切换把首屏顶掉。 */
+  window.__suppressAutoConversationUntil = Date.now() + 30000;
+  window.__saFirstScreenHold = true;
+  if (typeof stopGoalExecPoll === 'function') stopGoalExecPoll();
   /* ★ 新会话统一回到首屏：清空**当前视图**，但不动历史任务/DSH 会话数据。
      Meta-DGTF 与 DSH 的原对话分别保留在任务历史 / DSH 会话库里，可随时回溯。 */
   chatMode = 'live'; activeChat = null; followLatest = false;
@@ -8592,7 +8600,10 @@ function newChat() {
   closeDrawer();
   renderTasks();
   renderMeta();
+  try { paintWelcome(); } catch (_) {}
+  centerHomeHero();
   setTimeout(centerHomeHero, 30);
+  setTimeout(centerHomeHero, 160);
   if (wasDsh || wasSa) {
     // 新对话建立独立 DSH 会话；停在首屏，保留当前模式，等用户从输入框发起。
     newDshCurrentConversation('新对话', {silent: true, newSession: true}).then(function () {
