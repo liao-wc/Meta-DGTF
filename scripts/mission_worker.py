@@ -255,6 +255,15 @@ def main():
                              bool(_g.get("app_ok")), bool(_g.get("dsh_ok")),
                              len(_running), len(_failed)))
                 finish(ROOT, mid, "done", result=_out)
+                try:
+                    _plan_id = str((row.get("config") or {}).get(
+                        "plan_action_id") or "")
+                    if _plan_id:
+                        from dgtf_super_agent.src.proposals import (
+                            resolve_action as _resolve_plan)
+                        _resolve_plan(ROOT, _plan_id)
+                except Exception:
+                    pass
                 continue
             except Exception as _exc_det:
                 add_step(ROOT, mid, "deterministic_check", "error", str(_exc_det))
