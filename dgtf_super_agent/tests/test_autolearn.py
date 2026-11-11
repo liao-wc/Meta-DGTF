@@ -61,6 +61,32 @@ class TestAutoLearn(unittest.TestCase):
         self.assertTrue(autolearn.claim_retry("s1", turn["task"], state_path=state))
         self.assertFalse(autolearn.claim_retry("s1", turn["task"], state_path=state))
 
+    def test_search_evaluation_maintain(self):
+        import time
+        d = Path(tempfile.mkdtemp())
+        log = d / "learning.jsonl"
+        now = int(time.time())
+        rows = [
+            {"ts": now - 100, "session_id": "s1", "task": "检查 README",
+             "quality": 80, "blocked": False, "remembered": True},
+            {"ts": now - 90, "session_id": "s1", "task": "分析方案",
+             "quality": 40, "blocked": True, "remembered": False},
+            {"ts": 1, "session_id": "s1", "task": "旧任务",
+             "quality": 10, "blocked": False, "remembered": True},
+        ]
+        log.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in rows),
+                       encoding="utf-8")
+        found = autolearn.search_learning("README", path=log)
+        self.assertEqual(len(found), 1)
+        ev = autolearn.evaluation(path=log, state_path=d / "state.json")
+        self.assertEqual(ev["total"], 3)
+        self.assertEqual(ev["blocked"], 1)
+        self.assertAlmostEqual(ev["blocked_rate"], 0.3333, places=3)
+        out = autolearn.maintain(log_path=log, state_path=d / "state.json",
+                                 max_age_days=1)
+        self.assertEqual(out["before"], 3)
+        self.assertEqual(out["after"], 2)
+
 
 if __name__ == "__main__":
     unittest.main()

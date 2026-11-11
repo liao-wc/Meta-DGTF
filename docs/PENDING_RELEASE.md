@@ -305,3 +305,4 @@
 - DSH 完成轮自动提取任务/答案，经 DGTF answer_gates 验证后写入长期记忆；会话结束由前端触发，服务端去重
 - 治理历史浮层合并学习记录，新增 /api/dsh/learning/recent|stats 与质量/blocked/记忆统计
 - answer_gates blocked 时同一任务自动重试一次（DGTF_AUTO_RETRY 可关闭），重试提示只给原任务/答案/门控信息
+- 学习闭环新增任务搜索、质量评估（blocked/remembered/retry）与旧学习记录/状态清理接口

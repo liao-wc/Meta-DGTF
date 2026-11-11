@@ -11884,6 +11884,23 @@ class Handler(BaseHTTPRequestHandler):
                                    "session_id": (_cand[0] if _cand else "")})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/dsh/learning/search":
+            try:
+                from autolearn import search_learning as _learn_search
+                _sid = str((q.get("session_id") or [""])[0] or "")
+                _qq = str((q.get("q") or [""])[0] or "")
+                _limit = int((q.get("limit") or ["100"])[0] or 100)
+                return self._json({"ok": True,
+                                   "records": _learn_search(_qq, limit=_limit,
+                                                            session_id=_sid)})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/dsh/learning/evaluation":
+            try:
+                from autolearn import evaluation as _learn_eval
+                return self._json({"ok": True, "evaluation": _learn_eval()})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/dsh/learning/recent":
             try:
                 from autolearn import recent_learning as _learn_recent
@@ -14367,6 +14384,15 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(exc)}, 400)
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 502)
+        if p == "/api/dsh/learning/maintain":
+            try:
+                from autolearn import maintain as _learn_maintain
+                _d = self._read_json() or {}
+                return self._json({"ok": True, "result": _learn_maintain(
+                    max_entries=int(_d.get("max_entries") or 500),
+                    max_age_days=int(_d.get("max_age_days") or 90))})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/dsh/autolearn":
             data = self._read_json() or {}
             try:

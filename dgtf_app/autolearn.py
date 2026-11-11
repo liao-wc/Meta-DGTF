@@ -153,6 +153,94 @@ def learning_stats(session_id="", path=None):
     }
 
 
+
+def search_learning(query, limit=100, session_id="", path=None):
+    q = str(query or "").strip().lower()
+    rows = recent_learning(limit=500, session_id=session_id, path=path)
+    if q:
+        rows = [r for r in rows if q in str(r.get("task") or "").lower()]
+    return rows[:max(1, min(200, int(limit or 100)))]
+
+
+def evaluation(path=None, state_path=None):
+    rows = recent_learning(limit=500, path=path)
+    total = len(rows)
+    blocked = sum(1 for r in rows if r.get("blocked"))
+    remembered = sum(1 for r in rows if r.get("remembered"))
+    qualities = [float(r.get("quality") or 0) for r in rows]
+    retries = 0
+    try:
+        st = _load_state(state_path)
+        for by_task in (st.get("_retry") or {}).values():
+            retries += sum(int(v or 0) for v in (by_task or {}).values())
+    except Exception:
+        pass
+    return {
+        "total": total,
+        "blocked": blocked,
+        "remembered": remembered,
+        "retries": retries,
+        "avg_quality": round(sum(qualities) / total, 1) if total else 0.0,
+        "blocked_rate": round(blocked / total, 4) if total else 0.0,
+        "remember_rate": round(remembered / total, 4) if total else 0.0,
+    }
+
+
+def maintain(log_path=None, state_path=None, max_entries=500, max_age_days=90):
+    """清理旧学习记录：去重、按时间裁剪、清理过期 state。"""
+    p = Path(log_path or LOG_PATH)
+    rows = []
+    try:
+        if p.is_file():
+            for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+                try:
+                    row = json.loads(line)
+                except Exception:
+                    continue
+                if isinstance(row, dict):
+                    rows.append(row)
+    except Exception:
+        rows = []
+    cutoff = time.time() - max(1, int(max_age_days)) * 86400
+    kept = {}
+    for r in rows:
+        try:
+            ts = float(r.get("ts") or 0)
+        except Exception:
+            ts = 0
+        if ts and ts < cutoff:
+            continue
+        key = (str(r.get("session_id") or ""), str(r.get("task") or ""))
+        kept[key] = r
+    trimmed = sorted(kept.values(), key=lambda x: float(x.get("ts") or 0))
+    if len(trimmed) > int(max_entries):
+        trimmed = trimmed[-int(max_entries):]
+    try:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        tmp = p.with_suffix(p.suffix + ".tmp")
+        tmp.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in trimmed)
+                       + ("\n" if trimmed else ""), encoding="utf-8")
+        tmp.replace(p)
+    except Exception:
+        pass
+    removed_state = 0
+    try:
+        st = _load_state(state_path)
+        for sid in list(st.keys()):
+            if sid == "_retry":
+                continue
+            rec = st.get(sid) or {}
+            if float(rec.get("ts") or 0) and float(rec.get("ts") or 0) < cutoff:
+                st.pop(sid, None)
+                removed_state += 1
+        _save_state(st, state_path)
+    except Exception:
+        pass
+    return {"before": len(rows), "after": len(trimmed),
+            "removed": max(0, len(rows) - len(trimmed)),
+            "removed_state": removed_state}
+
+
 def learn(session_id, events, root=None, state_path=None, log_path=None):
     turn = extract_completed_turn(events)
     if not turn:
