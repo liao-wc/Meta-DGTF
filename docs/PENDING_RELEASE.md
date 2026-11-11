@@ -69,3 +69,4 @@
 - Super Agent 对话任务由 DSH 接管：配置开关+转发到 DSH 当前会话
 - 状态条显示“DSH接管”，self_check 返回 dsh_takeover_super
 - deterministic 目标轮次检查 pending code_gate 补丁并纳入下一步
+- code_gate 实跑：扩大 MALFORMED 识别范围，编译+单测通过后应用
