@@ -785,16 +785,20 @@ class AnswerPolicy(RoutePolicy):
         except Exception:
             pass
         try:
-            _sys = "你是AI助手。直接回答，简洁。"
+            # 固定 system 前缀（跨请求可复用）；动态资料/问题放到 user 尾部。
+            _sys = ("你是 Meta-DGTF 的通用问答执行器。"
+                    "要求：直接回答，简洁；只陈述有依据的内容；不确定时明确说不知道；"
+                    "不要输出 JSON、表格或内部推理；不要重复用户问题；用简体中文回答。"
+                    "如果用户消息中提供了项目资料，只根据资料回答；资料没有写到的内容明确说明。")
+            _user = ""
             if _ctx:
-                _sys += ("\n根据下面的项目资料回答；资料没写就说不知道。\n" + _ctx)
+                _user += "项目资料：\n" + _ctx + "\n\n"
+            _user += "问题：" + str(self.task or "")
             _cands = []
             _variants = [
-                (_sys, str(self.task or ""), 0.2),
-                ("你是AI助手。直接回答，简洁。",
-                 "请用自然语言直接回答，不要输出JSON：" + str(self.task or ""), 0.4),
-                ("你是AI助手。用一句或几句中文直接回答。",
-                 str(self.task or ""), 0.3),
+                (_sys, _user, 0.2),
+                (_sys, _user + "\n\n回答要求：用自然语言直接回答，不要输出JSON。", 0.4),
+                (_sys, _user + "\n\n回答要求：用一句或几句中文直接回答。", 0.3),
             ]
             for _sys2, _user2, _temp in _variants:
                 try:

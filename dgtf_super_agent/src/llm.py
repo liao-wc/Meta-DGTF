@@ -7,9 +7,18 @@ import os
 import urllib.request
 
 
+_LLM_CACHE_STATS = {"calls": 0, "hit": 0, "miss": 0}
+
+
+def cache_stats() -> dict:
+    """进程内统计：本次进程所有 LLM 调用的缓存命中 token 数。"""
+    return dict(_LLM_CACHE_STATS)
+
+
 class OpenAICompatibleClient:
     def __init__(self, base_url: str | None = None, model: str = "deepseek-chat",
                  api_key_env: str = "DEEPSEEK_API_KEY", timeout: float = 120.0):
+        self.last_usage = {}
         self.base_url = (base_url or os.getenv("DGTF_LLM_BASE_URL")
                          or "https://api.deepseek.com/v1").rstrip("/")
         self.model = model
@@ -57,6 +66,11 @@ class OpenAICompatibleClient:
                                      method="POST")
         with urllib.request.urlopen(req, timeout=self.timeout) as resp:
             d = json.loads(resp.read().decode("utf-8", "replace"))
+        usage = dict(d.get("usage") or {})
+        self.last_usage = usage
+        _LLM_CACHE_STATS["calls"] += 1
+        _LLM_CACHE_STATS["hit"] += int(usage.get("prompt_cache_hit_tokens") or 0)
+        _LLM_CACHE_STATS["miss"] += int(usage.get("prompt_cache_miss_tokens") or 0)
         message = ((d.get("choices") or [{}])[0].get("message") or {})
         content = str(message.get("content") or "")
         tools = []
@@ -67,7 +81,7 @@ class OpenAICompatibleClient:
                 function=SimpleNamespace(
                     name=str(fn.get("name") or ""),
                     arguments=fn.get("arguments") or "{}")))
-        return SimpleNamespace(content=content, tool_calls=tools)
+        return SimpleNamespace(content=content, tool_calls=tools, usage=usage)
 
     def complete(self, system: str, user: str, json_mode: bool = False) -> str:
         key = os.getenv(self.api_key_env, "").strip()
@@ -81,4 +95,9 @@ class OpenAICompatibleClient:
             method="POST")
         with urllib.request.urlopen(req, timeout=self.timeout) as resp:
             d = json.loads(resp.read().decode("utf-8", "replace"))
+        usage = dict(d.get("usage") or {})
+        self.last_usage = usage
+        _LLM_CACHE_STATS["calls"] += 1
+        _LLM_CACHE_STATS["hit"] += int(usage.get("prompt_cache_hit_tokens") or 0)
+        _LLM_CACHE_STATS["miss"] += int(usage.get("prompt_cache_miss_tokens") or 0)
         return str(((d.get("choices") or [{}])[0].get("message") or {}).get("content") or "")
