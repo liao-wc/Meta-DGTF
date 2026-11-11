@@ -106,3 +106,4 @@
 - SA EML active 一致性忽略无实际路由的样本，避免空 routes 误判不一致
 - Super Agent 原生 DSH 输出显示运行状态/turn/step
 - Super Agent 输出复用旧 DSH Agent 的整段会话视图（renderDshView）
+- general 类别不做 active 路由推荐，避免固定 forced 路由任务误判不一致

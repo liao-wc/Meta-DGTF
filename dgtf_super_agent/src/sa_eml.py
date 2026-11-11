@@ -307,6 +307,11 @@ def auto_mode(root):
 def recommend(root, goal):
     from .self_learning import category as _cat
     cat = _cat(goal)
+    if cat == "general":
+        # general 任务路由差异大（普通任务 state，改进任务 forced answer），
+        # 不做 active 推荐，避免把固定路由的改进任务算成不一致。
+        return {"ok": True, "category": cat,
+                "recommendation": None, "mode": get_mode(root)}
     d = summary(root)
     best = None
     _preferred = {"arithmetic": "state", "dsh": "state",
