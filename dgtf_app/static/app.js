@@ -3602,7 +3602,8 @@ function initDgtfAgentConfig() {
       loadDgtfAgentSessions, loadDgtfAgentModelHealth, loadDgtfAgentGoal,
       loadDgtfAgentSaEml,
       (typeof loadSaDshConfig === 'function') ? loadSaDshConfig : null,
-      (typeof loadSaArchitecture === 'function') ? loadSaArchitecture : null
+      (typeof loadSaArchitecture === 'function') ? loadSaArchitecture : null,
+      (typeof showDgtfAgentOverview === 'function') ? showDgtfAgentOverview : null
     ].filter(Boolean);
     const _runDeferredLoads = function () {
       _deferredLoads.forEach(function (fn, i) {

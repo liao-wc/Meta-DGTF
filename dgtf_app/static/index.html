@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.4-release">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.4-release">
-<link rel="stylesheet" href="/static/style.css?v=2.11.4-release">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.4-ux2">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.4-ux2">
+<link rel="stylesheet" href="/static/style.css?v=2.11.4-ux2">
 </head>
 <body class="stage-empty">
 <script>try{var _tm=localStorage.getItem('dgtf_theme')||'native';var _ths='dark';if(_tm==='light')_ths='light';else if(_tm==='dark')_ths='dark';else if(_tm==='system')_ths=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches)?'light':'native';else _ths='native';document.documentElement.dataset.theme=_ths;}catch(e){}</script>
@@ -487,6 +487,10 @@
       <div class="scroll" style="padding:12px 18px">
       <div class="sa-config" id="dgtf-agent-config-box">
         <section class="sa-sec">
+          <div class="sa-sec-h">Super Agent 概览</div>
+          <div id="dgtf-agent-overview" class="muted" style="padding:10px 12px;background:var(--s1);border:1px solid var(--hair);border-radius:10px;white-space:pre-wrap;line-height:1.7">Super Agent 概览：载入中…</div>
+        </section>
+        <section class="sa-sec">
           <div class="sa-sec-h">会话与健康</div>
           <div class="sa-inline">
             <select id="dgtf-agent-session" class="pill"><option value="">新会话</option></select>
@@ -732,7 +736,6 @@
           <div id="dgtf-agent-queue-list" class="sa-queue" style="max-height:180px;overflow:auto;font-size:12px"></div>
         </section>
       </div>
-      <div id="dgtf-agent-overview" class="muted" style="padding:10px 12px;margin-top:12px;background:var(--s1);border:1px solid var(--hair);border-radius:10px;white-space:pre-wrap;line-height:1.7">Super Agent 概览：点击「V2概览」加载</div>
       </div>
     </section>
 
@@ -925,6 +928,6 @@
 
 
 
-<script src="/static/app.js?v=2.11.4-release"></script>
+<script src="/static/app.js?v=2.11.4-ux2"></script>
 </body>
 </html>
