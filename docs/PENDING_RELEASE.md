@@ -304,3 +304,4 @@
 - /api/dsh/current 删除本地接管执行，只兼容转发到治理DSH；新增 DGTF 工具 CLI；治理记录浮层按任务展示历史
 - DSH 完成轮自动提取任务/答案，经 DGTF answer_gates 验证后写入长期记忆；会话结束由前端触发，服务端去重
 - 治理历史浮层合并学习记录，新增 /api/dsh/learning/recent|stats 与质量/blocked/记忆统计
+- answer_gates blocked 时同一任务自动重试一次（DGTF_AUTO_RETRY 可关闭），重试提示只给原任务/答案/门控信息

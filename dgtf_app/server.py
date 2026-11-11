@@ -14376,9 +14376,27 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json({"ok": True, "learned": False,
                                        "reason": "session_running",
                                        "session_id": _sid})
-                from autolearn import learn as _autolearn
-                _out = _autolearn(_sid, _ev.get("events") or [])
+                from autolearn import (learn as _autolearn,
+                                       extract_completed_turn as _extract_turn,
+                                       build_retry_prompt as _retry_prompt,
+                                       claim_retry as _claim_retry)
+                _events = _ev.get("events") or []
+                _out = _autolearn(_sid, _events)
                 _out["session_id"] = _sid
+                # 自我迭代：门控未通过时，同一任务最多自动重试一次。
+                if (_out.get("learned") and _out.get("blocked")
+                        and str(__import__("os").getenv("DGTF_AUTO_RETRY", "1")).lower()
+                        not in ("0", "false", "off", "no")
+                        and _sid == _dsh_pin_get()):
+                    _turn = _extract_turn(_events)
+                    if _turn and _claim_retry(_sid, _turn.get("task")):
+                        try:
+                            _dsh_current_prompt(
+                                _retry_prompt(_turn, _out.get("gates") or {}),
+                                mode="queue")
+                            _out["retry_queued"] = True
+                        except Exception:
+                            _out["retry_queued"] = False
                 return self._json(_out)
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)

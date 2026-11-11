@@ -53,6 +53,38 @@ def extract_completed_turn(events):
             "signature": sig, "last_seq": int(rows[-1].get("seq") or 0) if rows else 0}
 
 
+
+def build_retry_prompt(turn, gates=None):
+    turn = turn or {}
+    gates = gates or {}
+    return (
+        "【Super Agent 自我迭代】上一轮答案未通过 DGTF 门控验证。\n"
+        "请针对同一任务重做，不要改题、不要解释流程，只给出修正后的最终答案。\n"
+        "门控信息：block=%s keys=%s\n\n原任务：\n%s\n\n上一轮答案：\n%s\n" % (
+            bool(gates.get("block")),
+            ",".join(gates.get("keys") or []),
+            str(turn.get("task") or "")[:1500],
+            str(turn.get("answer") or "")[:2500]))
+
+
+def claim_retry(session_id, task, state_path=None, limit=1):
+    """同一任务最多自动重试一次；返回是否允许本次重试。"""
+    import hashlib as _hash
+    key = _hash.sha256(str(task or "").encode("utf-8", "replace")).hexdigest()[:24]
+    st = _load_state(state_path)
+    sid = str(session_id or "")
+    rec = st.get("_retry") or {}
+    by_task = rec.get(sid) or {}
+    used = int(by_task.get(key) or 0)
+    if used >= int(limit or 1):
+        return False
+    by_task[key] = used + 1
+    rec[sid] = by_task
+    st["_retry"] = rec
+    _save_state(st, state_path)
+    return True
+
+
 def _load_state(path=None):
     try:
         p = Path(path or STATE_PATH)
@@ -167,5 +199,6 @@ def learn(session_id, events, root=None, state_path=None, log_path=None):
            "gates": gates, "last_seq": turn["last_seq"]}
     _append_log(row, log_path)
     return {"ok": True, "learned": True, "task": turn["task"][:240],
+            "signature": turn["signature"],
             "quality": quality, "blocked": blocked,
             "remembered": remembered, "gates": gates}

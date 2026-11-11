@@ -52,6 +52,15 @@ class TestAutoLearn(unittest.TestCase):
         self.assertEqual(stats["remembered"], 1)
         self.assertEqual(stats["blocked"], 0)
 
+    def test_retry_prompt_and_claim_once(self):
+        turn = autolearn.extract_completed_turn(self._events())
+        prompt = autolearn.build_retry_prompt(turn, {"block": True, "keys": ["qtype"]})
+        self.assertIn("未通过", prompt)
+        self.assertIn("检查 README 第一行", prompt)
+        state = Path(tempfile.mkdtemp()) / "state.json"
+        self.assertTrue(autolearn.claim_retry("s1", turn["task"], state_path=state))
+        self.assertFalse(autolearn.claim_retry("s1", turn["task"], state_path=state))
+
 
 if __name__ == "__main__":
     unittest.main()
