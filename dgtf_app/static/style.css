@@ -2773,3 +2773,8 @@ html[data-theme="native"] .composer button[aria-pressed="true"]{
   border-color:#2563EB !important;
   color:#2563EB !important;
 }
+
+/* 过程折叠板背景透明 */
+html[data-theme="native"] #runlog .rl-fold,
+html[data-theme="native"] #runlog-body .rl-fold,
+html[data-theme="native"] #runlog .sa-process-details{background:transparent !important}
