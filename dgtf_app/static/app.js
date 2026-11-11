@@ -5406,6 +5406,9 @@ function switchSaSessionLive(sid, kind, label) {
   sid = String(sid || "");
   if (!sid) return Promise.resolve(false);
   return pinSaSession(sid).then(function () {
+    window.__saPendingEntry = null;
+    window.__saPendingMode = "";
+    window.__saPendingPromise = null;
     window.__saSelectedKind = String(kind || "");
     const _b = document.getElementById('runlog-body');
     if (_b) _b.innerHTML = '';
@@ -5423,6 +5426,9 @@ function switchSaSessionLive(sid, kind, label) {
 }
 
 function returnToLiveSa() {
+  window.__saPendingEntry = null;
+  window.__saPendingMode = "";
+  window.__saPendingPromise = null;
   historyView.sa = false;
   historyReturn.sa = null;
   showHistoryBack('sa', false);
@@ -6488,10 +6494,24 @@ async function startRun() {
   if (dgtfAgentMode) {
     const _saq = $('#question');
     if (_saq) { _saq.value = ''; _saq.style.height = ''; }
-    /* 单一会话真相：首屏发送直接使用当前 pin 会话，不再自动切主/子会话。 */
+    /* 首屏发送：先执行“完成/新对话”留下的待进入选择，再进入会话。 */
     if (document.body.classList.contains('stage-empty')) {
+      const _pending = await resolvePendingEntry();
       window.__saHomeIntent = null;
       window.__saPreferMain = false;
+      if (_pending) {
+        const _b = document.getElementById('runlog-body');
+        if (_b) _b.innerHTML = '';
+        _saRenderedSeq = 0; _saRenderedIdx = -1; _saFinalShownSeq = 0;
+        window.__lastDshEvKey = null;
+        const _q = document.getElementById('rl-question');
+        if (_q) _q.textContent = _pending.kind === 'main' ? '主会话（实时）'
+          : (_pending.kind === 'child' ? '子会话（实时）' : '当前会话（实时）');
+        const _m = document.getElementById('rl-meta');
+        if (_m) _m.textContent = '实时会话';
+        if (!dgtfAgentMode && typeof setDgtfAgentMode === 'function') setDgtfAgentMode(true);
+        setTimeout(function () { loadSaDshTranscript(300).catch(function () {}); }, 150);
+      }
     }
     /* 发送即插话：先把用户气泡放进会话，再交给 DSH。 */
     enterDgtfAgentConversation();
@@ -8769,13 +8789,108 @@ async function choosePrioritySession() {
   return null; // 主/子都在运行或不存在 → 新建
 }
 
+
+window.__saPendingEntry = null;
+window.__saPendingPromise = null;
+window.__saPendingMode = "";
+
+function saKindOf(sid) {
+  sid = String(sid || "");
+  if (sid && sid === String(window.__mainSaSession || "")) return "main";
+  if (sid && sid === String(window.__childSaSession || "")) return "child";
+  return "";
+}
+
+async function pickNextSession(mode) {
+  const main = String(window.__mainSaSession || "");
+  let child = String(window.__childSaSession || "");
+  if (!child) child = await saIdleChildSession();
+  const running = await saRunningSet();
+  const cur = String(window.__saCurrentSid || "");
+  const curKind = String(window.__saSelectedKind || saKindOf(cur));
+  if (mode === "complete") {
+    if (main && !running.has(main)) return {sid: main, kind: "main"};
+    if (child && !running.has(child)) return {sid: child, kind: "child"};
+    return null;
+  }
+  // 新对话：从当前会话出发，优先切到另一类空闲会话。
+  if (curKind === "main") {
+    if (child && !running.has(child)) return {sid: child, kind: "child"};
+    return null;
+  }
+  if (curKind === "child") {
+    if (main && !running.has(main)) return {sid: main, kind: "main"};
+    return null;
+  }
+  if (main && !running.has(main)) return {sid: main, kind: "main"};
+  if (child && !running.has(child)) return {sid: child, kind: "child"};
+  return null;
+}
+
+async function createNewCurrentSession(title) {
+  const r = await newDshCurrentConversation(title || '新对话',
+    {silent: true, newSession: true, forceNew: true});
+  const conv = (r && r.conversation) || {};
+  const sid = String(conv.session_id || '');
+  if (!sid) throw new Error('新会话创建失败');
+  let kind = 'child';
+  if (!window.__mainSaSession) {
+    window.__mainSaSession = sid;
+    try { localStorage.setItem("dgtf_main_dsh_session", sid); } catch (_) {}
+    kind = 'main';
+  } else if (sid === window.__mainSaSession) {
+    kind = 'main';
+  } else {
+    window.__childSaSession = sid;
+    kind = 'child';
+  }
+  window.__saCurrentSid = sid;
+  await pinSaSession(sid);
+  return {sid: sid, kind: kind, title: String(conv.title || title || '新对话')};
+}
+
+async function prepareNewChatTarget(token) {
+  const pick = await pickNextSession('newchat');
+  if (pick) {
+    await pinSaSession(pick.sid);
+    return pick;
+  }
+  return await createNewCurrentSession('新对话');
+}
+
+async function resolvePendingEntry() {
+  if (window.__saPendingPromise) {
+    try { await window.__saPendingPromise; } catch (_) {}
+  }
+  let pick = window.__saPendingEntry;
+  if (!pick && window.__saPendingMode === 'complete') {
+    pick = await pickNextSession('complete');
+    if (pick) await pinSaSession(pick.sid);
+    else pick = await createNewCurrentSession('新对话');
+  }
+  if (pick) {
+    window.__saPendingEntry = null;
+    window.__saPendingMode = '';
+    window.__saCurrentSid = pick.sid;
+    window.__saSelectedKind = pick.kind || saKindOf(pick.sid);
+  }
+  return pick;
+}
+
 function finishSaConversationHome() {
   const sid = String(window.__saCurrentSid || "");
   if (sid && sid !== window.__mainSaSession) window.__childSaSession = sid;
   window.__saPreferMain = true;
   window.__saCompletedSession = sid;
   window.__saHomeIntent = null;
+  window.__saPendingMode = "complete";
+  window.__saPendingEntry = null;
+  window.__saPendingPromise = null;
   window.__saFirstScreenHold = true;
+  dgtfAgentStreaming = false;
+  dgtfAgentViewActive = false;
+  try { setRunBtn("send"); } catch (_) {}
+  try { stopSaDshEmbed(); } catch (_) {}
   window.__saViewGen = (window.__saViewGen || 0) + 1;
   try { if (typeof stopSaDshEmbed === "function") stopSaDshEmbed(); } catch (_) {}
   historyView.sa = false; historyReturn.sa = null; showHistoryBack("sa", false);
@@ -8856,67 +8971,42 @@ async function newChat() {
   centerHomeHero();
   setTimeout(centerHomeHero, 30);
   setTimeout(centerHomeHero, 160);
-  if (wasSa) {
-    // 进入优先级：主会话空闲 → 子会话空闲 → 才创建新会话。
-    const _pick = await choosePrioritySession();
-    if (_pick) {
-      window.__saFirstScreenHold = false;
-      const _lbl = _pick.kind === 'main' ? '主会话（实时）' : '子会话（实时）';
-      await switchSaSessionLive(_pick.sid, _pick.kind, _lbl);
-      try { loadSaHistoryOptions(); } catch (_) {}
-      try { loadDshChats(); } catch (_) {}
-      return;
-    }
-  }
   if (wasDsh || wasSa) {
-    // 主/子都不可用：新建会话并注册到项目工作区。
-    newDshCurrentConversation('新对话', {silent: true, newSession: true,
-                                         forceNew: true}).then(function (r) {
-      if (window.__newChatToken !== _ncToken) return;
-      window.__saFirstScreenHold = false;
-      const _conv = (r && r.conversation) || {};
-      const _sid = String(_conv.session_id || '');
-      window.__saCurrentSid = _sid;
-      if (!window.__mainSaSession) {
-        window.__mainSaSession = _sid;
-        try { localStorage.setItem("dgtf_main_dsh_session", _sid); } catch (_) {}
+    // 开启新会话：先回首屏，在后台选出/建好下一次要进入的会话。
+    if (wasSa && typeof setDgtfAgentMode === 'function') setDgtfAgentMode(true);
+    if (wasDsh && !wasSa && typeof toggleDshMode === 'function') toggleDshMode(true);
+    window.__saPendingMode = 'newchat';
+    window.__saPendingEntry = null;
+    window.__saPendingPromise = (async function () {
+      try {
+        const _pick = wasSa
+          ? await prepareNewChatTarget(_ncToken)
+          : await (async function () {
+              const r = await newDshCurrentConversation('新对话',
+                {silent: true, newSession: true, forceNew: true});
+              const c = (r && r.conversation) || {};
+              return {sid: String(c.session_id || ''), kind: '', title: '新对话'};
+            })();
+        if (window.__newChatToken !== _ncToken) return;
+        if (!wasSa && _pick.sid) await pinSaSession(_pick.sid);
+        window.__saPendingEntry = _pick;
+        document.body.classList.add('stage-empty');
+        document.body.classList.remove('stage-run');
+        const _rl = document.querySelector('#runlog');
+        if (_rl) _rl.classList.add('hidden');
+        try { loadSaHistoryOptions(); } catch (_) {}
+        try { loadDshChats(); } catch (_) {}
+      } catch (e) {
+        if (window.__newChatToken !== _ncToken) return;
+        document.body.classList.add('stage-empty');
+        document.body.classList.remove('stage-run');
+        const _rl2 = document.querySelector('#runlog');
+        if (_rl2) _rl2.classList.add('hidden');
+        if (wasSa && typeof setDgtfAgentMode === 'function') setDgtfAgentMode(true);
+        else if (wasDsh && typeof toggleDshMode === 'function') toggleDshMode(true);
+        agentLogAction('新对话', '失败：' + e.message, false);
       }
-      const _isMain = !!(_sid && _sid === window.__mainSaSession);
-      if (_sid && !_isMain) window.__childSaSession = _sid;
-      window.__saSelectedKind = _isMain ? 'main' : 'child';
-      window.__saPreferMain = false;
-      window.__saHomeIntent = null;
-      const _title = String(_conv.title || '当前会话');
-      if (wasSa && typeof setDgtfAgentMode === 'function') {
-        setDgtfAgentMode(true);
-        historyView.sa = false;
-        enterDgtfAgentConversation();
-        const _b = document.getElementById('runlog-body');
-        if (_b && !_b.children.length) {
-          _b.innerHTML = '<div class="rl-summary">已切换到「' + esc(_title) + '」，输入消息开始</div>';
-        }
-        _saRenderedSeq = 0; _saRenderedIdx = -1; _saFinalShownSeq = 0;
-        const _q = document.getElementById('rl-question');
-        if (_q) _q.textContent = _isMain ? '主会话（实时）' : '子会话（实时）';
-        const _m = document.getElementById('rl-meta');
-        if (_m) _m.textContent = '实时会话';
-        setTimeout(function () { loadSaDshTranscript(300).catch(function () {}); }, 250);
-      } else if (wasDsh && typeof toggleDshMode === 'function') {
-        toggleDshMode(true);
-        if (typeof openDshCurrentLiveView === 'function') openDshCurrentLiveView();
-      }
-      try { loadSaHistoryOptions(); } catch (_) {}
-      try { loadDshChats(); } catch (_) {}
-    }).catch(function (e) {
-      /* 会话创建失败也保留用户当前模式，并停在首屏。 */
-      if (wasSa && typeof setDgtfAgentMode === 'function') setDgtfAgentMode(true);
-      else if (wasDsh && typeof toggleDshMode === 'function') toggleDshMode(true);
-      document.body.classList.add('stage-empty');
-      document.body.classList.remove('stage-run');
-      const _rl2 = document.querySelector('#runlog');
-      if (_rl2) _rl2.classList.add('hidden');
-      agentLogAction('新对话', '失败：' + e.message, false);
-    });
+    })();
   }
 }
 
