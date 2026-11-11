@@ -155,6 +155,17 @@ def main():
                     _fp = ROOT / str(_f)
                     if not _fp.exists():
                         _missing.append("file:" + str(_f))
+                for _needle in (_cfg.get("require_file_contains") or []):
+                    try:
+                        _fp = ROOT / str((_needle or {}).get("path") or "")
+                        _txt = str((_needle or {}).get("text") or "")
+                        if not _fp.is_file():
+                            _missing.append("file_contains:missing:" + str(_fp.name))
+                        elif _txt not in _fp.read_text(encoding="utf-8",
+                                                       errors="replace"):
+                            _missing.append("file_contains:" + str(_fp.name))
+                    except Exception:
+                        _missing.append("file_contains:error")
                 for _pat in (_cfg.get("require_regex") or []):
                     try:
                         import re as _re

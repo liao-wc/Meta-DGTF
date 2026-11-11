@@ -16,6 +16,7 @@
 - 修复成功后二次 verify
 - require_files 验收
 - require_regex 验收
+- require_file_contains 文件内容验收
 - DSH 入口级接管 API/面板
 - DSH 接管开关（本对话入口先交给 Super Agent）
 - Super Agent 先处理任务，再决定是否调用 DSH
