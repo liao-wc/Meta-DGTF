@@ -2785,3 +2785,8 @@ html[data-theme="native"] #runlog-body .rl-fold,
 html[data-theme="native"] #runlog .sa-process-details{border:0 !important; box-shadow:none !important}
 html[data-theme="native"] #runlog .rl-fold-body,
 html[data-theme="native"] #runlog-body .rl-fold-body{border-top:0 !important}
+
+/* 状态条只在首屏显示 */
+body.panel-open #app-live-status,
+body.drawer-open #app-live-status,
+body:not(.stage-empty) #app-live-status{display:none !important}
