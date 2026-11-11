@@ -105,3 +105,4 @@
 - Super Agent 输出与 DSH 视图共用 dshEventHtml 渲染器，保证一致
 - SA EML active 一致性忽略无实际路由的样本，避免空 routes 误判不一致
 - Super Agent 原生 DSH 输出显示运行状态/turn/step
+- Super Agent 输出复用旧 DSH Agent 的整段会话视图（renderDshView）

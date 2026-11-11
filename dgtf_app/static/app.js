@@ -4362,6 +4362,33 @@ function renderGoalExecMission(m) {
   body.scrollTop = body.scrollHeight;
 }
 
+function renderOldDshAgentView(d, evs) {
+  const _mode = dshMode;
+  const _view = dshViewActive;
+  const _conv = dshConversation;
+  const _cur = dshCurrent;
+  const _active = modeView && modeView.active;
+  try {
+    dshConversation = null;
+    dshCurrent = {
+      live: true,
+      status: (d && d.running) ? 'running' : 'done',
+      running: !!(d && d.running),
+      queued: !!(d && d.queued),
+      events: evs || [],
+      sessionId: (d && d.session_id) || ''
+    };
+    dshMode = true;
+    renderDshView();
+  } finally {
+    dshMode = _mode;
+    dshViewActive = _view;
+    dshConversation = _conv;
+    dshCurrent = _cur;
+    if (modeView) modeView.active = _active;
+  }
+}
+
 async function loadSaDshTranscript() {
   if (!dgtfAgentMode) return;
   const body = document.getElementById('runlog-body');
@@ -4371,6 +4398,8 @@ async function loadSaDshTranscript() {
     const d = await api('/api/dsh/current/events?full=1&limit=80');
     const evs = (d && d.events) || [];
     const last = evs.slice(-24);
+    renderOldDshAgentView(d, evs);
+    return;
     let html = '';
     last.forEach(function (ev) { html += dshEventHtml(ev); });
     if (!last.length) html += '<div style="color:var(--t3)">暂无过程</div>';
