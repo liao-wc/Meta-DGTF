@@ -619,6 +619,16 @@ details.cand>summary{cursor:pointer;padding:3px 0;color:var(--t2)}
 details.cand .lib-list{margin-top:6px}
 .searchbar.tight{margin:8px 14px;gap:8px}
 
+
+/* 目标栏：输入框外上方，与 composer 同宽同位移 */
+#goal-bar{display:flex;align-items:center;gap:6px;width:100%;max-width:800px;
+  margin:0 0 -6px;padding:5px 10px;border:1px solid var(--hair);
+  background:rgba(255,255,255,.035);border-radius:9px;font-size:11.5px;
+  color:var(--t2);position:relative;top:var(--home-shift,0px)}
+body.stage-run #goal-bar{max-width:1080px;margin-bottom:6px;top:0}
+body.drawer-open.stage-run #goal-bar{
+  max-width:min(1080px, calc(100vw - var(--shift-w) - 36px))}
+@media (max-width:640px){#goal-bar{max-width:100%}}
 /* ── 运行台 ───────────────────────────────────────────────────── */
 /* 输入框：上下来收紧、左右尽量宽 */
 /* 输入框：对话工具式 —— 大圆角、下方一行功能胶囊、右下角圆形发送键 */
