@@ -2686,3 +2686,16 @@ html[data-theme="native"] .drawer .brand,
 html[data-theme="native"] .drawer .nav-btn,
 html[data-theme="native"] .drawer .nav-btn span{color:#1F2229 !important}
 html[data-theme="native"] .drawer .nav-btn{background:#FFFFFF !important;border-color:rgba(15,23,42,.14) !important}
+/* 侧边栏头/底：同高白色栏，底部压缩 */
+html[data-theme="native"] .drawer-head,
+html[data-theme="native"] .drawer-foot{
+  height:48px !important;
+  min-height:48px !important;
+  padding:0 14px !important;
+  background:#FFFFFF !important;
+  border-color:rgba(15,23,42,.10) !important;
+}
+html[data-theme="native"] .drawer-head .brand,
+html[data-theme="native"] .drawer-head .brand *,
+html[data-theme="native"] .drawer-head .icon-btn{color:#000 !important}
+html[data-theme="native"] .drawer-foot-label{color:#000 !important;opacity:1 !important}
