@@ -4390,6 +4390,8 @@ function renderOldDshAgentView(d, evs) {
 }
 
 async function loadSaDshTranscript() {
+  const _panel = document.getElementById('sa-embedded-dsh');
+  if (_panel) _panel.classList.add('hidden');
   if (!dgtfAgentMode) return;
   const body = document.getElementById('runlog-body');
   if (!body) return;

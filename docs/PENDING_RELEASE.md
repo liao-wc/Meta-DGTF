@@ -107,3 +107,4 @@
 - Super Agent 原生 DSH 输出显示运行状态/turn/step
 - Super Agent 输出复用旧 DSH Agent 的整段会话视图（renderDshView）
 - general 类别不做 active 路由推荐，避免固定 forced 路由任务误判不一致
+- 修复画布纯白配浅色文字导致的白底浅字/白边：画布回归暗色 --canvas=#08090A

@@ -4,10 +4,9 @@
 :root{
   /* ground & surfaces */
   --ground:#08090A;
-  /* ★ R27：**页面画布 = 纯白**。抽屉仍是暗面（--ground），
-     面板页（#sheet）另给一套浅色档（见 .sheet 里的变量覆盖），
-     避免「白底白字」。 */
-  --canvas:#FFFFFF;
+  /* ★ 页面画布与运行区统一为暗面。之前画布纯白而正文用浅色文字，
+     会出现白底浅字/白边闪烁；这里回归暗色工作台。 */
+  --canvas:#08090A;
   --s1:#16171C;
   --s2:#1E1F25;
   --s3:#26272E;
@@ -2249,7 +2248,7 @@ body.sa-config-open #sheet { background: rgba(8,9,10,.70) !important; }
 
 
 /* 实际运行日志是浅色画布：默认白字会变成“白底白字” */
-.runlog, .runlog-body { color: #111827; }
+.runlog, .runlog-body { color: var(--t1); }
 .runlog-head { color: #111827; }
 .runlog-body .rl-line { color: #4B5563; }
 .runlog-body .rl-txt { color: #111827; }
