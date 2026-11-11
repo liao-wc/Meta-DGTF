@@ -2958,6 +2958,22 @@ def _dsh_super_agent_takeover(task: str) -> dict:
             "tools": tools}
 
 
+
+def _governed_task_prompt(task):
+    """Super Agent 治理层：只给规则和任务边界，不替代 DSH 执行循环。"""
+    return (
+        "【Super Agent 治理层】\n"
+        "你是由 Super Agent 治理层下发任务的 DSH 执行代理。请遵守：\n"
+        "1. 先明确目标、范围与验收标准；信息不足时先问，不臆造。\n"
+        "2. 优先用工具获取事实；文件/命令/网页结果必须作为依据。\n"
+        "3. 遵守工作区、权限与安全限制；危险操作先说明并等待确认。\n"
+        "4. 完成修改或结论后先自检/验证，再给最终答复。\n"
+        "5. 保持当前 DSH 会话，不自行另开新会话或分叉上下文。\n"
+        "6. 不重复读取同一文件、不重复调用相同工具；证据足够就收敛。\n"
+        "7. 最终用简体中文给出：做了什么、验证结果、未解决项。\n\n"
+        "任务：\n" + str(task or ""))
+
+
 def _dsh_current_prompt(task: str, dry_run: bool = False, mode: str = "queue") -> dict:
     task = str(task or "").strip()
     if not task:
@@ -14314,6 +14330,22 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": True, "session_id": sid,
                                    "accepted": bool(val.get("accepted"))})
             except Exception as exc:
+                return self._json({"ok": False, "error": str(exc)}, 502)
+        if p == "/api/dsh/governed":
+            data = self._read_json()
+            task = str(data.get("task") or "").strip()
+            if len(task) > 8000:
+                task = task[:8000]
+            try:
+                _out = _dsh_current_prompt(
+                    _governed_task_prompt(task),
+                    dry_run=bool(data.get("dry_run")),
+                    mode=str(data.get("mode") or "queue"))
+                _out["governance"] = "super-agent-v1"
+                return self._json(_out)
+            except ValueError as exc:
+                return self._json({"ok": False, "error": str(exc)}, 400)
+            except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 502)
         if p == "/api/dsh/direct":
             data = self._read_json()

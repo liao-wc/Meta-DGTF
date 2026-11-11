@@ -4836,7 +4836,7 @@ async function startDshSuperAgentTakeover(question) {
   const _bubbleRows = body ? body.querySelectorAll('.sa-msg.sa-user') : [];
   const _lastBubble = _bubbleRows.length ? _bubbleRows[_bubbleRows.length - 1] : null;
   try {
-    let r = await api('/api/dsh/direct', {method:'POST',
+    let r = await api('/api/dsh/governed', {method:'POST',
       headers:{'Content-Type':'application/json'},
       body: JSON.stringify({task: '来自 Super Agent（由 DSH 接管）：' + question,
                             mode:'auto'})});
@@ -4845,7 +4845,7 @@ async function startDshSuperAgentTakeover(question) {
     const _wasBusy = !!r.busy || _delivery === 'steer';
     if (_delivery === 'steer' && !r.accepted) {
       /* 插话没被接收 → 自动退回排队，并在气泡上标明。 */
-      r = await api('/api/dsh/direct', {method:'POST',
+      r = await api('/api/dsh/governed', {method:'POST',
         headers:{'Content-Type':'application/json'},
         body: JSON.stringify({task: '来自 Super Agent（由 DSH 接管）：' + question,
                               mode:'queue'})});
@@ -4928,32 +4928,9 @@ function insertSaUserBubble(text) {
 async function startDgtfAgentRun(question) {
   question = String(question || '').trim();
   if (!question) { alert('请先输入问题'); return; }
-  if (dgtfAgentCfg && dgtfAgentCfg.dsh_super_agent_takeover !== false) {
-    /* Super Agent 接管也要把已导入附件路径带上，否则 DSH 看不到附件。 */
-    return startDshSuperAgentTakeover(superAgentTaskWithAttachments(question));
-  }
-  if (/让\s*DSH|由\s*DSH|DSH\s*执行|交给\s*DSH/i.test(question)) {
-    return startSuperAgentDshDelegation(question);
-  }
-  if (dgtfAgentBusy) return;
-  dgtfAgentBusy = true;
-  try {
-    await loadDgtfAgentConfig(false);
-    await startAutonomousRun(superAgentTaskWithAttachments(question), dgtfAgentCfg);
-  } catch (e) {
-    const body = $('#runlog-body');
-    if (body) {
-      body.innerHTML = '<div class="rl-lane rl-boot"><div class="rl-lane-head">Super Agent · 运行失败</div>'
-        + '<div class="rl-line"><span class="rl-txt">' + esc(e.message || String(e)) + '</span></div>'
-        + '<div class="rl-line"><span class="rl-txt">检查 Agent 面板的 Super Agent 配置；dry 无需凭据，v2 需要本机 .env。</span></div></div>';
-      body.dataset.html = body.innerHTML;
-    }
-    const bd = $('#rl-badge'); if (bd) { bd.className = 'badge running'; bd.textContent = '失败'; }
-    if (typeof agentLogAction === 'function') agentLogAction('Super Agent', '失败：' + e.message, false);
-  } finally {
-    dgtfAgentBusy = false;
-    updateRlBar();
-  }
+  /* DSH-first：App 的 Super Agent 不再跑本地自主循环，
+     统一交给 DSH 当前会话执行，治理规则由服务端治理层注入。 */
+  return startDshSuperAgentTakeover(superAgentTaskWithAttachments(question));
 }
 
 async function startSuperAgentDshDelegation(question) {
