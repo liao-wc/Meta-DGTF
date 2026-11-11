@@ -4077,6 +4077,41 @@ async function runGoalAuto() {
   }
 }
 
+async function startGoalInput(raw) {
+  const rest = String(raw || '').replace(/^\/目标\s*/, '').trim();
+  try {
+    const r = await api('/api/agent/goal');
+    const g = (r && r.goal) || {};
+    const objective = String(g.objective || '').trim();
+    if (!objective) throw new Error('当前没有目标');
+    await api('/api/agent/goal', {method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({phase:'active'})});
+    const task = rest || objective;
+    const q = $('#question');
+    if (q) { q.value = ''; q.style.height = ''; }
+    if (dshMode) {
+      const d = await api('/api/dsh/direct', {method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({task: task, mode:'queue'})});
+      if (!d || !d.ok) throw new Error((d && d.error) || 'DSH 目标执行提交失败');
+      if (typeof agentLogAction === 'function') {
+        agentLogAction('目标自动执行→DSH', task.slice(0, 80), true);
+      }
+      if (typeof toggleDshMode === 'function') toggleDshMode(true);
+      if (typeof openDshCurrentLiveView === 'function') openDshCurrentLiveView();
+    } else {
+      if (typeof loadDgtfAgentGoal === 'function') loadDgtfAgentGoal();
+      playSendFx(task, function () { startDgtfAgentRun(task); });
+    }
+  } catch (e) {
+    if (typeof agentLogAction === 'function') {
+      agentLogAction('目标自动执行', '失败：' + e.message, false);
+    }
+    alert('目标自动执行失败：' + e.message);
+  }
+}
+
 async function startDgtfAgentRun(question) {
   question = String(question || '').trim();
   if (!question) { alert('请先输入问题'); return; }
@@ -5358,6 +5393,7 @@ async function startRun() {
   logFollow = true;
   const question = $('#question').value.trim();
   if (!question) { alert('请先输入问题'); return; }
+  if (/^\/目标(?:\s|$)/.test(question)) { return startGoalInput(question); }
   if (dgtfAgentMode) {
     const _saq = $('#question');
     if (_saq) { _saq.value = ''; _saq.style.height = ''; }
@@ -10299,8 +10335,6 @@ initDgtfAgentConfig();
   setInterval(refreshHotTopics, 30000);
   startPlaceholderRotation();        // ★ 首屏提示语/热门问题每 10s 交替
   $('#run-btn').addEventListener('click', onRunBtn);
-  const _gar = $('#goal-autorun-btn');
-  if (_gar) _gar.addEventListener('click', runGoalAuto);
   /* 任务完成徽章 → 回到首屏（只处理 done；运行中/失败不响应）。 */
   const _rlBadge = $('#rl-badge');
   if (_rlBadge) _rlBadge.addEventListener('click', () => {

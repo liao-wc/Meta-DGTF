@@ -31,3 +31,4 @@
 - Super Agent 恢复后自动继续未回复的 DSH 轮次（needs_resume）
 - App 显示当前目标（已暂停/进行中）与目标全文；/api/agent/goal
 - App 输入框新增“按目标自动执行”：Super Agent 自主运行 / DSH Agent 交给 DSH
+- 输入框支持 /目标 + 任务/问题 触发按目标自动执行（移除按钮）
