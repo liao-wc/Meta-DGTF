@@ -11892,6 +11892,12 @@ class Handler(BaseHTTPRequestHandler):
                                    "trend": _learn_trend(days=_days)})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/dsh/learning/audit":
+            try:
+                from autolearn import audit as _learn_audit
+                return self._json({"ok": True, "audit": _learn_audit()})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/dsh/learning/sample":
             try:
                 from autolearn import sample_learning as _learn_sample

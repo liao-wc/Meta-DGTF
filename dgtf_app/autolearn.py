@@ -257,6 +257,30 @@ def trend(days=7, path=None):
     return out
 
 
+
+def audit(path=None):
+    """学习记录一致性审计：质量分与门控结果不应矛盾。"""
+    rows = recent_learning(limit=1000, path=path)
+    issues = []
+    for r in rows:
+        q = float(r.get("quality") or 0)
+        blocked = bool(r.get("blocked"))
+        verdict = str(r.get("gates_verdict") or "")
+        reason = ""
+        if blocked and q >= 80:
+            reason = "blocked 但质量分过高"
+        elif (not blocked) and q < 80:
+            reason = "未 blocked 但质量分过低"
+        elif verdict == "blocked" and not blocked:
+            reason = "verdict 与 blocked 标记不一致"
+        if reason:
+            issues.append({"task": str(r.get("task") or "")[:180],
+                           "quality": q, "blocked": blocked,
+                           "verdict": verdict, "reason": reason})
+    return {"total": len(rows), "issue_count": len(issues),
+            "issues": issues[:20]}
+
+
 def search_learning(query, limit=100, session_id="", path=None):
     q = str(query or "").strip().lower()
     rows = recent_learning(limit=500, session_id=session_id, path=path)

@@ -8840,6 +8840,7 @@ async function openGovernanceHistory() {
       api("/api/dsh/learning/recent?limit=30" + qs).catch(function () { return null; }),
       api("/api/dsh/learning/stats" + (sid ? ("?session_id=" + encodeURIComponent(sid)) : "")).catch(function () { return null; }),
       api("/api/dsh/learning/trend?days=7").catch(function () { return null; }),
+      api("/api/dsh/learning/audit").catch(function () { return null; }),
     ]);
     const govRows = ((parts[0] || {}).records || []).map(function (r) {
       return {kind: "gov", ts: Number(r.ts) || 0, r: r};
@@ -8862,7 +8863,9 @@ async function openGovernanceHistory() {
       + ' · blocked ' + (st.blocked || 0)
       + ' · 平均质量 ' + (st.avg_quality || 0)
       + '<br>近7日 ' + _trTotal + ' 条 · blocked ' + _trBlocked
-      + ' · 均质 ' + _trAvg + '</div>';
+      + ' · 均质 ' + _trAvg
+      + ' · 审计异常 ' + ((parts[4] && parts[4].audit && parts[4].audit.issue_count) || 0)
+      + '</div>';
     renderGovRows();
   } catch (e) {
     list.innerHTML = '<div class="gov-sub">加载失败：' + esc(e.message || String(e)) + '</div>';

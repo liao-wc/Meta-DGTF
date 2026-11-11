@@ -147,6 +147,9 @@ class TestAutoLearn(unittest.TestCase):
         tr = autolearn.trend(days=7, path=log)
         self.assertEqual(sum(x["total"] for x in tr), 2)
         self.assertEqual(sum(x["blocked"] for x in tr), 1)
+        aud = autolearn.audit(path=log)
+        self.assertEqual(aud["total"], 3)
+        self.assertGreaterEqual(aud["issue_count"], 1)
         out = autolearn.maintain(log_path=log, state_path=d / "state.json",
                                  max_age_days=1)
         self.assertEqual(out["before"], 3)
