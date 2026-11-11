@@ -43,6 +43,14 @@ def list_proposals(root, limit=50):
     return _load_rows(root)[-max(1, int(limit or 50)):]
 
 
+def _adapt_newlines(text, sample):
+    """Match text newlines to the target file (CRLF/LF) before compare/patch."""
+    text = str(text or "")
+    if "\r\n" in str(sample or ""):
+        return text.replace("\r\n", "\n").replace("\n", "\r\n")
+    return text.replace("\r\n", "\n")
+
+
 def propose(root, file_path, old, new, reason=""):
     """Create a pending patch proposal. Never writes the target file."""
     root = Path(root).resolve()
@@ -51,9 +59,11 @@ def propose(root, file_path, old, new, reason=""):
         raise ValueError("path_outside_root")
     if not fp.is_file():
         raise ValueError("file_not_found")
-    old = str(old or "")
-    new = str(new or "")
-    if not old or old not in fp.read_text(encoding="utf-8", errors="replace"):
+    with open(fp, "r", encoding="utf-8", errors="replace", newline="") as fh:
+        _original = fh.read()
+    old = _adapt_newlines(old, _original)
+    new = _adapt_newlines(new, _original)
+    if not old or old not in _original:
         raise ValueError("old_text_not_found")
     _dir(root)
     row = {"id": "patch-" + hashlib.sha1(
@@ -82,14 +92,21 @@ def apply(root, proposal_id, run_tests=True):
         return {"ok": False, "error": "file_missing"}
     with open(fp, "r", encoding="utf-8", errors="replace", newline="") as fh:
         original = fh.read()
-    old = str(row.get("old") or "")
+    old = _adapt_newlines(row.get("old") or "", original)
+    new = _adapt_newlines(row.get("new") or "", original)
+    if old not in original:
+        # Backward compatibility for proposals created before newline adaptation.
+        old_lf = str(row.get("old") or "").replace("\r\n", "\n")
+        if old_lf and old_lf in original.replace("\r\n", "\n"):
+            old = _adapt_newlines(old_lf, original)
+            new = _adapt_newlines(row.get("new") or "", original)
     if old not in original:
         row["status"] = "stale"
         _save_row(root, row)
         return {"ok": False, "error": "old_text_missing"}
     backup = _dir(root) / "backups" / (str(proposal_id) + "." + fp.name + ".bak")
     backup.write_text(original, encoding="utf-8")
-    patched = original.replace(old, str(row.get("new") or ""), 1)
+    patched = original.replace(old, new, 1)
     with open(fp, "w", encoding="utf-8", newline="") as fh:
         fh.write(patched)
     checks = []
