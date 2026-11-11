@@ -4631,6 +4631,7 @@ async function loadSaDshTranscript() {
     } else {
       appendSaDshEvents(evs);
     }
+    if (!d.running) openFinalAssistantFolds();
     document.body.classList.remove('stage-empty');
     document.body.classList.add('stage-run');
     return;
@@ -5703,6 +5704,15 @@ function dshEventHtml(ev, idx) {
     return '<details class="rl-fold" data-dsh-key="' + dk + '" open><summary>助手回复</summary><div class="rl-fold-body"><div class="rl-line"><span class="rl-txt">' + esc(ev.text) + '</span></div></div></details>';
   }
   return '';
+}
+
+function openFinalAssistantFolds() {
+  const body = document.getElementById("runlog-body");
+  if (!body) return;
+  body.querySelectorAll('details.rl-fold').forEach(function (d) {
+    const s = d.querySelector("summary");
+    if (s && /助手回复/.test(String(s.textContent || ""))) d.open = true;
+  });
 }
 function scrollDshBottom() {
   if (!logFollow) return;
