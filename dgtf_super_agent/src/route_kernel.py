@@ -812,6 +812,8 @@ class AnswerPolicy(RoutePolicy):
                     _c = str(getattr(resp, "content", "") or "").strip()
                     if not _bad(_c):
                         _cands.append(_c)
+                        # 首个有效回答即停止，后续变体只作为兜底；避免每题固定 3 次调用。
+                        break
                 except Exception:
                     continue
             if not _cands:
