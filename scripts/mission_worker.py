@@ -58,8 +58,8 @@ def _pid_alive(pid):
 
 
 def _acquire_single_instance(slot=0):
-    """One mission worker per slot: atomic lock file + live-pid check."""
-    lock = ROOT / "dgtf_memory" / ("super_agent_mission_worker_%d.lock" % int(slot or 0))
+    """One mission worker globally: atomic lock file + live-pid check."""
+    lock = ROOT / "dgtf_memory" / "super_agent_mission_worker.lock"
     lock.parent.mkdir(parents=True, exist_ok=True)
     for _ in range(3):
         try:
