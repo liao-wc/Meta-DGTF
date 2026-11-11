@@ -12,7 +12,7 @@ from pathlib import Path
 
 MALFORMED = ("MALFORMED_RESPONSE", "tool input is invalid JSON",
              "invalid JSON", "invalid tool arguments",
-             "malformed tool result")
+             "malformed tool result", "invalid JSON payload")
 
 
 def _d(root):

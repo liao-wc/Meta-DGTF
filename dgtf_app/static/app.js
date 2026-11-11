@@ -1914,6 +1914,36 @@ async function runGoalNextRound() {
   } catch (e) { alert('立即执行目标失败：' + e.message); }
 }
 
+async function loadCodeGate() {
+  const box = $('#dgtf-agent-code-gate');
+  if (!box) return;
+  try {
+    const r = await api('/api/agent/code_gate');
+    const pend = ((r && r.proposals) || []).filter(function (p) {
+      return p && p.status === 'pending';
+    });
+    box.textContent = '代码门：' + pend.length + ' pending';
+    const btn = $('#dgtf-agent-code-apply');
+    if (btn) btn.disabled = !pend.length;
+  } catch (e) { box.textContent = '代码门：不可用'; }
+}
+
+async function applyCodeGate() {
+  try {
+    const r = await api('/api/agent/code_gate');
+    const pend = ((r && r.proposals) || []).filter(function (p) {
+      return p && p.status === 'pending';
+    });
+    if (!pend.length) return;
+    const res = await api('/api/agent/code_gate/apply', {method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({id: pend[0].id, run_tests: true})});
+    if (!res || !res.ok) throw new Error((res && res.error) || '应用失败');
+    await loadCodeGate();
+    if (typeof loadDgtfAgentGoal === 'function') loadDgtfAgentGoal();
+  } catch (e) { alert('应用代码补丁失败：' + e.message); }
+}
+
 async function saveGoalBudget() {
   const cd = Number(($('#dgtf-agent-goal-cd') || {}).value || 30);
   const mx = Number(($('#dgtf-agent-goal-max') || {}).value || 100);
@@ -1982,6 +2012,7 @@ async function loadDgtfAgentGoal() {
         const mx = $('#dgtf-agent-goal-max');
         if (cd) cd.value = String(b.cooldown_minutes || 30);
         if (mx) mx.value = String(b.max_rounds_per_day || 100);
+        if (typeof loadCodeGate === 'function') loadCodeGate();
       } catch (e) { bud.textContent = ''; }
     }
   } catch (e) { box.textContent = '当前目标：读取失败'; }
@@ -10627,7 +10658,8 @@ initDgtfAgentConfig();
    ['#dgtf-agent-goal-edit', editGoalBar],
    ['#dgtf-agent-goal-delete', deleteGoalBar],
    ['#dgtf-agent-goal-budget-save', saveGoalBudget],
-   ['#dgtf-agent-goal-run', runGoalNextRound]].forEach(function (it) {
+   ['#dgtf-agent-goal-run', runGoalNextRound],
+   ['#dgtf-agent-code-apply', applyCodeGate]].forEach(function (it) {
     const el = $(it[0]);
     if (el) el.addEventListener('click', it[1]);
   });
