@@ -1,3 +1,8 @@
+【App 2.10.31（2026-11-11，PATCH · 自主Worker守护）】
+【主题】App 2.10.30 → 2.10.31：Supervisor自动拉起queue/mission Worker。
+【改动】后台supervisor；Worker被杀自动恢复；mission继续执行。
+【验证】杀死mission worker后自动重启并完成1+1；App全检/E2E。
+
 【App 2.10.30（2026-11-11，PATCH · 完全自主任务）】
 【主题】App 2.10.29 → 2.10.30：目标级自主任务、后台Worker、自动重试与面板。
 【改动】mission持久化；mission_worker；/api/agent/missions；Super Agent自主执行面板。

@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.10.30"
+APP_VERSION = "2.10.31"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -774,6 +774,10 @@ def make_server(host: str, port: int, token: str = "", verbose: bool = False):
     try:
         from agent_scheduler import start as _start_scheduler
         _start_scheduler()
+    except Exception:
+        pass
+    try:
+        _start_supervisor()
     except Exception:
         pass
     try:
@@ -8822,6 +8826,39 @@ def _sched_auto_status():
     rec["thread_running"] = bool(_SCHED_AUTO_THREAD
                                  and _SCHED_AUTO_THREAD.is_alive())
     return rec
+
+
+_SUPERVISOR_STATE = {"started": False}
+
+
+def _supervisor_loop():
+    """Keep queue/mission workers alive while work exists."""
+    import time as _t
+    while True:
+        try:
+            from agent_console import (ensure_queue_worker as _eq,
+                                       ensure_mission_worker as _em)
+            from dgtf_super_agent.src.task_queue import TaskQueue as _TQ
+            from dgtf_super_agent.src.mission import list_missions as _lm
+            _root = Path(__file__).resolve().parent.parent
+            _q = _TQ(_root / "dgtf_memory" / "super_agent_queue.json")
+            if int(_q.stats().get("queued") or 0) > 0:
+                _eq()
+            _missions = _lm(_root, 100)
+            if any(m.get("status") in ("queued", "running") for m in _missions):
+                _em()
+        except Exception:
+            pass
+        _t.sleep(20)
+
+
+def _start_supervisor():
+    if _SUPERVISOR_STATE.get("started"):
+        return
+    import threading as _th
+    _th.Thread(target=_supervisor_loop, name="dgtf-supervisor",
+               daemon=True).start()
+    _SUPERVISOR_STATE["started"] = True
 
 
 def _sched_auto_ensure():
