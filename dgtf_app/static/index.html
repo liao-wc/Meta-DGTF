@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.74-release">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.74-release">
-<link rel="stylesheet" href="/static/style.css?v=2.10.74-release">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.74-ux1">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.74-ux1">
+<link rel="stylesheet" href="/static/style.css?v=2.10.74-ux1">
 </head>
 <body class="stage-empty">
 <script>try{var _tm=localStorage.getItem('dgtf_theme')||'system';var _lt=(_tm==='light')||(_tm==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches);if(_lt)document.documentElement.dataset.theme='light';}catch(e){}</script>
@@ -483,6 +483,7 @@
         <div id="dgtf-agent-architecture" style="padding:7px 10px;margin-bottom:8px;border:1px dashed var(--hair);border-radius:9px;font-size:10.5px;line-height:1.65;color:var(--t3)">Super Agent 架构：控制面 → DSH 执行器 / 本地确定性执行器 / 代码门 / 记忆。载入中…</div>
         <div id="dgtf-agent-current-goal" style="padding:8px 10px 6px;margin-bottom:8px;background:var(--s1);border:1px solid var(--hair);border-radius:10px;font-size:11px;color:var(--t2);white-space:pre-wrap">当前目标：载入中…</div>
         <div id="dgtf-agent-goal-actions" style="display:flex;gap:6px;margin:-4px 0 10px;flex-wrap:wrap">
+          <button id="dgtf-agent-goal-run" class="ghost" style="font-size:11px;padding:3px 10px;background:rgba(94,106,210,.14);border-color:rgba(94,106,210,.45)">开始执行目标</button>
           <button id="dgtf-agent-goal-toggle" class="ghost" style="font-size:11px">暂停目标</button>
           <button id="dgtf-agent-goal-edit" class="ghost" style="font-size:11px">编辑目标</button>
           <button id="dgtf-agent-goal-delete" class="ghost" style="font-size:11px">删除目标</button>
@@ -514,7 +515,6 @@
           <span>间隔</span><input id="dgtf-agent-goal-cd" type="number" min="1" max="1440" value="30" style="width:52px;background:transparent;border:1px solid var(--hair);color:var(--t2);border-radius:4px;padding:1px 3px">
           <span>分钟</span><span>上限</span><input id="dgtf-agent-goal-max" type="number" min="1" max="1000" value="100" style="width:58px;background:transparent;border:1px solid var(--hair);color:var(--t2);border-radius:4px;padding:1px 3px">
           <span>轮/日</span><button id="dgtf-agent-goal-budget-save" class="ghost" style="font-size:10.5px;padding:1px 6px">保存</button>
-          <button id="dgtf-agent-goal-run" class="ghost" style="font-size:10.5px;padding:1px 6px">立即执行下一轮</button>
         </div>
         <section class="sa-sec">
           <div class="sa-sec-h">后端与模型</div>
@@ -796,12 +796,6 @@
     </div>
   </div>
 
-  <div id="goal-bar" class="hidden">
-    <button id="goal-bar-toggle" class="ghost" style="padding:0 4px;font-size:12px" data-tip="暂停/继续目标">⏸</button>
-    <span id="goal-bar-text" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
-    <button id="goal-bar-edit" class="ghost" style="padding:0 4px;font-size:12px" data-tip="编辑目标">✎</button>
-    <button id="goal-bar-delete" class="ghost" style="padding:0 4px;font-size:12px" data-tip="删除目标">🗑</button>
-  </div>
   <div class="composer">
     <textarea id="question" rows="1" spellcheck="false"
       placeholder="输入 /目标 + 任务或问题，按当前目标自动执行；也可直接发给Meta-DGTF ..."></textarea>
@@ -928,6 +922,6 @@
 
 
 
-<script src="/static/app.js?v=2.10.74-release"></script>
+<script src="/static/app.js?v=2.10.74-ux1"></script>
 </body>
 </html>

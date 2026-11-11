@@ -1906,15 +1906,32 @@ async function loadGoalBar() {
 }
 
 async function runGoalNextRound() {
+  const btn = $('#dgtf-agent-goal-run');
   try {
-    await api('/api/agent/goal/execute', {method:'POST',
+    const g = ((await api('/api/agent/goal')) || {}).goal || {};
+    if (!g.objective) {
+      alert('还没有设置目标，请先在 Super Agent 配置里编辑目标。');
+      return;
+    }
+    if (g.phase !== 'active') {
+      await api('/api/agent/goal', {method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({phase:'active'})});
+    }
+    if (btn) { btn.disabled = true; btn.textContent = '执行中…'; }
+    const r = await api('/api/agent/goal/execute', {method:'POST',
       headers:{'Content-Type':'application/json'}, body:'{}'});
+    if (!r || !r.ok) throw new Error((r && r.error) || '目标执行启动失败');
     if (typeof closeDrawer === 'function') closeDrawer();
     if (typeof closeSheet === 'function') closeSheet();
     if (typeof openGoalExecutionConversation === 'function') {
       await openGoalExecutionConversation();
     }
-  } catch (e) { alert('立即执行目标失败：' + e.message); }
+  } catch (e) {
+    alert('开始执行目标失败：' + e.message);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '开始执行目标'; }
+  }
 }
 
 async function loadCodeGate() {
