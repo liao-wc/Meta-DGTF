@@ -1,0 +1,148 @@
+"""Super Agent guard: owns App + DSH health and malformed-response handling."""
+from __future__ import annotations
+
+import json
+import re
+import socket
+import ssl
+import time
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+MALFORMED = ("MALFORMED_RESPONSE", "tool input is invalid JSON",
+             "invalid JSON")
+
+
+def _d(root):
+    d = Path(root) / "dgtf_memory"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def _state_path(root):
+    return _d(root) / "super_agent_guard.json"
+
+
+def _events_path(root):
+    return _d(root) / "super_agent_guard_events.jsonl"
+
+
+def _load_state(root):
+    try:
+        return json.loads(_state_path(root).read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def _save_state(root, rec):
+    try:
+        _state_path(root).write_text(
+            json.dumps(rec, ensure_ascii=False, indent=1), encoding="utf-8")
+    except Exception:
+        pass
+
+
+def _probe(url, timeout=2.0):
+    try:
+        ctx = ssl._create_unverified_context()
+        with urllib.request.urlopen(url, timeout=timeout, context=ctx) as r:
+            return bool(r.status < 500)
+    except Exception:
+        return False
+
+
+def _port_open(url, timeout=2.0):
+    try:
+        u = urllib.parse.urlparse(str(url or ""))
+        host = u.hostname or "127.0.0.1"
+        port = u.port or (443 if u.scheme == "https" else 80)
+        with socket.create_connection((host, port), timeout=timeout):
+            return True
+    except Exception:
+        return False
+
+
+def _dsh_url(root):
+    try:
+        return (_d(root) / "dsh_web_url.txt").read_text(
+            encoding="utf-8").strip()
+    except Exception:
+        return ""
+
+
+def observe_error(root, kind, detail, source="super_agent"):
+    """Record an error and classify malformed tool JSON for timely handling."""
+    text = str(detail or "")
+    malformed = any(k in text for k in MALFORMED) or (
+        "malformed" in str(kind).lower())
+    rec = {"ts": time.time(), "kind": str(kind or "error")[:80],
+           "malformed": malformed, "source": str(source)[:80],
+           "detail": text[:1200],
+           "action": "retry_with_simple_prompt" if malformed else "record"}
+    try:
+        with open(_events_path(root), "a", encoding="utf-8") as fh:
+            fh.write(json.dumps(rec, ensure_ascii=False) + chr(10))
+    except Exception:
+        pass
+    state = _load_state(root)
+    state["last_error_at"] = rec["ts"]
+    state["last_error"] = rec["detail"][:500]
+    state["last_kind"] = rec["kind"]
+    state["malformed_count"] = int(state.get("malformed_count") or 0) + (
+        1 if malformed else 0)
+    state["action"] = rec["action"]
+    _save_state(root, state)
+    return rec
+
+
+def tick(root, app_url="https://127.0.0.1:8765"):
+    """Super Agent guard tick: check App and DSH, update ownership state."""
+    tok = ""
+    try:
+        tok = (_d(root) / ".access_token").read_text(
+            encoding="utf-8").strip()
+    except Exception:
+        pass
+    app_url = str(app_url).rstrip("/")
+    if app_url.startswith("https://"):
+        app_ok = _probe(app_url + "/api/health?t=" + tok)
+    else:
+        app_ok = _probe(app_url + "/api/health")
+    dsh_ok = _port_open(_dsh_url(root)) if _dsh_url(root) else False
+    state = _load_state(root)
+    state.update({
+        "owner": "super_agent",
+        "dsh_guard_takeover": True,
+        "app_ok": app_ok,
+        "dsh_ok": dsh_ok,
+        "checked_at": time.time(),
+    })
+    if not app_ok:
+        state["app_error"] = "App health probe failed"
+    else:
+        state.pop("app_error", None)
+    if not dsh_ok:
+        state["dsh_error"] = "DSH Web probe failed"
+    else:
+        state.pop("dsh_error", None)
+    _save_state(root, state)
+    return state
+
+
+def status(root):
+    state = _load_state(root)
+    events = []
+    try:
+        for line in _events_path(root).read_text(
+                encoding="utf-8", errors="replace").splitlines()[-50:]:
+            try:
+                events.append(json.loads(line))
+            except Exception:
+                pass
+    except Exception:
+        pass
+    return {"ok": True, "owner": "super_agent",
+            "dsh_guard_takeover": True,
+            "state": state, "events": events[-20:],
+            "malformed_events": sum(1 for e in events if e.get("malformed"))}

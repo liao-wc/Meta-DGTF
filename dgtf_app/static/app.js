@@ -7172,7 +7172,7 @@ function renderEnvInfo(c, h, l, g) {
   const guardOn = !!(g && g.thread_running);
   const agentOk = !!dshOk;  // Agent 就绪取决于 DSH 可用；守护开关只影响自治巡检
   const agentText = dshOk
-    ? ('DSH 就绪' + (guardOn ? ' 守护运行' : ' 守护关闭'))
+    ? ('Super Agent 守护' + (guardOn ? ' 运行中' : ' 关闭'))
     : '未就绪';
   const appVer = (h && h.app && h.app.version) ? String(h.app.version) : '';
   const engineOk = !!(c.engine && (h.ok !== false) && checks.engine_file !== false);
@@ -8795,13 +8795,13 @@ function agentRenderConsistency() {
 function agentRenderAutopilot() {
   const b = $('#agent-autopilot-btn');
   if (!b) return;
-  b.textContent = 'DSH守护：' + (dshGuardOn ? '开' : '关');
+  b.textContent = 'Super Agent守护：' + (dshGuardOn ? '开' : '关');
   b.classList.toggle('on', !!dshGuardOn);
   const iv = dshGuardStatus && dshGuardStatus.interval
     ? Math.round(Number(dshGuardStatus.interval) / 60) + ' 分钟' : '10 分钟';
   b.dataset.tip = dshGuardOn
-    ? ('DSH守护运行中：当前 DSH 对话按 ' + iv + ' 周期自动巡检；高风险留人工')
-    : '开启 DSH守护：当前 DSH 对话接管后续自动检查/修复；高风险留人工';
+    ? ('Super Agent守护运行中：DSH 按 ' + iv + ' 周期执行巡检；高风险留人工')
+    : '开启 Super Agent守护：Super Agent 接管，DSH 执行自动巡检与修复；高风险留人工';
   b.setAttribute('aria-pressed', dshGuardOn ? 'true' : 'false');
 }
 
@@ -10546,20 +10546,20 @@ initDgtfAgentConfig();
       dshGuardOn = !!(r && r.enabled);
       const ivMin = Math.max(1, Math.round(Number((r && r.interval) || 600) / 60));
       if (enable) {
-        try { await newDshCurrentConversation('DSH守护', {silent: true}); }
-        catch (ne) { agentLogAction('DSH守护会话', '创建失败：' + ne.message, false); }
+        try { await newDshCurrentConversation('Super Agent守护', {silent: true}); }
+        catch (ne) { agentLogAction('Super Agent守护会话', '创建失败：' + ne.message, false); }
       }
       agentRenderAutopilot();
       refreshDshLibraries();
       const msg = $('#agent-msg');
       if (msg) msg.textContent = enable
-        ? ('DSH守护已开启：按 ' + ivMin + ' 分钟周期巡检；安全提案由 Autopilot 联动自动修复，高风险留人工')
-        : 'DSH守护已关闭';
-      agentLogAction('DSH守护', enable ? ('已开启（' + ivMin + ' 分钟巡检 + 安全提案自动修复）') : '已关闭', true);
+        ? ('Super Agent守护已开启：按 ' + ivMin + ' 分钟周期巡检，DSH 执行；安全提案自动修复，高风险留人工')
+        : 'Super Agent守护已关闭';
+      agentLogAction('Super Agent守护', enable ? ('已开启（' + ivMin + ' 分钟巡检 + 安全提案自动修复）') : '已关闭', true);
     } catch (e) {
       const msg = $('#agent-msg');
-      if (msg) msg.textContent = 'DSH守护切换失败：' + e.message;
-      agentLogAction('DSH守护', '失败：' + e.message, false);
+      if (msg) msg.textContent = 'Super Agent守护切换失败：' + e.message;
+      agentLogAction('Super Agent守护', '失败：' + e.message, false);
     } finally {
       _apBtn.disabled = false;
     }

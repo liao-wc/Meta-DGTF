@@ -3725,6 +3725,11 @@ def _dsh_guard_loop(stop_event):
         rec = _dsh_guard_load()
         if not rec.get("enabled"):
             return
+        try:
+            from dgtf_super_agent.src.guard import tick as _sa_guard_tick
+            _sa_guard_tick(Path(__file__).resolve().parent.parent)
+        except Exception:
+            pass
         busy = False
         try:
             items = _dsh_current_rpc("session/list", {"_request": {}}).get("items") or []
@@ -3941,6 +3946,14 @@ def _dsh_guard_status():
     except Exception:
         rec["next_due_at"] = None
         rec["seconds_to_next"] = None
+    try:
+        from dgtf_super_agent.src.guard import status as _sa_guard_status
+        rec["super_agent_guard"] = _sa_guard_status(
+            Path(__file__).resolve().parent.parent)
+        rec["owner"] = "super_agent"
+        rec["label"] = "Super Agent 守护"
+    except Exception:
+        rec["super_agent_guard"] = {}
     return rec
 
 
@@ -10308,6 +10321,15 @@ class Handler(BaseHTTPRequestHandler):
                                "options": _dsh_config_options()})
         if p == "/api/dsh/guard":
             return self._json(_dsh_guard_status())
+        if p == "/api/super_agent/guard":
+            try:
+                from dgtf_super_agent.src.guard import (
+                    status as _sg_status, tick as _sg_tick)
+                _root = Path(__file__).resolve().parent.parent
+                _sg_tick(_root)
+                return self._json(_sg_status(_root))
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/dsh/current/events":
             try:
                 _since = int((q.get("since") or ["0"])[0] or 0)
@@ -11158,6 +11180,14 @@ class Handler(BaseHTTPRequestHandler):
                             raise RuntimeError("DSH 当前会话在超时内没有返回")
                         if any(_mk in _last for _mk in
                                ("MALFORMED_RESPONSE", "tool input is invalid JSON")):
+                            try:
+                                from dgtf_super_agent.src.guard import (
+                                    observe_error as _sg_obs2)
+                                _sg_obs2(Path(__file__).resolve().parent.parent,
+                                         "malformed_response", _last,
+                                         source="dsh_current")
+                            except Exception:
+                                pass
                             raise RuntimeError("DSH 模型工具调用 JSON 无效："
                                                + _last[:300])
                         for _i in range(0, len(_last), 12):
@@ -12476,6 +12506,18 @@ class Handler(BaseHTTPRequestHandler):
                     except Exception:
                         pass
             return self._json({"ok": True, "cancelled": n})
+        if p == "/api/super_agent/guard/error":
+            try:
+                from dgtf_super_agent.src.guard import observe_error as _sg_obs
+                data = self._read_json()
+                _rec = _sg_obs(
+                    Path(__file__).resolve().parent.parent,
+                    str(data.get("kind") or "error"),
+                    str(data.get("detail") or ""),
+                    source=str(data.get("source") or "api"))
+                return self._json({"ok": True, "event": _rec})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/dsh/takeover":
             data = self._read_json()
             return self._json({"ok": True, "takeover": _dsh_takeover_save(data)})

@@ -14,3 +14,4 @@
 - 日常只提交代码，不每版发布
 - 不自动 git push
 - App 状态条显示当前版本 v2.10.60
+- Super Agent 接管 DSH 守护：统一守护 App/DSH 状态，MALFORMED_RESPONSE 自动记录并标记重试

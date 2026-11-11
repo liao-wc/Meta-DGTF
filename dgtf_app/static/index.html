@@ -330,10 +330,10 @@
     <section id="view-agent" class="panel sheet-page">
       <div class="searchbar tight agent-toolbar">
         <button id="agent-refresh" class="ghost" data-tip="刷新 Agent 面板全部库：队列/结果/知识/DSH会话/DSH产物/提案/运行/V2/审计/资料库/联网库">刷新全部库</button>
-        <button id="dsh-config-btn" class="ghost" data-tip="DSH 功能配置：模型 / 推理强度 / 联网 / 权限 / DSH守护巡检间隔，与 Harness 对话框配置项对应">DSH 配置</button>
+        <button id="dsh-config-btn" class="ghost" data-tip="DSH 功能配置：模型 / 推理强度 / 联网 / 权限 / Super Agent 守护巡检间隔，与 Harness 对话框配置项对应">DSH 配置</button>
         <button id="dgtf-agent-config-btn" class="ghost" data-tip="Super Agent 配置：dry/v2main、权限、步数、会话、token/墙钟上限；在输入框旁按钮运行，结果直接展开在对话页">Super Agent 配置</button>
         <button id="agent-auto" class="ghost" data-tip="交由当前 DeepSeek Harness 对话执行：自动流程闭环 + 安全提案自动修复（Agent 面板不再提供输入框）">DSH 接管：闭环 + 修复</button>
-        <button id="agent-autopilot-btn" class="ghost" data-tip="DSH守护：开关交由当前 DeepSeek Harness 对话执行，不在 app 内起本地守护进程">DSH守护：关</button>
+        <button id="agent-autopilot-btn" class="ghost" data-tip="Super Agent 守护：由 Super Agent 接管，DSH 执行 App/DSH 自动巡检">Super Agent守护：关</button>
         <button id="agent-knowledge-btn" class="ghost" data-tip="统一知识检索：检索/爬取官方权威、最新、高置信、高相关资料，并在 DSH 会话中展示过程">知识检索</button>
         <span class="search-wrap">
           <input id="agent-kn-q" placeholder="自由查询（官方/权威/最新优先；留空=前沿刷新）" autocomplete="off">
@@ -377,7 +377,7 @@
         <input id="dsh-guard-interval" class="pill dsh-sel" type="number" min="1" max="1440" step="1"
                value="10" data-tip="DSH守护自动巡检轮询间隔（分钟，1–1440；保存配置后立即生效）">
         <span class="muted">分钟/轮</span>
-        <button id="dsh-config-save" class="ghost" data-tip="保存 DSH 配置（含 DSH守护巡检间隔）">保存配置</button>
+        <button id="dsh-config-save" class="ghost" data-tip="保存 DSH 配置（含 Super Agent 守护巡检间隔）">保存配置</button>
         <span class="muted" id="dsh-config-msg"></span>
       </div>
 
