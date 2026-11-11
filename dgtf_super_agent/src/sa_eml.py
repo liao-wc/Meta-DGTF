@@ -176,8 +176,9 @@ def summary(root):
         elif r.get("status") == "failed":
             b["failed"] += 1
         for route in (r.get("routes") or ["unknown"]):
-            key = cat + "|" + str(route)
-            rb = route_stats.setdefault(key, {"category": cat, "route": str(route),
+            _base = str(route).split("/", 1)[0]
+            key = cat + "|" + _base
+            rb = route_stats.setdefault(key, {"category": cat, "route": _base,
                                               "n": 0, "done": 0})
             rb["n"] += 1
             if r.get("status") == "done":
@@ -214,10 +215,13 @@ def summary(root):
                "shadow": _d.get("shadow"), "hints": _hints[-8:]}
     except Exception as exc:
         _dg = {"ok": False, "error": str(exc), "hints": []}
-    agree_n = agree_hit = 0
+    agree_n = agree_hit = shadow_obs = 0
     for r in rows:
         rr = r.get("recommended_route")
         if not rr:
+            continue
+        if str(r.get("sa_eml_mode")) != "active":
+            shadow_obs += 1
             continue
         agree_n += 1
         _segs = set()
@@ -231,7 +235,8 @@ def summary(root):
             "promotion_candidates": promo[-10:],
             "dgtf_experience": _dg,
             "agreement": {"n": agree_n, "hit": agree_hit,
-                          "rate": round(agree_hit / max(1, agree_n), 3)},
+                          "rate": round(agree_hit / max(1, agree_n), 3),
+                          "shadow_observations": shadow_obs},
             "mode": get_mode(root), "updated": rows[-1]["at"] if rows else 0}
 
 

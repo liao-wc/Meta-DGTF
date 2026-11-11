@@ -1827,8 +1827,9 @@ async function loadDgtfAgentSaEml() {
     const ag = r.agreement || {};
     box.innerHTML = '<div>样本：' + (r.n || 0) + '（真实 ' + (r.real_n || 0)
       + '，合成 ' + (r.synthetic_n || 0) + '），模式：'
-      + esc(r.mode || 'shadow') + '，推荐一致：'
-      + (ag.hit || 0) + '/' + (ag.n || 0) + '</div>'
+      + esc(r.mode || 'shadow') + '，active 一致：'
+      + (ag.hit || 0) + '/' + (ag.n || 0)
+      + '，shadow 观察：' + (ag.shadow_observations || 0) + '</div>'
       + (rows.join('') || '') + (recs.join('') || '') + (pro.join('') || '')
       + (dgt.join('') || '');
   } catch (e) { box.textContent = '读取失败：' + e.message; }
