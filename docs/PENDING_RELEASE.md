@@ -36,3 +36,4 @@
 - 固定浏览器真实 active 样本验收
 - SA EML 灰度分类/路由白名单（API/UI）
 - 白名单真实 active 样本验收
+- 固定浏览器 active 样本累积 6/6
