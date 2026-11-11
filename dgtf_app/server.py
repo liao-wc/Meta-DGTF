@@ -9414,6 +9414,11 @@ def _goal_execute_once(force=False):
         return None
     root = Path(__file__).resolve().parent.parent
     rec = _goal_budget_now(_goal_run_state_load())
+    try:
+        from dgtf_super_agent.src.mission import list_missions as _lm_close
+        _goal_close_plan(_lm_close(Path(__file__).resolve().parent.parent, 50))
+    except Exception:
+        pass
     _max_day = int(rec.get("max_rounds_per_day") or 100)
     if int(rec.get("day_rounds") or 0) >= _max_day:
         goal["phase"] = "paused"
@@ -9495,7 +9500,7 @@ def _goal_execute_once(force=False):
         if _next_rec:
             _goal_cfg["plan_action_id"] = str(_next_rec.get("id") or "")
         row = _mc4(root, _goal_text,
-                   max_attempts=2, permission="read-only",
+                   max_attempts=1, permission="read-only",
                    max_wall=120,
                    config=_goal_cfg,
                    priority=0)
