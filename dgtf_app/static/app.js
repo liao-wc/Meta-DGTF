@@ -4610,6 +4610,7 @@ function appendSaDshEvents(evs) {
   if (appended && followBottom) body.scrollTop = body.scrollHeight;
 }
 async function loadSaDshTranscript() {
+  const _gen = window.__saViewGen || 0;
   const _panel = document.getElementById('sa-embedded-dsh');
   if (_panel) _panel.classList.add('hidden');
   if (!dgtfAgentMode) return;
@@ -4621,6 +4622,7 @@ async function loadSaDshTranscript() {
   if (goalExecTimer) return;
   try {
     const d = await api('/api/dsh/current/events?full=1&limit=80');
+    if ((window.__saViewGen || 0) !== _gen) return;
     const evs = (d && d.events) || [];
     const _ek = evs.length + ':' + (evs.length ? (evs[evs.length - 1] || {}).seq || '' : '');
     if (window.__lastDshEvKey && window.__lastDshEvKey !== _ek) {
@@ -4851,6 +4853,7 @@ function enterDgtfAgentConversation() {
 }
 
 function insertSaUserBubble(text) {
+  window.__saViewGen = (window.__saViewGen || 0) + 1;
   const body = document.getElementById("runlog-body");
   if (!body) return null;
   enterDgtfAgentConversation();
@@ -8565,6 +8568,7 @@ function newChat() {
   /* 新对话后给首屏 30 秒静默期，避免目标/会话自动切换把首屏顶掉。 */
   window.__suppressAutoConversationUntil = Date.now() + 30000;
   window.__saFirstScreenHold = true;
+  window.__saViewGen = (window.__saViewGen || 0) + 1;
   if (typeof stopGoalExecPoll === 'function') stopGoalExecPoll();
   /* ★ 新会话统一回到首屏：清空**当前视图**，但不动历史任务/DSH 会话数据。
      Meta-DGTF 与 DSH 的原对话分别保留在任务历史 / DSH 会话库里，可随时回溯。 */
