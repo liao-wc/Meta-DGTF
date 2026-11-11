@@ -361,6 +361,11 @@ def main():
                     _skill_record2(ROOT, _cur)
                 except Exception:
                     pass
+                try:
+                    from dgtf_super_agent.src.critique import record as _crit_record
+                    _crit_record(ROOT, _cur)
+                except Exception:
+                    pass
                 if (_cur.get("status") == "failed"
                         and _cur.get("sa_eml_applied")):
                     try:

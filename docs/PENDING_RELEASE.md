@@ -25,6 +25,8 @@
 - 经验技能库（成功 mission 技能蒸馏/检索）
 - 技能库 API/面板
 - 自进化技术参考文档
+- Mission 执行后 critique
+- Critique API
 
 下一小批量节点：2.10.50。
 
