@@ -5077,8 +5077,7 @@ function resolveTheme(mode) {
 function applyTheme(mode) {
   const m = (mode === 'light' || mode === 'dark') ? mode : 'system';
   const resolved = resolveTheme(m);
-  if (resolved === 'light') document.documentElement.dataset.theme = 'light';
-  else delete document.documentElement.dataset.theme;
+  document.documentElement.dataset.theme = resolved;
   try { localStorage.setItem('dgtf_theme', m); } catch (e) {}
   const btn = document.getElementById('theme-toggle');
   if (btn) {

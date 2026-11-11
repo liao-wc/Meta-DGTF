@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.77-release">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.77-release">
-<link rel="stylesheet" href="/static/style.css?v=2.10.77-release">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.77-ux1">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.77-ux1">
+<link rel="stylesheet" href="/static/style.css?v=2.10.77-ux1">
 </head>
 <body class="stage-empty">
-<script>try{var _tm=localStorage.getItem('dgtf_theme')||'system';var _lt=(_tm==='light')||(_tm==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches);if(_lt)document.documentElement.dataset.theme='light';}catch(e){}</script>
+<script>try{var _tm=localStorage.getItem('dgtf_theme')||'system';var _lt=(_tm==='light')||(_tm==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches);document.documentElement.dataset.theme=_lt?'light':'dark';}catch(e){}</script>
 <div id="app-live-status" style="position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9999;font-size:11px;color:var(--t3);background:rgba(20,20,24,.72);border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:4px 12px;pointer-events:none;white-space:nowrap">Super Agent 状态：载入中…</div>
 
 <!-- 左上角三个按钮：抽屉（面板）/ 搜索对话产物 / 开启新对话
@@ -915,6 +915,6 @@
 
 
 
-<script src="/static/app.js?v=2.10.77-release"></script>
+<script src="/static/app.js?v=2.10.77-ux1"></script>
 </body>
 </html>
