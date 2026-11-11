@@ -29,7 +29,8 @@ _NOISE = {"claim", "verify", "replan", "sa_eml_hint",
 _NOISE = {"claim", "verify", "replan", "sa_eml_hint",
           "sa_eml_apply", "sa_eml_failure_warn",
           "sa_eml_autorollback", "learning_adjust", "preempted",
-          "skill_hint", "critique_hint"}
+          "skill_hint", "critique_hint", "improvement_hint",
+          "route", "auto_improve_queued", "sa_eml_skip"}
 
 
 def _clean_steps(steps):

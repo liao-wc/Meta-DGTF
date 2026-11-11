@@ -57,6 +57,15 @@ def screenshot(path=""):
     return call("/screenshot", {"path": path})
 
 
+def return_first_screen():
+    """Reload the App and land on the first screen; never leave a test view open."""
+    exec_js("location.href=location.protocol+'//'+location.host"
+            "+location.pathname+location.search;")
+    time.sleep(5)
+    r = exec_js("return !!document.querySelector('#question');")
+    return bool(r.get("result"))
+
+
 def navigate(url):
     return call("/navigate", {"url": url})
 

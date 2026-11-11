@@ -5,7 +5,7 @@ import time
 from pathlib import Path
 
 from ensure_live_browser import ensure
-from live_browser import click, exec_js, screenshot
+from live_browser import click, exec_js, screenshot, return_first_screen
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = {"ok": False, "ts": time.strftime("%Y-%m-%dT%H:%M:%S"), "steps": []}
@@ -93,6 +93,7 @@ for _ in range(60):
 mark("ui_mission", ("1000 + 1000 = 2000" in first), first[:300])
 
 mark("screenshot", (screenshot(str(ROOT / "docs" / "live_app_acceptance_20261111.png")) or {}).get("ok"))
+mark("first_screen", return_first_screen())
 OUT["ok"] = all(s["ok"] for s in OUT["steps"])
 (ROOT / "docs" / "live_app_acceptance_full.json").write_text(
     json.dumps(OUT, ensure_ascii=False, indent=1), encoding="utf-8")

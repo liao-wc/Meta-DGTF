@@ -89,3 +89,5 @@
 - App DSH 接管区新增“载入当前 DSH 对话（实时）”按钮
 - /api/agent/missions 检测 queued 自动拉起 mission worker（实机验证）
 - 实机自主 mission 全链路：queued→worker→done steps=7（mission-366fae2f）
+- 技能库清洗 improvement_hint/route 等控制步骤（35→26）
+- 验收脚本结束自动回到 App 首屏（return_first_screen）

@@ -5,7 +5,7 @@ import time
 from pathlib import Path
 
 from ensure_live_browser import ensure
-from live_browser import click, exec_js, screenshot, status
+from live_browser import click, exec_js, screenshot, status, return_first_screen
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = {"ok": False, "ts": time.strftime("%Y-%m-%dT%H:%M:%S"),
@@ -83,7 +83,8 @@ if st.get("ok"):
     shot = screenshot(str(ROOT / "docs" / "live_fixed_browser_20261111.png"))
     mark("screenshot", shot.get("ok"), shot.get("path"))
     OUT["ok"] = all(s["ok"] for s in OUT["steps"])
-    mark("ready", True, "fixed browser left open")
+    mark("first_screen", return_first_screen())
+    mark("ready", True, "fixed browser left open on first screen")
 
 (ROOT / "docs" / "live_fixed_browser_status.json").write_text(
     json.dumps(OUT, ensure_ascii=False, indent=1), encoding="utf-8")
