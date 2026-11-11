@@ -8758,6 +8758,17 @@ async function chooseSaEntrySession() {
   return main || child || null;
 }
 
+
+async function choosePrioritySession() {
+  const main = String(window.__mainSaSession || "");
+  let child = String(window.__childSaSession || "");
+  if (!child) child = await saIdleChildSession();
+  const running = await saRunningSet();
+  if (main && !running.has(main)) return {sid: main, kind: "main"};
+  if (child && !running.has(child)) return {sid: child, kind: "child"};
+  return null; // 主/子都在运行或不存在 → 新建
+}
+
 function finishSaConversationHome() {
   const sid = String(window.__saCurrentSid || "");
   if (sid && sid !== window.__mainSaSession) window.__childSaSession = sid;
@@ -8845,8 +8856,20 @@ async function newChat() {
   centerHomeHero();
   setTimeout(centerHomeHero, 30);
   setTimeout(centerHomeHero, 160);
+  if (wasSa) {
+    // 进入优先级：主会话空闲 → 子会话空闲 → 才创建新会话。
+    const _pick = await choosePrioritySession();
+    if (_pick) {
+      window.__saFirstScreenHold = false;
+      const _lbl = _pick.kind === 'main' ? '主会话（实时）' : '子会话（实时）';
+      await switchSaSessionLive(_pick.sid, _pick.kind, _lbl);
+      try { loadSaHistoryOptions(); } catch (_) {}
+      try { loadDshChats(); } catch (_) {}
+      return;
+    }
+  }
   if (wasDsh || wasSa) {
-    // 单一会话真相：新对话强制创建并切换一个新的 DSH 会话，不再做主/子优先级选择。
+    // 主/子都不可用：新建会话并注册到项目工作区。
     newDshCurrentConversation('新对话', {silent: true, newSession: true,
                                          forceNew: true}).then(function (r) {
       if (window.__newChatToken !== _ncToken) return;
