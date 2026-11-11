@@ -121,18 +121,40 @@ class TestCacheCorrectness(unittest.TestCase):
         old = dict(llm_mod._BUDGET_STATE)
         try:
             llm_mod._BUDGET_STATE.update({"day": "", "remote": 0, "total": 0})
+            ledger = (Path(tempfile.mkdtemp()) / "dgtf_memory"
+                      / "cache" / "llm_budget.json")
             with mock.patch.dict(os.environ, {
                     "DEEPSEEK_API_KEY": "test-key",
-                    "DGTF_REMOTE_DAILY_LIMIT": "1"}), \
+                    "DGTF_REMOTE_DAILY_LIMIT": "1",
+                    "DGTF_BUDGET_PERSIST": "1",
+                    "DGTF_BUDGET_LEDGER": str(ledger)}), \
                     mock.patch("urllib.request.urlopen", return_value=R()):
                 c = llm_mod.OpenAICompatibleClient(
                     base_url="https://api.deepseek.com/v1")
                 c.chat([{"role": "user", "content": "x"}])
                 with self.assertRaises(RuntimeError):
                     c.chat([{"role": "user", "content": "y"}])
+                self.assertTrue(ledger.exists())
         finally:
             llm_mod._BUDGET_STATE.clear()
             llm_mod._BUDGET_STATE.update(old)
+
+class TestToolCache(unittest.TestCase):
+    def test_read_file_cache_and_invalidation(self):
+        from dgtf_super_agent.src.autonomous import WorkspaceTools
+        root = Path(tempfile.mkdtemp())
+        (root / "a.txt").write_text("hello", encoding="utf-8")
+        tools = WorkspaceTools(root, permission="workspace-write")
+        a = tools.call("read_file", {"path": "a.txt"})
+        b = tools.call("read_file", {"path": "a.txt"})
+        self.assertEqual(a["output"], "hello")
+        self.assertEqual(b["output"], "hello")
+        self.assertEqual(tools.calls, 1)
+        self.assertEqual(tools.tool_cache_hits, 1)
+        tools.call("write_file", {"path": "b.txt", "content": "x"})
+        tools.call("read_file", {"path": "a.txt"})
+        self.assertEqual(tools.calls, 3)
+
 
 
 

@@ -17,6 +17,7 @@ import re
 import subprocess
 import sys
 import threading
+import copy
 import time
 import urllib.request
 from pathlib import Path
@@ -387,6 +388,9 @@ class WorkspaceTools:
         self.shell_jobs = {}
         self.shells = {}
         self.calls = 0
+        self._tool_cache = {}
+        self.tool_cache_hits = 0
+        self.tool_cache_misses = 0
 
     def _ask(self, tool, args):
         if self.permission != "approval":
@@ -832,7 +836,41 @@ class WorkspaceTools:
             specs = [s for s in specs
                      if str((s.get("function") or {}).get("name") or "") not in deny]
         return specs
+    _TOOL_CACHEABLE = {"read_file", "list_files", "find_files", "search_text"}
+
+    def _tool_cache_key(self, name, args):
+        raw = json.dumps(args or {}, ensure_ascii=False, sort_keys=True)
+        key = name + "|" + raw
+        if name == "read_file":
+            try:
+                p = self._safe((args or {}).get("path") or "")
+                st = p.stat()
+                key += "|%s|%s" % (int(st.st_mtime_ns), int(st.st_size))
+            except Exception:
+                pass
+        return key
+
     def call(self, name: str, args: dict) -> dict:
+        args = args or {}
+        if name not in self._TOOL_CACHEABLE:
+            # 写/命令/外部工具可能改变工作区，直接清掉只读缓存。
+            self._tool_cache.clear()
+            return self._call_impl(name, args)
+        key = self._tool_cache_key(name, args)
+        hit = self._tool_cache.get(key)
+        if hit is not None:
+            self.tool_cache_hits += 1
+            return copy.deepcopy(hit)
+        self.tool_cache_misses += 1
+        res = self._call_impl(name, args)
+        if isinstance(res, dict) and res.get("ok"):
+            if len(self._tool_cache) >= 200:
+                for k in list(self._tool_cache)[:40]:
+                    self._tool_cache.pop(k, None)
+            self._tool_cache[key] = copy.deepcopy(res)
+        return res
+
+    def _call_impl(self, name: str, args: dict) -> dict:
         self.calls += 1
         args = args or {}
         try:
@@ -3133,6 +3171,8 @@ class AutonomousPhaseExecutor:
                           data={"phase": phase, "tool_calls": self.tools.calls,
                                 "cache_hit_tokens": cache_hit,
                                 "cache_miss_tokens": cache_miss,
+                                "tool_cache_hits": self.tools.tool_cache_hits,
+                                "tool_cache_misses": self.tools.tool_cache_misses,
                                 "write_verified": bool(self.write_state.get("verified"))})
 
 

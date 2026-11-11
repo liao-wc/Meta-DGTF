@@ -20,19 +20,89 @@ def _today():
 
 
 def budget_stats():
+    remote_limit, total_limit = _budget_limits()
+    data = _ledger_read() if (remote_limit or total_limit) else {}
+    if str(data.get("day") or "") == _today() and data:
+        return {"day": data.get("day"), "remote_calls": int(data.get("remote") or 0),
+                "total_calls": int(data.get("total") or 0),
+                "remote_daily_limit": remote_limit,
+                "llm_daily_limit": total_limit, "source": "ledger"}
     return {"day": _BUDGET_STATE["day"],
             "remote_calls": _BUDGET_STATE["remote"],
             "total_calls": _BUDGET_STATE["total"],
-            "remote_daily_limit": int(os.getenv("DGTF_REMOTE_DAILY_LIMIT", "0") or 0),
-            "llm_daily_limit": int(os.getenv("DGTF_LLM_DAILY_LIMIT", "0") or 0)}
+            "remote_daily_limit": remote_limit,
+            "llm_daily_limit": total_limit, "source": "memory"}
 
+
+
+def _budget_ledger_path():
+    from pathlib import Path
+    override = str(os.getenv("DGTF_BUDGET_LEDGER", "") or "").strip()
+    if override:
+        return Path(override)
+    return Path(__file__).resolve().parents[2] / "dgtf_memory" / "cache" / "llm_budget.json"
+
+
+def _budget_limits():
+    return (int(os.getenv("DGTF_REMOTE_DAILY_LIMIT", "0") or 0),
+            int(os.getenv("DGTF_LLM_DAILY_LIMIT", "0") or 0))
+
+
+def _ledger_read():
+    import json as _json
+    try:
+        p = _budget_ledger_path()
+        if not p.is_file():
+            return {}
+        d = _json.loads(p.read_text(encoding="utf-8"))
+        return d if isinstance(d, dict) else {}
+    except Exception:
+        return {}
+
+
+def _ledger_write(data):
+    import json as _json
+    try:
+        p = _budget_ledger_path()
+        p.parent.mkdir(parents=True, exist_ok=True)
+        tmp = p.with_suffix(p.suffix + ".tmp")
+        tmp.write_text(_json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        tmp.replace(p)
+    except Exception:
+        pass
 
 def _budget_reserve(remote):
     day = _today()
+    remote_limit, total_limit = _budget_limits()
+    # 有预算上限时使用跨进程持久账本；否则只在内存计数，避免每次调用写盘。
+    if (remote_limit or total_limit) and str(os.getenv(
+            "DGTF_BUDGET_PERSIST", "1")).lower() not in ("0", "false", "off", "no"):
+        try:
+            from .cost_optimizer import key_lock
+            root = _budget_ledger_path().parents[2]
+            with key_lock(root, "llm_budget", timeout=10):
+                data = _ledger_read()
+                if str(data.get("day") or "") != day:
+                    data = {"day": day, "remote": 0, "total": 0}
+                total = int(data.get("total") or 0)
+                remote_n = int(data.get("remote") or 0)
+                if total_limit and total >= total_limit:
+                    raise RuntimeError("llm_daily_budget_exceeded")
+                if remote and remote_limit and remote_n >= remote_limit:
+                    raise RuntimeError("remote_daily_budget_exceeded")
+                data["total"] = total + 1
+                data["remote"] = remote_n + (1 if remote else 0)
+                _ledger_write(data)
+                _BUDGET_STATE.update({"day": day,
+                                      "remote": int(data["remote"]),
+                                      "total": int(data["total"])})
+                return
+        except RuntimeError:
+            raise
+        except Exception:
+            pass
     if _BUDGET_STATE["day"] != day:
         _BUDGET_STATE.update({"day": day, "remote": 0, "total": 0})
-    remote_limit = int(os.getenv("DGTF_REMOTE_DAILY_LIMIT", "0") or 0)
-    total_limit = int(os.getenv("DGTF_LLM_DAILY_LIMIT", "0") or 0)
     if total_limit and _BUDGET_STATE["total"] >= total_limit:
         raise RuntimeError("llm_daily_budget_exceeded")
     if remote and remote_limit and _BUDGET_STATE["remote"] >= remote_limit:
