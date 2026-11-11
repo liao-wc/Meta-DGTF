@@ -9156,6 +9156,11 @@ def _super_agent_guard_loop():
         except Exception:
             pass
         try:
+            from dgtf_super_agent.src.sa_eml import auto_mode as _sa_auto
+            _sa_auto(Path(__file__).resolve().parent.parent)
+        except Exception:
+            pass
+        try:
             _super_guard_watch()
         except Exception:
             pass

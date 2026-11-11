@@ -274,6 +274,34 @@ def summary(root):
             "mode": get_mode(root), "updated": rows[-1]["at"] if rows else 0}
 
 
+def auto_mode(root):
+    """Conservative automatic promotion/demotion of active routing."""
+    import json as _j
+    mode = get_mode(root)
+    if mode == "active":
+        try:
+            d = _j.loads(mode_path(root).read_text(encoding="utf-8"))
+            if int(d.get("failures") or 0) >= 2:
+                set_mode(root, "shadow")
+                return "shadow"
+        except Exception:
+            pass
+        return mode
+    try:
+        s = summary(root)
+        a = s.get("agreement") or {}
+        n = int(a.get("n") or 0)
+        rn = int(a.get("recent_n") or 0)
+        rr = float(a.get("recent_rate") or 0)
+        rate = float(a.get("rate") or 0)
+        if n >= 20 and rn >= 10 and rr >= 0.8 and rate >= 0.7:
+            set_mode(root, "active")
+            return "active"
+    except Exception:
+        pass
+    return mode
+
+
 def recommend(root, goal):
     from .self_learning import category as _cat
     cat = _cat(goal)
