@@ -9,6 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "http://127.0.0.1:9223"
+PIDFILE = ROOT / "docs" / "live_browser_server.pid"
 
 
 def status():
@@ -49,47 +50,104 @@ def focus():
         return {"ok": False, "error": str(exc)}
 
 
-def ensure():
-    focus()
-    st = status()
-    if not (st and st.get("ok")):
-        pf = ROOT / "docs" / "live_browser_server.pid"
-        try:
-            pid = int(pf.read_text(encoding="utf-8").strip() or 0)
-            if pid:
-                import os as _os
-                try:
-                    _os.kill(pid, 9)
-                except Exception:
-                    pass
-        except Exception:
-            pass
-        try:
-            pf.unlink()
-        except Exception:
-            pass
-    if st and st.get("ok"):
-        try:
-            data = json.dumps({}).encode("utf-8")
-            req = urllib.request.Request(
-                "http://127.0.0.1:9223/maximize", data=data,
-                headers={"Content-Type": "application/json"}, method="POST")
-            urllib.request.urlopen(req, timeout=5).read()
-        except Exception:
-            pass
-    if st and st.get("ok"):
-        return {"ok": True, "running": True, "status": st, "restarted": False}
+def _pid_alive(pid):
+    try:
+        out = subprocess.check_output(
+            ["tasklist", "/FI", "PID eq %d" % int(pid), "/FO", "CSV"],
+            stderr=subprocess.DEVNULL, timeout=10)
+        return str(pid).encode() in out
+    except Exception:
+        return False
+
+
+def _kill_pid(pid):
+    try:
+        subprocess.run(["taskkill", "/F", "/PID", str(int(pid))],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                       timeout=10)
+    except Exception:
+        pass
+
+
+def _port_pids():
+    pids = set()
+    try:
+        out = subprocess.check_output(["netstat", "-ano", "-p", "tcp"],
+                                      stderr=subprocess.DEVNULL, timeout=15)
+        for line in out.decode("utf-8", "replace").splitlines():
+            if ":9223 " in line and "LISTENING" in line.upper():
+                parts = line.split()
+                if parts:
+                    try:
+                        pids.add(int(parts[-1]))
+                    except Exception:
+                        pass
+    except Exception:
+        pass
+    return pids
+
+
+def _cleanup_stale():
+    pids = set(_port_pids())
+    try:
+        pids.add(int(PIDFILE.read_text(encoding="utf-8").strip() or 0))
+    except Exception:
+        pass
+    for pid in pids:
+        if pid and pid != __import__("os").getpid():
+            _kill_pid(pid)
+    try:
+        PIDFILE.unlink()
+    except Exception:
+        pass
+    deadline = time.time() + 6
+    while time.time() < deadline and _port_pids():
+        time.sleep(0.5)
+
+
+def _launch_and_wait():
     p = subprocess.Popen(
         [sys.executable, str(ROOT / "scripts" / "live_browser_server.py")],
         cwd=str(ROOT), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         creationflags=(0x00000008 if sys.platform.startswith("win") else 0))
-    for _ in range(40):
+    for _ in range(50):
         time.sleep(0.5)
         st = status()
         if st and st.get("ok"):
+            return p, st
+        if p.poll() is not None:
+            break
+    return p, None
+
+
+def _maximize():
+    try:
+        data = json.dumps({}).encode("utf-8")
+        req = urllib.request.Request(
+            BASE + "/maximize", data=data,
+            headers={"Content-Type": "application/json"}, method="POST")
+        urllib.request.urlopen(req, timeout=5).read()
+    except Exception:
+        pass
+
+
+def ensure():
+    focus()
+    st = status()
+    if st and st.get("ok"):
+        _maximize()
+        return {"ok": True, "running": True, "status": st, "restarted": False}
+    _cleanup_stale()
+    last_pid = None
+    for _ in range(2):
+        p, st = _launch_and_wait()
+        last_pid = p.pid
+        if st and st.get("ok"):
+            _maximize()
             return {"ok": True, "running": True, "pid": p.pid,
                     "status": st, "restarted": True}
-    return {"ok": False, "running": False, "pid": p.pid}
+        _cleanup_stale()
+    return {"ok": False, "running": False, "pid": last_pid}
 
 
 if __name__ == "__main__":
