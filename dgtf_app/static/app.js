@@ -8726,7 +8726,7 @@ function openSheet(key) {
   if (key === 'dash-stats') loadDash();
   /* 大库按需加载 + 页面级短缓存：30s 内重进直接复用 DOM，
      不再每次进页面都把 15 个接口重读一遍；过期后才后台刷新。 */
-  if (key === 'view-lib' && _pageNeedsLoad('view-lib', 30000)) loadLib();
+  if (key === 'view-lib' && _pageNeedsLoad('view-lib', 30000)) { loadLib(); loadFacets(); }
   if (key === 'view-local' && _pageNeedsLoad('view-local', 30000)) loadLocal();
   if (key === 'view-web' && _pageNeedsLoad('view-web', 30000)) loadWeb();
   if (key === 'view-signoff' && _pageNeedsLoad('view-signoff', 30000)) loadSignoff();
@@ -11163,19 +11163,14 @@ initDgtfAgentConfig();
   setInterval(refreshV2Panel, 10000);
   loadActivity();
   setInterval(() => { if (document.visibilityState !== 'hidden') loadConfig(); }, 30000);
-  loadFacets();
-  loadExistingTasks();
-  loadDash();
-  /* 历史会话下拉预热：init 内直接拉一次（后台标签的 setTimeout 会被节流）。 */
-  try { loadSaHistoryOptions(); } catch (_) {}
-  try { loadDshChats(); } catch (_) {}
+  /* 首屏不做重库预热：历史/产物/看板/任务列表改为打开对应面板或点击时加载。 */
+  setTimeout(function () { try { loadExistingTasks(); } catch (_) {} }, 1500);
   /* ★ R44：读数台**实时更新** —— 5 秒一轮，且只在「读数台」这一页可见、页面不在后台时拉。
      接口侧不用怕：`dashboard.scan()` 有**目录签名缓存**，余额自带 **15s 缓存** ⇒ 不会打爆。 */
   setInterval(() => {
     const p = $('#dash-stats');
     if (p && p.classList.contains('active') && document.visibilityState !== 'hidden') loadDash();
   }, 30000);
-  loadChats();
 
   paintWelcome();                    // ★ R40：首屏欢迎语按时段写一次
   refreshHotTopics();                // ★ DSH Agent 追踪分析热门领域

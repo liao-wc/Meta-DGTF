@@ -6701,21 +6701,32 @@ def _app_health_cached():
 
 
 _SIDEBAR_CACHE = {"t": 0.0, "val": None}
-_SIDEBAR_OUT = {"t": 0.0, "val": None}
+_SIDEBAR_OUT = {"t": 0.0, "val": None, "busy": False}
 
 
-def _sidebar_outputs_cached():
+def _sidebar_outputs_scan_worker():
     import time as _t
-    now = _t.time()
-    if _SIDEBAR_OUT["val"] is not None and now - float(_SIDEBAR_OUT["t"] or 0) < 60:
-        return _SIDEBAR_OUT["val"]
     try:
         val = oi.stats()
         _SIDEBAR_OUT["val"] = val
-        _SIDEBAR_OUT["t"] = now
-        return val
+        _SIDEBAR_OUT["t"] = _t.time()
     except Exception:
-        return _SIDEBAR_OUT["val"] or {"count": 0, "total_mb": 0, "loading": True}
+        pass
+    finally:
+        _SIDEBAR_OUT["busy"] = False
+
+
+def _sidebar_outputs_cached():
+    """侧栏产物计数：绝不阻塞页面加载；冷启动先返回占位，后台扫描。"""
+    import time as _t
+    import threading as _thr
+    now = _t.time()
+    if _SIDEBAR_OUT["val"] is not None and now - float(_SIDEBAR_OUT["t"] or 0) < 60:
+        return _SIDEBAR_OUT["val"]
+    if not _SIDEBAR_OUT.get("busy"):
+        _SIDEBAR_OUT["busy"] = True
+        _thr.Thread(target=_sidebar_outputs_scan_worker, daemon=True).start()
+    return _SIDEBAR_OUT["val"] or {"count": 0, "total_mb": 0, "loading": True}
 
 
 # ══ 本地链路守护（8772 推理服务 + 8773 OpenAI 适配层）═════════════════════
