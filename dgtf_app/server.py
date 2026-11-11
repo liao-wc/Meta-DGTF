@@ -9135,6 +9135,10 @@ def _super_agent_guard_loop():
         except Exception:
             pass
         try:
+            _goal_execute_once()
+        except Exception:
+            pass
+        try:
             _super_guard_watch()
         except Exception:
             pass
@@ -9193,6 +9197,69 @@ def _sa_goal_auto_resume(guard_state=None):
     rec.pop("paused_reason", None)
     _sa_goal_save(rec)
     return rec
+
+
+def _goal_run_state_path():
+    d = Path(__file__).resolve().parent.parent / "dgtf_memory"
+    d.mkdir(parents=True, exist_ok=True)
+    return d / "super_agent_goal_run.json"
+
+
+def _goal_run_state_load():
+    import json as _j
+    try:
+        return _j.loads(_goal_run_state_path().read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def _goal_run_state_save(rec):
+    import json as _j
+    try:
+        _goal_run_state_path().write_text(
+            _j.dumps(rec, ensure_ascii=False, indent=1), encoding="utf-8")
+    except Exception:
+        pass
+
+
+def _goal_execute_once(force=False):
+    """Queue one autonomous Super Agent mission for the active goal."""
+    import time as _t
+    goal = _sa_goal_load()
+    if str(goal.get("phase") or "") != "active":
+        return None
+    objective = str(goal.get("objective") or "").strip()
+    if not objective:
+        return None
+    root = Path(__file__).resolve().parent.parent
+    rec = _goal_run_state_load()
+    if (not force and float(rec.get("last_at") or 0) + 120 > _t.time()):
+        return None
+    try:
+        from dgtf_super_agent.src.mission import (
+            list_missions as _lm4, create as _mc4)
+        for m in _lm4(root, 50):
+            if (str((m.get("config") or {}).get("source") or "") == "goal"
+                    and m.get("status") in ("queued", "running")):
+                return None
+        row = _mc4(root, "继续执行当前目标：\n" + objective,
+                   max_attempts=3, permission="workspace-write",
+                   max_wall=300,
+                   config={"source": "goal", "adaptive_retry": False},
+                   priority=0)
+        rec["last_at"] = _t.time()
+        rec["last_id"] = row.get("id")
+        rec["runs"] = int(rec.get("runs") or 0) + 1
+        _goal_run_state_save(rec)
+        try:
+            from agent_console import ensure_mission_worker as _emw3
+            for _slot3 in range(2):
+                _emw3(_slot3)
+        except Exception:
+            pass
+        return row
+    except Exception:
+        return None
 
 
 def _startup_self_check_mission():
@@ -12943,7 +13010,18 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(_dsh_guard_set(data))
         if p == "/api/agent/goal":
             data = self._read_json() or {}
-            return self._json({"ok": True, "goal": _sa_goal_save(data)})
+            _saved = _sa_goal_save(data)
+            try:
+                _goal_execute_once()
+            except Exception:
+                pass
+            return self._json({"ok": True, "goal": _saved})
+        if p == "/api/agent/goal/execute":
+            try:
+                _row = _goal_execute_once(force=True)
+                return self._json({"ok": bool(_row), "mission": _row})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/dsh/takeover":
             try:
                 import os as _os

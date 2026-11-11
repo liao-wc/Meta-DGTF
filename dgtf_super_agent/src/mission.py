@@ -37,13 +37,24 @@ def _save(root, row):
     tmp.write_text(json.dumps(row, ensure_ascii=False, indent=1),
                    encoding="utf-8")
     last = None
-    for _i in range(20):
+    for _i in range(60):
         try:
             _os.replace(str(tmp), str(p))
             return
         except Exception as exc:
             last = exc
-            _time.sleep(0.05)
+            _time.sleep(0.1)
+    # Concurrent reader/RAG index can briefly lock the target; fall back
+    # to an in-place write so mission state is never lost.
+    try:
+        p.write_text(tmp.read_text(encoding="utf-8"), encoding="utf-8")
+        try:
+            tmp.unlink()
+        except Exception:
+            pass
+        return
+    except Exception:
+        pass
     try:
         tmp.unlink()
     except Exception:
