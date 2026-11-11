@@ -12,7 +12,7 @@
    "status": "done",
    "ok": true,
    "answer": "我是 Meta-DGTF Super Agent。当前后端是 dgtf_super_agent 统一路由内核：四层状态机、四层池/总池、层内检索、三通道记忆、长期记忆、自反馈学习，以及 DGTF 引擎运行中复用。",
-   "wall_s": 0.03
+   "wall_s": 0.04
   },
   {
    "name": "arithmetic",
@@ -21,7 +21,7 @@
    "status": "done",
    "ok": true,
    "answer": "1 + 1 = 2",
-   "wall_s": 0.12
+   "wall_s": 0.17
   },
   {
    "name": "workspace",
@@ -30,7 +30,7 @@
    "status": "done",
    "ok": true,
    "answer": "收束：共 5 个顶层文件。\n工作区文件：\nCHANGELOG.md\nCODE_OF_CONDUCT.md\nCONTRIBUTING.md\nPROJECT_LAYOUT.md\nPROJECT_MAP.md\nREADME.md\nSECURITY.md\nTHIRD_PARTY_NOTICES.md\ndgtf_config.yaml\nfast_gate.py\nrequirements-local-model.txt\nrequirements-ui.txt\nrequirements.txt\nsmoke_test.py\n_audit_tmp/_ab_review.py",
-   "wall_s": 0.07
+   "wall_s": 0.1
   },
   {
    "name": "local_qa",
@@ -39,8 +39,8 @@
    "status": "done",
    "ok": true,
    "answer": "巴黎",
-   "wall_s": 0.28
+   "wall_s": 0.3
   }
  ],
- "ts": "2026-11-11T09:12:50"
+ "ts": "2026-11-11T09:32:46"
 }
