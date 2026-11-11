@@ -134,6 +134,12 @@ def main():
         out = ROOT / "runs" / "v2main" / "missions" / mid
         out.mkdir(parents=True, exist_ok=True)
         _sa_pref = ""
+        try:
+            _cfg_exec = str((row.get("config") or {}).get("executor") or "")
+            if _cfg_exec in ("answer", "answer_remote", "answer_local"):
+                _sa_pref = "answer_remote" if _cfg_exec == "answer" else _cfg_exec
+        except Exception:
+            _cfg_exec = ""
         _hints = []
         try:
             from dgtf_super_agent.src.sa_eml import (recommend as _sa_rec,
@@ -234,7 +240,9 @@ def main():
                     remote_base_url="https://api.deepseek.com/v1",
                     remote_model="deepseek-chat",
                     remote_key_env="DEEPSEEK_API_KEY",
-                    preferred_executor=_sa_pref, hints=_hints)
+                    preferred_executor=_sa_pref, hints=_hints,
+                    force_answer=bool((row.get("config") or {}).get("executor")
+                                      == "answer"))
                 _route = "/".join(_snap.get("route_path") or [])
                 _ans = str(_snap.get("answer") or "")
                 _tools = [e.get("tool") for e in _ev

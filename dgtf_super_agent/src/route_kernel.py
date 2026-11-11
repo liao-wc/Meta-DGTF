@@ -1199,7 +1199,8 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                      remote_model="", remote_key_env="DEEPSEEK_API_KEY",
                      autonomy_enabled=True, prefer_dsh=False,
                      dsh_available=False, auto_retry=True,
-                     preferred_executor="", hints=None):
+                     preferred_executor="", hints=None,
+                     force_answer=False):
     """Run a route inside mate_dgtf_super_agent.
 
     Routes:
@@ -1210,6 +1211,21 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
     hints = list(hints or [])
     if hints:
         emit({"type": "hints", "items": hints})
+    if force_answer:
+        _prov = "remote" if (remote_enabled
+                             and os.getenv(str(remote_key_env
+                                                or "DEEPSEEK_API_KEY"))) else "local"
+        _snap = AnswerPolicy(
+            task, root, out_dir, emit, max_tokens=max(512, int(max_tokens or 1024)),
+            max_wall=max_wall, llm_base_url=llm_base_url,
+            llm_model=llm_model, provider=_prov,
+            remote_base_url=remote_base_url, remote_model=remote_model,
+            remote_key_env=remote_key_env).run()
+        _snap["route_path"] = ["answer", _prov, "forced"]
+        _snap["forced_answer"] = True
+        return _finalize_feedback(_snap, task, root, out_dir,
+                                  long_term=long_term_memory,
+                                  self_feedback=self_feedback)
     if not str(task or "").strip():
         raise ValueError("task_required")
     requested = str(route_name or mode or "state").lower()
@@ -1231,7 +1247,8 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                 prefer_dsh=bool(prefer_dsh),
                 dsh_available=bool(dsh_available))
             _pref = str(preferred_executor or "")
-            if (_pref in ("agent_loop", "advanced", "production")
+            if (_pref in ("agent_loop", "advanced", "production",
+                          "answer_remote", "answer_local")
                     and _decision
                     and str(_decision.get("executor") or "") not in
                     ("direct", "production")):
@@ -1392,7 +1409,11 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
         _providers = []
         _remote_ok = bool(remote_enabled
                           and os.getenv(str(remote_key_env or "DEEPSEEK_API_KEY")))
-        if _remote_ok and _prefer_remote(task):
+        _force_remote = bool(
+            _remote_ok and ((_decision or {}).get("executor") == "answer_remote"
+                            or (_decision or {}).get("sa_eml_active")
+                            and (_decision or {}).get("executor") == "answer_remote"))
+        if _remote_ok and (_force_remote or _prefer_remote(task)):
             _providers = ["remote", "local"]
         elif _remote_ok:
             _providers = ["local", "remote"]

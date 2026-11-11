@@ -11246,7 +11246,8 @@ class Handler(BaseHTTPRequestHandler):
                 _row = _m_create(
                     Path(__file__).resolve().parent.parent, _g,
                     max_attempts=1, permission="read-only", max_wall=180,
-                    config={"source": "critique", "adaptive_retry": False},
+                    config={"source": "critique", "adaptive_retry": False,
+                                            "executor": "answer"},
                     priority=5)
                 _wr = _em(0)
                 return self._json({"ok": True, "mission": _row, "worker": _wr})
