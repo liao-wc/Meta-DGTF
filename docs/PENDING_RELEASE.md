@@ -18,6 +18,7 @@
 - SA EML 灰度 active（仅特定路由）
 - SA EML 一键回滚 shadow
 - SA EML 模式 API/按钮
+- SA EML 失败自动回滚 shadow
 
 下一小批量节点：2.10.50。
 

@@ -145,6 +145,7 @@ def main():
                 if _sm == "active" and _rr in ("agent_loop", "advanced",
                                                "production"):
                     _sa_pref = _rr
+                    update(ROOT, mid, sa_eml_applied=True)
                     add_step(ROOT, mid, "sa_eml_apply", "done",
                              "active preferred=" + _rr)
         except Exception:
@@ -338,6 +339,15 @@ def main():
             if _cur.get("status") in ("done", "failed"):
                 _sl_record(ROOT, _cur)
                 _sa_observe(ROOT, _cur)
+                if (_cur.get("status") == "failed"
+                        and _cur.get("sa_eml_applied")):
+                    try:
+                        from dgtf_super_agent.src.sa_eml import set_mode as _sa_set
+                        _sa_set(ROOT, "shadow")
+                        add_step(ROOT, mid, "sa_eml_autorollback", "done",
+                                 "active failed -> shadow")
+                    except Exception:
+                        pass
                 update(ROOT, mid, learning_recorded=True)
         except Exception:
             pass
