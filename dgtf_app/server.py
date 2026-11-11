@@ -8991,6 +8991,18 @@ def _super_guard_watch():
         rec["baseline_at"] = now
         _super_guard_save(rec)
         return rec
+    try:
+        from dgtf_super_agent.src.guard import (
+            extract_delegation as _ex_del,
+            remember_delegation as _rem_del)
+        _del = _ex_del(data.get("messages") or [])
+        if _del and int(rec.get("last_delegation_seq") or 0) < _del[0]:
+            _rem_del(Path(__file__).resolve().parent.parent, _del[1], _del[2])
+            rec["last_delegation_seq"] = _del[0]
+            rec["delegation_learned"] = int(rec.get("delegation_learned") or 0) + 1
+            _super_guard_save(rec)
+    except Exception:
+        pass
     after = int(rec.get("last_seq") or 0)
     hit = None
     for m in data.get("messages") or []:

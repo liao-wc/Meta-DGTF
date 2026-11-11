@@ -95,6 +95,48 @@ def _add_action(root, text):
         return None
 
 
+def remember_delegation(root, task, answer):
+    """Write a delegated DSH result into Super Agent long-term memory."""
+    try:
+        from .global_memory import GlobalMemory
+        gm = GlobalMemory(root)
+        task = "DSH委派：" + str(task or "").strip()[:300]
+        ans = "DSH 执行结果：" + str(answer or "").strip()[:1800]
+        if len(ans) <= len("DSH 执行结果："):
+            return False
+        return bool(gm.remember(task=task, answer=ans, channel="content",
+                               quality=70, route="dsh_delegated"))
+    except Exception:
+        return False
+
+
+def extract_delegation(messages):
+    """Return (seq, task, answer) for the latest completed delegated DSH task."""
+    last = None
+    for m in messages or []:
+        if str(m.get("role") or "") != "user":
+            continue
+        txt = str(m.get("text") or "")
+        if "来自 Super Agent 委派任务" not in txt:
+            continue
+        task = txt.split("委派任务：", 1)[1] if "委派任务：" in txt else txt
+        last = (int(m.get("seq") or 0), task)
+    if not last:
+        return None
+    seq, task = last
+    answer = ""
+    for m in messages or []:
+        try:
+            mseq = int(m.get("seq") or 0)
+        except Exception:
+            mseq = 0
+        if (mseq > seq and str(m.get("role") or "") == "assistant"):
+            answer = str(m.get("text") or "")
+    if not answer:
+        return None
+    return seq, task, answer
+
+
 def needs_turn_retry(messages, was_running, running):
     """True when a DSH turn ended without any assistant reply for the last user."""
     if running or not was_running:
