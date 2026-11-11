@@ -222,6 +222,37 @@ class TestOfficialPricing(unittest.TestCase):
         self.assertAlmostEqual(out["estimated_cost"], 15.06, places=2)
         self.assertEqual(out["pricing_source"], "deepseek-official-2026-11")
 
+class TestSessionAttribution(unittest.TestCase):
+    def test_current_vs_global(self):
+        import os
+        from unittest import mock
+        from dgtf_super_agent.src.cost_dashboard import record_usage, dashboard
+        root = Path(tempfile.mkdtemp())
+        mem = root / "dgtf_memory"
+        mem.mkdir()
+        (mem / "dsh_current_pin.json").write_text(
+            json.dumps({"session_id": "session-test-1"}), encoding="utf-8")
+        (mem / "dsh_active_conversation.json").write_text(
+            json.dumps({"conversation_id": "conv-test-1"}), encoding="utf-8")
+        with mock.patch.dict(os.environ, {
+                "DGTF_USAGE_DIR": str(mem / "cache" / "llm_usage"),
+                "DGTF_USAGE_LOG": "1",
+                "DGTF_LLM_SESSION_ID": ""}), \
+                mock.patch("dgtf_super_agent.src.cost_dashboard._CURRENT_IDS_CACHE", {}):
+            record_usage("deepseek-flash", {
+                "prompt_tokens": 10, "completion_tokens": 2,
+                "total_tokens": 12, "prompt_cache_hit_tokens": 6,
+                "prompt_cache_miss_tokens": 4}, remote=True, root=root)
+            one = dashboard(root=root, session_id="session-test-1")
+            two = dashboard(root=root, session_id="session-other")
+        self.assertEqual(one["calls"], 1)
+        self.assertEqual(one["current"]["calls"], 1)
+        self.assertEqual(one["current"]["cache_hit_tokens"], 6)
+        self.assertEqual(two["calls"], 1)
+        self.assertEqual(two["current"]["calls"], 0)
+        self.assertEqual(one["current_conversation_id"], "conv-test-1")
+
+
 
 
 

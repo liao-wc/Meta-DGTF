@@ -19,6 +19,31 @@ def _usage_dir(root=None):
     return Path(root or _root()) / "dgtf_memory" / "cache" / "llm_usage"
 
 
+
+_CURRENT_IDS_CACHE = {}
+
+
+def _current_ids(root=None):
+    base = Path(root or _root())
+    key = str(base.resolve())
+    now = time.time()
+    rec = _CURRENT_IDS_CACHE.get(key)
+    if rec and now - rec[0] < 2.0:
+        return rec[1], rec[2]
+    sid = str(os.getenv("DGTF_LLM_SESSION_ID", "") or "").strip()
+    cid = ""
+    try:
+        p = base / "dgtf_memory" / "dsh_current_pin.json"
+        if p.is_file():
+            sid = sid or str((json.loads(p.read_text(encoding="utf-8")) or {}).get("session_id") or "")
+        a = base / "dgtf_memory" / "dsh_active_conversation.json"
+        if a.is_file():
+            cid = str((json.loads(a.read_text(encoding="utf-8")) or {}).get("conversation_id") or "")
+    except Exception:
+        pass
+    _CURRENT_IDS_CACHE[key] = (now, sid, cid)
+    return sid, cid
+
 def record_usage(model, usage, remote=None, root=None):
     if str(os.getenv("DGTF_USAGE_LOG", "1")).lower() in ("0", "false", "off", "no"):
         return
@@ -27,10 +52,13 @@ def record_usage(model, usage, remote=None, root=None):
         if not usage:
             return
         day = time.strftime("%Y-%m-%d")
+        _sid, _cid = _current_ids(root)
         row = {
             "ts": int(time.time()),
             "day": day,
             "model": str(model or ""),
+            "session_id": _sid,
+            "conversation_id": _cid,
             "remote": bool(remote),
             "prompt_tokens": int(usage.get("prompt_tokens") or 0),
             "completion_tokens": int(usage.get("completion_tokens") or 0),
@@ -107,7 +135,33 @@ def _row_cost(row):
             + out * rates["out_" + suffix]) / 1_000_000.0
 
 
-def dashboard(root=None, day=None):
+def _summary(rows, configured):
+    calls = len(rows)
+    prompt = sum(int(r.get("prompt_tokens") or 0) for r in rows)
+    completion = sum(int(r.get("completion_tokens") or 0) for r in rows)
+    hit = sum(int(r.get("cache_hit_tokens") or 0) for r in rows)
+    miss = sum(int(r.get("cache_miss_tokens") or 0) for r in rows)
+    remote = sum(1 for r in rows if r.get("remote"))
+    models = {}
+    for r in rows:
+        name = str(r.get("model") or "unknown")
+        models[name] = int(models.get(name) or 0) + 1
+    cost = sum(_row_cost(r) for r in rows) if configured else 0.0
+    return {
+        "calls": calls,
+        "remote_calls": remote,
+        "prompt_tokens": prompt,
+        "completion_tokens": completion,
+        "total_tokens": prompt + completion,
+        "cache_hit_tokens": hit,
+        "cache_miss_tokens": miss,
+        "cache_hit_rate": round(hit / (hit + miss), 4) if (hit + miss) else 0.0,
+        "estimated_cost": round(cost, 4) if configured else None,
+        "models": models,
+    }
+
+
+def dashboard(root=None, day=None, session_id=None):
     day = str(day or time.strftime("%Y-%m-%d"))
     path = _usage_dir(root) / (day + ".jsonl")
     rows = []
@@ -122,41 +176,38 @@ def dashboard(root=None, day=None):
                     rows.append(row)
     except Exception:
         pass
-    calls = len(rows)
-    prompt = sum(int(r.get("prompt_tokens") or 0) for r in rows)
-    completion = sum(int(r.get("completion_tokens") or 0) for r in rows)
-    hit = sum(int(r.get("cache_hit_tokens") or 0) for r in rows)
-    miss = sum(int(r.get("cache_miss_tokens") or 0) for r in rows)
-    remote = sum(1 for r in rows if r.get("remote"))
-    models = {}
+    configured = str(os.getenv("DGTF_PRICE_MODE", "official")
+                     or "official").lower() not in ("0", "off", "false", "none")
+    _sid, _cid = _current_ids(root)
+    if session_id:
+        _sid = str(session_id)
+    current_rows = [r for r in rows
+                    if _sid and str(r.get("session_id") or "") == _sid]
+    global_sum = _summary(rows, configured)
+    current_sum = _summary(current_rows, configured)
+    sessions = {}
     for r in rows:
-        name = str(r.get("model") or "unknown")
-        models[name] = int(models.get(name) or 0) + 1
-    price_mode = str(os.getenv("DGTF_PRICE_MODE", "official") or "official").lower()
-    configured = price_mode not in ("0", "off", "false", "none")
-    cost = sum(_row_cost(r) for r in rows) if configured else 0.0
+        s = str(r.get("session_id") or "unattributed")
+        sessions[s] = int(sessions.get(s) or 0) + 1
     try:
         from .llm import budget_stats
         budget = budget_stats()
     except Exception:
         budget = {}
-    return {
+    out = {
         "ok": True,
         "day": day,
-        "calls": calls,
-        "remote_calls": remote,
-        "prompt_tokens": prompt,
-        "completion_tokens": completion,
-        "total_tokens": prompt + completion,
-        "cache_hit_tokens": hit,
-        "cache_miss_tokens": miss,
-        "cache_hit_rate": round(hit / (hit + miss), 4) if (hit + miss) else 0.0,
-        "estimated_cost": round(cost, 4) if configured else None,
         "price_configured": configured,
         "pricing_source": ("deepseek-official-2026-11"
                            if configured else "off"),
         "peak_mode": str(os.getenv("DGTF_PEAK_MODE", "auto") or "auto"),
         "currency": "CNY",
-        "models": models,
+        "current_session_id": _sid,
+        "current_conversation_id": _cid,
+        "current": current_sum,
+        "sessions": sessions,
         "budget": budget,
     }
+    # 兼容旧字段：顶层仍表示“今日全局”。
+    out.update(global_sum)
+    return out

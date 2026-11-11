@@ -10690,8 +10690,10 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 from dgtf_super_agent.src.cost_dashboard import dashboard as _cost_dash
 
+                _sid = str((q.get("session_id") or [""])[0] or "")
+
                 def _dash_with_balance():
-                    _d = _cost_dash()
+                    _d = _cost_dash(session_id=(_sid or None))
                     try:
                         from engine_runner import current_balance as _cur_bal
                         _v = _cur_bal()
@@ -10703,7 +10705,7 @@ class Handler(BaseHTTPRequestHandler):
                                          "total": None}
                     return _d
 
-                return self._json(_perf_cached(("cost_dashboard",), 2.0,
+                return self._json(_perf_cached(("cost_dashboard", _sid), 2.0,
                                                _dash_with_balance))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)

@@ -5266,10 +5266,12 @@ function fmtCostNum(n) {
 
 function costPromptText(d) {
   if (!d || !d.ok) return "";
-  const parts = ["成本看板", "今日调用 " + (d.calls || 0)];
-  if (d.prompt_tokens) parts.push("输入 " + fmtCostNum(d.prompt_tokens));
-  if (d.completion_tokens) parts.push("输出 " + fmtCostNum(d.completion_tokens));
-  parts.push("缓存命中 " + Math.round((Number(d.cache_hit_rate) || 0) * 100) + "%");
+  const cur = d.current || {};
+  const parts = ["成本看板"];
+  parts.push("本会话 " + (cur.calls || 0) + "次/"
+    + Math.round((Number(cur.cache_hit_rate) || 0) * 100) + "%");
+  parts.push("全局 " + (d.calls || 0) + "次/"
+    + Math.round((Number(d.cache_hit_rate) || 0) * 100) + "%");
   if (d.estimated_cost != null) parts.push("≈¥" + Number(d.estimated_cost).toFixed(2));
   const b = d.budget || {};
   if (b.remote_daily_limit) parts.push("远程 " + (b.remote_calls || 0) + "/" + b.remote_daily_limit);
@@ -5291,7 +5293,9 @@ function updateCostDashLine(d) {
 
 async function loadCostDashboard() {
   try {
-    const d = await api("/api/llm/cost_dashboard");
+    const _sid = window.__saCurrentSid || window.__mainSaSession || "";
+    const d = await api("/api/llm/cost_dashboard"
+      + (_sid ? ("?session_id=" + encodeURIComponent(_sid)) : ""));
     window.__costDash = d;
     updateCostDashLine(d);
     // 兼容旧缓存：以前成本写在 placeholder，现在单独一行显示。
