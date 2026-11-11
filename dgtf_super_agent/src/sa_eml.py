@@ -288,5 +288,9 @@ def recommend(root, goal):
             continue
         if best is None or x.get("success_rate", 0) > best.get("success_rate", 0):
             best = x
+    if best is None and _preferred:
+        best = {"category": cat, "route": _preferred, "n": 0,
+                "success_rate": 0.0, "status": "category_prior",
+                "suggestion": "类别先验路由 " + _preferred}
     return {"ok": True, "category": cat, "recommendation": best,
             "mode": "shadow"}
