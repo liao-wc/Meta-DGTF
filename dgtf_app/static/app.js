@@ -1775,6 +1775,29 @@ async function loadDgtfAgentProposals() {
   } catch (e) { box.textContent = '读取失败：' + e.message; }
 }
 
+async function loadAppLiveStatus() {
+  const box = document.querySelector('#app-live-status');
+  if (!box) return;
+  try {
+    const [s, k, w] = await Promise.all([
+      api('/api/agent/sa_eml').catch(() => null),
+      api('/api/agent/sa_skills').catch(() => null),
+      api('/api/agent/workers').catch(() => null)]);
+    const mode = (s && s.mode) || '?';
+    const agree = (s && s.agreement) || {};
+    const skills = (k && k.n != null) ? k.n : '?';
+    const cap = (k && k.capacity) || 50;
+    const alive = w && w.workers ? w.workers.filter(x => x && x.alive).length : '?';
+    box.textContent = 'Super Agent：' + mode
+      + ' · active ' + (agree.hit || 0) + '/' + (agree.n || 0)
+      + ' · 技能 ' + skills + '/' + cap
+      + ' · 执行器 ' + alive;
+  } catch (e) { box.textContent = 'Super Agent 状态：不可用'; }
+}
+try {
+  loadAppLiveStatus();
+  setInterval(loadAppLiveStatus, 15000);
+} catch (e) {}
 let __dgtfIdleAt = Date.now();
 function __dgtfTouch() { __dgtfIdleAt = Date.now(); }
 ['click', 'keydown', 'input', 'scroll'].forEach(function (ev) {
