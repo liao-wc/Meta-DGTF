@@ -1684,16 +1684,38 @@ function renderSaHistoryOptions() {
     if (kind === 'dsh') { resumeDshChat(id).catch(function () {}); }
     else { loadSaHistory(id); }
   };
+  sel.onmousedown = function () {
+    if (!saHistoryRows) loadSaHistoryOptionsSync();
+  };
   sel.onfocus = function () {
     if (!saHistoryRows) loadSaHistoryOptions();
   };
 }
+
+/* 顶部独立预热：不依赖 init 是否提前退出；失败自动重试。 */
+[1200, 3500, 8000].forEach(function (ms) {
+  setTimeout(function () {
+    if (!saHistoryRows || !saHistoryRows.length) {
+      try { loadSaHistoryOptions(); } catch (_) {}
+    }
+  }, ms);
+});
 
 async function loadSaHistoryOptions() {
   const sel = $('#sa-history-select');
   if (!sel) return;
   try {
     const d = await api('/api/super_agent/sessions');
+    saHistoryRows = (d && d.sessions) || [];
+    renderSaHistoryOptions();
+  } catch (_) {}
+}
+
+/* 点击下拉的第一次 mousedown 同步拉齐选项，避免原生下拉先打开、列表还是空。 */
+function loadSaHistoryOptionsSync() {
+  if (saHistoryRows && saHistoryRows.length) { renderSaHistoryOptions(); return; }
+  try {
+    const d = dgtfShellFetch('/api/super_agent/sessions');
     saHistoryRows = (d && d.sessions) || [];
     renderSaHistoryOptions();
   } catch (_) {}
@@ -1707,6 +1729,8 @@ function showSaHistoryOptions() {
 function loadSaHistory(sid) {
   sid = String(sid || '').trim();
   if (!sid) return;
+  historyView.sa = true;
+  try { if (typeof showHistoryBack === 'function') showHistoryBack('sa', true); } catch (_) {}
   dgtfAgentSession = sid;
   try { localStorage.setItem('dgtf_agent_session', sid); } catch (_) {}
   const cs = $('#dgtf-agent-session');
@@ -4519,6 +4543,8 @@ async function loadSaDshTranscript() {
   const _panel = document.getElementById('sa-embedded-dsh');
   if (_panel) _panel.classList.add('hidden');
   if (!dgtfAgentMode) return;
+  if (historyView.sa) return;
+
   const body = document.getElementById('runlog-body');
   if (!body) return;
   if (goalExecTimer) return;
@@ -5290,6 +5316,9 @@ function renderDshHistoryOptions() {
     } else {
       resumeDshChat(id).catch(function () {});
     }
+  };
+  sel.onmousedown = function () {
+    if (sel.options.length <= 1) loadDshChatsSync();
   };
   sel.onfocus = function () {
     if (sel.options.length <= 1) loadDshChatsSync();
@@ -11110,6 +11139,9 @@ initDgtfAgentConfig();
   loadFacets();
   loadExistingTasks();
   loadDash();
+  /* 历史会话下拉预热：init 内直接拉一次（后台标签的 setTimeout 会被节流）。 */
+  try { loadSaHistoryOptions(); } catch (_) {}
+  try { loadDshChats(); } catch (_) {}
   /* ★ R44：读数台**实时更新** —— 5 秒一轮，且只在「读数台」这一页可见、页面不在后台时拉。
      接口侧不用怕：`dashboard.scan()` 有**目录签名缓存**，余额自带 **15s 缓存** ⇒ 不会打爆。 */
   setInterval(() => {
@@ -13362,3 +13394,14 @@ document.addEventListener('DOMContentLoaded', function () {
   } catch (_) {}
 });
 document.addEventListener('DOMContentLoaded', init);
+
+/* 历史会话选择器独立预热（不依赖 init 是否提前退出） */
+function warmSessionPickersNow() {
+  try { if (document.querySelector('#sa-history-select')) loadSaHistoryOptions(); } catch (_) {}
+  try { if (document.querySelector('#dsh-history-select')) loadDshChats(); } catch (_) {}
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', warmSessionPickersNow);
+} else {
+  warmSessionPickersNow();
+}
