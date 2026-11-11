@@ -131,8 +131,35 @@ def _maximize():
         pass
 
 
+def unpin():
+    """Do not force the browser above other windows."""
+    try:
+        import ctypes
+        from ctypes import wintypes
+        user32 = ctypes.windll.user32
+        found = []
+        EnumProc = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND,
+                                      wintypes.LPARAM)
+
+        def _cb(hwnd, _):
+            n = user32.GetWindowTextLengthW(hwnd)
+            if n:
+                buf = ctypes.create_unicode_buffer(n + 1)
+                user32.GetWindowTextW(hwnd, buf, n + 1)
+                if "Meta-DGTF" in buf.value:
+                    found.append(hwnd)
+            return True
+
+        user32.EnumWindows(EnumProc(_cb), 0)
+        for hwnd in found:
+            user32.SetWindowPos(hwnd, -2, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010)
+        return {"ok": bool(found), "windows": len(found)}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
+
+
 def ensure():
-    focus()
+    unpin()
     st = status()
     if st and st.get("ok"):
         _maximize()
