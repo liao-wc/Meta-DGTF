@@ -63,9 +63,11 @@ def main():
         events = []
         try:
             steps = plan_steps(row["goal"])
-            done = []
+            done = list(row.get("progress") or [])
             last_err = ""
             for _idx, _step in enumerate(steps):
+                if _idx < len(done):
+                    continue
                 _task = _step
                 if done:
                     _task = ("当前子任务：" + _step
@@ -91,9 +93,15 @@ def main():
                          "route=%s tools=%s" % (_route, ",".join(_tools[:12])))
                 if not _ok:
                     last_err = str(_snap.get("error") or "step_not_done")
+                    update(ROOT, mid, progress=done,
+                           current_step=_idx, error=last_err)
                     break
                 done.append("%s → %s" % (_step, _ans[:1200]))
+                update(ROOT, mid, progress=done,
+                       current_step=_idx + 1, error="")
             if done and not last_err:
+                add_step(ROOT, mid, "verify", "done",
+                         "all %d stage(s) completed" % len(done))
                 finish(ROOT, mid, "done",
                        result="\n\n".join(done)[:12000])
             else:
