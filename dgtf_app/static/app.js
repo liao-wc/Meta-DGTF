@@ -4867,6 +4867,7 @@ async function startDshSuperAgentTakeover(question) {
       /* 发送后立刻补拉一次，不等下一个轮询周期。 */
       setTimeout(function () { loadSaDshTranscript(300).catch(function () {}); }, 250);
     }
+    setTimeout(function () { loadGovernanceLast(); }, 600);
   } catch (e) {
     if (body) body.innerHTML = '<div class="rl-lane rl-boot"><div class="rl-lane-head">DSH 接管失败</div>'
       + '<div class="rl-line"><span class="rl-txt">' + esc(e.message || String(e)) + '</span></div></div>';
@@ -8767,6 +8768,25 @@ async function openChat(c) {
 
 window.__saPreferMain = false;
 window.__childSaSession = window.__childSaSession || "";
+
+async function loadGovernanceLast() {
+  const el = document.getElementById("rl-governance");
+  if (!el) return;
+  const sid = String(window.__saCurrentSid || "");
+  if (!sid) { el.textContent = ""; return; }
+  try {
+    const d = await api("/api/dsh/governance/last?session_id=" + encodeURIComponent(sid));
+    const r = d && d.record;
+    if (!r) { el.textContent = ""; return; }
+    el.textContent = "治理 · " + (r.route || "未分类")
+      + " · 记忆" + (r.memory_hits || 0)
+      + " · " + (r.prompt_chars || 0) + "字";
+    el.title = "治理层最近一次发送：route=" + (r.route || "")
+      + " memory_hits=" + (r.memory_hits || 0)
+      + " prompt_chars=" + (r.prompt_chars || 0);
+  } catch (_) {}
+}
+
 function applyServerAppState(d) {
   const st = (d && d.state) || {};
   if (st.main_session_id) {
@@ -11805,6 +11825,9 @@ initDgtfAgentConfig();
   setTimeout(function () { try { loadExistingTasks(); } catch (_) {} }, 1500);
   setTimeout(function () { try { startCostDashboardPoll(); } catch (_) {} }, 1200);
   setTimeout(function () { try { loadServerAppState(); } catch (_) {} }, 1600);
+  setInterval(function () {
+    if (document.visibilityState !== "hidden") loadGovernanceLast();
+  }, 8000);
   /* ★ R44：读数台**实时更新** —— 5 秒一轮，且只在「读数台」这一页可见、页面不在后台时拉。
      接口侧不用怕：`dashboard.scan()` 有**目录签名缓存**，余额自带 **15s 缓存** ⇒ 不会打爆。 */
   setInterval(() => {

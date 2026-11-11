@@ -299,3 +299,4 @@
 - 前端删除本地主/子优先级、命名生成、待进入本地状态与旧切换函数；启动/历史/命名只读服务端 app_state
 - DSH-first第一步：App Super Agent 发送统一走 /api/dsh/governed 由当前 DSH 会话执行，移除本地自治回退；治理层注入澄清/工具事实/验证/安全/单会话规则
 - DSH-first第二阶段：/api/dsh/governed 注入长期记忆、任务类型、验证与成本边界，返回 governance_meta
+- 治理日志持久化 governed 发送的路由/记忆/字数；App 运行头显示当前会话最近治理状态；新增 /api/dsh/governance/last|recent

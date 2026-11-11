@@ -11918,6 +11918,23 @@ class Handler(BaseHTTPRequestHandler):
                                    "session_id": (_cand[0] if _cand else "")})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/dsh/governance/last":
+            try:
+                from governance_log import last as _gov_last
+                _sid = str((q.get("session_id") or [""])[0] or "")
+                return self._json({"ok": True, "record": _gov_last(session_id=_sid)})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/dsh/governance/recent":
+            try:
+                from governance_log import recent as _gov_recent
+                _sid = str((q.get("session_id") or [""])[0] or "")
+                _limit = int((q.get("limit") or ["20"])[0] or 20)
+                return self._json({"ok": True,
+                                   "records": _gov_recent(limit=_limit,
+                                                          session_id=_sid)})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/dsh/app_state":
             try:
                 return self._json(_app_state_view())
@@ -14353,6 +14370,14 @@ class Handler(BaseHTTPRequestHandler):
                     mode=str(data.get("mode") or "queue"))
                 _out["governance"] = "super-agent-v2"
                 _out["governance_meta"] = _meta
+                try:
+                    from governance_log import record as _gov_record
+                    _out["governance_log"] = _gov_record(
+                        session_id=str(_out.get("session_id") or ""),
+                        task=task, meta=_meta,
+                        dry_run=bool(data.get("dry_run")))
+                except Exception:
+                    pass
                 return self._json(_out)
             except ValueError as exc:
                 return self._json({"ok": False, "error": str(exc)}, 400)
