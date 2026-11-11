@@ -3864,6 +3864,15 @@ def _dsh_guard_loop(stop_event):
                     "--status completed --report <报告路径> --checks <检查项逗号分隔>；未写回执视为本轮未完成。")
             task = task.replace("<DISPATCH_ID>", dispatch_id)
             try:
+                from dgtf_super_agent.src.guard import (
+                    dsh_guard_hint as _sa_guard_hint)
+                _ghint = _sa_guard_hint(
+                    Path(__file__).resolve().parent.parent)
+                if _ghint:
+                    task = task + chr(10) + chr(10) + _ghint
+            except Exception:
+                pass
+            try:
                 res = _dsh_current_prompt(task)
                 rec["last_result"] = "已派发 " + dispatch_id + ("（排队执行）" if busy else "") + "，等待完成回执"
                 rec["last_dispatch_at"] = now
@@ -8873,6 +8882,131 @@ def _sched_auto_status():
     return rec
 
 
+_SUPER_GUARD_STATE = {"started": False}
+
+
+def _super_guard_state_path():
+    d = Path(__file__).resolve().parent.parent / "dgtf_memory"
+    d.mkdir(parents=True, exist_ok=True)
+    return d / "super_agent_guard_repairs.json"
+
+
+def _super_guard_load():
+    import json as _j
+    try:
+        return _j.loads(_super_guard_state_path().read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def _super_guard_save(rec):
+    import json as _j
+    try:
+        _super_guard_state_path().write_text(
+            _j.dumps(rec, ensure_ascii=False, indent=1), encoding="utf-8")
+    except Exception:
+        pass
+
+
+def _super_guard_retry_now(reason=""):
+    import time as _t
+    rec = _super_guard_load()
+    prompt = ("上一条工具调用 JSON 无效（MALFORMED_RESPONSE）。"
+              "请不要重复复杂工具 JSON；直接用自然语言给出最终答案，"
+              "或使用最简单的单个工具参数重试一次。")
+    if reason:
+        prompt = prompt + "\n补充：" + str(reason)[:300]
+    _dsh_current_prompt(prompt, mode="queue")
+    rec["repairs"] = int(rec.get("repairs") or 0) + 1
+    rec["last_repair_at"] = _t.time()
+    rec["last_repair_reason"] = str(reason or "manual")[:300]
+    _super_guard_save(rec)
+    try:
+        from dgtf_super_agent.src.guard import observe_error as _sg_obs4
+        _sg_obs4(Path(__file__).resolve().parent.parent,
+                 "malformed_response", reason or "auto retry requested",
+                 source="super_agent_auto_retry")
+    except Exception:
+        pass
+    return rec
+
+
+def _super_guard_watch():
+    """Watch the live DSH conversation for MALFORMED tool JSON and auto-retry."""
+    import time as _t
+    rec = _super_guard_load()
+    now = _t.time()
+    if float(rec.get("last_repair_at") or 0) + 60 > now:
+        return rec
+    try:
+        data = _dsh_current_messages(limit=200)
+    except Exception:
+        return rec
+    if bool(data.get("running")):
+        return rec
+    after = int(rec.get("last_seq") or 0)
+    hit = None
+    for m in data.get("messages") or []:
+        try:
+            seq = int(m.get("seq") or 0)
+        except Exception:
+            seq = 0
+        txt = str(m.get("text") or "")
+        if (seq > after and str(m.get("role") or "") != "user"
+                and any(k in txt for k in
+                        ("MALFORMED_RESPONSE", "tool input is invalid JSON"))):
+            hit = (seq, txt)
+    if not hit:
+        return rec
+    prompt = ("上一条工具调用 JSON 无效（MALFORMED_RESPONSE）。"
+              "请不要重复复杂工具 JSON；直接用自然语言给出最终答案，"
+              "或使用最简单的单个工具参数重试一次。")
+    try:
+        _dsh_current_prompt(prompt, mode="queue")
+    except Exception as exc:
+        rec["last_error"] = "auto_repair_prompt_failed: %s" % (exc,)
+        _super_guard_save(rec)
+        return rec
+    rec["repairs"] = int(rec.get("repairs") or 0) + 1
+    rec["last_seq"] = hit[0]
+    rec["last_repair_at"] = now
+    rec["last_repaired_seq"] = hit[0]
+    rec["last_repaired_excerpt"] = hit[1][:300]
+    _super_guard_save(rec)
+    try:
+        from dgtf_super_agent.src.guard import observe_error as _sg_obs3
+        _sg_obs3(Path(__file__).resolve().parent.parent,
+                 "malformed_response", hit[1],
+                 source="super_agent_auto_repair")
+    except Exception:
+        pass
+    return rec
+
+
+def _super_agent_guard_loop():
+    import time as _t
+    while True:
+        try:
+            from dgtf_super_agent.src.guard import tick as _sg_tick2
+            _sg_tick2(Path(__file__).resolve().parent.parent)
+        except Exception:
+            pass
+        try:
+            _super_guard_watch()
+        except Exception:
+            pass
+        _t.sleep(10)
+
+
+def _start_super_agent_guard():
+    if _SUPER_GUARD_STATE.get("started"):
+        return
+    import threading as _th
+    _th.Thread(target=_super_agent_guard_loop,
+               name="super-agent-guard", daemon=True).start()
+    _SUPER_GUARD_STATE["started"] = True
+
+
 _SUPERVISOR_STATE = {"started": False}
 _AUTO_IMPROVE_LAST = [0.0]
 
@@ -8920,6 +9054,10 @@ def _start_supervisor():
     import threading as _th
     _th.Thread(target=_supervisor_loop, name="dgtf-supervisor",
                daemon=True).start()
+    try:
+        _start_super_agent_guard()
+    except Exception:
+        pass
     _SUPERVISOR_STATE["started"] = True
 
 
@@ -10327,7 +10465,11 @@ class Handler(BaseHTTPRequestHandler):
                     status as _sg_status, tick as _sg_tick)
                 _root = Path(__file__).resolve().parent.parent
                 _sg_tick(_root)
-                return self._json(_sg_status(_root))
+                _resp = _sg_status(_root)
+                _resp["auto_repairs"] = int(
+                    _super_guard_load().get("repairs") or 0)
+                _resp["auto_repair_state"] = _super_guard_load()
+                return self._json(_resp)
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/dsh/current/events":
@@ -12506,6 +12648,13 @@ class Handler(BaseHTTPRequestHandler):
                     except Exception:
                         pass
             return self._json({"ok": True, "cancelled": n})
+        if p == "/api/super_agent/guard/retry":
+            try:
+                data = self._read_json()
+                _rec = _super_guard_retry_now(str(data.get("reason") or ""))
+                return self._json({"ok": True, "state": _rec})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/super_agent/guard/error":
             try:
                 from dgtf_super_agent.src.guard import observe_error as _sg_obs

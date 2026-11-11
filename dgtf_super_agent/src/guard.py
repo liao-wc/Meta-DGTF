@@ -71,6 +71,43 @@ def _dsh_url(root):
         return ""
 
 
+def _add_action(root, text):
+    p = _d(root) / "improvement_actions.jsonl"
+    try:
+        rows = []
+        if p.is_file():
+            for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+                try:
+                    rows.append(json.loads(line))
+                except Exception:
+                    pass
+        if any(str(x.get("signature")) == "guard:malformed"
+               and str(x.get("status")) == "open" for x in rows):
+            return None
+        rec = {"id": "guard-malformed-" + str(int(time.time())),
+               "proposal_id": "", "signature": "guard:malformed",
+               "action": str(text)[:240], "status": "open",
+               "at": time.time(), "source": "super_agent_guard"}
+        with open(p, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps(rec, ensure_ascii=False) + chr(10))
+        return rec
+    except Exception:
+        return None
+
+
+def dsh_guard_hint(root, ttl=1800):
+    state = _load_state(root)
+    try:
+        recent = time.time() - float(state.get("last_error_at") or 0) < ttl
+    except Exception:
+        recent = False
+    if recent and int(state.get("malformed_count") or 0) > 0:
+        return ("Super Agent 守护提示：最近出现 MALFORMED_RESPONSE / "
+                "tool input is invalid JSON。请优先使用自然语言和简单工具参数；"
+                "如工具调用失败，直接给出可验证结论，不要重复复杂 JSON。")
+    return ""
+
+
 def observe_error(root, kind, detail, source="super_agent"):
     """Record an error and classify malformed tool JSON for timely handling."""
     text = str(detail or "")
@@ -93,6 +130,10 @@ def observe_error(root, kind, detail, source="super_agent"):
         1 if malformed else 0)
     state["action"] = rec["action"]
     _save_state(root, state)
+    if malformed:
+        rec["improvement_action"] = _add_action(
+            root, "MALFORMED_RESPONSE：重试前使用简化自然语言提示，"
+                  "避免复杂工具 JSON，失败时直接输出可验证结论。")
     return rec
 
 
