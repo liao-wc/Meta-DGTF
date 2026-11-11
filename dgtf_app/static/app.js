@@ -1695,7 +1695,7 @@ function renderSaHistoryOptions() {
           if (_q) _q.textContent = '子对话（实时）';
           const _m = document.getElementById('rl-meta');
           if (_m) _m.textContent = '实时会话';
-          loadSaDshTranscript().catch(function () {});
+          loadSaDshTranscript(300).catch(function () {});
         });
       }
       return;
@@ -4628,7 +4628,8 @@ function appendSaDshEvents(evs) {
   });
   if (appended && followBottom) body.scrollTop = body.scrollHeight;
 }
-async function loadSaDshTranscript() {
+async function loadSaDshTranscript(historyLimit) {
+  const _limit = Math.max(1, Math.min(400, Number(historyLimit) || 80));
   const _gen = window.__saViewGen || 0;
   const _panel = document.getElementById('sa-embedded-dsh');
   if (_panel) _panel.classList.add('hidden');
@@ -4640,7 +4641,7 @@ async function loadSaDshTranscript() {
   if (!body) return;
   if (goalExecTimer) return;
   try {
-    const d = await api('/api/dsh/current/events?full=1&limit=80');
+    const d = await api('/api/dsh/current/events?full=1&limit=' + _limit);
     if ((window.__saViewGen || 0) !== _gen) return;
     const evs = (d && d.events) || [];
     const _ek = evs.length + ':' + (evs.length ? (evs[evs.length - 1] || {}).seq || '' : '');
@@ -4699,7 +4700,7 @@ async function pollGoalExec() {
   try {
     const r = await api('/api/agent/goal/execution');
     const m = (r && r.mission) || null;
-    loadSaDshTranscript();
+    loadSaDshTranscript(300);
     if (m && (m.status === 'queued' || m.status === 'running')) {
       goalExecTimer = setTimeout(pollGoalExec, 2500);
     }
@@ -4716,7 +4717,7 @@ async function openGoalExecutionConversation() {
   // 一律回到 Super Agent 的 DSH 会话视图。
   if (typeof setDgtfAgentMode === 'function') setDgtfAgentMode(true);
   if (typeof startSaDshEmbed === 'function') startSaDshEmbed();
-  try { await loadSaDshTranscript(); } catch (e) {}
+  try { await loadSaDshTranscript(300); } catch (e) {}
 }
 
 async function stopGoal() {
@@ -4844,7 +4845,7 @@ async function startDshSuperAgentTakeover(question) {
     if (_staySa) {
       enterDgtfAgentConversation();
       /* 发送后立刻补拉一次，不等下一个轮询周期。 */
-      setTimeout(function () { loadSaDshTranscript().catch(function () {}); }, 250);
+      setTimeout(function () { loadSaDshTranscript(300).catch(function () {}); }, 250);
     }
   } catch (e) {
     if (body) body.innerHTML = '<div class="rl-lane rl-boot"><div class="rl-lane-head">DSH 接管失败</div>'
@@ -5344,7 +5345,7 @@ function returnToLiveSa() {
     if (_m) _m.textContent = '实时会话';
     if (!dgtfAgentMode && typeof setDgtfAgentMode === 'function') setDgtfAgentMode(true);
     enterDgtfAgentConversation();
-    loadSaDshTranscript().catch(function () {});
+    loadSaDshTranscript(300).catch(function () {});
   };
   if (_main) {
     api('/api/dsh/pin', {method:'POST', headers:{'Content-Type':'application/json'},
@@ -5377,7 +5378,7 @@ function returnFromHistory(mode) {
 let saDshEmbedTimer = null;
 
 function startSaDshEmbed() {
-  loadSaDshTranscript();
+  loadSaDshTranscript(300);
   if (!saDshEmbedTimer) {
     saDshEmbedTimer = setInterval(function () {
       if (document.visibilityState === 'hidden' || window._saTranscriptBusy) return;
@@ -8788,7 +8789,7 @@ async function newChat() {
         if (_q) _q.textContent = _isMain ? '主会话（实时）' : ('子对话：' + _title);
         const _m = document.getElementById('rl-meta');
         if (_m) _m.textContent = '实时会话';
-        setTimeout(function () { loadSaDshTranscript().catch(function () {}); }, 250);
+        setTimeout(function () { loadSaDshTranscript(300).catch(function () {}); }, 250);
       } else if (wasDsh && typeof toggleDshMode === 'function') {
         toggleDshMode(true);
         if (typeof openDshCurrentLiveView === 'function') openDshCurrentLiveView();
