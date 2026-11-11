@@ -78,6 +78,13 @@ def _save_session_snapshot(session_id):
     d.mkdir(parents=True, exist_ok=True)
     (d / "messages.json").write_text(
         json.dumps(m, ensure_ascii=False, indent=1), encoding="utf-8")
+    try:
+        rec = _get("/api/dsh/sessions/" + str(session_id) + "/records",
+                   timeout=30)
+        (d / "trace.json").write_text(
+            json.dumps(rec, ensure_ascii=False, indent=1), encoding="utf-8")
+    except Exception:
+        pass
 
 
 def isolated_sessions(limit=50):

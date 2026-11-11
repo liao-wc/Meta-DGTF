@@ -1,3 +1,8 @@
+【App 2.10.29（2026-11-11，PATCH · 三系统综合自主验收）】
+【主题】App 2.10.28 → 2.10.29：DSH隔离trace归档与DSH+DGTF+App综合任务。
+【改动】隔离会话records/trace；dsh_isolated_task；三系统综合验收10/10。
+【验证】隔离DSH回答7；DGTF 2.4.1；App全检/E2E。
+
 【App 2.10.28（2026-11-11，PATCH · DSH隔离会话归档）】
 【主题】App 2.10.27 → 2.10.28：DSH隔离会话创建、项目内归档与追溯面板。
 【改动】session/create；隔离任务；messages/meta归档；App隔离会话API/面板。

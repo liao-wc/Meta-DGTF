@@ -165,6 +165,46 @@ def main():
                          "error": "%s: %s" % (type(exc).__name__, exc),
                          "wall_s": round(time.time() - t, 2)})
 
+        t = time.time()
+        try:
+            from dgtf_super_agent.src.dsh_client import submit_isolated
+            ret = submit_isolated("请只回答：1+1等于几？不要修改文件。", timeout=90)
+            ans = str(ret.get("answer") or "")
+            rows.append({"name": "dsh_isolated_task", "ok": "2" in ans,
+                         "session_id": ret.get("session_id"),
+                         "answer": ans[:200],
+                         "wall_s": round(time.time() - t, 2)})
+        except Exception as exc:
+            rows.append({"name": "dsh_isolated_task", "ok": False,
+                         "error": "%s: %s" % (type(exc).__name__, exc),
+                         "wall_s": round(time.time() - t, 2)})
+
+        t = time.time()
+        ev = []
+        try:
+            snap = run_route_kernel(
+                "帮我完成一个多步任务：先用隔离 DSH 会话回答 3+4，再检查 DGTF 引擎状态，最后总结结果",
+                ROOT, outdir, mode="state", emit=ev.append, fallback=False,
+                max_wall=args.max_wall, permission="read-only",
+                remote_enabled=True,
+                remote_base_url="https://api.deepseek.com/v1",
+                remote_model="deepseek-chat",
+                remote_key_env="DEEPSEEK_API_KEY")
+            tools = [e.get("tool") for e in ev if e.get("type") == "tool_call"]
+            ans = str(snap.get("answer") or "")
+            ok = ("agent_loop" in (snap.get("route_path") or [])
+                  and "dsh_isolated_task" in tools
+                  and "dgtf_status" in tools
+                  and "7" in ans and ("2.4.1" in ans or "DGTF" in ans))
+            rows.append({"name": "remote_agent_loop_dsh_dgtf", "ok": bool(ok),
+                         "route": "/".join(snap.get("route_path") or []),
+                         "tools": tools, "answer": ans[:500],
+                         "wall_s": round(time.time() - t, 2)})
+        except Exception as exc:
+            rows.append({"name": "remote_agent_loop_dsh_dgtf", "ok": False,
+                         "error": "%s: %s" % (type(exc).__name__, exc),
+                         "wall_s": round(time.time() - t, 2)})
+
     total = len(rows)
     passed = sum(1 for r in rows if r.get("ok"))
     result = {"ok": passed == total, "passed": passed, "total": total,

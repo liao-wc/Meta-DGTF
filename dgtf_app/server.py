@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.10.28"
+APP_VERSION = "2.10.29"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -3002,6 +3002,20 @@ def _dsh_current_messages(limit: int = 80) -> dict:
     except Exception:
         pass
     return out
+
+
+def _dsh_session_records(sid: str) -> dict:
+    sid = str(sid or "")
+    if not sid:
+        raise ValueError("session_id_required")
+    items = _dsh_current_rpc("session/list", {"_request": {}}).get("items") or []
+    cur = next((x for x in items if str(x.get("sessionId") or "") == sid), {})
+    as_of = int((cur.get("projections") or {}).get("asOfSeq") or 0)
+    req = {"address": {"kind": "session", "sessionId": sid},
+           "throughSeq": as_of, "maxMessages": 600}
+    records = _dsh_current_rpc("session/page", {"request": req}).get("records") or []
+    return {"ok": True, "session_id": sid, "as_of": as_of,
+            "running": bool(cur.get("running")), "records": records}
 
 
 def _dsh_session_messages(sid: str, limit: int = 80) -> dict:
@@ -10072,6 +10086,13 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json({"ok": False, "error": str(exc)}, 502)
             try:
                 return self._json(_dsh_current_events(_since, _evlim))
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 502)
+        _m_rec = re.match(r"^/api/dsh/sessions/([^/]+)/records$", p)
+        if _m_rec:
+            try:
+                return self._json(_dsh_session_records(
+                    unquote(_m_rec.group(1))))
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 502)
         _m_sess = re.match(r"^/api/dsh/sessions/([^/]+)/messages$", p)
