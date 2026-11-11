@@ -151,6 +151,11 @@ def _claim_next_unlocked(root, stale_seconds=1200):
                 continue
         if row.get("status") != "queued":
             continue
+        try:
+            if float(row.get("next_retry_at") or 0) > now:
+                continue
+        except Exception:
+            pass
         if int(row.get("attempts") or 0) >= int(row.get("max_attempts") or 3):
             row.update({"status": "failed", "error": "max_attempts",
                         "updated": now})
@@ -158,6 +163,7 @@ def _claim_next_unlocked(root, stale_seconds=1200):
             continue
         row["status"] = "running"
         row["owner_pid"] = 0
+        row["next_retry_at"] = 0
         row["attempts"] = int(row.get("attempts") or 0) + 1
         row["updated"] = now
         _save(root, row)

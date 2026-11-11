@@ -13,6 +13,10 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 
+def retry_backoff(row):
+    return time.time() + min(60.0, 3.0 * max(1, int(row.get("attempts") or 1)))
+
+
 def plan_steps(goal):
     """Deterministic multi-stage split for explicit sequential goals."""
     import re as _re
@@ -220,9 +224,13 @@ def main():
                             + "\n验收缺失项：" + ",".join(_missing[:10])
                             + "\n请补全缺失项，输出包含全部缺失项的最终结果。")
                         _ar = arithmetic_repair_terms(_missing)
-                        if _ar:
+                        _trusted = False
+                        if _ar and len(_ar) == len(_missing):
                             _ans2 = "补全验收（算术校验通过）：" + "；".join(_ar)
+                            _trusted = True
                         else:
+                            # Model output is advisory only; it cannot prove
+                            # an arbitrary missing requirement by itself.
                             _ans2 = repair_answer(_repair_task)
                         if not _ans2:
                             _ev2 = []
@@ -240,7 +248,8 @@ def main():
                                 _ans2 = str(_snap2.get("answer") or "")
                             except Exception:
                                 _ans2 = ""
-                        _still = [x for x in _missing if x not in _ans2]
+                        _still = ([x for x in _missing if x not in _ans2]
+                                  if _trusted else list(_missing))
                         add_step(ROOT, mid, "replan", "done" if not _still else "error",
                                  "missing=%s" % ",".join(_still[:10]))
                         if not _still and _ans2:
@@ -255,6 +264,7 @@ def main():
                                    result="\n\n".join(done)[:12000])
                         else:
                             update(ROOT, mid, status="queued",
+                                   next_retry_at=retry_backoff(row),
                                    error="verify_missing:" + ",".join(_missing[:10]))
                     else:
                         finish(ROOT, mid, "failed",
@@ -267,6 +277,7 @@ def main():
             else:
                 if int(row.get("attempts") or 0) < int(row.get("max_attempts") or 3):
                     update(ROOT, mid, status="queued",
+                           next_retry_at=retry_backoff(row),
                            error=last_err or "mission_not_done")
                 else:
                     finish(ROOT, mid, "failed",
@@ -275,7 +286,8 @@ def main():
             err = "%s: %s" % (type(exc).__name__, exc)
             add_step(ROOT, mid, "exception", "error", err + " | " + traceback.format_exc()[-1500:])
             if int(row.get("attempts") or 0) < int(row.get("max_attempts") or 3):
-                update(ROOT, mid, status="queued", error=err)
+                update(ROOT, mid, status="queued",
+                       next_retry_at=retry_backoff(row), error=err)
             else:
                 finish(ROOT, mid, "failed", error=err)
         if a.once:
