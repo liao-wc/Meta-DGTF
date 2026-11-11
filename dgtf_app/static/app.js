@@ -5235,10 +5235,67 @@ function whisperPool() {
   return RUN_WHISPER[lane] || RUN_WHISPER.boot;
 }
 
+
+let costDashTimer = null;
+window.__costDash = null;
+
+function saRuntimeRunning() {
+  const b = document.querySelector("#run-btn");
+  return !!((b && b.classList.contains("stop")) ||
+            (typeof dgtfAgentStreaming !== "undefined" && dgtfAgentStreaming));
+}
+
+function fmtCostNum(n) {
+  n = Number(n) || 0;
+  if (n >= 1e6) return (n / 1e6).toFixed(1) + "M";
+  if (n >= 1e3) return (n / 1e3).toFixed(1) + "k";
+  return String(Math.round(n));
+}
+
+function costPromptText(d) {
+  if (!d || !d.ok) return "";
+  const parts = ["成本看板", "今日调用 " + (d.calls || 0)];
+  if (d.prompt_tokens) parts.push("输入 " + fmtCostNum(d.prompt_tokens));
+  if (d.completion_tokens) parts.push("输出 " + fmtCostNum(d.completion_tokens));
+  parts.push("缓存命中 " + Math.round((Number(d.cache_hit_rate) || 0) * 100) + "%");
+  if (d.estimated_cost != null) parts.push("≈¥" + Number(d.estimated_cost).toFixed(2));
+  const b = d.budget || {};
+  if (b.remote_daily_limit) parts.push("远程 " + (b.remote_calls || 0) + "/" + b.remote_daily_limit);
+  return parts.join(" · ");
+}
+
+async function loadCostDashboard() {
+  try {
+    const d = await api("/api/llm/cost_dashboard");
+    window.__costDash = d;
+    const ta = document.querySelector("#question");
+    if (!ta) return;
+    if (saRuntimeRunning() && !ta.value.trim()) {
+      const txt = costPromptText(d);
+      if (txt) applyPlaceholder(txt, true);
+    } else if (!saRuntimeRunning() && String(ta.placeholder || "").indexOf("成本看板") === 0 && !ta.value.trim()) {
+      applyPlaceholder(Q_PLACEHOLDER, false);
+      placeholderShowsQuestion = false;
+    }
+  } catch (_) {}
+}
+
+function startCostDashboardPoll() {
+  if (costDashTimer) return;
+  loadCostDashboard();
+  costDashTimer = setInterval(function () {
+    if (document.visibilityState !== "hidden") loadCostDashboard();
+  }, 7000);
+}
+
 function paintWhisper() {
   const ta = $('#question');
   if (!ta) return;
   if (ta.value.trim()) return;             // 用户正在打字：不抢他的内容
+  if (saRuntimeRunning() && window.__costDash) {
+    const _ct = costPromptText(window.__costDash);
+    if (_ct) { applyPlaceholder(_ct, true); return; }
+  }
   const pool = whisperPool();
   applyPlaceholder(pool[whisperIdx % pool.length], true);
   whisperIdx++;
@@ -11599,6 +11656,7 @@ initDgtfAgentConfig();
     } catch (_) {}
   }, 900);
   setTimeout(function () { try { loadExistingTasks(); } catch (_) {} }, 1500);
+  setTimeout(function () { try { startCostDashboardPoll(); } catch (_) {} }, 1200);
   /* ★ R44：读数台**实时更新** —— 5 秒一轮，且只在「读数台」这一页可见、页面不在后台时拉。
      接口侧不用怕：`dashboard.scan()` 有**目录签名缓存**，余额自带 **15s 缓存** ⇒ 不会打爆。 */
   setInterval(() => {

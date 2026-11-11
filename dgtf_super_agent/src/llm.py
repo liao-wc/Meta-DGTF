@@ -180,6 +180,11 @@ class OpenAICompatibleClient:
         _LLM_CACHE_STATS["calls"] += 1
         _LLM_CACHE_STATS["hit"] += int(usage.get("prompt_cache_hit_tokens") or 0)
         _LLM_CACHE_STATS["miss"] += int(usage.get("prompt_cache_miss_tokens") or 0)
+        try:
+            from .cost_dashboard import record_usage
+            record_usage(self.model, usage, not self._is_local())
+        except Exception:
+            pass
         message = ((d.get("choices") or [{}])[0].get("message") or {})
         content = str(message.get("content") or "")
         tools = []
@@ -214,4 +219,9 @@ class OpenAICompatibleClient:
         _LLM_CACHE_STATS["calls"] += 1
         _LLM_CACHE_STATS["hit"] += int(usage.get("prompt_cache_hit_tokens") or 0)
         _LLM_CACHE_STATS["miss"] += int(usage.get("prompt_cache_miss_tokens") or 0)
+        try:
+            from .cost_dashboard import record_usage
+            record_usage(self.model, usage, not self._is_local())
+        except Exception:
+            pass
         return str(((d.get("choices") or [{}])[0].get("message") or {}).get("content") or "")

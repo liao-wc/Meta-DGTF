@@ -155,6 +155,41 @@ class TestToolCache(unittest.TestCase):
         tools.call("read_file", {"path": "a.txt"})
         self.assertEqual(tools.calls, 3)
 
+class TestCostDashboard(unittest.TestCase):
+    def test_usage_ledger_aggregate(self):
+        import os
+        from unittest import mock
+        from dgtf_super_agent.src.cost_dashboard import record_usage, dashboard
+        d = Path(tempfile.mkdtemp())
+        with mock.patch.dict(os.environ, {
+                "DGTF_USAGE_DIR": str(d),
+                "DGTF_USAGE_LOG": "1",
+                "DGTF_PRICE_CACHE_HIT_PER_M": "0.5",
+                "DGTF_PRICE_INPUT_PER_M": "2",
+                "DGTF_PRICE_OUTPUT_PER_M": "8"}):
+            record_usage("deepseek-chat", {
+                "prompt_tokens": 1000, "completion_tokens": 100,
+                "total_tokens": 1100,
+                "prompt_cache_hit_tokens": 800,
+                "prompt_cache_miss_tokens": 200}, remote=True, root=d)
+            record_usage("deepseek-chat", {
+                "prompt_tokens": 500, "completion_tokens": 50,
+                "total_tokens": 550,
+                "prompt_cache_hit_tokens": 0,
+                "prompt_cache_miss_tokens": 500}, remote=True, root=d)
+            out = dashboard(root=d)
+        self.assertEqual(out["calls"], 2)
+        self.assertEqual(out["remote_calls"], 2)
+        self.assertEqual(out["total_tokens"], 1650)
+        self.assertEqual(out["cache_hit_tokens"], 800)
+        self.assertEqual(out["cache_miss_tokens"], 700)
+        self.assertAlmostEqual(out["cache_hit_rate"], 0.5333, places=3)
+        self.assertIsNotNone(out["estimated_cost"])
+        lines = (d / (out["day"] + ".jsonl")).read_text(encoding="utf-8")
+        self.assertNotIn("content", lines)
+        self.assertNotIn("messages", lines)
+
+
 
 
 
