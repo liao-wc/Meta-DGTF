@@ -232,6 +232,7 @@ def summary(root):
     except Exception as exc:
         _dg = {"ok": False, "error": str(exc), "hints": []}
     agree_n = agree_hit = shadow_obs = 0
+    _active_rows = []
     for r in rows:
         rr = r.get("recommended_route")
         if not rr:
@@ -243,8 +244,12 @@ def summary(root):
         _segs = set()
         for _route in (r.get("routes") or []):
             _segs.update(str(_route).split("/"))
-        if str(rr) in _segs:
+        _ok = str(rr) in _segs
+        if _ok:
             agree_hit += 1
+        _active_rows.append(_ok)
+    _recent = _active_rows[-10:]
+    _recent_hit = sum(1 for x in _recent if x)
     return {"ok": True, "n": len(rows), "real_n": real_n,
             "synthetic_n": synthetic_n, "categories": cats,
             "shadow_recommendations": recs[-10:],
@@ -252,6 +257,9 @@ def summary(root):
             "dgtf_experience": _dg,
             "agreement": {"n": agree_n, "hit": agree_hit,
                           "rate": round(agree_hit / max(1, agree_n), 3),
+                          "recent_n": len(_recent),
+                          "recent_hit": _recent_hit,
+                          "recent_rate": round(_recent_hit / max(1, len(_recent)), 3),
                           "shadow_observations": shadow_obs},
             "mode": get_mode(root), "updated": rows[-1]["at"] if rows else 0}
 

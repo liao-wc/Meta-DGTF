@@ -1790,6 +1790,7 @@ async function loadAppLiveStatus() {
     const alive = w && w.workers ? w.workers.filter(x => x && x.alive).length : '?';
     box.textContent = 'Super Agent：' + mode
       + ' · active ' + (agree.hit || 0) + '/' + (agree.n || 0)
+      + '（近 ' + (agree.recent_hit || 0) + '/' + (agree.recent_n || 0) + '）'
       + ' · 技能 ' + skills + '/' + cap
       + ' · 执行器 ' + alive;
   } catch (e) { box.textContent = 'Super Agent 状态：不可用'; }
@@ -10620,13 +10621,6 @@ initDgtfAgentConfig();
     if (dgtfAgentMode) setDgtfAgentMode(false);
     toggleDshMode(true, true);
     restoreModeView('dsh');
-  });
-  const _dshLive = $('#pill-dsh-live');
-  if (_dshLive) _dshLive.addEventListener('click', () => {
-    saveModeView();
-    if (dgtfAgentMode) setDgtfAgentMode(false);
-    toggleDshMode(true, true);
-    if (typeof openDshCurrentLiveView === 'function') openDshCurrentLiveView();
   });
   const _dgtfPill = $('#pill-dgtf-agent');
   if (_dgtfPill) _dgtfPill.addEventListener('click', () => {
