@@ -4433,6 +4433,8 @@ async function loadSaDshTranscript() {
     const evs = (d && d.events) || [];
     const last = evs.slice(-24);
     renderOldDshAgentView(d, evs);
+    document.body.classList.remove('stage-empty');
+    document.body.classList.add('stage-run');
     try {
       const ge = await api('/api/agent/goal/execution');
       const gm = (ge && ge.mission) || null;
@@ -5118,6 +5120,7 @@ function setDgtfAgentMode(on) {
     agentTaskMode = false;
     const rlSa = document.getElementById('runlog');
     if (rlSa) rlSa.classList.remove('hidden');
+    document.body.classList.remove('stage-empty');
     document.body.classList.add('stage-run');
     startSaDshEmbed();
     if (q) applyPlaceholder('Super Agent：输入问题后按回车/发送键运行（结果展开在当前对话页）', false);
