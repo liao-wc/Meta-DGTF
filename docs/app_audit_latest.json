@@ -1,7 +1,7 @@
 {
  "ok": true,
  "app": "https://127.0.0.1:8765",
- "ts": 1794358324.432684,
+ "ts": 1794358518.1006062,
  "n": 56,
  "fails": [],
  "warnings": [
@@ -16,22 +16,22 @@
   {
    "name": "GET /api/health",
    "ok": true,
-   "detail": "code=200 821ms"
+   "detail": "code=200 768ms"
   },
   {
    "name": "GET /api/config",
    "ok": true,
-   "detail": "code=200 892ms"
+   "detail": "code=200 899ms"
   },
   {
    "name": "GET /api/dashboard",
    "ok": true,
-   "detail": "code=200 2009ms"
+   "detail": "code=200 2358ms"
   },
   {
    "name": "GET /api/tasks",
    "ok": true,
-   "detail": "code=200 22ms"
+   "detail": "code=200 21ms"
   },
   {
    "name": "GET /api/agent/knowledge",
@@ -41,47 +41,47 @@
   {
    "name": "GET /api/agent/hot-topics",
    "ok": true,
-   "detail": "code=200 24ms"
+   "detail": "code=200 23ms"
   },
   {
    "name": "GET /api/status/activity",
    "ok": true,
-   "detail": "code=200 29ms"
+   "detail": "code=200 16ms"
   },
   {
    "name": "GET /api/status/sidebar",
    "ok": true,
-   "detail": "code=200 652ms"
+   "detail": "code=200 630ms"
   },
   {
    "name": "GET /api/schedule/v2",
    "ok": true,
-   "detail": "code=200 208ms"
+   "detail": "code=200 262ms"
   },
   {
    "name": "GET /api/schedule/v2/online",
    "ok": true,
-   "detail": "code=200 51ms"
+   "detail": "code=200 54ms"
   },
   {
    "name": "GET /api/schedule/v2/pareto",
    "ok": true,
-   "detail": "code=200 233ms"
+   "detail": "code=200 271ms"
   },
   {
    "name": "GET /api/schedule/policy",
    "ok": true,
-   "detail": "code=200 26ms"
+   "detail": "code=200 16ms"
   },
   {
    "name": "GET /api/dsh/guard",
    "ok": true,
-   "detail": "code=200 330ms"
+   "detail": "code=200 390ms"
   },
   {
    "name": "GET /api/dsh/proposals",
    "ok": true,
-   "detail": "code=200 360ms"
+   "detail": "code=200 340ms"
   },
   {
    "name": "静态缓存版本一致",
@@ -261,7 +261,7 @@
   {
    "name": "关键文件完整性",
    "ok": true,
-   "detail": ",\n \"files\": [\n  {\n   \"file\": \"dgtf_app/server.py\",\n   \"ok\": true,\n   \"size\": 615282,\n   \"error\": \"\"\n  },\n  {\n   \"file\": \"dgtf_app/engine_runner.py\",\n   \"ok\": true,\n   \"size\": 60045,\n   \"error\": \"\"\n  },\n  {\n   \"file\": \"dgtf_app/static/app.js\",\n   \"ok\": true,\n   \"size\": 589928,\n   \"error\": \"\"\n  },\n  {"
+   "detail": ",\n \"files\": [\n  {\n   \"file\": \"dgtf_app/server.py\",\n   \"ok\": true,\n   \"size\": 615282,\n   \"error\": \"\"\n  },\n  {\n   \"file\": \"dgtf_app/engine_runner.py\",\n   \"ok\": true,\n   \"size\": 60045,\n   \"error\": \"\"\n  },\n  {\n   \"file\": \"dgtf_app/static/app.js\",\n   \"ok\": true,\n   \"size\": 589972,\n   \"error\": \"\"\n  },\n  {"
   },
   {
    "name": "App 版本一致性",

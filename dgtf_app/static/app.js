@@ -1750,7 +1750,7 @@ async function loadDgtfAgentAutonomy() {
     const stats = (r && r.stats) || {};
     const statTxt = Object.keys(stats).slice(0, 6).map(k => {
       const v = stats[k] || {};
-      return k + ' ' + (v.n || 0) + '次/' + Math.round((v.mean_reward || 0) * 100) + '%';
+      return k + ' ' + (v.n || 0) + '次/' + Math.round((v.success_rate != null ? v.success_rate : (v.mean_reward || 0)) * 100) + '%';
     }).join(' · ');
     if (!rows.length) { box.textContent = statTxt || '暂无自主调度记录'; return; }
     box.innerHTML = '<div class="muted" style="padding:2px 0 4px">' + esc(statTxt) + '</div>' + rows.slice(-10).reverse().map(x => {

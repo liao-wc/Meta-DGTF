@@ -67,6 +67,8 @@ class FeedbackStore:
             mean = float(row.get("reward_sum") or 0) / max(1, n)
             explore = math.sqrt(math.log(max(2, total_n + 1)) / max(1, n))
             out[route] = {"n": n, "success": int(row.get("success") or 0),
+                          "success_rate": round(int(row.get("success") or 0)
+                                                / max(1, n), 4),
                           "mean_reward": round(mean, 4),
                           "ucb": round(mean + 0.2 * explore, 4)}
         return out
