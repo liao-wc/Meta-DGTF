@@ -23,3 +23,4 @@
 - Super Agent 委派 DSH：结果提示保留 6 秒后再切 DSH 视图
 - Super Agent 委派 DSH 提示保留并自动切 DSH 视图（实机确认）
 - Super Agent 守护检测 DSH 轮次无回复异常并自动重试
+- needs_turn_retry 单元测试 4/4：正常/异常/运行中/非运行
