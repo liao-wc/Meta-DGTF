@@ -1,9 +1,17 @@
 """Auto-queue the next improvement mission after repeated failure."""
 from __future__ import annotations
 
+import hashlib
 import json
+import re
 import time
 from pathlib import Path
+
+
+def _signature(text):
+    text = re.sub(r"\d+", "N", str(text or "").lower())
+    text = re.sub(r"verify_missing:[^\s]+", "verify_missing", text)
+    return hashlib.sha1(text.encode("utf-8")).hexdigest()[:16]
 
 
 def _marker(root):
@@ -46,6 +54,10 @@ def maybe_queue(root, mission=None):
         goal = None
     if not goal:
         return {"ok": True, "queued": False, "reason": "no_failure"}
+    sig = _signature(goal)
+    if (str(marker.get("signature") or "") == sig
+            and now - float(marker.get("last_at") or 0) < 1800):
+        return {"ok": True, "queued": False, "reason": "same_failure"}
     try:
         from .mission import create
         row = create(root, goal, max_attempts=1, permission="read-only",
@@ -53,7 +65,8 @@ def maybe_queue(root, mission=None):
                      config={"source": "critique", "adaptive_retry": False,
                              "executor": "answer"}, priority=5)
         _marker(root).write_text(
-            json.dumps({"last_at": now, "mission_id": row.get("id")},
+            json.dumps({"last_at": now, "mission_id": row.get("id"),
+                        "signature": sig},
                        ensure_ascii=False, indent=1), encoding="utf-8")
         return {"ok": True, "queued": True, "mission": row}
     except Exception as exc:
