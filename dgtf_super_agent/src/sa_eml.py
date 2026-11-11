@@ -220,7 +220,10 @@ def summary(root):
         if not rr:
             continue
         agree_n += 1
-        if str(rr) in (r.get("routes") or []):
+        _segs = set()
+        for _route in (r.get("routes") or []):
+            _segs.update(str(_route).split("/"))
+        if str(rr) in _segs:
             agree_hit += 1
     return {"ok": True, "n": len(rows), "real_n": real_n,
             "synthetic_n": synthetic_n, "categories": cats,

@@ -80,3 +80,29 @@ def workers_status(root):
                  "alive": _alive(qpid)})
     return {"ok": True, "workers": rows,
             "events": tail(root, 30)}
+
+
+def cleanup_stale(root):
+    root = Path(root)
+    cleaned = []
+    for slot in range(0, 3):
+        name = "mission_worker.pid" if slot == 0 else ("mission_worker.%d.pid" % slot)
+        p = root / "dgtf_memory" / name
+        try:
+            if p.is_file():
+                pid = int(p.read_text(encoding="utf-8").strip() or 0)
+                if not _alive(pid):
+                    p.unlink()
+                    cleaned.append(name)
+        except Exception:
+            pass
+    qp = root / "dgtf_memory" / "super_agent_worker.pid"
+    try:
+        if qp.is_file():
+            pid = int(qp.read_text(encoding="utf-8").strip() or 0)
+            if not _alive(pid):
+                qp.unlink()
+                cleaned.append("super_agent_worker.pid")
+    except Exception:
+        pass
+    return {"ok": True, "cleaned": cleaned}

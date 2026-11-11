@@ -4,7 +4,7 @@
   {
    "step": "v2main_final",
    "ok": true,
-   "detail": "处理过程（已完成，点击展开）\n阶段\n阶段 0 · 观察与展开 …\n阶段 0 完成 · 工作区文件： CHANGELOG.md CODE_OF_CONDUCT.md CONTRIBUTING.md LICENSE NOTICE PROJECT_LAYOUT.md PROJECT_MAP.md README.md SECURITY.md THIRD_PARTY_NOTICES.md _d.err _d.out _f.out _run.err _run.out _t.out _u.err _u.out _v.out dgtf_config.yaml\n阶段 1 · 研究与取证 …\n阶段 1 完成 · 文件 README.md 摘录： # Meta-DGTF-道生三阶模型 > **仓库状态（2026-11-07）**：本仓库已转为私有，不再公开。App 停在 2.4.1，不再公开构建/发版/更新；未来如需公开，只公开独立的 engine-only 仓库和引擎 Release。公开 GitHub Pages / raw / Release 入口已关闭。 一个**单文件四层螺旋推理引擎** + **V2 三平面核心** + **本地 Web 工作台**： 修行 / 研究 / 对撞 / 元，跑出可审计、可回放、可融合的产物。 - **当前版本**：V2.4.1（引擎 V2.4.1 / App 2.10.50；本地链路全生命周期守护 + health 读数 + 本地档预设；道生专属模式 + 三体动态计划 + 预算守卫） - **生产引擎**：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py - **发布说明**：docs/releases/V2.4.1.md - **状态快照**：docs/项目状态快照_20261108.\n阶段 both · 对撞与裁决 …\n阶段 both 完成 · 关键字检索： {'path': 'CHANGELOG.md', 'line': 18, 'text': '【改动】mission持久化；mission_worker；/api/agent/missions；Super Agent自主执行面板。'} {'path': 'CHANGELOG.md', 'line': 47, 'text': '【主题】App 2.10.23 → 2.10.24：Super Agent 增加 DGTF 状态/产物工具与 App 引擎面板。'} {'path': 'CHANGELOG.md', 'line': 59, 'text': '【验证】单元测试6/6、App全检、Super Agent E2E、v2main UI E2E。'} {'path': 'CHANGELOG.md', 'line': 67, 'text': '【"
+   "detail": "处理过程（已完成，点击展开）\n阶段\n阶段 0 · 观察与展开 …\n阶段 0 完成 · 工作区文件： CHANGELOG.md CODE_OF_CONDUCT.md CONTRIBUTING.md LICENSE NOTICE PROJECT_LAYOUT.md PROJECT_MAP.md README.md SECURITY.md THIRD_PARTY_NOTICES.md _d.err _d.out _f.out _run.err _run.out _u.err _u.out dgtf_config.yaml fast_gate.py requirements-local-model.txt\n阶段 1 · 研究与取证 …\n阶段 1 完成 · 文件 README.md 摘录： # Meta-DGTF-道生三阶模型 > **仓库状态（2026-11-07）**：本仓库已转为私有，不再公开。App 停在 2.4.1，不再公开构建/发版/更新；未来如需公开，只公开独立的 engine-only 仓库和引擎 Release。公开 GitHub Pages / raw / Release 入口已关闭。 一个**单文件四层螺旋推理引擎** + **V2 三平面核心** + **本地 Web 工作台**： 修行 / 研究 / 对撞 / 元，跑出可审计、可回放、可融合的产物。 - **当前版本**：V2.4.1（引擎 V2.4.1 / App 2.10.50；本地链路全生命周期守护 + health 读数 + 本地档预设；道生专属模式 + 三体动态计划 + 预算守卫） - **生产引擎**：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py - **发布说明**：docs/releases/V2.4.1.md - **状态快照**：docs/项目状态快照_20261108.\n阶段 both · 对撞与裁决 …\n阶段 both 完成 · 关键字检索： {'path': 'CHANGELOG.md', 'line': 18, 'text': '【改动】mission持久化；mission_worker；/api/agent/missions；Super Agent自主执行面板。'} {'path': 'CHANGELOG.md', 'line': 47, 'text': '【主题】App 2.10.23 → 2.10.24：Super Agent 增加 DGTF 状态/产物工具与 App 引擎面板。'} {'path': 'CHANGELOG.md', 'line': 59, 'text': '【验证】单元测试6/6、App全检、Super Agent E2E、v2main UI E2E。'} {'path': 'CHANGELOG"
   },
   {
    "step": "tool_events",
@@ -19,7 +19,7 @@
   {
    "step": "super_agent_overview",
    "ok": true,
-   "detail": "Super Agent · Mate-DGTF 灵魂 v1 · App 2.10.40 · 健康 96 good · 模式 state/unknown/llm\n后端：dgtf_super_agent / dry · 本地优先：可用 · 缓存命中率：0%\n节省 tokens：0 · 整运行缓存：165 条 · 来源：local_simple/env/local_fallback/workspace_auto/deterministic\n降级：1 次 · 本地重试：0 次 · 远程24h：0/10\n零模型任务：10 次 · 占比：63% · 缓存复用：1 次\n平均质量：83.6 · 阈值：50 ·"
+   "detail": "Super Agent · Mate-DGTF 灵魂 v1 · App 2.10.50 · 健康 96 good · 模式 state/unknown/llm\n后端：dgtf_super_agent / dry · 本地优先：可用 · 缓存命中率：0%\n节省 tokens：0 · 整运行缓存：165 条 · 来源：local_simple/env/local_fallback/workspace_auto/deterministic\n降级：1 次 · 本地重试：0 次 · 远程24h：0/10\n零模型任务：10 次 · 占比：63% · 缓存复用：1 次\n平均质量：83.6 · 阈值：50 ·"
   },
   {
    "step": "remote_toggle_save",

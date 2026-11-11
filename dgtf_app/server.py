@@ -8872,10 +8872,15 @@ def _supervisor_loop():
                                        ensure_mission_worker as _em)
             from dgtf_super_agent.src.task_queue import TaskQueue as _TQ
             from dgtf_super_agent.src.mission import list_missions as _lm
+            from dgtf_super_agent.src.worker_audit import cleanup_stale as _wc
             _root = Path(__file__).resolve().parent.parent
             _q = _TQ(_root / "dgtf_memory" / "super_agent_queue.json")
             if int(_q.stats().get("queued") or 0) > 0:
                 _eq()
+            try:
+                _wc(_root)
+            except Exception:
+                pass
             _missions = _lm(_root, 100)
             _need = sum(1 for m in _missions
                         if m.get("status") in ("queued", "running"))
