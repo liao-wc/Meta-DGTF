@@ -2795,3 +2795,10 @@ body:not(.stage-empty) #app-live-status{display:none !important}
 #env-info .dot.no,
 #env-info .dot.no.active{background:var(--t3) !important;box-shadow:none !important}
 #env-info .dot.active{background:#3B82F6 !important;box-shadow:0 0 0 3px rgba(59,130,246,.2),0 0 8px rgba(59,130,246,.75) !important}
+
+/* Super Agent 用户消息：气泡，只显示用户原话 */
+#runlog-body .sa-msg{display:flex;margin:10px 0}
+#runlog-body .sa-msg.sa-user{justify-content:flex-end}
+#runlog-body .sa-bubble{max-width:78%;padding:10px 14px;border-radius:14px 14px 4px 14px;
+  background:#1D4ED8 !important;color:#fff !important;font-size:14px;line-height:1.6;
+  white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 1px 2px rgba(0,0,0,.25)}

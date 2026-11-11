@@ -5460,6 +5460,27 @@ function restoreDshFoldState(body, state) {
   });
 }
 
+
+/* App 入口任务包装文案 → 只保留用户真正发送的那句话。 */
+function cleanSaUserText(text) {
+  let s = String(text || "").replace(/\r\n/g, "\n").trim();
+  if (!s) return "";
+  const wrapped = /^来自\s*Meta-DGTF\s*app/i.test(s)
+    || s.indexOf("“DSH 本对话”入口任务") >= 0
+    || s.indexOf("入口任务") >= 0 && s.indexOf("来自") >= 0;
+  if (!wrapped) return s;
+  const m = s.match(/来自\s*Super\s*Agent[^\n：:]*[：:]\s*([\s\S]*)$/i);
+  if (m) return String(m[1] || "").trim();
+  const parts = s.split(/\n\s*\n/);
+  return String(parts[parts.length - 1] || "").trim();
+}
+
+function saUserBubbleHtml(ev) {
+  const txt = cleanSaUserText(ev && ev.text);
+  if (!txt) return "";
+  return '<div class="sa-msg sa-user"><div class="sa-bubble">'
+    + esc(txt) + '</div></div>';
+}
 function dshEventHtml(ev, idx) {
   const dk = dshFoldKey(ev, idx);
   if (!ev || !ev.type) return '';
@@ -5474,7 +5495,7 @@ function dshEventHtml(ev, idx) {
     return '';
   }
   if (ev.type === 'user' && ev.text) {
-    return '<details class="rl-fold" data-dsh-key="' + dk + '" open><summary>用户</summary><div class="rl-fold-body"><div class="rl-line"><span class="rl-txt">' + esc(ev.text) + '</span></div></div></details>';
+    return saUserBubbleHtml(ev);
   }
   if (ev.type === 'thinking' && ev.text) {
     return '<details class="rl-fold" data-dsh-key="' + dk + '"><summary>思考过程（模型原始推理）</summary><div class="rl-fold-body"><div class="rl-line"><span class="rl-txt muted">' + esc(ev.text) + '</span></div></div></details>';
@@ -10475,6 +10496,9 @@ function saDshEventHtml(ev) {
     if (ev.phase === 'step_start')
       return '<div class="dsh-status">· step ' + esc(ev.step || '') + '</div>';
     return '';
+  }
+  if (ev.type === 'user' && ev.text) {
+    return saUserBubbleHtml(ev);
   }
   if (ev.type === 'thinking' && ev.text) {
     return '<details class="dsh-think"><summary>思考</summary><pre>'
