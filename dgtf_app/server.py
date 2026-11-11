@@ -8878,7 +8878,8 @@ def _supervisor_loop():
                 _eq()
             _missions = _lm(_root, 100)
             if any(m.get("status") in ("queued", "running") for m in _missions):
-                _em()
+                _em(0)
+                _em(1)
         except Exception:
             pass
         _t.sleep(20)

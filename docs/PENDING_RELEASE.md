@@ -18,6 +18,8 @@
 - require_regex 验收
 - require_file_contains 文件内容验收
 - Mission 优先级调度
+- Mission 领取锁
+- 双 Worker 并行执行
 - DSH 入口级接管 API/面板
 - DSH 接管开关（本对话入口先交给 Super Agent）
 - Super Agent 先处理任务，再决定是否调用 DSH

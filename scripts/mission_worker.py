@@ -78,6 +78,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--interval", type=float, default=2.0)
     ap.add_argument("--once", action="store_true")
+    ap.add_argument("--slot", type=int, default=0)
     a = ap.parse_args()
     try:
         from dgtf_app.agent_console import _load_v2main_env
@@ -88,7 +89,9 @@ def main():
                                               finish, list_missions)
     from dgtf_super_agent.src.route_kernel import run_route_kernel
 
-    pidfile = ROOT / "dgtf_memory" / "mission_worker.pid"
+    _slot = max(0, int(getattr(a, "slot", 0) or 0))
+    _pidname = "mission_worker.pid" if _slot == 0 else ("mission_worker.%d.pid" % _slot)
+    pidfile = ROOT / "dgtf_memory" / _pidname
     pidfile.parent.mkdir(parents=True, exist_ok=True)
     pidfile.write_text(str(os.getpid()), encoding="utf-8")
     remote = bool(os.getenv("DEEPSEEK_API_KEY"))

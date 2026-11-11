@@ -1821,14 +1821,16 @@ def cancel_autonomous(key: str) -> bool:
 _ADV_PARAM_CACHE = {"t": 0.0, "val": None}
 
 
-def ensure_mission_worker() -> dict:
-    """Start the autonomous mission worker once."""
+def ensure_mission_worker(slot=0) -> dict:
+    """Start one autonomous mission worker slot (0/1)."""
     import os
     import subprocess
     import sys
     root = ROOT
     script = root / "scripts" / "mission_worker.py"
-    pid_file = root / "dgtf_memory" / "mission_worker.pid"
+    _slot = max(0, int(slot or 0))
+    _pidname = "mission_worker.pid" if _slot == 0 else ("mission_worker.%d.pid" % _slot)
+    pid_file = root / "dgtf_memory" / _pidname
     try:
         if pid_file.is_file():
             pid = int(pid_file.read_text(encoding="utf-8").strip() or 0)
@@ -1840,13 +1842,15 @@ def ensure_mission_worker() -> dict:
                     pass
     except Exception:
         pass
-    log = root / "dgtf_memory" / "mission_worker.log"
+    log = root / "dgtf_memory" / (("mission_worker.log" if _slot == 0
+                                    else ("mission_worker.%d.log" % _slot)))
     try:
         kw = {}
         if sys.platform.startswith("win"):
             kw["creationflags"] = 0x00000008
         proc = subprocess.Popen(
-            [sys.executable, str(script), "--interval", "2"],
+            [sys.executable, str(script), "--interval", "2",
+             "--slot", str(_slot)],
             cwd=str(root), stdout=open(log, "ab"), stderr=subprocess.STDOUT,
             **kw)
         pid_file.write_text(str(proc.pid), encoding="utf-8")

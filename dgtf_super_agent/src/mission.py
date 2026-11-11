@@ -92,7 +92,39 @@ def update(root, mid, **kw):
     return row
 
 
+def _claim_lock_path(root):
+    return _dir(root) / ".claim.lock"
+
+
 def claim_next(root, stale_seconds=1200):
+    """Claim one mission with a cross-process lock."""
+    import os
+    p = _claim_lock_path(root)
+    try:
+        fd = os.open(str(p), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        try:
+            os.write(fd, str(os.getpid()).encode("ascii"))
+        finally:
+            os.close(fd)
+    except FileExistsError:
+        try:
+            if time.time() - p.stat().st_mtime > 60:
+                p.unlink()
+        except Exception:
+            pass
+        return None
+    except Exception:
+        return None
+    try:
+        return _claim_next_unlocked(root, stale_seconds)
+    finally:
+        try:
+            p.unlink()
+        except Exception:
+            pass
+
+
+def _claim_next_unlocked(root, stale_seconds=1200):
     now = time.time()
     _rows = list_missions(root, 200)
     _rows.sort(key=lambda x: (-int(x.get("priority") or 0),
