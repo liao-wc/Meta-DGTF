@@ -1,7 +1,7 @@
 {
  "ok": true,
- "passed": 7,
- "total": 7,
+ "passed": 8,
+ "total": 8,
  "completion_rate": 1.0,
  "remote": true,
  "items": [
@@ -30,7 +30,7 @@
    "status": "done",
    "ok": true,
    "answer": "收束：共 5 个顶层文件。\n工作区文件：\nCHANGELOG.md\nCODE_OF_CONDUCT.md\nCONTRIBUTING.md\nPROJECT_LAYOUT.md\nPROJECT_MAP.md\nREADME.md\nSECURITY.md\nTHIRD_PARTY_NOTICES.md\ndgtf_config.yaml\nfast_gate.py\nrequirements-local-model.txt",
-   "wall_s": 0.07
+   "wall_s": 0.06
   },
   {
    "name": "local_qa",
@@ -39,7 +39,7 @@
    "status": "done",
    "ok": true,
    "answer": "巴黎",
-   "wall_s": 0.32
+   "wall_s": 0.25
   },
   {
    "name": "remote_agent_loop_read",
@@ -51,34 +51,34 @@
     "read_file",
     "list_files"
    ],
-   "answer": "README.md 的第一行内容是：\n\n```\n# Meta-DGTF-道生三阶模型\n```\n\n即一级标题「Meta-DGTF-道生三阶模型」。\n\n补充说明（供后续使用参考）：\n- 文件位于工作区根目录，读取完整未截断，无 BOM、无行首空白，首字符即 `#`。\n- 该行行尾为 CRLF（`\\r\\n`），若下游做精确字符串比对，建议先 `strip()` 或按 `splitlines()` 处理，避免残留 `\\r` 导致误判不相等。\n\n任务已完成。",
-   "wall_s": 12.91
+   "answer": "任务已完成。\n\n**README.md 第一行内容：**\n\n```\n# Meta-DGTF-道生三阶模型\n```\n\n即一级标题「Meta-DGTF-道生三阶模型」。\n\n补充说明（来自工具证据）：\n- 读取路径为工作区根级 `README.md`，根目录下无同名变体文件冲突。\n- 文件为 CRLF 换行，首字符即 `#`，无 BOM、无前置空行，因此第一行确为上述标题行。\n- 第二行起为仓库状态说明（2026-11-07 起转为私有，App 停在 2.4.1，不再公开构建/发版）。",
+   "wall_s": 14.55
   },
   {
    "name": "remote_agent_loop_git",
    "ok": true,
    "route": "agent_loop",
    "tools": [
-    "git_status",
-    "git_branches",
-    "git_log",
     "list_files",
-    "git_show",
-    "git_diff",
     "git_status",
     "git_branches",
+    "git_log",
+    "git_status",
+    "git_log",
     "git_status",
     "git_branches",
     "git_log",
     "git_show",
     "git_diff",
+    "search_text",
+    "read_file",
     "git_status",
     "git_branches",
     "git_log",
     "git_show"
    ],
-   "answer": "# Git 状态检查与总结\n\n## 一、分支情况（4 个本地分支）\n\n| 分支 | 说明 |\n|---|---|\n| `main` | **当前所在分支**（`* main`） |\n| `agent-v2-skeleton` | V2 骨架分支 |\n| `dual-judge-local` | 双判官本地分支 |\n| `backup/pre-v230-rollback-20261104` | V2.30 回滚备份点 |\n\n## 二、最近提交（HEAD = `742c5f9`）\n\n| 提交 | 说明 |\n|---|---|\n| `742c5f9` | release(app): 2.10.25 malformed auto retry ← **HEAD** |\n| `6371a25` | feat(super-agent): self status and DSH DGTF queue in",
-   "wall_s": 35.03
+   "answer": "# Git 状态检查报告\n\n## 一、分支情况\n\n当前共 **4 个本地分支**，当前所在分支为 `main`：\n\n| 分支 | 说明 |\n|---|---|\n| `* main` | 当前分支 |\n| `agent-v2-skeleton` | Agent V2 骨架分支 |\n| `backup/pre-v230-rollback-20261104` | v2.30 之前的回滚备份点 |\n| `dual-judge-local` | 双裁判本地实验分支 |\n\n## 二、最近提交（HEAD = `24323bb`）\n\n| 提交 | 说明 |\n|---|---|\n| `24323bb` | test(super-agent): DGTF tool acceptance 7 of 7 ← **HEAD** |\n| `742c5f9` | release(app): 2.10.25 malfor",
+   "wall_s": 32.93
   },
   {
    "name": "remote_agent_loop_dgtf",
@@ -89,43 +89,54 @@
     "list_files",
     "read_file",
     "find_files",
+    "read_json",
     "read_file",
-    "dgtf_artifact",
     "super_agent_status",
-    "find_files",
     "dgtf_status",
     "super_agent_status",
-    "find_files",
-    "dgtf_artifact",
     "list_files",
+    "dgtf_artifact",
+    "find_files",
+    "dgtf_artifact",
+    "search_text",
+    "find_files",
     "search_text",
     "read_file",
     "dgtf_status",
     "super_agent_status",
     "find_files",
-    "find_files",
     "dgtf_artifact",
-    "read_file",
-    "search_text",
-    "search_text",
-    "read_file",
     "find_files",
-    "read_file",
-    "search_text",
+    "find_files",
+    "read_json",
+    "read_json",
+    "dsh_status",
+    "read_json",
     "dgtf_status",
-    "super_agent_status",
-    "dgtf_artifact",
-    "list_files",
-    "find_files",
-    "read_file",
-    "read_file",
-    "read_file",
-    "read_file",
-    "search_text"
+    "super_agent_status"
    ],
-   "answer": "## DGTF 引擎状态\n\n- **版本**：2.4.1，引擎文件在位（`engine_exists: true`）\n- **入口**：`D:\\Meta-DGTF-道生三阶模型\\dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.4.1.py`\n- **生产路由**：按需显式触发，不常驻自动运行\n- **历史版本**：V2.0.0 → V2.4.1 全量保留，可回滚\n- **Super Agent**：2.10.25，本地模型可用\n\n## 最近产物（5 条，最新在前）\n\n| 时间戳 | 主题 | 完整性 |\n|---|---|---|\n| 20261111_062906 | 北京团队自研 Argus 机器学习模型上线 | audit pass |\n| 20261111_002922 | 中希首个联合考古项目阶段性成果 | audit pass |\n| 20261",
-   "wall_s": 60.42
+   "answer": "## 任务完成：DGTF 引擎状态与最近产物\n\n### 一、引擎状态（实时核验）\n\n| 项目 | 实测值 |\n|---|---|\n| 引擎路径 | `dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.4.1.py` |\n| 版本 | **2.4.1** |\n| 引擎文件存在 | ✅ 是 |\n| 生产路由 | 按需显式生产引擎 |\n| Super Agent 版本 | 2.10.25 |\n| DSH 会话 | ✅ 正常（session-e1e0aa52…） |\n| 队列 | 共 1 项，排队 1、运行 0、完成 0、错误 0 |\n\n### 二、最近 5 个产物（引擎自报，按时间倒序）\n\n1. `20261111_062906_北京团队自研Argus机器学习模型上.packed.json`\n2. `20261111_002922_中国在希腊首个联合考古项目取得哪些",
+   "wall_s": 39.62
+  },
+  {
+   "name": "remote_agent_loop_browser",
+   "ok": true,
+   "route": "agent_loop",
+   "tools": [
+    "list_files",
+    "list_skills",
+    "read_skill",
+    "read_file",
+    "browser_navigate",
+    "browser_html",
+    "browser_navigate",
+    "http_request",
+    "browser_html",
+    "http_request"
+   ],
+   "answer": "## 任务完成\n\n**`https://example.com` 的页面标题是：`Example Domain`**\n\n### 执行过程（多步任务已完成）\n\n| 步骤 | 操作 | 结果 |\n|---|---|---|\n| 1 | 打开 `https://example.com` | 成功跳转至 `https://example.com/` |\n| 2 | 读取页面标题 | `Example Domain` |\n| 3 | 交叉验证（DOM 层） | `<title>Example Domain</title>` |\n| 4 | 交叉验证（HTTP 原始响应） | HTTP 200，`<title>Example Domain</title>` |\n\n### 结论说明\n\n- 三条独立证据分别来自**浏览器渲染层、DOM 层、HTTP 原始响应层**，结果完全一致，因此结论可靠。\n- 页面正",
+   "wall_s": 37.0
   }
  ],
- "ts": "2026-11-11T09:20:00"
+ "ts": "2026-11-11T09:23:04"
 }
