@@ -379,7 +379,9 @@ def main():
                     "- 时间：%s" % _time_det.strftime("%Y-%m-%d %H:%M:%S"),
                     "下一步：" + ("复核并应用/回滚 pending 代码门补丁。"
                                   if _pending_patches
-                                  else "清理失败 mission 的残留动作；保持目标最小轮次推进。"),
+                                  else ("清理失败 mission 的残留动作；保持目标最小轮次推进。"
+                                        if _open_actions
+                                        else "保持目标最小轮次推进；复核失败样本与待办提案。")),
                 ] + _check_lines
                 _out = "\n".join(_lines)
                 add_step(ROOT, mid, "deterministic_check", "done",
