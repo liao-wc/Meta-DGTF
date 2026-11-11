@@ -1799,7 +1799,9 @@ async function loadAppLiveStatus() {
           + ' / 动作 ' + (sc.open_actions || 0)
           + ' · v' + (sc.version || '')
           + (sc.guard ? (' · 守护 '
-              + ((sc.guard.app_ok && sc.guard.dsh_ok) ? 'OK' : '异常')) : '')) : '');
+              + ((sc.guard.app_ok && sc.guard.dsh_ok) ? 'OK' : '异常')) : '')
+          + (sc.guard && sc.guard.delegation_learned
+              ? (' · 委派学习 ' + sc.guard.delegation_learned) : '')) : '');
   } catch (e) { box.textContent = 'Super Agent 状态：不可用'; }
 }
 try {

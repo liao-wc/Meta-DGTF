@@ -26,3 +26,4 @@
 - needs_turn_retry 单元测试 4/4：正常/异常/运行中/非运行
 - 修复 self_check 的 _ms2 未定义 500，并显示守护健康
 - DSH 委派结果自动写入 Super Agent 长期记忆（单元测试 6/6）
+- self_check/状态条显示 DSH 委派学习计数与守护健康

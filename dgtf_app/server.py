@@ -9945,7 +9945,10 @@ class Handler(BaseHTTPRequestHandler):
                     "guard": {"owner": _gd2.get("owner"),
                               "app_ok": bool(_gst.get("app_ok")),
                               "dsh_ok": bool(_gst.get("dsh_ok")),
-                              "auto_repairs": int(_gd2.get("auto_repairs") or 0)}})
+                              "auto_repairs": int(_gd2.get("auto_repairs") or 0),
+                              "delegation_learned": int(
+                                  (_super_guard_load() or {}).get(
+                                      "delegation_learned") or 0)}})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/missions":
