@@ -91,6 +91,25 @@ def summary(root):
                          "n": rb["n"], "success_rate": round(rate, 3),
                          "status": "shadow",
                          "suggestion": "可优先尝试路由 " + rb["route"]})
+    promo = []
+    for x in recs:
+        if x["n"] >= 3 and x["success_rate"] >= 0.6:
+            promo.append(dict(x, status="promotion_ready"))
     return {"ok": True, "n": len(rows), "categories": cats,
             "shadow_recommendations": recs[-10:],
+            "promotion_candidates": promo[-10:],
             "mode": "shadow", "updated": rows[-1]["at"] if rows else 0}
+
+
+def recommend(root, goal):
+    from .self_learning import category as _cat
+    cat = _cat(goal)
+    d = summary(root)
+    best = None
+    for x in d.get("shadow_recommendations") or []:
+        if x.get("category") != cat:
+            continue
+        if best is None or x.get("success_rate", 0) > best.get("success_rate", 0):
+            best = x
+    return {"ok": True, "category": cat, "recommendation": best,
+            "mode": "shadow"}

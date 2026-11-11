@@ -10,6 +10,8 @@
 - Super Agent EML 影子记录器
 - SA EML API 与面板
 - SA EML 路由 shadow 推荐
+- SA EML 晋升候选门槛
+- SA EML 按目标推荐 API
 
 下一小批量节点：2.10.50。
 

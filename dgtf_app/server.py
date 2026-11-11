@@ -9578,6 +9578,14 @@ class Handler(BaseHTTPRequestHandler):
                     unquote(_m_job.group(1))))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/sa_eml/recommend":
+            try:
+                from dgtf_super_agent.src.sa_eml import recommend as _sa_rec
+                _goal = str((q.get("goal") or [""])[0] or "")
+                return self._json(_sa_rec(
+                    Path(__file__).resolve().parent.parent, _goal))
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/sa_eml":
             try:
                 from dgtf_super_agent.src.sa_eml import summary as _sa_sum

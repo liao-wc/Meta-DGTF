@@ -1774,9 +1774,12 @@ async function loadDgtfAgentSaEml() {
     const recs = (r.shadow_recommendations || []).map(x =>
       '<div style="color:var(--t3)">shadow：' + esc(x.suggestion)
       + '（' + x.done + '/' + x.n + '）</div>');
+    const pro = (r.promotion_candidates || []).map(x =>
+      '<div style="color:var(--warn,#d99)">晋升候选：' + esc(x.category)
+      + ' → ' + esc(x.route) + '（' + x.done + '/' + x.n + '）</div>');
     box.innerHTML = '<div>样本：' + (r.n || 0) + '，模式：'
       + esc(r.mode || 'shadow') + '</div>'
-      + (rows.join('') || '') + (recs.join('') || '');
+      + (rows.join('') || '') + (recs.join('') || '') + (pro.join('') || '');
   } catch (e) { box.textContent = '读取失败：' + e.message; }
 }
 
