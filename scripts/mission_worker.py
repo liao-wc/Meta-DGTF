@@ -130,6 +130,7 @@ def main():
         out = ROOT / "runs" / "v2main" / "missions" / mid
         out.mkdir(parents=True, exist_ok=True)
         _sa_pref = ""
+        _skill_ctx = ""
         try:
             from dgtf_super_agent.src.sa_eml import (recommend as _sa_rec,
                                                      get_mode as _sa_mode,
@@ -172,6 +173,19 @@ def main():
             pass
         events = []
         try:
+            from dgtf_super_agent.src.skill_library import retrieve as _skill_get
+            _skills = _skill_get(ROOT, row.get("goal"), 2)
+            if _skills:
+                _sk = _skills[0]
+                add_step(ROOT, mid, "skill_hint", "done",
+                         "id=%s steps=%s" % (_sk.get("id"),
+                                             " / ".join((_sk.get("steps") or [])[:4])))
+                _skill_ctx = ("可参考历史成功经验："
+                              + "；".join((_sk.get("steps") or [])[:5])
+                              + "\n\n")
+        except Exception:
+            _skills = []
+        try:
             steps = plan_steps(row["goal"])
             done = list(row.get("progress") or [])
             last_err = ""
@@ -183,6 +197,8 @@ def main():
                 if done:
                     _task = ("当前子任务：" + _step
                              + "\n\n前序结果：\n" + "\n".join(done))
+                elif _skill_ctx:
+                    _task = _skill_ctx + "当前子任务：" + _step
                 _ev = []
                 _snap = run_route_kernel(
                     _task, ROOT, out, mode="state",
@@ -340,6 +356,11 @@ def main():
             if _cur.get("status") in ("done", "failed"):
                 _sl_record(ROOT, _cur)
                 _sa_observe(ROOT, _cur)
+                try:
+                    from dgtf_super_agent.src.skill_library import record as _skill_record2
+                    _skill_record2(ROOT, _cur)
+                except Exception:
+                    pass
                 if (_cur.get("status") == "failed"
                         and _cur.get("sa_eml_applied")):
                     try:
