@@ -1969,9 +1969,21 @@ async function loadGoalBar() {
 async function runGoalNextRound() {
   const btn = $('#dgtf-agent-goal-run');
   try {
+    const _gi = $('#dgtf-agent-goal-input');
+    const _text = _gi ? String(_gi.value || '').trim() : '';
+    if (_text) {
+      const saved = await api('/api/agent/goal', {method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({objective: _text, phase: 'active'})});
+      if (!saved || !saved.ok) throw new Error((saved && saved.error) || '目标保存失败');
+      _gi.value = '';
+      try { if (typeof loadDgtfAgentGoal === 'function') loadDgtfAgentGoal(); } catch (_) {}
+      try { if (typeof loadGoalBar === 'function') loadGoalBar(); } catch (_) {}
+    }
     const g = ((await api('/api/agent/goal')) || {}).goal || {};
     if (!g.objective) {
-      alert('还没有设置目标，请先在 Super Agent 配置里编辑目标。');
+      alert('请输入目标后再点开始执行。');
+      if (_gi) _gi.focus();
       return;
     }
     if (g.phase !== 'active') {
@@ -11271,6 +11283,10 @@ initDgtfAgentConfig();
    ['#dgtf-agent-sa-dsh-save', saveSaDshConfig]].forEach(function (it) {
     const el = $(it[0]);
     if (el) el.addEventListener('click', it[1]);
+  });
+  const _goalInput = $('#dgtf-agent-goal-input');
+  if (_goalInput) _goalInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); runGoalNextRound(); }
   });
   /* 任务完成徽章 → 回到首屏（只处理 done；运行中/失败不响应）。 */
   const _rlBadge = $('#rl-badge');

@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.18-ux34">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.18-ux34">
-<link rel="stylesheet" href="/static/style.css?v=2.11.18-ux34">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.18-ux35">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.18-ux35">
+<link rel="stylesheet" href="/static/style.css?v=2.11.18-ux35">
 </head>
 <body class="stage-empty">
 <script>try{var _tm=localStorage.getItem('dgtf_theme')||'native';var _ths='dark';if(_tm==='light')_ths='light';else if(_tm==='dark')_ths='dark';else if(_tm==='system')_ths=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches)?'light':'native';else _ths='native';document.documentElement.dataset.theme=_ths;}catch(e){}</script>
@@ -503,6 +503,9 @@
         <section class="sa-sec">
           <div class="sa-sec-h">目标</div>
           <div id="dgtf-agent-current-goal" style="padding:8px 10px 6px;margin-bottom:8px;background:var(--s1);border:1px solid var(--hair);border-radius:10px;font-size:11px;color:var(--t2);white-space:pre-wrap">当前目标：载入中…</div>
+          <div class="sa-inline" style="margin:-2px 0 8px">
+            <input id="dgtf-agent-goal-input" class="pill" style="flex:1 1 240px" placeholder="输入目标，点「开始执行目标」直接切进当前主对话">
+          </div>
           <div id="dgtf-agent-goal-actions" style="display:flex;gap:6px;margin:-4px 0 10px;flex-wrap:wrap">
             <button id="dgtf-agent-goal-run" class="ghost" style="font-size:11px;padding:3px 10px;background:rgba(94,106,210,.14);border-color:rgba(94,106,210,.45)">开始执行目标</button>
             <button id="dgtf-agent-goal-toggle" class="ghost" style="font-size:11px">暂停目标</button>
@@ -929,6 +932,6 @@
 
 
 
-<script src="/static/app.js?v=2.11.18-ux34"></script>
+<script src="/static/app.js?v=2.11.18-ux35"></script>
 </body>
 </html>
