@@ -10399,6 +10399,18 @@ class Handler(BaseHTTPRequestHandler):
             _b6 = _goal_budget_now(_goal_run_state_load())
             _goal_run_state_save(_b6)
             return self._json({"ok": True, "budget": _b6})
+        if p == "/api/agent/code_gate":
+            try:
+                from dgtf_super_agent.src.code_gate import (
+                    list_proposals as _cg_list2)
+                _rows_cg = _cg_list2(Path(__file__).resolve().parent.parent, 100)
+                _latest_cg = {}
+                for _x in _rows_cg:
+                    _latest_cg[_x.get("id")] = _x
+                return self._json({"ok": True,
+                                   "proposals": list(_latest_cg.values())})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/goal/execution":
             try:
                 from dgtf_super_agent.src.mission import (
@@ -13325,15 +13337,21 @@ class Handler(BaseHTTPRequestHandler):
                 _b["price_cny_per_m"] = max(0.0, float(data.get("price_cny_per_m") or 2.0))
             _goal_run_state_save(_b)
             return self._json({"ok": True, "budget": _b})
+        if p == "/api/agent/code_gate/apply":
+            try:
+                from dgtf_super_agent.src.code_gate import apply as _cg_apply
+                data = self._read_json() or {}
+                _res = _cg_apply(Path(__file__).resolve().parent.parent,
+                                 str(data.get("id") or ""),
+                                 run_tests=bool(data.get("run_tests", True)))
+                return self._json(_res)
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/goal/stop":
             try:
                 return self._json({"ok": True, **_goal_stop()})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
-        if p == "/api/agent/goal/budget":
-            _b = _goal_budget_now(_goal_run_state_load())
-            _goal_run_state_save(_b)
-            return self._json({"ok": True, "budget": _b})
         if p == "/api/agent/goal/execute":
             try:
                 _row = _goal_execute_once(force=True)

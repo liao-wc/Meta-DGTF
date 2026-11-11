@@ -11,7 +11,8 @@ import urllib.request
 from pathlib import Path
 
 MALFORMED = ("MALFORMED_RESPONSE", "tool input is invalid JSON",
-             "invalid JSON", "invalid tool arguments")
+             "invalid JSON", "invalid tool arguments",
+             "malformed tool result")
 
 
 def _d(root):
