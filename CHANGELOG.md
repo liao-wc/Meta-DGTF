@@ -1,3 +1,7 @@
+【App 2.11.15（2026-11-11，MINOR · DSH 真实用量与目标自动同步）】
+【改动】DSH设置写GUI profile；真实token用量；目标绑定DSH投影自动同步。
+【验证】真实用量、DSH goal、自动绑定、架构页、版本检查、实机验收。
+
 【App 2.11.14（2026-11-11，PATCH · 历史自改进失败归档）】
 【改动】归档49个失效mission、51条失效Critique；failed 54→3。
 【验证】critiques计数、failed_recent=0、版本检查、实机验收。
