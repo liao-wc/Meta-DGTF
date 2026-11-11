@@ -91,6 +91,10 @@ def choose_executor(task, *, permission="read-only", local_available=None,
     if advanced_auto and str(permission or "").lower() != "read-only" \
             and any(k in low for k in _ADVANCED):
         return result("advanced", 0.88, "命中写/浏览器/命令工具意图")
+    _remote_ready = bool(remote_enabled
+                         and os.getenv(str(remote_key_env or "")))
+    if _remote_ready and any(k in low for k in _AGENT_LOOP):
+        return result("agent_loop", 0.84, "远程模型可用，多步任务走自主工具循环")
     if any(k in low for k in _WORKSPACE):
         return result("workspace", 0.9, "工作区/项目文件任务")
     if any(k in low for k in _AGENT_LOOP):
