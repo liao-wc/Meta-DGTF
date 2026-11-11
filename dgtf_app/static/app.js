@@ -1666,7 +1666,8 @@ function renderSaHistoryOptions() {
   const sel = $('#sa-history-select');
   if (!sel) return;
   const rows = saHistoryRows;
-  sel.innerHTML = '<option value="">载入历史会话</option>';
+  sel.innerHTML = '<option value="">载入历史会话</option>'
+    + '<option value="__live__">主会话（实时）</option>';
   (rows || []).forEach(function (x) {
     const opt = document.createElement('option');
     const kind = x.kind === 'dsh' ? 'dsh' : 'sa';
@@ -1679,6 +1680,7 @@ function renderSaHistoryOptions() {
   sel.onchange = function () {
     const v = String(sel.value || '');
     if (!v) return;
+    if (v === '__live__') { returnToLiveSa(); return; }
     const kind = v.indexOf('dsh:') === 0 ? 'dsh' : 'sa';
     const id = v.slice(kind === 'dsh' ? 4 : 3);
     if (kind === 'dsh') { resumeDshChat(id).catch(function () {}); }
@@ -4838,6 +4840,9 @@ function setSaBubbleState(bubbleRow, text) {
 }
 function enterDgtfAgentConversation() {
   window.__saFirstScreenHold = false;
+  historyView.sa = false;
+  historyReturn.sa = null;
+  try { showHistoryBack('sa', false); } catch (_) {}
   const rl = document.getElementById("runlog");
   document.body.classList.remove("stage-empty");
   document.body.classList.add("stage-run");
@@ -5292,17 +5297,29 @@ function restoreModeView(mode) {
   return ok;
 }
 
+function returnToLiveSa() {
+  historyView.sa = false;
+  historyReturn.sa = null;
+  showHistoryBack('sa', false);
+  if (!dgtfAgentMode && typeof setDgtfAgentMode === 'function') setDgtfAgentMode(true);
+  enterDgtfAgentConversation();
+  loadSaDshTranscript().catch(function () {});
+}
+
 function returnFromHistory(mode) {
   const v = historyReturn[mode];
-  if (!v) return false;
-  const ok = restoreSnapshot(mode, v);
-  if (ok) {
-    modeView[mode] = v;
-    historyView[mode] = false;
-    historyReturn[mode] = null;
-    showHistoryBack(mode, false);
+  if (v) {
+    const ok = restoreSnapshot(mode, v);
+    if (ok) {
+      modeView[mode] = v;
+      historyView[mode] = false;
+      historyReturn[mode] = null;
+      showHistoryBack(mode, false);
+      return true;
+    }
   }
-  return ok;
+  if (mode === 'sa') { returnToLiveSa(); return true; }
+  return false;
 }
 
 
@@ -8607,6 +8624,8 @@ function newChat() {
   if (wasDsh || wasSa) {
     // 新对话建立独立 DSH 会话；停在首屏，保留当前模式，等用户从输入框发起。
     newDshCurrentConversation('新对话', {silent: true, newSession: true}).then(function () {
+      /* 用户已经发消息/进入会话时，不要再用异步回调把实时视图顶回首屏。 */
+      if (!window.__saFirstScreenHold || !document.body.classList.contains('stage-empty')) return;
       if (wasSa && typeof setDgtfAgentMode === 'function') setDgtfAgentMode(true);
       else if (wasDsh && typeof toggleDshMode === 'function') toggleDshMode(true);
       /* 新会话创建完成后仍停在首屏，等用户发第一条消息。 */
