@@ -4676,6 +4676,18 @@ async function loadSaDshTranscript(historyLimit) {
       appendSaDshEvents(evs);
     }
     if (!d.running) { openFinalAssistantFolds(); ensureFinalAssistantVisible(evs); }
+    // 切换主/子会话后，标题与状态必须跟当前 pin 会话一致，不能沿用上一会话的头部。
+    try {
+      const _isMain = String(d.session_id || '') === String(window.__mainSaSession || '');
+      const _q = document.getElementById('rl-question');
+      if (_q) _q.textContent = _isMain ? '主会话（实时）' : '子对话（实时）';
+      const _m = document.getElementById('rl-meta');
+      if (_m) {
+        const _st = d.running ? '运行中' : '已结束';
+        _m.textContent = _st + (d.turn ? (' · turn ' + d.turn) : '')
+          + (d.step ? (' · step ' + d.step) : '');
+      }
+    } catch (_) {}
     document.body.classList.remove('stage-empty');
     document.body.classList.add('stage-run');
     return;
