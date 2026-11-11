@@ -1,3 +1,8 @@
+【App 2.10.70（2026-11-11，MINOR · 目标自主执行）】
+【主题】App 2.10.60 → 2.10.70：目标自主执行、目标栏、停止目标、无窗口 worker、DSH 入口接管。
+【改动】目标接入 App；输入框外目标栏；/目标 与 /目标停止；目标 mission 连续多轮；目标执行 Super Agent 对话实时显示；DSH 入口 Super Agent 接管；MALFORMED 自动重述；轮次异常自动继续；mission OS 级 claim 锁；worker 无窗口；self_check 修复。
+【验证】目标连续执行、目标栏、停止目标、DSH 接管、MALFORMED 重述、无窗口 worker、App 全检、固定浏览器实机验收。
+
 【App 2.10.60（2026-11-11，PATCH · 实机接管与自学习闭环）】
 【主题】App 2.10.50 → 2.10.60：DSH 实时接管、supervisor/worker 自动恢复、active 安全回滚、技能库压缩、改进动作闭环、无头运行。
 【改动】DSH 本对话实时视图与空闲自动切换；App 状态条与 self_check；queued 自动拉起 worker；active 远程连续成功/路由不一致回滚/近期窗口；技能按唯一步骤合并并丢弃空步骤 35→10；改进动作提取/完成/长期记忆/执行上下文；首屏学习回写与 README 摘要；固定浏览器单实例/最大化/不置顶/无头启动。

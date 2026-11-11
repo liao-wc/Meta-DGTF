@@ -1443,6 +1443,37 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                     return _finalize_feedback(_loop, task, root, out_dir,
                                               long_term=long_term_memory,
                                               self_feedback=self_feedback)
+            _remote_ok_loop = bool(remote_enabled
+                                   and os.getenv(str(remote_key_env or "DEEPSEEK_API_KEY")))
+            if _remote_ok_loop and bool(answer_llm):
+                try:
+                    _ev_lines = []
+                    for _tr in list(_loop.get("tool_results") or [])[:6]:
+                        _o = str(_tr.get("output") or "").strip()
+                        if _o:
+                            _ev_lines.append("- " + str(_tr.get("tool") or "tool")
+                                             + "：" + _o[:500])
+                    _ctx_task = task
+                    if _ev_lines:
+                        _ctx_task = (task + "\n\n工具实际观察：\n"
+                                     + "\n".join(_ev_lines))
+                    emit({"type": "text", "text": "自主执行循环失败，尝试远程问答兜底"})
+                    _ra = AnswerPolicy(_ctx_task, root, out_dir, emit,
+                                       max_tokens=max(512, int(max_tokens or 0) or 1024),
+                                       max_wall=max_wall,
+                                       llm_base_url=llm_base_url,
+                                       llm_model=llm_model,
+                                       provider="remote",
+                                       remote_base_url=remote_base_url,
+                                       remote_model=remote_model,
+                                       remote_key_env=remote_key_env).run()
+                    if _ra.get("status") == "done" and _ra.get("answer"):
+                        _ra["route_path"] = ["agent_loop", "answer_remote"]
+                        return _finalize_feedback(_ra, task, root, out_dir,
+                                                  long_term=long_term_memory,
+                                                  self_feedback=self_feedback)
+                except Exception:
+                    pass
             emit({"type": "text", "text": "自主执行循环输出异常，转问答模型"})
             if _decision is not None:
                 _decision["executor"] = "answer_local"
