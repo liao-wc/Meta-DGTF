@@ -28,13 +28,17 @@ def get_mode(root):
         return "shadow"
 
 
-def set_mode(root, mode):
+def set_mode(root, mode, manual=False):
     import json as _json
     m = "active" if str(mode) == "active" else "shadow"
     p = mode_path(root)
     p.parent.mkdir(parents=True, exist_ok=True)
-    _rec = {"mode": m, "failures": 0, "updated": time.time(),
-            "active_since": time.time() if m == "active" else 0}
+    _now = time.time()
+    _rec = {"mode": m, "failures": 0, "updated": _now,
+            "active_since": _now if m == "active" else 0}
+    if manual:
+        # 人工回退 shadow 后给 30 分钟观察期，期间 auto_mode 不再自动提升。
+        _rec["manual_until"] = _now + 1800 if m == "shadow" else 0
     p.write_text(_json.dumps(_rec,
                              ensure_ascii=False, indent=1), encoding="utf-8")
     return m
@@ -289,6 +293,12 @@ def auto_mode(root):
         except Exception:
             pass
         return mode
+    try:
+        d = _j.loads(mode_path(root).read_text(encoding="utf-8"))
+        if float(d.get("manual_until") or 0) > time.time():
+            return mode
+    except Exception:
+        pass
     try:
         s = summary(root)
         a = s.get("agreement") or {}

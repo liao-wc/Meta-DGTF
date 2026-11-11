@@ -12273,7 +12273,7 @@ class Handler(BaseHTTPRequestHandler):
                 from dgtf_super_agent.src.sa_eml import set_mode as _sa_set
                 _p = self._read_json() or {}
                 _m = _sa_set(Path(__file__).resolve().parent.parent,
-                             str(_p.get("mode") or "shadow"))
+                             str(_p.get("mode") or "shadow"), manual=True)
                 return self._json({"ok": True, "mode": _m})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
