@@ -2019,7 +2019,7 @@ async function loadSaArchitecture() {
     const exec = sc && sc.dsh_takeover_super ? 'DSH（接管）' : '本地 Super Agent';
     let dshLine = '';
     try {
-      const dm = await api('/api/dsh/current/events?full=1&limit=200');
+      const dm = await api('/api/dsh/current/events?full=1&limit=60');
       const evs = (dm && dm.events) || [];
       let chars = 0;
       evs.forEach(function (ev) {
@@ -3584,29 +3584,28 @@ function initDgtfAgentConfig() {
     openSheet('view-agent-config');
     btn.classList.add('on');
     loadDgtfAgentConfig(true).then(fillDgtfAgentConfig);
-    loadDgtfAgentSessions();
-    loadDgtfAgentQueue();
-    loadDgtfAgentModels();
-    loadDgtfAgentAutonomy();
-    loadDgtfAgentDgtf();
-    loadDgtfAgentDshIso();
-    loadDgtfAgentMissions();
-    loadDgtfAgentWorkers();
-    loadDgtfAgentLearning();
-    loadDgtfAgentEml();
-    loadDgtfAgentSaEml();
-    loadSaEmlPolicy();
-    loadDgtfAgentSaSkills();
-    loadDgtfAgentCritiques();
-    loadDgtfAgentProposals();
-    loadDgtfAgentModelHealth();
     loadDgtfAgentGoal();
-    if (typeof loadSaDshConfig === 'function') loadSaDshConfig();
-    if (typeof loadSaArchitecture === 'function') loadSaArchitecture();
-    if (typeof loadCodeGate === 'function') loadCodeGate();
-    loadDshTakeoverToggle();
+    loadDgtfAgentSaEml();
     const m = $('#dgtf-agent-config-msg');
     if (m) m.textContent = '配置已载入';
+    /* 配置页 20+ 个接口分帧载入：先让面板可交互，避免进入时卡顿。 */
+    const _deferredLoads = [
+      loadDgtfAgentSessions, loadDgtfAgentQueue, loadDgtfAgentModels,
+      loadDgtfAgentAutonomy, loadDgtfAgentDgtf, loadDgtfAgentDshIso,
+      loadDgtfAgentMissions, loadDgtfAgentWorkers, loadDgtfAgentLearning,
+      loadDgtfAgentEml, loadSaEmlPolicy, loadDgtfAgentSaSkills,
+      loadDgtfAgentCritiques, loadDgtfAgentProposals,
+      loadDgtfAgentModelHealth,
+      (typeof loadSaDshConfig === 'function') ? loadSaDshConfig : null,
+      (typeof loadSaArchitecture === 'function') ? loadSaArchitecture : null,
+      (typeof loadCodeGate === 'function') ? loadCodeGate : null,
+      loadDshTakeoverToggle
+    ].filter(Boolean);
+    _deferredLoads.forEach(function (fn, i) {
+      setTimeout(function () {
+        try { Promise.resolve(fn()).catch(function () {}); } catch (e) {}
+      }, 80 + i * 70);
+    });
   });
   const back = $('#dgtf-agent-config-back');
   if (back) back.addEventListener('click', function () { openSheet('view-agent'); });
