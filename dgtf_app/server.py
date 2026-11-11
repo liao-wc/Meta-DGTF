@@ -10450,6 +10450,19 @@ class Handler(BaseHTTPRequestHandler):
             _b6 = _goal_budget_now(_goal_run_state_load())
             _goal_run_state_save(_b6)
             return self._json({"ok": True, "budget": _b6})
+        if p == "/api/agent/code_gate/propose":
+            try:
+                from dgtf_super_agent.src.code_gate import propose as _cg_prop
+                data = self._read_json() or {}
+                _row = _cg_prop(
+                    Path(__file__).resolve().parent.parent,
+                    str(data.get("file") or ""),
+                    str(data.get("old") or ""),
+                    str(data.get("new") or ""),
+                    str(data.get("reason") or "code gate propose"))
+                return self._json({"ok": True, "proposal": _row})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/code_gate":
             try:
                 from dgtf_super_agent.src.code_gate import (
@@ -13406,6 +13419,19 @@ class Handler(BaseHTTPRequestHandler):
                 _b["price_cny_per_m"] = max(0.0, float(data.get("price_cny_per_m") or 2.0))
             _goal_run_state_save(_b)
             return self._json({"ok": True, "budget": _b})
+        if p == "/api/agent/code_gate/propose":
+            try:
+                from dgtf_super_agent.src.code_gate import propose as _cg_prop
+                data = self._read_json() or {}
+                _row = _cg_prop(
+                    Path(__file__).resolve().parent.parent,
+                    str(data.get("file") or ""),
+                    str(data.get("old") or ""),
+                    str(data.get("new") or ""),
+                    str(data.get("reason") or "code gate propose"))
+                return self._json({"ok": True, "proposal": _row})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/code_gate/apply":
             try:
                 from dgtf_super_agent.src.code_gate import apply as _cg_apply
