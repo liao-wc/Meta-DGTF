@@ -170,8 +170,14 @@ def main():
             from dgtf_super_agent.src.dsh_client import submit_isolated
             ret = submit_isolated("请只回答：1+1等于几？不要修改文件。", timeout=90)
             ans = str(ret.get("answer") or "")
-            rows.append({"name": "dsh_isolated_task", "ok": "2" in ans,
+            ok = ("2" in ans and ret.get("backend") == "super-agent-isolated"
+                  and ret.get("dsh_model") is False
+                  and Path(ret.get("workspace") or "").exists())
+            rows.append({"name": "isolated_super_agent_task", "ok": ok,
                          "session_id": ret.get("session_id"),
+                         "backend": ret.get("backend"),
+                         "dsh_model": ret.get("dsh_model"),
+                         "workspace": ret.get("workspace"),
                          "answer": ans[:200],
                          "wall_s": round(time.time() - t, 2)})
         except Exception as exc:

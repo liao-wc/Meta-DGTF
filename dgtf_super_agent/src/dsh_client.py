@@ -176,11 +176,16 @@ def new_session():
     return _post("/api/dsh/sessions/new", {}, timeout=30)
 
 
-def submit_isolated(task, timeout=240, poll=0.8):
-    """Create a fresh DSH session, run task there, return answer."""
+def submit_isolated(task, timeout=240, poll=0.8, backend="super_agent",
+                    permission="read-only"):
+    """Run task in an isolated session. Default: Super Agent, not DSH model."""
     text = str(task or "").strip()
     if not text:
         raise ValueError("task_required")
+    if str(backend or "super_agent") != "dsh":
+        from .isolated_worker import run_isolated
+        return run_isolated(text, _root(), timeout=timeout,
+                            permission=permission)
     ns = new_session()
     if not ns.get("ok") or not ns.get("session_id"):
         raise RuntimeError("dsh_new_session_failed: " + str(ns.get("error") or ""))

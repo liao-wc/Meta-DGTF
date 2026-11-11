@@ -951,12 +951,17 @@ class AdvancedPolicy(RoutePolicy):
                 external_tools["dsh_isolated_task"] = {
                     "spec": {"type": "function", "function": {
                         "name": "dsh_isolated_task",
-                        "description": "创建一个新的隔离 DSH 会话执行子任务，返回答案。",
+                        "description": "在隔离会话中执行子任务；默认由 Super Agent 自身执行，不依赖 DSH 模型；backend=dsh 才走 DSH。",
                         "parameters": {"type": "object", "properties": {
-                            "task": {"type": "string"}}, "required": ["task"]}}},
+                            "task": {"type": "string"},
+                            "backend": {"type": "string",
+                                        "enum": ["super_agent", "dsh"]}},
+                            "required": ["task"]}}},
                     "call": lambda args: _dsh_isolated(
                         str((args or {}).get("task") or "")[:8000],
-                        timeout=min(180.0, max(45.0, self.max_wall or 120.0)))}
+                        timeout=min(180.0, max(45.0, self.max_wall or 120.0)),
+                        backend=str((args or {}).get("backend") or "super_agent"),
+                        permission=self.permission)}
                 self.emit({"type": "text", "text": "DSH委托工具：dsh_task / dsh_isolated_task / dsh_status / dsh_cancel"})
         except Exception:
             pass
@@ -1310,24 +1315,32 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                                       session_id=session_id,
                                       resume=resume)
         _timeout = max(90.0, min(180.0, (float(max_wall or 0) or 120.0) * 1.5))
-        try:
-            _ok, _loop, _timed_out = _run_with_timeout(
-                _loop_policy.run, _timeout, "agent_loop")
-        except Exception as _le:
-            emit({"type": "text", "text": "自主执行循环异常："
-                  + str(_le)[:200]})
-            _ok, _loop, _timed_out = False, {"status": "blocked", "answer": ""}, False
-        if _timed_out:
-            emit({"type": "text", "text": "自主执行循环超时，自动转问答模型"})
-            if _decision is not None:
+        _loop_attempt = 0
+        while True:
+            try:
+                _ok, _loop, _timed_out = _run_with_timeout(
+                    _loop_policy.run, _timeout, "agent_loop")
+            except Exception as _le:
+                emit({"type": "text", "text": "自主执行循环异常："
+                      + str(_le)[:200]})
+                _ok, _loop, _timed_out = False, {"status": "blocked", "answer": ""}, False
+            if _timed_out:
+                _loop = {"status": "blocked", "answer": ""}
+            if (_loop.get("status") == "done" and _loop.get("answer")
+                    and not _looks_bad_answer(_loop.get("answer"))):
+                _loop["route_path"] = ["agent_loop"]
+                return _finalize_feedback(_loop, task, root, out_dir,
+                                          long_term=long_term_memory,
+                                          self_feedback=self_feedback)
+            if _loop_attempt >= 1:
+                break
+            _loop_attempt += 1
+            emit({"type": "text",
+                  "text": "自主执行循环未成功，自动重试（"
+                          + str(_loop_attempt) + "/1）"})
+            if _timed_out and _decision is not None:
                 _decision["executor"] = "answer_local"
-            _loop = {"status": "blocked", "answer": ""}
-        if (_loop.get("status") == "done" and _loop.get("answer")
-                and not _looks_bad_answer(_loop.get("answer"))):
-            _loop["route_path"] = ["agent_loop"]
-            return _finalize_feedback(_loop, task, root, out_dir,
-                                      long_term=long_term_memory,
-                                      self_feedback=self_feedback)
+                _loop = {"status": "blocked", "answer": ""}
         if _looks_bad_answer(_loop.get("answer")):
             _trs = list(_loop.get("tool_results") or [])
             if _trs:

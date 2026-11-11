@@ -12,7 +12,7 @@
    "status": "done",
    "ok": true,
    "answer": "我是 Meta-DGTF Super Agent。当前后端是 dgtf_super_agent 统一路由内核：四层状态机、四层池/总池、层内检索、三通道记忆、长期记忆、自反馈学习，以及 DGTF 引擎运行中复用。",
-   "wall_s": 0.06
+   "wall_s": 0.05
   },
   {
    "name": "arithmetic",
@@ -29,7 +29,7 @@
    "route": "state",
    "status": "done",
    "ok": true,
-   "answer": "收束：共 5 个顶层文件。\n工作区文件：\nCHANGELOG.md\nCODE_OF_CONDUCT.md\nCONTRIBUTING.md\nPROJECT_LAYOUT.md\nPROJECT_MAP.md\nREADME.md\nSECURITY.md\nTHIRD_PARTY_NOTICES.md\ndgtf_config.yaml\nfast_gate.py\nrequirements-local-model.txt",
+   "answer": "收束：共 5 个顶层文件。\n工作区文件：\nCHANGELOG.md\nCODE_OF_CONDUCT.md\nCONTRIBUTING.md\nPROJECT_LAYOUT.md\nPROJECT_MAP.md\nREADME.md\nSECURITY.md\nTHIRD_PARTY_NOTICES.md\ndgtf_config.yaml\nfast_gate.py\nrequirements-local-model.txt\nrequirements-ui.txt\nrequirements.txt\nsmoke_test.py\n_audit_tmp/_ab_review.py",
    "wall_s": 0.08
   },
   {
@@ -39,7 +39,7 @@
    "status": "done",
    "ok": true,
    "answer": "巴黎",
-   "wall_s": 0.39
+   "wall_s": 0.28
   },
   {
    "name": "remote_agent_loop_read",
@@ -47,12 +47,13 @@
    "route": "agent_loop",
    "tools": [
     "list_files",
+    "find_files",
     "read_file",
     "read_file",
     "list_files"
    ],
-   "answer": "## 最终答案\n\n**`README.md` 第一行内容：**\n\n```\n# Meta-DGTF-道生三阶模型\n```\n\n即一个 Markdown 一级标题，文字为「Meta-DGTF-道生三阶模型」。\n\n---\n\n### 交付说明\n\n| 项目 | 状态 |\n|---|---|\n| 步骤 1：读取 `README.md` | ✅ 已完成（根目录文件，路径明确） |\n| 步骤 2：提取第一行 | ✅ 已完成（首字符即 `#`，无 BOM、无前置空行、非 YAML front-matter） |\n| 结论一致性 | ✅ 与 carry 中的既有结论完全一致，无需修正 |\n\n补充事实：该行以 CRLF（`\\r\\n`）结尾；文件第二行起为仓库状态说明（2026-11-07 起转为私有、App 停在 2.4.1 等），不影响第一行结论。\n\n任务已完成，无遗留风险项。",
-   "wall_s": 13.56
+   "answer": "**任务完成。**\n\n**README.md 第一行内容：**\n\n```\n# Meta-DGTF-道生三阶模型\n```\n\n即一级标题「Meta-DGTF-道生三阶模型」。\n\n补充说明：\n- 已用 `list_files` 确认根目录存在且仅有一份 `README.md`，路径无歧义。\n- 文件为 CRLF 换行，`\\r\\n` 属换行符，不计入第一行正文。\n- 中文解码正常，无 BOM/乱码问题。\n\n（本层为只读整合，未修改任何文件。）",
+   "wall_s": 16.27
   },
   {
    "name": "remote_agent_loop_git",
@@ -65,18 +66,26 @@
     "git_log",
     "git_show",
     "git_diff",
+    "update_plan",
     "git_status",
     "git_branches",
     "git_log",
     "git_show",
     "git_diff",
     "git_diff",
+    "git_diff",
+    "read_file",
+    "git_diff",
+    "search_text",
+    "search_text",
+    "read_file",
+    "search_text",
     "git_status",
     "git_branches",
     "git_log"
    ],
-   "answer": "## Git 状态检查报告\n\n### 一、当前分支\n- **当前分支**：`main`（HEAD 指向 `2a38c60`）\n- **本地分支共 4 个**：\n  - `agent-v2-skeleton`\n  - `backup/pre-v230-rollback-20261104`\n  - `dual-judge-local`\n  - `main` ← 当前\n\n### 二、最近提交（HEAD 摘要）\n| 提交 | 说明 |\n|---|---|\n| `2a38c60` | release(app): 2.10.28 isolated DSH sessions（作者 liao-wc，2026-11-11 10:04:58 +0800） |\n| `2dad370` | feat(app): start queue worker from pending queue |\n| `a57639f`",
-   "wall_s": 29.4
+   "answer": "## Git 状态总结\n\n**当前分支**：`main`（本地共 4 个分支：`main`、`agent-v2-skeleton`、`dual-judge-local`、`backup/pre-v230-rollback-20261104`）\n\n**最近提交（HEAD = 9c88af7）**\n| 提交 | 说明 |\n|---|---|\n| 9c88af7 | release(app): 2.10.29 dsh trace and composite acceptance |\n| 2a38c60 | release(app): 2.10.28 isolated DSH sessions |\n| 2dad370 | feat(app): start queue worker from pending queue |\n| a57639f | release(app): 2.10.27 auto",
+   "wall_s": 53.28
   },
   {
    "name": "remote_agent_loop_dgtf",
@@ -85,33 +94,25 @@
    "tools": [
     "dgtf_status",
     "list_files",
-    "read_file",
-    "find_files",
-    "list_files",
-    "read_file",
-    "update_plan",
-    "dgtf_status",
-    "list_files",
-    "find_files",
-    "read_file",
-    "read_json",
-    "read_file",
+    "dgtf_artifact",
+    "super_agent_status",
     "dgtf_status",
     "super_agent_status",
+    "dgtf_artifact",
+    "dgtf_status",
+    "super_agent_status",
+    "dgtf_artifact",
+    "dgtf_artifact",
     "find_files",
     "find_files",
     "find_files",
-    "find_files",
-    "find_files",
-    "read_json",
-    "read_json",
-    "read_file",
-    "read_json",
+    "dgtf_artifact",
+    "git_status",
     "dgtf_status",
     "super_agent_status"
    ],
-   "answer": "## 交付结论\n\n任务已完成：DGTF 引擎状态正常，最近产物已列出。\n\n### 一、引擎状态\n\n| 项 | 实测值 |\n|---|---|\n| 健康 | `ok: true` |\n| 版本 | `2.4.1` |\n| 入口 | `dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.4.1.py`（`engine_exists: true`） |\n| 生产路由 | 按需显式生产引擎 |\n| 队列 | 总 2 / 完成 2 / 运行 0 / 排队 0 / 错误 0（无积压） |\n\n### 二、最近 5 条产物（按时间倒序）\n\n1. `20261111_092852_深度分析SuperAgent如何集.packed.json`\n2. `20261111_062906_北京团队自研Argus机器学习模型上.packed.json`\n3. `20261111_00292",
-   "wall_s": 54.07
+   "answer": "## DGTF 引擎状态与最近产物\n\n### 一、引擎状态 ✅ 正常\n\n| 项目 | 值 |\n|---|---|\n| 引擎路径 | `dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.4.1.py` |\n| 版本 | 2.4.1 |\n| 文件存在 | ✅ 是（磁盘直查确认） |\n| 生产路由 | 按需显式生产引擎 |\n| 队列 | 共 2 个，已完成 2 个，运行中 0 个，错误 0 个 |\n\n两次独立调用（`dgtf_status` 与 `super_agent_status.dgtf`）返回结果完全一致，没有漂移。\n\n### 二、最近产物（5 条，按时间升序，最新在末位）\n\n| # | 产物文件 | 时间 |\n|---|---|---|\n| 1 | `20261110_053559_前三季度全国地表水ⅠⅢ类水质861.packed.json` | 11-1",
+   "wall_s": 36.22
   },
   {
    "name": "remote_agent_loop_browser",
@@ -125,17 +126,21 @@
     "browser_navigate",
     "browser_html",
     "update_plan",
-    "browser_navigate"
+    "browser_read",
+    "browser_html"
    ],
-   "answer": "任务已完成。\n\n## 最终答案\n\n**页面标题：`Example Domain`**\n\n| 项目 | 结果 |\n|---|---|\n| 目标 URL | https://example.com |\n| 实际落地 URL | https://example.com/ |\n| 页面标题（`<title>`） | **Example Domain** |\n| 页面正文要点 | 该域名仅用于文档示例，无需授权；并非一项服务，不建议用于测试与监控 |\n| 操作性质 | 全程只读（仅打开页面并读取），未写文件、未改工作区、未触发 git 操作 |\n| 权限合规 | 未触碰 `.env`、密钥、凭据；未执行 push / reset / 删除 |\n\n**补充说明（对 carry 中证据链的修正）**：carry 里“证据二”被截断，未记录实际返回内容。本次已重新实际打开页面，`browser_navig",
-   "wall_s": 31.37
+   "answer": "## 任务完成：打开 example.com 并读取页面标题\n\n**页面标题：`Example Domain`**\n\n### 执行过程\n| 步骤 | 动作 | 结果 |\n|---|---|---|\n| 1 | 打开 `https://example.com` | ✅ 成功，最终 URL `https://example.com/` |\n| 2 | 读取页面标题（DOM `<title>` 节点） | ✅ `<title>Example Domain</title>` |\n| 3 | 交叉验证（渲染正文） | ✅ 正文为 \"This domain is for use in documentation examples without needing permission...\"，与标题一致，无异常跳转 |\n\n### 说明\n- 标题取自原始 DOM 的 `<title>` 节点，比渲染文本更",
+   "wall_s": 32.81
   },
   {
-   "name": "dsh_isolated_task",
+   "name": "isolated_super_agent_task",
    "ok": true,
-   "session_id": "session-40010872-1925-4ac1-80fe-5cfc5ca83f21",
-   "answer": "2",
-   "wall_s": 2.44
+   "session_id": "iso-2a1a27ad3f1b",
+   "backend": "super-agent-isolated",
+   "dsh_model": false,
+   "workspace": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\dsh_isolated_sessions\\iso-2a1a27ad3f1b",
+   "answer": "1 + 1 = 2",
+   "wall_s": 0.43
   },
   {
    "name": "remote_agent_loop_dsh_dgtf",
@@ -144,31 +149,26 @@
    "tools": [
     "update_plan",
     "list_files",
+    "list_skills",
+    "read_skill",
     "read_file",
-    "dsh_status",
-    "dsh_isolated_task",
-    "dgtf_status",
     "update_plan",
     "dsh_isolated_task",
     "dgtf_status",
-    "dgtf_engine_status",
-    "list_files",
-    "read_json",
-    "read_json",
-    "find_files",
-    "list_files",
-    "list_files",
-    "find_files",
-    "dsh_isolated_task",
+    "update_plan",
+    "dsh_status",
     "dgtf_status",
-    "dgtf_artifact",
-    "super_agent_status",
     "dsh_isolated_task",
-    "dgtf_status"
+    "dsh_status",
+    "list_files",
+    "read_json",
+    "read_json",
+    "read_json",
+    "super_agent_status"
    ],
-   "answer": "三步任务已全部完成，结果如下：\n\n## 一、隔离 DSH 会话：3+4\n\n| 项目 | 结果 |\n|---|---|\n| 答案 | **7** |\n| 会话 ID | `session-ef624b2c-828f-4a19-9e5c-cd5a0da055d2` |\n| 隔离标记 | `isolated: true`，`mode: isolated-session` |\n| 独立工作区 | `dgtf_memory/dsh_isolated_sessions/session-ef624b2c-...` |\n\n该会话是新建的隔离会话，与主会话上下文相互独立，因此结果不受主会话污染。\n\n## 二、DGTF 引擎状态\n\n| 项目 | 结果 |\n|---|---|\n| 引擎路径 | `dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py` |\n| 版本 | 2.4.1 |\n| `engine_exists` | **true**（引擎文件就位，可正常调用） |\n| 生产路由 | 按需显式生产引擎 |\n| 最近产物 | 5 个 `.packed.json`，",
-   "wall_s": 48.72
+   "answer": "**多步任务已完成，交付如下。**\n\n## 一、三步执行结果\n\n| 步骤 | 动作 | 关键证据 | 结论 |\n|---|---|---|---|\n| 1 | 隔离 DSH 会话计算 3+4 | `dsh_isolated_task(backend=dsh)` 返回 `answer:\"7\"`、`isolated:true`、`mode:\"isolated-session\"`；会话 `session-67cf8b69-51de-4baf-ad08-79eaed27cde9` 的 `meta.json` 状态为 `done`，消息记录完整 | **3+4 = 7** ✅ |\n| 2 | 检查 DGTF 引擎状态 | `dgtf_status`：`engine_exists:true`、`version:\"2.4.1\"`、`production_route:\"按需显式生产引擎\"` | 引擎在线、路径存在 ✅ |\n| 3 | 汇总 | 见下 | ✅ |\n\n## 二、独立复核（不只依赖 carry）\n\ncarry 声称“隔离会话算出 7、引擎版本 2.4.1”，我做了三条独立证据链交叉验证：\n\n",
+   "wall_s": 37.98
   }
  ],
- "ts": "2026-11-11T10:11:03"
+ "ts": "2026-11-11T10:25:56"
 }
