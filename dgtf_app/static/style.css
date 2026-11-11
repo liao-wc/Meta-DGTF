@@ -2830,3 +2830,6 @@ html[data-theme="dark"] #runlog-body .sa-bubble{color:#1D4ED8 !important}
 
 /* 用户消息略细一点 */
 #runlog-body .sa-bubble{font-weight:600 !important}
+
+/* 用户消息再细一点 */
+#runlog-body .sa-bubble{font-weight:500 !important}
