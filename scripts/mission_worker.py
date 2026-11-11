@@ -398,6 +398,11 @@ def main():
                     _crit_record(ROOT, _cur)
                 except Exception:
                     pass
+                try:
+                    from dgtf_super_agent.src.proposals import record_from_mission as _prop_rec
+                    _prop_rec(ROOT, _cur)
+                except Exception:
+                    pass
                 if (_cur.get("status") == "failed"
                         and _cur.get("sa_eml_applied")):
                     try:
