@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import sys
 import time
@@ -36,6 +37,48 @@ _install_hidden_popen()
 
 
 
+
+
+def _pid_alive(pid):
+    try:
+        if os.name == "nt":
+            import ctypes
+            h = ctypes.windll.kernel32.OpenProcess(0x1000, False, int(pid))
+            if not h:
+                return False
+            code = ctypes.c_ulong()
+            ctypes.windll.kernel32.GetExitCodeProcess(h, ctypes.byref(code))
+            ctypes.windll.kernel32.CloseHandle(h)
+            return code.value == 259
+        os.kill(int(pid), 0)
+        return True
+    except Exception:
+        return False
+
+
+def _acquire_single_instance():
+    """One mission worker per slot: atomic lock file + live-pid check."""
+    lock = ROOT / "dgtf_memory" / "super_agent_mission_worker.lock"
+    lock.parent.mkdir(parents=True, exist_ok=True)
+    for _ in range(3):
+        try:
+            fd = os.open(str(lock), os.O_CREAT | os.O_EXCL | os.O_RDWR)
+        except FileExistsError:
+            try:
+                old = int(lock.read_text(encoding="utf-8").strip() or 0)
+            except Exception:
+                old = 0
+            if old and old != os.getpid() and _pid_alive(old):
+                return None
+            try:
+                lock.unlink()
+            except Exception:
+                pass
+            continue
+        os.write(fd, str(os.getpid()).encode("ascii"))
+        os.close(fd)
+        return lock
+    return None
 
 def retry_backoff(row):
     return time.time() + min(60.0, 3.0 * max(1, int(row.get("attempts") or 1)))
@@ -117,6 +160,9 @@ def repair_answer(prompt):
 
 
 def main():
+    _lock = _acquire_single_instance()
+    if _lock is None:
+        return
     ap = argparse.ArgumentParser()
     ap.add_argument("--interval", type=float, default=2.0)
     ap.add_argument("--once", action="store_true")
@@ -404,6 +450,38 @@ def main():
                 finish(ROOT, mid, "failed", error=str(_exc_det))
                 continue
 
+        # 自改进分析是纯咨询任务：本地确定性给出建议，不依赖模型/远程。
+        if str((row.get("config") or {}).get("source") or "") == "critique":
+            _goal_txt = str(row.get("goal") or "")
+            _tail = _goal_txt.split("已有建议：", 1)[-1].strip()
+            _advice = [
+                "自改进分析（本地确定性，零模型调用）：",
+                "1. 缩小失败任务范围，只保留一个可验证阶段。",
+                "2. 补充明确验收证据（产物/命令输出/门禁结果）。",
+                "3. 必要时切换执行器或转 DSH 执行。",
+            ]
+            if _tail:
+                _advice.append("原始建议：" + _tail[:300])
+            _advice_text = "\n".join(_advice)
+            try:
+                _adv_path = ROOT / "dgtf_memory" / "self_improve_advisories.jsonl"
+                _adv_path.parent.mkdir(parents=True, exist_ok=True)
+                with _adv_path.open("a", encoding="utf-8") as _afh:
+                    _afh.write(json.dumps({
+                        "ts": time.time(),
+                        "mission_id": mid,
+                        "goal_head": _goal_txt[:200],
+                        "advice": _advice_text[:800],
+                    }, ensure_ascii=False) + "\n")
+            except Exception:
+                pass
+            try:
+                add_step(ROOT, mid, "critique_advisory", "done",
+                         "deterministic advice")
+                finish(ROOT, mid, "done", result=_advice_text)
+            except Exception:
+                pass
+            continue
         events = []
         try:
             from dgtf_super_agent.src.self_learning import category as _ctx_cat
