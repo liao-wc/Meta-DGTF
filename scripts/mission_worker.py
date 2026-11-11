@@ -449,9 +449,32 @@ def main():
                 elif (_cur.get("status") == "done"
                       and _cur.get("sa_eml_applied")):
                     try:
-                        from dgtf_super_agent.src.sa_eml import (
-                            reset_active_failures as _sa_reset)
-                        _sa_reset(ROOT)
+                        _actual = []
+                        for _s in _cur.get("steps") or []:
+                            _d = str(_s.get("detail") or "")
+                            if "route=" in _d:
+                                _actual.extend(
+                                    x for x in _d.split("route=", 1)[1]
+                                    .split(" ", 1)[0].split("/") if x)
+                        _rec = str(_cur.get("sa_eml_recommended") or "")
+                        _mismatch = bool(_actual and _rec
+                                         and _rec not in _actual)
+                        if _mismatch:
+                            from dgtf_super_agent.src.sa_eml import (
+                                record_active_failure as _sa_fail2)
+                            _fr2 = _sa_fail2(ROOT, threshold=2)
+                            if _fr2.get("rolled_back"):
+                                add_step(ROOT, mid, "sa_eml_autorollback", "done",
+                                         "route mismatch=%s vs %s -> shadow"
+                                         % (_rec, ",".join(_actual[:3])))
+                            else:
+                                add_step(ROOT, mid, "sa_eml_failure_warn", "done",
+                                         "route mismatch=%s/%s"
+                                         % (_fr2.get("count"), 2))
+                        else:
+                            from dgtf_super_agent.src.sa_eml import (
+                                reset_active_failures as _sa_reset)
+                            _sa_reset(ROOT)
                     except Exception:
                         pass
                 update(ROOT, mid, learning_recorded=True)

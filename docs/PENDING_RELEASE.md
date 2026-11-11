@@ -82,3 +82,4 @@
 - mission active 推荐 agent_loop 实际应用并执行完成
 - active preferred 路由优先于高级意图（待 worker 重启复验）
 - direct 首屏回答不再写入技能库（SA EML/Critique 仍记录）
+- active 路由不一致累计 2 次自动回滚 shadow（实机验证）
