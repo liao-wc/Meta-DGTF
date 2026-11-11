@@ -1779,6 +1779,7 @@ let goalExecAutoShown = false;
 
 async function maybeAutoShowGoalExecution() {
   if (goalExecTimer) return;
+  if (Date.now() < (window.__goalStoppedUntil || 0)) return;
   if (typeof dshMode !== 'undefined' && dshMode) return;
   if (typeof dgtfAgentBusy !== 'undefined' && dgtfAgentBusy) return;
   if (typeof agentTaskMode !== 'undefined' && agentTaskMode) return;
@@ -4232,7 +4233,46 @@ async function openGoalExecutionConversation() {
   await pollGoalExec();
 }
 
+async function stopGoal() {
+  try {
+    const r = await api('/api/agent/goal/stop', {method:'POST',
+      headers:{'Content-Type':'application/json'}, body:'{}'});
+    if (typeof stopGoalExecPoll === 'function') stopGoalExecPoll();
+    window.__goalStartingUntil = 0;
+    window.__goalStoppedUntil = Date.now() + 30000;
+    await loadGoalBar();
+    if (typeof loadDgtfAgentGoal === 'function') loadDgtfAgentGoal();
+    if (typeof agentLogAction === 'function') {
+      agentLogAction('停止目标', '已暂停目标，停止目标执行任务', true);
+    }
+    return r;
+  } catch (e) {
+    alert('停止目标失败：' + e.message);
+  }
+}
+
 async function startGoalInput(raw) {
+  const _rawGoal = String(raw || '').trim();
+  if (/^\/(停止目标|目标停止)$/.test(_rawGoal)
+      || /^\/目标\s*(停止|stop)$/i.test(_rawGoal)) {
+    await stopGoal();
+    const _qStop = $('#question');
+    if (_qStop) { _qStop.value = ''; _qStop.style.height = ''; }
+    const _body = $('#runlog-body');
+    if (_body) {
+      _body.innerHTML = '<div class="rl-lane rl-boot"><div class="rl-lane-head">目标已停止</div>'
+        + '<div class="rl-line"><span class="rl-txt">目标已暂停，排队/执行中的目标任务已停止。</span></div></div>';
+      _body.dataset.html = _body.innerHTML;
+    }
+    const _lg = $('#runlog');
+    if (_lg) { _lg.classList.remove('hidden'); _lg.classList.remove('fading'); }
+    document.body.classList.remove('stage-empty');
+    document.body.classList.add('stage-run');
+    const _bd = $('#rl-badge');
+    if (_bd) { _bd.className = 'badge'; _bd.textContent = '已停止'; }
+    stopGoalExecPoll();
+    return;
+  }
   const rest = String(raw || '').replace(/^\/目标\s*/, '').trim();
   window.__goalStartingUntil = Date.now() + 15000;
   if (typeof loadGoalBar === 'function') loadGoalBar();
@@ -5559,7 +5599,8 @@ async function startRun() {
   logFollow = true;
   const question = $('#question').value.trim();
   if (!question) { alert('请先输入问题'); return; }
-  if (/^\/目标(?:\s|$)/.test(question)) { return startGoalInput(question); }
+  if (/^\/(目标停止|停止目标)$/.test(question)
+      || /^\/目标(?:\s|$)/.test(question)) { return startGoalInput(question); }
   if (dgtfAgentMode) {
     const _saq = $('#question');
     if (_saq) { _saq.value = ''; _saq.style.height = ''; }

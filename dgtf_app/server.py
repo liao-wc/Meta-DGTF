@@ -9228,6 +9228,33 @@ def _goal_run_state_save(rec):
         pass
 
 
+def _goal_stop():
+    """Pause the current goal and stop its queued/running missions."""
+    import time as _t
+    goal = _sa_goal_load()
+    if not goal:
+        return {"stopped": 0, "goal": {}}
+    goal["phase"] = "paused"
+    goal["paused_reason"] = "user_stop"
+    goal["updated"] = _t.time()
+    _sa_goal_save(goal)
+    stopped = 0
+    try:
+        from dgtf_super_agent.src.mission import (
+            list_missions as _lm6, update as _mu6)
+        root = Path(__file__).resolve().parent.parent
+        for m in _lm6(root, 100):
+            if (str((m.get("config") or {}).get("source") or "") != "goal"):
+                continue
+            if m.get("status") in ("queued", "running"):
+                _mu6(root, m.get("id"), status="paused", owner_pid=0,
+                     error="stopped_by_user")
+                stopped += 1
+    except Exception:
+        pass
+    return {"stopped": stopped, "goal": goal}
+
+
 def _goal_execute_once(force=False):
     """Queue one autonomous Super Agent mission for the active goal."""
     import time as _t
@@ -13087,6 +13114,11 @@ class Handler(BaseHTTPRequestHandler):
             except Exception:
                 pass
             return self._json({"ok": True, "goal": _saved})
+        if p == "/api/agent/goal/stop":
+            try:
+                return self._json({"ok": True, **_goal_stop()})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/goal/execute":
             try:
                 _row = _goal_execute_once(force=True)
