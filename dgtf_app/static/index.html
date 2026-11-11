@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.19-version-inline">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.19-version-inline">
-<link rel="stylesheet" href="/static/style.css?v=2.11.19-version-inline">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.18-ux80">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.18-ux80">
+<link rel="stylesheet" href="/static/style.css?v=2.11.18-ux80">
 </head>
 <body class="stage-empty">
 <script>try{var _tm=localStorage.getItem('dgtf_theme')||'native';var _ths='dark';if(_tm==='light')_ths='light';else if(_tm==='dark')_ths='dark';else if(_tm==='system')_ths=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches)?'light':'native';else _ths='native';document.documentElement.dataset.theme=_ths;}catch(e){}</script>
@@ -165,6 +165,8 @@
   </div>
   <div class="drawer-foot">
     <span class="drawer-foot-label">个人工作台</span>
+    <button id="btn-new-version" class="version-btn" type="button" hidden data-tip="发现新版本后才出现；点击载入">进入新版本</button>
+    <span id="app-version-hint" class="version-hint" hidden></span>
   </div>
 </aside>
 
@@ -846,10 +848,6 @@
     </div>
     <div class="warn" id="cost-warn"></div>
     <div class="attach-msg" id="attach-msg"></div>
-    <div class="version-inline-row">
-      <button id="btn-new-version" class="version-btn version-inline" type="button" data-tip="检查新版本；有新版本时进入">检查新版本</button>
-      <span id="app-version-hint" class="version-hint version-inline-hint" hidden></span>
-    </div>
     <!-- ★ R47：已导入文件**小窗口**（贴在回形针右侧弹出 —— 用户要求
          「不要在下面对话框展开，保持原界面一致」）。
          内容 = 一排**文件小图标**；每个图标**右上角一个 ×**，点 × 即删除该文件。
@@ -934,6 +932,6 @@
 
 
 
-<script src="/static/app.js?v=2.11.19-version-inline"></script>
+<script src="/static/app.js?v=2.11.18-ux80"></script>
 </body>
 </html>
