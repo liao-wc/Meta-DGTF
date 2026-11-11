@@ -9315,8 +9315,11 @@ def _goal_success_action(rows):
                and str(x.get("status") or "") == "open" for x in rows_a):
             return None
         text = str(latest.get("result") or "")
-        idx = text.rfind("下一步")
-        step = (text[idx:idx + 400] if idx >= 0 else text[-300:]).strip()
+        import re as _re_next
+        _m_next = _re_next.search(r"下一步[：:]\s*(.{1,400})", text, _re_next.S)
+        if not _m_next:
+            return None
+        step = _m_next.group(1).strip()
         rec = {"id": "goal-next-" + str(int(_t.time())),
                "proposal_id": "", "signature": sig,
                "action": ("目标第%s轮下一步：%s"
