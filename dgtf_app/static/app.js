@@ -1797,7 +1797,9 @@ async function loadAppLiveStatus() {
       + (sc && sc.ok ? (' · 待办 ' + (sc.queued || 0)
           + ' / 提案 ' + (sc.open_proposals || 0)
           + ' / 动作 ' + (sc.open_actions || 0)
-          + ' · v' + (sc.version || '')) : '');
+          + ' · v' + (sc.version || '')
+          + (sc.guard ? (' · 守护 '
+              + ((sc.guard.app_ok && sc.guard.dsh_ok) ? 'OK' : '异常')) : '')) : '');
   } catch (e) { box.textContent = 'Super Agent 状态：不可用'; }
 }
 try {
@@ -4027,6 +4029,9 @@ async function resumeSuperAgent() {
 async function startDgtfAgentRun(question) {
   question = String(question || '').trim();
   if (!question) { alert('请先输入问题'); return; }
+  if (/让\s*DSH|由\s*DSH|DSH\s*执行|交给\s*DSH/i.test(question)) {
+    return startSuperAgentDshDelegation(question);
+  }
   if (dgtfAgentBusy) return;
   dgtfAgentBusy = true;
   try {
@@ -4045,6 +4050,38 @@ async function startDgtfAgentRun(question) {
   } finally {
     dgtfAgentBusy = false;
     updateRlBar();
+  }
+}
+
+async function startSuperAgentDshDelegation(question) {
+  const body = $('#runlog-body');
+  const show = function (html) {
+    if (!body) return;
+    body.innerHTML = html;
+    body.dataset.html = body.innerHTML;
+  };
+  if (body) {
+    show('<div class="rl-lane rl-boot"><div class="rl-lane-head">Super Agent · 委派 DSH</div>'
+      + '<div class="rl-line"><span class="rl-txt">Super Agent 正在把任务交给 DSH 本对话执行…</span></div></div>');
+  }
+  try {
+    const r = await api('/api/dsh/direct', {method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({task:'来自 Super Agent 委派任务：' + question, mode:'queue'})});
+    if (!r || !r.ok) throw new Error((r && r.error) || 'DSH 委派失败');
+    show('<div class="rl-lane rl-boot"><div class="rl-lane-head">Super Agent · 已委派 DSH</div>'
+      + '<div class="rl-line"><span class="rl-txt">任务已交给 DSH 本对话执行；6 秒后自动切到 DSH 实时视图。</span></div>'
+      + '<div class="rl-line"><span class="rl-txt">session=' + esc(String(r.session_id || '')) + '</span></div></div>');
+    const bd = $('#rl-badge');
+    if (bd) { bd.className = 'badge ok'; bd.textContent = 'DSH 执行'; }
+    if (typeof agentLogAction === 'function') agentLogAction('Super Agent→DSH', question.slice(0,80), true);
+    setTimeout(function () {
+      if (typeof toggleDshMode === 'function') toggleDshMode(true);
+      if (typeof openDshCurrentLiveView === 'function') openDshCurrentLiveView();
+    }, 6000);
+  } catch (e) {
+    show('<div class="rl-lane rl-boot"><div class="rl-lane-head">Super Agent · DSH 委派失败</div>'
+      + '<div class="rl-line"><span class="rl-txt">' + esc(e.message || String(e)) + '</span></div></div>');
   }
 }
 

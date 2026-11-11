@@ -20,3 +20,4 @@
 - MALFORMED 自动重述增加基线，避免历史消息重放
 - DSH 入口任务由 Super Agent 执行，结果显示在 App DSH 实时视图
 - 从 Super Agent 面板/配置接管 DSH 的可见操作流程截图
+- Super Agent 委派 DSH：结果提示保留 6 秒后再切 DSH 视图
