@@ -1852,6 +1852,15 @@ async function loadAppLiveStatus() {
               ? (' · 委派学习 ' + sc.guard.delegation_learned) : '')
           + (sc.dsh_takeover_super ? ' · DSH接管' : '')
           + (sc.code_patches ? (' · 补丁 ' + sc.code_patches) : '')) : '');
+    const _sig = [mode, agree.hit || 0, agree.n || 0,
+      agree.recent_hit || 0, agree.recent_n || 0, skills, alive,
+      (sc && sc.queued) || 0, (sc && sc.open_proposals) || 0,
+      (sc && sc.open_actions) || 0, (sc && sc.version) || '',
+      (sc && sc.guard && sc.guard.app_ok) ? 1 : 0].join('|');
+    if (window.__lastAppLiveSig && window.__lastAppLiveSig !== _sig) {
+      pulseAppActivity(4000);
+    }
+    window.__lastAppLiveSig = _sig;
   } catch (e) { box.textContent = 'Super Agent 状态：不可用'; }
   try { if (typeof loadGoalBar === 'function') loadGoalBar(); } catch (e) {}
   maybeAutoShowGoalExecution();
@@ -4380,6 +4389,7 @@ async function toggleDgtfNotify() {
 
 function notifyDgtfAgent(title, body) {
   try {
+    pulseAppActivity(6000);
     if (!dgtfNotifyOn() || !('Notification' in window) || Notification.permission !== 'granted') return;
     new Notification(title, {body: String(body || '').slice(0, 240)});
   } catch (_) {}
@@ -4515,6 +4525,11 @@ async function loadSaDshTranscript() {
   try {
     const d = await api('/api/dsh/current/events?full=1&limit=80');
     const evs = (d && d.events) || [];
+    const _ek = evs.length + ':' + (evs.length ? (evs[evs.length - 1] || {}).seq || '' : '');
+    if (window.__lastDshEvKey && window.__lastDshEvKey !== _ek) {
+      pulseAppActivity(3000);
+    }
+    window.__lastDshEvKey = _ek;
     const last = evs.slice(-24);
     renderOldDshAgentView(d, evs);
     document.body.classList.remove('stage-empty');
@@ -7926,6 +7941,14 @@ function renderAgentMarkdown(src) {
 /* ── 配置与初始化 ───────────────────────────────────────────────── */
 let lastEnv = {config: null, health: null, llm: null, guard: null};
 let lastActivity = {};
+let _appActivityUntil = 0;
+function pulseAppActivity(ms) {
+  _appActivityUntil = Math.max(_appActivityUntil, Date.now() + (Number(ms) || 2500));
+  applyEnvActivity();
+}
+function _isEnvActive(key) {
+  return !!(lastActivity[key] || (key === 'app' && Date.now() < _appActivityUntil));
+}
 
 function envKeyOf(label) {
   const m = {'应用':'app', '引擎':'engine', '模型':'model', '联网':'web',
@@ -7995,7 +8018,7 @@ function renderEnvInfo(c, h, l, g) {
       : ('left:' + gy.left + 'px;top:' + gy.top + 'px');
     const akey = envKeyOf(it.label);
     return '<div class="bd-row' + (mirror ? ' mirror-left' : '') + '" data-env-key="' + akey + '" style="' + pos + '">'
-      + '<span class="dot ' + (it.ok ? 'ok' : 'no') + (lastActivity[akey] ? ' active' : '') + '" title="' + esc(it.star + ' ↔ ' + it.label + '：' + it.meaning + '｜当前 ' + it.value) + '"></span>'
+      + '<span class="dot ' + (it.ok ? 'ok' : 'no') + (_isEnvActive(akey) ? ' active' : '') + '" title="' + esc(it.star + ' ↔ ' + it.label + '：' + it.meaning + '｜当前 ' + it.value) + '"></span>'
       + '<span class="env-k' + (i === 1 ? ' val-down lab-right2 eng-right2' : '') + (i === 6 ? ' lab-left5 mv-up2' : (i === 3 ? ' lab-right2down2 net-right2' : (i === 4 || i === 5 ? ' lab-right2down2 mv-down4' : (i === 2 ? ' lab-right2down2' : '')))) + '">' + esc(it.label) + '</span>'
       + '<span class="env-v' + (i === 1 ? ' val-down' : (i === 6 ? ' mv-up2' : (i === 3 ? ' val-down2 net-right2' : ((i === 4 || i === 5) ? ' val-down2 mv-down4' : (i === 2 ? ' val-down2' : ''))))) + '">' + it.value + '</span></div>';
   }).join('');
@@ -8006,7 +8029,7 @@ function applyEnvActivity() {
   document.querySelectorAll('#env-info .bd-row[data-env-key]').forEach(function (row) {
     const k = row.getAttribute('data-env-key') || '';
     const dot = row.querySelector('.dot');
-    if (dot) dot.classList.toggle('active', !!lastActivity[k]);
+    if (dot) dot.classList.toggle('active', _isEnvActive(k));
   });
 }
 
