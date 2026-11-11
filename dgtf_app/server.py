@@ -2955,14 +2955,16 @@ def _dsh_current_prompt(task: str, dry_run: bool = False, mode: str = "queue") -
     if not task:
         raise ValueError("task 不能为空")
     _mode_raw = str(mode or "").strip()
+    _auto_busy = False
     if _mode_raw == "auto":
         import time as _t_auto
         _dc = globals().get("_DSH_ASOF_CACHE") or {}
         _dv = _dc.get("val") or {}
-        _run = bool(_dv.get("running")) and (
+        _auto_busy = bool(_dv.get("running")) and (
             _t_auto.time() - float(_dc.get("t") or 0) < 5.0)
-        _mode_raw = "steer" if _run else "queue"
+        _mode_raw = "steer" if _auto_busy else "queue"
     mode = "steer" if _mode_raw == "steer" else "queue"
+    _busy = _auto_busy or (mode == "steer")
     sid = _dsh_current_session_id()
     if not sid:
         raise RuntimeError("DSH 当前会话 id 为空")
@@ -2981,6 +2983,7 @@ def _dsh_current_prompt(task: str, dry_run: bool = False, mode: str = "queue") -
     }})
     return {"ok": True, "mode": "current-session", "session_id": sid,
             "accepted": bool(val.get("accepted")), "delivery": mode,
+            "busy": bool(_busy),
             "text": ("已插入当前 DSH 对话（插话）。" if mode == "steer"
                      else "已交给 DSH 本对话会话 " + sid + "（排队执行）。")}
 

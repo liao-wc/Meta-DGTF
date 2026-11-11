@@ -4762,6 +4762,7 @@ async function startDshSuperAgentTakeover(question) {
                             mode:'auto'})});
     if (!r || !r.ok) throw new Error((r && r.error) || 'DSH 接管失败');
     let _delivery = String(r.delivery || 'queue');
+    const _wasBusy = !!r.busy || _delivery === 'steer';
     if (_delivery === 'steer' && !r.accepted) {
       /* 插话没被接收 → 自动退回排队，并在气泡上标明。 */
       r = await api('/api/dsh/direct', {method:'POST',
@@ -4771,7 +4772,8 @@ async function startDshSuperAgentTakeover(question) {
       if (!r || !r.ok) throw new Error((r && r.error) || 'DSH 排队失败');
       _delivery = 'queue';
     }
-    setSaBubbleState(_lastBubble, _delivery === 'steer' ? '已插话' : '排队');
+    if (_delivery === 'steer') setSaBubbleState(_lastBubble, '已插话');
+    else if (_wasBusy) setSaBubbleState(_lastBubble, '排队');
     if (typeof agentLogAction === 'function') {
       agentLogAction('DSH接管Super Agent', question.slice(0,80), true);
     }
