@@ -141,6 +141,7 @@ def main():
         except Exception:
             _cfg_exec = ""
         _hints = []
+        _imp_actions = []
         try:
             from dgtf_super_agent.src.sa_eml import (recommend as _sa_rec,
                                                      get_mode as _sa_mode,
@@ -216,6 +217,18 @@ def main():
         except Exception:
             pass
         try:
+            from dgtf_super_agent.src.proposals import list_actions as _act_list
+            _acts = [x for x in (_act_list(ROOT, 50).get("actions") or [])
+                     if str(x.get("status")) == "done"]
+            if _acts:
+                _imp_actions = [str(a.get("action") or "")[:240]
+                                for a in _acts[:3] if a.get("action")]
+                if _imp_actions:
+                    add_step(ROOT, mid, "improvement_hint", "done",
+                             "actions=%d" % len(_imp_actions))
+        except Exception:
+            pass
+        try:
             steps = plan_steps(row["goal"])
             done = list(row.get("progress") or [])
             last_err = ""
@@ -229,6 +242,9 @@ def main():
                              + "\n\n前序结果：\n" + "\n".join(done))
                 elif _hints:
                     _task = _step
+                if _imp_actions and _ctx_category not in ("arithmetic",):
+                    _task = (_task + "\n\n历史改进动作（必须参考）：\n"
+                             + "\n".join("- " + a for a in _imp_actions))
                 _ev = []
                 _snap = run_route_kernel(
                     _task, ROOT, out, mode="state",
