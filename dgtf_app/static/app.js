@@ -1775,6 +1775,37 @@ async function loadDgtfAgentProposals() {
   } catch (e) { box.textContent = '读取失败：' + e.message; }
 }
 
+let __dgtfIdleAt = Date.now();
+function __dgtfTouch() { __dgtfIdleAt = Date.now(); }
+['click', 'keydown', 'input', 'scroll'].forEach(function (ev) {
+  document.addEventListener(ev, __dgtfTouch, true);
+});
+setInterval(function () {
+  try {
+    if (Date.now() - __dgtfIdleAt < 30000) return;
+    if (typeof dshMode !== 'undefined' && dshMode) return;
+    const q = document.querySelector('#question');
+    if (q && (document.activeElement === q || String(q.value || '').trim())) return;
+    const log = (document.querySelector('#runlog-body') || {}).innerText || '';
+    if (log.indexOf('运行中') >= 0 || log.indexOf('处理中') >= 0) return;
+    if (typeof toggleDshMode === 'function') toggleDshMode(true);
+    if (typeof openDshCurrentLiveView === 'function') openDshCurrentLiveView();
+    __dgtfIdleAt = Date.now();
+  } catch (e) { /* ignore */ }
+}, 10000);
+
+async function loadDgtfAgentWorkers() {
+  const box = $('#dgtf-agent-workers-status');
+  if (!box) return;
+  try {
+    const r = await api('/api/agent/workers');
+    const ws = r.workers || [];
+    const alive = ws.filter(w => w && w.alive).length;
+    box.textContent = '任务执行器：' + alive + ' 个运行中 / '
+      + ws.length + ' 个槽位';
+  } catch (e) { box.textContent = '任务执行器：状态不可用'; }
+}
+
 async function loadDgtfAgentModelHealth() {
   const box = $('#dgtf-agent-model-health');
   if (!box) return;
@@ -3195,7 +3226,10 @@ function initDgtfAgentConfig() {
   const mrun = $('#dgtf-agent-mission-run');
   if (mrun) mrun.addEventListener('click', submitDgtfAgentMission);
   const mref = $('#dgtf-agent-mission-refresh');
-  if (mref) mref.addEventListener('click', loadDgtfAgentMissions);
+  if (mref) mref.addEventListener('click', function () {
+    loadDgtfAgentMissions();
+    loadDgtfAgentWorkers();
+  });
   const dsub = $('#dgtf-agent-dgtf-submit');
   if (dsub) dsub.addEventListener('click', submitDgtfAgentEngineJob);
   const qadd = $('#dgtf-agent-queue-add');
@@ -3236,6 +3270,7 @@ function initDgtfAgentConfig() {
     loadDgtfAgentDgtf();
     loadDgtfAgentDshIso();
     loadDgtfAgentMissions();
+    loadDgtfAgentWorkers();
     loadDgtfAgentLearning();
     loadDgtfAgentEml();
     loadDgtfAgentSaEml();

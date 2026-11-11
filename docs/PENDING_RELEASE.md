@@ -91,3 +91,5 @@
 - 实机自主 mission 全链路：queued→worker→done steps=7（mission-366fae2f）
 - 技能库清洗 improvement_hint/route 等控制步骤（35→26）
 - 验收脚本结束自动回到 App 首屏（return_first_screen）
+- App 无验收动作 30 秒后自动切到 DSH 本对话实时视图
+- 自主任务面板显示任务执行器运行状态
