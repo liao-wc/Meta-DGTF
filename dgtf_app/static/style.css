@@ -2701,3 +2701,17 @@ html[data-theme="light"] .drawer{background:rgba(255,255,255,.70) !important;bac
 html[data-theme="light"] .composer{background:rgba(255,255,255,.70) !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
 html[data-theme="light"] #runlog,
 html[data-theme="light"] .runlog-body{background:rgba(255,255,255,.70) !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
+
+/* 80% 透明表面（无玻璃模糊） */
+html[data-theme="native"] .drawer{background:rgba(14,17,24,.80) !important}
+html[data-theme="native"] .composer{background:rgba(22,23,28,.80) !important}
+html[data-theme="native"] #runlog,
+html[data-theme="native"] .runlog-body{background:rgba(255,255,255,.80) !important}
+html[data-theme="dark"] .drawer{background:rgba(14,17,24,.80) !important}
+html[data-theme="dark"] .composer{background:rgba(27,32,43,.80) !important}
+html[data-theme="dark"] #runlog,
+html[data-theme="dark"] .runlog-body{background:rgba(20,24,33,.80) !important}
+html[data-theme="light"] .drawer{background:rgba(255,255,255,.80) !important}
+html[data-theme="light"] .composer{background:rgba(255,255,255,.80) !important}
+html[data-theme="light"] #runlog,
+html[data-theme="light"] .runlog-body{background:rgba(255,255,255,.80) !important}
