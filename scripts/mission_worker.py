@@ -312,9 +312,11 @@ def main():
         try:
             from dgtf_super_agent.src.mission import get as _m_get
             from dgtf_super_agent.src.self_learning import record as _sl_record
+            from dgtf_super_agent.src.sa_eml import observe as _sa_observe
             _cur = _m_get(ROOT, mid) or {}
             if _cur.get("status") in ("done", "failed"):
                 _sl_record(ROOT, _cur)
+                _sa_observe(ROOT, _cur)
                 update(ROOT, mid, learning_recorded=True)
         except Exception:
             pass

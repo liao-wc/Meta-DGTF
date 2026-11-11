@@ -1,0 +1,96 @@
+"""Super Agent shadow EML: learn task-orchestration priors, record only."""
+from __future__ import annotations
+
+import json
+import time
+from pathlib import Path
+
+from .self_learning import category
+
+
+def _path(root):
+    d = Path(root) / "dgtf_memory"
+    d.mkdir(parents=True, exist_ok=True)
+    return d / "sa_eml.jsonl"
+
+
+def observe(root, mission):
+    if not mission:
+        return
+    mid = str(mission.get("id") or "")
+    if not mid:
+        return
+    p = _path(root)
+    try:
+        for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+            if mid in line:
+                return
+    except Exception:
+        pass
+    routes = []
+    tools = []
+    for s in mission.get("steps") or []:
+        detail = str(s.get("detail") or "")
+        if "route=" in detail:
+            routes.append(detail.split("route=", 1)[1].split(" ", 1)[0])
+        if "tools=" in detail:
+            tools.extend([x for x in detail.split("tools=", 1)[1].split(",") if x])
+    rec = {"id": mid, "at": time.time(),
+           "category": category(mission.get("goal")),
+           "goal": str(mission.get("goal") or "")[:300],
+           "status": str(mission.get("status") or ""),
+           "attempts": int(mission.get("attempts") or 0),
+           "routes": routes[:8], "tools": list(dict.fromkeys(tools))[:20],
+           "error": str(mission.get("error") or "")[:200]}
+    try:
+        with open(p, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps(rec, ensure_ascii=False) + chr(10))
+    except Exception:
+        pass
+
+
+def summary(root):
+    p = _path(root)
+    rows = []
+    if p.is_file():
+        for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+            try:
+                rows.append(json.loads(line))
+            except Exception:
+                pass
+    rows = rows[-500:]
+    cats = {}
+    route_stats = {}
+    for r in rows:
+        cat = str(r.get("category") or "general")
+        b = cats.setdefault(cat, {"n": 0, "done": 0, "failed": 0,
+                                  "attempts": 0})
+        b["n"] += 1
+        b["attempts"] += int(r.get("attempts") or 0)
+        if r.get("status") == "done":
+            b["done"] += 1
+        elif r.get("status") == "failed":
+            b["failed"] += 1
+        for route in (r.get("routes") or ["unknown"]):
+            key = cat + "|" + str(route)
+            rb = route_stats.setdefault(key, {"category": cat, "route": str(route),
+                                              "n": 0, "done": 0})
+            rb["n"] += 1
+            if r.get("status") == "done":
+                rb["done"] += 1
+    for b in cats.values():
+        b["success_rate"] = round(b["done"] / max(1, b["n"]), 3)
+        b["avg_attempts"] = round(b["attempts"] / max(1, b["n"]), 2)
+    recs = []
+    for key, rb in route_stats.items():
+        if rb["n"] < 3:
+            continue
+        rate = rb["done"] / max(1, rb["n"])
+        if rate >= 0.6:
+            recs.append({"category": rb["category"], "route": rb["route"],
+                         "n": rb["n"], "success_rate": round(rate, 3),
+                         "status": "shadow",
+                         "suggestion": "可优先尝试路由 " + rb["route"]})
+    return {"ok": True, "n": len(rows), "categories": cats,
+            "shadow_recommendations": recs[-10:],
+            "mode": "shadow", "updated": rows[-1]["at"] if rows else 0}

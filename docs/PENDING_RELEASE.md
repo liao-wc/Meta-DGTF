@@ -7,6 +7,9 @@
 - EML playbook 只读桥接
 - EML 状态 API/App 面板
 - Agent eml_status 工具
+- Super Agent EML 影子记录器
+- SA EML API 与面板
+- SA EML 路由 shadow 推荐
 
 下一小批量节点：2.10.50。
 

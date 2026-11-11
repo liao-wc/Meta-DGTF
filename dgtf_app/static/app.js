@@ -1759,6 +1759,27 @@ async function loadDgtfAgentEml() {
   } catch (e) { box.textContent = '读取失败：' + e.message; }
 }
 
+async function loadDgtfAgentSaEml() {
+  const box = $('#dgtf-agent-saeml-list');
+  if (!box) return;
+  try {
+    const r = await api('/api/agent/sa_eml');
+    if (!r || !r.ok) { box.textContent = 'SA EML 不可用'; return; }
+    const cats = r.categories || {};
+    const rows = Object.keys(cats).map(k => {
+      const c = cats[k];
+      return '<div>' + esc(k) + '：' + c.done + '/' + c.n
+        + '，平均尝试 ' + c.avg_attempts + '</div>';
+    });
+    const recs = (r.shadow_recommendations || []).map(x =>
+      '<div style="color:var(--t3)">shadow：' + esc(x.suggestion)
+      + '（' + x.done + '/' + x.n + '）</div>');
+    box.innerHTML = '<div>样本：' + (r.n || 0) + '，模式：'
+      + esc(r.mode || 'shadow') + '</div>'
+      + (rows.join('') || '') + (recs.join('') || '');
+  } catch (e) { box.textContent = '读取失败：' + e.message; }
+}
+
 async function loadDgtfAgentLearning() {
   const box = $('#dgtf-agent-learning-list');
   if (!box) return;
@@ -2961,6 +2982,8 @@ function initDgtfAgentConfig() {
   if (tk) tk.addEventListener('click', runDgtfAgentDshTakeover);
   const tt = $('#dgtf-agent-dsh-takeover-toggle');
   if (tt) tt.addEventListener('change', saveDshTakeoverToggle);
+  const sref = $('#dgtf-agent-saeml-refresh');
+  if (sref) sref.addEventListener('click', loadDgtfAgentSaEml);
   const eref = $('#dgtf-agent-eml-refresh');
   if (eref) eref.addEventListener('click', loadDgtfAgentEml);
   const lref = $('#dgtf-agent-learning-refresh');
@@ -3011,6 +3034,7 @@ function initDgtfAgentConfig() {
     loadDgtfAgentMissions();
     loadDgtfAgentLearning();
     loadDgtfAgentEml();
+    loadDgtfAgentSaEml();
     loadDshTakeoverToggle();
     const m = $('#dgtf-agent-config-msg');
     if (m) m.textContent = '配置已载入';
