@@ -1794,12 +1794,22 @@ async function maybeAutoShowGoalExecution() {
   if (typeof dshMode !== 'undefined' && dshMode) return;
   if (typeof dgtfAgentBusy !== 'undefined' && dgtfAgentBusy) return;
   if (typeof agentTaskMode !== 'undefined' && agentTaskMode) return;
+  /* 只在首屏空闲、且当前真的有会话在运行时才自动进入；
+     用户正在输入或已经不在首屏时，绝不硬切。 */
+  if (document.visibilityState === 'hidden') return;
+  if (!document.body.classList.contains('stage-empty')) return;
+  const ae = document.activeElement;
+  if (ae && (ae.id === 'question' || ae.tagName === 'INPUT'
+      || ae.tagName === 'TEXTAREA' || ae.isContentEditable)) return;
   try {
-    const r = await api('/api/agent/goal/execution');
+    const [r, st] = await Promise.all([
+      api('/api/agent/goal/execution').catch(function () { return null; }),
+      api('/api/dsh/current/status').catch(function () { return null; })
+    ]);
     const m = (r && r.mission) || null;
-    if (!m || !(m.status === 'queued' || m.status === 'running'
-        || (m.status === 'done' && m.result))) return;
-    if (goalExecAutoShown && m.status === 'done') return;
+    const sessionRunning = !!(st && st.running);
+    const missionRunning = !!(m && m.status === 'running');
+    if (!sessionRunning && !missionRunning) return;
     goalExecAutoShown = true;
     await openGoalExecutionConversation();
   } catch (e) {}
