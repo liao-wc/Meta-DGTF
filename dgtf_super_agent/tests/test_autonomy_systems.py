@@ -32,6 +32,7 @@ class TestAutonomySystems(unittest.TestCase):
         self.assertEqual(choose_executor("你是谁")["executor"], "direct")
         self.assertEqual(choose_executor("检查工作区")["executor"], "workspace")
         self.assertEqual(choose_executor("帮我完成一个多步任务")["executor"], "agent_loop")
+        self.assertEqual(choose_executor("请做完整研究并给深度分析")["executor"], "production")
 
     def test_plan(self):
         self.assertIn("拆分步骤", plan_for("agent_loop"))
