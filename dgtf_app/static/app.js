@@ -4352,12 +4352,42 @@ function renderGoalExecMission(m) {
   body.scrollTop = body.scrollHeight;
 }
 
+async function loadSaDshTranscript() {
+  let box = document.getElementById('sa-dsh-transcript');
+  if (!box) {
+    const body = $('#runlog-body');
+    if (!body) return;
+    box = document.createElement('div');
+    box.id = 'sa-dsh-transcript';
+    box.className = 'rl-lane';
+    box.innerHTML = '<div class="rl-lane-head">DSH 执行器会话（内嵌）</div>'
+      + '<div class="rl-line"><span class="rl-txt">载入中…</span></div>';
+    body.appendChild(box);
+  }
+  try {
+    const d = await api('/api/dsh/current/messages?limit=30');
+    const msgs = (d && d.messages) || [];
+    const last = msgs.slice(-6);
+    let html = '<div class="rl-lane-head">DSH 执行器会话（内嵌）</div>';
+    last.forEach(function (m) {
+      html += '<div class="rl-line"><span class="rl-txt">'
+        + esc(String(m.role || '?')) + '：'
+        + esc(String(m.text || '').slice(0, 600)) + '</span></div>';
+    });
+    if (!last.length) html += '<div class="rl-line"><span class="rl-txt">暂无消息</span></div>';
+    box.innerHTML = html;
+    const body = $('#runlog-body');
+    if (body) body.scrollTop = body.scrollHeight;
+  } catch (e) {}
+}
+
 async function pollGoalExec() {
   stopGoalExecPoll();
   try {
     const r = await api('/api/agent/goal/execution');
     const m = (r && r.mission) || null;
     if (m) renderGoalExecMission(m);
+    loadSaDshTranscript();
     if (m && (m.status === 'queued' || m.status === 'running')) {
       goalExecTimer = setTimeout(pollGoalExec, 2500);
     }
