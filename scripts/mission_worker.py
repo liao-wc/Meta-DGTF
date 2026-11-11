@@ -129,17 +129,24 @@ def main():
                  "第 %s 次尝试" % row.get("attempts"))
         out = ROOT / "runs" / "v2main" / "missions" / mid
         out.mkdir(parents=True, exist_ok=True)
+        _sa_pref = ""
         try:
             from dgtf_super_agent.src.sa_eml import (recommend as _sa_rec,
                                                      get_mode as _sa_mode)
             _rec = _sa_rec(ROOT, row.get("goal"))
             _rec_row = _rec.get("recommendation") or {}
             _rr = str(_rec_row.get("route") or "")
+            _sm = _sa_mode(ROOT)
             if _rr:
                 add_step(ROOT, mid, "sa_eml_hint", "done",
-                         "recommended=%s mode=%s" % (_rr, _sa_mode(ROOT)))
+                         "recommended=%s mode=%s" % (_rr, _sm))
                 update(ROOT, mid, sa_eml_recommended=_rr,
-                       sa_eml_mode=_sa_mode(ROOT))
+                       sa_eml_mode=_sm)
+                if _sm == "active" and _rr in ("agent_loop", "advanced",
+                                               "production"):
+                    _sa_pref = _rr
+                    add_step(ROOT, mid, "sa_eml_apply", "done",
+                             "active preferred=" + _rr)
         except Exception:
             pass
         try:
@@ -184,7 +191,8 @@ def main():
                     remote_enabled=remote,
                     remote_base_url="https://api.deepseek.com/v1",
                     remote_model="deepseek-chat",
-                    remote_key_env="DEEPSEEK_API_KEY")
+                    remote_key_env="DEEPSEEK_API_KEY",
+                    preferred_executor=_sa_pref)
                 _route = "/".join(_snap.get("route_path") or [])
                 _ans = str(_snap.get("answer") or "")
                 _tools = [e.get("tool") for e in _ev

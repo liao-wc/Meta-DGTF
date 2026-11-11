@@ -1198,7 +1198,8 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                      remote_enabled=False, remote_base_url="",
                      remote_model="", remote_key_env="DEEPSEEK_API_KEY",
                      autonomy_enabled=True, prefer_dsh=False,
-                     dsh_available=False, auto_retry=True):
+                     dsh_available=False, auto_retry=True,
+                     preferred_executor=""):
     """Run a route inside mate_dgtf_super_agent.
 
     Routes:
@@ -1226,6 +1227,15 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                 advanced_auto=bool(advanced_auto),
                 prefer_dsh=bool(prefer_dsh),
                 dsh_available=bool(dsh_available))
+            _pref = str(preferred_executor or "")
+            if (_pref in ("agent_loop", "advanced", "production")
+                    and _decision
+                    and str(_decision.get("executor") or "") not in
+                    ("direct", "production")):
+                _decision["executor"] = _pref
+                _decision.setdefault("reasons", []).append(
+                    "SA EML active preferred=" + _pref)
+                _decision["sa_eml_active"] = True
             record_decision(root, _decision)
             emit({"type": "text", "text": "自主调度："
                   + str(_decision.get("executor") or "")

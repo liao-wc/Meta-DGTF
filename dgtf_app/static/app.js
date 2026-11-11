@@ -1789,6 +1789,16 @@ async function loadDgtfAgentSaEml() {
   } catch (e) { box.textContent = '读取失败：' + e.message; }
 }
 
+async function setSaEmlMode(mode) {
+  try {
+    const r = await api('/api/agent/sa_eml/mode', {method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({mode: mode})});
+    if (r && r.ok) await loadDgtfAgentSaEml();
+    else alert('切换失败：' + ((r && r.error) || 'unknown'));
+  } catch (e) { alert('切换失败：' + e.message); }
+}
+
 async function loadDgtfAgentLearning() {
   const box = $('#dgtf-agent-learning-list');
   if (!box) return;
@@ -2993,6 +3003,10 @@ function initDgtfAgentConfig() {
   if (tt) tt.addEventListener('change', saveDshTakeoverToggle);
   const sref = $('#dgtf-agent-saeml-refresh');
   if (sref) sref.addEventListener('click', loadDgtfAgentSaEml);
+  const sact = $('#dgtf-agent-saeml-active');
+  if (sact) sact.addEventListener('click', function () { setSaEmlMode('active'); });
+  const ssha = $('#dgtf-agent-saeml-shadow');
+  if (ssha) ssha.addEventListener('click', function () { setSaEmlMode('shadow'); });
   const eref = $('#dgtf-agent-eml-refresh');
   if (eref) eref.addEventListener('click', loadDgtfAgentEml);
   const lref = $('#dgtf-agent-learning-refresh');

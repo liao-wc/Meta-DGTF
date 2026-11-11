@@ -9578,6 +9578,13 @@ class Handler(BaseHTTPRequestHandler):
                     unquote(_m_job.group(1))))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/sa_eml/mode":
+            try:
+                from dgtf_super_agent.src.sa_eml import get_mode as _sa_mode
+                return self._json({"ok": True, "mode": _sa_mode(
+                    Path(__file__).resolve().parent.parent)})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/sa_eml/recommend":
             try:
                 from dgtf_super_agent.src.sa_eml import recommend as _sa_rec
@@ -11241,6 +11248,15 @@ class Handler(BaseHTTPRequestHandler):
                     Path(__file__).resolve().parent.parent, _mid,
                     status=("cancelled" if _act == "cancel" else "queued"))
                 return self._json({"ok": bool(_row), "mission": _row})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/sa_eml/mode":
+            try:
+                from dgtf_super_agent.src.sa_eml import set_mode as _sa_set
+                _p = self._read_json() or {}
+                _m = _sa_set(Path(__file__).resolve().parent.parent,
+                             str(_p.get("mode") or "shadow"))
+                return self._json({"ok": True, "mode": _m})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/config":
