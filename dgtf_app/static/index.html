@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.70-release">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.70-release">
-<link rel="stylesheet" href="/static/style.css?v=2.10.70-release">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.70-ux1">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.70-ux1">
+<link rel="stylesheet" href="/static/style.css?v=2.10.70-ux1">
 </head>
 <body class="stage-empty">
 <div id="app-live-status" style="position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9999;font-size:11px;color:var(--t3);background:rgba(20,20,24,.72);border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:4px 12px;pointer-events:none;white-space:nowrap">Super Agent 状态：载入中…</div>
@@ -468,7 +468,12 @@
       </div>
       <div class="scroll" style="padding:12px 18px">
       <div class="sa-config" id="dgtf-agent-config-box">
-        <div id="dgtf-agent-current-goal" style="padding:8px 10px;margin-bottom:8px;background:var(--s1);border:1px solid var(--hair);border-radius:10px;font-size:11px;color:var(--t2);white-space:pre-wrap">当前目标：载入中…</div>
+        <div id="dgtf-agent-current-goal" style="padding:8px 10px 6px;margin-bottom:8px;background:var(--s1);border:1px solid var(--hair);border-radius:10px;font-size:11px;color:var(--t2);white-space:pre-wrap">当前目标：载入中…</div>
+        <div id="dgtf-agent-goal-actions" style="display:flex;gap:6px;margin:-4px 0 10px;flex-wrap:wrap">
+          <button id="dgtf-agent-goal-toggle" class="ghost" style="font-size:11px">暂停目标</button>
+          <button id="dgtf-agent-goal-edit" class="ghost" style="font-size:11px">编辑目标</button>
+          <button id="dgtf-agent-goal-delete" class="ghost" style="font-size:11px">删除目标</button>
+        </div>
         <section class="sa-sec">
           <div class="sa-sec-h">后端与模型</div>
           <div id="dgtf-agent-model-health" style="font-size:11px;color:var(--t3);margin:4px 0 6px">本地模型状态：检查中…</div>
@@ -880,6 +885,6 @@
 
 
 
-<script src="/static/app.js?v=2.10.70-release"></script>
+<script src="/static/app.js?v=2.10.70-ux1"></script>
 </body>
 </html>

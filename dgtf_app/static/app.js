@@ -1935,9 +1935,14 @@ async function loadDgtfAgentGoal() {
   try {
     const r = await api('/api/agent/goal');
     const g = (r && r.goal) || {};
+    goalBarState = g.objective ? g : null;
     const phase = g.phase === 'paused' ? '已暂停' : (g.phase || '未设置');
     box.textContent = '当前目标（' + phase + '）：\n'
       + (g.objective || '暂无目标');
+    const tb = $('#dgtf-agent-goal-toggle');
+    if (tb) tb.textContent = g.phase === 'paused' ? '继续目标' : '暂停目标';
+    const acts = $('#dgtf-agent-goal-actions');
+    if (acts) acts.style.display = g.objective ? 'flex' : 'none';
   } catch (e) { box.textContent = '当前目标：读取失败'; }
 }
 
@@ -10543,7 +10548,10 @@ initDgtfAgentConfig();
   startPlaceholderRotation();        // ★ 首屏提示语/热门问题每 10s 交替
   $('#run-btn').addEventListener('click', onRunBtn);
   [['#goal-bar-toggle', toggleGoalBar], ['#goal-bar-edit', editGoalBar],
-   ['#goal-bar-delete', deleteGoalBar]].forEach(function (it) {
+   ['#goal-bar-delete', deleteGoalBar],
+   ['#dgtf-agent-goal-toggle', toggleGoalBar],
+   ['#dgtf-agent-goal-edit', editGoalBar],
+   ['#dgtf-agent-goal-delete', deleteGoalBar]].forEach(function (it) {
     const el = $(it[0]);
     if (el) el.addEventListener('click', it[1]);
   });
