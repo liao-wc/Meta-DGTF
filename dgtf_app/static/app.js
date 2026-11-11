@@ -8525,6 +8525,15 @@ document.addEventListener('click', function (e) {
   else if (a === 'restore') restoreBackup(b.getAttribute('data-bk-name') || '');
 });
 
+const _pageLoadedAt = {};
+function _pageNeedsLoad(key, ttl) {
+  const now = Date.now();
+  const last = Number(_pageLoadedAt[key] || 0);
+  if (last && now - last < ttl) return false;
+  _pageLoadedAt[key] = now;
+  return true;
+}
+
 function openSheet(key) {
   document.body.classList.toggle('sa-config-open', key === 'view-agent-config');
   if (key === 'view-agent-config' && typeof showDgtfAgentOverview === 'function') {
@@ -8560,15 +8569,17 @@ function openSheet(key) {
   syncAdvBar(key);
   /* ★ R44：切到「读数台」立刻拉一次（不用等下一个 5s 周期） */
   if (key === 'dash-stats') loadDash();
-  /* 大库按需加载：避免首屏同时拉产物/资料/联网三个大响应导致超时。 */
-  if (key === 'view-lib') loadLib();
-  if (key === 'view-local') loadLocal();
-  if (key === 'view-web') loadWeb();
-  if (key === 'view-signoff') loadSignoff();
-  if (key === 'view-backup') loadBackup();
-  if (key === 'view-external') loadExternalValidation();
-  /* Agent 面板：每次切进来都拉一次最新任务/结果/知识（只读接口，失败不阻断） */
-  if (key === 'view-agent') { loadAgent(); loadGitStatus(); }
+  /* 大库按需加载 + 页面级短缓存：30s 内重进直接复用 DOM，
+     不再每次进页面都把 15 个接口重读一遍；过期后才后台刷新。 */
+  if (key === 'view-lib' && _pageNeedsLoad('view-lib', 30000)) loadLib();
+  if (key === 'view-local' && _pageNeedsLoad('view-local', 30000)) loadLocal();
+  if (key === 'view-web' && _pageNeedsLoad('view-web', 30000)) loadWeb();
+  if (key === 'view-signoff' && _pageNeedsLoad('view-signoff', 30000)) loadSignoff();
+  if (key === 'view-backup' && _pageNeedsLoad('view-backup', 30000)) loadBackup();
+  if (key === 'view-external' && _pageNeedsLoad('view-external', 30000)) loadExternalValidation();
+  if (key === 'view-chats' && _pageNeedsLoad('view-chats', 30000)) loadChats();
+  /* Agent 面板：30s 内重进复用现有列表，不重复拉任务/结果/知识/会话/产物。 */
+  if (key === 'view-agent' && _pageNeedsLoad('view-agent', 30000)) { loadAgent(); loadGitStatus(); }
   // 高级参数默认展开 —— 不然点进来只看到一行标题
   if (key === 'adv-panel') {
     const a = document.querySelector('.advanced');
@@ -9835,7 +9846,7 @@ async function loadAgent() {
     }
     return Object.assign({}, fallback || {}, { error: label + '：未知错误' });
   }
-  const [t, r, k, ds, da, pr, ap, v2, pa, vab, vpar, von, con, mdl, llm] = await Promise.all([
+  const [t, r, k, ds, da, pr, ap, v2, pa, vab, vpar, von, con, mdl, llm, ss, outs, hot] = await Promise.all([
     _lib('/api/agent/tasks', '任务队列', { tasks: [] }),
     _lib('/api/agent/results', '消费者结果', { results: [] }),
     _lib('/api/agent/knowledge', '知识库', { items: [] }),
@@ -9851,6 +9862,9 @@ async function loadAgent() {
     api('/api/consistency').catch(e => ({ ok: false, error: e.message })),
     api('/api/schedule/model').catch(e => ({ ok: false, error: e.message })),
     api('/api/schedule/llm/status').catch(e => ({ ok: false, error: e.message })),
+    _lib('/api/agent/sessions', 'Super Agent 会话', { sessions: [] }),
+    _lib('/api/outputs?limit=40', 'Super Agent 产物', { items: [] }),
+    _lib('/api/agent/hot-topics', '热门话题库', { items: [] }),
   ]);
   agentTasks = (t && t.tasks) || [];
   agentResults = (r && r.results) || [];
@@ -9868,12 +9882,9 @@ async function loadAgent() {
   agentConsistency = con || null;
   agentModel = mdl || null;
   agentLLM = llm || null;
-  const hot = await _lib('/api/agent/hot-topics', '热门话题库', { items: [] });
   agentHotTopics = (hot && hot.items) || [];
-  const _sass = await _lib('/api/agent/sessions', 'Super Agent 会话', { sessions: [] });
-  agentSaSessions = (_sass && _sass.sessions) || [];
-  const _outs = await _lib('/api/outputs?limit=40', 'Super Agent 产物', { items: [] });
-  agentSaOutputs = (_outs && _outs.items) || [];
+  agentSaSessions = (ss && ss.sessions) || [];
+  agentSaOutputs = (outs && outs.items) || [];
   const sp = await _lib('/api/schedule/policy', 'V2 策略', {});
   const _pol = (sp && sp.policy) || {};
   agentSchedulePolicy = _pol || null;
@@ -9914,23 +9925,24 @@ async function loadAgent() {
 }
 
 let dshLibPollBusy = false;
+let _dshLibLastAt = 0;
 async function refreshDshLibraries() {
   if (dshLibPollBusy) return;
+  if (Date.now() - _dshLibLastAt < 5000) return;
   dshLibPollBusy = true;
+  _dshLibLastAt = Date.now();
   try {
     await loadDshGuard();
     // 触发当前 DSH 会话归档/产物同步（不显示在 Agent 面板）。
     await api('/api/dsh/current/messages?limit=1').catch(function () {});
-    const [ds, da, ss, outs] = await Promise.all([
+    const [ds, da, ss] = await Promise.all([
       api('/api/dsh/chats').catch(function () { return {}; }),
       api('/api/dsh/artifacts').catch(function () { return {}; }),
-      api('/api/agent/sessions').catch(function () { return {}; }),
-      api('/api/outputs?limit=40').catch(function () { return {}; })
+      api('/api/agent/sessions').catch(function () { return {}; })
     ]);
     agentDsh = (ds && ds.chats) || [];
     agentDshArt = (da && da.artifacts) || [];
     agentSaSessions = (ss && ss.sessions) || [];
-    agentSaOutputs = (outs && outs.items) || [];
     agentRenderDsh();
     agentRenderDshArt();
     updateAgentLibStamps(false);
@@ -10952,7 +10964,7 @@ initDgtfAgentConfig();
     const va = document.querySelector('#view-agent');
     if (!sh || sh.classList.contains('hidden') || !va || !va.classList.contains('active')) return;
     refreshDshLibraries();
-  }, 1200);
+  }, 5000);
   try { taskDsh = JSON.parse(localStorage.getItem('dgtf_task_dsh') || '{}') || {}; } catch (_) { taskDsh = {}; }
   try {
     const _pv = localStorage.getItem(DSH_PERM_KEY);
@@ -10985,7 +10997,7 @@ initDgtfAgentConfig();
   pollLanes();
   setInterval(pollLanes, 1500);
   loadConfig();
-  setInterval(refreshAgentDshLive, 3000);
+  setInterval(refreshAgentDshLive, 5000);
   // 侧栏环境信息：4s 轻量刷新；完整配置/演练开关仍 30s 一轮
   setInterval(refreshEnvInfoFast, 4000);
   setInterval(loadActivity, 2000);
@@ -11056,7 +11068,6 @@ initDgtfAgentConfig();
   document.querySelectorAll('.nav-btn').forEach(b => {
     b.addEventListener('click', () => {
       openSheet(b.dataset.sheet);
-      if (b.dataset.sheet === 'view-chats') loadChats();   // 打开就刷新会话列表
     });
   });
   const _shc = $('#sheet-close');
