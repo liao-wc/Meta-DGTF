@@ -9074,8 +9074,54 @@ def _super_guard_watch():
     return rec
 
 
+def _super_guard_resume():
+    """After a restart/recovery, continue a DSH turn that has no assistant reply."""
+    import time as _t
+    rec = _super_guard_load()
+    try:
+        data = _dsh_current_messages(limit=200)
+    except Exception:
+        return rec
+    if bool(data.get("running")):
+        return rec
+    try:
+        from dgtf_super_agent.src.guard import needs_resume as _need_resume
+        if _need_resume(data.get("messages") or [],
+                        int(rec.get("last_resume_seq") or 0)):
+            _last_user = 0
+            for _m in data.get("messages") or []:
+                try:
+                    _sq = int(_m.get("seq") or 0)
+                except Exception:
+                    _sq = 0
+                if str(_m.get("role") or "") == "user" and _sq > _last_user:
+                    _last_user = _sq
+            prompt = ("Super Agent 守护已恢复。请继续完成上一条用户任务；"
+                      "如工具 JSON 失败，直接用自然语言给出最终答案，"
+                      "不要重复复杂工具调用。")
+            _dsh_current_prompt(prompt, mode="queue")
+            rec["resume_continues"] = int(rec.get("resume_continues") or 0) + 1
+            rec["last_resume_seq"] = _last_user
+            rec["last_resume_at"] = _t.time()
+            _super_guard_save(rec)
+            try:
+                from dgtf_super_agent.src.guard import observe_error as _sg_obs6
+                _sg_obs6(Path(__file__).resolve().parent.parent,
+                         "dsh_resume", "continue unanswered turn",
+                         source="super_agent_resume")
+            except Exception:
+                pass
+    except Exception:
+        pass
+    return rec
+
+
 def _super_agent_guard_loop():
     import time as _t
+    try:
+        _super_guard_resume()
+    except Exception:
+        pass
     while True:
         try:
             from dgtf_super_agent.src.guard import tick as _sg_tick2
@@ -12765,6 +12811,12 @@ class Handler(BaseHTTPRequestHandler):
                     except Exception:
                         pass
             return self._json({"ok": True, "cancelled": n})
+        if p == "/api/super_agent/guard/resume":
+            try:
+                _rec = _super_guard_resume()
+                return self._json({"ok": True, "state": _rec})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/super_agent/guard/retry":
             try:
                 data = self._read_json()

@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT))
 
 from dgtf_super_agent.src.guard import (  # noqa: E402
-    extract_delegation, needs_turn_retry, remember_delegation)
+    extract_delegation, needs_resume, needs_turn_retry, remember_delegation)
 from dgtf_super_agent.src.global_memory import GlobalMemory  # noqa: E402
 
 
@@ -30,6 +30,13 @@ class TestGuardTurnRetry(unittest.TestCase):
     def test_not_was_running(self):
         msgs = [{"seq": 1, "role": "user"}]
         self.assertFalse(needs_turn_retry(msgs, False, False))
+
+    def test_needs_resume(self):
+        self.assertTrue(needs_resume([{"seq": 1, "role": "user"}], 0))
+        self.assertFalse(needs_resume(
+            [{"seq": 1, "role": "user"},
+             {"seq": 2, "role": "assistant"}], 0))
+        self.assertFalse(needs_resume([{"seq": 1, "role": "user"}], 1))
 
     def test_extract_delegation(self):
         msgs = [{"seq": 1, "role": "user",

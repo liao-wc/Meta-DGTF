@@ -28,3 +28,4 @@
 - DSH 委派结果自动写入 Super Agent 长期记忆（单元测试 6/6）
 - self_check/状态条显示 DSH 委派学习计数与守护健康
 - 修复 MALFORMED 误判助手自述导致重复重试；增加轮次重试上限（2 次/120s）
+- Super Agent 恢复后自动继续未回复的 DSH 轮次（needs_resume）

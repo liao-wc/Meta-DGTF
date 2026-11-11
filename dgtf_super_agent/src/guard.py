@@ -137,6 +137,23 @@ def extract_delegation(messages):
     return seq, task, answer
 
 
+def needs_resume(messages, last_resume_seq=0):
+    """True when the latest user turn has no assistant reply after recovery."""
+    last_user = -1
+    last_asst = -1
+    for m in messages or []:
+        try:
+            seq = int(m.get("seq") or 0)
+        except Exception:
+            seq = 0
+        role = str(m.get("role") or "")
+        if role == "user" and seq > last_user:
+            last_user = seq
+        if role == "assistant" and seq > last_asst:
+            last_asst = seq
+    return last_user > last_asst and last_user > int(last_resume_seq or 0)
+
+
 def needs_turn_retry(messages, was_running, running):
     """True when a DSH turn ended without any assistant reply for the last user."""
     if running or not was_running:
