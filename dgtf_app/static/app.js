@@ -1899,6 +1899,17 @@ async function loadGoalBar() {
   } catch (e) {}
 }
 
+async function saveGoalBudget() {
+  const cd = Number(($('#dgtf-agent-goal-cd') || {}).value || 30);
+  const mx = Number(($('#dgtf-agent-goal-max') || {}).value || 100);
+  try {
+    await api('/api/agent/goal/budget', {method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({cooldown_minutes: cd, max_rounds_per_day: mx})});
+    if (typeof loadDgtfAgentGoal === 'function') loadDgtfAgentGoal();
+  } catch (e) { alert('保存目标预算失败：' + e.message); }
+}
+
 async function saveGoalBar(payload) {
   await api('/api/agent/goal', {method:'POST',
     headers:{'Content-Type':'application/json'},
@@ -1952,6 +1963,10 @@ async function loadDgtfAgentGoal() {
           + (b.cooldown_minutes || 30) + ' 分钟 · 估算 ¥'
           + Number(b.est_cost_cny || 0).toFixed(2)
           + '（' + (b.calls || 0) + ' 次调用）';
+        const cd = $('#dgtf-agent-goal-cd');
+        const mx = $('#dgtf-agent-goal-max');
+        if (cd) cd.value = String(b.cooldown_minutes || 30);
+        if (mx) mx.value = String(b.max_rounds_per_day || 100);
       } catch (e) { bud.textContent = ''; }
     }
   } catch (e) { box.textContent = '当前目标：读取失败'; }
@@ -10562,7 +10577,8 @@ initDgtfAgentConfig();
    ['#goal-bar-delete', deleteGoalBar],
    ['#dgtf-agent-goal-toggle', toggleGoalBar],
    ['#dgtf-agent-goal-edit', editGoalBar],
-   ['#dgtf-agent-goal-delete', deleteGoalBar]].forEach(function (it) {
+   ['#dgtf-agent-goal-delete', deleteGoalBar],
+   ['#dgtf-agent-goal-budget-save', saveGoalBudget]].forEach(function (it) {
     const el = $(it[0]);
     if (el) el.addEventListener('click', it[1]);
   });

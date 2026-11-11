@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.70-ux3">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.70-ux3">
-<link rel="stylesheet" href="/static/style.css?v=2.10.70-ux3">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.70-ux4">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.70-ux4">
+<link rel="stylesheet" href="/static/style.css?v=2.10.70-ux4">
 </head>
 <body class="stage-empty">
 <div id="app-live-status" style="position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9999;font-size:11px;color:var(--t3);background:rgba(20,20,24,.72);border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:4px 12px;pointer-events:none;white-space:nowrap">Super Agent 状态：载入中…</div>
@@ -474,7 +474,12 @@
           <button id="dgtf-agent-goal-edit" class="ghost" style="font-size:11px">编辑目标</button>
           <button id="dgtf-agent-goal-delete" class="ghost" style="font-size:11px">删除目标</button>
         </div>
-        <div id="dgtf-agent-goal-budget" style="font-size:10.5px;color:var(--t3);margin:-4px 0 10px"></div>
+        <div id="dgtf-agent-goal-budget" style="font-size:10.5px;color:var(--t3);margin:-4px 0 4px"></div>
+        <div style="display:flex;align-items:center;gap:6px;margin:0 0 10px;font-size:10.5px;color:var(--t3)">
+          <span>间隔</span><input id="dgtf-agent-goal-cd" type="number" min="1" max="1440" value="30" style="width:52px;background:transparent;border:1px solid var(--hair);color:var(--t2);border-radius:4px;padding:1px 3px">
+          <span>分钟</span><span>上限</span><input id="dgtf-agent-goal-max" type="number" min="1" max="1000" value="100" style="width:58px;background:transparent;border:1px solid var(--hair);color:var(--t2);border-radius:4px;padding:1px 3px">
+          <span>轮/日</span><button id="dgtf-agent-goal-budget-save" class="ghost" style="font-size:10.5px;padding:1px 6px">保存</button>
+        </div>
         <section class="sa-sec">
           <div class="sa-sec-h">后端与模型</div>
           <div id="dgtf-agent-model-health" style="font-size:11px;color:var(--t3);margin:4px 0 6px">本地模型状态：检查中…</div>
@@ -886,6 +891,6 @@
 
 
 
-<script src="/static/app.js?v=2.10.70-ux3"></script>
+<script src="/static/app.js?v=2.10.70-ux4"></script>
 </body>
 </html>
