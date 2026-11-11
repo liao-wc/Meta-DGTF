@@ -2653,3 +2653,20 @@ html[data-theme="light"] .runlog-body{background:rgba(255,255,255,.60) !importan
 html[data-theme="native"] .drawer .nav-btn,
 html[data-theme="dark"] .drawer .nav-btn{background:rgba(255,255,255,.07) !important}
 html[data-theme="light"] .drawer .nav-btn{background:rgba(255,255,255,.55) !important}
+
+/* 70% 透明玻璃表面（最终覆盖） */
+html[data-theme="native"] .drawer{background:rgba(14,17,24,.70) !important}
+html[data-theme="native"] .composer{background:rgba(22,23,28,.70) !important}
+html[data-theme="native"] #runlog,
+html[data-theme="native"] .runlog-body{background:rgba(255,255,255,.70) !important}
+html[data-theme="dark"] .drawer{background:rgba(14,17,24,.70) !important}
+html[data-theme="dark"] .composer{background:rgba(27,32,43,.70) !important}
+html[data-theme="dark"] #runlog,
+html[data-theme="dark"] .runlog-body{background:rgba(20,24,33,.70) !important}
+html[data-theme="light"] .drawer{background:rgba(255,255,255,.70) !important}
+html[data-theme="light"] .composer{background:rgba(255,255,255,.70) !important}
+html[data-theme="light"] #runlog,
+html[data-theme="light"] .runlog-body{background:rgba(255,255,255,.70) !important}
+html[data-theme="native"] .drawer .nav-btn,
+html[data-theme="dark"] .drawer .nav-btn{background:rgba(255,255,255,.10) !important}
+html[data-theme="light"] .drawer .nav-btn{background:rgba(255,255,255,.60) !important}
