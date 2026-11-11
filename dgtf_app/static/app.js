@@ -3599,16 +3599,10 @@ function initDgtfAgentConfig() {
     if (m) m.textContent = '配置已载入';
     /* 配置页 20+ 个接口分帧载入：先让面板可交互，避免进入时卡顿。 */
     const _deferredLoads = [
-      loadDgtfAgentSessions, loadDgtfAgentQueue, loadDgtfAgentModels,
-      loadDgtfAgentAutonomy, loadDgtfAgentDgtf, loadDgtfAgentDshIso,
-      loadDgtfAgentMissions, loadDgtfAgentWorkers, loadDgtfAgentLearning,
-      loadDgtfAgentEml, loadSaEmlPolicy, loadDgtfAgentSaSkills,
-      loadDgtfAgentCritiques, loadDgtfAgentProposals,
-      loadDgtfAgentModelHealth,
+      loadDgtfAgentSessions, loadDgtfAgentModelHealth, loadDgtfAgentGoal,
+      loadDgtfAgentSaEml,
       (typeof loadSaDshConfig === 'function') ? loadSaDshConfig : null,
-      (typeof loadSaArchitecture === 'function') ? loadSaArchitecture : null,
-      (typeof loadCodeGate === 'function') ? loadCodeGate : null,
-      loadDshTakeoverToggle
+      (typeof loadSaArchitecture === 'function') ? loadSaArchitecture : null
     ].filter(Boolean);
     const _runDeferredLoads = function () {
       _deferredLoads.forEach(function (fn, i) {
