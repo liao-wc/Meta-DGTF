@@ -4688,7 +4688,8 @@ async function startGoalInput(raw) {
 
 async function startDshSuperAgentTakeover(question) {
   const body = $('#runlog-body');
-  if (body) {
+  const _hadBubble = !!(body && body.querySelector('.sa-msg.sa-user'));
+  if (body && !_hadBubble) {
     body.innerHTML = '<div class="rl-lane rl-boot"><div class="rl-lane-head">DSH 接管 Super Agent</div>'
       + '<div class="rl-line"><span class="rl-txt">任务已交给 DSH 本对话执行。</span></div></div>';
     body.dataset.html = body.innerHTML;
@@ -4702,14 +4703,33 @@ async function startDshSuperAgentTakeover(question) {
     if (typeof agentLogAction === 'function') {
       agentLogAction('DSH接管Super Agent', question.slice(0,80), true);
     }
-    if (typeof toggleDshMode === 'function') toggleDshMode(true);
-    if (typeof openDshCurrentLiveView === 'function') openDshCurrentLiveView();
+    const _staySa = !!dgtfAgentMode;
+    if (!_staySa && typeof toggleDshMode === 'function') toggleDshMode(true);
+    if (!_staySa && typeof openDshCurrentLiveView === 'function') openDshCurrentLiveView();
+    if (_staySa) { enterDgtfAgentConversation(); }
   } catch (e) {
     if (body) body.innerHTML = '<div class="rl-lane rl-boot"><div class="rl-lane-head">DSH 接管失败</div>'
       + '<div class="rl-line"><span class="rl-txt">' + esc(e.message || String(e)) + '</span></div></div>';
   }
 }
 
+
+function enterDgtfAgentConversation() {
+  const rl = document.getElementById("runlog");
+  document.body.classList.remove("stage-empty");
+  document.body.classList.add("stage-run");
+  if (rl) rl.classList.remove("hidden");
+  try { startSaDshEmbed(); } catch (_) {}
+}
+
+function insertSaUserBubble(text) {
+  const body = document.getElementById("runlog-body");
+  if (!body) return;
+  enterDgtfAgentConversation();
+  body.insertAdjacentHTML("beforeend",
+    '<div class="sa-msg sa-user"><div class="sa-bubble">' + esc(String(text || "")) + '</div></div>');
+  body.scrollTop = body.scrollHeight;
+}
 async function startDgtfAgentRun(question) {
   question = String(question || '').trim();
   if (!question) { alert('请先输入问题'); return; }
@@ -6121,6 +6141,9 @@ async function startRun() {
   if (dgtfAgentMode) {
     const _saq = $('#question');
     if (_saq) { _saq.value = ''; _saq.style.height = ''; }
+    /* 发送即插话：先把用户气泡放进会话，再交给 DSH。 */
+    enterDgtfAgentConversation();
+    insertSaUserBubble(question);
     playSendFx(question, function () { startDgtfAgentRun(question); });
     return;
   }
