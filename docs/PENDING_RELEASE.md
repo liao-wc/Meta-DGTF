@@ -87,3 +87,4 @@
 - App 后端与模型区显示本地模型健康状态
 - App 载入当前 DSH 本对话并实时显示（与 DSH GUI 同一 session）
 - App DSH 接管区新增“载入当前 DSH 对话（实时）”按钮
+- /api/agent/missions 检测 queued 自动拉起 mission worker（实机验证）

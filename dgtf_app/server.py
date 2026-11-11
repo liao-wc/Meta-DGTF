@@ -9686,8 +9686,17 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/agent/missions":
             try:
                 from dgtf_super_agent.src.mission import list_missions as _m_list
-                return self._json({"ok": True, "missions": _m_list(
-                    Path(__file__).resolve().parent.parent)})
+                _ms = _m_list(Path(__file__).resolve().parent.parent)
+                try:
+                    _need = sum(1 for _m in _ms
+                                if _m.get("status") in ("queued", "running"))
+                    if _need > 0:
+                        from agent_console import (ensure_mission_worker as _emw)
+                        for _slot in range(min(3, _need)):
+                            _emw(_slot)
+                except Exception:
+                    pass
+                return self._json({"ok": True, "missions": _ms})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         _m_mission = re.match(r"^/api/agent/missions/([^/]+)$", p)
