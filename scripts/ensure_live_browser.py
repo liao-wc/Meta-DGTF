@@ -109,7 +109,7 @@ def _launch_and_wait():
     p = subprocess.Popen(
         [sys.executable, str(ROOT / "scripts" / "live_browser_server.py")],
         cwd=str(ROOT), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-        creationflags=(0x00000008 if sys.platform.startswith("win") else 0))
+        creationflags=(0x08000000 if sys.platform.startswith("win") else 0))
     for _ in range(50):
         time.sleep(0.5)
         st = status()
