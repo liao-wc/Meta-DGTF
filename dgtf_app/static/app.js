@@ -4713,6 +4713,7 @@ async function loadSaDshTranscript(historyLimit) {
         }
       }
     } catch (_) {}
+    setTimeout(function () { loadGovernanceLast(); }, 250);
     return;
     let html = '';
     last.forEach(function (ev) { html += saDshEventHtml(ev); });
@@ -4882,7 +4883,7 @@ async function startDshSuperAgentTakeover(question) {
       /* 发送后立刻补拉一次，不等下一个轮询周期。 */
       setTimeout(function () { loadSaDshTranscript(300).catch(function () {}); }, 250);
     }
-    setTimeout(function () { loadGovernanceLast(); }, 600);
+    setTimeout(function () { loadGovernanceLast(true); }, 600);
   } catch (e) {
     if (body) body.innerHTML = '<div class="rl-lane rl-boot"><div class="rl-lane-head">DSH 接管失败</div>'
       + '<div class="rl-line"><span class="rl-txt">' + esc(e.message || String(e)) + '</span></div></div>';
@@ -5443,6 +5444,7 @@ function switchSaSessionLive(sid, kind, label) {
     if (!dgtfAgentMode && typeof setDgtfAgentMode === 'function') setDgtfAgentMode(true);
     enterDgtfAgentConversation();
     loadSaDshTranscript(300).catch(function () {});
+    setTimeout(function () { loadGovernanceLast(true); }, 300);
     return true;
   })();
 }
@@ -8785,6 +8787,39 @@ window.__saPreferMain = false;
 window.__childSaSession = window.__childSaSession || "";
 
 
+
+function govRowHtml(x) {
+  const r = x.r || {};
+  const t = new Date((Number(r.ts) || 0) * 1000);
+  const ts = isNaN(t.getTime()) ? "-" : t.toLocaleString();
+  const task = String(r.task || "（无任务摘要）");
+  if (x.kind === "learn") {
+    return '<div class="gov-row"><span class="gov-time">' + esc(ts) + '</span>'
+      + '<div class="gov-main"><div class="gov-line">学习：' + esc(task) + '</div>'
+      + '<div class="gov-sub">质量 ' + esc(String(r.quality || 0))
+      + ' · ' + (r.blocked ? "门控未通过" : "门控通过")
+      + ' · ' + (r.remembered ? "已写入记忆" : "未写入记忆") + '</div></div></div>';
+  }
+  return '<div class="gov-row"><span class="gov-time">' + esc(ts) + '</span>'
+    + '<div class="gov-main"><div class="gov-line">' + esc(task) + '</div>'
+    + '<div class="gov-sub">' + esc(String(r.route || "未分类"))
+    + ' · 记忆' + esc(String(r.memory_hits || 0))
+    + ' · ' + esc(String(r.prompt_chars || 0)) + '字'
+    + (r.dry_run ? " · dry-run" : "") + '</div></div></div>';
+}
+
+function renderGovRows() {
+  const list = document.getElementById("gov-list");
+  if (!list) return;
+  const q = String((document.getElementById("gov-search") || {}).value || "").trim().toLowerCase();
+  const rows = (window.__govMerged || []).filter(function (x) {
+    return !q || String((x.r || {}).task || "").toLowerCase().indexOf(q) >= 0;
+  });
+  list.innerHTML = String(window.__govHead || "")
+    + (rows.length ? rows.map(govRowHtml).join("")
+      : '<div class="gov-sub">没有匹配的任务记录。</div>');
+}
+
 async function openGovernanceHistory() {
   const ov = document.getElementById("gov-overlay");
   const list = document.getElementById("gov-list");
@@ -8807,33 +8842,12 @@ async function openGovernanceHistory() {
     });
     const merged = govRows.concat(learnRows).sort(function (a, b) { return b.ts - a.ts; });
     const st = (parts[2] || {}).stats || {};
-    const head = '<div class="gov-stats">学习累计 ' + (st.total || 0)
+    window.__govMerged = merged;
+    window.__govHead = '<div class="gov-stats">学习累计 ' + (st.total || 0)
       + ' · 已记忆 ' + (st.remembered || 0)
       + ' · blocked ' + (st.blocked || 0)
       + ' · 平均质量 ' + (st.avg_quality || 0) + '</div>';
-    if (!merged.length) {
-      list.innerHTML = head + '<div class="gov-sub">当前会话暂无可展示记录。</div>';
-      return;
-    }
-    list.innerHTML = head + merged.map(function (x) {
-      const r = x.r || {};
-      const t = new Date((Number(r.ts) || 0) * 1000);
-      const ts = isNaN(t.getTime()) ? "-" : t.toLocaleString();
-      const task = String(r.task || "（无任务摘要）");
-      if (x.kind === "learn") {
-        return '<div class="gov-row"><span class="gov-time">' + esc(ts) + '</span>'
-          + '<div class="gov-main"><div class="gov-line">学习：' + esc(task) + '</div>'
-          + '<div class="gov-sub">质量 ' + esc(String(r.quality || 0))
-          + ' · ' + (r.blocked ? "门控未通过" : "门控通过")
-          + ' · ' + (r.remembered ? "已写入记忆" : "未写入记忆") + '</div></div></div>';
-      }
-      return '<div class="gov-row"><span class="gov-time">' + esc(ts) + '</span>'
-        + '<div class="gov-main"><div class="gov-line">' + esc(task) + '</div>'
-        + '<div class="gov-sub">' + esc(String(r.route || "未分类"))
-        + ' · 记忆' + esc(String(r.memory_hits || 0))
-        + ' · ' + esc(String(r.prompt_chars || 0)) + '字'
-        + (r.dry_run ? " · dry-run" : "") + '</div></div></div>';
-    }).join("");
+    renderGovRows();
   } catch (e) {
     list.innerHTML = '<div class="gov-sub">加载失败：' + esc(e.message || String(e)) + '</div>';
   }
@@ -8844,11 +8858,20 @@ function closeGovernanceHistory() {
   if (ov) ov.classList.add("hidden");
 }
 
-async function loadGovernanceLast() {
+async function loadGovernanceLast(force) {
   const el = document.getElementById("rl-governance");
   if (!el) return;
   const sid = String(window.__saCurrentSid || "");
   if (!sid) { el.textContent = ""; return; }
+  const now = Date.now();
+  if (!force && window.__govSid === sid
+      && (now - (window.__govAt || 0)) < 4000) return;
+  if (window.__govSid !== sid) {
+    el.textContent = "";
+    el.onclick = null;
+  }
+  window.__govSid = sid;
+  window.__govAt = now;
   try {
     const d = await api("/api/dsh/governance/last?session_id=" + encodeURIComponent(sid));
     const r = d && d.record;
@@ -11905,8 +11928,20 @@ initDgtfAgentConfig();
   setTimeout(function () { try { loadServerAppState(); } catch (_) {} }, 1600);
   document.addEventListener("click", function (e) {
     if (e.target && e.target.id === "gov-close") closeGovernanceHistory();
+    if (e.target && e.target.id === "gov-maintain") {
+      api("/api/dsh/learning/maintain", {method:"POST",
+        headers:{"Content-Type":"application/json"}, body:"{}"})
+        .then(function () { openGovernanceHistory(); })
+        .catch(function () {});
+    }
     const ov = document.getElementById("gov-overlay");
     if (ov && e.target === ov) closeGovernanceHistory();
+  });
+  document.addEventListener("input", function (e) {
+    if (e.target && e.target.id === "gov-search") renderGovRows();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeGovernanceHistory();
   });
   setInterval(function () {
     if (document.visibilityState !== "hidden") loadGovernanceLast();
