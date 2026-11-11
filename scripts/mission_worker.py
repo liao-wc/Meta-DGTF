@@ -496,6 +496,29 @@ def main():
 
 
 
+
+        # 白名单单元测试：本地确定性，零模型。
+        _ut = re.search(r"运行\s+python\s+-m\s+unittest\s+([A-Za-z0-9_.]+)", str(row.get("goal") or ""))
+        if _ut:
+            _mod = _ut.group(1).strip().rstrip(".")
+            if re.match(r"^dgtf_super_agent\.tests\.[A-Za-z0-9_.]+$", _mod):
+                try:
+                    import subprocess as _sp_ut
+                    _pr = _sp_ut.run([sys.executable, "-m", "unittest", "-q", _mod],
+                                     cwd=str(ROOT), capture_output=True,
+                                     text=True, timeout=120, errors="replace")
+                    _out = ((_pr.stdout or "") + "\n" + (_pr.stderr or "")).strip()
+                    _txt = "单元测试：%s\n退出码：%d\n%s" % (_mod, _pr.returncode, _out[-4000:])
+                    add_step(ROOT, mid, "unit_test_runner",
+                             "done" if _pr.returncode == 0 else "error", _txt[:180])
+                    finish(ROOT, mid,
+                           "done" if _pr.returncode == 0 else "failed",
+                           result=_txt[:12000],
+                           error="" if _pr.returncode == 0 else ("unittest_exit_%d" % _pr.returncode))
+                    continue
+                except Exception as _exc_ut:
+                    add_step(ROOT, mid, "unit_test_runner", "error", str(_exc_ut)[:200])
+
         # 读取文件前 N 行：本地确定性，零模型。
         _nm = re.search(r"读取\s*([^\s，。]+?)\s*(?:前|头)?\s*(\d{1,2})\s*行", str(row.get("goal") or ""))
         if _nm and "第一行" not in str(row.get("goal") or ""):

@@ -211,3 +211,4 @@
 - 归档脚本扩展历史目标轮失败；failed 3→0，resolved 54
 - mission worker 增加目录列举确定性处理，零模型
 - mission worker 增加读取文件前 N 行确定性处理
+- mission worker 增加白名单单元测试确定性执行，零模型
