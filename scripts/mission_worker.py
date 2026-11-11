@@ -259,16 +259,26 @@ def main():
                 except Exception as _exc_chk:
                     _check_lines.append("本地检查：ERROR %s" % _exc_chk)
 
+                try:
+                    from dgtf_super_agent.src.code_gate import (
+                        list_proposals as _cg_list)
+                    _pending_patches = [x for x in _cg_list(ROOT, 100)
+                                        if str(x.get("status")) == "pending"]
+                except Exception:
+                    _pending_patches = []
                 _lines = [
-                    "检查项：App/DSH 守护、目标轮次、mission 队列、失败样本、待办动作、版本/测试",
+                    "检查项：App/DSH 守护、目标轮次、mission 队列、失败样本、待办动作、版本/测试、代码门",
                     "可验证结果：",
                     "- App 健康：%s" % bool(_g.get("app_ok")),
                     "- DSH 健康：%s" % bool(_g.get("dsh_ok")),
                     "- running/queued mission：%d" % len(_running),
                     "- failed mission：%d" % len(_failed),
                     "- open actions：%d" % len(_open_actions),
+                    "- pending code patches：%d" % len(_pending_patches),
                     "- 时间：%s" % _time_det.strftime("%Y-%m-%d %H:%M:%S"),
-                    "下一步：清理失败 mission 的残留动作；保持目标最小轮次推进。",
+                    "下一步：" + ("复核并应用/回滚 pending 代码门补丁。"
+                                  if _pending_patches
+                                  else "清理失败 mission 的残留动作；保持目标最小轮次推进。"),
                 ] + _check_lines
                 _out = "\n".join(_lines)
                 add_step(ROOT, mid, "deterministic_check", "done",
