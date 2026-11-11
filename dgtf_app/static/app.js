@@ -4367,20 +4367,54 @@ async function loadSaDshTranscript() {
     return;
   }
   box.classList.remove('hidden');
-  try {
-    const d = await api('/api/dsh/current/messages?limit=30');
-    const msgs = (d && d.messages) || [];
-    const last = msgs.slice(-6);
-    let html = '<div style="color:var(--t3);margin-bottom:4px">DSH 执行器会话（内嵌）</div>';
-    last.forEach(function (m) {
-      html += '<div><span style="color:var(--t3)">'
-        + esc(String(m.role || '?')) + '：</span>'
-        + esc(String(m.text || '').slice(0, 600)) + '</div>';
+  const body = document.getElementById('sa-embedded-dsh-body');
+  if (!body) return;
+  if (!window.__saDshToggleBound) {
+    window.__saDshToggleBound = true;
+    document.addEventListener('click', function (e) {
+      if (e.target && e.target.id === 'sa-dsh-toggle') {
+        const b = document.getElementById('sa-embedded-dsh-body');
+        if (!b) return;
+        const hid = b.style.display === 'none';
+        b.style.display = hid ? '' : 'none';
+        e.target.textContent = hid ? '收起' : '展开';
+      }
     });
-    if (!last.length) html += '<div style="color:var(--t3)">暂无消息</div>';
-    box.innerHTML = html;
+  }
+  try {
+    const d = await api('/api/dsh/current/events?full=1&limit=80');
+    const evs = (d && d.events) || [];
+    const last = evs.slice(-24);
+    let html = '';
+    last.forEach(function (ev) {
+      const t = String(ev.type || '');
+      let label = t;
+      let txt = '';
+      if (t === 'tool_call') {
+        label = '工具';
+        txt = String(ev.tool || '') + '  '
+          + JSON.stringify(ev.input || {}).replace(/\s+/g, ' ').slice(0, 220);
+      } else if (t === 'tool_result') {
+        label = '结果';
+        txt = String(ev.result || '').replace(/\s+/g, ' ');
+      } else if (t === 'thinking') {
+        label = '思考';
+        txt = String(ev.text || '').replace(/\s+/g, ' ');
+      } else if (t === 'assistant' || t === 'user') {
+        label = (t === 'assistant' ? '助手' : '你');
+        txt = String(ev.text || ev.content || '').replace(/\s+/g, ' ');
+      } else {
+        txt = String(ev.text || ev.result || ev.detail || '').replace(/\s+/g, ' ');
+      }
+      html += '<div style="margin:2px 0"><span style="color:var(--t3)">'
+        + esc(label) + '：</span>' + esc(txt.slice(0, 420)) + '</div>';
+    });
+    if (!last.length) html += '<div style="color:var(--t3)">暂无过程</div>';
+    body.innerHTML = html;
+    body.scrollTop = body.scrollHeight;
   } catch (e) {}
 }
+
 
 async function pollGoalExec() {
   stopGoalExecPoll();
