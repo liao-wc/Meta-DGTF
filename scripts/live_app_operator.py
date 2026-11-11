@@ -4,6 +4,7 @@ import json
 import time
 from pathlib import Path
 
+from ensure_live_browser import ensure
 from live_browser import click, exec_js, screenshot, status
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -30,7 +31,9 @@ def wait_for(expr, timeout=25):
     return False
 
 
+_ensure = ensure()
 st = status()
+OUT["ensure"] = _ensure
 mark("browser_status", st.get("ok"), st.get("url"))
 if st.get("ok"):
     click("#pill-dgtf-agent")
