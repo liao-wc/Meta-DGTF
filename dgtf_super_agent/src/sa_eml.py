@@ -280,7 +280,7 @@ def recommend(root, goal):
     d = summary(root)
     best = None
     _preferred = {"arithmetic": "state", "dsh": "state",
-                  "file": "advanced", "browser": "advanced"}.get(cat)
+                  "file": "state", "browser": "advanced"}.get(cat)
     for x in d.get("shadow_recommendations") or []:
         if x.get("category") != cat:
             continue

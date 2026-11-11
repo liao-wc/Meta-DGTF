@@ -92,3 +92,4 @@
 - self_check 不再同步自探针 App，避免自身阻塞导致守护误报异常
 - 目标保存/删除前自动写 super_agent_goal_backup.json，防误删丢失
 - 目标增加 DSH 执行绑定（goal id/phase/revision），App 显示绑定状态
+- file 类别 active 先验由 advanced 修为 state，匹配实际执行路由

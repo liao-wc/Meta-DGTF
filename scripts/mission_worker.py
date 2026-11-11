@@ -187,7 +187,7 @@ def main():
             if not _rr:
                 _cat_prior = _sa_cat(row.get("goal"))
                 _rr = {"arithmetic": "state", "dsh": "state",
-                       "file": "advanced", "browser": "advanced"}.get(
+                       "file": "state", "browser": "advanced"}.get(
                            _cat_prior, "")
             _sm = _sa_mode(ROOT)
             if _rr:
