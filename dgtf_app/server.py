@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.10.50"
+APP_VERSION = "2.10.60"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -9697,6 +9697,14 @@ class Handler(BaseHTTPRequestHandler):
                 _ms2 = _lm2(_root, 100)
                 _need2 = sum(1 for m in _ms2
                              if m.get("status") in ("queued", "running"))
+                if _need2 > 0:
+                    try:
+                        from agent_console import (
+                            ensure_mission_worker as _emw2)
+                        for _slot2 in range(min(3, _need2)):
+                            _emw2(_slot2)
+                    except Exception:
+                        pass
                 _props2 = _lp2(_root, 100).get("proposals") or []
                 _acts2 = _la2(_root, 100).get("actions") or []
                 _wsd = _ws2(_root)
