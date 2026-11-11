@@ -95,9 +95,25 @@ def summary(root):
     for x in recs:
         if x["n"] >= 3 and x["success_rate"] >= 0.6:
             promo.append(dict(x, status="promotion_ready"))
+    try:
+        from .eml_bridge import status as _eml_status
+        _d = _eml_status(root)
+        _hints = []
+        for a in (_d.get("active_actions") or []):
+            act = a.get("action") or {}
+            key = str(act.get("key") or "")
+            if key in ("rounds_delta", "note_cost_no_gain", "prefer_layer"):
+                _hints.append({"id": a.get("id"), "key": key,
+                               "action": act,
+                               "why": str(a.get("why") or "")[:160]})
+        _dg = {"total": _d.get("total"), "active": _d.get("active"),
+               "shadow": _d.get("shadow"), "hints": _hints[-8:]}
+    except Exception as exc:
+        _dg = {"ok": False, "error": str(exc), "hints": []}
     return {"ok": True, "n": len(rows), "categories": cats,
             "shadow_recommendations": recs[-10:],
             "promotion_candidates": promo[-10:],
+            "dgtf_experience": _dg,
             "mode": "shadow", "updated": rows[-1]["at"] if rows else 0}
 
 

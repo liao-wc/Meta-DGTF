@@ -12,6 +12,7 @@
 - SA EML 路由 shadow 推荐
 - SA EML 晋升候选门槛
 - SA EML 按目标推荐 API
+- DGTF EML 经验复用至 SA EML
 
 下一小批量节点：2.10.50。
 
