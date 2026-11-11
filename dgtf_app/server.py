@@ -9578,6 +9578,13 @@ class Handler(BaseHTTPRequestHandler):
                     unquote(_m_job.group(1))))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/eml":
+            try:
+                from dgtf_super_agent.src.eml_bridge import status as _eml_status
+                return self._json(_eml_status(
+                    Path(__file__).resolve().parent.parent))
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/learning":
             try:
                 from dgtf_super_agent.src.self_learning import summary as _sl_sum

@@ -1002,6 +1002,13 @@ class AdvancedPolicy(RoutePolicy):
         except Exception:
             pass
         try:
+            from .eml_bridge import status as _eml_status
+            external_tools["eml_status"] = {
+                "spec": {"type": "function", "function": {
+                    "name": "eml_status",
+                    "description": "读取 DGTF EML playbook 的活跃/影子条目与最近学习动作。",
+                    "parameters": {"type": "object", "properties": {}}}},
+                "call": lambda args: _eml_status(self.root)}
             from .status import status as _sa_status
             external_tools["super_agent_status"] = {
                 "spec": {"type": "function", "function": {
