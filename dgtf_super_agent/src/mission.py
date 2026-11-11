@@ -1,0 +1,125 @@
+"""Persistent autonomous missions for Super Agent."""
+from __future__ import annotations
+
+import json
+import time
+import uuid
+from pathlib import Path
+
+
+def _dir(root):
+    p = Path(root) / "dgtf_memory" / "super_agent_missions"
+    p.mkdir(parents=True, exist_ok=True)
+    return p
+
+
+def _path(root, mid):
+    return _dir(root) / (str(mid) + ".json")
+
+
+def _load(root, mid):
+    p = _path(root, mid)
+    if not p.is_file():
+        return None
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+
+
+def _save(root, row):
+    p = _path(root, row["id"])
+    tmp = p.with_suffix(".tmp")
+    tmp.write_text(json.dumps(row, ensure_ascii=False, indent=1),
+                   encoding="utf-8")
+    tmp.replace(p)
+
+
+def create(root, goal, max_attempts=3, permission="read-only",
+           max_wall=180, config=None):
+    text = str(goal or "").strip()
+    if not text:
+        raise ValueError("goal_required")
+    now = time.time()
+    row = {"id": "mission-" + uuid.uuid4().hex[:10], "goal": text[:8000],
+           "status": "queued", "created": now, "updated": now,
+           "attempts": 0, "max_attempts": max(1, int(max_attempts or 3)),
+           "permission": str(permission or "read-only"),
+           "max_wall": float(max_wall or 180),
+           "config": dict(config or {}), "steps": [], "result": "",
+           "error": ""}
+    _save(root, row)
+    return row
+
+
+def list_missions(root, limit=50):
+    rows = []
+    for p in sorted(_dir(root).glob("*.json"),
+                    key=lambda x: x.stat().st_mtime, reverse=True):
+        try:
+            rows.append(json.loads(p.read_text(encoding="utf-8")))
+        except Exception:
+            pass
+        if len(rows) >= max(1, int(limit or 50)):
+            break
+    return rows
+
+
+def get(root, mid):
+    return _load(root, mid)
+
+
+def update(root, mid, **kw):
+    row = _load(root, mid)
+    if not row:
+        return None
+    row.update(kw)
+    row["updated"] = time.time()
+    _save(root, row)
+    return row
+
+
+def claim_next(root, stale_seconds=1200):
+    now = time.time()
+    for row in list_missions(root, 200):
+        if row.get("status") == "running":
+            if now - float(row.get("updated") or 0) > stale_seconds:
+                row.update({"status": "queued", "error": "stale_recovered",
+                            "updated": now})
+                _save(root, row)
+            else:
+                continue
+        if row.get("status") != "queued":
+            continue
+        if int(row.get("attempts") or 0) >= int(row.get("max_attempts") or 3):
+            row.update({"status": "failed", "error": "max_attempts",
+                        "updated": now})
+            _save(root, row)
+            continue
+        row["status"] = "running"
+        row["attempts"] = int(row.get("attempts") or 0) + 1
+        row["updated"] = now
+        _save(root, row)
+        return row
+    return None
+
+
+def add_step(root, mid, title, status="done", detail=""):
+    row = _load(root, mid)
+    if not row:
+        return
+    row.setdefault("steps", []).append({
+        "title": str(title)[:200], "status": str(status),
+        "detail": str(detail)[:2000], "at": time.time()})
+    row["updated"] = time.time()
+    _save(root, row)
+
+
+def finish(root, mid, status, result="", error=""):
+    row = _load(root, mid)
+    if not row:
+        return None
+    row.update({"status": status, "result": str(result or "")[:12000],
+                "error": str(error or "")[:4000], "updated": time.time()})
+    _save(root, row)
+    return row

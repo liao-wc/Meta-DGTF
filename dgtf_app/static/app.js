@@ -1741,6 +1741,37 @@ async function loadDgtfAgentModels() {
   }
 }
 
+async function loadDgtfAgentMissions() {
+  const box = $('#dgtf-agent-mission-list');
+  if (!box) return;
+  try {
+    const r = await api('/api/agent/missions');
+    const rows = (r && r.missions) || [];
+    if (!rows.length) { box.textContent = '暂无自主任务'; return; }
+    box.innerHTML = rows.slice(0, 8).map(x => {
+      return '<div style="padding:4px 0;border-bottom:1px solid rgba(255,255,255,.06)">'
+        + '<b>' + esc(String(x.id || '').slice(0, 16)) + '</b> · '
+        + esc(x.status || '') + '<div style="color:var(--t3)">'
+        + esc(String(x.goal || '').slice(0, 80)) + '</div>'
+        + (x.result ? '<div style="color:var(--t3)">' + esc(String(x.result).slice(0, 120)) + '</div>' : '')
+        + '</div>';
+    }).join('');
+  } catch (e) { box.textContent = '读取失败：' + e.message; }
+}
+
+async function submitDgtfAgentMission() {
+  const goal = ($('#dgtf-agent-mission-goal') || {}).value || '';
+  if (!goal.trim()) return;
+  try {
+    const r = await api('/api/agent/missions', {method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({goal, permission:'workspace-write', max_attempts:3})});
+    if (!r || !r.ok) { alert('提交失败：' + ((r && r.error) || 'unknown')); return; }
+    if ($('#dgtf-agent-mission-goal')) $('#dgtf-agent-mission-goal').value = '';
+    await loadDgtfAgentMissions();
+  } catch (e) { alert('提交失败：' + e.message); }
+}
+
 async function loadDgtfAgentDshIso() {
   const box = $('#dgtf-agent-dsh-iso-list');
   if (!box) return;
@@ -2845,6 +2876,10 @@ function initDgtfAgentConfig() {
   if (dref) dref.addEventListener('click', loadDgtfAgentDgtf);
   const iref = $('#dgtf-agent-dsh-iso-refresh');
   if (iref) iref.addEventListener('click', loadDgtfAgentDshIso);
+  const mrun = $('#dgtf-agent-mission-run');
+  if (mrun) mrun.addEventListener('click', submitDgtfAgentMission);
+  const mref = $('#dgtf-agent-mission-refresh');
+  if (mref) mref.addEventListener('click', loadDgtfAgentMissions);
   const dsub = $('#dgtf-agent-dgtf-submit');
   if (dsub) dsub.addEventListener('click', submitDgtfAgentEngineJob);
   const qadd = $('#dgtf-agent-queue-add');
@@ -2884,6 +2919,7 @@ function initDgtfAgentConfig() {
     loadDgtfAgentAutonomy();
     loadDgtfAgentDgtf();
     loadDgtfAgentDshIso();
+    loadDgtfAgentMissions();
     const m = $('#dgtf-agent-config-msg');
     if (m) m.textContent = '配置已载入';
   });

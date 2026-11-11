@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.10.29"
+APP_VERSION = "2.10.30"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -9505,6 +9505,22 @@ class Handler(BaseHTTPRequestHandler):
                     unquote(_m_job.group(1))))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/missions":
+            try:
+                from dgtf_super_agent.src.mission import list_missions as _m_list
+                return self._json({"ok": True, "missions": _m_list(
+                    Path(__file__).resolve().parent.parent)})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        _m_mission = re.match(r"^/api/agent/missions/([^/]+)$", p)
+        if _m_mission:
+            try:
+                from dgtf_super_agent.src.mission import get as _m_get
+                _row = _m_get(Path(__file__).resolve().parent.parent,
+                              unquote(_m_mission.group(1)))
+                return self._json({"ok": bool(_row), "mission": _row})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/autonomy":
             try:
                 from dgtf_super_agent.src.autonomy import last_decisions
@@ -11087,6 +11103,34 @@ class Handler(BaseHTTPRequestHandler):
                 _payload = self._read_json() or {}
                 _key = str(_payload.get("session_id") or _payload.get("run_id") or "")
                 return self._json({"ok": _agent_cancel(_key), "key": _key})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/missions":
+            try:
+                from dgtf_super_agent.src.mission import create as _m_create
+                from agent_console import ensure_mission_worker as _ensure_m
+                _p = self._read_json() or {}
+                _row = _m_create(
+                    Path(__file__).resolve().parent.parent,
+                    str(_p.get("goal") or ""),
+                    max_attempts=_p.get("max_attempts") or 3,
+                    permission=str(_p.get("permission") or "read-only"),
+                    max_wall=float(_p.get("max_wall") or 180),
+                    config=_p.get("config") or {})
+                _wr = _ensure_m()
+                return self._json({"ok": True, "mission": _row, "worker": _wr})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        _m_mission_action = re.match(r"^/api/agent/missions/([^/]+)/(cancel|retry)$", p)
+        if _m_mission_action:
+            try:
+                from dgtf_super_agent.src.mission import update as _m_update
+                _mid = unquote(_m_mission_action.group(1))
+                _act = _m_mission_action.group(2)
+                _row = _m_update(
+                    Path(__file__).resolve().parent.parent, _mid,
+                    status=("cancelled" if _act == "cancel" else "queued"))
+                return self._json({"ok": bool(_row), "mission": _row})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/config":

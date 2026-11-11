@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.29">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.29">
-<link rel="stylesheet" href="/static/style.css?v=2.10.29">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.30">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.30">
+<link rel="stylesheet" href="/static/style.css?v=2.10.30">
 </head>
 <body class="stage-empty">
 
@@ -548,6 +548,15 @@
           <textarea id="dgtf-agent-instructions" class="pill" rows="4" placeholder="可选，最多 4000 字"></textarea>
         </section>
         <section class="sa-sec">
+          <div class="sa-sec-h">自主任务</div>
+          <div class="sa-row" style="gap:6px">
+            <input id="dgtf-agent-mission-goal" class="pill" style="flex:1 1 220px" placeholder="输入一个完整目标，Super Agent 自主执行">
+            <button id="dgtf-agent-mission-run" class="ghost">自主执行</button>
+            <button id="dgtf-agent-mission-refresh" class="ghost">刷新</button>
+          </div>
+          <div id="dgtf-agent-mission-list" style="max-height:180px;overflow:auto;font-size:11px;color:var(--t2);margin-top:6px"></div>
+        </section>
+        <section class="sa-sec">
           <div class="sa-sec-h">DSH 隔离会话</div>
           <div class="sa-row" style="gap:6px">
             <button id="dgtf-agent-dsh-iso-refresh" class="ghost">刷新隔离会话</button>
@@ -797,6 +806,6 @@
 
 
 
-<script src="/static/app.js?v=2.10.29"></script>
+<script src="/static/app.js?v=2.10.30"></script>
 </body>
 </html>

@@ -1,3 +1,8 @@
+【App 2.10.30（2026-11-11，PATCH · 完全自主任务）】
+【主题】App 2.10.29 → 2.10.30：目标级自主任务、后台Worker、自动重试与面板。
+【改动】mission持久化；mission_worker；/api/agent/missions；Super Agent自主执行面板。
+【验证】目标1+1自动执行完成；App全检/E2E。
+
 【App 2.10.29（2026-11-11，PATCH · 三系统综合自主验收）】
 【主题】App 2.10.28 → 2.10.29：DSH隔离trace归档与DSH+DGTF+App综合任务。
 【改动】隔离会话records/trace；dsh_isolated_task；三系统综合验收10/10。
