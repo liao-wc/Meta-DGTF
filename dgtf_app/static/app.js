@@ -1775,6 +1775,22 @@ async function loadDgtfAgentProposals() {
   } catch (e) { box.textContent = '读取失败：' + e.message; }
 }
 
+let goalExecAutoShown = false;
+
+async function maybeAutoShowGoalExecution() {
+  if (goalExecAutoShown) return;
+  if (typeof dshMode !== 'undefined' && dshMode) return;
+  if (typeof dgtfAgentBusy !== 'undefined' && dgtfAgentBusy) return;
+  if (typeof agentTaskMode !== 'undefined' && agentTaskMode) return;
+  try {
+    const r = await api('/api/agent/goal/execution');
+    const m = (r && r.mission) || null;
+    if (!m || !(m.status === 'queued' || m.status === 'running')) return;
+    goalExecAutoShown = true;
+    await openGoalExecutionConversation();
+  } catch (e) {}
+}
+
 async function loadAppLiveStatus() {
   const box = document.querySelector('#app-live-status');
   if (!box) return;
@@ -1805,6 +1821,7 @@ async function loadAppLiveStatus() {
           + (sc.goal_phase ? (' · 目标 '
               + (sc.goal_phase === 'active' ? '进行中' : '已暂停')) : '')) : '');
   } catch (e) { box.textContent = 'Super Agent 状态：不可用'; }
+  maybeAutoShowGoalExecution();
 }
 try {
   loadAppLiveStatus();
