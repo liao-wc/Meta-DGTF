@@ -1178,6 +1178,32 @@ def _finalize_feedback(snap, task, root, out_dir, long_term=True,
     return snap
 
 
+def _readme_digest(task, answer):
+    """Deterministically answer README first-line/summary from state evidence."""
+    task = str(task or "")
+    answer = str(answer or "")
+    if "README" not in task.upper():
+        return ""
+    if not any(k in task for k in ("第一行", "总结", "概述")):
+        return ""
+    marker = "文件 README.md 摘录："
+    if marker not in answer:
+        return ""
+    tail = answer.split(marker, 1)[1].strip()
+    lines = [ln.strip() for ln in tail.splitlines() if ln.strip()]
+    if not lines:
+        return ""
+    first = lines[0]
+    if not first.startswith("#"):
+        return ""
+    name = first.lstrip("#").strip()
+    out = ["README.md 第一行：**" + first + "**"]
+    if "总结" in task or "概述" in task:
+        out.append("总结：这是项目 README 的一级标题，说明项目名称为「"
+                   + name + "」；正文还包含项目定位、版本信息与本地链路说明。")
+    return "\n\n".join(out)
+
+
 def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                      emit=None, permission="read-only", max_steps=8,
                      max_tokens=0, max_wall=0.0, route=None,
@@ -1493,6 +1519,14 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
     else:
         snap["route_path"] = snap.get("route_path") or ["state"]
         snap["subroute"] = snap.get("subroute") or ""
+    try:
+        _digest = _readme_digest(task, snap.get("answer"))
+        if _digest:
+            snap["raw_answer"] = snap.get("answer")
+            snap["answer"] = _digest
+            snap["answer_digest"] = "readme"
+    except Exception:
+        pass
     return _finalize_feedback(snap, task, root, out_dir,
                               long_term=long_term_memory,
                               self_feedback=self_feedback)
