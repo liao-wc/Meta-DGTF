@@ -200,3 +200,4 @@
 - mission worker 改全局单实例，修复多 slot 并发抢同一任务导致目标轮次误失败
 - App 2.11.10：全局单 worker
 - mission worker 增加文件读取与 App 版本检查确定性处理，零模型完成
+- App 2.11.11：文件与版本确定性

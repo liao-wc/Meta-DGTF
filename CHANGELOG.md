@@ -1,3 +1,7 @@
+【App 2.11.11（2026-11-11，PATCH · 文件与版本确定性）】
+【改动】文件读取/版本检查本地确定性，零模型。
+【验证】README首行、版本号、file_reader/version_check、版本检查、实机验收。
+
 【App 2.11.10（2026-11-11，PATCH · 全局单 worker）】
 【改动】mission worker 全局单实例，修复目标轮次误失败。
 【验证】worker=1、goal连续done、版本检查、实机验收。
