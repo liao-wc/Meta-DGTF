@@ -5264,16 +5264,24 @@ function costPromptText(d) {
   return parts.join(" · ");
 }
 
+function updateCostDashLine(d) {
+  const el = document.querySelector("#cost-dash-line");
+  if (!el) return;
+  const txt = costPromptText(d);
+  if (!txt) { el.classList.add("hidden"); return; }
+  el.textContent = txt;
+  el.classList.remove("hidden");
+  el.title = txt;
+}
+
 async function loadCostDashboard() {
   try {
     const d = await api("/api/llm/cost_dashboard");
     window.__costDash = d;
+    updateCostDashLine(d);
+    // 兼容旧缓存：以前成本写在 placeholder，现在单独一行显示。
     const ta = document.querySelector("#question");
-    if (!ta) return;
-    if (saRuntimeRunning() && !ta.value.trim()) {
-      const txt = costPromptText(d);
-      if (txt) applyPlaceholder(txt, true);
-    } else if (!saRuntimeRunning() && String(ta.placeholder || "").indexOf("成本看板") === 0 && !ta.value.trim()) {
+    if (ta && !ta.value.trim() && String(ta.placeholder || "").indexOf("成本看板") === 0) {
       applyPlaceholder(Q_PLACEHOLDER, false);
       placeholderShowsQuestion = false;
     }
@@ -5292,10 +5300,6 @@ function paintWhisper() {
   const ta = $('#question');
   if (!ta) return;
   if (ta.value.trim()) return;             // 用户正在打字：不抢他的内容
-  if (saRuntimeRunning() && window.__costDash) {
-    const _ct = costPromptText(window.__costDash);
-    if (_ct) { applyPlaceholder(_ct, true); return; }
-  }
   const pool = whisperPool();
   applyPlaceholder(pool[whisperIdx % pool.length], true);
   whisperIdx++;

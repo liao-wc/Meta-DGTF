@@ -656,6 +656,14 @@ textarea#question::-webkit-scrollbar{width:0;height:0;display:none}
 /* 基础提示左对齐；轮询问题居中并整体右移 12px；输入内容与光标保持左对齐 */
 textarea#question{text-align:left}
 .composer-row{display:flex;align-items:center;gap:8px;padding-top:2px}
+/* 输入框下方的成本看板：常驻、单行、不抢输入框提示词 */
+.cost-dash-line{
+  margin:7px auto 0;max-width:1080px;padding:0 12px;text-align:center;
+  font-size:11px;line-height:1.45;color:var(--t3);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  user-select:none;
+}
+.cost-dash-line.hidden{display:none}
 /* 功能胶囊：点一下开 / 再点关（不点 = 交给引擎 auto 自决） */
 /* 胶囊与圆形按钮**统一尺寸**（同 34px 高、全圆角、同边框），文字统一白色 */
 .pill{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 11px;
