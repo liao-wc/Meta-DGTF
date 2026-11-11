@@ -101,3 +101,4 @@
 - /api/agent/self_check 与状态条待办/提案/动作指标
 - 实机接管 App：打开侧边栏“进入新版本”，点击后载入新缓存页面
 - active 远程连续任务成功：active 12/19，近期 5/10
+- self_check.skills 改为真实技能库数量，新增 eml_n
