@@ -2723,3 +2723,22 @@ html[data-theme="native"] .drawer-foot{background:transparent !important}
 }
 #app-live-status,
 #app-live-status *{color:#FFFFFF !important}
+/* 主题按钮移到左上角，菜单也从左侧弹出 */
+#theme-menu{left:14px !important;right:auto !important;top:54px !important}
+/* 侧边栏蓝色边框 */
+html[data-theme="native"] .drawer{
+  border-right:2px solid #2563EB !important;
+  border-top:0 !important;
+  border-left:0 !important;
+  border-bottom:0 !important;
+  box-shadow:inset -1px 0 0 rgba(37,99,235,.25),0 0 18px rgba(37,99,235,.14) !important;
+}
+
+/* 抽屉展开时隐藏左上角按钮组，避免与侧边栏品牌重叠 */
+body.drawer-open .corner-actions:not(.right){display:none !important}
+
+/* 状态条只在首屏显示，透明底黑字 */
+#app-live-status{background:transparent !important;color:#000 !important;border-color:transparent !important}
+#app-live-status, #app-live-status *{color:#000 !important}
+body:not(.stage-empty) #app-live-status{display:none !important}
+body.stage-empty #app-live-status{display:block}

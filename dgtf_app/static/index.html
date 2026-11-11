@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.3-ux3">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.3-ux3">
-<link rel="stylesheet" href="/static/style.css?v=2.11.3-ux3">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.3-ux10">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.3-ux10">
+<link rel="stylesheet" href="/static/style.css?v=2.11.3-ux10">
 </head>
 <body class="stage-empty">
 <script>try{var _tm=localStorage.getItem('dgtf_theme')||'native';var _ths='dark';if(_tm==='light')_ths='light';else if(_tm==='dark')_ths='dark';else if(_tm==='system')_ths=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches)?'light':'native';else _ths='native';document.documentElement.dataset.theme=_ths;}catch(e){}</script>
@@ -36,10 +36,7 @@
     </svg>
   </button>
 
-</div>
-
-<div class="corner-actions right">
-  <button id="theme-toggle" class="icon-btn" data-tip="切换亮色 / 暗色主题" aria-label="切换主题">
+  <button id="theme-toggle" class="icon-btn" data-tip="切换主题（原生 / 跟随系统 / 亮色 / 暗色）" aria-label="切换主题">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.7"/>
       <path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M18.5 5.5l-1.4 1.4M6.9 17.1l-1.4 1.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
@@ -51,6 +48,10 @@
     <button type="button" data-theme-mode="light">亮色</button>
     <button type="button" data-theme-mode="dark">暗色</button>
   </div>
+
+</div>
+
+<div class="corner-actions right">
   <button id="close-service-btn" class="icon-btn close-service" data-tip="电源：关机 / 重启" aria-label="电源">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path d="M12 3v8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
@@ -475,26 +476,53 @@
     </section>
 
     <section id="view-agent-config" class="panel sheet-page">
-      <div class="searchbar tight" style="display:flex;justify-content:space-between;align-items:center">
+      <div class="searchbar tight" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
         <span class="muted" style="font-weight:600">Super Agent 配置</span>
-        <button id="dgtf-agent-config-back" class="ghost" data-tip="返回 Super Agent 面板">返回 Super Agent →</button>
+        <div class="sa-inline" style="justify-content:flex-end">
+          <span class="muted" id="dgtf-agent-config-msg"></span>
+          <button id="dgtf-agent-config-save" class="ghost primary">保存配置</button>
+          <button id="dgtf-agent-config-back" class="ghost" data-tip="返回 Super Agent 面板">返回 Super Agent →</button>
+        </div>
       </div>
       <div class="scroll" style="padding:12px 18px">
       <div class="sa-config" id="dgtf-agent-config-box">
-        <div id="dgtf-agent-architecture" style="padding:7px 10px;margin-bottom:8px;border:1px dashed var(--hair);border-radius:9px;font-size:10.5px;line-height:1.65;color:var(--t3)">Super Agent 架构：控制面 → DSH 执行器 / 本地确定性执行器 / 代码门 / 记忆。载入中…</div>
-        <div id="dgtf-agent-current-goal" style="padding:8px 10px 6px;margin-bottom:8px;background:var(--s1);border:1px solid var(--hair);border-radius:10px;font-size:11px;color:var(--t2);white-space:pre-wrap">当前目标：载入中…</div>
-        <div id="dgtf-agent-goal-actions" style="display:flex;gap:6px;margin:-4px 0 10px;flex-wrap:wrap">
-          <button id="dgtf-agent-goal-run" class="ghost" style="font-size:11px;padding:3px 10px;background:rgba(94,106,210,.14);border-color:rgba(94,106,210,.45)">开始执行目标</button>
-          <button id="dgtf-agent-goal-toggle" class="ghost" style="font-size:11px">暂停目标</button>
-          <button id="dgtf-agent-goal-edit" class="ghost" style="font-size:11px">编辑目标</button>
-          <button id="dgtf-agent-goal-delete" class="ghost" style="font-size:11px">删除目标</button>
-        </div>
-        <label style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--t2);margin:0 0 8px">
-          <input type="checkbox" id="dgtf-agent-dsh-take-super">
-          <span>由 DSH 接管 Super Agent</span>
-        </label>
-        <div style="border:1px solid var(--hair);border-radius:9px;padding:8px;margin:0 0 10px">
-          <div style="font-size:11px;color:var(--t2);margin-bottom:6px">DSH 配置（由 Super Agent 管理）</div>
+        <section class="sa-sec">
+          <div class="sa-sec-h">会话与健康</div>
+          <div class="sa-inline">
+            <select id="dgtf-agent-session" class="pill"><option value="">新会话</option></select>
+            <button id="dgtf-agent-new-session" class="ghost">新会话</button>
+            <button id="dgtf-agent-delete-session" class="ghost">删除会话</button>
+          </div>
+          <div id="dgtf-agent-model-health" style="font-size:11px;color:var(--t3);margin-top:8px">本地模型状态：检查中…</div>
+        </section>
+
+        <section class="sa-sec">
+          <div class="sa-sec-h">目标</div>
+          <div id="dgtf-agent-current-goal" style="padding:8px 10px 6px;margin-bottom:8px;background:var(--s1);border:1px solid var(--hair);border-radius:10px;font-size:11px;color:var(--t2);white-space:pre-wrap">当前目标：载入中…</div>
+          <div id="dgtf-agent-goal-actions" style="display:flex;gap:6px;margin:-4px 0 10px;flex-wrap:wrap">
+            <button id="dgtf-agent-goal-run" class="ghost" style="font-size:11px;padding:3px 10px;background:rgba(94,106,210,.14);border-color:rgba(94,106,210,.45)">开始执行目标</button>
+            <button id="dgtf-agent-goal-toggle" class="ghost" style="font-size:11px">暂停目标</button>
+            <button id="dgtf-agent-goal-edit" class="ghost" style="font-size:11px">编辑目标</button>
+            <button id="dgtf-agent-goal-delete" class="ghost" style="font-size:11px">删除目标</button>
+          </div>
+          <div id="dgtf-agent-goal-budget" style="font-size:10.5px;color:var(--t3);margin:-4px 0 4px"></div>
+          <div style="display:flex;align-items:center;gap:6px;margin:0 0 8px;font-size:10.5px;color:var(--t3)">
+            <span id="dgtf-agent-code-gate">代码门：载入中</span>
+            <button id="dgtf-agent-code-apply" class="ghost" style="font-size:10.5px;padding:1px 6px">应用首个补丁</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--t3)">
+            <span>间隔</span><input id="dgtf-agent-goal-cd" type="number" min="1" max="1440" value="30" style="width:52px;background:transparent;border:1px solid var(--hair);color:var(--t2);border-radius:4px;padding:1px 3px">
+            <span>分钟</span><span>上限</span><input id="dgtf-agent-goal-max" type="number" min="1" max="1000" value="100" style="width:58px;background:transparent;border:1px solid var(--hair);color:var(--t2);border-radius:4px;padding:1px 3px">
+            <span>轮/日</span><button id="dgtf-agent-goal-budget-save" class="ghost" style="font-size:10.5px;padding:1px 6px">保存</button>
+          </div>
+        </section>
+
+        <section class="sa-sec">
+          <div class="sa-sec-h">DSH 配置（由 Super Agent 管理）</div>
+          <label style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--t2);margin:0 0 8px">
+            <input type="checkbox" id="dgtf-agent-dsh-take-super">
+            <span>由 DSH 接管 Super Agent</span>
+          </label>
           <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;font-size:10.5px;color:var(--t3)">
             <select id="dgtf-agent-sa-dsh-model" class="pill"><option value="deepseek-flash">Flash</option><option value="deepseek-reasoner">Reasoner</option></select>
             <select id="dgtf-agent-sa-dsh-effort" class="pill"><option value="default">默认推理</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="max">Max</option></select>
@@ -505,21 +533,14 @@
             <button id="dgtf-agent-sa-dsh-save" class="ghost" style="font-size:10.5px;padding:1px 6px">保存 DSH 配置</button>
             <span id="dgtf-agent-sa-dsh-msg"></span>
           </div>
-        </div>
+        </section>
 
-        <div id="dgtf-agent-goal-budget" style="font-size:10.5px;color:var(--t3);margin:-4px 0 4px"></div>
-        <div style="display:flex;align-items:center;gap:6px;margin:0 0 8px;font-size:10.5px;color:var(--t3)">
-          <span id="dgtf-agent-code-gate">代码门：载入中</span>
-          <button id="dgtf-agent-code-apply" class="ghost" style="font-size:10.5px;padding:1px 6px">应用首个补丁</button>
-        </div>
-        <div style="display:flex;align-items:center;gap:6px;margin:0 0 10px;font-size:10.5px;color:var(--t3)">
-          <span>间隔</span><input id="dgtf-agent-goal-cd" type="number" min="1" max="1440" value="30" style="width:52px;background:transparent;border:1px solid var(--hair);color:var(--t2);border-radius:4px;padding:1px 3px">
-          <span>分钟</span><span>上限</span><input id="dgtf-agent-goal-max" type="number" min="1" max="1000" value="100" style="width:58px;background:transparent;border:1px solid var(--hair);color:var(--t2);border-radius:4px;padding:1px 3px">
-          <span>轮/日</span><button id="dgtf-agent-goal-budget-save" class="ghost" style="font-size:10.5px;padding:1px 6px">保存</button>
-        </div>
+        <section class="sa-sec">
+          <div class="sa-sec-h">Super Agent 架构</div>
+          <div id="dgtf-agent-architecture" style="padding:7px 10px;border:1px dashed var(--hair);border-radius:9px;font-size:10.5px;line-height:1.65;color:var(--t3)">Super Agent 架构：控制面 → DSH 执行器 / 本地确定性执行器 / 代码门 / 记忆。载入中…</div>
+        </section>
         <section class="sa-sec">
           <div class="sa-sec-h">后端与模型</div>
-          <div id="dgtf-agent-model-health" style="font-size:11px;color:var(--t3);margin:4px 0 6px">本地模型状态：检查中…</div>
           <div class="sa-grid">
             <label class="sa-field"><span>后端</span>
               <select id="dgtf-agent-backend" class="pill">
@@ -710,18 +731,6 @@
           <div class="muted" style="font-size:11px;margin:4px 0">Worker：python scripts/agent_queue_worker.py --once</div>
           <div id="dgtf-agent-queue-list" class="sa-queue" style="max-height:180px;overflow:auto;font-size:12px"></div>
         </section>
-        <section class="sa-sec">
-          <div class="sa-sec-h">会话</div>
-          <div class="sa-inline">
-            <select id="dgtf-agent-session" class="pill"><option value="">新会话</option></select>
-            <button id="dgtf-agent-new-session" class="ghost">新会话</button>
-            <button id="dgtf-agent-delete-session" class="ghost">删除会话</button>
-          </div>
-        </section>
-        <div class="sa-actions">
-          <button id="dgtf-agent-config-save" class="ghost primary">保存配置</button>
-          <span class="muted" id="dgtf-agent-config-msg"></span>
-        </div>
       </div>
       <div id="dgtf-agent-overview" class="muted" style="padding:10px 12px;margin-top:12px;background:var(--s1);border:1px solid var(--hair);border-radius:10px;white-space:pre-wrap;line-height:1.7">Super Agent 概览：点击「V2概览」加载</div>
       </div>
@@ -916,6 +925,6 @@
 
 
 
-<script src="/static/app.js?v=2.11.3-ux3"></script>
+<script src="/static/app.js?v=2.11.3-ux10"></script>
 </body>
 </html>

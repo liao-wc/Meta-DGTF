@@ -12228,7 +12228,23 @@ class Handler(BaseHTTPRequestHandler):
                 from agent_console import ensure_mission_worker as _em
                 _g = _imp(Path(__file__).resolve().parent.parent)
                 if not _g:
-                    return self._json({"ok": False, "error": "no_failure_critique"}, 400)
+                    # 没有新的失败时，用最近一条自改进记忆回放一个分析任务，
+                    # 让自改进循环保持闭环，而不是直接报错。
+                    _mp = (Path(__file__).resolve().parent.parent /
+                           "dgtf_memory" / "self_improve_advisories.jsonl")
+                    _tail = ""
+                    try:
+                        _lines = [x for x in _mp.read_text(
+                            encoding="utf-8").splitlines() if x.strip()]
+                        if _lines:
+                            _last = json.loads(_lines[-1])
+                            _tail = str(_last.get("advice") or "")[:400]
+                    except Exception:
+                        _tail = ""
+                    _g = ("请分析以下失败任务并给出 3 条可执行改进建议，不要修改代码：\n"
+                          "失败目标：自改进记忆回放\n"
+                          "失败评估：failed\n错误：no_new_failure\n"
+                          "已有建议：" + (_tail or "保持最小可验证推进"))
                 _row = _m_create(
                     Path(__file__).resolve().parent.parent, _g,
                     max_attempts=1, permission="read-only", max_wall=180,

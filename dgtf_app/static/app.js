@@ -1760,8 +1760,18 @@ async function loadDgtfAgentEml() {
   } catch (e) { box.textContent = '读取失败：' + e.message; }
 }
 
+
+async function _saWaitBox(sel, tries, ms) {
+  // 配置面板动态渲染时，列表节点可能稍后才出现；等待节点再加载，避免空列表。
+  let box = document.querySelector(sel);
+  for (let i = 0; i < (tries || 15) && !box; i++) {
+    await new Promise(function (r) { setTimeout(r, ms || 120); });
+    box = document.querySelector(sel);
+  }
+  return box;
+}
 async function loadDgtfAgentProposals() {
-  const box = $('#dgtf-agent-proposals-list');
+  const box = await _saWaitBox('#dgtf-agent-proposals-list');
   if (!box) return;
   try {
     const r = await api('/api/agent/proposals');
@@ -2190,7 +2200,7 @@ async function resolveLatestProposal() {
 }
 
 async function loadDgtfAgentCritiques() {
-  const box = $('#dgtf-agent-critique-list');
+  const box = await _saWaitBox('#dgtf-agent-critique-list');
   if (!box) return;
   try {
     const r = await api('/api/agent/critiques');
@@ -2204,7 +2214,7 @@ async function loadDgtfAgentCritiques() {
 }
 
 async function loadDgtfAgentSaSkills() {
-  const box = $('#dgtf-agent-sa-skills-list');
+  const box = await _saWaitBox('#dgtf-agent-sa-skills-list');
   if (!box) return;
   try {
     const r = await api('/api/agent/sa_skills');
@@ -3583,7 +3593,6 @@ function initDgtfAgentConfig() {
   if (btn) btn.addEventListener('click', function () {
     openSheet('view-agent-config');
     btn.classList.add('on');
-    loadDgtfAgentConfig(true).then(fillDgtfAgentConfig);
     loadDgtfAgentGoal();
     loadDgtfAgentSaEml();
     const m = $('#dgtf-agent-config-msg');
@@ -3601,10 +3610,20 @@ function initDgtfAgentConfig() {
       (typeof loadCodeGate === 'function') ? loadCodeGate : null,
       loadDshTakeoverToggle
     ].filter(Boolean);
-    _deferredLoads.forEach(function (fn, i) {
-      setTimeout(function () {
-        try { Promise.resolve(fn()).catch(function () {}); } catch (e) {}
-      }, 80 + i * 70);
+    const _runDeferredLoads = function () {
+      _deferredLoads.forEach(function (fn, i) {
+        setTimeout(function () {
+          try { Promise.resolve(fn()).catch(function () {}); } catch (e) {}
+        }, i * 70);
+      });
+    };
+    /* 等配置主体渲染完成再载入列表，避免被后续渲染覆盖。 */
+    loadDgtfAgentConfig(true).then(function (c) {
+      fillDgtfAgentConfig(c);
+      setTimeout(_runDeferredLoads, 80);
+    }).catch(function () {
+      fillDgtfAgentConfig();
+      setTimeout(_runDeferredLoads, 80);
     });
   });
   const back = $('#dgtf-agent-config-back');
