@@ -2059,8 +2059,11 @@ async function loadDgtfAgentGoal() {
     const g = (r && r.goal) || {};
     goalBarState = g.objective ? g : null;
     const phase = g.phase === 'paused' ? '已暂停' : (g.phase || '未设置');
+    const bd = g.dsh_goal || {};
     box.textContent = '当前目标（' + phase + '）：\n'
-      + (g.objective || '暂无目标');
+      + (g.objective || '暂无目标')
+      + (bd.id ? ('\nDSH目标绑定：' + (bd.phase || '-')
+        + ' · ' + bd.id) : '');
     const tb = $('#dgtf-agent-goal-toggle');
     if (tb) tb.textContent = g.phase === 'paused' ? '继续目标' : '暂停目标';
     const acts = $('#dgtf-agent-goal-actions');

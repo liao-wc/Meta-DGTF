@@ -9212,6 +9212,26 @@ def _sa_goal_save(data):
     return rec
 
 
+def _sa_goal_binding(data=None):
+    """DSH execution binding for the single Super Agent goal."""
+    import json as _j
+    import time as _t
+    rec = _sa_goal_load()
+    if data is not None:
+        rec["dsh_goal"] = {
+            "id": str((data or {}).get("id") or ""),
+            "phase": str((data or {}).get("phase") or ""),
+            "revision": (data or {}).get("revision"),
+            "max_goal_rounds": (data or {}).get("max_goal_rounds"),
+            "synced_at": _t.time(),
+        }
+        rec["updated"] = _t.time()
+        _sa_goal_path().write_text(
+            _j.dumps(rec, ensure_ascii=False, indent=1), encoding="utf-8")
+        return rec["dsh_goal"]
+    return rec.get("dsh_goal") or {}
+
+
 def _sa_goal_auto_resume(guard_state=None):
     """After a guard-recovery, automatically reactivate an error-paused goal."""
     rec = _sa_goal_load()
@@ -10439,6 +10459,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": True, "goal": _sa_goal_load()})
             data = self._read_json() or {}
             return self._json({"ok": True, "goal": _sa_goal_save(data)})
+        if p == "/api/agent/goal/binding":
+            try:
+                data = self._read_json() or {}
+                return self._json({"ok": True,
+                                   "binding": _sa_goal_binding(data)})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/self_check":
             try:
                 _root = Path(__file__).resolve().parent.parent
@@ -13325,6 +13352,13 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/dsh/guard":
             data = self._read_json()
             return self._json(_dsh_guard_set(data))
+        if p == "/api/agent/goal/binding":
+            try:
+                data = self._read_json() or {}
+                return self._json({"ok": True,
+                                   "binding": _sa_goal_binding(data)})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/goal":
             data = self._read_json() or {}
             _saved = _sa_goal_save(data)
