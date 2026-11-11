@@ -1,0 +1,66 @@
+{
+ "ok": true,
+ "ts": "2026-11-11T12:48:53",
+ "steps": [
+  {
+   "name": "browser",
+   "ok": true,
+   "detail": "{'ok': True, 'running': True, 'status': {'ok': True, 'url': 'https://127.0.0.1:8765/?t=4d8db3f1a6ab228ca2ac98aedecd17160aede388f06937360c5556473a71a4ed', 'title': 'Meta-DGTF · 个人工作台', 'ready': True}, 'restarted': False}"
+  },
+  {
+   "name": "config",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "sa_eml",
+   "ok": true,
+   "detail": "样本：44（真实 41，合成 3），模式：shadow，active 一致：6/6，shadow 观察：24\narithmetic：23/24，平均尝试 1\ngeneral：8/9，平均尝试 1\nfile：8/8，平均尝试 1.75\nshadow：可优先尝试路由 state（22）\nshadow：可优先尝试路由 age"
+  },
+  {
+   "name": "skills",
+   "ok": true,
+   "detail": "技能数：11\nfile ×1：帮我完成一个多步任务：检查 README.md 是否存在并总结 / 帮我完成一个多步任务：检查 README.md 是否存在并总结\nfile ×1：帮我完成一个多步任务：检查 README.md 是否存在并总结\nfile ×2：帮我完成一个多步任务：读取 README 第一行并总结 / 帮"
+  },
+  {
+   "name": "critique",
+   "ok": true,
+   "detail": "总数：31\nsuccess:30 / verification_failed:1\n将本次成功路径写入技能库，供相似任务复用 ×30\n检查验收条件；优先补全缺失证据，其次调整阶段产出 ×1"
+  },
+  {
+   "name": "proposals",
+   "ok": true,
+   "detail": "提案数：2\nprop-0ad2986f8c · resolved\n请分析以下失败任务并给出 3 条可执行改进建议，不要修改代码： 失败目标：先计算1+1 失败评估：verification_failed 错误：verify_missing:NO_CRIT_XYZ 已有建议：检查验收条件；优先补全缺失证据，其次调整阶段产"
+  },
+  {
+   "name": "gray_active",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "gray_rollback",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "self_improve",
+   "ok": true,
+   "detail": "已生成改进任务：mission-0baa661bfd"
+  },
+  {
+   "name": "proposal_resolve",
+   "ok": true,
+   "detail": "no open proposal"
+  },
+  {
+   "name": "ui_mission",
+   "ok": true,
+   "detail": "mission-b0f0be4e · done\n计算1000+1000\n计算1000+1000 → 1000 + 1000 = 2000"
+  },
+  {
+   "name": "screenshot",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}
