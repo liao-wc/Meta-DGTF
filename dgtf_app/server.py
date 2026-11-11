@@ -8944,6 +8944,18 @@ def _super_guard_watch():
         return rec
     if bool(data.get("running")):
         return rec
+    _seqs = []
+    for _m in data.get("messages") or []:
+        try:
+            _seqs.append(int(_m.get("seq") or 0))
+        except Exception:
+            pass
+    latest_seq = max(_seqs) if _seqs else 0
+    if "last_seq" not in rec:
+        rec["last_seq"] = latest_seq
+        rec["baseline_at"] = now
+        _super_guard_save(rec)
+        return rec
     after = int(rec.get("last_seq") or 0)
     hit = None
     for m in data.get("messages") or []:
@@ -8957,6 +8969,9 @@ def _super_guard_watch():
                         ("MALFORMED_RESPONSE", "tool input is invalid JSON"))):
             hit = (seq, txt)
     if not hit:
+        rec["last_seq"] = max(latest_seq, after)
+        rec["last_scan_at"] = now
+        _super_guard_save(rec)
         return rec
     prompt = ("上一条工具调用 JSON 无效（MALFORMED_RESPONSE）。"
               "请不要重复复杂工具 JSON；直接用自然语言给出最终答案，"
@@ -8968,7 +8983,7 @@ def _super_guard_watch():
         _super_guard_save(rec)
         return rec
     rec["repairs"] = int(rec.get("repairs") or 0) + 1
-    rec["last_seq"] = hit[0]
+    rec["last_seq"] = max(latest_seq, hit[0])
     rec["last_repair_at"] = now
     rec["last_repaired_seq"] = hit[0]
     rec["last_repaired_excerpt"] = hit[1][:300]
@@ -12783,7 +12798,9 @@ class Handler(BaseHTTPRequestHandler):
                     _take = bool(_dsh_cfg_load().get("dsh_takeover"))
                 except Exception:
                     _take = False
-                if _take and not bool(data.get("dry_run")):
+                _entry_task = ("来自Meta-DGTF app 的" in task
+                               and "DSH 本对话" in task)
+                if (_take or _entry_task) and not bool(data.get("dry_run")):
                     return self._json(_dsh_super_agent_takeover(task))
                 return self._json(_dsh_current_prompt(
                     task, dry_run=bool(data.get("dry_run")),

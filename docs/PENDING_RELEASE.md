@@ -16,3 +16,5 @@
 - App 状态条显示当前版本 v2.10.60
 - Super Agent 接管 DSH 守护：统一守护 App/DSH 状态，MALFORMED_RESPONSE 自动记录并标记重试
 - Super Agent 守护：DSH MALFORMED_RESPONSE 自动检测并重述（repairs=1 实机）
+- DSH 本对话入口任务强制由 Super Agent 接管（配置或前缀触发）
+- MALFORMED 自动重述增加基线，避免历史消息重放
