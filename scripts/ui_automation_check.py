@@ -67,19 +67,22 @@ def main():
             time.sleep(0.5)
         ck("Agent 就绪灯不为灰", "no" not in agent_cls and "ok" in agent_cls, agent_cls)
         ck("DSH 历史按钮已移除", js("return !document.querySelector('#dsh-history-toggle')") is True)
-        ck("初始不是 DSH 对话", js("return !document.querySelector('.rl-dsh-live')") is True)
-        # 点击 DSH Agent：只切模式，不自动进对话
-        js("document.querySelector('#pill-dsh').click(); return true")
-        time.sleep(0.6)
-        ck("DSH 模式开关已打开", js("return document.body.classList.contains('dsh-mode')") is True)
-        ck("点击后不自动切进 DSH 对话", js("return !document.querySelector('.rl-dsh-live')") is True)
-        ck("点击后仍停留在首屏", js("return document.body.classList.contains('stage-empty')") is True)
-        ck("历史按钮仍不存在", js("return !document.querySelector('#dsh-history-toggle')") is True)
-        # 退出 DSH 模式
-        js("document.querySelector('#pill-dsh').click(); return true")
+        ck("初始未强制进入 DSH 模式", js("return !document.body.classList.contains('dsh-mode')") is True)
+        ck("初始恢复当前会话或首屏",
+           js("return document.body.classList.contains('stage-run') || document.body.classList.contains('stage-empty')") is True)
+        # 当前 UI 已移除旧的 #pill-dsh 按钮；直接验证模式开关函数仍可用。
+        js("toggleDshMode(true); return true")
         time.sleep(0.5)
-        ck("退出 DSH 模式", js("return !document.body.classList.contains('dsh-mode')") is True)
-        ck("退出后回到首屏", js("return document.body.classList.contains('stage-empty')") is True)
+        ck("DSH 模式可开启", js("return document.body.classList.contains('dsh-mode')") is True)
+        js("toggleDshMode(false, true); return true")
+        time.sleep(0.4)
+        ck("DSH 模式可关闭", js("return !document.body.classList.contains('dsh-mode')") is True)
+        # DSH 配置面板仍可从顶栏打开
+        js("var b=document.querySelector('#dsh-config-btn'); if(b) b.click(); return true")
+        time.sleep(0.4)
+        ck("DSH 配置面板可打开",
+           js("var b=document.querySelector('#dsh-config-box'); return !!(b && !b.classList.contains('hidden'))") is True)
+        js("var b=document.querySelector('#dsh-config-btn'); if(b) b.click(); return true")
         # 读数台：不得显示读取失败，且关键读数正常渲染
         js("document.querySelector('[data-sheet=\"dash-stats\"]').click(); return true")
         time.sleep(1.0)

@@ -1,26 +1,26 @@
 {
  "ok": true,
- "generated_at": 1794349615.4651086,
+ "generated_at": 1794432780.1787965,
  "counts": {
-  "packed": 173,
-  "md": 1328,
+  "packed": 178,
+  "md": 1338,
   "run_json": 447,
   "verified": 48,
   "needs_evidence": 5,
-  "unverified": 120,
-  "answer_ready_false": 134,
+  "unverified": 125,
+  "answer_ready_false": 139,
   "missing_quality": 0,
   "stale_30d": 0
  },
  "qualities": {
   "verified": 48,
-  "unverified": 120,
+  "unverified": 125,
   "needs_evidence": 5
  },
  "top_flags": [
   [
    "duty_short",
-   97
+   102
   ],
   [
    "core_audit_gaps",
@@ -28,7 +28,7 @@
   ],
   [
    "all_closure_unavailable",
-   80
+   81
   ],
   [
    "probe_no_target_covered",
@@ -36,27 +36,31 @@
   ],
   [
    "all_closure_gaps",
-   28
-  ],
-  [
-   "position_all_same_structural",
-   14
+   32
   ],
   [
    "action_incomplete",
-   14
+   16
+  ],
+  [
+   "position_all_same_structural",
+   15
   ],
   [
    "not_do_missing",
-   12
+   14
   ],
   [
    "lazy_empty",
-   9
+   10
   ],
   [
    "expand_imbalanced_benign",
    9
+  ],
+  [
+   "no_amp_at_all",
+   5
   ],
   [
    "unsaid_overused(3)",
@@ -71,16 +75,16 @@
    4
   ],
   [
-   "no_amp_at_all",
-   4
-  ],
-  [
    "unsaid_overused(5)",
    3
   ],
   [
    "too_many_amp_candidates(73%)",
    3
+  ],
+  [
+   "too_many_amp_candidates(70%)",
+   2
   ],
   [
    "ing_rephrased_direct(50%)",
@@ -93,19 +97,15 @@
   [
    "too_many_amp_candidates(67%)",
    2
-  ],
-  [
-   "ing_rephrased_direct(85%)",
-   2
   ]
  ],
  "top_stops": [],
  "routes": {
-  "0,1,both,all": 98,
+  "0,1,both,all": 102,
   "1": 1,
   "0": 1,
   "0,1": 19,
-  "1,0": 45,
+  "1,0": 46,
   "0,1,0,both,all": 3,
   "1,0,1,both,all": 6
  },
@@ -119,15 +119,15 @@
  },
  "duplicate_questions": 3,
  "missing_md_n": 27,
- "missing_pack_n": 1182,
+ "missing_pack_n": 1187,
  "issues": [],
  "warnings": [
   "packed 无 md：27 条",
-  "md 无 packed：1182 条",
+  "md 无 packed：1187 条",
   "异常 run 状态：error=9, interrupted=18",
   "重复题目：3 组",
   "needs_evidence：5",
-  "answer_ready=false：134"
+  "answer_ready=false：139"
  ],
  "recommendations": [
   "优先复核 needs_evidence：按官方源/联网策略补证，不要只改分类",

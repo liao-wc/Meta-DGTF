@@ -14,7 +14,7 @@
   {
    "name": "Agent 就绪灯不为灰",
    "ok": true,
-   "detail": "dot ok"
+   "detail": "dot ok active"
   },
   {
    "name": "DSH 历史按钮已移除",
@@ -22,37 +22,27 @@
    "detail": ""
   },
   {
-   "name": "初始不是 DSH 对话",
+   "name": "初始未强制进入 DSH 模式",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "DSH 模式开关已打开",
+   "name": "初始恢复当前会话或首屏",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "点击后不自动切进 DSH 对话",
+   "name": "DSH 模式可开启",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "点击后仍停留在首屏",
+   "name": "DSH 模式可关闭",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "历史按钮仍不存在",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "退出 DSH 模式",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "退出后回到首屏",
+   "name": "DSH 配置面板可打开",
    "ok": true,
    "detail": ""
   },
@@ -64,7 +54,7 @@
   {
    "name": "读数台内容正常",
    "ok": true,
-   "detail": "深究轮次\n452\n近 7 天 / 30 天\n134 / 166\n产物文件\n1318 份 · 83.6 MB\n累计调用\n7,404 次\n累计 token\n48.42 M · 168/452 轮有读数\n跑完 / 浅跑\n54 / 91 · 145 轮可判\n账户余额\n¥28.30\n动态后端路由\n证据 docs/capability_pareto_n15_20261102.json · 2026-11-02 19:05 · n 15/15 · 预算档 quality · 本地健康\n深链"
+   "detail": "深究轮次\n470\n近 7 天 / 30 天\n112 / 183\n产物文件\n1338 份 · 84.1 MB\n累计调用\n7,604 次\n累计 token\n49.44 M · 178/470 轮有读数\n跑完 / 浅跑\n63 / 91 · 154 轮可判\n账户余额\n¥20.78\n动态后端路由\n证据 docs/capability_pareto_n15_20261102.json · 2026-11-02 19:05 · n 15/15 · 预算档 quality · 本地健康\n深链"
   },
   {
    "name": "读数台首行未被滚动容器裁掉",
@@ -77,5 +67,5 @@
    "detail": "[]"
   }
  ],
- "ts": 1794196551.5536928
+ "ts": 1794432757.512255
 }

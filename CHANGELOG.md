@@ -1,3 +1,8 @@
+【App 2.11.23（2026-11-12，PATCH · CSP 合规）】
+【主题】修复内联主题脚本被 CSP 阻断，恢复 UI 自动化回归。
+【改动】theme-boot.js 外置；静态缓存串 2.11.23-status-top-34；巡检 UI 检查适配当前 DSH 模式入口。
+【验证】ui_automation_check、app_version_check、app_full_check、file_integrity_check。
+
 【App 2.11.22（2026-11-12，PATCH · 首屏状态条）】
 【主题】首屏状态条移到最顶部。
 【改动】top:10px → top:0；圆角改为下圆角。
