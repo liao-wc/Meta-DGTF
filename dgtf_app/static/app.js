@@ -1801,7 +1801,9 @@ async function loadAppLiveStatus() {
           + (sc.guard ? (' · 守护 '
               + ((sc.guard.app_ok && sc.guard.dsh_ok) ? 'OK' : '异常')) : '')
           + (sc.guard && sc.guard.delegation_learned
-              ? (' · 委派学习 ' + sc.guard.delegation_learned) : '')) : '');
+              ? (' · 委派学习 ' + sc.guard.delegation_learned) : '')
+          + (sc.goal_phase ? (' · 目标 '
+              + (sc.goal_phase === 'active' ? '进行中' : '已暂停')) : '')) : '');
   } catch (e) { box.textContent = 'Super Agent 状态：不可用'; }
 }
 try {
@@ -4098,6 +4100,7 @@ async function startGoalInput(raw) {
       if (typeof agentLogAction === 'function') {
         agentLogAction('目标自动执行→DSH', task.slice(0, 80), true);
       }
+      if (typeof loadDgtfAgentGoal === 'function') loadDgtfAgentGoal();
       if (typeof toggleDshMode === 'function') toggleDshMode(true);
       if (typeof openDshCurrentLiveView === 'function') openDshCurrentLiveView();
     } else {

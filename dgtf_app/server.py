@@ -10109,6 +10109,7 @@ class Handler(BaseHTTPRequestHandler):
                     "workers_slots": len(_wsd.get("workers") or []),
                     "skills": (_sk2.get("n") or 0),
                     "eml_n": (_sum2.get("n") or 0),
+                    "goal_phase": str(_sa_goal_load().get("phase") or ""),
                     "version": APP_VERSION,
                     "guard": {"owner": _gd2.get("owner"),
                               "app_ok": bool(_gst.get("app_ok")),
