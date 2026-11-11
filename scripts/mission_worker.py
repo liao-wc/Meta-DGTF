@@ -238,8 +238,29 @@ def main():
                                      if str(a.get("status")) == "open"]
                 except Exception:
                     _open_actions = []
+                _check_lines = []
+                try:
+                    import subprocess as _sp_det
+                    _flags = 0x08000000 if os.name == "nt" else 0
+                    _r = _sp_det.run(
+                        [sys.executable, "scripts/app_version_check.py"],
+                        cwd=str(ROOT), capture_output=True, text=True,
+                        timeout=60, creationflags=_flags)
+                    _check_lines.append("App 版本检查：%s" % (
+                        "PASS" if _r.returncode == 0 else "FAIL"))
+                    _r2 = _sp_det.run(
+                        [sys.executable, "-m", "unittest",
+                         "dgtf_super_agent.tests.test_guard",
+                         "dgtf_super_agent.tests.test_code_gate"],
+                        cwd=str(ROOT), capture_output=True, text=True,
+                        timeout=90, creationflags=_flags)
+                    _check_lines.append("守护/代码门测试：%s" % (
+                        "PASS" if _r2.returncode == 0 else "FAIL"))
+                except Exception as _exc_chk:
+                    _check_lines.append("本地检查：ERROR %s" % _exc_chk)
+
                 _lines = [
-                    "检查项：App/DSH 守护、目标轮次、mission 队列、失败样本、待办动作",
+                    "检查项：App/DSH 守护、目标轮次、mission 队列、失败样本、待办动作、版本/测试",
                     "可验证结果：",
                     "- App 健康：%s" % bool(_g.get("app_ok")),
                     "- DSH 健康：%s" % bool(_g.get("dsh_ok")),
@@ -248,7 +269,7 @@ def main():
                     "- open actions：%d" % len(_open_actions),
                     "- 时间：%s" % _time_det.strftime("%Y-%m-%d %H:%M:%S"),
                     "下一步：清理失败 mission 的残留动作；保持目标最小轮次推进。",
-                ]
+                ] + _check_lines
                 _out = "\n".join(_lines)
                 add_step(ROOT, mid, "deterministic_check", "done",
                          "guard=%s/%s running=%s failed=%s" % (

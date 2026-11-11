@@ -64,3 +64,4 @@
 - 远程 API 必须显式开启 remote_api_enabled；mission/DSH 接管不再仅凭环境变量调用
 - 目标轮次支持 deterministic 执行：本地无模型调用，输出守护/队列/动作可验证结果
 - deterministic 目标完成后立即关闭 plan_action，避免计划悬挂
+- deterministic 目标轮次执行 App 版本检查与守护/代码门单测
