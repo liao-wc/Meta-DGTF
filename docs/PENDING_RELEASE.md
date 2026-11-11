@@ -116,3 +116,4 @@
 - 新增 /api/agent/code_gate/propose：可由 DSH/Agent 直接提交补丁提案，目标轮次自动应用
 - code_gate propose/apply 换行归一化（CRLF/LF），修复 old_text_missing
 - 目标轮次自动读取 code_gate_candidates.jsonl 生成提案，下一轮自动 apply（含编译/单测门禁）
+- App 2.10.75：目标执行入口、自迭代链路、亮色面板
