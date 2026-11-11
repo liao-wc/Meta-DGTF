@@ -62,7 +62,13 @@ def migrate(root):
 
 
 def _sig(category, steps, routes):
-    clean = [str(s) for s in (steps or []) if str(s) not in _NOISE]
+    import re as _re
+    clean = []
+    for s in steps or []:
+        s = str(s)
+        if s in _NOISE:
+            continue
+        clean.append(_re.sub(r"\d+", "N", s))
     rts = sorted(set(str(r).split("/", 1)[0] for r in (routes or [])))
     return (str(category) + "|" + "|".join(clean) + "|" + "|".join(rts))
 
