@@ -9620,6 +9620,15 @@ class Handler(BaseHTTPRequestHandler):
                     Path(__file__).resolve().parent.parent))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/improvement_actions":
+            try:
+                from dgtf_super_agent.src.proposals import (list_actions as _act_list,
+                                                           ensure_actions as _act_ensure)
+                _root = Path(__file__).resolve().parent.parent
+                _act_ensure(_root)
+                return self._json(_act_list(_root))
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/critiques":
             try:
                 from dgtf_super_agent.src.critique import summary as _crit_sum

@@ -136,6 +136,73 @@ def dedupe_history(root):
     return {"ok": True, "merged": changed, "n": len(merged)}
 
 
+def _actions_path(root):
+    d = Path(root) / "dgtf_memory"
+    d.mkdir(parents=True, exist_ok=True)
+    return d / "improvement_actions.jsonl"
+
+
+def _extract_actions(content, limit=3):
+    numbered = []
+    bullets = []
+    skip = ("失败目标", "失败评估", "错误：", "已有建议",
+            "请分析以下", "失败分析", "注：")
+    for line in str(content or "").splitlines():
+        raw = line.strip()
+        if not raw:
+            continue
+        clean = raw.replace("**", "").strip()
+        if clean.startswith(skip):
+            continue
+        if re.match(r"^\d+[.)、]\s*", clean):
+            txt = re.sub(r"^\d+[.)、]\s*", "", clean).strip()
+            if 8 <= len(txt) <= 260 and txt not in numbered:
+                numbered.append(txt)
+        elif re.match(r"^[-*#]\s*", clean):
+            txt = re.sub(r"^[-*#]+\s*", "", clean).strip()
+            if (8 <= len(txt) <= 260 and txt not in bullets
+                    and any(k in txt for k in ("建议", "检查", "补全",
+                                               "调整", "证据", "验收"))):
+                bullets.append(txt)
+    out = numbered if numbered else bullets
+    return out[:max(1, int(limit or 3))]
+
+
+def list_actions(root, limit=30):
+    p = _actions_path(root)
+    rows = []
+    if p.is_file():
+        for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+            try:
+                rows.append(json.loads(line))
+            except Exception:
+                pass
+    return {"ok": True, "n": len(rows), "actions": rows[-max(1, int(limit or 30)):]}
+
+
+def ensure_actions(root):
+    existing = list_actions(root, 500).get("actions") or []
+    seen = {str(x.get("proposal_id")) for x in existing}
+    added = 0
+    for prop in list_proposals(root, 200).get("proposals") or []:
+        pid = str(prop.get("id"))
+        if pid in seen:
+            continue
+        acts = _extract_actions(prop.get("content"))
+        if not acts:
+            continue
+        with open(_actions_path(root), "a", encoding="utf-8") as fh:
+            for i, act in enumerate(acts):
+                fh.write(json.dumps({
+                    "id": pid + "-a" + str(i + 1),
+                    "proposal_id": pid,
+                    "signature": prop.get("signature"),
+                    "action": act, "status": "open",
+                    "at": time.time()}, ensure_ascii=False) + chr(10))
+        added += len(acts)
+    return {"ok": True, "added": added, "n": len(existing) + added}
+
+
 def list_proposals(root, limit=50):
     try:
         backfill_signatures(root)
@@ -158,6 +225,10 @@ def resolve(root, proposal_id, status="resolved"):
             break
     if hit:
         _save(root, rows)
+        try:
+            ensure_actions(root)
+        except Exception:
+            pass
         try:
             with open(_outcomes_path(root), "a", encoding="utf-8") as fh:
                 fh.write(json.dumps({

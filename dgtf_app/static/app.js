@@ -1771,6 +1771,20 @@ async function loadDgtfAgentProposals() {
       + '<div style="color:var(--t3)">'
       + esc(String(x.content || '').slice(0, 160)) + '</div></div>');
     box.innerHTML = '提案数：' + (r.n || 0) + (rows.join('') || '');
+    loadDgtfAgentActions();
+  } catch (e) { box.textContent = '读取失败：' + e.message; }
+}
+
+async function loadDgtfAgentActions() {
+  const box = $('#dgtf-agent-actions-list');
+  if (!box) return;
+  try {
+    const r = await api('/api/agent/improvement_actions');
+    if (!r || !r.ok) { box.textContent = '改进动作不可用'; return; }
+    const rows = (r.actions || []).slice(-8).map(x =>
+      '<div style="padding:2px 0">· ' + esc(String(x.action || '').slice(0, 220))
+      + '</div>');
+    box.innerHTML = '改进动作：' + (r.n || 0) + (rows.join('') || '');
   } catch (e) { box.textContent = '读取失败：' + e.message; }
 }
 
