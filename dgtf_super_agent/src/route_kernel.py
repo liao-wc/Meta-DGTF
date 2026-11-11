@@ -703,14 +703,42 @@ class AnswerPolicy(RoutePolicy):
                     + str(r.get("answer") or "")[:400] for r in _grows)
         except Exception:
             pass
-        if any(k in _low for k in ("super agent", "dgtf", "dsh", "四层",
-                                   "四层池", "总池", "三通道", "记忆")):
+        # Local project retrieval: match query terms against README/docs.
+        try:
+            import re as _re
+            _terms = [x for x in _re.findall(r"[A-Za-z]{2,}|[\u4e00-\u9fff]{2,}",
+                                             str(self.task or ""))
+                      if x not in ("什么", "怎么", "如何", "为什么", "一下",
+                                   "这个", "那个", "可以", "是否")]
+            _terms = _terms[:8]
+            _files = [self.root / "README.md",
+                      self.root / "PROJECT_LAYOUT.md",
+                      self.root / "docs" / "App能力与功能设计_20261103.md"]
             try:
-                _readme = (self.root / "README.md").read_text(
-                    encoding="utf-8", errors="replace")[:5000]
-                _ctx = "项目资料（节选）：\n" + _readme
+                _files.extend(sorted((self.root / "docs").glob("*.md"))[:40])
             except Exception:
-                _ctx = ""
+                pass
+            _snips = []
+            if _terms:
+                for _f in _files:
+                    try:
+                        _txt = _f.read_text(encoding="utf-8", errors="replace")
+                    except Exception:
+                        continue
+                    for _line in _txt.splitlines():
+                        if any(_t.lower() in _line.lower() for _t in _terms):
+                            _line = _line.strip()
+                            if 8 <= len(_line) <= 500 and _line not in _snips:
+                                _snips.append(_line)
+                        if len(_snips) >= 8:
+                            break
+                    if len(_snips) >= 8:
+                        break
+            if _snips:
+                _ctx += "\n项目资料（匹配节选）：\n" + "\n".join(
+                    "- " + s for s in _snips)
+        except Exception:
+            pass
         try:
             _sys = "你是AI助手。直接回答，简洁。"
             if _ctx:
