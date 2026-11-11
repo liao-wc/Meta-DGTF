@@ -111,9 +111,42 @@ def main():
                     add_step(ROOT, mid, "verify", "error",
                              "missing: " + ",".join(_missing[:10]))
                     if int(row.get("attempts") or 0) < int(row.get("max_attempts") or 3):
-                        update(ROOT, mid, status="queued", progress=[],
-                               current_step=0,
-                               error="verify_missing:" + ",".join(_missing[:10]))
+                        _repair_task = (
+                            "原目标：" + str(row.get("goal") or "")
+                            + "\n已有结果：\n" + _result[:4000]
+                            + "\n验收缺失项：" + ",".join(_missing[:10])
+                            + "\n请补全缺失项，输出包含全部缺失项的最终结果。")
+                        _ev2 = []
+                        try:
+                            _snap2 = run_route_kernel(
+                                _repair_task, ROOT, out, mode="state",
+                                emit=lambda ev: _ev2.append(ev), fallback=True,
+                                permission=row.get("permission") or "read-only",
+                                max_wall=float(row.get("max_wall") or 180),
+                                autonomy_enabled=True, auto_retry=True,
+                                remote_enabled=remote,
+                                remote_base_url="https://api.deepseek.com/v1",
+                                remote_model="deepseek-chat",
+                                remote_key_env="DEEPSEEK_API_KEY")
+                            _ans2 = str(_snap2.get("answer") or "")
+                        except Exception:
+                            _ans2 = ""
+                        _still = [x for x in _missing if x not in _ans2]
+                        add_step(ROOT, mid, "replan", "done" if not _still else "error",
+                                 "missing=%s" % ",".join(_still[:10]))
+                        if not _still and _ans2:
+                            done.append("补全验收 → " + _ans2[:1200])
+                            update(ROOT, mid, progress=done,
+                                   current_step=len(steps),
+                                   heartbeat=time.time(),
+                                   owner_pid=os.getpid())
+                            add_step(ROOT, mid, "verify", "done",
+                                     "replan repaired all requirements")
+                            finish(ROOT, mid, "done",
+                                   result="\n\n".join(done)[:12000])
+                        else:
+                            update(ROOT, mid, status="queued",
+                                   error="verify_missing:" + ",".join(_missing[:10]))
                     else:
                         finish(ROOT, mid, "failed",
                                result=_result,
