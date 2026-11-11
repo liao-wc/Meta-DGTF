@@ -465,9 +465,10 @@ def main():
             _advice_text = "\n".join(_advice)
             try:
                 _adv_path = ROOT / "dgtf_memory" / "self_improve_advisories.jsonl"
-                _adv_path.parent.mkdir(parents=True, exist_ok=True)
-                with _adv_path.open("a", encoding="utf-8") as _afh:
-                    _afh.write(json.dumps({
+                if not bool((row.get("config") or {}).get("replay")):
+                    _adv_path.parent.mkdir(parents=True, exist_ok=True)
+                    with _adv_path.open("a", encoding="utf-8") as _afh:
+                        _afh.write(json.dumps({
                         "ts": time.time(),
                         "mission_id": mid,
                         "goal_head": _goal_txt[:200],

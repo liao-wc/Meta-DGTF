@@ -12227,6 +12227,7 @@ class Handler(BaseHTTPRequestHandler):
                 from dgtf_super_agent.src.mission import create as _m_create
                 from agent_console import ensure_mission_worker as _em
                 _g = _imp(Path(__file__).resolve().parent.parent)
+                _replay = not bool(_g)
                 if not _g:
                     # 没有新的失败时，用最近一条自改进记忆回放一个分析任务，
                     # 让自改进循环保持闭环，而不是直接报错。
@@ -12249,7 +12250,8 @@ class Handler(BaseHTTPRequestHandler):
                     Path(__file__).resolve().parent.parent, _g,
                     max_attempts=1, permission="read-only", max_wall=180,
                     config={"source": "critique", "adaptive_retry": False,
-                                            "executor": "answer"},
+                                            "executor": "answer",
+                                            **({"replay": True} if _replay else {})},
                     priority=5)
                 _wr = _em(0)
                 return self._json({"ok": True, "mission": _row, "worker": _wr})
