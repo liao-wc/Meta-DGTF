@@ -193,6 +193,8 @@ def summary(root):
             b["failed"] += 1
         for route in (r.get("routes") or ["unknown"]):
             _base = str(route).split("/", 1)[0]
+            if _base in ("0", "1", "both", "all", "unknown"):
+                continue
             key = cat + "|" + _base
             rb = route_stats.setdefault(key, {"category": cat, "route": _base,
                                               "n": 0, "done": 0})
@@ -235,7 +237,7 @@ def summary(root):
     _active_rows = []
     for r in rows:
         rr = r.get("recommended_route")
-        if not rr:
+        if not rr or str(rr) in ("0", "1", "both", "all"):
             continue
         if str(r.get("sa_eml_mode")) != "active":
             shadow_obs += 1
@@ -269,8 +271,12 @@ def recommend(root, goal):
     cat = _cat(goal)
     d = summary(root)
     best = None
+    _preferred = {"arithmetic": "state", "dsh": "state",
+                  "file": "advanced", "browser": "advanced"}.get(cat)
     for x in d.get("shadow_recommendations") or []:
         if x.get("category") != cat:
+            continue
+        if _preferred and str(x.get("route") or "") != _preferred:
             continue
         if best is None or x.get("success_rate", 0) > best.get("success_rate", 0):
             best = x
