@@ -58,6 +58,28 @@ def plan_for(executor):
     return list(_PLANS.get(str(executor or ""), ["执行任务", "复核结果"]))
 
 
+def local_model_usable(base_url="http://127.0.0.1:8773/v1",
+                       timeout=4.0):
+    """Probe one tiny completion; catch reachable-but-broken local models."""
+    base = str(base_url or "").rstrip("/")
+    if not base:
+        return False
+    body = json.dumps({
+        "model": "local",
+        "messages": [{"role": "user", "content": "ping"}],
+        "max_tokens": 1, "temperature": 0}).encode("utf-8")
+    try:
+        req = urllib.request.Request(
+            base + "/chat/completions", data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST")
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            data = json.loads(r.read().decode("utf-8", "replace"))
+        return bool(data.get("choices"))
+    except Exception:
+        return False
+
+
 def choose_executor(task, *, permission="read-only", local_available=None,
                     local_base_url="http://127.0.0.1:8773/v1",
                     remote_enabled=False, remote_key_env="DEEPSEEK_API_KEY",

@@ -84,3 +84,4 @@
 - direct 首屏回答不再写入技能库（SA EML/Critique 仍记录）
 - active 路由不一致累计 2 次自动回滚 shadow（实机验证）
 - App 任务中间步骤实时截图（running steps=8 / done steps=12）
+- App 后端与模型区显示本地模型健康状态

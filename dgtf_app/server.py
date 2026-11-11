@@ -9565,6 +9565,18 @@ class Handler(BaseHTTPRequestHandler):
                     Path(__file__).resolve().parent.parent))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/model_health":
+            try:
+                from dgtf_super_agent.src.autonomy import (
+                    local_model_available as _lma,
+                    local_model_usable as _lmu)
+                _base = "http://127.0.0.1:8773/v1"
+                return self._json({"ok": True,
+                                   "base_url": _base,
+                                   "local_available": bool(_lma(_base)),
+                                   "local_usable": bool(_lmu(_base))})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/dgtf/status":
             try:
                 from dgtf_super_agent.src.dgtf_tools import status as _dgtf_status

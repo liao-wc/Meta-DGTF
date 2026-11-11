@@ -1775,6 +1775,19 @@ async function loadDgtfAgentProposals() {
   } catch (e) { box.textContent = '读取失败：' + e.message; }
 }
 
+async function loadDgtfAgentModelHealth() {
+  const box = $('#dgtf-agent-model-health');
+  if (!box) return;
+  try {
+    const r = await api('/api/agent/model_health');
+    if (!r || !r.ok) { box.textContent = '本地模型状态：不可用'; return; }
+    box.textContent = '本地模型状态：'
+      + (r.local_available ? '接口可达' : '不可达')
+      + ' / 完成探测：' + (r.local_usable ? '通过' : '失败')
+      + ' · ' + (r.base_url || '');
+  } catch (e) { box.textContent = '本地模型状态：检查失败'; }
+}
+
 async function loadDgtfAgentActions() {
   const box = $('#dgtf-agent-actions-list');
   if (!box) return;
@@ -3225,6 +3238,7 @@ function initDgtfAgentConfig() {
     loadDgtfAgentSaSkills();
     loadDgtfAgentCritiques();
     loadDgtfAgentProposals();
+    loadDgtfAgentModelHealth();
     loadDshTakeoverToggle();
     const m = $('#dgtf-agent-config-msg');
     if (m) m.textContent = '配置已载入';
