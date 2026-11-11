@@ -8761,15 +8761,12 @@ async function chooseSaEntrySession() {
 
 async function choosePrioritySession() {
   const main = String(window.__mainSaSession || "");
-  const cur = String(window.__saCurrentSid || "");
   let child = String(window.__childSaSession || "");
   if (!child) child = await saIdleChildSession();
-  // 当前就在主会话：新对话优先保持主会话，不因为主在运行就跳到子会话。
-  if (main && cur === main) return {sid: main, kind: "main"};
   const running = await saRunningSet();
   if (main && !running.has(main)) return {sid: main, kind: "main"};
   if (child && !running.has(child)) return {sid: child, kind: "child"};
-  return null; // 主/子都不可用 → 新建
+  return null; // 主/子都在运行或不存在 → 新建
 }
 
 function finishSaConversationHome() {
