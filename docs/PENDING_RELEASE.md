@@ -204,3 +204,4 @@
 - DSH 配置卡片注明 App 内生效与 GUI 会话独立
 - App 2.11.12：DSH 配置作用域说明
 - Windows 下 worker 存活检测改 ctypes OpenProcess，修复执行器显示0；worker 每轮刷新 pidfile
+- App 2.11.13：worker 存活检测

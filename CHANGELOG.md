@@ -1,3 +1,7 @@
+【App 2.11.13（2026-11-11，PATCH · Worker 存活检测）】
+【改动】Windows worker存活检测改ctypes；pidfile每轮刷新。
+【验证】workers_alive=1、版本检查、实机验收。
+
 【App 2.11.12（2026-11-11，PATCH · DSH 配置作用域说明）】
 【改动】DSH配置卡片注明App内生效，GUI会话独立。
 【验证】说明显示、版本检查、实机验收。
