@@ -1,6 +1,5 @@
 # -*- coding: utf-8 -*-
 """Background worker that runs fully autonomous Super Agent missions."""
-# code gate newline test
 from __future__ import annotations
 
 import argparse
@@ -279,6 +278,52 @@ def main():
                                         if str(x.get("status")) == "pending"]
                 except Exception:
                     _pending_patches = []
+                _candidates_proposed = 0
+                _candidates_error = ""
+                if not _pending_patches:
+                    try:
+                        _cp = ROOT / "dgtf_memory" / "code_gate_candidates.jsonl"
+                        if _cp.is_file():
+                            import json as _jc
+                            _cand_rows = []
+                            for _line in _cp.read_text(
+                                    encoding="utf-8", errors="replace").splitlines():
+                                try:
+                                    _cand_rows.append(_jc.loads(_line))
+                                except Exception:
+                                    pass
+                            _remain = []
+                            for _cand in _cand_rows:
+                                if _candidates_proposed >= 3:
+                                    _remain.append(_cand)
+                                    continue
+                                try:
+                                    from dgtf_super_agent.src.code_gate import (
+                                        propose as _cg_prop2)
+                                    _prow = _cg_prop2(
+                                        ROOT,
+                                        str(_cand.get("file") or ""),
+                                        str(_cand.get("old") or ""),
+                                        str(_cand.get("new") or ""),
+                                        str(_cand.get("reason") or
+                                            "goal auto candidate"))
+                                    _candidates_proposed += 1
+                                    add_step(ROOT, mid,
+                                             "code_candidate_proposed", "done",
+                                             "id=%s file=%s" % (
+                                                 _prow.get("id"),
+                                                 _prow.get("file")))
+                                except Exception as _exc_cand:
+                                    _candidates_error = str(_exc_cand)
+                                    _remain.append(_cand)
+                                    add_step(ROOT, mid,
+                                             "code_candidate_error", "error",
+                                             _exc_cand)
+                            _cp.write_text("".join(
+                                _jc.dumps(_x, ensure_ascii=False) + "\n"
+                                for _x in _remain), encoding="utf-8")
+                    except Exception as _exc_cp:
+                        _candidates_error = str(_exc_cp)
                 _cg_apply_result = None
                 if _pending_patches:
                     try:
@@ -303,6 +348,7 @@ def main():
                     "- failed mission：%d" % len(_failed),
                     "- open actions：%d" % len(_open_actions),
                     "- pending code patches：%d" % len(_pending_patches),
+                    "- code candidates proposed：%d" % _candidates_proposed,
                     "- code gate apply：%s" % (
                         "none" if not _cg_apply_result
                         else ("ok" if _cg_apply_result.get("ok")

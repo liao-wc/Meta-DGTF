@@ -115,3 +115,4 @@
 - 亮色主题补齐配置面板/输入控件/面板遮罩的浅色样式
 - 新增 /api/agent/code_gate/propose：可由 DSH/Agent 直接提交补丁提案，目标轮次自动应用
 - code_gate propose/apply 换行归一化（CRLF/LF），修复 old_text_missing
+- 目标轮次自动读取 code_gate_candidates.jsonl 生成提案，下一轮自动 apply（含编译/单测门禁）
