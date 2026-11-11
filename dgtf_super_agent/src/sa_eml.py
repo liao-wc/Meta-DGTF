@@ -250,6 +250,8 @@ def summary(root):
             continue
         if _active_since and float(r.get("at") or 0) < _active_since:
             continue
+        if not (r.get("routes") or []):
+            continue
         agree_n += 1
         _segs = set()
         for _route in (r.get("routes") or []):
