@@ -1667,6 +1667,8 @@ function renderSaHistoryOptions() {
   if (!sel) return;
   const rows = saHistoryRows;
   sel.innerHTML = '<option value="">载入历史会话</option>'
+    + (window.__mainSaSession ? '<option value="__main_live__">主会话（实时）</option>' : '')
+    + (window.__childSaSession ? '<option value="__child_live__">子会话（实时）</option>' : '')
     + '<option value="__live__">当前会话（实时）</option>';
   (rows || []).forEach(function (x) {
     const opt = document.createElement('option');
@@ -1681,6 +1683,14 @@ function renderSaHistoryOptions() {
     const v = String(sel.value || '');
     if (!v) return;
     if (v === '__live__') { returnToLiveSa(); return; }
+    if (v === '__main_live__') {
+      switchSaSessionLive(window.__mainSaSession, 'main', '主会话（实时）');
+      return;
+    }
+    if (v === '__child_live__') {
+      switchSaSessionLive(window.__childSaSession, 'child', '子会话（实时）');
+      return;
+    }
     const kind = v.indexOf('dsh:') === 0 ? 'dsh' : 'sa';
     const id = v.slice(kind === 'dsh' ? 4 : 3);
     if (kind === 'dsh') { resumeDshChat(id).catch(function () {}); }
@@ -4659,8 +4669,10 @@ async function loadSaDshTranscript(historyLimit) {
     if (!d.running) { openFinalAssistantFolds(); ensureFinalAssistantVisible(evs); }
     // 切换主/子会话后，标题与状态必须跟当前 pin 会话一致，不能沿用上一会话的头部。
     try {
+      const _kind = String(window.__saSelectedKind || "");
       const _q = document.getElementById('rl-question');
-      if (_q) _q.textContent = '当前会话（实时）';
+      if (_q) _q.textContent = _kind === 'main' ? '主会话（实时）'
+        : (_kind === 'child' ? '子会话（实时）' : '当前会话（实时）');
       const _m = document.getElementById('rl-meta');
       if (_m) {
         const _st = d.running ? '运行中' : '已结束';
@@ -5389,6 +5401,27 @@ function restoreModeView(mode) {
   return ok;
 }
 
+
+function switchSaSessionLive(sid, kind, label) {
+  sid = String(sid || "");
+  if (!sid) return Promise.resolve(false);
+  return pinSaSession(sid).then(function () {
+    window.__saSelectedKind = String(kind || "");
+    const _b = document.getElementById('runlog-body');
+    if (_b) _b.innerHTML = '';
+    _saRenderedSeq = 0; _saRenderedIdx = -1; _saFinalShownSeq = 0;
+    window.__lastDshEvKey = null;
+    const _q = document.getElementById('rl-question');
+    if (_q) _q.textContent = label || '当前会话（实时）';
+    const _m = document.getElementById('rl-meta');
+    if (_m) _m.textContent = '实时会话';
+    if (!dgtfAgentMode && typeof setDgtfAgentMode === 'function') setDgtfAgentMode(true);
+    enterDgtfAgentConversation();
+    loadSaDshTranscript(300).catch(function () {});
+    return true;
+  }).catch(function () { return false; });
+}
+
 function returnToLiveSa() {
   historyView.sa = false;
   historyReturn.sa = null;
@@ -5397,8 +5430,12 @@ function returnToLiveSa() {
   if (_b) _b.innerHTML = '';
   _saRenderedSeq = 0; _saRenderedIdx = -1; _saFinalShownSeq = 0;
   window.__lastDshEvKey = null;
+  const _sid = String(window.__saCurrentSid || '');
+  window.__saSelectedKind = _sid && _sid === window.__mainSaSession ? 'main'
+    : (_sid && _sid === window.__childSaSession ? 'child' : '');
   const _q = document.getElementById('rl-question');
-  if (_q) _q.textContent = '当前会话（实时）';
+  if (_q) _q.textContent = window.__saSelectedKind === 'main' ? '主会话（实时）'
+    : (window.__saSelectedKind === 'child' ? '子会话（实时）' : '当前会话（实时）');
   const _m = document.getElementById('rl-meta');
   if (_m) _m.textContent = '实时会话';
   if (!dgtfAgentMode && typeof setDgtfAgentMode === 'function') setDgtfAgentMode(true);
@@ -8817,8 +8854,13 @@ async function newChat() {
       const _conv = (r && r.conversation) || {};
       const _sid = String(_conv.session_id || '');
       window.__saCurrentSid = _sid;
-      window.__mainSaSession = _sid || window.__mainSaSession;
-      window.__childSaSession = '';
+      if (!window.__mainSaSession) {
+        window.__mainSaSession = _sid;
+        try { localStorage.setItem("dgtf_main_dsh_session", _sid); } catch (_) {}
+      }
+      const _isMain = !!(_sid && _sid === window.__mainSaSession);
+      if (_sid && !_isMain) window.__childSaSession = _sid;
+      window.__saSelectedKind = _isMain ? 'main' : 'child';
       window.__saPreferMain = false;
       window.__saHomeIntent = null;
       const _title = String(_conv.title || '当前会话');
@@ -8832,7 +8874,7 @@ async function newChat() {
         }
         _saRenderedSeq = 0; _saRenderedIdx = -1; _saFinalShownSeq = 0;
         const _q = document.getElementById('rl-question');
-        if (_q) _q.textContent = '当前会话（实时）';
+        if (_q) _q.textContent = _isMain ? '主会话（实时）' : '子会话（实时）';
         const _m = document.getElementById('rl-meta');
         if (_m) _m.textContent = '实时会话';
         setTimeout(function () { loadSaDshTranscript(300).catch(function () {}); }, 250);
