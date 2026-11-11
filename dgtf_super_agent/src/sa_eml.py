@@ -33,8 +33,9 @@ def set_mode(root, mode):
     m = "active" if str(mode) == "active" else "shadow"
     p = mode_path(root)
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(_json.dumps({"mode": m, "failures": 0,
-                              "updated": time.time()},
+    _rec = {"mode": m, "failures": 0, "updated": time.time(),
+            "active_since": time.time() if m == "active" else 0}
+    p.write_text(_json.dumps(_rec,
                              ensure_ascii=False, indent=1), encoding="utf-8")
     return m
 
@@ -235,12 +236,19 @@ def summary(root):
         _dg = {"ok": False, "error": str(exc), "hints": []}
     agree_n = agree_hit = shadow_obs = 0
     _active_rows = []
+    try:
+        _mode_raw = json.loads(mode_path(root).read_text(encoding="utf-8"))
+        _active_since = float(_mode_raw.get("active_since") or 0)
+    except Exception:
+        _active_since = 0
     for r in rows:
         rr = r.get("recommended_route")
         if not rr or str(rr) in ("0", "1", "both", "all"):
             continue
         if str(r.get("sa_eml_mode")) != "active":
             shadow_obs += 1
+            continue
+        if _active_since and float(r.get("at") or 0) < _active_since:
             continue
         agree_n += 1
         _segs = set()

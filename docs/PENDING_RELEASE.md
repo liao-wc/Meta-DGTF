@@ -79,3 +79,4 @@
 - deterministic 目标自动应用 pending 代码门补丁（编译+单测门禁，失败回滚）
 - 代码门显示 pending 与 applied 数量
 - 过滤 SA EML 层路由推荐（0/1/both/all），按类别约束 active 推荐
+- SA EML active 切换时重置一致性基线，避免历史无效推荐污染
