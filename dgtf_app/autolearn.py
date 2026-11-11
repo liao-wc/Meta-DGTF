@@ -224,6 +224,39 @@ def mark_retry_queued(session_id, task, path=None):
     return True
 
 
+
+def trend(days=7, path=None):
+    """按自然日聚合最近学习记录。"""
+    import datetime as _dt
+    n = max(1, min(30, int(days or 7)))
+    rows = recent_learning(limit=1000, path=path)
+    buckets = {}
+    today = _dt.date.today()
+    for off in range(n):
+        key = (today - _dt.timedelta(days=off)).isoformat()
+        buckets[key] = {"date": key, "total": 0, "blocked": 0,
+                        "remembered": 0, "quality_sum": 0.0}
+    for r in rows:
+        try:
+            key = _dt.datetime.fromtimestamp(
+                float(r.get("ts") or 0)).date().isoformat()
+        except Exception:
+            continue
+        if key not in buckets:
+            continue
+        b = buckets[key]
+        b["total"] += 1
+        b["blocked"] += 1 if r.get("blocked") else 0
+        b["remembered"] += 1 if r.get("remembered") else 0
+        b["quality_sum"] += float(r.get("quality") or 0)
+    out = []
+    for key in sorted(buckets):
+        b = buckets[key]
+        b["avg_quality"] = round(b.pop("quality_sum") / b["total"], 1) if b["total"] else 0.0
+        out.append(b)
+    return out
+
+
 def search_learning(query, limit=100, session_id="", path=None):
     q = str(query or "").strip().lower()
     rows = recent_learning(limit=500, session_id=session_id, path=path)

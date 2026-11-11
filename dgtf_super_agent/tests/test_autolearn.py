@@ -144,6 +144,9 @@ class TestAutoLearn(unittest.TestCase):
         self.assertEqual(ev["total"], 3)
         self.assertEqual(ev["blocked"], 1)
         self.assertAlmostEqual(ev["blocked_rate"], 0.3333, places=3)
+        tr = autolearn.trend(days=7, path=log)
+        self.assertEqual(sum(x["total"] for x in tr), 2)
+        self.assertEqual(sum(x["blocked"] for x in tr), 1)
         out = autolearn.maintain(log_path=log, state_path=d / "state.json",
                                  max_age_days=1)
         self.assertEqual(out["before"], 3)

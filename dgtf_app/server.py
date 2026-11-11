@@ -11884,6 +11884,14 @@ class Handler(BaseHTTPRequestHandler):
                                    "session_id": (_cand[0] if _cand else "")})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/dsh/learning/trend":
+            try:
+                from autolearn import trend as _learn_trend
+                _days = int((q.get("days") or ["7"])[0] or 7)
+                return self._json({"ok": True,
+                                   "trend": _learn_trend(days=_days)})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/dsh/learning/sample":
             try:
                 from autolearn import sample_learning as _learn_sample

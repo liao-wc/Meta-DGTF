@@ -313,3 +313,4 @@
 - 学习记录新增答案预览/门控 verdict；/api/dsh/learning/sample 提供学习效果抽样
 - 治理历史学习行显示 verdict 并可点击展开答案预览；App资源缓存更新至 status-top-30
 - 自动重试成功后在对应学习记录标记 retry_queued/retry_ts；App 学习历史显示“已自动重试”
+- 新增 /api/dsh/learning/trend 近7日学习趋势；App治理历史统计显示近7日条数/blocked/均质

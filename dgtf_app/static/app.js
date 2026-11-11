@@ -8839,6 +8839,7 @@ async function openGovernanceHistory() {
       api("/api/dsh/governance/recent?limit=30" + qs).catch(function () { return null; }),
       api("/api/dsh/learning/recent?limit=30" + qs).catch(function () { return null; }),
       api("/api/dsh/learning/stats" + (sid ? ("?session_id=" + encodeURIComponent(sid)) : "")).catch(function () { return null; }),
+      api("/api/dsh/learning/trend?days=7").catch(function () { return null; }),
     ]);
     const govRows = ((parts[0] || {}).records || []).map(function (r) {
       return {kind: "gov", ts: Number(r.ts) || 0, r: r};
@@ -8849,10 +8850,19 @@ async function openGovernanceHistory() {
     const merged = govRows.concat(learnRows).sort(function (a, b) { return b.ts - a.ts; });
     const st = (parts[2] || {}).stats || {};
     window.__govMerged = merged;
+    const _tr = (parts[3] && parts[3].trend) || [];
+    const _trTotal = _tr.reduce(function (a, x) { return a + (x.total || 0); }, 0);
+    const _trBlocked = _tr.reduce(function (a, x) { return a + (x.blocked || 0); }, 0);
+    const _trQ = _tr.filter(function (x) { return x.total; });
+    const _trAvg = _trQ.length
+      ? Math.round(_trQ.reduce(function (a, x) { return a + (x.avg_quality || 0); }, 0) / _trQ.length * 10) / 10
+      : 0;
     window.__govHead = '<div class="gov-stats">学习累计 ' + (st.total || 0)
       + ' · 已记忆 ' + (st.remembered || 0)
       + ' · blocked ' + (st.blocked || 0)
-      + ' · 平均质量 ' + (st.avg_quality || 0) + '</div>';
+      + ' · 平均质量 ' + (st.avg_quality || 0)
+      + '<br>近7日 ' + _trTotal + ' 条 · blocked ' + _trBlocked
+      + ' · 均质 ' + _trAvg + '</div>';
     renderGovRows();
   } catch (e) {
     list.innerHTML = '<div class="gov-sub">加载失败：' + esc(e.message || String(e)) + '</div>';
