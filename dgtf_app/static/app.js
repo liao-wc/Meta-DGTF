@@ -12546,9 +12546,12 @@ async function checkAppVersion(silent) {
       btn.setAttribute('data-build', r.build_stamp || '');
       if (!silent) alert('发现新版本 ' + r.latest + '，点击「进入新版本」载入。');
     } else {
-      btn.hidden = true;
+      const _inline = btn.classList.contains('version-inline');
+      btn.hidden = false;
       btn.classList.remove('has-new');
-      btn.textContent = '进入新版本';
+      btn.textContent = _inline
+        ? ('已是最新 · ' + (r.current || '当前版本'))
+        : '进入新版本';
       const _tip = '已是最新版本：' + (r.current || '');
       btn.setAttribute('aria-label', _tip);
       btn.setAttribute('data-tip', _tip);
