@@ -5943,6 +5943,11 @@ function saChildName(sid) {
   const name = "子" + window.__saChildSeq;
   window.__saChildNames[sid] = name;
   _saPersistChildNames();
+  try {
+    api("/api/dsh/session/rename", {method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({session_id: sid, title: name})}).catch(function () {});
+  } catch (_) {}
   return name;
 }
 

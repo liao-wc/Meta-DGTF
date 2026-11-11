@@ -14070,6 +14070,22 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": True})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/dsh/session/rename":
+            try:
+                _pd = self._read_json() or {}
+                _sid = str(_pd.get("session_id") or "").strip()
+                _title = str(_pd.get("title") or "").strip()
+                if not _sid or not _title:
+                    return self._json({"ok": False,
+                                       "error": "session_id_and_title_required"}, 400)
+                _val = _dsh_current_rpc("session/rename",
+                                        {"request": {"sessionId": _sid,
+                                                     "title": _title}},
+                                        timeout=30)
+                return self._json({"ok": True, "session_id": _sid,
+                                   "title": _val.get("title") or _title})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/dsh/pin":
             try:
                 _pd = self._read_json() or {}
