@@ -2039,7 +2039,8 @@ async function loadSaArchitecture() {
       + ' / DSH ' + (g.dsh_ok ? 'OK' : '异常') + '\n'
       + dshLine
       + '├ 代码门：' + (sc.code_patches || 0) + ' pending\n'
-      + '└ 记忆：EML n=' + (sc.eml_n || 0) + ' · 技能 ' + (sc.skills || 0) + '/50';
+      + '└ 记忆：EML n=' + (sc.eml_n || 0) + ' · 技能 ' + (sc.skills || 0) + '/50'
+      + ' · 自改进 ' + (sc.self_improve_advisories || 0) + ' 条';
   } catch (e) { box.textContent = 'Super Agent 架构：读取失败'; }
 }
 

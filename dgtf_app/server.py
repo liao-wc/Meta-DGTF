@@ -10549,6 +10549,11 @@ class Handler(BaseHTTPRequestHandler):
                                          if w.get("alive")),
                     "workers_slots": len(_wsd.get("workers") or []),
                     "skills": (_sk2.get("n") or 0),
+                    "self_improve_advisories": (lambda _p: len([
+                        _l for _l in _p.read_text(encoding="utf-8").splitlines()
+                        if _l.strip()]) if _p.exists() else 0)(
+                            Path(_root) / "dgtf_memory" /
+                            "self_improve_advisories.jsonl"),
                     "eml_n": (_sum2.get("n") or 0),
                     "goal_phase": str(_sa_goal_load().get("phase") or ""),
                     "dsh_takeover_super": bool(
