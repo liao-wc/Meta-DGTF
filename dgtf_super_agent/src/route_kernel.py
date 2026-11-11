@@ -1133,13 +1133,33 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                  or _advanced_intent(task))
             and str(permission or "").lower() != "read-only"):
         emit({"type": "text", "text": "高级能力自适应：启用写/浏览器/命令工具"})
-        adv = AdvancedPolicy(task, root, out_dir, emit,
-                             permission=permission, max_steps=max_steps,
-                             max_tokens=max_tokens, max_wall=max_wall,
-                             mcp_config=mcp_config,
-                             llm_base_url=llm_base_url,
-                             llm_model=llm_model).run()
-        if adv.get("status") == "done" and adv.get("answer"):
+        _adv_base = llm_base_url
+        _adv_model = llm_model
+        _adv_key_env = "DEEPSEEK_API_KEY"
+        if (bool(remote_enabled)
+                and os.getenv(str(remote_key_env or "DEEPSEEK_API_KEY"))):
+            _adv_base = remote_base_url or "https://api.deepseek.com/v1"
+            _adv_model = remote_model or "deepseek-chat"
+            _adv_key_env = str(remote_key_env or "DEEPSEEK_API_KEY")
+        _adv_policy = AdvancedPolicy(task, root, out_dir, emit,
+                                     permission=permission, max_steps=min(6, max_steps),
+                                     max_tokens=max_tokens, max_wall=max_wall,
+                                     mcp_config=mcp_config,
+                                     llm_base_url=_adv_base,
+                                     llm_model=_adv_model,
+                                     api_key_env=_adv_key_env)
+        _adv_timeout = max(30.0, min(180.0, float(max_wall or 0) or 120.0))
+        try:
+            _aok, adv, _atimed = _run_with_timeout(
+                _adv_policy.run, _adv_timeout, "advanced")
+        except Exception as _ae:
+            emit({"type": "text", "text": "高级能力异常：" + str(_ae)[:160]})
+            adv, _atimed = {"status": "blocked", "answer": ""}, False
+        if _atimed:
+            emit({"type": "text", "text": "高级工具循环超时，转基础路线"})
+            adv = {"status": "blocked", "answer": ""}
+        if (_aok and adv.get("status") == "done" and adv.get("answer")
+                and not _looks_bad_answer(adv.get("answer"))):
             return _finalize_feedback(adv, task, root, out_dir,
                                       long_term=long_term_memory,
                                       self_feedback=self_feedback)
