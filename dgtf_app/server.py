@@ -11655,6 +11655,27 @@ class Handler(BaseHTTPRequestHandler):
             if not rec:
                 return self._json({"error": "proposal not found"}, 404)
             return self._json(rec)
+        if p == "/api/dsh/running_sessions":
+            try:
+                _its = _dsh_current_rpc("session/list", {"_request": {}},
+                                        timeout=20).get("items") or []
+                return self._json({"ok": True,
+                                   "running": [str(x.get("sessionId") or "")
+                                               for x in _its if x.get("running")]})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/dsh/child_session":
+            try:
+                _project = str(Path(__file__).resolve().parent.parent)
+                _ws_ids = _dsh_workspace_project_ids(_project)
+                _pinned = _dsh_workspace_pinned_ids()
+                _main = str((q.get("main") or [""])[0] or "")
+                _cand = [x for x in _ws_ids if x != _main]
+                _cand.sort(key=lambda x: (x in _pinned), reverse=True)
+                return self._json({"ok": True,
+                                   "session_id": (_cand[0] if _cand else "")})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/dsh/proposals":
             return self._json({"proposals": _list_proposals(),
                                "summary": _proposal_summary()})
@@ -11674,6 +11695,27 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"artifacts": _list_dsh_artifacts()})
         if p == "/api/dsh/sessions":
             return self._json({"sessions": _list_dsh_sessions()})
+        if p == "/api/dsh/idle_session":
+            try:
+                _project = str(Path(__file__).resolve().parent.parent)
+                _ws_ids = _dsh_workspace_project_ids(_project)
+                _pinned = _dsh_workspace_pinned_ids()
+                _its = _dsh_current_rpc("session/list", {"_request": {}},
+                                        timeout=20).get("items") or []
+                _main = str((q.get("main") or [""])[0] or "")
+                _idle = [x for x in _its
+                         if str(x.get("cwd") or "") == _project
+                         and str(x.get("sessionId") or "") in _ws_ids
+                         and not bool(x.get("running"))
+                         and str(x.get("sessionId") or "") != _main]
+                _idle.sort(key=lambda x: (
+                    str(x.get("sessionId") or "") in _pinned,
+                    float(x.get("updatedAt") or 0)), reverse=True)
+                return self._json({"ok": True,
+                                   "session_id": (str(_idle[0].get("sessionId") or "")
+                                                  if _idle else "")})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/dsh/chats":
             return self._json({"chats": _conv_list_cached(50)})
         if p == "/api/super_agent/sessions":
@@ -13954,6 +13996,36 @@ class Handler(BaseHTTPRequestHandler):
                                    "accepted": bool(_v.get("accepted"))})
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 502)
+        if p == "/api/dsh/idle_session":
+            try:
+                _project = str(Path(__file__).resolve().parent.parent)
+                _ws_ids = _dsh_workspace_project_ids(_project)
+                _pinned = _dsh_workspace_pinned_ids()
+                _its = _dsh_current_rpc("session/list", {"_request": {}},
+                                        timeout=20).get("items") or []
+                _main = str((q.get("main") or [""])[0] or "")
+                _idle = [x for x in _its
+                         if str(x.get("cwd") or "") == _project
+                         and str(x.get("sessionId") or "") in _ws_ids
+                         and not bool(x.get("running"))
+                         and str(x.get("sessionId") or "") != _main]
+                _idle.sort(key=lambda x: (
+                    str(x.get("sessionId") or "") in _pinned,
+                    float(x.get("updatedAt") or 0)), reverse=True)
+                return self._json({"ok": True,
+                                   "session_id": (str(_idle[0].get("sessionId") or "")
+                                                  if _idle else "")})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/dsh/sessions/running":
+            try:
+                _its = _dsh_current_rpc("session/list", {"_request": {}},
+                                        timeout=20).get("items") or []
+                return self._json({"ok": True,
+                                   "running": [str(x.get("sessionId") or "")
+                                               for x in _its if x.get("running")]})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/dsh/pin":
             try:
                 _pd = self._read_json() or {}

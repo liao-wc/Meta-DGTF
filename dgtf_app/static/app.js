@@ -1667,7 +1667,8 @@ function renderSaHistoryOptions() {
   if (!sel) return;
   const rows = saHistoryRows;
   sel.innerHTML = '<option value="">载入历史会话</option>'
-    + '<option value="__live__">主会话（实时）</option>';
+    + '<option value="__live__">主会话（实时）</option>'
+    + (window.__childSaSession ? '<option value="__child__">子会话（实时）</option>' : '');
   (rows || []).forEach(function (x) {
     const opt = document.createElement('option');
     const kind = x.kind === 'dsh' ? 'dsh' : 'sa';
@@ -1681,6 +1682,24 @@ function renderSaHistoryOptions() {
     const v = String(sel.value || '');
     if (!v) return;
     if (v === '__live__') { returnToLiveSa(); return; }
+    if (v === '__child__') {
+      const _child = String(window.__childSaSession || '');
+      if (_child) {
+        pinSaSession(_child).then(function () {
+          const _b = document.getElementById('runlog-body');
+          if (_b) _b.innerHTML = '';
+          _saRenderedSeq = 0; _saRenderedIdx = -1; _saFinalShownSeq = 0;
+          if (!dgtfAgentMode && typeof setDgtfAgentMode === 'function') setDgtfAgentMode(true);
+          enterDgtfAgentConversation();
+          const _q = document.getElementById('rl-question');
+          if (_q) _q.textContent = '子对话（实时）';
+          const _m = document.getElementById('rl-meta');
+          if (_m) _m.textContent = '实时会话';
+          loadSaDshTranscript().catch(function () {});
+        });
+      }
+      return;
+    }
     const kind = v.indexOf('dsh:') === 0 ? 'dsh' : 'sa';
     const id = v.slice(kind === 'dsh' ? 4 : 3);
     if (kind === 'dsh') { resumeDshChat(id).catch(function () {}); }
@@ -4630,6 +4649,13 @@ async function loadSaDshTranscript() {
     }
     window.__lastDshEvKey = _ek;
     if (d && d.session_id) window.__saCurrentSid = d.session_id;
+    try {
+      const _bd = document.querySelector('#rl-badge');
+      if (_bd) {
+        _bd.className = 'badge ' + (d.running ? 'running' : 'done');
+        _bd.textContent = d.running ? '运行中' : '完成';
+      }
+    } catch (_) {}
     const last = evs.slice(-24);
     /* 增量追加：不重绘已有消息，发送后的气泡和特效不被刷新掉。 */
     if (!_saRenderedSeq) {
@@ -6376,6 +6402,12 @@ async function startRun() {
   if (dgtfAgentMode) {
     const _saq = $('#question');
     if (_saq) { _saq.value = ''; _saq.style.height = ''; }
+    /* 首屏发送时按“主优先、其次空闲子”选会话。 */
+    if (document.body.classList.contains('stage-empty')) {
+      const _chosen = await chooseSaEntrySession();
+      if (_chosen) await pinSaSession(_chosen);
+      window.__saPreferMain = false;
+    }
     /* 发送即插话：先把用户气泡放进会话，再交给 DSH。 */
     enterDgtfAgentConversation();
     const _bubble = insertSaUserBubble(question);
@@ -8590,7 +8622,79 @@ async function openChat(c) {
   if (c.live) pollLanes();
 }
 
-function newChat() {
+
+window.__saPreferMain = false;
+window.__childSaSession = window.__childSaSession || "";
+
+async function saRunningSet() {
+  try {
+    const d = await api("/api/dsh/running_sessions");
+    return new Set((d && d.running) || []);
+  } catch (_) { return new Set(); }
+}
+
+async function pinSaSession(sid) {
+  sid = String(sid || "");
+  if (!sid) return false;
+  try {
+    const r = await api("/api/dsh/pin", {method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({session_id: sid})});
+    if (r && r.ok) { window.__saCurrentSid = sid; return true; }
+  } catch (_) {}
+  return false;
+}
+
+async function saIdleChildSession() {
+  const main = String(window.__mainSaSession || "");
+  try {
+    const d = await api("/api/dsh/child_session?main=" + encodeURIComponent(main));
+    const sid = String((d && d.session_id) || "");
+    if (sid && sid !== main) {
+      window.__childSaSession = sid;
+      return sid;
+    }
+  } catch (_) {}
+  return "";
+}
+
+async function chooseSaEntrySession() {
+  const main = String(window.__mainSaSession || "");
+  let child = String(window.__childSaSession || "");
+  if (!child) child = await saIdleChildSession();
+  const running = await saRunningSet();
+  if (window.__saPreferMain) {
+    if (main && !running.has(main)) return main;
+    if (child && !running.has(child)) return child;
+    return main || child || null;
+  }
+  if (child && !running.has(child)) return child;
+  if (main && !running.has(main)) return main;
+  return main || child || null;
+}
+
+function finishSaConversationHome() {
+  const sid = String(window.__saCurrentSid || "");
+  if (sid && sid !== window.__mainSaSession) window.__childSaSession = sid;
+  window.__saPreferMain = true;
+  window.__saCompletedSession = sid;
+  window.__saFirstScreenHold = true;
+  window.__saViewGen = (window.__saViewGen || 0) + 1;
+  try { if (typeof stopSaDshEmbed === "function") stopSaDshEmbed(); } catch (_) {}
+  historyView.sa = false; historyReturn.sa = null; showHistoryBack("sa", false);
+  const rb = document.getElementById("runlog-body");
+  if (rb) { rb.innerHTML = ""; delete rb.dataset.html; }
+  const rl = document.getElementById("runlog");
+  if (rl) rl.classList.add("hidden");
+  document.body.classList.add("stage-empty");
+  document.body.classList.remove("stage-run");
+  try { closeSheet(); } catch (_) {}
+  try { closeDrawer(); } catch (_) {}
+  try { paintWelcome(); } catch (_) {}
+  centerHomeHero();
+  setTimeout(centerHomeHero, 80);
+}
+async function newChat() {
   const wasDsh = dshMode;
   const wasSa = dgtfAgentMode;
   const _ncToken = window.__newChatToken = (window.__newChatToken || 0) + 1;
@@ -8655,24 +8759,33 @@ function newChat() {
   setTimeout(centerHomeHero, 30);
   setTimeout(centerHomeHero, 160);
   if (wasDsh || wasSa) {
-    // 新对话建立独立 DSH 会话；停在首屏，保留当前模式，等用户从输入框发起。
-    newDshCurrentConversation('新对话', {silent: true, newSession: true}).then(function (r) {
+    // 先按“完成后优先主，其次空闲子，再次新建”的规则选会话。
+    let _chosen = null;
+    if (wasSa) {
+      _chosen = await chooseSaEntrySession();
+      if (_chosen) await pinSaSession(_chosen);
+    }
+    newDshCurrentConversation('新对话', {silent: true, newSession: !_chosen}).then(function (r) {
       /* 期间又点了新对话或已发送消息：这次回调作废。 */
       if (window.__newChatToken !== _ncToken) return;
       window.__saFirstScreenHold = false;
       const _conv = (r && r.conversation) || {};
-      const _title = String(_conv.title || '子对话');
+      const _sid = String(_conv.session_id || '');
+      const _isMain = !!(_sid && _sid === window.__mainSaSession);
+      if (_sid && !_isMain) window.__childSaSession = _sid;
+      window.__saPreferMain = false;
+      const _title = String(_conv.title || (_isMain ? '主会话' : '子对话'));
       if (wasSa && typeof setDgtfAgentMode === 'function') {
         setDgtfAgentMode(true);
         historyView.sa = false;
         enterDgtfAgentConversation();
         const _b = document.getElementById('runlog-body');
         if (_b && !_b.children.length) {
-          _b.innerHTML = '<div class="rl-summary">已切换到「' + esc(_title) + '」，输入消息开始</div>';
+          _b.innerHTML = '<div class="rl-summary">已切换到「' + esc(_isMain ? '主会话' : _title) + '」，输入消息开始</div>';
         }
         _saRenderedSeq = 0; _saRenderedIdx = -1; _saFinalShownSeq = 0;
         const _q = document.getElementById('rl-question');
-        if (_q) _q.textContent = '子对话：' + _title;
+        if (_q) _q.textContent = _isMain ? '主会话（实时）' : ('子对话：' + _title);
         const _m = document.getElementById('rl-meta');
         if (_m) _m.textContent = '实时会话';
         setTimeout(function () { loadSaDshTranscript().catch(function () {}); }, 250);
@@ -11480,6 +11593,7 @@ initDgtfAgentConfig();
           window.__mainSaSession = d.session_id;
           try { localStorage.setItem("dgtf_main_dsh_session", d.session_id); } catch (_) {}
         }
+        if (!window.__childSaSession) saIdleChildSession();
       }).catch(function () {});
     } catch (_) {}
   }, 900);
@@ -11526,7 +11640,7 @@ initDgtfAgentConfig();
   /* 任务完成徽章 → 回到首屏（只处理 done；运行中/失败不响应）。 */
   const _rlBadge = $('#rl-badge');
   if (_rlBadge) _rlBadge.addEventListener('click', () => {
-    if (_rlBadge.classList.contains('done')) newChat();
+    if (_rlBadge.classList.contains('done')) finishSaConversationHome();
   });
   /* 失败/已终止任务的「重试」按钮（静态节点，事件用 addEventListener：CSP 禁止内联） */
   const _rlRetryBtn = $('#rl-retry');
