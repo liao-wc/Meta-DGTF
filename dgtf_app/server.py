@@ -9232,6 +9232,24 @@ def _sa_goal_binding(data=None):
     return rec.get("dsh_goal") or {}
 
 
+def _sa_goal_binding_status():
+    import time as _t
+    rec = _sa_goal_load()
+    b = rec.get("dsh_goal") or {}
+    if not b.get("id"):
+        return {"status": "unbound", "id": ""}
+    age = max(0, int(_t.time() - float(b.get("synced_at") or 0)))
+    status = "ok"
+    if str(b.get("phase") or "") != str(rec.get("phase") or ""):
+        status = "drift"
+    elif age > 86400:
+        status = "stale"
+    out = dict(b)
+    out["status"] = status
+    out["age_s"] = age
+    return out
+
+
 def _sa_goal_auto_resume(guard_state=None):
     """After a guard-recovery, automatically reactivate an error-paused goal."""
     rec = _sa_goal_load()
@@ -10456,7 +10474,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/goal":
             if self.command == "GET":
-                return self._json({"ok": True, "goal": _sa_goal_load()})
+                _g0 = _sa_goal_load()
+                _g0["binding_status"] = _sa_goal_binding_status()
+                return self._json({"ok": True, "goal": _g0})
             data = self._read_json() or {}
             return self._json({"ok": True, "goal": _sa_goal_save(data)})
         if p == "/api/agent/goal/binding":

@@ -93,3 +93,4 @@
 - 目标保存/删除前自动写 super_agent_goal_backup.json，防误删丢失
 - 目标增加 DSH 执行绑定（goal id/phase/revision），App 显示绑定状态
 - file 类别 active 先验由 advanced 修为 state，匹配实际执行路由
+- 目标绑定增加状态检测：ok/drift/stale/unbound，App 显示绑定状态
