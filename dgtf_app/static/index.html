@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.6-release">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.6-release">
-<link rel="stylesheet" href="/static/style.css?v=2.11.6-release">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.6-ux3">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.6-ux3">
+<link rel="stylesheet" href="/static/style.css?v=2.11.6-ux3">
 </head>
 <body class="stage-empty">
 <script>try{var _tm=localStorage.getItem('dgtf_theme')||'native';var _ths='dark';if(_tm==='light')_ths='light';else if(_tm==='dark')_ths='dark';else if(_tm==='system')_ths=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches)?'light':'native';else _ths='native';document.documentElement.dataset.theme=_ths;}catch(e){}</script>
@@ -36,20 +36,20 @@
     </svg>
   </button>
 
-  <button id="theme-toggle" class="icon-btn" data-tip="切换主题（原生 / 跟随系统 / 亮色 / 暗色）" aria-label="切换主题">
+  <button id="theme-toggle" class="icon-btn theme-toggle-btn" data-tip="切换主题（原生 / 跟随系统 / 亮色 / 暗色）" aria-label="切换主题">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.7"/>
       <path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M18.5 5.5l-1.4 1.4M6.9 17.1l-1.4 1.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
     </svg>
   </button>
+</div>
+
   <div id="theme-menu" class="power-menu hidden">
     <button type="button" data-theme-mode="native">原生</button>
     <button type="button" data-theme-mode="system">跟随系统</button>
     <button type="button" data-theme-mode="light">亮色</button>
     <button type="button" data-theme-mode="dark">暗色</button>
   </div>
-
-</div>
 
 <div class="corner-actions right">
   <button id="close-service-btn" class="icon-btn close-service" data-tip="电源：关机 / 重启" aria-label="电源">
@@ -69,6 +69,12 @@
   <div class="drawer-head">
     <span class="brand"><img class="app-logo" src="/static/desktop-icon-64.png" alt="" aria-hidden="true">
       Meta-DGTF</span>
+    <button id="theme-toggle-drawer" class="icon-btn theme-toggle-btn drawer-theme" data-tip="切换主题（原生 / 跟随系统 / 亮色 / 暗色）" aria-label="切换主题">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.7"/>
+        <path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M18.5 5.5l-1.4 1.4M6.9 17.1l-1.4 1.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+      </svg>
+    </button>
     <button id="drawer-close" class="icon-btn" data-tip="收起面板（Esc）" aria-label="收起面板">
       <!-- ★ R30：图形与左上角那个「面板」键**一致**（用户要求） -->
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -928,6 +934,6 @@
 
 
 
-<script src="/static/app.js?v=2.11.6-release"></script>
+<script src="/static/app.js?v=2.11.6-ux3"></script>
 </body>
 </html>

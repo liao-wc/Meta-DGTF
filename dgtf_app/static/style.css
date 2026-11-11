@@ -2742,3 +2742,10 @@ body.drawer-open .corner-actions:not(.right){display:none !important}
 #app-live-status, #app-live-status *{color:#000 !important}
 body:not(.stage-empty) #app-live-status{display:none !important}
 body.stage-empty #app-live-status{display:block}
+
+/* 抽屉内主题按钮 */
+html[data-theme="native"] .drawer-head .drawer-theme{position:absolute;right:48px;top:50%;transform:translateY(-50%);color:#1F2229 !important}
+.drawer-head .drawer-theme{position:absolute;right:48px;top:50%;transform:translateY(-50%)}
+
+/* 主题菜单必须高于抽屉，抽屉内点击也能看见 */
+#theme-menu{z-index:90 !important}

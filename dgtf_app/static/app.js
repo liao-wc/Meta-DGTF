@@ -5096,11 +5096,11 @@ function applyTheme(mode) {
   const resolved = resolveTheme(m);
   document.documentElement.dataset.theme = resolved;
   try { localStorage.setItem('dgtf_theme', m); } catch (e) {}
-  const btn = document.getElementById('theme-toggle');
-  if (btn) {
+  document.querySelectorAll('.theme-toggle-btn').forEach(function (btn) {
     btn.dataset.tip = m === 'system' ? '主题：跟随系统（点击切换）'
-      : (m === 'light' ? '主题：亮色（点击切换）' : '主题：暗色（点击切换）');
-  }
+      : (m === 'light' ? '主题：亮色（点击切换）'
+        : (m === 'native' ? '主题：原生（点击切换）' : '主题：暗色（点击切换）'));
+  });
   const menu = document.getElementById('theme-menu');
   if (menu) {
     menu.querySelectorAll('[data-theme-mode]').forEach(function (b) {
@@ -11370,7 +11370,9 @@ initDgtfAgentConfig();
   const _agentAuto = $('#agent-auto');
   if (_agentAuto) _agentAuto.addEventListener('click', () => autoAgent('full'));
   const _themeBtn = $('#theme-toggle');
-  if (_themeBtn) _themeBtn.addEventListener('click', toggleTheme);
+  document.querySelectorAll('.theme-toggle-btn').forEach(function (btn) {
+    btn.addEventListener('click', toggleTheme);
+  });
   document.querySelectorAll('[data-theme-mode]').forEach(function (b) {
     b.addEventListener('click', function () {
       applyTheme(b.dataset.themeMode);
@@ -11390,7 +11392,8 @@ initDgtfAgentConfig();
   document.addEventListener('click', function (e) {
     const m = document.getElementById('theme-menu');
     if (!m || m.classList.contains('hidden')) return;
-    if (e.target === _themeBtn || (e.target.closest && e.target.closest('#theme-menu'))) return;
+    if ((e.target.closest && e.target.closest('.theme-toggle-btn'))
+        || (e.target.closest && e.target.closest('#theme-menu'))) return;
     m.classList.add('hidden');
   });
   const _dshPill = $('#pill-dsh');
