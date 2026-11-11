@@ -131,12 +131,40 @@ def workspace_fingerprint(root, limit=200) -> str:
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
+_SENSITIVE_KEYS = ("token", "secret", "password", "passwd", "api_key",
+                   "apikey", "authorization", "credential", "cookie", "access_key")
+
+
+def redact_for_cache(value):
+    """缓存落盘前去掉明显敏感字段；不改变原始返回对象。"""
+    if isinstance(value, dict):
+        out = {}
+        for k, v in value.items():
+            kl = str(k).lower()
+            if any(s in kl for s in _SENSITIVE_KEYS):
+                out[k] = "***redacted***"
+            else:
+                out[k] = redact_for_cache(v)
+        return out
+    if isinstance(value, list):
+        return [redact_for_cache(x) for x in value]
+    if isinstance(value, str):
+        import re as _re
+        value = _re.sub(r"(?i)(bearer\s+)[A-Za-z0-9._\-]+", r"\1***", value)
+        value = _re.sub(r"sk-[A-Za-z0-9]{8,}", "sk-***", value)
+        return value
+    return value
+
+
 class RunCache:
     """Whole-run result cache: identical task/root/model never calls the model again."""
 
     def __init__(self, path=None, ttl_seconds=24 * 3600):
         self.path = Path(path or "runs/cache/run_results.json")
         self.ttl = int(ttl_seconds)
+        self.hits = 0
+        self.misses = 0
+        self.writes = 0
 
     def _load(self):
         try:
@@ -155,15 +183,39 @@ class RunCache:
         key = self._key(task, root, model, version, fingerprint)
         data = self._load().get(key)
         if not data or time.time() - float(data.get("ts") or 0) >= self.ttl:
+            self.misses += 1
             return None
         snap = data.get("snapshot")
-        return snap if isinstance(snap, dict) else None
+        if not isinstance(snap, dict):
+            self.misses += 1
+            return None
+        self.hits += 1
+        return snap
 
     def put(self, task, root, model, snapshot, version="", fingerprint=""):
         key = self._key(task, root, model, version, fingerprint)
         data = self._load()
-        data[key] = {"ts": time.time(), "snapshot": snapshot}
+        data[key] = {"ts": time.time(),
+                     "snapshot": redact_for_cache(snapshot)}
         if len(data) > 200:
             data = dict(sorted(data.items(), key=lambda kv: kv[1].get("ts") or 0)[-150:])
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        tmp = self.path.with_suffix(self.path.suffix + ".tmp")
+        tmp.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        tmp.replace(self.path)
+        self.writes += 1
+
+    def clear(self):
+        try:
+            self.path.unlink()
+        except FileNotFoundError:
+            pass
+        except Exception:
+            pass
+        self.hits = self.misses = self.writes = 0
+
+    def stats(self):
+        return {"path": str(self.path), "ttl_seconds": self.ttl,
+                "hits": self.hits, "misses": self.misses,
+                "writes": self.writes,
+                "entries": len(self._load() or {})}

@@ -20,6 +20,7 @@ import uuid
 from pathlib import Path
 
 from .v2_chain_tools import make_workspace_executor, structural_review
+from .cost_optimizer import RunCache, workspace_fingerprint
 from .contracts import StepResult
 from .route_memory import RouteMemory
 from .layer_pools import PoolBook
@@ -704,6 +705,64 @@ def _prefer_remote(task):
 
 _ANSWER_CACHE = {}
 _ANSWER_CACHE_STATS = {"hit": 0, "miss": 0}
+_ANSWER_RUN_CACHE_STATS = {"hit": 0, "miss": 0, "put": 0}
+_ANSWER_RUN_CACHES = {}
+_FP_CACHE = {}
+
+
+def _answer_run_cache(root):
+    if str(os.getenv("DGTF_ANSWER_RUN_CACHE", "1")).lower() in ("0", "false", "off", "no"):
+        return None
+    try:
+        base = Path(root).resolve()
+        key = str(base)
+        hit = _ANSWER_RUN_CACHES.get(key)
+        if hit is not None:
+            return hit
+        path = base / "dgtf_memory" / "cache" / "answer_results.json"
+        ttl = float(os.getenv("DGTF_ANSWER_RUN_CACHE_TTL", "86400") or 86400)
+        rc = RunCache(path=path, ttl_seconds=ttl)
+        _ANSWER_RUN_CACHES[key] = rc
+        return rc
+    except Exception:
+        return None
+
+
+def _workspace_fingerprint(root):
+    key = str(Path(root).resolve())
+    now = time.time()
+    rec = _FP_CACHE.get(key)
+    if rec and now - rec[0] < 5.0:
+        return rec[1]
+    try:
+        fp = workspace_fingerprint(root)
+    except Exception:
+        fp = ""
+    _FP_CACHE[key] = (now, fp)
+    return fp
+
+
+def answer_run_cache_stats():
+    out = {"stats": dict(_ANSWER_RUN_CACHE_STATS), "caches": []}
+    for rc in _ANSWER_RUN_CACHES.values():
+        try:
+            out["caches"].append(rc.stats())
+        except Exception:
+            pass
+    return out
+
+
+def clear_answer_run_cache():
+    for rc in list(_ANSWER_RUN_CACHES.values()):
+        try:
+            rc.clear()
+        except Exception:
+            pass
+    _ANSWER_RUN_CACHE_STATS.update({"hit": 0, "miss": 0, "put": 0})
+    _ANSWER_CACHE.clear()
+    _ANSWER_CACHE_STATS.update({"hit": 0, "miss": 0})
+
+
 _ANSWER_CACHE_TTL = float(os.getenv("DGTF_ANSWER_CACHE_TTL", "1800") or 1800)
 _ANSWER_CACHE_MAX = int(os.getenv("DGTF_ANSWER_CACHE_MAX", "300") or 300)
 
@@ -712,9 +771,10 @@ def answer_cache_stats():
     return dict(_ANSWER_CACHE_STATS)
 
 
-def _answer_cache_key(provider, model, task, max_tokens):
+def _answer_cache_key(provider, model, task, max_tokens, fingerprint=""):
     norm = " ".join(str(task or "").split())
-    return "%s|%s|%s|%s" % (provider, model, int(max_tokens or 0), norm)
+    return "%s|%s|%s|%s|%s" % (provider, model, int(max_tokens or 0),
+                               norm, str(fingerprint or ""))
 
 
 def _answer_cache_get(key):
@@ -775,12 +835,27 @@ class AnswerPolicy(RoutePolicy):
                      or os.getenv("DGTF_V2MAIN_LLM_MODEL") or "local")
             key_env = "DEEPSEEK_API_KEY"
             self.emit({"type": "text", "text": "执行器选择：本地模型"})
+        _fp = _workspace_fingerprint(self.root)
+        _run_cache = _answer_run_cache(self.root)
+        if _run_cache is not None:
+            _persist = _run_cache.get(self.task, self.root, model,
+                                      "answer-v2", _fp)
+            if _persist:
+                _persist["cached"] = True
+                _ANSWER_RUN_CACHE_STATS["hit"] += 1
+                self.emit({"type": "text", "text": "持久运行缓存命中，跳过 API 调用"})
+                return _persist
+            _ANSWER_RUN_CACHE_STATS["miss"] += 1
         _cache_key = _answer_cache_key(self.provider, model, self.task,
-                                       self.max_tokens)
+                                       self.max_tokens, _fp)
         _cached = _answer_cache_get(_cache_key)
         if _cached:
             _cached["cached"] = True
             self.emit({"type": "text", "text": "问答缓存命中，跳过 API 调用"})
+            if _run_cache is not None:
+                _run_cache.put(self.task, self.root, model, _cached,
+                               "answer-v2", _fp)
+                _ANSWER_RUN_CACHE_STATS["put"] += 1
             return _cached
         llm = OpenAICompatibleClient(base_url=base, model=model,
                                      api_key_env=key_env,
@@ -919,6 +994,10 @@ class AnswerPolicy(RoutePolicy):
                     "dgtf_engine": _eng,
                     "state_machine": {}, "pools": {}, "cached": False}
             _answer_cache_put(_cache_key, _res)
+            if _run_cache is not None:
+                _run_cache.put(self.task, self.root, model, _res,
+                               "answer-v2", _fp)
+                _ANSWER_RUN_CACHE_STATS["put"] += 1
             return _res
         except Exception as exc:
             msg = ("通用问答模型不可用（" + self.provider + "）："

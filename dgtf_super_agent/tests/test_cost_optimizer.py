@@ -63,3 +63,24 @@ class TestRouteLocalFirst(unittest.TestCase):
         self.assertEqual(got["answer"], "ok")
         self.assertEqual(rk.answer_cache_stats()["hit"], before + 1)
 
+class TestRunCachePersistent(unittest.TestCase):
+    def test_stats_redaction_and_clear(self):
+        from dgtf_super_agent.src.cost_optimizer import RunCache
+        path = Path(tempfile.mkdtemp()) / "run_results.json"
+        rc = RunCache(path=path, ttl_seconds=3600)
+        self.assertIsNone(rc.get("task", ".", "model", "v1", "fp"))
+        self.assertEqual(rc.stats()["misses"], 1)
+        rc.put("task", ".", "model",
+               {"answer": "sk-1234567890abcdef", "api_key": "secret",
+                "nested": {"token": "abc"}}, "v1", "fp")
+        hit = rc.get("task", ".", "model", "v1", "fp")
+        self.assertEqual(hit["api_key"], "***redacted***")
+        self.assertEqual(hit["nested"]["token"], "***redacted***")
+        self.assertNotIn("sk-1234567890abcdef", hit["answer"])
+        self.assertEqual(rc.stats()["hits"], 1)
+        self.assertEqual(rc.stats()["writes"], 1)
+        rc.clear()
+        self.assertIsNone(rc.get("task", ".", "model", "v1", "fp"))
+        self.assertEqual(rc.stats()["hits"], 0)
+
+

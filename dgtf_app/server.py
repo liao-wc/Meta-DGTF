@@ -10689,10 +10689,13 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/llm/cache_stats":
             try:
                 from dgtf_super_agent.src.llm import cache_stats as _llm_cache_stats
-                from dgtf_super_agent.src.route_kernel import answer_cache_stats as _ans_cache_stats
+                from dgtf_super_agent.src.route_kernel import (
+                    answer_cache_stats as _ans_cache_stats,
+                    answer_run_cache_stats as _run_cache_stats)
                 return self._json({"ok": True,
                                    "llm": _llm_cache_stats(),
-                                   "answer": _ans_cache_stats()})
+                                   "answer": _ans_cache_stats(),
+                                   "run": _run_cache_stats()})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/status":
@@ -14033,6 +14036,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": True,
                                    "running": [str(x.get("sessionId") or "")
                                                for x in _its if x.get("running")]})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/llm/cache_clear":
+            try:
+                from dgtf_super_agent.src.route_kernel import clear_answer_run_cache as _clear_cache
+                _clear_cache()
+                return self._json({"ok": True})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/dsh/pin":
