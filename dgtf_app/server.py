@@ -6044,7 +6044,9 @@ def _new_dsh_current_conversation(title="新对话", new_session=False):
     sid = ""
     if new_session:
         try:
-            _v = _dsh_current_rpc("session/create", {"request": {}}, timeout=20)
+            _project = str(Path(__file__).resolve().parent.parent)
+            _v = _dsh_current_rpc("session/create",
+                                 {"request": {"cwd": _project}}, timeout=20)
             sid = str(_v.get("sessionId") or "")
             if sid:
                 _dsh_pin_set(sid)
@@ -11328,7 +11330,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/dsh/sessions/new":
             try:
-                _v = _dsh_current_rpc("session/create", {"request": {}})
+                _v = _dsh_current_rpc("session/create", {"request": {"cwd": str(Path(__file__).resolve().parent.parent)}})
                 return self._json({"ok": True, "session_id": _v.get("sessionId"),
                                    "agentPreset": _v.get("agentPreset")})
             except Exception as exc:  # noqa: BLE001
@@ -13758,7 +13760,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/dsh/sessions/new":
             try:
-                _v = _dsh_current_rpc("session/create", {"request": {}})
+                _v = _dsh_current_rpc("session/create", {"request": {"cwd": str(Path(__file__).resolve().parent.parent)}})
                 return self._json({"ok": True, "session_id": _v.get("sessionId"),
                                    "agentPreset": _v.get("agentPreset")})
             except Exception as exc:  # noqa: BLE001
