@@ -2554,3 +2554,7 @@ html[data-theme="native"] .rl-fold{background:rgba(255,255,255,.03)}
 html[data-theme="native"] .composer{background:var(--s1);border-color:var(--hair)}
 html[data-theme="native"] #runlog{background:#0F0F10;border-color:var(--hair)}
 html[data-theme="native"] .runlog-body{background:#0F0F10;color:var(--t1)}
+
+/* 原生主题 = 最初 App：白色画布 + 深色输入卡/运行区 */
+html[data-theme="native"]{--canvas:#FFFFFF}
+html[data-theme="native"] body{background:#FFFFFF;color:var(--t1)}
