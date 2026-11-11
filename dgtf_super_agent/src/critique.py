@@ -77,4 +77,16 @@ def summary(root, limit=20):
                 rows.append(json.loads(line))
             except Exception:
                 pass
-    return {"ok": True, "n": len(rows), "critiques": rows[-max(1, int(limit or 20)):]}
+    assessments = {}
+    actions = {}
+    for r in rows:
+        a = str(r.get("assessment") or "unknown")
+        assessments[a] = assessments.get(a, 0) + 1
+        na = str(r.get("next_action") or "")
+        if na:
+            actions[na] = actions.get(na, 0) + 1
+    lessons = [{"action": k, "n": v} for k, v in
+               sorted(actions.items(), key=lambda kv: kv[1], reverse=True)[:5]]
+    return {"ok": True, "n": len(rows),
+            "assessments": assessments, "lessons": lessons,
+            "critiques": rows[-max(1, int(limit or 20)):]}

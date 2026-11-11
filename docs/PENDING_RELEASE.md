@@ -27,6 +27,8 @@
 - 自进化技术参考文档
 - Mission 执行后 critique
 - Critique API
+- Critique 汇总/lessons
+- Critique App 面板
 
 下一小批量节点：2.10.50。
 

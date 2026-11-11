@@ -1759,6 +1759,20 @@ async function loadDgtfAgentEml() {
   } catch (e) { box.textContent = '读取失败：' + e.message; }
 }
 
+async function loadDgtfAgentCritiques() {
+  const box = $('#dgtf-agent-critique-list');
+  if (!box) return;
+  try {
+    const r = await api('/api/agent/critiques');
+    if (!r || !r.ok) { box.textContent = 'Critique 不可用'; return; }
+    const ass = r.assessments || {};
+    const aTxt = Object.keys(ass).map(k => k + ':' + ass[k]).join(' / ');
+    const lessons = (r.lessons || []).map(x => '<div style="color:var(--t3)">'
+      + esc(x.action) + ' ×' + x.n + '</div>').join('');
+    box.innerHTML = '总数：' + (r.n || 0) + '<br>' + esc(aTxt) + lessons;
+  } catch (e) { box.textContent = '读取失败：' + e.message; }
+}
+
 async function loadDgtfAgentSkills() {
   const box = $('#dgtf-agent-skills-list');
   if (!box) return;
@@ -3016,6 +3030,8 @@ function initDgtfAgentConfig() {
   if (tk) tk.addEventListener('click', runDgtfAgentDshTakeover);
   const tt = $('#dgtf-agent-dsh-takeover-toggle');
   if (tt) tt.addEventListener('change', saveDshTakeoverToggle);
+  const cref = $('#dgtf-agent-critique-refresh');
+  if (cref) cref.addEventListener('click', loadDgtfAgentCritiques);
   const kref = $('#dgtf-agent-skills-refresh');
   if (kref) kref.addEventListener('click', loadDgtfAgentSkills);
   const sref = $('#dgtf-agent-saeml-refresh');
@@ -3076,6 +3092,7 @@ function initDgtfAgentConfig() {
     loadDgtfAgentEml();
     loadDgtfAgentSaEml();
     loadDgtfAgentSkills();
+    loadDgtfAgentCritiques();
     loadDshTakeoverToggle();
     const m = $('#dgtf-agent-config-msg');
     if (m) m.textContent = '配置已载入';
