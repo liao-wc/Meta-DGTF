@@ -2850,3 +2850,9 @@ html[data-theme="dark"] #runlog-body .sa-bubble{color:#1D4ED8 !important}
   box-shadow:0 0 8px rgba(150,170,255,.75);filter:blur(.2px);
   animation:fxTrail .55s ease-out both}
 @keyframes fxTrail{0%{opacity:0}22%{opacity:1}100%{opacity:0}}
+
+/* 主要信息：思考/工具后面的正文卡片 */
+#runlog-body .sa-main-reply{margin:12px 0;padding:14px 16px;background:#fff;color:#111827;
+  border:1px solid rgba(0,0,0,.12);border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+#runlog-body .sa-main-label{font-size:10.5px;letter-spacing:.1em;color:#6B7280;margin-bottom:6px}
+#runlog-body .sa-main-body{white-space:pre-wrap;line-height:1.7;font-size:14px;overflow-wrap:anywhere}

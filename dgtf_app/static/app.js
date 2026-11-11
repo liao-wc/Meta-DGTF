@@ -5713,7 +5713,9 @@ function dshEventHtml(ev, idx) {
       + '</summary><div class="rl-fold-body"><div class="rl-line"><span class="rl-txt">' + esc(shown) + '</span></div></div></details>';
   }
   if (ev.type === 'text' && ev.text) {
-    return '<details class="rl-fold" data-dsh-key="' + dk + '" open><summary>助手回复</summary><div class="rl-fold-body"><div class="rl-line"><span class="rl-txt">' + esc(ev.text) + '</span></div></div></details>';
+    /* 主要信息：思考/工具之后再单独显示为正文卡片，不藏进折叠。 */
+    return '<div class="sa-main-reply"><div class="sa-main-label">主要信息</div>'
+      + '<div class="sa-main-body">' + esc(ev.text) + '</div></div>';
   }
   return '';
 }
@@ -5731,12 +5733,10 @@ function ensureFinalAssistantVisible(evs) {
   const q = _saEvSeq(last);
   const needle = String(last.text || "").slice(0, 80);
   let found = null;
-  body.querySelectorAll('details.rl-fold').forEach(function (d) {
-    const s = d.querySelector("summary");
-    if (s && /助手回复/.test(String(s.textContent || ""))
-        && String(d.textContent || "").indexOf(needle) >= 0) found = d;
+  body.querySelectorAll('.sa-main-reply').forEach(function (d) {
+    if (String(d.textContent || "").indexOf(needle) >= 0) found = d;
   });
-  if (found) { found.open = true; return; }
+  if (found) return;
   if (q && q === _saFinalShownSeq) return;
   _saFinalShownSeq = q || Date.now();
   body.insertAdjacentHTML("beforeend", dshEventHtml(last, q || 0));
