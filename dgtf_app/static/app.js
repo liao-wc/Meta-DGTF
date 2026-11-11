@@ -4041,6 +4041,42 @@ async function resumeSuperAgent() {
   await startAutonomousRun(task, dgtfAgentCfg, true);
 }
 
+async function runGoalAuto() {
+  const btn = $('#goal-autorun-btn');
+  if (btn) { btn.disabled = true; btn.textContent = '目标执行中…'; }
+  try {
+    const r = await api('/api/agent/goal');
+    const g = (r && r.goal) || {};
+    if (!g.objective) throw new Error('当前没有目标，请先在 App 目标区设置');
+    await api('/api/agent/goal', {method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({phase:'active'})});
+    const task = '按当前目标自动执行：\n' + g.objective;
+    if (dshMode) {
+      const d = await api('/api/dsh/direct', {method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({task: task, mode:'queue'})});
+      if (!d || !d.ok) throw new Error((d && d.error) || 'DSH 目标执行提交失败');
+      if (typeof agentLogAction === 'function') {
+        agentLogAction('目标→DSH Agent', '已交给 DSH 按目标自动执行', true);
+      }
+      if (typeof openDshCurrentLiveView === 'function') openDshCurrentLiveView();
+    } else {
+      if (!dgtfAgentMode && typeof setDgtfAgentMode === 'function') {
+        setDgtfAgentMode(true);
+      }
+      await startDgtfAgentRun(task);
+    }
+  } catch (e) {
+    if (typeof agentLogAction === 'function') {
+      agentLogAction('目标自动执行', '失败：' + e.message, false);
+    }
+    alert('目标自动执行失败：' + e.message);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '🎯 按目标自动执行'; }
+  }
+}
+
 async function startDgtfAgentRun(question) {
   question = String(question || '').trim();
   if (!question) { alert('请先输入问题'); return; }
@@ -10263,6 +10299,8 @@ initDgtfAgentConfig();
   setInterval(refreshHotTopics, 30000);
   startPlaceholderRotation();        // ★ 首屏提示语/热门问题每 10s 交替
   $('#run-btn').addEventListener('click', onRunBtn);
+  const _gar = $('#goal-autorun-btn');
+  if (_gar) _gar.addEventListener('click', runGoalAuto);
   /* 任务完成徽章 → 回到首屏（只处理 done；运行中/失败不响应）。 */
   const _rlBadge = $('#rl-badge');
   if (_rlBadge) _rlBadge.addEventListener('click', () => {

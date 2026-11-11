@@ -9123,9 +9123,15 @@ def _super_agent_guard_loop():
     except Exception:
         pass
     while True:
+        _guard_state = {}
         try:
             from dgtf_super_agent.src.guard import tick as _sg_tick2
-            _sg_tick2(Path(__file__).resolve().parent.parent)
+            _guard_state = _sg_tick2(
+                Path(__file__).resolve().parent.parent) or {}
+        except Exception:
+            pass
+        try:
+            _sa_goal_auto_resume(_guard_state)
         except Exception:
             pass
         try:
@@ -9168,6 +9174,24 @@ def _sa_goal_save(data):
     rec["updated"] = __import__("time").time()
     _sa_goal_path().write_text(
         _j.dumps(rec, ensure_ascii=False, indent=1), encoding="utf-8")
+    return rec
+
+
+def _sa_goal_auto_resume(guard_state=None):
+    """After a guard-recovery, automatically reactivate an error-paused goal."""
+    rec = _sa_goal_load()
+    if str(rec.get("phase") or "") != "paused":
+        return rec
+    if str(rec.get("paused_reason") or "") != "error":
+        return rec
+    st = guard_state or {}
+    if not (bool(st.get("app_ok")) and bool(st.get("dsh_ok"))):
+        return rec
+    rec["phase"] = "active"
+    rec["auto_resumed_at"] = __import__("time").time()
+    rec["resume_count"] = int(rec.get("resume_count") or 0) + 1
+    rec.pop("paused_reason", None)
+    _sa_goal_save(rec)
     return rec
 
 
@@ -12916,6 +12940,9 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/dsh/guard":
             data = self._read_json()
             return self._json(_dsh_guard_set(data))
+        if p == "/api/agent/goal":
+            data = self._read_json() or {}
+            return self._json({"ok": True, "goal": _sa_goal_save(data)})
         if p == "/api/agent/dsh/takeover":
             try:
                 import os as _os
