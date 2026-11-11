@@ -1,3 +1,8 @@
+【App 2.10.73（2026-11-11，PATCH · 暗色工作台与旧 DSH Agent 视图）】
+【主题】画布回归暗色；Super Agent 输出复用旧 DSH Agent 整段会话视图；修复白底浅字。
+【改动】canvas 暗色；运行区文字浅色；renderDshView 复用；self_check 守护误报修复；SA EML 一致性过滤；隐藏重复内嵌面板。
+【验证】App 全检、暗色背景、旧 DSH Agent 视图、版本检查、实机浏览器验收。
+
 【App 2.10.72（2026-11-11，PATCH · Super Agent 融合 DSH 过程）】
 【主题】Super Agent 视图与 DSH 会话视图融合；空闲切换、目标绑定、active 自动升降级。
 【改动】内嵌 DSH 过程；5 秒刷新；空闲切 Super Agent；单模式；会话库/产物库改名；目标绑定与漂移检测；SA EML 自动升降级；file 先验 state；worker 热替换。
