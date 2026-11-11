@@ -168,6 +168,39 @@ def _extract_actions(content, limit=3):
     return out[:max(1, int(limit or 3))]
 
 
+def sync_actions_to_memory(root):
+    try:
+        from .global_memory import GlobalMemory
+        gm = GlobalMemory(root)
+        rows = gm._load()
+        known = {str(r.get("task") or "") for r in rows}
+        added = 0
+        acts = []
+        ap = _actions_path(root)
+        if ap.is_file():
+            for line in ap.read_text(encoding="utf-8", errors="replace").splitlines():
+                try:
+                    acts.append(json.loads(line))
+                except Exception:
+                    pass
+        for act in acts:
+            if str(act.get("status")) != "done":
+                continue
+            text = str(act.get("action") or "").strip()
+            task = "改进经验：" + text[:180]
+            if not text or task in known:
+                continue
+            if gm.remember(task=task,
+                           answer="已完成改进动作：" + text,
+                           channel="content", quality=75,
+                           route="self_improve"):
+                known.add(task)
+                added += 1
+        return {"ok": True, "added": added, "items": len(known)}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
+
+
 def list_actions(root, limit=30):
     p = _actions_path(root)
     rows = []
@@ -177,6 +210,10 @@ def list_actions(root, limit=30):
                 rows.append(json.loads(line))
             except Exception:
                 pass
+    try:
+        sync_actions_to_memory(root)
+    except Exception:
+        pass
     return {"ok": True, "n": len(rows), "actions": rows[-max(1, int(limit or 30)):]}
 
 
