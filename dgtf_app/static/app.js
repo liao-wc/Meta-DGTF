@@ -1750,7 +1750,27 @@ async function loadDgtfAgentDgtf() {
     box.innerHTML = '引擎版本：' + esc(r.version || '-')
       + '<br>状态：可用'
       + '<br>最近产物：' + esc((r.recent_artifacts || []).slice(0, 2).join(' / ') || '无');
+    const jr = await api('/api/agent/dgtf/jobs');
+    const jbox = $('#dgtf-agent-dgtf-jobs');
+    if (jbox && jr && jr.jobs) {
+      jbox.innerHTML = (jr.jobs || []).slice(0, 4).map(j => {
+        return '<div>' + esc(String(j.id || '').slice(0, 18)) + ' · '
+          + esc(j.status || '') + ' · ' + esc(String(j.artifact || '').slice(0, 60)) + '</div>';
+      }).join('') || '暂无后台任务';
+    }
   } catch (e) { box.textContent = '读取失败：' + e.message; }
+}
+
+async function submitDgtfAgentEngineJob() {
+  const task = ($('#dgtf-agent-dgtf-task') || {}).value || '';
+  if (!task.trim()) return;
+  try {
+    const r = await api('/api/agent/dgtf/jobs', {method:'POST',
+      headers:{'Content-Type':'application/json'}, body: JSON.stringify({task})});
+    if (!r || !r.ok) { alert('提交失败：' + ((r && r.error) || 'unknown')); return; }
+    if ($('#dgtf-agent-dgtf-task')) $('#dgtf-agent-dgtf-task').value = '';
+    await loadDgtfAgentDgtf();
+  } catch (e) { alert('提交失败：' + e.message); }
 }
 
 async function loadDgtfAgentAutonomy() {
@@ -2807,6 +2827,8 @@ function initDgtfAgentConfig() {
   if (aref) aref.addEventListener('click', loadDgtfAgentAutonomy);
   const dref = $('#dgtf-agent-dgtf-refresh');
   if (dref) dref.addEventListener('click', loadDgtfAgentDgtf);
+  const dsub = $('#dgtf-agent-dgtf-submit');
+  if (dsub) dsub.addEventListener('click', submitDgtfAgentEngineJob);
   const qadd = $('#dgtf-agent-queue-add');
   if (qadd) qadd.addEventListener('click', addDgtfAgentQueueTask);
   const qref = $('#dgtf-agent-queue-refresh');

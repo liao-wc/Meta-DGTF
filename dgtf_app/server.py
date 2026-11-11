@@ -10965,6 +10965,15 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": True, "config": _cfg})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/dgtf/jobs":
+            try:
+                from dgtf_super_agent.src.dgtf_jobs import submit as _dgtf_submit
+                _payload = self._read_json() or {}
+                return self._json(_dgtf_submit(
+                    Path(__file__).resolve().parent.parent,
+                    str(_payload.get("task") or "")))
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/queue/recover":
             try:
                 from dgtf_super_agent.src.task_queue import TaskQueue
