@@ -10686,6 +10686,15 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": True, "config": _agent_load_config()})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/llm/cache_stats":
+            try:
+                from dgtf_super_agent.src.llm import cache_stats as _llm_cache_stats
+                from dgtf_super_agent.src.route_kernel import answer_cache_stats as _ans_cache_stats
+                return self._json({"ok": True,
+                                   "llm": _llm_cache_stats(),
+                                   "answer": _ans_cache_stats()})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/status":
             try:
                 from dgtf_super_agent.src.status import status as _sa_status

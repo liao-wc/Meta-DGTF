@@ -685,18 +685,31 @@ def _general_question(task):
 
 
 def _prefer_remote(task):
-    low = str(task or "").lower()
-    if len(low) >= 80:
+    """本地优先：只有明显复杂的长任务才直接走远程，其余先本地试。"""
+    low = str(task or "").strip().lower()
+    if not low:
+        return False
+    if str(os.getenv("DGTF_FORCE_LOCAL", "")).lower() in ("1", "true", "yes", "on"):
+        return False
+    # 强复杂度信号：分析/方案/研究类，远程质量通常更稳。
+    strong = ("分析", "比较", "方案", "研究", "趋势", "原因", "设计", "架构",
+              "实现", "调试", "优化", "重构", "审查", "评估", "预测",
+              "为什么", "如何", "最新", "新闻")
+    if any(k in low for k in strong):
         return True
-    return any(k in low for k in ("最新", "新闻", "分析", "比较", "为什么",
-                                  "如何", "方案", "建议", "研究", "解释",
-                                  "区别", "趋势", "原因"))
+    # 普通长文先本地；本地失败会自动回退远程。
+    return len(low) >= 400
 
 
 
 _ANSWER_CACHE = {}
+_ANSWER_CACHE_STATS = {"hit": 0, "miss": 0}
 _ANSWER_CACHE_TTL = float(os.getenv("DGTF_ANSWER_CACHE_TTL", "1800") or 1800)
 _ANSWER_CACHE_MAX = int(os.getenv("DGTF_ANSWER_CACHE_MAX", "300") or 300)
+
+
+def answer_cache_stats():
+    return dict(_ANSWER_CACHE_STATS)
 
 
 def _answer_cache_key(provider, model, task, max_tokens):
@@ -709,11 +722,14 @@ def _answer_cache_get(key):
         return None
     rec = _ANSWER_CACHE.get(key)
     if not rec:
+        _ANSWER_CACHE_STATS["miss"] += 1
         return None
     ts, snap = rec
     if (time.time() - ts) > _ANSWER_CACHE_TTL:
         _ANSWER_CACHE.pop(key, None)
+        _ANSWER_CACHE_STATS["miss"] += 1
         return None
+    _ANSWER_CACHE_STATS["hit"] += 1
     return copy.deepcopy(snap)
 
 
@@ -1535,7 +1551,9 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
         emit({"type": "text", "text": "通用问题：Super Agent 选择执行器"})
         _providers = []
         _remote_ok = bool(remote_enabled
-                          and os.getenv(str(remote_key_env or "DEEPSEEK_API_KEY")))
+                          and os.getenv(str(remote_key_env or "DEEPSEEK_API_KEY"))
+                          and str(os.getenv("DGTF_FORCE_LOCAL", "")).lower()
+                          not in ("1", "true", "yes", "on"))
         _force_remote = bool(
             _remote_ok and ((_decision or {}).get("executor") == "answer_remote"
                             or (_decision or {}).get("sa_eml_active")

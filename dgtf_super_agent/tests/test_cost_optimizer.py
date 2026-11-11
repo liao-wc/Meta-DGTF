@@ -40,3 +40,26 @@ class TestCostOptimizer(unittest.TestCase):
         (d / "a.txt").write_text("x", encoding="utf-8")
         f2 = workspace_fingerprint(d)
         self.assertNotEqual(f1, f2)
+
+class TestRouteLocalFirst(unittest.TestCase):
+    def test_prefer_remote_is_cost_aware(self):
+        from dgtf_super_agent.src import route_kernel as rk
+        self.assertFalse(rk._prefer_remote("你好"))
+        self.assertTrue(rk._prefer_remote("请分析这份财报的风险"))
+        self.assertFalse(rk._prefer_remote("普通长文本" * 40))
+
+    def test_force_local_env(self):
+        from unittest import mock
+        from dgtf_super_agent.src import route_kernel as rk
+        with mock.patch.dict("os.environ", {"DGTF_FORCE_LOCAL": "1"}):
+            self.assertFalse(rk._prefer_remote("请分析这份财报的风险"))
+
+    def test_answer_cache_stats(self):
+        from dgtf_super_agent.src import route_kernel as rk
+        key = "test-provider|test-model|8|缓存命中测试"
+        before = rk.answer_cache_stats()["hit"]
+        rk._answer_cache_put(key, {"answer": "ok"})
+        got = rk._answer_cache_get(key)
+        self.assertEqual(got["answer"], "ok")
+        self.assertEqual(rk.answer_cache_stats()["hit"], before + 1)
+
