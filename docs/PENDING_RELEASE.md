@@ -79,3 +79,4 @@
 - 已完成改进动作写入长期记忆（199→202）
 - 改进动作以 improvement_hint 参与任务执行上下文
 - 改进动作载入 RouteKernel 长期上下文（首屏/任务均可）
+- mission active 推荐 agent_loop 实际应用并执行完成
