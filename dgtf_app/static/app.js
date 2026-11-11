@@ -4360,31 +4360,25 @@ function renderGoalExecMission(m) {
 }
 
 async function loadSaDshTranscript() {
-  let box = document.getElementById('sa-dsh-transcript');
-  if (!box) {
-    const body = $('#runlog-body');
-    if (!body) return;
-    box = document.createElement('div');
-    box.id = 'sa-dsh-transcript';
-    box.className = 'rl-lane';
-    box.innerHTML = '<div class="rl-lane-head">DSH 执行器会话（内嵌）</div>'
-      + '<div class="rl-line"><span class="rl-txt">载入中…</span></div>';
-    body.appendChild(box);
+  const box = document.getElementById('sa-embedded-dsh');
+  if (!box) return;
+  if (!dgtfAgentMode) {
+    box.classList.add('hidden');
+    return;
   }
+  box.classList.remove('hidden');
   try {
     const d = await api('/api/dsh/current/messages?limit=30');
     const msgs = (d && d.messages) || [];
     const last = msgs.slice(-6);
-    let html = '<div class="rl-lane-head">DSH 执行器会话（内嵌）</div>';
+    let html = '<div style="color:var(--t3);margin-bottom:4px">DSH 执行器会话（内嵌）</div>';
     last.forEach(function (m) {
-      html += '<div class="rl-line"><span class="rl-txt">'
-        + esc(String(m.role || '?')) + '：'
-        + esc(String(m.text || '').slice(0, 600)) + '</span></div>';
+      html += '<div><span style="color:var(--t3)">'
+        + esc(String(m.role || '?')) + '：</span>'
+        + esc(String(m.text || '').slice(0, 600)) + '</div>';
     });
-    if (!last.length) html += '<div class="rl-line"><span class="rl-txt">暂无消息</span></div>';
+    if (!last.length) html += '<div style="color:var(--t3)">暂无消息</div>';
     box.innerHTML = html;
-    const body = $('#runlog-body');
-    if (body) body.scrollTop = body.scrollHeight;
   } catch (e) {}
 }
 
@@ -4962,6 +4956,22 @@ function returnFromHistory(mode) {
 }
 
 
+let saDshEmbedTimer = null;
+
+function startSaDshEmbed() {
+  loadSaDshTranscript();
+  if (!saDshEmbedTimer) {
+    saDshEmbedTimer = setInterval(loadSaDshTranscript, 5000);
+  }
+}
+
+function stopSaDshEmbed() {
+  if (saDshEmbedTimer) {
+    clearInterval(saDshEmbedTimer);
+    saDshEmbedTimer = null;
+  }
+}
+
 function setDgtfAgentMode(on) {
   const _was = dgtfAgentMode;
   dgtfAgentMode = !!on;
@@ -4976,8 +4986,12 @@ function setDgtfAgentMode(on) {
   if (dgtfAgentMode) {
     if (dshMode) toggleDshMode(false, true);
     agentTaskMode = false;
+    startSaDshEmbed();
     if (q) applyPlaceholder('Super Agent：输入问题后按回车/发送键运行（结果展开在当前对话页）', false);
-  } else if (!dshMode) {
+  } else {
+    stopSaDshEmbed();
+  }
+  if (!dgtfAgentMode && !dshMode) {
     if (q) applyPlaceholder(Q_PLACEHOLDER, false);
   }
 }
