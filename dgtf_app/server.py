@@ -6066,10 +6066,74 @@ def _finalize_active_current():
             pass
 
 
+
+def _dsh_workspace_file():
+    return Path.home() / ".dsh" / "storages" / "workspace.json"
+
+
+def _dsh_workspace_project_ids(project_path):
+    """返回 DSH GUI 里挂在项目工作区下的会话 id 集合。"""
+    import json as _json
+    try:
+        _p = _dsh_workspace_file()
+        _d = _json.loads(_p.read_text(encoding="utf-8", errors="replace"))
+        _tables = (_d.get("tables") or {})
+        _ws = _tables.get("workspaces") or {}
+        _want = str(Path(project_path).resolve()).lower()
+        _out = set()
+        for _wid, _w in (_ws.items() if isinstance(_ws, dict) else []):
+            try:
+                _wp = str(Path(str(_w.get("path") or "")).resolve()).lower()
+            except Exception:
+                _wp = str(_w.get("path") or "").lower()
+            if _wp == str(project_path).lower() or _wp == _want:
+                _out.update(str(x) for x in (_w.get("sessionIds") or []))
+        return _out
+    except Exception:
+        return set()
+
+
+def _dsh_workspace_register(session_id, project_path):
+    """把新会话挂到 DSH GUI 的项目工作区，避免落到「未分组」。"""
+    import json as _json
+    import time as _t
+    sid = str(session_id or "")
+    if not sid:
+        return False
+    try:
+        _p = _dsh_workspace_file()
+        if not _p.exists():
+            return False
+        _d = _json.loads(_p.read_text(encoding="utf-8", errors="replace"))
+        _ws = ((_d.get("tables") or {}).get("workspaces") or {})
+        _want = str(Path(project_path).resolve()).lower()
+        _target = None
+        for _wid, _w in (_ws.items() if isinstance(_ws, dict) else []):
+            try:
+                _wp = str(Path(str(_w.get("path") or "")).resolve()).lower()
+            except Exception:
+                _wp = str(_w.get("path") or "").lower()
+            if _wp == str(project_path).lower() or _wp == _want:
+                _target = _w
+                break
+        if _target is None:
+            return False
+        _ids = _target.setdefault("sessionIds", [])
+        if sid not in _ids:
+            _ids.append(sid)
+            _target["updatedAt"] = __import__("datetime").datetime.now(
+                __import__("datetime").timezone.utc).isoformat().replace("+00:00", "Z")
+            _p.write_text(_json.dumps(_d, ensure_ascii=False, indent=2), encoding="utf-8")
+        return sid in _ids
+    except Exception:
+        return False
+
 def _new_dsh_current_conversation(title="新对话", new_session=False):
     import time as _t
     sid = ""
     if new_session:
+        _project = str(Path(__file__).resolve().parent.parent)
+        _ws_ids = _dsh_workspace_project_ids(_project)
         # 已有“空白工作区会话”时直接复用，不重复建会话。
         try:
             _act = _dsh_active_load()
@@ -6077,7 +6141,7 @@ def _new_dsh_current_conversation(title="新对话", new_session=False):
             _conv = _conv_load(_cid) if _cid else None
             if (_conv and _conv.get("empty")
                     and str(_conv.get("external") or "") == "dsh-current"
-                    and str(_conv.get("session_id") or "")):
+                    and str(_conv.get("session_id") or "") in _ws_ids):
                 _conv["title"] = str(title or "新对话")
                 _conv["updated_at"] = _t.time()
                 _conv_save(_conv)
@@ -6086,12 +6150,12 @@ def _new_dsh_current_conversation(title="新对话", new_session=False):
             pass
         # 没有空白会话时，优先切入当前工作区里已有的空闲会话。
         try:
-            _project = str(Path(__file__).resolve().parent.parent)
             _cur_sid = _dsh_pin_get()
             _items = _dsh_current_rpc("session/list", {"_request": {}},
                                       timeout=20).get("items") or []
             _idle = [x for x in _items
                      if str(x.get("cwd") or "") == _project
+                     and str(x.get("sessionId") or "") in _ws_ids
                      and not bool(x.get("running"))
                      and str(x.get("sessionId") or "") != _cur_sid]
             _idle.sort(key=lambda x: float(x.get("updatedAt") or 0), reverse=True)
@@ -6122,6 +6186,7 @@ def _new_dsh_current_conversation(title="新对话", new_session=False):
             sid = str(_v.get("sessionId") or "")
             if sid:
                 _dsh_pin_set(sid)
+                _dsh_workspace_register(sid, _project)
         except Exception:
             sid = ""
     info = _dsh_current_asof()
