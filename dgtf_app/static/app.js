@@ -4363,27 +4363,10 @@ function renderGoalExecMission(m) {
 }
 
 async function loadSaDshTranscript() {
-  const box = document.getElementById('sa-embedded-dsh');
-  if (!box) return;
-  if (!dgtfAgentMode) {
-    box.classList.add('hidden');
-    return;
-  }
-  box.classList.remove('hidden');
-  const body = document.getElementById('sa-embedded-dsh-body');
+  if (!dgtfAgentMode) return;
+  const body = document.getElementById('runlog-body');
   if (!body) return;
-  if (!window.__saDshToggleBound) {
-    window.__saDshToggleBound = true;
-    document.addEventListener('click', function (e) {
-      if (e.target && e.target.id === 'sa-dsh-toggle') {
-        const b = document.getElementById('sa-embedded-dsh-body');
-        if (!b) return;
-        const hid = b.style.display === 'none';
-        b.style.display = hid ? '' : 'none';
-        e.target.textContent = hid ? '收起' : '展开';
-      }
-    });
-  }
+  if (goalExecTimer) return;
   try {
     const d = await api('/api/dsh/current/events?full=1&limit=80');
     const evs = (d && d.events) || [];
@@ -4413,7 +4396,8 @@ async function loadSaDshTranscript() {
         + esc(label) + '：</span>' + esc(txt.slice(0, 420)) + '</div>';
     });
     if (!last.length) html += '<div style="color:var(--t3)">暂无过程</div>';
-    body.innerHTML = html;
+    body.innerHTML = '<div class="rl-lane rl-boot rl-dsh-live">'
+      + '<div class="rl-lane-head">DSH 会话</div>' + html + '</div>';
     body.scrollTop = body.scrollHeight;
   } catch (e) {}
 }
@@ -5023,6 +5007,9 @@ function setDgtfAgentMode(on) {
   if (dgtfAgentMode) {
     if (dshMode) toggleDshMode(false, true);
     agentTaskMode = false;
+    const rlSa = document.getElementById('runlog');
+    if (rlSa) rlSa.classList.remove('hidden');
+    document.body.classList.add('stage-run');
     startSaDshEmbed();
     if (q) applyPlaceholder('Super Agent：输入问题后按回车/发送键运行（结果展开在当前对话页）', false);
   } else {

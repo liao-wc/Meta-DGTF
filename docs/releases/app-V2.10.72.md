@@ -27,3 +27,4 @@ Super Agent 视图与 DSH 会话视图融合；空闲切换、目标绑定、act
 ## 说明
 
 未 push；私有冻结版本。
+- Super Agent 对话输出区直接显示 DSH 会话过程（不再是底部独立面板）。
