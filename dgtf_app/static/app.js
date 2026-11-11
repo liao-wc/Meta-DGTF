@@ -4629,6 +4629,7 @@ async function loadSaDshTranscript() {
       pulseAppActivity(3000);
     }
     window.__lastDshEvKey = _ek;
+    if (d && d.session_id) window.__saCurrentSid = d.session_id;
     const last = evs.slice(-24);
     /* 增量追加：不重绘已有消息，发送后的气泡和特效不被刷新掉。 */
     if (!_saRenderedSeq) {
@@ -4854,6 +4855,7 @@ function enterDgtfAgentConversation() {
 
 function insertSaUserBubble(text) {
   window.__saViewGen = (window.__saViewGen || 0) + 1;
+  window.__newChatToken = (window.__newChatToken || 0) + 1;
   const body = document.getElementById("runlog-body");
   if (!body) return null;
   enterDgtfAgentConversation();
@@ -5304,9 +5306,29 @@ function returnToLiveSa() {
   historyView.sa = false;
   historyReturn.sa = null;
   showHistoryBack('sa', false);
-  if (!dgtfAgentMode && typeof setDgtfAgentMode === 'function') setDgtfAgentMode(true);
-  enterDgtfAgentConversation();
-  loadSaDshTranscript().catch(function () {});
+  const _main = String(window.__mainSaSession || "");
+  const _go = function () {
+    const _b = document.getElementById('runlog-body');
+    if (_b) _b.innerHTML = '';
+    _saRenderedSeq = 0; _saRenderedIdx = -1; _saFinalShownSeq = 0;
+    window.__lastDshEvKey = null;
+    const _q = document.getElementById('rl-question');
+    if (_q) _q.textContent = '主会话（实时）';
+    const _m = document.getElementById('rl-meta');
+    if (_m) _m.textContent = '实时会话';
+    if (!dgtfAgentMode && typeof setDgtfAgentMode === 'function') setDgtfAgentMode(true);
+    enterDgtfAgentConversation();
+    loadSaDshTranscript().catch(function () {});
+  };
+  if (_main) {
+    api('/api/dsh/pin', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({session_id:_main})}).then(function () {
+      window.__saCurrentSid = _main;
+      _go();
+    }).catch(_go);
+  } else {
+    _go();
+  }
 }
 
 function returnFromHistory(mode) {
@@ -5758,6 +5780,12 @@ function dshEventHtml(ev, idx) {
   return '';
 }
 
+
+
+window.__saCurrentSid = window.__saCurrentSid || null;
+window.__mainSaSession = window.__mainSaSession || (function () {
+  try { return localStorage.getItem("dgtf_main_dsh_session") || ""; } catch (_) { return ""; }
+})();
 
 let _saFinalShownSeq = 0;
 function ensureFinalAssistantVisible(evs) {
@@ -8565,6 +8593,7 @@ async function openChat(c) {
 function newChat() {
   const wasDsh = dshMode;
   const wasSa = dgtfAgentMode;
+  const _ncToken = window.__newChatToken = (window.__newChatToken || 0) + 1;
   /* 新对话后给首屏 30 秒静默期，避免目标/会话自动切换把首屏顶掉。 */
   window.__suppressAutoConversationUntil = Date.now() + 30000;
   window.__saFirstScreenHold = true;
@@ -8628,8 +8657,8 @@ function newChat() {
   if (wasDsh || wasSa) {
     // 新对话建立独立 DSH 会话；停在首屏，保留当前模式，等用户从输入框发起。
     newDshCurrentConversation('新对话', {silent: true, newSession: true}).then(function (r) {
-      /* 用户已经在会话里发送/操作时不抢视图。 */
-      if (!window.__saFirstScreenHold && !document.body.classList.contains('stage-empty')) return;
+      /* 期间又点了新对话或已发送消息：这次回调作废。 */
+      if (window.__newChatToken !== _ncToken) return;
       window.__saFirstScreenHold = false;
       const _conv = (r && r.conversation) || {};
       const _title = String(_conv.title || '子对话');
@@ -8642,6 +8671,10 @@ function newChat() {
           _b.innerHTML = '<div class="rl-summary">已切换到「' + esc(_title) + '」，输入消息开始</div>';
         }
         _saRenderedSeq = 0; _saRenderedIdx = -1; _saFinalShownSeq = 0;
+        const _q = document.getElementById('rl-question');
+        if (_q) _q.textContent = '子对话：' + _title;
+        const _m = document.getElementById('rl-meta');
+        if (_m) _m.textContent = '实时会话';
         setTimeout(function () { loadSaDshTranscript().catch(function () {}); }, 250);
       } else if (wasDsh && typeof toggleDshMode === 'function') {
         toggleDshMode(true);
@@ -11438,6 +11471,18 @@ initDgtfAgentConfig();
   loadActivity();
   setInterval(() => { if (document.visibilityState !== 'hidden') loadConfig(); }, 30000);
   /* 首屏不做重库预热：历史/产物/看板/任务列表改为打开对应面板或点击时加载。 */
+  setTimeout(function () {
+    try {
+      api('/api/dsh/current/status').then(function (d) {
+        if (!d || !d.session_id) return;
+        window.__saCurrentSid = d.session_id;
+        if (!window.__mainSaSession) {
+          window.__mainSaSession = d.session_id;
+          try { localStorage.setItem("dgtf_main_dsh_session", d.session_id); } catch (_) {}
+        }
+      }).catch(function () {});
+    } catch (_) {}
+  }, 900);
   setTimeout(function () { try { loadExistingTasks(); } catch (_) {} }, 1500);
   /* ★ R44：读数台**实时更新** —— 5 秒一轮，且只在「读数台」这一页可见、页面不在后台时拉。
      接口侧不用怕：`dashboard.scan()` 有**目录签名缓存**，余额自带 **15s 缓存** ⇒ 不会打爆。 */

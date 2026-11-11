@@ -13954,6 +13954,16 @@ class Handler(BaseHTTPRequestHandler):
                                    "accepted": bool(_v.get("accepted"))})
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 502)
+        if p == "/api/dsh/pin":
+            try:
+                _pd = self._read_json() or {}
+                _psid = str(_pd.get("session_id") or "").strip()
+                if not _psid:
+                    return self._json({"ok": False, "error": "session_id_required"}, 400)
+                _dsh_pin_set(_psid)
+                return self._json({"ok": True, "session_id": _psid})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/dsh/current/conversation":
             data = self._read_json()
             try:
