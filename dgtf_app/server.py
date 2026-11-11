@@ -2901,6 +2901,22 @@ def _dsh_current_session_item():
     return sid, cur, items
 
 
+def _remote_api_allowed() -> bool:
+    """Remote API must be explicitly enabled in App agent config."""
+    try:
+        from agent_console import load_config as _lc_remote
+        return bool(_lc_remote().get("remote_api_enabled"))
+    except Exception:
+        try:
+            import json as _j_remote
+            p = (Path(__file__).resolve().parent.parent / "dgtf_memory"
+                 / "agent_console" / "config.json")
+            return bool(_j_remote.loads(p.read_text(encoding="utf-8")).get(
+                "remote_api_enabled"))
+        except Exception:
+            return False
+
+
 def _dsh_super_agent_takeover(task: str) -> dict:
     """Entry takeover: Super Agent handles the DSH prompt first."""
     import os as _os
@@ -2916,7 +2932,8 @@ def _dsh_super_agent_takeover(task: str) -> dict:
     snap = _rrun(text, root, out, mode="state", emit=lambda x: ev.append(x),
                  fallback=True, permission="workspace-write", max_wall=120,
                  autonomy_enabled=True, auto_retry=True,
-                 remote_enabled=bool(_os.getenv("DEEPSEEK_API_KEY")),
+                 remote_enabled=(bool(_os.getenv("DEEPSEEK_API_KEY"))
+                                 and _remote_api_allowed()),
                  remote_base_url="https://api.deepseek.com/v1",
                  remote_model="deepseek-chat",
                  remote_key_env="DEEPSEEK_API_KEY")
@@ -13325,7 +13342,8 @@ class Handler(BaseHTTPRequestHandler):
                     emit=lambda ev: _ev.append(ev), fallback=True,
                     permission="workspace-write", max_wall=120,
                     autonomy_enabled=True, auto_retry=True,
-                    remote_enabled=bool(_os.getenv("DEEPSEEK_API_KEY")),
+                    remote_enabled=(bool(_os.getenv("DEEPSEEK_API_KEY"))
+                                    and _remote_api_allowed()),
                     remote_base_url="https://api.deepseek.com/v1",
                     remote_model="deepseek-chat",
                     remote_key_env="DEEPSEEK_API_KEY")

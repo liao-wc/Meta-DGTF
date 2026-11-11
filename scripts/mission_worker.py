@@ -82,12 +82,22 @@ def arithmetic_repair_terms(terms):
     return out
 
 
+def _remote_allowed():
+    try:
+        import json as _j
+        p = ROOT / "dgtf_memory" / "agent_console" / "config.json"
+        return bool(_j.loads(p.read_text(encoding="utf-8")).get(
+            "remote_api_enabled"))
+    except Exception:
+        return False
+
+
 def repair_answer(prompt):
     """Direct model call for replan/repair; avoids state-route noise."""
     import os
     try:
         from dgtf_super_agent.src.llm import OpenAICompatibleClient
-        if os.getenv("DEEPSEEK_API_KEY"):
+        if os.getenv("DEEPSEEK_API_KEY") and _remote_allowed():
             client = OpenAICompatibleClient(
                 base_url="https://api.deepseek.com/v1",
                 model="deepseek-chat", api_key_env="DEEPSEEK_API_KEY",
@@ -132,7 +142,7 @@ def main():
         _wa_log(ROOT, "mission_worker_up", slot=_slot, pid=os.getpid())
     except Exception:
         pass
-    remote = bool(os.getenv("DEEPSEEK_API_KEY"))
+    remote = bool(os.getenv("DEEPSEEK_API_KEY")) and _remote_allowed()
     _last_work = time.time()
     while True:
         row = claim_next(ROOT)
