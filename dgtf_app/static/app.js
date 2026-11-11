@@ -1847,8 +1847,11 @@ setInterval(function () {
     if (q && (document.activeElement === q || String(q.value || '').trim())) return;
     const log = (document.querySelector('#runlog-body') || {}).innerText || '';
     if (log.indexOf('运行中') >= 0 || log.indexOf('处理中') >= 0) return;
-    if (typeof toggleDshMode === 'function') toggleDshMode(true);
-    if (typeof openDshCurrentLiveView === 'function') openDshCurrentLiveView();
+    if (typeof setDgtfAgentMode === 'function') setDgtfAgentMode(true);
+    if (typeof startSaDshEmbed === 'function') startSaDshEmbed();
+    const rlIdle = document.getElementById('runlog');
+    if (rlIdle) rlIdle.classList.remove('hidden');
+    document.body.classList.add('stage-run');
     __dgtfIdleAt = Date.now();
   } catch (e) { /* ignore */ }
 }, 10000);

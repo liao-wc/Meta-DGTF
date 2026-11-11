@@ -97,3 +97,4 @@
 - Super Agent 会话视图常驻内嵌 DSH 执行器面板，5 秒刷新
 - SA EML 自动升降级：一致性达标自动 active，active failures≥2 自动回退 shadow
 - Super Agent 视图融合 DSH 会话过程：内嵌显示思考/工具调用/工具结果/助手输出
+- 空闲自动切换到 Super Agent 融合 DSH 过程视图，不再切独立 DSH 视图
