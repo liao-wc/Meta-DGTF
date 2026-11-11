@@ -1667,8 +1667,7 @@ function renderSaHistoryOptions() {
   if (!sel) return;
   const rows = saHistoryRows;
   sel.innerHTML = '<option value="">载入历史会话</option>'
-    + '<option value="__live__">主会话（实时）</option>'
-    + (window.__childSaSession ? '<option value="__child__">子会话（实时）</option>' : '');
+    + '<option value="__live__">当前会话（实时）</option>';
   (rows || []).forEach(function (x) {
     const opt = document.createElement('option');
     const kind = x.kind === 'dsh' ? 'dsh' : 'sa';
@@ -1682,24 +1681,6 @@ function renderSaHistoryOptions() {
     const v = String(sel.value || '');
     if (!v) return;
     if (v === '__live__') { returnToLiveSa(); return; }
-    if (v === '__child__') {
-      const _child = String(window.__childSaSession || '');
-      if (_child) {
-        pinSaSession(_child).then(function () {
-          const _b = document.getElementById('runlog-body');
-          if (_b) _b.innerHTML = '';
-          _saRenderedSeq = 0; _saRenderedIdx = -1; _saFinalShownSeq = 0;
-          if (!dgtfAgentMode && typeof setDgtfAgentMode === 'function') setDgtfAgentMode(true);
-          enterDgtfAgentConversation();
-          const _q = document.getElementById('rl-question');
-          if (_q) _q.textContent = '子对话（实时）';
-          const _m = document.getElementById('rl-meta');
-          if (_m) _m.textContent = '实时会话';
-          loadSaDshTranscript(300).catch(function () {});
-        });
-      }
-      return;
-    }
     const kind = v.indexOf('dsh:') === 0 ? 'dsh' : 'sa';
     const id = v.slice(kind === 'dsh' ? 4 : 3);
     if (kind === 'dsh') { resumeDshChat(id).catch(function () {}); }
@@ -4678,9 +4659,8 @@ async function loadSaDshTranscript(historyLimit) {
     if (!d.running) { openFinalAssistantFolds(); ensureFinalAssistantVisible(evs); }
     // 切换主/子会话后，标题与状态必须跟当前 pin 会话一致，不能沿用上一会话的头部。
     try {
-      const _isMain = String(d.session_id || '') === String(window.__mainSaSession || '');
       const _q = document.getElementById('rl-question');
-      if (_q) _q.textContent = _isMain ? '主会话（实时）' : '子对话（实时）';
+      if (_q) _q.textContent = '当前会话（实时）';
       const _m = document.getElementById('rl-meta');
       if (_m) {
         const _st = d.running ? '运行中' : '已结束';
@@ -5413,29 +5393,17 @@ function returnToLiveSa() {
   historyView.sa = false;
   historyReturn.sa = null;
   showHistoryBack('sa', false);
-  const _main = String(window.__mainSaSession || "");
-  const _go = function () {
-    const _b = document.getElementById('runlog-body');
-    if (_b) _b.innerHTML = '';
-    _saRenderedSeq = 0; _saRenderedIdx = -1; _saFinalShownSeq = 0;
-    window.__lastDshEvKey = null;
-    const _q = document.getElementById('rl-question');
-    if (_q) _q.textContent = '主会话（实时）';
-    const _m = document.getElementById('rl-meta');
-    if (_m) _m.textContent = '实时会话';
-    if (!dgtfAgentMode && typeof setDgtfAgentMode === 'function') setDgtfAgentMode(true);
-    enterDgtfAgentConversation();
-    loadSaDshTranscript(300).catch(function () {});
-  };
-  if (_main) {
-    api('/api/dsh/pin', {method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({session_id:_main})}).then(function () {
-      window.__saCurrentSid = _main;
-      _go();
-    }).catch(_go);
-  } else {
-    _go();
-  }
+  const _b = document.getElementById('runlog-body');
+  if (_b) _b.innerHTML = '';
+  _saRenderedSeq = 0; _saRenderedIdx = -1; _saFinalShownSeq = 0;
+  window.__lastDshEvKey = null;
+  const _q = document.getElementById('rl-question');
+  if (_q) _q.textContent = '当前会话（实时）';
+  const _m = document.getElementById('rl-meta');
+  if (_m) _m.textContent = '实时会话';
+  if (!dgtfAgentMode && typeof setDgtfAgentMode === 'function') setDgtfAgentMode(true);
+  enterDgtfAgentConversation();
+  loadSaDshTranscript(300).catch(function () {});
 }
 
 function returnFromHistory(mode) {
@@ -6483,16 +6451,9 @@ async function startRun() {
   if (dgtfAgentMode) {
     const _saq = $('#question');
     if (_saq) { _saq.value = ''; _saq.style.height = ''; }
-    /* 首屏发送：只有明确“完成后进入/新对话”才做优先级选择；
-       普通首屏发送必须回主会话，不能被上次遗留的子会话 pin 带偏。 */
+    /* 单一会话真相：首屏发送直接使用当前 pin 会话，不再自动切主/子会话。 */
     if (document.body.classList.contains('stage-empty')) {
-      if (window.__saHomeIntent) {
-        const _chosen = await chooseSaEntrySession();
-        if (_chosen) await pinSaSession(_chosen);
-        window.__saHomeIntent = null;
-      } else if (window.__mainSaSession) {
-        await pinSaSession(window.__mainSaSession);
-      }
+      window.__saHomeIntent = null;
       window.__saPreferMain = false;
     }
     /* 发送即插话：先把用户气泡放进会话，再交给 DSH。 */
@@ -8765,7 +8726,7 @@ function finishSaConversationHome() {
   if (sid && sid !== window.__mainSaSession) window.__childSaSession = sid;
   window.__saPreferMain = true;
   window.__saCompletedSession = sid;
-  window.__saHomeIntent = "complete";
+  window.__saHomeIntent = null;
   window.__saFirstScreenHold = true;
   window.__saViewGen = (window.__saViewGen || 0) + 1;
   try { if (typeof stopSaDshEmbed === "function") stopSaDshEmbed(); } catch (_) {}
@@ -8848,33 +8809,30 @@ async function newChat() {
   setTimeout(centerHomeHero, 30);
   setTimeout(centerHomeHero, 160);
   if (wasDsh || wasSa) {
-    // 先按“完成后优先主，其次空闲子，再次新建”的规则选会话。
-    let _chosen = null;
-    if (wasSa) {
-      _chosen = await chooseSaEntrySession();
-      if (_chosen) await pinSaSession(_chosen);
-    }
-    newDshCurrentConversation('新对话', {silent: true, newSession: !_chosen}).then(function (r) {
-      /* 期间又点了新对话或已发送消息：这次回调作废。 */
+    // 单一会话真相：新对话强制创建并切换一个新的 DSH 会话，不再做主/子优先级选择。
+    newDshCurrentConversation('新对话', {silent: true, newSession: true,
+                                         forceNew: true}).then(function (r) {
       if (window.__newChatToken !== _ncToken) return;
       window.__saFirstScreenHold = false;
       const _conv = (r && r.conversation) || {};
       const _sid = String(_conv.session_id || '');
-      const _isMain = !!(_sid && _sid === window.__mainSaSession);
-      if (_sid && !_isMain) window.__childSaSession = _sid;
+      window.__saCurrentSid = _sid;
+      window.__mainSaSession = _sid || window.__mainSaSession;
+      window.__childSaSession = '';
       window.__saPreferMain = false;
-      const _title = String(_conv.title || (_isMain ? '主会话' : '子对话'));
+      window.__saHomeIntent = null;
+      const _title = String(_conv.title || '当前会话');
       if (wasSa && typeof setDgtfAgentMode === 'function') {
         setDgtfAgentMode(true);
         historyView.sa = false;
         enterDgtfAgentConversation();
         const _b = document.getElementById('runlog-body');
         if (_b && !_b.children.length) {
-          _b.innerHTML = '<div class="rl-summary">已切换到「' + esc(_isMain ? '主会话' : _title) + '」，输入消息开始</div>';
+          _b.innerHTML = '<div class="rl-summary">已切换到「' + esc(_title) + '」，输入消息开始</div>';
         }
         _saRenderedSeq = 0; _saRenderedIdx = -1; _saFinalShownSeq = 0;
         const _q = document.getElementById('rl-question');
-        if (_q) _q.textContent = _isMain ? '主会话（实时）' : ('子对话：' + _title);
+        if (_q) _q.textContent = '当前会话（实时）';
         const _m = document.getElementById('rl-meta');
         if (_m) _m.textContent = '实时会话';
         setTimeout(function () { loadSaDshTranscript(300).catch(function () {}); }, 250);
@@ -11345,7 +11303,8 @@ async function newDshCurrentConversation(title, opts) {
   const r = await api('/api/dsh/current/conversation', {method:'POST',
     headers:{'Content-Type':'application/json'},
     body: JSON.stringify({mode:'new', title: String(title || '新对话'),
-                          new_session: opts.newSession !== false})});
+                          new_session: opts.newSession !== false,
+                          force_new: !!opts.forceNew})});
   if (!r || !r.ok) throw new Error((r && r.error) || '新对话创建失败');
   if (!opts.silent) {
     dshConversation = null; dshConversationId = null; stopDshConvPoll();

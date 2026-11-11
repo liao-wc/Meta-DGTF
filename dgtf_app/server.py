@@ -6141,7 +6141,7 @@ def _dsh_workspace_register(session_id, project_path):
     except Exception:
         return False
 
-def _new_dsh_current_conversation(title="新对话", new_session=False):
+def _new_dsh_current_conversation(title="新对话", new_session=False, force_new=False):
     import time as _t
     sid = ""
     if new_session:
@@ -6152,7 +6152,7 @@ def _new_dsh_current_conversation(title="新对话", new_session=False):
             _act = _dsh_active_load()
             _cid = str(_act.get("conversation_id") or "")
             _conv = _conv_load(_cid) if _cid else None
-            if (_conv and _conv.get("empty")
+            if (not force_new and _conv and _conv.get("empty")
                     and str(_conv.get("external") or "") == "dsh-current"
                     and str(_conv.get("session_id") or "") in _ws_ids):
                 _conv["title"] = str(title or "新对话")
@@ -6167,7 +6167,7 @@ def _new_dsh_current_conversation(title="新对话", new_session=False):
             _items = _dsh_current_rpc("session/list", {"_request": {}},
                                       timeout=20).get("items") or []
             _pinned_ids = _dsh_workspace_pinned_ids()
-            _idle = [x for x in _items
+            _idle = [] if force_new else [x for x in _items
                      if str(x.get("cwd") or "") == _project
                      and str(x.get("sessionId") or "") in _ws_ids
                      and not bool(x.get("running"))
@@ -14088,7 +14088,8 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json({"ok": True, "conversation": _resume_dsh_current_conversation(str(data.get("conversation_id") or ""))})
                 return self._json({"ok": True, "conversation": _new_dsh_current_conversation(
                     str(data.get("title") or "新对话"),
-                    new_session=bool(data.get("new_session")))})
+                    new_session=bool(data.get("new_session")),
+                    force_new=bool(data.get("force_new")))})
             except Exception as exc:
                 return self._json({"ok": False, "error": str(exc)}, 400)
         if p == "/api/dsh/current/cancel":
