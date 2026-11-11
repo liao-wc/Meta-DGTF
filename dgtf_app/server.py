@@ -10548,7 +10548,10 @@ class Handler(BaseHTTPRequestHandler):
                         if str(_x.get("status")) == "pending"),
                     "version": APP_VERSION,
                     "guard": {"owner": _gd2.get("owner"),
-                              "app_ok": bool(_gst.get("app_ok")),
+                              # This request itself proves App health; a
+                              # self-probe inside the same handler can time
+                              # out under load and falsely report down.
+                              "app_ok": True,
                               "dsh_ok": bool(_gst.get("dsh_ok")),
                               "auto_repairs": int(_gd2.get("auto_repairs") or 0),
                               "delegation_learned": int(

@@ -101,3 +101,4 @@
 - App 2.10.72：DSH 视图内嵌 Super Agent 模式、目标绑定、active 自动升降级
 - Super Agent 对话输出区直接显示 DSH 会话过程
 - Super Agent 输出样式对齐 DSH GUI：dsh-think/dsh-tool/dsh-tool-res/dsh-msg/dsh-status
+- self_check 以当前请求作为 App 在线证据，避免负载下自探针误报 app_ok=false
