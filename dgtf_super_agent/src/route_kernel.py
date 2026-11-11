@@ -819,7 +819,8 @@ class AdvancedPolicy(RoutePolicy):
 
     def __init__(self, task, root, out_dir, emit, permission="workspace-write",
                  max_steps=8, max_tokens=0, max_wall=0.0, mcp_config="",
-                 llm_base_url="", llm_model=""):
+                 llm_base_url="", llm_model="",
+                 api_key_env="DEEPSEEK_API_KEY"):
         super().__init__(task, root, out_dir, emit)
         self.permission = permission
         self.max_steps = max_steps
@@ -828,6 +829,7 @@ class AdvancedPolicy(RoutePolicy):
         self.mcp_config = str(mcp_config or "")
         self.llm_base_url = str(llm_base_url or "")
         self.llm_model = str(llm_model or "")
+        self.api_key_env = str(api_key_env or "DEEPSEEK_API_KEY")
 
     def run(self):
         from .autonomous import run_autonomous
@@ -839,7 +841,9 @@ class AdvancedPolicy(RoutePolicy):
                 or "http://127.0.0.1:8773/v1")
         model = (self.llm_model
                  or os.getenv("DGTF_V2MAIN_LLM_MODEL") or "local")
-        llm = OpenAICompatibleClient(base_url=base, model=model, timeout=90.0)
+        llm = OpenAICompatibleClient(base_url=base, model=model,
+                                     api_key_env=self.api_key_env,
+                                     timeout=90.0)
         external_tools, mcp_clients = {}, []
         if self.mcp_config:
             try:
@@ -1068,13 +1072,24 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                                       self_feedback=self_feedback)
         emit({"type": "text", "text": "高级能力未完成，回退通用问答"})
     if (requested == "state" and (_decision or {}).get("executor") == "agent_loop"):
-        emit({"type": "text", "text": "自主执行循环：拆分步骤并调用工具"})
+        _loop_base = llm_base_url
+        _loop_model = llm_model
+        _loop_key_env = "DEEPSEEK_API_KEY"
+        if (bool(remote_enabled)
+                and os.getenv(str(remote_key_env or "DEEPSEEK_API_KEY"))):
+            _loop_base = remote_base_url or "https://api.deepseek.com/v1"
+            _loop_model = remote_model or "deepseek-chat"
+            _loop_key_env = str(remote_key_env or "DEEPSEEK_API_KEY")
+            emit({"type": "text", "text": "自主执行循环：远程模型"})
+        else:
+            emit({"type": "text", "text": "自主执行循环：本地模型"})
         _loop = AdvancedPolicy(task, root, out_dir, emit,
                                permission=permission, max_steps=max_steps,
                                max_tokens=max_tokens, max_wall=max_wall,
                                mcp_config=mcp_config,
-                               llm_base_url=llm_base_url,
-                               llm_model=llm_model).run()
+                               llm_base_url=_loop_base,
+                               llm_model=_loop_model,
+                               api_key_env=_loop_key_env).run()
         if (_loop.get("status") == "done" and _loop.get("answer")
                 and not _looks_bad_answer(_loop.get("answer"))):
             _loop["route_path"] = ["agent_loop"]

@@ -37,7 +37,7 @@ class OpenAICompatibleClient:
 
     def chat(self, messages, temperature: float = 0.2, max_tokens: int | None = None,
              **kwargs) -> object:
-        """OpenAI-compatible chat used by the standalone V2 chain."""
+        """OpenAI-compatible chat, including tool_calls parsing."""
         from types import SimpleNamespace
         key = self._key()
         if not key and not self._is_local():
@@ -46,6 +46,9 @@ class OpenAICompatibleClient:
                 "temperature": float(temperature)}
         if max_tokens:
             body["max_tokens"] = int(max_tokens)
+        if kwargs.get("tools"):
+            body["tools"] = kwargs["tools"]
+            body["tool_choice"] = kwargs.get("tool_choice") or "auto"
         data = json.dumps(body, ensure_ascii=False).encode("utf-8")
         headers = {"Content-Type": "application/json"}
         if key:
@@ -54,8 +57,17 @@ class OpenAICompatibleClient:
                                      method="POST")
         with urllib.request.urlopen(req, timeout=self.timeout) as resp:
             d = json.loads(resp.read().decode("utf-8", "replace"))
-        content = str(((d.get("choices") or [{}])[0].get("message") or {}).get("content") or "")
-        return SimpleNamespace(content=content, tool_calls=[])
+        message = ((d.get("choices") or [{}])[0].get("message") or {})
+        content = str(message.get("content") or "")
+        tools = []
+        for item in (message.get("tool_calls") or []):
+            fn = item.get("function") or {}
+            tools.append(SimpleNamespace(
+                id=str(item.get("id") or ""), type=str(item.get("type") or "function"),
+                function=SimpleNamespace(
+                    name=str(fn.get("name") or ""),
+                    arguments=fn.get("arguments") or "{}")))
+        return SimpleNamespace(content=content, tool_calls=tools)
 
     def complete(self, system: str, user: str, json_mode: bool = False) -> str:
         key = os.getenv(self.api_key_env, "").strip()
