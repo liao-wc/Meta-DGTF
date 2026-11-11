@@ -4553,6 +4553,11 @@ function renderOldDshAgentView(d, evs) {
 
 
 let _saRenderedSeq = 0;
+function saAtBottom(el) {
+  if (!el) return true;
+  return (el.scrollHeight - el.scrollTop - el.clientHeight) <= 48;
+}
+
 let _saOptimisticText = "";
 function _saEvSeq(ev) {
   const n = Number(ev && (ev.seq || ev.seqId || ev.sequenceNumber));
@@ -4561,6 +4566,7 @@ function _saEvSeq(ev) {
 function appendSaDshEvents(evs) {
   const body = document.getElementById("runlog-body");
   if (!body) return;
+  const followBottom = saAtBottom(body);
   let appended = 0;
   (evs || []).forEach(function (ev) {
     const q = _saEvSeq(ev);
@@ -4578,7 +4584,7 @@ function appendSaDshEvents(evs) {
     if (html) { body.insertAdjacentHTML("beforeend", html); appended++; }
     if (q) _saRenderedSeq = Math.max(_saRenderedSeq, q);
   });
-  if (appended) body.scrollTop = body.scrollHeight;
+  if (appended && followBottom) body.scrollTop = body.scrollHeight;
 }
 async function loadSaDshTranscript() {
   const _panel = document.getElementById('sa-embedded-dsh');
@@ -4806,10 +4812,11 @@ function insertSaUserBubble(text) {
   const body = document.getElementById("runlog-body");
   if (!body) return null;
   enterDgtfAgentConversation();
+  const followBottom = saAtBottom(body);
   _saOptimisticText = String(text || "");
   body.insertAdjacentHTML("beforeend",
     '<div class="sa-msg sa-user"><div class="sa-bubble">' + esc(String(text || "")) + '</div></div>');
-  body.scrollTop = body.scrollHeight;
+  if (followBottom) body.scrollTop = body.scrollHeight;
   const rows = body.querySelectorAll('.sa-msg.sa-user');
   return rows.length ? rows[rows.length - 1] : null;
 }
