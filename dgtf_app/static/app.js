@@ -1919,10 +1919,15 @@ async function loadCodeGate() {
   if (!box) return;
   try {
     const r = await api('/api/agent/code_gate');
-    const pend = ((r && r.proposals) || []).filter(function (p) {
+    const all = ((r && r.proposals) || []);
+    const pend = all.filter(function (p) {
       return p && p.status === 'pending';
     });
-    box.textContent = '代码门：' + pend.length + ' pending';
+    const applied = all.filter(function (p) {
+      return p && p.status === 'applied';
+    });
+    box.textContent = '代码门：' + pend.length + ' pending · '
+      + applied.length + ' applied';
     const btn = $('#dgtf-agent-code-apply');
     if (btn) btn.disabled = !pend.length;
   } catch (e) { box.textContent = '代码门：不可用'; }

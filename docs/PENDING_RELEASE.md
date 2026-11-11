@@ -77,3 +77,4 @@
 - Super Agent 配置显示 pending 代码补丁并可一键应用（编译+单测门禁）
 - 打开 Super Agent 配置立即加载代码门 pending 数；UI 应用补丁已验证
 - deterministic 目标自动应用 pending 代码门补丁（编译+单测门禁，失败回滚）
+- 代码门显示 pending 与 applied 数量
