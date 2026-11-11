@@ -3165,6 +3165,11 @@ function initDgtfAgentConfig() {
   if (tk) tk.addEventListener('click', runDgtfAgentDshTakeover);
   const tt = $('#dgtf-agent-dsh-takeover-toggle');
   if (tt) tt.addEventListener('change', saveDshTakeoverToggle);
+  const dcur = $('#dgtf-agent-dsh-current-btn');
+  if (dcur) dcur.addEventListener('click', function () {
+    if (typeof toggleDshMode === 'function') toggleDshMode(true);
+    if (typeof openDshCurrentLiveView === 'function') openDshCurrentLiveView();
+  });
   const pref = $('#dgtf-agent-proposals-refresh');
   if (pref) pref.addEventListener('click', loadDgtfAgentProposals);
   const cref = $('#dgtf-agent-critique-refresh');
