@@ -6167,6 +6167,167 @@ def _dsh_workspace_register(session_id, project_path):
     except Exception:
         return False
 
+
+def _app_state_module():
+    import app_conversation_state as _acs
+    return _acs
+
+
+def _app_state_load():
+    try:
+        return _app_state_module().load()
+    except Exception:
+        return _app_state_module().empty_state()
+
+
+def _app_state_save(state):
+    try:
+        return _app_state_module().save(state)
+    except Exception:
+        return state
+
+
+def _dsh_running_ids():
+    try:
+        _items = _dsh_current_rpc("session/list", {"_request": {}},
+                                 timeout=20).get("items") or []
+        return [str(x.get("sessionId") or "") for x in _items if x.get("running")]
+    except Exception:
+        return []
+
+
+def _app_state_rename_gui(sid, title):
+    try:
+        _dsh_current_rpc("session/rename",
+                         {"request": {"sessionId": str(sid),
+                                      "title": str(title)}}, timeout=20)
+    except Exception:
+        pass
+
+
+def _app_state_sync_gui_names(state):
+    _main = str((state or {}).get("main_session_id") or "")
+    if _main:
+        _app_state_rename_gui(_main, "主会话")
+    for _c in ((state or {}).get("children") or []):
+        _app_state_rename_gui(_c.get("session_id"), _c.get("name") or "")
+
+
+def _app_state_ensure():
+    _st = _app_state_load()
+    _acs = _app_state_module()
+    if not _st.get("main_session_id") and not _st.get("children"):
+        _sid = _dsh_pin_get()
+        if _sid:
+            _st["main_session_id"] = _sid
+            _st["current_session_id"] = _sid
+            _st["selected_kind"] = "main"
+            _st = _app_state_save(_st)
+    return _st
+
+
+def _app_state_view(state=None, initialized=None):
+    _st = _app_state_ensure() if state is None else state
+    if initialized is None:
+        initialized = bool(_st.get("main_session_id") or _st.get("children"))
+    return {"ok": True, "initialized": bool(initialized), "state": _st,
+            "running": _dsh_running_ids(),
+            "current_session_id": _dsh_pin_get()}
+
+
+def _app_state_create_child(state):
+    _acs = _app_state_module()
+    _conv = _new_dsh_current_conversation("新对话", new_session=True,
+                                         force_new=True)
+    _sid = str((_conv or {}).get("session_id") or "")
+    if not _sid:
+        raise RuntimeError("新会话创建失败")
+    _name, _idx = _acs.next_child_name(state)
+    state = _acs.register_child(state, _sid, _name)
+    _app_state_rename_gui(_sid, _name)
+    return {"sid": _sid, "kind": "child", "name": _name}, state
+
+
+
+def _app_state_action(data):
+    _acs = _app_state_module()
+    _action = str((data or {}).get("action") or "")
+    _st = _app_state_ensure()
+    _target = None
+    if _action == "migrate":
+        _st = _acs.migrate(str((data or {}).get("main_session_id") or ""),
+                           (data or {}).get("children") or [])
+        _cur = _dsh_pin_get()
+        if _cur:
+            _st["current_session_id"] = _cur
+            _st["selected_kind"] = _acs.child_kind(_st, _cur)
+        _st = _app_state_save(_st)
+        _app_state_sync_gui_names(_st)
+    elif _action == "sync":
+        _app_state_sync_gui_names(_st)
+    elif _action == "new_chat":
+        _running = _dsh_running_ids()
+        _target = _acs.pick_target(_st, "newchat", _running)
+        if not _target:
+            _target, _st = _app_state_create_child(_st)
+        elif _target.get("kind") == "child":
+            _app_state_rename_gui(_target.get("sid"), _target.get("name") or "")
+        _dsh_pin_set(str(_target.get("sid") or ""))
+        _st = _acs.mark_new_chat(_st, _target)
+        _st = _app_state_save(_st)
+    elif _action == "complete":
+        _st = _acs.mark_complete(_st)
+        _st = _app_state_save(_st)
+    elif _action == "enter":
+        _target = _st.get("pending_target")
+        if not _target and str(_st.get("pending_mode") or "") == "complete":
+            _running = _dsh_running_ids()
+            _target = _acs.pick_target(_st, "complete", _running)
+            if not _target:
+                _target, _st = _app_state_create_child(_st)
+        if _target:
+            _dsh_pin_set(str(_target.get("sid") or ""))
+            _st = _acs.mark_entered(_st, _target)
+            _st = _app_state_save(_st)
+    elif _action == "select":
+        _sid = str((data or {}).get("session_id") or "")
+        if not _sid:
+            raise ValueError("session_id_required")
+        _kind = _acs.child_kind(_st, _sid)
+        _dsh_pin_set(_sid)
+        _st["current_session_id"] = _sid
+        _st["selected_kind"] = _kind
+        _st["pending_mode"] = ""
+        _st["pending_target"] = None
+        _st["first_screen"] = False
+        _st = _app_state_save(_st)
+    elif _action == "register_child":
+        _sid = str((data or {}).get("session_id") or "")
+        if not _sid:
+            raise ValueError("session_id_required")
+        _st = _acs.register_child(_st, _sid, str((data or {}).get("name") or ""))
+        _st = _app_state_save(_st)
+    elif _action == "rename_child":
+        _sid = str((data or {}).get("session_id") or "")
+        _name = str((data or {}).get("name") or "").strip()
+        if not _sid or not _name:
+            raise ValueError("session_id_and_name_required")
+        for _c in (_st.get("children") or []):
+            if str(_c.get("session_id") or "") == _sid:
+                _c["name"] = _name
+        _st = _acs.normalize(_st)
+        _st = _app_state_save(_st)
+        _app_state_rename_gui(_sid, _name)
+    else:
+        raise ValueError("unknown_action")
+    _out = _app_state_view(_st)
+    _out["action"] = _action
+    _out["target"] = _target
+    _out["first_screen"] = bool(_st.get("first_screen"))
+    _out["pending_mode"] = str(_st.get("pending_mode") or "")
+    return _out
+
+
 def _new_dsh_current_conversation(title="新对话", new_session=False, force_new=False):
     import time as _t
     sid = ""
@@ -11741,6 +11902,11 @@ class Handler(BaseHTTPRequestHandler):
                                    "session_id": (_cand[0] if _cand else "")})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/dsh/app_state":
+            try:
+                return self._json(_app_state_view())
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/dsh/proposals":
             return self._json({"proposals": _list_proposals(),
                                "summary": _proposal_summary()})
@@ -14114,6 +14280,11 @@ class Handler(BaseHTTPRequestHandler):
                                    "title": _val.get("title") or _title})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/dsh/app_state/action":
+            try:
+                return self._json(_app_state_action(self._read_json() or {}))
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 400)
         if p == "/api/dsh/pin":
             try:
                 _pd = self._read_json() or {}

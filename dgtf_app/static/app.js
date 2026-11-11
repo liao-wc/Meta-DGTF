@@ -5421,7 +5421,17 @@ function restoreModeView(mode) {
 function switchSaSessionLive(sid, kind, label) {
   sid = String(sid || "");
   if (!sid) return Promise.resolve(false);
-  return pinSaSession(sid).then(function () {
+  return (async function () {
+    try {
+      const d = await api("/api/dsh/app_state/action", {method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({action:"select", session_id: sid})});
+      applyServerAppState(d);
+      kind = String(d.state && d.state.selected_kind || kind || "");
+    } catch (_) {
+      await pinSaSession(sid);
+      if (!window.__mainSaSession) window.__mainSaSession = "";
+    }
     if (kind === 'child' && sid && sid !== String(window.__mainSaSession || "")) {
       window.__childSaSession = sid;
     }
@@ -5441,7 +5451,7 @@ function switchSaSessionLive(sid, kind, label) {
     enterDgtfAgentConversation();
     loadSaDshTranscript(300).catch(function () {});
     return true;
-  }).catch(function () { return false; });
+  })();
 }
 
 function returnToLiveSa() {
@@ -6573,7 +6583,7 @@ async function startRun() {
     if (_saq) { _saq.value = ''; _saq.style.height = ''; }
     /* 首屏发送：先执行“完成/新对话”留下的待进入选择，再进入会话。 */
     if (document.body.classList.contains('stage-empty')) {
-      const _pending = await resolvePendingEntry();
+      const _pending = await resolvePendingEntryServer();
       window.__saHomeIntent = null;
       window.__saPreferMain = false;
       if (_pending) {
@@ -8806,6 +8816,73 @@ async function openChat(c) {
 
 window.__saPreferMain = false;
 window.__childSaSession = window.__childSaSession || "";
+function applyServerAppState(d) {
+  const st = (d && d.state) || {};
+  if (st.main_session_id) {
+    window.__mainSaSession = String(st.main_session_id);
+    try { localStorage.setItem("dgtf_main_dsh_session", window.__mainSaSession); } catch (_) {}
+  }
+  if (Array.isArray(st.children)) {
+    const names = {};
+    let maxIdx = 0;
+    st.children.forEach(function (c) {
+      const sid = String(c.session_id || "");
+      const name = String(c.name || "");
+      if (!sid) return;
+      names[sid] = name;
+      maxIdx = Math.max(maxIdx, Number(c.index) || 0);
+    });
+    window.__saChildNames = names;
+    window.__saChildSeq = maxIdx;
+    try {
+      localStorage.setItem("dgtf_child_names", JSON.stringify(names));
+      localStorage.setItem("dgtf_child_seq", String(maxIdx));
+    } catch (_) {}
+    const arr = st.children.slice().sort(function (a, b) {
+      return (Number(a.index) || 0) - (Number(b.index) || 0);
+    });
+    if (arr.length) window.__childSaSession = String(arr[arr.length - 1].session_id || "");
+    else if (st.selected_kind !== "child") window.__childSaSession = "";
+  }
+  if (d && d.current_session_id) window.__saCurrentSid = String(d.current_session_id);
+  else if (st.current_session_id) window.__saCurrentSid = String(st.current_session_id);
+  window.__saSelectedKind = String(st.selected_kind || "");
+  window.__saPendingEntry = st.pending_target || null;
+  window.__saPendingMode = String(st.pending_mode || "");
+  window.__saPendingPromise = null;
+}
+
+let _serverStateLoading = null;
+function loadServerAppState() {
+  if (_serverStateLoading) return _serverStateLoading;
+  _serverStateLoading = (async function () {
+    try {
+      let d = await api("/api/dsh/app_state");
+      if (!d || !d.ok) return null;
+      const _localChildren = Object.keys(window.__saChildNames || {}).map(function (sid) {
+        return {session_id: sid, name: window.__saChildNames[sid]};
+      });
+      const _st0 = (d && d.state) || {};
+      const _needMigrate = !d.initialized
+        || (!(_st0.children || []).length && _localChildren.length > 0);
+      if (_needMigrate) {
+        d = await api("/api/dsh/app_state/action", {method:"POST",
+          headers:{"Content-Type":"application/json"},
+          body: JSON.stringify({action:"migrate",
+            main_session_id: String(window.__mainSaSession || ""),
+            children: _localChildren})});
+      }
+      applyServerAppState(d);
+      return d;
+    } catch (_) {
+      return null;
+    } finally {
+      _serverStateLoading = null;
+    }
+  })();
+  return _serverStateLoading;
+}
+
 
 async function saRunningSet() {
   try {
@@ -8965,6 +9042,22 @@ async function prepareNewChatTarget(token) {
   return await createNewCurrentSession('新对话');
 }
 
+
+async function resolvePendingEntryServer() {
+  try {
+    if (window.__saPendingPromise) {
+      try { await window.__saPendingPromise; } catch (_) {}
+    }
+    const d = await api("/api/dsh/app_state/action", {method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({action:"enter"})});
+    applyServerAppState(d);
+    return d && d.target ? d.target : null;
+  } catch (_) {
+    return null;
+  }
+}
+
 async function resolvePendingEntry() {
   if (window.__saPendingPromise) {
     try { await window.__saPendingPromise; } catch (_) {}
@@ -8984,7 +9077,16 @@ async function resolvePendingEntry() {
   return pick;
 }
 
-function finishSaConversationHome() {
+async function finishSaConversationHome() {
+  try {
+    window.__saPendingPromise = api("/api/dsh/app_state/action", {method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({action:"complete"})}).then(function (_sd) {
+        applyServerAppState(_sd);
+        return _sd;
+      });
+    await window.__saPendingPromise;
+  } catch (_) {}
   const sid = String(window.__saCurrentSid || "");
   if (sid && sid !== window.__mainSaSession) window.__childSaSession = sid;
   window.__saPreferMain = true;
@@ -9079,24 +9181,25 @@ async function newChat() {
   setTimeout(centerHomeHero, 30);
   setTimeout(centerHomeHero, 160);
   if (wasDsh || wasSa) {
-    // 开启新会话：先回首屏，在后台选出/建好下一次要进入的会话。
+    // 开启新会话：先回首屏；目标选择由服务端状态机决定。
     if (wasSa && typeof setDgtfAgentMode === 'function') setDgtfAgentMode(true);
     if (wasDsh && !wasSa && typeof toggleDshMode === 'function') toggleDshMode(true);
     window.__saPendingMode = 'newchat';
     window.__saPendingEntry = null;
     window.__saPendingPromise = (async function () {
       try {
-        const _pick = wasSa
-          ? await prepareNewChatTarget(_ncToken)
-          : await (async function () {
-              const r = await newDshCurrentConversation('新对话',
-                {silent: true, newSession: true, forceNew: true});
-              const c = (r && r.conversation) || {};
-              return {sid: String(c.session_id || ''), kind: '', title: '新对话'};
-            })();
-        if (window.__newChatToken !== _ncToken) return;
-        if (!wasSa && _pick.sid) await pinSaSession(_pick.sid);
-        window.__saPendingEntry = _pick;
+        if (wasSa) {
+          const d = await api("/api/dsh/app_state/action", {method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body: JSON.stringify({action:"new_chat"})});
+          if (window.__newChatToken !== _ncToken) return;
+          applyServerAppState(d);
+        } else {
+          const r = await newDshCurrentConversation('新对话',
+            {silent: true, newSession: true, forceNew: true});
+          const c = (r && r.conversation) || {};
+          if (c.session_id) await pinSaSession(String(c.session_id));
+        }
         document.body.classList.add('stage-empty');
         document.body.classList.remove('stage-run');
         const _rl = document.querySelector('#runlog');
@@ -11917,6 +12020,7 @@ initDgtfAgentConfig();
   }, 900);
   setTimeout(function () { try { loadExistingTasks(); } catch (_) {} }, 1500);
   setTimeout(function () { try { startCostDashboardPoll(); } catch (_) {} }, 1200);
+  setTimeout(function () { try { loadServerAppState(); } catch (_) {} }, 1600);
   /* ★ R44：读数台**实时更新** —— 5 秒一轮，且只在「读数台」这一页可见、页面不在后台时拉。
      接口侧不用怕：`dashboard.scan()` 有**目录签名缓存**，余额自带 **15s 缓存** ⇒ 不会打爆。 */
   setInterval(() => {
