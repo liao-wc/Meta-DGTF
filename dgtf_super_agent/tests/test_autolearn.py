@@ -1,0 +1,51 @@
+# -*- coding: utf-8 -*-
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from dgtf_app import autolearn
+
+
+class TestAutoLearn(unittest.TestCase):
+    def _events(self):
+        return [
+            {"type": "status", "phase": "turn_start", "seq": 1, "idx": 0},
+            {"type": "user", "seq": 2, "idx": 0,
+             "text": "来自Meta-DGTF app 的“DSH 本对话”入口任务。\n\n检查 README 第一行"},
+            {"type": "thinking", "seq": 3, "idx": 0, "text": "先读文件"},
+            {"type": "text", "seq": 4, "idx": 0, "text": "README 第一行是 Meta-DGTF。"},
+            {"type": "status", "phase": "turn_end", "seq": 5, "idx": 0},
+        ]
+
+    def test_extract_turn(self):
+        t = autolearn.extract_completed_turn(self._events())
+        self.assertIsNotNone(t)
+        self.assertEqual(t["task"], "检查 README 第一行")
+        self.assertIn("README", t["answer"])
+
+    def test_goal_round_skipped(self):
+        ev = self._events()
+        ev[1]["text"] = "<goal_round>\nObjective: x"
+        self.assertIsNone(autolearn.extract_completed_turn(ev))
+
+    def test_learn_and_dedupe(self):
+        root = Path(tempfile.mkdtemp())
+        state = root / "state.json"
+        log = root / "learning.jsonl"
+        first = autolearn.learn("s1", self._events(), root=root,
+                                state_path=state, log_path=log)
+        self.assertTrue(first["learned"])
+        self.assertIn("quality", first)
+        second = autolearn.learn("s1", self._events(), root=root,
+                                 state_path=state, log_path=log)
+        self.assertFalse(second["learned"])
+        self.assertEqual(second["reason"], "duplicate")
+        self.assertTrue(state.exists())
+        self.assertTrue(log.exists())
+        row = json.loads(log.read_text(encoding="utf-8").splitlines()[0])
+        self.assertEqual(row["session_id"], "s1")
+
+
+if __name__ == "__main__":
+    unittest.main()

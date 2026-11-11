@@ -4698,6 +4698,21 @@ async function loadSaDshTranscript(historyLimit) {
     } catch (_) {}
     document.body.classList.remove('stage-empty');
     document.body.classList.add('stage-run');
+    // 会话结束：触发一次自学习（服务端去重，重复轮询不会重复写记忆）。
+    try {
+      if (!d.running) {
+        const _lk = String(d.session_id || '') + ':' + String(d.last_seq || '');
+        if (_lk !== window.__autolearnKey) {
+          window.__autolearnKey = _lk;
+          setTimeout(function () {
+            api('/api/dsh/autolearn', {method:'POST',
+              headers:{'Content-Type':'application/json'},
+              body: JSON.stringify({session_id: d.session_id || ''})})
+              .catch(function () {});
+          }, 800);
+        }
+      }
+    } catch (_) {}
     return;
     let html = '';
     last.forEach(function (ev) { html += saDshEventHtml(ev); });

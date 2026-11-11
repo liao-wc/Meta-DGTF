@@ -14349,6 +14349,21 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(exc)}, 400)
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 502)
+        if p == "/api/dsh/autolearn":
+            data = self._read_json() or {}
+            try:
+                _ev = _dsh_current_events_full(limit=400)
+                _sid = str(data.get("session_id") or _ev.get("session_id") or "")
+                if _ev.get("running") and not bool(data.get("force")):
+                    return self._json({"ok": True, "learned": False,
+                                       "reason": "session_running",
+                                       "session_id": _sid})
+                from autolearn import learn as _autolearn
+                _out = _autolearn(_sid, _ev.get("events") or [])
+                _out["session_id"] = _sid
+                return self._json(_out)
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/dsh/direct":
             data = self._read_json()
             task = str(data.get("task") or "").strip()
