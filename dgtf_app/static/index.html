@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.70-ux4">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.70-ux4">
-<link rel="stylesheet" href="/static/style.css?v=2.10.70-ux4">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.70-ux5">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.70-ux5">
+<link rel="stylesheet" href="/static/style.css?v=2.10.70-ux5">
 </head>
 <body class="stage-empty">
 <div id="app-live-status" style="position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9999;font-size:11px;color:var(--t3);background:rgba(20,20,24,.72);border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:4px 12px;pointer-events:none;white-space:nowrap">Super Agent 状态：载入中…</div>
@@ -474,6 +474,10 @@
           <button id="dgtf-agent-goal-edit" class="ghost" style="font-size:11px">编辑目标</button>
           <button id="dgtf-agent-goal-delete" class="ghost" style="font-size:11px">删除目标</button>
         </div>
+        <label style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--t2);margin:0 0 8px">
+          <input type="checkbox" id="dgtf-agent-dsh-take-super">
+          <span>由 DSH 接管 Super Agent</span>
+        </label>
         <div id="dgtf-agent-goal-budget" style="font-size:10.5px;color:var(--t3);margin:-4px 0 4px"></div>
         <div style="display:flex;align-items:center;gap:6px;margin:0 0 10px;font-size:10.5px;color:var(--t3)">
           <span>间隔</span><input id="dgtf-agent-goal-cd" type="number" min="1" max="1440" value="30" style="width:52px;background:transparent;border:1px solid var(--hair);color:var(--t2);border-radius:4px;padding:1px 3px">
@@ -891,6 +895,6 @@
 
 
 
-<script src="/static/app.js?v=2.10.70-ux4"></script>
+<script src="/static/app.js?v=2.10.70-ux5"></script>
 </body>
 </html>

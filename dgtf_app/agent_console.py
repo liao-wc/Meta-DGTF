@@ -58,6 +58,7 @@ DEFAULT_CONFIG = {
     "v2main_migrated": True,
     "remote_api_enabled": False,
     "dsh_takeover": False,
+    "dsh_super_agent_takeover": True,
     "quality_threshold": 50,
 }
 
@@ -179,6 +180,9 @@ def save_config(updates: dict) -> dict:
         cfg["remote_api_enabled"] = bool(updates.get("remote_api_enabled"))
     if "dsh_takeover" in updates:
         cfg["dsh_takeover"] = bool(updates.get("dsh_takeover"))
+    if "dsh_super_agent_takeover" in updates:
+        cfg["dsh_super_agent_takeover"] = bool(
+            updates.get("dsh_super_agent_takeover"))
     if "quality_threshold" in updates:
         try:
             cfg["quality_threshold"] = max(0, min(100, int(updates.get("quality_threshold") or 50)))

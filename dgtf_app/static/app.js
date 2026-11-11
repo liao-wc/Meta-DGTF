@@ -1593,6 +1593,7 @@ function fillDgtfAgentConfig() {
   const _ap = $('#dgtf-agent-advanced-params'); if (_ap) _ap.checked = dgtfAgentCfg.advanced_params_bridge !== false;
   const _aa = $('#dgtf-agent-advanced-auto'); if (_aa) _aa.checked = dgtfAgentCfg.advanced_auto !== false;
   const _re = $('#dgtf-agent-remote-enabled'); if (_re) _re.checked = !!dgtfAgentCfg.remote_api_enabled;
+  const _dst = $('#dgtf-agent-dsh-take-super'); if (_dst) _dst.checked = dgtfAgentCfg.dsh_super_agent_takeover !== false;
   set('#dgtf-agent-quality-threshold', dgtfAgentCfg.quality_threshold || 50);
   set('#dgtf-agent-permission', dgtfAgentCfg.permission || 'workspace-write');
   set('#dgtf-agent-max-steps', dgtfAgentCfg.max_steps || 8);
@@ -4349,9 +4350,36 @@ async function startGoalInput(raw) {
   }
 }
 
+async function startDshSuperAgentTakeover(question) {
+  const body = $('#runlog-body');
+  if (body) {
+    body.innerHTML = '<div class="rl-lane rl-boot"><div class="rl-lane-head">DSH 接管 Super Agent</div>'
+      + '<div class="rl-line"><span class="rl-txt">任务已交给 DSH 本对话执行。</span></div></div>';
+    body.dataset.html = body.innerHTML;
+  }
+  try {
+    const r = await api('/api/dsh/direct', {method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({task: '来自 Super Agent（由 DSH 接管）：' + question,
+                            mode:'queue'})});
+    if (!r || !r.ok) throw new Error((r && r.error) || 'DSH 接管失败');
+    if (typeof agentLogAction === 'function') {
+      agentLogAction('DSH接管Super Agent', question.slice(0,80), true);
+    }
+    if (typeof toggleDshMode === 'function') toggleDshMode(true);
+    if (typeof openDshCurrentLiveView === 'function') openDshCurrentLiveView();
+  } catch (e) {
+    if (body) body.innerHTML = '<div class="rl-lane rl-boot"><div class="rl-lane-head">DSH 接管失败</div>'
+      + '<div class="rl-line"><span class="rl-txt">' + esc(e.message || String(e)) + '</span></div></div>';
+  }
+}
+
 async function startDgtfAgentRun(question) {
   question = String(question || '').trim();
   if (!question) { alert('请先输入问题'); return; }
+  if (dgtfAgentCfg && dgtfAgentCfg.dsh_super_agent_takeover !== false) {
+    return startDshSuperAgentTakeover(question);
+  }
   if (/让\s*DSH|由\s*DSH|DSH\s*执行|交给\s*DSH/i.test(question)) {
     return startSuperAgentDshDelegation(question);
   }
@@ -10573,6 +10601,12 @@ initDgtfAgentConfig();
   setInterval(refreshHotTopics, 30000);
   startPlaceholderRotation();        // ★ 首屏提示语/热门问题每 10s 交替
   $('#run-btn').addEventListener('click', onRunBtn);
+  const _dstb = $('#dgtf-agent-dsh-take-super');
+  if (_dstb) _dstb.addEventListener('change', function () {
+    dgtfAgentCfg.dsh_super_agent_takeover = !!_dstb.checked;
+    api('/api/agent/config', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({dsh_super_agent_takeover: !!_dstb.checked})}).catch(function(){});
+  });
   [['#goal-bar-toggle', toggleGoalBar], ['#goal-bar-edit', editGoalBar],
    ['#goal-bar-delete', deleteGoalBar],
    ['#dgtf-agent-goal-toggle', toggleGoalBar],
