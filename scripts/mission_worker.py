@@ -494,6 +494,31 @@ def main():
             except Exception as _exc_vc:
                 add_step(ROOT, mid, "version_check", "error", str(_exc_vc)[:200])
 
+
+        # 目录列举：本地确定性，零模型。
+        _lm = re.search(r"(?:列出|查看|显示)\s*(.{0,40}?)\s*(?:目录|文件夹|文件列表)", str(row.get("goal") or ""))
+        if _lm:
+            try:
+                _rel = (_lm.group(1) or "").strip().strip("的 ")
+                if not _rel or _rel in ("当前", "当前目录", "本目录"):
+                    _base = ROOT
+                else:
+                    _base = Path(_rel)
+                    if not _base.is_absolute():
+                        _base = ROOT / _rel
+                if _base.exists() and _base.is_dir():
+                    _items = sorted(_base.iterdir(),
+                                    key=lambda p: (not p.is_dir(), p.name.lower()))
+                    _lines = ["目录：%s" % _base, "共 %d 项：" % len(_items)]
+                    for _it in _items[:40]:
+                        _lines.append(("  [D] " if _it.is_dir() else "  [F] ") + _it.name)
+                    _txt = "\n".join(_lines)
+                    add_step(ROOT, mid, "dir_lister", "done", _txt[:180])
+                    finish(ROOT, mid, "done", result=_txt[:6000])
+                    continue
+            except Exception as _exc_dir:
+                add_step(ROOT, mid, "dir_lister", "error", str(_exc_dir)[:200])
+
         # 简单算术任务：本地确定性求解，零模型调用，避免路由/模型波动导致失败。
         _am = re.search(r"计算\s*(-?\d+)\s*([+\-*/])\s*(-?\d+)", str(row.get("goal") or ""))
         if _am:
