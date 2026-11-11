@@ -107,6 +107,19 @@ def summary(root):
         elif c["avg_attempts"] > 1.8:
             hints.append("category=%s avg_attempts=%.1f：建议优化阶段拆分"
                          % (name, c["avg_attempts"]))
+    errs = {}
+    for r in (data.get("runs") or [])[-200:]:
+        if str(r.get("status")) != "failed":
+            continue
+        err = str(r.get("error") or "unknown")
+        key = err.split(":", 1)[0][:80]
+        errs[key] = errs.get(key, 0) + 1
+    proposals = []
+    for key, n in sorted(errs.items(), key=lambda kv: kv[1], reverse=True)[:5]:
+        if n >= 2:
+            proposals.append(
+                "重复失败模式 %s（%d 次）：建议增加验收/重试，或检查执行器"
+                % (key, n))
     return {"ok": True, "updated": data.get("updated") or 0,
             "categories": cats, "runs": (data.get("runs") or [])[-20:],
-            "hints": hints[-8:]}
+            "hints": hints[-8:], "proposals": proposals[-8:]}

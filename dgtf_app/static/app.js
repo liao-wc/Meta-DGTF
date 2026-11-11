@@ -1755,9 +1755,13 @@ async function loadDgtfAgentLearning() {
     });
     const hints = (r.hints || []).map(h => '<div style="color:var(--t3)">'
       + esc(h) + '</div>');
+    const props = (r.proposals || []).map(h => '<div style="color:var(--warn,#d99)">'
+      + esc(h) + '</div>');
     box.innerHTML = (lines.join('') || '暂无学习数据')
       + (hints.length ? '<hr style="border-color:rgba(255,255,255,.08)">'
-          + hints.join('') : '');
+          + hints.join('') : '')
+      + (props.length ? '<hr style="border-color:rgba(255,255,255,.08)">'
+          + props.join('') : '');
   } catch (e) { box.textContent = '读取失败：' + e.message; }
 }
 
