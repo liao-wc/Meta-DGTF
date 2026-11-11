@@ -11504,7 +11504,8 @@ async function resumeDshCurrentConversation(cid) {
 async function submitDshCurrentTask(task, mode) {
   if (dshConversation) { dshConversation = null; dshConversationId = null; }
   stopDshConvPoll();
-  const r = await api('/api/dsh/current', {method:'POST',
+  /* 单执行链：DSH 本对话与 Super Agent 入口都走治理层。 */
+  const r = await api('/api/dsh/governed', {method:'POST',
     headers:{'Content-Type':'application/json'},
     body: JSON.stringify({task: task, mode: mode === 'steer' ? 'steer' : 'queue'})});
   if (!r || !r.ok) throw new Error((r && r.error) || '提交失败');
