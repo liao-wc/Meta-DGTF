@@ -103,10 +103,25 @@ def main():
                        current_step=_idx + 1, error="",
                        heartbeat=time.time(), owner_pid=os.getpid())
             if done and not last_err:
-                add_step(ROOT, mid, "verify", "done",
-                         "all %d stage(s) completed" % len(done))
-                finish(ROOT, mid, "done",
-                       result="\n\n".join(done)[:12000])
+                _result = "\n\n".join(done)[:12000]
+                _must = [str(x) for x in
+                         ((row.get("config") or {}).get("require_terms") or [])]
+                _missing = [x for x in _must if x not in _result]
+                if _missing:
+                    add_step(ROOT, mid, "verify", "error",
+                             "missing: " + ",".join(_missing[:10]))
+                    if int(row.get("attempts") or 0) < int(row.get("max_attempts") or 3):
+                        update(ROOT, mid, status="queued", progress=[],
+                               current_step=0,
+                               error="verify_missing:" + ",".join(_missing[:10]))
+                    else:
+                        finish(ROOT, mid, "failed",
+                               result=_result,
+                               error="verify_missing:" + ",".join(_missing[:10]))
+                else:
+                    add_step(ROOT, mid, "verify", "done",
+                             "all %d stage(s) completed" % len(done))
+                    finish(ROOT, mid, "done", result=_result)
             else:
                 if int(row.get("attempts") or 0) < int(row.get("max_attempts") or 3):
                     update(ROOT, mid, status="queued",

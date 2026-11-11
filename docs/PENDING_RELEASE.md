@@ -9,6 +9,8 @@
 - 失败重试跳过已完成阶段
 - 最终 verify 阶段
 - 多阶段结果合并
+- 最终验收器（require_terms）
+- 验收失败自动重跑
 - mission owner_pid/heartbeat
 - Worker 死亡后自动重新领取
 - 已完成阶段跨重试/跨进程跳过
