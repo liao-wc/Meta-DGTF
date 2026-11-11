@@ -11327,6 +11327,17 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": True, "mode": _m})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        _m_act = re.match(r"^/api/agent/improvement_actions/([^/]+)/resolve$", p)
+        if _m_act:
+            try:
+                from dgtf_super_agent.src.proposals import resolve_action as _act_res
+                _root = Path(__file__).resolve().parent.parent
+                _res = _act_res(_root, unquote(_m_act.group(1)))
+                return self._json(_res if _res.get("ok") else
+                                  {"ok": False, "error": "action_not_found"},
+                                  200 if _res.get("ok") else 404)
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         _m_prop = re.match(r"^/api/agent/proposals/([^/]+)/resolve$", p)
         if _m_prop:
             try:

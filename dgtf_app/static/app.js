@@ -1782,10 +1782,22 @@ async function loadDgtfAgentActions() {
     const r = await api('/api/agent/improvement_actions');
     if (!r || !r.ok) { box.textContent = '改进动作不可用'; return; }
     const rows = (r.actions || []).slice(-8).map(x =>
-      '<div style="padding:2px 0">· ' + esc(String(x.action || '').slice(0, 220))
+      '<div style="padding:2px 0">· ' + esc(String(x.status || 'open')) + ' · '
+      + esc(String(x.action || '').slice(0, 220))
+      + (x.status === 'open' ? ' <button class="ghost" onclick="resolveDgtfAction(\''
+          + esc(x.id) + '\')">完成</button>' : '')
       + '</div>');
     box.innerHTML = '改进动作：' + (r.n || 0) + (rows.join('') || '');
   } catch (e) { box.textContent = '读取失败：' + e.message; }
+}
+
+async function resolveDgtfAction(id) {
+  try {
+    const r = await api('/api/agent/improvement_actions/' + encodeURIComponent(id)
+      + '/resolve', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+    if (!r || !r.ok) { alert('更新失败：' + ((r && r.error) || 'unknown')); return; }
+    await loadDgtfAgentActions();
+  } catch (e) { alert('更新失败：' + e.message); }
 }
 
 async function runDgtfAgentSelfImprove() {

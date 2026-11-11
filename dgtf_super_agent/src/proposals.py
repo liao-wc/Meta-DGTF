@@ -180,6 +180,27 @@ def list_actions(root, limit=30):
     return {"ok": True, "n": len(rows), "actions": rows[-max(1, int(limit or 30)):]}
 
 
+def resolve_action(root, action_id, status="done"):
+    p = _actions_path(root)
+    rows = []
+    hit = None
+    if p.is_file():
+        for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+            try:
+                row = json.loads(line)
+            except Exception:
+                continue
+            if str(row.get("id")) == str(action_id):
+                row["status"] = str(status or "done")
+                row["resolved_at"] = time.time()
+                hit = row
+            rows.append(row)
+    if hit:
+        p.write_text("".join(json.dumps(x, ensure_ascii=False) + chr(10)
+                             for x in rows), encoding="utf-8")
+    return {"ok": bool(hit), "action": hit}
+
+
 def ensure_actions(root):
     existing = list_actions(root, 500).get("actions") or []
     seen = {str(x.get("proposal_id")) for x in existing}
