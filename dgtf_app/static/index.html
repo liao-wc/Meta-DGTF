@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.17-ux4">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.17-ux4">
-<link rel="stylesheet" href="/static/style.css?v=2.11.17-ux4">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.18-release">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.18-release">
+<link rel="stylesheet" href="/static/style.css?v=2.11.18-release">
 </head>
 <body class="stage-empty">
 <script>try{var _tm=localStorage.getItem('dgtf_theme')||'native';var _ths='dark';if(_tm==='light')_ths='light';else if(_tm==='dark')_ths='dark';else if(_tm==='system')_ths=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches)?'light':'native';else _ths='native';document.documentElement.dataset.theme=_ths;}catch(e){}</script>
@@ -400,8 +400,8 @@
         <button class="pill on" data-agent-tab="0">任务队列</button>
         <button class="pill" data-agent-tab="1">消费者结果</button>
         <button class="pill" data-agent-tab="2">技术知识</button>
-        <button class="pill" data-agent-tab="3">Super Agent 会话库</button>
-        <button class="pill" data-agent-tab="4">Super Agent 产物库</button>
+        <button class="pill" data-agent-tab="3">Super Agent 会话</button>
+        <button class="pill" data-agent-tab="4">Super Agent 产物</button>
         <button class="pill" data-agent-tab="5">修复提案</button>
         <button class="pill" data-agent-tab="6">最近运行</button>
         <button class="pill" data-agent-tab="7">V2 调度</button>
@@ -427,11 +427,11 @@
           <div id="agent-knowledge" class="agent-list"></div>
         </div>
         <div class="agent-sec">
-          <div class="agent-sec-h">DSH Agent 会话 <span class="chip" id="agent-dsh-n">0</span><span class="muted lib-stamp" id="agent-dsh-stamp">未刷新</span></div>
+          <div class="agent-sec-h">Super Agent 会话 <span class="chip" id="agent-dsh-n">0</span><span class="muted lib-stamp" id="agent-dsh-stamp">未刷新</span></div>
           <div id="agent-dsh" class="agent-list"></div>
         </div>
         <div class="agent-sec">
-          <div class="agent-sec-h">Super Agent 产物库 <span class="chip" id="agent-dsh-art-n">0</span><span class="muted lib-stamp" id="agent-dsh-art-stamp">未刷新</span></div>
+          <div class="agent-sec-h">Super Agent 产物 <span class="chip" id="agent-dsh-art-n">0</span><span class="muted lib-stamp" id="agent-dsh-art-stamp">未刷新</span></div>
           <div id="agent-dsh-art" class="agent-list"></div>
         </div>
         <div class="agent-sec">
@@ -929,6 +929,6 @@
 
 
 
-<script src="/static/app.js?v=2.11.17-ux4"></script>
+<script src="/static/app.js?v=2.11.18-release"></script>
 </body>
 </html>

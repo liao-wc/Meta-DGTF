@@ -5472,7 +5472,7 @@ function renderDshConversationView() {
   const _meta = document.querySelector('#rl-meta');
   if (_meta) _meta.textContent = '';
   const q = document.querySelector('#rl-question');
-  if (q) q.textContent = 'DSH Agent 会话 · ' + (c.id || '');
+  if (q) q.textContent = 'Super Agent 会话 · ' + (c.id || '');
   const f = document.querySelector('#rl-files');
   if (f) f.innerHTML = '';
   let inner = '<div class="rl-lane rl-boot"><div class="rl-lane-head">DeepSeek Harness Agent · ' + esc(c.id || '') + '</div>';
@@ -6337,7 +6337,7 @@ function renderHistory(tasks, hist) {
     const when = x.ts ? new Date(x.ts * 1000).toLocaleString('zh-CN',
       { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }) : '';
     return '<div class="hist" data-dsh-session="' + esc(x.id || '') + '">'
-      + '<div class="q"><span class="q-t">' + esc(x.task || 'DSH Agent 会话') + '</span>'
+      + '<div class="q"><span class="q-t">' + esc(x.task || 'Super Agent 会话') + '</span>'
       + (when ? '<span class="q-r">' + esc(when) + '</span>' : '') + '</div>'
       + '<div class="m"><span class="st done">DSH</span>'
       + '<span class="tag">' + (x.auto_repair ? '自动修复' : 'Agent') + '</span>'
@@ -8772,6 +8772,8 @@ let agentResults = [];
 let agentKnowledge = [];
 let agentHotTopics = [];
 let agentDsh = [];
+let agentSaSessions = [];
+let agentSaOutputs = [];
 let agentDshArt = [];
 let agentProps = [];
 let agentPropSummary = null;
@@ -9047,11 +9049,32 @@ function agentRenderRun() {
 function agentRenderDsh() {
   const box = document.querySelector('#agent-dsh');
   const n = document.querySelector('#agent-dsh-n');
-  if (n) n.textContent = String(agentDsh.length);
+  const rows = [];
+  (agentSaSessions || []).forEach(function (x) {
+    rows.push({ kind: 'sa', x: x,
+                ts: Number(x.updated_at || 0) });
+  });
+  (agentDsh || []).forEach(function (x) {
+    rows.push({ kind: 'dsh', x: x,
+                ts: Number(x.updated_at || x.created_at || 0) });
+  });
+  rows.sort(function (a, b) { return b.ts - a.ts; });
+  if (n) n.textContent = String(rows.length);
   if (!box) return;
-  if (!agentDsh.length) { box.innerHTML = agentEmpty('还没有 DSH Agent 会话。'); return; }
-  box.innerHTML = _activeFirst(agentDsh, x => !!x.running, x => _agentTs({ts: x.updated_at || x.created_at})).map(function (x) {
-    const when = fmtTs(x.updated_at || x.created_at);
+  if (!rows.length) { box.innerHTML = agentEmpty('还没有 Super Agent 会话。'); return; }
+  box.innerHTML = rows.map(function (it) {
+    const x = it.x || {};
+    const when = fmtTs(it.ts || x.updated_at || x.created_at);
+    if (it.kind === 'sa') {
+      return '<div class="agent-item agent-dsh-item" data-sa-session="' + esc(x.id || '') + '">'
+        + '<div class="agent-row"><span class="chip">Super Agent</span>'
+        + '<span class="chip">历史会话</span>'
+        + '<span class="agent-t">' + esc(x.last_task || x.id) + '</span></div>'
+        + '<div class="agent-meta"><span>' + esc(x.id || '') + '</span>'
+        + (when ? '<span>更新 ' + esc(when) + '</span>' : '<span>时间未知</span>')
+        + '<span>' + esc(String(x.n || 0)) + ' 轮</span></div>'
+        + '<div class="agent-q">点此查看历史会话</div></div>';
+    }
     const st = String(x.last_status || '');
     const label = x.running ? '运行中' :
       ((x.stale || st === 'interrupted' || st === 'canceled') ? '中断' :
@@ -9074,10 +9097,31 @@ function agentRenderDsh() {
 function agentRenderDshArt() {
   const box = document.querySelector('#agent-dsh-art');
   const n = document.querySelector('#agent-dsh-art-n');
-  if (n) n.textContent = String(agentDshArt.length);
+  const rows = [];
+  (agentDshArt || []).forEach(function (x) {
+    rows.push({ kind: 'dsh-art', x: x, ts: _agentTs(x) });
+  });
+  (agentSaOutputs || []).forEach(function (x) {
+    rows.push({ kind: 'output', x: x, ts: _agentTs(x) });
+  });
+  rows.sort(function (a, b) { return b.ts - a.ts; });
+  if (n) n.textContent = String(rows.length);
   if (!box) return;
-  if (!agentDshArt.length) { box.innerHTML = agentEmpty('还没有 Super Agent 产物。'); return; }
-  box.innerHTML = _activeFirst(agentDshArt, null, _agentTs).map(function (x) {
+  if (!rows.length) { box.innerHTML = agentEmpty('还没有 Super Agent 产物。'); return; }
+  box.innerHTML = rows.map(function (it) {
+    const x = it.x || {};
+    if (it.kind === 'output') {
+      const when = fmtTs(it.ts);
+      return '<div class="item agent-dsh-art-item" data-name="' + esc(x.name || '') + '">'
+        + '<div class="agent-row"><span class="chip">历史产物</span>'
+        + '<span class="chip">' + esc(x.kind || 'md') + '</span>'
+        + '<span class="agent-t">' + esc(x.title || x.name) + '</span></div>'
+        + '<div class="agent-meta"><span>' + esc(String(x.name || '').slice(0, 48)) + '</span>'
+        + (when ? '<span>生成 ' + esc(when) + '</span>' : '')
+        + '<span>' + esc(String(x.size || 0)) + ' B</span>'
+        + (x.layer ? '<span>层 ' + esc(x.layer) + '</span>' : '')
+        + '</div></div>';
+    }
     const when = fmtTs(x.ts);
     const st = x.running ? '运行中' : (x.ok === true ? '完成' : (x.ok === false ? '失败' : '产物'));
     return '<div class="agent-item agent-dsh-art-item" data-dsh-art="' + esc(x.id || '') + '">'
@@ -9650,10 +9694,14 @@ function _activeFirst(items, isActive, tsFn) {
 async function refreshAgentDshLive() {
   if (!document.querySelector('#view-agent.active')) return;
   try {
-    const r = await api('/api/dsh/chats');
+    const [r, s] = await Promise.all([
+      api('/api/dsh/chats').catch(function () { return {}; }),
+      api('/api/agent/sessions').catch(function () { return {}; })
+    ]);
     agentDsh = (r && r.chats) || [];
+    agentSaSessions = (s && s.sessions) || [];
     agentRenderDsh();
-    setLibStamp('dsh', agentDsh.length, '');
+    setLibStamp('dsh', agentDsh.length + agentSaSessions.length, '');
   } catch (_) {}
 }
 
@@ -9791,8 +9839,8 @@ async function loadAgent() {
     _lib('/api/agent/tasks', '任务队列', { tasks: [] }),
     _lib('/api/agent/results', '消费者结果', { results: [] }),
     _lib('/api/agent/knowledge', '知识库', { items: [] }),
-    _lib('/api/dsh/chats', 'Super Agent 会话库', { chats: [] }),
-    _lib('/api/dsh/artifacts', 'Super Agent 产物库', { artifacts: [] }),
+    _lib('/api/dsh/chats', 'Super Agent 会话', { chats: [] }),
+    _lib('/api/dsh/artifacts', 'Super Agent 产物', { artifacts: [] }),
     _lib('/api/dsh/proposals', '修复提案', { proposals: [] }),
     api('/api/agent/autopilot').catch(e => ({ enabled: false, error: e.message })),
     api('/api/schedule/v2').catch(e => ({ n: 0, error: e.message })),
@@ -9822,6 +9870,10 @@ async function loadAgent() {
   agentLLM = llm || null;
   const hot = await _lib('/api/agent/hot-topics', '热门话题库', { items: [] });
   agentHotTopics = (hot && hot.items) || [];
+  const _sass = await _lib('/api/agent/sessions', 'Super Agent 会话', { sessions: [] });
+  agentSaSessions = (_sass && _sass.sessions) || [];
+  const _outs = await _lib('/api/outputs?limit=40', 'Super Agent 产物', { items: [] });
+  agentSaOutputs = (_outs && _outs.items) || [];
   const sp = await _lib('/api/schedule/policy', 'V2 策略', {});
   const _pol = (sp && sp.policy) || {};
   agentSchedulePolicy = _pol || null;
@@ -9869,12 +9921,16 @@ async function refreshDshLibraries() {
     await loadDshGuard();
     // 触发当前 DSH 会话归档/产物同步（不显示在 Agent 面板）。
     await api('/api/dsh/current/messages?limit=1').catch(function () {});
-    const [ds, da] = await Promise.all([
+    const [ds, da, ss, outs] = await Promise.all([
       api('/api/dsh/chats').catch(function () { return {}; }),
-      api('/api/dsh/artifacts').catch(function () { return {}; })
+      api('/api/dsh/artifacts').catch(function () { return {}; }),
+      api('/api/agent/sessions').catch(function () { return {}; }),
+      api('/api/outputs?limit=40').catch(function () { return {}; })
     ]);
     agentDsh = (ds && ds.chats) || [];
     agentDshArt = (da && da.artifacts) || [];
+    agentSaSessions = (ss && ss.sessions) || [];
+    agentSaOutputs = (outs && outs.items) || [];
     agentRenderDsh();
     agentRenderDshArt();
     updateAgentLibStamps(false);
@@ -9970,7 +10026,7 @@ async function analyzeProposalInDsh(prop, mode) {
     : '请分析下面这条修复提案：涉及文件、风险、可否自动修复、建议的执行步骤。只分析，不要修改文件；最后由用户/工作台确认。\n\n')
     + '提案 ID：' + String(prop.id || '') + '\n标题：' + task + '\n方案：\n' + plan;
   showAutoDsh((isSplit ? '提案拆分分析 · ' : '提案分析 · ') + String(prop.id || ''), [
-    {type:'text', text:'进入 DSH Agent 会话进行只读分析；确认前不会修改文件。'},
+    {type:'text', text:'进入 Super Agent 会话进行只读分析；确认前不会修改文件。'},
     {type:'text', text:'提案：' + task}
   ], 'running');
   setRunBtn('stop');
@@ -11232,6 +11288,19 @@ initDgtfAgentConfig();
     }
     const _dchat = e.target.closest('[data-dsh-chat]');
     if (_dchat) { e.preventDefault(); resumeDshChat(_dchat.dataset.dshChat).catch(function(){}); return; }
+    const _sachat = e.target.closest('[data-sa-session]');
+    if (_sachat) {
+      e.preventDefault();
+      const _sid = _sachat.dataset.saSession;
+      try {
+        openSheet('view-agent-config');
+        loadDgtfAgentConfig(true).then(function (c) {
+          fillDgtfAgentConfig(c);
+          setTimeout(function () { loadDgtfAgentTrace(_sid); }, 350);
+        }).catch(function () {});
+      } catch (err) {}
+      return;
+    }
     const open = e.target.closest('[data-open]');
     if (open) { e.preventDefault(); openDetail(open.dataset.open); return; }
     const arc = e.target.closest('[data-archive]');
