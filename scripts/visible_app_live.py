@@ -53,6 +53,9 @@ try:
                       ("proposals", "dgtf-agent-proposals-list")):
         txt = d.find_element(By.ID, box).text.strip()
         mark(name, bool(txt), txt[:200])
+        if name == "sa_eml":
+            mark("sa_eml_metric_split",
+                 ("active 一致" in txt and "shadow 观察" in txt), txt[:200])
 
     # highlight the learning panels so the user can see the live test
     d.execute_script("""
@@ -68,7 +71,7 @@ try:
     # submit a live mission through the real UI
     d.execute_script("""
       const g=document.querySelector('#dgtf-agent-mission-goal');
-      if(g) g.value='计算300+300';
+      if(g) g.value='计算400+400';
       const b=document.querySelector('#dgtf-agent-mission-run');
       if(b) b.click();
     """)
@@ -78,9 +81,9 @@ try:
     while time.time() < deadline:
         time.sleep(2)
         last = d.find_element(By.ID, "dgtf-agent-mission-list").text
-        if "300 + 300 = 600" in last and "done" in last:
+        if "400 + 400 = 800" in last and "done" in last:
             break
-    mark("ui_mission", ("300 + 300 = 600" in last), last[:500])
+    mark("ui_mission", ("400 + 400 = 800" in last), last[:500])
 
     try:
         d.execute_script(

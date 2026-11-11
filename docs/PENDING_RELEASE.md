@@ -22,3 +22,4 @@
 - 可见 Edge 实机验收（8765）
 - 任务列表自动轮询刷新
 - SA EML active/shadow 一致性口径分离
+- 可见实机验收更新（active/shadow 指标）
