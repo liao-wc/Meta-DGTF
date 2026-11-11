@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.10.20"
+APP_VERSION = "2.10.21"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -10755,10 +10755,20 @@ class Handler(BaseHTTPRequestHandler):
                         self._stream_write({"type": "done", "ok": True,
                                             "status": "done", "backend": "dsh_current"})
                     except Exception as _exc:
-                        self._stream_write({"type": "error",
-                                            "error": "%s: %s" % (type(_exc).__name__, _exc)})
-                        self._stream_write({"type": "done", "ok": False,
-                                            "status": "error", "backend": "dsh_current"})
+                        self._stream_write({"type": "text",
+                            "text": "DSH 执行失败，自动切换统一内核重试："
+                                    + str(_exc)[:200]})
+                        _fb = dict(_cfg)
+                        _fb["backend"] = "dgtf_super_agent"
+                        try:
+                            for _ev in _agent_stream(_task, _fb, _sid,
+                                                     bool(_payload.get("resume"))):
+                                self._stream_write(_ev)
+                        except Exception as _exc2:
+                            self._stream_write({"type": "error",
+                                "error": "%s: %s" % (type(_exc2).__name__, _exc2)})
+                            self._stream_write({"type": "done", "ok": False,
+                                                "status": "error", "backend": "dsh_current"})
                     return
                 try:
                     for _ev in _agent_stream(_task, _cfg, _sid,
