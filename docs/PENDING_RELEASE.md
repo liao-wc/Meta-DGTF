@@ -88,3 +88,4 @@
 - Super Agent 目标执行会话内嵌 DSH 执行器最近消息
 - queue worker 也使用源码版本 sidecar，代码变更后自动替换
 - App 2.10.71：DSH 内嵌架构、代码门 UI、worker 热替换、active 路由修复
+- 首屏只保留 Super Agent 模式；DSH 会话/产物库改名为 Super Agent 会话库/产物库

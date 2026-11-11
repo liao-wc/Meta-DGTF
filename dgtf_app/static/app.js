@@ -5540,7 +5540,7 @@ async function openDshArtifact(id) {
   const title = document.querySelector('#detail-title');
   const body = document.querySelector('#detail-body');
   if (!det || !body) return;
-  if (title) title.textContent = 'DSH 产物 · ' + id;
+  if (title) title.textContent = 'Super Agent 产物 · ' + id;
   setDetailMeta(r.running ? ('运行中 · 更新 ' + (fmtTs(r.ts) || ''))
     : (r.ts ? ('生成时间 ' + (fmtTs(r.ts) || '未知')) : '生成时间未知'));
   const files = Array.isArray(r.files) ? r.files : [];
@@ -8885,7 +8885,7 @@ function agentRenderDshArt() {
   const n = document.querySelector('#agent-dsh-art-n');
   if (n) n.textContent = String(agentDshArt.length);
   if (!box) return;
-  if (!agentDshArt.length) { box.innerHTML = agentEmpty('还没有 DSH 产物。'); return; }
+  if (!agentDshArt.length) { box.innerHTML = agentEmpty('还没有 Super Agent 产物。'); return; }
   box.innerHTML = _activeFirst(agentDshArt, null, _agentTs).map(function (x) {
     const when = fmtTs(x.ts);
     const st = x.running ? '运行中' : (x.ok === true ? '完成' : (x.ok === false ? '失败' : '产物'));
@@ -9561,10 +9561,10 @@ async function refreshAgentAll() {
       loadWeb(), loadChats(), loadExistingTasks()
     ];
     await Promise.allSettled(jobs);
-    if (msg) msg.textContent = '已刷新 Agent 面板全部库：队列/结果/知识/热点/DSH会话/DSH产物/提案/运行/V2/审计/资料库/联网库/最近跑过';
+    if (msg) msg.textContent = '已刷新 Agent 面板全部库：队列/结果/知识/热点/Super Agent会话/Super Agent产物/提案/运行/V2/审计/资料库/联网库/最近跑过';
     updateAgentLibStamps(false);
     if (typeof showDgtfAgentOverview === 'function') showDgtfAgentOverview();
-    agentLogAction('刷新全部库', '队列/结果/知识/DSH会话/产物/提案/资料库/联网库', true);
+    agentLogAction('刷新全部库', '队列/结果/知识/Super Agent会话/产物/提案/资料库/联网库', true);
   } catch (e) {
     if (msg) msg.textContent = '刷新失败：' + e.message;
     agentLogAction('刷新全部库', '失败：' + e.message, false);
@@ -9600,8 +9600,8 @@ async function loadAgent() {
     _lib('/api/agent/tasks', '任务队列', { tasks: [] }),
     _lib('/api/agent/results', '消费者结果', { results: [] }),
     _lib('/api/agent/knowledge', '知识库', { items: [] }),
-    _lib('/api/dsh/chats', 'DSH 会话', { chats: [] }),
-    _lib('/api/dsh/artifacts', 'DSH 产物', { artifacts: [] }),
+    _lib('/api/dsh/chats', 'Super Agent 会话库', { chats: [] }),
+    _lib('/api/dsh/artifacts', 'Super Agent 产物库', { artifacts: [] }),
     _lib('/api/dsh/proposals', '修复提案', { proposals: [] }),
     api('/api/agent/autopilot').catch(e => ({ enabled: false, error: e.message })),
     api('/api/schedule/v2').catch(e => ({ n: 0, error: e.message })),

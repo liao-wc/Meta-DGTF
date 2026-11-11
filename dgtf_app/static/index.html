@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.71-release">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.71-release">
-<link rel="stylesheet" href="/static/style.css?v=2.10.71-release">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.71-ux2">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.10.71-ux2">
+<link rel="stylesheet" href="/static/style.css?v=2.10.71-ux2">
 </head>
 <body class="stage-empty">
 <div id="app-live-status" style="position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9999;font-size:11px;color:var(--t3);background:rgba(20,20,24,.72);border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:4px 12px;pointer-events:none;white-space:nowrap">Super Agent 状态：载入中…</div>
@@ -329,7 +329,7 @@
          入口在侧边栏，与其它页面一致。 -->
     <section id="view-agent" class="panel sheet-page">
       <div class="searchbar tight agent-toolbar">
-        <button id="agent-refresh" class="ghost" data-tip="刷新 Agent 面板全部库：队列/结果/知识/DSH会话/DSH产物/提案/运行/V2/审计/资料库/联网库">刷新全部库</button>
+        <button id="agent-refresh" class="ghost" data-tip="刷新 Agent 面板全部库：队列/结果/知识/Super Agent会话/Super Agent产物/提案/运行/V2/审计/资料库/联网库">刷新全部库</button>
         <button id="dsh-config-btn" class="ghost" data-tip="DSH 功能配置：模型 / 推理强度 / 联网 / 权限 / Super Agent 守护巡检间隔，与 Harness 对话框配置项对应">DSH 配置</button>
         <button id="dgtf-agent-config-btn" class="ghost" data-tip="Super Agent 配置：dry/v2main、权限、步数、会话、token/墙钟上限；在输入框旁按钮运行，结果直接展开在对话页">Super Agent 配置</button>
         <button id="agent-auto" class="ghost" data-tip="交由当前 DeepSeek Harness 对话执行：自动流程闭环 + 安全提案自动修复（Agent 面板不再提供输入框）">DSH 接管：闭环 + 修复</button>
@@ -386,8 +386,8 @@
         <button class="pill on" data-agent-tab="0">任务队列</button>
         <button class="pill" data-agent-tab="1">消费者结果</button>
         <button class="pill" data-agent-tab="2">技术知识</button>
-        <button class="pill" data-agent-tab="3">DSH 会话</button>
-        <button class="pill" data-agent-tab="4">DSH 产物</button>
+        <button class="pill" data-agent-tab="3">Super Agent 会话库</button>
+        <button class="pill" data-agent-tab="4">Super Agent 产物库</button>
         <button class="pill" data-agent-tab="5">修复提案</button>
         <button class="pill" data-agent-tab="6">最近运行</button>
         <button class="pill" data-agent-tab="7">V2 调度</button>
@@ -417,7 +417,7 @@
           <div id="agent-dsh" class="agent-list"></div>
         </div>
         <div class="agent-sec">
-          <div class="agent-sec-h">DSH 产物库 <span class="chip" id="agent-dsh-art-n">0</span><span class="muted lib-stamp" id="agent-dsh-art-stamp">未刷新</span></div>
+          <div class="agent-sec-h">Super Agent 产物库 <span class="chip" id="agent-dsh-art-n">0</span><span class="muted lib-stamp" id="agent-dsh-art-stamp">未刷新</span></div>
           <div id="agent-dsh-art" class="agent-list"></div>
         </div>
         <div class="agent-sec">
@@ -796,12 +796,6 @@
         <span class="p-name">演练模式</span>
       </label>
 
-      <button type="button" class="pill dsh-pill" id="pill-dsh" data-tip="连接 DeepSeek Harness 当前对话：首屏输入直接进入本对话，可读写项目文件并实时同步对话内容">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
-        </svg>
-        <span class="p-name">DSH Agent</span>
-      </button>
       <button type="button" class="pill" id="pill-dgtf-agent" data-tip="先点选 Super Agent，再输入任务并发送；四子 Agent + 总控过程直接展开在对话页内">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M12 4l7 4v8l-7 4-7-4V8l7-4zM12 4v16M5 8l14 8M19 8L5 16" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
@@ -915,6 +909,6 @@
 
 
 
-<script src="/static/app.js?v=2.10.71-release"></script>
+<script src="/static/app.js?v=2.10.71-ux2"></script>
 </body>
 </html>
