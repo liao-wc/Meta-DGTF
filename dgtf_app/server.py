@@ -9509,15 +9509,16 @@ def _goal_execute_once(force=False):
         rec["rounds"] = _round_no
         rec["day_rounds"] = int(rec.get("day_rounds") or 0) + 1
         rec["runs"] = int(rec.get("runs") or 0) + 1
-        _in_est = max(1, len(_goal_text) // 3)
-        _out_est = 800
-        rec["calls"] = int(rec.get("calls") or 0) + 1
-        rec["est_input_tokens"] = int(rec.get("est_input_tokens") or 0) + _in_est
-        rec["est_output_tokens"] = int(rec.get("est_output_tokens") or 0) + _out_est
-        _price = float(rec.get("price_cny_per_m") or 2.0)
-        rec["est_cost_cny"] = round(
-            (int(rec.get("est_input_tokens") or 0)
-             + int(rec.get("est_output_tokens") or 0)) / 1e6 * _price, 4)
+        if str(_goal_cfg.get("executor") or "") != "deterministic":
+            _in_est = max(1, len(_goal_text) // 3)
+            _out_est = 800
+            rec["calls"] = int(rec.get("calls") or 0) + 1
+            rec["est_input_tokens"] = int(rec.get("est_input_tokens") or 0) + _in_est
+            rec["est_output_tokens"] = int(rec.get("est_output_tokens") or 0) + _out_est
+            _price = float(rec.get("price_cny_per_m") or 2.0)
+            rec["est_cost_cny"] = round(
+                (int(rec.get("est_input_tokens") or 0)
+                 + int(rec.get("est_output_tokens") or 0)) / 1e6 * _price, 4)
         _goal_run_state_save(rec)
         try:
             from agent_console import ensure_mission_worker as _emw3
@@ -10464,6 +10465,9 @@ class Handler(BaseHTTPRequestHandler):
                     "skills": (_sk2.get("n") or 0),
                     "eml_n": (_sum2.get("n") or 0),
                     "goal_phase": str(_sa_goal_load().get("phase") or ""),
+                    "dsh_takeover_super": bool(
+                        __import__("agent_console").load_config().get(
+                            "dsh_super_agent_takeover", True)),
                     "version": APP_VERSION,
                     "guard": {"owner": _gd2.get("owner"),
                               "app_ok": bool(_gst.get("app_ok")),

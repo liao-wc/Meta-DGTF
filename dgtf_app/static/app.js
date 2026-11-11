@@ -1821,7 +1821,8 @@ async function loadAppLiveStatus() {
           + (sc.guard ? (' · 守护 '
               + ((sc.guard.app_ok && sc.guard.dsh_ok) ? 'OK' : '异常')) : '')
           + (sc.guard && sc.guard.delegation_learned
-              ? (' · 委派学习 ' + sc.guard.delegation_learned) : '')) : '');
+              ? (' · 委派学习 ' + sc.guard.delegation_learned) : '')
+          + (sc.dsh_takeover_super ? ' · DSH接管' : '')) : '');
   } catch (e) { box.textContent = 'Super Agent 状态：不可用'; }
   try { if (typeof loadGoalBar === 'function') loadGoalBar(); } catch (e) {}
   maybeAutoShowGoalExecution();

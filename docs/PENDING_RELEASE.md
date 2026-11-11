@@ -67,3 +67,4 @@
 - deterministic 目标轮次执行 App 版本检查与守护/代码门单测
 - deterministic 目标轮次 max_attempts=1，避免重复 claim 双执行
 - Super Agent 对话任务由 DSH 接管：配置开关+转发到 DSH 当前会话
+- 状态条显示“DSH接管”，self_check 返回 dsh_takeover_super
