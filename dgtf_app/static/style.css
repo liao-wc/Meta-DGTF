@@ -2824,3 +2824,6 @@ html[data-theme="light"] #runlog-body .sa-bubble,
 html[data-theme="dark"] #runlog-body .sa-bubble{color:#1D4ED8 !important}
 
 #runlog-body .sa-bubble.lit{box-shadow:0 0 0 3px rgba(29,78,216,.22),0 0 18px rgba(29,78,216,.55) !important;transition:box-shadow .18s}
+
+/* 用户消息加粗 */
+#runlog-body .sa-bubble{font-weight:700 !important}
