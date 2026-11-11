@@ -676,6 +676,9 @@ textarea#question{text-align:left}
 .gov-main{min-width:0;flex:1}
 .gov-line{color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gov-sub{color:var(--t3);font-size:10.5px;margin-top:2px}
+.gov-row.learn{cursor:pointer}
+.gov-answer{margin-top:4px;padding:4px 6px;border-left:2px solid var(--hair-1);
+  color:var(--t3);font-size:10.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
 
 /* 输入框下方的成本看板：常驻、单行、不抢输入框提示词 */
 .cost-dash-line{

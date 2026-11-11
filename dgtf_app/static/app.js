@@ -8794,11 +8794,16 @@ function govRowHtml(x) {
   const ts = isNaN(t.getTime()) ? "-" : t.toLocaleString();
   const task = String(r.task || "（无任务摘要）");
   if (x.kind === "learn") {
-    return '<div class="gov-row"><span class="gov-time">' + esc(ts) + '</span>'
+    const _ans = String(r.answer_preview || "");
+    return '<div class="gov-row learn" title="点击查看答案预览"><span class="gov-time">'
+      + esc(ts) + '</span>'
       + '<div class="gov-main"><div class="gov-line">学习：' + esc(task) + '</div>'
       + '<div class="gov-sub">质量 ' + esc(String(r.quality || 0))
       + ' · ' + (r.blocked ? "门控未通过" : "门控通过")
-      + ' · ' + (r.remembered ? "已写入记忆" : "未写入记忆") + '</div></div></div>';
+      + (r.gates_verdict ? (' · verdict ' + esc(String(r.gates_verdict))) : '')
+      + ' · ' + (r.remembered ? "已写入记忆" : "未写入记忆") + '</div>'
+      + (_ans ? ('<div class="gov-answer" hidden>答：' + esc(_ans) + '</div>') : '')
+      + '</div></div>';
   }
   return '<div class="gov-row"><span class="gov-time">' + esc(ts) + '</span>'
     + '<div class="gov-main"><div class="gov-line">' + esc(task) + '</div>'
@@ -11939,6 +11944,12 @@ initDgtfAgentConfig();
   });
   document.addEventListener("input", function (e) {
     if (e.target && e.target.id === "gov-search") renderGovRows();
+  });
+  document.addEventListener("click", function (e) {
+    const row = e.target && e.target.closest ? e.target.closest(".gov-row.learn") : null;
+    if (!row) return;
+    const ans = row.querySelector(".gov-answer");
+    if (ans) ans.hidden = !ans.hidden;
   });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") closeGovernanceHistory();

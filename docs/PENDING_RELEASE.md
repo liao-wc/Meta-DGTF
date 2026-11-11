@@ -311,3 +311,4 @@
 - 修复自学习把治理 prompt/自我重试 prompt 当成任务：多层剥离任务：、原任务：、App 入口包装，真实事件回放任务正确且不再误 blocked
 - DGTF DSH工具套件：list/verify/engine/memory recall/remember；治理提示先 list 再调用
 - 学习记录新增答案预览/门控 verdict；/api/dsh/learning/sample 提供学习效果抽样
+- 治理历史学习行显示 verdict 并可点击展开答案预览；App资源缓存更新至 status-top-30
