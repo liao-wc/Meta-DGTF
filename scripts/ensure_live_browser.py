@@ -53,6 +53,15 @@ def ensure():
     focus()
     st = status()
     if st and st.get("ok"):
+        try:
+            data = json.dumps({}).encode("utf-8")
+            req = urllib.request.Request(
+                "http://127.0.0.1:9223/fullscreen", data=data,
+                headers={"Content-Type": "application/json"}, method="POST")
+            urllib.request.urlopen(req, timeout=5).read()
+        except Exception:
+            pass
+    if st and st.get("ok"):
         return {"ok": True, "running": True, "status": st, "restarted": False}
     p = subprocess.Popen(
         [sys.executable, str(ROOT / "scripts" / "live_browser_server.py")],

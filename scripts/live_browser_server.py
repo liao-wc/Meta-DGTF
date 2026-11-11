@@ -81,6 +81,13 @@ class Handler(BaseHTTPRequestHandler):
                     " if(e) e.click();", sel)
                 self._json(200, {"ok": True})
                 return
+            if self.path.startswith("/fullscreen"):
+                try:
+                    driver.fullscreen_window()
+                except Exception:
+                    pass
+                self._json(200, {"ok": True})
+                return
             if self.path.startswith("/screenshot"):
                 p = Path(str(data.get("path") or
                              (ROOT / "docs" / "live_browser_latest.png")))
