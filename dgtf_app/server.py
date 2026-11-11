@@ -9233,22 +9233,69 @@ def _goal_execute_once(force=False):
         return None
     root = Path(__file__).resolve().parent.parent
     rec = _goal_run_state_load()
-    if (not force and float(rec.get("last_at") or 0) + 120 > _t.time()):
+    if (not force and float(rec.get("last_at") or 0) + 60 > _t.time()):
         return None
     try:
         from dgtf_super_agent.src.mission import (
             list_missions as _lm4, create as _mc4)
+        _rows4 = _lm4(root, 50)
+        _last_result = ""
+        _round_no = int(rec.get("rounds") or 0) + 1
+        for _m4 in _rows4:
+            if (str((_m4.get("config") or {}).get("source") or "") == "goal"
+                    and _m4.get("status") == "done"
+                    and str(_m4.get("result") or "").strip()):
+                _last_result = str(_m4.get("result") or "").strip()[:600]
+                break
+        _goal_text = ("继续执行当前目标（第 %d 轮）：\n" % _round_no
+                      + objective)
+        if _last_result:
+            _goal_text += "\n\n上一轮目标执行摘要：\n" + _last_result
         for m in _lm4(root, 50):
-            if (str((m.get("config") or {}).get("source") or "") == "goal"
-                    and m.get("status") in ("queued", "running")):
+            if (str((m.get("config") or {}).get("source") or "") != "goal"):
+                continue
+            if m.get("status") == "running":
+                _owner = int(m.get("owner_pid") or 0)
+                _alive = False
+                if _owner > 0:
+                    try:
+                        import os as _os4
+                        _os4.kill(_owner, 0)
+                        _alive = True
+                    except Exception:
+                        _alive = False
+                if not _alive:
+                    m["status"] = "queued"
+                    m["owner_pid"] = 0
+                    m["error"] = "owner_dead_requeued"
+                    m["updated"] = _t.time()
+                    _save4 = __import__(
+                        "dgtf_super_agent.src.mission",
+                        fromlist=["_save"])._save
+                    _save4(root, m)
+                    try:
+                        from agent_console import ensure_mission_worker as _emw4
+                        _emw4(0)
+                    except Exception:
+                        pass
+                    return None
                 return None
-        row = _mc4(root, "继续执行当前目标：\n" + objective,
+            if m.get("status") == "queued":
+                try:
+                    from agent_console import ensure_mission_worker as _emw5
+                    _emw5(0)
+                except Exception:
+                    pass
+                return None
+        row = _mc4(root, _goal_text,
                    max_attempts=3, permission="workspace-write",
                    max_wall=300,
-                   config={"source": "goal", "adaptive_retry": False},
+                   config={"source": "goal", "adaptive_retry": False,
+                           "round": _round_no},
                    priority=0)
         rec["last_at"] = _t.time()
         rec["last_id"] = row.get("id")
+        rec["rounds"] = _round_no
         rec["runs"] = int(rec.get("runs") or 0) + 1
         _goal_run_state_save(rec)
         try:

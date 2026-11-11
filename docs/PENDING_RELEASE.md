@@ -37,3 +37,4 @@
 - /目标 在 Super Agent 对话视图实时显示目标任务步骤与结果
 - App 首屏自动显示运行中的目标执行 Super Agent 会话
 - 目标执行中保持 Super Agent 对话实时视图，阻止空闲切 DSH；静态缓存串更新
+- 目标连续多轮自动推进：round1 done → round2 running，携带上一轮结果摘要
