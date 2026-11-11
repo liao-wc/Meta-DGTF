@@ -9683,6 +9683,36 @@ class Handler(BaseHTTPRequestHandler):
                     Path(__file__).resolve().parent.parent))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/self_check":
+            try:
+                _root = Path(__file__).resolve().parent.parent
+                from dgtf_super_agent.src.mission import list_missions as _lm2
+                from dgtf_super_agent.src.proposals import (
+                    list_proposals as _lp2, list_actions as _la2)
+                from dgtf_super_agent.src.sa_eml import summary as _sas2
+                from dgtf_super_agent.src.worker_audit import (
+                    workers_status as _ws2)
+                _ms2 = _lm2(_root, 100)
+                _need2 = sum(1 for m in _ms2
+                             if m.get("status") in ("queued", "running"))
+                _props2 = _lp2(_root, 100).get("proposals") or []
+                _acts2 = _la2(_root, 100).get("actions") or []
+                _wsd = _ws2(_root)
+                _sum2 = _sas2(_root)
+                return self._json({
+                    "ok": True,
+                    "mode": _sum2.get("mode"),
+                    "queued": _need2,
+                    "open_proposals": sum(1 for p in _props2
+                                          if p.get("status") == "open"),
+                    "open_actions": sum(1 for a in _acts2
+                                        if a.get("status") == "open"),
+                    "workers_alive": sum(1 for w in (_wsd.get("workers") or [])
+                                         if w.get("alive")),
+                    "workers_slots": len(_wsd.get("workers") or []),
+                    "skills": (_sum2.get("n") or 0)})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/missions":
             try:
                 from dgtf_super_agent.src.mission import list_missions as _m_list

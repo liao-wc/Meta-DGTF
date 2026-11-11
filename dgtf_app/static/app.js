@@ -1779,10 +1779,11 @@ async function loadAppLiveStatus() {
   const box = document.querySelector('#app-live-status');
   if (!box) return;
   try {
-    const [s, k, w] = await Promise.all([
+    const [s, k, w, sc] = await Promise.all([
       api('/api/agent/sa_eml').catch(() => null),
       api('/api/agent/sa_skills').catch(() => null),
-      api('/api/agent/workers').catch(() => null)]);
+      api('/api/agent/workers').catch(() => null),
+      api('/api/agent/self_check').catch(() => null)]);
     const mode = (s && s.mode) || '?';
     const agree = (s && s.agreement) || {};
     const skills = (k && k.n != null) ? k.n : '?';
@@ -1792,7 +1793,10 @@ async function loadAppLiveStatus() {
       + ' · active ' + (agree.hit || 0) + '/' + (agree.n || 0)
       + '（近 ' + (agree.recent_hit || 0) + '/' + (agree.recent_n || 0) + '）'
       + ' · 技能 ' + skills + '/' + cap
-      + ' · 执行器 ' + alive;
+      + ' · 执行器 ' + alive
+      + (sc && sc.ok ? (' · 待办 ' + (sc.queued || 0)
+          + ' / 提案 ' + (sc.open_proposals || 0)
+          + ' / 动作 ' + (sc.open_actions || 0)) : '');
   } catch (e) { box.textContent = 'Super Agent 状态：不可用'; }
 }
 try {
