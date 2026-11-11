@@ -189,6 +189,40 @@ class TestCostDashboard(unittest.TestCase):
         self.assertNotIn("content", lines)
         self.assertNotIn("messages", lines)
 
+class TestOfficialPricing(unittest.TestCase):
+    def test_deepseek_official_peak_and_idle(self):
+        import os
+        from datetime import datetime, timedelta, timezone
+        from unittest import mock
+        from dgtf_super_agent.src.cost_dashboard import dashboard
+        d = Path(tempfile.mkdtemp())
+        day = "2026-11-09"
+        tz = timezone(timedelta(hours=8))
+        peak_ts = int(datetime(2026, 11, 9, 10, 0, tzinfo=tz).timestamp())
+        idle_ts = int(datetime(2026, 11, 14, 10, 0, tzinfo=tz).timestamp())
+        rows = [
+            {"ts": peak_ts, "day": day, "model": "deepseek-flash", "remote": True,
+             "prompt_tokens": 2000000, "completion_tokens": 1000000,
+             "total_tokens": 3000000,
+             "cache_hit_tokens": 1000000, "cache_miss_tokens": 1000000},
+            {"ts": idle_ts, "day": day, "model": "deepseek-flash", "remote": True,
+             "prompt_tokens": 2000000, "completion_tokens": 1000000,
+             "total_tokens": 3000000,
+             "cache_hit_tokens": 1000000, "cache_miss_tokens": 1000000},
+        ]
+        (d / (day + ".jsonl")).write_text(
+            "\n".join(json.dumps(r) for r in rows), encoding="utf-8")
+        with mock.patch.dict(os.environ, {
+                "DGTF_USAGE_DIR": str(d),
+                "DGTF_PRICE_MODE": "official",
+                "DGTF_PEAK_MODE": "auto"}):
+            out = dashboard(root=d, day=day)
+        # peak: 1M*0.04 + 1M*2 + 1M*8 = 10.04
+        # idle: 1M*0.02 + 1M*1 + 1M*4 = 5.02
+        self.assertAlmostEqual(out["estimated_cost"], 15.06, places=2)
+        self.assertEqual(out["pricing_source"], "deepseek-official-2026-11")
+
+
 
 
 
