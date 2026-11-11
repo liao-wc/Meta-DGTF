@@ -8861,6 +8861,7 @@ def _sched_auto_status():
 
 
 _SUPERVISOR_STATE = {"started": False}
+_AUTO_IMPROVE_LAST = [0.0]
 
 
 def _supervisor_loop():
@@ -8888,6 +8889,13 @@ def _supervisor_loop():
                 _n = max(2, min(3, _need))
                 for _slot in range(_n):
                     _em(_slot)
+            elif _t.time() - _AUTO_IMPROVE_LAST[0] >= 120:
+                _AUTO_IMPROVE_LAST[0] = _t.time()
+                try:
+                    from dgtf_super_agent.src.improve_loop import maybe_queue as _mq
+                    _mq(_root)
+                except Exception:
+                    pass
         except Exception:
             pass
         _t.sleep(20)
@@ -11329,6 +11337,26 @@ class Handler(BaseHTTPRequestHandler):
                     categories=_p.get("categories") or [],
                     routes=_p.get("routes") or [])
                 return self._json({"ok": True, "policy": _pol})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        _m_retry = re.match(r"^/api/agent/missions/([^/]+)/retry$", p)
+        if _m_retry:
+            try:
+                from dgtf_super_agent.src.mission import get as _m_get, create as _m_create
+                from agent_console import ensure_mission_worker as _em
+                _root = Path(__file__).resolve().parent.parent
+                _old = _m_get(_root, unquote(_m_retry.group(1))) or {}
+                if not _old:
+                    return self._json({"ok": False, "error": "mission_not_found"}, 404)
+                _new = _m_create(
+                    _root, str(_old.get("goal") or ""),
+                    max_attempts=_old.get("max_attempts") or 3,
+                    permission=str(_old.get("permission") or "read-only"),
+                    max_wall=float(_old.get("max_wall") or 180),
+                    config=dict(_old.get("config") or {}),
+                    priority=int(_old.get("priority") or 0) + 1)
+                _em(0)
+                return self._json({"ok": True, "mission": _new})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/config":
