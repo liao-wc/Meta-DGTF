@@ -2925,40 +2925,6 @@ def _remote_api_allowed() -> bool:
             return False
 
 
-def _dsh_super_agent_takeover(task: str) -> dict:
-    """Entry takeover: Super Agent handles the DSH prompt first."""
-    import os as _os
-    import time as _t
-    from dgtf_super_agent.src.route_kernel import run_route_kernel as _rrun
-    text = str(task or "").strip()
-    if not text:
-        raise ValueError("task 不能为空")
-    root = Path(__file__).resolve().parent.parent
-    out = root / "runs" / "v2main" / "dsh_takeover" / ("run-" + str(int(_t.time())))
-    out.mkdir(parents=True, exist_ok=True)
-    ev = []
-    snap = _rrun(text, root, out, mode="state", emit=lambda x: ev.append(x),
-                 fallback=True, permission="workspace-write", max_wall=120,
-                 autonomy_enabled=True, auto_retry=True,
-                 remote_enabled=(bool(_os.getenv("DEEPSEEK_API_KEY"))
-                                 and _remote_api_allowed()),
-                 remote_base_url="https://api.deepseek.com/v1",
-                 remote_model="deepseek-chat",
-                 remote_key_env="DEEPSEEK_API_KEY")
-    tools = [e.get("tool") for e in ev if e.get("type") == "tool_call"]
-    try:
-        sid = _dsh_current_session_id()
-    except Exception:
-        sid = ""
-    return {"ok": snap.get("status") == "done",
-            "mode": "super-agent-takeover",
-            "session_id": sid, "accepted": True,
-            "text": snap.get("answer") or "",
-            "route": "/".join(snap.get("route_path") or []),
-            "tools": tools}
-
-
-
 def _governed_task_prompt(task):
     """Super Agent 治理层：只给规则和任务边界，不替代 DSH 执行循环。"""
     return (
@@ -14397,23 +14363,37 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 502)
         if p == "/api/dsh/current":
+            # 兼容转发：旧入口不再跑本地 Super Agent 接管，只转当前 DSH 会话。
             data = self._read_json()
             task = str(data.get("task") or "").strip()
             if len(task) > 8000:
                 task = task[:8000]
             try:
+                _prompt = _governed_task_prompt(task)
+                _meta = {}
                 try:
-                    from agent_console import load_config as _dsh_cfg_load
-                    _take = bool(_dsh_cfg_load().get("dsh_takeover"))
+                    from super_agent_governor import build as _gov_build
+                    _g = _gov_build(task)
+                    if _g.get("prompt"):
+                        _prompt = _g["prompt"]
+                        _meta = _g.get("meta") or {}
                 except Exception:
-                    _take = False
-                _entry_task = ("来自Meta-DGTF app 的" in task
-                               and "DSH 本对话" in task)
-                if (_take or _entry_task) and not bool(data.get("dry_run")):
-                    return self._json(_dsh_super_agent_takeover(task))
-                return self._json(_dsh_current_prompt(
-                    task, dry_run=bool(data.get("dry_run")),
-                    mode=str(data.get("mode") or "queue")))
+                    pass
+                _out = _dsh_current_prompt(
+                    _prompt, dry_run=bool(data.get("dry_run")),
+                    mode=str(data.get("mode") or "queue"))
+                _out["governance"] = "super-agent-v2"
+                _out["governance_meta"] = _meta
+                _out["compat"] = "forwarded-to-dsh"
+                try:
+                    from governance_log import record as _gov_record
+                    _out["governance_log"] = _gov_record(
+                        session_id=str(_out.get("session_id") or ""),
+                        task=task, meta=_meta,
+                        dry_run=bool(data.get("dry_run")))
+                except Exception:
+                    pass
+                return self._json(_out)
             except ValueError as exc:
                 return self._json({"ok": False, "error": str(exc)}, 400)
             except Exception as exc:  # noqa: BLE001

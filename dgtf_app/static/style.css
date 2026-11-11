@@ -656,6 +656,19 @@ textarea#question::-webkit-scrollbar{width:0;height:0;display:none}
 /* 基础提示左对齐；轮询问题居中并整体右移 12px；输入内容与光标保持左对齐 */
 textarea#question{text-align:left}
 .composer-row{display:flex;align-items:center;gap:8px;padding-top:2px}
+
+.gov-panel{max-width:720px;width:min(720px,calc(100vw - 32px));max-height:70vh;padding:14px 16px;overflow:hidden;display:flex;flex-direction:column}
+.gov-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--hair-1)}
+.gov-title{font-size:13px;font-weight:700;color:var(--t1)}
+.gov-x{border:0;background:transparent;color:var(--t2);font-size:18px;cursor:pointer;line-height:1}
+.gov-list{margin-top:8px;overflow:auto;max-height:58vh}
+.gov-row{padding:7px 4px;border-bottom:1px solid var(--hair-1);font-size:12px;color:var(--t2);display:flex;gap:8px;align-items:flex-start}
+.gov-row:last-child{border-bottom:0}
+.gov-time{color:var(--t3);font-family:var(--f-mono);font-size:10.5px;white-space:nowrap;padding-top:2px}
+.gov-main{min-width:0;flex:1}
+.gov-line{color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gov-sub{color:var(--t3);font-size:10.5px;margin-top:2px}
+
 /* 输入框下方的成本看板：常驻、单行、不抢输入框提示词 */
 .cost-dash-line{
   position:fixed;left:50%;bottom:0;transform:translateX(-50%);

@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.22-status-top-25">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.22-status-top-25">
-<link rel="stylesheet" href="/static/style.css?v=2.11.22-status-top-25">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.22-status-top-26">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.22-status-top-26">
+<link rel="stylesheet" href="/static/style.css?v=2.11.22-status-top-26">
 </head>
 <body class="stage-empty">
 <script>try{var _tm=localStorage.getItem('dgtf_theme')||'native';var _ths='dark';if(_tm==='light')_ths='light';else if(_tm==='dark')_ths='dark';else if(_tm==='system')_ths=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches)?'light':'native';else _ths='native';document.documentElement.dataset.theme=_ths;}catch(e){}</script>
@@ -865,6 +865,18 @@
   <div id="cost-dash-line" class="cost-dash-line hidden" title="今日 LLM 调用与缓存命中"></div>
 </main>
 
+
+<!-- 治理记录：点击运行头治理徽章打开 -->
+<div id="gov-overlay" class="search-overlay hidden">
+  <div class="search-panel gov-panel">
+    <div class="gov-head">
+      <span class="gov-title">治理记录 · 最近任务</span>
+      <button type="button" class="gov-x" id="gov-close" aria-label="关闭治理记录">×</button>
+    </div>
+    <div id="gov-list" class="gov-list scroll"></div>
+  </div>
+</div>
+
 <!-- 搜索对话产物：点左上角放大镜出现（居中搜索框 + 结果列表） -->
 <div id="search-overlay" class="search-overlay hidden">
   <div class="search-panel">
@@ -933,6 +945,6 @@
 
 
 
-<script src="/static/app.js?v=2.11.22-status-top-25"></script>
+<script src="/static/app.js?v=2.11.22-status-top-26"></script>
 </body>
 </html>

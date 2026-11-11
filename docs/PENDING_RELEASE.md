@@ -301,3 +301,4 @@
 - DSH-first第二阶段：/api/dsh/governed 注入长期记忆、任务类型、验证与成本边界，返回 governance_meta
 - 治理日志持久化 governed 发送的路由/记忆/字数；App 运行头显示当前会话最近治理状态；新增 /api/dsh/governance/last|recent
 - DSH本对话与Super Agent入口统一走 /api/dsh/governed，App 前端不再调用 /api/dsh/current 执行旧链
+- /api/dsh/current 删除本地接管执行，只兼容转发到治理DSH；新增 DGTF 工具 CLI；治理记录浮层按任务展示历史

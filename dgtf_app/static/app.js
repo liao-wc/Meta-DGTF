@@ -8769,6 +8769,43 @@ async function openChat(c) {
 window.__saPreferMain = false;
 window.__childSaSession = window.__childSaSession || "";
 
+
+async function openGovernanceHistory() {
+  const ov = document.getElementById("gov-overlay");
+  const list = document.getElementById("gov-list");
+  if (!ov || !list) return;
+  list.innerHTML = '<div class="gov-sub">加载中…</div>';
+  ov.classList.remove("hidden");
+  try {
+    const sid = String(window.__saCurrentSid || "");
+    const d = await api("/api/dsh/governance/recent?limit=30"
+      + (sid ? ("&session_id=" + encodeURIComponent(sid)) : ""));
+    const rows = (d && d.records) || [];
+    if (!rows.length) {
+      list.innerHTML = '<div class="gov-sub">当前会话暂无治理记录。</div>';
+      return;
+    }
+    list.innerHTML = rows.map(function (r) {
+      const t = new Date((Number(r.ts) || 0) * 1000);
+      const ts = isNaN(t.getTime()) ? "-" : t.toLocaleString();
+      const task = String(r.task || "（无任务摘要）");
+      return '<div class="gov-row"><span class="gov-time">' + esc(ts) + '</span>'
+        + '<div class="gov-main"><div class="gov-line">' + esc(task) + '</div>'
+        + '<div class="gov-sub">' + esc(String(r.route || "未分类"))
+        + ' · 记忆' + esc(String(r.memory_hits || 0))
+        + ' · ' + esc(String(r.prompt_chars || 0)) + '字'
+        + (r.dry_run ? " · dry-run" : "") + '</div></div></div>';
+    }).join("");
+  } catch (e) {
+    list.innerHTML = '<div class="gov-sub">加载失败：' + esc(e.message || String(e)) + '</div>';
+  }
+}
+
+function closeGovernanceHistory() {
+  const ov = document.getElementById("gov-overlay");
+  if (ov) ov.classList.add("hidden");
+}
+
 async function loadGovernanceLast() {
   const el = document.getElementById("rl-governance");
   if (!el) return;
@@ -8781,6 +8818,8 @@ async function loadGovernanceLast() {
     el.textContent = "治理 · " + (r.route || "未分类")
       + " · 记忆" + (r.memory_hits || 0)
       + " · " + (r.prompt_chars || 0) + "字";
+    el.style.cursor = "pointer";
+    el.onclick = openGovernanceHistory;
     el.title = "治理层最近一次发送：route=" + (r.route || "")
       + " memory_hits=" + (r.memory_hits || 0)
       + " prompt_chars=" + (r.prompt_chars || 0);
@@ -11826,6 +11865,11 @@ initDgtfAgentConfig();
   setTimeout(function () { try { loadExistingTasks(); } catch (_) {} }, 1500);
   setTimeout(function () { try { startCostDashboardPoll(); } catch (_) {} }, 1200);
   setTimeout(function () { try { loadServerAppState(); } catch (_) {} }, 1600);
+  document.addEventListener("click", function (e) {
+    if (e.target && e.target.id === "gov-close") closeGovernanceHistory();
+    const ov = document.getElementById("gov-overlay");
+    if (ov && e.target === ov) closeGovernanceHistory();
+  });
   setInterval(function () {
     if (document.visibilityState !== "hidden") loadGovernanceLast();
   }, 8000);
