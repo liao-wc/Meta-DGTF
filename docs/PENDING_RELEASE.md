@@ -121,3 +121,4 @@
 - deterministic 目标自动关闭 goal-fail 残留动作，减少人工清理
 - 目标结果下一步文案按 pending/open 状态生成，避免无待办时仍提示清理
 - Super Agent 不再区分内联对话/目标执行页，统一输出到 DSH 会话视图
+- App 2.10.76：统一输出与折叠语义
