@@ -1847,7 +1847,11 @@ def ensure_mission_worker(slot=0) -> dict:
     try:
         kw = {}
         if sys.platform.startswith("win"):
-            kw["creationflags"] = 0x00000008
+            kw["creationflags"] = 0x08000000
+            _si = subprocess.STARTUPINFO()
+            _si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+            _si.wShowWindow = subprocess.SW_HIDE
+            kw["startupinfo"] = _si
         proc = subprocess.Popen(
             [sys.executable, str(script), "--interval", "2",
              "--slot", str(_slot)],
@@ -1887,7 +1891,11 @@ def ensure_queue_worker() -> dict:
     try:
         kw = {}
         if sys.platform.startswith("win"):
-            kw["creationflags"] = 0x00000008
+            kw["creationflags"] = 0x08000000
+            _si = subprocess.STARTUPINFO()
+            _si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+            _si.wShowWindow = subprocess.SW_HIDE
+            kw["startupinfo"] = _si
         proc = subprocess.Popen(
             [sys.executable, str(script), "--interval", "1.5"],
             cwd=str(root), stdout=open(log, "ab"), stderr=subprocess.STDOUT,

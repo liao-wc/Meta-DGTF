@@ -38,3 +38,4 @@
 - App 首屏自动显示运行中的目标执行 Super Agent 会话
 - 目标执行中保持 Super Agent 对话实时视图，阻止空闲切 DSH；静态缓存串更新
 - 目标连续多轮自动推进：round1 done → round2 running，携带上一轮结果摘要
+- mission/queue worker 启动与子命令全部 CREATE_NO_WINDOW；实机无命令窗口

@@ -12,6 +12,30 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+def _install_hidden_popen():
+    """Ensure every child command from this worker is headless."""
+    import subprocess as _sp
+    if os.name != "nt":
+        return
+    _orig = _sp.Popen
+
+    class _HiddenPopen(_orig):
+        def __init__(self, *args, **kwargs):
+            kwargs["creationflags"] = (
+                int(kwargs.get("creationflags") or 0) | 0x08000000)
+            _si = kwargs.get("startupinfo") or _sp.STARTUPINFO()
+            _si.dwFlags |= _sp.STARTF_USESHOWWINDOW
+            _si.wShowWindow = _sp.SW_HIDE
+            kwargs["startupinfo"] = _si
+            super().__init__(*args, **kwargs)
+
+    _sp.Popen = _HiddenPopen
+
+
+_install_hidden_popen()
+
+
+
 
 def retry_backoff(row):
     return time.time() + min(60.0, 3.0 * max(1, int(row.get("attempts") or 1)))
@@ -242,9 +266,6 @@ def main():
                              + "\n\n前序结果：\n" + "\n".join(done))
                 elif _hints:
                     _task = _step
-                if _imp_actions and _ctx_category not in ("arithmetic",):
-                    _task = (_task + "\n\n历史改进动作（必须参考）：\n"
-                             + "\n".join("- " + a for a in _imp_actions))
                 _ev = []
                 _snap = run_route_kernel(
                     _task, ROOT, out, mode="state",
