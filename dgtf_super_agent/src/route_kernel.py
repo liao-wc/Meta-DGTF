@@ -209,6 +209,13 @@ class FixedPolicy(RoutePolicy):
         }
 
 
+def _looks_bad_answer(a):
+    a = str(a or "").strip()
+    return (not a or a.startswith("{") or a.startswith("[")
+            or "suspicious_candidates" in a or "ing_rephrased" in a
+            or "unsaid_is_escape" in a)
+
+
 def _conversation_answer(task):
     """Small-talk / identity questions do not need the four-layer audit."""
     low = str(task or "").strip().lower()
@@ -819,6 +826,8 @@ class AdvancedPolicy(RoutePolicy):
         self.max_tokens = max_tokens
         self.max_wall = max_wall
         self.mcp_config = str(mcp_config or "")
+        self.llm_base_url = str(llm_base_url or "")
+        self.llm_model = str(llm_model or "")
 
     def run(self):
         from .autonomous import run_autonomous
@@ -1058,6 +1067,26 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                                       long_term=long_term_memory,
                                       self_feedback=self_feedback)
         emit({"type": "text", "text": "高级能力未完成，回退通用问答"})
+    if (requested == "state" and (_decision or {}).get("executor") == "agent_loop"):
+        emit({"type": "text", "text": "自主执行循环：拆分步骤并调用工具"})
+        _loop = AdvancedPolicy(task, root, out_dir, emit,
+                               permission=permission, max_steps=max_steps,
+                               max_tokens=max_tokens, max_wall=max_wall,
+                               mcp_config=mcp_config,
+                               llm_base_url=llm_base_url,
+                               llm_model=llm_model).run()
+        if (_loop.get("status") == "done" and _loop.get("answer")
+                and not _looks_bad_answer(_loop.get("answer"))):
+            _loop["route_path"] = ["agent_loop"]
+            return _finalize_feedback(_loop, task, root, out_dir,
+                                      long_term=long_term_memory,
+                                      self_feedback=self_feedback)
+        if _looks_bad_answer(_loop.get("answer")):
+            emit({"type": "text", "text": "自主执行循环输出异常，转问答模型"})
+            if _decision is not None:
+                _decision["executor"] = "answer_local"
+        else:
+            emit({"type": "text", "text": "自主执行循环未完成，回退基础路线"})
     if (requested == "state" and bool(answer_llm)
             and (((_decision or {}).get("executor") in
                   ("answer_local", "answer_remote"))

@@ -8,7 +8,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-EXECUTORS = ("direct", "production", "advanced", "workspace",
+EXECUTORS = ("direct", "production", "advanced", "agent_loop", "workspace",
              "answer_local", "answer_remote", "dsh_current")
 
 _WORKSPACE = ("工作区", "文件", "目录", "项目", "仓库", "代码", "readme",
@@ -19,6 +19,9 @@ _ADVANCED = ("创建", "写入", "写文件", "修改", "替换", "编辑", "删
              "shell", "python", "浏览器", "打开网页", "访问", "抓取",
              "爬取", "pdf", "docx", "xlsx", "图片", "音频", "视频",
              "识别", "转录", "压缩", "解压", "git")
+_AGENT_LOOP = ("帮我", "完成", "实现", "分析并", "然后", "并且",
+                "生成报告", "调研", "多步", "自动化", "工作流")
+
 _PRODUCTION = ("生产引擎", "整跑", "完整dgtf", "完整 dgtf", "深度生产",
                "生产链整跑", "生产链")
 _REMOTE = ("最新", "新闻", "分析", "比较", "为什么", "如何", "方案",
@@ -41,6 +44,7 @@ _PLANS = {
     "direct": ["识别日常/身份意图", "直接回答", "记录结果"],
     "workspace": ["观察工作区", "研究与取证", "对撞与裁决", "整合与行动", "结构复核"],
     "advanced": ["识别工具意图", "选择工具", "执行工具", "检查结果", "合成答案"],
+    "agent_loop": ["理解目标", "拆分步骤", "选择工具", "执行观察", "自省修正", "合成答案"],
     "answer_local": ["判断问题类型", "本地模型回答", "质量门控"],
     "answer_remote": ["判断问题类型", "远程模型回答", "质量门控"],
     "production": ["检查生产引擎", "组装生产参数", "执行完整生产链", "收集产物"],
@@ -89,6 +93,8 @@ def choose_executor(task, *, permission="read-only", local_available=None,
         return result("advanced", 0.88, "命中写/浏览器/命令工具意图")
     if any(k in low for k in _WORKSPACE):
         return result("workspace", 0.9, "工作区/项目文件任务")
+    if any(k in low for k in _AGENT_LOOP):
+        return result("agent_loop", 0.78, "复杂多步任务，启用自主执行循环")
 
     if prefer_dsh and dsh_available:
         return result("dsh_current", 0.86, "用户选择当前 DSH 会话")
