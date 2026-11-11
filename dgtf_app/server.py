@@ -2900,8 +2900,12 @@ def _dsh_current_session_id() -> str:
 def _dsh_current_session_item():
     """一次 session/list 同时取出当前会话 id 与投影条目（full 视图轮询省一次 RPC）。"""
     items = _dsh_current_rpc("session/list", {"_request": {}}).get("items") or []
-    sid = _dsh_pick_session(items)
-    cur = next((x for x in items if str(x.get("sessionId") or "") == sid), {})
+    # App 当前逻辑会话优先：pin 了哪个 session，就读哪个 session 的事件。
+    sid = _dsh_current_session_id()
+    cur = next((x for x in items if str(x.get("sessionId") or "") == sid), None)
+    if cur is None:
+        sid = _dsh_pick_session(items)
+        cur = next((x for x in items if str(x.get("sessionId") or "") == sid), {})
     return sid, cur, items
 
 
@@ -6093,6 +6097,15 @@ def _dsh_workspace_project_ids(project_path):
         return set()
 
 
+
+def _dsh_workspace_pinned_ids():
+    import json as _json
+    try:
+        _d = _json.loads(_dsh_workspace_file().read_text(encoding="utf-8", errors="replace"))
+        return set(str(x) for x in ((_d.get("global") or {}).get("pinnedSessionIds") or []))
+    except Exception:
+        return set()
+
 def _dsh_workspace_register(session_id, project_path):
     """把新会话挂到 DSH GUI 的项目工作区，避免落到「未分组」。"""
     import json as _json
@@ -6139,7 +6152,7 @@ def _new_dsh_current_conversation(title="新对话", new_session=False):
             _act = _dsh_active_load()
             _cid = str(_act.get("conversation_id") or "")
             _conv = _conv_load(_cid) if _cid else None
-            if (False and _conv and _conv.get("empty")
+            if (_conv and _conv.get("empty")
                     and str(_conv.get("external") or "") == "dsh-current"
                     and str(_conv.get("session_id") or "") in _ws_ids):
                 _conv["title"] = str(title or "新对话")
@@ -6151,10 +6164,16 @@ def _new_dsh_current_conversation(title="新对话", new_session=False):
         # 没有空白会话时，优先切入当前工作区里已有的空闲会话。
         try:
             _cur_sid = _dsh_pin_get()
-            _items = []
-            # 默认不自动抢占已有空闲会话；新对话新建并注册到项目工作区。
-            _idle = []
-            _idle.sort(key=lambda x: float(x.get("updatedAt") or 0), reverse=True)
+            _items = _dsh_current_rpc("session/list", {"_request": {}},
+                                      timeout=20).get("items") or []
+            _pinned_ids = _dsh_workspace_pinned_ids()
+            _idle = [x for x in _items
+                     if str(x.get("cwd") or "") == _project
+                     and str(x.get("sessionId") or "") in _ws_ids
+                     and not bool(x.get("running"))
+                     and str(x.get("sessionId") or "") != _cur_sid]
+            _idle.sort(key=lambda x: (str(x.get("sessionId") or "") in _pinned_ids,
+                                      float(x.get("updatedAt") or 0)), reverse=True)
             for _cand in _idle:
                 _csid = str(_cand.get("sessionId") or "")
                 best = None

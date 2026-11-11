@@ -8627,17 +8627,26 @@ function newChat() {
   setTimeout(centerHomeHero, 160);
   if (wasDsh || wasSa) {
     // 新对话建立独立 DSH 会话；停在首屏，保留当前模式，等用户从输入框发起。
-    newDshCurrentConversation('新对话', {silent: true, newSession: true}).then(function () {
-      /* 用户已经发消息/进入会话时，不要再用异步回调把实时视图顶回首屏。 */
-      if (!window.__saFirstScreenHold || !document.body.classList.contains('stage-empty')) return;
-      if (wasSa && typeof setDgtfAgentMode === 'function') setDgtfAgentMode(true);
-      else if (wasDsh && typeof toggleDshMode === 'function') toggleDshMode(true);
-      /* 新会话创建完成后仍停在首屏，等用户发第一条消息。 */
-      document.body.classList.add('stage-empty');
-      document.body.classList.remove('stage-run');
-      const _rl = document.querySelector('#runlog');
-      if (_rl) _rl.classList.add('hidden');
-      if (typeof stopSaDshEmbed === 'function') stopSaDshEmbed();
+    newDshCurrentConversation('新对话', {silent: true, newSession: true}).then(function (r) {
+      /* 用户已经在会话里发送/操作时不抢视图。 */
+      if (!window.__saFirstScreenHold && !document.body.classList.contains('stage-empty')) return;
+      window.__saFirstScreenHold = false;
+      const _conv = (r && r.conversation) || {};
+      const _title = String(_conv.title || '子对话');
+      if (wasSa && typeof setDgtfAgentMode === 'function') {
+        setDgtfAgentMode(true);
+        historyView.sa = false;
+        enterDgtfAgentConversation();
+        const _b = document.getElementById('runlog-body');
+        if (_b && !_b.children.length) {
+          _b.innerHTML = '<div class="rl-summary">已切换到「' + esc(_title) + '」，输入消息开始</div>';
+        }
+        _saRenderedSeq = 0; _saRenderedIdx = -1; _saFinalShownSeq = 0;
+        setTimeout(function () { loadSaDshTranscript().catch(function () {}); }, 250);
+      } else if (wasDsh && typeof toggleDshMode === 'function') {
+        toggleDshMode(true);
+        if (typeof openDshCurrentLiveView === 'function') openDshCurrentLiveView();
+      }
       try { loadSaHistoryOptions(); } catch (_) {}
       try { loadDshChats(); } catch (_) {}
     }).catch(function (e) {
