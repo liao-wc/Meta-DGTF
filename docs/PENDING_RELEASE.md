@@ -87,3 +87,4 @@
 - mission worker 源码版本 sidecar：代码变更后自动替换旧 worker，避免旧逻辑常驻
 - Super Agent 目标执行会话内嵌 DSH 执行器最近消息
 - queue worker 也使用源码版本 sidecar，代码变更后自动替换
+- App 2.10.71：DSH 内嵌架构、代码门 UI、worker 热替换、active 路由修复

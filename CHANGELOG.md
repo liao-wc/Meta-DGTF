@@ -1,3 +1,8 @@
+【App 2.10.71（2026-11-11，PATCH · DSH 内嵌架构）】
+【主题】App 2.10.70 → 2.10.71：DSH 内嵌 Super Agent、代码门 UI、worker 热替换、active 路由修复。
+【改动】DSH 配置内嵌；DSH 执行器接管；架构卡；DSH 会话内嵌目标视图；代码门 API/UI；mission/queue worker 源码版本热替换；SA EML active 层路由过滤与类别先验；deterministic 目标本地检查；目标计划即时关闭与自动应用补丁。
+【验证】App 全检、版本检查、DSH 配置/会话内嵌、代码门、worker 热替换、目标 deterministic、固定浏览器实机验收。
+
 【App 2.10.70（2026-11-11，MINOR · 目标自主执行）】
 【主题】App 2.10.60 → 2.10.70：目标自主执行、目标栏、停止目标、无窗口 worker、DSH 入口接管。
 【改动】目标接入 App；输入框外目标栏；/目标 与 /目标停止；目标 mission 连续多轮；目标执行 Super Agent 对话实时显示；DSH 入口 Super Agent 接管；MALFORMED 自动重述；轮次异常自动继续；mission OS 级 claim 锁；worker 无窗口；self_check 修复。
