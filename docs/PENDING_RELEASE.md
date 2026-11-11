@@ -290,3 +290,4 @@
 - 头部显示主/子编号；已有空闲子会话命名子1，后续新建依次子2/子3；历史入口同步名称
 - 历史下拉列出全部已命名子会话（子1/子2/…），切换时按 session_id 精确绑定并校正头部
 - 子会话命名同步到 DSH GUI session title（子1/子2/子3），新增 /api/dsh/session/rename
+- 新建 DSH 会话改用 workspaceId 创建，确保被 GUI 工作区正确计入；cwd 仅作回退

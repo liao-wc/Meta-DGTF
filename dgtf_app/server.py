@@ -6075,6 +6075,32 @@ def _dsh_workspace_file():
     return Path.home() / ".dsh" / "storages" / "workspace.json"
 
 
+
+def _dsh_workspace_project_id(project_path):
+    """返回项目工作区 id；新会话用 workspaceId 创建才会被 GUI 计入工作区。"""
+    import json as _json
+    try:
+        _d = _json.loads(_dsh_workspace_file().read_text(encoding="utf-8", errors="replace"))
+        _ws = ((_d.get("tables") or {}).get("workspaces") or {})
+        _want = str(Path(project_path).resolve()).lower()
+        for _wid, _w in (_ws.items() if isinstance(_ws, dict) else []):
+            try:
+                _wp = str(Path(str(_w.get("path") or "")).resolve()).lower()
+            except Exception:
+                _wp = str(_w.get("path") or "").lower()
+            if _wp == str(project_path).lower() or _wp == _want:
+                return str(_wid)
+    except Exception:
+        pass
+    return ""
+
+
+def _dsh_session_create_request(project_path):
+    _wid = _dsh_workspace_project_id(project_path)
+    if _wid:
+        return {"workspaceId": _wid}, True
+    return {"cwd": str(project_path)}, False
+
 def _dsh_workspace_project_ids(project_path):
     """返回 DSH GUI 里挂在项目工作区下的会话 id 集合。"""
     import json as _json
@@ -6196,12 +6222,14 @@ def _new_dsh_current_conversation(title="新对话", new_session=False, force_ne
             pass
         try:
             _project = str(Path(__file__).resolve().parent.parent)
+            _req, _used_ws = _dsh_session_create_request(_project)
             _v = _dsh_current_rpc("session/create",
-                                 {"request": {"cwd": _project}}, timeout=20)
+                                 {"request": _req}, timeout=20)
             sid = str(_v.get("sessionId") or "")
             if sid:
                 _dsh_pin_set(sid)
-                _dsh_workspace_register(sid, _project)
+                if not _used_ws:
+                    _dsh_workspace_register(sid, _project)
         except Exception:
             sid = ""
     info = _dsh_current_asof()
@@ -11531,7 +11559,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/dsh/sessions/new":
             try:
-                _v = _dsh_current_rpc("session/create", {"request": {"cwd": str(Path(__file__).resolve().parent.parent)}})
+                _v = _dsh_current_rpc("session/create", {"request": _dsh_session_create_request(str(Path(__file__).resolve().parent.parent))[0]})
                 return self._json({"ok": True, "session_id": _v.get("sessionId"),
                                    "agentPreset": _v.get("agentPreset")})
             except Exception as exc:  # noqa: BLE001
@@ -14003,7 +14031,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/dsh/sessions/new":
             try:
-                _v = _dsh_current_rpc("session/create", {"request": {"cwd": str(Path(__file__).resolve().parent.parent)}})
+                _v = _dsh_current_rpc("session/create", {"request": _dsh_session_create_request(str(Path(__file__).resolve().parent.parent))[0]})
                 return self._json({"ok": True, "session_id": _v.get("sessionId"),
                                    "agentPreset": _v.get("agentPreset")})
             except Exception as exc:  # noqa: BLE001
