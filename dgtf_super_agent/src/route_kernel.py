@@ -893,7 +893,8 @@ class AdvancedPolicy(RoutePolicy):
     def __init__(self, task, root, out_dir, emit, permission="workspace-write",
                  max_steps=8, max_tokens=0, max_wall=0.0, mcp_config="",
                  llm_base_url="", llm_model="",
-                 api_key_env="DEEPSEEK_API_KEY"):
+                 api_key_env="DEEPSEEK_API_KEY",
+                 checkpoint_file="", session_id="", resume=False):
         super().__init__(task, root, out_dir, emit)
         self.permission = permission
         self.max_steps = max_steps
@@ -903,6 +904,9 @@ class AdvancedPolicy(RoutePolicy):
         self.llm_base_url = str(llm_base_url or "")
         self.llm_model = str(llm_model or "")
         self.api_key_env = str(api_key_env or "DEEPSEEK_API_KEY")
+        self.checkpoint_file = str(checkpoint_file or "")
+        self.session_id = str(session_id or "")
+        self.resume = bool(resume)
 
     def run(self):
         from .autonomous import run_autonomous
@@ -1025,13 +1029,20 @@ class AdvancedPolicy(RoutePolicy):
             self.emit(ev)
 
         try:
+            _ckpt = self.checkpoint_file
+            if not _ckpt:
+                _sid = self.session_id or ("task-" + str(abs(hash(self.task)))[:12])
+                _ckpt = str(self.root / "runs" / "v2main" / "agent_checkpoints"
+                            / (_sid + ".json"))
             run_autonomous(self.task, llm, self.root, _emit,
                            permission=self.permission,
                            max_steps=self.max_steps,
                            max_tokens=self.max_tokens,
                            max_wall_seconds=self.max_wall,
                            max_tool_steps=6, self_review=False,
-                           external_tools=external_tools)
+                           external_tools=external_tools,
+                           checkpoint_path=_ckpt,
+                           resume=self.resume)
         finally:
             for _c in mcp_clients:
                 try:
@@ -1246,7 +1257,10 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                                      mcp_config=mcp_config,
                                      llm_base_url=_adv_base,
                                      llm_model=_adv_model,
-                                     api_key_env=_adv_key_env)
+                                     api_key_env=_adv_key_env,
+                                     checkpoint_file=checkpoint_file,
+                                     session_id=session_id,
+                                     resume=resume)
         _adv_timeout = max(30.0, min(180.0, float(max_wall or 0) or 120.0))
         try:
             _aok, adv, _atimed = _run_with_timeout(
@@ -1281,7 +1295,10 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
                                       mcp_config=mcp_config,
                                       llm_base_url=_loop_base,
                                       llm_model=_loop_model,
-                                      api_key_env=_loop_key_env)
+                                      api_key_env=_loop_key_env,
+                                      checkpoint_file=checkpoint_file,
+                                      session_id=session_id,
+                                      resume=resume)
         _timeout = max(90.0, min(180.0, (float(max_wall or 0) or 120.0) * 1.5))
         try:
             _ok, _loop, _timed_out = _run_with_timeout(
