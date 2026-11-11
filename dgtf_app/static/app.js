@@ -4374,30 +4374,33 @@ async function loadSaDshTranscript() {
     let html = '';
     last.forEach(function (ev) {
       const t = String(ev.type || '');
-      let label = t;
-      let txt = '';
-      if (t === 'tool_call') {
-        label = '工具';
-        txt = String(ev.tool || '') + '  '
-          + JSON.stringify(ev.input || {}).replace(/\s+/g, ' ').slice(0, 220);
+      if (t === 'status') {
+        if (ev.phase === 'turn_start')
+          html += '<div class="dsh-status">▸ 开始 turn ' + esc(ev.turn || '') + '</div>';
+        else if (ev.phase === 'step_start')
+          html += '<div class="dsh-status">· step ' + esc(ev.step || '') + '</div>';
+      } else if (t === 'thinking' && ev.text) {
+        html += '<details class="dsh-think"><summary>思考</summary><pre>'
+          + esc(String(ev.text).slice(0, 6000)) + '</pre></details>';
+      } else if (t === 'tool_call') {
+        html += '<div class="dsh-tool"><b>🔧 ' + esc(ev.tool || 'tool')
+          + '</b><pre>' + esc(JSON.stringify(ev.input || {}, null, 2).slice(0, 4000))
+          + '</pre></div>';
       } else if (t === 'tool_result') {
-        label = '结果';
-        txt = String(ev.result || '').replace(/\s+/g, ' ');
-      } else if (t === 'thinking') {
-        label = '思考';
-        txt = String(ev.text || '').replace(/\s+/g, ' ');
-      } else if (t === 'assistant' || t === 'user') {
-        label = (t === 'assistant' ? '助手' : '你');
-        txt = String(ev.text || ev.content || '').replace(/\s+/g, ' ');
-      } else {
-        txt = String(ev.text || ev.result || ev.detail || '').replace(/\s+/g, ' ');
+        html += '<details class="dsh-tool-res"><summary>工具结果 '
+          + esc(ev.status || '') + '</summary><pre>'
+          + esc(String(ev.result || '').slice(0, 6000)) + '</pre></details>';
+      } else if (t === 'assistant' || t === 'user' || t === 'text') {
+        const role = (t === 'user' ? 'user' : 'assistant');
+        html += '<div class="dsh-msg ' + role + '">'
+          + esc(String(ev.text || ev.content || '').slice(0, 8000)) + '</div>';
       }
-      html += '<div style="margin:2px 0"><span style="color:var(--t3)">'
-        + esc(label) + '：</span>' + esc(txt.slice(0, 420)) + '</div>';
     });
     if (!last.length) html += '<div style="color:var(--t3)">暂无过程</div>';
     body.innerHTML = '<div class="rl-lane rl-boot rl-dsh-live">'
-      + '<div class="rl-lane-head">DSH 会话</div>' + html + '</div>';
+      + '<div class="rl-lane-head">DSH 会话</div>'
+      + '<div class="dsh-log" style="border:0;border-radius:0;background:transparent;padding:0">'
+      + html + '</div></div>';
     body.scrollTop = body.scrollHeight;
   } catch (e) {}
 }

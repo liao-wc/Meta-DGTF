@@ -100,3 +100,4 @@
 - 空闲自动切换到 Super Agent 融合 DSH 过程视图，不再切独立 DSH 视图
 - App 2.10.72：DSH 视图内嵌 Super Agent 模式、目标绑定、active 自动升降级
 - Super Agent 对话输出区直接显示 DSH 会话过程
+- Super Agent 输出样式对齐 DSH GUI：dsh-think/dsh-tool/dsh-tool-res/dsh-msg/dsh-status
