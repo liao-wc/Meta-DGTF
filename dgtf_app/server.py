@@ -9435,6 +9435,25 @@ class Handler(BaseHTTPRequestHandler):
                     Path(__file__).resolve().parent.parent))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/dgtf/jobs":
+            try:
+                from dgtf_super_agent.src.dgtf_jobs import submit as _dgtf_submit, list_jobs as _dgtf_list
+                _root = Path(__file__).resolve().parent.parent
+                if self.command == "POST":
+                    _p = self._read_json() or {}
+                    return self._json(_dgtf_submit(_root, str(_p.get("task") or "")))
+                return self._json({"ok": True, "jobs": _dgtf_list(_root)})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        _m_job = re.match(r"^/api/agent/dgtf/jobs/([^/]+)$", p)
+        if _m_job:
+            try:
+                from dgtf_super_agent.src.dgtf_jobs import status as _dgtf_job
+                return self._json(_dgtf_job(
+                    Path(__file__).resolve().parent.parent,
+                    unquote(_m_job.group(1))))
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/autonomy":
             try:
                 from dgtf_super_agent.src.autonomy import last_decisions

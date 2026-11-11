@@ -962,7 +962,24 @@ class AdvancedPolicy(RoutePolicy):
                         "name": {"type": "string"}}, "required": ["name"]}}},
                 "call": lambda args: _dgtf_read(
                     self.root, (args or {}).get("name") or "")}
-            self.emit({"type": "text", "text": "DGTF引擎工具：dgtf_status / dgtf_artifact"})
+            from .dgtf_jobs import submit as _dgtf_submit, status as _dgtf_job
+            external_tools["dgtf_engine_submit"] = {
+                "spec": {"type": "function", "function": {
+                    "name": "dgtf_engine_submit",
+                    "description": "提交完整 DGTF 生产引擎任务，返回后台 job_id。仅用于明确深任务。",
+                    "parameters": {"type": "object", "properties": {
+                        "task": {"type": "string"}}, "required": ["task"]}}},
+                "call": lambda args: _dgtf_submit(
+                    self.root, str((args or {}).get("task") or ""))}
+            external_tools["dgtf_engine_status"] = {
+                "spec": {"type": "function", "function": {
+                    "name": "dgtf_engine_status",
+                    "description": "读取 DGTF 后台生产任务状态和产物路径。",
+                    "parameters": {"type": "object", "properties": {
+                        "job_id": {"type": "string"}}, "required": ["job_id"]}}},
+                "call": lambda args: _dgtf_job(
+                    self.root, str((args or {}).get("job_id") or ""))}
+            self.emit({"type": "text", "text": "DGTF引擎工具：dgtf_status / dgtf_artifact / dgtf_engine_submit / dgtf_engine_status"})
         except Exception:
             pass
         try:
