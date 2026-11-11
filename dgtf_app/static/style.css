@@ -2672,3 +2672,17 @@ html[data-theme="native"] .dsh-think,
 html[data-theme="native"] .dsh-tool-res{color:#000 !important}
 html[data-theme="native"] #runlog .icon-btn,
 html[data-theme="native"] #runlog button{color:#000 !important}
+
+/* 侧边栏：无边框，向右加宽一点 */
+:root{--drawer-w:min(446px, max(240px, calc((100vw - 920px) / 2)))}
+html[data-theme="native"] .drawer{
+  border-right:0 !important;
+  border:0 !important;
+  box-shadow:none !important;
+}
+
+html[data-theme="native"] .drawer,
+html[data-theme="native"] .drawer .brand,
+html[data-theme="native"] .drawer .nav-btn,
+html[data-theme="native"] .drawer .nav-btn span{color:#1F2229 !important}
+html[data-theme="native"] .drawer .nav-btn{background:#FFFFFF !important;border-color:rgba(15,23,42,.14) !important}
