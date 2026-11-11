@@ -4765,12 +4765,14 @@ function enterDgtfAgentConversation() {
 
 function insertSaUserBubble(text) {
   const body = document.getElementById("runlog-body");
-  if (!body) return;
+  if (!body) return null;
   enterDgtfAgentConversation();
   _saOptimisticText = String(text || "");
   body.insertAdjacentHTML("beforeend",
     '<div class="sa-msg sa-user"><div class="sa-bubble">' + esc(String(text || "")) + '</div></div>');
   body.scrollTop = body.scrollHeight;
+  const rows = body.querySelectorAll('.sa-msg.sa-user');
+  return rows.length ? rows[rows.length - 1] : null;
 }
 async function startDgtfAgentRun(question) {
   question = String(question || '').trim();
@@ -6185,8 +6187,8 @@ async function startRun() {
     if (_saq) { _saq.value = ''; _saq.style.height = ''; }
     /* 发送即插话：先把用户气泡放进会话，再交给 DSH。 */
     enterDgtfAgentConversation();
-    insertSaUserBubble(question);
-    playSendFx(question, function () { startDgtfAgentRun(question); });
+    const _bubble = insertSaUserBubble(question);
+    playSendFx(question, function () { startDgtfAgentRun(question); }, _bubble);
     return;
   }
   if (dshMode) {
@@ -8566,7 +8568,7 @@ function initTips() {
 
 /* ── 发送的星光动画：问题化作光点飞向日志区、并把日志区点亮 ──────────
    一次性、纯装饰（`#fx` 是 `pointer-events:none`），尊重 reduced-motion。 */
-function playSendFx(question, onDone) {
+function playSendFx(question, onDone, targetEl) {
   /* ★ `onDone`：粒子**落点**后再回调 —— 用来「动画放完才显示运行日志页」。
      命中 reduced-motion 时也**必须**立刻回调，否则日志永远不出现。 */
   const reduced = (() => {
@@ -8584,12 +8586,15 @@ function playSendFx(question, onDone) {
   /* 目标区：日志还没露出来时，星光飞向**舞台上半区**（日志即将出现的位置） */
   const logEl = $('#runlog');
   const visible = logEl && !logEl.classList.contains('hidden');
-  const to = visible ? logEl : document.querySelector('main.stage');
+  const to = (targetEl && targetEl.isConnected) ? targetEl
+    : (visible ? logEl : document.querySelector('main.stage'));
   if (!fx || !from || !to) { done(); return; }
   const a = (ta || from).getBoundingClientRect(), b = to.getBoundingClientRect();
   if (!a.width || !b.width) { done(); return; }
   const sx = a.left + a.width / 2, sy = a.top + Math.min(a.height * 0.5, 34);
-  const tx = b.left + b.width / 2, ty = b.top + Math.min(b.height * 0.28, 120);
+  const _toBubble = !!(targetEl && targetEl.isConnected);
+  const tx = b.left + b.width / 2;
+  const ty = _toBubble ? (b.top + b.height / 2) : (b.top + Math.min(b.height * 0.28, 120));
 
   // ① 问题文字：**逐字裂解**成星光点（R23）——每个字朝随机方向散开、缩小消失，
   //    不再是一整块残影整体上飘。逐字排版按「输入框居中」估算起点。
@@ -8635,10 +8640,16 @@ function playSendFx(question, onDone) {
   const land = 780 + N * 18;
   setTimeout(() => {
     done();
-    const lg = $('#runlog');
-    if (lg && !lg.classList.contains('hidden')) {
-      lg.classList.add('lit');
-      setTimeout(() => lg.classList.remove('lit'), 620);
+    if (_toBubble && to && to.isConnected) {
+      const bub = to.querySelector('.sa-bubble') || to;
+      bub.classList.add('lit');
+      setTimeout(() => bub.classList.remove('lit'), 620);
+    } else {
+      const lg = $('#runlog');
+      if (lg && !lg.classList.contains('hidden')) {
+        lg.classList.add('lit');
+        setTimeout(() => lg.classList.remove('lit'), 620);
+      }
     }
   }, land);
 }
