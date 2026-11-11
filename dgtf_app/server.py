@@ -10689,8 +10689,22 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/llm/cost_dashboard":
             try:
                 from dgtf_super_agent.src.cost_dashboard import dashboard as _cost_dash
+
+                def _dash_with_balance():
+                    _d = _cost_dash()
+                    try:
+                        from engine_runner import current_balance as _cur_bal
+                        _v = _cur_bal()
+                        _d["balance"] = {"ok": _v is not None,
+                                         "currency": "CNY",
+                                         "total": _v}
+                    except Exception:
+                        _d["balance"] = {"ok": False, "currency": "CNY",
+                                         "total": None}
+                    return _d
+
                 return self._json(_perf_cached(("cost_dashboard",), 2.0,
-                                               lambda: _cost_dash()))
+                                               _dash_with_balance))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/llm/cache_stats":

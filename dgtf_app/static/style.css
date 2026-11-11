@@ -658,10 +658,13 @@ textarea#question{text-align:left}
 .composer-row{display:flex;align-items:center;gap:8px;padding-top:2px}
 /* 输入框下方的成本看板：常驻、单行、不抢输入框提示词 */
 .cost-dash-line{
-  margin:7px auto 0;max-width:1080px;padding:0 12px;text-align:center;
-  font-size:11px;line-height:1.45;color:var(--t3);
+  position:fixed;left:50%;bottom:12px;transform:translateX(-50%);
+  z-index:60;max-width:calc(100vw - 28px);padding:4px 12px;
+  border:1px solid var(--hair-1);border-radius:999px;
+  background:var(--s1);box-shadow:var(--shadow);
+  text-align:center;font-size:11px;line-height:1.45;color:var(--t3);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  user-select:none;
+  user-select:none;pointer-events:none;
 }
 .cost-dash-line.hidden{display:none}
 /* 功能胶囊：点一下开 / 再点关（不点 = 交给引擎 auto 自决） */

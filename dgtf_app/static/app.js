@@ -5261,6 +5261,9 @@ function costPromptText(d) {
   if (d.estimated_cost != null) parts.push("≈¥" + Number(d.estimated_cost).toFixed(2));
   const b = d.budget || {};
   if (b.remote_daily_limit) parts.push("远程 " + (b.remote_calls || 0) + "/" + b.remote_daily_limit);
+  const bal = d.balance || {};
+  if (bal.ok && bal.total != null) parts.push("余额 ¥" + Number(bal.total).toFixed(2));
+  else parts.push("余额 --");
   return parts.join(" · ");
 }
 
