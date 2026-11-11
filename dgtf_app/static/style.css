@@ -2608,3 +2608,31 @@ html[data-theme="native"] .drawer .nav-btn span{color:#1F2229 !important}
 html[data-theme="native"] .drawer .nav-btn,
 html[data-theme="native"] .drawer .nav-btn span{color:#F7F8F8 !important}
 html[data-theme="native"] .drawer .brand{color:#1F2229 !important}
+
+/* 三处区域内按钮白色 */
+html[data-theme="native"] #drawer button,
+html[data-theme="native"] #drawer .nav-btn,
+html[data-theme="native"] #drawer .nav-btn span,
+html[data-theme="native"] .composer button,
+html[data-theme="native"] .composer .pill,
+html[data-theme="native"] .composer select.pill,
+html[data-theme="native"] #runlog button,
+html[data-theme="native"] #runlog select.pill{
+  background:#FFFFFF !important;
+  color:#1F2229 !important;
+  border-color:rgba(15,23,42,.16) !important;
+}
+html[data-theme="native"] #drawer button:hover,
+html[data-theme="native"] #drawer .nav-btn:hover,
+html[data-theme="native"] .composer button:hover,
+html[data-theme="native"] .composer .pill:hover,
+html[data-theme="native"] #runlog button:hover{
+  background:#F3F4F6 !important;
+  color:#111827 !important;
+}
+html[data-theme="native"] .composer #run-btn{
+  background:#FFFFFF !important;
+  color:#1F2229 !important;
+  border-color:rgba(15,23,42,.18) !important;
+}
+html[data-theme="native"] .composer #run-btn svg{color:#1F2229}
