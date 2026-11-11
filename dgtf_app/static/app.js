@@ -8714,7 +8714,22 @@ function playSendFx(question, onDone, targetEl) {
     setTimeout(() => p.remove(), 920 + i * 18);
   }
 
-  // ③ 发送请求不等待飞行动画；动画独立完成落点/点亮。
+  // ③ 轨迹光带：输入框 → 气泡，让飞行方向可见。
+  if (_toBubble) {
+    const dx = tx - sx, dy = ty - sy;
+    const dist = Math.max(24, Math.hypot(dx, dy));
+    const ang = Math.atan2(dy, dx) * 180 / Math.PI;
+    const tr = document.createElement('div');
+    tr.className = 'fx-trail';
+    tr.style.left = Math.round(sx) + 'px';
+    tr.style.top = Math.round(sy) + 'px';
+    tr.style.width = Math.round(dist) + 'px';
+    tr.style.setProperty('--ang', ang.toFixed(1) + 'deg');
+    fx.appendChild(tr);
+    setTimeout(function () { tr.remove(); }, 620);
+  }
+
+  // ④ 发送请求不等待飞行动画；动画独立完成落点/点亮。
   done();
   const land = 780 + N * 18;
   setTimeout(() => {

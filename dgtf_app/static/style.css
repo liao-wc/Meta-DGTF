@@ -2842,3 +2842,11 @@ html[data-theme="dark"] #runlog-body .sa-bubble{color:#1D4ED8 !important}
 #dsh-history-select.history-badge,
 #sa-history-wrap #sa-history-select.history-badge,
 #dsh-history-wrap #dsh-history-select.history-badge{background:rgba(35,47,158,.20) !important}
+
+/* 发送轨迹：输入框 → 用户气泡 */
+.fx-trail{position:fixed;height:2px;z-index:86;pointer-events:none;transform-origin:0 50%;
+  transform:rotate(var(--ang,0deg));
+  background:linear-gradient(90deg,rgba(255,255,255,0),rgba(190,200,255,.35),rgba(255,255,255,.95));
+  box-shadow:0 0 8px rgba(150,170,255,.75);filter:blur(.2px);
+  animation:fxTrail .55s ease-out both}
+@keyframes fxTrail{0%{opacity:0}22%{opacity:1}100%{opacity:0}}

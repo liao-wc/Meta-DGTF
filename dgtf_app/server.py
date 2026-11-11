@@ -2887,6 +2887,10 @@ def _dsh_pick_session(items) -> str:
 
 
 def _dsh_current_session_id() -> str:
+    # 发送/查询走快路径：已 pin 就直接用，避免每次都拉 session/list。
+    _pinned = _dsh_pin_get()
+    if _pinned:
+        return _pinned
     sid = _dsh_pick_session(_dsh_current_rpc("session/list", {"_request": {}}).get("items") or [])
     if sid and not _dsh_pin_get():
         _dsh_pin_set(sid)
