@@ -44,6 +44,8 @@ def migrate(root):
     for r in rows:
         cat = r.get("category")
         steps = _clean_steps(r.get("steps") or [])
+        if not steps:
+            continue
         routes = r.get("routes") or []
         sig = _sig(cat, steps, routes)
         if sig in out:
@@ -51,6 +53,9 @@ def migrate(root):
             prev["n"] = int(prev.get("n") or 1) + int(r.get("n") or 1)
             prev["last_at"] = max(float(prev.get("last_at") or 0),
                                   float(r.get("last_at") or r.get("at") or 0))
+            prev["routes"] = sorted(set(
+                [str(x) for x in (prev.get("routes") or [])]
+                + [str(x) for x in (r.get("routes") or [])]))
         else:
             r["steps"] = steps
             r["n"] = int(r.get("n") or 1)
@@ -92,8 +97,9 @@ def _sig(category, steps, routes):
         if s in _NOISE:
             continue
         clean.append(_re.sub(r"\d+", "N", s))
-    rts = sorted(set(str(r).split("/", 1)[0] for r in (routes or [])))
-    return (str(category) + "|" + "|".join(clean) + "|" + "|".join(rts))
+    # Deduplicate repeated steps and merge route variants into one skill.
+    uniq = list(dict.fromkeys(clean))
+    return str(category) + "|" + "|".join(uniq)
 
 
 def _load(root):
