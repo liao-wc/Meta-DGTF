@@ -307,3 +307,4 @@
 - answer_gates blocked 时同一任务自动重试一次（DGTF_AUTO_RETRY 可关闭），重试提示只给原任务/答案/门控信息
 - 学习闭环新增任务搜索、质量评估（blocked/remembered/retry）与旧学习记录/状态清理接口
 - App治理历史浮层增加任务搜索/清理按钮/Esc关闭；切换会话时清理并刷新治理徽章，修复上一会话治理状态残留
+- 自学习支持受控 events/dry_run 回放：真实答案门阻断时 quality=40、返回重试提示且不落盘

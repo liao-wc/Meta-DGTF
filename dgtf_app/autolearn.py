@@ -241,7 +241,8 @@ def maintain(log_path=None, state_path=None, max_entries=500, max_age_days=90):
             "removed_state": removed_state}
 
 
-def learn(session_id, events, root=None, state_path=None, log_path=None):
+def learn(session_id, events, root=None, state_path=None, log_path=None,
+          persist=True):
     turn = extract_completed_turn(events)
     if not turn:
         return {"ok": True, "learned": False, "reason": "no_completed_turn"}
@@ -268,6 +269,11 @@ def learn(session_id, events, root=None, state_path=None, log_path=None):
     except Exception:
         pass
     remembered = False
+    if not persist:
+        return {"ok": True, "learned": True, "task": turn["task"][:240],
+                "signature": turn["signature"], "quality": quality,
+                "blocked": blocked, "remembered": False, "gates": gates,
+                "dry_run": True}
     try:
         from dgtf_super_agent.src.global_memory import GlobalMemory
         remembered = bool(GlobalMemory(root or PROJECT_ROOT).remember(

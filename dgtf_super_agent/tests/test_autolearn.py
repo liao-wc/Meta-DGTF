@@ -61,6 +61,24 @@ class TestAutoLearn(unittest.TestCase):
         self.assertTrue(autolearn.claim_retry("s1", turn["task"], state_path=state))
         self.assertFalse(autolearn.claim_retry("s1", turn["task"], state_path=state))
 
+    def test_real_blocked_answer_sets_quality_and_retry(self):
+        events = [
+            {"type": "status", "phase": "turn_start", "seq": 1, "idx": 0},
+            {"type": "user", "seq": 2, "idx": 0,
+             "text": "成年人正常心率是多少次每分钟"},
+            {"type": "text", "seq": 3, "idx": 0,
+             "text": "成年人正常心率因年龄而异。"},
+            {"type": "status", "phase": "turn_end", "seq": 4, "idx": 0},
+        ]
+        out = autolearn.learn("sim-blocked", events, persist=False)
+        self.assertTrue(out["learned"])
+        self.assertTrue(out["blocked"])
+        self.assertEqual(out["quality"], 40)
+        self.assertFalse(out["remembered"])
+        turn = autolearn.extract_completed_turn(events)
+        prompt = autolearn.build_retry_prompt(turn, out["gates"])
+        self.assertGreater(len(prompt), 50)
+
     def test_search_evaluation_maintain(self):
         import time
         d = Path(tempfile.mkdtemp())
