@@ -10462,7 +10462,6 @@ class Handler(BaseHTTPRequestHandler):
                 _wsd = _ws2(_root)
                 _sum2 = _sas2(_root)
                 _sk2 = _sk_sum2(_root)
-                _gt2(_root)
                 _gd2 = _gs2(_root)
                 _gst = _gd2.get("state") or {}
                 return self._json({
