@@ -2147,8 +2147,9 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = "", 
                     from dgtf_super_agent.src.self_learning import record as _sl_rec
                     _sl_rec(ROOT, _m)
                     try:
-                        from dgtf_super_agent.src.skill_library import record as _sk_rec
-                        _sk_rec(ROOT, _m)
+                        if "direct" not in final_executed:
+                            from dgtf_super_agent.src.skill_library import record as _sk_rec
+                            _sk_rec(ROOT, _m)
                     except Exception:
                         pass
                     try:

@@ -81,3 +81,4 @@
 - 改进动作载入 RouteKernel 长期上下文（首屏/任务均可）
 - mission active 推荐 agent_loop 实际应用并执行完成
 - active preferred 路由优先于高级意图（待 worker 重启复验）
+- direct 首屏回答不再写入技能库（SA EML/Critique 仍记录）
