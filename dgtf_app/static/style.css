@@ -2583,140 +2583,8 @@ html[data-theme="native"] .dsh-think,
 html[data-theme="native"] .dsh-tool-res{color:#4B5563}
 html[data-theme="native"] #rl-badge{color:#1F2229}
 
-/* 侧边栏 / 输入框 / 对话视图：50% 透明背景 */
-html[data-theme="native"] .drawer{background:rgba(14,17,24,.50)}
-html[data-theme="native"] .composer{background:rgba(22,23,28,.50)}
-html[data-theme="native"] #runlog,
-html[data-theme="native"] .runlog-body{background:rgba(255,255,255,.50)}
-html[data-theme="light"] .drawer{background:rgba(255,255,255,.50)}
-html[data-theme="light"] .composer{background:rgba(255,255,255,.50)}
-html[data-theme="light"] #runlog,
-html[data-theme="light"] .runlog-body{background:rgba(255,255,255,.50)}
-html[data-theme="dark"] .drawer{background:rgba(14,17,24,.50)}
-html[data-theme="dark"] .composer{background:rgba(27,32,43,.50)}
-html[data-theme="dark"] #runlog,
-html[data-theme="dark"] .runlog-body{background:rgba(20,24,33,.50)}
 
-/* 60% 透明玻璃表面 + 侧边栏按钮一致 */
-html[data-theme="native"] .drawer{background:rgba(14,17,24,.60) !important;backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
-html[data-theme="native"] .composer{background:rgba(22,23,28,.60) !important;backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
-html[data-theme="native"] #runlog,
-html[data-theme="native"] .runlog-body{background:rgba(255,255,255,.60) !important;backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
-html[data-theme="dark"] .drawer{background:rgba(14,17,24,.60) !important;backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
-html[data-theme="dark"] .composer{background:rgba(27,32,43,.60) !important;backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
-html[data-theme="dark"] #runlog,
-html[data-theme="dark"] .runlog-body{background:rgba(20,24,33,.60) !important;backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
-html[data-theme="light"] .drawer{background:rgba(255,255,255,.60) !important;backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
-html[data-theme="light"] .composer{background:rgba(255,255,255,.60) !important;backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
-html[data-theme="light"] #runlog,
-html[data-theme="light"] .runlog-body{background:rgba(255,255,255,.60) !important;backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
-html[data-theme="native"] .drawer .nav-btn,
-html[data-theme="dark"] .drawer .nav-btn{background:rgba(255,255,255,.07) !important;border:1px solid rgba(255,255,255,.12) !important;color:var(--t1) !important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-html[data-theme="native"] .drawer .nav-btn:hover,
-html[data-theme="dark"] .drawer .nav-btn:hover{background:rgba(255,255,255,.13) !important}
-html[data-theme="light"] .drawer .nav-btn{background:rgba(255,255,255,.55) !important;border:1px solid rgba(15,23,42,.10) !important;color:var(--t1) !important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-html[data-theme="light"] .drawer .nav-btn:hover{background:rgba(255,255,255,.8) !important}
-html[data-theme="native"] .drawer .nav-btn .nb-t,
-html[data-theme="dark"] .drawer .nav-btn .nb-t{color:var(--t1) !important}
-html[data-theme="light"] .drawer .nav-btn .nb-t{color:var(--t1) !important}
-
-/* 70% 透明玻璃表面（覆盖 60%） */
-html[data-theme="native"] .drawer{background:rgba(14,17,24,.70) !important}
-html[data-theme="native"] .composer{background:rgba(22,23,28,.70) !important}
-html[data-theme="native"] #runlog,
-html[data-theme="native"] .runlog-body{background:rgba(255,255,255,.70) !important}
-html[data-theme="dark"] .drawer{background:rgba(14,17,24,.70) !important}
-html[data-theme="dark"] .composer{background:rgba(27,32,43,.70) !important}
-html[data-theme="dark"] #runlog,
-html[data-theme="dark"] .runlog-body{background:rgba(20,24,33,.70) !important}
-html[data-theme="light"] .drawer{background:rgba(255,255,255,.70) !important}
-html[data-theme="light"] .composer{background:rgba(255,255,255,.70) !important}
-html[data-theme="light"] #runlog,
-html[data-theme="light"] .runlog-body{background:rgba(255,255,255,.70) !important}
-html[data-theme="native"] .drawer .nav-btn,
-html[data-theme="dark"] .drawer .nav-btn{background:rgba(255,255,255,.10) !important}
-html[data-theme="light"] .drawer .nav-btn{background:rgba(255,255,255,.60) !important}
-
-/* 恢复到 60% 透明玻璃表面 */
-html[data-theme="native"] .drawer{background:rgba(14,17,24,.60) !important}
-html[data-theme="native"] .composer{background:rgba(22,23,28,.60) !important}
-html[data-theme="native"] #runlog,
-html[data-theme="native"] .runlog-body{background:rgba(255,255,255,.60) !important}
-html[data-theme="dark"] .drawer{background:rgba(14,17,24,.60) !important}
-html[data-theme="dark"] .composer{background:rgba(27,32,43,.60) !important}
-html[data-theme="dark"] #runlog,
-html[data-theme="dark"] .runlog-body{background:rgba(20,24,33,.60) !important}
-html[data-theme="light"] .drawer{background:rgba(255,255,255,.60) !important}
-html[data-theme="light"] .composer{background:rgba(255,255,255,.60) !important}
-html[data-theme="light"] #runlog,
-html[data-theme="light"] .runlog-body{background:rgba(255,255,255,.60) !important}
-html[data-theme="native"] .drawer .nav-btn,
-html[data-theme="dark"] .drawer .nav-btn{background:rgba(255,255,255,.07) !important}
-html[data-theme="light"] .drawer .nav-btn{background:rgba(255,255,255,.55) !important}
-
-/* 70% 透明玻璃表面（最终覆盖） */
-html[data-theme="native"] .drawer{background:rgba(14,17,24,.70) !important}
-html[data-theme="native"] .composer{background:rgba(22,23,28,.70) !important}
-html[data-theme="native"] #runlog,
-html[data-theme="native"] .runlog-body{background:rgba(255,255,255,.70) !important}
-html[data-theme="dark"] .drawer{background:rgba(14,17,24,.70) !important}
-html[data-theme="dark"] .composer{background:rgba(27,32,43,.70) !important}
-html[data-theme="dark"] #runlog,
-html[data-theme="dark"] .runlog-body{background:rgba(20,24,33,.70) !important}
-html[data-theme="light"] .drawer{background:rgba(255,255,255,.70) !important}
-html[data-theme="light"] .composer{background:rgba(255,255,255,.70) !important}
-html[data-theme="light"] #runlog,
-html[data-theme="light"] .runlog-body{background:rgba(255,255,255,.70) !important}
-html[data-theme="native"] .drawer .nav-btn,
-html[data-theme="dark"] .drawer .nav-btn{background:rgba(255,255,255,.10) !important}
-html[data-theme="light"] .drawer .nav-btn{background:rgba(255,255,255,.60) !important}
-
-/* 取消玻璃效果：恢复不透明表面，按钮恢复普通样式 */
-html[data-theme="native"] .drawer{background:#0E1118 !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
-html[data-theme="native"] .composer{background:#16171C !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
-html[data-theme="native"] #runlog,
-html[data-theme="native"] .runlog-body{background:#FFFFFF !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
-html[data-theme="dark"] .drawer{background:#0E1118 !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
-html[data-theme="dark"] .composer{background:#1B202B !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
-html[data-theme="dark"] #runlog,
-html[data-theme="dark"] .runlog-body{background:#141821 !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
-html[data-theme="light"] .drawer{background:#FFFFFF !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
-html[data-theme="light"] .composer{background:#FFFFFF !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
-html[data-theme="light"] #runlog,
-html[data-theme="light"] .runlog-body{background:#FFFFFF !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
-html[data-theme="native"] .drawer .nav-btn,
-html[data-theme="dark"] .drawer .nav-btn{background:transparent !important;border-color:transparent !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
-html[data-theme="light"] .drawer .nav-btn{background:transparent !important;border-color:transparent !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
-
-/* 透明表面（无玻璃模糊） */
-html[data-theme="native"] .drawer{background:rgba(14,17,24,.70) !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
-html[data-theme="native"] .composer{background:rgba(22,23,28,.70) !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
-html[data-theme="native"] #runlog,
-html[data-theme="native"] .runlog-body{background:rgba(255,255,255,.70) !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
-html[data-theme="dark"] .drawer{background:rgba(14,17,24,.70) !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
-html[data-theme="dark"] .composer{background:rgba(27,32,43,.70) !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
-html[data-theme="dark"] #runlog,
-html[data-theme="dark"] .runlog-body{background:rgba(20,24,33,.70) !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
-html[data-theme="light"] .drawer{background:rgba(255,255,255,.70) !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
-html[data-theme="light"] .composer{background:rgba(255,255,255,.70) !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
-html[data-theme="light"] #runlog,
-html[data-theme="light"] .runlog-body{background:rgba(255,255,255,.70) !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
-
-/* 80% 透明表面（无玻璃模糊） */
-html[data-theme="native"] .drawer{background:rgba(14,17,24,.80) !important}
-html[data-theme="native"] .composer{background:rgba(22,23,28,.80) !important}
-html[data-theme="native"] #runlog,
-html[data-theme="native"] .runlog-body{background:rgba(255,255,255,.80) !important}
-html[data-theme="dark"] .drawer{background:rgba(14,17,24,.80) !important}
-html[data-theme="dark"] .composer{background:rgba(27,32,43,.80) !important}
-html[data-theme="dark"] #runlog,
-html[data-theme="dark"] .runlog-body{background:rgba(20,24,33,.80) !important}
-html[data-theme="light"] .drawer{background:rgba(255,255,255,.80) !important}
-html[data-theme="light"] .composer{background:rgba(255,255,255,.80) !important}
-html[data-theme="light"] #runlog,
-html[data-theme="light"] .runlog-body{background:rgba(255,255,255,.80) !important}
-
-/* 全透明表面（alpha 0），无玻璃模糊 */
+/* ── 仅这三处透明：侧边栏 / 输入框 / 对话视图 ───────────── */
 html[data-theme="native"] .drawer,
 html[data-theme="dark"] .drawer,
 html[data-theme="light"] .drawer{background:transparent !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
@@ -2729,36 +2597,14 @@ html[data-theme="dark"] #runlog,
 html[data-theme="dark"] .runlog-body,
 html[data-theme="light"] #runlog,
 html[data-theme="light"] .runlog-body{background:transparent !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
-/* 原生主题白页面：透明输入卡/侧边栏上的文字改深色 */
+/* 原生白页面：透明面上文字转深色，其余组件保持原生样式 */
 html[data-theme="native"] .composer textarea{color:#1F2229 !important}
 html[data-theme="native"] .composer textarea::placeholder{color:#6B7280 !important}
 html[data-theme="native"] .drawer,
 html[data-theme="native"] .drawer .brand,
 html[data-theme="native"] .drawer .nav-btn,
-html[data-theme="native"] .drawer .nav-btn span,
-html[data-theme="native"] .drawer .drawer-foot-label{color:#1F2229 !important}
-html[data-theme="native"] .drawer .nav-btn{background:transparent !important;border-color:transparent !important}
-
-/* 原生主题按钮：白色背景 */
-html[data-theme="native"] button.ghost,
-html[data-theme="native"] .ghost,
-html[data-theme="native"] .pill,
-html[data-theme="native"] .icon-btn,
-html[data-theme="native"] .drawer .nav-btn,
-html[data-theme="native"] select.pill,
-html[data-theme="native"] button.pill{
-  background:#FFFFFF !important;
-  color:#1F2229 !important;
-  border-color:rgba(15,23,42,.16) !important;
-}
-html[data-theme="native"] button.ghost:hover,
-html[data-theme="native"] .ghost:hover,
-html[data-theme="native"] .pill:hover,
-html[data-theme="native"] .icon-btn:hover,
-html[data-theme="native"] .drawer .nav-btn:hover{
-  background:#F3F4F6 !important;
-  color:#111827 !important;
-}
 html[data-theme="native"] .drawer .nav-btn span{color:#1F2229 !important}
-/* 发送/停止主按钮保持强调色 */
-html[data-theme="native"] #run-btn{background:var(--accent);color:#fff;border-color:transparent}
+
+html[data-theme="native"] .drawer .nav-btn,
+html[data-theme="native"] .drawer .nav-btn span{color:#F7F8F8 !important}
+html[data-theme="native"] .drawer .brand{color:#1F2229 !important}
