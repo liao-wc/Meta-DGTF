@@ -1,0 +1,26 @@
+{
+ "ok": true,
+ "ts": "2026-11-11T12:57:13",
+ "ensure": {
+  "ok": true,
+  "running": true,
+  "status": {
+   "ok": true,
+   "url": "https://127.0.0.1:8765/?t=4d8db3f1a6ab228ca2ac98aedecd17160aede388f06937360c5556473a71a4ed",
+   "title": "Meta-DGTF · 个人工作台",
+   "ready": true
+  },
+  "restarted": false
+ },
+ "typed": {
+  "ok": true
+ },
+ "clicked": {
+  "ok": true
+ },
+ "log": "处理过程（已完成，点击展开）\n复制答案\n最终答案\n\n12 + 12 = 24",
+ "screenshot": {
+  "ok": true,
+  "path": "D:\\Meta-DGTF-道生三阶模型\\docs\\live_first_screen_20261111.png"
+ }
+}

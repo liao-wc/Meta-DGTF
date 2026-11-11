@@ -32,6 +32,10 @@ def exec_js(script):
     return call("/exec", {"script": script})
 
 
+def type_text(selector, text):
+    return call("/type", {"selector": selector, "text": text})
+
+
 def click(selector):
     return call("/click", {"selector": selector})
 

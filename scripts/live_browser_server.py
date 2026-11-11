@@ -61,6 +61,19 @@ class Handler(BaseHTTPRequestHandler):
                 out = driver.execute_script(str(data.get("script") or ""))
                 self._json(200, {"ok": True, "result": out})
                 return
+            if self.path.startswith("/type"):
+                from selenium.webdriver.common.keys import Keys
+                sel = str(data.get("selector") or "")
+                text = str(data.get("text") or "")
+                el = driver.find_element(By.CSS_SELECTOR, sel)
+                el.click()
+                try:
+                    el.clear()
+                except Exception:
+                    el.send_keys(Keys.CONTROL, "a")
+                el.send_keys(text)
+                self._json(200, {"ok": True})
+                return
             if self.path.startswith("/click"):
                 sel = str(data.get("selector") or "")
                 driver.execute_script(
