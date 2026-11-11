@@ -3027,7 +3027,16 @@ function autoEvent(ev, box, st) {
     box.appendChild(row);
     const sc0 = $('#runlog-body'); if (sc0) sc0.scrollTop = sc0.scrollHeight;
   } else if (ev.type === 'error') {
-    autoAdd(box, 'rl-line', '错误：' + (ev.error || ev.text || ''));
+    const _em = String(ev.error || ev.text || '');
+    if (st.retryFn && (st.autoRetry || 0) < 2
+        && /MALFORMED_RESPONSE|invalid JSON|tool input/i.test(_em)) {
+      st.autoRetry = (st.autoRetry || 0) + 1;
+      autoAdd(box, 'rl-line', '检测到 ' + _em.slice(0, 120)
+        + '，自动重试 ' + st.autoRetry + '/2');
+      setTimeout(function () { try { st.retryFn(); } catch (_) {} }, 1200);
+      return;
+    }
+    autoAdd(box, 'rl-line', '错误：' + _em);
     st.error = ev.error || 'error';
   } else if (ev.type === 'elicitation') {
     notifyDgtfAgent('MCP 请求输入', String(ev.message || '').slice(0, 200));
@@ -3391,7 +3400,13 @@ async function startAutonomousRun(question, cfg, resume) {
   dgtfAgentHasUI = true;
   modeView.active = 'sa';
   const st = {tools: 0, tokens: 0, calls: 0, final: '', status: 'running',
-              done: false, error: '', sessionId: '', runId: '', toolLog: []};
+              done: false, error: '', sessionId: '', runId: '', toolLog: [],
+              autoRetry: 0};
+  st.retryFn = function () {
+    if (st.retrying) return;
+    st.retrying = true;
+    startAutonomousRun(question, cfg, false).catch(function (_) {});
+  };
   const meta = $('#rl-meta');
   dgtfAgentStreaming = true;
   dgtfAgentRunId = '';

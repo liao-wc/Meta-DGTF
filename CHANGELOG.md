@@ -1,3 +1,8 @@
+【App 2.10.25（2026-11-11，PATCH · MALFORMED 自动继续）】
+【主题】App 2.10.24 → 2.10.25：MALFORMED_RESPONSE 自动重试并继续任务。
+【改动】前端检测坏工具JSON自动重试2次；DSH失败重试/回落；自主循环超时兜底。
+【验证】App全检/E2E、版本一致性。
+
 【App 2.10.24（2026-11-11，PATCH · DGTF 引擎工具）】
 【主题】App 2.10.23 → 2.10.24：Super Agent 增加 DGTF 状态/产物工具与 App 引擎面板。
 【改动】dgtf_status / dgtf_artifact 工具；DGTF 状态 API；配置页引擎面板；DSH 状态/取消工具。
