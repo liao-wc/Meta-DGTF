@@ -186,6 +186,44 @@ def sample_learning(limit=5, session_id="", path=None):
     return rows[:max(1, min(20, int(limit or 5)))]
 
 
+
+def mark_retry_queued(session_id, task, path=None):
+    """把最近一条同 session+task 的学习记录标记为已自动重试。"""
+    p = Path(path or LOG_PATH)
+    try:
+        lines = p.read_text(encoding="utf-8", errors="replace").splitlines()
+    except Exception:
+        return False
+    rows = []
+    for line in lines:
+        try:
+            row = json.loads(line)
+        except Exception:
+            continue
+        if isinstance(row, dict):
+            rows.append(row)
+    target = "%s:%s" % (str(session_id or ""), str(task or "")[:240])
+    marked = False
+    for row in reversed(rows):
+        key = "%s:%s" % (str(row.get("session_id") or ""),
+                         str(row.get("task") or "")[:240])
+        if key == target:
+            row["retry_queued"] = True
+            row["retry_ts"] = int(time.time())
+            marked = True
+            break
+    if not marked:
+        return False
+    try:
+        tmp = p.with_suffix(p.suffix + ".tmp")
+        tmp.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in rows)
+                       + ("\n" if rows else ""), encoding="utf-8")
+        tmp.replace(p)
+    except Exception:
+        return False
+    return True
+
+
 def search_learning(query, limit=100, session_id="", path=None):
     q = str(query or "").strip().lower()
     rows = recent_learning(limit=500, session_id=session_id, path=path)
@@ -322,6 +360,7 @@ def learn(session_id, events, root=None, state_path=None, log_path=None,
     row = {"ts": int(time.time()), "session_id": sid,
            "task": turn["task"][:240], "answer_preview": _answer_preview(turn["answer"]),
            "quality": quality, "blocked": blocked, "remembered": remembered,
+           "retry_queued": False,
            "gates_verdict": str((gates or {}).get("verdict") or ""),
            "gates": gates, "last_seq": turn["last_seq"]}
     _append_log(row, log_path)

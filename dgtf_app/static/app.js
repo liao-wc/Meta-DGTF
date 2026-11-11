@@ -8801,7 +8801,8 @@ function govRowHtml(x) {
       + '<div class="gov-sub">质量 ' + esc(String(r.quality || 0))
       + ' · ' + (r.blocked ? "门控未通过" : "门控通过")
       + (r.gates_verdict ? (' · verdict ' + esc(String(r.gates_verdict))) : '')
-      + ' · ' + (r.remembered ? "已写入记忆" : "未写入记忆") + '</div>'
+      + ' · ' + (r.remembered ? "已写入记忆" : "未写入记忆")
+      + (r.retry_queued ? ' · 已自动重试' : '') + '</div>'
       + (_ans ? ('<div class="gov-answer" hidden>答：' + esc(_ans) + '</div>') : '')
       + '</div></div>';
   }

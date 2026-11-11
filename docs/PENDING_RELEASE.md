@@ -312,3 +312,4 @@
 - DGTF DSH工具套件：list/verify/engine/memory recall/remember；治理提示先 list 再调用
 - 学习记录新增答案预览/门控 verdict；/api/dsh/learning/sample 提供学习效果抽样
 - 治理历史学习行显示 verdict 并可点击展开答案预览；App资源缓存更新至 status-top-30
+- 自动重试成功后在对应学习记录标记 retry_queued/retry_ts；App 学习历史显示“已自动重试”

@@ -87,6 +87,10 @@ class TestAutoLearn(unittest.TestCase):
                       ("pass", "caveat", "blocked", ""))
         sample = autolearn.sample_learning(limit=5, session_id="s1", path=log)
         self.assertEqual(len(sample), 1)
+        self.assertTrue(autolearn.mark_retry_queued(
+            "s1", "检查 README 第一行", path=log))
+        marked = autolearn.recent_learning(limit=1, session_id="s1", path=log)[0]
+        self.assertTrue(marked.get("retry_queued"))
         stats = autolearn.learning_stats(session_id="s1", path=log)
         self.assertEqual(stats["total"], 1)
         self.assertEqual(stats["remembered"], 1)

@@ -14418,7 +14418,8 @@ class Handler(BaseHTTPRequestHandler):
                 from autolearn import (learn as _autolearn,
                                        extract_completed_turn as _extract_turn,
                                        build_retry_prompt as _retry_prompt,
-                                       claim_retry as _claim_retry)
+                                       claim_retry as _claim_retry,
+                                       mark_retry_queued as _mark_retry) 
                 _events = _fabricated if _fabricated is not None else (_ev.get("events") or [])
                 _out = _autolearn(_sid, _events, persist=not _dry)
                 _out["session_id"] = _sid
@@ -14436,6 +14437,10 @@ class Handler(BaseHTTPRequestHandler):
                         try:
                             _dsh_current_prompt(_prompt, mode="queue")
                             _out["retry_queued"] = True
+                            try:
+                                _mark_retry(_sid, _turn.get("task"))
+                            except Exception:
+                                pass
                         except Exception:
                             _out["retry_queued"] = False
                 return self._json(_out)
