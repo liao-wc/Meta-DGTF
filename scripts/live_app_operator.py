@@ -51,10 +51,19 @@ if st.get("ok"):
         txt = one("return (document.querySelector('#%s')||{}).innerText || '';" % sel)
         mark(name, bool(txt), (txt or "")[:200])
 
+    # resolve the latest open proposal through the App UI
+    try:
+        click("#dgtf-agent-proposal-resolve")
+        time.sleep(2)
+        ptxt = one("return (document.querySelector('#dgtf-agent-proposals-list')||{}).innerText || '';") or ""
+        mark("proposal_resolve_ui", ("resolved" in ptxt), ptxt[:200])
+    except Exception as exc:
+        mark("proposal_resolve_ui", False, str(exc)[:300])
+
     # submit a real mission through the App UI
     one("""
       const g=document.querySelector('#dgtf-agent-mission-goal');
-      if(g) g.value='计算800+800';
+      if(g) g.value='计算900+900';
       const b=document.querySelector('#dgtf-agent-mission-run');
       if(b) b.click();
     """)
@@ -64,9 +73,9 @@ if st.get("ok"):
     while time.time() < deadline:
         time.sleep(2)
         last = one("return (document.querySelector('#dgtf-agent-mission-list')||{}).innerText || '';") or ""
-        if "800 + 800 = 1600" in last and "done" in last:
+        if "900 + 900 = 1800" in last and "done" in last:
             break
-    mark("ui_mission", ("800 + 800 = 1600" in last), last[:400])
+    mark("ui_mission", ("900 + 900 = 1800" in last), last[:400])
 
     shot = screenshot(str(ROOT / "docs" / "live_fixed_browser_20261111.png"))
     mark("screenshot", shot.get("ok"), shot.get("path"))
