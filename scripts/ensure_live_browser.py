@@ -52,6 +52,22 @@ def focus():
 def ensure():
     focus()
     st = status()
+    if not (st and st.get("ok")):
+        pf = ROOT / "docs" / "live_browser_server.pid"
+        try:
+            pid = int(pf.read_text(encoding="utf-8").strip() or 0)
+            if pid:
+                import os as _os
+                try:
+                    _os.kill(pid, 9)
+                except Exception:
+                    pass
+        except Exception:
+            pass
+        try:
+            pf.unlink()
+        except Exception:
+            pass
     if st and st.get("ok"):
         try:
             data = json.dumps({}).encode("utf-8")

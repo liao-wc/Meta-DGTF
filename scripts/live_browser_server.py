@@ -111,6 +111,8 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    (ROOT / "docs" / "live_browser_server.pid").write_text(
+        str(__import__("os").getpid()), encoding="utf-8")
     (ROOT / "docs" / "live_browser_state.json").write_text(
         json.dumps({"port": PORT, "url": URL, "pid": __import__("os").getpid(),
                     "started": time.time()}, ensure_ascii=False, indent=1),
