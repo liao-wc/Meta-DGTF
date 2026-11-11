@@ -10886,6 +10886,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": True, "config": _cfg})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/queue/recover":
+            try:
+                from dgtf_super_agent.src.task_queue import TaskQueue
+                _q = TaskQueue(Path(__file__).resolve().parent.parent
+                               / "dgtf_memory" / "super_agent_queue.json")
+                return self._json({"ok": True, "recovered": _q.recover_stale()})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p in ("/api/agent/queue", "/api/agent/queue/cancel", "/api/agent/queue/retry"):
             try:
                 from dgtf_super_agent.src.task_queue import TaskQueue

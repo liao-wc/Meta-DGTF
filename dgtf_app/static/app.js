@@ -2792,6 +2792,14 @@ function initDgtfAgentConfig() {
   if (qadd) qadd.addEventListener('click', addDgtfAgentQueueTask);
   const qref = $('#dgtf-agent-queue-refresh');
   if (qref) qref.addEventListener('click', loadDgtfAgentQueue);
+  const qrec = $('#dgtf-agent-queue-recover');
+  if (qrec) qrec.addEventListener('click', async function () {
+    try {
+      await api('/api/agent/queue/recover', {method:'POST',
+        headers:{'Content-Type':'application/json'}, body:'{}'});
+      await loadDgtfAgentQueue();
+    } catch (e) { alert('恢复失败：' + e.message); }
+  });
   const qbox = $('#dgtf-agent-queue-list');
   if (qbox) qbox.addEventListener('click', async function (e) {
     const b = e.target.closest && e.target.closest('button[data-qcancel],button[data-qretry]');

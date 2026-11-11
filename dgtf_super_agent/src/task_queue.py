@@ -72,6 +72,30 @@ class TaskQueue:
         self._save(tasks)
         return dict(row)
 
+    def recover_stale(self, max_age_seconds=1800):
+        """Requeue running tasks whose worker disappeared/crashed."""
+        now = time.time()
+        limit = max(1, int(max_age_seconds or 1800))
+        tasks = self._load()
+        changed = []
+        for row in tasks:
+            if row.get("status") != "running":
+                continue
+            started = float(row.get("started") or 0)
+            if started and now - started < limit:
+                continue
+            row["error"] = "worker_stale_recovered"
+            if int(row.get("attempts") or 0) < int(row.get("max_attempts") or 1):
+                row["status"] = "queued"
+                row["started"] = 0.0
+            else:
+                row["status"] = "error"
+                row["finished"] = now
+            changed.append(dict(row))
+        if changed:
+            self._save(tasks)
+        return changed
+
     def complete(self, task_id, result=""):
         return self._update(task_id, status="done", result=str(result or "")[:20000],
                             finished=time.time(), error="")

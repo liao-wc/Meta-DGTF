@@ -43,6 +43,10 @@ def main():
     args = ap.parse_args()
     q = TaskQueue(args.queue)
     while True:
+        try:
+            q.recover_stale()
+        except Exception:
+            pass
         row = q.claim()
         if row:
             print("run", row["id"], flush=True)
