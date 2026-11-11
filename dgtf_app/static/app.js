@@ -1666,9 +1666,19 @@ function renderSaHistoryOptions() {
   const sel = $('#sa-history-select');
   if (!sel) return;
   const rows = saHistoryRows;
+  const _childOpts = Object.keys(window.__saChildNames || {})
+    .sort(function (a, b) {
+      const na = Number(String(window.__saChildNames[a] || "").replace(/\D/g, "")) || 0;
+      const nb = Number(String(window.__saChildNames[b] || "").replace(/\D/g, "")) || 0;
+      return na - nb;
+    })
+    .map(function (sid) {
+      return '<option value="__child_live__:' + esc(sid) + '">'
+        + esc(saChildName(sid)) + '（实时）</option>';
+    }).join('');
   sel.innerHTML = '<option value="">载入历史会话</option>'
     + (window.__mainSaSession ? '<option value="__main_live__">主会话（实时）</option>' : '')
-    + (window.__childSaSession ? ('<option value="__child_live__">' + esc(saChildName(window.__childSaSession)) + '（实时）</option>') : '')
+    + _childOpts
     + '<option value="__live__">当前会话（实时）</option>';
   (rows || []).forEach(function (x) {
     const opt = document.createElement('option');
@@ -1690,6 +1700,11 @@ function renderSaHistoryOptions() {
     if (v === '__child_live__') {
       switchSaSessionLive(window.__childSaSession, 'child',
         saSessionHeaderLabel('child', window.__childSaSession));
+      return;
+    }
+    if (v.indexOf('__child_live__:') === 0) {
+      const _csid = v.slice('__child_live__:'.length);
+      switchSaSessionLive(_csid, 'child', saSessionHeaderLabel('child', _csid));
       return;
     }
     const kind = v.indexOf('dsh:') === 0 ? 'dsh' : 'sa';
@@ -5407,6 +5422,7 @@ function switchSaSessionLive(sid, kind, label) {
   sid = String(sid || "");
   if (!sid) return Promise.resolve(false);
   return pinSaSession(sid).then(function () {
+    if (kind === 'child' && sid) window.__childSaSession = sid;
     window.__saPendingEntry = null;
     window.__saPendingMode = "";
     window.__saPendingPromise = null;
