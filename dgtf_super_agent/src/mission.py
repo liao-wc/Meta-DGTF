@@ -48,7 +48,7 @@ def _pid_alive(pid):
 
 
 def create(root, goal, max_attempts=3, permission="read-only",
-           max_wall=180, config=None):
+           max_wall=180, config=None, priority=0):
     text = str(goal or "").strip()
     if not text:
         raise ValueError("goal_required")
@@ -58,6 +58,7 @@ def create(root, goal, max_attempts=3, permission="read-only",
            "attempts": 0, "max_attempts": max(1, int(max_attempts or 3)),
            "permission": str(permission or "read-only"),
            "max_wall": float(max_wall or 180),
+           "priority": int(priority or 0),
            "config": dict(config or {}), "steps": [], "result": "",
            "error": ""}
     _save(root, row)
@@ -93,7 +94,10 @@ def update(root, mid, **kw):
 
 def claim_next(root, stale_seconds=1200):
     now = time.time()
-    for row in list_missions(root, 200):
+    _rows = list_missions(root, 200)
+    _rows.sort(key=lambda x: (-int(x.get("priority") or 0),
+                              float(x.get("created") or 0)))
+    for row in _rows:
         if row.get("status") == "running":
             _owner = row.get("owner_pid")
             _stale = now - float(row.get("updated") or 0) > stale_seconds

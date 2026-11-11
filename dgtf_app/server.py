@@ -11185,7 +11185,8 @@ class Handler(BaseHTTPRequestHandler):
                     max_attempts=_p.get("max_attempts") or 3,
                     permission=str(_p.get("permission") or "read-only"),
                     max_wall=float(_p.get("max_wall") or 180),
-                    config=_p.get("config") or {})
+                    config=_p.get("config") or {},
+                    priority=int(_p.get("priority") or 0))
                 _wr = _ensure_m()
                 return self._json({"ok": True, "mission": _row, "worker": _wr})
             except Exception as _exc:  # noqa: BLE001
