@@ -4539,6 +4539,35 @@ function renderOldDshAgentView(d, evs) {
   }
 }
 
+
+let _saRenderedSeq = 0;
+let _saOptimisticText = "";
+function _saEvSeq(ev) {
+  const n = Number(ev && (ev.seq || ev.seqId || ev.sequenceNumber));
+  return isFinite(n) ? n : 0;
+}
+function appendSaDshEvents(evs) {
+  const body = document.getElementById("runlog-body");
+  if (!body) return;
+  let appended = 0;
+  (evs || []).forEach(function (ev) {
+    const q = _saEvSeq(ev);
+    if (_saRenderedSeq && q && q <= _saRenderedSeq) return;
+    if (ev && ev.type === "user") {
+      const txt = cleanSaUserText(ev.text);
+      if (_saOptimisticText && txt === _saOptimisticText) {
+        _saOptimisticText = "";
+        _saRenderedSeq = Math.max(_saRenderedSeq, q);
+        return;
+      }
+      if (_saOptimisticText) _saOptimisticText = "";
+    }
+    const html = saDshEventHtml(ev);
+    if (html) { body.insertAdjacentHTML("beforeend", html); appended++; }
+    if (q) _saRenderedSeq = Math.max(_saRenderedSeq, q);
+  });
+  if (appended) body.scrollTop = body.scrollHeight;
+}
 async function loadSaDshTranscript() {
   const _panel = document.getElementById('sa-embedded-dsh');
   if (_panel) _panel.classList.add('hidden');
@@ -4557,7 +4586,19 @@ async function loadSaDshTranscript() {
     }
     window.__lastDshEvKey = _ek;
     const last = evs.slice(-24);
-    renderOldDshAgentView(d, evs);
+    /* 增量追加：不重绘已有消息，发送后的气泡和特效不被刷新掉。 */
+    if (!_saRenderedSeq) {
+      if (body.querySelector('.sa-msg.sa-user') || _saOptimisticText) {
+        appendSaDshEvents(evs);
+      } else {
+        renderOldDshAgentView(d, evs);
+        _saRenderedSeq = evs.reduce(function (mx, ev) {
+          return Math.max(mx, _saEvSeq(ev));
+        }, 0);
+      }
+    } else {
+      appendSaDshEvents(evs);
+    }
     document.body.classList.remove('stage-empty');
     document.body.classList.add('stage-run');
     return;
@@ -4726,6 +4767,7 @@ function insertSaUserBubble(text) {
   const body = document.getElementById("runlog-body");
   if (!body) return;
   enterDgtfAgentConversation();
+  _saOptimisticText = String(text || "");
   body.insertAdjacentHTML("beforeend",
     '<div class="sa-msg sa-user"><div class="sa-bubble">' + esc(String(text || "")) + '</div></div>');
   body.scrollTop = body.scrollHeight;
@@ -8384,6 +8426,7 @@ function newChat() {
   toggleDshMode(false);
   const rb = $('#runlog-body');
   if (rb) { rb.innerHTML = ''; delete rb.dataset.html; }
+  _saRenderedSeq = 0; _saOptimisticText = '';
   const rl = $('#runlog');
   if (rl) rl.classList.add('hidden');
   const q = $('#question');
