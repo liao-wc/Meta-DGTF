@@ -2019,13 +2019,17 @@ async function loadSaArchitecture() {
     const exec = sc && sc.dsh_takeover_super ? 'DSH（接管）' : '本地 Super Agent';
     let dshLine = '';
     try {
-      const dm = await api('/api/dsh/current/messages?limit=50');
-      const msgs = (dm && dm.messages) || [];
+      const dm = await api('/api/dsh/current/events?full=1&limit=200');
+      const evs = (dm && dm.events) || [];
       let chars = 0;
-      msgs.forEach(function (m) { chars += String((m && m.text) || '').length; });
+      evs.forEach(function (ev) {
+        chars += String((ev && ev.text) || '').length;
+        chars += String((ev && ev.result) || '').length;
+        try { chars += JSON.stringify((ev && ev.input) || {}).length; } catch (e) {}
+      });
       const est = Math.max(0, Math.round(chars / 4));
       dshLine = '├ DSH会话：' + (dm.running ? '运行中' : '空闲')
-        + ' · ' + msgs.length + ' 条 · ≈' + est + ' tokens\n';
+        + ' · ' + evs.length + ' 事件 · ≈' + est + ' tokens\n';
     } catch (e) {}
     box.textContent =
       'Super Agent 架构（控制面）\n'
