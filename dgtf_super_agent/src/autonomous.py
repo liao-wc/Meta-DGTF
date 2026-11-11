@@ -46,6 +46,7 @@ _TOOL_RESULT_CHARS = max(1000, int(__import__("os").getenv("DGTF_V2MAIN_TOOL_RES
 _SUB_TASK_CHARS = max(800, int(__import__("os").getenv("DGTF_V2MAIN_SUB_TASK_CHARS", "2400") or 2400))
 
 
+
 def _clip(s, n=4000):
     s = str(s or "")
     return s if len(s) <= n else s[:n] + "…<truncated>"
@@ -2847,8 +2848,12 @@ class AutonomousPhaseExecutor:
                 out["output"] = str(out.get("output") or "")[:req_chars]
         return out
 
-    def _tool_list(self):
-        return self.tools.specs() + [{
+    def _tool_list(self, phase="all"):
+        _specs = self.tools.specs()
+        # 阶段 0 只观察/规划，阶段 both 只验证：不传委派工具定义，省 token。
+        if str(phase) in ("0", "both"):
+            return _specs
+        return _specs + [{
             "type": "function", "function": {
                 "name": "parallel_research",
                 "description": "并发调用多个研究子 Agent；每个问题独立 LLM，不执行工具",
@@ -3026,7 +3031,7 @@ class AutonomousPhaseExecutor:
             for _attempt in range(2):
                 try:
                     msg = self.llm.chat(messages, temperature=0.2,
-                                        max_tokens=1000, tools=self._tool_list(),
+                                        max_tokens=1000, tools=self._tool_list(phase),
                                         tool_choice="auto")
                     break
                 except Exception as exc:  # noqa: BLE001
@@ -3105,7 +3110,7 @@ class AutonomousPhaseExecutor:
                     if len(self.evidence) > 20:
                         self.evidence = self.evidence[-20:]
                 messages.append({"role": "tool", "tool_call_id": call_id,
-                                 "content": json.dumps(out, ensure_ascii=False)[:8000]})
+                                 "content": json.dumps(out, ensure_ascii=False)[:_TOOL_RESULT_CHARS]})
         after_tokens = int(getattr(self.llm, "total_tokens", 0) or 0)
         tokens = max(0, after_tokens - before_tokens)
         cache_hit = max(0, int(getattr(self.llm, "cache_hit_tokens", 0) or 0) - before_cache_hit)

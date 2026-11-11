@@ -267,3 +267,4 @@
 - 问答固定 system 前缀、动态资料移到 user 尾部；LLM 客户端记录 prompt_cache_hit/miss tokens
 - Agent system 固定；阶段/角色/carry 移到 user；阶段事件输出缓存命中/未命中 tokens
 - 问答首个有效回答即停止，后续变体仅作兜底，减少固定 3 次调用
+- 问答结果缓存（默认30分钟，可环境变量关闭）；工具结果默认截断4000字符；阶段0/both不传委派工具定义

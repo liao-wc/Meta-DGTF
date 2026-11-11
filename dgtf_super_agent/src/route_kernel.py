@@ -7,9 +7,11 @@ The unified kernel owns the policy contract and the fallback state -> fixed.
 """
 from __future__ import annotations
 
+import copy
 import json
 import os
 import re
+import time
 import subprocess
 import sys
 import threading
@@ -691,6 +693,38 @@ def _prefer_remote(task):
                                   "区别", "趋势", "原因"))
 
 
+
+_ANSWER_CACHE = {}
+_ANSWER_CACHE_TTL = float(os.getenv("DGTF_ANSWER_CACHE_TTL", "1800") or 1800)
+_ANSWER_CACHE_MAX = int(os.getenv("DGTF_ANSWER_CACHE_MAX", "300") or 300)
+
+
+def _answer_cache_key(provider, model, task, max_tokens):
+    norm = " ".join(str(task or "").split())
+    return "%s|%s|%s|%s" % (provider, model, int(max_tokens or 0), norm)
+
+
+def _answer_cache_get(key):
+    if _ANSWER_CACHE_TTL <= 0:
+        return None
+    rec = _ANSWER_CACHE.get(key)
+    if not rec:
+        return None
+    ts, snap = rec
+    if (time.time() - ts) > _ANSWER_CACHE_TTL:
+        _ANSWER_CACHE.pop(key, None)
+        return None
+    return copy.deepcopy(snap)
+
+
+def _answer_cache_put(key, snap):
+    if _ANSWER_CACHE_TTL <= 0:
+        return
+    if len(_ANSWER_CACHE) >= _ANSWER_CACHE_MAX:
+        for k in list(_ANSWER_CACHE)[:max(1, _ANSWER_CACHE_MAX // 5)]:
+            _ANSWER_CACHE.pop(k, None)
+    _ANSWER_CACHE[key] = (time.time(), copy.deepcopy(snap))
+
 class AnswerPolicy(RoutePolicy):
     """General Q&A via the local OpenAI-compatible model (no file dump)."""
     name = "answer"
@@ -725,6 +759,13 @@ class AnswerPolicy(RoutePolicy):
                      or os.getenv("DGTF_V2MAIN_LLM_MODEL") or "local")
             key_env = "DEEPSEEK_API_KEY"
             self.emit({"type": "text", "text": "执行器选择：本地模型"})
+        _cache_key = _answer_cache_key(self.provider, model, self.task,
+                                       self.max_tokens)
+        _cached = _answer_cache_get(_cache_key)
+        if _cached:
+            _cached["cached"] = True
+            self.emit({"type": "text", "text": "问答缓存命中，跳过 API 调用"})
+            return _cached
         llm = OpenAICompatibleClient(base_url=base, model=model,
                                      api_key_env=key_env,
                                      timeout=max(30.0, self.max_wall or 90.0))
@@ -847,7 +888,7 @@ class AnswerPolicy(RoutePolicy):
                 if _negative:
                     raise
                 self.emit({"type": "text", "text": "问答复核：跳过 " + str(_re)[:120]})
-            return {"schema": "meta_dgtf.super_agent.route_kernel.v1",
+            _res = {"schema": "meta_dgtf.super_agent.route_kernel.v1",
                     "run_id": "ans-" + uuid.uuid4().hex[:10],
                     "task": self.task, "mode": "answer_" + self.provider,
                     "policy": self.name,
@@ -861,6 +902,8 @@ class AnswerPolicy(RoutePolicy):
                                "negative": _negative, "review_repairs": 0},
                     "dgtf_engine": _eng,
                     "state_machine": {}, "pools": {}, "cached": False}
+            _answer_cache_put(_cache_key, _res)
+            return _res
         except Exception as exc:
             msg = ("通用问答模型不可用（" + self.provider + "）："
                    + type(exc).__name__ + ": "
