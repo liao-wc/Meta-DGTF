@@ -8952,6 +8952,24 @@ def _super_guard_watch():
             needs_turn_retry as _need_retry)
         if _need_retry(data.get("messages") or [],
                        bool(rec.get("was_running")), False):
+            _msgs = data.get("messages") or []
+            _user_seq = 0
+            for _m in _msgs:
+                try:
+                    _sq = int(_m.get("seq") or 0)
+                except Exception:
+                    _sq = 0
+                if (str(_m.get("role") or "") == "user"
+                        and _sq > _user_seq):
+                    _user_seq = _sq
+            _attempts = int(rec.get("turn_repair_attempts") or 0)
+            _last_seq = int(rec.get("last_turn_repair_seq") or 0)
+            if (_last_seq == _user_seq
+                    and (_attempts >= 2
+                         or now - float(rec.get("last_turn_repair_at") or 0) < 120)):
+                rec["was_running"] = False
+                _super_guard_save(rec)
+                return rec
             prompt = ("上一轮 DSH 轮次异常结束且没有助手回复。"
                       "请继续完成上一条用户任务；如工具 JSON 失败，"
                       "请直接用自然语言给出最终答案，不要重复复杂工具调用。")
@@ -8961,6 +8979,10 @@ def _super_guard_watch():
                 rec["turn_repairs"] = int(rec.get("turn_repairs") or 0) + 1
                 rec["last_repair_at"] = now
                 rec["last_repair_reason"] = "turn_error_auto_retry"
+                rec["last_turn_repair_seq"] = _user_seq
+                rec["last_turn_repair_at"] = now
+                rec["turn_repair_attempts"] = (_attempts + 1
+                                               if _last_seq == _user_seq else 1)
                 rec["was_running"] = False
                 _super_guard_save(rec)
                 try:
@@ -8978,6 +9000,8 @@ def _super_guard_watch():
     except Exception:
         pass
     rec["was_running"] = False
+    rec["turn_repair_attempts"] = 0
+    rec["last_turn_repair_seq"] = 0
     _super_guard_save(rec)
     _seqs = []
     for _m in data.get("messages") or []:
@@ -9011,7 +9035,12 @@ def _super_guard_watch():
         except Exception:
             seq = 0
         txt = str(m.get("text") or "")
-        if (seq > after and str(m.get("role") or "") != "user"
+        _role = str(m.get("role") or "")
+        _short_error = (len(txt) <= 500
+                        and "上一条工具调用 JSON 无效" not in txt)
+        if (seq > after and _role != "user"
+                and (_role in ("tool", "tool_result", "error")
+                     or (_role == "assistant" and _short_error))
                 and any(k in txt for k in
                         ("MALFORMED_RESPONSE", "tool input is invalid JSON"))):
             hit = (seq, txt)
