@@ -2991,21 +2991,30 @@ class AutonomousPhaseExecutor:
                    "subagent": self.role or phase})
         t0 = time.time()
         before_tokens = int(getattr(self.llm, "total_tokens", 0) or 0)
+        before_cache_hit = int(getattr(self.llm, "cache_hit_tokens", 0) or 0)
+        before_cache_miss = int(getattr(self.llm, "cache_miss_tokens", 0) or 0)
+        # system 保持跨任务/跨阶段稳定，最大化 DeepSeek 前缀缓存命中；
+        # 角色、阶段、路径、carry 等动态信息全部放到 user。
+        _agent_system = (
+            "你是 Meta-DGTF Super Agent 的子 Agent。"
+            "可用技能目录 dgtf_memory/agent_skills，需要复用流程时先 list_skills / read_skill。"
+            "遵守：只操作工作区；绝不读取/泄露 .env、密钥、凭据；禁止 git push、"
+            "git reset --hard、删除工作区；需要用户确认的危险动作先说明。"
+            "可用工具时优先用工具获得事实，再写结论。最终用简体中文回答。"
+            "若当前 carry 已包含足够的工具证据，优先直接使用证据作答，"
+            "不要重复读取同一文件或重复调用相同工具。"
+        )
+        _phase_dynamic = (
+            "当前角色：%s\n当前阶段：%s（%s）\n工作区根目录：%s\n权限：%s\n"
+            "用户自定义指令（若为空则忽略）：%s\n"
+            % (self.role or phase, phase, PHASE_TITLES.get(phase, phase),
+               self.tools.root, self.tools.permission, self.instructions)
+        )
         messages = [
-            {"role": "system", "content":
-                "你是 Meta-DGTF Super Agent 的 %s 子 Agent；可用技能目录 dgtf_memory/agent_skills，需要复用流程时先 list_skills / read_skill。当前在 V2 四层架构的 %s 层（%s）。"
-                "工作区根目录：%s。权限：%s。"
-                "遵守：只操作工作区；绝不读取/泄露 .env、密钥、凭据；禁止 git push、"
-                "git reset --hard、删除工作区；需要用户确认的危险动作先说明。"
-                "可用工具时优先用工具获得事实，再写结论。最终用简体中文回答。"
-                "若当前 carry 已包含足够的工具证据，优先直接使用证据作答，"
-                "不要重复读取同一文件或重复调用相同工具。"
-                "用户自定义指令（若为空则忽略）：%s"
-                % (self.role or phase, phase, PHASE_TITLES.get(phase, phase),
-                   self.tools.root, self.tools.permission, self.instructions)},
+            {"role": "system", "content": _agent_system},
             {"role": "user", "content":
-                "任务：%s\n本层要求：%s\n当前 carry：%s"
-                % (self.task, PHASE_GUIDE.get(phase, ""),
+                "%s任务：%s\n本层要求：%s\n当前 carry：%s"
+                % (_phase_dynamic, self.task, PHASE_GUIDE.get(phase, ""),
                    json.dumps(list(getattr(state, "carry", []) or []),
                               ensure_ascii=False))},
         ]
@@ -3099,8 +3108,12 @@ class AutonomousPhaseExecutor:
                                  "content": json.dumps(out, ensure_ascii=False)[:8000]})
         after_tokens = int(getattr(self.llm, "total_tokens", 0) or 0)
         tokens = max(0, after_tokens - before_tokens)
+        cache_hit = max(0, int(getattr(self.llm, "cache_hit_tokens", 0) or 0) - before_cache_hit)
+        cache_miss = max(0, int(getattr(self.llm, "cache_miss_tokens", 0) or 0) - before_cache_miss)
         self.emit({"type": "phase", "phase": phase, "status": "done",
                    "summary": summary[:1200], "tokens": tokens,
+                   "cache_hit_tokens": cache_hit,
+                   "cache_miss_tokens": cache_miss,
                    "wall_s": round(time.time() - t0, 2)})
         _carry = [summary[:500]] if summary else []
         if self.evidence:
@@ -3113,6 +3126,8 @@ class AutonomousPhaseExecutor:
                           stop=bool(self.write_intent and self.write_state.get("verified")),
                           tokens=tokens,
                           data={"phase": phase, "tool_calls": self.tools.calls,
+                                "cache_hit_tokens": cache_hit,
+                                "cache_miss_tokens": cache_miss,
                                 "write_verified": bool(self.write_state.get("verified"))})
 
 

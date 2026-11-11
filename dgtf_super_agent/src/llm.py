@@ -19,6 +19,9 @@ class OpenAICompatibleClient:
     def __init__(self, base_url: str | None = None, model: str = "deepseek-chat",
                  api_key_env: str = "DEEPSEEK_API_KEY", timeout: float = 120.0):
         self.last_usage = {}
+        self.total_tokens = 0
+        self.cache_hit_tokens = 0
+        self.cache_miss_tokens = 0
         self.base_url = (base_url or os.getenv("DGTF_LLM_BASE_URL")
                          or "https://api.deepseek.com/v1").rstrip("/")
         self.model = model
@@ -68,6 +71,10 @@ class OpenAICompatibleClient:
             d = json.loads(resp.read().decode("utf-8", "replace"))
         usage = dict(d.get("usage") or {})
         self.last_usage = usage
+        self.total_tokens += int(usage.get("total_tokens") or (
+            int(usage.get("prompt_tokens") or 0) + int(usage.get("completion_tokens") or 0)))
+        self.cache_hit_tokens += int(usage.get("prompt_cache_hit_tokens") or 0)
+        self.cache_miss_tokens += int(usage.get("prompt_cache_miss_tokens") or 0)
         _LLM_CACHE_STATS["calls"] += 1
         _LLM_CACHE_STATS["hit"] += int(usage.get("prompt_cache_hit_tokens") or 0)
         _LLM_CACHE_STATS["miss"] += int(usage.get("prompt_cache_miss_tokens") or 0)
@@ -97,6 +104,10 @@ class OpenAICompatibleClient:
             d = json.loads(resp.read().decode("utf-8", "replace"))
         usage = dict(d.get("usage") or {})
         self.last_usage = usage
+        self.total_tokens += int(usage.get("total_tokens") or (
+            int(usage.get("prompt_tokens") or 0) + int(usage.get("completion_tokens") or 0)))
+        self.cache_hit_tokens += int(usage.get("prompt_cache_hit_tokens") or 0)
+        self.cache_miss_tokens += int(usage.get("prompt_cache_miss_tokens") or 0)
         _LLM_CACHE_STATS["calls"] += 1
         _LLM_CACHE_STATS["hit"] += int(usage.get("prompt_cache_hit_tokens") or 0)
         _LLM_CACHE_STATS["miss"] += int(usage.get("prompt_cache_miss_tokens") or 0)

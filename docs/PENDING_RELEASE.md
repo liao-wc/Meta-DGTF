@@ -265,3 +265,4 @@
 - 完成徽章回首屏；新会话按主在运行→空闲子→新建优先级；历史主/子实时切换
 - 切入主/子会话时载入最近 300 条历史事件，再进入增量实时视图
 - 问答固定 system 前缀、动态资料移到 user 尾部；LLM 客户端记录 prompt_cache_hit/miss tokens
+- Agent system 固定；阶段/角色/carry 移到 user；阶段事件输出缓存命中/未命中 tokens
