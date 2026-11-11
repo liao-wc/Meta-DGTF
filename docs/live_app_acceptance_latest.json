@@ -1,0 +1,43 @@
+{
+ "ok": true,
+ "ts": "2026-11-11T12:25:31",
+ "checks": [
+  {
+   "name": "sa_eml",
+   "ok": true,
+   "text": "样本：29（真实 26，合成 3），模式：shadow，推荐一致：11/16\narithmetic：14/15，平均尝试 1\ngeneral：8/9，平均尝试 1\nfile：2/2，平均尝试 1\nshadow：可优先尝试路由 state（11）\nshadow：可优先尝试路由 agent_loop（3）\nshadow：可优先尝试路由 state（4）\nshadow：可优先尝试路由 state/fixed（3）\n晋升候选：arithmetic → state（11）\n晋升候选：general → agent_loop（3）\n晋升候选：general → state（4）\n晋升候选：arithmet"
+  },
+  {
+   "name": "skills",
+   "ok": true,
+   "text": "技能数：10\narithmetic ×2：critique_hint / 计算100+100\nfile ×1：帮我完成一个多步任务：检查当前工作区顶层文件数并总结\ngeneral ×1：帮我完成一个多步任务：检查当前项目结构并总结\nfile ×1：帮我完成一个多步任务：读取 README 第一行并总结\narithmetic ×1：critique_hint / 请分析以下失败任务并给出 3 条可执行改进建议，不要修改代码： 失败目标：先计算1+1 失败评估：verification_failed 错误：verify_missi\narithmetic ×3：critique_hint / 请分析"
+  },
+  {
+   "name": "critique",
+   "ok": true,
+   "text": "总数：16\nsuccess:15 / verification_failed:1\n将本次成功路径写入技能库，供相似任务复用 ×15\n检查验收条件；优先补全缺失证据，其次调整阶段产出 ×1"
+  },
+  {
+   "name": "proposals",
+   "ok": true,
+   "text": "提案数：1\nprop-ede5621c88 · resolved\n请分析以下失败任务并给出 3 条可执行改进建议，不要修改代码： 失败目标：先计算1+1 失败评估：verification_failed 错误：verify_missing:NO_CRIT_XYZ 已有建议：检查验收条件；优先补全缺失证据，其次调整阶段产出 → **失败分析** - 目标“计算1+1”本身没有可验证的"
+  },
+  {
+   "name": "dgtf_eml",
+   "ok": true,
+   "text": "总数：494 / active：62 / shadow：432\nschedule:466 / probe:21 / guard:7\nL0284 · schedule · 成本超过历史 p75 而职责未升（只贵不好）\nL0289 · schedule · 成本超过历史 p75 而职责未升（只贵不好）\nL0290 · schedule · 成本超过历史 p75 而职责未升（只贵不好）\nL0291 · schedule · 成本超过历史 p75 而职责未升（只贵不好）\nL0293 · schedule · 成本超过历史 p75 而职责未升（只贵不好）"
+  },
+  {
+   "name": "app_version",
+   "ok": true,
+   "text": "2.10.50"
+  },
+  {
+   "name": "ui_mission",
+   "ok": true,
+   "text": "mission-c863a05e · queued\n计算100+100\nmission-7a5df6c1 · done\n计算100+100\n计算100+100 → 100 + 100 = 200\nmission-aff1b7ee · done\n计算100+100\n计算100+100 → 100 + 100 = 200\nmission-69614a05 · done\n帮我完成一个多步任务：检查当前工作区顶层文件数并总结\n帮我完成一个多步任务：检查当前工作区顶层文件数并总结 → ## 结论：顶层文件共 **25 个**（carry 中的“27 个”有误） ### 实测清单（`find_files(\"*\")` 全量枚举，剔除子目录条目） | 类别 | 数量\nmission-9a9fe51e · done\n帮我完成一个多步任务：检查当前项目结构并总结\n帮我完成一个多步任务：检查当前项目结构并总结 → ## 项目结构检查与总结 ### 一、顶层物理结构（已核实） ``` D:\\Meta-DGTF-道生三阶模型 ├─ dgtf_app/ 本地 Web 工作台（App 2\nmission-dcd7c"
+  }
+ ],
+ "screenshot": "D:\\Meta-DGTF-道生三阶模型\\docs\\live_app_acceptance_20261111.png",
+ "learning_screenshot": "D:\\Meta-DGTF-道生三阶模型\\docs\\live_app_learning_20261111.png"
+}

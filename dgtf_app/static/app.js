@@ -1788,8 +1788,8 @@ async function loadDgtfAgentCritiques() {
   } catch (e) { box.textContent = '读取失败：' + e.message; }
 }
 
-async function loadDgtfAgentSkills() {
-  const box = $('#dgtf-agent-skills-list');
+async function loadDgtfAgentSaSkills() {
+  const box = $('#dgtf-agent-sa-skills-list');
   if (!box) return;
   try {
     const r = await api('/api/agent/sa_skills');
@@ -1817,10 +1817,10 @@ async function loadDgtfAgentSaEml() {
     });
     const recs = (r.shadow_recommendations || []).map(x =>
       '<div style="color:var(--t3)">shadow：' + esc(x.suggestion)
-      + '（' + x.done + '/' + x.n + '）</div>');
+      + '（' + (x.n || 0) + '）</div>');
     const pro = (r.promotion_candidates || []).map(x =>
       '<div style="color:var(--warn,#d99)">晋升候选：' + esc(x.category)
-      + ' → ' + esc(x.route) + '（' + x.done + '/' + x.n + '）</div>');
+      + ' → ' + esc(x.route) + '（' + (x.n || 0) + '）</div>');
     const dg = (r.dgtf_experience && r.dgtf_experience.hints) || [];
     const dgt = dg.map(x => '<div style="color:var(--t3)">DGTF经验：'
       + esc(x.key) + ' · ' + esc(String(x.why || '').slice(0, 70)) + '</div>');
@@ -3050,8 +3050,8 @@ function initDgtfAgentConfig() {
   if (pref) pref.addEventListener('click', loadDgtfAgentProposals);
   const cref = $('#dgtf-agent-critique-refresh');
   if (cref) cref.addEventListener('click', loadDgtfAgentCritiques);
-  const kref = $('#dgtf-agent-skills-refresh');
-  if (kref) kref.addEventListener('click', loadDgtfAgentSkills);
+  const kref = $('#dgtf-agent-sa-skills-refresh');
+  if (kref) kref.addEventListener('click', loadDgtfAgentSaSkills);
   const sref = $('#dgtf-agent-saeml-refresh');
   if (sref) sref.addEventListener('click', loadDgtfAgentSaEml);
   const sact = $('#dgtf-agent-saeml-active');
@@ -3109,7 +3109,7 @@ function initDgtfAgentConfig() {
     loadDgtfAgentLearning();
     loadDgtfAgentEml();
     loadDgtfAgentSaEml();
-    loadDgtfAgentSkills();
+    loadDgtfAgentSaSkills();
     loadDgtfAgentCritiques();
     loadDgtfAgentProposals();
     loadDshTakeoverToggle();
