@@ -205,3 +205,4 @@
 - App 2.11.12：DSH 配置作用域说明
 - Windows 下 worker 存活检测改 ctypes OpenProcess，修复执行器显示0；worker 每轮刷新 pidfile
 - App 2.11.13：worker 存活检测
+- App 2.11.14：历史自改进失败归档
