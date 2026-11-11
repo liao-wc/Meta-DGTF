@@ -148,9 +148,20 @@ def main():
                        heartbeat=time.time(), owner_pid=os.getpid())
             if done and not last_err:
                 _result = "\n\n".join(done)[:12000]
-                _must = [str(x) for x in
-                         ((row.get("config") or {}).get("require_terms") or [])]
+                _cfg = row.get("config") or {}
+                _must = [str(x) for x in (_cfg.get("require_terms") or [])]
                 _missing = [x for x in _must if x not in _result]
+                for _f in (_cfg.get("require_files") or []):
+                    _fp = ROOT / str(_f)
+                    if not _fp.exists():
+                        _missing.append("file:" + str(_f))
+                for _pat in (_cfg.get("require_regex") or []):
+                    try:
+                        import re as _re
+                        if not _re.search(str(_pat), _result):
+                            _missing.append("regex:" + str(_pat))
+                    except Exception:
+                        _missing.append("regex:" + str(_pat))
                 if _missing:
                     add_step(ROOT, mid, "verify", "error",
                              "missing: " + ",".join(_missing[:10]))
