@@ -33,9 +33,43 @@ def set_mode(root, mode):
     m = "active" if str(mode) == "active" else "shadow"
     p = mode_path(root)
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(_json.dumps({"mode": m, "updated": time.time()},
+    p.write_text(_json.dumps({"mode": m, "failures": 0,
+                              "updated": time.time()},
                              ensure_ascii=False, indent=1), encoding="utf-8")
     return m
+
+
+def record_active_failure(root, threshold=2):
+    import json as _json
+    p = mode_path(root)
+    try:
+        d = _json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        d = {"mode": "shadow"}
+    if str(d.get("mode")) != "active":
+        return {"count": 0, "rolled_back": False}
+    n = int(d.get("failures") or 0) + 1
+    rolled = n >= max(1, int(threshold or 2))
+    d["failures"] = 0 if rolled else n
+    d["mode"] = "shadow" if rolled else "active"
+    d["updated"] = time.time()
+    p.write_text(_json.dumps(d, ensure_ascii=False, indent=1),
+                 encoding="utf-8")
+    return {"count": n, "rolled_back": rolled}
+
+
+def reset_active_failures(root):
+    import json as _json
+    p = mode_path(root)
+    try:
+        d = _json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return
+    if d.get("failures"):
+        d["failures"] = 0
+        d["updated"] = time.time()
+        p.write_text(_json.dumps(d, ensure_ascii=False, indent=1),
+                     encoding="utf-8")
 
 
 def _is_synthetic(row):

@@ -342,10 +342,25 @@ def main():
                 if (_cur.get("status") == "failed"
                         and _cur.get("sa_eml_applied")):
                     try:
-                        from dgtf_super_agent.src.sa_eml import set_mode as _sa_set
-                        _sa_set(ROOT, "shadow")
-                        add_step(ROOT, mid, "sa_eml_autorollback", "done",
-                                 "active failed -> shadow")
+                        from dgtf_super_agent.src.sa_eml import (
+                            record_active_failure as _sa_fail)
+                        _fr = _sa_fail(ROOT, threshold=2)
+                        if _fr.get("rolled_back"):
+                            add_step(ROOT, mid, "sa_eml_autorollback", "done",
+                                     "active failures=%s -> shadow"
+                                     % _fr.get("count"))
+                        else:
+                            add_step(ROOT, mid, "sa_eml_failure_warn", "done",
+                                     "active failures=%s/2"
+                                     % _fr.get("count"))
+                    except Exception:
+                        pass
+                elif (_cur.get("status") == "done"
+                      and _cur.get("sa_eml_applied")):
+                    try:
+                        from dgtf_super_agent.src.sa_eml import (
+                            reset_active_failures as _sa_reset)
+                        _sa_reset(ROOT)
                     except Exception:
                         pass
                 update(ROOT, mid, learning_recorded=True)
