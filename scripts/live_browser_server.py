@@ -27,7 +27,7 @@ driver.get(URL)
 WebDriverWait(driver, 30).until(
     lambda d: d.find_elements(By.ID, "pill-dgtf-agent"))
 try:
-    driver.fullscreen_window()
+    driver.maximize_window()
 except Exception:
     pass
 
@@ -85,9 +85,9 @@ class Handler(BaseHTTPRequestHandler):
                     " if(e) e.click();", sel)
                 self._json(200, {"ok": True})
                 return
-            if self.path.startswith("/fullscreen"):
+            if self.path.startswith("/maximize"):
                 try:
-                    driver.fullscreen_window()
+                    driver.maximize_window()
                 except Exception:
                     pass
                 self._json(200, {"ok": True})

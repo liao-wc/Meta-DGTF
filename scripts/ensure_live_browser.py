@@ -72,7 +72,7 @@ def ensure():
         try:
             data = json.dumps({}).encode("utf-8")
             req = urllib.request.Request(
-                "http://127.0.0.1:9223/fullscreen", data=data,
+                "http://127.0.0.1:9223/maximize", data=data,
                 headers={"Content-Type": "application/json"}, method="POST")
             urllib.request.urlopen(req, timeout=5).read()
         except Exception:
