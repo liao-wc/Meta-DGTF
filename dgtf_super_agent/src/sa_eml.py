@@ -14,6 +14,30 @@ def _path(root):
     return d / "sa_eml.jsonl"
 
 
+def mode_path(root):
+    return Path(root) / "dgtf_memory" / "sa_eml_mode.json"
+
+
+def get_mode(root):
+    try:
+        import json as _json
+        d = _json.loads(mode_path(root).read_text(encoding="utf-8"))
+        m = str(d.get("mode") or "shadow")
+        return m if m in ("shadow", "active") else "shadow"
+    except Exception:
+        return "shadow"
+
+
+def set_mode(root, mode):
+    import json as _json
+    m = "active" if str(mode) == "active" else "shadow"
+    p = mode_path(root)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(_json.dumps({"mode": m, "updated": time.time()},
+                             ensure_ascii=False, indent=1), encoding="utf-8")
+    return m
+
+
 def observe(root, mission):
     if not mission:
         return
@@ -41,6 +65,8 @@ def observe(root, mission):
            "status": str(mission.get("status") or ""),
            "attempts": int(mission.get("attempts") or 0),
            "routes": routes[:8], "tools": list(dict.fromkeys(tools))[:20],
+           "recommended_route": str(mission.get("sa_eml_recommended") or ""),
+           "sa_eml_mode": str(mission.get("sa_eml_mode") or "shadow"),
            "error": str(mission.get("error") or "")[:200]}
     try:
         with open(p, "a", encoding="utf-8") as fh:
@@ -110,11 +136,21 @@ def summary(root):
                "shadow": _d.get("shadow"), "hints": _hints[-8:]}
     except Exception as exc:
         _dg = {"ok": False, "error": str(exc), "hints": []}
+    agree_n = agree_hit = 0
+    for r in rows:
+        rr = r.get("recommended_route")
+        if not rr:
+            continue
+        agree_n += 1
+        if str(rr) in (r.get("routes") or []):
+            agree_hit += 1
     return {"ok": True, "n": len(rows), "categories": cats,
             "shadow_recommendations": recs[-10:],
             "promotion_candidates": promo[-10:],
             "dgtf_experience": _dg,
-            "mode": "shadow", "updated": rows[-1]["at"] if rows else 0}
+            "agreement": {"n": agree_n, "hit": agree_hit,
+                          "rate": round(agree_hit / max(1, agree_n), 3)},
+            "mode": get_mode(root), "updated": rows[-1]["at"] if rows else 0}
 
 
 def recommend(root, goal):

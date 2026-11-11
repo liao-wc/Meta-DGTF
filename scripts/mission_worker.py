@@ -130,6 +130,19 @@ def main():
         out = ROOT / "runs" / "v2main" / "missions" / mid
         out.mkdir(parents=True, exist_ok=True)
         try:
+            from dgtf_super_agent.src.sa_eml import (recommend as _sa_rec,
+                                                     get_mode as _sa_mode)
+            _rec = _sa_rec(ROOT, row.get("goal"))
+            _rec_row = _rec.get("recommendation") or {}
+            _rr = str(_rec_row.get("route") or "")
+            if _rr:
+                add_step(ROOT, mid, "sa_eml_hint", "done",
+                         "recommended=%s mode=%s" % (_rr, _sa_mode(ROOT)))
+                update(ROOT, mid, sa_eml_recommended=_rr,
+                       sa_eml_mode=_sa_mode(ROOT))
+        except Exception:
+            pass
+        try:
             from dgtf_super_agent.src.self_learning import (summary as _sl_sum,
                                                             category as _sl_cat)
             _cfg0 = row.get("config") or {}

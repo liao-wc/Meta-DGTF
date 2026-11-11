@@ -1780,8 +1780,10 @@ async function loadDgtfAgentSaEml() {
     const dg = (r.dgtf_experience && r.dgtf_experience.hints) || [];
     const dgt = dg.map(x => '<div style="color:var(--t3)">DGTF经验：'
       + esc(x.key) + ' · ' + esc(String(x.why || '').slice(0, 70)) + '</div>');
+    const ag = r.agreement || {};
     box.innerHTML = '<div>样本：' + (r.n || 0) + '，模式：'
-      + esc(r.mode || 'shadow') + '</div>'
+      + esc(r.mode || 'shadow') + '，推荐一致：'
+      + (ag.hit || 0) + '/' + (ag.n || 0) + '</div>'
       + (rows.join('') || '') + (recs.join('') || '') + (pro.join('') || '')
       + (dgt.join('') || '');
   } catch (e) { box.textContent = '读取失败：' + e.message; }
