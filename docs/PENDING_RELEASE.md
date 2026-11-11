@@ -24,3 +24,4 @@
 - Super Agent 委派 DSH 提示保留并自动切 DSH 视图（实机确认）
 - Super Agent 守护检测 DSH 轮次无回复异常并自动重试
 - needs_turn_retry 单元测试 4/4：正常/异常/运行中/非运行
+- 修复 self_check 的 _ms2 未定义 500，并显示守护健康

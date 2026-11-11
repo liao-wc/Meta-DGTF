@@ -9897,6 +9897,7 @@ class Handler(BaseHTTPRequestHandler):
                     workers_status as _ws2)
                 from dgtf_super_agent.src.guard import (
                     status as _gs2, tick as _gt2)
+                _ms2 = _lm2(_root, 100)
                 _need2 = sum(1 for m in _ms2
                              if m.get("status") in ("queued", "running"))
                 if _need2 > 0:
