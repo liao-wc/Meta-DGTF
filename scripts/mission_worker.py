@@ -247,6 +247,28 @@ def main():
                                      if str(a.get("status")) == "open"]
                 except Exception:
                     _open_actions = []
+                _resolved_actions = 0
+                try:
+                    from dgtf_super_agent.src.proposals import (
+                        resolve_action as _ra_det)
+                    for _a in list(_open_actions):
+                        _aid = str(_a.get("id") or "")
+                        if _aid.startswith("goal-fail-"):
+                            try:
+                                _ra_det(ROOT, _aid)
+                                _resolved_actions += 1
+                            except Exception:
+                                pass
+                    if _resolved_actions:
+                        from dgtf_super_agent.src.proposals import (
+                            list_actions as _la_det2)
+                        _open_actions = [
+                            a for a in (_la_det2(ROOT, 50).get("actions") or [])
+                            if str(a.get("status")) == "open"]
+                        add_step(ROOT, mid, "goal_actions_autoclose", "done",
+                                 "resolved=%d" % _resolved_actions)
+                except Exception:
+                    pass
                 _check_lines = []
                 try:
                     import subprocess as _sp_det
@@ -347,6 +369,7 @@ def main():
                     "- running/queued mission：%d" % len(_running),
                     "- failed mission：%d" % len(_failed),
                     "- open actions：%d" % len(_open_actions),
+                    "- goal actions auto-closed：%d" % _resolved_actions,
                     "- pending code patches：%d" % len(_pending_patches),
                     "- code candidates proposed：%d" % _candidates_proposed,
                     "- code gate apply：%s" % (
