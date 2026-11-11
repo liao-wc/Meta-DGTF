@@ -4433,6 +4433,21 @@ async function loadSaDshTranscript() {
     const evs = (d && d.events) || [];
     const last = evs.slice(-24);
     renderOldDshAgentView(d, evs);
+    try {
+      const ge = await api('/api/agent/goal/execution');
+      const gm = (ge && ge.mission) || null;
+      const body2 = document.getElementById('runlog-body');
+      if (gm && body2 && (gm.status === 'done' || gm.status === 'failed'
+          || gm.status === 'running' || gm.status === 'queued')) {
+        const st = {done: '完成', failed: '失败', running: '执行中',
+                    queued: '排队'}[gm.status] || gm.status;
+        const rn = (gm.config && gm.config.round)
+          ? (' · 第 ' + gm.config.round + ' 轮') : '';
+        body2.insertAdjacentHTML('afterbegin',
+          '<div class="dsh-status">目标轮次 · ' + esc(st) + esc(rn)
+          + '</div>');
+      }
+    } catch (e) {}
     return;
     let html = '';
     last.forEach(function (ev) { html += saDshEventHtml(ev); });
