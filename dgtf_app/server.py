@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.10.26"
+APP_VERSION = "2.10.27"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -148,6 +148,7 @@ sys.path.insert(0, str(APP_DIR))
 # V2 物理分类：核心包在 dgtf_engine/dgtf_v2/
 sys.path.insert(0, str(APP_DIR.parent / "dgtf_engine"))
 sys.path.insert(0, str(APP_DIR.parent / "dgtf_super_agent"))
+sys.path.insert(0, str(APP_DIR.parent))
 
 import dashboard as dash  # noqa: E402
 import daosheng_mode  # noqa: E402  ★ T3 道生专属模式（三体动态最优计划）
@@ -10989,11 +10990,18 @@ class Handler(BaseHTTPRequestHandler):
                                / "dgtf_memory" / "super_agent_queue.json")
                 _payload = self._read_json() or {}
                 if p == "/api/agent/queue":
-                    return self._json({"ok": True, "task": _q.enqueue(
+                    _row = _q.enqueue(
                         _payload.get("task") or "",
                         priority=_payload.get("priority") or 0,
                         max_attempts=_payload.get("max_attempts") or 2,
-                        config=_payload.get("config") or {})})
+                        config=_payload.get("config") or {})
+                    try:
+                        from agent_console import ensure_queue_worker as _ensure_worker
+                        _wr = _ensure_worker()
+                    except Exception as _we:
+                        _wr = {"ok": False, "error": str(_we)}
+                    return self._json({"ok": True, "task": _row,
+                                       "worker": _wr})
                 _tid = str(_payload.get("task_id") or "")
                 if p.endswith("/cancel"):
                     return self._json({"ok": True, "task": _q.cancel(_tid)})

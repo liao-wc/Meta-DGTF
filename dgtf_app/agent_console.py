@@ -1818,6 +1818,40 @@ def cancel_autonomous(key: str) -> bool:
 _ADV_PARAM_CACHE = {"t": 0.0, "val": None}
 
 
+def ensure_queue_worker() -> dict:
+    """Start the queue worker once if it is not already alive."""
+    import os
+    import subprocess
+    import sys
+    root = ROOT
+    script = root / "scripts" / "agent_queue_worker.py"
+    pid_file = root / "dgtf_memory" / "super_agent_worker.pid"
+    try:
+        if pid_file.is_file():
+            pid = int(pid_file.read_text(encoding="utf-8").strip() or 0)
+            if pid:
+                try:
+                    os.kill(pid, 0)
+                    return {"ok": True, "running": True, "pid": pid}
+                except Exception:
+                    pass
+    except Exception:
+        pass
+    log = root / "dgtf_memory" / "super_agent_worker.log"
+    try:
+        kw = {}
+        if sys.platform.startswith("win"):
+            kw["creationflags"] = 0x00000008
+        proc = subprocess.Popen(
+            [sys.executable, str(script), "--interval", "1.5"],
+            cwd=str(root), stdout=open(log, "ab"), stderr=subprocess.STDOUT,
+            **kw)
+        pid_file.write_text(str(proc.pid), encoding="utf-8")
+        return {"ok": True, "running": True, "pid": proc.pid, "started": True}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
+
+
 def _advanced_param_bridge() -> dict:
     """Read selected advanced params for Super Agent, without exposing secrets."""
     import time as _t
