@@ -6139,7 +6139,7 @@ def _new_dsh_current_conversation(title="新对话", new_session=False):
             _act = _dsh_active_load()
             _cid = str(_act.get("conversation_id") or "")
             _conv = _conv_load(_cid) if _cid else None
-            if (_conv and _conv.get("empty")
+            if (False and _conv and _conv.get("empty")
                     and str(_conv.get("external") or "") == "dsh-current"
                     and str(_conv.get("session_id") or "") in _ws_ids):
                 _conv["title"] = str(title or "新对话")
@@ -6151,13 +6151,9 @@ def _new_dsh_current_conversation(title="新对话", new_session=False):
         # 没有空白会话时，优先切入当前工作区里已有的空闲会话。
         try:
             _cur_sid = _dsh_pin_get()
-            _items = _dsh_current_rpc("session/list", {"_request": {}},
-                                      timeout=20).get("items") or []
-            _idle = [x for x in _items
-                     if str(x.get("cwd") or "") == _project
-                     and str(x.get("sessionId") or "") in _ws_ids
-                     and not bool(x.get("running"))
-                     and str(x.get("sessionId") or "") != _cur_sid]
+            _items = []
+            # 默认不自动抢占已有空闲会话；新对话新建并注册到项目工作区。
+            _idle = []
             _idle.sort(key=lambda x: float(x.get("updatedAt") or 0), reverse=True)
             for _cand in _idle:
                 _csid = str(_cand.get("sessionId") or "")
