@@ -9349,6 +9349,24 @@ def _goal_open_next_action(root):
     return None
 
 
+def _goal_close_plan(rows):
+    """Close the plan action attached to a finished goal mission."""
+    try:
+        from dgtf_super_agent.src.proposals import resolve_action as _ra_plan
+        for m in rows:
+            if str((m.get("config") or {}).get("source") or "") != "goal":
+                continue
+            pid = str((m.get("config") or {}).get("plan_action_id") or "")
+            if not pid:
+                continue
+            if m.get("status") in ("done", "failed"):
+                _ra_plan(Path(__file__).resolve().parent.parent, pid)
+                return pid
+    except Exception:
+        pass
+    return None
+
+
 def _goal_execute_once(force=False):
     """Queue one autonomous Super Agent mission for the active goal."""
     import time as _t
@@ -9367,6 +9385,7 @@ def _goal_execute_once(force=False):
             list_missions as _lm4, create as _mc4)
         _rows4 = _lm4(root, 50)
         try:
+            _goal_close_plan(_rows4)
             _goal_failure_action(_rows4)
             _goal_success_action(_rows4)
         except Exception:
@@ -9426,19 +9445,15 @@ def _goal_execute_once(force=False):
                 except Exception:
                     pass
                 return None
+        _goal_cfg = {"source": "goal", "adaptive_retry": False,
+                     "round": _round_no, "executor": "answer"}
+        if _next_rec:
+            _goal_cfg["plan_action_id"] = str(_next_rec.get("id") or "")
         row = _mc4(root, _goal_text,
                    max_attempts=2, permission="read-only",
                    max_wall=120,
-                   config={"source": "goal", "adaptive_retry": False,
-                           "round": _round_no, "executor": "answer"},
+                   config=_goal_cfg,
                    priority=0)
-        if _next_rec:
-            try:
-                from dgtf_super_agent.src.proposals import (
-                    resolve_action as _ra_next)
-                _ra_next(root, _next_rec.get("id"))
-            except Exception:
-                pass
         rec["last_at"] = _t.time()
         rec["last_id"] = row.get("id")
         rec["rounds"] = _round_no
