@@ -133,29 +133,55 @@ def higher_priority_queued(root, priority):
 
 
 def claim_next(root, stale_seconds=1200):
-    """Claim one mission with a cross-process lock."""
+    """Claim one mission with an OS-level cross-process lock."""
     import os
     p = _claim_lock_path(root)
+    fh = None
     try:
-        fd = os.open(str(p), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        fh = open(p, "a+", encoding="utf-8")
+        if os.name == "nt":
+            import msvcrt
+            import time as _tl
+            _deadline = _tl.time() + 5.0
+            while True:
+                try:
+                    fh.seek(0)
+                    msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+                    break
+                except OSError:
+                    if _tl.time() >= _deadline:
+                        fh.close()
+                        return None
+                    _tl.sleep(0.05)
+        else:
+            import fcntl
+            fcntl.flock(fh.fileno(), fcntl.LOCK_EX)
+        fh.seek(0)
+        fh.truncate()
+        fh.write(str(os.getpid()))
+        fh.flush()
+    except Exception:
         try:
-            os.write(fd, str(os.getpid()).encode("ascii"))
-        finally:
-            os.close(fd)
-    except FileExistsError:
-        try:
-            if time.time() - p.stat().st_mtime > 60:
-                p.unlink()
+            if fh:
+                fh.close()
         except Exception:
             pass
-        return None
-    except Exception:
         return None
     try:
         return _claim_next_unlocked(root, stale_seconds)
     finally:
         try:
-            p.unlink()
+            if os.name == "nt":
+                import msvcrt
+                fh.seek(0)
+                msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+        except Exception:
+            pass
+        try:
+            fh.close()
         except Exception:
             pass
 
@@ -190,7 +216,14 @@ def _claim_next_unlocked(root, stale_seconds=1200):
             _save(root, row)
             continue
         row["status"] = "running"
-        row["owner_pid"] = 0
+        # Set the owner atomically with the claim so a second worker can
+        # never see "running with no owner" and claim the same mission.
+        try:
+            import os as _os_claim
+            row["owner_pid"] = _os_claim.getpid()
+        except Exception:
+            row["owner_pid"] = 0
+        row["heartbeat"] = now
         row["next_retry_at"] = 0
         row["attempts"] = int(row.get("attempts") or 0) + 1
         row["updated"] = now

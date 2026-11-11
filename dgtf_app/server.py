@@ -9280,10 +9280,11 @@ def _goal_execute_once(force=False):
                     and str(_m4.get("result") or "").strip()):
                 _last_result = str(_m4.get("result") or "").strip()[:600]
                 break
-        _goal_text = ("继续执行当前目标（第 %d 轮）：\n" % _round_no
-                      + objective)
+        _goal_text = ("继续当前目标（第 %d 轮），本轮只做最小可验证推进。\n" % _round_no
+                      + "目标摘要：" + objective[:500]
+                      + "\n请输出：检查项、可验证结果、下一步；不要运行长命令。")
         if _last_result:
-            _goal_text += "\n\n上一轮目标执行摘要：\n" + _last_result
+            _goal_text += "\n上一轮结果摘要：" + _last_result[:200]
         for m in _lm4(root, 50):
             if (str((m.get("config") or {}).get("source") or "") != "goal"):
                 continue
@@ -9324,10 +9325,10 @@ def _goal_execute_once(force=False):
                     pass
                 return None
         row = _mc4(root, _goal_text,
-                   max_attempts=3, permission="workspace-write",
-                   max_wall=300,
+                   max_attempts=2, permission="read-only",
+                   max_wall=120,
                    config={"source": "goal", "adaptive_retry": False,
-                           "round": _round_no},
+                           "round": _round_no, "executor": "answer"},
                    priority=0)
         rec["last_at"] = _t.time()
         rec["last_id"] = row.get("id")
