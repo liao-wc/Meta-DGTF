@@ -216,6 +216,51 @@ def main():
                              % (_cat, _b.get("success_rate"), _nm))
         except Exception:
             pass
+        # Deterministic goal check: no LLM/remote call, always produces
+        # verifiable local state and a next step.
+        if str((row.get("config") or {}).get("executor") or "") == "deterministic":
+            try:
+                import json as _json_det
+                import time as _time_det
+                _g = {}
+                try:
+                    _g = _json_det.loads((ROOT / "dgtf_memory"
+                                          / "super_agent_guard.json").read_text(
+                                              encoding="utf-8"))
+                except Exception:
+                    _g = {}
+                _ms = list_missions(ROOT, 50)
+                _failed = [m for m in _ms if m.get("status") == "failed"]
+                _running = [m for m in _ms if m.get("status") in ("queued", "running")]
+                try:
+                    from dgtf_super_agent.src.proposals import list_actions as _la_det
+                    _open_actions = [a for a in (_la_det(ROOT, 50).get("actions") or [])
+                                     if str(a.get("status")) == "open"]
+                except Exception:
+                    _open_actions = []
+                _lines = [
+                    "检查项：App/DSH 守护、目标轮次、mission 队列、失败样本、待办动作",
+                    "可验证结果：",
+                    "- App 健康：%s" % bool(_g.get("app_ok")),
+                    "- DSH 健康：%s" % bool(_g.get("dsh_ok")),
+                    "- running/queued mission：%d" % len(_running),
+                    "- failed mission：%d" % len(_failed),
+                    "- open actions：%d" % len(_open_actions),
+                    "- 时间：%s" % _time_det.strftime("%Y-%m-%d %H:%M:%S"),
+                    "下一步：清理失败 mission 的残留动作；保持目标最小轮次推进。",
+                ]
+                _out = "\n".join(_lines)
+                add_step(ROOT, mid, "deterministic_check", "done",
+                         "guard=%s/%s running=%s failed=%s" % (
+                             bool(_g.get("app_ok")), bool(_g.get("dsh_ok")),
+                             len(_running), len(_failed)))
+                finish(ROOT, mid, "done", result=_out)
+                continue
+            except Exception as _exc_det:
+                add_step(ROOT, mid, "deterministic_check", "error", str(_exc_det))
+                finish(ROOT, mid, "failed", error=str(_exc_det))
+                continue
+
         events = []
         try:
             from dgtf_super_agent.src.self_learning import category as _ctx_cat

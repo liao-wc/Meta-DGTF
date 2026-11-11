@@ -62,3 +62,4 @@
 - 目标预算可在 App 内编辑间隔/每日上限，默认 60 分钟/100 轮
 - 新增 code_gate.py：补丁提案/备份/编译/单测/失败回滚
 - 远程 API 必须显式开启 remote_api_enabled；mission/DSH 接管不再仅凭环境变量调用
+- 目标轮次支持 deterministic 执行：本地无模型调用，输出守护/队列/动作可验证结果

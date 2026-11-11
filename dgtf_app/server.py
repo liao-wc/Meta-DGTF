@@ -9443,14 +9443,14 @@ def _goal_execute_once(force=False):
                     and str(_m4.get("result") or "").strip()):
                 _last_result = str(_m4.get("result") or "").strip()[:600]
                 break
-        _goal_text = ("继续当前目标（第 %d 轮），本轮只做最小可验证推进。\n" % _round_no
-                      + "目标摘要：" + objective[:500]
-                      + "\n请输出：检查项、可验证结果、下一步；不要运行长命令。")
+        _goal_text = ("继续当前目标（第 %d 轮），只做最小可验证推进。\n" % _round_no
+                      + "目标：" + objective[:200]
+                      + "\n请输出：检查项、结果、下一步。")
         if _last_result:
-            _goal_text += "\n上一轮结果摘要：" + _last_result[:200]
+            _goal_text += "\n上轮：" + _last_result[:120]
         _next_rec = _goal_open_next_action(root)
         if _next_rec:
-            _goal_text += "\n上一步计划：" + str(_next_rec.get("action") or "")[:300]
+            _goal_text += "\n计划：" + str(_next_rec.get("action") or "")[:200]
         for m in _lm4(root, 50):
             if (str((m.get("config") or {}).get("source") or "") != "goal"):
                 continue
@@ -9491,7 +9491,7 @@ def _goal_execute_once(force=False):
                     pass
                 return None
         _goal_cfg = {"source": "goal", "adaptive_retry": False,
-                     "round": _round_no, "executor": "answer"}
+                     "round": _round_no, "executor": "deterministic"}
         if _next_rec:
             _goal_cfg["plan_action_id"] = str(_next_rec.get("id") or "")
         row = _mc4(root, _goal_text,
