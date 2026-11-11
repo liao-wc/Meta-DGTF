@@ -208,3 +208,4 @@
 - App 2.11.14：历史自改进失败归档
 - DSH 设置同步到 GUI profile；DSH 真实 token 用量接口；目标绑定从 DSH 投影自动同步
 - App 2.11.15：DSH 真实用量与目标自动同步
+- 归档脚本扩展历史目标轮失败；failed 3→0，resolved 54

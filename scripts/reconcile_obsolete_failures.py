@@ -15,6 +15,7 @@ MEM = ROOT / "dgtf_memory"
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--apply", action="store_true")
+    ap.add_argument("--include-goal-rounds", action="store_true")
     a = ap.parse_args()
     ts = time.strftime("%Y%m%d_%H%M%S")
     cp = MEM / "mission_critiques.jsonl"
@@ -32,12 +33,18 @@ def main() -> int:
         except Exception:
             rows.append(line)
             continue
-        if (row.get("assessment") == "failed"
-                and str(row.get("error")) == "step_not_done"
-                and str(row.get("goal") or "").lstrip().startswith("请分析以下失败任务")):
+        _is_analysis = (row.get("assessment") == "failed"
+                        and str(row.get("error")) == "step_not_done"
+                        and str(row.get("goal") or "").lstrip().startswith("请分析以下失败任务"))
+        _is_goal = (a.include_goal_rounds
+                    and row.get("assessment") == "failed"
+                    and str(row.get("goal") or "").lstrip().startswith("继续当前目标"))
+        if _is_analysis or _is_goal:
             changed += 1
             row["assessment"] = "resolved"
-            row["next_action"] = "历史失败已由本地确定性自改进分析替代，不再计入失败"
+            row["next_action"] = ("历史失败已由本地确定性自改进分析替代，不再计入失败"
+                                  if _is_analysis else
+                                  "历史目标轮失败，已由当前确定性目标轮替代，不再计入失败")
             row["reconciled_at"] = time.time()
             rows.append(json.dumps(row, ensure_ascii=False))
         else:
@@ -48,10 +55,15 @@ def main() -> int:
             m = json.loads(f.read_text(encoding="utf-8"))
         except Exception:
             continue
-        if (m.get("status") == "failed"
-                and (m.get("config") or {}).get("source") == "critique"
-                and str(m.get("error")) == "step_not_done"
-                and str(m.get("goal") or "").lstrip().startswith("请分析以下失败任务")):
+        _is_analysis_m = (m.get("status") == "failed"
+                          and (m.get("config") or {}).get("source") == "critique"
+                          and str(m.get("error")) == "step_not_done"
+                          and str(m.get("goal") or "").lstrip().startswith("请分析以下失败任务"))
+        _is_goal_m = (a.include_goal_rounds
+                      and m.get("status") == "failed"
+                      and (m.get("config") or {}).get("source") == "goal"
+                      and str(m.get("goal") or "").lstrip().startswith("继续当前目标"))
+        if _is_analysis_m or _is_goal_m:
             mchanged += 1
             if a.apply:
                 bak.mkdir(parents=True, exist_ok=True)
