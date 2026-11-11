@@ -1,7 +1,7 @@
 {
  "ok": true,
  "app": "https://127.0.0.1:8765",
- "ts": 1794368332.395278,
+ "ts": 1794368450.8723605,
  "n": 56,
  "fails": [],
  "warnings": [
@@ -16,32 +16,32 @@
   {
    "name": "GET /api/health",
    "ok": true,
-   "detail": "code=200 748ms"
+   "detail": "code=200 779ms"
   },
   {
    "name": "GET /api/config",
    "ok": true,
-   "detail": "code=200 770ms"
+   "detail": "code=200 806ms"
   },
   {
    "name": "GET /api/dashboard",
    "ok": true,
-   "detail": "code=200 458ms"
+   "detail": "code=200 2122ms"
   },
   {
    "name": "GET /api/tasks",
    "ok": true,
-   "detail": "code=200 6ms"
+   "detail": "code=200 27ms"
   },
   {
    "name": "GET /api/agent/knowledge",
    "ok": true,
-   "detail": "code=200 14ms"
+   "detail": "code=200 23ms"
   },
   {
    "name": "GET /api/agent/hot-topics",
    "ok": true,
-   "detail": "code=200 7ms"
+   "detail": "code=200 6ms"
   },
   {
    "name": "GET /api/status/activity",
@@ -51,37 +51,37 @@
   {
    "name": "GET /api/status/sidebar",
    "ok": true,
-   "detail": "code=200 413ms"
+   "detail": "code=200 639ms"
   },
   {
    "name": "GET /api/schedule/v2",
    "ok": true,
-   "detail": "code=200 166ms"
+   "detail": "code=200 228ms"
   },
   {
    "name": "GET /api/schedule/v2/online",
    "ok": true,
-   "detail": "code=200 55ms"
+   "detail": "code=200 32ms"
   },
   {
    "name": "GET /api/schedule/v2/pareto",
    "ok": true,
-   "detail": "code=200 210ms"
+   "detail": "code=200 232ms"
   },
   {
    "name": "GET /api/schedule/policy",
    "ok": true,
-   "detail": "code=200 4ms"
+   "detail": "code=200 14ms"
   },
   {
    "name": "GET /api/dsh/guard",
    "ok": true,
-   "detail": "code=200 294ms"
+   "detail": "code=200 375ms"
   },
   {
    "name": "GET /api/dsh/proposals",
    "ok": true,
-   "detail": "code=200 311ms"
+   "detail": "code=200 473ms"
   },
   {
    "name": "静态缓存版本一致",
@@ -261,7 +261,7 @@
   {
    "name": "关键文件完整性",
    "ok": true,
-   "detail": ",\n \"files\": [\n  {\n   \"file\": \"dgtf_app/server.py\",\n   \"ok\": true,\n   \"size\": 637995,\n   \"error\": \"\"\n  },\n  {\n   \"file\": \"dgtf_app/engine_runner.py\",\n   \"ok\": true,\n   \"size\": 60045,\n   \"error\": \"\"\n  },\n  {\n   \"file\": \"dgtf_app/static/app.js\",\n   \"ok\": true,\n   \"size\": 601169,\n   \"error\": \"\"\n  },\n  {"
+   "detail": ",\n \"files\": [\n  {\n   \"file\": \"dgtf_app/server.py\",\n   \"ok\": true,\n   \"size\": 637995,\n   \"error\": \"\"\n  },\n  {\n   \"file\": \"dgtf_app/engine_runner.py\",\n   \"ok\": true,\n   \"size\": 60045,\n   \"error\": \"\"\n  },\n  {\n   \"file\": \"dgtf_app/static/app.js\",\n   \"ok\": true,\n   \"size\": 601250,\n   \"error\": \"\"\n  },\n  {"
   },
   {
    "name": "App 版本一致性",
@@ -271,7 +271,7 @@
   {
    "name": "UI 自动化回归",
    "ok": true,
-   "detail": "\": \"点击后仍停留在首屏\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"历史按钮仍不存在\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"退出 DSH 模式\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"退出后回到首屏\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"读数台可打开\",\n   \"ok\": true,\n   \"detail\": \"dash-"
+   "detail": "e\": \"点击后仍停留在首屏\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"历史按钮仍不存在\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"退出 DSH 模式\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"退出后回到首屏\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"读数台可打开\",\n   \"ok\": true,\n   \"detail\": \"dash"
   },
   {
    "name": "_app_err_8765.log 无 Traceback",

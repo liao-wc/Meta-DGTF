@@ -38,6 +38,15 @@ def set_mode(root, mode):
     return m
 
 
+def _is_synthetic(row):
+    if not row:
+        return False
+    if row.get("synthetic"):
+        return True
+    rid = str(row.get("id") or "")
+    return rid.startswith("synthetic-") or str(row.get("goal") or "") == "合成样本"
+
+
 def observe(root, mission):
     if not mission:
         return
@@ -65,6 +74,9 @@ def observe(root, mission):
            "status": str(mission.get("status") or ""),
            "attempts": int(mission.get("attempts") or 0),
            "routes": routes[:8], "tools": list(dict.fromkeys(tools))[:20],
+           "synthetic": bool(mission.get("synthetic")
+                              or str(mid).startswith("synthetic-")
+                              or str(mission.get("goal") or "") == "合成样本"),
            "recommended_route": str(mission.get("sa_eml_recommended") or ""),
            "sa_eml_mode": str(mission.get("sa_eml_mode") or "shadow"),
            "error": str(mission.get("error") or "")[:200]}
@@ -87,7 +99,12 @@ def summary(root):
     rows = rows[-500:]
     cats = {}
     route_stats = {}
+    real_n = synthetic_n = 0
     for r in rows:
+        if _is_synthetic(r):
+            synthetic_n += 1
+            continue
+        real_n += 1
         cat = str(r.get("category") or "general")
         b = cats.setdefault(cat, {"n": 0, "done": 0, "failed": 0,
                                   "attempts": 0})
@@ -144,7 +161,8 @@ def summary(root):
         agree_n += 1
         if str(rr) in (r.get("routes") or []):
             agree_hit += 1
-    return {"ok": True, "n": len(rows), "categories": cats,
+    return {"ok": True, "n": len(rows), "real_n": real_n,
+            "synthetic_n": synthetic_n, "categories": cats,
             "shadow_recommendations": recs[-10:],
             "promotion_candidates": promo[-10:],
             "dgtf_experience": _dg,

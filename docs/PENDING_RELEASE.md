@@ -19,6 +19,7 @@
 - SA EML 一键回滚 shadow
 - SA EML 模式 API/按钮
 - SA EML 失败自动回滚 shadow
+- SA EML 合成/真实样本隔离
 
 下一小批量节点：2.10.50。
 
