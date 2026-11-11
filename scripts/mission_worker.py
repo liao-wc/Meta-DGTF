@@ -495,6 +495,28 @@ def main():
                 add_step(ROOT, mid, "version_check", "error", str(_exc_vc)[:200])
 
 
+
+        # 读取文件前 N 行：本地确定性，零模型。
+        _nm = re.search(r"读取\s*([^\s，。]+?)\s*(?:前|头)?\s*(\d{1,2})\s*行", str(row.get("goal") or ""))
+        if _nm and "第一行" not in str(row.get("goal") or ""):
+            try:
+                _rel2 = _nm.group(1).strip().strip("的 ")
+                _nlines = max(1, min(80, int(_nm.group(2) or 10)))
+                _fp2 = Path(_rel2)
+                if not _fp2.is_absolute():
+                    _fp2 = ROOT / _rel2
+                for _c2 in (_fp2, _fp2.with_suffix(".md"), _fp2.with_suffix(".txt")):
+                    if _c2.exists() and _c2.is_file():
+                        _fp2 = _c2
+                        break
+                _lines2 = _fp2.read_text(encoding="utf-8", errors="replace").splitlines()[:_nlines]
+                _txt2 = "文件：%s（前 %d 行）\n%s" % (_rel2, _nlines, "\n".join(_lines2))
+                add_step(ROOT, mid, "file_reader_lines", "done", _txt2[:180])
+                finish(ROOT, mid, "done", result=_txt2[:12000])
+                continue
+            except Exception as _exc_fr2:
+                add_step(ROOT, mid, "file_reader_lines", "error", str(_exc_fr2)[:200])
+
         # 目录列举：本地确定性，零模型。
         _lm = re.search(r"(?:列出|查看|显示)\s*(.{0,40}?)\s*(?:目录|文件夹|文件列表)", str(row.get("goal") or ""))
         if _lm:

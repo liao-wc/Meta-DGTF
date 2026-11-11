@@ -210,3 +210,4 @@
 - App 2.11.15：DSH 真实用量与目标自动同步
 - 归档脚本扩展历史目标轮失败；failed 3→0，resolved 54
 - mission worker 增加目录列举确定性处理，零模型
+- mission worker 增加读取文件前 N 行确定性处理
