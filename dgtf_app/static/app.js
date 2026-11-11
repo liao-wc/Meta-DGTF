@@ -4562,7 +4562,7 @@ function appendSaDshEvents(evs) {
       }
       if (_saOptimisticText) _saOptimisticText = "";
     }
-    const html = saDshEventHtml(ev);
+    const html = dshEventHtml(ev, _saRenderedSeq || 0);
     if (html) { body.insertAdjacentHTML("beforeend", html); appended++; }
     if (q) _saRenderedSeq = Math.max(_saRenderedSeq, q);
   });
