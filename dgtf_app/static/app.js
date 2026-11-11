@@ -6467,10 +6467,16 @@ async function startRun() {
   if (dgtfAgentMode) {
     const _saq = $('#question');
     if (_saq) { _saq.value = ''; _saq.style.height = ''; }
-    /* 首屏发送时按“主优先、其次空闲子”选会话。 */
+    /* 首屏发送：只有明确“完成后进入/新对话”才做优先级选择；
+       普通首屏发送必须回主会话，不能被上次遗留的子会话 pin 带偏。 */
     if (document.body.classList.contains('stage-empty')) {
-      const _chosen = await chooseSaEntrySession();
-      if (_chosen) await pinSaSession(_chosen);
+      if (window.__saHomeIntent) {
+        const _chosen = await chooseSaEntrySession();
+        if (_chosen) await pinSaSession(_chosen);
+        window.__saHomeIntent = null;
+      } else if (window.__mainSaSession) {
+        await pinSaSession(window.__mainSaSession);
+      }
       window.__saPreferMain = false;
     }
     /* 发送即插话：先把用户气泡放进会话，再交给 DSH。 */
@@ -8743,6 +8749,7 @@ function finishSaConversationHome() {
   if (sid && sid !== window.__mainSaSession) window.__childSaSession = sid;
   window.__saPreferMain = true;
   window.__saCompletedSession = sid;
+  window.__saHomeIntent = "complete";
   window.__saFirstScreenHold = true;
   window.__saViewGen = (window.__saViewGen || 0) + 1;
   try { if (typeof stopSaDshEmbed === "function") stopSaDshEmbed(); } catch (_) {}
@@ -8763,6 +8770,7 @@ async function newChat() {
   const wasDsh = dshMode;
   const wasSa = dgtfAgentMode;
   const _ncToken = window.__newChatToken = (window.__newChatToken || 0) + 1;
+  window.__saHomeIntent = "newchat";
   /* 新对话后给首屏 30 秒静默期，避免目标/会话自动切换把首屏顶掉。 */
   window.__suppressAutoConversationUntil = Date.now() + 30000;
   window.__saFirstScreenHold = true;
