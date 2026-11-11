@@ -26,6 +26,41 @@ _NOISE = {"claim", "verify", "replan", "sa_eml_hint",
           "skill_hint"}
 
 
+_NOISE = {"claim", "verify", "replan", "sa_eml_hint",
+          "sa_eml_apply", "sa_eml_failure_warn",
+          "sa_eml_autorollback", "learning_adjust", "preempted",
+          "skill_hint", "critique_hint"}
+
+
+def _clean_steps(steps):
+    return [str(s) for s in (steps or []) if str(s) not in _NOISE]
+
+
+def migrate(root):
+    rows = _load(root)
+    out = {}
+    order = []
+    for r in rows:
+        cat = r.get("category")
+        steps = _clean_steps(r.get("steps") or [])
+        routes = r.get("routes") or []
+        sig = _sig(cat, steps, routes)
+        if sig in out:
+            prev = out[sig]
+            prev["n"] = int(prev.get("n") or 1) + int(r.get("n") or 1)
+            prev["last_at"] = max(float(prev.get("last_at") or 0),
+                                  float(r.get("last_at") or r.get("at") or 0))
+        else:
+            r["steps"] = steps
+            r["n"] = int(r.get("n") or 1)
+            r["last_at"] = float(r.get("last_at") or r.get("at") or 0)
+            out[sig] = r
+            order.append(sig)
+    curated = [out[s] for s in order]
+    _save(root, curated[-200:])
+    return curated
+
+
 def _sig(category, steps, routes):
     clean = [str(s) for s in (steps or []) if str(s) not in _NOISE]
     rts = sorted(set(str(r).split("/", 1)[0] for r in (routes or [])))
@@ -106,6 +141,10 @@ def record(root, mission):
 
 
 def retrieve(root, goal, limit=3):
+    try:
+        migrate(root)
+    except Exception:
+        pass
     p = _path(root)
     if not p.is_file():
         return []
@@ -129,6 +168,10 @@ def retrieve(root, goal, limit=3):
 
 
 def summary(root, limit=20):
+    try:
+        migrate(root)
+    except Exception:
+        pass
     p = _path(root)
     rows = []
     if p.is_file():
