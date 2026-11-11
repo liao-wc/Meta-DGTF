@@ -2582,3 +2582,17 @@ html[data-theme="native"] .dsh-tool{color:#2F3AA8;border-left-color:#5E6AD2}
 html[data-theme="native"] .dsh-think,
 html[data-theme="native"] .dsh-tool-res{color:#4B5563}
 html[data-theme="native"] #rl-badge{color:#1F2229}
+
+/* 侧边栏 / 输入框 / 对话视图：50% 透明背景 */
+html[data-theme="native"] .drawer{background:rgba(14,17,24,.50)}
+html[data-theme="native"] .composer{background:rgba(22,23,28,.50)}
+html[data-theme="native"] #runlog,
+html[data-theme="native"] .runlog-body{background:rgba(255,255,255,.50)}
+html[data-theme="light"] .drawer{background:rgba(255,255,255,.50)}
+html[data-theme="light"] .composer{background:rgba(255,255,255,.50)}
+html[data-theme="light"] #runlog,
+html[data-theme="light"] .runlog-body{background:rgba(255,255,255,.50)}
+html[data-theme="dark"] .drawer{background:rgba(14,17,24,.50)}
+html[data-theme="dark"] .composer{background:rgba(27,32,43,.50)}
+html[data-theme="dark"] #runlog,
+html[data-theme="dark"] .runlog-body{background:rgba(20,24,33,.50)}
