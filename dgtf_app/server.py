@@ -9424,8 +9424,11 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/agent/autonomy":
             try:
                 from dgtf_super_agent.src.autonomy import last_decisions
+                from dgtf_super_agent.src.feedback import FeedbackStore
+                _root = Path(__file__).resolve().parent.parent
                 return self._json({"ok": True,
-                                   "items": last_decisions(Path(__file__).resolve().parent.parent, 20)})
+                                   "items": last_decisions(_root, 20),
+                                   "stats": FeedbackStore(_root).stats()})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/models":
@@ -10755,9 +10758,52 @@ class Handler(BaseHTTPRequestHandler):
                         self._stream_write({"type": "done", "ok": True,
                                             "status": "done", "backend": "dsh_current"})
                     except Exception as _exc:
+                        # One in-place retry with a simpler prompt before fallback.
+                        _retried_ok = False
+                        try:
+                            import time as _time2
+                            self._stream_write({"type": "text",
+                                "text": "DSH 执行失败，自动重试一次："
+                                        + str(_exc)[:160]})
+                            _before2 = int(_dsh_current_messages(limit=1).get("as_of") or 0)
+                            _started2 = _dsh_current_prompt(
+                                _task + "\n\n请直接用自然语言给出最终答案，不要调用工具。")
+                            _deadline2 = _time2.time() + max(45.0, float(_cfg.get("max_wall_seconds") or 300))
+                            _last2 = ""
+                            while _time2.time() < _deadline2:
+                                _now2 = _dsh_current_messages(limit=200)
+                                for _m2 in (_now2.get("messages") or []):
+                                    try:
+                                        if int(_m2.get("seq") or 0) <= _before2:
+                                            continue
+                                    except Exception:
+                                        continue
+                                    if str(_m2.get("role") or "") == "assistant":
+                                        _txt2 = str(_m2.get("text") or "").strip()
+                                        if _txt2:
+                                            _last2 = _txt2
+                                if _last2 and not bool(_now2.get("running")):
+                                    break
+                                _time2.sleep(0.7)
+                            if (_last2 and not any(_mk in _last2 for _mk in
+                                   ("MALFORMED_RESPONSE", "tool input is invalid JSON"))):
+                                for _i2 in range(0, len(_last2), 12):
+                                    self._stream_write({"type": "delta",
+                                                        "text": _last2[_i2:_i2 + 12]})
+                                    _time2.sleep(0.004)
+                                self._stream_write({"type": "final", "text": _last2,
+                                                    "status": "done",
+                                                    "stop_reason": "dsh_retry_done"})
+                                self._stream_write({"type": "done", "ok": True,
+                                                    "status": "done", "backend": "dsh_current"})
+                                _retried_ok = True
+                        except Exception as _rexc:
+                            self._stream_write({"type": "text",
+                                "text": "DSH 重试失败：" + str(_rexc)[:160]})
+                        if _retried_ok:
+                            return
                         self._stream_write({"type": "text",
-                            "text": "DSH 执行失败，自动切换统一内核重试："
-                                    + str(_exc)[:200]})
+                            "text": "DSH 重试仍失败，切换统一内核"})
                         _fb = dict(_cfg)
                         _fb["backend"] = "dgtf_super_agent"
                         try:
