@@ -64,3 +64,5 @@
 - Supervisor 自动改进周期实机（mission-159c4687d2 done，提案 open）
 - 自动改进提案在 App 中解析（6 条全部 resolved）
 - 固定浏览器不自动置顶（取消 focus，保持 NOTOPMOST）
+- 提案按失败签名去重（7 天窗口）
+- 提案解析写入 outcomes
