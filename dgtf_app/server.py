@@ -6039,10 +6039,20 @@ def _finalize_active_current():
             pass
 
 
-def _new_dsh_current_conversation(title="新对话"):
+def _new_dsh_current_conversation(title="新对话", new_session=False):
     import time as _t
+    sid = ""
+    if new_session:
+        try:
+            _v = _dsh_current_rpc("session/create", {"request": {}}, timeout=20)
+            sid = str(_v.get("sessionId") or "")
+            if sid:
+                _dsh_pin_set(sid)
+        except Exception:
+            sid = ""
     info = _dsh_current_asof()
-    sid = info["sid"]
+    if not sid:
+        sid = info["sid"]
     if not sid:
         raise RuntimeError("DSH 当前会话 id 为空")
     _finalize_active_current()
@@ -6066,6 +6076,12 @@ def _resume_dsh_current_conversation(cid):
     if str(conv.get("external") or "") != "dsh-current":
         raise ValueError("not a current DSH conversation")
     _finalize_active_current()
+    try:
+        _csid = str(conv.get("session_id") or "")
+        if _csid:
+            _dsh_pin_set(_csid)
+    except Exception:
+        pass
     conv["running"] = False
     conv["updated_at"] = __import__("time").time()
     _conv_save(conv)
@@ -13778,7 +13794,9 @@ class Handler(BaseHTTPRequestHandler):
                 mode = str(data.get("mode") or "new")
                 if mode == "resume":
                     return self._json({"ok": True, "conversation": _resume_dsh_current_conversation(str(data.get("conversation_id") or ""))})
-                return self._json({"ok": True, "conversation": _new_dsh_current_conversation(str(data.get("title") or "新对话"))})
+                return self._json({"ok": True, "conversation": _new_dsh_current_conversation(
+                    str(data.get("title") or "新对话"),
+                    new_session=bool(data.get("new_session")))})
             except Exception as exc:
                 return self._json({"ok": False, "error": str(exc)}, 400)
         if p == "/api/dsh/current/cancel":

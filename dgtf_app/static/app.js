@@ -5227,10 +5227,17 @@ function setDgtfAgentMode(on) {
     if (dshMode) toggleDshMode(false, true);
     agentTaskMode = false;
     const rlSa = document.getElementById('runlog');
-    if (rlSa) rlSa.classList.remove('hidden');
-    document.body.classList.remove('stage-empty');
-    document.body.classList.add('stage-run');
-    startSaDshEmbed();
+    /* 首屏只选中 Super Agent，不切进会话；发送第一条消息时再切。 */
+    const _onFirst = document.body.classList.contains('stage-empty');
+    if (!_onFirst) {
+      if (rlSa) rlSa.classList.remove('hidden');
+      document.body.classList.remove('stage-empty');
+      document.body.classList.add('stage-run');
+      startSaDshEmbed();
+    } else {
+      stopSaDshEmbed();
+      if (rlSa) rlSa.classList.add('hidden');
+    }
     if (q) applyPlaceholder('Super Agent：输入问题后按回车/发送键运行（结果展开在当前对话页）', false);
   } else {
     stopSaDshEmbed();
@@ -8327,6 +8334,7 @@ async function openChat(c) {
 
 function newChat() {
   const wasDsh = dshMode;
+  const wasSa = dgtfAgentMode;
   /* ★ 新会话统一回到首屏：清空**当前视图**，但不动历史任务/DSH 会话数据。
      Meta-DGTF 与 DSH 的原对话分别保留在任务历史 / DSH 会话库里，可随时回溯。 */
   chatMode = 'live'; activeChat = null; followLatest = false;
@@ -8378,9 +8386,27 @@ function newChat() {
   renderTasks();
   renderMeta();
   setTimeout(centerHomeHero, 30);
-  if (wasDsh) {
-    // 新对话先建立一个独立的 DSH 历史会话；停在首屏，等用户从输入框发起。
-    newDshCurrentConversation('新对话', {silent: true}).catch(function (e) {
+  if (wasDsh || wasSa) {
+    // 新对话建立独立 DSH 会话；停在首屏，保留当前模式，等用户从输入框发起。
+    newDshCurrentConversation('新对话', {silent: true, newSession: true}).then(function () {
+      if (wasSa && typeof setDgtfAgentMode === 'function') setDgtfAgentMode(true);
+      else if (wasDsh && typeof toggleDshMode === 'function') toggleDshMode(true);
+      /* 新会话创建完成后仍停在首屏，等用户发第一条消息。 */
+      document.body.classList.add('stage-empty');
+      document.body.classList.remove('stage-run');
+      const _rl = document.querySelector('#runlog');
+      if (_rl) _rl.classList.add('hidden');
+      if (typeof stopSaDshEmbed === 'function') stopSaDshEmbed();
+      try { loadSaHistoryOptions(); } catch (_) {}
+      try { loadDshChats(); } catch (_) {}
+    }).catch(function (e) {
+      /* 会话创建失败也保留用户当前模式，并停在首屏。 */
+      if (wasSa && typeof setDgtfAgentMode === 'function') setDgtfAgentMode(true);
+      else if (wasDsh && typeof toggleDshMode === 'function') toggleDshMode(true);
+      document.body.classList.add('stage-empty');
+      document.body.classList.remove('stage-run');
+      const _rl2 = document.querySelector('#runlog');
+      if (_rl2) _rl2.classList.add('hidden');
       agentLogAction('新对话', '失败：' + e.message, false);
     });
   }
@@ -10809,7 +10835,8 @@ async function newDshCurrentConversation(title, opts) {
   logFollow = true;
   const r = await api('/api/dsh/current/conversation', {method:'POST',
     headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({mode:'new', title: String(title || '新对话')})});
+    body: JSON.stringify({mode:'new', title: String(title || '新对话'),
+                          new_session: opts.newSession !== false})});
   if (!r || !r.ok) throw new Error((r && r.error) || '新对话创建失败');
   if (!opts.silent) {
     dshConversation = null; dshConversationId = null; stopDshConvPoll();
