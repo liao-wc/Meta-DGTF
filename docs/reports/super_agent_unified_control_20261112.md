@@ -298,3 +298,12 @@ local_sa_e2e / unified_control / restart_recovery / goal_control_sync / self_hea
   - final: 2
 
 完整 API 验收：8/8 PASS，总耗时 123.5s。
+
+## 工作区任务自动进入 V2 主链
+
+- mode=auto 时识别工作区/文件/统计类任务，自动切换 mode=v2。
+- 返回 route_reason=workspace_task -> v2。
+- 实测任务：列出当前项目目录的文件并统计数量
+  - kind=v2, mode=v2, status=done, elapsed=0.4s
+  - final 返回工作区文件列表
+- 完整 API 验收：9/9 PASS，总耗时 153.8s。

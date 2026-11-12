@@ -4586,6 +4586,15 @@ def _super_agent_unified_run(payload: dict) -> dict:
                     "final": "已接管 App：" + str(action.get("label") or "")})
         _unified_control_save({"latest": run})
         return {"ok": True, "run": run}
+    if mode == "auto":
+        try:
+            from agent_console import _is_workspace_task as _is_ws
+            if _is_ws(text):
+                mode = "v2"
+                run["mode"] = "v2"
+                run["route_reason"] = "workspace_task -> v2"
+        except Exception:
+            pass
     complex_hint = (len(text) > 90 or any(k in text for k in (
         "并行", "多步", "复杂", "全面", "调研", "架构", "分阶段",
         "多个", "同时", "团队", "接管")))
