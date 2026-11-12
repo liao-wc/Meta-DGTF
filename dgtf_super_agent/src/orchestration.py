@@ -28,6 +28,18 @@ def policy():
     return dict(POLICY)
 
 
+def architecture():
+    """Stable architecture contract shared by backend and App."""
+    return {
+        "schema": SCHEMA,
+        "pipeline": ["治理决策", "子会话并行执行", "收集结果",
+                     "统一输出", "学习回写", "恢复主会话"],
+        "roles": list(POLICY["roles"]),
+        "policy": policy(),
+        "backends": list(POLICY["backends"]),
+    }
+
+
 def plan(task, children):
     """Build a deterministic execution plan for a delegated task."""
     text = str(task or "").strip()

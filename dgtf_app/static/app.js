@@ -15031,6 +15031,34 @@ async function pollSuperAgentUnified() {
     txt.textContent = "调度台读取失败：" + String(e.message || e).slice(0, 120);
   }
 }
+async function loadSuperAgentArchitecture() {
+  const box = document.getElementById("sa-architecture");
+  if (!box) return;
+  try {
+    const r = await api("/api/agent/orchestration/architecture");
+    const a = (r && r.architecture) || {};
+    const pipe = a.pipeline || ["治理决策", "子会话并行执行", "收集结果",
+      "统一输出", "学习回写", "恢复主会话"];
+    box.textContent = "";
+    pipe.forEach(function (name, i) {
+      if (i) {
+        const arrow = document.createElement("span");
+        arrow.className = "sa-arch-arrow"; arrow.textContent = "→";
+        box.appendChild(arrow);
+      }
+      const node = document.createElement("span");
+      node.className = "sa-arch-node"; node.textContent = name;
+      box.appendChild(node);
+    });
+    const meta = document.createElement("div");
+    meta.className = "sa-arch-meta";
+    meta.textContent = "后端 " + String((a.backends || []).join(" / "))
+      + " · " + String(((a.policy || {}).mode) || "");
+    box.appendChild(meta);
+  } catch (e) {
+    box.textContent = "架构读取失败：" + String(e.message || e).slice(0, 100);
+  }
+}
 function initSuperAgentUnified() {
   const dispatchBtn = document.getElementById("sa-task-dispatch");
   const dispatchInput = document.getElementById("sa-task-input");
@@ -15062,6 +15090,24 @@ function initSuperAgentUnified() {
     dispatchBtn.addEventListener("click", doDispatch);
     dispatchInput.addEventListener("keydown", function (ev) {
       if (ev.key === "Enter") { ev.preventDefault(); doDispatch(); }
+    });
+  }
+  const planBtn = document.getElementById("sa-plan-preview");
+  const planInput = document.getElementById("sa-task-input");
+  if (planBtn && planInput && !planBtn.dataset.bound) {
+    planBtn.dataset.bound = "1";
+    planBtn.addEventListener("click", async function () {
+      const msg = document.getElementById("sa-dispatch-msg");
+      const task = String(planInput.value || "").trim();
+      if (!task) { if (msg) msg.textContent = "先输入任务"; return; }
+      try {
+        const r = await api("/api/agent/orchestration/plan?task=" + encodeURIComponent(task));
+        const p = (r && r.plan) || {};
+        if (msg) msg.textContent = "计划：" + ((p.children || []).length)
+          + " 子会话 · " + ((p.steps || []).join(" → "));
+      } catch (e) {
+        if (msg) msg.textContent = "预览失败：" + String(e.message || e).slice(0, 80);
+      }
     });
   }
   const homeOpen = document.getElementById("home-sa-open");
@@ -15104,6 +15150,7 @@ function initSuperAgentUnified() {
       pollSuperAgentUnified();
     });
   }
+  loadSuperAgentArchitecture();
   pollSuperAgentUnified();
   setInterval(pollSuperAgentUnified, 1500);
 }

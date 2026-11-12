@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.31-ui-console37">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.31-ui-console37">
-<link rel="stylesheet" href="/static/style.css?v=2.11.31-ui-console37">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.31-ui-console38">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.31-ui-console38">
+<link rel="stylesheet" href="/static/style.css?v=2.11.31-ui-console38">
 </head>
 <body class="stage-empty">
-<script src="/static/theme-boot.js?v=2.11.31-ui-console37"></script>
+<script src="/static/theme-boot.js?v=2.11.31-ui-console38"></script>
 <div id="app-live-status" style="position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:9999;font-size:11px;color:var(--t3);background:rgba(20,20,24,.72);border:1px solid rgba(255,255,255,.08);border-radius:0 0 999px 999px;padding:4px 12px;pointer-events:auto;cursor:pointer;white-space:nowrap">Super Agent 状态：载入中…</div>
 
 <!-- 左上角三个按钮：抽屉（面板）/ 搜索对话产物 / 开启新对话
@@ -501,6 +501,7 @@
           <div class="sa-dispatch-row">
             <input id="sa-task-input" class="pill" placeholder="委派任务给子1/子2/子3…" autocomplete="off">
             <button id="sa-task-dispatch" class="ghost primary" data-tip="把任务放进无头队列，由子会话并行执行并统一输出">派发</button>
+            <button id="sa-plan-preview" class="ghost" data-tip="预览架构编排计划（子会话、步骤、策略）">预览</button>
             <span class="muted" id="sa-dispatch-msg"></span>
           </div>
           <div class="sa-child-grid" id="sa-child-grid">
@@ -521,6 +522,12 @@
           <div class="sa-history" id="sa-task-history"><span class="muted">暂无任务</span></div>
         </div>
       </section>
+        <section class="sa-sec" id="sa-architecture-sec">
+          <div class="sa-sec-h">Super Agent 架构</div>
+          <div class="sa-arch" id="sa-architecture">
+            <span class="muted">加载编排契约…</span>
+          </div>
+        </section>
         <section class="sa-sec">
           <div class="sa-sec-h">Super Agent 概览</div>
           <div id="dgtf-agent-overview" class="muted" style="padding:10px 12px;background:var(--s1);border:1px solid var(--hair);border-radius:10px;white-space:pre-wrap;line-height:1.7">Super Agent 概览：载入中…</div>
@@ -990,6 +997,6 @@
 
 
 
-<script src="/static/app.js?v=2.11.31-ui-console37"></script>
+<script src="/static/app.js?v=2.11.31-ui-console38"></script>
 </body>
 </html>

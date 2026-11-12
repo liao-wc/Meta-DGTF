@@ -11768,6 +11768,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": True, "request": _req})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/orchestration/architecture":
+            try:
+                from dgtf_super_agent.src.orchestration import (
+                    architecture as _orch_arch)
+                return self._json({"ok": True,
+                                   "architecture": _orch_arch()})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/orchestration/plan":
             try:
                 from dgtf_super_agent.src.orchestration import plan as _orch_plan
