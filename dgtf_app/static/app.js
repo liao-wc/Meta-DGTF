@@ -16116,13 +16116,6 @@ function initSuperAgentUnified() {
       pollSuperAgentUnified();
     });
   }
-  const _wu = document.getElementById("welcome-unified");
-  if (_wu && !_wu.dataset.bound) {
-    _wu.dataset.bound = "1";
-    _wu.addEventListener("click", function () {
-      if (typeof openSheet === "function") openSheet("view-agent-config");
-    });
-  }
   try {
     if (!window.__saDefaultViewOpened
         && localStorage.getItem("dgtf_default_view") === "unified"
