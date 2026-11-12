@@ -11709,7 +11709,7 @@ let dshPendingScrollAnchor = null;
 let dshWaitSince = 0;
 let dshWaitTicker = null;
 const DSH_LIVE_BATCH = 200;      // 首次载入最近约 200 条
-const DSH_LIVE_POLL_MS = 400;     // 与 DSH GUI 实时同步的轮询间隔
+const DSH_LIVE_POLL_MS = 1200;    // 与 DSH GUI 实时同步的轮询间隔
 const DSH_LIVE_MAX_EVENTS = 4000;
 
 function resetDshLiveEvents() {
@@ -11943,7 +11943,11 @@ function openDshCurrentLiveView() {
   logFollow = true;
   dshCurrent = { question: '', session: '当前 DSH 对话', status: 'running',
     live: true, sessionId: '', running: true, full: true, events: [] };
-  closeSheet(); closeDrawer();
+  const _sh = document.getElementById('sheet');
+  if (!(document.body.classList.contains('panel-open')
+        || (_sh && !_sh.classList.contains('hidden')))) {
+    closeSheet(); closeDrawer();
+  }
   renderDshView();
   startDshViewPoll();
 }
@@ -14799,6 +14803,27 @@ function _saRenderLive(live, pending) {
   }).join("  |  ");
   return rows.map(function (x) { return String(x.text || "").slice(-40); }).join("|");
 }
+function _saRenderPlanProgress(lastRow) {
+  const el = document.getElementById("sa-plan-pipeline");
+  if (!el) return "";
+  const plan = (lastRow && lastRow.plan) || {};
+  const steps = plan.steps || [];
+  if (!steps.length) { el.textContent = ""; return ""; }
+  const labels = {govern: "治理", dispatch_parallel: "派发", collect: "收集",
+    unify: "统一", learn: "学习", restore_main: "恢复"};
+  let idx = Number(plan.step_index || 0);
+  if (String(lastRow.status || "") === "done") idx = steps.length;
+  el.textContent = "";
+  steps.forEach(function (name, i) {
+    const s = document.createElement("span");
+    s.className = "sa-plan-step";
+    if (i < idx) s.classList.add("done");
+    else if (i === idx && idx < steps.length) s.classList.add("active");
+    s.textContent = labels[name] || name;
+    el.appendChild(s);
+  });
+  return steps.join(",") + "|" + idx + "|" + String(lastRow.status || "");
+}
 function _saRenderPolicy(d) {
   const el = document.getElementById("sa-policy");
   if (!el) return "";
@@ -15020,12 +15045,18 @@ async function pollSuperAgentUnified() {
     const rolesKey = _saRenderRoles(e);
     const govKey = _saRenderGovernance(e);
     const policyKey = _saRenderPolicy(d);
+    let planRow = null;
+    for (let _i = qrows.length - 1; _i >= 0; _i--) {
+      const _p = qrows[_i] && qrows[_i].plan;
+      if (_p && (_p.steps || []).length) { planRow = qrows[_i]; break; }
+    }
+    const planProgressKey = _saRenderPlanProgress(planRow);
     const homeKey = _saRenderHome(d);
     const liveKey = _saRenderLive((d && d.live) || [], pending);
     const histKey = _saRenderHistory(qrows);
     const srcNames = ((u.sources || []).map(function (x) { return x.session; })
       .filter(Boolean).join(" / ")) || ((e.dsh || {}).session_label || "");
-    const key = String(e.run_id || "") + "|" + ans + "|" + pending + "|" + qId + "|" + st + "|" + liveKey + "|" + runElapsed + "|" + histKey + "|" + rolesKey + "|" + govKey + "|" + policyKey + "|" + homeKey + "|" + _saPinnedId + "|" + _saPinnedChild;
+    const key = String(e.run_id || "") + "|" + ans + "|" + pending + "|" + qId + "|" + st + "|" + liveKey + "|" + runElapsed + "|" + histKey + "|" + rolesKey + "|" + govKey + "|" + policyKey + "|" + planProgressKey + "|" + homeKey + "|" + _saPinnedId + "|" + _saPinnedChild;
     if (key === _saUnifiedKey) return;
     _saUnifiedKey = key;
     txt.textContent = ans || "暂无统一输出";
@@ -15170,6 +15201,8 @@ function startDshLiveWhenPossible() {
   if (!document.body.classList.contains("stage-run")) return;
   if (document.body.classList.contains("stage-empty")) return;
   if (document.body.classList.contains("panel-open")) return;
+  const _sheet = document.getElementById("sheet");
+  if (_sheet && !_sheet.classList.contains("hidden")) return;
   if (typeof dshCurrent !== "undefined" && dshCurrent && dshCurrent.live) {
     try { if (!dshViewPollTimer) startDshViewPoll(); } catch (_) {}
     return;

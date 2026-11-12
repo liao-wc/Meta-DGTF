@@ -2955,6 +2955,12 @@ html[data-theme="dark"] #runlog-body .sa-bubble{color:#1D4ED8 !important}
 .sa-child.running .sa-child-dot{background:#74adff}
 .sa-governance{font-size:10.4px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sa-policy{font-size:10.4px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sa-plan-pipeline{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.sa-plan-step{font-size:10px;padding:1px 7px;border-radius:5px;border:1px solid var(--hair);
+  color:var(--t3);background:var(--s2);white-space:nowrap}
+.sa-plan-step.done{color:#8ff0b3;border-color:rgba(90,210,140,.35)}
+.sa-plan-step.active{color:#8fc0ff;border-color:rgba(110,160,255,.5);
+  background:rgba(80,130,255,.10);animation:saPulseText 1.6s infinite}
 .sa-arch{display:flex;gap:5px;flex-wrap:wrap;align-items:center;font-size:10.5px;color:var(--t2)}
 .sa-arch-node{padding:2px 8px;border:1px solid var(--hair);border-radius:6px;background:var(--s2)}
 .sa-arch-arrow{color:var(--t3)}

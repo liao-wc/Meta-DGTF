@@ -7881,6 +7881,7 @@ def _sidebar_status_cached():
 _CLOSED_LOOP_QUEUE_LOCK = None
 _CLOSED_LOOP_QUEUE_THREAD = None
 _CLOSED_LOOP_DISPATCH_ACTIVE = False
+_SA_STATE_LIVE_CACHE = {"t": 0.0, "key": "", "val": []}
 
 
 def _closed_loop_queue_state_path():
@@ -11840,23 +11841,38 @@ class Handler(BaseHTTPRequestHandler):
                 except Exception:
                     _ast = {}
                 _live = []
-                for _c in ((_ast.get("state") or {}).get("children") or []):
-                    _csid = str(_c.get("session_id") or "")
-                    if not _csid:
-                        continue
-                    try:
-                        _cm = _dsh_session_messages(_csid, 6)
-                        _msgs = _cm.get("messages") or []
-                        _last = _msgs[-1] if _msgs else {}
-                        _live.append({
-                            "name": str(_c.get("name") or ""),
-                            "running": bool(_cm.get("running")),
-                            "role": str(_last.get("role") or ""),
-                            "text": str(_last.get("text") or "")[-240:],
-                        })
-                    except Exception:
-                        _live.append({"name": str(_c.get("name") or ""),
-                                      "running": False, "role": "", "text": ""})
+                _kids = ((_ast.get("state") or {}).get("children") or [])
+                _ckey = "|".join(str(_c.get("session_id") or "") for _c in _kids)
+                _ckey += "|p=" + ("1" if _pending else "0")
+                _cache = _SA_STATE_LIVE_CACHE
+                _now = time.time()
+                if (_cache.get("val") and _cache.get("key") == _ckey
+                        and _now - float(_cache.get("t") or 0) < 3.0):
+                    _live = list(_cache["val"])
+                elif not _pending and _cache.get("val"):
+                    _live = list(_cache["val"])
+                elif not _pending and not _cache.get("val"):
+                    _live = []
+                else:
+                    for _c in _kids:
+                        _csid = str(_c.get("session_id") or "")
+                        if not _csid:
+                            continue
+                        try:
+                            _cm = _dsh_session_messages(_csid, 6)
+                            _msgs = _cm.get("messages") or []
+                            _last = _msgs[-1] if _msgs else {}
+                            _live.append({
+                                "name": str(_c.get("name") or ""),
+                                "running": bool(_cm.get("running")),
+                                "role": str(_last.get("role") or ""),
+                                "text": str(_last.get("text") or "")[-240:],
+                            })
+                        except Exception:
+                            _live.append({"name": str(_c.get("name") or ""),
+                                          "running": False, "role": "", "text": ""})
+                    _cache.update({"t": time.time(), "key": _ckey,
+                                   "val": list(_live)})
                 try:
                     from dgtf_super_agent.src.orchestration import (
                         policy as _orch_policy)
