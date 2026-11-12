@@ -59,6 +59,33 @@ def main():
                       "queue_id": team.get("queue_id"),
                       "status": team_done.get("status"),
                       "final": team_done.get("final")}
+    # 自愈恢复：构造一个中断会话，验证统一会话自动换会话并重提任务。
+    import sys
+    sys.path.insert(0, str(ROOT / "dgtf_app"))
+    from agent_console import save_session as _save_session
+    recover_sid = "local-recover-check-" + str(int(time.time()))
+    _save_session(recover_sid, [{
+        "task": "请只回复：统一自愈验收通过", "final": "执行中断",
+        "ts": time.time(), "session_id": recover_sid,
+        "executor": "dsh", "dsh_session_id": "session-dead",
+        "steps": [], "status": "interrupted"}])
+    ctrl = ROOT / "dgtf_memory" / "agent_console" / "super_agent_unified_control.json"
+    ctrl.write_text(json.dumps({"latest": {
+        "id": "sa-recover-check", "task": "请只回复：统一自愈验收通过",
+        "mode": "auto", "kind": "local", "status": "interrupted",
+        "local_session_id": recover_sid, "dsh_session_id": "session-dead",
+        "final": "执行中断", "recoveries": 0}}, ensure_ascii=False),
+        encoding="utf-8")
+    before = (get("/api/super_agent/unified/status") or {}).get("latest") or {}
+    rr = post("/api/super_agent/unified/recover", {}) or {}
+    recovered = wait_latest(150)
+    result["recovery"] = {
+        "needs_recovery_before": bool(before.get("needs_recovery")),
+        "recover_ok": bool(rr.get("ok")),
+        "status": recovered.get("status"),
+        "final": recovered.get("final"),
+        "dsh_session_id": recovered.get("dsh_session_id"),
+        "recoveries": recovered.get("recoveries")}
     result["ok"] = bool(
         result["app_action"]["kind"] == "app_action"
         and result["app_action"]["status"] == "done"
@@ -67,7 +94,11 @@ def main():
         and "统一总控验收通过" in str(result["local"]["final"])
         and result["team"]["start_kind"] == "team"
         and result["team"]["status"] == "done"
-        and "统一团队验收通过" in str(result["team"]["final"]))
+        and "统一团队验收通过" in str(result["team"]["final"])
+        and result["recovery"]["needs_recovery_before"]
+        and result["recovery"]["recover_ok"]
+        and result["recovery"]["status"] == "done"
+        and "统一自愈验收通过" in str(result["recovery"]["final"]))
     print(json.dumps(result, ensure_ascii=False, indent=1))
     raise SystemExit(0 if result["ok"] else 1)
 

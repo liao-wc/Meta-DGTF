@@ -15642,6 +15642,7 @@ async function loadSuperAgentArchitecture() {
 }
 let _saControlLastId = "";
 let _saControlActionDone = "";
+let _saControlRecoverId = "";
 function _saCtrlText(v) {
   return String(v == null ? "" : v);
 }
@@ -15720,6 +15721,19 @@ async function pollSuperAgentControl() {
       _saControlLastId = String(run.id || "");
       _saControlRender(run);
       _saControlExecuteAction(run);
+      if (run.needs_recovery && _saControlRecoverId !== String(run.id || "")) {
+        _saControlRecoverId = String(run.id || "");
+        const stEl = document.getElementById("sa-unified-status");
+        if (stEl) stEl.textContent = "检测到中断，正在自愈恢复…\n" + stEl.textContent;
+        try {
+          const rr = await api("/api/super_agent/unified/recover", {
+            method: "POST", headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({}), timeout_ms: 60000});
+          const next = (rr && rr.run) || run;
+          _saControlRender(next);
+          setTimeout(pollSuperAgentControl, 1500);
+        } catch (_) {}
+      }
     }
   } catch (_) {}
 }

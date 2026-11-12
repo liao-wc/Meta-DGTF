@@ -4440,12 +4440,117 @@ def _super_agent_unified_run(payload: dict) -> dict:
     return {"ok": True, "run": run}
 
 
+def _super_agent_unified_recover(payload: dict = None) -> dict:
+    """Repair the latest unified run and resume the unfinished task once."""
+    import time as _time
+    data = _unified_control_load()
+    latest = dict(data.get("latest") or {})
+    if not latest:
+        return {"ok": False, "error": "no_unified_run"}
+    task = str(latest.get("task") or "")
+    if not task:
+        return {"ok": False, "error": "run_task_missing"}
+    tries = int(latest.get("recoveries") or 0)
+    if tries >= 2:
+        return {"ok": False, "error": "recovery_limit_reached",
+                "run": latest}
+    health = {}
+    try:
+        health = _dsh_health_snapshot()
+        if not health.get("ok"):
+            _ensure_dsh_web_base(auto_start=True)
+            health = _dsh_health_snapshot(deep=True)
+    except Exception as exc:  # noqa: BLE001
+        health = {"ok": False, "error": str(exc)[:200]}
+    latest["recoveries"] = tries + 1
+    latest["recovered_at"] = _time.time()
+    latest["health_before"] = {k: health.get(k) for k in ("ok", "state", "base")}
+    kind = str(latest.get("kind") or "")
+    if kind == "team":
+        row = None
+        try:
+            for r in (_closed_loop_queue_read() or []):
+                if str(r.get("id") or "") == str(latest.get("queue_id") or ""):
+                    row = r
+                    break
+        except Exception:
+            row = None
+        st = str((row or {}).get("status") or "")
+        if st == "done":
+            latest["status"] = "done"
+            latest["final"] = str((row or {}).get("answer") or "")
+            _unified_control_save({"latest": latest})
+            return {"ok": True, "already_done": True, "run": latest}
+        if st in ("pending", "submitting"):
+            latest["status"] = "running"
+            _unified_control_save({"latest": latest})
+            return {"ok": True, "already_running": True, "run": latest}
+        try:
+            from dgtf_super_agent.src.closed_loop import queue_dsh_execution as _q
+            req = _q(task)
+            latest.update({"status": "queued", "queue_id": str((req or {}).get("id") or ""),
+                           "final": "自愈：已重新派发团队任务"})
+            _unified_control_save({"latest": latest})
+            return {"ok": True, "recovered": "team", "run": latest}
+        except Exception as exc:  # noqa: BLE001
+            latest["status"] = "error"
+            latest["final"] = "团队任务自愈失败：" + str(exc)[:200]
+            _unified_control_save({"latest": latest})
+            return {"ok": False, "error": str(exc)[:200], "run": latest}
+    from agent_console import load_session as _load_local
+    local_sid = str(latest.get("local_session_id") or "super-agent-main")
+    try:
+        hist = _load_local(local_sid)
+        entry = hist[-1] if hist else {}
+    except Exception:
+        entry = {}
+    st = str(entry.get("status") or "")
+    if st == "done" and entry.get("final"):
+        latest["status"] = "done"
+        latest["final"] = str(entry.get("final") or "")
+        _unified_control_save({"latest": latest})
+        return {"ok": True, "already_done": True, "run": latest}
+    if st in ("running", "queued"):
+        latest["status"] = "running"
+        _unified_control_save({"latest": latest})
+        return {"ok": True, "already_running": True, "run": latest}
+    # 恢复 DSH 服务，并换一个新的完整权限执行会话后重提任务。
+    try:
+        _ensure_dsh_web_base(auto_start=True)
+        _dsh_current_rpc("session/list", {"_request": {}}, timeout=20)
+    except Exception:
+        pass
+    try:
+        _agent_local_switch({"local_session_id": local_sid})
+        start = _agent_local_chat_async({"local_session_id": local_sid,
+                                         "text": task})
+        if not (start or {}).get("ok"):
+            raise RuntimeError((start or {}).get("error") or "resubmit_failed")
+        latest.update({"kind": "local", "status": "running",
+                       "queued": bool((start or {}).get("queued")),
+                       "position": int((start or {}).get("position") or 0),
+                       "dsh_session_id": str((start or {}).get("dsh_session_id") or ""),
+                       "final": "自愈：已切换执行会话并重新提交任务"})
+        _unified_control_save({"latest": latest})
+        return {"ok": True, "recovered": "local", "run": latest}
+    except Exception as exc:  # noqa: BLE001
+        latest["status"] = "error"
+        latest["final"] = "本地任务自愈失败：" + str(exc)[:200]
+        _unified_control_save({"latest": latest})
+        return {"ok": False, "error": str(exc)[:200], "run": latest}
+
+
 def _super_agent_unified_status() -> dict:
     data = _unified_control_load()
     latest = data.get("latest") or {}
     if not latest:
         return {"ok": True, "latest": None}
     out = dict(latest)
+    try:
+        out["health"] = {k: _dsh_health_snapshot().get(k)
+                         for k in ("ok", "state")}
+    except Exception:
+        out["health"] = {"ok": False}
     if out.get("kind") == "team":
         try:
             _rows = _closed_loop_queue_read()
@@ -4488,6 +4593,9 @@ def _super_agent_unified_status() -> dict:
         except Exception as exc:  # noqa: BLE001
             out["status"] = "error"
             out["final"] = "读取统一会话状态失败：" + str(exc)[:200]
+    if (str(out.get("status") or "") in ("error", "timeout", "interrupted")
+            and int(out.get("recoveries") or 0) < 2):
+        out["needs_recovery"] = True
     return {"ok": True, "latest": out}
 
 
@@ -14885,6 +14993,12 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_ur:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_ur)}, 502)
+        if p == "/api/super_agent/unified/recover":
+            try:
+                return self._json(_super_agent_unified_recover(self._read_json() or {}))
+            except Exception as _exc_urc:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_urc)}, 502)
         if p == "/api/agent/closed_loop/queue":
             try:
                 _p = self._read_json() or {}

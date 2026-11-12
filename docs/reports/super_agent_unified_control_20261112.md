@@ -97,3 +97,25 @@ App 接管实机：
 1. 统一会话过程显示目前为耗时/消息数/步骤级，不是逐 token 流。
 2. App 接管动作目前覆盖视图打开与刷新，尚未覆盖全部 App 操作。
 3. 团队任务结果通过闭环队列回显，子会话独立过程仍在原调度台展示。
+
+## 自愈恢复
+
+- 新增 POST /api/super_agent/unified/recover
+- 状态接口返回 needs_recovery
+- 前端轮询发现中断自动调用恢复
+- 恢复动作：检查 DSH 健康；为本地会话创建新的完整权限执行会话；重新提交未完成任务；记录 recoveries；最多自动恢复 2 次；团队任务失败时重新入队。
+
+### 自愈验收
+
+recovery:
+  needs_recovery_before: true
+  recover_ok: true
+  status: done
+  final: 统一自愈验收通过
+  dsh_session_id: session-c8d237f5-8de1-494e-bffb-99de4898a3c8
+  recoveries: 1
+
+界面自动自愈实测：
+统一会话 · 完成
+本地会话：local-recover-ui · DSH：session-9c5d561c-4
+界面自愈成功
