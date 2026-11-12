@@ -15006,7 +15006,10 @@ async function pollSuperAgentUnified() {
         + " · 队列 " + pending;
       if (runElapsed) mt += " · " + runElapsed + "s";
       const _steps = (lastRow.plan && lastRow.plan.steps) || [];
-      if (_steps.length) mt += " · plan " + _steps.length + "步";
+      if (_steps.length) {
+        const _idx = Number(lastRow.plan.step_index || 0);
+        mt += " · plan " + (_idx > 0 ? (_idx + "/" + _steps.length) : (_steps.length + "步"));
+      }
       if (_saPinnedId) mt = "历史 · " + mt;
       if (_saPinnedChild) mt = _saPinnedChild + " · 独立输出 · " + mt;
       if (failed && lastRow.error) mt += " · " + String(lastRow.error).slice(0, 45);

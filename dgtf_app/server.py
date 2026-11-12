@@ -7980,14 +7980,27 @@ def _closed_loop_queue_worker_loop():
                     req["plan"] = {
                         "schema": _plan.get("schema"),
                         "steps": _plan.get("steps"),
+                        "step_index": 1,
                         "children": [{"name": c.get("name"),
                                       "session_id": c.get("session_id")}
                                      for c in (children or [])],
                         "parallel": bool(_plan.get("parallel")),
                     }
                     _closed_loop_queue_write(rows)
+                    def _plan_step(_i):
+                        try:
+                            req["plan"]["step_index"] = int(_i)
+                            for _x in rows:
+                                if _x.get("id") == req.get("id"):
+                                    _x["plan"] = req["plan"]
+                            _closed_loop_queue_write(rows)
+                        except Exception:
+                            pass
                 except Exception:
                     _plan = None
+                    def _plan_step(_i):
+                        pass
+                _plan_step(2)
                 # 所有子会话已登记执行；立即切回主会话，主对话视图继续实时更新，
                 # 子会话在后台继续并行执行。
                 if main_sid or orig:
@@ -8048,10 +8061,12 @@ def _closed_loop_queue_worker_loop():
                             "action": "select", "session_id": _back}, timeout=20)
                     except Exception:
                         pass
+            _plan_step(3)
             if not results:
                 raise RuntimeError("all_child_sessions_timeout")
             from dgtf_super_agent.src.closed_loop import (
                 unify_super_agent as _loop_unify)
+            _plan_step(4)
             unified = _loop_unify(task, results)
             labels = "+".join(str(r.get("session_name") or "") for r in results)
             ids = ",".join(str(r.get("session_id") or "") for r in results)
@@ -8061,6 +8076,7 @@ def _closed_loop_queue_worker_loop():
                              session_label=labels,
                              final_answer=unified["unified_answer"],
                              unified=unified)
+            _plan_step(5)
             rows = _closed_loop_queue_read()
             unified_text = str(unified.get("unified_answer") or "")
             _fin = _t.time()
@@ -8071,6 +8087,8 @@ def _closed_loop_queue_worker_loop():
                     x["finished_at"] = _fin
                     x["elapsed_s"] = round(_fin - float(x.get("started_at") or x.get("created") or _fin), 1)
                     x["children_done"] = len(results)
+                    if x.get("plan"):
+                        x["plan"]["step_index"] = 6
             _closed_loop_queue_write(rows)
             out = {"ok": True, "request": req, "run_id": ev.get("run_id"),
                    "plan": req.get("plan"),
