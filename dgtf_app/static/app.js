@@ -2788,7 +2788,10 @@ async function loadDgtfAgentSessions() {
       opt.dataset.kind = x.kind === 'dsh' ? 'dsh' : 'sa';
       const label = (x.title || x.last_task || x.id || '').slice(0, 54);
       const _b = x.binding && x.binding.dsh_session_id
-        ? (' · DSH ' + String(x.binding.dsh_session_id).slice(0, 12)) : '';
+        ? (' · DSH ' + String(x.binding.dsh_session_id).slice(0, 12)
+           + (x.binding.mode === 'main' ? ' · 主会话执行'
+              : (x.binding.mode === 'existing' ? ' · 已有会话执行' : ' · 独立执行')))
+        : '';
       opt.textContent = (opt.dataset.kind === 'dsh' ? '[DSH] ' : '[SA] ')
         + label + ' · ' + (x.n || 0) + ' 轮' + _b;
       if (x.id === current) opt.selected = true;
