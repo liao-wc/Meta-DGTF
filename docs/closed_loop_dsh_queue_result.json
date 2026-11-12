@@ -1,13 +1,13 @@
 {
  "ok": true,
  "request": {
-  "id": "dshq-cabb44c41128",
-  "task": "请执行只读检查并只回复：修正完成。",
+  "id": "dshq-3c360d54adcc",
+  "task": "请只读检查项目当前状态，并用两句话总结 App、Super Agent、DSH 是否正常；不要修改文件。",
   "status": "submitting",
-  "created": 1794473485.7800453
+  "created": 1794473766.1971653
  },
- "run_id": "closed-20261112_165207-783261cf",
- "answer": "修正完成",
+ "run_id": "closed-20261112_165703-859682b5",
+ "answer": "App 2.11.29 本地健康、本地自主状态正常。Super Agent 的闭环队列在 App 内无头运行，DSH 当前会话运行正常、连接可用。",
  "dsh": {
   "available": true,
   "selected": true,
@@ -15,7 +15,7 @@
   "mode": "current-dsh-session",
   "session_id": "session-e1e0aa52-f10b-4dbf-b12a-67c1ae9f4925",
   "command": "app-queue -> /api/dsh/direct",
-  "output": "修正完成",
+  "output": "App 2.11.29 本地健康、本地自主状态正常。Super Agent 的闭环队列在 App 内无头运行，DSH 当前会话运行正常、连接可用。",
   "exit_code": 0,
   "note": "由当前 DSH 活跃会话执行只读工具动作；不是子会话调度。"
  },
@@ -27,5 +27,5 @@
   "dsh_executed": true,
   "dsh_mode": "current-dsh-session"
  },
- "checked_at": 1794473527.3794575
+ "checked_at": 1794473823.6322916
 }
