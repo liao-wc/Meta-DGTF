@@ -1,0 +1,21 @@
+{
+ "ok": true,
+ "packed": "outputs\\run_20261112_052447_8600_b4323350_北师大团队用脉冲星计时阵限制宇宙黎明超大.packed.json",
+ "settled_at": "2026-11-12T08:54:07+08:00",
+ "method": "official-deepseek-price-v2026-11",
+ "model": "deepseek-chat",
+ "peak": false,
+ "window_start": "2026-11-12T05:24:00+08:00",
+ "window_end": "2026-11-12T05:27:32+08:00",
+ "tokens": {
+  "prompt": 18807,
+  "cache_hit": 3200,
+  "cache_miss": 15607,
+  "completion": 24310,
+  "total": 43117
+ },
+ "cost_cny": 0.112911,
+ "currency": "CNY",
+ "note": "按官方单价计算，不是服务商账单；账单以官方控制台为准。",
+ "settlement_file": "docs\\cost_settlements\\run_20261112_052447_8600_b4323350_北师大团队用脉冲星计时阵限制宇宙黎明超大.packed.cost.json"
+}
