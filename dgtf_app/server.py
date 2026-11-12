@@ -13222,13 +13222,17 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/super_agent/sessions":
             try:
                 from agent_console import list_sessions as _sa_list_sessions
+                from dgtf_app import session_bridge as _sb
                 _rows = []
                 for _x in _sa_list_sessions(50):
-                    _rows.append({"kind": "sa", "id": str(_x.get("id") or ""),
-                                  "title": str(_x.get("last_task") or _x.get("id") or ""),
+                    _sid = str(_x.get("id") or "")
+                    _bind = _sb.get(_sid) or {}
+                    _rows.append({"kind": "sa", "id": _sid,
+                                  "title": str(_x.get("last_task") or _sid),
                                   "n": int(_x.get("n") or 0),
                                   "updated_at": float(_x.get("updated_at") or 0),
-                                  "preview": str(_x.get("last_final") or "")[:160]})
+                                  "preview": str(_x.get("last_final") or "")[:160],
+                                  "binding": _bind or None})
                 for _c in _conv_list_cached(50):
                     _ts = float(_c.get("updated_at") or _c.get("created_at") or 0)
                     if _ts > 1e12:

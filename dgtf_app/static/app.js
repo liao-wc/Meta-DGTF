@@ -2787,8 +2787,10 @@ async function loadDgtfAgentSessions() {
       opt.value = x.id;
       opt.dataset.kind = x.kind === 'dsh' ? 'dsh' : 'sa';
       const label = (x.title || x.last_task || x.id || '').slice(0, 54);
+      const _b = x.binding && x.binding.dsh_session_id
+        ? (' · DSH ' + String(x.binding.dsh_session_id).slice(0, 12)) : '';
       opt.textContent = (opt.dataset.kind === 'dsh' ? '[DSH] ' : '[SA] ')
-        + label + ' · ' + (x.n || 0) + ' 轮';
+        + label + ' · ' + (x.n || 0) + ' 轮' + _b;
       if (x.id === current) opt.selected = true;
       sel.appendChild(opt);
     });
