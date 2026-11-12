@@ -1,12 +1,13 @@
-﻿{
-  "schema": "dgtf.big_spiral_real.v1",
+{
+  "schema": "dgtf.big_spiral_cli.v1",
   "dry": false,
-  "wall_s": 272.613,
   "result": {
     "schema": "dgtf.big_spiral_runner.v1",
-    "stop": true,
+    "stop": false,
+    "paused": true,
+    "action": "resume",
     "attempts": 1,
-    "reason": "命题收敛且回答契约完整",
+    "reason": "预算截断：恢复原路线，不换路",
     "tried": [
       {
         "attempt": 1,
@@ -15,18 +16,26 @@
         "entry": "1",
         "solve_decision": {
           "schema": "dgtf.solve_decision.v1",
-          "stop": true,
+          "stop": false,
           "solve_stop": false,
-          "converge_stop": true,
+          "converge_stop": false,
+          "paused": true,
+          "p6_no_ckpt_checkpoint": false,
+          "budget_hit": true,
+          "action": "resume",
           "checkpoint_only": false,
-          "route_end_reached": true,
+          "route_end_reached": false,
           "answer_contract_coverage": 1.0,
-          "thesis_converged": true,
+          "thesis_converged": false,
           "has_answer": true,
-          "reason": "命题收敛且回答契约完整",
-          "note": "到达路线终点不是硬停；只有解决或收敛才停"
+          "reason": "预算截断，路线尚未走完；应 resume 原路线",
+          "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
         },
-        "stop": true
+        "stop": false,
+        "paused": true,
+        "oracle_family": null,
+        "oracle_action": null,
+        "oracle_probe": {}
       }
     ],
     "final": {
@@ -36,20 +45,28 @@
       "entry": "1",
       "solve_decision": {
         "schema": "dgtf.solve_decision.v1",
-        "stop": true,
+        "stop": false,
         "solve_stop": false,
-        "converge_stop": true,
+        "converge_stop": false,
+        "paused": true,
+        "p6_no_ckpt_checkpoint": false,
+        "budget_hit": true,
+        "action": "resume",
         "checkpoint_only": false,
-        "route_end_reached": true,
+        "route_end_reached": false,
         "answer_contract_coverage": 1.0,
-        "thesis_converged": true,
+        "thesis_converged": false,
         "has_answer": true,
-        "reason": "命题收敛且回答契约完整",
-        "note": "到达路线终点不是硬停；只有解决或收敛才停"
+        "reason": "预算截断，路线尚未走完；应 resume 原路线",
+        "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
       },
-      "stop": true
+      "stop": false,
+      "paused": true,
+      "oracle_family": null,
+      "oracle_action": null,
+      "oracle_probe": {}
     }
   },
-  "source": "20261105_204306_规则如何影响创新.packed.json",
-  "note": "真实外层：第一条路线 descend 即收敛，外层在 attempt 1 停止；未继续第二条"
+  "wall_s": 212.163,
+  "note": "外层换路；checkpoint 继续；solve/converged 停止"
 }

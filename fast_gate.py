@@ -221,6 +221,33 @@ print("stability_guard ok (%d scripts + doc)" % len(heavy))
 """
 
 
+# [guard-fix 2026-11-12] App 关键源码语法判据。
+#   背景：有人改 dgtf_app/server.py 写下坏中间态（多一个 "'," ），
+#   fast_gate 全绿、没有任何检查报警，直到 App 启动失败才暴露。
+#   根因：compile 判据只编译「生产引擎」，App 源码不在其覆盖范围内。
+#   有牙自检：文件缺失 / 目标列表为空 / 语法错，三种都判红。
+_COMPILE_APP_PROBE = r"""
+import os, py_compile, sys
+files = sys.argv[1:]
+if not files:
+    print("compile_app: 目标列表为空（判据范围为空，判红）")
+    raise SystemExit(2)
+bad = []
+for f in files:
+    if not os.path.isfile(f):
+        print("compile_app: MISSING " + f)
+        bad.append(f)
+        continue
+    try:
+        py_compile.compile(f, doraise=True)
+    except Exception as exc:
+        print("compile_app: SYNTAX " + f + " -> " + str(exc))
+        bad.append(f)
+print("compile_app: %d files, %d bad" % (len(files), len(bad)))
+raise SystemExit(1 if bad else 0)
+"""
+
+
 def build_checks(engine=None) -> list:
     """返回 [(name, cmd)]。engine=None ⇒ compile/audit70 用会判红的占位命令。"""
     checks = [
@@ -228,6 +255,17 @@ def build_checks(engine=None) -> list:
         ("engine_discovery", [sys.executable, "-c", _DISCOVERY_PROBE]),
         # 与 App find_engine() 对齐：函数对象同一性 + 选中文件相等
         ("engine_alignment", [sys.executable, "-c", _ALIGN_PROBE]),
+        # [guard-fix 2026-11-12] App 关键源码语法。这三个文件不在引擎发现范围内，
+        #   写坏了以前没有任何门会红 —— 必须单独编译。
+        ("compile_app", [sys.executable, "-c", _COMPILE_APP_PROBE]
+         + [str(ROOT / p) for p in
+            ("dgtf_app/server.py", "dgtf_app/engine_runner.py", "dgtf_app/v2_online.py")]),
+        # [guard-fix 2026-11-12] 完整性记录必须仍描述当前文件。
+        #   背景：docs/file_integrity_latest.json 曾停在 09:18、记 size=735152，
+        #   而磁盘上早已是 735701 —— 看记录会误以为「检查过了」。
+        #   红了的修法就一句：python scripts/file_integrity_check.py
+        ("file_integrity_fresh", [sys.executable,
+         str(ROOT / "scripts" / "file_integrity_check.py"), "--check-fresh"]),
     ]
     if engine is not None:
         checks.append(("compile", [sys.executable, "-c",

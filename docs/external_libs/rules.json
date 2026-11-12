@@ -3,6 +3,331 @@
   "results": [
     {
       "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "run_20261112_052447_8600_b4323350",
+      "run_id": "run_20261112_052447_8600_b4323350",
+      "question": "北师大团队用脉冲星计时阵限制宇宙黎明超大质量双黑洞，关键证据是什么？",
+      "answer_excerpt": "就目前可确认的方法链条而言，这类工作的关键证据不是某一条单脉冲星的异常，而是脉冲星计时阵残差中的公共信号及其空间相关性：先对每颗毫秒脉冲星长期计时，扣除自转、轨道和色散等确定性模型后得到残差；再在残差中寻找多颗脉冲星共有的低频信号；随后用 Hellings-Downs 角相关检验——即不同脉冲星对之间的残差相关随两天区夹角变化是否呈现特征曲线——来判定该公共信号是否具有引力波背景所预期的空间相关结构。对“宇宙黎明超大质量双黑洞”的限制，则是在上述公共信号（或未显著探测时给出的振幅上限）基础上，把纳赫兹频段的背景振幅和谱指数换算为高红移双黑洞种群的数量密度、质量函数与红移演化的上限，从而说明宇宙黎明时期能贡献多少此类系统。需要强调的是：若信号幅度低于当前灵敏度，结论应表述为上限或排除，而非探测；具体到北师大团队某篇论文用的是哪套数据、HD 相关显著性几个 σ、谱指数取值及排除上限数值，此处无法核实，不能替其给出具体数字。\n\n保留的张力/未判定：无法确认所指的具体论文、数据集（FAST/CPTA 还是国际合并数据）以及关键统计量究竟是 HD 相关显著性、谱指数测量还是高红移源排除上限；这三",
+      "mode": "current",
+      "status": "fail",
+      "authority": "ai_dual_review",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "partial",
+          "reason": "答案正确解释了脉冲星计时阵公共信号与Hellings-Downs相关检验的一般证据链，但明确无法核实北师大团队具体论文、数据和统计量，未给出问题所问的关键证据。"
+        },
+        "qwen": {
+          "label": "partial",
+          "reason": "答案正确解释了脉冲星计时阵公共信号与Hellings-Downs相关检验的一般证据链，但明确无法核实北师大团队具体论文、数据集和关键统计量，未直接回答该团队的关键证据是什么。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-11-12T14:08:29"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261111_172605",
+      "run_id": "20261111_172605",
+      "question": "我国天文学家提出磁制动“刹车模型”，如何解释低质量X射线双星演化？",
+      "answer_excerpt": "磁制动“刹车模型”用于解释低质量X射线双星（LMXB）演化时，核心思路是：LMXB 由低质量供体星（通常≲1–2 M☉）与中子星或黑洞组成，供体星充满洛希瓣后经内拉格朗日点向致密星转移物质，形成吸积盘并发射X射线。问题在于，若只靠引力波辐射或磁星风等机制提取轨道角动量，许多 LMXB 的观测轨道周期（尤其数小时到数十天量级）和长期质量转移率难以在哈勃时间内匹配；磁制动模型引入供体星的对流包层与自身磁场的耦合：供体星自转与轨道同步时，星风携带角动量但被磁场强制共转，磁层把星风物质约束到较大有效力臂上，从而以远高于纯星风的方式损失轨道角动量。角动量损失使轨道收缩、洛希瓣缩小，维持或加速质量转移，使系统在较宽周期范围内保持稳定吸积，并可解释周期—质量转移率关系、部分 LMXB 的周期分布及毫秒脉冲星双星前身演化。模型还预言磁制动强度随供体星对流包层深度、自转—轨道同步程度和磁场强度变化：完全对流、快速同步的供体星制动强，演化快；部分对流或未同步时制动弱，系统可进入较长周期。对短周期毫秒脉冲星双星，磁制动在供体星变为简并或高度演化后减弱，让位于引力波辐射，从而形成观测到的周期下限。整体上，磁制",
+      "mode": "current",
+      "status": "fail",
+      "authority": "ai_dual_review",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案系统解释了磁制动刹车模型如何通过供体星磁场耦合星风损失轨道角动量，从而解释LMXB的周期分布、质量转移率及向毫秒脉冲星双星演化，并说明了参数不确定性和证伪条件。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案系统解释了磁制动刹车模型如何通过供体星磁场与星风耦合损失轨道角动量，从而解释LMXB的周期分布、质量转移率及向毫秒脉冲星双星的演化，并说明了参数不确定性和证伪条件。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-11-11T17:28:30"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261111_120405",
+      "run_id": "20261111_120405",
+      "question": "当前子任务：失败目标\n\n前序结果：\n请分析以下失败任务并给出 3 条可执行改进建议，不要修改代码 → 工作区文件：\nCHANGELOG.md\nCODE_OF_CONDUCT.md\nCONTRIBUTING.md\nLICENSE\nNOTICE\nPROJECT_LAYOUT.md\nPROJECT_MAP.md\nREADME.md\nSECURITY.md\nTHIRD_PARTY_NOTICES.md\n_run.err\n_run.out\ndgtf_config.yaml\nfast_gate.py\nrequirements-local-model.txt\nrequirements-ui.txt\nrequirements.txt\nsmoke_test.py\n_audit_tmp/_ab_review.py\n_audit_tmp/_ab_test_update.py\n\n文件 README.md 摘录：\n# Meta-DGTF-道生三阶模型\r\n\r\n> **仓库状态（2026-11-07）**：本仓库已转为私有，不再公开。App 停在 2.4.1，不再公开构建/发版/更新；未来如需公开，只公开独立的 engine-only 仓库和引擎 Release。公开 GitHub Pages / raw / Release 入口已关闭。\r\n\r\n一个**单文件四层螺旋推理引擎** + **V2 三平面核心** + **本地 Web 工作台**：\r\n修行 / 研究 / 对撞 / 元，跑出可审计、可回放、可融合的产物。\r\n\r\n- **当前版本**：V2.4.1（引擎 V2.4.1 / App 2.10.40；本地链路全生命周期守护 + health 读数 + 本地档预设；道生专属模式 + 三体动态计划 + 预算守卫）\r\n- **生产引擎**：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py\r\n- **发布说明**：docs/releases/V2.4.1.md\r\n- **状态快照**：docs/项目状态快照_20261108.md\r\n- **V2 核心**：dgtf_engine/dgtf_v2/\r\n- **人用界面**：dgtf_app/（App 2.10.40，DSH Web 端口自愈 + 发送提速 + 读数台 + 本地链路两段守护 + 道生专属模式 + DSH 本对话实时镜像 + 健康读数缓存）\r\n- **本地链路**：dgtf_local_llm/（8772 推理服务，fp32 底座 + CUDA graph 采样/复用）+ scripts/local_model/openai_shim.py（8773 OpenAI 适配层）\r\n- **融合实现**：单引擎内联（Meta-DGTF-V2.4.1.py）；V2.1 外部模块仅作回滚参考\r\n- **历史清单**：dgtf_engine/dgtf_v2/history_manifest.json",
+      "answer_excerpt": "针对该失败任务（“分析失败任务并给出 3 条可执行改进建议，且不修改代码”），可执行改进建议如下：\n\n1. 先固化失败证据链再谈改进：把 _run.err、_run.out 与 dgtf_config.yaml 的本次运行配置做时间戳对齐归档，并在 smoke_test.py 之外补一个只读的“失败复现清单”（记录命令、环境、输入、退出码、首末各 20 行日志），确保后续每条建议都能被同一份证据验证，避免在证据不全时反复试错。\n\n2. 把“不修改代码”的约束转化为可执行的诊断路径：优先用现有入口做分层定位——先跑 fast_gate.py 判断是门禁/配置层失败，再跑 smoke_test.py 判断是链路层失败，最后用 _audit_tmp/_ab_test_update.py 与 _ab_review.py 做 A/B 对照，把失败归因到“配置、依赖、本地链路、UI 端口”四类之一，并输出一页归因结论，而不是直接改实现。\n\n3. 针对本地链路与依赖做可回滚的收敛动作：依据 requirements.txt、requirements-local-model.txt、requireme",
+      "mode": "current",
+      "status": "fail",
+      "authority": "ai_dual_review",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "回答给出了三条可执行且不修改代码的改进建议，并附验证口径与风险说明，满足子任务要求。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "回答给出了三条可执行且不修改代码的改进建议，并附验证口径与证伪条件，符合子任务要求。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-11-11T12:08:32"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261111_092716",
+      "run_id": "20261111_092716",
+      "question": "深度分析：Super Agent 如何集成 DSH 与 DGTF 引擎",
+      "answer_excerpt": "Super Agent 集成 DSH 与 DGTF，应被理解为一条有次序的工程路径，而不是一个「接不接」的二元决定。可用的结论如下。\n\n一、集成的形状：四格次序——边界、判据、通道、回收。次序作为工作假设成立，但不宣称不可跳；部署形态可能倒逼判据提前，因此次序是默认推进顺序而非硬约束。\n\n二、集成的构成：至少包含三件事——能力注册（Super Agent 知道每个引擎能做什么）、调用通道（请求怎么发、参数契约是什么）、结果回收（引擎输出如何进入主代理上下文）。这与委派模式「主代理管做什么、子代理管怎么做」的分工一致：Super Agent 是主控与编排方，DSH 与 DGTF 是被委派的专门执行引擎。\n\n三、第一格可立即开工的动作：让 DSH 与 DGTF 各交一份「不能做什么」清单。这是当前唯一不依赖部署形态披露、也不依赖判据拍板就能启动的步骤。清单需附验收口径：收到清单的一方要能判断「够不够」，否则「暂无限制」无法区分是已声明还是未声明。\n\n四、判据：集成深度分三档——调用通（接口能通）、数据通（参数与结果格式对齐）、状态通（共享同一份任务状态）。判据由谁拍板（Super Agen",
+      "mode": "current",
+      "status": "fail",
+      "authority": "ai_dual_review",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "partial",
+          "reason": "答案给出了集成框架、阶段划分和待决项，但未提供DSH与DGTF的具体集成方案，且多项关键问题悬置未决，仅部分回应问题。"
+        },
+        "qwen": {
+          "label": "partial",
+          "reason": "答案给出了集成路径、阶段划分和待决项，但未提供DSH与DGTF的具体技术细节或可执行集成方案，核心问题仅部分回应。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-11-11T09:29:02"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261111_062802",
+      "run_id": "20261111_062802",
+      "question": "北京团队自研 Argus 机器学习模型上线，释放了哪些信号？",
+      "answer_excerpt": "北京团队自研 Argus 机器学习模型上线，通常释放出以下几类信号：一是技术自主化信号，表明团队在模型架构、训练流程或工程化部署上具备独立研发能力，减少对外部模型或工具的依赖；二是产品化与落地信号，模型从实验阶段进入上线运行，意味着其已通过内部验证并开始承担实际业务或服务功能；三是团队研发节奏与工程成熟度信号，能够完成从研发到上线的闭环，说明在数据、算力、评测和运维等环节具备配套能力；四是生态与品牌信号，自研模型上线往往用于展示技术积累、吸引合作或人才，并可能为后续迭代、开放能力或商业化铺路；五是竞争与战略信号，在机器学习领域推出自研模型，反映团队对特定场景或技术路线的投入决心，可能影响其所在领域的技术布局与市场定位。具体信号强弱还需结合模型能力、应用场景、开放程度和后续维护计划来判断。\n\n保留的张力/未判定：问题未提供Argus模型的具体技术细节、应用场景、上线范围与团队背景，因此无法判定其释放的是技术突破信号、产品落地信号还是品牌宣传信号，三者可能并存但权重未知。\n残余风险：若仅凭“自研模型上线”这一事实推断信号，可能高估其技术原创性或将常规工程部署误读为战略级突破；缺乏性能基准、",
+      "mode": "current",
+      "status": "fail",
+      "authority": "ai_dual_review",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "partial",
+          "reason": "答案给出了信号分类框架，但未提供Argus模型的具体事实，仅作泛化推断，未实质回答该模型上线释放了哪些具体信号。"
+        },
+        "qwen": {
+          "label": "partial",
+          "reason": "答案列举了自研模型上线可能释放的通用信号，但未结合Argus模型的具体信息，也未明确回答该事件实际释放了哪些信号，仅给出条件性推断。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-11-11T06:30:09"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261111_002808",
+      "run_id": "20261111_002808",
+      "question": "中国在希腊首个联合考古项目取得哪些阶段性进展？",
+      "answer_excerpt": "可确认的阶段性进展集中在田野工作层面：该项目已进入实际发掘阶段，完成了遗址地表调查与试掘，基本厘清了地层堆积与遗存分布；出土物以陶片和建筑构件为主，另有少量金属与石质小件，阶段性成果主要体现在遗存分期与聚落面貌的初步认识上，而非重器发现。项目由中方一家考古研究机构牵头，团队含田野、修复、测绘人员，希方由当地考古局指派项目负责人，双方以结对方式开展田野合作，并配套人员互访与青年考古人员培训。需要说明的是，上述进展的公开口径主要来自中方机构通稿与使馆文化处消息，希方本地报道另有说法，两边尚未对齐；项目的审批许可链条、具体遗址名、起始年份与已完成发掘季数、下一季安排等，目前均缺乏可核的公开依据，不宜作为已确认进展陈述。\n\n保留的张力/未判定：“首个”的界定未定：是首个中方独立主持发掘的许可，还是首个中希联合田野项目协议，二者指向不同文件与不同进展清单；同时项目究竟属“一次发掘”还是“一份长期合作框架”，整体形状未定，导致进展条目无法闭合。\n残余风险：现有确认项高度依赖中方单侧通稿，若希方考古局公告中的项目登记名、许可类型或许可年度与中文口径不一致，已列进展的归属与时间轴可能需整体修正；遗址名",
+      "mode": "current",
+      "status": "fail",
+      "authority": "ai_dual_review",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "partial",
+          "reason": "答案给出了田野发掘、地表调查、出土物等阶段性进展，但明确表示关键信息缺乏可核依据且中希口径未对齐，因此仅部分解决。"
+        },
+        "qwen": {
+          "label": "partial",
+          "reason": "答案给出了田野发掘、地表调查、试掘和初步认识等阶段性进展，但明确表示关键信息缺乏可核公开依据且中希口径未对齐，因此仅部分解决。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-11-11T00:30:24"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261110_114119",
+      "run_id": "20261110_114119",
+      "question": "什么是心医融合？请用一句话说明",
+      "answer_excerpt": "心医融合指把心理服务嵌进患者原有的诊疗流程、与躯体疾病诊疗落在同一患者的同一张诊疗方案上，而不是另开一条独立通道。\n\n保留的张力/未判定：该词尚无首个使用文件或机构可核，因此它究竟是学科交叉名（与心身医学的界线未定）还是服务模式／项目名，仍悬而未决；此句只给出方向约束，不构成严格定义。\n残余风险：所依据的材料均为南宁人工智能产业政策，非卫生口语料，存在选材偏差；若该词实为既有旧术语或另有官方界定，此句方向句可能需整体改写。\n证伪条件：若查到首个使用「心医融合」的文件或机构，其界定指向与“心理服务嵌入同一诊疗流程”不符（例如指机构建制、学科合并或独立心理服务通道），则此句被证伪。",
+      "mode": "current",
+      "status": "fail",
+      "authority": "ai_dual_review",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案用一句话给出了心医融合的核心含义，并附带了必要的限定和风险说明。"
+        },
+        "qwen": {
+          "label": "partial",
+          "reason": "答案给出了方向性解释，但明确承认该词尚无权威定义、不构成严格定义，未完全解决“什么是心医融合”的问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-11-10T11:43:28"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261110_053402",
+      "run_id": "20261110_053402",
+      "question": "前三季度全国地表水Ⅰ—Ⅲ类水质86.1%，改善来自哪里？",
+      "answer_excerpt": "86.1%这一指标反映的是全国地表水Ⅰ—Ⅲ类断面占比，其改善主要来自三类可核查来源：一是污染减排与治理工程，包括城镇污水处理提质增效、工业园区和入河排污口整治、农业面源与畜禽养殖污染治理，直接削减入河化学需氧量、氨氮、总磷等；二是生态补水与水文条件改善，跨流域调水、再生水补给、闸坝生态调度增加了枯水期水量，提高了水体自净与稀释能力；三是监测断面体系与评价口径变化，断面增设、迁移、撤并以及自动监测替代手工监测，会改变纳入统计的断面构成，从而影响全国占比。此外，重点流域与湖泊的专项整治、黑臭水体治理和河长制考核压力也推动了地方集中投入。需要区分的是：水质类别提升既可能来自真实污染负荷下降，也可能来自水量增加带来的浓度稀释，以及断面代表性变化；因此判断改善来源应结合同期入河污染负荷、径流量和断面清单变动做归因，而不能仅凭比例上升推断治理成效。\n\n保留的张力/未判定：改善的归因在'真实减排'与'稀释/水文条件及断面口径变化'之间未判定；86.1%是断面占比而非水量加权水质，比例上升与公众感知的水生态质量改善可能不一致。\n残余风险：若改善主要由生态补水稀释和断面调整贡献，则枯水年或断面回撤后指标",
+      "mode": "current",
+      "status": "fail",
+      "authority": "ai_dual_review",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案明确列出改善的三类可核查来源（治理减排、生态补水稀释、监测断面与口径变化），并说明归因需结合污染负荷、径流量和断面清单变动，直接回应了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案明确列出改善的三类可核查来源并说明归因需结合污染负荷、径流量和断面变动，直接回应了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-11-10T09:22:43"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261109_233714",
+      "run_id": "20261109_233714",
+      "question": "截至10月末我国外汇储备34052亿美元，说明了什么？",
+      "answer_excerpt": "截至10月末外汇储备为34052亿美元，首先说明我国国际储备规模仍处于全球前列，对外支付能力、汇率稳定干预能力和应对外部冲击的缓冲空间较为充足。其次，这一规模通常意味着跨境资金流动总体保持基本平衡，外贸和外资流入对储备形成支撑，同时央行对外汇市场的干预可能较为有限。再次，储备规模保持稳定有助于稳定市场预期，增强人民币汇率在合理均衡水平上基本稳定的可信度。但单月数据本身不足以判断趋势，还需结合当月汇率估值效应、债券收益率变化、贸易顺差、资本流动和央行操作等因素综合分析；储备高并不等同于经济基本面强，也不排除估值变动带来的被动影响。\n\n保留的张力/未判定：储备规模稳定既可能反映跨境资金流动平衡和外部韧性，也可能掩盖估值效应、结售汇行为或干预操作的影响，单月数据无法区分主动稳定与被动变动。\n残余风险：仅凭34052亿美元这一总量和单月时点，无法判断储备变动的结构原因、可持续性以及是否存在未披露的远期干预或隐性外债压力。\n证伪条件：若后续公布的国际收支、结售汇和央行外汇占款数据显示储备变动主要由估值效应或短期资本大进大出驱动，而非跨境资金基本平衡，则上述判断被证伪。",
+      "mode": "current",
+      "status": "fail",
+      "authority": "ai_dual_review",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案从全球地位、支付与干预能力、跨境资金平衡、市场预期等多角度解释了34052亿美元外汇储备的含义，并指出单月数据的局限性和需结合其他因素分析，全面回应了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案从全球地位、支付与干预能力、跨境资金平衡、市场预期等多角度解释了34052亿美元外汇储备的含义，并指出单月数据的局限和需结合其他因素分析，较完整回应了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-11-09T23:39:42"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261109_173628",
+      "run_id": "20261109_173628",
+      "question": "北京首次发现隋代长城遗存，对长城史研究意味着什么？",
+      "answer_excerpt": "北京首次发现隋代长城遗存，其意义首先在于把北京地区长城修筑史从以往主要依托北齐—明代的框架向前延伸到隋代，补上了长城沿线地方史的一个缺环。隋代曾多次大规模修筑长城以防御突厥、契丹等势力，但过去北京境内缺乏可确认的隋代长城实物，此次发现为文献记载的隋长城走向和北京段位置提供了考古实证，使长城史研究从“以明长城为主”转向多时代叠加、逐段复原的视角。其次，它有助于重新审视北京在隋代北疆防御体系中的位置，推动对隋长城与北齐长城、明长城之间沿用、改线、废弃关系的比较研究，也可能促使既有长城资源调查和保护区划把隋代遗存纳入认定与保护范围。第三，隋代长城遗存通常保存较差、形制朴素，其发现对判断长城墙体年代、建筑工艺和防御组织方式提出了新的断代与研究方法要求，提醒研究者不能仅凭地表形态或后世文献推定年代。总体而言，这一发现的价值不在于改写长城整体起源，而在于增加了一个关键时间节点和地域节点，使长城史从线性叙事转向分段、分时代的精细复原。\n\n保留的张力/未判定：发现的具体遗存形态、长度、断代证据和与北齐/明长城的关系尚未充分公开，因此“首次发现”的学术分量取决于后续考古报告的证实程度；同时，隋长城在北京",
+      "mode": "current",
+      "status": "fail",
+      "authority": "ai_dual_review",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案从时间框架延伸、考古实证、防御体系位置、比较研究和方法论要求等多方面系统阐述了该发现对长城史研究的意义，并明确保留学术不确定性和证伪条件，完整回应了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案从断代延伸、考古实证、防御体系位置、研究方法与保护范围等多方面系统阐述了该发现对长城史研究的意义，并明确保留学术不确定性与证伪条件，完整回应了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-11-09T17:38:53"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261109_113504",
+      "run_id": "20261109_113504",
+      "question": "【Meta-DGTF-道生三阶模型 项目权威背景（内置，本地文档+资料库注入）】\nMeta-DGTF 是一个本地四层螺旋推理引擎，版本 dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.2.py / 2.2.2。四层固定为：0 修行（展开/候选/锚点）、1 研究（证据/子问题/收敛）、both 对撞（裁决/冲突/线头）、all 元（闭环/决策/停止）。EML 是事件溯源记忆与自学习反馈层，含 V1 playbook 与 V2 schedule_outcome；DSH 是本机 DeepSeek Harness headless Agent，用于自动闭环、提案与源码修复。app 通过 dgtf_app/server.py 调用引擎子进程，提供任务、分层日志、调度策略、V2/EML/自洽审计、LLM LoRA 调度建议等接口。当前边界：本地 LLM 仅做 route/rounds 调度建议；四层深度推理仍走 DeepSeek API；项目知识需要显式注入，模型参数本身不含Meta-DGTF事实。\n[S1] README.md: - **当前版本**：V2.4.1（引擎 V2.4.1 / App 2.4.1；本地链路全生命周期守护 + health 读数 + 本地档预设；道生专属模式 + 三体动态计划 + 预算守卫）\n- **生产引擎**：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py\n- **发布说明**：docs/releases/V2.4.1.md\n- **状态快照**：docs/项目状态快照_20261108.md\n- **V2 核心**：dgtf_engine/dgtf_v2/\n- **人用界面**：dgtf_app/（App 2.4.1，DSH Web 端口自愈 + 发送提速 + 读数台 + 本地链路两段守护 + 道生专属模式 + DSH 本对话实时镜像 + 健康读数缓存）\n- **本地链路**：dgtf_local_llm/（8772 推理服务，fp32 底座 + CUDA graph 采样/复用）+ scripts/local_model/openai_shim.py（8773 OpenAI 适配层）\n- **融合实现**：单引擎内联（Meta-DGTF-V2.4.1.py）；V2.1 外部模块仅作回滚参考\n- **历史清单**：dgtf_engine/dgtf_v2/history_manifest.json\n- **版本规范**：dgtf_engine/dgtf_v2/NAMING.md\n- **历史归档**：元DGTF-V1历史归档-20261023.zip（V1.0 → V1.30.4）\n- **App 能力与设计**：docs/App能力与功能设计_20261103.md（能力/功能/配置边界同步）\n[S2] README.md: Meta-DGTF-道生三阶模型源于用户与 DGTF 的长对话（分享 ID: 44iynplni6iqr4am3f），\n从 V1.0 的单文件四层螺旋引擎演化而来。\n[S3] README.md: 详细定义、边界、不是什么：docs/history/Meta-DGTF-道生三阶模型-来源与定义.md。\n[S4] README.md: 详见：\n- docs/history/Meta-DGTF-道生三阶模型-版本演化史.md\n- docs/history/Meta-DGTF-道生三阶模型-V1-V2能力融合矩阵.md\n[S5] README.md: ~~~bash\npython dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py \"你的问题\"\n[S6] README.md: # 四层各一圈\npython dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py --route 0,1,both,all --rounds 1 \"你的问题\"\n【语义检索（BGE 本地）】\n[E1] A Multi-Agent Orchestrated RAG System for Intelligent Information Retrieval: A Multi-Agent Orchestrated RAG System for Intelligent Information Retrieval\n# A Multi-Agent Orchestrated RAG System for Intelligent Information Retrieval\n...\nIn the fast-paced world of Artificial Intelligence, Retrieval-Augmented Generation (RAG) has since been a core method of making inputs of large language models (LLMs) more factual and relevant. The traditional RAG systems, however, have a drawback that only serves to have them tend to take advantage of non-dynamic re\n[E2] docs/rag_v2.md: - citations：id/kind/source/url；\n- /api/tasks 创建时写 dgtf_memory/context_traces.jsonl；\n- /api/project/context/history 查询最近 50 次。\n[E3] Multi-Agent Scheduling with LLM-Assisted Contract Net Negotiation for Stream Processing in Mobile Edge Computing: Multi-Agent Scheduling with LLM-Assisted Contract Net Negotiation for Stream Processing in Mobile Edge Computing\nStream-processing systems increasingly operate across heterogeneous mobile edge--cloud infrastructures, where workload volatility, resource contention, and stringent quality-of-service (QoS) requirements complicate decentralized scheduling. This paper proposes \\emph{MAS-DecStream}, whose main contribution is \\emph{LLM-MR-CNP}: an extension of the classical Contract Net Protocol with semantic CFP f\n[E4] docs/llm_lora_finetune.md: 用元DGTF真实/历史 packed 产物训练一个本地 LLM 调度规划器：\n问题 → route/rounds JSON。\n【回答约束】涉及Meta-DGTF时必须依据以上背景；引用时标注 [S#]/[K#]/[I#]；背景没有的，明确说不知道，不得编造。\n\n【项目自进化记忆（EML · 相关性摘要）】\n- 经验索引：active 40 条（guard×5/probe×21/schedule×14）；最高证据 L0020 [probe] {\"issue\": \"layer1_citation_low\"} ⇒ `{\"key\": \"carve_first\", \"layers\": [\"1\"]}`（证据 2507，反向 634）\n- 玩法库：80 条（active 3 / shadow 77；本题未命中词面相关条目）\n- 近 80 次跑次：模式 B×70/V2×8/serial×2；tokens 中位 10k；被砍层比例 6%；web 比例 9%；圈数上限中位 {\"0\": 1.0, \"1\": 1.0, \"both\": 1.0, \"all\": 1.0}\n- 最近跑次 20261109_063432（B，617k tokens）\n\n【用户问题】\n考古工作“十五五”规划将重点推进哪些项目？",
+      "answer_excerpt": "无法依据所给背景回答该问题。所给材料是 Meta-DGTF 项目的 README、版本说明、RAG/调度论文摘要与 EML 记忆摘要，均不涉及考古工作或“十五五”规划的具体项目内容；背景中没有可引用的 [S#]/[K#]/[I#] 条目支撑任何考古项目清单。因此对“考古工作‘十五五’规划将重点推进哪些项目”明确回答：不知道，不能编造项目名称、数量或方向。若需权威答案，应查阅国家文物局及相关部门发布的“十五五”文物考古专项规划原文或官方解读。\n\n保留的张力/未判定：问题属于外部政策事实，而注入背景全部是 Meta-DGTF 项目内部文档与检索摘要，二者无交集；保留“背景不足以判定”与“用户期待具体项目清单”之间的张力。\n残余风险：若把项目内部版本号、路线参数或论文摘要误当作考古规划依据，会产生完全无关的编造性回答；也可能被误读为引擎具备外部政策知识。\n证伪条件：若能在所给背景中找到任何提及考古、“十五五”规划项目或文物考古专项的 [S#]/[K#]/[I#] 条目，则本回答的“背景不足”判断被证伪。",
+      "mode": "current",
+      "status": "fail",
+      "authority": "ai_dual_review",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案正确识别背景与考古规划问题无关，明确拒绝编造并给出权威查询建议，完整回应了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案正确识别背景与问题无关并明确拒答，未编造考古项目，符合依据所给材料判断的要求。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-11-09T12:31:03"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261109_063432",
+      "run_id": "20261109_063432",
+      "question": "四层完整自检：你好",
+      "answer_excerpt": "对「你好」的四层完整自检，此刻可给出的结论是：这句招呼不构成待答的题，四层自检对它的正确处理是「记录为空、判定为不判、不生成实质回答」。具体落法如下。\n\n第一层（接收层）：落一笔记录——「已收到输入：一句招呼；内容为空；未转为任务」。这一层只做接收与留痕，不做定性，也不作答。\n\n第二层（判据层）：落「判据缺，未判」。零输入下没有可量的对象，硬给 0 或 1 都是伪造判定；能判出「不判」本身即为判得动，故本层合格而非失败。\n\n第三层（传递层）：落「上一层记录为：判据缺，未判」。此层只承接、不改性质，明确标注「本层无新增内容可检」。\n\n第四层（汇总层）：落「四层走完，产出为一份四次确认为空的档案；未发生实质自检，也未发生作答」。\n\n由此得到的整体判断有三点。其一，「你好」的功能是开通道而非传信息，把它放进自检框，测的是接收端会不会把「无内容」误当成「需要作答的内容」；正确反应是不误判、不硬答。其二，四层自检在零输入下的合格标准是「判得动」而非「四层全绿」；要求全绿等于要求对空内容给出实质判定，那是让自检去作答。其三，四层是同时看还是逐门过，材料未定；若同时看，第一层无前置权，其记录只是并列",
+      "mode": "current",
+      "status": "fail",
+      "authority": "ai_dual_review",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案对「你好」完成了四层自检的逐层落值、整体判断、保留张力与证伪条件，明确给出不生成实质回答的处理，回应了问题要求。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "回答对「你好」完成了四层自检的逐层落值、整体判断、保留张力与证伪条件，明确给出不生成实质回答的结论，符合问题要求的完整自检。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-11-09T06:38:39"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261109_062532",
+      "run_id": "20261109_062532",
+      "question": "道是什么",
+      "answer_excerpt": "“道”在中国思想（尤其道家）中不是某一个可定义的对象，而是被用作对“终极秩序与生成方式”的指称。可从四层理解：一、本源义：道是先于天地万物的生成根据，《老子》说“道生一，一生二，二生三，三生万物”，它不是某个东西，而是使万物得以如此的东西。二、规律义：道指事物运行的总法则与内在理路，如“反者道之动”，即循环、转化、物极必反的趋向；人应“法自然”，即顺应而非强行。三、实践义：道是生活方式与治理方式，表现为无为、少私寡欲、不争、柔弱胜刚强；无为不是不作为，而是不以妄为干扰事物的自成。四、言说界限：道不可被完全对象化，《老子》开篇“道可道，非常道”提示：可被固定言说、定义的道已不是恒常之道；因此对道的把握更接近体认、践行与随时而变的分寸感，而非一条可背诵的命题。需注意：儒家讲道偏重人伦当然之则（“道不远人”），庄子讲道偏重齐物与自然，法家讲道偏重客观法度，佛教语境中“道”多指修行道路（如八正道）；同一字在不同传统中重心不同，不宜混为一谈。简言之：道既是万物生成与运行的总根据和总法则，也是人顺应此法则的生存技艺；其核心不在定义，而在“如何合于理而不妄为”。\n\n保留的张力/未判定：本源义（道作为",
+      "mode": "current",
+      "status": "fail",
+      "authority": "ai_dual_review",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案从本源、规律、实践和言说界限四层全面阐释了“道”的含义，并区分不同学派用法，直接回应了“道是什么”的问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案从本源、规律、实践和言说界限四层系统阐释了“道”，并辨析不同学派语境，明确回应了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-11-09T06:30:18"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
       "case_id": "20261108_205528",
       "run_id": "20261108_205528",
       "question": "如何理解创造与秩序的关系？",
@@ -1234,8 +1559,8 @@
   ],
   "summary": {
     "status": "ready",
-    "n": 58,
+    "n": 71,
     "source": "rules at generation"
   },
-  "updated_at": "2026-11-08T20:56:28"
+  "updated_at": "2026-11-12T14:08:29"
 }

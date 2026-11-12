@@ -185,6 +185,19 @@ _KEY_CN: dict[str, str] = {
     "autotune.out": "自调优：建议落盘路径（空=仓库根 dgtf_autotune.json）",
     "autotune.quality_tau": "自调优：层集取舍容差 τ（同质量内取成本最低 = 帕累托膝盖）",
     # ── actions 动作开关 ──
+    # ★ [app 同步] 再补录 10 个 V2.4.1 新增参数：修复阶段 thinking 档 3 个、
+    #   early_solve 闸门、分层局部策略 4 个、遍历策略、V2 执行平面。
+    #   它们之前没补表 ⇒ `label_for` 回落成裸键，界面上看不出是什么。
+    "api.thinking.stages.contract_repair": "思考档 · contract_repair —— enabled/disabled；只控修复调用的 thinking 档，修复逻辑始终执行",
+    "api.thinking.stages.contract_repair2": "思考档 · contract_repair2 —— 第二遍契约修复的 thinking 档",
+    "api.thinking.stages.thesis_repair": "思考档 · thesis_repair —— 论点重写的 thinking 档",
+    "actions.early_solve.enabled": "逐层 early solve 闸门 —— 提前求解；关掉就等全层跑完",
+    "actions.layer_policies.0": "修行层局部策略 —— ascend/descend/dialectic；缺省回退全局",
+    "actions.layer_policies.1": "研究层局部策略 —— ascend/descend/dialectic；缺省回退全局",
+    "actions.layer_policies.all": "元层局部策略 —— ascend/descend/dialectic；缺省回退全局",
+    "actions.layer_policies.both": "对撞层局部策略 —— ascend/descend/dialectic；缺省回退全局",
+    "actions.traversal_policy": "四层遍历策略 —— dialectic=全四层 / ascend / descend",
+    "scheduler.v2.execution_plane": "V2 执行平面 —— on=V2 拥有 run/order/rounds/stop",
     "actions.assess_decidability": "全局可判定性评估",
     "actions.decidability_source": "可判定性来源",
     "actions.decompose_question": "子问题分解",

@@ -1,42 +1,54 @@
 {
  "schema": "dgtf.acceptance.v1",
- "ts": 1794139660.8102417,
- "iso": "2026-11-08T20:07:40",
+ "ts": 1794449940.9230793,
+ "iso": "2026-11-12T10:19:00",
  "with_service": false,
  "skip_service": true,
  "require_all": false,
  "passed": 19,
- "skipped": 7,
- "failed": 3,
+ "skipped": 8,
+ "failed": 4,
  "steps": [
   {
    "name": "fast_gate",
    "status": "FAIL",
-   "sec": 38.8,
-   "reason": "exit=1：FAST GATE PASS 28 / FAIL 1"
+   "sec": 21.1,
+   "reason": "exit=1：FAST GATE PASS 28 / FAIL 3"
+  },
+  {
+   "name": "guard_fix_selftest",
+   "status": "PASS",
+   "sec": 1.2,
+   "reason": ""
+  },
+  {
+   "name": "fresh_selftest",
+   "status": "PASS",
+   "sec": 1.2,
+   "reason": ""
   },
   {
    "name": "v2_tests",
-   "status": "PASS",
-   "sec": 266.9,
-   "reason": ""
+   "status": "FAIL",
+   "sec": 251.5,
+   "reason": "exit=1：V2 TESTS FAILED: 2 / 79"
   },
   {
    "name": "replay_guard",
    "status": "FAIL",
-   "sec": 3.3,
-   "reason": "exit=1：REPLAY GUARD FAILED: ['gaps_cleared >= 15', 'official_now >= 110']"
+   "sec": 1.7,
+   "reason": "exit=1：REPLAY GUARD FAILED: ['answered_now >= 80', 'gaps_cleared >= 15', 'official_now >= 110']"
   },
   {
    "name": "process_gate_guard",
    "status": "FAIL",
-   "sec": 2.5,
+   "sec": 1.4,
    "reason": "exit=1：PROCESS GATE GUARD FAILED: ['audit unrepaired == 0', 'standard_all ratio >= 0.75']"
   },
   {
    "name": "app_plan_matrix",
    "status": "PASS",
-   "sec": 0.6,
+   "sec": 0.5,
    "reason": ""
   },
   {
@@ -48,13 +60,13 @@
   {
    "name": "compare_eval_selftest",
    "status": "PASS",
-   "sec": 0.8,
+   "sec": 0.9,
    "reason": ""
   },
   {
    "name": "train_guard",
    "status": "PASS",
-   "sec": 26.5,
+   "sec": 26.6,
    "reason": ""
   },
   {
@@ -84,7 +96,7 @@
   {
    "name": "probe_cover_wide",
    "status": "PASS",
-   "sec": 3.6,
+   "sec": 3.5,
    "reason": ""
   },
   {
@@ -96,14 +108,14 @@
   {
    "name": "outputs_consistency",
    "status": "PASS",
-   "sec": 2.2,
+   "sec": 1.4,
    "reason": ""
   },
   {
    "name": "fx_anchor_replay",
-   "status": "PASS",
+   "status": "SKIP",
    "sec": 0.2,
-   "reason": ""
+   "reason": "[SKIP 标记] SKIP: 找不到外汇题 packed（历史包缺失）"
   },
   {
    "name": "scenario_matrix_guard",
@@ -114,7 +126,7 @@
   {
    "name": "openai_shim",
    "status": "PASS",
-   "sec": 1.5,
+   "sec": 0.9,
    "reason": ""
   },
   {
@@ -126,19 +138,19 @@
   {
    "name": "json_force",
    "status": "PASS",
-   "sec": 0.1,
+   "sec": 0.2,
    "reason": ""
   },
   {
    "name": "mem_reclaim",
    "status": "PASS",
-   "sec": 12.5,
+   "sec": 12.3,
    "reason": ""
   },
   {
    "name": "max_new_cap",
    "status": "PASS",
-   "sec": 1.5,
+   "sec": 1.4,
    "reason": ""
   },
   {
@@ -150,13 +162,13 @@
   {
    "name": "dynamic_opt",
    "status": "PASS",
-   "sec": 10.8,
+   "sec": 7.7,
    "reason": ""
   },
   {
    "name": "fused_optimal",
    "status": "PASS",
-   "sec": 3.3,
+   "sec": 3.8,
    "reason": ""
   },
   {
@@ -168,7 +180,7 @@
   {
    "name": "daosheng_unified",
    "status": "PASS",
-   "sec": 0.7,
+   "sec": 0.5,
    "reason": ""
   },
   {

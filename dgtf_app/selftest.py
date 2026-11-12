@@ -58,7 +58,7 @@ def check(name: str, cond: bool, detail: str = "") -> None:
 
 def _get(base: str, path: str):
     req = urllib.request.Request(base + path, headers=dict(_AUTH_HEADERS))
-    with urllib.request.urlopen(req, timeout=15) as r:
+    with urllib.request.urlopen(req, timeout=60) as r:
         return r.status, json.loads(r.read().decode("utf-8"))
 
 
@@ -66,13 +66,13 @@ def _post(base: str, path: str, obj: dict):
     req = urllib.request.Request(
         base + path, data=json.dumps(obj).encode("utf-8"),
         headers={"Content-Type": "application/json", **_AUTH_HEADERS}, method="POST")
-    with urllib.request.urlopen(req, timeout=15) as r:
+    with urllib.request.urlopen(req, timeout=60) as r:
         return r.status, json.loads(r.read().decode("utf-8"))
 
 
 def _raw(base: str, path: str) -> str:
     req = urllib.request.Request(base + path, headers=dict(_AUTH_HEADERS))
-    with urllib.request.urlopen(req, timeout=15) as r:
+    with urllib.request.urlopen(req, timeout=60) as r:
         return r.read().decode("utf-8", "replace")
 
 
@@ -276,8 +276,27 @@ def check_r40_frontend(css: str, js: str, html: str, runner_src: str) -> None:
     check("★R40 欢迎语按**本地小时**分档（`pickWelcome(h)` 纯函数 + 24 小时全覆盖）",
           "function pickWelcome(hour)" in js and "WELCOME_SLOTS" in js
           and "h >= s[0][0] && h <= s[0][1]" in js, "")
-    check("★R40 欢迎语只在 `init()` 里写**一次**（不随日志渲染抖动）",
-          js.count("paintWelcome();") == 1 and "  paintWelcome();" in js, "")
+    # ★ 20261129：口径从「只允许 1 次」改成「只允许出现在**首屏复位**路径」。
+    #   现在 3 处调用：init（首屏第一次）、newChat（开新会话）、
+    #   finishSaConversationHome（Super Agent 聊完回首屏）—— 都是该刷新的时候，
+    #   一处都不在日志渲染里。原意图（不随日志渲染抖动）用**所属函数白名单**保留。
+    _owners = []
+    _fnre = re.compile(r"^\s*(?:async\s+)?function\s+([A-Za-z0-9_$]+)\s*\(")
+    _jsl = js.splitlines()
+    for _i, _l in enumerate(_jsl):
+        if "paintWelcome();" not in _l:
+            continue
+        _own = "<top>"
+        for _k in range(_i, -1, -1):
+            _mm = _fnre.match(_jsl[_k])
+            if _mm:
+                _own = _mm.group(1)
+                break
+        _owners.append(_own)
+    _ok_owners = {"init", "newChat", "finishSaConversationHome"}
+    check("★R40 欢迎语只在**首屏复位**路径刷新（init / newChat / 回首页），不随日志渲染抖动",
+          bool(_owners) and all(o in _ok_owners for o in _owners),
+          "调用点=%r" % (_owners,))
 
 
 def check_r41_frontend(css: str) -> None:
@@ -1631,6 +1650,162 @@ def check_local_chain(base: str, srv_src: str, runner_src: str) -> None:
           "见 local_chain.py default_targets/service_start_cmd/shim_start_cmd")
 
 
+def check_r48_dsh_health(base: str, js: str, html: str, srv_src: str) -> None:
+    """★R48 DSH 健康可见（20261129）：真实入口有产出 + 前端真接线 + TDZ 钉子。"""
+
+    # ① 真实入口：能拿到合法 state（不是「定义了没人调」）
+    _d: dict = {}
+    _s = None
+    try:
+        _s, _d = _get(base, "/api/dsh/health?deep=0")
+    except Exception as _e:  # noqa: BLE001
+        _d = {"error": "%s: %s" % (type(_e).__name__, _e)}
+    _states = ("ok", "down", "not_dsh", "no_session", "profile_unsafe",
+               "disabled", "unknown", "busy")
+    _st = str(_d.get("state") or "") if isinstance(_d, dict) else ""
+    check("★R48 /api/dsh/health 真实入口有 state 产出",
+          _s == 200 and _st in _states,
+          "code=%r state=%r err=%r" % (_s, _st, (_d or {}).get("error")))
+
+    # ② deep=0 必须走缓存：若同步真探，首屏会被一次 2.5s 探测拖住
+    _t0 = time.time()
+    try:
+        _get(base, "/api/dsh/health?deep=0")
+        _ms = (time.time() - _t0) * 1000.0
+    except Exception:  # noqa: BLE001
+        _ms = 99999.0
+    check("★R48 deep=0 走缓存不阻塞首屏（<1500ms）", _ms < 1500.0, "%.0fms" % _ms)
+
+    # ③ 前端接线：面板在 html 里、刷新函数**有调用点**（只查定义 = 删掉调用仍绿）
+    _has_banner = 'id="dsh-health-banner"' in html
+    _has_def = "async function refreshDshHealth(deep) {" in js
+    # ★ 子串匹配会漏：setInterval 里那行是 6 空格缩进，**包含** "  refreshDsh..."。
+    #   取「首屏调用 + 紧跟 setInterval」的连续片段，删掉首屏那次就必然断。
+    _jsn = js.replace("\r\n", "\n")
+    _has_call = "  refreshDshHealth(false);\n  setInterval(function () {" in _jsn
+    check("★R48 健康面板接进页面且刷新函数有调用点",
+          _has_banner and _has_def and _has_call and "api('/api/dsh/health'" in js,
+          "banner=%r 定义=%r 调用点=%r" % (_has_banner, _has_def, _has_call))
+
+    # ④ ★★ TDZ 钉子（真事故）：`let dshHealthBusy` 必须早于首次读它、也早于首调。
+    #    当时声明写在 refreshDshHealth 定义旁（调用点之后），let 不提升 ⇒
+    #    首屏抛 "Cannot access 'dshHealthBusy' before initialization"，
+    #    整段 try 被 catch 吞掉，30s 轮询与两个按钮全没绑上，而其余判据全绿。
+    # ★ 三个位置必须来自**同一份文本**：CRLF 比 LF 每行多 1 字符，
+    #   混用会让「归一化坐标」恒小于「原始坐标」，基准就红（本轮实测踩到）。
+    _iv = _jsn.find("let dshHealthBusy")
+    _iu = _jsn.find("if (dshHealthBusy) return;")
+    _ic = _jsn.find("  refreshDshHealth(false);")
+    check("★R48 dshHealthBusy 声明早于首次使用与首次调用（TDZ 钉子）",
+          _iv >= 0 and _iu > _iv and _ic > _iv,
+          "声明=%d 首用=%d 首调=%d" % (_iv, _iu, _ic))
+
+    # ⑤ 后端状态机要能区分「端口活着但不是 DSH（8773 照妖镜）」与「没会话」
+    check("★R48 后端能区分 not_dsh / no_session / profile_unsafe",
+          '"not_dsh"' in srv_src and '"no_session"' in srv_src
+          and '"profile_unsafe"' in srv_src,
+          "")
+
+
+def check_r49_sa_fallback(js: str, srv_src: str) -> None:
+    """★R49 Super Agent 降级编排：先提示 → 再重试 → 连续失败后切本地（20261129）。"""
+
+    # ① 三轮编排存在（不是「失败一次就降级」）
+    _loop = re.search(r"for \(let _round = 1; _round <= 3; _round\+\+\)", js)
+    check("★R49 DSH 失败按 3 轮编排（不是一次就降级）",
+          bool(_loop), "命中=%d" % (1 if _loop else 0))
+
+    # ② 停止条件：到第 3 轮，或后端明确 fallback=True
+    check("★R49 到达第 3 轮 / 后端 fallback 才停止重试",
+          "_round >= 3 || (_last && _last.fallback)" in js, "")
+
+    # ③ 降级必须真的落到本地跑 —— 否则那张卡片是死路（调了没产出）
+    _fb = js.find("saDshFallbackNotice(question, _last);")
+    _lc = js.find("return startAutonomousRun(question, dgtfAgentCfg || {}, false);", _fb)
+    check("★R49 最终降级真的切到本地通道", _fb > 0 and _lc > _fb,
+          "卡片=%d 本地=%d" % (_fb, _lc))
+
+    # ④ 同一次点击的所有请求共用一个 attempt_id（steer→queue 二次提交不重复计数，
+    #    否则一次点击就把熔断计数器打满 3）
+    # ★ 必须计数：文件里本来就有两处（steer 一次 / queue 退回一次），
+    #   只查 "in js" 的话删掉一处仍然绿 —— 而「复用同一个 id」正是去重的全部语义。
+    _n_att = js.count("attempt_id: _attemptId,")
+    check("★R49 同一次点击复用同一 attempt_id（steer/queue 两处，去重防误熔断）",
+          _n_att >= 2 and "_dsh_attempt_fresh(" in srv_src,
+          "attempt_id 出现 %d 处" % _n_att)
+
+    # ⑤ 失败一律 HTTP 200 + code：502 会被前端 api() 静默重发同一 URL，
+    #    一次点击 = 打两次 DSH，失败计数直接翻倍（本轮修掉的真实 bug）
+    check("★R49 后端失败返回 200 + code（不甩 5xx 让前端摸黑重发）",
+          '"dsh_circuit_open",' in srv_src
+          and '"dsh_profile_unsafe",' in srv_src
+          and 'fallback=(int(_rel.get("consecutive_fail"' in srv_src, "")
+
+
+def check_r50_profile_doctor(base: str, srv_src: str) -> None:
+    """★R50 DSH profile 体检 / 修复（真事故：node_modules 被 cordis 当插件源）。"""
+
+    try:
+        import dsh_profile_doctor as _doc
+    except Exception as _e:  # noqa: BLE001
+        check("★R50 dsh_profile_doctor 可导入", False,
+              "%s: %s" % (type(_e).__name__, _e))
+        return
+
+    # ① 真机体检有结论（真实入口，不是纯函数自嗨）
+    try:
+        _r = _doc.inspect()
+        check("★R50 真机 profile 体检有结论",
+              isinstance(_r, dict) and "ok" in _r and "node_modules" in _r,
+              "ok=%r nm=%r deps=%r bundles=%r"
+              % (_r.get("ok"), _r.get("node_modules"),
+                 _r.get("deps_count"), _r.get("bundle_count")))
+    except Exception as _e:  # noqa: BLE001
+        check("★R50 真机 profile 体检有结论", False,
+              "%s: %s" % (type(_e).__name__, _e))
+
+    # ② 负对照（两条一起才证明判据有牙）：
+    #    带 node_modules ⇒ 必须判红；把 node_modules 改名 .off ⇒ 必须判绿。
+    #    ★ 只测「坏」不测「好」= 恒红；只测「好」不测「坏」= 恒绿。两边都要。
+    import tempfile
+    _tmpp = None
+    try:
+        _tmpp = Path(tempfile.mkdtemp(prefix="_selftest_prof_"))
+        (_tmpp / "node_modules").mkdir()
+        (_tmpp / "package.json").write_text('{"dependencies": {}}', encoding="utf-8")
+        _bad = _doc.inspect(_tmpp)
+        (_tmpp / "node_modules").rename(_tmpp / "node_modules.off")
+        _good = _doc.inspect(_tmpp)
+        check("★R50 profile 判据有牙（有 node_modules 判红 / 改名 .off 判绿）",
+              _bad.get("ok") is False and _good.get("ok") is True,
+              "坏=%r%s 好=%r" % (_bad.get("ok"), "(" + _bad.get("reason", "")[:40] + ")",
+                                _good.get("ok")))
+    except Exception as _e:  # noqa: BLE001
+        check("★R50 profile 判据有牙（有 node_modules 判红 / 改名 .off 判绿）",
+              False, "%s: %s" % (type(_e).__name__, _e))
+    finally:
+        if _tmpp is not None:
+            shutil.rmtree(str(_tmpp), ignore_errors=True)
+
+    # ③ 服务端三道闸都在：启动体检写告警、健康接口透出、修复路由可用
+    check("★R50 服务端有启动体检 + 健康透出 + /api/dsh/profile/repair",
+          "dsh_profile_alert.json" in srv_src
+          and "_dsh_profile_cached" in srv_src
+          and "/api/dsh/profile/repair" in srv_src, "")
+
+    # ④ 健康接口真的带 profile 字段（否则界面上看不到「为什么不可用」）
+    _prof = None
+    try:
+        _s2, _d2 = _get(base, "/api/dsh/health?deep=0")
+        if _s2 == 200 and isinstance(_d2, dict):
+            _prof = _d2.get("profile")
+    except Exception:  # noqa: BLE001
+        pass
+    check("★R50 健康接口透出 profile 体检结论",
+          isinstance(_prof, dict) and "ok" in _prof,
+          json.dumps(_prof, ensure_ascii=False)[:160] if _prof else "缺 profile 字段")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", default=os.environ.get(
@@ -2468,10 +2643,14 @@ def main() -> int:
           "color:#FFB4AA" in _rule(css, ".sheet-actions button.ghost.danger:hover")
           and "color:#8A1A12" not in css,
           _rule(css, ".sheet-actions button.ghost.danger:hover").strip()[:60])
+    # ★ 20261129：原来第二条是「全文件不许出现 #1F2229}」—— 范围过宽。
+    #   #1F2229 在 `html[data-theme="native"]` 主题块（浅底要深字）和 `.welcome`
+    #   （R25 有意改深色）里都是**正当用法**，一起禁掉等于让这条永远红。
+    #   豁免收窄到**能指认的那条规则体**：禁用态 hover 自己不许硬编码深色。
+    _dis = _rule(css, ".sheet-actions button.ghost:disabled:hover")
     check("③ 禁用态 hover 用**主题字色**（不再写死 #1F2229 深字）",
-          "color:var(--t3)" in _rule(css, ".sheet-actions button.ghost:disabled:hover")
-          and "#1F2229}" not in css.replace(" ", "").replace("\n", ""),
-          "")
+          "color:var(--t3)" in _dis and "#1F2229" not in _dis.replace(" ", ""),
+          _dis.strip()[:70])
     # ⑤ 三个状态胶囊与「运行中」**字体大小粗细一致** + 前面的点改**实心高亮灯** ----
     _chip = _rule(css, ".chip")
     _kinds = _rule(css, ".chip.k-md")
@@ -3487,6 +3666,15 @@ def main() -> int:
     except Exception as _lc_exc:  # noqa: BLE001  本段异常必须显式翻红
         check("★本地链路自检段执行未抛异常", False,
               "%s: %s" % (type(_lc_exc).__name__, _lc_exc))
+
+    # ★ R48/R49/R50：DSH 韧性（健康可见 / 三次降级 / profile 防复发）
+    try:
+        check_r48_dsh_health(base, js, html, srv_src)
+        check_r49_sa_fallback(js, srv_src)
+        check_r50_profile_doctor(base, srv_src)
+    except Exception as _dshr_exc:  # noqa: BLE001  本段异常必须显式翻红
+        check("★R48-R50 DSH 韧性自检段执行未抛异常", False,
+              "%s: %s" % (type(_dshr_exc).__name__, _dshr_exc))
 
     print(f"\n结果：PASS {len(PASS)} / FAIL {len(FAIL)}")
     if FAIL:

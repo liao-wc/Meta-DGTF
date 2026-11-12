@@ -109,6 +109,13 @@ a{color:var(--accent)}
    用来压过 `.on`；`pointer-events:none` 保证收掉时也点不到）。 */
 body.stage-empty #rl-bar,
 body.panel-open #rl-bar{opacity:0 !important;pointer-events:none !important}
+/* ★ 20261112：首屏 / 全屏面板下**日志区整体**也不可见。
+   上面那条只钉住了顶部小条，日志区本身靠 JS 加 `.hidden` —— 漏一次就露出来：
+   演练模式跑完点「新对话」，`restoreSnapshot` 会 `remove('hidden')`，
+   于是运行日志挂回首屏、和输入框上下叠成**两个框**（用户截图）。
+   首屏本来就没有日志区，所以按「页面状态」钉死，不再逐条路径打补丁。 */
+body.stage-empty #runlog,
+body.panel-open #runlog{display:none !important}
 
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
 
@@ -2894,3 +2901,14 @@ html[data-theme="dark"] #runlog-body .sa-bubble{color:#1D4ED8 !important}
   border:1px solid rgba(0,0,0,.12);border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
 #runlog-body .sa-main-label{font-size:10.5px;letter-spacing:.1em;color:#6B7280;margin-bottom:6px}
 #runlog-body .sa-main-body{white-space:pre-wrap;line-height:1.7;font-size:14px;overflow-wrap:anywhere}
+
+/* ★ 20261129：DSH 健康状态（App 2.11.29）
+   以前 DSH 挂掉时界面上没有任何痕迹，用户只看到「一直转圈」。
+   顶部状态条在 DSH 明确不可用时变红；面板里的横幅给出状态 + 两个恢复入口。 */
+#app-live-status.dsh-bad{color:#ff8a8a;border-color:rgba(255,120,120,.35)}
+.dsh-health-banner{display:flex;gap:6px;align-items:center;flex-wrap:wrap;
+  font-size:10.5px;color:var(--t2);margin:0 0 8px;padding:5px 7px;
+  border:1px solid var(--hair);border-radius:6px}
+.dsh-health-banner.dsh-bad{border-color:rgba(255,120,120,.45);color:#ff8a8a}
+.dsh-health-banner button{font-size:10.5px;padding:1px 6px}
+.dsh-health-banner button[disabled]{opacity:.45;cursor:default}

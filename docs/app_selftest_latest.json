@@ -1,16 +1,16 @@
 {
  "schema": "dgtf.app_selftest.v1",
- "ts": 1794139065.8382254,
- "iso": "2026-11-08T19:57:45",
+ "ts": 1794464774.821815,
+ "iso": "2026-11-12T14:26:14",
  "base": "http://127.0.0.1:8799",
  "port": 8799,
  "ok": true,
- "pass": 481,
+ "pass": 495,
  "fail": 0,
  "status": "pass",
  "reason": "",
  "rc": 0,
  "startup_msg": "V2 自动策略：冻结（自动策略冻结：层局部质量 layer_signals_v1 尚未通过整跑校准）",
  "startup_msg_ok": true,
- "tail": "  ✓ ★本地链路 D2 守护状态机在两段上都可重启（8772 服务 + 8773 适配层）  — 见 local_chain.py default_targets/service_start_cmd/shim_start_cmd\n\n结果：PASS 481 / FAIL 0"
+ "tail": "  ✓ ★R50 健康接口透出 profile 体检结论  — {\"ok\": true, \"profile_dir\": \"C:\\\\Users\\\\18432\\\\.dsh\\\\profiles\\\\desktop\", \"checked_at\": 1794464868.2853527, \"node_modules\": false, \"node_modules_off\": true, \"dep\n\n结果：PASS 495 / FAIL 0"
 }

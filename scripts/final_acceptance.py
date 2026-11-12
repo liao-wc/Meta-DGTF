@@ -61,6 +61,11 @@ _POLICY_LABEL = {POLICY_STRICT: "必须通过", POLICY_SERVICE: "依赖本地服
 
 STEPS = [
     ("fast_gate", ["fast_gate.py"], POLICY_STRICT),
+    # [guard-fix 2026-11-12] 新增判据的有牙自检：变异体证明「坏文件必须判红」，
+    #   防 compile_app / file_integrity_fresh 退化成恒绿。串行执行，避免争用
+    #   docs/file_integrity_latest.json（fresh_selftest 会临时改写再还原）。
+    ("guard_fix_selftest", ["_mk_guard_fix_selftest.py"], POLICY_STRICT),
+    ("fresh_selftest", ["_mk_fresh_selftest.py"], POLICY_STRICT),
     ("v2_tests", ["scripts/run_v2_tests.py"], POLICY_STRICT),
     ("replay_guard", ["scripts/lead_offline_fact_replay.py"], POLICY_STRICT),
     ("process_gate_guard", ["scripts/lead_process_gate_audit.py"], POLICY_STRICT),

@@ -160,9 +160,11 @@ def test_discovery():
                     "readme_numbers", "stability_guard", "dynamic_matrix",
                     "outputs_consistency", "v2_quality_consistency",
                     "v2_online_contract", "plan_pipeline_contract",
-                    "flag_alignment", "evidence_naming", "config_keys", "snapshot_numbers", "evidence_health", "engine_header_clean"}
+                    "flag_alignment", "evidence_naming", "config_keys", "snapshot_numbers", "evidence_health", "engine_header_clean",
+                    # ★ 20261129：fast_gate 已实现但清单漏登的两项（防 GUI 与门禁脱节）。
+                    "compile_app", "file_integrity_fresh"}
         got_names = {n for n, _ in FG.build_checks(real)}
-        ck("A5f 检查清单完整（29 项；防重构时静默丢检查项，如 agent_daemon/engine_header_clean/"
+        ck("A5f 检查清单完整（31 项；防重构时静默丢检查项，如 agent_daemon/engine_header_clean/"
            "release_process_selftest/readme_numbers/stability_guard/dynamic_matrix/"
            "outputs_consistency/v2_quality_consistency/v2_online_contract/"
            "plan_pipeline_contract/flag_alignment/evidence_naming/config_keys/snapshot_numbers/evidence_health）",

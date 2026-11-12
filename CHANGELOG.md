@@ -1,3 +1,198 @@
+【App 2.11.29（2026-11-12，MINOR · DSH 韧性：防复发 + 兜底 + 自动拉起）· 引擎 V2.4.1】
+【主题】DSH 一挂，Super Agent 就完全不能用。这次把这条依赖拆成三层：
+      别让它坏（profile 预检）→ 坏了看得见（健康状态）→ 坏了也能用（熔断降级）。
+【问题（都已核实）】
+  · Super Agent 的通道完全由一个前端布尔 `dsh_super_agent_takeover === true` 决定，
+    DSH 失败后**没有任何自动降级**。
+  · `startDshSuperAgentTakeover` 失败时把整个 `#runlog-body` 覆盖成错误块，
+    **连用户刚发的问题气泡一起清掉**，且下次发送照样先撞 DSH。
+  · `/api/dsh/governed` 所有失败都是 502 + 自由文本，前端分不清"该降级"还是"该重试"；
+    而 `api()` 见 502 会 350ms 后静默重发同一个 URL ⇒ 点一次 = 打两次 DSH，计数翻倍。
+  · DSH 挂掉时 `_dsh_current_web_base` 会走 `_dsh_rediscover`（20s 预算），单请求空转 20s，
+    而 governed 的前端超时只有 30s ⇒ 用户先看到"读取超时"而不是真实原因。
+  · 系统里**根本没有「DSH 不可用」这个状态**：`/api/health` 只判断 `dsh.cmd` 文件在不在，
+    `guard.dsh_ok` 只测 TCP 通不通且读的是可能过期的文件。
+  · 配置缺 `dsh_super_agent_takeover` 键时：UI 用 `!== false` 显示"已勾选"，
+    实际分流用 `=== true` 走本地 —— 显示与行为相反。
+【改动】
+  ① 一致性：`app.js:1596` 的 `!== false` 改 `=== true`；`agent_console.load_config`
+     补严格布尔规范化（含字符串 "false" 不再被 `bool()` 判成 True）；
+     `server.py:11334` 的兜底默认值 True → False。
+  ② 健康可见：新增 `_dsh_probe_rpc_detail`（抽出可读失败原因，判据一行没改）、
+     `_dsh_health_snapshot(deep)`、`_dsh_health_decorate`；
+     `GET /api/dsh/health?deep=0|1`、`POST /api/dsh/restart`、`POST /api/dsh/reset`；
+     `_app_health` 加 `checks.dsh_web`（**只进 warnings 不进 critical** —— App 的存活
+     判据不能被 DSH 绑架）；前端顶部状态条拼 DSH 状态 + 面板横幅 `#dsh-health-banner`
+     （重新发现 / 重启 DSH），`api()` 支持 `opts.timeout_ms` 覆盖。
+  ③ 快速失败：`_dsh_current_web_base(force=False)` 加 30s 黑名单 `_DSH_FASTFAIL`
+     （`_dsh_rediscover` 连续 2 次扫空才设，单次抖动不算）。实测 DSH 关闭时
+     第 3 个请求起 0.00s 返回，不再是每次空转 14~20s。
+  ④ 失败编排：新增 `_dsh_err` / `_dsh_classify_exc`（5 类 code，判据双向：
+     `is already registered` → `dsh_tool_conflict` 不重试，但
+     `tool input is invalid JSON` 必须归 `dsh_error`）；`dgtf_memory/dsh_resilience.json`
+     记 `consecutive_fail` / `circuit` / `events`；governed 失败一律 **HTTP 200 + code**
+     （绕开 api() 的 502 双发）；连续 3 次开熔断 60s；前端三次编排
+     （提示 → 简化模式重试 → 降级卡片 + 切本地），**永不整体覆盖 `#runlog-body`**。
+  ⑤ 自动拉起：`_dsh_kick_autostart`（120s 节流，GUI 已在跑时不 kick）；
+     `_dsh_port_watchdog` 的 `except: pass` 改为记录 `_DSH_WATCH` 快照。
+  ⑥ 防复发：新增 `dgtf_app/dsh_profile_doctor.py`（inspect / repair）。判据
+     `ok = not node_modules and deps_count == 0`，**`node_modules.off` 存在不算风险**
+     （负对照），`bundles_ok` 只作提示。接线三处：启动时体检并落
+     `dgtf_memory/dsh_profile_alert.json`、`/api/dsh/health` 的 `profile` 字段、
+     governed **提交前预检**（把"必然失败的一次 25s 提交"变成"3ms 拒绝"）；
+     `POST /api/dsh/profile/repair` 必须用户手势且 DSH 未运行。
+【验证】
+  · 分类器 5 条正例 + 1 条负对照全对（`tool input is invalid JSON` → dsh_error）。
+  · 计数：连续 3 次 → `circuit.open=true`；同 `attempt_id` 重复请求不增计数；成功清零。
+  · 熔断期 governed 返回 `dsh_circuit_open` + HTTP 200，耗时 0.028s。
+  · `POST /api/dsh/reset` 后立刻提交成功（ok=true, accepted=true）。
+  · 健康快照正常态 `ok=true, state=ok, rpc.ok=true`；`dsh_web` 只进 warnings，
+    `health.ok` 不受影响。
+  · profile 体检 5 条（真机 ok=true / node_modules → false / 只有 .off → true /
+    deps 非空 → false / bundles 少 → ok 仍 true）；`repair` 在 DSH 运行时返回 `dsh_running`。
+【回滚】环境变量即退，不改代码：
+  DGTF_DSH_HEALTH=0 / DGTF_SA_DSH_FALLBACK=0 / DGTF_DSH_KICK=0 /
+  DGTF_DSH_FASTFAIL=0 / DGTF_DSH_PROFILE_DOCTOR=0
+【备注】熔断只影响当次，**绝不回写 config.json、不改勾选框** ——
+  否则一次抖动会永久关掉 DSH 通道。
+
+【收尾（验收时捕到的两个真 bug）】
+  ⓶ ★★ `app.js` 的 `let dshHealthBusy` 写在 `refreshDshHealth` 定义旁（即
+     首屏立即调用 `refreshDshHealth(false)` **之后**）。let 不提升 ⇒ 首屏就抛
+     `Cannot access 'dshHealthBusy' before initialization`，整段 try 被 catch 吞掉：
+     30s 轮询、「重新发现 / 重启 DSH」两个按钮**从来没绑上**，
+     而当时 13 条 UI 判据**全绿**。声明已前移，并在 selftest 里钉了
+     一条「声明位置 < 首次使用位置」的 TDZ 判据（M1 变异体实测能打红）。
+  ⓷ ★★ `/api/chats` 首开 13.7~34s（直接把 selftest 的 15s 超时踩爆，
+     表现为「app_selftest PASS 0 / FAIL 0」）。实测分解：问题全在
+     `dashboard._quality_index()`（递归解析 2465 个 packed.json）= 12.2s。
+     加：文件指纹缓存（packed 个数 + 最大 mtime，600s TTL 兜底）
+     + 互斥锁（预热与首次请求不各算一遍）+ 启动预热。
+     稳态 0.70s（0.73/0.71/0.77 三次实测）。
+【判据变更（都配变异体验证）】
+  · selftest 新增 R48/R49/R50 共 14 条（健康真实入口产出 / deep=0 <1500ms /
+    TDZ 铉子 / 三轮编排 / 降级真落地 / profile 判据有牙）。8 个变异体
+    全部打红、0 漏检。期间修了两条自己的假绿：M3（子串匹配
+    把 6 空格缩进那行也算上了）与 M7（`attempt_id` 本来就有两处，`in`
+    判不出少一处）；另修一处坐标系混用（CRLF 文本与归一化文本
+    比位置，基准就红）。
+  · R40「欢迎语只写一次」→ 改**首屏复位路径白名单**
+    （init / newChat / finishSaConversationHome）：实现已演进成 3 处，一处都不在
+    日志渲染里，原判据把正确的演进判成回归。
+  · ③「禁用态 hover 不写死 #1F2229」的第二个条件原来扫**全文件**，
+    而 #1F2229 在 native 浅色主题块与 `.welcome`（R25 有意改深色）里是正当用法；
+    豁免收窄到那条规则体自身。
+【顺手修的不一致】
+  · `index.html` 的 placeholder 还是旧文案（`输入 /目标 + 任务…`），
+    app.js 已是新文案；JS 加载前/失败时用户看到旧的 ⇒ 已同步。
+  · `params.py` 补 10 个参数中文标签（V2.4.1 新增：修复阶段 thinking 档 3 个、
+    early_solve 闸门、分层局部策略 4 个、遍历策略、V2 执行平面）。
+  · 快照 / 能力矩阵 / 动态总览 / App README / CHANGELOG 首行的版本与门禁数字
+    对齐到实测值。
+【本轮门禁（真实值）】
+  app_selftest 495/0 · app_full_check 全绿（UI 14/14）· file_integrity bad=0 ·
+  app_version 9/9 · fast_gate 见下方残留项 · v2_tests 77/79（G2 真实产物脏数据）。
+【残留（未动，需用户点头）】
+  · v2_tests 的 G2「真实产物 verdict/goal_now」判红，来自两份**既有脏产物**：
+    `20261111_120817_当前子任务失败…`、
+    `run_20261112_052447_北师大团队用脉冲星计时阵…`（今早 05:24 跑的，
+    非本轮产生）。涉及真实运行数据，**不自作主张清理**。
+
+【App 2.11.28（2026-11-12，PATCH · 按钮响应优化）】
+【主题】点按钮普遍要等 2~3 秒，Agent 面板偶尔卡十几秒。先量后改，四处收敛。
+【量出来的瓶颈】
+  · /api/status/sidebar 单次 450ms，但 TTL 只有 0.5s —— 前端每 700ms 轮询一次，
+    等于每次都在重算，HTTP 连接被它长期占着。
+  · Agent 面板一次 loadAgent() 并发 19 个请求。浏览器同域只有 6 条连接、服务端还要
+    抢 GIL，实测并发下每个请求比单跑慢 3~10 倍（单跑 0.042s 的 proposals 并发变 2.7s），
+    总耗时 3.4s；用户点按钮的请求只能排在它们后面。
+  · /api/outputs 首次 17.7s：outputs_index.scan() 要解析近 2 万个文件；只要有一个产物
+    写入或演练产物被回收（签名变），就整个重扫一次 —— 表现为「刷新全部库」莫名卡 15 秒。
+【改动】
+  ① server.py `_sidebar_status_cached`：TTL 0.5s → 3.0s（展示型读数，滞后无感）。
+  ② server.py 新增 `_fast_cached(key, ttl, fn)`：给 /api/dsh/proposals、
+     /api/dsh/artifacts、/api/agent/sessions 三个恒定慢的展示型接口加 2s TTL。
+  ③ app.js `loadAgent(scope)`：新增按标签页懒加载。`AGENT_GROUPS_BY_TAB` 定义每个
+     标签页要哪些组，打开面板只拉当前页（tab0 = 2 个请求），切标签再补，
+     未请求的组返回 null 且不覆盖已有数据；「刷新全部库」和写操作后的刷新仍全量。
+  ④ outputs_index.py：索引落盘到 dgtf_memory/outputs_index_cache.json（签名哈希 + 记录），
+     签名一致直接加载；server.py 启动时后台线程预热（不阻塞启动）。
+  ⑤ 前端两个 700ms 轮询（refreshEnvInfoFast / loadActivity）降到 2000/2500ms。
+【验证】（同一台机、curl 并发实测）
+  · 打开 Agent 面板：2.1~3.4s → 0.02~0.09s
+  · /api/status/sidebar：450ms → 27ms；proposals 400ms → 42ms；
+    sessions 170ms → 15ms；artifacts 160ms → 16ms
+  · /api/outputs 首开：17.7s → 0.21s（新进程读盘缓存）
+  · 刷新全部库：3.4~15s（抖动）→ 2.4~5.7s（稳定）
+【备注】`outputs_index_cache.json` 约 2.6MB，落在 dgtf_memory/ 下（不影响 outputs/ 只读约束）。
+
+【App 2.11.27（2026-11-12，PATCH · 首屏两个框叠一起）】
+【主题】跑完演练模式点「新对话」回到首屏，运行日志区没有收起，和输入框上下叠成两个框。
+【根因】`stage-empty` 这个页面状态只钉住了顶部小条 `#rl-bar`（见 R44 注释），
+      日志区本身 `#runlog` 完全靠 JS 加 `.hidden`。`newChat()` 虽然加了 hidden，
+      但 `renderTasks()` 在「taskData 非空 + currentTaskId() 为 null」这条路径上会
+      先 `remove('hidden')` 再收起，中间的轮询/快照恢复任意一次插进来就把日志留在首屏。
+【改动】`style.css` 把「不该有日志区」的页面状态按状态钉死，不再逐条路径打补丁：
+      `body.stage-empty #runlog, body.panel-open #runlog { display:none !important }`
+      与已有的 `#rl-bar` 规则并列。首屏本来就没有日志区，DSH/SA 模式在首屏也本就
+      `add('hidden')`，所以这条不改变任何正常形态。
+【验证】首屏（stage-empty）下 `#runlog` 计算样式为 display:none；DSH/SA 发送后
+      `stage-empty` 被移除，日志区照常出现。
+【备注】逻辑侧无需改：`currentTaskId()` 在 activeChat=null 且 followLatest=false 时
+      返回 null，所以「点新对话后再发消息」不会续到旧会话 —— 这是纯视觉残留。
+
+【App 2.11.26（2026-11-12，PATCH · DSH 恢复 + 端口自愈）】
+【主题】修好 DSH「任何会话都建不起来」，并让 App 自己能从 DSH 重启动后自愈端口。
+【DSH 侧根因（非 App 代码）】
+  /api/dsh/governed 一直报 tool-fs: tool "read" is already registered。
+  二分确认：清空 cordis.patch.yml（[]）照样复现；把 bundles 砍到官方 web 模板那样
+  只剩 base + web-app 反而起不来；用 CLI 加载「11 bundles + deps=0 + 无 node_modules」
+  却能正常服务。
+  ⇒ 真凶是 ~/.dsh/profiles/desktop/node_modules 被 cordis loader 当作额外插件源，
+    与 bundle 自带的 tool-fs / tool-fs-search / tool-jobs / tool-skill / tool-goal
+    撞成重复注册。把它移开（改名 node_modules.off）并把 package.json 的
+    dependencies 置空后，DSH 会话立刻恢复，实测回出「可以」。
+    那批依赖是 11-12 08:53 装进来的（08:53 备份里 dependencies 还是 {}），
+    正是「今天早上开始用不了」的时间点。
+【App 侧改动】
+  ① _dsh_probe_rpc_base 收紧判据：必须 result.ok==True 且 result.value.items 是数组，
+     否则任何回 {"result": ...} 的本地服务都会冒充 DSH（实测把 8773 写进去过）。
+  ② _dsh_listener_ports：非管理员下 netstat 的 PID 列恒为 0，原逻辑按进程名过滤
+     ⇒ 候选恒空。改为把 PID 不可信的本地高位端口并入候选。
+  ③ _ensure_dsh_web_base：补 RPC 校验 + 20s 上限，只看 HTTP 状态码会把普通 200
+     页面写成 DSH 端口，之后每次提交都 502/10061。
+  ④ _dsh_current_web_base：本地覆盖文件由 App 自己 persist，端口存活即信任（不再
+     叠一层会偶发超时的 RPC 校验）；成功地址缓存 5s → 60s，消除「上一个请求能读
+     会话、下一个报 unknown url type: '/api/session/prompt'」的抖动。
+  ⑤ 新增 _dsh_rediscover() 与 POST /api/dsh/rediscover：现场扫端口 + 返回每个候选的
+     http/rpc 探测明细，作为守护线程卡住时的自愈路径与排障入口。
+【验证】
+  · DSH 侧：/api/dsh/governed → ok=true, accepted=true；会话 218360 回「可以」。
+  · App 侧：清空 dsh_web_url.txt 后直接调 /api/dsh/current/conversation 仍 ok；
+    POST /api/dsh/rediscover 返回 ok=true, base=http://127.0.0.1:53541，
+    候选明细里 8773 http=true 但 rpc=false（判据有牙）。
+【注意】
+  ~/.dsh/profiles/desktop/node_modules 已改名为 node_modules.off，dependencies 置空。
+  要恢复那批依赖前请先确认 cordis 不会再把它们当插件加载，否则重复注册会回来。
+
+【App 2.11.25（2026-11-12，PATCH · Super Agent 回落本地通道）】
+【主题】DSH 侧 agent-preset 工具重复注册（tool "read" is already registered），
+      session/create 与 session/prompt 全部失败；App 的 Super Agent 早已改成 DSH-first，
+      于是每发必失败、界面停在「转圈无回复」。
+【改动】
+  ① startDgtfAgentRun 按 dsh_super_agent_takeover 分流：关=本地自主循环、开=DSH 接管；
+     startSaDshEmbed 加同源守卫，本地模式不再每 1.8s 拉 DSH transcript 把结果刷掉。
+  ② agent_console 默认值与现有 config.json 的该开关置 False（DSH 修好后勾回即恢复）。
+  ③ _dsh_listener_ports：非管理员下 netstat 的 PID 列恒为 0，原名逻辑按进程名过滤
+     ⇒ 候选恒为空、端口发现整体失效。改为把 PID 不可信的本地高位端口当候选，
+     交给签名 RPC 精确识别。
+  ④ _ensure_dsh_web_base：补 RPC 校验，避免把普通 200 本地页面误写成 DSH 端口
+     （旧实现只看 HTTP 状态码，写错后每次提交都 WinError 10061）。
+【验证】界面实测：点 Super Agent → 发「回复两个字：可以」→ 最终答案「可以」。
+      _dsh_listener_ports 0.78s 得 1 个候选；RPC 0.40s 命中当前端口。
+【备注】DSH 自身仍未修复，根因疑为 11-12 09:22 给 ~/.dsh/profiles/desktop 装的
+      9 个 @deepseek-ai/* 本地依赖与自带插件冲突；App 侧已可用，DSH 待单独排查。
+
 【App 2.11.24（2026-11-12，PATCH · DSH 端口发现）】
 【主题】修复 DSH 重启后 App 显示「DSH 接管失败 / WinError 10061」。
 【改动】扫描本地 TCP 连接并用签名 RPC 校验当前 DSH Web 端口；解决 netstat 无 LISTENING/PID=0。

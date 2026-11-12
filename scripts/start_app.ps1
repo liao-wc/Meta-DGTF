@@ -404,6 +404,21 @@ if ($NewToken -or (-not $KeepToken) -or (-not (Test-TokenFormat $token))) {
 if (Test-Path -LiteralPath $Log) { Move-Item -LiteralPath $Log -Destination ($Log + ".1") -Force -ErrorAction SilentlyContinue }
 if (Test-Path -LiteralPath $ErrLog) { Move-Item -LiteralPath $ErrLog -Destination ($ErrLog + ".1") -Force -ErrorAction SilentlyContinue }
 
+# ---------- 启动前语法预检 ----------
+# 关键源码写坏时必须当场停下并说清楚。否则 pythonw 静默退出，
+# 症状只剩 _app_err_*.log 里一行 SyntaxError —— 表现出来就是「App 用不了了」。
+$serverFile = Join-Path $Root "dgtf_app\server.py"
+if (-not (Test-Path -LiteralPath $serverFile)) {
+  Fail ("入口文件不存在：" + $serverFile)
+}
+& $py -c "import py_compile,sys;py_compile.compile(sys.argv[1],doraise=True)" $serverFile
+if ($LASTEXITCODE -ne 0) {
+  Write-Host "启动前语法预检失败：dgtf_app\server.py 无法编译，已中止启动。" -ForegroundColor Red
+  Write-Host "恢复办法：python scripts/safe_file_ops.py restore --backup dgtf_memory/edit_backups/<目录> --files dgtf_app/server.py" -ForegroundColor Yellow
+  Fail "server.py 语法错误（未启动任何进程）"
+}
+Write-Host "启动前语法预检：server.py 通过" -ForegroundColor Green
+
 $env:DGTF_ACCESS_TOKEN = $token
 $serverArgs = @("dgtf_app\server.py", "--port", [string]$Port)
 if ($Http) { $serverArgs += "--http" }

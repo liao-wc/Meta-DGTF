@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
 """Full App acceptance through the single fixed visible browser."""
 import json
+import ssl
 import time
+import urllib.request
 from pathlib import Path
 
 from ensure_live_browser import ensure
@@ -14,6 +16,15 @@ OUT = {"ok": False, "ts": time.strftime("%Y-%m-%dT%H:%M:%S"), "steps": []}
 def mark(name, ok, detail=""):
     OUT["steps"].append({"name": name, "ok": bool(ok),
                          "detail": str(detail)[:400]})
+
+
+def api_get(path):
+    tok = (ROOT / "dgtf_memory" / ".access_token").read_text(
+        encoding="utf-8").strip()
+    ctx = ssl._create_unverified_context()
+    url = ("https://127.0.0.1:8765" + path + "?t=" + tok)
+    return json.loads(urllib.request.urlopen(
+        url, context=ctx, timeout=30).read().decode("utf-8", "replace"))
 
 
 def js(script):
@@ -55,11 +66,21 @@ for name, sel in (("sa_eml", "dgtf-agent-saeml-list"),
 
 # gray active + rollback
 click("#dgtf-agent-saeml-active")
-time.sleep(2)
-mark("gray_active", "模式：active" in (js("return (document.querySelector('#dgtf-agent-saeml-list')||{}).innerText||'';") or ""))
+_active_txt = ""
+for _i in range(8):
+    time.sleep(1)
+    _active_txt = (js("return (document.querySelector('#dgtf-agent-saeml-list')||{}).innerText||'';") or "")
+    if "模式：active" in _active_txt:
+        break
+mark("gray_active", "模式：active" in _active_txt, _active_txt[:160])
 click("#dgtf-agent-saeml-shadow")
-time.sleep(2)
-mark("gray_rollback", "模式：shadow" in (js("return (document.querySelector('#dgtf-agent-saeml-list')||{}).innerText||'';") or ""))
+_shadow_txt = ""
+for _i in range(8):
+    time.sleep(1)
+    _shadow_txt = (js("return (document.querySelector('#dgtf-agent-saeml-list')||{}).innerText||'';") or "")
+    if "模式：shadow" in _shadow_txt:
+        break
+mark("gray_rollback", "模式：shadow" in _shadow_txt, _shadow_txt[:160])
 
 # self improvement via UI
 click("#dgtf-agent-self-improve-run")
@@ -78,19 +99,37 @@ else:
     mark("proposal_resolve", True, "no open proposal")
 
 # submit a real mission through the UI
+pre = js("const b=document.querySelector('#dgtf-agent-mission-list');"
+         " return b&&b.children[0]?b.children[0].innerText.split(' ')[0]:'';") or ""
 js("""
  const g=document.querySelector('#dgtf-agent-mission-goal');
  if(g) g.value='计算1000+1000';
  document.querySelector('#dgtf-agent-mission-run').click();
 """)
-first = ""
+mid = ""
+for _ in range(30):
+    time.sleep(2)
+    head = js("const b=document.querySelector('#dgtf-agent-mission-list');"
+              " return b&&b.children[0]?b.children[0].innerText.split(' ')[0]:'';") or ""
+    if head and head != pre:
+        mid = head
+        break
+status = ""
+result = ""
 for _ in range(60):
     time.sleep(2)
-    first = js("const b=document.querySelector('#dgtf-agent-mission-list');"
-               " return b&&b.children[0]?b.children[0].innerText:'';") or ""
-    if "done" in first:
-        break
-mark("ui_mission", ("1000 + 1000 = 2000" in first), first[:300])
+    try:
+        ms = api_get("/api/agent/missions").get("missions") or []
+    except Exception:
+        ms = []
+    cur = [m for m in ms if str(m.get("id") or "").startswith(mid)]
+    if cur:
+        m = cur[0]
+        status = str(m.get("status") or "")
+        result = str(m.get("result") or "")
+        if status in ("done", "failed"):
+            break
+mark("ui_mission", ("1000 + 1000 = 2000" in result), (mid + " " + status + " " + result)[:300])
 
 mark("screenshot", (screenshot(str(ROOT / "docs" / "live_app_acceptance_20261111.png")) or {}).get("ok"))
 mark("first_screen", return_first_screen())

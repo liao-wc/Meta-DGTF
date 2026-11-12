@@ -56,7 +56,8 @@ def main() -> int:
              "/api/agent/knowledge", "/api/agent/hot-topics",
              "/api/status/activity", "/api/status/sidebar", "/api/schedule/v2", "/api/schedule/v2/online",
              "/api/schedule/v2/pareto", "/api/schedule/policy",
-             "/api/dsh/guard", "/api/dsh/proposals"]
+             "/api/dsh/guard", "/api/dsh/proposals",
+             "/api/dsh/health"]
     payloads = {}
     for path in paths:
         url = BASE + path + ("&t=" if "?" in path else "?t=") + tok

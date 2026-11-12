@@ -1,579 +1,20 @@
 {
- "n_packs_with_trace": 234,
- "n_fact": 145,
- "all_standard_true": 93,
- "waived_runs": 7,
+ "n_packs_with_trace": 178,
+ "n_fact": 95,
+ "all_standard_true": 46,
+ "waived_runs": 3,
  "waived_unsettled": {
-  "1": 4,
-  "2": 3
+  "1": 3
  },
  "fact_fail_layers": {
-  "1": 42,
-  "all": 51,
-  "both": 45,
-  "0": 38
+  "all": 49,
+  "1": 41,
+  "both": 47,
+  "0": 39
  },
- "audit_repaired_rows": 34,
+ "audit_repaired_rows": 31,
  "audit_unrepaired_rows": 38,
  "rows": [
-  {
-   "file": "20261022_113206_元DGTF是什么？.packed.json",
-   "qtype": "decision",
-   "standard_all": false,
-   "notes": {},
-   "layers_fail": [
-    "all"
-   ],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261022_183329_用一句话说明元DGTF的修行层作用.packed.json",
-   "qtype": "fact",
-   "standard_all": false,
-   "notes": {},
-   "layers_fail": [
-    "1"
-   ],
-   "audit_bad": 1,
-   "audit_repaired": 1
-  },
-  {
-   "file": "20261023_211218_用一句话说明四层推理系统的最小可行闭环是.packed.json",
-   "qtype": "boundary",
-   "standard_all": false,
-   "notes": {},
-   "layers_fail": [
-    "1",
-    "both",
-    "all"
-   ],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261024_072943_Python中len函数返回什么.packed.json",
-   "qtype": "fact",
-   "standard_all": false,
-   "notes": {},
-   "layers_fail": [
-    "all"
-   ],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261024_073909_Python中len函数的返回值是.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261025_174443_黄河的长度是多少千米.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261025_201440_绿藻感光研究为什么能拿诺贝尔生理学或医学.packed.json",
-   "qtype": "decision",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261025_211219_HTTP500状态码表示什么.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 1,
-   "audit_repaired": 1
-  },
-  {
-   "file": "20261025_213606_为什么越刷手机越焦虑.packed.json",
-   "qtype": "reasoning",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261025_221103_Python中len函数的返回值是什么.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 2,
-   "audit_repaired": 2
-  },
-  {
-   "file": "20261025_223531_中国现行宪法是哪一年颁布的.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261025_224334_人体的正常体温是多少摄氏度.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 1,
-   "audit_repaired": 1
-  },
-  {
-   "file": "20261025_225432_2024年中国CPI涨幅是多少.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261025_230757_这座中字形汉墓藏着什么.packed.json",
-   "qtype": "fact",
-   "standard_all": false,
-   "notes": {},
-   "layers_fail": [
-    "all"
-   ],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261025_231658_2024年中国新能源汽车产量是多少万辆.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261025_235138_中字形西汉大墓的墓主是谁.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_000641_我国法定结婚年龄是多少岁.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_002019_2024年中国贸易顺差是多少亿美元.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_004909_中国恢复高考是哪一年.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_010332_奥林匹克五环的颜色有哪几种.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_011034_地球到月球的平均距离是多少千米.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_020417_厄尔尼诺强度可能史无前例意味着什么.packed.json",
-   "qtype": "reasoning",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_021815_2024年末中国外汇储备是多少亿美元.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_024916_中国空间站的名字是什么.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_031517_港珠澳大桥全长多少公里.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_033229_如何为人工智能校准价值坐标.packed.json",
-   "qtype": "decision",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_065456_中国最长的河流是哪条.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_065523_水的沸点是多少摄氏度.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 1,
-   "audit_repaired": 1
-  },
-  {
-   "file": "20261026_074650_民法典规定多少岁成年.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 1,
-   "audit_repaired": 1
-  },
-  {
-   "file": "20261026_075128_联合国安理会常任理事国共有几个.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_075144_中国最大的淡水湖是哪个.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_075146_人体最大的器官是什么.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_080206_智能体终端会怎样改变工作.packed.json",
-   "qtype": "reasoning",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 2,
-   "audit_repaired": 2
-  },
-  {
-   "file": "20261026_081340_2024年中国GDP总量是多少亿元.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 1,
-   "audit_repaired": 1
-  },
-  {
-   "file": "20261026_085557_联合国的总部设在哪个城市.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_095637_民法典规定租赁合同期限最长不得超过多少年.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_100831_2024年我国货物贸易进出口总值是多少万.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {
-    "closure_waived": true,
-    "closure_unsettled": 1
-   },
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_104220_世界上海拔最高的高原是什么.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_115654_首例确凿的黑洞重复潮汐瓦解恒星事件说明了.packed.json",
-   "qtype": "reasoning",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_120235_三峡大坝全长多少米.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_120600_2024年我国粮食总产量是多少亿斤.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_121928_我国义务教育法规定小学入学年龄是多少岁.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_124459_我国成年人高血压的诊断标准是多少.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_130742_世界卫生组织总部设在哪个城市.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_132141_我国现行法定节假日一年共有多少天.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_133154_我国现行个人所得税起征点是多少元.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_134122_中国空间站由几个舱段组成.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_140007_截至2024年底我国高速公路总里程是多少.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {
-    "closure_waived": true,
-    "closure_unsettled": 2
-   },
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_141759_奥运会每隔几年举办一次.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_143628_新衰老时钟筛出关键基因动物实验中寿.packed.json",
-   "qtype": "reasoning",
-   "standard_all": false,
-   "notes": {},
-   "layers_fail": [
-    "all"
-   ],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_144153_2024年我国居民人均可支配收入是多少元.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_183755_嫦娥六号是哪一年发射的.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_183807_2024年末我国外汇储备余额是多少亿美元.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_183811_成年人每天建议的睡眠时间是多少小时.packed.json",
-   "qtype": "boundary",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 1,
-   "audit_repaired": 1
-  },
-  {
-   "file": "20261026_184055_2024年中国出生人口是多少万人.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_185946_缓解社交焦虑AI效果接近人类治疗师这.packed.json",
-   "qtype": "fact",
-   "standard_all": false,
-   "notes": {},
-   "layers_fail": [
-    "all"
-   ],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261025_060033_22等于几.packed.json",
-   "qtype": "fact",
-   "standard_all": false,
-   "notes": {},
-   "layers_fail": [
-    "all"
-   ],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261025_190907_2024年中国GDP增速最新数据是多少.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {
-    "closure_waived": true,
-    "closure_unsettled": 2
-   },
-   "layers_fail": [],
-   "audit_bad": 1,
-   "audit_repaired": 1
-  },
-  {
-   "file": "20261026_091917_以下哪项属于可再生能源A煤炭B.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
   {
    "file": "20261027_061718_HTTP201状态码表示什么.packed.json",
    "qtype": "fact",
@@ -585,171 +26,6 @@
    "layers_fail": [],
    "audit_bad": 1,
    "audit_repaired": 1
-  },
-  {
-   "file": "20261022_185552_DeepSeekAPI的base.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261023_V2.2.0_full_baseline_replay.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261024_075807_如何决定一个四层推理系统先优化哪一层.packed.json",
-   "qtype": "decision",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261024_083648_Python中len函数的作用是什.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261024_163141_DeepSeekV41Flash.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261025_051705_11等于几.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261025_125104_光在水中传播的速度是多少.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261025_135045_在城市热岛研究中应该优先补观测还是优先.packed.json",
-   "qtype": "decision",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261025_150956_为什么飞机在起飞前要除冰.packed.json",
-   "qtype": "reasoning",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261025_151003_在选择保温材料时应该优先考虑导热系数还是.packed.json",
-   "qtype": "decision",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261025_161052_长江的长度是多少千米.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261025_161055_珠穆朗玛峰的海拔是多少米.packed.json",
-   "qtype": "fact",
-   "standard_all": true,
-   "notes": {
-    "closure_waived": true,
-    "closure_unsettled": 2
-   },
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261025_202810_为什么冬天的静电现象比夏天更常见.packed.json",
-   "qtype": "reasoning",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_005148_扩内需与新质生产力会改变哪些行业.packed.json",
-   "qtype": "reasoning",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_071039_为什么在高原上煮饭更容易夹生.packed.json",
-   "qtype": "reasoning",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_080125_为什么海水是咸的.packed.json",
-   "qtype": "reasoning",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_100307_AIAgent会先取代哪类工作.packed.json",
-   "qtype": "reasoning",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261026_170458_部分血液蛋白水平与前列腺癌风险相关，这项.packed.json",
-   "qtype": "reasoning",
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
   },
   {
    "file": "20261027_082757_HTTP304状态码表示什么.packed.json",
@@ -2531,6 +1807,214 @@
    "layers_fail": [],
    "audit_bad": 0,
    "audit_repaired": 0
+  },
+  {
+   "file": "20261105_144039_如何理解创造与秩序的关系.packed.json",
+   "qtype": "decision",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "run_20261106_085514_18256_ede5430e_规则如何影响创新.packed.json",
+   "qtype": "decision",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261108_221201_如何理解创造与秩序的关系.packed.json",
+   "qtype": "decision",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 3,
+   "audit_repaired": 3
+  },
+  {
+   "file": "20261108_221356_如何理解创造与秩序的关系.packed.json",
+   "qtype": "decision",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 2,
+   "audit_repaired": 2
+  },
+  {
+   "file": "20261108_221507_如何理解创造与秩序的关系.packed.json",
+   "qtype": "decision",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 2,
+   "audit_repaired": 2
+  },
+  {
+   "file": "20261108_221646_如何理解创造与秩序的关系.packed.json",
+   "qtype": "decision",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 3,
+   "audit_repaired": 3
+  },
+  {
+   "file": "20261108_221734_如何理解创造与秩序的关系.packed.json",
+   "qtype": "decision",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 2,
+   "audit_repaired": 2
+  },
+  {
+   "file": "20261108_222440_如何理解创造与秩序的关系.packed.json",
+   "qtype": "decision",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261108_222556_如何理解创造与秩序的关系.packed.json",
+   "qtype": "decision",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261109_052802_B模式自检道是什么.packed.json",
+   "qtype": "fact",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261109_054803_V1生成链自检你好.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261109_173752_北京首次发现隋代长城遗存对长城史研究意.packed.json",
+   "qtype": "reasoning",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "all"
+   ],
+   "audit_bad": 2,
+   "audit_repaired": 2
+  },
+  {
+   "file": "20261109_233837_截至10月末我国外汇储备34052亿美元.packed.json",
+   "qtype": "reasoning",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261110_053559_前三季度全国地表水ⅠⅢ类水质861.packed.json",
+   "qtype": "fact",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261110_114247_什么是心医融合请用一句话说明.packed.json",
+   "qtype": "fact",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 1,
+   "audit_repaired": 1
+  },
+  {
+   "file": "20261111_002922_中国在希腊首个联合考古项目取得哪些阶段性.packed.json",
+   "qtype": "fact",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 2,
+   "audit_repaired": 2
+  },
+  {
+   "file": "20261111_062906_北京团队自研Argus机器学习模型上.packed.json",
+   "qtype": "fact",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 1,
+   "audit_repaired": 1
+  },
+  {
+   "file": "20261111_092852_深度分析SuperAgent如何集.packed.json",
+   "qtype": "decision",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 2,
+   "audit_repaired": 2
+  },
+  {
+   "file": "20261111_120817_当前子任务失败目标前序结果请分.packed.json",
+   "qtype": "reasoning",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "1",
+    "all"
+   ],
+   "audit_bad": 3,
+   "audit_repaired": 3
+  },
+  {
+   "file": "20261111_172748_我国天文学家提出磁制动刹车模型如何.packed.json",
+   "qtype": "decision",
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 1,
+   "audit_repaired": 1
+  },
+  {
+   "file": "run_20261112_052447_8600_b4323350_北师大团队用脉冲星计时阵限制宇宙黎明超大.packed.json",
+   "qtype": "fact",
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "both",
+    "all"
+   ],
+   "audit_bad": 2,
+   "audit_repaired": 2
   }
  ]
 }

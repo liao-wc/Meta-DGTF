@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import json
 import re
+import threading
 import time
 from pathlib import Path
 
@@ -35,6 +36,22 @@ _STOP_CUT_RE = re.compile(r"被截断[（(][^）)]*[）)]\s*(\d+)\s*层")
 _HEADER_SCAN_BYTES = 16000
 
 _CACHE: dict = {"key": None, "data": None}
+# ★ 20261129：`_quality_index()` 要递归解析 outputs/ 下全部
+#   *.packed.json（实测 2465 个 ⇒ 12.2s）。它只服务「归档缺 output_name
+#   时按问题文本回退取质量」这一个展示字段，晚 60s 完全可接受。
+#   加缓存前 /api/chats 首开 13.7~34s（selftest 的 15s 直接超时），
+#   加缓存后约 0.7s。★ 列表条目本身不经过它（活任务走
+#   engine_runner.list_tasks()），所以新会话的出现不受影响。
+# 不想要缓存：_QI_TTL = 0.0 即退化为「每次都算」的旧行为。
+_QI_CACHE: dict = {"key": None, "val": None, "t": 0.0}
+# ★ 预热线程与首次请求会**同时**算一遍（17.8s，超过
+#   selftest 的 15s）⇒ 加锁串行，进锁后再查一次缓存。
+_QI_LOCK = threading.Lock()
+# ★ 20261129：TTL 从 60s 拉到 600s。60s 的后果是「每分钟第一次
+#   打开历史对话仍要等 12s」（selftest 15s 会踩线）。
+#   主失效仍然靠指纹（packed 个数 + 最大 mtime），TTL 只是
+#   「防永不失效」的兜底（mtime 精度 / 时钟回拨）。
+_QI_TTL = 600.0
 
 
 def _read_head(path: Path, n: int = _HEADER_SCAN_BYTES) -> str:
@@ -174,8 +191,50 @@ def _actual_quality(out_name: str) -> dict:
         return {}
 
 
-def _quality_index() -> dict:
-    """问题文本 → 最新 packed 的实测质量（archive 无 output_name 时回退用）。"""
+def _packed_fingerprint() -> tuple:
+    """*.packed.json 集合的轻量指纹（数量 + 最大 mtime），用于缓存失效。
+
+    成本实测 181ms —— 比 12.2s 便宜两个数量级，值得每次算。
+    """
+    n = 0
+    mx = 0.0
+    try:
+        for p in OUTPUTS_DIR.rglob("*.packed.json"):
+            n += 1
+            try:
+                m = p.stat().st_mtime
+                if m > mx:
+                    mx = m
+            except OSError:
+                pass
+    except OSError:
+        pass
+    return (n, round(mx, 3))
+
+
+def _quality_index(force: bool = False) -> dict:
+    """问题文本 → 最新 packed 的实测质量（archive 无 output_name 时回退用）。
+
+    ★ 带 60s 缓存（见 _QI_CACHE 注释）：key 用文件指纹，新 packed 落盘即失效。
+    """
+    _key = _packed_fingerprint()
+
+    def _hit():  # 双检：进锁前 / 进锁后各查一次
+        return (not force
+                and _QI_CACHE["val"] is not None
+                and _QI_CACHE["key"] == _key
+                and (time.time() - _QI_CACHE["t"]) < _QI_TTL)
+
+    if _hit():
+        return _QI_CACHE["val"]
+    with _QI_LOCK:
+        if _hit():
+            return _QI_CACHE["val"]
+        return _quality_index_locked(_key)
+
+
+def _quality_index_locked(_key: tuple) -> dict:
+    """真正的全量解析（调用方已持 _QI_LOCK）。"""
     idx: dict = {}
     try:
         import json as _j
@@ -196,6 +255,7 @@ def _quality_index() -> dict:
                 continue
     except Exception:  # noqa: BLE001
         pass
+    _QI_CACHE.update({"key": _key, "val": idx, "t": time.time()})
     return idx
 
 

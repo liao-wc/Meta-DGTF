@@ -31,6 +31,39 @@ _FNAME_RE = re.compile(r"^(?P<ts>\d{8}_\d{6})_(?P<q>.+)\.md$")
 # 缓存：文件集合 + 各自 mtime 不变就复用
 _CACHE: dict = {"key": None, "records": []}
 
+# ★ 20261112 性能：产物索引落盘。
+#   outputs/ 下近 2 万个文件，全量 _parse_one 实测 17.7s。只要有一个新产物写入、
+#   或演练产物被回收导致集合签名变化，就会整个重扫一次 —— 用户点「刷新全部库」
+#   时表现为莫名卡十几秒。这里把「签名哈希 + 记录」落盘，
+#   签名一致就直接加载（~1s），不再逐文件解析。
+_CACHE_FILE = PROJECT_ROOT / "dgtf_memory" / "outputs_index_cache.json"
+
+
+def _sig_hash(sig) -> str:
+    import hashlib as _h
+    return _h.sha1(repr(sig).encode("utf-8", "replace")).hexdigest()
+
+
+def _load_disk_cache(sig):
+    try:
+        d = json.loads(_CACHE_FILE.read_text(encoding="utf-8"))
+        if d.get("sig") == _sig_hash(sig) and isinstance(d.get("records"), list):
+            return d["records"]
+    except (OSError, ValueError):
+        pass
+    return None
+
+
+def _save_disk_cache(sig, records) -> None:
+    try:
+        _CACHE_FILE.parent.mkdir(parents=True, exist_ok=True)
+        tmp = _CACHE_FILE.with_suffix(".tmp")
+        tmp.write_text(json.dumps({"sig": _sig_hash(sig), "records": records},
+                                  ensure_ascii=False), encoding="utf-8")
+        tmp.replace(_CACHE_FILE)
+    except (OSError, ValueError):
+        pass
+
 # ★ R22：产物库不再只有 `*.md` —— **日志（`.run.log`）与 json（`*.json`）也入产物**。
 #   每份都带 `kind`（md/log/json）与 `layer`（总/修行/研究/对撞/元）两个分类标签。
 #   注：`*.packed.json` 是打包快照（实现细节、且与主产物重复），**不作为产物收录**。
@@ -272,6 +305,12 @@ def scan(force: bool = False) -> list[dict]:
     sig = _dir_signature()
     if not force and _CACHE["key"] == sig:
         return _CACHE["records"]
+    if not force:
+        _disk = _load_disk_cache(sig)
+        if _disk is not None:
+            _CACHE["key"] = sig
+            _CACHE["records"] = _disk
+            return _disk
 
     records = []
     seen: set = set()
@@ -293,6 +332,7 @@ def scan(force: bool = False) -> list[dict]:
     records.sort(key=lambda r: r["mtime"], reverse=True)
     _CACHE["key"] = sig
     _CACHE["records"] = records
+    _save_disk_cache(sig, records)
     return records
 
 

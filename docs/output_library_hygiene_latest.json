@@ -1,18 +1,18 @@
 {
   "schema": "dgtf.data_hygiene.v1",
-  "generated_at": "2026-11-08T21:07:33",
+  "generated_at": "2026-11-09T11:45:10",
   "note": "只读盘点；不删除、不改写历史产物/已签记录。建议动作需人工确认。",
   "outputs": {
-    "packed": 236,
-    "md": 1354,
-    "pack_only_n": 105,
-    "md_only_n": 1223,
+    "packed": 168,
+    "md": 1318,
+    "pack_only_n": 27,
+    "md_only_n": 1177,
     "pack_only_sample": [
-      "20261019_085657_AI能否独立完成数字IC设计边界",
-      "20261022_113206_元DGTF是什么？",
-      "20261022_183329_用一句话说明元DGTF的修行层作用",
-      "20261022_185552_DeepSeekAPI的base",
-      "20261023_211218_用一句话说明四层推理系统的最小可行闭环是"
+      "20261027_061718_HTTP201状态码表示什么",
+      "20261027_082757_HTTP304状态码表示什么",
+      "20261027_084237_HTTP301状态码表示什么",
+      "20261027_084903_HTTP302状态码表示什么",
+      "20261027_094951_HTTP403状态码表示什么"
     ],
     "md_only_sample": [
       "20260928_212311_人有灵魂吗",
@@ -21,9 +21,20 @@
       "20260928_225014_PPN",
       "20260928_231908_PNP"
     ],
-    "duplicate_groups_n": 5,
-    "duplicate_extra_files_n": 36,
+    "duplicate_groups_n": 3,
+    "duplicate_extra_files_n": 42,
     "duplicate_groups_sample": [
+      {
+        "question": "如何理解创造与秩序的关系？",
+        "n": 21,
+        "canonical": "20261108_222556_如何理解创造与秩序的关系.packed.json",
+        "duplicates": [
+          "20261108_222440_如何理解创造与秩序的关系.packed.json",
+          "20261108_221734_如何理解创造与秩序的关系.packed.json",
+          "20261108_221646_如何理解创造与秩序的关系.packed.json",
+          "20261108_221507_如何理解创造与秩序的关系.packed.json"
+        ]
+      },
       {
         "question": "宇宙为什么存在？",
         "n": 21,
@@ -36,54 +47,24 @@
         ]
       },
       {
-        "question": "如何理解创造与秩序的关系？",
-        "n": 14,
-        "canonical": "20261105_144039_如何理解创造与秩序的关系.packed.json",
-        "duplicates": [
-          "20261105_182308_如何理解创造与秩序的关系.packed.json",
-          "20261105_173812_如何理解创造与秩序的关系.packed.json",
-          "20261105_154533_如何理解创造与秩序的关系.packed.json",
-          "20261105_072501_如何理解创造与秩序的关系.packed.json"
-        ]
-      },
-      {
-        "question": "长江的长度是多少千米？",
-        "n": 2,
-        "canonical": "20261108_181935_长江的长度是多少千米.packed.json",
-        "duplicates": [
-          "20261025_161052_长江的长度是多少千米.packed.json"
-        ]
-      },
-      {
-        "question": "2024年中国GDP总量是多少亿元？",
-        "n": 2,
-        "canonical": "20261108_181812_2024年中国GDP总量是多少亿元.packed.json",
-        "duplicates": [
-          "20261026_081340_2024年中国GDP总量是多少亿元.packed.json"
-        ]
-      },
-      {
         "question": "规则如何影响创新？",
-        "n": 2,
-        "canonical": "js_final_verify_规则如何影响创新.packed.json",
+        "n": 3,
+        "canonical": "run_20261106_085514_18256_ede5430e_规则如何影响创新.packed.json",
         "duplicates": [
+          "js_final_verify_规则如何影响创新.packed.json",
           "20261105_190800_规则如何影响创新.packed.json"
         ]
       }
     ],
-    "answer_ready_false_n": 146,
+    "answer_ready_false_n": 129,
     "answer_ready_false_reasons": [
       {
         "reason": "路线回答契约缺失：确定的部分、被打破/失效的部分、退回 0 的残余、证伪条件",
         "n": 35
       },
       {
-        "reason": "(无原因)",
-        "n": 29
-      },
-      {
         "reason": "回答契约已补齐；内容仍需外部验证",
-        "n": 14
+        "n": 15
       },
       {
         "reason": "答案未针对本题（答案为空）",
@@ -110,11 +91,19 @@
         "n": 5
       },
       {
+        "reason": "路线回答契约缺失：保留的张力/未判定、残余风险、证伪条件",
+        "n": 5
+      },
+      {
         "reason": "事实证据未覆盖题面/无官方依据",
         "n": 4
       },
       {
-        "reason": "路线回答契约缺失：保留的张力/未判定、残余风险、证伪条件",
+        "reason": "路线回答契约缺失：整合后的回答",
+        "n": 4
+      },
+      {
+        "reason": "V2 composer：已组装，尚未做外部事实核验",
         "n": 4
       },
       {
@@ -128,6 +117,10 @@
       {
         "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
         "n": 3
+      },
+      {
+        "reason": "(无原因)",
+        "n": 2
       },
       {
         "reason": "未就绪：过程合同=未通过，原始就绪=否，答案质量=unverified，题型=fact",
@@ -144,14 +137,6 @@
       {
         "reason": "答案未针对本题（答案为空）；跨视角一致性不足（α=-0.500 < 0.667（低于 Krippendorff 下限））",
         "n": 1
-      },
-      {
-        "reason": "答案未针对本题（答案为空）；跨视角一致性不足（α=-0.403 < 0.667（低于 Krippendorff 下限））",
-        "n": 1
-      },
-      {
-        "reason": "答案是子问题清单，不是关系综合答案；跨视角一致性不足（α=-0.200 < 0.667（低于 Krippendorff 下限））",
-        "n": 1
       }
     ],
     "classification": {
@@ -167,7 +152,7 @@
     "note": "历史签署记录只读注解；不改签名/账本。"
   },
   "audit_tmp": {
-    "bytes": 126819574
+    "bytes": 601175296
   },
   "duplicate_archive": {
     "schema": "dgtf.output_duplicates_archive.v1",

@@ -1,54 +1,54 @@
 {
  "ok": true,
- "version": "2.11.24",
+ "version": "2.11.29",
  "cache_tags": [
-  "2.11.24-status-top-35"
+  "2.11.29-super-unified2"
  ],
  "checks": [
   {
    "name": "APP_VERSION 可读",
    "ok": true,
-   "detail": "2.11.24"
+   "detail": "2.11.29"
   },
   {
    "name": "静态查询串同版本",
    "ok": true,
-   "detail": "['2.11.24-status-top-35']"
+   "detail": "['2.11.29-super-unified2']"
   },
   {
    "name": "根 README 当前版本",
    "ok": true,
-   "detail": "2.11.24"
+   "detail": "2.11.29"
   },
   {
    "name": "App README 当前版本",
    "ok": true,
-   "detail": "2.11.24"
+   "detail": "2.11.29"
   },
   {
    "name": "PROJECT_LAYOUT 当前版本",
    "ok": true,
-   "detail": "2.11.24"
+   "detail": "2.11.29"
   },
   {
    "name": "发布说明存在",
    "ok": true,
-   "detail": "2.11.24"
+   "detail": "2.11.29"
   },
   {
    "name": "CHANGELOG 含当前 App 版本",
    "ok": true,
-   "detail": "2.11.24"
+   "detail": "2.11.29"
   },
   {
    "name": "NAMING 当前 App 版本",
    "ok": true,
-   "detail": "2.11.24"
+   "detail": "2.11.29"
   },
   {
    "name": "NAMING App 发布标签",
    "ok": true,
-   "detail": "2.11.24"
+   "detail": "2.11.29"
   }
  ]
 }
