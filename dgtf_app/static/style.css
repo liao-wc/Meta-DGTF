@@ -115,16 +115,11 @@ body.panel-open #rl-bar{opacity:0 !important;pointer-events:none !important}
    于是运行日志挂回首屏、和输入框上下叠成**两个框**（用户截图）。
    首屏本来就没有日志区，所以按「页面状态」钉死，不再逐条路径打补丁。 */
 body.stage-empty #runlog{display:none !important}
-/* 面板打开时用 visibility 隐藏对话，保留滚动位置；display:none 会把 scrollTop 重置为 0 */
-body.panel-open #runlog{visibility:hidden !important}
 /* 20261112：面板打开时背景首屏不再透出，避免输入框/欢迎语看起来跳到面板上方 */
 body.panel-open #sheet{background:rgba(11,13,18,.85) !important;backdrop-filter:none !important;
   -webkit-backdrop-filter:none !important}
 html[data-theme="light"] body.panel-open #sheet{background:rgba(246,247,251,.86) !important}
-body.panel-open .composer,
-body.panel-open #welcome,
-body.panel-open .welcome,
-body.panel-open #goal-bar{visibility:hidden !important}
+
 
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
 
@@ -2934,12 +2929,12 @@ html[data-theme="dark"] #runlog-body .sa-bubble{color:#1D4ED8 !important}
 .dsh-health-banner button{font-size:10.5px;padding:1px 6px}
 .dsh-health-banner button[disabled]{opacity:.45;cursor:default}
 /* ── Super Agent 调度台（2.11.31 UI） ───────────────────── */
-.sa-console{margin:8px 0;padding:10px 12px;border:1px solid var(--hair);border-radius:10px;
-  background:linear-gradient(180deg,rgba(120,160,255,.06),rgba(120,160,255,.015));
-  display:flex;flex-direction:column;gap:8px}
+.sa-console{margin:0;padding:10px 12px;border:1px solid var(--hair);border-radius:10px;
+  background:var(--s1);display:flex;flex-direction:column;gap:8px}
 .sa-console-head{display:flex;align-items:center;gap:8px;min-width:0}
 .sa-console-title{font-size:12.5px;font-weight:650;color:var(--t1)}
-.sa-chip{font-size:10.5px;padding:2px 9px;border-radius:999px;border:1px solid var(--hair);color:var(--t2)}
+.sa-chip{font-size:10.5px;padding:2px 9px;border-radius:999px;border:1px solid var(--hair);
+  color:var(--t2);background:var(--s2)}
 .sa-chip.running{color:#8fc0ff;border-color:rgba(110,160,255,.45);background:rgba(80,130,255,.10)}
 .sa-chip.done{color:#7fe0a6;border-color:rgba(90,210,140,.40);background:rgba(80,200,130,.08)}
 .sa-chip.idle{opacity:.8}
@@ -2947,7 +2942,7 @@ html[data-theme="dark"] #runlog-body .sa-bubble{color:#1D4ED8 !important}
   text-overflow:ellipsis;white-space:nowrap;max-width:58%}
 .sa-child-grid{display:flex;gap:6px;flex-wrap:wrap}
 .sa-child{display:inline-flex;align-items:center;gap:6px;font-size:11px;padding:3px 9px;
-  border:1px solid var(--hair);border-radius:6px;color:var(--t2);background:rgba(255,255,255,.02)}
+  border:1px solid var(--hair);border-radius:6px;color:var(--t2);background:var(--s2)}
 .sa-child-dot{width:6px;height:6px;border-radius:50%;background:var(--t3);flex:0 0 auto}
 .sa-child.done .sa-child-dot{background:#65d894}
 .sa-child.running .sa-child-dot{background:#74adff}
