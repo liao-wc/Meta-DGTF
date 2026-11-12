@@ -57,8 +57,8 @@ DSH 执行队列（当前最可行路径）：
     scripts/closed_loop_dsh_queue_worker.py
 
 - 任务写入 dgtf_memory/closed_loop/dsh_queue.json；
-- worker 等待 DSH current/status running=false；
-- 提交当前 DSH 会话执行；
+- worker 直接向当前 DSH 会话提交 queue 任务；
+- 当前回合结束后 DSH 继续处理队列任务；
 - 结果写回四者闭环证据和 docs/closed_loop_dsh_queue_result.json。
 
 回合外验收：
