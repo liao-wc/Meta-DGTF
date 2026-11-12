@@ -11789,9 +11789,36 @@ function _dshRenderPartial(s) {
     node = document.createElement("div");
     node.id = "dsh-partial";
     node.className = "dsh-partial rl-summary";
+    node.innerHTML = '<div class="dsh-partial-head" hidden>思考过程</div>'
+      + '<div class="dsh-partial-think" hidden></div>'
+      + '<div class="dsh-partial-out" hidden></div>'
+      + '<div class="dsh-partial-tool" hidden></div>';
     body.appendChild(node);
   }
-  if (node.textContent !== shown) node.textContent = shown;
+  const _head = node.querySelector(".dsh-partial-head");
+  const _think = node.querySelector(".dsh-partial-think");
+  const _out = node.querySelector(".dsh-partial-out");
+  const _tool = node.querySelector(".dsh-partial-tool");
+  if (reasoning) {
+    _head.hidden = false;
+    _head.textContent = "思考过程（流式中）";
+    _think.hidden = false;
+    _think.textContent = reasoning.slice(-2000);
+  } else {
+    _head.hidden = true; _think.hidden = true; _think.textContent = "";
+  }
+  if (text) {
+    _out.hidden = false;
+    _out.textContent = "正在输出…\n" + text;
+  } else {
+    _out.hidden = true; _out.textContent = "";
+  }
+  if (tool) {
+    _tool.hidden = false;
+    _tool.textContent = "工具调用生成中：" + tool + "\n" + toolArgs.slice(-400);
+  } else {
+    _tool.hidden = true; _tool.textContent = "";
+  }
   dshPartialText = shown;
   if (logFollow) body.scrollTop = body.scrollHeight;
 }

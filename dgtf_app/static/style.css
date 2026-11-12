@@ -2970,6 +2970,11 @@ html[data-theme="dark"] #runlog-body .sa-bubble{color:#1D4ED8 !important}
 .dsh-partial{white-space:pre-wrap;border-left:2px solid rgba(110,160,255,.55);
   padding:4px 8px;margin:6px 0;color:var(--t2);background:rgba(80,130,255,.05);
   border-radius:4px;font-size:11.5px;line-height:1.6}
+.dsh-partial-head{font-size:10.5px;color:var(--t2);font-weight:600;margin-bottom:2px}
+.dsh-partial-think{white-space:pre-wrap;color:var(--t3);font-size:10.8px;line-height:1.55;
+  max-height:190px;overflow:auto;margin-bottom:5px}
+.dsh-partial-out{white-space:pre-wrap;color:var(--t2);font-size:11.5px;line-height:1.6}
+.dsh-partial-tool{white-space:pre-wrap;color:var(--t3);font-size:10.5px;margin-top:4px}
 .sa-unified-label{font-size:10.5px;color:var(--t2);letter-spacing:.08em}
 .sa-roles{display:flex;gap:5px;flex-wrap:wrap}
 .sa-role{font-size:10.2px;padding:1px 7px;border-radius:5px;border:1px solid var(--hair);
