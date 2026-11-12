@@ -2212,11 +2212,33 @@ async function saveGoalBar(payload) {
   if (typeof loadDgtfAgentGoal === 'function') loadDgtfAgentGoal();
 }
 
+async function controlGoalBar(action) {
+  const act = String(action || '').toLowerCase();
+  try {
+    const r = await api('/api/agent/goal/control', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({action: act}), timeout_ms: 60000});
+    if (!r || !r.ok) throw new Error((r && r.error) || '目标控制失败');
+    if (act === 'pause' && typeof stopGoalExecPoll === 'function') stopGoalExecPoll();
+    await loadGoalBar();
+    if (typeof loadDgtfAgentGoal === 'function') loadDgtfAgentGoal();
+    return r;
+  } catch (e) {
+    alert('目标' + (act === 'pause' ? '暂停' : '恢复') + '失败：' + (e.message || e));
+    return null;
+  }
+}
 async function toggleGoalBar() {
   const g = goalBarState || {};
-  const next = g.phase === 'active' ? 'paused' : 'active';
-  if (next === 'paused' && typeof stopGoalExecPoll === 'function') stopGoalExecPoll();
-  await saveGoalBar({phase: next});
+  return controlGoalBar(g.phase === 'active' ? 'pause' : 'resume');
+}
+async function ensureGoalActiveForMessage(task) {
+  if (/暂停目标|暂停 DSH 目标|暂停DSH目标/.test(String(task || ''))) return;
+  try {
+    await api('/api/agent/goal/control', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({action: 'resume'}), timeout_ms: 60000});
+  } catch (_) {}
 }
 
 async function editGoalBar() {
@@ -2357,6 +2379,11 @@ async function loadDgtfAgentGoal() {
         + ' · ' + bd.id) : '');
     const tb = $('#dgtf-agent-goal-toggle');
     if (tb) tb.textContent = g.phase === 'paused' ? '继续目标' : '暂停目标';
+    const _gphase = g.phase || bd.phase || '';
+    const _pb = $('#dgtf-agent-goal-pause');
+    const _rb = $('#dgtf-agent-goal-resume');
+    if (_pb) _pb.style.display = _gphase === 'paused' ? 'none' : '';
+    if (_rb) _rb.style.display = _gphase === 'paused' ? '' : 'none';
     const acts = $('#dgtf-agent-goal-actions');
     if (acts) acts.style.display = g.objective ? 'flex' : 'none';
     const bud = $('#dgtf-agent-goal-budget');
@@ -5528,6 +5555,7 @@ async function startDgtfAgentRun(question) {
   /* 统一调度：本地 Super Agent 是唯一入口；按任务类型自动路由。
      简单问答走本地自主循环，工具/项目/动作类任务交给绑定的 DSH 执行会话。 */
   const _saRawTask = superAgentTaskWithAttachments(question);
+  await ensureGoalActiveForMessage(_saRawTask);
   const _saTask = saStripRoute(_saRawTask);
   let _saRoute = saRouteFor(_saRawTask);
   const _forced = /^(#local|\/local|#dsh|\/dsh)\s/i.test(_saRawTask);
@@ -12906,6 +12934,8 @@ initDgtfAgentConfig();
   [['#goal-bar-toggle', toggleGoalBar], ['#goal-bar-edit', editGoalBar],
    ['#goal-bar-delete', deleteGoalBar],
    ['#dgtf-agent-goal-toggle', toggleGoalBar],
+   ['#dgtf-agent-goal-pause', function () { return controlGoalBar('pause'); }],
+   ['#dgtf-agent-goal-resume', function () { return controlGoalBar('resume'); }],
    ['#dgtf-agent-goal-edit', editGoalBar],
    ['#dgtf-agent-goal-delete', deleteGoalBar],
    ['#dgtf-agent-goal-budget-save', saveGoalBudget],
@@ -15821,7 +15851,8 @@ async function startSuperAgentControl() {
   const task = String((inp && inp.value) || "").trim();
   if (!task) { if (msg) msg.textContent = "先输入任务"; return; }
   if (btn) btn.disabled = true;
-  if (msg) msg.textContent = "调度中…";
+  if (msg) msg.textContent = "正在恢复目标并调度…";
+  await ensureGoalActiveForMessage(task);
   try {
     const r = await api("/api/super_agent/unified/run", {
       method: "POST", headers: {"Content-Type": "application/json"},
