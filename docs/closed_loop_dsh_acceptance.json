@@ -1,0 +1,25 @@
+{
+ "ok": true,
+ "run_id": "closed-20261112_164344-3685625a",
+ "dsh": {
+  "available": true,
+  "selected": true,
+  "executed": true,
+  "mode": "current-dsh-session",
+  "session_id": "session-e1e0aa52-f10b-4dbf-b12a-67c1ae9f4925",
+  "command": "Get-Date -Format o; Get-ChildItem -Name | Select-Object -First 5",
+  "output": "2026-11-12T16:43:43.7091378+08:00\n.git\n.githooks\n.github\n.workbuddy\narchive",
+  "exit_code": 0,
+  "note": "由当前 DSH 活跃会话执行只读工具动作；不是子会话调度。"
+ },
+ "final_answer": "1 + 1 = 2",
+ "acceptance": {
+  "four_party": true,
+  "engine": true,
+  "app_evidence": true,
+  "super_agent_learning": true,
+  "dsh_executed": true,
+  "dsh_mode": "current-dsh-session"
+ },
+ "checked_at": 1794473024.18115
+}

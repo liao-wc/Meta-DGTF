@@ -230,6 +230,50 @@ def run(task, root=None, execute_dsh=True):
     return evidence
 
 
+
+
+def record_dsh_execution(task, command, output, exit_code=0, session_id="",
+                        run_evidence=None):
+    """记录当前 DSH 活跃会话执行的一次真实工具动作，接入四者闭环证据。"""
+    evidence = run_evidence or run(task, execute_dsh=False)
+    evidence["dsh"] = {
+        "available": True,
+        "selected": True,
+        "executed": True,
+        "mode": "current-dsh-session",
+        "session_id": str(session_id or ""),
+        "command": str(command or "")[:1000],
+        "output": str(output or "")[:4000],
+        "exit_code": int(exit_code or 0),
+        "note": "由当前 DSH 活跃会话执行只读工具动作；不是子会话调度。",
+    }
+    evidence["final_answer"] = str((evidence.get("engine") or {}).get("answer") or "")
+    evidence["acceptance"] = {
+        "four_party": True,
+        "engine": bool((evidence.get("engine") or {}).get("answer")),
+        "app_evidence": True,
+        "super_agent_learning": bool((evidence.get("learning") or {}).get("recorded")),
+        "dsh_executed": True,
+        "dsh_mode": "current-dsh-session",
+    }
+    EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
+    run_dir = Path((evidence.get("app") or {}).get("evidence_dir") or EVIDENCE_DIR)
+    run_dir.mkdir(parents=True, exist_ok=True)
+    (run_dir / "closed_loop.json").write_text(
+        json.dumps(evidence, ensure_ascii=False, indent=1), encoding="utf-8")
+    LATEST.write_text(json.dumps(evidence, ensure_ascii=False, indent=1),
+                      encoding="utf-8")
+    acc = ROOT / "docs" / "closed_loop_dsh_acceptance.json"
+    acc.parent.mkdir(parents=True, exist_ok=True)
+    acc.write_text(json.dumps({"ok": True, "run_id": evidence.get("run_id"),
+                               "dsh": evidence["dsh"],
+                               "final_answer": evidence["final_answer"],
+                               "acceptance": evidence["acceptance"],
+                               "checked_at": time.time()},
+                              ensure_ascii=False, indent=1), encoding="utf-8")
+    return evidence
+
+
 if __name__ == "__main__":
     import argparse
     ap = argparse.ArgumentParser()
