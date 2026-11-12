@@ -3898,6 +3898,33 @@ def _agent_local_chat(payload: dict) -> dict:
 
 _LOCAL_CHAT_JOBS = {}
 _LOCAL_CHAT_JOBS_LOCK = __import__("threading").Lock()
+def _local_chat_jobs_path():
+    return Path(__file__).resolve().parent.parent / "dgtf_memory" / "agent_console" / "local_chat_jobs.json"
+
+
+def _local_chat_jobs_save():
+    import json as _json
+    try:
+        with _LOCAL_CHAT_JOBS_LOCK:
+            data = dict(_LOCAL_CHAT_JOBS)
+        p = _local_chat_jobs_path()
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(_json.dumps(data, ensure_ascii=False, indent=1),
+                     encoding="utf-8")
+    except Exception:
+        pass
+
+
+def _local_chat_jobs_remove(sid):
+    try:
+        with _LOCAL_CHAT_JOBS_LOCK:
+            _LOCAL_CHAT_JOBS.pop(sid, None)
+        _local_chat_jobs_save()
+    except Exception:
+        pass
+
+
+
 
 
 def _agent_local_chat_async_worker(local_sid, dsh_sid, text):
@@ -3970,8 +3997,7 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text):
     except Exception:
         pass
     finally:
-        with _LOCAL_CHAT_JOBS_LOCK:
-            _LOCAL_CHAT_JOBS.pop(local_sid, None)
+        _local_chat_jobs_remove(local_sid)
 
 
 def _agent_local_chat_async(payload: dict) -> dict:
@@ -3990,6 +4016,7 @@ def _agent_local_chat_async(payload: dict) -> dict:
             return {"ok": True, "pending": True, "local_session_id": local_sid,
                     "dsh_session_id": dsh_sid, "already_running": True}
         _LOCAL_CHAT_JOBS[local_sid] = True
+    _local_chat_jobs_save()
     try:
         hist = _load_local(local_sid)
         hist.append({"task": text, "final": "", "ts": _time.time(),
@@ -4011,14 +4038,25 @@ def _agent_local_chat_async(payload: dict) -> dict:
 
 def _agent_local_chat_status(local_session_id: str) -> dict:
     from agent_console import load_session as _load_local
+    from agent_console import save_session as _save_local
     sid = str(local_session_id or "").strip()
     if not sid:
         return {"ok": False, "error": "local_session_id_required"}
     hist = _load_local(sid)
     entry = hist[-1] if hist else {}
     status = str(entry.get("status") or ("done" if entry.get("final") else "idle"))
-    if status == "done" and entry.get("final") and not entry.get("dsh_steps_note"):
-        status = "done"
+    if status == "running":
+        with _LOCAL_CHAT_JOBS_LOCK:
+            _active = sid in _LOCAL_CHAT_JOBS
+        if not _active:
+            entry["status"] = "interrupted"
+            entry["final"] = "执行中断：后台任务已不在运行。"
+            try:
+                hist[-1] = entry
+                _save_local(sid, hist)
+            except Exception:
+                pass
+            status = "interrupted"
     return {"ok": True, "local_session_id": sid, "status": status,
             "entry": entry, "pending": status == "running"}
 

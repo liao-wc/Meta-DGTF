@@ -5330,6 +5330,9 @@ async function startUnifiedSaChat(question) {
         }
         continue;
       }
+      if (String(_entry.status || '') === 'interrupted') {
+        throw new Error(String(_entry.final || '执行中断'));
+      }
       r = {
         ok: true,
         local_session_id: dgtfAgentSession,
