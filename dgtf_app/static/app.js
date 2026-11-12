@@ -4711,6 +4711,8 @@ function _saScheduleAutoBottom() {
   if (_saAutoBottomTimer) clearTimeout(_saAutoBottomTimer);
   _saAutoBottomTimer = setTimeout(function () {
     if (document.visibilityState === "hidden") return;
+    if (!logFollow) return;                 // 用户点了「已暂停」：不再自动跳末尾
+    if (dshCurrent && dshCurrent.live) return; // 实时会话由跟随按钮控制
     const body = document.getElementById("runlog-body");
     if (!body) return;
     if (saAtBottom(body)) return;
@@ -5978,8 +5980,9 @@ async function loadDshChats() {
 function updateDshConvBar() {
   const bar = document.querySelector('#dsh-conv-bar');
   if (!bar) return;
-  bar.classList.toggle('hidden', !dshMode);
-  if (!dshMode) return;
+  const _liveView = !!(dshCurrent && dshCurrent.live);
+  bar.classList.toggle('hidden', !(dshMode || _liveView));
+  if (!(dshMode || _liveView)) return;
   const cur = document.querySelector('#dsh-conv-current');
   const run = document.querySelector('#dsh-conv-running');
   const turns = (dshConversation && dshConversation.turns) || [];
@@ -6365,11 +6368,12 @@ function renderDshConversationView() {
   }
   inner += '</div>';
   const foldState = captureDshFoldState(body);
-  const fromBottom = body.scrollHeight - body.scrollTop;
+  /* 暂停跟随时保持用户当前的绝对阅读位置，而不是保持「距底部距离」。 */
+  const prevTop = body.scrollTop;
   body.innerHTML = inner;
   restoreDshFoldState(body, foldState);
   if (logFollow) scrollDshBottom();
-  else body.scrollTop = Math.max(0, body.scrollHeight - fromBottom);
+  else body.scrollTop = Math.max(0, prevTop);
   updateDshFollowBtn();
   updateDshControls();
 }
@@ -6547,7 +6551,8 @@ function renderDshView() {
     inner += '</div>';
   }
   const foldState = captureDshFoldState(body);
-  const fromBottom = body.scrollHeight - body.scrollTop;
+  /* 暂停跟随时保持用户当前的绝对阅读位置，而不是保持「距底部距离」。 */
+  const prevTop = body.scrollTop;
   body.innerHTML = inner;
   restoreDshFoldState(body, foldState);
   if (dshPendingScrollAnchor) {
@@ -6559,7 +6564,7 @@ function renderDshView() {
       body.scrollTop = Math.max(0, anchor.top + (body.scrollHeight - anchor.height));
     });
   } else if (logFollow) scrollDshBottom();
-  else body.scrollTop = Math.max(0, body.scrollHeight - fromBottom);
+  else body.scrollTop = Math.max(0, prevTop);
   updateDshControls();
 } 
 function setDetailMeta(text) {
@@ -11959,12 +11964,10 @@ async function syncDshCurrentView() {
   dshCurrent.turn = dshLiveState.turn;
   dshCurrent.step = dshLiveState.step;
   dshCurrent.inbox = dshLiveState.inbox;
-  /* 运行中且用户 8 秒内没有主动滚动：自动跟随最新步骤。 */
-  if (dshLiveState.running
-      && Date.now() - (_lastUserScrollAt || 0) > 8000) {
-    logFollow = true;
-  }
+  /* 是否跟随只由「跟随中 / 已暂停」按钮和用户滚动决定；
+     不再按时间自动跳回末尾。 */
   if (changed) renderDshView();
+  updateDshConvBar();
 }
 
 function startDshViewPoll() {
