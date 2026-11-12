@@ -15112,21 +15112,28 @@ if (document.readyState === "loading") {
 } else {
   initSuperAgentUnified();
 }
-/* 首屏恢复完成后尝试启动实时镜像；最多 6 次，成功后停止。 */
-let _dshLiveBootTries = 0;
-const _dshLiveBootTimer = setInterval(function () {
-  _dshLiveBootTries += 1;
+
+/* 进入会话视图（stage-run）时启动一次实时镜像；不周期重建。 */
+function startDshLiveWhenPossible() {
+  if (!document.body.classList.contains("stage-run")) return;
+  if (document.body.classList.contains("stage-empty")) return;
+  if (document.body.classList.contains("panel-open")) return;
   if (typeof dshCurrent !== "undefined" && dshCurrent && dshCurrent.live) {
     try { if (!dshViewPollTimer) startDshViewPoll(); } catch (_) {}
-    clearInterval(_dshLiveBootTimer);
     return;
   }
-  if (document.body.classList.contains("stage-run")
-      && !document.body.classList.contains("stage-empty")) {
-    try { openDshCurrentLiveView(); } catch (_) {}
-  }
-  if (_dshLiveBootTries >= 6) clearInterval(_dshLiveBootTimer);
-}, 2000);
+  try { openDshCurrentLiveView(); } catch (_) {}
+}
+try {
+  const _dshBodyObserver = new MutationObserver(function () {
+    if (document.body.classList.contains("stage-run")) {
+      setTimeout(startDshLiveWhenPossible, 350);
+    }
+  });
+  _dshBodyObserver.observe(document.body, {attributes: true, attributeFilter: ["class"]});
+} catch (_) {}
+setTimeout(startDshLiveWhenPossible, 2200);
+
 
 
 

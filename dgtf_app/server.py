@@ -11801,13 +11801,19 @@ class Handler(BaseHTTPRequestHandler):
                     except Exception:
                         _live.append({"name": str(_c.get("name") or ""),
                                       "running": False, "role": "", "text": ""})
+                try:
+                    from dgtf_super_agent.src.orchestration import (
+                        policy as _orch_policy)
+                    _policy = _orch_policy()
+                except Exception:
+                    _policy = {"mode": "parallel", "max_children": 3,
+                               "child_timeout_s": 120, "max_retries": 2,
+                               "restore_main": True,
+                               "executor": "dsh-multi-child-session"}
                 return self._json({
                     "ok": True,
                     "dispatch_active": bool(_CLOSED_LOOP_DISPATCH_ACTIVE),
-                    "policy": {"mode": "parallel", "max_children": 3,
-                               "child_timeout_s": 120, "max_retries": 2,
-                               "restore_main": True,
-                               "executor": "dsh-multi-child-session"},
+                    "policy": _policy,
                     "live": _live,
                     "state": "running" if _pending else (
                         "done" if _latest.get("acceptance") else "idle"),
