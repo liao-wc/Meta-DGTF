@@ -7918,57 +7918,70 @@ def _closed_loop_queue_worker_loop():
             from dgtf_super_agent.src import dsh_client as _dc
             task = str(req.get("task") or "")
             orig = ""
-            child = {}
-            answer = ""
+            children = []
+            results = []
             try:
                 orig = str((_dc._get("/api/dsh/current/status", timeout=10) or {}).get("session_id") or "")
                 ast = _dc._get("/api/dsh/app_state", timeout=15) or {}
                 st = ast.get("state") or {}
                 running = set(str(x) for x in (ast.get("running") or []))
+                wanted = req.get("sessions") or ["all"]
                 for c in (st.get("children") or []):
                     csid = str(c.get("session_id") or "")
-                    if csid and csid not in running:
-                        child = c
-                        break
-                if not child:
+                    if not csid or csid in running:
+                        continue
+                    if wanted != ["all"] and str(c.get("name") or "") not in wanted:
+                        continue
+                    children.append(c)
+                if not children:
                     raise RuntimeError("no_idle_child_session")
-                sid = str(child.get("session_id") or "")
-                # 会话视图实时切到被委派的子会话；执行完恢复。
-                _dc._post("/api/dsh/app_state/action", {
-                    "action": "select", "session_id": sid}, timeout=20)
-                before = 0
-                try:
-                    before = int((_dc._get(
-                        "/api/dsh/sessions/" + sid + "/messages?limit=1",
-                        timeout=15) or {}).get("as_of") or 0)
-                except Exception:
-                    before = 0
-                started = _dc._post("/api/dsh/direct", {
-                    "task": task[:8000], "mode": "queue"}, timeout=30)
-                if not started.get("ok"):
-                    raise RuntimeError(str(started.get("error") or "dsh_submit_failed"))
-                task_seq = 0
                 task_key = task.strip()[:80]
-                deadline = _t.time() + 180
-                while _t.time() < deadline and not answer:
-                    _t.sleep(1.0)
-                    now = _dc._get("/api/dsh/sessions/" + sid + "/messages?limit=200",
-                                   timeout=30)
-                    for m in (now.get("messages") or []):
+                for child in children[:3]:
+                    sid = str(child.get("session_id") or "")
+                    cname = str(child.get("name") or "")
+                    try:
+                        # 会话视图实时切到当前子会话。
+                        _dc._post("/api/dsh/app_state/action", {
+                            "action": "select", "session_id": sid}, timeout=20)
+                        _t.sleep(1.0)
+                        before = 0
                         try:
-                            seq = int(m.get("seq") or 0)
+                            before = int((_dc._get(
+                                "/api/dsh/sessions/" + sid + "/messages?limit=1",
+                                timeout=15) or {}).get("as_of") or 0)
                         except Exception:
+                            before = 0
+                        started = _dc._post("/api/dsh/direct", {
+                            "task": task[:8000], "mode": "queue"}, timeout=30)
+                        if not started.get("ok"):
                             continue
-                        role = str(m.get("role") or "")
-                        txt = str(m.get("text") or "").strip()
-                        if (not task_seq and role == "user" and task_key
-                                and task_key in txt):
-                            task_seq = seq
-                            continue
-                        if task_seq and role == "assistant" and seq > task_seq and txt:
-                            answer = txt
-                if not answer:
-                    raise RuntimeError("dsh_child_queue_timeout")
+                        answer = ""
+                        task_seq = 0
+                        deadline = _t.time() + 120
+                        while _t.time() < deadline and not answer:
+                            _t.sleep(1.0)
+                            now = _dc._get("/api/dsh/sessions/" + sid + "/messages?limit=200",
+                                           timeout=30)
+                            for m in (now.get("messages") or []):
+                                try:
+                                    seq = int(m.get("seq") or 0)
+                                except Exception:
+                                    continue
+                                role = str(m.get("role") or "")
+                                txt = str(m.get("text") or "").strip()
+                                if (not task_seq and role == "user" and task_key
+                                        and task_key in txt):
+                                    task_seq = seq
+                                    continue
+                                if task_seq and role == "assistant" and seq > task_seq and txt:
+                                    answer = txt
+                        if answer:
+                            results.append({"session_name": cname, "session_id": sid,
+                                            "answer": answer})
+                    except Exception:
+                        continue
+                    finally:
+                        _t.sleep(0.5)
             finally:
                 if orig:
                     try:
@@ -7976,18 +7989,29 @@ def _closed_loop_queue_worker_loop():
                             "action": "select", "session_id": orig}, timeout=20)
                     except Exception:
                         pass
-            ev = _loop_record(task, "app-queue -> child-session",
-                             answer, 0, session_id=str(child.get("session_id") or ""),
-                             mode="child-session",
-                             session_label=str(child.get("name") or ""))
+            if not results:
+                raise RuntimeError("all_child_sessions_timeout")
+            from dgtf_super_agent.src.closed_loop import (
+                unify_super_agent as _loop_unify)
+            unified = _loop_unify(task, results)
+            labels = "+".join(str(r.get("session_name") or "") for r in results)
+            ids = ",".join(str(r.get("session_id") or "") for r in results)
+            ev = _loop_record(task, "app-queue -> multi-child-session",
+                             unified["unified_answer"], 0, session_id=ids,
+                             mode="multi-child-session",
+                             session_label=labels,
+                             final_answer=unified["unified_answer"],
+                             unified=unified)
             rows = _closed_loop_queue_read()
+            unified_text = str(unified.get("unified_answer") or "")
             for x in rows:
                 if x.get("id") == req.get("id"):
                     x["status"] = "done"
-                    x["answer"] = answer[:1000]
+                    x["answer"] = unified_text[:1000]
             _closed_loop_queue_write(rows)
             out = {"ok": True, "request": req, "run_id": ev.get("run_id"),
-                   "answer": answer, "dsh": ev.get("dsh"),
+                   "answer": unified_text, "sources": unified.get("sources"),
+                   "unified": unified, "dsh": ev.get("dsh"),
                    "acceptance": ev.get("acceptance"), "checked_at": _t.time()}
             (Path(__file__).resolve().parent.parent / "docs" / "closed_loop_dsh_queue_result.json").write_text(
                 json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")

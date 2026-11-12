@@ -1,22 +1,57 @@
 {
  "ok": true,
  "request": {
-  "id": "dshq-9d872d9867ad",
-  "task": "请只读检查项目当前状态，并用两句话总结 App、Super Agent、DSH 是否正常；不要修改文件。",
+  "id": "dshq-8c267535f836",
+  "task": "请执行只读检查并只回复：统一输出。",
   "status": "submitting",
-  "created": 1794473991.49695
+  "created": 1794474361.8472042,
+  "sessions": [
+   "all"
+  ]
  },
- "run_id": "closed-20261112_170023-d58e42a7",
- "answer": "只读检查显示 App 运行正常（2.11.29 / Engine 2.4.1，健康接口 ok），Super Agent 守护进程在运行且无错误，自动巡检当前为关闭状态。DSH 守护已启用且线程运行中、GUI 端口可连接，本轮未修改任何文件。",
+ "run_id": "closed-20261112_170613-5edd2e75",
+ "answer": "Super Agent 统一输出：\n统一输出\n\n（汇总来源：子1 / 子2）",
+ "sources": [
+  {
+   "session": "子1",
+   "session_id": "session-6989c45e-f24e-4b1e-84cd-c9aadbe5a370",
+   "answer": "统一输出"
+  },
+  {
+   "session": "子2",
+   "session_id": "session-e6edab1b-6a57-45ad-90f8-3d86b2924b14",
+   "answer": "统一输出"
+  }
+ ],
+ "unified": {
+  "unified_answer": "Super Agent 统一输出：\n统一输出\n\n（汇总来源：子1 / 子2）",
+  "sources": [
+   {
+    "session": "子1",
+    "session_id": "session-6989c45e-f24e-4b1e-84cd-c9aadbe5a370",
+    "answer": "统一输出"
+   },
+   {
+    "session": "子2",
+    "session_id": "session-e6edab1b-6a57-45ad-90f8-3d86b2924b14",
+    "answer": "统一输出"
+   }
+  ],
+  "source_count": 2,
+  "governance": {
+   "mode": "super-agent-unified-output",
+   "best_by": "longest_answer"
+  }
+ },
  "dsh": {
   "available": true,
   "selected": true,
   "executed": true,
-  "mode": "child-session",
-  "session_id": "session-6989c45e-f24e-4b1e-84cd-c9aadbe5a370",
-  "session_label": "子1",
-  "command": "app-queue -> child-session",
-  "output": "只读检查显示 App 运行正常（2.11.29 / Engine 2.4.1，健康接口 ok），Super Agent 守护进程在运行且无错误，自动巡检当前为关闭状态。DSH 守护已启用且线程运行中、GUI 端口可连接，本轮未修改任何文件。",
+  "mode": "multi-child-session",
+  "session_id": "session-6989c45e-f24e-4b1e-84cd-c9aadbe5a370,session-e6edab1b-6a57-45ad-90f8-3d86b2924b14",
+  "session_label": "子1+子2",
+  "command": "app-queue -> multi-child-session",
+  "output": "Super Agent 统一输出：\n统一输出\n\n（汇总来源：子1 / 子2）",
   "exit_code": 0,
   "note": "由当前 DSH 活跃会话执行只读工具动作；不是子会话调度。"
  },
@@ -26,7 +61,7 @@
   "app_evidence": true,
   "super_agent_learning": true,
   "dsh_executed": true,
-  "dsh_mode": "child-session"
+  "dsh_mode": "multi-child-session"
  },
- "checked_at": 1794474024.2239177
+ "checked_at": 1794474373.797778
 }

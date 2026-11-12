@@ -237,8 +237,8 @@ def run(task, root=None, execute_dsh=True):
 DSH_QUEUE = EVIDENCE_DIR / "dsh_queue.json"
 
 
-def queue_dsh_execution(task):
-    """把需要 DSH 执行的任务放入队列，由后台 worker 在 DSH 空闲时提交当前会话。"""
+def queue_dsh_execution(task, sessions=None):
+    """把委派任务放入队列；默认让所有子会话执行并统一输出。"""
     EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
     try:
         rows = json.loads(DSH_QUEUE.read_text(encoding="utf-8"))
@@ -247,7 +247,8 @@ def queue_dsh_execution(task):
     except Exception:
         rows = []
     req = {"id": "dshq-" + secrets.token_hex(6), "task": str(task or "").strip(),
-           "status": "pending", "created": time.time()}
+           "status": "pending", "created": time.time(),
+           "sessions": list(sessions or ["all"])}
     rows.append(req)
     DSH_QUEUE.write_text(json.dumps(rows, ensure_ascii=False, indent=1),
                          encoding="utf-8")
@@ -262,9 +263,38 @@ def pending_dsh_executions():
         return []
 
 
+
+
+def unify_super_agent(task, results):
+    """把多个子会话结果统一为 Super Agent 的一份最终输出。"""
+    rows = []
+    for r in (results or []):
+        answer = str((r or {}).get("answer") or "").strip()
+        if answer:
+            rows.append({"session": str((r or {}).get("session_name") or ""),
+                         "session_id": str((r or {}).get("session_id") or ""),
+                         "answer": answer})
+    best = ""
+    for r in sorted(rows, key=lambda x: len(x["answer"]), reverse=True):
+        best = r["answer"]
+        break
+    sources = [r["session"] for r in rows if r["session"]]
+    if not rows:
+        unified = "Super Agent 统一输出：没有可用的子会话结果。"
+    elif len(rows) == 1:
+        unified = "Super Agent 统一输出：\n" + best
+    else:
+        unified = ("Super Agent 统一输出：\n" + best
+                   + "\n\n（汇总来源：" + " / ".join(sources) + "）")
+    return {"unified_answer": unified, "sources": rows,
+            "source_count": len(rows),
+            "governance": {"mode": "super-agent-unified-output",
+                           "best_by": "longest_answer"}}
+
+
 def record_dsh_execution(task, command, output, exit_code=0, session_id="",
                         run_evidence=None, mode="current-dsh-session",
-                        session_label=""):
+                        session_label="", final_answer=None, unified=None):
     """记录一次真实 DSH 执行，接入四者闭环证据。"""
     evidence = run_evidence or run(task, execute_dsh=False)
     evidence["dsh"] = {
@@ -279,7 +309,10 @@ def record_dsh_execution(task, command, output, exit_code=0, session_id="",
         "exit_code": int(exit_code or 0),
         "note": "由当前 DSH 活跃会话执行只读工具动作；不是子会话调度。",
     }
-    evidence["final_answer"] = str((evidence.get("engine") or {}).get("answer") or "")
+    evidence["final_answer"] = str(
+        final_answer or (evidence.get("engine") or {}).get("answer") or "")
+    if unified:
+        evidence["super_agent_unified"] = unified
     evidence["acceptance"] = {
         "four_party": True,
         "engine": bool((evidence.get("engine") or {}).get("answer")),

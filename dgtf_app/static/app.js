@@ -14601,8 +14601,12 @@ async function loadClosedLoopLatest() {
     const e = (d && d.evidence) || {};
     if (d && d.ok && e.run_id) {
       btn.textContent = "四者闭环：已记录";
-      btn.title = "run=" + e.run_id + " · answer=" + String((e.engine || {}).answer || "").slice(0, 80)
-        + " · dsh=" + !!((e.dsh || {}).executed);
+      const _unified = e.super_agent_unified || {};
+      const _ans = _unified.unified_answer || e.final_answer
+        || (e.engine || {}).answer || "";
+      btn.title = "run=" + e.run_id + " · unified=" + String(_ans).slice(0, 120)
+        + " · dsh=" + !!((e.dsh || {}).executed)
+        + " · mode=" + String((e.dsh || {}).mode || "");
       btn.dataset.ok = "1";
     } else {
       btn.textContent = "四者闭环：无记录";
