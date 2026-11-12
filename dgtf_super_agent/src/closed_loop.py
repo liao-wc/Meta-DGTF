@@ -40,6 +40,24 @@ def _dsh_restore_session(sid):
         pass
 
 
+
+def _pick_idle_child():
+    """优先返回 App 已登记且空闲的子会话（子1/子2/子3）。"""
+    try:
+        from dgtf_super_agent.src import dsh_client as dc
+        ast = dc._get("/api/dsh/app_state", timeout=15) or {}
+        st = ast.get("state") or {}
+        running = set(str(x) for x in (ast.get("running") or []))
+        for c in (st.get("children") or []):
+            sid = str(c.get("session_id") or "")
+            if sid and sid not in running:
+                return {"session_id": sid,
+                        "name": str(c.get("name") or "")}
+    except Exception:
+        pass
+    return None
+
+
 def _dsh_execute(task, timeout=180):
     """在独立 DSH 子会话执行任务，不切当前 pin。"""
     import time as _t
@@ -57,10 +75,18 @@ def _dsh_execute(task, timeout=180):
     except Exception:
         pass
     try:
-        new = dc._post("/api/dsh/sessions/new", {})
-        sid = str((new or {}).get("session_id") or "")
+        # 优先复用 App 已有的子会话（子1/子2/子3），不再每次新建。
+        sid = ""
+        _child = _pick_idle_child()
+        if _child:
+            sid = str(_child.get("session_id") or "")
+            out["existing_child"] = str(_child.get("name") or "")
         if not sid:
-            raise RuntimeError("dsh_session_create_failed")
+            _new = dc._post("/api/dsh/sessions/new", {})
+            sid = str((_new or {}).get("session_id") or "")
+            out["created_new"] = bool(sid)
+        if not sid:
+            raise RuntimeError("no_idle_child_and_create_failed")
         out["session_id"] = sid
         # DSH 桌面端只执行当前会话：临时切换，执行后恢复。
         dc._post("/api/dsh/app_state/action", {
