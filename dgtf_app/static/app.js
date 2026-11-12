@@ -5549,6 +5549,101 @@ function saRouteFor(text) {
 function saStripRoute(text) {
   return String(text || '').replace(/^(#local|\/local|#dsh|\/dsh)\s+/i, '').trim();
 }
+async function startUnifiedSaHome(question) {
+  const task = String(question || "").trim();
+  if (!task) return;
+  const body = document.getElementById("runlog-body");
+  if (!body) return;
+  document.body.classList.remove("stage-empty");
+  document.body.classList.add("stage-run");
+  const rl = document.getElementById("runlog");
+  if (rl) rl.classList.remove("hidden");
+  const lane = document.createElement("div");
+  lane.className = "rl-lane rl-boot";
+  lane.id = "sa-home-unified";
+  lane.innerHTML = '<div class="rl-lane-head">统一 Super Agent · 调度会话</div>'
+    + '<div class="rl-line"><span class="rl-txt" id="sa-home-status">提交中…</span></div>'
+    + '<div id="sa-home-steps"></div><div id="sa-home-final"></div>';
+  body.appendChild(lane);
+  body.scrollTop = body.scrollHeight;
+  const stEl = document.getElementById("sa-home-status");
+  const stepEl = document.getElementById("sa-home-steps");
+  const finalEl = document.getElementById("sa-home-final");
+  const badge = document.getElementById("rl-badge");
+  if (badge) { badge.className = "badge"; badge.textContent = "运行中"; }
+  const _render = function (run, note) {
+    if (!run) return;
+    const p = run.progress || {};
+    let txt = (note || "统一会话") + " · " + String(run.status || "running");
+    if (run.local_session_id) txt += "\n本地会话：" + run.local_session_id;
+    if (run.dsh_session_id) txt += " · DSH：" + String(run.dsh_session_id).slice(0, 18);
+    if (run.kind === "team" && run.queue_id) txt += "\n团队任务：" + run.queue_id;
+    if (run.status === "queued") txt += "\n排队位置：" + String(run.position || 1);
+    else if (p.elapsed_s != null) txt += "\n已运行 " + String(p.elapsed_s) + "s · 消息 " + String(p.messages || 0) + " 条";
+    if (stEl) stEl.textContent = txt;
+    if (stepEl) {
+      const steps = Array.isArray(run.steps) ? run.steps : [];
+      stepEl.innerHTML = steps.map(function (s) {
+        const t = String((s && s.type) || "step");
+        const d = t === "tool" ? ("工具：" + String((s && s.name) || "?"))
+          : (t === "result" ? ("结果：" + (s.ok ? "成功" : "失败")) : t);
+        return '<div class="rl-line"><span class="rl-txt">#' + esc(String((s && s.seq) || "")) + " · " + esc(d) + "</span></div>";
+      }).join("");
+    }
+    if (finalEl && run.final) {
+      finalEl.innerHTML = '<div class="sa-main-reply"><div class="sa-main-body">'
+        + esc(String(run.final)) + "</div></div>";
+    }
+  };
+  try {
+    const r = await api("/api/super_agent/unified/run", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({task: task, mode: "auto"}), timeout_ms: 60000});
+    if (!r || !r.ok) throw new Error((r && r.error) || "统一调度失败");
+    let run = r.run || {};
+    _render(run, "已提交");
+    if (run.kind === "app_action") {
+      try { _saControlExecuteAction(run); } catch (_) {}
+    }
+    const rid = String(run.id || "");
+    let latest = run;
+    for (let i = 0; i < 400; i++) {
+      if (["done", "error", "timeout", "interrupted", "canceled"].indexOf(String(latest.status || "")) >= 0) break;
+      await new Promise(function (res) { setTimeout(res, 1500); });
+      try {
+        const sr = await api("/api/super_agent/unified/status");
+        const cur = (sr && sr.latest) || {};
+        if (rid && String(cur.id || "") !== rid) continue;
+        latest = cur;
+        _render(latest, latest.status === "running" ? "执行中" : "统一会话");
+        if (latest.needs_recovery) {
+          try {
+            const rr = await api("/api/super_agent/unified/recover", {
+              method: "POST", headers: {"Content-Type": "application/json"},
+              body: JSON.stringify({}), timeout_ms: 60000});
+            if (rr && rr.run) latest = rr.run;
+          } catch (_) {}
+        }
+      } catch (_) {}
+    }
+    _render(latest, "完成");
+    if (badge) {
+      const ok = String(latest.status || "") === "done";
+      badge.className = "badge " + (ok ? "done" : "bad");
+      badge.textContent = ok ? "完成" : "失败";
+    }
+    if (latest.status !== "done") {
+      if (finalEl && !latest.final) {
+        finalEl.innerHTML = '<div class="rl-line"><span class="rl-txt">任务未完成：'
+          + esc(String(latest.error || latest.status || "")) + "</span></div>";
+      }
+    }
+  } catch (e) {
+    if (stEl) stEl.textContent = "统一调度失败：" + String(e.message || e).slice(0, 160);
+    if (badge) { badge.className = "badge bad"; badge.textContent = "失败"; }
+  }
+  body.scrollTop = body.scrollHeight;
+}
 async function startDgtfAgentRun(question) {
   question = String(question || '').trim();
   if (!question) { alert('请先输入问题'); return; }
@@ -6217,7 +6312,7 @@ function setDgtfAgentMode(on) {
       stopSaDshEmbed();
       if (rlSa) rlSa.classList.add('hidden');
     }
-    if (q) applyPlaceholder('Super Agent：输入问题后按回车/发送键运行（结果展开在当前对话页）', false);
+    if (q) applyPlaceholder('统一 Super Agent：输入任务后按回车/发送，自动调度本地 / DSH / 团队并显示过程与结果', false);
   } else {
     stopSaDshEmbed();
   }
@@ -7235,7 +7330,7 @@ async function startRun() {
     /* 发送即插话：先把用户气泡放进会话，再交给 DSH。 */
     enterDgtfAgentConversation();
     const _bubble = insertSaUserBubble(question);
-    playSendFx(question, function () { startDgtfAgentRun(question); }, _bubble);
+    playSendFx(question, function () { startUnifiedSaHome(question); }, _bubble);
     return;
   }
   if (dshMode) {
@@ -15877,16 +15972,27 @@ function initSuperAgentUnified() {
     _ucDefault.dataset.bound = "1";
     const _syncDefaultLabel = function () {
       let _on = false;
-      try { _on = localStorage.getItem("dgtf_default_view") === "unified"; } catch (_) {}
+      try {
+        _on = localStorage.getItem("dgtf_default_view") === "unified"
+          && localStorage.getItem("dgtf_default_view_user") === "1";
+      } catch (_) {}
       _ucDefault.textContent = _on ? "默认会话视图：开" : "设为默认会话视图";
     };
     _syncDefaultLabel();
     _ucDefault.addEventListener("click", function () {
       let _on = false;
-      try { _on = localStorage.getItem("dgtf_default_view") === "unified"; } catch (_) {}
       try {
-        if (_on) localStorage.removeItem("dgtf_default_view");
-        else localStorage.setItem("dgtf_default_view", "unified");
+        _on = localStorage.getItem("dgtf_default_view") === "unified"
+          && localStorage.getItem("dgtf_default_view_user") === "1";
+      } catch (_) {}
+      try {
+        if (_on) {
+          localStorage.removeItem("dgtf_default_view");
+          localStorage.removeItem("dgtf_default_view_user");
+        } else {
+          localStorage.setItem("dgtf_default_view", "unified");
+          localStorage.setItem("dgtf_default_view_user", "1");
+        }
       } catch (_) {}
       _syncDefaultLabel();
     });
@@ -16018,15 +16124,9 @@ function initSuperAgentUnified() {
     });
   }
   try {
-    var _autoBrowser = (navigator.webdriver === true);
-    var _testMode = /[?&](e2e|perf|test|ui)=/.test(String(location.search || ""));
-    if (!_autoBrowser && !_testMode && !localStorage.getItem("dgtf_default_view")) {
-      localStorage.setItem("dgtf_default_view", "unified");
-    }
-  } catch (_) {}
-  try {
     if (!window.__saDefaultViewOpened
-        && localStorage.getItem("dgtf_default_view") === "unified") {
+        && localStorage.getItem("dgtf_default_view") === "unified"
+        && localStorage.getItem("dgtf_default_view_user") === "1") {
       window.__saDefaultViewOpened = true;
       var _dvTries = 0;
       var _openDefaultView = function () {

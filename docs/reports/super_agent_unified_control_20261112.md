@@ -260,3 +260,10 @@ local_sa_e2e / unified_control / restart_recovery / goal_control_sync / self_hea
 - 发送普通消息后：active / disarmed
 - 执行 /goal resume 后：active / armed
 - 结果：ok=true
+
+## 首屏统一入口与 DSH Agent 按钮
+
+- 首屏输入框新增“统一 Super Agent”与“DSH Agent”两个模式按钮。
+- 选择统一 Super Agent 后直接发送：调用 /api/super_agent/unified/run，在对话页显示调度状态、步骤和最终结果。
+- DSH Agent 按钮单独切换到 DSH 对话模式。
+- 首屏默认不再自动打开 Super Agent 配置页；统一入口从首屏输入框进入。

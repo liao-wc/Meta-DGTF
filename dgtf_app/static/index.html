@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.31-ui-console99">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.31-ui-console99">
-<link rel="stylesheet" href="/static/style.css?v=2.11.31-ui-console99">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.31-ui-console100">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.31-ui-console100">
+<link rel="stylesheet" href="/static/style.css?v=2.11.31-ui-console100">
 </head>
 <body class="stage-empty">
-<script src="/static/theme-boot.js?v=2.11.31-ui-console99"></script>
+<script src="/static/theme-boot.js?v=2.11.31-ui-console100"></script>
 <div id="app-live-status" style="position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:9999;font-size:11px;color:var(--t3);background:rgba(20,20,24,.72);border:1px solid rgba(255,255,255,.08);border-radius:0 0 999px 999px;padding:4px 12px;pointer-events:auto;cursor:pointer;white-space:nowrap">Super Agent 状态：载入中…</div>
 
 <!-- 左上角三个按钮：抽屉（面板）/ 搜索对话产物 / 开启新对话
@@ -920,11 +920,17 @@
         <span class="p-name">演练模式</span>
       </label>
 
-      <button type="button" class="pill" id="pill-dgtf-agent" data-tip="先点选 Super Agent，再输入任务并发送；四子 Agent + 总控过程直接展开在对话页内">
+      <button type="button" class="pill" id="pill-dgtf-agent" data-tip="统一 Super Agent：从这里输入任务，自动调度本地/DSH/团队并显示过程与结果">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M12 4l7 4v8l-7 4-7-4V8l7-4zM12 4v16M5 8l14 8M19 8L5 16" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
         </svg>
-        <span class="p-name">Super Agent</span>
+        <span class="p-name">统一 Super Agent</span>
+      </button>
+      <button type="button" class="pill" id="pill-dsh" data-tip="DSH Agent：单独切换到 DeepSeek Harness 对话">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 6h16M4 12h10M4 18h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <span class="p-name">DSH Agent</span>
       </button>
       <button type="button" id="attach-btn" class="pill" data-tip="导入本地资料：解析/分块参与 BGE+BM25 RAG；原文留档，不训练、不外发、可删除（单文件≤100MB，单次≤50）" aria-label="导入文件">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -1050,6 +1056,6 @@
 
 
 
-<script src="/static/app.js?v=2.11.31-ui-console99"></script>
+<script src="/static/app.js?v=2.11.31-ui-console100"></script>
 </body>
 </html>
