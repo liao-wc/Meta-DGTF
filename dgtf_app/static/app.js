@@ -5270,17 +5270,40 @@ async function startUnifiedSaChat(question) {
   }
   try {
     const _body = JSON.stringify({local_session_id: sid, text: question});
-    const r = await api('/api/agent/local/chat', {
+    const _start = await api('/api/agent/local/chat/async', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
       body: _body,
-      timeout_ms: 150000
+      timeout_ms: 30000
     });
-    if (!r || !r.ok) throw new Error((r && r.error) || '统一执行失败');
-    dgtfAgentSession = String(r.local_session_id || sid);
+    if (!_start || !_start.ok) throw new Error((_start && _start.error) || '统一提交失败');
+    dgtfAgentSession = String(_start.local_session_id || sid);
     try { localStorage.setItem('dgtf_agent_session', dgtfAgentSession); } catch (_) {}
     const ls = $('#dgtf-agent-session');
     if (ls) ls.value = dgtfAgentSession;
+    if (_start.dsh_session_id) _unifiedDshSid = String(_start.dsh_session_id);
+    show('<div class="rl-lane rl-boot"><div class="rl-lane-head">本地 Super Agent · DSH 执行</div>'
+      + '<div class="rl-line"><span class="rl-txt">已提交 DSH 执行，等待后台完成…</span></div>'
+      + '<div class="rl-line"><span class="rl-txt">本地会话：' + esc(dgtfAgentSession)
+      + ' · DSH 会话：' + esc(_unifiedDshSid) + '</span></div></div>');
+    let r = null;
+    for (let _i = 0; _i < 600; _i++) {
+      await new Promise(function (resolve) { setTimeout(resolve, 1500); });
+      const _st = await api('/api/agent/local/chat/status?local_session_id='
+        + encodeURIComponent(dgtfAgentSession));
+      const _entry = (_st && _st.entry) || {};
+      if (String(_entry.status || '') === 'running') continue;
+      r = {
+        ok: true,
+        local_session_id: dgtfAgentSession,
+        dsh_session_id: _entry.dsh_session_id || _unifiedDshSid,
+        reply: String(_entry.final || ''),
+        steps: Array.isArray(_entry.steps) ? _entry.steps : []
+      };
+      break;
+    }
+    if (!r) throw new Error('统一执行等待超时');
+    if (!r.reply) throw new Error('统一执行未返回内容');
     const reply = String(r.reply || '');
     const _steps = Array.isArray(r.steps) ? r.steps : [];
     let _stepsHtml = '';
@@ -11899,20 +11922,17 @@ function _dshPartialSection(step) {
   head.className = "dsh-partial-step-head";
   const turn = Number(step.turn || 0);
   const num = Number(step.step || 0);
-  head.textContent = turn || num
-    ? ("第 " + (turn || "?") + " 轮 · 第 " + (num || "?") + " 步")
-    : "当前步骤";
-  sec.appendChild(head);
   const reasoning = String(step.reasoning || "");
-  if (reasoning) {
-    const h = document.createElement("div");
-    h.className = "dsh-partial-head";
-    h.textContent = "思考过程（流式中）";
-    const b = document.createElement("div");
-    b.className = "dsh-partial-think";
-    b.textContent = reasoning.slice(-2000);
-    sec.appendChild(h); sec.appendChild(b);
-  }
+  head.textContent = (turn || num
+    ? ("第 " + (turn || "?") + " 轮 · 第 " + (num || "?") + " 步")
+    : "当前步骤")
+    + (reasoning
+      ? (" · 思考过程（流式中）："
+         + (reasoning.length > 500 ? "…" : "")
+         + reasoning.slice(-500))
+      : "");
+  head.classList.add("dsh-partial-step-head-inline");
+  sec.appendChild(head);
   const text = String(step.text || "");
   if (text) {
     const b = document.createElement("div");
