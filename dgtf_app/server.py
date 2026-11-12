@@ -7939,70 +7939,77 @@ def _closed_loop_queue_worker_loop():
                 if not children:
                     raise RuntimeError("no_idle_child_session")
                 task_key = task.strip()[:80]
+                pending = []
+                # 服务状态机：先登记所有子会话任务，再并行轮询，避免串行等待。
                 for child in children[:3]:
                     sid = str(child.get("session_id") or "")
                     cname = str(child.get("name") or "")
-                    answer = ""
-                    errs = []
-                    for attempt in (1, 2):
+                    try:
+                        _dc._post("/api/dsh/app_state/action", {
+                            "action": "select", "session_id": sid}, timeout=20)
+                        _t.sleep(0.6)
+                        before = 0
                         try:
-                            # 会话视图实时切到当前子会话。
-                            _dc._post("/api/dsh/app_state/action", {
-                                "action": "select", "session_id": sid}, timeout=20)
-                            _t.sleep(1.0)
+                            before = int((_dc._get(
+                                "/api/dsh/sessions/" + sid + "/messages?limit=1",
+                                timeout=15) or {}).get("as_of") or 0)
+                        except Exception:
                             before = 0
+                        started = _dc._post("/api/dsh/direct", {
+                            "task": task[:8000], "mode": "queue"}, timeout=30)
+                        if not started.get("ok"):
+                            raise RuntimeError(str(started.get("error") or "dsh_submit_failed"))
+                        pending.append({"session_name": cname, "session_id": sid,
+                                        "before": before, "answer": "",
+                                        "errors": []})
+                    except Exception as exc:  # noqa: BLE001
+                        try:
+                            _loop_turn_err(task, exc, stage="child",
+                                           session=sid, retry=False)
+                        except Exception:
+                            pass
+                deadline = _t.time() + 120
+                while pending and _t.time() < deadline:
+                    _t.sleep(2.0)
+                    for item in list(pending):
+                        sid = item["session_id"]
+                        try:
+                            now = _dc._get("/api/dsh/sessions/" + sid + "/messages?limit=200",
+                                           timeout=30)
+                        except Exception:
+                            continue
+                        task_seq = 0
+                        for m in (now.get("messages") or []):
                             try:
-                                before = int((_dc._get(
-                                    "/api/dsh/sessions/" + sid + "/messages?limit=1",
-                                    timeout=15) or {}).get("as_of") or 0)
+                                seq = int(m.get("seq") or 0)
                             except Exception:
-                                before = 0
-                            _send = (task[:8000] if attempt == 1 else
-                                     ("请直接给出最终答案，不要调用工具。\n" + task)[:8000])
-                            started = _dc._post("/api/dsh/direct", {
-                                "task": _send, "mode": "queue"}, timeout=30)
-                            if not started.get("ok"):
-                                raise RuntimeError(str(started.get("error") or "dsh_submit_failed"))
-                            task_seq = 0
-                            deadline = _t.time() + 120
-                            while _t.time() < deadline and not answer:
-                                _t.sleep(1.0)
-                                now = _dc._get("/api/dsh/sessions/" + sid + "/messages?limit=200",
-                                               timeout=30)
-                                for m in (now.get("messages") or []):
-                                    try:
-                                        seq = int(m.get("seq") or 0)
-                                    except Exception:
-                                        continue
-                                    role = str(m.get("role") or "")
-                                    txt = str(m.get("text") or "").strip()
-                                    if (not task_seq and role == "user" and task_key
-                                            and task_key in txt):
-                                        task_seq = seq
-                                        continue
-                                    if task_seq and role == "assistant" and seq > task_seq and txt:
-                                        answer = txt
-                            if answer:
-                                break
-                            raise RuntimeError("child_timeout")
-                        except Exception as exc:  # noqa: BLE001
-                            errs.append(str(exc)[:300])
-                            try:
-                                _loop_turn_err(task, exc, stage="child",
-                                               session=sid, retry=(attempt == 1))
-                            except Exception:
-                                pass
-                            try:
-                                _dc._post("/api/dsh/sessions/" + sid + "/cancel",
-                                          {}, timeout=15)
-                            except Exception:
-                                pass
-                            _t.sleep(1.0)
-                    if answer:
-                        results.append({"session_name": cname, "session_id": sid,
-                                        "answer": answer, "attempts": attempt,
-                                        "turn_errors": errs})
-                    _t.sleep(0.5)
+                                continue
+                            role = str(m.get("role") or "")
+                            txt = str(m.get("text") or "").strip()
+                            if (not task_seq and role == "user" and task_key
+                                    and task_key in txt):
+                                task_seq = seq
+                                continue
+                            if task_seq and role == "assistant" and seq > task_seq and txt:
+                                item["answer"] = txt
+                        if item["answer"]:
+                            results.append({"session_name": item["session_name"],
+                                            "session_id": sid,
+                                            "answer": item["answer"],
+                                            "attempts": 1,
+                                            "parallel": True})
+                            pending.remove(item)
+                for item in pending:
+                    try:
+                        _loop_turn_err(task, "child_timeout", stage="child",
+                                       session=item["session_id"], retry=False)
+                    except Exception:
+                        pass
+                    try:
+                        _dc._post("/api/dsh/sessions/" + item["session_id"] + "/cancel",
+                                  {}, timeout=15)
+                    except Exception:
+                        pass
             finally:
                 _back = main_sid or orig
                 if _back:
