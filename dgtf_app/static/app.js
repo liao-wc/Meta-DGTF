@@ -14658,5 +14658,46 @@ if (document.readyState === "loading") {
 } else {
   initClosedLoop();
 }
+/* ── Super Agent 统一输出实时显示 ───────────────────────── */
+let _saUnifiedKey = "";
+async function pollSuperAgentUnified() {
+  const txt = document.getElementById("super-agent-unified-text");
+  const src = document.getElementById("super-agent-unified-sources");
+  if (!txt) return;
+  try {
+    const d = await api("/api/agent/closed_loop/latest");
+    const e = (d && d.evidence) || {};
+    const u = e.super_agent_unified || {};
+    const ans = String(u.unified_answer || e.final_answer
+      || (e.engine || {}).answer || "").trim();
+    let pending = 0;
+    try {
+      const q = await api("/api/agent/closed_loop/queue");
+      pending = Number((q && q.pending) || 0);
+    } catch (_) {}
+    const srcNames = ((u.sources || []).map(function (x) { return x.session; })
+      .filter(Boolean).join(" / ")) || ((e.dsh || {}).session_label || "");
+    const key = String(e.run_id || "") + "|" + ans + "|" + pending;
+    if (key === _saUnifiedKey) return;
+    _saUnifiedKey = key;
+    txt.textContent = (pending ? "【子会话执行中：" + pending + " 个任务】\n" : "")
+      + (ans || "暂无统一输出");
+    src.textContent = (e.run_id ? "run=" + e.run_id : "—")
+      + (srcNames ? " · 来源：" + srcNames : "")
+      + " · " + String((e.dsh || {}).mode || "");
+  } catch (e) {
+    txt.textContent = "统一输出读取失败：" + String(e.message || e).slice(0, 120);
+  }
+}
+function initSuperAgentUnified() {
+  pollSuperAgentUnified();
+  setInterval(pollSuperAgentUnified, 1500);
+}
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initSuperAgentUnified);
+} else {
+  initSuperAgentUnified();
+}
+
 
 
