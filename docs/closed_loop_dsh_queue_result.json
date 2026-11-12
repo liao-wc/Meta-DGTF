@@ -1,14 +1,14 @@
 {
  "ok": true,
  "request": {
-  "id": "dshq-84935bf1a102",
-  "task": "请只回复：团队计时验收通过",
+  "id": "dshq-0d1f5f89249f",
+  "task": "请只读检查并只回复：统一团队验收通过",
   "status": "submitting",
-  "created": 1794501150.4673212,
+  "created": 1794501231.2118075,
   "sessions": [
    "all"
   ],
-  "started_at": 1794501151.627401,
+  "started_at": 1794501231.7759564,
   "plan": {
    "schema": "meta_dgtf.super_agent.orchestration.v1",
    "steps": [
@@ -29,7 +29,7 @@
    "parallel": true
   }
  },
- "run_id": "closed-20261113_003327-3f6471e8",
+ "run_id": "closed-20261113_003454-9d38eae6",
  "plan": {
   "schema": "meta_dgtf.super_agent.orchestration.v1",
   "steps": [
@@ -49,21 +49,21 @@
   ],
   "parallel": true
  },
- "answer": "Super Agent 统一输出：\n团队计时验收通过",
+ "answer": "Super Agent 统一输出：\n统一团队验收通过",
  "sources": [
   {
    "session": "子1",
    "session_id": "session-6989c45e-f24e-4b1e-84cd-c9aadbe5a370",
-   "answer": "团队计时验收通过"
+   "answer": "统一团队验收通过"
   }
  ],
  "unified": {
-  "unified_answer": "Super Agent 统一输出：\n团队计时验收通过",
+  "unified_answer": "Super Agent 统一输出：\n统一团队验收通过",
   "sources": [
    {
     "session": "子1",
     "session_id": "session-6989c45e-f24e-4b1e-84cd-c9aadbe5a370",
-    "answer": "团队计时验收通过"
+    "answer": "统一团队验收通过"
    }
   ],
   "source_count": 1,
@@ -85,7 +85,7 @@
   "session_id": "session-6989c45e-f24e-4b1e-84cd-c9aadbe5a370",
   "session_label": "子1",
   "command": "app-queue -> multi-child-session",
-  "output": "Super Agent 统一输出：\n团队计时验收通过",
+  "output": "Super Agent 统一输出：\n统一团队验收通过",
   "exit_code": 0,
   "note": "由当前 DSH 活跃会话执行只读工具动作；不是子会话调度。"
  },
@@ -97,5 +97,5 @@
   "dsh_executed": true,
   "dsh_mode": "multi-child-session"
  },
- "checked_at": 1794501208.5848699
+ "checked_at": 1794501294.9276361
 }
