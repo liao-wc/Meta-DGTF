@@ -52,6 +52,15 @@ DSH 执行切换策略：
 - 无论成功失败恢复原会话；
 - 若当前 DSH 正在运行，则立即 deferred，不切会话。
 
+DSH 执行队列（当前最可行路径）：
+
+    scripts/closed_loop_dsh_queue_worker.py
+
+- 任务写入 dgtf_memory/closed_loop/dsh_queue.json；
+- worker 等待 DSH current/status running=false；
+- 提交当前 DSH 会话执行；
+- 结果写回四者闭环证据和 docs/closed_loop_dsh_queue_result.json。
+
 回合外验收：
 
     scripts/closed_loop_dsh_async.py

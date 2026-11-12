@@ -232,6 +232,36 @@ def run(task, root=None, execute_dsh=True):
 
 
 
+
+
+DSH_QUEUE = EVIDENCE_DIR / "dsh_queue.json"
+
+
+def queue_dsh_execution(task):
+    """把需要 DSH 执行的任务放入队列，由后台 worker 在 DSH 空闲时提交当前会话。"""
+    EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
+    try:
+        rows = json.loads(DSH_QUEUE.read_text(encoding="utf-8"))
+        if not isinstance(rows, list):
+            rows = []
+    except Exception:
+        rows = []
+    req = {"id": "dshq-" + secrets.token_hex(6), "task": str(task or "").strip(),
+           "status": "pending", "created": time.time()}
+    rows.append(req)
+    DSH_QUEUE.write_text(json.dumps(rows, ensure_ascii=False, indent=1),
+                         encoding="utf-8")
+    return req
+
+
+def pending_dsh_executions():
+    try:
+        rows = json.loads(DSH_QUEUE.read_text(encoding="utf-8"))
+        return [r for r in rows if r.get("status") == "pending"]
+    except Exception:
+        return []
+
+
 def record_dsh_execution(task, command, output, exit_code=0, session_id="",
                         run_evidence=None):
     """记录当前 DSH 活跃会话执行的一次真实工具动作，接入四者闭环证据。"""
