@@ -30,7 +30,7 @@ def _req(path, data=None, timeout=60):
         return json.loads(r.read().decode("utf-8", "replace"))
 
 
-def _heal_once():
+def _heal_once(resume_goal=False):
     result = {"ts": time.time(), "actions": [], "problems": [], "ok": True}
 
     def _problem(name, detail=""):
@@ -91,6 +91,15 @@ def _heal_once():
         _problem("component_heal", exc)
 
     try:
+        wd = _req("/api/super_agent/watchdog/tick",
+                  {"force": bool(resume_goal)})
+        result["watchdog"] = wd
+        result["actions"].extend(list(wd.get("actions") or []))
+        for _p in (wd.get("problems") or []):
+            _problem("watchdog", _p)
+    except Exception as exc:  # noqa: BLE001
+        _problem("watchdog", exc)
+    try:
         _req("/api/agent/queue/recover", {})
         result["actions"].append("queue_recover")
     except Exception as exc:  # noqa: BLE001
@@ -104,10 +113,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--loop", type=float, default=0,
                     help="循环间隔秒数；0 表示只跑一次")
+    ap.add_argument("--resume-goal", action="store_true",
+                    help="额外发送目标恢复插话（检查 activation 并 resume）")
     args = ap.parse_args()
     while True:
         try:
-            out = _heal_once()
+            out = _heal_once(resume_goal=bool(args.resume_goal))
         except Exception as exc:  # noqa: BLE001
             out = {"ok": False, "problems": [{"name": "self_heal", "detail": str(exc)}],
                    "actions": [], "ts": time.time()}

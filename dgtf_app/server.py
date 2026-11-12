@@ -3882,8 +3882,9 @@ def _dsh_goal_context_block() -> str:
         "【当前目标】\n"
         "目标：" + objective + "\n"
         "目标状态：" + phase + ("（revision " + str(rev) + "）" if rev is not None else "") + "\n"
-        "要求：先确认目标为 active；若已暂停、中断或尚未恢复，"
-        "先调用目标工具恢复目标，再继续完成任务，不要只做简单问答或计算。\n"
+        "要求：先检查目标 phase 和 activation；若 phase 不是 active 或 activation 不是 armed，"
+        "必须立即调用 update_goal 工具执行 action=resume 恢复目标（不要只回复确认），"
+        "再继续完成任务，不要只做简单问答或计算。\n"
         "完成后给出验证结果、改动摘要和剩余项。")
 
 
@@ -3920,8 +3921,10 @@ def _dsh_stream_recover(payload: dict) -> dict:
         return {"ok": False, "error": "session_id_required"}
     task = str((payload or {}).get("task") or "").strip()
     if not task:
-        task = ("上一个工具调用因参数 JSON 无效而中断。请从断点继续完成原任务；"
-                "重新生成合法的工具参数 JSON，不要重复已完成的步骤。完成后给出结果。")
+        task = ("上一个工具调用因参数 JSON 无效而中断。请先检查目标 phase/activation；"
+                "若目标未激活，立即调用 update_goal 工具执行 action=resume 恢复目标，"
+                "然后从断点继续完成原任务；重新生成合法的工具参数 JSON，"
+                "不要重复已完成的步骤。完成后给出结果。")
     try:
         _ensure_goal_active()
     except Exception:
@@ -4710,6 +4713,112 @@ def _super_agent_unified_recover(payload: dict = None) -> dict:
         latest["final"] = "本地任务自愈失败：" + str(exc)[:200]
         _unified_control_save({"latest": latest})
         return {"ok": False, "error": str(exc)[:200], "run": latest}
+
+
+_SA_WATCHDOG = {"thread": None, "last": 0.0, "last_action": 0.0,
+                "last_sig": "", "actions": [], "problems": []}
+
+
+def _super_agent_watchdog_tick(force: bool = False) -> dict:
+    """One watchdog pass: detect DSH/anomaly and repair + resume goal."""
+    import time as _t
+    actions = []
+    problems = []
+    now = _t.time()
+    try:
+        latest = (_super_agent_unified_status().get("latest") or {})
+    except Exception as exc:  # noqa: BLE001
+        latest = {}
+        problems.append("unified_status:" + str(exc)[:120])
+    if latest.get("needs_recovery") or str(latest.get("status") or "") in (
+            "error", "timeout", "interrupted"):
+        try:
+            out = _super_agent_unified_recover({})
+            actions.append("unified_recover" if out.get("ok") else "unified_recover_failed")
+        except Exception as exc:  # noqa: BLE001
+            problems.append("unified_recover:" + str(exc)[:120])
+    try:
+        from dgtf_app.dsh_stream import snapshot as _ds_snap
+        stream = _ds_snap() or {}
+    except Exception:
+        stream = {}
+    err = str(stream.get("error") or "")
+    if err:
+        problems.append("dsh_stream:" + err[:160])
+        try:
+            out = _dsh_stream_recover({"session_id": str(stream.get("target") or ""),
+                                       "task": "检测到 DSH 流异常。请先检查目标 phase/activation；"
+                                               "若未激活，立即调用 update_goal action=resume 恢复目标，"
+                                               "然后继续未完成任务并给出验证结果。"})
+            actions.append("stream_recover" if out.get("ok") else "stream_recover_failed")
+        except Exception as exc:  # noqa: BLE001
+            problems.append("stream_recover:" + str(exc)[:120])
+    try:
+        health = _dsh_health_snapshot()
+    except Exception:
+        health = {"ok": False}
+    if not health.get("ok"):
+        _dsh_problem = "dsh_health:" + str(health.get("state") or "down")
+        problems.append(_dsh_problem)
+        try:
+            _ensure_dsh_web_base(auto_start=True)
+            _h2 = _dsh_health_snapshot(deep=True) or {}
+            actions.append("dsh_heal")
+            if _h2.get("ok"):
+                problems = [x for x in problems if not x.startswith("dsh_health:")]
+        except Exception as exc:  # noqa: BLE001
+            problems.append("dsh_heal:" + str(exc)[:120])
+    try:
+        goal = _dsh_current_goal_state() or {}
+        if goal.get("objective") and str(goal.get("phase") or "") != "active":
+            _ensure_goal_active()
+            actions.append("goal_resume")
+    except Exception as exc:  # noqa: BLE001
+        problems.append("goal:" + str(exc)[:120])
+    if force and not actions:
+        try:
+            out = _dsh_stream_recover({
+                "task": "检查当前目标 phase/activation；若目标未激活或未恢复，"
+                        "立即调用 update_goal 工具执行 action=resume 恢复目标，"
+                        "然后继续完成未完成任务。不要只回复确认。"})
+            actions.append("goal_prompt" if out.get("ok") else "goal_prompt_failed")
+        except Exception as exc:  # noqa: BLE001
+            problems.append("goal_prompt:" + str(exc)[:120])
+    sig = "|".join(problems)
+    if (actions and not force
+            and now - float(_SA_WATCHDOG.get("last_action") or 0) < 20
+            and sig == str(_SA_WATCHDOG.get("last_sig") or "")):
+        return {"ok": True, "skipped": "cooldown", "actions": [],
+                "problems": problems, "signature": sig}
+    if actions:
+        _SA_WATCHDOG["last_action"] = now
+    _SA_WATCHDOG["last_sig"] = sig
+    _SA_WATCHDOG["last"] = now
+    _SA_WATCHDOG["actions"] = actions
+    _SA_WATCHDOG["problems"] = problems
+    return {"ok": not problems, "actions": actions, "problems": problems,
+            "unified_status": latest.get("status"),
+            "stream_error": err[:160]}
+
+
+def _super_agent_watchdog_loop():
+    import time as _t
+    while True:
+        try:
+            _super_agent_watchdog_tick(force=False)
+        except Exception:
+            pass
+        _t.sleep(12.0)
+
+
+def _super_agent_watchdog_ensure():
+    import threading as _th
+    if _SA_WATCHDOG.get("thread") is not None:
+        return
+    t = _th.Thread(target=_super_agent_watchdog_loop, daemon=True,
+                   name="sa-watchdog")
+    _SA_WATCHDOG["thread"] = t
+    t.start()
 
 
 def _super_agent_unified_status() -> dict:
@@ -14372,6 +14481,7 @@ class Handler(BaseHTTPRequestHandler):
                                    "error": str(_exc_status)}, 500)
         if p == "/api/super_agent/unified/status":
             try:
+                _super_agent_watchdog_ensure()
                 return self._json(_super_agent_unified_status())
             except Exception as _exc_uc:  # noqa: BLE001
                 return self._json({"ok": False,
@@ -15263,6 +15373,15 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_urc:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_urc)}, 502)
+        if p == "/api/super_agent/watchdog/tick":
+            try:
+                _super_agent_watchdog_ensure()
+                _wd = self._read_json() or {}
+                return self._json(_super_agent_watchdog_tick(
+                    force=bool(_wd.get("force"))))
+            except Exception as _exc_wd:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_wd)}, 502)
         if p == "/api/super_agent/unified/heal":
             try:
                 return self._json(_super_agent_unified_heal(self._read_json() or {}))
