@@ -267,3 +267,20 @@ local_sa_e2e / unified_control / restart_recovery / goal_control_sync / self_hea
 - 选择统一 Super Agent 后直接发送：调用 /api/super_agent/unified/run，在对话页显示调度状态、步骤和最终结果。
 - DSH Agent 按钮单独切换到 DSH 对话模式。
 - 首屏默认不再自动打开 Super Agent 配置页；统一入口从首屏输入框进入。
+
+## 批量任务压力验收
+
+问题：独立执行会话残留自己的 goal，简单回复任务会被模型跑成目标检查，导致任务长时间不结束。
+
+修复：
+
+- 本地执行 worker 在发送任务前对独立 DSH 会话执行 /goal clear；
+- 重置 super-agent-main 绑定到新的完整权限会话；
+- 守护加入卡死任务检测与取消。
+
+结果：
+
+- 单任务干净输出：10.5s
+- 批量 5 个任务全部完成：10.3 / 6.3 / 6.2 / 6.4 / 6.1s
+- 历史 5 个任务全部 done，不丢单
+- 完整 API 验收 7/7 PASS，总耗时 142.4s

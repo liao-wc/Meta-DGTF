@@ -4158,6 +4158,14 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text):
             start_seq = int(pre.get("as_of") or 0)
         except Exception:
             before, start_seq = 0, 0
+        # 独立执行会话不应携带自己的 goal，否则它会优先处理本地目标状态，
+        # 导致“只回复一句话”的任务被跑成目标检查。
+        try:
+            _dsh_current_rpc("commands/execute", {
+                "agentId": dsh_sid, "line": "/goal clear",
+                "submittedAttachments": []}, timeout=20)
+        except Exception:
+            pass
         req = {"requestId": "dgtf-local-" + __import__("secrets").token_hex(10),
                "sessionId": dsh_sid,
                "mode": ("steer" if _pre_running else "queue"),
@@ -4851,6 +4859,34 @@ def _super_agent_watchdog_tick(force: bool = False) -> dict:
             actions.append("unified_recover" if out.get("ok") else "unified_recover_failed")
         except Exception as exc:  # noqa: BLE001
             problems.append("unified_recover:" + str(exc)[:120])
+    try:
+        _jobs = (_agent_local_jobs() or {}).get("jobs") or []
+        _jstate = _SA_WATCHDOG.setdefault("job_progress", {})
+        for _j in _jobs:
+            _sid = str(_j.get("local_session_id") or "")
+            _p = _j.get("progress") or {}
+            if not _sid or str(_j.get("status") or "") != "running":
+                continue
+            _msgs = int(_p.get("messages") or 0)
+            _elapsed = float(_p.get("elapsed_s") or 0)
+            _prev = _jstate.get(_sid) or {}
+            _prev_msgs = int(_prev.get("messages") or -1)
+            _prev_at = float(_prev.get("at") or 0)
+            _stalled = (_prev_at > 0 and _msgs == _prev_msgs
+                        and _t.time() - _prev_at > 120)
+            if _elapsed > 300 or _stalled:
+                try:
+                    _agent_local_chat_cancel({"local_session_id": _sid})
+                    actions.append("stalled_task_cancel")
+                    problems.append("stalled_task:" + _sid)
+                except Exception as _exc_st:  # noqa: BLE001
+                    problems.append("stalled_cancel:" + str(_exc_st)[:120])
+                _jstate.pop(_sid, None)
+            else:
+                if _prev_msgs != _msgs:
+                    _jstate[_sid] = {"messages": _msgs, "at": _t.time()}
+    except Exception as _exc_jobs:  # noqa: BLE001
+        problems.append("local_jobs:" + str(_exc_jobs)[:120])
     try:
         from dgtf_app.dsh_stream import snapshot as _ds_snap
         stream = _ds_snap() or {}

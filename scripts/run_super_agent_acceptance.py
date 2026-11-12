@@ -12,6 +12,7 @@ OUT = ROOT / "docs" / "super_agent_acceptance_latest.json"
 
 API_SUITES = [
     ("local_sa_e2e", ["scripts/local_sa_e2e_check.py"], 180),
+    ("batch_stress", ["scripts/super_agent_batch_check.py"], 240),
     ("unified_control", ["scripts/super_agent_unified_check.py"], 300),
     ("restart_recovery", ["scripts/super_agent_restart_recovery_check.py"], 180),
     ("goal_control_sync", ["scripts/dsh_goal_control_check.py"], 120),
