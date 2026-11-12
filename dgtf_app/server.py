@@ -3868,6 +3868,30 @@ def _agent_local_bind(payload: dict) -> dict:
                 "binding": rec, "auto_executor": "main"}
     raise RuntimeError("no_executable_dsh_session")
 
+def _dsh_stream_recover(payload: dict) -> dict:
+    sid = str((payload or {}).get("session_id") or "").strip()
+    if not sid:
+        try:
+            sid = str(_dsh_current_session_id() or "")
+        except Exception:
+            sid = ""
+    if not sid:
+        return {"ok": False, "error": "session_id_required"}
+    task = str((payload or {}).get("task") or "").strip()
+    if not task:
+        task = ("上一个工具调用因参数 JSON 无效而中断。请从断点继续完成原任务；"
+                "重新生成合法的工具参数 JSON，不要重复已完成的步骤。完成后给出结果。")
+    try:
+        _dsh_current_rpc("session/prompt", {"request": {
+            "requestId": "dgtf-recover-" + __import__("secrets").token_hex(10),
+            "sessionId": sid, "mode": "queue",
+            "content": [{"type": "text", "text": task}],
+            "clientTimeZone": "Asia/Shanghai"}})
+        return {"ok": True, "session_id": sid, "accepted": True}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:300]}
+
+
 def _agent_local_chat(payload: dict) -> dict:
     """Unified local Super Agent conversation -> bound DSH execution session."""
     import secrets as _sec
@@ -16717,6 +16741,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": True})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/dsh/stream/recover":
+            return self._json(_dsh_stream_recover(self._read_json() or {}))
         if p == "/api/dsh/session/rename":
             try:
                 _pd = self._read_json() or {}

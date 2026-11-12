@@ -144,3 +144,19 @@ heal:
   actions: children_state / dsh / dsh_health
 
 整体验收：scripts/super_agent_unified_check.py → ok: true
+
+## DSH 流错误恢复（tool input is invalid JSON）
+
+- 新增 POST /api/dsh/stream/recover
+- 向前端暴露 DSH 流错误；命中 invalid JSON / tool input 时显示“让 Super Agent 继续执行”
+- 前端自动向 Super Agent 发起继续执行请求，并保留手动按钮
+- 继续提示要求 DSH 从断点继续、重新生成合法工具参数 JSON、不重复已完成步骤
+
+### 验收
+
+stream_recovery:
+  session_id: session-c76593da-6799-4f48-8e3f-8ed2ecd7f841
+  ok: true
+  accepted: true
+
+统一验收脚本整体：ok: true

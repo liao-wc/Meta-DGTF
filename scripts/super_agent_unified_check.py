@@ -65,6 +65,20 @@ def main():
     result["heal"] = {"ok": bool(heal.get("ok")),
                       "actions": heal.get("actions"),
                       "components": heal.get("components")}
+    # DSH 流错误恢复通道：用临时会话验证接受继续执行请求。
+    _sess = post("/api/dsh/sessions/new", {}) or {}
+    _stream_sid = str(_sess.get("session_id") or "")
+    _srec = post("/api/dsh/stream/recover", {
+        "session_id": _stream_sid,
+        "task": "请只回复：流恢复验收"}) if _stream_sid else {}
+    try:
+        if _stream_sid:
+            post("/api/dsh/sessions/" + _stream_sid + "/cancel", {})
+    except Exception:
+        pass
+    result["stream_recovery"] = {"session_id": _stream_sid,
+                                 "ok": bool(_srec.get("ok")),
+                                 "accepted": bool(_srec.get("accepted"))}
     # 自愈恢复：构造一个中断会话，验证统一会话自动换会话并重提任务。
     import sys
     sys.path.insert(0, str(ROOT / "dgtf_app"))
@@ -108,7 +122,9 @@ def main():
         and bool(result["team"].get("four_party"))
         and result["heal"]["ok"]
         and bool((result["heal"].get("components") or {}).get("dsh"))
-        and int((result["heal"].get("components") or {}).get("children") or 0) >= 1)
+        and int((result["heal"].get("components") or {}).get("children") or 0) >= 1
+        and result["stream_recovery"]["ok"]
+        and result["stream_recovery"]["accepted"])
     print(json.dumps(result, ensure_ascii=False, indent=1))
     raise SystemExit(0 if result["ok"] else 1)
 

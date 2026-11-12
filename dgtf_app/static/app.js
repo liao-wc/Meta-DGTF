@@ -12148,10 +12148,57 @@ function _dshPartialSection(step) {
   }
   return sec;
 }
+let _dshStreamRecoverKey = "";
 function _dshRenderPartial(s) {
   const body = document.getElementById("runlog-body");
   if (!body) return;
   let node = document.getElementById("dsh-partial");
+  const _err = String((s && s.error) || "");
+  if (_err) {
+    if (!node) {
+      node = document.createElement("div");
+      node.id = "dsh-partial";
+      node.className = "dsh-partial rl-summary";
+      body.appendChild(node);
+    }
+    node.textContent = "";
+    const box = document.createElement("div");
+    box.className = "rl-line";
+    box.textContent = "DSH 流错误：" + _err.slice(0, 240);
+    node.appendChild(box);
+    if (/invalid JSON|tool input/i.test(_err)) {
+      const _sid = String(dshLiveSessionId || (dshCurrent && dshCurrent.sessionId) || "");
+      const _rkey = _err.slice(0, 80) + "|" + _sid;
+      if (_sid && _dshStreamRecoverKey !== _rkey) {
+        _dshStreamRecoverKey = _rkey;
+        const tip = document.createElement("div");
+        tip.className = "rl-line";
+        tip.textContent = "Super Agent 正在自动让 DSH 继续执行…";
+        node.appendChild(tip);
+        api("/api/dsh/stream/recover", {
+          method: "POST", headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({session_id: _sid}), timeout_ms: 30000
+        }).catch(function () {});
+      }
+      const b = document.createElement("button");
+      b.className = "ghost";
+      b.textContent = "让 Super Agent 继续执行";
+      b.addEventListener("click", async function () {
+        b.disabled = true;
+        b.textContent = "正在请求继续…";
+        try {
+          const sid = String(dshLiveSessionId || (dshCurrent && dshCurrent.sessionId) || "");
+          const r = await api("/api/dsh/stream/recover", {
+            method: "POST", headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({session_id: sid}), timeout_ms: 30000});
+          b.textContent = (r && r.ok) ? "已请求继续，等待 DSH 恢复…" : "继续失败";
+        } catch (e) { b.textContent = "继续失败：" + String(e.message || e).slice(0, 60); }
+        b.disabled = false;
+      });
+      node.appendChild(b);
+    }
+    return;
+  }
   const steps = (s && Array.isArray(s.steps)) ? s.steps.filter(function (x) {
     return x && (x.reasoning || x.text || x.tool);
   }) : [];
