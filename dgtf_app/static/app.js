@@ -11751,11 +11751,18 @@ function updateDshWaitLabel() {
   const _clock = [String(_ts.getHours()).padStart(2, "0"),
     String(_ts.getMinutes()).padStart(2, "0"),
     String(_ts.getSeconds()).padStart(2, "0")].join(":");
-  el.textContent = "DSH 运行中… · 已运行 " + sec + "s"
+  let _tool = "";
+  const _lastEv = (typeof dshLiveEvents !== "undefined" && dshLiveEvents.length)
+    ? dshLiveEvents[dshLiveEvents.length - 1] : null;
+  if (_lastEv && _lastEv.type === "tool_call" && dshLiveState.running) {
+    _tool = String(_lastEv.tool || "工具");
+  }
+  el.textContent = (_tool ? ("工具执行中：" + _tool + " · 已运行 " + sec + "s")
+      : ("DSH 运行中… · 已运行 " + sec + "s"))
     + (turn ? " · 第 " + turn + " 轮" : "")
     + (step ? " 第 " + step + " 步" : "")
     + " · 同步 " + _clock
-    + " · 等待下一步输出";
+    + (_tool ? " · 等待工具返回" : " · 等待下一步输出");
 }
 
 function _dshLiveFail(msg) {
