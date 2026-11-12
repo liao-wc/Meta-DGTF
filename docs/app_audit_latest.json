@@ -1,7 +1,7 @@
 {
  "ok": false,
  "app": "https://127.0.0.1:8765",
- "ts": 1794481774.9429789,
+ "ts": 1794481815.4650059,
  "n": 57,
  "fails": [
   "UI 自动化回归: 当前会话或首屏\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 模式可开启\",\n   \"ok\": false,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 模式可关闭\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n "
@@ -18,67 +18,67 @@
   {
    "name": "GET /api/health",
    "ok": true,
-   "detail": "code=200 968ms"
+   "detail": "code=200 11ms"
   },
   {
    "name": "GET /api/config",
    "ok": true,
-   "detail": "code=200 1246ms"
+   "detail": "code=200 194ms"
   },
   {
    "name": "GET /api/dashboard",
    "ok": true,
-   "detail": "code=200 703ms"
+   "detail": "code=200 563ms"
   },
   {
    "name": "GET /api/tasks",
    "ok": true,
-   "detail": "code=200 9ms"
+   "detail": "code=200 6ms"
   },
   {
    "name": "GET /api/agent/knowledge",
    "ok": true,
-   "detail": "code=200 27ms"
+   "detail": "code=200 23ms"
   },
   {
    "name": "GET /api/agent/hot-topics",
    "ok": true,
-   "detail": "code=200 14ms"
+   "detail": "code=200 20ms"
   },
   {
    "name": "GET /api/status/activity",
    "ok": true,
-   "detail": "code=200 15ms"
+   "detail": "code=200 30ms"
   },
   {
    "name": "GET /api/status/sidebar",
    "ok": true,
-   "detail": "code=200 72ms"
+   "detail": "code=200 523ms"
   },
   {
    "name": "GET /api/schedule/v2",
    "ok": true,
-   "detail": "code=200 270ms"
+   "detail": "code=200 281ms"
   },
   {
    "name": "GET /api/schedule/v2/online",
    "ok": true,
-   "detail": "code=200 48ms"
+   "detail": "code=200 47ms"
   },
   {
    "name": "GET /api/schedule/v2/pareto",
    "ok": true,
-   "detail": "code=200 257ms"
+   "detail": "code=200 290ms"
   },
   {
    "name": "GET /api/schedule/policy",
    "ok": true,
-   "detail": "code=200 11ms"
+   "detail": "code=200 12ms"
   },
   {
    "name": "GET /api/dsh/guard",
    "ok": true,
-   "detail": "code=200 393ms"
+   "detail": "code=200 449ms"
   },
   {
    "name": "GET /api/dsh/proposals",
@@ -88,7 +88,7 @@
   {
    "name": "GET /api/dsh/health",
    "ok": true,
-   "detail": "code=200 6ms"
+   "detail": "code=200 24ms"
   },
   {
    "name": "静态缓存版本一致",
