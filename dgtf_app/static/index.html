@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.24-status-top-35">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.24-status-top-35">
-<link rel="stylesheet" href="/static/style.css?v=2.11.24-status-top-35">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.29-local-autonomy1">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.29-local-autonomy1">
+<link rel="stylesheet" href="/static/style.css?v=2.11.29-local-autonomy1">
 </head>
 <body class="stage-empty">
-<script src="/static/theme-boot.js?v=2.11.24-status-top-35"></script>
+<script src="/static/theme-boot.js?v=2.11.29-local-autonomy1"></script>
 <div id="app-live-status" style="position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:9999;font-size:11px;color:var(--t3);background:rgba(20,20,24,.72);border:1px solid rgba(255,255,255,.08);border-radius:0 0 999px 999px;padding:4px 12px;pointer-events:none;white-space:nowrap">Super Agent 状态：载入中…</div>
 
 <!-- 左上角三个按钮：抽屉（面板）/ 搜索对话产物 / 开启新对话
@@ -348,6 +348,7 @@
         <button id="dgtf-agent-config-btn" class="ghost" data-tip="Super Agent 配置：dry/v2main、权限、步数、会话、token/墙钟上限；在输入框旁按钮运行，结果直接展开在对话页">Super Agent 配置</button>
         <button id="agent-auto" class="ghost" data-tip="交由当前 DeepSeek Harness 对话执行：自动流程闭环 + 安全提案自动修复（Agent 面板不再提供输入框）">DSH 接管：闭环 + 修复</button>
         <button id="agent-autopilot-btn" class="ghost" data-tip="Super Agent 守护：由 Super Agent 接管，DSH 执行 App/DSH 自动巡检">Super Agent守护：关</button>
+        <button id="agent-local-autonomy" class="ghost" data-tip="本地自主：不依赖 DSH / 远程 API，点击跑一次本地自检">本地自主：检测中</button>
         <button id="agent-knowledge-btn" class="ghost" data-tip="统一知识检索：检索/爬取官方权威、最新、高置信、高相关资料，并在 DSH 会话中展示过程">知识检索</button>
         <span class="search-wrap">
           <input id="agent-kn-q" placeholder="自由查询（官方/权威/最新优先；留空=前沿刷新）" autocomplete="off">
@@ -527,6 +528,12 @@
         <section class="sa-sec">
           <div class="sa-sec-h">DSH 配置（由 Super Agent 管理）</div>
           <div class="muted" style="font-size:10.5px;margin:0 0 8px;line-height:1.5">App 内生效：用于 App 发起的 DSH 运行 / 接管 / 守护轮询。DSH GUI 当前会话的模型与权限独立，暂不自动互通。</div>
+          <!-- ★ 20261129：DSH 可用性横幅。以前 DSH 挂掉时界面上没有任何痕迹。 -->
+          <div id="dsh-health-banner" class="dsh-health-banner">
+            <span id="dsh-health-text">DSH 状态：检查中…</span>
+            <button id="dsh-health-rediscover" class="ghost">重新发现</button>
+            <button id="dsh-health-restart" class="ghost">重启 DSH</button>
+          </div>
           <label style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--t2);margin:0 0 8px">
             <input type="checkbox" id="dgtf-agent-dsh-take-super">
             <span>由 DSH 接管 Super Agent</span>
@@ -808,7 +815,7 @@
 
   <div class="composer">
     <textarea id="question" rows="1" spellcheck="false"
-      placeholder="输入 /目标 + 任务或问题，按当前目标自动执行；也可直接发给Meta-DGTF ..."></textarea>
+      placeholder="发给Meta-DGTF 一起去探索吧 ..."></textarea>
     <div id="dsh-paste-preview" class="dsh-paste-preview hidden"></div>
     <div class="composer-row">
       <label class="pill mock-pill" id="mock-row" data-tip="不花钱、几秒出结果，只验证链路">
@@ -949,6 +956,6 @@
 
 
 
-<script src="/static/app.js?v=2.11.24-status-top-35"></script>
+<script src="/static/app.js?v=2.11.29-local-autonomy1"></script>
 </body>
 </html>

@@ -121,8 +121,12 @@ async function api(path, opts) {
   const _libraryRead = /\/api\/(library\/web|outputs)(\?|$)/.test(path);
   const _dashboardRead = /\/api\/dashboard(\?|$)/.test(path);
   const _agentRun = /\/api\/agent\/team\/run(?:\?|$)/.test(path);
-  const _timeoutMs = _agentRun ? 300000
-    : ((_slowRead || _dashboardRead) ? 90000 : (_libraryRead ? 60000 : 30000));
+  /* ★ 20261129：允许调用方用 opts.timeout_ms 覆盖（DSH 深探要 45s，
+     而 /api/dsh/governed 默认只有 30s —— 后端一次「发现 20s + 提交 25s」
+     会先撞前端超时，用户看到「读取超时」而不是真实原因）。 */
+  const _timeoutMs = (opts && opts.timeout_ms) ? Number(opts.timeout_ms)
+    : (_agentRun ? 300000
+      : ((_slowRead || _dashboardRead) ? 90000 : (_libraryRead ? 60000 : 30000)));
   const _ctrl = new AbortController();
   const _timer = setTimeout(function () { _ctrl.abort(); }, _timeoutMs);
   if (!opts.signal) opts = Object.assign({}, opts, { signal: _ctrl.signal });
@@ -1593,7 +1597,9 @@ function fillDgtfAgentConfig() {
   const _ap = $('#dgtf-agent-advanced-params'); if (_ap) _ap.checked = dgtfAgentCfg.advanced_params_bridge !== false;
   const _aa = $('#dgtf-agent-advanced-auto'); if (_aa) _aa.checked = dgtfAgentCfg.advanced_auto !== false;
   const _re = $('#dgtf-agent-remote-enabled'); if (_re) _re.checked = !!dgtfAgentCfg.remote_api_enabled;
-  const _dst = $('#dgtf-agent-dsh-take-super'); if (_dst) _dst.checked = dgtfAgentCfg.dsh_super_agent_takeover !== false;
+  /* ★ 20261129：与分流处保持一致（app.js:4958 用 === true）。
+     原来这里写 !== false，配置缺键时勾选框显示「已勾选」但实际走本地，显示与行为相反。 */
+  const _dst = $('#dgtf-agent-dsh-take-super'); if (_dst) _dst.checked = dgtfAgentCfg.dsh_super_agent_takeover === true;
   set('#dgtf-agent-quality-threshold', dgtfAgentCfg.quality_threshold || 50);
   set('#dgtf-agent-permission', dgtfAgentCfg.permission || 'workspace-write');
   set('#dgtf-agent-max-steps', dgtfAgentCfg.max_steps || 8);
@@ -1880,11 +1886,14 @@ async function loadAppLiveStatus() {
   const box = document.querySelector('#app-live-status');
   if (!box) return;
   try {
-    const [s, k, w, sc] = await Promise.all([
+    const [s, k, w, sc, dh] = await Promise.all([
       api('/api/agent/sa_eml').catch(() => null),
       api('/api/agent/sa_skills').catch(() => null),
       api('/api/agent/workers').catch(() => null),
-      api('/api/agent/self_check').catch(() => null)]);
+      api('/api/agent/self_check').catch(() => null),
+      /* ★ 20261129：DSH 可用性。以前这行状态只报「守护 OK/异常」，
+         而那个判据只是 TCP 端口通不通；DSH 会话建不起来时照样显示 OK。 */
+      api('/api/dsh/health').catch(() => null)]);
     const mode = (s && s.mode) || '?';
     const agree = (s && s.agreement) || {};
     const skills = (k && k.n != null) ? k.n : '?';
@@ -1904,11 +1913,21 @@ async function loadAppLiveStatus() {
           + (sc.guard && sc.guard.delegation_learned
               ? (' · 委派学习 ' + sc.guard.delegation_learned) : '')
           + (sc.dsh_takeover_super ? ' · DSH接管' : '')
-          + (sc.code_patches ? (' · 补丁 ' + sc.code_patches) : '')) : '');
+          + (sc.code_patches ? (' · 补丁 ' + sc.code_patches) : '')) : '')
+      + (dh ? (' · DSH ' + (dh.state === 'ok' ? '正常'
+          : (dh.state === 'unknown' || dh.state === 'busy' ? '…'
+            : ('不可用（' + String(dh.state || '?') + '）')))) : '');
+    /* DSH 明确不可用时给状态条加红 -- 以前这种情况在界面上完全没有痕迹。 */
+    try {
+      box.classList.toggle('dsh-bad', !!(
+        dh && dh.state && dh.state !== 'ok' &&
+        dh.state !== 'unknown' && dh.state !== 'busy'));
+    } catch (_) {}
     const _sig = [mode, agree.hit || 0, agree.n || 0,
       agree.recent_hit || 0, agree.recent_n || 0, skills, alive,
       (sc && sc.queued) || 0, (sc && sc.open_proposals) || 0,
       (sc && sc.open_actions) || 0, (sc && sc.version) || '',
+      (dh && dh.state) || '',                       /* DSH 状态变化也要触发一次脉冲 */
       (sc && sc.guard && sc.guard.app_ok) ? 1 : 0].join('|');
     if (window.__lastAppLiveSig && window.__lastAppLiveSig !== _sig) {
       pulseAppActivity(4000);
@@ -1918,11 +1937,101 @@ async function loadAppLiveStatus() {
   try { if (typeof loadGoalBar === 'function') loadGoalBar(); } catch (e) {}
   maybeAutoShowGoalExecution();
 }
+/* ★ 20261129：dshHealthBusy 必须声明在下面的立即调用之前。
+   原先它和 refreshDshHealth 定义写在一起（即调用点之后），
+   而 let 不提升 ⇒ 首屏 refreshDshHealth(false) 抛
+   "Cannot access 'dshHealthBusy' before initialization"，
+   整段 try 被 catch 吞掉：30s 轮询、重新发现/重启两个按钮全没绑上。 */
+let dshHealthBusy = false;
 try {
   loadAppLiveStatus();
   loadGoalBar();
   setInterval(loadAppLiveStatus, 15000);
+  /* ★ 20261129：DSH 健康。只在「Super Agent 配置」面板可见时轮询，
+     面板收起就完全不打请求（offsetParent 为 null 表示不可见）。 */
+  refreshDshHealth(false);
+  setInterval(function () {
+    try {
+      if (document.visibilityState === 'hidden') return;
+      const _bn = document.getElementById('dsh-health-banner');
+      if (_bn && _bn.offsetParent === null) return;
+      refreshDshHealth(false);
+    } catch (_) {}
+  }, 30000);
+  const _rhBtn = document.getElementById('dsh-health-rediscover');
+  if (_rhBtn) _rhBtn.addEventListener('click', async function () {
+    _rhBtn.disabled = true;
+    try {
+      /* 注意：/api/dsh/rediscover 是 POST 路由（不在 do_GET 里），用 GET 会 404。 */
+      await api('/api/dsh/rediscover', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: '{}', timeout_ms: 45000 });
+    } catch (_) {}
+    _rhBtn.disabled = false;
+    refreshDshHealth(true);
+  });
+  const _rsBtn = document.getElementById('dsh-health-restart');
+  if (_rsBtn) _rsBtn.addEventListener('click', async function () {
+    _rsBtn.disabled = true;
+    const _t2 = document.getElementById('dsh-health-text');
+    try {
+      const r = await api('/api/dsh/restart', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      if (_t2) {
+        _t2.textContent = (r && r.ok)
+          ? ('DSH 状态：正在启动（约 ' + (r.eta_s || 15) + ' 秒）…')
+          : ('DSH 状态：无法启动（' + ((r && (r.error || r.code)) || '未知') + '）');
+      }
+    } catch (e) {
+      if (_t2) _t2.textContent = 'DSH 状态：启动请求失败（' + ((e && e.message) || '') + '）';
+    }
+    _rsBtn.disabled = false;
+    setTimeout(function () { refreshDshHealth(true); }, 15000);
+  });
 } catch (e) {}
+/* ★ 20261129：DSH 健康面板。
+   deep=0 只读后端缓存（毫秒级，后端未命中会自己去后台刷）；deep=1 才同步真探（给 45s）。
+   以前系统里没有「DSH 不可用」这个状态，用户只能看到转圈。 */
+async function refreshDshHealth(deep) {
+  const txt = document.getElementById('dsh-health-text');
+  const bn = document.getElementById('dsh-health-banner');
+  if (!txt) return;
+  if (dshHealthBusy) return;
+  dshHealthBusy = true;
+  try {
+    const d = await api('/api/dsh/health' + (deep ? '?deep=1' : ''),
+                        deep ? { timeout_ms: 45000 } : undefined)
+      .catch(function (e) {
+        return { ok: false, state: 'unknown', error: (e && e.message) || '读取失败' };
+      });
+    const st = String((d && d.state) || 'unknown');
+    const base = String((d && d.base) || '');
+    const rpc = (d && d.rpc) || {};
+    let line;
+    if (st === 'ok') {
+      line = '正常' + (base ? '（' + base + '，rpc ' + (rpc.ms || 0) + 'ms）' : '');
+    } else if (st === 'unknown' || st === 'busy') {
+      line = '读取中…';
+    } else if (st === 'disabled') {
+      line = '探测已关闭（DGTF_DSH_HEALTH=0）';
+    } else {
+      const why = rpc.error || (d && d.error) || '';
+      line = '不可用：' + st + (why ? '（' + String(why).slice(0, 90) + '）' : '');
+    }
+    txt.textContent = 'DSH 状态：' + line;
+    if (bn) {
+      bn.classList.toggle('dsh-bad', !!(
+        st && st !== 'ok' && st !== 'unknown' && st !== 'busy' && st !== 'disabled'));
+    }
+    ['dsh-health-rediscover', 'dsh-health-restart'].forEach(function (id) {
+      const b = document.getElementById(id);
+      if (b) b.disabled = (st === 'ok');   // 状态好就锁住，避免误点重启
+    });
+  } finally {
+    dshHealthBusy = false;
+  }
+}
+
 let __dgtfIdleAt = Date.now();
 function __dgtfTouch() { __dgtfIdleAt = Date.now(); }
 ['click', 'keydown', 'input', 'scroll'].forEach(function (ev) {
@@ -4841,6 +4950,95 @@ async function startGoalInput(raw) {
   }
 }
 
+/* ★ 20261129：DSH 提交（不抛错，返回结构化 JSON）。
+   timeout 提到 45s：后端「发现 20s + 提交 25s」会超过 api() 默认的 30s，
+   以前用户先看到的是「读取超时」而不是真实原因。 */
+async function saDshSubmit(question, opts) {
+  opts = opts || {};
+  const payload = {
+    task: '来自 Super Agent（由 DSH 接管）：' + question,
+    mode: opts.mode || 'auto',
+  };
+  if (opts.attempt_id) payload.attempt_id = opts.attempt_id;
+  if (opts.simple) payload.simple = true;
+  if (opts.force) payload.force = true;
+  try {
+    const r = await api('/api/dsh/governed', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      timeout_ms: 45000,
+    });
+    return r || { ok: false, code: 'empty_response', error: '空响应' };
+  } catch (e) {
+    return { ok: false, code: 'client_error', error: (e && e.message) || String(e) };
+  }
+}
+
+/* 只追加、永不整体赋值 —— 以前那个 catch 会把用户刚发的问题气泡一起清掉。 */
+function saDshNotice(title, text) {
+  const body = $('#runlog-body');
+  if (!body) return null;
+  const el = document.createElement('div');
+  el.className = 'rl-lane rl-boot';
+  el.innerHTML = '<div class="rl-lane-head">' + esc(title) + '</div>'
+    + '<div class="rl-line"><span class="rl-txt">' + esc(text) + '</span></div>';
+  body.appendChild(el);
+  body.dataset.html = body.innerHTML;
+  const rl = $('#runlog');
+  if (rl) rl.classList.remove('hidden');
+  return el;
+}
+
+/* 降级卡片：告诉用户「现在走本地了、丢了什么」，并给三个出口。 */
+function saDshFallbackNotice(question, err) {
+  const body = $('#runlog-body');
+  if (!body) return;
+  const code = String((err && err.code) || 'dsh_error');
+  const msg = String((err && err.error) || '').slice(0, 120);
+  const el = document.createElement('div');
+  el.className = 'rl-lane rl-boot';
+  el.innerHTML = '<div class="rl-lane-head">已切换到本地通道</div>'
+    + '<div class="rl-line"><span class="rl-txt">DSH 连续 3 次失败，本次任务改用本地内核执行。</span></div>'
+    + '<div class="rl-line"><span class="rl-txt">失败原因：' + esc(code)
+    + (msg ? (' · ' + esc(msg)) : '') + '</span></div>'
+    + '<div class="rl-line"><span class="rl-txt">差别：治理层（任务路由 / 记忆命中 / 治理日志）不生效；'
+    + 'DSH 的 subagent / team / workflow / todo / goal / worktree / plugin-market 不可用；'
+    + '多步自主上限从「会话内不限轮次」降到最多 6 步；默认只打本地模型 127.0.0.1:8773。</span></div>'
+    + '<div class="rl-line"><span class="rl-txt">仍然可用：读写工作区文件、执行命令'
+    + '（需 workspace-write 及以上权限）、本地四子 Agent 并行与自检。</span></div>'
+    + '<div class="rl-line"><span class="rl-txt">60 秒后熔断自动解除；也可以现在点「重试 DSH」。</span></div>'
+    + '<div class="rl-line">'
+    + '<button class="pill" data-fb="retry">重试 DSH</button>'
+    + '<button class="pill" data-fb="local">本对话都用本地</button>'
+    + '<button class="pill" data-fb="status">打开 DSH 状态</button></div>';
+  body.appendChild(el);
+  body.dataset.html = body.innerHTML;
+  const rl0 = $('#runlog');
+  if (rl0) rl0.classList.remove('hidden');
+  el.querySelectorAll('[data-fb]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      const k = b.getAttribute('data-fb');
+      if (k === 'retry') {
+        api('/api/dsh/reset', { method: 'POST',
+          headers: { 'Content-Type': 'application/json' }, body: '{}' })
+          .catch(function () {})
+          .then(function () { return startDshSuperAgentTakeover(question); });
+      } else if (k === 'local') {
+        /* 只改内存 + 勾选框，不落后端 —— 下次刷新仍按配置走，不会被一次抖动永久关掉。 */
+        dgtfAgentCfg.dsh_super_agent_takeover = false;
+        const cb = $('#dgtf-agent-dsh-take-super');
+        if (cb) cb.checked = false;
+        saDshNotice('已切换', '本对话后续都用本地通道（刷新页面后恢复按配置走）。');
+      } else if (k === 'status') {
+        try { refreshDshHealth(true); } catch (_) {}
+        const bn = $('#dsh-health-banner');
+        if (bn) { try { bn.scrollIntoView({ block: 'center' }); } catch (_) {} }
+      }
+    });
+  });
+}
+
 async function startDshSuperAgentTakeover(question) {
   const body = $('#runlog-body');
   const _hadBubble = !!(body && body.querySelector('.sa-msg.sa-user'));
@@ -4851,43 +5049,81 @@ async function startDshSuperAgentTakeover(question) {
   }
   const _bubbleRows = body ? body.querySelectorAll('.sa-msg.sa-user') : [];
   const _lastBubble = _bubbleRows.length ? _bubbleRows[_bubbleRows.length - 1] : null;
-  try {
-    let r = await api('/api/dsh/governed', {method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({task: '来自 Super Agent（由 DSH 接管）：' + question,
-                            mode:'auto'})});
-    if (!r || !r.ok) throw new Error((r && r.error) || 'DSH 接管失败');
+  /* 同一次点击内的所有请求复用一个 attempt_id：后端按它去重，
+     否则 steer→queue 的二次提交会让失败计数翻倍。 */
+  const _attemptId = 'sa-' + Date.now().toString(36) + '-' +
+    Math.random().toString(36).slice(2, 8);
+  let _last = null;
+
+  function _renderSuccess(r) {
     let _delivery = String(r.delivery || 'queue');
     const _wasBusy = !!r.busy || _delivery === 'steer';
-    if (_delivery === 'steer' && !r.accepted) {
-      /* 插话没被接收 → 自动退回排队，并在气泡上标明。 */
-      r = await api('/api/dsh/governed', {method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({task: '来自 Super Agent（由 DSH 接管）：' + question,
-                              mode:'queue'})});
-      if (!r || !r.ok) throw new Error((r && r.error) || 'DSH 排队失败');
-      _delivery = 'queue';
-    }
     if (_delivery === 'steer') setSaBubbleState(_lastBubble, '已插话');
     else if (_wasBusy) setSaBubbleState(_lastBubble, '排队');
-    /* 任务已带上附件路径并提交成功，清空输入框附件预览。 */
     try { clearDshPasteFiles(); } catch (_) {}
     if (typeof agentLogAction === 'function') {
-      agentLogAction('DSH接管Super Agent', question.slice(0,80), true);
+      agentLogAction('DSH接管Super Agent', question.slice(0, 80), true);
     }
     const _staySa = !!dgtfAgentMode;
     if (!_staySa && typeof toggleDshMode === 'function') toggleDshMode(true);
     if (!_staySa && typeof openDshCurrentLiveView === 'function') openDshCurrentLiveView();
     if (_staySa) {
       enterDgtfAgentConversation();
-      /* 发送后立刻补拉一次，不等下一个轮询周期。 */
       setTimeout(function () { loadSaDshTranscript(300).catch(function () {}); }, 250);
     }
     setTimeout(function () { loadGovernanceLast(true); }, 600);
-  } catch (e) {
-    if (body) body.innerHTML = '<div class="rl-lane rl-boot"><div class="rl-lane-head">DSH 接管失败</div>'
-      + '<div class="rl-line"><span class="rl-txt">' + esc(e.message || String(e)) + '</span></div></div>';
   }
+
+  for (let _round = 1; _round <= 3; _round++) {
+    let r = await saDshSubmit(question, {
+      attempt_id: _attemptId,
+      simple: _round >= 2,      /* 第 2 次起：简化模式，不调工具只出结论 */
+      force: _round >= 2,       /* 第 2 次起：强制穿透熔断 */
+      mode: 'auto',
+    });
+    _last = r;
+    if (r && r.ok) {
+      /* 插话没被接收 → 退回排队（同 attempt_id，不重复计数） */
+      if (String(r.delivery || '') === 'steer' && !r.accepted) {
+        const r2 = await saDshSubmit(question, {
+          attempt_id: _attemptId, mode: 'queue', force: true });
+        if (r2 && r2.ok) {
+          _renderSuccess(r2);
+          return;
+        }
+        _last = r2 || _last;
+      } else {
+        _renderSuccess(r);
+        return;
+      }
+    }
+    /* 失败：到第 3 次或后端已判该降级，就跳出 */
+    if (_round >= 3 || (_last && _last.fallback)) break;
+    const _kicked = !!(_last && _last.autostart && _last.autostart.kicked);
+    const _wait = (_round === 1) ? (_kicked ? 8000 : 1500) : (_kicked ? 12000 : 2500);
+    const _why = String((_last && _last.error) || '').slice(0, 100);
+    const _code = String((_last && _last.code) || '');
+    if (_round === 1) {
+      saDshNotice('DSH 暂时不可用',
+        '原因：' + _code + (_why ? (' · ' + _why) : '') + '。'
+        + (_kicked
+          ? ('已尝试启动 DSH（约 15 秒），' + Math.round(_wait / 1000) + ' 秒后自动重试。')
+          : (Math.round(_wait / 1000) + ' 秒后自动重试一次。')));
+    } else {
+      saDshNotice('第 2 次失败',
+        '原因：' + _code + (_why ? (' · ' + _why) : '') + '。'
+        + '改为简化模式再试一次（不调用工具，只出结论）。');
+    }
+    await new Promise(function (res) { setTimeout(res, _wait); });
+  }
+
+  /* 三次都失败 → 明确告知 + 切本地继续跑（不丢问题） */
+  saDshFallbackNotice(question, _last);
+  if (typeof agentLogAction === 'function') {
+    agentLogAction('DSH接管失败转本地', String((_last && _last.code) || ''), false);
+  }
+  await new Promise(function (res) { setTimeout(res, 250); });
+  return startAutonomousRun(question, dgtfAgentCfg || {}, false);
 }
 
 
@@ -4914,7 +5150,12 @@ function enterDgtfAgentConversation() {
   document.body.classList.remove("stage-empty");
   document.body.classList.add("stage-run");
   if (rl) rl.classList.remove("hidden");
-  try { startSaDshEmbed(); } catch (_) {}
+  /* 只有 DSH 接管模式才轮询 DSH 会话；本地自主循环模式不拉 DSH transcript。 */
+  if (dgtfAgentCfg && dgtfAgentCfg.dsh_super_agent_takeover === true) {
+    try { startSaDshEmbed(); } catch (_) {}
+  } else {
+    try { stopSaDshEmbed(); } catch (_) {}
+  }
 }
 
 function insertSaUserBubble(text) {
@@ -4945,9 +5186,14 @@ function insertSaUserBubble(text) {
 async function startDgtfAgentRun(question) {
   question = String(question || '').trim();
   if (!question) { alert('请先输入问题'); return; }
-  /* DSH-first：App 的 Super Agent 不再跑本地自主循环，
-     统一交给 DSH 当前会话执行，治理规则由服务端治理层注入。 */
-  return startDshSuperAgentTakeover(superAgentTaskWithAttachments(question));
+  /* 20261112：DSH 侧 agent-preset 工具重复注册（tool "read" is already
+     registered），session/create 与 session/prompt 全失败，DSH 通道不可用。
+     这里按「Super Agent 配置 → DSH 接管」开关分流：关=本地自主循环（可用），
+     开=仍交给 DSH 当前会话（DSH 修好后勾回即可，行为与之前一致）。 */
+  const _saTask = superAgentTaskWithAttachments(question);
+  const _useDsh = !!(dgtfAgentCfg && dgtfAgentCfg.dsh_super_agent_takeover === true);
+  if (_useDsh) return startDshSuperAgentTakeover(_saTask);
+  return startAutonomousRun(_saTask, dgtfAgentCfg || {}, false);
 }
 
 async function startSuperAgentDshDelegation(question) {
@@ -5492,6 +5738,9 @@ function returnFromHistory(mode) {
 let saDshEmbedTimer = null;
 
 function startSaDshEmbed() {
+  /* 本地自主循环模式（DSH 接管关闭）下不轮询 DSH transcript：
+     否则每 1.8s 一次重绘会把本地 Super Agent 的实时过程刷掉。 */
+  if (!(dgtfAgentCfg && dgtfAgentCfg.dsh_super_agent_takeover === true)) return;
   loadSaDshTranscript(300);
   if (!saDshEmbedTimer) {
     saDshEmbedTimer = setInterval(function () {
@@ -5571,11 +5820,13 @@ function setDgtfAgentMode(on) {
     const rlSa = document.getElementById('runlog');
     /* 首屏只选中 Super Agent，不切进会话；发送第一条消息时再切。 */
     const _onFirst = document.body.classList.contains('stage-empty');
+    /* 本地自主循环模式（DSH 接管关闭）不轮询 DSH 会话，避免把本地结果刷掉。 */
+    const _saDshOn = !!(dgtfAgentCfg && dgtfAgentCfg.dsh_super_agent_takeover === true);
     if (!_onFirst) {
       if (rlSa) rlSa.classList.remove('hidden');
       document.body.classList.remove('stage-empty');
       document.body.classList.add('stage-run');
-      startSaDshEmbed();
+      if (_saDshOn) startSaDshEmbed(); else stopSaDshEmbed();
     } else {
       stopSaDshEmbed();
       if (rlSa) rlSa.classList.add('hidden');
@@ -9496,7 +9747,7 @@ function openSheet(key) {
   if (key === 'view-external' && _pageNeedsLoad('view-external', 30000)) loadExternalValidation();
   if (key === 'view-chats' && _pageNeedsLoad('view-chats', 30000)) loadChats();
   /* Agent 面板：30s 内重进复用现有列表，不重复拉任务/结果/知识/会话/产物。 */
-  if (key === 'view-agent' && _pageNeedsLoad('view-agent', 30000)) { loadAgent(); loadGitStatus(); }
+  if (key === 'view-agent' && _pageNeedsLoad('view-agent', 30000)) { loadAgent(agentTabScope(agentVisibleTab())); loadGitStatus(); }
   // 高级参数默认展开 —— 不然点进来只看到一行标题
   if (key === 'adv-panel') {
     const a = document.querySelector('.advanced');
@@ -10738,7 +10989,29 @@ async function refreshAgentAll() {
   }
 }
 
-async function loadAgent() {
+/* ★ 20261112 性能：Agent 面板原来一次并发 19 个请求。浏览器同域只有 6 条连接、
+   服务端还要抢 GIL —— 实测并发下每个请求都比单独跑慢 3~10 倍（单跑 0.042s 的
+   /api/dsh/proposals 并发时变 2.7s），总耗时 3.4s，用户点按钮的请求只能排在后面。
+   改成「打开面板只拉当前标签页需要的组，切标签再补」；「刷新全部库」和各类写操作
+   之后的刷新仍然全量（它们本来就是要全量对齐），传 scope 才走懒加载。 */
+const AGENT_GROUPS_BY_TAB = {
+  0: ['tasks'], 1: ['results'], 2: ['knowledge', 'hot'],
+  3: ['chats', 'sessions'], 4: ['artifacts', 'outputs'],
+  5: ['proposals'], 6: [], 7: ['schedule'], 8: ['schedule'], 9: ['hot'],
+};
+function agentTabScope(idx) {
+  const g = AGENT_GROUPS_BY_TAB[Number(idx) || 0] || [];
+  return g.concat(['autopilot']);
+}
+function agentVisibleTab() {
+  const b = document.querySelector('#view-agent .pill.on[data-agent-tab]');
+  return b ? Number(b.dataset.agentTab || 0) : 0;
+}
+let agentLoadedScope = null;      // 记录上次懒加载覆盖到哪个标签页
+
+async function loadAgent(scope) {
+  const want = scope ? new Set(scope) : null;
+  const need = function (g) { return !want || want.has(g); };
   const box = $('#agent-tasks');
   if (!box) return;
   ['agent-tasks','agent-results','agent-knowledge','agent-hot-topics','agent-dsh','agent-dsh-art',
@@ -10764,45 +11037,47 @@ async function loadAgent() {
     return Object.assign({}, fallback || {}, { error: label + '：未知错误' });
   }
   const [t, r, k, ds, da, pr, ap, v2, pa, vab, vpar, von, con, mdl, llm, ss, outs, hot] = await Promise.all([
-    _lib('/api/agent/tasks', '任务队列', { tasks: [] }),
-    _lib('/api/agent/results', '消费者结果', { results: [] }),
-    _lib('/api/agent/knowledge', '知识库', { items: [] }),
-    _lib('/api/dsh/chats', 'Super Agent 会话', { chats: [] }),
-    _lib('/api/dsh/artifacts', 'Super Agent 产物', { artifacts: [] }),
-    _lib('/api/dsh/proposals', '修复提案', { proposals: [] }),
-    api('/api/agent/autopilot').catch(e => ({ enabled: false, error: e.message })),
-    api('/api/schedule/v2').catch(e => ({ n: 0, error: e.message })),
-    api('/api/schedule/pareto?prefer=' + encodeURIComponent((document.querySelector('#pareto-prefer') || {}).value || 'balanced')).catch(e => ({ ok: false, error: e.message })),
-    api('/api/schedule/v2/ab?all=1').catch(e => ({ ok: false, error: e.message })),
-    api('/api/schedule/v2/pareto').catch(e => ({ ok: false, error: e.message })),
-    api('/api/schedule/v2/online').catch(e => ({ ok: false, error: e.message })),
-    api('/api/consistency').catch(e => ({ ok: false, error: e.message })),
-    api('/api/schedule/model').catch(e => ({ ok: false, error: e.message })),
-    api('/api/schedule/llm/status').catch(e => ({ ok: false, error: e.message })),
-    _lib('/api/agent/sessions', 'Super Agent 会话', { sessions: [] }),
-    _lib('/api/outputs?limit=40', 'Super Agent 产物', { items: [] }),
-    _lib('/api/agent/hot-topics', '热门话题库', { items: [] }),
+    need('tasks') ? _lib('/api/agent/tasks', '任务队列', { tasks: [] }) : null,
+    need('results') ? _lib('/api/agent/results', '消费者结果', { results: [] }) : null,
+    need('knowledge') ? _lib('/api/agent/knowledge', '知识库', { items: [] }) : null,
+    need('chats') ? _lib('/api/dsh/chats', 'Super Agent 会话', { chats: [] }) : null,
+    need('artifacts') ? _lib('/api/dsh/artifacts', 'Super Agent 产物', { artifacts: [] }) : null,
+    need('proposals') ? _lib('/api/dsh/proposals', '修复提案', { proposals: [] }) : null,
+    _lib('/api/agent/autopilot', 'Autopilot', { enabled: false }),
+    need('schedule') ? api('/api/schedule/v2').catch(e => ({ n: 0, error: e.message })) : null,
+    need('schedule') ? api('/api/schedule/pareto?prefer=' + encodeURIComponent((document.querySelector('#pareto-prefer') || {}).value || 'balanced')).catch(e => ({ ok: false, error: e.message })) : null,
+    need('schedule') ? api('/api/schedule/v2/ab?all=1').catch(e => ({ ok: false, error: e.message })) : null,
+    need('schedule') ? api('/api/schedule/v2/pareto').catch(e => ({ ok: false, error: e.message })) : null,
+    need('schedule') ? api('/api/schedule/v2/online').catch(e => ({ ok: false, error: e.message })) : null,
+    need('schedule') ? api('/api/consistency').catch(e => ({ ok: false, error: e.message })) : null,
+    need('schedule') ? api('/api/schedule/model').catch(e => ({ ok: false, error: e.message })) : null,
+    need('schedule') ? api('/api/schedule/llm/status').catch(e => ({ ok: false, error: e.message })) : null,
+    need('sessions') ? _lib('/api/agent/sessions', 'Super Agent 会话', { sessions: [] }) : null,
+    need('outputs') ? _lib('/api/outputs?limit=40', 'Super Agent 产物', { items: [] }) : null,
+    need('hot') ? _lib('/api/agent/hot-topics', '热门话题库', { items: [] }) : null,
   ]);
-  agentTasks = (t && t.tasks) || [];
-  agentResults = (r && r.results) || [];
-  agentKnowledge = (k && k.items) || [];
-  agentDsh = (ds && ds.chats) || [];
-  agentDshArt = (da && da.artifacts) || [];
-  agentProps = (pr && pr.proposals) || [];
-  agentPropSummary = (pr && pr.summary) || null;
+  agentLoadedScope = want ? scope.slice() : null;
+  /* scope 模式下未请求的组返回 null —— 必须保留上次的数据，不能让空数组把它冲掉
+     （否则切一次标签页，之前那个标签的列表就变空了）。 */
+  if (t) agentTasks = t.tasks || [];
+  if (r) agentResults = r.results || [];
+  if (k) agentKnowledge = k.items || [];
+  if (ds) agentDsh = ds.chats || [];
+  if (da) agentDshArt = da.artifacts || [];
+  if (pr) { agentProps = pr.proposals || []; agentPropSummary = pr.summary || null; }
   agentAutopilot = ap || null;
-  agentV2 = v2 || null;
-  agentPareto = pa || null;
-  agentV2AB = vab || null;
-  agentV2Pareto = vpar || null;
-  agentV2Online = von || null;
-  agentConsistency = con || null;
-  agentModel = mdl || null;
-  agentLLM = llm || null;
-  agentHotTopics = (hot && hot.items) || [];
-  agentSaSessions = (ss && ss.sessions) || [];
-  agentSaOutputs = (outs && outs.items) || [];
-  const sp = await _lib('/api/schedule/policy', 'V2 策略', {});
+  if (v2) agentV2 = v2;
+  if (pa) agentPareto = pa;
+  if (vab) agentV2AB = vab;
+  if (vpar) agentV2Pareto = vpar;
+  if (von) agentV2Online = von;
+  if (con) agentConsistency = con;
+  if (mdl) agentModel = mdl;
+  if (llm) agentLLM = llm;
+  if (hot) agentHotTopics = hot.items || [];
+  if (ss) agentSaSessions = ss.sessions || [];
+  if (outs) agentSaOutputs = outs.items || [];
+  const sp = need('schedule') ? await _lib('/api/schedule/policy', 'V2 策略', {}) : null;
   const _pol = (sp && sp.policy) || {};
   agentSchedulePolicy = _pol || null;
   const _v2st = document.querySelector('#v2-auto-status');
@@ -11922,8 +12197,12 @@ initDgtfAgentConfig();
   loadConfig();
   setInterval(refreshAgentDshLive, 5000);
   // 侧栏环境信息：4s 轻量刷新；完整配置/演练开关仍 30s 一轮
-  setInterval(refreshEnvInfoFast, 700);
-  setInterval(loadActivity, 700);
+  /* ★ 20261112 性能：环境/活动这两个灯原来 700ms 一轮，实测一直在占 HTTP 连接，
+     用户点按钮要排在它们后面（浏览器同域 6 连接）。它们只是状态指示灯，
+     2~2.5 秒完全够，改完把连接让给真正的点击请求。
+     pollLanes 保持 1500：它只在有任务时发请求（无任务直接 return），是运行日志的关键链路。 */
+  setInterval(refreshEnvInfoFast, 2000);
+  setInterval(loadActivity, 2500);
   setInterval(refreshV2Panel, 10000);
   loadActivity();
   setInterval(() => { if (document.visibilityState !== 'hidden') loadConfig(); }, 30000);
@@ -12507,6 +12786,14 @@ initDgtfAgentConfig();
       const secs = document.querySelectorAll('#view-agent .agent-sec');
       secs.forEach(function (s, i) { s.classList.toggle('agent-tab-hidden', i !== idx); });
       if (idx === 7) refreshV2Panel();
+      /* 懒加载补位：该标签页需要的组如果还没被拉过，就补一次。
+         agentLoadedScope === null 表示做过全量刷新，什么都不用补。 */
+      (function () {
+        const ns = agentTabScope(idx);
+        const covered = (agentLoadedScope === null) ||
+          ns.every(function (g) { return agentLoadedScope.indexOf(g) >= 0; });
+        if (!covered) loadAgent(ns);
+      })();
     });
   });
   (function () {
@@ -14242,3 +14529,67 @@ if (document.readyState === 'loading') {
 } else {
   warmSessionPickersNow();
 }
+/* ── 本地自主状态（不依赖 DSH / 远程 API） ───────────────── */
+async function loadLocalAutonomyStatus() {
+  const btn = document.getElementById("agent-local-autonomy");
+  if (!btn) return;
+  try {
+    const d = await api("/api/agent/local/health");
+    if (d && d.ok) {
+      btn.textContent = "本地自主：就绪";
+      btn.title = "backend=" + (d.backend || "") + " · local_llm=" + !!d.local_llm
+        + " · dsh_required=" + !!d.dsh_required
+        + " · remote=" + !!d.remote_api_enabled;
+      btn.dataset.ok = "1";
+    } else {
+      btn.textContent = "本地自主：异常";
+      btn.title = JSON.stringify(d && d.checks || {});
+      btn.dataset.ok = "0";
+    }
+  } catch (e) {
+    btn.textContent = "本地自主：不可用";
+    btn.dataset.ok = "0";
+  }
+}
+async function runLocalAutonomySelftest() {
+  const btn = document.getElementById("agent-local-autonomy");
+  const msg = document.getElementById("agent-msg");
+  if (!btn) return;
+  if (btn.dataset.running === "1") return;
+  btn.dataset.running = "1";
+  btn.textContent = "本地自检中…";
+  try {
+    const d = await api("/api/agent/local/selftest", {method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({timeout: 90})});
+    if (d && d.ok) {
+      btn.textContent = "本地自主：就绪";
+      if (msg) msg.textContent = "本地自主完成 · " + (d.wall_s || 0) + "s · "
+        + String(d.final || "").slice(0, 80);
+    } else {
+      btn.textContent = "本地自主：失败";
+      if (msg) msg.textContent = "本地自主失败：" + String((d && d.error) || "unknown").slice(0, 160);
+    }
+  } catch (e) {
+    btn.textContent = "本地自主：失败";
+    if (msg) msg.textContent = "本地自主失败：" + String(e.message || e).slice(0, 160);
+  } finally {
+    btn.dataset.running = "0";
+    setTimeout(loadLocalAutonomyStatus, 300);
+  }
+}
+function initLocalAutonomy() {
+  const btn = document.getElementById("agent-local-autonomy");
+  if (!btn) return;
+  btn.addEventListener("click", runLocalAutonomySelftest);
+  const refresh = document.getElementById("agent-refresh");
+  if (refresh) refresh.addEventListener("click", function () { setTimeout(loadLocalAutonomyStatus, 400); });
+  loadLocalAutonomyStatus();
+  setInterval(loadLocalAutonomyStatus, 30000);
+}
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initLocalAutonomy);
+} else {
+  initLocalAutonomy();
+}
+
