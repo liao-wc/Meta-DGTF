@@ -16745,6 +16745,11 @@ def main() -> int:
     except Exception:  # noqa: BLE001
         pass
     try:
+        _closed_loop_queue_ensure()
+        print("  四者闭环队列：后台调度已启动（无头 App daemon）")
+    except Exception as _e:  # noqa: BLE001
+        print("  四者闭环队列启动失败（忽略）：%s" % _e)
+    try:
         srv.serve_forever()
     except KeyboardInterrupt:
         print("\n已停止")
