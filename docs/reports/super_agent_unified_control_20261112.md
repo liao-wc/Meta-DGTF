@@ -160,3 +160,28 @@ stream_recovery:
   accepted: true
 
 统一验收脚本整体：ok: true
+
+## App 重启后的未完成任务恢复
+
+- 统一状态本地分支改用本地任务状态机判断：
+  - 历史最后一条为 running 且后台任务注册不存在 → interrupted
+  - 返回 needs_recovery
+- 恢复接口自动换新执行会话并重新提交任务。
+
+### 验收
+
+脚本 scripts/super_agent_restart_recovery_check.py：
+
+before:
+  status: interrupted
+  needs_recovery: true
+recover:
+  ok: true
+  recovered: local
+after:
+  status: done
+  final: 重启恢复验收通过
+  dsh_session_id: session-eb969e98-7f36-4de0-8b13-d94a4f16f4e2
+  recoveries: 1
+
+结果：ok: true

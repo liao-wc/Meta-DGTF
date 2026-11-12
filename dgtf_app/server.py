@@ -4666,25 +4666,26 @@ def _super_agent_unified_status() -> dict:
         except Exception as _exc_t:  # noqa: BLE001
             out["final"] = out.get("final") or ("团队状态读取失败：" + str(_exc_t)[:120])
     if out.get("kind") == "local":
-        from agent_console import load_session as _load_local
         try:
-            hist = _load_local(str(out.get("local_session_id") or ""))
-            entry = hist[-1] if hist else {}
+            _ls = _agent_local_chat_status(str(out.get("local_session_id") or ""))
+            entry = _ls.get("entry") or {}
             out["entry"] = entry
             out["progress"] = entry.get("progress") or {}
             out["steps"] = entry.get("steps") or []
             if entry.get("final"):
                 out["final"] = entry.get("final")
-            st = str(entry.get("status") or "")
-            if st == "queued":
+            _lst = str(_ls.get("status") or "")
+            if _ls.get("queued") or _lst == "queued":
                 out["status"] = "queued"
                 out["position"] = entry.get("queue_position") or out.get("position") or 0
-            elif st in ("running", "queued"):
+            elif _lst == "running":
                 out["status"] = "running"
-            elif st in ("done", "canceled", "interrupted", "timeout", "error"):
-                out["status"] = "done" if st == "done" else st
+            elif _lst in ("done", "canceled", "interrupted", "timeout", "error"):
+                out["status"] = "done" if _lst == "done" else _lst
             elif entry.get("final"):
                 out["status"] = "done"
+            else:
+                out["status"] = _lst or out.get("status")
         except Exception as exc:  # noqa: BLE001
             out["status"] = "error"
             out["final"] = "读取统一会话状态失败：" + str(exc)[:200]
