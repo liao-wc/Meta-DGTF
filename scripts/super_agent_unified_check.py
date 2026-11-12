@@ -58,7 +58,13 @@ def main():
     result["team"] = {"start_kind": team.get("kind"),
                       "queue_id": team.get("queue_id"),
                       "status": team_done.get("status"),
-                      "final": team_done.get("final")}
+                      "final": team_done.get("final"),
+                      "components": team_done.get("components"),
+                      "four_party": bool((team_done.get("four_loop") or {}).get("four_party"))}
+    heal = post("/api/super_agent/unified/heal", {}) or {}
+    result["heal"] = {"ok": bool(heal.get("ok")),
+                      "actions": heal.get("actions"),
+                      "components": heal.get("components")}
     # 自愈恢复：构造一个中断会话，验证统一会话自动换会话并重提任务。
     import sys
     sys.path.insert(0, str(ROOT / "dgtf_app"))
@@ -98,7 +104,11 @@ def main():
         and result["recovery"]["needs_recovery_before"]
         and result["recovery"]["recover_ok"]
         and result["recovery"]["status"] == "done"
-        and "统一自愈验收通过" in str(result["recovery"]["final"]))
+        and "统一自愈验收通过" in str(result["recovery"]["final"])
+        and bool(result["team"].get("four_party"))
+        and result["heal"]["ok"]
+        and bool((result["heal"].get("components") or {}).get("dsh"))
+        and int((result["heal"].get("components") or {}).get("children") or 0) >= 1)
     print(json.dumps(result, ensure_ascii=False, indent=1))
     raise SystemExit(0 if result["ok"] else 1)
 

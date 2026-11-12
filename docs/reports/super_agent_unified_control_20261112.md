@@ -119,3 +119,28 @@ recovery:
 统一会话 · 完成
 本地会话：local-recover-ui · DSH：session-9c5d561c-4
 界面自愈成功
+
+## 四闭环与组件健康
+
+- 统一状态返回 components：App / DSH / 子会话数 / 本地模型 / DGTF 证据
+- 统一状态返回 four_loop：治理、验收、学习、DSH 执行
+- 新增 POST /api/super_agent/unified/heal：修复子会话登记、拉起并探测 DSH
+- 前端显示组件健康与四闭环状态，并提供“自检修复”按钮
+
+### 验收数据
+
+components:
+  app: true
+  dsh: true
+  children: 3
+  local_model: true
+  dgtf: true
+
+team:
+  four_party: true
+
+heal:
+  ok: true
+  actions: children_state / dsh / dsh_health
+
+整体验收：scripts/super_agent_unified_check.py → ok: true

@@ -15651,6 +15651,14 @@ function _saControlRender(run) {
   const tl = document.getElementById("sa-unified-timeline");
   const lab = document.getElementById("sa-unified-mode-label");
   if (!st || !tl) return;
+  const health = document.getElementById("sa-unified-health");
+  if (health) {
+    const c = (run && run.components) || {};
+    health.textContent = "组件：App " + (c.app ? "✓" : "✕")
+      + " · DSH " + (c.dsh ? "✓" : "✕")
+      + " · 子会话 " + _saCtrlText(c.children || 0)
+      + " · 本地模型 " + (c.local_model ? "✓" : "✕");
+  }
   if (!run) { st.textContent = "暂无任务"; tl.textContent = ""; return; }
   const kind = String(run.kind || "");
   const status = String(run.status || "idle");
@@ -15676,9 +15684,9 @@ function _saControlRender(run) {
       : (status === "queued" ? "排队中" : (status === "done" ? "完成" : status)))
       + "\n本地会话：" + _saCtrlText(run.local_session_id || "—")
       + " · DSH：" + _saCtrlText(String(run.dsh_session_id || "").slice(0, 18));
-    if (status === "queued" || run.queued) {
+    if (status === "queued" || (run.queued && status === "running")) {
       text += "\n排队位置：" + _saCtrlText(run.position || (run.entry || {}).queue_position || 1);
-    } else if (p.waiting_slot) {
+    } else if (p.waiting_slot && status === "running") {
       text += "\n等待执行槽位…";
     } else if (p.elapsed_s != null) {
       text += "\n已运行 " + _saCtrlText(p.elapsed_s) + "s · 消息 "
@@ -15695,6 +15703,15 @@ function _saControlRender(run) {
     return '<div class="sa-unified-step">#' + _saCtrlText((s && s.seq) || "")
       + " · " + esc(detail) + "</div>";
   }).join("") : "";
+  const fl = run.four_loop || {};
+  if (fl && Object.keys(fl).length) {
+    const acc = fl.acceptance || {};
+    const learn = fl.learning || {};
+    tl.innerHTML += '<div class="sa-unified-step">四闭环 · 验收 '
+      + (acc.four_party ? "四方通过" : "未完成")
+      + " · 学习 " + (learn.recorded ? "已回写" : "未回写")
+      + " · DSH " + (fl.dsh && fl.dsh.executed ? "已执行" : "未执行") + "</div>";
+  }
   if (status === "done" && run.final) {
     tl.innerHTML += '<div class="sa-unified-final">' + esc(_saCtrlText(run.final)) + "</div>";
   }
@@ -15764,6 +15781,24 @@ async function startSuperAgentControl() {
   } finally { if (btn) btn.disabled = false; }
 }
 function initSuperAgentUnified() {
+  const _ucHeal = document.getElementById("sa-unified-heal");
+  if (_ucHeal && !_ucHeal.dataset.bound) {
+    _ucHeal.dataset.bound = "1";
+    _ucHeal.addEventListener("click", async function () {
+      const st = document.getElementById("sa-unified-status");
+      if (st) st.textContent = "自检修复中…";
+      try {
+        const r = await api("/api/super_agent/unified/heal", {
+          method: "POST", headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({}), timeout_ms: 60000});
+        const acts = (r && r.actions) || [];
+        if (st) st.textContent = "自检修复完成：" + acts.join(" / ");
+        pollSuperAgentControl();
+      } catch (e) {
+        if (st) st.textContent = "自检修复失败：" + String(e.message || e).slice(0, 100);
+      }
+    });
+  }
   const _ucSend = document.getElementById("sa-unified-send");
   const _ucInput = document.getElementById("sa-unified-input");
   if (_ucSend && _ucInput && !_ucSend.dataset.bound) {

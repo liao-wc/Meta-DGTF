@@ -4440,6 +4440,56 @@ def _super_agent_unified_run(payload: dict) -> dict:
     return {"ok": True, "run": run}
 
 
+def _super_agent_component_health() -> dict:
+    out = {"app": True, "dsh": False, "children": 0,
+           "local_model": False, "dgtf": False}
+    try:
+        out["dsh"] = bool(_dsh_health_snapshot().get("ok"))
+    except Exception:
+        pass
+    try:
+        _st = _app_state_ensure()
+        out["children"] = len((_st or {}).get("children") or [])
+    except Exception:
+        pass
+    try:
+        import json as _json
+        import urllib.request as _url
+        with _url.urlopen("http://127.0.0.1:8773/v1/models", timeout=1.2) as r:
+            _json.loads(r.read().decode("utf-8", "replace"))
+        out["local_model"] = True
+    except Exception:
+        pass
+    try:
+        out["dgtf"] = ((Path(__file__).resolve().parent.parent
+                        / "dgtf_memory" / "closed_loop" / "latest.json").is_file())
+    except Exception:
+        pass
+    return out
+
+
+def _super_agent_unified_heal(payload: dict = None) -> dict:
+    actions = []
+    try:
+        _app_state_ensure()
+        actions.append("children_state")
+    except Exception as exc:  # noqa: BLE001
+        actions.append("children_state_error:" + str(exc)[:80])
+    try:
+        _ensure_dsh_web_base(auto_start=True)
+        _dsh_current_rpc("session/list", {"_request": {}}, timeout=20)
+        actions.append("dsh")
+    except Exception as exc:  # noqa: BLE001
+        actions.append("dsh_error:" + str(exc)[:120])
+    try:
+        _dsh_health_snapshot(deep=True)
+        actions.append("dsh_health")
+    except Exception as exc:  # noqa: BLE001
+        actions.append("dsh_health_error:" + str(exc)[:80])
+    return {"ok": True, "actions": actions,
+            "components": _super_agent_component_health()}
+
+
 def _super_agent_unified_recover(payload: dict = None) -> dict:
     """Repair the latest unified run and resume the unfinished task once."""
     import time as _time
@@ -4551,6 +4601,27 @@ def _super_agent_unified_status() -> dict:
                          for k in ("ok", "state")}
     except Exception:
         out["health"] = {"ok": False}
+    try:
+        out["components"] = _super_agent_component_health()
+    except Exception:
+        out["components"] = {}
+    try:
+        _lp = (Path(__file__).resolve().parent.parent
+               / "dgtf_memory" / "closed_loop" / "latest.json")
+        if _lp.is_file():
+            _lat = json.loads(_lp.read_text(encoding="utf-8"))
+            _acc = _lat.get("acceptance") or {}
+            out["four_loop"] = {
+                "run_id": _lat.get("run_id"),
+                "governance": _lat.get("governance") or {},
+                "acceptance": _acc,
+                "learning": _lat.get("learning") or {},
+                "dsh": {"available": bool((_lat.get("dsh") or {}).get("available")),
+                        "executed": bool((_lat.get("dsh") or {}).get("executed")),
+                        "mode": (_lat.get("dsh") or {}).get("mode")},
+                "four_party": bool(_acc.get("four_party"))}
+    except Exception:
+        out["four_loop"] = {}
     if out.get("kind") == "team":
         try:
             _rows = _closed_loop_queue_read()
@@ -14999,6 +15070,12 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_urc:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_urc)}, 502)
+        if p == "/api/super_agent/unified/heal":
+            try:
+                return self._json(_super_agent_unified_heal(self._read_json() or {}))
+            except Exception as _exc_urh:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_urh)}, 502)
         if p == "/api/agent/closed_loop/queue":
             try:
                 _p = self._read_json() or {}
