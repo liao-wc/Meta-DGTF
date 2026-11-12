@@ -7918,12 +7918,14 @@ def _closed_loop_queue_worker_loop():
             from dgtf_super_agent.src import dsh_client as _dc
             task = str(req.get("task") or "")
             orig = ""
+            main_sid = ""
             children = []
             results = []
             try:
                 orig = str((_dc._get("/api/dsh/current/status", timeout=10) or {}).get("session_id") or "")
                 ast = _dc._get("/api/dsh/app_state", timeout=15) or {}
                 st = ast.get("state") or {}
+                main_sid = str(st.get("main_session_id") or "")
                 running = set(str(x) for x in (ast.get("running") or []))
                 wanted = req.get("sessions") or ["all"]
                 for c in (st.get("children") or []):
@@ -7983,10 +7985,11 @@ def _closed_loop_queue_worker_loop():
                     finally:
                         _t.sleep(0.5)
             finally:
-                if orig:
+                _back = main_sid or orig
+                if _back:
                     try:
                         _dc._post("/api/dsh/app_state/action", {
-                            "action": "select", "session_id": orig}, timeout=20)
+                            "action": "select", "session_id": _back}, timeout=20)
                     except Exception:
                         pass
             if not results:
