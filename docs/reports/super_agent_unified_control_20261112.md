@@ -185,3 +185,21 @@ after:
   recoveries: 1
 
 结果：ok: true
+
+## 上传入口任务恢复目标
+
+原因：App 上传 DSH 本对话入口任务时只包装执行/修改/验证，没有携带当前目标和恢复要求，DSH 无法主动恢复目标。
+
+修复：入口任务统一使用 _dsh_entry_wrapped，自动前置当前目标块，包含目标内容、状态/revision 和恢复要求；恢复提示同样携带目标上下文。
+
+验证：入口包装输出包含【当前目标】、目标内容、active revision 8、以及“先调用目标工具恢复目标”。
+
+## Super Agent 自愈脚本
+
+新增 scripts/super_agent_self_heal.py，检查并修复统一任务恢复、DSH 目标非 active、DSH 流 invalid JSON、组件健康与队列 stale。
+
+用法：
+  python scripts/super_agent_self_heal.py
+  python scripts/super_agent_self_heal.py --loop 30
+
+实测：actions component_heal / queue_recover，components app/dsh/children/local_model/dgtf 正常，ok true。
