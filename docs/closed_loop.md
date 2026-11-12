@@ -35,3 +35,10 @@ DSH 实际执行尝试记录：
 - 证据：`runs/v2main/closed_loop/<run_id>/closed_loop.json`；
 - 原因待查：可能因当前 DSH 主回合占用执行槽位；
 - 下一轮改为回合外后台执行并补充权限/会话诊断。
+
+回合外验收：
+
+    scripts/closed_loop_dsh_async.py
+
+它会等待 DSH 当前回合结束（running=false），再发起一次 DSH 执行闭环，
+结果写入 docs/closed_loop_dsh_acceptance.json。
