@@ -2279,6 +2279,7 @@ def local_autonomy_status():
         "remote_api_enabled": remote,
         "dsh_required": dsh_required,
         "local_chain": lc,
+        "missions": local_autonomy_mission_summary(),
         "checks": {
             "local_chain": lc_ok,
             "local_llm": local_llm,
@@ -2286,6 +2287,45 @@ def local_autonomy_status():
             "no_remote_dependency": not remote,
         },
     }
+
+
+
+
+def local_autonomy_mission(goal="", max_wall=120):
+    """把一条本地自主任务放入持久队列，由 mission_worker 自动领取执行。"""
+    from dgtf_super_agent.src.mission import create as _mission_create
+    text = str(goal or "").strip() or (
+        "本地自主化验收：检查 guard 与任务队列状态，记录本地执行结果。")
+    row = _mission_create(
+        ROOT, text, max_attempts=1, permission="read-only",
+        max_wall=float(max_wall or 120),
+        config={"source": "local_autonomy", "executor": "deterministic",
+                "adaptive_retry": False},
+        priority=1)
+    try:
+        ensure_mission_worker(0)
+    except Exception:
+        pass
+    return row
+
+
+def local_autonomy_mission_summary(limit=50):
+    try:
+        from dgtf_super_agent.src.mission import list_missions as _lm
+        rows = [m for m in _lm(ROOT, limit)
+                if str((m.get("config") or {}).get("source") or "")
+                == "local_autonomy"]
+    except Exception:
+        rows = []
+    counts = {}
+    for m in rows:
+        k = str(m.get("status") or "unknown")
+        counts[k] = int(counts.get(k) or 0) + 1
+    last = rows[0] if rows else None
+    return {"total": len(rows), "counts": counts,
+            "last": last,
+            "done": int(counts.get("done") or 0),
+            "failed": int(counts.get("failed") or 0)}
 
 
 def local_autonomy_selftest(task="", timeout=45):

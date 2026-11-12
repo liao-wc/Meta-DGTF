@@ -13474,6 +13474,15 @@ class Handler(BaseHTTPRequestHandler):
                                                _payload.get("mode") or "auto"))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/local/mission":
+            try:
+                from agent_console import local_autonomy_mission as _la_mission
+                _p = self._read_json() or {}
+                _row = _la_mission(_p.get("goal") or "",
+                                   int(_p.get("max_wall") or 120))
+                return self._json({"ok": True, "mission": _row})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/local/selftest":
             try:
                 from agent_console import local_autonomy_selftest as _la_selftest

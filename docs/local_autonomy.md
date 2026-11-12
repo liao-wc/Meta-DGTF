@@ -16,10 +16,12 @@ Super Agent 不依赖 DSH、不依赖远程 API，也能在 App 内完成一条�
 
     GET  /api/agent/local/health
     POST /api/agent/local/selftest
+    POST /api/agent/local/mission
 
 ## 门禁
 
     python scripts/check_local_autonomy.py
+    python scripts/check_local_autonomy_mission.py
     python -m unittest dgtf_super_agent.tests.test_local_autonomy
 
 验收判据：
@@ -40,3 +42,10 @@ Super Agent 不依赖 DSH、不依赖远程 API，也能在 App 内完成一条�
     executed: 0 / 1 / both / all
     dsh_required: false
     remote_api_enabled: false
+
+任务队列实测：
+
+    POST /api/agent/local/mission -> mission-bc06342adf
+    status: done
+    executor: deterministic（本地）
+    mission_worker 自动领取并执行，不经过 DSH
