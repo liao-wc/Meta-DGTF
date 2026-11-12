@@ -56,3 +56,10 @@ python scripts/super_agent_acceptance_matrix.py --with-complex --with-recovery
 - 最新汇总：docs/super_agent_acceptance_latest.json
 
 本轮额外修复：App 守护改为可脱离命令行 Job 的启动方式，避免工具/终端退出时把 App 进程连带杀死；新增 scripts/start_app_supervisor_detached.ps1。
+
+## 00:40 排他窗口复验（10/10 PASS）
+
+- 报告：runs/super_agent_acceptance/20261113_004030/report.json
+- 命令：python scripts/super_agent_acceptance_matrix.py --with-complex --with-recovery
+- 结果：10/10 PASS
+- 说明：运行前终止并行会话的验收重试进程，建立排他窗口；App health 200。
