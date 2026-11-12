@@ -1,0 +1,99 @@
+# 统一 Super Agent 总控会话
+
+日期：2026-11-12
+
+## 目标
+
+不管本地还是 DSH 会话，统一由一个 Super Agent 会话调度执行、显示过程并输出结果；同时能接管 App、完成更复杂的团队任务。
+
+## 实现
+
+### 统一会话
+
+- 固定本地会话：`super-agent-main`
+- 自动绑定独立完整权限 DSH 会话
+- 所有单任务按顺序进入同一会话队列
+- 统一状态接口：
+  - `POST /api/super_agent/unified/run`
+  - `GET  /api/super_agent/unified/status`
+- 状态持久化：
+  - `dgtf_memory/agent_console/super_agent_unified_control.json`
+
+### 统一显示
+
+Super Agent 配置页新增「统一总控会话」：
+
+- 输入任务 + 模式（自动 / 本地-DSH 单任务 / 团队并行）
+- 显示统一会话状态：本地会话、DSH 会话、耗时、消息数、排队位置
+- 显示工具/结果步骤时间线
+- 显示最终输出
+
+### 接管 App
+
+后端识别 App 控制意图并返回前端动作：
+
+- 打开 Super Agent 配置 / 面板
+- 打开历史、资料库、备份等页面
+- 刷新 App 全部数据
+- 「接管APP」默认进入 Super Agent 总控
+
+### 复杂任务
+
+复杂任务或「团队并行」模式自动进入闭环队列：
+
+- 子1 / 子2 / 子3 并行执行
+- 统一输出回显到统一总控会话
+
+## 验收
+
+脚本：
+
+```text
+scripts/super_agent_unified_check.py
+```
+
+结果：
+
+```json
+{
+ "ok": true,
+ "app_action": {"kind": "app_action", "status": "done", "target": "view-agent-config"},
+ "local": {
+   "start_kind": "local",
+   "status": "done",
+   "final": "统一总控验收通过",
+   "local_session_id": "super-agent-main"
+ },
+ "team": {
+   "start_kind": "team",
+   "queue_id": "dshq-57ba777d291a",
+   "status": "done",
+   "final": "Super Agent 统一输出：统一团队验收通过（汇总来源：子1 / 子2 / 子3）"
+ }
+}
+```
+
+UI 实机：
+
+```text
+统一会话 · 执行中
+本地会话：super-agent-main · DSH：session-a5b8bf78-d
+已运行 2.7s · 消息 9 条
+→ 完成，时间线显示 #42 工具 run_code / #45 结果成功
+→ 最终输出：Meta-DGTF-道生三阶模型
+```
+
+App 接管实机：
+
+```text
+输入：打开历史
+→ active page: view-chats
+输入：打开 Super Agent 配置
+→ active page: view-agent-config
+```
+
+## 已知限制
+
+1. 统一会话过程显示目前为耗时/消息数/步骤级，不是逐 token 流。
+2. App 接管动作目前覆盖视图打开与刷新，尚未覆盖全部 App 操作。
+3. 团队任务结果通过闭环队列回显，子会话独立过程仍在原调度台展示。

@@ -4317,6 +4317,180 @@ def _agent_local_cleanup(payload: dict) -> dict:
     return {"ok": True, "removed": removed, "count": len(removed)}
 
 
+_UNIFIED_CONTROL_PATH = None
+_UNIFIED_CONTROL_LOCK = __import__("threading").Lock()
+
+
+def _unified_control_file():
+    global _UNIFIED_CONTROL_PATH
+    if _UNIFIED_CONTROL_PATH is None:
+        _UNIFIED_CONTROL_PATH = (Path(__file__).resolve().parent.parent
+                                 / "dgtf_memory" / "agent_console"
+                                 / "super_agent_unified_control.json")
+    return _UNIFIED_CONTROL_PATH
+
+
+def _unified_control_load():
+    import json as _json
+    try:
+        p = _unified_control_file()
+        if p.is_file():
+            return _json.loads(p.read_text(encoding="utf-8")) or {}
+    except Exception:
+        pass
+    return {}
+
+
+def _unified_control_save(data):
+    import json as _json
+    try:
+        p = _unified_control_file()
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(_json.dumps(data, ensure_ascii=False, indent=1),
+                     encoding="utf-8")
+    except Exception:
+        pass
+
+
+def _super_agent_app_action(task):
+    """Recognize App-control intents that the frontend can execute directly."""
+    import re as _re
+    t = str(task or "").strip()
+    if not t:
+        return None
+    target = ""
+    for key, value in (
+            ("Super Agent 配置", "view-agent-config"),
+            ("super agent 配置", "view-agent-config"),
+            ("SuperAgent配置", "view-agent-config"),
+            ("Super Agent 面板", "view-agent"),
+            ("Super Agent", "view-agent"),
+            ("DSH", "view-chat"),
+            ("对话", "view-chat"),
+            ("工作台", "view-chat"),
+            ("历史", "view-chats"),
+            ("资料库", "view-lib"),
+            ("备份", "view-backup")):
+        if key in t:
+            target = value
+            break
+    if _re.search(r"(打开|切换|进入|显示|回到|接管)", t):
+        if "刷新" in t or "刷新全部" in t:
+            return {"name": "refresh_all", "label": "刷新 App 全部数据"}
+        if target:
+            return {"name": "open_sheet", "target": target,
+                    "label": "打开 App 视图"}
+    if "接管APP" in t.upper().replace(" ", "") or "接管 APP" in t:
+        return {"name": "open_sheet", "target": "view-agent-config",
+                "label": "进入 Super Agent 总控"}
+    if "刷新全部" in t or ("刷新" in t and "App" in t):
+        return {"name": "refresh_all", "label": "刷新 App 全部数据"}
+    return None
+
+
+def _super_agent_unified_run(payload: dict) -> dict:
+    import time as _time
+    import uuid as _uuid
+    text = str((payload or {}).get("task") or "").strip()
+    if not text:
+        return {"ok": False, "error": "task_required"}
+    mode = str((payload or {}).get("mode") or "auto").strip().lower()
+    if mode not in ("auto", "local", "dsh", "team"):
+        mode = "auto"
+    action = _super_agent_app_action(text)
+    run = {"id": "sa-" + _uuid.uuid4().hex[:10], "task": text,
+           "mode": mode, "created": _time.time()}
+    if action:
+        run.update({"kind": "app_action", "status": "done",
+                    "action": action,
+                    "final": "已接管 App：" + str(action.get("label") or "")})
+        _unified_control_save({"latest": run})
+        return {"ok": True, "run": run}
+    complex_hint = (len(text) > 90 or any(k in text for k in (
+        "并行", "多步", "复杂", "全面", "调研", "架构", "分阶段",
+        "多个", "同时", "团队", "接管")))
+    if mode == "team" or (mode in ("auto", "dsh") and complex_hint):
+        from dgtf_super_agent.src.closed_loop import queue_dsh_execution as _q
+        req = _q(text)
+        qid = str((req or {}).get("id") or "")
+        run.update({"kind": "team", "status": "queued",
+                    "queue_id": qid, "final": "已派发团队并行任务"})
+        _unified_control_save({"latest": run})
+        return {"ok": True, "run": run}
+    from agent_console import load_session as _load_local
+    local_sid = "super-agent-main"
+    bind = {}
+    try:
+        from dgtf_app import session_bridge as _bridge
+        bind = _bridge.get(local_sid) or {}
+    except Exception:
+        pass
+    start = _agent_local_chat_async({"local_session_id": local_sid,
+                                     "text": text})
+    if not (start or {}).get("ok"):
+        return {"ok": False, "error": (start or {}).get("error") or "start_failed"}
+    run.update({"kind": "local", "status": "running",
+                "local_session_id": local_sid,
+                "dsh_session_id": str((start or {}).get("dsh_session_id")
+                                      or bind.get("dsh_session_id") or ""),
+                "queued": bool((start or {}).get("queued")),
+                "position": int((start or {}).get("position") or 0),
+                "final": ""})
+    _unified_control_save({"latest": run})
+    return {"ok": True, "run": run}
+
+
+def _super_agent_unified_status() -> dict:
+    data = _unified_control_load()
+    latest = data.get("latest") or {}
+    if not latest:
+        return {"ok": True, "latest": None}
+    out = dict(latest)
+    if out.get("kind") == "team":
+        try:
+            _rows = _closed_loop_queue_read()
+            _row = None
+            for _r in (_rows or []):
+                if str(_r.get("id") or "") == str(out.get("queue_id") or ""):
+                    _row = _r
+                    break
+            if _row:
+                _st = str(_row.get("status") or "")
+                out["status"] = ("running" if _st in ("pending", "submitting")
+                                 else ("done" if _st == "done"
+                                       else ("error" if _st == "failed" else _st)))
+                out["final"] = str(_row.get("answer") or _row.get("error")
+                                   or out.get("final") or "")
+                out["children"] = _row.get("children") or []
+                out["elapsed_s"] = _row.get("elapsed_s")
+        except Exception as _exc_t:  # noqa: BLE001
+            out["final"] = out.get("final") or ("团队状态读取失败：" + str(_exc_t)[:120])
+    if out.get("kind") == "local":
+        from agent_console import load_session as _load_local
+        try:
+            hist = _load_local(str(out.get("local_session_id") or ""))
+            entry = hist[-1] if hist else {}
+            out["entry"] = entry
+            out["progress"] = entry.get("progress") or {}
+            out["steps"] = entry.get("steps") or []
+            if entry.get("final"):
+                out["final"] = entry.get("final")
+            st = str(entry.get("status") or "")
+            if st == "queued":
+                out["status"] = "queued"
+                out["position"] = entry.get("queue_position") or out.get("position") or 0
+            elif st in ("running", "queued"):
+                out["status"] = "running"
+            elif st in ("done", "canceled", "interrupted", "timeout", "error"):
+                out["status"] = "done" if st == "done" else st
+            elif entry.get("final"):
+                out["status"] = "done"
+        except Exception as exc:  # noqa: BLE001
+            out["status"] = "error"
+            out["final"] = "读取统一会话状态失败：" + str(exc)[:200]
+    return {"ok": True, "latest": out}
+
+
 def _agent_local_config(payload: dict = None) -> dict:
     global _LOCAL_CHAT_MAX_CONCURRENT, _LOCAL_CHAT_SLOTS
     with _LOCAL_CHAT_JOBS_LOCK:
@@ -13824,6 +13998,12 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_status:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_status)}, 500)
+        if p == "/api/super_agent/unified/status":
+            try:
+                return self._json(_super_agent_unified_status())
+            except Exception as _exc_uc:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_uc)}, 500)
         if p == "/api/super_agent/sessions":
             try:
                 from agent_console import list_sessions as _sa_list_sessions
@@ -14699,6 +14879,12 @@ class Handler(BaseHTTPRequestHandler):
                                                _payload.get("mode") or "auto"))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/super_agent/unified/run":
+            try:
+                return self._json(_super_agent_unified_run(self._read_json() or {}))
+            except Exception as _exc_ur:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_ur)}, 502)
         if p == "/api/agent/closed_loop/queue":
             try:
                 _p = self._read_json() or {}

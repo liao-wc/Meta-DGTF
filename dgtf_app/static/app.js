@@ -15640,7 +15640,127 @@ async function loadSuperAgentArchitecture() {
     box.textContent = "架构读取失败：" + String(e.message || e).slice(0, 100);
   }
 }
+let _saControlLastId = "";
+let _saControlActionDone = "";
+function _saCtrlText(v) {
+  return String(v == null ? "" : v);
+}
+function _saControlRender(run) {
+  const st = document.getElementById("sa-unified-status");
+  const tl = document.getElementById("sa-unified-timeline");
+  const lab = document.getElementById("sa-unified-mode-label");
+  if (!st || !tl) return;
+  if (!run) { st.textContent = "暂无任务"; tl.textContent = ""; return; }
+  const kind = String(run.kind || "");
+  const status = String(run.status || "idle");
+  const mode = String(run.mode || "auto");
+  if (lab) lab.textContent = kind === "team" ? "团队并行调度"
+    : (kind === "app_action" ? "App 接管" : "本地 / DSH 统一会话");
+  let text = "";
+  if (kind === "app_action") {
+    text = "接管结果：" + _saCtrlText(run.final || "已执行 App 操作");
+  } else if (kind === "team") {
+    text = "团队并行任务 · " + status
+      + (run.queue_id ? (" · " + run.queue_id) : "")
+      + "\n" + _saCtrlText(run.final || "已派发，等待子会话执行");
+    if (Array.isArray(run.sources) && run.sources.length) {
+      text += "\n子会话：" + run.sources.map(function (s) {
+        return _saCtrlText((s && (s.session || s.name)) || "?")
+          + (s && s.answer ? "·完成" : "");
+      }).join(" / ");
+    }
+  } else {
+    const p = run.progress || {};
+    text = "统一会话 · " + (status === "running" ? "执行中"
+      : (status === "queued" ? "排队中" : (status === "done" ? "完成" : status)))
+      + "\n本地会话：" + _saCtrlText(run.local_session_id || "—")
+      + " · DSH：" + _saCtrlText(String(run.dsh_session_id || "").slice(0, 18));
+    if (status === "queued" || run.queued) {
+      text += "\n排队位置：" + _saCtrlText(run.position || (run.entry || {}).queue_position || 1);
+    } else if (p.waiting_slot) {
+      text += "\n等待执行槽位…";
+    } else if (p.elapsed_s != null) {
+      text += "\n已运行 " + _saCtrlText(p.elapsed_s) + "s · 消息 "
+        + _saCtrlText(p.messages || 0) + " 条";
+    }
+    if (run.final) text += "\n\n" + _saCtrlText(run.final);
+  }
+  st.textContent = text;
+  const steps = Array.isArray(run.steps) ? run.steps : [];
+  tl.innerHTML = steps.length ? steps.map(function (s) {
+    const t = String((s && s.type) || "step");
+    const detail = t === "tool" ? ("工具：" + _saCtrlText(s.name || "?"))
+      : (t === "result" ? ("结果：" + (s.ok ? "成功" : "失败")) : t);
+    return '<div class="sa-unified-step">#' + _saCtrlText((s && s.seq) || "")
+      + " · " + esc(detail) + "</div>";
+  }).join("") : "";
+  if (status === "done" && run.final) {
+    tl.innerHTML += '<div class="sa-unified-final">' + esc(_saCtrlText(run.final)) + "</div>";
+  }
+}
+function _saControlExecuteAction(run) {
+  if (!run || run.kind !== "app_action" || !run.action) return;
+  if (_saControlActionDone === String(run.id || "")) return;
+  _saControlActionDone = String(run.id || "");
+  const a = run.action || {};
+  try {
+    if (a.name === "open_sheet" && a.target && typeof openSheet === "function") {
+      openSheet(String(a.target));
+    } else if (a.name === "refresh_all") {
+      const b = document.getElementById("agent-refresh");
+      if (b) b.click();
+    }
+  } catch (_) {}
+}
+async function pollSuperAgentControl() {
+  try {
+    const r = await api("/api/super_agent/unified/status");
+    const run = (r && r.latest) || null;
+    if (run) {
+      _saControlLastId = String(run.id || "");
+      _saControlRender(run);
+      _saControlExecuteAction(run);
+    }
+  } catch (_) {}
+}
+async function startSuperAgentControl() {
+  const inp = document.getElementById("sa-unified-input");
+  const modeEl = document.getElementById("sa-unified-mode");
+  const msg = document.getElementById("sa-unified-msg");
+  const btn = document.getElementById("sa-unified-send");
+  const task = String((inp && inp.value) || "").trim();
+  if (!task) { if (msg) msg.textContent = "先输入任务"; return; }
+  if (btn) btn.disabled = true;
+  if (msg) msg.textContent = "调度中…";
+  try {
+    const r = await api("/api/super_agent/unified/run", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({task: task,
+        mode: String((modeEl && modeEl.value) || "auto")}),
+      timeout_ms: 60000});
+    if (!r || !r.ok) throw new Error((r && r.error) || "统一调度失败");
+    const run = r.run || {};
+    if (msg) msg.textContent = "已提交 · " + _saCtrlText(run.kind || "");
+    if (inp) inp.value = "";
+    _saControlRender(run);
+    _saControlExecuteAction(run);
+    pollSuperAgentControl();
+  } catch (e) {
+    if (msg) msg.textContent = "统一调度失败：" + String(e.message || e).slice(0, 100);
+  } finally { if (btn) btn.disabled = false; }
+}
 function initSuperAgentUnified() {
+  const _ucSend = document.getElementById("sa-unified-send");
+  const _ucInput = document.getElementById("sa-unified-input");
+  if (_ucSend && _ucInput && !_ucSend.dataset.bound) {
+    _ucSend.dataset.bound = "1";
+    _ucSend.addEventListener("click", startSuperAgentControl);
+    _ucInput.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter") { ev.preventDefault(); startSuperAgentControl(); }
+    });
+    pollSuperAgentControl();
+    setInterval(pollSuperAgentControl, 1500);
+  }
   const dispatchBtn = document.getElementById("sa-task-dispatch");
   const dispatchInput = document.getElementById("sa-task-input");
   if (dispatchBtn && dispatchInput && !dispatchBtn.dataset.bound) {
