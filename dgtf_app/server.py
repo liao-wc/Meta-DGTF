@@ -3818,6 +3818,17 @@ def _agent_local_bind(payload: dict) -> dict:
         return {"ok": True, "local_session_id": local_sid,
                 "dsh_session_id": str(bind.get("dsh_session_id")),
                 "created": False}
+    # 默认执行策略：优先绑定当前主会话。主会话通常具备完整工具权限；
+    # 新建专用会话可能落到 workspace-write 沙箱并导致工具执行失败。
+    try:
+        _main_sid = str(_dsh_current_session_id() or "")
+    except Exception:
+        _main_sid = ""
+    if _main_sid:
+        rec = _bridge.bind(local_sid, _main_sid, "main")
+        return {"ok": True, "local_session_id": local_sid,
+                "dsh_session_id": _main_sid, "created": False,
+                "binding": rec, "auto_executor": "main"}
     root = Path(__file__).resolve().parent.parent
     created = _dsh_current_rpc(
         "session/create",
