@@ -1,20 +1,20 @@
 {
  "ok": true,
- "generated_at": 1794475418.8902369,
+ "generated_at": 1794518658.419435,
  "counts": {
-  "packed": 178,
-  "md": 1338,
+  "packed": 179,
+  "md": 1340,
   "run_json": 451,
   "verified": 48,
   "needs_evidence": 5,
-  "unverified": 125,
-  "answer_ready_false": 139,
+  "unverified": 126,
+  "answer_ready_false": 140,
   "missing_quality": 0,
   "stale_30d": 0
  },
  "qualities": {
   "verified": 48,
-  "unverified": 125,
+  "unverified": 126,
   "needs_evidence": 5
  },
  "top_flags": [
@@ -28,7 +28,7 @@
   ],
   [
    "all_closure_unavailable",
-   81
+   82
   ],
   [
    "probe_no_target_covered",
@@ -52,7 +52,7 @@
   ],
   [
    "lazy_empty",
-   10
+   11
   ],
   [
    "expand_imbalanced_benign",
@@ -105,7 +105,7 @@
   "1": 1,
   "0": 1,
   "0,1": 19,
-  "1,0": 46,
+  "1,0": 47,
   "0,1,0,both,all": 3,
   "1,0,1,both,all": 6
  },
@@ -119,15 +119,15 @@
  },
  "duplicate_questions": 3,
  "missing_md_n": 27,
- "missing_pack_n": 1187,
+ "missing_pack_n": 1188,
  "issues": [],
  "warnings": [
   "packed 无 md：27 条",
-  "md 无 packed：1187 条",
+  "md 无 packed：1188 条",
   "异常 run 状态：error=11, interrupted=20",
   "重复题目：3 组",
   "needs_evidence：5",
-  "answer_ready=false：139"
+  "answer_ready=false：140"
  ],
  "recommendations": [
   "优先复核 needs_evidence：按官方源/联网策略补证，不要只改分类",
