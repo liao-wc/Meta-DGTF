@@ -5198,6 +5198,60 @@ function insertSaUserBubble(text) {
   });
   return bubble;
 }
+async function startUnifiedSaChat(question) {
+  /* P2：本地 Super Agent 会话为前台，DSH 为执行后端。
+     用户消息气泡已由 startRun 插入；这里只渲染执行状态和最终回复。 */
+  const body = $('#runlog-body');
+  window.__saUnifiedActive = true;
+  try { stopDshViewPoll(); } catch (_) {}
+  try { if (typeof dshCurrent !== 'undefined') dshCurrent = null; } catch (_) {}
+  const show = function (html) {
+    if (body) body.innerHTML = html;
+  };
+  show('<div class="rl-lane rl-boot"><div class="rl-lane-head">本地 Super Agent · DSH 执行</div>'
+    + '<div class="rl-line"><span class="rl-txt">正在通过统一会话执行…</span></div></div>');
+  const sid = String(dgtfAgentSession || localStorage.getItem('dgtf_agent_session') || '')
+    || ('local-' + Date.now().toString(36));
+  question = String(question || '').trim();
+  try {
+    const _body = JSON.stringify({local_session_id: sid, text: question});
+    const r = await api('/api/agent/local/chat', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: _body,
+      timeout_ms: 150000
+    });
+    if (!r || !r.ok) throw new Error((r && r.error) || '统一执行失败');
+    dgtfAgentSession = String(r.local_session_id || sid);
+    try { localStorage.setItem('dgtf_agent_session', dgtfAgentSession); } catch (_) {}
+    const ls = $('#dgtf-agent-session');
+    if (ls) ls.value = dgtfAgentSession;
+    const reply = String(r.reply || '');
+    show('<div class="rl-lane rl-boot"><div class="rl-lane-head">本地 Super Agent · DSH 执行</div>'
+      + '<div class="rl-line"><span class="rl-txt">本地会话：' + esc(dgtfAgentSession)
+      + ' · DSH 会话：' + esc(String(r.dsh_session_id || '')) + '</span></div>'
+      + '<div class="sa-main-reply"><div class="sa-main-body">'
+      + esc(reply) + '</div></div></div>');
+    const bd = $('#rl-badge');
+    if (bd) { bd.className = 'badge ok'; bd.textContent = '已完成'; }
+    setTimeout(function () {
+      const _bd = $('#rl-badge');
+      if (_bd) { _bd.className = 'badge ok'; _bd.textContent = '已完成'; }
+    }, 800);
+    const meta = $('#rl-meta');
+    if (meta) meta.textContent = '本地会话 · DSH 执行 · seq ' + String(r.reply_seq || '');
+    if (typeof agentLogAction === 'function') {
+      agentLogAction('本地Super Agent→DSH', question.slice(0, 80), true);
+    }
+  } catch (e) {
+    show('<div class="rl-lane rl-boot"><div class="rl-lane-head">本地 Super Agent · DSH 执行失败</div>'
+      + '<div class="rl-line"><span class="rl-txt">' + esc(e.message || String(e)) + '</span></div></div>');
+    const bd = $('#rl-badge');
+    if (bd) { bd.className = 'badge bad'; bd.textContent = '失败'; }
+  } finally {
+    setRunBtn('send');
+  }
+}
 async function startDgtfAgentRun(question) {
   question = String(question || '').trim();
   if (!question) { alert('请先输入问题'); return; }
@@ -5207,7 +5261,7 @@ async function startDgtfAgentRun(question) {
      开=仍交给 DSH 当前会话（DSH 修好后勾回即可，行为与之前一致）。 */
   const _saTask = superAgentTaskWithAttachments(question);
   const _useDsh = !!(dgtfAgentCfg && dgtfAgentCfg.dsh_super_agent_takeover === true);
-  if (_useDsh) return startDshSuperAgentTakeover(_saTask);
+  if (_useDsh) return startUnifiedSaChat(_saTask);
   return startAutonomousRun(_saTask, dgtfAgentCfg || {}, false);
 }
 
@@ -5861,6 +5915,7 @@ function setDgtfAgentMode(on) {
 
 function toggleDshMode(on, silent) {
   if (on) {
+    try { window.__saUnifiedActive = false; } catch (_) {}
     try { window.__dshModeUserOverrideAt = Date.now(); } catch (_) {}
   }
   if (on) {
@@ -15353,6 +15408,7 @@ if (document.readyState === "loading") {
 
 /* 进入会话视图（stage-run）时启动一次实时镜像；不周期重建。 */
 function startDshLiveWhenPossible() {
+  if (window.__saUnifiedActive) return;
   if (!document.body.classList.contains("stage-run")) return;
   if (document.body.classList.contains("stage-empty")) return;
   if (document.body.classList.contains("panel-open")) return;
