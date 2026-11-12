@@ -9764,9 +9764,6 @@ function openSheet(key) {
   if (key === 'view-chats' && _pageNeedsLoad('view-chats', 30000)) loadChats();
   /* Agent 面板：30s 内重进复用现有列表，不重复拉任务/结果/知识/会话/产物。 */
   if (key === 'view-agent' && _pageNeedsLoad('view-agent', 30000)) { loadAgent(agentTabScope(agentVisibleTab())); loadGitStatus(); }
-  if (key === 'view-agent' || key === 'view-agent-config') {
-    try { ensureDshLiveBackground(); } catch (_) {}
-  }
   /* 面板铺开时浏览器可能把对话滚动重置到顶部：打开后恢复一次。 */
   if (wasHidden && _sheetScrollState) {
     requestAnimationFrame(_restoreSheetScroll);
@@ -11903,7 +11900,11 @@ async function loadEarlierDshEvents() {
 function ensureDshLiveBackground() {
   /* 面板打开或首屏恢复时，确保后台会话视图仍在实时轮询。
      不触发 closeSheet / 不切换视图，只补上 live 标记与轮询定时器。 */
-  if (!dshCurrent) return false;
+  if (!window.dshCurrent) {
+    window.dshCurrent = { question: "", session: "当前 DSH 对话",
+      status: "running", live: true, sessionId: "", running: true,
+      full: true, events: [] };
+  }
   if (!dshCurrent.live) {
     dshCurrent.live = true;
     dshCurrent.full = true;
@@ -14985,19 +14986,7 @@ if (document.readyState === "loading") {
 } else {
   initSuperAgentUnified();
 }
-/* 首屏默认进入「DSH 本对话」实时镜像，避免静态快照看起来不更新 */
-function initDshLiveMirrorOnce() {
-  if (window.__dshLiveMirrorInit) return;
-  window.__dshLiveMirrorInit = true;
-  if (!document.body.classList.contains("stage-run")) return;
-  if (document.body.classList.contains("stage-empty")) return;
-  if (window.dshCurrent && window.dshCurrent.live) {
-    if (typeof startDshViewPoll === "function") startDshViewPoll();
-    return;
-  }
-  try { if (typeof openDshCurrentLiveView === "function") openDshCurrentLiveView(); } catch (_) {}
-}
-setTimeout(initDshLiveMirrorOnce, 1400);
+
 
 
 
