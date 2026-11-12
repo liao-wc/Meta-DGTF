@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ts": "2026-11-12T17:27:17",
+ "ts": "2026-11-12T17:32:54",
  "steps": [
   {
    "name": "browser",
@@ -15,7 +15,7 @@
   {
    "name": "sa_eml",
    "ok": true,
-   "detail": "样本：487（真实 484，合成 3），模式：active，active 一致：38/38，shadow 观察：207\narithmetic：242/244，平均尝试 1.11\ngeneral：28/67，平均尝试 1.04\nfile：30/30，平均尝试 1.8\ndsh：75/75，平均尝试 1\nbrowser：51"
+   "detail": "样本：488（真实 485，合成 3），模式：shadow，active 一致：121/134，shadow 观察：207\narithmetic：243/245，平均尝试 1.11\ngeneral：28/67，平均尝试 1.04\nfile：30/30，平均尝试 1.8\ndsh：75/75，平均尝试 1\nbrowser："
   },
   {
    "name": "skills",
@@ -25,7 +25,7 @@
   {
    "name": "critique",
    "ok": true,
-   "detail": "总数：473\nsuccess:417 / verification_failed:2 / resolved:54\n将本次成功路径写入技能库，供相似任务复用 ×417\n历史失败已由本地确定性自改进分析替代，不再计入失败 ×51\n历史目标轮失败，已由当前确定性目标轮替代，不再计入失败 ×3\n检查验收条件；优先补全缺失证据，"
+   "detail": "总数：474\nsuccess:418 / verification_failed:2 / resolved:54\n将本次成功路径写入技能库，供相似任务复用 ×418\n历史失败已由本地确定性自改进分析替代，不再计入失败 ×51\n历史目标轮失败，已由当前确定性目标轮替代，不再计入失败 ×3\n检查验收条件；优先补全缺失证据，"
   },
   {
    "name": "proposals",
@@ -35,17 +35,17 @@
   {
    "name": "gray_active",
    "ok": true,
-   "detail": "样本：487（真实 484，合成 3），模式：active，active 一致：0/0，shadow 观察：207\narithmetic：242/244，平均尝试 1.11\ngeneral：28/67，平均尝试 1.04\nfile：30/30，平均尝试 1.8\ndsh：75/75，平均尝试 1\nbrowser：51/6"
+   "detail": "样本：488（真实 485，合成 3），模式：active，active 一致：0/0，shadow 观察：207\narithmetic：243/245，平均尝试 1.11\ngeneral：28/67，平均尝试 1.04\nfile：30/30，平均尝试 1.8\ndsh：75/75，平均尝试 1\nbrowser：51/6"
   },
   {
    "name": "gray_rollback",
    "ok": true,
-   "detail": "样本：487（真实 484，合成 3），模式：shadow，active 一致：121/134，shadow 观察：207\narithmetic：242/244，平均尝试 1.11\ngeneral：28/67，平均尝试 1.04\nfile：30/30，平均尝试 1.8\ndsh：75/75，平均尝试 1\nbrowser："
+   "detail": "样本：488（真实 485，合成 3），模式：shadow，active 一致：121/134，shadow 观察：207\narithmetic：243/245，平均尝试 1.11\ngeneral：28/67，平均尝试 1.04\nfile：30/30，平均尝试 1.8\ndsh：75/75，平均尝试 1\nbrowser："
   },
   {
    "name": "self_improve",
    "ok": true,
-   "detail": "已生成改进任务：mission-7e0e8e80bc"
+   "detail": "已生成改进任务：mission-e2b392527c"
   },
   {
    "name": "proposal_resolve",
@@ -55,7 +55,7 @@
   {
    "name": "ui_mission",
    "ok": true,
-   "detail": "mission-2a29c5e2 done 1000 + 1000 = 2000"
+   "detail": "mission-31502c09 done 1000 + 1000 = 2000"
   },
   {
    "name": "screenshot",

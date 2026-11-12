@@ -1,6 +1,6 @@
 {
  "ok": true,
- "run_id": "closed-20261112_172130-05cc3e46",
+ "run_id": "closed-20261112_231216-031420f1",
  "dsh": {
   "available": true,
   "selected": true,
@@ -9,11 +9,11 @@
   "session_id": "session-6989c45e-f24e-4b1e-84cd-c9aadbe5a370,session-e6edab1b-6a57-45ad-90f8-3d86b2924b14,session-8f351cb1-e545-43a0-b905-8e592bbee228",
   "session_label": "子1+子2+子3",
   "command": "app-queue -> multi-child-session",
-  "output": "Super Agent 统一输出：\n重试完成。\n\n（汇总来源：子1 / 子2 / 子3）",
+  "output": "Super Agent 统一输出：\n统一团队验收通过\n\n（汇总来源：子1 / 子2 / 子3）",
   "exit_code": 0,
   "note": "由当前 DSH 活跃会话执行只读工具动作；不是子会话调度。"
  },
- "final_answer": "Super Agent 统一输出：\n重试完成。\n\n（汇总来源：子1 / 子2 / 子3）",
+ "final_answer": "Super Agent 统一输出：\n统一团队验收通过\n\n（汇总来源：子1 / 子2 / 子3）",
  "acceptance": {
   "four_party": true,
   "engine": true,
@@ -22,5 +22,5 @@
   "dsh_executed": true,
   "dsh_mode": "multi-child-session"
  },
- "checked_at": 1794475290.4580746
+ "checked_at": 1794496336.9163342
 }

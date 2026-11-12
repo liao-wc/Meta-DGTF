@@ -12,19 +12,52 @@ CTX = ssl._create_unverified_context()
 BASE = "https://127.0.0.1:8765"
 
 
-def post(path, data, timeout=60):
-    req = urllib.request.Request(
-        BASE + path + "?t=" + TOKEN, data=json.dumps(data).encode(),
-        headers={"Content-Type": "application/json"}, method="POST")
-    with urllib.request.urlopen(req, context=CTX, timeout=timeout) as r:
-        return json.loads(r.read().decode())
+def _health_ok(deadline_s=90):
+    end = time.time() + max(5, int(deadline_s))
+    while time.time() < end:
+        try:
+            with urllib.request.urlopen(BASE + "/api/health?t=" + TOKEN,
+                                        context=CTX, timeout=6) as r:
+                if r.status == 200:
+                    return True
+        except Exception:
+            pass
+        time.sleep(2.0)
+    return False
 
 
-def get(path):
+def post(path, data, timeout=60, retries=3):
+    """POST 带重试：并行自动化会重启 App，连接被重置时等恢复后重试。"""
+    last = None
+    for i in range(max(1, int(retries))):
+        try:
+            req = urllib.request.Request(
+                BASE + path + "?t=" + TOKEN, data=json.dumps(data).encode(),
+                headers={"Content-Type": "application/json"}, method="POST")
+            with urllib.request.urlopen(req, context=CTX, timeout=timeout) as r:
+                return json.loads(r.read().decode())
+        except Exception as exc:  # noqa: BLE001
+            last = exc
+            if i + 1 < retries:
+                _health_ok(60)
+                time.sleep(2.0)
+    raise last
+
+
+def get(path, retries=3):
     sep = "&" if "?" in path else "?"
-    with urllib.request.urlopen(BASE + path + sep + "t=" + TOKEN,
-                                context=CTX, timeout=30) as r:
-        return json.loads(r.read().decode())
+    last = None
+    for i in range(max(1, int(retries))):
+        try:
+            with urllib.request.urlopen(BASE + path + sep + "t=" + TOKEN,
+                                        context=CTX, timeout=30) as r:
+                return json.loads(r.read().decode())
+        except Exception as exc:  # noqa: BLE001
+            last = exc
+            if i + 1 < retries:
+                _health_ok(60)
+                time.sleep(2.0)
+    raise last
 
 
 def wait_latest(deadline=180):
@@ -47,14 +80,14 @@ def main():
                             "target": (action.get("action") or {}).get("target")}
     local = (post("/api/super_agent/unified/run", {
         "task": "请只回复：统一总控验收通过", "mode": "auto"}) or {}).get("run") or {}
-    local_done = wait_latest(150)
+    local_done = wait_latest(220)
     result["local"] = {"start_kind": local.get("kind"),
                        "status": local_done.get("status"),
                        "final": local_done.get("final"),
                        "local_session_id": local_done.get("local_session_id")}
     team = (post("/api/super_agent/unified/run", {
         "task": "请只读检查并只回复：统一团队验收通过", "mode": "team"}) or {}).get("run") or {}
-    team_done = wait_latest(240)
+    team_done = wait_latest(360)
     result["team"] = {"start_kind": team.get("kind"),
                       "queue_id": team.get("queue_id"),
                       "status": team_done.get("status"),

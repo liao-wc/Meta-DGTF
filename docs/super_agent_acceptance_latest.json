@@ -1,78 +1,46 @@
 {
- "ok": true,
- "started": 1794495962.7954311,
- "elapsed_s": 153.8,
+ "ok": false,
+ "started": 1794498338.6813493,
+ "elapsed_s": 373.9,
  "suites": [
   {
-   "name": "local_sa_e2e",
-   "ok": true,
-   "elapsed_s": 10.2,
-   "returncode": 0,
-   "tail": "{\n \"ok\": true,\n \"local_session_id\": \"local-e2e-1794495964\",\n \"route_ok\": true,\n \"routes\": {\n  \"你好\": {\n   \"mode\": \"local\",\n   \"source\": \"heuristic\"\n  },\n  \"检查当前项目状态\": {\n   \"mode\": \"dsh\",\n   \"source\": \"heuristic\"\n  }\n },\n \"async\": {\n  \"ok\": true,\n  \"local_session_id\": \"local-e2e-1794495964\",\n  \"dsh_session_id\": \"session-bfe3809a-6ff5-4ad7-83c2-d49f42b2cef9\"\n },\n \"status\": \"done\",\n \"final\": \"local-sa-e2e-ok\",\n \"steps\": [\n  {\n   \"seq\": 28,\n   \"type\": \"tool\",\n   \"name\": \"run_code\"\n  },\n  {\n   \"seq\": 31,\n   \"type\": \"result\",\n   \"ok\": true\n  }\n ],\n \"binding_mode\": \"dedicated\"\n}\n",
-   "attempts": 1
-  },
-  {
-   "name": "batch_stress",
-   "ok": true,
-   "elapsed_s": 42.7,
-   "returncode": 0,
-   "tail": "{\n \"ok\": true,\n \"tasks\": [\n  {\n   \"marker\": \"批量任务1\",\n   \"id\": \"sa-cc293b61a9\",\n   \"status\": \"done\",\n   \"final\": \"批量任务1\",\n   \"elapsed_s\": 10.2\n  },\n  {\n   \"marker\": \"批量任务2\",\n   \"id\": \"sa-d5d29e2aec\",\n   \"status\": \"done\",\n   \"final\": \"批量任务2\",\n   \"elapsed_s\": 8.2\n  },\n  {\n   \"marker\": \"批量任务3\",\n   \"id\": \"sa-20f4b91b09\",\n   \"status\": \"done\",\n   \"final\": \"批量任务3\",\n   \"elapsed_s\": 8.4\n  },\n  {\n   \"marker\": \"批量任务4\",\n   \"id\": \"sa-22df259007\",\n   \"status\": \"done\",\n   \"final\": \"批量任务4\",\n   \"elapsed_s\": 4.0\n  },\n  {\n   \"marker\": \"批量任务5\",\n   \"id\": \"sa-8378b1eee5\",\n   \"status\": \"done\",\n   \"final\": \"批量任务5\",\n   \"elapsed_s\": 8.5\n  }\n ],\n \"history_done\": [\n  1,\n  2,\n  3,\n  4,\n  5\n ]\n}\n",
-   "attempts": 1
-  },
-  {
-   "name": "v2_chain",
-   "ok": true,
-   "elapsed_s": 1.2,
-   "returncode": 0,
-   "tail": "{\n \"ok\": true,\n \"run\": {\n  \"id\": \"sa-a8982c9812\",\n  \"kind\": \"v2\",\n  \"status\": \"done\",\n  \"final\": \"2\",\n  \"lanes\": [\n   \"deterministic\"\n  ],\n  \"elapsed_s\": 0.0\n }\n}\n",
-   "attempts": 1
-  },
-  {
-   "name": "v2_auto_route",
-   "ok": true,
-   "elapsed_s": 2.4,
-   "returncode": 0,
-   "tail": "{\n \"ok\": true,\n \"run\": {\n  \"id\": \"sa-aab9f30149\",\n  \"kind\": \"v2\",\n  \"mode\": \"v2\",\n  \"route_reason\": \"workspace_task -> v2\",\n  \"status\": \"done\",\n  \"final\": \"工作区文件：\\nCHANGELOG.md\\nCODE_OF_CONDUCT.md\\nCONTRIBUTING.md\\nLICENSE\\nNOTICE\\nPROJECT_LAYOUT.md\\nPROJECT_MAP.md\\nREADME.md\\nSECURITY.md\\nTHIRD_PARTY_NOTICES.md\\n_acc.err\\n_acc.out\\n_app_err_8765.log.1\\n_app_out_8765.log.1\\n_body.json\\n_diag_chats_profile.py\\n_diag_dsh_bisect.py\\n_diag_dsh_restart_and_probe.py\\n_diag_ful\",\n  \"lanes\": [\n   \"0\",\n   \"1\",\n   \"both\",\n   \"all\"\n  ],\n  \"elapsed_s\": 0.3\n }\n}\n",
-   "attempts": 1
-  },
-  {
    "name": "unified_control",
-   "ok": true,
-   "elapsed_s": 65.2,
-   "returncode": 0,
-   "tail": "{\n \"ok\": true,\n \"app_action\": {\n  \"kind\": \"app_action\",\n  \"status\": \"done\",\n  \"target\": \"view-agent-config\"\n },\n \"local\": {\n  \"start_kind\": \"local\",\n  \"status\": \"done\",\n  \"final\": \"统一总控验收通过\",\n  \"local_session_id\": \"super-agent-main\"\n },\n \"team\": {\n  \"start_kind\": \"team\",\n  \"queue_id\": \"dshq-b0fae80ddf48\",\n  \"status\": \"done\",\n  \"final\": \"Super Agent 统一输出：\\n统一团队验收通过\\n\\n（汇总来源：子1 / 子2 / 子3）\",\n  \"components\": {\n   \"app\": true,\n   \"dsh\": true,\n   \"children\": 3,\n   \"local_model\": true,\n   \"dgtf\": true,\n   \"app_supervisor\": true\n  },\n  \"four_party\": true\n },\n \"heal\": {\n  \"ok\": true,\n  \"actions\": [\n   \"children_state\",\n   \"dsh\",\n   \"dsh_health\"\n  ],\n  \"components\": {\n   \"app\": true,\n   \"dsh\": true,\n   \"children\": 3,\n   \"local_model\": true,\n   \"dgtf\": true,\n   \"app_supervisor\": true\n  }\n },\n \"stream_recovery\": {\n  \"session_id\": \"session-74f693cf-4c9c-4d6b-b2c9-448764d22fee\",\n  \"ok\": true,\n  \"accepted\": true\n },\n \"recovery\": {\n  \"needs_recovery_before\": true,\n  \"recover_ok\": true,\n  \"status\": \"done\",\n  \"final\": \"统一自愈验收通过\",\n  \"dsh_session_id\": \"session-9b0b8081-e2fe-4f5e-8375-b86fc24e4f56\",\n  \"recoveries\": 1\n }\n}\n",
+   "ok": false,
+   "elapsed_s": 300.0,
+   "returncode": null,
+   "tail": "TIMEOUT: Command '['C:\\\\Users\\\\18432\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\python.exe', 'scripts/super_agent_unified_check.py']' timed out after 300 seconds",
    "attempts": 1
   },
   {
    "name": "restart_recovery",
    "ok": true,
-   "elapsed_s": 7.1,
+   "elapsed_s": 36.6,
    "returncode": 0,
-   "tail": "{\n \"ok\": true,\n \"before\": {\n  \"status\": \"interrupted\",\n  \"needs_recovery\": true\n },\n \"recover\": {\n  \"ok\": true,\n  \"recovered\": \"local\",\n  \"error\": null\n },\n \"after\": {\n  \"status\": \"done\",\n  \"final\": \"重启恢复验收通过\",\n  \"dsh_session_id\": \"session-d4c93c4f-8c63-40f4-ad18-9ea401e1728f\",\n  \"recoveries\": 1\n }\n}\n",
+   "tail": "{\n \"ok\": true,\n \"before\": {\n  \"status\": \"interrupted\",\n  \"needs_recovery\": true\n },\n \"recover\": {\n  \"ok\": true,\n  \"recovered\": \"local\",\n  \"error\": null\n },\n \"after\": {\n  \"status\": \"done\",\n  \"final\": \"重启恢复验收通过\",\n  \"dsh_session_id\": \"session-023c1ea4-e30d-424e-a14c-3b9bbd122f77\",\n  \"recoveries\": 1\n }\n}\n",
    "attempts": 1
   },
   {
    "name": "goal_control_sync",
    "ok": true,
-   "elapsed_s": 12.1,
+   "elapsed_s": 7.6,
    "returncode": 0,
-   "tail": "{\n \"ok\": true,\n \"main_session_id\": \"session-e1e0aa52-f10b-4dbf-b12a-67c1ae9f4925\",\n \"before\": {\n  \"app_phase\": \"active\",\n  \"dsh_phase\": null,\n  \"binding\": {\n   \"id\": \"goal-14a90152-4fca-401f-87b7-b168c46d0361\",\n   \"phase\": \"active\",\n   \"revision\": 16,\n   \"max_goal_rounds\": null,\n   \"synced_at\": 1794495998.0672388,\n   \"status\": \"ok\",\n   \"age_s\": 96\n  },\n  \"objective\": \"\"\n },\n \"test_session\": \"session-57b04725-d3d7-4baa-9811-d40e22df20a3\",\n \"steps\": [\n  {\n   \"cmd\": \"/goal ...\",\n   \"ok\": true,\n   \"text\": \"Goal created\\nStatus: active\\nObjective: 目标控制验收\\nRounds: 0/256\\nActivation: armed\\n\\nCommands: /goal edit <objective>, /goal p\"\n  },\n  {\n   \"cmd\": \"/goal pause\",\n   \"ok\": true,\n   \"text\": \"Goal paused\\nStatus: paused\\nObjective: 目标控制验收\\nRounds: 0/256\\nActivation: disarmed\\n\\nCommands: /goal edit <objective>, /goal\"\n  },\n  {\n   \"cmd\": \"/goal resume\",\n   \"ok\": true,\n   \"text\": \"Goal resumed\\nStatus: active\\nObjective: 目标控制验收\\nRounds: 0/256\\nActivation: armed\\n\\nCommands: /goal edit <objective>, /goal p\"\n  }\n ],\n \"after\": {\n  \"app_phase\": \"active\",\n  \"dsh_phase\": \"active\",\n  \"app_dsh_goal\": {\n   \"id\": \"goal-14a90152-4fca-401f-87b7-b168c46d0361\",\n   \"phase\": \"active\",\n   \"revision\": 16,\n   \"max_goal_rounds\": null,\n   \"synced_at\": 1794495998.0672388\n  },\n  \"binding\": {\n   \"id\": \"goal-14a90152-4fca-401f-87b7-b168c46d0361\",\n   \"phase\": \"active\",\n   \"revision\": 16,\n   \"max_goal_rounds\": null,\n   \"synced_at\": 1794495998.0672388,\n   \"status\": \"ok\",\n   \"age_s\": 106\n  }\n },\n \"sync_ok\": true\n}\n",
+   "tail": "{\n \"ok\": true,\n \"main_session_id\": \"session-e1e0aa52-f10b-4dbf-b12a-67c1ae9f4925\",\n \"before\": {\n  \"app_phase\": \"active\",\n  \"dsh_phase\": \"active\",\n  \"binding\": {\n   \"id\": \"goal-54bec6d5-8847-40df-8a07-d79d2f415217\",\n   \"phase\": \"active\",\n   \"revision\": 1,\n   \"max_goal_rounds\": null,\n   \"synced_at\": 1794498674.6266668,\n   \"status\": \"ok\",\n   \"age_s\": 4\n  },\n  \"objective\": \"不管是本地还是DSH会话，统一由一个Super Agent会话进行调度执行和显示过程以及输出结果，并能够接管APP以及能够完成更多复杂的任务，而不只是简单的问答\"\n },\n \"test_session\": \"session-f881700c-e97f-4ee5-a188-070f20c50003\",\n \"steps\": [\n  {\n   \"cmd\": \"/goal ...\",\n   \"ok\": true,\n   \"text\": \"Goal created\\nStatus: active\\nObjective: 目标控制验收\\nRounds: 0/256\\nActivation: armed\\n\\nCommands: /goal edit <objective>, /goal p\"\n  },\n  {\n   \"cmd\": \"/goal pause\",\n   \"ok\": true,\n   \"text\": \"Goal paused\\nStatus: paused\\nObjective: 目标控制验收\\nRounds: 0/256\\nActivation: disarmed\\n\\nCommands: /goal edit <objective>, /goal\"\n  },\n  {\n   \"cmd\": \"/goal resume\",\n   \"ok\": true,\n   \"text\": \"Goal resumed\\nStatus: active\\nObjective: 目标控制验收\\nRounds: 0/256\\nActivation: armed\\n\\nCommands: /goal edit <objective>, /goal p\"\n  }\n ],\n \"after\": {\n  \"app_phase\": \"active\",\n  \"dsh_phase\": \"active\",\n  \"app_dsh_goal\": {\n   \"id\": \"goal-54bec6d5-8847-40df-8a07-d79d2f415217\",\n   \"phase\": \"active\",\n   \"revision\": 1,\n   \"max_goal_rounds\": null,\n   \"synced_at\": 1794498674.6266668\n  },\n  \"binding\": {\n   \"id\": \"goal-54bec6d5-8847-40df-8a07-d79d2f415217\",\n   \"phase\": \"active\",\n   \"revision\": 1,\n   \"max_goal_rounds\": null,\n   \"synced_at\": 1794498674.6266668,\n   \"status\": \"ok\",\n   \"age_s\": 8\n  }\n },\n \"sync_ok\": true\n}\n",
    "attempts": 1
   },
   {
    "name": "goal_rearm",
    "ok": true,
-   "elapsed_s": 7.2,
+   "elapsed_s": 4.9,
    "returncode": 0,
-   "tail": "{\n \"ok\": true,\n \"test_session\": \"session-11cc1f6c-df66-4b6c-98c0-593740e49a6b\",\n \"created\": {\n  \"phase\": \"active\",\n  \"activation\": \"armed\"\n },\n \"after_message\": {\n  \"activation\": \"disarmed\",\n  \"phase\": \"?\"\n },\n \"resume\": {\n  \"activation\": \"armed\",\n  \"text\": \"Goal resumed\\nStatus: active\\nObjective: 目标重新激活测试\\nRounds: 1/256\\nActivation: armed\\n\\nCommands: /goal edit <objective>, /goal pause, /goal clear\"\n },\n \"after_resume\": {\n  \"activation\": \"armed\"\n }\n}\n",
+   "tail": "{\n \"ok\": true,\n \"test_session\": \"session-4f0a75b2-0028-4013-9b7d-35d9b0c57a12\",\n \"created\": {\n  \"phase\": \"active\",\n  \"activation\": \"armed\"\n },\n \"after_message\": {\n  \"activation\": \"disarmed\",\n  \"phase\": \"?\"\n },\n \"resume\": {\n  \"activation\": \"armed\",\n  \"text\": \"Goal resumed\\nStatus: active\\nObjective: 目标重新激活测试\\nRounds: 1/256\\nActivation: armed\\n\\nCommands: /goal edit <objective>, /goal pause, /goal clear\"\n },\n \"after_resume\": {\n  \"activation\": \"armed\"\n }\n}\n",
    "attempts": 1
   },
   {
    "name": "self_heal",
    "ok": true,
-   "elapsed_s": 4.4,
+   "elapsed_s": 24.6,
    "returncode": 0,
-   "tail": "{\n \"ts\": 1794496112.3624175,\n \"actions\": [\n  \"component_heal\",\n  \"queue_recover\"\n ],\n \"problems\": [],\n \"ok\": true,\n \"components\": {\n  \"app\": true,\n  \"dsh\": true,\n  \"children\": 3,\n  \"local_model\": true,\n  \"dgtf\": true,\n  \"app_supervisor\": true\n },\n \"watchdog\": {\n  \"ok\": true,\n  \"actions\": [],\n  \"problems\": [],\n  \"unified_status\": \"done\",\n  \"stream_error\": \"\"\n }\n}\n",
+   "tail": "{\n \"ts\": 1794498690.4781234,\n \"actions\": [\n  \"component_heal\",\n  \"queue_recover\"\n ],\n \"problems\": [],\n \"ok\": true,\n \"components\": {\n  \"app\": true,\n  \"dsh\": true,\n  \"children\": 5,\n  \"local_model\": true,\n  \"dgtf\": true,\n  \"app_supervisor\": true\n },\n \"watchdog\": {\n  \"ok\": true,\n  \"actions\": [],\n  \"problems\": [],\n  \"unified_status\": \"done\",\n  \"stream_error\": \"\"\n }\n}\n",
    "attempts": 1
   }
  ]

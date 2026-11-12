@@ -1,50 +1,105 @@
 {
  "ok": true,
  "request": {
-  "id": "dshq-e685c233f573",
-  "task": "请执行只读检查并只回复：并行完成。",
+  "id": "dshq-8f94e2fc5289",
+  "task": "请只读检查并只回复：统一团队验收通过",
   "status": "submitting",
-  "created": 1794476273.239396,
+  "created": 1794496304.9596837,
   "sessions": [
    "all"
-  ]
+  ],
+  "started_at": 1794496306.6745527,
+  "plan": {
+   "schema": "meta_dgtf.super_agent.orchestration.v1",
+   "steps": [
+    "govern",
+    "dispatch_parallel",
+    "collect",
+    "unify",
+    "learn",
+    "restore_main"
+   ],
+   "step_index": 5,
+   "children": [
+    {
+     "name": "子1",
+     "session_id": "session-6989c45e-f24e-4b1e-84cd-c9aadbe5a370"
+    },
+    {
+     "name": "子2",
+     "session_id": "session-e6edab1b-6a57-45ad-90f8-3d86b2924b14"
+    },
+    {
+     "name": "子3",
+     "session_id": "session-8f351cb1-e545-43a0-b905-8e592bbee228"
+    }
+   ],
+   "parallel": true
+  }
  },
- "run_id": "closed-20261112_173809-5b40e3f1",
- "answer": "Super Agent 统一输出：\n并行完成。\n\n（汇总来源：子2 / 子1 / 子3）",
+ "run_id": "closed-20261112_231216-031420f1",
+ "plan": {
+  "schema": "meta_dgtf.super_agent.orchestration.v1",
+  "steps": [
+   "govern",
+   "dispatch_parallel",
+   "collect",
+   "unify",
+   "learn",
+   "restore_main"
+  ],
+  "step_index": 5,
+  "children": [
+   {
+    "name": "子1",
+    "session_id": "session-6989c45e-f24e-4b1e-84cd-c9aadbe5a370"
+   },
+   {
+    "name": "子2",
+    "session_id": "session-e6edab1b-6a57-45ad-90f8-3d86b2924b14"
+   },
+   {
+    "name": "子3",
+    "session_id": "session-8f351cb1-e545-43a0-b905-8e592bbee228"
+   }
+  ],
+  "parallel": true
+ },
+ "answer": "Super Agent 统一输出：\n统一团队验收通过\n\n（汇总来源：子1 / 子2 / 子3）",
  "sources": [
-  {
-   "session": "子2",
-   "session_id": "session-e6edab1b-6a57-45ad-90f8-3d86b2924b14",
-   "answer": "并行完成"
-  },
   {
    "session": "子1",
    "session_id": "session-6989c45e-f24e-4b1e-84cd-c9aadbe5a370",
-   "answer": "并行完成"
+   "answer": "统一团队验收通过"
+  },
+  {
+   "session": "子2",
+   "session_id": "session-e6edab1b-6a57-45ad-90f8-3d86b2924b14",
+   "answer": "统一团队验收通过"
   },
   {
    "session": "子3",
    "session_id": "session-8f351cb1-e545-43a0-b905-8e592bbee228",
-   "answer": "并行完成。"
+   "answer": "统一团队验收通过"
   }
  ],
  "unified": {
-  "unified_answer": "Super Agent 统一输出：\n并行完成。\n\n（汇总来源：子2 / 子1 / 子3）",
+  "unified_answer": "Super Agent 统一输出：\n统一团队验收通过\n\n（汇总来源：子1 / 子2 / 子3）",
   "sources": [
-   {
-    "session": "子2",
-    "session_id": "session-e6edab1b-6a57-45ad-90f8-3d86b2924b14",
-    "answer": "并行完成"
-   },
    {
     "session": "子1",
     "session_id": "session-6989c45e-f24e-4b1e-84cd-c9aadbe5a370",
-    "answer": "并行完成"
+    "answer": "统一团队验收通过"
+   },
+   {
+    "session": "子2",
+    "session_id": "session-e6edab1b-6a57-45ad-90f8-3d86b2924b14",
+    "answer": "统一团队验收通过"
    },
    {
     "session": "子3",
     "session_id": "session-8f351cb1-e545-43a0-b905-8e592bbee228",
-    "answer": "并行完成。"
+    "answer": "统一团队验收通过"
    }
   ],
   "source_count": 3,
@@ -63,10 +118,10 @@
   "selected": true,
   "executed": true,
   "mode": "multi-child-session",
-  "session_id": "session-e6edab1b-6a57-45ad-90f8-3d86b2924b14,session-6989c45e-f24e-4b1e-84cd-c9aadbe5a370,session-8f351cb1-e545-43a0-b905-8e592bbee228",
-  "session_label": "子2+子1+子3",
+  "session_id": "session-6989c45e-f24e-4b1e-84cd-c9aadbe5a370,session-e6edab1b-6a57-45ad-90f8-3d86b2924b14,session-8f351cb1-e545-43a0-b905-8e592bbee228",
+  "session_label": "子1+子2+子3",
   "command": "app-queue -> multi-child-session",
-  "output": "Super Agent 统一输出：\n并行完成。\n\n（汇总来源：子2 / 子1 / 子3）",
+  "output": "Super Agent 统一输出：\n统一团队验收通过\n\n（汇总来源：子1 / 子2 / 子3）",
   "exit_code": 0,
   "note": "由当前 DSH 活跃会话执行只读工具动作；不是子会话调度。"
  },
@@ -78,5 +133,5 @@
   "dsh_executed": true,
   "dsh_mode": "multi-child-session"
  },
- "checked_at": 1794476289.292434
+ "checked_at": 1794496336.930869
 }

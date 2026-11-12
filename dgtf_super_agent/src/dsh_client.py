@@ -32,22 +32,40 @@ def _ctx():
         return None
 
 
-def _get(path, timeout=20):
+def _get(path, timeout=20, retries=3):
+    """GET 带重试：DSH 高负载/App 重启时连接可能被重置。"""
     tok = _token()
     sep = "&" if "?" in path else "?"
     url = _base() + path + sep + "t=" + tok
-    with urllib.request.urlopen(url, context=_ctx(), timeout=timeout) as r:
-        return json.loads(r.read().decode("utf-8", "replace"))
+    last = None
+    for i in range(max(1, int(retries))):
+        try:
+            with urllib.request.urlopen(url, context=_ctx(), timeout=timeout) as r:
+                return json.loads(r.read().decode("utf-8", "replace"))
+        except Exception as exc:  # noqa: BLE001
+            last = exc
+            if i + 1 < retries:
+                time.sleep(1.5 * (i + 1))
+    raise last
 
 
-def _post(path, payload, timeout=30):
+def _post(path, payload, timeout=30, retries=1):
+    """POST 默认不重试，避免重复提交任务；显式传 retries 时才重试。"""
     tok = _token()
     url = _base() + path + "?t=" + tok
-    req = urllib.request.Request(
-        url, data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
-        headers={"Content-Type": "application/json"}, method="POST")
-    with urllib.request.urlopen(req, context=_ctx(), timeout=timeout) as r:
-        return json.loads(r.read().decode("utf-8", "replace"))
+    last = None
+    for i in range(max(1, int(retries))):
+        try:
+            req = urllib.request.Request(
+                url, data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+                headers={"Content-Type": "application/json"}, method="POST")
+            with urllib.request.urlopen(req, context=_ctx(), timeout=timeout) as r:
+                return json.loads(r.read().decode("utf-8", "replace"))
+        except Exception as exc:  # noqa: BLE001
+            last = exc
+            if i + 1 < retries:
+                time.sleep(1.5 * (i + 1))
+    raise last
 
 
 def isolated_root():
