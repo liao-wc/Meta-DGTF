@@ -127,3 +127,12 @@ updates/
 backups/
 release_private/
 
+# 2026-11-12：临时诊断/补丁脚本与运行日志（不入库）
+_acc.*
+_diag_*
+_mk_*
+_patch_*
+_probe*
+docs/closed_loop_dsh_*.log
+docs/dsh_restart_latest.log
+

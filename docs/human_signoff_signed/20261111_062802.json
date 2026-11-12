@@ -1,0 +1,684 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "20261111_062802",
+  "answer_sha": "52ec67146ff850b0",
+  "question": "北京团队自研 Argus 机器学习模型上线，释放了哪些信号？",
+  "answer_excerpt": "北京团队自研 Argus 机器学习模型上线，通常释放出以下几类信号：一是技术自主化信号，表明团队在模型架构、训练流程或工程化部署上具备独立研发能力，减少对外部模型或工具的依赖；二是产品化与落地信号，模型从实验阶段进入上线运行，意味着其已通过内部验证并开始承担实际业务或服务功能；三是团队研发节奏与工程成熟度信号，能够完成从研发到上线的闭环，说明在数据、算力、评测和运维等环节具备配套能力；四是生态与品牌信号，自研模型上线往往用于展示技术积累、吸引合作或人才，并可能为后续迭代、开放能力或商业化铺路；五是竞争与战略信号，在机器学习领域推出自研模型，反映团队对特定场景或技术路线的投入决心，可能影响其所在领域的技术布局与市场定位。具体信号强弱还需结合模型能力、应用场景、开放程度和后续维护计划来判断。\n\n保留的张力/未判定：问题未提供Argus模型的具体技术细节、应用场景、上线范围与团队背景，因此无法判定其释放的是技术突破信号、产品落地信号还是品牌宣传信号，三者可能并存但权重未知。\n残余风险：若仅凭“自研模型上线”这一事实推断信号，可能高估其技术原创性或将常规工程部署误读为战略级突破；缺乏性能基准、用户规模与持续迭代证据时，结论存在泛化风险。\n证伪条件：若后续披露显示Argus模型实为对开源模型的微调封装、上线仅限内部演示且无实际业务流量，或团队未公布任何评测基准与迭代计划，则上述关于自主化、产品化与战略投入的信号判断应被削弱或证伪。",
+  "answer_summary": {
+    "answer": "北京团队自研 Argus 机器学习模型上线，通常释放出以下几类信号：一是技术自主化信号，表明团队在模型架构、训练流程或工程化部署上具备独立研发能力，减少对外部模型或工具的依赖；二是产品化与落地信号，模型从实验阶段进入上线运行，意味着其已通过内部验证并开始承担实际业务或服务功能；三是团队研发节奏与工程成熟度信号，能够完成从研发到上线的闭环，说明在数据、算力、评测和运维等环节具备配套能力；四是生态与品牌信号，自研模型上线往往用于展示技术积累、吸引合作或人才，并可能为后续迭代、开放能力或商业化铺路；五是竞争与战略信号，在机器学习领域推出自研模型，反映团队对特定场景或技术路线的投入决心，可能影响其所在领域的技术布局与市场定位。具体信号强弱还需结合模型能力、应用场景、开放程度和后续维护计划来判断。\n\n保留的张力/未判定：问题未提供Argus模型的具体技术细节、应用场景、上线范围与团队背景，因此无法判定其释放的是技术突破信号、产品落地信号还是品牌宣传信号，三者可能并存但权重未知。\n残余风险：若仅凭“自研模型上线”这一事实推断信号，可能高估其技术原创性或将常规工程部署误读为战略级突破；缺乏性能基准、用户规模与持续迭代证据时，结论存在泛化风险。\n证伪条件：若后续披露显示Argus模型实为对开源模型的微调封装、上线仅限内部演示且无实际业务流量，或团队未公布任何评测基准与迭代计划，则上述关于自主化、产品化与战略投入的信号判断应被削弱或证伪。",
+    "answer_source": "early_solve",
+    "answer_status": "early_solved_unverified",
+    "answer_ready": false,
+    "raw_answer_ready": true,
+    "answer_quality": "unverified",
+    "answer_contract": {
+      "tension": "问题未提供Argus模型的具体技术细节、应用场景、上线范围与团队背景，因此无法判定其释放的是技术突破信号、产品落地信号还是品牌宣传信号，三者可能并存但权重未知。",
+      "residual_risk": "若仅凭“自研模型上线”这一事实推断信号，可能高估其技术原创性或将常规工程部署误读为战略级突破；缺乏性能基准、用户规模与持续迭代证据时，结论存在泛化风险。",
+      "falsifier": "若后续披露显示Argus模型实为对开源模型的微调封装、上线仅限内部演示且无实际业务流量，或团队未公布任何评测基准与迭代计划，则上述关于自主化、产品化与战略投入的信号判断应被削弱或证伪。"
+    },
+    "answer_ready_reason": "逐层 solve gate 命中：契约覆盖=1.0；仍需外部验证/人类签署，不能标 verified。",
+    "answer_generated_at": "2026-11-11T06:29:03"
+  },
+  "answer_source": "early_solve",
+  "answer_status": "early_solved_unverified",
+  "answer_quality": "unverified",
+  "answer_contract": {
+    "tension": "问题未提供Argus模型的具体技术细节、应用场景、上线范围与团队背景，因此无法判定其释放的是技术突破信号、产品落地信号还是品牌宣传信号，三者可能并存但权重未知。",
+    "residual_risk": "若仅凭“自研模型上线”这一事实推断信号，可能高估其技术原创性或将常规工程部署误读为战略级突破；缺乏性能基准、用户规模与持续迭代证据时，结论存在泛化风险。",
+    "falsifier": "若后续披露显示Argus模型实为对开源模型的微调封装、上线仅限内部演示且无实际业务流量，或团队未公布任何评测基准与迭代计划，则上述关于自主化、产品化与战略投入的信号判断应被削弱或证伪。"
+  },
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 10 · & 3 · 线头 5\n\n【锚点】当下要处理：北京团队自研的 Argus 机器学习模型上线这件事，被拿来问它释放了什么信号\n\n【候选】\n  [0×0] “释放了什么信号”这个问法本身预设了发布方有未明说的意图，而发布方未必有——这个预设没有被检验过（此处无据，无法判断提问者是否意识到）  属性◈阴展开\n  [0×0] “北京团队”被当成一个整体主语，但自研模型通常有具体的组、具体的负责人；团队标签会掩盖谁做了决策、谁承担上线风险这些分工  属性◈阴展开\n  [0×0] 上线和“可用”是两件事。是否对外可用、是否有 SLA、是否只是内部灰度，锚点里没有区分，而这决定了信号强度  属性◈阴展开\n  [0×0] “自研”在机器学习语境里至少三种含义：从零训练、在开源基座上微调、只自研推理管线。这三种对外释放的信号完全不是一个量级，锚点未指明是哪一种  属性◈阴展开\n  [0×0] 若 Argus 这个名字对着一个已知的监控/观测类产品，命名本身可能是信号；若只是内部代号，则不是。这一点无法从锚点确定  属性◈阴展开\n  [1×1] 一个名为 Argus 的机器学习模型由北京团队自研并已上线，这是锚点给出的唯一确定事实，其余都是对这事实的解读  属性◈阳展开\n  [1×1] 上线这一动作已经发生，属于显形部分：模型不再停留在论文、demo 或内部评测阶段，进入了运行状态  属性◈阳展开\n  [1×1] “自研”被放在标题里强调，说明发布方希望外界把注意力放在自主性上，而不是模型能力指标上  属性◈阳展开\n  [1×0] 对北京团队而言，这是一个交付节点；对外部观察者，它是一个可被追问的起点：上线之后的效果数据何时公开，锚点没说  ⚡& 属性◈阳展开\n  [1×0] 提问者关心的是信号而非模型本身，这说明他判断这件事的价值在意图层面，不在技术层面  ⚡& 属性◈阳展开\n\n【ing 对撞】\n一、0 端把话说完：它要的是\"意图不存在\"这一可能被承认。\n0 端手里最硬的一条是 [0×0] 第一项——\"释放了什么信号\"预设了发布方有未明说的意图，而这个预设没被检验过。它不做别的，只要求把这个预设摆到台面上，不许默认成立。它不主张发布方一定没有意图，只主张\"有意图\"这件事本身是待证的。\n\n二、1 端推到极端：一切都已显形，追问是多余的。\n1 端最硬的 [1×1] 是\"上线这一动作已经发生\"。推到极端：既然动作已发生、名字已给出、团队已标出，那么任何\"信号\"都已经在事实里了，再问\"释放了什么\"就是在事实之上再叠一层解读，而解读没有新增信息。极端处它甚至会说：问信号的人是在替发布方补写动机。\n\n三、反转点：两端各自依赖对方最弱的一环。\n0 端的\"预设未检验\"要成立，得先承认有一个可被检验的发布行为——这恰恰是 1 端的\"上线已发生\"。1 端的\"事实已足够\"要成立，得先承认读者能从事实里读出东西——而读出就是解读，就是 0 端说的那层预设。反转在这里：0 端靠 1 端的事实才有靶子，1 端靠 0 端否认的解读才有\"信号\"可谈。\n\n四、对撞生成的新东西：信号不在发布方那边，在\"可追问的缺口\"上。\n把两端摁在一起，出来一个不是折中的判断：这件事释放的信号，强度不取决于发布方想说什么，取决于**上线之后哪些问题变得可以问了**。& 候选第一条已经摸到这个边——\"上线之后的效果数据何时公开，锚点没说\"。上线这个动作真正的效力，是把\"效果数据\"从\"不必回答\"变成\"迟早要回答\"。信号是缺口被打开，不是意图被读出。这与 1 端\"动作已发生\"和 0 端\"预设待检验\"都不重合：它把注意力从发布方移到追问方。\n\n五、撞不动的地方。\n& 一：Argus 这个名字是否对应已知的监控/观测类产品，锚点无法确定，命名是不是信号在此处撞不动。\n& 二：\"自研\"属三种含义中的哪一种（从零训练／基座微调／只做推理管线），锚点未指明，信号量级差一个数量级，此处撞不动，只能标出。\n& 三：上线是否等于对外可用、有无 SLA、是否内部灰度，锚点未区分，信号强度无法定档。\n\n六、回到原始问题。\n\"释放了什么信号\"这个问题，能给出的确定回答只有一句：它把 Argus 从\"可被忽略\"移到了\"可被追问\"的位置，",
+        "answer_sha": "8d584d8239691150",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 10,
+          "amps": 3,
+          "threads": 5,
+          "suspensions": 1
+        },
+        "stop_reason": "逐层 solve gate 命中：1 层已解决\n  本轮显形：& 3 / 线头 5 / 悬置 1 / 探针 3\n  未生质量：real",
+        "trace_id": "layer-0"
+      },
+      "1": {
+        "layer": "1",
+        "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】__BUDGET_STOP__\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【质量评价】判断正常，无质量线索\n\n【自省】本次内容为空白，无需回看\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：drifted（coverage=0.0、ratio=0.5、fidelity=0.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+        "answer_sha": "5350f7edeaffe99e",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "逐层 solve gate 命中：1 层已解决",
+        "trace_id": "layer-1"
+      },
+      "both": {
+        "layer": "both",
+        "answer": "━━━ 对撞 · entry=both ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 10 · & 3 · 线头 3\n\n【锚点】当下要处理：Argus 上线这件事，能从中读出什么、哪些还读不出\n\n【候选】\n  [0×1] 修行层把\"信号\"挪到\"上线后哪些问题变得可以问了\"，但没区分是内部人问还是外部人问——同一个上线动作，两边能问的问题清单不一样长（悬空线头已记）  ⚡& 属性◈阴展开\n  [0×0] \"强度\"在意图框架和缺口框架里指的不是同一个量：前者指向发布方意愿，后者指向可追问范围的扩张幅度，两边都没给换算  属性◈阴展开\n  [0×1] 修行层说\"上线是可被同一主体归因的发布行为\"这个默认没被检验；如果上线是多方拼出来的，那\"北京团队自研\"本身就是一个未拆的归因  ⚡& 属性◈阴展开\n  [0×1] 自研三义的分叉被悬置，理由是缺\"对外可验证\"的标准；但\"对外\"是谁——外部开发者、外部客户、还是外部竞品——没定，标准就无从谈起  ⚡& 属性◈阴展开\n  [0×1] 上线是否等于对外可用、有无 SLA、是否灰度，只被标出没推进；这三件事直接决定\"缺口\"是纸面缺口还是真缺口  ⚡& 属性◈阴展开\n  [1×0] 两边一致：发布方想说什么拿不到，也不假装能拿到；能谈的只有上线之后可追问范围的变化  ⚡& 属性◈阳展开\n  [1×0] 两边共同悬置命名问题——没有外部事实前查 Argus 与已知观测类产品的对应是空转，这一层不碰  ⚡& 属性◈阳展开\n  [1×0] 两边共同悬置\"北京团队内部谁决策、谁担风险\"，理由一致：这类分工信息不在锚点可触及范围内  ⚡& 属性◈阳展开\n  [1×both] 两边都同意\"自研\"至少有三义且量级差取决于对外可验证性而非技术难度，缺的正是那个可验证标准  属性◈阳展开\n  [1×1] 两边都把\"缺口\"和\"意图\"当两回事，并同意缺口的成立条件是人向对象打开，否则退化成意图的同义词  属性◈阳展开\n\n【ing 对撞】\n一、0 面说：能读出的只有上线后哪些问题变得可以问了，发布方想说什么拿不到。1 面说：连\"上线\"这个动作是不是同一主体发出的都没检验，归因本身就是未拆的假设。两端各自成立，且都拿对方没说的东西当自己的地基——0 面拿\"上线\"当既成事实，1 面拿\"可追问范围\"当已被定义的东西。\n\n二、推到极端：0 面推到尽头，是\"信号\"彻底变成一张问题清单，谁问都算，不问就不算，信号强度等于清单长度。1 面推到尽头，是任何归因都不成立，Argus 上线这件事连\"一件事\"都算不上，只是一堆动作的巧合。前者让信号无限膨胀到没有发布方，后者让信号归零到没有事件。\n\n三、反转点在这里：0 面要清单成立，必须先有\"谁在问\"；1 面要拆归因，必须先有\"被归因的那个动作\"。两边的极端都逼出同一个东西——**追问方和发布方不是两个位置，是同一次划界的两侧**。清单不是上线之后自动变长，是被某个具体的人对着某个具体的对象问出来的；归因也不是先有动作再贴主体，是有人把一串动作认作\"一次发布\"才有的。\n\n四、撞出的第三者：**\"上线\"不是一个事件，是一次被追问方和发布方共同完成的切分**。切在哪里，决定了哪些问题算问题、哪些动作算一次发布。这不是折中——0 面没说过切分，1 面没说过切分由追问方参与完成。它解释了两边各自的软处：0 面的\"缺口\"之所以会退化成意图的同义词，是因为切分没被看见；1 面的归因之所以拆不动，是因为拆的人自己就在切分里。\n\n五、撞不动的地方：\n- & 切分由谁执行、按什么规则执行，这一层给不出——它需要外部事实，不是靠推。\n- & \"对外可验证\"的\"对外\"指谁，仍没定；切分这个概念不解决它，只说明它为什么卡住。\n- & SLA、灰度、上线是否等于可用，三条线依旧只被标出，切分不替它们回答。\n\n六、回到原处：Argus 上线能读出什么——读出的是这次切分切在哪、谁在切、切给谁看；读不出的是发布方意愿和切分背后的规则。前者可谈，后者等外部事实。这一层没有把\"缺口\"和\"意图\"合并，也没有把归因拆到底，只把两者放回同一个动作的两侧。\n\n===ING-STRUCT===\n{\"shared\":[\"发布方意愿不可得，能谈的只有上线后可追问范围的变化\",\"命名与内部分工在无外部事实前不碰\"],\"tensions",
+        "answer_sha": "4e383ca105991a3b",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 10,
+          "amps": 3,
+          "threads": 3,
+          "suspensions": 0
+        },
+        "stop_reason": "逐层 solve gate 命中：1 层已解决",
+        "trace_id": "layer-both"
+      },
+      "all": {
+        "layer": "all",
+        "answer": "━━━ 元 · entry=all ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 12 · & 0 · 线头 0\n\n【锚点】北京团队自研 Argus 机器学习模型上线，释放了哪些信号？\n\n【候选】\n  [1×1] 这件事作为整体，确定成立的只有一条：一个叫 Argus 的机器学习模型已进入运行状态，不再是论文或 demo。其余全是对这一动作的读解  属性◈阳展开\n  [1×1] 整体上“信号”已被拆成两截：发布方意图拿不到，上线后哪些问题变得可问——这一半是全部里唯一被吸收进整体的局部  属性◈阳展开\n  [1×0] “上线”与“可用”的区分线只被标出、未推进，作为整体它仍悬在“已确认事实”之外  ⚡& 属性◈阳展开\n  [1×0] “北京团队”整体主语掩盖了组、负责人、决策与担责的分工，这一层没有把它收进整体，只标为材料不可得  ⚡& 属性◈阳展开\n  [1×0] “自研”三义（从零训练／基座微调／只自研推理管线）在整体里没有收敛，信号量级差一个数量级这件事本身未被追问  ⚡& 属性◈阳展开\n  [1×1] “强度”在两套框架里含义未对齐——从意图移到缺口，换的是不可测的量；整体上这个词现在不能当尺子用  属性◈阳展开\n  [0×0] 为什么恰好是这几种读法（命名、自研三义、上线是否可用）被摆出来，而模型能力、适用场景、发布渠道没被摆出来——这个取舍本身没被整体看见  属性◈阴展开\n  [0×0] 这几个切面加起来不等于全部：内部观察者和外部观察者面对的缺口不是同一个，追问方位置被默认统一，整体少了一个“谁在问”的坐标  属性◈阴展开\n  [0×0] “上线可被同一主体归因”这个默认没被检验——若上线是多方拼出来的结果，归给“北京团队”就是整体的一次简化，而这次简化没被吸收  属性◈阴展开\n  [0×0] Argus 命名与已知观测类产品的对应停在半路，作为整体它是悬在外面没被收进去的局部  属性◈阴展开\n  [0×0] 若上线只是内部灰度、无 SLA、不对外，“释放了什么信号”这个问法是否还成立——检验问法预设这一支未走完  属性◈阴展开\n  [0×0] “缺口”是否只是“意图”换了个名字，这一点整体上仍在成形中，没有被确认  属性◈阴展开\n\n【ing 对撞】\n一、让两端各自把话说完\n\nall 这一端要问的是：你们这些局部，为什么恰好凑成了我？\n\n它手里最硬的是那条 [1×1]：整体上确定成立的只有\"一个叫 Argus 的模型已进入运行状态\"。它拿这条去压每个子 view——命名、自研三义、上线是否可用，这三条你们各自停在半路，可你们加起来恰好构成了\"一个已上线的东西\"这个整体。all 说：我不需要你们每条都走完，我要的就是你们半路停下的那个位置拼出来的形状。\n\n每个子 view 要问 all 的是：你包含了我没包含的什么？\n\n它们手里最硬的是 [0×0] 那三条：为什么恰好是这几种读法被摆出来、追问方位置被默认统一、上线可被同一主体归因。子 view 说：我每一条都只覆盖一个切面，可你 all 里有一个东西我没覆盖——\"这几个切面加起来不等于全部\"这件事本身。你多出来的，是那个取舍的动作，不是我任何一条的内容。\n\n二、各推到极端\n\nall 推到极端：既然每个局部半路停下的位置已经拼出了\"一个已上线的东西\"，那么任何对局部的追问都是多余的——局部走不走完，整体不变。极端处 all 会说：你们的未完成是我的已完成。\n\n子 view 推到极端：既然 all 里多出来的只是\"取舍动作\"而不是任何一条内容，那么 all 没有独立内容，它只是局部的一个排列。极端处子 view 会说：你 all 是空的，你只是我们停下的地方连起来的一条线。\n\n三、反转点\n\nall 的\"你们的未完成是我的已完成\"要成立，得先承认\"已完成\"是可被拼出来的——可拼这个动作本身就是一个取舍，而取舍正是子 view 说 all 多出来的那个东西。子 view 的\"all 是空的\"要成立，得先承认\"排列\"不算内容——可排列决定了哪几条被摆出来、哪几条没被摆出来，这个决定就是 all 唯一的内容。\n\n反转在这里：all 靠\"局部未完成\"才有整体可拼，子 view 靠\"all 的取舍\"才知道自己为什么被摆出来。all 的内容是子 view 停下的位置，子 view",
+        "answer_sha": "a7498563a615f0ce",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 12,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "连续 1 轮无新 &（沉淀完了） + 连续 1 轮无线头新增（方向走完了），螺旋停止",
+        "trace_id": "layer-all"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "policy": "dialectic",
+      "route_goal": "",
+      "answer": "北京团队自研 Argus 机器学习模型上线，通常释放出以下几类信号：一是技术自主化信号，表明团队在模型架构、训练流程或工程化部署上具备独立研发能力，减少对外部模型或工具的依赖；二是产品化与落地信号，模型从实验阶段进入上线运行，意味着其已通过内部验证并开始承担实际业务或服务功能；三是团队研发节奏与工程成熟度信号，能够完成从研发到上线的闭环，说明在数据、算力、评测和运维等环节具备配套能力；四是生态与品牌信号，自研模型上线往往用于展示技术积累、吸引合作或人才，并可能为后续迭代、开放能力或商业化铺路；五是竞争与战略信号，在机器学习领域推出自研模型，反映团队对特定场景或技术路线的投入决心，可能影响其所在领域的技术布局与市场定位。具体信号强弱还需结合模型能力、应用场景、开放程度和后续维护计划来判断。\n\n保留的张力/未判定：问题未提供Argus模型的具体技术细节、应用场景、上线范围与团队背景，因此无法判定其释放的是技术突破信号、产品落地信号还是品牌宣传信号，三者可能并存但权重未知。\n残余风险：若仅凭“自研模型上线”这一事实推断信号，可能高估其技术原创性或将常规工程部署误读为战略级突破；缺乏性能基准、用户规模与持续迭代证据时，结论存在泛化风险。\n证伪条件：若后续披露显示Argus模型实为对开源模型的微调封装、上线仅限内部演示且无实际业务流量，或团队未公布任何评测基准与迭代计划，则上述关于自主化、产品化与战略投入的信号判断应被削弱或证伪。",
+      "answer_sha": "5e42c9fcea0f7271",
+      "answer_source": "early_solve",
+      "answer_status": "early_solved_unverified",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "status": "route_completed",
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "北京团队自研 Argus 机器学习模型上线，释放了哪些信号？",
+        "route_policy": "dialectic",
+        "route_start": "descend|ascend",
+        "route_end": "all",
+        "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+        "answer_must_include": [
+          "整合后的回答",
+          "保留的张力/未判定",
+          "残余风险",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "falsifier_required": true,
+        "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+        "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+      },
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "profile": "direct_answer_with_boundary",
+        "groups": {
+          "直接回答": {
+            "ok": true,
+            "hit": "answer",
+            "keywords": [
+              "非空回答"
+            ]
+          },
+          "边界/不确定性": {
+            "ok": true,
+            "hit": "boundary",
+            "keywords": [
+              "边界",
+              "不确定",
+              "例外",
+              "风险",
+              "证伪",
+              "局限"
+            ]
+          }
+        },
+        "coverage": 1.0,
+        "missing": [],
+        "checked_chars": 620,
+        "note": "画像契约审计：简单直答题只要求直接回答+边界；不证明真实/正确"
+      },
+      "completed_at": "2026-11-11T06:30:09",
+      "trace_id": "route"
+    },
+    "convergence_answer": {
+      "answer": "北京团队自研 Argus 机器学习模型上线，通常释放出以下几类信号：一是技术自主化信号，表明团队在模型架构、训练流程或工程化部署上具备独立研发能力，减少对外部模型或工具的依赖；二是产品化与落地信号，模型从实验阶段进入上线运行，意味着其已通过内部验证并开始承担实际业务或服务功能；三是团队研发节奏与工程成熟度信号，能够完成从研发到上线的闭环，说明在数据、算力、评测和运维等环节具备配套能力；四是生态与品牌信号，自研模型上线往往用于展示技术积累、吸引合作或人才，并可能为后续迭代、开放能力或商业化铺路；五是竞争与战略信号，在机器学习领域推出自研模型，反映团队对特定场景或技术路线的投入决心，可能影响其所在领域的技术布局与市场定位。具体信号强弱还需结合模型能力、应用场景、开放程度和后续维护计划来判断。\n\n保留的张力/未判定：问题未提供Argus模型的具体技术细节、应用场景、上线范围与团队背景，因此无法判定其释放的是技术突破信号、产品落地信号还是品牌宣传信号，三者可能并存但权重未知。\n残余风险：若仅凭“自研模型上线”这一事实推断信号，可能高估其技术原创性或将常规工程部署误读为战略级突破；缺乏性能基准、用户规模与持续迭代证据时，结论存在泛化风险。\n证伪条件：若后续披露显示Argus模型实为对开源模型的微调封装、上线仅限内部演示且无实际业务流量，或团队未公布任何评测基准与迭代计划，则上述关于自主化、产品化与战略投入的信号判断应被削弱或证伪。",
+      "answer_sha": "5e42c9fcea0f7271",
+      "answer_source": "early_solve",
+      "status": "solved",
+      "solve_stop": true,
+      "converge_stop": true,
+      "thesis_converged": true,
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "reason": "问题已解决",
+      "completed_at": "2026-11-11T06:30:09",
+      "trace_id": "convergence"
+    },
+    "stop_answer": {
+      "answer": "北京团队自研 Argus 机器学习模型上线，通常释放出以下几类信号：一是技术自主化信号，表明团队在模型架构、训练流程或工程化部署上具备独立研发能力，减少对外部模型或工具的依赖；二是产品化与落地信号，模型从实验阶段进入上线运行，意味着其已通过内部验证并开始承担实际业务或服务功能；三是团队研发节奏与工程成熟度信号，能够完成从研发到上线的闭环，说明在数据、算力、评测和运维等环节具备配套能力；四是生态与品牌信号，自研模型上线往往用于展示技术积累、吸引合作或人才，并可能为后续迭代、开放能力或商业化铺路；五是竞争与战略信号，在机器学习领域推出自研模型，反映团队对特定场景或技术路线的投入决心，可能影响其所在领域的技术布局与市场定位。具体信号强弱还需结合模型能力、应用场景、开放程度和后续维护计划来判断。\n\n保留的张力/未判定：问题未提供Argus模型的具体技术细节、应用场景、上线范围与团队背景，因此无法判定其释放的是技术突破信号、产品落地信号还是品牌宣传信号，三者可能并存但权重未知。\n残余风险：若仅凭“自研模型上线”这一事实推断信号，可能高估其技术原创性或将常规工程部署误读为战略级突破；缺乏性能基准、用户规模与持续迭代证据时，结论存在泛化风险。\n证伪条件：若后续披露显示Argus模型实为对开源模型的微调封装、上线仅限内部演示且无实际业务流量，或团队未公布任何评测基准与迭代计划，则上述关于自主化、产品化与战略投入的信号判断应被削弱或证伪。",
+      "answer_sha": "5e42c9fcea0f7271",
+      "answer_source": "early_solve",
+      "status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "reason": "逐层 solve gate 命中：契约覆盖=1.0；仍需外部验证/人类签署，不能标 verified。",
+      "paused": false,
+      "budget_hit": true,
+      "trace_id": "stop"
+    },
+    "final": {
+      "answer": "北京团队自研 Argus 机器学习模型上线，通常释放出以下几类信号：一是技术自主化信号，表明团队在模型架构、训练流程或工程化部署上具备独立研发能力，减少对外部模型或工具的依赖；二是产品化与落地信号，模型从实验阶段进入上线运行，意味着其已通过内部验证并开始承担实际业务或服务功能；三是团队研发节奏与工程成熟度信号，能够完成从研发到上线的闭环，说明在数据、算力、评测和运维等环节具备配套能力；四是生态与品牌信号，自研模型上线往往用于展示技术积累、吸引合作或人才，并可能为后续迭代、开放能力或商业化铺路；五是竞争与战略信号，在机器学习领域推出自研模型，反映团队对特定场景或技术路线的投入决心，可能影响其所在领域的技术布局与市场定位。具体信号强弱还需结合模型能力、应用场景、开放程度和后续维护计划来判断。\n\n保留的张力/未判定：问题未提供Argus模型的具体技术细节、应用场景、上线范围与团队背景，因此无法判定其释放的是技术突破信号、产品落地信号还是品牌宣传信号，三者可能并存但权重未知。\n残余风险：若仅凭“自研模型上线”这一事实推断信号，可能高估其技术原创性或将常规工程部署误读为战略级突破；缺乏性能基准、用户规模与持续迭代证据时，结论存在泛化风险。\n证伪条件：若后续披露显示Argus模型实为对开源模型的微调封装、上线仅限内部演示且无实际业务流量，或团队未公布任何评测基准与迭代计划，则上述关于自主化、产品化与战略投入的信号判断应被削弱或证伪。",
+      "answer_sha": "5e42c9fcea0f7271",
+      "answer_source": "early_solve",
+      "answer_status": "early_solved_unverified",
+      "answer_ready": false,
+      "answer_quality": "unverified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": "0",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-11T06:30:09",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 2,
+        "layer": "1",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-11T06:30:09",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 3,
+        "layer": "both",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-11T06:30:09",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 4,
+        "layer": "all",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-11T06:30:09",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 5,
+        "layer": "0",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-11T06:30:09",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 6,
+        "layer": "1",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-11T06:30:09",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 7,
+        "layer": "both",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-11T06:30:09",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 8,
+        "layer": "all",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-11T06:30:09",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 9,
+        "layer": "1",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-11T06:30:09",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 10,
+        "layer": "both",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-11T06:30:09",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 11,
+        "layer": "all",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-11T06:30:09",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 12,
+        "layer": "both",
+        "action": "jump_request",
+        "why": "1 后对撞线为空，回跳 both 补张力",
+        "at": "2026-11-11T06:30:09",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 13,
+        "layer": "both",
+        "action": "auto_reentry",
+        "why": "1 后对撞线为空，回跳 both 补张力",
+        "at": "2026-11-11T06:30:09",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 14,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-11T06:30:09",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 15,
+        "layer": "both",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-11T06:30:09",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 16,
+        "layer": "all",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-11T06:30:09",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 17,
+        "layer": "1",
+        "action": "early_solve_check",
+        "why": "solved_at_layer",
+        "at": "2026-11-11T06:30:09",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 18,
+        "layer": "1",
+        "action": "early_solve_stop",
+        "why": "问题在层内已解决；立即停止，不再进入后续层/回跳",
+        "at": "2026-11-11T06:30:09",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 19,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-11T06:30:09",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 20,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-11T06:30:09",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 21,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-11T06:30:09",
+        "answer_sha": "8d584d8239691150",
+        "counts": {
+          "candidates": 10,
+          "amps": 3,
+          "threads": 5,
+          "suspensions": 1
+        }
+      },
+      {
+        "seq": 22,
+        "layer": "1",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-11T06:30:09",
+        "answer_sha": "5350f7edeaffe99e",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 23,
+        "layer": "both",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-11T06:30:09",
+        "answer_sha": "4e383ca105991a3b",
+        "counts": {
+          "candidates": 10,
+          "amps": 3,
+          "threads": 3,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 24,
+        "layer": "all",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-11T06:30:09",
+        "answer_sha": "a7498563a615f0ce",
+        "counts": {
+          "candidates": 12,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 25,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-11T06:30:09",
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "answer_sha": "5e42c9fcea0f7271"
+      },
+      {
+        "seq": 26,
+        "layer": null,
+        "action": "convergence_answer",
+        "why": "问题已解决",
+        "at": "2026-11-11T06:30:09",
+        "status": "solved",
+        "answer_sha": "5e42c9fcea0f7271"
+      },
+      {
+        "seq": 27,
+        "layer": null,
+        "action": "stop_answer",
+        "why": "逐层 solve gate 命中：契约覆盖=1.0；仍需外部验证/人类签署，不能标 verified。",
+        "at": "2026-11-11T06:30:09",
+        "source": "early_solve",
+        "answer_sha": "5e42c9fcea0f7271"
+      }
+    ],
+    "trace_n": 27,
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "built_at": "2026-11-11T06:30:09"
+  },
+  "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+  ],
+  "solve_decision": {
+    "schema": "dgtf.solve_decision.v1",
+    "stop": true,
+    "solve_stop": true,
+    "converge_stop": true,
+    "paused": false,
+    "p6_no_ckpt_checkpoint": false,
+    "budget_hit": true,
+    "action": "stop",
+    "checkpoint_only": false,
+    "route_end_reached": true,
+    "answer_contract_coverage": 1.0,
+    "thesis_converged": true,
+    "has_answer": true,
+    "reason": "问题已解决",
+    "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+  },
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 620,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "fail"
+    },
+    "ai": {
+      "dsh": {
+        "label": "partial",
+        "reason": "答案给出了信号分类框架，但未提供Argus模型的具体事实，仅作泛化推断，未实质回答该模型上线释放了哪些具体信号。"
+      },
+      "qwen": {
+        "label": "partial",
+        "reason": "答案列举了自研模型上线可能释放的通用信号，但未结合Argus模型的具体信息，也未明确回答该事件实际释放了哪些信号，仅给出条件性推断。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "partial",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "partial",
+      "self_eval": {
+        "label": "partial",
+        "reason": "答案只列出“自研模型上线”可能释放的通用信号框架，没有结合 Argus 是 RZR 效果广告平台模型这一具体背景，因此属于条件性泛化推断，并未实质回答问题。",
+        "explicit": true
+      },
+      "reason": "规则验证因 evidence_n=0 被判为 fail，AI 双评均为 partial，且 qwen 评审失败后降级为同源 fallback，外部基准 GSM8K 的题面也未匹配，因此三项形式齐全，但实质未闭环，也未形成一致合议。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-2acb2857-92e0-49ab-9ad5-f7a4ccf31e8c",
+      "completed_at": "2026-11-11T06:30:09"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-11T06:30:09"
+  },
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "20261111_062802",
+    "md": "20261111_062906_北京团队自研Argus机器学习模型上.md",
+    "md_sha256": "bee7d6664e08af054246919630d64fc98c9c764c061c2995a3d292b40d5dea6f",
+    "packed": "20261111_062906_北京团队自研Argus机器学习模型上.packed.json",
+    "packed_sha256": "12628ef5bc0932f5c6cdbeebde9b03167b285a1da07a495318d0463d1cacfc5b",
+    "git_sha": "3c4e01c",
+    "engine_version": "V2.4.1"
+  },
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 620,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "fail"
+      },
+      "ai": {
+        "dsh": {
+          "label": "partial",
+          "reason": "答案给出了信号分类框架，但未提供Argus模型的具体事实，仅作泛化推断，未实质回答该模型上线释放了哪些具体信号。"
+        },
+        "qwen": {
+          "label": "partial",
+          "reason": "答案列举了自研模型上线可能释放的通用信号，但未结合Argus模型的具体信息，也未明确回答该事件实际释放了哪些信号，仅给出条件性推断。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "partial",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "partial",
+        "self_eval": {
+          "label": "partial",
+          "reason": "答案只列出“自研模型上线”可能释放的通用信号框架，没有结合 Argus 是 RZR 效果广告平台模型这一具体背景，因此属于条件性泛化推断，并未实质回答问题。",
+          "explicit": true
+        },
+        "reason": "规则验证因 evidence_n=0 被判为 fail，AI 双评均为 partial，且 qwen 评审失败后降级为同源 fallback，外部基准 GSM8K 的题面也未匹配，因此三项形式齐全，但实质未闭环，也未形成一致合议。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-2acb2857-92e0-49ab-9ad5-f7a4ccf31e8c",
+        "completed_at": "2026-11-11T06:30:09"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-11T06:30:09"
+    },
+    "ai": {
+      "status": "partial",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "partial",
+          "reason": "答案给出了信号分类框架，但未提供Argus模型的具体事实，仅作泛化推断，未实质回答该模型上线释放了哪些具体信号。"
+        },
+        "qwen": {
+          "label": "partial",
+          "reason": "答案列举了自研模型上线可能释放的通用信号，但未结合Argus模型的具体信息，也未明确回答该事件实际释放了哪些信号，仅给出条件性推断。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "hybrid",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "signed",
+  "reviewer": "aL",
+  "label": "partial",
+  "comment": "",
+  "signed_at": "2026-11-11T09:25:24",
+  "trusted_timestamp": {
+    "status": "rfc3161_verified",
+    "trusted": true,
+    "provider": "rfc3161",
+    "timestamp_utc": "2026-11-11T01:25:22+00:00",
+    "tsa_url": "https://freetsa.org/tsr",
+    "chain_ok": true,
+    "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验"
+  },
+  "signature": {
+    "alg": "ed25519-human",
+    "key_id": "cdaf44bdf79f462f",
+    "reviewer_hash": "0ee102f67c209e6c"
+  },
+  "human_quality": "human_partial",
+  "human_ready": false,
+  "record_hash": "2c04ba4c08835376eaf1601aac0c1dd53dee3b67d54cb527828b668389456b44"
+}

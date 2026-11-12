@@ -1,0 +1,456 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "20261109_044908",
+  "answer_sha": "73d93834a67c2e5c",
+  "question": "你好",
+  "answer_excerpt": "直接回答：「你好」是一句招呼，不是待答题目；它先是一个处境：有人在门口，还没说要什么。；这声招呼是关于什么的：是开场、是试探、是误发、还是把这里当成可以说话的地方——都还没显形。；「你好」之后本来该有下一句，现在没有；缺口在下一句，不在这一句。；把招呼当问题处理，会立刻逼出一个假任务；先允许它只是招呼。；输入只有「你好」两个字，没有可指认的实质问题内容；此处未生。\n\n整合后的回答：\n- 与直接回答一致，不重复。\n\n已确定：\n- 暂无新增确定\n\n未判定/空白：\n- 第一圈就追问会把未成形的意图钉成题目；保持到本轮结束，状态：放开\n- 输入无内容可摊，强行展开就是凑数；保持到下一圈用户给出实质问题为止，状态：悬置中\n- 两圈下来仍无任何依据，补意图就是编；保持到用户给出实质内容为止，状态：悬置中\n- 上一圈已定不追问，本圈不改；追问会把未成形意图钉成题目，状态：放开\n- 追问会把未成形的意图钉成题目；保持到本轮结束，状态：放开\n\n保留张力：\n- 暂无\n\n残余风险：\n- 尚无外部证据闭环，结论仍可能被新证据推翻\n\n证伪条件：若出现与当前直接回答相矛盾的可观察证据，或关键未判定项被证实，本回答应被推翻。",
+  "answer_summary": {
+    "answer": "直接回答：「你好」是一句招呼，不是待答题目；它先是一个处境：有人在门口，还没说要什么。；这声招呼是关于什么的：是开场、是试探、是误发、还是把这里当成可以说话的地方——都还没显形。；「你好」之后本来该有下一句，现在没有；缺口在下一句，不在这一句。；把招呼当问题处理，会立刻逼出一个假任务；先允许它只是招呼。；输入只有「你好」两个字，没有可指认的实质问题内容；此处未生。\n\n整合后的回答：\n- 与直接回答一致，不重复。\n\n已确定：\n- 暂无新增确定\n\n未判定/空白：\n- 第一圈就追问会把未成形的意图钉成题目；保持到本轮结束，状态：放开\n- 输入无内容可摊，强行展开就是凑数；保持到下一圈用户给出实质问题为止，状态：悬置中\n- 两圈下来仍无任何依据，补意图就是编；保持到用户给出实质内容为止，状态：悬置中\n- 上一圈已定不追问，本圈不改；追问会把未成形意图钉成题目，状态：放开\n- 追问会把未成形的意图钉成题目；保持到本轮结束，状态：放开\n\n保留张力：\n- 暂无\n\n残余风险：\n- 尚无外部证据闭环，结论仍可能被新证据推翻\n\n证伪条件：若出现与当前直接回答相矛盾的可观察证据，或关键未判定项被证实，本回答应被推翻。",
+    "answer_ready": false,
+    "answer_quality": "unverified",
+    "answer_source": "v2_composer",
+    "answer_status": "v2_composed_unverified",
+    "answer_contract": {
+      "schema": "dgtf.answer_contract_audit.v1",
+      "policy": "dialectic",
+      "groups": {
+        "整合后的回答": {
+          "ok": true,
+          "hit": "整合",
+          "keywords": [
+            "整合",
+            "整体",
+            "收束",
+            "归纳"
+          ]
+        },
+        "保留的张力/未判定": {
+          "ok": true,
+          "hit": "张力",
+          "keywords": [
+            "张力",
+            "悬置",
+            "未判定",
+            "未知"
+          ]
+        },
+        "残余风险": {
+          "ok": true,
+          "hit": "残余",
+          "keywords": [
+            "残余",
+            "风险",
+            "未交代"
+          ]
+        },
+        "证伪条件": {
+          "ok": true,
+          "hit": "证伪",
+          "keywords": [
+            "证伪",
+            "反例",
+            "推翻"
+          ]
+        }
+      },
+      "coverage": 1.0,
+      "missing": [],
+      "checked_chars": 505,
+      "note": "契约覆盖审计；不证明答案真实/正确"
+    }
+  },
+  "answer_source": "v2_composer",
+  "answer_status": "v2_composed_unverified",
+  "answer_quality": "unverified",
+  "answer_contract": {
+    "schema": "dgtf.answer_contract_audit.v1",
+    "policy": "dialectic",
+    "groups": {
+      "整合后的回答": {
+        "ok": true,
+        "hit": "整合",
+        "keywords": [
+          "整合",
+          "整体",
+          "收束",
+          "归纳"
+        ]
+      },
+      "保留的张力/未判定": {
+        "ok": true,
+        "hit": "张力",
+        "keywords": [
+          "张力",
+          "悬置",
+          "未判定",
+          "未知"
+        ]
+      },
+      "残余风险": {
+        "ok": true,
+        "hit": "残余",
+        "keywords": [
+          "残余",
+          "风险",
+          "未交代"
+        ]
+      },
+      "证伪条件": {
+        "ok": true,
+        "hit": "证伪",
+        "keywords": [
+          "证伪",
+          "反例",
+          "推翻"
+        ]
+      }
+    },
+    "coverage": 1.0,
+    "missing": [],
+    "checked_chars": 505,
+    "note": "契约覆盖审计；不证明答案真实/正确"
+  },
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "看到什么：三轮输入都是「你好」，事实、外部证据、上游池三栏全空。能指认的只有一条：没有可深入的料。\n\n哪些还没看清：它是开场还是问题本身，三轮未定（&）；下一句会不会来，不知道。\n\n我决定不碰什么、为什么、多久、状态：不追问「你想问什么」，追问会把未成形意图钉成题目，保持到本轮结束，状态放开；不对「你好」做实质解读或补意图，无据可依，保持到用户给出实质内容，状态悬置中。\n\n与问题相处的姿态：它现在只是招呼。收束轮能定的就这一条，其余此处未生。",
+        "answer_sha": "c93bd18876eb2a4f",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 30,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 10
+        },
+        "stop_reason": "",
+        "trace_id": "layer-0"
+      },
+      "1": {
+        "layer": "1",
+        "answer": "三轮输入都是「你好」，事实、外部证据、上游池三栏全空。能定的只有一条：当前输入是招呼，不含命题、不含待答疑问、不含数据，没有可深入的料。未定的是它算开场还是问题本身，缺的是用户后续实质内容，不是分析深度。不追问「你想问什么」，不补意图——追问会把未成形意图钉成题目，补意图是把推断写成事实。其余此处未生。",
+        "answer_sha": "2245ed80c17035e1",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 22,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "",
+        "trace_id": "layer-1"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "0",
+        "1"
+      ],
+      "policy": "",
+      "route_goal": "",
+      "answer": "直接回答：「你好」是一句招呼，不是待答题目；它先是一个处境：有人在门口，还没说要什么。；这声招呼是关于什么的：是开场、是试探、是误发、还是把这里当成可以说话的地方——都还没显形。；「你好」之后本来该有下一句，现在没有；缺口在下一句，不在这一句。；把招呼当问题处理，会立刻逼出一个假任务；先允许它只是招呼。；输入只有「你好」两个字，没有可指认的实质问题内容；此处未生。\n\n整合后的回答：\n- 与直接回答一致，不重复。\n\n已确定：\n- 暂无新增确定\n\n未判定/空白：\n- 第一圈就追问会把未成形的意图钉成题目；保持到本轮结束，状态：放开\n- 输入无内容可摊，强行展开就是凑数；保持到下一圈用户给出实质问题为止，状态：悬置中\n- 两圈下来仍无任何依据，补意图就是编；保持到用户给出实质内容为止，状态：悬置中\n- 上一圈已定不追问，本圈不改；追问会把未成形意图钉成题目，状态：放开\n- 追问会把未成形的意图钉成题目；保持到本轮结束，状态：放开\n\n保留张力：\n- 暂无\n\n残余风险：\n- 尚无外部证据闭环，结论仍可能被新证据推翻\n\n证伪条件：若出现与当前直接回答相矛盾的可观察证据，或关键未判定项被证实，本回答应被推翻。",
+      "answer_sha": "d82bd557e948f354",
+      "answer_source": "v2_composer",
+      "answer_status": "v2_composed_unverified",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "status": "partial_route",
+      "contract": {},
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "groups": {
+          "整合后的回答": {
+            "ok": true,
+            "hit": "整合",
+            "keywords": [
+              "整合",
+              "整体",
+              "收束",
+              "归纳"
+            ]
+          },
+          "保留的张力/未判定": {
+            "ok": true,
+            "hit": "张力",
+            "keywords": [
+              "张力",
+              "悬置",
+              "未判定",
+              "未知"
+            ]
+          },
+          "残余风险": {
+            "ok": true,
+            "hit": "残余",
+            "keywords": [
+              "残余",
+              "风险",
+              "未交代"
+            ]
+          },
+          "证伪条件": {
+            "ok": true,
+            "hit": "证伪",
+            "keywords": [
+              "证伪",
+              "反例",
+              "推翻"
+            ]
+          }
+        },
+        "coverage": 1.0,
+        "missing": [],
+        "checked_chars": 505,
+        "note": "契约覆盖审计；不证明答案真实/正确"
+      },
+      "completed_at": "2026-11-09T04:49:53",
+      "trace_id": "route"
+    },
+    "convergence_answer": {},
+    "stop_answer": {},
+    "final": {
+      "answer": "直接回答：「你好」是一句招呼，不是待答题目；它先是一个处境：有人在门口，还没说要什么。；这声招呼是关于什么的：是开场、是试探、是误发、还是把这里当成可以说话的地方——都还没显形。；「你好」之后本来该有下一句，现在没有；缺口在下一句，不在这一句。；把招呼当问题处理，会立刻逼出一个假任务；先允许它只是招呼。；输入只有「你好」两个字，没有可指认的实质问题内容；此处未生。\n\n整合后的回答：\n- 与直接回答一致，不重复。\n\n已确定：\n- 暂无新增确定\n\n未判定/空白：\n- 第一圈就追问会把未成形的意图钉成题目；保持到本轮结束，状态：放开\n- 输入无内容可摊，强行展开就是凑数；保持到下一圈用户给出实质问题为止，状态：悬置中\n- 两圈下来仍无任何依据，补意图就是编；保持到用户给出实质内容为止，状态：悬置中\n- 上一圈已定不追问，本圈不改；追问会把未成形意图钉成题目，状态：放开\n- 追问会把未成形的意图钉成题目；保持到本轮结束，状态：放开\n\n保留张力：\n- 暂无\n\n残余风险：\n- 尚无外部证据闭环，结论仍可能被新证据推翻\n\n证伪条件：若出现与当前直接回答相矛盾的可观察证据，或关键未判定项被证实，本回答应被推翻。",
+      "answer_sha": "d82bd557e948f354",
+      "answer_source": "v2_composer",
+      "answer_status": "v2_composed_unverified",
+      "answer_ready": false,
+      "answer_quality": "unverified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-09T04:49:53",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 2,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-09T04:49:53",
+        "answer_sha": "c93bd18876eb2a4f",
+        "counts": {
+          "candidates": 30,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 10
+        }
+      },
+      {
+        "seq": 3,
+        "layer": "1",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-09T04:49:53",
+        "answer_sha": "2245ed80c17035e1",
+        "counts": {
+          "candidates": 22,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 4,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-09T04:49:53",
+        "route": [
+          "0",
+          "1"
+        ],
+        "answer_sha": "d82bd557e948f354"
+      }
+    ],
+    "trace_n": 4,
+    "route": [
+      "0",
+      "1"
+    ],
+    "built_at": "2026-11-09T04:49:53"
+  },
+  "route": [
+    "0",
+    "1"
+  ],
+  "solve_decision": {},
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 505,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "fail"
+    },
+    "ai": {
+      "dsh": {
+        "label": "unsolved",
+        "reason": "用户仅打招呼，答案未回应或引导对话，反而堆砌元话语，实质未解决任何问题。"
+      },
+      "qwen": {
+        "label": "unsolved",
+        "reason": "用户仅打招呼，答案未回应问候也未提供实质帮助，反而堆砌元叙述，未解决任何问题。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "fail",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "fail",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案没有回应「你好」这个招呼或引导对话，只用大量元话语堆砌，没有形成实质回应，也没有解决任何问题。",
+        "explicit": true
+      },
+      "reason": "规则验证 fail、AI 双评均为 unsolved，二者一致，所以判定该回答不成立；外部基准 not_matched 因题面非数学题而属不适用，三项验证齐全，结论一致指向未解决。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-81cd9539-24ce-4706-b509-675fcb26e224",
+      "completed_at": "2026-11-09T04:50:03"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-09T04:50:03"
+  },
+  "artifact_trace": {},
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 505,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "fail"
+      },
+      "ai": {
+        "dsh": {
+          "label": "unsolved",
+          "reason": "用户仅打招呼，答案未回应或引导对话，反而堆砌元话语，实质未解决任何问题。"
+        },
+        "qwen": {
+          "label": "unsolved",
+          "reason": "用户仅打招呼，答案未回应问候也未提供实质帮助，反而堆砌元叙述，未解决任何问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "fail",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "fail",
+        "self_eval": {
+          "label": "unsolved",
+          "reason": "答案没有回应「你好」这个招呼或引导对话，只用大量元话语堆砌，没有形成实质回应，也没有解决任何问题。",
+          "explicit": true
+        },
+        "reason": "规则验证 fail、AI 双评均为 unsolved，二者一致，所以判定该回答不成立；外部基准 not_matched 因题面非数学题而属不适用，三项验证齐全，结论一致指向未解决。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-81cd9539-24ce-4706-b509-675fcb26e224",
+        "completed_at": "2026-11-09T04:50:03"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-09T04:50:03"
+    },
+    "ai": {
+      "status": "fail",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "unsolved",
+          "reason": "用户仅打招呼，答案未回应或引导对话，反而堆砌元话语，实质未解决任何问题。"
+        },
+        "qwen": {
+          "label": "unsolved",
+          "reason": "用户仅打招呼，答案未回应问候也未提供实质帮助，反而堆砌元叙述，未解决任何问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "signed",
+  "reviewer": "aL",
+  "label": "partial",
+  "comment": "",
+  "signed_at": "2026-11-09T07:40:08",
+  "trusted_timestamp": {
+    "status": "rfc3161_verified",
+    "trusted": true,
+    "provider": "rfc3161",
+    "timestamp_utc": "2026-11-08T23:40:09+00:00",
+    "tsa_url": "https://freetsa.org/tsr",
+    "chain_ok": true,
+    "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验"
+  },
+  "signature": {
+    "alg": "ed25519-human",
+    "key_id": "cdaf44bdf79f462f",
+    "reviewer_hash": "0ee102f67c209e6c"
+  },
+  "human_quality": "human_partial",
+  "human_ready": false,
+  "record_hash": "ec07d5a7343fd61f21580e5d0b8a0e989194faeece2a9a2f93e6a726ae07a188"
+}

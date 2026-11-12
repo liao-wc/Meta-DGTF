@@ -1,0 +1,697 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "20261110_114119",
+  "answer_sha": "db9afeb355ab9dbb",
+  "question": "什么是心医融合？请用一句话说明",
+  "answer_excerpt": "心医融合指把心理服务嵌进患者原有的诊疗流程、与躯体疾病诊疗落在同一患者的同一张诊疗方案上，而不是另开一条独立通道。\n\n保留的张力/未判定：该词尚无首个使用文件或机构可核，因此它究竟是学科交叉名（与心身医学的界线未定）还是服务模式／项目名，仍悬而未决；此句只给出方向约束，不构成严格定义。\n残余风险：所依据的材料均为南宁人工智能产业政策，非卫生口语料，存在选材偏差；若该词实为既有旧术语或另有官方界定，此句方向句可能需整体改写。\n证伪条件：若查到首个使用「心医融合」的文件或机构，其界定指向与“心理服务嵌入同一诊疗流程”不符（例如指机构建制、学科合并或独立心理服务通道），则此句被证伪。",
+  "answer_summary": {
+    "question_type": "fact",
+    "answer": "心医融合指把心理服务嵌进患者原有的诊疗流程、与躯体疾病诊疗落在同一患者的同一张诊疗方案上，而不是另开一条独立通道。\n\n保留的张力/未判定：该词尚无首个使用文件或机构可核，因此它究竟是学科交叉名（与心身医学的界线未定）还是服务模式／项目名，仍悬而未决；此句只给出方向约束，不构成严格定义。\n残余风险：所依据的材料均为南宁人工智能产业政策，非卫生口语料，存在选材偏差；若该词实为既有旧术语或另有官方界定，此句方向句可能需整体改写。\n证伪条件：若查到首个使用「心医融合」的文件或机构，其界定指向与“心理服务嵌入同一诊疗流程”不符（例如指机构建制、学科合并或独立心理服务通道），则此句被证伪。",
+    "evidence_ids": [],
+    "official_evidence_ids": [],
+    "gaps": [],
+    "consistency": {
+      "status": "not_comp",
+      "retrieval_dates": [],
+      "reasoning_dates": []
+    },
+    "answer_ready": false,
+    "raw_answer_ready": true,
+    "process_ready": true,
+    "answer_quality": "unverified",
+    "stop_reason": "连续 1 轮无新 &（沉淀完了）",
+    "depth": {
+      "structured_chars": 1181,
+      "citations": 0,
+      "layers": 4,
+      "layers_standard": 4,
+      "claims": 4,
+      "claim_gaps": []
+    },
+    "answer_ready_reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+    "verification": {
+      "answer_correctness_verified": false,
+      "process_contract_verified": false,
+      "choice_contract_verified": false,
+      "evidence_basis": "none",
+      "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+    },
+    "answer_source": "native_at_stop",
+    "answer_status": "partial_at_stop",
+    "answer_contract": {
+      "tension": "该词尚无首个使用文件或机构可核，因此它究竟是学科交叉名（与心身医学的界线未定）还是服务模式／项目名，仍悬而未决；此句只给出方向约束，不构成严格定义。",
+      "residual_risk": "所依据的材料均为南宁人工智能产业政策，非卫生口语料，存在选材偏差；若该词实为既有旧术语或另有官方界定，此句方向句可能需整体改写。",
+      "falsifier": "若查到首个使用「心医融合」的文件或机构，其界定指向与“心理服务嵌入同一诊疗流程”不符（例如指机构建制、学科合并或独立心理服务通道），则此句被证伪。"
+    },
+    "answer_generated_at": "2026-11-10T11:42:47"
+  },
+  "answer_source": "native_at_stop",
+  "answer_status": "partial_at_stop",
+  "answer_quality": "unverified",
+  "answer_contract": {
+    "tension": "该词尚无首个使用文件或机构可核，因此它究竟是学科交叉名（与心身医学的界线未定）还是服务模式／项目名，仍悬而未决；此句只给出方向约束，不构成严格定义。",
+    "residual_risk": "所依据的材料均为南宁人工智能产业政策，非卫生口语料，存在选材偏差；若该词实为既有旧术语或另有官方界定，此句方向句可能需整体改写。",
+    "falsifier": "若查到首个使用「心医融合」的文件或机构，其界定指向与“心理服务嵌入同一诊疗流程”不符（例如指机构建制、学科合并或独立心理服务通道），则此句被证伪。"
+  },
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 11 · & 3 · 线头 3\n\n【锚点】当下要处理：把“心医融合”这个词收束成一句能站住的话，而它此刻还只是一个待界定的说法\n\n【候选】\n  [0×1] 「心医融合」在给出的南宁政策文本里没有出现，无法从这几份材料里取到它的定义（此处无据）  ⚡& 属性◈阴展开\n  [0×1] 这个词属于哪一类提法现在没定：是学科交叉（心身医学／心理与临床医学协作），还是服务模式（心理健康服务进医疗），还是别的，指向不同则那句话完全不同  ⚡& 属性◈阴展开\n  [0×0] 若指心身医学方向，融合的是「心理干预」与「躯体疾病诊疗」两条线，落点是同一患者的同一张诊疗方案  属性◈阴展开\n  [0×1] 南宁这批政策谈的是人工智能OPC创业、南A东盟谷初创企业、税收优惠，与「心医融合」没有交集，不能借它来界定这个词  ⚡& 属性◈阴展开\n  [0×1] 不确定点具体在：谁提出这个词、在什么文件或场合用、给的是学科名还是项目名——这三样都没有，一句话定义只能是猜  ⚡& 属性◈阴展开\n  [1×0] 「心医融合」字面可拆成「心理」与「医疗」两块，讲的是把心理服务嵌进医疗过程，而不是另开一条独立通道  ⚡& 属性◈阳展开\n  [1×0] 常见落地形态是综合医院设心理科、心身病房，或专科医生与心理治疗师对同一患者联合处置  ⚡& 属性◈阳展开\n  [1×1] 南宁2026年4月15日由市人社局发布《服务支持人工智能OPC创业发展十条措施》，同属「心理／医疗」之外的产业扶持线，与本词无关  属性◈阳展开\n  [1×1] 南宁市人民政府2026年3月印发《南宁市支持南A东盟谷初创企业发展若干措施》，其政策解读只讲起草背景，未涉及心医融合  属性◈阳展开\n  [1×1] 现有可引材料只有三份：自贸区南宁片区人工智能政策汇编、OPC十条措施、南A东盟谷若干措施，均不含该词条  属性◈阳展开\n  [1×0] 要把这句话说准，起点应是找到第一个使用「心医融合」的文件或机构，而不是从字面推  ⚡& 属性◈阳展开\n\n【ing 对撞】\n一、两端各自把话说完\n0 的一端说：这个词有实指，指心理干预与躯体诊疗落在同一张方案上。1 的一端说：手头三份南宁材料里没有这个词，一个字都取不到。两端都对，但不在同一件事上说话——0 讲的是词该指什么，1 讲的是现有材料能给什么。这个错位是第一步显出来的东西。\n\n二、各推到极端\n0 推到极端：既然字面能拆成心理与医疗，那定义可以只靠拆字完成，不必等文件。1 推到极端：既然三份材料都没有，那这个词在南宁语境里等于不存在，任何定义都是编。推到这儿，0 的极端立刻露馅——拆字拆得出\"心理+医疗\"，拆不出它到底是学科名还是项目名，这两种拆法给出的是两句不同的话。1 的极端也露馅——材料里没有，只证明这几份材料不管它，不证明这个词没人在用。\n\n三、找反转点\n反转点在\"没有\"这件事本身。& 里记着：不确定点具体是谁提出、在什么文件或场合用、是学科名还是项目名，这三样都没有。通常把\"没有\"当障碍，这里反过来看——这三样缺失恰好说明这个词目前是**待命名的空位**，不是待解释的既有术语。空位和术语的处理方式相反：术语要查出处，空位要定用途。这一转，问题从\"它是什么\"变成\"我们要它干什么\"。\n\n四、让对撞生成新东西\n生成的一句：心医融合是把心理服务嵌进躯体诊疗的同一流程，而不是在医疗之外另设一条心理通道。这句能站住，靠的不是材料，是 0 的落点（同一张方案）加上阳展开那条\"嵌进医疗过程而非另开通道\"的拆法——两条合起来，把\"融合\"的方向定死了：往里嵌，不是往外挂。& 里\"讲的是把心理服务嵌进医疗过程\"这条是这句的骨架，不是我加的。\n\n五、撞不动的地方\n& 谁提出这个词、在哪个文件或场合用、是学科名还是项目名——三样都缺，这句话的**适用范围**就定不死：当学科名用，它管的是心身医学的建制；当项目名用，它管的是一地一院的落地安排。上面那句对两种用法都成立，正因为对两种都不够具体。这一点撞不动，除非拿到首个使用它的文件。\n\n六、回到原始问题\n要收束成一句能站住的话，现在能给的就是第四步那句，并且要连它的边界一起说：这是按\"嵌进同一流程\"定的方向句，不是按出处定的术语定义。若要",
+        "answer_sha": "55dc5acac5408d4b",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 11,
+          "amps": 3,
+          "threads": 2,
+          "suspensions": 1
+        },
+        "stop_reason": "预算用尽（已用 86391/76500 tokens，B 模式第 3 波），提前收尾\n  本轮显形：& 3 / 线头 3 / 悬置 1 / 探针 3\n  未生质量：real",
+        "trace_id": "layer-0"
+      },
+      "1": {
+        "layer": "1",
+        "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】__BUDGET_STOP__\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【质量评价】判断正常，无质量线索\n\n【自省】本次内容为空白，无需回看\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：drifted（coverage=0.0、ratio=1.0、fidelity=0.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+        "answer_sha": "26903fe54952c61b",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "预算用尽（已用 86391/76500 tokens，B 模式第 3 波），提前收尾",
+        "trace_id": "layer-1"
+      },
+      "both": {
+        "layer": "both",
+        "answer": "━━━ 对撞 · entry=both ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 11 · & 0 · 线头 0\n\n【锚点】当下要处理：用一句话说清“心医融合”指什么，而这个词目前只有方向、没有可填的边界\n\n【候选】\n  [0×0] 政策汇编只列了税收优惠和“一人公司”条目，没有把“心医融合”写进任何一条；而这一侧本可以当作机构空的外部材料来查，却没人去查。（#此处无据：汇编正文只给出标题与来源，未见具体条款）  属性◈阴展开\n  [0×0] 三空检验判“项目名先站不住”，但那个判定没有外部依据托底（& 已记）；它和“南宁政策空白是否等于未立项”这条主动不碰的线，其实指向同一个缺口——谁也没去核过文件清单  属性◈阴展开\n  [0×both] “心医融合”和“心身医学”的差别，一边说在词里、一边说在使用者那里，两边都没定；这个悬空在阴面是线头，在阳面是唯一被两边共同承认的未决点  属性◈阴展开\n  [0×both] 下一步要么拿到首个使用它的文件或机构，要么停在方向句上交出去——这个二选一已经成形，但选哪条没人拍板  属性◈阴展开\n  [0×0] “心医融合”这个词本身在南宁人工智能政策里找不到落点，人工智能创业政策和“心医融合”这个词之间没有任何可引的接口；两边都没提这层关系，谁也没碰  属性◈阴展开\n  [1×0] 两边都确认：方向句“嵌进同一流程”站着，但只能当约束用，不能当定义用  ⚡& 属性◈阳展开\n  [1×1] 两边共同承认悬空的方式不对称——机构空是外面没材料，区别空是里面说不出话，这个不对称比“两种用法都成立”更可信  属性◈阳展开\n  [1×0] 两边共同悬置：不碰“南宁政策空白是否等于未立项”，理由是那会把词义问题换成行政节奏问题  ⚡& 属性◈阳展开\n  [1×0] 两边共同悬置：不碰“用前后搭配词反推动作还是建制”，理由是搭配只能说明词怎么被用，说明不了它该指什么  ⚡& 属性◈阳展开\n  [1×both] 两边共同确认下一步只有两条路：拿到首个使用它的文件或机构，或者承认只能停在方向句上交出去  属性◈阳展开\n  [1×0] 两边都承认“没有材料”读成待命名空位仍只是推断，没有变成发现——这一点两边对齐，且都没打算再推  ⚡& 属性◈阳展开\n\n【ing 对撞】\n__BUDGET_STOP__\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【尚未触及的方面】\n  💭 首个使用它的文件或机构（anchor）\n  💭 它与心身医学等近邻词的界线（anchor）\n  💭 一句话之外它该管一地一院还是管建制（anchor）\n  💭 政策汇编只列了税收优惠和“一人公司”条目，没有把“心医融合”写进任何一条；而这一侧本可以当作机构空的外部材料来查，却没人去查。（#此处无据：汇编正文只给出标题与来源，未见具体条款）（judge）\n  💭 三空检验判“项目名先站不住”，但那个判定没有外部依据托底（& 已记）；它和“南宁政策空白是否等于未立项”这条主动不碰的线，其实指向同一个缺口——谁也没去核过文件清单（judge）\n  💭 “心医融合”这个词本身在南宁人工智能政策里找不到落点，人工智能创业政策和“心医融合”这个词之间没有任何可引的接口；两边都没提这层关系，谁也没碰（judge）\n  💭 两边都确认：方向句“嵌进同一流程”站着，但只能当约束用，不能当定义用（judge）\n  💭 两边共同悬置：不碰“南宁政策空白是否等于未立项”，理由是那会把词义问题换成行政节奏问题（judge）\n  💭 两边共同悬置：不碰“用前后搭配词反推动作还是建制”，理由是搭配只能说明词怎么被用，说明不了它该指什么（judge）\n  💭 两边都承认“没有材料”读成待命名空位仍只是推断，没有变成发现——这一点两边对齐，且都没打算再推（judge）\n\n【view】\n__BUDGET_STOP__\n\n【失败记录】\n  ✗ ing 结构化尾块缺失（未输出 ===ING-STRUCT===）\n\n【质量评价】判断正常，无质量线索\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=0.5、ratio=2.6667、fideli",
+        "answer_sha": "24fb0b18c866fb6b",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 11,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "预算用尽（已用 86391/76500 tokens，B 模式第 3 波），提前收尾",
+        "trace_id": "layer-both"
+      },
+      "all": {
+        "layer": "all",
+        "answer": "━━━ 元 · entry=all ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 12 · & 0 · 线头 0\n\n【锚点】什么是心医融合？请用一句话说明\n\n【候选】\n  [1×1] 整体上，这个问题已经收成一句可交出去的话：把心理服务放进患者原有的诊疗流程里，而不是另开一条通道；边界待定  属性◈阳展开\n  [1×1] 已稳定的是「嵌进同一流程」这条约束：无论当学科名还是项目名，它都得落在同一患者的同一段诊疗里  属性◈阳展开\n  [1×1] 已确认三份材料（自贸区人工智能政策汇编、OPC 十条措施、南A东盟谷若干措施）都不含这个词，空白本身是确定事实  属性◈阳展开\n  [1×1] 已确认两种用法的悬空不同质：项目名缺外部材料（机构空），学科名缺内部区别（说不出与心身医学的差）  属性◈阳展开\n  [1×1] 起点已定：找第一个使用「心医融合」的文件或机构，而不是继续拆字或造检验  属性◈阳展开\n  [1×1] 已确认拆字加落点合成只能给方向，给不了边界；这条限制是整体的一部分，不是缺陷  属性◈阳展开\n  [0×0] 三份材料都是南宁人工智能产业政策，为什么恰好是这三份而不是卫生口的文件，没有交代；选材偏差没被整体收进去  属性◈阴展开\n  [0×0] 「心医融合」可能根本不在南宁、不在政策文本里，而在医院科室或学会文件里，这个来源方向整体还没碰  属性◈阴展开\n  [0×0] 谁在用这个词——提出者、使用场合、是学科名还是项目名——这三样缺的是同一个事实，整体把它当三件事分别悬着  属性◈阴展开\n  [0×0] 三空检验是自己造的，判出「项目名先站不住」没有外部依据托底；整体接受了这个判定，却没把它降级为待验  属性◈阴展开\n  [0×0] 若它跟「心身医学」本无区别，只是换了说法，那句定义该写成同义还是新词，整体没答  属性◈阴展开\n  [0×0] 「把没有材料读成待命名空位」仍是推断；若是待解释的旧术语，整条路线要改，这一点悬在外面  属性◈阴展开\n\n【ing 对撞】\n一、让两端各自把话说完\n\n整体说：这个词已经收成一句能交出去的话——把心理服务放进患者原有的诊疗流程里，不另开通道；边界待定，下一步去找第一个用它的文件。\n\n每一个局部说：我这一份材料里没有这个词。三份材料——自贸区人工智能政策汇编、OPC 十条措施、南A东盟谷若干措施——一个字都取不到。\n\n整体问局部：那你们为什么恰好凑成了我？三份都是南宁人工智能产业政策，都是给企业、给创业者的，没有一份是卫生口的。你们凑成的不是一个能界定临床术语的语料，是一个产业政策语料。我拿你们当\"材料里没有\"，其实是我选材就选偏了。\n\n局部问整体：你包含了我没包含的什么？你包含了一句方向句和一条\"嵌进同一流程\"的约束。这两样都不在我们三份里。你是从拆字和一条落点判断合成的，不是从我们身上长出来的。你比我们多出来的，恰好是没有出处的那部分。\n\n二、各推到极端\n\n整体推到极端：既然方向句对学科名和项目名都成立，那它就不需要出处也能交出去，出处可以永远不找。推到这儿露馅——一句对两种用法都成立的话，等于对哪种都不具体；它可以被任何一方拿去用，也就无法被任何一方证伪。这不是稳，是空。\n\n局部推到极端：既然我们三份里没有，那这个词在可查的政策语料里就不存在，任何定义都是编。推到这儿也露馅——我们三份的选材是产业政策，本来就不该管临床术语。用产业政策的空白去证明一个临床提法不存在，是把选材偏差当成了发现。\n\n三、找反转点\n\n反转点不在\"没有\"，在\"这三份为什么是这三份\"。候选里已经记下：三份材料都是南宁人工智能产业政策，为什么恰好是这三份而不是卫生口的文件，没有交代；选材偏差没被整体收进去。这一条把\"材料里没有\"从发现降级成选材结果。也就是说，整体一直把空白当确定事实用（候选第一条稳定项），而空白其实是自己挑出来的。反转之后，问题不再是\"去哪里找第一个出处\"，而是\"我凭什么用这三份代表全部材料\"。\n\n四、让对撞生成新东西\n\n生成的一句：这句方向句的边界，不是\"出处未找到\"，是\"它由拆字合成、从未与任何实际建制对齐\"（& 结构性那条）。这两件事不一样。出处未找到，找到就补上了；从未对齐，找到出处也只是换一个来源，方向句本身还是没被任何机构、科室、学会的实际安排验证过。所以下一步不是去找",
+        "answer_sha": "ad82e9d9407f1660",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 12,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "连续 1 轮无新 &（沉淀完了） + 连续 1 轮无线头新增（方向走完了），螺旋停止",
+        "trace_id": "layer-all"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "policy": "dialectic",
+      "route_goal": "",
+      "answer": "心医融合指把心理服务嵌进患者原有的诊疗流程、与躯体疾病诊疗落在同一患者的同一张诊疗方案上，而不是另开一条独立通道。\n\n保留的张力/未判定：该词尚无首个使用文件或机构可核，因此它究竟是学科交叉名（与心身医学的界线未定）还是服务模式／项目名，仍悬而未决；此句只给出方向约束，不构成严格定义。\n残余风险：所依据的材料均为南宁人工智能产业政策，非卫生口语料，存在选材偏差；若该词实为既有旧术语或另有官方界定，此句方向句可能需整体改写。\n证伪条件：若查到首个使用「心医融合」的文件或机构，其界定指向与“心理服务嵌入同一诊疗流程”不符（例如指机构建制、学科合并或独立心理服务通道），则此句被证伪。",
+      "answer_sha": "54cd10df8faf0a41",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "status": "route_completed",
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "什么是心医融合？请用一句话说明",
+        "route_policy": "dialectic",
+        "route_start": "descend|ascend",
+        "route_end": "all",
+        "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+        "answer_must_include": [
+          "整合后的回答",
+          "保留的张力/未判定",
+          "残余风险",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "falsifier_required": true,
+        "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+        "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+      },
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "profile": "direct_answer_with_boundary",
+        "groups": {
+          "直接回答": {
+            "ok": true,
+            "hit": "answer",
+            "keywords": [
+              "非空回答"
+            ]
+          },
+          "边界/不确定性": {
+            "ok": true,
+            "hit": "boundary",
+            "keywords": [
+              "边界",
+              "不确定",
+              "例外",
+              "风险",
+              "证伪",
+              "局限"
+            ]
+          }
+        },
+        "coverage": 1.0,
+        "missing": [],
+        "checked_chars": 292,
+        "note": "画像契约审计：简单直答题只要求直接回答+边界；不证明真实/正确"
+      },
+      "completed_at": "2026-11-10T11:43:28",
+      "trace_id": "route"
+    },
+    "convergence_answer": {},
+    "stop_answer": {
+      "answer": "心医融合指把心理服务嵌进患者原有的诊疗流程、与躯体疾病诊疗落在同一患者的同一张诊疗方案上，而不是另开一条独立通道。\n\n保留的张力/未判定：该词尚无首个使用文件或机构可核，因此它究竟是学科交叉名（与心身医学的界线未定）还是服务模式／项目名，仍悬而未决；此句只给出方向约束，不构成严格定义。\n残余风险：所依据的材料均为南宁人工智能产业政策，非卫生口语料，存在选材偏差；若该词实为既有旧术语或另有官方界定，此句方向句可能需整体改写。\n证伪条件：若查到首个使用「心医融合」的文件或机构，其界定指向与“心理服务嵌入同一诊疗流程”不符（例如指机构建制、学科合并或独立心理服务通道），则此句被证伪。",
+      "answer_sha": "54cd10df8faf0a41",
+      "answer_source": "native_at_stop",
+      "status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+      "paused": true,
+      "budget_hit": true,
+      "trace_id": "stop"
+    },
+    "final": {
+      "answer": "心医融合指把心理服务嵌进患者原有的诊疗流程、与躯体疾病诊疗落在同一患者的同一张诊疗方案上，而不是另开一条独立通道。\n\n保留的张力/未判定：该词尚无首个使用文件或机构可核，因此它究竟是学科交叉名（与心身医学的界线未定）还是服务模式／项目名，仍悬而未决；此句只给出方向约束，不构成严格定义。\n残余风险：所依据的材料均为南宁人工智能产业政策，非卫生口语料，存在选材偏差；若该词实为既有旧术语或另有官方界定，此句方向句可能需整体改写。\n证伪条件：若查到首个使用「心医融合」的文件或机构，其界定指向与“心理服务嵌入同一诊疗流程”不符（例如指机构建制、学科合并或独立心理服务通道），则此句被证伪。",
+      "answer_sha": "54cd10df8faf0a41",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": "0",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-10T11:43:28",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 2,
+        "layer": "1",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-10T11:43:28",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 3,
+        "layer": "both",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-10T11:43:28",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 4,
+        "layer": "all",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-10T11:43:28",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 5,
+        "layer": "0",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-10T11:43:28",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 6,
+        "layer": "1",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-10T11:43:28",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 7,
+        "layer": "both",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-10T11:43:28",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 8,
+        "layer": "all",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-10T11:43:28",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 9,
+        "layer": "1",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-10T11:43:28",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 10,
+        "layer": "both",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-10T11:43:28",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 11,
+        "layer": "all",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-10T11:43:28",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 12,
+        "layer": "both",
+        "action": "jump_request",
+        "why": "1 后对撞线为空，回跳 both 补张力",
+        "at": "2026-11-10T11:43:28",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 13,
+        "layer": "both",
+        "action": "auto_reentry",
+        "why": "1 后对撞线为空，回跳 both 补张力",
+        "at": "2026-11-10T11:43:28",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 14,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-10T11:43:28",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 15,
+        "layer": "both",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-10T11:43:28",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 16,
+        "layer": "all",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-10T11:43:28",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 17,
+        "layer": "1",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-10T11:43:28",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 18,
+        "layer": "both",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-10T11:43:28",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 19,
+        "layer": "all",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-10T11:43:28",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 20,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-10T11:43:28",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 21,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-10T11:43:28",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 22,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-10T11:43:28",
+        "answer_sha": "55dc5acac5408d4b",
+        "counts": {
+          "candidates": 11,
+          "amps": 3,
+          "threads": 2,
+          "suspensions": 1
+        }
+      },
+      {
+        "seq": 23,
+        "layer": "1",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-10T11:43:28",
+        "answer_sha": "26903fe54952c61b",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 24,
+        "layer": "both",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-10T11:43:28",
+        "answer_sha": "24fb0b18c866fb6b",
+        "counts": {
+          "candidates": 11,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 25,
+        "layer": "all",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-10T11:43:28",
+        "answer_sha": "ad82e9d9407f1660",
+        "counts": {
+          "candidates": 12,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 26,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-10T11:43:28",
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "answer_sha": "54cd10df8faf0a41"
+      },
+      {
+        "seq": 27,
+        "layer": null,
+        "action": "stop_answer",
+        "why": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+        "at": "2026-11-10T11:43:28",
+        "source": "native_at_stop",
+        "answer_sha": "54cd10df8faf0a41"
+      }
+    ],
+    "trace_n": 27,
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "built_at": "2026-11-10T11:43:28"
+  },
+  "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+  ],
+  "solve_decision": {
+    "schema": "dgtf.solve_decision.v1",
+    "stop": false,
+    "solve_stop": false,
+    "converge_stop": false,
+    "paused": true,
+    "p6_no_ckpt_checkpoint": false,
+    "budget_hit": true,
+    "action": "resume",
+    "checkpoint_only": false,
+    "route_end_reached": true,
+    "answer_contract_coverage": 1.0,
+    "thesis_converged": false,
+    "has_answer": true,
+    "reason": "预算截断，路线尚未走完；应 resume 原路线",
+    "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+  },
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 292,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "fail"
+    },
+    "ai": {
+      "dsh": {
+        "label": "solved",
+        "reason": "答案用一句话给出了心医融合的核心含义，并附带了必要的限定和风险说明。"
+      },
+      "qwen": {
+        "label": "partial",
+        "reason": "答案给出了方向性解释，但明确承认该词尚无权威定义、不构成严格定义，未完全解决“什么是心医融合”的问题。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "partial",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "partial",
+      "self_eval": {
+        "label": "partial",
+        "reason": "答案用一句话给出了心理服务嵌入同一诊疗流程的方向性解释，但自认无权威定义、没有证据且未判定是学科名还是服务模式，只能算部分解决。",
+        "explicit": true
+      },
+      "reason": "规则验证因 evidence_n=0 判 fail，AI 双评中 qwen 实际上是由 dsh-deepseek 回退完成的，并非独立评审，且仅有 partial，外部基准 not_matched，三项不完整一致，不能判 pass。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-05f21e33-6965-4c96-9e6d-632efd8ade0d",
+      "completed_at": "2026-11-10T11:43:28"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-10T11:43:28"
+  },
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "20261110_114119",
+    "md": "20261110_114247_什么是心医融合请用一句话说明.md",
+    "md_sha256": "3345e0068c360867f0feef2330789a1b356b069f554e01b7332e9fd4d8f5b963",
+    "packed": "20261110_114247_什么是心医融合请用一句话说明.packed.json",
+    "packed_sha256": "befb33318a57c78e9753a732b80181079a9213133eedaf335d72983809f479b3",
+    "git_sha": "444b355",
+    "engine_version": "V2.4.1"
+  },
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 292,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "fail"
+      },
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案用一句话给出了心医融合的核心含义，并附带了必要的限定和风险说明。"
+        },
+        "qwen": {
+          "label": "partial",
+          "reason": "答案给出了方向性解释，但明确承认该词尚无权威定义、不构成严格定义，未完全解决“什么是心医融合”的问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "partial",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "partial",
+        "self_eval": {
+          "label": "partial",
+          "reason": "答案用一句话给出了心理服务嵌入同一诊疗流程的方向性解释，但自认无权威定义、没有证据且未判定是学科名还是服务模式，只能算部分解决。",
+          "explicit": true
+        },
+        "reason": "规则验证因 evidence_n=0 判 fail，AI 双评中 qwen 实际上是由 dsh-deepseek 回退完成的，并非独立评审，且仅有 partial，外部基准 not_matched，三项不完整一致，不能判 pass。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-05f21e33-6965-4c96-9e6d-632efd8ade0d",
+        "completed_at": "2026-11-10T11:43:28"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-10T11:43:28"
+    },
+    "ai": {
+      "status": "partial",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案用一句话给出了心医融合的核心含义，并附带了必要的限定和风险说明。"
+        },
+        "qwen": {
+          "label": "partial",
+          "reason": "答案给出了方向性解释，但明确承认该词尚无权威定义、不构成严格定义，未完全解决“什么是心医融合”的问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "hybrid",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "signed",
+  "reviewer": "aL",
+  "label": "partial",
+  "comment": "unverified　ready：false",
+  "signed_at": "2026-11-11T09:27:28",
+  "trusted_timestamp": {
+    "status": "rfc3161_verified",
+    "trusted": true,
+    "provider": "rfc3161",
+    "timestamp_utc": "2026-11-11T01:27:26+00:00",
+    "tsa_url": "https://freetsa.org/tsr",
+    "chain_ok": true,
+    "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验"
+  },
+  "signature": {
+    "alg": "ed25519-human",
+    "key_id": "cdaf44bdf79f462f",
+    "reviewer_hash": "0ee102f67c209e6c"
+  },
+  "human_quality": "human_partial",
+  "human_ready": false,
+  "record_hash": "abfc1dff79222cda0c689cacda50ea6e65d8ed19b76f4ed50b0fce6b6e751a33"
+}

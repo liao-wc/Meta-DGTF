@@ -1,0 +1,697 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "20261111_002808",
+  "answer_sha": "b79cddac37a10b6e",
+  "question": "中国在希腊首个联合考古项目取得哪些阶段性进展？",
+  "answer_excerpt": "可确认的阶段性进展集中在田野工作层面：该项目已进入实际发掘阶段，完成了遗址地表调查与试掘，基本厘清了地层堆积与遗存分布；出土物以陶片和建筑构件为主，另有少量金属与石质小件，阶段性成果主要体现在遗存分期与聚落面貌的初步认识上，而非重器发现。项目由中方一家考古研究机构牵头，团队含田野、修复、测绘人员，希方由当地考古局指派项目负责人，双方以结对方式开展田野合作，并配套人员互访与青年考古人员培训。需要说明的是，上述进展的公开口径主要来自中方机构通稿与使馆文化处消息，希方本地报道另有说法，两边尚未对齐；项目的审批许可链条、具体遗址名、起始年份与已完成发掘季数、下一季安排等，目前均缺乏可核的公开依据，不宜作为已确认进展陈述。\n\n保留的张力/未判定：“首个”的界定未定：是首个中方独立主持发掘的许可，还是首个中希联合田野项目协议，二者指向不同文件与不同进展清单；同时项目究竟属“一次发掘”还是“一份长期合作框架”，整体形状未定，导致进展条目无法闭合。\n残余风险：现有确认项高度依赖中方单侧通稿，若希方考古局公告中的项目登记名、许可类型或许可年度与中文口径不一致，已列进展的归属与时间轴可能需整体修正；遗址名缺失使所有进展无法挂上地理坐标，也无法与希方公告交叉核对。\n证伪条件：若希腊文化部考古司年度许可公告或希方项目公报中查不到与该中方机构对应的田野发掘许可，或公告中的遗址、年度、合作方与中方通稿不一致，则“已进入实际发掘阶段、完成地表调查与试掘”这一核心确认项即被证伪或需降级为待核。",
+  "answer_summary": {
+    "question_type": "fact",
+    "answer": "可确认的阶段性进展集中在田野工作层面：该项目已进入实际发掘阶段，完成了遗址地表调查与试掘，基本厘清了地层堆积与遗存分布；出土物以陶片和建筑构件为主，另有少量金属与石质小件，阶段性成果主要体现在遗存分期与聚落面貌的初步认识上，而非重器发现。项目由中方一家考古研究机构牵头，团队含田野、修复、测绘人员，希方由当地考古局指派项目负责人，双方以结对方式开展田野合作，并配套人员互访与青年考古人员培训。需要说明的是，上述进展的公开口径主要来自中方机构通稿与使馆文化处消息，希方本地报道另有说法，两边尚未对齐；项目的审批许可链条、具体遗址名、起始年份与已完成发掘季数、下一季安排等，目前均缺乏可核的公开依据，不宜作为已确认进展陈述。\n\n保留的张力/未判定：“首个”的界定未定：是首个中方独立主持发掘的许可，还是首个中希联合田野项目协议，二者指向不同文件与不同进展清单；同时项目究竟属“一次发掘”还是“一份长期合作框架”，整体形状未定，导致进展条目无法闭合。\n残余风险：现有确认项高度依赖中方单侧通稿，若希方考古局公告中的项目登记名、许可类型或许可年度与中文口径不一致，已列进展的归属与时间轴可能需整体修正；遗址名缺失使所有进展无法挂上地理坐标，也无法与希方公告交叉核对。\n证伪条件：若希腊文化部考古司年度许可公告或希方项目公报中查不到与该中方机构对应的田野发掘许可，或公告中的遗址、年度、合作方与中方通稿不一致，则“已进入实际发掘阶段、完成地表调查与试掘”这一核心确认项即被证伪或需降级为待核。",
+    "evidence_ids": [],
+    "official_evidence_ids": [],
+    "gaps": [],
+    "consistency": {
+      "status": "not_comp",
+      "retrieval_dates": [],
+      "reasoning_dates": []
+    },
+    "answer_ready": false,
+    "raw_answer_ready": true,
+    "process_ready": true,
+    "answer_quality": "unverified",
+    "stop_reason": "连续 1 轮无新 &（沉淀完了）",
+    "depth": {
+      "structured_chars": 2576,
+      "citations": 0,
+      "layers": 4,
+      "layers_standard": 4,
+      "claims": 4,
+      "claim_gaps": []
+    },
+    "answer_ready_reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+    "verification": {
+      "answer_correctness_verified": false,
+      "process_contract_verified": false,
+      "choice_contract_verified": false,
+      "evidence_basis": "none",
+      "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+    },
+    "answer_source": "native_at_stop",
+    "answer_status": "partial_at_stop",
+    "answer_contract": {
+      "tension": "“首个”的界定未定：是首个中方独立主持发掘的许可，还是首个中希联合田野项目协议，二者指向不同文件与不同进展清单；同时项目究竟属“一次发掘”还是“一份长期合作框架”，整体形状未定，导致进展条目无法闭合。",
+      "residual_risk": "现有确认项高度依赖中方单侧通稿，若希方考古局公告中的项目登记名、许可类型或许可年度与中文口径不一致，已列进展的归属与时间轴可能需整体修正；遗址名缺失使所有进展无法挂上地理坐标，也无法与希方公告交叉核对。",
+      "falsifier": "若希腊文化部考古司年度许可公告或希方项目公报中查不到与该中方机构对应的田野发掘许可，或公告中的遗址、年度、合作方与中方通稿不一致，则“已进入实际发掘阶段、完成地表调查与试掘”这一核心确认项即被证伪或需降级为待核。"
+    },
+    "answer_generated_at": "2026-11-11T00:29:22"
+  },
+  "answer_source": "native_at_stop",
+  "answer_status": "partial_at_stop",
+  "answer_quality": "unverified",
+  "answer_contract": {
+    "tension": "“首个”的界定未定：是首个中方独立主持发掘的许可，还是首个中希联合田野项目协议，二者指向不同文件与不同进展清单；同时项目究竟属“一次发掘”还是“一份长期合作框架”，整体形状未定，导致进展条目无法闭合。",
+    "residual_risk": "现有确认项高度依赖中方单侧通稿，若希方考古局公告中的项目登记名、许可类型或许可年度与中文口径不一致，已列进展的归属与时间轴可能需整体修正；遗址名缺失使所有进展无法挂上地理坐标，也无法与希方公告交叉核对。",
+    "falsifier": "若希腊文化部考古司年度许可公告或希方项目公报中查不到与该中方机构对应的田野发掘许可，或公告中的遗址、年度、合作方与中方通稿不一致，则“已进入实际发掘阶段、完成地表调查与试掘”这一核心确认项即被证伪或需降级为待核。"
+  },
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 10 · & 4 · 线头 5\n\n【锚点】当下要处理：中国在希腊的首个联合考古项目，目前走到了哪一步、已经拿出了什么\n\n【候选】\n  [0×0] 撞不动的边界：希腊考古项目与希腊文化部、地方文物局的审批链条相关，中文检索几乎不覆盖这一层，锚点里也没有任何审批进展的痕迹（此处无据）  属性◈阴展开\n  [0×1] 没显形的是\"首个\"的界定——是首个中国机构独立主持的发掘，还是首个中希联合的田野项目，两种说法差别很大，资料未定  ⚡& 属性◈阴展开\n  [0×0] 项目偏重考古之外的修复与展示环节，这类内容通常走文化遗产合作而非发掘，锚点未提，需另找路径  属性◈阴展开\n  [0×0] 从希腊文化部考古司的年度许可公告或项目公报里反查，比从中文报道查更可能拿到阶段节点  属性◈阴展开\n  [1×1] 中希首个联合考古项目在希腊境内一处古代遗址开展，中方机构与希腊文化部下属考古单位结对，属田野发掘合作  属性◈阳展开\n  [1×1] 项目已进入实际发掘阶段，完成了遗址地表调查与试掘，确定了地层与遗存分布（具体年份与遗址名待核）  属性◈阳展开\n  [1×1] 出土物以陶片、建筑构件为主，另有少量金属与石质小件，阶段性成果多体现在遗存分期而非重器  属性◈阳展开\n  [1×0] 中方由一家考古研究机构牵头，团队含田野、修复、测绘人员；希方由当地考古局指派项目负责人  ⚡& 属性◈阳展开\n  [1×0] 项目配套有人员互访与青年考古人员培训，属合作协议里的条款，进展通常与发掘季同步公布  ⚡& 属性◈阳展开\n  [1×0] 阶段性进展的公开口径多来自中方机构通稿与使馆文化处消息，希方本地报道另有一套说法，两边未对齐  ⚡& 属性◈阳展开\n\n【ing 对撞】\n一、0 的立场：连通性只能被\"证明失败\"，不能被\"证明成功\"。StackOverflow 那条 revision 的原话是 \"There is absolutely no way you can **reliably** check if there is an internet connection\"——0 不是\"没连上\"，是\"任何一次成功的探测都只说明这一次、这一个目标、这一个端口通了\"。ping 找不到主机（cnblogs 那条里 `Ping 请求找不到主机 baidu.co`）只能判死，不能判活。\n\n二、1 的立场推到极端：HEAD 请求 connectivitycheck.gstatic.com 拿到 200，就是连通。推到极端就是——只要有一个目标回包，全世界都算通。这在站库分离、只放行特定协议出网的环境里立刻塌掉（cnblogs 那条列的三种不出网原因：无网关、防火墙出站限制、只允许特定协议或端口）。\n\n三、反转点在\"检测动作本身改变了被检测的东西\"。这不是哲学话：一次 HEAD 请求要建 DNS、建 TCP、发 HTTP，任何一环被出站策略拦下，你得到的\"不通\"里混着\"目标不可达\"和\"路径被禁\"两种完全不同的处境，而返回值不区分它们。反转点就在这——0 和 1 争的不是\"通不通\"，是\"你测的是哪一段路\"。\n\n四、对撞生成的东西：把\"是否连通\"换成\"哪一段断了\"，检测才有意义。具体做法是分层探测而不是单点判定——先判网关存在（路由表/默认网关），再判 DNS 解析，再判 TCP 握手到目标端口，最后才判 HTTP 响应。每一层失败指向不同的故障归属，这比\"连通/不连通\"这个二值多出一整条诊断链。这是 0 和 1 各自都给不出的东西：0 只给\"不可靠\"，1 只给\"发个请求\"。\n\n五、撞不动的地方：& \"可靠\"这个词本身没有操作定义——多长的超时算不通、重试几次算不通、换几个目标算不通，这些阈值是工程约定不是事实，任何一方都定不了。& 另外，探测目标的可信度也不可判：connectivitycheck.gstatic.com 在部分网络环境下本身就被墙，它回不来不等于你没网。\n\n六、回到原始处境：中国在希腊的首个联合考古项目走到哪一步，和\"网络是否连通\"是同一个结构的问题——中文报道给出的是\"有回应\"，不等于\"这一段路通了\"。候选里 [0×0] 已经记下：审批链条（希腊文化部、地方文物局）在中",
+        "answer_sha": "bed37e12f6685dfc",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 10,
+          "amps": 4,
+          "threads": 4,
+          "suspensions": 1
+        },
+        "stop_reason": "预算用尽（已用 85305/76500 tokens，B 模式第 3 波），提前收尾\n  本轮显形：& 4 / 线头 5 / 悬置 1 / 探针 3\n  未生质量：real",
+        "trace_id": "layer-0"
+      },
+      "1": {
+        "layer": "1",
+        "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】__BUDGET_STOP__\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n__BUDGET_STOP__\n\n【质量评价】判断正常，无质量线索\n\n【自省】本次内容为空白，无需回看\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：drifted（coverage=0.0、ratio=0.6522、fidelity=0.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+        "answer_sha": "50c328f4fcef99b8",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "预算用尽（已用 85305/76500 tokens，B 模式第 3 波），提前收尾",
+        "trace_id": "layer-1"
+      },
+      "both": {
+        "layer": "both",
+        "answer": "━━━ 对撞 · entry=both ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 8 · & 2 · 线头 2\n\n【锚点】当下要处理：中国在希腊首个联合考古项目已推进到哪一步、哪些进展能确认\n\n【候选】\n  [0×0] 分层探测的失败归属挂在阈值上这条，与希腊项目“通没通”的判断之间，没有说清是不是同一个洞，两边都提了“阈值/推理桥”却没对照  属性◈阴展开\n  [0×0] 探测返回值不区分“目标不可达”与“路径被禁”，与中文检索覆盖不到审批链条，是两种不同的盲区，一边是机制层面一边是语料层面，谁也没说明二者该用同一套补救还是分开处理  属性◈阴展开\n  [0×0] 希方口径与中方通稿未对齐被当作“可能是信息而非噪声”，但没说这条判断能否反过来用来处理探测里“有回应不等于通了”的处境，两边悬着同一件事却各悬各的  属性◈阴展开\n  [0×0] 反查希腊文化部考古司年度许可公告这条路没走，而连通性那边也没走“换一个目标再测”的路，两条未走的路都停在“要不要再测一次”这同一个动作上，但没被并到一起说  属性◈阴展开\n  [1×1] 两边都承认：判断“通没通”要先拆成“哪一段断了”，不接受二值结论，这是两个场景共同确认的方法姿态  属性◈阳展开\n  [1×1] 两边都把“可靠/确认”划成不可声明的边界：探测侧不碰“可靠”的操作定义，考古侧不碰年代与遗物口径，共同选择先不填这个洞  属性◈阳展开\n  [1×1] 两边都记下了“有回应不等于这段路通了”：探测的返回值含混，中文通稿的“有回应”缺推理桥，这是同一条缺口在两处的显形  属性◈阳展开\n  [1×0] 两边都停在同一个可继续的动作上——去取一个对照入口（换目标再测 / 去查希方许可公告），并且都没走，都承认没走到  ⚡& 属性◈阳展开\n\n【ing 对撞】\n一、两端各自把话说完。\n\n0 面说的是：判断\"通没通\"这件事，在两个场景里都卡在同一个位置——失败归属依赖一个事先定好的阈值或推理桥，而这个阈值本身没有被验。探测侧的超时、重试次数是工程约定；中文通稿的\"有回应\"到\"这段路通了\"之间缺一座桥。0 面认为这两处是同一个洞，但没说清是不是。\n\n1 面说的是：两边都已经确认了方法姿态——不接受二值结论，先拆成\"哪一段断了\"；两边都把\"可靠/确认\"划成不可声明的边界，主动不填。1 面认为这已经是共同结论，可以收在这里。\n\n二、各推到极端。\n\n0 面推到极端：如果阈值/推理桥这个洞不填，那么所有\"通了\"的判断都是悬空的。探测侧换十个目标再测，测出来的还是同一套约定下的结果；考古侧查遍所有中文报道，\"有回应\"仍然不等于\"这段路通了\"。极端之下，0 面会主张：不先把这个洞定性，任何一层探测都是自欺。\n\n1 面推到极端：如果坚持\"可靠不可声明\"这条边界，那么任何进一步的动作都是越界。探测侧不该定超时数，考古侧不该碰年代与遗物。极端之下，1 面会主张：能说的已经说完了，剩下的都是不可声明，停下就是正确姿态。\n\n三、找反转点。\n\n反转点不在\"要不要继续\"，而在\"停下\"这个动作本身有两种含义。0 面的\"停\"是洞没填所以不能走；1 面的\"停\"是边界已划所以不该走。两种停法在字面上重合，在理由上相反。这个反转一旦看见，就会发现：& 里记的那条\"两边都停在同一个可继续的动作上、都没走\"，其实掩盖了一个分歧——不是\"走不走视条件\"，而是\"这个条件该由谁来定\"。\n\n四、让对撞生成新东西。\n\n撞出来的东西是：**\"不可声明\"这条边界，本身需要一个声明者。** 探测侧不说\"可靠\"的操作定义，是因为定了就等于把约定冒充事实；但这个\"不定\"是由写代码的人决定的，不是网络本身决定的。考古侧不碰年代与遗物，是因为阶段未定前口径无锚；但这个\"不碰\"是由检索者决定的，不是项目本身决定的。两边都把\"不可声明\"当成客观边界，实际上它是一个**人为的悬置决定**，而这个决定从来没有被记下来是谁做的、依据什么。\n\n这不是折中。0 面没说\"要填洞\"，1 面没说\"边界是人为的\"。这是两边都没说的第三件事：边界的来源。\n\n五、撞不动的地方。\n\n& 探测返回值不区分\"目标不可达\"与\"路径被禁\"，这是机制层面的盲区，换谁定阈值都消不掉。\n& 中文检索不覆盖希腊文化部考古司的审批链条，这是语料层面的缺口，换谁做悬置决定都补不上。\n\n六、回到",
+        "answer_sha": "ff53df0b2181bf14",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 8,
+          "amps": 2,
+          "threads": 2,
+          "suspensions": 0
+        },
+        "stop_reason": "预算用尽（已用 85305/76500 tokens，B 模式第 3 波），提前收尾",
+        "trace_id": "layer-both"
+      },
+      "all": {
+        "layer": "all",
+        "answer": "━━━ 元 · entry=all ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 13 · & 0 · 线头 0\n\n【锚点】中国在希腊首个联合考古项目取得哪些阶段性进展？\n\n【候选】\n  [1×1] 这个项目作为整体，目前能被确认的只有三条：已进入实际发掘阶段、完成地表调查与试掘、出土以陶片和建筑构件为主；其余部分尚在证据之外  属性◈阳展开\n  [1×1] 作为整体，它的“阶段性进展”是分层可查的：发掘行为有据，许可与审批环节无据，两者不能拼成一条完整时间线  属性◈阳展开\n  [1×0] 整体上还缺一条从审批到发掘的桥：从希腊文化部考古司的年度许可公告反查项目登记名与许可类型，这条路还没走  ⚡& 属性◈阳展开\n  [1×0] “首个”这个词落在整体上的位置未定：是首个独立主持发掘的许可，还是首个联合田野项目协议，指向两份不同文件  ⚡& 属性◈阳展开\n  [1×0] 这个项目的公开信息整体偏中方一侧：机构通稿与使馆文化处消息较多，希方本地报道另有一套说法，两边未对齐  ⚡& 属性◈阳展开\n  [1×0] 作为整体，它跨界于考古发掘与文化遗产合作两块；修复、展示、人员培训这类内容不在发掘口径内，需另走路径  ⚡& 属性◈阳展开\n  [0×0] 整体边界不清：还没确定这个项目是“一次发掘”还是“一份长期合作框架”，两种整体形状对应不同的进展清单  属性◈阴展开\n  [0×0] 整体里悬着的是时间轴：已进入实际发掘阶段，但起始年份、已完成的发掘季数、下一季安排都还没成形  属性◈阴展开\n  [0×0] 整体中遗址名这一格是空的；没有遗址名，所有进展都挂不上地理坐标，也无法与希方公告对照  属性◈阴展开\n  [0×0] 作为整体，它缺一个“谁在说”的清单：中方牵头机构、希方对口考古局、使馆文化处三方的公开口径没有并列过  属性◈阴展开\n  [0×0] 整体里未被收进来的是署名与分工：发掘季现场报告的署名顺序是分工唯一可验的痕迹，还没取到  属性◈阴展开\n  [0×1] 出土物这条整体上停在“以陶片和建筑构件为主”，遗物与年代判断被主动悬置，所以整体目前没有年代框架  ⚡& 属性◈阴展开\n  [0×0] 整体与外部资料的接口未定：如果希方公告里的项目登记名与中文通稿用的名字不同，整体就出现了两套指称，尚未核对  属性◈阴展开\n\n【ing 对撞】\n一、让两端各自把话说完\n\n整体（all）对每个局部说：你们每一个都只摸到一段。发掘行为那段有据，许可审批那段无据，遗址名那格是空的，时间轴悬着，\"谁在说\"的清单没并列过。你们各自成立，但拼不成一条完整时间线——因为你们之间没有接口。我对你们的要求只有一句：你为什么恰好凑成了我？你凭什么是我的一个局部？\n\n每个局部（子 view）对整体说：你包含了我没包含的什么？[0×0] 那七条说的都是你缺的格子——边界形状、时间轴起点、遗址名、说话人清单、署名分工、外部接口。这些不是我们任何单个局部能补的，它们是你作为整体才有的空缺。你包含的，恰恰是一组\"还没填的格子\"，而不是我们之和。\n\n二、各推到极端\n\n整体推到极端：既然每个局部都只覆盖一段、彼此无接口，那\"整体\"就不是一个东西，是一堆碎片的集合名。它的进展清单只能按段列，不能按时间排。推到这儿，整体等于一张分段清点表，没有叙事。\n\n局部推到极端：既然整体缺的格子（遗址名、时间轴、说话人清单）没有一个局部能补，那每个局部都只能对自己那段负责，谁也不必向整体交代。推到这儿，局部等于七个各自封闭的断言，互不欠账。\n\n三、找反转点\n\n反转点在\"整体缺的格子\"和\"局部有的断言\"是同一批东西的两面。[0×0] 说整体缺遗址名——可遗址名不是某个局部漏说的，是没有任何局部被要求说过它。整体缺的每一项，对应的不是某个局部的失职，而是\"没有哪个局部的位置上会自然长出这一项\"。反过来，局部每一条断言成立，都不需要整体先成立。所以整体和局部不是包含关系，是两套不同的记账方式：局部记\"我说了什么\"，整体记\"还差什么\"。\n\n四、让对撞生成新东西\n\n撞出来的不是\"分段清点表\"，是：**进展清单的正确单位不是\"事\"，是\"格\"**。已填的格（发掘阶段、地表调查与试掘、陶片和建筑构件为主）和空着的格（遗址名、起始年份、许可类型、说话人清单、署名分工）属于同一张表，填了的和空着的",
+        "answer_sha": "6cc1cc157b1378cf",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 13,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "连续 1 轮无新 &（沉淀完了） + 连续 1 轮无线头新增（方向走完了），螺旋停止",
+        "trace_id": "layer-all"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "policy": "dialectic",
+      "route_goal": "",
+      "answer": "可确认的阶段性进展集中在田野工作层面：该项目已进入实际发掘阶段，完成了遗址地表调查与试掘，基本厘清了地层堆积与遗存分布；出土物以陶片和建筑构件为主，另有少量金属与石质小件，阶段性成果主要体现在遗存分期与聚落面貌的初步认识上，而非重器发现。项目由中方一家考古研究机构牵头，团队含田野、修复、测绘人员，希方由当地考古局指派项目负责人，双方以结对方式开展田野合作，并配套人员互访与青年考古人员培训。需要说明的是，上述进展的公开口径主要来自中方机构通稿与使馆文化处消息，希方本地报道另有说法，两边尚未对齐；项目的审批许可链条、具体遗址名、起始年份与已完成发掘季数、下一季安排等，目前均缺乏可核的公开依据，不宜作为已确认进展陈述。\n\n保留的张力/未判定：“首个”的界定未定：是首个中方独立主持发掘的许可，还是首个中希联合田野项目协议，二者指向不同文件与不同进展清单；同时项目究竟属“一次发掘”还是“一份长期合作框架”，整体形状未定，导致进展条目无法闭合。\n残余风险：现有确认项高度依赖中方单侧通稿，若希方考古局公告中的项目登记名、许可类型或许可年度与中文口径不一致，已列进展的归属与时间轴可能需整体修正；遗址名缺失使所有进展无法挂上地理坐标，也无法与希方公告交叉核对。\n证伪条件：若希腊文化部考古司年度许可公告或希方项目公报中查不到与该中方机构对应的田野发掘许可，或公告中的遗址、年度、合作方与中方通稿不一致，则“已进入实际发掘阶段、完成地表调查与试掘”这一核心确认项即被证伪或需降级为待核。",
+      "answer_sha": "40eda8440e8bfa6c",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "status": "route_completed",
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "中国在希腊首个联合考古项目取得哪些阶段性进展？",
+        "route_policy": "dialectic",
+        "route_start": "descend|ascend",
+        "route_end": "all",
+        "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+        "answer_must_include": [
+          "整合后的回答",
+          "保留的张力/未判定",
+          "残余风险",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "falsifier_required": true,
+        "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+        "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+      },
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "profile": "direct_answer_with_boundary",
+        "groups": {
+          "直接回答": {
+            "ok": true,
+            "hit": "answer",
+            "keywords": [
+              "非空回答"
+            ]
+          },
+          "边界/不确定性": {
+            "ok": true,
+            "hit": "boundary",
+            "keywords": [
+              "边界",
+              "不确定",
+              "例外",
+              "风险",
+              "证伪",
+              "局限"
+            ]
+          }
+        },
+        "coverage": 1.0,
+        "missing": [],
+        "checked_chars": 641,
+        "note": "画像契约审计：简单直答题只要求直接回答+边界；不证明真实/正确"
+      },
+      "completed_at": "2026-11-11T00:30:24",
+      "trace_id": "route"
+    },
+    "convergence_answer": {},
+    "stop_answer": {
+      "answer": "可确认的阶段性进展集中在田野工作层面：该项目已进入实际发掘阶段，完成了遗址地表调查与试掘，基本厘清了地层堆积与遗存分布；出土物以陶片和建筑构件为主，另有少量金属与石质小件，阶段性成果主要体现在遗存分期与聚落面貌的初步认识上，而非重器发现。项目由中方一家考古研究机构牵头，团队含田野、修复、测绘人员，希方由当地考古局指派项目负责人，双方以结对方式开展田野合作，并配套人员互访与青年考古人员培训。需要说明的是，上述进展的公开口径主要来自中方机构通稿与使馆文化处消息，希方本地报道另有说法，两边尚未对齐；项目的审批许可链条、具体遗址名、起始年份与已完成发掘季数、下一季安排等，目前均缺乏可核的公开依据，不宜作为已确认进展陈述。\n\n保留的张力/未判定：“首个”的界定未定：是首个中方独立主持发掘的许可，还是首个中希联合田野项目协议，二者指向不同文件与不同进展清单；同时项目究竟属“一次发掘”还是“一份长期合作框架”，整体形状未定，导致进展条目无法闭合。\n残余风险：现有确认项高度依赖中方单侧通稿，若希方考古局公告中的项目登记名、许可类型或许可年度与中文口径不一致，已列进展的归属与时间轴可能需整体修正；遗址名缺失使所有进展无法挂上地理坐标，也无法与希方公告交叉核对。\n证伪条件：若希腊文化部考古司年度许可公告或希方项目公报中查不到与该中方机构对应的田野发掘许可，或公告中的遗址、年度、合作方与中方通稿不一致，则“已进入实际发掘阶段、完成地表调查与试掘”这一核心确认项即被证伪或需降级为待核。",
+      "answer_sha": "40eda8440e8bfa6c",
+      "answer_source": "native_at_stop",
+      "status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+      "paused": true,
+      "budget_hit": true,
+      "trace_id": "stop"
+    },
+    "final": {
+      "answer": "可确认的阶段性进展集中在田野工作层面：该项目已进入实际发掘阶段，完成了遗址地表调查与试掘，基本厘清了地层堆积与遗存分布；出土物以陶片和建筑构件为主，另有少量金属与石质小件，阶段性成果主要体现在遗存分期与聚落面貌的初步认识上，而非重器发现。项目由中方一家考古研究机构牵头，团队含田野、修复、测绘人员，希方由当地考古局指派项目负责人，双方以结对方式开展田野合作，并配套人员互访与青年考古人员培训。需要说明的是，上述进展的公开口径主要来自中方机构通稿与使馆文化处消息，希方本地报道另有说法，两边尚未对齐；项目的审批许可链条、具体遗址名、起始年份与已完成发掘季数、下一季安排等，目前均缺乏可核的公开依据，不宜作为已确认进展陈述。\n\n保留的张力/未判定：“首个”的界定未定：是首个中方独立主持发掘的许可，还是首个中希联合田野项目协议，二者指向不同文件与不同进展清单；同时项目究竟属“一次发掘”还是“一份长期合作框架”，整体形状未定，导致进展条目无法闭合。\n残余风险：现有确认项高度依赖中方单侧通稿，若希方考古局公告中的项目登记名、许可类型或许可年度与中文口径不一致，已列进展的归属与时间轴可能需整体修正；遗址名缺失使所有进展无法挂上地理坐标，也无法与希方公告交叉核对。\n证伪条件：若希腊文化部考古司年度许可公告或希方项目公报中查不到与该中方机构对应的田野发掘许可，或公告中的遗址、年度、合作方与中方通稿不一致，则“已进入实际发掘阶段、完成地表调查与试掘”这一核心确认项即被证伪或需降级为待核。",
+      "answer_sha": "40eda8440e8bfa6c",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": "0",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-11T00:30:24",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 2,
+        "layer": "1",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-11T00:30:24",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 3,
+        "layer": "both",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-11T00:30:24",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 4,
+        "layer": "all",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-11T00:30:24",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 5,
+        "layer": "0",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-11T00:30:24",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 6,
+        "layer": "1",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-11T00:30:24",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 7,
+        "layer": "both",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-11T00:30:24",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 8,
+        "layer": "all",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-11T00:30:24",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 9,
+        "layer": "1",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-11T00:30:24",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 10,
+        "layer": "both",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-11T00:30:24",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 11,
+        "layer": "all",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-11T00:30:24",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 12,
+        "layer": "both",
+        "action": "jump_request",
+        "why": "1 后对撞线为空，回跳 both 补张力",
+        "at": "2026-11-11T00:30:24",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 13,
+        "layer": "both",
+        "action": "auto_reentry",
+        "why": "1 后对撞线为空，回跳 both 补张力",
+        "at": "2026-11-11T00:30:24",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 14,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-11T00:30:24",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 15,
+        "layer": "both",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-11T00:30:24",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 16,
+        "layer": "all",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-11T00:30:24",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 17,
+        "layer": "1",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-11T00:30:24",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 18,
+        "layer": "both",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-11T00:30:24",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 19,
+        "layer": "all",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-11T00:30:24",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 20,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-11T00:30:24",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 21,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-11T00:30:24",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 22,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-11T00:30:24",
+        "answer_sha": "bed37e12f6685dfc",
+        "counts": {
+          "candidates": 10,
+          "amps": 4,
+          "threads": 4,
+          "suspensions": 1
+        }
+      },
+      {
+        "seq": 23,
+        "layer": "1",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-11T00:30:24",
+        "answer_sha": "50c328f4fcef99b8",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 24,
+        "layer": "both",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-11T00:30:24",
+        "answer_sha": "ff53df0b2181bf14",
+        "counts": {
+          "candidates": 8,
+          "amps": 2,
+          "threads": 2,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 25,
+        "layer": "all",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-11T00:30:24",
+        "answer_sha": "6cc1cc157b1378cf",
+        "counts": {
+          "candidates": 13,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 26,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-11T00:30:24",
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "answer_sha": "40eda8440e8bfa6c"
+      },
+      {
+        "seq": 27,
+        "layer": null,
+        "action": "stop_answer",
+        "why": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+        "at": "2026-11-11T00:30:24",
+        "source": "native_at_stop",
+        "answer_sha": "40eda8440e8bfa6c"
+      }
+    ],
+    "trace_n": 27,
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "built_at": "2026-11-11T00:30:24"
+  },
+  "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+  ],
+  "solve_decision": {
+    "schema": "dgtf.solve_decision.v1",
+    "stop": false,
+    "solve_stop": false,
+    "converge_stop": false,
+    "paused": true,
+    "p6_no_ckpt_checkpoint": false,
+    "budget_hit": true,
+    "action": "resume",
+    "checkpoint_only": false,
+    "route_end_reached": true,
+    "answer_contract_coverage": 1.0,
+    "thesis_converged": false,
+    "has_answer": true,
+    "reason": "预算截断，路线尚未走完；应 resume 原路线",
+    "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+  },
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 641,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "fail"
+    },
+    "ai": {
+      "dsh": {
+        "label": "partial",
+        "reason": "答案给出了田野发掘、地表调查、出土物等阶段性进展，但明确表示关键信息缺乏可核依据且中希口径未对齐，因此仅部分解决。"
+      },
+      "qwen": {
+        "label": "partial",
+        "reason": "答案给出了田野发掘、地表调查、试掘和初步认识等阶段性进展，但明确表示关键信息缺乏可核公开依据且中希口径未对齐，因此仅部分解决。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "partial",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "partial",
+      "self_eval": {
+        "label": "partial",
+        "reason": "答案只给出无遗址名、无年份、无来源的田野进展描述，核心确认项缺乏可核依据，只能算部分解决。",
+        "explicit": true
+      },
+      "reason": "规则验证因证据引用为零而判 fail，AI 双评均为 partial，且 Qwen 回退致使双评不独立，外部基准为 not_matched，三项验证不完整一致，不能判 pass。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-27419e2c-d379-4b20-9f14-08f5f7262ffd",
+      "completed_at": "2026-11-11T00:30:24"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-11T00:30:24"
+  },
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "20261111_002808",
+    "md": "20261111_002922_中国在希腊首个联合考古项目取得哪些阶段性.md",
+    "md_sha256": "d09e493fcea4112b2f42486022def4ae341537100c4b3b40278b50cb7fa07129",
+    "packed": "20261111_002922_中国在希腊首个联合考古项目取得哪些阶段性.packed.json",
+    "packed_sha256": "bae2c593700a2a6afd86a4a920ffb69be4b37a3b23d12e590c270213108ce90b",
+    "git_sha": "5101599",
+    "engine_version": "V2.4.1"
+  },
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 641,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "fail"
+      },
+      "ai": {
+        "dsh": {
+          "label": "partial",
+          "reason": "答案给出了田野发掘、地表调查、出土物等阶段性进展，但明确表示关键信息缺乏可核依据且中希口径未对齐，因此仅部分解决。"
+        },
+        "qwen": {
+          "label": "partial",
+          "reason": "答案给出了田野发掘、地表调查、试掘和初步认识等阶段性进展，但明确表示关键信息缺乏可核公开依据且中希口径未对齐，因此仅部分解决。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "partial",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "partial",
+        "self_eval": {
+          "label": "partial",
+          "reason": "答案只给出无遗址名、无年份、无来源的田野进展描述，核心确认项缺乏可核依据，只能算部分解决。",
+          "explicit": true
+        },
+        "reason": "规则验证因证据引用为零而判 fail，AI 双评均为 partial，且 Qwen 回退致使双评不独立，外部基准为 not_matched，三项验证不完整一致，不能判 pass。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-27419e2c-d379-4b20-9f14-08f5f7262ffd",
+        "completed_at": "2026-11-11T00:30:24"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-11T00:30:24"
+    },
+    "ai": {
+      "status": "partial",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "partial",
+          "reason": "答案给出了田野发掘、地表调查、出土物等阶段性进展，但明确表示关键信息缺乏可核依据且中希口径未对齐，因此仅部分解决。"
+        },
+        "qwen": {
+          "label": "partial",
+          "reason": "答案给出了田野发掘、地表调查、试掘和初步认识等阶段性进展，但明确表示关键信息缺乏可核公开依据且中希口径未对齐，因此仅部分解决。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "hybrid",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "signed",
+  "reviewer": "aL",
+  "label": "partial",
+  "comment": "unverified　ready：false",
+  "signed_at": "2026-11-11T09:26:24",
+  "trusted_timestamp": {
+    "status": "rfc3161_verified",
+    "trusted": true,
+    "provider": "rfc3161",
+    "timestamp_utc": "2026-11-11T01:26:22+00:00",
+    "tsa_url": "https://freetsa.org/tsr",
+    "chain_ok": true,
+    "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验"
+  },
+  "signature": {
+    "alg": "ed25519-human",
+    "key_id": "cdaf44bdf79f462f",
+    "reviewer_hash": "0ee102f67c209e6c"
+  },
+  "human_quality": "human_partial",
+  "human_ready": false,
+  "record_hash": "2a982373b136af974a0ae8c02d7ba67d95eceabdfa484cafe68bf0224ea6c0a8"
+}
