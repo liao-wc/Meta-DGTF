@@ -1,0 +1,121 @@
+# -*- coding: utf-8 -*-
+"""App 8765 外部守护：只在服务不可达且端口空闲时拉起，不占用端口。"""
+import argparse
+import json
+import os
+import socket
+import ssl
+import subprocess
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+TOKEN = (ROOT / "dgtf_memory" / ".access_token").read_text().strip()
+CTX = ssl._create_unverified_context()
+BASE = "https://127.0.0.1:8765"
+LOG = ROOT / "dgtf_memory" / "app_supervisor.log"
+PID_FILE = ROOT / "dgtf_memory" / "app_supervisor.pid"
+
+
+def _log(msg):
+    line = time.strftime("%Y-%m-%d %H:%M:%S ") + str(msg)
+    try:
+        with LOG.open("a", encoding="utf-8") as f:
+            f.write(line + "\n")
+    except Exception:
+        pass
+    print(line)
+
+
+def _healthy():
+    try:
+        with urllib.request.urlopen(BASE + "/api/health?t=" + TOKEN,
+                                    context=CTX, timeout=5) as r:
+            return r.status == 200
+    except Exception:
+        return False
+
+
+def _port_open():
+    try:
+        with socket.create_connection(("127.0.0.1", 8765), timeout=2):
+            return True
+    except Exception:
+        return False
+
+
+def _start_app():
+    cmd = [sys.executable, "-u", str(ROOT / "dgtf_app" / "server.py"),
+           "--port", "8765", "--token", TOKEN,
+           "--no-agent-daemon", "--local-chain-watchdog", "off"]
+    flags = 0
+    if os.name == "nt":
+        flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    proc = subprocess.Popen(cmd, cwd=str(ROOT), stdout=subprocess.DEVNULL,
+                            stderr=subprocess.DEVNULL,
+                            creationflags=flags)
+    return proc.pid
+
+
+def _pid_alive(pid):
+    try:
+        os.kill(int(pid), 0)
+        return True
+    except Exception:
+        return False
+
+
+def _already_running():
+    try:
+        pid = int(PID_FILE.read_text(encoding="utf-8").strip())
+    except Exception:
+        return False
+    if pid != os.getpid() and _pid_alive(pid):
+        return True
+    return False
+
+
+def tick():
+    if _healthy():
+        return {"ok": True, "action": "none", "reason": "healthy"}
+    if _port_open():
+        _log("port 8765 open but health failed; refuse to start duplicate")
+        return {"ok": False, "action": "none", "reason": "port_busy_unhealthy"}
+    pid = _start_app()
+    _log("app down; started pid=" + str(pid))
+    for _ in range(12):
+        time.sleep(1)
+        if _healthy():
+            _log("app recovered pid=" + str(pid))
+            return {"ok": True, "action": "started", "pid": pid}
+    return {"ok": False, "action": "started_unhealthy", "pid": pid}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--once", action="store_true")
+    ap.add_argument("--interval", type=float, default=10.0)
+    args = ap.parse_args()
+    if not args.once and _already_running():
+        print("another supervisor is running")
+        return
+    if not args.once:
+        try:
+            PID_FILE.write_text(str(os.getpid()), encoding="utf-8")
+        except Exception:
+            pass
+    while True:
+        try:
+            out = tick()
+        except Exception as exc:  # noqa: BLE001
+            out = {"ok": False, "error": str(exc)[:200]}
+        print(json.dumps(out, ensure_ascii=False), flush=True)
+        if args.once:
+            raise SystemExit(0 if out.get("ok") else 1)
+        time.sleep(max(3.0, float(args.interval)))
+
+
+if __name__ == "__main__":
+    main()

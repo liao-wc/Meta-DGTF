@@ -224,3 +224,14 @@ after:
 主目标：active revision 10，App dsh_goal 绑定同一 goal id。
 
 注意：对当前主目标执行暂停会中断当前轮次；恢复需通过 /goal resume 或 App 恢复接口。
+
+## App 服务守护与端口隔离
+
+- 新增 scripts/app_service_supervisor.py：外部检查 8765 健康；仅在服务不可达且端口空闲时拉起，不绑定额外端口。
+- 验收套件默认只跑 API 套件，不启动浏览器；UI 套件改为 --with-ui 显式开启。
+- 验收前先检查 App health，App 不可用时直接退出，不启动/不占用 8765。
+- 验证：无浏览器套件全部 PASS，验收后 App health 200。
+
+### 无浏览器验收结果
+
+local_sa_e2e / unified_control / restart_recovery / goal_control_sync / self_heal 全部 PASS；总耗时 85.6s。
