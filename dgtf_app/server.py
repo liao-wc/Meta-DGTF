@@ -7972,6 +7972,22 @@ def _closed_loop_queue_worker_loop():
                                            session=sid, retry=False)
                         except Exception:
                             pass
+                # 架构契约：把编排计划写入队列/证据，保证执行与预览同源。
+                try:
+                    from dgtf_super_agent.src.orchestration import (
+                        plan as _orch_plan2)
+                    _plan = _orch_plan2(task, children)
+                    req["plan"] = {
+                        "schema": _plan.get("schema"),
+                        "steps": _plan.get("steps"),
+                        "children": [{"name": c.get("name"),
+                                      "session_id": c.get("session_id")}
+                                     for c in (children or [])],
+                        "parallel": bool(_plan.get("parallel")),
+                    }
+                    _closed_loop_queue_write(rows)
+                except Exception:
+                    _plan = None
                 # 所有子会话已登记执行；立即切回主会话，主对话视图继续实时更新，
                 # 子会话在后台继续并行执行。
                 if main_sid or orig:
@@ -8057,6 +8073,7 @@ def _closed_loop_queue_worker_loop():
                     x["children_done"] = len(results)
             _closed_loop_queue_write(rows)
             out = {"ok": True, "request": req, "run_id": ev.get("run_id"),
+                   "plan": req.get("plan"),
                    "answer": unified_text, "sources": unified.get("sources"),
                    "unified": unified, "dsh": ev.get("dsh"),
                    "acceptance": ev.get("acceptance"), "checked_at": _t.time()}
