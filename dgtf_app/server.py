@@ -3577,14 +3577,8 @@ def _dsh_current_prompt(task: str, dry_run: bool = False, mode: str = "queue",
         return {"ok": True, "mode": "current-session", "dry_run": True,
                 "session_id": sid, "accepted": False,
                 "text": "已连接 DSH 本对话会话（dry-run，未发送）"}
-    if simple:
-        # ★ 20261129 简化模式：第 2 次重试用。不调工具、只出结论，
-        #   把「工具 schema / preset 坏了」这类失败挡在外面。
-        wrapped = ("请直接在当前会话完成任务，用自然语言给出结论，尽量不调用工具。\n\n"
-                   + task)
-    else:
-        wrapped = ("来自Meta-DGTF app 的“DSH 本对话”入口任务。请直接在当前会话执行；"
-                   "如需修改项目可修改，完成后用简体中文给出修改摘要与验证结果。\n\n" + task)
+    # ★ 入口任务必须携带当前目标上下文：上传任务时让 DSH 明确恢复/继续目标。
+    wrapped = _dsh_entry_wrapped(task, simple=simple)
     val = _dsh_current_rpc("session/prompt", {"request": {
         "requestId": "dgtf-" + secrets.token_hex(12),
         "sessionId": sid,
@@ -3868,6 +3862,48 @@ def _agent_local_bind(payload: dict) -> dict:
                 "binding": rec, "auto_executor": "main"}
     raise RuntimeError("no_executable_dsh_session")
 
+def _dsh_goal_context_block() -> str:
+    """Current goal block used by App entry tasks and recovery prompts."""
+    try:
+        goal = _dsh_current_goal_state() or {}
+    except Exception:
+        goal = {}
+    objective = str(goal.get("objective") or "").strip()
+    if not objective:
+        return ""
+    phase = str(goal.get("phase") or "active")
+    rev = goal.get("revision")
+    return (
+        "【当前目标】\n"
+        "目标：" + objective + "\n"
+        "目标状态：" + phase + ("（revision " + str(rev) + "）" if rev is not None else "") + "\n"
+        "要求：先确认目标为 active；若已暂停、中断或尚未恢复，"
+        "先调用目标工具恢复目标，再继续完成任务，不要只做简单问答或计算。\n"
+        "完成后给出验证结果、改动摘要和剩余项。")
+
+
+def _dsh_goal_resume_prompt(text: str) -> str:
+    """Prepend current objective so a recovered DSH turn resumes the goal."""
+    block = _dsh_goal_context_block()
+    if not block:
+        return str(text or "")
+    return block + "\n\n【原任务】\n" + str(text or "")
+
+
+def _dsh_entry_wrapped(task: str, simple: bool = False) -> str:
+    if simple:
+        wrapped = ("请直接在当前会话完成任务，用自然语言给出结论，尽量不调用工具。\n\n"
+                   + str(task or ""))
+    else:
+        wrapped = ("来自Meta-DGTF app 的“DSH 本对话”入口任务。请直接在当前会话执行；"
+                   "如需修改项目可修改，完成后用简体中文给出修改摘要与验证结果。\n\n"
+                   + str(task or ""))
+    block = _dsh_goal_context_block()
+    if block:
+        wrapped = block + "\n\n" + wrapped
+    return wrapped
+
+
 def _dsh_stream_recover(payload: dict) -> dict:
     sid = str((payload or {}).get("session_id") or "").strip()
     if not sid:
@@ -3881,6 +3917,7 @@ def _dsh_stream_recover(payload: dict) -> dict:
     if not task:
         task = ("上一个工具调用因参数 JSON 无效而中断。请从断点继续完成原任务；"
                 "重新生成合法的工具参数 JSON，不要重复已完成的步骤。完成后给出结果。")
+    task = _dsh_goal_resume_prompt(task)
     try:
         _dsh_current_rpc("session/prompt", {"request": {
             "requestId": "dgtf-recover-" + __import__("secrets").token_hex(10),
@@ -4561,9 +4598,10 @@ def _super_agent_unified_recover(payload: dict = None) -> dict:
             return {"ok": True, "already_running": True, "run": latest}
         try:
             from dgtf_super_agent.src.closed_loop import queue_dsh_execution as _q
-            req = _q(task)
+            req = _q(_dsh_goal_resume_prompt(task))
             latest.update({"status": "queued", "queue_id": str((req or {}).get("id") or ""),
-                           "final": "自愈：已重新派发团队任务"})
+                           "goal_resume": True,
+                           "final": "自愈：已携带目标恢复提示重新派发团队任务"})
             _unified_control_save({"latest": latest})
             return {"ok": True, "recovered": "team", "run": latest}
         except Exception as exc:  # noqa: BLE001
@@ -4596,15 +4634,17 @@ def _super_agent_unified_recover(payload: dict = None) -> dict:
         pass
     try:
         _agent_local_switch({"local_session_id": local_sid})
-        start = _agent_local_chat_async({"local_session_id": local_sid,
-                                         "text": task})
+        start = _agent_local_chat_async({
+            "local_session_id": local_sid,
+            "text": _dsh_goal_resume_prompt(task)})
         if not (start or {}).get("ok"):
             raise RuntimeError((start or {}).get("error") or "resubmit_failed")
         latest.update({"kind": "local", "status": "running",
                        "queued": bool((start or {}).get("queued")),
                        "position": int((start or {}).get("position") or 0),
                        "dsh_session_id": str((start or {}).get("dsh_session_id") or ""),
-                       "final": "自愈：已切换执行会话并重新提交任务"})
+                       "goal_resume": True,
+                       "final": "自愈：已携带目标恢复提示重新提交任务"})
         _unified_control_save({"latest": latest})
         return {"ok": True, "recovered": "local", "run": latest}
     except Exception as exc:  # noqa: BLE001
