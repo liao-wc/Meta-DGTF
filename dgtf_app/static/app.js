@@ -5828,7 +5828,11 @@ function setDgtfAgentMode(on) {
 
   const q = $('#question');
   if (dgtfAgentMode) {
-    if (dshMode) toggleDshMode(false, true);
+    /* 用户在 3 秒内主动切到 DSH 模式时，避免迟到的自动恢复把模式切走。 */
+    const _dshOverride = Number(window.__dshModeUserOverrideAt || 0);
+    if (dshMode && Date.now() - _dshOverride > 3000) {
+      toggleDshMode(false, true);
+    }
     agentTaskMode = false;
     const rlSa = document.getElementById('runlog');
     /* 首屏只选中 Super Agent，不切进会话；发送第一条消息时再切。 */
@@ -5854,6 +5858,9 @@ function setDgtfAgentMode(on) {
 }
 
 function toggleDshMode(on, silent) {
+  if (on) {
+    try { window.__dshModeUserOverrideAt = Date.now(); } catch (_) {}
+  }
   if (on) {
     dgtfAgentViewActive = false;
     dgtfAgentMode = false;
