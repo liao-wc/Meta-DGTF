@@ -26,5 +26,12 @@
 
     python scripts/closed_loop_check.py
 
-当前状态：本地生成、证据落盘、学习记录、DSH 可用性检查均通过；
-DSH 实际委派执行仍待下一轮接入。
+当前状态：本地生成、证据落盘、学习记录、DSH 可用性检查均通过。
+
+DSH 实际执行尝试记录：
+
+- 已创建独立 DSH 子会话并提交执行任务；
+- 180 秒内未收到 assistant 回复，已自动取消子会话；
+- 证据：`runs/v2main/closed_loop/<run_id>/closed_loop.json`；
+- 原因待查：可能因当前 DSH 主回合占用执行槽位；
+- 下一轮改为回合外后台执行并补充权限/会话诊断。

@@ -27,6 +27,50 @@ def classify_executor(task, dsh_available):
     return "local", "本地引擎/本地自主"
 
 
+
+
+def _dsh_execute(task, timeout=180):
+    """在独立 DSH 子会话执行任务，不切当前 pin。"""
+    import time as _t
+    from dgtf_super_agent.src import dsh_client as dc
+    out = {"executed": False, "session_id": "", "answer": "", "error": "",
+           "messages": 0}
+    try:
+        new = dc._post("/api/dsh/sessions/new", {})
+        sid = str((new or {}).get("session_id") or "")
+        if not sid:
+            raise RuntimeError("dsh_session_create_failed")
+        out["session_id"] = sid
+        dc._post("/api/dsh/sessions/prompt", {
+            "session_id": sid, "task": task, "mode": "queue"})
+        deadline = _t.time() + max(20, int(timeout or 180))
+        answer = ""
+        while _t.time() < deadline:
+            _t.sleep(1.5)
+            m = dc._get("/api/dsh/sessions/" + sid + "/messages?limit=80",
+                       timeout=30)
+            msgs = (m or {}).get("messages") or []
+            out["messages"] = len(msgs)
+            for x in msgs:
+                if x.get("role") == "assistant" and str(x.get("text") or "").strip():
+                    answer = str(x.get("text") or "")
+            if answer and not (m or {}).get("running"):
+                break
+        out["answer"] = answer[:4000]
+        out["executed"] = bool(answer)
+        if not answer:
+            out["error"] = "dsh_no_assistant_reply"
+            out["timed_out"] = True
+            try:
+                dc._post("/api/dsh/sessions/" + sid + "/cancel", {},
+                         timeout=20)
+            except Exception:
+                pass
+    except Exception as exc:  # noqa: BLE001
+        out["error"] = "%s: %s" % (type(exc).__name__, exc)
+    return out
+
+
 def run(task, root=None, execute_dsh=True):
     """跑一条四者闭环，返回可审计结果。"""
     import sys
@@ -66,7 +110,7 @@ def run(task, root=None, execute_dsh=True):
             production_engine=True, self_feedback=True, answer_llm=True,
             llm_base_url="http://127.0.0.1:8773/v1", llm_model="local",
             remote_enabled=False, autonomy_enabled=True,
-            prefer_dsh=(executor == "dsh"), dsh_available=dsh_ok,
+            prefer_dsh=False, dsh_available=dsh_ok,
             preferred_executor=executor)
     except Exception as exc:  # noqa: BLE001
         error = "%s: %s" % (type(exc).__name__, exc)
@@ -104,7 +148,14 @@ def run(task, root=None, execute_dsh=True):
             "note": "仅记录/选择 DSH，本次是否实际执行由 route_kernel 决定",
         },
         "learning": {},
+        "final_answer": answer[:4000],
     }
+    # 需要执行且 DSH 可用时，在独立 DSH 子会话实际执行。
+    if executor == "dsh" and execute_dsh:
+        dsh_result = _dsh_execute(task, timeout=180)
+        evidence["dsh"].update(dsh_result)
+        if dsh_result.get("answer"):
+            evidence["final_answer"] = dsh_result["answer"]
     # 自学习记录：使用 mission 形状，供 self_learning 统计。
     try:
         mission = {"id": run_id, "goal": task,
