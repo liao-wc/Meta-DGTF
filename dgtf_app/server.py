@@ -3896,6 +3896,120 @@ def _agent_local_chat(payload: dict) -> dict:
             "dsh_session_id": dsh_sid, "reply": final,
             "reply_seq": last, "steps": steps}
 
+_LOCAL_CHAT_JOBS = {}
+_LOCAL_CHAT_JOBS_LOCK = __import__("threading").Lock()
+
+
+def _agent_local_chat_async_worker(local_sid, dsh_sid, text):
+    import time as _time
+    from agent_console import load_session as _load_local
+    from agent_console import save_session as _save_local
+    from dgtf_app import session_bridge as _bridge
+    final = ""
+    last = 0
+    steps = []
+    status = "done"
+    try:
+        try:
+            pre = _dsh_session_messages(dsh_sid, 100)
+            before = max([int(m.get("seq") or 0) for m in (pre.get("messages") or [])
+                          if str(m.get("role")) == "assistant"] or [0])
+            start_seq = int(pre.get("as_of") or 0)
+        except Exception:
+            before, start_seq = 0, 0
+        req = {"requestId": "dgtf-local-" + __import__("secrets").token_hex(10),
+               "sessionId": dsh_sid, "mode": "queue",
+               "content": [{"type": "text", "text": text}],
+               "clientTimeZone": "Asia/Shanghai"}
+        _dsh_current_rpc("session/prompt", {"request": req})
+        deadline = _time.time() + 900
+        while _time.time() < deadline:
+            _time.sleep(2.0)
+            msg = _dsh_session_messages(dsh_sid, 100)
+            for m in (msg.get("messages") or []):
+                seq = int(m.get("seq") or 0)
+                if (str(m.get("role")) == "assistant" and seq > before
+                        and str(m.get("text") or "").strip()):
+                    if seq >= last:
+                        last = seq
+                        final = str(m.get("text") or "").strip()
+            if final and not bool(msg.get("running")):
+                break
+        if not final:
+            status = "timeout"
+            final = "DSH 执行超时，任务可能仍在后台运行。"
+        try:
+            steps = _dsh_session_steps(dsh_sid, start_seq).get("steps") or []
+        except Exception:
+            steps = []
+    except Exception as exc:  # noqa: BLE001
+        status = "error"
+        final = "DSH 执行失败：" + str(exc)[:300]
+    try:
+        hist = _load_local(local_sid)
+        hist.append({"task": text, "final": final, "ts": _time.time(),
+                     "session_id": local_sid, "executor": "dsh",
+                     "dsh_session_id": dsh_sid, "steps": steps,
+                     "status": status})
+        _save_local(local_sid, hist)
+        _bridge.update_seq(local_sid, last)
+    except Exception:
+        pass
+    finally:
+        with _LOCAL_CHAT_JOBS_LOCK:
+            _LOCAL_CHAT_JOBS.pop(local_sid, None)
+
+
+def _agent_local_chat_async(payload: dict) -> dict:
+    import time as _time
+    from agent_console import load_session as _load_local
+    from agent_console import save_session as _save_local
+    text = str((payload or {}).get("text") or "").strip()
+    if not text:
+        return {"ok": False, "error": "text_required"}
+    local_sid = str((payload or {}).get("local_session_id") or "").strip()
+    bound = _agent_local_bind({"local_session_id": local_sid})
+    local_sid = str(bound.get("local_session_id") or local_sid)
+    dsh_sid = str(bound.get("dsh_session_id") or "")
+    with _LOCAL_CHAT_JOBS_LOCK:
+        if local_sid in _LOCAL_CHAT_JOBS:
+            return {"ok": True, "pending": True, "local_session_id": local_sid,
+                    "dsh_session_id": dsh_sid, "already_running": True}
+        _LOCAL_CHAT_JOBS[local_sid] = True
+    try:
+        hist = _load_local(local_sid)
+        hist.append({"task": text, "final": "", "ts": _time.time(),
+                     "session_id": local_sid, "executor": "dsh",
+                     "dsh_session_id": dsh_sid, "steps": [],
+                     "status": "running"})
+        _save_local(local_sid, hist)
+        __import__("threading").Thread(
+            target=_agent_local_chat_async_worker,
+            args=(local_sid, dsh_sid, text), daemon=True,
+            name="dgtf-local-chat").start()
+    except Exception:
+        with _LOCAL_CHAT_JOBS_LOCK:
+            _LOCAL_CHAT_JOBS.pop(local_sid, None)
+        raise
+    return {"ok": True, "pending": True, "local_session_id": local_sid,
+            "dsh_session_id": dsh_sid}
+
+
+def _agent_local_chat_status(local_session_id: str) -> dict:
+    from agent_console import load_session as _load_local
+    sid = str(local_session_id or "").strip()
+    if not sid:
+        return {"ok": False, "error": "local_session_id_required"}
+    hist = _load_local(sid)
+    entry = hist[-1] if hist else {}
+    status = str(entry.get("status") or ("done" if entry.get("final") else "idle"))
+    if status == "done" and entry.get("final") and not entry.get("dsh_steps_note"):
+        status = "done"
+    return {"ok": True, "local_session_id": sid, "status": status,
+            "entry": entry, "pending": status == "running"}
+
+
+
 _DSH_GUARD_LOCK = None
 _DSH_GUARD_THREAD = None
 _DSH_GUARD_STOP = None
@@ -13249,6 +13363,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/dsh/chats":
             return self._json({"chats": _conv_list_cached(50)})
+        if p == "/api/agent/local/chat/status":
+            try:
+                return self._json(_agent_local_chat_status(
+                    str((q.get("local_session_id") or [""])[0] or "")))
+            except Exception as _exc_status:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_status)}, 500)
         if p == "/api/super_agent/sessions":
             try:
                 from agent_console import list_sessions as _sa_list_sessions
@@ -13918,6 +14039,15 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_bind:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_bind)}, 502)
+        if p == "/api/agent/local/chat/async":
+            if not self._guard():
+                return
+            try:
+                self._post_body_read = False
+                return self._json(_agent_local_chat_async(self._read_json() or {}))
+            except Exception as _exc_async:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_async)}, 502)
         if p == "/api/agent/local/chat":
             if not self._guard():
                 return
