@@ -14794,6 +14794,18 @@ function _saRenderLive(live, pending) {
   }).join("  |  ");
   return rows.map(function (x) { return String(x.text || "").slice(-40); }).join("|");
 }
+function _saRenderPolicy(d) {
+  const el = document.getElementById("sa-policy");
+  if (!el) return "";
+  const p = (d && d.policy) || {};
+  const txt = "策略：并行 " + String(p.max_children || 3) + " 子会话"
+    + " · 超时 " + String(p.child_timeout_s || 120) + "s"
+    + " · 重试 " + String(p.max_retries || 2)
+    + (p.restore_main ? " · 主会话恢复" : "")
+    + " · " + String(p.executor || "dsh-multi-child-session");
+  el.textContent = txt;
+  return txt;
+}
 function _saRenderGovernance(e) {
   const el = document.getElementById("sa-governance");
   if (!el) return "";
@@ -14997,12 +15009,13 @@ async function pollSuperAgentUnified() {
     _saRenderChildren((d && d.children) || [], u.sources || [], pending, failed);
     const rolesKey = _saRenderRoles(e);
     const govKey = _saRenderGovernance(e);
+    const policyKey = _saRenderPolicy(d);
     const homeKey = _saRenderHome(d);
     const liveKey = _saRenderLive((d && d.live) || [], pending);
     const histKey = _saRenderHistory(qrows);
     const srcNames = ((u.sources || []).map(function (x) { return x.session; })
       .filter(Boolean).join(" / ")) || ((e.dsh || {}).session_label || "");
-    const key = String(e.run_id || "") + "|" + ans + "|" + pending + "|" + qId + "|" + st + "|" + liveKey + "|" + runElapsed + "|" + histKey + "|" + rolesKey + "|" + govKey + "|" + homeKey + "|" + _saPinnedId + "|" + _saPinnedChild;
+    const key = String(e.run_id || "") + "|" + ans + "|" + pending + "|" + qId + "|" + st + "|" + liveKey + "|" + runElapsed + "|" + histKey + "|" + rolesKey + "|" + govKey + "|" + policyKey + "|" + homeKey + "|" + _saPinnedId + "|" + _saPinnedChild;
     if (key === _saUnifiedKey) return;
     _saUnifiedKey = key;
     txt.textContent = ans || "暂无统一输出";

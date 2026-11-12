@@ -11804,6 +11804,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({
                     "ok": True,
                     "dispatch_active": bool(_CLOSED_LOOP_DISPATCH_ACTIVE),
+                    "policy": {"mode": "parallel", "max_children": 3,
+                               "child_timeout_s": 120, "max_retries": 2,
+                               "restore_main": True,
+                               "executor": "dsh-multi-child-session"},
                     "live": _live,
                     "state": "running" if _pending else (
                         "done" if _latest.get("acceptance") else "idle"),
