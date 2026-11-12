@@ -2536,6 +2536,17 @@ _DSH_AUTO_LOCK = None
 _DSH_LAST_AUTOSTART = 0.0
 
 
+def _dsh_gui_running():
+    try:
+        import subprocess
+        raw = subprocess.run(["tasklist", "/FO", "CSV", "/NH"],
+                             capture_output=True, text=True, encoding="utf-8",
+                             errors="replace", timeout=4).stdout
+        return any("DeepSeek Harness.exe" in line for line in raw.splitlines())
+    except Exception:
+        return False
+
+
 def _dsh_gui_candidates():
     import os as _os
     out = []
@@ -2703,6 +2714,9 @@ def _ensure_dsh_web_base(auto_start=True):
                 "0", "false", "off", "no"):
             return ""
         if _time.time() - float(_DSH_LAST_AUTOSTART or 0) < 60:
+            return ""
+        if _dsh_gui_running():
+            # 已有 DSH 窗口/宿主时绝不重复拉起，避免多实例抢端口。
             return ""
         exe = _dsh_gui_candidates()
         if not exe:
