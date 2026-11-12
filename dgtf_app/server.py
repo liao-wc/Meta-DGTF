@@ -13717,6 +13717,11 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 from agent_console import list_sessions as _sa_list_sessions
                 from dgtf_app import session_bridge as _sb
+                _bound_dsh = set()
+                for _b in _sb.list_bindings():
+                    if (str(_b.get("mode") or "") != "main"
+                            and str(_b.get("dsh_session_id") or "")):
+                        _bound_dsh.add(str(_b.get("dsh_session_id")))
                 _rows = []
                 for _x in _sa_list_sessions(50):
                     _sid = str(_x.get("id") or "")
@@ -13728,6 +13733,10 @@ class Handler(BaseHTTPRequestHandler):
                                   "preview": str(_x.get("last_final") or "")[:160],
                                   "binding": _bind or None})
                 for _c in _conv_list_cached(50):
+                    _cid = str(_c.get("id") or "")
+                    if _cid in _bound_dsh:
+                        # 独立执行会话已绑定给本地 Super Agent，不在 DSH 会话列表重复出现。
+                        continue
                     _ts = float(_c.get("updated_at") or _c.get("created_at") or 0)
                     if _ts > 1e12:
                         _ts = _ts / 1000.0
