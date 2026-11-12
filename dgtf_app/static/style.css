@@ -2947,6 +2947,13 @@ html[data-theme="dark"] #runlog-body .sa-bubble{color:#1D4ED8 !important}
 .sa-child.done .sa-child-dot{background:#65d894}
 .sa-child.running .sa-child-dot{background:#74adff}
 .sa-unified-label{font-size:10.5px;color:var(--t2);letter-spacing:.08em}
+.sa-roles{display:flex;gap:5px;flex-wrap:wrap}
+.sa-role{font-size:10.2px;padding:1px 7px;border-radius:5px;border:1px solid var(--hair);
+  color:var(--t3);background:var(--s2)}
+.sa-role.ok{color:#8ff0b3;border-color:rgba(90,210,140,.42);background:rgba(80,200,130,.10)}
+.sa-role.ok::before{content:"✓ ";font-weight:700}
+.sa-role.no{color:#ff9a9a;border-color:rgba(255,120,120,.35);background:rgba(255,80,80,.06)}
+.sa-role.no::before{content:"× ";font-weight:700}
 .sa-unified-text{font-size:12.5px;line-height:1.65;color:var(--t1);white-space:pre-wrap;
   border-left:2px solid rgba(120,160,255,.55);padding:2px 0 2px 10px}
 .sa-console-foot{font-size:10.5px;color:var(--t2);border-top:1px solid var(--hair);

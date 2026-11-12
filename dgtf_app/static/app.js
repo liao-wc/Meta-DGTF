@@ -14748,6 +14748,33 @@ function _saRenderLive(live, pending) {
   }).join("  |  ");
   return rows.map(function (x) { return String(x.text || "").slice(-40); }).join("|");
 }
+function _saRenderRoles(e) {
+  const el = document.getElementById("sa-roles");
+  if (!el) return "";
+  const acc = (e && e.acceptance) || {};
+  const eng = (e && e.engine) || {};
+  const gov = (e && e.governance) || {};
+  const lea = (e && e.learning) || {};
+  const dsh = (e && e.dsh) || {};
+  const vals = [
+    ["引擎", !!(eng.answer || acc.engine), eng.status || ""],
+    ["治理", !!(gov.executor || acc.four_party), gov.reason || gov.policy || ""],
+    ["App", !!(acc.app_evidence || (e && e.app && e.app.latest_file)), "证据"],
+    ["DSH", !!(acc.dsh_executed || dsh.executed), dsh.mode || ""],
+    ["学习", !!(acc.super_agent_learning || lea.recorded), lea.category || ""]
+  ];
+  const chips = el.querySelectorAll(".sa-role");
+  let sig = "";
+  vals.forEach(function (v, i) {
+    const c = chips[i];
+    if (!c) return;
+    c.classList.toggle("ok", !!v[1]);
+    c.classList.toggle("no", !v[1]);
+    c.title = String(v[2] || "");
+    sig += (v[1] ? "1" : "0");
+  });
+  return sig;
+}
 function _saFmtClock(ts) {
   const n = Number(ts || 0);
   if (!n) return "";
@@ -14838,11 +14865,12 @@ async function pollSuperAgentUnified() {
       meta.textContent = mt;
     }
     _saRenderChildren((d && d.children) || [], u.sources || [], pending, failed);
+    const rolesKey = _saRenderRoles(e);
     const liveKey = _saRenderLive((d && d.live) || [], pending);
     const histKey = _saRenderHistory(qrows);
     const srcNames = ((u.sources || []).map(function (x) { return x.session; })
       .filter(Boolean).join(" / ")) || ((e.dsh || {}).session_label || "");
-    const key = String(e.run_id || "") + "|" + ans + "|" + pending + "|" + qId + "|" + st + "|" + liveKey + "|" + runElapsed + "|" + histKey;
+    const key = String(e.run_id || "") + "|" + ans + "|" + pending + "|" + qId + "|" + st + "|" + liveKey + "|" + runElapsed + "|" + histKey + "|" + rolesKey;
     if (key === _saUnifiedKey) return;
     _saUnifiedKey = key;
     txt.textContent = ans || "暂无统一输出";
