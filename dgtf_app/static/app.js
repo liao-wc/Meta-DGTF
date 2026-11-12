@@ -11763,12 +11763,14 @@ function _dshRenderPartial(s) {
   const reasoning = String((s && s.reasoning) || "");
   const tool = String((s && s.tool) || "");
   const toolArgs = String((s && s.tool_args) || "");
-  if (!active && !text && !reasoning && !tool) {
+  /* 流结束立即移除预览；durable 助手消息随后由正式事件追加，避免重复。
+     内部 reasoning 不逐字展示，只显示「思考中」状态。 */
+  if (!active) {
     if (node) node.remove();
     dshPartialText = "";
     return;
   }
-  const shown = (reasoning ? ("思考中…\n" + reasoning.slice(-900)) : "")
+  const shown = (reasoning ? "模型思考中…" : "")
     + (text ? (reasoning ? "\n\n" : "") + "正在输出…\n" + text : "")
     + (tool ? ("\n\n工具调用生成中：" + tool + "\n" + toolArgs.slice(-400)) : "");
   if (!node) {
