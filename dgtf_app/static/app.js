@@ -2885,7 +2885,9 @@ async function loadDgtfAgentTrace(sidArg) {
         const _st = String((h && h.status) || '');
         const _retry = (_st === 'interrupted' || _st === 'error' || _st === 'timeout')
           ? ('<div class="rl-line"><button class="ghost sa-hist-retry" data-task="'
-             + esc(encodeURIComponent(_task)) + '">重试</button></div>') : '';
+             + esc(encodeURIComponent(_task)) + '">重试</button> '
+             + '<button class="ghost sa-hist-retry-fresh" data-task="'
+             + esc(encodeURIComponent(_task)) + '">新会话重试</button></div>') : '';
         return '<div class="rl-lane rl-boot"><div class="rl-lane-head">Super Agent · 历史会话</div>'
           + '<div class="rl-line"><span class="rl-lab">用户</span><span class="rl-txt">' + esc(_task) + '</span></div>'
           + (_final ? ('<div class="sa-main-reply"><div class="sa-main-body">' + esc(_final) + '</div></div>') : '')
@@ -2894,6 +2896,20 @@ async function loadDgtfAgentTrace(sidArg) {
       document.querySelectorAll('.sa-hist-retry').forEach(function (b) {
         b.addEventListener('click', function () {
           try { startUnifiedSaChat(decodeURIComponent(b.dataset.task || '')); } catch (_) {}
+        });
+      });
+      document.querySelectorAll('.sa-hist-retry-fresh').forEach(function (b) {
+        b.addEventListener('click', async function () {
+          const _task = decodeURIComponent(b.dataset.task || '');
+          b.disabled = true;
+          try {
+            await api('/api/agent/local/switch', {
+              method: 'POST', headers: {'Content-Type': 'application/json'},
+              body: JSON.stringify({local_session_id: dgtfAgentSession}),
+              timeout_ms: 60000});
+          } catch (_) {}
+          b.disabled = false;
+          try { startUnifiedSaChat(_task); } catch (_) {}
         });
       });
       if (msg) msg.textContent = '已载入本地会话历史：' + _rows.length + ' 条';
@@ -5442,11 +5458,24 @@ async function startUnifiedSaChat(question) {
   } catch (e) {
     show('<div class="rl-lane rl-boot"><div class="rl-lane-head">本地 Super Agent · DSH 执行失败</div>'
       + '<div class="rl-line"><span class="rl-txt">' + esc(e.message || String(e)) + '</span></div>'
-      + '<div class="rl-line"><button id="sa-unified-retry" class="ghost">重试</button></div></div>');
+      + '<div class="rl-line"><button id="sa-unified-retry" class="ghost">重试</button> '
+      + '<button id="sa-unified-retry-fresh" class="ghost">新会话重试</button></div></div>');
     const bd = $('#rl-badge');
     if (bd) { bd.className = 'badge bad'; bd.textContent = '失败'; }
     const _rb = document.getElementById('sa-unified-retry');
     if (_rb) _rb.addEventListener('click', function () {
+      startUnifiedSaChat(question);
+    });
+    const _rbf = document.getElementById('sa-unified-retry-fresh');
+    if (_rbf) _rbf.addEventListener('click', async function () {
+      _rbf.disabled = true;
+      try {
+        await api('/api/agent/local/switch', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({local_session_id: dgtfAgentSession}),
+          timeout_ms: 60000});
+      } catch (_) {}
+      _rbf.disabled = false;
       startUnifiedSaChat(question);
     });
   } finally {
