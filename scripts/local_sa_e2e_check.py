@@ -35,6 +35,15 @@ def main():
     sid = "local-e2e-" + str(int(time.time()))
     result = {"ok": False, "local_session_id": sid}
     try:
+        routes = {}
+        for _text, _want in (("你好", "local"),
+                             ("检查当前项目状态", "dsh")):
+            _r = post("/api/agent/route", {"text": _text})
+            routes[_text] = {"mode": _r.get("mode"), "source": _r.get("route_source")}
+            result.setdefault("route_ok", True)
+            result["route_ok"] = bool(result.get("route_ok")
+                                      and _r.get("mode") == _want)
+        result["routes"] = routes
         start = post("/api/agent/local/chat/async", {
             "local_session_id": sid,
             "text": "请读取 dgtf_memory/local_sa_e2e.txt 并只回复文件内容。",
@@ -55,7 +64,8 @@ def main():
         result["binding_mode"] = "dedicated"
         result["ok"] = (result.get("status") == "done"
                         and MARKER in result["final"]
-                        and len(result["steps"]) > 0)
+                        and len(result["steps"]) > 0
+                        and bool(result.get("route_ok")))
     except Exception as exc:  # noqa: BLE001
         result["error"] = str(exc)[:300]
     finally:
