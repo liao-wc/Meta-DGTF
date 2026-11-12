@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.32"
+APP_VERSION = "2.11.33"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -2992,8 +2992,11 @@ def _dsh_health_probe_once():
         out["state"] = "down"
         return out
     _ok, _ms, _err = False, 0, ""
+    # DSH 单进程同时承载 GUI / App 探针 / 执行会话，负载下 RPC 实测可达 3~5s；
+    # 固定 3s 超时会把「忙」误判为「不可用」，因此按次递增超时。
+    _timeouts = (3.0, 6.0, 10.0)
     for _attempt in range(3):
-        _ok, _ms, _err = _dsh_probe_rpc_detail(base, timeout=3.0)
+        _ok, _ms, _err = _dsh_probe_rpc_detail(base, timeout=_timeouts[_attempt])
         if _ok:
             break
         if _attempt < 2:
@@ -4603,13 +4606,13 @@ def _super_agent_app_action(task):
     return None
 
 
-def _super_agent_v2_worker(run_id: str, text: str):
+def _super_agent_v2_worker(run_id: str, text: str, v2_mode: str = "auto"):
     import time as _t
     t0 = _t.time()
     actions = []
     try:
         from agent_console import v2main_run as _v2
-        out = _v2(text, "auto") or {}
+        out = _v2(text, str(v2_mode or "auto")) or {}
         ok = bool(out.get("ok"))
         final = str(out.get("answer") or out.get("error") or "")
         actions = [{"type": "lane", "name": str(x)} for x in (out.get("lanes") or [])]
@@ -4706,13 +4709,17 @@ def _super_agent_unified_run(payload: dict) -> dict:
         "并行", "多步", "复杂", "全面", "调研", "架构", "分阶段",
         "多个", "同时", "团队", "接管")))
     if mode == "v2":
+        # 简单工作区任务走 workspace 链；复杂总结/分析任务走完整 V2 LLM 链。
+        _v2_mode = "llm" if (len(text) > 50 or any(k in text for k in (
+            "总结", "分析", "方案", "建议", "结论", "评估", "规划",
+            "对比", "设计", "实现"))) else "auto"
         run.update({"kind": "v2", "status": "running", "final": "",
-                    "v2": {}})
+                    "v2": {}, "v2_mode": _v2_mode})
         _unified_control_save({"latest": run})
         try:
             import threading as _th
             _th.Thread(target=_super_agent_v2_worker,
-                       args=(str(run.get("id") or ""), text),
+                       args=(str(run.get("id") or ""), text, _v2_mode),
                        daemon=True, name="sa-v2").start()
         except Exception as exc:  # noqa: BLE001
             run.update({"status": "error",
@@ -4951,7 +4958,8 @@ def _super_agent_unified_recover(payload: dict = None) -> dict:
             import threading as _th
             _th.Thread(target=_super_agent_v2_worker,
                        args=(str(latest.get("id") or ""),
-                             str(latest.get("task") or "")),
+                             str(latest.get("task") or ""),
+                             str(latest.get("v2_mode") or "auto")),
                        daemon=True, name="sa-v2-retry").start()
         except Exception as exc:  # noqa: BLE001
             latest["status"] = "error"

@@ -32,8 +32,10 @@ def main():
         "dgtf_app/README.md": [("V" + old, "V" + new)],
         "PROJECT_LAYOUT.md": [("App：" + old, "App：" + new)],
         "dgtf_engine/dgtf_v2/NAMING.md": [
-            ("__regex__", r"App\s*\|\s*2\.0\.\d+", "App | " + new),
-            ("__regex__", r"app-V2\.0\.\d+", "app-V" + new)],
+            ("__regex__", r"App\s*\|\s*\d+\.\d+\.\d+", "App | " + new),
+            ("__regex__", r"app-V\d+\.\d+\.\d+", "app-V" + new),
+            ("__regex__", r"docs/releases/app-V\d+\.\d+\.\d+\.md",
+             "docs/releases/app-V" + new + ".md")],
         "docs/index.html": [("__regex__", r"V\d+\.\d+\.\d+ \(App\)", "V" + new + " (App)")],
     }.items():
         p = ROOT / rel

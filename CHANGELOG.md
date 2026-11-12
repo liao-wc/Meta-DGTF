@@ -1,3 +1,12 @@
+【App 2.11.33（2026-11-13，PATCH · 验收单飞锁 + DSH 探针递增超时）】
+【主题】验收并发互斥、DSH 忙时误判与自愈缓存陈旧修复。
+【修改】
+  - 新增 scripts/_acceptance_gate.py：验收单飞锁 + App 稳定门（busy 输出 skipped，退出码 3）；
+  - 全量验收与隔离矩阵接入门控，避免并发套件互相改写统一控制状态；
+  - 统一自愈深探被占用时退避重试并强制刷新组件健康缓存；
+  - DSH RPC 探针超时由固定 3s 改为递增 (3s, 6s, 10s)，负载下不再误判 not_dsh。
+【验证】隔离矩阵 10/10 PASS（health/dsh_health/components/four_loop/goal_binding/app_action_map/local_simple/local_complex/heal/recovery）。
+
 【App 2.11.32（2026-11-12，PATCH · 统一Super Agent恢复）】
 【主题】目标归属 + 显式恢复 + DSH/自愈重试。
 【修改】独立执行会话不再收到目标恢复指令；恢复可指定运行记录并等待收尾；DSH 健康与自愈增加重试。
