@@ -2831,9 +2831,14 @@ async function loadDgtfAgentTrace(sidArg) {
   const msg = $('#dgtf-agent-config-msg');
   if (!sid) { if (msg) msg.textContent = '请先选择一个历史会话'; return; }
   try {
+    let _hist = [];
+    try {
+      const _dh = await api('/api/agent/sessions/' + encodeURIComponent(sid));
+      _hist = (_dh && _dh.history) || [];
+    } catch (_) {}
     const d = await api('/api/agent/sessions/' + encodeURIComponent(sid) + '/trace');
     const events = (d && d.events) || [];
-    if (!events.length) {
+    if (!events.length && !_hist.length) {
       if (msg) msg.textContent = '该会话暂无运行过程';
       const mm = $('#rl-meta'); if (mm) mm.textContent = '历史会话 · 暂无运行过程';
       return;
@@ -2856,6 +2861,30 @@ async function loadDgtfAgentTrace(sidArg) {
     const q = $('#rl-question'); if (q) q.textContent = _stitle;
     const meta = $('#rl-meta'); if (meta) meta.textContent = 'Super Agent · 历史运行过程';
     const bd = $('#rl-badge'); if (bd) { bd.className = 'badge done'; bd.textContent = '历史'; }
+    if (_hist.length) {
+      const _rows = _hist.slice(-12);
+      body.innerHTML = _rows.map(function (h) {
+        const _task = String((h && h.task) || '');
+        const _final = String((h && h.final) || '');
+        const _steps = (h && Array.isArray(h.steps)) ? h.steps : [];
+        let _stepsHtml = '';
+        if (_steps.length) {
+          _stepsHtml = '<details class="rl-fold"><summary>执行步骤 · '
+            + _steps.length + '</summary><div class="rl-fold-body">'
+            + _steps.map(function (s) {
+                return '<div class="rl-line"><span class="rl-txt">'
+                  + esc(s.type === 'tool' ? ('工具：' + (s.name || '?'))
+                      : ('结果：' + (s.ok ? '成功' : '失败'))) + '</span></div>';
+              }).join('') + '</div></details>';
+        }
+        return '<div class="rl-lane rl-boot"><div class="rl-lane-head">Super Agent · 历史会话</div>'
+          + '<div class="rl-line"><span class="rl-lab">用户</span><span class="rl-txt">' + esc(_task) + '</span></div>'
+          + (_final ? ('<div class="sa-main-reply"><div class="sa-main-body">' + esc(_final) + '</div></div>') : '')
+          + _stepsHtml + '</div>';
+      }).join('');
+      if (msg) msg.textContent = '已载入本地会话历史：' + _rows.length + ' 条';
+      return;
+    }
     body.innerHTML = '<div class="rl-lane rl-boot"><div class="rl-lane-head">Super Agent · 历史运行</div><div id="auto-events"></div></div>';
     const evbox = document.getElementById('auto-events');
     const st = {tools: 0, tokens: 0, calls: 0, final: '', status: 'done', done: true, error: '', sessionId: sid, runId: ''};
