@@ -5213,6 +5213,29 @@ async function startUnifiedSaChat(question) {
   const sid = String(dgtfAgentSession || localStorage.getItem('dgtf_agent_session') || '')
     || ('local-' + Date.now().toString(36));
   question = String(question || '').trim();
+  let _unifiedDshSid = "";
+  let _unifiedStreamTimer = null;
+  try {
+    const _b = await api('/api/agent/local/bind', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({local_session_id: sid}),
+      timeout_ms: 30000
+    });
+    if (_b && _b.ok) {
+      _unifiedDshSid = String(_b.dsh_session_id || '');
+      if (_b.local_session_id) sid = String(_b.local_session_id);
+    }
+  } catch (_) {}
+  if (_unifiedDshSid) {
+    _unifiedStreamTimer = setInterval(async function () {
+      try {
+        const _sr = await api('/api/dsh/current/stream?sid='
+          + encodeURIComponent(_unifiedDshSid));
+        if (_sr && _sr.ok) _dshRenderPartial(_sr.stream || {});
+      } catch (_) {}
+    }, 500);
+  }
   try {
     const _body = JSON.stringify({local_session_id: sid, text: question});
     const r = await api('/api/agent/local/chat', {
@@ -5249,6 +5272,9 @@ async function startUnifiedSaChat(question) {
     const bd = $('#rl-badge');
     if (bd) { bd.className = 'badge bad'; bd.textContent = '失败'; }
   } finally {
+    if (_unifiedStreamTimer) clearInterval(_unifiedStreamTimer);
+    const _pn = document.getElementById('dsh-partial');
+    if (_pn) _pn.remove();
     setRunBtn('send');
   }
 }
