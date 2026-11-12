@@ -3741,6 +3741,72 @@ def _dsh_session_messages(sid: str, limit: int = 80) -> dict:
             "running": bool(cur.get("running")), "messages": msgs[-limit:]}
 
 
+def _agent_local_chat(payload: dict) -> dict:
+    """Unified local Super Agent conversation -> bound DSH execution session."""
+    import secrets as _sec
+    import time as _time
+    from agent_console import load_session as _load_local
+    from agent_console import save_session as _save_local
+    from dgtf_app import session_bridge as _bridge
+    data = payload or {}
+    text = str(data.get("text") or "").strip()
+    if not text:
+        return {"ok": False, "error": "text_required"}
+    local_sid = str(data.get("local_session_id") or "").strip()
+    if not local_sid:
+        local_sid = "local-" + _sec.token_hex(8)
+    hist = _load_local(local_sid)
+    bind = _bridge.get(local_sid)
+    dsh_sid = str((bind or {}).get("dsh_session_id") or "")
+    if not dsh_sid:
+        root = Path(__file__).resolve().parent.parent
+        created = _dsh_current_rpc(
+            "session/create",
+            {"request": _dsh_session_create_request(str(root))[0]})
+        dsh_sid = str(created.get("sessionId") or "")
+        if not dsh_sid:
+            raise RuntimeError("dsh_session_create_failed")
+        _bridge.bind(local_sid, dsh_sid, "dedicated")
+    before = 0
+    try:
+        pre = _dsh_session_messages(dsh_sid, 100)
+        for m in (pre.get("messages") or []):
+            if (str(m.get("role")) == "assistant"
+                    and int(m.get("seq") or 0) > before):
+                before = int(m.get("seq") or 0)
+    except Exception:
+        pass
+    req = {"requestId": "dgtf-local-" + _sec.token_hex(10),
+           "sessionId": dsh_sid, "mode": "queue",
+           "content": [{"type": "text", "text": text}],
+           "clientTimeZone": "Asia/Shanghai"}
+    _dsh_current_rpc("session/prompt", {"request": req})
+    final = ""
+    last = 0
+    deadline = _time.time() + 120
+    while _time.time() < deadline:
+        _time.sleep(2.0)
+        msg = _dsh_session_messages(dsh_sid, 100)
+        for m in (msg.get("messages") or []):
+            seq = int(m.get("seq") or 0)
+            if (str(m.get("role")) == "assistant" and seq > before
+                    and str(m.get("text") or "").strip()):
+                if seq >= last:
+                    last = seq
+                    final = str(m.get("text") or "").strip()
+        if final and not bool(msg.get("running")):
+            break
+    if not final:
+        raise RuntimeError("dsh_reply_timeout")
+    hist.append({"task": text, "final": final, "ts": _time.time(),
+                 "session_id": local_sid, "executor": "dsh",
+                 "dsh_session_id": dsh_sid})
+    _save_local(local_sid, hist)
+    _bridge.update_seq(local_sid, last)
+    return {"ok": True, "local_session_id": local_sid,
+            "dsh_session_id": dsh_sid, "reply": final,
+            "reply_seq": last}
+
 _DSH_GUARD_LOCK = None
 _DSH_GUARD_THREAD = None
 _DSH_GUARD_STOP = None
@@ -13732,6 +13798,14 @@ class Handler(BaseHTTPRequestHandler):
         global _LAST_CANCEL_TS
         u = urlparse(self.path)
         p = u.path
+        if p == "/api/agent/local/chat":
+            if not self._guard():
+                return
+            try:
+                return self._json(_agent_local_chat(self._read_json() or {}))
+            except Exception as _exc_local:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_local)}, 502)
         if p == "/api/dsh/restart":
             # 用户手势重启 DSH。安全闸：GUI 已在跑就绝不重启（沿用
             # _ensure_dsh_web_base 的铁律 —— 多实例会抢端口）；这里只负责把
