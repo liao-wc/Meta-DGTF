@@ -2830,6 +2830,8 @@ async function loadDgtfAgentTrace(sidArg) {
   const sid = String(sidArg || (sel && sel.value) || dgtfAgentSession || '');
   const msg = $('#dgtf-agent-config-msg');
   if (!sid) { if (msg) msg.textContent = '请先选择一个历史会话'; return; }
+  dgtfAgentSession = sid;
+  try { localStorage.setItem('dgtf_agent_session', sid); } catch (_) {}
   try {
     let _hist = [];
     try {
@@ -2877,11 +2879,20 @@ async function loadDgtfAgentTrace(sidArg) {
                       : ('结果：' + (s.ok ? '成功' : '失败'))) + '</span></div>';
               }).join('') + '</div></details>';
         }
+        const _st = String((h && h.status) || '');
+        const _retry = (_st === 'interrupted' || _st === 'error' || _st === 'timeout')
+          ? ('<div class="rl-line"><button class="ghost sa-hist-retry" data-task="'
+             + esc(encodeURIComponent(_task)) + '">重试</button></div>') : '';
         return '<div class="rl-lane rl-boot"><div class="rl-lane-head">Super Agent · 历史会话</div>'
           + '<div class="rl-line"><span class="rl-lab">用户</span><span class="rl-txt">' + esc(_task) + '</span></div>'
           + (_final ? ('<div class="sa-main-reply"><div class="sa-main-body">' + esc(_final) + '</div></div>') : '')
-          + _stepsHtml + '</div>';
+          + _stepsHtml + _retry + '</div>';
       }).join('');
+      document.querySelectorAll('.sa-hist-retry').forEach(function (b) {
+        b.addEventListener('click', function () {
+          try { startUnifiedSaChat(decodeURIComponent(b.dataset.task || '')); } catch (_) {}
+        });
+      });
       if (msg) msg.textContent = '已载入本地会话历史：' + _rows.length + ' 条';
       return;
     }
@@ -5374,9 +5385,14 @@ async function startUnifiedSaChat(question) {
     }
   } catch (e) {
     show('<div class="rl-lane rl-boot"><div class="rl-lane-head">本地 Super Agent · DSH 执行失败</div>'
-      + '<div class="rl-line"><span class="rl-txt">' + esc(e.message || String(e)) + '</span></div></div>');
+      + '<div class="rl-line"><span class="rl-txt">' + esc(e.message || String(e)) + '</span></div>'
+      + '<div class="rl-line"><button id="sa-unified-retry" class="ghost">重试</button></div></div>');
     const bd = $('#rl-badge');
     if (bd) { bd.className = 'badge bad'; bd.textContent = '失败'; }
+    const _rb = document.getElementById('sa-unified-retry');
+    if (_rb) _rb.addEventListener('click', function () {
+      startUnifiedSaChat(question);
+    });
   } finally {
     if (_unifiedStreamTimer) clearInterval(_unifiedStreamTimer);
     const _pn = document.getElementById('dsh-partial');
