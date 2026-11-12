@@ -39,6 +39,19 @@ runs/super_agent_acceptance/20261113_000107/report.json
 | recovery | FAIL（needs_recovery_before=null） | PASS（目标归属修复后） |
 | 并发验收 | 多套件互相干扰、App 重启竞态 | 单飞锁 + 稳定门 |
 
+## 提交
+
+```text
+ff4d709 fix(agent): App 2.11.33 验收单飞锁与 DSH 探针递增超时
+```
+
+提交内容：scripts/_acceptance_gate.py、全量验收/矩阵门控、server.py 自愈与探针修复、
+app_release NAMING 正则、恢复 _w6_analyze.py/_run_v1230_w6.py（audit70 F4 消费者）、
+版本与快照文档同步（App 2.11.33 / 引擎 V2.4.1）。
+
+提交后复核：App health ok（2.11.33，commit ff4d709）、DSH rpc 802ms ok、
+app_version_check ok、fast_gate 31/31 PASS。
+
 ## 剩余项
 
 1. 全量验收套件（10 套）在稳定窗口再跑一遍，确认无回归。
