@@ -14658,48 +14658,81 @@ if (document.readyState === "loading") {
 } else {
   initClosedLoop();
 }
-/* ── Super Agent 统一输出实时显示 ───────────────────────── */
+/* ── Super Agent 调度台实时显示 ───────────────────────── */
 let _saUnifiedKey = "";
+function _saRenderChildren(children, sources, pending) {
+  const grid = document.getElementById("sa-child-grid");
+  if (!grid) return;
+  grid.textContent = "";
+  const done = new Set((sources || []).map(function (x) {
+    return String((x && x.session) || "");
+  }).filter(Boolean));
+  const rows = (children && children.length) ? children : [];
+  if (!rows.length) {
+    const s = document.createElement("span");
+    s.className = "sa-child muted"; s.textContent = "无已登记子会话";
+    grid.appendChild(s); return;
+  }
+  rows.forEach(function (c) {
+    const name = String((c && (c.name || c.session_id)) || "");
+    const el = document.createElement("span");
+    el.className = "sa-child";
+    const dot = document.createElement("span");
+    dot.className = "sa-child-dot";
+    el.appendChild(dot);
+    let label = "空闲";
+    if (pending > 0) { el.classList.add("running"); label = "执行中"; }
+    else if (done.has(name)) { el.classList.add("done"); label = "完成"; }
+    el.appendChild(document.createTextNode(name + " · " + label));
+    grid.appendChild(el);
+  });
+}
 async function pollSuperAgentUnified() {
   const txt = document.getElementById("super-agent-unified-text");
   const src = document.getElementById("super-agent-unified-sources");
+  const chip = document.getElementById("sa-state-chip");
+  const meta = document.getElementById("sa-console-meta");
   if (!txt) return;
   try {
-    const d = await api("/api/agent/closed_loop/latest");
-    const e = (d && d.evidence) || {};
+    const d = await api("/api/agent/closed_loop/state");
+    const st = (d && d.state) || "idle";
+    const pending = Number((d && d.pending) || 0);
+    const e = (d && d.latest) || {};
     const u = e.super_agent_unified || {};
     let ans = String(u.unified_answer || e.final_answer
       || (e.engine || {}).answer || "").trim();
-    let pending = 0;
     let qAns = "";
     let qId = "";
-    try {
-      const q = await api("/api/agent/closed_loop/queue");
-      pending = Number((q && q.pending) || 0);
-      const rows = (q && q.rows) || [];
-      for (let i = rows.length - 1; i >= 0; i--) {
-        const row = rows[i] || {};
-        if (row.status === "done" && row.answer
-            && String(row.answer).indexOf("Super Agent 统一输出") === 0) {
-          qAns = String(row.answer);
-          qId = String(row.id || "");
-          break;
-        }
+    const qrows = (d && d.queue) || [];
+    for (let i = qrows.length - 1; i >= 0; i--) {
+      const row = qrows[i] || {};
+      if (row.status === "done" && row.answer
+          && String(row.answer).indexOf("Super Agent 统一输出") === 0) {
+        qAns = String(row.answer); qId = String(row.id || ""); break;
       }
-    } catch (_) {}
+    }
     if (qAns) ans = qAns;
+    if (chip) {
+      chip.className = "sa-chip " + st;
+      chip.textContent = st === "running" ? "运行中" : (st === "done" ? "已完成" : "空闲");
+    }
+    if (meta) {
+      const base = String(((d && d.dsh) || {}).base || "");
+      meta.textContent = (base ? base.replace(/^https?:\/\//, "") : "DSH —")
+        + " · 队列 " + pending + " · " + (e.run_id ? String(e.run_id).slice(0, 22) : "无记录");
+    }
+    _saRenderChildren((d && d.children) || [], u.sources || [], pending);
     const srcNames = ((u.sources || []).map(function (x) { return x.session; })
       .filter(Boolean).join(" / ")) || ((e.dsh || {}).session_label || "");
-    const key = String(e.run_id || "") + "|" + ans + "|" + pending + "|" + qId;
+    const key = String(e.run_id || "") + "|" + ans + "|" + pending + "|" + qId + "|" + st;
     if (key === _saUnifiedKey) return;
     _saUnifiedKey = key;
-    txt.textContent = (pending ? "【子会话执行中：" + pending + " 个任务】\n" : "")
-      + (ans || "暂无统一输出");
+    txt.textContent = ans || "暂无统一输出";
     src.textContent = (qId ? "queue=" + qId : (e.run_id ? "run=" + e.run_id : "—"))
       + (srcNames ? " · 来源：" + srcNames : "")
       + " · " + String((e.dsh || {}).mode || "");
   } catch (e) {
-    txt.textContent = "统一输出读取失败：" + String(e.message || e).slice(0, 120);
+    txt.textContent = "调度台读取失败：" + String(e.message || e).slice(0, 120);
   }
 }
 function initSuperAgentUnified() {

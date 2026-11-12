@@ -1,3 +1,14 @@
+【App 2.11.31（2026-11-12，MINOR · Super Agent 调度台）· 引擎 V2.4.1】
+【主题】把 Super Agent 的服务状态机、子会话并行状态和统一输出做成可视化调度台。
+【改动】
+  - Agent 面板新增调度台卡片与状态芯片；
+  - 子1/子2/子3 状态网格：空闲/执行中/完成；
+  - 统一输出左对齐突出展示；
+  - 元信息显示 DSH 地址、队列数、run_id、来源、执行模式；
+  - 新增 /api/agent/closed_loop/state 实时状态快照；
+  - 每 1.5 秒刷新。
+【验证】app_version_check PASS；app_full_check PASS；file_integrity_check bad=0。
+
 【App 2.11.30（2026-11-12，MINOR · 本地 Super Agent 统一输出 + 子会话重试）· 引擎 V2.4.1】
 【主题】所有子会话结果统一由本地 Super Agent 输出；子会话超时自动重试并恢复主会话。
 【改动】

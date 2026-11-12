@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.30"
+APP_VERSION = "2.11.31"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -11743,6 +11743,35 @@ class Handler(BaseHTTPRequestHandler):
                 _req = _q_dsh(_task)
                 _closed_loop_queue_ensure()
                 return self._json({"ok": True, "request": _req})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/closed_loop/state":
+            try:
+                _rows = _closed_loop_queue_read()
+                _pending = [r for r in _rows
+                            if str(r.get("status") or "") in
+                            ("pending", "submitting")]
+                _latest = {}
+                _lp = Path(__file__).resolve().parent.parent / "dgtf_memory" / "closed_loop" / "latest.json"
+                if _lp.is_file():
+                    _latest = json.loads(_lp.read_text(encoding="utf-8"))
+                _ast = {}
+                try:
+                    _ast = _app_state_view()
+                except Exception:
+                    _ast = {}
+                return self._json({
+                    "ok": True,
+                    "state": "running" if _pending else (
+                        "done" if _latest.get("acceptance") else "idle"),
+                    "pending": len(_pending),
+                    "queue": _rows[-20:],
+                    "latest": _latest,
+                    "children": (_ast.get("state") or {}).get("children") or [],
+                    "current_session_id": (_ast.get("state") or {}).get("current_session_id") or "",
+                    "main_session_id": (_ast.get("state") or {}).get("main_session_id") or "",
+                    "dsh": _dsh_health_snapshot(),
+                })
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/closed_loop/latest":

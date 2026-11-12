@@ -2912,3 +2912,26 @@ html[data-theme="dark"] #runlog-body .sa-bubble{color:#1D4ED8 !important}
 .dsh-health-banner.dsh-bad{border-color:rgba(255,120,120,.45);color:#ff8a8a}
 .dsh-health-banner button{font-size:10.5px;padding:1px 6px}
 .dsh-health-banner button[disabled]{opacity:.45;cursor:default}
+/* ── Super Agent 调度台（2.11.31 UI） ───────────────────── */
+.sa-console{margin:8px 0;padding:10px 12px;border:1px solid var(--hair);border-radius:10px;
+  background:linear-gradient(180deg,rgba(120,160,255,.06),rgba(120,160,255,.015));
+  display:flex;flex-direction:column;gap:8px}
+.sa-console-head{display:flex;align-items:center;gap:8px;min-width:0}
+.sa-console-title{font-size:12.5px;font-weight:650;color:var(--t1)}
+.sa-chip{font-size:10.5px;padding:2px 9px;border-radius:999px;border:1px solid var(--hair);color:var(--t2)}
+.sa-chip.running{color:#8fc0ff;border-color:rgba(110,160,255,.45);background:rgba(80,130,255,.10)}
+.sa-chip.done{color:#7fe0a6;border-color:rgba(90,210,140,.40);background:rgba(80,200,130,.08)}
+.sa-chip.idle{opacity:.8}
+.sa-console-meta{margin-left:auto;font-size:10.5px;color:var(--t2);overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap;max-width:58%}
+.sa-child-grid{display:flex;gap:6px;flex-wrap:wrap}
+.sa-child{display:inline-flex;align-items:center;gap:6px;font-size:11px;padding:3px 9px;
+  border:1px solid var(--hair);border-radius:6px;color:var(--t2);background:rgba(255,255,255,.02)}
+.sa-child-dot{width:6px;height:6px;border-radius:50%;background:var(--t3);flex:0 0 auto}
+.sa-child.done .sa-child-dot{background:#65d894}
+.sa-child.running .sa-child-dot{background:#74adff}
+.sa-unified-label{font-size:10.5px;color:var(--t2);letter-spacing:.08em}
+.sa-unified-text{font-size:12.5px;line-height:1.65;color:var(--t1);white-space:pre-wrap;
+  border-left:2px solid rgba(120,160,255,.55);padding:2px 0 2px 10px}
+.sa-console-foot{font-size:10.5px;color:var(--t2);border-top:1px solid var(--hair);
+  padding-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

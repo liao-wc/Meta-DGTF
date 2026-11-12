@@ -1,7 +1,7 @@
 {
  "ok": true,
  "app": "https://127.0.0.1:8765",
- "ts": 1794476321.004412,
+ "ts": 1794477548.6645796,
  "n": 57,
  "fails": [],
  "warnings": [
@@ -16,67 +16,67 @@
   {
    "name": "GET /api/health",
    "ok": true,
-   "detail": "code=200 1055ms"
+   "detail": "code=200 1770ms"
   },
   {
    "name": "GET /api/config",
    "ok": true,
-   "detail": "code=200 712ms"
+   "detail": "code=200 614ms"
   },
   {
    "name": "GET /api/dashboard",
    "ok": true,
-   "detail": "code=200 1868ms"
+   "detail": "code=200 1467ms"
   },
   {
    "name": "GET /api/tasks",
    "ok": true,
-   "detail": "code=200 18ms"
+   "detail": "code=200 5ms"
   },
   {
    "name": "GET /api/agent/knowledge",
    "ok": true,
-   "detail": "code=200 26ms"
+   "detail": "code=200 22ms"
   },
   {
    "name": "GET /api/agent/hot-topics",
    "ok": true,
-   "detail": "code=200 19ms"
+   "detail": "code=200 32ms"
   },
   {
    "name": "GET /api/status/activity",
    "ok": true,
-   "detail": "code=200 15ms"
+   "detail": "code=200 28ms"
   },
   {
    "name": "GET /api/status/sidebar",
    "ok": true,
-   "detail": "code=200 308ms"
+   "detail": "code=200 16ms"
   },
   {
    "name": "GET /api/schedule/v2",
    "ok": true,
-   "detail": "code=200 208ms"
+   "detail": "code=200 264ms"
   },
   {
    "name": "GET /api/schedule/v2/online",
    "ok": true,
-   "detail": "code=200 40ms"
+   "detail": "code=200 56ms"
   },
   {
    "name": "GET /api/schedule/v2/pareto",
    "ok": true,
-   "detail": "code=200 169ms"
+   "detail": "code=200 281ms"
   },
   {
    "name": "GET /api/schedule/policy",
    "ok": true,
-   "detail": "code=200 6ms"
+   "detail": "code=200 25ms"
   },
   {
    "name": "GET /api/dsh/guard",
    "ok": true,
-   "detail": "code=200 285ms"
+   "detail": "code=200 495ms"
   },
   {
    "name": "GET /api/dsh/proposals",
@@ -86,12 +86,12 @@
   {
    "name": "GET /api/dsh/health",
    "ok": true,
-   "detail": "code=200 5ms"
+   "detail": "code=200 29ms"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.11.30-super-unified1"
+   "detail": "2.11.31-ui-console2"
   },
   {
    "name": "GET /static/index.html",
@@ -266,17 +266,17 @@
   {
    "name": "关键文件完整性",
    "ok": true,
-   "detail": "atic/style.css\",\n   \"ok\": true,\n   \"size\": 176642,\n   \"error\": \"\",\n   \"sha256\": \"4bc5bdbb9a11744536eccfc16c440919ada6c53405bb9e11d789fa29af1a002f\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 66150,\n   \"error\": \"\",\n   \"sha256\": \"25f091837fef01da5bddac361d3f623a80610d23"
+   "detail": "atic/style.css\",\n   \"ok\": true,\n   \"size\": 178433,\n   \"error\": \"\",\n   \"sha256\": \"600d4bd695666d193986d43d1f9799b1646d0a02cac2b445272ed030bb55cca1\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 66471,\n   \"error\": \"\",\n   \"sha256\": \"8f2a240da4163f0935ed6e65c2fa6f13c81dae1e"
   },
   {
    "name": "App 版本一致性",
    "ok": true,
-   "detail": "ok\": true,\n   \"detail\": \"['2.11.30-super-unified1']\"\n  },\n  {\n   \"name\": \"根 README 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.11.30\"\n  },\n  {\n   \"name\": \"App README 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.11.30\"\n  },\n  {\n   \"name\": \"PROJECT_LAYOUT 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.11.30\"\n  },\n  {\n   \"n"
+   "detail": "  \"ok\": true,\n   \"detail\": \"['2.11.31-ui-console2']\"\n  },\n  {\n   \"name\": \"根 README 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.11.31\"\n  },\n  {\n   \"name\": \"App README 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.11.31\"\n  },\n  {\n   \"name\": \"PROJECT_LAYOUT 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.11.31\"\n  },\n  {\n   \"n"
   },
   {
    "name": "UI 自动化回归",
    "ok": true,
-   "detail": "恢复当前会话或首屏\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 模式可开启\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 模式可关闭\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 配置面板可打开\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"读数台可打开\",\n   \"ok\": true,\n   \"detail\": \"dash"
+   "detail": "始恢复当前会话或首屏\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 模式可开启\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 模式可关闭\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 配置面板可打开\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"读数台可打开\",\n   \"ok\": true,\n   \"detail\": \"das"
   },
   {
    "name": "_app_err_8765.log 无 Traceback",

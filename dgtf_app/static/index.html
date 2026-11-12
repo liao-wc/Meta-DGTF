@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.30-super-unified1">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.30-super-unified1">
-<link rel="stylesheet" href="/static/style.css?v=2.11.30-super-unified1">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.31-ui-console2">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.31-ui-console2">
+<link rel="stylesheet" href="/static/style.css?v=2.11.31-ui-console2">
 </head>
 <body class="stage-empty">
-<script src="/static/theme-boot.js?v=2.11.30-super-unified1"></script>
+<script src="/static/theme-boot.js?v=2.11.31-ui-console2"></script>
 <div id="app-live-status" style="position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:9999;font-size:11px;color:var(--t3);background:rgba(20,20,24,.72);border:1px solid rgba(255,255,255,.08);border-radius:0 0 999px 999px;padding:4px 12px;pointer-events:none;white-space:nowrap">Super Agent 状态：载入中…</div>
 
 <!-- 左上角三个按钮：抽屉（面板）/ 搜索对话产物 / 开启新对话
@@ -365,12 +365,19 @@
         <div id="agent-action-log-list"><span class="muted">最近动作：暂无</span></div>
         <span class="agent-live-asof" id="agent-asof">更新于 —</span>
       </div>
-      <div class="agent-live" id="super-agent-unified-feed" role="status" aria-live="polite"
-           data-tip="所有子会话结果统一由 Super Agent 输出；每 1.5 秒实时刷新">
-        <span class="agent-live-dot" aria-hidden="true"></span>
-        <span class="agent-live-label">Super Agent 统一输出</span>
-        <div id="super-agent-unified-text" class="muted" style="white-space:pre-wrap">暂无统一输出</div>
-        <span class="agent-live-asof" id="super-agent-unified-sources">—</span>
+      <div class="sa-console" id="super-agent-unified-feed" role="status" aria-live="polite"
+           data-tip="Super Agent 服务状态机：子会话并行执行，结果统一输出；每 1.5 秒刷新">
+        <div class="sa-console-head">
+          <span class="sa-console-title">Super Agent 调度台</span>
+          <span class="sa-chip" id="sa-state-chip">空闲</span>
+          <span class="sa-console-meta" id="sa-console-meta">—</span>
+        </div>
+        <div class="sa-child-grid" id="sa-child-grid">
+          <span class="sa-child muted">等待子会话登记</span>
+        </div>
+        <div class="sa-unified-label">统一输出</div>
+        <div id="super-agent-unified-text" class="sa-unified-text">暂无统一输出</div>
+        <div class="sa-console-foot"><span id="super-agent-unified-sources">—</span></div>
       </div>
       <div class="searchbar tight dsh-agent-cfg hidden" id="dsh-config-box">
         <span class="muted">DSH 配置</span>
@@ -964,6 +971,6 @@
 
 
 
-<script src="/static/app.js?v=2.11.30-super-unified1"></script>
+<script src="/static/app.js?v=2.11.31-ui-console2"></script>
 </body>
 </html>
