@@ -286,10 +286,70 @@ def unify_super_agent(task, results):
     else:
         unified = ("Super Agent 统一输出：\n" + best
                    + "\n\n（汇总来源：" + " / ".join(sources) + "）")
+    governance = {"mode": "local-super-agent-unified-output",
+                  "backend": "dgtf_super_agent", "dsh_required": False,
+                  "model": "local", "source_count": len(rows)}
+    if rows:
+        try:
+            import os as _os
+            from .llm import OpenAICompatibleClient
+            _parts = []
+            for r in rows:
+                _parts.append("[%s] %s" % (r["session"], r["answer"][:2000]))
+            _prompt = ("你是本地 Super Agent。请把以下子会话结果统一成一份最终输出。\n"
+                       "只给出统一后的答案，不要解释过程。\n\n任务："
+                       + str(task or "")[:2000] + "\n\n子会话结果：\n"
+                       + "\n\n".join(_parts))
+            _client = OpenAICompatibleClient(
+                base_url=_os.getenv("DGTF_LLM_BASE_URL",
+                                    "http://127.0.0.1:8773/v1"),
+                model=_os.getenv("DGTF_LLM_MODEL", "local"),
+                api_key_env="LOCAL_LLM_API_KEY", timeout=45)
+            _msg = _client.chat([
+                {"role": "system",
+                 "content": "你是本地自主 Super Agent，只输出统一结论。"},
+                {"role": "user", "content": _prompt}],
+                temperature=0.1, max_tokens=500)
+            _text = str(getattr(_msg, "content", "") or "").strip()
+            _bad = (not _text or _text.startswith("{") or _text.startswith("[")
+                    or "suspicious_candidates" in _text or len(_text) < 2)
+            if not _bad:
+                unified = "Super Agent 统一输出：\n" + _text[:4000]
+                governance["llm_used"] = True
+            else:
+                governance["llm_used"] = False
+                governance["llm_rejected"] = _text[:120]
+        except Exception as _exc:  # noqa: BLE001
+            governance["llm_used"] = False
+            governance["llm_error"] = str(_exc)[:200]
     return {"unified_answer": unified, "sources": rows,
-            "source_count": len(rows),
-            "governance": {"mode": "super-agent-unified-output",
-                           "best_by": "longest_answer"}}
+            "source_count": len(rows), "governance": governance}
+
+
+
+
+TURN_ERRORS = EVIDENCE_DIR / "turn_errors.jsonl"
+
+
+def record_turn_error(task, error, stage="dsh", session="", retry=False):
+    """记录 DSH 回合级错误，供 Super Agent 重试/降级审计。"""
+    import json as _json
+    EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
+    rec = {"ts": time.time(), "task": str(task or "")[:500],
+           "error": str(error or "")[:1000], "stage": str(stage or ""),
+           "session": str(session or ""), "retry": bool(retry)}
+    with TURN_ERRORS.open("a", encoding="utf-8") as f:
+        f.write(_json.dumps(rec, ensure_ascii=False) + "\n")
+    try:
+        ev = json.loads(LATEST.read_text(encoding="utf-8"))
+        arr = ev.setdefault("turn_errors", [])
+        arr.append(rec)
+        ev["turn_errors"] = arr[-20:]
+        LATEST.write_text(json.dumps(ev, ensure_ascii=False, indent=1),
+                          encoding="utf-8")
+    except Exception:
+        pass
+    return rec
 
 
 def record_dsh_execution(task, command, output, exit_code=0, session_id="",

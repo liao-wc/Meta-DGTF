@@ -1,26 +1,26 @@
 {
  "ok": true,
- "run_id": "closed-20261112_170023-d58e42a7",
+ "run_id": "closed-20261112_172130-05cc3e46",
  "dsh": {
   "available": true,
   "selected": true,
   "executed": true,
-  "mode": "child-session",
-  "session_id": "session-6989c45e-f24e-4b1e-84cd-c9aadbe5a370",
-  "session_label": "子1",
-  "command": "app-queue -> child-session",
-  "output": "只读检查显示 App 运行正常（2.11.29 / Engine 2.4.1，健康接口 ok），Super Agent 守护进程在运行且无错误，自动巡检当前为关闭状态。DSH 守护已启用且线程运行中、GUI 端口可连接，本轮未修改任何文件。",
+  "mode": "multi-child-session",
+  "session_id": "session-6989c45e-f24e-4b1e-84cd-c9aadbe5a370,session-e6edab1b-6a57-45ad-90f8-3d86b2924b14,session-8f351cb1-e545-43a0-b905-8e592bbee228",
+  "session_label": "子1+子2+子3",
+  "command": "app-queue -> multi-child-session",
+  "output": "Super Agent 统一输出：\n重试完成。\n\n（汇总来源：子1 / 子2 / 子3）",
   "exit_code": 0,
   "note": "由当前 DSH 活跃会话执行只读工具动作；不是子会话调度。"
  },
- "final_answer": "工作区文件：\nCHANGELOG.md\nCODE_OF_CONDUCT.md\nCONTRIBUTING.md\nLICENSE\nNOTICE\nPROJECT_LAYOUT.md\nPROJECT_MAP.md\nREADME.md\nSECURITY.md\nTHIRD_PARTY_NOTICES.md\n_acc.err\n_acc.out\n_app_err_8765.log.1\n_app_out_8765.log.1\n_diag_chats_profile.py\n_diag_dsh_bisect.py\n_diag_dsh_restart_and_probe.py\n_diag_full.json\n_diag_profile_tree.txt\n_diag_r4850_sanity.py\n\n文件 检查项目当前状态 摘录：\n\n关键字检索：\n{'path': 'CHANGELOG.md', 'line': 2, 'text': '【主题】DSH 一挂，Super Agent 就完全不能用。这次把这条依赖拆成三层：'}\n{'path': 'CHANGELOG.md', 'line': 5, 'text': '  · Super Agent 的通道完全由一个前端布尔 `dsh_super_agent_takeover === true` 决定，'}\n{'path': 'CHANGELOG.md', 'line': 178, 'text': '【App 2.11.25（2026-11-12，PATCH · Super Agent 回落本地通道）】'}\n{'path': 'CHANGELOG.md', 'line': 180, 'text': '      session/create 与 session/prompt 全部失败；App 的 Super Agent 早已改成 DSH-first，'}\n{'path': 'CHANGELOG.md', 'line': 191, 'text': '【验证】界面实测：点 Super Agent → 发「回复两个字：可以」→ 最终答案「可以」。'}\n{'path': 'CHANGELOG.md', 'line': 211, 'text': '【App 2.11.18（2026-11-11，MINOR · Super Agent 会话/产物统一）】'}\n{'path': 'CHANGELOG.md', 'line': 264, 'text': '【改动】Super Agent概览卡片移到配置页第一张并自动加载。'}\n{'path': 'CHANGELOG.md', 'line': 380, 'text': '【改动】统一 Super Agent 输出到 DSH 会话；开始执行只切统一视图；思考/工具默认折叠、最终输出展开；修复渲染器重名；目标残留动作自动关闭；自动候选提案应用。'}\n{'path': 'CHANGELOG.md', 'line': 392, 'text': '【主题】画布回归暗色；Super Agent 输出复用旧 DSH Agent 整段会话视图；修复白底浅字。'}\n{'path': 'CHANGELOG.md', 'line': 396, 'text': '【App 2.10.72（2026-11-11，PATCH · Super Agent 融合 DSH 过程）】'}\n\n收束：共 5 个顶层文件。",
+ "final_answer": "Super Agent 统一输出：\n重试完成。\n\n（汇总来源：子1 / 子2 / 子3）",
  "acceptance": {
   "four_party": true,
   "engine": true,
   "app_evidence": true,
   "super_agent_learning": true,
   "dsh_executed": true,
-  "dsh_mode": "child-session"
+  "dsh_mode": "multi-child-session"
  },
- "checked_at": 1794474024.2211325
+ "checked_at": 1794475290.4580746
 }

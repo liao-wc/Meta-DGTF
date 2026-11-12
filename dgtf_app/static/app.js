@@ -14668,21 +14668,34 @@ async function pollSuperAgentUnified() {
     const d = await api("/api/agent/closed_loop/latest");
     const e = (d && d.evidence) || {};
     const u = e.super_agent_unified || {};
-    const ans = String(u.unified_answer || e.final_answer
+    let ans = String(u.unified_answer || e.final_answer
       || (e.engine || {}).answer || "").trim();
     let pending = 0;
+    let qAns = "";
+    let qId = "";
     try {
       const q = await api("/api/agent/closed_loop/queue");
       pending = Number((q && q.pending) || 0);
+      const rows = (q && q.rows) || [];
+      for (let i = rows.length - 1; i >= 0; i--) {
+        const row = rows[i] || {};
+        if (row.status === "done" && row.answer
+            && String(row.answer).indexOf("Super Agent 统一输出") === 0) {
+          qAns = String(row.answer);
+          qId = String(row.id || "");
+          break;
+        }
+      }
     } catch (_) {}
+    if (qAns) ans = qAns;
     const srcNames = ((u.sources || []).map(function (x) { return x.session; })
       .filter(Boolean).join(" / ")) || ((e.dsh || {}).session_label || "");
-    const key = String(e.run_id || "") + "|" + ans + "|" + pending;
+    const key = String(e.run_id || "") + "|" + ans + "|" + pending + "|" + qId;
     if (key === _saUnifiedKey) return;
     _saUnifiedKey = key;
     txt.textContent = (pending ? "【子会话执行中：" + pending + " 个任务】\n" : "")
       + (ans || "暂无统一输出");
-    src.textContent = (e.run_id ? "run=" + e.run_id : "—")
+    src.textContent = (qId ? "queue=" + qId : (e.run_id ? "run=" + e.run_id : "—"))
       + (srcNames ? " · 来源：" + srcNames : "")
       + " · " + String((e.dsh || {}).mode || "");
   } catch (e) {
