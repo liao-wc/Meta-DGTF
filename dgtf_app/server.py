@@ -7876,6 +7876,118 @@ def _sidebar_status_cached():
     return val
 
 
+
+
+_CLOSED_LOOP_QUEUE_LOCK = None
+_CLOSED_LOOP_QUEUE_THREAD = None
+
+
+def _closed_loop_queue_state_path():
+    return Path(__file__).resolve().parent.parent / "dgtf_memory" / "closed_loop" / "dsh_queue.json"
+
+
+def _closed_loop_queue_read():
+    try:
+        return json.loads(_closed_loop_queue_state_path().read_text(
+            encoding="utf-8"))
+    except Exception:
+        return []
+
+
+def _closed_loop_queue_write(rows):
+    p = _closed_loop_queue_state_path()
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(rows, ensure_ascii=False, indent=1),
+                 encoding="utf-8")
+
+
+def _closed_loop_queue_worker_loop():
+    import time as _t
+    while True:
+        rows = _closed_loop_queue_read()
+        pending = [r for r in rows if str(r.get("status") or "") == "pending"]
+        if not pending:
+            _t.sleep(2.0)
+            continue
+        req = pending[0]
+        req["status"] = "submitting"
+        _closed_loop_queue_write(rows)
+        try:
+            from dgtf_super_agent.src.closed_loop import (
+                run as _loop_run, record_dsh_execution as _loop_record)
+            from dgtf_super_agent.src import dsh_client as _dc
+            task = str(req.get("task") or "")
+            before = 0
+            try:
+                before = int(_dc._get("/api/dsh/current/messages?limit=1").get("as_of") or 0)
+            except Exception:
+                before = 0
+            started = _dc._post("/api/dsh/direct", {
+                "task": task[:8000], "mode": "queue"}, timeout=30)
+            if not started.get("ok"):
+                raise RuntimeError(str(started.get("error") or "dsh_submit_failed"))
+            answer = ""
+            deadline = _t.time() + 180
+            while _t.time() < deadline and not answer:
+                _t.sleep(1.0)
+                now = _dc._get("/api/dsh/current/messages?limit=200", timeout=30)
+                for m in (now.get("messages") or []):
+                    try:
+                        if int(m.get("seq") or 0) <= before:
+                            continue
+                    except Exception:
+                        continue
+                    if str(m.get("role") or "") == "assistant":
+                        txt = str(m.get("text") or "").strip()
+                        if txt:
+                            answer = txt
+            if not answer:
+                raise RuntimeError("dsh_queue_timeout")
+            sid = ""
+            try:
+                sid = str((_dc._get("/api/dsh/current/status", timeout=10) or {}).get("session_id") or "")
+            except Exception:
+                sid = ""
+            ev = _loop_record(task, "app-queue -> /api/dsh/direct",
+                             answer, 0, session_id=sid)
+            rows = _closed_loop_queue_read()
+            for x in rows:
+                if x.get("id") == req.get("id"):
+                    x["status"] = "done"
+                    x["answer"] = answer[:1000]
+            _closed_loop_queue_write(rows)
+            out = {"ok": True, "request": req, "run_id": ev.get("run_id"),
+                   "answer": answer, "dsh": ev.get("dsh"),
+                   "acceptance": ev.get("acceptance"), "checked_at": _t.time()}
+            (Path(__file__).resolve().parent.parent / "docs" / "closed_loop_dsh_queue_result.json").write_text(
+                json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+        except Exception as _exc:  # noqa: BLE001
+            rows = _closed_loop_queue_read()
+            for x in rows:
+                if x.get("id") == req.get("id"):
+                    x["status"] = "failed"
+                    x["error"] = str(_exc)[:500]
+            _closed_loop_queue_write(rows)
+        _t.sleep(1.0)
+
+
+def _closed_loop_queue_ensure():
+    global _CLOSED_LOOP_QUEUE_LOCK, _CLOSED_LOOP_QUEUE_THREAD
+    if _CLOSED_LOOP_QUEUE_THREAD is not None and _CLOSED_LOOP_QUEUE_THREAD.is_alive():
+        return True
+    import threading as _th
+    if _CLOSED_LOOP_QUEUE_LOCK is None:
+        _CLOSED_LOOP_QUEUE_LOCK = _th.Lock()
+    with _CLOSED_LOOP_QUEUE_LOCK:
+        if _CLOSED_LOOP_QUEUE_THREAD is not None and _CLOSED_LOOP_QUEUE_THREAD.is_alive():
+            return True
+        _CLOSED_LOOP_QUEUE_THREAD = _th.Thread(
+            target=_closed_loop_queue_worker_loop, daemon=True,
+            name="closed-loop-queue")
+        _CLOSED_LOOP_QUEUE_THREAD.start()
+    return True
+
+
 def _app_health():
     import importlib.util as _iu
     _proj = Path(__file__).resolve().parent.parent
@@ -11534,6 +11646,22 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": True, "skills": _agent_skills()})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/closed_loop/queue":
+            try:
+                _p = self._read_json() or {}
+                _task = str(_p.get("task") or "").strip()
+                if not _task:
+                    _rows = _closed_loop_queue_read()
+                    return self._json({"ok": True, "rows": _rows,
+                                       "pending": len([r for r in _rows
+                                                       if r.get("status") == "pending"])})
+                from dgtf_super_agent.src.closed_loop import (
+                    queue_dsh_execution as _q_dsh)
+                _req = _q_dsh(_task)
+                _closed_loop_queue_ensure()
+                return self._json({"ok": True, "request": _req})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/closed_loop/latest":
             try:
                 _p = Path(__file__).resolve().parent.parent / "dgtf_memory" / "closed_loop" / "latest.json"
@@ -13491,6 +13619,19 @@ class Handler(BaseHTTPRequestHandler):
                 _payload = self._read_json() or {}
                 return self._json(_v2main_run(_payload.get("task") or "",
                                                _payload.get("mode") or "auto"))
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/closed_loop/queue":
+            try:
+                _p = self._read_json() or {}
+                _task = str(_p.get("task") or "").strip()
+                if not _task:
+                    return self._json({"ok": False, "error": "task_required"}, 400)
+                from dgtf_super_agent.src.closed_loop import (
+                    queue_dsh_execution as _q_dsh)
+                _req = _q_dsh(_task)
+                _closed_loop_queue_ensure()
+                return self._json({"ok": True, "request": _req})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/closed_loop/run":
