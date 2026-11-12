@@ -3786,7 +3786,16 @@ def _agent_local_switch(payload: dict) -> dict:
     if not local_sid:
         local_sid = "local-" + _sec.token_hex(8)
     requested = str((payload or {}).get("dsh_session_id") or "").strip()
+    mode = str((payload or {}).get("mode") or "").strip()
     _bridge.unbind(local_sid)
+    if mode == "main":
+        main_sid = str(_dsh_current_session_id() or "")
+        if not main_sid:
+            raise RuntimeError("main_dsh_session_unavailable")
+        rec = _bridge.bind(local_sid, main_sid, "main")
+        return {"ok": True, "local_session_id": local_sid,
+                "dsh_session_id": main_sid, "binding": rec,
+                "created": False}
     if requested:
         rec = _bridge.bind(local_sid, requested, "existing")
         return {"ok": True, "local_session_id": local_sid,

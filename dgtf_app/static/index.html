@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.31-ui-console76">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.31-ui-console76">
-<link rel="stylesheet" href="/static/style.css?v=2.11.31-ui-console76">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.31-ui-console77">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.31-ui-console77">
+<link rel="stylesheet" href="/static/style.css?v=2.11.31-ui-console77">
 </head>
 <body class="stage-empty">
-<script src="/static/theme-boot.js?v=2.11.31-ui-console76"></script>
+<script src="/static/theme-boot.js?v=2.11.31-ui-console77"></script>
 <div id="app-live-status" style="position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:9999;font-size:11px;color:var(--t3);background:rgba(20,20,24,.72);border:1px solid rgba(255,255,255,.08);border-radius:0 0 999px 999px;padding:4px 12px;pointer-events:auto;cursor:pointer;white-space:nowrap">Super Agent 状态：载入中…</div>
 
 <!-- 左上角三个按钮：抽屉（面板）/ 搜索对话产物 / 开启新对话
@@ -542,6 +542,11 @@
             <button id="dgtf-agent-unbind-dsh" class="ghost" data-tip="解除本地会话与当前 DSH 执行会话的绑定">解绑 DSH</button>
             <button id="dgtf-agent-switch-dsh" class="ghost" data-tip="为本地会话新建一个 DSH 执行会话">切换执行会话</button>
             <button id="dgtf-agent-bind-existing" class="ghost" data-tip="绑定一个已有 DSH 会话作为执行后端">绑定现有会话</button>
+            <select id="dgtf-agent-exec-mode" class="pill" data-tip="选择本地会话的 DSH 执行隔离模式">
+              <option value="main">主会话执行</option>
+              <option value="dedicated">独立执行</option>
+            </select>
+            <button id="dgtf-agent-apply-mode" class="ghost">应用执行模式</button>
           </div>
           <div id="dgtf-agent-model-health" style="font-size:11px;color:var(--t3);margin-top:8px">本地模型状态：检查中…</div>
         </section>
@@ -1002,6 +1007,6 @@
 
 
 
-<script src="/static/app.js?v=2.11.31-ui-console76"></script>
+<script src="/static/app.js?v=2.11.31-ui-console77"></script>
 </body>
 </html>

@@ -3853,6 +3853,26 @@ function bindDgtfAgentSessions() {
       loadDgtfAgentSessions();
     } catch (e) { if (m) m.textContent = '绑定失败：' + e.message; }
   });
+  const am = $('#dgtf-agent-apply-mode');
+  if (am) am.addEventListener('click', async function () {
+    const _sid = dgtfAgentSession || (sel && sel.value) || '';
+    const m = $('#dgtf-agent-config-msg');
+    if (!_sid) { if (m) m.textContent = '请先选择本地会话'; return; }
+    const _modeEl = $('#dgtf-agent-exec-mode');
+    const _mode = _modeEl ? String(_modeEl.value || 'main') : 'main';
+    try {
+      const _payload = {local_session_id: _sid};
+      if (_mode === 'main') _payload.mode = 'main';
+      const r = await api('/api/agent/local/switch', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(_payload), timeout_ms: 60000});
+      if (m) m.textContent = r && r.ok
+        ? ('执行模式：' + (_mode === 'main' ? '主会话执行' : '独立执行')
+           + ' · ' + String(r.dsh_session_id || '').slice(0, 18))
+        : '执行模式切换失败';
+      loadDgtfAgentSessions();
+    } catch (e) { if (m) m.textContent = '执行模式切换失败：' + e.message; }
+  });
   const nb = $('#dgtf-agent-new-session');
   if (nb) nb.addEventListener('click', function () {
     dgtfAgentSession = '';
