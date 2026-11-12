@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.31-ui-console95">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.31-ui-console95">
-<link rel="stylesheet" href="/static/style.css?v=2.11.31-ui-console95">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.31-ui-console96">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.31-ui-console96">
+<link rel="stylesheet" href="/static/style.css?v=2.11.31-ui-console96">
 </head>
 <body class="stage-empty">
-<script src="/static/theme-boot.js?v=2.11.31-ui-console95"></script>
+<script src="/static/theme-boot.js?v=2.11.31-ui-console96"></script>
 <div id="app-live-status" style="position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:9999;font-size:11px;color:var(--t3);background:rgba(20,20,24,.72);border:1px solid rgba(255,255,255,.08);border-radius:0 0 999px 999px;padding:4px 12px;pointer-events:auto;cursor:pointer;white-space:nowrap">Super Agent 状态：载入中…</div>
 
 <!-- 左上角三个按钮：抽屉（面板）/ 搜索对话产物 / 开启新对话
@@ -81,13 +81,19 @@
     <div class="env" id="env-info"></div>
 
     <nav class="drawer-nav">
-      <button class="nav-btn" data-sheet="view-agent" data-tip="Super Agent：队列/知识/会话/提案 + 实时信息屏；执行动作统一交给当前 DeepSeek Harness 对话" aria-label="Super Agent">
+      <button class="nav-btn" data-sheet="view-agent-config" data-tip="统一 Super Agent：一个会话调度本地/DSH/团队并显示过程与结果" aria-label="统一 Super Agent">
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <rect x="4" y="7.2" width="16" height="12" rx="3" stroke="currentColor" stroke-width="1.7"/>
       <path d="M12 3.4V7.2M8.6 12.2h.01M15.4 12.2h.01M9 16.2h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
     </svg>
-    <span class="nb-name">Super Agent</span>
+    <span class="nb-name">统一 Super Agent</span>
   </button>
+      <button class="nav-btn" data-sheet="view-agent" data-tip="Super Agent 调度面板：队列/知识/会话/提案与实时信息屏">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 6h16M4 12h10M4 18h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+        <span class="nb-name">调度面板</span>
+      </button>
       <button class="nav-btn" data-sheet="adv-panel" data-tip="模型 / 档位 / 开关，留空 = auto">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
@@ -529,6 +535,8 @@
             <span class="muted" id="sa-unified-health"></span>
             <button id="sa-unified-heal" class="ghost" style="font-size:10px;padding:1px 6px"
                     data-tip="自检并修复子会话登记与 DSH 服务">自检修复</button>
+            <button id="sa-unified-default-view" class="ghost" style="font-size:10px;padding:1px 6px"
+                    data-tip="刷新 App 后默认进入统一 Super Agent 会话视图">设为默认会话视图</button>
           </div>
           <div class="sa-dispatch-row">
             <input id="sa-unified-input" class="pill" autocomplete="off"
@@ -1038,6 +1046,6 @@
 
 
 
-<script src="/static/app.js?v=2.11.31-ui-console95"></script>
+<script src="/static/app.js?v=2.11.31-ui-console96"></script>
 </body>
 </html>

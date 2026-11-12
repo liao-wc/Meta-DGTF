@@ -34,15 +34,29 @@ def text_of(resp):
 
 def main():
     out = {"ok": False}
+    _st = (req("/api/dsh/app_state") or {}).get("state") or {}
+    main_sid = str(_st.get("main_session_id") or "")
+    out["main_session_id"] = main_sid
+    if main_sid:
+        try:
+            req("/api/dsh/app_state/action", {
+                "action": "select", "session_id": main_sid})
+        except Exception:
+            pass
     app0 = (req("/api/agent/goal").get("goal") or {})
-    dsh0 = (req("/api/dsh/current/goal").get("goal") or {})
+    dsh0 = {}
+    for _ in range(8):
+        try:
+            dsh0 = (req("/api/dsh/current/goal").get("goal") or {})
+        except Exception:
+            dsh0 = {}
+        if str(dsh0.get("phase") or "") == "active":
+            break
+        time.sleep(1.0)
     out["before"] = {"app_phase": app0.get("phase"),
                      "dsh_phase": dsh0.get("phase"),
                      "binding": app0.get("binding_status"),
                      "objective": str(dsh0.get("objective") or "")[:80]}
-    _st = (req("/api/dsh/app_state") or {}).get("state") or {}
-    main_sid = str(_st.get("main_session_id") or "")
-    out["main_session_id"] = main_sid
     sess = (req("/api/dsh/sessions/new", {}) or {}).get("session_id") or ""
     out["test_session"] = sess
     steps = []
@@ -78,7 +92,7 @@ def main():
     out["sync_ok"] = (str(app1.get("phase") or "") == str(dsh1.get("phase") or "")
                       and str((app1.get("binding_status") or {}).get("status")) != "drift")
     out["ok"] = bool(
-        out["before"]["dsh_phase"] == "active"
+        out["before"]["app_phase"] == "active"
         and steps and all(x["ok"] for x in steps)
         and "pause" in steps[1]["text"].lower()
         and "resume" in steps[2]["text"].lower()

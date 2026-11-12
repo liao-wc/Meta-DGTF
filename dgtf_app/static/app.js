@@ -15840,6 +15840,25 @@ async function startSuperAgentControl() {
   } finally { if (btn) btn.disabled = false; }
 }
 function initSuperAgentUnified() {
+  const _ucDefault = document.getElementById("sa-unified-default-view");
+  if (_ucDefault && !_ucDefault.dataset.bound) {
+    _ucDefault.dataset.bound = "1";
+    const _syncDefaultLabel = function () {
+      let _on = false;
+      try { _on = localStorage.getItem("dgtf_default_view") === "unified"; } catch (_) {}
+      _ucDefault.textContent = _on ? "默认会话视图：开" : "设为默认会话视图";
+    };
+    _syncDefaultLabel();
+    _ucDefault.addEventListener("click", function () {
+      let _on = false;
+      try { _on = localStorage.getItem("dgtf_default_view") === "unified"; } catch (_) {}
+      try {
+        if (_on) localStorage.removeItem("dgtf_default_view");
+        else localStorage.setItem("dgtf_default_view", "unified");
+      } catch (_) {}
+      _syncDefaultLabel();
+    });
+  }
   const _ucHeal = document.getElementById("sa-unified-heal");
   if (_ucHeal && !_ucHeal.dataset.bound) {
     _ucHeal.dataset.bound = "1";
@@ -15959,6 +15978,25 @@ function initSuperAgentUnified() {
       pollSuperAgentUnified();
     });
   }
+  try {
+    if (!window.__saDefaultViewOpened
+        && localStorage.getItem("dgtf_default_view") === "unified") {
+      window.__saDefaultViewOpened = true;
+      var _dvTries = 0;
+      var _openDefaultView = function () {
+        _dvTries += 1;
+        try {
+          var _active = document.querySelector("#sheet .sheet-page.active");
+          if (typeof openSheet === "function"
+              && (!_active || _active.id !== "view-agent-config")) {
+            openSheet("view-agent-config");
+          }
+        } catch (_) {}
+        if (_dvTries < 12) setTimeout(_openDefaultView, 1000);
+      };
+      setTimeout(_openDefaultView, 1000);
+    }
+  } catch (_) {}
   const _capp = document.getElementById("sa-concurrency-apply");
   if (_capp && !_capp.dataset.bound) {
     _capp.dataset.bound = "1";
