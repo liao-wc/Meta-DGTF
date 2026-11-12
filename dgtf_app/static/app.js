@@ -9714,6 +9714,11 @@ function openSheet(key) {
      只有「从隐藏 → 打开」这一下才收抽屉；面板内部换页（分组页等）不动抽屉。 */
   const wasHidden = sheet.classList.contains('hidden');
   if (wasHidden) {
+    const _lb = $('#runlog-body');
+    _sheetScrollState = {
+      log: _lb ? _lb.scrollTop : 0,
+      win: window.scrollY || 0
+    };
     const d = $('#drawer');
     sheetFromDrawer = !!(d && d.classList.contains('open'));
     if (sheetFromDrawer) closeDrawer();
@@ -9748,6 +9753,13 @@ function openSheet(key) {
   if (key === 'view-chats' && _pageNeedsLoad('view-chats', 30000)) loadChats();
   /* Agent 面板：30s 内重进复用现有列表，不重复拉任务/结果/知识/会话/产物。 */
   if (key === 'view-agent' && _pageNeedsLoad('view-agent', 30000)) { loadAgent(agentTabScope(agentVisibleTab())); loadGitStatus(); }
+  /* 面板铺开时浏览器可能把对话滚动重置到顶部：打开后恢复一次。 */
+  if (wasHidden && _sheetScrollState) {
+    requestAnimationFrame(_restoreSheetScroll);
+    [60, 200, 500].forEach(function (ms) {
+      setTimeout(_restoreSheetScroll, ms);
+    });
+  }
   // 高级参数默认展开 —— 不然点进来只看到一行标题
   if (key === 'adv-panel') {
     const a = document.querySelector('.advanced');
@@ -9932,6 +9944,15 @@ function closeSheet() {
   sheet.classList.add('hidden');
   document.body.classList.remove('panel-open');
   syncLayerLightsVisibility();
+  if (_sheetScrollState) {
+    const _st = _sheetScrollState;
+    _sheetScrollState = null;
+    requestAnimationFrame(function () {
+      const lb = $('#runlog-body');
+      if (lb) lb.scrollTop = _st.log;
+      window.scrollTo(0, _st.win);
+    });
+  }
   /* ★ R27：面板是「从抽屉点进来的」，关掉它就把抽屉**弹回原位**。 */
   if (sheetFromDrawer) { sheetFromDrawer = false; openDrawer(); }
 }
@@ -9939,6 +9960,13 @@ function closeSheet() {
 /* ★ R27：记住「这个面板是从抽屉点开的」——关闭时据此把抽屉弹回来。
    （从别处打开面板（如历史对话里点会话）不该顺手把抽屉拉出来。） */
 let sheetFromDrawer = false;
+let _sheetScrollState = null;
+function _restoreSheetScroll() {
+  if (!_sheetScrollState) return;
+  const lb = $('#runlog-body');
+  if (lb) lb.scrollTop = _sheetScrollState.log;
+  try { window.scrollTo(0, _sheetScrollState.win); } catch (_) {}
+}
 
 /* ── Agent 面板：任务队列 / 用户任务 / 消费者 / 技术知识 / 结果 ────────
    数据面全部走服务端已有的只读/提交接口（不改 server.py）：
@@ -11760,6 +11788,12 @@ async function syncDshCurrentView() {
     if (firstLoad) _dshLiveFail(r.error || '读取 DSH 会话失败');
     return;
   }
+  /* 后台子会话调度期间不跟着切视图，避免首屏乱跳 */
+  if (r.dispatch_active) {
+    window._saDispatchActive = true;
+    return;
+  }
+  window._saDispatchActive = false;
   let changed = false;
   if (firstLoad) {
     dshLiveEvents = (r.events || []).slice();
@@ -14660,7 +14694,7 @@ if (document.readyState === "loading") {
 }
 /* ── Super Agent 调度台实时显示 ───────────────────────── */
 let _saUnifiedKey = "";
-function _saRenderChildren(children, sources, pending) {
+function _saRenderChildren(children, sources, pending, failed) {
   const grid = document.getElementById("sa-child-grid");
   if (!grid) return;
   grid.textContent = "";
@@ -14682,10 +14716,25 @@ function _saRenderChildren(children, sources, pending) {
     el.appendChild(dot);
     let label = "空闲";
     if (pending > 0) { el.classList.add("running"); label = "执行中"; }
+    else if (failed) { el.classList.add("error"); label = "失败"; }
     else if (done.has(name)) { el.classList.add("done"); label = "完成"; }
     el.appendChild(document.createTextNode(name + " · " + label));
     grid.appendChild(el);
   });
+}
+function _saRenderLive(live, pending) {
+  const el = document.getElementById("sa-child-live");
+  if (!el) return "";
+  const rows = (live || []).filter(function (x) { return x && (x.text || x.running); });
+  if (!rows.length) {
+    el.textContent = pending ? "子会话实时输出：等待首个 token…" : "子会话实时输出：—";
+    return "";
+  }
+  el.textContent = "子会话实时输出：" + rows.map(function (x) {
+    return String(x.name || "子") + (x.running ? "·执行中" : "·完成")
+      + "：" + String(x.text || "").replace(/\s+/g, " ").slice(0, 80);
+  }).join("  |  ");
+  return rows.map(function (x) { return String(x.text || "").slice(-40); }).join("|");
 }
 async function pollSuperAgentUnified() {
   const txt = document.getElementById("super-agent-unified-text");
@@ -14695,8 +14744,11 @@ async function pollSuperAgentUnified() {
   if (!txt) return;
   try {
     const d = await api("/api/agent/closed_loop/state");
-    const st = (d && d.state) || "idle";
     const pending = Number((d && d.pending) || 0);
+    const qrows0 = (d && d.queue) || [];
+    const lastRow = qrows0.length ? (qrows0[qrows0.length - 1] || {}) : {};
+    const failed = String(lastRow.status || "") === "failed";
+    const st = pending ? "running" : (failed ? "failed" : ((d && d.state) || "idle"));
     const e = (d && d.latest) || {};
     const u = e.super_agent_unified || {};
     let ans = String(u.unified_answer || e.final_answer
@@ -14714,17 +14766,28 @@ async function pollSuperAgentUnified() {
     if (qAns) ans = qAns;
     if (chip) {
       chip.className = "sa-chip " + st;
-      chip.textContent = st === "running" ? "运行中" : (st === "done" ? "已完成" : "空闲");
+      chip.textContent = st === "running" ? "运行中"
+        : (st === "failed" ? "需重试" : (st === "done" ? "已完成" : "空闲"));
+    }
+    const retry = document.getElementById("sa-retry-btn");
+    if (retry) {
+      retry.classList.toggle("hidden", !failed);
+      if (failed && lastRow.task) retry.dataset.task = String(lastRow.task);
     }
     if (meta) {
       const base = String(((d && d.dsh) || {}).base || "");
-      meta.textContent = (base ? base.replace(/^https?:\/\//, "") : "DSH —")
-        + " · 队列 " + pending + " · " + (e.run_id ? String(e.run_id).slice(0, 22) : "无记录");
+      let mt = (base ? base.replace(/^https?:\/\//, "") : "DSH —")
+        + " · 队列 " + pending;
+      if (lastRow.elapsed_s) mt += " · " + lastRow.elapsed_s + "s";
+      if (failed && lastRow.error) mt += " · " + String(lastRow.error).slice(0, 45);
+      else if (e.run_id) mt += " · " + String(e.run_id).slice(0, 22);
+      meta.textContent = mt;
     }
-    _saRenderChildren((d && d.children) || [], u.sources || [], pending);
+    _saRenderChildren((d && d.children) || [], u.sources || [], pending, failed);
+    const liveKey = _saRenderLive((d && d.live) || [], pending);
     const srcNames = ((u.sources || []).map(function (x) { return x.session; })
       .filter(Boolean).join(" / ")) || ((e.dsh || {}).session_label || "");
-    const key = String(e.run_id || "") + "|" + ans + "|" + pending + "|" + qId + "|" + st;
+    const key = String(e.run_id || "") + "|" + ans + "|" + pending + "|" + qId + "|" + st + "|" + liveKey;
     if (key === _saUnifiedKey) return;
     _saUnifiedKey = key;
     txt.textContent = ans || "暂无统一输出";
@@ -14736,6 +14799,25 @@ async function pollSuperAgentUnified() {
   }
 }
 function initSuperAgentUnified() {
+  const retry = document.getElementById("sa-retry-btn");
+  if (retry && !retry.dataset.bound) {
+    retry.dataset.bound = "1";
+    retry.addEventListener("click", async function () {
+      const task = String(retry.dataset.task || "");
+      if (!task) return;
+      retry.disabled = true;
+      try {
+        await api("/api/agent/closed_loop/queue", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ task: task })
+        });
+      } catch (_) {}
+      retry.disabled = false;
+      _saUnifiedKey = "";
+      pollSuperAgentUnified();
+    });
+  }
   pollSuperAgentUnified();
   setInterval(pollSuperAgentUnified, 1500);
 }

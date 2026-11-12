@@ -114,8 +114,17 @@ body.panel-open #rl-bar{opacity:0 !important;pointer-events:none !important}
    演练模式跑完点「新对话」，`restoreSnapshot` 会 `remove('hidden')`，
    于是运行日志挂回首屏、和输入框上下叠成**两个框**（用户截图）。
    首屏本来就没有日志区，所以按「页面状态」钉死，不再逐条路径打补丁。 */
-body.stage-empty #runlog,
-body.panel-open #runlog{display:none !important}
+body.stage-empty #runlog{display:none !important}
+/* 面板打开时用 visibility 隐藏对话，保留滚动位置；display:none 会把 scrollTop 重置为 0 */
+body.panel-open #runlog{visibility:hidden !important}
+/* 20261112：面板打开时背景首屏不再透出，避免输入框/欢迎语看起来跳到面板上方 */
+body.panel-open #sheet{background:rgba(11,13,18,.985) !important;backdrop-filter:none !important;
+  -webkit-backdrop-filter:none !important}
+html[data-theme="light"] body.panel-open #sheet{background:rgba(246,247,251,1) !important}
+body.panel-open .composer,
+body.panel-open #welcome,
+body.panel-open .welcome,
+body.panel-open #goal-bar{visibility:hidden !important}
 
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
 
@@ -2935,3 +2944,16 @@ html[data-theme="dark"] #runlog-body .sa-bubble{color:#1D4ED8 !important}
   border-left:2px solid rgba(120,160,255,.55);padding:2px 0 2px 10px}
 .sa-console-foot{font-size:10.5px;color:var(--t2);border-top:1px solid var(--hair);
   padding-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sa-chip.failed{color:#ff9a9a;border-color:rgba(255,120,120,.45);background:rgba(255,80,80,.08)}
+.sa-retry{font-size:10.5px;padding:2px 8px;border-radius:6px;margin-left:2px}
+.sa-child.error .sa-child-dot{background:#ff7a7a}
+.sa-child.error{color:#ffb3b3;border-color:rgba(255,120,120,.35)}
+.sa-child-live{font-size:10.8px;color:var(--t2);line-height:1.45;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;padding:1px 2px}
+@media (max-width:760px){
+  .sa-console{padding:8px 9px}
+  .sa-console-head{flex-wrap:wrap;gap:5px}
+  .sa-console-meta{max-width:100%;margin-left:0;width:100%;white-space:normal}
+  .sa-child-grid{gap:4px}
+  .sa-child{font-size:10.5px;padding:2px 7px}
+}
