@@ -15524,6 +15524,41 @@ async function pollSuperAgentUnified() {
     window._saUnifiedBusy = false;
   }
 }
+async function loadLocalJobs() {
+  const box = document.getElementById("sa-local-jobs");
+  if (!box) return;
+  try {
+    const r = await api("/api/agent/local/jobs");
+    const jobs = (r && r.jobs) || [];
+    if (!jobs.length) {
+      box.innerHTML = '<span class="muted">暂无运行中任务</span>';
+      return;
+    }
+    box.innerHTML = jobs.map(function (j) {
+      const p = j.progress || {};
+      const meta = '本地 ' + esc(String(j.local_session_id || ''))
+        + ' · DSH ' + esc(String(j.dsh_session_id || '').slice(0, 12))
+        + (p.elapsed_s != null ? (' · 已运行 ' + esc(String(p.elapsed_s)) + 's') : '')
+        + (p.messages != null ? (' · 消息 ' + esc(String(p.messages)) + ' 条') : '');
+      return '<div class="sa-local-job"><div class="sa-local-job-task">'
+        + esc(String(j.task || '')) + '</div><div class="sa-local-job-meta">' + meta + '</div>'
+        + '<button class="ghost sa-local-job-cancel" data-sid="'
+        + esc(String(j.local_session_id || '')) + '">取消</button></div>';
+    }).join('');
+    box.querySelectorAll('.sa-local-job-cancel').forEach(function (b) {
+      b.addEventListener('click', async function () {
+        b.disabled = true;
+        try {
+          await api('/api/agent/local/chat/cancel', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({local_session_id: b.dataset.sid}),
+            timeout_ms: 30000});
+        } catch (_) {}
+        loadLocalJobs();
+      });
+    });
+  } catch (_) {}
+}
 async function loadSuperAgentArchitecture() {
   const box = document.getElementById("sa-architecture");
   if (!box) return;
@@ -15644,6 +15679,8 @@ function initSuperAgentUnified() {
     });
   }
   loadSuperAgentArchitecture();
+  loadLocalJobs();
+  setInterval(loadLocalJobs, 3000);
   pollSuperAgentUnified();
   setInterval(pollSuperAgentUnified, 1500);
 }

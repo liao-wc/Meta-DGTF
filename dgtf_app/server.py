@@ -4115,6 +4115,32 @@ def _agent_local_chat_cancel(payload: dict) -> dict:
             "dsh_session_id": dsh_sid, "cancel_accepted": cancel_ok}
 
 
+def _agent_local_jobs() -> dict:
+    from agent_console import load_session as _load_local
+    from dgtf_app import session_bridge as _bridge
+    jobs = []
+    for bind in _bridge.list_bindings():
+        local_sid = str(bind.get("local_session_id") or "")
+        dsh_sid = str(bind.get("dsh_session_id") or "")
+        if not local_sid:
+            continue
+        try:
+            hist = _load_local(local_sid)
+        except Exception:
+            continue
+        if not hist:
+            continue
+        entry = hist[-1] if isinstance(hist[-1], dict) else {}
+        if str(entry.get("status") or "") == "running":
+            jobs.append({"local_session_id": local_sid,
+                         "dsh_session_id": dsh_sid,
+                         "task": str(entry.get("task") or "")[:200],
+                         "progress": entry.get("progress") or {},
+                         "ts": entry.get("ts") or 0})
+    jobs.sort(key=lambda x: float(x.get("ts") or 0), reverse=True)
+    return {"ok": True, "jobs": jobs}
+
+
 def _agent_local_chat_status(local_session_id: str) -> dict:
     from agent_console import load_session as _load_local
     from agent_console import save_session as _save_local
@@ -13494,6 +13520,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/dsh/chats":
             return self._json({"chats": _conv_list_cached(50)})
+        if p == "/api/agent/local/jobs":
+            try:
+                return self._json(_agent_local_jobs())
+            except Exception as _exc_jobs:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_jobs)}, 500)
         if p == "/api/agent/local/chat/status":
             try:
                 return self._json(_agent_local_chat_status(
