@@ -1,21 +1,22 @@
 {
  "ok": true,
  "request": {
-  "id": "dshq-3c360d54adcc",
+  "id": "dshq-9d872d9867ad",
   "task": "请只读检查项目当前状态，并用两句话总结 App、Super Agent、DSH 是否正常；不要修改文件。",
   "status": "submitting",
-  "created": 1794473766.1971653
+  "created": 1794473991.49695
  },
- "run_id": "closed-20261112_165703-859682b5",
- "answer": "App 2.11.29 本地健康、本地自主状态正常。Super Agent 的闭环队列在 App 内无头运行，DSH 当前会话运行正常、连接可用。",
+ "run_id": "closed-20261112_170023-d58e42a7",
+ "answer": "只读检查显示 App 运行正常（2.11.29 / Engine 2.4.1，健康接口 ok），Super Agent 守护进程在运行且无错误，自动巡检当前为关闭状态。DSH 守护已启用且线程运行中、GUI 端口可连接，本轮未修改任何文件。",
  "dsh": {
   "available": true,
   "selected": true,
   "executed": true,
-  "mode": "current-dsh-session",
-  "session_id": "session-e1e0aa52-f10b-4dbf-b12a-67c1ae9f4925",
-  "command": "app-queue -> /api/dsh/direct",
-  "output": "App 2.11.29 本地健康、本地自主状态正常。Super Agent 的闭环队列在 App 内无头运行，DSH 当前会话运行正常、连接可用。",
+  "mode": "child-session",
+  "session_id": "session-6989c45e-f24e-4b1e-84cd-c9aadbe5a370",
+  "session_label": "子1",
+  "command": "app-queue -> child-session",
+  "output": "只读检查显示 App 运行正常（2.11.29 / Engine 2.4.1，健康接口 ok），Super Agent 守护进程在运行且无错误，自动巡检当前为关闭状态。DSH 守护已启用且线程运行中、GUI 端口可连接，本轮未修改任何文件。",
   "exit_code": 0,
   "note": "由当前 DSH 活跃会话执行只读工具动作；不是子会话调度。"
  },
@@ -25,7 +26,7 @@
   "app_evidence": true,
   "super_agent_learning": true,
   "dsh_executed": true,
-  "dsh_mode": "current-dsh-session"
+  "dsh_mode": "child-session"
  },
- "checked_at": 1794473823.6322916
+ "checked_at": 1794474024.2239177
 }

@@ -57,8 +57,10 @@ DSH 执行队列（当前最可行路径）：
     scripts/closed_loop_dsh_queue_worker.py
 
 - 任务写入 dgtf_memory/closed_loop/dsh_queue.json；
-- worker 直接向当前 DSH 会话提交 queue 任务；
-- 当前回合结束后 DSH 继续处理队列任务；
+- App 无头队列优先选择空闲子会话（子1/子2/子3）；
+- 会话视图实时切到该子会话；
+- 通过 /api/dsh/direct 提交并捕获子会话回复；
+- 执行完恢复原主会话；
 - 结果写回四者闭环证据和 docs/closed_loop_dsh_queue_result.json。
 
 回合外验收：

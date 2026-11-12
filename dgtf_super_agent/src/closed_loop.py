@@ -263,15 +263,17 @@ def pending_dsh_executions():
 
 
 def record_dsh_execution(task, command, output, exit_code=0, session_id="",
-                        run_evidence=None):
-    """记录当前 DSH 活跃会话执行的一次真实工具动作，接入四者闭环证据。"""
+                        run_evidence=None, mode="current-dsh-session",
+                        session_label=""):
+    """记录一次真实 DSH 执行，接入四者闭环证据。"""
     evidence = run_evidence or run(task, execute_dsh=False)
     evidence["dsh"] = {
         "available": True,
         "selected": True,
         "executed": True,
-        "mode": "current-dsh-session",
+        "mode": str(mode or "current-dsh-session"),
         "session_id": str(session_id or ""),
+        "session_label": str(session_label or ""),
         "command": str(command or "")[:1000],
         "output": str(output or "")[:4000],
         "exit_code": int(exit_code or 0),
@@ -284,7 +286,7 @@ def record_dsh_execution(task, command, output, exit_code=0, session_id="",
         "app_evidence": True,
         "super_agent_learning": bool((evidence.get("learning") or {}).get("recorded")),
         "dsh_executed": True,
-        "dsh_mode": "current-dsh-session",
+        "dsh_mode": str(mode or "current-dsh-session"),
     }
     EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
     run_dir = Path((evidence.get("app") or {}).get("evidence_dir") or EVIDENCE_DIR)
