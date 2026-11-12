@@ -10419,8 +10419,9 @@ def _super_guard_watch():
                 _super_guard_save(rec)
                 return rec
             prompt = ("上一轮 DSH 轮次异常结束且没有助手回复。"
-                      "请继续完成上一条用户任务；如工具 JSON 失败，"
-                      "请直接用自然语言给出最终答案，不要重复复杂工具调用。")
+                      "如工具 JSON 失败，请直接用自然语言给出最终答案，"
+                      "不要重复复杂工具调用。请继续完成上一条用户任务，"
+                      "或者重新开启目标。")
             try:
                 _dsh_current_prompt(prompt, mode="queue")
                 rec["repairs"] = int(rec.get("repairs") or 0) + 1
