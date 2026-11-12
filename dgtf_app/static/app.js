@@ -15734,7 +15734,8 @@ function _saControlRender(run) {
     health.textContent = "组件：App " + (c.app ? "✓" : "✕")
       + " · DSH " + (c.dsh ? "✓" : "✕")
       + " · 子会话 " + _saCtrlText(c.children || 0)
-      + " · 本地模型 " + (c.local_model ? "✓" : "✕");
+      + " · 本地模型 " + (c.local_model ? "✓" : "✕")
+      + " · App守护 " + (c.app_supervisor ? "✓" : "✕");
   }
   if (!run) { st.textContent = "暂无任务"; tl.textContent = ""; return; }
   const kind = String(run.kind || "");

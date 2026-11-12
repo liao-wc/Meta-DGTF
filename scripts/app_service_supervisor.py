@@ -17,6 +17,24 @@ CTX = ssl._create_unverified_context()
 BASE = "https://127.0.0.1:8765"
 LOG = ROOT / "dgtf_memory" / "app_supervisor.log"
 PID_FILE = ROOT / "dgtf_memory" / "app_supervisor.pid"
+LOCK_FILE = ROOT / "dgtf_memory" / "app_supervisor.lock"
+_LOCK_FH = None
+
+
+def _acquire_lock():
+    global _LOCK_FH
+    try:
+        fh = LOCK_FILE.open("a+")
+        if os.name == "nt":
+            import msvcrt
+            msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        _LOCK_FH = fh
+        return True
+    except Exception:
+        return False
 
 
 def _log(msg):
@@ -98,10 +116,10 @@ def main():
     ap.add_argument("--once", action="store_true")
     ap.add_argument("--interval", type=float, default=10.0)
     args = ap.parse_args()
-    if not args.once and _already_running():
-        print("another supervisor is running")
-        return
     if not args.once:
+        if not _acquire_lock():
+            print("another supervisor is running")
+            return
         try:
             PID_FILE.write_text(str(os.getpid()), encoding="utf-8")
         except Exception:

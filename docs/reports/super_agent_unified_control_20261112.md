@@ -235,3 +235,10 @@ after:
 ### 无浏览器验收结果
 
 local_sa_e2e / unified_control / restart_recovery / goal_control_sync / self_heal 全部 PASS；总耗时 85.6s。
+
+## App 守护单实例
+
+- 外部守护 app_service_supervisor.py 使用文件锁 app_supervisor.lock 保证单实例。
+- App 统一状态里的 app_supervisor 通过锁探测真实运行状态，而不是只看 PID 文件。
+- 修复两个守护进程重复运行的问题。
+- 验证：App 健康 200，守护进程唯一，components.app_supervisor=true。

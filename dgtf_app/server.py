@@ -4562,6 +4562,65 @@ def _super_agent_unified_run(payload: dict) -> dict:
     return {"ok": True, "run": run}
 
 
+def _app_supervisor_status() -> dict:
+    import os as _os
+    root = Path(__file__).resolve().parent.parent
+    p = root / "dgtf_memory" / "app_supervisor.pid"
+    lock = root / "dgtf_memory" / "app_supervisor.lock"
+    try:
+        pid = int(p.read_text(encoding="utf-8").strip())
+    except Exception:
+        pid = 0
+    running = False
+    try:
+        fh = lock.open("a+")
+        try:
+            if _os.name == "nt":
+                import msvcrt as _ms
+                _ms.locking(fh.fileno(), _ms.LK_NBLCK, 1)
+                _ms.locking(fh.fileno(), _ms.LK_UNLCK, 1)
+            else:
+                import fcntl as _fc
+                _fc.flock(fh.fileno(), _fc.LOCK_EX | _fc.LOCK_NB)
+                _fc.flock(fh.fileno(), _fc.LOCK_UN)
+            running = False
+        except OSError:
+            running = True
+        finally:
+            try:
+                fh.close()
+            except Exception:
+                pass
+    except Exception:
+        try:
+            _os.kill(pid, 0)
+            running = True
+        except Exception:
+            running = False
+    return {"running": running, "pid": pid if running else 0}
+
+
+def _ensure_app_supervisor() -> dict:
+    st = _app_supervisor_status()
+    if st.get("running"):
+        return st
+    try:
+        import subprocess as _sp
+        import sys as _sys
+        root = Path(__file__).resolve().parent.parent
+        flags = getattr(_sp, "CREATE_NO_WINDOW", 0)
+        _sp.Popen(
+            [_sys.executable, "-u", str(root / "scripts" / "app_service_supervisor.py"),
+             "--interval", "10"],
+            cwd=str(root), stdout=_sp.DEVNULL, stderr=_sp.DEVNULL,
+            creationflags=flags)
+    except Exception:
+        pass
+    import time as _t
+    _t.sleep(0.6)
+    return _app_supervisor_status()
+
+
 def _super_agent_component_health() -> dict:
     out = {"app": True, "dsh": False, "children": 0,
            "local_model": False, "dgtf": False}
@@ -4587,6 +4646,10 @@ def _super_agent_component_health() -> dict:
                         / "dgtf_memory" / "closed_loop" / "latest.json").is_file())
     except Exception:
         pass
+    try:
+        out["app_supervisor"] = bool(_app_supervisor_status().get("running"))
+    except Exception:
+        out["app_supervisor"] = False
     return out
 
 
@@ -4813,6 +4876,10 @@ def _super_agent_watchdog_loop():
 
 def _super_agent_watchdog_ensure():
     import threading as _th
+    try:
+        _ensure_app_supervisor()
+    except Exception:
+        pass
     if _SA_WATCHDOG.get("thread") is not None:
         return
     t = _th.Thread(target=_super_agent_watchdog_loop, daemon=True,
