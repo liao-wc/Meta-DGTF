@@ -7880,6 +7880,7 @@ def _sidebar_status_cached():
 
 _CLOSED_LOOP_QUEUE_LOCK = None
 _CLOSED_LOOP_QUEUE_THREAD = None
+_CLOSED_LOOP_DISPATCH_ACTIVE = False
 
 
 def _closed_loop_queue_state_path():
@@ -7903,6 +7904,7 @@ def _closed_loop_queue_write(rows):
 
 def _closed_loop_queue_worker_loop():
     import time as _t
+    global _CLOSED_LOOP_DISPATCH_ACTIVE
     while True:
         rows = _closed_loop_queue_read()
         pending = [r for r in rows if str(r.get("status") or "") == "pending"]
@@ -7911,7 +7913,9 @@ def _closed_loop_queue_worker_loop():
             continue
         req = pending[0]
         req["status"] = "submitting"
+        req["started_at"] = _t.time()
         _closed_loop_queue_write(rows)
+        _CLOSED_LOOP_DISPATCH_ACTIVE = True
         try:
             from dgtf_super_agent.src.closed_loop import (
                 run as _loop_run, record_dsh_execution as _loop_record,
@@ -8033,10 +8037,14 @@ def _closed_loop_queue_worker_loop():
                              unified=unified)
             rows = _closed_loop_queue_read()
             unified_text = str(unified.get("unified_answer") or "")
+            _fin = _t.time()
             for x in rows:
                 if x.get("id") == req.get("id"):
                     x["status"] = "done"
                     x["answer"] = unified_text[:1000]
+                    x["finished_at"] = _fin
+                    x["elapsed_s"] = round(_fin - float(x.get("started_at") or x.get("created") or _fin), 1)
+                    x["children_done"] = len(results)
             _closed_loop_queue_write(rows)
             out = {"ok": True, "request": req, "run_id": ev.get("run_id"),
                    "answer": unified_text, "sources": unified.get("sources"),
@@ -8046,11 +8054,16 @@ def _closed_loop_queue_worker_loop():
                 json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
         except Exception as _exc:  # noqa: BLE001
             rows = _closed_loop_queue_read()
+            _fin = _t.time()
             for x in rows:
                 if x.get("id") == req.get("id"):
                     x["status"] = "failed"
                     x["error"] = str(_exc)[:500]
+                    x["finished_at"] = _fin
+                    x["elapsed_s"] = round(_fin - float(x.get("started_at") or x.get("created") or _fin), 1)
             _closed_loop_queue_write(rows)
+        finally:
+            _CLOSED_LOOP_DISPATCH_ACTIVE = False
         _t.sleep(1.0)
 
 
@@ -11760,8 +11773,28 @@ class Handler(BaseHTTPRequestHandler):
                     _ast = _app_state_view()
                 except Exception:
                     _ast = {}
+                _live = []
+                for _c in ((_ast.get("state") or {}).get("children") or []):
+                    _csid = str(_c.get("session_id") or "")
+                    if not _csid:
+                        continue
+                    try:
+                        _cm = _dsh_session_messages(_csid, 6)
+                        _msgs = _cm.get("messages") or []
+                        _last = _msgs[-1] if _msgs else {}
+                        _live.append({
+                            "name": str(_c.get("name") or ""),
+                            "running": bool(_cm.get("running")),
+                            "role": str(_last.get("role") or ""),
+                            "text": str(_last.get("text") or "")[-240:],
+                        })
+                    except Exception:
+                        _live.append({"name": str(_c.get("name") or ""),
+                                      "running": False, "role": "", "text": ""})
                 return self._json({
                     "ok": True,
+                    "dispatch_active": bool(_CLOSED_LOOP_DISPATCH_ACTIVE),
+                    "live": _live,
                     "state": "running" if _pending else (
                         "done" if _latest.get("acceptance") else "idle"),
                     "pending": len(_pending),
@@ -12722,10 +12755,11 @@ class Handler(BaseHTTPRequestHandler):
                 _before = 0
             _ekey = ("dsh_events", _since, _evlim, bool(_full), _before)
             try:
-                _ev = _perf_cached(
+                _ev = dict(_perf_cached(
                     _ekey, 1.0,
                     lambda: (_dsh_current_events_full(_since, _evlim, _before)
-                             if _full else _dsh_current_events(_since, _evlim)))
+                             if _full else _dsh_current_events(_since, _evlim))))
+                _ev["dispatch_active"] = bool(_CLOSED_LOOP_DISPATCH_ACTIVE)
                 return self._json(_ev)
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 502)

@@ -118,9 +118,9 @@ body.stage-empty #runlog{display:none !important}
 /* 面板打开时用 visibility 隐藏对话，保留滚动位置；display:none 会把 scrollTop 重置为 0 */
 body.panel-open #runlog{visibility:hidden !important}
 /* 20261112：面板打开时背景首屏不再透出，避免输入框/欢迎语看起来跳到面板上方 */
-body.panel-open #sheet{background:rgba(11,13,18,.985) !important;backdrop-filter:none !important;
+body.panel-open #sheet{background:rgba(11,13,18,.85) !important;backdrop-filter:none !important;
   -webkit-backdrop-filter:none !important}
-html[data-theme="light"] body.panel-open #sheet{background:rgba(246,247,251,1) !important}
+html[data-theme="light"] body.panel-open #sheet{background:rgba(246,247,251,.86) !important}
 body.panel-open .composer,
 body.panel-open #welcome,
 body.panel-open .welcome,
@@ -2944,6 +2944,12 @@ html[data-theme="dark"] #runlog-body .sa-bubble{color:#1D4ED8 !important}
   border-left:2px solid rgba(120,160,255,.55);padding:2px 0 2px 10px}
 .sa-console-foot{font-size:10.5px;color:var(--t2);border-top:1px solid var(--hair);
   padding-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sa-console.running{border-color:rgba(110,160,255,.38);
+  box-shadow:0 0 0 1px rgba(110,160,255,.08) inset,0 8px 24px rgba(70,120,255,.08)}
+.sa-child.running .sa-child-dot{animation:saPulse 1.2s ease-in-out infinite}
+.sa-chip.running{animation:saPulseText 1.6s ease-in-out infinite}
+@keyframes saPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.72)}}
+@keyframes saPulseText{0%,100%{opacity:1}50%{opacity:.55}}
 .sa-chip.failed{color:#ff9a9a;border-color:rgba(255,120,120,.45);background:rgba(255,80,80,.08)}
 .sa-retry{font-size:10.5px;padding:2px 8px;border-radius:6px;margin-left:2px}
 .sa-child.error .sa-child-dot{background:#ff7a7a}

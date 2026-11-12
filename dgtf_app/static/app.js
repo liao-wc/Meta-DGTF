@@ -14731,8 +14731,9 @@ function _saRenderLive(live, pending) {
     return "";
   }
   el.textContent = "子会话实时输出：" + rows.map(function (x) {
-    return String(x.name || "子") + (x.running ? "·执行中" : "·完成")
-      + "：" + String(x.text || "").replace(/\s+/g, " ").slice(0, 80);
+    let body = String(x.text || "").replace(/\s+/g, " ").slice(0, 80);
+    if (x.running && String(x.role || "") !== "assistant") body = "等待输出…";
+    return String(x.name || "子") + (x.running ? "·执行中" : "·完成") + "：" + body;
   }).join("  |  ");
   return rows.map(function (x) { return String(x.text || "").slice(-40); }).join("|");
 }
@@ -14774,11 +14775,17 @@ async function pollSuperAgentUnified() {
       retry.classList.toggle("hidden", !failed);
       if (failed && lastRow.task) retry.dataset.task = String(lastRow.task);
     }
+    let runElapsed = Number(lastRow.elapsed_s || 0);
+    if (pending && lastRow.started_at) {
+      runElapsed = Math.max(0, Math.round(Date.now() / 1000 - Number(lastRow.started_at)));
+    }
+    const feed = document.getElementById("super-agent-unified-feed");
+    if (feed) feed.classList.toggle("running", st === "running");
     if (meta) {
       const base = String(((d && d.dsh) || {}).base || "");
       let mt = (base ? base.replace(/^https?:\/\//, "") : "DSH —")
         + " · 队列 " + pending;
-      if (lastRow.elapsed_s) mt += " · " + lastRow.elapsed_s + "s";
+      if (runElapsed) mt += " · " + runElapsed + "s";
       if (failed && lastRow.error) mt += " · " + String(lastRow.error).slice(0, 45);
       else if (e.run_id) mt += " · " + String(e.run_id).slice(0, 22);
       meta.textContent = mt;
@@ -14787,7 +14794,7 @@ async function pollSuperAgentUnified() {
     const liveKey = _saRenderLive((d && d.live) || [], pending);
     const srcNames = ((u.sources || []).map(function (x) { return x.session; })
       .filter(Boolean).join(" / ")) || ((e.dsh || {}).session_label || "");
-    const key = String(e.run_id || "") + "|" + ans + "|" + pending + "|" + qId + "|" + st + "|" + liveKey;
+    const key = String(e.run_id || "") + "|" + ans + "|" + pending + "|" + qId + "|" + st + "|" + liveKey + "|" + runElapsed;
     if (key === _saUnifiedKey) return;
     _saUnifiedKey = key;
     txt.textContent = ans || "暂无统一输出";
