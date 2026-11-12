@@ -5519,8 +5519,20 @@ async function startDgtfAgentRun(question) {
   if (!question) { alert('请先输入问题'); return; }
   /* 统一调度：本地 Super Agent 是唯一入口；按任务类型自动路由。
      简单问答走本地自主循环，工具/项目/动作类任务交给绑定的 DSH 执行会话。 */
-  const _saTask = saStripRoute(superAgentTaskWithAttachments(question));
-  const _saRoute = saRouteFor(superAgentTaskWithAttachments(question));
+  const _saRawTask = superAgentTaskWithAttachments(question);
+  const _saTask = saStripRoute(_saRawTask);
+  let _saRoute = saRouteFor(_saRawTask);
+  const _forced = /^(#local|\/local|#dsh|\/dsh)\s/i.test(_saRawTask);
+  if (!_forced) {
+    try {
+      const _rr = await api('/api/agent/route', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({text: _saTask}), timeout_ms: 12000});
+      if (_rr && _rr.ok && (_rr.mode === 'local' || _rr.mode === 'dsh')) {
+        _saRoute = _rr.mode;
+      }
+    } catch (_) {}
+  }
   const _m = $('#rl-meta');
   if (_m) _m.textContent = '路由 · ' + (_saRoute === 'local' ? '本地快答' : 'DSH 执行');
   if (_saRoute === 'local') {

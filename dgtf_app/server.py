@@ -4115,6 +4115,21 @@ def _agent_local_chat_cancel(payload: dict) -> dict:
             "dsh_session_id": dsh_sid, "cancel_accepted": cancel_ok}
 
 
+def _agent_route(payload: dict) -> dict:
+    from dgtf_super_agent.src.closed_loop import classify_executor
+    text = str((payload or {}).get("text") or "").strip()
+    if not text:
+        return {"ok": False, "error": "text_required"}
+    try:
+        dsh = _dsh_health_snapshot()
+        available = bool(dsh.get("ok"))
+    except Exception:
+        available = False
+    mode, reason = classify_executor(text, available)
+    return {"ok": True, "mode": mode, "reason": reason,
+            "dsh_available": available}
+
+
 def _agent_local_cleanup(payload: dict) -> dict:
     import time as _time
     from agent_console import load_session as _load_local
@@ -14208,6 +14223,15 @@ class Handler(BaseHTTPRequestHandler):
         global _LAST_CANCEL_TS
         u = urlparse(self.path)
         p = u.path
+        if p == "/api/agent/route":
+            if not self._guard():
+                return
+            try:
+                self._post_body_read = False
+                return self._json(_agent_route(self._read_json() or {}))
+            except Exception as _exc_route:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_route)}, 502)
         if p == "/api/agent/local/cleanup":
             if not self._guard():
                 return

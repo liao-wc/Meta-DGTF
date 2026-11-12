@@ -16,7 +16,9 @@ EVIDENCE_DIR = ROOT / "dgtf_memory" / "closed_loop"
 LATEST = EVIDENCE_DIR / "latest.json"
 
 _EXEC_HINTS = ("运行", "执行", "命令", "脚本", "文件", "修复", "安装",
-               "重启", "shell", "code", "文件系统", "终端", "补丁")
+               "重启", "shell", "code", "文件系统", "终端", "补丁",
+               "检查", "验证", "读取", "搜索", "项目", "代码", "配置",
+               "日志", "调度", "部署", "测试", "git", "接口")
 
 
 def classify_executor(task, dsh_available):
