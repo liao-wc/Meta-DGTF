@@ -1886,20 +1886,31 @@ async function loadAppLiveStatus() {
   const box = document.querySelector('#app-live-status');
   if (!box) return;
   try {
-    const [s, k, w, sc, dh] = await Promise.all([
+    const [s, k, w, sc, dh, q] = await Promise.all([
       api('/api/agent/sa_eml').catch(() => null),
       api('/api/agent/sa_skills').catch(() => null),
       api('/api/agent/workers').catch(() => null),
       api('/api/agent/self_check').catch(() => null),
       /* ★ 20261129：DSH 可用性。以前这行状态只报「守护 OK/异常」，
          而那个判据只是 TCP 端口通不通；DSH 会话建不起来时照样显示 OK。 */
-      api('/api/dsh/health').catch(() => null)]);
+      api('/api/dsh/health').catch(() => null),
+      api('/api/agent/closed_loop/state').catch(() => null)]);
     const mode = (s && s.mode) || '?';
     const agree = (s && s.agreement) || {};
     const skills = (k && k.n != null) ? k.n : '?';
     const cap = (k && k.capacity) || 50;
     const alive = w && w.workers ? w.workers.filter(x => x && x.alive).length : '?';
-    box.textContent = 'Super Agent：' + mode
+    const qrows = (q && q.queue) || [];
+    const qlast = qrows.length ? (qrows[qrows.length - 1] || {}) : {};
+    const qfailed = String(qlast.status || '') === 'failed';
+    const qrunning = !!(q && (q.pending || q.state === 'running'));
+    const qlabel = qrunning ? '运行中' : (qfailed ? '需重试'
+      : ((q && q.state === 'done') ? '已完成' : '待命'));
+    try {
+      box.classList.toggle('sa-running', qrunning);
+      box.classList.toggle('sa-failed', qfailed);
+    } catch (_) {}
+    box.textContent = 'Super Agent [' + qlabel + ']：' + mode
       + ' · active ' + (agree.hit || 0) + '/' + (agree.n || 0)
       + '（近 ' + (agree.recent_hit || 0) + '/' + (agree.recent_n || 0) + '）'
       + ' · 技能 ' + skills + '/' + cap
@@ -1923,7 +1934,7 @@ async function loadAppLiveStatus() {
         dh && dh.state && dh.state !== 'ok' &&
         dh.state !== 'unknown' && dh.state !== 'busy'));
     } catch (_) {}
-    const _sig = [mode, agree.hit || 0, agree.n || 0,
+    const _sig = [qlabel, mode, agree.hit || 0, agree.n || 0,
       agree.recent_hit || 0, agree.recent_n || 0, skills, alive,
       (sc && sc.queued) || 0, (sc && sc.open_proposals) || 0,
       (sc && sc.open_actions) || 0, (sc && sc.version) || '',

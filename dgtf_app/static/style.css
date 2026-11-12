@@ -2794,7 +2794,6 @@ body.drawer-open .corner-actions:not(.right){display:none !important}
 /* 状态条只在首屏显示，透明底黑字 */
 #app-live-status{background:transparent !important;color:#000 !important;border-color:transparent !important}
 #app-live-status, #app-live-status *{color:#000 !important}
-body:not(.stage-empty) #app-live-status{display:none !important}
 body.stage-empty #app-live-status{display:block}
 
 /* 抽屉内主题按钮 */
@@ -2840,10 +2839,23 @@ html[data-theme="native"] #runlog .sa-process-details{border:0 !important; box-s
 html[data-theme="native"] #runlog .rl-fold-body,
 html[data-theme="native"] #runlog-body .rl-fold-body{border-top:0 !important}
 
-/* 状态条只在首屏显示 */
+/* 全局状态条在首屏和会话视图都显示；面板/抽屉打开时隐藏 */
 body.panel-open #app-live-status,
-body.drawer-open #app-live-status,
-body:not(.stage-empty) #app-live-status{display:none !important}
+body.drawer-open #app-live-status{display:none !important}
+#app-live-status.sa-running{color:#8fc0ff !important;border-color:rgba(110,160,255,.35) !important}
+#app-live-status.sa-failed{color:#ff9a9a !important;border-color:rgba(255,120,120,.45) !important}
+/* 全局 Super Agent 状态条：首屏+会话视图可见，面板/抽屉打开时隐藏 */
+body:not(.panel-open):not(.drawer-open) #app-live-status{
+  display:block !important;background:rgba(14,17,24,.88) !important;
+  color:#FFFFFF !important;border:1px solid rgba(255,255,255,.16) !important;
+  border-top:0 !important;box-shadow:0 6px 20px rgba(0,0,0,.18);
+  font-size:10.5px;letter-spacing:.01em;max-width:min(92vw,980px);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body:not(.panel-open):not(.drawer-open) #app-live-status *{color:#FFFFFF !important}
+html[data-theme="light"] body:not(.panel-open):not(.drawer-open) #app-live-status{
+  background:rgba(255,255,255,.92) !important;color:#111827 !important;
+  border-color:rgba(15,23,42,.12) !important}
+html[data-theme="light"] body:not(.panel-open):not(.drawer-open) #app-live-status *{color:#111827 !important}
 
 /* 状态灯：不可用=灰；有活动=蓝；不可用时不允许活动蓝覆盖 */
 #env-info .dot.no,
