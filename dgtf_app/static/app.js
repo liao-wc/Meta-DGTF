@@ -5352,12 +5352,23 @@ async function startUnifiedSaChat(question) {
     setRunBtn('send');
   }
 }
+function saRouteFor(text) {
+  const t = String(text || '').trim();
+  if (!t) return 'local';
+  const action = /(读取|检查|运行|执行|修改|创建|删除|安装|测试|验证|修复|构建|文件|命令|终端|网页|搜索|项目|代码|仓库|git|脚本|接口|日志|配置|调度|部署|上传|下载|生成|分析|对比|监控|启动|停止)/i;
+  if (/^(你好|hi|hello|在吗|谢谢|你是谁|自我介绍|早上好|晚上好)[!！。.\s]*$/i.test(t)) return 'local';
+  if (t.length <= 24 && !action.test(t)) return 'local';
+  return 'dsh';
+}
 async function startDgtfAgentRun(question) {
   question = String(question || '').trim();
   if (!question) { alert('请先输入问题'); return; }
-  /* 统一调度：本地 Super Agent 会话作为唯一入口，任务交给本地会话绑定的
-     DSH 执行会话后台完成；不再区分「本地自主循环 / DSH 接管」两个发送路径。 */
+  /* 统一调度：本地 Super Agent 是唯一入口；按任务类型自动路由。
+     简单问答走本地自主循环，工具/项目/动作类任务交给绑定的 DSH 执行会话。 */
   const _saTask = superAgentTaskWithAttachments(question);
+  if (saRouteFor(_saTask) === 'local') {
+    return startAutonomousRun(_saTask, dgtfAgentCfg || {}, false);
+  }
   return startUnifiedSaChat(_saTask);
 }
 
