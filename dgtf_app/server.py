@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.24"
+APP_VERSION = "2.11.29"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -2581,6 +2581,7 @@ def _dsh_listener_ports():
     except Exception:
         pass
     ports = []
+    unverified = []
     for line in raw.splitlines():
         parts = line.split()
         if len(parts) < 5 or parts[0].upper() != "TCP":
@@ -2590,15 +2591,27 @@ def _dsh_listener_ports():
         addr, pid = parts[1], parts[4]
         if not addr.startswith("127.0.0.1:") and not addr.startswith("0.0.0.0:"):
             continue
-        name = names.get(pid, "")
-        if "deepseek harness" not in name.lower():
-            continue
         try:
             port = int(addr.rsplit(":", 1)[1])
         except Exception:
             continue
-        if port not in ports:
-            ports.append(port)
+        name = names.get(pid, "")
+        if "deepseek harness" in name.lower():
+            if port not in ports:
+                ports.append(port)
+            continue
+        # ★ 非管理员运行时 netstat 的 PID 列恒为 0，tasklist 对不上名字，
+        #   于是「按进程名过滤」一个候选都拿不到 —— 端口发现整体失效
+        #   （实测 8765/8772/60036 的 LISTENING 行 PID 全是 0）。
+        #   这里把 PID 不可信的本地高位端口当候选，交给上层用 DSH RPC 精确识别。
+        if pid in ("0", "") and port >= 1024:
+            unverified.append(port)
+    # ★ 两份必须合并，不能「有 ports 就只返回 ports」：
+    #   实测出现过名字匹配到一条 stale 端口、却把 PID 不可读的真实 DSH 端口
+    #   （60658）漏掉的情况 —— 上层用 RPC 判定，多给候选只会慢一点，少给直接找不到。
+    for p in unverified:
+        if p not in ports:
+            ports.append(p)
     return ports
 
 
@@ -2618,11 +2631,29 @@ def _dsh_probe_port(port, timeout=0.35):
 
 
 
-def _dsh_probe_rpc_base(base):
-    """用带签名 cookie 的 DSH RPC 探测，避免被其他本地服务 401 误导。"""
+def _dsh_probe_rpc_detail(base, timeout=1.2):
+    """用带签名 cookie 的 DSH RPC 探测，返回 (ok, 耗时ms, 失败原因)。
+
+    ★ 20261129：从 _dsh_probe_rpc_base 抽出来，判据一行没改，只是多了可读的
+    失败原因给 /api/dsh/health 用。改判据会让端口发现/自愈集体漂移，别动。
+
+    timeout 默认 1.2s（端口扫描要快，几十个候选）；健康快照会传 2.5s ——
+    DSH 忙起来 1.2s 会偶发超时，那会让 /api/dsh/health 误报 not_dsh。
+
+    判据必须「有牙」：光看 outer 里有没有 result 这个 key 会让任何回
+    {"result": ...} 的本地服务（含 OpenAI 兼容 shim）蒙混过关，于是把 8773
+    写成了 DSH 端口。这里必须命中 session/list 的真实结构：
+    result.ok == True 且 result.value.items 是数组。
+    """
     import json as _json
     import secrets as _secrets
+    import time as _t
     import urllib.request as _url
+    _t0 = _t.time()
+
+    def _elapsed_ms():
+        return int((_t.time() - _t0) * 1000)
+
     try:
         cookie_name, cookie_value = _dsh_current_cookie(base)
         env = {
@@ -2637,11 +2668,28 @@ def _dsh_probe_rpc_base(base):
             headers={"Content-Type": "application/json",
                      "Cookie": cookie_name + "=" + cookie_value},
             method="POST")
-        with _url.urlopen(req, timeout=1.2) as resp:
+        with _url.urlopen(req, timeout=float(timeout or 1.2)) as resp:
             outer = _json.loads(resp.read().decode("utf-8", "replace"))
-        return isinstance(outer.get("result"), dict)
-    except Exception:
-        return False
+        result = outer.get("result")
+        if not isinstance(result, dict):
+            return False, _elapsed_ms(), "response.result 不是对象"
+        if not result.get("ok"):
+            _e = result.get("error") or {}
+            return False, _elapsed_ms(), "rpc 报错: " + (str(_e)[:120] or "未知")
+        value = result.get("value")
+        if not isinstance(value, dict):
+            return False, _elapsed_ms(), "response.result.value 不是对象"
+        if not isinstance(value.get("items"), list):
+            return False, _elapsed_ms(), "value.items 不是数组（不是 DSH）"
+        return True, _elapsed_ms(), ""
+    except Exception as _exc:  # noqa: BLE001
+        return False, _elapsed_ms(), "%s: %s" % (
+            type(_exc).__name__, str(_exc)[:120])
+
+
+def _dsh_probe_rpc_base(base):
+    """兼容壳：只要布尔。判据全部在 _dsh_probe_rpc_detail 里。"""
+    return _dsh_probe_rpc_detail(base)[0]
 
 
 def _dsh_scan_rpc_bases(limit=80):
@@ -2682,6 +2730,45 @@ def _dsh_scan_rpc_bases(limit=80):
     return ""
 
 
+def _dsh_rediscover(limit_rows=40):
+    """扫本地端口、用签名 RPC 认出 DSH Web，成功即持久化。
+
+    与 _ensure_dsh_web_base 的区别：不走 _DSH_PROBE_CACHE / 自动拉起那套守卫，
+    纯粹「现在扫一遍」。给两个场景用：
+      · /api/dsh/rediscover 诊断接口；
+      · _dsh_current_web_base 的最后一层兜底（守护线程偶发卡住时仍能自愈）。
+    返回 (base, rows)。
+    """
+    import time as _t
+    ports = sorted(set(_dsh_listener_ports()), key=lambda x: (x < 50000, x))
+    rows = []
+    deadline = _t.time() + 20.0
+    for pt in ports:
+        if _t.time() > deadline or len(rows) >= limit_rows:
+            break
+        hp = _dsh_probe_port(pt)
+        if not hp:
+            rows.append({"port": pt, "http": False, "rpc": False})
+            continue
+        ok = _dsh_probe_rpc_base(hp)
+        rows.append({"port": pt, "http": True, "rpc": bool(ok)})
+        if ok:
+            _persist_dsh_web_base(hp)
+            globals()["_DSH_WEB_BASE_CACHE"] = {"t": _t.time(), "base": hp}
+            globals()["_DSH_PROBE_CACHE"] = {"t": _t.time(), "base": hp}
+            # 找到就解黑名单
+            globals()["_DSH_FASTFAIL"] = {"n": 0, "until": 0.0}
+            return hp, rows
+    # ★ 20261129：扫空才计一次。单次抖动不设黑名单（RPC 是 1.2s 超时，
+    #   偶发超时不该让接下来 30s 直接放弃 DSH）；连续两次才认。
+    _fc = dict(globals().get("_DSH_FASTFAIL") or {"n": 0, "until": 0.0})
+    _fc["n"] = int(_fc.get("n") or 0) + 1
+    if _fc["n"] >= 2:
+        _fc["until"] = _t.time() + 30.0
+    globals()["_DSH_FASTFAIL"] = _fc
+    return "", rows
+
+
 def _ensure_dsh_web_base(auto_start=True):
     """发现当前 DSH Web；找不到时按需拉起 GUI，成功即持久化端口。"""
     import os as _os
@@ -2697,13 +2784,22 @@ def _ensure_dsh_web_base(auto_start=True):
         _ports = _dsh_listener_ports()
         if not _ports:
             globals()["_DSH_PROBE_CACHE"] = {"t": _time.time(), "base": ""}
+        _deadline = _time.time() + 20.0
         for port in _ports:
+            if _time.time() > _deadline:
+                break
             base = _dsh_probe_port(port)
-            if base:
-                _persist_dsh_web_base(base)
-                globals()["_DSH_WEB_BASE_CACHE"] = {"t": _time.time(), "base": base}
-                globals()["_DSH_PROBE_CACHE"] = {"t": _time.time(), "base": base}
-                return base
+            if not base:
+                continue
+            # ★ 只看 HTTP 状态码会把别的本地 Web 误判成 DSH（历史上把普通
+            #   200 页面写成 DSH 端口，之后每次提交都 WinError 10061）。
+            #   必须用带签名 cookie 的 session/list RPC 确认才算找到。
+            if not _dsh_probe_rpc_base(base):
+                continue
+            _persist_dsh_web_base(base)
+            globals()["_DSH_WEB_BASE_CACHE"] = {"t": _time.time(), "base": base}
+            globals()["_DSH_PROBE_CACHE"] = {"t": _time.time(), "base": base}
+            return base
         _scan = _dsh_scan_rpc_bases()
         if _scan:
             _persist_dsh_web_base(_scan)
@@ -2745,21 +2841,43 @@ def _dsh_port_watchdog():
     import time as _time
     while True:
         try:
-            _ensure_dsh_web_base(auto_start=True)
-        except Exception:
-            pass
+            _b = _ensure_dsh_web_base(auto_start=True)
+            # ★ 20261129：以前这里是 `except: pass` 全吞 —— 守护线程死了也没人知道，
+            # 更别说把状态暴露出去。现在记一份快照给 /api/dsh/health 的 watchdog 字段。
+            try:
+                globals()["_DSH_WATCH"] = {"last_at": _time.time(),
+                                           "ok": bool(_b), "error": ""}
+            except Exception:  # noqa: BLE001
+                pass
+        except Exception as _e_wd:  # noqa: BLE001
+            try:
+                globals()["_DSH_WATCH"] = {
+                    "last_at": _time.time(), "ok": False,
+                    "error": "%s: %s" % (type(_e_wd).__name__, _e_wd)}
+            except Exception:  # noqa: BLE001
+                pass
         _time.sleep(30)
 
 
-def _dsh_current_web_base() -> str:
+def _dsh_current_web_base(force: bool = False) -> str:
     """定位当前 DSH Web GUI。
 
     旧实现把 56632 写死，但当前 DSH Web 端口是 53664，于是 App 的
     「DSH 本对话」提交时报 WinError 10061。这里按 env/本地覆盖/常见端口
     依次探测，探测不到再回退到 53664。
+
+    ★ 20261129：force=False 时先看 _DSH_FASTFAIL —— DSH 挂掉后
+    _dsh_rediscover 每轮要烧 20s，而前端对 /api/dsh/governed 的超时只有 30s，
+    用户会先看到「读取超时」而不是真实原因。连续两次扫空就进 30s 黑名单，
+    期间所有 DSH 请求毫秒级返回，让上层的错误处理能立刻接管。
     """
     import urllib.request as _url
     import urllib.error as _urlerr
+
+    if not force:
+        _fc = globals().get("_DSH_FASTFAIL") or {}
+        if float(_fc.get("until") or 0) > time.time():
+            return ""
 
     _auto = _ensure_dsh_web_base(auto_start=False)
     if _auto:
@@ -2796,36 +2914,252 @@ def _dsh_current_web_base() -> str:
         "http://127.0.0.1:53665",
     ])
     _cache = globals().get("_DSH_WEB_BASE_CACHE") or {}
-    if _cache.get("base") and time.time() - float(_cache.get("t") or 0) < 5.0:
+    # ★ 成功过的地址要缓存久一点（60s）：RPC 判据有 1.2s 超时，DSH 忙时会偶发
+    #   失败，若缓存只有 5s，就会出现「同一进程里上一个请求能读会话、下一个请求
+    #   却报 unknown url type: '/api/session/prompt'」这种抖动。
+    if _cache.get("base") and time.time() - float(_cache.get("t") or 0) < 60.0:
         return str(_cache["base"])
     seen = set()
     for base in candidates:
         if not base or base in seen:
             continue
         seen.add(base)
+        # 本地覆盖文件由 App 自己 persist，端口存活即信任（再叠一层 RPC 校验
+        # 只会因偶发超时把好地址否掉）；硬编码的旧端口才要求过 RPC 判据。
+        _in_file = False
         try:
-            with _url.urlopen(base + "/", timeout=0.45) as resp:
-                if 100 <= int(resp.status) < 500:
-                    _persist_dsh_web_base(base)
-                    globals()["_DSH_WEB_BASE_CACHE"] = {"t": time.time(), "base": base}
-                    return base
-        except _urlerr.HTTPError as exc:
-            if 100 <= int(exc.code) < 500:
-                _persist_dsh_web_base(base)
+            _in_file = base == _norm(
+                (APP_DIR.parent / "dgtf_memory" / "dsh_web_url.txt")
+                .read_text(encoding="utf-8", errors="replace").strip())
+        except Exception:
+            _in_file = False
+        if _in_file:
+            try:
+                _port = int(base.rsplit(":", 1)[1])
+            except Exception:
+                _port = 0
+            if _port and _dsh_probe_port(_port):
                 globals()["_DSH_WEB_BASE_CACHE"] = {"t": time.time(), "base": base}
                 return base
-        except Exception:
             continue
-    globals()["_DSH_WEB_BASE_CACHE"] = {"t": time.time(), "base": "http://127.0.0.1:53664"}
-    return "http://127.0.0.1:53664"
+        if not _dsh_probe_rpc_base(base):
+            continue
+        _persist_dsh_web_base(base)
+        globals()["_DSH_WEB_BASE_CACHE"] = {"t": time.time(), "base": base}
+        return base
+    # 候选用尽 → 现场扫一遍（守护线程卡在锁/缓存里时的自愈路径）。
+    _hit, _rows = _dsh_rediscover()
+    if _hit:
+        return _hit
+    # 扫也扫不到才返回空串，让上层报「找不到 DSH」；
+    # 写死一个端口只会把错误藏成 502（历史上 56632/53664 都踩过）。
+    globals()["_DSH_WEB_BASE_CACHE"] = {"t": time.time(), "base": ""}
+    return ""
+
+
+# ── DSH 健康快照（20261129）──────────────────────────────────────────────
+# 背景：以前系统里根本没有「DSH 不可用」这个状态 —— /api/health 只判断 dsh.cmd
+# 文件在不在，guard.dsh_ok 只测 TCP 通不通。DSH 一挂，用户看到的就是「一直转圈」。
+_DSH_HEALTH_CACHE = {"t": 0.0, "val": {}}
+_DSH_HEALTH_TTL = 20.0
+_DSH_DEEP_LOCK = None
+_DSH_FASTFAIL = {"n": 0, "until": 0.0}
+_DSH_WATCH = {"last_at": 0.0, "ok": False, "error": ""}
+
+
+def _dsh_health_probe_once():
+    """真探一次：1 次 HTTP 端口探测 + 1 次签名 RPC。不重试。"""
+    import time as _t
+    out = {
+        "ok": False, "state": "unknown", "base": "", "base_source": "none",
+        "port_ok": False,
+        "rpc": {"ok": False, "ms": 0, "error": ""},
+        "session": {"id": ""},
+        "checked_at": _t.time(),
+    }
+    base = _dsh_current_web_base()
+    out["base"] = base
+    out["base_source"] = "cache" if base else "none"
+    if not base:
+        out["state"] = "down"
+        return out
+    try:
+        _port = int(base.rsplit(":", 1)[1])
+    except Exception:
+        _port = 0
+    out["port_ok"] = bool(_port and _dsh_probe_port(_port))
+    if not out["port_ok"]:
+        out["state"] = "down"
+        return out
+    _ok, _ms, _err = _dsh_probe_rpc_detail(base, timeout=2.5)
+    out["rpc"] = {"ok": bool(_ok), "ms": int(_ms), "error": str(_err or "")}
+    try:
+        out["session"]["id"] = str(_dsh_current_session_id() or "")
+    except Exception:  # noqa: BLE001
+        out["session"]["id"] = ""
+    if not _ok:
+        # ★ 这条就是 8773 的照妖镜：端口通、HTTP 200，但 value.items 不是数组
+        out["state"] = "not_dsh"
+        return out
+    if not out["session"]["id"]:
+        out["state"] = "no_session"
+        return out
+    out["ok"] = True
+    out["state"] = "ok"
+    return out
+
+
+def _dsh_health_refresh_bg():
+    import time as _t
+    try:
+        _val = _dsh_health_probe_once()
+        _DSH_HEALTH_CACHE["t"] = _t.time()
+        _DSH_HEALTH_CACHE["val"] = _val
+    except Exception:  # noqa: BLE001
+        pass
+
+
+# ★ 20261129：profile 体检缓存。inspect() 只读 package.json + 目录 stat，很便宜，
+#   但健康快照是高频调用，还是给 60s 缓存。
+_DSH_PROFILE_CACHE = {"t": 0.0, "val": None}
+
+
+def _dsh_profile_cached(force=False):
+    import time as _t
+    now = _t.time()
+    if (not force and _DSH_PROFILE_CACHE["val"] is not None
+            and now - float(_DSH_PROFILE_CACHE["t"] or 0) < 60.0):
+        return dict(_DSH_PROFILE_CACHE["val"])
+    try:
+        import dsh_profile_doctor as _dpd
+        val = _dpd.inspect()
+    except Exception as _e:  # noqa: BLE001
+        # 体检自己失败不该让 App 报红，按「无风险」放行并在 reason 里留痕
+        val = {"ok": True, "reason": "",
+               "error": "%s: %s" % (type(_e).__name__, _e)}
+    _DSH_PROFILE_CACHE["t"] = now
+    _DSH_PROFILE_CACHE["val"] = val
+    return dict(val)
+
+
+def _dsh_health_decorate(out):
+    """给快照补上韧性计数 / 拉起 / watchdog 状态（这些不在单次探测里）。"""
+    try:
+        _rel = _dsh_res_load()
+        out["consecutive_fail"] = int(_rel.get("consecutive_fail") or 0)
+        out["last_error"] = _rel.get("last_error") or None
+        _c = _rel.get("circuit") or {}
+        out["circuit"] = {"open": bool(_c.get("open")),
+                          "open_until": float(_c.get("open_until") or 0),
+                          "trips": int(_c.get("trips") or 0)}
+        out["autostart"] = dict(_rel.get("autostart") or {})
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        out["watchdog"] = dict(_DSH_WATCH)
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        _prof = _dsh_profile_cached()
+        out["profile"] = _prof
+        # profile 坏 = 必然失败（tool 重复注册）。只在「本来一切正常」时
+        # 才把它升级成 profile_unsafe；down 更严重，不该被覆盖。
+        if not _prof.get("ok") and out.get("state") == "ok":
+            out["state"] = "profile_unsafe"
+            out["ok"] = False
+    except Exception:  # noqa: BLE001
+        pass
+    return out
+
+
+def _dsh_health_snapshot(deep=False):
+    """当前 DSH 可用性快照。
+
+    deep=False：**永不阻塞** —— 缓存过期就起后台线程刷新，本次先返回旧值
+                （没有旧值时返回 state=unknown）。前端 15~30s 轮询靠这条。
+    deep=True ：同步真探一次（允许走 _dsh_rediscover 的 20s 预算），
+                同一时刻只允许一个，抢不到返回 state=busy。
+    """
+    import time as _t
+    global _DSH_DEEP_LOCK
+    now = _t.time()
+
+    if deep:
+        if _DSH_DEEP_LOCK is None:
+            import threading as _th0
+            _DSH_DEEP_LOCK = _th0.Lock()
+        if not _DSH_DEEP_LOCK.acquire(blocking=False):
+            _prev = dict(_DSH_HEALTH_CACHE.get("val") or {})
+            _prev.update({"ok": False, "state": "busy", "deep": True,
+                          "error": "另一个深探正在进行"})
+            return _prev
+        try:
+            val = _dsh_health_probe_once()
+            _DSH_HEALTH_CACHE["t"] = now
+            _DSH_HEALTH_CACHE["val"] = val
+        finally:
+            _DSH_DEEP_LOCK.release()
+        out = dict(val)
+        out["age_s"] = 0.0
+        out["stale"] = False
+        out["deep"] = True
+        return _dsh_health_decorate(out)
+
+    cached = _DSH_HEALTH_CACHE.get("val") or {}
+    age = now - float(_DSH_HEALTH_CACHE.get("t") or 0)
+    if not cached or age > _DSH_HEALTH_TTL:
+        try:
+            import threading as _th1
+            _th1.Thread(target=_dsh_health_refresh_bg, daemon=True,
+                        name="dsh-health").start()
+        except Exception:  # noqa: BLE001
+            pass
+    if cached:
+        out = dict(cached)
+        out["age_s"] = round(age, 1)
+        out["stale"] = age > _DSH_HEALTH_TTL
+        out["deep"] = False
+        return _dsh_health_decorate(out)
+    return _dsh_health_decorate(
+        {"ok": False, "state": "unknown", "base": "", "base_source": "none",
+         "port_ok": False, "rpc": {"ok": False, "ms": 0, "error": "尚未探测"},
+         "session": {"id": ""}, "checked_at": 0.0, "age_s": 0.0,
+         "stale": True, "deep": False})
+
+
+def _dsh_wait_ready_bg(timeout=30.0):
+    """用户点了「重启 DSH」之后，在后台等它就绪并刷新健康缓存。"""
+    import time as _t
+    deadline = _t.time() + float(timeout or 30.0)
+    last = None
+    while _t.time() < deadline:
+        _t.sleep(1.5)
+        try:
+            last = _dsh_health_probe_once()
+        except Exception:  # noqa: BLE001
+            continue
+        if last.get("ok"):
+            _DSH_HEALTH_CACHE["t"] = _t.time()
+            _DSH_HEALTH_CACHE["val"] = last
+            return
+    if last is not None:
+        _DSH_HEALTH_CACHE["t"] = _t.time()
+        _DSH_HEALTH_CACHE["val"] = last
 
 
 def _persist_dsh_web_base(base: str) -> None:
-    """把探测到的当前 DSH Web URL 写入本地覆盖，避免进程继承旧端口。"""
+    """把探测到的当前 DSH Web URL 写入本地覆盖，避免进程继承旧端口。
+
+    只有真正发现了 DSH 才会走到这里，所以顺手把快速失败黑名单解掉。
+    """
     try:
         p = APP_DIR.parent / "dgtf_memory" / "dsh_web_url.txt"
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(str(base or "").rstrip("/") + "\n", encoding="utf-8")
+    except Exception:
+        pass
+    try:
+        globals()["_DSH_FASTFAIL"] = {"n": 0, "until": 0.0}
     except Exception:
         pass
 
@@ -3010,6 +3344,201 @@ def _remote_api_allowed() -> bool:
             return False
 
 
+# ── DSH 失败分类与韧性计数（20261129）────────────────────────────────────
+# 目标：DSH 不可用时「先提示 → 再重试 → 连续失败才切本地」。
+# 以前是一失败就把整个 #runlog-body 覆盖成错误块 —— 连用户刚发的问题气泡
+# 都会一起清掉，而且下次发送照样先撞 DSH，一句一句地连续失败。
+_DSH_RES_FILE = "dsh_resilience.json"
+_DSH_RES_CACHE = {"t": 0.0, "val": None}
+_DSH_ATTEMPT_SEEN = {}
+_DSH_KICK = {"last_at": 0.0, "inflight": False, "result": ""}
+_DSH_RETRYABLE = ("dsh_unreachable", "dsh_no_session", "dsh_error")
+
+
+def _dsh_res_path():
+    return APP_DIR.parent / "dgtf_memory" / _DSH_RES_FILE
+
+
+def _dsh_res_default():
+    return {
+        "version": 1, "consecutive_fail": 0,
+        "last_error": {"code": "", "msg": "", "at": 0.0},
+        "last_ok_at": 0.0,
+        "circuit": {"open": False, "opened_at": 0.0, "open_until": 0.0, "trips": 0},
+        "autostart": {"last_kick_at": 0.0, "last_result": "", "kicks": 0},
+        "events": [],
+    }
+
+
+def _dsh_res_load():
+    """读韧性状态（5s 内存缓存，避免每个请求都读盘）。
+
+    ★ 计数权威放在后端而不是 localStorage：多标签页会各自计数、刷新即丢失，
+    而后端能在熔断期直接 0ms 失败，不必空转。
+    """
+    import time as _t
+    now = _t.time()
+    if _DSH_RES_CACHE["val"] is not None and now - float(_DSH_RES_CACHE["t"] or 0) < 5.0:
+        return dict(_DSH_RES_CACHE["val"])
+    val = _dsh_res_default()
+    try:
+        raw = json.loads(_dsh_res_path().read_text(encoding="utf-8", errors="replace"))
+        if isinstance(raw, dict):
+            base = _dsh_res_default()
+            for k in base:
+                if k in raw:
+                    base[k] = raw[k]
+            val = base
+    except Exception:  # noqa: BLE001
+        pass
+    _DSH_RES_CACHE["t"] = now
+    _DSH_RES_CACHE["val"] = val
+    return dict(val)
+
+
+def _dsh_res_save(rec):
+    import time as _t
+    try:
+        _atomic_write_text(_dsh_res_path(),
+                           json.dumps(rec, ensure_ascii=False, indent=2))
+    except Exception:  # noqa: BLE001
+        pass
+    _DSH_RES_CACHE["t"] = _t.time()
+    _DSH_RES_CACHE["val"] = rec
+
+
+def _dsh_attempt_fresh(attempt_id):
+    """同一次点击内的多次请求只算一次失败（前端 steer→queue 会打两次同样的请求）。"""
+    import time as _t
+    if not attempt_id:
+        return True
+    now = _t.time()
+    seen = _DSH_ATTEMPT_SEEN
+    for k in [k for k, v in seen.items() if now - float(v or 0) > 120.0]:
+        seen.pop(k, None)
+    if len(seen) > 64:
+        seen.clear()
+    if attempt_id in seen:
+        return False
+    seen[attempt_id] = now
+    return True
+
+
+def _dsh_res_bump(code, msg, attempt_id=""):
+    """记一次失败；连续 3 次开熔断（默认 60s）。"""
+    import os as _os_b
+    import time as _t
+    rec = _dsh_res_load()
+    now = _t.time()
+    if _dsh_attempt_fresh(attempt_id):
+        rec["consecutive_fail"] = int(rec.get("consecutive_fail") or 0) + 1
+    rec["last_error"] = {"code": str(code), "msg": str(msg)[:300], "at": now}
+    evs = list(rec.get("events") or [])
+    evs.append({"at": now, "code": str(code), "msg": str(msg)[:200]})
+    rec["events"] = evs[-20:]
+    try:
+        _secs = float(_os_b.getenv("DGTF_DSH_CIRCUIT_SECONDS", "60") or 60)
+    except Exception:  # noqa: BLE001
+        _secs = 60.0
+    if int(rec["consecutive_fail"]) >= 3 and not (rec.get("circuit") or {}).get("open"):
+        circ = dict(rec.get("circuit") or {})
+        circ.update({"open": True, "opened_at": now,
+                     "open_until": now + max(10.0, _secs),
+                     "trips": int(circ.get("trips") or 0) + 1})
+        rec["circuit"] = circ
+    _dsh_res_save(rec)
+    return rec
+
+
+def _dsh_res_clear(reason=""):
+    """一次成功就把计数与熔断全清掉。"""
+    import time as _t
+    rec = _dsh_res_default()
+    rec["last_ok_at"] = _t.time()
+    _dsh_res_save(rec)
+    return rec
+
+
+def _dsh_err(code, msg, retryable=None, **extra):
+    if retryable is None:
+        retryable = str(code) in _DSH_RETRYABLE
+    out = {"ok": False, "code": str(code), "error": str(msg)[:300],
+           "retryable": bool(retryable)}
+    out.update(extra)
+    return out
+
+
+def _dsh_classify_exc(exc):
+    """把异常归成可判别的 code。返回 (code, retryable)。
+
+    ★ 判据必须双向：`is already registered` 是 tool 重复注册（重试毫无意义，
+    那是 DSH profile 坏了）；但 `tool input is invalid JSON` 只是参数坏了，
+    不能被同一条宽匹配吃掉 —— 它该归 dsh_error。
+    """
+    s = "%s: %s" % (type(exc).__name__, exc)
+    low = s.lower()
+    if "is already registered" in low:
+        return "dsh_tool_conflict", False
+    if ("winerror 10061" in low or "connection refused" in low
+            or "urlerror" in low or "timed out" in low
+            or "name or service not known" in low
+            or "unknown url type" in low):
+        return "dsh_unreachable", True
+    if "当前会话 id 为空" in s or "没有可用会话" in s:
+        return "dsh_no_session", True
+    return "dsh_error", True
+
+
+def _dsh_kick_autostart(reason=""):
+    """提交失败时踢一脚拉起 DSH。
+
+    与守护线程的分工：守护每 30s 自己转；这里只是「别等那 30s」。
+    **不重置 _DSH_LAST_AUTOSTART** —— 那是守护的全局冷却，抢了会打架。
+    GUI 已在跑（但 RPC 不通）时不 kick，那是要人工重启而不是拉起。
+    """
+    import os as _os_k
+    import threading as _th_k
+    import time as _t
+    if str(_os_k.getenv("DGTF_DSH_KICK", "1")).lower() in ("0", "false", "off", "no"):
+        return {"kicked": False, "reason": "disabled"}
+    if _dsh_gui_running():
+        return {"kicked": False, "reason": "gui_running"}
+    try:
+        _gap = float(_os_k.getenv("DGTF_DSH_KICK_SECONDS", "120") or 120)
+    except Exception:  # noqa: BLE001
+        _gap = 120.0
+    now = _t.time()
+    if _DSH_KICK.get("inflight") or (now - float(_DSH_KICK.get("last_at") or 0) < _gap):
+        return {"kicked": False, "reason": "throttled"}
+    _DSH_KICK["inflight"] = True
+    _DSH_KICK["last_at"] = now
+
+    def _run():
+        try:
+            _b = _ensure_dsh_web_base(auto_start=True)
+            _DSH_KICK["result"] = "ok" if _b else "no_base"
+        except Exception as _e:  # noqa: BLE001
+            _DSH_KICK["result"] = type(_e).__name__
+        finally:
+            _DSH_KICK["inflight"] = False
+            try:
+                _rec = _dsh_res_load()
+                _as = dict(_rec.get("autostart") or {})
+                _as.update({"last_kick_at": now, "last_result": _DSH_KICK["result"],
+                            "kicks": int(_as.get("kicks") or 0) + 1})
+                _rec["autostart"] = _as
+                _dsh_res_save(_rec)
+            except Exception:  # noqa: BLE001
+                pass
+
+    try:
+        _th_k.Thread(target=_run, daemon=True, name="dsh-kick").start()
+    except Exception:  # noqa: BLE001
+        _DSH_KICK["inflight"] = False
+        return {"kicked": False, "reason": "thread_failed"}
+    return {"kicked": True, "reason": str(reason or ""), "eta_s": 15}
+
+
 def _governed_task_prompt(task):
     """Super Agent 治理层：只给规则和任务边界，不替代 DSH 执行循环。"""
     return (
@@ -3025,7 +3554,8 @@ def _governed_task_prompt(task):
         "任务：\n" + str(task or ""))
 
 
-def _dsh_current_prompt(task: str, dry_run: bool = False, mode: str = "queue") -> dict:
+def _dsh_current_prompt(task: str, dry_run: bool = False, mode: str = "queue",
+                        simple: bool = False) -> dict:
     task = str(task or "").strip()
     if not task:
         raise ValueError("task 不能为空")
@@ -3047,8 +3577,14 @@ def _dsh_current_prompt(task: str, dry_run: bool = False, mode: str = "queue") -
         return {"ok": True, "mode": "current-session", "dry_run": True,
                 "session_id": sid, "accepted": False,
                 "text": "已连接 DSH 本对话会话（dry-run，未发送）"}
-    wrapped = ("来自Meta-DGTF app 的“DSH 本对话”入口任务。请直接在当前会话执行；"
-               "如需修改项目可修改，完成后用简体中文给出修改摘要与验证结果。\n\n" + task)
+    if simple:
+        # ★ 20261129 简化模式：第 2 次重试用。不调工具、只出结论，
+        #   把「工具 schema / preset 坏了」这类失败挡在外面。
+        wrapped = ("请直接在当前会话完成任务，用自然语言给出结论，尽量不调用工具。\n\n"
+                   + task)
+    else:
+        wrapped = ("来自Meta-DGTF app 的“DSH 本对话”入口任务。请直接在当前会话执行；"
+                   "如需修改项目可修改，完成后用简体中文给出修改摘要与验证结果。\n\n" + task)
     val = _dsh_current_rpc("session/prompt", {"request": {
         "requestId": "dgtf-" + secrets.token_hex(12),
         "sessionId": sid,
@@ -7112,6 +7648,32 @@ def _app_health_cached():
 _SIDEBAR_CACHE = {"t": 0.0, "val": None}
 _SIDEBAR_OUT = {"t": 0.0, "val": None, "busy": False}
 
+# ── 展示型 GET 的极短 TTL 缓存 ───────────────────────────────────────────
+# 20261112 性能：/api/dsh/proposals 0.40s、/api/agent/sessions 0.17s、
+# /api/dsh/artifacts 0.16s —— 都是恒定开销。Agent 面板一次 loadAgent() 并发 18 个
+# 请求，浏览器同域只有 6 条连接，这几个慢的会把用户点按钮的请求挤在队列里。
+# 它们都是展示型列表，滞后 2 秒无感；写操作后最多滞后一个 TTL。
+_FAST_CACHE: dict = {}
+
+
+def _fast_cached(key: str, ttl: float, fn):
+    import time as _t
+    rec = _FAST_CACHE.get(key)
+    if rec is not None and _t.time() - float(rec[0]) < ttl:
+        return rec[1]
+    val = fn()
+    _FAST_CACHE[key] = (_t.time(), val)
+    return val
+
+
+def _fast_cache_clear(*keys):
+    """写操作后清缓存；不传 key 就全清。"""
+    if not keys:
+        _FAST_CACHE.clear()
+        return
+    for k in keys:
+        _FAST_CACHE.pop(k, None)
+
 
 def _sidebar_outputs_scan_worker():
     import time as _t
@@ -7290,7 +7852,10 @@ def _dsh_guard_status_cached():
 def _sidebar_status_cached():
     import time as _t
     now = _t.time()
-    if _SIDEBAR_CACHE["val"] is not None and now - float(_SIDEBAR_CACHE["t"] or 0) < 0.5:
+    # ★ 20261112 性能：TTL 0.5s → 3.0s。前端每 700ms 拉一次 /api/status/sidebar，
+    #   0.5s 的 TTL 等于「每次轮询都重算」（实测单次 ≈450ms），一直在占连接。
+    #   这些都是展示型读数（引擎名/凭据/输出计数/LLM 状态），滞后 3 秒无感。
+    if _SIDEBAR_CACHE["val"] is not None and now - float(_SIDEBAR_CACHE["t"] or 0) < 3.0:
         return _SIDEBAR_CACHE["val"]
     eng = runner.find_engine()
     dsh = Path(os.getenv("DSH_BIN") or str(Path(os.getenv("LOCALAPPDATA", "")) /
@@ -7348,12 +7913,17 @@ def _app_health():
         "scheduler": bool(mods.get("scheduler") and mods.get("orchestrator")),
         "api_key": bool(creds.get("api_key")),
         "dsh_headless": dsh.is_file(),
+        # ★ 20261129：真正的 DSH Web 可达性（原来是「dsh.cmd 文件在不在」，
+        #   与能不能用毫无关系）。只进 warnings，不进 critical —— App 自身
+        #   的存活判据不能被 DSH 绑架（app_full_check / agent_daemon 都看 health.ok）。
+        "dsh_web": bool(_dsh_health_snapshot().get("ok")),
         "agent_daemon": bool(daemon.get("running")),
         "outputs_dir": oi.OUTPUTS_DIR.is_dir(),
     }
     critical = ["engine_file", "dgtf_v2_modules", "self_feedback_loop",
                 "eml_memory", "fact_flow", "scheduler", "outputs_dir"]
-    warnings = [k for k in ("api_key", "dsh_headless", "agent_daemon") if not checks[k]]
+    warnings = [k for k in ("api_key", "dsh_headless", "agent_daemon", "dsh_web")
+                if not checks[k]]
     return {
         "ok": all(bool(checks[k]) for k in critical),
         "app": {"name": "Meta-DGTF", "version": APP_VERSION,
@@ -7364,6 +7934,9 @@ def _app_health():
                    "scheduler": bool(checks["scheduler"])},
         "checks": checks,
         "warnings": warnings,
+        # ★ 20261129：DSH 完整快照（含 state/base/rpc/session），前端一次拿全，
+        #   不用再单独打一次 /api/dsh/health。
+        "dsh": _dsh_health_snapshot(),
         "modules": mods,
         "config": {"auto_enabled": flat.get("auto.enabled"),
                    "history_limit": flat.get("auto.history_limit"),
@@ -10724,12 +11297,28 @@ class Handler(BaseHTTPRequestHandler):
         if p.startswith("/static/"):
             return self._serve_static(p[len("/static/"):])
 
+        if p == "/api/dsh/health":
+            # DSH 可用性快照。deep=0（默认）永不阻塞：缓存过期就起后台线程刷新，
+            # 本次先返回旧值；deep=1 才同步真探（前端「重新发现」按钮用）。
+            try:
+                if str(os.getenv("DGTF_DSH_HEALTH", "1")).lower() in (
+                        "0", "false", "off", "no"):
+                    return self._json({"ok": False, "state": "disabled",
+                                       "error": "DGTF_DSH_HEALTH=0 已关闭健康探测"})
+                _deep = str((q.get("deep") or ["0"])[0]).lower() in (
+                    "1", "true", "yes", "on")
+                return self._json(_dsh_health_snapshot(deep=_deep))
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "state": "unknown",
+                                   "error": str(_exc)}, 500)
+
         # DGTF-Agent 后端（App 对话框内使用；不接管 V1 生产链）
         if p == "/api/agent/sessions":
             try:
                 from agent_console import list_sessions as _agent_sessions
-                return self._json({"ok": True,
-                                   "sessions": _agent_sessions(30)})
+                return self._json(_fast_cached(
+                    "agent_sessions", 2.0,
+                    lambda: {"ok": True, "sessions": _agent_sessions(30)}))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p.startswith("/api/agent/sessions/") and p.endswith("/trace"):
@@ -10934,6 +11523,12 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 from agent_console import list_agent_skills as _agent_skills
                 return self._json({"ok": True, "skills": _agent_skills()})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/local/health":
+            try:
+                from agent_console import local_autonomy_status as _la_status
+                return self._json(_la_status())
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/config":
@@ -11220,7 +11815,9 @@ class Handler(BaseHTTPRequestHandler):
                     "goal_phase": str(_sa_goal_load().get("phase") or ""),
                     "dsh_takeover_super": bool(
                         __import__("agent_console").load_config().get(
-                            "dsh_super_agent_takeover", True)),
+                            # ★ 20261129：兜底默认值原来是 True，与 DEFAULT_CONFIG(False)
+                            #   和前端勾选框不一致。缺键时应视为「不接管」。
+                            "dsh_super_agent_takeover", False)),
                     "code_patches": sum(
                         1 for _x in (lambda _rows: {
                             _r.get("id"): _r for _r in _rows
@@ -12051,8 +12648,10 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/dsh/proposals":
-            return self._json({"proposals": _list_proposals(),
-                               "summary": _proposal_summary()})
+            return self._json(_fast_cached(
+                "dsh_proposals", 2.0,
+                lambda: {"proposals": _list_proposals(),
+                         "summary": _proposal_summary()}))
         if p == "/api/fs/file":
             rel = unquote((q.get("path") or [""])[0] or "")
             rec = _safe_workspace_file(rel)
@@ -12066,7 +12665,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"error": "artifact not found"}, 404)
             return self._json(rec)
         if p == "/api/dsh/artifacts":
-            return self._json({"artifacts": _list_dsh_artifacts()})
+            return self._json(_fast_cached(
+                "dsh_artifacts", 2.0,
+                lambda: {"artifacts": _list_dsh_artifacts()}))
         if p == "/api/dsh/sessions":
             return self._json({"sessions": _list_dsh_sessions()})
         if p == "/api/dsh/idle_session":
@@ -12730,6 +13331,71 @@ class Handler(BaseHTTPRequestHandler):
         global _LAST_CANCEL_TS
         u = urlparse(self.path)
         p = u.path
+        if p == "/api/dsh/restart":
+            # 用户手势重启 DSH。安全闸：GUI 已在跑就绝不重启（沿用
+            # _ensure_dsh_web_base 的铁律 —— 多实例会抢端口）；这里只负责把
+            # 「没在跑的那一个」拉起来。真正需要重启在跑的实例时，请用户手动关窗口。
+            if not self._guard():
+                return
+            try:
+                if str(os.getenv("DGTF_DSH_RESTART", "1")).lower() in (
+                        "0", "false", "off", "no"):
+                    return self._json({"ok": False, "code": "disabled"})
+                if _dsh_gui_running():
+                    return self._json({
+                        "ok": False, "code": "already_running",
+                        "error": "DSH 已在运行，请用「重新发现」；"
+                                 "要重启请先手动关掉 DSH 窗口"})
+                _exes = _dsh_gui_candidates()
+                if not _exes:
+                    return self._json({"ok": False, "code": "no_binary",
+                                       "error": "找不到 DeepSeek Harness 可执行文件"})
+                globals()["_DSH_LAST_AUTOSTART"] = 0   # 用户手势，不吃 60s 冷却
+                import subprocess as _sp_r
+                _sp_r.Popen([_exes[0]], cwd=str(Path(_exes[0]).parent),
+                            creationflags=getattr(_sp_r, "CREATE_NO_WINDOW", 0),
+                            stdout=_sp_r.DEVNULL, stderr=_sp_r.DEVNULL)
+                import threading as _th_r
+                _th_r.Thread(target=_dsh_wait_ready_bg, daemon=True,
+                             name="dsh-restart").start()
+                return self._json({"ok": True, "starting": True, "eta_s": 15,
+                                   "exe": _exes[0]})
+            except Exception as _exc_r:  # noqa: BLE001
+                return self._json({"ok": False, "code": "error",
+                                   "error": str(_exc_r)}, 500)
+        if p == "/api/dsh/reset":
+            # 用户点「重试 DSH」：清掉熔断与失败计数，并解掉快速失败黑名单。
+            # 这是唯一会主动清零的地方 —— 健康探测失败**不计数**，避免抖动打爆。
+            if not self._guard():
+                return
+            try:
+                _rel_r = _dsh_res_clear("user_reset")
+                globals()["_DSH_FASTFAIL"] = {"n": 0, "until": 0.0}
+                return self._json({"ok": True, "consecutive_fail": 0,
+                                   "circuit": (_rel_r.get("circuit") or {})})
+            except Exception as _exc_r2:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_r2)}, 500)
+        if p == "/api/dsh/profile/repair":
+            # 修复 profile：改名 node_modules + 清空 dependencies（bundles 不动）。
+            # **绝不自动执行** —— 改 ~/.dsh 属破坏性操作，必须用户手势；
+            # 且 DSH 在跑时不许动（改名会和启动/加载打架）。
+            if not self._guard():
+                return
+            try:
+                if _dsh_gui_running():
+                    return self._json({"ok": False, "code": "dsh_running",
+                                       "error": "DSH 正在运行，请先关闭 DSH 窗口再修复"})
+                import dsh_profile_doctor as _dpd_r
+                _before = _dpd_r.inspect()
+                _res = _dpd_r.repair()
+                _after = _dpd_r.inspect()
+                globals()["_DSH_PROFILE_CACHE"] = {"t": time.time(), "val": _after}
+                _res["before"] = _before
+                _res["after"] = _after
+                return self._json(_res)
+            except Exception as _exc_p:  # noqa: BLE001
+                return self._json({"ok": False, "code": "error",
+                                   "error": str(_exc_p)}, 500)
         # sendBeacon 无自定义头：只接受 CSRF query + 正常访问口令
         if p == "/api/app/beacon-shutdown":
             try:
@@ -12806,6 +13472,15 @@ class Handler(BaseHTTPRequestHandler):
                 _payload = self._read_json() or {}
                 return self._json(_v2main_run(_payload.get("task") or "",
                                                _payload.get("mode") or "auto"))
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/local/selftest":
+            try:
+                from agent_console import local_autonomy_selftest as _la_selftest
+                _p = self._read_json() or {}
+                _out = _la_selftest(_p.get("task") or "",
+                                    int(_p.get("timeout") or 45))
+                return self._json(_out)
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/autonomous/stream":
@@ -14438,6 +15113,19 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": True, "session_id": _psid})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/dsh/rediscover":
+            # 带诊断的「重新发现 DSH Web」：返回每个候选端口的 http/rpc 探测结果。
+            # 端口守护明明在跑却写不出文件时，靠这个接口直接看出是哪一步断了。
+            # 注：这是 **POST** 路由（前端按钮要用 POST 调）。健康快照在 GET /api/dsh/health。
+            try:
+                _hit, _rows = _dsh_rediscover()
+                return self._json({
+                    "ok": bool(_hit), "base": _hit,
+                    "candidates": _rows[:40],
+                    "file": (APP_DIR.parent / "dgtf_memory" / "dsh_web_url.txt")
+                    .read_text(encoding="utf-8", errors="replace").strip()})
+            except Exception as _exc:
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/dsh/current/conversation":
             data = self._read_json()
             try:
@@ -14463,6 +15151,34 @@ class Handler(BaseHTTPRequestHandler):
             task = str(data.get("task") or "").strip()
             if len(task) > 8000:
                 task = task[:8000]
+            _attempt_id = str(data.get("attempt_id") or "")[:64]
+            _force = bool(data.get("force"))
+            # ★ 20261129 防复发：profile 坏了（node_modules 又冒出来）就必然失败。
+            #   与其让用户等一次 25 秒的提交再报错，不如 3 毫秒拒掉并说清原因。
+            if str(os.getenv("DGTF_DSH_PROFILE_DOCTOR", "1")).lower() not in (
+                    "0", "false", "off", "no"):
+                try:
+                    _prof0 = _dsh_profile_cached()
+                    if not _prof0.get("ok"):
+                        return self._json(_dsh_err(
+                            "dsh_profile_unsafe",
+                            "DSH profile 有风险：" + (_prof0.get("reason") or "未知"),
+                            retryable=False, profile=_prof0))
+                except Exception:  # noqa: BLE001
+                    pass
+            # 熔断：连续 3 次失败后 60s 内直接拒，省掉一轮 25s 的空转。
+            _rel0 = _dsh_res_load()
+            _circ0 = _rel0.get("circuit") or {}
+            if (_circ0.get("open")
+                    and float(_circ0.get("open_until") or 0) > time.time()
+                    and not _force):
+                return self._json(_dsh_err(
+                    "dsh_circuit_open",
+                    "DSH 连续 %d 次失败，已熔断；%d 秒后自动解除" % (
+                        int(_rel0.get("consecutive_fail") or 0),
+                        max(0, int(float(_circ0.get("open_until") or 0) - time.time()))),
+                    consecutive_fail=int(_rel0.get("consecutive_fail") or 0),
+                    fallback=True, circuit_open=True))
             try:
                 _prompt = _governed_task_prompt(task)
                 _meta = {}
@@ -14477,7 +15193,8 @@ class Handler(BaseHTTPRequestHandler):
                 _out = _dsh_current_prompt(
                     _prompt,
                     dry_run=bool(data.get("dry_run")),
-                    mode=str(data.get("mode") or "queue"))
+                    mode=str(data.get("mode") or "queue"),
+                    simple=bool(data.get("simple")))
                 _out["governance"] = "super-agent-v2"
                 _out["governance_meta"] = _meta
                 try:
@@ -14488,11 +15205,31 @@ class Handler(BaseHTTPRequestHandler):
                         dry_run=bool(data.get("dry_run")))
                 except Exception:
                     pass
+                _dsh_res_clear("submit_ok")
                 return self._json(_out)
             except ValueError as exc:
-                return self._json({"ok": False, "error": str(exc)}, 400)
+                # 参数错（task 为空）不该计入熔断计数
+                return self._json(_dsh_err("bad_request", str(exc),
+                                           retryable=False), 400)
             except Exception as exc:  # noqa: BLE001
-                return self._json({"ok": False, "error": str(exc)}, 502)
+                # ★ 20261129：失败一律 **HTTP 200 + code**。
+                #   原来返回 502，而前端 api() 见到 502 会 350ms 后静默重发同一个
+                #   URL —— 用户点一次 = 打两次 DSH，失败计数直接翻倍。
+                _code, _rt = _dsh_classify_exc(exc)
+                _rel = _dsh_res_bump(_code, str(exc), _attempt_id)
+                _kick = {"kicked": False}
+                if _code in ("dsh_unreachable", "dsh_no_session", "dsh_error"):
+                    try:
+                        _kick = _dsh_kick_autostart(_code)
+                    except Exception:  # noqa: BLE001
+                        _kick = {"kicked": False}
+                return self._json(_dsh_err(
+                    _code, str(exc),
+                    retryable=_rt,
+                    consecutive_fail=int(_rel.get("consecutive_fail") or 0),
+                    fallback=(int(_rel.get("consecutive_fail") or 0) >= 3),
+                    autostart=_kick,
+                    circuit_open=bool((_rel.get("circuit") or {}).get("open"))))
         if p == "/api/dsh/learning/maintain":
             try:
                 from autolearn import maintain as _learn_maintain
@@ -15732,6 +16469,28 @@ def main() -> int:
         else:
             print("  Autopilot：未启用（agent_daemon 仍运行）")
 
+    # ★ 20261129：启动时体检一次 DSH profile。
+    #   2026-11-12 那次「Super Agent 每发必失败」的根因就是
+    #   ~/.dsh/profiles/desktop/node_modules 被 cordis 当成插件源、tool 重复注册。
+    #   这里只告警 + 落文件，**不自动改** —— 改 ~/.dsh 必须用户手势。
+    try:
+        _prof_boot = _dsh_profile_cached(force=True)
+        if not _prof_boot.get("ok"):
+            print("  ⚠ DSH profile 有风险：%s" % (_prof_boot.get("reason") or "未知"),
+                  flush=True)
+            print("    修复：关闭 DSH 后点 Super Agent 配置里的「修复 profile」，"
+                  "或 POST /api/dsh/profile/repair", flush=True)
+            try:
+                _atomic_write_text(
+                    APP_DIR.parent / "dgtf_memory" / "dsh_profile_alert.json",
+                    json.dumps(_prof_boot, ensure_ascii=False, indent=2))
+            except Exception:  # noqa: BLE001
+                pass
+        else:
+            print("  DSH profile：正常", flush=True)
+    except Exception as _e_prof:  # noqa: BLE001
+        print("  DSH profile 体检失败（忽略）：%s" % _e_prof, flush=True)
+
     # DSH Web 端口守护：发现/拉起 GUI 并更新 dgtf_memory/dsh_web_url.txt。
     try:
         import threading as _th_dsh
@@ -15773,6 +16532,33 @@ def main() -> int:
         _latest_readout_payload()
     except Exception as _e:  # noqa: BLE001
         print("  读数台预热失败（忽略）：%s" % _e, flush=True)
+    # ★ 20261112 性能：后台预热产物索引。
+    #   outputs_index.scan() 首次要解析 outputs/ 下近 2 万个文件，实测 17.7s；
+    #   不预热的话用户第一次打开「Super Agent 产物」标签就会干等十几秒。
+    #   放后台线程跑，不阻塞启动；跑完 _CACHE 就绪，后续 /api/outputs 约 0.15s。
+    try:
+        import threading as _th_out
+
+        def _warm_outputs():
+            try:
+                import outputs_index as _oi_warm
+                _oi_warm.scan()
+            except Exception:  # noqa: BLE001
+                pass
+            # ★ 20261129：/api/chats 首开的 13.7s 全在 _quality_index()（解析
+            #   2465 个 packed.json）。这里先算一次把 60s 缓存填上，
+            #   用户第一次点「历史对话」就是 ~1s 而不是干等。
+            #   算失败无所谓 —— 下次请求会自己再算。
+            try:
+                import dashboard as _dash_warm
+                _dash_warm._quality_index()
+            except Exception:  # noqa: BLE001
+                pass
+
+        _th_out.Thread(target=_warm_outputs, daemon=True,
+                       name="outputs-warm").start()
+    except Exception:  # noqa: BLE001
+        pass
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

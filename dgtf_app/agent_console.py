@@ -58,7 +58,11 @@ DEFAULT_CONFIG = {
     "v2main_migrated": True,
     "remote_api_enabled": False,
     "dsh_takeover": False,
-    "dsh_super_agent_takeover": True,
+    # 20261112：DSH 侧 agent-preset 工具重复注册（tool "read" is already
+    # registered），session/create 与 session/prompt 全部失败，DSH 通道
+    # 不可用。默认回落到本地 Super Agent 保证可用性；DSH 修好后在
+    # 「Super Agent 配置」里勾回「DSH 接管」即可切回。
+    "dsh_super_agent_takeover": False,
     "quality_threshold": 50,
 }
 
@@ -134,6 +138,14 @@ def load_config() -> dict:
     cfg["max_wall_seconds"] = max(0.0, min(3600.0, float(cfg.get("max_wall_seconds") or 0)))
     cfg["price_cny_per_m"] = max(0.0, min(10000.0, float(cfg.get("price_cny_per_m") or 0)))
     cfg["remote_api_enabled"] = bool(cfg.get("remote_api_enabled", False))
+    # ★ 20261129：这个键原来没有规范化。两个坑一起补：
+    #   ① 缺键时按「不接管」（与 DEFAULT_CONFIG、前端 === true 一致）；
+    #   ② JSON 里若写成字符串 "false"，bool("false") 是 True —— 会被误判成「接管开」。
+    #      字符串一律按字面量解析，别交给 bool()。
+    _dst_v = cfg.get("dsh_super_agent_takeover", False)
+    if isinstance(_dst_v, str):
+        _dst_v = _dst_v.strip().lower() in ("1", "true", "yes", "on")
+    cfg["dsh_super_agent_takeover"] = bool(_dst_v)
     cfg["quality_threshold"] = max(0, min(100, int(cfg.get("quality_threshold") or 50)))
     cfg["outer_rounds"] = max(0, min(4, int(cfg.get("outer_rounds") or 0)))
     cfg["layer_spiral_rounds"] = max(0, min(4, int(cfg.get("layer_spiral_rounds") or 0)))
@@ -2239,3 +2251,92 @@ def run_team(question: str, backend: str = "dry", rounds: int = 1,
         "usage": usage,
         "team": out,
     }
+
+LOCAL_AUTONOMY_AUDIT = ROOT / "dgtf_memory" / "local_autonomy_selftest.json"
+
+
+def local_autonomy_status():
+    """只读：判断当前 Super Agent 是否具备不依赖 DSH 的本地自主能力。"""
+    cfg = load_config()
+    lc = {}
+    try:
+        from local_chain import health_snapshot as _lc_health
+        lc = _lc_health()
+    except Exception as exc:  # noqa: BLE001
+        lc = {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+    dsh_required = bool(cfg.get("dsh_super_agent_takeover"))
+    remote = bool(cfg.get("remote_api_enabled"))
+    local_llm = str(cfg.get("llm_base_url") or "").startswith("http://127.0.0.1:8773")
+    lc_ok = bool(lc.get("ok") and lc.get("service_ok") and lc.get("shim_ok"))
+    return {
+        "ok": bool((not dsh_required) and lc_ok and (not remote) and local_llm),
+        "schema": "meta_dgtf.local_autonomy.v1",
+        "backend": str(cfg.get("backend") or ""),
+        "model": str(cfg.get("model") or ""),
+        "llm_base_url": str(cfg.get("llm_base_url") or ""),
+        "llm_model": str(cfg.get("llm_model") or ""),
+        "local_llm": local_llm,
+        "remote_api_enabled": remote,
+        "dsh_required": dsh_required,
+        "local_chain": lc,
+        "checks": {
+            "local_chain": lc_ok,
+            "local_llm": local_llm,
+            "no_dsh_dependency": not dsh_required,
+            "no_remote_dependency": not remote,
+        },
+    }
+
+
+def local_autonomy_selftest(task="", timeout=45):
+    """真实跑一条本地自主闭环，证明不需要 DSH / 远程 API。"""
+    import time
+    task = str(task or "").strip() or "本地自主自检：请用一句话回答 1+1 等于几？"
+    cfg = load_config()
+    cfg.update({
+        "backend": "dgtf_super_agent",
+        "dsh_super_agent_takeover": False,
+        "remote_api_enabled": False,
+        "max_steps": 1,
+        "max_tool_steps": 1,
+        "max_tokens": 4000,
+        "max_wall_seconds": max(10, min(90, int(timeout or 45))),
+        "self_review": False,
+        "model": "deepseek-flash",
+        "llm_base_url": "http://127.0.0.1:8773/v1",
+        "llm_model": "local",
+    })
+    t0 = time.time()
+    final = ""
+    done = None
+    error = ""
+    try:
+        for ev in stream_autonomous(task, cfg):
+            if ev.get("type") == "final":
+                final = str(ev.get("text") or "")
+            elif ev.get("type") == "done":
+                done = ev
+            elif ev.get("type") == "error":
+                error = str(ev.get("error") or ev)
+    except Exception as exc:  # noqa: BLE001
+        error = "%s: %s" % (type(exc).__name__, exc)
+    out = {
+        "ok": bool(done and done.get("ok") and not error),
+        "schema": "meta_dgtf.local_autonomy_selftest.v1",
+        "task": task,
+        "wall_s": round(time.time() - t0, 2),
+        "final": final[:1000],
+        "done": done or {},
+        "error": error[:1000],
+        "dsh_required": False,
+        "remote_api_enabled": False,
+        "checked_at": time.time(),
+    }
+    try:
+        LOCAL_AUTONOMY_AUDIT.parent.mkdir(parents=True, exist_ok=True)
+        LOCAL_AUTONOMY_AUDIT.write_text(json.dumps(out, ensure_ascii=False, indent=1),
+                                        encoding="utf-8")
+    except Exception:
+        pass
+    return out
+
