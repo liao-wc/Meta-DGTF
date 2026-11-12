@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.23"
+APP_VERSION = "2.11.24"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -2606,6 +2606,71 @@ def _dsh_probe_port(port, timeout=0.35):
     return ""
 
 
+
+def _dsh_probe_rpc_base(base):
+    """用带签名 cookie 的 DSH RPC 探测，避免被其他本地服务 401 误导。"""
+    import json as _json
+    import secrets as _secrets
+    import urllib.request as _url
+    try:
+        cookie_name, cookie_value = _dsh_current_cookie(base)
+        env = {
+            "type": "client-request",
+            "rpcId": "dgtf-probe-" + _secrets.token_hex(6),
+            "method": "session/list",
+            "payload": {"args": {"_request": {}}},
+        }
+        req = _url.Request(
+            base + "/api/session/list",
+            data=_json.dumps(env, ensure_ascii=False).encode("utf-8"),
+            headers={"Content-Type": "application/json",
+                     "Cookie": cookie_name + "=" + cookie_value},
+            method="POST")
+        with _url.urlopen(req, timeout=1.2) as resp:
+            outer = _json.loads(resp.read().decode("utf-8", "replace"))
+        return isinstance(outer.get("result"), dict)
+    except Exception:
+        return False
+
+
+def _dsh_scan_rpc_bases(limit=80):
+    """扫描本地监听端口，用 DSH RPC 识别当前 Web（netstat 的 PID 可能为 0）。"""
+    import subprocess
+    import time as _time
+    try:
+        raw = subprocess.run(["netstat", "-ano"], capture_output=True,
+                             text=True, encoding="utf-8", errors="replace",
+                             timeout=4).stdout
+    except Exception:
+        return ""
+    rows = []
+    for line in raw.splitlines():
+        parts = line.split()
+        if len(parts) < 5 or parts[0].upper() != "TCP":
+            continue
+        for addr in (parts[1], parts[2]):
+            if not addr.startswith("127.0.0.1:"):
+                continue
+            try:
+                port = int(addr.rsplit(":", 1)[1])
+            except Exception:
+                continue
+            if port in (8765, 9223) or port < 1024:
+                continue
+            # DSH 的监听 socket 可能由 Electron 托管，netstat 只显示
+            # ESTABLISHED 行而不显示 LISTENING；两端都纳入候选。
+            rows.append((0 if parts[4] == "0" else 1, port))
+    rows = sorted(set(rows))[:max(1, int(limit or 80))]
+    deadline = _time.time() + 6.0
+    for _, port in rows:
+        if _time.time() > deadline:
+            break
+        base = "http://127.0.0.1:%d" % port
+        if _dsh_probe_port(port, timeout=0.2) and _dsh_probe_rpc_base(base):
+            return base
+    return ""
+
+
 def _ensure_dsh_web_base(auto_start=True):
     """发现当前 DSH Web；找不到时按需拉起 GUI，成功即持久化端口。"""
     import os as _os
@@ -2628,6 +2693,12 @@ def _ensure_dsh_web_base(auto_start=True):
                 globals()["_DSH_WEB_BASE_CACHE"] = {"t": _time.time(), "base": base}
                 globals()["_DSH_PROBE_CACHE"] = {"t": _time.time(), "base": base}
                 return base
+        _scan = _dsh_scan_rpc_bases()
+        if _scan:
+            _persist_dsh_web_base(_scan)
+            globals()["_DSH_WEB_BASE_CACHE"] = {"t": _time.time(), "base": _scan}
+            globals()["_DSH_PROBE_CACHE"] = {"t": _time.time(), "base": _scan}
+            return _scan
         if not auto_start or str(_os.getenv("DGTF_DSH_AUTO_START", "1")).lower() in (
                 "0", "false", "off", "no"):
             return ""

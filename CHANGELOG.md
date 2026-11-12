@@ -1,3 +1,8 @@
+【App 2.11.24（2026-11-12，PATCH · DSH 端口发现）】
+【主题】修复 DSH 重启后 App 显示「DSH 接管失败 / WinError 10061」。
+【改动】扫描本地 TCP 连接并用签名 RPC 校验当前 DSH Web 端口；解决 netstat 无 LISTENING/PID=0。
+【验证】/api/dsh/governed dry-run ok；app_version_check、file_integrity_check。
+
 【App 2.11.23（2026-11-12，PATCH · CSP 合规）】
 【主题】修复内联主题脚本被 CSP 阻断，恢复 UI 自动化回归。
 【改动】theme-boot.js 外置；静态缓存串 2.11.23-status-top-34；巡检 UI 检查适配当前 DSH 模式入口。
