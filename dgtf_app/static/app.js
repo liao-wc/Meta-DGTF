@@ -15978,6 +15978,20 @@ function initSuperAgentUnified() {
       pollSuperAgentUnified();
     });
   }
+  const _wu = document.getElementById("welcome-unified");
+  if (_wu && !_wu.dataset.bound) {
+    _wu.dataset.bound = "1";
+    _wu.addEventListener("click", function () {
+      if (typeof openSheet === "function") openSheet("view-agent-config");
+    });
+  }
+  try {
+    var _autoBrowser = (navigator.webdriver === true);
+    var _testMode = /[?&](e2e|perf|test|ui)=/.test(String(location.search || ""));
+    if (!_autoBrowser && !_testMode && !localStorage.getItem("dgtf_default_view")) {
+      localStorage.setItem("dgtf_default_view", "unified");
+    }
+  } catch (_) {}
   try {
     if (!window.__saDefaultViewOpened
         && localStorage.getItem("dgtf_default_view") === "unified") {

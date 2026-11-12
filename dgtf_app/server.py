@@ -3554,7 +3554,7 @@ def _governed_task_prompt(task):
         "任务：\n" + str(task or ""))
 
 
-def _dsh_current_prompt(task: str, dry_run: bool = False, mode: str = "queue",
+def _dsh_current_prompt(task: str, dry_run: bool = False, mode: str = "auto",
                         simple: bool = False) -> dict:
     task = str(task or "").strip()
     if not task:
@@ -3577,7 +3577,12 @@ def _dsh_current_prompt(task: str, dry_run: bool = False, mode: str = "queue",
         return {"ok": True, "mode": "current-session", "dry_run": True,
                 "session_id": sid, "accepted": False,
                 "text": "已连接 DSH 本对话会话（dry-run，未发送）"}
-    # ★ 入口任务必须携带当前目标上下文：上传任务时让 DSH 明确恢复/继续目标。
+    # ★ 入口任务先确保当前目标为 active；再携带目标上下文，避免 DSH 收到任务后看不到目标。
+    try:
+        if not any(k in task for k in ("暂停目标", "暂停 DSH 目标", "暂停DSH目标")):
+            _ensure_goal_active()
+    except Exception:
+        pass
     wrapped = _dsh_entry_wrapped(task, simple=simple)
     val = _dsh_current_rpc("session/prompt", {"request": {
         "requestId": "dgtf-" + secrets.token_hex(12),
@@ -3917,14 +3922,25 @@ def _dsh_stream_recover(payload: dict) -> dict:
     if not task:
         task = ("上一个工具调用因参数 JSON 无效而中断。请从断点继续完成原任务；"
                 "重新生成合法的工具参数 JSON，不要重复已完成的步骤。完成后给出结果。")
+    try:
+        _ensure_goal_active()
+    except Exception:
+        pass
     task = _dsh_goal_resume_prompt(task)
+    _mode = "steer"
+    try:
+        if not bool((_dsh_session_messages(sid, 10) or {}).get("running")):
+            _mode = "queue"
+    except Exception:
+        pass
     try:
         _dsh_current_rpc("session/prompt", {"request": {
             "requestId": "dgtf-recover-" + __import__("secrets").token_hex(10),
-            "sessionId": sid, "mode": "queue",
+            "sessionId": sid, "mode": _mode,
             "content": [{"type": "text", "text": task}],
             "clientTimeZone": "Asia/Shanghai"}})
-        return {"ok": True, "session_id": sid, "accepted": True}
+        return {"ok": True, "session_id": sid, "accepted": True,
+                "mode": _mode}
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": str(exc)[:300]}
 
@@ -4122,15 +4138,18 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text):
             slot_acquired = _LOCAL_CHAT_SLOTS.acquire(timeout=900)
         if not slot_acquired:
             raise RuntimeError("local_concurrency_timeout")
+        _pre_running = False
         try:
             pre = _dsh_session_messages(dsh_sid, 100)
+            _pre_running = bool(pre.get("running"))
             before = max([int(m.get("seq") or 0) for m in (pre.get("messages") or [])
                           if str(m.get("role")) == "assistant"] or [0])
             start_seq = int(pre.get("as_of") or 0)
         except Exception:
             before, start_seq = 0, 0
         req = {"requestId": "dgtf-local-" + __import__("secrets").token_hex(10),
-               "sessionId": dsh_sid, "mode": "queue",
+               "sessionId": dsh_sid,
+               "mode": ("steer" if _pre_running else "queue"),
                "content": [{"type": "text", "text": text}],
                "clientTimeZone": "Asia/Shanghai"}
         _dsh_current_rpc("session/prompt", {"request": req})
@@ -4453,6 +4472,37 @@ def _super_agent_app_action(task):
     return None
 
 
+def _ensure_goal_active() -> dict:
+    """Actively resume a paused/blocked DSH goal before dispatching a task."""
+    try:
+        _main_sid = str((_app_state_ensure() or {}).get("main_session_id") or "")
+        _cur_sid = str(_dsh_current_session_id() or "")
+    except Exception:
+        _main_sid, _cur_sid = "", ""
+    if _main_sid and _cur_sid and _cur_sid != _main_sid:
+        return {"ok": True, "resumed": False, "reason": "not_main_session",
+                "phase": ""}
+    try:
+        goal = _dsh_current_goal_state() or {}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:200]}
+    objective = str(goal.get("objective") or "").strip()
+    phase = str(goal.get("phase") or "")
+    if not objective:
+        return {"ok": True, "resumed": False, "phase": phase,
+                "reason": "no_goal"}
+    if phase in ("active", "complete"):
+        return {"ok": True, "resumed": False, "phase": phase}
+    try:
+        out = _sa_goal_control("resume")
+        return {"ok": bool(out.get("ok")), "resumed": bool(out.get("ok")),
+                "phase": (out.get("dsh_goal") or {}).get("phase") or phase,
+                "control": out}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "resumed": False, "phase": phase,
+                "error": str(exc)[:200]}
+
+
 def _super_agent_unified_run(payload: dict) -> dict:
     import time as _time
     import uuid as _uuid
@@ -4474,12 +4524,15 @@ def _super_agent_unified_run(payload: dict) -> dict:
     complex_hint = (len(text) > 90 or any(k in text for k in (
         "并行", "多步", "复杂", "全面", "调研", "架构", "分阶段",
         "多个", "同时", "团队", "接管")))
+    goal_state = _ensure_goal_active()
+    exec_text = _dsh_goal_resume_prompt(text)
     if mode == "team" or (mode in ("auto", "dsh") and complex_hint):
         from dgtf_super_agent.src.closed_loop import queue_dsh_execution as _q
-        req = _q(text)
+        req = _q(exec_text)
         qid = str((req or {}).get("id") or "")
         run.update({"kind": "team", "status": "queued",
-                    "queue_id": qid, "final": "已派发团队并行任务"})
+                    "queue_id": qid, "goal_resume": goal_state,
+                    "final": "已派发团队并行任务"})
         _unified_control_save({"latest": run})
         return {"ok": True, "run": run}
     from agent_console import load_session as _load_local
@@ -4491,7 +4544,7 @@ def _super_agent_unified_run(payload: dict) -> dict:
     except Exception:
         pass
     start = _agent_local_chat_async({"local_session_id": local_sid,
-                                     "text": text})
+                                     "text": exec_text})
     if not (start or {}).get("ok"):
         return {"ok": False, "error": (start or {}).get("error") or "start_failed"}
     run.update({"kind": "local", "status": "running",
@@ -4500,6 +4553,7 @@ def _super_agent_unified_run(payload: dict) -> dict:
                                       or bind.get("dsh_session_id") or ""),
                 "queued": bool((start or {}).get("queued")),
                 "position": int((start or {}).get("position") or 0),
+                "goal_resume": goal_state,
                 "final": ""})
     _unified_control_save({"latest": run})
     return {"ok": True, "run": run}
@@ -11849,28 +11903,34 @@ def _sa_goal_binding_status():
     return out
 
 
-def _sa_goal_control(action: str) -> dict:
-    """Pause/resume the live DSH goal and sync the App goal snapshot."""
+def _sa_goal_control(action: str, session_id: str = "") -> dict:
+    """Pause/resume a DSH goal; only sync the App goal for the main session."""
     import time as _t
     act = str(action or "").strip().lower()
     if act not in ("pause", "resume", "clear", "edit"):
         return {"ok": False, "error": "unsupported_goal_action"}
-    sid = str(_dsh_current_session_id() or "")
+    sid = str(session_id or _dsh_current_session_id() or "")
     if not sid:
         return {"ok": False, "error": "dsh_session_unavailable"}
     desired = "paused" if act == "pause" else "active"
+    try:
+        _main_sid = str((_app_state_ensure() or {}).get("main_session_id") or "")
+    except Exception:
+        _main_sid = ""
+    _is_main = bool(_main_sid and sid == _main_sid)
 
     def _sync():
         try:
-            dg = _dsh_current_goal_state() or {}
+            dg = _dsh_current_goal_state() if sid == str(_dsh_current_session_id() or "") else {}
         except Exception:
             dg = {}
-        try:
-            _sa_goal_save({"phase": desired,
-                           "objective": dg.get("objective") or ""})
-            _sa_goal_binding(dg)
-        except Exception:
-            pass
+        if _is_main and dg.get("id"):
+            try:
+                _sa_goal_save({"phase": desired,
+                               "objective": dg.get("objective") or ""})
+                _sa_goal_binding(dg)
+            except Exception:
+                pass
         return dg
 
     try:
