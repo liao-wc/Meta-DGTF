@@ -1,194 +1,87 @@
 {
  "ok": true,
- "source": "super_agent_acceptance_matrix",
- "report": "D:\\Meta-DGTF-道生三阶模型\\runs\\super_agent_acceptance\\20261113_004030\\report.json",
- "started": 1794501630.8081357,
- "finished": 1794501685.7213316,
- "elapsed_s": 54.9,
- "cases": [
+ "started": 1794501810.9636323,
+ "elapsed_s": 160.0,
+ "suites": [
   {
-   "id": "health",
-   "name": "App 健康",
+   "name": "local_sa_e2e",
    "ok": true,
-   "duration_s": 0.03,
-   "detail": {
-    "version": "2.11.35",
-    "commit": "853eeed339f1",
-    "warnings": [
-     "local_autonomy"
-    ]
-   }
+   "elapsed_s": 9.5,
+   "returncode": 0,
+   "tail": "{\n \"ok\": true,\n \"local_session_id\": \"local-e2e-1794501811\",\n \"route_ok\": true,\n \"routes\": {\n  \"你好\": {\n   \"mode\": \"local\",\n   \"source\": \"heuristic\"\n  },\n  \"检查当前项目状态\": {\n   \"mode\": \"dsh\",\n   \"source\": \"heuristic\"\n  }\n },\n \"async\": {\n  \"ok\": true,\n  \"local_session_id\": \"local-e2e-1794501811\",\n  \"dsh_session_id\": \"session-47643ceb-3534-4f1f-90e7-e3b5f5081e68\"\n },\n \"status\": \"done\",\n \"final\": \"local-sa-e2e-ok\",\n \"steps\": [\n  {\n   \"seq\": 28,\n   \"type\": \"tool\",\n   \"name\": \"run_code\"\n  },\n  {\n   \"seq\": 31,\n   \"type\": \"result\",\n   \"ok\": true\n  }\n ],\n \"binding_mode\": \"dedicated\"\n}\n",
+   "attempts": 1
   },
   {
-   "id": "dsh_health",
-   "name": "DSH 健康与 RPC",
+   "name": "batch_stress",
    "ok": true,
-   "duration_s": 2.65,
-   "detail": {
-    "state": "ok",
-    "base": "http://127.0.0.1:54353",
-    "rpc_ms": 2645,
-    "circuit": {
-     "open": false,
-     "open_until": 0.0,
-     "trips": 0
-    }
-   }
+   "elapsed_s": 29.1,
+   "returncode": 0,
+   "tail": "{\n \"ok\": true,\n \"tasks\": [\n  {\n   \"marker\": \"批量任务1\",\n   \"id\": \"sa-7335028e17\",\n   \"status\": \"done\",\n   \"final\": \"批量任务1\",\n   \"elapsed_s\": 6.1\n  },\n  {\n   \"marker\": \"批量任务2\",\n   \"id\": \"sa-02d8712307\",\n   \"status\": \"done\",\n   \"final\": \"批量任务2\",\n   \"elapsed_s\": 6.3\n  },\n  {\n   \"marker\": \"批量任务3\",\n   \"id\": \"sa-9f543bea72\",\n   \"status\": \"done\",\n   \"final\": \"批量任务3\",\n   \"elapsed_s\": 6.1\n  },\n  {\n   \"marker\": \"批量任务4\",\n   \"id\": \"sa-c8f378e9a0\",\n   \"status\": \"done\",\n   \"final\": \"批量任务4\",\n   \"elapsed_s\": 4.1\n  },\n  {\n   \"marker\": \"批量任务5\",\n   \"id\": \"sa-9491e9b7a6\",\n   \"status\": \"done\",\n   \"final\": \"批量任务5\",\n   \"elapsed_s\": 6.1\n  }\n ],\n \"history_done\": [\n  1,\n  2,\n  3,\n  4,\n  5\n ]\n}\n",
+   "attempts": 1
   },
   {
-   "id": "components",
-   "name": "统一总控组件健康",
+   "name": "v2_chain",
    "ok": true,
-   "duration_s": 0.02,
-   "detail": {
-    "app": true,
-    "dsh": true,
-    "children": 8,
-    "local_model": true,
-    "dgtf": true,
-    "app_supervisor": true
-   }
+   "elapsed_s": 1.9,
+   "returncode": 0,
+   "tail": "{\n \"ok\": true,\n \"run\": {\n  \"id\": \"sa-3314d82d91\",\n  \"kind\": \"v2\",\n  \"status\": \"done\",\n  \"final\": \"2\",\n  \"lanes\": [\n   \"deterministic\"\n  ],\n  \"elapsed_s\": 0.0\n }\n}\n",
+   "attempts": 1
   },
   {
-   "id": "four_loop",
-   "name": "四闭环快照与四方验收",
+   "name": "v2_auto_route",
    "ok": true,
-   "duration_s": 0.02,
-   "detail": {
-    "run_id": "closed-20261113_004016-11be81e6",
-    "four_party": true,
-    "dsh_executed": true,
-    "acceptance": {
-     "four_party": true,
-     "engine": true,
-     "app_evidence": true,
-     "super_agent_learning": true,
-     "dsh_executed": true,
-     "dsh_mode": "multi-child-session"
-    }
-   }
+   "elapsed_s": 2.2,
+   "returncode": 0,
+   "tail": "{\n \"ok\": true,\n \"run\": {\n  \"id\": \"sa-f41887995d\",\n  \"kind\": \"v2\",\n  \"mode\": \"v2\",\n  \"route_reason\": \"workspace_task\",\n  \"status\": \"done\",\n  \"final\": \"工作区文件：\\nCHANGELOG.md\\nCODE_OF_CONDUCT.md\\nCONTRIBUTING.md\\nLICENSE\\nNOTICE\\nPROJECT_LAYOUT.md\\nPROJECT_MAP.md\\nREADME.md\\nSECURITY.md\\nTHIRD_PARTY_NOTICES.md\\n_acc.err\\n_acc.out\\n_app_err_8765.log.1\\n_app_out_8765.log.1\\n_body.json\\n_diag_chats_profile.py\\n_diag_dsh_bisect.py\\n_diag_dsh_restart_and_probe.py\\n_diag_ful\",\n  \"lanes\": [\n   \"0\",\n   \"1\",\n   \"both\",\n   \"all\"\n  ],\n  \"elapsed_s\": 0.1\n }\n}\n",
+   "attempts": 1
   },
   {
-   "id": "goal_binding",
-   "name": "目标绑定与 phase",
+   "name": "unified_route",
    "ok": true,
-   "duration_s": 0.07,
-   "detail": {
-    "goal_obj_chars": 100,
-    "app_phase": "active",
-    "binding_id": "goal-20de1b83-7cd1-464d-befc-6af5a3e6afc2",
-    "binding_phase": "active",
-    "binding_status": "ok",
-    "revision": 1,
-    "age_s": 7
-   }
+   "elapsed_s": 0.3,
+   "returncode": 0,
+   "tail": "{\n \"ok\": true,\n \"cases\": [\n  {\n   \"text\": \"你好\",\n   \"want\": \"local\",\n   \"mode\": \"local\",\n   \"source\": \"heuristic\",\n   \"reason\": \"short_local\",\n   \"ok\": true\n  },\n  {\n   \"text\": \"读取文件列表并统计数量\",\n   \"want\": \"v2\",\n   \"mode\": \"v2\",\n   \"source\": \"heuristic\",\n   \"reason\": \"workspace_task\",\n   \"ok\": true\n  },\n  {\n   \"text\": \"检查项目代码并修复 bug\",\n   \"want\": \"v2\",\n   \"mode\": \"v2\",\n   \"source\": \"local_model\",\n   \"reason\": \"local_model:v2\",\n   \"ok\": true\n  }\n ],\n \"complex\": {\n  \"mode\": \"v2\",\n  \"source\": \"local_model\",\n  \"reason\": \"local_model:v2\"\n }\n}\n",
+   "attempts": 1
   },
   {
-   "id": "app_action_map",
-   "name": "App 接管意图映射（离线）",
+   "name": "unified_control",
    "ok": true,
-   "duration_s": 0.1,
-   "detail": {
-    "cases": [
-     {
-      "task": "打开历史",
-      "kind": "open_sheet",
-      "target": "view-chats"
-     },
-     {
-      "task": "打开 Super Agent 配置",
-      "kind": "open_sheet",
-      "target": "view-agent-config"
-     },
-     {
-      "task": "打开资料库",
-      "kind": "open_sheet",
-      "target": "view-lib"
-     },
-     {
-      "task": "刷新全部",
-      "kind": "refresh_all",
-      "target": null
-     },
-     {
-      "task": "暂停目标",
-      "kind": "goal_pause",
-      "target": null
-     },
-     {
-      "task": "恢复目标",
-      "kind": "goal_resume",
-      "target": null
-     },
-     {
-      "task": "接管APP",
-      "kind": "open_sheet",
-      "target": "view-agent-config"
-     }
-    ],
-    "bad": []
-   }
+   "elapsed_s": 84.6,
+   "returncode": 0,
+   "tail": "{\n \"ok\": true,\n \"app_action\": {\n  \"kind\": \"app_action\",\n  \"status\": \"done\",\n  \"target\": \"view-agent-config\"\n },\n \"local\": {\n  \"start_kind\": \"local\",\n  \"status\": \"done\",\n  \"final\": \"统一总控验收通过\",\n  \"local_session_id\": \"super-agent-main\"\n },\n \"team\": {\n  \"start_kind\": \"team\",\n  \"queue_id\": \"dshq-818a1d88b482\",\n  \"status\": \"done\",\n  \"final\": \"Super Agent 统一输出：\\n统一团队验收通过\",\n  \"components\": {\n   \"app\": true,\n   \"dsh\": true,\n   \"children\": 8,\n   \"local_model\": true,\n   \"dgtf\": true,\n   \"app_supervisor\": true\n  },\n  \"four_party\": true\n },\n \"heal\": {\n  \"ok\": true,\n  \"actions\": [\n   \"children_state\",\n   \"dsh\",\n   \"dsh_health\"\n  ],\n  \"components\": {\n   \"app\": true,\n   \"dsh\": true,\n   \"children\": 8,\n   \"local_model\": true,\n   \"dgtf\": true,\n   \"app_supervisor\": true\n  }\n },\n \"stream_recovery\": {\n  \"session_id\": \"session-f335e592-2898-4910-b221-0b6298b26612\",\n  \"ok\": true,\n  \"accepted\": true\n },\n \"recovery\": {\n  \"needs_recovery_before\": true,\n  \"recover_ok\": true,\n  \"status\": \"done\",\n  \"final\": \"统一自愈验收通过\",\n  \"dsh_session_id\": \"session-ed9265b3-a669-43a8-ba18-53f71dd80a9f\",\n  \"recoveries\": 1\n }\n}\n",
+   "attempts": 2
   },
   {
-   "id": "local_simple",
-   "name": "隔离本地会话 simple",
+   "name": "restart_recovery",
    "ok": true,
-   "duration_s": 20.3,
-   "detail": {
-    "status": "done",
-    "expect": "隔离验收通过",
-    "final_head": "我不能只回复“隔离验收通过”这一句。\n\n这句话是对一项隔离性检查结果的确认，但本次会话中并没有任何可验证的检查被执行过：没有指定隔离对象、检查项、判定标准，也没有产生任何证据。根据指令的要求、实际的操作结果，都不由我单方面宣示一个“通过”的结论；把一句未经核实的验收结论当作事实输出，会让后续依赖该结论的人或流程误判风险。\n\n如果你确实需要完成这次验收，我可以实际执行。请提供或确认以下信息：\n\n1.",
-    "tool_calls": 0,
-    "elapsed_s": 20.3
-   }
+   "elapsed_s": 10.0,
+   "returncode": 0,
+   "tail": "{\n \"ok\": true,\n \"before\": {\n  \"status\": \"interrupted\",\n  \"needs_recovery\": true\n },\n \"recover\": {\n  \"ok\": true,\n  \"recovered\": \"local\",\n  \"error\": null\n },\n \"after\": {\n  \"status\": \"done\",\n  \"final\": \"重启恢复验收通过\",\n  \"dsh_session_id\": \"session-f9b9d5b6-7bfc-49e1-bfb3-029fc29fee1c\",\n  \"recoveries\": 1\n }\n}\n",
+   "attempts": 1
   },
   {
-   "id": "local_complex",
-   "name": "隔离本地会话 complex",
+   "name": "goal_control_sync",
    "ok": true,
-   "duration_s": 12.33,
-   "detail": {
-    "status": "done",
-    "expect": "复杂任务验收通过 + 至少 1 次工具调用",
-    "final_head": "复杂任务验收通过",
-    "tool_calls": 1,
-    "elapsed_s": 12.3
-   }
+   "elapsed_s": 13.7,
+   "returncode": 0,
+   "tail": "{\n \"ok\": true,\n \"main_session_id\": \"session-e1e0aa52-f10b-4dbf-b12a-67c1ae9f4925\",\n \"before\": {\n  \"app_phase\": \"active\",\n  \"dsh_phase\": null,\n  \"binding\": {\n   \"id\": \"goal-54bec6d5-8847-40df-8a07-d79d2f415217\",\n   \"phase\": \"active\",\n   \"revision\": 1,\n   \"max_goal_rounds\": null,\n   \"synced_at\": 1794501800.6026757,\n   \"status\": \"ok\",\n   \"age_s\": 150\n  },\n  \"objective\": \"\"\n },\n \"test_session\": \"session-5d6c1976-b180-41a0-89ef-dd417668769a\",\n \"steps\": [\n  {\n   \"cmd\": \"/goal ...\",\n   \"ok\": true,\n   \"text\": \"Goal created\\nStatus: active\\nObjective: 目标控制验收\\nRounds: 0/256\\nActivation: armed\\n\\nCommands: /goal edit <objective>, /goal p\"\n  },\n  {\n   \"cmd\": \"/goal pause\",\n   \"ok\": true,\n   \"text\": \"Goal paused\\nStatus: paused\\nObjective: 目标控制验收\\nRounds: 0/256\\nActivation: disarmed\\n\\nCommands: /goal edit <objective>, /goal\"\n  },\n  {\n   \"cmd\": \"/goal resume\",\n   \"ok\": true,\n   \"text\": \"Goal resumed\\nStatus: active\\nObjective: 目标控制验收\\nRounds: 0/256\\nActivation: armed\\n\\nCommands: /goal edit <objective>, /goal p\"\n  }\n ],\n \"after\": {\n  \"app_phase\": \"active\",\n  \"dsh_phase\": \"active\",\n  \"app_dsh_goal\": {\n   \"id\": \"goal-54bec6d5-8847-40df-8a07-d79d2f415217\",\n   \"phase\": \"active\",\n   \"revision\": 1,\n   \"max_goal_rounds\": null,\n   \"synced_at\": 1794501800.6026757\n  },\n  \"binding\": {\n   \"id\": \"goal-54bec6d5-8847-40df-8a07-d79d2f415217\",\n   \"phase\": \"active\",\n   \"revision\": 1,\n   \"max_goal_rounds\": null,\n   \"synced_at\": 1794501800.6026757,\n   \"status\": \"ok\",\n   \"age_s\": 161\n  }\n },\n \"sync_ok\": true\n}\n",
+   "attempts": 1
   },
   {
-   "id": "heal",
-   "name": "自愈接口（组件修复）",
+   "name": "goal_rearm",
    "ok": true,
-   "duration_s": 3.96,
-   "detail": {
-    "actions": [
-     "children_state",
-     "dsh",
-     "dsh_health"
-    ],
-    "components": {
-     "app": true,
-     "dsh": true,
-     "children": 8,
-     "local_model": true,
-     "dgtf": true,
-     "app_supervisor": true
-    }
-   }
+   "elapsed_s": 5.2,
+   "returncode": 0,
+   "tail": "{\n \"ok\": true,\n \"test_session\": \"session-1ce3f977-297a-4c9a-a713-3ef910677c00\",\n \"created\": {\n  \"phase\": \"active\",\n  \"activation\": \"armed\"\n },\n \"after_message\": {\n  \"activation\": \"disarmed\",\n  \"phase\": \"?\"\n },\n \"resume\": {\n  \"activation\": \"armed\",\n  \"text\": \"Goal resumed\\nStatus: active\\nObjective: 目标重新激活测试\\nRounds: 1/256\\nActivation: armed\\n\\nCommands: /goal edit <objective>, /goal pause, /goal clear\"\n },\n \"after_resume\": {\n  \"activation\": \"armed\"\n }\n}\n",
+   "attempts": 1
   },
   {
-   "id": "recovery",
-   "name": "未完成任务恢复（隔离会话）",
+   "name": "self_heal",
    "ok": true,
-   "duration_s": 15.42,
-   "detail": {
-    "needs_recovery_before": true,
-    "recover_ok": true,
-    "recovered": "local",
-    "status": "done",
-    "final_head": "隔离自愈验收通过",
-    "recoveries": 1
-   }
+   "elapsed_s": 3.3,
+   "returncode": 0,
+   "tail": "{\n \"ts\": 1794501967.8013046,\n \"actions\": [\n  \"component_heal\",\n  \"queue_recover\"\n ],\n \"problems\": [],\n \"ok\": true,\n \"components\": {\n  \"app\": true,\n  \"dsh\": true,\n  \"children\": 8,\n  \"local_model\": true,\n  \"dgtf\": true,\n  \"app_supervisor\": true\n },\n \"watchdog\": {\n  \"ok\": true,\n  \"actions\": [],\n  \"problems\": [],\n  \"unified_status\": \"done\",\n  \"stream_error\": \"\"\n }\n}\n",
+   "attempts": 1
   }
  ]
 }

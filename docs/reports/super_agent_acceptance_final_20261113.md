@@ -63,3 +63,21 @@ python scripts/super_agent_acceptance_matrix.py --with-complex --with-recovery
 - 命令：python scripts/super_agent_acceptance_matrix.py --with-complex --with-recovery
 - 结果：10/10 PASS
 - 说明：运行前终止并行会话的验收重试进程，建立排他窗口；App health 200。
+
+
+## 补充验收：团队并行纳入（11/11 PASS）
+
+时间：2026-11-13 00:41（Asia/Shanghai）
+
+命令：python scripts/super_agent_acceptance_matrix.py --with-complex --with-recovery --with-team
+
+结果：11/11 PASS（在 10/10 基础上新增 team 用例通过）
+
+新增用例：
+- team：PASS，耗时 21.28s，queue=dshq-7ab68f998288，status=done，four_party=true，最终输出“团队验收通过”
+
+报告：runs/super_agent_acceptance/20261113_004134/report.json
+
+补充说明：
+- 验收单飞锁改为等待（300s）而非立即跳过，减少并发验收互相打断。
+- 团队派发自愈：子会话全忙时等待/补建；单行派发 480s 硬截止。
