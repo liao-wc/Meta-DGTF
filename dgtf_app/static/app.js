@@ -9764,6 +9764,9 @@ function openSheet(key) {
   if (key === 'view-chats' && _pageNeedsLoad('view-chats', 30000)) loadChats();
   /* Agent 面板：30s 内重进复用现有列表，不重复拉任务/结果/知识/会话/产物。 */
   if (key === 'view-agent' && _pageNeedsLoad('view-agent', 30000)) { loadAgent(agentTabScope(agentVisibleTab())); loadGitStatus(); }
+  if (key === 'view-agent' || key === 'view-agent-config') {
+    try { ensureDshLiveBackground(); } catch (_) {}
+  }
   /* 面板铺开时浏览器可能把对话滚动重置到顶部：打开后恢复一次。 */
   if (wasHidden && _sheetScrollState) {
     requestAnimationFrame(_restoreSheetScroll);
@@ -11702,7 +11705,7 @@ let dshLiveState = {running: false, queued: false, turn: 0, step: 0, inbox: 0, a
 let dshLiveError = '';
 let dshPendingScrollAnchor = null;
 const DSH_LIVE_BATCH = 200;      // 首次载入最近约 200 条
-const DSH_LIVE_POLL_MS = 1500;    // 与 DSH GUI 实时同步的轮询间隔
+const DSH_LIVE_POLL_MS = 400;     // 与 DSH GUI 实时同步的轮询间隔
 const DSH_LIVE_MAX_EVENTS = 4000;
 
 function resetDshLiveEvents() {
@@ -11897,6 +11900,17 @@ async function loadEarlierDshEvents() {
   }
 }
 
+function ensureDshLiveBackground() {
+  /* 面板打开或首屏恢复时，确保后台会话视图仍在实时轮询。
+     不触发 closeSheet / 不切换视图，只补上 live 标记与轮询定时器。 */
+  if (!dshCurrent) return false;
+  if (!dshCurrent.live) {
+    dshCurrent.live = true;
+    dshCurrent.full = true;
+  }
+  if (!dshViewPollTimer) startDshViewPoll();
+  return true;
+}
 function openDshCurrentLiveView() {
   // 直接打开「DSH 本对话」实时视图：由 /api/dsh/current/events?full=1 填充当前
   // DSH GUI 会话的整段内容；没有内容时显示「正在载入本会话事件…」。
@@ -14706,13 +14720,16 @@ if (document.readyState === "loading") {
 /* ── Super Agent 调度台实时显示 ───────────────────────── */
 let _saUnifiedKey = "";
 let _saPinnedId = "";
+let _saPinnedChild = "";
 function _saRenderChildren(children, sources, pending, failed) {
   const grid = document.getElementById("sa-child-grid");
   if (!grid) return;
   grid.textContent = "";
-  const done = new Set((sources || []).map(function (x) {
-    return String((x && x.session) || "");
-  }).filter(Boolean));
+  const answers = {};
+  (sources || []).forEach(function (x) {
+    if (x && x.session && x.answer) answers[String(x.session)] = String(x.answer);
+  });
+  const done = new Set(Object.keys(answers));
   const rows = (children && children.length) ? children : [];
   if (!rows.length) {
     const s = document.createElement("span");
@@ -14731,6 +14748,15 @@ function _saRenderChildren(children, sources, pending, failed) {
     else if (failed) { el.classList.add("error"); label = "失败"; }
     else if (done.has(name)) { el.classList.add("done"); label = "完成"; }
     el.appendChild(document.createTextNode(name + " · " + label));
+    if (answers[name]) {
+      el.style.cursor = "pointer";
+      el.title = "点击查看 " + name + " 的独立输出";
+      if (name === _saPinnedChild) el.classList.add("selected");
+      el.addEventListener("click", function () {
+        _saPinnedChild = name; _saPinnedId = ""; _saUnifiedKey = "";
+        pollSuperAgentUnified();
+      });
+    }
     grid.appendChild(el);
   });
 }
@@ -14802,6 +14828,7 @@ function _saRenderHistory(rows) {
     line.title = "点击查看该任务输出";
     line.addEventListener("click", function () {
       _saPinnedId = String(row.id || "");
+      _saPinnedChild = "";
       _saUnifiedKey = "";
       pollSuperAgentUnified();
     });
@@ -14858,8 +14885,20 @@ async function pollSuperAgentUnified() {
         _saPinnedId = "";
       }
     }
+    let pinnedChild = null;
+    if (_saPinnedChild) {
+      pinnedChild = (u.sources || []).find(function (x) {
+        return String((x && x.session) || "") === _saPinnedChild;
+      }) || null;
+      if (pinnedChild && pinnedChild.answer) {
+        ans = String(pinnedChild.answer);
+      } else {
+        _saPinnedChild = "";
+        pinnedChild = null;
+      }
+    }
     const latestBtn = document.getElementById("sa-latest-btn");
-    if (latestBtn) latestBtn.classList.toggle("hidden", !_saPinnedId);
+    if (latestBtn) latestBtn.classList.toggle("hidden", !(_saPinnedId || _saPinnedChild));
     if (chip) {
       chip.className = "sa-chip " + st;
       chip.textContent = st === "running" ? "运行中"
@@ -14882,6 +14921,7 @@ async function pollSuperAgentUnified() {
         + " · 队列 " + pending;
       if (runElapsed) mt += " · " + runElapsed + "s";
       if (_saPinnedId) mt = "历史 · " + mt;
+      if (_saPinnedChild) mt = _saPinnedChild + " · 独立输出 · " + mt;
       if (failed && lastRow.error) mt += " · " + String(lastRow.error).slice(0, 45);
       else if (e.run_id) mt += " · " + String(e.run_id).slice(0, 22);
       meta.textContent = mt;
@@ -14892,7 +14932,7 @@ async function pollSuperAgentUnified() {
     const histKey = _saRenderHistory(qrows);
     const srcNames = ((u.sources || []).map(function (x) { return x.session; })
       .filter(Boolean).join(" / ")) || ((e.dsh || {}).session_label || "");
-    const key = String(e.run_id || "") + "|" + ans + "|" + pending + "|" + qId + "|" + st + "|" + liveKey + "|" + runElapsed + "|" + histKey + "|" + rolesKey + "|" + _saPinnedId;
+    const key = String(e.run_id || "") + "|" + ans + "|" + pending + "|" + qId + "|" + st + "|" + liveKey + "|" + runElapsed + "|" + histKey + "|" + rolesKey + "|" + _saPinnedId + "|" + _saPinnedChild;
     if (key === _saUnifiedKey) return;
     _saUnifiedKey = key;
     txt.textContent = ans || "暂无统一输出";
@@ -14915,7 +14955,7 @@ function initSuperAgentUnified() {
   if (latestBtn && !latestBtn.dataset.bound) {
     latestBtn.dataset.bound = "1";
     latestBtn.addEventListener("click", function () {
-      _saPinnedId = ""; _saUnifiedKey = ""; pollSuperAgentUnified();
+      _saPinnedId = ""; _saPinnedChild = ""; _saUnifiedKey = ""; pollSuperAgentUnified();
     });
   }
   const retry = document.getElementById("sa-retry-btn");
@@ -14945,6 +14985,20 @@ if (document.readyState === "loading") {
 } else {
   initSuperAgentUnified();
 }
+/* 首屏默认进入「DSH 本对话」实时镜像，避免静态快照看起来不更新 */
+function initDshLiveMirrorOnce() {
+  if (window.__dshLiveMirrorInit) return;
+  window.__dshLiveMirrorInit = true;
+  if (!document.body.classList.contains("stage-run")) return;
+  if (document.body.classList.contains("stage-empty")) return;
+  if (window.dshCurrent && window.dshCurrent.live) {
+    if (typeof startDshViewPoll === "function") startDshViewPoll();
+    return;
+  }
+  try { if (typeof openDshCurrentLiveView === "function") openDshCurrentLiveView(); } catch (_) {}
+}
+setTimeout(initDshLiveMirrorOnce, 1400);
+
 
 
 

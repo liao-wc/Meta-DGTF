@@ -7972,6 +7972,16 @@ def _closed_loop_queue_worker_loop():
                                            session=sid, retry=False)
                         except Exception:
                             pass
+                # 所有子会话已登记执行；立即切回主会话，主对话视图继续实时更新，
+                # 子会话在后台继续并行执行。
+                if main_sid or orig:
+                    try:
+                        _dc._post("/api/dsh/app_state/action", {
+                            "action": "select",
+                            "session_id": main_sid or orig}, timeout=20)
+                        _CLOSED_LOOP_DISPATCH_ACTIVE = False
+                    except Exception:
+                        pass
                 deadline = _t.time() + 120
                 while pending and _t.time() < deadline:
                     _t.sleep(2.0)
@@ -12755,8 +12765,9 @@ class Handler(BaseHTTPRequestHandler):
                 _before = 0
             _ekey = ("dsh_events", _since, _evlim, bool(_full), _before)
             try:
+                _ttl = 0.2 if _full else 1.0
                 _ev = dict(_perf_cached(
-                    _ekey, 1.0,
+                    _ekey, _ttl,
                     lambda: (_dsh_current_events_full(_since, _evlim, _before)
                              if _full else _dsh_current_events(_since, _evlim))))
                 _ev["dispatch_active"] = bool(_CLOSED_LOOP_DISPATCH_ACTIVE)

@@ -58,11 +58,25 @@ def screenshot(path=""):
 
 
 def return_first_screen():
-    """Reload the App and land on the first screen; never leave a test view open."""
+    """分步回到首屏：关面板 → 关抽屉 → 重载 → 验证输入框。
+
+    所有实机验收脚本结束时都应调用，避免把面板/历史视图留给用户。
+    """
+    # 1) 关闭任意面板（按钮兜底 + 全局函数）
+    exec_js("try{var b=document.getElementById('sheet-close');"
+            "if(b&&!document.getElementById('sheet').classList.contains('hidden'))b.click();}"
+            "catch(e){} try{if(typeof closeSheet==='function')closeSheet();}catch(e){} return true;")
+    time.sleep(0.4)
+    # 2) 关闭抽屉
+    exec_js("try{if(typeof closeDrawer==='function')closeDrawer();}catch(e){} return true;")
+    time.sleep(0.3)
+    # 3) 重载当前 App 地址
     exec_js("location.href=location.protocol+'//'+location.host"
             "+location.pathname+location.search;")
-    time.sleep(5)
-    r = exec_js("return !!document.querySelector('#question');")
+    time.sleep(6)
+    # 4) 验证首屏输入框和页面状态
+    r = exec_js("return !!document.querySelector('#question')"
+                " && !document.body.classList.contains('panel-open');")
     return bool(r.get("result"))
 
 
