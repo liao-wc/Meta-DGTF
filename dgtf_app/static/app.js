@@ -5504,18 +5504,26 @@ async function startUnifiedSaChat(question) {
 function saRouteFor(text) {
   const t = String(text || '').trim();
   if (!t) return 'local';
+  if (/^(#local|\/local)\s/i.test(t)) return 'local';
+  if (/^(#dsh|\/dsh)\s/i.test(t)) return 'dsh';
   const action = /(读取|检查|运行|执行|修改|创建|删除|安装|测试|验证|修复|构建|文件|命令|终端|网页|搜索|项目|代码|仓库|git|脚本|接口|日志|配置|调度|部署|上传|下载|生成|分析|对比|监控|启动|停止)/i;
   if (/^(你好|hi|hello|在吗|谢谢|你是谁|自我介绍|早上好|晚上好)[!！。.\s]*$/i.test(t)) return 'local';
   if (t.length <= 24 && !action.test(t)) return 'local';
   return 'dsh';
+}
+function saStripRoute(text) {
+  return String(text || '').replace(/^(#local|\/local|#dsh|\/dsh)\s+/i, '').trim();
 }
 async function startDgtfAgentRun(question) {
   question = String(question || '').trim();
   if (!question) { alert('请先输入问题'); return; }
   /* 统一调度：本地 Super Agent 是唯一入口；按任务类型自动路由。
      简单问答走本地自主循环，工具/项目/动作类任务交给绑定的 DSH 执行会话。 */
-  const _saTask = superAgentTaskWithAttachments(question);
-  if (saRouteFor(_saTask) === 'local') {
+  const _saTask = saStripRoute(superAgentTaskWithAttachments(question));
+  const _saRoute = saRouteFor(superAgentTaskWithAttachments(question));
+  const _m = $('#rl-meta');
+  if (_m) _m.textContent = '路由 · ' + (_saRoute === 'local' ? '本地快答' : 'DSH 执行');
+  if (_saRoute === 'local') {
     return startAutonomousRun(_saTask, dgtfAgentCfg || {}, false);
   }
   return startUnifiedSaChat(_saTask);
