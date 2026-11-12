@@ -284,3 +284,17 @@ local_sa_e2e / unified_control / restart_recovery / goal_control_sync / self_hea
 - 批量 5 个任务全部完成：10.3 / 6.3 / 6.2 / 6.4 / 6.1s
 - 历史 5 个任务全部 done，不丢单
 - 完整 API 验收 7/7 PASS，总耗时 142.4s
+
+## 统一入口接入 V2 主执行链
+
+- 统一运行新增 mode=v2，后台调用 agent_console.v2main_run。
+- V2 结果包含 run_id/lanes/answer/elapsed，统一状态与 UI 可直接显示。
+- V2 失败时自愈重跑一次。
+- 验收脚本 scripts/super_agent_v2_check.py：
+  - task: 请计算 1+1
+  - kind: v2
+  - status: done
+  - lanes: deterministic
+  - final: 2
+
+完整 API 验收：8/8 PASS，总耗时 123.5s。

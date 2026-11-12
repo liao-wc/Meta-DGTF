@@ -15841,6 +15841,14 @@ function _saControlRender(run) {
   let text = "";
   if (kind === "app_action") {
     text = "接管结果：" + _saCtrlText(run.final || "已执行 App 操作");
+  } else if (kind === "v2") {
+    const lanes = (run.activation || []).map(function (x) {
+      return _saCtrlText((x && x.name) || x);
+    }).join(" / ");
+    text = "V2 主执行链 · " + status
+      + (lanes ? ("\nLanes：" + lanes) : "")
+      + (run.elapsed_s != null ? ("\n耗时 " + run.elapsed_s + "s") : "");
+    if (run.final) text += "\n\n" + _saCtrlText(run.final);
   } else if (kind === "team") {
     text = "团队并行任务 · " + status
       + (run.queue_id ? (" · " + run.queue_id) : "")

@@ -4495,6 +4495,43 @@ def _super_agent_app_action(task):
     return None
 
 
+def _super_agent_v2_worker(run_id: str, text: str):
+    import time as _t
+    t0 = _t.time()
+    actions = []
+    try:
+        from agent_console import v2main_run as _v2
+        out = _v2(text, "auto") or {}
+        ok = bool(out.get("ok"))
+        final = str(out.get("answer") or out.get("error") or "")
+        actions = [{"type": "lane", "name": str(x)} for x in (out.get("lanes") or [])]
+        status = "done" if ok else "error"
+    except Exception as exc:  # noqa: BLE001
+        status = "error"
+        final = "V2 执行失败：" + str(exc)[:400]
+        out = {}
+    try:
+        data = _unified_control_load()
+        latest = dict(data.get("latest") or {})
+        if str(latest.get("id") or "") == run_id:
+            latest.update({"status": status, "final": final,
+                           "v2": out, "activation": out.get("lanes") or [],
+                           "elapsed_s": round(_t.time() - t0, 1)})
+            _unified_control_save({"latest": latest})
+        else:
+            # 新任务已覆盖 latest：仍把结果保存在 runs 历史里
+            runs = list(data.get("runs") or [])
+            for r in runs:
+                if str(r.get("id") or "") == run_id:
+                    r.update({"status": status, "final": final,
+                              "v2": out,
+                              "elapsed_s": round(_t.time() - t0, 1)})
+                    break
+            _unified_control_save({"latest": latest, "runs": runs})
+    except Exception:
+        pass
+
+
 def _ensure_goal_active() -> dict:
     """Actively resume a paused/blocked DSH goal before dispatching a task."""
     try:
@@ -4538,7 +4575,7 @@ def _super_agent_unified_run(payload: dict) -> dict:
     if not text:
         return {"ok": False, "error": "task_required"}
     mode = str((payload or {}).get("mode") or "auto").strip().lower()
-    if mode not in ("auto", "local", "dsh", "team"):
+    if mode not in ("auto", "local", "dsh", "team", "v2"):
         mode = "auto"
     action = _super_agent_app_action(text)
     run = {"id": "sa-" + _uuid.uuid4().hex[:10], "task": text,
@@ -4552,6 +4589,20 @@ def _super_agent_unified_run(payload: dict) -> dict:
     complex_hint = (len(text) > 90 or any(k in text for k in (
         "并行", "多步", "复杂", "全面", "调研", "架构", "分阶段",
         "多个", "同时", "团队", "接管")))
+    if mode == "v2":
+        run.update({"kind": "v2", "status": "running", "final": "",
+                    "v2": {}})
+        _unified_control_save({"latest": run})
+        try:
+            import threading as _th
+            _th.Thread(target=_super_agent_v2_worker,
+                       args=(str(run.get("id") or ""), text),
+                       daemon=True, name="sa-v2").start()
+        except Exception as exc:  # noqa: BLE001
+            run.update({"status": "error",
+                        "final": "V2 启动失败：" + str(exc)[:200]})
+            _unified_control_save({"latest": run})
+        return {"ok": True, "run": run}
     goal_state = _ensure_goal_active()
     exec_text = _dsh_goal_resume_prompt(text)
     if mode == "team" or (mode in ("auto", "dsh") and complex_hint):
@@ -4726,6 +4777,26 @@ def _super_agent_unified_recover(payload: dict = None) -> dict:
     latest["recovered_at"] = _time.time()
     latest["health_before"] = {k: health.get(k) for k in ("ok", "state", "base")}
     kind = str(latest.get("kind") or "")
+    if kind == "v2":
+        if str(latest.get("status") or "") == "done":
+            return {"ok": True, "already_done": True, "run": latest}
+        if str(latest.get("status") or "") in ("running", "queued"):
+            return {"ok": True, "already_running": True, "run": latest}
+        latest.update({"status": "running", "final": "自愈：重新运行 V2 主链",
+                       "recoveries": tries + 1})
+        _unified_control_save({"latest": latest})
+        try:
+            import threading as _th
+            _th.Thread(target=_super_agent_v2_worker,
+                       args=(str(latest.get("id") or ""),
+                             str(latest.get("task") or "")),
+                       daemon=True, name="sa-v2-retry").start()
+        except Exception as exc:  # noqa: BLE001
+            latest["status"] = "error"
+            latest["final"] = "V2 自愈启动失败：" + str(exc)[:200]
+            _unified_control_save({"latest": latest})
+            return {"ok": False, "error": str(exc)[:200], "run": latest}
+        return {"ok": True, "recovered": "v2", "run": latest}
     if kind == "team":
         row = None
         try:
