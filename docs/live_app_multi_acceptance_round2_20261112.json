@@ -1,0 +1,42 @@
+{
+ "ok": true,
+ "ts": 1794476090.801364,
+ "steps": [
+  {
+   "name": "local_autonomy_ready",
+   "ok": true,
+   "detail": "本地自主：就绪"
+  },
+  {
+   "name": "local_autonomy_done",
+   "ok": true,
+   "detail": "本地自主完成 · 0.56s · 1 + 1 = 2"
+  },
+  {
+   "name": "unified_panel",
+   "ok": true,
+   "detail": "Super Agent 统一输出：\n重试完成。\n\n（汇总来源：子1 / 子2 / 子3）"
+  },
+  {
+   "name": "dsh_mode_on",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "name": "dsh_mode_off",
+   "ok": true,
+   "detail": "False"
+  },
+  {
+   "name": "first_screen",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "name": "closed_loop_queue",
+   "ok": true,
+   "detail": "{\"id\": \"dshq-d7f5eed9f6bd\", \"task\": \"请执行只读检查并只回复：批次三通过。\", \"status\": \"done\", \"created\": 1794476060.50986, \"sessions\": [\"all\"], \"answer\": \"Super Agent 统一输出：\\n批次三通过。\\n\\n（汇总来源：子1 / 子2 / 子3）\"}"
+  }
+ ],
+ "screenshot": "D:\\Meta-DGTF-道生三阶模型\\docs\\live_app_multi_acceptance_round2_20261112.png"
+}
