@@ -126,7 +126,7 @@ async function api(path, opts) {
      会先撞前端超时，用户看到「读取超时」而不是真实原因）。 */
   const _timeoutMs = (opts && opts.timeout_ms) ? Number(opts.timeout_ms)
     : (_agentRun ? 300000
-      : ((_slowRead || _dashboardRead) ? 90000 : (_libraryRead ? 60000 : 30000)));
+      : ((_slowRead || _dashboardRead) ? 15000 : (_libraryRead ? 60000 : 30000)));
   const _ctrl = new AbortController();
   const _timer = setTimeout(function () { _ctrl.abort(); }, _timeoutMs);
   if (!opts.signal) opts = Object.assign({}, opts, { signal: _ctrl.signal });
@@ -14963,6 +14963,9 @@ async function pollSuperAgentUnified() {
   const chip = document.getElementById("sa-state-chip");
   const meta = document.getElementById("sa-console-meta");
   if (!txt) return;
+  if (document.visibilityState === "hidden") return;
+  if (window._saUnifiedBusy) return;
+  window._saUnifiedBusy = true;
   try {
     const d = await api("/api/agent/closed_loop/state");
     const pending = Number((d && d.pending) || 0);
@@ -15065,6 +15068,8 @@ async function pollSuperAgentUnified() {
       + " · " + String((e.dsh || {}).mode || "");
   } catch (e) {
     txt.textContent = "调度台读取失败：" + String(e.message || e).slice(0, 120);
+  } finally {
+    window._saUnifiedBusy = false;
   }
 }
 async function loadSuperAgentArchitecture() {
@@ -15218,6 +15223,15 @@ try {
   _dshBodyObserver.observe(document.body, {attributes: true, attributeFilter: ["class"]});
 } catch (_) {}
 setTimeout(startDshLiveWhenPossible, 2200);
+document.addEventListener("visibilitychange", function () {
+  if (document.visibilityState === "hidden") return;
+  try { pollSuperAgentUnified(); } catch (_) {}
+  try {
+    if (typeof dshCurrent !== "undefined" && dshCurrent && dshCurrent.live) {
+      if (!dshViewPollTimer) startDshViewPoll();
+    }
+  } catch (_) {}
+});
 
 
 
