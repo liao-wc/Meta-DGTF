@@ -5423,7 +5423,9 @@ async function startUnifiedSaChat(question) {
       if (String(_entry.status || '') === 'running') {
         const _pel = document.getElementById('sa-unified-progress');
         const _pr = _entry.progress || {};
-        if (_pel && _pr.elapsed_s != null) {
+        if (_pel && _pr.waiting_slot) {
+          _pel.textContent = '等待执行槽位…';
+        } else if (_pel && _pr.elapsed_s != null) {
           _pel.textContent = 'DSH 执行中 · 已运行 ' + String(_pr.elapsed_s) + 's'
             + ' · 消息 ' + String(_pr.messages || 0) + ' 条';
         }

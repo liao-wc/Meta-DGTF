@@ -3944,6 +3944,8 @@ def _agent_local_chat(payload: dict) -> dict:
 _LOCAL_CHAT_JOBS = {}
 _LOCAL_CHAT_JOBS_LOCK = __import__("threading").Lock()
 _LOCAL_CHAT_QUEUE = {}
+_LOCAL_CHAT_MAX_CONCURRENT = max(1, int(os.getenv("DGTF_LOCAL_MAX_CONCURRENT", "2")))
+_LOCAL_CHAT_SLOTS = __import__("threading").BoundedSemaphore(_LOCAL_CHAT_MAX_CONCURRENT)
 def _local_chat_chain_or_remove(local_sid):
     nxt = None
     with _LOCAL_CHAT_JOBS_LOCK:
@@ -4011,7 +4013,23 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text):
     last = 0
     steps = []
     status = "done"
+    slot_acquired = False
     try:
+        slot_acquired = _LOCAL_CHAT_SLOTS.acquire(blocking=False)
+        if not slot_acquired:
+            try:
+                _wait_hist = _load_local(local_sid)
+                for _we in reversed(_wait_hist):
+                    if (str(_we.get("status") or "") == "running"
+                            and str(_we.get("task") or "") == text):
+                        _we["progress"] = {"waiting_slot": True, "messages": 0}
+                        _save_local(local_sid, _wait_hist)
+                        break
+            except Exception:
+                pass
+            slot_acquired = _LOCAL_CHAT_SLOTS.acquire(timeout=900)
+        if not slot_acquired:
+            raise RuntimeError("local_concurrency_timeout")
         try:
             pre = _dsh_session_messages(dsh_sid, 100)
             before = max([int(m.get("seq") or 0) for m in (pre.get("messages") or [])
@@ -4084,6 +4102,11 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text):
     except Exception:
         pass
     finally:
+        if slot_acquired:
+            try:
+                _LOCAL_CHAT_SLOTS.release()
+            except Exception:
+                pass
         _local_chat_chain_or_remove(local_sid)
 
 
