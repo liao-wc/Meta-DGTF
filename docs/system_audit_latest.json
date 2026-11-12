@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ts": 1794432775.83533,
+ "ts": 1794475420.7514257,
  "root": "D:\\Meta-DGTF-道生三阶模型",
  "checks": [
   {
@@ -51,7 +51,7 @@
   {
    "name": "磁盘剩余 >= 2GB",
    "ok": true,
-   "detail": "free=203.5GB"
+   "detail": "free=203.6GB"
   },
   {
    "name": "outputs 可写",
@@ -76,7 +76,7 @@
   {
    "name": "_app_out_8765.log < 10MB",
    "ok": true,
-   "detail": "size=1330B"
+   "detail": "size=16554B"
   },
   {
    "name": "_app_err_8765.log < 10MB",
@@ -86,35 +86,36 @@
   {
    "name": "_audit_tmp 大小 < 100MB",
    "ok": false,
-   "detail": "size=602759525B"
+   "detail": "size=602761326B"
   },
   {
    "name": "docs/app_audit_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=18s"
+   "detail": "age=4s"
   },
   {
    "name": "docs/outputs_audit_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=553s"
+   "detail": "age=2s"
   },
   {
    "name": "docs/proposals_reassess_latest.json 新鲜(<2h)",
-   "ok": true,
-   "detail": "age=538s"
+   "ok": false,
+   "detail": "age=43183s"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.11.23-status-top-34"
+   "detail": "2.11.29-super-unified2"
   }
  ],
  "fails": [],
  "warnings": [
-  "_audit_tmp 大小 < 100MB: size=602759525B"
+  "_audit_tmp 大小 < 100MB: size=602761326B",
+  "docs/proposals_reassess_latest.json 新鲜(<2h): age=43183s"
  ],
  "repairs": [],
- "free_gb": 203.5,
- "outputs_size_mb": 1365.0,
- "memory_size_mb": 795.7
+ "free_gb": 203.6,
+ "outputs_size_mb": 1367.9,
+ "memory_size_mb": 807.0
 }

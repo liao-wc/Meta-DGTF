@@ -1,0 +1,37 @@
+{
+ "ok": true,
+ "ts": 1794475730.0570333,
+ "steps": [
+  {
+   "name": "local_autonomy_button",
+   "ok": true,
+   "detail": "本地自主：就绪"
+  },
+  {
+   "name": "local_autonomy_selftest",
+   "ok": true,
+   "detail": "本地自主完成 · 0.52s · 1 + 1 = 2"
+  },
+  {
+   "name": "super_agent_unified_panel",
+   "ok": true,
+   "detail": "Super Agent 统一输出：\n重试完成。\n\n（汇总来源：子1 / 子2 / 子3）"
+  },
+  {
+   "name": "dsh_mode_on",
+   "ok": true,
+   "detail": "{'body': 'stage-run dsh-mode', 'cfg': True}"
+  },
+  {
+   "name": "dsh_mode_off",
+   "ok": true,
+   "detail": "False"
+  },
+  {
+   "name": "first_screen",
+   "ok": true,
+   "detail": "{'q': True, 'title': 'Meta-DGTF · 个人工作台'}"
+  }
+ ],
+ "screenshot": "D:\\Meta-DGTF-道生三阶模型\\docs\\live_app_multi_acceptance_20261112.png"
+}

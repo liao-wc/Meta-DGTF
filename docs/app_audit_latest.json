@@ -1,7 +1,7 @@
 {
  "ok": true,
  "app": "https://127.0.0.1:8765",
- "ts": 1794474971.6336658,
+ "ts": 1794475783.009488,
  "n": 57,
  "fails": [],
  "warnings": [
@@ -16,17 +16,17 @@
   {
    "name": "GET /api/health",
    "ok": true,
-   "detail": "code=200 15ms"
+   "detail": "code=200 910ms"
   },
   {
    "name": "GET /api/config",
    "ok": true,
-   "detail": "code=200 779ms"
+   "detail": "code=200 862ms"
   },
   {
    "name": "GET /api/dashboard",
    "ok": true,
-   "detail": "code=200 2180ms"
+   "detail": "code=200 418ms"
   },
   {
    "name": "GET /api/tasks",
@@ -36,17 +36,17 @@
   {
    "name": "GET /api/agent/knowledge",
    "ok": true,
-   "detail": "code=200 34ms"
+   "detail": "code=200 39ms"
   },
   {
    "name": "GET /api/agent/hot-topics",
    "ok": true,
-   "detail": "code=200 17ms"
+   "detail": "code=200 19ms"
   },
   {
    "name": "GET /api/status/activity",
    "ok": true,
-   "detail": "code=200 15ms"
+   "detail": "code=200 14ms"
   },
   {
    "name": "GET /api/status/sidebar",
@@ -56,42 +56,42 @@
   {
    "name": "GET /api/schedule/v2",
    "ok": true,
-   "detail": "code=200 215ms"
+   "detail": "code=200 237ms"
   },
   {
    "name": "GET /api/schedule/v2/online",
    "ok": true,
-   "detail": "code=200 44ms"
+   "detail": "code=200 30ms"
   },
   {
    "name": "GET /api/schedule/v2/pareto",
    "ok": true,
-   "detail": "code=200 205ms"
+   "detail": "code=200 235ms"
   },
   {
    "name": "GET /api/schedule/policy",
    "ok": true,
-   "detail": "code=200 22ms"
+   "detail": "code=200 21ms"
   },
   {
    "name": "GET /api/dsh/guard",
    "ok": true,
-   "detail": "code=200 304ms"
+   "detail": "code=200 383ms"
   },
   {
    "name": "GET /api/dsh/proposals",
    "ok": true,
-   "detail": "code=200 377ms"
+   "detail": "code=200 402ms"
   },
   {
    "name": "GET /api/dsh/health",
    "ok": true,
-   "detail": "code=200 20ms"
+   "detail": "code=200 6ms"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.11.29-super-unified2"
+   "detail": "2.11.30-super-unified1"
   },
   {
    "name": "GET /static/index.html",
@@ -136,7 +136,7 @@
   {
    "name": "无待处理提案（知识复评除外）",
    "ok": true,
-   "detail": "pending=0 knowledge=17"
+   "detail": "pending=0 knowledge=0"
   },
   {
    "name": "本地模型服务 /health",
@@ -266,12 +266,12 @@
   {
    "name": "关键文件完整性",
    "ok": true,
-   "detail": "atic/style.css\",\n   \"ok\": true,\n   \"size\": 176642,\n   \"error\": \"\",\n   \"sha256\": \"4bc5bdbb9a11744536eccfc16c440919ada6c53405bb9e11d789fa29af1a002f\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 66150,\n   \"error\": \"\",\n   \"sha256\": \"45a0e3fedf81483272663748b49f2e3ad914b1ff"
+   "detail": "atic/style.css\",\n   \"ok\": true,\n   \"size\": 176642,\n   \"error\": \"\",\n   \"sha256\": \"4bc5bdbb9a11744536eccfc16c440919ada6c53405bb9e11d789fa29af1a002f\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 66150,\n   \"error\": \"\",\n   \"sha256\": \"25f091837fef01da5bddac361d3f623a80610d23"
   },
   {
    "name": "App 版本一致性",
    "ok": true,
-   "detail": "ok\": true,\n   \"detail\": \"['2.11.29-super-unified2']\"\n  },\n  {\n   \"name\": \"根 README 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.11.29\"\n  },\n  {\n   \"name\": \"App README 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.11.29\"\n  },\n  {\n   \"name\": \"PROJECT_LAYOUT 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.11.29\"\n  },\n  {\n   \"n"
+   "detail": "ok\": true,\n   \"detail\": \"['2.11.30-super-unified1']\"\n  },\n  {\n   \"name\": \"根 README 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.11.30\"\n  },\n  {\n   \"name\": \"App README 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.11.30\"\n  },\n  {\n   \"name\": \"PROJECT_LAYOUT 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.11.30\"\n  },\n  {\n   \"n"
   },
   {
    "name": "UI 自动化回归",

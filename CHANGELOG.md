@@ -1,3 +1,15 @@
+【App 2.11.30（2026-11-12，MINOR · 本地 Super Agent 统一输出 + 子会话重试）· 引擎 V2.4.1】
+【主题】所有子会话结果统一由本地 Super Agent 输出；子会话超时自动重试并恢复主会话。
+【改动】
+  - App 无头队列默认向子1/子2/子3 派发任务；
+  - 子会话执行完固定恢复 main_session_id；
+  - 子会话超时自动取消并用简化提示重试一次；
+  - DSH 回合错误记录到 dgtf_memory/closed_loop/turn_errors.jsonl；
+  - 多子会话结果由本地 Super Agent 统一输出，非法 LLM 输出自动回退；
+  - App 新增统一输出实时面板（1.5s 轮询）；
+  - 完成多次 App 实机验收：live_app_acceptance、browser_e2e_check、ui_automation_check、自定义交互。
+【验证】app_full_check PASS；app_version_check PASS；file_integrity_check bad=0；子1/子2/子3 统一输出 "重试完成"。
+
 【App 2.11.29（2026-11-12，MINOR · DSH 韧性：防复发 + 兜底 + 自动拉起）· 引擎 V2.4.1】
 【主题】DSH 一挂，Super Agent 就完全不能用。这次把这条依赖拆成三层：
       别让它坏（profile 预检）→ 坏了看得见（健康状态）→ 坏了也能用（熔断降级）。
