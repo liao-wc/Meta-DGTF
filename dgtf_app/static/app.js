@@ -11900,8 +11900,8 @@ async function loadEarlierDshEvents() {
 function ensureDshLiveBackground() {
   /* 面板打开或首屏恢复时，确保后台会话视图仍在实时轮询。
      不触发 closeSheet / 不切换视图，只补上 live 标记与轮询定时器。 */
-  if (!window.dshCurrent) {
-    window.dshCurrent = { question: "", session: "当前 DSH 对话",
+  if (typeof dshCurrent === "undefined" || !dshCurrent) {
+    dshCurrent = { question: "", session: "当前 DSH 对话",
       status: "running", live: true, sessionId: "", running: true,
       full: true, events: [] };
   }
@@ -14776,6 +14776,21 @@ function _saRenderLive(live, pending) {
   }).join("  |  ");
   return rows.map(function (x) { return String(x.text || "").slice(-40); }).join("|");
 }
+function _saRenderGovernance(e) {
+  const el = document.getElementById("sa-governance");
+  if (!el) return "";
+  const gov = (e && e.governance) || {};
+  const dsh = (e && e.dsh) || {};
+  const errs = (e && e.turn_errors) || [];
+  const acc = (e && e.acceptance) || {};
+  const txt = "治理：" + String(gov.policy || gov.reason || "待命")
+    + " · 执行器 " + String(gov.executor || "—")
+    + " · DSH " + String(dsh.mode || "—")
+    + " · 错误 " + String(errs.length || 0)
+    + (acc.four_party ? " · 四者闭环 ✓" : "");
+  el.textContent = txt;
+  return txt;
+}
 function _saRenderRoles(e) {
   const el = document.getElementById("sa-roles");
   if (!el) return "";
@@ -14929,11 +14944,12 @@ async function pollSuperAgentUnified() {
     }
     _saRenderChildren((d && d.children) || [], u.sources || [], pending, failed);
     const rolesKey = _saRenderRoles(e);
+    const govKey = _saRenderGovernance(e);
     const liveKey = _saRenderLive((d && d.live) || [], pending);
     const histKey = _saRenderHistory(qrows);
     const srcNames = ((u.sources || []).map(function (x) { return x.session; })
       .filter(Boolean).join(" / ")) || ((e.dsh || {}).session_label || "");
-    const key = String(e.run_id || "") + "|" + ans + "|" + pending + "|" + qId + "|" + st + "|" + liveKey + "|" + runElapsed + "|" + histKey + "|" + rolesKey + "|" + _saPinnedId + "|" + _saPinnedChild;
+    const key = String(e.run_id || "") + "|" + ans + "|" + pending + "|" + qId + "|" + st + "|" + liveKey + "|" + runElapsed + "|" + histKey + "|" + rolesKey + "|" + govKey + "|" + _saPinnedId + "|" + _saPinnedChild;
     if (key === _saUnifiedKey) return;
     _saUnifiedKey = key;
     txt.textContent = ans || "暂无统一输出";
@@ -14986,6 +15002,22 @@ if (document.readyState === "loading") {
 } else {
   initSuperAgentUnified();
 }
+/* 首屏恢复完成后尝试启动实时镜像；最多 6 次，成功后停止。 */
+let _dshLiveBootTries = 0;
+const _dshLiveBootTimer = setInterval(function () {
+  _dshLiveBootTries += 1;
+  if (typeof dshCurrent !== "undefined" && dshCurrent && dshCurrent.live) {
+    try { if (!dshViewPollTimer) startDshViewPoll(); } catch (_) {}
+    clearInterval(_dshLiveBootTimer);
+    return;
+  }
+  if (document.body.classList.contains("stage-run")
+      && !document.body.classList.contains("stage-empty")) {
+    try { openDshCurrentLiveView(); } catch (_) {}
+  }
+  if (_dshLiveBootTries >= 6) clearInterval(_dshLiveBootTimer);
+}, 2000);
+
 
 
 
