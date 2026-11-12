@@ -3769,6 +3769,36 @@ def _dsh_session_steps(sid: str, since_seq: int = 0) -> dict:
     return {"steps": steps[-100:], "last_seq": as_of}
 
 
+def _agent_local_unbind(payload: dict) -> dict:
+    from dgtf_app import session_bridge as _bridge
+    local_sid = str((payload or {}).get("local_session_id") or "").strip()
+    if not local_sid:
+        return {"ok": False, "error": "local_session_id_required"}
+    return {"ok": True, "local_session_id": local_sid,
+            "unbound": bool(_bridge.unbind(local_sid))}
+
+
+def _agent_local_switch(payload: dict) -> dict:
+    """Detach the current bound DSH session and create a fresh execution session."""
+    import secrets as _sec
+    from dgtf_app import session_bridge as _bridge
+    local_sid = str((payload or {}).get("local_session_id") or "").strip()
+    if not local_sid:
+        local_sid = "local-" + _sec.token_hex(8)
+    _bridge.unbind(local_sid)
+    root = Path(__file__).resolve().parent.parent
+    created = _dsh_current_rpc(
+        "session/create",
+        {"request": _dsh_session_create_request(str(root))[0]})
+    dsh_sid = str(created.get("sessionId") or "")
+    if not dsh_sid:
+        raise RuntimeError("dsh_session_create_failed")
+    rec = _bridge.bind(local_sid, dsh_sid, "dedicated")
+    return {"ok": True, "local_session_id": local_sid,
+            "dsh_session_id": dsh_sid, "binding": rec,
+            "created": True}
+
+
 def _agent_local_bind(payload: dict) -> dict:
     """Ensure and return the DSH execution session bound to a local session."""
     import secrets as _sec
@@ -13861,6 +13891,24 @@ class Handler(BaseHTTPRequestHandler):
         global _LAST_CANCEL_TS
         u = urlparse(self.path)
         p = u.path
+        if p == "/api/agent/local/unbind":
+            if not self._guard():
+                return
+            try:
+                self._post_body_read = False
+                return self._json(_agent_local_unbind(self._read_json() or {}))
+            except Exception as _exc_unbind:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_unbind)}, 502)
+        if p == "/api/agent/local/switch":
+            if not self._guard():
+                return
+            try:
+                self._post_body_read = False
+                return self._json(_agent_local_switch(self._read_json() or {}))
+            except Exception as _exc_switch:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_switch)}, 502)
         if p == "/api/agent/local/bind":
             if not self._guard():
                 return

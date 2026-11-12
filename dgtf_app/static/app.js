@@ -3764,6 +3764,34 @@ function bindDgtfAgentSessions() {
   if (v2ce) v2ce.addEventListener('click', exportDgtfAgentV2Cost);
   const v2ae = $('#dgtf-agent-v2main-export-all');
   if (v2ae) v2ae.addEventListener('click', exportDgtfAgentAll);
+  const ub = $('#dgtf-agent-unbind-dsh');
+  if (ub) ub.addEventListener('click', async function () {
+    const _sid = dgtfAgentSession || (sel && sel.value) || '';
+    const m = $('#dgtf-agent-config-msg');
+    if (!_sid) { if (m) m.textContent = '请先选择本地会话'; return; }
+    try {
+      const r = await api('/api/agent/local/unbind', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({local_session_id: _sid}), timeout_ms: 30000});
+      if (m) m.textContent = r && r.ok ? '已解绑 DSH 执行会话' : '解绑失败';
+      loadDgtfAgentSessions();
+    } catch (e) { if (m) m.textContent = '解绑失败：' + e.message; }
+  });
+  const sw = $('#dgtf-agent-switch-dsh');
+  if (sw) sw.addEventListener('click', async function () {
+    const _sid = dgtfAgentSession || (sel && sel.value) || '';
+    const m = $('#dgtf-agent-config-msg');
+    if (!_sid) { if (m) m.textContent = '请先选择本地会话'; return; }
+    try {
+      const r = await api('/api/agent/local/switch', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({local_session_id: _sid}), timeout_ms: 60000});
+      if (m) m.textContent = r && r.ok
+        ? ('已切换执行会话：' + String(r.dsh_session_id || '').slice(0, 18))
+        : '切换失败';
+      loadDgtfAgentSessions();
+    } catch (e) { if (m) m.textContent = '切换失败：' + e.message; }
+  });
   const nb = $('#dgtf-agent-new-session');
   if (nb) nb.addEventListener('click', function () {
     dgtfAgentSession = '';
@@ -5238,7 +5266,7 @@ async function startUnifiedSaChat(question) {
           + encodeURIComponent(_unifiedDshSid));
         if (_sr && _sr.ok) _dshRenderPartial(_sr.stream || {});
       } catch (_) {}
-    }, 500);
+    }, 200);
   }
   try {
     const _body = JSON.stringify({local_session_id: sid, text: question});
