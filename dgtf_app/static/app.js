@@ -5900,6 +5900,14 @@ function toggleDshMode(on, silent) {
 }
 const DSH_CONV_KEY = 'dgtf_dsh_current_conv';
 
+function _dshHistStatus(c) {
+  c = c || {};
+  const ls = String(c.last_status || c.status || "");
+  if (c.running || ls === "running") return "运行中";
+  if (c.stale || ls === "interrupted" || ls === "canceled") return "中断";
+  if (ls === "error" || ls === "failed") return "失败";
+  return "完成";
+}
 function renderDshHistoryOptions() {
   const sel = $('#dsh-history-select');
   if (!sel) return;
@@ -5914,7 +5922,8 @@ function renderDshHistoryOptions() {
     opt.value = kind + ':' + x.id;
     opt.textContent = (kind === 'sa' ? '[SA] ' : '[DSH] ')
       + ((x.title || x.last_task || x.id) + '').slice(0, 36)
-      + ' · ' + (x.n || x.turns || 0) + ' 轮';
+      + ' · ' + (x.n || x.turns || 0) + ' 轮'
+      + ' · ' + _dshHistStatus(x);
     sel.appendChild(opt);
   });
   sel.onchange = function () {
