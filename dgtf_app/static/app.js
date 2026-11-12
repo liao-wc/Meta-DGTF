@@ -5429,6 +5429,12 @@ async function startUnifiedSaChat(question) {
         }
         continue;
       }
+      if (String(_entry.status || '') === 'queued') {
+        const _pel = document.getElementById('sa-unified-progress');
+        if (_pel) _pel.textContent = '排队中 · 第 '
+          + String(_entry.queue_position || 1) + ' 位';
+        continue;
+      }
       if (String(_entry.status || '') === 'interrupted') {
         throw new Error(String(_entry.final || '执行中断'));
       }

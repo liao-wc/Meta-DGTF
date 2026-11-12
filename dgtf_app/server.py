@@ -3943,6 +3943,25 @@ def _agent_local_chat(payload: dict) -> dict:
 
 _LOCAL_CHAT_JOBS = {}
 _LOCAL_CHAT_JOBS_LOCK = __import__("threading").Lock()
+_LOCAL_CHAT_QUEUE = {}
+def _local_chat_chain_or_remove(local_sid):
+    nxt = None
+    with _LOCAL_CHAT_JOBS_LOCK:
+        q = _LOCAL_CHAT_QUEUE.get(local_sid) or []
+        if q:
+            nxt = q.pop(0)
+        if not q:
+            _LOCAL_CHAT_QUEUE.pop(local_sid, None)
+        if nxt is None:
+            _LOCAL_CHAT_JOBS.pop(local_sid, None)
+    _local_chat_jobs_save()
+    if nxt is not None:
+        __import__("threading").Thread(
+            target=_agent_local_chat_async_worker,
+            args=(local_sid, nxt[0], nxt[1]), daemon=True,
+            name="dgtf-local-chat-next").start()
+
+
 def _local_chat_jobs_path():
     return Path(__file__).resolve().parent.parent / "dgtf_memory" / "agent_console" / "local_chat_jobs.json"
 
@@ -3977,6 +3996,17 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text):
     from agent_console import load_session as _load_local
     from agent_console import save_session as _save_local
     from dgtf_app import session_bridge as _bridge
+    try:
+        _start_hist = _load_local(local_sid)
+        for _e in reversed(_start_hist):
+            if (str(_e.get("status") or "") == "queued"
+                    and str(_e.get("task") or "") == text):
+                _e["status"] = "running"
+                _e["ts"] = _time.time()
+                _save_local(local_sid, _start_hist)
+                break
+    except Exception:
+        pass
     final = ""
     last = 0
     steps = []
@@ -4033,16 +4063,28 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text):
         final = "DSH 执行失败：" + str(exc)[:300]
     try:
         hist = _load_local(local_sid)
-        hist.append({"task": text, "final": final, "ts": _time.time(),
-                     "session_id": local_sid, "executor": "dsh",
-                     "dsh_session_id": dsh_sid, "steps": steps,
-                     "status": status})
+        target = None
+        for entry in reversed(hist):
+            if (str(entry.get("status") or "") == "running"
+                    and str(entry.get("task") or "") == text):
+                target = entry
+                break
+        if target is not None:
+            target.update({"final": final, "ts": _time.time(),
+                           "executor": "dsh", "dsh_session_id": dsh_sid,
+                           "steps": steps, "status": status})
+            target.pop("progress", None)
+        else:
+            hist.append({"task": text, "final": final, "ts": _time.time(),
+                         "session_id": local_sid, "executor": "dsh",
+                         "dsh_session_id": dsh_sid, "steps": steps,
+                         "status": status})
         _save_local(local_sid, hist)
         _bridge.update_seq(local_sid, last)
     except Exception:
         pass
     finally:
-        _local_chat_jobs_remove(local_sid)
+        _local_chat_chain_or_remove(local_sid)
 
 
 def _agent_local_chat_async(payload: dict) -> dict:
@@ -4056,11 +4098,28 @@ def _agent_local_chat_async(payload: dict) -> dict:
     bound = _agent_local_bind({"local_session_id": local_sid})
     local_sid = str(bound.get("local_session_id") or local_sid)
     dsh_sid = str(bound.get("dsh_session_id") or "")
+    _queued_pos = 0
     with _LOCAL_CHAT_JOBS_LOCK:
         if local_sid in _LOCAL_CHAT_JOBS:
-            return {"ok": True, "pending": True, "local_session_id": local_sid,
-                    "dsh_session_id": dsh_sid, "already_running": True}
-        _LOCAL_CHAT_JOBS[local_sid] = True
+            _q = _LOCAL_CHAT_QUEUE.setdefault(local_sid, [])
+            _q.append((dsh_sid, text))
+            _queued_pos = len(_q)
+        else:
+            _LOCAL_CHAT_JOBS[local_sid] = True
+    if _queued_pos:
+        try:
+            _h = _load_local(local_sid)
+            _h.append({"task": text, "final": "", "ts": _time.time(),
+                       "session_id": local_sid, "executor": "dsh",
+                       "dsh_session_id": dsh_sid, "steps": [],
+                       "status": "queued", "queue_position": _queued_pos})
+            _save_local(local_sid, _h)
+        except Exception:
+            pass
+        return {"ok": True, "pending": True, "queued": True,
+                "local_session_id": local_sid,
+                "dsh_session_id": dsh_sid,
+                "position": _queued_pos}
     _local_chat_jobs_save()
     try:
         hist = _load_local(local_sid)
@@ -4100,14 +4159,15 @@ def _agent_local_chat_cancel(payload: dict) -> dict:
         except Exception:
             cancel_ok = False
     _local_chat_jobs_remove(local_sid)
+    with _LOCAL_CHAT_JOBS_LOCK:
+        _LOCAL_CHAT_QUEUE.pop(local_sid, None)
     try:
         hist = _load_local(local_sid)
         for entry in reversed(hist):
-            if str(entry.get("status") or "") == "running":
+            if str(entry.get("status") or "") in ("running", "queued"):
                 entry["status"] = "canceled"
                 entry["final"] = "已取消：用户终止了本次本地任务。"
                 entry["ts"] = _time.time()
-                break
         _save_local(local_sid, hist)
     except Exception:
         pass
@@ -4238,6 +4298,9 @@ def _agent_local_chat_status(local_session_id: str) -> dict:
     hist = _load_local(sid)
     entry = hist[-1] if hist else {}
     status = str(entry.get("status") or ("done" if entry.get("final") else "idle"))
+    if status == "queued":
+        return {"ok": True, "local_session_id": sid, "status": "running",
+                "entry": entry, "pending": True, "queued": True}
     if status == "running":
         with _LOCAL_CHAT_JOBS_LOCK:
             _active = sid in _LOCAL_CHAT_JOBS
