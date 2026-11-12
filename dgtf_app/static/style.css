@@ -2951,6 +2951,18 @@ html[data-theme="dark"] #runlog-body .sa-bubble{color:#1D4ED8 !important}
   border-left:2px solid rgba(120,160,255,.55);padding:2px 0 2px 10px}
 .sa-console-foot{font-size:10.5px;color:var(--t2);border-top:1px solid var(--hair);
   padding-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sa-history-label{font-size:10.5px;color:var(--t2);letter-spacing:.08em;margin-top:2px}
+.sa-history{display:flex;flex-direction:column;gap:3px;font-size:10.8px;color:var(--t2)}
+.sa-history-row{display:flex;align-items:center;gap:6px;min-width:0;
+  padding:3px 2px;border-bottom:1px dashed var(--hair)}
+.sa-history-row:last-child{border-bottom:0}
+.sa-history-dot{width:6px;height:6px;border-radius:50%;background:var(--t3);flex:0 0 auto}
+.sa-history-row.done .sa-history-dot{background:#65d894}
+.sa-history-row.failed .sa-history-dot{background:#ff7a7a}
+.sa-history-row.running .sa-history-dot{background:#74adff;animation:saPulse 1.2s infinite}
+.sa-history-id{font-family:var(--f-mono,monospace);color:var(--t3);flex:0 0 auto}
+.sa-history-msg{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sa-history-time{flex:0 0 auto;color:var(--t3)}
 .sa-console.running{border-color:rgba(110,160,255,.38);
   box-shadow:0 0 0 1px rgba(110,160,255,.08) inset,0 8px 24px rgba(70,120,255,.08)}
 .sa-child.running .sa-child-dot{animation:saPulse 1.2s ease-in-out infinite}

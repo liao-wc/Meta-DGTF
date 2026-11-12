@@ -14748,6 +14748,42 @@ function _saRenderLive(live, pending) {
   }).join("  |  ");
   return rows.map(function (x) { return String(x.text || "").slice(-40); }).join("|");
 }
+function _saFmtClock(ts) {
+  const n = Number(ts || 0);
+  if (!n) return "";
+  const d = new Date(n * 1000);
+  return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+}
+function _saRenderHistory(rows) {
+  const el = document.getElementById("sa-task-history");
+  if (!el) return "";
+  el.textContent = "";
+  const recent = (rows || []).slice(-5).reverse();
+  if (!recent.length) {
+    const s = document.createElement("span");
+    s.className = "muted"; s.textContent = "暂无任务";
+    el.appendChild(s); return "";
+  }
+  recent.forEach(function (row) {
+    const status = String((row && row.status) || "pending");
+    const line = document.createElement("div");
+    line.className = "sa-history-row " + (status === "done" ? "done"
+      : (status === "failed" ? "failed" : "running"));
+    const dot = document.createElement("span"); dot.className = "sa-history-dot";
+    const id = document.createElement("span"); id.className = "sa-history-id";
+    id.textContent = String((row && row.id) || "").replace("dshq-", "");
+    const msg = document.createElement("span"); msg.className = "sa-history-msg";
+    const text = String((row && (row.answer || row.task || row.error)) || "");
+    msg.textContent = (status === "done" ? "完成 · " : (status === "failed" ? "失败 · " : "运行中 · "))
+      + text.replace(/\s+/g, " ").slice(0, 90);
+    const tm = document.createElement("span"); tm.className = "sa-history-time";
+    tm.textContent = row && row.elapsed_s ? (row.elapsed_s + "s")
+      : _saFmtClock(row && (row.finished_at || row.started_at || row.created));
+    line.appendChild(dot); line.appendChild(id); line.appendChild(msg); line.appendChild(tm);
+    el.appendChild(line);
+  });
+  return recent.map(function (x) { return String((x && x.id) || "") + ":" + String((x && x.status) || ""); }).join("|");
+}
 async function pollSuperAgentUnified() {
   const txt = document.getElementById("super-agent-unified-text");
   const src = document.getElementById("super-agent-unified-sources");
@@ -14803,9 +14839,10 @@ async function pollSuperAgentUnified() {
     }
     _saRenderChildren((d && d.children) || [], u.sources || [], pending, failed);
     const liveKey = _saRenderLive((d && d.live) || [], pending);
+    const histKey = _saRenderHistory(qrows);
     const srcNames = ((u.sources || []).map(function (x) { return x.session; })
       .filter(Boolean).join(" / ")) || ((e.dsh || {}).session_label || "");
-    const key = String(e.run_id || "") + "|" + ans + "|" + pending + "|" + qId + "|" + st + "|" + liveKey + "|" + runElapsed;
+    const key = String(e.run_id || "") + "|" + ans + "|" + pending + "|" + qId + "|" + st + "|" + liveKey + "|" + runElapsed + "|" + histKey;
     if (key === _saUnifiedKey) return;
     _saUnifiedKey = key;
     txt.textContent = ans || "暂无统一输出";
@@ -14817,6 +14854,13 @@ async function pollSuperAgentUnified() {
   }
 }
 function initSuperAgentUnified() {
+  const status = document.getElementById("app-live-status");
+  if (status && !status.dataset.bound) {
+    status.dataset.bound = "1";
+    status.addEventListener("click", function () {
+      if (typeof openSheet === "function") openSheet("view-agent-config");
+    });
+  }
   const retry = document.getElementById("sa-retry-btn");
   if (retry && !retry.dataset.bound) {
     retry.dataset.bound = "1";
