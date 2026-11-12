@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.31"
+APP_VERSION = "2.11.32"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -2991,10 +2991,20 @@ def _dsh_health_probe_once():
     if not out["port_ok"]:
         out["state"] = "down"
         return out
-    _ok, _ms, _err = _dsh_probe_rpc_detail(base, timeout=2.5)
+    _ok, _ms, _err = False, 0, ""
+    for _attempt in range(3):
+        _ok, _ms, _err = _dsh_probe_rpc_detail(base, timeout=3.0)
+        if _ok:
+            break
+        if _attempt < 2:
+            _t.sleep(0.8)
     out["rpc"] = {"ok": bool(_ok), "ms": int(_ms), "error": str(_err or "")}
     try:
-        out["session"]["id"] = str(_dsh_current_session_id() or "")
+        for _attempt in range(2):
+            out["session"]["id"] = str(_dsh_current_session_id() or "")
+            if out["session"]["id"]:
+                break
+            _t.sleep(0.4)
     except Exception:  # noqa: BLE001
         out["session"]["id"] = ""
     if not _ok:
@@ -3871,8 +3881,20 @@ def _agent_local_bind(payload: dict) -> dict:
                 "binding": rec, "auto_executor": "main"}
     raise RuntimeError("no_executable_dsh_session")
 
-def _dsh_goal_context_block() -> str:
-    """Current goal block used by App entry tasks and recovery prompts."""
+def _dsh_goal_context_block(session_id: str = "") -> str:
+    """Current goal block used by App entry tasks and recovery prompts.
+
+    Goal ownership: only the App main DSH session may receive active-resume
+    instructions. Isolated execution sessions get no goal block, so they cannot
+    create/resume a goal they do not own.
+    """
+    try:
+        _main = str((_app_state_ensure() or {}).get("main_session_id") or "")
+        _sid = str(session_id or "").strip()
+        if _sid and _main and _sid != _main:
+            return ""
+    except Exception:
+        pass
     try:
         goal = _dsh_current_goal_state() or {}
     except Exception:
@@ -3892,9 +3914,9 @@ def _dsh_goal_context_block() -> str:
         "完成后给出验证结果、改动摘要和剩余项。")
 
 
-def _dsh_goal_resume_prompt(text: str) -> str:
+def _dsh_goal_resume_prompt(text: str, session_id: str = "") -> str:
     """Prepend current objective so a recovered DSH turn resumes the goal."""
-    block = _dsh_goal_context_block()
+    block = _dsh_goal_context_block(session_id)
     if not block:
         return str(text or "")
     return block + "\n\n【原任务】\n" + str(text or "")
@@ -3933,7 +3955,7 @@ def _dsh_stream_recover(payload: dict) -> dict:
         _ensure_goal_active()
     except Exception:
         pass
-    task = _dsh_goal_resume_prompt(task)
+    task = _dsh_goal_resume_prompt(task, sid)
     _mode = "steer"
     try:
         if not bool((_dsh_session_messages(sid, 10) or {}).get("running")):
@@ -4133,6 +4155,11 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text):
     steps = []
     status = "done"
     slot_acquired = False
+
+    def _job_active():
+        with _LOCAL_CHAT_JOBS_LOCK:
+            return local_sid in _LOCAL_CHAT_JOBS
+
     try:
         slot_acquired = _LOCAL_CHAT_SLOTS.acquire(blocking=False)
         if not slot_acquired:
@@ -4146,9 +4173,15 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text):
                         break
             except Exception:
                 pass
-            slot_acquired = _LOCAL_CHAT_SLOTS.acquire(timeout=900)
+            _wait_end = _time.time() + 900
+            while not slot_acquired and _time.time() < _wait_end:
+                if not _job_active():
+                    return
+                slot_acquired = _LOCAL_CHAT_SLOTS.acquire(timeout=2)
         if not slot_acquired:
             raise RuntimeError("local_concurrency_timeout")
+        if not _job_active():
+            return
         _pre_running = False
         try:
             pre = _dsh_session_messages(dsh_sid, 100)
@@ -4180,6 +4213,8 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text):
         started = _time.time()
         while _time.time() < deadline:
             _time.sleep(2.0)
+            if not _job_active():
+                return
             msg = _dsh_session_messages(dsh_sid, 100)
             for m in (msg.get("messages") or []):
                 seq = int(m.get("seq") or 0)
@@ -4364,6 +4399,76 @@ def _agent_route_model(text: str) -> str:
     return ""
 
 
+def _unified_route_model(text: str) -> str:
+    """Local-model classifier for unified routes: v2 / team / local."""
+    import json as _json
+    import re as _re
+    import urllib.request as _url
+    try:
+        body = _json.dumps({
+            "model": "local",
+            "messages": [
+                {"role": "system", "content":
+                 "Classify one task for a Super Agent. Reply exactly one word: "
+                 "v2 for workspace/file/code/deep multi-step analysis that should run "
+                 "through the V2 main chain; team for broad parallel research or "
+                 "multiple independent perspectives; local for a simple answer."},
+                {"role": "user", "content": str(text or "")[:1500]}],
+            "max_tokens": 8, "temperature": 0}).encode("utf-8")
+        req = _url.Request("http://127.0.0.1:8773/v1/chat/completions",
+                           data=body,
+                           headers={"Content-Type": "application/json"},
+                           method="POST")
+        with _url.urlopen(req, timeout=4) as resp:
+            data = _json.loads(resp.read().decode("utf-8", "replace"))
+        content = str((((data.get("choices") or [{}])[0].get("message") or {})
+                      .get("content") or "")).strip().lower()
+        if _re.search(r"\bv2\b", content):
+            return "v2"
+        if _re.search(r"\bteam\b", content):
+            return "team"
+        if _re.search(r"\blocal\b", content):
+            return "local"
+    except Exception:
+        return ""
+    return ""
+
+
+def _unified_route_plan(text: str) -> dict:
+    """Heuristic + local-model plan for unified Super Agent execution."""
+    q = str(text or "").strip()
+    if not q:
+        return {"mode": "local", "source": "empty", "reason": "empty"}
+    try:
+        from agent_console import _is_workspace_task as _is_ws
+        if _is_ws(q):
+            return {"mode": "v2", "source": "heuristic",
+                    "reason": "workspace_task"}
+    except Exception:
+        pass
+    # 明确的“只回复”测试/问答任务不应被模型误判到 V2 长链。
+    if any(k in q for k in ("请只回复", "只回复", "回复：", "回答：")):
+        return {"mode": "local", "source": "heuristic",
+                "reason": "explicit_reply"}
+    if len(q) <= 16 and not any(k in q for k in (
+            "检查", "运行", "执行", "读取", "文件", "项目", "代码",
+            "修复", "统计", "分析", "创建", "删除", "修改")):
+        return {"mode": "local", "source": "heuristic",
+                "reason": "short_local"}
+    if len(q) > 12:
+        _m = _unified_route_model(q)
+        if _m:
+            return {"mode": _m, "source": "local_model",
+                    "reason": "local_model:" + _m}
+    complex_hint = (len(q) > 90 or any(k in q for k in (
+        "并行", "多步", "复杂", "全面", "调研", "架构", "分阶段",
+        "多个", "同时", "团队", "接管")))
+    if complex_hint:
+        return {"mode": "team", "source": "heuristic",
+                "reason": "complex_hint"}
+    return {"mode": "local", "source": "heuristic", "reason": "default_local"}
+
+
 def _agent_route(payload: dict) -> dict:
     from dgtf_super_agent.src.closed_loop import classify_executor
     text = str((payload or {}).get("text") or "").strip()
@@ -4372,6 +4477,9 @@ def _agent_route(payload: dict) -> dict:
     try:
         dsh = _dsh_health_snapshot()
         available = bool(dsh.get("ok"))
+        # 端口在线但 RPC 在高负载下短暂超时，不应把需要执行的任务误路由到本地。
+        if not available and bool(dsh.get("port_ok")):
+            available = True
     except Exception:
         available = False
     mode, reason = classify_executor(text, available)
@@ -4586,15 +4694,14 @@ def _super_agent_unified_run(payload: dict) -> dict:
                     "final": "已接管 App：" + str(action.get("label") or "")})
         _unified_control_save({"latest": run})
         return {"ok": True, "run": run}
+    route_plan = None
     if mode == "auto":
-        try:
-            from agent_console import _is_workspace_task as _is_ws
-            if _is_ws(text):
-                mode = "v2"
-                run["mode"] = "v2"
-                run["route_reason"] = "workspace_task -> v2"
-        except Exception:
-            pass
+        route_plan = _unified_route_plan(text)
+        run["route"] = route_plan
+        run["route_source"] = route_plan.get("source")
+        run["route_reason"] = route_plan.get("reason")
+        mode = str(route_plan.get("mode") or "local")
+        run["mode"] = mode
     complex_hint = (len(text) > 90 or any(k in text for k in (
         "并行", "多步", "复杂", "全面", "调研", "架构", "分阶段",
         "多个", "同时", "团队", "接管")))
@@ -4614,9 +4721,12 @@ def _super_agent_unified_run(payload: dict) -> dict:
         return {"ok": True, "run": run}
     goal_state = _ensure_goal_active()
     exec_text = _dsh_goal_resume_prompt(text)
-    if mode == "team" or (mode in ("auto", "dsh") and complex_hint):
+    if mode == "team" or (mode in ("auto", "dsh") and complex_hint
+                          and route_plan is None):
         from dgtf_super_agent.src.closed_loop import queue_dsh_execution as _q
-        req = _q(exec_text)
+        # 团队子会话只执行分配的子任务；目标续跑上下文只注入统一会话，
+        # 避免每个子会话各自重跑整个目标（并发失控）。
+        req = _q(text)
         qid = str((req or {}).get("id") or "")
         run.update({"kind": "team", "status": "queued",
                     "queue_id": qid, "goal_resume": goal_state,
@@ -4631,6 +4741,8 @@ def _super_agent_unified_run(payload: dict) -> dict:
         bind = _bridge.get(local_sid) or {}
     except Exception:
         pass
+    _exec_sid = str(bind.get("dsh_session_id") or "")
+    exec_text = _dsh_goal_resume_prompt(text, _exec_sid)
     start = _agent_local_chat_async({"local_session_id": local_sid,
                                      "text": exec_text})
     if not (start or {}).get("ok"):
@@ -4751,20 +4863,34 @@ def _super_agent_unified_heal(payload: dict = None) -> dict:
         actions.append("dsh")
     except Exception as exc:  # noqa: BLE001
         actions.append("dsh_error:" + str(exc)[:120])
-    try:
-        _dsh_health_snapshot(deep=True)
-        actions.append("dsh_health")
-    except Exception as exc:  # noqa: BLE001
-        actions.append("dsh_health_error:" + str(exc)[:80])
+    import time as _t
+    _deep_ok = False
+    for _i in range(3):
+        try:
+            _h = _dsh_health_snapshot(deep=True) or {}
+            if _h.get("ok"):
+                _deep_ok = True
+                break
+        except Exception as exc:  # noqa: BLE001
+            actions.append("dsh_health_error:" + str(exc)[:80])
+        _t.sleep(1.5)
+    actions.append("dsh_health" if _deep_ok else "dsh_health_not_ok")
     return {"ok": True, "actions": actions,
             "components": _super_agent_component_health()}
 
 
 def _super_agent_unified_recover(payload: dict = None) -> dict:
-    """Repair the latest unified run and resume the unfinished task once."""
+    """Repair a unified run and resume the unfinished task once.
+
+    payload.latest may provide an explicit run record (used by acceptance/CLI)
+    so concurrent watchdog writes cannot redirect recovery to another run.
+    """
     import time as _time
+    req = payload or {}
     data = _unified_control_load()
     latest = dict(data.get("latest") or {})
+    if isinstance(req.get("latest"), dict) and req.get("latest"):
+        latest = dict(req.get("latest"))
     if not latest:
         return {"ok": False, "error": "no_unified_run"}
     task = str(latest.get("task") or "")
@@ -4827,7 +4953,7 @@ def _super_agent_unified_recover(payload: dict = None) -> dict:
             return {"ok": True, "already_running": True, "run": latest}
         try:
             from dgtf_super_agent.src.closed_loop import queue_dsh_execution as _q
-            req = _q(_dsh_goal_resume_prompt(task))
+            req = _q(task)
             latest.update({"status": "queued", "queue_id": str((req or {}).get("id") or ""),
                            "goal_resume": True,
                            "final": "自愈：已携带目标恢复提示重新派发团队任务"})
@@ -4865,7 +4991,8 @@ def _super_agent_unified_recover(payload: dict = None) -> dict:
         _agent_local_switch({"local_session_id": local_sid})
         start = _agent_local_chat_async({
             "local_session_id": local_sid,
-            "text": _dsh_goal_resume_prompt(task)})
+            "text": _dsh_goal_resume_prompt(
+                task, str(latest.get("dsh_session_id") or ""))})
         if not (start or {}).get("ok"):
             raise RuntimeError((start or {}).get("error") or "resubmit_failed")
         latest.update({"kind": "local", "status": "running",
@@ -4875,7 +5002,22 @@ def _super_agent_unified_recover(payload: dict = None) -> dict:
                        "goal_resume": True,
                        "final": "自愈：已携带目标恢复提示重新提交任务"})
         _unified_control_save({"latest": latest})
-        return {"ok": True, "recovered": "local", "run": latest}
+        # 同步等待恢复任务收尾，避免控制文件被并发巡检覆盖后状态仍显示“执行中断”。
+        _deadline = _time.time() + 90
+        while _time.time() < _deadline:
+            _time.sleep(2.0)
+            _ls = _agent_local_chat_status(local_sid)
+            _entry = _ls.get("entry") or {}
+            _st = str(_ls.get("status") or "")
+            if _entry.get("final") and _st in ("done", "error", "timeout", "interrupted", "canceled"):
+                latest.update({"status": _st,
+                               "final": str(_entry.get("final") or ""),
+                               "steps": _entry.get("steps") or []})
+                _unified_control_save({"latest": latest})
+                return {"ok": _st == "done", "recovered": "local",
+                        "run": latest, "status": _st}
+        return {"ok": True, "recovered": "local", "run": latest,
+                "status": "running"}
     except Exception as exc:  # noqa: BLE001
         latest["status"] = "error"
         latest["final"] = "本地任务自愈失败：" + str(exc)[:200]
@@ -9472,6 +9614,20 @@ def _closed_loop_queue_worker_loop():
                 main_sid = str(st.get("main_session_id") or "")
                 running = set(str(x) for x in (ast.get("running") or []))
                 wanted = req.get("sessions") or ["all"]
+
+                def _collect_idle(_astv):
+                    _idle = []
+                    _run = set(str(x) for x in ((_astv or {}).get("running") or []))
+                    _state = (_astv or {}).get("state") or {}
+                    for c in (_state.get("children") or []):
+                        csid = str(c.get("session_id") or "")
+                        if not csid or csid in _run:
+                            continue
+                        if wanted != ["all"] and str(c.get("name") or "") not in wanted:
+                            continue
+                        _idle.append(c)
+                    return _idle
+
                 for c in (st.get("children") or []):
                     csid = str(c.get("session_id") or "")
                     if not csid or csid in running:
@@ -9479,6 +9635,28 @@ def _closed_loop_queue_worker_loop():
                     if wanted != ["all"] and str(c.get("name") or "") not in wanted:
                         continue
                     children.append(c)
+                # 队列自愈：子会话全部忙时先等待空闲，超时则自动补建，避免整队直接失败。
+                _wait_deadline = _t.time() + 90
+                while not children and _t.time() < _wait_deadline:
+                    _t.sleep(3.0)
+                    try:
+                        children = _collect_idle(
+                            _dc._get("/api/dsh/app_state", timeout=15) or {})
+                    except Exception:
+                        children = []
+                if not children:
+                    try:
+                        _st_child = _app_state_ensure()
+                        _have = len((_st_child.get("children") or []))
+                        _need = max(1, min(3, 3 - _have)) if _have < 3 else 1
+                        for _ in range(_need):
+                            _child, _st_child = _app_state_create_child(_st_child)
+                            _st_child = _app_state_save(_st_child)
+                            children.append({"session_id": _child.get("sid"),
+                                             "name": _child.get("name")})
+                        running = set()
+                    except Exception:
+                        children = []
                 if not children:
                     raise RuntimeError("no_idle_child_session")
                 task_key = task.strip()[:80]
@@ -15606,6 +15784,15 @@ class Handler(BaseHTTPRequestHandler):
                                                _payload.get("mode") or "auto"))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/super_agent/route":
+            try:
+                _rp = self._read_json() or {}
+                return self._json({"ok": True,
+                                   "route": _unified_route_plan(
+                                       str(_rp.get("text") or ""))})
+            except Exception as _exc_urp:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_urp)}, 502)
         if p == "/api/super_agent/unified/run":
             try:
                 return self._json(_super_agent_unified_run(self._read_json() or {}))

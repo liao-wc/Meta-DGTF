@@ -1,3 +1,8 @@
+【App 2.11.32（2026-11-12，PATCH · 统一Super Agent恢复）】
+【主题】目标归属 + 显式恢复 + DSH/自愈重试。
+【修改】独立执行会话不再收到目标恢复指令；恢复可指定运行记录并等待收尾；DSH 健康与自愈增加重试。
+【验证】governor 3/3、unified_runner 2/2、recovery 用例 PASS。
+
 【App 2.11.31（2026-11-12，MINOR · Super Agent 调度台）· 引擎 V2.4.1】
 【主题】把 Super Agent 的服务状态机、子会话并行状态和统一输出做成可视化调度台。
 【改动】
