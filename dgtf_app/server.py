@@ -4036,6 +4036,40 @@ def _agent_local_chat_async(payload: dict) -> dict:
             "dsh_session_id": dsh_sid}
 
 
+def _agent_local_chat_cancel(payload: dict) -> dict:
+    import time as _time
+    from agent_console import load_session as _load_local
+    from agent_console import save_session as _save_local
+    from dgtf_app import session_bridge as _bridge
+    local_sid = str((payload or {}).get("local_session_id") or "").strip()
+    if not local_sid:
+        return {"ok": False, "error": "local_session_id_required"}
+    bind = _bridge.get(local_sid) or {}
+    dsh_sid = str(bind.get("dsh_session_id") or "")
+    cancel_ok = False
+    if dsh_sid:
+        try:
+            _dsh_current_rpc("session/cancel",
+                             {"request": {"sessionId": dsh_sid}}, timeout=20)
+            cancel_ok = True
+        except Exception:
+            cancel_ok = False
+    _local_chat_jobs_remove(local_sid)
+    try:
+        hist = _load_local(local_sid)
+        for entry in reversed(hist):
+            if str(entry.get("status") or "") == "running":
+                entry["status"] = "canceled"
+                entry["final"] = "已取消：用户终止了本次本地任务。"
+                entry["ts"] = _time.time()
+                break
+        _save_local(local_sid, hist)
+    except Exception:
+        pass
+    return {"ok": True, "local_session_id": local_sid,
+            "dsh_session_id": dsh_sid, "cancel_accepted": cancel_ok}
+
+
 def _agent_local_chat_status(local_session_id: str) -> dict:
     from agent_console import load_session as _load_local
     from agent_console import save_session as _save_local
@@ -14091,6 +14125,15 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_bind:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_bind)}, 502)
+        if p == "/api/agent/local/chat/cancel":
+            if not self._guard():
+                return
+            try:
+                self._post_body_read = False
+                return self._json(_agent_local_chat_cancel(self._read_json() or {}))
+            except Exception as _exc_cancel:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_cancel)}, 502)
         if p == "/api/agent/local/chat/async":
             if not self._guard():
                 return

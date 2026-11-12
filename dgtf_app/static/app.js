@@ -5325,7 +5325,22 @@ async function startUnifiedSaChat(question) {
     show('<div class="rl-lane rl-boot"><div class="rl-lane-head">本地 Super Agent · DSH 执行</div>'
       + '<div class="rl-line"><span class="rl-txt" id="sa-unified-progress">已提交 DSH 执行，等待后台完成…</span></div>'
       + '<div class="rl-line"><span class="rl-txt">本地会话：' + esc(dgtfAgentSession)
-      + ' · DSH 会话：' + esc(_unifiedDshSid) + '</span></div></div>');
+      + ' · DSH 会话：' + esc(_unifiedDshSid) + '</span> '
+      + '<button id="sa-unified-cancel" class="ghost">取消</button></div></div>');
+    const _cancelBtn = document.getElementById('sa-unified-cancel');
+    if (_cancelBtn) _cancelBtn.addEventListener('click', async function () {
+      _cancelBtn.disabled = true;
+      try {
+        await api('/api/agent/local/chat/cancel', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({local_session_id: dgtfAgentSession}),
+          timeout_ms: 30000
+        });
+        const _pel = document.getElementById('sa-unified-progress');
+        if (_pel) _pel.textContent = '已请求取消，等待状态更新…';
+      } catch (_) {}
+      _cancelBtn.disabled = false;
+    });
     let r = null;
     for (let _i = 0; _i < 600; _i++) {
       await new Promise(function (resolve) { setTimeout(resolve, 1500); });
