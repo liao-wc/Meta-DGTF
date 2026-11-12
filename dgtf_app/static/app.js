@@ -9954,6 +9954,11 @@ function closeSheet() {
   }
   sheet.classList.add('hidden');
   document.body.classList.remove('panel-open');
+  document.body.classList.remove('sa-config-open');
+  try {
+    const _ap = document.querySelector('#sheet .sheet-page.active');
+    if (_ap) _ap.classList.remove('active');
+  } catch (_) {}
   syncLayerLightsVisibility();
   if (_sheetScrollState) {
     const _st = _sheetScrollState;
@@ -15027,6 +15032,38 @@ async function pollSuperAgentUnified() {
   }
 }
 function initSuperAgentUnified() {
+  const dispatchBtn = document.getElementById("sa-task-dispatch");
+  const dispatchInput = document.getElementById("sa-task-input");
+  if (dispatchBtn && dispatchInput && !dispatchBtn.dataset.bound) {
+    dispatchBtn.dataset.bound = "1";
+    const doDispatch = async function () {
+      const task = String(dispatchInput.value || "").trim();
+      if (!task) return;
+      const msg = document.getElementById("sa-dispatch-msg");
+      dispatchBtn.disabled = true;
+      if (msg) msg.textContent = "派发中…";
+      try {
+        const r = await api("/api/agent/closed_loop/queue", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ task: task })
+        });
+        const qid = (r && r.request && r.request.id) || "";
+        if (msg) msg.textContent = qid ? ("已入队 " + qid) : "已入队";
+        dispatchInput.value = "";
+        _saUnifiedKey = "";
+        pollSuperAgentUnified();
+      } catch (e) {
+        if (msg) msg.textContent = "派发失败：" + String(e.message || e).slice(0, 80);
+      } finally {
+        dispatchBtn.disabled = false;
+      }
+    };
+    dispatchBtn.addEventListener("click", doDispatch);
+    dispatchInput.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter") { ev.preventDefault(); doDispatch(); }
+    });
+  }
   const homeOpen = document.getElementById("home-sa-open");
   if (homeOpen && !homeOpen.dataset.bound) {
     homeOpen.dataset.bound = "1";

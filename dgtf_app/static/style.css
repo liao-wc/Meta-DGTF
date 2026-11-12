@@ -2944,6 +2944,10 @@ html[data-theme="dark"] #runlog-body .sa-bubble{color:#1D4ED8 !important}
 .sa-console-meta{margin-left:auto;font-size:10.5px;color:var(--t2);overflow:hidden;
   text-overflow:ellipsis;white-space:nowrap;max-width:58%}
 .sa-child-grid{display:flex;gap:6px;flex-wrap:wrap}
+.sa-dispatch-row{display:flex;align-items:center;gap:6px}
+.sa-dispatch-row .pill{flex:1 1 auto;min-width:0;font-size:11px;padding:3px 8px}
+.sa-dispatch-row .ghost{font-size:10.5px;padding:2px 9px;flex:0 0 auto}
+.sa-dispatch-row .muted{font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:40%}
 .sa-child{display:inline-flex;align-items:center;gap:6px;font-size:11px;padding:3px 9px;
   border:1px solid var(--hair);border-radius:6px;color:var(--t2);background:var(--s2)}
 .sa-child-dot{width:6px;height:6px;border-radius:50%;background:var(--t3);flex:0 0 auto}
