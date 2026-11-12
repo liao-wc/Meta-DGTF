@@ -3741,6 +3741,34 @@ def _dsh_session_messages(sid: str, limit: int = 80) -> dict:
             "running": bool(cur.get("running")), "messages": msgs[-limit:]}
 
 
+def _dsh_session_steps(sid: str, since_seq: int = 0) -> dict:
+    """Compact durable step summary for one DSH session after since_seq."""
+    sid = str(sid or "")
+    if not sid:
+        return {"steps": [], "last_seq": 0}
+    items = _dsh_current_rpc("session/list", {"_request": {}}).get("items") or []
+    cur = next((x for x in items if str(x.get("sessionId") or "") == sid), {})
+    as_of = int((cur.get("projections") or {}).get("asOfSeq") or 0)
+    records = _dsh_current_rpc("session/page", {"request": {
+        "address": {"kind": "session", "sessionId": sid},
+        "throughSeq": as_of, "maxMessages": 400}}).get("records") or []
+    steps = []
+    for rec in records:
+        ev = (rec or {}).get("event") or {}
+        seq = int(ev.get("seq") or 0)
+        if seq <= int(since_seq or 0):
+            continue
+        et = str(ev.get("type") or "")
+        data = ev.get("data") or {}
+        if et == "tool/call":
+            name = str(data.get("toolName") or data.get("tool") or data.get("name") or "")
+            steps.append({"seq": seq, "type": "tool", "name": name[:80]})
+        elif et == "tool/result":
+            ok = not bool(data.get("error"))
+            steps.append({"seq": seq, "type": "result", "ok": ok})
+    return {"steps": steps[-100:], "last_seq": as_of}
+
+
 def _agent_local_bind(payload: dict) -> dict:
     """Ensure and return the DSH execution session bound to a local session."""
     import secrets as _sec
@@ -3793,8 +3821,10 @@ def _agent_local_chat(payload: dict) -> dict:
             raise RuntimeError("dsh_session_create_failed")
         _bridge.bind(local_sid, dsh_sid, "dedicated")
     before = 0
+    start_seq = 0
     try:
         pre = _dsh_session_messages(dsh_sid, 100)
+        start_seq = int(pre.get("as_of") or 0)
         for m in (pre.get("messages") or []):
             if (str(m.get("role")) == "assistant"
                     and int(m.get("seq") or 0) > before):
@@ -3823,14 +3853,18 @@ def _agent_local_chat(payload: dict) -> dict:
             break
     if not final:
         raise RuntimeError("dsh_reply_timeout")
+    try:
+        steps = _dsh_session_steps(dsh_sid, start_seq).get("steps") or []
+    except Exception:
+        steps = []
     hist.append({"task": text, "final": final, "ts": _time.time(),
                  "session_id": local_sid, "executor": "dsh",
-                 "dsh_session_id": dsh_sid})
+                 "dsh_session_id": dsh_sid, "steps": steps})
     _save_local(local_sid, hist)
     _bridge.update_seq(local_sid, last)
     return {"ok": True, "local_session_id": local_sid,
             "dsh_session_id": dsh_sid, "reply": final,
-            "reply_seq": last}
+            "reply_seq": last, "steps": steps}
 
 _DSH_GUARD_LOCK = None
 _DSH_GUARD_THREAD = None

@@ -4760,6 +4760,7 @@ function appendSaDshEvents(evs) {
   if (appended && followBottom) body.scrollTop = body.scrollHeight;
 }
 async function loadSaDshTranscript(historyLimit) {
+  if (window.__saUnifiedActive) return;
   const _limit = Math.max(1, Math.min(400, Number(historyLimit) || 80));
   const _gen = window.__saViewGen || 0;
   const _panel = document.getElementById('sa-embedded-dsh');
@@ -5204,6 +5205,7 @@ async function startUnifiedSaChat(question) {
   const body = $('#runlog-body');
   window.__saUnifiedActive = true;
   try { stopDshViewPoll(); } catch (_) {}
+  try { if (typeof stopSaDshEmbed === 'function') stopSaDshEmbed(); } catch (_) {}
   try { if (typeof dshCurrent !== 'undefined') dshCurrent = null; } catch (_) {}
   const show = function (html) {
     if (body) body.innerHTML = html;
@@ -5250,11 +5252,22 @@ async function startUnifiedSaChat(question) {
     const ls = $('#dgtf-agent-session');
     if (ls) ls.value = dgtfAgentSession;
     const reply = String(r.reply || '');
+    const _steps = Array.isArray(r.steps) ? r.steps : [];
+    let _stepsHtml = '';
+    if (_steps.length) {
+      _stepsHtml = '<details class="rl-fold"><summary>执行步骤 · '
+        + _steps.length + '</summary><div class="rl-fold-body">'
+        + _steps.map(function (s) {
+            return '<div class="rl-line"><span class="rl-txt">'
+              + esc(s.type === 'tool' ? ('工具：' + (s.name || '?'))
+                  : ('结果：' + (s.ok ? '成功' : '失败'))) + '</span></div>';
+          }).join('') + '</div></details>';
+    }
     show('<div class="rl-lane rl-boot"><div class="rl-lane-head">本地 Super Agent · DSH 执行</div>'
       + '<div class="rl-line"><span class="rl-txt">本地会话：' + esc(dgtfAgentSession)
       + ' · DSH 会话：' + esc(String(r.dsh_session_id || '')) + '</span></div>'
       + '<div class="sa-main-reply"><div class="sa-main-body">'
-      + esc(reply) + '</div></div></div>');
+      + esc(reply) + '</div></div>' + _stepsHtml + '</div>');
     const bd = $('#rl-badge');
     if (bd) { bd.className = 'badge ok'; bd.textContent = '已完成'; }
     setTimeout(function () {
@@ -5833,6 +5846,7 @@ function returnFromHistory(mode) {
 let saDshEmbedTimer = null;
 
 function startSaDshEmbed() {
+  if (window.__saUnifiedActive) return;
   /* 本地自主循环模式（DSH 接管关闭）下不轮询 DSH transcript：
      否则每 1.8s 一次重绘会把本地 Super Agent 的实时过程刷掉。 */
   if (!(dgtfAgentCfg && dgtfAgentCfg.dsh_super_agent_takeover === true)) return;
@@ -6553,6 +6567,7 @@ async function cancelDshCurrent() {
 }
 
 function renderDshView() {
+  if (window.__saUnifiedActive) return;
   if (modeView.active === 'sa') saveModeView();
   modeView.active = 'dsh';
   if (!dshMode) return;  // 普通模式不得被异步 DSH 轮询覆盖
@@ -12020,6 +12035,7 @@ function _dshLiveStateFrom(r, firstLoad) {
 }
 
 async function syncDshCurrentView() {
+  if (window.__saUnifiedActive) return;
   if (!dshCurrent || !dshCurrent.live) return;
   const firstLoad = !dshLiveInited;
   let r;
@@ -12157,6 +12173,7 @@ function ensureDshLiveBackground() {
   return true;
 }
 function openDshCurrentLiveView() {
+  if (window.__saUnifiedActive) return;
   // 直接打开「DSH 本对话」实时视图：由 /api/dsh/current/events?full=1 填充当前
   // DSH GUI 会话的整段内容；没有内容时显示「正在载入本会话事件…」。
   if (dshCurrent && dshCurrent.live) { if (dshMode) startDshViewPoll(); return; }
