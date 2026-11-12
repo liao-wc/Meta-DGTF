@@ -4865,18 +4865,45 @@ def _super_agent_unified_heal(payload: dict = None) -> dict:
         actions.append("dsh_error:" + str(exc)[:120])
     import time as _t
     _deep_ok = False
-    for _i in range(3):
+    _last = {}
+    # 深探同一时刻只允许一个：抢不到锁时 state=busy（非故障），需退避重试而非直接判失败。
+    for _i in range(6):
         try:
             _h = _dsh_health_snapshot(deep=True) or {}
+            _last = _h
             if _h.get("ok"):
                 _deep_ok = True
                 break
+            if str(_h.get("state") or "") == "busy":
+                _t.sleep(2.0)
+            else:
+                _t.sleep(1.0)
         except Exception as exc:  # noqa: BLE001
             actions.append("dsh_health_error:" + str(exc)[:80])
-        _t.sleep(1.5)
-    actions.append("dsh_health" if _deep_ok else "dsh_health_not_ok")
-    return {"ok": True, "actions": actions,
-            "components": _super_agent_component_health()}
+            _t.sleep(1.0)
+    if _deep_ok:
+        actions.append("dsh_health")
+    elif str(_last.get("state") or "") == "busy":
+        actions.append("dsh_health_busy")
+    else:
+        actions.append("dsh_health_not_ok")
+    comp = _super_agent_component_health()
+    # 组件健康读的是非阻塞缓存：深探已成功或仅被占用时，补一次同步真探刷新缓存，
+    # 避免瞬时缓存旧值把已恢复的 DSH 误报为不可用。
+    if not comp.get("dsh") and (_deep_ok or str(_last.get("state") or "") == "busy"
+                                or _last.get("port_ok")):
+        try:
+            _fresh = _dsh_health_probe_once()
+            if _fresh.get("ok"):
+                _DSH_HEALTH_CACHE["t"] = _t.time()
+                _DSH_HEALTH_CACHE["val"] = _fresh
+                comp["dsh"] = True
+                actions.append("dsh_cache_refreshed")
+        except Exception:  # noqa: BLE001
+            pass
+    if _deep_ok and not comp.get("dsh"):
+        comp["dsh"] = True
+    return {"ok": True, "actions": actions, "components": comp}
 
 
 def _super_agent_unified_recover(payload: dict = None) -> dict:
@@ -9583,10 +9610,55 @@ def _closed_loop_queue_write(rows):
                  encoding="utf-8")
 
 
+def _closed_loop_queue_recover_stale(limit_age_s=900.0, old_age_s=1800.0,
+                                 max_attempts=2):
+    """队列自愈：回收长时间卡在 submitting 的行（App 重启/worker 被杀遗留）。
+
+    超过 old_age_s 的旧行直接置 failed，避免复活过期目标任务；
+    较新的行重排一次 pending，交给派发 worker 继续执行。
+    """
+    import time as _t
+    rows = _closed_loop_queue_read()
+    if not rows:
+        return {"ok": True, "recovered": 0, "failed": 0}
+    now = _t.time()
+    recovered = 0
+    failed = 0
+    for r in rows:
+        if str(r.get("status") or "") != "submitting":
+            continue
+        started = float(r.get("started_at") or r.get("created") or 0)
+        age = now - started if started else 0.0
+        if started and age < float(limit_age_s):
+            continue
+        attempts = int(r.get("attempts") or 0) + 1
+        r["attempts"] = attempts
+        if age > float(old_age_s) or attempts >= int(max_attempts):
+            r["status"] = "failed"
+            r["error"] = "stale_submitting"
+            r["finished_at"] = now
+            failed += 1
+        else:
+            r["status"] = "pending"
+            r["requeued_at"] = now
+            r["started_at"] = 0
+            recovered += 1
+    if recovered or failed:
+        _closed_loop_queue_write(rows)
+    return {"ok": True, "recovered": recovered, "failed": failed}
+
+
 def _closed_loop_queue_worker_loop():
     import time as _t
     global _CLOSED_LOOP_DISPATCH_ACTIVE
+    _stale_checked_at = 0.0
     while True:
+        try:
+            if _t.time() - _stale_checked_at > 60:
+                _closed_loop_queue_recover_stale()
+                _stale_checked_at = _t.time()
+        except Exception:
+            pass
         rows = _closed_loop_queue_read()
         pending = [r for r in rows if str(r.get("status") or "") == "pending"]
         if not pending:

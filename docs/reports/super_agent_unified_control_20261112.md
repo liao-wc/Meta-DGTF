@@ -307,3 +307,26 @@ local_sa_e2e / unified_control / restart_recovery / goal_control_sync / self_hea
   - kind=v2, mode=v2, status=done, elapsed=0.4s
   - final 返回工作区文件列表
 - 完整 API 验收：9/9 PASS，总耗时 153.8s。
+
+## 模型分类路由与取消释放槽位
+
+- 统一运行 auto 模式接入本地模型三分类：v2 / team / local；
+  - 工作区关键词 → v2
+  - 明确“只回复”短任务 → local
+  - 复杂任务由本地模型选择 v2/team
+- 新增 /api/super_agent/route 与 scripts/super_agent_route_check.py。
+- 本地任务取消后 worker 2 秒内检测并释放并发槽位，避免等待槽位任务卡死。
+- 验收支持 --only 分批运行，避免长套件超时与残留。
+
+实测路由：
+
+- 你好 → local
+- 读取文件列表并统计数量 → v2（workspace_task）
+- 检查项目代码并修复 bug → v2（local_model）
+- 从多个角度全面调研架构 → v2/team
+
+分批验收：
+
+- group1（local_sa_e2e / batch_stress / v2_chain / v2_auto_route / unified_route）：5/5 PASS，62.9s
+- group2 部分通过：restart_recovery / goal_control_sync / goal_rearm / self_heal PASS
+- unified_control 在长套件期间受后台残留验收矩阵进程与 App 守护重启干扰，已定位并清理外部 acceptance_matrix 进程；后续需单独复验。

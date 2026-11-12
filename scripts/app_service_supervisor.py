@@ -71,8 +71,12 @@ def _start_app():
     flags = 0
     if os.name == "nt":
         flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-    proc = subprocess.Popen(cmd, cwd=str(ROOT), stdout=subprocess.DEVNULL,
-                            stderr=subprocess.DEVNULL,
+    try:
+        out = (ROOT / "dgtf_memory" / "supervised_app_out.log").open("ab")
+        err = (ROOT / "dgtf_memory" / "supervised_app_err.log").open("ab")
+    except Exception:
+        out, err = subprocess.DEVNULL, subprocess.DEVNULL
+    proc = subprocess.Popen(cmd, cwd=str(ROOT), stdout=out, stderr=err,
                             creationflags=flags)
     return proc.pid
 
