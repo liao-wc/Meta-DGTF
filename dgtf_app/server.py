@@ -4115,6 +4115,39 @@ def _agent_local_chat_cancel(payload: dict) -> dict:
             "dsh_session_id": dsh_sid, "cancel_accepted": cancel_ok}
 
 
+def _agent_local_cleanup(payload: dict) -> dict:
+    import time as _time
+    from agent_console import load_session as _load_local
+    from dgtf_app import session_bridge as _bridge
+    data = payload or {}
+    try:
+        max_age = float(data.get("max_age_s") if data.get("max_age_s") is not None else 3600)
+    except (TypeError, ValueError):
+        max_age = 3600.0
+    removed = []
+    for bind in _bridge.list_bindings():
+        local_sid = str(bind.get("local_session_id") or "")
+        if not local_sid:
+            continue
+        try:
+            hist = _load_local(local_sid)
+        except Exception:
+            continue
+        entry = hist[-1] if hist and isinstance(hist[-1], dict) else {}
+        status = str(entry.get("status") or ("done" if entry.get("final") else "idle"))
+        if status == "running":
+            continue
+        age = _time.time() - max(float(bind.get("updated_at") or 0),
+                                 float(entry.get("ts") or 0))
+        if age < max_age:
+            continue
+        if _bridge.unbind(local_sid):
+            removed.append({"local_session_id": local_sid,
+                            "dsh_session_id": bind.get("dsh_session_id"),
+                            "status": status})
+    return {"ok": True, "removed": removed, "count": len(removed)}
+
+
 def _agent_local_jobs() -> dict:
     from agent_console import load_session as _load_local
     from dgtf_app import session_bridge as _bridge
@@ -14175,6 +14208,15 @@ class Handler(BaseHTTPRequestHandler):
         global _LAST_CANCEL_TS
         u = urlparse(self.path)
         p = u.path
+        if p == "/api/agent/local/cleanup":
+            if not self._guard():
+                return
+            try:
+                self._post_body_read = False
+                return self._json(_agent_local_cleanup(self._read_json() or {}))
+            except Exception as _exc_clean:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_clean)}, 502)
         if p == "/api/agent/local/unbind":
             if not self._guard():
                 return

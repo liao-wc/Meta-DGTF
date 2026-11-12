@@ -3889,6 +3889,22 @@ function bindDgtfAgentSessions() {
       loadDgtfAgentSessions();
     } catch (e) { if (m) m.textContent = '执行模式切换失败：' + e.message; }
   });
+  const cl = $('#dgtf-agent-cleanup');
+  if (cl) cl.addEventListener('click', async function () {
+    const m = $('#dgtf-agent-config-msg');
+    cl.disabled = true;
+    try {
+      const r = await api('/api/agent/local/cleanup', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({max_age_s: 0}), timeout_ms: 60000});
+      if (m) m.textContent = r && r.ok
+        ? ('已清理 ' + String(r.count || 0) + ' 个已完成绑定')
+        : '清理失败';
+      loadDgtfAgentSessions();
+      if (typeof loadLocalJobs === 'function') loadLocalJobs();
+    } catch (e) { if (m) m.textContent = '清理失败：' + e.message; }
+    cl.disabled = false;
+  });
   const nb = $('#dgtf-agent-new-session');
   if (nb) nb.addEventListener('click', function () {
     dgtfAgentSession = '';
