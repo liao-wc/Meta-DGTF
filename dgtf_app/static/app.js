@@ -5347,14 +5347,10 @@ async function startUnifiedSaChat(question) {
 async function startDgtfAgentRun(question) {
   question = String(question || '').trim();
   if (!question) { alert('请先输入问题'); return; }
-  /* 20261112：DSH 侧 agent-preset 工具重复注册（tool "read" is already
-     registered），session/create 与 session/prompt 全失败，DSH 通道不可用。
-     这里按「Super Agent 配置 → DSH 接管」开关分流：关=本地自主循环（可用），
-     开=仍交给 DSH 当前会话（DSH 修好后勾回即可，行为与之前一致）。 */
+  /* 统一调度：本地 Super Agent 会话作为唯一入口，任务交给本地会话绑定的
+     DSH 执行会话后台完成；不再区分「本地自主循环 / DSH 接管」两个发送路径。 */
   const _saTask = superAgentTaskWithAttachments(question);
-  const _useDsh = !!(dgtfAgentCfg && dgtfAgentCfg.dsh_super_agent_takeover === true);
-  if (_useDsh) return startUnifiedSaChat(_saTask);
-  return startAutonomousRun(_saTask, dgtfAgentCfg || {}, false);
+  return startUnifiedSaChat(_saTask);
 }
 
 async function startSuperAgentDshDelegation(question) {
