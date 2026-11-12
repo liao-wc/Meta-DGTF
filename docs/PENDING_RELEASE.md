@@ -322,3 +322,4 @@
 - 四者闭环队列自愈：自动回收卡在 submitting 的遗留行（超 30 分钟置 failed，较新行重排一次）
 - DSH 客户端 GET 带重试（高负载/App 重启连接重置）；POST 默认不重试避免重复提交
 - 统一验收 unified_control 超时 300s→900s；检查脚本 HTTP 调用带健康等待与重试
+- 队列回收独立线程：派发 worker 被卡住时仍按 300s/900s 阈值回收 submitting 遗留行

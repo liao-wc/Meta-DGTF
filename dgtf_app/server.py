@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.33"
+APP_VERSION = "2.11.35"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -2961,13 +2961,44 @@ def _dsh_current_web_base(force: bool = False) -> str:
 # 背景：以前系统里根本没有「DSH 不可用」这个状态 —— /api/health 只判断 dsh.cmd
 # 文件在不在，guard.dsh_ok 只测 TCP 通不通。DSH 一挂，用户看到的就是「一直转圈」。
 _DSH_HEALTH_CACHE = {"t": 0.0, "val": {}}
-_DSH_HEALTH_TTL = 20.0
+_DSH_HEALTH_TTL = 45.0
 _DSH_DEEP_LOCK = None
+_DSH_PROBE_LOCK = None
 _DSH_FASTFAIL = {"n": 0, "until": 0.0}
 _DSH_WATCH = {"last_at": 0.0, "ok": False, "error": ""}
 
 
 def _dsh_health_probe_once():
+    """真探一次（带并发去重）：同一时刻只跑一个探测，其余复用上次结果。
+
+    DSH 是单进程，负载高时（多会话 / 长工具调用）RPC 可到数秒；若后台刷新、
+    深探、自愈同时探测，会互相抢资源把耗时推到 10s+ 而误判 not_dsh。
+    """
+    import time as _t
+    global _DSH_PROBE_LOCK
+    if _DSH_PROBE_LOCK is None:
+        import threading as _th
+        _DSH_PROBE_LOCK = _th.Lock()
+    if not _DSH_PROBE_LOCK.acquire(blocking=False):
+        cached = dict(_DSH_HEALTH_CACHE.get("val") or {})
+        if cached:
+            cached["age_s"] = round(
+                _t.time() - float(_DSH_HEALTH_CACHE.get("t") or 0), 1)
+            cached["stale"] = True
+            cached["probe_reused"] = True
+            return cached
+        return {"ok": False, "state": "busy", "base": "", "base_source": "none",
+                "port_ok": False,
+                "rpc": {"ok": False, "ms": 0, "error": "探测进行中"},
+                "session": {"id": ""}, "checked_at": _t.time(),
+                "probe_reused": True}
+    try:
+        return _dsh_health_probe_once_impl()
+    finally:
+        _DSH_PROBE_LOCK.release()
+
+
+def _dsh_health_probe_once_impl():
     """真探一次：1 次 HTTP 端口探测 + 1 次签名 RPC。不重试。"""
     import time as _t
     out = {
@@ -3103,6 +3134,11 @@ def _dsh_health_snapshot(deep=False):
             _DSH_DEEP_LOCK = _th0.Lock()
         if not _DSH_DEEP_LOCK.acquire(blocking=False):
             _prev = dict(_DSH_HEALTH_CACHE.get("val") or {})
+            if _prev.get("ok"):
+                # 复用最近一次成功快照：抢不到深探锁只说明有人在探，不代表 DSH 坏了。
+                _prev.update({"deep": True, "stale": True,
+                              "note": "busy_reused_cache"})
+                return _prev
             _prev.update({"ok": False, "state": "busy", "deep": True,
                           "error": "另一个深探正在进行"})
             return _prev
@@ -4483,6 +4519,24 @@ def _agent_route(payload: dict) -> dict:
         # 端口在线但 RPC 在高负载下短暂超时，不应把需要执行的任务误路由到本地。
         if not available and bool(dsh.get("port_ok")):
             available = True
+        if not available:
+            # App 刚启动时健康缓存还没预热（unknown）——等后台刷新几秒，
+            # 否则「检查当前项目状态」这类执行任务会被误路由到本地模型。
+            import time as _t_route
+            for _ in range(10):
+                _t_route.sleep(0.3)
+                dsh = _dsh_health_snapshot()
+                if dsh.get("ok") or dsh.get("port_ok"):
+                    break
+            available = bool(dsh.get("ok") or dsh.get("port_ok"))
+        if not available:
+            _base = str(dsh.get("base") or "")
+            try:
+                _p = int(_base.rsplit(":", 1)[1]) if _base else 0
+            except Exception:
+                _p = 0
+            if _p and _dsh_probe_port(_p):
+                available = True
     except Exception:
         available = False
     mode, reason = classify_executor(text, available)
@@ -9618,7 +9672,7 @@ def _closed_loop_queue_write(rows):
                  encoding="utf-8")
 
 
-def _closed_loop_queue_recover_stale(limit_age_s=900.0, old_age_s=1800.0,
+def _closed_loop_queue_recover_stale(limit_age_s=600.0, old_age_s=1800.0,
                                  max_attempts=2):
     """队列自愈：回收长时间卡在 submitting 的行（App 重启/worker 被杀遗留）。
 
@@ -9740,9 +9794,13 @@ def _closed_loop_queue_worker_loop():
                 if not children:
                     raise RuntimeError("no_idle_child_session")
                 task_key = task.strip()[:80]
+                # 单行派发硬截止：避免个别 DSH 调用拖住整个队列。
+                _row_deadline = _t.time() + 480
                 pending = []
                 # 服务状态机：先登记所有子会话任务，再并行轮询，避免串行等待。
                 for child in children[:3]:
+                    if _t.time() > _row_deadline:
+                        raise RuntimeError("dispatch_deadline")
                     sid = str(child.get("session_id") or "")
                     cname = str(child.get("name") or "")
                     try:
@@ -9810,6 +9868,8 @@ def _closed_loop_queue_worker_loop():
                         pass
                 deadline = _t.time() + 120
                 while pending and _t.time() < deadline:
+                    if _t.time() > _row_deadline:
+                        raise RuntimeError("dispatch_deadline")
                     _t.sleep(2.0)
                     for item in list(pending):
                         sid = item["session_id"]
@@ -9909,6 +9969,17 @@ def _closed_loop_queue_worker_loop():
         _t.sleep(1.0)
 
 
+def _closed_loop_queue_reaper_loop():
+    """独立回收线程：派发 worker 被卡住时仍能回收 submitting 遗留行。"""
+    import time as _t
+    while True:
+        try:
+            _closed_loop_queue_recover_stale()
+        except Exception:
+            pass
+        _t.sleep(60.0)
+
+
 def _closed_loop_queue_ensure():
     global _CLOSED_LOOP_QUEUE_LOCK, _CLOSED_LOOP_QUEUE_THREAD
     if _CLOSED_LOOP_QUEUE_THREAD is not None and _CLOSED_LOOP_QUEUE_THREAD.is_alive():
@@ -9923,6 +9994,8 @@ def _closed_loop_queue_ensure():
             target=_closed_loop_queue_worker_loop, daemon=True,
             name="closed-loop-queue")
         _CLOSED_LOOP_QUEUE_THREAD.start()
+        _th.Thread(target=_closed_loop_queue_reaper_loop, daemon=True,
+                   name="closed-loop-reaper").start()
     return True
 
 

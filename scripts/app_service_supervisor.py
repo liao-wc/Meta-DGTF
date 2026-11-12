@@ -69,15 +69,25 @@ def _start_app():
            "--port", "8765", "--token", TOKEN,
            "--no-agent-daemon", "--local-chain-watchdog", "off"]
     flags = 0
+    detach_flags = 0
     if os.name == "nt":
         flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+        # 让被守护的 App 脱离当前命令行 Job，避免工具/终端退出时被连带杀死。
+        detach_flags = (getattr(subprocess, "DETACHED_PROCESS", 0x00000008)
+                        | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x00000200)
+                        | 0x01000000)  # CREATE_BREAKAWAY_FROM_JOB
     try:
         out = (ROOT / "dgtf_memory" / "supervised_app_out.log").open("ab")
         err = (ROOT / "dgtf_memory" / "supervised_app_err.log").open("ab")
     except Exception:
         out, err = subprocess.DEVNULL, subprocess.DEVNULL
-    proc = subprocess.Popen(cmd, cwd=str(ROOT), stdout=out, stderr=err,
-                            creationflags=flags)
+    try:
+        proc = subprocess.Popen(cmd, cwd=str(ROOT), stdout=out, stderr=err,
+                                creationflags=flags | detach_flags)
+    except OSError:
+        # 某些 Job 禁止 breakaway：退化为普通隐藏启动。
+        proc = subprocess.Popen(cmd, cwd=str(ROOT), stdout=out, stderr=err,
+                                creationflags=flags)
     return proc.pid
 
 

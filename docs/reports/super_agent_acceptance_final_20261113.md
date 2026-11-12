@@ -45,3 +45,14 @@ python scripts/super_agent_acceptance_matrix.py --with-complex --with-recovery
 - 验收报告：runs/super_agent_acceptance/20261113_000107/report.json
 - 修复提交：2de52fc fix(agent): 目标归属与显式恢复，统一Super Agent恢复通过 (2.11.32)
 - 说明：with-team 未纳入本次验收；四闭环 four_party 已通过，团队并行可作为后续扩展验收。
+
+## 2.11.35 最新复验（10/10 PASS）
+
+- 时间：2026-11-13 00:32（Asia/Shanghai）
+- 命令：python scripts/super_agent_acceptance_matrix.py --with-complex --with-recovery
+- App 版本：2.11.35
+- 结果：10/10 PASS，83.8s
+- 报告：runs/super_agent_acceptance/20261113_003231/report.json
+- 最新汇总：docs/super_agent_acceptance_latest.json
+
+本轮额外修复：App 守护改为可脱离命令行 Job 的启动方式，避免工具/终端退出时把 App 进程连带杀死；新增 scripts/start_app_supervisor_detached.ps1。

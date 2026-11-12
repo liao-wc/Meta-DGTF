@@ -1,47 +1,194 @@
 {
- "ok": false,
- "started": 1794498338.6813493,
- "elapsed_s": 373.9,
- "suites": [
+ "ok": true,
+ "source": "super_agent_acceptance_matrix",
+ "report": "D:\\Meta-DGTF-道生三阶模型\\runs\\super_agent_acceptance\\20261113_003231\\report.json",
+ "started": 1794501151.2818058,
+ "finished": 1794501264.3879762,
+ "elapsed_s": 113.1,
+ "cases": [
   {
-   "name": "unified_control",
-   "ok": false,
-   "elapsed_s": 300.0,
-   "returncode": null,
-   "tail": "TIMEOUT: Command '['C:\\\\Users\\\\18432\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\python.exe', 'scripts/super_agent_unified_check.py']' timed out after 300 seconds",
-   "attempts": 1
+   "id": "health",
+   "name": "App 健康",
+   "ok": true,
+   "duration_s": 0.02,
+   "detail": {
+    "version": "2.11.35",
+    "commit": "2566025cdbcb",
+    "warnings": [
+     "local_autonomy"
+    ]
+   }
   },
   {
-   "name": "restart_recovery",
+   "id": "dsh_health",
+   "name": "DSH 健康与 RPC",
    "ok": true,
-   "elapsed_s": 36.6,
-   "returncode": 0,
-   "tail": "{\n \"ok\": true,\n \"before\": {\n  \"status\": \"interrupted\",\n  \"needs_recovery\": true\n },\n \"recover\": {\n  \"ok\": true,\n  \"recovered\": \"local\",\n  \"error\": null\n },\n \"after\": {\n  \"status\": \"done\",\n  \"final\": \"重启恢复验收通过\",\n  \"dsh_session_id\": \"session-023c1ea4-e30d-424e-a14c-3b9bbd122f77\",\n  \"recoveries\": 1\n }\n}\n",
-   "attempts": 1
+   "duration_s": 1.62,
+   "detail": {
+    "state": "ok",
+    "base": "http://127.0.0.1:54353",
+    "rpc_ms": 1573,
+    "circuit": {
+     "open": false,
+     "open_until": 0.0,
+     "trips": 0
+    }
+   }
   },
   {
-   "name": "goal_control_sync",
+   "id": "components",
+   "name": "统一总控组件健康",
    "ok": true,
-   "elapsed_s": 7.6,
-   "returncode": 0,
-   "tail": "{\n \"ok\": true,\n \"main_session_id\": \"session-e1e0aa52-f10b-4dbf-b12a-67c1ae9f4925\",\n \"before\": {\n  \"app_phase\": \"active\",\n  \"dsh_phase\": \"active\",\n  \"binding\": {\n   \"id\": \"goal-54bec6d5-8847-40df-8a07-d79d2f415217\",\n   \"phase\": \"active\",\n   \"revision\": 1,\n   \"max_goal_rounds\": null,\n   \"synced_at\": 1794498674.6266668,\n   \"status\": \"ok\",\n   \"age_s\": 4\n  },\n  \"objective\": \"不管是本地还是DSH会话，统一由一个Super Agent会话进行调度执行和显示过程以及输出结果，并能够接管APP以及能够完成更多复杂的任务，而不只是简单的问答\"\n },\n \"test_session\": \"session-f881700c-e97f-4ee5-a188-070f20c50003\",\n \"steps\": [\n  {\n   \"cmd\": \"/goal ...\",\n   \"ok\": true,\n   \"text\": \"Goal created\\nStatus: active\\nObjective: 目标控制验收\\nRounds: 0/256\\nActivation: armed\\n\\nCommands: /goal edit <objective>, /goal p\"\n  },\n  {\n   \"cmd\": \"/goal pause\",\n   \"ok\": true,\n   \"text\": \"Goal paused\\nStatus: paused\\nObjective: 目标控制验收\\nRounds: 0/256\\nActivation: disarmed\\n\\nCommands: /goal edit <objective>, /goal\"\n  },\n  {\n   \"cmd\": \"/goal resume\",\n   \"ok\": true,\n   \"text\": \"Goal resumed\\nStatus: active\\nObjective: 目标控制验收\\nRounds: 0/256\\nActivation: armed\\n\\nCommands: /goal edit <objective>, /goal p\"\n  }\n ],\n \"after\": {\n  \"app_phase\": \"active\",\n  \"dsh_phase\": \"active\",\n  \"app_dsh_goal\": {\n   \"id\": \"goal-54bec6d5-8847-40df-8a07-d79d2f415217\",\n   \"phase\": \"active\",\n   \"revision\": 1,\n   \"max_goal_rounds\": null,\n   \"synced_at\": 1794498674.6266668\n  },\n  \"binding\": {\n   \"id\": \"goal-54bec6d5-8847-40df-8a07-d79d2f415217\",\n   \"phase\": \"active\",\n   \"revision\": 1,\n   \"max_goal_rounds\": null,\n   \"synced_at\": 1794498674.6266668,\n   \"status\": \"ok\",\n   \"age_s\": 8\n  }\n },\n \"sync_ok\": true\n}\n",
-   "attempts": 1
+   "duration_s": 0.02,
+   "detail": {
+    "app": true,
+    "dsh": true,
+    "children": 8,
+    "local_model": true,
+    "dgtf": true,
+    "app_supervisor": true
+   }
   },
   {
-   "name": "goal_rearm",
+   "id": "four_loop",
+   "name": "四闭环快照与四方验收",
    "ok": true,
-   "elapsed_s": 4.9,
-   "returncode": 0,
-   "tail": "{\n \"ok\": true,\n \"test_session\": \"session-4f0a75b2-0028-4013-9b7d-35d9b0c57a12\",\n \"created\": {\n  \"phase\": \"active\",\n  \"activation\": \"armed\"\n },\n \"after_message\": {\n  \"activation\": \"disarmed\",\n  \"phase\": \"?\"\n },\n \"resume\": {\n  \"activation\": \"armed\",\n  \"text\": \"Goal resumed\\nStatus: active\\nObjective: 目标重新激活测试\\nRounds: 1/256\\nActivation: armed\\n\\nCommands: /goal edit <objective>, /goal pause, /goal clear\"\n },\n \"after_resume\": {\n  \"activation\": \"armed\"\n }\n}\n",
-   "attempts": 1
+   "duration_s": 0.02,
+   "detail": {
+    "run_id": "closed-20261113_002504-7ef12f82",
+    "four_party": true,
+    "dsh_executed": true,
+    "acceptance": {
+     "four_party": true,
+     "engine": true,
+     "app_evidence": true,
+     "super_agent_learning": true,
+     "dsh_executed": true,
+     "dsh_mode": "multi-child-session"
+    }
+   }
   },
   {
-   "name": "self_heal",
+   "id": "goal_binding",
+   "name": "目标绑定与 phase",
    "ok": true,
-   "elapsed_s": 24.6,
-   "returncode": 0,
-   "tail": "{\n \"ts\": 1794498690.4781234,\n \"actions\": [\n  \"component_heal\",\n  \"queue_recover\"\n ],\n \"problems\": [],\n \"ok\": true,\n \"components\": {\n  \"app\": true,\n  \"dsh\": true,\n  \"children\": 5,\n  \"local_model\": true,\n  \"dgtf\": true,\n  \"app_supervisor\": true\n },\n \"watchdog\": {\n  \"ok\": true,\n  \"actions\": [],\n  \"problems\": [],\n  \"unified_status\": \"done\",\n  \"stream_error\": \"\"\n }\n}\n",
-   "attempts": 1
+   "duration_s": 0.03,
+   "detail": {
+    "goal_obj_chars": 240,
+    "app_phase": "active",
+    "binding_id": "goal-54bec6d5-8847-40df-8a07-d79d2f415217",
+    "binding_phase": "active",
+    "binding_status": "ok",
+    "revision": 1,
+    "age_s": 1
+   }
+  },
+  {
+   "id": "app_action_map",
+   "name": "App 接管意图映射（离线）",
+   "ok": true,
+   "duration_s": 0.14,
+   "detail": {
+    "cases": [
+     {
+      "task": "打开历史",
+      "kind": "open_sheet",
+      "target": "view-chats"
+     },
+     {
+      "task": "打开 Super Agent 配置",
+      "kind": "open_sheet",
+      "target": "view-agent-config"
+     },
+     {
+      "task": "打开资料库",
+      "kind": "open_sheet",
+      "target": "view-lib"
+     },
+     {
+      "task": "刷新全部",
+      "kind": "refresh_all",
+      "target": null
+     },
+     {
+      "task": "暂停目标",
+      "kind": "goal_pause",
+      "target": null
+     },
+     {
+      "task": "恢复目标",
+      "kind": "goal_resume",
+      "target": null
+     },
+     {
+      "task": "接管APP",
+      "kind": "open_sheet",
+      "target": "view-agent-config"
+     }
+    ],
+    "bad": []
+   }
+  },
+  {
+   "id": "local_simple",
+   "name": "隔离本地会话 simple",
+   "ok": true,
+   "duration_s": 29.17,
+   "detail": {
+    "status": "done",
+    "expect": "隔离验收通过",
+    "final_head": "隔离验收通过",
+    "tool_calls": 0,
+    "elapsed_s": 29.2
+   }
+  },
+  {
+   "id": "local_complex",
+   "name": "隔离本地会话 complex",
+   "ok": true,
+   "duration_s": 28.31,
+   "detail": {
+    "status": "done",
+    "expect": "复杂任务验收通过 + 至少 1 次工具调用",
+    "final_head": "复杂任务验收通过",
+    "tool_calls": 1,
+    "elapsed_s": 28.3
+   }
+  },
+  {
+   "id": "heal",
+   "name": "自愈接口（组件修复）",
+   "ok": true,
+   "duration_s": 18.15,
+   "detail": {
+    "actions": [
+     "children_state",
+     "dsh",
+     "dsh_health"
+    ],
+    "components": {
+     "app": true,
+     "dsh": true,
+     "children": 8,
+     "local_model": true,
+     "dgtf": true,
+     "app_supervisor": true
+    }
+   }
+  },
+  {
+   "id": "recovery",
+   "name": "未完成任务恢复（隔离会话）",
+   "ok": true,
+   "duration_s": 35.62,
+   "detail": {
+    "needs_recovery_before": true,
+    "recover_ok": true,
+    "recovered": "local",
+    "status": "done",
+    "final_head": "隔离自愈验收通过",
+    "recoveries": 1
+   }
   }
  ]
 }

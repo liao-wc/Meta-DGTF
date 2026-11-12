@@ -1,3 +1,16 @@
+【App 2.11.35（2026-11-13，PATCH · 路由前 DSH 缓存预热）】· 引擎 V2.4.1
+【主题】App 重启后健康缓存未预热，执行类任务被误路由到本地模型。
+【修改】_agent_route 在快照不可用时最多等 3s 等后台刷新，仍不可用则用已知 base 做端口探测兜底。
+【验证】local_sa_e2e route_ok=true（检查当前项目状态 -> dsh）；全量验收 local_sa_e2e PASS。
+
+【App 2.11.34（2026-11-13，PATCH · DSH 探针并发去重）】· 引擎 V2.4.1
+【主题】多探测来源在 DSH 忙时互相抢资源，偶发慢被放大成 not_dsh。
+【修改】
+  - 新增 _DSH_PROBE_LOCK：真探同一时刻只跑一个，其余复用上次快照（probe_reused）；
+  - _DSH_HEALTH_TTL 20s -> 45s，降低后台刷新频率；
+  - 深探抢不到锁时若最近快照 ok 则复用（busy_reused_cache），不再直接判 false。
+【验证】fast_gate 31/31 PASS；隔离矩阵 10/10 PASS；连续 deep=1 调用稳定 ok。
+
 【App 2.11.33（2026-11-13，PATCH · 验收单飞锁 + DSH 探针递增超时）】· 引擎 V2.4.1
 【主题】验收并发互斥、DSH 忙时误判与自愈缓存陈旧修复。
 【修改】
