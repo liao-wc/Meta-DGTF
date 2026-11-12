@@ -6504,7 +6504,7 @@ function renderDshView() {
     if (c.error && evs.length) {
       inner += '<div class="rl-summary">同步失败：' + esc(c.error) + '</div>';
     }
-    if (c.running) inner += '<div class="rl-summary">DSH 运行中…</div>';
+    if (c.running) inner += '<div class="rl-summary" id="dsh-live-wait">DSH 运行中… · 等待下一步输出</div>';
     inner += '</div>';
   } else {
     if (earlier) earlier.classList.add('hidden');
@@ -11701,6 +11701,8 @@ let dshLiveSessionId = '';
 let dshLiveState = {running: false, queued: false, turn: 0, step: 0, inbox: 0, asOf: 0};
 let dshLiveError = '';
 let dshPendingScrollAnchor = null;
+let dshWaitSince = 0;
+let dshWaitTicker = null;
 const DSH_LIVE_BATCH = 200;      // 首次载入最近约 200 条
 const DSH_LIVE_POLL_MS = 400;     // 与 DSH GUI 实时同步的轮询间隔
 const DSH_LIVE_MAX_EVENTS = 4000;
@@ -11720,6 +11722,20 @@ function resetDshLiveEvents() {
 
 function stopDshViewPoll() {
   if (dshViewPollTimer) { clearInterval(dshViewPollTimer); dshViewPollTimer = null; }
+  if (dshWaitTicker) { clearInterval(dshWaitTicker); dshWaitTicker = null; }
+}
+function updateDshWaitLabel() {
+  const el = document.getElementById("dsh-live-wait");
+  if (!el) return;
+  if (!dshCurrent || !dshCurrent.running) return;
+  if (!dshWaitSince) dshWaitSince = Date.now();
+  const sec = Math.max(0, Math.round((Date.now() - dshWaitSince) / 1000));
+  const turn = Number((dshLiveState || {}).turn || 0);
+  const step = Number((dshLiveState || {}).step || 0);
+  el.textContent = "DSH 运行中… · 已运行 " + sec + "s"
+    + (turn ? " · 第 " + turn + " 轮" : "")
+    + (step ? " 第 " + step + " 步" : "")
+    + " · 等待下一步输出";
 }
 
 function _dshLiveFail(msg) {
@@ -11856,6 +11872,8 @@ async function syncDshCurrentView() {
 
 function startDshViewPoll() {
   stopDshViewPoll();
+  if (!dshWaitSince) dshWaitSince = Date.now();
+  dshWaitTicker = setInterval(updateDshWaitLabel, 1000);
   syncDshCurrentView();
   dshViewPollTimer = setInterval(function () {
     if (document.visibilityState === 'hidden' || window._dshSyncBusy) return;

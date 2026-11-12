@@ -2,7 +2,7 @@
  "ok": true,
  "version": "2.11.31",
  "cache_tags": [
-  "2.11.31-ui-console29"
+  "2.11.31-ui-console30"
  ],
  "checks": [
   {
@@ -13,7 +13,7 @@
   {
    "name": "静态查询串同版本",
    "ok": true,
-   "detail": "['2.11.31-ui-console29']"
+   "detail": "['2.11.31-ui-console30']"
   },
   {
    "name": "根 README 当前版本",
