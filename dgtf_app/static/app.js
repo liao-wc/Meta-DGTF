@@ -32,6 +32,7 @@ let v2AutoBooted = false;
 let taskDsh = {};
 let agentTaskMode = false;
 let logFollow = true;   // 日志/对话是否跟随最新内容
+let _lastUserScrollAt = 0;
 let dgtfSessionId = 'dgtf-' + Date.now().toString(36);
 const DSH_PERM_KEY = 'dgtf_dsh_perm';
 
@@ -11737,9 +11738,14 @@ function updateDshWaitLabel() {
   const sec = Math.max(0, Math.round((Date.now() - dshWaitSince) / 1000));
   const turn = Number((dshLiveState || {}).turn || 0);
   const step = Number((dshLiveState || {}).step || 0);
+  const _ts = new Date();
+  const _clock = [String(_ts.getHours()).padStart(2, "0"),
+    String(_ts.getMinutes()).padStart(2, "0"),
+    String(_ts.getSeconds()).padStart(2, "0")].join(":");
   el.textContent = "DSH 运行中… · 已运行 " + sec + "s"
     + (turn ? " · 第 " + turn + " 轮" : "")
     + (step ? " 第 " + step + " 步" : "")
+    + " · 同步 " + _clock
     + " · 等待下一步输出";
 }
 
@@ -11872,6 +11878,11 @@ async function syncDshCurrentView() {
   dshCurrent.turn = dshLiveState.turn;
   dshCurrent.step = dshLiveState.step;
   dshCurrent.inbox = dshLiveState.inbox;
+  /* 运行中且用户 8 秒内没有主动滚动：自动跟随最新步骤。 */
+  if (dshLiveState.running
+      && Date.now() - (_lastUserScrollAt || 0) > 8000) {
+    logFollow = true;
+  }
   if (changed) renderDshView();
 }
 
@@ -12270,6 +12281,7 @@ initDgtfAgentConfig();
   if (_logBody) {
     let _logScrollTimer = null;
     _logBody.addEventListener('scroll', function () {
+      _lastUserScrollAt = Date.now();
       const near = _logBody.scrollTop + _logBody.clientHeight >= _logBody.scrollHeight - 24;
       logFollow = near;
       if (_logScrollTimer) clearTimeout(_logScrollTimer);
