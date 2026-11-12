@@ -242,3 +242,21 @@ local_sa_e2e / unified_control / restart_recovery / goal_control_sync / self_hea
 - App 统一状态里的 app_supervisor 通过锁探测真实运行状态，而不是只看 PID 文件。
 - 修复两个守护进程重复运行的问题。
 - 验证：App 健康 200，守护进程唯一，components.app_supervisor=true。
+
+## 目标 active 但 disarmed 的自动恢复
+
+根因：DSH goal 的 phase 可以是 active 而 activation=disarmed；此前控制接口看到 phase==active 就短路，没有执行 /goal resume，因此守护消息无法重新激活目标。
+
+修复：
+
+- 控制接口不再按 phase 短路，始终执行 /goal resume；
+- 每次 DSH 消息发送、流恢复、守护 tick 后自动确保 /goal resume；
+- 守护检测到其他会话目标占用主视图时，恢复主会话与主目标；
+- 移除“工具 JSON 失败就用自然语言最终答案/重新开启目标”的回退提示。
+
+验证脚本 scripts/dsh_goal_rearm_check.py：
+
+- 创建目标：active / armed
+- 发送普通消息后：active / disarmed
+- 执行 /goal resume 后：active / armed
+- 结果：ok=true

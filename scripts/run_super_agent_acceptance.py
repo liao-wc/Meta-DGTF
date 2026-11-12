@@ -15,6 +15,7 @@ API_SUITES = [
     ("unified_control", ["scripts/super_agent_unified_check.py"], 300),
     ("restart_recovery", ["scripts/super_agent_restart_recovery_check.py"], 180),
     ("goal_control_sync", ["scripts/dsh_goal_control_check.py"], 120),
+    ("goal_rearm", ["scripts/dsh_goal_rearm_check.py"], 120),
     ("self_heal", ["scripts/super_agent_self_heal.py"], 120),
 ]
 UI_SUITES = [

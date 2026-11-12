@@ -4799,6 +4799,40 @@ _SA_WATCHDOG = {"thread": None, "last": 0.0, "last_action": 0.0,
                 "last_sig": "", "actions": [], "problems": []}
 
 
+def _restore_main_goal_session() -> dict:
+    """If a test/other session goal hijacked the DSH current view, restore main."""
+    try:
+        app_obj = str((_sa_goal_load() or {}).get("objective") or "").strip()
+    except Exception:
+        app_obj = ""
+    if not app_obj:
+        return {"restored": False, "reason": "no_app_goal"}
+    try:
+        cur_goal = _dsh_current_goal_state() or {}
+        cur_obj = str(cur_goal.get("objective") or "").strip()
+    except Exception:
+        cur_goal, cur_obj = {}, ""
+    if not cur_obj or cur_obj == app_obj:
+        return {"restored": False, "reason": "same_or_no_goal"}
+    try:
+        st = _app_state_ensure() or {}
+        main_sid = str(st.get("main_session_id") or "")
+        cur_sid = str(_dsh_current_session_id() or "")
+    except Exception:
+        main_sid, cur_sid = "", ""
+    if not main_sid or cur_sid == main_sid:
+        return {"restored": False, "reason": "already_main"}
+    try:
+        _app_state_action({"action": "select", "session_id": main_sid})
+        _dsh_pin_set(main_sid)
+        _ensure_goal_active()
+        return {"restored": True, "main_session_id": main_sid,
+                "previous_session_id": cur_sid,
+                "previous_goal": cur_obj[:120]}
+    except Exception as exc:  # noqa: BLE001
+        return {"restored": False, "error": str(exc)[:200]}
+
+
 def _super_agent_watchdog_tick(force: bool = False) -> dict:
     """One watchdog pass: detect DSH/anomaly and repair + resume goal."""
     import time as _t
@@ -4848,6 +4882,12 @@ def _super_agent_watchdog_tick(force: bool = False) -> dict:
                 problems = [x for x in problems if not x.startswith("dsh_health:")]
         except Exception as exc:  # noqa: BLE001
             problems.append("dsh_heal:" + str(exc)[:120])
+    try:
+        _mr = _restore_main_goal_session()
+        if _mr.get("restored"):
+            actions.append("restore_main_session")
+    except Exception as exc:  # noqa: BLE001
+        problems.append("main_goal_session:" + str(exc)[:120])
     try:
         goal = _dsh_current_goal_state() or {}
         if goal.get("objective"):
