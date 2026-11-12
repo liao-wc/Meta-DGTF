@@ -11922,25 +11922,31 @@ function _dshPartialSection(step) {
   head.className = "dsh-partial-step-head";
   const turn = Number(step.turn || 0);
   const num = Number(step.step || 0);
-  const reasoning = String(step.reasoning || "");
-  head.textContent = (turn || num
+  head.textContent = turn || num
     ? ("第 " + (turn || "?") + " 轮 · 第 " + (num || "?") + " 步")
-    : "当前步骤")
-    + (reasoning
-      ? (" · 思考过程（流式中）："
-         + (reasoning.length > 500 ? "…" : "")
-         + reasoning.slice(-500))
-      : "");
-  head.classList.add("dsh-partial-step-head-inline");
+    : "当前步骤";
   sec.appendChild(head);
+  const reasoning = String(step.reasoning || "");
   const text = String(step.text || "");
+  const tool = String(step.tool || "");
+  if (reasoning || text || tool) {
+    const h = document.createElement("div");
+    h.className = "dsh-partial-head";
+    h.textContent = "思考过程（流式中）";
+    sec.appendChild(h);
+  }
+  if (reasoning) {
+    const b = document.createElement("div");
+    b.className = "dsh-partial-think";
+    b.textContent = reasoning.slice(-2000);
+    sec.appendChild(b);
+  }
   if (text) {
     const b = document.createElement("div");
     b.className = "dsh-partial-out";
-    b.textContent = "正在输出…\n" + text;
+    b.textContent = text;
     sec.appendChild(b);
   }
-  const tool = String(step.tool || "");
   if (tool) {
     const b = document.createElement("div");
     b.className = "dsh-partial-tool";
