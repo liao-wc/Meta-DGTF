@@ -15576,6 +15576,10 @@ async function loadLocalJobs() {
     const _lim = document.getElementById("sa-jobs-limit");
     if (_lim && r && r.max_concurrent != null) {
       _lim.textContent = "并发上限 " + String(r.max_concurrent);
+      const _ci = document.getElementById("sa-concurrency-input");
+      if (_ci && document.activeElement !== _ci) {
+        _ci.value = String(r.max_concurrent);
+      }
     }
     const jobs = (r && r.jobs) || [];
     if (!jobs.length) {
@@ -15725,6 +15729,27 @@ function initSuperAgentUnified() {
       retry.disabled = false;
       _saUnifiedKey = "";
       pollSuperAgentUnified();
+    });
+  }
+  const _capp = document.getElementById("sa-concurrency-apply");
+  if (_capp && !_capp.dataset.bound) {
+    _capp.dataset.bound = "1";
+    _capp.addEventListener("click", async function () {
+      const _ci = document.getElementById("sa-concurrency-input");
+      const _v = _ci ? parseInt(_ci.value, 10) : 2;
+      try {
+        const r = await api("/api/agent/local/config", {
+          method: "POST", headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({max_concurrent: _v}), timeout_ms: 20000});
+        const _lim = document.getElementById("sa-jobs-limit");
+        if (_lim) _lim.textContent = r && r.ok
+          ? ("并发上限 " + String(r.max_concurrent))
+          : ("设置失败：" + String((r && r.error) || ""));
+        if (typeof loadLocalJobs === "function") loadLocalJobs();
+      } catch (e) {
+        const _lim = document.getElementById("sa-jobs-limit");
+        if (_lim) _lim.textContent = "设置失败";
+      }
     });
   }
   loadSuperAgentArchitecture();

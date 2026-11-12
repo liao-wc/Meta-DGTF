@@ -3944,7 +3944,38 @@ def _agent_local_chat(payload: dict) -> dict:
 _LOCAL_CHAT_JOBS = {}
 _LOCAL_CHAT_JOBS_LOCK = __import__("threading").Lock()
 _LOCAL_CHAT_QUEUE = {}
-_LOCAL_CHAT_MAX_CONCURRENT = max(1, int(os.getenv("DGTF_LOCAL_MAX_CONCURRENT", "2")))
+def _local_chat_config_path():
+    return Path(__file__).resolve().parent.parent / "dgtf_memory" / "agent_console" / "local_chat_config.json"
+
+
+def _local_chat_config_load():
+    import json as _json
+    try:
+        p = _local_chat_config_path()
+        if p.is_file():
+            return _json.loads(p.read_text(encoding="utf-8")) or {}
+    except Exception:
+        pass
+    return {}
+
+
+def _local_chat_config_save(cfg):
+    import json as _json
+    try:
+        p = _local_chat_config_path()
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(_json.dumps(cfg, ensure_ascii=False, indent=1),
+                     encoding="utf-8")
+        return True
+    except Exception:
+        return False
+
+
+try:
+    _LOCAL_CHAT_MAX_CONCURRENT = max(1, int(_local_chat_config_load().get(
+        "max_concurrent", os.getenv("DGTF_LOCAL_MAX_CONCURRENT", "2"))))
+except Exception:
+    _LOCAL_CHAT_MAX_CONCURRENT = 2
 _LOCAL_CHAT_SLOTS = __import__("threading").BoundedSemaphore(_LOCAL_CHAT_MAX_CONCURRENT)
 def _local_chat_chain_or_remove(local_sid):
     nxt = None
@@ -4284,6 +4315,30 @@ def _agent_local_cleanup(payload: dict) -> dict:
                             "dsh_session_id": bind.get("dsh_session_id"),
                             "status": status})
     return {"ok": True, "removed": removed, "count": len(removed)}
+
+
+def _agent_local_config(payload: dict = None) -> dict:
+    global _LOCAL_CHAT_MAX_CONCURRENT, _LOCAL_CHAT_SLOTS
+    with _LOCAL_CHAT_JOBS_LOCK:
+        active_jobs = len(_LOCAL_CHAT_JOBS)
+        queued = sum(len(v or []) for v in _LOCAL_CHAT_QUEUE.values())
+    want = (payload or {}).get("max_concurrent")
+    if want is None:
+        return {"ok": True, "max_concurrent": _LOCAL_CHAT_MAX_CONCURRENT,
+                "active_jobs": active_jobs, "queued": queued}
+    try:
+        value = int(want)
+    except (TypeError, ValueError):
+        return {"ok": False, "error": "invalid_max_concurrent"}
+    if value < 1 or value > 8:
+        return {"ok": False, "error": "max_concurrent_out_of_range"}
+    if active_jobs or queued:
+        return {"ok": False, "error": "local_tasks_running",
+                "active_jobs": active_jobs, "queued": queued}
+    _LOCAL_CHAT_MAX_CONCURRENT = value
+    _LOCAL_CHAT_SLOTS = __import__("threading").BoundedSemaphore(value)
+    _local_chat_config_save({"max_concurrent": value})
+    return {"ok": True, "max_concurrent": value}
 
 
 def _agent_local_jobs() -> dict:
@@ -13750,6 +13805,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/dsh/chats":
             return self._json({"chats": _conv_list_cached(50)})
+        if p == "/api/agent/local/config":
+            try:
+                return self._json(_agent_local_config())
+            except Exception as _exc_cfg:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_cfg)}, 500)
         if p == "/api/agent/local/jobs":
             try:
                 return self._json(_agent_local_jobs())
@@ -14423,6 +14484,15 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_route:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_route)}, 502)
+        if p == "/api/agent/local/config":
+            if not self._guard():
+                return
+            try:
+                self._post_body_read = False
+                return self._json(_agent_local_config(self._read_json() or {}))
+            except Exception as _exc_cfg2:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_cfg2)}, 502)
         if p == "/api/agent/local/cleanup":
             if not self._guard():
                 return
