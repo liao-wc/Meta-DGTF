@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.29-local-autonomy1">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.29-local-autonomy1">
-<link rel="stylesheet" href="/static/style.css?v=2.11.29-local-autonomy1">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.29-closed-loop1">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.29-closed-loop1">
+<link rel="stylesheet" href="/static/style.css?v=2.11.29-closed-loop1">
 </head>
 <body class="stage-empty">
-<script src="/static/theme-boot.js?v=2.11.29-local-autonomy1"></script>
+<script src="/static/theme-boot.js?v=2.11.29-closed-loop1"></script>
 <div id="app-live-status" style="position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:9999;font-size:11px;color:var(--t3);background:rgba(20,20,24,.72);border:1px solid rgba(255,255,255,.08);border-radius:0 0 999px 999px;padding:4px 12px;pointer-events:none;white-space:nowrap">Super Agent 状态：载入中…</div>
 
 <!-- 左上角三个按钮：抽屉（面板）/ 搜索对话产物 / 开启新对话
@@ -349,6 +349,7 @@
         <button id="agent-auto" class="ghost" data-tip="交由当前 DeepSeek Harness 对话执行：自动流程闭环 + 安全提案自动修复（Agent 面板不再提供输入框）">DSH 接管：闭环 + 修复</button>
         <button id="agent-autopilot-btn" class="ghost" data-tip="Super Agent 守护：由 Super Agent 接管，DSH 执行 App/DSH 自动巡检">Super Agent守护：关</button>
         <button id="agent-local-autonomy" class="ghost" data-tip="本地自主：不依赖 DSH / 远程 API，点击跑一次本地自检">本地自主：检测中</button>
+        <button id="agent-closed-loop" class="ghost" data-tip="四者闭环：治理→引擎生成→App证据→DSH可用性→自学习">四者闭环：检测中</button>
         <button id="agent-knowledge-btn" class="ghost" data-tip="统一知识检索：检索/爬取官方权威、最新、高置信、高相关资料，并在 DSH 会话中展示过程">知识检索</button>
         <span class="search-wrap">
           <input id="agent-kn-q" placeholder="自由查询（官方/权威/最新优先；留空=前沿刷新）" autocomplete="off">
@@ -956,6 +957,6 @@
 
 
 
-<script src="/static/app.js?v=2.11.29-local-autonomy1"></script>
+<script src="/static/app.js?v=2.11.29-closed-loop1"></script>
 </body>
 </html>

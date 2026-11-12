@@ -14592,4 +14592,67 @@ if (document.readyState === "loading") {
 } else {
   initLocalAutonomy();
 }
+/* ── 四者闭环：治理 → 引擎 → App 证据 → DSH → 学习 ───────── */
+async function loadClosedLoopLatest() {
+  const btn = document.getElementById("agent-closed-loop");
+  if (!btn) return;
+  try {
+    const d = await api("/api/agent/closed_loop/latest");
+    const e = (d && d.evidence) || {};
+    if (d && d.ok && e.run_id) {
+      btn.textContent = "四者闭环：已记录";
+      btn.title = "run=" + e.run_id + " · answer=" + String((e.engine || {}).answer || "").slice(0, 80)
+        + " · dsh=" + !!((e.dsh || {}).executed);
+      btn.dataset.ok = "1";
+    } else {
+      btn.textContent = "四者闭环：无记录";
+      btn.dataset.ok = "0";
+    }
+  } catch (e) {
+    btn.textContent = "四者闭环：不可用";
+  }
+}
+async function runClosedLoop() {
+  const btn = document.getElementById("agent-closed-loop");
+  const msg = document.getElementById("agent-msg");
+  if (!btn || btn.dataset.running === "1") return;
+  btn.dataset.running = "1";
+  btn.textContent = "四者闭环运行中…";
+  try {
+    const r = await api("/api/agent/closed_loop/run", {method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({task:"四者闭环UI验收：请用一句话回答 1+1 等于几？",
+                           execute_dsh:false})});
+    const e = (r && r.evidence) || {};
+    if (r && r.ok) {
+      btn.textContent = "四者闭环：已记录";
+      if (msg) msg.textContent = "闭环完成 · engine=" + String((e.engine || {}).answer || "").slice(0, 50)
+        + " · dsh=" + !!((e.dsh || {}).executed) + " · learning=" + !!((e.learning || {}).recorded);
+    } else {
+      btn.textContent = "四者闭环：失败";
+      if (msg) msg.textContent = "闭环失败：" + String((r && r.error) || "unknown").slice(0, 160);
+    }
+  } catch (e) {
+    btn.textContent = "四者闭环：失败";
+    if (msg) msg.textContent = "闭环失败：" + String(e.message || e).slice(0, 160);
+  } finally {
+    btn.dataset.running = "0";
+    setTimeout(loadClosedLoopLatest, 300);
+  }
+}
+function initClosedLoop() {
+  const btn = document.getElementById("agent-closed-loop");
+  if (!btn) return;
+  btn.addEventListener("click", runClosedLoop);
+  const refresh = document.getElementById("agent-refresh");
+  if (refresh) refresh.addEventListener("click", function () { setTimeout(loadClosedLoopLatest, 400); });
+  loadClosedLoopLatest();
+  setInterval(loadClosedLoopLatest, 30000);
+}
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initClosedLoop);
+} else {
+  initClosedLoop();
+}
+
 

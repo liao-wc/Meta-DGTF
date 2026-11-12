@@ -34,7 +34,15 @@ def _dsh_execute(task, timeout=180):
     import time as _t
     from dgtf_super_agent.src import dsh_client as dc
     out = {"executed": False, "session_id": "", "answer": "", "error": "",
-           "messages": 0}
+           "messages": 0, "deferred": False}
+    try:
+        st = dc._get("/api/dsh/current/status", timeout=10)
+        if st.get("running"):
+            out["deferred"] = True
+            out["error"] = "dsh_busy_current_turn"
+            return out
+    except Exception:
+        pass
     try:
         new = dc._post("/api/dsh/sessions/new", {})
         sid = str((new or {}).get("session_id") or "")
