@@ -4115,6 +4115,38 @@ def _agent_local_chat_cancel(payload: dict) -> dict:
             "dsh_session_id": dsh_sid, "cancel_accepted": cancel_ok}
 
 
+def _agent_route_model(text: str) -> str:
+    """Best-effort local-model classification; returns 'local' or 'dsh' or ''."""
+    import json as _json
+    import re as _re
+    import urllib.request as _url
+    try:
+        body = _json.dumps({
+            "model": "local",
+            "messages": [
+                {"role": "system", "content":
+                 "Classify a task. Reply with exactly one word: local for "
+                 "chat/explanation, dsh for actions that inspect/run/modify files, "
+                 "commands, code, or the project."},
+                {"role": "user", "content": str(text or "")[:1500]}],
+            "max_tokens": 8, "temperature": 0}).encode("utf-8")
+        req = _url.Request("http://127.0.0.1:8773/v1/chat/completions",
+                           data=body,
+                           headers={"Content-Type": "application/json"},
+                           method="POST")
+        with _url.urlopen(req, timeout=4) as resp:
+            data = _json.loads(resp.read().decode("utf-8", "replace"))
+        content = str((((data.get("choices") or [{}])[0].get("message") or {})
+                      .get("content") or "")).strip().lower()
+        if _re.search(r"\bdsh\b", content):
+            return "dsh"
+        if _re.search(r"\blocal\b", content):
+            return "local"
+    except Exception:
+        return ""
+    return ""
+
+
 def _agent_route(payload: dict) -> dict:
     from dgtf_super_agent.src.closed_loop import classify_executor
     text = str((payload or {}).get("text") or "").strip()
@@ -4126,8 +4158,16 @@ def _agent_route(payload: dict) -> dict:
     except Exception:
         available = False
     mode, reason = classify_executor(text, available)
+    source = "heuristic"
+    # 关键词不足以判定且任务较长时，尝试本地模型分类；失败回退关键词。
+    if len(text) > 8 and mode == "local":
+        _model_mode = _agent_route_model(text)
+        if _model_mode:
+            mode = _model_mode
+            source = "local_model"
+            reason = "本地模型分类"
     return {"ok": True, "mode": mode, "reason": reason,
-            "dsh_available": available}
+            "route_source": source, "dsh_available": available}
 
 
 def _agent_local_cleanup(payload: dict) -> dict:
