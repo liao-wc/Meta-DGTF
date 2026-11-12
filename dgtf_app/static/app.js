@@ -15580,6 +15580,7 @@ async function loadLocalJobs() {
       const p = j.progress || {};
       const meta = '本地 ' + esc(String(j.local_session_id || ''))
         + ' · DSH ' + esc(String(j.dsh_session_id || '').slice(0, 12))
+        + (j.status === 'queued' ? (' · 排队中 · 第 ' + esc(String(j.queue_position || 1)) + ' 位') : '')
         + (p.elapsed_s != null ? (' · 已运行 ' + esc(String(p.elapsed_s)) + 's') : '')
         + (p.messages != null ? (' · 消息 ' + esc(String(p.messages)) + ' 条') : '');
       return '<div class="sa-local-job"><div class="sa-local-job-task">'

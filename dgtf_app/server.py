@@ -4267,22 +4267,28 @@ def _agent_local_jobs() -> dict:
     from agent_console import load_session as _load_local
     from dgtf_app import session_bridge as _bridge
     jobs = []
+    with _LOCAL_CHAT_JOBS_LOCK:
+        active = set(_LOCAL_CHAT_JOBS.keys()) | set(_LOCAL_CHAT_QUEUE.keys())
     for bind in _bridge.list_bindings():
         local_sid = str(bind.get("local_session_id") or "")
         dsh_sid = str(bind.get("dsh_session_id") or "")
-        if not local_sid:
+        if not local_sid or local_sid not in active:
             continue
         try:
             hist = _load_local(local_sid)
         except Exception:
             continue
-        if not hist:
-            continue
-        entry = hist[-1] if isinstance(hist[-1], dict) else {}
-        if str(entry.get("status") or "") == "running":
+        for entry in hist:
+            if not isinstance(entry, dict):
+                continue
+            st = str(entry.get("status") or "")
+            if st not in ("running", "queued"):
+                continue
             jobs.append({"local_session_id": local_sid,
                          "dsh_session_id": dsh_sid,
                          "task": str(entry.get("task") or "")[:200],
+                         "status": st,
+                         "queue_position": entry.get("queue_position") or 0,
                          "progress": entry.get("progress") or {},
                          "ts": entry.get("ts") or 0})
     jobs.sort(key=lambda x: float(x.get("ts") or 0), reverse=True)
