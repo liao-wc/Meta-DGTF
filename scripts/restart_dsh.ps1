@@ -1,6 +1,6 @@
 param([int]$Delay = 20)
 $ErrorActionPreference = 'Continue'
-$root = 'D:\Meta-DGTF-道生三阶模型'
+$root = 'C:\dgtf_app'
 $log = Join-Path $root 'docs\dsh_restart_latest.log'
 $exe = 'C:\Users\18432\AppData\Local\Programs\DeepSeek Harness\DeepSeek Harness.exe'
 function Log($m) { Add-Content -Path $log -Value ("[{0}] {1}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $m) -Encoding UTF8 }
@@ -17,15 +17,8 @@ try {
     Start-Process -FilePath $exe
     Log "started DeepSeek Harness"
 } catch { Log ("start error: " + $_.Exception.Message) }
-$ok = $false
-for ($i = 0; $i -lt 60; $i++) {
-    Start-Sleep -Seconds 2
-    try {
-        $r = Invoke-WebRequest -Uri 'http://127.0.0.1:60064/' -UseBasicParsing -TimeoutSec 4
-        if ($r.StatusCode -ge 200) { $ok = $true; break }
-    } catch {
-        if ($_.Exception.Response -and $_.Exception.Response.StatusCode.value__ -eq 401) { $ok = $true; break }
-    }
-}
-Log ("restart finished web_ready=" + $ok)
-if ($ok) { Log "mcp config expected next: mcp__dgtf__dgtf_verify" }
+Start-Sleep -Seconds 20
+$proc = Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'DeepSeek Harness.exe' } | Select-Object -First 1
+Log ("restart finished dsh_pid=" + ($(if ($proc) { $proc.ProcessId } else { 'missing' })))
+$mcp = Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like '*dgtf_mcp_server.py*' } | Select-Object -First 1
+if ($mcp) { Log ("mcp_server_pid=" + $mcp.ProcessId) } else { Log "mcp_server_pid=missing" }

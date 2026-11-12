@@ -23,11 +23,22 @@
     transport: stdio
     command: 'C:/Users/18432/AppData/Local/Programs/Python/Python313/python.exe'
     args:
-      - 'C:/Meta-DGTF-道生三阶模型/scripts/dgtf_mcp_server.py'
-    cwd: 'C:/Meta-DGTF-道生三阶模型'
+      - 'C:/dgtf_app/scripts/dgtf_mcp_server.py'
+    cwd: 'C:/dgtf_app'
     toolCallTimeoutMs: 90000
     failOnStartupError: false
 ```
+
+## ASCII 路径
+
+MCP 客户端经 Node 子进程传参时会破坏非 ASCII 路径（已实测中文路径变乱码）。
+因此创建目录联接：
+
+```text
+C:\dgtf_app  ->  D:\Meta-DGTF-道生三阶模型
+```
+
+DSH 配置全部使用 ASCII 路径；否则 server 进程不会启动。
 
 ## 验证
 
