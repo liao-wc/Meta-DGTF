@@ -3,7 +3,7 @@
 
 DSH's durable session/page only exposes committed step records. The GUI's live
 token stream is carried by session/follow over the gateway remote mux. This
-module keeps one daemon connection and exposes a small snapshot for App.
+module keeps one daemon connection and exposes per-step snapshots for App.
 """
 from __future__ import annotations
 
@@ -17,26 +17,47 @@ try:  # websocket-client is an optional host dependency
 except Exception:  # noqa: BLE001
     websocket = None
 
-_MAX_TEXT = 16000
+_MAX_TEXT = 8000
+_MAX_STEPS = 6
 _LOCK = threading.Lock()
 _STATE = {
     "active": False, "text": "", "reasoning": "", "tool": "",
     "tool_args": "", "turn": 0, "step": 0, "updated": 0.0,
-    "error": "", "connected": False, "target": "",
+    "error": "", "connected": False, "target": "", "steps": [],
 }
+_STEPS = []
 _THREAD = None
 _STOP = False
 _TARGET = ""
 
 
 def _reset_locked():
-    _STATE.update({"text": "", "reasoning": "", "tool": "",
-                   "tool_args": "", "turn": 0, "step": 0})
+    _STEPS.clear()
+    _STATE.update({"active": False, "text": "", "reasoning": "",
+                   "tool": "", "tool_args": "", "turn": 0,
+                   "step": 0, "steps": []})
+
+
+def _start_step_locked(turn, step):
+    key = "%s:%s" % (turn, step)
+    # 新步骤开始：上一段流式内容结束，由 durable 事件接管。
+    _STEPS.clear()
+    entry = {"key": key, "turn": turn, "step": step,
+             "reasoning": "", "text": "", "tool": "",
+             "tool_args": "", "active": True}
+    _STEPS.append(entry)
+    return entry
+
+
+def _end_step_locked():
+    _STEPS.clear()
 
 
 def snapshot():
     with _LOCK:
         st = dict(_STATE)
+        # 只返回仍在流式生成的步骤；结束后由 durable 事件接管。
+        st["steps"] = [dict(x) for x in _STEPS if x.get("active")]
     age = 0
     if st.get("updated"):
         age = int(max(0.0, time.time() - float(st["updated"])) * 1000)
@@ -65,34 +86,46 @@ def _handle_frame(frame):
         now = time.time()
         _STATE["updated"] = now
         if typ == "start":
-            _reset_locked()
-            _STATE.update({"active": True,
-                           "turn": int(frame.get("turn") or 0),
-                           "step": int(frame.get("step") or 0)})
+            turn = int(frame.get("turn") or 0)
+            step = int(frame.get("step") or 0)
+            _start_step_locked(turn, step)
+            _STATE.update({"active": True, "turn": turn, "step": step,
+                           "text": "", "reasoning": "", "tool": "",
+                           "tool_args": ""})
+            _STATE["steps"] = [dict(x) for x in _STEPS if x.get("active")]
             return
         if typ == "chunk":
             chunk = frame.get("chunk") or {}
             ctype = str(chunk.get("type") or "")
+            if not _STEPS:
+                _start_step_locked(_STATE.get("turn") or 0,
+                                   _STATE.get("step") or 0)
+            entry = _STEPS[-1]
             if ctype == "text-delta":
-                _STATE["text"] = (_STATE["text"] + str(chunk.get("text") or ""))[-_MAX_TEXT:]
+                entry["text"] = (entry["text"] + str(chunk.get("text") or ""))[-_MAX_TEXT:]
+                _STATE["text"] = entry["text"]
             elif ctype == "reasoning-delta":
-                _STATE["reasoning"] = (_STATE["reasoning"]
-                                       + str(chunk.get("text") or ""))[-_MAX_TEXT:]
+                entry["reasoning"] = (entry["reasoning"]
+                                      + str(chunk.get("text") or ""))[-_MAX_TEXT:]
+                _STATE["reasoning"] = entry["reasoning"]
             elif ctype == "tool-call-delta":
                 name = str(chunk.get("name") or "")
                 if name:
+                    entry["tool"] = name
                     _STATE["tool"] = name
-                _STATE["tool_args"] = (_STATE["tool_args"]
-                                       + str(chunk.get("argumentsDelta") or ""))[-_MAX_TEXT:]
+                entry["tool_args"] = (entry["tool_args"]
+                                      + str(chunk.get("argumentsDelta") or ""))[-_MAX_TEXT:]
+                _STATE["tool_args"] = entry["tool_args"]
+            _STATE["steps"] = [dict(x) for x in _STEPS if x.get("active")]
             return
         if typ == "end":
-            _STATE["active"] = False
-            _STATE["updated"] = now
+            _end_step_locked()
+            _STATE.update({"active": False, "text": "", "reasoning": "",
+                           "tool": "", "tool_args": "", "steps": []})
             return
 
 
 def _handle_value(value):
-    """session/follow journal value or assistant-stream item."""
     if not isinstance(value, dict):
         return
     typ = str(value.get("type") or "")
@@ -103,16 +136,12 @@ def _handle_value(value):
         baseline = value.get("assistantStream") or {}
         stream = baseline.get("activeAttempt", {}).get("stream") if isinstance(baseline, dict) else None
         if isinstance(stream, list) and stream:
-            with _LOCK:
-                _reset_locked()
-                _STATE["active"] = True
             for frame in stream:
                 _handle_frame(frame)
 
 
 def _run(base, cookie_name, cookie_value):
     global _THREAD, _TARGET
-    sid = ""
     with _LOCK:
         sid = _TARGET
     ws_url = (base.replace("https://", "wss://").replace("http://", "ws://")

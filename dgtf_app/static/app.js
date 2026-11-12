@@ -11766,60 +11766,77 @@ function stopDshViewPoll() {
   if (dshWaitTicker) { clearInterval(dshWaitTicker); dshWaitTicker = null; }
   if (dshPartialTimer) { clearInterval(dshPartialTimer); dshPartialTimer = null; }
 }
+function _dshPartialSection(step) {
+  const sec = document.createElement("div");
+  sec.className = "dsh-partial-step";
+  const head = document.createElement("div");
+  head.className = "dsh-partial-step-head";
+  const turn = Number(step.turn || 0);
+  const num = Number(step.step || 0);
+  head.textContent = turn || num
+    ? ("第 " + (turn || "?") + " 轮 · 第 " + (num || "?") + " 步")
+    : "当前步骤";
+  sec.appendChild(head);
+  const reasoning = String(step.reasoning || "");
+  if (reasoning) {
+    const h = document.createElement("div");
+    h.className = "dsh-partial-head";
+    h.textContent = "思考过程（流式中）";
+    const b = document.createElement("div");
+    b.className = "dsh-partial-think";
+    b.textContent = reasoning.slice(-2000);
+    sec.appendChild(h); sec.appendChild(b);
+  }
+  const text = String(step.text || "");
+  if (text) {
+    const b = document.createElement("div");
+    b.className = "dsh-partial-out";
+    b.textContent = "正在输出…\n" + text;
+    sec.appendChild(b);
+  }
+  const tool = String(step.tool || "");
+  if (tool) {
+    const b = document.createElement("div");
+    b.className = "dsh-partial-tool";
+    b.textContent = "工具调用生成中：" + tool + "\n"
+      + String(step.tool_args || "").slice(-400);
+    sec.appendChild(b);
+  }
+  return sec;
+}
 function _dshRenderPartial(s) {
   const body = document.getElementById("runlog-body");
   if (!body) return;
   let node = document.getElementById("dsh-partial");
-  const active = !!(s && s.active);
-  const text = String((s && s.text) || "");
-  const reasoning = String((s && s.reasoning) || "");
-  const tool = String((s && s.tool) || "");
-  const toolArgs = String((s && s.tool_args) || "");
-  /* 流结束立即移除预览；durable 助手消息随后由正式事件追加，避免重复。
-     内部 reasoning 不逐字展示，只显示「思考中」状态。 */
+  const steps = (s && Array.isArray(s.steps)) ? s.steps.filter(function (x) {
+    return x && (x.reasoning || x.text || x.tool);
+  }) : [];
+  const active = !!(s && s.active) || steps.length > 0;
   if (!active) {
     if (node) node.remove();
     dshPartialText = "";
     return;
   }
-  const shown = (reasoning ? "模型思考中…" : "")
-    + (text ? (reasoning ? "\n\n" : "") + "正在输出…\n" + text : "")
-    + (tool ? ("\n\n工具调用生成中：" + tool + "\n" + toolArgs.slice(-400)) : "");
   if (!node) {
     node = document.createElement("div");
     node.id = "dsh-partial";
     node.className = "dsh-partial rl-summary";
-    node.innerHTML = '<div class="dsh-partial-head" hidden>思考过程</div>'
-      + '<div class="dsh-partial-think" hidden></div>'
-      + '<div class="dsh-partial-out" hidden></div>'
-      + '<div class="dsh-partial-tool" hidden></div>';
     body.appendChild(node);
   }
-  const _head = node.querySelector(".dsh-partial-head");
-  const _think = node.querySelector(".dsh-partial-think");
-  const _out = node.querySelector(".dsh-partial-out");
-  const _tool = node.querySelector(".dsh-partial-tool");
-  if (reasoning) {
-    _head.hidden = false;
-    _head.textContent = "思考过程（流式中）";
-    _think.hidden = false;
-    _think.textContent = reasoning.slice(-2000);
+  node.textContent = "";
+  if (steps.length) {
+    steps.forEach(function (step) { node.appendChild(_dshPartialSection(step)); });
+    dshPartialText = steps.map(function (x) {
+      return [x.turn, x.step, x.reasoning, x.text, x.tool].join("|");
+    }).join("\n");
   } else {
-    _head.hidden = true; _think.hidden = true; _think.textContent = "";
+    node.appendChild(_dshPartialSection({
+      reasoning: (s && s.reasoning) || "", text: (s && s.text) || "",
+      tool: (s && s.tool) || "", tool_args: (s && s.tool_args) || "",
+      turn: (s && s.turn) || 0, step: (s && s.step) || 0
+    }));
+    dshPartialText = String((s && s.text) || "");
   }
-  if (text) {
-    _out.hidden = false;
-    _out.textContent = "正在输出…\n" + text;
-  } else {
-    _out.hidden = true; _out.textContent = "";
-  }
-  if (tool) {
-    _tool.hidden = false;
-    _tool.textContent = "工具调用生成中：" + tool + "\n" + toolArgs.slice(-400);
-  } else {
-    _tool.hidden = true; _tool.textContent = "";
-  }
-  dshPartialText = shown;
   if (logFollow) body.scrollTop = body.scrollHeight;
 }
 async function _dshPollPartial() {
