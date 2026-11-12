@@ -7927,20 +7927,25 @@ def _closed_loop_queue_worker_loop():
             if not started.get("ok"):
                 raise RuntimeError(str(started.get("error") or "dsh_submit_failed"))
             answer = ""
+            task_seq = 0
+            task_key = task.strip()[:80]
             deadline = _t.time() + 180
             while _t.time() < deadline and not answer:
                 _t.sleep(1.0)
                 now = _dc._get("/api/dsh/current/messages?limit=200", timeout=30)
                 for m in (now.get("messages") or []):
                     try:
-                        if int(m.get("seq") or 0) <= before:
-                            continue
+                        seq = int(m.get("seq") or 0)
                     except Exception:
                         continue
-                    if str(m.get("role") or "") == "assistant":
-                        txt = str(m.get("text") or "").strip()
-                        if txt:
-                            answer = txt
+                    role = str(m.get("role") or "")
+                    txt = str(m.get("text") or "").strip()
+                    if (not task_seq and role == "user" and task_key
+                            and task_key in txt):
+                        task_seq = seq
+                        continue
+                    if task_seq and role == "assistant" and seq > task_seq and txt:
+                        answer = txt
             if not answer:
                 raise RuntimeError("dsh_queue_timeout")
             sid = ""
