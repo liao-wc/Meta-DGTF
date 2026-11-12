@@ -203,3 +203,24 @@ after:
   python scripts/super_agent_self_heal.py --loop 30
 
 实测：actions component_heal / queue_recover，components app/dsh/children/local_model/dgtf 正常，ok true。
+
+## DSH 目标暂停/恢复与 App 同步
+
+新增：
+
+- POST /api/agent/goal/control（pause / resume）
+- POST /api/dsh/commands/execute（任意 DSH 会话命令）
+- Super Agent 对话识别“暂停目标 / 恢复目标”并执行控制
+
+验收脚本 scripts/dsh_goal_control_check.py：
+
+- 创建测试 DSH 会话
+- /goal 目标控制验收 -> active
+- /goal pause -> paused
+- /goal resume -> active
+- 恢复主会话后 App 与 DSH 目标绑定 status=ok
+- sync_ok=true
+
+主目标：active revision 10，App dsh_goal 绑定同一 goal id。
+
+注意：对当前主目标执行暂停会中断当前轮次；恢复需通过 /goal resume 或 App 恢复接口。

@@ -15774,6 +15774,18 @@ function _saControlExecuteAction(run) {
     } else if (a.name === "refresh_all") {
       const b = document.getElementById("agent-refresh");
       if (b) b.click();
+    } else if (a.name === "goal_pause" || a.name === "goal_resume") {
+      api("/api/agent/goal/control", {
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({action: a.name === "goal_pause" ? "pause" : "resume"}),
+        timeout_ms: 60000
+      }).then(function (r) {
+        const st = document.getElementById("sa-unified-status");
+        if (st && r && r.ok) {
+          st.textContent = "目标已" + (a.name === "goal_pause" ? "暂停" : "恢复")
+            + "：" + String(((r.dsh_goal || {}).phase) || "");
+        }
+      }).catch(function () {});
     }
   } catch (_) {}
 }

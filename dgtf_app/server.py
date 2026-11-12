@@ -4419,6 +4419,10 @@ def _super_agent_app_action(task):
     t = str(task or "").strip()
     if not t:
         return None
+    if "暂停目标" in t or "暂停 DSH 目标" in t or "暂停DSH目标" in t:
+        return {"name": "goal_pause", "label": "暂停 DSH 目标"}
+    if "恢复目标" in t or "继续目标" in t or "恢复 DSH 目标" in t or "恢复DSH目标" in t:
+        return {"name": "goal_resume", "label": "恢复 DSH 目标"}
     target = ""
     for key, value in (
             ("Super Agent 配置", "view-agent-config"),
@@ -11805,7 +11809,10 @@ def _sa_goal_binding_status():
     # Auto-sync from the live DSH goal projection (no manual binding needed).
     try:
         _dg = _dsh_current_goal_state()
-        if _dg.get("id"):
+        _rec_obj = str(rec.get("objective") or "").strip()
+        _dg_obj = str(_dg.get("objective") or "").strip()
+        _goal_mismatch = bool(_rec_obj and _dg_obj and _rec_obj != _dg_obj)
+        if _dg.get("id") and not _goal_mismatch:
             _b = rec.get("dsh_goal") or {}
             _changed = (_b.get("id") != _dg.get("id")
                         or _b.get("phase") != _dg.get("phase")
@@ -11840,6 +11847,67 @@ def _sa_goal_binding_status():
     out["status"] = status
     out["age_s"] = age
     return out
+
+
+def _sa_goal_control(action: str) -> dict:
+    """Pause/resume the live DSH goal and sync the App goal snapshot."""
+    import time as _t
+    act = str(action or "").strip().lower()
+    if act not in ("pause", "resume", "clear", "edit"):
+        return {"ok": False, "error": "unsupported_goal_action"}
+    sid = str(_dsh_current_session_id() or "")
+    if not sid:
+        return {"ok": False, "error": "dsh_session_unavailable"}
+    desired = "paused" if act == "pause" else "active"
+
+    def _sync():
+        try:
+            dg = _dsh_current_goal_state() or {}
+        except Exception:
+            dg = {}
+        try:
+            _sa_goal_save({"phase": desired,
+                           "objective": dg.get("objective") or ""})
+            _sa_goal_binding(dg)
+        except Exception:
+            pass
+        return dg
+
+    try:
+        cur = _dsh_current_goal_state() or {}
+    except Exception:
+        cur = {}
+    if str(cur.get("phase") or "") == desired:
+        dg = _sync()
+        return {"ok": True, "action": act, "already": desired,
+                "session_id": sid, "dsh_goal": dg,
+                "app_goal": _sa_goal_load(),
+                "binding": _sa_goal_binding_status()}
+    line = "/goal " + act
+    try:
+        out = _dsh_current_rpc("commands/execute", {
+            "agentId": sid, "line": line,
+            "submittedAttachments": []}, timeout=30)
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:300]}
+    res = (out or {}).get("result") or {}
+    _t.sleep(1.0)
+    dg = _sync()
+    if str(res.get("kind") or "") == "error":
+        try:
+            now = _dsh_current_goal_state() or {}
+        except Exception:
+            now = {}
+        if str(now.get("phase") or "") == desired:
+            return {"ok": True, "action": act, "recovered": True,
+                    "session_id": sid, "command": res, "dsh_goal": now,
+                    "app_goal": _sa_goal_load(),
+                    "binding": _sa_goal_binding_status()}
+        return {"ok": False, "error": res.get("text") or "goal command failed"}
+    return {"ok": True, "action": act, "session_id": sid,
+            "command": res, "dsh_goal": dg,
+            "app_goal": _sa_goal_load(),
+            "binding": _sa_goal_binding_status()}
 
 
 def _sa_goal_auto_resume(guard_state=None):
@@ -16627,6 +16695,9 @@ class Handler(BaseHTTPRequestHandler):
                                    "binding": _sa_goal_binding(data)})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/goal/control":
+            data = self._read_json() or {}
+            return self._json(_sa_goal_control(str(data.get("action") or "")))
         if p == "/api/agent/goal":
             data = self._read_json() or {}
             _saved = _sa_goal_save(data)
@@ -16784,6 +16855,22 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/dsh/stream/recover":
             return self._json(_dsh_stream_recover(self._read_json() or {}))
+        if p == "/api/dsh/commands/execute":
+            try:
+                _cd = self._read_json() or {}
+                _csid = str(_cd.get("session_id") or "").strip()
+                _cline = str(_cd.get("line") or "").strip()
+                if not _cline:
+                    return self._json({"ok": False, "error": "line_required"}, 400)
+                if not _csid:
+                    _csid = str(_dsh_current_session_id() or "")
+                _cout = _dsh_current_rpc("commands/execute", {
+                    "agentId": _csid, "line": _cline,
+                    "submittedAttachments": []}, timeout=30)
+                return self._json({"ok": True, "session_id": _csid,
+                                   "command": _cout})
+            except Exception as _exc_ce:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_ce)}, 502)
         if p == "/api/dsh/session/rename":
             try:
                 _pd = self._read_json() or {}
