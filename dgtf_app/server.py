@@ -11768,6 +11768,19 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": True, "request": _req})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/orchestration/plan":
+            try:
+                from dgtf_super_agent.src.orchestration import plan as _orch_plan
+                _task = str((q.get("task") or [""])[0] or "").strip()
+                _children = []
+                try:
+                    _st = _app_state_view()
+                    _children = ((_st.get("state") or {}).get("children") or [])
+                except Exception:
+                    _children = []
+                return self._json({"ok": True, "plan": _orch_plan(_task, _children)})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/closed_loop/state":
             try:
                 _rows = _closed_loop_queue_read()
