@@ -2966,6 +2966,7 @@ html[data-theme="dark"] #runlog-body .sa-bubble{color:#1D4ED8 !important}
 .sa-history-dot{width:6px;height:6px;border-radius:50%;background:var(--t3);flex:0 0 auto}
 .sa-history-row.done .sa-history-dot{background:#65d894}
 .sa-history-row.failed .sa-history-dot{background:#ff7a7a}
+.sa-history-row.selected{background:rgba(110,160,255,.08);border-radius:4px}
 .sa-history-row.running .sa-history-dot{background:#74adff;animation:saPulse 1.2s infinite}
 .sa-history-id{font-family:var(--f-mono,monospace);color:var(--t3);flex:0 0 auto}
 .sa-history-msg{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
