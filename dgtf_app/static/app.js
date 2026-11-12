@@ -14881,6 +14881,40 @@ function _saRenderHistory(rows) {
   });
   return recent.map(function (x) { return String((x && x.id) || "") + ":" + String((x && x.status) || ""); }).join("|");
 }
+function _saRenderHome(d) {
+  const chip = document.getElementById("home-sa-state");
+  const last = document.getElementById("home-sa-last");
+  const grid = document.getElementById("home-sa-children");
+  if (!chip || !last || !grid) return "";
+  const pending = Number((d && d.pending) || 0);
+  const latest = (d && d.latest) || {};
+  const u = latest.super_agent_unified || {};
+  const qrows = (d && d.queue) || [];
+  let qlast = null;
+  for (let i = qrows.length - 1; i >= 0; i--) {
+    if (qrows[i] && qrows[i].answer) { qlast = qrows[i]; break; }
+  }
+  const failed = qrows.length && String(qrows[qrows.length - 1].status) === "failed";
+  const st = pending ? "running" : (failed ? "failed"
+    : (latest.acceptance ? "done" : "idle"));
+  chip.className = "sa-chip " + st;
+  chip.textContent = st === "running" ? "运行中" : (st === "failed" ? "需重试"
+    : (st === "done" ? "已完成" : "待命"));
+  const ans = String((qlast && qlast.answer) || u.unified_answer
+    || latest.final_answer || "—").replace(/\s+/g, " ").slice(0, 120);
+  last.textContent = "最近：" + ans;
+  const sources = u.sources || [];
+  const done = new Set(sources.map(function (x) { return String((x && x.session) || ""); }));
+  grid.textContent = "";
+  ((d && d.children) || []).forEach(function (c) {
+    const name = String((c && (c.name || c.session_id)) || "");
+    const el = document.createElement("span");
+    el.className = "home-sa-child " + (pending ? "running" : (done.has(name) ? "done" : ""));
+    el.textContent = name + (done.has(name) ? " · 完成" : (pending ? " · 执行中" : ""));
+    grid.appendChild(el);
+  });
+  return st + "|" + ans;
+}
 async function pollSuperAgentUnified() {
   const txt = document.getElementById("super-agent-unified-text");
   const src = document.getElementById("super-agent-unified-sources");
@@ -14963,11 +14997,12 @@ async function pollSuperAgentUnified() {
     _saRenderChildren((d && d.children) || [], u.sources || [], pending, failed);
     const rolesKey = _saRenderRoles(e);
     const govKey = _saRenderGovernance(e);
+    const homeKey = _saRenderHome(d);
     const liveKey = _saRenderLive((d && d.live) || [], pending);
     const histKey = _saRenderHistory(qrows);
     const srcNames = ((u.sources || []).map(function (x) { return x.session; })
       .filter(Boolean).join(" / ")) || ((e.dsh || {}).session_label || "");
-    const key = String(e.run_id || "") + "|" + ans + "|" + pending + "|" + qId + "|" + st + "|" + liveKey + "|" + runElapsed + "|" + histKey + "|" + rolesKey + "|" + govKey + "|" + _saPinnedId + "|" + _saPinnedChild;
+    const key = String(e.run_id || "") + "|" + ans + "|" + pending + "|" + qId + "|" + st + "|" + liveKey + "|" + runElapsed + "|" + histKey + "|" + rolesKey + "|" + govKey + "|" + homeKey + "|" + _saPinnedId + "|" + _saPinnedChild;
     if (key === _saUnifiedKey) return;
     _saUnifiedKey = key;
     txt.textContent = ans || "暂无统一输出";
@@ -14979,6 +15014,13 @@ async function pollSuperAgentUnified() {
   }
 }
 function initSuperAgentUnified() {
+  const homeOpen = document.getElementById("home-sa-open");
+  if (homeOpen && !homeOpen.dataset.bound) {
+    homeOpen.dataset.bound = "1";
+    homeOpen.addEventListener("click", function () {
+      if (typeof openSheet === "function") openSheet("view-agent-config");
+    });
+  }
   const status = document.getElementById("app-live-status");
   if (status && !status.dataset.bound) {
     status.dataset.bound = "1";

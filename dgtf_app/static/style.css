@@ -2975,6 +2975,21 @@ html[data-theme="dark"] #runlog-body .sa-bubble{color:#1D4ED8 !important}
 .sa-history-id{font-family:var(--f-mono,monospace);color:var(--t3);flex:0 0 auto}
 .sa-history-msg{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sa-history-time{flex:0 0 auto;color:var(--t3)}
+/* 首屏 Super Agent 卡片（仅 stage-empty 显示） */
+body:not(.stage-empty) #home-sa-card{display:none !important}
+.home-sa-card{width:100%;max-width:800px;margin:10px auto 0;padding:9px 12px;
+  border:1px solid var(--hair);border-radius:10px;background:var(--s1);
+  display:flex;flex-direction:column;gap:7px}
+.home-sa-head{display:flex;align-items:center;gap:7px}
+.home-sa-dot{width:6px;height:6px;border-radius:50%;background:#65d894}
+.home-sa-title{font-size:12px;font-weight:650;color:var(--t1)}
+.home-sa-head .ghost{margin-left:auto;font-size:10.5px;padding:1px 8px}
+.home-sa-last{font-size:11px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home-sa-children{display:flex;gap:5px;flex-wrap:wrap}
+.home-sa-child{font-size:10px;padding:1px 7px;border:1px solid var(--hair);border-radius:5px;color:var(--t3)}
+.home-sa-child.done{color:#8ff0b3;border-color:rgba(90,210,140,.35)}
+.home-sa-child.running{color:#8fc0ff;border-color:rgba(110,160,255,.4)}
+@media (max-width:760px){.home-sa-card{max-width:100%;margin-top:8px}}
 .sa-console.running{border-color:rgba(110,160,255,.38);
   box-shadow:0 0 0 1px rgba(110,160,255,.08) inset,0 8px 24px rgba(70,120,255,.08)}
 .sa-child.running .sa-child-dot{animation:saPulse 1.2s ease-in-out infinite}
