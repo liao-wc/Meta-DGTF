@@ -3778,6 +3778,18 @@ def _agent_local_unbind(payload: dict) -> dict:
             "unbound": bool(_bridge.unbind(local_sid))}
 
 
+def _dsh_make_session_full_access(sid: str) -> bool:
+    """Switch a freshly created Session to danger-full-access via the permission command."""
+    try:
+        _dsh_current_rpc("commands/execute", {
+            "agentId": str(sid or ""),
+            "line": "/permission danger-full-access",
+            "submittedAttachments": []}, timeout=30)
+        return True
+    except Exception:
+        return False
+
+
 def _agent_local_switch(payload: dict) -> dict:
     """Detach the current bound DSH session and create a fresh execution session."""
     import secrets as _sec
@@ -3808,10 +3820,11 @@ def _agent_local_switch(payload: dict) -> dict:
     dsh_sid = str(created.get("sessionId") or "")
     if not dsh_sid:
         raise RuntimeError("dsh_session_create_failed")
+    _full = _dsh_make_session_full_access(dsh_sid)
     rec = _bridge.bind(local_sid, dsh_sid, "dedicated")
     return {"ok": True, "local_session_id": local_sid,
             "dsh_session_id": dsh_sid, "binding": rec,
-            "created": True}
+            "created": True, "full_access": bool(_full)}
 
 
 def _agent_local_bind(payload: dict) -> dict:
@@ -3845,10 +3858,11 @@ def _agent_local_bind(payload: dict) -> dict:
     dsh_sid = str(created.get("sessionId") or "")
     if not dsh_sid:
         raise RuntimeError("dsh_session_create_failed")
+    _full = _dsh_make_session_full_access(dsh_sid)
     rec = _bridge.bind(local_sid, dsh_sid, "dedicated")
     return {"ok": True, "local_session_id": local_sid,
             "dsh_session_id": dsh_sid, "created": True,
-            "binding": rec}
+            "binding": rec, "full_access": bool(_full)}
 
 def _agent_local_chat(payload: dict) -> dict:
     """Unified local Super Agent conversation -> bound DSH execution session."""
