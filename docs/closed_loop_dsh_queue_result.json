@@ -1,0 +1,31 @@
+{
+ "ok": true,
+ "request": {
+  "id": "dshq-560188ae8b9f",
+  "task": "请执行只读检查并只回复：可以。",
+  "status": "done",
+  "created": 1794473104.1023653
+ },
+ "run_id": "closed-20261112_164723-f77811e5",
+ "answer": "可以",
+ "dsh": {
+  "available": true,
+  "selected": true,
+  "executed": true,
+  "mode": "current-dsh-session",
+  "session_id": "session-e1e0aa52-f10b-4dbf-b12a-67c1ae9f4925",
+  "command": "dsh current session: 请执行只读检查并只回复：可以。",
+  "output": "可以",
+  "exit_code": 0,
+  "note": "由当前 DSH 活跃会话执行只读工具动作；不是子会话调度。"
+ },
+ "acceptance": {
+  "four_party": true,
+  "engine": true,
+  "app_evidence": true,
+  "super_agent_learning": true,
+  "dsh_executed": true,
+  "dsh_mode": "current-dsh-session"
+ },
+ "checked_at": 1794473243.7980208
+}

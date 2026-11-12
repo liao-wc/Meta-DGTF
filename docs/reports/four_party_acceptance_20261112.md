@@ -30,6 +30,18 @@
     dgtf_memory/closed_loop/latest.json
     docs/live_closed_loop_acceptance_20261112.png
 
+## DSH 队列验收
+
+    task: 请执行只读检查并只回复：可以。
+    queue: dshq-560188ae8b9f
+    DSH assistant: 可以
+    run_id: closed-20261112_164723-f77811e5
+    dsh.executed: true
+    dsh.mode: current-dsh-session
+    acceptance.four_party: true
+
+队列任务已写入当前 DSH 会话并由 DSH 实际回复，App 证据同步更新。
+
 ## 限制
 
 本次 DSH 执行使用的是当前活跃会话，不是自动调度子1/子2/子3。
