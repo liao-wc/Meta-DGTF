@@ -29,14 +29,27 @@ def classify_executor(task, dsh_available):
 
 
 
+
+def _dsh_restore_session(sid):
+    from dgtf_super_agent.src import dsh_client as dc
+    try:
+        if sid:
+            dc._post("/api/dsh/app_state/action", {
+                "action": "select", "session_id": sid}, timeout=20)
+    except Exception:
+        pass
+
+
 def _dsh_execute(task, timeout=180):
     """在独立 DSH 子会话执行任务，不切当前 pin。"""
     import time as _t
     from dgtf_super_agent.src import dsh_client as dc
     out = {"executed": False, "session_id": "", "answer": "", "error": "",
-           "messages": 0, "deferred": False}
+           "messages": 0, "deferred": False, "switched": False}
+    original = ""
     try:
         st = dc._get("/api/dsh/current/status", timeout=10)
+        original = str(st.get("session_id") or "")
         if st.get("running"):
             out["deferred"] = True
             out["error"] = "dsh_busy_current_turn"
@@ -49,6 +62,10 @@ def _dsh_execute(task, timeout=180):
         if not sid:
             raise RuntimeError("dsh_session_create_failed")
         out["session_id"] = sid
+        # DSH 桌面端只执行当前会话：临时切换，执行后恢复。
+        dc._post("/api/dsh/app_state/action", {
+            "action": "select", "session_id": sid}, timeout=20)
+        out["switched"] = True
         dc._post("/api/dsh/sessions/prompt", {
             "session_id": sid, "task": task, "mode": "queue"})
         deadline = _t.time() + max(20, int(timeout or 180))
@@ -76,6 +93,9 @@ def _dsh_execute(task, timeout=180):
                 pass
     except Exception as exc:  # noqa: BLE001
         out["error"] = "%s: %s" % (type(exc).__name__, exc)
+    finally:
+        if out.get("switched"):
+            _dsh_restore_session(original)
     return out
 
 
