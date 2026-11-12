@@ -1,22 +1,21 @@
 {
  "ok": true,
  "request": {
-  "id": "dshq-64b7615bd326",
-  "task": "请执行只读检查并只回复：无头完成。",
-  "status": "done",
-  "created": 1794473398.7869565,
-  "answer": "无头完成"
+  "id": "dshq-cabb44c41128",
+  "task": "请执行只读检查并只回复：修正完成。",
+  "status": "submitting",
+  "created": 1794473485.7800453
  },
- "run_id": "closed-20261112_165108-8334f28c",
- "answer": "无头完成",
+ "run_id": "closed-20261112_165207-783261cf",
+ "answer": "修正完成",
  "dsh": {
   "available": true,
   "selected": true,
   "executed": true,
   "mode": "current-dsh-session",
   "session_id": "session-e1e0aa52-f10b-4dbf-b12a-67c1ae9f4925",
-  "command": "app-queue -> /api/dsh/direct: 请执行只读检查并只回复：无头完成。",
-  "output": "无头完成",
+  "command": "app-queue -> /api/dsh/direct",
+  "output": "修正完成",
   "exit_code": 0,
   "note": "由当前 DSH 活跃会话执行只读工具动作；不是子会话调度。"
  },
@@ -28,5 +27,5 @@
   "dsh_executed": true,
   "dsh_mode": "current-dsh-session"
  },
- "checked_at": 1794473468.8975859
+ "checked_at": 1794473527.3794575
 }
