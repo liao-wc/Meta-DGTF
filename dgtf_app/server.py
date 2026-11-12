@@ -4315,7 +4315,8 @@ def _agent_local_jobs() -> dict:
                          "progress": entry.get("progress") or {},
                          "ts": entry.get("ts") or 0})
     jobs.sort(key=lambda x: float(x.get("ts") or 0), reverse=True)
-    return {"ok": True, "jobs": jobs}
+    return {"ok": True, "jobs": jobs,
+            "max_concurrent": _LOCAL_CHAT_MAX_CONCURRENT}
 
 
 def _agent_local_chat_status(local_session_id: str) -> dict:
@@ -7382,6 +7383,40 @@ def _app_state_module():
     return _acs
 
 
+def _children_backup_path():
+    return Path(__file__).resolve().parent.parent / "dgtf_memory" / "agent_console" / "children_backup.json"
+
+
+def _children_backup_write(state):
+    import json as _json
+    import time as _time
+    try:
+        children = list((state or {}).get("children") or [])
+        if not children:
+            return
+        p = _children_backup_path()
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(_json.dumps({
+            "children": children,
+            "main_session_id": str((state or {}).get("main_session_id") or ""),
+            "saved_at": _time.time()}, ensure_ascii=False, indent=1),
+            encoding="utf-8")
+    except Exception:
+        pass
+
+
+def _children_backup_load():
+    import json as _json
+    try:
+        p = _children_backup_path()
+        if not p.is_file():
+            return []
+        data = _json.loads(p.read_text(encoding="utf-8"))
+        return [c for c in (data.get("children") or []) if isinstance(c, dict)]
+    except Exception:
+        return []
+
+
 def _app_state_load():
     try:
         return _app_state_module().load()
@@ -7391,9 +7426,14 @@ def _app_state_load():
 
 def _app_state_save(state):
     try:
-        return _app_state_module().save(state)
+        saved = _app_state_module().save(state)
     except Exception:
-        return state
+        saved = state
+    try:
+        _children_backup_write(saved)
+    except Exception:
+        pass
+    return saved
 
 
 def _dsh_running_ids():
@@ -7432,6 +7472,12 @@ def _app_state_ensure():
             _st["current_session_id"] = _sid
             _st["selected_kind"] = "main"
             _st = _app_state_save(_st)
+    if not (_st.get("children") or []):
+        _backup = _children_backup_load()
+        if _backup:
+            _st = _app_state_module().save(
+                dict(_st, children=_backup))
+            _st = _app_state_save(_st)
     return _st
 
 
@@ -7439,6 +7485,10 @@ def _app_state_view(state=None, initialized=None):
     _st = _app_state_ensure() if state is None else state
     if initialized is None:
         initialized = bool(_st.get("main_session_id") or _st.get("children"))
+    try:
+        _children_backup_write(_st)
+    except Exception:
+        pass
     return {"ok": True, "initialized": bool(initialized), "state": _st,
             "running": _dsh_running_ids(),
             "current_session_id": _dsh_pin_get()}

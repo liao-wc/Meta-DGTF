@@ -15573,6 +15573,10 @@ async function loadLocalJobs() {
   if (!box) return;
   try {
     const r = await api("/api/agent/local/jobs");
+    const _lim = document.getElementById("sa-jobs-limit");
+    if (_lim && r && r.max_concurrent != null) {
+      _lim.textContent = "并发上限 " + String(r.max_concurrent);
+    }
     const jobs = (r && r.jobs) || [];
     if (!jobs.length) {
       box.innerHTML = '<span class="muted">暂无运行中任务</span>';
