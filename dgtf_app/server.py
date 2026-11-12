@@ -11534,6 +11534,16 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": True, "skills": _agent_skills()})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/closed_loop/latest":
+            try:
+                _p = Path(__file__).resolve().parent.parent / "dgtf_memory" / "closed_loop" / "latest.json"
+                if _p.is_file():
+                    return self._json({"ok": True,
+                                       "evidence": json.loads(_p.read_text(
+                                           encoding="utf-8", errors="replace"))})
+                return self._json({"ok": False, "error": "closed_loop_not_found"})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/local/health":
             try:
                 from agent_console import local_autonomy_status as _la_status
@@ -13481,6 +13491,17 @@ class Handler(BaseHTTPRequestHandler):
                 _payload = self._read_json() or {}
                 return self._json(_v2main_run(_payload.get("task") or "",
                                                _payload.get("mode") or "auto"))
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/closed_loop/run":
+            try:
+                from dgtf_super_agent.src.closed_loop import run as _closed_run
+                _p = self._read_json() or {}
+                _task = str(_p.get("task") or "").strip()
+                if not _task:
+                    return self._json({"ok": False, "error": "task_required"}, 400)
+                return self._json({"ok": True, "evidence": _closed_run(
+                    _task, execute_dsh=bool(_p.get("execute_dsh")))})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/local/mission":

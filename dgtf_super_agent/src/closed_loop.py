@@ -1,0 +1,135 @@
+# -*- coding: utf-8 -*-
+"""四者闭环编排：引擎生成 → 治理决策 → App 证据 → DSH 执行可用性 → 自学习。
+
+本模块只做一件事：把一次任务的所有阶段串成可审计链路。
+DSH 仅在任务明显需要执行、且 DSH 可用时选择；否则走本地引擎/本地自主。
+"""
+from __future__ import annotations
+
+import json
+import secrets
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+EVIDENCE_DIR = ROOT / "dgtf_memory" / "closed_loop"
+LATEST = EVIDENCE_DIR / "latest.json"
+
+_EXEC_HINTS = ("运行", "执行", "命令", "脚本", "文件", "修复", "安装",
+               "重启", "shell", "code", "文件系统", "终端", "补丁")
+
+
+def classify_executor(task, dsh_available):
+    text = str(task or "").lower()
+    needs_exec = any(k.lower() in text for k in _EXEC_HINTS)
+    if needs_exec and dsh_available:
+        return "dsh", "需要执行且 DSH 可用"
+    return "local", "本地引擎/本地自主"
+
+
+def run(task, root=None, execute_dsh=True):
+    """跑一条四者闭环，返回可审计结果。"""
+    import sys
+    root = Path(root or ROOT)
+    if str(root) not in sys.path:
+        sys.path.insert(0, str(root))
+    from dgtf_super_agent.src.route_kernel import run_route_kernel
+    from dgtf_super_agent.src import self_learning
+    from dgtf_super_agent.src.dsh_client import available as dsh_available
+
+    task = str(task or "").strip()
+    if not task:
+        raise ValueError("task_required")
+    run_id = "closed-" + time.strftime("%Y%m%d_%H%M%S") + "-" + secrets.token_hex(4)
+    out_dir = root / "runs" / "v2main" / "closed_loop" / run_id
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    dsh_ok = False
+    try:
+        dsh_ok = bool(dsh_available())
+    except Exception:
+        dsh_ok = False
+    executor, reason = classify_executor(task, dsh_ok)
+    if not execute_dsh and executor == "dsh":
+        executor, reason = "local", "本次验收不实际委派 DSH"
+
+    events = []
+    t0 = time.time()
+    error = ""
+    snap = {}
+    try:
+        snap = run_route_kernel(
+            task, root=str(root), out_dir=str(out_dir), mode="state",
+            emit=lambda ev: events.append(ev), permission="read-only",
+            max_steps=4, max_tokens=8000, max_wall=120.0,
+            fallback=True, engine_bridge=True, all_on_profile=True,
+            production_engine=True, self_feedback=True, answer_llm=True,
+            llm_base_url="http://127.0.0.1:8773/v1", llm_model="local",
+            remote_enabled=False, autonomy_enabled=True,
+            prefer_dsh=(executor == "dsh"), dsh_available=dsh_ok,
+            preferred_executor=executor)
+    except Exception as exc:  # noqa: BLE001
+        error = "%s: %s" % (type(exc).__name__, exc)
+    quality = snap.get("quality") or {}
+    answer = str(snap.get("answer") or "")
+    route_path = snap.get("route_path") or []
+    evidence = {
+        "schema": "meta_dgtf.closed_loop.v1",
+        "run_id": run_id,
+        "task": task,
+        "created_at": time.time(),
+        "wall_s": round(time.time() - t0, 2),
+        "error": error,
+        "governance": {
+            "executor": executor,
+            "reason": reason,
+            "dsh_available": dsh_ok,
+            "remote_enabled": False,
+            "policy": "engine-local-first + dsh-for-execution",
+        },
+        "engine": {
+            "answer": answer[:4000],
+            "route_path": route_path,
+            "quality": quality,
+            "status": snap.get("status") or "",
+            "events": len(events),
+        },
+        "app": {
+            "evidence_dir": str(out_dir),
+            "latest_file": str(LATEST),
+        },
+        "dsh": {
+            "available": dsh_ok,
+            "selected": executor == "dsh",
+            "note": "仅记录/选择 DSH，本次是否实际执行由 route_kernel 决定",
+        },
+        "learning": {},
+    }
+    # 自学习记录：使用 mission 形状，供 self_learning 统计。
+    try:
+        mission = {"id": run_id, "goal": task,
+                   "status": "done" if (not error and snap) else "failed",
+                   "attempts": 1,
+                   "steps": [{"title": "closed_loop", "status": "done",
+                              "detail": "route=" + "/".join(map(str, route_path))}]}
+        self_learning.record(root, mission)
+        evidence["learning"] = {"recorded": True, "mission_id": run_id,
+                                "category": self_learning.category(task)}
+    except Exception as exc:  # noqa: BLE001
+        evidence["learning"] = {"recorded": False, "error": str(exc)[:300]}
+    EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
+    (out_dir / "closed_loop.json").write_text(
+        json.dumps(evidence, ensure_ascii=False, indent=1), encoding="utf-8")
+    LATEST.write_text(json.dumps(evidence, ensure_ascii=False, indent=1),
+                      encoding="utf-8")
+    return evidence
+
+
+if __name__ == "__main__":
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--task", required=True)
+    ap.add_argument("--no-dsh", action="store_true")
+    a = ap.parse_args()
+    out = run(a.task, execute_dsh=not a.no_dsh)
+    print(json.dumps(out, ensure_ascii=False, indent=1))
