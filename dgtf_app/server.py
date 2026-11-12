@@ -3840,8 +3840,23 @@ def _agent_local_bind(payload: dict) -> dict:
         return {"ok": True, "local_session_id": local_sid,
                 "dsh_session_id": str(bind.get("dsh_session_id")),
                 "created": False}
-    # 默认执行策略：优先绑定当前主会话。主会话通常具备完整工具权限；
-    # 新建专用会话可能落到 workspace-write 沙箱并导致工具执行失败。
+    # 默认执行策略：优先创建独立会话并开启完整工具权限，避免共享主会话上下文；
+    # 创建失败时才回退到主会话。
+    root = Path(__file__).resolve().parent.parent
+    try:
+        created = _dsh_current_rpc(
+            "session/create",
+            {"request": _dsh_session_create_request(str(root))[0]})
+        dsh_sid = str(created.get("sessionId") or "")
+        if dsh_sid:
+            _full = _dsh_make_session_full_access(dsh_sid)
+            rec = _bridge.bind(local_sid, dsh_sid, "dedicated")
+            return {"ok": True, "local_session_id": local_sid,
+                    "dsh_session_id": dsh_sid, "created": True,
+                    "binding": rec, "full_access": bool(_full),
+                    "auto_executor": "dedicated"}
+    except Exception:
+        pass
     try:
         _main_sid = str(_dsh_current_session_id() or "")
     except Exception:
@@ -3851,18 +3866,7 @@ def _agent_local_bind(payload: dict) -> dict:
         return {"ok": True, "local_session_id": local_sid,
                 "dsh_session_id": _main_sid, "created": False,
                 "binding": rec, "auto_executor": "main"}
-    root = Path(__file__).resolve().parent.parent
-    created = _dsh_current_rpc(
-        "session/create",
-        {"request": _dsh_session_create_request(str(root))[0]})
-    dsh_sid = str(created.get("sessionId") or "")
-    if not dsh_sid:
-        raise RuntimeError("dsh_session_create_failed")
-    _full = _dsh_make_session_full_access(dsh_sid)
-    rec = _bridge.bind(local_sid, dsh_sid, "dedicated")
-    return {"ok": True, "local_session_id": local_sid,
-            "dsh_session_id": dsh_sid, "created": True,
-            "binding": rec, "full_access": bool(_full)}
+    raise RuntimeError("no_executable_dsh_session")
 
 def _agent_local_chat(payload: dict) -> dict:
     """Unified local Super Agent conversation -> bound DSH execution session."""
@@ -3889,6 +3893,7 @@ def _agent_local_chat(payload: dict) -> dict:
         dsh_sid = str(created.get("sessionId") or "")
         if not dsh_sid:
             raise RuntimeError("dsh_session_create_failed")
+        _dsh_make_session_full_access(dsh_sid)
         _bridge.bind(local_sid, dsh_sid, "dedicated")
     before = 0
     start_seq = 0
