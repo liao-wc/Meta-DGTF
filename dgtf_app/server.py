@@ -3592,6 +3592,10 @@ def _dsh_current_prompt(task: str, dry_run: bool = False, mode: str = "auto",
         "clientTimeZone": "Asia/Shanghai",
     }})
     try:
+        _ensure_goal_active()
+    except Exception:
+        pass
+    try:
         _act_p = _dsh_active_load()
         _cid_p = str(_act_p.get("conversation_id") or "")
         if _cid_p:
@@ -3942,6 +3946,10 @@ def _dsh_stream_recover(payload: dict) -> dict:
             "sessionId": sid, "mode": _mode,
             "content": [{"type": "text", "text": task}],
             "clientTimeZone": "Asia/Shanghai"}})
+        try:
+            _ensure_goal_active()
+        except Exception:
+            pass
         return {"ok": True, "session_id": sid, "accepted": True,
                 "mode": _mode}
     except Exception as exc:  # noqa: BLE001
@@ -4156,6 +4164,10 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text):
                "content": [{"type": "text", "text": text}],
                "clientTimeZone": "Asia/Shanghai"}
         _dsh_current_rpc("session/prompt", {"request": req})
+        try:
+            _ensure_goal_active()
+        except Exception:
+            pass
         deadline = _time.time() + 900
         started = _time.time()
         while _time.time() < deadline:
@@ -4494,11 +4506,16 @@ def _ensure_goal_active() -> dict:
     if not objective:
         return {"ok": True, "resumed": False, "phase": phase,
                 "reason": "no_goal"}
-    if phase in ("active", "complete"):
+    if phase == "complete":
         return {"ok": True, "resumed": False, "phase": phase}
+    # Phase "active" can still be disarmed; always issue /goal resume so the
+    # command can re-arm it. An already-armed goal returns a harmless error
+    # that _sa_goal_control treats as already-active.
     try:
         out = _sa_goal_control("resume")
+        _act = str((out or {}).get("activation") or "")
         return {"ok": bool(out.get("ok")), "resumed": bool(out.get("ok")),
+                "activation": _act,
                 "phase": (out.get("dsh_goal") or {}).get("phase") or phase,
                 "control": out}
     except Exception as exc:  # noqa: BLE001
@@ -4833,9 +4850,11 @@ def _super_agent_watchdog_tick(force: bool = False) -> dict:
             problems.append("dsh_heal:" + str(exc)[:120])
     try:
         goal = _dsh_current_goal_state() or {}
-        if goal.get("objective") and str(goal.get("phase") or "") != "active":
-            _ensure_goal_active()
-            actions.append("goal_resume")
+        if goal.get("objective"):
+            # phase=active may still be disarmed; /goal resume re-arms it.
+            _ear = _ensure_goal_active()
+            if _ear.get("activation") == "armed" and _ear.get("resumed"):
+                actions.append("goal_arm")
     except Exception as exc:  # noqa: BLE001
         problems.append("goal:" + str(exc)[:120])
     if force and not actions:
@@ -11723,8 +11742,10 @@ def _super_guard_retry_now(reason=""):
     import time as _t
     rec = _super_guard_load()
     prompt = ("上一条工具调用 JSON 无效（MALFORMED_RESPONSE）。"
-              "请不要重复复杂工具 JSON；直接用自然语言给出最终答案，"
-              "或使用最简单的单个工具参数重试一次。")
+              "请修复工具参数 JSON 后重试：使用合法、最简的单个工具参数；"
+              "先检查目标 phase/activation，若未激活立即调用 update_goal "
+              "action=resume；保持目标 active 并继续完成未完成任务，"
+              "不要用自然语言结束替代执行。")
     if reason:
         prompt = prompt + "\n补充：" + str(reason)[:300]
     _dsh_current_prompt(prompt, mode="queue")
@@ -11782,9 +11803,10 @@ def _super_guard_watch():
                 _super_guard_save(rec)
                 return rec
             prompt = ("上一轮 DSH 轮次异常结束且没有助手回复。"
-                      "如工具 JSON 失败，请直接用自然语言给出最终答案，"
-                      "不要重复复杂工具调用。请继续完成上一条用户任务，"
-                      "或者重新开启目标。")
+                      "请先检查目标 phase/activation；若目标未激活，"
+                      "立即调用 update_goal 工具执行 action=resume。"
+                      "恢复后继续完成未完成任务：修复工具参数 JSON 后重试，"
+                      "使用合法、最简的单个工具参数，不要用自然语言结束替代执行。")
             try:
                 _dsh_current_prompt(prompt, mode="queue")
                 rec["repairs"] = int(rec.get("repairs") or 0) + 1
@@ -11862,8 +11884,10 @@ def _super_guard_watch():
         _super_guard_save(rec)
         return rec
     prompt = ("上一条工具调用 JSON 无效（MALFORMED_RESPONSE）。"
-              "请不要重复复杂工具 JSON；直接用自然语言给出最终答案，"
-              "或使用最简单的单个工具参数重试一次。")
+              "请修复工具参数 JSON 后重试：使用合法、最简的单个工具参数；"
+              "先检查目标 phase/activation，若未激活立即调用 update_goal "
+              "action=resume；保持目标 active 并继续完成未完成任务，"
+              "不要用自然语言结束替代执行。")
     try:
         _dsh_current_prompt(prompt, mode="queue")
     except Exception as exc:
@@ -11908,9 +11932,10 @@ def _super_guard_resume():
                     _sq = 0
                 if str(_m.get("role") or "") == "user" and _sq > _last_user:
                     _last_user = _sq
-            prompt = ("Super Agent 守护已恢复。请继续完成上一条用户任务；"
-                      "如工具 JSON 失败，直接用自然语言给出最终答案，"
-                      "不要重复复杂工具调用。")
+            prompt = ("Super Agent 守护已恢复。请检查目标 phase/activation；"
+                      "若未激活，立即调用 update_goal 工具执行 action=resume。"
+                      "恢复后继续完成上一条未完成任务：修复工具参数 JSON 后重试，"
+                      "使用合法、最简的单个工具参数，不要用自然语言结束替代执行。")
             _dsh_current_prompt(prompt, mode="queue")
             rec["resume_continues"] = int(rec.get("resume_continues") or 0) + 1
             rec["last_resume_seq"] = _last_user
@@ -12109,16 +12134,8 @@ def _sa_goal_control(action: str, session_id: str = "") -> dict:
                 pass
         return dg
 
-    try:
-        cur = _dsh_current_goal_state() or {}
-    except Exception:
-        cur = {}
-    if str(cur.get("phase") or "") == desired:
-        dg = _sync()
-        return {"ok": True, "action": act, "already": desired,
-                "session_id": sid, "dsh_goal": dg,
-                "app_goal": _sa_goal_load(),
-                "binding": _sa_goal_binding_status()}
+    # Do not short-circuit active goals: an active goal may still be disarmed,
+    # and /goal resume is the command that re-arms it.
     line = "/goal " + act
     try:
         out = _dsh_current_rpc("commands/execute", {
@@ -12129,6 +12146,10 @@ def _sa_goal_control(action: str, session_id: str = "") -> dict:
     res = (out or {}).get("result") or {}
     _t.sleep(1.0)
     dg = _sync()
+    import re as _re2
+    _mtxt = str(res.get("text") or "")
+    _mact = _re2.search(r"Activation:\s*(armed|disarmed)", _mtxt)
+    _activation = _mact.group(1) if _mact else ""
     if str(res.get("kind") or "") == "error":
         try:
             now = _dsh_current_goal_state() or {}
@@ -12136,12 +12157,13 @@ def _sa_goal_control(action: str, session_id: str = "") -> dict:
             now = {}
         if str(now.get("phase") or "") == desired:
             return {"ok": True, "action": act, "recovered": True,
+                    "already": desired, "activation": _activation,
                     "session_id": sid, "command": res, "dsh_goal": now,
                     "app_goal": _sa_goal_load(),
                     "binding": _sa_goal_binding_status()}
         return {"ok": False, "error": res.get("text") or "goal command failed"}
     return {"ok": True, "action": act, "session_id": sid,
-            "command": res, "dsh_goal": dg,
+            "activation": _activation, "command": res, "dsh_goal": dg,
             "app_goal": _sa_goal_load(),
             "binding": _sa_goal_binding_status()}
 
@@ -15574,7 +15596,9 @@ class Handler(BaseHTTPRequestHandler):
                                         + str(_exc)[:160]})
                             _before2 = int(_dsh_current_messages(limit=1).get("as_of") or 0)
                             _started2 = _dsh_current_prompt(
-                                _task + "\n\n请直接用自然语言给出最终答案，不要调用工具。")
+                                _task + "\n\n上一条工具调用 JSON 无效。请修复为合法、最简的工具参数后重试；"
+                                        "保持目标 active，继续完成未完成任务，"
+                                        "不要用自然语言结束替代执行。")
                             _deadline2 = _time2.time() + max(45.0, float(_cfg.get("max_wall_seconds") or 300))
                             _last2 = ""
                             while _time2.time() < _deadline2:
