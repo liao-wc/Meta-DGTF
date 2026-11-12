@@ -12829,6 +12829,20 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_resp)
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/dsh/current/stream":
+            try:
+                from dgtf_app.dsh_stream import ensure_started as _ds_start
+                from dgtf_app.dsh_stream import snapshot as _ds_snap
+                _base = _dsh_current_web_base()
+                _cn, _cv = _dsh_current_cookie(_base)
+                _sid = str((q.get("sid") or [""])[0] or "")
+                if not _sid:
+                    _sid = _dsh_current_session_id()
+                _ds_start(_base, _cn, _cv, _sid)
+                return self._json({"ok": True, "stream": _ds_snap(),
+                                   "session_id": _sid})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/dsh/current/events":
             try:
                 _since = int((q.get("since") or ["0"])[0] or 0)

@@ -33,6 +33,7 @@ let taskDsh = {};
 let agentTaskMode = false;
 let logFollow = true;   // 日志/对话是否跟随最新内容
 let _lastUserScrollAt = 0;
+let dshHistoryStatusLabel = "";
 let dgtfSessionId = 'dgtf-' + Date.now().toString(36);
 const DSH_PERM_KEY = 'dgtf_dsh_perm';
 
@@ -5978,7 +5979,8 @@ function updateDshConvBar() {
   const busy = turns.some(t => t.status === 'queued' || t.status === 'running');
   if (cur) {
     cur.textContent = dshConversationId
-      ? ('当前会话 ' + dshConversationId + (turns.length ? (' · ' + turns.length + ' 轮') : ''))
+      ? ('当前会话 ' + dshConversationId + (turns.length ? (' · ' + turns.length + ' 轮') : '')
+         + (dshHistoryStatusLabel ? (' · ' + dshHistoryStatusLabel) : ''))
       : (dshCurrent ? ('当前 · ' + (dshCurrent.session || 'Super Agent 当前会话')) : '新 DSH 会话');
   }
   if (run) {
@@ -6042,8 +6044,10 @@ async function resumeDshChat(id) {
   startDshConvPoll();
   await loadDshChats();
   setDshHistoryOpen(false);
-  renderDshView();
   const _drow = (dshChats || []).find(function (c) { return c.id === id; });
+  dshHistoryStatusLabel = _drow ? _dshHistStatus(_drow) : "";
+  renderDshView();
+  updateDshConvBar();
   const _dtitle = _drow && (_drow.title || _drow.last_task);
   if (_dtitle) { const _q = $('#rl-question'); if (_q) _q.textContent = _dtitle; }
 }
@@ -6263,6 +6267,12 @@ function openFinalAssistantFolds() {
     if (s && /助手回复/.test(String(s.textContent || ""))) d.open = true;
   });
 }
+function updateDshFollowBtn() {
+  const b = document.getElementById("dsh-follow-btn");
+  if (!b) return;
+  b.textContent = logFollow ? "跟随中" : "已暂停";
+  b.classList.toggle("paused", !logFollow);
+}
 function scrollDshBottom() {
   if (!logFollow) return;
   const el = document.querySelector('#runlog-body');
@@ -6353,6 +6363,7 @@ function renderDshConversationView() {
   restoreDshFoldState(body, foldState);
   if (logFollow) scrollDshBottom();
   else body.scrollTop = Math.max(0, body.scrollHeight - fromBottom);
+  updateDshFollowBtn();
   updateDshControls();
 }
 
@@ -11718,6 +11729,9 @@ let dshLiveError = '';
 let dshPendingScrollAnchor = null;
 let dshWaitSince = 0;
 let dshWaitTicker = null;
+let dshPartialTimer = null;
+let dshPartialBusy = false;
+let dshPartialText = "";
 const DSH_LIVE_BATCH = 200;      // 首次载入最近约 200 条
 const DSH_LIVE_POLL_MS = 1200;    // 与 DSH GUI 实时同步的轮询间隔
 const DSH_LIVE_MAX_EVENTS = 4000;
@@ -11738,6 +11752,48 @@ function resetDshLiveEvents() {
 function stopDshViewPoll() {
   if (dshViewPollTimer) { clearInterval(dshViewPollTimer); dshViewPollTimer = null; }
   if (dshWaitTicker) { clearInterval(dshWaitTicker); dshWaitTicker = null; }
+  if (dshPartialTimer) { clearInterval(dshPartialTimer); dshPartialTimer = null; }
+}
+function _dshRenderPartial(s) {
+  const body = document.getElementById("runlog-body");
+  if (!body) return;
+  let node = document.getElementById("dsh-partial");
+  const active = !!(s && s.active);
+  const text = String((s && s.text) || "");
+  const reasoning = String((s && s.reasoning) || "");
+  const tool = String((s && s.tool) || "");
+  const toolArgs = String((s && s.tool_args) || "");
+  if (!active && !text && !reasoning && !tool) {
+    if (node) node.remove();
+    dshPartialText = "";
+    return;
+  }
+  const shown = (reasoning ? ("思考中…\n" + reasoning.slice(-900)) : "")
+    + (text ? (reasoning ? "\n\n" : "") + "正在输出…\n" + text : "")
+    + (tool ? ("\n\n工具调用生成中：" + tool + "\n" + toolArgs.slice(-400)) : "");
+  if (!node) {
+    node = document.createElement("div");
+    node.id = "dsh-partial";
+    node.className = "dsh-partial rl-summary";
+    body.appendChild(node);
+  }
+  if (node.textContent !== shown) node.textContent = shown;
+  dshPartialText = shown;
+  if (logFollow) body.scrollTop = body.scrollHeight;
+}
+async function _dshPollPartial() {
+  if (!dshCurrent || !dshCurrent.live) return;
+  if (document.visibilityState === "hidden" || dshPartialBusy) return;
+  dshPartialBusy = true;
+  try {
+    const _sid = String(dshLiveSessionId || (dshCurrent && dshCurrent.sessionId) || "");
+    const r = await api("/api/dsh/current/stream" + (_sid ? "?sid=" + encodeURIComponent(_sid) : ""));
+    if (r && r.ok) _dshRenderPartial(r.stream || {});
+  } catch (_) {
+    /* stream is an enhancement; durable polling continues */
+  } finally {
+    dshPartialBusy = false;
+  }
 }
 function updateDshWaitLabel() {
   const el = document.getElementById("dsh-live-wait");
@@ -11906,6 +11962,7 @@ function startDshViewPoll() {
   stopDshViewPoll();
   if (!dshWaitSince) dshWaitSince = Date.now();
   dshWaitTicker = setInterval(updateDshWaitLabel, 1000);
+  if (!dshPartialTimer) dshPartialTimer = setInterval(_dshPollPartial, 300);
   syncDshCurrentView();
   dshViewPollTimer = setInterval(function () {
     if (document.visibilityState === 'hidden' || window._dshSyncBusy) return;
@@ -12293,6 +12350,14 @@ initDgtfAgentConfig();
   }
   const _questionInput = document.querySelector('#question');
   if (_questionInput) _questionInput.addEventListener('input', updateDshControls);
+  const _followBtn = document.getElementById('dsh-follow-btn');
+  if (_followBtn) {
+    _followBtn.addEventListener('click', function () {
+      logFollow = !logFollow;
+      if (logFollow) scrollDshBottom();
+      updateDshFollowBtn();
+    });
+  }
   const _logBody = document.querySelector('#runlog-body');
   if (_logBody) {
     let _logScrollTimer = null;
@@ -12300,6 +12365,7 @@ initDgtfAgentConfig();
       _lastUserScrollAt = Date.now();
       const near = _logBody.scrollTop + _logBody.clientHeight >= _logBody.scrollHeight - 24;
       logFollow = near;
+      updateDshFollowBtn();
       if (_logScrollTimer) clearTimeout(_logScrollTimer);
       _logScrollTimer = setTimeout(function () { if (near) logFollow = true; }, 500);
     }, { passive: true });
