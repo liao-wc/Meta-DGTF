@@ -3785,7 +3785,13 @@ def _agent_local_switch(payload: dict) -> dict:
     local_sid = str((payload or {}).get("local_session_id") or "").strip()
     if not local_sid:
         local_sid = "local-" + _sec.token_hex(8)
+    requested = str((payload or {}).get("dsh_session_id") or "").strip()
     _bridge.unbind(local_sid)
+    if requested:
+        rec = _bridge.bind(local_sid, requested, "existing")
+        return {"ok": True, "local_session_id": local_sid,
+                "dsh_session_id": requested, "binding": rec,
+                "created": False}
     root = Path(__file__).resolve().parent.parent
     created = _dsh_current_rpc(
         "session/create",

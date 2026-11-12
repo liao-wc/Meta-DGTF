@@ -3832,6 +3832,24 @@ function bindDgtfAgentSessions() {
       loadDgtfAgentSessions();
     } catch (e) { if (m) m.textContent = '切换失败：' + e.message; }
   });
+  const be = $('#dgtf-agent-bind-existing');
+  if (be) be.addEventListener('click', async function () {
+    const _sid = dgtfAgentSession || (sel && sel.value) || '';
+    const m = $('#dgtf-agent-config-msg');
+    if (!_sid) { if (m) m.textContent = '请先选择本地会话'; return; }
+    const _target = String(prompt('输入已有 DSH 会话 ID：') || '').trim();
+    if (!_target) return;
+    try {
+      const r = await api('/api/agent/local/switch', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({local_session_id: _sid, dsh_session_id: _target}),
+        timeout_ms: 30000});
+      if (m) m.textContent = r && r.ok
+        ? ('已绑定现有会话：' + _target.slice(0, 18))
+        : '绑定失败';
+      loadDgtfAgentSessions();
+    } catch (e) { if (m) m.textContent = '绑定失败：' + e.message; }
+  });
   const nb = $('#dgtf-agent-new-session');
   if (nb) nb.addEventListener('click', function () {
     dgtfAgentSession = '';
