@@ -5283,7 +5283,7 @@ async function startUnifiedSaChat(question) {
     if (ls) ls.value = dgtfAgentSession;
     if (_start.dsh_session_id) _unifiedDshSid = String(_start.dsh_session_id);
     show('<div class="rl-lane rl-boot"><div class="rl-lane-head">本地 Super Agent · DSH 执行</div>'
-      + '<div class="rl-line"><span class="rl-txt">已提交 DSH 执行，等待后台完成…</span></div>'
+      + '<div class="rl-line"><span class="rl-txt" id="sa-unified-progress">已提交 DSH 执行，等待后台完成…</span></div>'
       + '<div class="rl-line"><span class="rl-txt">本地会话：' + esc(dgtfAgentSession)
       + ' · DSH 会话：' + esc(_unifiedDshSid) + '</span></div></div>');
     let r = null;
@@ -5292,7 +5292,15 @@ async function startUnifiedSaChat(question) {
       const _st = await api('/api/agent/local/chat/status?local_session_id='
         + encodeURIComponent(dgtfAgentSession));
       const _entry = (_st && _st.entry) || {};
-      if (String(_entry.status || '') === 'running') continue;
+      if (String(_entry.status || '') === 'running') {
+        const _pel = document.getElementById('sa-unified-progress');
+        const _pr = _entry.progress || {};
+        if (_pel && _pr.elapsed_s != null) {
+          _pel.textContent = 'DSH 执行中 · 已运行 ' + String(_pr.elapsed_s) + 's'
+            + ' · 消息 ' + String(_pr.messages || 0) + ' 条';
+        }
+        continue;
+      }
       r = {
         ok: true,
         local_session_id: dgtfAgentSession,

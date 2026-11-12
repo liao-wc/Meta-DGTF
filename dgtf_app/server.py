@@ -3923,6 +3923,7 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text):
                "clientTimeZone": "Asia/Shanghai"}
         _dsh_current_rpc("session/prompt", {"request": req})
         deadline = _time.time() + 900
+        started = _time.time()
         while _time.time() < deadline:
             _time.sleep(2.0)
             msg = _dsh_session_messages(dsh_sid, 100)
@@ -3933,6 +3934,19 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text):
                     if seq >= last:
                         last = seq
                         final = str(m.get("text") or "").strip()
+            try:
+                _hist = _load_local(local_sid)
+                for _e in reversed(_hist):
+                    if (str(_e.get("status") or "") == "running"
+                            and str(_e.get("task") or "") == text):
+                        _e["progress"] = {
+                            "elapsed_s": round(_time.time() - started, 1),
+                            "messages": len(msg.get("messages") or []),
+                            "running": bool(msg.get("running"))}
+                        _save_local(local_sid, _hist)
+                        break
+            except Exception:
+                pass
             if final and not bool(msg.get("running")):
                 break
         if not final:
