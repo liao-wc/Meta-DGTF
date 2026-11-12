@@ -7900,6 +7900,12 @@ def _app_health():
             mods[name] = False
     creds = runner.credential_status()
     daemon = agent_daemon_status()
+    _la = {}
+    try:
+        from agent_console import local_autonomy_status as _la_status
+        _la = _la_status()
+    except Exception:
+        _la = {}
     dsh = Path(os.getenv("DSH_BIN") or str(Path(
         os.getenv("LOCALAPPDATA", "")) /
         "Programs/DeepSeek Harness/resources/runtime/cli/bin/dsh.cmd"))
@@ -7918,11 +7924,13 @@ def _app_health():
         #   的存活判据不能被 DSH 绑架（app_full_check / agent_daemon 都看 health.ok）。
         "dsh_web": bool(_dsh_health_snapshot().get("ok")),
         "agent_daemon": bool(daemon.get("running")),
+        "local_autonomy": bool((_la or {}).get("ok")),
         "outputs_dir": oi.OUTPUTS_DIR.is_dir(),
     }
     critical = ["engine_file", "dgtf_v2_modules", "self_feedback_loop",
                 "eml_memory", "fact_flow", "scheduler", "outputs_dir"]
-    warnings = [k for k in ("api_key", "dsh_headless", "agent_daemon", "dsh_web")
+    warnings = [k for k in ("api_key", "dsh_headless", "agent_daemon", "dsh_web",
+                            "local_autonomy")
                 if not checks[k]]
     return {
         "ok": all(bool(checks[k]) for k in critical),
@@ -7949,6 +7957,7 @@ def _app_health():
         #   endpoint_kind=local 时引擎的 api.base_url 指向本地链路；read 不到
         #   的字段给 null + reasons，不写 0、不假装有（见 local_chain.health()）。
         "local_chain": _local_chain_snapshot(eng, ver),
+        "local_autonomy": _la or {"ok": False, "error": "status_unavailable"},
         "eml": _eml_status(),
         "mapping": {
             "engine_layers": "→ /api/chats /api/tasks /api/outputs/layers",

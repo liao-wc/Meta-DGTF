@@ -1,0 +1,70 @@
+{
+ "ok": true,
+ "checked_at": 1794470644.556914,
+ "app_version": "2.11.29",
+ "checks": [
+  {
+   "name": "local_autonomy_status",
+   "ok": true,
+   "detail": {
+    "local_chain": true,
+    "local_llm": true,
+    "no_dsh_dependency": true,
+    "no_remote_dependency": true
+   }
+  },
+  {
+   "name": "local_selftest",
+   "ok": true,
+   "detail": {
+    "final": "1 + 1 = 2",
+    "wall_s": 0.82
+   }
+  },
+  {
+   "name": "three_self_driven_missions",
+   "ok": true,
+   "detail": [
+    {
+     "id": "mission-47fd8f803c",
+     "status": "done",
+     "result": "检查项：App/DSH 守护、目标轮次、mission 队列、失败样本、待办动作、版本/测试、代码门\n可验证结果：\n- App 健康：True\n- DSH 健康：True\n- running/queued mission：1\n- failed mission：0\n- open actions：0\n- goal actions auto-closed：0\n- pending code patches：0\n- code candidates proposed：0\n- code gate apply：none\n- 时间：2026-11-12 16:03:44\n下一步：保持目标最小轮次推进；复核失败样",
+     "error": ""
+    },
+    {
+     "id": "mission-6a205f1991",
+     "status": "done",
+     "result": "检查项：App/DSH 守护、目标轮次、mission 队列、失败样本、待办动作、版本/测试、代码门\n可验证结果：\n- App 健康：True\n- DSH 健康：True\n- running/queued mission：1\n- failed mission：0\n- open actions：0\n- goal actions auto-closed：0\n- pending code patches：0\n- code candidates proposed：0\n- code gate apply：none\n- 时间：2026-11-12 16:03:47\n下一步：保持目标最小轮次推进；复核失败样",
+     "error": ""
+    },
+    {
+     "id": "mission-bfe3df3773",
+     "status": "done",
+     "result": "检查项：App/DSH 守护、目标轮次、mission 队列、失败样本、待办动作、版本/测试、代码门\n可验证结果：\n- App 健康：True\n- DSH 健康：True\n- running/queued mission：1\n- failed mission：0\n- open actions：0\n- goal actions auto-closed：0\n- pending code patches：0\n- code candidates proposed：0\n- code gate apply：none\n- 时间：2026-11-12 16:03:50\n下一步：保持目标最小轮次推进；复核失败样",
+     "error": ""
+    }
+   ]
+  },
+  {
+   "name": "app_ui_local_autonomy",
+   "ok": true,
+   "detail": {
+    "ok": true,
+    "button": "本地自主：就绪",
+    "message": "本地自主完成 · 0.57s · 1 + 1 = 2",
+    "screenshot": "D:\\Meta-DGTF-道生三阶模型\\docs\\live_local_autonomy_acceptance_20261112.png"
+   }
+  },
+  {
+   "name": "api_health_local_autonomy",
+   "ok": true,
+   "detail": true
+  }
+ ],
+ "acceptance": {
+  "dsh_required": false,
+  "remote_api_enabled": false,
+  "backend": "dgtf_super_agent",
+  "local_llm": true
+ }
+}
