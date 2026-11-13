@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.136"
+APP_VERSION = "2.11.137"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -4148,6 +4148,11 @@ def _dsh_recovery_tick() -> dict:
     if not reason:
         return {"ok": True, "recovered": False, "base": base, "dsh_ok": ok}
     out = _dsh_recovery_run(reason)
+    if bool(health.get("ok")):
+        try:
+            out["team_requeue"] = _dr.requeue_degraded_team()
+        except Exception as exc:  # noqa: BLE001
+            out["team_requeue"] = {"ok": False, "error": str(exc)[:200]}
     _DSH_RECOVERY_LAST["at"] = __import__("time").time()
     out["recovered"] = True
     out["base"] = base
@@ -13663,6 +13668,8 @@ def _closed_loop_queue_worker_loop():
                         x["answer"] = "Super Agent 团队降级输出：\n" + _fb
                         x["fallback"] = "team_local"
                         x["fallback_error"] = str(_exc)[:300]
+                        x["degraded_dsh"] = True
+                        x["dsh_retry_pending"] = True
                     else:
                         x["status"] = "failed"
                         x["error"] = str(_exc)[:500]

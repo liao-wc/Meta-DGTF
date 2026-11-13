@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+51. DSH 恢复后团队任务重排队：
+   - 团队降级行标记 degraded_dsh=true / dsh_retry_pending=true；
+   - DSH 恢复时 requeue_degraded_team() 自动把降级任务置回 pending；
+   - 最多重试 2 次，避免无限循环；
+   - recovery 验收新增 recovery.requeue；
+   - 实测 requeued=1，status=pending，retry_count=1。
+
 50. DSH 崩溃/重启恢复：
    - 新增 dgtf_app/dsh_recovery.py；
    - 识别任务已停止DSH/DSH进程/本轮已中止/工具调用结果未知等标记；

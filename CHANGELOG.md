@@ -4,6 +4,15 @@
 【主题】宽限窗口 120s 短于慢任务耗时，代码类任务完成前被误判“执行中断”。
 【修改】_agent_local_chat_status 宽限窗口 120s→300s（对齐 max_wall_seconds）；版本 2.11.118，缓存串 2.11.118-a。
 【验证】修复前 code 用例 143.5s 被误判 interrupted；通用评测目标 5/5。
+【App 2.11.137（2026-11-13，PATCH · DSH恢复后团队任务自动重排队）】· 引擎 V2.4.1
+【主题】团队降级任务在DSH恢复后不会自动重试。
+【修改】
+  - 降级行标记degraded_dsh/dsh_retry_pending；
+  - DSH恢复时自动置回pending；
+  - 最多重试2次；
+  - recovery验收新增requeue。
+【验证】requeued=1，status=pending，retry_count=1。
+
 【App 2.11.136（2026-11-13，PATCH · DSH进程崩溃重启恢复）】· 引擎 V2.4.1
 【主题】DSH中途退出后任务卡running/结果未知，无自动恢复。
 【修改】

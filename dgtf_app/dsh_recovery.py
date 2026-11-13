@@ -94,6 +94,41 @@ def recover_team_queue(reason: str = "dsh_process_restart",
     return {"ok": True, "recovered": recovered, "path": str(path)}
 
 
+def requeue_degraded_team(path: Path = QUEUE, max_retry: int = 2) -> dict:
+    """When DSH recovers, put degraded team tasks back into the queue once."""
+    if not path.is_file():
+        return {"ok": True, "requeued": 0, "skipped": "missing"}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8")) or {}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:200]}
+    rows = data.get("rows") if isinstance(data, dict) else data
+    requeued = 0
+    for row in rows or []:
+        if not isinstance(row, dict):
+            continue
+        if not row.get("degraded_dsh") and not row.get("dsh_retry_pending"):
+            continue
+        if int(row.get("retry_count") or 0) >= int(max_retry):
+            row["dsh_retry_pending"] = False
+            continue
+        row["status"] = "pending"
+        row["error"] = None
+        row["fallback"] = None
+        row["fallback_error"] = None
+        row["answer"] = ""
+        row["retry_count"] = int(row.get("retry_count") or 0) + 1
+        row["requeued_after_dsh_recovery"] = True
+        row["dsh_retry_pending"] = False
+        row["degraded_dsh"] = False
+        row["started_at"] = None
+        row["finished_at"] = None
+        requeued += 1
+    if requeued:
+        _write_json(path, data)
+    return {"ok": True, "requeued": requeued, "path": str(path)}
+
+
 def recover_all(reason: str = "dsh_process_restart") -> dict:
     a = recover_unified_control(reason)
     b = recover_team_queue(reason)

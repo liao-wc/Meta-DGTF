@@ -65,6 +65,18 @@ def main():
                   b.get("recovered") == 1
                   and q["rows"][0]["status"] == "failed"
                   and q["rows"][1]["status"] == "done", b)
+            qp2 = Path(td) / "queue_degraded.json"
+            qp2.write_text(json.dumps({"rows": [
+                {"id": "d1", "status": "done", "degraded_dsh": True,
+                 "dsh_retry_pending": True, "retry_count": 0},
+            ]}, ensure_ascii=False), encoding="utf-8")
+            rq = dr.requeue_degraded_team(path=qp2)
+            q2 = json.loads(qp2.read_text(encoding="utf-8"))
+            check("recovery.requeue",
+                  rq.get("requeued") == 1
+                  and q2["rows"][0]["status"] == "pending"
+                  and q2["rows"][0]["retry_count"] == 1
+                  and q2["rows"][0]["dsh_retry_pending"] is False, rq)
         st = req("/api/super_agent/dsh_recovery")
         check("recovery.endpoint_get", st.get("ok") is True, st)
         rr = req("/api/super_agent/dsh_recovery/recover", method="POST",
