@@ -1,54 +1,54 @@
 {
  "ok": true,
- "version": "2.11.177",
+ "version": "2.11.178",
  "cache_tags": [
-  "2.11.177-team-child-timeout"
+  "2.11.178-full27-pass"
  ],
  "checks": [
   {
    "name": "APP_VERSION 可读",
    "ok": true,
-   "detail": "2.11.177"
+   "detail": "2.11.178"
   },
   {
    "name": "静态查询串同版本",
    "ok": true,
-   "detail": "['2.11.177-team-child-timeout']"
+   "detail": "['2.11.178-full27-pass']"
   },
   {
    "name": "根 README 当前版本",
    "ok": true,
-   "detail": "2.11.177"
+   "detail": "2.11.178"
   },
   {
    "name": "App README 当前版本",
    "ok": true,
-   "detail": "2.11.177"
+   "detail": "2.11.178"
   },
   {
    "name": "PROJECT_LAYOUT 当前版本",
    "ok": true,
-   "detail": "2.11.177"
+   "detail": "2.11.178"
   },
   {
    "name": "发布说明存在",
    "ok": true,
-   "detail": "2.11.177"
+   "detail": "2.11.178"
   },
   {
    "name": "CHANGELOG 含当前 App 版本",
    "ok": true,
-   "detail": "2.11.177"
+   "detail": "2.11.178"
   },
   {
    "name": "NAMING 当前 App 版本",
    "ok": true,
-   "detail": "2.11.177"
+   "detail": "2.11.178"
   },
   {
    "name": "NAMING App 发布标签",
    "ok": true,
-   "detail": "2.11.177"
+   "detail": "2.11.178"
   }
  ]
 }
