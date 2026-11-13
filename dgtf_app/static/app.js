@@ -5592,18 +5592,19 @@ async function startUnifiedSaHome(question) {
   document.body.classList.add("stage-run");
   const rl = document.getElementById("runlog");
   if (rl) rl.classList.remove("hidden");
-  const _oldHome = document.getElementById("sa-home-unified");
-  if (_oldHome) _oldHome.remove();
+  const _turn = "sa" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const _procId = "sa-home-process-" + _turn;
+  const _finalId = "sa-home-final-" + _turn;
   const lane = document.createElement("div");
-  lane.className = "rl-lane rl-boot rl-dsh-live";
-  lane.id = "sa-home-unified";
-  lane.innerHTML = '<div class="sa-dsh-process" id="sa-home-process"></div>'
-    + '<div id="sa-home-final"></div>';
+  lane.className = "rl-lane rl-boot rl-dsh-live sa-home-turn";
+  lane.dataset.turn = _turn;
+  lane.innerHTML = '<div class="sa-dsh-process" id="' + _procId + '"></div>'
+    + '<div id="' + _finalId + '"></div>';
   body.appendChild(lane);
   body.scrollTop = body.scrollHeight;
   const stEl = document.getElementById("sa-home-status");
   const stepEl = document.getElementById("sa-home-steps");
-  const finalEl = document.getElementById("sa-home-final");
+  const finalEl = document.getElementById(_finalId);
   const badge = document.getElementById("rl-badge");
   const _homeQ = document.getElementById("rl-question");
   const _homeMeta = document.getElementById("rl-meta");
@@ -5624,7 +5625,7 @@ async function startUnifiedSaHome(question) {
         if (e.source === "unified" && e.type === "output") return false;
         return true;
       });
-      _saRenderDshStyleTimeline(_evs, "sa-home-process");
+      _saRenderDshStyleTimeline(_evs, _procId);
     } catch (_) {}
   };
   _pollHomeEvents();
@@ -7405,7 +7406,7 @@ async function startRun() {
     /* 发送时才展开统一会话；若之前是 DSH 单会话视图，先清理旧内容。 */
     try {
       const _rb = document.getElementById("runlog-body");
-      if (_rb && !document.getElementById("sa-home-unified")) _rb.innerHTML = "";
+      if (_rb && !_rb.querySelector(".sa-home-turn")) _rb.innerHTML = "";
     } catch (_) {}
     /* 发送即插话：先把用户气泡放进会话，再交给 DSH。 */
     enterDgtfAgentConversation();
@@ -16101,8 +16102,7 @@ function _saRenderDshStyleTimeline(events, targetId) {
       + "</details>");
   });
 
-  box.innerHTML = parts.length ? parts.join("")
-    : '<div class="rl-summary">等待执行过程…</div>';
+  box.innerHTML = parts.length ? parts.join("") : "";
 }
 function _saRenderGroupedTimeline(events, targetId, summaryId) {
   const box = document.getElementById(targetId || "sa-home-process");
