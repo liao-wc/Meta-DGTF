@@ -22,12 +22,29 @@ def req(path, data=None, timeout=60):
         return json.loads(resp.read().decode("utf-8", "replace"))
 
 
+def _drain():
+    for _ in range(15):
+        jobs = (req("/api/agent/local/jobs") or {}).get("jobs") or []
+        if not jobs:
+            return
+        for j in jobs:
+            sid = str(j.get("local_session_id") or "")
+            if sid:
+                try:
+                    req("/api/agent/local/chat/cancel",
+                        {"local_session_id": sid})
+                except Exception:
+                    pass
+        time.sleep(1)
+
+
 def main():
     out = {"ok": False}
+    _drain()
     run = (req("/api/super_agent/unified/run", {
         "task": "请读取 README 并等待取消验收", "mode": "local"}) or {}).get("run") or {}
     rid = str(run.get("id") or "")
-    time.sleep(1)
+    time.sleep(2)
     c1 = req("/api/super_agent/unified/cancel", {"run_id": rid})
     final = {}
     end = time.time() + 30

@@ -22,13 +22,37 @@ def req(path, data=None, timeout=90):
         return json.loads(resp.read().decode("utf-8", "replace"))
 
 
+def _drain():
+    for _ in range(15):
+        jobs = (req("/api/agent/local/jobs") or {}).get("jobs") or []
+        if not jobs:
+            return
+        for j in jobs:
+            sid = str(j.get("local_session_id") or "")
+            if sid:
+                try:
+                    req("/api/agent/local/chat/cancel",
+                        {"local_session_id": sid})
+                except Exception:
+                    pass
+        time.sleep(1)
+
+
 def main():
     out = {"ok": False}
+    _drain()
     run = (req("/api/super_agent/unified/run", {
         "task": "请只回复：重试验收通过", "mode": "local"}) or {}).get("run") or {}
     old_id = str(run.get("id") or "")
     time.sleep(1)
     req("/api/super_agent/unified/cancel", {"run_id": old_id})
+    end0 = time.time() + 20
+    while time.time() < end0:
+        st0 = req("/api/super_agent/unified/status").get("latest") or {}
+        if (str(st0.get("id") or "") == old_id
+                and str(st0.get("status") or "") == "canceled"):
+            break
+        time.sleep(1)
     time.sleep(1)
     rr = req("/api/super_agent/unified/retry", {})
     new_run = (rr.get("run") or {})
