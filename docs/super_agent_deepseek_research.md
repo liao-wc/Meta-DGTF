@@ -367,6 +367,15 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+53. 团队派发去自调用：
+   - 团队派发不再通过 HTTP 自调用 App 的 /api/dsh/current/status
+     和 /api/dsh/app_state（各 10s/15s，DSH 忙时直接超时）；
+   - 改为进程内 _dsh_current_session_id / _app_state_ensure / _dsh_running_ids；
+   - 主视图切换改为 _dsh_pin_set，不再 POST 自调用；
+   - 派发关键阶段补心跳；
+   - 实测任务不再 35s 早期降级，进入真实子会话阶段约195s；
+   - 但 DSH 子会话仍 all_child_sessions_timeout，环境未恢复真实团队结果。
+
 52. 团队队列心跳回收：
    - 派发 worker 在 submitting 行上每10s刷新 heartbeat_at；
    - recover_stale 使用 heartbeat_at 而非仅 started_at 判断年龄；

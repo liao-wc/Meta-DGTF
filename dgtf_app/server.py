@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.140"
+APP_VERSION = "2.11.141"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -13422,11 +13422,15 @@ def _closed_loop_queue_worker_loop():
             children = []
             results = []
             try:
-                orig = str((_dc._get("/api/dsh/current/status", timeout=10) or {}).get("session_id") or "")
-                ast = _dc._get("/api/dsh/app_state", timeout=15) or {}
-                st = ast.get("state") or {}
+                # 避免自调用 App 的 /api/dsh/* 再等 DSH RPC：团队派发在
+                # App 进程内，直接读本地状态，省掉 10s/15s 的自旋超时。
+                orig = str(_dsh_current_session_id() or "")
+                st = _app_state_ensure() or {}
                 main_sid = str(st.get("main_session_id") or "")
-                running = set(str(x) for x in (ast.get("running") or []))
+                try:
+                    running = set(str(x) for x in (_dsh_running_ids() or []))
+                except Exception:
+                    running = set()
                 wanted = req.get("sessions") or ["all"]
                 # 团队派发前先取消旧子会话的残留回合，释放 DSH 并发槽；
                 # 否则复用会话的旧回合会让 /api/dsh/direct 排队超时。
@@ -13480,8 +13484,9 @@ def _closed_loop_queue_worker_loop():
                         _hb_last = _t.time()
                         _closed_loop_queue_heartbeat(req.get("id"))
                     try:
-                        children = _collect_idle(
-                            _dc._get("/api/dsh/app_state", timeout=15) or {})
+                        children = _collect_idle({
+                            "state": _app_state_ensure() or {},
+                            "running": _dsh_running_ids() or []})
                     except Exception:
                         children = []
                 if not children:
@@ -13573,9 +13578,7 @@ def _closed_loop_queue_worker_loop():
                 # 子会话在后台继续并行执行。
                 if main_sid or orig:
                     try:
-                        _dc._post("/api/dsh/app_state/action", {
-                            "action": "select",
-                            "session_id": main_sid or orig}, timeout=20)
+                        _dsh_pin_set(str(main_sid or orig))
                         _CLOSED_LOOP_DISPATCH_ACTIVE = False
                     except Exception:
                         pass
@@ -13639,8 +13642,7 @@ def _closed_loop_queue_worker_loop():
                 _back = main_sid or orig
                 if _back:
                     try:
-                        _dc._post("/api/dsh/app_state/action", {
-                            "action": "select", "session_id": _back}, timeout=20)
+                        _dsh_pin_set(str(_back))
                     except Exception:
                         pass
             _plan_step(3)
