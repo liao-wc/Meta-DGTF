@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.161"
+APP_VERSION = "2.11.162"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -18218,6 +18218,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/agent/auto/jobs":
             return self._json({"jobs": _auto_job_list()})
+        if p == "/api/ping":
+            import time as _t_ping
+            return self._json({"ok": True, "app": {"name": "Meta-DGTF",
+                                                   "version": APP_VERSION},
+                               "ts": _t_ping.time(),
+                               "light": True})
         if p == "/api/health":
             try:
                 return self._json(_app_health_cached())

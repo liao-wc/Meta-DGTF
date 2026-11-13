@@ -53,7 +53,7 @@ def _app_ready(timeout=120):
     while time.time() < end:
         try:
             with urllib.request.urlopen(
-                    "https://127.0.0.1:8765/api/health?t=" + token,
+                    "https://127.0.0.1:8765/api/ping?t=" + token,
                     context=ctx, timeout=5) as resp:
                 data = json.loads(resp.read().decode("utf-8", "replace"))
             if data.get("ok"):
