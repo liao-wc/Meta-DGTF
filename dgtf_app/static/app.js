@@ -2045,6 +2045,78 @@ async function refreshDshHealth(deep) {
   }
 }
 
+async function openRunningUnifiedConversation(run) {
+  if (!run || !run.id) return false;
+  const rid = String(run.id);
+  if (window.__saAutoOpenRunId === rid && document.querySelector(".sa-home-turn")) return true;
+  window.__saAutoOpenRunId = rid;
+  window.__saUnifiedActive = true;
+  try { if (typeof stopSaDshEmbed === "function") stopSaDshEmbed(); } catch (_) {}
+  try { if (typeof stopDshViewPoll === "function") stopDshViewPoll(); } catch (_) {}
+  try { setDgtfAgentMode(true); } catch (_) {}
+  const body = document.getElementById("runlog-body");
+  if (!body) return false;
+  body.innerHTML = "";
+  document.body.classList.remove("stage-empty");
+  document.body.classList.add("stage-run");
+  const rl = document.getElementById("runlog");
+  if (rl) rl.classList.remove("hidden");
+  try { if (run.task) insertSaUserBubble(String(run.task)); } catch (_) {}
+  const turn = "sa" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const procId = "sa-home-process-" + turn;
+  const finalId = "sa-home-final-" + turn;
+  const lane = document.createElement("div");
+  lane.className = "rl-lane rl-boot rl-dsh-live sa-home-turn";
+  lane.dataset.turn = turn;
+  lane.innerHTML = '<div class="sa-dsh-process" id="' + procId + '"></div>'
+    + '<div id="' + finalId + '"></div>';
+  body.appendChild(lane);
+  const finalEl = document.getElementById(finalId);
+  const _q = document.getElementById("rl-question");
+  const _meta = document.getElementById("rl-meta");
+  const badge = document.getElementById("rl-badge");
+  if (_q) _q.textContent = "统一 Super Agent · 所有会话汇聚";
+  if (_meta) _meta.textContent = "统一调度 · running";
+  if (badge) { badge.className = "badge"; badge.textContent = "运行中"; }
+  const startedAt = Number(run.created || (Date.now() / 1000));
+  const types = {thinking: 1, tool: 1, command: 1, result: 1};
+  const srcs = {dsh: 1, dsh_child: 1, local: 1, unified: 1};
+  const poll = async function () {
+    try {
+      const t = await api("/api/super_agent/unified/timeline?live=1&refresh=1");
+      const evs = (t && Array.isArray(t.events) ? t.events : []).filter(function (e) {
+        if (Number(e.ts || 0) < startedAt - 2) return false;
+        if (!types[String(e.type || "")]) return false;
+        if (!srcs[String(e.source || "")]) return false;
+        if (e.source === "unified" && e.type === "output") return false;
+        return true;
+      });
+      _saRenderDshStyleTimeline(evs, procId);
+      const sr = await api("/api/super_agent/unified/status");
+      const cur = (sr && sr.latest) || {};
+      if (String(cur.id || "") === rid) {
+        if (_meta) _meta.textContent = "统一调度 · " + String(cur.status || "running");
+        if (finalEl && cur.final) {
+          finalEl.innerHTML = '<div class="sa-main-reply"><div class="sa-main-body">'
+            + esc(String(cur.final)) + "</div></div>";
+        }
+        if (["done", "error", "timeout", "interrupted", "canceled"].indexOf(String(cur.status || "")) >= 0) {
+          if (badge) {
+            const ok = String(cur.status || "") === "done";
+            badge.className = "badge " + (ok ? "done" : "bad");
+            badge.textContent = ok ? "完成" : "失败";
+          }
+          clearInterval(timer);
+        }
+      }
+    } catch (_) {}
+  };
+  poll();
+  var timer = setInterval(poll, 1500);
+  body.scrollTop = body.scrollHeight;
+  return true;
+}
+
 async function autoEnterRunningConversation() {
   try {
     if (window.__saAutoRunningBusy) return false;
@@ -2057,6 +2129,11 @@ async function autoEnterRunningConversation() {
     if (q && String(q.value || '').trim()) return false;
     window.__saAutoRunningBusy = true;
     try {
+      const us = await api('/api/super_agent/unified/status').catch(function () { return null; });
+      const latest = (us && us.latest) || null;
+      if (latest && ["running", "queued"].indexOf(String(latest.status || "")) >= 0) {
+        if (await openRunningUnifiedConversation(latest)) return true;
+      }
       const sr = await api('/api/super_agent/sessions');
       const running = ((sr && sr.sessions) || []).filter(function (x) {
         return x && String(x.kind || '') === 'dsh' && x.running;
