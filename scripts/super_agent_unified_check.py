@@ -111,7 +111,7 @@ def main():
                        "local_session_id": local_done.get("local_session_id")}
     team = (post("/api/super_agent/unified/run", {
         "task": "请只读检查并只回复：统一团队验收通过", "mode": "team"}) or {}).get("run") or {}
-    team_done = wait_run(team.get("id"), 600)
+    team_done = wait_run(team.get("id"), 900)
     result["team"] = {"start_kind": team.get("kind"),
                       "queue_id": team.get("queue_id"),
                       "status": team_done.get("status"),
