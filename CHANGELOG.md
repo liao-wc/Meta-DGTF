@@ -1,3 +1,13 @@
+【App 2.11.77（2026-11-13，PATCH · Ticket持久化与Outbox投递确认）】· 引擎 V2.4.1
+【主题】Ticket 仅存在 run 字段、结果投递无持久记录。
+【修改】
+  - total_store 新增 tickets/outbox 表；
+  - 统一控制写入同步 ticket，终态写 outbox；
+  - status 返回终态时标记 outbox sent；
+  - 新增 tickets/outbox 接口；
+  - 验收脚本覆盖持久化与投递。
+【验证】runtime check 全 PASS；tickets=1，outbox_pending=0，outbox.status=sent。
+
 【App 2.11.76（2026-11-13，PATCH · 基于DeepSeek Super-agent增强可靠性）】· 引擎 V2.4.1
 【主题】检索DeepSeek开源Super-agent并完善App执行可靠性。
 【调研】dsh-superagent docs 000/002/003/007；结论见 docs/super_agent_deepseek_research.md。

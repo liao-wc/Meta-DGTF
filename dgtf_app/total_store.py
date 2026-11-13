@@ -42,6 +42,17 @@ def _db():
     conn.execute("CREATE TABLE IF NOT EXISTS app_records ("
                  "key TEXT PRIMARY KEY, updated_at REAL, data TEXT NOT NULL, "
                  "synced_at REAL NOT NULL)")
+    conn.execute("CREATE TABLE IF NOT EXISTS tickets ("
+                 "ticket_id TEXT PRIMARY KEY, task TEXT, mode TEXT, kind TEXT, "
+                 "status TEXT, stage TEXT, attempt INTEGER, max_attempts INTEGER, "
+                 "owner TEXT, local_session_id TEXT, dsh_session_id TEXT, "
+                 "created REAL, updated REAL, final TEXT, last_error TEXT, "
+                 "data TEXT NOT NULL)")
+    conn.execute("CREATE TABLE IF NOT EXISTS outbox ("
+                 "id INTEGER PRIMARY KEY AUTOINCREMENT, ticket_id TEXT, "
+                 "kind TEXT, payload TEXT NOT NULL, status TEXT NOT NULL, "
+                 "attempts INTEGER NOT NULL DEFAULT 0, created REAL, "
+                 "updated REAL, next_at REAL, dedupe_key TEXT UNIQUE)")
     conn.commit()
     return conn
 
@@ -130,6 +141,133 @@ def _sync_app(conn, now):
     return count
 
 
+def ticket_upsert(run: dict) -> bool:
+    """Persist/update one unified run as a durable ticket."""
+    if not isinstance(run, dict) or not run.get("id"):
+        return False
+    now = time.time()
+    try:
+        conn = _db()
+        conn.execute(
+            "INSERT OR REPLACE INTO tickets("
+            "ticket_id, task, mode, kind, status, stage, attempt, max_attempts, "
+            "owner, local_session_id, dsh_session_id, created, updated, final, "
+            "last_error, data) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (str(run.get("id") or ""), str(run.get("task") or ""),
+             str(run.get("mode") or ""), str(run.get("kind") or ""),
+             str(run.get("status") or ""),
+             str(run.get("ticket_stage") or run.get("status") or ""),
+             int(run.get("attempt") or 1),
+             int(run.get("max_attempts") or 2),
+             str(run.get("owner") or "router"),
+             str(run.get("local_session_id") or ""),
+             str(run.get("dsh_session_id") or ""),
+             float(run.get("created") or now), now,
+             str(run.get("final") or ""),
+             str(run.get("last_error") or ""),
+             json.dumps(run, ensure_ascii=False)))
+        conn.commit()
+        conn.close()
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def ticket_get(ticket_id: str) -> dict:
+    conn = _db()
+    try:
+        row = conn.execute(
+            "SELECT ticket_id, task, mode, kind, status, stage, attempt, "
+            "max_attempts, owner, local_session_id, dsh_session_id, created, "
+            "updated, final, last_error FROM tickets WHERE ticket_id=?",
+            (str(ticket_id or ""),)).fetchone()
+        if not row:
+            return {}
+        keys = ("ticket_id", "task", "mode", "kind", "status", "stage",
+                "attempt", "max_attempts", "owner", "local_session_id",
+                "dsh_session_id", "created", "updated", "final", "last_error")
+        return dict(zip(keys, row))
+    finally:
+        conn.close()
+
+
+def tickets_list(limit: int = 20) -> list:
+    limit = max(1, min(200, int(limit or 20)))
+    conn = _db()
+    try:
+        rows = conn.execute(
+            "SELECT ticket_id, task, mode, kind, status, stage, attempt, "
+            "max_attempts, owner, local_session_id, dsh_session_id, created, "
+            "updated, final, last_error FROM tickets "
+            "ORDER BY updated DESC LIMIT ?", (limit,)).fetchall()
+        keys = ("ticket_id", "task", "mode", "kind", "status", "stage",
+                "attempt", "max_attempts", "owner", "local_session_id",
+                "dsh_session_id", "created", "updated", "final", "last_error")
+        return [dict(zip(keys, r)) for r in rows]
+    finally:
+        conn.close()
+
+
+def outbox_enqueue(ticket_id: str, kind: str, payload: dict,
+                   dedupe_key: str = "") -> bool:
+    """Enqueue one durable delivery/effect record (at-least-once index)."""
+    ticket_id = str(ticket_id or "")
+    kind = str(kind or "result")
+    if not ticket_id:
+        return False
+    key = dedupe_key or (ticket_id + ":" + kind)
+    now = time.time()
+    try:
+        conn = _db()
+        conn.execute(
+            "INSERT OR IGNORE INTO outbox("
+            "ticket_id, kind, payload, status, attempts, created, updated, "
+            "next_at, dedupe_key) VALUES(?,?,?,?,?,?,?,?,?)",
+            (ticket_id, kind, json.dumps(payload or {}, ensure_ascii=False),
+             "pending", 0, now, now, now, key))
+        conn.commit()
+        conn.close()
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def outbox_list(limit: int = 50) -> list:
+    limit = max(1, min(200, int(limit or 50)))
+    conn = _db()
+    try:
+        rows = conn.execute(
+            "SELECT id, ticket_id, kind, payload, status, attempts, created, "
+            "updated, next_at, dedupe_key FROM outbox "
+            "ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
+        keys = ("id", "ticket_id", "kind", "payload", "status", "attempts",
+                "created", "updated", "next_at", "dedupe_key")
+        out = []
+        for r in rows:
+            d = dict(zip(keys, r))
+            try:
+                d["payload"] = json.loads(d.get("payload") or "{}")
+            except Exception:  # noqa: BLE001
+                pass
+            out.append(d)
+        return out
+    finally:
+        conn.close()
+
+
+def outbox_mark_sent(ticket_id: str, kind: str = "result") -> int:
+    conn = _db()
+    try:
+        cur = conn.execute(
+            "UPDATE outbox SET status='sent', updated=?, attempts=attempts+1 "
+            "WHERE ticket_id=? AND kind=? AND status='pending'",
+            (time.time(), str(ticket_id or ""), str(kind or "result")))
+        conn.commit()
+        return int(cur.rowcount or 0)
+    finally:
+        conn.close()
+
+
 def sync_all(force: bool = False) -> dict:
     """同步三个来源到总存储；默认 120 秒内复用上次结果。"""
     global _LAST_SYNC
@@ -173,15 +311,22 @@ def status(auto: bool = True) -> dict:
                     _SYNCING = False
             threading.Thread(target=_run, daemon=True).start()
     conn = None
-    counts = {"sa_sessions": 0, "dsh_conversations": 0, "app_records": 0}
+    counts = {"sa_sessions": 0, "dsh_conversations": 0, "app_records": 0,
+              "tickets": 0, "outbox_pending": 0}
     try:
         conn = _db()
-        for table in counts:
+        for table in ("sa_sessions", "dsh_conversations", "app_records",
+                      "tickets"):
             try:
                 counts[table] = int(conn.execute(
                     "SELECT COUNT(*) FROM " + table).fetchone()[0])
             except Exception:  # noqa: BLE001
                 pass
+        try:
+            counts["outbox_pending"] = int(conn.execute(
+                "SELECT COUNT(*) FROM outbox WHERE status='pending'").fetchone()[0])
+        except Exception:  # noqa: BLE001
+            pass
         row = conn.execute(
             "SELECT v FROM meta WHERE k='last_sync'").fetchone()
         last = float(row[0]) if row else 0.0

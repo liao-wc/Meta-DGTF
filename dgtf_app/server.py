@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.76"
+APP_VERSION = "2.11.77"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -4635,6 +4635,26 @@ def _unified_control_save(data):
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(_json.dumps(data, ensure_ascii=False, indent=1),
                      encoding="utf-8")
+        _total_store_sync_run(latest)
+    except Exception:
+        pass
+
+
+def _total_store_sync_run(run):
+    """Mirror a unified run into the durable ticket/outbox tables."""
+    if not isinstance(run, dict) or not run.get("id"):
+        return
+    try:
+        from dgtf_app import total_store as _ts
+        _ts.ticket_upsert(run)
+        if str(run.get("status") or "") in (
+                "done", "error", "timeout", "interrupted", "canceled"):
+            _ts.outbox_enqueue(
+                str(run.get("id") or ""), "result",
+                {"ticket_id": str(run.get("id") or ""),
+                 "status": str(run.get("status") or ""),
+                 "final": str(run.get("final") or ""),
+                 "kind": str(run.get("kind") or "")})
     except Exception:
         pass
 
@@ -15801,6 +15821,30 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_status:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_status)}, 500)
+        if p == "/api/super_agent/tickets":
+            try:
+                from dgtf_app import total_store as _ts
+                try:
+                    _lim = int((q.get("limit") or ["20"])[0] or 20)
+                except (TypeError, ValueError):
+                    _lim = 20
+                return self._json({"ok": True,
+                                   "tickets": _ts.tickets_list(_lim)})
+            except Exception as _exc_tk:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_tk)}, 500)
+        if p == "/api/super_agent/outbox":
+            try:
+                from dgtf_app import total_store as _ts
+                try:
+                    _lim2 = int((q.get("limit") or ["50"])[0] or 50)
+                except (TypeError, ValueError):
+                    _lim2 = 50
+                return self._json({"ok": True,
+                                   "outbox": _ts.outbox_list(_lim2)})
+            except Exception as _exc_ob:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_ob)}, 500)
         if p == "/api/super_agent/health":
             try:
                 _super_agent_watchdog_ensure()
@@ -15869,7 +15913,16 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/super_agent/unified/status":
             try:
                 _super_agent_watchdog_ensure()
-                return self._json(_super_agent_unified_status())
+                _out = _super_agent_unified_status()
+                try:
+                    _lt = _out.get("latest") or {}
+                    if str(_lt.get("status") or "") in (
+                            "done", "error", "timeout", "interrupted", "canceled"):
+                        from dgtf_app import total_store as _ts
+                        _ts.outbox_mark_sent(str(_lt.get("id") or ""), "result")
+                except Exception:
+                    pass
+                return self._json(_out)
             except Exception as _exc_uc:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_uc)}, 500)

@@ -53,10 +53,26 @@ def main():
     check("quick_answer.ticket", r.get("attempt") == 1 and bool(r.get("ticket_stage")),
           {k: r.get(k) for k in ("attempt", "max_attempts", "ticket_stage", "owner")})
 
+    try:
+        req("/api/super_agent/unified/status")
+    except Exception:
+        pass
+    tickets = req("/api/super_agent/tickets?limit=10")
+    rows = tickets.get("tickets") or []
+    hit = next((x for x in rows if str(x.get("ticket_id") or "") == str(r.get("id") or "")), None)
+    check("tickets.persisted", tickets.get("ok") and hit is not None,
+          {k: (hit or {}).get(k) for k in ("ticket_id", "status", "stage", "attempt")})
+    outbox = req("/api/super_agent/outbox?limit=20")
+    obs = outbox.get("outbox") or []
+    ob = next((x for x in obs if str(x.get("ticket_id") or "") == str(r.get("id") or "")), None)
+    check("outbox.result", outbox.get("ok") and ob is not None
+          and str(ob.get("status") or "") == "sent",
+          {k: (ob or {}).get(k) for k in ("ticket_id", "kind", "status")})
     store = req("/api/total_store/status")
     counts = store.get("counts") or {}
     check("total_store.counts", store.get("ok") and counts.get("sa_sessions", 0) > 0
-          and counts.get("dsh_conversations", 0) > 0, counts)
+          and counts.get("dsh_conversations", 0) > 0
+          and counts.get("tickets", 0) > 0, counts)
 
     out["ok"] = all(c["ok"] for c in out["checks"])
     print(json.dumps(out, ensure_ascii=False, indent=2))
