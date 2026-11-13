@@ -1,3 +1,12 @@
+【App 2.11.116（2026-11-13，PATCH · 本地历史写锁与状态隔离补强）】· 引擎 V2.4.1
+【主题】并发本地 worker 共享历史，read-modify-write 可能互相覆盖；_entry_match定义顺序错误。
+【修改】
+  - 新增_LOCAL_HISTORY_LOCK串行历史更新；
+  - 覆盖queued/running等待/进度/终态/追加；
+  - 修复_entry_match定义前调用；
+  - 保留job_key队列、run_id状态、latest较新规则、槽自愈、token持久化。
+【验证】local双任务PASS；第一任务37.8s done；run_status_isolated/ticket_isolation PASS。
+
 【App 2.11.115（2026-11-13，PATCH · 本地任务按Ticket隔离队列与latest）】· 引擎 V2.4.1
 【主题】并发本地任务共用单一队列/latest，互相覆盖、排队卡死。
 【修改】

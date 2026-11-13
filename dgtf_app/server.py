@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.115"
+APP_VERSION = "2.11.116"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -4141,6 +4141,7 @@ except Exception:
 _LOCAL_CHAT_SLOTS = __import__("threading").BoundedSemaphore(_LOCAL_CHAT_MAX_CONCURRENT)
 _LOCAL_CHAT_JOB_LOCAL = {}
 _LOCAL_CHAT_JOB_DSH = {}
+_LOCAL_HISTORY_LOCK = __import__("threading").RLock()
 try:
     _LOCAL_CHAT_MAX_WALL_SECONDS = max(
         60.0, float(os.getenv("DGTF_LOCAL_MAX_WALL_SECONDS", "1800")))
@@ -4237,6 +4238,44 @@ def _ticket_lease_reaper_loop():
         except Exception:  # noqa: BLE001
             pass
         _t.sleep(30)
+def _local_history_update(local_sid, matcher=None, mutator=None,
+                           append=None):
+    """Serialize read-modify-write on a local session history."""
+    from agent_console import load_session as _load_h
+    from agent_console import save_session as _save_h
+    with _LOCAL_HISTORY_LOCK:
+        try:
+            hist = _load_h(str(local_sid))
+        except Exception:
+            hist = []
+        changed = False
+        target = None
+        for entry in reversed(hist):
+            if not isinstance(entry, dict):
+                continue
+            try:
+                if matcher is None or matcher(entry):
+                    target = entry
+                    break
+            except Exception:
+                continue
+        if target is not None and mutator is not None:
+            try:
+                mutator(target)
+                changed = True
+            except Exception:
+                pass
+        elif append is not None:
+            hist.append(append)
+            changed = True
+        if changed:
+            try:
+                _save_h(str(local_sid), hist)
+            except Exception:
+                pass
+        return target
+
+
 def _local_chat_chain_or_remove(job_key):
     nxt = None
     with _LOCAL_CHAT_JOBS_LOCK:
@@ -4304,16 +4343,18 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
     from agent_console import save_session as _save_local
     from dgtf_app import session_bridge as _bridge
     try:
-        _start_hist = _load_local(local_sid)
-        for _e in reversed(_start_hist):
-            if (str(_e.get("status") or "") == "queued"
-                    and _entry_match(_e)):
-                _e["status"] = "running"
-                _e["ts"] = _time.time()
-                if ticket_id:
-                    _e["ticket_id"] = ticket_id
-                _save_local(local_sid, _start_hist)
-                break
+        def _start_mut(_e):
+            _e["status"] = "running"
+            _e["ts"] = _time.time()
+            if ticket_id:
+                _e["ticket_id"] = ticket_id
+        _local_history_update(
+            local_sid,
+            matcher=lambda e: (str(e.get("status") or "") == "queued"
+                               and ((str(e.get("ticket_id") or "") == ticket_id)
+                                    if ticket_id else
+                                    (str(e.get("task") or "") == text))),
+            mutator=_start_mut)
     except Exception:
         pass
     final = ""
@@ -4337,13 +4378,12 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
         slot_acquired = _LOCAL_CHAT_SLOTS.acquire(blocking=False)
         if not slot_acquired:
             try:
-                _wait_hist = _load_local(local_sid)
-                for _we in reversed(_wait_hist):
-                    if (str(_we.get("status") or "") == "running"
-                            and _entry_match(_we)):
-                        _we["progress"] = {"waiting_slot": True, "messages": 0}
-                        _save_local(local_sid, _wait_hist)
-                        break
+                _local_history_update(
+                    local_sid,
+                    matcher=lambda e: (str(e.get("status") or "") == "running"
+                                       and _entry_match(e)),
+                    mutator=lambda e: e.update(
+                        {"progress": {"waiting_slot": True, "messages": 0}}))
             except Exception:
                 pass
             _wait_end = _time.time() + 60
@@ -4398,16 +4438,14 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
                         last = seq
                         final = str(m.get("text") or "").strip()
             try:
-                _hist = _load_local(local_sid)
-                for _e in reversed(_hist):
-                    if (str(_e.get("status") or "") == "running"
-                            and _entry_match(_e)):
-                        _e["progress"] = {
-                            "elapsed_s": round(_time.time() - started, 1),
-                            "messages": len(msg.get("messages") or []),
-                            "running": bool(msg.get("running"))}
-                        _save_local(local_sid, _hist)
-                        break
+                _local_history_update(
+                    local_sid,
+                    matcher=lambda e: (str(e.get("status") or "") == "running"
+                                       and _entry_match(e)),
+                    mutator=lambda e: e.update({"progress": {
+                        "elapsed_s": round(_time.time() - started, 1),
+                        "messages": len(msg.get("messages") or []),
+                        "running": bool(msg.get("running"))}}))
             except Exception:
                 pass
             if final and not bool(msg.get("running")):
@@ -4434,25 +4472,20 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
         status = "error"
         final = "DSH 执行失败：" + str(exc)[:300]
     try:
-        hist = _load_local(local_sid)
-        target = None
-        for entry in reversed(hist):
-            if (str(entry.get("status") or "") == "running"
-                    and _entry_match(entry)):
-                target = entry
-                break
-        if target is not None:
-            target.update({"final": final, "ts": _time.time(),
-                           "executor": "dsh", "dsh_session_id": dsh_sid,
-                           "steps": steps, "status": status})
-            target.pop("progress", None)
-        else:
-            hist.append({"task": text, "final": final, "ts": _time.time(),
-                         "session_id": local_sid, "executor": "dsh",
-                         "dsh_session_id": dsh_sid, "steps": steps,
-                         "ticket_id": ticket_id,
-                         "status": status})
-        _save_local(local_sid, hist)
+        def _final_mut(_e):
+            _e.update({"final": final, "ts": _time.time(),
+                       "executor": "dsh", "dsh_session_id": dsh_sid,
+                       "steps": steps, "status": status})
+            _e.pop("progress", None)
+        _local_history_update(
+            local_sid,
+            matcher=lambda e: (str(e.get("status") or "") == "running"
+                               and _entry_match(e)),
+            mutator=_final_mut,
+            append={"task": text, "final": final, "ts": _time.time(),
+                    "session_id": local_sid, "executor": "dsh",
+                    "dsh_session_id": dsh_sid, "steps": steps,
+                    "ticket_id": ticket_id, "status": status})
         _bridge.update_seq(local_sid, last)
     except Exception:
         pass
@@ -4520,15 +4553,14 @@ def _agent_local_chat_async(payload: dict) -> dict:
             _LOCAL_CHAT_TICKETS[_job_key] = _ticket_id
     if _queued_pos:
         try:
-            _h = _load_local(local_sid)
-            _h.append({"task": text, "final": "", "ts": _time.time(),
-                       "session_id": local_sid, "executor": "dsh",
-                       "dsh_session_id": dsh_sid, "steps": [],
-                       "ticket_id": _ticket_id,
-                       "isolation": _isolation,
-                       "status": "queued", "queue_position": _queued_pos,
-                       "priority": _priority})
-            _save_local(local_sid, _h)
+            _local_history_update(local_sid, append={
+                "task": text, "final": "", "ts": _time.time(),
+                "session_id": local_sid, "executor": "dsh",
+                "dsh_session_id": dsh_sid, "steps": [],
+                "ticket_id": _ticket_id,
+                "isolation": _isolation,
+                "status": "queued", "queue_position": _queued_pos,
+                "priority": _priority})
         except Exception:
             pass
         return {"ok": True, "pending": True, "queued": True,
@@ -4537,14 +4569,13 @@ def _agent_local_chat_async(payload: dict) -> dict:
                 "position": _queued_pos}
     _local_chat_jobs_save()
     try:
-        hist = _load_local(local_sid)
-        hist.append({"task": text, "final": "", "ts": _time.time(),
-                     "session_id": local_sid, "executor": "dsh",
-                     "dsh_session_id": dsh_sid, "steps": [],
-                     "ticket_id": _ticket_id,
-                     "isolation": _isolation,
-                     "status": "running"})
-        _save_local(local_sid, hist)
+        _local_history_update(local_sid, append={
+            "task": text, "final": "", "ts": _time.time(),
+            "session_id": local_sid, "executor": "dsh",
+            "dsh_session_id": dsh_sid, "steps": [],
+            "ticket_id": _ticket_id,
+            "isolation": _isolation,
+            "status": "running"})
         __import__("threading").Thread(
             target=_agent_local_chat_async_worker,
             args=(local_sid, dsh_sid, text, _ticket_id, _isolation,

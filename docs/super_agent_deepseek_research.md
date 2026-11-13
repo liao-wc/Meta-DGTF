@@ -344,6 +344,21 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
      - super_agent_team_check.py PASS；
    - 全量 13/13 PASS。
 
+33. 本地执行按 Ticket 隔离队列与 latest：
+   - _agent_local_chat_async 新增 job_key，每个 Ticket 使用独立：
+     sa-job-<ticket> 队列 / 活跃标记 / 取消映射；
+   - 不再共用 super-agent-main 的单一本地队列；
+   - 状态接口支持 run_id 精确查询：
+     GET /api/super_agent/unified/status?run_id=...
+   - _unified_control_save 只允许较新任务覆盖 latest；
+     旧任务完成时保留原 latest，同时写入 runs 历史；
+   - 取消按 job_key 查找并取消对应 DSH 会话；
+   - 验收 local_run 已通过：
+     第一任务 62.9s，第二任务独立完成，
+     run_status_isolated=true，ticket_isolation=true；
+   - 全量 13 套在并发重启下为 12/13，缺失项为团队连接被重启打断；
+     团队单独复测 PASS（children_done=3）。
+
 32. 访问口令持久化与验收稳定性：
    - 服务启动随机口令写入 dgtf_memory/.access_token；
    - 重启后 GUI/脚本可继续访问，修复 401；
