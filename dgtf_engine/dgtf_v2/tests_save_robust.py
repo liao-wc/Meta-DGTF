@@ -36,6 +36,14 @@ import sys
 import tempfile
 from pathlib import Path
 
+# Windows 控制台默认 GBK：本测试打印 ✓/✗，必须先切 UTF-8，否则 UnicodeEncodeError
+# 会让测试在输出阶段失败（实测 run_v2_tests 78/79 唯一失败项）。
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:  # noqa: BLE001
+        pass
+
 V2 = Path(__file__).resolve().parent
 ROOT = V2.parent.parent
 ENG = V2 / "engine"
@@ -125,7 +133,11 @@ def _run_save(result: dict) -> tuple[bool, list[Path], str, str]:
         except Exception as e:  # noqa: BLE001
             print(f"      save_result 抛错：{type(e).__name__}: {e}")
             return False, [], "", ""
-        files = [Path(x) for x in glob.glob(os.path.join(td, "*"))]
+        # ★ 新落盘走「staging 先写、审计通过再发布」：审计不过时文件留在
+        #   <save_dir>/_staging/<id>/ 并带 BLOCKED.json。判据应按**递归**收集产物，
+        #   否则会把「被审计闸拦下但已持久化」误判成「没落盘」（B2 假红根因）。
+        files = [Path(x) for x in glob.glob(os.path.join(td, "**", "*"), recursive=True)
+                 if Path(x).is_file()]
         for f in files:
             if f.suffix == ".md":
                 try:
