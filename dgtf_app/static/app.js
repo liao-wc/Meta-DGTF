@@ -5598,7 +5598,7 @@ async function startUnifiedSaHome(question) {
   lane.className = "rl-lane rl-boot rl-dsh-live";
   lane.id = "sa-home-unified";
   lane.innerHTML = '<div class="sa-dsh-process" id="sa-home-process"></div>'
-    + '<div class="sa-home-result-label">输出结果</div>'
+    + '<div class="sa-home-result-label hidden" id="sa-home-result-label">输出结果</div>'
     + '<div id="sa-home-final"></div>';
   body.appendChild(lane);
   body.scrollTop = body.scrollHeight;
@@ -5657,6 +5657,8 @@ async function startUnifiedSaHome(question) {
     if (finalEl && run.final) {
       finalEl.innerHTML = '<div class="sa-main-reply"><div class="sa-main-body">'
         + esc(String(run.final)) + "</div></div>";
+      const _rl = document.getElementById("sa-home-result-label");
+      if (_rl) _rl.classList.remove("hidden");
     }
   };
   try {
@@ -5700,6 +5702,8 @@ async function startUnifiedSaHome(question) {
       if (finalEl && !latest.final) {
         finalEl.innerHTML = '<div class="rl-line"><span class="rl-txt">任务未完成：'
           + esc(String(latest.error || latest.status || "")) + "</span></div>";
+        const _rl2 = document.getElementById("sa-home-result-label");
+        if (_rl2) _rl2.classList.remove("hidden");
       }
     }
   } catch (e) {
@@ -16044,16 +16048,16 @@ function _saRenderDshStyleTimeline(events, targetId) {
   const cats = [
     {key: "thinking", title: "思考过程", sub: "DSH 折叠卡"},
     {key: "tool", title: "工具调用", sub: "DSH 工具折叠卡"},
-    {key: "command", title: "命令", sub: "DSH 工具卡"},
-    {key: "result", title: "工具结果", sub: "DSH 结果折叠卡"}
+    {key: "command", title: "命令", sub: "DSH 工具卡"}
   ];
-  const buckets = {thinking: [], tool: [], command: [], result: []};
+  const buckets = {thinking: [], tool: [], command: []};
   const others = [];
   all.forEach(function (e, i) {
     const typ = String(e.type || "");
     if (typ === "task") return;
     if (typ === "output" && e.source === "unified") return;
-    if (buckets[typ]) buckets[typ].push(e);
+    if (typ === "result") buckets.tool.push(e);
+    else if (buckets[typ]) buckets[typ].push(e);
     else others.push(e);
   });
   const _meta = function (e) {
