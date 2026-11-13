@@ -38,6 +38,7 @@ SCRIPTS = [
     ("feishu_outbound", "super_agent_feishu_outbound_check.py", 240),
     ("outbox_credentials", "super_agent_outbox_credentials_check.py", 120),
     ("experience", "super_agent_experience_check.py", 120),
+    ("outbox_configure", "super_agent_outbox_configure_check.py", 120),
 ]
 
 

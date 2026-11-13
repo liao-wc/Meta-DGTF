@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.177"
+APP_VERSION = "2.11.179"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -7457,6 +7457,9 @@ def _outbox_ensure():
 
 
 def _outbox_channels_path():
+    _override = str(__import__("os").getenv("DGTF_OUTBOX_CHANNELS_PATH") or "")
+    if _override:
+        return Path(_override)
     return (Path(__file__).resolve().parent.parent
             / "dgtf_memory" / "agent_console" / "outbox_channels.json")
 
@@ -7536,6 +7539,63 @@ def _outbox_credentials_state() -> dict:
             "channels": rows,
             "note": "configure external credentials via outbox_channels.json "
                     "token_env / webhook_env, never commit secrets"}
+
+
+
+def _outbox_channels_configure(payload: dict) -> dict:
+    """Configure an external channel by env reference; raw secrets rejected."""
+    import json as _json_c
+    payload = dict(payload or {})
+    if any(k in payload for k in ("token", "webhook_url", "secret", "password")):
+        return {"ok": False, "error": "secrets_not_accepted",
+                "detail": "使用 token_env / webhook_env 引用环境变量，"
+                          "不要把密钥写进请求或配置文件"}
+    ch = str(payload.get("channel") or payload.get("type") or "").strip().lower()
+    if ch not in ("github", "feishu"):
+        return {"ok": False, "error": "unsupported_channel"}
+    p = _outbox_channels_path()
+    data = {}
+    try:
+        if p.is_file():
+            data = _json_c.loads(p.read_text(encoding="utf-8")) or {}
+    except Exception:
+        data = {}
+    chans = list(data.get("channels") or [])
+    if not any(str((c or {}).get("type") or "") == "file" for c in chans):
+        chans.insert(0, {"name": "file", "type": "file", "enabled": True,
+                         "path": "dgtf_memory/agent_console/outbox_delivery.jsonl"})
+    rec = {"name": ch, "type": ch, "enabled": bool(payload.get("enabled", True))}
+    if ch == "github":
+        repo = str(payload.get("repo") or "").strip()
+        token_env = str(payload.get("token_env") or "GITHUB_TOKEN").strip()
+        if "/" not in repo:
+            return {"ok": False, "error": "repo_required"}
+        if not token_env.replace("_", "").isalnum():
+            return {"ok": False, "error": "invalid_token_env"}
+        rec.update({"repo": repo, "token_env": token_env,
+                    "api_base": str(payload.get("api_base")
+                                    or "https://api.github.com")})
+    else:
+        webhook_env = str(payload.get("webhook_env") or "FEISHU_WEBHOOK_URL").strip()
+        if not webhook_env.replace("_", "").isalnum():
+            return {"ok": False, "error": "invalid_webhook_env"}
+        rec.update({"webhook_env": webhook_env})
+    chans = [c for c in chans if str((c or {}).get("type") or "") != ch]
+    chans.append(rec)
+    out = {"channels": chans}
+    if bool(payload.get("dry_run")):
+        return {"ok": True, "dry_run": True, "config": str(p),
+                "channels": _outbox_credentials_state()["channels"] + [rec]}
+    try:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        tmp = p.with_suffix(p.suffix + ".tmp")
+        tmp.write_text(_json_c.dumps(out, ensure_ascii=False, indent=1),
+                       encoding="utf-8")
+        __import__("os").replace(tmp, p)
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)[:200]}
+    return {"ok": True, "config": str(p),
+            "credentials": _outbox_credentials_state()}
 
 
 def _outbox_preflight() -> dict:
@@ -19379,6 +19439,13 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_oc:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_oc)}, 500)
+        if p == "/api/super_agent/outbox/credentials/configure":
+            try:
+                return self._json(_outbox_channels_configure(
+                    self._read_json() or {}))
+            except Exception as _exc_occ:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_occ)}, 500)
         if p == "/api/super_agent/outbox/channels":
             try:
                 return self._json(_outbox_channels_state())
@@ -20492,6 +20559,16 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_oc:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_oc)}, 500)
+        if p == "/api/super_agent/outbox/credentials/configure":
+            if not self._guard(mutate=True):
+                return
+            try:
+                self._post_body_read = False
+                return self._json(_outbox_channels_configure(
+                    self._read_json() or {}))
+            except Exception as _exc_occ:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_occ)}, 500)
         if p == "/api/super_agent/dsh_jobs/kill":
             if not self._guard(mutate=True):
                 return

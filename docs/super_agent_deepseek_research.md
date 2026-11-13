@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+91. 外部通道安全配置端点：
+   - POST /api/super_agent/outbox/credentials/configure；
+   - 只接受 token_env / webhook_env 引用，拒绝 inline token；
+   - 支持 dry_run，不写配置；
+   - 要求 github repo / 合法 env 名；
+   - 新增 outbox_configure 验收（5项全PASS），门禁扩为28套。
+
 90. 全量 27 套 27/27 PASS（2.11.177）：
    - 全部门禁通过，team_aggregation 389.1s、children_done=3；
    - 新增 outbox_credentials / experience 均 PASS；
