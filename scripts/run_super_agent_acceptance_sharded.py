@@ -72,6 +72,8 @@ def main():
     ap.add_argument("--only", default="")
     ap.add_argument("--resume", default="")
     ap.add_argument("--out", default=str(OUT_DIR / "super_agent_acceptance_sharded_latest.json"))
+    ap.add_argument("--budget-min", type=float, default=15.0,
+                    help="等待锁空闲并重试 deferred 套件的总预算（分钟）")
     args = ap.parse_args()
     names = _suite_names()
     if args.only.strip():
@@ -82,12 +84,24 @@ def main():
     else:
         shard_dir = ROOT / "runs" / "super_agent_acceptance_shards" / time.strftime("%Y%m%d_%H%M%S")
     shard_dir.mkdir(parents=True, exist_ok=True)
-    rows = []
-    for name in names:
-        row = _run_one(name, shard_dir)
-        rows.append(row)
-        print(("[PASS] " if row.get("ok") else "[FAIL] ") + name,
-              "rc=" + str(row.get("returncode")), flush=True)
+    rows_by = {}
+    pending = list(names)
+    deadline = time.time() + float(args.budget_min) * 60.0
+    round_no = 0
+    while pending and time.time() < deadline:
+        round_no += 1
+        for name in list(pending):
+            row = _run_one(name, shard_dir)
+            rows_by[name] = row
+            print(("[PASS] " if row.get("ok") else "[FAIL] ") + name,
+                  "rc=" + str(row.get("returncode")),
+                  ("deferred" if row.get("deferred") else ""), flush=True)
+            if not row.get("deferred"):
+                pending.remove(name)
+        if pending:
+            time.sleep(30)
+    rows = [rows_by.get(n, {"suite": n, "ok": False, "deferred": True,
+                            "error": "not_run"}) for n in names]
     passed = sum(1 for r in rows if r.get("ok"))
     deferred = [r["suite"] for r in rows if r.get("deferred")]
     doc = {"ok": bool(rows) and passed == len(rows),

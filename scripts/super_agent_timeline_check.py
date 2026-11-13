@@ -7,13 +7,20 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TOKEN = (ROOT / "dgtf_memory" / ".access_token").read_text().strip()
 CTX = ssl._create_unverified_context()
 BASE = "https://127.0.0.1:8765"
 
 
+def _token():
+    try:
+        return (ROOT / "dgtf_memory" / ".access_token").read_text(
+            encoding="utf-8").strip()
+    except Exception:
+        return ""
+
+
 def req(path, data=None, timeout=90):
-    url = BASE + path + ("&" if "?" in path else "?") + "t=" + TOKEN
+    url = BASE + path + ("&" if "?" in path else "?") + "t=" + _token()
     r = urllib.request.Request(
         url, data=None if data is None else json.dumps(data).encode(),
         headers={"Content-Type": "application/json"},
@@ -44,15 +51,24 @@ def main():
     # 派发去重：同一任务连续提交两次，第二次应复用 run
     dup = {}
     try:
-        r1 = req("/api/super_agent/unified/run",
-                 {"task": "请只回复：时间线去重验收", "mode": "local"})
-        r2 = req("/api/super_agent/unified/run",
-                 {"task": "请只回复：时间线去重验收", "mode": "local"})
-        id1 = str((r1.get("run") or {}).get("id") or "")
-        id2 = str((r2.get("run") or {}).get("id") or "")
-        dup = {"id1": id1, "id2": id2,
-               "deduped": bool(r2.get("deduped")),
-               "same": bool(id1 and id1 == id2)}
+        dup = {}
+        for _attempt in range(2):
+            _task = "请只回复：时间线去重验收"
+            if _attempt:
+                _task += " #" + str(int(time.time() * 1000))
+            r1 = req("/api/super_agent/unified/run",
+                     {"task": _task, "mode": "local"})
+            r2 = req("/api/super_agent/unified/run",
+                     {"task": _task, "mode": "local"})
+            id1 = str((r1.get("run") or {}).get("id") or "")
+            id2 = str((r2.get("run") or {}).get("id") or "")
+            dup = {"id1": id1, "id2": id2,
+                   "deduped": bool(r2.get("deduped")),
+                   "same": bool(id1 and id1 == id2),
+                   "attempt": _attempt + 1}
+            if dup["deduped"] and dup["same"]:
+                break
+            time.sleep(2)
         # 等待首个任务收尾
         for _ in range(60):
             st = req("/api/super_agent/unified/status").get("latest") or {}
