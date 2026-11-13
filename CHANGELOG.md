@@ -1,3 +1,13 @@
+【App 2.11.96（2026-11-13，PATCH · 每Ticket独立Worker工作目录）】· 引擎 V2.4.1
+【主题】Worker 产物/日志没有按 Ticket 隔离。
+【修改】
+  - 新增 super_agent_workers/<ticket_id>/；
+  - meta.json/result.json；
+  - run 保存 worker_dir；
+  - 新增 worker_workspaces 接口与 health 计数；
+  - 验收覆盖工作目录与结果文件。
+【验证】worker_dir/result.json 已生成；worker_workspaces API 正常；runtime/UI contract 全 PASS。
+
 【App 2.11.95（2026-11-13，PATCH · DSH命令沙箱策略）】· 引擎 V2.4.1
 【主题】DSH shell job 缺少危险命令拦截。
 【修改】

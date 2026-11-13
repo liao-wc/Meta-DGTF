@@ -92,6 +92,15 @@ def main():
           and bool(r.get("final")), {"kind": r.get("kind"), "status": r.get("status")})
     check("quick_answer.ticket", r.get("attempt") == 1 and bool(r.get("ticket_stage")),
           {k: r.get(k) for k in ("attempt", "max_attempts", "ticket_stage", "owner")})
+    _wdir = str(r.get("worker_dir") or "")
+    _wfile = (ROOT / _wdir / "result.json") if _wdir else None
+    check("worker.workspace", bool(_wdir) and _wfile is not None
+          and _wfile.is_file(), {"worker_dir": _wdir,
+                                 "result_exists": bool(
+                                     _wfile and _wfile.is_file())})
+    worker_slots = health.get("worker_workspaces") or {}
+    check("worker.workspaces_api", bool(worker_slots.get("count")),
+          worker_slots)
     mandate = r.get("mandate") or {}
     check("mandate.attached", bool(mandate.get("mandate_id"))
           and mandate.get("source") == "app" and mandate.get("scope") == "workspace",

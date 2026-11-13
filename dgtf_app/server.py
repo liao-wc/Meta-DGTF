@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.95"
+APP_VERSION = "2.11.96"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -4775,6 +4775,7 @@ def _total_store_sync_run(run):
     try:
         from dgtf_app import total_store as _ts
         _ts.ticket_upsert(run)
+        _worker_workspace_update(run)
         if str(run.get("status") or "") in (
                 "done", "error", "timeout", "interrupted", "canceled"):
             _ts.outbox_enqueue(
@@ -5086,6 +5087,103 @@ def _super_agent_authorize(payload: dict, text: str) -> dict:
     return {"ok": True, "mandate": mandate}
 
 
+_SA_WORKER_ROOT = (Path(__file__).resolve().parent.parent
+                   / "dgtf_memory" / "super_agent_workers")
+
+
+def _sa_worker_safe_id(ticket_id: str) -> str:
+    import re as _re
+    raw = str(ticket_id or "").strip()
+    return _re.sub(r"[^A-Za-z0-9_.-]", "_", raw)[:80] or "ticket"
+
+
+def _worker_workspace(ticket_id: str, run: dict = None) -> str:
+    """Create a per-ticket worker directory and return its relative path."""
+    import json as _json
+    wid = _sa_worker_safe_id(ticket_id)
+    root = _SA_WORKER_ROOT
+    try:
+        wd = root / wid
+        wd.mkdir(parents=True, exist_ok=True)
+        if isinstance(run, dict):
+            meta = {"ticket_id": str(run.get("id") or ""),
+                    "task": str(run.get("task") or "")[:1000],
+                    "mode": str(run.get("mode") or ""),
+                    "created": float(run.get("created") or 0),
+                    "status": str(run.get("status") or "")}
+            tmp = wd / "meta.json.tmp"
+            tmp.write_text(_json.dumps(meta, ensure_ascii=False, indent=1),
+                           encoding="utf-8")
+            tmp.replace(wd / "meta.json")
+        return str(wd.relative_to(Path(__file__).resolve().parent.parent))
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+def _worker_workspace_update(run: dict) -> bool:
+    import json as _json
+    if not isinstance(run, dict) or not run.get("worker_dir"):
+        return False
+    try:
+        base = Path(__file__).resolve().parent.parent
+        wd = base / str(run.get("worker_dir") or "")
+        wd.mkdir(parents=True, exist_ok=True)
+        payload = {"ticket_id": str(run.get("id") or ""),
+                   "task": str(run.get("task") or "")[:2000],
+                   "mode": str(run.get("mode") or ""),
+                   "kind": str(run.get("kind") or ""),
+                   "status": str(run.get("status") or ""),
+                   "ticket_stage": str(run.get("ticket_stage") or ""),
+                   "attempt": int(run.get("attempt") or 1),
+                   "worker_dir": str(run.get("worker_dir") or ""),
+                   "final": str(run.get("final") or ""),
+                   "updated": __import__("time").time()}
+        tmp = wd / "result.json.tmp"
+        tmp.write_text(_json.dumps(payload, ensure_ascii=False, indent=1),
+                       encoding="utf-8")
+        tmp.replace(wd / "result.json")
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _worker_workspaces_list(limit: int = 20) -> list:
+    import json as _json
+    limit = max(1, min(200, int(limit or 20)))
+    rows = []
+    try:
+        if not _SA_WORKER_ROOT.is_dir():
+            return []
+        dirs = sorted([p for p in _SA_WORKER_ROOT.iterdir() if p.is_dir()],
+                      key=lambda p: p.stat().st_mtime, reverse=True)
+        for p in dirs[:limit]:
+            meta = {}
+            result = {}
+            try:
+                mp = p / "meta.json"
+                if mp.is_file():
+                    meta = _json.loads(mp.read_text(encoding="utf-8")) or {}
+            except Exception:
+                meta = {}
+            try:
+                rp = p / "result.json"
+                if rp.is_file():
+                    result = _json.loads(rp.read_text(encoding="utf-8")) or {}
+            except Exception:
+                result = {}
+            rows.append({"ticket_id": p.name,
+                         "worker_dir": str(p.relative_to(
+                             Path(__file__).resolve().parent.parent)),
+                         "updated": p.stat().st_mtime,
+                         "task": str(meta.get("task") or "")[:200],
+                         "status": str(result.get("status")
+                                       or meta.get("status") or ""),
+                         "has_result": (p / "result.json").is_file()})
+    except Exception:  # noqa: BLE001
+        return []
+    return rows
+
+
 def _super_agent_unified_run(payload: dict) -> dict:
     import time as _time
     import uuid as _uuid
@@ -5120,6 +5218,12 @@ def _super_agent_unified_run(payload: dict) -> dict:
            "mode": mode, "created": _time.time(),
            "attempt": 1, "max_attempts": 2,
            "ticket_stage": "routing", "owner": "router"}
+    try:
+        _wdir = _worker_workspace(str(run.get("id") or ""), run)
+        if _wdir:
+            run["worker_dir"] = _wdir
+    except Exception:
+        pass
     try:
         _src_ctx = (payload or {}).get("source_context")
         if isinstance(_src_ctx, dict) and _src_ctx:
@@ -16933,6 +17037,23 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_ob:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_ob)}, 500)
+        if p == "/api/super_agent/worker_workspaces":
+            try:
+                try:
+                    _wlim = int((q.get("limit") or ["20"])[0] or 20)
+                except (TypeError, ValueError):
+                    _wlim = 20
+                _rows = _worker_workspaces_list(_wlim)
+                return self._json({
+                    "ok": True,
+                    "root": str(_SA_WORKER_ROOT.relative_to(
+                        Path(__file__).resolve().parent.parent)),
+                    "count": len(_rows),
+                    "workspaces": _rows,
+                })
+            except Exception as _exc_ww:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_ww)}, 500)
         if p == "/api/super_agent/command_policy":
             try:
                 return self._json({
@@ -17016,6 +17137,12 @@ class Handler(BaseHTTPRequestHandler):
                             "policy_killed_jobs") or {}),
                         "last_kills": len(_SA_WATCHDOG.get(
                             "policy_last_kills") or []),
+                    },
+                    "worker_workspaces": {
+                        "root": "dgtf_memory/super_agent_workers",
+                        "count": (len([p for p in _SA_WORKER_ROOT.iterdir()
+                                       if p.is_dir()])
+                                  if _SA_WORKER_ROOT.is_dir() else 0),
                     },
                     "ticket_stages": _stages,
                     "total_store": _ts,

@@ -193,7 +193,16 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - /api/super_agent/command_policy 返回 patterns/last_kills/killed_count；
    - health 暴露 command_policy 摘要；
    - 实机验证：后台 pwsh 命令 label 含 rm -rf /，被 watchdog kill，job 状态 killed。
+22. 每 Ticket 独立工作目录：
+   - dgtf_memory/super_agent_workers/<ticket_id>/；
+   - 创建时写 meta.json（ticket/task/mode/created/status）；
+   - 终态更新 result.json（status/final/attempt/worker_dir/updated）；
+   - run 保存 worker_dir；
+   - /api/super_agent/worker_workspaces 列出目录、task、status、has_result；
+   - health 暴露 worker_workspaces.count；
+   - 验收覆盖 worker.workspace 与 worker.workspaces_api。
 
 ## 四、仍缺的能力
 
-- Worker 目录隔离（每 Ticket 独立工作目录）与更细粒度命令白名单策略。
+- 更细粒度命令白名单/审批策略；
+- Worker 执行 cwd 真正切换为独立目录（当前隔离的是每 Ticket 产物/日志目录，DSH 执行 cwd 仍为项目根）。
