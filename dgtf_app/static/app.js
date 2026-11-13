@@ -16409,28 +16409,6 @@ function initSuperAgentUnified() {
       pollSuperAgentUnified();
     });
   }
-  try {
-    if (!window.__saDefaultViewOpened
-        && localStorage.getItem("dgtf_default_view") === "unified"
-        && localStorage.getItem("dgtf_default_view_user") === "1") {
-      window.__saDefaultViewOpened = true;
-      var _dvTries = 0;
-      var _openDefaultView = function () {
-        _dvTries += 1;
-        try {
-          if (typeof setDgtfAgentMode === "function" && !dgtfAgentMode) {
-            setDgtfAgentMode(true);
-          }
-          if (typeof showUnifiedSaHomeView === "function") {
-            showUnifiedSaHomeView();
-            _dvTries = 12;
-          }
-        } catch (_) {}
-        if (_dvTries < 12) setTimeout(_openDefaultView, 1000);
-      };
-      setTimeout(_openDefaultView, 1000);
-    }
-  } catch (_) {}
   const _capp = document.getElementById("sa-concurrency-apply");
   if (_capp && !_capp.dataset.bound) {
     _capp.dataset.bound = "1";
