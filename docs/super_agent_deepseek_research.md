@@ -344,6 +344,14 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
      - super_agent_team_check.py PASS；
    - 全量 13/13 PASS。
 
+32. 访问口令持久化与验收稳定性：
+   - 服务启动随机口令写入 dgtf_memory/.access_token；
+   - 重启后 GUI/脚本可继续访问，修复 401；
+   - V2 无事实时工作区证据重答，llm_source=workspace_evidence；
+   - worktree patch 统一 LF，修复 git apply 损坏；
+   - 浏览器验收接受确认弹窗并兼容历史对话；
+   - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
+
 ## 四、仍缺的能力（非阻塞，后续硬化）
 
 - V2 工作区上下文注入后仍需提升回答的“项目事实”密度，当前远程模型偶尔停留在流程描述。

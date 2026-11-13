@@ -80,8 +80,16 @@ def main():
                 break
             time.sleep(1)
         merge = {}
-        if (wd / "merge.json").is_file():
-            merge = json.loads((wd / "merge.json").read_text(encoding="utf-8"))
+        for _ in range(30):
+            if (wd / "merge.json").is_file():
+                try:
+                    merge = json.loads((wd / "merge.json").read_text(
+                        encoding="utf-8"))
+                except Exception:
+                    merge = {}
+                if merge.get("changed") is not None:
+                    break
+            time.sleep(0.5)
         patch = wd / "changes.patch"
         patch_text = patch.read_text(encoding="utf-8") if patch.is_file() else ""
         wt_rel = str(merge.get("worktree") or "")

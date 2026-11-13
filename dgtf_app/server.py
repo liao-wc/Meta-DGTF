@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.111"
+APP_VERSION = "2.11.112"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -22240,11 +22240,18 @@ def main() -> int:
             print("口令太短（至少 6 位，只允许字母 / 数字 / _ / -）—— 换一个再试。")
             return 2
     else:
-        # 默认强制本机访问口令：每次启动随机生成，只放进程内存；
-        # 不写磁盘，避免同用户权限的本地进程直接捡到明文。
+        # 默认强制本机访问口令：每次启动随机生成；写入本机 token 文件，
+        # 供本地 GUI / 自动化脚本读取，避免进程重启后访问地址失效。
         token = (os.getenv("DGTF_ACCESS_TOKEN", "").strip()
                  or secrets.token_urlsafe(24))
         token = re.sub(r"[^A-Za-z0-9_-]", "", token)
+        try:
+            _tok_p = (Path(__file__).resolve().parent.parent / "dgtf_memory"
+                      / ".access_token")
+            _tok_p.parent.mkdir(parents=True, exist_ok=True)
+            _tok_p.write_text(token + "\n", encoding="utf-8")
+        except Exception:
+            pass
 
     # ★ 单实例护栏：先拿跨进程 leader 锁，再探测端口。
     #   端口探测存在 TOCTOU，双进程可同时通过；leader 锁补齐该窗口。

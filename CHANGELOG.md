@@ -18,6 +18,17 @@
 【定位】完整发布段落见本文件「【V2.4.1（2026-11-08，引擎 PATCH · 全设计链路）】」原文；此处为发布门禁索引摘要，内容不重复计权。
 【验证】fast_gate 31/31 PASS、文件完整性 bad=0、App 全检查 PASS。
 
+【App 2.11.112（2026-11-13，PATCH · 访问口令持久化与验收稳定性）】· 引擎 V2.4.1
+【主题】服务重启后 .access_token 失效导致接口401；V2/worktree/浏览器验收有竞态。
+【修改】
+  - 启动随机口令写入 dgtf_memory/.access_token；
+  - V2工作区证据重答 + v2.grounded；
+  - worktree patch统一LF并等待merge完成；
+  - 浏览器接受确认弹窗、兼容历史；
+  - 全量验收瞬时连接故障重试；
+  - 团队/V2超时放宽。
+【验证】worktree/v2/browser/key/source专项PASS；token重启后可用。
+
 【App 2.11.111（2026-11-13，PATCH · V2证据型回答与浏览器/worktree稳定性）】· 引擎 V2.4.1
 【主题】V2答案缺少项目事实；浏览器验收受确认弹窗/历史对话影响；Windows patch CRLF损坏。
 【修改】

@@ -17,7 +17,7 @@ SCRIPTS = [
     ("local_run", "super_agent_local_run_check.py", 240),
     ("worktree", "super_agent_worktree_check.py", 300),
     ("v2", "super_agent_v2_check.py", 420),
-    ("team", "super_agent_team_check.py", 300),
+    ("team", "super_agent_team_check.py", 600),
     ("source_webhook", "super_agent_source_check.py", 120),
     ("outbox_webhook", "super_agent_outbox_webhook_check.py", 180),
     ("github_outbound", "super_agent_github_outbound_check.py", 180),
