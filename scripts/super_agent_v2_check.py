@@ -8,6 +8,13 @@ import time
 import urllib.request
 from pathlib import Path
 
+try:
+    # 直接运行（未经过验收 runner 的 UTF-8 环境）时，避免 GBK 控制台编码崩溃
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
+except Exception:
+    pass
+
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://127.0.0.1:8765"
 TOKEN = (ROOT / "dgtf_memory" / ".access_token").read_text(encoding="utf-8").strip()
