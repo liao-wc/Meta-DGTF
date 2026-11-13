@@ -22,6 +22,7 @@ API_SUITES = [
     ("v2_auto_route", ["scripts/super_agent_v2_auto_check.py"], 180),
     ("unified_route", ["scripts/super_agent_route_check.py"], 120),
     ("timeline_aggregation", ["scripts/super_agent_timeline_check.py"], 180),
+    ("local_priority", ["scripts/super_agent_priority_check.py"], 120),
     ("unified_control", ["scripts/super_agent_unified_check.py"], 900),
     ("unified_cancel", ["scripts/super_agent_cancel_check.py"], 120),
     ("restart_recovery", ["scripts/super_agent_restart_recovery_check.py"], 180),

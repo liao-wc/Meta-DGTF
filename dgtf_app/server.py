@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.42"
+APP_VERSION = "2.11.43"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -4329,12 +4329,18 @@ def _agent_local_chat_async(payload: dict) -> dict:
     bound = _agent_local_bind({"local_session_id": local_sid})
     local_sid = str(bound.get("local_session_id") or local_sid)
     dsh_sid = str(bound.get("dsh_session_id") or "")
+    try:
+        _priority = max(0, min(9, int((payload or {}).get("priority"))))
+    except (TypeError, ValueError):
+        _priority = 5
     _queued_pos = 0
     with _LOCAL_CHAT_JOBS_LOCK:
         if local_sid in _LOCAL_CHAT_JOBS:
             _q = _LOCAL_CHAT_QUEUE.setdefault(local_sid, [])
-            _q.append((dsh_sid, text))
-            _queued_pos = len(_q)
+            _item = (dsh_sid, text, _priority)
+            _q.append(_item)
+            _q.sort(key=lambda x: int(x[2]) if len(x) > 2 else 5)
+            _queued_pos = _q.index(_item) + 1
         else:
             _LOCAL_CHAT_JOBS[local_sid] = True
     if _queued_pos:
@@ -4343,7 +4349,8 @@ def _agent_local_chat_async(payload: dict) -> dict:
             _h.append({"task": text, "final": "", "ts": _time.time(),
                        "session_id": local_sid, "executor": "dsh",
                        "dsh_session_id": dsh_sid, "steps": [],
-                       "status": "queued", "queue_position": _queued_pos})
+                       "status": "queued", "queue_position": _queued_pos,
+                       "priority": _priority})
             _save_local(local_sid, _h)
         except Exception:
             pass
@@ -4831,8 +4838,9 @@ def _super_agent_unified_run(payload: dict) -> dict:
         pass
     _exec_sid = str(bind.get("dsh_session_id") or "")
     exec_text = _dsh_goal_resume_prompt(text, _exec_sid)
-    start = _agent_local_chat_async({"local_session_id": local_sid,
-                                     "text": exec_text})
+    start = _agent_local_chat_async({
+        "local_session_id": local_sid, "text": exec_text,
+        "priority": (payload or {}).get("priority", 5)})
     if not (start or {}).get("ok"):
         return {"ok": False, "error": (start or {}).get("error") or "start_failed"}
     run.update({"kind": "local", "status": "running",
@@ -5910,10 +5918,19 @@ def _agent_local_jobs() -> dict:
                          "task": str(entry.get("task") or "")[:200],
                          "status": st,
                          "queue_position": entry.get("queue_position") or 0,
+                         "priority": entry.get("priority"),
                          "progress": entry.get("progress") or {},
                          "ts": entry.get("ts") or 0})
     jobs.sort(key=lambda x: float(x.get("ts") or 0), reverse=True)
-    return {"ok": True, "jobs": jobs,
+    queues = {}
+    with _LOCAL_CHAT_JOBS_LOCK:
+        for sid, q in _LOCAL_CHAT_QUEUE.items():
+            queues[str(sid)] = [
+                {"position": i + 1,
+                 "priority": int(x[2]) if len(x) > 2 else 5,
+                 "task": str(x[1] if len(x) > 1 else "")[:160]}
+                for i, x in enumerate(q or [])]
+    return {"ok": True, "jobs": jobs, "queues": queues,
             "max_concurrent": _LOCAL_CHAT_MAX_CONCURRENT}
 
 

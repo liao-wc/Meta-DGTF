@@ -1,3 +1,12 @@
+【App 2.11.43（2026-11-13，PATCH · 本地任务优先级队列）】· 引擎 V2.4.1
+【主题】本地任务只能 FIFO 排队，无法让高优先级任务先执行，队列优先级不可见。
+【修改】
+  - /api/agent/local/chat/async 与统一运行支持 priority 0–9，默认 5；
+  - 队列按 priority 排序，queue_position 同步；
+  - /api/agent/local/jobs 返回 queues(position/priority/task)；
+  - 新增 super_agent_priority_check.py 并加入验收。
+【验证】C(p1) 位置1、B(p9) 位置2，A 运行中；优先级验收 PASS。
+
 【App 2.11.42（2026-11-13，PATCH · 统一任务取消与调度可观测）】· 引擎 V2.4.1
 【主题】统一运行缺少取消入口；调度队列只能在时间线摘要中看，无法直接终止。
 【修改】
