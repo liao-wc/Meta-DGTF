@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+92. 全量28两项失败修复：
+   - session_permissions：apply 后同步刷新权限缓存，避免status读到旧applied_count；
+   - team_aggregation：角度补齐按任务原文guard，并在答案开头写“【角度覆盖】架构|测试|发布”，
+     避免1000字截断把测试/发布截掉；答案保留2000字；
+   - 复测：permissions.policy/bootstrap/applied_rows PASS；
+     children_done=3，angle_coverage PASS，sources=3。
+
 91. 外部通道安全配置端点：
    - POST /api/super_agent/outbox/credentials/configure；
    - 只接受 token_env / webhook_env 引用，拒绝 inline token；

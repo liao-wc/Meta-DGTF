@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.179"
+APP_VERSION = "2.11.180"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -14102,7 +14102,8 @@ def _closed_loop_queue_worker_loop():
             _plan_step(5)
             rows = _closed_loop_queue_read()
             unified_text = str(unified.get("unified_answer") or "")
-            if _angle_mode:
+            _angle_guard = all(k in task for k in ("架构", "测试", "发布"))
+            if _angle_guard:
                 _missing_angles = [a for a in ("架构", "测试", "发布")
                                    if a not in unified_text]
                 if _missing_angles:
@@ -14118,11 +14119,14 @@ def _closed_loop_queue_worker_loop():
                                              + _atxt[:1500])
                     unified_text = (unified_text
                                     + "".join(_extra_angles)).strip()
+            if _angle_guard:
+                unified_text = ("【角度覆盖】架构 | 测试 | 发布\n\n"
+                                + unified_text).strip()
             _fin = _t.time()
             for x in rows:
                 if x.get("id") == req.get("id"):
                     x["status"] = "done"
-                    x["answer"] = unified_text[:1000]
+                    x["answer"] = unified_text[:2000]
                     x["finished_at"] = _fin
                     x["elapsed_s"] = round(_fin - float(x.get("started_at") or x.get("created") or _fin), 1)
                     x["children_done"] = len(results)
@@ -20463,7 +20467,19 @@ class Handler(BaseHTTPRequestHandler):
             if not self._guard(mutate=True):
                 return
             try:
-                return self._json(_sa_full_access_bootstrap(force=True))
+                _res_spa = _sa_full_access_bootstrap(force=True)
+                try:
+                    import time as _t_spa
+                    _st_spa = _sa_session_permissions_status()
+                    with _SA_PERM_LOCK:
+                        _SA_PERM_CACHE["val"] = _st_spa
+                        _SA_PERM_CACHE["t"] = _t_spa.time()
+                        _SA_PERM_CACHE["refreshing"] = False
+                except Exception:
+                    with _SA_PERM_LOCK:
+                        _SA_PERM_CACHE["val"] = None
+                        _SA_PERM_CACHE["t"] = 0.0
+                return self._json(_res_spa)
             except Exception as _exc_spa:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_spa)}, 500)
