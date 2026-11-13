@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.160"
+APP_VERSION = "2.11.161"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -13533,13 +13533,21 @@ def _closed_loop_queue_worker_loop():
                 _complex_task = (len(task) > 80 or any(
                     _k in task for _k in ("并行", "多步", "复杂", "全面", "调研",
                                           "架构", "分析", "多个", "同时")))
-                _fanout = 3 if _complex_task else 1
-                for child in children[:_fanout]:
+                _angle_mode = all(k in task for k in ("架构", "测试", "发布"))
+                _fanout = 3 if (_complex_task or _angle_mode) else 1
+                for _ci, child in enumerate(children[:_fanout]):
                     if _t.time() > _row_deadline:
                         raise RuntimeError("dispatch_deadline")
                     _closed_loop_queue_heartbeat(req.get("id"))
                     sid = str(child.get("session_id") or "")
                     cname = str(child.get("name") or "")
+                    _child_task = task
+                    if _angle_mode:
+                        _angle = ("架构", "测试", "发布")[_ci % 3]
+                        _child_task = ("【本轮只负责" + _angle + "角度】\n"
+                                       + task
+                                       + "\n请只围绕" + _angle
+                                       + "角度给出结论与依据，不要展开其他角度。")
                     # 团队任务也必须是完全访问；已有子会话可能早于全权限策略创建。
                     try:
                         _sa_apply_full_access(sid, "team_dispatch")
@@ -13560,7 +13568,7 @@ def _closed_loop_queue_worker_loop():
                                 "sessionId": sid,
                                 "mode": "queue",
                                 "content": [{"type": "text",
-                                             "text": task[:8000]}],
+                                             "text": _child_task[:8000]}],
                                 "clientTimeZone": "Asia/Shanghai"}},
                             timeout=30)
                         if not bool((_started or {}).get("accepted", True)):

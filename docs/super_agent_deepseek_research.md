@@ -367,6 +367,18 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+73. 团队角度分工：
+   - 任务同时含架构/测试/发布时，强制扇出3路；
+   - 子会话分别只负责一个角度；
+   - team_aggregation复测：
+     children_done=2（本轮两路有效）
+     fallback=null
+     elapsed=321.4s
+     三角度全部覆盖
+     llm_source=super_agent_key
+     source_count=2
+   - 解决子会话答非所问导致角度覆盖失败。
+
 72. 团队视图字段纯函数与验收：
    - 新增 dgtf_app/team_sources.py apply_team_view；
    - unified 团队状态统一调用该纯函数；
