@@ -2117,6 +2117,26 @@ async function openRunningUnifiedConversation(run) {
   return true;
 }
 
+async function runningDshConversationId() {
+  try {
+    const sr = await api('/api/super_agent/sessions');
+    const running = ((sr && sr.sessions) || []).filter(function (x) {
+      return x && String(x.kind || '') === 'dsh' && x.running;
+    });
+    if (!running.length) return '';
+    let cid = String((running[0] && running[0].id) || '');
+    if (cid.indexOf('dsh-current-') === 0) return cid;
+    const cc = await api('/api/dsh/chats').catch(function () { return null; });
+    const chats = (cc && (cc.chats || cc.items)) || [];
+    const chat = chats.find(function (c) {
+      return c && (String(c.session_id || '') === String(running[0].id || '')
+                   || String(c.id || '') === cid);
+    });
+    return chat ? String(chat.id || '') : '';
+  } catch (_) {
+    return '';
+  }
+}
 async function autoEnterRunningConversation() {
   try {
     if (window.__saAutoRunningBusy) return false;
@@ -13696,19 +13716,29 @@ initDgtfAgentConfig();
     m.classList.add('hidden');
   });
   const _dshPill = $('#pill-dsh');
-  if (_dshPill) _dshPill.addEventListener('click', () => {
+  if (_dshPill) _dshPill.addEventListener('click', async () => {
     if (dshMode) { toggleDshMode(false, true); return; }
     saveModeView();
     if (dgtfAgentMode) setDgtfAgentMode(false);
     toggleDshMode(true, true);
-    restoreModeView('dsh');
+    const cid = await runningDshConversationId();
+    if (cid) resumeDshChat(cid).catch(function () {});
   });
   const _dgtfPill = $('#pill-dgtf-agent');
-  if (_dgtfPill) _dgtfPill.addEventListener('click', () => {
+  if (_dgtfPill) _dgtfPill.addEventListener('click', async () => {
     if (dgtfAgentMode) { setDgtfAgentMode(false); return; }
     saveModeView();
     if (dshMode) toggleDshMode(false, true);
     setDgtfAgentMode(true);
+    try {
+      const us = await api('/api/super_agent/unified/status');
+      const latest = (us && us.latest) || null;
+      if (latest && ["running", "queued"].indexOf(String(latest.status || "")) >= 0) {
+        if (!(await openRunningUnifiedConversation(latest))) {
+          /* 无运行视图可打开时保持当前页面，等发送再切 */
+        }
+      }
+    } catch (_) {}
   });
   const _dshNew = $('#dsh-new-session');
   if (_dshNew) _dshNew.addEventListener('click', () => {
