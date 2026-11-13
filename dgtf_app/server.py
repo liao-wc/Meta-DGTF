@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.113"
+APP_VERSION = "2.11.114"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -4139,6 +4139,8 @@ try:
 except Exception:
     _LOCAL_CHAT_MAX_CONCURRENT = 2
 _LOCAL_CHAT_SLOTS = __import__("threading").BoundedSemaphore(_LOCAL_CHAT_MAX_CONCURRENT)
+_LOCAL_CHAT_JOB_LOCAL = {}
+_LOCAL_CHAT_JOB_DSH = {}
 try:
     _LOCAL_CHAT_MAX_WALL_SECONDS = max(
         60.0, float(os.getenv("DGTF_LOCAL_MAX_WALL_SECONDS", "1800")))
@@ -4235,26 +4237,30 @@ def _ticket_lease_reaper_loop():
         except Exception:  # noqa: BLE001
             pass
         _t.sleep(30)
-def _local_chat_chain_or_remove(local_sid):
+def _local_chat_chain_or_remove(job_key):
     nxt = None
     with _LOCAL_CHAT_JOBS_LOCK:
-        q = _LOCAL_CHAT_QUEUE.get(local_sid) or []
+        q = _LOCAL_CHAT_QUEUE.get(job_key) or []
         if q:
             nxt = q.pop(0)
         if not q:
-            _LOCAL_CHAT_QUEUE.pop(local_sid, None)
+            _LOCAL_CHAT_QUEUE.pop(job_key, None)
         if nxt is None:
-            _LOCAL_CHAT_JOBS.pop(local_sid, None)
-            _LOCAL_CHAT_TICKETS.pop(local_sid, None)
+            _LOCAL_CHAT_JOBS.pop(job_key, None)
+            _LOCAL_CHAT_TICKETS.pop(job_key, None)
+            _LOCAL_CHAT_JOB_LOCAL.pop(job_key, None)
         elif len(nxt) > 3 and nxt[3]:
-            _LOCAL_CHAT_TICKETS[local_sid] = str(nxt[3])
+            _LOCAL_CHAT_TICKETS[job_key] = str(nxt[3])
     _local_chat_jobs_save()
     if nxt is not None:
+        _next_local = (str(nxt[5]) if len(nxt) > 5 and nxt[5]
+                       else str(_LOCAL_CHAT_JOB_LOCAL.get(job_key)
+                                or "super-agent-main"))
         __import__("threading").Thread(
             target=_agent_local_chat_async_worker,
-            args=(local_sid, nxt[0], nxt[1],
+            args=(_next_local, nxt[0], nxt[1],
                   str(nxt[3]) if len(nxt) > 3 else "",
-                  nxt[4] if len(nxt) > 4 else {}), daemon=True,
+                  nxt[4] if len(nxt) > 4 else {}, job_key), daemon=True,
             name="dgtf-local-chat-next").start()
 
 
@@ -4280,6 +4286,8 @@ def _local_chat_jobs_remove(sid):
         with _LOCAL_CHAT_JOBS_LOCK:
             _LOCAL_CHAT_JOBS.pop(sid, None)
             _LOCAL_CHAT_TICKETS.pop(sid, None)
+            _LOCAL_CHAT_JOB_LOCAL.pop(sid, None)
+            _LOCAL_CHAT_JOB_DSH.pop(sid, None)
         _local_chat_jobs_save()
     except Exception:
         pass
@@ -4289,8 +4297,9 @@ def _local_chat_jobs_remove(sid):
 
 
 def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
-                                   isolation: dict = None):
+                                   isolation: dict = None, job_key: str = ""):
     import time as _time
+    _job_key = str(job_key or local_sid)
     from agent_console import load_session as _load_local
     from agent_console import save_session as _save_local
     from dgtf_app import session_bridge as _bridge
@@ -4315,7 +4324,7 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
 
     def _job_active():
         with _LOCAL_CHAT_JOBS_LOCK:
-            return local_sid in _LOCAL_CHAT_JOBS
+            return _job_key in _LOCAL_CHAT_JOBS
 
     def _entry_match(_e):
         if not isinstance(_e, dict):
@@ -4459,7 +4468,7 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
             except Exception:
                 pass
         _ticket_lease_release(ticket_id)
-        _local_chat_chain_or_remove(local_sid)
+        _local_chat_chain_or_remove(_job_key)
 
 
 def _agent_local_chat_async(payload: dict) -> dict:
@@ -4485,6 +4494,12 @@ def _agent_local_chat_async(payload: dict) -> dict:
     except (TypeError, ValueError):
         _priority = 5
     _ticket_id = str((payload or {}).get("ticket_id") or "")
+    _job_key = str((payload or {}).get("job_key") or local_sid)
+    try:
+        _LOCAL_CHAT_JOB_LOCAL[_job_key] = local_sid
+        _LOCAL_CHAT_JOB_DSH[_job_key] = dsh_sid
+    except Exception:
+        pass
     _lease = ({"ok": True, "lease": None} if not _ticket_id
               else _ticket_lease_acquire(_ticket_id))
     if not _lease.get("ok"):
@@ -4493,15 +4508,16 @@ def _agent_local_chat_async(payload: dict) -> dict:
                 "lease": _lease.get("lease")}
     _queued_pos = 0
     with _LOCAL_CHAT_JOBS_LOCK:
-        if local_sid in _LOCAL_CHAT_JOBS:
-            _q = _LOCAL_CHAT_QUEUE.setdefault(local_sid, [])
-            _item = (dsh_sid, text, _priority, _ticket_id, _isolation)
+        if _job_key in _LOCAL_CHAT_JOBS:
+            _q = _LOCAL_CHAT_QUEUE.setdefault(_job_key, [])
+            _item = (dsh_sid, text, _priority, _ticket_id, _isolation,
+                     local_sid)
             _q.append(_item)
             _q.sort(key=lambda x: int(x[2]) if len(x) > 2 else 5)
             _queued_pos = _q.index(_item) + 1
         else:
-            _LOCAL_CHAT_JOBS[local_sid] = True
-            _LOCAL_CHAT_TICKETS[local_sid] = _ticket_id
+            _LOCAL_CHAT_JOBS[_job_key] = True
+            _LOCAL_CHAT_TICKETS[_job_key] = _ticket_id
     if _queued_pos:
         try:
             _h = _load_local(local_sid)
@@ -4531,15 +4547,20 @@ def _agent_local_chat_async(payload: dict) -> dict:
         _save_local(local_sid, hist)
         __import__("threading").Thread(
             target=_agent_local_chat_async_worker,
-            args=(local_sid, dsh_sid, text, _ticket_id, _isolation),
+            args=(local_sid, dsh_sid, text, _ticket_id, _isolation,
+                  _job_key),
             daemon=True, name="dgtf-local-chat").start()
     except Exception:
         with _LOCAL_CHAT_JOBS_LOCK:
-            _LOCAL_CHAT_JOBS.pop(local_sid, None)
+            _LOCAL_CHAT_JOBS.pop(_job_key, None)
+            _LOCAL_CHAT_QUEUE.pop(_job_key, None)
+            _LOCAL_CHAT_JOB_LOCAL.pop(_job_key, None)
+            _LOCAL_CHAT_JOB_DSH.pop(_job_key, None)
         _ticket_lease_release(_ticket_id)
         raise
     return {"ok": True, "pending": True, "local_session_id": local_sid,
-            "dsh_session_id": dsh_sid, "ticket_id": _ticket_id}
+            "dsh_session_id": dsh_sid, "ticket_id": _ticket_id,
+            "job_key": _job_key}
 
 
 def _agent_local_chat_cancel(payload: dict) -> dict:
@@ -4552,21 +4573,35 @@ def _agent_local_chat_cancel(payload: dict) -> dict:
         return {"ok": False, "error": "local_session_id_required"}
     bind = _bridge.get(local_sid) or {}
     dsh_sid = str(bind.get("dsh_session_id") or "")
+    try:
+        _job_keys = [k for k, v in list(_LOCAL_CHAT_JOB_LOCAL.items())
+                     if v == local_sid] or [local_sid]
+    except Exception:
+        _job_keys = [local_sid]
     cancel_ok = False
+    for _jk in _job_keys:
+        _jdsh = str(_LOCAL_CHAT_JOB_DSH.get(_jk) or "")
+        if _jdsh:
+            try:
+                _dsh_current_rpc("session/cancel",
+                                 {"request": {"sessionId": _jdsh}}, timeout=20)
+                cancel_ok = True
+            except Exception:
+                pass
+        try:
+            _ticket_lease_release(_LOCAL_CHAT_TICKETS.get(_jk, ""))
+        except Exception:
+            pass
+        _local_chat_jobs_remove(_jk)
+        with _LOCAL_CHAT_JOBS_LOCK:
+            _LOCAL_CHAT_QUEUE.pop(_jk, None)
     if dsh_sid:
         try:
             _dsh_current_rpc("session/cancel",
                              {"request": {"sessionId": dsh_sid}}, timeout=20)
             cancel_ok = True
         except Exception:
-            cancel_ok = False
-    try:
-        _ticket_lease_release(_LOCAL_CHAT_TICKETS.get(local_sid, ""))
-    except Exception:
-        pass
-    _local_chat_jobs_remove(local_sid)
-    with _LOCAL_CHAT_JOBS_LOCK:
-        _LOCAL_CHAT_QUEUE.pop(local_sid, None)
+            pass
     try:
         hist = _load_local(local_sid)
         for entry in reversed(hist):
@@ -4799,11 +4834,23 @@ def _unified_control_save(data):
                     if isinstance(data.get("runs"), list)
                     else (old.get("runs") or []))
         latest = data.get("latest")
+        _old_latest = old.get("latest") or {}
+        _effective_latest = _old_latest
         if isinstance(latest, dict) and latest.get("id"):
             rid = str(latest.get("id") or "")
             runs = [r for r in runs
                     if str((r or {}).get("id") or "") != rid]
             runs.append(latest)
+            _old_id = str((_old_latest or {}).get("id") or "")
+            try:
+                _new_created = float(latest.get("created") or 0)
+                _old_created = float((_old_latest or {}).get("created") or 0)
+            except (TypeError, ValueError):
+                _new_created, _old_created = 0.0, 0.0
+            if (not _old_id or rid == _old_id
+                    or _new_created >= _old_created):
+                _effective_latest = latest
+        data["latest"] = _effective_latest
         data["runs"] = runs[-50:]
         p = _unified_control_file()
         p.parent.mkdir(parents=True, exist_ok=True)
@@ -6071,10 +6118,12 @@ def _super_agent_unified_run(payload: dict) -> dict:
     if _iso_sid:
         exec_text = _worker_isolation_prompt(
             exec_text, _iso, local_sid)
+    _job_key = "sa-job-" + str(run.get("id") or "")
     start = _agent_local_chat_async({
         "local_session_id": local_sid, "text": exec_text,
         "dsh_session_id": _iso_sid,
         "isolation": _iso if _iso_sid else {},
+        "job_key": _job_key,
         "priority": (payload or {}).get("priority", 5),
         "ticket_id": str(run.get("id") or "")})
     if not (start or {}).get("ok"):
@@ -7781,9 +7830,15 @@ def _super_agent_unified_timeline() -> dict:
     return _super_agent_unified_timeline_build()
 
 
-def _super_agent_unified_status() -> dict:
+def _super_agent_unified_status(run_id: str = "") -> dict:
     data = _unified_control_load()
     latest = data.get("latest") or {}
+    _want = str(run_id or "").strip()
+    if _want:
+        latest = next((r for r in (data.get("runs") or [])
+                       if str((r or {}).get("id") or "") == _want), latest)
+        if str((latest or {}).get("id") or "") != _want:
+            latest = {}
     if not latest:
         return {"ok": True, "latest": None}
     out = dict(latest)
@@ -7993,8 +8048,26 @@ def _agent_local_chat_status(local_session_id: str,
                 "entry": entry, "pending": True, "queued": True}
     if status == "running":
         with _LOCAL_CHAT_JOBS_LOCK:
-            _active = sid in _LOCAL_CHAT_JOBS
+            _active = (sid in _LOCAL_CHAT_JOBS
+                       or any(str(v) == sid
+                              for v in _LOCAL_CHAT_JOB_LOCAL.values()))
         if not _active:
+            # 宽限窗口：worker 刚注册/刚切换时可能短暂不在 _LOCAL_CHAT_JOBS 里，
+            # 直接判中断会把正常任务误标。超过 120s 才认定真的丢失。
+            _started = 0.0
+            try:
+                from agent_console import _entry_ts_resolve  # noqa: F401
+            except Exception:
+                pass
+            try:
+                import time as _t_grace
+                _started = float(entry.get("ts") or 0)
+                if _started and (_t_grace.time() - _started) < 120:
+                    return {"ok": True, "local_session_id": sid,
+                            "status": "running", "entry": entry,
+                            "pending": True, "grace": True}
+            except Exception:
+                pass
             entry["status"] = "interrupted"
             entry["final"] = "执行中断：后台任务已不在运行。"
             try:
@@ -18223,7 +18296,8 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/super_agent/unified/status":
             try:
                 _super_agent_watchdog_ensure()
-                _out = _super_agent_unified_status()
+                _rid_q = str((q.get("run_id") or [""])[0] or "").strip()
+                _out = _super_agent_unified_status(run_id=_rid_q)
                 return self._json(_out)
             except Exception as _exc_uc:  # noqa: BLE001
                 return self._json({"ok": False,
