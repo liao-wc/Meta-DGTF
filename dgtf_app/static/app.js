@@ -2045,26 +2045,56 @@ async function refreshDshHealth(deep) {
   }
 }
 
+async function autoEnterRunningConversation() {
+  try {
+    if (window.__saAutoRunningBusy) return false;
+    if (document.visibilityState === 'hidden') return false;
+    if (!document.body.classList.contains('stage-empty')) return false;
+    const ae = document.activeElement;
+    if (ae && (ae.id === 'question' || ae.tagName === 'INPUT'
+        || ae.tagName === 'TEXTAREA' || ae.isContentEditable)) return false;
+    const q = document.querySelector('#question');
+    if (q && String(q.value || '').trim()) return false;
+    window.__saAutoRunningBusy = true;
+    try {
+      const sr = await api('/api/super_agent/sessions');
+      const running = ((sr && sr.sessions) || []).filter(function (x) {
+        return x && String(x.kind || '') === 'dsh' && x.running;
+      });
+      if (!running.length) return false;
+      let cid = String((running[0] && running[0].id) || '');
+      if (cid.indexOf('dsh-current-') !== 0) {
+        const cc = await api('/api/dsh/chats').catch(function () { return null; });
+        const chats = (cc && (cc.chats || cc.items)) || [];
+        const chat = chats.find(function (c) {
+          return c && (String(c.session_id || '') === String(running[0].id || '')
+                       || String(c.id || '') === cid);
+        });
+        cid = chat ? String(chat.id || '') : '';
+      }
+      if (!cid) return false;
+      await resumeDshChat(cid);
+      return true;
+    } finally {
+      window.__saAutoRunningBusy = false;
+    }
+  } catch (_) {
+    window.__saAutoRunningBusy = false;
+    return false;
+  }
+}
 let __dgtfIdleAt = Date.now();
 function __dgtfTouch() { __dgtfIdleAt = Date.now(); }
 ['click', 'keydown', 'input', 'scroll'].forEach(function (ev) {
   document.addEventListener(ev, __dgtfTouch, true);
 });
-setInterval(function () {
+setInterval(async function () {
   try {
     if (Date.now() - __dgtfIdleAt < 30000) return;
     if (typeof dshMode !== 'undefined' && dshMode) return;
     if (goalExecTimer) return;
-    const q = document.querySelector('#question');
-    if (q && (document.activeElement === q || String(q.value || '').trim())) return;
-    const log = (document.querySelector('#runlog-body') || {}).innerText || '';
-    if (log.indexOf('运行中') >= 0 || log.indexOf('处理中') >= 0) return;
-    if (typeof setDgtfAgentMode === 'function') setDgtfAgentMode(true);
-    if (typeof startSaDshEmbed === 'function') startSaDshEmbed();
-    const rlIdle = document.getElementById('runlog');
-    if (rlIdle) rlIdle.classList.remove('hidden');
-    document.body.classList.add('stage-run');
-    __dgtfIdleAt = Date.now();
+    const ok = await autoEnterRunningConversation();
+    if (ok) __dgtfIdleAt = Date.now();
   } catch (e) { /* ignore */ }
 }, 10000);
 

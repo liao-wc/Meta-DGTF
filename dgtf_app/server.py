@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.69"
+APP_VERSION = "2.11.70"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -9427,44 +9427,6 @@ def _new_dsh_current_conversation(title="新对话", new_session=False, force_ne
                 _conv["updated_at"] = _t.time()
                 _conv_save(_conv)
                 return _conv
-        except Exception:
-            pass
-        # 没有空白会话时：仅当工作区没有运行中会话，才切到已有空闲会话。
-        # 有运行中的会话时先不切，等它空闲后再切换。
-        try:
-            _cur_sid = _dsh_pin_get()
-            _items = _dsh_current_rpc("session/list", {"_request": {}},
-                                      timeout=20).get("items") or []
-            _pinned_ids = _dsh_workspace_pinned_ids()
-            _running = [x for x in _items
-                        if str(x.get("cwd") or "") == _project
-                        and str(x.get("sessionId") or "") in _ws_ids
-                        and bool(x.get("running"))]
-            _idle = [] if (force_new or _running) else [x for x in _items
-                     if str(x.get("cwd") or "") == _project
-                     and str(x.get("sessionId") or "") in _ws_ids
-                     and not bool(x.get("running"))
-                     and str(x.get("sessionId") or "") != _cur_sid]
-            _idle.sort(key=lambda x: (str(x.get("sessionId") or "") in _pinned_ids,
-                                      float(x.get("updatedAt") or 0)), reverse=True)
-            for _cand in _idle:
-                _csid = str(_cand.get("sessionId") or "")
-                best = None
-                for _f in _conv_dir().glob("*.json"):
-                    try:
-                        _cc = _conv_load(_f.stem)
-                        if (str(_cc.get("session_id") or "") == _csid
-                                and str(_cc.get("external") or "") == "dsh-current"):
-                            if best is None or float(_cc.get("updated_at") or 0) > float(best.get("updated_at") or 0):
-                                best = _cc
-                    except Exception:
-                        continue
-                if best:
-                    try:
-                        _conv_save(dict(best, title=str(title or "新对话")))
-                        return _resume_dsh_current_conversation(best["id"])
-                    except Exception:
-                        continue
         except Exception:
             pass
         try:
