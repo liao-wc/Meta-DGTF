@@ -291,6 +291,16 @@ def unify_super_agent(task, results):
     governance = {"mode": "local-super-agent-unified-output",
                   "backend": "dgtf_super_agent", "dsh_required": False,
                   "model": "local", "source_count": len(rows)}
+    # 精确回复类任务：所有子会话答案完全一致时，保留原文，禁止本地模型改写。
+    _answers = [r["answer"] for r in rows]
+    if _answers and len(set(_answers)) == 1 and len(_answers[0]) <= 300:
+        unified = "Super Agent 统一输出：\n" + _answers[0]
+        if len(rows) > 1:
+            unified += "\n\n（汇总来源：" + " / ".join(sources) + "）"
+        governance["llm_used"] = False
+        governance["preserved_exact"] = True
+        return {"unified_answer": unified, "sources": rows,
+                "source_count": len(rows), "governance": governance}
     if rows:
         try:
             import os as _os

@@ -337,11 +337,20 @@ def case_team(rep, timeout):
                     and str(latest.get("final") or ""):
                 break
         final = str(latest.get("final") or "")
+        # 统一控制 latest 可能被并发的其他任务覆盖；以队列记录为准。
+        qid = str(run.get("queue_id") or "")
+        row = {}
+        for _r in (get("/api/agent/closed_loop/queue", 30).get("rows") or []):
+            if str(_r.get("id") or "") == qid:
+                row = _r
+                break
+        if row:
+            final = str(row.get("answer") or final)
         fl = latest.get("four_loop") or {}
         ok = (run.get("kind") == "team" and "隔离团队验收通过" in final
               and bool(fl.get("four_party")))
         rep.add("team", "团队并行（子会话统一输出）", ok, {
-            "queue_id": run.get("queue_id"), "status": latest.get("status"),
+            "queue_id": qid, "status": row.get("status") or latest.get("status"),
             "four_party": fl.get("four_party"), "final_head": final[:200]},
             time.time() - t0)
         return ok
