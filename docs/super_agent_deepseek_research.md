@@ -367,6 +367,15 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+80. 异步运行可见性加固：
+   - 异步线程先落盘 queued run，再执行；
+   - 线程跳过重复 watchdog / bootstrap，避免二次全局锁阻塞；
+   - 异步异常写入 super_agent_async_errors.log；
+   - 实测提交 2.79s；
+   - 共享环境下 control 文件/全局锁竞争仍会让 queued 落盘延迟，
+     同一时间其他代理的大量 run 让 latest 频繁切换；
+   - 实机 UI 的 turn 输出仍未能稳定完成，已记录为环境阻塞项。
+
 79. 统一运行异步提交：
    - /api/super_agent/unified/run 支持 async=true；
    - 先返回 queued + 新 run_id，后台线程执行；

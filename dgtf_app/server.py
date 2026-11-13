@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.167"
+APP_VERSION = "2.11.168"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -6354,14 +6354,16 @@ def _super_agent_unified_run(payload: dict) -> dict:
     text = str((payload or {}).get("task") or "").strip()
     if not text:
         return {"ok": False, "error": "task_required"}
-    try:
-        _super_agent_watchdog_ensure()
-    except Exception:
-        pass
-    try:
-        _sa_full_access_bootstrap()
-    except Exception:
-        pass
+    if not bool((payload or {}).get("_skip_watchdog")):
+        try:
+            _super_agent_watchdog_ensure()
+        except Exception:
+            pass
+    if not bool((payload or {}).get("_skip_bootstrap")):
+        try:
+            _sa_full_access_bootstrap()
+        except Exception:
+            pass
     _auth = _super_agent_authorize(payload or {}, text)
     if not _auth.get("ok"):
         return _auth
@@ -20615,13 +20617,36 @@ class Handler(BaseHTTPRequestHandler):
                     _payload_ur = dict(_payload_ur)
                     _payload_ur["_run_id"] = _rid_ur
                     _payload_ur["force"] = True
+                    _payload_ur["_skip_watchdog"] = True
+                    _payload_ur["_skip_bootstrap"] = True
                     _payload_ur.pop("async", None)
 
-                    def _run_bg(_p=_payload_ur):
+                    _qrun_ur = {"id": _rid_ur,
+                                "task": str(_payload_ur.get("task") or ""),
+                                "mode": str(_payload_ur.get("mode") or "auto"),
+                                "created": _t_ur.time(), "attempt": 1,
+                                "max_attempts": 2,
+                                "status": "queued", "ticket_stage": "queued",
+                                "owner": "router", "source": "ui_async"}
+
+                    def _run_bg(_p=_payload_ur, _q=_qrun_ur):
                         try:
+                            try:
+                                _unified_control_save({"latest": _q})
+                            except Exception:
+                                pass
                             _super_agent_unified_run(_p)
                         except Exception:
-                            pass
+                            try:
+                                import traceback as _tb_ur
+                                _log_ur = (Path(__file__).resolve().parent.parent
+                                           / "dgtf_memory"
+                                           / "super_agent_async_errors.log")
+                                _log_ur.parent.mkdir(parents=True, exist_ok=True)
+                                with _log_ur.open("a", encoding="utf-8") as _lf:
+                                    _lf.write(_tb_ur.format_exc()[:4000] + "\n")
+                            except Exception:
+                                pass
 
                     _th_ur.Thread(target=_run_bg, daemon=True,
                                   name="sa-run-" + _rid_ur[3:]).start()
