@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.143"
+APP_VERSION = "2.11.144"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -17067,6 +17067,17 @@ class Handler(BaseHTTPRequestHandler):
                     % _TOKEN)
         return None
 
+    def _effective_token(self):
+        try:
+            p = Path(__file__).resolve().parent.parent / "dgtf_memory" / ".access_token"
+            if p.is_file():
+                v = p.read_text(encoding="utf-8").strip()
+                if v:
+                    return v
+        except Exception:
+            pass
+        return _TOKEN
+
     def _loopback_client(self):
         try:
             ip = str(self.client_address[0] or "")
@@ -17081,12 +17092,13 @@ class Handler(BaseHTTPRequestHandler):
         out = []
         q = parse_qs(urlparse(self.path).query)
         _sec_flag = "; Secure" if _APP_HTTPS else ""
-        _tok_ok = bool(_TOKEN) and (q.get("t", [""])[0] == _TOKEN
-                                    or self._loopback_client())
+        _tok = self._effective_token()
+        _tok_ok = bool(_tok) and (q.get("t", [""])[0] == _tok
+                                  or self._loopback_client())
         _have = (self.headers.get("Cookie") or "")
-        if _tok_ok and ("dgtf_token=" + _TOKEN) not in _have:
+        if _tok_ok and ("dgtf_token=" + _tok) not in _have:
             out.append("dgtf_token=%s; Path=/; HttpOnly; SameSite=Strict; Max-Age=2592000%s"
-                       % (_TOKEN, _sec_flag))
+                       % (_tok, _sec_flag))
         have = (self.headers.get("Cookie") or "")
         # 旧 cookie 值不匹配时也要重种，不能只看“有没有”。
         if ("%s=%s" % (_CSRF_COOKIE, _CSRF_TOKEN)) not in have:
@@ -17144,12 +17156,13 @@ class Handler(BaseHTTPRequestHandler):
         return bool(hdr) and hdr == _CSRF_TOKEN
 
     def _granted(self) -> bool:
-        if not _TOKEN:
+        tok = self._effective_token()
+        if not tok:
             return True
         q = parse_qs(urlparse(self.path).query)
-        if q.get("t", [""])[0] == _TOKEN:
+        if q.get("t", [""])[0] == tok:
             return True
-        return ("dgtf_token=" + _TOKEN) in (self.headers.get("Cookie") or "")
+        return ("dgtf_token=" + tok) in (self.headers.get("Cookie") or "")
 
     def _guard(self, mutate: bool = False) -> bool:
         """Host 白名单 + 口令 + Origin/Referer + CSRF。"""

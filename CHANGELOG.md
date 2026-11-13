@@ -12,6 +12,14 @@
 【主题】宽限窗口 120s 短于慢任务耗时，代码类任务完成前被误判“执行中断”。
 【修改】_agent_local_chat_status 宽限窗口 120s→300s（对齐 max_wall_seconds）；版本 2.11.118，缓存串 2.11.118-a。
 【验证】修复前 code 用例 143.5s 被误判 interrupted；通用评测目标 5/5。
+【App 2.11.144（2026-11-14，PATCH · 共享访问口令自愈）】· 引擎 V2.4.1
+【主题】并发重启覆盖token文件，运行中server旧token导致401。
+【修改】
+  - 鉴权以共享.access_token文件为准；
+  - 文件变化无需重启即可恢复；
+  - GUI cookie同步。
+【验证】py_compile/health/app_version_check PASS。
+
 【App 2.11.143（2026-11-14，PATCH · 团队任务使用全新子会话）】· 引擎 V2.4.1
 【主题】团队复用子会话历史上下文，答案跑偏。
 【修改】
