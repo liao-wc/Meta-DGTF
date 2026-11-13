@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Super Agent runtime acceptance: health, quick answer, total store."""
+import json
+import ssl
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+BASE = "https://127.0.0.1:8765"
+TOKEN = (ROOT / "dgtf_memory" / ".access_token").read_text(encoding="utf-8").strip()
+CTX = ssl._create_unverified_context()
+
+
+def req(path, method="GET", data=None, timeout=60):
+    url = BASE + path + ("&" if "?" in path else "?") + "t=" + TOKEN
+    body = None
+    headers = {}
+    if data is not None:
+        body = json.dumps(data, ensure_ascii=False).encode("utf-8")
+        headers["Content-Type"] = "application/json"
+    request = urllib.request.Request(url, data=body, headers=headers, method=method)
+    with urllib.request.urlopen(request, context=CTX, timeout=timeout) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def main():
+    out = {"ok": False, "checks": []}
+
+    def check(name, cond, detail=None):
+        out["checks"].append({"name": name, "ok": bool(cond), "detail": detail})
+        return bool(cond)
+
+    health = {}
+    for _ in range(12):
+        try:
+            health = req("/api/super_agent/health")
+            if health.get("ok") is True:
+                break
+        except Exception:
+            health = {}
+        time.sleep(2)
+    check("health.ok", health.get("ok") is True,
+          {"dsh_ok": (health.get("dsh_health") or {}).get("ok")})
+
+    run = req("/api/super_agent/unified/run", method="POST",
+              data={"task": "你好", "mode": "auto", "force": True})
+    r = run.get("run") or {}
+    check("quick_answer.done", run.get("ok") and r.get("status") == "done"
+          and bool(r.get("final")), {"kind": r.get("kind"), "status": r.get("status")})
+    check("quick_answer.ticket", r.get("attempt") == 1 and bool(r.get("ticket_stage")),
+          {k: r.get(k) for k in ("attempt", "max_attempts", "ticket_stage", "owner")})
+
+    store = req("/api/total_store/status")
+    counts = store.get("counts") or {}
+    check("total_store.counts", store.get("ok") and counts.get("sa_sessions", 0) > 0
+          and counts.get("dsh_conversations", 0) > 0, counts)
+
+    out["ok"] = all(c["ok"] for c in out["checks"])
+    print(json.dumps(out, ensure_ascii=False, indent=2))
+    return 0 if out["ok"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

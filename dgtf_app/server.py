@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.75"
+APP_VERSION = "2.11.76"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -4792,7 +4792,9 @@ def _super_agent_unified_run(payload: dict) -> dict:
         pass
     action = _super_agent_app_action(text)
     run = {"id": "sa-" + _uuid.uuid4().hex[:10], "task": text,
-           "mode": mode, "created": _time.time()}
+           "mode": mode, "created": _time.time(),
+           "attempt": 1, "max_attempts": 2,
+           "ticket_stage": "routing", "owner": "router"}
     if action:
         run.update({"kind": "app_action", "status": "done",
                     "action": action,
@@ -4804,6 +4806,7 @@ def _super_agent_unified_run(payload: dict) -> dict:
         _qa = _sa_quick_answer(text)
         if _qa:
             run.update({"kind": "answer", "status": "done",
+                        "ticket_stage": "done", "owner": "answer",
                         "route_reason": "quick_answer", "final": _qa})
             _unified_control_save({"latest": run})
             return {"ok": True, "run": run}
@@ -4868,6 +4871,7 @@ def _super_agent_unified_run(payload: dict) -> dict:
     if not (start or {}).get("ok"):
         return {"ok": False, "error": (start or {}).get("error") or "start_failed"}
     run.update({"kind": "local", "status": "running",
+                "ticket_stage": "working", "owner": "worker",
                 "local_session_id": local_sid,
                 "dsh_session_id": str((start or {}).get("dsh_session_id")
                                       or bind.get("dsh_session_id") or ""),
@@ -5328,6 +5332,16 @@ def _super_agent_watchdog_tick(force: bool = False) -> dict:
             _stalled = (_prev_at > 0 and _msgs == _prev_msgs
                         and _t.time() - _prev_at > 120)
             if _elapsed > 300 or _stalled:
+                _latest_run = {}
+                try:
+                    _latest_run = dict((_unified_control_load() or {}).get("latest") or {})
+                except Exception:
+                    _latest_run = {}
+                _attempt = int(_latest_run.get("attempt") or 1)
+                _can_retry = (str(_latest_run.get("id") or "")
+                              and str(_latest_run.get("kind") or "") == "local"
+                              and str(_latest_run.get("local_session_id") or "") == _sid
+                              and _attempt < 2)
                 try:
                     _agent_local_chat_cancel({"local_session_id": _sid})
                     actions.append("stalled_task_cancel")
@@ -5337,6 +5351,39 @@ def _super_agent_watchdog_tick(force: bool = False) -> dict:
                         actions.append("stalled_session_switch")
                     except Exception as _exc_sw:  # noqa: BLE001
                         problems.append("stalled_switch:" + str(_exc_sw)[:120])
+                    if _can_retry and str(_latest_run.get("task") or "").strip():
+                        try:
+                            _retry_start = _agent_local_chat_async({
+                                "local_session_id": _sid,
+                                "text": str(_latest_run.get("task") or ""),
+                                "priority": _latest_run.get("priority", 5),
+                                "retry_of": str(_latest_run.get("id") or "")})
+                            if (_retry_start or {}).get("ok"):
+                                _latest_run.update({
+                                    "status": ("queued" if (_retry_start or {}).get("queued")
+                                               else "running"),
+                                    "attempt": _attempt + 1,
+                                    "ticket_stage": "recovering",
+                                    "dsh_session_id": str((_retry_start or {}).get(
+                                        "dsh_session_id") or ""),
+                                    "recovered_at": _t.time(),
+                                    "last_error": "stalled_timeout",
+                                    "final": ""})
+                                _unified_control_save({"latest": _latest_run})
+                                actions.append("stalled_task_retry")
+                                problems.append("stalled_retry:%s" % (_sid,))
+                            else:
+                                _latest_run.update({
+                                    "status": "error",
+                                    "ticket_stage": "failed",
+                                    "last_error": "retry_start_failed",
+                                    "final": "自动恢复失败："
+                                             + str((_retry_start or {}).get("error")
+                                                   or "start_failed")[:200]})
+                                _unified_control_save({"latest": _latest_run})
+                                problems.append("stalled_retry_failed:" + _sid)
+                        except Exception as _exc_rt:  # noqa: BLE001
+                            problems.append("stalled_retry:" + str(_exc_rt)[:120])
                 except Exception as _exc_st:  # noqa: BLE001
                     problems.append("stalled_cancel:" + str(_exc_st)[:120])
                 _jstate.pop(_sid, None)
@@ -15754,6 +15801,45 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_status:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_status)}, 500)
+        if p == "/api/super_agent/health":
+            try:
+                _super_agent_watchdog_ensure()
+                _uc = _unified_control_load() or {}
+                _latest = _uc.get("latest") or {}
+                _runs = list(_uc.get("runs") or [])[-50:]
+                _jobs = (_agent_local_jobs() or {}).get("jobs") or []
+                _dsh = _dsh_health_snapshot() or {}
+                _ts = {}
+                try:
+                    from dgtf_app import total_store as _tsm
+                    _ts = _tsm.status(auto=False)
+                except Exception:
+                    _ts = {}
+                _stages = {}
+                for _r in _runs:
+                    _s = str((_r or {}).get("ticket_stage")
+                             or (_r or {}).get("status") or "unknown")
+                    _stages[_s] = int(_stages.get(_s) or 0) + 1
+                return self._json({
+                    "ok": bool(_dsh.get("ok")),
+                    "dsh_health": _dsh,
+                    "latest": {k: _latest.get(k) for k in (
+                        "id", "task", "status", "kind", "attempt",
+                        "max_attempts", "ticket_stage", "last_error",
+                        "final", "created")},
+                    "running_jobs": len([x for x in _jobs
+                                         if str(x.get("status") or "") == "running"]),
+                    "ticket_stages": _stages,
+                    "total_store": _ts,
+                    "watchdog": {
+                        "last": _SA_WATCHDOG.get("last"),
+                        "actions": _SA_WATCHDOG.get("actions") or [],
+                        "problems": _SA_WATCHDOG.get("problems") or [],
+                    },
+                })
+            except Exception as _exc_h:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_h)}, 500)
         if p == "/api/total_store/status":
             try:
                 from dgtf_app import total_store as _ts

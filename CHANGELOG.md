@@ -1,3 +1,13 @@
+【App 2.11.76（2026-11-13，PATCH · 基于DeepSeek Super-agent增强可靠性）】· 引擎 V2.4.1
+【主题】检索DeepSeek开源Super-agent并完善App执行可靠性。
+【调研】dsh-superagent docs 000/002/003/007；结论见 docs/super_agent_deepseek_research.md。
+【修改】
+  - run 增加 attempt/max_attempts/ticket_stage/owner；
+  - watchdog 卡死取消后切换新会话并自动重试一次；
+  - 新增 /api/super_agent/health；
+  - 新增 scripts/super_agent_runtime_check.py。
+【验证】runtime check 全 PASS；health.ok=true；ticket_stage=done；总存储计数正常。
+
 【App 2.11.75（2026-11-13，PATCH · 新增总存储汇总SA/DSH/App数据）】· 引擎 V2.4.1
 【主题】Super Agent、DSH Agent、App 数据分别存储，缺少一个总存储。
 【修改】

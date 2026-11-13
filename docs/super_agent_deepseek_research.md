@@ -1,0 +1,83 @@
+# DeepSeek 开源 Super-agent 调研与 App 落地
+
+日期：2026-11-13
+来源：
+- https://github.com/deepseek-ai/dsh-superagent-prototype
+- https://github.com/deepseek-ai/dsh-superagent-prototype/blob/main/docs/000-philosophy.md
+- https://github.com/deepseek-ai/dsh-superagent-prototype/blob/main/docs/002-authorization.md
+- https://github.com/deepseek-ai/dsh-superagent-prototype/blob/main/docs/003-execution.md
+- https://github.com/deepseek-ai/dsh-superagent-prototype/blob/main/docs/007-architecture.md
+- 环球网/DeepSeek Harness《Super-agent 设计探索：迈向更自主的 Agent 系统》报道
+
+## 一、官方架构要点
+
+DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
+
+1. 核心原则：尽可能少占用人的注意力，尽可能多交付价值。
+2. Router / Worker 双层：
+   - Router 常驻，接收多渠道消息并分派；
+   - Worker 每个任务独立会话、独立目录、独立上下文，可并行。
+3. Ticket / Mandate：
+   - 授权单元，记录任务为什么可以执行；
+   - 只有被允许的人/规则能创建任务；
+   - 任务阶段：queued、working、等待人工、blocked/failed、idle。
+4. Execution：
+   - 每个 Ticket 一个 Executor Session；
+   - 后台 shell/subagent 任务占用 worker slot，30 分钟上限；
+   - 交接给人时释放 slot；
+   - Assignment 中断后带 recovery note 重启。
+5. Architecture：
+   - Engine 是唯一写入 Trigger/Thread/Ticket/Assignment 的组件；
+   - 每 2 秒执行 pass + due effects；
+   - Outbox 保证消息发送与回复效果落库后再投递；
+   - 外部 Watchdog、故障恢复、状态事务化。
+6. 人机交互：
+   - 只在需要人行动或结果可用时说话；
+   - 一次只问一个具体问题；
+   - 报告诚实，未完成/失败/受限都明确标注。
+
+## 二、App 现状映射
+
+| Super-agent 设计 | App 现有实现 | 差距 |
+|---|---|---|
+| Router | 统一调度 _super_agent_unified_run | 路由有，但无持久 Ticket |
+| Worker | local / DSH / team / V2 执行体 | Worker 会话已隔离，缺统一 ticket 生命周期 |
+| Ticket / Mandate | run id + kind + status | 已补 attempt/max_attempts/ticket_stage/owner，缺显式 mandate 授权 |
+| 阶段状态 | latest/runs 状态 | 已补 working/recovering/failed 阶段 |
+| Watchdog 恢复 | _super_agent_watchdog_tick | 已增加卡死自动换会话重试一次 |
+| Outbox/effects | 前端轮询 unified_control/timeline | 无事务 outbox，结果投递仍靠轮询 |
+| Worker slot | 本地队列/并发上限 | 有槽位，无 Ticket 级配额 |
+| 后台任务上限 | watchdog 120s/300s 取消 | 有超时，无 30min 后台 job 语义 |
+| 外部 Watchdog | sa-watchdog 线程 | 有，新增 health 接口 |
+| 总存储 | total_store.sqlite3 | 已汇总 SA/DSH/App 数据 |
+
+## 三、本次落地
+
+1. 统一任务增加 Ticket 字段：
+   - attempt
+   - max_attempts
+   - ticket_stage
+   - owner
+2. 卡死恢复：
+   - watchdog 检测 local 任务 120s 无进展/300s 超时；
+   - 取消后切换新的 DSH 执行会话；
+   - attempt < 2 时自动重试原任务；
+   - 第二次仍卡死才标记失败。
+3. 新增 /api/super_agent/health：
+   - DSH 健康
+   - latest ticket 状态/attempt/stage
+   - 运行中 job 数
+   - ticket_stage 分布
+   - 总存储状态
+   - watchdog 最近动作/问题
+4. 保留统一时间线流式视图与总存储汇总。
+
+## 四、仍缺的能力
+
+- 显式 Mandate/授权模型（谁能触发、允许做什么）；
+- 事务化 Outbox（消息/结果投递确认与重试）；
+- 真正的 Ticket 表持久化，而非仅 run 字段；
+- 每 Ticket worker slot 配额与后台任务 30 分钟生命周期；
+- 投递重试 2s 指数退避；
+- 任务完成时间 p50/p95 指标；
+- Worker 目录隔离与命令沙箱的细粒度策略。
