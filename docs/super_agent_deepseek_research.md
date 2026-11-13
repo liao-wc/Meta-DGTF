@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+62. 对话发送 attempt_id 幂等：
+   - /api/dsh/governed 按 attempt_id+task hash 缓存成功响应 120s；
+   - 重试/双击同一条消息直接返回 cached 响应，不再二次发送；
+   - 不同 task 同 attempt_id 不命中；
+   - 新增 send_idempotency 验收并加入全量；
+   - 实测两次相同请求：第二次 cached=true，session_id 一致。
+
 61. 最终回复元信息：
    - 最终回复下方显示：完成/子会话数/耗时；
    - 来源、元信息、正文、操作分层；

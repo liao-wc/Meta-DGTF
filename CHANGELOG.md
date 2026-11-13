@@ -12,6 +12,14 @@
 【主题】宽限窗口 120s 短于慢任务耗时，代码类任务完成前被误判“执行中断”。
 【修改】_agent_local_chat_status 宽限窗口 120s→300s（对齐 max_wall_seconds）；版本 2.11.118，缓存串 2.11.118-a。
 【验证】修复前 code 用例 143.5s 被误判 interrupted；通用评测目标 5/5。
+【App 2.11.150（2026-11-14，PATCH · 对话发送attempt_id幂等）】· 引擎 V2.4.1
+【主题】网络重试/双击可能重复发送同一条消息。
+【修改】
+  - governed按attempt_id+task hash缓存成功响应120s；
+  - 重复请求返回cached，不再二次发送；
+  - 不同task不命中。
+【验证】send_idempotency四项PASS；第二次cached=true且session一致。
+
 【App 2.11.149（2026-11-14，PATCH · 最终回复元信息与单入口视图完善）】· 引擎 V2.4.1
 【主题】最终回复缺少完成状态/子会话数/耗时等元信息。
 【修改】

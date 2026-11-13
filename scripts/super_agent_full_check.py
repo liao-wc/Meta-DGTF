@@ -23,6 +23,7 @@ SCRIPTS = [
     ("local_run", "super_agent_local_run_check.py", 700),
     ("no_queue", "super_agent_no_queue_check.py", 240),
     ("main_no_queue", "super_agent_main_no_queue_check.py", 120),
+    ("send_idempotency", "super_agent_send_idempotency_check.py", 120),
     ("goal_scope", "super_agent_goal_scope_check.py", 120),
     ("worktree", "super_agent_worktree_check.py", 700),
     ("v2", "super_agent_v2_check.py", 420),

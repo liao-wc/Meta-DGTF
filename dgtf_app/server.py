@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.144"
+APP_VERSION = "2.11.150"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -429,6 +429,9 @@ _CSRF_COOKIE = "dgtf_csrf"
 
 # DSH Agent 每次运行一个受控工作台工具令牌；只能调用固定动作，不能拿全站权限。
 _DSH_TOKENS = {}
+_GOVERNED_ATTEMPT_CACHE = {}
+_GOVERNED_ATTEMPT_LOCK = __import__("threading").Lock()
+_GOVERNED_ATTEMPT_TTL = 120.0
 
 
 def _wb_issue_token(ttl=900, before=None):
@@ -22104,6 +22107,23 @@ class Handler(BaseHTTPRequestHandler):
             if len(task) > 8000:
                 task = task[:8000]
             _attempt_id = str(data.get("attempt_id") or "")[:64]
+            _attempt_key = ""
+            if _attempt_id:
+                import hashlib as _hl
+                _attempt_key = (_attempt_id + ":" + _hl.sha1(
+                    task.encode("utf-8", "replace")).hexdigest()[:16])
+                _now_idem = time.time()
+                with _GOVERNED_ATTEMPT_LOCK:
+                    for _k in [k for k, v in list(
+                            _GOVERNED_ATTEMPT_CACHE.items())
+                            if _now_idem - float(v[0]) > _GOVERNED_ATTEMPT_TTL]:
+                        _GOVERNED_ATTEMPT_CACHE.pop(_k, None)
+                    _hit = _GOVERNED_ATTEMPT_CACHE.get(_attempt_key)
+                if _hit:
+                    _cached = dict(_hit[1])
+                    _cached["cached"] = True
+                    _cached["cache_age_s"] = round(_now_idem - float(_hit[0]), 2)
+                    return self._json(_cached)
             _force = bool(data.get("force"))
             # ★ 20261129 防复发：profile 坏了（node_modules 又冒出来）就必然失败。
             #   与其让用户等一次 25 秒的提交再报错，不如 3 毫秒拒掉并说清原因。
@@ -22158,6 +22178,13 @@ class Handler(BaseHTTPRequestHandler):
                 except Exception:
                     pass
                 _dsh_res_clear("submit_ok")
+                if _attempt_key:
+                    try:
+                        with _GOVERNED_ATTEMPT_LOCK:
+                            _GOVERNED_ATTEMPT_CACHE[_attempt_key] = (
+                                time.time(), dict(_out))
+                    except Exception:
+                        pass
                 return self._json(_out)
             except ValueError as exc:
                 # 参数错（task 为空）不该计入熔断计数
