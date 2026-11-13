@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.134"
+APP_VERSION = "2.11.135"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -7247,7 +7247,7 @@ def _super_agent_watchdog_tick(force: bool = False) -> dict:
     try:
         _closed_loop_queue_ensure()
         _qr = _closed_loop_queue_recover_stale(
-            limit_age_s=180.0, old_age_s=900.0, max_attempts=2)
+            limit_age_s=900.0, old_age_s=1800.0, max_attempts=2)
         if _qr.get("recovered") or _qr.get("failed"):
             actions.append("team_queue_recover:%s/%s" % (
                 _qr.get("recovered", 0), _qr.get("failed", 0)))
@@ -13251,7 +13251,7 @@ def _closed_loop_queue_write(rows):
         p.write_text(body, encoding="utf-8")
 
 
-def _closed_loop_queue_recover_stale(limit_age_s=600.0, old_age_s=1800.0,
+def _closed_loop_queue_recover_stale(limit_age_s=900.0, old_age_s=1800.0,
                                  max_attempts=2):
     """队列自愈：回收长时间卡在 submitting 的行（App 重启/worker 被杀遗留）。
 

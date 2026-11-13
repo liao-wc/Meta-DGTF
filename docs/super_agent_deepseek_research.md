@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+49. 团队陈旧回收阈值：
+   - 原 watchdog 180s 回收 submitting，会误杀运行中的团队任务
+     （team_aggregation 实测约 419s）；
+   - watchdog 阈值 180s→900s，默认 600s→900s；
+   - 保留 reaper 对真正卡死任务的回收；
+   - 实测团队综合曾因 stale_submitting 失败，修复后需复测。
+
 48. 本机 GUI 自动授权：
    - 本机 127.0.0.1/::1 首屏 GET 非 /api 路径允许匿名加载；
    - 响应自动种 HttpOnly dgtf_token Cookie；
