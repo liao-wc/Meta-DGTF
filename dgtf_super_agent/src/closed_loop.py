@@ -239,8 +239,11 @@ def run(task, root=None, execute_dsh=True):
 DSH_QUEUE = EVIDENCE_DIR / "dsh_queue.json"
 
 
-def queue_dsh_execution(task, sessions=None):
-    """把委派任务放入队列；默认让所有子会话执行并统一输出。"""
+def queue_dsh_execution(task, sessions=None, priority=0):
+    """把委派任务放入队列；默认让所有子会话执行并统一输出。
+
+    priority 越大越先被派发（交互任务 > 后台任务），用于多会话并发时的队列仲裁。
+    """
     EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
     try:
         rows = json.loads(DSH_QUEUE.read_text(encoding="utf-8"))
@@ -250,6 +253,7 @@ def queue_dsh_execution(task, sessions=None):
         rows = []
     req = {"id": "dshq-" + secrets.token_hex(6), "task": str(task or "").strip(),
            "status": "pending", "created": time.time(),
+           "priority": int(priority or 0),
            "sessions": list(sessions or ["all"])}
     rows.append(req)
     DSH_QUEUE.write_text(json.dumps(rows, ensure_ascii=False, indent=1),

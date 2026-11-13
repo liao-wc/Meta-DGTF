@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.137"
+APP_VERSION = "2.11.138"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -6420,7 +6420,7 @@ def _super_agent_unified_run(payload: dict) -> dict:
         from dgtf_super_agent.src.closed_loop import queue_dsh_execution as _q
         # 团队子会话只执行分配的子任务；目标续跑上下文只注入统一会话，
         # 避免每个子会话各自重跑整个目标（并发失控）。
-        req = _q(text)
+        req = _q(text, priority=5)
         qid = str((req or {}).get("id") or "")
         try:
             _closed_loop_queue_ensure()
@@ -13378,6 +13378,9 @@ def _closed_loop_queue_worker_loop():
         if not pending:
             _t.sleep(2.0)
             continue
+        # 队列仲裁：高优先级（交互任务）先派发，同优先级按创建时间先后。
+        pending.sort(key=lambda r: (-int(r.get("priority") or 0),
+                                    float(r.get("created") or 0)))
         req = pending[0]
         req["status"] = "submitting"
         req["started_at"] = _t.time()

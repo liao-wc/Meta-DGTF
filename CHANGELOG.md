@@ -1,3 +1,7 @@
+【App 2.11.138（2026-11-14，PATCH · 闭环队列优先级仲裁）】· 引擎 V2.4.1
+【主题】多会话并发时闭环队列单 worker 串行派发，交互团队任务排在后面积压。
+【修改】queue_dsh_execution 支持 priority；派发 worker 按 priority 降序 + 创建时间选取；统一团队派发 priority=5；版本 2.11.138，缓存串 2.11.138-a。
+【验证】py_compile 通过；分片验收中 unified_control 团队派发 pending 积压问题对症。
 【V2.4.1（2026-11-13）】引擎四层引擎生产级收束：goal_trace 跨访问污染修复、四层探针按 case 增量证据、保真门禁全绿；发布说明 docs/releases/V2.4.1.md。
 
 【App 2.11.118（2026-11-13，PATCH · 宽限窗口对齐任务预算）】· 引擎 V2.4.1
