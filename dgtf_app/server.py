@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.78"
+APP_VERSION = "2.11.79"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -4093,6 +4093,7 @@ def _agent_local_chat(payload: dict) -> dict:
 _LOCAL_CHAT_JOBS = {}
 _LOCAL_CHAT_JOBS_LOCK = __import__("threading").Lock()
 _LOCAL_CHAT_QUEUE = {}
+_LOCAL_CHAT_TICKETS = {}
 def _local_chat_config_path():
     return Path(__file__).resolve().parent.parent / "dgtf_memory" / "agent_console" / "local_chat_config.json"
 
@@ -4136,11 +4137,15 @@ def _local_chat_chain_or_remove(local_sid):
             _LOCAL_CHAT_QUEUE.pop(local_sid, None)
         if nxt is None:
             _LOCAL_CHAT_JOBS.pop(local_sid, None)
+            _LOCAL_CHAT_TICKETS.pop(local_sid, None)
+        elif len(nxt) > 3 and nxt[3]:
+            _LOCAL_CHAT_TICKETS[local_sid] = str(nxt[3])
     _local_chat_jobs_save()
     if nxt is not None:
         __import__("threading").Thread(
             target=_agent_local_chat_async_worker,
-            args=(local_sid, nxt[0], nxt[1]), daemon=True,
+            args=(local_sid, nxt[0], nxt[1],
+                  str(nxt[3]) if len(nxt) > 3 else ""), daemon=True,
             name="dgtf-local-chat-next").start()
 
 
@@ -4165,6 +4170,7 @@ def _local_chat_jobs_remove(sid):
     try:
         with _LOCAL_CHAT_JOBS_LOCK:
             _LOCAL_CHAT_JOBS.pop(sid, None)
+            _LOCAL_CHAT_TICKETS.pop(sid, None)
         _local_chat_jobs_save()
     except Exception:
         pass
@@ -4173,7 +4179,7 @@ def _local_chat_jobs_remove(sid):
 
 
 
-def _agent_local_chat_async_worker(local_sid, dsh_sid, text):
+def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id=""):
     import time as _time
     from agent_console import load_session as _load_local
     from agent_console import save_session as _save_local
@@ -4333,16 +4339,18 @@ def _agent_local_chat_async(payload: dict) -> dict:
         _priority = max(0, min(9, int((payload or {}).get("priority"))))
     except (TypeError, ValueError):
         _priority = 5
+    _ticket_id = str((payload or {}).get("ticket_id") or "")
     _queued_pos = 0
     with _LOCAL_CHAT_JOBS_LOCK:
         if local_sid in _LOCAL_CHAT_JOBS:
             _q = _LOCAL_CHAT_QUEUE.setdefault(local_sid, [])
-            _item = (dsh_sid, text, _priority)
+            _item = (dsh_sid, text, _priority, _ticket_id)
             _q.append(_item)
             _q.sort(key=lambda x: int(x[2]) if len(x) > 2 else 5)
             _queued_pos = _q.index(_item) + 1
         else:
             _LOCAL_CHAT_JOBS[local_sid] = True
+            _LOCAL_CHAT_TICKETS[local_sid] = _ticket_id
     if _queued_pos:
         try:
             _h = _load_local(local_sid)
@@ -4368,7 +4376,7 @@ def _agent_local_chat_async(payload: dict) -> dict:
         _save_local(local_sid, hist)
         __import__("threading").Thread(
             target=_agent_local_chat_async_worker,
-            args=(local_sid, dsh_sid, text), daemon=True,
+            args=(local_sid, dsh_sid, text, _ticket_id), daemon=True,
             name="dgtf-local-chat").start()
     except Exception:
         with _LOCAL_CHAT_JOBS_LOCK:
@@ -4887,7 +4895,8 @@ def _super_agent_unified_run(payload: dict) -> dict:
     exec_text = _dsh_goal_resume_prompt(text, _exec_sid)
     start = _agent_local_chat_async({
         "local_session_id": local_sid, "text": exec_text,
-        "priority": (payload or {}).get("priority", 5)})
+        "priority": (payload or {}).get("priority", 5),
+        "ticket_id": str(run.get("id") or "")})
     if not (start or {}).get("ok"):
         return {"ok": False, "error": (start or {}).get("error") or "start_failed"}
     run.update({"kind": "local", "status": "running",
@@ -5377,6 +5386,7 @@ def _super_agent_watchdog_tick(force: bool = False) -> dict:
                                 "local_session_id": _sid,
                                 "text": str(_latest_run.get("task") or ""),
                                 "priority": _latest_run.get("priority", 5),
+                                "ticket_id": str(_latest_run.get("id") or ""),
                                 "retry_of": str(_latest_run.get("id") or "")})
                             if (_retry_start or {}).get("ok"):
                                 _latest_run.update({
@@ -15887,6 +15897,28 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_status:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_status)}, 500)
+        if p == "/api/super_agent/metrics":
+            try:
+                from dgtf_app import total_store as _ts
+                try:
+                    _days = int((q.get("days") or ["7"])[0] or 7)
+                except (TypeError, ValueError):
+                    _days = 7
+                _m = _ts.ticket_metrics(_days)
+                _m["worker_slots"] = {
+                    "max": int(_LOCAL_CHAT_MAX_CONCURRENT),
+                    "in_use": max(0, int(_LOCAL_CHAT_MAX_CONCURRENT) - int(
+                        getattr(_LOCAL_CHAT_SLOTS, "_value",
+                                _LOCAL_CHAT_MAX_CONCURRENT))),
+                    "active_local": len(_LOCAL_CHAT_JOBS),
+                    "queued": sum(len(q) for q in
+                                  (_LOCAL_CHAT_QUEUE or {}).values()),
+                    "tickets": dict(_LOCAL_CHAT_TICKETS),
+                }
+                return self._json(_m)
+            except Exception as _exc_met:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_met)}, 500)
         if p == "/api/super_agent/tickets":
             try:
                 from dgtf_app import total_store as _ts
@@ -15939,6 +15971,16 @@ class Handler(BaseHTTPRequestHandler):
                         "final", "created")},
                     "running_jobs": len([x for x in _jobs
                                          if str(x.get("status") or "") == "running"]),
+                    "worker_slots": {
+                        "max": int(_LOCAL_CHAT_MAX_CONCURRENT),
+                        "in_use": max(0, int(_LOCAL_CHAT_MAX_CONCURRENT) - int(
+                            getattr(_LOCAL_CHAT_SLOTS, "_value",
+                                    _LOCAL_CHAT_MAX_CONCURRENT))),
+                        "active_local": len(_LOCAL_CHAT_JOBS),
+                        "queued": sum(len(q) for q in
+                                      (_LOCAL_CHAT_QUEUE or {}).values()),
+                        "tickets": dict(_LOCAL_CHAT_TICKETS),
+                    },
                     "ticket_stages": _stages,
                     "total_store": _ts,
                     "watchdog": {

@@ -1,3 +1,12 @@
+【App 2.11.79（2026-11-13，PATCH · Ticket耗时指标与worker slot遥测）】· 引擎 V2.4.1
+【主题】缺少 Ticket 级耗时指标和 worker slot 可观测性。
+【修改】
+  - tickets 增加 started_at/finished_at/duration_s；
+  - 本地 job 关联 ticket_id；
+  - 新增 /api/super_agent/metrics（p50/p95/success_rate/avg_attempts）；
+  - health 增加 worker_slots 遥测。
+【验证】runtime check 全 PASS；duration_s 写入；metrics total=3 completed=3 p95=0.005；worker_slots max=2 in_use=0。
+
 【App 2.11.78（2026-11-13，PATCH · Outbox投递执行器与失败重试）】· 引擎 V2.4.1
 【主题】Outbox 仅记录/终态确认，没有真正执行器与重试。
 【修改】

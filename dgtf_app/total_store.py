@@ -47,6 +47,7 @@ def _db():
                  "status TEXT, stage TEXT, attempt INTEGER, max_attempts INTEGER, "
                  "owner TEXT, local_session_id TEXT, dsh_session_id TEXT, "
                  "created REAL, updated REAL, final TEXT, last_error TEXT, "
+                 "started_at REAL, finished_at REAL, duration_s REAL, "
                  "data TEXT NOT NULL)")
     conn.execute("CREATE TABLE IF NOT EXISTS outbox ("
                  "id INTEGER PRIMARY KEY AUTOINCREMENT, ticket_id TEXT, "
@@ -62,6 +63,11 @@ def _db():
             conn.execute("ALTER TABLE outbox ADD COLUMN delivered_at REAL")
         if "last_error" not in _cols:
             conn.execute("ALTER TABLE outbox ADD COLUMN last_error TEXT")
+        _tcols = {str(r[1]) for r in conn.execute(
+            "PRAGMA table_info(tickets)").fetchall()}
+        for _c in ("started_at", "finished_at", "duration_s"):
+            if _c not in _tcols:
+                conn.execute("ALTER TABLE tickets ADD COLUMN " + _c + " REAL")
         conn.commit()
     except Exception:  # noqa: BLE001
         pass
@@ -152,30 +158,50 @@ def _sync_app(conn, now):
     return count
 
 
+_TERMINAL = ("done", "error", "timeout", "interrupted", "canceled")
+
+
 def ticket_upsert(run: dict) -> bool:
-    """Persist/update one unified run as a durable ticket."""
+    """Persist/update one unified run as a durable ticket with timing metrics."""
     if not isinstance(run, dict) or not run.get("id"):
         return False
     now = time.time()
     try:
         conn = _db()
+        tid = str(run.get("id") or "")
+        status = str(run.get("status") or "")
+        created = float(run.get("created") or now)
+        prev = conn.execute(
+            "SELECT started_at, finished_at FROM tickets WHERE ticket_id=?",
+            (tid,)).fetchone()
+        started = float(prev[0]) if prev and prev[0] else 0.0
+        finished = float(prev[1]) if prev and prev[1] else 0.0
+        if not started and status in ("running", "recovering", "working"):
+            started = now
+        if not finished and status in _TERMINAL:
+            finished = now
+        if not started and finished:
+            started = created
+        duration = max(0.0, finished - started) if (started and finished) else 0.0
         conn.execute(
             "INSERT OR REPLACE INTO tickets("
             "ticket_id, task, mode, kind, status, stage, attempt, max_attempts, "
             "owner, local_session_id, dsh_session_id, created, updated, final, "
-            "last_error, data) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-            (str(run.get("id") or ""), str(run.get("task") or ""),
+            "last_error, started_at, finished_at, duration_s, data) "
+            "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (tid, str(run.get("task") or ""),
              str(run.get("mode") or ""), str(run.get("kind") or ""),
-             str(run.get("status") or ""),
-             str(run.get("ticket_stage") or run.get("status") or ""),
+             status,
+             str(run.get("ticket_stage") or status or ""),
              int(run.get("attempt") or 1),
              int(run.get("max_attempts") or 2),
              str(run.get("owner") or "router"),
              str(run.get("local_session_id") or ""),
              str(run.get("dsh_session_id") or ""),
-             float(run.get("created") or now), now,
+             created, now,
              str(run.get("final") or ""),
              str(run.get("last_error") or ""),
+             started or None, finished or None, duration,
              json.dumps(run, ensure_ascii=False)))
         conn.commit()
         conn.close()
@@ -190,13 +216,15 @@ def ticket_get(ticket_id: str) -> dict:
         row = conn.execute(
             "SELECT ticket_id, task, mode, kind, status, stage, attempt, "
             "max_attempts, owner, local_session_id, dsh_session_id, created, "
-            "updated, final, last_error FROM tickets WHERE ticket_id=?",
+            "updated, final, last_error, started_at, finished_at, duration_s "
+            "FROM tickets WHERE ticket_id=?",
             (str(ticket_id or ""),)).fetchone()
         if not row:
             return {}
         keys = ("ticket_id", "task", "mode", "kind", "status", "stage",
                 "attempt", "max_attempts", "owner", "local_session_id",
-                "dsh_session_id", "created", "updated", "final", "last_error")
+                "dsh_session_id", "created", "updated", "final", "last_error",
+                "started_at", "finished_at", "duration_s")
         return dict(zip(keys, row))
     finally:
         conn.close()
@@ -209,14 +237,68 @@ def tickets_list(limit: int = 20) -> list:
         rows = conn.execute(
             "SELECT ticket_id, task, mode, kind, status, stage, attempt, "
             "max_attempts, owner, local_session_id, dsh_session_id, created, "
-            "updated, final, last_error FROM tickets "
-            "ORDER BY updated DESC LIMIT ?", (limit,)).fetchall()
+            "updated, final, last_error, started_at, finished_at, duration_s "
+            "FROM tickets ORDER BY updated DESC LIMIT ?", (limit,)).fetchall()
         keys = ("ticket_id", "task", "mode", "kind", "status", "stage",
                 "attempt", "max_attempts", "owner", "local_session_id",
-                "dsh_session_id", "created", "updated", "final", "last_error")
+                "dsh_session_id", "created", "updated", "final", "last_error",
+                "started_at", "finished_at", "duration_s")
         return [dict(zip(keys, r)) for r in rows]
     finally:
         conn.close()
+
+
+def _pct(values, p):
+    if not values:
+        return 0.0
+    vals = sorted(float(v) for v in values if v is not None)
+    if not vals:
+        return 0.0
+    import math
+    idx = int(math.ceil(p * len(vals))) - 1
+    idx = max(0, min(len(vals) - 1, idx))
+    return round(vals[idx], 3)
+
+
+def ticket_metrics(days: int = 7) -> dict:
+    """Aggregate ticket latency/attempt/status metrics from the total store."""
+    try:
+        days = max(1, min(90, int(days or 7)))
+    except (TypeError, ValueError):
+        days = 7
+    cutoff = time.time() - days * 86400
+    conn = _db()
+    try:
+        rows = conn.execute(
+            "SELECT status, stage, attempt, duration_s FROM tickets "
+            "WHERE created>=?", (cutoff,)).fetchall()
+    finally:
+        conn.close()
+    durations = [float(r[3] or 0) for r in rows if float(r[3] or 0) > 0]
+    status_counts = {}
+    stage_counts = {}
+    attempts = []
+    for status, stage, attempt, _duration in rows:
+        status_counts[str(status or "")] = int(status_counts.get(
+            str(status or "")) or 0) + 1
+        stage_counts[str(stage or "")] = int(stage_counts.get(
+            str(stage or "")) or 0) + 1
+        attempts.append(int(attempt or 1))
+    total = len(rows)
+    done = int(status_counts.get("done") or 0)
+    return {
+        "ok": True,
+        "window_days": days,
+        "total": total,
+        "completed": done,
+        "success_rate": round(done / total, 4) if total else 0.0,
+        "p50_s": _pct(durations, 0.50),
+        "p95_s": _pct(durations, 0.95),
+        "avg_s": round(sum(durations) / len(durations), 3) if durations else 0.0,
+        "avg_attempts": round(sum(attempts) / len(attempts), 2) if attempts else 0.0,
+        "status_counts": status_counts,
+        "stage_counts": stage_counts,
+    }
 
 
 def outbox_enqueue(ticket_id: str, kind: str, payload: dict,

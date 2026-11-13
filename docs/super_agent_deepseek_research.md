@@ -81,11 +81,16 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 指数退避 2^attempts，上限 60 秒；
    - 最多 5 次后标记 failed；
    - 成功写 app_records 回执并标记 sent + delivered_at。
+7. 指标与 worker slot 遥测：
+   - tickets 增加 started_at/finished_at/duration_s；
+   - /api/super_agent/metrics 返回 p50_s/p95_s/success_rate/avg_attempts；
+   - health 返回 worker_slots（max/in_use/active_local/queued/tickets）；
+   - 本地 job 记录 ticket_id，支撑 Ticket 级观测。
 
 ## 四、仍缺的能力
 
 - 显式 Mandate/授权模型（谁能触发、允许做什么）；
 - 外部渠道投递（当前回执写入总存储，不接飞书/GitHub）；
-- 每 Ticket worker slot 配额与后台任务 30 分钟生命周期；
-- 任务完成时间 p50/p95 指标；
+- 每 Ticket worker slot 配额（当前仅遥测与全局并发上限）；
+- 后台任务 30 分钟生命周期；
 - Worker 目录隔离与命令沙箱的细粒度策略。

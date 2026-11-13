@@ -44,6 +44,8 @@ def main():
         time.sleep(2)
     check("health.ok", health.get("ok") is True,
           {"dsh_ok": (health.get("dsh_health") or {}).get("ok")})
+    check("health.worker_slots", bool(health.get("worker_slots")),
+          health.get("worker_slots"))
 
     run = req("/api/super_agent/unified/run", method="POST",
               data={"task": "你好", "mode": "auto", "force": True})
@@ -61,7 +63,15 @@ def main():
     rows = tickets.get("tickets") or []
     hit = next((x for x in rows if str(x.get("ticket_id") or "") == str(r.get("id") or "")), None)
     check("tickets.persisted", tickets.get("ok") and hit is not None,
-          {k: (hit or {}).get(k) for k in ("ticket_id", "status", "stage", "attempt")})
+          {k: (hit or {}).get(k) for k in (
+              "ticket_id", "status", "stage", "attempt",
+              "started_at", "finished_at", "duration_s")})
+    metrics = req("/api/super_agent/metrics?days=7")
+    check("metrics.latency", metrics.get("ok") and metrics.get("total", 0) > 0
+          and float(metrics.get("p95_s") or 0) >= 0,
+          {k: metrics.get(k) for k in (
+              "total", "completed", "success_rate", "p50_s", "p95_s",
+              "avg_attempts")})
     ob = None
     for _ in range(12):
         outbox = req("/api/super_agent/outbox?limit=20")
