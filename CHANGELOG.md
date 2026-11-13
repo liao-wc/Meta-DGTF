@@ -1,3 +1,8 @@
+【App 2.11.49（2026-11-13，PATCH · 并发槽位泄漏自愈）】· 引擎 V2.4.1
+【主题】取消任务后 worker 可能卡在 DSH RPC 未归还槽位，后续重试长期 waiting_slot。
+【修改】watchdog 检测 waiting_slot >8s 且 active < 并发上限时释放泄漏槽位并记录 action。
+【验证】重试验收由失败变 PASS（new run done，retry_of 正确）。
+
 【App 2.11.48（2026-11-13，PATCH · 时间线软刷新与磁盘缓存过期）】· 引擎 V2.4.1
 【主题】force refresh 清全部缓存导致 17s 重建；磁盘时间线缓存可能长期过期。
 【修改】

@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.48"
+APP_VERSION = "2.11.49"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -5316,6 +5316,29 @@ def _super_agent_watchdog_tick(force: bool = False) -> dict:
                     _jstate[_sid] = {"messages": _msgs, "at": _t.time()}
     except Exception as _exc_jobs:  # noqa: BLE001
         problems.append("local_jobs:" + str(_exc_jobs)[:120])
+    # 并发槽位泄漏自愈：任务 waiting_slot 超过 8s 且活跃非等待任务不足并发上限时，
+    # 释放泄漏的槽位唤醒等待 worker（取消 worker 可能卡在 DSH RPC 后未及时归还）。
+    try:
+        _waiting = [x for x in (_jobs or [])
+                    if str(x.get("status") or "") == "running"
+                    and (x.get("progress") or {}).get("waiting_slot")
+                    and _t.time() - float(x.get("ts") or 0) > 8.0]
+        _active_n = sum(1 for x in (_jobs or [])
+                        if str(x.get("status") or "") == "running"
+                        and not (x.get("progress") or {}).get("waiting_slot"))
+        if _waiting and _active_n < _LOCAL_CHAT_MAX_CONCURRENT:
+            _released = 0
+            for _ in range(_LOCAL_CHAT_MAX_CONCURRENT - _active_n):
+                try:
+                    _LOCAL_CHAT_SLOTS.release()
+                    _released += 1
+                except Exception:
+                    break
+            if _released:
+                actions.append("local_slots_release:%d" % _released)
+                problems.append("local_slots_leaked")
+    except Exception as _exc_slots:  # noqa: BLE001
+        problems.append("local_slots:" + str(_exc_slots)[:120])
     try:
         from dgtf_app.dsh_stream import snapshot as _ds_snap
         stream = _ds_snap() or {}
