@@ -367,6 +367,15 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+84. APP实机两轮UI验收通过：
+   - 重启App后立即跑完整两轮浏览器验收；
+   - page/draft/click/turn1/header/no_runtime_group/turn2.preserved/
+     turn2.no_waiting/screenshot 全PASS；
+   - turn2.preserved: turns=2, replies=2；
+   - 两轮输出时间 04:41 / 04:43；
+   - 截图 outputs/super_agent_browser_check.png 77434B；
+   - 说明：共享环境持续运行后会被其他代理拖慢，验收需在重启后的干净窗口内进行。
+
 83. 首屏 pending 入口最多等待3秒：
    - startRun 首屏 resolvePendingEntryServer 加3s超时竞速；
    - 防止 App 入口阻塞把首次发送卡死；

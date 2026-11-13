@@ -108,9 +108,9 @@ def main():
 
         # 3) Second message should preserve the first turn.
         send("你好")
-        WebDriverWait(driver, 120).until(lambda d: len(d.find_elements(
+        WebDriverWait(driver, 180).until(lambda d: len(d.find_elements(
             By.CSS_SELECTOR, ".sa-home-turn")) >= 2)
-        WebDriverWait(driver, 120).until(lambda d: len(d.find_elements(
+        WebDriverWait(driver, 180).until(lambda d: len(d.find_elements(
             By.CSS_SELECTOR, ".sa-main-reply")) >= 2)
         body_text2 = driver.find_element(By.ID, "runlog-body").text
         turns = len(driver.find_elements(By.CSS_SELECTOR, ".sa-home-turn"))
