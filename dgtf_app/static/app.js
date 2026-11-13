@@ -5599,8 +5599,6 @@ async function startUnifiedSaHome(question) {
   lane.className = "rl-lane rl-boot rl-dsh-live";
   lane.id = "sa-home-unified";
   lane.innerHTML = '<div class="rl-lane-head">统一 Super Agent · 所有会话汇聚</div>'
-    + '<div class="rl-line"><span class="rl-txt" id="sa-home-status">提交中…</span></div>'
-    + '<div class="sa-process-head" id="sa-home-events-summary">执行过程 · 与 DSH 同款显示</div>'
     + '<div class="sa-dsh-process" id="sa-home-process"></div>'
     + '<div class="sa-home-result-label">输出结果</div>'
     + '<div id="sa-home-final"></div>';
@@ -5619,9 +5617,15 @@ async function startUnifiedSaHome(question) {
   const _homeStartTs = Date.now() / 1000;
   const _pollHomeEvents = async function () {
     try {
-      const t = await api("/api/super_agent/unified/timeline");
+      const t = await api("/api/super_agent/unified/timeline?live=1&refresh=1");
+      const _types = {thinking: 1, tool: 1, command: 1, result: 1, output: 1};
+      const _srcs = {dsh: 1, dsh_child: 1, local: 1, unified: 1};
       const _evs = (t && Array.isArray(t.events) ? t.events : []).filter(function (e) {
-        return Number(e.ts || 0) >= _homeStartTs - 2;
+        if (Number(e.ts || 0) < _homeStartTs - 2) return false;
+        if (!_types[String(e.type || "")]) return false;
+        if (!_srcs[String(e.source || "")]) return false;
+        if (e.source === "unified" && e.type === "output") return false;
+        return true;
       });
       _saRenderDshStyleTimeline(_evs, "sa-home-process");
     } catch (_) {}
@@ -16052,6 +16056,7 @@ function _saRenderDshStyleTimeline(events, targetId) {
     if (buckets[typ]) buckets[typ].push(e);
     else others.push(e);
   });
+  buckets.output = buckets.output.concat(others);
   const _meta = function (e) {
     const src = _SA_TL_SOURCE[e.source] || e.source || "?";
     return '<div class="sa-dsh-ev-meta">' + esc(src)
@@ -16077,10 +16082,10 @@ function _saRenderDshStyleTimeline(events, targetId) {
     }
     if (!ev) {
       const line = String(e.title || e.detail || typ || "");
-      return line ? ('<div class="rl-summary">' + _meta(e) + esc(line) + "</div>") : "";
+      return line ? ('<div class="rl-summary">' + esc(line) + "</div>") : "";
     }
     ev.seq = i + 1;
-    return _meta(e) + dshEventHtml(ev, i + 1);
+    return dshEventHtml(ev, i + 1);
   };
   const parts = [];
   cats.forEach(function (c) {
@@ -16093,14 +16098,7 @@ function _saRenderDshStyleTimeline(events, targetId) {
       + '<div class="sa-proc-body">' + items.map(_card).join("") + "</div>"
       + "</details>");
   });
-  if (others.length) {
-    parts.push('<details class="sa-proc-group sa-dsh-group sa-grp-output">'
-      + '<summary><span class="sa-proc-title">运行输出</span>'
-      + '<span class="sa-dsh-group-sub">DSH 文本消息</span>'
-      + '<span class="sa-proc-count">' + others.length + " 条</span></summary>"
-      + '<div class="sa-proc-body">' + others.map(_card).join("") + "</div>"
-      + "</details>");
-  }
+
   box.innerHTML = parts.length ? parts.join("")
     : '<div class="rl-summary">等待执行过程…</div>';
 }

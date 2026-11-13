@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.49"
+APP_VERSION = "2.11.58"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -5437,6 +5437,7 @@ def _super_agent_watchdog_ensure():
 
 _SA_TIMELINE_CACHE = {"t": 0.0, "val": {}}
 _SA_TIMELINE_REFRESHING = {"v": False}
+_SA_LIVE_TIMELINE = {"v": False}
 _SA_DSH_EVENTS_CACHE = {"t": 0.0, "val": {}}
 _SA_DSH_SESSION_EV_CACHE = {}
 
@@ -5447,7 +5448,8 @@ def _sa_dsh_session_events(sid: str, limit: int = 24):
     key = (str(sid or ""), int(limit))
     now = _t.time()
     cached = _SA_DSH_SESSION_EV_CACHE.get(key) or {}
-    if cached and now - float(cached.get("t") or 0) < 20.0:
+    _ttl = 1.5 if _SA_LIVE_TIMELINE.get("v") else 20.0
+    if cached and now - float(cached.get("t") or 0) < _ttl:
         return list(cached.get("val") or [])
     try:
         _items = _dsh_current_rpc("session/list", {"_request": {}},
@@ -5664,7 +5666,8 @@ def _super_agent_unified_timeline_build() -> dict:
 
     # 3b) 当前 DSH 完整事件流：思考 / 工具调用 / 命令 / 工具结果 / 输出
     try:
-        if (now - float(_SA_DSH_EVENTS_CACHE.get("t") or 0) < 8.0
+        _dsh_ttl = 1.5 if _SA_LIVE_TIMELINE.get("v") else 8.0
+        if (now - float(_SA_DSH_EVENTS_CACHE.get("t") or 0) < _dsh_ttl
                 and _SA_DSH_EVENTS_CACHE.get("val")):
             _dev = dict(_SA_DSH_EVENTS_CACHE.get("val") or {})
         else:
@@ -5708,6 +5711,34 @@ def _super_agent_unified_timeline_build() -> dict:
                 if _phase and "step_start" not in _phase:
                     _add("dsh", "status", "DSH 状态", _phase, _phase,
                          _dsid, _ets)
+    except Exception:
+        pass
+
+    # 3c) 最近一次本地统一任务的独立 DSH 执行会话事件
+    try:
+        _local_exec_sid = str(latest.get("dsh_session_id") or "")
+        _cur_sid_for_skip = str(_stream.get("target")
+                                or _stream.get("session_id") or "")
+        if _local_exec_sid and _local_exec_sid != _cur_sid_for_skip:
+            for _le in (_sa_dsh_session_events(_local_exec_sid, 30) or [])[-30:]:
+                _lt = str(_le.get("type") or "")
+                _lts = float(_le.get("time") or 0) / 1000.0 or now
+                if _lt == "thinking":
+                    _add("local", "thinking", "思考过程",
+                         str(_le.get("text") or "")[:1200], "",
+                         _local_exec_sid, _lts)
+                elif _lt == "tool_call":
+                    _add("local", "tool", "工具：" + str(_le.get("tool") or "?"),
+                         str(_le.get("input") or "")[:1000], "",
+                         _local_exec_sid, _lts)
+                elif _lt == "tool_result":
+                    _add("local", "result", "工具结果",
+                         str(_le.get("result") or "")[:1200],
+                         str(_le.get("status") or ""), _local_exec_sid, _lts)
+                elif _lt in ("text", "assistant"):
+                    _add("local", "output", "本地执行输出",
+                         str(_le.get("text") or "")[:1200], "",
+                         _local_exec_sid, _lts)
     except Exception:
         pass
 
@@ -15717,6 +15748,15 @@ class Handler(BaseHTTPRequestHandler):
                     "1", "true", "yes", "on")
                 _hard_tl = str((q.get("hard") or [""])[0] or "").lower() in (
                     "1", "true", "yes", "on")
+                _live_tl = str((q.get("live") or [""])[0] or "").lower() in (
+                    "1", "true", "yes", "on")
+                if _live_tl:
+                    _SA_LIVE_TIMELINE["v"] = True
+                    _SA_TIMELINE_CACHE.update({"t": 0.0, "val": {}})
+                    try:
+                        return self._json(_super_agent_unified_timeline_build())
+                    finally:
+                        _SA_LIVE_TIMELINE["v"] = False
                 if _force_tl:
                     _SA_TIMELINE_CACHE.update({"t": 0.0, "val": {}})
                     if _hard_tl:
