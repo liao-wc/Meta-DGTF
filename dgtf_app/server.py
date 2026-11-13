@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.47"
+APP_VERSION = "2.11.48"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -5854,7 +5854,9 @@ def _sa_timeline_cache_load():
         _p = _sa_timeline_cache_path()
         if _p.is_file():
             _d = json.loads(_p.read_text(encoding="utf-8"))
-            if isinstance(_d, dict) and isinstance(_d.get("events"), list):
+            if (isinstance(_d, dict) and isinstance(_d.get("events"), list)
+                    and float(_d.get("updated") or 0)
+                    > __import__("time").time() - 86400):
                 return _d
     except Exception:
         pass
@@ -15690,9 +15692,13 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 _force_tl = str((q.get("refresh") or [""])[0] or "").lower() in (
                     "1", "true", "yes", "on")
+                _hard_tl = str((q.get("hard") or [""])[0] or "").lower() in (
+                    "1", "true", "yes", "on")
                 if _force_tl:
                     _SA_TIMELINE_CACHE.update({"t": 0.0, "val": {}})
-                    _SA_DSH_EVENTS_CACHE.update({"t": 0.0, "val": {}})
+                    if _hard_tl:
+                        _SA_DSH_EVENTS_CACHE.update({"t": 0.0, "val": {}})
+                        _SA_DSH_SESSION_EV_CACHE.clear()
                     return self._json(_super_agent_unified_timeline_build())
                 return self._json(_super_agent_unified_timeline())
             except Exception as _exc_tl:  # noqa: BLE001
