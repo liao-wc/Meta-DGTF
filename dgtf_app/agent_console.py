@@ -19,6 +19,12 @@ ROOT = Path(__file__).resolve().parent.parent
 STATE_DIR = ROOT / "dgtf_memory" / "agent_console"
 CONFIG_PATH = STATE_DIR / "config.json"
 SESSION_DIR = STATE_DIR / "sessions"
+SESSION_DB = STATE_DIR / "sessions_unified.sqlite3"
+_SESSION_CACHE = {}
+_SESSION_LOCK = threading.RLock()
+_SESSION_DB_READY = False
+_SESSION_MIGRATED = False
+_SESSION_MIGRATING = False
 BACKUP_DIR = STATE_DIR / "backups"
 CHECKPOINT_DIR = STATE_DIR / "checkpoints"
 _LOCK = threading.Lock()
@@ -342,34 +348,152 @@ def _clean_session_id(sid: str) -> str:
 
 
 def _session_path(sid: str):
+    """Legacy per-session file path (migration source / backups only)."""
     return SESSION_DIR / (sid + ".json")
 
 
-def load_session(sid: str) -> list:
-    import json
+def _session_db():
+    """Open the unified session store and run one-time legacy migration."""
+    global _SESSION_DB_READY, _SESSION_MIGRATED, _SESSION_MIGRATING
+    import sqlite3
+    SESSION_DB.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(str(SESSION_DB), timeout=15)
+    conn.execute("PRAGMA journal_mode=WAL")
+    conn.execute("CREATE TABLE IF NOT EXISTS sessions ("
+                 "sid TEXT PRIMARY KEY, updated_at REAL NOT NULL, "
+                 "n INTEGER NOT NULL, history TEXT NOT NULL)")
+    conn.execute("CREATE TABLE IF NOT EXISTS meta ("
+                 "k TEXT PRIMARY KEY, v TEXT NOT NULL)")
+    conn.commit()
+    with _SESSION_LOCK:
+        if not _SESSION_DB_READY:
+            row = conn.execute(
+                "SELECT v FROM meta WHERE k='legacy_migrated'").fetchone()
+            _SESSION_MIGRATED = bool(row)
+            _SESSION_DB_READY = True
+        if not _SESSION_MIGRATED and not _SESSION_MIGRATING:
+            _SESSION_MIGRATING = True
+            threading.Thread(target=_session_migrate_background,
+                             daemon=True).start()
+    return conn
+
+
+def _session_migrate_background() -> None:
+    """Background one-time legacy import; never blocks the first UI read."""
+    global _SESSION_MIGRATING, _SESSION_MIGRATED
+    import sqlite3
     try:
-        p = _session_path(sid)
-        if p.is_file():
+        conn = sqlite3.connect(str(SESSION_DB), timeout=60)
+        conn.execute("PRAGMA journal_mode=WAL")
+        conn.execute("CREATE TABLE IF NOT EXISTS sessions ("
+                     "sid TEXT PRIMARY KEY, updated_at REAL NOT NULL, "
+                     "n INTEGER NOT NULL, history TEXT NOT NULL)")
+        conn.execute("CREATE TABLE IF NOT EXISTS meta ("
+                     "k TEXT PRIMARY KEY, v TEXT NOT NULL)")
+        _session_migrate_legacy(conn)
+        conn.execute("INSERT OR REPLACE INTO meta(k,v) VALUES("
+                     "'legacy_migrated', '1')")
+        conn.commit()
+        conn.close()
+        _SESSION_MIGRATED = True
+    except Exception:  # noqa: BLE001
+        pass
+    finally:
+        _SESSION_MIGRATING = False
+
+
+def _session_migrate_legacy(conn) -> None:
+    """Import legacy <sid>.json session files into the unified DB once."""
+    import time as _t
+    if not SESSION_DIR.is_dir():
+        return
+    count = 0
+    for p in SESSION_DIR.glob("*.json"):
+        name = p.name
+        if name.endswith(".unified.json") or ".trace." in name:
+            continue
+        try:
             data = json.loads(p.read_text(encoding="utf-8"))
-            return list(data if isinstance(data, list) else [])
+            if not isinstance(data, list) or not data:
+                continue
+            hist = list(data)[-30:]
+            sid = p.stem
+            conn.execute(
+                "INSERT OR IGNORE INTO sessions(sid, updated_at, n, history) "
+                "VALUES(?,?,?,?)",
+                (sid, float(p.stat().st_mtime), len(hist),
+                 json.dumps(hist, ensure_ascii=False)))
+            with _SESSION_LOCK:
+                _SESSION_CACHE[sid] = hist
+            count += 1
+        except Exception:  # noqa: BLE001
+            continue
+    try:
+        conn.commit()
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def load_session(sid: str) -> list:
+    sid = str(sid or "")
+    if not sid:
+        return []
+    with _SESSION_LOCK:
+        cached = _SESSION_CACHE.get(sid)
+        if cached is not None:
+            return list(cached)
+    try:
+        conn = _session_db()
+        row = conn.execute(
+            "SELECT history FROM sessions WHERE sid=?", (sid,)).fetchone()
+        hist = []
+        if row:
+            hist = json.loads(row[0]) if row[0] else []
+        elif SESSION_DIR.is_dir():
+            p = _session_path(sid)
+            if p.is_file():
+                data = json.loads(p.read_text(encoding="utf-8"))
+                hist = list(data if isinstance(data, list) else [])
+                if hist:
+                    conn.execute(
+                        "INSERT OR REPLACE INTO sessions("
+                        "sid, updated_at, n, history) VALUES(?,?,?,?)",
+                        (sid, float(p.stat().st_mtime), len(hist[-30:]),
+                         json.dumps(hist[-30:], ensure_ascii=False)))
+                    conn.commit()
+        conn.close()
+        hist = list(hist or [])[-30:]
+        with _SESSION_LOCK:
+            _SESSION_CACHE[sid] = hist
+        return list(hist)
     except Exception:  # noqa: BLE001
         pass
     return []
 
 
 def save_session(sid: str, history: list) -> None:
-    import json
+    import time as _t
+    sid = str(sid or "")
+    if not sid:
+        return
+    hist = list(history or [])[-30:]
+    now = _t.time()
     try:
-        SESSION_DIR.mkdir(parents=True, exist_ok=True)
-        _session_path(sid).write_text(
-            json.dumps(list(history or [])[-30:], ensure_ascii=False, indent=2),
-            encoding="utf-8")
+        conn = _session_db()
+        conn.execute(
+            "INSERT OR REPLACE INTO sessions(sid, updated_at, n, history) "
+            "VALUES(?,?,?,?)",
+            (sid, now, len(hist), json.dumps(hist, ensure_ascii=False)))
+        conn.commit()
+        conn.close()
     except Exception:  # noqa: BLE001
-        pass
+        return
+    with _SESSION_LOCK:
+        _SESSION_CACHE[sid] = hist
 
 
-def list_sessions(limit: int = 20) -> list:
-    import json
+def _list_sessions_legacy(limit: int) -> list:
+    """Fallback while the one-time unified migration runs in the background."""
     rows = []
     limit = max(1, min(100, int(limit or 20)))
     try:
@@ -377,7 +501,6 @@ def list_sessions(limit: int = 20) -> list:
             return []
         files = sorted(SESSION_DIR.glob("*.json"),
                        key=lambda x: x.stat().st_mtime, reverse=True)
-        # 只读最新的一小批：会话列表只需要前 N 个有效会话
         for p in files[:max(40, limit * 5)]:
             if len(rows) >= limit:
                 break
@@ -396,6 +519,39 @@ def list_sessions(limit: int = 20) -> list:
     except Exception:  # noqa: BLE001
         return []
     rows.sort(key=lambda x: x.get("updated_at") or 0, reverse=True)
+    return rows[:limit]
+
+
+def list_sessions(limit: int = 20) -> list:
+    limit = max(1, min(100, int(limit or 20)))
+    try:
+        _session_db().close()
+    except Exception:  # noqa: BLE001
+        pass
+    if not _SESSION_MIGRATED:
+        return _list_sessions_legacy(limit)
+    rows = []
+    try:
+        conn = _session_db()
+        for sid, updated_at, n, raw in conn.execute(
+                "SELECT sid, updated_at, n, history FROM sessions "
+                "WHERE n > 0 ORDER BY updated_at DESC LIMIT ?",
+                (limit,)).fetchall():
+            try:
+                hist = json.loads(raw) if raw else []
+                if not hist:
+                    continue
+                last = hist[-1] if isinstance(hist[-1], dict) else {}
+                rows.append({"id": sid,
+                             "updated_at": float(updated_at or 0),
+                             "n": int(n or len(hist)),
+                             "last_task": str(last.get("task") or "")[:200],
+                             "last_final": str(last.get("final") or "")[:300]})
+            except Exception:  # noqa: BLE001
+                continue
+        conn.close()
+    except Exception:  # noqa: BLE001
+        return []
     return rows[:limit]
 
 
@@ -1764,6 +1920,16 @@ def delete_session(sid: str) -> dict:
                 removed.append(p.name)
         except Exception as exc:  # noqa: BLE001
             return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+    try:
+        conn = _session_db()
+        conn.execute("DELETE FROM sessions WHERE sid=?", (raw,))
+        conn.commit()
+        conn.close()
+        removed.append("sessions_unified:" + raw)
+    except Exception:  # noqa: BLE001
+        pass
+    with _SESSION_LOCK:
+        _SESSION_CACHE.pop(raw, None)
     return {"ok": True, "removed": removed, "session_id": raw}
 
 

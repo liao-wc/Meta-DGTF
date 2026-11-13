@@ -1,3 +1,12 @@
+【App 2.11.74（2026-11-13，PATCH · Super Agent 会话历史统一存储）】· 引擎 V2.4.1
+【主题】Super Agent 会话历史按会话分散 JSON 存储，不是统一缓存/统一会话存储。
+【修改】
+  - 新增 sessions_unified.sqlite3 统一会话库；
+  - load/save/list/delete 改统一库；
+  - 后台迁移旧 JSON，迁移期间回退旧列表；
+  - 内存缓存同步。
+【验证】9516 旧会话迁移；统一库约3.97MB；list约0.01s；load/save/delete通过；py_compile/node check PASS。
+
 【App 2.11.73（2026-11-13，PATCH · 修复DSH本对话读取超时）】· 引擎 V2.4.1
 【主题】DSH 2517 轮会话整段读取超 15s，前端显示读取失败。
 【修改】
