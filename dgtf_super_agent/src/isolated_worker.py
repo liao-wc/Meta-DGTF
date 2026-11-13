@@ -48,10 +48,20 @@ def run_isolated(task, root=".", timeout=180, permission="read-only",
            "--long-term-memory", "--self-feedback", "--answer-llm",
            "--autonomy-enabled", "--auto-max-rounds", "4",
            "--retrieval-items", "3", "--max-wall", str(max(30, timeout - 15))]
-    if os.getenv("DEEPSEEK_API_KEY"):
-        cmd += ["--remote-enabled", "--remote-key-env", "DEEPSEEK_API_KEY",
-                "--remote-base-url", "https://api.deepseek.com/v1",
-                "--remote-model", "deepseek-chat"]
+    try:
+        from dgtf_app import llm_credentials as _lc
+        _lc.apply_env()
+        _key = _lc.api_key()
+        _base = _lc.base_url()
+        _model = _lc.model()
+    except Exception:
+        _key, _base, _model = os.getenv("DEEPSEEK_API_KEY", ""), "", ""
+        _base = _base or "https://api.deepseek.com/v1"
+        _model = _model or "deepseek-chat"
+    if _key:
+        cmd += ["--remote-enabled", "--remote-key-env", "Super_Agent_API_KEY",
+                "--remote-base-url", _base,
+                "--remote-model", _model]
     t0 = time.time()
     events = []
     answer = ""

@@ -234,7 +234,7 @@ async function loadConfig() {
       `<br>产物 <b>${c.outputs.count}</b> 份 · ${c.outputs.total_mb} MB`;
     $('#mock').checked = !!c.mock_default;
     $('#cost-warn').textContent = k.api_key
-      ? '' : '⚠ .env 里没有 DGTF_API_KEY，真实运行会失败；可先用演练模式验证界面。';
+      ? '' : '⚠ .env 里没有 Super_Agent_API_KEY，真实运行会失败；可先用演练模式验证界面。';
   } catch (e) {
     $('#env-info').textContent = '无法读取配置：' + e.message;
   }

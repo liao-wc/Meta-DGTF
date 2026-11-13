@@ -82,7 +82,7 @@ def local_model_usable(base_url="http://127.0.0.1:8773/v1",
 
 def choose_executor(task, *, permission="read-only", local_available=None,
                     local_base_url="http://127.0.0.1:8773/v1",
-                    remote_enabled=False, remote_key_env="DEEPSEEK_API_KEY",
+                    remote_enabled=False, remote_key_env="Super_Agent_API_KEY",
                     production_enabled=True, advanced_auto=True,
                     prefer_dsh=False, dsh_available=False,
                     feedback=None):

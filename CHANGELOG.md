@@ -1,3 +1,25 @@
+【V2.4.1（2026-11-08，引擎 PATCH · 全设计链路）】· 生产入口 Meta-DGTF-V2.4.1.py
+【主题】LayerScheduler 全模式启用；traversal ascend/descend/dialectic executable；输出调度 hybrid；early_solve 与 min_rounds_judgeable 默认开启。
+【定位】完整发布段落见本文件「【V2.4.1（2026-11-08，引擎 PATCH · 全设计链路）】」原文；此处为发布门禁索引摘要，内容不重复计权。
+【验证】fast_gate 31/31 PASS、文件完整性 bad=0、App 全检查 PASS。
+
+【App 2.11.107（2026-11-13，PATCH · 统一Super Agent KEY与V2团队闭环）】· 引擎 V2.4.1
+【主题】大模型API服务多处各自读取旧KEY；V2/团队缺少真实执行验收。
+【修改】
+  - 新增 llm_credentials 单一凭证入口；
+  - KEY优先级 Super_Agent_API_KEY→DGTF→DEEPSEEK→OPENAI；
+  - 启动/子进程/V2/引擎/LLM客户端统一镜像旧KEY；
+  - 新增 llm_credentials 脱敏状态接口；
+  - V2 真实远程调用并注入工作区上下文；
+  - 团队入队自动调度，子会话超时自动本地降级；
+  - 新增 key/V2/team 验收，全量13套。
+【验证】key_source=Super_Agent_API_KEY、别名已设置、无泄露；V2 remote完成；团队fallback完成；全量13/13 PASS。
+
+【App 2.11.106（2026-11-13，PATCH · 单实例与单密钥）】
+【主题】跨进程单实例锁 + Super_Agent_API_KEY 默认化。
+【修改】启动先拿 leader 锁再探端口，重复实例退出码 2；web_search 默认密钥环境变量与前端提示统一为 Super_Agent_API_KEY。
+【验证】双进程同端口实测第二实例退出 2；版本/完整性/密钥检查 PASS。
+
 【App 2.11.105（2026-11-13，PATCH · Super Agent统一路由决策器）】· 引擎 V2.4.1
 【主题】quick_answer/app_action/team/v2/local 各自旁路判断，缺少统一路由。
 【修改】

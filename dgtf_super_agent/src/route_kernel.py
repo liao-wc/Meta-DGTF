@@ -84,8 +84,10 @@ def _layer_retrieval(task, mode, root='.', limit=3, ttl_hours=24, retries=2):
               or os.getenv("DEEPSEEK_API_KEY") or "").strip()
     if _sa:
         # 优先级：Super_Agent_API_KEY → DGTF_API_KEY → DEEPSEEK_API_KEY
+        os.environ["Super_Agent_API_KEY"] = _sa
         os.environ["DGTF_API_KEY"] = _sa
         os.environ["DEEPSEEK_API_KEY"] = _sa
+        os.environ["OPENAI_API_KEY"] = _sa
     items = []
     if mode == "auto":
         for _attempt in range(max(0, int(retries or 0)) + 1):

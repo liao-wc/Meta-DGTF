@@ -82,7 +82,7 @@ def main() -> int:
     ap.add_argument("--no-remote-enabled", dest="remote_enabled", action="store_false")
     ap.add_argument("--remote-base-url", default="https://api.deepseek.com/v1")
     ap.add_argument("--remote-model", default="deepseek-chat")
-    ap.add_argument("--remote-key-env", default="DEEPSEEK_API_KEY")
+    ap.add_argument("--remote-key-env", default="Super_Agent_API_KEY")
     ap.add_argument("--advanced-auto", dest="advanced_auto", action="store_true", default=True)
     ap.add_argument("--no-advanced-auto", dest="advanced_auto", action="store_false")
     args = ap.parse_args()
@@ -135,7 +135,7 @@ def main() -> int:
                 remote_enabled=bool(args.remote_enabled),
                 remote_base_url=str(args.remote_base_url or ""),
                 remote_model=str(args.remote_model or ""),
-                remote_key_env=str(args.remote_key_env or "DEEPSEEK_API_KEY"),
+                remote_key_env=str(args.remote_key_env or "Super_Agent_API_KEY"),
                 advanced_auto=bool(args.advanced_auto))
             status = str(snap.get("status") or "done")
             _ans = str(snap.get("answer") or "")

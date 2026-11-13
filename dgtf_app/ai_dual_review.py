@@ -101,13 +101,19 @@ def _review(pack):
     if not q or not ans:
         return None
     _load_env()
-    dk = os.getenv("DGTF_API_KEY") or os.getenv("DEEPSEEK_API_KEY") or ""
-    db = os.getenv("DGTF_BASE_URL") or os.getenv("DEEPSEEK_BASE_URL") or "https://api.deepseek.com/v1"
+    try:
+        from dgtf_app import llm_credentials as _lc
+        _lc.apply_env()
+        dk = _lc.api_key()
+        db = _lc.base_url()
+        dm = _lc.model()
+    except Exception:
+        dk, db, dm = "", "https://api.deepseek.com/v1", "deepseek-chat"
     qk = os.getenv("QWEN_API_KEY") or os.getenv("Qwen_API_key") or ""
     qb = os.getenv("QWEN_BASE_URL") or "https://dashscope.aliyuncs.com/compatible-mode/v1"
     from concurrent.futures import ThreadPoolExecutor
     with ThreadPoolExecutor(max_workers=2) as ex:
-        fd = ex.submit(_one, "dsh", "deepseek-chat", db, dk, q, ans)
+        fd = ex.submit(_one, "dsh", dm, db, dk, q, ans)
         fq = ex.submit(_one, "qwen", "qwen-plus", qb, qk, q, ans)
         dsh, qwen = fd.result(), fq.result()
     # Qwen 不可用（欠费/无 key/接口失败）时，用已配置的 DSH/DeepSeek 做独立第二评审，

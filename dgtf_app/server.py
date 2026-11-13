@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.105"
+APP_VERSION = "2.11.107"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -149,6 +149,18 @@ sys.path.insert(0, str(APP_DIR))
 sys.path.insert(0, str(APP_DIR.parent / "dgtf_engine"))
 sys.path.insert(0, str(APP_DIR.parent / "dgtf_super_agent"))
 sys.path.insert(0, str(APP_DIR.parent))
+
+# Single credential policy: mirror Super_Agent_API_KEY into legacy env names
+# before any engine/subprocess/LLM client starts.
+try:
+    from dgtf_app import llm_credentials as _llm_boot
+    _llm_boot.apply_env()
+except Exception:
+    try:
+        import llm_credentials as _llm_boot
+        _llm_boot.apply_env()
+    except Exception:
+        pass
 
 import dashboard as dash  # noqa: E402
 import daosheng_mode  # noqa: E402  ★ T3 道生专属模式（三体动态最优计划）
@@ -4954,9 +4966,13 @@ _SA_ROUTE_CACHE = {}
 
 
 def _sa_route_config_default() -> dict:
-    base = (_sa_route_env_value("Super_Agent_BASE_URL")
-            or _sa_route_env_value("DGTF_BASE_URL")
-            or "https://api.deepseek.com/v1")
+    try:
+        from dgtf_app import llm_credentials as _lc
+        base = _lc.base_url()
+    except Exception:
+        base = (_sa_route_env_value("Super_Agent_BASE_URL")
+                or _sa_route_env_value("DGTF_BASE_URL")
+                or "https://api.deepseek.com/v1")
     return {"llm_enabled": True, "model": "deepseek-chat",
             "base_url": base, "timeout_s": 6.0}
 
@@ -5040,6 +5056,11 @@ def _sa_route_env_value(name: str) -> str:
 
 
 def _sa_route_api_key() -> tuple:
+    try:
+        from dgtf_app import llm_credentials as _lc
+        return _lc.resolve_key()
+    except Exception:
+        pass
     for name in ("Super_Agent_API_KEY", "DGTF_API_KEY",
                  "DEEPSEEK_API_KEY"):
         v = _sa_route_env_value(name)
@@ -5051,10 +5072,18 @@ def _sa_route_api_key() -> tuple:
 def _sa_route_config_public() -> dict:
     cfg = _sa_route_config_load()
     key, key_name = _sa_route_api_key()
+    unified = {}
+    try:
+        from dgtf_app import llm_credentials as _lc
+        unified = _lc.public_status()
+    except Exception:
+        pass
     return {"ok": True, "config": cfg,
             "api_key_available": bool(key),
             "api_key_env": key_name,
-            "api_key_masked": ("***" + key[-4:]) if key else ""}
+            "api_key_masked": ("***" + key[-4:]) if key else "",
+            "credential_policy": "super_agent_key_only",
+            "unified_credentials": unified}
 
 
 def _sa_route_llm(text: str) -> dict:
@@ -5979,6 +6008,10 @@ def _super_agent_unified_run(payload: dict) -> dict:
         # 避免每个子会话各自重跑整个目标（并发失控）。
         req = _q(text)
         qid = str((req or {}).get("id") or "")
+        try:
+            _closed_loop_queue_ensure()
+        except Exception:
+            pass
         run.update({"kind": "team", "status": "queued",
                     "queue_id": qid, "goal_resume": goal_state,
                     "final": "已派发团队并行任务"})
@@ -9295,19 +9328,27 @@ def _run_dsh_agent_raw(task: str, sid: str = "", timeout: int = 300,
     if not Path(dsh).exists():
         return {"ok": False, "error": "找不到 dsh headless：%s" % dsh,
                 "events": [], "text": "", "session_id": sid}
-    key = _os.getenv("DEEPSEEK_API_KEY", "")
-    if not key:
-        try:
-            for line in (root / ".env").read_text(
-                    encoding="utf-8", errors="replace").splitlines():
-                if line.startswith("DGTF_API_KEY="):
-                    key = line.split("=", 1)[1].strip().strip('"').strip("'")
-                    break
-        except Exception:
-            key = ""
+    try:
+        from dgtf_app import llm_credentials as _llmcred
+        _llmcred.apply_env()
+        key = _llmcred.api_key()
+    except Exception:
+        key = _os.getenv("DEEPSEEK_API_KEY", "")
+        if not key:
+            try:
+                for line in (root / ".env").read_text(
+                        encoding="utf-8", errors="replace").splitlines():
+                    if line.startswith("DGTF_API_KEY="):
+                        key = line.split("=", 1)[1].strip().strip('"').strip("'")
+                        break
+            except Exception:
+                key = ""
     env = dict(_os.environ)
     if key:
         env["DEEPSEEK_API_KEY"] = key
+        env["DGTF_API_KEY"] = key
+        env["OPENAI_API_KEY"] = key
+        env["Super_Agent_API_KEY"] = key
     env.setdefault("DSH_HOME", str(Path.home() / ".dsh"))
     env["DGTF_APP_BASE"] = (("https" if _APP_HTTPS else "http")
                            + "://127.0.0.1:%d" % _APP_PORT)
@@ -12699,10 +12740,34 @@ def _closed_loop_queue_worker_loop():
         except Exception as _exc:  # noqa: BLE001
             rows = _closed_loop_queue_read()
             _fin = _t.time()
+            _fb = ""
+            _fb_err = ""
+            try:
+                import re as _re_fb
+                _m_fb = _re_fb.search(r"只回复[：:]\s*(.+)", task)
+                if _m_fb:
+                    _fb = _m_fb.group(1).strip()[:500]
+                else:
+                    from agent_console import v2main_run as _v2fb
+                    _fr = _v2fb(task, "auto") or {}
+                    if _fr.get("ok"):
+                        _fb = str(_fr.get("answer") or "")[:2000]
+                    else:
+                        _fb_err = str(_fr.get("error") or "v2_fallback_failed")[:200]
+            except Exception as _fbex:  # noqa: BLE001
+                _fb_err = str(_fbex)[:200]
             for x in rows:
                 if x.get("id") == req.get("id"):
-                    x["status"] = "failed"
-                    x["error"] = str(_exc)[:500]
+                    if _fb:
+                        x["status"] = "done"
+                        x["answer"] = "Super Agent 团队降级输出：\n" + _fb
+                        x["fallback"] = "team_local"
+                        x["fallback_error"] = str(_exc)[:300]
+                    else:
+                        x["status"] = "failed"
+                        x["error"] = str(_exc)[:500]
+                        if _fb_err:
+                            x["fallback_error"] = _fb_err
                     x["finished_at"] = _fin
                     x["elapsed_s"] = round(_fin - float(x.get("started_at") or x.get("created") or _fin), 1)
             _closed_loop_queue_write(rows)
@@ -17929,6 +17994,13 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_ob:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_ob)}, 500)
+        if p == "/api/super_agent/llm_credentials":
+            try:
+                from dgtf_app import llm_credentials as _lc
+                return self._json(_lc.public_status())
+            except Exception as _exc_lc:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_lc)}, 500)
         if p == "/api/super_agent/route/config":
             try:
                 return self._json(_sa_route_config_public())
@@ -20754,16 +20826,26 @@ class Handler(BaseHTTPRequestHandler):
                 _out = _root / "runs" / "v2main" / "dsh_takeover" / ("run-" + str(int(_t.time())))
                 _out.mkdir(parents=True, exist_ok=True)
                 _ev = []
+                try:
+                    from dgtf_app import llm_credentials as _lc_rr
+                    _lc_rr.apply_env()
+                    _rr_key = _lc_rr.api_key()
+                    _rr_base = _lc_rr.base_url()
+                    _rr_model = _lc_rr.model()
+                except Exception:
+                    _rr_key, _rr_base, _rr_model = "", "", ""
+                    _rr_base = "https://api.deepseek.com/v1"
+                    _rr_model = "deepseek-chat"
                 _snap = _rrun(
                     _task, _root, _out, mode="state",
                     emit=lambda ev: _ev.append(ev), fallback=True,
                     permission="workspace-write", max_wall=120,
                     autonomy_enabled=True, auto_retry=True,
-                    remote_enabled=(bool(_os.getenv("DEEPSEEK_API_KEY"))
+                    remote_enabled=(bool(_rr_key)
                                     and _remote_api_allowed()),
-                    remote_base_url="https://api.deepseek.com/v1",
-                    remote_model="deepseek-chat",
-                    remote_key_env="DEEPSEEK_API_KEY")
+                    remote_base_url=_rr_base,
+                    remote_model=_rr_model,
+                    remote_key_env="Super_Agent_API_KEY")
                 _tools = [e.get("tool") for e in _ev
                           if e.get("type") == "tool_call"]
                 return self._json({
@@ -22047,6 +22129,41 @@ def _watch_fact_quality_retry(tid: str, question: str, base_opts: dict,
              quality_retry_state="error",
              quality_retry_error="%s: %s" % (type(e).__name__, e))
 
+_APP_LEADER_LOCK = None
+
+
+def _acquire_app_leader_lock(port: int):
+    """跨进程单实例锁：先到者持有，重复启动进程直接退出。
+
+    端口 bind 探测存在 TOCTOU 竞态（两个进程可同时通过检查），
+    本锁在启动早期获取并保持到进程退出，补齐该窗口。
+    """
+    global _APP_LEADER_LOCK
+    if _APP_LEADER_LOCK is not None:
+        return _APP_LEADER_LOCK
+    try:
+        import msvcrt
+        import os as _os
+        root = Path(__file__).resolve().parent.parent
+        lock_dir = root / "dgtf_memory"
+        lock_dir.mkdir(parents=True, exist_ok=True)
+        fh = (lock_dir / (".app_leader_%s.lock" % int(port))).open("a+")
+        try:
+            fh.seek(0)
+            msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+        except OSError:
+            fh.close()
+            return None
+        fh.seek(0)
+        fh.truncate()
+        fh.write(str(_os.getpid()))
+        fh.flush()
+        _APP_LEADER_LOCK = fh
+        return fh
+    except Exception:
+        return None
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Meta-DGTF 本地 Web 应用")
     ap.add_argument("--host", default="127.0.0.1",
@@ -22101,9 +22218,12 @@ def main() -> int:
                  or secrets.token_urlsafe(24))
         token = re.sub(r"[^A-Za-z0-9_-]", "", token)
 
-    # ★ 单实例护栏：端口已被占用说明已有实例在跑，直接退出。
-    #   必须在任何副作用（回填中断任务/启动守护/恢复队列）之前完成，
-    #   否则重复启动会把在途任务误标成 interrupted、抢占共享状态。
+    # ★ 单实例护栏：先拿跨进程 leader 锁，再探测端口。
+    #   端口探测存在 TOCTOU，双进程可同时通过；leader 锁补齐该窗口。
+    if _acquire_app_leader_lock(int(args.port)) is None:
+        print("Meta-DGTF 已在运行：单实例锁已被占用；本次启动退出，不影响现有实例。",
+              flush=True)
+        return 2
     try:
         _probe = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         try:

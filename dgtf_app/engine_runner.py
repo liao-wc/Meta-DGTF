@@ -196,10 +196,21 @@ def load_dotenv() -> dict:
 def credential_status() -> dict:
     """给前端看的凭据状态——只报「有没有」，绝不回传值。"""
     env = load_dotenv()
+    try:
+        from dgtf_app import llm_credentials as _lc
+        _lc.apply_env()
+        key = _lc.api_key()
+        base = _lc.base_url()
+        source = _lc.key_source()
+    except Exception:
+        key = env.get("DGTF_API_KEY", "")
+        base = env.get("DGTF_BASE_URL", "https://api.deepseek.com/v1")
+        source = "DGTF_API_KEY" if key else ""
     return {
-        "api_key": bool(env.get("DGTF_API_KEY")),
-        "base_url": env.get("DGTF_BASE_URL", "https://api.deepseek.com/v1"),
-        "web_search": bool(env.get("DGTF_API_KEY")),  # 默认官方检索/抓取共用 DGTF_API_KEY
+        "api_key": bool(key),
+        "api_key_env": source,
+        "base_url": base,
+        "web_search": bool(key),
         "tavily": bool(env.get("TAVILY_API_KEY")),
     }
 
@@ -214,11 +225,19 @@ def current_balance() -> float | None:
     if now - _BAL["t"] < 15 and _BAL["val"] is not None:
         return _BAL["val"]
     env = load_dotenv()
-    base = env.get("DGTF_BASE_URL", "https://api.deepseek.com/v1").rstrip("/")
+    try:
+        from dgtf_app import llm_credentials as _lc
+        _lc.apply_env()
+        base = _lc.base_url()
+        key = _lc.api_key()
+    except Exception:
+        base = env.get("DGTF_BASE_URL", "https://api.deepseek.com/v1")
+        key = env.get("DGTF_API_KEY", "")
+    base = str(base).rstrip("/")
     try:
         req = urllib.request.Request(
             base + "/user/balance",
-            headers={"Authorization": "Bearer " + env.get("DGTF_API_KEY", "")})
+            headers={"Authorization": "Bearer " + key})
         with urllib.request.urlopen(req, timeout=10) as r:
             d = json.loads(r.read().decode("utf-8", "replace"))
         bi = (d.get("balance_infos") or [{}])[0]

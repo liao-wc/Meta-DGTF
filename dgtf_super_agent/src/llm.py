@@ -7,6 +7,15 @@ import os
 import urllib.request
 
 
+# Single credential policy: make the Super-Agent key available to every
+# OpenAI-compatible client, including standalone runner imports.
+try:
+    from dgtf_app import llm_credentials as _llm_credentials
+    _llm_credentials.apply_env()
+except Exception:
+    _llm_credentials = None
+
+
 _LLM_CACHE_STATS = {"calls": 0, "hit": 0, "miss": 0}
 
 
@@ -123,8 +132,14 @@ class OpenAICompatibleClient:
         self.total_tokens = 0
         self.cache_hit_tokens = 0
         self.cache_miss_tokens = 0
-        self.base_url = (base_url or os.getenv("DGTF_LLM_BASE_URL")
-                         or "https://api.deepseek.com/v1").rstrip("/")
+        _default_base = base_url or os.getenv("DGTF_LLM_BASE_URL") or ""
+        if not _default_base:
+            try:
+                from dgtf_app import llm_credentials as _lc
+                _default_base = _lc.base_url()
+            except Exception:
+                _default_base = "https://api.deepseek.com/v1"
+        self.base_url = _default_base.rstrip("/")
         self.model = model
         self.api_key_env = api_key_env
         self.timeout = float(timeout)
@@ -143,7 +158,20 @@ class OpenAICompatibleClient:
         return b
 
     def _key(self):
-        return os.getenv(self.api_key_env, "").strip()
+        key = os.getenv(self.api_key_env, "").strip()
+        if key or self._is_local():
+            return key
+        for name in ("Super_Agent_API_KEY", "Super-Agent_API_KEY",
+                     "DGTF_API_KEY", "DEEPSEEK_API_KEY",
+                     "OPENAI_API_KEY"):
+            val = os.getenv(name, "").strip()
+            if val:
+                return val
+        try:
+            from dgtf_app import llm_credentials as _lc
+            return _lc.api_key()
+        except Exception:
+            return ""
 
     def _is_local(self):
         return "127.0.0.1" in self.base_url or "localhost" in self.base_url
@@ -199,7 +227,7 @@ class OpenAICompatibleClient:
 
     def complete(self, system: str, user: str, json_mode: bool = False) -> str:
         _budget_reserve(not self._is_local())
-        key = os.getenv(self.api_key_env, "").strip()
+        key = self._key()
         if not key:
             raise RuntimeError("LLM API key missing: " + self.api_key_env)
         data = json.dumps(self.body(system, user, json_mode), ensure_ascii=False).encode("utf-8")

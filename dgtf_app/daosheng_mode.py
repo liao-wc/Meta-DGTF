@@ -1802,7 +1802,8 @@ def _choose_engine_mode(tier: str, m4: dict) -> tuple[str, str]:
 
 def _cloud_key_present() -> bool:
     """检查云 key：进程 env、项目 .env、凭据文件；只判存在，不读值。"""
-    keys = ("DEEPSEEK_API_KEY", "OPENAI_API_KEY",
+    keys = ("Super_Agent_API_KEY", "Super-Agent_API_KEY",
+            "DEEPSEEK_API_KEY", "OPENAI_API_KEY",
             "DASHSCOPE_API_KEY", "MOONSHOT_API_KEY", "DGTF_API_KEY")
     if any(bool(os.getenv(k)) for k in keys):
         return True

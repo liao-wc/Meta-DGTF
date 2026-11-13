@@ -256,10 +256,11 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
      - stdout 含 cwd-replay-ok；
      - 命令超时被终止，status=timeout，exit_code=1。
 27. 全量验收脚本：
-   - scripts/super_agent_full_check.py 顺序运行 10 套验收；
-   - ui_contract / router / runtime / local_run / worktree / source_webhook /
-     outbox_webhook / github_outbound / feishu_outbound / browser；
-   - 结果：10/10 PASS；
+   - scripts/super_agent_full_check.py 顺序运行 13 套验收；
+   - ui_contract / router / llm_key / runtime / browser / local_run /
+     worktree / v2 / team / source_webhook / outbox_webhook /
+     github_outbound / feishu_outbound；
+   - 结果：13/13 PASS；
    - 覆盖 UI 契约、统一路由、统一调度、真实本地任务、多任务隔离、
      worktree 隔离、Source 安全、Outbox file/webhook、GitHub/Feishu 出站、
      真实浏览器点击；
@@ -313,8 +314,40 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
      - apply 后主工作树出现文件，测试后删除；
      - 全量 9/9 PASS。
 
+30. 统一 LLM 凭证策略（Super Agent KEY）：
+   - 新增 dgtf_app/llm_credentials.py 单一入口；
+   - 优先级：Super_Agent_API_KEY → DGTF_API_KEY → DEEPSEEK_API_KEY → OPENAI_API_KEY；
+   - apply_env() 把解析结果镜像到 DGTF_API_KEY / DEEPSEEK_API_KEY /
+     OPENAI_API_KEY / Super_Agent_API_KEY；
+   - server.py 启动时统一注入，所有子进程继承；
+   - 路由器、V2、DSH 接管、engine_runner、ai_dual_review、
+     dgtf_super_agent LLM 客户端、autonomous_runner、route_kernel 统一；
+   - GET /api/super_agent/llm_credentials 返回 policy/key_source/
+     fingerprint/masked/env_aliases_set，不返回密钥；
+   - /api/agent/v2main/llm_status 返回 Super_Agent_API_KEY；
+   - 验收：
+     - super_agent_llm_key_check.py PASS；
+     - key_source=Super_Agent_API_KEY；
+     - 别名已设置；
+     - 无密钥泄露；
+     - 全量 13/13 PASS。
+31. V2 / 团队真实执行闭环：
+   - V2：
+     - explicit v2 真实调用 Super Agent remote key；
+     - llm_source=super_agent_remote；
+     - 注入工作区只读上下文；
+     - super_agent_v2_check.py PASS；
+   - 团队：
+     - mode=team 入队后自动启动 dispatcher；
+     - 子会话并行执行；
+     - 子会话全部超时时自动降级本地输出并标记 fallback=team_local；
+     - super_agent_team_check.py PASS；
+   - 全量 13/13 PASS。
+
 ## 四、仍缺的能力（非阻塞，后续硬化）
 
+- V2 工作区上下文注入后仍需提升回答的“项目事实”密度，当前远程模型偶尔停留在流程描述。
+- 团队降级路径可保证任务完成，但真实子会话全部超时时缺少部分结果聚合。
 - worktree 基于 HEAD 创建，不含主工作树未提交改动；如需包含需额外补丁/快照策略。
 - DSH 每 Ticket 会话执行后已 cancel，但删除 API 尚未打通，会话在 DSH GUI 中保留供审计，需要时可手动清理。
 - 可继续扩展：审批 UI、更多 Source 适配器、worktree 并发配额与自动清理定时器。

@@ -53,7 +53,8 @@ DEFAULT_CONFIG = {
     "llm_model": "local",
     "remote_base_url": "https://api.deepseek.com/v1",
     "remote_model": "deepseek-chat",
-    "remote_key_env": "DEEPSEEK_API_KEY",
+    "remote_key_env": "Super_Agent_API_KEY",
+    "remote_api_enabled": True,
     "max_steps": 8,
     "max_tool_steps": 6,
     "thinking": "off",
@@ -92,7 +93,8 @@ def _version() -> str:
 def _v2_configured() -> bool:
     if not (ROOT / "meta_dgtf_agent" / "v2_team_runner.py").is_file():
         return False
-    if os.getenv("DGTF_API_KEY") or os.getenv("OPENAI_API_KEY"):
+    if os.getenv("Super_Agent_API_KEY") or os.getenv("DGTF_API_KEY") \
+            or os.getenv("OPENAI_API_KEY"):
         return True
     env = ROOT / ".env"
     if not env.is_file():
@@ -170,7 +172,7 @@ def load_config() -> dict:
     cfg["llm_model"] = str(cfg.get("llm_model") or "local")
     cfg["remote_base_url"] = str(cfg.get("remote_base_url") or "https://api.deepseek.com/v1")
     cfg["remote_model"] = str(cfg.get("remote_model") or "deepseek-chat")
-    cfg["remote_key_env"] = str(cfg.get("remote_key_env") or "DEEPSEEK_API_KEY")
+    cfg["remote_key_env"] = str(cfg.get("remote_key_env") or "Super_Agent_API_KEY")
     return cfg
 
 
@@ -219,7 +221,7 @@ def save_config(updates: dict) -> dict:
     if "remote_model" in updates:
         cfg["remote_model"] = str(updates.get("remote_model") or "deepseek-chat")
     if "remote_key_env" in updates:
-        cfg["remote_key_env"] = str(updates.get("remote_key_env") or "DEEPSEEK_API_KEY")
+        cfg["remote_key_env"] = str(updates.get("remote_key_env") or "Super_Agent_API_KEY")
     if "llm_model" in updates:
         cfg["llm_model"] = str(updates.get("llm_model") or "local")
     if "autonomy_enabled" in updates:
@@ -965,7 +967,7 @@ def fullchain_status(app_version: str = "") -> dict:
 
 
 def _load_v2main_env() -> dict:
-    """Load LLM credentials from the main project's .env without printing them."""
+    """Load credentials through the single Super-Agent key policy."""
     import os
     p = ROOT / ".env"
     loaded = {}
@@ -980,18 +982,20 @@ def _load_v2main_env() -> dict:
             if k and v and k not in os.environ:
                 os.environ[k] = v
                 loaded[k] = True
-    _sa = str(os.getenv("Super_Agent_API_KEY")
-              or os.getenv("Super-Agent_API_KEY") or "").strip()
-    _dgtf = str(os.getenv("DGTF_API_KEY") or "").strip()
-    _ds = str(os.getenv("DEEPSEEK_API_KEY") or "").strip()
-    _key = _sa or _dgtf or _ds
+    try:
+        from dgtf_app import llm_credentials as _lc
+        _meta = _lc.apply_env()
+        _key = _lc.api_key()
+        _src = _lc.key_source()
+    except Exception:
+        _key, _src = "", ""
     if _key:
         os.environ["DEEPSEEK_API_KEY"] = _key
         os.environ["DGTF_API_KEY"] = _key
-        _src = ("Super_Agent_API_KEY" if _sa else
-                ("DGTF_API_KEY" if _dgtf else "DEEPSEEK_API_KEY"))
+        os.environ["OPENAI_API_KEY"] = _key
         loaded["DEEPSEEK_API_KEY"] = _src
         loaded["DGTF_API_KEY"] = _src
+        loaded["Super_Agent_API_KEY"] = _src
     return loaded
 
 
@@ -1157,22 +1161,69 @@ def _is_workspace_task(task: str) -> bool:
         k in q for k in ("深度", "研究", "论证", "代码", "调试", "证明", "架构"))
 
 
+def _v2main_workspace_context(task: str) -> str:
+    """Small read-only workspace context so V2 LLM answers are grounded."""
+    q = str(task or "")
+    if not any(k in q for k in (
+            "项目", "工作区", "README", "代码", "架构", "目录", "文件",
+            "分析", "总结", "仓库", "模块", "实现", "入口")):
+        return ""
+    root = ROOT
+    parts = []
+    try:
+        top = sorted([p.name + ("/" if p.is_dir() else "")
+                      for p in root.iterdir()
+                      if not p.name.startswith(".") and p.name not in (
+                          "archive", "outputs", "runs", "dgtf_memory")])[:60]
+        if top:
+            parts.append("工作区顶层：" + "、".join(top))
+    except Exception:
+        pass
+    try:
+        readme = (root / "README.md")
+        if readme.is_file():
+            txt = readme.read_text(encoding="utf-8", errors="replace")
+            parts.append("README 摘录：\n" + txt[:5000])
+    except Exception:
+        pass
+    try:
+        layout = (root / "PROJECT_LAYOUT.md")
+        if layout.is_file():
+            txt = layout.read_text(encoding="utf-8", errors="replace")
+            parts.append("项目布局摘录：\n" + txt[:2200])
+    except Exception:
+        pass
+    return "\n\n".join(parts)[:9000]
+
+
 def _v2main_llm_target(task: str = "") -> tuple[str, str, str]:
     import os as _os
     base = _os.getenv("DGTF_V2MAIN_LLM_BASE_URL") or ""
     model = _os.getenv("DGTF_V2MAIN_LLM_MODEL") or ""
     if base and model:
         return base, model, "env"
+    try:
+        from dgtf_app import llm_credentials as _lc
+        _lc.apply_env()
+        _key = _lc.api_key()
+        _base = _lc.base_url()
+        _model = _lc.model()
+    except Exception:
+        _key, _base, _model = "", "", ""
+    _remote = bool(_key) and bool(_remote_allowed()) and bool(
+        load_config().get("remote_api_enabled"))
     prefer_local = str(_os.getenv("DGTF_V2MAIN_LOCAL_FIRST", "1")) != "0"
     if prefer_local and _local_llm_available() and not _needs_remote_llm(task):
         return "http://127.0.0.1:8773/v1", "local", "local_simple"
     if prefer_local and _local_llm_available() and _needs_remote_llm(task):
-        if _os.getenv("DEEPSEEK_API_KEY") and _remote_allowed() and bool(load_config().get("remote_api_enabled")):
-            return "https://api.deepseek.com/v1", "deepseek-chat", "deepseek_complex"
+        if _remote:
+            return _base, _model, "super_agent_remote"
         return "http://127.0.0.1:8773/v1", "local", "local_complex"
+    if _remote:
+        return _base, _model, "super_agent_remote"
     base = _os.getenv("DGTF_BASE_URL") or "https://api.deepseek.com/v1"
-    model = "deepseek-chat" if _os.getenv("DEEPSEEK_API_KEY") else "local"
-    return base, model, "deepseek" if _os.getenv("DEEPSEEK_API_KEY") else "fallback"
+    model = _model if _key else "local"
+    return base, model, "super_agent_remote" if _key else "fallback"
 
 
 def _v2main_local_retry(task: str):
@@ -1239,16 +1290,24 @@ def _v2main_remote_retry(task: str):
     import os as _os
     if not bool(load_config().get("remote_api_enabled")) or not _remote_allowed():
         return None
-    if not _os.getenv("DEEPSEEK_API_KEY"):
+    try:
+        from dgtf_app import llm_credentials as _lc
+        _lc.apply_env()
+        _key = _lc.api_key()
+        _base = _lc.base_url()
+        _model = _lc.model()
+    except Exception:
+        _key, _base, _model = "", "", ""
+    if not _key:
         return None
     try:
         from dgtf_super_agent.src.llm import OpenAICompatibleClient as _LLM
         from dgtf_super_agent.src.v2_chain_runner import run_auto_chain
         snap, path = run_auto_chain(task, ROOT, ROOT / "runs" / "v2main",
-                                    llm=_LLM(base_url="https://api.deepseek.com/v1",
-                                             model="deepseek-chat", timeout=60.0),
+                                    llm=_LLM(base_url=_base, model=_model,
+                                             timeout=60.0),
                                     budget_tokens=int(_os.getenv("DGTF_V2MAIN_BUDGET_TOKENS", "20000") or 0))
-        return snap, path, "deepseek_quality"
+        return snap, path, "super_agent_quality"
     except Exception:
         return None
 
@@ -1296,13 +1355,17 @@ def v2main_run(task: str, mode: str = "auto") -> dict:
             from dgtf_super_agent.src.llm import OpenAICompatibleClient as _LLM
             from dgtf_super_agent.src.v2_chain_runner import run_auto_chain
             _base, _model, _llm_source = _v2main_llm_target(q)
+            _ctx = _v2main_workspace_context(q)
+            _llm_task = ((q + "\n\n【工作区只读上下文】\n" + _ctx)
+                         if _ctx else q)
             _budget = int(_os.getenv("DGTF_V2MAIN_BUDGET_TOKENS", "20000") or 0)
             _timeout = 30.0 if "127.0.0.1" in _base or "localhost" in _base else 60.0
-            snap, path = run_auto_chain(q, ROOT, ROOT / "runs" / "v2main",
+            snap, path = run_auto_chain(_llm_task, ROOT, ROOT / "runs" / "v2main",
                                         llm=_LLM(base_url=_base, model=_model,
                                                  timeout=_timeout),
                                         budget_tokens=_budget)
-            if _llm_source == "deepseek_complex" and (snap.get("status") != "done"
+            snap["workspace_context"] = bool(_ctx)
+            if _llm_source in ("super_agent_remote", "deepseek_complex") and (snap.get("status") != "done"
                                                        or snap.get("mode") == "workspace"):
                 _retry = _v2main_local_retry(q)
                 if _retry and _retry[0].get("status") == "done":
@@ -1312,14 +1375,18 @@ def v2main_run(task: str, mode: str = "auto") -> dict:
             from dgtf_super_agent.src.llm import OpenAICompatibleClient
             from dgtf_super_agent.src.v2_chain_runner import run_llm_chain
             _base, _model, _llm_source = _v2main_llm_target(q)
+            _ctx = _v2main_workspace_context(q)
+            _llm_task = ((q + "\n\n【工作区只读上下文】\n" + _ctx)
+                         if _ctx else q)
             _timeout = 30.0 if "127.0.0.1" in _base or "localhost" in _base else 60.0
             _llm = OpenAICompatibleClient(base_url=_base, model=_model,
                                           timeout=_timeout)
             _budget = int(_os.getenv("DGTF_V2MAIN_BUDGET_TOKENS", "20000") or 0)
             try:
-                snap, path = run_llm_chain(q, ROOT, ROOT / "runs" / "v2main",
+                snap, path = run_llm_chain(_llm_task, ROOT, ROOT / "runs" / "v2main",
                                            llm=_llm, max_tool_steps=2,
                                            budget_tokens=_budget)
+                snap["workspace_context"] = bool(_ctx)
             except Exception:
                 _retry = _v2main_local_retry(q)
                 if not _retry:
@@ -1406,14 +1473,19 @@ def v2main_history(limit: int = 30) -> dict:
 
 def v2main_llm_status() -> dict:
     """Report whether the standalone V2 chain can use a real LLM."""
-    import os
     import sys
     _load_v2main_env()
-    key = str(os.getenv("DEEPSEEK_API_KEY") or "").strip()
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
-    from dgtf_super_agent.src.llm import OpenAICompatibleClient
-    c = OpenAICompatibleClient()
+    try:
+        from dgtf_app import llm_credentials as _lc
+        _lc.apply_env()
+        key = _lc.api_key()
+        key_source = _lc.key_source()
+        base = _lc.base_url()
+        model = _lc.model()
+    except Exception:
+        key, key_source, base, model = "", "", "", ""
     local = ""
     try:
         import urllib.request as _u
@@ -1423,12 +1495,14 @@ def v2main_llm_status() -> dict:
         local = ""
     configured = bool(key) or bool(local)
     return {"ok": True, "configured": configured,
-            "api_key_env": "DEEPSEEK_API_KEY",
-            "base_url": (c.base_url if key else (local or c.base_url)),
-            "model": (c.model if key else ("local" if local else c.model)),
+            "api_key_env": key_source or "Super_Agent_API_KEY",
+            "credential_policy": "super_agent_key_only",
+            "base_url": (base if key else (local or base)),
+            "model": (model if key else ("local" if local else model)),
             "local_endpoint": local,
+            "remote_api_enabled": bool(load_config().get("remote_api_enabled")),
             "hint": ("" if configured else
-                     "设置 DEEPSEEK_API_KEY 或启动 127.0.0.1:8773 本地模型")}
+                     "设置 Super_Agent_API_KEY 或启动 127.0.0.1:8773 本地模型")}
 
 
 def v2main_export(limit: int = 20) -> dict:
@@ -2263,7 +2337,7 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = "", 
            "--remote-enabled" if cfg.get("remote_api_enabled") else "--no-remote-enabled",
            "--remote-base-url", str(cfg.get("remote_base_url") or "https://api.deepseek.com/v1"),
            "--remote-model", str(cfg.get("remote_model") or "deepseek-chat"),
-           "--remote-key-env", str(cfg.get("remote_key_env") or "DEEPSEEK_API_KEY"),
+           "--remote-key-env", str(cfg.get("remote_key_env") or "Super_Agent_API_KEY"),
            "--checkpoint-file", str(CHECKPOINT_DIR / (sid + ".json")),
            "--max-tokens", str(max(0, int(cfg.get("max_tokens") or 0))),
            "--max-wall", str(max(0.0, float(cfg.get("max_wall_seconds") or 0))),

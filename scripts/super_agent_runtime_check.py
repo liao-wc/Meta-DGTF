@@ -117,6 +117,15 @@ def main():
           {"config": route_cfg.get("config"),
            "api_key_available": route_cfg.get("api_key_available"),
            "api_key_env": route_cfg.get("api_key_env")})
+    creds = req("/api/super_agent/llm_credentials")
+    check("llm.credentials", creds.get("ok") is True
+          and creds.get("policy") == "super_agent_key_only"
+          and creds.get("key_source") == "Super_Agent_API_KEY",
+          {"policy": creds.get("policy"),
+           "key_source": creds.get("key_source"),
+           "key_available": creds.get("key_available"),
+           "base_url": creds.get("base_url"),
+           "model": creds.get("model")})
     mandate = r.get("mandate") or {}
     check("mandate.attached", bool(mandate.get("mandate_id"))
           and mandate.get("source") == "app" and mandate.get("scope") == "workspace",

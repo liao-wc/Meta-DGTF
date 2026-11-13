@@ -11,14 +11,17 @@ ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = [
     ("ui_contract", "super_agent_ui_contract_check.py", 120),
     ("router", "super_agent_router_check.py", 120),
+    ("llm_key", "super_agent_llm_key_check.py", 120),
     ("runtime", "super_agent_runtime_check.py", 180),
+    ("browser", "super_agent_browser_check.py", 180),
     ("local_run", "super_agent_local_run_check.py", 240),
     ("worktree", "super_agent_worktree_check.py", 300),
+    ("v2", "super_agent_v2_check.py", 300),
+    ("team", "super_agent_team_check.py", 300),
     ("source_webhook", "super_agent_source_check.py", 120),
     ("outbox_webhook", "super_agent_outbox_webhook_check.py", 180),
     ("github_outbound", "super_agent_github_outbound_check.py", 180),
     ("feishu_outbound", "super_agent_feishu_outbound_check.py", 180),
-    ("browser", "super_agent_browser_check.py", 180),
 ]
 
 
