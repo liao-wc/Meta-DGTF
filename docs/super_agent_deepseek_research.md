@@ -367,6 +367,14 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+88. 长期经验记忆：
+   - 新增 dgtf_app/experience.py；
+   - 完成/失败 run 写入 experience_journal.jsonl，按 run_id 去重；
+   - 任务相似度检索（中英文词项重叠），治理提示注入“历史经验”；
+   - outbox记录任务/结果/状态，不含密钥；
+   - 新增 experience 验收（record/dedupe/recall/prompt/no_false_hit）；
+   - 全量门禁扩为27套。
+
 87. 外部凭证就绪端点：
    - 新增 GET /api/super_agent/outbox/credentials；
    - 返回 github_configured / feishu_configured，不返回token值；

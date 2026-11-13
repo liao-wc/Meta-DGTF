@@ -12,6 +12,15 @@
 【主题】宽限窗口 120s 短于慢任务耗时，代码类任务完成前被误判“执行中断”。
 【修改】_agent_local_chat_status 宽限窗口 120s→300s（对齐 max_wall_seconds）；版本 2.11.118，缓存串 2.11.118-a。
 【验证】修复前 code 用例 143.5s 被误判 interrupted；通用评测目标 5/5。
+【App 2.11.176（2026-11-14，PATCH · 长期经验记忆）】· 引擎 V2.4.1
+【主题】Super Agent缺少跨任务长期经验。
+【修改】
+  - 新增experience期刊；
+  - 完成run写入并按id去重；
+  - 相似任务检索注入治理提示；
+  - 新增experience验收，门禁27套。
+【验证】record/error/dedupe/recall/prompt/no_false_hit全部PASS。
+
 【App 2.11.175（2026-11-14，PATCH · 外部通道凭证就绪端点）】· 引擎 V2.4.1
 【主题】真实GitHub/飞书凭证状态不可见。
 【修改】

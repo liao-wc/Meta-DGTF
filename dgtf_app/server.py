@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.175"
+APP_VERSION = "2.11.176"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -3605,7 +3605,14 @@ def _dsh_kick_autostart(reason=""):
 
 def _governed_task_prompt(task):
     """Super Agent 治理层：只给规则和任务边界，不替代 DSH 执行循环。"""
+    _exp_block = ""
+    try:
+        from dgtf_app.experience import prompt_block as _exp_prompt
+        _exp_block = _exp_prompt(str(task or ""))
+    except Exception:
+        _exp_block = ""
     return (
+        _exp_block +
         "【Super Agent 治理层】\n"
         "你是由 Super Agent 治理层下发任务的 DSH 执行代理。请遵守：\n"
         "1. 先明确目标、范围与验收标准；信息不足时先问，不臆造。\n"
@@ -5193,6 +5200,11 @@ def _unified_control_save(data):
         except Exception:
             p.write_text(_body, encoding="utf-8")
         _total_store_sync_run(latest)
+        try:
+            from dgtf_app.experience import record as _exp_record
+            _exp_record(latest)
+        except Exception:
+            pass
     except Exception:
         pass
 
