@@ -367,6 +367,14 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+100. 经验反馈闭环：
+   - experience.feedback(run_id, rating 1-5, note)；
+   - 质量按 0.6*old + 0.4*(rating/5) 更新；
+   - 记录 feedback 列表（<=20）；
+   - 新增 POST /api/super_agent/experience/feedback；
+   - 实测 run sa-4943b85969 quality 0.8→0.88，feedback_count=1；
+   - 新增 experience_feedback 验收，门禁扩为31套。
+
 99. 审计临时目录清理（提案1）：
    - 新增 scripts/cleanup_audit_tmp.py，默认dry-run，--apply归档后删除；
    - 7天以上：4090文件/93.8MB → audit_tmp_20261114_075403.zip 23.2MB；

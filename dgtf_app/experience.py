@@ -8,6 +8,7 @@ governed prompt. No network, no secrets.
 from __future__ import annotations
 
 import json
+import os
 import re
 import time
 import threading
@@ -100,6 +101,56 @@ def recall(task: str, limit: int = 3) -> list:
             scored.append((score * (0.5 + _q), rec))
     scored.sort(key=lambda x: (-x[0], -float(x[1].get("ts") or 0)))
     return [r for _, r in scored[:max(1, int(limit))]]
+
+
+
+
+def feedback(run_id: str, rating: int, note: str = "") -> dict:
+    """Attach a human rating (1..5) to an experience record."""
+    rid = str(run_id or "").strip()
+    try:
+        rating = max(1, min(5, int(rating)))
+    except Exception:
+        return {"ok": False, "error": "invalid_rating"}
+    if not rid:
+        return {"ok": False, "error": "run_id_required"}
+    with _LOCK:
+        try:
+            if not JOURNAL.is_file():
+                return {"ok": False, "error": "journal_missing"}
+            lines = JOURNAL.read_text(encoding="utf-8",
+                                      errors="replace").splitlines()
+            out = []
+            found = False
+            updated = None
+            for line in lines:
+                try:
+                    rec = json.loads(line)
+                except Exception:
+                    out.append(line)
+                    continue
+                if str(rec.get("id") or "") == rid:
+                    found = True
+                    old_q = float(rec.get("quality") or _quality(rec))
+                    new_q = round(min(1.0, max(0.0, old_q * 0.6
+                                              + (rating / 5.0) * 0.4)), 3)
+                    rec["quality"] = new_q
+                    rec.setdefault("feedback", []).append(
+                        {"ts": round(time.time(), 3), "rating": rating,
+                         "note": str(note or "")[:300]})
+                    rec["feedback"] = rec["feedback"][-20:]
+                    updated = {"ok": True, "id": rid, "rating": rating,
+                               "quality": new_q,
+                               "feedback_count": len(rec["feedback"])}
+                out.append(json.dumps(rec, ensure_ascii=False))
+            if not found:
+                return {"ok": False, "error": "run_not_found"}
+            tmp = JOURNAL.with_suffix(".tmp")
+            tmp.write_text("\n".join(out) + "\n", encoding="utf-8")
+            os.replace(tmp, JOURNAL)
+            return updated or {"ok": True, "id": rid}
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)[:200]}
 
 
 def stats(limit: int = 500) -> dict:
