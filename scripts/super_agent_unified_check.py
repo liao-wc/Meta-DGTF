@@ -7,9 +7,17 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TOKEN = (ROOT / "dgtf_memory" / ".access_token").read_text().strip()
 CTX = ssl._create_unverified_context()
 BASE = "https://127.0.0.1:8765"
+
+
+def _token():
+    # App 重启会轮换访问口令；每次请求重读，避免运行中途 401。
+    try:
+        return (ROOT / "dgtf_memory" / ".access_token").read_text(
+            encoding="utf-8").strip()
+    except Exception:
+        return ""
 
 
 def _health_ok(deadline_s=90):
@@ -32,7 +40,7 @@ def post(path, data, timeout=60, retries=3):
     for i in range(max(1, int(retries))):
         try:
             req = urllib.request.Request(
-                BASE + path + "?t=" + TOKEN, data=json.dumps(data).encode(),
+                BASE + path + "?t=" + _token(), data=json.dumps(data).encode(),
                 headers={"Content-Type": "application/json"}, method="POST")
             with urllib.request.urlopen(req, context=CTX, timeout=timeout) as r:
                 return json.loads(r.read().decode())
@@ -49,7 +57,7 @@ def get(path, retries=3):
     last = None
     for i in range(max(1, int(retries))):
         try:
-            with urllib.request.urlopen(BASE + path + sep + "t=" + TOKEN,
+            with urllib.request.urlopen(BASE + path + sep + "t=" + _token(),
                                         context=CTX, timeout=30) as r:
                 return json.loads(r.read().decode())
         except Exception as exc:  # noqa: BLE001
@@ -71,6 +79,22 @@ def wait_latest(deadline=180):
     return latest
 
 
+def wait_run(run_id, deadline=300):
+    """只认本次提交的 run，避免并发会话覆盖全局 latest 造成误判。"""
+    end = time.time() + deadline
+    latest = {}
+    while time.time() < end:
+        time.sleep(3)
+        latest = (get("/api/super_agent/unified/status") or {}).get("latest") or {}
+        if run_id and str(latest.get("id") or "") != str(run_id):
+            continue
+        if latest.get("status") not in ("running", "queued"):
+            break
+    if run_id and str(latest.get("id") or "") != str(run_id):
+        return {"status": "timeout", "final": ""}
+    return latest
+
+
 def main():
     result = {"ok": False}
     action = (post("/api/super_agent/unified/run", {
@@ -80,14 +104,14 @@ def main():
                             "target": (action.get("action") or {}).get("target")}
     local = (post("/api/super_agent/unified/run", {
         "task": "请只回复：统一总控验收通过", "mode": "auto"}) or {}).get("run") or {}
-    local_done = wait_latest(220)
+    local_done = wait_run(local.get("id"), 260)
     result["local"] = {"start_kind": local.get("kind"),
                        "status": local_done.get("status"),
                        "final": local_done.get("final"),
                        "local_session_id": local_done.get("local_session_id")}
     team = (post("/api/super_agent/unified/run", {
         "task": "请只读检查并只回复：统一团队验收通过", "mode": "team"}) or {}).get("run") or {}
-    team_done = wait_latest(360)
+    team_done = wait_run(team.get("id"), 600)
     result["team"] = {"start_kind": team.get("kind"),
                       "queue_id": team.get("queue_id"),
                       "status": team_done.get("status"),
