@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 """Run the complete Super Agent acceptance suite and summarize results."""
 import json
+import os
 import subprocess
 import sys
 import time
@@ -74,7 +75,7 @@ def _run_script(path, timeout):
     return proc, tail, ok
 
 
-def main():
+def _run_all():
     results = []
     for name, script, timeout in SCRIPTS:
         path = ROOT / "scripts" / script
@@ -118,6 +119,47 @@ def main():
            "total": len(results), "results": results}
     print(json.dumps(out, ensure_ascii=False, indent=2))
     return 0 if out["ok"] else 1
+
+
+LOCK = ROOT / "dgtf_memory" / "locks" / "super_agent_full_check.lock"
+
+
+def _acquire_lock(wait_s: int = 900) -> int:
+    LOCK.parent.mkdir(parents=True, exist_ok=True)
+    end = time.time() + max(10, int(wait_s))
+    while time.time() < end:
+        try:
+            fd = os.open(str(LOCK), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            os.write(fd, ("pid=%s at=%s" % (
+                os.getpid(), time.strftime("%Y-%m-%dT%H:%M:%S"))).encode())
+            return fd
+        except FileExistsError:
+            try:
+                age = time.time() - LOCK.stat().st_mtime
+                if age > 3600:
+                    LOCK.unlink(missing_ok=True)
+                    continue
+            except Exception:
+                pass
+            sys.stderr.write("full_check: waiting for exclusive lock\n")
+            sys.stderr.flush()
+            time.sleep(3)
+    raise TimeoutError("full_check_lock_timeout")
+
+
+def main():
+    fd = _acquire_lock()
+    try:
+        return _run_all()
+    finally:
+        try:
+            os.close(fd)
+        except Exception:
+            pass
+        try:
+            LOCK.unlink(missing_ok=True)
+        except Exception:
+            pass
 
 
 if __name__ == "__main__":
