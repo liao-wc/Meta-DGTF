@@ -10,6 +10,13 @@ import subprocess
 import sys
 from pathlib import Path
 
+# Windows 控制台默认 GBK：本测试输出含 ⇒ 等非 ASCII 字符，先切 UTF-8 防 print 崩溃。
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:  # noqa: BLE001
+        pass
+
 ROOT = Path(__file__).resolve().parent.parent.parent
 PY = ROOT / "local_model" / "envs" / "dgtf_llm_env" / "Scripts" / "python.exe"
 TRAIN = ROOT / "scripts" / "local_model" / "train_dgtf_stage_lora.py"
@@ -23,14 +30,18 @@ def ck(n, ok, info=""):
     print(("PASS " if ok else "FAIL ") + n + (" :: " + str(info) if not ok else ""))
 
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _subproc_safe import run_safe  # noqa: E402
+
+
 def _run(args, timeout=180):
     env = dict(__import__("os").environ)
     env["PYTHONUTF8"] = "1"
     env["PYTHONIOENCODING"] = "utf-8"
-    r = subprocess.run([str(PY), "-u", str(TRAIN)] + args, cwd=str(ROOT),
-                       env=env, capture_output=True, text=True,
-                       encoding="utf-8", errors="replace", timeout=timeout)
-    return r.returncode, (r.stdout or "") + (r.stderr or "")
+    # ★ 用带进程树终止的 run_safe：普通 subprocess.run 超时后若孙进程持有管道
+    #   会二次阻塞（实测挂 30 分钟并持有串行锁）。
+    return run_safe([str(PY), "-u", str(TRAIN)] + args, cwd=ROOT, env=env,
+                    timeout=timeout)
 
 
 def main() -> int:
