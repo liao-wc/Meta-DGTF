@@ -2120,6 +2120,11 @@ async function openRunningUnifiedConversation(run) {
           var _srcTxt = _src.map(function (s) {
             return String((s && (s.session_name || s.name || s.session_id)) || "");
           }).filter(Boolean).slice(0, 6).join(" / ");
+          var _srcHtml = _src.slice(0, 6).map(function (s, i) {
+            var nm = String((s && (s.session_name || s.name || s.session_id)) || "子会话");
+            return '<button class="pill sa-source-chip" data-i="' + i + '">'
+              + esc(nm) + "</button>";
+          }).join("");
           var _metaBits = [];
           if (String(cur.status || "") === "done") _metaBits.push("完成");
           if (_src.length) _metaBits.push(_src.length + " 个子会话");
@@ -2132,7 +2137,10 @@ async function openRunningUnifiedConversation(run) {
           finalEl.innerHTML = '<div class="sa-main-reply"><div class="sa-main-body">'
             + saRenderAnswer(String(cur.final)) + "</div>"
             + _metaLine
-            + (_srcTxt ? '<div class="sa-main-sources">汇总来源：' + esc(_srcTxt) + "</div>" : "")
+            + (_srcTxt ? '<div class="sa-main-sources">汇总来源：'
+               + _srcHtml
+               + '<div class="sa-source-detail" style="display:none"></div>'
+               + "</div>" : "")
             + '<div class="sa-main-actions">'
             + '<button class="pill sa-copy">复制回复</button>'
             + (String(cur.status || "") !== "done"
@@ -2146,6 +2154,19 @@ async function openRunningUnifiedConversation(run) {
               _copy.textContent = "已复制";
             } catch (_) {}
           };
+          finalEl.querySelectorAll(".sa-source-chip").forEach(function (btn) {
+            btn.onclick = function () {
+              var idx = Number(btn.getAttribute("data-i") || 0);
+              var item = _src[idx] || {};
+              var det = finalEl.querySelector(".sa-source-detail");
+              if (!det) return;
+              var nm = String(item.session_name || item.session_id || "子会话");
+              var txt = String(item.answer_preview || item.answer
+                               || item.session_id || "暂无子会话摘要");
+              det.textContent = nm + "：" + txt;
+              det.style.display = (det.style.display === "none") ? "block" : "none";
+            };
+          });
           var _retryBtn = finalEl.querySelector(".sa-retry");
           if (_retryBtn) _retryBtn.onclick = function () {
             if (window.__saSendingTask) return;

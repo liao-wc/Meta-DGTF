@@ -2921,7 +2921,11 @@ html[data-theme="dark"] #runlog-body .sa-bubble{color:#1D4ED8 !important}
 #runlog-body .sa-main-label{font-size:10.5px;letter-spacing:.1em;color:#6B7280;margin-bottom:6px}
 #runlog-body .sa-main-body{white-space:pre-wrap;line-height:1.7;font-size:14px;overflow-wrap:anywhere;text-align:left;color:#000}
 #runlog-body .sa-main-sources{margin-top:8px;padding-top:6px;border-top:1px dashed rgba(0,0,0,.12);
-  font-size:11px;color:#6B7280;text-align:left}
+  font-size:11px;color:#6B7280;text-align:left;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#runlog-body .sa-source-chip{font-size:10.5px;padding:2px 8px;color:#374151}
+#runlog-body .sa-source-detail{flex-basis:100%;margin-top:6px;padding:8px 10px;
+  background:#f8fafc;border:1px solid #e5e7eb;border-radius:8px;color:#374151;
+  font-size:12px;line-height:1.6;white-space:pre-wrap;text-align:left}
 #runlog-body .sa-main-meta{font-size:11px;color:#9ca3af;margin-top:6px;text-align:left}
 #runlog-body .sa-main-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
 #runlog-body .sa-main-actions .pill{font-size:11px;padding:3px 9px}

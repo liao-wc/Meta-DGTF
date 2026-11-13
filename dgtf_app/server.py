@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.156"
+APP_VERSION = "2.11.158"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -13702,9 +13702,11 @@ def _closed_loop_queue_worker_loop():
                     x["finished_at"] = _fin
                     x["elapsed_s"] = round(_fin - float(x.get("started_at") or x.get("created") or _fin), 1)
                     x["children_done"] = len(results)
-                    x["sources"] = [{"session_name": str(r.get("session_name") or ""),
-                                     "session_id": str(r.get("session_id") or "")}
-                                    for r in results]
+                    x["sources"] = [{
+                        "session_name": str(r.get("session_name") or ""),
+                        "session_id": str(r.get("session_id") or ""),
+                        "answer_preview": str(r.get("answer") or "")[:500]}
+                        for r in results]
                     if x.get("plan"):
                         x["plan"]["step_index"] = 6
             _closed_loop_queue_write(rows)
