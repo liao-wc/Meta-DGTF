@@ -1,0 +1,36 @@
+{
+ "schema": "dgtf.fact_corpus_report.v1",
+ "fact_packs": 94,
+ "process_gate": {
+  "standard_all_true": 46,
+  "standard_all_ratio": 0.489,
+  "target_ratio": 0.75,
+  "audit_unrepaired_rows": 38,
+  "fail_layers": {
+   "all": 48,
+   "1": 41,
+   "both": 46,
+   "0": 38
+  },
+  "thresholds": {
+   "n_fact_min": 80,
+   "standard_all_ratio_min": 0.75,
+   "audit_unrepaired_max": 0
+  }
+ },
+ "replay_gate": {
+  "answered_now": 31,
+  "gaps_cleared": 0,
+  "official_now": 32,
+  "n_fact_replayed": 34,
+  "thresholds": {
+   "answered_now_min": 80,
+   "gaps_cleared_min": 15,
+   "official_now_min": 110
+  }
+ },
+ "notes": [
+  "standard_all 为离线复算（与 lead_process_gate_audit 同源）",
+  "replay 读 docs/fact_replay_20261025.json 的最近一次重放结果"
+ ]
+}
