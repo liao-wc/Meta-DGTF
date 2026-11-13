@@ -43,6 +43,7 @@ API_PATHS = [
     "/api/super_agent/outbox?limit=1",
     "/api/super_agent/outbox/channels",
     "/api/super_agent/sources",
+    "/api/super_agent/dsh_jobs",
 ]
 
 

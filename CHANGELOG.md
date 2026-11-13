@@ -1,3 +1,13 @@
+【App 2.11.89（2026-11-13，PATCH · DSH后台Job级状态采集）】· 引擎 V2.4.1
+【主题】DSH 内部后台任务无法按 job 粒度观测。
+【修改】
+  - 解析 job/registered 与 job/settled；
+  - 新增 /api/super_agent/dsh_jobs；
+  - health 增加 dsh_jobs 摘要；
+  - watchdog 超过1800s取消所属DSH会话；
+  - 验收增加 dsh_jobs.snapshot。
+【验证】dsh_jobs ok=true running=0 scanned=1495 max_wall=1800；recent 含 pwsh completed；runtime/UI contract 全 PASS。
+
 【App 2.11.88（2026-11-13，PATCH · DSH流生命周期保护）】· 引擎 V2.4.1
 【主题】DSH active 流可能无限挂起，缺少流级超时。
 【修改】

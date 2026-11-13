@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.88"
+APP_VERSION = "2.11.89"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -5837,6 +5837,25 @@ def _super_agent_watchdog_tick(force: bool = False) -> dict:
         except Exception as exc:  # noqa: BLE001
             problems.append("stream_recover:" + str(exc)[:120])
     try:
+        _dj = _dsh_jobs_snapshot(30)
+        _overdue = list(_dj.get("overdue") or [])
+        _last_jto = float(_SA_WATCHDOG.get("dsh_jobs_timeout_at") or 0)
+        if _overdue and now - _last_jto > 120:
+            _sid_j = str((_overdue[0] or {}).get("owner") or
+                         _dj.get("session_id") or "")
+            if _sid_j:
+                try:
+                    _dsh_current_rpc("session/cancel",
+                                     {"request": {"sessionId": _sid_j}},
+                                     timeout=20)
+                    actions.append("dsh_jobs_timeout")
+                    problems.append("dsh_jobs_wall_limit:%d" % len(_overdue))
+                except Exception as _exc_jto:  # noqa: BLE001
+                    problems.append("dsh_jobs_timeout:" + str(_exc_jto)[:120])
+            _SA_WATCHDOG["dsh_jobs_timeout_at"] = now
+    except Exception as _exc_djm:  # noqa: BLE001
+        problems.append("dsh_jobs_monitor:" + str(_exc_djm)[:120])
+    try:
         health = _dsh_health_snapshot()
     except Exception:
         health = {"ok": False}
@@ -7017,6 +7036,111 @@ def _dsh_current_goal_state():
     val = (rows.get("goal") or {}).get("val") or {}
     cur = val.get("current") or {}
     return cur.get("goal") or {}
+
+_SA_DSH_JOBS_CACHE = {"t": 0.0, "val": {}}
+
+
+def _dsh_jobs_snapshot(max_jobs: int = 50, force: bool = False) -> dict:
+    """Aggregate DSH job/registered + job/settled events into a job snapshot."""
+    import time as _t
+    now = _t.time()
+    cached = _SA_DSH_JOBS_CACHE.get("val") or {}
+    if (not force and cached
+            and now - float(_SA_DSH_JOBS_CACHE.get("t") or 0) < 10.0):
+        return dict(cached)
+    try:
+        sid, cur, _items = _dsh_current_session_item()
+        proj = (cur or {}).get("projections") or {}
+        through = int(proj.get("asOfSeq") or 0)
+        records = []
+        seen = set()
+        pages = 0
+        while pages < 8 and through > 0:
+            pages += 1
+            recs = _dsh_session_page(sid, through, 200) or []
+            if not recs:
+                break
+            fresh = []
+            for rec in recs:
+                ev = (rec or {}).get("event") or {}
+                seq = int(ev.get("seq") or 0)
+                if seq <= 0 or seq in seen or seq > through:
+                    continue
+                seen.add(seq)
+                fresh.append((seq, ev))
+            if not fresh:
+                break
+            records.extend(fresh)
+            through = min(x[0] for x in fresh) - 1
+            if len([1 for _sq, ev in records
+                    if str(ev.get("type") or "") in (
+                        "job/registered", "job/settled")]) >= max_jobs * 2:
+                break
+        jobs = {}
+        for _seq, ev in sorted(records, key=lambda x: x[0]):
+            typ = str(ev.get("type") or "")
+            data = ev.get("data") or {}
+            if not isinstance(data, dict):
+                continue
+            jid = str(data.get("jobId") or "")
+            if not jid:
+                continue
+            if typ == "job/registered":
+                jobs[jid] = {
+                    "job_id": jid,
+                    "kind": str(data.get("kind") or ""),
+                    "label": str(data.get("label") or "")[:300],
+                    "owner": str(data.get("owner") or ""),
+                    "status": "running",
+                    "started_at": float(data.get("startedAt") or 0) / 1000.0,
+                    "finished_at": 0.0,
+                    "duration_s": 0.0,
+                    "detail": "",
+                }
+            elif typ == "job/settled":
+                job = jobs.setdefault(jid, {
+                    "job_id": jid,
+                    "kind": str(data.get("kind") or ""),
+                    "label": str(data.get("label") or "")[:300],
+                    "owner": str(data.get("owner") or ""),
+                    "started_at": float(data.get("startedAt") or 0) / 1000.0,
+                    "status": "settled",
+                })
+                job["status"] = str(data.get("status") or "settled")
+                job["finished_at"] = float(data.get("finishedAt") or 0) / 1000.0
+                job["detail"] = str(data.get("detail") or "")[:300]
+        running = []
+        recent = []
+        for job in jobs.values():
+            if job.get("started_at") and job.get("finished_at"):
+                job["duration_s"] = max(
+                    0.0, float(job["finished_at"]) - float(job["started_at"]))
+            if job.get("status") == "running":
+                age = max(0.0, now - float(job.get("started_at") or now))
+                job["age_s"] = round(age, 1)
+                running.append(job)
+            recent.append(job)
+        running.sort(key=lambda x: x.get("started_at") or 0)
+        recent.sort(key=lambda x: (x.get("finished_at")
+                                   or x.get("started_at") or 0), reverse=True)
+        out = {
+            "ok": True,
+            "session_id": sid,
+            "running_count": len(running),
+            "running": running[:20],
+            "recent": recent[:max_jobs],
+            "overdue": [j for j in running
+                        if float(j.get("age_s") or 0)
+                        > _DSH_STREAM_MAX_WALL_SECONDS],
+            "max_wall_s": _DSH_STREAM_MAX_WALL_SECONDS,
+            "scanned": len(records),
+            "updated_at": now,
+        }
+        _SA_DSH_JOBS_CACHE.update({"t": now, "val": out})
+        return dict(out)
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:200]}
+
 
 def _dsh_current_events(since: int = 0, limit: int = 300) -> dict:
     """当前 DSH 会话的逐条事件（文本/思考/工具/状态），供 app 对话视图实时追加。"""
@@ -16488,6 +16612,12 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_ob:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_ob)}, 500)
+        if p == "/api/super_agent/dsh_jobs":
+            try:
+                return self._json(_dsh_jobs_snapshot(50))
+            except Exception as _exc_dj:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_dj)}, 500)
         if p == "/api/super_agent/health":
             try:
                 _super_agent_watchdog_ensure()
@@ -16502,6 +16632,10 @@ class Handler(BaseHTTPRequestHandler):
                     _ts = _tsm.status(auto=False)
                 except Exception:
                     _ts = {}
+                try:
+                    _dj = _dsh_jobs_snapshot(50)
+                except Exception:
+                    _dj = {"ok": False}
                 _stages = {}
                 for _r in _runs:
                     _s = str((_r or {}).get("ticket_stage")
@@ -16534,6 +16668,12 @@ class Handler(BaseHTTPRequestHandler):
                     },
                     "dsh_stream_limits": {
                         "max_wall_s": _DSH_STREAM_MAX_WALL_SECONDS,
+                    },
+                    "dsh_jobs": {
+                        "ok": bool(_dj.get("ok")),
+                        "running_count": int(_dj.get("running_count") or 0),
+                        "overdue_count": len(_dj.get("overdue") or []),
+                        "scanned": int(_dj.get("scanned") or 0),
                     },
                     "ticket_stages": _stages,
                     "total_store": _ts,

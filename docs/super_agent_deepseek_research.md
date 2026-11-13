@@ -145,9 +145,17 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 120 秒冷却避免重复取消；
    - health 暴露 dsh_stream_limits；
    - 验收新增 health.dsh_stream_lifecycle。
+17. DSH 后台 Job 级状态采集：
+   - 解析 DSH session/page 的 job/registered 与 job/settled 事件；
+   - /api/super_agent/dsh_jobs 返回 running/recent/overdue；
+   - 每条 job 含 kind/label/owner/started_at/finished_at/duration/status/detail；
+   - watchdog 对超过 1800 秒的 overdue job 取消其所属 DSH 会话；
+   - health 暴露 dsh_jobs 摘要（running_count/overdue_count/scanned）；
+   - 验收新增 dsh_jobs.snapshot；
+   - 当前实测扫描 1495 条事件、耗时约 3.7s（缓存 10s）。
 
 ## 四、仍缺的能力
 
 - 飞书/GitHub 特定 Source 的出站 API（当前是入站 webhook + 通用 Outbox）；
-- DSH 会话内部 shell/subagent 后台任务仍无法按 job 粒度追踪（当前只能限制 active stream 的总时长）；
+- DSH 单个 job 的定向取消（当前只能 cancel 所属会话）；
 - Worker 目录隔离与命令沙箱的细粒度策略。

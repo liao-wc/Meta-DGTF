@@ -54,6 +54,12 @@ def main():
     dsh_limits = health.get("dsh_stream_limits") or {}
     check("health.dsh_stream_lifecycle",
           float(dsh_limits.get("max_wall_s") or 0) >= 1800, dsh_limits)
+    dsh_jobs = req("/api/super_agent/dsh_jobs")
+    check("dsh_jobs.snapshot", dsh_jobs.get("ok") is True
+          and float(dsh_jobs.get("max_wall_s") or 0) >= 1800
+          and isinstance(dsh_jobs.get("scanned"), int),
+          {k: dsh_jobs.get(k) for k in (
+              "running_count", "scanned", "max_wall_s")})
 
     run = req("/api/super_agent/unified/run", method="POST",
               data={"task": "你好", "mode": "auto", "force": True})
