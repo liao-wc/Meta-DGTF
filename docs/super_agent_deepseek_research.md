@@ -211,8 +211,19 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
      - ping -n 60 ... 不在 allow_patterns -> not_allowlisted，被 kill；
      - Start-Sleep -Seconds 60 在 allow_patterns -> 保持运行；
    - 测试后恢复 blocklist。
+24. 命令审批流：
+   - 策略拦截 job 时自动创建 approval 记录；
+   - approvals 持久化到 total_store；
+   - GET /api/super_agent/approvals?status=pending；
+   - POST /api/super_agent/approvals/decide；
+   - approve 后命令加入 600 秒临时允许列表；
+   - command_policy 返回 approved_commands；
+   - health/total_store 暴露 approvals 计数；
+   - 实机验证：
+     - allowlist 模式 ping 被拦截并生成 pending approval；
+     - approve 后 status=approved，approved_until 已写入。
 
 ## 四、仍缺的能力
 
-- 命令审批流（当前 allowlist 直接拦截，不做人工批准后重放）；
+- 审批通过后自动重放被拦截命令（当前只批准并加入临时允许，需要重新发起）；
 - Worker 执行 cwd 真正切换为独立目录（当前隔离的是每 Ticket 产物/日志目录，DSH 执行 cwd 仍为项目根）。

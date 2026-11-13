@@ -54,6 +54,10 @@ def main():
     dsh_limits = health.get("dsh_stream_limits") or {}
     check("health.dsh_stream_lifecycle",
           float(dsh_limits.get("max_wall_s") or 0) >= 1800, dsh_limits)
+    approvals = req("/api/super_agent/approvals?limit=5")
+    check("approvals.snapshot", approvals.get("ok") is True
+          and isinstance(approvals.get("approvals"), list),
+          {"count": len(approvals.get("approvals") or [])})
     cp = req("/api/super_agent/command_policy")
     check("command_policy.snapshot", cp.get("ok") is True
           and len(cp.get("patterns") or []) >= 5,

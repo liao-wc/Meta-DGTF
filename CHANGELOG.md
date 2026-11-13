@@ -1,3 +1,14 @@
+【App 2.11.98（2026-11-13，PATCH · 命令审批流）】· 引擎 V2.4.1
+【主题】策略拦截命令后无法人工审批放行。
+【修改】
+  - total_store 新增 approvals；
+  - 拦截自动创建审批；
+  - 新增 approvals 查询与 decide 接口；
+  - approve 后临时允许600秒；
+  - command_policy/health/total_store 暴露审批状态；
+  - 验收增加 approvals.snapshot。
+【验证】ping 被拦截生成 pending；approve 后 approved/approved_until；runtime/UI contract 全 PASS。
+
 【App 2.11.97（2026-11-13，PATCH · 可配置命令沙箱策略）】· 引擎 V2.4.1
 【主题】命令沙箱只有硬编码黑名单，缺少白名单/自定义策略。
 【修改】

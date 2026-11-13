@@ -49,6 +49,11 @@ def _db():
                  "created REAL, updated REAL, final TEXT, last_error TEXT, "
                  "started_at REAL, finished_at REAL, duration_s REAL, "
                  "data TEXT NOT NULL)")
+    conn.execute("CREATE TABLE IF NOT EXISTS approvals ("
+                 "approval_id TEXT PRIMARY KEY, kind TEXT, ticket_id TEXT, "
+                 "job_id TEXT, session_id TEXT, command TEXT, reason TEXT, "
+                 "status TEXT, created REAL, decided_at REAL, decided_by TEXT, "
+                 "data TEXT NOT NULL)")
     conn.execute("CREATE TABLE IF NOT EXISTS mandates ("
                  "mandate_id TEXT PRIMARY KEY, ticket_id TEXT, actor TEXT, "
                  "source TEXT, scope TEXT, reason TEXT, created REAL, "
@@ -170,6 +175,102 @@ def _sync_app(conn, now):
 
 
 _TERMINAL = ("done", "error", "timeout", "interrupted", "canceled")
+
+
+def approval_create(record: dict) -> bool:
+    """Persist one pending command/task approval."""
+    if not isinstance(record, dict) or not record.get("approval_id"):
+        return False
+    try:
+        conn = _db()
+        conn.execute(
+            "INSERT OR REPLACE INTO approvals("
+            "approval_id, kind, ticket_id, job_id, session_id, command, "
+            "reason, status, created, decided_at, decided_by, data) "
+            "VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+            (str(record.get("approval_id") or ""),
+             str(record.get("kind") or ""),
+             str(record.get("ticket_id") or ""),
+             str(record.get("job_id") or ""),
+             str(record.get("session_id") or ""),
+             str(record.get("command") or "")[:2000],
+             str(record.get("reason") or "")[:500],
+             str(record.get("status") or "pending"),
+             float(record.get("created") or time.time()),
+             float(record.get("decided_at") or 0),
+             str(record.get("decided_by") or ""),
+             json.dumps(record, ensure_ascii=False)))
+        conn.commit()
+        conn.close()
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def approval_get(approval_id: str) -> dict:
+    conn = _db()
+    try:
+        row = conn.execute(
+            "SELECT approval_id, kind, ticket_id, job_id, session_id, command, "
+            "reason, status, created, decided_at, decided_by FROM approvals "
+            "WHERE approval_id=?", (str(approval_id or ""),)).fetchone()
+        if not row:
+            return {}
+        keys = ("approval_id", "kind", "ticket_id", "job_id", "session_id",
+                "command", "reason", "status", "created", "decided_at",
+                "decided_by")
+        return dict(zip(keys, row))
+    finally:
+        conn.close()
+
+
+def approvals_list(limit: int = 20, status: str = "") -> list:
+    limit = max(1, min(200, int(limit or 20)))
+    conn = _db()
+    try:
+        if status:
+            rows = conn.execute(
+                "SELECT approval_id, kind, ticket_id, job_id, session_id, "
+                "command, reason, status, created, decided_at, decided_by "
+                "FROM approvals WHERE status=? ORDER BY created DESC LIMIT ?",
+                (str(status), limit)).fetchall()
+        else:
+            rows = conn.execute(
+                "SELECT approval_id, kind, ticket_id, job_id, session_id, "
+                "command, reason, status, created, decided_at, decided_by "
+                "FROM approvals ORDER BY created DESC LIMIT ?",
+                (limit,)).fetchall()
+        keys = ("approval_id", "kind", "ticket_id", "job_id", "session_id",
+                "command", "reason", "status", "created", "decided_at",
+                "decided_by")
+        return [dict(zip(keys, r)) for r in rows]
+    finally:
+        conn.close()
+
+
+def approval_decide(approval_id: str, approve: bool,
+                    decided_by: str = "app-operator") -> dict:
+    conn = _db()
+    try:
+        now = time.time()
+        status = "approved" if approve else "rejected"
+        conn.execute(
+            "UPDATE approvals SET status=?, decided_at=?, decided_by=? "
+            "WHERE approval_id=? AND status='pending'",
+            (status, now, str(decided_by or "")[:120],
+             str(approval_id or "")))
+        conn.commit()
+        row = conn.execute(
+            "SELECT approval_id, kind, ticket_id, job_id, session_id, "
+            "command, reason, status, created, decided_at, decided_by "
+            "FROM approvals WHERE approval_id=?",
+            (str(approval_id or ""),)).fetchone()
+        keys = ("approval_id", "kind", "ticket_id", "job_id", "session_id",
+                "command", "reason", "status", "created", "decided_at",
+                "decided_by")
+        return dict(zip(keys, row)) if row else {}
+    finally:
+        conn.close()
 
 
 def mandate_create(mandate: dict) -> bool:
@@ -549,11 +650,12 @@ def status(auto: bool = True) -> dict:
             threading.Thread(target=_run, daemon=True).start()
     conn = None
     counts = {"sa_sessions": 0, "dsh_conversations": 0, "app_records": 0,
-              "tickets": 0, "mandates": 0, "outbox_pending": 0}
+              "tickets": 0, "mandates": 0, "approvals": 0,
+              "outbox_pending": 0}
     try:
         conn = _db()
         for table in ("sa_sessions", "dsh_conversations", "app_records",
-                      "tickets", "mandates"):
+                      "tickets", "mandates", "approvals"):
             try:
                 counts[table] = int(conn.execute(
                     "SELECT COUNT(*) FROM " + table).fetchone()[0])

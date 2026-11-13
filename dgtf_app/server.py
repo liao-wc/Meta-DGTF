@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.97"
+APP_VERSION = "2.11.98"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -6001,9 +6001,23 @@ def _super_agent_watchdog_tick(force: bool = False) -> dict:
                                  "jobId": _pjid}},
                     timeout=20)
                 _policy_killed[_pjid] = now
+                _aid = "approval-" + __import__("uuid").uuid4().hex[:10]
+                try:
+                    from dgtf_app import total_store as _ts_ap
+                    _ts_ap.approval_create({
+                        "approval_id": _aid,
+                        "kind": "command",
+                        "job_id": _pjid,
+                        "session_id": _powner,
+                        "command": _plabel[:2000],
+                        "reason": _preason,
+                        "status": "pending"})
+                except Exception:
+                    pass
                 _policy_kills.append({"job_id": _pjid,
                                       "reason": _preason,
-                                      "label": _plabel[:160]})
+                                      "label": _plabel[:160],
+                                      "approval_id": _aid})
                 actions.append("dsh_policy_kill")
                 problems.append("dsh_policy:" + _preason)
             except Exception as _exc_pol:  # noqa: BLE001
@@ -7397,6 +7411,7 @@ _DSH_DANGEROUS_COMMAND_PATTERNS = (
 _SA_COMMAND_POLICY_PATH = (Path(__file__).resolve().parent.parent
                            / "dgtf_memory" / "agent_console"
                            / "command_policy.json")
+_SA_APPROVED_COMMANDS = {}
 
 
 def _command_policy_default() -> dict:
@@ -7482,6 +7497,9 @@ def _command_policy_public() -> dict:
             "block_patterns": blocks,
             "patterns": blocks,
             "allow_patterns": data.get("allow_patterns") or [],
+            "approved_commands": [
+                {"command": k, "expires_at": v}
+                for k, v in list(_SA_APPROVED_COMMANDS.items())],
             "last_kills": _SA_WATCHDOG.get("policy_last_kills") or [],
             "killed_count": len(_SA_WATCHDOG.get("policy_killed_jobs") or {})}
 
@@ -7497,6 +7515,14 @@ def _dsh_command_policy_match(kind: str, label: str) -> str:
         if pat and pat.lower() in text:
             return "blocked:" + str(item.get("reason") or "blocked") + ":" + pat
     if policy.get("mode") == "allowlist":
+        import time as _t
+        now = _t.time()
+        for pat, exp in list(_SA_APPROVED_COMMANDS.items()):
+            if float(exp or 0) <= now:
+                _SA_APPROVED_COMMANDS.pop(pat, None)
+                continue
+            if str(pat).lower() in text:
+                return ""
         allowed = policy.get("allow_patterns") or []
         if not any(str(a).lower() in text for a in allowed if str(a)):
             return "not_allowlisted"
@@ -17150,6 +17176,20 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_ww:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_ww)}, 500)
+        if p == "/api/super_agent/approvals":
+            try:
+                from dgtf_app import total_store as _ts
+                try:
+                    _alim = int((q.get("limit") or ["20"])[0] or 20)
+                except (TypeError, ValueError):
+                    _alim = 20
+                _ast = str((q.get("status") or [""])[0] or "")
+                return self._json({"ok": True,
+                                   "approvals": _ts.approvals_list(
+                                       _alim, _ast)})
+            except Exception as _exc_ap:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_ap)}, 500)
         if p == "/api/super_agent/command_policy":
             try:
                 return self._json(_command_policy_public())
@@ -17227,6 +17267,7 @@ class Handler(BaseHTTPRequestHandler):
                             "block_patterns") or []),
                         "allow_patterns": len((_command_policy_load() or {}).get(
                             "allow_patterns") or []),
+                        "approved_commands": len(_SA_APPROVED_COMMANDS),
                         "killed_count": len(_SA_WATCHDOG.get(
                             "policy_killed_jobs") or {}),
                         "last_kills": len(_SA_WATCHDOG.get(
@@ -17959,6 +18000,27 @@ class Handler(BaseHTTPRequestHandler):
         global _LAST_CANCEL_TS
         u = urlparse(self.path)
         p = u.path
+        if p == "/api/super_agent/approvals/decide":
+            if not self._guard(mutate=True):
+                return
+            try:
+                self._post_body_read = False
+                _ab = self._read_json() or {}
+                from dgtf_app import total_store as _ts
+                _aid2 = str(_ab.get("approval_id") or "")
+                _approve = bool(_ab.get("approve"))
+                _who = str(_ab.get("decided_by") or "app-operator")
+                _rec = _ts.approval_decide(_aid2, _approve, _who)
+                _until = 0.0
+                if _rec and str(_rec.get("status") or "") == "approved" \
+                        and str(_rec.get("kind") or "") == "command":
+                    _until = __import__("time").time() + 600.0
+                    _SA_APPROVED_COMMANDS[str(_rec.get("command") or "")] = _until
+                return self._json({"ok": bool(_rec), "approval": _rec,
+                                   "approved_until": _until})
+            except Exception as _exc_ad:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_ad)}, 500)
         if p == "/api/super_agent/command_policy":
             if not self._guard(mutate=True):
                 return
