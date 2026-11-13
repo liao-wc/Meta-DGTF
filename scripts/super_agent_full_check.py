@@ -17,6 +17,7 @@ SCRIPTS = [
     ("runtime", "super_agent_runtime_check.py", 180),
     ("browser", "super_agent_browser_check.py", 180),
     ("gui_auth", "super_agent_gui_auth_check.py", 120),
+    ("dsh_recovery", "super_agent_dsh_recovery_check.py", 120),
     ("local_run", "super_agent_local_run_check.py", 700),
     ("no_queue", "super_agent_no_queue_check.py", 240),
     ("main_no_queue", "super_agent_main_no_queue_check.py", 120),

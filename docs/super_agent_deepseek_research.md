@@ -367,6 +367,18 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+50. DSH 崩溃/重启恢复：
+   - 新增 dgtf_app/dsh_recovery.py；
+   - 识别任务已停止DSH/DSH进程/本轮已中止/工具调用结果未知等标记；
+   - unified running/queued → interrupted，保留 final 并标注可重试；
+   - 团队 submitting → failed(dsh_process_restart)，pending 保留待重试；
+   - watchdog 检测 DSH base 变化或 not_dsh→ok，自动执行恢复；
+   - 新增：
+     GET  /api/super_agent/dsh_recovery
+     POST /api/super_agent/dsh_recovery/recover
+   - 本地 chat 遇 DSH 断连标记 interrupted，不再当普通 error；
+   - 新增 super_agent_dsh_recovery_check.py，并加入全量门禁（23套）。
+
 49. 团队陈旧回收阈值：
    - 原 watchdog 180s 回收 submitting，会误杀运行中的团队任务
      （team_aggregation 实测约 419s）；

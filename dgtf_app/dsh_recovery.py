@@ -1,0 +1,124 @@
+# -*- coding: utf-8 -*-
+"""Recover Super Agent state after a DSH process stop/restart.
+
+Pure functions over the App's JSON state; no DSH RPC required, so this can run
+while DSH is down. The App watchdog calls it when DSH base/health changes.
+"""
+from __future__ import annotations
+
+import json
+import os
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+UNIFIED = ROOT / "dgtf_memory" / "agent_console" / "super_agent_unified_control.json"
+QUEUE = ROOT / "dgtf_memory" / "closed_loop" / "dsh_queue.json"
+STATE = ROOT / "dgtf_memory" / "dsh_recovery_state.json"
+
+DISCONNECT_MARKERS = (
+    "任务已停止dsh", "任务已停止 dsh", "dsH 进程", "dsh 进程",
+    "本轮已中止", "未完成的工具调用结果未知", "dsh process",
+    "dsh_restarted", "dsh_unavailable", "not_dsh",
+)
+
+
+def is_dsh_disconnect_error(text: str) -> bool:
+    low = str(text or "").lower()
+    return any(str(m).lower() in low for m in DISCONNECT_MARKERS)
+
+
+def _write_json(path: Path, data: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    os.replace(tmp, path)
+
+
+def recover_unified_control(reason: str = "dsh_process_restart",
+                            path: Path = UNIFIED) -> dict:
+    if not path.is_file():
+        return {"ok": True, "recovered": 0, "skipped": "missing"}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8")) or {}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:200]}
+    rows = list(data.get("runs") or [])
+    latest = data.get("latest")
+    if isinstance(latest, dict):
+        rows.append(latest)
+    recovered = 0
+    now = time.time()
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        if str(row.get("status") or "") not in ("running", "queued"):
+            continue
+        row["status"] = "interrupted"
+        row["stage"] = "interrupted"
+        row["finished_at"] = now
+        row["recovery_reason"] = str(reason or "dsh_process_restart")
+        row["recovery_at"] = now
+        note = ("\n\n[DSH 进程在本轮完成前退出，未完成的工具调用结果未知；"
+                "任务已标记 interrupted，可重新发起。]")
+        row["final"] = (str(row.get("final") or "") + note).strip()
+        recovered += 1
+    if recovered:
+        _write_json(path, data)
+    return {"ok": True, "recovered": recovered, "path": str(path)}
+
+
+def recover_team_queue(reason: str = "dsh_process_restart",
+                       path: Path = QUEUE) -> dict:
+    if not path.is_file():
+        return {"ok": True, "recovered": 0, "skipped": "missing"}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8")) or {}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:200]}
+    rows = data.get("rows") if isinstance(data, dict) else data
+    recovered = 0
+    now = time.time()
+    for row in rows or []:
+        if not isinstance(row, dict):
+            continue
+        if str(row.get("status") or "") != "submitting":
+            continue
+        row["status"] = "failed"
+        row["error"] = str(reason or "dsh_process_restart")
+        row["recovery_reason"] = str(reason or "dsh_process_restart")
+        row["finished_at"] = now
+        recovered += 1
+    if recovered:
+        _write_json(path, data)
+    return {"ok": True, "recovered": recovered, "path": str(path)}
+
+
+def recover_all(reason: str = "dsh_process_restart") -> dict:
+    a = recover_unified_control(reason)
+    b = recover_team_queue(reason)
+    out = {"ok": bool(a.get("ok") and b.get("ok")),
+           "reason": str(reason or "dsh_process_restart"),
+           "at": time.time(),
+           "unified_recovered": int(a.get("recovered") or 0),
+           "team_recovered": int(b.get("recovered") or 0),
+           "unified": a, "team": b}
+    try:
+        state = {}
+        if STATE.is_file():
+            state = json.loads(STATE.read_text(encoding="utf-8")) or {}
+        state["last"] = out
+        state["history"] = (list(state.get("history") or []) + [out])[-20:]
+        _write_json(STATE, state)
+    except Exception:
+        pass
+    return out
+
+
+def status() -> dict:
+    try:
+        state = json.loads(STATE.read_text(encoding="utf-8")) if STATE.is_file() else {}
+    except Exception:
+        state = {}
+    return {"ok": True, "state": state,
+            "markers": list(DISCONNECT_MARKERS)}

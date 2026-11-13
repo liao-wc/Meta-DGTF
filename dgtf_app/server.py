@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.135"
+APP_VERSION = "2.11.136"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -4107,6 +4107,60 @@ def _dsh_goal_context_block(session_id: str = "") -> str:
 
 
 
+
+_DSH_RECOVERY_LAST = {"base": "", "ok": None, "at": 0.0}
+
+
+def _dsh_recovery_run(reason: str = "dsh_process_restart") -> dict:
+    from dgtf_app import dsh_recovery as _dr
+    out = _dr.recover_all(reason)
+    try:
+        from dgtf_app import dsh_recovery as _dr2
+        state = _dr2.status().get("state") or {}
+        state["last_base"] = _DSH_RECOVERY_LAST.get("base") or ""
+        _dr2.STATE.write_text(__import__("json").dumps(
+            state, ensure_ascii=False, indent=1), encoding="utf-8")
+    except Exception:
+        pass
+    return out
+
+
+def _dsh_recovery_tick() -> dict:
+    """Detect a DSH process/base transition and recover interrupted runs."""
+    try:
+        from dgtf_app import dsh_recovery as _dr
+    except Exception:
+        return {"ok": False, "error": "dsh_recovery_import_failed"}
+    try:
+        health = _dsh_health_snapshot() or {}
+    except Exception:
+        health = {}
+    base = str(health.get("base") or "")
+    ok = bool(health.get("ok"))
+    last = _DSH_RECOVERY_LAST
+    reason = ""
+    if base and last.get("base") and base != last.get("base"):
+        reason = "dsh_base_changed"
+    elif last.get("ok") is False and ok:
+        reason = "dsh_recovered"
+    _DSH_RECOVERY_LAST["base"] = base
+    _DSH_RECOVERY_LAST["ok"] = ok
+    if not reason:
+        return {"ok": True, "recovered": False, "base": base, "dsh_ok": ok}
+    out = _dsh_recovery_run(reason)
+    _DSH_RECOVERY_LAST["at"] = __import__("time").time()
+    out["recovered"] = True
+    out["base"] = base
+    return out
+
+
+def _dsh_recovery_status() -> dict:
+    from dgtf_app import dsh_recovery as _dr
+    out = _dr.status()
+    out["live"] = dict(_DSH_RECOVERY_LAST)
+    return out
+
+
 def _dsh_goal_scope(session_id: str = "") -> dict:
     """Return whether a DSH session is allowed to receive goal context."""
     sid = str(session_id or "").strip()
@@ -4627,8 +4681,18 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
         except Exception:
             steps = []
     except Exception as exc:  # noqa: BLE001
-        status = "error"
-        final = "DSH 执行失败：" + str(exc)[:300]
+        try:
+            from dgtf_app.dsh_recovery import is_dsh_disconnect_error as _is_dsh_dis
+            _dis = _is_dsh_dis(str(exc))
+        except Exception:
+            _dis = False
+        if _dis:
+            status = "interrupted"
+            final = ("DSH 进程在本轮完成前退出；未完成的工具调用结果未知。"
+                     "任务已标记 interrupted，可重新发起。")
+        else:
+            status = "error"
+            final = "DSH 执行失败：" + str(exc)[:300]
     try:
         def _final_mut(_e):
             _e.update({"final": final, "ts": _time.time(),
@@ -6928,6 +6992,10 @@ def _super_agent_watchdog_tick(force: bool = False) -> dict:
         pass
     try:
         _sa_goal_resume_all_if_paused()
+    except Exception:
+        pass
+    try:
+        _dsh_recovery_tick()
     except Exception:
         pass
     try:
@@ -18863,6 +18931,12 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_gs:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_gs)}, 500)
+        if p == "/api/super_agent/dsh_recovery":
+            try:
+                return self._json(_dsh_recovery_status())
+            except Exception as _exc_drs:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_drs)}, 500)
         if p == "/api/super_agent/session_permissions":
             try:
                 return self._json(_sa_session_permissions_status())
@@ -19793,6 +19867,16 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_ad:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_ad)}, 500)
+        if p == "/api/super_agent/dsh_recovery/recover":
+            if not self._guard(mutate=True):
+                return
+            try:
+                _rd = self._read_json() or {}
+                return self._json(_dsh_recovery_run(
+                    str(_rd.get("reason") or "manual_dsh_recovery")))
+            except Exception as _exc_drr:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_drr)}, 500)
         if p == "/api/super_agent/session_permissions/apply":
             if not self._guard(mutate=True):
                 return
