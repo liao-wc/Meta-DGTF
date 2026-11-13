@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.94"
+APP_VERSION = "2.11.95"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -5876,6 +5876,36 @@ def _super_agent_watchdog_tick(force: bool = False) -> dict:
             problems.append("stream_recover:" + str(exc)[:120])
     try:
         _dj = _dsh_jobs_snapshot(30)
+        _policy_kills = []
+        _policy_killed = _SA_WATCHDOG.setdefault("policy_killed_jobs", {})
+        for _pj in (_dj.get("running") or []):
+            _pkind = str(_pj.get("kind") or "")
+            _plabel = str(_pj.get("label") or "")
+            _preason = _dsh_command_policy_match(_pkind, _plabel)
+            if not _preason:
+                continue
+            _pjid = str(_pj.get("job_id") or "")
+            _powner = str(_pj.get("owner") or "")
+            if not _pjid or not _powner:
+                continue
+            if now - float(_policy_killed.get(_pjid) or 0) < 300:
+                continue
+            try:
+                _dsh_current_rpc(
+                    "job/kill",
+                    {"request": {"sessionId": _powner,
+                                 "jobId": _pjid}},
+                    timeout=20)
+                _policy_killed[_pjid] = now
+                _policy_kills.append({"job_id": _pjid,
+                                      "reason": _preason,
+                                      "label": _plabel[:160]})
+                actions.append("dsh_policy_kill")
+                problems.append("dsh_policy:" + _preason)
+            except Exception as _exc_pol:  # noqa: BLE001
+                problems.append("dsh_policy_kill:" + str(_exc_pol)[:120])
+        if _policy_kills:
+            _SA_WATCHDOG["policy_last_kills"] = _policy_kills[-10:]
         _overdue = list(_dj.get("overdue") or [])
         _last_jto = float(_SA_WATCHDOG.get("dsh_jobs_timeout_at") or 0)
         if _overdue and now - _last_jto > 120:
@@ -7246,6 +7276,31 @@ def _sa_main_dsh_session_id() -> str:
         return str((_acs_load() or {}).get("main_session_id") or "")
     except Exception:  # noqa: BLE001
         return ""
+
+
+_DSH_DANGEROUS_COMMAND_PATTERNS = (
+    ("rm -rf /", "删除根目录"),
+    ("rm -rf /*", "删除根目录"),
+    ("format c:", "格式化系统盘"),
+    ("drop database", "删除数据库"),
+    ("shutdown /s", "关机"),
+    ("shutdown -s", "关机"),
+    ("remove-item -recurse -force c:\\", "递归删除系统盘"),
+    ("del /f /s /q c:\\", "递归删除系统盘"),
+    ("mkfs", "格式化文件系统"),
+    ("diskpart", "磁盘分区操作"),
+)
+
+
+def _dsh_command_policy_match(kind: str, label: str) -> str:
+    kind = str(kind or "").lower()
+    if kind not in ("pwsh", "powershell", "shell", "bash", "cmd", "sh"):
+        return ""
+    text = str(label or "").lower()
+    for pattern, reason in _DSH_DANGEROUS_COMMAND_PATTERNS:
+        if pattern.lower() in text:
+            return reason + ":" + pattern
+    return ""
 
 
 _SA_DSH_JOBS_CACHE = {"t": 0.0, "val": {}}
@@ -16878,6 +16933,19 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_ob:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_ob)}, 500)
+        if p == "/api/super_agent/command_policy":
+            try:
+                return self._json({
+                    "ok": True,
+                    "patterns": [{"pattern": p0, "reason": r0}
+                                 for p0, r0 in _DSH_DANGEROUS_COMMAND_PATTERNS],
+                    "last_kills": _SA_WATCHDOG.get("policy_last_kills") or [],
+                    "killed_count": len(_SA_WATCHDOG.get(
+                        "policy_killed_jobs") or {}),
+                })
+            except Exception as _exc_cp:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_cp)}, 500)
         if p == "/api/super_agent/dsh_jobs":
             try:
                 _sid_q = str((q.get("session_id") or [""])[0] or "").strip()
@@ -16941,6 +17009,13 @@ class Handler(BaseHTTPRequestHandler):
                         "running_count": int(_dj.get("running_count") or 0),
                         "overdue_count": len(_dj.get("overdue") or []),
                         "scanned": int(_dj.get("scanned") or 0),
+                    },
+                    "command_policy": {
+                        "patterns": len(_DSH_DANGEROUS_COMMAND_PATTERNS),
+                        "killed_count": len(_SA_WATCHDOG.get(
+                            "policy_killed_jobs") or {}),
+                        "last_kills": len(_SA_WATCHDOG.get(
+                            "policy_last_kills") or []),
                     },
                     "ticket_stages": _stages,
                     "total_store": _ts,

@@ -185,7 +185,15 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 校验 Feishu 响应 code/StatusCode（0 为成功）；
    - scripts/super_agent_feishu_outbound_check.py 使用本地 mock webhook 端到端验证；
    - 当前全部 PASS。
+21. DSH 命令沙箱策略：
+   - watchdog 扫描 running pwsh/shell/bash job 的 label；
+   - 危险命令模式：rm -rf /、format c:、drop database、shutdown、Remove-Item 系统盘、del 系统盘、mkfs、diskpart；
+   - 命中后调用 job/kill 定向取消；
+   - 300 秒内不重复 kill 同一 job；
+   - /api/super_agent/command_policy 返回 patterns/last_kills/killed_count；
+   - health 暴露 command_policy 摘要；
+   - 实机验证：后台 pwsh 命令 label 含 rm -rf /，被 watchdog kill，job 状态 killed。
 
 ## 四、仍缺的能力
 
-- Worker 目录隔离与命令沙箱的细粒度策略。
+- Worker 目录隔离（每 Ticket 独立工作目录）与更细粒度命令白名单策略。

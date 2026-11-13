@@ -1,3 +1,13 @@
+【App 2.11.95（2026-11-13，PATCH · DSH命令沙箱策略）】· 引擎 V2.4.1
+【主题】DSH shell job 缺少危险命令拦截。
+【修改】
+  - watchdog 扫描 pwsh/shell job label；
+  - 危险模式命中后 job/kill；
+  - 300s 去重；
+  - 新增 command_policy 接口与 health 摘要；
+  - 验收增加 command_policy.snapshot。
+【验证】后台pwsh 'rm -rf /' 被识别并kill，状态killed；runtime/UI contract 全 PASS。
+
 【App 2.11.94（2026-11-13，PATCH · 飞书Source入站与出站）】· 引擎 V2.4.1
 【主题】飞书消息无法作为 Source 入站，也无法回写飞书。
 【修改】

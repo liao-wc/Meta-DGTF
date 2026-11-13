@@ -54,6 +54,11 @@ def main():
     dsh_limits = health.get("dsh_stream_limits") or {}
     check("health.dsh_stream_lifecycle",
           float(dsh_limits.get("max_wall_s") or 0) >= 1800, dsh_limits)
+    cp = req("/api/super_agent/command_policy")
+    check("command_policy.snapshot", cp.get("ok") is True
+          and len(cp.get("patterns") or []) >= 5,
+          {"patterns": len(cp.get("patterns") or []),
+           "killed_count": cp.get("killed_count")})
     dsh_jobs = req("/api/super_agent/dsh_jobs")
     check("dsh_jobs.snapshot", dsh_jobs.get("ok") is True
           and float(dsh_jobs.get("max_wall_s") or 0) >= 1800
