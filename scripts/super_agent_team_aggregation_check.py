@@ -92,6 +92,16 @@ def main():
                "source_count": len(sources),
                "answer_head": answer[:800],
                "governance": gov})
+        angles = {k: (k in answer) for k in ("架构", "测试", "发布")}
+        check("team_agg.angle_coverage", sum(1 for v in angles.values() if v) >= 2,
+              angles)
+        check("team_agg.real_children",
+              int(row.get("children_done") or 0) >= 2
+              and not row.get("fallback"),
+              {"children_done": row.get("children_done"),
+               "fallback": row.get("fallback")})
+        check("team_agg.sources", len(sources) >= 2,
+              {"source_count": len(sources)})
         out["ok"] = all(c["ok"] for c in out["checks"])
     except Exception as exc:  # noqa: BLE001
         out["error"] = type(exc).__name__ + ": " + str(exc)[:400]

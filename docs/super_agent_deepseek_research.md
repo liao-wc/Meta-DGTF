@@ -367,6 +367,14 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+48. 本机 GUI 自动授权：
+   - 本机 127.0.0.1/::1 首屏 GET 非 /api 路径允许匿名加载；
+   - 响应自动种 HttpOnly dgtf_token Cookie；
+   - 后续同源 API 自动携带 Cookie，不再出现首屏 401；
+   - 外部请求仍必须带 ?t= 或 Cookie；
+   - 新增 super_agent_gui_auth_check.py 并加入全量门禁；
+   - 实测：GET / 200，Cookie 含 dgtf_token，/api/health OK。
+
 47. 全量 21 套验收：
    - 后台完整运行 21/21 PASS；
    - 覆盖 ui/router/coordinator/session_permissions/llm_key/runtime/

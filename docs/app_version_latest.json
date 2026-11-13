@@ -1,54 +1,54 @@
 {
  "ok": true,
- "version": "2.11.133",
+ "version": "2.11.134",
  "cache_tags": [
-  "2.11.133-full21"
+  "2.11.134-gui-auth"
  ],
  "checks": [
   {
    "name": "APP_VERSION 可读",
    "ok": true,
-   "detail": "2.11.133"
+   "detail": "2.11.134"
   },
   {
    "name": "静态查询串同版本",
    "ok": true,
-   "detail": "['2.11.133-full21']"
+   "detail": "['2.11.134-gui-auth']"
   },
   {
    "name": "根 README 当前版本",
    "ok": true,
-   "detail": "2.11.133"
+   "detail": "2.11.134"
   },
   {
    "name": "App README 当前版本",
    "ok": true,
-   "detail": "2.11.133"
+   "detail": "2.11.134"
   },
   {
    "name": "PROJECT_LAYOUT 当前版本",
    "ok": true,
-   "detail": "2.11.133"
+   "detail": "2.11.134"
   },
   {
    "name": "发布说明存在",
    "ok": true,
-   "detail": "2.11.133"
+   "detail": "2.11.134"
   },
   {
    "name": "CHANGELOG 含当前 App 版本",
    "ok": true,
-   "detail": "2.11.133"
+   "detail": "2.11.134"
   },
   {
    "name": "NAMING 当前 App 版本",
    "ok": true,
-   "detail": "2.11.133"
+   "detail": "2.11.134"
   },
   {
    "name": "NAMING App 发布标签",
    "ok": true,
-   "detail": "2.11.133"
+   "detail": "2.11.134"
   }
  ]
 }

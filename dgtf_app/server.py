@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.132"
+APP_VERSION = "2.11.134"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -16927,13 +16927,24 @@ class Handler(BaseHTTPRequestHandler):
                     % _TOKEN)
         return None
 
+    def _loopback_client(self):
+        try:
+            ip = str(self.client_address[0] or "")
+        except Exception:
+            return False
+        return (ip in ("127.0.0.1", "::1") or ip.startswith("127.")
+                or ip.startswith("::ffff:127."))
+
     def _cookies(self):
         """需要下发的 Set-Cookie：口令（可选）+ CSRF（始终）。"""
         import secrets as _sec
         out = []
         q = parse_qs(urlparse(self.path).query)
         _sec_flag = "; Secure" if _APP_HTTPS else ""
-        if _TOKEN and q.get("t", [""])[0] == _TOKEN:
+        _tok_ok = bool(_TOKEN) and (q.get("t", [""])[0] == _TOKEN
+                                    or self._loopback_client())
+        _have = (self.headers.get("Cookie") or "")
+        if _tok_ok and ("dgtf_token=" + _TOKEN) not in _have:
             out.append("dgtf_token=%s; Path=/; HttpOnly; SameSite=Strict; Max-Age=2592000%s"
                        % (_TOKEN, _sec_flag))
         have = (self.headers.get("Cookie") or "")
@@ -17008,6 +17019,11 @@ class Handler(BaseHTTPRequestHandler):
         if not self._granted():
             _wb = (self.headers.get("X-DSH-Workbench") or "").strip()
             if self.path.startswith("/api/dsh/workbench/") and _wb and _wb_token_ok(_wb):
+                pass
+            elif (self._loopback_client()
+                  and not self.path.startswith("/api/")):
+                # 本机 GUI 首屏允许匿名加载；响应会种下 HttpOnly 口令 Cookie，
+                # 之后同源 API 自动带 Cookie，不再出现 401 首屏。
                 pass
             else:
                 self._json({"error": "未授权：本服务启用了访问口令，请用启动时打印的带 ?t= 的网址打开"}, 401)
