@@ -5596,9 +5596,9 @@ async function startUnifiedSaHome(question) {
   const _oldHome = document.getElementById("sa-home-unified");
   if (_oldHome) _oldHome.remove();
   const lane = document.createElement("div");
-  lane.className = "rl-lane rl-boot";
+  lane.className = "rl-lane rl-boot rl-dsh-live";
   lane.id = "sa-home-unified";
-  lane.innerHTML = '<div class="rl-lane-head">统一 Super Agent · 调度会话</div>'
+  lane.innerHTML = '<div class="rl-lane-head">统一 Super Agent · 所有会话汇聚</div>'
     + '<div class="rl-line"><span class="rl-txt" id="sa-home-status">提交中…</span></div>'
     + '<div class="sa-process-head" id="sa-home-events-summary">执行过程 · 与 DSH 同款显示</div>'
     + '<div class="sa-dsh-process" id="sa-home-process"></div>'
@@ -5610,6 +5610,11 @@ async function startUnifiedSaHome(question) {
   const stepEl = document.getElementById("sa-home-steps");
   const finalEl = document.getElementById("sa-home-final");
   const badge = document.getElementById("rl-badge");
+  const _homeQ = document.getElementById("rl-question");
+  const _homeMeta = document.getElementById("rl-meta");
+  const _homeEarlier = document.getElementById("rl-earlier");
+  if (_homeQ) _homeQ.textContent = "统一 Super Agent · 所有会话汇聚";
+  if (_homeEarlier) _homeEarlier.classList.add("hidden");
   if (badge) { badge.className = "badge"; badge.textContent = "运行中"; }
   const _homeStartTs = Date.now() / 1000;
   const _pollHomeEvents = async function () {
@@ -5633,6 +5638,11 @@ async function startUnifiedSaHome(question) {
     if (run.status === "queued") txt += "\n排队位置：" + String(run.position || 1);
     else if (p.elapsed_s != null) txt += "\n已运行 " + String(p.elapsed_s) + "s · 消息 " + String(p.messages || 0) + " 条";
     if (stEl) stEl.textContent = txt;
+    if (_homeMeta) {
+      _homeMeta.textContent = "统一调度 · " + String(run.status || "running")
+        + (p.elapsed_s != null ? (" · 已运行 " + String(p.elapsed_s) + "s") : "")
+        + (p.messages != null ? (" · 消息 " + String(p.messages)) : "");
+    }
     if (stepEl) {
       const steps = Array.isArray(run.steps) ? run.steps : [];
       stepEl.innerHTML = steps.map(function (s) {
