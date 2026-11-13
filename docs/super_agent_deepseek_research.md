@@ -367,6 +367,15 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+85. 全量五项失败修复：
+   - worktree：探针文件名带时间戳，避免并发测试互撞；
+   - team_aggregation：子会话结果记录角度，综合缺失角度时按角度追加子答案；
+   - ui_contract：dsh_jobs 端点异步缓存，warming 返回完整字段；
+   - unified/status：跳过同步 reconcile，改后台线程；
+   - runtime：health 快路径返回真实 worker 目录数；
+   - local_run：实测 PASS（137.4s，outbox sent，多任务隔离）；
+   - 五项专项全部 PASS，具备 25/25 复跑条件。
+
 84. APP实机两轮UI验收通过：
    - 重启App后立即跑完整两轮浏览器验收；
    - page/draft/click/turn1/header/no_runtime_group/turn2.preserved/

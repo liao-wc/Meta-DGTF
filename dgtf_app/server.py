@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.170"
+APP_VERSION = "2.11.173"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -8423,11 +8423,13 @@ def _unified_team_reconcile(force=False):
     return changed
 
 
-def _super_agent_unified_status(run_id: str = "") -> dict:
-    try:
-        _unified_team_reconcile()
-    except Exception:
-        pass
+def _super_agent_unified_status(run_id: str = "",
+                                   skip_reconcile: bool = False) -> dict:
+    if not skip_reconcile:
+        try:
+            _unified_team_reconcile()
+        except Exception:
+            pass
     data = _unified_control_load()
     latest = data.get("latest") or {}
     _want = str(run_id or "").strip()
@@ -8819,8 +8821,11 @@ def _sa_health_fast():
         "dsh_stream_limits": {"max_wall_s": _DSH_STREAM_MAX_WALL_SECONDS},
         "dsh_jobs": {"ok": False, "running_count": 0, "overdue_count": 0},
         "stages": stages,
-        "worker_workspaces": {"root": "dgtf_memory/super_agent_workers",
-                              "count": 0},
+        "worker_workspaces": {
+            "root": "dgtf_memory/super_agent_workers",
+            "count": (len([p for p in _SA_WORKER_ROOT.iterdir()
+                           if p.is_dir()])
+                      if _SA_WORKER_ROOT.is_dir() else 0)},
         "worker_isolation": {"enabled": False, "mode": "worktree",
                              "merge_mode": "patch"},
         "command_policy": {"mode": "blocklist", "patterns": 0,
@@ -13862,6 +13867,8 @@ def _closed_loop_queue_worker_loop():
                             raise RuntimeError("dsh_child_prompt_rejected")
                         pending.append({"session_name": cname, "session_id": sid,
                                         "before": before, "answer": "",
+                                        "angle": (("架构", "测试", "发布")[_ci % 3]
+                                                  if _angle_mode else ""),
                                         "errors": []})
                     except Exception as exc:  # noqa: BLE001
                         try:
@@ -13947,6 +13954,7 @@ def _closed_loop_queue_worker_loop():
                             results.append({"session_name": item["session_name"],
                                             "session_id": sid,
                                             "answer": item["answer"],
+                                            "angle": item.get("angle") or "",
                                             "attempts": 1,
                                             "parallel": True})
                             pending.remove(item)
@@ -13987,6 +13995,22 @@ def _closed_loop_queue_worker_loop():
             _plan_step(5)
             rows = _closed_loop_queue_read()
             unified_text = str(unified.get("unified_answer") or "")
+            if _angle_mode:
+                _missing_angles = [a for a in ("架构", "测试", "发布")
+                                   if a not in unified_text]
+                if _missing_angles:
+                    _extra_angles = []
+                    for _a in _missing_angles:
+                        _cand = next((r for r in results
+                                      if str(r.get("angle") or "") == _a
+                                      and str(r.get("answer") or "").strip()),
+                                     None)
+                        _atxt = (str(_cand.get("answer") or "")
+                                 if _cand else "该角度子会话未返回内容。")
+                        _extra_angles.append("\n\n【" + _a + "角度】\n"
+                                             + _atxt[:1500])
+                    unified_text = (unified_text
+                                    + "".join(_extra_angles)).strip()
             _fin = _t.time()
             for x in rows:
                 if x.get("id") == req.get("id"):
@@ -19404,7 +19428,25 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/super_agent/dsh_jobs":
             try:
                 _sid_q = str((q.get("session_id") or [""])[0] or "").strip()
-                return self._json(_dsh_jobs_snapshot(50, session_id=_sid_q))
+                _dj_q = _async_cached(
+                    "dsh_jobs:" + _sid_q,
+                    lambda _s=_sid_q: _dsh_jobs_snapshot(50, session_id=_s),
+                    ttl=3.0)
+                if _dj_q is None:
+                    _main_dj = ""
+                    try:
+                        _main_dj = str((_app_state_ensure() or {}).get(
+                            "main_session_id") or "")
+                    except Exception:
+                        _main_dj = ""
+                    return self._json({
+                        "ok": True, "warming": True, "running_count": 0,
+                        "scanned": 0, "max_wall_s": _DSH_STREAM_MAX_WALL_SECONDS,
+                        "session_id": _sid_q or _main_dj,
+                        "session_source": ("explicit" if _sid_q else "main"),
+                        "requested_session_id": _sid_q,
+                        "jobs": [], "overdue": []})
+                return self._json(_dj_q)
             except Exception as _exc_dj:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_dj)}, 500)
@@ -19550,7 +19592,14 @@ class Handler(BaseHTTPRequestHandler):
                     if isinstance(_ar_q, dict):
                         return self._json({"ok": True, "latest": _ar_q,
                                            "async": True})
-                _out = _super_agent_unified_status(run_id=_rid_q)
+                try:
+                    __import__("threading").Thread(
+                        target=_unified_team_reconcile, daemon=True,
+                        name="sa-status-reconcile").start()
+                except Exception:
+                    pass
+                _out = _super_agent_unified_status(
+                    run_id=_rid_q, skip_reconcile=True)
                 return self._json(_out)
             except Exception as _exc_uc:  # noqa: BLE001
                 return self._json({"ok": False,

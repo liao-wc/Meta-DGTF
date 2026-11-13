@@ -28,6 +28,8 @@ def req(path, method="GET", data=None, timeout=90):
 
 
 def main():
+    global PROBE
+    PROBE = "super_agent_worktree_probe_%d.txt" % int(time.time())
     out = {"ok": False, "checks": []}
 
     def check(name, cond, detail=None):
