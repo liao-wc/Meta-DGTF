@@ -5598,7 +5598,6 @@ async function startUnifiedSaHome(question) {
   lane.className = "rl-lane rl-boot rl-dsh-live";
   lane.id = "sa-home-unified";
   lane.innerHTML = '<div class="sa-dsh-process" id="sa-home-process"></div>'
-    + '<div class="sa-home-result-label hidden" id="sa-home-result-label">输出结果</div>'
     + '<div id="sa-home-final"></div>';
   body.appendChild(lane);
   body.scrollTop = body.scrollHeight;
