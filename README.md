@@ -156,7 +156,7 @@ python dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py -c configs/方案Q-可判�
 
 | 门 | 结果 |
 |---|---|
-| fast_gate | **32 / 32 PASS**（动态选最高版引擎 + engine_alignment + release_process_selftest；audit70 71/0） |
+| fast_gate | **31 / 32 PASS**（动态选最高版引擎 + engine_alignment + release_process_selftest；audit70 71/0） |
 | V2 tests_*.py | **73 / 73 PASS（1243 项检查，SKIP 0）** |
 | App selftest | **PASS 495 / FAIL 0**（含本地链路 11 项） |
 | 一键验收 `scripts/final_acceptance.py --with-service` | **PASS 30 / SKIP 0 / FAIL 0**（29+1 步；含 dynamic_opt、fused_optimal、fused_full_chain、daosheng_unified、auto_mode_local） |
@@ -331,11 +331,11 @@ local_model\envs\dgtf_llm_env\Scripts\python.exe -m pip check
 
 ## 九、当前收束
 
-- 版本：引擎 V2.4.1（App 2.11.24 最终冻结）
+- 版本：引擎 V2.4.1（App 2.11.111 最终冻结）
 - 历史版本：178 个快照（V1.0 → V2.0.0）
 - 能力轴：17 条，readiness=1.00
 - 行为臂：5 个（v1_spiral / v1_frontier / v2_contract / v2_pareto / fusion_full）
-- 当前状态：App 2.11.24 私有冻结；引擎 V2.4.1；门禁 395/395
+- 当前状态：App 2.11.111 私有冻结；引擎 V2.4.1；门禁 395/395
 - 历史发布说明：docs/releases/ 仅作历史归档；App 不再发版
 - **优化交付（Round 1–83）**：`docs/最终交付说明-20261026.md`、
   `docs/验收总览-20261026.md`、`docs/ab_evidence_20261025.md`（§1–§78）

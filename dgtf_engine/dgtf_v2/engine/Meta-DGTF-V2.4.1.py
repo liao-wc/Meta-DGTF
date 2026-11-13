@@ -34956,6 +34956,14 @@ def _parse_channels(channels_str):
 
 
 def _ask_continue():
+    # ★ 非交互调用（App / 批跑 / CI：stdin 不是 TTY）直接返回 False。
+    #   否则 input() 会在未关闭的管道上永久阻塞 —— 实测后台任务卡死 15 分钟，
+    #   且父进程超时 kill 前不会产出任何结果。
+    try:
+        if not sys.stdin or not sys.stdin.isatty():
+            return False
+    except Exception:
+        return False
     while True:
         try:
             c = input("\n继续下一个问题？[y/n，默认 n]: ").strip().lower()
