@@ -367,6 +367,17 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+40. 全权限与会话消息不排队：
+   - 新增 GET /api/super_agent/session_permissions 与
+     POST /api/super_agent/session_permissions/apply；
+   - 启动/运行前/子会话/新会话统一切 danger-full-access；
+   - 新增 super_agent_session_permissions_check.py；
+   - 本地对话默认每消息独立 job_key，不进入同会话队列；
+   - DGTF_LOCAL_CHAT_QUEUE=1 可恢复旧串行队列；
+   - 新增 super_agent_no_queue_check.py；
+   - 实测两条并发消息均 pending=true / queued=null / 独立 job_key，
+     最终 pending=false。
+
 39. Outbox 通道预检：
    - GET /api/super_agent/outbox/preflight；
    - file 检查父目录可写；

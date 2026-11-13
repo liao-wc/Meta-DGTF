@@ -52,6 +52,7 @@ API_PATHS = [
     "/api/super_agent/route/config",
     "/api/super_agent/llm_credentials",
     "/api/super_agent/coordinator",
+    "/api/super_agent/session_permissions",
 ]
 
 

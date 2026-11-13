@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.125"
+APP_VERSION = "2.11.126"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -3854,6 +3854,111 @@ def _dsh_make_session_full_access(sid: str) -> bool:
         return False
 
 
+
+_SA_FULL_ACCESS_APPLIED = {}
+_SA_FULL_ACCESS_BOOTSTRAPPED = False
+
+
+def _sa_apply_full_access(sid: str, source: str = "") -> bool:
+    sid = str(sid or "").strip()
+    if not sid:
+        return False
+    ok = _dsh_make_session_full_access(sid)
+    if ok:
+        _SA_FULL_ACCESS_APPLIED[sid] = {
+            "applied_at": __import__("time").time(),
+            "source": str(source or "ensure")[:80]}
+    return ok
+
+
+def _sa_full_access_bootstrap(force: bool = False) -> dict:
+    """Ensure every Super Agent-owned session is danger-full-access."""
+    global _SA_FULL_ACCESS_BOOTSTRAPPED
+    if _SA_FULL_ACCESS_BOOTSTRAPPED and not force:
+        return {"ok": True, "skipped": "already_bootstrapped",
+                "applied": dict(_SA_FULL_ACCESS_APPLIED)}
+    ids = []
+    try:
+        st = _app_state_ensure() or {}
+        main_sid = str(st.get("main_session_id") or "")
+        if main_sid:
+            ids.append((main_sid, "main"))
+        for c in (st.get("children") or []):
+            csid = str((c or {}).get("session_id") or "")
+            if csid:
+                ids.append((csid, "child"))
+    except Exception:
+        pass
+    try:
+        cur = str(_dsh_current_session_id() or "")
+        if cur:
+            ids.append((cur, "current"))
+    except Exception:
+        pass
+    seen = set()
+    applied = []
+    for sid, source in ids:
+        if sid in seen:
+            continue
+        seen.add(sid)
+        if _sa_apply_full_access(sid, source):
+            applied.append({"session_id": sid, "source": source})
+    _SA_FULL_ACCESS_BOOTSTRAPPED = True
+    return {"ok": True, "applied": applied,
+            "registry": dict(_SA_FULL_ACCESS_APPLIED)}
+
+
+def _sa_session_permissions_status() -> dict:
+    try:
+        items = _dsh_current_rpc("session/list", {"_request": {}}).get(
+            "items") or []
+    except Exception:
+        items = []
+    managed = set()
+    try:
+        _st_sp = _app_state_ensure() or {}
+        _main_sp = str(_st_sp.get("main_session_id") or "")
+        if _main_sp:
+            managed.add(_main_sp)
+        for c in (_st_sp.get("children") or []):
+            _csid = str((c or {}).get("session_id") or "")
+            if _csid:
+                managed.add(_csid)
+    except Exception:
+        pass
+    try:
+        _cur_sp = str(_dsh_current_session_id() or "")
+        if _cur_sp:
+            managed.add(_cur_sp)
+    except Exception:
+        pass
+    sessions = []
+    for it in items:
+        sid = str((it or {}).get("sessionId") or "")
+        if not sid:
+            continue
+        _is_managed = sid in managed
+        if not _is_managed and sid not in _SA_FULL_ACCESS_APPLIED:
+            continue
+        sessions.append({
+            "session_id": sid,
+            "title": str((it or {}).get("title") or "")[:120],
+            "origin": str((it or {}).get("origin") or ""),
+            "parent": str((it or {}).get("parentSessionId") or ""),
+            "managed": _is_managed,
+            "full_access_applied": sid in _SA_FULL_ACCESS_APPLIED,
+            "applied_at": (_SA_FULL_ACCESS_APPLIED.get(sid) or {}).get(
+                "applied_at", 0),
+        })
+    return {"ok": True, "policy": "danger-full-access",
+            "all_super_agent_sessions": True,
+            "managed_only": True,
+            "bootstrap": bool(_SA_FULL_ACCESS_BOOTSTRAPPED),
+            "managed_count": len(managed),
+            "applied_count": len(_SA_FULL_ACCESS_APPLIED),
+            "sessions": sessions[:100]}
+
+
 def _agent_local_switch(payload: dict) -> dict:
     """Detach the current bound DSH session and create a fresh execution session."""
     import secrets as _sec
@@ -4527,7 +4632,19 @@ def _agent_local_chat_async(payload: dict) -> dict:
     except (TypeError, ValueError):
         _priority = 5
     _ticket_id = str((payload or {}).get("ticket_id") or "")
-    _job_key = str((payload or {}).get("job_key") or local_sid)
+    _explicit_job = str((payload or {}).get("job_key") or "")
+    _job_key = _explicit_job or local_sid
+    # 默认所有对话消息立即执行，不进入同会话队列；设置
+    # DGTF_LOCAL_CHAT_QUEUE=1 可恢复旧的串行队列行为。
+    try:
+        _queue_mode = str(__import__("os").getenv(
+            "DGTF_LOCAL_CHAT_QUEUE", "0") or "0").lower() in (
+                "1", "true", "yes", "on")
+    except Exception:
+        _queue_mode = False
+    if not _queue_mode and not _explicit_job:
+        import secrets as _sec_nq
+        _job_key = local_sid + "-msg-" + _sec_nq.token_hex(6)
     try:
         _LOCAL_CHAT_JOB_LOCAL[_job_key] = local_sid
         _LOCAL_CHAT_JOB_DSH[_job_key] = dsh_sid
@@ -5988,6 +6105,10 @@ def _super_agent_unified_run(payload: dict) -> dict:
         _super_agent_watchdog_ensure()
     except Exception:
         pass
+    try:
+        _sa_full_access_bootstrap()
+    except Exception:
+        pass
     _auth = _super_agent_authorize(payload or {}, text)
     if not _auth.get("ok"):
         return _auth
@@ -6675,6 +6796,10 @@ def _super_agent_watchdog_tick(force: bool = False) -> dict:
     actions = []
     problems = []
     now = _t.time()
+    try:
+        _sa_full_access_bootstrap()
+    except Exception:
+        pass
     try:
         latest = (_super_agent_unified_status().get("latest") or {})
     except Exception as exc:  # noqa: BLE001
@@ -11864,6 +11989,7 @@ def _app_state_create_child(state):
     _sid = str((_conv or {}).get("session_id") or "")
     if not _sid:
         raise RuntimeError("新会话创建失败")
+    _sa_apply_full_access(_sid, "child")
     _name, _idx = _acs.next_child_name(state)
     state = _acs.register_child(state, _sid, _name)
     _app_state_rename_gui(_sid, _name)
@@ -11977,6 +12103,7 @@ def _new_dsh_current_conversation(title="新对话", new_session=False, force_ne
                                  {"request": _req}, timeout=20)
             sid = str(_v.get("sessionId") or "")
             if sid:
+                _sa_apply_full_access(sid, "new_chat")
                 _dsh_pin_set(sid)
                 if not _used_ws:
                     _dsh_workspace_register(sid, _project)
@@ -17958,7 +18085,10 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/dsh/sessions/new":
             try:
                 _v = _dsh_current_rpc("session/create", {"request": _dsh_session_create_request(str(Path(__file__).resolve().parent.parent))[0]})
-                return self._json({"ok": True, "session_id": _v.get("sessionId"),
+                _nsid = str(_v.get("sessionId") or "")
+                if _nsid:
+                    _sa_apply_full_access(_nsid, "dsh_sessions_new")
+                return self._json({"ok": True, "session_id": _nsid,
                                    "agentPreset": _v.get("agentPreset")})
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 502)
@@ -18439,6 +18569,12 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_ob:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_ob)}, 500)
+        if p == "/api/super_agent/session_permissions":
+            try:
+                return self._json(_sa_session_permissions_status())
+            except Exception as _exc_sp:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_sp)}, 500)
         if p == "/api/super_agent/coordinator":
             try:
                 return self._json(_sa_coordinator_snapshot())
@@ -19363,6 +19499,14 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_ad:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_ad)}, 500)
+        if p == "/api/super_agent/session_permissions/apply":
+            if not self._guard(mutate=True):
+                return
+            try:
+                return self._json(_sa_full_access_bootstrap(force=True))
+            except Exception as _exc_spa:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_spa)}, 500)
         if p == "/api/super_agent/coordinator/tune":
             if not self._guard(mutate=True):
                 return
@@ -21332,7 +21476,10 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/dsh/sessions/new":
             try:
                 _v = _dsh_current_rpc("session/create", {"request": _dsh_session_create_request(str(Path(__file__).resolve().parent.parent))[0]})
-                return self._json({"ok": True, "session_id": _v.get("sessionId"),
+                _nsid = str(_v.get("sessionId") or "")
+                if _nsid:
+                    _sa_apply_full_access(_nsid, "dsh_sessions_new")
+                return self._json({"ok": True, "session_id": _nsid,
                                    "agentPreset": _v.get("agentPreset")})
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 502)
