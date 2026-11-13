@@ -1,16 +1,13 @@
 {
  "schema": "dgtf.v2_tests.v1",
- "ts": 1794463763.061236,
- "iso": "2026-11-12T14:09:23",
+ "ts": 1794553949.5167828,
+ "iso": "2026-11-13T15:12:29",
  "files": 79,
- "passed": 77,
- "failed": 2,
+ "passed": 79,
+ "failed": 0,
  "skips": 1,
- "checks": 1246,
- "elapsed_sec": 246.2,
- "failed_names": [
-  "tests_layer_goal.py",
-  "tests_layer_goal_all.py"
- ],
- "ok": false
+ "checks": 1248,
+ "elapsed_sec": 287.1,
+ "failed_names": [],
+ "ok": true
 }
