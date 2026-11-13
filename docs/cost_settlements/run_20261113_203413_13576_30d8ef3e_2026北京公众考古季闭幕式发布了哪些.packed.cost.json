@@ -1,0 +1,21 @@
+{
+ "ok": true,
+ "packed": "outputs\\run_20261113_203413_13576_30d8ef3e_2026北京公众考古季闭幕式发布了哪些.packed.json",
+ "settled_at": "2026-11-13T20:38:06+08:00",
+ "method": "official-deepseek-price-v2026-11",
+ "model": "deepseek-chat",
+ "peak": false,
+ "window_start": "2026-11-13T20:37:31+08:00",
+ "window_end": "2026-11-13T20:41:03+08:00",
+ "tokens": {
+  "prompt": 23027,
+  "cache_hit": 16384,
+  "cache_miss": 6643,
+  "completion": 19795,
+  "total": 42822
+ },
+ "cost_cny": 0.086151,
+ "currency": "CNY",
+ "note": "按官方单价计算，不是服务商账单；账单以官方控制台为准。",
+ "settlement_file": "docs\\cost_settlements\\run_20261113_203413_13576_30d8ef3e_2026北京公众考古季闭幕式发布了哪些.packed.cost.json"
+}

@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ts": 1794518661.878683,
+ "ts": 1794573139.667667,
  "root": "D:\\Meta-DGTF-道生三阶模型",
  "checks": [
   {
@@ -51,7 +51,7 @@
   {
    "name": "磁盘剩余 >= 2GB",
    "ok": true,
-   "detail": "free=203.4GB"
+   "detail": "free=177.7GB"
   },
   {
    "name": "outputs 可写",
@@ -86,36 +86,36 @@
   {
    "name": "_audit_tmp 大小 < 100MB",
    "ok": false,
-   "detail": "size=602788934B"
+   "detail": "size=602821451B"
   },
   {
    "name": "docs/app_audit_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=6s"
+   "detail": "age=15s"
   },
   {
    "name": "docs/outputs_audit_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=3s"
+   "detail": "age=8s"
   },
   {
    "name": "docs/proposals_reassess_latest.json 新鲜(<2h)",
    "ok": false,
-   "detail": "age=43234s"
+   "detail": "age=54454s"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.11.35-route"
+   "detail": "2.11.125-outbox-preflight"
   }
  ],
  "fails": [],
  "warnings": [
-  "_audit_tmp 大小 < 100MB: size=602788934B",
-  "docs/proposals_reassess_latest.json 新鲜(<2h): age=43234s"
+  "_audit_tmp 大小 < 100MB: size=602821451B",
+  "docs/proposals_reassess_latest.json 新鲜(<2h): age=54454s"
  ],
  "repairs": [],
- "free_gb": 203.4,
- "outputs_size_mb": 1369.7,
- "memory_size_mb": 823.3
+ "free_gb": 177.7,
+ "outputs_size_mb": 1378.7,
+ "memory_size_mb": 24358.0
 }
