@@ -71,7 +71,7 @@ def _proc_snapshot() -> dict:
     try:
         import subprocess
         ps = ("Get-CimInstance Win32_Process -Filter \"Name='python.exe'\" | "
-              "Select-Object ProcessId,CommandLine | ConvertTo-Json -Compress")
+              "Select-Object ProcessId,ParentProcessId,CommandLine | ConvertTo-Json -Compress")
         r = subprocess.run(["powershell", "-NoProfile", "-Command", ps],
                            capture_output=True, text=True, timeout=30)
         data = json.loads(r.stdout or "[]")
@@ -81,6 +81,7 @@ def _proc_snapshot() -> dict:
             pid = int(row.get("ProcessId") or 0)
             if pid:
                 out[pid] = {"cmd": str(row.get("CommandLine") or ""),
+                            "ppid": int(row.get("ParentProcessId") or 0),
                             "cpu": None}
         try:
             import ctypes  # noqa: F401
@@ -104,6 +105,33 @@ def _proc_snapshot() -> dict:
     return out
 
 
+def _tree_cpu(snap: dict, pid: int) -> float:
+    """pid + 全部子孙进程的累计 CPU 秒数。
+
+    ★ 长跑器（probe_layer_goals / fact_corpus_batch）自身 CPU 很低，真正干活的是
+      它拉起的引擎子进程。只看父进程 CPU 会把「子进程正满载」误判成卡死并 --kill。
+    """
+    children = {}
+    for cpid, crow in snap.items():
+        ppid = int((crow or {}).get("ppid") or 0)
+        children.setdefault(ppid, []).append(cpid)
+    total = 0.0
+    seen = set()
+    stack = [pid]
+    while stack:
+        cur = stack.pop()
+        if cur in seen:
+            continue
+        seen.add(cur)
+        row = snap.get(cur) or {}
+        try:
+            total += float(row.get("cpu") or 0.0)
+        except (TypeError, ValueError):
+            pass
+        stack.extend(children.get(cur) or [])
+    return total
+
+
 def _stall_check(window_s: float = 20.0, cpu_eps: float = 1.0) -> list:
     first = _proc_snapshot()
     time.sleep(max(1.0, window_s))
@@ -113,8 +141,8 @@ def _stall_check(window_s: float = 20.0, cpu_eps: float = 1.0) -> list:
         cmd = row.get("cmd") or ""
         if not any(n in cmd for n in STALL_NAMES):
             continue
-        c1 = (first.get(pid) or {}).get("cpu")
-        c2 = row.get("cpu")
+        c1 = _tree_cpu(first, pid)
+        c2 = _tree_cpu(second, pid)
         if c1 is None or c2 is None:
             continue
         delta = max(0.0, c2 - c1)
