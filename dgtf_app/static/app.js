@@ -15897,11 +15897,23 @@ function _saControlRender(run) {
     tl.innerHTML += '<div class="sa-unified-final">' + esc(_saCtrlText(run.final)) + "</div>";
   }
 }
-const _SA_TL_SOURCE = {unified: "统一", local: "本地", dsh: "DSH", dsh_child: "子会话", team: "团队", four_loop: "四闭环", app: "App"};
-const _SA_TL_TYPE = {task: "任务", thinking: "思考", tool: "工具", command: "命令", result: "结果", output: "输出", status: "状态", session: "会话", step: "步骤"};
+const _SA_TL_SOURCE = {unified: "统一", local: "本地", dsh: "DSH", dsh_child: "子会话", team: "团队", four_loop: "四闭环", scheduler: "调度", app: "App"};
+const _SA_TL_TYPE = {task: "任务", thinking: "思考", tool: "工具", command: "命令", result: "结果", output: "输出", status: "状态", session: "会话", scheduler: "调度", step: "步骤"};
 function _saRenderTimeline(events) {
   const tl = document.getElementById("sa-unified-timeline");
+  const sum = document.getElementById("sa-unified-summary");
   if (!tl) return;
+  if (sum && Array.isArray(events) && events.length) {
+    const bySrc = {};
+    events.forEach(function (e) {
+      const k = _SA_TL_SOURCE[e.source] || e.source || "?";
+      bySrc[k] = (bySrc[k] || 0) + 1;
+    });
+    sum.textContent = "共 " + events.length + " 条 · "
+      + Object.keys(bySrc).map(function (k) { return k + " " + bySrc[k]; }).join(" · ");
+  } else if (sum) {
+    sum.textContent = "—";
+  }
   if (!Array.isArray(events) || !events.length) {
     tl.innerHTML = '<div class="sa-unified-step">暂无汇聚过程；提交任务后会显示所有会话的思考、工具、命令和输出。</div>';
     return;

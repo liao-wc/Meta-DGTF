@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.40"
+APP_VERSION = "2.11.41"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -5602,13 +5602,13 @@ def _super_agent_unified_timeline_build() -> dict:
                  + " · session=" + _csid[:24],
                  str(_child.get("status") or ""), _csid,
                  float(_child.get("updated_at") or now))
-        # 最近 3 个子会话的真实事件（thinking/tool/result/text）
-        for _child in _child_rows[-3:]:
+        # 全部子会话的真实事件（thinking/tool/result/text），按会话缓存
+        for _child in _child_rows:
             _cname = str(_child.get("name") or "子会话")
             _csid = str(_child.get("session_id") or "")
             if not _csid or _csid == _cur_ds_sid:
                 continue
-            for _ce in (_sa_dsh_session_events(_csid, 20) or [])[-20:]:
+            for _ce in (_sa_dsh_session_events(_csid, 15) or [])[-15:]:
                 _ct = str(_ce.get("type") or "")
                 _cts = float(_ce.get("time") or 0) / 1000.0 or now
                 if _ct == "thinking":
@@ -5652,6 +5652,32 @@ def _super_agent_unified_timeline_build() -> dict:
                 _add("four_loop", "output", "四闭环最终输出",
                      _fa[:1600], "done", str(_fl.get("run_id") or ""),
                      float(now))
+    except Exception:
+        pass
+
+    # 6) 调度队列摘要
+    try:
+        _jobs = (_agent_local_jobs() or {}).get("jobs") or []
+        _local_running = sum(1 for x in _jobs
+                            if str(x.get("status") or "") == "running")
+        _local_queued = sum(1 for x in _jobs
+                           if str(x.get("status") or "") == "queued")
+        try:
+            _trows = _closed_loop_queue_read() or []
+        except Exception:
+            _trows = []
+        _team_pending = sum(1 for x in _trows
+                            if str(x.get("status") or "") in
+                            ("pending", "submitting"))
+        _runs = (_uc.get("runs") or []) if isinstance(_uc, dict) else []
+        _unified_running = sum(1 for x in _runs
+                               if str(x.get("status") or "") in
+                               ("running", "queued"))
+        _add("scheduler", "scheduler", "调度队列",
+             "local running=%d queued=%d · team pending=%d · unified running=%d"
+             % (_local_running, _local_queued, _team_pending, _unified_running),
+             "running" if (_local_running or _team_pending or _unified_running)
+             else "idle", "", now)
     except Exception:
         pass
 
