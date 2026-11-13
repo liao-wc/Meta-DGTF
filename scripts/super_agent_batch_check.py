@@ -13,7 +13,7 @@ BASE = "https://127.0.0.1:8765"
 N = 5
 
 
-def req(path, data=None, timeout=90):
+def req(path, data=None, timeout=240):
     url = BASE + path + ("&" if "?" in path else "?") + "t=" + TOKEN
     if data is None:
         r = urllib.request.Request(url, method="GET")
