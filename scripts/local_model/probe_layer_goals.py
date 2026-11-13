@@ -818,8 +818,25 @@ def main(argv=None) -> int:
        subprocess.list2cmdline(_probe_cmd)[:160])
 
     t_all = time.time()
-    recs = [run_case(c, args.question, args.rounds, args.timeout, eng,
-                     want_version) for c in want_cases]
+    ev = Path(args.evidence) if args.evidence else EVIDENCE_DEFAULT
+    _part = ev.with_name(ev.stem + "_partial.json")
+    recs = []
+    for c in want_cases:
+        recs.append(run_case(c, args.question, args.rounds, args.timeout, eng,
+                             want_version))
+        # ★ 增量落盘：每个 case 完成就写一次 *_partial.json。单 case 可能跑 10-30 分钟，
+        #   若与会话重启/超时同时发生，已完成 case 的证据仍保留（此前 4h 全量跑因
+        #   只在结尾写证据，中断后 3 个已完成 case 全部丢失）。
+        try:
+            write_evidence(recs, _part, {
+                "question": args.question, "rounds": args.rounds,
+                "engine": str(eng_path.relative_to(ROOT)),
+                "engine_version": want_version,
+                "partial": True, "cases_done": len(recs),
+                "wall_sec": round(time.time() - t_all, 1),
+            })
+        except Exception as e:  # noqa: BLE001
+            print("⚠ 增量证据写入失败（不阻断）：%s" % e)
     print_case_table(recs)
     meta = {"question": args.question, "rounds": args.rounds,
             "engine": str(eng_path.relative_to(ROOT)),
@@ -837,7 +854,6 @@ def main(argv=None) -> int:
             "services": {"8772": svc_ok, "8773": shim_ok,
                          "shim_health": shim_h},
             "finished_at": time.strftime("%Y-%m-%d %H:%M:%S")}
-    ev = Path(args.evidence) if args.evidence else EVIDENCE_DEFAULT
     # ★ [2026-11-03] 只有全绿（无 FAIL、无 NOT_RUN）才覆盖 latest 证据；
     #   超时/没跑通时写 *_partial.json，保留上一份有效 latest 供发布门禁使用。
     if not FAIL and not NOT_RUN:
