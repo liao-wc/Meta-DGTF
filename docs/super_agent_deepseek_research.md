@@ -145,17 +145,19 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 120 秒冷却避免重复取消；
    - health 暴露 dsh_stream_limits；
    - 验收新增 health.dsh_stream_lifecycle。
-17. DSH 后台 Job 级状态采集：
+17. DSH 后台 Job 级状态采集与定向取消：
    - 解析 DSH session/page 的 job/registered 与 job/settled 事件；
    - /api/super_agent/dsh_jobs 返回 running/recent/overdue；
+   - 支持 ?session_id= 指定会话，避免 App pin 与当前 DSH 会话不一致；
    - 每条 job 含 kind/label/owner/started_at/finished_at/duration/status/detail；
-   - watchdog 对超过 1800 秒的 overdue job 取消其所属 DSH 会话；
-   - health 暴露 dsh_jobs 摘要（running_count/overdue_count/scanned）；
-   - 验收新增 dsh_jobs.snapshot；
-   - 当前实测扫描 1495 条事件、耗时约 3.7s（缓存 10s）。
+   - 新增 POST /api/super_agent/dsh_jobs/kill，调用 DSH job/kill；
+   - 实测 outcome=requested，后台 pwsh job 状态 killed；
+   - watchdog 对 overdue job 优先 job/kill，失败再用 session/cancel；
+   - health 暴露 dsh_jobs 摘要；
+   - 验收新增 dsh_jobs.snapshot 与 dsh_jobs.explicit_session。
 
 ## 四、仍缺的能力
 
 - 飞书/GitHub 特定 Source 的出站 API（当前是入站 webhook + 通用 Outbox）；
-- DSH 单个 job 的定向取消（当前只能 cancel 所属会话）；
-- Worker 目录隔离与命令沙箱的细粒度策略。
+- Worker 目录隔离与命令沙箱的细粒度策略；
+- App pin 会话与当前 DSH 会话不一致时，UI 默认仍需显式指定 session_id 才能看全当前 jobs。

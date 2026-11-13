@@ -60,6 +60,19 @@ def main():
           and isinstance(dsh_jobs.get("scanned"), int),
           {k: dsh_jobs.get(k) for k in (
               "running_count", "scanned", "max_wall_s")})
+    ds_sessions = req("/api/super_agent/sessions")
+    dsh_run = next((x for x in (ds_sessions.get("sessions") or [])
+                    if str(x.get("kind") or "") == "dsh" and x.get("running")), None)
+    if dsh_run:
+        _dsid = str(dsh_run.get("id") or "")
+        if _dsid.startswith("dsh-current-"):
+            _dsid = _dsid[len("dsh-current-"):]
+        explicit = req("/api/super_agent/dsh_jobs?session_id=" + _dsid)
+        check("dsh_jobs.explicit_session", explicit.get("ok") is True
+              and isinstance(explicit.get("scanned"), int),
+              {"session_id": _dsid,
+               "running_count": explicit.get("running_count"),
+               "scanned": explicit.get("scanned")})
 
     run = req("/api/super_agent/unified/run", method="POST",
               data={"task": "你好", "mode": "auto", "force": True})

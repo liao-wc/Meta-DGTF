@@ -1,3 +1,13 @@
+【App 2.11.90（2026-11-13，PATCH · DSH后台Job定向取消）】· 引擎 V2.4.1
+【主题】只能取消整个 DSH 会话，无法定向 kill 单个后台 job。
+【修改】
+  - 新增 POST /api/super_agent/dsh_jobs/kill；
+  - 调用 DSH job/kill；
+  - dsh_jobs 支持显式 session_id；
+  - watchdog 优先 job/kill，失败再 session cancel；
+  - 验收增加 explicit_session。
+【验证】后台pwsh job kill 返回 outcome=requested，状态 killed；显式会话扫描1562条；runtime check 全 PASS。
+
 【App 2.11.89（2026-11-13，PATCH · DSH后台Job级状态采集）】· 引擎 V2.4.1
 【主题】DSH 内部后台任务无法按 job 粒度观测。
 【修改】

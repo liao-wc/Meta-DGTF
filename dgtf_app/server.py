@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.89"
+APP_VERSION = "2.11.90"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -5841,17 +5841,36 @@ def _super_agent_watchdog_tick(force: bool = False) -> dict:
         _overdue = list(_dj.get("overdue") or [])
         _last_jto = float(_SA_WATCHDOG.get("dsh_jobs_timeout_at") or 0)
         if _overdue and now - _last_jto > 120:
-            _sid_j = str((_overdue[0] or {}).get("owner") or
-                         _dj.get("session_id") or "")
-            if _sid_j:
+            _killed = 0
+            for _oj in _overdue[:5]:
+                _sid_j = str((_oj or {}).get("owner") or
+                             _dj.get("session_id") or "")
+                _jid = str((_oj or {}).get("job_id") or "")
+                if not _sid_j or not _jid:
+                    continue
                 try:
-                    _dsh_current_rpc("session/cancel",
-                                     {"request": {"sessionId": _sid_j}},
-                                     timeout=20)
-                    actions.append("dsh_jobs_timeout")
-                    problems.append("dsh_jobs_wall_limit:%d" % len(_overdue))
-                except Exception as _exc_jto:  # noqa: BLE001
-                    problems.append("dsh_jobs_timeout:" + str(_exc_jto)[:120])
+                    _dsh_current_rpc(
+                        "job/kill",
+                        {"request": {"sessionId": _sid_j,
+                                     "jobId": _jid}},
+                        timeout=20)
+                    _killed += 1
+                    actions.append("dsh_job_kill")
+                except Exception as _exc_jk:  # noqa: BLE001
+                    problems.append("dsh_job_kill:" + str(_exc_jk)[:120])
+            if not _killed:
+                _sid_j = str((_overdue[0] or {}).get("owner") or
+                             _dj.get("session_id") or "")
+                if _sid_j:
+                    try:
+                        _dsh_current_rpc(
+                            "session/cancel",
+                            {"request": {"sessionId": _sid_j}},
+                            timeout=20)
+                        actions.append("dsh_jobs_timeout")
+                    except Exception as _exc_jto:  # noqa: BLE001
+                        problems.append("dsh_jobs_timeout:" + str(_exc_jto)[:120])
+            problems.append("dsh_jobs_wall_limit:%d" % len(_overdue))
             _SA_WATCHDOG["dsh_jobs_timeout_at"] = now
     except Exception as _exc_djm:  # noqa: BLE001
         problems.append("dsh_jobs_monitor:" + str(_exc_djm)[:120])
@@ -7040,16 +7059,29 @@ def _dsh_current_goal_state():
 _SA_DSH_JOBS_CACHE = {"t": 0.0, "val": {}}
 
 
-def _dsh_jobs_snapshot(max_jobs: int = 50, force: bool = False) -> dict:
+def _dsh_jobs_snapshot(max_jobs: int = 50, force: bool = False,
+                        session_id: str = "") -> dict:
     """Aggregate DSH job/registered + job/settled events into a job snapshot."""
     import time as _t
     now = _t.time()
-    cached = _SA_DSH_JOBS_CACHE.get("val") or {}
-    if (not force and cached
-            and now - float(_SA_DSH_JOBS_CACHE.get("t") or 0) < 10.0):
-        return dict(cached)
+    _explicit_sid = str(session_id or "").strip()
+    if not _explicit_sid:
+        cached = _SA_DSH_JOBS_CACHE.get("val") or {}
+        if (not force and cached
+                and now - float(_SA_DSH_JOBS_CACHE.get("t") or 0) < 10.0):
+            return dict(cached)
     try:
-        sid, cur, _items = _dsh_current_session_item()
+        if _explicit_sid:
+            _items = _dsh_current_rpc(
+                "session/list", {"_request": {}}, timeout=20).get("items") or []
+            cur = next((x for x in _items
+                        if str(x.get("sessionId") or "") == _explicit_sid), {})
+            sid = _explicit_sid
+            if not cur:
+                return {"ok": False, "error": "session_not_found",
+                        "session_id": _explicit_sid}
+        else:
+            sid, cur, _items = _dsh_current_session_item()
         proj = (cur or {}).get("projections") or {}
         through = int(proj.get("asOfSeq") or 0)
         records = []
@@ -7136,10 +7168,46 @@ def _dsh_jobs_snapshot(max_jobs: int = 50, force: bool = False) -> dict:
             "scanned": len(records),
             "updated_at": now,
         }
-        _SA_DSH_JOBS_CACHE.update({"t": now, "val": out})
+        if not _explicit_sid:
+            _SA_DSH_JOBS_CACHE.update({"t": now, "val": out})
         return dict(out)
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": str(exc)[:200]}
+
+
+def _super_agent_dsh_job_kill(payload: dict) -> dict:
+    """Kill one DSH background job through the jobController service."""
+    import time as _t
+    req = payload or {}
+    sid = str(req.get("session_id") or req.get("sessionId") or "").strip()
+    jid = str(req.get("job_id") or req.get("jobId") or "").strip()
+    if not sid or not jid:
+        return {"ok": False, "error": "session_id_and_job_id_required"}
+    job = None
+    try:
+        snap = _dsh_jobs_snapshot(100, force=True)
+        for x in (snap.get("running") or []) + (snap.get("recent") or []):
+            if str(x.get("job_id") or "") == jid:
+                job = x
+                break
+    except Exception:
+        job = None
+    if job is not None:
+        owner = str(job.get("owner") or sid)
+        if owner and owner != sid:
+            return {"ok": False, "error": "job_owner_mismatch",
+                    "job_owner": owner}
+    try:
+        result = _dsh_current_rpc(
+            "job/kill",
+            {"request": {"sessionId": sid, "jobId": jid}},
+            timeout=20)
+        _SA_DSH_JOBS_CACHE.update({"t": 0.0, "val": {}})
+        return {"ok": True, "job_id": jid, "session_id": sid,
+                "result": result, "killed_at": _t.time()}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:300],
+                "job_id": jid, "session_id": sid}
 
 
 def _dsh_current_events(since: int = 0, limit: int = 300) -> dict:
@@ -16614,7 +16682,8 @@ class Handler(BaseHTTPRequestHandler):
                                    "error": str(_exc_ob)}, 500)
         if p == "/api/super_agent/dsh_jobs":
             try:
-                return self._json(_dsh_jobs_snapshot(50))
+                _sid_q = str((q.get("session_id") or [""])[0] or "").strip()
+                return self._json(_dsh_jobs_snapshot(50, session_id=_sid_q))
             except Exception as _exc_dj:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_dj)}, 500)
@@ -17396,6 +17465,16 @@ class Handler(BaseHTTPRequestHandler):
         global _LAST_CANCEL_TS
         u = urlparse(self.path)
         p = u.path
+        if p == "/api/super_agent/dsh_jobs/kill":
+            if not self._guard(mutate=True):
+                return
+            try:
+                self._post_body_read = False
+                return self._json(_super_agent_dsh_job_kill(
+                    self._read_json() or {}))
+            except Exception as _exc_jk:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_jk)}, 500)
         if p == "/api/super_agent/sources/webhook":
             if not self._guard(mutate=True):
                 return
