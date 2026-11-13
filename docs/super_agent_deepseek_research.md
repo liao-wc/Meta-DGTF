@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+47. 全量 21 套验收：
+   - 后台完整运行 21/21 PASS；
+   - 覆盖 ui/router/coordinator/session_permissions/llm_key/runtime/
+     browser/local/no_queue/main_no_queue/goal_scope/worktree/v2/team/
+     team_unify/team_aggregation/source/outbox/preflight/GitHub/飞书；
+   - local 85.3s；team 184.4s；team_aggregation 419.5s；browser 21.7s。
+
 46. 本地并发与不排队稳定性：
    - coordinator 本地并发下限 1→2，保证同一会话两条消息可并行；
    - 本地槽等待 60s→180s，避免高峰期误报 local_concurrency_timeout；
