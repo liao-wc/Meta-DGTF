@@ -59,7 +59,13 @@ def main():
           and float(dsh_jobs.get("max_wall_s") or 0) >= 1800
           and isinstance(dsh_jobs.get("scanned"), int),
           {k: dsh_jobs.get(k) for k in (
-              "running_count", "scanned", "max_wall_s")})
+              "running_count", "scanned", "max_wall_s",
+              "session_id", "session_source")})
+    check("dsh_jobs.default_main",
+          str(dsh_jobs.get("session_source") or "") == "main"
+          and bool(dsh_jobs.get("session_id")),
+          {k: dsh_jobs.get(k) for k in (
+              "session_id", "session_source", "requested_session_id")})
     ds_sessions = req("/api/super_agent/sessions")
     dsh_run = next((x for x in (ds_sessions.get("sessions") or [])
                     if str(x.get("kind") or "") == "dsh" and x.get("running")), None)

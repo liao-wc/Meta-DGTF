@@ -148,16 +148,17 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
 17. DSH 后台 Job 级状态采集与定向取消：
    - 解析 DSH session/page 的 job/registered 与 job/settled 事件；
    - /api/super_agent/dsh_jobs 返回 running/recent/overdue；
-   - 支持 ?session_id= 指定会话，避免 App pin 与当前 DSH 会话不一致；
+   - 默认读取 app_conversation_state.main_session_id，而不是 App 当前 pin 的子会话；
+   - 返回 session_source=main/explicit/pinned，避免 pin 与主会话不一致；
+   - 支持 ?session_id= 指定会话；
    - 每条 job 含 kind/label/owner/started_at/finished_at/duration/status/detail；
    - 新增 POST /api/super_agent/dsh_jobs/kill，调用 DSH job/kill；
    - 实测 outcome=requested，后台 pwsh job 状态 killed；
    - watchdog 对 overdue job 优先 job/kill，失败再用 session/cancel；
    - health 暴露 dsh_jobs 摘要；
-   - 验收新增 dsh_jobs.snapshot 与 dsh_jobs.explicit_session。
+   - 验收新增 dsh_jobs.snapshot、dsh_jobs.default_main、dsh_jobs.explicit_session。
 
 ## 四、仍缺的能力
 
 - 飞书/GitHub 特定 Source 的出站 API（当前是入站 webhook + 通用 Outbox）；
-- Worker 目录隔离与命令沙箱的细粒度策略；
-- App pin 会话与当前 DSH 会话不一致时，UI 默认仍需显式指定 session_id 才能看全当前 jobs。
+- Worker 目录隔离与命令沙箱的细粒度策略。

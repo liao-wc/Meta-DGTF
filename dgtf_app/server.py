@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.90"
+APP_VERSION = "2.11.91"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -7056,6 +7056,15 @@ def _dsh_current_goal_state():
     cur = val.get("current") or {}
     return cur.get("goal") or {}
 
+def _sa_main_dsh_session_id() -> str:
+    """App 主 DSH 会话（app_conversation_state.main_session_id）。"""
+    try:
+        from app_conversation_state import load as _acs_load
+        return str((_acs_load() or {}).get("main_session_id") or "")
+    except Exception:  # noqa: BLE001
+        return ""
+
+
 _SA_DSH_JOBS_CACHE = {"t": 0.0, "val": {}}
 
 
@@ -7065,21 +7074,24 @@ def _dsh_jobs_snapshot(max_jobs: int = 50, force: bool = False,
     import time as _t
     now = _t.time()
     _explicit_sid = str(session_id or "").strip()
-    if not _explicit_sid:
-        cached = _SA_DSH_JOBS_CACHE.get("val") or {}
-        if (not force and cached
-                and now - float(_SA_DSH_JOBS_CACHE.get("t") or 0) < 10.0):
-            return dict(cached)
+    _main_sid = "" if _explicit_sid else _sa_main_dsh_session_id()
+    _query_sid = _explicit_sid or _main_sid
+    cached = _SA_DSH_JOBS_CACHE.get("val") or {}
+    if (not force and cached
+            and now - float(_SA_DSH_JOBS_CACHE.get("t") or 0) < 10.0
+            and (not _query_sid
+                 or str(cached.get("session_id") or "") == _query_sid)):
+        return dict(cached)
     try:
-        if _explicit_sid:
+        if _query_sid:
             _items = _dsh_current_rpc(
                 "session/list", {"_request": {}}, timeout=20).get("items") or []
             cur = next((x for x in _items
-                        if str(x.get("sessionId") or "") == _explicit_sid), {})
-            sid = _explicit_sid
+                        if str(x.get("sessionId") or "") == _query_sid), {})
+            sid = _query_sid
             if not cur:
                 return {"ok": False, "error": "session_not_found",
-                        "session_id": _explicit_sid}
+                        "session_id": _explicit_sid or _main_sid}
         else:
             sid, cur, _items = _dsh_current_session_item()
         proj = (cur or {}).get("projections") or {}
@@ -7158,6 +7170,9 @@ def _dsh_jobs_snapshot(max_jobs: int = 50, force: bool = False,
         out = {
             "ok": True,
             "session_id": sid,
+            "session_source": ("explicit" if _explicit_sid
+                               else ("main" if _main_sid else "pinned")),
+            "requested_session_id": _query_sid,
             "running_count": len(running),
             "running": running[:20],
             "recent": recent[:max_jobs],

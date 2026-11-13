@@ -1,3 +1,13 @@
+【App 2.11.91（2026-11-13，PATCH · DSH Job默认读取主会话）】· 引擎 V2.4.1
+【主题】App pin 子会话时，dsh_jobs/health/watchdog 看不到主 DSH 会话后台 Job。
+【修改】
+  - dsh_jobs 默认 main_session_id；
+  - 返回 session_source=main/explicit/pinned；
+  - explicit session_id 仍优先；
+  - watchdog/health 默认主会话；
+  - 验收增加 dsh_jobs.default_main。
+【验证】默认 session=e1e0 session_source=main running=1 scanned=1547；runtime check 全 PASS。
+
 【App 2.11.90（2026-11-13，PATCH · DSH后台Job定向取消）】· 引擎 V2.4.1
 【主题】只能取消整个 DSH 会话，无法定向 kill 单个后台 job。
 【修改】
