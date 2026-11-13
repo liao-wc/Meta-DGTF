@@ -7595,6 +7595,7 @@ async function startRun() {
   logFollow = true;
   const question = $('#question').value.trim();
   if (!question) { alert('请先输入问题'); return; }
+  try { localStorage.removeItem('dgtf_question_draft'); } catch (_) {}
   if (/^\/(目标停止|停止目标)$/.test(question)
       || /^\/目标(?:\s|$)/.test(question)) { return startGoalInput(question); }
   if (dgtfAgentMode) {
@@ -13226,7 +13227,22 @@ initDgtfAgentConfig();
     _netSel.addEventListener('change', saveDshNetworkPolicy);
   }
   const _questionInput = document.querySelector('#question');
-  if (_questionInput) _questionInput.addEventListener('input', updateDshControls);
+  if (_questionInput) {
+    _questionInput.addEventListener('input', function () {
+      try {
+        if (String(_questionInput.value || '').trim()) {
+          localStorage.setItem('dgtf_question_draft', _questionInput.value);
+        } else {
+          localStorage.removeItem('dgtf_question_draft');
+        }
+      } catch (_) {}
+      updateDshControls();
+    });
+    try {
+      const _draft = localStorage.getItem('dgtf_question_draft');
+      if (_draft && !_questionInput.value) _questionInput.value = _draft;
+    } catch (_) {}
+  }
   const _followBtn = document.getElementById('dsh-follow-btn');
   if (_followBtn) {
     _followBtn.addEventListener('click', function () {

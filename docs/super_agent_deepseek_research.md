@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+69. 发送草稿持久化：
+   - 输入框内容实时写入 localStorage dgtf_question_draft；
+   - 刷新/重开后自动恢复未发送草稿；
+   - 提交成功后清除草稿；
+   - 浏览器验收新增 draft.restored PASS；
+   - 截图71268B。
+
 68. 按 run_id 轮询 + 团队来源确认：
    - 统一视图轮询 /unified/status?run_id=<当前轮>，不再被其他并发 run 覆盖；
    - 团队来源任务验证：

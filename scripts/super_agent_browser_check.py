@@ -40,6 +40,20 @@ def main():
         check("page.loaded", "Meta-DGTF" in (driver.title or ""),
               driver.title)
 
+        # 1b) Unsent composer draft survives a page reload.
+        driver.execute_script(
+            "localStorage.setItem('dgtf_question_draft','草稿恢复验收')")
+        driver.refresh()
+        WebDriverWait(driver, 30).until(
+            EC.presence_of_element_located((By.ID, "question")))
+        draft_val = driver.find_element(By.ID, "question").get_attribute("value")
+        check("draft.restored", draft_val == "草稿恢复验收",
+              {"value": draft_val})
+        driver.execute_script(
+            "localStorage.removeItem('dgtf_question_draft');"
+            "var q=document.getElementById('question');"
+            "q.value='';q.dispatchEvent(new Event('input'));")
+
         # 1) Click Super Agent should only select mode, not switch view.
         driver.execute_script(
             "document.getElementById('pill-dgtf-agent').click();")
