@@ -5568,21 +5568,12 @@ function showUnifiedSaHomeView() {
   const rl = document.getElementById("runlog");
   if (rl) rl.classList.remove("hidden");
   body.innerHTML = '<div class="rl-lane rl-boot rl-sa-home-view" id="sa-home-unified">'
-    + '<div class="rl-lane-head">统一 Super Agent · 全会话调度视图</div>'
-    + '<div class="rl-line"><span class="rl-txt">当前显示所有会话汇聚的思考、工具、命令、结果与输出；输入任务后由本会话统一调度。</span></div>'
-    + '<div class="sa-unified-label">汇聚过程 · 所有会话的思考 / 工具 / 命令 / 输出</div>'
-    + '<div class="sa-unified-summary" id="sa-home-events-summary">—</div>'
-    + '<div class="sa-unified-timeline" id="sa-home-events"></div>'
-    + '<div class="rl-line"><span class="rl-txt" id="sa-home-hint">在下方输入框发送任务，由统一 Super Agent 调度执行。</span></div>'
+    + '<div class="rl-lane-head">统一 Super Agent</div>'
+    + '<div class="sa-home-greeting">'
+    + '<div class="sa-home-greeting-main">你好！有什么可以帮你的吗？</div>'
+    + '<div class="sa-home-greeting-sub">在下方输入框发送任务；发送后显示统一调度过程与所有会话的汇聚结果。</div>'
+    + '</div>'
     + '</div>';
-  const poll = async function () {
-    try {
-      const t = await api("/api/super_agent/unified/timeline");
-      _saRenderTimeline(t && t.events, "sa-home-events", "sa-home-events-summary");
-    } catch (_) {}
-  };
-  poll();
-  window.__saHomeTimelineTimer = setInterval(poll, 1500);
 }
 async function startUnifiedSaHome(question) {
   const task = String(question || "").trim();
@@ -5620,10 +5611,14 @@ async function startUnifiedSaHome(question) {
   const finalEl = document.getElementById("sa-home-final");
   const badge = document.getElementById("rl-badge");
   if (badge) { badge.className = "badge"; badge.textContent = "运行中"; }
+  const _homeStartTs = Date.now() / 1000;
   const _pollHomeEvents = async function () {
     try {
       const t = await api("/api/super_agent/unified/timeline");
-      _saRenderTimeline(t && t.events, "sa-home-events", "sa-home-events-summary");
+      const _evs = (t && Array.isArray(t.events) ? t.events : []).filter(function (e) {
+        return Number(e.ts || 0) >= _homeStartTs - 2;
+      });
+      _saRenderTimeline(_evs, "sa-home-events", "sa-home-events-summary");
     } catch (_) {}
   };
   _pollHomeEvents();
