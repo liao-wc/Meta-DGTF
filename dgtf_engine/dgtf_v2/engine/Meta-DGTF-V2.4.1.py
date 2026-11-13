@@ -33826,7 +33826,8 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
                     if isinstance(x, dict) and x.get("action") == "jump_policy"]
             try:
                 from dgtf_v2.view_metadata import fill_missing_view_metadata as _fv
-                result = _fv(result)
+                # [层目标收口] 注入读者：重建层按离线复算值落 goal_now/verdict
+                result = _fv(result, readings=layer_goal_readings)
             except Exception:  # noqa: BLE001
                 pass
             try:
