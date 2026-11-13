@@ -1,3 +1,12 @@
+【App 2.11.78（2026-11-13，PATCH · Outbox投递执行器与失败重试）】· 引擎 V2.4.1
+【主题】Outbox 仅记录/终态确认，没有真正执行器与重试。
+【修改】
+  - sa-outbox 每2秒处理 pending；
+  - 写 app_records 回执并标记 sent/delivered_at；
+  - 指数退避重试，最多5次，超限 failed；
+  - 状态接口不再直接标记 sent。
+【验证】runtime check 全 PASS；outbox sent/attempts=1/delivered_at；退避测试 pending/attempts=1/last_error=ticket_missing。
+
 【App 2.11.77（2026-11-13，PATCH · Ticket持久化与Outbox投递确认）】· 引擎 V2.4.1
 【主题】Ticket 仅存在 run 字段、结果投递无持久记录。
 【修改】

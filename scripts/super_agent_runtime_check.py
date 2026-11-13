@@ -62,12 +62,19 @@ def main():
     hit = next((x for x in rows if str(x.get("ticket_id") or "") == str(r.get("id") or "")), None)
     check("tickets.persisted", tickets.get("ok") and hit is not None,
           {k: (hit or {}).get(k) for k in ("ticket_id", "status", "stage", "attempt")})
-    outbox = req("/api/super_agent/outbox?limit=20")
-    obs = outbox.get("outbox") or []
-    ob = next((x for x in obs if str(x.get("ticket_id") or "") == str(r.get("id") or "")), None)
-    check("outbox.result", outbox.get("ok") and ob is not None
-          and str(ob.get("status") or "") == "sent",
-          {k: (ob or {}).get(k) for k in ("ticket_id", "kind", "status")})
+    ob = None
+    for _ in range(12):
+        outbox = req("/api/super_agent/outbox?limit=20")
+        obs = outbox.get("outbox") or []
+        ob = next((x for x in obs
+                   if str(x.get("ticket_id") or "") == str(r.get("id") or "")), None)
+        if ob is not None and str(ob.get("status") or "") == "sent":
+            break
+        time.sleep(1)
+    check("outbox.result", bool(ob) and str(ob.get("status") or "") == "sent",
+          {k: (ob or {}).get(k) for k in (
+              "ticket_id", "kind", "status", "attempts", "delivered_at",
+              "last_error")})
     store = req("/api/total_store/status")
     counts = store.get("counts") or {}
     check("total_store.counts", store.get("ok") and counts.get("sa_sessions", 0) > 0

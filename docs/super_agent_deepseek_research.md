@@ -74,14 +74,18 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
 5. Ticket 独立持久化与 Outbox：
    - total_store.sqlite3 新增 tickets 表；
    - 新增 outbox 表，结果终态入队；
-   - /api/super_agent/unified/status 返回终态时标记 outbox sent；
    - 新增 /api/super_agent/tickets 与 /api/super_agent/outbox。
+6. Outbox 投递执行器：
+   - sa-outbox 后台线程每 2 秒处理 pending；
+   - 投递票据不存在/写回执失败时进入重试；
+   - 指数退避 2^attempts，上限 60 秒；
+   - 最多 5 次后标记 failed；
+   - 成功写 app_records 回执并标记 sent + delivered_at。
 
 ## 四、仍缺的能力
 
 - 显式 Mandate/授权模型（谁能触发、允许做什么）；
-- Outbox 的真正投递执行器（当前仅记录与终态确认）；
-- 投递重试 2s 指数退避；
+- 外部渠道投递（当前回执写入总存储，不接飞书/GitHub）；
 - 每 Ticket worker slot 配额与后台任务 30 分钟生命周期；
 - 任务完成时间 p50/p95 指标；
 - Worker 目录隔离与命令沙箱的细粒度策略。

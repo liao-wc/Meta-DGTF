@@ -52,8 +52,19 @@ def _db():
                  "id INTEGER PRIMARY KEY AUTOINCREMENT, ticket_id TEXT, "
                  "kind TEXT, payload TEXT NOT NULL, status TEXT NOT NULL, "
                  "attempts INTEGER NOT NULL DEFAULT 0, created REAL, "
-                 "updated REAL, next_at REAL, dedupe_key TEXT UNIQUE)")
+                 "updated REAL, next_at REAL, dedupe_key TEXT UNIQUE, "
+                 "delivered_at REAL, last_error TEXT)")
     conn.commit()
+    try:
+        _cols = {str(r[1]) for r in conn.execute(
+            "PRAGMA table_info(outbox)").fetchall()}
+        if "delivered_at" not in _cols:
+            conn.execute("ALTER TABLE outbox ADD COLUMN delivered_at REAL")
+        if "last_error" not in _cols:
+            conn.execute("ALTER TABLE outbox ADD COLUMN last_error TEXT")
+        conn.commit()
+    except Exception:  # noqa: BLE001
+        pass
     return conn
 
 
@@ -238,10 +249,11 @@ def outbox_list(limit: int = 50) -> list:
     try:
         rows = conn.execute(
             "SELECT id, ticket_id, kind, payload, status, attempts, created, "
-            "updated, next_at, dedupe_key FROM outbox "
-            "ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
+            "updated, next_at, dedupe_key, delivered_at, last_error "
+            "FROM outbox ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
         keys = ("id", "ticket_id", "kind", "payload", "status", "attempts",
-                "created", "updated", "next_at", "dedupe_key")
+                "created", "updated", "next_at", "dedupe_key",
+                "delivered_at", "last_error")
         out = []
         for r in rows:
             d = dict(zip(keys, r))
@@ -258,14 +270,99 @@ def outbox_list(limit: int = 50) -> list:
 def outbox_mark_sent(ticket_id: str, kind: str = "result") -> int:
     conn = _db()
     try:
+        now = time.time()
         cur = conn.execute(
-            "UPDATE outbox SET status='sent', updated=?, attempts=attempts+1 "
+            "UPDATE outbox SET status='sent', updated=?, delivered_at=?, "
+            "attempts=attempts+1 "
             "WHERE ticket_id=? AND kind=? AND status='pending'",
-            (time.time(), str(ticket_id or ""), str(kind or "result")))
+            (now, now, str(ticket_id or ""), str(kind or "result")))
         conn.commit()
         return int(cur.rowcount or 0)
     finally:
         conn.close()
+
+
+def outbox_mark_sent_by_id(row_id: int) -> int:
+    conn = _db()
+    try:
+        now = time.time()
+        cur = conn.execute(
+            "UPDATE outbox SET status='sent', updated=?, delivered_at=?, "
+            "attempts=attempts+1 WHERE id=? AND status='pending'",
+            (now, now, int(row_id)))
+        conn.commit()
+        return int(cur.rowcount or 0)
+    finally:
+        conn.close()
+
+
+def outbox_mark_retry(row_id: int, error: str = "",
+                      max_attempts: int = 5) -> dict:
+    conn = _db()
+    try:
+        row = conn.execute(
+            "SELECT attempts FROM outbox WHERE id=?", (int(row_id),)).fetchone()
+        attempts = int((row or [0])[0] or 0)
+        if attempts + 1 >= max_attempts:
+            conn.execute(
+                "UPDATE outbox SET status='failed', updated=?, attempts=?, "
+                "last_error=? WHERE id=?",
+                (time.time(), attempts + 1, str(error or "")[:500],
+                 int(row_id)))
+            conn.commit()
+            return {"status": "failed", "attempts": attempts + 1}
+        delay = min(60.0, float(2 ** (attempts + 1)))
+        conn.execute(
+            "UPDATE outbox SET status='pending', updated=?, attempts=?, "
+            "next_at=?, last_error=? WHERE id=?",
+            (time.time(), attempts + 1, time.time() + delay,
+             str(error or "")[:500], int(row_id)))
+        conn.commit()
+        return {"status": "retry", "attempts": attempts + 1,
+                "next_at": time.time() + delay}
+    finally:
+        conn.close()
+
+
+def outbox_due(limit: int = 20) -> list:
+    limit = max(1, min(100, int(limit or 20)))
+    conn = _db()
+    try:
+        rows = conn.execute(
+            "SELECT id, ticket_id, kind, payload, attempts FROM outbox "
+            "WHERE status='pending' AND next_at<=? ORDER BY id LIMIT ?",
+            (time.time(), limit)).fetchall()
+        out = []
+        for r in rows:
+            item = {"id": r[0], "ticket_id": r[1], "kind": r[2],
+                    "attempts": r[4], "payload": {}}
+            try:
+                item["payload"] = json.loads(r[3] or "{}")
+            except Exception:  # noqa: BLE001
+                pass
+            out.append(item)
+        return out
+    finally:
+        conn.close()
+
+
+def app_record_upsert(key: str, data: dict, updated_at: float | None = None) -> bool:
+    """Durable App-level receipt/record in the total store."""
+    key = str(key or "")
+    if not key:
+        return False
+    try:
+        conn = _db()
+        conn.execute(
+            "INSERT OR REPLACE INTO app_records(key, updated_at, data, synced_at) "
+            "VALUES(?,?,?,?)",
+            (key, float(updated_at or time.time()),
+             json.dumps(data or {}, ensure_ascii=False), time.time()))
+        conn.commit()
+        conn.close()
+        return True
+    except Exception:  # noqa: BLE001
+        return False
 
 
 def sync_all(force: bool = False) -> dict:

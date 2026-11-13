@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.77"
+APP_VERSION = "2.11.78"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -5530,6 +5530,72 @@ def _super_agent_watchdog_ensure():
     _SA_WATCHDOG["thread"] = t
     t.start()
     _total_store_sync_ensure()
+    _outbox_ensure()
+
+
+_OUTBOX_LOCK = __import__("threading").Lock()
+
+
+def _outbox_ensure():
+    import threading as _th
+    if _SA_WATCHDOG.get("outbox_thread") is not None:
+        return
+    t = _th.Thread(target=_outbox_loop, daemon=True, name="sa-outbox")
+    _SA_WATCHDOG["outbox_thread"] = t
+    t.start()
+
+
+def _outbox_deliver_item(item: dict) -> bool:
+    """Deliver one durable outbox record; raise to trigger retry."""
+    from dgtf_app import total_store as _ts
+    rid = int(item.get("id") or 0)
+    ticket_id = str(item.get("ticket_id") or "")
+    ticket = _ts.ticket_get(ticket_id)
+    if not ticket:
+        raise RuntimeError("ticket_missing:" + ticket_id)
+    payload = item.get("payload") or {}
+    ok = _ts.app_record_upsert(
+        "outbox_receipt:" + str(rid),
+        {"outbox_id": rid, "ticket_id": ticket_id,
+         "kind": str(item.get("kind") or ""),
+         "payload": payload, "ticket": ticket,
+         "delivered_at": __import__("time").time()})
+    if not ok:
+        raise RuntimeError("receipt_write_failed")
+    return True
+
+
+def _outbox_tick() -> dict:
+    from dgtf_app import total_store as _ts
+    done = 0
+    retry = 0
+    failed = 0
+    errors = []
+    for item in _ts.outbox_due(20):
+        try:
+            _outbox_deliver_item(item)
+            _ts.outbox_mark_sent_by_id(int(item.get("id") or 0))
+            done += 1
+        except Exception as exc:  # noqa: BLE001
+            res = _ts.outbox_mark_retry(
+                int(item.get("id") or 0), str(exc))
+            if res.get("status") == "failed":
+                failed += 1
+            else:
+                retry += 1
+            errors.append(str(exc)[:160])
+    return {"ok": True, "done": done, "retry": retry,
+            "failed": failed, "errors": errors[-5:]}
+
+
+def _outbox_loop():
+    import time as _t
+    while True:
+        try:
+            _outbox_tick()
+        except Exception:  # noqa: BLE001
+            pass
+        _t.sleep(2)
 
 
 def _total_store_sync_ensure():
@@ -15914,14 +15980,6 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 _super_agent_watchdog_ensure()
                 _out = _super_agent_unified_status()
-                try:
-                    _lt = _out.get("latest") or {}
-                    if str(_lt.get("status") or "") in (
-                            "done", "error", "timeout", "interrupted", "canceled"):
-                        from dgtf_app import total_store as _ts
-                        _ts.outbox_mark_sent(str(_lt.get("id") or ""), "result")
-                except Exception:
-                    pass
                 return self._json(_out)
             except Exception as _exc_uc:  # noqa: BLE001
                 return self._json({"ok": False,
