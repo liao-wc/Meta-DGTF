@@ -40,6 +40,12 @@ except Exception:
 ROOT = Path(__file__).resolve().parent
 APP_DIR = ROOT / "dgtf_app"
 
+# ★ 子进程统一用进程树安全终止：普通 subprocess.run 超时后若孙进程持有管道，
+#   收尾等待会无限阻塞（实测验收/train_guard 挂 30 分钟+）。fast_gate 是 pre-commit
+#   钩子，一旦挂住会卡死所有提交。
+sys.path.insert(0, str(ROOT / "scripts"))
+from _subproc_safe import run_safe  # noqa: E402
+
 _APP_MOD = None
 
 
@@ -370,23 +376,22 @@ def main(argv=None) -> int:
         child_env["PYTHONPATH"] = (str(ROOT) + os.pathsep
                                    + str(ROOT / "dgtf_engine")
                                    + os.pathsep + child_env.get("PYTHONPATH", ""))
-        futs = {ex.submit(subprocess.run, cmd, cwd=str(ROOT),
-                          capture_output=True, text=True, encoding="utf-8",
-                          errors="replace", env=child_env, timeout=900): name
+        futs = {ex.submit(run_safe, cmd, cwd=ROOT, env=child_env,
+                          timeout=900): name
                 for name, cmd in checks}
         for f in as_completed(futs):
             name = futs[f]
             try:
-                r = f.result()
-                ok = r.returncode == 0
+                rc, out = f.result()
+                ok = (rc == 0)
             except Exception:  # noqa: BLE001
                 ok = False
-                r = None
+                rc, out = "error", ""
             print(("PASS " if ok else "FAIL ") + name)
             if not ok:
                 bad.append(name)
-                if r is not None:
-                    print((r.stdout or r.stderr or "")[-800:])
+                if out:
+                    print((out or "")[-800:])
     print("\nFAST GATE PASS %d / FAIL %d" % (len(checks) - len(bad), len(bad)))
     # ★ [V2.2.18] 证据出口：release_process_check 用它校验「门有没有新鲜跑过」
     #   以及 README 的「当前版本实测」数字是否与真实结果一致（防文档漂移）。

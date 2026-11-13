@@ -46,7 +46,13 @@ try:
     import sys as _s
     _s.path.insert(0, str(ROOT / "scripts" / "local_model"))
     from _serial_lock import acquire_serial_lock as _asl
-    _LOCK = _asl("local_chain")
+    # ★ 语义测试等「不跑真实步骤」的场景用 DGTF_ACCEPTANCE_SKIP_LOCK=1 跳过串行锁：
+    #   否则 fast_gate → tests_acceptance_semantics 会在锁上等 900s（探针/引擎长跑时
+    #   把 pre-commit 钩子挂死 15 分钟）。
+    if os.environ.get("DGTF_ACCEPTANCE_SKIP_LOCK") == "1":
+        _LOCK = -1
+    else:
+        _LOCK = _asl("local_chain")
 except Exception:  # noqa: BLE001
     _LOCK = -1
 

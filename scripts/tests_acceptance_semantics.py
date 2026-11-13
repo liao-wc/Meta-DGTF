@@ -36,6 +36,10 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
+# ★ 本测试只做构造性语义断言，不跑真实引擎步骤：跳过 final_acceptance 的串行锁，
+#   避免与探针/引擎长跑互等（实测会把 fast_gate/pre-commit 挂死 900s）。
+os.environ.setdefault("DGTF_ACCEPTANCE_SKIP_LOCK", "1")
+
 P, F = [], []
 TMP_ROOT = Path(tempfile.mkdtemp(prefix="dgtf_accept_sem_"))
 ENGINE_REL = Path("dgtf_engine") / "dgtf_v2" / "engine"
