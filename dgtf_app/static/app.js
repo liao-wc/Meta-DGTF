@@ -2062,7 +2062,15 @@ async function openRunningUnifiedConversation(run) {
   document.body.classList.add("stage-run");
   const rl = document.getElementById("runlog");
   if (rl) rl.classList.remove("hidden");
-  try { if (run.task) insertSaUserBubble(String(run.task)); } catch (_) {}
+  try {
+    if (run.task) {
+      var _lastB = window.__saLastInsertedBubble;
+      var _same = _lastB && _lastB.isConnected && _lastB.dataset
+        && _lastB.dataset.text === String(run.task);
+      if (!_same) insertSaUserBubble(String(run.task));
+      window.__saLastInsertedBubble = null;
+    }
+  } catch (_) {}
   const turn = "sa" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const procId = "sa-home-process-" + turn;
   const finalId = "sa-home-final-" + turn;
@@ -2103,7 +2111,7 @@ async function openRunningUnifiedConversation(run) {
             return String((s && (s.session_name || s.name || s.session_id)) || "");
           }).filter(Boolean).slice(0, 6).join(" / ");
           finalEl.innerHTML = '<div class="sa-main-reply"><div class="sa-main-body">'
-            + esc(String(cur.final)) + "</div>"
+            + saRenderAnswer(String(cur.final)) + "</div>"
             + (_srcTxt ? '<div class="sa-main-sources">汇总来源：' + esc(_srcTxt) + "</div>" : "")
             + '<div class="sa-main-actions">'
             + '<button class="pill sa-copy">复制回复</button>'
@@ -5496,17 +5504,37 @@ function enterDgtfAgentConversation() {
   }
 }
 
+
+function saRenderAnswer(text) {
+  var s = esc(String(text || ""));
+  var parts = s.split("```");
+  for (var i = 1; i < parts.length; i += 2) {
+    parts[i] = "<pre><code>" + parts[i] + "</code></pre>";
+  }
+  s = parts.join("");
+  var lines = s.split(String.fromCharCode(10));
+  for (var j = 0; j < lines.length; j++) {
+    if (lines[j].indexOf("### ") === 0) lines[j] = '<div class="sa-md-h">' + lines[j].slice(4) + '</div>';
+    else if (lines[j].indexOf("## ") === 0) lines[j] = '<div class="sa-md-h">' + lines[j].slice(3) + '</div>';
+    else if (lines[j].indexOf("# ") === 0) lines[j] = '<div class="sa-md-h">' + lines[j].slice(2) + '</div>';
+  }
+  return lines.join("<br>");
+}
 function insertSaUserBubble(text) {
-  window.__saViewGen = (window.__saViewGen || 0) + 1;
-  window.__newChatToken = (window.__newChatToken || 0) + 1;
+  const _txt = String(text || "");
+  const _now = Date.now();
   const body = document.getElementById("runlog-body");
   if (!body) return null;
+  window.__saViewGen = (window.__saViewGen || 0) + 1;
+  window.__newChatToken = (window.__newChatToken || 0) + 1;
   enterDgtfAgentConversation();
-  _saOptimisticText = String(text || "");
+  _saOptimisticText = _txt;
   body.insertAdjacentHTML("beforeend",
-    '<div class="sa-msg sa-user"><div class="sa-bubble">' + esc(String(text || "")) + '</div></div>');
+    '<div class="sa-msg sa-user" data-text="' + esc(_txt)
+    + '" data-ts="' + _now + '"><div class="sa-bubble">' + esc(_txt) + '</div></div>');
   const rows = body.querySelectorAll('.sa-msg.sa-user');
   const bubble = rows.length ? rows[rows.length - 1] : null;
+  window.__saLastInsertedBubble = bubble;
   /* 自己发消息：先同步追到气泡，保证后续飞行特效拿到的落点是最终位置。 */
   body.scrollTop = body.scrollHeight;
   if (bubble && bubble.scrollIntoView) {
