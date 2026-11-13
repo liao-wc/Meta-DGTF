@@ -334,6 +334,40 @@ def unify_super_agent(task, results):
         except Exception as _exc:  # noqa: BLE001
             governance["llm_used"] = False
             governance["llm_error"] = str(_exc)[:200]
+        if not governance.get("llm_used") and len(rows) > 1:
+            try:
+                from dgtf_app import llm_credentials as _lc_team
+                _lc_team.apply_env()
+                if _lc_team.api_key():
+                    from .llm import OpenAICompatibleClient as _LLM_TEAM
+                    _client2 = _LLM_TEAM(
+                        base_url=_lc_team.base_url(),
+                        model=_lc_team.model(),
+                        api_key_env="Super_Agent_API_KEY", timeout=45)
+                    _msg2 = _client2.chat([
+                        {"role": "system",
+                         "content": "你是 Super Agent，统一多个子会话结论。"},
+                        {"role": "user", "content": _prompt}],
+                        temperature=0.1, max_tokens=600)
+                    _text2 = str(getattr(_msg2, "content", "") or "").strip()
+                    if (_text2 and not _text2.startswith(("{", "["))
+                            and len(_text2) >= 2):
+                        unified = "Super Agent 统一输出：\n" + _text2[:4000]
+                        governance["llm_used"] = True
+                        governance["llm_source"] = "super_agent_key"
+            except Exception as _exc2:  # noqa: BLE001
+                governance["remote_error"] = str(_exc2)[:200]
+        if (not governance.get("llm_used") and len(rows) > 1
+                and len(set(_answers)) > 1):
+            _blocks = []
+            for r in rows:
+                _nm = r.get("session") or r.get("session_id") or "子会话"
+                _blocks.append("【%s】\n%s" % (_nm, r["answer"][:1200]))
+            unified = ("Super Agent 统一输出：\n"
+                       + "\n\n".join(_blocks)
+                       + "\n\n综合结论：\n" + best[:2000])
+            governance["aggregation"] = "multi_result"
+            governance["llm_used"] = False
     return {"unified_answer": unified, "sources": rows,
             "source_count": len(rows), "governance": governance}
 

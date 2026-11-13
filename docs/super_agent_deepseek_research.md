@@ -367,6 +367,15 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+36. 团队多结果综合：
+   - unify_super_agent 保留精确回复快速路径；
+   - 子会话答案不同且本地模型不可用时：
+     - 优先用 Super_Agent_API_KEY 远程综合；
+     - 远程失败则输出每个子结果 + 最长结论；
+     - governance.aggregation=multi_result / llm_source=super_agent_key；
+   - 禁止静默丢弃子会话结果；
+   - 团队复测：children_done=3，精确回复任务仍保留原文。
+
 35. 动态协调器：
    - GET /api/super_agent/coordinator 返回：
      current/recommended max、local active/queued、running_by_kind、
