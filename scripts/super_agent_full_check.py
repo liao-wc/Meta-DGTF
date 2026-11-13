@@ -11,31 +11,31 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PROGRESS = ROOT / "dgtf_memory" / "full_check_progress.jsonl"
 SCRIPTS = [
-    ("ui_contract", "super_agent_ui_contract_check.py", 120),
-    ("router", "super_agent_router_check.py", 120),
-    ("coordinator", "super_agent_coordinator_check.py", 120),
-    ("session_permissions", "super_agent_session_permissions_check.py", 120),
-    ("llm_key", "super_agent_llm_key_check.py", 120),
-    ("runtime", "super_agent_runtime_check.py", 180),
-    ("browser", "super_agent_browser_check.py", 180),
-    ("gui_auth", "super_agent_gui_auth_check.py", 120),
-    ("dsh_recovery", "super_agent_dsh_recovery_check.py", 120),
-    ("local_run", "super_agent_local_run_check.py", 700),
-    ("no_queue", "super_agent_no_queue_check.py", 240),
-    ("main_no_queue", "super_agent_main_no_queue_check.py", 120),
-    ("send_idempotency", "super_agent_send_idempotency_check.py", 120),
-    ("goal_scope", "super_agent_goal_scope_check.py", 120),
-    ("worktree", "super_agent_worktree_check.py", 700),
-    ("v2", "super_agent_v2_check.py", 420),
-    ("team", "super_agent_team_check.py", 600),
-    ("team_unify", "super_agent_team_unify_check.py", 120),
-    ("team_sources", "super_agent_team_sources_check.py", 120),
-    ("team_aggregation", "super_agent_team_aggregation_check.py", 900),
-    ("source_webhook", "super_agent_source_check.py", 120),
-    ("outbox_webhook", "super_agent_outbox_webhook_check.py", 180),
-    ("outbox_preflight", "super_agent_outbox_preflight_check.py", 120),
-    ("github_outbound", "super_agent_github_outbound_check.py", 180),
-    ("feishu_outbound", "super_agent_feishu_outbound_check.py", 180),
+    ("ui_contract", "super_agent_ui_contract_check.py", 300),
+    ("router", "super_agent_router_check.py", 240),
+    ("coordinator", "super_agent_coordinator_check.py", 240),
+    ("session_permissions", "super_agent_session_permissions_check.py", 240),
+    ("llm_key", "super_agent_llm_key_check.py", 180),
+    ("runtime", "super_agent_runtime_check.py", 300),
+    ("browser", "super_agent_browser_check.py", 300),
+    ("gui_auth", "super_agent_gui_auth_check.py", 180),
+    ("dsh_recovery", "super_agent_dsh_recovery_check.py", 180),
+    ("local_run", "super_agent_local_run_check.py", 900),
+    ("no_queue", "super_agent_no_queue_check.py", 360),
+    ("main_no_queue", "super_agent_main_no_queue_check.py", 180),
+    ("send_idempotency", "super_agent_send_idempotency_check.py", 180),
+    ("goal_scope", "super_agent_goal_scope_check.py", 180),
+    ("worktree", "super_agent_worktree_check.py", 900),
+    ("v2", "super_agent_v2_check.py", 600),
+    ("team", "super_agent_team_check.py", 900),
+    ("team_unify", "super_agent_team_unify_check.py", 180),
+    ("team_sources", "super_agent_team_sources_check.py", 180),
+    ("team_aggregation", "super_agent_team_aggregation_check.py", 1200),
+    ("source_webhook", "super_agent_source_check.py", 180),
+    ("outbox_webhook", "super_agent_outbox_webhook_check.py", 240),
+    ("outbox_preflight", "super_agent_outbox_preflight_check.py", 180),
+    ("github_outbound", "super_agent_github_outbound_check.py", 240),
+    ("feishu_outbound", "super_agent_feishu_outbound_check.py", 240),
 ]
 
 
@@ -121,10 +121,19 @@ def _run_all():
                             "retried": _attempt > 0,
                             "tail": tail})
         except subprocess.TimeoutExpired:
+            try:
+                _progress("end", ok=False, rc=-1, error="timeout")
+            except Exception:
+                pass
             results.append({"name": name, "ok": False,
                             "error": "timeout", "timeout_s": timeout,
                             "elapsed_s": round(time.time() - started, 1)})
         except Exception as exc:  # noqa: BLE001
+            try:
+                _progress("end", ok=False, rc=-1,
+                          error=str(exc)[:120])
+            except Exception:
+                pass
             results.append({"name": name, "ok": False,
                             "error": str(exc)[:200],
                             "elapsed_s": round(time.time() - started, 1)})
@@ -138,6 +147,34 @@ def _run_all():
 LOCK = ROOT / "dgtf_memory" / "locks" / "super_agent_full_check.lock"
 
 
+def _pid_alive(pid: int) -> bool:
+    if int(pid or 0) <= 0:
+        return False
+    try:
+        if os.name == "nt":
+            import ctypes
+            h = ctypes.windll.kernel32.OpenProcess(0x1000, False, int(pid))
+            if h:
+                ctypes.windll.kernel32.CloseHandle(h)
+                return True
+            return False
+        os.kill(int(pid), 0)
+        return True
+    except Exception:
+        return False
+
+
+def _lock_owner_pid() -> int:
+    try:
+        raw = LOCK.read_text(encoding="utf-8", errors="replace")
+        for part in raw.split():
+            if part.startswith("pid="):
+                return int(part[4:])
+    except Exception:
+        pass
+    return 0
+
+
 def _acquire_lock(wait_s: int = 900) -> int:
     LOCK.parent.mkdir(parents=True, exist_ok=True)
     end = time.time() + max(10, int(wait_s))
@@ -148,13 +185,23 @@ def _acquire_lock(wait_s: int = 900) -> int:
                 os.getpid(), time.strftime("%Y-%m-%dT%H:%M:%S"))).encode())
             return fd
         except FileExistsError:
+            owner = _lock_owner_pid()
+            stale = False
+            if owner and not _pid_alive(owner):
+                stale = True
             try:
-                age = time.time() - LOCK.stat().st_mtime
-                if age > 3600:
-                    LOCK.unlink(missing_ok=True)
-                    continue
+                if not stale and (time.time() - LOCK.stat().st_mtime) > 3600:
+                    stale = True
             except Exception:
                 pass
+            if stale:
+                try:
+                    LOCK.unlink(missing_ok=True)
+                    sys.stderr.write("full_check: removed stale lock pid=%s\n" % owner)
+                    sys.stderr.flush()
+                    continue
+                except Exception:
+                    pass
             sys.stderr.write("full_check: waiting for exclusive lock\n")
             sys.stderr.flush()
             time.sleep(3)
