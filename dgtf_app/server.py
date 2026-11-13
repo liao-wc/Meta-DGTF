@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.150"
+APP_VERSION = "2.11.155"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -8426,6 +8426,8 @@ def _super_agent_unified_status(run_id: str = "") -> dict:
                 out["final"] = str(_row.get("answer") or _row.get("error")
                                    or out.get("final") or "")
                 out["children"] = _row.get("children") or []
+                out["sources"] = _row.get("sources") or []
+                out["children_done"] = _row.get("children_done")
                 out["elapsed_s"] = _row.get("elapsed_s")
         except Exception as _exc_t:  # noqa: BLE001
             out["final"] = out.get("final") or ("团队状态读取失败：" + str(_exc_t)[:120])
@@ -13700,6 +13702,9 @@ def _closed_loop_queue_worker_loop():
                     x["finished_at"] = _fin
                     x["elapsed_s"] = round(_fin - float(x.get("started_at") or x.get("created") or _fin), 1)
                     x["children_done"] = len(results)
+                    x["sources"] = [{"session_name": str(r.get("session_name") or ""),
+                                     "session_id": str(r.get("session_id") or "")}
+                                    for r in results]
                     if x.get("plan"):
                         x["plan"]["step_index"] = 6
             _closed_loop_queue_write(rows)
