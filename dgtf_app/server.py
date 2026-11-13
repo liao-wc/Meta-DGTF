@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.46"
+APP_VERSION = "2.11.47"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -5549,6 +5549,25 @@ def _super_agent_unified_timeline_build() -> dict:
                      str(_r.get("status") or ""),
                      str(_r.get("local_session_id") or ""),
                      float(_r.get("updated") or _r.get("created") or now))
+    except Exception:
+        pass
+
+    # 1c) 本地运行中任务的活动状态
+    try:
+        for _job in ((_agent_local_jobs() or {}).get("jobs") or []):
+            if str(_job.get("status") or "") != "running":
+                continue
+            _jp = _job.get("progress") or {}
+            _jdetail = "会话：" + str(_job.get("local_session_id") or "")
+            if _job.get("priority") is not None:
+                _jdetail += " · 优先级 " + str(_job.get("priority"))
+            if _jp.get("elapsed_s") is not None:
+                _jdetail += " · 已运行 " + str(_jp.get("elapsed_s")) + "s"
+            if _jp.get("messages") is not None:
+                _jdetail += " · 消息 " + str(_jp.get("messages"))
+            _add("local", "status", "运行中：" + str(_job.get("task") or "")[:160],
+                 _jdetail, "running",
+                 str(_job.get("local_session_id") or ""), now)
     except Exception:
         pass
 
@@ -15669,6 +15688,12 @@ class Handler(BaseHTTPRequestHandler):
                                    "error": str(_exc_uc)}, 500)
         if p == "/api/super_agent/unified/timeline":
             try:
+                _force_tl = str((q.get("refresh") or [""])[0] or "").lower() in (
+                    "1", "true", "yes", "on")
+                if _force_tl:
+                    _SA_TIMELINE_CACHE.update({"t": 0.0, "val": {}})
+                    _SA_DSH_EVENTS_CACHE.update({"t": 0.0, "val": {}})
+                    return self._json(_super_agent_unified_timeline_build())
                 return self._json(_super_agent_unified_timeline())
             except Exception as _exc_tl:  # noqa: BLE001
                 return self._json({"ok": False,
