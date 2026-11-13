@@ -174,8 +174,18 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - scripts/super_agent_github_outbound_check.py 使用本地 mock GitHub API 端到端验证；
    - 验证 path/Auth/Body 与 outbox delivery_result github 201；
    - 当前全部 PASS。
+20. 飞书 Source 入站 + 出站：
+   - source webhook 解析 Feishu event：
+     event.sender.sender_id.open_id
+     event.message.chat_id/message_id
+     event.message.content JSON -> text
+   - source_context 保存 chat_id/message_id/actor；
+   - Outbox 新增 feishu channel：webhook_url；
+   - 发送 msg_type=text + content.text；
+   - 校验 Feishu 响应 code/StatusCode（0 为成功）；
+   - scripts/super_agent_feishu_outbound_check.py 使用本地 mock webhook 端到端验证；
+   - 当前全部 PASS。
 
 ## 四、仍缺的能力
 
-- 飞书专用 Source 出站；
 - Worker 目录隔离与命令沙箱的细粒度策略。

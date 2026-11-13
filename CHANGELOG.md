@@ -1,3 +1,13 @@
+【App 2.11.94（2026-11-13，PATCH · 飞书Source入站与出站）】· 引擎 V2.4.1
+【主题】飞书消息无法作为 Source 入站，也无法回写飞书。
+【修改】
+  - 解析 Feishu event sender/chat/message/content；
+  - source_context 保存 chat_id/message_id/actor；
+  - Outbox 新增 feishu 通道；
+  - 发送 msg_type=text 并校验 code=0；
+  - 新增本地 mock 飞书端到端验收。
+【验证】feishu check 全 PASS；chat_id/message_id/actor正确；payload text正确；outbox delivery_result feishu 200/code=0；runtime 全 PASS。
+
 【App 2.11.93（2026-11-13，PATCH · GitHub专用出站通道）】· 引擎 V2.4.1
 【主题】缺少 GitHub 专用出站，只能发通用 webhook。
 【修改】

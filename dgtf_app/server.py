@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.93"
+APP_VERSION = "2.11.94"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -4934,20 +4934,33 @@ def _sa_handle_source_webhook(handler, q) -> dict:
     if not _ver.get("ok"):
         return handler._json({"ok": False, "error": _ver.get("error")},
                              int(_ver.get("status") or 403))
+    _event = payload.get("event") or {}
+    _event_sender = _event.get("sender") or {}
+    _event_sender_id = _event_sender.get("sender_id") or {}
     _actor = str((payload.get("sender") or {}).get("login")
-                 or payload.get("actor") or "webhook-client")
+                 or payload.get("actor")
+                 or _event_sender_id.get("open_id")
+                 or _event_sender_id.get("user_id")
+                 or "webhook-client")
     _allowed_actors = list((_src or {}).get("allowed_actors") or [])
     if _allowed_actors and _actor not in _allowed_actors:
         return handler._json({"ok": False, "error": "actor_not_allowed",
                               "actor": _actor}, 403)
     _task = str(payload.get("task") or "").strip()
+    _event_msg = _event.get("message") or {}
     if not _task:
         _comment = payload.get("comment") or {}
         _issue = payload.get("issue") or {}
-        _msg = payload.get("message") or {}
+        _msg = payload.get("message") or _event_msg
         _task = str(_comment.get("body") or _issue.get("title")
                     or _issue.get("body") or _msg.get("text")
                     or "").strip()
+    if not _task and isinstance(_event_msg.get("content"), str):
+        try:
+            _content = _json.loads(_event_msg.get("content") or "{}")
+            _task = str(_content.get("text") or "").strip()
+        except Exception:
+            _task = ""
     if not _task:
         return handler._json({"ok": False, "error": "task_required"}, 400)
     _repo = payload.get("repository") or {}
@@ -4959,6 +4972,8 @@ def _sa_handle_source_webhook(handler, q) -> dict:
         "repo": str(_repo.get("full_name") or ""),
         "issue_number": int(_issue.get("number") or _pr.get("number") or 0),
         "comment_id": str((payload.get("comment") or {}).get("id") or ""),
+        "chat_id": str(_event_msg.get("chat_id") or ""),
+        "message_id": str(_event_msg.get("message_id") or ""),
         "actor": _actor,
     }
     _out = _super_agent_unified_run({
@@ -6054,7 +6069,7 @@ def _outbox_channels_save(payload: dict) -> dict:
         if not isinstance(c, dict):
             continue
         typ = str(c.get("type") or "file").strip().lower()
-        if typ not in ("file", "webhook", "github"):
+        if typ not in ("file", "webhook", "github", "feishu"):
             return {"ok": False, "error": "unsupported_channel_type",
                     "type": typ}
         name = str(c.get("name") or typ).strip() or typ
@@ -6074,7 +6089,7 @@ def _outbox_channels_save(payload: dict) -> dict:
             if not (url.startswith("http://") or url.startswith("https://")):
                 return {"ok": False, "error": "webhook_url_invalid"}
             item["url"] = url
-        else:
+        elif typ == "github":
             repo = str(c.get("repo") or "").strip()
             api_base = str(c.get("api_base")
                            or "https://api.github.com").strip().rstrip("/")
@@ -6089,6 +6104,11 @@ def _outbox_channels_save(payload: dict) -> dict:
                 item["token"] = str(c.get("token"))
             if c.get("token_env"):
                 item["token_env"] = str(c.get("token_env"))
+        else:
+            url = str(c.get("webhook_url") or c.get("url") or "").strip()
+            if not (url.startswith("http://") or url.startswith("https://")):
+                return {"ok": False, "error": "feishu_webhook_url_invalid"}
+            item["webhook_url"] = url
         clean.append(item)
     p = _outbox_channels_path()
     p.parent.mkdir(parents=True, exist_ok=True)
@@ -6174,6 +6194,37 @@ def _outbox_deliver_external(item: dict) -> dict:
                     results.append({"channel": name, "ok": True,
                                     "status": status, "repo": repo,
                                     "issue": issue})
+            elif typ == "feishu":
+                url = str(c.get("webhook_url") or c.get("url") or "")
+                if not url:
+                    raise RuntimeError("feishu_webhook_url_empty:" + name)
+                payload = item.get("payload") or {}
+                text = str(payload.get("final") or "")
+                if not text:
+                    text = ("Super Agent 任务 "
+                            + str(payload.get("status") or "finished"))
+                body = {"msg_type": "text",
+                        "content": {"text": text}}
+                req = _url.Request(
+                    url,
+                    data=_json.dumps(body, ensure_ascii=False).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                    method="POST")
+                with _url.urlopen(req, timeout=10) as resp:
+                    status = int(getattr(resp, "status", 0) or 0)
+                    raw_resp = resp.read().decode("utf-8", "replace")
+                code = None
+                try:
+                    data = _json.loads(raw_resp or "{}")
+                    if isinstance(data, dict):
+                        code = data.get("code",
+                                        data.get("StatusCode"))
+                except Exception:
+                    code = None
+                if code not in (None, 0, "0"):
+                    raise RuntimeError("feishu_code:" + str(code)[:80])
+                results.append({"channel": name, "ok": True,
+                                "status": status, "feishu_code": code})
             else:
                 raise RuntimeError("unknown_channel:" + typ)
         except Exception as exc:  # noqa: BLE001
