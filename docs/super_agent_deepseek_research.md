@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+99. 审计临时目录清理（提案1）：
+   - 新增 scripts/cleanup_audit_tmp.py，默认dry-run，--apply归档后删除；
+   - 7天以上：4090文件/93.8MB → audit_tmp_20261114_075403.zip 23.2MB；
+   - 1天以上：6206文件/501.5MB → audit_tmp_20261114_075503.zip 254.8MB；
+   - _audit_tmp 从约509MB降到7.2MB，剩余125个近期文件；
+   - 两个归档 testzip 均通过，可追溯回滚。
+
 98. 全量 30 套 30/30 PASS（2.11.185）：
    - browser 16.3s PASS（真实两轮UI验收）；
    - local_run 106.3s、worktree 61.0s、team 86.3s、team_aggregation 342.1s；
