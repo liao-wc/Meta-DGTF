@@ -37,6 +37,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
+# ★ 子进程用进程树安全终止（超时杀整棵树，避免孙进程持管道导致验收无限挂起）。
+sys.path.insert(0, str(ROOT / "scripts"))
+from _subproc_safe import run_safe  # noqa: E402
+
 # [V2.2.60] 重资源判据串行锁（验收/V2/App selftest 与手动测试并发时互斥）
 try:
     import sys as _s
@@ -195,17 +199,18 @@ def run_step(name: str, argv: list, policy: str, with_service: bool,
         return SKIP, "--skip-service 显式跳过（未执行）", 0.0
     t0 = time.time()
     try:
-        r = subprocess.run(
+        # ★ run_safe：超时杀整个进程树并返回 "timeout"，避免 subprocess.run 的
+        #   管道回收二次阻塞（实测 train_guard 曾因此把验收挂死 30 分钟+）。
+        code, out = run_safe(
             [sys.executable] + [str(ROOT / a) for a in argv],
-            cwd=str(ROOT), env=_env(), capture_output=True, text=True,
-            encoding="utf-8", errors="replace", timeout=STEP_TIMEOUT)
-    except subprocess.TimeoutExpired:
-        return FAIL, "timeout %ds" % STEP_TIMEOUT, round(time.time() - t0, 1)
+            cwd=ROOT, env=_env(), timeout=STEP_TIMEOUT)
     except OSError as exc:  # 脚本不存在 / 无法启动：不是「没跑」，是配置坏
         return (FAIL, "%s: %s" % (type(exc).__name__, exc),
                 round(time.time() - t0, 1))
-    out = (r.stdout or "") + "\n" + (r.stderr or "")
-    status, reason = classify_step(r.returncode, out, policy)
+    if code == "timeout":
+        return (FAIL, "timeout %ds（已杀进程树）" % STEP_TIMEOUT,
+                round(time.time() - t0, 1))
+    status, reason = classify_step(code, out, policy)
     status, reason = apply_service_requirement(status, reason, policy, with_service)
     return status, reason, round(time.time() - t0, 1)
 
@@ -263,13 +268,12 @@ def _presync() -> bool:
         if not p.is_file():
             continue
         try:
-            r = subprocess.run([sys.executable, str(p), "--write"],
-                               cwd=str(ROOT), capture_output=True, text=True,
-                               encoding="utf-8", errors="replace", timeout=120)
-            tail = ((r.stdout or "") + (r.stderr or "")).strip().splitlines()
+            code, out = run_safe([sys.executable, str(p), "--write"],
+                                 cwd=ROOT, env=_env(), timeout=120)
+            tail = (out or "").strip().splitlines()
             print("PRE-SYNC %s: %s" % (Path(script).name,
-                                       tail[-1] if tail else "rc=%s" % r.returncode))
-            ok = ok and r.returncode == 0
+                                       tail[-1] if tail else "rc=%s" % code))
+            ok = ok and code == 0
         except Exception as exc:  # noqa: BLE001
             print("PRE-SYNC %s 失败（不阻断）：%s" % (Path(script).name, exc))
             ok = False
