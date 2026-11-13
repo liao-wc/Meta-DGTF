@@ -5913,7 +5913,7 @@ async function startUnifiedSaHome(question) {
   try {
     const r = await api("/api/super_agent/unified/run", {
       method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({task: task, mode: "auto"}), timeout_ms: 60000});
+      body: JSON.stringify({task: task, mode: "auto", async: true}), timeout_ms: 60000});
     if (!r || !r.ok) throw new Error((r && r.error) || "统一调度失败");
     let run = r.run || {};
     _render(run, "已提交");
@@ -5926,7 +5926,7 @@ async function startUnifiedSaHome(question) {
       if (["done", "error", "timeout", "interrupted", "canceled"].indexOf(String(latest.status || "")) >= 0) break;
       await new Promise(function (res) { setTimeout(res, 1500); });
       try {
-        const sr = await api("/api/super_agent/unified/status");
+        const sr = await api("/api/super_agent/unified/status?run_id=" + encodeURIComponent(rid));
         const cur = (sr && sr.latest) || {};
         if (rid && String(cur.id || "") !== rid) continue;
         latest = cur;

@@ -367,6 +367,14 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+79. 统一运行异步提交：
+   - /api/super_agent/unified/run 支持 async=true；
+   - 先返回 queued + 新 run_id，后台线程执行；
+   - 前端 startUnifiedSaHome 改为异步提交并按 run_id 轮询；
+   - 实测提交从 59.28s 降到 3.20s；
+   - 但高负载下任务本身仍慢，浏览器120s等待仍会超时；
+     实机 page/draft/click PASS，整轮 UI 仍待环境稳定后复验。
+
 78. 高负载健康/状态接口快速化与实机验收：
    - /api/super_agent/health 默认返回本地轻量快照，不再同步查DSH；
    - ?full=1 保留完整读数；

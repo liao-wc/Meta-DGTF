@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.166"
+APP_VERSION = "2.11.167"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -6381,7 +6381,9 @@ def _super_agent_unified_run(payload: dict) -> dict:
             return {"ok": True, "run": _prev, "deduped": True}
     except Exception:
         pass
-    run = {"id": "sa-" + _uuid.uuid4().hex[:10], "task": text,
+    run = {"id": str((payload or {}).get("_run_id") or
+                       ("sa-" + _uuid.uuid4().hex[:10])),
+           "task": text,
            "mode": mode, "created": _time.time(),
            "attempt": 1, "max_attempts": 2,
            "ticket_stage": "routing", "owner": "router"}
@@ -20603,8 +20605,34 @@ class Handler(BaseHTTPRequestHandler):
                                    "error": str(_exc_urp)}, 502)
         if p == "/api/super_agent/unified/run":
             try:
+                _payload_ur = self._read_json() or {}
                 _super_agent_watchdog_ensure()
-                return self._json(_super_agent_unified_run(self._read_json() or {}))
+                if bool(_payload_ur.get("async")):
+                    import threading as _th_ur
+                    import time as _t_ur
+                    import uuid as _uuid_ur
+                    _rid_ur = "sa-" + _uuid_ur.uuid4().hex[:10]
+                    _payload_ur = dict(_payload_ur)
+                    _payload_ur["_run_id"] = _rid_ur
+                    _payload_ur["force"] = True
+                    _payload_ur.pop("async", None)
+
+                    def _run_bg(_p=_payload_ur):
+                        try:
+                            _super_agent_unified_run(_p)
+                        except Exception:
+                            pass
+
+                    _th_ur.Thread(target=_run_bg, daemon=True,
+                                  name="sa-run-" + _rid_ur[3:]).start()
+                    _task_ur = str(_payload_ur.get("task") or "")[:200]
+                    _mode_ur = str(_payload_ur.get("mode") or "auto")
+                    return self._json({
+                        "ok": True, "async": True,
+                        "run": {"id": _rid_ur, "task": _task_ur,
+                                "mode": _mode_ur, "status": "queued",
+                                "created": _t_ur.time()}})
+                return self._json(_super_agent_unified_run(_payload_ur))
             except Exception as _exc_ur:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_ur)}, 502)
