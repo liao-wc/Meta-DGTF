@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.60"
+APP_VERSION = "2.11.66"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -4754,6 +4754,20 @@ def _ensure_goal_active() -> dict:
                 "error": str(exc)[:200]}
 
 
+def _sa_quick_answer(text: str) -> str:
+    """DSH 当前会话繁忙时，对寒暄/短问答做本地快速答复，避免循环等待。"""
+    import json as _json
+    import re as _re
+    import urllib.request as _url
+    q = str(text or "").strip()
+    if not q:
+        return ""
+    if _re.fullmatch(r"(你好|您好|hi|hello|嗨|在吗|在不在)[!！。.？?\s]*",
+                     q, _re.I):
+        return "你好！我在，有什么可以帮你的吗？"
+    return ""
+
+
 def _super_agent_unified_run(payload: dict) -> dict:
     import time as _time
     import uuid as _uuid
@@ -4785,6 +4799,16 @@ def _super_agent_unified_run(payload: dict) -> dict:
                     "final": "已接管 App：" + str(action.get("label") or "")})
         _unified_control_save({"latest": run})
         return {"ok": True, "run": run}
+    # DSH 当前会话繁忙时，寒暄/短问答走本地快速答复，避免 DSH 回合互相等待。
+    try:
+        _qa = _sa_quick_answer(text)
+        if _qa:
+            run.update({"kind": "answer", "status": "done",
+                        "route_reason": "quick_answer", "final": _qa})
+            _unified_control_save({"latest": run})
+            return {"ok": True, "run": run}
+    except Exception:
+        pass
     route_plan = None
     if mode == "auto":
         route_plan = _unified_route_plan(text)
@@ -5308,6 +5332,11 @@ def _super_agent_watchdog_tick(force: bool = False) -> dict:
                     _agent_local_chat_cancel({"local_session_id": _sid})
                     actions.append("stalled_task_cancel")
                     problems.append("stalled_task:" + _sid)
+                    try:
+                        _agent_local_switch({"local_session_id": _sid})
+                        actions.append("stalled_session_switch")
+                    except Exception as _exc_sw:  # noqa: BLE001
+                        problems.append("stalled_switch:" + str(_exc_sw)[:120])
                 except Exception as _exc_st:  # noqa: BLE001
                     problems.append("stalled_cancel:" + str(_exc_st)[:120])
                 _jstate.pop(_sid, None)
