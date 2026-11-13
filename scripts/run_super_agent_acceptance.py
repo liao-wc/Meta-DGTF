@@ -31,6 +31,8 @@ API_SUITES = [
     ("goal_control_sync", ["scripts/dsh_goal_control_check.py"], 120),
     ("goal_rearm", ["scripts/dsh_goal_rearm_check.py"], 120),
     ("self_heal", ["scripts/super_agent_self_heal.py"], 120),
+    # 通用能力评测（统一 KEY 语义题 + v2 工具链），AGI 定位回归项
+    ("general_eval", ["scripts/super_agent_general_eval.py", "--timeout", "90"], 180),
 ]
 UI_SUITES = [
     ("full_audit", ["scripts/app_full_check.py"], 240),
