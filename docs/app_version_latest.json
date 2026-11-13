@@ -1,54 +1,54 @@
 {
  "ok": true,
- "version": "2.11.44",
+ "version": "2.11.45",
  "cache_tags": [
-  "2.11.44-unified-agg7"
+  "2.11.45-retry"
  ],
  "checks": [
   {
    "name": "APP_VERSION 可读",
    "ok": true,
-   "detail": "2.11.44"
+   "detail": "2.11.45"
   },
   {
    "name": "静态查询串同版本",
    "ok": true,
-   "detail": "['2.11.44-unified-agg7']"
+   "detail": "['2.11.45-retry']"
   },
   {
    "name": "根 README 当前版本",
    "ok": true,
-   "detail": "2.11.44"
+   "detail": "2.11.45"
   },
   {
    "name": "App README 当前版本",
    "ok": true,
-   "detail": "2.11.44"
+   "detail": "2.11.45"
   },
   {
    "name": "PROJECT_LAYOUT 当前版本",
    "ok": true,
-   "detail": "2.11.44"
+   "detail": "2.11.45"
   },
   {
    "name": "发布说明存在",
    "ok": true,
-   "detail": "2.11.44"
+   "detail": "2.11.45"
   },
   {
    "name": "CHANGELOG 含当前 App 版本",
    "ok": true,
-   "detail": "2.11.44"
+   "detail": "2.11.45"
   },
   {
    "name": "NAMING 当前 App 版本",
    "ok": true,
-   "detail": "2.11.44"
+   "detail": "2.11.45"
   },
   {
    "name": "NAMING App 发布标签",
    "ok": true,
-   "detail": "2.11.44"
+   "detail": "2.11.45"
   }
  ]
 }

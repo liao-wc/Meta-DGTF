@@ -16083,6 +16083,24 @@ function initSuperAgentUnified() {
       }
     });
   }
+  const _ucRetry = document.getElementById("sa-unified-retry");
+  if (_ucRetry && !_ucRetry.dataset.bound) {
+    _ucRetry.dataset.bound = "1";
+    _ucRetry.addEventListener("click", async function () {
+      const msg = document.getElementById("sa-unified-msg");
+      if (msg) msg.textContent = "重新提交中…";
+      try {
+        const r = await api("/api/super_agent/unified/retry", {
+          method: "POST", headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({}), timeout_ms: 60000});
+        if (msg) msg.textContent = r && r.ok ? "已重新提交统一任务"
+          : ("重试失败：" + String((r && r.error) || ""));
+        pollSuperAgentControl();
+      } catch (e) {
+        if (msg) msg.textContent = "重试失败：" + String(e.message || e).slice(0, 100);
+      }
+    });
+  }
   const _ucSend = document.getElementById("sa-unified-send");
   const _ucInput = document.getElementById("sa-unified-input");
   if (_ucSend && _ucInput && !_ucSend.dataset.bound) {

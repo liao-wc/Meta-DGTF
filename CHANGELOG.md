@@ -1,3 +1,11 @@
+【App 2.11.45（2026-11-13，PATCH · 统一任务重试）】· 引擎 V2.4.1
+【主题】统一任务失败/取消后只能手工重新输入；无重试入口与 retry_of 审计。
+【修改】
+  - 新增 /api/super_agent/unified/retry，复用原 task/mode/priority，记录 retry_of；
+  - 统一视图增加「重试」按钮；
+  - 新增 super_agent_retry_check.py 并加入验收。
+【验证】取消任务后重试：new_id 不同、retry_of=旧 id、final_status=done、final=重试验收通过。
+
 【App 2.11.44（2026-11-13，PATCH · 时间线磁盘缓存与优先级 UI）】· 引擎 V2.4.1
 【主题】App 重启后首次时间线仍需等待子会话/DSH 事件聚合；优先级只能通过 API 使用。
 【修改】

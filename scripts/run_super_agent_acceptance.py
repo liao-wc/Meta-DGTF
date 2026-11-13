@@ -25,6 +25,7 @@ API_SUITES = [
     ("local_priority", ["scripts/super_agent_priority_check.py"], 120),
     ("unified_control", ["scripts/super_agent_unified_check.py"], 900),
     ("unified_cancel", ["scripts/super_agent_cancel_check.py"], 120),
+    ("unified_retry", ["scripts/super_agent_retry_check.py"], 180),
     ("restart_recovery", ["scripts/super_agent_restart_recovery_check.py"], 180),
     ("goal_control_sync", ["scripts/dsh_goal_control_check.py"], 120),
     ("goal_rearm", ["scripts/dsh_goal_rearm_check.py"], 120),

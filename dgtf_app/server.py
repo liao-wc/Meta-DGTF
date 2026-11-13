@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.44"
+APP_VERSION = "2.11.45"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -5051,6 +5051,38 @@ def _super_agent_unified_cancel(payload: dict = None) -> dict:
                    "canceled_at": _t.time()})
     _unified_control_save({"latest": latest})
     return {"ok": True, "run": latest, "detail": detail}
+
+
+def _super_agent_unified_retry(payload: dict = None) -> dict:
+    """重新提交最近一次非运行中的统一任务。"""
+    req = payload or {}
+    data = _unified_control_load()
+    latest = dict(data.get("latest") or {})
+    if not latest:
+        return {"ok": False, "error": "no_unified_run"}
+    st = str(latest.get("status") or "")
+    if st in ("running", "queued"):
+        return {"ok": False, "error": "still_running", "run": latest}
+    task = str(latest.get("task") or "").strip()
+    if not task:
+        return {"ok": False, "error": "task_missing"}
+    out = _super_agent_unified_run({
+        "task": task,
+        "mode": str(latest.get("mode") or "auto"),
+        "priority": latest.get("priority", 5),
+        "force": True})
+    if not out.get("ok"):
+        return out
+    try:
+        data2 = _unified_control_load()
+        new_latest = dict(data2.get("latest") or {})
+        new_latest["retry_of"] = str(latest.get("id") or "")
+        _unified_control_save({"latest": new_latest})
+        out["run"] = new_latest
+        out["retry_of"] = new_latest["retry_of"]
+    except Exception:
+        pass
+    return out
 
 
 def _super_agent_unified_recover(payload: dict = None) -> dict:
@@ -16554,6 +16586,13 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_urc2:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_urc2)}, 502)
+        if p == "/api/super_agent/unified/retry":
+            try:
+                return self._json(_super_agent_unified_retry(
+                    self._read_json() or {}))
+            except Exception as _exc_urr:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_urr)}, 502)
         if p == "/api/agent/closed_loop/queue":
             try:
                 _p = self._read_json() or {}
