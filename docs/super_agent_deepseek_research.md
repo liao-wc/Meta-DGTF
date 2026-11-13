@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+94. 异步任务陈旧恢复：
+   - 新增 dgtf_app/async_runs.py recover_stale；
+   - queued/running 且文件超过300s → timeout + stale_async_run；
+   - watchdog每60s扫描，启动时强制扫描；
+   - 新增 async_recovery 验收（stale/fresh/done/count全PASS）；
+   - 全量门禁扩为29套。
+
 93. 全量 28 套 28/28 PASS（2.11.180）：
    - session_permissions 8.1s、team_aggregation 285.7s、local_run 85.8s；
    - worktree 32.4s、team 40.8s、browser 16.1s；

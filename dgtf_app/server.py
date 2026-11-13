@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.180"
+APP_VERSION = "2.11.182"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -7066,6 +7066,12 @@ def _super_agent_watchdog_tick(force: bool = False) -> dict:
     problems = []
     now = _t.time()
     try:
+        _ar_tick = _sa_async_recovery_tick(force=force)
+        if _ar_tick.get("recovered"):
+            actions.append("async_runs_recovered:%s" % _ar_tick.get("recovered"))
+    except Exception as exc:  # noqa: BLE001
+        problems.append("async_runs:" + str(exc)[:120])
+    try:
         _sa_full_access_bootstrap()
     except Exception:
         pass
@@ -8862,6 +8868,24 @@ def _sa_async_load(rid: str):
         return __import__("json").loads(p.read_text(encoding="utf-8"))
     except Exception:
         return None
+
+
+
+_SA_ASYNC_RECOVERY_AT = 0.0
+
+
+def _sa_async_recovery_tick(force: bool = False, max_age: float = 300.0) -> dict:
+    global _SA_ASYNC_RECOVERY_AT
+    import time as _t_ar
+    now = _t_ar.time()
+    if not force and now - float(_SA_ASYNC_RECOVERY_AT or 0) < 60.0:
+        return {"ok": True, "skipped": True}
+    _SA_ASYNC_RECOVERY_AT = now
+    try:
+        from dgtf_app.async_runs import recover_stale as _ar_recover
+        return _ar_recover(_SA_ASYNC_DIR, max_age=max_age, now=now)
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:200]}
 
 
 _ASYNC_CACHE = {}
@@ -24236,6 +24260,10 @@ def main() -> int:
         _app_health_refresh_async()
         _sa_coordinator_refresh_async()
         _sa_perm_refresh_async()
+        try:
+            _sa_async_recovery_tick(force=True)
+        except Exception:
+            pass
         try:
             _async_cached("unified_status:",
                           lambda: _super_agent_unified_status(run_id=""),
