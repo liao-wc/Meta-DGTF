@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.141"
+APP_VERSION = "2.11.142"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -13441,8 +13441,8 @@ def _closed_loop_queue_worker_loop():
                         if not _csid:
                             continue
                         try:
-                            _dc._post("/api/dsh/sessions/" + _csid + "/cancel",
-                                      {}, timeout=10)
+                            _dsh_current_rpc("session/cancel", {
+                                "request": {"sessionId": _csid}}, timeout=10)
                             _cancelled += 1
                             _closed_loop_queue_heartbeat(req.get("id"))
                         except Exception:
@@ -13522,20 +13522,25 @@ def _closed_loop_queue_worker_loop():
                     except Exception:
                         pass
                     try:
-                        _dc._post("/api/dsh/app_state/action", {
-                            "action": "select", "session_id": sid}, timeout=20)
-                        _t.sleep(0.6)
+                        # 直接对子会话做 DSH RPC，避免再自调用 App 的
+                        # /api/dsh/app_state 与 /api/dsh/direct。
                         before = 0
                         try:
-                            before = int((_dc._get(
-                                "/api/dsh/sessions/" + sid + "/messages?limit=1",
-                                timeout=15) or {}).get("as_of") or 0)
+                            before = int(_dsh_session_messages(
+                                sid, 1).get("as_of") or 0)
                         except Exception:
                             before = 0
-                        started = _dc._post("/api/dsh/direct", {
-                            "task": task[:8000], "mode": "queue"}, timeout=30)
-                        if not started.get("ok"):
-                            raise RuntimeError(str(started.get("error") or "dsh_submit_failed"))
+                        _started = _dsh_current_rpc("session/prompt", {
+                            "request": {
+                                "requestId": "dgtf-team-" + secrets.token_hex(8),
+                                "sessionId": sid,
+                                "mode": "queue",
+                                "content": [{"type": "text",
+                                             "text": task[:8000]}],
+                                "clientTimeZone": "Asia/Shanghai"}},
+                            timeout=30)
+                        if not bool((_started or {}).get("accepted", True)):
+                            raise RuntimeError("dsh_child_prompt_rejected")
                         pending.append({"session_name": cname, "session_id": sid,
                                         "before": before, "answer": "",
                                         "errors": []})
@@ -13598,8 +13603,7 @@ def _closed_loop_queue_worker_loop():
                     for item in list(pending):
                         sid = item["session_id"]
                         try:
-                            now = _dc._get("/api/dsh/sessions/" + sid + "/messages?limit=200",
-                                           timeout=30)
+                            now = _dsh_session_messages(sid, 200)
                         except Exception:
                             continue
                         task_seq = 0
@@ -13634,8 +13638,9 @@ def _closed_loop_queue_worker_loop():
                     except Exception:
                         pass
                     try:
-                        _dc._post("/api/dsh/sessions/" + item["session_id"] + "/cancel",
-                                  {}, timeout=15)
+                        _dsh_current_rpc("session/cancel", {
+                            "request": {"sessionId": item["session_id"]}},
+                            timeout=15)
                     except Exception:
                         pass
             finally:

@@ -367,6 +367,18 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+54. 团队子会话本地 DSH RPC：
+   - 派发不再调用 App 的 /api/dsh/direct（会 target 当前主会话）；
+   - 直接 _dsh_current_rpc("session/prompt", sessionId=child)；
+   - 轮询直接 _dsh_session_messages(child)；
+   - 取消直接 session/cancel；
+   - 实测团队任务：
+     children_done=3
+     fallback=null
+     elapsed=50.9s
+     answer=团队生产验收通过
+     probe 文件实际写入 team-full-access-ok。
+
 53. 团队派发去自调用：
    - 团队派发不再通过 HTTP 自调用 App 的 /api/dsh/current/status
      和 /api/dsh/app_state（各 10s/15s，DSH 忙时直接超时）；
