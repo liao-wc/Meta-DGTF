@@ -222,6 +222,16 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 实机验证：
      - allowlist 模式 ping 被拦截并生成 pending approval；
      - approve 后 status=approved，approved_until 已写入。
+25. 真实本地 DSH 执行验收：
+   - scripts/super_agent_local_run_check.py；
+   - 提交“读取 README 并一句话总结项目用途”；
+   - 验证 kind=local、status=done、final 非空；
+   - 验证 worker_dir 与 result.json；
+   - 验证 outbox sent；
+   - 实测 16.1s 完成；
+   - 修复状态轮询未持久化本地终态导致 ticket/outbox 停留 running 的问题：
+     status 在检测到 done/error/timeout 时回写 unified_control，
+     触发 ticket 终态与 outbox result。
 
 ## 四、仍缺的能力
 

@@ -1,3 +1,12 @@
+【App 2.11.99（2026-11-13，PATCH · 真实本地DSH执行端到端）】· 引擎 V2.4.1
+【主题】状态轮询显示 done，但 ticket/outbox 停留 running。
+【修改】
+  - 状态检测终态时回写 unified_control；
+  - 更新 ticket_stage；
+  - 触发 ticket 终态与 outbox result；
+  - 新增真实本地任务验收脚本。
+【验证】local run 16.1s done；worker_dir/result.json 存在；outbox sent；runtime/UI contract 全 PASS。
+
 【App 2.11.98（2026-11-13，PATCH · 命令审批流）】· 引擎 V2.4.1
 【主题】策略拦截命令后无法人工审批放行。
 【修改】

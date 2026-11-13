@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.98"
+APP_VERSION = "2.11.99"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -7063,6 +7063,27 @@ def _super_agent_unified_status() -> dict:
         except Exception as exc:  # noqa: BLE001
             out["status"] = "error"
             out["final"] = "读取统一会话状态失败：" + str(exc)[:200]
+        try:
+            _stored = dict(latest)
+            _new_st = str(out.get("status") or "")
+            _new_final = str(out.get("final") or "")
+            _new_stage = ("done" if _new_st == "done" else
+                          ("failed" if _new_st in (
+                              "error", "timeout", "interrupted", "canceled")
+                           else "working"))
+            _changed = (str(latest.get("status") or "") != _new_st
+                        or str(latest.get("final") or "") != _new_final
+                        or str(latest.get("ticket_stage") or "") != _new_stage)
+            if _changed:
+                _stored.update({"status": _new_st,
+                                "final": _new_final,
+                                "ticket_stage": _new_stage,
+                                "steps": out.get("steps") or [],
+                                "progress": out.get("progress") or {},
+                                "updated": __import__("time").time()})
+                _unified_control_save({"latest": _stored})
+        except Exception:
+            pass
     if (str(out.get("status") or "") in ("error", "timeout", "interrupted")
             and int(out.get("recoveries") or 0) < 2):
         out["needs_recovery"] = True
