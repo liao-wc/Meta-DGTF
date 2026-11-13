@@ -1,3 +1,13 @@
+【App 2.11.97（2026-11-13，PATCH · 可配置命令沙箱策略）】· 引擎 V2.4.1
+【主题】命令沙箱只有硬编码黑名单，缺少白名单/自定义策略。
+【修改】
+  - command_policy.json 支持 blocklist/allowlist；
+  - block_patterns/allow_patterns 可配置；
+  - GET/POST 命令策略接口；
+  - health 暴露模式与数量；
+  - 实机验证 ping 被拦截、Start-Sleep 允许。
+【验证】allowlist 模式 ping killed/not_allowlisted；Start-Sleep 保持 running；恢复 blocklist；runtime/UI contract 全 PASS。
+
 【App 2.11.96（2026-11-13，PATCH · 每Ticket独立Worker工作目录）】· 引擎 V2.4.1
 【主题】Worker 产物/日志没有按 Ticket 隔离。
 【修改】

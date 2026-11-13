@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.96"
+APP_VERSION = "2.11.97"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -7394,6 +7394,96 @@ _DSH_DANGEROUS_COMMAND_PATTERNS = (
     ("mkfs", "格式化文件系统"),
     ("diskpart", "磁盘分区操作"),
 )
+_SA_COMMAND_POLICY_PATH = (Path(__file__).resolve().parent.parent
+                           / "dgtf_memory" / "agent_console"
+                           / "command_policy.json")
+
+
+def _command_policy_default() -> dict:
+    return {"mode": "blocklist",
+            "block_patterns": [{"pattern": p, "reason": r}
+                               for p, r in _DSH_DANGEROUS_COMMAND_PATTERNS],
+            "allow_patterns": []}
+
+
+def _command_policy_load() -> dict:
+    import json as _json
+    data = _command_policy_default()
+    try:
+        if _SA_COMMAND_POLICY_PATH.is_file():
+            saved = _json.loads(_SA_COMMAND_POLICY_PATH.read_text(
+                encoding="utf-8")) or {}
+            if isinstance(saved, dict):
+                if str(saved.get("mode") or "") in ("blocklist", "allowlist"):
+                    data["mode"] = str(saved.get("mode"))
+                blocks = saved.get("block_patterns")
+                if isinstance(blocks, list):
+                    data["block_patterns"] = [
+                        {"pattern": str(b.get("pattern") or ""),
+                         "reason": str(b.get("reason") or "blocked")}
+                        for b in blocks if isinstance(b, dict)
+                        and str(b.get("pattern") or "").strip()]
+                allows = saved.get("allow_patterns")
+                if isinstance(allows, list):
+                    data["allow_patterns"] = [
+                        str(x) for x in allows
+                        if str(x or "").strip()][:100]
+    except Exception:  # noqa: BLE001
+        pass
+    return data
+
+
+def _command_policy_save(payload: dict) -> dict:
+    import json as _json
+    import os as _os
+    cur = _command_policy_load()
+    payload = payload or {}
+    mode = str(payload.get("mode") or cur.get("mode") or "blocklist")
+    if mode not in ("blocklist", "allowlist"):
+        return {"ok": False, "error": "invalid_mode"}
+    blocks = payload.get("block_patterns")
+    if blocks is None:
+        blocks = cur.get("block_patterns") or []
+    if not isinstance(blocks, list) or len(blocks) > 100:
+        return {"ok": False, "error": "invalid_block_patterns"}
+    clean_blocks = []
+    for b in blocks:
+        if not isinstance(b, dict):
+            continue
+        pat = str(b.get("pattern") or "").strip()
+        if not pat:
+            continue
+        clean_blocks.append({"pattern": pat,
+                             "reason": str(b.get("reason") or "blocked")[:120]})
+    allows = payload.get("allow_patterns")
+    if allows is None:
+        allows = cur.get("allow_patterns") or []
+    if not isinstance(allows, list) or len(allows) > 100:
+        return {"ok": False, "error": "invalid_allow_patterns"}
+    clean_allows = [str(x).strip() for x in allows if str(x or "").strip()]
+    data = {"mode": mode, "block_patterns": clean_blocks,
+            "allow_patterns": clean_allows}
+    try:
+        p = _SA_COMMAND_POLICY_PATH
+        p.parent.mkdir(parents=True, exist_ok=True)
+        tmp = p.with_suffix(p.suffix + ".tmp")
+        tmp.write_text(_json.dumps(data, ensure_ascii=False, indent=1),
+                       encoding="utf-8")
+        _os.replace(tmp, p)
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:200]}
+    return _command_policy_public()
+
+
+def _command_policy_public() -> dict:
+    data = _command_policy_load()
+    blocks = data.get("block_patterns") or []
+    return {"ok": True, "mode": data.get("mode"),
+            "block_patterns": blocks,
+            "patterns": blocks,
+            "allow_patterns": data.get("allow_patterns") or [],
+            "last_kills": _SA_WATCHDOG.get("policy_last_kills") or [],
+            "killed_count": len(_SA_WATCHDOG.get("policy_killed_jobs") or {})}
 
 
 def _dsh_command_policy_match(kind: str, label: str) -> str:
@@ -7401,9 +7491,15 @@ def _dsh_command_policy_match(kind: str, label: str) -> str:
     if kind not in ("pwsh", "powershell", "shell", "bash", "cmd", "sh"):
         return ""
     text = str(label or "").lower()
-    for pattern, reason in _DSH_DANGEROUS_COMMAND_PATTERNS:
-        if pattern.lower() in text:
-            return reason + ":" + pattern
+    policy = _command_policy_load()
+    for item in policy.get("block_patterns") or []:
+        pat = str(item.get("pattern") or "")
+        if pat and pat.lower() in text:
+            return "blocked:" + str(item.get("reason") or "blocked") + ":" + pat
+    if policy.get("mode") == "allowlist":
+        allowed = policy.get("allow_patterns") or []
+        if not any(str(a).lower() in text for a in allowed if str(a)):
+            return "not_allowlisted"
     return ""
 
 
@@ -17056,14 +17152,7 @@ class Handler(BaseHTTPRequestHandler):
                                    "error": str(_exc_ww)}, 500)
         if p == "/api/super_agent/command_policy":
             try:
-                return self._json({
-                    "ok": True,
-                    "patterns": [{"pattern": p0, "reason": r0}
-                                 for p0, r0 in _DSH_DANGEROUS_COMMAND_PATTERNS],
-                    "last_kills": _SA_WATCHDOG.get("policy_last_kills") or [],
-                    "killed_count": len(_SA_WATCHDOG.get(
-                        "policy_killed_jobs") or {}),
-                })
+                return self._json(_command_policy_public())
             except Exception as _exc_cp:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_cp)}, 500)
@@ -17132,7 +17221,12 @@ class Handler(BaseHTTPRequestHandler):
                         "scanned": int(_dj.get("scanned") or 0),
                     },
                     "command_policy": {
-                        "patterns": len(_DSH_DANGEROUS_COMMAND_PATTERNS),
+                        "mode": str((_command_policy_load() or {}).get(
+                            "mode") or "blocklist"),
+                        "patterns": len((_command_policy_load() or {}).get(
+                            "block_patterns") or []),
+                        "allow_patterns": len((_command_policy_load() or {}).get(
+                            "allow_patterns") or []),
                         "killed_count": len(_SA_WATCHDOG.get(
                             "policy_killed_jobs") or {}),
                         "last_kills": len(_SA_WATCHDOG.get(
@@ -17865,6 +17959,16 @@ class Handler(BaseHTTPRequestHandler):
         global _LAST_CANCEL_TS
         u = urlparse(self.path)
         p = u.path
+        if p == "/api/super_agent/command_policy":
+            if not self._guard(mutate=True):
+                return
+            try:
+                self._post_body_read = False
+                return self._json(_command_policy_save(
+                    self._read_json() or {}))
+            except Exception as _exc_cps:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_cps)}, 500)
         if p == "/api/super_agent/outbox/channels":
             if not self._guard(mutate=True):
                 return

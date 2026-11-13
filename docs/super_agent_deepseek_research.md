@@ -201,8 +201,18 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - /api/super_agent/worker_workspaces 列出目录、task、status、has_result；
    - health 暴露 worker_workspaces.count；
    - 验收覆盖 worker.workspace 与 worker.workspaces_api。
+23. 可配置命令沙箱策略：
+   - command_policy.json 支持 mode=blocklist/allowlist；
+   - block_patterns 自定义危险命令；
+   - allow_patterns 允许前缀/子串；
+   - GET/POST /api/super_agent/command_policy；
+   - health 暴露 mode/patterns/allow_patterns；
+   - 实机验证 allowlist 模式：
+     - ping -n 60 ... 不在 allow_patterns -> not_allowlisted，被 kill；
+     - Start-Sleep -Seconds 60 在 allow_patterns -> 保持运行；
+   - 测试后恢复 blocklist。
 
 ## 四、仍缺的能力
 
-- 更细粒度命令白名单/审批策略；
+- 命令审批流（当前 allowlist 直接拦截，不做人工批准后重放）；
 - Worker 执行 cwd 真正切换为独立目录（当前隔离的是每 Ticket 产物/日志目录，DSH 执行 cwd 仍为项目根）。
