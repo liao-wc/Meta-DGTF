@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.123"
+APP_VERSION = "2.11.125"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -7088,6 +7088,94 @@ def _outbox_channels_state() -> dict:
                          "bytes": p.stat().st_size if p.is_file() else 0}
     return {"ok": True, "config": str(_outbox_channels_path()),
             "channels": channels, "delivery_file": file_info}
+
+
+
+def _outbox_preflight() -> dict:
+    """Validate configured outbox channels without delivering a real message."""
+    import ssl as _ssl
+    import time as _t
+    import urllib.request as _url
+    channels = _outbox_channels()
+    rows = []
+    ctx = _ssl._create_unverified_context()
+    for c in channels:
+        if not isinstance(c, dict):
+            continue
+        typ = str(c.get("type") or "file")
+        name = str(c.get("name") or typ)
+        enabled = bool(c.get("enabled", True))
+        rec = {"name": name, "type": typ, "enabled": enabled,
+               "ok": False, "detail": ""}
+        if not enabled:
+            rec.update({"ok": True, "detail": "disabled"})
+            rows.append(rec)
+            continue
+        try:
+            if typ == "file":
+                p = Path(str(c.get("path") or ""))
+                if not p.is_absolute():
+                    p = Path(__file__).resolve().parent.parent / p
+                parent = p.parent
+                parent.mkdir(parents=True, exist_ok=True)
+                rec["path"] = str(p)
+                rec["ok"] = parent.is_dir()
+                rec["detail"] = "writable_parent" if rec["ok"] else "parent_missing"
+            elif typ == "github":
+                repo = str(c.get("repo") or "")
+                api_base = str(c.get("api_base")
+                               or "https://api.github.com").rstrip("/")
+                token = str(c.get("token") or "")
+                if not token:
+                    env_name = str(c.get("token_env") or "")
+                    if env_name:
+                        token = str(__import__("os").getenv(env_name) or "")
+                if not repo:
+                    rec["detail"] = "repo_missing"
+                else:
+                    req = _url.Request(
+                        api_base + "/repos/" + repo,
+                        headers={"Accept": "application/vnd.github+json",
+                                 "User-Agent": "Meta-DGTF-SuperAgent",
+                                 **({"Authorization": "Bearer " + token}
+                                    if token else {})}, method="GET")
+                    try:
+                        with _url.urlopen(req, timeout=8, context=ctx) as resp:
+                            rec["status"] = int(getattr(resp, "status", 0) or 0)
+                            rec["ok"] = 200 <= rec["status"] < 300
+                            rec["detail"] = "github_repo_ok"
+                    except Exception as exc:  # noqa: BLE001
+                        code = getattr(exc, "code", 0)
+                        rec["status"] = int(code or 0)
+                        rec["detail"] = "github_http_" + str(code or "error")
+            else:
+                url = str(c.get("webhook_url") or c.get("url") or "")
+                if not url:
+                    rec["detail"] = "url_missing"
+                else:
+                    rec["url_host"] = url.split("/")[2] if "//" in url else ""
+                    req = _url.Request(url, method="HEAD")
+                    try:
+                        with _url.urlopen(req, timeout=6,
+                                          context=ctx) as resp:
+                            rec["status"] = int(getattr(resp, "status", 0) or 0)
+                            rec["ok"] = True
+                            rec["detail"] = "reachable"
+                    except Exception as exc:  # noqa: BLE001
+                        code = getattr(exc, "code", 0)
+                        rec["status"] = int(code or 0)
+                        rec["ok"] = bool(code)
+                        rec["detail"] = ("reachable_http_" + str(code)
+                                         if code else
+                                         "unreachable:" + type(exc).__name__)
+        except Exception as exc:  # noqa: BLE001
+            rec["detail"] = "error:" + str(exc)[:160]
+        rows.append(rec)
+    enabled_rows = [r for r in rows if r.get("enabled")]
+    return {"ok": bool(enabled_rows) and all(r.get("ok") for r in enabled_rows),
+            "checked_at": _t.time(),
+            "channels": rows,
+            "count": len(rows)}
 
 
 def _outbox_channels_save(payload: dict) -> dict:
@@ -18327,6 +18415,12 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_tk:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_tk)}, 500)
+        if p == "/api/super_agent/outbox/preflight":
+            try:
+                return self._json(_outbox_preflight())
+            except Exception as _exc_pf:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_pf)}, 500)
         if p == "/api/super_agent/outbox/channels":
             try:
                 return self._json(_outbox_channels_state())

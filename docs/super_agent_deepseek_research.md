@@ -367,6 +367,15 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+39. Outbox 通道预检：
+   - GET /api/super_agent/outbox/preflight；
+   - file 检查父目录可写；
+   - webhook/feishu HEAD 可达性（无消息发送）；
+   - GitHub GET /repos/{repo} 验证鉴权/仓库；
+   - 不返回 token；
+   - scripts/super_agent_outbox_preflight_check.py PASS；
+   - 全量 16 套此前 16/16；预检加入后为 17 套待复跑。
+
 38. 全量 16 套与 worktree 收尾：
    - full_check 新增 team_aggregation 线上团队综合；
    - worktree finalize 跳过 worktree 内 git commit（patch 模式不需要），

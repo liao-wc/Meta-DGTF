@@ -23,6 +23,7 @@ SCRIPTS = [
     ("team_aggregation", "super_agent_team_aggregation_check.py", 900),
     ("source_webhook", "super_agent_source_check.py", 120),
     ("outbox_webhook", "super_agent_outbox_webhook_check.py", 180),
+    ("outbox_preflight", "super_agent_outbox_preflight_check.py", 120),
     ("github_outbound", "super_agent_github_outbound_check.py", 180),
     ("feishu_outbound", "super_agent_feishu_outbound_check.py", 180),
 ]

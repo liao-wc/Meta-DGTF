@@ -42,6 +42,7 @@ API_PATHS = [
     "/api/super_agent/metrics?days=7",
     "/api/super_agent/outbox?limit=1",
     "/api/super_agent/outbox/channels",
+    "/api/super_agent/outbox/preflight",
     "/api/super_agent/sources",
     "/api/super_agent/dsh_jobs",
     "/api/super_agent/command_policy",

@@ -117,6 +117,10 @@ def main():
           {"config": route_cfg.get("config"),
            "api_key_available": route_cfg.get("api_key_available"),
            "api_key_env": route_cfg.get("api_key_env")})
+    _pf = req("/api/super_agent/outbox/preflight")
+    check("outbox.preflight", _pf.get("ok") is True
+          and isinstance(_pf.get("channels"), list),
+          {"count": _pf.get("count"), "channels": _pf.get("channels")})
     coord = req("/api/super_agent/coordinator")
     check("coordinator.snapshot", coord.get("ok") is True
           and "recommended_max" in coord and "current_max" in coord,
