@@ -16036,15 +16036,30 @@ function _saRenderDshStyleTimeline(events, targetId) {
   const box = document.getElementById(targetId || "sa-home-process");
   if (!box) return;
   const all = Array.isArray(events) ? events : [];
-  let html = "";
+  const cats = [
+    {key: "thinking", title: "思考过程", sub: "DSH 折叠卡"},
+    {key: "tool", title: "工具调用", sub: "DSH 工具折叠卡"},
+    {key: "command", title: "命令", sub: "DSH 工具卡"},
+    {key: "result", title: "工具结果", sub: "DSH 结果折叠卡"},
+    {key: "output", title: "运行输出", sub: "DSH 文本消息"}
+  ];
+  const buckets = {thinking: [], tool: [], command: [], result: [], output: []};
+  const others = [];
   all.forEach(function (e, i) {
     const typ = String(e.type || "");
-    const src = _SA_TL_SOURCE[e.source] || e.source || "?";
     if (typ === "task") return;
     if (typ === "output" && e.source === "unified") return;
-    const meta = '<div class="sa-dsh-ev-meta">' + esc(src)
+    if (buckets[typ]) buckets[typ].push(e);
+    else others.push(e);
+  });
+  const _meta = function (e) {
+    const src = _SA_TL_SOURCE[e.source] || e.source || "?";
+    return '<div class="sa-dsh-ev-meta">' + esc(src)
       + (e.session ? (" · " + esc(String(e.session).slice(0, 22))) : "")
       + (e.status ? (" · " + esc(e.status)) : "") + "</div>";
+  };
+  const _card = function (e, i) {
+    const typ = String(e.type || "");
     let ev = null;
     if (typ === "thinking") {
       ev = {type: "thinking", text: String(e.detail || e.title || "")};
@@ -16059,15 +16074,35 @@ function _saRenderDshStyleTimeline(events, targetId) {
             input: {description: String(e.title || "") + "\n" + String(e.detail || "")}};
     } else if (typ === "output") {
       ev = {type: "text", text: String(e.detail || e.title || "")};
-    } else {
+    }
+    if (!ev) {
       const line = String(e.title || e.detail || typ || "");
-      if (line) html += '<div class="rl-summary">' + meta + esc(line) + "</div>";
-      return;
+      return line ? ('<div class="rl-summary">' + _meta(e) + esc(line) + "</div>") : "";
     }
     ev.seq = i + 1;
-    html += meta + dshEventHtml(ev, i + 1);
+    return _meta(e) + dshEventHtml(ev, i + 1);
+  };
+  const parts = [];
+  cats.forEach(function (c) {
+    const items = buckets[c.key] || [];
+    if (!items.length) return;
+    parts.push('<details class="sa-proc-group sa-dsh-group sa-grp-' + c.key + '">'
+      + '<summary><span class="sa-proc-title">' + c.title + "</span>"
+      + '<span class="sa-dsh-group-sub">' + c.sub + "</span>"
+      + '<span class="sa-proc-count">' + items.length + " 条</span></summary>"
+      + '<div class="sa-proc-body">' + items.map(_card).join("") + "</div>"
+      + "</details>");
   });
-  box.innerHTML = html || '<div class="rl-summary">等待执行过程…</div>';
+  if (others.length) {
+    parts.push('<details class="sa-proc-group sa-dsh-group sa-grp-output">'
+      + '<summary><span class="sa-proc-title">运行输出</span>'
+      + '<span class="sa-dsh-group-sub">DSH 文本消息</span>'
+      + '<span class="sa-proc-count">' + others.length + " 条</span></summary>"
+      + '<div class="sa-proc-body">' + others.map(_card).join("") + "</div>"
+      + "</details>");
+  }
+  box.innerHTML = parts.length ? parts.join("")
+    : '<div class="rl-summary">等待执行过程…</div>';
 }
 function _saRenderGroupedTimeline(events, targetId, summaryId) {
   const box = document.getElementById(targetId || "sa-home-process");
