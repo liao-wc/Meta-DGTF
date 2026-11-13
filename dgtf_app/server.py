@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.142"
+APP_VERSION = "2.11.143"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -13476,6 +13476,21 @@ def _closed_loop_queue_worker_loop():
                     if wanted != ["all"] and str(c.get("name") or "") not in wanted:
                         continue
                     children.append(c)
+                # 团队综合必须使用全新子会话，避免复用历史上下文污染答案。
+                if wanted == ["all"]:
+                    try:
+                        _st_f = _app_state_ensure()
+                        _fresh = []
+                        for _ in range(3):
+                            _ch, _st_f = _app_state_create_child(_st_f)
+                            _st_f = _app_state_save(_st_f)
+                            _fresh.append({"session_id": _ch.get("sid"),
+                                           "name": _ch.get("name")})
+                        if _fresh:
+                            children = _fresh
+                            running = set()
+                    except Exception:
+                        pass
                 # 队列自愈：子会话全部忙时先等待空闲，超时则自动补建，避免整队直接失败。
                 _wait_deadline = _t.time() + 90
                 while not children and _t.time() < _wait_deadline:
@@ -13510,7 +13525,13 @@ def _closed_loop_queue_worker_loop():
                 _row_deadline = _t.time() + 600
                 pending = []
                 # 服务状态机：先登记所有子会话任务，再并行轮询，避免串行等待。
-                for child in children[:3]:
+                # 自适应扇出：简单任务只派 1 个子会话（降低 DSH 负载与派发延迟），
+                # 复杂/研究类任务保留最多 3 路并行。
+                _complex_task = (len(task) > 80 or any(
+                    _k in task for _k in ("并行", "多步", "复杂", "全面", "调研",
+                                          "架构", "分析", "多个", "同时")))
+                _fanout = 3 if _complex_task else 1
+                for child in children[:_fanout]:
                     if _t.time() > _row_deadline:
                         raise RuntimeError("dispatch_deadline")
                     _closed_loop_queue_heartbeat(req.get("id"))
