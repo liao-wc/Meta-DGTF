@@ -5549,6 +5549,41 @@ function saRouteFor(text) {
 function saStripRoute(text) {
   return String(text || '').replace(/^(#local|\/local|#dsh|\/dsh)\s+/i, '').trim();
 }
+function stopUnifiedSaHomeView() {
+  if (window.__saHomeTimelineTimer) {
+    clearInterval(window.__saHomeTimelineTimer);
+    window.__saHomeTimelineTimer = null;
+  }
+}
+function showUnifiedSaHomeView() {
+  window.__saUnifiedActive = true;
+  try { if (typeof stopSaDshEmbed === "function") stopSaDshEmbed(); } catch (_) {}
+  try { if (typeof stopDshViewPoll === "function") stopDshViewPoll(); } catch (_) {}
+  try { if (typeof dshCurrent !== "undefined") dshCurrent = null; } catch (_) {}
+  stopUnifiedSaHomeView();
+  const body = document.getElementById("runlog-body");
+  if (!body) return;
+  document.body.classList.remove("stage-empty");
+  document.body.classList.add("stage-run");
+  const rl = document.getElementById("runlog");
+  if (rl) rl.classList.remove("hidden");
+  body.innerHTML = '<div class="rl-lane rl-boot rl-sa-home-view" id="sa-home-unified">'
+    + '<div class="rl-lane-head">统一 Super Agent · 全会话调度视图</div>'
+    + '<div class="rl-line"><span class="rl-txt">当前显示所有会话汇聚的思考、工具、命令、结果与输出；输入任务后由本会话统一调度。</span></div>'
+    + '<div class="sa-unified-label">汇聚过程 · 所有会话的思考 / 工具 / 命令 / 输出</div>'
+    + '<div class="sa-unified-summary" id="sa-home-events-summary">—</div>'
+    + '<div class="sa-unified-timeline" id="sa-home-events"></div>'
+    + '<div class="rl-line"><span class="rl-txt" id="sa-home-hint">在下方输入框发送任务，由统一 Super Agent 调度执行。</span></div>'
+    + '</div>';
+  const poll = async function () {
+    try {
+      const t = await api("/api/super_agent/unified/timeline");
+      _saRenderTimeline(t && t.events, "sa-home-events", "sa-home-events-summary");
+    } catch (_) {}
+  };
+  poll();
+  window.__saHomeTimelineTimer = setInterval(poll, 1500);
+}
 async function startUnifiedSaHome(question) {
   const task = String(question || "").trim();
   if (!task) return;
@@ -5567,6 +5602,8 @@ async function startUnifiedSaHome(question) {
   document.body.classList.add("stage-run");
   const rl = document.getElementById("runlog");
   if (rl) rl.classList.remove("hidden");
+  const _oldHome = document.getElementById("sa-home-unified");
+  if (_oldHome) _oldHome.remove();
   const lane = document.createElement("div");
   lane.className = "rl-lane rl-boot";
   lane.id = "sa-home-unified";
@@ -6328,11 +6365,13 @@ function setDgtfAgentMode(on) {
     const _onFirst = document.body.classList.contains('stage-empty');
     /* 本地自主循环模式（DSH 接管关闭）不轮询 DSH 会话，避免把本地结果刷掉。 */
     const _saDshOn = !!(dgtfAgentCfg && dgtfAgentCfg.dsh_super_agent_takeover === true);
+    window.__saUnifiedActive = true;
     if (!_onFirst) {
       if (rlSa) rlSa.classList.remove('hidden');
       document.body.classList.remove('stage-empty');
       document.body.classList.add('stage-run');
-      if (_saDshOn) startSaDshEmbed(); else stopSaDshEmbed();
+      stopSaDshEmbed();
+      showUnifiedSaHomeView();
     } else {
       stopSaDshEmbed();
       if (rlSa) rlSa.classList.add('hidden');
@@ -6340,6 +6379,7 @@ function setDgtfAgentMode(on) {
     if (q) applyPlaceholder('统一 Super Agent：输入任务后按回车/发送，自动调度本地 / DSH / 团队并显示过程与结果', false);
   } else {
     stopSaDshEmbed();
+    stopUnifiedSaHomeView();
   }
   if (!dgtfAgentMode && !dshMode) {
     if (q) applyPlaceholder(Q_PLACEHOLDER, false);
@@ -6349,6 +6389,7 @@ function setDgtfAgentMode(on) {
 function toggleDshMode(on, silent) {
   if (on) {
     try { window.__saUnifiedActive = false; } catch (_) {}
+    try { stopUnifiedSaHomeView(); } catch (_) {}
     try { window.__dshModeUserOverrideAt = Date.now(); } catch (_) {}
   }
   if (on) {
@@ -13546,7 +13587,7 @@ initDgtfAgentConfig();
     saveModeView();
     if (dshMode) toggleDshMode(false, true);
     setDgtfAgentMode(true);
-    restoreModeView('sa');
+    try { showUnifiedSaHomeView(); } catch (_) {}
   });
   const _dshNew = $('#dsh-new-session');
   if (_dshNew) _dshNew.addEventListener('click', () => {
@@ -16145,14 +16186,9 @@ function initSuperAgentUnified() {
       _saRenderTimeline();
     });
   }
-  const _ucSend = document.getElementById("sa-unified-send");
-  const _ucInput = document.getElementById("sa-unified-input");
-  if (_ucSend && _ucInput && !_ucSend.dataset.bound) {
-    _ucSend.dataset.bound = "1";
-    _ucSend.addEventListener("click", startSuperAgentControl);
-    _ucInput.addEventListener("keydown", function (ev) {
-      if (ev.key === "Enter") { ev.preventDefault(); startSuperAgentControl(); }
-    });
+  const _ucStatusEl = document.getElementById("sa-unified-status");
+  if (_ucStatusEl && !_ucStatusEl.dataset.bound) {
+    _ucStatusEl.dataset.bound = "1";
     pollSuperAgentControl();
     setInterval(pollSuperAgentControl, 1500);
   }
