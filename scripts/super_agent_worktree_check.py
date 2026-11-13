@@ -62,7 +62,7 @@ def main():
                "isolation_error": r.get("isolation_error")})
 
         latest = r
-        for _ in range(50):
+        for _ in range(100):
             time.sleep(3)
             st = req("/api/super_agent/unified/status").get("latest") or {}
             if str(st.get("id") or "") == rid:

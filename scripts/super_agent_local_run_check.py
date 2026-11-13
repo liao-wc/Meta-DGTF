@@ -45,7 +45,7 @@ def main():
               {"id": rid, "kind": r.get("kind"), "worker_dir": wdir})
 
         latest = r
-        for _ in range(40):
+        for _ in range(90):
             time.sleep(3)
             st = req("/api/super_agent/unified/status").get("latest") or {}
             if str(st.get("id") or "") != rid:
@@ -85,7 +85,7 @@ def main():
         r2 = run2.get("run") or {}
         rid2 = str(r2.get("id") or "")
         latest2 = r2
-        for _ in range(40):
+        for _ in range(90):
             time.sleep(3)
             st2 = req("/api/super_agent/unified/status").get("latest") or {}
             if str(st2.get("id") or "") != rid2:

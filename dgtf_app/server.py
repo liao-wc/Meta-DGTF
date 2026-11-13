@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.112"
+APP_VERSION = "2.11.113"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -4337,7 +4337,7 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
                         break
             except Exception:
                 pass
-            _wait_end = _time.time() + 900
+            _wait_end = _time.time() + 60
             while not slot_acquired and _time.time() < _wait_end:
                 if not _job_active():
                     return
@@ -6721,6 +6721,20 @@ def _super_agent_watchdog_tick(force: bool = False) -> dict:
                 problems.append("local_slots_leaked")
     except Exception as _exc_slots:  # noqa: BLE001
         problems.append("local_slots:" + str(_exc_slots)[:120])
+    # 无任何活跃/排队本地任务但信号量仍被占用：直接重建槽位。
+    try:
+        with _LOCAL_CHAT_JOBS_LOCK:
+            _aj = len(_LOCAL_CHAT_JOBS)
+            _aq = sum(len(v or []) for v in _LOCAL_CHAT_QUEUE.values())
+        _in_use = max(0, int(_LOCAL_CHAT_MAX_CONCURRENT) - int(
+            getattr(_LOCAL_CHAT_SLOTS, "_value", _LOCAL_CHAT_MAX_CONCURRENT)))
+        if _aj == 0 and _aq == 0 and _in_use > 0:
+            _LOCAL_CHAT_SLOTS = __import__("threading").BoundedSemaphore(
+                _LOCAL_CHAT_MAX_CONCURRENT)
+            actions.append("local_slots_reset:%d" % _in_use)
+            problems.append("local_slots_leaked_no_jobs")
+    except Exception as _exc_slot2:  # noqa: BLE001
+        problems.append("local_slots_reset:" + str(_exc_slot2)[:120])
     try:
         from dgtf_app.dsh_stream import snapshot as _ds_snap
         stream = _ds_snap() or {}
@@ -22245,13 +22259,6 @@ def main() -> int:
         token = (os.getenv("DGTF_ACCESS_TOKEN", "").strip()
                  or secrets.token_urlsafe(24))
         token = re.sub(r"[^A-Za-z0-9_-]", "", token)
-        try:
-            _tok_p = (Path(__file__).resolve().parent.parent / "dgtf_memory"
-                      / ".access_token")
-            _tok_p.parent.mkdir(parents=True, exist_ok=True)
-            _tok_p.write_text(token + "\n", encoding="utf-8")
-        except Exception:
-            pass
 
     # ★ 单实例护栏：先拿跨进程 leader 锁，再探测端口。
     #   端口探测存在 TOCTOU，双进程可同时通过；leader 锁补齐该窗口。
@@ -22270,6 +22277,15 @@ def main() -> int:
         print("Meta-DGTF 已在运行：端口 %s 已被占用（%s）；本次启动退出，不影响现有实例。"
               % (args.port, _pexc), flush=True)
         return 2
+    # 统一写入口令文件（显式 --token / 环境变量 / 随机生成都写），
+    # 保证 GUI、show_access_url.ps1 与自动化脚本重启后使用同一个口令。
+    try:
+        _tok_p = (Path(__file__).resolve().parent.parent / "dgtf_memory"
+                  / ".access_token")
+        _tok_p.parent.mkdir(parents=True, exist_ok=True)
+        _tok_p.write_text(token + "\n", encoding="utf-8")
+    except Exception:
+        pass
 
     # ★★ 启动时先回填「孤儿任务」：上次服务被强杀/崩溃时，任务表（进程内存）连同
     #    未归档的进度一起没了，但 `<tid>.run.json` 活痕迹还留在盘上。
