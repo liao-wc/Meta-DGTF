@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.80"
+APP_VERSION = "2.11.81"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -4127,6 +4127,12 @@ try:
 except Exception:
     _LOCAL_CHAT_MAX_CONCURRENT = 2
 _LOCAL_CHAT_SLOTS = __import__("threading").BoundedSemaphore(_LOCAL_CHAT_MAX_CONCURRENT)
+try:
+    _LOCAL_CHAT_MAX_WALL_SECONDS = max(
+        60.0, float(os.getenv("DGTF_LOCAL_MAX_WALL_SECONDS", "1800")))
+except Exception:
+    _LOCAL_CHAT_MAX_WALL_SECONDS = 1800.0
+_LOCAL_CHAT_STALL_SECONDS = 120.0
 _TICKET_LEASES = {}
 _TICKET_LEASES_LOCK = __import__("threading").Lock()
 _TICKET_QUOTA_PER_TICKET = 1
@@ -4339,7 +4345,7 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id=""):
             _ensure_goal_active()
         except Exception:
             pass
-        deadline = _time.time() + 900
+        deadline = _time.time() + _LOCAL_CHAT_MAX_WALL_SECONDS
         started = _time.time()
         while _time.time() < deadline:
             _time.sleep(2.0)
@@ -4369,9 +4375,20 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id=""):
                 pass
             if final and not bool(msg.get("running")):
                 break
-        if not final:
+        _timed_out = _time.time() >= deadline
+        if _timed_out or not final:
             status = "timeout"
-            final = "DSH 执行超时，任务可能仍在后台运行。"
+            _limit_txt = str(int(_LOCAL_CHAT_MAX_WALL_SECONDS))
+            _timeout_note = ("后台执行超过 " + _limit_txt
+                             + " 秒上限，已终止；可重新发起任务。")
+            final = ((final + "\n\n[" + _timeout_note + "]") if final
+                     else _timeout_note)
+            try:
+                _dsh_current_rpc("session/cancel",
+                                 {"request": {"sessionId": dsh_sid}},
+                                 timeout=20)
+            except Exception:
+                pass
         try:
             steps = _dsh_session_steps(dsh_sid, start_seq).get("steps") or []
         except Exception:
@@ -5457,8 +5474,8 @@ def _super_agent_watchdog_tick(force: bool = False) -> dict:
             _prev_msgs = int(_prev.get("messages") or -1)
             _prev_at = float(_prev.get("at") or 0)
             _stalled = (_prev_at > 0 and _msgs == _prev_msgs
-                        and _t.time() - _prev_at > 120)
-            if _elapsed > 300 or _stalled:
+                        and _t.time() - _prev_at > _LOCAL_CHAT_STALL_SECONDS)
+            if _elapsed > _LOCAL_CHAT_MAX_WALL_SECONDS or _stalled:
                 _latest_run = {}
                 try:
                     _latest_run = dict((_unified_control_load() or {}).get("latest") or {})
@@ -16014,6 +16031,11 @@ class Handler(BaseHTTPRequestHandler):
                                   (_LOCAL_CHAT_QUEUE or {}).values()),
                     "tickets": dict(_LOCAL_CHAT_TICKETS),
                     "leases": _ticket_lease_snapshot(),
+                    "limits": {
+                        "max_wall_s": _LOCAL_CHAT_MAX_WALL_SECONDS,
+                        "stall_s": _LOCAL_CHAT_STALL_SECONDS,
+                        "max_concurrent": _LOCAL_CHAT_MAX_CONCURRENT,
+                    },
                 }
                 return self._json(_m)
             except Exception as _exc_met:  # noqa: BLE001
@@ -16081,6 +16103,11 @@ class Handler(BaseHTTPRequestHandler):
                                       (_LOCAL_CHAT_QUEUE or {}).values()),
                         "tickets": dict(_LOCAL_CHAT_TICKETS),
                         "leases": _ticket_lease_snapshot(),
+                    },
+                    "local_chat_limits": {
+                        "max_wall_s": _LOCAL_CHAT_MAX_WALL_SECONDS,
+                        "stall_s": _LOCAL_CHAT_STALL_SECONDS,
+                        "max_concurrent": _LOCAL_CHAT_MAX_CONCURRENT,
                     },
                     "ticket_stages": _stages,
                     "total_store": _ts,

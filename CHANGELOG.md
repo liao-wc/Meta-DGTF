@@ -1,3 +1,12 @@
+【App 2.11.81（2026-11-13，PATCH · 本地任务30分钟生命周期）】· 引擎 V2.4.1
+【主题】本地执行没有统一30分钟生命周期与超时报告。
+【修改】
+  - 最大墙钟 1800s（可配置），watchdog 硬超时同步；
+  - 保留120s卡死检测；
+  - 超时取消DSH会话并返回超时报告；
+  - health/metrics 暴露本地生命周期限制。
+【验证】runtime check 全 PASS；health.lifecycle max_wall_s=1800 stall_s=120。
+
 【App 2.11.80（2026-11-13，PATCH · 每Ticket worker租约与配额）】· 引擎 V2.4.1
 【主题】缺少 Ticket 级 worker 配额与租约生命周期。
 【修改】

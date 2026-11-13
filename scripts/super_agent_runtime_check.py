@@ -47,6 +47,10 @@ def main():
     slots = health.get("worker_slots") or {}
     check("health.worker_slots", bool(slots) and bool(slots.get("leases")),
           {k: slots.get(k) for k in ("max", "in_use", "queued", "leases")})
+    limits = health.get("local_chat_limits") or {}
+    check("health.lifecycle", float(limits.get("max_wall_s") or 0) >= 1800
+          and float(limits.get("stall_s") or 0) > 0,
+          limits)
 
     run = req("/api/super_agent/unified/run", method="POST",
               data={"task": "你好", "mode": "auto", "force": True})

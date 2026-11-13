@@ -93,10 +93,15 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - worker 每 2s 心跳续租，结束时释放；
    - 配额校验失败返回 ticket_quota_exceeded/global_worker_quota；
    - health/metrics 暴露 leases。
+9. 本地任务生命周期：
+   - 本地执行最大墙钟时间 1800 秒（可 DGTF_LOCAL_MAX_WALL_SECONDS 覆盖）；
+   - 120 秒无进展判定卡死，watchdog 取消并恢复；
+   - 超过 1800 秒终止 DSH 会话并返回超时报告；
+   - health 暴露 max_wall_s/stall_s/max_concurrent。
 
 ## 四、仍缺的能力
 
 - 显式 Mandate/授权模型（谁能触发、允许做什么）；
 - 外部渠道投递（当前回执写入总存储，不接飞书/GitHub）；
-- 后台 shell/subagent 任务真正的 30 分钟生命周期管理（当前只有本地 worker 租约最大年龄）；
+- DSH 会话内部 shell/subagent 后台任务的独立 30 分钟生命周期（当前限制在本地 worker 层）；
 - Worker 目录隔离与命令沙箱的细粒度策略。
