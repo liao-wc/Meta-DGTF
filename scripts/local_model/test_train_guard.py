@@ -30,7 +30,7 @@ def ck(n, ok, info=""):
     print(("PASS " if ok else "FAIL ") + n + (" :: " + str(info) if not ok else ""))
 
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from _subproc_safe import run_safe  # noqa: E402
 
 
