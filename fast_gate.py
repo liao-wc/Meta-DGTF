@@ -303,6 +303,9 @@ def build_checks(engine=None) -> list:
         # [V2.2.55] README 实测数字必须与证据一致（防发布门数字漂移）
         ("readme_numbers", [sys.executable,
          str(ROOT / "scripts" / "sync_readme_numbers.py"), "--check"]),
+        # 大模型 API 凭据统一：所有调用必须使用 Super Agent 的 KEY（.env 别名不得漂移）
+        ("llm_credentials", [sys.executable,
+         str(ROOT / "scripts" / "llm_credentials_check.py"), "--check"]),
         # [V2.2.62] 判据稳定性护栏：串行锁模块 + 重资源脚本接线（防重构静默丢失）
         ("stability_guard", [sys.executable, "-c", _STABILITY_PROBE, str(ROOT)]),
         # [V2.2.75] 动态配置决策矩阵（纯函数，零 API；防 tier/web/engine_mode 配置回归）
