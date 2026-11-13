@@ -129,10 +129,18 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 校验 app.js 关键函数、CSS 关键类、头部恢复规则；
    - 校验 health/status/tickets/mandates/metrics/outbox/channels/sources 接口；
    - 当前全部 PASS。
+15. 真实浏览器回归：
+   - 使用 Selenium + Microsoft Edge headless；
+   - scripts/super_agent_browser_check.py；
+   - 验证首屏加载、点击 Super Agent 不切换视图；
+   - 验证发送消息后展开统一视图并出现输出；
+   - 验证头部恢复、无“运行输出”分组/无“等待执行过程”占位；
+   - 验证连续两条“你好”保留两个 turn 与两个回复；
+   - 自动保存截图 outputs/super_agent_browser_check.png；
+   - 当前全部 PASS。
 
 ## 四、仍缺的能力
 
 - 飞书/GitHub 特定 Source 的出站 API（当前是入站 webhook + 通用 Outbox）；
 - DSH 会话内部 shell/subagent 后台任务的独立 30 分钟生命周期（当前限制在本地 worker 层）；
-- Worker 目录隔离与命令沙箱的细粒度策略；
-- 真实浏览器点击回归（当前用静态 UI 契约 + API 验收替代）。
+- Worker 目录隔离与命令沙箱的细粒度策略。

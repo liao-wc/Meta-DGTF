@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Real-browser regression for Super Agent first-screen flow (Selenium + Edge)."""
+import json
+import sys
+import time
+from pathlib import Path
+
+from selenium import webdriver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.edge.options import Options
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.support.ui import WebDriverWait
+
+ROOT = Path(__file__).resolve().parent.parent
+BASE = "https://127.0.0.1:8765"
+TOKEN = (ROOT / "dgtf_memory" / ".access_token").read_text(encoding="utf-8").strip()
+SHOT = ROOT / "outputs" / "super_agent_browser_check.png"
+
+
+def main():
+    out = {"ok": False, "checks": []}
+
+    def check(name, cond, detail=None):
+        out["checks"].append({"name": name, "ok": bool(cond), "detail": detail})
+        return bool(cond)
+
+    opts = Options()
+    for arg in ("--headless=new", "--ignore-certificate-errors",
+                "--window-size=1440,900", "--disable-gpu", "--no-sandbox"):
+        opts.add_argument(arg)
+    driver = None
+    try:
+        driver = webdriver.Edge(options=opts)
+        driver.set_page_load_timeout(60)
+        driver.get(BASE + "/?t=" + TOKEN)
+        wait = WebDriverWait(driver, 20)
+        wait.until(EC.presence_of_element_located((By.ID, "pill-dgtf-agent")))
+        wait.until(EC.presence_of_element_located((By.ID, "question")))
+        check("page.loaded", "Meta-DGTF" in (driver.title or ""),
+              driver.title)
+
+        # 1) Click Super Agent should only select mode, not switch view.
+        driver.execute_script(
+            "document.getElementById('pill-dgtf-agent').click();")
+        time.sleep(0.8)
+        stage_empty = driver.execute_script(
+            "return document.body.classList.contains('stage-empty');")
+        welcome_visible = driver.execute_script(
+            "var w=document.getElementById('welcome');"
+            "return !!w && getComputedStyle(w).display !== 'none';")
+        check("click.super_agent_no_switch", stage_empty and welcome_visible,
+              {"stage_empty": stage_empty, "welcome_visible": welcome_visible})
+
+        def send(text):
+            q = driver.find_element(By.ID, "question")
+            q.clear()
+            q.send_keys(text)
+            driver.execute_script("document.getElementById('run-btn').click();")
+
+        # 2) First message expands unified view and renders output.
+        send("你好")
+        wait.until(EC.presence_of_element_located(
+            (By.CSS_SELECTOR, ".sa-home-turn")))
+        wait.until(lambda d: len(d.find_elements(
+            By.CSS_SELECTOR, ".sa-main-reply")) >= 1)
+        body_text = driver.find_element(By.ID, "runlog-body").text
+        check("turn1.output", ("你好" in body_text) and ("等待执行过程" not in body_text),
+              body_text[:300])
+        header = driver.find_element(By.ID, "rl-question")
+        check("header.visible", header.is_displayed(), header.text)
+        check("content.no_runtime_group", "运行输出" not in body_text,
+              body_text[:300])
+
+        # 3) Second message should preserve the first turn.
+        send("你好")
+        wait.until(lambda d: len(d.find_elements(
+            By.CSS_SELECTOR, ".sa-home-turn")) >= 2)
+        wait.until(lambda d: len(d.find_elements(
+            By.CSS_SELECTOR, ".sa-main-reply")) >= 2)
+        body_text2 = driver.find_element(By.ID, "runlog-body").text
+        turns = len(driver.find_elements(By.CSS_SELECTOR, ".sa-home-turn"))
+        replies = len(driver.find_elements(By.CSS_SELECTOR, ".sa-main-reply"))
+        check("turn2.preserved", turns >= 2 and replies >= 2,
+              {"turns": turns, "replies": replies})
+        check("turn2.no_waiting", "等待执行过程" not in body_text2,
+              body_text2[:300])
+
+        SHOT.parent.mkdir(parents=True, exist_ok=True)
+        driver.save_screenshot(str(SHOT))
+        check("screenshot.saved", SHOT.is_file(),
+              {"path": str(SHOT),
+               "bytes": SHOT.stat().st_size if SHOT.is_file() else 0})
+        out["ok"] = all(c["ok"] for c in out["checks"])
+    except Exception as exc:  # noqa: BLE001
+        out["error"] = type(exc).__name__ + ": " + str(exc)[:500]
+        if driver is not None:
+            try:
+                SHOT.parent.mkdir(parents=True, exist_ok=True)
+                driver.save_screenshot(str(SHOT))
+            except Exception:
+                pass
+    finally:
+        if driver is not None:
+            try:
+                driver.quit()
+            except Exception:
+                pass
+    print(json.dumps(out, ensure_ascii=False, indent=2))
+    return 0 if out.get("ok") else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,3 +1,12 @@
+【App 2.11.87（2026-11-13，PATCH · Super Agent真实浏览器回归）】· 引擎 V2.4.1
+【主题】缺少真实浏览器点击回归，UI 回退只能靠静态契约发现。
+【修改】
+  - 新增 Selenium+Edge headless 浏览器回归；
+  - 验证点击不切换、发送后展开、头部恢复、无运行输出/等待占位；
+  - 验证连续两轮消息保留（turns=2 replies=2）；
+  - 自动截图。
+【验证】browser check 全 PASS；截图 outputs/super_agent_browser_check.png；UI contract/runtime/source 继续 PASS。
+
 【App 2.11.86（2026-11-13，PATCH · Super Agent UI契约自动化）】· 引擎 V2.4.1
 【主题】缺少 UI 回归，关键 DOM/配置清理/接口契约容易回退。
 【修改】
