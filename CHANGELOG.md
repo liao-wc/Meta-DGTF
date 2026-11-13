@@ -1,3 +1,11 @@
+【App 2.11.103（2026-11-13，PATCH · Super Agent全量验收门禁）】· 引擎 V2.4.1
+【主题】缺少一条命令覆盖 UI/本地执行/Source/Outbox/浏览器 的总验收。
+【修改】
+  - 新增 super_agent_full_check.py；
+  - 顺序运行8套验收并汇总；
+  - 结果 8/8 PASS。
+【验证】full check passed=8 total=8 ok=true；runtime/local/browser/source/github/feishu/outbox 全通过。
+
 【App 2.11.102（2026-11-13，PATCH · 审批命令cwd隔离重放）】· 引擎 V2.4.1
 【主题】普通审批重放走 DSH 项目 cwd，缺少隔离目录执行。
 【修改】

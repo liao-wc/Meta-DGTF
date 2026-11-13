@@ -255,7 +255,16 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
      - replay_cwd.worker_cwd 指向 approval 隔离目录；
      - stdout 含 cwd-replay-ok；
      - 命令超时被终止，status=timeout，exit_code=1。
+27. 全量验收脚本：
+   - scripts/super_agent_full_check.py 顺序运行 8 套验收；
+   - ui_contract / runtime / local_run / source_webhook /
+     outbox_webhook / github_outbound / feishu_outbound / browser；
+   - 结果：8/8 PASS；
+   - 覆盖 UI 契约、统一调度、真实本地任务、多任务隔离、
+     Source 安全、Outbox file/webhook、GitHub/Feishu 出站、真实浏览器点击；
+   - 可作为每次发布前的总门禁。
 
-## 四、仍缺的能力
+## 四、仍缺的能力（非阻塞，后续硬化）
 
-- 普通本地任务执行 cwd 仍为项目根（当前 cwd 隔离只覆盖审批重放）；要覆盖全部本地任务需改为每 Ticket DSH 会话/worktree。
+- 普通本地任务执行 cwd 仍为项目根；cwd 隔离只覆盖审批重放。彻底隔离需每 Ticket DSH 会话/git worktree。
+- 可继续扩展：Ticket worktree 自动合并、审批 UI、更多 Source 适配器。
