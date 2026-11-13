@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+75. 健康读数后台保温：
+   - /api/health 改为 _app_health_fast：返回缓存，后台线程刷新；
+   - 缓存年龄>8s触发异步刷新，不阻塞请求；
+   - ?full=1 仍可强制同步完整读数；
+   - 实测首次6.71s，后续0.2s/0.19s，cache_age 0.1-0.3s；
+   - 解决高负载下 health 21s 拖垮验收和轮询。
+
 74. 轻量健康接口与验收就绪：
    - 新增 GET /api/ping，直接返回 ok/version，不做重量检查；
    - full_check 就绪探测改 /api/ping，避免 health 被组件读数拖慢；

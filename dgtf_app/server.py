@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.162"
+APP_VERSION = "2.11.163"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -13018,6 +13018,71 @@ _HEALTH_CACHE = {"t": 0.0, "val": None}
 _HEALTH_CACHE_TTL = 5.0
 
 
+
+_HEALTH_FAST = {"t": 0.0, "val": None, "refreshing": False}
+_HEALTH_FAST_LOCK = __import__("threading").Lock()
+_HEALTH_FAST_TTL = 30.0
+
+
+def _app_health_refresh_async():
+    with _HEALTH_FAST_LOCK:
+        if _HEALTH_FAST.get("refreshing"):
+            return False
+        _HEALTH_FAST["refreshing"] = True
+
+    def _worker():
+        import time as _t
+        try:
+            val = _app_health()
+        except Exception as exc:  # noqa: BLE001
+            val = {"ok": False, "error": str(exc)[:200],
+                   "app": {"name": "Meta-DGTF", "version": APP_VERSION}}
+        with _HEALTH_FAST_LOCK:
+            _HEALTH_FAST["val"] = val
+            _HEALTH_FAST["t"] = _t.time()
+            _HEALTH_FAST["refreshing"] = False
+        try:
+            _HEALTH_CACHE["val"] = val
+            _HEALTH_CACHE["t"] = _t.time()
+        except Exception:
+            pass
+
+    try:
+        __import__("threading").Thread(
+            target=_worker, daemon=True, name="dgtf-health-refresh").start()
+    except Exception:
+        with _HEALTH_FAST_LOCK:
+            _HEALTH_FAST["refreshing"] = False
+        return False
+    return True
+
+
+def _app_health_fast():
+    """Non-blocking health for UI polling: stale cache + background refresh."""
+    import time as _t
+    with _HEALTH_FAST_LOCK:
+        val = _HEALTH_FAST.get("val")
+        ts = float(_HEALTH_FAST.get("t") or 0)
+    if val is not None:
+        age = _t.time() - ts
+        if age > 8.0:
+            _app_health_refresh_async()
+        out = dict(val)
+        out["cache_age_s"] = round(age, 1)
+        out["stale"] = bool(age > _HEALTH_FAST_TTL)
+        return out
+    # 首次调用没有缓存：同步计算一次，随后由后台线程保温。
+    val = _app_health_cached()
+    with _HEALTH_FAST_LOCK:
+        _HEALTH_FAST["val"] = val
+        _HEALTH_FAST["t"] = _t.time()
+    _app_health_refresh_async()
+    out = dict(val)
+    out["cache_age_s"] = 0.0
+    out["stale"] = False
+    return out
+
+
 def _app_health_cached():
     """[V2.0.2 帕累托] 健康读数 2s TTL 缓存。
 
@@ -18226,7 +18291,9 @@ class Handler(BaseHTTPRequestHandler):
                                "light": True})
         if p == "/api/health":
             try:
-                return self._json(_app_health_cached())
+                if str((q.get("full") or ["0"])[0]) in ("1", "true", "yes"):
+                    return self._json(_app_health_cached())
+                return self._json(_app_health_fast())
             except Exception as exc:
                 return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/webauthn/register/begin":
