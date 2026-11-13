@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.36"
+APP_VERSION = "2.11.37"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -5292,6 +5292,238 @@ def _super_agent_watchdog_ensure():
                    name="sa-watchdog")
     _SA_WATCHDOG["thread"] = t
     t.start()
+
+
+_SA_TIMELINE_CACHE = {"t": 0.0, "val": {}}
+_SA_DSH_EVENTS_CACHE = {"t": 0.0, "val": {}}
+
+
+def _super_agent_unified_timeline() -> dict:
+    """汇聚统一运行、本地会话、DSH 当前流、团队队列与四闭环的完整会话时间线。"""
+    import time as _t
+    now = _t.time()
+    cached = _SA_TIMELINE_CACHE.get("val") or {}
+    if cached and now - float(_SA_TIMELINE_CACHE.get("t") or 0) < 2.0:
+        return cached
+    events = []
+    sources = {}
+
+    def _add(source, typ, title="", detail="", status="", session="",
+             ts=0.0):
+        events.append({
+            "source": str(source), "type": str(typ),
+            "title": str(title or "")[:400],
+            "detail": str(detail or "")[:1600],
+            "status": str(status or ""), "session": str(session or ""),
+            "ts": float(ts or now)})
+        sources[source] = int(sources.get(source) or 0) + 1
+
+    # 1) 统一运行记录与步骤
+    try:
+        _uc = _unified_control_load()
+        latest = dict(_uc.get("latest") or {})
+    except Exception:
+        latest = {}
+    if latest:
+        _desc = " · ".join(x for x in (
+            str(latest.get("mode") or ""),
+            str(latest.get("route_reason") or ""),
+            str(latest.get("status") or "")) if x)
+        _add("unified", "task", str(latest.get("task") or "")[:300],
+             _desc, str(latest.get("status") or ""),
+             str(latest.get("local_session_id") or latest.get("dsh_session_id")
+                 or latest.get("queue_id") or ""),
+             float(latest.get("created") or now))
+        for _s in (latest.get("steps") or []):
+            if not isinstance(_s, dict):
+                continue
+            _typ = str(_s.get("type") or "step")
+            _add("unified", "tool" if _typ == "tool" else
+                 ("result" if _typ == "result" else _typ),
+                 ("工具：" + str(_s.get("name") or "")) if _typ == "tool"
+                 else (("结果：" + ("成功" if _s.get("ok") else "失败"))
+                       if _typ == "result" else _typ),
+                 str(_s.get("detail") or _s.get("text") or "")[:800],
+                 str(_s.get("status") or ""),
+                 str(latest.get("local_session_id") or ""),
+                 float(_s.get("ts") or latest.get("created") or now))
+        if latest.get("final"):
+            _add("unified", "output", "统一输出",
+                 str(latest.get("final"))[:1600],
+                 str(latest.get("status") or ""),
+                 str(latest.get("local_session_id") or ""),
+                 float(latest.get("updated") or latest.get("created") or now))
+
+    # 2) 本地任务/会话历史（所有已登记会话，最近 3 条）
+    try:
+        from agent_console import list_sessions as _sa_ls
+        from agent_console import load_session as _sa_load
+        for _sess in (_sa_ls(20) or []):
+            _sid = str((_sess or {}).get("id") or "")
+            if not _sid:
+                continue
+            try:
+                _hist = _sa_load(_sid) or []
+            except Exception:
+                _hist = []
+            for _e in _hist[-3:]:
+                if not isinstance(_e, dict):
+                    continue
+                _add("local", "task", str(_e.get("task") or "")[:300],
+                     "会话：" + _sid, str(_e.get("status") or ""),
+                     _sid, float(_e.get("ts") or now))
+                for _step in (_e.get("steps") or [])[-8:]:
+                    if not isinstance(_step, dict):
+                        continue
+                    _st = str(_step.get("type") or "step")
+                    _add("local", "tool" if _st == "tool" else
+                         ("result" if _st == "result" else _st),
+                         ("工具：" + str(_step.get("name") or "")) if _st == "tool"
+                         else _st,
+                         str(_step.get("detail") or _step.get("text") or "")[:600],
+                         str(_step.get("status") or ""), _sid,
+                         float(_step.get("ts") or _e.get("ts") or now))
+                if _e.get("final"):
+                    _add("local", "output", "输出",
+                         str(_e.get("final"))[:1200],
+                         str(_e.get("status") or ""), _sid,
+                         float(_e.get("ts") or now))
+    except Exception:
+        pass
+
+    # 3) 当前 DSH 实时流：reasoning / tool / command / output
+    try:
+        from dgtf_app.dsh_stream import snapshot as _ds_snap
+        _stream = _ds_snap() or {}
+    except Exception:
+        _stream = {}
+    if _stream:
+        _sid = str(_stream.get("target") or _stream.get("session_id") or "")
+        if _stream.get("reasoning"):
+            _add("dsh", "thinking", "思考过程",
+                 str(_stream.get("reasoning"))[:1600], "", _sid, now)
+        if _stream.get("tool"):
+            _add("dsh", "tool", "工具：" + str(_stream.get("tool")),
+                 str(_stream.get("tool_args") or "")[:1200], "", _sid, now)
+        if _stream.get("text"):
+            _add("dsh", "output", "DSH 输出",
+                 str(_stream.get("text"))[:1600], "", _sid, now)
+        for _s in (_stream.get("steps") or [])[-12:]:
+            if isinstance(_s, dict):
+                _st = str(_s.get("type") or _s.get("kind") or "step")
+                _add("dsh", "tool" if "tool" in _st else _st,
+                     str(_s.get("name") or _s.get("title") or _st)[:300],
+                     str(_s.get("detail") or _s.get("text") or "")[:1000],
+                     str(_s.get("status") or ""), _sid,
+                     float(_s.get("ts") or now))
+            else:
+                _add("dsh", "step", str(_s)[:300], "", "", _sid, now)
+
+    # 3b) 当前 DSH 完整事件流：思考 / 工具调用 / 命令 / 工具结果 / 输出
+    try:
+        if (now - float(_SA_DSH_EVENTS_CACHE.get("t") or 0) < 8.0
+                and _SA_DSH_EVENTS_CACHE.get("val")):
+            _dev = dict(_SA_DSH_EVENTS_CACHE.get("val") or {})
+        else:
+            _dev = _dsh_current_events(0, 80) or {}
+            _SA_DSH_EVENTS_CACHE.update({"t": _t.time(), "val": _dev})
+        _dsid = str(_dev.get("session_id") or "")
+        for _ev in (_dev.get("events") or [])[-60:]:
+            if not isinstance(_ev, dict):
+                continue
+            _et = str(_ev.get("type") or "")
+            _ets = float(_ev.get("time") or 0) / 1000.0 or now
+            if _et == "thinking":
+                _add("dsh", "thinking", "思考过程",
+                     str(_ev.get("text") or "")[:1600], "", _dsid, _ets)
+            elif _et == "tool_call":
+                _inp = _ev.get("input")
+                _detail = str(_ev.get("description") or "")
+                if not _detail and _inp is not None:
+                    try:
+                        _detail = json.dumps(_inp, ensure_ascii=False)[:1200]
+                    except Exception:
+                        _detail = str(_inp)[:1200]
+                _add("dsh", "tool", "工具：" + str(_ev.get("tool") or "?"),
+                     _detail, "", _dsid, _ets)
+            elif _et == "tool_result":
+                _add("dsh", "result", "工具结果",
+                     str(_ev.get("result") or "")[:1600],
+                     str(_ev.get("status") or ""), _dsid, _ets)
+            elif _et in ("command", "command_call", "command_result"):
+                _add("dsh", "command", "命令",
+                     str(_ev.get("command") or _ev.get("text")
+                         or _ev.get("result") or "")[:1200],
+                     str(_ev.get("status") or ""), _dsid, _ets)
+            elif _et in ("message", "text", "assistant", "output"):
+                _txt = str(_ev.get("text") or _ev.get("content") or "")
+                if _txt:
+                    _add("dsh", "output", "DSH 消息", _txt[:1600],
+                         str(_ev.get("role") or ""), _dsid, _ets)
+            elif _et == "status":
+                _phase = str(_ev.get("phase") or "")
+                if _phase and "step_start" not in _phase:
+                    _add("dsh", "status", "DSH 状态", _phase, _phase,
+                         _dsid, _ets)
+    except Exception:
+        pass
+
+    # 4) 团队队列与子会话结果
+    try:
+        _rows = _closed_loop_queue_read() or []
+    except Exception:
+        _rows = []
+    for _row in _rows[-12:]:
+        if not isinstance(_row, dict):
+            continue
+        _qid = str(_row.get("id") or "")
+        _add("team", "task", str(_row.get("task") or "")[:300],
+             "团队队列 " + _qid, str(_row.get("status") or ""),
+             _qid, float(_row.get("created") or _row.get("submitted_at") or now))
+        if _row.get("final") or _row.get("unified_answer"):
+            _add("team", "output", "团队统一输出",
+                 str(_row.get("final") or _row.get("unified_answer"))[:1600],
+                 str(_row.get("status") or ""), _qid,
+                 float(_row.get("finished_at") or _row.get("updated_at") or now))
+    try:
+        _st = _app_state_ensure() or {}
+        for _child in (_st.get("children") or [])[-8:]:
+            _add("team", "session",
+                 str(_child.get("name") or "子会话"),
+                 "kind=" + str(_child.get("kind") or "")
+                 + " · session=" + str(_child.get("session_id") or "")[:24],
+                 str(_child.get("status") or ""),
+                 str(_child.get("session_id") or ""),
+                 float(_child.get("updated_at") or now))
+    except Exception:
+        pass
+
+    # 5) 四闭环摘要
+    try:
+        _flp = (Path(__file__).resolve().parent.parent
+                / "dgtf_memory" / "closed_loop" / "latest.json")
+        if _flp.is_file():
+            _fl = json.loads(_flp.read_text(encoding="utf-8"))
+            _acc = _fl.get("acceptance") or {}
+            _add("four_loop", "status", "四闭环",
+                 "four_party=" + str(bool(_acc.get("four_party")))
+                 + " · dsh=" + str(bool((_fl.get("dsh") or {}).get("executed")))
+                 + " · learning=" + str(bool((_fl.get("learning") or {}).get("recorded"))),
+                 "done" if _acc.get("four_party") else "running",
+                 str(_fl.get("run_id") or ""), float(now))
+    except Exception:
+        pass
+
+    events.sort(key=lambda e: (float(e.get("ts") or 0), str(e.get("source"))))
+    events = events[-240:]
+    _latest = {k: latest.get(k) for k in (
+        "id", "task", "kind", "status", "mode", "route_reason",
+        "final", "created", "elapsed_s", "local_session_id",
+        "dsh_session_id", "queue_id", "progress") if k in latest}
+    out = {"ok": True, "updated": now, "events": events,
+           "sources": sources, "latest": _latest}
+    _SA_TIMELINE_CACHE.update({"t": _t.time(), "val": out})
+    return out
 
 
 def _super_agent_unified_status() -> dict:
@@ -15062,6 +15294,12 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_uc:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_uc)}, 500)
+        if p == "/api/super_agent/unified/timeline":
+            try:
+                return self._json(_super_agent_unified_timeline())
+            except Exception as _exc_tl:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_tl)}, 500)
         if p == "/api/super_agent/sessions":
             try:
                 from agent_console import list_sessions as _sa_list_sessions

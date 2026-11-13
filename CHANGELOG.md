@@ -1,3 +1,11 @@
+【App 2.11.37（2026-11-13，PATCH · 统一会话时间线汇聚）】· 引擎 V2.4.1
+【主题】统一 Super Agent 视图此前只照搬 latest 单一会话的步骤，无法看到所有会话的思考/工具/命令/输出。
+【修改】
+  - 新增 /api/super_agent/unified/timeline，汇聚统一运行、全部本地会话、DSH 完整事件流、团队队列、四闭环；
+  - 统一总控视图改为按来源/类型渲染汇聚事件，并显示思考、工具、命令、结果、输出；
+  - 时间线 2s 缓存、DSH 事件 8s 缓存，避免轮询打爆 RPC。
+【验证】时间线返回 151 条事件（unified/local/dsh/team/four_loop），含 DSH tool_call；node --check PASS；app_version_check PASS。
+
 【App 2.11.36（2026-11-13，PATCH · 单实例护栏与守护退避）】· 引擎 V2.4.1
 【主题】重复启动会在绑定失败前改动共享状态（在途任务被标 interrupted），App 反复重启时守护无退避。
 【修改】

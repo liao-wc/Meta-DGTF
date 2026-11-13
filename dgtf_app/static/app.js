@@ -15897,6 +15897,28 @@ function _saControlRender(run) {
     tl.innerHTML += '<div class="sa-unified-final">' + esc(_saCtrlText(run.final)) + "</div>";
   }
 }
+const _SA_TL_SOURCE = {unified: "统一", local: "本地", dsh: "DSH", team: "团队", four_loop: "四闭环", app: "App"};
+const _SA_TL_TYPE = {task: "任务", thinking: "思考", tool: "工具", command: "命令", result: "结果", output: "输出", status: "状态", session: "会话", step: "步骤"};
+function _saRenderTimeline(events) {
+  const tl = document.getElementById("sa-unified-timeline");
+  if (!tl) return;
+  if (!Array.isArray(events) || !events.length) {
+    tl.innerHTML = '<div class="sa-unified-step">暂无汇聚过程；提交任务后会显示所有会话的思考、工具、命令和输出。</div>';
+    return;
+  }
+  tl.innerHTML = events.map(function (e) {
+    const src = _SA_TL_SOURCE[e.source] || e.source || "?";
+    const typ = _SA_TL_TYPE[e.type] || e.type || "step";
+    const head = '<span class="sa-tl-src">' + esc(src) + "</span>"
+      + '<span class="sa-tl-type">' + esc(typ) + "</span>"
+      + (e.status ? '<span class="sa-tl-status">' + esc(e.status) + "</span>" : "")
+      + (e.session ? '<span class="sa-tl-session">' + esc(String(e.session).slice(0, 24)) + "</span>" : "");
+    const title = e.title ? '<div class="sa-tl-title">' + esc(e.title) + "</div>" : "";
+    const detail = e.detail ? '<div class="sa-tl-detail">' + esc(e.detail) + "</div>" : "";
+    return '<div class="sa-unified-event sa-tl-' + esc(e.type || "step") + '">'
+      + '<div class="sa-tl-head">' + head + "</div>" + title + detail + "</div>";
+  }).join("");
+}
 function _saControlExecuteAction(run) {
   if (!run || run.kind !== "app_action" || !run.action) return;
   if (_saControlActionDone === String(run.id || "")) return;
@@ -15925,7 +15947,12 @@ function _saControlExecuteAction(run) {
 }
 async function pollSuperAgentControl() {
   try {
-    const r = await api("/api/super_agent/unified/status");
+    const pair = await Promise.all([
+      api("/api/super_agent/unified/status"),
+      api("/api/super_agent/unified/timeline").catch(function () { return {}; })
+    ]);
+    const r = pair[0] || {};
+    const t = pair[1] || {};
     const run = (r && r.latest) || null;
     if (run) {
       _saControlLastId = String(run.id || "");
@@ -15945,6 +15972,7 @@ async function pollSuperAgentControl() {
         } catch (_) {}
       }
     }
+    if (Array.isArray(t.events)) _saRenderTimeline(t.events);
   } catch (_) {}
 }
 async function startSuperAgentControl() {
