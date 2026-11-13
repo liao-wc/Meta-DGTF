@@ -1,3 +1,13 @@
+【App 2.11.115（2026-11-13，PATCH · 本地任务按Ticket隔离队列与latest）】· 引擎 V2.4.1
+【主题】并发本地任务共用单一队列/latest，互相覆盖、排队卡死。
+【修改】
+  - job_key=sa-job-<ticket> 独立队列/活跃/取消映射；
+  - 状态支持 run_id 精确查询；
+  - latest 只允许较新任务覆盖；
+  - 旧任务完成写 runs，不抢 latest；
+  - 取消按 job_key 定向取消DSH会话。
+【验证】本地双任务隔离PASS；run_status_isolated/ticket_isolation PASS；V2/worktree/browser/team专项PASS；全量12/13（团队被重启打断）。
+
 【App 2.11.114（2026-11-13，PATCH · 本地任务误判中断修复）】· 引擎 V2.4.1
 【主题】worker 注册/切换竞态导致任务表短暂缺项，正常任务被误标“执行中断”。
 【修改】_agent_local_chat_status 增加 120s 宽限窗口，超时才认定 worker 丢失；版本 2.11.114，缓存串 2.11.114-a。

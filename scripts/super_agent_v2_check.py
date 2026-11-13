@@ -56,7 +56,7 @@ def main():
         latest = r
         for _ in range(120):
             time.sleep(3)
-            st = req("/api/super_agent/unified/status").get("latest") or {}
+            st = req("/api/super_agent/unified/status?run_id=" + rid).get("latest") or {}
             if str(st.get("id") or "") != rid:
                 continue
             latest = st

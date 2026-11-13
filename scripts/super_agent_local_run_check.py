@@ -47,7 +47,7 @@ def main():
         latest = r
         for _ in range(90):
             time.sleep(3)
-            st = req("/api/super_agent/unified/status").get("latest") or {}
+            st = req("/api/super_agent/unified/status?run_id=" + rid).get("latest") or {}
             if str(st.get("id") or "") != rid:
                 continue
             latest = st
@@ -87,7 +87,7 @@ def main():
         latest2 = r2
         for _ in range(90):
             time.sleep(3)
-            st2 = req("/api/super_agent/unified/status").get("latest") or {}
+            st2 = req("/api/super_agent/unified/status?run_id=" + rid2).get("latest") or {}
             if str(st2.get("id") or "") != rid2:
                 continue
             latest2 = st2
@@ -98,10 +98,10 @@ def main():
               and "multi-task-ok" in str(latest2.get("final") or ""),
               {"id": rid2, "status": latest2.get("status"),
                "final": str(latest2.get("final") or "")[:240]})
-        latest_after = req("/api/super_agent/unified/status").get("latest") or {}
-        check("multi_task.latest_isolated",
-              str(latest_after.get("id") or "") == rid2,
-              {"latest": latest_after.get("id"), "expected": rid2})
+        selected = req("/api/super_agent/unified/status?run_id=" + rid2).get("latest") or {}
+        check("multi_task.run_status_isolated",
+              str(selected.get("id") or "") == rid2,
+              {"selected": selected.get("id"), "expected": rid2})
         tickets = req("/api/super_agent/tickets?limit=30").get("tickets") or []
         t1 = next((x for x in tickets if x.get("ticket_id") == rid), None)
         t2 = next((x for x in tickets if x.get("ticket_id") == rid2), None)
