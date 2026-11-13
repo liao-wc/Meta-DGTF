@@ -2559,8 +2559,30 @@ def local_autonomy_status():
     remote = bool(cfg.get("remote_api_enabled"))
     local_llm = str(cfg.get("llm_base_url") or "").startswith("http://127.0.0.1:8773")
     lc_ok = bool(lc.get("ok") and lc.get("service_ok") and lc.get("shim_ok"))
+    _checks = {
+        "local_chain": lc_ok,
+        "local_llm": local_llm,
+        "no_dsh_dependency": not dsh_required,
+        "no_remote_dependency": not remote,
+    }
+    _ok = bool(all(_checks.values()))
+    # ★ [告警去噪] 「本地自主」是一项能力，不是每次开机都必须满足的契约。
+    #   当前部署显式开启 dsh_super_agent_takeover + remote_api_enabled（统一 KEY），
+    #   这时 ok=False 是**设计如此**，不该让 /api/health 永远挂一条 yellow warning
+    #   （长期假告警会把真故障淹掉）。by_design=True 时 health 不再计入告警，
+    #   但 ok 仍如实为 False，能力真相不粉饰。
+    _by_design = bool((not _ok) and lc_ok and local_llm
+                      and (dsh_required or remote))
+    if _ok:
+        _reason = ""
+    elif _by_design:
+        _reason = "部署形态为 DSH 接管 + 远程 API（配置显式开启），本地自主不适用"
+    else:
+        _reason = "本地链路或本地模型不可用"
     return {
-        "ok": bool((not dsh_required) and lc_ok and (not remote) and local_llm),
+        "ok": _ok,
+        "by_design": _by_design,
+        "reason": _reason,
         "schema": "meta_dgtf.local_autonomy.v1",
         "backend": str(cfg.get("backend") or ""),
         "model": str(cfg.get("model") or ""),
