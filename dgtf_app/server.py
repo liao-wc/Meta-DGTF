@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.127"
+APP_VERSION = "2.11.128"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -3621,8 +3621,9 @@ def _dsh_current_prompt(task: str, dry_run: bool = False, mode: str = "auto",
     if not task:
         raise ValueError("task 不能为空")
     _mode_raw = str(mode or "").strip()
+    _requested_mode = _mode_raw or "auto"
     _auto_busy = False
-    if _mode_raw == "auto":
+    if _mode_raw in ("auto", "now", "immediate"):
         import time as _t_auto
         _dc = globals().get("_DSH_ASOF_CACHE") or {}
         _dv = _dc.get("val") or {}
@@ -3635,8 +3636,11 @@ def _dsh_current_prompt(task: str, dry_run: bool = False, mode: str = "auto",
     if not sid:
         raise RuntimeError("DSH 当前会话 id 为空")
     if dry_run:
+        _immediate_dry = _requested_mode in ("auto", "now", "immediate")
         return {"ok": True, "mode": "current-session", "dry_run": True,
                 "session_id": sid, "accepted": False,
+                "delivery": "now" if _immediate_dry else "steer",
+                "requested_mode": _requested_mode,
                 "text": "已连接 DSH 本对话会话（dry-run，未发送）"}
     # ★ 入口任务先确保当前目标为 active；再携带目标上下文，避免 DSH 收到任务后看不到目标。
     try:
@@ -3644,7 +3648,7 @@ def _dsh_current_prompt(task: str, dry_run: bool = False, mode: str = "auto",
             _ensure_goal_active()
     except Exception:
         pass
-    wrapped = _dsh_entry_wrapped(task, simple=simple)
+    wrapped = _dsh_entry_wrapped(task, simple=simple, session_id=sid)
     val = _dsh_current_rpc("session/prompt", {"request": {
         "requestId": "dgtf-" + secrets.token_hex(12),
         "sessionId": sid,
@@ -3668,11 +3672,14 @@ def _dsh_current_prompt(task: str, dry_run: bool = False, mode: str = "auto",
                 _dsh_active_save(dict(_act_p, title=_conv_p.get("title") or "对话"))
     except Exception:
         pass
+    _immediate = _requested_mode in ("auto", "now", "immediate")
+    _delivery = "now" if _immediate else mode
     return {"ok": True, "mode": "current-session", "session_id": sid,
-            "accepted": bool(val.get("accepted")), "delivery": mode,
+            "accepted": bool(val.get("accepted")), "delivery": _delivery,
+            "requested_mode": _requested_mode,
             "busy": bool(_busy),
-            "text": ("已插入当前 DSH 对话（插话）。" if mode == "steer"
-                     else "已交给 DSH 本对话会话 " + sid + "（排队执行）。")}
+            "text": ("已立即插入当前 DSH 对话（插话）。" if mode == "steer"
+                     else "已立即提交到 DSH 本对话会话 " + sid + "。")}
 
 
 def _dsh_current_messages(limit: int = 80) -> dict:
@@ -4070,6 +4077,22 @@ def _dsh_goal_context_block(session_id: str = "") -> str:
         "完成后给出验证结果、改动摘要和剩余项。")
 
 
+
+def _dsh_goal_scope(session_id: str = "") -> dict:
+    """Return whether a DSH session is allowed to receive goal context."""
+    sid = str(session_id or "").strip()
+    try:
+        main = str((_app_state_ensure() or {}).get("main_session_id") or "")
+    except Exception:
+        main = ""
+    block = _dsh_goal_context_block(sid)
+    return {"ok": True, "main_session_id": main, "session_id": sid,
+            "is_main": bool(sid and main and sid == main),
+            "goal_injected": bool(block),
+            "goal_block_chars": len(block),
+            "rule": "only_app_main_session_receives_goal_context"}
+
+
 def _dsh_goal_resume_prompt(text: str, session_id: str = "") -> str:
     """Prepend current objective so a recovered DSH turn resumes the goal."""
     block = _dsh_goal_context_block(session_id)
@@ -4078,7 +4101,8 @@ def _dsh_goal_resume_prompt(text: str, session_id: str = "") -> str:
     return block + "\n\n【原任务】\n" + str(text or "")
 
 
-def _dsh_entry_wrapped(task: str, simple: bool = False) -> str:
+def _dsh_entry_wrapped(task: str, simple: bool = False,
+                         session_id: str = "") -> str:
     if simple:
         wrapped = ("请直接在当前会话完成任务，用自然语言给出结论，尽量不调用工具。\n\n"
                    + str(task or ""))
@@ -4086,7 +4110,7 @@ def _dsh_entry_wrapped(task: str, simple: bool = False) -> str:
         wrapped = ("来自Meta-DGTF app 的“DSH 本对话”入口任务。请直接在当前会话执行；"
                    "如需修改项目可修改，完成后用简体中文给出修改摘要与验证结果。\n\n"
                    + str(task or ""))
-    block = _dsh_goal_context_block()
+    block = _dsh_goal_context_block(session_id)
     if block:
         wrapped = block + "\n\n" + wrapped
     return wrapped
@@ -6822,6 +6846,16 @@ def _super_agent_watchdog_tick(force: bool = False) -> dict:
             problems.append(_rec.get("problem"))
     except Exception as exc:  # noqa: BLE001
         problems.append("orphan_reconcile:" + str(exc)[:120])
+    # ★ [队列自愈] 队列 worker 线程一旦意外退出，pending 任务就永远没人领
+    #   （实测 app 重启后一条团队任务 pending 282s 不动，而线程已不在）。
+    #   watchdog 每 12s 巡检：有 pending 就确保 worker 在跑（幂等）。
+    try:
+        _qrows = _closed_loop_queue_read() or []
+        if any(str(r.get("status") or "") == "pending" for r in _qrows):
+            _closed_loop_queue_ensure()
+            actions.append("closed_loop_queue_ensure")
+    except Exception as exc:  # noqa: BLE001
+        problems.append("queue_ensure:" + str(exc)[:120])
     if latest.get("needs_recovery") or str(latest.get("status") or "") in (
             "error", "timeout", "interrupted"):
         try:
@@ -13549,7 +13583,12 @@ def _app_health():
         #   的存活判据不能被 DSH 绑架（app_full_check / agent_daemon 都看 health.ok）。
         "dsh_web": bool(_dsh_health_snapshot().get("ok")),
         "agent_daemon": bool(daemon.get("running")),
-        "local_autonomy": bool((_la or {}).get("ok")),
+        # 设计形态下（DSH 接管 + 统一 KEY）本地自主不适用，不计告警；
+        # 能力真相仍如实保留在 payload 的 local_autonomy.ok / by_design / reason。
+        "local_autonomy": bool((_la or {}).get("ok")
+                               or ((_la or {}).get("by_design")
+                                   and (_la or {}).get("checks", {}).get(
+                                       "local_chain"))),
         "outputs_dir": oi.OUTPUTS_DIR.is_dir(),
     }
     critical = ["engine_file", "dgtf_v2_modules", "self_feedback_loop",
@@ -18698,6 +18737,13 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_ob:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_ob)}, 500)
+        if p == "/api/dsh/goal_scope":
+            try:
+                _sid_gs = str((q.get("session_id") or [""])[0] or "")
+                return self._json(_dsh_goal_scope(_sid_gs))
+            except Exception as _exc_gs:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_gs)}, 500)
         if p == "/api/super_agent/session_permissions":
             try:
                 return self._json(_sa_session_permissions_status())

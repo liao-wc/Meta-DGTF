@@ -367,6 +367,17 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+42. 子会话目标作用域修复：
+   - 原因：_dsh_entry_wrapped 未传 session_id，_dsh_goal_context_block 无法识别子会话，
+     导致子会话也收到【当前目标】并要求 resume；
+   - 但 _ensure_goal_active 明确只允许主会话恢复，形成“子会话被要求恢复、后端拒绝”的矛盾，
+     所以暂停后从子会话看目标一直未恢复；
+   - 修复：_dsh_entry_wrapped(task, simple, session_id) 透传 sid；
+     只有主会话获得目标块，子会话不再带目标；
+   - 新增 GET /api/dsh/goal_scope 与 goal_scope 验收：
+     main.goal_injected=true；child.goal_injected=false。
+   - 主会话消息改为 auto/now 立即提交，不再以 queue 语义排队。
+
 41. 团队子会话答案隔离：
    - 轮询只接受 seq > before 的新 assistant 消息，避免复用会话旧答案污染；
    - 团队派发前取消旧子会话残留回合，释放 DSH 并发槽；

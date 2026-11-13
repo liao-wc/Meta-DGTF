@@ -2,6 +2,15 @@
 【主题】宽限窗口 120s 短于慢任务耗时，代码类任务完成前被误判“执行中断”。
 【修改】_agent_local_chat_status 宽限窗口 120s→300s（对齐 max_wall_seconds）；版本 2.11.118，缓存串 2.11.118-a。
 【验证】修复前 code 用例 143.5s 被误判 interrupted；通用评测目标 5/5。
+【App 2.11.128（2026-11-13，PATCH · 子会话目标作用域与主会话不排队）】· 引擎 V2.4.1
+【主题】子会话误带目标却无法恢复；主会话消息仍排队。
+【修改】
+  - _dsh_entry_wrapped透传session_id；
+  - 目标块仅注入App主会话；
+  - 主会话auto/now立即提交，delivery=now；
+  - 新增goal_scope与main_no_queue验收。
+【验证】main.goal_injected=true，child.goal_injected=false；delivery=now，text不含排队。
+
 【App 2.11.127（2026-11-13，PATCH · 团队子会话答案隔离）】· 引擎 V2.4.1
 【主题】团队复用子会话旧答案串台；子会话回合未清理导致派发超时。
 【修改】

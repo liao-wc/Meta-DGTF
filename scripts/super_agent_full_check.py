@@ -18,6 +18,8 @@ SCRIPTS = [
     ("browser", "super_agent_browser_check.py", 180),
     ("local_run", "super_agent_local_run_check.py", 700),
     ("no_queue", "super_agent_no_queue_check.py", 240),
+    ("main_no_queue", "super_agent_main_no_queue_check.py", 120),
+    ("goal_scope", "super_agent_goal_scope_check.py", 120),
     ("worktree", "super_agent_worktree_check.py", 700),
     ("v2", "super_agent_v2_check.py", 420),
     ("team", "super_agent_team_check.py", 600),

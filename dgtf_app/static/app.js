@@ -9540,7 +9540,7 @@ async function loadConfig() {
     $('#mock').checked = !!c.mock_default;
     syncMockPill();
     $('#cost-warn').textContent = k.api_key
-      ? '' : '⚠ .env 里没有 DGTF_API_KEY，真实运行会失败；可先用演练模式验证界面。';
+      ? '' : '⚠ .env 里没有 Super_Agent_API_KEY，真实运行会失败；可先用演练模式验证界面。';
     // 本地 LLM 适配器状态较慢，异步补齐，不阻塞首屏星链。
     const _seq = (_envLlmSeq = (_envLlmSeq || 0) + 1);
     api('/api/schedule/llm/status').then(function (l) {
@@ -12852,7 +12852,7 @@ async function submitDshCurrentTask(task, mode) {
   /* 单执行链：DSH 本对话与 Super Agent 入口都走治理层。 */
   const r = await api('/api/dsh/governed', {method:'POST',
     headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({task: task, mode: mode === 'steer' ? 'steer' : 'queue'})});
+    body: JSON.stringify({task: task, mode: mode === 'steer' ? 'steer' : 'auto'})});
   if (!r || !r.ok) throw new Error((r && r.error) || '提交失败');
   return r;
 }
