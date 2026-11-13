@@ -2974,6 +2974,8 @@ html[data-theme="dark"] #runlog-body .sa-bubble{color:#1D4ED8 !important}
 .sa-config-view-hidden{display:none!important}
 .sa-process-head{font-size:10px;color:var(--t3);margin:8px 0 4px;display:flex;gap:8px;align-items:center}
 .sa-process-wrap{display:flex;flex-direction:column;gap:5px}
+.sa-dsh-process{display:flex;flex-direction:column;gap:4px}
+.sa-dsh-ev-meta{font-size:9px;color:var(--t3);margin:5px 0 -2px;padding-left:2px}
 .sa-proc-group{border:1px solid var(--hair);border-radius:7px;background:var(--s1);overflow:hidden}
 .sa-proc-group summary{cursor:pointer;padding:5px 8px;font-size:10px;color:var(--t2);display:flex;align-items:center;gap:8px;list-style:none}
 .sa-proc-group summary::-webkit-details-marker{display:none}

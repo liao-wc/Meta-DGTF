@@ -5600,8 +5600,8 @@ async function startUnifiedSaHome(question) {
   lane.id = "sa-home-unified";
   lane.innerHTML = '<div class="rl-lane-head">统一 Super Agent · 调度会话</div>'
     + '<div class="rl-line"><span class="rl-txt" id="sa-home-status">提交中…</span></div>'
-    + '<div class="sa-process-head">执行过程 <span id="sa-home-events-summary">—</span></div>'
-    + '<div class="sa-process-wrap" id="sa-home-process"></div>'
+    + '<div class="sa-process-head" id="sa-home-events-summary">执行过程 · 与 DSH 同款显示</div>'
+    + '<div class="sa-dsh-process" id="sa-home-process"></div>'
     + '<div class="sa-home-result-label">输出结果</div>'
     + '<div id="sa-home-final"></div>';
   body.appendChild(lane);
@@ -5618,7 +5618,7 @@ async function startUnifiedSaHome(question) {
       const _evs = (t && Array.isArray(t.events) ? t.events : []).filter(function (e) {
         return Number(e.ts || 0) >= _homeStartTs - 2;
       });
-      _saRenderGroupedTimeline(_evs, "sa-home-process", "sa-home-events-summary");
+      _saRenderDshStyleTimeline(_evs, "sa-home-process");
     } catch (_) {}
   };
   _pollHomeEvents();
@@ -16021,6 +16021,43 @@ function _saProcEventHtml(e) {
   const title = e.title ? '<div class="sa-tl-title">' + esc(e.title) + "</div>" : "";
   const detail = e.detail ? '<div class="sa-tl-detail">' + esc(e.detail) + "</div>" : "";
   return '<div class="sa-proc-ev"><div class="sa-tl-head">' + head + "</div>" + title + detail + "</div>";
+}
+function _saRenderDshStyleTimeline(events, targetId) {
+  const box = document.getElementById(targetId || "sa-home-process");
+  if (!box) return;
+  const all = Array.isArray(events) ? events : [];
+  let html = "";
+  all.forEach(function (e, i) {
+    const typ = String(e.type || "");
+    const src = _SA_TL_SOURCE[e.source] || e.source || "?";
+    if (typ === "task") return;
+    if (typ === "output" && e.source === "unified") return;
+    const meta = '<div class="sa-dsh-ev-meta">' + esc(src)
+      + (e.session ? (" · " + esc(String(e.session).slice(0, 22))) : "")
+      + (e.status ? (" · " + esc(e.status)) : "") + "</div>";
+    let ev = null;
+    if (typ === "thinking") {
+      ev = {type: "thinking", text: String(e.detail || e.title || "")};
+    } else if (typ === "tool") {
+      ev = {type: "tool_call", tool: String(e.title || "tool").replace(/^工具：/, ""),
+            input: {description: String(e.detail || "")}};
+    } else if (typ === "result") {
+      ev = {type: "tool_result", status: (e.status === "error" ? "error" : "ok"),
+            result: String(e.detail || e.title || "")};
+    } else if (typ === "command") {
+      ev = {type: "tool_call", tool: "命令",
+            input: {description: String(e.title || "") + "\n" + String(e.detail || "")}};
+    } else if (typ === "output") {
+      ev = {type: "text", text: String(e.detail || e.title || "")};
+    } else {
+      const line = String(e.title || e.detail || typ || "");
+      if (line) html += '<div class="rl-summary">' + meta + esc(line) + "</div>";
+      return;
+    }
+    ev.seq = i + 1;
+    html += meta + dshEventHtml(ev, i + 1);
+  });
+  box.innerHTML = html || '<div class="rl-summary">等待执行过程…</div>';
 }
 function _saRenderGroupedTimeline(events, targetId, summaryId) {
   const box = document.getElementById(targetId || "sa-home-process");
