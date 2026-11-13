@@ -1,3 +1,11 @@
+【App 2.11.39（2026-11-13，PATCH · 子会话事件纳入统一时间线）】· 引擎 V2.4.1
+【主题】统一视图此前只能看到当前 DSH 会话的思考/工具事件，子会话只有状态与统一输出。
+【修改】
+  - 新增任意 DSH 会话事件读取（session/list + session/page + _dsh_events_from_record）；
+  - 最近 3 个子会话的 thinking/tool_call/tool_result/text 进入时间线，来源 dsh_child；
+  - 子会话事件缓存 20s。
+【验证】时间线 169 事件/6 来源，dsh_child=33；缓存 0.02s；去重 same run id；时间线验收 PASS。
+
 【App 2.11.38（2026-11-13，PATCH · 时间线去重与派发防重复）】· 引擎 V2.4.1
 【主题】统一视图汇聚后出现跨来源重复事件；同一任务短时间重复提交会重复排队执行。
 【修改】

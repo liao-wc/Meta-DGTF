@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.38"
+APP_VERSION = "2.11.39"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -5309,6 +5309,51 @@ def _super_agent_watchdog_ensure():
 
 _SA_TIMELINE_CACHE = {"t": 0.0, "val": {}}
 _SA_DSH_EVENTS_CACHE = {"t": 0.0, "val": {}}
+_SA_DSH_SESSION_EV_CACHE = {}
+
+
+def _sa_dsh_session_events(sid: str, limit: int = 24):
+    """读取任意 DSH 子会话的最近展示事件（thinking/tool/result/text）。"""
+    import time as _t
+    key = (str(sid or ""), int(limit))
+    now = _t.time()
+    cached = _SA_DSH_SESSION_EV_CACHE.get(key) or {}
+    if cached and now - float(cached.get("t") or 0) < 20.0:
+        return list(cached.get("val") or [])
+    try:
+        _items = _dsh_current_rpc("session/list", {"_request": {}},
+                                  timeout=20).get("items") or []
+        _item = None
+        for _it in _items:
+            if str(_it.get("sessionId") or "") == str(sid):
+                _item = _it
+                break
+        if not _item:
+            return []
+        _through = int((((_item.get("projections") or {}).get("asOfSeq"))
+                        or 0))
+        if _through <= 0:
+            return []
+        _recs = _dsh_session_page(sid, _through, max(4, int(limit)))
+        _ctx = {}
+        _seen = set()
+        _out = []
+        for _rec in (_recs or []):
+            try:
+                _ev = (_rec.get("event")
+                       if isinstance(_rec, dict)
+                       and isinstance(_rec.get("event"), dict) else _rec)
+                _out.extend(_dsh_events_from_record(_ev, _ctx, _seen))
+            except Exception:
+                continue
+        _out = _out[-max(20, int(limit) * 4):]
+        _SA_DSH_SESSION_EV_CACHE[key] = {"t": now, "val": _out}
+        return _out
+    except Exception:
+        return []
+
+
+
 
 
 def _super_agent_unified_timeline() -> dict:
@@ -5514,14 +5559,39 @@ def _super_agent_unified_timeline() -> dict:
                  float(_row.get("finished_at") or _row.get("updated_at") or now))
     try:
         _st = _app_state_ensure() or {}
-        for _child in (_st.get("children") or [])[-8:]:
-            _add("team", "session",
-                 str(_child.get("name") or "子会话"),
+        _cur_ds_sid = str(_dsh_current_session_id() or "")
+        _child_rows = (_st.get("children") or [])[-8:]
+        for _child in _child_rows:
+            _cname = str(_child.get("name") or "子会话")
+            _csid = str(_child.get("session_id") or "")
+            _add("team", "session", _cname,
                  "kind=" + str(_child.get("kind") or "")
-                 + " · session=" + str(_child.get("session_id") or "")[:24],
-                 str(_child.get("status") or ""),
-                 str(_child.get("session_id") or ""),
+                 + " · session=" + _csid[:24],
+                 str(_child.get("status") or ""), _csid,
                  float(_child.get("updated_at") or now))
+        # 最近 3 个子会话的真实事件（thinking/tool/result/text）
+        for _child in _child_rows[-3:]:
+            _cname = str(_child.get("name") or "子会话")
+            _csid = str(_child.get("session_id") or "")
+            if not _csid or _csid == _cur_ds_sid:
+                continue
+            for _ce in (_sa_dsh_session_events(_csid, 20) or [])[-20:]:
+                _ct = str(_ce.get("type") or "")
+                _cts = float(_ce.get("time") or 0) / 1000.0 or now
+                if _ct == "thinking":
+                    _add("dsh_child", "thinking", _cname + " · 思考",
+                         str(_ce.get("text") or "")[:1200], "", _csid, _cts)
+                elif _ct == "tool_call":
+                    _add("dsh_child", "tool", _cname + " · 工具："
+                         + str(_ce.get("tool") or "?"),
+                         str(_ce.get("input") or "")[:1000], "", _csid, _cts)
+                elif _ct == "tool_result":
+                    _add("dsh_child", "result", _cname + " · 工具结果",
+                         str(_ce.get("result") or "")[:1200],
+                         str(_ce.get("status") or ""), _csid, _cts)
+                elif _ct in ("text", "assistant"):
+                    _add("dsh_child", "output", _cname + " · 输出",
+                         str(_ce.get("text") or "")[:1200], "", _csid, _cts)
     except Exception:
         pass
 

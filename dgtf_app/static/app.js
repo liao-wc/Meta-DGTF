@@ -15897,7 +15897,7 @@ function _saControlRender(run) {
     tl.innerHTML += '<div class="sa-unified-final">' + esc(_saCtrlText(run.final)) + "</div>";
   }
 }
-const _SA_TL_SOURCE = {unified: "统一", local: "本地", dsh: "DSH", team: "团队", four_loop: "四闭环", app: "App"};
+const _SA_TL_SOURCE = {unified: "统一", local: "本地", dsh: "DSH", dsh_child: "子会话", team: "团队", four_loop: "四闭环", app: "App"};
 const _SA_TL_TYPE = {task: "任务", thinking: "思考", tool: "工具", command: "命令", result: "结果", output: "输出", status: "状态", session: "会话", step: "步骤"};
 function _saRenderTimeline(events) {
   const tl = document.getElementById("sa-unified-timeline");
