@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.138"
+APP_VERSION = "2.11.139"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -7320,7 +7320,7 @@ def _super_agent_watchdog_tick(force: bool = False) -> dict:
     try:
         _closed_loop_queue_ensure()
         _qr = _closed_loop_queue_recover_stale(
-            limit_age_s=900.0, old_age_s=1800.0, max_attempts=2)
+            limit_age_s=300.0, old_age_s=1800.0, max_attempts=2)
         if _qr.get("recovered") or _qr.get("failed"):
             actions.append("team_queue_recover:%s/%s" % (
                 _qr.get("recovered", 0), _qr.get("failed", 0)))
@@ -13324,7 +13324,26 @@ def _closed_loop_queue_write(rows):
         p.write_text(body, encoding="utf-8")
 
 
-def _closed_loop_queue_recover_stale(limit_age_s=900.0, old_age_s=1800.0,
+def _closed_loop_queue_heartbeat(row_id):
+    """Refresh heartbeat for the currently dispatched row."""
+    import time as _t
+    rid = str(row_id or "")
+    if not rid:
+        return False
+    rows = _closed_loop_queue_read()
+    hit = False
+    for r in rows:
+        if isinstance(r, dict) and str(r.get("id") or "") == rid:
+            if str(r.get("status") or "") == "submitting":
+                r["heartbeat_at"] = _t.time()
+                hit = True
+            break
+    if hit:
+        _closed_loop_queue_write(rows)
+    return hit
+
+
+def _closed_loop_queue_recover_stale(limit_age_s=300.0, old_age_s=1800.0,
                                  max_attempts=2):
     """队列自愈：回收长时间卡在 submitting 的行（App 重启/worker 被杀遗留）。
 
@@ -13342,7 +13361,8 @@ def _closed_loop_queue_recover_stale(limit_age_s=900.0, old_age_s=1800.0,
         if str(r.get("status") or "") != "submitting":
             continue
         started = float(r.get("started_at") or r.get("created") or 0)
-        age = now - started if started else 0.0
+        last = max(started, float(r.get("heartbeat_at") or 0))
+        age = now - last if last else 0.0
         if started and age < float(limit_age_s):
             continue
         attempts = int(r.get("attempts") or 0) + 1
@@ -13386,6 +13406,11 @@ def _closed_loop_queue_worker_loop():
         req["started_at"] = _t.time()
         _closed_loop_queue_write(rows)
         _CLOSED_LOOP_DISPATCH_ACTIVE = True
+        _hb_last = _t.time()
+        try:
+            _closed_loop_queue_heartbeat(req.get("id"))
+        except Exception:
+            pass
         try:
             from dgtf_super_agent.src.closed_loop import (
                 run as _loop_run, record_dsh_execution as _loop_record,
@@ -13450,6 +13475,9 @@ def _closed_loop_queue_worker_loop():
                 _wait_deadline = _t.time() + 90
                 while not children and _t.time() < _wait_deadline:
                     _t.sleep(3.0)
+                    if _t.time() - _hb_last > 10:
+                        _hb_last = _t.time()
+                        _closed_loop_queue_heartbeat(req.get("id"))
                     try:
                         children = _collect_idle(
                             _dc._get("/api/dsh/app_state", timeout=15) or {})
@@ -13558,6 +13586,9 @@ def _closed_loop_queue_worker_loop():
                     if _t.time() > _row_deadline:
                         raise RuntimeError("dispatch_deadline")
                     _t.sleep(2.0)
+                    if _t.time() - _hb_last > 10:
+                        _hb_last = _t.time()
+                        _closed_loop_queue_heartbeat(req.get("id"))
                     for item in list(pending):
                         sid = item["session_id"]
                         try:

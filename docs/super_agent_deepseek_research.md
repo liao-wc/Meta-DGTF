@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+52. 团队队列心跳回收：
+   - 派发 worker 在 submitting 行上每10s刷新 heartbeat_at；
+   - recover_stale 使用 heartbeat_at 而非仅 started_at 判断年龄；
+   - 心跳新 → 不误杀；心跳超300s → 重排/失败；
+   - watchdog 阈值 900s→300s（配合心跳）；
+   - 解决团队行长期 submitting 卡住后续 pending 的问题。
+
 51. DSH 恢复后团队任务重排队：
    - 团队降级行标记 degraded_dsh=true / dsh_retry_pending=true；
    - DSH 恢复时 requeue_degraded_team() 自动把降级任务置回 pending；
