@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.139"
+APP_VERSION = "2.11.140"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -13440,6 +13440,7 @@ def _closed_loop_queue_worker_loop():
                             _dc._post("/api/dsh/sessions/" + _csid + "/cancel",
                                       {}, timeout=10)
                             _cancelled += 1
+                            _closed_loop_queue_heartbeat(req.get("id"))
                         except Exception:
                             pass
                     if _cancelled:
@@ -13489,6 +13490,7 @@ def _closed_loop_queue_worker_loop():
                         _have = len((_st_child.get("children") or []))
                         _need = max(1, min(3, 3 - _have)) if _have < 3 else 1
                         for _ in range(_need):
+                            _closed_loop_queue_heartbeat(req.get("id"))
                             _child, _st_child = _app_state_create_child(_st_child)
                             _st_child = _app_state_save(_st_child)
                             children.append({"session_id": _child.get("sid"),
@@ -13506,6 +13508,7 @@ def _closed_loop_queue_worker_loop():
                 for child in children[:3]:
                     if _t.time() > _row_deadline:
                         raise RuntimeError("dispatch_deadline")
+                    _closed_loop_queue_heartbeat(req.get("id"))
                     sid = str(child.get("session_id") or "")
                     cname = str(child.get("name") or "")
                     # 团队任务也必须是完全访问；已有子会话可能早于全权限策略创建。

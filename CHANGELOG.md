@@ -8,6 +8,12 @@
 【主题】宽限窗口 120s 短于慢任务耗时，代码类任务完成前被误判“执行中断”。
 【修改】_agent_local_chat_status 宽限窗口 120s→300s（对齐 max_wall_seconds）；版本 2.11.118，缓存串 2.11.118-a。
 【验证】修复前 code 用例 143.5s 被误判 interrupted；通用评测目标 5/5。
+【App 2.11.140（2026-11-14，PATCH · 团队派发心跳覆盖补全）】· 引擎 V2.4.1
+【主题】长派发阶段心跳停滞，可能被误判stale。
+【修改】
+  - 取消旧子会话、补建子会话、逐子提交阶段刷新心跳。
+【验证】py_compile PASS；app_version_check PASS；团队任务可进入submitting并完成/降级。
+
 【App 2.11.139（2026-11-14，PATCH · 团队队列心跳回收）】· 引擎 V2.4.1
 【主题】团队submitting行长期卡住，阻塞后续pending。
 【修改】
