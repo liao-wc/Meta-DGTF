@@ -103,7 +103,7 @@ def main():
     ap.add_argument("--only", default="",
                     help="只运行逗号分隔的套件名")
     args = ap.parse_args()
-    _lock = _gate.acquire(wait_s=0.0, tag="run_super_agent_acceptance")
+    _lock = _gate.acquire(wait_s=300.0, tag="run_super_agent_acceptance")
     if not _lock.get("ok"):
         _gate.skip_exit("acceptance_busy")
     _gate.acquire_ready_or_exit(180)

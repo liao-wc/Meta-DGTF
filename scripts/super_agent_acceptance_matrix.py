@@ -368,7 +368,7 @@ def main():
     ap.add_argument("--timeout-team", type=float, default=240)
     ap.add_argument("--report-root", default=str(ROOT / "runs" / "super_agent_acceptance"))
     args = ap.parse_args()
-    _lock = _gate.acquire(wait_s=0.0, tag="super_agent_acceptance_matrix")
+    _lock = _gate.acquire(wait_s=300.0, tag="super_agent_acceptance_matrix")
     if not _lock.get("ok"):
         _gate.skip_exit("acceptance_busy")
     _gate.acquire_ready_or_exit(180)

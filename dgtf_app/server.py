@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.35"
+APP_VERSION = "2.11.36"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -18876,6 +18876,21 @@ def main() -> int:
         token = (os.getenv("DGTF_ACCESS_TOKEN", "").strip()
                  or secrets.token_urlsafe(24))
         token = re.sub(r"[^A-Za-z0-9_-]", "", token)
+
+    # ★ 单实例护栏：端口已被占用说明已有实例在跑，直接退出。
+    #   必须在任何副作用（回填中断任务/启动守护/恢复队列）之前完成，
+    #   否则重复启动会把在途任务误标成 interrupted、抢占共享状态。
+    try:
+        _probe = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        try:
+            _probe.bind((("127.0.0.1" if host in ("", "0.0.0.0") else host),
+                         int(args.port)))
+        finally:
+            _probe.close()
+    except OSError as _pexc:
+        print("Meta-DGTF 已在运行：端口 %s 已被占用（%s）；本次启动退出，不影响现有实例。"
+              % (args.port, _pexc), flush=True)
+        return 2
 
     # ★★ 启动时先回填「孤儿任务」：上次服务被强杀/崩溃时，任务表（进程内存）连同
     #    未归档的进度一起没了，但 `<tid>.run.json` 活痕迹还留在盘上。

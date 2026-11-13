@@ -109,20 +109,60 @@ def _already_running():
     return False
 
 
+STATE_PATH = ROOT / "dgtf_memory" / "app_supervisor_state.json"
+
+
+def _state_load():
+    try:
+        return json.loads(STATE_PATH.read_text(encoding="utf-8")) or {}
+    except Exception:
+        return {}
+
+
+def _state_save(st):
+    try:
+        STATE_PATH.write_text(json.dumps(st, ensure_ascii=False, indent=1),
+                              encoding="utf-8")
+    except Exception:
+        pass
+
+
 def tick():
+    st = _state_load()
+    now = time.time()
+    next_try = float(st.get("next_try_at") or 0)
     if _healthy():
+        if st.get("fails") or next_try:
+            st.update({"fails": 0, "next_try_at": 0, "healthy_at": now})
+            _state_save(st)
         return {"ok": True, "action": "none", "reason": "healthy"}
     if _port_open():
         _log("port 8765 open but health failed; refuse to start duplicate")
         return {"ok": False, "action": "none", "reason": "port_busy_unhealthy"}
+    if now < next_try:
+        _log("backoff: skip start for %ds (fails=%s)"
+             % (int(next_try - now), st.get("fails")))
+        return {"ok": False, "action": "none", "reason": "backoff",
+                "fails": int(st.get("fails") or 0),
+                "next_try_in_s": int(next_try - now)}
     pid = _start_app()
     _log("app down; started pid=" + str(pid))
     for _ in range(12):
         time.sleep(1)
         if _healthy():
             _log("app recovered pid=" + str(pid))
+            st.update({"fails": 0, "next_try_at": 0, "last_pid": pid,
+                       "healthy_at": time.time()})
+            _state_save(st)
             return {"ok": True, "action": "started", "pid": pid}
-    return {"ok": False, "action": "started_unhealthy", "pid": pid}
+    fails = int(st.get("fails") or 0) + 1
+    backoff = min(600, 15 * (2 ** min(fails - 1, 5)))
+    st.update({"fails": fails, "next_try_at": time.time() + backoff,
+               "last_pid": pid})
+    _state_save(st)
+    _log("app started but unhealthy (fails=%d); backoff %ds" % (fails, backoff))
+    return {"ok": False, "action": "started_unhealthy", "pid": pid,
+            "fails": fails, "backoff_s": backoff}
 
 
 def main():
