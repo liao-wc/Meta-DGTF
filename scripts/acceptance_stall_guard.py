@@ -27,7 +27,8 @@ MEM = ROOT / "dgtf_memory"
 CANDIDATE_LOCKS = [MEM / ".eml.lock"]
 STALL_NAMES = ("fast_gate.py", "final_acceptance.py", "run_super_agent_acceptance.py",
                "super_agent_acceptance_matrix.py", "run_v2_tests.py",
-               "tests_acceptance_semantics.py")
+               "tests_acceptance_semantics.py",
+               "probe_layer_goals.py", "fact_corpus_batch.py")
 
 
 def _pid_alive(pid: int) -> bool:
