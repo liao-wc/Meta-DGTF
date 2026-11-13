@@ -15992,6 +15992,7 @@ async function startSuperAgentControl() {
   const modeEl = document.getElementById("sa-unified-mode");
   const msg = document.getElementById("sa-unified-msg");
   const btn = document.getElementById("sa-unified-send");
+  const priorityEl = document.getElementById("sa-unified-priority");
   const task = String((inp && inp.value) || "").trim();
   if (!task) { if (msg) msg.textContent = "先输入任务"; return; }
   if (btn) btn.disabled = true;
@@ -16001,7 +16002,8 @@ async function startSuperAgentControl() {
     const r = await api("/api/super_agent/unified/run", {
       method: "POST", headers: {"Content-Type": "application/json"},
       body: JSON.stringify({task: task,
-        mode: String((modeEl && modeEl.value) || "auto")}),
+        mode: String((modeEl && modeEl.value) || "auto"),
+        priority: Number((priorityEl && priorityEl.value) || 5)}),
       timeout_ms: 60000});
     if (!r || !r.ok) throw new Error((r && r.error) || "统一调度失败");
     const run = r.run || {};

@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.43"
+APP_VERSION = "2.11.44"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -5535,8 +5535,11 @@ def _super_agent_unified_timeline_build() -> dict:
             for _e in _hist[-3:]:
                 if not isinstance(_e, dict):
                     continue
+                _ldetail = "会话：" + _sid
+                if _e.get("priority") is not None:
+                    _ldetail += " · 优先级 " + str(_e.get("priority"))
                 _add("local", "task", str(_e.get("task") or "")[:300],
-                     "会话：" + _sid, str(_e.get("status") or ""),
+                     _ldetail, str(_e.get("status") or ""),
                      _sid, float(_e.get("ts") or now))
                 for _step in (_e.get("steps") or [])[-8:]:
                     if not isinstance(_step, dict):
@@ -5663,13 +5666,30 @@ def _super_agent_unified_timeline_build() -> dict:
                  + " · session=" + _csid[:24],
                  str(_child.get("status") or ""), _csid,
                  float(_child.get("updated_at") or now))
-        # 全部子会话的真实事件（thinking/tool/result/text），按会话缓存
+        # 全部子会话的真实事件（thinking/tool/result/text），并行读取
+        _child_sids = []
+        for _child in _child_rows:
+            _csid = str(_child.get("session_id") or "")
+            if _csid and _csid != _cur_ds_sid:
+                _child_sids.append(_csid)
+        _child_evmap = {}
+        if _child_sids:
+            try:
+                from concurrent.futures import ThreadPoolExecutor as _TPE
+                with _TPE(max_workers=min(4, len(_child_sids))) as _ex:
+                    _res = list(_ex.map(
+                        lambda _sid: (_sid, _sa_dsh_session_events(_sid, 15)),
+                        _child_sids))
+                _child_evmap = dict(_res)
+            except Exception:
+                _child_evmap = {_sid: _sa_dsh_session_events(_sid, 15)
+                                for _sid in _child_sids}
         for _child in _child_rows:
             _cname = str(_child.get("name") or "子会话")
             _csid = str(_child.get("session_id") or "")
             if not _csid or _csid == _cur_ds_sid:
                 continue
-            for _ce in (_sa_dsh_session_events(_csid, 15) or [])[-15:]:
+            for _ce in (_child_evmap.get(_csid) or [])[-15:]:
                 _ct = str(_ce.get("type") or "")
                 _cts = float(_ce.get("time") or 0) / 1000.0 or now
                 if _ct == "thinking":
@@ -5718,11 +5738,20 @@ def _super_agent_unified_timeline_build() -> dict:
 
     # 6) 调度队列摘要
     try:
-        _jobs = (_agent_local_jobs() or {}).get("jobs") or []
+        _lj = _agent_local_jobs() or {}
+        _jobs = _lj.get("jobs") or []
+        _queues = _lj.get("queues") or {}
         _local_running = sum(1 for x in _jobs
                             if str(x.get("status") or "") == "running")
         _local_queued = sum(1 for x in _jobs
                            if str(x.get("status") or "") == "queued")
+        _qpreview = []
+        for _qsid, _qlist in _queues.items():
+            for _qi in (_qlist or [])[:2]:
+                _qpreview.append(str(_qi.get("task") or "")[:24]
+                                 + "(p" + str(_qi.get("priority")) + ")")
+            if len(_qpreview) >= 3:
+                break
         try:
             _trows = _closed_loop_queue_read() or []
         except Exception:
@@ -5734,9 +5763,13 @@ def _super_agent_unified_timeline_build() -> dict:
         _unified_running = sum(1 for x in _runs
                                if str(x.get("status") or "") in
                                ("running", "queued"))
+        _sched_detail = (
+            "local running=%d queued=%d · team pending=%d · unified running=%d"
+            % (_local_running, _local_queued, _team_pending, _unified_running))
+        if _qpreview:
+            _sched_detail += " · 队列：" + " / ".join(_qpreview[:3])
         _add("scheduler", "scheduler", "调度队列",
-             "local running=%d queued=%d · team pending=%d · unified running=%d"
-             % (_local_running, _local_queued, _team_pending, _unified_running),
+             _sched_detail,
              "running" if (_local_running or _team_pending or _unified_running)
              else "idle", "", now)
     except Exception:
@@ -5751,13 +5784,46 @@ def _super_agent_unified_timeline_build() -> dict:
     out = {"ok": True, "updated": now, "events": events,
            "sources": sources, "latest": _latest}
     _SA_TIMELINE_CACHE.update({"t": _t.time(), "val": out})
+    _sa_timeline_cache_save(out)
     return out
+
+
+def _sa_timeline_cache_path():
+    return (Path(__file__).resolve().parent.parent
+            / "dgtf_memory" / "agent_console" / "unified_timeline_cache.json")
+
+
+def _sa_timeline_cache_load():
+    try:
+        _p = _sa_timeline_cache_path()
+        if _p.is_file():
+            _d = json.loads(_p.read_text(encoding="utf-8"))
+            if isinstance(_d, dict) and isinstance(_d.get("events"), list):
+                return _d
+    except Exception:
+        pass
+    return {}
+
+
+def _sa_timeline_cache_save(out):
+    try:
+        _p = _sa_timeline_cache_path()
+        _p.parent.mkdir(parents=True, exist_ok=True)
+        _p.write_text(json.dumps(out, ensure_ascii=False),
+                      encoding="utf-8")
+    except Exception:
+        pass
 
 
 def _super_agent_unified_timeline() -> dict:
     """时间线读取：缓存优先；过期时立即返回旧值并后台刷新。"""
     import time as _t
     cached = _SA_TIMELINE_CACHE.get("val") or {}
+    if not cached:
+        _disk = _sa_timeline_cache_load()
+        if _disk:
+            _SA_TIMELINE_CACHE.update({"t": 0.0, "val": _disk})
+            cached = _disk
     age = _t.time() - float(_SA_TIMELINE_CACHE.get("t") or 0)
     if cached and age < 2.0:
         return cached
