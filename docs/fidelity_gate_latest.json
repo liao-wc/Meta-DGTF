@@ -1,13 +1,13 @@
 {
  "schema": "dgtf.fidelity_gate.v1",
- "ts": "2026-11-09 11:44:43",
+ "ts": "2026-11-13 15:36:18",
  "checks": [
   {
    "name": "trace_invariants",
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/dgtf_trace_check.py --latest 20 --completed-only --strict",
     "rc": 0,
-    "stdout_tail": "pack                                           fidelity hard_failures legit_abstain\n20261109_052802_B模式自检道是什么.packed.json            1.0000 —            yes\n20261108_222556_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261108_222440_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261108_221734_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261108_221646_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261108_221507_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261108_221356_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261108_221201_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\nrun_20261106_085514_18256_ede5430e_规则如何影响创新.pa   1.0000 —            yes\n20261105_144039_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261108_182548_AI时代教育应优先培养什么能力请给出.packed.json   1.0000 —            yes\n20261108_181935_长江的长度是多少千米.packed.json           1.0000 —            yes\n20261108_181812_2024年中国GDP总量是多少亿元.packed.json    1.0000 —            yes\njs_final_verify_规则如何影响创新.packed.json             1.0000 —            yes\n20261106_130100_帧栈修复后E2E.packed.json             1.0000 —            yes\n20261106_124839_帧栈暂停恢复E2E.packed.json            1.0000 —            yes\nrun_20261106_113616_25664_ac6a88a7_如何减少认知偏差.pa   1.0000 —            yes\nrun_20261106_113616_13152_bdff1cd0_如何设计有效的反馈循环   1.0000 —            yes\nrun_20261106_113616_26736_8c32de29_城市热岛效应为何夜间更   1.0000 —            yes\nrun_20261106_112344_21900_edfb4aa5_为什么会出现群体极化.   1.0000 —            yes\nSUMMARY: n=20 hard_failures=0 legit_abstain=20\n",
+    "stdout_tail": "pack                                           fidelity hard_failures legit_abstain\n20261111_172748_�ҹ�����ѧ��������ƶ�ɲ��ģ�����.packed.json    1.0000 ��            yes\n20261111_092852_��ȷ���SuperAgent��μ�.packed.json    1.0000 ��            yes\n20261111_062906_�����Ŷ�����Argus����ѧϰģ����.packed.json   1.0000 ��            yes\n20261111_002922_�й���ϣ���׸����Ͽ�����Ŀȡ����Щ�׶���.packed.js   1.0000 ��            yes\n20261110_114247_ʲô����ҽ�ں�����һ�仰˵��.packed.json       1.0000 ��            yes\n20261110_053559_ǰ������ȫ���ر�ˮ�����ˮ��861.packed.json    1.0000 ��            yes\n20261109_233837_����10��ĩ�ҹ���㴢��34052����Ԫ.packed.js   1.0000 ��            yes\n20261109_173752_�����״η�����������Ŵ�Գ���ʷ�о���.packed.jso   1.0000 ��            yes\n20261109_052802_Bģʽ�Լ����ʲô.packed.json            1.0000 ��            yes\n20261108_222556_������ⴴ��������Ĺ�ϵ.packed.json         1.0000 ��            yes\n20261108_222440_������ⴴ��������Ĺ�ϵ.packed.json         1.0000 ��            yes\n20261108_221734_������ⴴ��������Ĺ�ϵ.packed.json         1.0000 ��            yes\n20261108_221646_������ⴴ��������Ĺ�ϵ.packed.json         1.0000 ��            yes\n20261108_221507_������ⴴ��������Ĺ�ϵ.packed.json         1.0000 ��            yes\n20261108_221356_������ⴴ��������Ĺ�ϵ.packed.json         1.0000 ��            yes\n20261108_221201_������ⴴ��������Ĺ�ϵ.packed.json         1.0000 ��            yes\nrun_20261106_085514_18256_ede5430e_�������Ӱ�촴��.pa   1.0000 ��            yes\n20261105_144039_������ⴴ��������Ĺ�ϵ.packed.json         1.0000 ��            yes\n20261108_182548_AIʱ������Ӧ��������ʲô���������.packed.json   1.0000 ��            yes\n20261108_181935_�����ĳ����Ƕ���ǧ��.packed.json           1.0000 ��            yes\nSUMMARY: n=20 hard_failures=0 legit_abstain=20\n",
     "stderr_tail": ""
    }
   },
@@ -15,18 +15,18 @@
    "name": "intent_fidelity",
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/run_intent_fidelity.py --strict",
-    "rc": 0,
-    "stdout_tail": "case     suite           result failed checks\nIF0-01   0_hold          PASS   -\nIF0-02   0_hold          PASS   -\nIF1-01   1_commit        PASS   -\nIF1-02   1_commit        PASS   -\nIF2-01   both_tension    PASS   -\nIF2-02   both_tension    PASS   -\nIF3-01   all_integration PASS   -\nIF3-02   all_integration PASS   -\nIF4-01   recursion       PASS   -\nIF4-02   recursion       PASS   -\nIF5-01   provenance      PASS   -\nIF5-02   provenance      PASS   -\nINTENT FIDELITY: PASS 12 / FAIL 0\n",
-    "stderr_tail": ""
+    "rc": 1,
+    "stdout_tail": "",
+    "stderr_tail": "loads(Path(args.cases).read_text(encoding=\"utf-8\"))\n                      ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\pathlib\\_local.py\", line 546, in read_text\n    return PathBase.read_text(self, encoding, errors, newline)\n           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\pathlib\\_abc.py\", line 632, in read_text\n    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:\n         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\pathlib\\_local.py\", line 537, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: 'D:\\\\Meta-DGTF-��������ģ��\\\\benchmarks\\\\intent_fidelity_v1\\\\cases.json'\n"
    }
   },
   {
    "name": "intent_holdout",
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/run_intent_fidelity.py --cases benchmarks/intent_fidelity_v1/cases_holdout.json --strict",
-    "rc": 0,
-    "stdout_tail": "case     suite           result failed checks\nHC-01    holdout         PASS   -\nHC-02    holdout         PASS   -\nHC-03    holdout         PASS   -\nHC-04    holdout         PASS   -\nHC-05    holdout         PASS   -\nHC-06    holdout         PASS   -\nHC-07    holdout         PASS   -\nHC-08    holdout         PASS   -\nHC-09    holdout         PASS   -\nHC-10    holdout         PASS   -\nINTENT FIDELITY: PASS 10 / FAIL 0\n",
-    "stderr_tail": ""
+    "rc": 1,
+    "stdout_tail": "",
+    "stderr_tail": "in\n    spec = json.loads(Path(args.cases).read_text(encoding=\"utf-8\"))\n                      ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\pathlib\\_local.py\", line 546, in read_text\n    return PathBase.read_text(self, encoding, errors, newline)\n           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\pathlib\\_abc.py\", line 632, in read_text\n    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:\n         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\pathlib\\_local.py\", line 537, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: 'benchmarks\\\\intent_fidelity_v1\\\\cases_holdout.json'\n"
    }
   },
   {
@@ -34,7 +34,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/claims_audit.py --json docs/claims_audit_latest.json",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 543,\n \"counts\": {\n  \"mechanism\": 403,\n  \"speculative\": 5,\n  \"metaphor\": 1,\n  \"partial\": 9,\n  \"refuted\": 125\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 5,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\claims_audit_latest.json\n",
+    "stdout_tail": "{\n \"n\": 543,\n \"counts\": {\n  \"mechanism\": 403,\n  \"speculative\": 5,\n  \"metaphor\": 1,\n  \"partial\": 9,\n  \"refuted\": 125\n },\n \"missing\": [],\n \"bad\": [],\n \"speculative\": 5,\n \"ok\": true\n}\nout -> D:\\Meta-DGTF-��������ģ��\\docs\\claims_audit_latest.json\n",
     "stderr_tail": ""
    }
   },
@@ -52,7 +52,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_ontology.py",
     "rc": 0,
-    "stdout_tail": "PASS charter hash 稳定\nPASS charter 符号齐全\nPASS charter 八条规则\nPASS dao 不得有分数\nPASS 有真实产物可翻译\nPASS report schema\nPASS report 字段 zero\nPASS report 字段 tension\nPASS report 字段 integration\nPASS report 字段 generativity\nPASS report 字段 falsifiability\nPASS report 字段 traversal\nPASS report 字段 dao\nPASS report 字段 audit\nPASS 零完整性含 shadow 比率\nPASS 张力含保留率\nPASS 整合 gain 未测不补分\nPASS 生成性含事件总数\nPASS 道审必须是 pending_human\nPASS 道审无分数\nPASS v0.1 不硬阻断\nPASS traversal 跨域→dialectic\nPASS traversal 新概念→ascend\nPASS traversal 现有框架→descend\nPASS traversal shadow 不执行\nPASS traversal 有层序计划\nTOTAL 0 FAIL\n",
+    "stdout_tail": "PASS charter hash �ȶ�\nPASS charter ������ȫ\nPASS charter ��������\nPASS dao �����з���\nPASS ����ʵ����ɷ���\nPASS report schema\nPASS report �ֶ� zero\nPASS report �ֶ� tension\nPASS report �ֶ� integration\nPASS report �ֶ� generativity\nPASS report �ֶ� falsifiability\nPASS report �ֶ� traversal\nPASS report �ֶ� dao\nPASS report �ֶ� audit\nPASS �������Ժ� shadow ����\nPASS ������������\nPASS ���� gain δ�ⲻ����\nPASS �����Ժ��¼�����\nPASS ��������� pending_human\nPASS �����޷���\nPASS v0.1 ��Ӳ���\nPASS traversal �����dialectic\nPASS traversal �¸����ascend\nPASS traversal ���п�ܡ�descend\nPASS traversal shadow ��ִ��\nPASS traversal �в���ƻ�\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -61,7 +61,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/dao_audit.py --latest 10 --check",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 10,\n \"veto\": false,\n \"vetdict\": \"NO_HARD_VETO\",\n \"vetoed_latest\": [],\n \"semantic_signals_n\": 0,\n \"hard_violations\": [],\n \"questions\": [\n  \"pending_human\",\n  \"pending_human\",\n  \"warnings\",\n  \"warnings\",\n  \"warnings\",\n  \"warnings\",\n  \"pending_human\",\n  \"pending_human\"\n ]\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\dao_audit\\dao_audit_latest.json\n",
+    "stdout_tail": "{\n \"n\": 10,\n \"veto\": false,\n \"vetdict\": \"NO_HARD_VETO\",\n \"vetoed_latest\": [],\n \"semantic_signals_n\": 0,\n \"hard_violations\": [],\n \"questions\": [\n  \"pending_human\",\n  \"pending_human\",\n  \"warnings\",\n  \"warnings\",\n  \"warnings\",\n  \"warnings\",\n  \"pending_human\",\n  \"pending_human\"\n ]\n}\nout -> D:\\Meta-DGTF-��������ģ��\\docs\\dao_audit\\dao_audit_latest.json\n",
     "stderr_tail": ""
    }
   },
@@ -70,7 +70,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/research_agenda_check.py",
     "rc": 0,
-    "stdout_tail": "{\n \"schema\": \"dgtf.research_agenda.v0\",\n \"n\": 4,\n \"all_not_started\": true,\n \"bad\": [],\n \"ok\": true,\n \"note\": \"结构可证伪 ≠ 已有实证结论；四条线全部 not_started\"\n}\n",
+    "stdout_tail": "{\n \"schema\": \"dgtf.research_agenda.v0\",\n \"n\": 4,\n \"all_not_started\": true,\n \"bad\": [],\n \"ok\": true,\n \"note\": \"�ṹ��֤α �� ����ʵ֤���ۣ�������ȫ�� not_started\"\n}\n",
     "stderr_tail": ""
    }
   },
@@ -79,7 +79,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_traversal_plan.py",
     "rc": 0,
-    "stdout_tail": "PASS ascend 层序\nPASS descend 首 pass 是 1\nPASS descend 第二 pass 是 0\nPASS descend 引擎可执行\nPASS dialectic 固定 1→0→1\nPASS dialectic 终点 all\nPASS dialectic 引擎可执行\nPASS unknown policy 安全\nTOTAL 0 FAIL\n",
+    "stdout_tail": "PASS ascend ����\nPASS descend �� pass �� 1\nPASS descend �ڶ� pass �� 0\nPASS descend �����ִ��\nPASS dialectic �̶� 1��0��1\nPASS dialectic �յ� all\nPASS dialectic �����ִ��\nPASS unknown policy ��ȫ\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -88,7 +88,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_fullchain_audit.py",
     "rc": 0,
-    "stdout_tail": "out -> D:\\Meta-DGTF-道生三阶模型\\docs\\fullchain_latest.json\n{\n \"ok\": true,\n \"pack\": \"20261109_052802_B模式自检道是什么.packed.json\",\n \"stages\": [\n  {\n   \"stage\": \"find_pack\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"local_service\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"cloud_credential\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"engine_selection\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"app_sidecar\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"dgtf_trace\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"dao_semantic\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"research_agenda\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"sidecar_trace_contract\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"traversal_policies\",\n   \"ok\": true\n  }\n ]\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "out -> D:\\Meta-DGTF-��������ģ��\\docs\\fullchain_latest.json\n{\n \"ok\": true,\n \"pack\": \"20261111_172748_�ҹ�����ѧ��������ƶ�ɲ��ģ�����.packed.json\",\n \"stages\": [\n  {\n   \"stage\": \"find_pack\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"local_service\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"cloud_credential\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"engine_selection\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"app_sidecar\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"dgtf_trace\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"dao_semantic\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"research_agenda\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"sidecar_trace_contract\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"traversal_policies\",\n   \"ok\": true\n  }\n ]\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -97,7 +97,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_state_selector.py",
     "rc": 0,
-    "stdout_tail": "PASS 已知事实只选 1\nPASS 事实执行前提补 0\nPASS 冲突选 both\nPASS 冲突不凭空造 all\nPASS 决策选 all\nPASS 决策执行补 0/1/both\nPASS 边界保留 0\nPASS 本地辅助标记\nPASS 不是固定路线\nTOTAL 0 FAIL\n",
+    "stdout_tail": "PASS ��֪��ʵֻѡ 1\nPASS ��ʵִ��ǰ�Ჹ 0\nPASS ��ͻѡ both\nPASS ��ͻ��ƾ���� all\nPASS ����ѡ all\nPASS ����ִ�в� 0/1/both\nPASS �߽籣�� 0\nPASS ���ظ������\nPASS ���ǹ̶�·��\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -106,7 +106,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_dao_feedback.py",
     "rc": 0,
-    "stdout_tail": "PASS 三种信号齐全\nPASS collect_feedback 含 dao\nPASS dao 候选进入 EML\nPASS 只用已支持动作键\nPASS 有 residual 不报 premature\nTOTAL 0 FAIL\n",
+    "stdout_tail": "PASS �����ź���ȫ\nPASS collect_feedback �� dao\nPASS dao ��ѡ���� EML\nPASS ֻ����֧�ֶ�����\nPASS �� residual ���� premature\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -115,7 +115,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_dao_eml_ab.py",
     "rc": 0,
-    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"0\": 0,\n   \"1\": 0,\n   \"all\": 1,\n   \"both\": 1\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"both\": 1,\n   \"1\": 0,\n   \"0\": 0,\n   \"all\": 1\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"ȷ����ģ�⣻��ʵ������Ϊ A/B δ����C42 �� partial\"\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -124,7 +124,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_state_route_ab.py",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 20,\n \"skipped_layers_total\": 5,\n \"risk_rows\": 0,\n \"examples\": [\n  {\n   \"pack\": \"20261109_054803_V1生成链自检你好.packed.json\",\n   \"qtype\": \"fact\",\n   \"actual\": [\n    \"0\",\n    \"1\"\n   ],\n   \"selected\": [\n    \"1\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"20261109_052802_B模式自检道是什么.packed.json\",\n   \"qtype\": \"fact\",\n   \"actual\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"selected\": [\n    \"1\",\n    \"both\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\",\n    \"both\"\n   ],\n   \"skipped\": [\n    \"all\"\n   ],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"20261108_222556_如何理解创造与秩序的关系.packed.json\",\n   \"qtype\": \"decision\",\n   \"actual\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"selected\": [\n    \"all\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"20261108_222440_如何理解创造与秩序的关系.packed.json\",\n   \"qtype\": \"decision\",\n   \"actual\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"selected\": [\n    \"all\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"20261108_221734_如何理解创造与秩序的关系.packed.json\",\n   \"qtype\": \"decision\",\n   \"actual\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"selected\": [\n    \"all\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  }\n ]\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"n\": 20,\n \"skipped_layers_total\": 11,\n \"risk_rows\": 0,\n \"examples\": [\n  {\n   \"pack\": \"20261111_172748_�ҹ�����ѧ��������ƶ�ɲ��ģ�����.packed.json\",\n   \"qtype\": \"decision\",\n   \"actual\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"selected\": [\n    \"all\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"20261111_092852_��ȷ���SuperAgent��μ�.packed.json\",\n   \"qtype\": \"decision\",\n   \"actual\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"selected\": [\n    \"all\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"20261111_062906_�����Ŷ�����Argus����ѧϰģ����.packed.json\",\n   \"qtype\": \"fact\",\n   \"actual\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"selected\": [\n    \"1\",\n    \"both\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\",\n    \"both\"\n   ],\n   \"skipped\": [\n    \"all\"\n   ],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"20261111_002922_�й���ϣ���׸����Ͽ�����Ŀȡ����Щ�׶���.packed.json\",\n   \"qtype\": \"fact\",\n   \"actual\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"selected\": [\n    \"1\",\n    \"both\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\",\n    \"both\"\n   ],\n   \"skipped\": [\n    \"all\"\n   ],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"20261110_114247_ʲô����ҽ�ں�����һ�仰˵��.packed.json\",\n   \"qtype\": \"fact\",\n   \"actual\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"selected\": [\n    \"1\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\"\n   ],\n   \"skipped\": [\n    \"both\",\n    \"all\"\n   ],\n   \"risks\": []\n  }\n ]\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -133,7 +133,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_layer_state_machine.py",
     "rc": 0,
-    "stdout_tail": "PASS 无张力 both skip\nPASS 题面冲突 both run\nPASS 决策 all run\nPASS shadow 记录 skip\nPASS snapshot 有 trace\nTOTAL 0 FAIL\n",
+    "stdout_tail": "PASS ������ both skip\nPASS �����ͻ both run\nPASS ���� all run\nPASS shadow ��¼ skip\nPASS snapshot �� trace\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -142,7 +142,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_layer_state_machine_policy.py",
     "rc": 0,
-    "stdout_tail": "PASS ascend 入口保留\nPASS descend 入口保留\nPASS dialectic 固定 descend 入口\nPASS dialectic 固定 ascend 入口\nPASS snapshot 记录 entry_policy\nTOTAL 0 FAIL\n",
+    "stdout_tail": "PASS ascend ��ڱ���\nPASS descend ��ڱ���\nPASS dialectic �̶� descend ���\nPASS dialectic �̶� ascend ���\nPASS snapshot ��¼ entry_policy\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -151,7 +151,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_layer_scheduler_replay.py",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 20,\n \"entries\": 64,\n \"planned_skips\": 4,\n \"risk_rows\": 0,\n \"guard\": {},\n \"examples\": [\n  {\n   \"route\": [\n    \"0\",\n    \"1\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"20261109_054803_V1生成链自检你好.packed.json\"\n  },\n  {\n   \"route\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"both\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"all\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"20261109_052802_B模式自检道是什么.packed.json\"\n  },\n  {\n   \"route\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"both\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"all\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"20261108_222556_如何理解创造与秩序的关系.packed.json\"\n  },\n  {\n   \"route\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"both\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"all\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"20261108_222440_如何理解创造与秩序的关系.packed.json\"\n  }\n ]\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "skips\": 0,\n \"risk_rows\": 0,\n \"guard\": {},\n \"examples\": [\n  {\n   \"route\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"both\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"all\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"20261111_172748_�ҹ�����ѧ��������ƶ�ɲ��ģ�����.packed.json\"\n  },\n  {\n   \"route\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"both\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"all\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"20261111_092852_��ȷ���SuperAgent��μ�.packed.json\"\n  },\n  {\n   \"route\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"both\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"all\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"20261111_062906_�����Ŷ�����Argus����ѧϰģ����.packed.json\"\n  },\n  {\n   \"route\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"both\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"all\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"20261111_002922_�й���ϣ���׸����Ͽ�����Ŀȡ����Щ�׶���.packed.json\"\n  }\n ]\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -169,7 +169,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_layer_scheduler_enforce_loss.py",
     "rc": 0,
-    "stdout_tail": "{\n \"schema\": \"dgtf.layer_scheduler_enforce_loss.v0\",\n \"pack\": \"20261104_190523_水的沸点是多少.packed.json\",\n \"actual_route\": [\n  \"0\",\n  \"1\",\n  \"both\",\n  \"all\"\n ],\n \"planned_skips\": [\n  \"both\",\n  \"all\"\n ],\n \"sim_route\": [\n  \"0\",\n  \"1\"\n ],\n \"actual\": {\n  \"layers\": 4,\n  \"fidelity\": 1.0,\n  \"hard\": []\n },\n \"sim\": {\n  \"layers\": 2,\n  \"fidelity\": 1.0,\n  \"hard\": []\n },\n \"lost\": {\n  \"both_threads\": 2,\n  \"both_duels\": 3,\n  \"all_actions\": 0,\n  \"all_not_do\": 0,\n  \"all_residual\": 0,\n  \"all_decision\": true\n },\n \"note\": \"零成本结构损失；sim quality 不可测；不能据此判定 enforce 安全/不安全\"\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"schema\": \"dgtf.layer_scheduler_enforce_loss.v0\",\n \"pack\": \"20261104_190523_ˮ�ķе��Ƕ���.packed.json\",\n \"actual_route\": [\n  \"0\",\n  \"1\",\n  \"both\",\n  \"all\"\n ],\n \"planned_skips\": [\n  \"both\",\n  \"all\"\n ],\n \"sim_route\": [\n  \"0\",\n  \"1\"\n ],\n \"actual\": {\n  \"layers\": 4,\n  \"fidelity\": 1.0,\n  \"hard\": []\n },\n \"sim\": {\n  \"layers\": 2,\n  \"fidelity\": 1.0,\n  \"hard\": []\n },\n \"lost\": {\n  \"both_threads\": 2,\n  \"both_duels\": 3,\n  \"all_actions\": 0,\n  \"all_not_do\": 0,\n  \"all_residual\": 0,\n  \"all_decision\": true\n },\n \"note\": \"��ɱ��ṹ��ʧ��sim quality ���ɲ⣻���ܾݴ��ж� enforce ��ȫ/����ȫ\"\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -187,7 +187,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_layer_scheduler_guard.py",
     "rc": 0,
-    "stdout_tail": "PASS 首轮可计划 skip\nPASS finalize 学到 unsafe\nPASS guard 文件写入\nPASS 下一轮 guard 阻止 skip\nTOTAL 0 FAIL\n",
+    "stdout_tail": "PASS ���ֿɼƻ� skip\nPASS finalize ѧ�� unsafe\nPASS guard �ļ�д��\nPASS ��һ�� guard ��ֹ skip\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -196,7 +196,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_layer_scheduler_guard_replay.py",
     "rc": 0,
-    "stdout_tail": "{\n \"schema\": \"dgtf.layer_scheduler_guard_replay.v0\",\n \"pack\": \"20261104_190523_水的沸点是多少.packed.json\",\n \"before\": {\n  \"planned_skips\": [\n   \"both\"\n  ],\n  \"learned\": {\n   \"both\": [\n    \"threads=2\",\n    \"duel_suspensions=3\",\n    \"candidates=15\",\n    \"amps=1\"\n   ]\n  }\n },\n \"after\": {\n  \"planned_skips\": [],\n  \"guard\": {\n   \"fact:both\": \"threads=2,duel_suspensions=3,candidates=15,amps=1\"\n  }\n },\n \"learned_n\": 1,\n \"note\": \"relaxed 是实验开关，不是生产默认\"\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"schema\": \"dgtf.layer_scheduler_guard_replay.v0\",\n \"pack\": \"20261104_190523_ˮ�ķе��Ƕ���.packed.json\",\n \"before\": {\n  \"planned_skips\": [\n   \"both\"\n  ],\n  \"learned\": {\n   \"both\": [\n    \"threads=2\",\n    \"duel_suspensions=3\",\n    \"candidates=15\",\n    \"amps=1\"\n   ]\n  }\n },\n \"after\": {\n  \"planned_skips\": [],\n  \"guard\": {\n   \"fact:both\": \"threads=2,duel_suspensions=3,candidates=15,amps=1\"\n  }\n },\n \"learned_n\": 1,\n \"note\": \"relaxed ��ʵ�鿪�أ���������Ĭ��\"\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -205,7 +205,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_layer_scheduler_guard_survey.py",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 21,\n \"planned_skips_total\": 4,\n \"learned_total\": 2,\n \"guard_n\": 2,\n \"guard\": {\n  \"fact:all\": \"candidates=1,decision\",\n  \"fact:both\": \"threads=2,duel_suspensions=3,candidates=15,amps=1\"\n }\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"n\": 21,\n \"planned_skips_total\": 1,\n \"learned_total\": 1,\n \"guard_n\": 1,\n \"guard\": {\n  \"fact:both\": \"threads=2,duel_suspensions=3,candidates=15,amps=1\"\n }\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -214,7 +214,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_state_signals.py",
     "rc": 0,
-    "stdout_tail": "semantic {\"qtype\": \"fact\", \"zero\": {\"answer_ready\": false, \"kind\": \"no_answer\", \"reason\": \"答案未针对本题（答案为空）\"}, \"tension\": {\"threads\": 2, \"duels\": 3, \"amps0\": 0, \"semantic\": true, \"kind\": \"semantic_tension\"}, \"decision\": {\"decision\": true, \"actions\": 0, \"residual\": 0, \"all_entered\": true}, \"need_both\": true, \"need_all\": true}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "semantic {\"qtype\": \"fact\", \"zero\": {\"answer_ready\": false, \"kind\": \"no_answer\", \"reason\": \"��δ��Ա��⣨��Ϊ�գ�\"}, \"tension\": {\"threads\": 2, \"duels\": 3, \"amps0\": 0, \"semantic\": true, \"kind\": \"semantic_tension\"}, \"decision\": {\"decision\": true, \"actions\": 0, \"residual\": 0, \"all_entered\": true}, \"need_both\": true, \"need_all\": true}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -223,7 +223,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_layer_scheduler_add.py",
     "rc": 0,
-    "stdout_tail": "PASS 张力后增加 both\nPASS add 写入 trace\nPASS 决策后增加 all\nPASS 无需求不增加\nTOTAL 0 FAIL\n",
+    "stdout_tail": "PASS ���������� both\nPASS add д�� trace\nPASS ���ߺ����� all\nPASS ����������\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -232,7 +232,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_layer_scheduler_add_audit.py",
     "rc": 0,
-    "stdout_tail": "{\n \"schema\": \"dgtf.layer_scheduler_add_audit.v0\",\n \"question\": \"请综合给出最终决策\",\n \"checks\": {\n  \"add_order\": [\n   \"both\",\n   \"all\"\n  ],\n  \"final_route\": [\n   \"0\",\n   \"1\",\n   \"both\",\n   \"all\"\n  ],\n  \"ran\": [\n   \"0\",\n   \"1\",\n   \"both\",\n   \"all\"\n  ],\n  \"both_after_0_1\": true,\n  \"all_after_both\": true,\n  \"no_duplicate\": true,\n  \"rounds_default\": 1\n },\n \"token_cost_note\": \"add 层会额外消耗 tokens；本审计只验依赖/顺序，不估成本\",\n \"note\": \"enforce 模拟；未真实跑引擎\"\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"schema\": \"dgtf.layer_scheduler_add_audit.v0\",\n \"question\": \"���ۺϸ������վ���\",\n \"checks\": {\n  \"add_order\": [\n   \"both\",\n   \"all\"\n  ],\n  \"final_route\": [\n   \"0\",\n   \"1\",\n   \"both\",\n   \"all\"\n  ],\n  \"ran\": [\n   \"0\",\n   \"1\",\n   \"both\",\n   \"all\"\n  ],\n  \"both_after_0_1\": true,\n  \"all_after_both\": true,\n  \"no_duplicate\": true,\n  \"rounds_default\": 1\n },\n \"token_cost_note\": \"add ���������� tokens�������ֻ������/˳�򣬲����ɱ�\",\n \"note\": \"enforce ģ�⣻δ��ʵ������\"\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -250,7 +250,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_traversal_goal.py",
     "rc": 0,
-    "stdout_tail": "PASS descend 1→0\nPASS ascend 0→1\nPASS dialectic →all\nPASS 四层独立保真\nPASS ascend 到 1 才停\nPASS ascend 到达 1 可停\nPASS descend 到达 0 可停\nPASS dialectic 到达 all 可停\nTOTAL 0 FAIL\n",
+    "stdout_tail": "PASS descend 1��0\nPASS ascend 0��1\nPASS dialectic ��all\nPASS �Ĳ��������\nPASS ascend �� 1 ��ͣ\nPASS ascend ���� 1 ��ͣ\nPASS descend ���� 0 ��ͣ\nPASS dialectic ���� all ��ͣ\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -259,7 +259,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_traversal_start_order.py",
     "rc": 0,
-    "stdout_tail": "PASS ascend 固定 0→1\nPASS descend 固定 1→0\nPASS dialectic descend 入口\nPASS dialectic descend policies\nPASS dialectic ascend 入口\nPASS dialectic ascend policies\nPASS descend 无 1 也补 1→0\nTOTAL 0 FAIL\n",
+    "stdout_tail": "PASS ascend �̶� 0��1\nPASS descend �̶� 1��0\nPASS dialectic descend ���\nPASS dialectic descend policies\nPASS dialectic ascend ���\nPASS dialectic ascend policies\nPASS descend �� 1 Ҳ�� 1��0\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -268,7 +268,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_traversal_start_audit.py",
     "rc": 0,
-    "stdout_tail": "{\n \"schema\": \"dgtf.traversal_start_audit.v0\",\n \"n\": 4,\n \"rows\": [\n  {\n   \"policy\": \"ascend\",\n   \"entry\": \"ascend\",\n   \"start\": \"0\",\n   \"end\": \"1\",\n   \"order\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"risks\": [],\n   \"dependencies_ok\": true\n  },\n  {\n   \"policy\": \"descend\",\n   \"entry\": \"ascend\",\n   \"start\": \"1\",\n   \"end\": \"0\",\n   \"order\": [\n    \"1\",\n    \"0\",\n    \"both\",\n    \"all\"\n   ],\n   \"risks\": [],\n   \"dependencies_ok\": true\n  },\n  {\n   \"policy\": \"dialectic\",\n   \"entry\": \"ascend\",\n   \"start\": \"0\",\n   \"end\": \"all\",\n   \"order\": [\n    \"0\",\n    \"1\",\n    \"0\",\n    \"both\",\n    \"all\"\n   ],\n   \"risks\": [],\n   \"dependencies_ok\": true\n  },\n  {\n   \"policy\": \"dialectic\",\n   \"entry\": \"descend\",\n   \"start\": \"1\",\n   \"end\": \"all\",\n   \"order\": [\n    \"1\",\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"risks\": [],\n   \"dependencies_ok\": true\n  }\n ],\n \"ok\": true,\n \"note\": \"只审起点/层依赖；不保证 1 先跑不依赖 0 的具体引擎实现\"\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"schema\": \"dgtf.traversal_start_audit.v0\",\n \"n\": 4,\n \"rows\": [\n  {\n   \"policy\": \"ascend\",\n   \"entry\": \"ascend\",\n   \"start\": \"0\",\n   \"end\": \"1\",\n   \"order\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"risks\": [],\n   \"dependencies_ok\": true\n  },\n  {\n   \"policy\": \"descend\",\n   \"entry\": \"ascend\",\n   \"start\": \"1\",\n   \"end\": \"0\",\n   \"order\": [\n    \"1\",\n    \"0\",\n    \"both\",\n    \"all\"\n   ],\n   \"risks\": [],\n   \"dependencies_ok\": true\n  },\n  {\n   \"policy\": \"dialectic\",\n   \"entry\": \"ascend\",\n   \"start\": \"0\",\n   \"end\": \"all\",\n   \"order\": [\n    \"0\",\n    \"1\",\n    \"0\",\n    \"both\",\n    \"all\"\n   ],\n   \"risks\": [],\n   \"dependencies_ok\": true\n  },\n  {\n   \"policy\": \"dialectic\",\n   \"entry\": \"descend\",\n   \"start\": \"1\",\n   \"end\": \"all\",\n   \"order\": [\n    \"1\",\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"risks\": [],\n   \"dependencies_ok\": true\n  }\n ],\n \"ok\": true,\n \"note\": \"ֻ�����/������������֤ 1 ���ܲ����� 0 �ľ�������ʵ��\"\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -277,7 +277,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_traversal_policy_jump.py",
     "rc": 0,
-    "stdout_tail": "PASS jump 记录 from/to\nPASS policy_path 累积\nPASS 终点仍按入口 descend=0\nPASS jump trace 存在\nTOTAL 0 FAIL\n",
+    "stdout_tail": "PASS jump ��¼ from/to\nPASS policy_path �ۻ�\nPASS �յ��԰���� descend=0\nPASS jump trace ����\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -295,7 +295,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_traversal_auto_jump.py",
     "rc": 0,
-    "stdout_tail": "PASS dialectic 1 后跳 descend\nPASS dialectic 0 后跳 ascend\nPASS 跳转写入 path\nPASS ascend 不自动跳\nTOTAL 0 FAIL\n",
+    "stdout_tail": "PASS dialectic 1 ���� descend\nPASS dialectic 0 ���� ascend\nPASS ��תд�� path\nPASS ascend ���Զ���\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -340,7 +340,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_traversal_layer_fidelity.py",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 7,\n \"ok\": true,\n \"rows\": [\n  {\n   \"pack\": \"20261104_190244_水的沸点是多少.packed.json\",\n   \"route\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"independent_ok\": true,\n   \"global_fidelity\": 1.0\n  },\n  {\n   \"pack\": \"20261104_190523_水的沸点是多少.packed.json\",\n   \"route\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"independent_ok\": true,\n   \"global_fidelity\": 1.0\n  },\n  {\n   \"pack\": \"20261104_200302_请综合给出最终决策.packed.json\",\n   \"route\": [\n    \"0\",\n    \"1\"\n   ],\n   \"independent_ok\": true,\n   \"global_fidelity\": 1.0\n  },\n  {\n   \"pack\": \"20261104_200926_现有框架应继续默认优先吗.packed.json\",\n   \"route\": [\n    \"0\",\n    \"1\"\n   ],\n   \"independent_ok\": true,\n   \"global_fidelity\": 1.0\n  },\n  {\n   \"pack\": \"20261104_201423_请从零解释什么是涌现.packed.json\",\n   \"route\": [\n    \"0\",\n    \"1\"\n   ],\n   \"independent_ok\": true,\n   \"global_fidelity\": 1.0\n  },\n  {\n   \"pack\": \"20261104_201928_如何理解创造与秩序的关系.packed.json\",\n   \"route\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"independent_ok\": false,\n   \"global_fidelity\": 1.0\n  },\n  {\n   \"pack\": \"20261104_202650_如何理解创造与秩序的关系.packed.json\",\n   \"route\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"independent_ok\": true,\n   \"global_fidelity\": 1.0\n  }\n ]\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"n\": 7,\n \"ok\": true,\n \"rows\": [\n  {\n   \"pack\": \"20261104_190244_ˮ�ķе��Ƕ���.packed.json\",\n   \"route\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"independent_ok\": true,\n   \"global_fidelity\": 1.0\n  },\n  {\n   \"pack\": \"20261104_190523_ˮ�ķе��Ƕ���.packed.json\",\n   \"route\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"independent_ok\": true,\n   \"global_fidelity\": 1.0\n  },\n  {\n   \"pack\": \"20261104_200302_���ۺϸ������վ���.packed.json\",\n   \"route\": [\n    \"0\",\n    \"1\"\n   ],\n   \"independent_ok\": true,\n   \"global_fidelity\": 1.0\n  },\n  {\n   \"pack\": \"20261104_200926_���п��Ӧ����Ĭ��������.packed.json\",\n   \"route\": [\n    \"0\",\n    \"1\"\n   ],\n   \"independent_ok\": true,\n   \"global_fidelity\": 1.0\n  },\n  {\n   \"pack\": \"20261104_201423_��������ʲô��ӿ��.packed.json\",\n   \"route\": [\n    \"0\",\n    \"1\"\n   ],\n   \"independent_ok\": true,\n   \"global_fidelity\": 1.0\n  },\n  {\n   \"pack\": \"20261104_201928_������ⴴ��������Ĺ�ϵ.packed.json\",\n   \"route\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"independent_ok\": false,\n   \"global_fidelity\": 1.0\n  },\n  {\n   \"pack\": \"20261104_202650_������ⴴ��������Ĺ�ϵ.packed.json\",\n   \"route\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"independent_ok\": true,\n   \"global_fidelity\": 1.0\n  }\n ]\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -367,7 +367,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_traversal_policy_ab.py",
     "rc": 0,
-    "stdout_tail": "hema\": \"dgtf.traversal_policy_ab.v0\",\n \"n\": 3,\n \"rows\": [\n  {\n   \"policy\": \"descend\",\n   \"question\": \"现有框架应继续默认优先吗？\",\n   \"goal\": {\n    \"policy\": \"descend\",\n    \"start\": \"1\",\n    \"end\": \"0\",\n    \"started\": true,\n    \"reached_end\": true,\n    \"traversed\": [\n     \"1\",\n     \"0\"\n    ],\n    \"can_stop\": true\n   },\n   \"views\": [\n    \"1\",\n    \"0\"\n   ],\n   \"tokens\": 69906,\n   \"calls\": 56,\n   \"zero\": [\n    \"unclassified_zero\"\n   ],\n   \"tension_kept\": 0,\n   \"integration\": \"closure_candidate\",\n   \"generativity\": {\n    \"new_probes\": 1,\n    \"new_threads\": 0,\n    \"meta_notes\": 3,\n    \"events_total\": 4,\n    \"note\": \"只记生成事件数量，不声称“创造性分数”\"\n   },\n   \"falsifiability\": false\n  },\n  {\n   \"policy\": \"ascend\",\n   \"question\": \"请从零解释什么是涌现\",\n   \"goal\": {\n    \"policy\": \"ascend\",\n    \"start\": \"0\",\n    \"end\": \"1\",\n    \"started\": true,\n    \"reached_end\": true,\n    \"traversed\": [\n     \"0\",\n     \"1\"\n    ],\n    \"can_stop\": true\n   },\n   \"views\": [\n    \"0\",\n    \"1\"\n   ],\n   \"tokens\": 80566,\n   \"calls\": 60,\n   \"zero\": [\n    \"unclassified_zero\"\n   ],\n   \"tension_kept\": 0,\n   \"integration\": \"closure_candidate\",\n   \"generativity\": {\n    \"new_probes\": 5,\n    \"new_threads\": 0,\n    \"meta_notes\": 0,\n    \"events_total\": 5,\n    \"note\": \"只记生成事件数量，不声称“创造性分数”\"\n   },\n   \"falsifiability\": false\n  },\n  {\n   \"policy\": \"dialectic\",\n   \"question\": \"如何理解创造与秩序的关系？\",\n   \"goal\": {\n    \"policy\": \"dialectic\",\n    \"start\": \"descend|ascend\",\n    \"end\": \"all\",\n    \"started\": true,\n    \"reached_end\": true,\n    \"traversed\": [\n     \"0\",\n     \"1\",\n     \"both\",\n     \"all\"\n    ],\n    \"can_stop\": true\n   },\n   \"views\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"tokens\": 216906,\n   \"calls\": 152,\n   \"zero\": [\n    \"unclassified_zero\"\n   ],\n   \"tension_kept\": 0,\n   \"integration\": \"reconstruction\",\n   \"generativity\": {\n    \"new_probes\": 5,\n    \"new_threads\": 2,\n    \"meta_notes\": 4,\n    \"events_total\": 11,\n    \"note\": \"只记生成事件数量，不声称“创造性分数”\"\n   },\n   \"falsifiability\": true\n  }\n ],\n \"note\": \"不同问题上的过程读数对比；不是同题质量 A/B，不能证明优劣\"\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "d\",\n   \"question\": \"���п��Ӧ����Ĭ��������\",\n   \"goal\": {\n    \"policy\": \"descend\",\n    \"start\": \"1\",\n    \"end\": \"0\",\n    \"started\": true,\n    \"reached_end\": true,\n    \"traversed\": [\n     \"1\",\n     \"0\"\n    ],\n    \"can_stop\": true\n   },\n   \"views\": [\n    \"1\",\n    \"0\"\n   ],\n   \"tokens\": 69906,\n   \"calls\": 56,\n   \"zero\": [\n    \"unclassified_zero\"\n   ],\n   \"tension_kept\": 0,\n   \"integration\": \"closure_candidate\",\n   \"generativity\": {\n    \"new_probes\": 1,\n    \"new_threads\": 0,\n    \"meta_notes\": 3,\n    \"events_total\": 4,\n    \"note\": \"ֻ�������¼������������ơ������Է�����\"\n   },\n   \"falsifiability\": false\n  },\n  {\n   \"policy\": \"ascend\",\n   \"question\": \"��������ʲô��ӿ��\",\n   \"goal\": {\n    \"policy\": \"ascend\",\n    \"start\": \"0\",\n    \"end\": \"1\",\n    \"started\": true,\n    \"reached_end\": true,\n    \"traversed\": [\n     \"0\",\n     \"1\"\n    ],\n    \"can_stop\": true\n   },\n   \"views\": [\n    \"0\",\n    \"1\"\n   ],\n   \"tokens\": 80566,\n   \"calls\": 60,\n   \"zero\": [\n    \"unclassified_zero\"\n   ],\n   \"tension_kept\": 0,\n   \"integration\": \"closure_candidate\",\n   \"generativity\": {\n    \"new_probes\": 5,\n    \"new_threads\": 0,\n    \"meta_notes\": 0,\n    \"events_total\": 5,\n    \"note\": \"ֻ�������¼������������ơ������Է�����\"\n   },\n   \"falsifiability\": false\n  },\n  {\n   \"policy\": \"dialectic\",\n   \"question\": \"������ⴴ��������Ĺ�ϵ��\",\n   \"goal\": {\n    \"policy\": \"dialectic\",\n    \"start\": \"descend|ascend\",\n    \"end\": \"all\",\n    \"started\": true,\n    \"reached_end\": true,\n    \"traversed\": [\n     \"0\",\n     \"1\",\n     \"both\",\n     \"all\"\n    ],\n    \"can_stop\": true\n   },\n   \"views\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"tokens\": 216906,\n   \"calls\": 152,\n   \"zero\": [\n    \"unclassified_zero\"\n   ],\n   \"tension_kept\": 0,\n   \"integration\": \"reconstruction\",\n   \"generativity\": {\n    \"new_probes\": 5,\n    \"new_threads\": 2,\n    \"meta_notes\": 4,\n    \"events_total\": 11,\n    \"note\": \"ֻ�������¼������������ơ������Է�����\"\n   },\n   \"falsifiability\": true\n  }\n ],\n \"note\": \"��ͬ�����ϵĹ��̶����Աȣ�����ͬ������ A/B������֤������\"\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -376,7 +376,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_zero_categories.py",
     "rc": 0,
-    "stdout_tail": "TOTAL 0 FAIL {'answer_ready': False, 'kind': 'no_answer', 'reason': '答案未针对本题（答案为空）'}\n",
+    "stdout_tail": "TOTAL 0 FAIL {'answer_ready': False, 'kind': 'no_answer', 'reason': '��δ��Ա��⣨��Ϊ�գ�'}\n",
     "stderr_tail": ""
    }
   },
@@ -385,7 +385,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_traversal_policy_same_question_ab.py",
     "rc": 0,
-    "stdout_tail": "{\n \"schema\": \"dgtf.traversal_policy_same_question_ab.v0\",\n \"question\": \"如何理解创造与秩序的关系？\",\n \"n\": 3,\n \"rows\": [\n  {\n   \"policy\": \"descend\",\n   \"pack\": \"20261104_204210_如何理解创造与秩序的关系.packed.json\",\n   \"tokens\": 81002,\n   \"calls\": 61,\n   \"views\": [\n    \"1\",\n    \"0\"\n   ],\n   \"goal\": {\n    \"policy\": \"descend\",\n    \"start\": \"1\",\n    \"end\": \"0\",\n    \"started\": true,\n    \"reached_end\": true,\n    \"traversed\": [\n     \"1\",\n     \"0\"\n    ],\n    \"can_stop\": true\n   },\n   \"answer_ready\": false,\n   \"answer_quality\": \"unverified\",\n   \"integration\": \"closure_candidate\",\n   \"generativity\": 6,\n   \"falsifiability\": false\n  },\n  {\n   \"policy\": \"ascend\",\n   \"pack\": \"20261104_204241_如何理解创造与秩序的关系.packed.json\",\n   \"tokens\": 86830,\n   \"calls\": 70,\n   \"views\": [\n    \"0\",\n    \"1\"\n   ],\n   \"goal\": {\n    \"policy\": \"ascend\",\n    \"start\": \"0\",\n    \"end\": \"1\",\n    \"started\": true,\n    \"reached_end\": true,\n    \"traversed\": [\n     \"0\",\n     \"1\"\n    ],\n    \"can_stop\": true\n   },\n   \"answer_ready\": false,\n   \"answer_quality\": \"unverified\",\n   \"integration\": \"closure_candidate\",\n   \"generativity\": 7,\n   \"falsifiability\": false\n  },\n  {\n   \"policy\": \"dialectic\",\n   \"pack\": \"20261104_202650_如何理解创造与秩序的关系.packed.json\",\n   \"tokens\": 216906,\n   \"calls\": 152,\n   \"views\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"goal\": {\n    \"policy\": \"dialectic\",\n    \"start\": \"descend|ascend\",\n    \"end\": \"all\",\n    \"started\": true,\n    \"reached_end\": true,\n    \"traversed\": [\n     \"0\",\n     \"1\",\n     \"both\",\n     \"all\"\n    ],\n    \"can_stop\": true\n   },\n   \"answer_ready\": false,\n   \"answer_quality\": \"unverified\",\n   \"integration\": \"reconstruction\",\n   \"generativity\": 11,\n   \"falsifiability\": true\n  }\n ],\n \"quality_comparable\": false,\n \"note\": \"同题真实跑；若全 unverified，则质量不可比较，只能比过程/成本\"\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"schema\": \"dgtf.traversal_policy_same_question_ab.v0\",\n \"question\": \"������ⴴ��������Ĺ�ϵ��\",\n \"n\": 3,\n \"rows\": [\n  {\n   \"policy\": \"descend\",\n   \"pack\": \"20261104_204210_������ⴴ��������Ĺ�ϵ.packed.json\",\n   \"tokens\": 81002,\n   \"calls\": 61,\n   \"views\": [\n    \"1\",\n    \"0\"\n   ],\n   \"goal\": {\n    \"policy\": \"descend\",\n    \"start\": \"1\",\n    \"end\": \"0\",\n    \"started\": true,\n    \"reached_end\": true,\n    \"traversed\": [\n     \"1\",\n     \"0\"\n    ],\n    \"can_stop\": true\n   },\n   \"answer_ready\": false,\n   \"answer_quality\": \"unverified\",\n   \"integration\": \"closure_candidate\",\n   \"generativity\": 6,\n   \"falsifiability\": false\n  },\n  {\n   \"policy\": \"ascend\",\n   \"pack\": \"20261104_204241_������ⴴ��������Ĺ�ϵ.packed.json\",\n   \"tokens\": 86830,\n   \"calls\": 70,\n   \"views\": [\n    \"0\",\n    \"1\"\n   ],\n   \"goal\": {\n    \"policy\": \"ascend\",\n    \"start\": \"0\",\n    \"end\": \"1\",\n    \"started\": true,\n    \"reached_end\": true,\n    \"traversed\": [\n     \"0\",\n     \"1\"\n    ],\n    \"can_stop\": true\n   },\n   \"answer_ready\": false,\n   \"answer_quality\": \"unverified\",\n   \"integration\": \"closure_candidate\",\n   \"generativity\": 7,\n   \"falsifiability\": false\n  },\n  {\n   \"policy\": \"dialectic\",\n   \"pack\": \"20261104_202650_������ⴴ��������Ĺ�ϵ.packed.json\",\n   \"tokens\": 216906,\n   \"calls\": 152,\n   \"views\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"goal\": {\n    \"policy\": \"dialectic\",\n    \"start\": \"descend|ascend\",\n    \"end\": \"all\",\n    \"started\": true,\n    \"reached_end\": true,\n    \"traversed\": [\n     \"0\",\n     \"1\",\n     \"both\",\n     \"all\"\n    ],\n    \"can_stop\": true\n   },\n   \"answer_ready\": false,\n   \"answer_quality\": \"unverified\",\n   \"integration\": \"reconstruction\",\n   \"generativity\": 11,\n   \"falsifiability\": true\n  }\n ],\n \"quality_comparable\": false,\n \"note\": \"ͬ����ʵ�ܣ���ȫ unverified�����������ɱȽϣ�ֻ�ܱȹ���/�ɱ�\"\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -394,7 +394,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_ontology_cost.py",
     "rc": 0,
-    "stdout_tail": "TOTAL 0 FAIL {'tokens': 216906, 'calls': 152, 'layers': 4, 'tokens_per_layer': 54226.5, 'calls_per_layer': 38.0, 'note': '成本读数，不是质量'}\n",
+    "stdout_tail": "TOTAL 0 FAIL {'tokens': 216906, 'calls': 152, 'layers': 4, 'tokens_per_layer': 54226.5, 'calls_per_layer': 38.0, 'note': '�ɱ���������������'}\n",
     "stderr_tail": ""
    }
   },
@@ -448,7 +448,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_traversal_route_saving_ab.py",
     "rc": 0,
-    "stdout_tail": "{\n \"schema\": \"dgtf.traversal_route_saving_ab.v0\",\n \"question\": \"如何理解创造与秩序的关系？\",\n \"suggested_policy\": \"ascend\",\n \"suggested_tokens\": 86830,\n \"full_policy\": \"dialectic\",\n \"full_tokens\": 216906,\n \"token_saving_ratio\": 0.6,\n \"quality_comparable\": false,\n \"process_diff\": {\n  \"integration\": [\n   \"closure_candidate\",\n   \"reconstruction\"\n  ],\n  \"generativity\": [\n   7,\n   11\n  ],\n  \"falsifiability\": [\n   false,\n   true\n  ]\n },\n \"verdict\": \"省成本成立；质量不降未证；过程读数不同\",\n \"note\": \"同题本地真跑；不是质量分\"\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"schema\": \"dgtf.traversal_route_saving_ab.v0\",\n \"question\": \"������ⴴ��������Ĺ�ϵ��\",\n \"suggested_policy\": \"ascend\",\n \"suggested_tokens\": 86830,\n \"full_policy\": \"dialectic\",\n \"full_tokens\": 216906,\n \"token_saving_ratio\": 0.6,\n \"quality_comparable\": false,\n \"process_diff\": {\n  \"integration\": [\n   \"closure_candidate\",\n   \"reconstruction\"\n  ],\n  \"generativity\": [\n   7,\n   11\n  ],\n  \"falsifiability\": [\n   false,\n   true\n  ]\n },\n \"verdict\": \"ʡ�ɱ���������������δ֤�����̶�����ͬ\",\n \"note\": \"ͬ�Ȿ�����ܣ�����������\"\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -457,7 +457,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_traversal_contract_audit.py",
     "rc": 0,
-    "stdout_tail": "{\n \"schema\": \"dgtf.traversal_contract_audit.v0\",\n \"n\": 4,\n \"ok\": true,\n \"rows\": [\n  {\n   \"policy\": \"descend\",\n   \"file\": \"layer_scheduler_descend_real_20261104.json\",\n   \"checks\": {\n    \"start\": true,\n    \"end\": true,\n    \"reached\": true,\n    \"end_in_views\": true\n   },\n   \"legacy\": false,\n   \"legacy_why\": \"\",\n   \"ok\": true\n  },\n  {\n   \"policy\": \"ascend\",\n   \"file\": \"layer_scheduler_ascend_real_20261104.json\",\n   \"checks\": {\n    \"start\": true,\n    \"end\": true,\n    \"reached\": true,\n    \"end_in_views\": true\n   },\n   \"legacy\": false,\n   \"legacy_why\": \"\",\n   \"ok\": true\n  },\n  {\n   \"policy\": \"dialectic\",\n   \"file\": \"layer_scheduler_dialectic_real_20261104.json\",\n   \"checks\": {\n    \"start\": true,\n    \"end\": true,\n    \"reached\": true,\n    \"end_in_views\": true\n   },\n   \"legacy\": true,\n   \"legacy_why\": \"旧定义 ascend 入口；新定义固定 descend，待新真跑\",\n   \"ok\": true\n  },\n  {\n   \"policy\": \"descend\",\n   \"file\": \"layer_scheduler_auto_enforce_real_20261104.json\",\n   \"checks\": {\n    \"start\": true,\n    \"end\": true,\n    \"reached\": true,\n    \"end_in_views\": true\n   },\n   \"legacy\": false,\n   \"legacy_why\": \"\",\n   \"ok\": true\n  }\n ],\n \"note\": \"只审计已记录证据，不重新跑\"\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"schema\": \"dgtf.traversal_contract_audit.v0\",\n \"n\": 4,\n \"ok\": true,\n \"rows\": [\n  {\n   \"policy\": \"descend\",\n   \"file\": \"layer_scheduler_descend_real_20261104.json\",\n   \"checks\": {\n    \"start\": true,\n    \"end\": true,\n    \"reached\": true,\n    \"end_in_views\": true\n   },\n   \"legacy\": false,\n   \"legacy_why\": \"\",\n   \"ok\": true\n  },\n  {\n   \"policy\": \"ascend\",\n   \"file\": \"layer_scheduler_ascend_real_20261104.json\",\n   \"checks\": {\n    \"start\": true,\n    \"end\": true,\n    \"reached\": true,\n    \"end_in_views\": true\n   },\n   \"legacy\": false,\n   \"legacy_why\": \"\",\n   \"ok\": true\n  },\n  {\n   \"policy\": \"dialectic\",\n   \"file\": \"layer_scheduler_dialectic_real_20261104.json\",\n   \"checks\": {\n    \"start\": true,\n    \"end\": true,\n    \"reached\": true,\n    \"end_in_views\": true\n   },\n   \"legacy\": true,\n   \"legacy_why\": \"�ɶ��� ascend ��ڣ��¶���̶� descend����������\",\n   \"ok\": true\n  },\n  {\n   \"policy\": \"descend\",\n   \"file\": \"layer_scheduler_auto_enforce_real_20261104.json\",\n   \"checks\": {\n    \"start\": true,\n    \"end\": true,\n    \"reached\": true,\n    \"end_in_views\": true\n   },\n   \"legacy\": false,\n   \"legacy_why\": \"\",\n   \"ok\": true\n  }\n ],\n \"note\": \"ֻ����Ѽ�¼֤�ݣ���������\"\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -475,7 +475,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_answer_integrity_audit.py",
     "rc": 0,
-    "stdout_tail": "{\n \"schema\": \"dgtf.answer_integrity_audit.v0\",\n \"n\": 3,\n \"rows\": [\n  {\n   \"id\": \"A\",\n   \"file\": \"A.md\",\n   \"chars\": 16138,\n   \"template_markers\": [\n    \"===WEB-NEED===\",\n    \"显化说明\",\n    \"模板\",\n    \"python\"\n   ],\n   \"contradictions\": [\n    {\n     \"claim\": \"clean=True\",\n     \"conflict_pat\": \"closure_gap|有缺口|缺口\\\\s*[1-9]|遗留\\\\s*[1-9]\",\n     \"seen\": true\n    }\n   ],\n   \"clean\": false\n  },\n  {\n   \"id\": \"B\",\n   \"file\": \"B.md\",\n   \"chars\": 13997,\n   \"template_markers\": [\n    \"显化说明\",\n    \"模板\"\n   ],\n   \"contradictions\": [\n    {\n     \"claim\": \"clean=True\",\n     \"conflict_pat\": \"closure_gap|有缺口|缺口\\\\s*[1-9]|遗留\\\\s*[1-9]\",\n     \"seen\": true\n    }\n   ],\n   \"clean\": false\n  },\n  {\n   \"id\": \"C\",\n   \"file\": \"C.md\",\n   \"chars\": 22787,\n   \"template_markers\": [\n    \"===WEB-NEED===\",\n    \"显化说明\",\n    \"模板\"\n   ],\n   \"contradictions\": [\n    {\n     \"claim\": \"clean=True\",\n     \"conflict_pat\": \"closure_gap|有缺口|缺口\\\\s*[1-9]|遗留\\\\s*[1-9]\",\n     \"seen\": true\n    },\n    {\n     \"claim\": \"达标层 4/4\",\n     \"conflict_pat\": \"有缺口|缺口\\\\s*[1-9]|gaps?\\\\s*[1-9]\",\n     \"seen\": true\n    }\n   ],\n   \"clean\": false\n  }\n ],\n \"clean_n\": 0,\n \"note\": \"启发式审计；不是语义评审\"\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"schema\": \"dgtf.answer_integrity_audit.v0\",\n \"n\": 3,\n \"rows\": [\n  {\n   \"id\": \"A\",\n   \"file\": \"A.md\",\n   \"chars\": 16138,\n   \"template_markers\": [\n    \"===WEB-NEED===\",\n    \"�Ի�˵��\",\n    \"ģ��\",\n    \"python\"\n   ],\n   \"contradictions\": [\n    {\n     \"claim\": \"clean=True\",\n     \"conflict_pat\": \"closure_gap|��ȱ��|ȱ��\\\\s*[1-9]|����\\\\s*[1-9]\",\n     \"seen\": true\n    }\n   ],\n   \"clean\": false\n  },\n  {\n   \"id\": \"B\",\n   \"file\": \"B.md\",\n   \"chars\": 13997,\n   \"template_markers\": [\n    \"�Ի�˵��\",\n    \"ģ��\"\n   ],\n   \"contradictions\": [\n    {\n     \"claim\": \"clean=True\",\n     \"conflict_pat\": \"closure_gap|��ȱ��|ȱ��\\\\s*[1-9]|����\\\\s*[1-9]\",\n     \"seen\": true\n    }\n   ],\n   \"clean\": false\n  },\n  {\n   \"id\": \"C\",\n   \"file\": \"C.md\",\n   \"chars\": 22787,\n   \"template_markers\": [\n    \"===WEB-NEED===\",\n    \"�Ի�˵��\",\n    \"ģ��\"\n   ],\n   \"contradictions\": [\n    {\n     \"claim\": \"clean=True\",\n     \"conflict_pat\": \"closure_gap|��ȱ��|ȱ��\\\\s*[1-9]|����\\\\s*[1-9]\",\n     \"seen\": true\n    },\n    {\n     \"claim\": \"���� 4/4\",\n     \"conflict_pat\": \"��ȱ��|ȱ��\\\\s*[1-9]|gaps?\\\\s*[1-9]\",\n     \"seen\": true\n    }\n   ],\n   \"clean\": false\n  }\n ],\n \"clean_n\": 0,\n \"note\": \"����ʽ��ƣ�������������\"\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -484,7 +484,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_answer_hygiene.py",
     "rc": 0,
-    "stdout_tail": "TOTAL 0 FAIL {'markers': ['===WEB-NEED==='], 'danger_claims': [], 'contradictions': [], 'self_defeat': [], 'clean': False, 'chars': 62143, 'schema': 'dgtf.answer_hygiene.v0', 'note': '只检测，不自动改答案语义'}\n",
+    "stdout_tail": "TOTAL 0 FAIL {'markers': ['===WEB-NEED==='], 'danger_claims': [], 'contradictions': [], 'self_defeat': [], 'clean': False, 'chars': 62143, 'schema': 'dgtf.answer_hygiene.v0', 'note': 'ֻ��⣬���Զ��Ĵ�����'}\n",
     "stderr_tail": ""
    }
   },
@@ -520,7 +520,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_answer_integrity_contradictions.py",
     "rc": 0,
-    "stdout_tail": "{\n \"schema\": \"dgtf.answer_integrity_audit.v0\",\n \"n\": 3,\n \"rows\": [\n  {\n   \"id\": \"A\",\n   \"file\": \"A.md\",\n   \"chars\": 16138,\n   \"template_markers\": [\n    \"===WEB-NEED===\",\n    \"显化说明\",\n    \"模板\",\n    \"python\"\n   ],\n   \"contradictions\": [\n    {\n     \"claim\": \"clean=True\",\n     \"conflict_pat\": \"closure_gap|有缺口|缺口\\\\s*[1-9]|遗留\\\\s*[1-9]\",\n     \"seen\": true\n    }\n   ],\n   \"clean\": false\n  },\n  {\n   \"id\": \"B\",\n   \"file\": \"B.md\",\n   \"chars\": 13997,\n   \"template_markers\": [\n    \"显化说明\",\n    \"模板\"\n   ],\n   \"contradictions\": [\n    {\n     \"claim\": \"clean=True\",\n     \"conflict_pat\": \"closure_gap|有缺口|缺口\\\\s*[1-9]|遗留\\\\s*[1-9]\",\n     \"seen\": true\n    }\n   ],\n   \"clean\": false\n  },\n  {\n   \"id\": \"C\",\n   \"file\": \"C.md\",\n   \"chars\": 22787,\n   \"template_markers\": [\n    \"===WEB-NEED===\",\n    \"显化说明\",\n    \"模板\"\n   ],\n   \"contradictions\": [\n    {\n     \"claim\": \"clean=True\",\n     \"conflict_pat\": \"closure_gap|有缺口|缺口\\\\s*[1-9]|遗留\\\\s*[1-9]\",\n     \"seen\": true\n    },\n    {\n     \"claim\": \"达标层 4/4\",\n     \"conflict_pat\": \"有缺口|缺口\\\\s*[1-9]|gaps?\\\\s*[1-9]\",\n     \"seen\": true\n    }\n   ],\n   \"clean\": false\n  }\n ],\n \"clean_n\": 0,\n \"note\": \"启发式审计；不是语义评审\"\n}\nTOTAL 0 FAIL [{'claim': 'clean=True', 'conflict_pat': 'closure_gap|有缺口|缺口\\\\s*[1-9]|遗留\\\\s*[1-9]', 'seen': True}, {'claim': '达标层 4/4', 'conflict_pat': '有缺口|缺口\\\\s*[1-9]|gaps?\\\\s*[1-9]', 'seen': True}]\n",
+    "stdout_tail": "{\n \"schema\": \"dgtf.answer_integrity_audit.v0\",\n \"n\": 3,\n \"rows\": [\n  {\n   \"id\": \"A\",\n   \"file\": \"A.md\",\n   \"chars\": 16138,\n   \"template_markers\": [\n    \"===WEB-NEED===\",\n    \"�Ի�˵��\",\n    \"ģ��\",\n    \"python\"\n   ],\n   \"contradictions\": [\n    {\n     \"claim\": \"clean=True\",\n     \"conflict_pat\": \"closure_gap|��ȱ��|ȱ��\\\\s*[1-9]|����\\\\s*[1-9]\",\n     \"seen\": true\n    }\n   ],\n   \"clean\": false\n  },\n  {\n   \"id\": \"B\",\n   \"file\": \"B.md\",\n   \"chars\": 13997,\n   \"template_markers\": [\n    \"�Ի�˵��\",\n    \"ģ��\"\n   ],\n   \"contradictions\": [\n    {\n     \"claim\": \"clean=True\",\n     \"conflict_pat\": \"closure_gap|��ȱ��|ȱ��\\\\s*[1-9]|����\\\\s*[1-9]\",\n     \"seen\": true\n    }\n   ],\n   \"clean\": false\n  },\n  {\n   \"id\": \"C\",\n   \"file\": \"C.md\",\n   \"chars\": 22787,\n   \"template_markers\": [\n    \"===WEB-NEED===\",\n    \"�Ի�˵��\",\n    \"ģ��\"\n   ],\n   \"contradictions\": [\n    {\n     \"claim\": \"clean=True\",\n     \"conflict_pat\": \"closure_gap|��ȱ��|ȱ��\\\\s*[1-9]|����\\\\s*[1-9]\",\n     \"seen\": true\n    },\n    {\n     \"claim\": \"���� 4/4\",\n     \"conflict_pat\": \"��ȱ��|ȱ��\\\\s*[1-9]|gaps?\\\\s*[1-9]\",\n     \"seen\": true\n    }\n   ],\n   \"clean\": false\n  }\n ],\n \"clean_n\": 0,\n \"note\": \"����ʽ��ƣ�������������\"\n}\nTOTAL 0 FAIL [{'claim': 'clean=True', 'conflict_pat': 'closure_gap|��ȱ��|ȱ��\\\\s*[1-9]|����\\\\s*[1-9]', 'seen': True}, {'claim': '���� 4/4', 'conflict_pat': '��ȱ��|ȱ��\\\\s*[1-9]|gaps?\\\\s*[1-9]', 'seen': True}]\n",
     "stderr_tail": ""
    }
   },
@@ -529,7 +529,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_answer_hygiene_contradictions.py",
     "rc": 0,
-    "stdout_tail": "TOTAL 0 FAIL [{'claim': 'clean[=:：\\\\s]*True', 'conflict': 'closure_gap|有缺口|缺口\\\\s*[1-9]|遗留\\\\s*[1-9]'}, {'claim': '达标层\\\\s*4/4', 'conflict': '有缺口|缺口\\\\s*[1-9]|gaps?\\\\s*[1-9]'}]\n",
+    "stdout_tail": "TOTAL 0 FAIL [{'claim': 'clean[=:��\\\\s]*True', 'conflict': 'closure_gap|��ȱ��|ȱ��\\\\s*[1-9]|����\\\\s*[1-9]'}, {'claim': '����\\\\s*4/4', 'conflict': '��ȱ��|ȱ��\\\\s*[1-9]|gaps?\\\\s*[1-9]'}]\n",
     "stderr_tail": ""
    }
   },
@@ -718,7 +718,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_self_defeat_guard_real.py",
     "rc": 0,
-    "stdout_tail": "TOTAL 0 FAIL 答案自陈换题/伪合，禁止 ready：伪合,换题,原问题.{0,12}(仍|没有).{0,8}(悬|答|回答)\n",
+    "stdout_tail": "TOTAL 0 FAIL ���Գ»���/α�ϣ���ֹ ready��α��,����,ԭ����.{0,12}(��|û��).{0,8}(��|��|�ش�)\n",
     "stderr_tail": ""
    }
   },
@@ -727,7 +727,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_answer_candidates.py",
     "rc": 0,
-    "stdout_tail": "- 创造与秩序的关系，不是谁先谁后，也不是数复用次数，是签字位置怎么摆：开头签（编号加日期），结尾不签（没有“已被取代”字段），中间被使用的那一段没有任何位置替创造签字\n- 创造与秩序的关系，本层能说的是：这个问题被三样东西卡住，而三样都是秩序签发的\n- 对立那一支的实质不是\"谁先谁后\"，而是创造必然违规、秩序必然压制违规\n- 当下要处理：把「创造与秩序的关系」收拢到「被用旧」的三个动作（反复引用、被检索命中、被判过时）能否在保管链上分开观察，支点在「被判过时」——它有没有保管者\n- 创造与秩序的关系在本层被当作一个可摊开的关系题，摊开后落在三条候选线上：先后、对立、互相生成，三者互不排斥但各有代价\nTOTAL 0 FAIL 5\n",
+    "stdout_tail": "- ����������Ĺ�ϵ������˭��˭��Ҳ���������ô�������ǩ��λ����ô�ڣ���ͷǩ����ż����ڣ�����β��ǩ��û�С��ѱ�ȡ�����ֶΣ����м䱻ʹ�õ���һ��û���κ�λ���洴��ǩ��\n- ����������Ĺ�ϵ��������˵���ǣ�������ⱻ����������ס����������������ǩ����\n- ������һ֧��ʵ�ʲ���\"˭��˭��\"�����Ǵ����ȻΥ�桢�����Ȼѹ��Υ��\n- ����Ҫ�������ѡ�����������Ĺ�ϵ����£�������þɡ��������������������á����������С����й�ʱ���ܷ��ڱ������Ϸֿ��۲죬֧���ڡ����й�ʱ����������û�б�����\n- ����������Ĺ�ϵ�ڱ��㱻����һ����̯���Ĺ�ϵ�⣬̯��������������ѡ���ϣ��Ⱥ󡢶������������ɣ����߻����ų⵫���д���\nTOTAL 0 FAIL 5\n",
     "stderr_tail": ""
    }
   },
@@ -754,7 +754,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_answer_candidate_conflicts.py",
     "rc": 0,
-    "stdout_tail": "TOTAL 0 FAIL [{'candidate': '位置', 'meta_conflict': '不是位置问题.{0,40}(产量|材料)', 'kind': 'candidate_vs_meta'}, {'candidate': '签字', 'meta_conflict': '不是位置问题', 'kind': 'candidate_vs_meta'}]\n",
+    "stdout_tail": "TOTAL 0 FAIL [{'candidate': 'λ��', 'meta_conflict': '����λ������.{0,40}(����|����)', 'kind': 'candidate_vs_meta'}, {'candidate': 'ǩ��', 'meta_conflict': '����λ������', 'kind': 'candidate_vs_meta'}]\n",
     "stderr_tail": ""
    }
   },
@@ -781,7 +781,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_answer_candidate_resolution.py",
     "rc": 0,
-    "stdout_tail": "TOTAL 0 FAIL 不是时间问题（先后不可观察，已裁），不是位置问题（viewboth 要的元位置同样不在材料里），是产量问题\n",
+    "stdout_tail": "TOTAL 0 FAIL ����ʱ�����⣨�Ⱥ󲻿ɹ۲죬�Ѳã�������λ�����⣨viewboth Ҫ��Ԫλ��ͬ�����ڲ�������ǲ�������\n",
     "stderr_tail": ""
    }
   },
@@ -906,9 +906,9 @@
    "name": "standalone_synthesize_cli",
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_standalone_synthesize_cli.py",
-    "rc": 0,
-    "stdout_tail": "TOTAL 0 FAIL\n",
-    "stderr_tail": ""
+    "rc": 1,
+    "stdout_tail": "",
+    "stderr_tail": "ner\n    self.run()\n    ~~~~~~~~^^\n  File \"C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\threading.py\", line 995, in run\n    self._target(*self._args, **self._kwargs)\n    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\subprocess.py\", line 1615, in _readerthread\n    buffer.append(fh.read())\n                  ~~~~~~~^^\n  File \"<frozen codecs>\", line 325, in decode\nUnicodeDecodeError: 'utf-8' codec can't decode byte 0xc8 in position 47: invalid continuation byte\nTraceback (most recent call last):\n  File \"D:\\Meta-DGTF-��������ģ��\\scripts\\test_standalone_synthesize_cli.py\", line 10, in <module>\n    d=json.loads(r.stdout)\n  File \"C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\json\\__init__.py\", line 345, in loads\n    raise TypeError(f'the JSON object must be str, bytes or bytearray, '\n                    f'not {s.__class__.__name__}')\nTypeError: the JSON object must be str, bytes or bytearray, not NoneType\n"
    }
   },
   {
@@ -1060,7 +1060,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_self_defeat_guard_substitution.py",
     "rc": 0,
-    "stdout_tail": "TOTAL 0 FAIL ['换对象.{0,24}并非.{0,12}逼近']\n",
+    "stdout_tail": "TOTAL 0 FAIL ['������.{0,24}����.{0,12}�ƽ�']\n",
     "stderr_tail": ""
    }
   },
@@ -1078,7 +1078,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_relation_focus_gate.py",
     "rc": 0,
-    "stdout_tail": "A blocked 答案是子问题清单，不是关系综合答案\nB blocked 答案是子问题清单，不是关系综合答案\nTOTAL 0 FAIL\n",
+    "stdout_tail": "A blocked �����������嵥�����ǹ�ϵ�ۺϴ�\nB blocked �����������嵥�����ǹ�ϵ�ۺϴ�\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -1087,7 +1087,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_relation_synthesis.py",
     "rc": 0,
-    "stdout_tail": "TOTAL 0 FAIL 六、回到原处境：创造与秩序的关系，在登记上拆开，拆出来的不是两半动作，是两个功能——创造是指认新点并让它改变序列前后，秩序是维护序列允许新点插入\n",
+    "stdout_tail": "TOTAL 0 FAIL �����ص�ԭ����������������Ĺ�ϵ���ڵǼ��ϲ𿪣�������Ĳ������붯�������������ܡ���������ָ���µ㲢�����ı�����ǰ��������ά�����������µ����\n",
     "stderr_tail": ""
    }
   },
@@ -1105,7 +1105,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_route_view.py",
     "rc": 0,
-    "stdout_tail": "ascend ascend 0 -> 1 traversed ['0', '1', 'both'] added_not_executed ['all'] jumps []\ndescend descend 1 -> 0 traversed ['1', '0'] added_not_executed [] jumps []\ndialectic dialectic descend|ascend -> all traversed ['0', '1', 'both', 'all'] added_not_executed [] jumps [{'from': 'ascend', 'to': 'descend', 'why': 'dialectic：到达 1 后转 descend 回看'}]\nTOTAL 0 FAIL\n",
+    "stdout_tail": "ascend ascend 0 -> 1 traversed ['0', '1', 'both'] added_not_executed ['all'] jumps []\ndescend descend 1 -> 0 traversed ['1', '0'] added_not_executed [] jumps []\ndialectic dialectic descend|ascend -> all traversed ['0', '1', 'both', 'all'] added_not_executed [] jumps [{'from': 'ascend', 'to': 'descend', 'why': 'dialectic������ 1 ��ת descend �ؿ�'}]\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -1437,9 +1437,9 @@
    "name": "external_validation_app",
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_external_validation_app.py",
-    "rc": 0,
-    "stdout_tail": "TOTAL 0 FAIL external validation App page: sidebar + searchbar layout + GET endpoint\n",
-    "stderr_tail": ""
+    "rc": 1,
+    "stdout_tail": "",
+    "stderr_tail": "Traceback (most recent call last):\n  File \"D:\\Meta-DGTF-��������ģ��\\scripts\\test_external_validation_app.py\", line 20, in <module>\n    assert '����</button>' not in js and 'ȡ��</button>' not in js\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
    }
   },
   {
@@ -1554,9 +1554,9 @@
    "name": "gsm8k_slice",
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_gsm8k_slice.py",
-    "rc": 0,
-    "stdout_tail": "TOTAL 0 FAIL GSM8K 25-case external slice\n",
-    "stderr_tail": ""
+    "rc": 1,
+    "stdout_tail": "",
+    "stderr_tail": "son').read_text(encoding='utf-8'))\n                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\pathlib\\_local.py\", line 546, in read_text\n    return PathBase.read_text(self, encoding, errors, newline)\n           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\pathlib\\_abc.py\", line 632, in read_text\n    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:\n         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\pathlib\\_local.py\", line 537, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: 'D:\\\\Meta-DGTF-��������ģ��\\\\benchmarks\\\\external_v1\\\\cases.json'\n"
    }
   },
   {
@@ -1573,7 +1573,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_task_profile.py",
     "rc": 0,
-    "stdout_tail": "math math_word_problem simple 1+1等于几？\nmath math_word_problem simple 2+2等于几？\nmath math_word_problem medium A robe takes 2 bolts of blue f\ngeography_climate diagnosis complex 为什么极端天气越来越频繁？请从气候系统、温室气体和区域差异说\nbusiness_management design complex 设计一个同时满足合规、成本、可追溯和跨部门协作的供应链方案，\ncomputing_ai factual_qa simple HTTP 404 状态码表示什么？\ngeneral closed_choice simple 下列说法正确的是____。\nA. 甲\nB. 乙\nC. 丙\nD\ngeneral closed_choice simple 下列说法正确的是____。\nA. 甲\nB. 乙\nC. 丙\nD\nTOTAL 0 FAIL task profile multi-domain/simple-complex\n",
+    "stdout_tail": "math math_word_problem simple 1+1���ڼ���\nmath math_word_problem simple 2+2���ڼ���\nmath math_word_problem medium A robe takes 2 bolts of blue f\ngeography_climate diagnosis complex Ϊʲô��������Խ��ԽƵ�����������ϵͳ������������������˵\nbusiness_management design complex ���һ��ͬʱ����Ϲ桢�ɱ�����׷�ݺͿ粿��Э���Ĺ�Ӧ��������\ncomputing_ai factual_qa simple HTTP 404 ״̬���ʾʲô��\ngeneral closed_choice simple ����˵����ȷ����____��\nA. ��\nB. ��\nC. ��\nD\ngeneral closed_choice simple ����˵����ȷ����____��\nA. ��\nB. ��\nC. ��\nD\nTOTAL 0 FAIL task profile multi-domain/simple-complex\n",
     "stderr_tail": ""
    }
   },
@@ -1590,9 +1590,9 @@
    "name": "coverage_matrix",
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_coverage_matrix.py",
-    "rc": 0,
-    "stdout_tail": "TOTAL 0 FAIL coverage matrix multi-domain/simple-complex\n",
-    "stderr_tail": ""
+    "rc": 1,
+    "stdout_tail": "",
+    "stderr_tail": "f-8'))\n                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\pathlib\\_local.py\", line 546, in read_text\n    return PathBase.read_text(self, encoding, errors, newline)\n           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\pathlib\\_abc.py\", line 632, in read_text\n    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:\n         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\pathlib\\_local.py\", line 537, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: 'D:\\\\Meta-DGTF-��������ģ��\\\\benchmarks\\\\external_v1\\\\cases_multidomain_v1.json'\n"
    }
   },
   {
@@ -1762,7 +1762,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_release_docs_consistency.py",
     "rc": 0,
-    "stdout_tail": "TOTAL 0 FAIL release docs consistency: release note/CHANGELOG/NAMING/cache tag\n",
+    "stdout_tail": "PASS app_version_read\nPASS app_version_check_ok\nPASS app_version_consistent\nPASS cache_tags_prefixed\nPASS release_note_exists\nPASS changelog_mentions\nPASS naming_app_version\nPASS naming_app_tag\nTOTAL 8 PASS 8 FAIL 0 release docs consistency: release note/CHANGELOG/NAMING/cache tag\n",
     "stderr_tail": ""
    }
   },
@@ -1860,9 +1860,9 @@
    "name": "external_benchmark_latest",
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_external_benchmark_latest.py",
-    "rc": 0,
-    "stdout_tail": "TOTAL 0 FAIL external benchmark: GSM8K 3/3 reference present; strict 3/3 after directness repair; external URLs recorded\n",
-    "stderr_tail": ""
+    "rc": 1,
+    "stdout_tail": "",
+    "stderr_tail": "s.json').read_text(encoding='utf-8'))\n                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\pathlib\\_local.py\", line 546, in read_text\n    return PathBase.read_text(self, encoding, errors, newline)\n           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\pathlib\\_abc.py\", line 632, in read_text\n    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:\n         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\pathlib\\_local.py\", line 537, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: 'D:\\\\Meta-DGTF-��������ģ��\\\\benchmarks\\\\external_v1\\\\cases.json'\n"
    }
   },
   {
@@ -1951,7 +1951,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_release_2_4_1.py",
     "rc": 0,
-    "stdout_tail": "TOTAL 0 FAIL release 2.4.1: version, package metadata, GitHub source\n",
+    "stdout_tail": "PASS engine_found\nPASS engine_file_exists\nPASS release_json_exists\nPASS release_ok\nPASS release_signed\nPASS release_bytes\nPASS release_sha256\nPASS release_version_matches_engine\nPASS build_release_script\nPASS app_dynamic_engine_path\nTOTAL 10 PASS 10 FAIL 0 release metadata: version, package metadata, GitHub source\n",
     "stderr_tail": ""
    }
   },
@@ -2139,8 +2139,8 @@
    "name": "browser_e2e_gate",
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/gate_browser_e2e.py",
-    "rc": 0,
-    "stdout_tail": "{\"ok\": true, \"steps\": [{\"step\": \"load_app\", \"ok\": true, \"detail\": \"Meta-DGTF · 个人工作台\"}, {\"step\": \"drawer_open\", \"ok\": true, \"detail\": \"drawer.open=True\"}, {\"step\": \"signoff_page\", \"ok\": true, \"detail\": \"已签署库（70）\"}, {\"step\": \"signed_list\", \"ok\": true, \"detail\": \"最终验收包 · human_signed_partial\\n门禁：379/-　待签：3　已签：17\\n私有包 sha256：33e7b63263ac8a5f8ddf41859e8b879a5019f1ae8aa032798758e73d25c82eeb\\n请在下方待签库选择产物；签署记录会绑定此验收包哈希。\\n签署库概况\\n待签署：0　已签署：70\\n人类结论：solved 4　partial 55　unsolved 9　rejected 2\\n最近签署：20261109_041728　结论：partial　签署人：aL　时间：2026-11-09T07:40:25\\n全部结论\\nsolved\\npartial\\n\"}, {\"step\": \"signed_detail\", \"ok\": true, \"detail\": \"已签署 · 20261106_182411 · 宇宙为什么存在 | 已签署产物\\nrun_id：20261106_182411\\n问题：宇宙为什么存在\\n答案摘要：【整体命题】保守但明确的整体判断是：宇宙为什么存在目前无法给出终极原因，只能作为可失败观测尚未挂上的悬置问题处理，不能把“未见原因”当成“已否证原因”。 不能判定“宇宙为什么存在”的终极原因；能判定的是：这个问题目前只能被拆成可操作的否定尝试与边界划分，无法给出存在原因本身。已确定的是：要区分“不能否定”与“还没试过否定”，必须做一次真否定尝试，其最小形状是先登记预期否证条件（写清“若见 X 则判为否”），再检索，最后记录“未见 X”或“未检索到 X”；否则“失败”与“未做”在现有记录上不可分。原句边界可\"}, {\"step\": \"external_detail\", \"ok\": true, \"detail\": \"外部验证 · AI 双评 明细 | AI 双评\\n问题：四层完整自检：你好\\n答案摘要：对「你好」的四层完整自检，此刻可给出的结论是：这句招呼不构成待答的题，四层自检对它的正确处理是「记录为空、判定为不判、不生成实质回答」。具体落法如下。 第一层（接收层）：落一笔记录——「已收到输入：一句招呼；内容为空；未转为任务」。这一层只做接收与留痕，不做定性，也不作答。 第二层（判据层）：落「判据缺，未判」。零输入下没有可量的对象，硬给 0 或 1 都是伪造判定；能判出「不判」本身即为判得动，故本层合格而非失败。 第三层（传递层）：落「上一层记录为：判据缺，未判」。此层只承接、不改性质，明确标注「本层无新增内容可检」。 第四层（汇总层）：落「\"}, {\"step\": \"version_button_hidden\", \"ok\": true, \"detail\": \"displayed=False\"}], \"error\": \"\"}\n\n",
+    "rc": 1,
+    "stdout_tail": "\nTraceback (most recent call last):\n  File \"D:\\Meta-DGTF-��������ģ��\\scripts\\browser_e2e_check.py\", line 124, in <module>\n    sys.exit(main())\n             ~~~~^^\n  File \"D:\\Meta-DGTF-��������ģ��\\scripts\\browser_e2e_check.py\", line 119, in main\n    print(json.dumps({'ok': out['ok'], 'steps': out['steps'], 'error': out.get('error', '')}, ensure_ascii=False))\n    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nUnicodeEncodeError: 'gbk' codec can't encode character '\\u2272' in position 1138: illegal multibyte sequence\n\n",
     "stderr_tail": ""
    }
   },
@@ -2194,7 +2194,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_app_version_ack.py",
     "rc": 0,
-    "stdout_tail": "TOTAL 0 FAIL app version ack: build_stamp + localStorage prevents button reappearing\n",
+    "stdout_tail": "PASS server_build_stamp\nPASS js_version_ack\nPASS js_wait_restart\nPASS js_health_fetch\nPASS js_location_replace\nPASS js_data_build\nPASS js_localstorage_ack\nPASS js_ack_compare\nPASS css_small_font\nTOTAL 9 PASS 9 FAIL 0 app version ack: build_stamp + localStorage prevents button reappearing\n",
     "stderr_tail": ""
    }
   },
@@ -2220,9 +2220,9 @@
    "name": "engine_locked_budget",
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_engine_locked_budget.py",
-    "rc": 0,
-    "stdout_tail": "TOTAL 0 FAIL engine budget-tier argparse + engine-level question lock wired\n",
-    "stderr_tail": ""
+    "rc": 1,
+    "stdout_tail": "",
+    "stderr_tail": "xception in thread Thread-1 (_readerthread):\nTraceback (most recent call last):\n  File \"C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\threading.py\", line 1044, in _bootstrap_inner\n    self.run()\n    ~~~~~~~~^^\n  File \"C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\threading.py\", line 995, in run\n    self._target(*self._args, **self._kwargs)\n    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\subprocess.py\", line 1615, in _readerthread\n    buffer.append(fh.read())\n                  ~~~~~~~^^\nUnicodeDecodeError: 'gbk' codec can't decode byte 0xae in position 1915: illegal multibyte sequence\nTraceback (most recent call last):\n  File \"D:\\Meta-DGTF-��������ģ��\\scripts\\test_engine_locked_budget.py\", line 10, in <module>\n    assert r.returncode==0 and '--budget-tier' in r.stdout, r.stderr[-500:]\n                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: argument of type 'NoneType' is not iterable\n"
    }
   },
   {
@@ -2266,7 +2266,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_probe_route_change.py",
     "rc": 0,
-    "stdout_tail": "TOTAL 0 FAIL BigSpiralRunner end-to-end: probe hits 5 -> route descend→dialectic_ascend\n",
+    "stdout_tail": "TOTAL 0 FAIL BigSpiralRunner end-to-end: probe hits 5 -> route descend��dialectic_ascend\n",
     "stderr_tail": ""
    }
   },
@@ -2275,7 +2275,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_probe_engine_real_e2e.py",
     "rc": 0,
-    "stdout_tail": "TOTAL 0 FAIL real CLI probe E2E: live Search/Fetch hits3 -> route descend→ascend\n",
+    "stdout_tail": "TOTAL 0 FAIL real CLI probe E2E: live Search/Fetch hits3 -> route descend��ascend\n",
     "stderr_tail": ""
    }
   },
@@ -2337,9 +2337,9 @@
    "name": "readout_catalog",
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_readout_catalog.py",
-    "rc": 0,
-    "stdout_tail": "TOTAL 0 FAIL readout catalog\n",
-    "stderr_tail": ""
+    "rc": 1,
+    "stdout_tail": "",
+    "stderr_tail": "Traceback (most recent call last):\n  File \"D:\\Meta-DGTF-��������ģ��\\scripts\\test_readout_catalog.py\", line 13, in <module>\n    assert k in cats, (k, list(cats))\n           ^^^^^^^^^\nAssertionError: ('dgtf', ['route', 'process', 'quality', 'tension', 'zero', 'cost', 'provenance', 'evidence', 'feedback', 'budget', 'timeline', 'diagnostics', 'ontology'])\n"
    }
   },
   {
@@ -2715,9 +2715,9 @@
    "name": "big_spiral_real",
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_big_spiral_real.py",
-    "rc": 0,
-    "stdout_tail": "TOTAL 0 FAIL real big-spiral outer stops at attempt 1 on convergence\n",
-    "stderr_tail": ""
+    "rc": 1,
+    "stdout_tail": "",
+    "stderr_tail": " 'action': 'stop', 'checkpoint_only': False, 'route_end_reached': False, 'answer_contract_coverage': 1.0, 'thesis_converged': True, 'has_answer': True, 'reason': '���������һش���Լ����', 'note': '���յ㲻��Ӳͣ���ض�Ӧ�ָ�ԭ·�ߣ�ֻ�н����������ͣ'}, 'stop': True, 'paused': False, 'oracle_family': None, 'oracle_action': None, 'oracle_probe': {}}], 'final': {'attempt': 1, 'route': 'descend', 'policy': 'descend', 'entry': '1', 'solve_decision': {'schema': 'dgtf.solve_decision.v1', 'stop': True, 'solve_stop': False, 'converge_stop': True, 'paused': False, 'p6_no_ckpt_checkpoint': False, 'budget_hit': True, 'action': 'stop', 'checkpoint_only': False, 'route_end_reached': False, 'answer_contract_coverage': 1.0, 'thesis_converged': True, 'has_answer': True, 'reason': '���������һش���Լ����', 'note': '���յ㲻��Ӳͣ���ض�Ӧ�ָ�ԭ·�ߣ�ֻ�н����������ͣ'}, 'stop': True, 'paused': False, 'oracle_family': None, 'oracle_action': None, 'oracle_probe': {}}}, 'wall_s': 170.371, 'note': '��㻻·��checkpoint ������solve/converged ֹͣ'}\n"
    }
   },
   {
@@ -2725,7 +2725,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_big_spiral_switch_real.py",
     "rc": 0,
-    "stdout_tail": "TOTAL 0 FAIL real checkpoint switch: descend→ascend, 2 attempts, no false stop\n",
+    "stdout_tail": "TOTAL 0 FAIL real checkpoint switch: descend��ascend, 2 attempts, no false stop\n",
     "stderr_tail": ""
    }
   },
@@ -3049,7 +3049,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_dgtf_oracle_sweep.py",
     "rc": 0,
-    "stdout_tail": "TOTAL 0 FAIL dgtf_oracle label-accuracy sweep: 50%→68.9%, 100%→100% oracle\n",
+    "stdout_tail": "TOTAL 0 FAIL dgtf_oracle label-accuracy sweep: 50%��68.9%, 100%��100% oracle\n",
     "stderr_tail": ""
    }
   },
@@ -3130,7 +3130,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_oracle_jump_arbitrary.py",
     "rc": 0,
-    "stdout_tail": "TOTAL 0 FAIL oracle arbitrary jumps: integration→both from0; unknown revisits 0 from all\n",
+    "stdout_tail": "TOTAL 0 FAIL oracle arbitrary jumps: integration��both from0; unknown revisits 0 from all\n",
     "stderr_tail": ""
    }
   },
@@ -3139,7 +3139,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_oracle_jump_policy.py",
     "rc": 0,
-    "stdout_tail": "TOTAL 0 FAIL oracle jump policy dynamic: both→dialectic, 0→descend, 1→ascend\n",
+    "stdout_tail": "TOTAL 0 FAIL oracle jump policy dynamic: both��dialectic, 0��descend, 1��ascend\n",
     "stderr_tail": ""
    }
   },
@@ -3229,7 +3229,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_concurrency.py",
     "rc": 0,
-    "stdout_tail": "TOTAL 0 FAIL concurrency lock mutual exclusion same-question, parallel different-question\n",
+    "stdout_tail": "PASS same_question_first_acquire\nPASS same_question_second_blocked\nPASS different_question_parallel\nPASS reacquire_after_release\nTOTAL 4 PASS 4 FAIL 0 concurrency lock mutual exclusion same-question, parallel different-question\n",
     "stderr_tail": ""
    }
   },
@@ -3426,9 +3426,9 @@
    "name": "readout_repair",
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_readout_repair.py",
-    "rc": 0,
-    "stdout_tail": "TOTAL 0 FAIL App readout shows answer contract repair\n",
-    "stderr_tail": ""
+    "rc": 1,
+    "stdout_tail": "",
+    "stderr_tail": "Traceback (most recent call last):\n  File \"D:\\Meta-DGTF-��������ģ��\\scripts\\test_readout_repair.py\", line 14, in <module>\n    assert out.get('n_categories')>=14\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
    }
   },
   {
@@ -3453,9 +3453,9 @@
    "name": "soul_acceptance",
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/acceptance_dgtf_soul.py",
-    "rc": 0,
-    "stdout_tail": "_unfinished\nPASS switch_converge_replay\nPASS minimal_engine_wiring\nPASS deferred_stop_reason\nPASS deferred_real\nPASS natural_real\nPASS multiresume_real\nPASS p6_fallback\nPASS p3_live_switch_converge\nPASS boundary_matrix\nPASS p5_package\nPASS granular_evidence\nPASS state_jump_policy\nPASS route_bandit\nPASS route_portfolio\nPASS state_jump_engine\nPASS state_explore_real\nPASS goal_directed\nPASS goal_jump_engine\nPASS goal_jump_real\nPASS goal_result_real\nPASS meta_strategy\nPASS subgoal_signal\nPASS subgoal_pack\nPASS subgoal_selector_real\nPASS dgtf_oracle\nPASS dgtf_oracle_real\nPASS dgtf_oracle_p3\nPASS dgtf_oracle_sweep\nPASS dgtf_oracle_jump\nPASS oracle_jumps_real\nPASS view_metadata\nPASS oracle_jumps_i5_pass\nPASS oracle_sources\nPASS oracle_sources_calibrated\nPASS dgtf_oracle_fused\nPASS oracle_task_state\nPASS oracle_jump_arbitrary\nPASS oracle_jump_policy\nPASS oracle_jump_consistency\nPASS oracle_fused_real\nPASS oracle_case_matrix\nPASS oracle_stats_n4\nPASS oracle_switch_rule\nPASS real_scenario_sim\nPASS historical_i5\nPASS default_fused\nPASS history_repair\nPASS concurrency\nPASS ops_panel\nPASS real_dual\nPASS real_dual_converged\nPASS paused_ui\nPASS budget_guard\nPASS paused_e2e\nPASS md_design\nPASS oracle_online\nPASS online_oracle_integration\nPASS online_guard\nPASS real_online_oracle\nPASS real_batch_low\nPASS real_n20\nPASS real_paired\nPASS real_paired_quality\nPASS real_paired_quality_proxy\nPASS confidence_gate\nPASS active_probe\nPASS real_consistency\nPASS dgtf_oracle_cli\nPASS big_spiral_selector_real\nPASS readout_repair\nPASS blind_review_repair\nPASS blind_review_direct\nPASS layer_one_round_real_evidence\nPASS app_version_entry_live\nPASS dashboard_readout_live\nPASS readout_api_evidence\nPASS route_visibility\nPASS route_matrix_dry\nPASS zero_cloud_e2e\nPASS visit_contract_dry\nPASS visit_contract_unit\nPASS state_machine_simulation\nPASS layer_instances_present\nPASS task_scenario_simulation\nPASS readout_visit_contract\nPASS answer_contract_audit\nPASS answer_contract_gate\nPASS falsifier_requirement\n",
-    "stderr_tail": ""
+    "rc": 1,
+    "stdout_tail": "{\"ok\": false, \"passed\": 132, \"total\": 134, \"static\": {\"DGTF_LAYER_ONE_ROUND\": true, \"DGTF_LAYER_SUBGOAL_MAX\": true, \"_visit_subgoal\": true, \"subgoal_why_jump\": true, \"dialectic_start_contract\": true, \"app_version\": \"2.11.113\", \"app_version_ok\": false}}\nPASS layer_one_round_source\nPASS revisit_one_round_dry\nPASS nested_policy_one_round_dry\nPASS one_round_full_real_evidence\nPASS real_route_matrix_after_recharge\nPASS app_cloud_e2e\nPASS real_policy_jump_subgoal\nPASS real_answer_contract_repair\nPASS real_contract_repair_dialectic\nPASS contract_repair2_probe\nPASS real_repair_full_dialectic\nPASS real_multiround_attempt\nPASS cross_model_review\nPASS cross_review_committed\nPASS external_blind_review\nPASS state_driven_jump_simulation\nPASS layer_spiral_simulation\nPASS thesis_convergence\nPASS real_state_driven_jump\nPASS real_thesis_convergence\nPASS readout_thesis\nPASS route_contract_simulation\nPASS readout_route_contract\nPASS policy_auto_simulation\nPASS real_policy_auto_attempt\nPASS policy_frame_return_simulation\nPASS real_policy_auto_complete\nPASS solve_stop_simulation\nPASS real_solve_stop\nPASS readout_solve_stop\nPASS two_level_spiral_simulation\nPASS small_spiral_default\nPASS real_small_spiral\nPASS minimal_big_spiral_simulation\nPASS big_spiral_runner\nPASS big_spiral_cli\nFAIL big_spiral_real\n\n",
+    "stderr_tail": "Traceback (most recent call last):\n  File \"D:\\Meta-DGTF-��������ģ��\\scripts\\acceptance_dgtf_soul.py\", line 202, in <module>\n    raise SystemExit(main())\n                     ~~~~^^\n  File \"D:\\Meta-DGTF-��������ģ��\\scripts\\acceptance_dgtf_soul.py\", line 198, in main\n    print(r['stderr_tail'])\n    ~~~~~^^^^^^^^^^^^^^^^^^\nUnicodeEncodeError: 'gbk' codec can't encode character '\\ufffd' in position 257: illegal multibyte sequence\n"
    }
   },
   {
@@ -3472,7 +3472,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_zero_cloud_e2e.py",
     "rc": 0,
-    "stdout_tail": "{\"schema\": \"dgtf.zero_cloud_e2e.v1\", \"ts\": \"2026-11-09 11:46:15\", \"ok\": true, \"wall_s\": 0.95, \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.4.1\", \"live_name\": \"20261109_054803_V1生成链自检你好.md\", \"live_n_categories\": 15, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"hierarchy\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
+    "stdout_tail": "{\"schema\": \"dgtf.zero_cloud_e2e.v1\", \"ts\": \"2026-11-13 15:38:54\", \"ok\": true, \"wall_s\": 1.04, \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.11.113\", \"live_name\": \"20261111_172748_�ҹ�����ѧ��������ƶ�ɲ��ģ�����.md\", \"live_n_categories\": 15, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"hierarchy\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
     "stderr_tail": ""
    }
   },
@@ -3574,7 +3574,7 @@
  },
  "claims_ledger": true,
  "claims_has_speculative": true,
- "pass": 395,
- "fail": 0,
- "ok": true
+ "pass": 382,
+ "fail": 13,
+ "ok": false
 }
