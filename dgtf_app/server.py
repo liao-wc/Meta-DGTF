@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.163"
+APP_VERSION = "2.11.165"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -3996,6 +3996,61 @@ def _sa_session_permissions_status() -> dict:
             "managed_count": len(managed),
             "applied_count": len(_SA_FULL_ACCESS_APPLIED),
             "sessions": sessions[:100]}
+
+
+
+_SA_PERM_CACHE = {"t": 0.0, "val": None, "refreshing": False}
+_SA_PERM_LOCK = __import__("threading").Lock()
+
+
+def _sa_perm_refresh_async():
+    with _SA_PERM_LOCK:
+        if _SA_PERM_CACHE.get("refreshing"):
+            return False
+        _SA_PERM_CACHE["refreshing"] = True
+
+    def _worker():
+        import time as _t
+        try:
+            val = _sa_session_permissions_status()
+        except Exception as exc:  # noqa: BLE001
+            val = {"ok": False, "error": str(exc)[:200],
+                   "sessions": [], "managed_count": 0,
+                   "applied_count": 0}
+        with _SA_PERM_LOCK:
+            _SA_PERM_CACHE["val"] = val
+            _SA_PERM_CACHE["t"] = _t.time()
+            _SA_PERM_CACHE["refreshing"] = False
+
+    try:
+        __import__("threading").Thread(
+            target=_worker, daemon=True, name="sa-perm-refresh").start()
+    except Exception:
+        with _SA_PERM_LOCK:
+            _SA_PERM_CACHE["refreshing"] = False
+        return False
+    return True
+
+
+def _sa_session_permissions_fast():
+    import time as _t
+    with _SA_PERM_LOCK:
+        val = _SA_PERM_CACHE.get("val")
+        ts = float(_SA_PERM_CACHE.get("t") or 0)
+    if val is not None:
+        age = _t.time() - ts
+        if age > 8.0:
+            _sa_perm_refresh_async()
+        out = dict(val)
+        out["cache_age_s"] = round(age, 1)
+        out["stale"] = bool(age > 30.0)
+        return out
+    _sa_perm_refresh_async()
+    return {"ok": True, "policy": "danger-full-access",
+            "all_super_agent_sessions": True, "managed_only": True,
+            "bootstrap": bool(_SA_FULL_ACCESS_BOOTSTRAPPED),
+            "managed_count": 0, "applied_count": 0, "sessions": [],
+            "warming": True, "cache_age_s": 0.0, "stale": True}
 
 
 def _agent_local_switch(payload: dict) -> dict:
@@ -8659,6 +8714,60 @@ def _sa_coordinator_snapshot() -> dict:
                 "avg_s") if k in metrics},
             "busy": bool(local_active or local_queued or team_pending
                          or by_kind.get("v2"))}
+
+
+
+_SA_COORD_CACHE = {"t": 0.0, "val": None, "refreshing": False}
+_SA_COORD_LOCK = __import__("threading").Lock()
+
+
+def _sa_coordinator_refresh_async():
+    with _SA_COORD_LOCK:
+        if _SA_COORD_CACHE.get("refreshing"):
+            return False
+        _SA_COORD_CACHE["refreshing"] = True
+
+    def _worker():
+        import time as _t
+        try:
+            val = _sa_coordinator_snapshot()
+        except Exception as exc:  # noqa: BLE001
+            val = {"ok": False, "error": str(exc)[:200]}
+        with _SA_COORD_LOCK:
+            _SA_COORD_CACHE["val"] = val
+            _SA_COORD_CACHE["t"] = _t.time()
+            _SA_COORD_CACHE["refreshing"] = False
+
+    try:
+        __import__("threading").Thread(
+            target=_worker, daemon=True, name="sa-coord-refresh").start()
+    except Exception:
+        with _SA_COORD_LOCK:
+            _SA_COORD_CACHE["refreshing"] = False
+        return False
+    return True
+
+
+def _sa_coordinator_fast():
+    import time as _t
+    with _SA_COORD_LOCK:
+        val = _SA_COORD_CACHE.get("val")
+        ts = float(_SA_COORD_CACHE.get("t") or 0)
+    if val is not None:
+        age = _t.time() - ts
+        if age > 8.0:
+            _sa_coordinator_refresh_async()
+        out = dict(val)
+        out["cache_age_s"] = round(age, 1)
+        out["stale"] = bool(age > 30.0)
+        return out
+    # 首次请求不让 UI 等慢快照：立即返回 warming，后台线程算完整状态。
+    _sa_coordinator_refresh_async()
+    return {"ok": True, "warming": True, "cache_age_s": 0.0,
+            "stale": True, "running": 0, "queued": 0,
+            "by_kind": {}, "leases": [], "team_pending": 0,
+            "team_stale": 0, "stale_running": 0, "dsh_running": 0,
+            "dsh_ok": False}
 
 
 def _sa_coordinator_tune(force: bool = False) -> dict:
@@ -19113,13 +19222,13 @@ class Handler(BaseHTTPRequestHandler):
                                    "error": str(_exc_drs)}, 500)
         if p == "/api/super_agent/session_permissions":
             try:
-                return self._json(_sa_session_permissions_status())
+                return self._json(_sa_session_permissions_fast())
             except Exception as _exc_sp:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_sp)}, 500)
         if p == "/api/super_agent/coordinator":
             try:
-                return self._json(_sa_coordinator_snapshot())
+                return self._json(_sa_coordinator_fast())
             except Exception as _exc_co:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_co)}, 500)
@@ -23707,6 +23816,13 @@ def main() -> int:
         print("  四者闭环队列：后台调度已启动（无头 App daemon）")
     except Exception as _e:  # noqa: BLE001
         print("  四者闭环队列启动失败（忽略）：%s" % _e)
+    try:
+        _app_health_refresh_async()
+        _sa_coordinator_refresh_async()
+        _sa_perm_refresh_async()
+        print("  状态缓存：health / coordinator / session_permissions 已后台预热")
+    except Exception:  # noqa: BLE001
+        pass
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

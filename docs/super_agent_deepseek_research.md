@@ -367,6 +367,14 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+77. 高负载状态端点缓存：
+   - /api/super_agent/coordinator 改为后台刷新缓存，首请求 warming 立即返回；
+   - /api/super_agent/session_permissions 同样缓存+warming；
+   - 启动时预热 health/coordinator/session_permissions；
+   - UI契约中 coordinator 由超时变为 PASS；
+   - 仍有 /api/super_agent/health、/unified/status 在 DSH 忙时读超时，
+     待继续缓存化。
+
 76. 全量锁陈旧检测与超时加固：
    - 锁文件写入 pid；
    - 等待时检查 owner PID 是否存活，死亡立即清理并继续；

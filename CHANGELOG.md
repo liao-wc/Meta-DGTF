@@ -12,6 +12,13 @@
 【主题】宽限窗口 120s 短于慢任务耗时，代码类任务完成前被误判“执行中断”。
 【修改】_agent_local_chat_status 宽限窗口 120s→300s（对齐 max_wall_seconds）；版本 2.11.118，缓存串 2.11.118-a。
 【验证】修复前 code 用例 143.5s 被误判 interrupted；通用评测目标 5/5。
+【App 2.11.165（2026-11-14，PATCH · coordinator/session_permissions高负载缓存）】· 引擎 V2.4.1
+【主题】高负载下coordinator/permissions同步查DSH超时。
+【修改】
+  - 两者后台刷新缓存，首请求warming；
+  - 启动预热health/coordinator/permissions。
+【验证】coordinator首3.73s后续0.02s；两项UI契约PASS；health/status仍待缓存化。
+
 【App 2.11.164（2026-11-14，PATCH · 全量锁陈旧检测与超时加固）】· 引擎 V2.4.1
 【主题】全量进程被杀后锁残留，新验收永久等待。
 【修改】
