@@ -367,6 +367,18 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+37. 团队线上综合验收：
+   - scripts/super_agent_team_aggregation_check.py；
+   - 三个角度不同答案的真实团队任务；
+   - 子会话超时从 120s 提升到 300s，watchdog 回收陈旧 submitting；
+   - 实测：
+     children_done=3
+     elapsed_s=183.0
+     llm_source=super_agent_key
+     source_count=3
+     输出包含架构/测试/发布三角度 + 统一结论；
+   - 修复 watchdog 对 _LOCAL_CHAT_SLOTS 的 UnboundLocalError（global 声明）。
+
 36. 团队多结果综合：
    - unify_super_agent 保留精确回复快速路径；
    - 子会话答案不同且本地模型不可用时：

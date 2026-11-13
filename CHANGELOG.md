@@ -2,6 +2,15 @@
 【主题】宽限窗口 120s 短于慢任务耗时，代码类任务完成前被误判“执行中断”。
 【修改】_agent_local_chat_status 宽限窗口 120s→300s（对齐 max_wall_seconds）；版本 2.11.118，缓存串 2.11.118-a。
 【验证】修复前 code 用例 143.5s 被误判 interrupted；通用评测目标 5/5。
+【App 2.11.122（2026-11-13，PATCH · 线上团队不同答案综合）】· 引擎 V2.4.1
+【主题】团队不同答案的综合路径缺少线上验收；子会话120s易超时。
+【修改】
+  - 新增线上team aggregation验收；
+  - 子会话超时300s；
+  - watchdog回收陈旧submitting队列；
+  - 修复_LOCAL_CHAT_SLOTS全局声明。
+【验证】children_done=3，183s，llm_source=super_agent_key，source_count=3；输出三角度+统一结论。
+
 【App 2.11.121（2026-11-13，PATCH · 团队多结果综合验收与全量14/14）】· 引擎 V2.4.1
 【主题】团队不同答案综合路径缺少专项验收。
 【修改】

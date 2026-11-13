@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.119"
+APP_VERSION = "2.11.122"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -6124,7 +6124,9 @@ def _super_agent_unified_run(payload: dict) -> dict:
         _unified_control_save({"latest": run})
         return {"ok": True, "run": run}
     from agent_console import load_session as _load_local
-    local_sid = "super-agent-main"
+    # 允许调用方指定独立本地会话（评测/隔离任务），避免所有任务挤在 super-agent-main
+    # 共享会话里互相覆盖结果；缺省仍用生产统一会话。
+    local_sid = str((payload or {}).get("local_session_id") or "super-agent-main")
     bind = {}
     try:
         from dgtf_app import session_bridge as _bridge
@@ -6676,6 +6678,7 @@ def _super_agent_reconcile_orphan_local(latest: dict) -> dict:
 
 def _super_agent_watchdog_tick(force: bool = False) -> dict:
     """One watchdog pass: detect DSH/anomaly and repair + resume goal."""
+    global _LOCAL_CHAT_SLOTS
     import time as _t
     actions = []
     problems = []
@@ -6984,6 +6987,15 @@ def _super_agent_watchdog_tick(force: bool = False) -> dict:
             actions.append("goal_prompt" if out.get("ok") else "goal_prompt_failed")
         except Exception as exc:  # noqa: BLE001
             problems.append("goal_prompt:" + str(exc)[:120])
+    try:
+        _closed_loop_queue_ensure()
+        _qr = _closed_loop_queue_recover_stale(
+            limit_age_s=180.0, old_age_s=900.0, max_attempts=2)
+        if _qr.get("recovered") or _qr.get("failed"):
+            actions.append("team_queue_recover:%s/%s" % (
+                _qr.get("recovered", 0), _qr.get("failed", 0)))
+    except Exception as _exc_qr:  # noqa: BLE001
+        problems.append("team_queue_recover:" + str(_exc_qr)[:120])
     sig = "|".join(problems)
     if (actions and not force
             and now - float(_SA_WATCHDOG.get("last_action") or 0) < 20
@@ -12920,7 +12932,7 @@ def _closed_loop_queue_worker_loop():
                     raise RuntimeError("no_idle_child_session")
                 task_key = task.strip()[:80]
                 # 单行派发硬截止：避免个别 DSH 调用拖住整个队列。
-                _row_deadline = _t.time() + 480
+                _row_deadline = _t.time() + 600
                 pending = []
                 # 服务状态机：先登记所有子会话任务，再并行轮询，避免串行等待。
                 for child in children[:3]:
@@ -12991,7 +13003,12 @@ def _closed_loop_queue_worker_loop():
                         _CLOSED_LOOP_DISPATCH_ACTIVE = False
                     except Exception:
                         pass
-                deadline = _t.time() + 120
+                try:
+                    _child_to = max(60, int(__import__("os").getenv(
+                        "DGTF_TEAM_CHILD_TIMEOUT", "300") or 300))
+                except (TypeError, ValueError):
+                    _child_to = 300
+                deadline = _t.time() + _child_to
                 while pending and _t.time() < deadline:
                     if _t.time() > _row_deadline:
                         raise RuntimeError("dispatch_deadline")
@@ -16971,7 +16988,7 @@ class Handler(BaseHTTPRequestHandler):
                     _policy = _orch_policy()
                 except Exception:
                     _policy = {"mode": "parallel", "max_children": 3,
-                               "child_timeout_s": 120, "max_retries": 2,
+                               "child_timeout_s": 300, "max_retries": 2,
                                "restore_main": True,
                                "executor": "dsh-multi-child-session"}
                 return self._json({
