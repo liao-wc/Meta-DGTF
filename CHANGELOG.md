@@ -2,6 +2,15 @@
 【主题】宽限窗口 120s 短于慢任务耗时，代码类任务完成前被误判“执行中断”。
 【修改】_agent_local_chat_status 宽限窗口 120s→300s（对齐 max_wall_seconds）；版本 2.11.118，缓存串 2.11.118-a。
 【验证】修复前 code 用例 143.5s 被误判 interrupted；通用评测目标 5/5。
+【App 2.11.132（2026-11-13，PATCH · 本地并发下限与不排队稳定性）】· 引擎 V2.4.1
+【主题】动态并发下限可能为1，导致不排队消息占满后本地任务等待超时。
+【修改】
+  - coordinator本地并发下限2；
+  - 槽等待60s→180s；
+  - no_queue等待全部job结束；
+  - local_run等待延长。
+【验证】local_run/no_queue/coordinator PASS；全量21套待复跑。
+
 【App 2.11.131（2026-11-13，PATCH · GUI会话默认直接插话）】· 引擎 V2.4.1
 【主题】GUI/旧客户端仍可能以queue提交。
 【修改】

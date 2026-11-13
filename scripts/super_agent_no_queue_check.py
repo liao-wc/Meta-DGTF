@@ -62,6 +62,19 @@ def main():
               {"pending": status.get("pending"),
                "status": status.get("status"),
                "task": (status.get("entry") or {}).get("task")})
+        # 同一 local session 的两条消息必须都结束，避免下一条验收被残留槽拖住。
+        settled = False
+        deadline2 = time.time() + 180
+        while time.time() < deadline2:
+            jobs = req("/api/agent/local/jobs").get("jobs") or []
+            mine = [j for j in jobs
+                    if str(j.get("local_session_id") or "") == sid
+                    and str(j.get("status") or "") in ("running", "queued")]
+            if not mine:
+                settled = True
+                break
+            time.sleep(3)
+        check("no_queue.all_jobs_settled", settled, {"session_id": sid})
         out["ok"] = all(c["ok"] for c in out["checks"])
     except Exception as exc:  # noqa: BLE001
         out["error"] = type(exc).__name__ + ": " + str(exc)[:400]

@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.131"
+APP_VERSION = "2.11.132"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -4544,7 +4544,7 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
                         {"progress": {"waiting_slot": True, "messages": 0}}))
             except Exception:
                 pass
-            _wait_end = _time.time() + 60
+            _wait_end = _time.time() + 180
             while not slot_acquired and _time.time() < _wait_end:
                 if not _job_active():
                     return
@@ -8438,7 +8438,7 @@ _SA_COORDINATOR_PATH = (Path(__file__).resolve().parent.parent
 
 
 def _sa_coordinator_default() -> dict:
-    return {"auto_tune": True, "min": 1, "max": 3, "last_tune": 0}
+    return {"auto_tune": True, "min": 2, "max": 3, "last_tune": 0}
 
 
 def _sa_coordinator_load() -> dict:
@@ -8457,7 +8457,7 @@ def _sa_coordinator_load() -> dict:
     except Exception:
         pass
     try:
-        data["min"] = max(1, min(8, int(data.get("min") or 1)))
+        data["min"] = max(2, min(8, int(data.get("min") or 2)))
         data["max"] = max(data["min"], min(8, int(data.get("max") or 3)))
         data["last_tune"] = float(data.get("last_tune") or 0)
     except Exception:
@@ -8474,7 +8474,7 @@ def _sa_coordinator_save(payload: dict = None) -> dict:
         data["auto_tune"] = bool(payload.get("auto_tune"))
     try:
         if payload.get("min") is not None:
-            data["min"] = max(1, min(8, int(payload.get("min"))))
+            data["min"] = max(2, min(8, int(payload.get("min"))))
         if payload.get("max") is not None:
             data["max"] = max(data["min"], min(8, int(payload.get("max"))))
         if payload.get("last_tune") is not None:
