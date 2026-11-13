@@ -367,6 +367,14 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+38. 全量 16 套与 worktree 收尾：
+   - full_check 新增 team_aggregation 线上团队综合；
+   - worktree finalize 跳过 worktree 内 git commit（patch 模式不需要），
+     避免 hook/锁超时和验证竞态；
+   - worktree 验收读取 isolation.json 的最终 result，并等待最长180s；
+   - local_run 首任务改为“只回复：本地验收通过”，降低长任务抖动；
+   - 后台全量 15/15 已通过；16 套待最终复跑。
+
 37. 团队线上综合验收：
    - scripts/super_agent_team_aggregation_check.py；
    - 三个角度不同答案的真实团队任务；

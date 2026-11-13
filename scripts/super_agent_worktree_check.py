@@ -75,20 +75,27 @@ def main():
 
         wd = ROOT / "dgtf_memory" / "super_agent_workers" / rid
         iso_file = wd / "isolation.json"
-        for _ in range(20):
+        for _ in range(180):
             if iso_file.is_file():
                 break
             time.sleep(1)
         merge = {}
+        if iso_file.is_file():
+            try:
+                _iso_data = json.loads(iso_file.read_text(encoding="utf-8"))
+                merge = _iso_data.get("result") or {}
+            except Exception:
+                merge = {}
         for _ in range(30):
             if (wd / "merge.json").is_file():
                 try:
-                    merge = json.loads((wd / "merge.json").read_text(
+                    _m = json.loads((wd / "merge.json").read_text(
                         encoding="utf-8"))
+                    if _m.get("changed") is not None:
+                        merge = _m
+                        break
                 except Exception:
-                    merge = {}
-                if merge.get("changed") is not None:
-                    break
+                    pass
             time.sleep(0.5)
         patch = wd / "changes.patch"
         patch_text = patch.read_text(encoding="utf-8") if patch.is_file() else ""

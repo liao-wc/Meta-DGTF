@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.122"
+APP_VERSION = "2.11.123"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -5891,18 +5891,10 @@ def _worker_isolation_finalize(ticket_id: str, iso: dict,
                     merge["patch"] = str(pd.relative_to(base))
                 else:
                     merge["error"] = "staged_diff_empty"
-                commit = _worker_isolation_git(
-                    ["-c", "user.name=SuperAgent Worker",
-                     "-c", "user.email=worker@local",
-                     "commit", "--no-verify", "-m",
-                     "worker " + wid + ": " + str(ticket_id)], cwd=str(wt))
-                if commit.get("ok"):
-                    rev = _worker_isolation_git(["rev-parse", "--short", "HEAD"],
-                                                cwd=str(wt))
-                    merge["commit"] = str(rev.get("stdout") or "")[:40]
-                else:
-                    merge["commit_error"] = str(
-                        commit.get("stderr") or "")[:160]
+                # Patch mode does not need a worktree commit; skip it to keep
+                # finalize fast and avoid git hook/lock timeouts. merge_mode=apply
+                # applies the captured patch directly to the main tree.
+                merge["commit"] = ""
                 main_st = _worker_isolation_git(["status", "--porcelain"])
                 merge["main_clean"] = not bool(
                     str(main_st.get("stdout") or "").strip())

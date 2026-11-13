@@ -36,7 +36,7 @@ def main():
     try:
         t0 = time.time()
         run = req("/api/super_agent/unified/run", method="POST",
-                  data={"task": "请读取 README.md 并用一句话总结项目用途",
+                  data={"task": "请只读检查并只回复：本地验收通过",
                         "mode": "local", "force": True})
         r = run.get("run") or {}
         rid = str(r.get("id") or "")

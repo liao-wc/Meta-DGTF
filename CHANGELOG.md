@@ -2,6 +2,15 @@
 【主题】宽限窗口 120s 短于慢任务耗时，代码类任务完成前被误判“执行中断”。
 【修改】_agent_local_chat_status 宽限窗口 120s→300s（对齐 max_wall_seconds）；版本 2.11.118，缓存串 2.11.118-a。
 【验证】修复前 code 用例 143.5s 被误判 interrupted；通用评测目标 5/5。
+【App 2.11.123（2026-11-13，PATCH · 全量16套准备与worktree收尾提速）】· 引擎 V2.4.1
+【主题】worktree内git commit超时导致收尾/验收竞态；全量缺线上团队综合。
+【修改】
+  - patch模式跳过worktree commit；
+  - worktree验收读isolation最终结果并等180s；
+  - full_check加入team_aggregation；
+  - local首任务改短任务。
+【验证】worktree/local专项PASS；线上团队综合3子会话+super_agent_key PASS；15/15此前通过；16套待复跑。
+
 【App 2.11.122（2026-11-13，PATCH · 线上团队不同答案综合）】· 引擎 V2.4.1
 【主题】团队不同答案的综合路径缺少线上验收；子会话120s易超时。
 【修改】
