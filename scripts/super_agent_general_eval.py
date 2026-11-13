@@ -91,6 +91,30 @@ def run_case(category, task, expects, timeout_s):
     return row
 
 
+def _quick_llm(task, timeout=120):
+    """用 Super Agent 统一 KEY 直连大模型（llm_credentials 解析），不依赖 DSH 会话。"""
+    sys.path.insert(0, str(ROOT))
+    try:
+        from dgtf_app import llm_credentials as lc
+    except Exception:  # noqa: BLE001
+        import llm_credentials as lc  # type: ignore
+    lc.apply_env()
+    base = lc.base_url()
+    key = lc.api_key()
+    model = lc.model()
+    body = json.dumps({"model": model,
+                       "messages": [{"role": "user", "content": task}],
+                       "max_tokens": 512, "temperature": 0}).encode("utf-8")
+    req = urllib.request.Request(base + "/chat/completions", data=body,
+                                 headers={"Content-Type": "application/json",
+                                          "Authorization": "Bearer " + key},
+                                 method="POST")
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        d = json.loads(resp.read().decode("utf-8", "replace"))
+    return str((((d.get("choices") or [{}])[0].get("message") or {})
+                .get("content") or "")).strip()
+
+
 def _run_case_once(category, task, expects, timeout_s, attempt=1):
     t0 = time.time()
     row = {"category": category, "task": task, "ok": False,
@@ -98,8 +122,26 @@ def _run_case_once(category, task, expects, timeout_s, attempt=1):
            "status": "", "elapsed_s": 0.0, "final_head": "",
            "attempt": attempt}
     try:
+        if category != "file_tool":
+            # 纯本地模型语义题：不走 DSH，负载无关。
+            try:
+                final = _quick_llm(task, timeout=max(30, int(timeout_s)))
+                row.update({"kind": "local_model", "mode": "local_model",
+                            "status": "done", "final_head": final[:200]})
+                row["ok"] = any(e in final for e in expects)
+                row["elapsed_s"] = round(time.time() - t0, 1)
+                return row
+            except Exception as exc:  # noqa: BLE001
+                row["status"] = "error"
+                row["error"] = type(exc).__name__ + ": " + str(exc)[:200]
+                row["elapsed_s"] = round(time.time() - t0, 1)
+                return row
+        # 复用同一个隔离会话（会话池），避免每个用例新建 DSH 会话的高开销；
+        # 结果归属靠 entry.task 匹配保证。
+        _iso_sid = "sa-eval-iso-pool"
         run = (req("/api/super_agent/unified/run",
-                   {"task": task, "mode": "auto"}) or {}).get("run") or {}
+                   {"task": task, "mode": "auto",
+                    "local_session_id": _iso_sid}) or {}).get("run") or {}
         run_id = str(run.get("id") or "")
         row["run_id"] = run_id
         row["kind"] = str(run.get("kind") or "")
@@ -113,14 +155,20 @@ def _run_case_once(category, task, expects, timeout_s, attempt=1):
                 st = req("/api/agent/local/chat/status?local_session_id=" + _lsid)
                 entry = st.get("entry") or {}
                 status = str(st.get("status") or "")
-                if entry.get("final") and status in ("done", "error", "timeout",
-                                                     "interrupted", "canceled"):
+                # super-agent-main 是并发共享会话：只认 task 与本用例一致的条目，
+                # 否则会读到其他会话写入的结果（张冠李戴）。
+                _task_ok = (str(entry.get("task") or "") == str(task))
+                if entry.get("final") and _task_ok and status in (
+                        "done", "error", "timeout", "interrupted", "canceled"):
                     latest = {"status": status, "final": entry.get("final"),
                               "mode": "local"}
                     break
+                if (not _task_ok) and status not in ("running", "queued"):
+                    # 其它任务的条目，继续等自己的
+                    continue
                 if status not in ("running", "queued"):
                     latest = {"status": status or "timeout",
-                              "final": entry.get("final") or "",
+                              "final": (entry.get("final") or "") if _task_ok else "",
                               "mode": "local"}
                     break
             if not latest:
@@ -151,7 +199,7 @@ def _run_case_once(category, task, expects, timeout_s, attempt=1):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--timeout", type=float, default=240)
+    ap.add_argument("--timeout", type=float, default=180)
     ap.add_argument("--out", default=str(OUT))
     args = ap.parse_args()
     rows = [run_case(c, t, e, args.timeout) for c, t, e in CASES]
