@@ -12,6 +12,15 @@
 【主题】宽限窗口 120s 短于慢任务耗时，代码类任务完成前被误判“执行中断”。
 【修改】_agent_local_chat_status 宽限窗口 120s→300s（对齐 max_wall_seconds）；版本 2.11.118，缓存串 2.11.118-a。
 【验证】修复前 code 用例 143.5s 被误判 interrupted；通用评测目标 5/5。
+【App 2.11.166（2026-11-14，PATCH · 高负载健康接口快速化与实机UI验收记录）】· 引擎 V2.4.1
+【主题】health/unified状态端点高负载超时，UI验收受阻。
+【修改】
+  - health默认轻量快路径，full=1保留完整；
+  - coordinator/permissions后台缓存；
+  - unified/status warming缓存回退同步；
+  - 浏览器增加单轮冒烟模式。
+【验证】draft/click PASS，turn1 PASS；unified/run 59.28s导致整轮UI超时未通过。
+
 【App 2.11.165（2026-11-14，PATCH · coordinator/session_permissions高负载缓存）】· 引擎 V2.4.1
 【主题】高负载下coordinator/permissions同步查DSH超时。
 【修改】

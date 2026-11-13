@@ -57,6 +57,20 @@ def _app_ready(timeout=120):
                     context=ctx, timeout=5) as resp:
                 data = json.loads(resp.read().decode("utf-8", "replace"))
             if data.get("ok"):
+                try:
+                    with urllib.request.urlopen(
+                            "https://127.0.0.1:8765/api/super_agent/health?t="
+                            + token, context=ctx, timeout=30) as resp:
+                        resp.read()
+                except Exception:
+                    pass
+                try:
+                    with urllib.request.urlopen(
+                            "https://127.0.0.1:8765/api/super_agent/unified/status?t="
+                            + token, context=ctx, timeout=30) as resp:
+                        resp.read()
+                except Exception:
+                    pass
                 return True
         except Exception:
             pass

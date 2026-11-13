@@ -87,7 +87,7 @@ def main():
         send("你好")
         wait.until(EC.presence_of_element_located(
             (By.CSS_SELECTOR, ".sa-home-turn")))
-        WebDriverWait(driver, 60).until(lambda d: len(d.find_elements(
+        WebDriverWait(driver, 120).until(lambda d: len(d.find_elements(
             By.CSS_SELECTOR, ".sa-main-reply")) >= 1)
         body_text = driver.find_element(By.ID, "runlog-body").text
         check("turn1.output", ("你好" in body_text) and ("等待执行过程" not in body_text),
@@ -96,12 +96,21 @@ def main():
         check("header.visible", header.is_displayed(), header.text)
         check("content.no_runtime_group", "运行输出" not in body_text,
               body_text[:300])
+        if str(__import__("os").getenv("DGTF_UI_ONE_TURN", "")).lower() in (
+                "1", "true", "yes", "on"):
+            SHOT.parent.mkdir(parents=True, exist_ok=True)
+            driver.save_screenshot(str(SHOT))
+            check("screenshot.saved", SHOT.is_file(),
+                  {"path": str(SHOT), "bytes": SHOT.stat().st_size if SHOT.is_file() else 0})
+            out["ok"] = all(c["ok"] for c in out["checks"])
+            print(json.dumps(out, ensure_ascii=False, indent=2))
+            return 0 if out["ok"] else 1
 
         # 3) Second message should preserve the first turn.
         send("你好")
-        WebDriverWait(driver, 60).until(lambda d: len(d.find_elements(
+        WebDriverWait(driver, 120).until(lambda d: len(d.find_elements(
             By.CSS_SELECTOR, ".sa-home-turn")) >= 2)
-        WebDriverWait(driver, 60).until(lambda d: len(d.find_elements(
+        WebDriverWait(driver, 120).until(lambda d: len(d.find_elements(
             By.CSS_SELECTOR, ".sa-main-reply")) >= 2)
         body_text2 = driver.find_element(By.ID, "runlog-body").text
         turns = len(driver.find_elements(By.CSS_SELECTOR, ".sa-home-turn"))

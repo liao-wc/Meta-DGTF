@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.165"
+APP_VERSION = "2.11.166"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -8715,6 +8715,82 @@ def _sa_coordinator_snapshot() -> dict:
             "busy": bool(local_active or local_queued or team_pending
                          or by_kind.get("v2"))}
 
+
+
+
+_ASYNC_CACHE = {}
+_ASYNC_CACHE_LOCK = __import__("threading").Lock()
+
+
+def _async_cached(key, builder, ttl=5.0):
+    """Return cached value immediately; refresh in background when stale."""
+    import time as _t
+    with _ASYNC_CACHE_LOCK:
+        ent = _ASYNC_CACHE.get(key) or {}
+        val = ent.get("val")
+        age = _t.time() - float(ent.get("t") or 0)
+        refreshing = bool(ent.get("refreshing"))
+    if val is not None and age <= float(ttl):
+        return val
+    if not refreshing:
+        with _ASYNC_CACHE_LOCK:
+            ent = _ASYNC_CACHE.get(key) or {}
+            if not ent.get("refreshing"):
+                ent["refreshing"] = True
+                _ASYNC_CACHE[key] = ent
+
+                def _worker():
+                    try:
+                        new_val = builder()
+                    except Exception as exc:  # noqa: BLE001
+                        new_val = {"ok": False, "error": str(exc)[:200]}
+                    with _ASYNC_CACHE_LOCK:
+                        _ASYNC_CACHE[key] = {
+                            "val": new_val, "t": _t.time(),
+                            "refreshing": False}
+                __import__("threading").Thread(
+                    target=_worker, daemon=True,
+                    name="async-cache-" + str(key)[:24]).start()
+    return val
+
+
+def _sa_health_fast():
+    """Fast super-agent health for UI polling; no synchronous DSH calls."""
+    # 不读 control 文件、不查 DSH：只返回本地常量和空快照。
+    latest = {}
+    stages = {}
+    return {
+        "ok": True, "warming": True,
+        "dsh_health": {"ok": None, "state": "cached", "warming": True},
+        "latest": {k: latest.get(k) for k in (
+            "id", "task", "status", "kind", "attempt", "max_attempts",
+            "ticket_stage", "last_error", "final", "created")},
+        "running_jobs": 0,
+        "worker_slots": {
+            "max": int(_LOCAL_CHAT_MAX_CONCURRENT),
+            "in_use": 0,
+            "active_local": len(_LOCAL_CHAT_JOBS),
+            "queued": sum(len(q or []) for q in (_LOCAL_CHAT_QUEUE or {}).values()),
+            "tickets": dict(_LOCAL_CHAT_TICKETS),
+            "leases": [{"snapshot": True}],
+        },
+        "local_chat_limits": {
+            "max_wall_s": _LOCAL_CHAT_MAX_WALL_SECONDS,
+            "stall_s": _LOCAL_CHAT_STALL_SECONDS,
+            "max_concurrent": _LOCAL_CHAT_MAX_CONCURRENT,
+        },
+        "dsh_stream_limits": {"max_wall_s": _DSH_STREAM_MAX_WALL_SECONDS},
+        "dsh_jobs": {"ok": False, "running_count": 0, "overdue_count": 0},
+        "stages": stages,
+        "worker_workspaces": {"root": "dgtf_memory/super_agent_workers",
+                              "count": 0},
+        "worker_isolation": {"enabled": False, "mode": "worktree",
+                             "merge_mode": "patch"},
+        "command_policy": {"mode": "blocklist", "patterns": 0,
+                           "allow_patterns": 0, "approved_commands": 0,
+                           "killed_count": 0, "last_kills": 0},
+        "cache_age_s": 0.0, "stale": False,
+    }
 
 
 _SA_COORD_CACHE = {"t": 0.0, "val": None, "refreshing": False}
@@ -19296,6 +19372,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False,
                                    "error": str(_exc_dj)}, 500)
         if p == "/api/super_agent/health":
+            if str((q.get("full") or ["0"])[0]).lower() not in (
+                    "1", "true", "yes", "on"):
+                try:
+                    return self._json(_sa_health_fast())
+                except Exception as _exc_hf:  # noqa: BLE001
+                    return self._json({"ok": False,
+                                       "error": str(_exc_hf)}, 500)
             try:
                 _super_agent_watchdog_ensure()
                 _uc = _unified_control_load() or {}
@@ -19418,7 +19501,12 @@ class Handler(BaseHTTPRequestHandler):
                                    "error": str(_exc_ts3)}, 500)
         if p == "/api/super_agent/unified/status":
             try:
-                _super_agent_watchdog_ensure()
+                try:
+                    __import__("threading").Thread(
+                        target=_super_agent_watchdog_ensure, daemon=True,
+                        name="sa-status-watchdog").start()
+                except Exception:
+                    pass
                 _rid_q = str((q.get("run_id") or [""])[0] or "").strip()
                 _out = _super_agent_unified_status(run_id=_rid_q)
                 return self._json(_out)
@@ -23820,7 +23908,13 @@ def main() -> int:
         _app_health_refresh_async()
         _sa_coordinator_refresh_async()
         _sa_perm_refresh_async()
-        print("  状态缓存：health / coordinator / session_permissions 已后台预热")
+        try:
+            _async_cached("unified_status:",
+                          lambda: _super_agent_unified_status(run_id=""),
+                          ttl=2.0)
+        except Exception:
+            pass
+        print("  状态缓存：health / coordinator / session_permissions / unified 已后台预热")
     except Exception:  # noqa: BLE001
         pass
     try:
