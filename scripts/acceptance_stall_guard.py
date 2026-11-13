@@ -25,10 +25,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 MEM = ROOT / "dgtf_memory"
 CANDIDATE_LOCKS = [MEM / ".eml.lock"]
+# ★ 不收录 probe_layer_goals / fact_corpus_batch：它们大部分时间在等引擎/LLM，
+#   父进程与子进程 CPU 都可能很低，按 CPU 判卡死再 --kill 会误杀合法长跑
+#   （实测两次：case both 跑到 18-20 分钟被外部终止，证据丢失）。
+#   这两类跑次的健康度用「case 墙钟 + 产物落盘」判断，不用 kill。
 STALL_NAMES = ("fast_gate.py", "final_acceptance.py", "run_super_agent_acceptance.py",
                "super_agent_acceptance_matrix.py", "run_v2_tests.py",
-               "tests_acceptance_semantics.py",
-               "probe_layer_goals.py", "fact_corpus_batch.py")
+               "tests_acceptance_semantics.py")
 
 
 def _pid_alive(pid: int) -> bool:
