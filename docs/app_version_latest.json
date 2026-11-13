@@ -1,54 +1,54 @@
 {
  "ok": true,
- "version": "2.11.126",
+ "version": "2.11.127",
  "cache_tags": [
-  "2.11.126-full-access-noqueue"
+  "2.11.127-team-isolation"
  ],
  "checks": [
   {
    "name": "APP_VERSION 可读",
    "ok": true,
-   "detail": "2.11.126"
+   "detail": "2.11.127"
   },
   {
    "name": "静态查询串同版本",
    "ok": true,
-   "detail": "['2.11.126-full-access-noqueue']"
+   "detail": "['2.11.127-team-isolation']"
   },
   {
    "name": "根 README 当前版本",
    "ok": true,
-   "detail": "2.11.126"
+   "detail": "2.11.127"
   },
   {
    "name": "App README 当前版本",
    "ok": true,
-   "detail": "2.11.126"
+   "detail": "2.11.127"
   },
   {
    "name": "PROJECT_LAYOUT 当前版本",
    "ok": true,
-   "detail": "2.11.126"
+   "detail": "2.11.127"
   },
   {
    "name": "发布说明存在",
    "ok": true,
-   "detail": "2.11.126"
+   "detail": "2.11.127"
   },
   {
    "name": "CHANGELOG 含当前 App 版本",
    "ok": true,
-   "detail": "2.11.126"
+   "detail": "2.11.127"
   },
   {
    "name": "NAMING 当前 App 版本",
    "ok": true,
-   "detail": "2.11.126"
+   "detail": "2.11.127"
   },
   {
    "name": "NAMING App 发布标签",
    "ok": true,
-   "detail": "2.11.126"
+   "detail": "2.11.127"
   }
  ]
 }

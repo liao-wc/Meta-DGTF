@@ -367,6 +367,12 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+41. 团队子会话答案隔离：
+   - 轮询只接受 seq > before 的新 assistant 消息，避免复用会话旧答案污染；
+   - 团队派发前取消旧子会话残留回合，释放 DSH 并发槽；
+   - team 专项实测：children_done=3，answer="团队生产验收通过（子1/子2/子3）"；
+   - 解决 "团队生产验收未通过" 等旧上下文串台。
+
 40. 全权限与会话消息不排队：
    - 新增 GET /api/super_agent/session_permissions 与
      POST /api/super_agent/session_permissions/apply；

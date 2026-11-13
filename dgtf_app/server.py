@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.126"
+APP_VERSION = "2.11.127"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -5002,8 +5002,16 @@ def _unified_control_save(data):
         data["runs"] = runs[-50:]
         p = _unified_control_file()
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(_json.dumps(data, ensure_ascii=False, indent=1),
-                     encoding="utf-8")
+        # [原子写] 直接 write_text 会让并发读者读到半截 JSON（实测状态接口
+        #   偶发 recent_runs=[]、latest 闪烁）——先写临时文件再 os.replace。
+        import os as _os2
+        _body = _json.dumps(data, ensure_ascii=False, indent=1)
+        _tmp = p.with_suffix(p.suffix + ".tmp")
+        try:
+            _tmp.write_text(_body, encoding="utf-8")
+            _os2.replace(_tmp, p)
+        except Exception:
+            p.write_text(_body, encoding="utf-8")
         _total_store_sync_run(latest)
     except Exception:
         pass
@@ -8086,7 +8094,73 @@ def _super_agent_unified_timeline() -> dict:
     return _super_agent_unified_timeline_build()
 
 
+_UNIFIED_TEAM_RECONCILE_AT = [0.0]
+
+
+def _unified_team_reconcile(force=False):
+    """把团队统一运行的队列终态回写控制文件。
+
+    背景：status 接口原来只在**读**时用队列表覆盖 out.status，控制文件里的
+    runs 仍停在 queued —— 任务早就 done，历史记录/去重/接管却还当它在排队
+    （实测 5 条团队运行卡在 queued，其中 2 条 queue_id 在队列表里已不存在）。
+    这里只在状态真正跃迁时落盘，且 3 秒节流，避免每次轮询都写文件。
+    """
+    import time as _t
+    now = _t.time()
+    if not force and now - _UNIFIED_TEAM_RECONCILE_AT[0] < 3.0:
+        return 0
+    _UNIFIED_TEAM_RECONCILE_AT[0] = now
+    try:
+        data = _unified_control_load()
+        runs = [r for r in (data.get("runs") or []) if isinstance(r, dict)]
+        if not runs:
+            return 0
+        qrows = {str(r.get("id") or ""): r
+                 for r in (_closed_loop_queue_read() or [])
+                 if isinstance(r, dict)}
+    except Exception:
+        return 0
+    changed = 0
+    for run in runs:
+        if str(run.get("kind") or "") != "team":
+            continue
+        if str(run.get("status") or "") not in ("queued", "running"):
+            continue
+        qid = str(run.get("queue_id") or "")
+        row = qrows.get(qid) if qid else None
+        try:
+            age = now - float(run.get("created") or 0)
+        except (TypeError, ValueError):
+            age = 0.0
+        if row is None:
+            if age < 900.0:
+                continue          # 队列可能还没落盘/刚派发，给 15 分钟宽限
+            patch = {"status": "error", "finished_at": now,
+                     "final": "队列表未见该任务（queue_id 已丢失，按失败收口）"}
+        else:
+            st = str(row.get("status") or "")
+            if st in ("pending", "submitting", "running"):
+                continue
+            if st == "done":
+                patch = {"status": "done", "finished_at": now,
+                         "final": str(row.get("answer") or "")}
+            else:
+                patch = {"status": "error", "finished_at": now,
+                         "final": str(row.get("error") or st or "团队任务失败")}
+        run.update(patch)
+        try:
+            _unified_control_save({"latest": dict(run)})
+        except Exception:
+            pass
+        changed += 1
+    return changed
+
+
 def _super_agent_unified_status(run_id: str = "") -> dict:
+    try:
+        _unified_team_reconcile()
+    except Exception:
+        pass
     data = _unified_control_load()
     latest = data.get("latest") or {}
     _want = str(run_id or "").strip()
@@ -13010,10 +13084,39 @@ def _closed_loop_queue_read():
 
 
 def _closed_loop_queue_write(rows):
+    """写队列：先合并磁盘新增行，再原子替换。
+
+    ★ [并发丢单] 派发 worker 与 /unified/run 各自 read-modify-write 同一份
+      dsh_queue.json；worker 用旧快照整份覆盖时，会把刚 append 的新任务抹掉
+      （实测 2 条团队任务 queue_id 在队列表里消失 ⇒ 统一运行永远 queued）。
+      这里落盘前把「磁盘有、内存没有」的行补回，保证 append 不丢。
+    """
+    import os as _os
     p = _closed_loop_queue_state_path()
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(json.dumps(rows, ensure_ascii=False, indent=1),
-                 encoding="utf-8")
+    try:
+        cur = json.loads(p.read_text(encoding="utf-8"))
+        if not isinstance(cur, list):
+            cur = []
+    except Exception:
+        cur = []
+    try:
+        have = {str((r or {}).get("id") or "") for r in rows
+                if isinstance(r, dict)}
+        for _old in cur:
+            if not isinstance(_old, dict):
+                continue
+            if str(_old.get("id") or "") not in have:
+                rows.append(_old)
+    except Exception:
+        pass
+    body = json.dumps(rows, ensure_ascii=False, indent=1)
+    tmp = p.with_suffix(p.suffix + ".tmp")
+    try:
+        tmp.write_text(body, encoding="utf-8")
+        _os.replace(tmp, p)
+    except Exception:
+        p.write_text(body, encoding="utf-8")
 
 
 def _closed_loop_queue_recover_stale(limit_age_s=600.0, old_age_s=1800.0,
@@ -13092,6 +13195,28 @@ def _closed_loop_queue_worker_loop():
                 main_sid = str(st.get("main_session_id") or "")
                 running = set(str(x) for x in (ast.get("running") or []))
                 wanted = req.get("sessions") or ["all"]
+                # 团队派发前先取消旧子会话的残留回合，释放 DSH 并发槽；
+                # 否则复用会话的旧回合会让 /api/dsh/direct 排队超时。
+                if wanted == ["all"]:
+                    _cancelled = 0
+                    for _c in (st.get("children") or []):
+                        _csid = str(_c.get("session_id") or "")
+                        if not _csid:
+                            continue
+                        try:
+                            _dc._post("/api/dsh/sessions/" + _csid + "/cancel",
+                                      {}, timeout=10)
+                            _cancelled += 1
+                        except Exception:
+                            pass
+                    if _cancelled:
+                        _t.sleep(1.0)
+                        try:
+                            ast = _dc._get("/api/dsh/app_state", timeout=15) or {}
+                            st = ast.get("state") or {}
+                            running = set(str(x) for x in (ast.get("running") or []))
+                        except Exception:
+                            pass
 
                 def _collect_idle(_astv):
                     _idle = []
@@ -13228,6 +13353,7 @@ def _closed_loop_queue_worker_loop():
                         except Exception:
                             continue
                         task_seq = 0
+                        _base_seq = int(item.get("before") or 0)
                         for m in (now.get("messages") or []):
                             try:
                                 seq = int(m.get("seq") or 0)
@@ -13235,11 +13361,14 @@ def _closed_loop_queue_worker_loop():
                                 continue
                             role = str(m.get("role") or "")
                             txt = str(m.get("text") or "").strip()
-                            if (not task_seq and role == "user" and task_key
-                                    and task_key in txt):
+                            if (not task_seq and role == "user"
+                                    and seq > _base_seq):
+                                # 本轮 task 可能被 DSH 改写；用 before 兜底，
+                                # 避免误取复用会话里的旧 assistant 答案。
                                 task_seq = seq
-                                continue
-                            if task_seq and role == "assistant" and seq > task_seq and txt:
+                            if (role == "assistant"
+                                    and seq > max(task_seq, _base_seq)
+                                    and txt):
                                 item["answer"] = txt
                         if item["answer"]:
                             results.append({"session_name": item["session_name"],
