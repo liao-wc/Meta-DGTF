@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.39"
+APP_VERSION = "2.11.40"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -4612,6 +4612,18 @@ def _unified_control_load():
 def _unified_control_save(data):
     import json as _json
     try:
+        data = dict(data or {})
+        old = _unified_control_load()
+        runs = list(data.get("runs")
+                    if isinstance(data.get("runs"), list)
+                    else (old.get("runs") or []))
+        latest = data.get("latest")
+        if isinstance(latest, dict) and latest.get("id"):
+            rid = str(latest.get("id") or "")
+            runs = [r for r in runs
+                    if str((r or {}).get("id") or "") != rid]
+            runs.append(latest)
+        data["runs"] = runs[-50:]
         p = _unified_control_file()
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(_json.dumps(data, ensure_ascii=False, indent=1),
@@ -5308,6 +5320,7 @@ def _super_agent_watchdog_ensure():
 
 
 _SA_TIMELINE_CACHE = {"t": 0.0, "val": {}}
+_SA_TIMELINE_REFRESHING = {"v": False}
 _SA_DSH_EVENTS_CACHE = {"t": 0.0, "val": {}}
 _SA_DSH_SESSION_EV_CACHE = {}
 
@@ -5356,13 +5369,10 @@ def _sa_dsh_session_events(sid: str, limit: int = 24):
 
 
 
-def _super_agent_unified_timeline() -> dict:
-    """汇聚统一运行、本地会话、DSH 当前流、团队队列与四闭环的完整会话时间线。"""
+def _super_agent_unified_timeline_build() -> dict:
+    """构建统一运行、本地会话、DSH 当前流、团队队列与四闭环的完整会话时间线。"""
     import time as _t
     now = _t.time()
-    cached = _SA_TIMELINE_CACHE.get("val") or {}
-    if cached and now - float(_SA_TIMELINE_CACHE.get("t") or 0) < 2.0:
-        return cached
     events = []
     sources = {}
     seen = set()
@@ -5425,6 +5435,29 @@ def _super_agent_unified_timeline() -> dict:
                  str(latest.get("status") or ""),
                  str(latest.get("local_session_id") or ""),
                  float(latest.get("updated") or latest.get("created") or now))
+
+    # 1b) 历史统一运行（最近 8 条）
+    try:
+        for _r in (_uc.get("runs") or [])[-8:]:
+            if not isinstance(_r, dict):
+                continue
+            if str(_r.get("id") or "") == str(latest.get("id") or ""):
+                continue
+            _add("unified", "task", str(_r.get("task") or "")[:300],
+                 " · ".join(x for x in (
+                     str(_r.get("mode") or ""), str(_r.get("status") or "")) if x),
+                 str(_r.get("status") or ""),
+                 str(_r.get("local_session_id") or _r.get("dsh_session_id")
+                     or _r.get("queue_id") or ""),
+                 float(_r.get("created") or now))
+            if _r.get("final"):
+                _add("unified", "output", "历史统一输出",
+                     str(_r.get("final"))[:1000],
+                     str(_r.get("status") or ""),
+                     str(_r.get("local_session_id") or ""),
+                     float(_r.get("updated") or _r.get("created") or now))
+    except Exception:
+        pass
 
     # 2) 本地任务/会话历史（所有已登记会话，最近 3 条）
     try:
@@ -5634,12 +5667,45 @@ def _super_agent_unified_timeline() -> dict:
     return out
 
 
+def _super_agent_unified_timeline() -> dict:
+    """时间线读取：缓存优先；过期时立即返回旧值并后台刷新。"""
+    import time as _t
+    cached = _SA_TIMELINE_CACHE.get("val") or {}
+    age = _t.time() - float(_SA_TIMELINE_CACHE.get("t") or 0)
+    if cached and age < 2.0:
+        return cached
+    if cached:
+        if not _SA_TIMELINE_REFRESHING.get("v"):
+            _SA_TIMELINE_REFRESHING["v"] = True
+
+            def _bg():
+                try:
+                    _super_agent_unified_timeline_build()
+                except Exception:
+                    pass
+                finally:
+                    _SA_TIMELINE_REFRESHING["v"] = False
+
+            try:
+                import threading as _th
+                _th.Thread(target=_bg, daemon=True,
+                           name="unified-timeline-refresh").start()
+            except Exception:
+                _SA_TIMELINE_REFRESHING["v"] = False
+        return cached
+    return _super_agent_unified_timeline_build()
+
+
 def _super_agent_unified_status() -> dict:
     data = _unified_control_load()
     latest = data.get("latest") or {}
     if not latest:
         return {"ok": True, "latest": None}
     out = dict(latest)
+    try:
+        out["recent_runs"] = list((data.get("runs") or [])[-12:])
+    except Exception:
+        out["recent_runs"] = []
     try:
         out["health"] = {k: _dsh_health_snapshot().get(k)
                          for k in ("ok", "state")}
@@ -19473,6 +19539,22 @@ def main() -> int:
 
         _th_out.Thread(target=_warm_outputs, daemon=True,
                        name="outputs-warm").start()
+    except Exception:  # noqa: BLE001
+        pass
+    # 统一会话时间线预热：首次读取 DSH/子会话事件需要数秒，后台先填缓存。
+    try:
+        import threading as _th_tl
+
+        def _warm_timeline():
+            import time as _t_warm
+            _t_warm.sleep(2.0)
+            try:
+                _super_agent_unified_timeline()
+            except Exception:  # noqa: BLE001
+                pass
+
+        _th_tl.Thread(target=_warm_timeline, daemon=True,
+                      name="unified-timeline-warm").start()
     except Exception:  # noqa: BLE001
         pass
     try:
