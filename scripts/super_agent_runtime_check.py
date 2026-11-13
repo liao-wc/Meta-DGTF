@@ -112,7 +112,26 @@ def main():
     check("outbox.result", bool(ob) and str(ob.get("status") or "") == "sent",
           {k: (ob or {}).get(k) for k in (
               "ticket_id", "kind", "status", "attempts", "delivered_at",
-              "last_error")})
+              "last_error", "channel", "delivery_result")})
+    channels = req("/api/super_agent/outbox/channels")
+    file_info = channels.get("delivery_file") or {}
+    delivery_path = Path(str(file_info.get("path") or ""))
+    delivered_text = ""
+    for _ in range(10):
+        try:
+            if delivery_path.is_file():
+                delivered_text = delivery_path.read_text(encoding="utf-8")
+        except Exception:
+            delivered_text = ""
+        if str(r.get("id") or "") in delivered_text:
+            break
+        time.sleep(1)
+    check("outbox.channel_file", channels.get("ok") is True
+          and file_info.get("exists") is True,
+          {"channels": channels.get("channels"),
+           "path": str(delivery_path), "bytes": file_info.get("bytes")})
+    check("outbox.file_delivery", str(r.get("id") or "") in delivered_text,
+          {"path": str(delivery_path), "lines": delivered_text.count("\n")})
     store = req("/api/total_store/status")
     counts = store.get("counts") or {}
     check("total_store.counts", store.get("ok") and counts.get("sa_sessions", 0) > 0

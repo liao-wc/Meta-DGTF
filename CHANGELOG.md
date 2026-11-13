@@ -1,3 +1,13 @@
+【App 2.11.83（2026-11-13，PATCH · Outbox外部投递通道）】· 引擎 V2.4.1
+【主题】Outbox 只有总存储回执，缺少外部投递边界。
+【修改】
+  - outbox 增加 channel/delivery_result；
+  - 默认 file 通道写 outbox_delivery.jsonl；
+  - 支持 webhook 通道；
+  - 新增 /api/super_agent/outbox/channels；
+  - 验收覆盖文件投递。
+【验证】runtime check 全 PASS；outbox sent；delivery_result file 成功；outbox_delivery.jsonl 生成；channel_file/file_delivery 通过。
+
 【App 2.11.82（2026-11-13，PATCH · 显式Mandate授权模型）】· 引擎 V2.4.1
 【主题】缺少“谁能触发、允许做什么”的显式授权记录与门禁。
 【修改】

@@ -58,7 +58,9 @@ def _db():
                  "kind TEXT, payload TEXT NOT NULL, status TEXT NOT NULL, "
                  "attempts INTEGER NOT NULL DEFAULT 0, created REAL, "
                  "updated REAL, next_at REAL, dedupe_key TEXT UNIQUE, "
-                 "delivered_at REAL, last_error TEXT)")
+                 "delivered_at REAL, last_error TEXT, "
+                 "channel TEXT NOT NULL DEFAULT 'app', "
+                 "delivery_result TEXT)")
     conn.commit()
     try:
         _cols = {str(r[1]) for r in conn.execute(
@@ -67,6 +69,11 @@ def _db():
             conn.execute("ALTER TABLE outbox ADD COLUMN delivered_at REAL")
         if "last_error" not in _cols:
             conn.execute("ALTER TABLE outbox ADD COLUMN last_error TEXT")
+        if "channel" not in _cols:
+            conn.execute("ALTER TABLE outbox ADD COLUMN "
+                         "channel TEXT NOT NULL DEFAULT 'app'")
+        if "delivery_result" not in _cols:
+            conn.execute("ALTER TABLE outbox ADD COLUMN delivery_result TEXT")
         _tcols = {str(r[1]) for r in conn.execute(
             "PRAGMA table_info(tickets)").fetchall()}
         for _c in ("started_at", "finished_at", "duration_s"):
@@ -348,7 +355,7 @@ def ticket_metrics(days: int = 7) -> dict:
 
 
 def outbox_enqueue(ticket_id: str, kind: str, payload: dict,
-                   dedupe_key: str = "") -> bool:
+                   dedupe_key: str = "", channel: str = "app") -> bool:
     """Enqueue one durable delivery/effect record (at-least-once index)."""
     ticket_id = str(ticket_id or "")
     kind = str(kind or "result")
@@ -361,9 +368,10 @@ def outbox_enqueue(ticket_id: str, kind: str, payload: dict,
         conn.execute(
             "INSERT OR IGNORE INTO outbox("
             "ticket_id, kind, payload, status, attempts, created, updated, "
-            "next_at, dedupe_key) VALUES(?,?,?,?,?,?,?,?,?)",
+            "next_at, dedupe_key, channel) VALUES(?,?,?,?,?,?,?,?,?,?)",
             (ticket_id, kind, json.dumps(payload or {}, ensure_ascii=False),
-             "pending", 0, now, now, now, key))
+             "pending", 0, now, now, now, key,
+             str(channel or "app")))
         conn.commit()
         conn.close()
         return True
@@ -377,11 +385,12 @@ def outbox_list(limit: int = 50) -> list:
     try:
         rows = conn.execute(
             "SELECT id, ticket_id, kind, payload, status, attempts, created, "
-            "updated, next_at, dedupe_key, delivered_at, last_error "
+            "updated, next_at, dedupe_key, delivered_at, last_error, "
+            "channel, delivery_result "
             "FROM outbox ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
         keys = ("id", "ticket_id", "kind", "payload", "status", "attempts",
                 "created", "updated", "next_at", "dedupe_key",
-                "delivered_at", "last_error")
+                "delivered_at", "last_error", "channel", "delivery_result")
         out = []
         for r in rows:
             d = dict(zip(keys, r))
@@ -410,14 +419,17 @@ def outbox_mark_sent(ticket_id: str, kind: str = "result") -> int:
         conn.close()
 
 
-def outbox_mark_sent_by_id(row_id: int) -> int:
+def outbox_mark_sent_by_id(row_id: int,
+                           delivery_result: dict | None = None) -> int:
     conn = _db()
     try:
         now = time.time()
         cur = conn.execute(
             "UPDATE outbox SET status='sent', updated=?, delivered_at=?, "
-            "attempts=attempts+1 WHERE id=? AND status='pending'",
-            (now, now, int(row_id)))
+            "attempts=attempts+1, delivery_result=? "
+            "WHERE id=? AND status='pending'",
+            (now, now, json.dumps(delivery_result or {}, ensure_ascii=False),
+             int(row_id)))
         conn.commit()
         return int(cur.rowcount or 0)
     finally:
@@ -457,13 +469,13 @@ def outbox_due(limit: int = 20) -> list:
     conn = _db()
     try:
         rows = conn.execute(
-            "SELECT id, ticket_id, kind, payload, attempts FROM outbox "
-            "WHERE status='pending' AND next_at<=? ORDER BY id LIMIT ?",
-            (time.time(), limit)).fetchall()
+            "SELECT id, ticket_id, kind, payload, attempts, channel "
+            "FROM outbox WHERE status='pending' AND next_at<=? "
+            "ORDER BY id LIMIT ?", (time.time(), limit)).fetchall()
         out = []
         for r in rows:
             item = {"id": r[0], "ticket_id": r[1], "kind": r[2],
-                    "attempts": r[4], "payload": {}}
+                    "attempts": r[4], "channel": r[5], "payload": {}}
             try:
                 item["payload"] = json.loads(r[3] or "{}")
             except Exception:  # noqa: BLE001

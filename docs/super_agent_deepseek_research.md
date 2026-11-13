@@ -104,10 +104,16 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 危险动作（删除整个项目/格式化磁盘等）需 confirm_danger；
    - mandates 持久化到 total_store，提供 /api/super_agent/mandates 与 /api/super_agent/policy；
    - 运行验收覆盖 source 拒绝与危险动作拒绝。
+11. Outbox 外部投递通道：
+   - 默认 file 通道写 outbox_delivery.jsonl；
+   - 支持 webhook 通道（可配置 URL）；
+   - outbox 记录 channel/delivery_result；
+   - 新增 /api/super_agent/outbox/channels；
+   - 验收覆盖 channel_file 与 file_delivery。
 
 ## 四、仍缺的能力
 
-- 外部渠道投递（当前回执写入总存储，不接飞书/GitHub）；
+- 飞书/GitHub 特定 Source 适配器（当前是通用 file/webhook）；
 - DSH 会话内部 shell/subagent 后台任务的独立 30 分钟生命周期（当前限制在本地 worker 层）；
 - Worker 目录隔离与命令沙箱的细粒度策略；
 - 浏览器端完整点击回归。

@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.82"
+APP_VERSION = "2.11.83"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -5722,8 +5722,88 @@ def _outbox_ensure():
     t.start()
 
 
-def _outbox_deliver_item(item: dict) -> bool:
-    """Deliver one durable outbox record; raise to trigger retry."""
+def _outbox_channels_path():
+    return (Path(__file__).resolve().parent.parent
+            / "dgtf_memory" / "agent_console" / "outbox_channels.json")
+
+
+def _outbox_channels():
+    """Return enabled delivery channels; file channel is the safe default."""
+    default = [{"name": "file", "type": "file", "enabled": True,
+                "path": "dgtf_memory/agent_console/outbox_delivery.jsonl"}]
+    try:
+        p = _outbox_channels_path()
+        if p.is_file():
+            data = __import__("json").loads(p.read_text(encoding="utf-8"))
+            channels = data.get("channels")
+            if isinstance(channels, list) and channels:
+                return [c for c in channels if isinstance(c, dict)
+                        and c.get("enabled", True)]
+    except Exception:  # noqa: BLE001
+        pass
+    return default
+
+
+def _outbox_channels_state() -> dict:
+    channels = _outbox_channels()
+    file_info = {}
+    for c in channels:
+        if str(c.get("type") or "") == "file":
+            p = Path(str(c.get("path") or ""))
+            if not p.is_absolute():
+                p = Path(__file__).resolve().parent.parent / p
+            file_info = {"path": str(p), "exists": p.is_file(),
+                         "bytes": p.stat().st_size if p.is_file() else 0}
+    return {"ok": True, "config": str(_outbox_channels_path()),
+            "channels": channels, "delivery_file": file_info}
+
+
+def _outbox_deliver_external(item: dict) -> dict:
+    """Deliver to configured channels; raise on the first failed channel."""
+    import json as _json
+    import time as _time
+    import urllib.request as _url
+    results = []
+    for c in _outbox_channels():
+        typ = str(c.get("type") or "file")
+        name = str(c.get("name") or typ)
+        record = {"outbox_id": item.get("id"),
+                  "ticket_id": item.get("ticket_id"),
+                  "kind": item.get("kind"),
+                  "channel": name,
+                  "payload": item.get("payload") or {},
+                  "delivered_at": _time.time()}
+        try:
+            if typ == "file":
+                p = Path(str(c.get("path") or ""))
+                if not p.is_absolute():
+                    p = Path(__file__).resolve().parent.parent / p
+                p.parent.mkdir(parents=True, exist_ok=True)
+                with p.open("a", encoding="utf-8") as fh:
+                    fh.write(_json.dumps(record, ensure_ascii=False) + "\n")
+                results.append({"channel": name, "ok": True,
+                                "path": str(p)})
+            elif typ == "webhook":
+                url = str(c.get("url") or "")
+                if not url:
+                    raise RuntimeError("webhook_url_empty:" + name)
+                req = _url.Request(
+                    url,
+                    data=_json.dumps(record, ensure_ascii=False).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                    method="POST")
+                with _url.urlopen(req, timeout=5) as resp:
+                    results.append({"channel": name, "ok": True,
+                                    "status": int(getattr(resp, "status", 0) or 0)})
+            else:
+                raise RuntimeError("unknown_channel:" + typ)
+        except Exception as exc:  # noqa: BLE001
+            raise RuntimeError(name + ":" + str(exc)[:200])
+    return {"ok": True, "channels": results}
+
+
+def _outbox_deliver_item(item: dict) -> dict:
+    """Deliver one durable outbox record to App receipt + external channels."""
     from dgtf_app import total_store as _ts
     rid = int(item.get("id") or 0)
     ticket_id = str(item.get("ticket_id") or "")
@@ -5739,7 +5819,10 @@ def _outbox_deliver_item(item: dict) -> bool:
          "delivered_at": __import__("time").time()})
     if not ok:
         raise RuntimeError("receipt_write_failed")
-    return True
+    return _outbox_deliver_external(item)
+
+
+
 
 
 def _outbox_tick() -> dict:
@@ -5750,8 +5833,8 @@ def _outbox_tick() -> dict:
     errors = []
     for item in _ts.outbox_due(20):
         try:
-            _outbox_deliver_item(item)
-            _ts.outbox_mark_sent_by_id(int(item.get("id") or 0))
+            _res = _outbox_deliver_item(item)
+            _ts.outbox_mark_sent_by_id(int(item.get("id") or 0), _res)
             done += 1
         except Exception as exc:  # noqa: BLE001
             res = _ts.outbox_mark_retry(
@@ -16125,6 +16208,12 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_tk:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_tk)}, 500)
+        if p == "/api/super_agent/outbox/channels":
+            try:
+                return self._json(_outbox_channels_state())
+            except Exception as _exc_ch:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_ch)}, 500)
         if p == "/api/super_agent/outbox":
             try:
                 from dgtf_app import total_store as _ts
