@@ -12,7 +12,18 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TOKEN = (ROOT / "dgtf_memory" / ".access_token").read_text().strip()
+
+
+def _token() -> str:
+    """每次使用时重读口令文件：其他会话可能轮换 token，缓存旧值会导致 401。"""
+    try:
+        return (ROOT / "dgtf_memory" / ".access_token").read_text(
+            encoding="utf-8").strip()
+    except Exception:
+        return ""
+
+
+TOKEN = _token()
 CTX = ssl._create_unverified_context()
 BASE = "https://127.0.0.1:8765"
 LOG = ROOT / "dgtf_memory" / "app_supervisor.log"
@@ -49,7 +60,7 @@ def _log(msg):
 
 def _healthy():
     try:
-        with urllib.request.urlopen(BASE + "/api/health?t=" + TOKEN,
+        with urllib.request.urlopen(BASE + "/api/health?t=" + _token(),
                                     context=CTX, timeout=5) as r:
             return r.status == 200
     except Exception:
@@ -66,7 +77,7 @@ def _port_open():
 
 def _start_app():
     cmd = [sys.executable, "-u", str(ROOT / "dgtf_app" / "server.py"),
-           "--port", "8765", "--token=" + str(TOKEN),
+           "--port", "8765", "--token=" + _token(),
            "--no-agent-daemon", "--local-chain-watchdog", "off"]
     flags = 0
     detach_flags = 0
