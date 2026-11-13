@@ -116,10 +116,17 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 历史终态则回填失败/超时/取消；
    - 历史 running 且超过 10 秒无 worker 则标记 interrupted，进入 unified_recover 自动重提；
    - 启动/重启时不会永久停在“运行中”。
+13. 外部 Source 接入：
+   - sources.json 配置 source（name/type/enabled/secret/allowed_actors）；
+   - POST /api/super_agent/sources/webhook 支持 Secret 或 X-Hub-Signature-256；
+   - 支持 GitHub comment/issue 与通用 task/message 载荷解析；
+   - 来源 actor 可白名单限制；
+   - webhook Source 生成 Ticket + Mandate，进入统一 Outbox；
+   - 验收覆盖错误 secret(401)、actor 拒绝(403)、正常 Ticket。
 
 ## 四、仍缺的能力
 
-- 飞书/GitHub 特定 Source 适配器（当前是通用 file/webhook）；
+- 飞书/GitHub 特定 Source 的出站 API（当前是入站 webhook + 通用 Outbox）；
 - DSH 会话内部 shell/subagent 后台任务的独立 30 分钟生命周期（当前限制在本地 worker 层）；
 - Worker 目录隔离与命令沙箱的细粒度策略；
 - 浏览器端完整点击回归。

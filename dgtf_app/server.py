@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.84"
+APP_VERSION = "2.11.85"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -4911,7 +4911,109 @@ def _sa_quick_answer(text: str) -> str:
     return ""
 
 
-_SA_ALLOWED_SOURCES = {"app", "ui", "dsh_current", "dsh", "api"}
+def _sa_handle_source_webhook(handler, q) -> dict:
+    """Handle POST /api/super_agent/sources/webhook for one configured source."""
+    import json as _json
+    payload = handler._read_json() or {}
+    _sname = str((q.get("source") or [""])[0]
+                 or payload.get("source") or "").strip()
+    _src = _sa_source_find(_sname)
+    _raw_body = getattr(handler, "_post_body", b"") or b""
+    _ver = _sa_source_verify(
+        _src,
+        str(handler.headers.get("X-SuperAgent-Secret") or ""),
+        str(handler.headers.get("X-Hub-Signature-256") or ""),
+        _raw_body if isinstance(_raw_body, bytes)
+        else str(_raw_body).encode("utf-8", "replace"))
+    if not _ver.get("ok"):
+        return handler._json({"ok": False, "error": _ver.get("error")},
+                             int(_ver.get("status") or 403))
+    _actor = str((payload.get("sender") or {}).get("login")
+                 or payload.get("actor") or "webhook-client")
+    _allowed_actors = list((_src or {}).get("allowed_actors") or [])
+    if _allowed_actors and _actor not in _allowed_actors:
+        return handler._json({"ok": False, "error": "actor_not_allowed",
+                              "actor": _actor}, 403)
+    _task = str(payload.get("task") or "").strip()
+    if not _task:
+        _comment = payload.get("comment") or {}
+        _issue = payload.get("issue") or {}
+        _msg = payload.get("message") or {}
+        _task = str(_comment.get("body") or _issue.get("title")
+                    or _issue.get("body") or _msg.get("text")
+                    or "").strip()
+    if not _task:
+        return handler._json({"ok": False, "error": "task_required"}, 400)
+    _out = _super_agent_unified_run({
+        "task": _task, "mode": "auto",
+        "source": "webhook", "actor": _actor,
+        "reason": "source:" + _sname})
+    _out["source"] = _sname
+    return handler._json(_out)
+
+
+_SA_ALLOWED_SOURCES = {"app", "ui", "dsh_current", "dsh", "api", "webhook"}
+
+
+def _sa_sources_path():
+    return (Path(__file__).resolve().parent.parent
+            / "dgtf_memory" / "agent_console" / "sources.json")
+
+
+def _sa_sources_load():
+    import json as _json
+    try:
+        p = _sa_sources_path()
+        if p.is_file():
+            data = _json.loads(p.read_text(encoding="utf-8"))
+            sources = data.get("sources")
+            if isinstance(sources, list):
+                return [s for s in sources if isinstance(s, dict)]
+    except Exception:  # noqa: BLE001
+        pass
+    return []
+
+
+def _sa_sources_public():
+    rows = []
+    for s in _sa_sources_load():
+        rows.append({"name": str(s.get("name") or ""),
+                     "type": str(s.get("type") or "webhook"),
+                     "enabled": bool(s.get("enabled")),
+                     "allowed_actors": list(s.get("allowed_actors") or [])})
+    return rows
+
+
+def _sa_source_find(name: str):
+    name = str(name or "").strip()
+    for s in _sa_sources_load():
+        if str(s.get("name") or "") == name:
+            return s
+    return None
+
+
+def _sa_source_verify(source: dict, secret_header: str, signature: str,
+                      raw_body: bytes) -> dict:
+    import hmac as _hmac
+    import hashlib as _hashlib
+    if not source:
+        return {"ok": False, "error": "source_not_found", "status": 404}
+    if not source.get("enabled"):
+        return {"ok": False, "error": "source_disabled", "status": 403}
+    secret = str(source.get("secret") or "")
+    if secret:
+        if signature:
+            expected = "sha256=" + _hmac.new(
+                secret.encode("utf-8"), raw_body or b"",
+                _hashlib.sha256).hexdigest()
+            if not _hmac.compare_digest(str(signature), expected):
+                return {"ok": False, "error": "bad_signature", "status": 401}
+        elif not _hmac.compare_digest(str(secret_header or ""), secret):
+            return {"ok": False, "error": "bad_secret", "status": 401}
+    return {"ok": True}
+
+
+
 _SA_DANGEROUS_PATTERNS = (
     "删除整个项目", "格式化磁盘", "清空总存储", "删除所有会话",
     "rm -rf /", "format c:", "drop database")
@@ -16225,6 +16327,59 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_status:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_status)}, 500)
+        if p == "/api/super_agent/sources":
+            try:
+                return self._json({"ok": True,
+                                   "sources": _sa_sources_public(),
+                                   "config": str(_sa_sources_path())})
+            except Exception as _exc_src:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_src)}, 500)
+        if p == "/api/super_agent/sources/webhook":
+            try:
+                payload = self._read_json() or {}
+                _sname = str((q.get("source") or [""])[0]
+                             or payload.get("source") or "").strip()
+                _src = _sa_source_find(_sname)
+                _raw_body = getattr(self, "_post_body", b"") or b""
+                _ver = _sa_source_verify(
+                    _src,
+                    str(self.headers.get("X-SuperAgent-Secret") or ""),
+                    str(self.headers.get("X-Hub-Signature-256") or ""),
+                    _raw_body if isinstance(_raw_body, bytes)
+                    else str(_raw_body).encode("utf-8", "replace"))
+                if not _ver.get("ok"):
+                    return self._json({"ok": False,
+                                       "error": _ver.get("error")},
+                                      int(_ver.get("status") or 403))
+                _actor = str((payload.get("sender") or {}).get("login")
+                             or payload.get("actor")
+                             or "webhook-client")
+                _allowed_actors = list((_src or {}).get("allowed_actors") or [])
+                if _allowed_actors and _actor not in _allowed_actors:
+                    return self._json({"ok": False,
+                                       "error": "actor_not_allowed",
+                                       "actor": _actor}, 403)
+                _task = str(payload.get("task") or "").strip()
+                if not _task:
+                    _comment = payload.get("comment") or {}
+                    _issue = payload.get("issue") or {}
+                    _msg = payload.get("message") or {}
+                    _task = str(_comment.get("body") or _issue.get("title")
+                                or _issue.get("body") or _msg.get("text")
+                                or "").strip()
+                if not _task:
+                    return self._json({"ok": False,
+                                       "error": "task_required"}, 400)
+                _out = _super_agent_unified_run({
+                    "task": _task, "mode": "auto",
+                    "source": "webhook", "actor": _actor,
+                    "reason": "source:" + _sname})
+                _out["source"] = _sname
+                return self._json(_out)
+            except Exception as _exc_wh:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_wh)}, 500)
         if p == "/api/super_agent/mandates":
             try:
                 from dgtf_app import total_store as _ts
@@ -17069,6 +17224,16 @@ class Handler(BaseHTTPRequestHandler):
         global _LAST_CANCEL_TS
         u = urlparse(self.path)
         p = u.path
+        if p == "/api/super_agent/sources/webhook":
+            if not self._guard(mutate=True):
+                return
+            try:
+                self._post_body_read = False
+                _q_src = parse_qs(u.query)
+                return _sa_handle_source_webhook(self, _q_src)
+            except Exception as _exc_src:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_src)}, 500)
         if p == "/api/agent/route":
             if not self._guard():
                 return

@@ -1,3 +1,15 @@
+【App 2.11.85（2026-11-13，PATCH · 外部Source webhook接入）】· 引擎 V2.4.1
+【主题】缺少外部 Source 入站与授权接入。
+【修改】
+  - sources.json 配置 source；
+  - 新增 sources/webhook 接口；
+  - 支持 Secret/HMAC 签名；
+  - 支持 GitHub comment/issue 与通用 task 载荷；
+  - actor 白名单；
+  - webhook 进入 Ticket/Mandate/Outbox；
+  - 新增 source 验收脚本。
+【验证】source check 全 PASS；bad_secret=401；actor_denied=403；mandate source=webhook；runtime check 全 PASS。
+
 【App 2.11.84（2026-11-13，PATCH · 重启后孤儿Ticket自动恢复）】· 引擎 V2.4.1
 【主题】服务重启后 local running 无 worker，最新任务永久停在运行中。
 【修改】
