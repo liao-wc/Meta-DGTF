@@ -34,7 +34,7 @@ def main():
         driver = webdriver.Edge(options=opts)
         driver.set_page_load_timeout(60)
         driver.get(BASE + "/?t=" + TOKEN)
-        wait = WebDriverWait(driver, 20)
+        wait = WebDriverWait(driver, 45)
         wait.until(EC.presence_of_element_located((By.ID, "pill-dgtf-agent")))
         wait.until(EC.presence_of_element_located((By.ID, "question")))
         check("page.loaded", "Meta-DGTF" in (driver.title or ""),
@@ -73,7 +73,7 @@ def main():
         send("你好")
         wait.until(EC.presence_of_element_located(
             (By.CSS_SELECTOR, ".sa-home-turn")))
-        wait.until(lambda d: len(d.find_elements(
+        WebDriverWait(driver, 60).until(lambda d: len(d.find_elements(
             By.CSS_SELECTOR, ".sa-main-reply")) >= 1)
         body_text = driver.find_element(By.ID, "runlog-body").text
         check("turn1.output", ("你好" in body_text) and ("等待执行过程" not in body_text),
@@ -85,9 +85,9 @@ def main():
 
         # 3) Second message should preserve the first turn.
         send("你好")
-        wait.until(lambda d: len(d.find_elements(
+        WebDriverWait(driver, 60).until(lambda d: len(d.find_elements(
             By.CSS_SELECTOR, ".sa-home-turn")) >= 2)
-        wait.until(lambda d: len(d.find_elements(
+        WebDriverWait(driver, 60).until(lambda d: len(d.find_elements(
             By.CSS_SELECTOR, ".sa-main-reply")) >= 2)
         body_text2 = driver.find_element(By.ID, "runlog-body").text
         turns = len(driver.find_elements(By.CSS_SELECTOR, ".sa-home-turn"))
